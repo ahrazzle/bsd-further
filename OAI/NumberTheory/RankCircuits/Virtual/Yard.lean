@@ -159,5 +159,119 @@ lemma power (x : Y.Part) (n : ℕ) (hn : 0 < n) : ‖x^n‖ = ‖x‖^n := by
   rw [← mul_neg,Real.exp_nat_mul]
   exact pow_le_pow_left₀ (norm_nonneg _) (Y.norm_le (Y.root n hn hb hh)) _
 
+/-! ## Evaluation on the separated algebra
+
+For each filtration, project its bounded elements to the separation quotient.
+Both the height test and the algebra laws then descend from the same map.
+-/
+
+open SeparationQuotient
+
+def Fiber := SeparationQuotient Y.Part
+
+instance : NormedCommRing Y.Fiber := by unfold Fiber; infer_instance
+
+instance : NormedAlgebra L Y.Fiber :=
+  SeparationQuotient.instNormedAlgebra (E := Y.Part) L
+
+def point : Y.Part →ₐ[L] Y.Fiber where
+  toFun := SeparationQuotient.mk
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+  map_one' := rfl
+  map_zero' := rfl
+  commutes' _ := rfl
+
+lemma point_on : Function.Surjective Y.point := surjective_mk
+
+lemma norm_point (q) : ‖Y.point q‖ = ‖q‖ := norm_mk q
+
+lemma fiber_unit : ‖(1 : Y.Fiber)‖ ≤ 1 := by
+  rw [← map_one Y.point, Y.norm_point]
+  exact Y.unit
+
+lemma fiber_ultra (a b : Y.Fiber) : ‖a + b‖ ≤ max ‖a‖ ‖b‖ := by
+  obtain ⟨a, rfl⟩ := Y.point_on a
+  obtain ⟨b, rfl⟩ := Y.point_on b
+  rw [← map_add, norm_point, norm_point, norm_point]
+  exact Y.ultra a b
+
+lemma fiber_power (a : Y.Fiber) (n : ℕ) (hn : 0 < n) : ‖a ^ n‖ = ‖a‖ ^ n := by
+  obtain ⟨a, rfl⟩ := Y.point_on a
+  rw [← map_pow, norm_point, norm_point]
+  exact Y.power a n hn
+
+instance : IsUltrametricDist Y.Fiber := ⟨by
+  intro a b c
+  rw [dist_eq_norm, dist_eq_norm, dist_eq_norm]
+  simpa using Y.fiber_ultra (a - b) (b - c)⟩
+
+/-- Evaluation of a bounded element. Outside the domain the value is set to zero. -/
+def value (z : A) : Y.Fiber :=
+  if h : Y.Bound z then Y.point ⟨z, h⟩ else 0
+
+lemma exists_eval (a : Y.Fiber) : ∃ z, Y.Bound z ∧ Y.value z = a := by
+  obtain ⟨⟨z, hz⟩, rfl⟩ := Y.point_on a
+  exact ⟨z, hz, dite_eq_left hz⟩
+
+lemma eval_zero : Y.Bound 0 := ⟨0, Y.high_zero _⟩
+lemma eval_scalar (r : L) : Y.Bound (algebraMap L A r) := Y.bounded.algebraMap_mem _
+lemma eval_one : Y.Bound 1 := Y.bounded.one_mem
+
+variable {Y} {z w : A} {a : ℝ}
+
+lemma Bound.val (h : Y.Bound z) : Y.value z = Y.point ⟨z, h⟩ := dite_eq_left h
+
+lemma value_le (h : Y.High z a) : ‖Y.value z‖ ≤ exp (-a) := by
+  rw [Bound.val (Y := Y) (z := z) ⟨a, h⟩]
+  exact (Y.norm_point ⟨z, ⟨a, h⟩⟩).le.trans (Y.norm_le h)
+
+lemma Bound.high (h : Y.Bound z) (g : ‖Y.value z‖ < exp (-a)) : Y.High z a := by
+  rw [h.val] at g
+  exact Y.of_lt (x := ⟨z, h⟩) ((Y.norm_point ⟨z, h⟩).symm.trans_lt g)
+
+lemma Bound.zero_iff (h : Y.Bound z) : Y.value z = 0 ↔ ∀ t, Y.High z t :=
+  ⟨fun he _ => h.high (by rw [he, norm_zero]; positivity), fun g =>
+    norm_le_zero_iff.mp (exp_test le_rfl fun a _ => value_le (g a))⟩
+
+lemma Bound.add (hz : Y.Bound z) (hw : Y.Bound w) : Y.Bound (z + w) :=
+  Y.bounded.add_mem hz hw
+
+lemma Bound.sub (hz : Y.Bound z) (hw : Y.Bound w) : Y.Bound (z - w) :=
+  Y.bounded.sub_mem hz hw
+
+lemma Bound.mul (hz : Y.Bound z) (hw : Y.Bound w) : Y.Bound (z * w) :=
+  Y.bounded.mul_mem hz hw
+
+lemma Bound.smul (hz : Y.Bound z) (r : L) : Y.Bound (r • z) :=
+  Y.bounded.smul_mem hz r
+
+lemma Bound.val_add (hz : Y.Bound z) (hw : Y.Bound w) :
+    Y.value (z + w) = Y.value z + Y.value w := by
+  rw [(hz.add hw).val, hz.val, hw.val]
+  exact map_add Y.point ⟨z, hz⟩ ⟨w, hw⟩
+
+lemma Bound.val_sub (hz : Y.Bound z) (hw : Y.Bound w) :
+    Y.value (z - w) = Y.value z - Y.value w := by
+  rw [(hz.sub hw).val, hz.val, hw.val]
+  exact map_sub Y.point ⟨z, hz⟩ ⟨w, hw⟩
+
+lemma Bound.val_mul (hz : Y.Bound z) (hw : Y.Bound w) :
+    Y.value (z * w) = Y.value z * Y.value w := by
+  rw [(hz.mul hw).val, hz.val, hw.val]
+  exact map_mul Y.point ⟨z, hz⟩ ⟨w, hw⟩
+
+lemma Bound.val_smul (hz : Y.Bound z) (r : L) : Y.value (r • z) = r • Y.value z := by
+  rw [(hz.smul r).val, hz.val]
+  exact map_smul Y.point r ⟨z, hz⟩
+
+variable (Y)
+
+lemma val_zero : Y.value 0 = 0 := Y.eval_zero.val.trans (map_zero Y.point)
+lemma val_one : Y.value 1 = 1 := Y.eval_one.val.trans (map_one Y.point)
+
+lemma val_scalar (r : L) : Y.value (algebraMap L A r) = algebraMap L Y.Fiber r :=
+  (Y.eval_scalar r).val.trans (Y.point.commutes r)
+
 end Yard
 end OAI.NumberTheory.RankCircuits.Virtual

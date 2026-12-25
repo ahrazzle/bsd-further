@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Deck
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Tint
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Square Pas
-set_option synthInstance.maxSize 4096
 
 namespace Square.Station
 open Classical

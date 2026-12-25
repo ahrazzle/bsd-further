@@ -10,10 +10,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lab.Tray
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 open Dither
 open HX.Obj Tally
 
@@ -49,7 +47,6 @@ variable (G : Scale) [Deep G]
 
 scoped instance : G.Small Level := Scale.small_hFin (by xtrop +cash)
 scoped instance : G.Small Jog := Scale.small_hFin (by trop)
-scoped instance : G.Small Throw := Scale.small_hFin (by trop)
 
 scoped instance : Testable Level := Fits.test (.of (by xtrop +cash))
 scoped instance : Testable Jog := Fits.test (.of (by trop))

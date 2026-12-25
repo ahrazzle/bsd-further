@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -40,8 +38,6 @@ theorem split {M : Type*} [AddCommMonoid M] (f : I → M) :
     ∑ i, f i = (∑ a, f (r.hi a)) + ∑ b, f (r.lo b) := by
   rw [← Equiv.sum_comp r.cover f,Fintype.sum_sum_type]
   rfl
-
-variable [Soundness]
 
 variable (u : q.Run) (d : I → q.game.D) (P : H → L → z.G.R)
 
@@ -107,7 +103,7 @@ private theorem cover_bridge :
 
 /-- Relay-adjusted Euler inequality.
 Use high or low prize and bound losses by high or low gain. -/
-theorem euler [Tight] (pd : u.Paid) (sel : u.Select d) :
+theorem euler (pd : u.Paid) (sel : u.Select d) :
     (q.κ * k.deficit u.Z + (∑ i, q.α i * u.expense i (d i)) +
       r.win P + r.stash u stop).val ≤ₐ[k.g.v]
     (q.slack + r.north u d + r.south u d + r.loss u d P).val := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Legato
 public import OAI.NumberTheory.EllipticRank.Arrow.Subaction
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.EllipticRank.HX.Fares
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Housing.Action
 open OAI.NumberTheory.RankCircuits NSA HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : HX.Sig G} {C : HX G kx} {V : C.Obj}
 

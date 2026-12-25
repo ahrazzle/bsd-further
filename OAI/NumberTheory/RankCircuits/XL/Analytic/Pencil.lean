@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Proper
@@ -55,8 +56,8 @@ lemma Pencil.poly [Weighted] (h : Pencil N t) (hx : x ∈ full N)
 structure Coordinate (N : ℕ) (t : X) : Prop where
   mem : t ∈ full N
   transc : Transcendental ℂ t
-  poly (x : X) (hx : x ∈ full N) (h : ∀ w, XPlace w → w t ≤ 1 → w x ≤ 1) :
-    ∃ p : Polynomial ℂ, aeval t p = x
+  poly (x : X) (hx : x ∈ full N) (h : ∀ w, XPlace w → w t ≤ 1 → w x ≤ 1)
+    : ∃ p : Polynomial ℂ, aeval t p = x
 
 lemma coordinate_by_rotation [Weighted] (ht : t ∈ full N)
     {γ : SG} (h : Pencil N (sgAct γ t)) : Coordinate N t where

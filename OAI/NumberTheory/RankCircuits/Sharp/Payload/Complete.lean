@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Trial
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.Encoder.Payload
 open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
-
 
 def boostWidth (W : ℝ) {L : ℕ} (i : Fin L) := W + i.val * log 2
 
@@ -61,39 +61,55 @@ theorem layouts : Layouts := by
   refine ⟨C, hC, ?_⟩
   intro K _ _ _ _ ϖ B hB
   obtain ⟨H, high, highA, highB, highD, highRad, highTint, highN⟩ := high_exists ϖ A B
-  have ha : 0 < A := by linarith
-  have hh : 0 < H := by linarith
   refine ⟨overhead A H, highB.trans (le_add_of_nonneg_left (by positivity)), ?_⟩
   intro soft m L a scale g hg responses
   have hL := scale.pos.trans_le scale.lower
-  have hL' : 1 ≤ (L:ℝ) := by exact_mod_cast hL
+  have hL' : 1 ≤ (L : ℝ) := by exact_mod_cast hL
   let W := Payload.span A H g L
-  have big : (L:ℝ) ≤ W := by
+  have big : (L : ℝ) ≤ W := by
     have h₁ : 1 ≤ deep H g L :=
       one_le_mul_of_one_le_of_one_le (by linarith) (by linarith [log_nonneg hL'])
     calc
-      _ = 1 * (1*L*1 : ℝ) := by ring
-      _ ≤ 100 * (A*L*deep H g L) := by gcongr; norm_num
-  let s (i : Fin L) : Stage K :=
-    { A, hA, C
-      hC := le_rfl
-      ϖ, B, hB, H, high, highA, highB, highD, highRad, highTint, highN
-      soft, m, L, a, scale, g, hg
-      W := boostWidth W i
-      lo := le_add_of_nonneg_right
-        (mul_nonneg (Nat.cast_nonneg _) (by linarith [ln2_dn]))
-      hi := by
-        have hi : (i.val : ℝ) ≤ L := by exact_mod_cast i.isLt.le
-        have := (mul_le_of_le_one_right (Nat.cast_nonneg i.val) ln2_up).trans (hi.trans big)
-        change W + i.val * log 2 ≤ 2*W
-        linarith }
-  obtain ⟨U,hu,enough⟩ := ((eventually_ge_atTop (1:ℝ)).and
-    (eventually_all.mpr fun i => (s i).enough)).exists
+      _ = 1 * (1 * L * 1 : ℝ) := by ring
+      _ ≤ 100 * (A * L * deep H g L) := by gcongr; norm_num
+  let s (i : Fin L) : Stage K := {
+    A
+    hA
+    C
+    hC := le_rfl
+    ϖ
+    B
+    hB
+    H
+    high
+    highA
+    highB
+    highD
+    highRad
+    highTint
+    highN
+    soft
+    m
+    L
+    a
+    scale
+    g
+    hg
+    W := boostWidth W i
+    lo := le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) (by linarith [ln2_dn]))
+    hi := by
+      have hi : (i.val : ℝ) ≤ L := by exact_mod_cast i.isLt.le
+      have := (mul_le_of_le_one_right (Nat.cast_nonneg i.val) ln2_up).trans (hi.trans big)
+      change W + i.val * log 2 ≤ 2 * W
+      linarith
+  }
+  obtain ⟨U, hu, enough⟩ :=
+    ((eventually_ge_atTop (1 : ℝ)).and (eventually_all.mpr fun i => (s i).enough)).exists
   refine ⟨U, hu, fun w₀ => ?_⟩
   filter_upwards [cofinal hL W (fun i => (s i).deliver responses (enough i) w₀)] with v h
-  obtain ⟨i,k,hk,lo,hi⟩ := h
+  obtain ⟨i, k, hk, lo, hi⟩ := h
   intro b hb
-  obtain ⟨d,good,dv,wide,l,valid⟩ := hk b hb
-  exact ⟨d,good,dv.symm ▸ lo,dv.symm ▸ hi,wide,l,valid⟩
+  obtain ⟨d, good, dv, wide, l, valid⟩ := hk b hb
+  exact ⟨d, good, dv.symm ▸ lo, dv.symm ▸ hi, wide, l, valid⟩
 
 end OAI.NumberTheory.RankCircuits.Sharp.Encoder

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Palette
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
@@ -15,7 +16,6 @@ both of its bounds transfer.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Arr Pen
@@ -29,8 +29,10 @@ variable {v : W.Place} {h : ℝ} {F : Pen T W.C}
 abbrev Turn.gen (p : Turn T W.C) := p.push W.η
 abbrev Turn.red (p : Turn T W.C) (v : W.Place) (h : ℝ) := p.push (ν v h)
 
-@[simp] theorem Turn.red_d (p : Turn T W.C) : (p.red v h).d = p.d := rfl
-@[simp] theorem Turn.gen_d (p : Turn T W.C) : p.gen.d = p.d := rfl
+@[simp]
+theorem Turn.red_d (p : Turn T W.C) : (p.red v h).d = p.d := rfl
+@[simp]
+theorem Turn.gen_d (p : Turn T W.C) : p.gen.d = p.d := rfl
 
 namespace Turn.Valid
 
@@ -38,37 +40,34 @@ variable {p : Turn T W.C}
 
 theorem gen (k : p.Valid F) : p.gen.Valid F.gen := k.push _
 
-theorem red (k : p.Valid F) (v : W.Place) (h : ℝ) :
-    (p.red v h).Valid (F.red v h) := k.push (ν v h)
+theorem red (k : p.Valid F) (v : W.Place) (h : ℝ) : (p.red v h).Valid (F.red v h) := k.push (ν v h)
 
 variable {u : HMat ℕ}
 
-theorem gen_row (k : p.Valid F) (hu : u ∈ F.dom) :
-    p.gen.row F.gen u = W.η.arr (p.row F u) := k.row_push _ hu
+theorem gen_row (k : p.Valid F) (hu : u ∈ F.dom) : p.gen.row F.gen u = W.η.arr (p.row F u) :=
+  k.row_push _ hu
 
-theorem gen_col (k : p.Valid F) (hu : u ∈ F.dom) :
-    p.gen.col F.gen u = W.η.arr (p.col F u) := k.col_push _ hu
+theorem gen_col (k : p.Valid F) (hu : u ∈ F.dom) : p.gen.col F.gen u = W.η.arr (p.col F u) :=
+  k.col_push _ hu
 
-theorem red_row (k : p.Valid F) (hu : u ∈ F.dom) :
-    (p.red v h).row (F.red v h) u = v.redArr h (p.row F u) := k.row_push (ν v h) hu
+theorem red_row (k : p.Valid F) (hu : u ∈ F.dom)
+    : (p.red v h).row (F.red v h) u = v.redArr h (p.row F u) :=
+  k.row_push (ν v h) hu
 
-theorem red_col (k : p.Valid F) (hu : u ∈ F.dom) :
-    (p.red v h).col (F.red v h) u = v.redArr h (p.col F u) := k.col_push (ν v h) hu
+theorem red_col (k : p.Valid F) (hu : u ∈ F.dom)
+    : (p.red v h).col (F.red v h) u = v.redArr h (p.col F u) :=
+  k.col_push (ν v h) hu
 
 variable [W.Strict] {X Y Z : HMat ℕ → W.G.Cut} {X' Y' Z' : HMat ℕ → W.C.Cut}
 
 /-- Blend uniquely determines specialization. -/
-theorem spec_blend (k : p.Valid F) (hb : F.Bun) (hv : v.Extended) (hh : 0 ≤ h)
-    (hf : F.Ex) (hr : (F.red v h).Ex)
-    (hx : F.gen.FlatCut X) (hy : F.gen.FlatCut Y)
-    (hx' : (p.red v h).Safe (F.red v h) X')
-    (hy' : (p.red v h).Safe (F.red v h) Y')
-    (sx : ∀ u ∈ F.dom, v.spec h (F.obj u) (X u) = X' u)
-    (sy : ∀ u ∈ F.dom, v.spec h (F.obj u) (Y u) = Y' u)
-    (hg : p.gen.Blend F.gen X Y Z)
-    (hl : (p.red v h).Blend (F.red v h) X' Y' Z')
-    (hu : u-p.d ∈ F.dom) :
-    v.spec h (F.obj u) (Z u) = Z' u := by
+theorem spec_blend
+    (k : p.Valid F) (hb : F.Bun) (hv : v.Extended) (hh : 0 ≤ h) (hf : F.Ex) (hr : (F.red v h).Ex)
+    (hx : F.gen.FlatCut X) (hy : F.gen.FlatCut Y) (hx' : (p.red v h).Safe (F.red v h) X')
+    (hy' : (p.red v h).Safe (F.red v h) Y') (sx : ∀ u ∈ F.dom, v.spec h (F.obj u) (X u) = X' u)
+    (sy : ∀ u ∈ F.dom, v.spec h (F.obj u) (Y u) = Y' u) (hg : p.gen.Blend F.gen X Y Z)
+    (hl : (p.red v h).Blend (F.red v h) X' Y' Z') (hu : u - p.d ∈ F.dom)
+    : v.spec h (F.obj u) (Z u) = Z' u := by
   have a := k.undo hf hu
   have b := k.add hf a
   have dx {w} (hw : w ∈ F.dom) : v.Dom (F.obj w) (X w) := hv.dom ⟨hb hw, hx.le hw⟩
@@ -107,8 +106,7 @@ variable {α ι : Type*} {P : Palette W.G α} {Q : Palette W.C α}
 
 /-- Exact specialization for all positive expressions. -/
 def Spec (P : Palette W.G α) (Q : Palette W.C α) (F : Pen T W.C) (v : W.Place) (h : ℝ) : Prop :=
-  ∀ (e : PosExpr α), ∀ u ∈ F.dom,
-    v.spec h (F.obj u) (P.read F.gen e u) = Q.read (F.red v h) e u
+  ∀ (e : PosExpr α), ∀ u ∈ F.dom, v.spec h (F.obj u) (P.read F.gen e u) = Q.read (F.red v h) e u
 
 variable {J : Finset ι} {p : ι → Turn T W.C}
 
@@ -117,38 +115,39 @@ local notation "Fr" => F.red v h
 local notation "pg" => fun i => Turn.gen (p i)
 local notation "pr" => fun i => Turn.red (p i) v h
 
-theorem Spec.empty (k : P.Spec Q F v h) :
-    (P.fire Fg ∅ pg).Spec (Q.fire Fr ∅ pr) F v h := by
+theorem Spec.empty (k : P.Spec Q F v h) : (P.fire Fg ∅ pg).Spec (Q.fire Fr ∅ pr) F v h := by
   intro e u hu
   rw [read_empty, read_empty]
   exact k _ _ hu
 
 variable [W.Strict]
 
-private theorem step [DecidableEq ι] {i}
-    (hb : F.Bun) (hv : v.Extended) (hh : 0 ≤ h)
-    (hf : F.Ex) (kt : Turns F (insert i J) p)
+private theorem step
+    [DecidableEq ι]
+    {i}
+    (hb : F.Bun) (hv : v.Extended) (hh : 0 ≤ h) (hf : F.Ex) (kt : Turns F (insert i J) p)
     (a : P.Step Fg J pg i) (b : Q.Step Fr J pr i)
-    (k : (P.fire Fg J pg).Spec (Q.fire Fr J pr) (F.over (paid F J p)) v h) :
-    (P.fire Fg (insert i J) pg).Spec (Q.fire Fr (insert i J) pr)
-      (F.over (paid F (insert i J) p)) v h := by
+    (k : (P.fire Fg J pg).Spec (Q.fire Fr J pr) (F.over (paid F J p)) v h)
+    : (P.fire Fg (insert i J) pg).Spec (Q.fire Fr (insert i J) pr) (F.over (paid F (insert i J) p))
+      v h := by
   intro e u hu
   rw [paid_insert a.fresh] at hu
   have old := kt.sub (Finset.subset_insert ..)
   have kv := (kt.valid i (Finset.mem_insert_self ..)).over (old.subset hf)
   let e₀ := e.bind (setProbe i .bot)
   let e₁ := e.bind (setProbe i .top)
-  have z := kv.spec_blend (fun _ hw => hb (old.subset hf hw)) hv hh
-    (old.ex hf) b.overEx
-    (a.safe e₀).flat (a.safe e₁).flat (b.safe e₀) (b.safe e₁)
-    (k e₀) (k e₁) (a.blend e) (b.blend e) hu
+  have z :=
+    kv.spec_blend
+      (fun _ hw => hb (old.subset hf hw))
+      hv hh (old.ex hf) b.overEx (a.safe e₀).flat (a.safe e₁).flat (b.safe e₀) (b.safe e₁) (k e₀)
+      (k e₁) (a.blend e) (b.blend e) hu
   exact z
 
-theorem Spec.fire (k : P.Spec Q F v h)
-    (hb : F.Bun) (hv : v.Extended) (hh : 0 ≤ h)
-    (hf : F.Ex) (hg : (Fg).Ex) (hr : (Fr).Ex) (kt : Turns F J p)
-    (lg : P.Laws Fg) (lr : Q.Laws Fr) (rg : P.Ready Fg J pg) (rr : Q.Ready Fr J pr) :
-    (P.fire Fg J pg).Spec (Q.fire Fr J pr) (F.over (paid F J p)) v h := by
+theorem Spec.fire
+    (k : P.Spec Q F v h) (hb : F.Bun) (hv : v.Extended) (hh : 0 ≤ h) (hf : F.Ex) (hg : (Fg).Ex)
+    (hr : (Fr).Ex) (kt : Turns F J p) (lg : P.Laws Fg) (lr : Q.Laws Fr) (rg : P.Ready Fg J pg)
+    (rr : Q.Ready Fr J pr)
+    : (P.fire Fg J pg).Spec (Q.fire Fr J pr) (F.over (paid F J p)) v h := by
   classical
   induction J using Finset.induction_on with
   | empty =>
@@ -158,8 +157,7 @@ theorem Spec.fire (k : P.Spec Q F v h)
     have tg : Turns Fg (insert i J) pg := kt.push W.η
     have tr : Turns Fr (insert i J) pr := kt.push (ν v h)
     have sub := Finset.subset_insert i J
-    exact step hb hv hh hf kt
-      ⟨hg, tg, rg, hi, lg.fire hg (tg.sub sub) (rg.sub sub)⟩
+    exact step hb hv hh hf kt ⟨hg, tg, rg, hi, lg.fire hg (tg.sub sub) (rg.sub sub)⟩
       ⟨hr, tr, rr, hi, lr.fire hr (tr.sub sub) (rr.sub sub)⟩
       (ih (kt.sub sub) (rg.sub sub) (rr.sub sub))
 

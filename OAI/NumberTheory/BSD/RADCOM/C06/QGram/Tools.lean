@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Decompose
 
 /-!
@@ -47,13 +48,6 @@ lemma gram_entry (hw : W.On s) (hi : i ∈ s) (hj' : j ∈ s)
     (he : Disjoint s e.supp) (ha : color i = color e.a) (hb : color j = color e.b) :
     ((br i e.a * br j e.b) • P {e}) W = -2 * (e.q * gram s P W i j).re := by
   simpa using h.gram_single hj hw he (.unit' hi ha) (.unit' hj' hb)
-
-lemma gram_ux (hw : W.On s) (hx : x.RealRay a s) :
-    (ux x • P ∅) W = (gram s P W).quad x.adj := by
-  have hh := h.gram_bra hj hw hx hx
-  rw [bra_self, two_mul, neg_smul, add_smul, Poly.neg_apply, Poly.add_apply,
-    HMat.rowPair_self_re] at hh
-  linarith
 
 lemma gram_diag (hw : W.On s) (hi : i ∈ s) :
     (ux (unitRow i) • P ∅) W = (gram s P W).diagonal i := by
@@ -145,14 +139,16 @@ end
 
 end Tensorial
 
-/-- Splitting identity between two blocks of a polynomial system,
-with independent test extensions. -/
+/--
+Splitting identity between two blocks of a polynomial system,
+with independent test extensions.
+-/
 @[expose]
 def Blocks (s t : Finset ℕ) (P L R : PSys) : Prop :=
-  ∀ ⦃S T⦄, Fresh (s ∪ t) S → Fresh (s ∪ t) T →
-    Disjoint (footprint S) (footprint T) →
-    ∀ ⦃W U : HMat ℕ⦄, W.On (s ∪ footprint S) → U.On (t ∪ footprint T) →
-      P (S ∪ T) (W+U) = L S W * R T U
+  ∀ ⦃S T⦄,
+    Fresh (s ∪ t) S → Fresh (s ∪ t) T → Disjoint (footprint S) (footprint T)
+      → ∀ ⦃W U : HMat ℕ⦄,
+        W.On (s ∪ footprint S) → U.On (t ∪ footprint T) → P (S ∪ T) (W + U) = L S W * R T U
 
 private lemma parseval (X Y : ℍ) :
     ∑ k, (-2 * (qb k * X).re) * (-2 * (qb k * Y).re) = 4 * ⟪X,Y⟫ := by
@@ -166,9 +162,10 @@ private lemma parseval (X Y : ℍ) :
 
 namespace Tensorial
 variable [GramTheory] {s t : Finset ℕ} {P J L R : PSys}
-variable (h : Tensorial J (s ∪ t) P) (hj : Test J)
-    (hl : Tensorial J s L) (hr : Tensorial J t R)
-    (hb : Blocks s t P L R) {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
+variable
+  (h : Tensorial J (s ∪ t) P) (hj : Test J) (hl : Tensorial J s L) (hr : Tensorial J t R)
+  (hb : Blocks s t P L R)
+  {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
 
 include h hj hl hr hb hw hu
 
@@ -177,35 +174,25 @@ lemma casimir_split {a b : Color} {x x' y y' : QRow ℕ}
     (hy : y.RealRay b s) (hy' : y'.RealRay b t) :
     (-1/2) * ((bra x x' * bra y y') • P ∅) (W+U) =
       ⟪(gram s L W).rowPair x y, (gram t R U).rowPair x' y'⟫ := by
-  choose e he hea heb heq using fun k => exists_edge (s ∪ t) a b (qb.orthonormal.1 k)
-  choose f hf hfa hfb hfq using fun k =>
-    exists_edge (s ∪ t ∪ (e k).supp) a b (qb.orthonormal.1 k)
-  have hf' k := (Finset.disjoint_union_left.mp (hf k)).1
-  have hef k := (Finset.disjoint_union_left.mp (hf k)).2
-  have hon : Orthonormal ℝ (fun k => (e k).q) := (funext heq).symm ▸ qb.orthonormal
+  -- We are free to choose both families at once, so all eight tests can be fresh.
+  obtain ⟨F⟩ := QProof.exists_frame (s ∪ t) a b qb.orthonormal
   apply mul_left_cancel₀ (by norm_num : (4:ℝ) ≠ 0)
   rw [← mul_assoc, show (4:ℝ) * (-1/2) = -2 by norm_num,
-    h.casimir hj ((hw.mono Finset.subset_union_left).add (hu.mono Finset.subset_union_right))
+    F.casimir h hj ((hw.mono Finset.subset_union_left).add (hu.mono Finset.subset_union_right))
       (hx.mono Finset.subset_union_left) (hx'.mono Finset.subset_union_right)
-      (hy.mono Finset.subset_union_left) (hy'.mono Finset.subset_union_right)
-      he hf' hef hea heb hfa hfb hon (by simp [heq,hfq]), ← parseval]
+      (hy.mono Finset.subset_union_left) (hy'.mono Finset.subset_union_right), ← parseval]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have sp := @hb {e k} {f k} (Fresh.singleton.mpr (he k)) (Fresh.singleton.mpr (hf' k))
-    (by simpa using hef k)
+  have sp := @hb {F.e k} {F.f k} (Fresh.singleton.mpr (F.de k)) (Fresh.singleton.mpr (F.df k))
+    (by simpa using F.cross k k)
   rw [footprint_singleton, footprint_singleton, Finset.singleton_union] at sp
-  have on {g : Edge} {u : Finset ℕ} {v w : QRow ℕ} (hv : v.Cols u) (hw : w.Cols u) :
-      (bra v (unitRow g.a) * bra w (unitRow g.b)).On (u ∪ g.supp) :=
-    (bra_on (hv.mono Finset.subset_union_left)
-      (QMat.cols_unitRow (Finset.mem_union_right _ g.a_mem))).mul
-    (bra_on (hw.mono Finset.subset_union_left)
-      (QMat.cols_unitRow (Finset.mem_union_right _ g.b_mem)))
-  rw [Poly.split_on (@sp) (on hx.cols hy.cols) (on hx'.cols hy'.cols)
+  rw [Poly.split_on (@sp) (QProof.arc_on hx.cols hy.cols _) (QProof.arc_on hx'.cols hy'.cols _)
       (hw.mono Finset.subset_union_left) (hu.mono Finset.subset_union_left),
-    hl.gram_single hj hw ((he k).mono_left Finset.subset_union_left)
-      (x := x) (y := y) (by rwa [hea]) (by rwa [heb]),
-    hr.gram_single hj hu ((hf' k).mono_left Finset.subset_union_right)
-      (x := x') (y := y') (by rwa [hfa]) (by rwa [hfb]),
-    heq, hfq]
+    QProof.arc, QProof.arc,
+    hl.gram_single hj hw ((F.de k).mono_left Finset.subset_union_left)
+      (x := x) (y := y) (by rwa [F.ea]) (by rwa [F.eb]),
+    hr.gram_single hj hu ((F.df k).mono_left Finset.subset_union_right)
+      (x := x') (y := y') (by rwa [F.fa]) (by rwa [F.fb]),
+    F.eq, F.fq]
 
 lemma casimir_split_entry {i i' j j'} (hi : i ∈ s) (hi' : i' ∈ t)
     (hj₁ : j ∈ s) (hj' : j' ∈ t) (ca : color i = color i') (cb : color j = color j') :

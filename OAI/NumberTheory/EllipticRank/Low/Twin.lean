@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Portal
 
@@ -8,7 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 variable {G L : Scale} {kx : Sig G} {ky : Sig L} {C : HX G kx} {D : HX L ky}
 variable {X Y Z : C.Obj} {x y z : D.Obj}

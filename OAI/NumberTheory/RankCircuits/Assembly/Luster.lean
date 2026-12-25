@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,15 +13,12 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param ScaleSeq Filter
 
 section
-omit [PlaceAPI]
 
 theorem Macro.limp {s : Slot} {ω} (m : Macro ω s) (w : s.t ≼ s.a * s.ell) :
     Limp s := by
@@ -79,7 +77,7 @@ theorem PAS.near_afterglow (r : F.PAS) (m : LeanBand s)
   exact AlmostEq.trans (HasSt.val.mpr e)
     (AlmostEq.symm (HParam.dsq_near (.of_std z.rankR) A B))
 
-theorem Lit.pearl [SQ.Passage] [SQ.PassagePlus] (r : F.Lit) :
+theorem Lit.pearl (r : F.Lit) :
     ∀ᶠ ω in Swell, ∀ (p : Nat.Primes), p ∉ z.E.bad → ∀ s, Pearl ω s →
     ∀ h, Thick z h → ∀ x, (x ≼ 1) →
       2*x^2 - 4*|x|^3 ≤ₐ[2]

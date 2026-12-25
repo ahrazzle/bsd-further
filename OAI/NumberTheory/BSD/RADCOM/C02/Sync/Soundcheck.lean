@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Gala
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Close
@@ -15,7 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C02.Sync
 
 open OAI.NumberTheory.HeckeWeil AR G Filter
 open scoped Topology
-
 
 variable {P : Type} {ν : P → ℝ}
 
@@ -88,9 +88,8 @@ private lemma Soundcheck.ensemble (hc : Soundcheck ν r aux) (hp : ∀ v, 0 < ν
     d := fun v => ⟨hr (some v), s.play (some v), s.law (some v), s.var (some v)⟩
   }⟩
 
-private abbrev quotes (e : Ensemble ν r) : Quotes e.bare :=
-  fun {A} x c => ∃ z : Broadcast S A, note e.v z = x ∧ z.cost = c
-
+private abbrev quotes (e : Ensemble ν r) : Quotes e.bare := fun {A} x c =>
+  ∃ z : Broadcast S A, note e.v z = x ∧ z.cost = c
 
 private lemma Soundcheck.feasible (hc : Soundcheck ν r aux) (e : Ensemble ν r) :
     Feasible e.bare.tests (quotes e) where
@@ -109,11 +108,17 @@ private lemma Soundcheck.feasible (hc : Soundcheck ν r aux) (e : Ensemble ν r)
       pair (note e.v z) (m.run e.W 1)) ≤ _
     rw [(e.d v).charge, tendsto_nhds_unique ((e.d v).pair z m) (h (some v))]
 
-public theorem Soundcheck.gala [ResetAPI] (hc : Soundcheck ν r aux)
-    (hp : ∀ v, 0 < ν v) (hr : ∀ v, Vocal (r v)) (hv : Vocal aux)
-    (ha : TrivialCenter aux.W) :
-    Nonempty (Gala ν r) := by
-  obtain ⟨e⟩ := hc.ensemble hp (fun | none => hv | some v => hr v) ha
+public theorem Soundcheck.gala
+    [ResetAPI]
+    (hc : Soundcheck ν r aux) (hp : ∀ v, 0 < ν v) (hr : ∀ v, Vocal (r v)) (hv : Vocal aux)
+    (ha : TrivialCenter aux.W)
+    : Nonempty (Gala ν r) := by
+  obtain ⟨e⟩ :=
+    hc.ensemble hp
+      (fun
+        | none => hv
+        | some v => hr v)
+      ha
   obtain ⟨h, good, _, bound⟩ := ResetAPI.exists_height (hc.feasible e)
   refine ⟨⟨e, h, good, fun x => bound ⟨.var x 1 zero_lt_one, ?_, one_mul _⟩⟩⟩
   exact dil_one _

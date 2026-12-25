@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 
@@ -102,15 +103,6 @@ theorem reduce_plus (a : v.Live A) (b : v.Live B) :
     v.reduce h (A ⊞ B) = v.reduce h A ⊞ v.reduce h B := by
   rw [← reduce_plus_aux, v.tape_mulPlus h a b]
   exact (id_comp (v.tgt_reduce h _)).symm
-
-variable {v} in
-@[wt] theorem Live.plus (a : v.Live A) (b : v.Live B) : v.Live (A ⊞ B) := by
-  have z (X Y : W.C.Ob) : X ⊞ Y = 0 ↔ X = 0 ∧ Y = 0 := by
-    rwₒ [← full_eq_bot, ← box_full_full, ← box_bot_bot X Y, box_inj,
-      full_eq_bot, full_eq_bot]
-  intro k p e
-  rw [v.red_plus k a b, z] at e
-  exact (z ..).mpr ⟨a p e.1, b p e.2⟩
 
 theorem redArr_fst (a : v.Live A) (b : v.Live B) :
     v.redArr h (A.fst B) = (v.red h A).fst (v.red h B) := by

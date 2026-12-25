@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Base
 public import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Shell
@@ -21,11 +22,9 @@ local notation "c₀" => Real.sqrt (2*Real.pi)
 local notation "γ" => stdGaussian Base
 
 /-- Same definition as RC DeskTheory.chamber. -/
-def chamber (N : Finset Base) : Set Base :=
-  {q | 0 < q.fst ∧ ∀ n ∈ N, ⟪n,q⟫ < 0}
+def chamber (N : Finset Base) : Set Base := {q | 0 < q.fst ∧ ∀ n ∈ N, ⟪n,q⟫ < 0}
 
-def weight (N : Finset Base) : ℝ :=
-  c₀ * ∫ q in chamber N, q.fst ∂γ
+def weight (N : Finset Base) : ℝ := c₀ * ∫ q in chamber N, q.fst ∂γ
 
 lemma isOpen_chamber (N : Finset Base) : IsOpen (chamber N) := by
   simp only [chamber, ofPred_and, ofPred_forall]
@@ -87,7 +86,7 @@ section Pattern
 variable {I : Type} [Fintype I] [DecidableEq I] (n : I → Base)
 open scoped Classical in
 private def sides (s : Finset I) : Finset Base :=
-  Finset.univ.image fun i => if i ∈ s then n i else -n i
+  Finset.univ.image fun i => if i ∈ s then n i else - n i
 
 private lemma mem_chamber_sides (s : Finset I) (q : Base) :
     q ∈ chamber (sides n s) ↔ 0 < q.fst ∧ ∀ i,
@@ -169,7 +168,7 @@ end Pattern
 structure Arrangement (A : Ap) (g : Grid) where
   J : ℕ
   J_pos : 0 < J
-  J_le : J ≤ (4*g.n)^4
+  J_le : J ≤ (4 * g.n) ^ 4
   walls : Fin J → Finset Base
   marks : Fin g.n → Finset (Fin J)
   alive (j) : (chamber (walls j)).Nonempty
@@ -222,34 +221,35 @@ theorem nonempty_arrangement (A : Ap) (g : Grid) : Nonempty (Arrangement A g) :=
   let J := Fintype.card (patterns n)
   let e : Fin J ≃ patterns n := (Fintype.equivFin _).symm
   let N := fun j => sides n (e j).val
-  let M := fun i => Finset.univ.filter fun j => ∀ b, (i,b) ∈ (e j).val
-  have sep : Pairwise fun j k => ∃ v ∈ N j, -v ∈ N k :=
-    fun _ _ h => pattern_separation n (mt (fun he => e.injective (Subtype.ext he)) h)
+  let M := fun i => Finset.univ.filter fun j => ∀ b, (i, b) ∈ (e j).val
+  have sep : Pairwise fun j k => ∃ v ∈ N j, -v ∈ N k := fun _ _ h =>
+    pattern_separation n (mt (fun he => e.injective (Subtype.ext he)) h)
   have align : ∀ {j q}, q ∈ chamber (N j) → ∀ i, j ∈ M i ↔ q ∈ A.wedge (g.tilt i) := by
     intro j q h i
     simp only [M, Finset.mem_filter, Finset.mem_univ, true_and, wedge_iff]
     refine forall_congr' fun b => ?_
-    obtain ⟨h1,h2⟩ := ((mem_chamber_sides n _ _).mp h).2 (i,b)
+    obtain ⟨h1, h2⟩ := ((mem_chamber_sides n _ _).mp h).2 (i, b)
     exact ⟨h1, fun hh => of_not_not (fun hn => (h2 hn).not_gt hh)⟩
   have cover : ∀ᵐ q ∂γ, 0 < q.fst → ∃ j, q ∈ chamber (N j) := by
     filter_upwards [patterns_cover n (fun _ => normal_ne _ _ _)] with q hq
     intro hx
-    obtain ⟨s,hs⟩ := hq hx
-    obtain ⟨j,rfl⟩ := e.surjective s
-    exact ⟨j,hs⟩
+    obtain ⟨s, hs⟩ := hq hx
+    obtain ⟨j, rfl⟩ := e.surjective s
+    exact ⟨j, hs⟩
   have total : ∑ j, weight (N j) = 1 := by
     rw [← weightTotal_half]
     apply weightTotal N sep
     filter_upwards [cover] with q hq
     simp only [Finset.mem_univ, true_and]
-    exact ⟨fun ⟨_,h⟩ => h.1, hq⟩
+    exact ⟨fun ⟨_, h⟩ => h.1, hq⟩
   refine ⟨⟨J, ?_, ?_, N, M, ?_, (fun h => sep h), align, total, ?_⟩⟩
   · by_contra! h
     have : IsEmpty (Fin J) := ⟨fun j => Nat.not_lt_zero _ (j.isLt.trans_le h)⟩
     simp at total
   · have h := card_patterns n
     rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool,
-      show 2 * (g.n * 2) = 4 * g.n by ring] at h
+        show 2 * (g.n * 2) = 4 * g.n by ring]
+      at h
     simpa only [J, Fintype.card_coe] using h
   · exact fun j => (mem_patterns n _).mp (e j).property
   intro i
@@ -257,12 +257,11 @@ theorem nonempty_arrangement (A : Ap) (g : Grid) : Nonempty (Arrangement A g) :=
   apply weightTotal N sep
   filter_upwards [cover] with q hq
   constructor
-  · rintro ⟨j,hj,h⟩; exact (align h i).mp hj
+  · rintro ⟨j, hj, h⟩; exact (align h i).mp hj
   · intro hw
-    obtain ⟨j,h⟩ := hq (A.fst_pos (g.slanted i) hw)
-    exact ⟨j,(align h i).mpr hw,h⟩
+    obtain ⟨j, h⟩ := hq (A.fst_pos (g.slanted i) hw)
+    exact ⟨j, (align h i).mpr hw, h⟩
 
-def arrange (A : Ap) (g : Grid) : Arrangement A g :=
-  (nonempty_arrangement A g).some
+def arrange (A : Ap) (g : Grid) : Arrangement A g := (nonempty_arrangement A g).some
 
 end OAI.NumberTheory.BSD.RADCOM.Fan

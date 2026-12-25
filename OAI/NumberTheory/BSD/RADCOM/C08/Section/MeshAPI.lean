@@ -18,8 +18,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR C09.SoftHard Finset
 
-variable {W : Coh} {G : QGroup} {Φ : CoreAction W G}
-  {A : W.C.Ob} {X : W.G.Cut} {ι : Type*}
+variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {A : W.C.Ob} {X : W.G.Cut} {ι : Type*}
 
 namespace CoreAction
 
@@ -46,10 +45,8 @@ public lemma C09.SoftHard.ten_eq_mul_rest [Fintype ι] {T : ι → W.C.Ob}
   exact (congrArg (fun s => s.ten T) e.symm).trans
     (ten_insert (by simp) fun _ _ _ _ h => (ha h).commute)
 
-
 namespace CoreAction
-variable [Φ.Basic] [W.Core] [Fintype ι]
-  {T : ι → W.C.Ob} {C J : ι → W.G.Cut}
+variable [Φ.Basic] [W.Core] [Fintype ι] {T : ι → W.C.Ob} {C J : ι → W.G.Cut}
 
 private lemma slot (hj : ∀ i, Φ.Core (T i) (J i))
     (ha : Pairwise (fun i j => (T i).Apart (T j))) (i : ι) :
@@ -62,7 +59,6 @@ public lemma Core.hard (hx : Φ.Core A X) (hc : ∀ i, Φ.Core A (C i))
     Φ.Core (A * univ.ten T) (hard A C T J X) :=
   (hx.mul ((Coh.neutral_ten (fun i _ => (hj i).neutral)).core_full Φ)).meets
     (fun i => (hc i).cyl (slot hj ha i))
-
 
 public lemma Core.tr_hard (hx : Φ.Core A X) (hc : ∀ i, Φ.Core A (C i))
     (hj : ∀ i, Φ.Core (T i) (J i)) (ha : Pairwise (fun i j => (T i).Apart (T j))) (z : Z G) :
@@ -83,7 +79,8 @@ namespace Pens
 variable {L M : Type*} (p : Pens ι L) {n : ℕ}
 
 /-- Replace each penalty term by n terms of weight divided by n. -/
-@[expose] public noncomputable def refine (n : ℕ) : Pens (ι × Fin n) L :=
+@[expose]
+public noncomputable def refine (n : ℕ) : Pens (ι × Fin n) L :=
   ⟨fun i => p.w i.1 / n, fun i => p.tgt i.1⟩
 
 @[simp] public lemma w_refine (i) : (p.refine n).w i = p.w i.1 / n := rfl
@@ -130,7 +127,6 @@ public lemma P_refine (hn : 0 < n) (t : ℝ) :
   P_congr (fun _ => .rfl) (fun X _ => D.pObj_refine p hn t X)
 
 end Deg
-
 
 namespace C09.SoftHard
 open Filter Topology

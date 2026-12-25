@@ -14,9 +14,8 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Filter
 
-theorem near_linear (W : Coh) [W.Strict] (K : Type*) [Field K] [Small.{0} K]
-    [W.Linear K] :
-    ∀ᶠ G in W.near, G.Linear K := by
+theorem near_linear (W : Coh) [W.Strict] (K : Type*) [Field K] [Small.{0} K] [W.Linear K]
+    : ∀ᶠ G in W.near, G.Linear K := by
   filter_upwards [W.near_forall (fun a : K => W.near_c_arr ((1 : W.C.Ob).sca a))]
     with G h
   exact G.linear_of_c (G.c.linear_iff_unit_strict.mpr h)
@@ -25,11 +24,10 @@ variable {W V D : Coh} [W.Core] [V.Core] [D.Core] [D.Dense] [D.Trimmed]
 variable {F : W.Strong V} (r : Return F D)
 variable (K : Type*) [Field K] [W.Linear K] [V.Linear K] [F.Linear K]
 
-theorem Return.exists_linear [r.roundtrip.Linear K] :
-    ∃ _ : D.Linear K, r.up.Linear K ∧ r.via.Linear K ∧ r.back.Linear K := by
+theorem Return.exists_linear [r.roundtrip.Linear K]
+    : ∃ _ : D.Linear K, r.up.Linear K ∧ r.via.Linear K ∧ r.back.Linear K := by
   obtain ⟨l, h⟩ := r.up.exists_linear K
-  refine ⟨l, h, (r.via.linear_comp_iff_left r.up).mp ?_,
-    (r.back.linear_comp_iff_left r.up).mp ?_⟩
+  refine ⟨l, h, (r.via.linear_comp_iff_left r.up).mp ?_, (r.back.linear_comp_iff_left r.up).mp ?_⟩
   · rw [show r.via.comp r.up = F from Strong.ext r.out.c_arr r.out.g_arr]
     infer_instance
   · rw [show r.back.comp r.up = r.roundtrip from

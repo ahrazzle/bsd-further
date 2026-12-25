@@ -25,8 +25,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 /-- Laplace integral, normalized for integration twice. -/
 structure Lap (s : ℝ) (f : ℝ → ℝ) (v : ℝ) : Prop where
   continuous : Continuous f
-  int : IntegrableOn (fun x => f x * exp (-s*x)) (Ioi 0)
-  eq : (∫ x in Ioi (0 : ℝ), f x * exp (-s*x)) = v / s^2
+  int : IntegrableOn (fun x => f x * exp (-s * x)) (Ioi 0)
+  eq : (∫ x in Ioi (0 : ℝ), f x * exp (-s*x)) = v / s ^ 2
 
 namespace Lap
 
@@ -47,7 +47,6 @@ lemma add (hf : Lap s f v) (hg : Lap s g w) :
     exact hf.int.add hg.int
   · simp_rw [add_mul]
     rw [integral_add hf.int hg.int, hf.eq, hg.eq, add_div]
-
 
 lemma sub (hf : Lap s f v) (hg : Lap s g w) :
     Lap s (fun x => f x - g x) (v-w) := by
@@ -73,7 +72,6 @@ lemma congr (hf : Lap s f v) (hc : Continuous g) (he : EqOn f g (Ioi 0)) (hw : v
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
     rw [he hx]
   exact ⟨hc, hf.int.congr h, by rw [← integral_congr_ae h, hf.eq, hw]⟩
-
 
 lemma tsum {ι : Type*} [Countable ι] (hs : 1 < s) {f : ι → ℝ → ℝ} {b v : ι → ℝ}
     (h : ∀ i, Lap s (f i) (v i))
@@ -141,7 +139,6 @@ lemma square (hs : 0 < s) : Lap s (fun x => x^2 / 2) (1/s) := by
   simp_rw [div_mul_eq_mul_div, neg_mul]
   rw [integral_div, this]
   field_simp
-
 
 lemma ramp (hs : 0 < s) {y : ℝ} (hy : 0 ≤ y) :
     Lap s (fun x => max (x-y) 0) (exp (-s*y)) := by

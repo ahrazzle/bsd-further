@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,9 +14,8 @@ open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 namespace Stage
@@ -23,7 +23,6 @@ namespace Stage
 variable (S : Stage F ξ ε r)
   {a b : Slot} {i j : ℤ} {w h : ℝˢ}
 
-omit [PlaceAPI] in
 private lemma approximate {v : z.main.G.R} {x y : ℝˢ}
     (X : gS.Mod x) (Y : gS.Mod y)
     (m : v.val =ₐ[gS.v] x * y) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Price
@@ -9,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits
-open Config DeskTheory DeskTheory.Proof
+open XCfg DeskTheory DeskTheory.Proof
 open Flow (Test)
 open Filter
 open scoped Topology
@@ -22,7 +23,7 @@ variable {ι : Type} [Fintype ι]
 
 variable (a : Chart S ι) (f : α → A)
 
-abbrev tap (a : Chart S ι) (f : α → A) (p : Face ι) : Config S K α :=
+abbrev tap (a : Chart S ι) (f : α → A) (p : Face ι) : XCfg S K α :=
   record (here a p) f
 
 section
@@ -38,7 +39,7 @@ lemma mix_tap {s : ℝ} (p q : Face ι) :
   exact .record _ (.apt ..)
 
 lemma push_tap (p q : Face ι) :
-    Push (tap (K := K) a f p) (tap a f q) (tap a f (p+q)) := by
+    XPush (tap (K := K) a f p) (tap a f q) (tap a f (p+q)) := by
   intro s hs
   have hp := sub_pos.mpr hs.2
   rw [scale_tap _ _ (inv_pos.mpr hp).le, scale_tap _ _ (inv_pos.mpr hs.1).le,
@@ -48,10 +49,10 @@ lemma push_tap (p q : Face ι) :
 
 end
 
-def solo (x : Station C α) (a : Chart S ι) (f : α → A) (p : Face ι) :=
+def solo (x : XStation C α) (a : Chart S ι) (f : α → A) (p : Face ι) :=
   x.reel.price .cold (tap a f p)
 
-variable (x : Station C α)
+variable (x : XStation C α)
 
 lemma solo_nonneg (p) : 0 ≤ solo x a f p := x.ready.roll.nonneg good_record
 
@@ -61,15 +62,15 @@ lemma solo_smul {s : ℝ} (hs : 0 ≤ s) (p) :
 
 lemma solo_zero : solo x a f 0 = 0 := by simpa using solo_smul a f x le_rfl 0
 
-lemma solo_recede {u : Config S K α} (hu : u.Good) (p r : Face ι) :
+lemma solo_recede {u : XCfg S K α} (hu : u.Good) (p r : Face ι) :
     x.reel.price .cold (tap a f (p+r) + u) ≤
       x.reel.price .cold (tap a f p + u) + solo x a f r := by
   have h := x.ready.price_push .cold (good_record.add hu)
-    (good_record.add (good_collapse u)) ((push_tap a f p r).add (.stationary u))
+    (good_record.add (good_collapseX u)) ((push_tap a f p r).add (.stationary u))
   rw [x.ready.roll.collapse x.ready.ported good_record] at h
   exact h
 
-lemma Booth.recede (b : Booth C α) {u : Config S K α} (hu : u.Good) (p r : Face ι) :
+lemma Booth.recede (b : Booth C α) {u : XCfg S K α} (hu : u.Good) (p r : Face ι) :
     b.q (u + tap a f (p+r)) ≤ b.q (u + tap a f p) + solo b.x a f r := by
   obtain ⟨v,hv,h⟩ := b.cold_bound
   let c := b.R.price .cold (tap a f p + (u+v))

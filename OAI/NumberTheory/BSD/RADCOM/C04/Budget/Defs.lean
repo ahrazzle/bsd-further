@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -17,7 +18,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Budget
 
 /-- Row index type `I`, column (site) type `J`. -/
 inductive Term (I : Type*) (J : Type*)
-  | bot | top
+  | bot
+  | top
   | atom : I → J → Term I J
   | sup : Term I J → Term I J → Term I J
   | inf : Term I J → Term I J → Term I J
@@ -35,8 +37,7 @@ def Term.eval (lo hi : L) (x : I → J → L) : Term I J → L
   | .inf a b => Term.eval lo hi x a ⊓ Term.eval lo hi x b
 
 /-- Kernel evaluation (bot becomes `hi`, top becomes `lo`). -/
-def Term.evalK (lo hi : L) (x : I → J → L) : Term I J → L :=
-  Term.eval (L := Lᵒᵈ) hi lo x
+def Term.evalK (lo hi : L) (x : I → J → L) : Term I J → L := Term.eval (L := Lᵒᵈ) hi lo x
 end Eval
 
 variable [Fintype J]
@@ -50,7 +51,6 @@ structure Law (b : Term I J → ℝ) : Prop where
   submod (t u : Term I J) : b (t.sup u) + b (t.inf u) ≤ b t + b u
   cover (i : I) (t : Term I J) : b (t.cover i) = b .top
 
-def defect (b : Term I J → ℝ) (i : I) : ℝ :=
-  (∑ j, b (.atom i j)) - b .top
+def defect (b : Term I J → ℝ) (i : I) : ℝ := (∑ j, b (.atom i j)) - b .top
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Budget

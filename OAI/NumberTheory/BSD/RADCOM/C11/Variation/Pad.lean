@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cone
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellPressure
@@ -18,8 +19,8 @@ variable {L : Type*} [RankLat L] {D : Type}
 /-- Probe and width. -/
 abbrev Loc (D : Type) := QCol D × ℝ
 
-structure Petition (c : Cell L D) (N I J : Type) [Fintype I]
-    [LinearOrder N] [OrderBot N] [OrderTop N] where
+structure Petition
+    (c : Cell L D) (N I J : Type) [Fintype I] [LinearOrder N] [OrderBot N] [OrderTop N] where
   Y : HMat D
   length : ℝ
   m : I → Move N
@@ -35,8 +36,7 @@ variable {N I J : Type} [Fintype N] [Fintype I] [Fintype J]
 variable [LinearOrder N] [OrderBot N] [OrderTop N]
 variable {c : Cell L D} (P : Petition c N I J)
 
-def current {E : Type} (f : I → Loc E) (p : Loc D) : Loc E :=
-  ∑ i, delta c.h P.B (P.m i) p • f i
+def current {E : Type} (f : I → Loc E) (p : Loc D) : Loc E := ∑ i, delta c.h P.B (P.m i) p • f i
 
 def dirs (β : Beta) (i : I) := dir β.val⁻¹ P.Y (P.o i).twist
 
@@ -48,8 +48,7 @@ def pay (U : L) (p : Loc D) := (c.h p.1).P (.single P.length U) p.2
 
 def cap (β : Beta) := β.val⁻¹ * P.Y.tr
 
-def global (β : Beta) (p : Loc D) :=
-  P.price p + P.cap β * (P.pay ⊥ p + P.pay ⊤ p - p.2 * total L)
+def global (β : Beta) (p : Loc D) := P.price p + P.cap β * (P.pay ⊥ p + P.pay ⊤ p - p.2 * total L)
 
 def toll (e : QEuler D) (p : Loc D) := e p.1.cov P.Y
 
@@ -153,7 +152,7 @@ lemma loss_extra (a : N → ℝ) (U) :
 
 def rise (h : ℝ) (p : Loc D) : Loc D := (p.1, h + p.2)
 
-def watch (a : N → ℝ) (p : Loc D) := (c.h p.1).P ⟨a,P.B⟩ p.2
+def watch (a : N → ℝ) (p : Loc D) := (c.h p.1).P ⟨a, P.B⟩ p.2
 
 lemma watch_single (n) (p) : P.watch (Pi.single n h) p =
     (c.h p.1).P (.single h (P.B n)) p.2 :=
@@ -191,20 +190,19 @@ lemma pad_gain (m) (o : Offer D L J) (p) :
   simp only [gain, pad_delta, pad_deltaAt]
   rfl
 
-def ask (L : Type*) (J D : Type) [Bot L] (t : ℝ) : Offer D L J :=
-  ⟨t, ⟨fun _ => 0, fun _ => ⊥⟩, 0⟩
+def ask (L : Type*) (J D : Type) [Bot L] (t : ℝ) : Offer D L J := ⟨t, ⟨fun _ => 0, fun _ => ⊥⟩, 0⟩
 
 def padPet (hc : c.Base) {h : ℝ} (hh : 0 < h) (β : Beta) : Petition c N (I ⊕ Bool) J where
   Y := P.Y
   length := P.length + h + h
   m := P.padded h
   B := P.B
-  o := Sum.elim P.o (fun b => ask L J D (if b then P.cap β else -P.cap β))
+  o := Sum.elim P.o (fun b => ask L J D (if b then P.cap β else - P.cap β))
   psd := P.psd
   path := P.padded_path hh
   label := P.label
   offer := by
-    rintro (i|b)
+    rintro (i | b)
     · exact P.offer i
     · exact ⟨fun _ => le_rfl, fun _ => hc.ebase.bot⟩
 

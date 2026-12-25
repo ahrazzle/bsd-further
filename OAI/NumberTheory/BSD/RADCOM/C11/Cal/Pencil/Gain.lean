@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Flag
@@ -25,11 +26,10 @@ structure Mask.Positive (m : Mask V) (d : Deg (Lat V) ℝ) : Prop where
   right {X} : d.Reg X → d.Reg (act mᶜ.p X)
   le {X} : d.Reg X → d.deg X ≤ d.deg (X ⊓ m.space) + d.deg (act mᶜ.p X)
 
-structure Pencil.Fork.Gain (f : Pencil.Fork V)
-    (d : Deg (Lat V) ℝ) (e : Bool → Deg (Lat V) ℝ) : Prop where
+structure Pencil.Fork.Gain (f : Pencil.Fork V) (d : Deg (Lat V) ℝ) (e : Bool → Deg (Lat V) ℝ)
+    : Prop where
   reg {X} : d.Reg X → ∀ b, (e b).Reg (f.out b X)
-  le {X} : d.Reg X →
-    2 * d.deg X ≤ (e false).deg (f.out false X) + (e true).deg (f.out true X)
+  le {X} : d.Reg X → 2 * d.deg X ≤ (e false).deg (f.out false X) + (e true).deg (f.out true X)
   top : 2 * d.deg ⊤ = (e false).deg ⊤ + (e true).deg ⊤
 
 lemma add_le_deg_sup (l : d.Law) {X Y}
@@ -117,8 +117,7 @@ end Pencil.Fork
 section Chart
 variable {c : Chart V.columnShell ℝ}
 
-abbrev Integral (c : Chart V.columnShell ℝ) (a : V.End) : Prop :=
-  c.Integral V.oneCol V.oneCol a.arr
+abbrev Integral (c : Chart V.columnShell ℝ) (a : V.End) : Prop := c.Integral V.oneCol V.oneCol a.arr
 
 lemma mask_positive {m : Mask V} (hc : c.Law) (h : Integral c mᶜ.p) :
     m.Positive c.single where

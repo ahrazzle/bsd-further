@@ -56,11 +56,6 @@ variable [Field K]
 abbrev airProd (g : D.Air S K L) (h : D.Air S K M) : D.Air S K (L ++ₗ M) :=
   (g.tensor h).rows (pack L M D.alpha).symm
 
-def airList (o : S) {E : Type*} (leg : E → Layout τ) (g : ∀ e, D.Air S K (leg e)) :
-    (l : List E) → D.Air S K (Layout.fold leg l)
-  | [] => Flight.wire K (D.Let empty) o
-  | e :: l => D.airProd (g e) (airList o leg g l)
-
 /-- Mark at specified sites. -/
 abbrev airMarkAt (o b : S) (g : D.Air S K L) : D.Air S K L :=
   let tag : S → Flight S (Hom L L) := fun p => .atom p (fun _ => 0) id

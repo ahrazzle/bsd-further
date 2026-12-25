@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
@@ -12,18 +13,23 @@ open scoped Classical
 
 /-! The near-1 square root used in raising weight to two at three. -/
 
-def trio : Nat.Primes := ⟨3,by decide⟩
+def trio : Nat.Primes := ⟨3, by decide⟩
 
 lemma tiny_units : ∀ x : ZMod trio, x ≠ 0 → x = 1 ∨ x = -1 := by decide
 
 def tee : DirichletCharacter ℤ trio where
-  toFun x := if x = 0 then 0 else if x = 1 then 1 else -1
+  toFun x :=
+    if x = 0 then
+      0
+    else if x = 1 then
+      1
+    else
+      -1
   map_one' := by simp
   map_mul' := by
     -- finite
     decide
-  map_nonunit' := by
-    intro x hx; rw [isUnit_iff_ne_zero, not_not] at hx; simp [hx]
+  map_nonunit' := by intro x hx; rw [isUnit_iff_ne_zero, not_not] at hx; simp [hx]
 
 @[simp] lemma tee_neg : tee (-1) = -1 := by decide
 
@@ -105,18 +111,20 @@ private lemma half_bad {x} (hx : ¬ IsUnit x) : half x = 0 :=
 private lemma half_sq (x) : half x ^ 2 = tee (toZMod x) * x :=
   (tri_mk x).choose_spec.2
 
-@[no_expose] def uh : ℤ_[trio] →* ℤ_[trio] where
+@[no_expose]
+def uh : ℤ_[trio] →* ℤ_[trio] where
   toFun := half
   map_one' := trio_sq_inj (half_good isUnit_one) (map_one _) (by rw [half_sq]; simp)
   map_mul' x y := by
-    by_cases h : IsUnit (x*y)
+    by_cases h : IsUnit (x * y)
     · apply trio_sq_inj (half_good h)
       · rw [IsUnit.mul_iff] at h
-        rw [map_mul,half_good h.1, half_good h.2,one_mul]
-      rw [mul_pow,half_sq,half_sq,half_sq,map_mul,map_mul, Int.cast_mul]; ring
+        rw [map_mul, half_good h.1, half_good h.2, one_mul]
+      rw [mul_pow, half_sq, half_sq, half_sq, map_mul, map_mul, Int.cast_mul]
+      ring
     · rw [half_bad h]
-      rw [IsUnit.mul_iff,not_and_or] at h
-      rcases h with h|h <;> simp [half_bad h]
+      rw [IsUnit.mul_iff, not_and_or] at h
+      rcases h with h | h <;> simp [half_bad h]
 
 lemma uh_red {x} (hx : IsUnit x) : toZMod (uh x) = 1 := half_good hx
 

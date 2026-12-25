@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineThm
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 import OAI.NumberTheory.BSD.RADCOM.ST.SectorChebot
 import OAI.NumberTheory.RankCircuits.Place.API
+import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineProof
 
 /-!
 # Maximal rank of first packets
@@ -54,10 +55,10 @@ lemma windows [LogChebot] : Windows T.enginePlaces := by
     simp only [enginePlaces, hu p hp, ite_true]
     rfl
 
-variable [AngleAPI.{1,0}] [T.Seed] (d : Dim T.M) {w : ℝ}
+variable [AngleAPI.{1, 0}] [T.Seed] (d : Dim T.M) {w : ℝ}
 variable {ι : Type} [Fintype ι]
 
-omit [AngleAPI.{1,0}] in
+omit [AngleAPI.{1, 0}] in
 lemma total_eq (hw : 0 ≤ w) :
     total (T.L d w) = d.ratio * (Fintype.card T.Color * w) := by
   rw [T.total_L_of_nonneg d hw, T.card_color, factor, mul_assoc]
@@ -133,7 +134,7 @@ lemma cross_bound (hw : 0 ≤ w) (B : ι → Box) (b : ι → T.Color) (A : Box)
   rw [← e]
   exact mul_lt_of_lt_one_left (tp v vs) hq.2
 
-omit [AngleAPI.{1,0}] in
+omit [AngleAPI.{1, 0}] in
 lemma numerical (hw : 0 ≤ w) (A : Box) {C ρ P D I : ℝ}
     (hc : 0 ≤ C) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hd : 0 ≤ D) (hi : I ≤ ρ * A.mass) :
     ρ * A.vol * (w + C * A.h * (D + Real.log (2 / A.ell))) -
@@ -186,7 +187,6 @@ lemma pays (hw : 0 < w) (B : ι → Box) (b : ι → T.Color) :
     (by rw [add_comm _ K, add_sub_assoc]; exact add_le_add le_rfl hn)
 
 lemma paid (hw : 0 < w) : C04.Engine.Paid T.enginePlaces d.ratio w len (T.slot d w) where
-  rho_nonneg := d.ratio_nonneg
   width_pos := hw
   bot := len_bot
   mono := len_mono
@@ -198,7 +198,7 @@ lemma paid (hw : 0 < w) : C04.Engine.Paid T.enginePlaces d.ratio w len (T.slot d
   periods := T.periods d hw.le
   pays := T.pays d hw
 
-variable [EngineThm.{1,0}] [LogChebot]
+variable [LogChebot]
 
 lemma max_rank (hw : 0 ≤ w)
     (B : ι → Box) (g : ι → T.Color)
@@ -211,15 +211,16 @@ lemma max_rank (hw : 0 ≤ w)
     refine le_antisymm ((len_mono le_top).trans_eq ?_) (len_nonneg _)
     rw [len_top, T.total_eq d hw, mul_zero, mul_zero]
   · rw [← T.card_color, ← Finset.sup_univ_eq_iSup]
-    exact EngineThm.full T.windows (T.paid d hw') B g h
+    exact (T.paid d hw').full T.windows B g h
 
-omit [EngineThm.{1,0}] [LogChebot] [AngleAPI.{1,0}] [T.Seed] in
+omit [LogChebot] [AngleAPI.{1, 0}] [T.Seed] in
 lemma usable_le {B : Box} (hw : B.mass ≤ w) : B.mass ≤ OAI.NumberTheory.HeckeWeil.absDeg T.K * w := by
   rw [← T.card_color]
   exact hw.trans (le_mul_of_one_le_left (B.mass_nonneg.trans hw)
     (Nat.one_le_cast.mpr Fintype.card_pos))
 
-lemma slots_seed : T.Slots := by
+/-- Tapes have packets of maximal rank. -/
+public theorem slots_of_seed : T.Slots := by
   obtain ⟨p,hp⟩ := (cofinite_unram T.K).exists
   refine ⟨fun d _ hw _ _ h => T.slot_mono_seed d p hp hw h, ?_,
     fun d _ hw _ _ => T.max_rank d hw, ?_⟩
@@ -234,9 +235,5 @@ lemma slots_seed : T.Slots := by
     rw [T.max_rank d h0 _ _ (fun _ _ h _ => hs.disj h), hs.sum_withBand_mass,
       min_eq_right (T.usable_le hw)]
     exact Seed.len_slot_le d h0 B g
-
-public theorem slotStage : SlotStage where
-  slots T _ := T.slots_seed
-  localData T _ _ := T.local_of_seed
 
 end OAI.NumberTheory.BSD.RADCOM.First

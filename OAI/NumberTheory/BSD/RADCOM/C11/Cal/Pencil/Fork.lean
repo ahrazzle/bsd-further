@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Mask
@@ -35,8 +36,7 @@ lemma ip (a) : d.i a * m.p = d.i a := by
   conv_rhs => rw [← one_mul (d.i a), ← d.total]
   cases a <;> simp [add_mul, mul_assoc, d.ri]
 
-def copy (X : Lat V) : Lat V :=
-  act (d.i false) X ⊔ act (d.i true) X
+def copy (X : Lat V) : Lat V := act (d.i false) X ⊔ act (d.i true) X
 
 lemma copy_mono : Monotone d.copy :=
   fun _ _ h => sup_le_sup (act_mono _ h) (act_mono _ h)
@@ -136,6 +136,12 @@ lemma out_mono (b) : Monotone (f.out b) := by
 lemma le_out_false :
     Y ≤ f.out false X ↔ ∀ a, act (f.lo.r a) Y ≤ X := f.lo.le_copy_inf_space
 
+/-- The kernel branch preserves intersections even for cuts that are not stable. -/
+lemma out_false_inf (X Y : Lat V) :
+    f.out false (X ⊓ Y) = f.out false X ⊓ f.out false Y := by
+  refine eq_of_forall_le_iff fun Z => ?_
+  simp only [le_out_false, le_inf_iff, forall_and]
+
 lemma out_false_of_stable (hx : Stable f.m.p X) :
     f.out false X = f.lo.copy X := by
   simp only [out]
@@ -144,9 +150,7 @@ lemma out_false_of_stable (hx : Stable f.m.p X) :
 lemma out_inf (b) (hx : Stable f.m.p X) (hy : Stable f.m.p Y) :
     f.out b (X ⊓ Y) = f.out b X ⊓ f.out b Y := by
   cases b
-  · rw [f.out_false_of_stable hx, f.out_false_of_stable hy,
-      f.out_false_of_stable (hx.inf hy)]
-    exact f.lo.copy_inf hx hy
+  · exact f.out_false_inf X Y
   · exact f.hi.copy_inf (f.m.stable_compl hx) (f.m.stable_compl hy)
 
 lemma stable_out_false {p q : V.End} (hx : Stable p X)
@@ -200,15 +204,17 @@ lemma lengths (X : Lat V) :
   rw [len_out_false, out, ← f.hi.copy_act X, f.hi.len_copy (f.mᶜ.le_space _),
     ← mul_add, f.m.lengths]
 
+omit [C.Length] [C.Complete] in
 lemma act_out {p : V.End} (h : f.Keeps p) (hp : IsUnit p) (X : Lat V) (b) :
     act p (f.out b X) = f.out b (act p X) := by
-  have e := f.lengths (act p X)
-  rw [len_act_unit hp, ← f.lengths X] at e
-  have a := len_mono (f.act_out_le h X false)
-  have c := len_mono (f.act_out_le h X true)
-  apply eq_of_len_eq (f.act_out_le h _ _)
-  rw [len_act_unit hp] at a c ⊢
-  cases b <;> linarith
+  refine (f.act_out_le h X b).antisymm ?_
+  obtain ⟨u, rfl⟩ := hp
+  have hinv : f.Keeps (↑u⁻¹ : V.End) :=
+    ⟨h.mask.units_inv_right, fun a => (h.lo a).units_inv_left,
+      fun a => (h.hi a).units_inv_left⟩
+  -- Apply the inequality for the inverse at uX, then act by u to cancel the inverse.
+  have hle := f.act_out_le hinv (act (u : V.End) X) b
+  simpa only [← act_mul, Units.mul_inv, Units.inv_mul, act_one] using act_mono (u : V.End) hle
 
 end Fork
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil

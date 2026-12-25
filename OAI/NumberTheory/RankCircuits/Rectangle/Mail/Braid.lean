@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Mail.Bundle
@@ -10,11 +11,10 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 open Spectrum DeskTheory WPrism.Ray
 variable {S : Scene} {α : Type}
@@ -27,11 +27,12 @@ local notation "I" => Gal(K/ℚ) × L
 
 /-- Collapse each lane by CRT -/
 def braid : (I → P.T) →ₗ[P.T] (L → P.F) where
-  toFun x i := P.stitch X.j X.m (fun σ => P.ι (x (σ,i)))
-  map_add' := by intro x y; ext; simp [stitch_eq,mul_add,Finset.sum_add_distrib]
+  toFun x i := P.stitch X.j X.m (fun σ => P.ι (x (σ, i)))
+  map_add' := by intro x y; ext; simp [stitch_eq, mul_add, Finset.sum_add_distrib]
   map_smul' := by
-    intro t x; ext
-    simp [stitch_eq,Algebra.smul_def,Finset.mul_sum,mul_left_comm]
+    intro t x
+    ext
+    simp [stitch_eq, Algebra.smul_def, Finset.mul_sum, mul_left_comm]
 
 lemma braid_at (x : I → P.T) (σ i) :
     P.atX (X.beta σ) (X.braid x i) = P.atX (X.beta σ) (P.ι (x (σ,i))) :=

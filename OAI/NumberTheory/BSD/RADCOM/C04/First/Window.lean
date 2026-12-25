@@ -16,7 +16,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.First
 open OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 /-- Local window of duration t. Collapses for t≤0. -/
-@[ext] structure Win (Y : Type*) [WBT Y] (t : ℝ) where
+@[ext]
+structure Win (Y : Type*) [WBT Y] (t : ℝ) where
   val : Y
   cap : InCap 0 (max t 0) val
 
@@ -49,16 +50,19 @@ local instance valLat : ValLat (Win Y t) where
   len_val x y := len_val x.val y.val
 
 local instance bounded : BoundedOrder (Win Y t) where
-  bot := ⟨0, by
-    have : (anchor 0 : Y) ≤ anchor (max t 0) := monotone_shift 0 (le_max_right ..)
-    simpa using (show InCap _ _ (anchor 0) from ⟨le_rfl, this⟩)⟩
+  bot := ⟨
+    0,
+    by
+      have : (anchor 0 : Y) ≤ anchor (max t 0) := monotone_shift 0 (le_max_right ..)
+      simpa using (show InCap _ _ (anchor 0) from ⟨le_rfl, this⟩)
+  ⟩
   top := ⟨anchor (max t 0), monotone_shift 0 (le_max_right ..), le_rfl⟩
   bot_le x := x.nonneg
   le_top x := x.cap.2
 
 local instance strict : Strict (Win Y t) where
-  strictMono_len := fun {x y} h => lt_of_not_ge fun k =>
-    h.ne (Win.ext (x.tight.eq_of_len y.tight h.le k))
+  strictMono_len := fun {x y} h =>
+    lt_of_not_ge fun k => h.ne (Win.ext (x.tight.eq_of_len y.tight h.le k))
 
 local instance metric : MetricSpace (Win Y t) := rankMetric _
 
@@ -76,14 +80,14 @@ local instance complete : CompleteSpace (Win Y t) where
     obtain ⟨x, hx⟩ := CompleteSpace.complete (hf.map aux)
     have := hf.1
     change Tendsto (val : Win Y t → Y) f (𝓝 x) at hx
-    let w : Win Y t := ⟨x, ge_of_tendsto' hx (fun i => i.cap.1), le_of_tendsto' hx (fun i => i.cap.2)⟩
+    let w : Win Y t :=
+      ⟨x, ge_of_tendsto' hx (fun i => i.cap.1), le_of_tendsto' hx (fun i => i.cap.2)⟩
     refine ⟨w, tendsto_id'.mp (tendsto_iff_dist_tendsto_zero.mpr ?_)⟩
     have H := (tendsto_iff_dist_tendsto_zero.mp hx).const_mul √(rate Y)
     rw [mul_zero] at H
     exact squeeze_zero (fun _ => dist_nonneg) (fun i => d1_le i.val x) H
 
-instance rankLat : RankLat (Win Y t) :=
-  RankLat.of _ len_zero (fun _ _ => rfl)
+instance rankLat : RankLat (Win Y t) := RankLat.of _ len_zero (fun _ _ => rfl)
 
 end
 

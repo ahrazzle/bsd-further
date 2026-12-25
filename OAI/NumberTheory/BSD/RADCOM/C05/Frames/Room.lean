@@ -25,13 +25,12 @@ universe u v w
 
 scoped notation:72 x:73 " ⬝ " y:73 => Room.dot _ x y
 
-
 theorem cancel_sq {x y : ℝ} (hy : 0 ≤ y) (h : x ^ 2 ≤ y * x) : x ≤ y := by
   by_contra! g
   exact not_lt_of_ge h (by rw [sq]; exact mul_lt_mul_of_pos_right g (hy.trans_lt g))
 
-theorem ip_dist_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x y : E) :
-    dist x y ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 - 2 * ⟪x,y⟫ := by
+theorem ip_dist_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x y : E)
+    : dist x y ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 - 2 * ⟪x,y⟫ := by
   rw [dist_eq_norm, norm_sub_sq_real, sub_add_eq_add_sub]
 
 namespace Room
@@ -42,33 +41,34 @@ theorem nn (a : R.F) : 0 ≤ ‖a‖ := dist_nonneg
 
 theorem dist_zero (a : R.F) : dist a 0 = ‖a‖ := rfl
 
-@[simp] theorem norm_zero (R : Room) : ‖(0 : R.F)‖ = 0 := dist_self _
+@[simp]
+theorem norm_zero (R : Room) : ‖(0 : R.F)‖ = 0 := dist_self _
 
-@[simp] theorem norm_eq_zero {a : R.F} : ‖a‖ = 0 ↔ a = 0 := dist_eq_zero
+@[simp]
+theorem norm_eq_zero {a : R.F} : ‖a‖ = 0 ↔ a = 0 := dist_eq_zero
 
 theorem tri (a b : R.F) : ‖a‖ ≤ dist a b + ‖b‖ := dist_triangle _ _ _
 
-theorem dist_le (a b : R.F) : dist a b ≤ ‖a‖ + ‖b‖ :=
-  dist_triangle_right a b 0
+theorem dist_le (a b : R.F) : dist a b ≤ ‖a‖ + ‖b‖ := dist_triangle_right a b 0
 
 theorem self (a : R.F) : a ⬝ a = ‖a‖ ^ 2 := R.dot_self a
 
 theorem symm (a b : R.F) : a ⬝ b = b ⬝ a := R.dot_symm a b
 
-theorem sqdist (a b : R.F) :
-    dist a b ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 - 2 * (a ⬝ b) :=
+theorem sqdist (a b : R.F) : dist a b ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 - 2 * (a ⬝ b) :=
   (R.dist_sq a b).trans (by rw [dot_self, dot_self]; rfl)
 
-theorem formula (a b : R.F) :
-    a ⬝ b = (‖a‖^2 + ‖b‖^2 - dist a b ^ 2) / 2 := by
+theorem formula (a b : R.F) : a ⬝ b = (‖a‖ ^ 2 + ‖b‖ ^ 2 - dist a b ^ 2) / 2 := by
   rw [sqdist]
   ring
 
-@[simp] theorem zeroR (a : R.F) : a ⬝ (0 : R.F) = 0 := by
+@[simp]
+theorem zeroR (a : R.F) : a ⬝ (0 : R.F) = 0 := by
   rw [formula, norm_zero, dist_zero]
   ring
 
-@[simp] theorem zeroL (a : R.F) : (0 : R.F) ⬝ a = 0 := by rw [symm, zeroR]
+@[simp]
+theorem zeroL (a : R.F) : (0 : R.F) ⬝ a = 0 := by rw [symm, zeroR]
 
 theorem ext {a b : R.F} (h : ∀ c, a ⬝ c = b ⬝ c) : a = b := by
   apply dist_eq_zero.mp
@@ -96,19 +96,16 @@ theorem abs_cs (a b : R.F) : |a ⬝ b| ≤ ‖a‖ * ‖b‖ := by
 
 variable {t : ℝ}
 
-theorem scaleR (ht : 0 ≤ t) (a b : R.F) :
-    a ⬝ R.scale t b = t * (a ⬝ b) := by
+theorem scaleR (ht : 0 ≤ t) (a b : R.F) : a ⬝ R.scale t b = t * (a ⬝ b) := by
   rw [symm, R.dot_scale ht, symm]
 
-theorem norm_scale (ht : 0 ≤ t) (a : R.F) :
-    ‖R.scale t a‖ = t * ‖a‖ := by
-  rw [← sq_eq_sq₀ (nn _) (mul_nonneg ht (nn a)), ← self, R.dot_scale ht,
-    scaleR ht, self, mul_pow, ← mul_assoc, ← sq]
+theorem norm_scale (ht : 0 ≤ t) (a : R.F) : ‖R.scale t a‖ = t * ‖a‖ := by
+  rw [← sq_eq_sq₀ (nn _) (mul_nonneg ht (nn a)), ← self, R.dot_scale ht, scaleR ht, self, mul_pow,
+    ← mul_assoc, ← sq]
 
-theorem dist_scale (ht : 0 ≤ t) (a b : R.F) :
-    dist (R.scale t a) (R.scale t b) = t * dist a b := by
-  rw [← sq_eq_sq₀ dist_nonneg (mul_nonneg ht dist_nonneg),
-    mul_pow, sqdist, sqdist, norm_scale ht, norm_scale ht, R.dot_scale ht, scaleR ht]
+theorem dist_scale (ht : 0 ≤ t) (a b : R.F) : dist (R.scale t a) (R.scale t b) = t * dist a b := by
+  rw [← sq_eq_sq₀ dist_nonneg (mul_nonneg ht dist_nonneg), mul_pow, sqdist, sqdist, norm_scale ht,
+    norm_scale ht, R.dot_scale ht, scaleR ht]
   ring
 
 theorem scale_zero (a : R.F) : R.scale 0 a = 0 :=
@@ -118,29 +115,28 @@ theorem scale_zero (a : R.F) : R.scale 0 a = 0 :=
 
 attribute [simp] proj_embed
 
-theorem embedR (a : R.F) (z : R.Z) :
-    a ⬝ R.embed z = ⟪R.proj a, z⟫ := by
+theorem embedR (a : R.F) (z : R.Z) : a ⬝ R.embed z = ⟪R.proj a, z⟫ := by
   rw [symm, dot_embed, real_inner_comm]
 
-@[simp] theorem norm_embed (z : R.Z) : ‖R.embed z‖ = ‖z‖ := by
-  rw [← sq_eq_sq₀ (nn _) (norm_nonneg _), ← self, dot_embed, proj_embed,
-    real_inner_self_eq_norm_sq]
+@[simp]
+theorem norm_embed (z : R.Z) : ‖R.embed z‖ = ‖z‖ := by
+  rw [← sq_eq_sq₀ (nn _) (norm_nonneg _), ← self, dot_embed, proj_embed, real_inner_self_eq_norm_sq]
 
-@[simp] theorem dist_embed (z w : R.Z) : dist (R.embed z) (R.embed w) = dist z w := by
-  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, sqdist, dot_embed,
-    norm_embed, norm_embed, proj_embed, ip_dist_sq]
+@[simp]
+theorem dist_embed (z w : R.Z) : dist (R.embed z) (R.embed w) = dist z w := by
+  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, sqdist, dot_embed, norm_embed, norm_embed, proj_embed,
+    ip_dist_sq]
 
-@[simp] theorem embed_zero (R : Room) : R.embed 0 = 0 :=
-  norm_eq_zero.mp (by simp)
+@[simp]
+theorem embed_zero (R : Room) : R.embed 0 = 0 := norm_eq_zero.mp (by simp)
 
 theorem embed_scale (ht : 0 ≤ t) (z : R.Z) : R.embed (t • z) = R.scale t (R.embed z) :=
   ext fun _ => by rw [dot_embed, real_inner_smul_left, R.dot_scale ht, dot_embed]
 
-@[simp] theorem proj_zero (R : Room) : R.proj 0 = 0 := by
-  simpa only [embed_zero] using R.proj_embed 0
+@[simp]
+theorem proj_zero (R : Room) : R.proj 0 = 0 := by simpa only [embed_zero] using R.proj_embed 0
 
-theorem proj_scale (ht : 0 ≤ t) (a : R.F) :
-    R.proj (R.scale t a) = t • R.proj a :=
+theorem proj_scale (ht : 0 ≤ t) (a : R.F) : R.proj (R.scale t a) = t • R.proj a :=
   ext_inner_left ℝ fun _ => by rw [← dot_embed, scaleR ht, dot_embed, real_inner_smul_right]
 
 theorem dist_proj (a b : R.F) : dist (R.proj a) (R.proj b) ≤ dist a b := by
@@ -168,13 +164,11 @@ theorem off_dist (a : R.F) (z : R.Z) : R.off a ≤ dist a (R.embed z) := by
 theorem off_tri (a b : R.F) : R.off a ≤ dist a b + R.off b :=
   (off_dist a (R.proj b)).trans (dist_triangle _ _ _)
 
-theorem norm_unshift (z : R.Z) (a : R.F) :
-    ‖R.shift (-z) a‖ = dist a (R.embed z) := by
+theorem norm_unshift (z : R.Z) (a : R.F) : ‖R.shift (-z) a‖ = dist a (R.embed z) := by
   rw [← sq_eq_sq₀ (nn _) dist_nonneg, ← self, dot_shift, symm a, dot_shift,
     ← dot_embed _ _ (R.shift ..), symm (R.embed _), dot_shift]
-  rw [self, embedR, proj_embed, real_inner_self_eq_norm_sq,
-    sqdist, norm_embed, embedR, norm_neg, inner_neg_left, inner_neg_right,
-    real_inner_comm z]
+  rw [self, embedR, proj_embed, real_inner_self_eq_norm_sq, sqdist, norm_embed, embedR, norm_neg,
+    inner_neg_left, inner_neg_right, real_inner_comm z]
   ring
 
 theorem shift_zero (z : R.Z) : R.shift z 0 = R.embed z :=
@@ -188,29 +182,31 @@ theorem lip_proj (R : Room) : LipschitzWith 1 R.proj :=
 theorem lip_embed (R : Room) : LipschitzWith 1 R.embed :=
   LipschitzWith.of_dist_le_mul fun _ _ => by simp
 
-@[fun_prop] theorem cont_proj (R : Room) : Continuous R.proj := R.lip_proj.continuous
-@[fun_prop] theorem cont_embed (R : Room) : Continuous R.embed := R.lip_embed.continuous
+@[fun_prop]
+theorem cont_proj (R : Room) : Continuous R.proj := R.lip_proj.continuous
+@[fun_prop]
+theorem cont_embed (R : Room) : Continuous R.embed := R.lip_embed.continuous
 
-@[fun_prop] theorem cont_dot (R : Room) :
-    Continuous (fun x : R.F × R.F => x.1 ⬝ x.2) := by
-  simp only [formula, ← dist_zero]
-  fun_prop
+@[fun_prop]
+theorem cont_off (R : Room) : Continuous R.off := by unfold off; fun_prop
 
-@[fun_prop] theorem cont_off (R : Room) : Continuous R.off := by unfold off; fun_prop
+@[fun_prop]
+theorem ple_proj (R : Room) : Pleasant R.proj := .of_lipschitz R.lip_proj
+@[fun_prop]
+theorem ple_embed (R : Room) : Pleasant R.embed := .of_lipschitz R.lip_embed
 
-@[fun_prop] theorem ple_proj (R : Room) : Pleasant R.proj := .of_lipschitz R.lip_proj
-@[fun_prop] theorem ple_embed (R : Room) : Pleasant R.embed := .of_lipschitz R.lip_embed
-
-@[fun_prop] theorem ple_norm {X : Type*} [PseudoMetricSpace X] [Zero X] {f : X → R.F}
-    (hf : Pleasant f) : Pleasant (fun x => ‖f x‖) :=
+@[fun_prop]
+theorem ple_norm {X : Type*} [PseudoMetricSpace X] [Zero X] {f : X → R.F} (hf : Pleasant f)
+    : Pleasant (fun x => ‖f x‖) :=
   hf.dist (Pleasant.const 0)
 
-@[fun_prop] theorem ple_dot (R : Room) :
-    Pleasant (fun x : R.F × R.F => x.1 ⬝ x.2) := by
+@[fun_prop]
+theorem ple_dot (R : Room) : Pleasant (fun x : R.F × R.F => x.1 ⬝ x.2) := by
   simp only [formula, ← dist_zero]
   fun_prop
 
-@[fun_prop] theorem ple_off (R : Room) : Pleasant R.off := by unfold off; fun_prop
+@[fun_prop]
+theorem ple_off (R : Room) : Pleasant R.off := by unfold off; fun_prop
 
 end Room
 
@@ -247,8 +243,8 @@ variable (m : A.Move h h')
 local notation "R" => (A.room h)
 local notation "R'" => (A.room h')
 
-@[simp] theorem tr_zero : m.tr 0 = 0 :=
-  Room.norm_eq_zero.mp (by simp)
+@[simp]
+theorem tr_zero : m.tr 0 = 0 := Room.norm_eq_zero.mp (by simp)
 
 theorem dist_tr (a b : (R).F) : dist (m.tr a) (m.tr b) ≤ dist a b := by
   rw [← sq_le_sq₀ dist_nonneg dist_nonneg, sqdist, sqdist, norm_tr, norm_tr]
@@ -259,19 +255,20 @@ theorem off_tr (a : (R).F) : (R').off (m.tr a) ≤ (R).off a := by
   rw [← tr_embed]
   exact m.dist_tr ..
 
-@[simp] theorem norm_inc (z : (R).Z) : ‖m.inc z‖ = ‖z‖ := by
+@[simp]
+theorem norm_inc (z : (R).Z) : ‖m.inc z‖ = ‖z‖ := by
   rw [← norm_embed, ← tr_embed, norm_tr, norm_embed]
 
-@[simp] theorem inner_proj (z : (R).Z) (a : (R).F) :
-    ⟪(R').proj (m.tr a), m.inc z⟫ = ⟪(R).proj a, z⟫ := by
+@[simp]
+theorem inner_proj (z : (R).Z) (a : (R).F) : ⟪(R').proj (m.tr a), m.inc z⟫ = ⟪(R).proj a, z⟫ := by
   have ge (w) : ⟪(R).proj a, w⟫ ≤ ⟪(R').proj (m.tr a), m.inc w⟫ := by
     rw [← embedR, ← embedR, ← tr_embed]
     exact m.dot_tr ..
   exact le_antisymm (by simpa using ge (-z)) (ge z)
 
-theorem proj_dist (a : (R).F) :
-    dist ((R').proj (m.tr a)) (m.inc ((R).proj a)) ^ 2 =
-      ‖(R').proj (m.tr a)‖ ^ 2 - ‖(R).proj a‖ ^ 2 := by
+theorem proj_dist (a : (R).F)
+    : dist ((R').proj (m.tr a)) (m.inc ((R).proj a)) ^ 2
+      = ‖(R').proj (m.tr a)‖ ^ 2 - ‖(R).proj a‖ ^ 2 := by
   rw [ip_dist_sq, inner_proj, real_inner_self_eq_norm_sq, norm_inc]
   ring
 
@@ -292,13 +289,12 @@ theorem dot_p (v w : A.U) : ⟪v, w⟫ ≤ A.p h v ⬝ A.p h w := by
   rw [sqdist, ip_dist_sq, Valid.norm_p, Valid.norm_p] at hd
   linear_combination hd / 2
 
-theorem p_scale {t : ℝ} (ht : 0 ≤ t) (v : A.U) :
-    A.p h (t • v) = (A.room h).scale t (A.p h v) := by
+theorem p_scale {t : ℝ} (ht : 0 ≤ t) (v : A.U) : A.p h (t • v) = (A.room h).scale t (A.p h v) := by
   apply dist_eq_zero.mp
   apply sq_eq_zero_iff.mp
   apply le_antisymm _ (sq_nonneg _)
-  rw [sqdist, Valid.norm_p, norm_scale ht, Valid.norm_p,
-    norm_smul, Real.norm_of_nonneg ht, scaleR ht]
+  rw [sqdist, Valid.norm_p, norm_scale ht, Valid.norm_p, norm_smul, Real.norm_of_nonneg ht,
+    scaleR ht]
   have h' := mul_le_mul_of_nonneg_left (A.dot_p h (t • v) v) ht
   rw [real_inner_smul_left, real_inner_self_eq_norm_sq] at h'
   linear_combination 2*h'
@@ -306,8 +302,8 @@ theorem p_scale {t : ℝ} (ht : 0 ≤ t) (v : A.U) :
 theorem lip_p : LipschitzWith 1 (A.p h) :=
   LipschitzWith.of_dist_le_mul fun _ _ => by rw [NNReal.coe_one, one_mul]; exact Valid.dist_p ..
 
-@[fun_prop] theorem cont_p : Continuous (A.p h) := (A.lip_p h).continuous
-@[fun_prop] theorem ple_p : Pleasant (A.p h) := .of_lipschitz (A.lip_p h)
+@[fun_prop]
+theorem ple_p : Pleasant (A.p h) := .of_lipschitz (A.lip_p h)
 
 end Arena
 

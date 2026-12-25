@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 /-! The torsion subgroup of the auxiliary elliptic curve. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -44,14 +43,16 @@ lemma exists_grid (x : Γ) : ∃ n : ℕ, 0 < n ∧ x ∈ grid n := by
 
 def gridEquiv (n : ℕ) [NeZero n] : grid n ≃+ aux.grid n where
   toFun x := ⟨x.val.val, aux.mem_grid.mpr (congrArg Subtype.val (mem_grid.mp x.property))⟩
-  invFun x := ⟨⟨x.val, aux.grid_le_tors (NeZero.pos n) x.property⟩,
-    mem_grid.mpr (Subtype.ext (aux.mem_grid.mp x.property))⟩
+  invFun x := ⟨
+    ⟨x.val, aux.grid_le_tors (NeZero.pos n) x.property⟩,
+    mem_grid.mpr (Subtype.ext (aux.mem_grid.mp x.property))
+  ⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
 
-@[no_expose] instance (n : ℕ) [NeZero n] : Fintype (grid n) :=
-  Fintype.ofEquiv _ (gridEquiv n).symm.toEquiv
+@[no_expose]
+instance (n : ℕ) [NeZero n] : Fintype (grid n) := Fintype.ofEquiv _ (gridEquiv n).symm.toEquiv
 
 lemma card_grid (n : ℕ) [NeZero n] : Fintype.card (grid n) = n^2 :=
   (Fintype.card_congr (gridEquiv n).toEquiv).trans (aux.card_grid n)
@@ -105,8 +106,7 @@ lemma exists_zfiber (hz : z ≠ 0) (x : Γ) :
     exact ⟨⟨_,this⟩,Finset.mem_univ _,sub_add_cancel y w⟩
 
 /-- One fiber of multiplication by z. -/
-def zfiber (z : ℤ) (x : Γ) : Finset Γ :=
-  if hz : z ≠ 0 then (exists_zfiber hz x).choose else ∅
+def zfiber (z : ℤ) (x : Γ) : Finset Γ := if hz : z ≠ 0 then (exists_zfiber hz x).choose else ∅
 
 lemma mem_zfiber (hz : z ≠ 0) {x y : Γ} : y ∈ zfiber z x ↔ z • y = x := by
   rw [zfiber, dite_eq_left hz]

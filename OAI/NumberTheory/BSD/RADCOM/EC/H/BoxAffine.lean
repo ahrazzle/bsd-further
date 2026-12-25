@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.BC
 
@@ -10,10 +11,8 @@ the tensor product of the sections. This reduces via a dual family
 for the line to the untwisted case, which is just base change for `V`.
 -/
 
-
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -21,17 +20,15 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Paired
 
-variable {M U V U' V' : Type*}
-  [AddCommGroup M] [Module A M]
-  [AddCommGroup U] [Module A U] [AddCommGroup U'] [Module A U']
-  [AddCommGroup V] [Module A V] [AddCommGroup V'] [Module A V']
+variable
+  {M U V U' V' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup U] [Module A U]
+  [AddCommGroup U'] [Module A U'] [AddCommGroup V] [Module A V] [AddCommGroup V'] [Module A V']
 variable {u : M → U → U'} {v : M → V → V'}
 
 omit [Module A U'] [Module A V'] in
@@ -68,13 +65,16 @@ end Paired
 
 namespace BoxAffine
 
-def plain (f : Z ⟶ X) (g : Z ⟶ Y) (V : Bundle Y m) (s : V.sects)
-    (r : (0 : Line X).sects) : (V.pull g).sects :=
-  (⟨f.comap r.val, Line.mem_zero.mp (by
-    simpa only [Line.pull_zero] using Line.comap_mem _ f r.property)⟩ : Z.Reg) • V.Γpull g s
+def plain (f : Z ⟶ X) (g : Z ⟶ Y) (V : Bundle Y m) (s : V.sects) (r : (0 : Line X).sects)
+    : (V.pull g).sects :=
+  (⟨
+     f.comap r.val,
+     Line.mem_zero.mp (by simpa only [Line.pull_zero] using Line.comap_mem _ f r.property)
+   ⟩ : Z.Reg)
+    • V.Γpull g s
 
-def pair (f : Z ⟶ X) (g : Z ⟶ Y) (V : Bundle Y m) (L : Line X)
-    (s : V.sects) (r : L.sects) : ((V.pull g).twist (L.pull f)).sects :=
+def pair (f : Z ⟶ X) (g : Z ⟶ Y) (V : Bundle Y m) (L : Line X) (s : V.sects) (r : L.sects)
+    : ((V.pull g).twist (L.pull f)).sects :=
   ⟨_, Bundle.smul_mem (Line.comap_mem _ f r.property) (V.Γpull g s).property⟩
 
 variable {V : Bundle Y m}
@@ -108,12 +108,17 @@ private lemma value [Algebra A B]
   obtain ⟨v,bv,hv⟩ := untwist l (pt_reg_bijective B) f (hr.relReg_bijective.comp bij)
   exact ⟨v,bv,fun x => congrArg (fun x : (pt B).Reg => x.val) (hv x)⟩
 
-private def pullSect {φ : A →+* B} {T : Space B} (W : Bundle Z m)
-    (j : T ⟶ Z.base φ) {W' : Bundle T m} (e : (W.base φ).pull j = W') :
-    W.sects →+ W'.sects where
-  toFun s := ⟨s.val.map j.relComap, by
-    rw [← e]
-    exact ((W.base φ).Γpull j (W.Γbase φ s)).property⟩
+private def pullSect
+    {φ : A →+* B} {T : Space B}
+    (W : Bundle Z m) (j : T ⟶ Z.base φ)
+    {W' : Bundle T m} (e : (W.base φ).pull j = W')
+    : W.sects →+ W'.sects where
+  toFun s := ⟨
+    s.val.map j.relComap,
+    by
+      rw [← e]
+      exact ((W.base φ).Γpull j (W.Γbase φ s)).property
+  ⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -185,9 +190,12 @@ private def into (W : Bundle Z m) (ha : a ∈ L.sects) : W.sects →ₗ[A] (W.tw
   map_smul' c x := Subtype.ext (smul_comm a c x.val)
 
 private def out (W : Bundle Z m) (hb : b ∈ (-L).sects) : (W.twist L).sects →ₗ[A] W.sects where
-  toFun x := ⟨b • x.val, by
-    have h := Bundle.smul_mem hb x.property
-    rwa [twist_twist, add_neg_cancel,twist_zero] at h⟩
+  toFun x := ⟨
+    b • x.val,
+    by
+      have h := Bundle.smul_mem hb x.property
+      rwa [twist_twist, add_neg_cancel, twist_zero] at h
+  ⟩
   map_add' _ _ := Subtype.ext (smul_add ..)
   map_smul' c x := Subtype.ext (smul_comm b c x.val)
 
@@ -244,8 +252,9 @@ lemma via (L : Line Z) {s : Matrix m Unit Z.Fn} (hs : s ∈ W.sects) :
   exact twist_mem L hs
 
 /-- Pair in bundle coordinates. -/
-def pairBundle (f : Z ⟶ X) (g : Z ⟶ Y) (V : Bundle Y m) (L : Line X)
-    (s : V.sects) (r : L.bundle.sects) : ((V.pull g).twist (L.pull f)).sects :=
+def pairBundle
+    (f : Z ⟶ X) (g : Z ⟶ Y) (V : Bundle Y m) (L : Line X) (s : V.sects) (r : L.bundle.sects)
+    : ((V.pull g).twist (L.pull f)).sects :=
   let x : (L.pull f).bundle.sects := L.bundle.Γpull f r
   Γmap (via (L.pull f) (V.Γpull g s).property) x
 

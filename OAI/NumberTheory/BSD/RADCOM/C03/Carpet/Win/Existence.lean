@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Trial
-public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Milestones
+public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Standard
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.UltraTrial
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Conditioning
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Peeling
 
 /-!
 # Obtaining the winner
@@ -21,15 +24,14 @@ namespace Lex
 variable (σ : Setup P)
 
 def Feasible (i : Ticket P) (prev : ∀ j, j < i → ℝ) (v : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ s : Finset (Ticket P),
-    ∃ B : Ballot σ, B.tol ≤ ε ∧
-      (∀ j ∈ s, ∀ h : j < i, prev j h ≤ B.score j + ε) ∧ v ≤ B.score i + ε
+  ∀ ε : ℝ,
+    0 < ε
+      → ∀ s : Finset (Ticket P), ∃ B : Ballot σ,
+        B.tol ≤ ε ∧ (∀ j ∈ s, ∀ h : j < i, prev j h ≤ B.score j + ε) ∧ v ≤ B.score i + ε
 
-def options (i : Ticket P) (prev : ∀ j, j < i → ℝ) :=
-  {v | Feasible σ i prev v}
+def options (i : Ticket P) (prev : ∀ j, j < i → ℝ) := {v | Feasible σ i prev v}
 
-def target : Ticket P → ℝ :=
-  wellFounded_lt.fix fun i prev => sSup (options σ i prev)
+def target : Ticket P → ℝ := wellFounded_lt.fix fun i prev => sSup (options σ i prev)
 
 def opts (i : Ticket P) := options σ i (fun j _ => target σ j)
 
@@ -77,8 +79,8 @@ lemma feasible (i : Ticket P) : target σ i ∈ opts σ i := by
       fun j hj h => (hall j hj h).trans (add_le_add le_rfl (half_le_self hε.le)),
       by linarith only [hi, hx']⟩
 
-lemma sharp [Closedness] : ∃ W : Ballot σ, W.Sharp := by
-  obtain ⟨W, ht, hw⟩ := Closedness.realize σ (target σ)
+lemma sharp : ∃ W : Ballot σ, W.Sharp := by
+  obtain ⟨W, ht, hw⟩ := closedness σ (target σ)
     (fun ε hε s => approx σ ε hε s (fun i _ => feasible σ i))
   refine ⟨W, ht, fun i ε hε => ?_⟩
   by_contra! h
@@ -96,8 +98,7 @@ namespace Restrict
 section
 variable {L : Type*} [RankLat L] (u v x : L)
 
-def bonus (s : ℝ) (u v x : L) :=
-  2 * (len (x ⊓ u) + len (x ⊓ v)) - s * len x
+def bonus (s : ℝ) (u v x : L) := 2 * (len (x ⊓ u) + len (x ⊓ v)) - s * len x
 
 lemma sort : len (x ⊓ u) + len (x ⊓ v) ≤ len (x ⊓ (u ⊓ v)) + len (x ⊓ (u ⊔ v)) := by
   have h := gap_sort x x u v
@@ -211,16 +212,18 @@ def dat : CarpetData S where
   Cut A := ↥(locus W A)
   rankLat A := by
     let L := ↥(locus W A)
-    let : ValLat L :=
-      { Subtype.lattice (sup_mem h) (inf_mem h) with
-        len := fun x => len x.val
-        len_mono := fun _ _ e => len_mono e
-        len_val := fun x y => len_val x.val y.val }
-    let : BoundedOrder L :=
-      { bot := ⟨_, bot_mem h⟩
-        bot_le := fun x => show ⊥ ≤ x.val from bot_le
-        top := ⟨_, top_mem h⟩
-        le_top := fun x => show x.val ≤ ⊤ from le_top }
+    let : ValLat L := {
+      Subtype.lattice (sup_mem h) (inf_mem h) with
+      len := fun x => len x.val
+      len_mono := fun _ _ e => len_mono e
+      len_val := fun x y => len_val x.val y.val
+    }
+    let : BoundedOrder L := {
+      bot := ⟨_, bot_mem h⟩
+      bot_le := fun x => show ⊥ ≤ x.val from bot_le
+      top := ⟨_, top_mem h⟩
+      le_top := fun x => show x.val ≤ ⊤ from le_top
+    }
     let : CompleteSpace L := isClosed_closure.isComplete.completeSpace_coe
     exact RankLat.of L (show len (⊥ : W.Q.Cut A) = 0 from len_bot_eq)
       (fun x y => dist_eq_d1 x.val y.val)
@@ -298,8 +301,7 @@ def ballot : Ballot σ where
   tol := W.tol
   tol_nonneg := W.tol_nonneg
   tol_le := W.tol_le
-  sym := ⟨fun _ _ _ => split h (W.sym.split_ctx ..),
-    fun _ _ _ => move h (W.sym.braid_ctx ..)⟩
+  sym := ⟨fun _ _ _ => split h (W.sym.split_ctx ..), fun _ _ _ => move h (W.sym.braid_ctx ..)⟩
   total A := W.total A
   glide g := ⟨g.iso, g.nonneg, fun H => move h ((W.glide g).move_whisker H)⟩
   band hn := band h hn
@@ -331,10 +333,20 @@ lemma winner : (ballot h).Winner where
 
 end Restrict
 
-public theorem existence [Closedness] : Existence := by
-  constructor
-  intro S' P' σ
+theorem existence (σ : Setup P) : ∃ W : Ballot σ, W.Winner := by
   obtain ⟨W, h⟩ := Lex.sharp σ
   exact ⟨_, Restrict.winner h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet.Win
+
+namespace OAI.NumberTheory.BSD.RADCOM.Carpet
+
+/-- Conditioning theorem: extend a standard input to one satisfying the upper tensor law. -/
+public theorem extend_ready {S : Studio} {P : Carpet S} {N} (h : P.Input N) (hs : P.Standard) :
+    ∃ Q : Carpet S, Q.Input N ∧ Q.Ready ∧ Q.Upper ∧ ∃ e : P.Emb Q, e.Better := by
+  obtain ⟨W, hw⟩ := Win.existence (Setup.mk N h)
+  have prod : W.Q.Product := ⟨hw.cylinders, hw.pure, hw.call⟩
+  have hQ := W.input hw.zero prod.toPure prod.grid hw.dense_reg
+  exact ⟨W.Q, hQ, hQ.ready (W.better.standard hs), prod.upper, W.e, W.better⟩
+
+end OAI.NumberTheory.BSD.RADCOM.Carpet

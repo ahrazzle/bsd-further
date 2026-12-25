@@ -1,18 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureTheorem
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShift
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
-import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
+import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesWord
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesRow
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.ObjShift
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlideScore
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureProof
 
 /-!
 # From the pure spectrum theorem to the full spectrum theorem
@@ -32,14 +34,13 @@ lemma BiDir.exists_w {w : BVec} (h : IsCoprime (w 0) (w 1)) :
 
 section
 
-variable {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
-  {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W}
-  {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+variable
+  {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
+  {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W} {I : Type}
+  [Fintype I] [DecidableEq I] [Nonempty I]
   {J : Label (W.word I).End (SVal I)}
-  [Label.Scored.ChartAPI] [Label.Sandwich.API] [AmpleFacts]
 
-lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
-    (v : P.Valid cen.words) : Correct P cen J where
+lemma PureCorrect.correct (h : PureCorrect P cen J) (v : P.Valid cen.words) : Correct P cen J where
   adm := h.adm
   mass := h.mass
   theta x z hz T := by
@@ -51,7 +52,7 @@ lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     rw [← J.column_oneCol]
     exact t
 
-omit [Nonempty I] [Label.Scored.ChartAPI] [Label.Sandwich.API] [AmpleFacts] in
+omit [Nonempty I] in
 lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
     shearScore x z ε B = fun r =>
       ((B.det : ℝ)⁻¹^2 * monoScore r.1 x
@@ -62,8 +63,6 @@ lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
   unfold Channel.ofInt
   push_cast
   field_simp
-
-variable [Label.Scored.API] [Label.ColumnShift.API] [Chart.FreeTheory]
 
 lemma PureCorrect.sheared [C.Rectangle]
     (h : PureCorrect P cen J) (v : P.Valid cen.words)
@@ -85,13 +84,16 @@ lemma PureCorrect.sheared [C.Rectangle]
 
 end
 
-public theorem spectrum_service [PureTheorem] [CubeLaw] [AmpleFacts]
-    [Chart.FreeTheory] [Label.ColumnShift.API] [Label.Scored.API]
-    [Label.Scored.ChartAPI] [Label.Sandwich.API] :
-    Theorem where
-  exists_label hc hu coup rich I _ _ _ := by
-    obtain ⟨J,tag,h⟩ := PureTheorem.exists_label hc hu coup rich I
-    exact ⟨J, tag, h.correct rich.toValid,
-      h.sheared rich.toValid hc.toLaw hu tag coup⟩
+/-- Word labels carrying the grade, theta and shear scores of the plane. -/
+public theorem exists_label
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
+    {W : C.Ob} {P : WordOps W} {β : Beta}
+    {cen unc : Plane β W} {S : Finset TBin} {L : Label W.End GVal}
+    (hc : cen.Valid) (hu : unc.Law) (g : CoupledPlane S cen unc L) (hp : P.Rich cen.words)
+    (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
+    : ∃ J : Label (W.word I).End (SVal I),
+      Tagged L J ∧ Correct P cen J ∧ Sheared P unc J := by
+  obtain ⟨J, tag, h⟩ := exists_pureLabel hc hu g hp I
+  exact ⟨J, tag, h.correct hp.toValid, h.sheared hp.toValid hc.toLaw hu tag g⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

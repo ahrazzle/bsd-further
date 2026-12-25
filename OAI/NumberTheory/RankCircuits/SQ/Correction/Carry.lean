@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.SQ.Correction.Data
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Correction
 
@@ -48,9 +47,6 @@ variable (q)
 def credit (a : W.Bundle X X') (b : W.Bundle Y Y')
     (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) : G.R :=
   Scale.sum fun i : q.Idx => a.refund b f U V (q.prime i)
-
-@[legal] theorem legal_credit : Legal (@credit G _ C _ H t W q) := by
-  unfold credit; legal
 
 theorem prime_inj : Function.Injective q.prime := fun _ _ => ival_inj
 

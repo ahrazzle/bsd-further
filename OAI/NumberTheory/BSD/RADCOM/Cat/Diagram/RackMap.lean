@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.RackAPI
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Map
@@ -49,21 +50,14 @@ theorem pt_arr (f : R.cat.Arr) (i) : (S.pt i).arr (h.arr f) = F.arr ((R.pt i).ar
   S.arr_liftArr (f := fun i => F.arr (R.raw f i)) (by
     rw [table_ob, table_ob]; exact (R.isHom_raw f).map F (R.valid _) (R.valid _)) i
 
-def map : R.cat.Map S.cat where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := h.ob
-  arr := h.arr
-  src_arr := h.src
-  tgt_arr := h.tgt
-  arr_id' X _ := S.faithful (by wt) fun i => by
-    rwₒ [pt_arr, Map.arr_id, Map.arr_id, Map.arr_id, pt_ob]
-  arr_add' f g p _ _ := S.faithful (by wt) fun i => by
-    rwₒ [Map.arr_add, pt_arr, pt_arr, pt_arr, Map.arr_add, Map.arr_add]
-  arr_comp' g f m _ _ _ := S.faithful (by wt) fun i => by
-    rwₒ [Map.arr_comp, pt_arr, pt_arr, pt_arr, Map.arr_comp, Map.arr_comp]
+def map : R.cat.Map S.cat :=
+  Sheet.Map.ofTotal h.ob h.arr h.src h.tgt
+    (fun X => S.faithful (by wt) fun i => by
+      rwₒ [pt_arr, Map.arr_id, Map.arr_id, Map.arr_id, pt_ob])
+    (fun f g p => S.faithful (by wt) fun i => by
+      rwₒ [Map.arr_add, pt_arr, pt_arr, pt_arr, Map.arr_add, Map.arr_add])
+    (fun g f m => S.faithful (by wt) fun i => by
+      rwₒ [Map.arr_comp, pt_arr, pt_arr, pt_arr, Map.arr_comp, Map.arr_comp])
 
 instance : h.map.Total := ⟨fun _ => trivial⟩
 

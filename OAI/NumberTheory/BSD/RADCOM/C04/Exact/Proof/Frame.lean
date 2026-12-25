@@ -1,12 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Stage
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 
 /-!
 # Balanced SES: weak restrictions
@@ -44,7 +44,7 @@ lemma Stage.mass_nonneg (h : F.Stage P) (B) : 0 ≤ W.d (F.S B B.mass) :=
   (h.tape.neutral B.mass).eq.ge.trans
     (Coh.Isogeny.d_le ⟨h.bundle_T _, h.bundle_S .., h.valid.eval B _, h.massIso B⟩)
 
-lemma Stage.exists_bound [SlotAffine] (h : L.Stage P) (f : F.WeakRF P)
+lemma Stage.exists_bound (h : L.Stage P) (f : F.WeakRF P)
     (le : ∀ B, W.d (L.S B B.mass) ≤ W.d (F.S B B.mass)) :
     ∃ K, L.Bound K := by
   rcases eq_or_lt_of_le L.ρ_nonneg with z|pos
@@ -105,7 +105,7 @@ lemma exact_red (i) (p : W.Place) (d) :
   p.shortExact_redArr d (t.exact i)
     (by rw [(t.second.on i).tgt]; exact t.right.bundle i)
 
-lemma weak [SlotTheory] [SlotAffine] (f : F.WeakRF P) :
+lemma weak [SlotTheory] (f : F.WeakRF P) :
     L.WeakRF P ∧ R.WeakRF P := by
   have l := f.stage.pre t.left t.first t.inj
   have r := f.stage.post t.right t.second fun i => (t.exact i).epi

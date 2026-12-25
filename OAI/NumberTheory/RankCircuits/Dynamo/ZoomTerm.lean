@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: internal iteration. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Opack
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo.Zoom
 open NSA Growth Tally Igneous ScaleSeq
-set_option synthInstance.maxSize 4096
 
 theorem induct (P : ℕˢ → Prop) (l : ∃ q : IPred ℕˢ, ∀ i, P i ↔ i ∈ q) (z : P 0)
     (step : ∀ i, P i → P (i+1)) : ∀ i, P i := by

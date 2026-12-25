@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Rotor
 
@@ -13,8 +14,7 @@ structure Crew {E : Face p} (R : Rotor E) (ι : Type) where
   z : ι → Lifting E.r
   pinned_hi (k) : (z k).rho (tau p) 0 1 = 0
   pinned_lo (k) : (z k).rho (tau p) 1 0 = 0
-  frozen {i} : R.Ice i → ∀ k, (z k).rho (R.up i) 0 1 =
-    ink p (R.block i * E.βz (R.up i))
+  frozen {i} : R.Ice i → ∀ k, (z k).rho (R.up i) 0 1 = ink p (R.block i * E.βz (R.up i))
 
 namespace Crew
 variable {E : Face p} {R : Rotor E} {ι : Type} (S : Crew R ι)
@@ -25,8 +25,7 @@ def pull {ι' : Type} (u : ι' → ι) : Crew R ι' where
   pinned_lo _ := S.pinned_lo _
   frozen h _ := S.frozen h _
 
-def raw (g : G p) (i j : Fin 2) : ι → QL p :=
-  fun k => (S.z k).rho g i j
+def raw (g : G p) (i j : Fin 2) : ι → QL p := fun k => (S.z k).rho g i j
 
 lemma raw_cont (i j) : Continuous (fun g => S.raw g i j) :=
   continuous_pi fun k => (S.z k).continuous.matrix_elem i j

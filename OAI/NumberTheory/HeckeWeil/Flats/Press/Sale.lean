@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Tile
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Technique
 public import OAI.NumberTheory.HeckeWeil.Flats.StampSpec
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Group
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -29,14 +29,15 @@ abbrev Market.listing (m : Market) : Stamp.Market where
   pos := m.εpos
 
 /-- Demand wire index (old pin). -/
-@[oom_inline] abbrev Demand (k : ℕ) (D : Type) := Vec k × Port D
+@[oom_inline]
+abbrev Demand (k : ℕ) (D : Type) := Vec k × Port D
 
 /-- Stamp ticket indices (as opposed to job keys). -/
-@[oom_inline] abbrev Key (g : Shape) (cap : ℕ) := Stamp.Key g.A cap cap
+@[oom_inline]
+abbrev Key (g : Shape) (cap : ℕ) := Stamp.Key g.A cap cap
 
 /-- Ticket fee data used in geometry. -/
-def fee {cap : ℕ} (x : Key g cap) : Fee g :=
-  ⟨fun a => (x.width a).val, x.lo.val + x.hi.val⟩
+def fee {cap : ℕ} (x : Key g cap) : Fee g := ⟨fun a => (x.width a).val, x.lo.val + x.hi.val⟩
 
 namespace Tile
 
@@ -61,8 +62,8 @@ def words (x : Request k D) : t.Alpha := fun p => bits _ (x p.1 p.2)
 def digits (a : t.Alpha) : Request k D := fun i d => ofBits (a (i, d))
 
 /-- Demand pins: `α` at bodies, cable data at exits. -/
-def pins (x : Request k D) (a : t.Alpha) : Stamp.Pins t.order.width :=
-  fun p b => if b then t.words x p else a p
+def pins (x : Request k D) (a : t.Alpha) : Stamp.Pins t.order.width := fun p b =>
+  if b then t.words x p else a p
 
 /-- Body site of demand. -/
 def station (p : Demand k D) := t.layout.body p.1
@@ -123,8 +124,7 @@ lemma ask (x a) :
   simp [Stamp.ask, pins, funext_iff]
 
 /-- Data fit demand widths at active positions. -/
-def Fits (x : Request k D) : Prop :=
-  ∀ i d, t.layout.active i → x i d < 2 ^ t.req i d
+def Fits (x : Request k D) : Prop := ∀ i d, t.layout.active i → x i d < 2 ^ t.req i d
 
 lemma recovery {x} (hx : t.Fits x) (e) :
     t.eval e (t.digits (t.words x)) = t.eval e x := by
@@ -168,13 +168,15 @@ def sheet (a : Key g cap) : Sheet g k D J := ⟨fee a, p.node a⟩
 def cash (e : PackExt k J) (x : Request k D) (a : Key g cap) : ℚ :=
   if p.valid a then 2 ^ a.exponent.val * (p.sheet a).eval e x else 0
 
-/-- Valid tickets produce well-behaved sheets; summing contributions recovers the tile on
-fitting inputs; balance certificate supports later cutting. -/
+/--
+Valid tickets produce well-behaved sheets; summing contributions recovers the tile on
+fitting inputs; balance certificate supports later cutting.
+-/
 structure Good [Fintype D] (N L H B : ℕ) (t : Tile g k D J) : Prop where
   fair a : p.valid a → Fair N B t.layout t.req (fee a)
   ok a : p.valid a → Sheet.OK t (p.sheet a)
   total (e x) : t.Fits x → ∑ a, p.cash e x a = (t.eval e x : ℚ)
-  balance (e x) : Balance L H ((N + 1) * mass t.req) (fun a => a.lo.val)
-    (fun a => a.hi.val) (p.cash e x)
+  balance (e x)
+    : Balance L H ((N + 1) * mass t.req) (fun a => a.lo.val) (fun a => a.hi.val) (p.cash e x)
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press.Panel

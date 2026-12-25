@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.JetMove
@@ -11,8 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open Polynomial OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
 open Device hiding X
 
-variable {S K I : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v) [Fintype I]
+variable
+  {S K I : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v) [Fintype I]
 
 lemma Device.bill_pi_le {A : Type} [CommSemiring A] [Algebra K A]
     (r : Reader S K A)
@@ -28,13 +29,10 @@ namespace Jet
 variable (row : S) (site : I → S)
 
 def thin (d : ℝ) (a : I → ℝ) :=
-  bill P (fine row (-d) (lcoeff K))
-    (pi fun i => fine (site i) (a i) (fun n => X ^ n))
+  bill P (fine row (-d) (lcoeff K)) (pi fun i => fine (site i) (a i) (fun n => X ^ n))
 
 def thick (d : ℝ) (a : I → ℝ) :=
-  bill P (coarse row (-d) Jet.read)
-    (pi fun i => coarse (site i) (a i) (pulse (K:=K)))
-
+  bill P (coarse row (-d) Jet.read) (pi fun i => coarse (site i) (a i) (pulse (K := K)))
 
 private lemma deg {B : Type} {L : Layout S B} {u t : B → K} {w d : B → ℝ}
     (hd : L.IsScore d) (he : ∀ b, d b ≤ 0 → u b = t b)
@@ -83,7 +81,6 @@ lemma thin_le (d : ℝ) (a : I → ℝ) (hd : 0 ≤ d) (ha : ∀ i, 0 ≤ a i) :
     change (∏ i, X ^ n i : K[X]).coeff e = 0
     rw [Finset.prod_pow_eq_pow_sum, coeff_X_pow, ite_eq_right he.symm]
 
-
 open scoped Classical
 
 private abbrev bit (row : S) (site : I → S) : Device S K where
@@ -116,7 +113,7 @@ private lemma bit_cost :
   unfold price
   rw [show (bit (K:=K) row site).w = fun _ => 0 from rfl, P.sector_zero_score _ hn]
 
-  unfold FlexPrice.real
+  unfold PriceCore.real
   dsimp only [bit]
   rw [P.val_label_soft (s:=insert row (Finset.univ.image site)) (by simp),soft_const]
   · simp

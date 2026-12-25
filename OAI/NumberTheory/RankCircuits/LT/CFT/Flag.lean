@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Units
@@ -9,14 +10,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
+variable {K : Type} [Field K] [NumberField K] {L : Type} [Field L] [NumberField L] (t : Flight K L)
 
 namespace Pennon
 
-private def floor (u : Rim L) : Spot K none :=
-  (Spot.rim_bijective.surjective u).choose.under t.i
+private def floor (u : Rim L) : Spot K none := (Spot.rim_bijective.surjective u).choose.under t.i
 private lemma floor_rim (w : Spot L none) : floor t w.rim = w.under t.i :=
   congrArg _ (Spot.rim_bijective.injective (Spot.rim_bijective.surjective w.rim).choose_spec)
 
@@ -84,9 +82,10 @@ private lemma bit_mul {x y : ℝ} (hx : x ≠ 0) (hy : y ≠ 0) :
 private def tint (x : (B K none)ˣ) (v : Spot K none) : ℤ :=
   if s : ¬ t.Split v then bit (v.real (deg t s).1 (v.readU x)) else 0
 
-private def dye (x : (B K none)ˣ) : Cloth t :=
-  ⟨fun u => tint t x (floor t u),
-    (rims.row_fixed ..).mpr (fun g m u => congrArg _ (constant t g m u))⟩
+private def dye (x : (B K none)ˣ) : Cloth t := ⟨
+  fun u => tint t x (floor t u),
+  (rims.row_fixed ..).mpr (fun g m u => congrArg _ (constant t g m u))
+⟩
 
 private lemma dye_eval (x : (B K none)ˣ) {w : Spot L none} {v}
     (h : w.under t.i = v) (s : ¬ t.Split v) :

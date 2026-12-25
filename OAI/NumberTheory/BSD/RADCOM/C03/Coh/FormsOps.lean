@@ -8,8 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 # Forms: compatibility with sum, product, transport and intervals
 -/
 
-set_option maxHeartbeats 60000
-
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
@@ -30,19 +28,6 @@ variable (h : W.Comm A B)
 include h
 
 /-! ## Biproducts -/
-
-section
-variable (k : W.Comm C D)
-include k
-
-/-! ## Products -/
-
-theorem mul : W.Comm (A * C) (B * D) := by
-  constructor
-  rw [W.η.ob_mulT, Ob.id_mul]
-  exact h.toRational.mul k.toRational
-
-end
 
 section
 variable (c : W.Bundle C)
@@ -136,13 +121,9 @@ end Comm
 end OAI.NumberTheory.BSD.RADCOM.Coh
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
-open Sheet
 
 variable {W V : Coh} [W.Strict] [V.Strict] (F : W.Map V)
   {A B C : W.C.Ob} {f : W.G.Arr} {U : W.C.Cut}
-
-@[wt] theorem fullCut (h : W.FullCut A U) : V.FullCut (F.c.ob A) (F.c.cut U) :=
-  ⟨F.bundle h.bundle, F.c.cut_le_fullT h.le, by rw [F.eta_cut,h.eta,F.g.cut_fullT,F.eta_ob]⟩
 
 theorem cut_im_incl (h : W.Below A B) :
     F.c.cut (W.incl A B).im = (V.incl (F.c.ob A) (F.c.ob B)).im := by

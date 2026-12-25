@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Shape
 import OAI.NumberTheory.BSD.RADCOM.Cat.StrictZero
@@ -21,7 +22,7 @@ variable {ι : Type 1}
 public structure IsHom (S T : C.Shape) (p : S.Lab → T.Lab) : Prop where
   obj (a) : T.obj (p a) = S.obj a
   one : p 1 = 1
-  mul (a b) : p (a*b) = p a * p b
+  mul (a b) : p (a * b) = p a * p b
   zero : p S.zero = T.zero
   plus (a b) : p (S.plus a b) = T.plus (p a) (p b)
   tag (a r) : p (S.tag a r) = T.tag (p a) r
@@ -29,9 +30,9 @@ public structure IsHom (S T : C.Shape) (p : S.Lab → T.Lab) : Prop where
   quot (a u) : p (S.quot a u) = T.quot (p a) u
 
 public structure Projective (T : C.Shape) (gen : ι → T.Lab) : Prop where
-  lift (S : C.Shape) (p : S.Lab → T.Lab) (l : ι → S.Lab) :
-    S.IsHom T p → (∀ i, p (l i) = gen i) →
-    ∃ f, T.IsHom S f ∧ (∀ a, p (f a) = a) ∧ ∀ i, f (gen i) = l i
+  lift (S : C.Shape) (p : S.Lab → T.Lab) (l : ι → S.Lab)
+    : S.IsHom T p → (∀ i, p (l i) = gen i)
+      → ∃ f, T.IsHom S f ∧ (∀ a, p (f a) = a) ∧ ∀ i, f (gen i) = l i
 
 namespace TermModel
 
@@ -62,10 +63,9 @@ def eval : Word C ι → t.S.Lab
   | .sub a u => t.S.sub (eval a) u
   | .quot a u => t.S.quot (eval a) u
 
-theorem obj_eval (s : Test g) (a : Word C ι) :
-    t.S.obj (eval t a) = s.S.obj (eval s a) := by
-  induction a <;> simp [eval, Test.obj, obj_one, obj_mul, obj_zero, obj_plus,
-    obj_tag, obj_sub, obj_quot, *]
+theorem obj_eval (s : Test g) (a : Word C ι) : t.S.obj (eval t a) = s.S.obj (eval s a) := by
+  induction a
+    <;> simp [eval, Test.obj, obj_one, obj_mul, obj_zero, obj_plus, obj_tag, obj_sub, obj_quot, *]
 
 def Q (g : ι → C.Ob) := Quot (fun a b => ∀ t : Test g, eval t a = eval t b)
 
@@ -81,13 +81,15 @@ theorem ext {a b : Q g} (h : ∀ t : Test g, read t a = read t b) : a = b := by
 instance : One (Q g) := ⟨cl g .one⟩
 
 instance : Mul (Q g) :=
-  ⟨Quot.map₂ Word.mul (fun _ _ _ h t => by rw [eval, eval, h t])
+  ⟨Quot.map₂ Word.mul
+    (fun _ _ _ h t => by rw [eval, eval, h t])
     (fun _ _ _ h t => by rw [eval, eval, h t])⟩
 
 def zero (g : ι → C.Ob) : Q g := cl g .zero
 
 def plus : Q g → Q g → Q g :=
-  Quot.map₂ Word.plus (fun _ _ _ h t => by rw [eval, eval, h t])
+  Quot.map₂ Word.plus
+    (fun _ _ _ h t => by rw [eval, eval, h t])
     (fun _ _ _ h t => by rw [eval, eval, h t])
 
 def tag (a : Q g) (r : ℝ) : Q g :=
@@ -103,7 +105,7 @@ variable (a b : Q g)
 
 theorem read_one : read t 1 = 1 := rfl
 
-theorem read_mul : read t (a*b) = read t a * read t b := by
+theorem read_mul : read t (a * b) = read t a * read t b := by
   induction a using Quot.inductionOn
   induction b using Quot.inductionOn
   rfl
@@ -189,25 +191,32 @@ def shape (g : ι → C.Ob) : C.Shape where
   sub_full _ := ext (fun t => by rw [read_sub, ← obj_read t, sub_full])
   quot_bot _ := ext (fun _ => by rw [read_quot, quot_bot])
 
-theorem isHom : (shape g).IsHom t.S (read t) :=
-  ⟨fun a => obj_read t a, read_one t, read_mul t, read_zero t, read_plus t,
-    read_tag t, read_sub t, read_quot t⟩
+theorem isHom : (shape g).IsHom t.S (read t) := ⟨
+  fun a => obj_read t a,
+  read_one t,
+  read_mul t,
+  read_zero t,
+  read_plus t,
+  read_tag t,
+  read_sub t,
+  read_quot t
+⟩
 
-theorem read_section (p : t.S.Lab → (shape g).Lab) (hp : t.S.IsHom (shape g) p)
-    (hl : ∀ i, p (t.val i) = cl g (.gen i)) :
-    p (read t a) = a := by
+theorem read_section
+    (p : t.S.Lab → (shape g).Lab)
+    (hp : t.S.IsHom (shape g) p) (hl : ∀ i, p (t.val i) = cl g (.gen i))
+    : p (read t a) = a := by
   induction a using Quot.inductionOn with
   | _ w =>
     change p (eval t w) = cl g w
-    induction w <;>
-      simp only [eval, hp.one, hp.mul, hp.zero, hp.plus, hp.tag, hp.sub, hp.quot, *] <;>
-      rfl
+    induction w <;> simp only [eval, hp.one, hp.mul, hp.zero, hp.plus, hp.tag, hp.sub, hp.quot, *]
+      <;> rfl
 
 end TermModel
 
 open TermModel in
-public theorem exists_projective [C.StrictZero] (g : ι → C.Ob) :
-    ∃ (S : C.Shape) (gen : ι → S.Lab), (∀ i, S.obj (gen i) = g i) ∧ S.Projective gen := by
+public theorem exists_projective [C.StrictZero] (g : ι → C.Ob)
+    : ∃ (S : C.Shape) (gen : ι → S.Lab), (∀ i, S.obj (gen i) = g i) ∧ S.Projective gen := by
   refine ⟨shape g, fun i => cl g (.gen i), fun _ => rfl, ⟨?_⟩⟩
   intro S p l hp hl
   have h (i : ι) : S.obj (l i) = g i := by rw [← hp.obj, hl]; rfl

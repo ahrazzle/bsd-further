@@ -86,6 +86,14 @@ theorem Splits.inf (x : D.Splits B U) (h : D.Good) (y : D.Splits B V) :
       (fun _ => map_le_im ..) (fun _ => map_le_im ..)]
     exact Finset.sup_congr rfl (fun i _ => (h.mono_up (s.le i) w).map_inf ..)
 
+omit [W.Here] [DrumAPI] in
+theorem Splits.sup (x : D.Splits B U) (y : D.Splits B V) : D.Splits B (U ⊔ V) where
+  stable l := (x.stable l).sup (y.stable l)
+  split s w := by
+    simp only [Pi.sup_apply, Arr.map_sup]
+    rw [← x.split s, ← y.split s, ← Finset.sup_sup]
+    rfl
+
 end Splits
 
 section Cost
@@ -265,6 +273,16 @@ omit [DrumAPI] [W.Here] [BackAPI] in
 omit [DrumAPI] [BackAPI] in
 theorem Stitched.len_sample {a} (x : D.Stitched U a) (h : D.Good) (w) :
     OAI.NumberTheory.HeckeWeil.AR.len (U sample w) = D.ρ * a := by rw [x.len, h.rank_S, mass_sample, mul_one]
+
+omit [DrumAPI] [BackAPI] in
+theorem Stitched.mono {a b} (x : D.Stitched U a) (h : D.Good) (y : D.Stitched V b) (l : U ≤ V) :
+    a ≤ b := by
+  rw [← mul_le_mul_iff_right₀ h.pos, ← x.len_sample h 0, ← y.len_sample h 0]
+  exact len_mono (l _ _)
+
+omit [DrumAPI] [BackAPI] in
+theorem Stitched.nonneg {a} (x : D.Stitched U a) (h : D.Good) : 0 ≤ a :=
+  nonneg_of_mul_nonneg_right ((x.len_sample h 0) ▸ len_nonneg _) h.pos
 
 end Stitch
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum

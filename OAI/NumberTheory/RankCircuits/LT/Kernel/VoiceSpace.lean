@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Swing
@@ -23,18 +24,26 @@ structure Audible (s : ℝ) (f : G → ℂ) : Prop where
 
 variable (K)
 
-@[expose] def voices (s : ℝ) : Submodule ℂ (G → ℂ) where
+@[expose]
+def voices (s : ℝ) : Submodule ℂ (G → ℂ) where
   carrier := {f | Audible s f}
   zero_mem' := ⟨continuous_const, fun _ _ => rfl, 0, by simp⟩
   add_mem' := by
-    rintro f g ⟨cf,pf,M,bf⟩ ⟨cg,pg,N,bg⟩
-    exact ⟨cf.add cg, fun γ x => congrArg₂ (· + ·) (pf γ x) (pg γ x),
-      M+N, fun x => (norm_add_le ..).trans (add_le_add (bf x) (bg x))⟩
+    rintro f g ⟨cf, pf, M, bf⟩ ⟨cg, pg, N, bg⟩
+    exact ⟨
+      cf.add cg,
+      fun γ x => congrArg₂ (· + ·) (pf γ x) (pg γ x),
+      M + N,
+      fun x => (norm_add_le ..).trans (add_le_add (bf x) (bg x))
+    ⟩
   smul_mem' := by
-    rintro c f ⟨cf,pf,M,bf⟩
-    exact ⟨continuous_const.smul cf, fun γ x => congrArg (c • ·) (pf γ x),
-      ‖c‖*M, fun x => (norm_smul_le c (f x)).trans
-        (mul_le_mul_of_nonneg_left (bf x) (norm_nonneg _))⟩
+    rintro c f ⟨cf, pf, M, bf⟩
+    exact ⟨
+      continuous_const.smul cf,
+      fun γ x => congrArg (c • ·) (pf γ x),
+      ‖c‖ * M,
+      fun x => (norm_smul_le c (f x)).trans (mul_le_mul_of_nonneg_left (bf x) (norm_nonneg _))
+    ⟩
 
 abbrev Ear (s : ℝ) := ↥(Lp ℂ 2 (room K s))
 

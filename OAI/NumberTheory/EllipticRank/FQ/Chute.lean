@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Mill
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open Gems OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi Input.pair Input.pairShape Input.reg
@@ -59,11 +58,6 @@ abbrev upFamily (a : I → z.Reg) := fun i => r.up (a i)
 
 instance [h : z.G.Small I] : r.high.G.Small I := h.mono r.le
 
-@[legal] theorem legal_fold :
-    Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => @fold _ r I) := by legal
-@[legal] theorem legal_spread :
-    Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => @spread _ r I) := by legal
-
 variable [z.G.Small I]
 
 theorem many_val {a : I → z.Reg} (ha : Legal a) :
@@ -72,8 +66,6 @@ theorem many_val {a : I → z.Reg} (ha : Legal a) :
   rfl
 
 abbrev upMap {a b : z.Reg} (f : z.Map a b) : r.high.Map (r.up a) (r.up b) := f
-
-@[legal] theorem legal_upMap : Legal (@upMap z r) := by legal
 
 theorem spread_fold {a : I → z.Reg} (ha : Legal a := by legal) :
     @Knobs.Arr.comp r.high.knobs _ _ _ (r.spread a) (r.fold a) = Knobs.id _ := by
@@ -102,8 +94,6 @@ structure Chute {z : Input} (r : Zoom z) (m : Mill z) (m' : Mill r.high) where
     ∃ U : ∀ i, m'.C.Zone (r.up (a i)), Legal U ∧ ∀ i, drop (U i) = V i
   drop_image {a b} (U : m'.C.Zone (r.up a)) (f : z.Map a b) :
     drop (U.image (r.upMap f)) = (drop U).image f
-  drop_ker {a b} (U : m'.C.Zone (r.up a)) (f : z.Map a b) :
-    drop (U.ker (r.upMap f)) = (drop U).ker f
   drop_prod {a b} (U : m'.C.Zone (r.up a)) (V : m'.C.Zone (r.up b)) :
     @drop (z.pair a b) (U.prod V) = (drop U).prod (drop V)
   drop_ingot {a} {x : z.Ore a} (hx : z.Fine x) :

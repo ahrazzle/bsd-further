@@ -22,8 +22,10 @@ is respected.
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Hamper
 open Sheet FA
 
-variable {W : Coh} [W.Zonal] {Ps : GoodSet} [W.RRegular Ps] {E : Curve}
-    {s : Finset ℕ} {C : ℝ} {A : HMat ℕ} {v : QRow ℕ}
+variable
+  {W : Coh} [W.Zonal]
+  {Ps : GoodSet} [W.RRegular Ps]
+  {E : Curve} {s : Finset ℕ} {C : ℝ} {A : HMat ℕ} {v : QRow ℕ}
 
 lemma probe : PacketRow s v → Probe s v
   | .axis hi => probe_unitRow hi

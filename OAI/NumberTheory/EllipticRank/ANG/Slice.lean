@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Sector
@@ -52,9 +53,9 @@ instance (k : Sector ι) (f : Face ι) : Nonempty (Slice k f) := by
     exact h fun _ _ => by simp [side]
   by_cases j : k.carrier ⊆ side (-f)
   · exact ⟨.none ne j⟩
-  obtain ⟨l,hl⟩ := thick j
-  obtain ⟨r,hr⟩ := thick (k := k) (f := -f) (by simpa)
-  exact ⟨.split ⟨l,r,ne,hl,hr⟩⟩
+  obtain ⟨l, hl⟩ := thick j
+  obtain ⟨r, hr⟩ := thick (k := k) (f := -f) (by simpa)
+  exact ⟨.split ⟨l, r, ne, hl, hr⟩⟩
 
 def slice (k : Sector ι) (f : Face ι) : Slice k f := Classical.ofNonempty
 

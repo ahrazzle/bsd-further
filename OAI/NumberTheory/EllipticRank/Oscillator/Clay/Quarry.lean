@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Clay.Horn
 
@@ -5,14 +6,11 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Clay.Horn
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
 open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 open Igneous.Radio
 
@@ -40,9 +38,8 @@ structure Gourd (E : EC.Env) (V : A.Obj) where
   red : Gridlines E ⟶ᵢ SongChip E
   blue : Gridlines E ⟶ᵢ SongChip E
   legal_front : Legal front
-  legal_rear : Legal rear
 
-attribute [legal] Gourd.legal_front Gourd.legal_rear
+attribute [legal] Gourd.legal_front
 
 namespace Gourd
 variable (g : Gourd E V) {B : Obj.{0}}
@@ -54,9 +51,6 @@ def neg (X : Source E ⟶ᵢ B) := g.rear (kernelOf X)
 
 @[legal] theorem legal_pos : Legal (fun (B : Obj.{0}) (X : Source E ⟶ᵢ B) => g.pos X) := by
   unfold pos; legal
-
-@[legal] theorem legal_neg : Legal (fun (B : Obj.{0}) (X : Source E ⟶ᵢ B) => g.neg X) := by
-  unfold neg; legal
 
 end Gourd
 
@@ -82,7 +76,6 @@ structure Wick {I B C : Obj.{0}}
   key : Broad B
   x : WideArrow X
   y : WideArrow Y
-  ind : hIndep X Y
   pair {a b : Vec I} (ha : InBox a) (hb : InBox b) :
     (run a).pair (run b) = topS.res (W * hsum fun i => a i * b i * hH (coord X i))
   tail {a b : Vec I} (ha : InBox a) (hb : InBox b) (z) :
@@ -103,8 +96,6 @@ structure Golden (h : Horn E V) (g : Gourd E V) : Prop where
     h.chip (g.emit X) = g.pos X
   smoke {B : Obj.{0}} {X : Source E ⟶ᵢ B} (x : WideArrow X) (s : info (Source E) - hH X ≤ Q 971) :
     h.chip (g.absorb X) = g.neg X
-  blank :
-    g.emit (nilRead (Source E)) = opack (fun _ => Ramp.blank E)
   transport {B : Obj.{0}} {X : Source E ⟶ᵢ B} (p : HPerm (Source E))
     (x : WideArrow X) (b : Broad p) :
     h.act p (g.pos (opack fun i => X (p i))) = g.pos X ∧

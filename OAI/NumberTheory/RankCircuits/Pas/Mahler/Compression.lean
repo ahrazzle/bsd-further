@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Bounds
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Twin
@@ -7,16 +8,15 @@ open Matrix
 
 variable {R : Type*} [Ring R] {m : ℕ}
 
-@[expose] public def twistDefect (n : ℕ) (L M : ℤ → R) (t : ℤ) :
-    Matrix (Fin n) (Fin n) R :=
-  diagonal (fun i : Fin n => M (i+t)) * icast R (shiftM n t) *
-    diagonal (fun i : Fin n => L i) - icast R (shiftM n t)
+@[expose]
+public def twistDefect (n : ℕ) (L M : ℤ → R) (t : ℤ) : Matrix (Fin n) (Fin n) R :=
+  diagonal (fun i : Fin n => M (i + t)) * icast R (shiftM n t) * diagonal (fun i : Fin n => L i)
+    - icast R (shiftM n t)
 
 namespace Compression
 
 /-- Low columns. -/
-def low (m : ℕ) : Matrix (Fin (2*m)) (Fin m) ℤ :=
-  interpM m (fun i => i - (m : ℤ))
+def low (m : ℕ) : Matrix (Fin (2 * m)) (Fin m) ℤ := interpM m (fun i => i - (m : ℤ))
 
 lemma low_snd (i j : Fin m) : low m (sndRow i) j = if i = j then 1 else 0 := by
   rw [low, interpM_apply, val_sndRow, Nat.cast_add, add_sub_cancel_left, cardPoly_nat]
@@ -32,8 +32,7 @@ lemma g_dvd (i : Fin m) : g m i ∣ denom (2*m) :=
   choose_dvd_denom (.inl (by omega)) (by omega)
 
 /-- High columns. -/
-def high (m : ℕ) : Matrix (Fin (2*m)) (Fin m) ℤ :=
-  of fun i j => if i = fstRow j then g m j else 0
+def high (m : ℕ) : Matrix (Fin (2 * m)) (Fin m) ℤ := of fun i j => if i = fstRow j then g m j else 0
 
 lemma high_fst (i j : Fin m) :
     high m (fstRow i) j = if i = j then g m j else 0 := by
@@ -86,8 +85,7 @@ lemma card_weight (j : Fin m) (y : ℤ) :
   rw [← h.interp_int y, sum_twin]
   simp [val_fstRow, cardPoly_nat, g_snd]
 
-def defectCol (L M : ℤ → R) (j : Fin m) (x : ℤ) : R :=
-  (cardPoly j x : R) * (M x * L j - 1)
+def defectCol (L M : ℤ → R) (j : Fin m) (x : ℤ) : R := (cardPoly j x : R) * (M x * L j - 1)
 
 lemma defect_apply (t : ℤ) (i j : Fin m) :
     twistDefect m L M t i j = defectCol L M j (i+t) := by
@@ -117,8 +115,8 @@ lemma defectCol_high (j : Fin m) (y : ℤ) :
     ← mul_assoc, ← mul_assoc, ← Int.cast_mul, ← Int.cast_mul,
     mul_comm (g m (j : ℤ)), card_weight]
 
-def scatter (m : ℕ) (t : ℤ) : Matrix (Fin (2*m)) (Fin m) ℤ :=
-  of fun i k => g m (i+t) * cardPoly (sndRow k) (i+t)
+def scatter (m : ℕ) (t : ℤ) : Matrix (Fin (2 * m)) (Fin m) ℤ :=
+  of fun i k => g m (i + t) * cardPoly (sndRow k) (i + t)
 
 lemma defect_high (hM : IsMahler (m+1) M) (hinv : ∀ x, M x * L x = 1) (t : ℤ) :
     twistDefect (2*m) L M t * icast R (high m) =
@@ -137,22 +135,20 @@ open Compression
 universe u
 
 /-- Universal compression. `A` may depend on the shift; `B` need not. -/
-public theorem twistDefect_compression (m : ℕ) :
-    ∃ B : Matrix (Fin m) (Fin (2*m)) ℤ,
-    ∀ t : ℤ, ∃ A : Matrix (Fin (2*m)) (Fin m) ℤ,
-    ∀ {R : Type u} [Ring R] {L M : ℤ → R},
-      IsMahler (m+1) L → IsMahler (m+1) M → (∀ x, M x * L x = 1) →
-        denom (2*m) • twistDefect (2*m) L M t =
-          icast R A * twistDefect m L M m * icast R B := by
+public theorem twistDefect_compression (m : ℕ)
+    : ∃ B : Matrix (Fin m) (Fin (2 * m)) ℤ, ∀ t : ℤ, ∃ A : Matrix (Fin (2 * m)) (Fin m) ℤ,
+      ∀ {R : Type u} [Ring R] {L M : ℤ → R},
+        IsMahler (m + 1) L → IsMahler (m + 1) M → (∀ x, M x * L x = 1)
+          → denom (2 * m) • twistDefect (2 * m) L M t
+            = icast R A * twistDefect m L M m * icast R B := by
   obtain ⟨S, B, h⟩ := span m
   refine ⟨B, fun t => ⟨scatter m t, ?_⟩⟩
   intro R _ L M hL hM hinv
-  have cast_add (P Q : Matrix (Fin (2*m)) (Fin (2*m)) ℤ) :
-      icast R (P + Q) = icast R P + icast R Q := by
+  have cast_add (P Q : Matrix (Fin (2 * m)) (Fin (2 * m)) ℤ)
+      : icast R (P + Q) = icast R P + icast R Q := by
     ext; simp [icast_apply]
-  rw [← Matrix.mul_one (twistDefect (2*m) L M t), ← Matrix.mul_smul,
-    ← icast_one R, ← icast_zsmul, ← h, cast_add, icast_mul, icast_mul,
-    Matrix.mul_add, ← Matrix.mul_assoc, defect_low hL hinv, Matrix.zero_mul, zero_add,
-    ← Matrix.mul_assoc, defect_high hM hinv]
+  rw [← Matrix.mul_one (twistDefect (2 * m) L M t), ← Matrix.mul_smul, ← icast_one R, ← icast_zsmul,
+    ← h, cast_add, icast_mul, icast_mul, Matrix.mul_add, ← Matrix.mul_assoc, defect_low hL hinv,
+    Matrix.zero_mul, zero_add, ← Matrix.mul_assoc, defect_high hM hinv]
 
 end OAI.NumberTheory.RankCircuits.Pas

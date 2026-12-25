@@ -23,12 +23,12 @@ variable {P Q : Pt}
 
 lemma in_disk (h : P ∈ r.wet) : ρ P < 1 := by
   change (_ : ℝ) < _ at h
-  mist only [r.small,h]
+  lcash only [r.small,h]
 
 variable {r} in
 lemma Deep.wet (h : r.Deep P) : P ∈ r.wet := by
   show (_ : ℝ) < _
-  mist only [h,r.small] unfold [Deep]
+  lcash only [h,r.small] unfold [Deep]
 
 structure Drop (f : Pt → ℂ) : Prop where
   ell : E.T.Ell r.wet f
@@ -43,19 +43,19 @@ variable {r} {f L : Pt → ℂ}
 lemma Tap.drop (h : r.Tap L) : r.Drop L := by
   refine ⟨h.ell, fun t ht => ?_⟩
   change (_ : ℝ) < _ at ht
-  mist only [ht,h.eq t ht]
+  cash only [ht,h.eq t ht]
 
 lemma Tap.small (h : r.Tap L) (k : r.Deep P) : v (L P) ≤ ε ^ 8 := by
-  mist only [k,r.small,h.eq P k.wet] unfold [Deep]
+  cash only [k,r.small,h.eq P k.wet] unfold [Deep]
 
 lemma Tap.interp (h : r.Tap L) (hf : r.Drop f) (n : ℕ) :
     ∃ c : ℕ → ℂ, (∀ i < n, r.p.B 0 (c i)) ∧
       ∀ P, r.Deep P →
         r.p.Same n (f P) (∑ i ∈ Finset.range n, c i * L P ^ i) := by
   obtain ⟨c,hc,he⟩ := E.ell_interp _ r.slack (r:=ε^8)
-    (by mist only [r.small]) (by mist only [r.small])
+    (by cash only [r.small]) (by lcash only [r.small])
     ((E.T.ell_const (r.s ^ 8)).mul h.ell)
-    (fun P hp => by mist only [h.eq P hp,r.small]) hf.ell hf.bd n
+    (fun P hp => by cash only [h.eq P hp,r.small]) hf.ell hf.bd n
   refine ⟨fun i => c i * (r.s^8)^i, fun i hi => ?_, fun P hp => ?_⟩
   · rw [Fog.ble]
     change v _ ≤ 1
@@ -65,8 +65,8 @@ lemma Tap.interp (h : r.Tap L) (hf : r.Drop f) (n : ℕ) :
     simp_rw [mul_assoc (c _),←mul_pow]
     rw [Fog.Same,Fog.B,Fog.r,zpow_natCast]
     rw [one_mul] at he
-    exact he.trans (pow_le_pow_left₀ (by mist only)
-      (show ρ P / ε^8 ≤ ε by mist only [hp,r.small] unfold [Deep]) _)
+    exact he.trans (pow_le_pow_left₀ (by cash only)
+      (show ρ P / ε^8 ≤ ε by lcash only [hp,r.small] unfold [Deep]) _)
 
 variable {X : Type*} {S : Series r.p X ℕ} {e : X → Pt} {n d : ℕ}
 

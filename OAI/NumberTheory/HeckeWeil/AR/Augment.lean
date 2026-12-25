@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Charge
@@ -15,14 +16,13 @@ including reducing weights via bounds over all places subsets.
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
-open Filter
-open scoped Topology unitInterval
-
 section
-variable {ι : Type*} (ν : ι → ℝ)
-  {X : Type*} [Cone X] {Y : ι → Type*} [∀ i, Cat (Y i)]
-  (R : ∀ i, X → Y i) (hR : ∀ i, IsSolar (R i)) (h : X → WithTop ℝ)
-  (s : Finset ι) (z w : ∀ i, Y i) (f g x y : X)
+variable
+  {ι : Type*} (ν : ι → ℝ)
+  {X : Type*} [Cone X]
+  {Y : ι → Type*} [∀ i, Cat (Y i)]
+  (R : ∀ i, X → Y i) (hR : ∀ i, IsSolar (R i))
+  (h : X → WithTop ℝ) (s : Finset ι) (z w : ∀ i, Y i) (f g x y : X)
 
 lemma aug_add_reward :
     aug ν R h s z f x + ↑(reward ν R s z f x) = h x :=

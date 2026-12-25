@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Faces
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Coeff
@@ -22,7 +23,6 @@ set_option synthInstance.maxSize 2048
 namespace Data
 
 variable {c : Scale} (g : Data c) (f : Focus c)
-variable [PairAPI]
 
 @[oom_inline] abbrev Part := Finish f.b f.w (Relay c)
 @[oom_inline] abbrev End := Finish f.b f.w (Fin (slots c))
@@ -66,7 +66,6 @@ end Stage
 
 section Dock
 
-omit [PairAPI]
 variable (auth : Prop) (q : Query f.b f.w) (o i : Part f)
 
 lemma dock_weight :
@@ -117,7 +116,6 @@ theorem gates : Gates (g.run f) (boxCost f) := by
   wire
   oom
 
-omit [PairAPI] in
 lemma small : width (g.Guess f) ≤ boxGuess f := by oom
 
 variable (s : BoxScore f) (x : g.Input f) (π : Perm f)

@@ -29,20 +29,19 @@ def play (A : z.Col) : z.Chord r →+ z.Chord r where
 theorem play_one [DecidableEq z.L] (x : z.Chord r) : z.play 1 x = x :=
   funext fun _ => funext fun _ => Matrix.one_mulVec _
 
-theorem play_add (A B : z.Col) (x : z.Chord r) :
-    z.play (A+B) x = z.play A x + z.play B x :=
+theorem play_add (A B : z.Col) (x : z.Chord r) : z.play (A + B) x = z.play A x + z.play B x :=
   funext fun _ => funext fun _ => Matrix.add_mulVec ..
 
-theorem play_mul (A B : z.Col) (x : z.Chord r) :
-    z.play (A*B) x = z.play A (z.play B x) :=
+theorem play_mul (A B : z.Col) (x : z.Chord r) : z.play (A * B) x = z.play A (z.play B x) :=
   funext fun _ => funext fun _ => (Matrix.mulVec_mulVec ..).symm
 
 variable [PrismAPI]
 
 /-- Silence at all seats on the core (if any). -/
 def shade (s : Stamp) : Mark z.theater.P (z.Chord r) :=
-  Mark.all fun v => Mark.all fun h : PLift (z.Rings s) =>
-    (crayon _ _ z.n (z.core s h.down)).pull (Pi.evalAddMonoidHom _ v)
+  Mark.all fun v =>
+    Mark.all fun h : PLift (z.Rings s) =>
+      (crayon _ _ z.n (z.core s h.down)).pull (Pi.evalAddMonoidHom _ v)
 
 lemma shade_mono {s t} (h : t ≤ s) :
     (z.shade (r := r) s).Stronger (z.shade t) :=

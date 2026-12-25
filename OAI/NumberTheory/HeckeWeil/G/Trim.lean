@@ -95,23 +95,26 @@ instance : Region.Geo (S.trimSet A) where
   closed := isClosed_closure
   convex := by
     intro x hx y hy t
-    refine map_mem_closure₂ (f := fun x y => chord x y t)
+    refine map_mem_closure₂
+      (f := fun x y => chord x y t)
       (continuous_chord continuous_fst continuous_snd continuous_const) hx hy ?_
     intro x hx y hy
     exact ne_top_of_le_ne_top
-      (WithTop.add_ne_top.mpr ⟨WithTop.mul_ne_top WithTop.coe_ne_top hx,
-        WithTop.mul_ne_top WithTop.coe_ne_top hy⟩)
+      (WithTop.add_ne_top.mpr
+        ⟨WithTop.mul_ne_top WithTop.coe_ne_top hx, WithTop.mul_ne_top WithTop.coe_ne_top hy⟩)
       (S.arith.convex ..)
 
 instance : Region.Lat (S.trimSet A) where
-  inf_mem hx hy := map_mem_closure₂ continuous_inf hx hy fun _ hx _ hy =>
-    ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨hx, hy⟩) (S.h_inf_le ..)
-  sup_mem hx hy := map_mem_closure₂ continuous_sup hx hy fun _ hx _ hy =>
-    ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨hx, hy⟩) (S.h_sup_le ..)
+  inf_mem hx hy :=
+    map_mem_closure₂ continuous_inf hx hy fun _ hx _ hy =>
+      ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨hx, hy⟩) (S.h_inf_le ..)
+  sup_mem hx hy :=
+    map_mem_closure₂ continuous_sup hx hy fun _ hx _ hy =>
+      ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨hx, hy⟩) (S.h_sup_le ..)
 
 instance : Region.ShiftClosed (S.trimSet A) where
-  shift_mem hx t := Set.MapsTo.closure (f := fun x => shift x t)
-    (by simp [Set.MapsTo, h_shift]) (by fun_prop) hx
+  shift_mem hx t :=
+    Set.MapsTo.closure (f := fun x => shift x t) (by simp [Set.MapsTo, h_shift]) (by fun_prop) hx
 
 instance : Region.DilClosed (S.trimSet A) where
   dil_mem := by
@@ -125,7 +128,8 @@ instance : Region.DilClosed (S.trimSet A) where
 
 abbrev trimX := S.X.sub S.trimSet
 /-- Restricting the generic space to the closure of the finite-height locus. -/
-@[implicit_reducible] def trim := S.sub S.trimSet
+@[implicit_reducible]
+def trim := S.sub S.trimSet
 
 /-- Finite height is dense. -/
 def Trimmed : Prop := ∀ A, Dense {x : S.X A | S.h x ≠ ⊤}

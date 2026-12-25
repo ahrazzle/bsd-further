@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Lane
@@ -56,7 +57,7 @@ public theorem bias_nonneg (hz : Z ∈ S.dom) {v : Ends S.Tpl} (hv : v.lo ≤ v.
     0 ≤ S.bias v Z ω :=
   sub_nonneg.mpr (Term.rk_mono (S.cov_legal hz ω) hv)
 
-public theorem fee_nil [s.CostLimit] (hz : Z ∈ S.dom) {x : QCol D} {U : S.Tpl}
+public theorem fee_nil (hz : Z ∈ S.dom) {x : QCol D} {U : S.Tpl}
     (hu : S.h Z x U = 0) {t r} (ht : 0 ≤ t) (hr : 0 ≤ r) :
     S.F Z x U t r = 0 :=
   le_antisymm ((S.F_le_neg_h hz x U ht hr).trans (by rw [hu, neg_zero]))
@@ -233,7 +234,7 @@ structure ScaledAt (d : Site s) (a : D ↪ C) (p : R × Bool ≃ D) (w : ℝ)
     (d.r.stage a Y).F Z x v.lo t r = d.ratio R w *
       (d.r.all _).F (Z.select p) (QMat.select p * x) (d.joint R).K t r
 
-theorem scaled [s.CostLimit] {Z} (hz : Z ∈ (S).dom) (ha : Z.select p ∈ (L).dom)
+theorem scaled {Z} (hz : Z ∈ (S).dom) (ha : Z.select p ∈ (L).dom)
     (he : EndAt (L) (d.joint R).K (d.joint R).T (Z.select p) ((d.joint R).M (Z.select p))) :
     ScaledAt d a p w v Z := by
   obtain ⟨B, _, e, u, hp, hu, rfl⟩ := h.tile

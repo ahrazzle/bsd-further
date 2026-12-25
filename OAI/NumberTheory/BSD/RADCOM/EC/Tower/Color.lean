@@ -36,14 +36,13 @@ inductive Color
   | M
 deriving DecidableEq, Inhabited
 
-instance : Fintype Color := ⟨{.E, .M}, by rintro (_|_) <;> simp⟩
+instance : Fintype Color := ⟨{.E, .M}, by rintro (_ | _) <;> simp⟩
 
 /-- Canonical color of a natural-number axis. -/
 def color (i : ℕ) : Color := if i % 2 = 0 then .E else .M
 
 @[simp] lemma color_zero : color 0 = .E := rfl
 @[simp] lemma color_one : color 1 = .M := rfl
-
 
 /-- Axis of a given color. -/
 def Color.axis (c : Color) (n : ℕ) : ℕ :=
@@ -57,11 +56,14 @@ def Color.axis (c : Color) (n : ℕ) : ℕ :=
 @[simp] lemma Color.axis_div_two (c : Color) (n : ℕ) : c.axis n / 2 = n := by
   cases c <;> unfold Color.axis <;> dsimp <;> omega
 
+@[simp] lemma axis_color (i : ℕ) : (color i).axis (i / 2) = i := by
+  unfold color
+  split <;> simp only [Color.axis] <;> omega
+
 instance (c : Color) : Infinite {i : ℕ // color i = c} :=
   Infinite.of_injective (fun n => ⟨c.axis n, color_axis _ _⟩) <| by
     intro n m h
-    exact (c.axis_div_two n).symm.trans
-      ((congrArg (fun i => i.val / 2) h).trans (c.axis_div_two m))
+    exact (c.axis_div_two n).symm.trans ((congrArg (fun i => i.val / 2) h).trans (c.axis_div_two m))
 
 /-- Subring of ℍ closed under adjoint. -/
 structure QSubring extends Subring ℍ where
@@ -74,7 +76,8 @@ instance : SetLike QSubring ℍ where
   coe_injective := by
     rintro ⟨F, h⟩ ⟨G, k⟩ he
     have : F = G := SetLike.ext' he
-    cases this; rfl
+    cases this
+    rfl
 
 instance : PartialOrder QSubring := .ofSetLike QSubring ℍ
 
@@ -98,15 +101,12 @@ def qIntI : QSubring where
   carrier := {x | ∃ a b : ℤ, ↑a + ↑b * qi = x}
   zero_mem' := ⟨0, 0, by simp⟩
   one_mem' := ⟨1, 0, by simp⟩
-  add_mem' := by
-    rintro _ _ ⟨a,b,rfl⟩ ⟨c,d,rfl⟩; exact ⟨a+c, b+d, by ext <;> simp⟩
-  neg_mem' := by
-    rintro _ ⟨a,b,rfl⟩; exact ⟨-a, -b, by ext <;> simp⟩
+  add_mem' := by rintro _ _ ⟨a, b, rfl⟩ ⟨c, d, rfl⟩; exact ⟨a + c, b + d, by ext <;> simp⟩
+  neg_mem' := by rintro _ ⟨a, b, rfl⟩; exact ⟨-a, -b, by ext <;> simp⟩
   mul_mem' := by
-    rintro _ _ ⟨a,b,rfl⟩ ⟨c,d,rfl⟩
-    exact ⟨a*c-b*d, a*d+b*c, by ext <;> simp⟩
-  star_mem' := by
-    rintro _ ⟨a,b,rfl⟩; exact ⟨a, -b, by ext <;> simp⟩
+    rintro _ _ ⟨a, b, rfl⟩ ⟨c, d, rfl⟩
+    exact ⟨a * c - b * d, a * d + b * c, by ext <;> simp⟩
+  star_mem' := by rintro _ ⟨a, b, rfl⟩; exact ⟨a, -b, by ext <;> simp⟩
 
 lemma mem_qInt {x : ℍ} : x ∈ qInt ↔ ∃ a : ℤ, ↑a = x := Iff.rfl
 
@@ -199,8 +199,7 @@ structure Graded (A : QMat ι κ) (K : C → S) (c : ι → C) (d : κ → C) : 
   mem (i j) : A i j ∈ K (c i)
 
 /-- Entries vanish across colors (no coefficient condition). -/
-abbrev Colored (A : QMat ι κ) (c : ι → C) (d : κ → C) : Prop :=
-  A.Graded (fun _ => (⊤ : QField)) c d
+abbrev Colored (A : QMat ι κ) (c : ι → C) (d : κ → C) : Prop := A.Graded (fun _ => (⊤ : QField)) c d
 
 /-- Integral coefficients. Gaussian allowed only for color M if `gauss` holds. -/
 abbrev Integral (A : QMat ι κ) (gauss : Prop) (c : ι → Color) (d : κ → Color) : Prop :=
@@ -213,12 +212,10 @@ abbrev Allowed (A : QMat ℕ ℕ) : Prop := A.Graded Color.coeff color color
 abbrev Tint (A : QMat ℕ ℕ) : Prop := A.Graded Color.tintCoeff color color
 
 /-- Row with division tower coefficients and given color (zero permitted). -/
-abbrev Ray (x : QRow ℕ) (c : Color) : Prop :=
-  x.Graded Color.coeff (fun _ => c) color
+abbrev Ray (x : QRow ℕ) (c : Color) : Prop := x.Graded Color.coeff (fun _ => c) color
 
 /-- Row with real-extended division tower coefficients and given color (zero permitted). -/
-abbrev TintRay (x : QRow ℕ) (c : Color) : Prop :=
-  x.Graded Color.tintCoeff (fun _ => c) color
+abbrev TintRay (x : QRow ℕ) (c : Color) : Prop := x.Graded Color.tintCoeff (fun _ => c) color
 
 namespace Graded
 
@@ -274,8 +271,7 @@ lemma sub (ha : A.Graded K c d) (hb : B.Graded K c d) : (A-B).Graded K c d := by
   exact ha.add hb.neg
 
 /-- Additive subgroup with given grading. -/
-def addSubgroup (K : C → S) (c : ι → C) (d : κ → C) :
-    AddSubgroup (QMat ι κ) where
+def addSubgroup (K : C → S) (c : ι → C) (d : κ → C) : AddSubgroup (QMat ι κ) where
   carrier := {A | A.Graded K c d}
   zero_mem' := zero
   add_mem' := add

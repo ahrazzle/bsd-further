@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Torque.Biscuit.Crust
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
@@ -16,7 +16,7 @@ set_option synthInstance.maxSize 4096
 
 namespace Ink
 
-variable [PlaceAPI] {z : Archive} {F : Cab z}
+variable {z : Archive} {F : Cab z}
 
 def OnTin (F : Cab z) {A : NSA.Obj.{0}} (x : z.Spect ⟶ᵢ A) :=
   ∀ i j, F.air.mix i = F.air.mix j → F.air.probe i = F.air.probe j → x i = x j
@@ -74,13 +74,12 @@ def scraps (F : Cab z) (p q : HParam) {m : ℕˢ} (s : Slot)
   (X.npair B - Y.npair B) - (X.npair C - Y.npair C)
 
 @[legal] lemma legal_scraps (F : Cab z) :
-    Legal (@scraps _ z F) := by unfold scraps; legal
+    Legal (@scraps z F) := by unfold scraps; legal
 
 def Glaze (z : Archive) {m : ℕˢ} (D : Rotor z.Spect m)
     (o : Orders z.Spect) (f : Paint z.Spect) :=
   Printable z.main.G f ∧ (∀ i, |f i| ≤ 1) ∧ D.ordered o f
 
-omit [PlaceAPI] in
 @[legal] lemma legal_glaze (z : Archive) : Legal (@Glaze z) := by unfold Glaze; legal
 
 variable {p q : HParam} {s : Slot}
@@ -91,7 +90,6 @@ lemma Glaze.shell (F : Cab z) (g : Glaze z D o f) (n : NS p) (k x c) :
   ((tack_shell F n k x).add (.stripe g.1 g.2.1)).add
     ((Silhouette.ramp z).scale (by xtrop only))
 
-omit [PlaceAPI] in
 private lemma press_add {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y Z : V.Flag}
     (d : X.nd Y ≼ 1) (b : Z.box 1) : (X+Z).nd Y ≼ 1 := by
   have e : (X+Z).nd X ^ 2 = Z.nnorm ^ 2 := by

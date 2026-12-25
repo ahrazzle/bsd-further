@@ -165,8 +165,8 @@ open PhaseV Rot
 
 theorem PhaseV.RebaseTheory.built
     [UnaryTheory] [RTheory]
-    [Laws] [Eul.GramTheory] [MaskTheory] [SpectatorTheory] [VMark.JointTheory]
-    [Coh.MarkerAPI] [VMark.VerticalTheory] [OperationTheory] :
+    [Laws] [Eul.GramTheory] [MaskTheory] [VMark.PECTheory] [Coh.HJetAPI] [VMark.JointTheory]
+    [Coh.MarkerAPI] [VMark.VerticalTheory] [JetLaw] :
     RebaseTheory where
   rebase := by
     intro T _ _ _ W _ _ _ _ _ _ P _ Y K cal y hy v hv H s ht

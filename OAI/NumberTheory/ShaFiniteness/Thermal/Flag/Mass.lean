@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Rescore
@@ -21,7 +22,7 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Real
 universe u
 variable [FlagTheory.{u}] {L : Type u} [RankLat L]
 
-def heat (a : ℝ) (x : F L) : F L := rescore (fun t => exp (a*t) / a) x
+def heat (a : ℝ) (x : F L) : F L := rescore (fun t => exp (a * t) / a) x
 
 omit [FlagTheory.{u}] in
 lemma heatFn_mono (a : ℝ) : Monotone (fun t => exp (a*t) / a) := by
@@ -79,7 +80,6 @@ lemma d_pot_shift (cx : Capped x) (s : ℝ) (I : Seg L) :
 
 lemma d_mass (x : F L) (I : Seg L) :
     I.d (mass a x) = a * I.d (pot a x) := by simp [Seg.d, mass, mul_sub]
-
 
 lemma d_mass_shift (cx : Capped x) (s : ℝ) (I : Seg L) :
     I.d (mass a (shift x s)) = exp (a*s) * I.d (mass a x) := by

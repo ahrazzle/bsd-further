@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Norm.Mixed
 /-!
 # Scalar sums
 
-Scalar and vector triangle inequality in logs; matrix-vector API and Cauchy-Schwarz.
+Scalar and vector triangle inequality in logs; matrix-vector API.
 -/
 
 @[expose] public noncomputable section
@@ -122,29 +122,6 @@ lemma mass_equiv [Finite Y] (e : X ≃ Y) (T : Y → K) : C.mass (T ∘ e) = C.m
   let := Fintype.ofFinite X
   let := Fintype.ofFinite Y
   rw [mass_eq, mass_eq]; exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_equiv _ e (fun x => C.scalar (T x))
-
-lemma dot_bound [Fintype Y] (A T : Y → K) (s : Y → ℝ) :
-    C.scalar (∑ y, A y * T y) ≤ C.marks s T + C.marks (-s) A := by
-  rw [marks_eq, marks_eq]
-  refine (C.scalar_sum _).trans (le_trans ?_ (soft_subadditive C.c_nonneg C.c_nonneg _ _))
-  apply le_of_eq; refine soft_congr fun y => ?_
-  rw [add_add_add_comm, Pi.neg_apply, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero,
-    add_zero, C.scalar_mul, add_comm]
-
-lemma mv_bound [Finite Y] (s : X → ℝ) (t : Y → ℝ) (A : Matrix Y X K) (T : X → K) :
-    C.marks t (mv A T) ≤ C.marks s T +
-      C.marks (fun i : Y × X => t i.1 - s i.2) (fun i => A i.1 i.2) := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite Y
-  rw [marks_eq, marks_eq (X := Y × X), soft_prod, ← soft_const_add]
-  refine OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono C.c_nonneg fun y => ?_
-  rw [mv_apply]
-  refine (add_le_add (C.dot_bound _ _ s) le_rfl).trans ?_
-  rw [add_assoc, C.marks_eq (-s), ← OAI.NumberTheory.ExtendedRiemannHypothesis.soft_add_const]
-  apply add_le_add le_rfl
-  apply le_of_eq; refine soft_congr fun x => ?_
-  rw [add_assoc, ← WithBot.coe_add, add_comm ((-s) _), sub_eq_add_neg]
-  rfl
 
 end Tariff
 

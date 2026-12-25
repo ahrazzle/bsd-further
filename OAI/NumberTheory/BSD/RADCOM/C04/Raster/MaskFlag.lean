@@ -275,12 +275,11 @@ lemma gen_simplex [GeometryAPI]
 
 end Study
 
-
 namespace Mask
 variable {P : Type}
 
-@[expose] def coef (a : Mask g P) (β : ℝ) (i : Fin g) : ℝ :=
-  if i ∈ a.active then β else 0
+@[expose]
+def coef (a : Mask g P) (β : ℝ) (i : Fin g) : ℝ := if i ∈ a.active then β else 0
 
 lemma coef_nonneg (a : Mask g P) {β} (hb : 0 ≤ β) : 0 ≤ a.coef β := by
   intro i; simp [coef]; split <;> simp [hb]
@@ -308,14 +307,11 @@ variable {T : First}
 variable (a : Mask g (E.Point KB)) (p : Page T E (Fin g))
 variable (w : ℝ) (B : Box) (C : Set T.Color)
 
-abbrev level (β t : ℝ) : p.L w :=
-  p.level w B C (fun _ => a.label) (a.coef β) t
+abbrev level (β t : ℝ) : p.L w := p.level w B C (fun _ => a.label) (a.coef β) t
 
-abbrev pure (t : ℝ) : p.L w :=
-  p.pureCut w B C (fun _ => a.label) (a.coef 1) t
+abbrev pure (t : ℝ) : p.L w := p.pureCut w B C (fun _ => a.label) (a.coef 1) t
 
-abbrev simplex (β : ℝ) : p.X w :=
-  p.simplex w B C (fun _ => a.label) (a.coef β)
+abbrev simplex (β : ℝ) : p.X w := p.simplex w B C (fun _ => a.label) (a.coef β)
 
 end Mask
 
@@ -325,11 +321,11 @@ variable (sp : Spray E g) (p : Page T E (Fin g)) (w : ℝ)
 variable (B : Box) (C : Set T.Color) (q : Query g (E.Point KB))
 
 /-- Query score flag on a page, joining all masks of the spray test. -/
-def plate (β : ℝ) : p.X w :=
-  pool (sp.emit q) (fun a => a.simplex p w B C β)
+def plate (β : ℝ) : p.X w := pool (sp.emit q) (fun a => a.simplex p w B C β)
 
 /-- All masks emitted have field of definition in bounds. -/
-@[expose] def Safe (T : First) (q : Query g (E.Point KB)) : Prop :=
+@[expose]
+def Safe (T : First) (q : Query g (E.Point KB)) : Prop :=
   ∀ a ∈ sp.emit q, a.All (· ∈ E.rational T.K)
 
 lemma plate_cap (β) : InCap 0 B.h (sp.plate p w B C q β) :=
@@ -406,10 +402,12 @@ lemma mask_safe {a : s.Patch} (ha : a.All (· ∈ s.E.labels)) :
   s.n_top.eventually (s.mask_eventually ha)
 
 /-- Constant parameters through the two scales give the profile. -/
-abbrev portrait (B : Box) (c : Find.Color s.E) (q : s.Addr) (β : ℝ) : s.Mesh :=
-  fun k n => (s.spray k).plate (s.source n) s.p.W B (colorsOf _ c) q β
+abbrev portrait (B : Box) (c : Find.Color s.E) (q : s.Addr) (β : ℝ) : s.Mesh := fun k n =>
+  (s.spray k).plate (s.source n) s.p.W B (colorsOf _ c) q β
 
-@[expose] def profile (B : Box) (c : Find.Color s.E) (q : s.Addr) (β : ℝ) : OAI.NumberTheory.ShaFiniteness.F s.L :=
+@[expose]
+def profile (B : Box) (c : Find.Color s.E) (q : s.Addr) (β : ℝ)
+    : OAI.NumberTheory.ShaFiniteness.F s.L :=
   s.read (s.portrait B c q β)
 
 variable [GeometryAPI] {B : Box} {β : ℝ}

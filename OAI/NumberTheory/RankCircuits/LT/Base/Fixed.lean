@@ -12,7 +12,6 @@ namespace Flight
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 variable (t : Flight K L)
 
-
 lemma deckB (j : ℕ) (x : B L r) :
     B.map r (t.deck j) x = (B.map r t.job)^[j] x := by
   induction j with

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Globe
@@ -40,7 +41,7 @@ variable {f : Ω →+* Ω}
 
 def Extend.bulk (h : Extend a f) : Bulk →+ Bulk :=
   MonoidHom.toAdditive <| QuotientGroup.map _ _ (Units.map f.toMonoidHom) (by
-    rintro _ ⟨x,rfl⟩
+    rintro _ ⟨x, rfl⟩
     exact ⟨Units.map (companion a).toMonoidHom x, Units.ext (h.lift x).symm⟩)
 
 lemma Extend.has (h : Extend a f) {u} (hu : Has n u x) :

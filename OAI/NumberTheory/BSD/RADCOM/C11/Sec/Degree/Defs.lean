@@ -9,7 +9,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet Energy OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Linear KB] [C.Length]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length]
   {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I]
   (g : Grid V I Λ) (A B : Atlas I Λ) (i : Λ)
 
@@ -45,19 +46,16 @@ namespace Grid
 /-- Section degree, single block. -/
 def d : Deg C.Cut ((1 : Beta).Form I) where
   Reg Y := ∀ x, (g.delta A x).Reg Y
-  deg Y := Classical.epsilon fun D ↦ ∀ x : I → ℤ,
-    D.quad (fun i ↦ x i) = (g.delta A x).deg Y
+  deg Y := Classical.epsilon fun D ↦ ∀ x : I → ℤ, D.quad (fun i ↦ x i) = (g.delta A x).deg Y
 
 /-- Section degree on the letter lattice. -/
 def dLat : Deg (Set.Iic V.full) ((1 : Beta).Form I) := (g.d A).comap Subtype.val
 
-def euler [Fintype Λ] : (1 : Beta).Euler I :=
-  ∑ i, len (g.lane.cut {i}) • (A.cost i).Q (A.cost i)
+def euler [Fintype Λ] : (1 : Beta).Euler I := ∑ i, len (g.lane.cut {i}) • (A.cost i).Q (A.cost i)
 
 variable {g A}
 
-theorem d_le {Y : C.Cut} (h : (g.d A).Reg Y) : Y ≤ V.full :=
-  (h 0).1
+theorem d_le {Y : C.Cut} (h : (g.d A).Reg Y) : Y ≤ V.full := (h 0).1
 
 variable (g A)
 

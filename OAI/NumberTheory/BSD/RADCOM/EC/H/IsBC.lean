@@ -6,20 +6,19 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 open Function TensorProduct
 
 variable {A B C : Type*} [CommRing A] [CommRing B] [CommRing C]
-variable {M N P : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N]
-  [AddCommGroup P] [Module C P]
+variable
+  {M N P : Type*}
+  [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N] [AddCommGroup P] [Module C P]
 variable {φ : A →+* B} {ψ : B →+* C} {χ : A →+* C}
 
 /-- A semilinear map exhibits scalar extension. -/
 structure IsBC (f : M →ₛₗ[φ] N) : Prop where
-  model : ∀ [Algebra A B], algebraMap A B = φ →
-    ∃ e : B ⊗[A] M ≃ₗ[B] N, ∀ x, e (1 ⊗ₜ x) = f x
+  model : ∀ [Algebra A B], algebraMap A B = φ → ∃ e : B ⊗[A] M ≃ₗ[B] N, ∀ x, e (1 ⊗ₜ x) = f x
 
 namespace IsBC
 
@@ -27,9 +26,8 @@ section
 variable [Algebra A B]
 
 /-- Canonical semilinear map into a tensor product. -/
-def tensor (A B M : Type*) [CommRing A] [CommRing B] [Algebra A B]
-    [AddCommGroup M] [Module A M] :
-    M →ₛₗ[algebraMap A B] B ⊗[A] M where
+def tensor (A B M : Type*) [CommRing A] [CommRing B] [Algebra A B] [AddCommGroup M] [Module A M]
+    : M →ₛₗ[algebraMap A B] B ⊗[A] M where
   toFun x := 1 ⊗ₜ x
   map_add' _ _ := tmul_add ..
   map_smul' _ _ := by rw [tmul_smul, algebraMap_smul]
@@ -77,8 +75,7 @@ lemma iff_linearize : IsBC f ↔ Bijective (linearize f) := by
     exact (linearize_tmul _ _ _).trans (one_smul _ _)
 
 /-- Base change equivalence. -/
-def equiv (h : IsBC f) : B ⊗[A] M ≃ₗ[B] N :=
-  LinearEquiv.ofBijective _ (iff_linearize.mp h)
+def equiv (h : IsBC f) : B ⊗[A] M ≃ₗ[B] N := LinearEquiv.ofBijective _ (iff_linearize.mp h)
 
 @[simp] lemma equiv_tmul (h : IsBC f) (b : B) (x : M) :
     h.equiv (b ⊗ₜ x) = b • f x := linearize_tmul ..

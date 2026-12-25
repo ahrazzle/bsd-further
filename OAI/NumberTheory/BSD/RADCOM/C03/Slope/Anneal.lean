@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Heat
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.TiltDefs
@@ -25,8 +26,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Filter Topology
 
-variable {W : Coh} [W.Strict] [W.Metric] {A B : W.C.Ob} {X Y : W.G.Ob}
-    {x : X.Flag} {y : Y.Flag}
+variable {W : Coh} [W.Strict] [W.Metric] {A B : W.C.Ob} {X Y : W.G.Ob} {x : X.Flag} {y : Y.Flag}
 
 public lemma Comm.rFlag (c : W.Comm A B) (h : W.RFlag A x) : W.RFlag B x where
   bundle := c.right
@@ -36,10 +36,9 @@ public lemma Comm.rFlag (c : W.Comm A B) (h : W.RFlag A x) : W.RFlag B x where
 
 namespace Anneal
 
-def scale (v : W.Place) (N : ℕ) := 1 / ((N:ℝ) * v.weight)
+def scale (v : W.Place) (N : ℕ) := 1 / ((N : ℝ) * v.weight)
 
-def move (x : X.Flag) (A : W.C.Ob) (v : W.Place) (N : ℕ) : W.C.Ob :=
-  v.flagMod A (dil (scale v N) x)
+def move (x : X.Flag) (A : W.C.Ob) (v : W.Place) (N : ℕ) : W.C.Ob := v.flagMod A (dil (scale v N) x)
 
 public def walk (A : W.C.Ob) (x : X.Flag) (v : ℕ → W.Place) (N : ℕ) : List ℕ → W.C.Ob
   | [] => A
@@ -89,15 +88,14 @@ public lemma walk_map {V : Coh} [V.Strict] [V.Metric] (F : W.Map V) (h : W.RFlag
     unfold scale
     rw [(p i).weight]
 
-variable {n : ℕ} (z : Fin (n+1) → X.Flag)
+variable {n : ℕ} (z : Fin (n + 1) → X.Flag)
 
-def frac (N k : ℕ) : ℝ := ((N:ℝ)-k)/N
+def frac (N k : ℕ) : ℝ := ((N : ℝ) - k) / N
 
 lemma frac_nn {N k : ℕ} (h : k ≤ N) : 0 ≤ frac N k :=
   div_nonneg (sub_nonneg.mpr (by exact_mod_cast h)) (by positivity)
 
-def residual (N k : ℕ) : Fin (n+1) → X.Flag :=
-  Fin.cons (dil (frac N k) (z 0)) (fun i => z i.succ)
+def residual (N k : ℕ) : Fin (n + 1) → X.Flag := Fin.cons (dil (frac N k) (z 0)) (fun i => z i.succ)
 
 def atStep (N k : ℕ) (A : W.C.Ob) := (W.D A).tilt (residual z N k)
 
@@ -175,14 +173,14 @@ lemma move_step (h : W.RFlag A (z 0)) {l u : ℝ} (le : l ≤ u)
       unfold scale
       positivity
 
-public theorem limit (h : W.RFlag A (z 0)) :
-    Tendsto (fun l : List ℕ =>
-      ((W.D (walk A (z 0) v l.length l)).tilt (fun i : Fin n => z i.succ)).slope)
+public theorem limit (h : W.RFlag A (z 0))
+    : Tendsto
+      (fun l : List ℕ => ((W.D (walk A (z 0) v l.length l)).tilt (fun i : Fin n => z i.succ)).slope)
       Heat.schedule (𝓝 ((W.D A).tilt z).slope) := by
-  obtain ⟨g,hg⟩ := h.simple.levels
+  obtain ⟨g, hg⟩ := h.simple.levels
   have p : Heat.Process ((W.D A).tilt z).slope
       (fun N l => (atStep z N l.length (walk A (z 0) v N l)).slope)
-      (g.hi-g.lo) := by
+      (g.hi - g.lo) := by
     constructor
     · intro N hn
       simp only [List.length_nil, walk, start z hn]

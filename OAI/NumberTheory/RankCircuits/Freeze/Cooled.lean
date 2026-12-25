@@ -88,7 +88,16 @@ theorem Still.coherent {s : Station} (h : Still s.k p) (A : s.localMat p) :
   standardize with h
   intro v g σ hg; rw [h v g hg,one_mul]
 
-open HX
-set_option synthInstance.maxSize 4096
+theorem flies_integral {s : Station} (h : Still s.k p) (x m)
+    {A : s.branch} (ha : ∀ σ, s.k.IntegralAt p (A σ)) :
+    s.FliesB x p m m A := by
+  apply s.flies_coherent _ (h.coherent _) le_rfl le_rfl
+  standardize with ha
+  intro v σ i j
+  exact ha σ (v.comp σ.toRingHom) i j
+
+theorem Cooled.flies (h : Cooled p u) (hp : TestPrime z.E p) (x m) :
+    z.main.FliesB x p m m (T.branch u) :=
+  flies_integral (test_still hp) x m (h.integral T hp)
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze

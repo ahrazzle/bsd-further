@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Stars
 
@@ -48,13 +49,13 @@ lemma Echo.mult (h : r.Echo f) (hp : ρ P < 1) (n : ℕ) :
     rw [succ_nsmul,Nat.cast_succ,
       show f (n • P + P) - (n+1) * f P =
         defect f (n • P) P + (f (n • P) - n * f P) by unfold defect; ring]
-    mist only [ih,h.bound (P:=n • P) (by mist only [hp]) hp]
+    cash only [ih,h.bound (P:=n • P) (by cash only [hp]) hp]
 
 lemma zoom_exact (hp : P ∈ r.wet) (i : ℕ) :
     ρ (r.q.val^i • P) = v ((r.q.val:ℂ)^i) * ρ P := by
   rw [←Nat.cast_pow]
   change ρ P < ε ^ 8 at hp
-  exact E.rho_exact_deep _ (by mist only [hp,r.size,r.small]) _
+  exact E.rho_exact_deep _ (by lcash only [hp,r.size,r.small]) _
 
 lemma Echo.err (h : r.Echo f) (hp : P ∈ r.wet) (i : ℕ) :
     v (r.zoom f i P - f P) ≤ 1 := by
@@ -63,14 +64,14 @@ lemma Echo.err (h : r.Echo f) (hp : P ∈ r.wet) (i : ℕ) :
   | succ i ih =>
     suffices v (r.zoom f (i+1) P - r.zoom f i P) ≤ 1 by
       rw [←sub_add_sub_cancel _ (r.zoom f i P)]
-      mist only [ih,this] unfold []
+      cash only [ih,this] unfold []
     unfold zoom
     rw [pow_succ',mul_smul,pow_succ',
       ← mul_div_mul_left (f (r.q.val^i • P)) _ (show (r.q.val:ℂ) ≠ 0 by exact_mod_cast r.q.prop.ne_zero),
       ← sub_div]
     change ρ P < ε^8 at hp
-    mist only [hp,r.small,zoom_exact hp i,
-      h.mult (P:=r.q.val^i • P) (by mist only [hp,r.small]) r.q.val,
+    lcash only [hp,r.small,zoom_exact hp i,
+      h.mult (P:=r.q.val^i • P) (by lcash only [hp,r.small]) r.q.val,
       r.vq,r.size, r.nzq i]
 
 lemma Echo.add (h : r.Echo f) (hp : P ∈ r.wet) (hq : Q ∈ r.wet) (i : ℕ) :
@@ -82,21 +83,29 @@ lemma Echo.add (h : r.Echo f) (hp : P ∈ r.wet) (hq : Q ∈ r.wet) (i : ℕ) :
   change v (defect f _ _ / _) ≤ _ * ε ^ (8:ℤ)
   change ρ P < ε^8 at hp
   change ρ Q < ε^8 at hq
-  mist only [hp,hq,r.small,zoom_exact hp i,zoom_exact hq i,r.idq i,
-    h.bound (P:=r.q.val^i • P) (Q:=r.q.val^i • Q)
-      (by mist only [hp,r.small]) (by mist only [hq,r.small])]
+  have bd := h.bound (P:=r.q.val^i • P) (Q:=r.q.val^i • Q)
+    (by lcash only [hp,r.small]) (by lcash only [hq,r.small])
+  rw [zoom_exact hp i,zoom_exact hq i,r.idq i] at bd
+  have pq : ρ P * ρ Q ≤ ε^8 := by cash only [hp]
+  rw [map_div₀,r.idq i,div_le_iff₀ (pow_pos r.small.1 _)]
+  refine bd.trans ?_
+  rw [zpow_ofNat]
+  calc
+    _ = (ε^(16*i))^2 * (ρ P * ρ Q) := by ring
+    _ ≤ (ε^(16*i))^2 * ε^8 := mul_le_mul_of_nonneg_left pq (sq_nonneg _)
+    _ = _ := by ring
 
 lemma Star.echo (h : r.Star A) : r.Echo (r.l A) := by
   have in_sky (P) (hp : P ∈ r.sky) (Q) (hq : Q ∈ r.sky) : P+Q ∈ r.sky := by
     change ρ P < 1 at hp
     change ρ Q < 1 at hq
     change ρ _ < 1
-    mist only [hp,hq]
+    cash only [hp,hq]
   refine ⟨by simp [l], fun P hp => ?_, fun P hp Q hq => ?_⟩
   · exact ((h.ell_l.translate P (fun X hx => in_sky X hx P hp)).sub
       ((E.T.ell_const (r.l A P)).add h.ell_l)).congr fun X _ => by
         rw [defect,add_comm X P]
-  · unfold defect; mist only [h.l_eq hp,h.l_eq hq,h.l_eq (in_sky P hp Q hq)] unfold [defect]
+  · unfold defect; cash only [h.l_eq hp,h.l_eq hq,h.l_eq (in_sky P hp Q hq)] unfold [defect]
 
 variable (r)
 
@@ -106,7 +115,7 @@ lemma ice_tap (i : ℕ) : r.Tap (r.ice i) := by
   have maps : ∀ t ∈ r.wet, (r.q.val^i) • t ∈ r.sky := by
     intro t ht
     change ρ _ < 1
-    mist only [r.in_disk ht]
+    cash only [r.in_disk ht]
   constructor
   · apply ell_scale
     unfold zoom
@@ -146,11 +155,11 @@ lemma Star.heat (h : r.Star A) : r.Echo (r.heat A) := by
     have eq : P+A+(Q+A) = P+Q+A+A := by abel
     have ds : ρ (P+Q+A+A) = 1 := by
       rw [add_assoc]
-      exact r.dry_plus (by mist only [hp,hq]) h.twice.dry
+      exact r.dry_plus (by cash only [hp,hq]) h.twice.dry
     rw [show defect (r.heat A) P Q = E.T.slope (P+A) (Q+A) - E.T.slope (P+Q+A) A by
       unfold defect Rain.heat Theta.slope; rw [eq]; ring]
-    mist only [r.slope (r.dry_plus hp h.dry) (r.dry_plus hq h.dry) (eq.symm ▸ ds),
-      r.slope (r.dry_plus (P:=P+Q) (by mist only [hp,hq]) h.dry) h.dry ds]
+    cash only [r.slope (r.dry_plus hp h.dry) (r.dry_plus hq h.dry) (eq.symm ▸ ds),
+      r.slope (r.dry_plus (P:=P+Q) (by cash only [hp,hq]) h.dry) h.dry ds]
 
 lemma Star.heat_change {B} (h : r.Star A) (k : r.Star B) (hp : ρ P < 1) :
     v (r.heat A P - r.heat B P) ≤ 1 := by
@@ -161,13 +170,13 @@ lemma Star.heat_change {B} (h : r.Star A) (k : r.Star B) (hp : ρ P < 1) :
   have e' : B + (A-B) = A := by abel
   rw [show r.heat A P - r.heat B P = E.T.slope (P+B) (A-B) - E.T.slope B (A-B) by
     unfold Rain.heat Theta.slope; rw [e,e']; ring]
-  mist only [r.slope (r.dry_plus hp k.dry) d.dry (by rw [e]; exact r.dry_plus hp h.dry),
+  cash only [r.slope (r.dry_plus hp k.dry) d.dry (by rw [e]; exact r.dry_plus hp h.dry),
     r.slope k.dry d.dry (by rw [e']; exact h.dry)]
 
 lemma Star.smoke (h : r.Star A) (i) : r.Drop (r.smoke i A) := by
   constructor
   · have maps (t) (ht : t ∈ r.wet) : ρ (r.q.val^i • t) < 1 := by
-      mist only [r.in_disk ht]
+      cash only [r.in_disk ht]
     have h₁ := E.T.ell_zeta (s:=r.wet) ((r.q.val^i:ℕ):ℤ) r.beacon A
       (fun t ht => by rw [natCast_zsmul]; exact r.dry_ne (r.dry_plus (maps t ht) r.beacon_star.dry))
       (fun _ ht => r.dry_ne (r.dry_plus (r.in_disk ht) h.dry))
@@ -182,7 +191,7 @@ lemma Star.smoke (h : r.Star A) (i) : r.Drop (r.smoke i A) := by
   · intro t ht
     unfold Rain.smoke fire
     rw [←sub_add_sub_cancel _ (r.heat r.beacon t)]
-    mist only [r.beacon_star.heat.err ht i, r.beacon_star.heat_change h (r.in_disk ht)]
+    cash only [r.beacon_star.heat.err ht i, r.beacon_star.heat_change h (r.in_disk ht)]
 
 lemma fire_add (hp : P ∈ r.wet) (hq : Q ∈ r.wet) (i : ℕ) :
     r.p.Same (16*i) (r.fire i (P+Q)) (r.fire i P + r.fire i Q) :=

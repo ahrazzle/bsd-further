@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Points
@@ -42,7 +43,7 @@ lemma Curve.coprime_zAt {P Q : E.Proj K} (hne : P ≠ Q) :
   exact hne (Curve.Proj.map_injective (algebraMap K R).injective (h.symm.trans h'))
 
 open Finset in
-lemma AG.Line.HasDiv.exists_coprime [Infinite (E.Point K)] [CubeLaw]
+lemma AG.Line.HasDiv.exists_coprime [Infinite (E.Point K)]
     {L : Line (E.X K)} {d : ℤ} {a} (h : L.HasDiv d a) (hd : 2 ≤ d) :
     ∃ s ∈ L.sects, ∃ t ∈ L.sects, IsCoprime s t := by
   let n := d.toNat

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Algebra.Basic
@@ -12,7 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Module
 
-variable {G R M : Type} [Group G] [CommRing R] [AddCommGroup M] [Module R M]
+variable
+  {G R M : Type} [Group G] [CommRing R] [AddCommGroup M] [Module R M]
   (U : G →* End R M) (χ : G →* R)
 
 def pulse (g : G) : End R M := U g + χ g • U g⁻¹
@@ -33,6 +35,9 @@ def Awake : Prop := ∀ x, (∀ g k, U g (U k x) = U k (U g x)) → x = 0
 
 variable {U χ}
 
+private lemma apply_apply_inv (g : G) (y : M) : U g (U g⁻¹ y) = y := by
+  rw [← End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+
 lemma Ringing.comm (h : Ringing U χ) (g k) : Commute (pulse U χ g) (pulse U χ k) :=
   pulse_commutes _ _ (h g) _
 
@@ -42,8 +47,7 @@ lemma Ringing.move (h : Ringing U χ) (g k) (x) :
 lemma Ringing.mul (h : Ringing U χ) (g k) :
     pulse U χ g * pulse U χ k = pulse U χ (g*k) + χ k • pulse U χ (g*k⁻¹) := by
   rw [pulse, add_mul, smul_mul_assoc, ← (h k g⁻¹).eq]
-  have e : χ k * χ (g*k⁻¹) = χ g := by
-    rw [map_mul, mul_left_comm, ← map_mul, mul_inv_cancel, map_one, mul_one]
+  have e : χ k * χ (g*k⁻¹) = χ g := by rw [mul_comm, ← map_mul, inv_mul_cancel_right]
   simp only [pulse, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_add,
     smul_smul, e]
   simp only [map_mul, mul_inv_rev, inv_inv]
@@ -85,8 +89,7 @@ lemma Ringing.scalar (h : Ringing U χ) (ha : Awake U) {x : M} {f : G} {a : R}
   have H₀ (g) (y) (hy : ∀ k, U f (U k y) = a • U k y) :
       a • pulse U χ (f*g) y - χ f • pulse U χ g y =
       (a^2 - χ f) • U g y := by
-    have e : y = a • U f⁻¹ y := by
-      rw [← hy, ← End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    have e : y = a • U f⁻¹ y := by rw [← hy, apply_apply_inv]
     simp only [pulse_apply, map_mul, mul_inv_rev, End.mul_apply, hy]
     have e' := congrArg (U g⁻¹) e
     rw [map_smul] at e'
@@ -105,11 +108,7 @@ lemma awake_of_commutator (g k : G) {w : G}
   have e : U w x = x := by
     rw [hw]
     simp only [map_mul, End.mul_apply]
-    rw [hx g⁻¹ k⁻¹, ← End.mul_apply (U k), ← map_mul,
-      mul_inv_cancel, map_one, End.one_apply]
-    rw [← End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
-  have e' : U w⁻¹ x = x := by
-    nth_rw 1 [← e]
-    rw [← End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [hx g⁻¹ k⁻¹, apply_apply_inv (U := U) k, apply_apply_inv (U := U) g]
+  have e' : U w⁻¹ x = x := by simpa [e] using apply_apply_inv (U := U) w⁻¹ x
   apply hv
   rw [pulse_apply, e, e', hc, one_smul]

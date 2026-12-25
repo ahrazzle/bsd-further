@@ -41,7 +41,7 @@ private lemma base_sum {I : Type} (s : Finset I) (g : I → XCfg D.S K α) :
   | empty => simp
   | insert _ _ h ih => simp [h,ih]
 
-variable [Nonempty α] [TPM.Buckets]
+variable [Nonempty α]
 
 lemma cert {I : Type} [Fintype I] {b : I → Band} {z : I → α → 𝓞 K} {f : α → β} {d : ℝ}
     (hd : 0 < d) (c : Cert b z f σ d) {ε : ℝ} (hε : 0 < ε) :

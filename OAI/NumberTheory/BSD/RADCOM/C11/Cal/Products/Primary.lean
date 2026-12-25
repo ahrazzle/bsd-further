@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Pack
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Cell
@@ -12,7 +13,8 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 namespace Step
 
-variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
+variable
+  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
   {P : Program C} {J : Deck} (s : Step P J)
 
 variable {β : Beta} {G : Guard C} (hP : P.Valid β G) (hp : s.p.Valid)

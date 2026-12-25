@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Puff
@@ -23,30 +24,34 @@ lemma port_inj {N} [NeZero N] {R} : Function.Injective (port N R) :=
 
 /-- The two valuation/expansion inputs for local reading. -/
 class Canvas : Prop where
-  frac {N : ℕ} [NeZero N] (hN : 3 ≤ N)
-    {L} [NumberField (↥(L : Subfield ℂ))] (hL : HasRoots L N)
-    (q : Primes) {f : X} (hf : f ∈ fiber N L) :
-    fraction (port N (stock L q)) (qxp f)
-  horizontal {N : ℕ} (hN : 3 ≤ N)
-    {L} [NumberField (↥(L : Subfield ℂ))] (hL : HasRoots L N)
+  frac
+    {N : ℕ} [NeZero N]
+    (hN : 3 ≤ N)
+    {L} [NumberField (↥(L : Subfield ℂ))]
+    (hL : HasRoots L N) (q : Primes)
+    {f : X} (hf : f ∈ fiber N L)
+    : fraction (port N (stock L q)) (qxp f)
+  horizontal
+    {N : ℕ} (hN : 3 ≤ N)
+    {L} [NumberField (↥(L : Subfield ℂ))]
+    (hL : HasRoots L N)
     (v : ValuationSubring (fiber N L))
-    (h : ∀ c : ℂ, ∀ hc : c ∈ L,
-      (⟨constX c, (constX_mem_fiber (N:=N)).mpr hc⟩ : fiber N L) ∈ v)
-    {n} (f : fiber N L) (hf : Horiz (fiber N L) n f) :
-    ∃ z : fiber N L, z ≠ 0 ∧ (f / z^n) ∈ v ∧ (f / z^n)⁻¹ ∈ v
+    (h : ∀ c : ℂ, ∀ hc : c ∈ L, (⟨constX c, (constX_mem_fiber (N := N)).mpr hc⟩ : fiber N L) ∈ v)
+    {n} (f : fiber N L) (hf : Horiz (fiber N L) n f)
+    : ∃ z : fiber N L, z ≠ 0 ∧ (f / z ^ n) ∈ v ∧ (f / z ^ n)⁻¹ ∈ v
 
-
-/-- Series G encodes class w: G^p expands a representative at width N.
-Not requiring exact-level membership makes transport easy. -/
+/--
+Series G encodes class w: G^p expands a representative at width N.
+Not requiring exact-level membership makes transport easy.
+-/
 def Mark (N : ℕ) [NeZero N] {p : Primes} (w : V p) (G : ℂ⟦X⟧) : Prop :=
-  ∃ f, Rep p.val w f ∧ qxp f = (puff N G)^p.val
+  ∃ f, Rep p.val w f ∧ qxp f = (puff N G) ^ p.val
 
 /-- A particularly well-behaved name for a class. -/
-structure Fine (L : Subfield ℂ) (N : ℕ) [NeZero N] {p : Primes}
-    (w : V p) (G : ℂ⟦X⟧) : Prop where
+structure Fine (L : Subfield ℂ) (N : ℕ) [NeZero N] {p : Primes} (w : V p) (G : ℂ⟦X⟧) : Prop where
   ink_mem : G ∈ ink L.toSubring
-  integral : ∀ i, IsIntegral ℤ (coeff i (G^p.val))
-  witness : ∃ f, Rep p.val w f ∧ qxp f = (puff N G)^p.val ∧ Horiz (fiber N L) p.val f
+  integral : ∀ i, IsIntegral ℤ (coeff i (G ^ p.val))
+  witness : ∃ f, Rep p.val w f ∧ qxp f = (puff N G) ^ p.val ∧ Horiz (fiber N L) p.val f
 
 variable {N : ℕ} [NeZero N] {p : Primes} {w : V p} {G : ℂ⟦X⟧} {L : Subfield ℂ}
 
@@ -63,7 +68,6 @@ lemma Mark.ne (h : Mark N w G) : G ≠ 0 := by
 lemma Mark.kill (h : Mark N w G) : p.val • w = 0 :=
   let ⟨_,hf,_⟩ := h
   hf.kill
-
 
 open NumberField in
 private lemma constant_apart [NumberField L] {q}
@@ -83,7 +87,6 @@ private lemma constant_apart [NumberField L] {q}
   rw [qxp_constX, port, RingHom.comp_apply, map_C, RingHom.comp_apply,map_C,
     puff_C,puff_C,← map_mul]
   exact congrArg HahnSeries.C ((div_eq_iff hn).mp e').symm
-
 
 lemma Fine.fleck [Canvas] [NumberField L] (h : Fine L N w G)
     (hN : 3 ≤ N) (hL : HasRoots L N) (q : Primes) :
@@ -112,7 +115,6 @@ lemma Fine.fleck [Canvas] [NumberField L] (h : Fine L N w G)
     port, RingHom.comp_apply, ha, map_pow, ← e]
   rfl
 
-
 lemma stock_mono {E : Subfield ℂ} (q) (hle : L ≤ E) : stock L q ≤ stock E q :=
   fun _ h => mem_stock.mpr ⟨hle (mem_stock.mp h).1,(mem_stock.mp h).2⟩
 
@@ -131,7 +133,6 @@ lemma Mark.zero (h : Mark N (0 : V p) G) : ∃ g, qxp g = puff N G := by
   refine ⟨(constX (Complex.exp (2 * Real.pi * Complex.I / p.val)))^i*g, ?_⟩
   rw [map_mul,map_pow]
   exact ((div_eq_iff (fun e => hg' (by rw [e, zero_pow p.prop.ne_zero]))).mp ei.symm).symm
-
 
 lemma Mark.clean [Canvas] [NumberField L] (h : Mark N (0 : V p) G)
     (hg : G ∈ ink L.toSubring) (hpow : G^p.val ∈ ink (stock L p)) :

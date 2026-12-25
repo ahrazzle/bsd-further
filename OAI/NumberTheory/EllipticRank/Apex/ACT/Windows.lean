@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Grid
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Ink
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Rect
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

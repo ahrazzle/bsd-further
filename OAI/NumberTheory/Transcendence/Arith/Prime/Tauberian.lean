@@ -4,7 +4,8 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.NumberTheory.Chebyshev
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
@@ -40,59 +41,49 @@ structure Pair where
   cpt : HasCompactSupport g
   fourier (t) : 𝓕 g t = K t
 
+/-- The squared Fourier transform of an even bump function. -/
 theorem kernel : Nonempty Pair := by
-  obtain ⟨b, _, bp, bc, br, b0⟩ := exists_contDiff_tsupport_subset (n := ⊤)
-    (x := (0 : ℝ)) univ_mem
-  have cp := bp.comp_left Complex.ofReal_zero
-  let h := cp.toSchwartzMap (Complex.ofRealCLM.contDiff.comp bc)
-  have hp : HasCompactSupport (⇑h) := cp
+  let b : ContDiffBump (0 : ℝ) := default
+  have cp : HasCompactSupport fun x => (b x : ℂ) :=
+    b.hasCompactSupport.comp_left Complex.ofReal_zero
+  let h := cp.toSchwartzMap (Complex.ofRealCLM.contDiff.comp b.contDiff)
   have hh (x) : h x = b x := rfl
-  let j := fun x => h (-x)
-  have jp : HasCompactSupport j := hp.comp_homeomorph (Homeomorph.neg ℝ)
-  have jc : Continuous j := h.continuous.comp continuous_neg
-  have ji : Integrable j := jc.integrable_of_hasCompactSupport jp
-  have fj (t) : 𝓕 j t = conj (𝓕 (⇑h) t) := by
-    rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul,
-      ← integral_neg_eq_self, ← integral_conj]
-    simp [j, hh, smul_eq_mul, ← Complex.exp_conj, map_ofNat]
-  let K (t) := ‖(𝓕 h) t‖ ^ 2
-  have nn t : 0 ≤ K t := sq_nonneg _
-  have hi : Integrable K := ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
-
-  refine ⟨K, convolution (⇑h) j (ContinuousLinearMap.mul ℂ ℂ) volume, nn, hi, ?_,
-    jp.continuous_convolution_right _ h.integrable.locallyIntegrable jc,
-    hp.convolution _ jp, ?_⟩
-  · apply integral_pos_of_integrable_nonneg_nonzero ((𝓕 h).continuous.norm.pow 2) hi nn (x := 0)
-    have hb : 0 < ∫ t, b t := integral_pos_of_integrable_nonneg_nonzero bc.continuous
-      (bc.continuous.integrable_of_hasCompactSupport bp)
-      (fun t => (br ⟨t, rfl⟩).1) (x := 0) (by rw [b0]; simp)
-    have : (𝓕 h) 0 = ((∫ t, b t : ℝ) : ℂ) := by
+  have real (t) : conj (𝓕 h t) = 𝓕 h t := by
+    rw [SchwartzMap.fourier_coe, Real.fourier_real_eq_integral_exp_smul, ← integral_conj,
+      ← integral_neg_eq_self]
+    simp [hh, b.neg, ← Complex.exp_conj, map_ofNat]
+  have hi : Integrable fun t => ‖𝓕 h t‖ ^ 2 :=
+    ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
+  refine ⟨_, convolution h h (ContinuousLinearMap.mul ℂ ℂ) volume, fun _ => sq_nonneg _, hi, ?_,
+    cp.continuous_convolution_right _ h.integrable.locallyIntegrable h.continuous,
+    cp.convolution _ cp, fun t => ?_⟩
+  · apply integral_pos_of_integrable_nonneg_nonzero ((𝓕 h).continuous.norm.pow 2) hi
+      (fun _ => sq_nonneg _) (x := 0)
+    have : 𝓕 h 0 = ((∫ t, b t : ℝ) : ℂ) := by
       rw [SchwartzMap.fourier_coe, Real.fourier_real_eq_integral_exp_smul]
       simp [hh, integral_complex_ofReal]
-    simp [K, this, hb.ne']
-  · intro t
-    rw [Real.fourier_mul_convolution_eq h.integrable ji, fj,
-      Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    rfl
+    simp [this, b.integral_pos.ne']
+  · rw [Real.fourier_mul_convolution_eq h.integrable h.integrable, ← SchwartzMap.fourier_coe,
+      ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, real]
 
 /-! ### Abel limit -/
 
-theorem swap {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) :
-    ∫ x, 𝓕 f x * g x = ∫ y, f y * 𝓕 g y := by
-  simpa using! (VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ ℝ)
-    Real.continuous_fourierChar continuous_inner hf hg)
+theorem swap {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g)
+    : ∫ x, 𝓕 f x * g x = ∫ y, f y * 𝓕 g y := by
+  simpa using!
+    (VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ ℝ) Real.continuous_fourierChar
+      continuous_inner hf hg)
 
 structure Data (f : ℝ → ℝ) (B : ℝ) (L : ℂ → ℂ) : Prop where
   meas : Measurable f
   bound (t) : |f t| ≤ B
   neg (t) : t < 0 → f t = 0
   cts : ContinuousOn L {s | 0 ≤ s.re}
-  laplace (s : ℂ) : 0 < s.re →
-    L s = ∫ t : ℝ, Complex.exp (-s * t) * f t
+  laplace (s : ℂ) : 0 < s.re → L s = ∫ t : ℝ, Complex.exp (-s * t) * f t
 
 variable {f : ℝ → ℝ} {B : ℝ} {L : ℂ → ℂ} (d : Data f B L)
 
-def damp (f : ℝ → ℝ) (ε t : ℝ) := Complex.exp (-(ε:ℂ) * t) * f t
+def damp (f : ℝ → ℝ) (ε t : ℝ) := Complex.exp (-(ε : ℂ) * t) * f t
 
 def z (ε c y : ℝ) : ℂ := ε + 2 * Real.pi * Complex.I * (y / c : ℝ)
 
@@ -120,38 +111,38 @@ theorem damp_meas (ε) : Measurable (damp f ε) := by
   fun_prop
 
 theorem damp_int {ε} (h : 0 < ε) : Integrable (damp f ε) := by
-  have hi := (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr h) (-1)).integrable_indicator
-    measurableSet_Ioi
+  have hi :=
+    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr h) (-1)).integrable_indicator measurableSet_Ioi
   apply (hi.mul_const B).mono' (d.damp_meas _).aestronglyMeasurable
   filter_upwards with t
   by_cases ht : -1 < t
   · simp only [Set.indicator_of_mem (Set.mem_Ioi.mpr ht)]
     rw [damp, norm_mul, Complex.norm_exp, Complex.norm_real, Real.norm_eq_abs]
-    simpa using mul_le_mul_of_nonneg_left (d.bound t) (Real.exp_pos (-ε*t)).le
+    simpa using mul_le_mul_of_nonneg_left (d.bound t) (Real.exp_pos (-ε * t)).le
   · simp [damp, d.neg t (by linarith), ht]
 
-theorem transformed {ε c : ℝ} (h : 0 < ε) (hc : c ≠ 0) (x y : ℝ) :
-    𝓕 (fun t => damp f ε (x + c * t)) y =
-    Complex.exp ((↑(-2 * Real.pi * y * (-(x/c))) : ℂ) * Complex.I) *
-      ((|c⁻¹|:ℝ) • L (z ε c y)) := by
+theorem transformed {ε c : ℝ} (h : 0 < ε) (hc : c ≠ 0) (x y : ℝ)
+    : 𝓕 (fun t => damp f ε (x + c * t)) y
+      = Complex.exp ((↑(-2 * Real.pi * y * (-(x / c))) : ℂ) * Complex.I)
+        * ((|c⁻¹| : ℝ) • L (z ε c y)) := by
   rw [d.laplace _ (by rwa [z_re]), ← integral_add_left_eq_self _ x,
-    ← Measure.integral_comp_mul_left, ← integral_const_mul,
-    Real.fourier_real_eq_integral_exp_smul]
+    ← Measure.integral_comp_mul_left, ← integral_const_mul, Real.fourier_real_eq_integral_exp_smul]
   congr with t
   rw [damp, smul_eq_mul, ← mul_assoc, ← mul_assoc, ← Complex.exp_add, ← Complex.exp_add]
-  suffices (↑(-2 * Real.pi * t * y) : ℂ) * Complex.I + -(ε:ℂ) * ↑(x+c*t) =
-      (↑(-2 * Real.pi * y * (-(x/c))) : ℂ) * Complex.I + -z ε c y * ↑(x+c*t) by rw [this]
+  suffices (↑(-2 * Real.pi * t * y) : ℂ) * Complex.I + -(ε : ℂ) * ↑(x + c * t)
+      = (↑(-2 * Real.pi * y * (-(x / c))) : ℂ) * Complex.I + - z ε c y * ↑(x + c * t) by
+    rw [this]
   unfold z
   push_cast
-  have : (c:ℂ) ≠ 0 := by exact_mod_cast hc
+  have : (c : ℂ) ≠ 0 := by exact_mod_cast hc
   field_simp
   ring
 
 variable (p : Pair)
 
-theorem prelimit {ε c : ℝ} (h : 0 < ε) (hc : c ≠ 0) (x : ℝ) :
-    ∫ t, (p.K t : ℂ) * damp f ε (x + c*t) =
-    𝓕 (fun y => p.g y * ((|c⁻¹|:ℝ) • L (z ε c y))) (-(x/c)) := by
+theorem prelimit {ε c : ℝ} (h : 0 < ε) (hc : c ≠ 0) (x : ℝ)
+    : ∫ t, (p.K t : ℂ) * damp f ε (x + c*t)
+      = 𝓕 (fun y => p.g y * ((|c⁻¹| : ℝ) • L (z ε c y))) (-(x / c)) := by
   rw [Real.fourier_real_eq_integral_exp_smul]
   simp_rw [← p.fourier]
   rw [swap (p.cts.integrable_of_hasCompactSupport p.cpt)
@@ -159,35 +150,37 @@ theorem prelimit {ε c : ℝ} (h : 0 < ε) (hc : c ≠ 0) (x : ℝ) :
   congr with y
   rw [d.transformed h hc, smul_eq_mul, mul_left_comm]
 
-theorem limit {c : ℝ} (hc : c ≠ 0) (x : ℝ) :
-    ((∫ t, p.K t * f (x + c*t) : ℝ) : ℂ) =
-    𝓕 (fun y => p.g y * ((|c⁻¹|:ℝ) • L (z 0 c y))) (-(x/c)) := by
-  have hl : Tendsto (fun ε => ∫ t, (p.K t : ℂ) * damp f ε (x + c*t))
+theorem limit {c : ℝ} (hc : c ≠ 0) (x : ℝ)
+    : ((∫ t, p.K t * f (x + c*t) : ℝ) : ℂ)
+      = 𝓕 (fun y => p.g y * ((|c⁻¹| : ℝ) • L (z 0 c y))) (-(x / c)) := by
+  have hl : Tendsto
+      (fun ε => ∫ t, (p.K t : ℂ) * damp f ε (x + c*t))
       (𝓝[>] (0:ℝ)) (𝓝 ((∫ t, p.K t * f (x + c*t) : ℝ) : ℂ)) := by
     rw [← integral_complex_ofReal]
     apply tendsto_integral_filter_of_dominated_convergence (fun t => p.K t * B)
-    · exact Eventually.of_forall fun ε => (p.int.ofReal (𝕜 := ℂ)).aestronglyMeasurable.mul
-        ((d.damp_meas ε).comp (by fun_prop)).aestronglyMeasurable
+    · exact Eventually.of_forall fun ε =>
+        (p.int.ofReal (𝕜 := ℂ)).aestronglyMeasurable.mul
+          ((d.damp_meas ε).comp (by fun_prop)).aestronglyMeasurable
     · filter_upwards [self_mem_nhdsWithin] with ε h
       filter_upwards with t
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (p.nn t)]
       exact mul_le_mul_of_nonneg_left (d.damp_norm (le_of_lt h) _) (p.nn t)
     · exact p.int.mul_const B
     · filter_upwards with t
-      have : ContinuousWithinAt (fun ε => (p.K t : ℂ) * damp f ε (x+c*t)) (Set.Ioi 0) 0 := by
+      have : ContinuousWithinAt (fun ε => (p.K t : ℂ) * damp f ε (x + c * t)) (Set.Ioi 0) 0 := by
         unfold damp
         fun_prop
       simpa [ContinuousWithinAt, damp] using this
-
   have hr : ContinuousOn
-      (fun ε => 𝓕 (fun y => p.g y * ((|c⁻¹|:ℝ) • L (z ε c y))) (-(x/c))) (Set.Ici 0) := by
+      (fun ε => 𝓕 (fun y => p.g y * ((|c⁻¹| : ℝ) • L (z ε c y))) (-(x / c)))
+      (Set.Ici 0) := by
     simp_rw [Real.fourier_real_eq_integral_exp_smul]
     apply continuousOn_integral_of_compact_support p.cpt
-    · have hc' : ContinuousOn (fun w : ℝ × ℝ => L (z w.1 c w.2))
-          (Set.Ici 0 ×ˢ Set.univ) := d.cts.comp' (z_cts c).continuousOn fun _ hw =>
-            Set.mem_ofPred.mpr (by rw [z_re]; exact hw.1)
+    · have hc' : ContinuousOn (fun w : ℝ × ℝ => L (z w.1 c w.2)) (Set.Ici 0 ×ˢ Set.univ) :=
+        d.cts.comp' (z_cts c).continuousOn fun _ hw => Set.mem_ofPred.mpr (by rw [z_re]; exact hw.1)
       have ce : Continuous (fun w : ℝ × ℝ =>
-          Complex.exp ((↑(-2 * Real.pi * w.2 * (-(x/c))) : ℂ) * Complex.I)) := by fun_prop
+          Complex.exp ((↑(-2 * Real.pi * w.2 * (-(x / c))) : ℂ) * Complex.I)) := by
+        fun_prop
       exact ce.continuousOn.smul ((p.cts.comp continuous_snd).continuousOn.mul
         ((continuousOn_const (c := |c⁻¹|)).smul hc'))
     · intro ε t _ ht
@@ -199,16 +192,14 @@ theorem limit {c : ℝ} (hc : c ≠ 0) (x : ℝ) :
 
 def test (p : Pair) (f : ℝ → ℝ) (c x : ℝ) : ℝ := ∫ t, p.K t * f (x + c*t)
 
-theorem tendsto_test {c : ℝ} (hc : 0 < c) :
-    Tendsto (test p f c) atTop (𝓝 0) := by
+theorem tendsto_test {c : ℝ} (hc : 0 < c) : Tendsto (test p f c) atTop (𝓝 0) := by
   have : Tendsto (fun x => (test p f c x : ℂ)) atTop (𝓝 0) := by
     simp_rw [test, d.limit p hc.ne']
     exact (Real.zero_at_infty_fourier _).comp <| Tendsto.mono_right
       (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hc)) atBot_le_cocompact
   simpa [Function.comp_def] using (Complex.continuous_re.tendsto 0).comp this
 
-theorem int_test (c x : ℝ) :
-    Integrable (fun t => p.K t * f (x + c*t)) := by
+theorem int_test (c x : ℝ) : Integrable (fun t => p.K t * f (x + c * t)) := by
   refine (p.int.mul_const B).mono'
     (p.int.aestronglyMeasurable.mul (d.meas.comp (by fun_prop)).aestronglyMeasurable) ?_
   filter_upwards with t
@@ -217,14 +208,14 @@ theorem int_test (c x : ℝ) :
 
 /-! ### Unsmoothing -/
 
-theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| = 1) :
-    ∀ᶠ x in atTop, ∃ y : ℝ, |y - x| < δ ∧ s * f y < ε := by
+theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| = 1)
+    : ∀ᶠ x in atTop, ∃ y : ℝ, |y - x| < δ ∧ s * f y < ε := by
   obtain ⟨p⟩ := kernel
   let w (c t : ℝ) := if |c*t| < δ then ε else -B
   have wm c : Measurable (w c) := by
     unfold w
-    exact Measurable.ite (measurableSet_lt (by fun_prop) measurable_const)
-      measurable_const measurable_const
+    exact Measurable.ite (measurableSet_lt (by fun_prop) measurable_const) measurable_const
+      measurable_const
   have hm c : AEStronglyMeasurable (fun t => p.K t * w c t) volume :=
     p.int.aestronglyMeasurable.mul (wm c).aestronglyMeasurable
   have hb c t : ‖p.K t * w c t‖ ≤ p.K t * (ε + B) := by
@@ -233,14 +224,10 @@ theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| =
     unfold w
     rw [abs_le]
     split <;> constructor <;> linarith [d.Bnn]
-  have ht : Tendsto (fun c => ∫ t, p.K t * w c t)
-      (𝓝[>] (0:ℝ)) (𝓝 ((∫ t, p.K t) * ε)) := by
+  have ht : Tendsto (fun c => ∫ t, p.K t * w c t) (𝓝[>] (0:ℝ)) (𝓝 ((∫ t, p.K t) * ε)) := by
     rw [← integral_mul_const]
-    apply tendsto_integral_filter_of_dominated_convergence _
-      (Eventually.of_forall hm)
-      (Eventually.of_forall fun c => Eventually.of_forall (hb c))
-      (p.int.mul_const _)
-
+    apply tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall hm)
+      (Eventually.of_forall fun c => Eventually.of_forall (hb c)) (p.int.mul_const _)
     filter_upwards with t
     have hw : Tendsto (fun c => |c*t|) (𝓝[>] (0:ℝ)) (𝓝 0) := by
       have tt : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
@@ -248,15 +235,15 @@ theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| =
     apply tendsto_const_nhds.congr'
     filter_upwards [hw.eventually (gt_mem_nhds hδ)] with c (hc : |c*t| < δ)
     simp only [w, ite_eq_left hc]
-  obtain ⟨c,hpos,hc⟩ := ((ht.eventually (lt_mem_nhds (mul_pos p.pos hε))).and self_mem_nhdsWithin).exists
+  obtain ⟨c, hpos, hc⟩ :=
+    ((ht.eventually (lt_mem_nhds (mul_pos p.pos hε))).and self_mem_nhdsWithin).exists
   have htt : Tendsto (fun x => s * test p f c x) atTop (𝓝 0) := by
     simpa using (d.tendsto_test p hc).const_mul s
   filter_upwards [htt.eventually (gt_mem_nhds hpos)] with x hx
   by_contra! h
   apply not_le.mpr hx
   rw [test, ← integral_const_mul]
-  apply integral_mono
-    ((p.int.mul_const _).mono' (hm c) (Eventually.of_forall (hb c)))
+  apply integral_mono ((p.int.mul_const _).mono' (hm c) (Eventually.of_forall (hb c)))
     ((d.int_test p c x).const_mul _)
   intro t
   dsimp only
@@ -266,30 +253,27 @@ theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| =
   split
   · exact h _ (by rwa [add_sub_cancel_left])
   · apply (abs_le.mp ?_).1
-    simpa [abs_mul, hs] using d.bound (x+c*t)
+    simpa [abs_mul, hs] using d.bound (x + c * t)
 
 end Data
 
 public theorem tendsto_of_slowDecrease
-    (meas : Measurable f)
-    (bound : ∀ t, |f t| ≤ B)
-    (neg : ∀ t, t < 0 → f t = 0)
+    (meas : Measurable f) (bound : ∀ t, |f t| ≤ B) (neg : ∀ t, t < 0 → f t = 0)
     (cts : ContinuousOn L {s | 0 ≤ s.re})
     (laplace : ∀ s : ℂ, 0 < s.re → L s = ∫ t : ℝ, Complex.exp (-s * t) * f t)
-    (slow : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
-      ∀ x y : ℝ, 0 ≤ x → x ≤ y → y ≤ x + δ → f x ≤ f y + ε) :
-    Tendsto f atTop (𝓝 0) := by
+    (slow : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ x y : ℝ, 0 ≤ x → x ≤ y → y ≤ x + δ → f x ≤ f y + ε)
+    : Tendsto f atTop (𝓝 0) := by
   have d : Data f B L := ⟨meas, bound, neg, cts, laplace⟩
   apply Metric.tendsto_nhds.mpr
   intro ε hε
-  obtain ⟨δ,hδ,h⟩ := slow _ (half_pos hε)
+  obtain ⟨δ, hδ, h⟩ := slow _ (half_pos hε)
   have v := d.visits (half_pos hδ) (half_pos hε)
   filter_upwards [eventually_ge_atTop δ,
     (tendsto_atTop_add_const_right atTop (δ/2) tendsto_id).eventually (v 1 (by simp)),
     (tendsto_atTop_add_const_right atTop (-(δ/2)) tendsto_id).eventually (v (-1) (by simp))]
     with x hx h₁ h₂
-  obtain ⟨y,hxy,hy⟩ := h₁
-  obtain ⟨z,hxz,hz⟩ := h₂
+  obtain ⟨y, hxy, hy⟩ := h₁
+  obtain ⟨z, hxz, hz⟩ := h₂
   simp only [id_eq, abs_lt] at hxy hxz
   rw [Real.dist_0_eq_abs, abs_lt]
   constructor
@@ -304,40 +288,41 @@ open Filter MeasureTheory
 open scoped Topology
 open Real (log exp)
 
-@[expose] public def primes (n : ℕ) : Finset Nat.Primes :=
-  (Finset.range (n+1)).subtype _
+@[expose]
+public def primes (n : ℕ) : Finset Nat.Primes := (Finset.range (n + 1)).subtype _
 
 public theorem mem_primes {p : Nat.Primes} {n} : p ∈ primes n ↔ p.val ≤ n := by
   rw [primes]
   exact Finset.mem_subtype.trans (Finset.mem_range.trans Nat.lt_succ_iff)
 
 /-- The boundary hypothesis for bounded weight `m`. -/
-@[expose] public def Boundary (m : Nat.Primes → ℝ) : Prop :=
-  ∃ F : ℂ → ℂ, ContinuousOn F {s | 1 ≤ s.re} ∧
-    ∀ s : ℂ, 1 < s.re → HasSum (fun p : Nat.Primes =>
-      (m p * log p.val : ℝ) * Complex.exp (-s * log p.val)) (F s + 1 / (s - 1))
+@[expose]
+public def Boundary (m : Nat.Primes → ℝ) : Prop :=
+  ∃ F : ℂ → ℂ,
+    ContinuousOn F {s | 1 ≤ s.re}
+      ∧ ∀ s : ℂ,
+        1 < s.re
+          → HasSum
+            (fun p : Nat.Primes => (m p * log p.val : ℝ) * Complex.exp (-s * log p.val))
+            (F s + 1 / (s - 1))
 
 namespace Tauberian
 
-theorem val_primes (n : ℕ) :
-    (primes n).map (Function.Embedding.subtype _) = n.primesLE := by
+theorem val_primes (n : ℕ) : (primes n).map (Function.Embedding.subtype _) = n.primesLE := by
   ext p
   erw [Nat.mem_primesLE, Finset.mem_map]
-  constructor
-  · rintro ⟨q,hq,rfl⟩
-    exact ⟨mem_primes.mp hq, q.prop⟩
-  · rintro ⟨hp,hp'⟩
-    exact ⟨⟨p,hp'⟩,mem_primes.mpr hp,rfl⟩
+  exact ⟨
+    fun ⟨q, hq, e⟩ => e ▸ ⟨mem_primes.mp hq, q.prop⟩,
+    fun ⟨hp, hp'⟩ => ⟨⟨p, hp'⟩, mem_primes.mpr hp, rfl⟩
+  ⟩
 
 theorem cheb_eq (x : ℝ) : Chebyshev.theta x = ∑ p ∈ primes ⌊x⌋₊, log p.val := by
   erw [Chebyshev.theta_eq_sum_primesLE, ← val_primes, Finset.sum_map]
   rfl
 
-theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (by
-  exact_mod_cast p.prop.pos)
+theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (mod_cast p.prop.one_lt.le)
 
-def theta (m : Nat.Primes → ℝ) (x : ℝ) : ℝ :=
-  ∑ p ∈ primes ⌊x⌋₊, m p * log p.val
+def theta (m : Nat.Primes → ℝ) (x : ℝ) : ℝ := ∑ p ∈ primes ⌊x⌋₊, m p * log p.val
 
 structure Weight (m : Nat.Primes → ℝ) (C : ℝ) : Prop where
   nn (p) : 0 ≤ m p
@@ -352,9 +337,8 @@ theorem summand_nn (p) : 0 ≤ m p * log p.val := mul_nonneg (w.nn p) (log_nn p)
 
 theorem theta_nn (x) : 0 ≤ theta m x := Finset.sum_nonneg fun _ _ => w.summand_nn _
 
-theorem theta_mono : Monotone (theta m) := by
-  intro x y hxy
-  exact Finset.sum_le_sum_of_subset_of_nonneg
+theorem theta_mono : Monotone (theta m) := fun _ _ hxy =>
+  Finset.sum_le_sum_of_subset_of_nonneg
     (fun _ hp => mem_primes.mpr ((mem_primes.mp hp).trans (Nat.floor_mono hxy)))
     (fun _ _ _ => w.summand_nn _)
 
@@ -365,8 +349,7 @@ theorem theta_le {x} (hx : 0 ≤ x) : theta m x ≤ C * log 4 * x := by
   exact Finset.sum_le_sum fun _ _ => mul_le_mul_of_nonneg_right (w.bound _) (log_nn _)
 
 def g (m : Nat.Primes → ℝ) (t : ℝ) := theta m (exp t) * exp (-t)
-def error (m : Nat.Primes → ℝ) (t : ℝ) :=
-  g m t - (Set.Ici (0:ℝ)).indicator (fun _ => 1) t
+def error (m : Nat.Primes → ℝ) (t : ℝ) := g m t - (Set.Ici (0 : ℝ)).indicator (fun _ => 1) t
 
 omit w in
 theorem cutoff {p : Nat.Primes} {t} : p ∈ primes ⌊exp t⌋₊ ↔ log p.val ≤ t := by
@@ -375,8 +358,8 @@ theorem cutoff {p : Nat.Primes} {t} : p ∈ primes ⌊exp t⌋₊ ↔ log p.val 
 
 omit w in
 theorem negative {t} (ht : t < 0) : error m t = 0 := by
-  have h : theta m (exp t) = 0 := Finset.sum_eq_zero fun p hp =>
-    (not_le.mpr ht ((log_nn p).trans (cutoff.mp hp))).elim
+  have h : theta m (exp t) = 0 :=
+    Finset.sum_eq_zero fun p hp => (not_le.mpr ht ((log_nn p).trans (cutoff.mp hp))).elim
   simp [error, g, h, ht.not_ge]
 
 theorem g_nn (t) : 0 ≤ g m t := mul_nonneg (w.theta_nn _) (Real.exp_pos _).le
@@ -391,43 +374,42 @@ theorem error_bound (t) : |error m t| ≤ C * log 4 + 1 := by
 
 theorem error_meas : Measurable (error m) :=
   ((w.theta_mono.measurable.comp Real.measurable_exp).mul
-    (Real.measurable_exp.comp measurable_id.neg)).sub
-      (measurable_const.indicator measurableSet_Ici)
+    (Real.measurable_exp.comp measurable_id.neg)).sub (measurable_const.indicator measurableSet_Ici)
 
-theorem slow (ε : ℝ) (hε : 0 < ε) :
-    ∃ δ, 0 < δ ∧ ∀ x y, 0 ≤ x → x ≤ y → y ≤ x + δ → error m x ≤ error m y + ε := by
+theorem slow (ε : ℝ) (hε : 0 < ε)
+    : ∃ δ, 0 < δ ∧ ∀ x y, 0 ≤ x → x ≤ y → y ≤ x + δ → error m x ≤ error m y + ε := by
   have : ContinuousWithinAt (fun δ => C * log 4 * (exp δ - 1)) (Set.Ioi 0) 0 := by fun_prop
-  obtain ⟨δ,hδ,hh⟩ := ((eventually_mem_nhdsWithin).and (this.tendsto.eventually
-    (gt_mem_nhds (show C * log 4 * (exp 0 - 1) < ε by simpa)))).exists
+  obtain ⟨δ, hδ, hh⟩ :=
+    ((eventually_mem_nhdsWithin).and
+      (this.tendsto.eventually (gt_mem_nhds (show C * log 4 * (exp 0 - 1) < ε by simpa)))).exists
   change C * log 4 * (exp δ - 1) < ε at hh
-  refine ⟨δ,hδ,fun x y hx hxy hyd => ?_⟩
+  refine ⟨δ, hδ, fun x y hx hxy hyd => ?_⟩
   have hb : g m x ≤ g m y * exp δ := by
     rw [g, g, mul_assoc, ← Real.exp_add]
     exact mul_le_mul (w.theta_mono (Real.exp_le_exp.mpr hxy)) (Real.exp_le_exp.mpr (by linarith))
       (Real.exp_pos _).le (w.theta_nn _)
   simp [error, hx, hx.trans hxy]
-  have h := mul_le_mul_of_nonneg_right (w.g_le y)
-    (sub_nonneg.mpr (Real.one_le_exp (show 0 < δ from hδ).le))
+  have h :=
+    mul_le_mul_of_nonneg_right (w.g_le y) (sub_nonneg.mpr (Real.one_le_exp (show 0 < δ from hδ).le))
   linarith
 
-def ray (s : ℂ) (a : ℝ) : ℝ → ℂ :=
-  (Set.Ici a).indicator (fun t => Complex.exp (-s * t))
+def ray (s : ℂ) (a : ℝ) : ℝ → ℂ := (Set.Ici a).indicator (fun t => Complex.exp (-s * t))
 
 omit w in
 theorem ray_int {s : ℂ} (hs : 0 < s.re) (a) : Integrable (ray s a) :=
   IntegrableOn.integrable_indicator
     ((integrableOn_Ici_iff_integrableOn_Ioi (by finiteness)).mpr
-      (integrableOn_exp_mul_complex_Ioi (a := -s) (by simpa) a)) measurableSet_Ici
+      (integrableOn_exp_mul_complex_Ioi (a := -s) (by simpa) a))
+    measurableSet_Ici
 
 omit w in
-theorem integral_ray {s : ℂ} (hs : 0 < s.re) (a) :
-    ∫ t, ray s a t = Complex.exp (-s * a) / s := by
+theorem integral_ray {s : ℂ} (hs : 0 < s.re) (a) : ∫ t, ray s a t = Complex.exp (-s * a) / s := by
   rw [ray, integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi,
     integral_exp_mul_complex_Ioi (by simpa), neg_div_neg_eq]
 
 omit w in
-theorem integral_norm_ray {s : ℂ} (hs : 0 < s.re) (a : ℝ) :
-    ∫ t, ‖ray s a t‖ = ‖Complex.exp (-s * a)‖ / s.re := by
+theorem integral_norm_ray {s : ℂ} (hs : 0 < s.re) (a : ℝ)
+    : ∫ t, ‖ray s a t‖ = ‖Complex.exp (-s * a)‖ / s.re := by
   have h : (fun t => ‖ray s a t‖) = (Set.Ici a).indicator (fun t => exp (-s.re * t)) := by
     funext t
     by_cases ht : a ≤ t <;> simp [ray, ht, Complex.norm_exp]
@@ -436,48 +418,55 @@ theorem integral_norm_ray {s : ℂ} (hs : 0 < s.re) (a : ℝ) :
   simp [Complex.norm_exp]
 
 theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
-  obtain ⟨F,hF,hS⟩ := h
-  have hr {s : ℂ} (hs : 0 ≤ s.re) : 1 ≤ (s+1).re := by simpa
-  have hn {s : ℂ} (hs : 0 ≤ s.re) : s+1 ≠ 0 := by
+  obtain ⟨F, hF, hS⟩ := h
+  have hr {s : ℂ} (hs : 0 ≤ s.re) : 1 ≤ (s + 1).re := by simpa
+  have hn {s : ℂ} (hs : 0 ≤ s.re) : s + 1 ≠ 0 := by
     have := hr hs
     intro e
     norm_num [e] at this
-  let L (s : ℂ) := (F (s+1) - 1) / (s+1)
-  refine tendsto_of_slowDecrease (L := L) w.error_meas w.error_bound (fun _ => negative)
-    ?_ ?_ w.slow
-  · exact ((hF.comp' (continuousOn_id.add continuousOn_const)
-      (fun _ hs => hr hs)).sub continuousOn_const).div
-        (continuousOn_id.add continuousOn_const) (fun _ hs => hn hs)
+  let L (s : ℂ) := (F (s + 1) - 1) / (s + 1)
+  refine
+    tendsto_of_slowDecrease (L := L) w.error_meas w.error_bound (fun _ => negative) ?_ ?_ w.slow
+  · exact ((hF.comp' (continuousOn_id.add continuousOn_const) (fun _ hs => hr hs)).sub
+      continuousOn_const).div (continuousOn_id.add continuousOn_const) (fun _ hs => hn hs)
   intro s hs
-  have hp : 0 < (s+1).re := zero_lt_one.trans_le (hr hs.le)
-  have hsum := hS (s+1) (by simpa)
-  let R (p : Nat.Primes) (t : ℝ) := (m p * log p.val : ℝ) * ray (s+1) (log p.val) t
+  have hp : 0 < (s + 1).re := zero_lt_one.trans_le (hr hs.le)
+  have hsum := hS (s + 1) (by simpa)
+  let R (p : Nat.Primes) (t : ℝ) := (m p * log p.val : ℝ) * ray (s + 1) (log p.val) t
   have hR (p) : Integrable (R p) := (ray_int hp _).const_mul _
-  have hi := hasSum_integral_of_summable_integral_norm hR
-    ((hsum.summable.norm.div_const (s+1).re).congr fun p => by
-      simp_rw [R, norm_mul, integral_const_mul, integral_norm_ray hp, mul_div_assoc])
+  have hi :=
+    hasSum_integral_of_summable_integral_norm hR
+      ((hsum.summable.norm.div_const (s + 1).re).congr fun p => by
+        simp_rw [R, norm_mul, integral_const_mul, integral_norm_ray hp, mul_div_assoc])
   have he (t : ℝ) : Complex.exp (-s * t) * error m t + ray s 0 t = ∑' p, R p t := by
     rw [tsum_eq_sum (s := primes ⌊exp t⌋₊) (fun p hp => by simp [R, ray, mt cutoff.mpr hp])]
-    have h0 : Complex.exp (-s * t) * ↑((Set.Ici (0:ℝ)).indicator (fun _ => (1:ℝ)) t) =
-        ray s 0 t := by by_cases h : 0 ≤ t <;> simp [ray,h]
-    rw [error, Complex.ofReal_sub, mul_sub, h0, sub_add_cancel, g, theta,
-      Complex.ofReal_mul, Complex.ofReal_sum, Finset.sum_mul, Finset.mul_sum]
+    have h0
+        : Complex.exp (-s * t) * ↑((Set.Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)) t)
+          = ray s 0 t := by
+      by_cases h : 0 ≤ t <;> simp [ray, h]
+    rw [error, Complex.ofReal_sub, mul_sub, h0, sub_add_cancel, g, theta, Complex.ofReal_mul,
+      Complex.ofReal_sum, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun p h => ?_
     unfold R
     rw [ray, Set.indicator_of_mem (Set.mem_Ici.mpr (cutoff.mp h)),
-      show -(s+1) * (t:ℂ) = -s*t + ↑(-t) by push_cast; ring,
-      Complex.exp_add, Complex.ofReal_exp]
+      show -(s + 1) * (t : ℂ) = -s * t + ↑(-t) by push_cast; ring, Complex.exp_add,
+      Complex.ofReal_exp]
     ring
   have hint : Integrable (fun t : ℝ => Complex.exp (-s * t) * error m t) := by
     refine ((ray_int hs 0).norm.mul_const (C * log 4 + 1)).mono'
-      (Measurable.mul (by fun_prop) (Complex.measurable_ofReal.comp w.error_meas)).aestronglyMeasurable ?_
+      (Measurable.mul (by fun_prop)
+        (Complex.measurable_ofReal.comp w.error_meas)).aestronglyMeasurable
+      ?_
     filter_upwards with t
     by_cases h : 0 ≤ t
-    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, ray, Set.indicator_of_mem (Set.mem_Ici.mpr h)]
+    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, ray,
+        Set.indicator_of_mem (Set.mem_Ici.mpr h)]
       exact mul_le_mul_of_nonneg_left (w.error_bound t) (norm_nonneg _)
     · simp [negative (lt_of_not_ge h), ray, h]
   simp_rw [← he, R, integral_const_mul, integral_ray hp, ← mul_div_assoc] at hi
-  rw [integral_add hint (ray_int hs _), integral_ray hs, Complex.ofReal_zero, mul_zero, Complex.exp_zero] at hi
+  rw [integral_add hint (ray_int hs _), integral_ray hs, Complex.ofReal_zero, mul_zero,
+      Complex.exp_zero]
+    at hi
   have nz := hn hs.le
   have sn : s ≠ 0 := by rintro rfl; simp at hs
   rw [← sub_eq_of_eq_add ((hsum.div_const _).unique hi)]
@@ -486,14 +475,13 @@ theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
   field_simp
   ring
 
-theorem theta_tendsto (h : Boundary m) :
-    Tendsto (fun x => theta m x / x) atTop (𝓝 1) := by
+theorem theta_tendsto (h : Boundary m) : Tendsto (fun x => theta m x / x) atTop (𝓝 1) := by
   have hl := ((w.error_tendsto h).comp Real.tendsto_log_atTop).add_const 1
   rw [zero_add] at hl
   apply hl.congr'
   filter_upwards [eventually_ge_atTop 1] with x hx
-  simp [error, g, div_eq_mul_inv, Real.log_nonneg hx,
-    Real.exp_neg, Real.exp_log (zero_lt_one.trans_le hx)]
+  simp [error, g, div_eq_mul_inv, Real.log_nonneg hx, Real.exp_neg,
+    Real.exp_log (zero_lt_one.trans_le hx)]
 
 end Tauberian.Weight
 

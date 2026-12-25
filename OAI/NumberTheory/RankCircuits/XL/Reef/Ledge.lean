@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Transport
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Match
@@ -19,9 +20,9 @@ abbrev Leaf (p : Nat.Primes) := Vec (ZMod p)
 /-- A compatible p-power grid of torsion in an abelian group. -/
 structure Mesh (p : Nat.Primes) (G : Type) [AddCommGroup G] where
   node : ℕ → Lane p →+ G
-  compat (k v) : node k v = p.val • node (k+1) v
-  kernel (k v) : node k v = 0 ↔ ∃ w, v = (p.val^k : ℕ) • w
-  full (k P) : (p.val^k : ℕ) • P = 0 → ∃ v, node k v = P
+  compat (k v) : node k v = p.val • node (k + 1) v
+  kernel (k v) : node k v = 0 ↔ ∃ w, v = (p.val ^ k : ℕ) • w
+  full (k P) : (p.val ^ k : ℕ) • P = 0 → ∃ v, node k v = P
 
 namespace Mesh
 
@@ -36,19 +37,16 @@ def transport (e : G ≃+ H) : Mesh p H where
   compat k v := (congrArg e (m.compat k v)).trans (map_nsmul ..)
   kernel k v := by simp [m.kernel]
   full k P h := by
-    obtain ⟨v,hv⟩ := m.full k (e.symm P) (by rw [← map_nsmul, h, map_zero])
-    exact ⟨v,(congrArg e hv).trans (e.apply_symm_apply _)⟩
+    obtain ⟨v, hv⟩ := m.full k (e.symm P) (by rw [← map_nsmul, h, map_zero])
+    exact ⟨v, (congrArg e hv).trans (e.apply_symm_apply _)⟩
 
 end Mesh
 
 /-- A compatible p-power grid with Galois action given by V. -/
-structure Realization (E : WeierstrassCurve ℚ) (V : GRep p)
-    extends Mesh p (Pt (spread E QB)) where
-  action (g : GQ) (k v) :
-    Pt.act (g : QB →+* QB) (node k v) = node k (V.rho g *ᵥ v)
+structure Realization (E : WeierstrassCurve ℚ) (V : GRep p) extends Mesh p (Pt (spread E QB)) where
+  action (g : GQ) (k v) : Pt.act (g : QB →+* QB) (node k v) = node k (V.rho g *ᵥ v)
 
-def Realizes (E : WeierstrassCurve ℚ) (V : GRep p) :=
-  Nonempty (Realization E V)
+def Realizes (E : WeierstrassCurve ℚ) (V : GRep p) := Nonempty (Realization E V)
 
 /-- All realizations for E at odd primes have local data as per A. -/
 def Matches (E : WeierstrassCurve ℚ) (A : Classic.Atlas) :=
@@ -141,16 +139,19 @@ lemma Matches.change [E.IsElliptic] {A} (h : Matches E A)
 
 /-! ## Output -/
 
-/-- Elliptic Galois representations and compatibility with local factors.
-Discharged in Reef. -/
+/--
+Elliptic Galois representations and compatibility with local factors.
+Discharged in Reef.
+-/
 class Ledge : Prop where
-  tate (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes) :
-    ∃ V : GRep p, Realizes E V
-  based {E : WeierstrassCurve ℚ} [E.IsElliptic] {p : Nat.Primes}
-    (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b) :
-    ∃ (V : GRep p) (r : Realization E V), r.residue = b
-  matchPoly (E : WeierstrassCurve ℚ) [E.IsElliptic] :
-    ∃ A, Matches E A ∧
-      ∀ q : Nat.Primes, (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q
+  tate (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes) : ∃ V : GRep p, Realizes E V
+  based
+    {E : WeierstrassCurve ℚ} [E.IsElliptic]
+    {p : Nat.Primes} (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b)
+    : ∃ (V : GRep p) (r : Realization E V), r.residue = b
+  matchPoly (E : WeierstrassCurve ℚ) [E.IsElliptic]
+    : ∃ A,
+      Matches E A
+        ∧ ∀ q : Nat.Primes, (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q
 
 end OAI.NumberTheory.RankCircuits.XL.Reef

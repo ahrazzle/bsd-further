@@ -12,8 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
 
 namespace Archive
 
@@ -51,7 +49,7 @@ theorem venue_seed : z.Venue gS (fun _ => z.seed) :=
 
 variable {z}
 
-theorem Fired.stageRow [z.PitchEngine] (h : z.Fired p d Y) {r t} (u : d.Has r t) :
+theorem Fired.stageRow (h : z.Fired p d Y) {r t} (u : d.Has r t) :
     z.StageRow r t Y := by
   obtain ⟨w,X,g⟩ := h
   rw [g.eq]

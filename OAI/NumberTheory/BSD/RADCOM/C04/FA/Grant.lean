@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Ripe
 import OAI.NumberTheory.BSD.RADCOM.C04.Budget.Basic
@@ -10,8 +11,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Grant
 open Budget Filter
 open scoped Topology
 
-variable {I J : Type} [Fintype J] {rate deal : ℝ} {margin : I → ℝ}
-  {ι : Type*} {m : ι → ℝ} {r b : ι → Term I J → ℝ}
+variable
+  {I J : Type} [Fintype J]
+  {rate deal : ℝ} {margin : I → ℝ} {ι : Type*} {m : ι → ℝ} {r b : ι → Term I J → ℝ}
 
 lemma sum [Fintype ι] (h : ∀ i, Grant rate deal margin (m i) (r i) (b i)) :
     Grant rate deal margin (∑ i, m i) (fun t => ∑ i, r i t) (fun t => ∑ i, b i t) where

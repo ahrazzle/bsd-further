@@ -12,10 +12,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
 
 section
 variable {X Y : Type}
@@ -53,24 +51,22 @@ lemma profile_mono {D D' : Book E} (h : D.Fits D') (q : E) :
   obtain ⟨_,hm,h⟩ := h l hl
   exact (profile_fit h q).trans (profile_le hm q)
 
-def tapFee (D : Book E) (l : Pair E) (q : E) :=
-  max 0 (l.profile q - D.profile q)
+def tapFee (D : Book E) (l : Pair E) (q : E) := max 0 (l.profile q - D.profile q)
 
 def maskFee (D : Book E) (s : Shape E) (q : E) :=
   max 0 (min (s.upper.profile q) (s.low.profile q) - D.profile q)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Bill criterion: bounded fee profiles (at fixed steepness) and
-limsup integral bound (as steepness grows). -/
+/--
+Bill criterion: bounded fee profiles (at fixed steepness) and
+limsup integral bound (as steepness grows).
+-/
 structure Bill (f : ℕ → E → ℝ) (a : ℝ) : Prop where
   bounded : ∀ᶠ n in atTop, ∃ M, ∀ q, f n q ≤ M
   cheap (b : ℝ) : a < b → ∀ᶠ n in atTop, (∫ q, f n q ∂Λ E) < b
 
-
-
-variable {c : E → S.Site} {u : Ultrafilter (Tick S p)}
-  (hc : IsChart c) (hu : Fast u)
+variable {c : E → S.Site} {u : Ultrafilter (Tick S p)} (hc : IsChart c) (hu : Fast u)
 
 /-! ## Echo with fast width convergence -/
 
@@ -84,8 +80,8 @@ private def air (hu : Fast u) (hc : IsChart c) : Air (Tick S p) E (Cp p) S.Site 
 
 private def Resonates (hu : Fast u) (hc : IsChart c) (f : Tick S p → ℝ) (g : E → ℝ) :=
   ∃ (h : Tick S p → ℝ → ℝ) (w : Tick S p → ℝ) (d : ℝ),
-    (air hu hc).Echo h w g ∧ (∀ i, h i i.t = f i) ∧ Tendsto w u (𝓝 d) ∧
-    Tendsto (fun i => (w i - d) * Real.log i.t) u (𝓝 0)
+    (air hu hc).Echo h w g ∧ (∀ i, h i i.t = f i) ∧ Tendsto w u (𝓝 d)
+      ∧ Tendsto (fun i => (w i - d) * Real.log i.t) u (𝓝 0)
 
 namespace Resonates
 variable {hc hu} {f f' : Tick S p → ℝ} {g g' : E → ℝ}
@@ -98,7 +94,6 @@ private lemma sub (h : Resonates hu hc f g) (h' : Resonates hu hc f' g') :
   refine ⟨_,_,_,e.sub e',by simp [r,r'],t.sub t',?_⟩
   rw [← sub_self (0:ℝ)]
   exact (l.sub l').congr fun _ => by simp; ring
-
 
 /-- Bounded profile forces limiting width combination zero.
 (The difference fee need not have zero width at finite temperature.) -/
@@ -123,7 +118,6 @@ private lemma width_zero {h w d} (e : (air hu hc).Echo h w g)
     have c := abs_le.mp (e.defect_bound hb _ hT).2
     constructor <;> linarith
   exact (mul_eq_zero.mp (abs_nonpos_iff.mp h0)).resolve_right (Real.log_pos one_lt_two).ne'
-
 
 private lemma hot (h : Resonates hu hc f g) (hb : ∃ M, ∀ q, |g q| ≤ M) :
     Tendsto f u (𝓝 (∫ q, g q ∂Λ E)) := by
@@ -182,7 +176,6 @@ private lemma riseUp_res (D : Book E) (l : Pair E)
     Finset.image_union, Finset.image_singleton, Finset.image_image] using!
       thermal_res hc hu h
 
-
 private lemma rise_res (D : Book E) (l : Pair E) (hl : l.score < D.row.score) :
     Resonates hu hc (fun i => (self p).rise i (D.map c) (l.map c)) (tapFee D l) := by
   have h := (riseUp_res hc hu D l (.inl hl)).sub (riseBase_res hc hu D)
@@ -211,7 +204,6 @@ lemma tap_bill (l : Line E)
   filter_upwards [h.eventually_le_const cheap] with i hi
   exact ((self p).rise_pay i (A:= (w n).map c) (q:= (l n).map c) hl x).trans
     (add_le_add_right (Aero.coin_mono hi) _)
-
 
 lemma mask_bill (t : Tool E)
     (fit : ∀ᶠ n in atTop, (w n).Fits (t n).upper)

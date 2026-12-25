@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Rocket.Radiator
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Arena Harp Dynamo Hearth Tunnel
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 variable [z.Printer]
 

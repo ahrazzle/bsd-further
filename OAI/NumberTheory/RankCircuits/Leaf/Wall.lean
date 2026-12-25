@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: spare signals. -/
 module
 
@@ -14,7 +15,6 @@ open NSA Growth ScaleSeq Igneous
 open scoped Rack
 open Ramp MatTrop
 namespace Ice
-set_option synthInstance.maxSize 4096
 variable {E : EC.Env} {n : ℕˢ} {F G H : Shape}
 
 section

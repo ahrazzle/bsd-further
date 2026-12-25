@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
+import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Pin
 
 /-!
 # Proof of diagonal theory
@@ -99,9 +100,9 @@ theorem builder : Strong.Builder Z V g (L.relation F l) where
     exact tendsto_nhds_unique ((a.relaxed.tendsto_P k tendsto_const_nhds).congr
       (fun i => (F i).P_fin r.1 p t nn le)) tendsto_const_nhds
 
-theorem exists_diag [Strong.BuildTheory] :
+theorem exists_diag :
     ∃ D : L.Diag F, D.Over g ∧ D.link = l := by
-  obtain ⟨M,m,e⟩ := Strong.BuildTheory.build h.builder
+  obtain ⟨M,m,e⟩ := h.builder.build
   have passes {A} (ha : Z.Bundle A) :
       L.Pass (fun i => (F i).c.ob A) (l (Z.η.ob A)) (M.c.ob A) := by
     obtain ⟨_,r⟩ := h.exists_relation ha
@@ -115,11 +116,19 @@ end
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
+universe u
 
-public theorem diagTheory [Strong.BuildTheory] : DiagTheory where
-  nonempty L F := by
-    obtain ⟨_,_,_,_,_,_,h⟩ := L.exists_generic F
-    exact ⟨h.exists_diag.choose⟩
-  given _ := fun h => h.exists_diag
+variable {ι : Type u} [Small.{1} ι] [Sheet.UPTheory] {U : Ultrafilter ι}
+    {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core]
+
+theorem nonempty_diag (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) : Nonempty (L.Diag F) := by
+  obtain ⟨_,_,_,_,_,_,h⟩ := L.exists_generic F
+  exact ⟨h.exists_diag.choose⟩
+
+public noncomputable def diag (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) : L.Diag F :=
+  (L.nonempty_diag F).some
+
+public noncomputable def const (L : Limit U (fun _ => Z) V) : L.Const :=
+  L.diag _
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Limit

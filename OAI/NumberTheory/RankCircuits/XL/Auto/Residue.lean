@@ -14,16 +14,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable (p : Primes) (n : ℕ)
 
 /-- Local residue. -/
 abbrev residue : ℤ_[p] →+* ZMod (p.val ^ n) := PadicInt.toZModPow n
-
 
 lemma residue_eq_zero_iff (x : ℤ_[p]) :
     residue p n x = 0 ↔ (p.val : ℤ_[p]) ^ n ∣ x := by

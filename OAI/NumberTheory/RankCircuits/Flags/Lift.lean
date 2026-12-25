@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
@@ -8,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Layer
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {κ₁ : HX.Sig G} {D : HX G κ₁} {V : C.Obj}
 
 variable {W : D.Obj}
@@ -160,7 +159,6 @@ end OAI.NumberTheory.RankCircuits.NSA
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {κ₁ : HX.Sig G} {D : HX G κ₁} {V : C.Obj} {W : D.Obj}
 variable {X : V.Flag} {Y : W.Flag} {a b : ℝˢ}

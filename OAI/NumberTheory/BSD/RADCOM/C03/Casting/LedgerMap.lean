@@ -22,11 +22,9 @@ namespace Ledger
 
 variable [Cell.ExactTheory]
 
-def map (f : Ribbon X Y) (x : Ledger X) : Ledger Y :=
-  mk fun a => Chip.map (f a) (x a)
+def map (f : Ribbon X Y) (x : Ledger X) : Ledger Y := mk fun a => Chip.map (f a) (x a)
 
-def comap (f : Ribbon X Y) (y : Ledger Y) : Ledger X :=
-  mk fun a => Chip.comap (f a) (y a)
+def comap (f : Ribbon X Y) (y : Ledger Y) : Ledger X := mk fun a => Chip.comap (f a) (y a)
 
 lemma gc (f : Ribbon X Y) : GaloisConnection (map f) (comap f) :=
   fun _ _ => forall_congr' fun a => Chip.gc (f a) _ _

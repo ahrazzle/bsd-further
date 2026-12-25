@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Frost.Shard
@@ -16,8 +17,7 @@ variable {P : Setup K S} {α β A B : Type}
 
 open Real Square
 
-def chunk (m : ℕ) (b : ℝ) (n : ℤ) : ZMod (Tin.side (b-log m)) :=
-  (n / (m:ℤ) : ℤ)
+def chunk (m : ℕ) (b : ℝ) (n : ℤ) : ZMod (Tin.side (b - log m)) := (n / (m : ℤ) : ℤ)
 
 lemma chunk_sep {m : ℕ} (hm : 0 < m) {b : ℝ} {i j : ℤ}
     (d : |(i : ℝ) - j| < exp b) (e : chunk m b i = chunk m b j)

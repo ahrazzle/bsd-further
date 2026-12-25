@@ -55,8 +55,9 @@ lemma tensR_ex [T.BasicLaws] (hf : F.Ex) (hk : F.All (v.Killed d)) {A} (ha : v.F
     (F.tensR A).Ex :=
   Pen.tens_ex.mp (tensL_ex hf hk ha)
 
-variable [W.C.Linear KB] [W.C.Compatible KB] [T.Laws] [Pen.Laws]
-    {S U : Finset ℕ} {X Y : Cable T W.C} {b : ℚ}
+variable
+  [W.C.Linear KB] [W.C.Compatible KB] [T.Laws] [Pen.Laws]
+  {S U : Finset ℕ} {X Y : Cable T W.C} {b : ℚ}
 
 omit [EvalFlatTheory] [W.C.Compatible KB] in
 lemma Sound.killed_sound (h : X.Sound (v.Flat d) S b)
@@ -93,12 +94,12 @@ lemma raw_product {G : Pen T W.C}
   }⟩
 
 omit [EvalTheory] [EvalFlatTheory] [Pen.Laws] in
-theorem joint_rep {C : Sheet} [C.Tensor] [C.Linear KB]
-    {F G H : Pen T C} {X Y : Cable T C}
-    (hf : X.Rep S b F) (hg : Y.Rep U b G)
-    (hh : H.Fine) (j : H.Joint (F.over (grid S b)) (G.over (grid U b)))
-    (h : Disjoint S U) :
-    (X*Y).Rep (S ∪ U) b H where
+theorem joint_rep
+    {C : Sheet} [C.Tensor] [C.Linear KB]
+    {F G H : Pen T C} {X Y : Cable T C} (hf : X.Rep S b F) (hg : Y.Rep U b G) (hh : H.Fine)
+    (j : H.Joint (F.over (grid S b)) (G.over (grid U b)))
+    (h : Disjoint S U)
+    : (X * Y).Rep (S ∪ U) b H where
   toFine := hh
   supp := j.supp.trans (congrArg₂ (· ∪ ·) hf.supp hg.supp)
   mem hc := by
@@ -109,24 +110,24 @@ theorem joint_rep {C : Sheet} [C.Tensor] [C.Linear KB]
     exact j.obj (hc.mem_grid S) (hc.mem_grid U)
   map {c i q s} hc hq hs hi := by
     rw [diag_union h, map_mul]
-    rcases Finset.mem_union.mp hi with hi|hi
-    · rw [add_right_comm, ← hf.map hc hq hs hi,
-        hg.off hc hq hs (Finset.disjoint_left.mp h hi), ← hg.obj hc]
+    rcases Finset.mem_union.mp hi with hi | hi
+    · rw [add_right_comm, ← hf.map hc hq hs hi, hg.off hc hq hs (Finset.disjoint_left.mp h hi),
+        ← hg.obj hc]
       exact j.map_left (hg.act.over hg.grid_subset) (hc.mem_grid S)
         (diag_step hi c q ▸ (hc.step _ hq.le).mem_grid S) (hc.mem_grid U) (by simpa)
-    · rw [add_assoc, ← hg.map hc hq hs hi,
-        hf.off hc hq hs (Finset.disjoint_right.mp h hi), ← hf.obj hc]
+    · rw [add_assoc, ← hg.map hc hq hs hi, hf.off hc hq hs (Finset.disjoint_right.mp h hi),
+        ← hf.obj hc]
       exact j.map_right (hf.act.over hf.grid_subset) (hc.mem_grid S) (hc.mem_grid U)
         (diag_step hi c q ▸ (hc.step _ hq.le).mem_grid U) (by simpa)
   off hc hq hs hi := by
     simp only [Finset.mem_union, not_or] at hi
     rw [map_mul, hf.off hc hq hs hi.1, hg.off hc hq hs hi.2, obj_mul, Ob.id_mul]
 
-theorem Sound.mul (hx : X.Sound (v.Flat d) S b) (hy : Y.Sound (v.Flat d) U b)
-    (hd : 0 ≤ d) (h : Disjoint S U) :
-    (X*Y).Sound (v.Flat d) (S ∪ U) b where
+theorem Sound.mul
+    (hx : X.Sound (v.Flat d) S b) (hy : Y.Sound (v.Flat d) U b) (hd : 0 ≤ d) (h : Disjoint S U)
+    : (X * Y).Sound (v.Flat d) (S ∪ U) b where
   rep := by
-    obtain ⟨H,j,hh⟩ := raw_product hx hy hd hx.rep_pen hy.rep_pen h
+    obtain ⟨H, j, hh⟩ := raw_product hx hy hd hx.rep_pen hy.rep_pen h
     exact ⟨_, joint_rep hx.rep_pen hy.rep_pen hh j h⟩
   all hc := (hx.all hc).mul (hy.all hc)
 

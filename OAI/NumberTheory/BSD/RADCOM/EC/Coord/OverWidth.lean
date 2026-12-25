@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.OverX
@@ -15,7 +16,6 @@ isomorphisms.
 
 public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM
 

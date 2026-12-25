@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest.Stock
@@ -18,7 +19,7 @@ open Recovery
 
 def deck (A : HMat ℕ) : Deck V E where
   fam := V.rf (S.obj A)
-  cone v Q β B w := o.cone (A,w) v Q β B
+  cone v Q β B w := o.cone (A, w) v Q β B
 
 lemma holds_deck (ha : Rich A) : o.Holds A (S.deck A).fam :=
   S.holds ha.rat
@@ -31,14 +32,13 @@ lemma tape_eq (ha : Rich A) (w) : (S.deck A).tape w = o.gen (A,w) :=
 
 /-- Ready at box B. -/
 structure Ready (A : HMat ℕ) (B : Box) (w : ℝ) : Prop where
-  live : Live (A,w)
+  live : Live (A, w)
   le : B.mass ≤ w
-  eval : o.Shows (A,w) (o.rootBits (A,w) B) ((S.deck A).fam.evalKer B w)
+  eval : o.Shows (A, w) (o.rootBits (A, w) B) ((S.deck A).fam.evalKer B w)
 
 lemma ready (ha : Rich A) (B : Box) : ∀ᶠ w in atTop, S.Ready A B w := by
   filter_upwards [ha.live, eventually_ge_atTop B.mass, (S.holds_deck ha).eval ha B] with w hx hb he
   exact ⟨hx, hb, he ▸ o.shows_bare hx hb⟩
-
 
 variable {B T U : Box} {w β : ℝ} {Q : E.Point KB}
 
@@ -133,7 +133,6 @@ lemma ordinary (ha : Rich A) (hv : v.Primitive) :
     apply (hb.tooth ht hv ⟨k, hq⟩ hβ).charge
     filter_upwards [o.shoot_ripe hb.live hv] with i hi j
     exact (hi j).unary k hh hq hd hd' hβ ht.le hu
-
 
 lemma along (ha : Rich A) (hv : v.Primitive) (h : ∀ w, Edge P (A,w) (A',w) e) :
     (S.deck A).Along v (S.deck A') (fun w => (V.vertex P (.tape w)).arr (S.arr A A' e)) := by

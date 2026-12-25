@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Series
@@ -63,12 +64,12 @@ lemma serre_bounded {k : ℤ} (f : ModularForm Γ(N) k) :
   exact ((hf.diff hh).bounded hh).add
     (((shows_e2.smul _).bounded one_pos).mul (hf.bounded hh))
 
-def serreForm {k : ℤ} (f : ModularForm Γ(N) k) : ModularForm Γ(N) (k+2) where
+def serreForm {k : ℤ} (f : ModularForm Γ(N) k) : ModularForm Γ(N) (k + 2) where
   toFun := serreDerivative k f
   slash_action_eq' := by
     rintro _ ⟨γ, hγ, rfl⟩
     exact serreDerivative_slash_invariant (γ := γ) (ModularFormClass.holo f)
-      (SlashInvariantForm.slash_action_eqn f _ ⟨γ,hγ,rfl⟩)
+      (SlashInvariantForm.slash_action_eqn f _ ⟨γ, hγ, rfl⟩)
   holo' := serreDerivative_mdifferentiable _ (ModularFormClass.holo f)
   bdd_at_cusps' := by
     intro c hc

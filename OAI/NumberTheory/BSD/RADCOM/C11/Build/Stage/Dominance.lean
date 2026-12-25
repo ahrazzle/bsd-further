@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Drift
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Energy
@@ -16,9 +17,10 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Energy Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle]
-    [C.Complete] [C.Linear KB] [C.ProductLength]
-    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+variable
+  {β : Beta} {C : Sheet}
+  [C.Tensor] [C.Length] [C.Rectangle] [C.Complete] [C.Linear KB] [C.ProductLength]
+  {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 
 namespace Plane
 
@@ -28,9 +30,8 @@ abbrev spectrumLaw (w : Plane β W) (p : I → PProbe) (A : (W.word I).Col) : SL
   ((w.words.chart p).lat A).slope
 
 omit [C.Length] [C.Complete] [C.Rectangle] [C.Linear KB] [C.ProductLength] in
-theorem test_arr (w : Plane β W) (q : I → UQuat) (x : I × Fin 2 → ℝ)
-    (A : (W.word I).Col) :
-    ((w.phase q).lat A).test (β.sq x) = (w.words.chart (PProbe.arr q x)).lat A :=
+theorem test_arr (w : Plane β W) (q : I → UQuat) (x : I × Fin 2 → ℝ) (A : (W.word I).Col)
+    : ((w.phase q).lat A).test (β.sq x) = (w.words.chart (PProbe.arr q x)).lat A :=
   congrArg ((w.phase q).lat A).map (funext (β.sq_dot x))
 
 namespace WithEI
@@ -42,8 +43,7 @@ theorem words_fin : ((w.words.chart p).lat A).EFin :=
   w.test_arr (PProbe.qs p) (PProbe.xs p) A ▸ (h.ei _ A).test (β.sq_nonneg (PProbe.xs p))
 
 omit [C.ProductLength] in
-theorem spectrum_call (t) :
-    (w.spectrumLaw p A).call t = ((w.words.chart p).lat A).H t :=
+theorem spectrum_call (t) : (w.spectrumLaw p A).call t = ((w.words.chart p).lat A).H t :=
   (h.words_fin p A).slope_call t
 
 omit [C.ProductLength] in
@@ -57,34 +57,33 @@ theorem spectrum_mass : (w.spectrumLaw p A).mass = Nat.card A.I := by
 end WithEI
 end Plane
 
-private theorem put_of_call {a b : SLaw} (h : a.CallLE b)
-    (hm : a.mass = b.mass) (he : a.moment = b.moment) :
-    a.CallLE b ∧ a.PutLE b :=
-  ⟨h,fun t => by rw [a.put_eq, b.put_eq, hm, he]; exact sub_le_sub (h t) le_rfl⟩
+private theorem put_of_call
+    {a b : SLaw} (h : a.CallLE b) (hm : a.mass = b.mass) (he : a.moment = b.moment)
+    : a.CallLE b ∧ a.PutLE b :=
+  ⟨h, fun t => by rw [a.put_eq, b.put_eq, hm, he]; exact sub_le_sub (h t) le_rfl⟩
 
-@[expose] def mixLaw (n : ℕ) (a b : SLaw) : SLaw :=
-  (((a + b.scale n).dilate 2).scale (1/2))
+@[expose]
+def mixLaw (n : ℕ) (a b : SLaw) : SLaw := (((a + b.scale n).dilate 2).scale (1 / 2))
 
 namespace Sample.Valid
 
-variable [C.Ab] [C.Biexact] [C.PureRects] [C.Compatible KB]
-    [PowerService] [PowerGradeService] [GradedEI.{1}]
-    {s : Sample C β} (h : s.Valid)
-    (p : I → PProbe) (A : (s.gr.word I).Col)
+variable
+  [C.Ab] [C.Biexact] [C.PureRects] [C.Compatible KB]
+  {s : Sample C β} (h : s.Valid)
+  (p : I → PProbe) (A : (s.gr.word I).Col)
 
-omit [PowerService] [PowerGradeService] [GradedEI] in
-private theorem tail_term (z d g t b m : ℝ) (hz : 0 ≤ z) (hle : z ≤ b * m) :
-    d - 2 * t * z ≤ d + z * -g - t * z + b * (m * max (g - t) 0) := by
-  have : z * (g-t) ≤ b * m * max (g-t) 0 :=
+private theorem tail_term (z d g t b m : ℝ) (hz : 0 ≤ z) (hle : z ≤ b * m)
+    : d - 2 * t * z ≤ d + z * -g - t * z + b * (m * max (g - t) 0) := by
+  have : z * (g - t) ≤ b * m * max (g - t) 0 :=
     (mul_le_mul_of_nonneg_left (le_max_left ..) hz).trans
       (mul_le_mul_of_nonneg_right hle (le_max_right ..))
   linarith
 
 include h
 
-theorem call_shifts (t : ℝ) :
-    (s.unc.spectrumLaw p A).call (2*t) ≤
-      (s.cen.spectrumLaw p A).call t + Nat.card A.I * (s.drift (PProbe.xs p)).call t := by
+theorem call_shifts (t : ℝ)
+    : (s.unc.spectrumLaw p A).call (2 * t)
+      ≤ (s.cen.spectrumLaw p A).call t + Nat.card A.I * (s.drift (PProbe.xs p)).call t := by
   rw [h.unc.spectrum_call, h.cen.spectrum_call]
   refine (h.unc.words_fin p A).feasible.H_le_iff.mpr ?_
   intro X hX
@@ -95,24 +94,23 @@ theorem call_shifts (t : ℝ) :
   have du := (u.iff X.val).mp hX
   have dc := (c.iff X.val).mpr du
   refine le_trans ?_ (add_le_add ((h.cen.words_fin p A).feasible.score_le_H (x := X) _ dc) le_rfl)
-  change ((s.unc.words.chart p).D A).deg X.val - 2*t * len X.val ≤
-    ((s.cen.words.chart p).D A).deg X.val - t * len X.val + _
-  rw [u.eq hX, c.eq dc, Deg.gradeFil_deg_zero, Deg.gradeFil_deg,
-      a.valid.len_split du.1, drift_call]
-  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
-    smul_eq_mul, shift_word]
-  refine Finset.sum_le_sum fun α _ => tail_term _ _ _ _ _ _
-    (sub_nonneg.mpr (len_mono ((s.slices A).lo_le_pull ..))) ?_
+  change ((s.unc.words.chart p).D A).deg X.val - 2 * t * len X.val
+    ≤ ((s.cen.words.chart p).D A).deg X.val - t * len X.val + _
+  rw [u.eq hX, c.eq dc, Deg.gradeFil_deg_zero, Deg.gradeFil_deg, a.valid.len_split du.1, drift_call]
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, smul_eq_mul,
+    shift_word]
+  refine Finset.sum_le_sum fun α _ =>
+    tail_term _ _ _ _ _ _ (sub_nonneg.mpr (len_mono ((s.slices A).lo_le_pull ..))) ?_
   rw [← h.slices_mass]
   exact sub_le_sub (len_mono ((s.slices A).pull_le_hi α X.val)) le_rfl
 
-theorem unc_dom :
-    let b := mixLaw (Nat.card A.I) (s.cen.spectrumLaw p A) (s.drift (PProbe.xs p))
-    (s.unc.spectrumLaw p A).CallLE b ∧ (s.unc.spectrumLaw p A).PutLE b := by
+theorem unc_dom
+    : let b := mixLaw (Nat.card A.I) (s.cen.spectrumLaw p A) (s.drift (PProbe.xs p))
+      (s.unc.spectrumLaw p A).CallLE b ∧ (s.unc.spectrumLaw p A).PutLE b := by
   dsimp only [mixLaw]
   apply put_of_call
   · intro t
-    rw [← show 2*(t/2) = t by ring, SLaw.call_scale _ (by norm_num),
+    rw [← show 2 * (t / 2) = t by ring, SLaw.call_scale _ (by norm_num),
       SLaw.call_dilate _ (by norm_num), SLaw.call_add, SLaw.call_scale _ (by positivity)]
     refine (h.call_shifts ..).trans_eq ?_
     ring
@@ -124,9 +122,9 @@ theorem unc_dom :
       h.drift_moment]
     ring
 
-theorem plane_dom (B : (s.W.word I).Col) (e : Nat.card B.I = Nat.card A.I) :
-    (s.plane.spectrumLaw p B).CallLE (s.unc.spectrumLaw p A) ∧
-      (s.plane.spectrumLaw p B).PutLE (s.unc.spectrumLaw p A) := by
+theorem plane_dom (B : (s.W.word I).Col) (e : Nat.card B.I = Nat.card A.I)
+    : (s.plane.spectrumLaw p B).CallLE (s.unc.spectrumLaw p A)
+      ∧ (s.plane.spectrumLaw p B).PutLE (s.unc.spectrumLaw p A) := by
   apply put_of_call
   · intro t
     rw [h.plane.spectrum_call, h.unc.spectrum_call]

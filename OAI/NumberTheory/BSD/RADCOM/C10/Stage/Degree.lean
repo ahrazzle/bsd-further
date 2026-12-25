@@ -5,24 +5,26 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Test
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 
 /-!
 # Degrees on terms and templates
 
-Consequences of convergence to the finite degree (`CostLimit`).
+Consequences of convergence to the finite degree (`tendsto_F`).
 -/
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Filter Topology
 
-variable {s : Kit} [s.CostLimit]
+variable {s : Kit} [s.Law]
 
 namespace Term
 
 variable {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob}
   {X : HMat I} {t r : ℝ}
-variable [s.StarLaw]
 
 theorem BReached.le_h {U : Term s P Y} {z d} (h : U.BReached X z d) (hx : P.Legal X) :
     d ≤ U.h X z :=
@@ -30,7 +32,6 @@ theorem BReached.le_h {U : Term s P Y} {z d} (h : U.BReached X z d) (hx : P.Lega
     le_of_tendsto (U.tendsto_F_term hx z)
       ((eventually_ge_atTop 0).mono fun _ ht => F_le_of_BReached hx h ht ht)
 
-variable [s.PPRank]
 variable (hx : P.Legal X) (z : QCol I)
 include hx
 
@@ -43,7 +44,6 @@ theorem F_le_neg_h (U : Term s P Y) (ht : 0 ≤ t) (hr : 0 ≤ r) :
 theorem h_nonpos (U : Term s P Y) : U.h X z ≤ 0 :=
   neg_nonneg.mp ((U.F_nonneg hx z le_rfl le_rfl).trans (U.F_le_neg_h hx z le_rfl le_rfl))
 
-omit [s.StarLaw] [s.PPRank] in
 theorem h_eq {U : Term s P Y} {d}
     (hf : Tendsto (fun t => U.F X z t t) atTop (𝓝 (-d))) :
     U.h X z = d :=
@@ -84,14 +84,8 @@ theorem spread_h (U : S.Tpl) :
     Spread Ω S.r (S.h Z x U) (fun ω => U.h (S.cov Z ω) (S.B * x)) :=
   S.spread_avg (S.integrable_h hZ _ U)
 
-variable [s.StarLaw]
-
-variable [s.PPRank]
-
 theorem h_nonpos (U : S.Tpl) : S.h Z x U ≤ 0 :=
   Spread.le S.r_pos (S.spread_h hZ x U) .zero fun ω => U.h_nonpos (S.cov_legal hZ ω) _
-
-variable [s.PPLL]
 
 theorem F_le_neg_h (U : S.Tpl) (ht : 0 ≤ t) (hr : 0 ≤ r) :
     S.F Z x U t r ≤ -S.h Z x U :=
@@ -113,7 +107,6 @@ theorem upperSemicontinuousAt_h (U : S.Tpl)
 
 end
 
-variable [s.StarLaw] [s.PPRank]
 variable {S} {T : Stage s Ω a} (e : S.Ext T) (hZ : Z ∈ T.dom) (x : QCol D)
 include hZ
 

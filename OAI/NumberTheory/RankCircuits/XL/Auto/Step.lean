@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.PrimeHat
@@ -13,25 +14,18 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 namespace Hecke
 
 /-- [[q,n],[0,1]]. -/
-def stepA (q : Primes) (n : ℕ) : QG :=
-  QG.upper n * QG.primeA q
+def stepA (q : Primes) (n : ℕ) : QG := QG.upper n * QG.primeA q
 
 /-- Remove q entry of a profinite integer n. -/
-def offQ (q : Primes) (n : ℕ) : ZHat :=
-  fun l => if l = q then 0 else n
+def offQ (q : Primes) (n : ℕ) : ZHat := fun l => if l = q then 0 else n
 
 /-- Companion with q-entry 1. -/
-def stepAK (q : Primes) (n : ℕ) : KA :=
-  KA.upper (offQ q n) * KA.diagA (primeHat q)
+def stepAK (q : Primes) (n : ℕ) : KA := KA.upper (offQ q n) * KA.diagA (primeHat q)
 
 variable (q : Primes) (n : ℕ)
 

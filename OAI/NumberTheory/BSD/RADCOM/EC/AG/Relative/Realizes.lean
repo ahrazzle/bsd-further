@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Cohom
@@ -7,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Projection
 /-! Transfer of cohomology bundle realizations. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -25,16 +25,14 @@ lemma FiberPt.spec_mem_sub (q : FiberPt Y R)
     q.spec T s ∈ (q.fiber M - q.fiber L).sects :=
   Line.comap_mem_sub _ (Line.extend_mem_sub q.φ hs)
 
-def FiberPt.vary (q : FiberPt Y R) (g : X.prod Y ⟶ T) :
-    X.base q.φ ⟶ T.base q.φ :=
+def FiberPt.vary (q : FiberPt Y R) (g : X.prod Y ⟶ T) : X.base q.φ ⟶ T.base q.φ :=
   q.slice X ≫ g.base q.φ
 
 variable [T.Admissible]
 
 namespace Line
 
-def cohomMap {s} (hs : s ∈ (M-L).sects) (i : ℕ) :
-    (L.cohomFam i).Hom (M.cohomFam i) where
+def cohomMap {s} (hs : s ∈ (M - L).sects) (i : ℕ) : (L.cohomFam i).Hom (M.cohomFam i) where
   app q := Hmap (q.spec_mem_sub hs) i
   natural q f x := (Hbase_Hmap f (q.spec_mem_sub hs) x : _)
 
@@ -44,13 +42,13 @@ lemma cohom_iso_pic (h : L.pic = M.pic) (i : ℕ) :
   exact ⟨(cohomMap hs i).toIso fun q =>
     Hmap_bijective (q.spec_mem_sub hs) (hu.map _) i⟩
 
-def cohomVary [X.Admissible] (L : Line (T.prod Y)) (g : X.prod Y ⟶ T) (i : ℕ) :
-    (L.cohomFam i).Hom ((L.pull (g.pair (snd _ _))).cohomFam i) where
+def cohomVary [X.Admissible] (L : Line (T.prod Y)) (g : X.prod Y ⟶ T) (i : ℕ)
+    : (L.cohomFam i).Hom ((L.pull (g.pair (snd _ _))).cohomFam i) where
   app q := (q.fiber L).Hpull (q.vary g) i
   natural q f x := ((q.fiber L).Hbase_Hpull f (q.vary g) x : _)
 
-def cohomPull [X.Admissible] (L : Line (T.prod Y)) (g : X ⟶ T) (i : ℕ) :
-    (L.cohomFam i).Hom ((L.pull (g.prod (𝟙 _))).cohomFam i) :=
+def cohomPull [X.Admissible] (L : Line (T.prod Y)) (g : X ⟶ T) (i : ℕ)
+    : (L.cohomFam i).Hom ((L.pull (g.prod (𝟙 _))).cohomFam i) :=
   L.cohomVary (fst _ _ ≫ g) i
 
 lemma cohomFam_pull (L : Line (T.prod Y)) (a : X ⟶ Y) (i : ℕ) :

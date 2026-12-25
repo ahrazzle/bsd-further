@@ -29,21 +29,20 @@ theorem gamma_le (h : N ∣ M) : Γ(M) ≤ Γ(N) := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := Gamma_mem.mp hγ
   apply Gamma_mem.mpr
   let r := ZMod.castHom h (ZMod N)
-  simpa using And.intro (congrArg r h₁) <|
-    And.intro (congrArg r h₂) <| And.intro (congrArg r h₃) (congrArg r h₄)
+  simpa using
+    And.intro (congrArg r h₁) <| And.intro (congrArg r h₂) <|
+      And.intro (congrArg r h₃) (congrArg r h₄)
 
 theorem gamma1_le (h : N ∣ M) : Gamma1 M ≤ Gamma1 N := by
   intro γ hγ
   obtain ⟨h₁, h₂, h₃⟩ := (Gamma1_mem ..).mp hγ
   apply (Gamma1_mem ..).mpr
   let r := ZMod.castHom h (ZMod N)
-  simpa using And.intro (congrArg r h₁) <|
-    And.intro (congrArg r h₂) (congrArg r h₃)
+  simpa using And.intro (congrArg r h₁) <| And.intro (congrArg r h₂) (congrArg r h₃)
 
 theorem gamma0_le (h : N ∣ M) : Gamma0 M ≤ Gamma0 N := by
   intro γ hγ
-  exact Gamma0_mem.mpr <| by
-    simpa using congrArg (ZMod.castHom h (ZMod N)) (Gamma0_mem.mp hγ)
+  exact Gamma0_mem.mpr <| by simpa using congrArg (ZMod.castHom h (ZMod N)) (Gamma0_mem.mp hγ)
 
 theorem gamma_le_gamma1 (N : ℕ) : Γ(N) ≤ Gamma1 N := by
   intro γ hγ
@@ -51,49 +50,38 @@ theorem gamma_le_gamma1 (N : ℕ) : Γ(N) ≤ Gamma1 N := by
   exact (Gamma1_mem ..).mpr ⟨h₁, h₄, h₃⟩
 
 /-- Testing congruence modulo N. -/
-abbrev red (N : ℕ) : SL(2, ℤ) →* SL(2, ZMod N) :=
-  Matrix.SpecialLinearGroup.map (Int.castRingHom _)
+abbrev red (N : ℕ) : SL(2, ℤ) →* SL(2, ZMod N) := Matrix.SpecialLinearGroup.map (Int.castRingHom _)
 
-theorem red_apply (N : ℕ) (γ : SL(2, ℤ)) (i j : Fin 2) :
-    red N γ i j = (γ i j : ZMod N) := rfl
+theorem red_apply (N : ℕ) (γ : SL(2, ℤ)) (i j : Fin 2) : red N γ i j = (γ i j : ZMod N) := rfl
 
-theorem gamma_of_red_eq {γ δ : SL(2, ℤ)} (h : red N γ = red N δ) :
-    γ * δ⁻¹ ∈ Γ(N) := by
+theorem gamma_of_red_eq {γ δ : SL(2, ℤ)} (h : red N γ = red N δ) : γ * δ⁻¹ ∈ Γ(N) := by
   change red N _ = 1
   rw [map_mul, map_inv, h, mul_inv_cancel]
 
 /-! ### Slash by rational matrices -/
 
-abbrev qsl : SL(2, ℤ) →* G :=
-  Matrix.SpecialLinearGroup.mapGL ℚ
+abbrev qsl : SL(2, ℤ) →* G := Matrix.SpecialLinearGroup.mapGL ℚ
 
-theorem qsl_apply (γ : SL(2, ℤ)) (i j : Fin 2) :
-    (qsl γ).val i j = γ i j := rfl
+theorem qsl_apply (γ : SL(2, ℤ)) (i j : Fin 2) : (qsl γ).val i j = γ i j := rfl
 
-theorem toReal_apply (A : G) (i j : Fin 2) :
-    (toReal A).val i j = A.val i j := by
+theorem toReal_apply (A : G) (i j : Fin 2) : (toReal A).val i j = A.val i j := by
   change algebraMap ℚ ℝ _ = _
   exact eq_ratCast _ _
 
-theorem toReal_qsl (γ : SL(2, ℤ)) :
-    toReal (qsl γ) = Matrix.SpecialLinearGroup.mapGL ℝ γ := by
+theorem toReal_qsl (γ : SL(2, ℤ)) : toReal (qsl γ) = Matrix.SpecialLinearGroup.mapGL ℝ γ := by
   ext i j
   rw [toReal_apply, qsl_apply, Rat.cast_intCast]
   rfl
 
-theorem toReal_det (A : G) : (toReal A).det.val = (A.det.val : ℝ) := by
-  simp [Matrix.det_fin_two]
+theorem toReal_det (A : G) : (toReal A).det.val = (A.det.val : ℝ) := by simp [Matrix.det_fin_two]
 
-theorem qsl_det (γ : SL(2, ℤ)) : (qsl γ).det.val = 1 := by
-  simp [qsl]
+theorem qsl_det (γ : SL(2, ℤ)) : (qsl γ).det.val = 1 := by simp [qsl]
 
-scoped instance : SlashAction ℤ G (ℍ → ℂ) :=
-  monoidHomSlashAction toReal
+scoped instance : SlashAction ℤ G (ℍ → ℂ) := monoidHomSlashAction toReal
 
 variable {k : ℤ} {A : G} {f g : ℍ → ℂ}
 
-theorem slash_qsl (k : ℤ) (f : ℍ → ℂ) (γ : SL(2, ℤ)) :
-    f ∣[k] qsl γ = f ∣[k] γ := by
+theorem slash_qsl (k : ℤ) (f : ℍ → ℂ) (γ : SL(2, ℤ)) : f ∣[k] qsl γ = f ∣[k] γ := by
   change f ∣[k] toReal (qsl γ) = _
   rw [toReal_qsl]
   rfl
@@ -107,75 +95,65 @@ theorem sigma_apply (hA : 0 < A.det.val) (z : ℂ) : σ (toReal A) z = z := by
   rw [σ, ite_eq_left (toReal_pos hA)]
   rfl
 
-theorem rat_smul_slash (hA : 0 < A.det.val) (k : ℤ) (f : ℍ → ℂ) (c : ℂ) :
-    (c • f) ∣[k] A = c • f ∣[k] A := by
+theorem rat_smul_slash (hA : 0 < A.det.val) (k : ℤ) (f : ℍ → ℂ) (c : ℂ)
+    : (c • f) ∣[k] A = c • f ∣[k] A := by
   rw [slash_rat, slash_rat, smul_slash, sigma_apply hA]
 
-theorem num_toReal (A : G) (z : ℂ) :
-    num (toReal A) z = A.val 0 0 * z + A.val 0 1 := by
+theorem num_toReal (A : G) (z : ℂ) : num (toReal A) z = A.val 0 0 * z + A.val 0 1 := by
   simp only [num, toReal_apply, Complex.ofReal_ratCast]
 
-theorem denom_toReal (A : G) (z : ℂ) :
-    denom (toReal A) z = A.val 1 0 * z + A.val 1 1 := by
+theorem denom_toReal (A : G) (z : ℂ) : denom (toReal A) z = A.val 1 0 * z + A.val 1 1 := by
   simp only [denom, toReal_apply, Complex.ofReal_ratCast]
 
-theorem rat_slash_apply (hA : 0 < A.det.val) (k : ℤ) (f : ℍ → ℂ) (z : ℍ) :
-    (f ∣[k] A) z = f (toReal A • z) * (A.det.val : ℂ) ^ (k - 1) *
-      denom (toReal A) z ^ (-k) := by
-  rw [slash_rat, slash_apply, sigma_apply hA, abs_of_pos (toReal_pos hA),
-    toReal_det, Complex.ofReal_ratCast]
+theorem rat_slash_apply (hA : 0 < A.det.val) (k : ℤ) (f : ℍ → ℂ) (z : ℍ)
+    : (f ∣[k] A) z = f (toReal A • z) * (A.det.val : ℂ) ^ (k - 1) * denom (toReal A) z ^ (-k) := by
+  rw [slash_rat, slash_apply, sigma_apply hA, abs_of_pos (toReal_pos hA), toReal_det,
+    Complex.ofReal_ratCast]
 
 /-! ### Slash levels -/
 
-def Deeper (M N : ℕ) (A : G) : Prop :=
-  ∀ γ ∈ Γ(M), ∃ δ ∈ Γ(N), A * qsl γ = qsl δ * A
+def Deeper (M N : ℕ) (A : G) : Prop := ∀ γ ∈ Γ(M), ∃ δ ∈ Γ(N), A * qsl γ = qsl δ * A
 
-theorem exists_deeper (N : ℕ) [NeZero N] (A : G) :
-    ∃ M : ℕ, NeZero M ∧ Deeper M N A := by
+theorem exists_deeper (N : ℕ) [NeZero N] (A : G) : ∃ M : ℕ, NeZero M ∧ Deeper M N A := by
   obtain ⟨M, hM, h⟩ := exists_Gamma_le_conj A N
   refine ⟨M, ⟨hM⟩, fun γ hγ => ?_⟩
   obtain ⟨δ, hδ, e⟩ := h γ hγ
   exact ⟨δ, hδ, mul_inv_eq_iff_eq_mul.mp e.symm⟩
 
-def InvAt (k : ℤ) (Γ : Subgroup SL(2, ℤ)) (f : ℍ → ℂ) : Prop :=
-  ∀ γ ∈ Γ, f ∣[k] γ = f
+def InvAt (k : ℤ) (Γ : Subgroup SL(2, ℤ)) (f : ℍ → ℂ) : Prop := ∀ γ ∈ Γ, f ∣[k] γ = f
 
 variable {Γ Δ : Subgroup SL(2, ℤ)}
 
-theorem invAt (f : CuspForm Γ k) : InvAt k Γ f :=
-  fun γ hγ => SlashInvariantFormClass.slash_action_eq f _ ⟨γ, hγ, rfl⟩
+theorem invAt (f : CuspForm Γ k) : InvAt k Γ f := fun γ hγ =>
+  SlashInvariantFormClass.slash_action_eq f _ ⟨γ, hγ, rfl⟩
 
 namespace InvAt
 
-theorem mono (h : InvAt k Γ f) (hΓ : Δ ≤ Γ) : InvAt k Δ f :=
-  fun γ hγ => h γ (hΓ hγ)
+theorem mono (h : InvAt k Γ f) (hΓ : Δ ≤ Γ) : InvAt k Δ f := fun γ hγ => h γ (hΓ hγ)
 
-theorem qsl_slash (h : InvAt k Γ f) (γ : SL(2, ℤ)) (hγ : γ ∈ Γ) :
-    f ∣[k] qsl γ = f := (slash_qsl ..).trans (h γ hγ)
+theorem qsl_slash (h : InvAt k Γ f) (γ : SL(2, ℤ)) (hγ : γ ∈ Γ) : f ∣[k] qsl γ = f :=
+  (slash_qsl ..).trans (h γ hγ)
 
-theorem congr (h : InvAt k Γ f) {γ δ : SL(2, ℤ)} (hγ : γ * δ⁻¹ ∈ Γ) :
-    f ∣[k] γ = f ∣[k] δ := by
+theorem congr (h : InvAt k Γ f) {γ δ : SL(2, ℤ)} (hγ : γ * δ⁻¹ ∈ Γ) : f ∣[k] γ = f ∣[k] δ := by
   symm
   calc
     _ = (f ∣[k] (γ * δ⁻¹)) ∣[k] δ := by rw [h _ hγ]
     _ = _ := by rw [← SlashAction.slash_mul, inv_mul_cancel_right]
 
-theorem congr_red (h : InvAt k Γ(N) f) {γ δ : SL(2, ℤ)} (e : red N γ = red N δ) :
-    f ∣[k] γ = f ∣[k] δ :=
+theorem congr_red (h : InvAt k Γ(N) f) {γ δ : SL(2, ℤ)} (e : red N γ = red N δ)
+    : f ∣[k] γ = f ∣[k] δ :=
   h.congr (gamma_of_red_eq e)
 
-theorem zero : InvAt k Γ 0 :=
-  fun _ _ => SlashAction.zero_slash _ _
+theorem zero : InvAt k Γ 0 := fun _ _ => SlashAction.zero_slash _ _
 
-theorem add (hf : InvAt k Γ f) (hg : InvAt k Γ g) : InvAt k Γ (f + g) :=
-  fun γ hγ => by rw [SlashAction.add_slash, hf γ hγ, hg γ hγ]
+theorem add (hf : InvAt k Γ f) (hg : InvAt k Γ g) : InvAt k Γ (f + g) := fun γ hγ => by
+  rw [SlashAction.add_slash, hf γ hγ, hg γ hγ]
 
-theorem smul (hf : InvAt k Γ f) (a : ℂ) : InvAt k Γ (a • f) :=
-  fun γ hγ => by rw [SL_smul_slash, hf γ hγ]
+theorem smul (hf : InvAt k Γ f) (a : ℂ) : InvAt k Γ (a • f) := fun γ hγ => by
+  rw [SL_smul_slash, hf γ hγ]
 
-theorem slash (hf : InvAt k Γ f)
-    (h : ∀ γ ∈ Δ, ∃ δ ∈ Γ, A * qsl γ = qsl δ * A) :
-    InvAt k Δ (f ∣[k] A) := by
+theorem slash (hf : InvAt k Γ f) (h : ∀ γ ∈ Δ, ∃ δ ∈ Γ, A * qsl γ = qsl δ * A)
+    : InvAt k Δ (f ∣[k] A) := by
   intro γ hγ
   obtain ⟨δ, hδ, e⟩ := h γ hγ
   rw [← slash_qsl, ← SlashAction.slash_mul, e, SlashAction.slash_mul, hf.qsl_slash δ hδ]
@@ -184,7 +162,7 @@ theorem slash_SL (hf : InvAt k Γ(N) f) (δ : SL(2, ℤ)) : InvAt k Γ(N) (f ∣
   rw [← slash_qsl]
   apply hf.slash
   intro γ hγ
-  refine ⟨δ*γ*δ⁻¹, (Gamma_normal N).conj_mem γ hγ δ, ?_⟩
+  refine ⟨δ * γ * δ⁻¹, (Gamma_normal N).conj_mem γ hγ δ, ?_⟩
   rw [map_mul, map_mul, map_inv, inv_mul_cancel_right]
 
 end InvAt
@@ -201,9 +179,10 @@ structure Global (k : ℤ) (f : ℍ → ℂ) : Prop where
 
 open Subgroup.IsArithmetic
 
-theorem of_arithmetic {H : Subgroup (GL (Fin 2) ℝ)} [H.IsArithmetic]
-    (f : CuspForm H k) (h : ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f) :
-    Global k f where
+theorem of_arithmetic
+    {H : Subgroup (GL (Fin 2) ℝ)} [H.IsArithmetic]
+    (f : CuspForm H k) (h : ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f)
+    : Global k f where
   holo := f.holo'
   cusp hc := f.zero_at_cusps' ((isCusp_iff_isCusp_SL2Z H).mpr hc)
   inv := h
@@ -213,8 +192,7 @@ theorem of_cusp (hΓ : IsCongruenceSubgroup Γ) (f : CuspForm Γ k) : Global k f
   obtain ⟨N, hN, h⟩ := hΓ
   exact of_arithmetic f ⟨N, ⟨hN⟩, (invAt f).mono h⟩
 
-theorem of_gamma [NeZero N] (f : CuspForm Γ(N) k) : Global k f :=
-  of_cusp (Gamma_is_cong_sub N) f
+theorem of_gamma [NeZero N] (f : CuspForm Γ(N) k) : Global k f := of_cusp (Gamma_is_cong_sub N) f
 
 theorem of_gamma1 [NeZero N] (f : CuspForm (Gamma1 N) k) : Global k f :=
   of_cusp (Gamma1_is_congruence N) f
@@ -228,23 +206,23 @@ def bundle (h : Global k f) (hΓ : InvAt k Γ f) : CuspForm Γ k where
     rintro _ ⟨γ, hγ, rfl⟩
     exact hΓ γ hγ
   holo' := h.holo
-  zero_at_cusps' hc := h.cusp <| hc.mono <| by
-    rintro _ ⟨γ, -, rfl⟩
-    exact ⟨γ, rfl⟩
+  zero_at_cusps' hc :=
+    h.cusp <| hc.mono <| by
+      rintro _ ⟨γ, -, rfl⟩
+      exact ⟨γ, rfl⟩
 
-theorem coe_bundle (h : Global k f) (hΓ : InvAt k Γ f) :
-    ⇑(h.bundle hΓ) = f := rfl
+theorem coe_bundle (h : Global k f) (hΓ : InvAt k Γ f) : ⇑(h.bundle hΓ) = f := rfl
 
-theorem common {ι : Type*} [Finite ι] {F : ι → ℍ → ℂ}
-    (h : ∀ i, Global k (F i)) : ∃ N : ℕ, NeZero N ∧ ∀ i, InvAt k Γ(N) (F i) := by
+theorem common {ι : Type*} [Finite ι] {F : ι → ℍ → ℂ} (h : ∀ i, Global k (F i))
+    : ∃ N : ℕ, NeZero N ∧ ∀ i, InvAt k Γ(N) (F i) := by
   choose M hM hi using fun i => (h i).inv
   let := Fintype.ofFinite ι
   refine ⟨∏ i, M i, ⟨Finset.prod_ne_zero_iff.mpr fun i _ => (hM i).out⟩, ?_⟩
   exact fun i => (hi i).mono (gamma_le (Finset.dvd_prod_of_mem M (Finset.mem_univ _)))
 
-theorem common₂ (hf : Global k f) (hg : Global k g) :
-    ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f ∧ InvAt k Γ(N) g := by
-  obtain ⟨N, hN, h⟩ := common (k := k) (F := fun b => cond b f g) (by rintro (_|_) <;> assumption)
+theorem common₂ (hf : Global k f) (hg : Global k g)
+    : ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f ∧ InvAt k Γ(N) g := by
+  obtain ⟨N, hN, h⟩ := common (k := k) (F := fun b => cond b f g) (by rintro (_ | _) <;> assumption)
   exact ⟨N, hN, h true, h false⟩
 
 theorem zero : Global k 0 := of_gamma (N := 1) (k := k) 0
@@ -277,18 +255,16 @@ end Global
 
 open Matrix
 
-theorem gl_val {m : Matrix (Fin 2) (Fin 2) ℚ} (h : m.det ≠ 0) :
-    (gl m).val = m := by
+theorem gl_val {m : Matrix (Fin 2) (Fin 2) ℚ} (h : m.det ≠ 0) : (gl m).val = m := by
   rw [gl, dite_eq_left h]
   rfl
 
-theorem val_qsl (γ : SL(2, ℤ)) :
-    (qsl γ).val = !![(γ 0 0 : ℚ), γ 0 1; γ 1 0, γ 1 1] :=
+theorem val_qsl (γ : SL(2, ℤ)) : (qsl γ).val = !![(γ 0 0 : ℚ), γ 0 1; γ 1 0, γ 1 1] :=
   Matrix.eta_fin_two _
 
-theorem congr_two {α : Type*} {a b c d a' b' c' d' : α}
-    (ha : a = a') (hb : b = b') (hc : c = c') (hd : d = d') :
-    !![a, b; c, d] = !![a', b'; c', d'] := by
+theorem congr_two
+    {α : Type*} {a b c d a' b' c' d' : α} (ha : a = a') (hb : b = b') (hc : c = c') (hd : d = d')
+    : !![a, b; c, d] = !![a', b'; c', d'] := by
   rw [ha, hb, hc, hd]
 
 def Bmat (a b d : ℚ) := gl !![a, b; 0, d]
@@ -302,57 +278,51 @@ variable {a d : ℚ}
 theorem val_B (h : 0 < a * d) (b : ℚ) : (Bmat a b d).val = !![a, b; 0, d] :=
   gl_val (by simpa using h.ne')
 
-theorem det_B (h : 0 < a * d) (b : ℚ) : (Bmat a b d).det.val = a * d := by
-  simp [val_B h]
+theorem det_B (h : 0 < a * d) (b : ℚ) : (Bmat a b d).det.val = a * d := by simp [val_B h]
 
 theorem pos_B (h : 0 < a * d) (b : ℚ) : 0 < (Bmat a b d).det.val := by rwa [det_B h]
 
-theorem smul_B (h : 0 < a * d) (b : ℚ) (z : ℍ) :
-    ((toReal (Bmat a b d) • z : ℍ) : ℂ) = (a * (z : ℂ) + b) / d := by
+theorem smul_B (h : 0 < a * d) (b : ℚ) (z : ℍ)
+    : ((toReal (Bmat a b d) • z : ℍ) : ℂ) = (a * (z : ℂ) + b) / d := by
   rw [coe_smul_of_det_pos (toReal_pos (pos_B h b)), num_toReal, denom_toReal, val_B h]
   simp
 
-theorem slash_B (h : 0 < a * d) (k : ℤ) (f : ℍ → ℂ) (b : ℚ) (z : ℍ) :
-    (f ∣[k] Bmat a b d) z = f (toReal (Bmat a b d) • z) * (a : ℂ) ^ (k-1) / d := by
+theorem slash_B (h : 0 < a * d) (k : ℤ) (f : ℍ → ℂ) (b : ℚ) (z : ℍ)
+    : (f ∣[k] Bmat a b d) z = f (toReal (Bmat a b d) • z) * (a : ℂ) ^ (k - 1) / d := by
   rw [rat_slash_apply (pos_B h b), denom_toReal, det_B h, val_B h]
   have hd : (d : ℂ) ≠ 0 := by exact_mod_cast (right_ne_zero_of_mul h.ne')
-  simp only [of_apply, cons_val_zero, cons_val_one,
-    Rat.cast_zero, zero_mul, zero_add, Rat.cast_mul]
+  simp only [of_apply, cons_val_zero, cons_val_one, Rat.cast_zero, zero_mul, zero_add, Rat.cast_mul]
   rw [mul_zpow, ← mul_assoc, mul_assoc _ ((d : ℂ) ^ _), ← zpow_add₀ hd,
-    show k-1 + -k = -1 by omega, zpow_neg_one, div_eq_mul_inv]
+    show k - 1 + -k = -1 by omega, zpow_neg_one, div_eq_mul_inv]
 
 end Upper
 
-theorem val_Z {a : ℚ} (ha : a ≠ 0) : (Zmat a).val = !![a, 0; 0, a] :=
-  val_B (mul_self_pos.mpr ha) _
+theorem val_Z {a : ℚ} (ha : a ≠ 0) : (Zmat a).val = !![a, 0; 0, a] := val_B (mul_self_pos.mpr ha) _
 
 theorem smul_Z {a : ℚ} (ha : a ≠ 0) (z : ℍ) : toReal (Zmat a) • z = z := by
   apply UpperHalfPlane.ext
   rw [Zmat, smul_B (mul_self_pos.mpr ha), Rat.cast_zero, add_zero]
   exact mul_div_cancel_left₀ _ (by exact_mod_cast ha)
 
-theorem slash_Z {a : ℚ} (ha : a ≠ 0) (k : ℤ) (f : ℍ → ℂ) :
-    f ∣[k] Zmat a = ((a : ℂ) ^ (k - 2)) • f := by
+theorem slash_Z {a : ℚ} (ha : a ≠ 0) (k : ℤ) (f : ℍ → ℂ)
+    : f ∣[k] Zmat a = ((a : ℂ) ^ (k - 2)) • f := by
   funext z
-  rw [Zmat, slash_B (mul_self_pos.mpr ha), ← Zmat, smul_Z ha,
-    Pi.smul_apply, smul_eq_mul]
+  rw [Zmat, slash_B (mul_self_pos.mpr ha), ← Zmat, smul_Z ha, Pi.smul_apply, smul_eq_mul]
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha
-  rw [show k-2 = (k-1)-1 by omega, zpow_sub₀ ha' (k-1), zpow_one]
+  rw [show k - 2 = (k - 1) - 1 by omega, zpow_sub₀ ha' (k - 1), zpow_one]
   ring
 
-theorem val_U (b : ℚ) : (Umat b).val = !![1, b; 0, 1] :=
-  val_B (by simp) _
+theorem val_U (b : ℚ) : (Umat b).val = !![1, b; 0, 1] := val_B (by simp) _
 
 theorem det_U (b : ℚ) : (Umat b).det.val = 1 := by simp [val_U]
 theorem pos_U (b : ℚ) : 0 < (Umat b).det.val := by rw [det_U]; exact one_pos
 
-theorem smul_U (b : ℚ) (z : ℍ) :
-    ((toReal (Umat b) • z : ℍ) : ℂ) = (z : ℂ) + b := by
+theorem smul_U (b : ℚ) (z : ℍ) : ((toReal (Umat b) • z : ℍ) : ℂ) = (z : ℂ) + b := by
   rw [Umat, smul_B (by simp)]
   simp
 
-theorem slash_U (k : ℤ) (f : ℍ → ℂ) (b : ℚ) (z : ℍ) :
-    (f ∣[k] Umat b) z = f (toReal (Umat b) • z) := by
+theorem slash_U (k : ℤ) (f : ℍ → ℂ) (b : ℚ) (z : ℍ)
+    : (f ∣[k] Umat b) z = f (toReal (Umat b) • z) := by
   rw [Umat, slash_B (by simp)]
   simp
 
@@ -360,7 +330,7 @@ theorem U_zero : Umat 0 = 1 := by
   apply Units.ext
   rw [val_U, Units.val_one, one_fin_two]
 
-theorem U_add (a b : ℚ) : Umat (a+b) = Umat a * Umat b := by
+theorem U_add (a b : ℚ) : Umat (a + b) = Umat a * Umat b := by
   apply Units.ext
   rw [Units.val_mul, val_U, val_U, val_U, mul_fin_two]
   simp [add_comm]
@@ -375,19 +345,17 @@ variable {n : ℕ}
 
 private theorem vpos (hn : 0 < n) : 0 < (n : ℚ) * 1 := by positivity
 
-theorem val_V (hn : 0 < n) : (Vmat n).val = !![(n:ℚ), 0; 0, 1] :=
-  val_B (vpos hn) _
+theorem val_V (hn : 0 < n) : (Vmat n).val = !![(n:ℚ), 0; 0, 1] := val_B (vpos hn) _
 
 theorem det_V (hn : 0 < n) : (Vmat n).det.val = n := by simp [val_V hn]
 theorem pos_V (hn : 0 < n) : 0 < (Vmat n).det.val := by rw [det_V hn]; positivity
 
-theorem smul_V (hn : 0 < n) (z : ℍ) :
-    ((toReal (Vmat n) • z : ℍ) : ℂ) = n * (z : ℂ) := by
+theorem smul_V (hn : 0 < n) (z : ℍ) : ((toReal (Vmat n) • z : ℍ) : ℂ) = n * (z : ℂ) := by
   rw [Vmat, smul_B (vpos hn)]
   simp
 
-theorem slash_V (hn : 0 < n) (k : ℤ) (f : ℍ → ℂ) (z : ℍ) :
-    (f ∣[k] Vmat n) z = f (toReal (Vmat n) • z) * (n : ℂ)^(k - 1) := by
+theorem slash_V (hn : 0 < n) (k : ℤ) (f : ℍ → ℂ) (z : ℍ)
+    : (f ∣[k] Vmat n) z = f (toReal (Vmat n) • z) * (n : ℂ) ^ (k - 1) := by
   rw [Vmat, slash_B (vpos hn)]
   simp
 
@@ -395,23 +363,22 @@ end V
 
 section Fricke
 
-theorem val_W (h : 0 < N) : (W N).val = !![(0:ℚ), -1; N, 0] :=
-  gl_val (by simpa using h.ne')
+theorem val_W (h : 0 < N) : (W N).val = !![(0:ℚ), -1; N, 0] := gl_val (by simpa using h.ne')
 
 theorem det_W (h : 0 < N) : (W N).det.val = N := by simp [val_W h]
 theorem pos_W (h : 0 < N) : 0 < (W N).det.val := by rw [det_W h]; positivity
 
-theorem smul_W (h : 0 < N) (z : ℍ) :
-    ((toReal (W N) • z : ℍ) : ℂ) = -1 / (N * (z : ℂ)) := by
+theorem smul_W (h : 0 < N) (z : ℍ) : ((toReal (W N) • z : ℍ) : ℂ) = -1 / (N * (z : ℂ)) := by
   rw [coe_smul_of_det_pos (toReal_pos (pos_W h)), num_toReal, denom_toReal, val_W h]
   simp
 
-/-- To exhibit `A = δ B` for `δ : SL` with specified entries, check
-determinants of A and B agree, and the product identity. -/
-theorem factor_qsl (a b c d : ℤ) {A B : G}
-    (h : A.det.val = B.det.val)
-    (e : A.val = !![(a:ℚ), b; c, d] * B.val) :
-    ∃ δ : SL(2, ℤ), A = qsl δ * B ∧ δ.val = !![a, b; c, d] := by
+/--
+To exhibit `A = δ B` for `δ : SL` with specified entries, check
+determinants of A and B agree, and the product identity.
+-/
+theorem factor_qsl
+    (a b c d : ℤ) {A B : G} (h : A.det.val = B.det.val) (e : A.val = !![(a:ℚ), b; c, d] * B.val)
+    : ∃ δ : SL(2, ℤ), A = qsl δ * B ∧ δ.val = !![a, b; c, d] := by
   change A.val.det = B.val.det at h
   rw [e, Matrix.det_mul] at h
   let m := !![a, b; c, d]
@@ -427,15 +394,13 @@ theorem factor_qsl (a b c d : ℤ) {A B : G}
 theorem gamma0_dvd {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) : (N : ℤ) ∣ γ 1 0 :=
   (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hγ)
 
-theorem gamma0_ad {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
-    (γ 0 0 : ZMod N) * γ 1 1 = 1 := by
+theorem gamma0_ad {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) : (γ 0 0 : ZMod N) * γ 1 1 = 1 := by
   have h := congrArg (fun t : ℤ => (t : ZMod N)) γ.property
   rw [Matrix.det_fin_two] at h
-  simpa only [Int.cast_sub, Int.cast_mul, Gamma0_mem.mp hγ, mul_zero, sub_zero, Int.cast_one]
-    using h
+  simpa only [Int.cast_sub, Int.cast_mul, Gamma0_mem.mp hγ, mul_zero, sub_zero, Int.cast_one] using
+    h
 
-theorem det_mul_qsl (A : G) (γ : SL(2, ℤ)) :
-    (A * qsl γ).det.val = A.det.val := by
+theorem det_mul_qsl (A : G) (γ : SL(2, ℤ)) : (A * qsl γ).det.val = A.det.val := by
   rw [map_mul, Units.val_mul, qsl_det, mul_one]
 
 end Fricke

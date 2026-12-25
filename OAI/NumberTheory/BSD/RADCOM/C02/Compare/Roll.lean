@@ -68,8 +68,9 @@ variable [Finite α] [Nonempty α]
 /-- Traded and isolated. -/
 structure Outright (G : Gala c) (s u : ℝ) (x : Play c α) (b : ℝ) : Prop where
   trade : Trade G s u x Eq b
-  cost (l v d) : Dusk.cost (G.day v d) (Play.get l v x +
-    stamp _ _ (c.deck.a.site (factor s l • harbor u)) id) = 0
+  cost (l v d)
+    : Dusk.cost (G.day v d) (Play.get l v x + stamp _ _ (c.deck.a.site (factor s l • harbor u)) id)
+      = 0
 
 namespace Outright
 

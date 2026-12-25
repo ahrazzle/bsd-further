@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Supply
@@ -64,11 +65,10 @@ def High (o : Oct) (S : Set Primes) (a : Tones L) : Prop :=
 /-- At the intermediate quadratic stage, after possible cubic descent. -/
 structure Oct.Guest (o : Oct) (g : GQ) (x : ℂ) : Prop where
   raw : g ∈ o.quats → x = o.tr g
-  cube : g ∈ inside → g ∉ o.quats → x ^ 3 - 3*x = o.tr (g^3)
-  out : g ∉ inside → x = o.tr (g^2)
+  cube : g ∈ inside → g ∉ o.quats → x ^ 3 - 3 * x = o.tr (g ^ 3)
+  out : g ∉ inside → x = o.tr (g ^ 2)
 
-def Mid (o : Oct) (S : Set Primes) (a : Tones K) : Prop :=
-  ∀ p ∈ S, ∀ v, o.Guest (fr p) (a p v)
+def Mid (o : Oct) (S : Set Primes) (a : Tones K) : Prop := ∀ p ∈ S, ∀ v, o.Guest (fr p) (a p v)
 
 /-- First stage: high system by dihedral construction. -/
 def Peak : Prop :=

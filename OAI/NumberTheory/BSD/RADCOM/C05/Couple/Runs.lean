@@ -10,8 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05
 
-open Sheet
-
 namespace Couple
 
 /-- Standard sheet context for this stage of the proof. -/
@@ -28,17 +26,19 @@ class Ambient (C : Sheet) where
   [compatible : C.Compatible KB]
   scales : Scales C
 
-attribute [instance_reducible] Ambient.length Ambient.ab Ambient.tensor Ambient.rectangle
-  Ambient.linear
+attribute [instance_reducible]
+  Ambient.length Ambient.ab Ambient.tensor Ambient.rectangle Ambient.linear
 
-attribute [scoped instance] Ambient.length Ambient.complete Ambient.honestMeets Ambient.ab
-  Ambient.tensor Ambient.rectangle Ambient.productLength Ambient.biexact
-  Ambient.linear Ambient.compatible
+attribute [scoped instance]
+  Ambient.length Ambient.complete Ambient.honestMeets Ambient.ab Ambient.tensor Ambient.rectangle
+  Ambient.productLength Ambient.biexact Ambient.linear Ambient.compatible
 
 /-- Wrap the individual assumptions. -/
-abbrev ambient {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Tensor]
-    [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB] [C.Compatible KB]
-    (h : Scales C) : Ambient C where
+abbrev ambient
+    {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Tensor] [C.Rectangle]
+    [C.ProductLength] [C.Biexact] [C.Linear KB] [C.Compatible KB]
+    (h : Scales C)
+    : Ambient C where
   scales := h
 
 end Couple
@@ -59,23 +59,20 @@ def after : Grid T C := W.freeze L.anchor L.width
 abbrev anchorOb : C.Ob := W.X L.anchor L.width
 
 /-- Evaluation of empty sections at anchor. -/
-def evalAt : C.Arr :=
-  (W.sections L.shape).res ∅ L.anchor L.width
+def evalAt : C.Arr := (W.sections L.shape).res ∅ L.anchor L.width
 
 /-- Empty section cut in anchor. -/
-def sectionCut : C.Cut :=
-  (W.evalAt L).im
+def sectionCut : C.Cut := (W.evalAt L).im
 
 variable [C.Length]
 
 /-- Mass (with this slot normalization). -/
 def massAt : ℝ := (W.anchorOb L).rk
 
-theorem massAt_after : (W.after L).massAt R = W.massAt (L+R) := rfl
+theorem massAt_after : (W.after L).massAt R = W.massAt (L + R) := rfl
 
 /-- Density: how much of the anchor comes from compatible sections. -/
-def dens : ℝ :=
-  W.vol L.shape ∅ L.width / W.massAt L
+def dens : ℝ := W.vol L.shape ∅ L.width / W.massAt L
 
 /-- Response to a test with active slot L and spectator slot R. -/
 def response : ℝ := (W.after R).dens L
@@ -102,11 +99,9 @@ abbrev ground : Grid T C := W.grid ∅
 /-- After freezing a slot. -/
 def after (L : Slot k) : PadGrid T C := W.freeze L.anchor L.width
 
-theorem grid_after (L : Slot k) (s : Finset ℕ) :
-    (W.after L).grid s = (W.grid s).after L := rfl
+theorem grid_after (L : Slot k) (s : Finset ℕ) : (W.after L).grid s = (W.grid s).after L := rfl
 
-theorem ground_after (L : Slot k) :
-    (W.after L).ground = W.ground.after L := rfl
+theorem ground_after (L : Slot k) : (W.after L).ground = W.ground.after L := rfl
 
 variable [C.Length] [C.Linear KB]
 

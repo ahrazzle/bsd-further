@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Victory
@@ -87,7 +88,7 @@ namespace Print.Printer
 
 variable [Nonempty I] [CharZero K] {S : Setup K I} {D : Decor τ} (F : Printer S D) [F.Ink]
 
-public theorem tint_mono [Gen.GetsRules] [WidthRules]
+public theorem tint_mono
     {L : Layout τ} {i : Slots} {x y : QBox i (D.Let L)} (h : x ≤ y) :
     F.tint L i x ≤ F.tint L i y := by
   exact (Ink.deck_le_iff (F := F) (A := D.rows (Rows.copy I i) L)
@@ -114,7 +115,7 @@ private theorem tint_sigma (L : Layout τ) (i : Slots) (x : Bool → QBox i (D.L
   exact Ink.deck_concat (F := F) (A := D.rows (Rows.copy I i) L)
     (fun i _ => (x i).toGen K) (fun i => (x i).near_toGen K S.u)
 
-public theorem tint_concat [Gen.GetsRules] [WidthRules]
+public theorem tint_concat
     (L : Layout τ) (i : Slots) (x y : QBox i (D.Let L)) :
     F.tint L i (x.concat y) = F.tint L i x ⊔ F.tint L i y := by
   refine le_antisymm ?_ (sup_le (F.tint_mono (x.le_concat_left y))
@@ -212,7 +213,7 @@ public theorem paint_prod (L M : Layout τ) (i j : Slots)
   rw [paint, tint_prod]
   exact Core.pt_prod (F.tint_hot _ _ _ hx) (F.tint_hot _ _ _ hy)
 
-public theorem paintLaws [Gen.GetsRules] [WidthRules] : Enlarge.BoxLaws F.paint where
+public theorem paintLaws : Enlarge.BoxLaws F.paint where
   mono _ _ _ _ hx hy h :=
     Core.pt_mono (F.tint_hot _ _ _ hx) (F.tint_hot _ _ _ hy) (F.tint_mono h)
   units _ _ := by rw [paint, tint_units]; exact Core.pt_o ..
@@ -233,7 +234,7 @@ public theorem paintLaws [Gen.GetsRules] [WidthRules] : Enlarge.BoxLaws F.paint 
 
 end Print.Printer
 
-public theorem Print.paintLawsAPI [GetsAPI] [WidthAPI] :
+public theorem Print.paintLawsAPI :
     Print.PaintLawsAPI where
   paintLaws F _ _ _ := F.paintLaws
 

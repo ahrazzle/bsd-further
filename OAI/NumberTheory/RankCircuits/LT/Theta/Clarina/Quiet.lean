@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Clarina.Packet
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Basic
@@ -10,7 +11,6 @@ open MeasureTheory Filter Topology XL.Auto GL2
 open scoped Real ComplexConjugate ComplexOrder
 namespace Theta.Clarina
 
-
 def weight (g : GL2 ℂ) : ℂ := ‖(det g : ℂ)‖
 
 @[fun_prop] lemma continuous_weight : Continuous weight := by unfold weight; fun_prop
@@ -21,8 +21,7 @@ lemma weight_ne (g : GL2 ℂ) : weight g ≠ 0 :=
 lemma weight_scalar (g : GL2 ℂ) : weight (scalar (rise g)) = R g := by
   simp [weight,rise_norm]
 
-def Quiet (D : Amp (GL2 ℂ)) : Prop :=
-  ∀ v, D (fun k => G (size (row v k))) = 0
+def Quiet (D : Amp (GL2 ℂ)) : Prop := ∀ v, D (fun k => G (size (row v k))) = 0
 
 /-- Suppose `F` center-invariant and vanishes against all quiet tests
 after removing a determinant factor. Then any knob (`A` satisfying

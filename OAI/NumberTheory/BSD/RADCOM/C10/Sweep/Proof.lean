@@ -1,17 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Step
 import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Deletion
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {c r ε : ℝ} {n : ℕ} {J L : Type} [Fintype J] [Fintype L]
 
@@ -120,14 +120,13 @@ lemma eventually_rep {D : HMat J} (h : D.PosDef)
     (sub_le_self _ (smul_nonneg (div_nonneg (length_pos ..).le (by positivity))
       (HMat.diagId_nonneg _))) _
 
-theorem service : Service where
-  of_sky S := {
-    eventually_step := eventually_step S
-    bill_zero := bill_zero S
-    bill_rep := fun h _ _ => bill_rep S h
-    volume_rep := volume_rep S
-    eventually_rep := fun h _ hr hd _ hε => eventually_rep S h hr hd hε
-  }
+/-- Sweep estimates for symmetric center volumes (zero background). -/
+theorem of_sky : Law (fun D => S.center 0 D) a where
+  eventually_step := eventually_step S
+  bill_zero := bill_zero S
+  bill_rep := fun h _ _ => bill_rep S h
+  volume_rep := volume_rep S
+  eventually_rep := fun h _ hr hd _ hε => eventually_rep S h hr hd hε
 
 end Sweep
 end OAI.NumberTheory.BSD.RADCOM.C10

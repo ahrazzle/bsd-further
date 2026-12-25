@@ -12,11 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
-variable {s : Finset S} {w : ℝ} {X I : Type} [Finite X] [Fintype I]
-  {n : ℕ}
+variable {s : Finset S} {w : ℝ} {X I : Type} [Finite X] [Fintype I] {n : ℕ}
 
 open Filter Topology in
 private lemma le_of_slow (I : Type) [Finite I] {x y c : ℝ} (hy : 0 ≤ y) (hc : 0 ≤ c)

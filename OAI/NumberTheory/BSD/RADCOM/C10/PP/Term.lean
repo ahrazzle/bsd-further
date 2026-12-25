@@ -3,6 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Desk
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Kit
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cat
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 @[expose] public noncomputable section
 
@@ -45,6 +47,16 @@ structure Joint (d : Desk) {I : Type} [Finite I]
   split : Split desk.spr atomEmb.spr
   surj : Function.Surjective atomEmb.ind
 
+/-- Concrete joint atom (when tints are separate). -/
+@[instance_reducible]
+def combine {I : Type} [Finite I] (d : Desk) (f : I ↪ d.I) (B : Atom I) :
+    Atom d.I :=
+  (B.map f).withPins d.P (pinTint d.paint)
+
+/-- Cut of the canonical joint (when tints separate). -/
+def sectionCut (d : Desk) (s : Kit) {T : Type} [Finite T] (f : T ↪ d.I) (B : Atom T) : s.N.Cut :=
+  s.atom d.shade (d.combine f B)
+
 end Desk
 
 namespace PP
@@ -53,10 +65,8 @@ variable (s : Kit)
 
 /-- Naked PP formulas on desks with given displayed anchors and no displayed pins. -/
 inductive Form {I : Type} [Fintype I] : s.N.Ob → (Ctx (Pins.empty I) → s.N.Cut) → Prop
-| atom (B : Atom I) (clean : B.Clean)
-    {u : Ctx (Pins.empty I) → s.N.Cut}
-    (eq : ∀ d A, d.toDesk.Joint d.incl.anc B A → u d = s.atom d.shade A) :
-    Form (s.panel B) u
+| sectionCut (B : Atom I) (clean : B.Clean) :
+    Form (s.panel B) (fun c => c.sectionCut s c.incl.anc B)
 | inf {Y u v} : Form Y u → Form Y v → Form Y (u ⊓ v)
 | sup {Y u v} : Form Y u → Form Y v → Form Y (u ⊔ v)
 | amp {Y u} (h : Form Y u) (Z) :
@@ -64,11 +74,16 @@ inductive Form {I : Type} [Fintype I] : s.N.Ob → (Ctx (Pins.empty I) → s.N.C
 | map {Y u} (h : Form Y u) {Z} {f : s.N.Arr} (hf : f :ₒ Y ⟶ Z) :
     Form Z (fun d => ((d.board s).id * f).map (u d))
 
-structure Represented {I : Type} [Fintype I] {P : Pins I}
+/-- A cut-valued function on contexts is well-behaved if bounded
+by core times exterior and equivariant. -/
+structure Well (s : Kit) {I : Type} [Finite I] {P : Pins I}
     (Y : s.N.Ob) (u : Ctx P → s.N.Cut) : Prop where
   bound (c) : u c ≤ c.core s * Y.full
-  equivariant {c c' : Ctx P} (e : c.Iso c') :
-    u c' = (e.toIso.retag s * Y.id).map (u c)
+  equivariant {c d : Ctx P} (e : c.Iso d) :
+    u d = (e.toIso.retag s * Y.id).map (u c)
+
+structure Represented {I : Type} [Fintype I] {P : Pins I}
+    (Y : s.N.Ob) (u : Ctx P → s.N.Cut) : Prop extends well : Well s Y u where
   formula (α : P.J ↪ ℕ) : ∃ v,
     Form s (s.plate P (pinTint α) * Y) v ∧
     ∀ d c, (PinSplit.all P).Pair α d c → v d = u c
@@ -105,43 +120,25 @@ namespace PP
 
 variable {s : Kit} {I : Type} [Fintype I] {P : Pins I}
 
-theorem rectangle_mono {a a' b b' : s.N.Cut} (ha : a ≤ a') (hb : b ≤ b') :
-    a * b ≤ a' * b' := calc
-  a * b ≤ a' * b := by
-    rw [← sup_eq_right, ← Rectangle.sup_mul, sup_eq_right.mpr ha]
-  _ ≤ a' * b' := by
-    rw [← sup_eq_right, ← Rectangle.mul_sup, sup_eq_right.mpr hb]
-
 theorem Generated.bound {Y u} (h : Generated s P Y u) :
     ∀ c, u c ≤ c.core s * Y.full := by
   induction h with
   | represented h => exact h.bound
-  | external h => exact fun _ => rectangle_mono le_rfl h
+  | external h => exact fun _ => mul_le_mul' le_rfl h
   | inf _ _ ih _ => exact fun c => le_trans inf_le_left (ih c)
   | sup _ _ ih jh => exact fun c => sup_le (ih c) (jh c)
   | amp _ Z ih =>
     intro c
     rw [Rectangle.full_mul, ← mul_assoc]
-    exact rectangle_mono (ih c) le_rfl
+    exact mul_le_mul' (ih c) le_rfl
   | comap => exact fun _ => inf_le_left
   | lift _ e ih => exact fun c => ih (c.restrict e)
   | @map I _ P Y u _ Z f hf ih =>
     intro c
     rcases hf with ⟨rfl, rfl⟩
-    let g := (c.board s).id
-    calc
-      (g * f).map (u c) ≤ (g * f).map (c.core s * f.src.full) := by
-        rintro _ ⟨x, hx, rfl⟩
-        exact ⟨x, ih c hx, rfl⟩
-      _ = g.map (c.core s) * f.map f.src.full :=
-        Rectangle.map_mul (c.core_le s) le_rfl
-      _ ≤ c.core s * f.tgt.full := by
-        apply rectangle_mono
-        · rintro _ ⟨x, hx, rfl⟩
-          change s.N.pr (c.board s) x ∈ c.core s
-          rwa [s.N.pr_self _ (c.core_le s hx)]
-        · rintro _ ⟨x, _, rfl⟩
-          exact s.N.tgt_rule f.good x
+    apply le_trans (Arr.map_mono _ (ih c))
+    rw [Arr.map_id_mul (c.core_le s) le_rfl]
+    exact mul_le_mul' le_rfl (f.map_le_full _)
 
 end PP
 
@@ -164,8 +161,7 @@ theorem eval_le (U : Term s P Y) (c : Ctx P) :
 
 theorem eval_le_full (U : Term s P Y) (c : Ctx P) :
     U.eval c ≤ (c.board s * Y).full := by
-  rw [Rectangle.full_mul]
-  exact (U.eval_le c).trans (PP.rectangle_mono (c.core_le s) le_rfl)
+  exact (U.eval_le c).trans (Cut.mul_le_full (c.core_le s) le_rfl)
 
 instance : Lattice (Term s P Y) where
   __ := PartialOrder.lift eval eval_injective

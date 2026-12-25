@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Base.Raw
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Price
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CostProfile
@@ -12,7 +13,6 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 open scoped Classical
 
 variable {ι : Type} {G : QGroup} {W : Coh} [W.Core] [W.Scaled]
-variable [C08.StarTheory.{0}] [C08.PriceTheory]
 variable {R : Rotor W G} [R.Law] [R.HasTapes]
 
 section Deletion
@@ -164,7 +164,6 @@ lemma vol_bound (h : L.Normal R) [Fintype ι] {E : Edges ι (Profile G)} (hE : E
 
 /-! ### Scaling -/
 
-omit [C08.PriceTheory]
 variable [Fintype ι]
 
 /-- Scaling actual width and translating incident profiles.

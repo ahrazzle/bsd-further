@@ -14,8 +14,8 @@ variable {L : Type u} [RankLat L] (C : L)
 
 variable [FlagTheory.{u}]
 
-theorem restr_ind (U : Obj (F L)) :
-    restr C (ind U) = ind (meetSub C U) := (push_meetSub C).push_ind U
+theorem restr_ind (U : Obj (F L)) : restr C (ind U) = ind (meetSub C U) :=
+  (push_meetSub C).push_ind U
 
 theorem restr_inf (f g : F L) : restr C (f ⊓ g) = restr C f ⊓ restr C g := by
   apply cut_ext
@@ -37,8 +37,7 @@ theorem len_restr (f : F L) : len (restr C f) = pair (ind C) f := by
   rfl
 
 /-- Restriction is super-additive. -/
-theorem cadd_restr_le (f g : F L) :
-    cadd (restr C f) (restr C g) ≤ restr C (cadd f g) := by
+theorem cadd_restr_le (f g : F L) : cadd (restr C f) (restr C g) ≤ restr C (cadd f g) := by
   rw [le_iff_cut]
   refine fun t => le_cut_of_forall_lt fun s h => (cut_cadd_le _ _ h).trans (iSup_le fun a => ?_)
   rw [cut_restr, cut_restr, cut_restr]

@@ -19,8 +19,10 @@ open XL.Auto GL2
 
 namespace Amp
 
-variable {F : Type*} [NormedField F] {G : Type*} [TopologicalSpace G] [Group G]
-  [IsTopologicalGroup G] {A B : Amp G} {t : GL2 F → G}
+variable
+  {F : Type*} [NormedField F]
+  {G : Type*} [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
+  {A B : Amp G} {t : GL2 F → G}
 
 def fluct (g : GL2 F) : ℝ := ‖g.a - 1‖ + ‖g.b‖ + ‖g.c‖ + ‖g.d - 1‖
 
@@ -28,8 +30,8 @@ lemma fluct_nonneg (g : GL2 F) : 0 ≤ fluct g := by unfold fluct; positivity
 
 /-- Left translates have bounded variation at most linear in the matrix entries. -/
 def Rough (A : Amp G) (t : GL2 F → G) : Prop :=
-  ∃ (C : ℝ) (_ : 0 ≤ C) (K : Set G), IsCompact K ∧
-    ∀ᶠ h in 𝓝 (1:GL2 F), (point (t h) * A - A).Bound (C * fluct h) K
+  ∃ (C : ℝ) (_ : 0 ≤ C) (K : Set G),
+    IsCompact K ∧ ∀ᶠ h in 𝓝 (1:GL2 F), (point (t h) * A - A).Bound (C * fluct h) K
 
 lemma Rough.mul (h : A.Rough t) (B : Amp G) : (A * B).Rough t := by
   obtain ⟨C,hC,K,hK,H⟩ := h

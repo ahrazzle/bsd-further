@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.SystemAPI
+public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
 public import OAI.NumberTheory.HeckeWeil.G.Refraction
 public import OAI.NumberTheory.BSD.RADCOM.C02.Lift
 import OAI.NumberTheory.BSD.RADCOM.C02.LiftBasic
@@ -71,7 +72,7 @@ private lemma collect_dist {n} (x y : Fin n → T.X A)
 
 open Ent Find
 
-variable [SysAPI] {s : Scale} {S : Sys s ν} (g : GaussianLift S T) (D : Reg s)
+variable {s : Scale} {S : Sys s ν} (g : GaussianLift S T) (D : Reg s)
 
 private lemma tuple (n : ℕ) (hn : 0 < n) :
     ∃ F : (Fin n → S.G D) → T.X (g.r D),

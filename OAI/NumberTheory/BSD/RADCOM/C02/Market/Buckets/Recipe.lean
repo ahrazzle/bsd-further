@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Arch
@@ -18,12 +19,13 @@ open scoped Classical
 
 open Config
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  {D : Deck E} {K : Type} [Field K] {t : ℕ+}
-  {J X : Type} [Finite X] {N : Layout J X} {w : X → ℝ}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {D : Deck E} {K : Type} [Field K]
+  {t : ℕ+} {J X : Type} [Finite X]
+  {N : Layout J X} {w : X → ℝ}
 
-variable {P : Primer D K} {v : Flavor K} (p : Panel P v t)
-  (l : J → D.S.Site) {T : X → K}
+variable {P : Primer D K} {v : Flavor K} (p : Panel P v t) (l : J → D.S.Site) {T : X → K}
 
 omit [Finite X] in
 lemma emb_ne {L : Type} [Field L] (σ : K →+* L) :

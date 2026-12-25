@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Graph
 import Mathlib.Tactic.Linarith
@@ -109,7 +110,7 @@ end Law
 
 /-- Smallness conditions for prediction. -/
 def Threshold (τ ξ ρ : ℝ) (d m : ℕ) : Prop :=
-  ∃ t : ℝ, 0 < t ∧ t^2 < 1 ∧ 2*m*t ≤ ρ ∧ τ + d*(2*ξ) + ξ ≤ t^2
+  ∃ t : ℝ, 0 < t ∧ t ^ 2 < 1 ∧ 2 * m * t ≤ ρ ∧ τ + d * (2 * ξ) + ξ ≤ t ^ 2
 
 variable [Fintype I] [Nonempty I] [Fintype C]
 
@@ -122,36 +123,41 @@ a small tolerance (specified via the predicate `bad`).
 Then for some good vertex, from each good signal there is a predictor for
 that vertex, with the same tolerance; small error in mean.
 -/
-theorem Law.predict [Nonempty Ω] (P : Law Ω)
-    {τ ξ ρ : ℝ} {d : ℕ} {G : Web I d} (g : G.Hits τ)
-    (hξ : 0 ≤ ξ) (ht : Threshold τ ξ ρ d (Fintype.card C))
+theorem Law.predict
+    [Nonempty Ω]
+    (P : Law Ω)
+    {τ ξ ρ : ℝ} {d : ℕ} {G : Web I d}
+    (g : G.Hits τ) (hξ : 0 ≤ ξ) (ht : Threshold τ ξ ρ d (Fintype.card C))
     (good : I → Prop) (hg : 𝔼 i, mark (¬good i) ≤ ξ)
     (s : I → Ω → C) (bad : I → Ω → Ω → Prop)
-    (edge : ∀ i j, good i → good j → j ∈ G.nb i →
-      ∃ safe : Ω → Prop, (1 - ξ ≤ P.avg fun x ↦ mark (safe x)) ∧
-        ∀ x y, safe x → safe y → s i x = s i y → ¬bad j x y) :
-    ∃ j, good j ∧ ∃ guess : I → C → Ω,
-      𝔼 i, (P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)) ≤ ρ := by
+    (edge : ∀ i j,
+      good i → good j → j ∈ G.nb i
+        → ∃ safe : Ω → Prop,
+          (1 - ξ ≤ P.avg fun x ↦ mark (safe x))
+            ∧ ∀ x y, safe x → safe y → s i x = s i y → ¬ bad j x y)
+    : ∃ j,
+      good j
+        ∧ ∃ guess : I → C → Ω,
+          𝔼 i, (P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)) ≤ ρ := by
   obtain ⟨t, htp, ht1, hρ, ht⟩ := ht
   let A x y i := good i ∧ s i x = s i y
   let B x y j := good j ∧ bad j x y
   let c i j := P.avg fun x ↦ P.avg fun y ↦ mark (A x y i ∧ B x y j)
-  have hc : 𝔼 j, ((𝔼 i, c i j) + mark (¬good j)) ≤ t^2 := by
+  have hc : 𝔼 j, ((𝔼 i, c i j) + mark (¬good j)) ≤ t ^ 2 := by
     rw [expect_add_distrib]
     refine le_trans (add_le_add ?_ hg) ht
     refine P.propagate g A B (by positivity) fun i j hij ↦ ?_
     by_cases h : good i ∧ good j
-    · obtain ⟨safe,hp,hs⟩ := edge i j h.1 h.2 hij
-      exact P.two hp fun x y hx hy ⟨⟨_,he⟩,_,hb⟩ ↦ hs x y hx hy he hb
+    · obtain ⟨safe, hp, hs⟩ := edge i j h.1 h.2 hij
+      exact P.two hp fun x y hx hy ⟨⟨_, he⟩, _, hb⟩ ↦ hs x y hx hy he hb
     · apply P.two (safe := fun _ ↦ True)
       · simp only [mark.one trivial, P.const]; linarith only [hξ]
-      · exact fun _ _ _ _ ⟨⟨hi,_⟩,hj,_⟩ ↦ h ⟨hi,hj⟩
-  obtain ⟨j,_,hj⟩ := exists_le_of_expect_le univ_nonempty hc
+      · exact fun _ _ _ _ ⟨⟨hi, _⟩, hj, _⟩ ↦ h ⟨hi, hj⟩
+  obtain ⟨j, _, hj⟩ := exists_le_of_expect_le univ_nonempty hc
   have hjg : good j := by
     by_contra hn
     rw [mark.one hn] at hj
-    have hnn : 0 ≤ 𝔼 i, c i j := expect_nonneg fun i _ ↦
-      P.nonneg fun x ↦ P.nonneg fun y ↦ mark.nn
+    have hnn : 0 ≤ 𝔼 i, c i j := expect_nonneg fun i _ ↦ P.nonneg fun x ↦ P.nonneg fun y ↦ mark.nn
     linarith only [hj,ht1,hnn]
   rw [mark.zero (not_not.mpr hjg), add_zero] at hj
   choose guess hguess using fun i k ↦
@@ -162,19 +168,19 @@ theorem Law.predict [Nonempty Ω] (P : Law Ω)
   refine le_trans ?_ hρ
   refine le_of_mul_le_mul_right ?_ htp
   rw [expect_mul]
-  have a i :
-      (P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)) * t ≤
-      Fintype.card C * (t^2 + c i j) := by
-    have b y : mark (good i ∧ bad j (guess i (s i y)) y) ≤
-        ∑ k, mark ((good i ∧ s i y = k) ∧ bad j (guess i k) y) :=
-      mark.sum fun ⟨hi,hb⟩ ↦ ⟨s i y, mem_univ _, ⟨hi,rfl⟩, hb⟩
+  have a i
+      : (P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)) * t
+        ≤ Fintype.card C * (t ^ 2 + c i j) := by
+    have b y
+        : mark (good i ∧ bad j (guess i (s i y)) y)
+          ≤ ∑ k, mark ((good i ∧ s i y = k) ∧ bad j (guess i k) y) :=
+      mark.sum fun ⟨hi, hb⟩ ↦ ⟨s i y, mem_univ _, ⟨hi, rfl⟩, hb⟩
     refine le_trans (mul_le_mul_of_nonneg_right (P.mono b) htp.le) ?_
     rw [P.sum, sum_mul, ← nsmul_eq_mul, ← card_univ]
     exact sum_le_card_nsmul _ _ _ fun k _ ↦ hguess i k
   refine le_trans (expect_le_expect fun i _ ↦ a i) ?_
   rw [← mul_expect, expect_add_distrib, Fintype.expect_const]
   exact (mul_le_mul_of_nonneg_left (add_le_add le_rfl hj) (by positivity)).trans_eq (by ring)
-
 
 /-- Parameter-selection convenience: holds at all sufficiently small positives. -/
 def Tiny (p : ℝ → Prop) : Prop := ∃ a : ℝ, 0 < a ∧ ∀ x : ℝ, 0 < x → x ≤ a → p x

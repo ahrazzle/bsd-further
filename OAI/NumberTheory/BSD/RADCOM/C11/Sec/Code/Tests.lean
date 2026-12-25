@@ -21,7 +21,6 @@ section
 variable [Finite ι]
 
 @[simp, wt] theorem src_evs : (s.evs e).src = s.obj := rfl
-@[simp, wt] theorem tgt_evs : (s.evs e).tgt = V.cols ι := rfl
 
 theorem pr_evs (i : ι) : (V.colsStack ι).pr i ⊚ s.evs e = s.ev (e i) :=
   (V.colsStack ι).pr_lift (f := fun j ↦ s.ev (e j)) (s.on_ev <| e ·) i
@@ -140,9 +139,6 @@ theorem through_le_via : s.through Y ≤ s.via S Y :=
 theorem via_range : s.via (Set.range e) Y = s.tests e (fun _ ↦ Y) := by
   refine eq_of_forall_le_iff fun _ ↦ ?_
   rw [le_via_iff, le_tests_iff, Set.forall_mem_range]
-
-omit [C.Length] [C.Complete] in
-@[simp] theorem via_univ : s.via Set.univ Y = s.through Y := rfl
 
 theorem via_union (S' : Set T) :
     s.via (S ∪ S') Y = s.via S Y ⊓ s.via S' Y := by

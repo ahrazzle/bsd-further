@@ -14,8 +14,7 @@ open NumberField WPrism DeskTheory Gate Gems FQ
 open Flow (Test)
 
 namespace Scenery
-variable (z : Scenery) {p : Nat.Primes} (A : z.Port p)
-  {I T : Type} [Finite I] [Finite T]
+variable (z : Scenery) {p : Nat.Primes} (A : z.Port p) {I T : Type} [Finite I] [Finite T]
 
 omit [Finite I] in
 lemma quay_crates (j : ℕ) (v) :

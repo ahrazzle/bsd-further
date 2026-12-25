@@ -406,7 +406,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -480,6 +479,14 @@ lemma Pulse.rebase (hx : x.Pulse) (f : α → β) (hd : Light d) :
     filter_upwards [eventually_ge a] with s hs
     exact (XShot.shift_bill _ (hx.valid (sub_nonneg.mpr hs)) _).symm
 
+lemma Stock.rebase (hx : x.Stock) (hf : Function.Surjective f)
+    (hd : Light d) (hp : (x.rebase f d).Ported)
+    (ha : ∀ s t, d (s+t) = d s + d t)
+    (hh : ∀ (r : ℝ) s, d (r • s) = r * d s) :
+    (x.rebase f d).Stock :=
+  ⟨hx.toPulse.rebase _ hd,hf.comp hx.onto,hp,hx.joined.rebase _ ha,
+    fun r hr _ hs => ((hx.hom.scaled hr).rebase f (hh r)).eq hs⟩
+
 lemma Roll.rebase_base (hx : x.Roll) (hy : (x.rebase f d).Roll) (v : Flavor K) :
     (x.rebase f d).price v 0 = x.price v 0 := by
   apply tendsto_nhds_unique (hy.tendsto_base v)
@@ -518,7 +525,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}

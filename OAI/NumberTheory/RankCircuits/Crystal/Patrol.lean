@@ -42,7 +42,6 @@ end OAI.NumberTheory.RankCircuits.Igneous
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive) {s : Slot} (l : Low s)
 include l in
@@ -52,8 +51,6 @@ lemma street_fixed {A} (h : Varnish z.E A) : z.Street s (fixedCar A) :=
 include l in
 lemma street_patrol (f) : z.Street s (patrol f) :=
   fun _ hp => patrol_poised (z.stop_harbor l hp) f
-
-variable [PlaceAPI]
 
 lemma poolOp_fixed (A) : z.poolOp s (fixedCar A) = z.poolAct s A :=
   congrArg (z.poolDrive s) <| Cab.ext fun _ _ => by rw [mobile_apply,fixedCar_apply,Cab.vert_apply]
@@ -72,7 +69,6 @@ abbrev poolMotion (s : Slot) (m : Move) : (z.Pool s).Aut :=
 
 @[legal] theorem legal_rally : Legal z.rally := by unfold rally; legal
 @[legal] theorem legal_poolPerm : Legal z.poolPerm := by unfold poolPerm; legal
-@[legal] theorem legal_poolMotion : Legal z.poolMotion := by unfold poolMotion; legal
 
 /-- Certificate for placewise calculations. -/
 def Badge {s : Slot} (a : (z.Pool s).Aut) (f : z.k.Iris → ActorMat z.E) :=

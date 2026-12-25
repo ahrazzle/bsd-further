@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Rank
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.OrdersProof
 
 /-! # The trial for each threshold -/
 
@@ -7,7 +9,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Rank
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find
 
-open Filter Topology Real OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C04.Join MeasureTheory
+open Filter Topology Real OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C04.Join
+  MeasureTheory
 
 lemma gap_clip_restr {L : Type*} [RankLat L] (U : L) (f : F L) {a b : ℝ} (h : a ≤ b) :
     (∫ t in a..b, gap U (cut f t)) = len U * b - len (clip (restr U f) a b) := by
@@ -76,7 +79,7 @@ lemma match_raw (z : ℝ) (x : (e.trial z).Test) (i : SeekIdx g)
 namespace Ok
 variable {e} (h : e.Ok)
 include h
-variable [Navigate] [Advance] [Bins] [Search.Required]
+variable [AngleAPI.{1,0}] [LogChebot]
 
 private lemma vanish (z : ℝ) {f : SeekIdx g → ℝ} (hn : ∀ i, 0 ≤ f i)
     (hb : ∀ᶠ i in seekFilter g, f i ≤ e.weight i / N i.2) :
@@ -89,15 +92,13 @@ private lemma vanish (z : ℝ) {f : SeekIdx g → ℝ} (hn : ∀ i, 0 ≤ f i)
     rw [rank, inv_div, div_right_comm (e.weight i)]
     exact div_le_div_of_nonneg_right hbi hi.le
 
-omit [Navigate] [Advance] [Bins] [Search.Required] in
-private lemma ord [Orders] (z a b : ℝ) :
+omit [AngleAPI.{1,0}] [LogChebot] in
+private lemma ord (z a b : ℝ) :
     ∀ᶠ i in seekFilter g, -(i.2:ℝ) ≤ a ∧ b ≤ i.2 ∧
       (e.play i).HitOrders Finset.univ (e.deck i) z := by
   filter_upwards [h.ready, h.starts, win z, high.eventually (eventually_ge_atTop (-a)),
     high.eventually (eventually_ge_atTop b)] with i hi hs hz ha hb
-  exact ⟨neg_le.mpr ha, hb, Orders.hits _ hi hs.ok hz⟩
-
-variable [Orders]
+  exact ⟨neg_le.mpr ha, hb, hi.hitOrders hs.ok hz⟩
 
 lemma trial_sound (z : ℝ) : (e.trial z).Sound where
   mass := h.mass z

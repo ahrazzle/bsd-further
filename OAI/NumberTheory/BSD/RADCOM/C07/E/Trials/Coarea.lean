@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Reach
@@ -34,24 +35,20 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 /-- Event cost. -/
 structure Cost (s : Set (MeasuredSets μ)) (c : Set α → ℝ≥0∞) : Prop extends Seeds s where
   nil : c ∅ = 0
-  submod {A B} : Reach s A → Reach s B →
-    c (A ∪ B) + c (A ∩ B) ≤ c A + c B
-  lsc {A : ℕ → Set α} {X} : (∀ n, Reach s (A n)) → Reach s X →
-    (∀ᵐ a ∂μ, ∀ᶠ n in atTop, a ∈ A n ↔ a ∈ X) →
-    c X ≤ liminf (fun n => c (A n)) atTop
+  submod {A B} : Reach s A → Reach s B → c (A ∪ B) + c (A ∩ B) ≤ c A + c B
+  lsc {A : ℕ → Set α} {X}
+    : (∀ n, Reach s (A n)) → Reach s X → (∀ᵐ a ∂μ, ∀ᶠ n in atTop, a ∈ A n ↔ a ∈ X)
+      → c X ≤ liminf (fun n => c (A n)) atTop
 
 def lev (f : α → ℝ) (t : ℝ) := {a | t < f a}
 
-def area (c : Set α → ℝ≥0∞) (T : ℝ) (f : α → ℝ) :=
-  ∫⁻ t in Ico 0 T, c (lev f t)
+def area (c : Set α → ℝ≥0∞) (T : ℝ) (f : α → ℝ) := ∫⁻ t in Ico 0 T, c (lev f t)
 
-structure Affordable (s : Set (MeasuredSets μ)) (c : Set α → ℝ≥0∞)
-    (Y : α → ℝ) (K : ℝ) : Prop where
+structure Affordable (s : Set (MeasuredSets μ)) (c : Set α → ℝ≥0∞) (Y : α → ℝ) (K : ℝ) : Prop where
   budget : 0 ≤ K
   nonneg (a) : 0 ≤ Y a
   seen : Seen s Y
-  add {X} : Seen s X → (∀ a, 0 ≤ X a) → ∀ T,
-    area c T (fun a => X a + Y a) ≤ area c T X + .ofReal K
+  add {X} : Seen s X → (∀ a, 0 ≤ X a) → ∀ T, area c T (fun a => X a + Y a) ≤ area c T X + .ofReal K
 
 variable {s : Set (MeasuredSets μ)} {c : Set α → ℝ≥0∞} {X Y : α → ℝ} {A : Set α} {K L : ℝ}
 

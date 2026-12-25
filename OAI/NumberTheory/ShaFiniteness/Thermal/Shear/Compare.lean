@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Regret.Tilt
@@ -14,9 +15,12 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter MeasureTheory
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
-  (r : Frame D) (n : ℕ) {c a : ℝ}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  {D : Input p ι L} (r : Frame D)
+  (n : ℕ)
+  {c a : ℝ}
 
 lemma Q_sorts (hc : 0 < c) (ha : 0 < a) : Sorts (r.ν none) (r.Q n c a) where
   nn := r.Q_nn n hc ha
@@ -65,8 +69,7 @@ lemma shear_error : error (r.ν none) X (r.shear n X) ≤ 2 * (θ p * M p) := by
     exact mul_le_mul_of_nonneg_left (abs_le.mpr (D.R_bound (j,j))) (θ_pos p).le
   simpa using (r.loom n).shear_error X (r.ν none) (mul_pos (θ_pos p) (M_pos p)).le h
 
-private def tile (c : ℝ) (j : D.Slot) (z) :=
-  r.cell n c 2 j (z+(r.loom n).shift j) (X z)
+private def tile (c : ℝ) (j : D.Slot) (z) := r.cell n c 2 j (z + (r.loom n).shift j) (X z)
 
 private lemma int_tile (hc : 0 < c) (j) : Integrable (r.tile n X c j) := by
   let b := (r.loom n).shift j

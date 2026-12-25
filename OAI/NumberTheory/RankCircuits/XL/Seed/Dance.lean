@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.GroupTheory.Index
-import OAI.Logic.Equiv.ApplyEq
+import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 noncomputable section
@@ -19,13 +19,13 @@ with several actions on the same space and quotient modules.
 structure Move (G X : Type*) [Group G] where
   act : G → X → X
   one (x) : act 1 x = x
-  mul (g h x) : act (g*h) x = act g (act h x)
+  mul (g h x) : act (g * h) x = act g (act h x)
 
 /-- Action on an abelian group. -/
 structure Dance (G A : Type*) [Group G] [AddCommGroup A] where
   act : G → A →+ A
   one (x) : act 1 x = x
-  mul (g h x) : act (g*h) x = act g (act h x)
+  mul (g h x) : act (g * h) x = act g (act h x)
 
 variable {G H : Type*} [Group G] [Group H]
 variable {X A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -42,18 +42,18 @@ variable (s : Move G X)
 def pre (f : H →* G) : Move H X where
   act h := s (f h)
   one x := by simp
-  mul _ _ _ := by rw [map_mul,s.mul]
+  mul _ _ _ := by rw [map_mul, s.mul]
 
 @[simp] lemma inv_act (g : G) (x : X) : s g⁻¹ (s g x) = x := by rw [← s.mul]; simp
 @[simp] lemma act_inv (g : G) (x : X) : s g (s g⁻¹ x) = x := by rw [← s.mul]; simp
 
-def perm (g : G) : Equiv.Perm X := ⟨s g,s g⁻¹,s.inv_act g,s.act_inv g⟩
+def perm (g : G) : Equiv.Perm X := ⟨s g, s g⁻¹, s.inv_act g, s.act_inv g⟩
 
 @[simp] lemma perm_apply (g : G) (x : X) : s.perm g x = s g x := rfl
 lemma injective (g : G) : Function.Injective (s g) := (s.perm g).injective
 
 lemma eq (g : G) (x y : X) : s g x = y ↔ x = s g⁻¹ y :=
-  (s.perm g).apply_eq_iff_eq_symm
+  (s.perm g).eq_symm_apply.symm
 
 /-- A free orbit-point (no stabilizer in Q). -/
 def Free (Q : Subgroup G) (x : X) : Prop := ∀ g ∈ Q, s g x = x → g = 1
@@ -67,7 +67,7 @@ lemma Free.injective {Q : Subgroup G} {x : X} (h : s.Free Q x) :
 def row (A : Type*) [AddCommGroup A] : Dance G (X → A) where
   act g := { toFun := fun f x ↦ f (s g⁻¹ x), map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
   one f := funext fun x ↦ by change f (s 1⁻¹ x) = _; simp
-  mul g h f := funext fun x ↦ by change f (s _ x) = _; rw [mul_inv_rev,s.mul]; rfl
+  mul g h f := funext fun x ↦ by change f (s _ x) = _; rw [mul_inv_rev, s.mul]; rfl
 
 @[simp] lemma row_apply (g : G) (f : X → A) (x : X) : s.row A g f x = f (s g⁻¹ x) := rfl
 
@@ -77,7 +77,7 @@ namespace Dance
 
 variable (r : Dance G A) (s : Dance G B)
 
-def move : Move G A := ⟨fun g ↦ r g,r.one,r.mul⟩
+def move : Move G A := ⟨fun g ↦ r g, r.one, r.mul⟩
 
 @[simp] lemma inv_act (g : G) (a : A) : r g⁻¹ (r g a) = a := r.move.inv_act ..
 @[simp] lemma act_inv (g : G) (a : A) : r g (r g⁻¹ a) = a := r.move.act_inv ..
@@ -86,12 +86,11 @@ lemma commute {g h : G} (c : Commute g h) (a : A) : r g (r h a) = r h (r g a) :=
   rw [← r.mul,← r.mul,c.eq]
 
 def trivial (G A : Type*) [Group G] [AddCommGroup A] : Dance G A :=
-  ⟨fun _ ↦ .id _,fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+  ⟨fun _ ↦ .id _, fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
 @[simp] lemma trivial_apply (g : G) (a : A) : trivial G A g a = a := rfl
 
-def pre (f : H →* G) : Dance H A :=
-  ⟨fun h ↦ r (f h), (r.move.pre f).one, (r.move.pre f).mul⟩
+def pre (f : H →* G) : Dance H A := ⟨fun h ↦ r (f h), (r.move.pre f).one, (r.move.pre f).mul⟩
 
 @[simp] lemma pre_apply (f : H →* G) (h : H) : r.pre f h = r (f h) := rfl
 
@@ -117,10 +116,10 @@ def sub (u : r.Stable U) : Dance G U where
 def quotient (u : r.Stable U) : Dance G (A ⧸ U) where
   act g := QuotientAddGroup.map _ _ (r g) (u g)
   one x := by
-    obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective U x
+    obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective U x
     exact congrArg (QuotientAddGroup.mk' U) (r.one a)
   mul g h x := by
-    obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective U x
+    obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective U x
     exact congrArg (QuotientAddGroup.mk' U) (r.mul g h a)
 
 @[simp] lemma quotient_mk (u : r.Stable U) (g : G) (a : A) :
@@ -136,8 +135,8 @@ lemma sync_quot (u : r.Stable U) :
 def fixed (Q : Subgroup G) : AddSubgroup A where
   carrier := {a | ∀ g ∈ Q, r g a = a}
   zero_mem' := fun _ _ ↦ map_zero _
-  add_mem' ha hb g h := by rw [map_add,ha g h,hb g h]
-  neg_mem' ha g h := by rw [map_neg,ha g h]
+  add_mem' ha hb g h := by rw [map_add, ha g h, hb g h]
+  neg_mem' ha g h := by rw [map_neg, ha g h]
 
 def delta (g : G) : A →+ A := r g - .id _
 lemma delta_apply (g : G) (a : A) : r.delta g a = r g a - a := rfl
@@ -145,10 +144,8 @@ lemma delta_apply (g : G) (a : A) : r.delta g a = r g a - a := rfl
 def stab (a : A) : Subgroup G where
   carrier := {g | r g a = a}
   one_mem' := r.one a
-  mul_mem' {g h} (e : r g a = a) (f : r h a = a) := by
-    change r (g*h) a = a; rw [r.mul,f,e]
-  inv_mem' {g} (e : r g a = a) := by
-    simpa [e] using r.inv_act g a
+  mul_mem' {g h} (e : r g a = a) (f : r h a = a) := by change r (g * h) a = a; rw [r.mul, f, e]
+  inv_mem' {g} (e : r g a = a) := by simpa [e] using r.inv_act g a
 
 lemma fixed_powers (g : G) : r.fixed (.zpowers g) = (r.delta g).ker := by
   ext a
@@ -160,9 +157,11 @@ variable (Q : Subgroup G)
 
 def sweep : A →+ A :=
   letI := Fintype.ofFinite Q
-  { toFun := fun a ↦ ∑ g : Q, r g a
+  {
+    toFun := fun a ↦ ∑ g : Q, r g a
     map_zero' := by simp
-    map_add' := fun _ _ ↦ by simp [Finset.sum_add_distrib] }
+    map_add' := fun _ _ ↦ by simp [Finset.sum_add_distrib]
+  }
 
 lemma sweep_apply [inst : Fintype Q] (a : A) :
     r.sweep Q a = ∑ g : Q, r g a := by
@@ -233,7 +232,7 @@ lemma orbit_eq {g : G} (h : g ∈ Q) (x : X) : s.orbit Q (s g x) = s.orbit Q x :
   · rintro y ⟨k,hk,rfl⟩; exact ⟨_,Q.mul_mem hk h,s.mul ..⟩
   · rintro y ⟨k,hk,rfl⟩; exact ⟨_,Q.mul_mem hk (Q.inv_mem h),by rw [s.mul,s.inv_act]⟩
 
-def base (x : X) : X := (show (s.orbit Q x).Nonempty from ⟨_,s.orbit_self Q x⟩).choose
+def base (x : X) : X := (show (s.orbit Q x).Nonempty from ⟨_, s.orbit_self Q x⟩).choose
 
 lemma base_rel (x : X) : ∃ g ∈ Q, s g x = s.base Q x :=
   (show (s.orbit Q x).Nonempty from ⟨_,s.orbit_self Q x⟩).choose_spec

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Adj
@@ -7,13 +8,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
-open North
-
-
 variable {p : Nat.Primes}
 
 /-- At most p^n elements. -/
-def Thin (p : Nat.Primes) (n : ℕ) (X : Type) : Prop := Finite X ∧ Nat.card X ≤ (p : ℕ)^n
+def Thin (p : Nat.Primes) (n : ℕ) (X : Type) : Prop := Finite X ∧ Nat.card X ≤ (p : ℕ) ^ n
 
 namespace Thin
 
@@ -45,32 +43,20 @@ lemma detect {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (h : Thin p n V) {J : Type} [Nonempty J] (f : J → V →ₗ[ZMod p] ZMod p)
     (sep : ∀ v, (∀ i, f i v = 0) → v = 0) :
     ∃ g : Fin n → J, ∀ v, (∀ j, f (g j) v = 0) → v = 0 := by
-  induction n generalizing V with
-  | zero =>
-    have := h.1
-    cases nonempty_fintype V
-    have hc := h.2
-    rw [Nat.card_eq_fintype_card, pow_zero, Fintype.card_le_one_iff] at hc
-    exact ⟨Fin.elim0, fun v _ => hc v 0⟩
-  | succ n ih =>
-    by_cases e : ∀ v i, f i v = 0
-    · exact ⟨Classical.ofNonempty, fun v _ => sep v (e v)⟩
-    push Not at e
-    obtain ⟨v, i, hi⟩ := e
-    have hd : Thin p (n+1) ((f i).ker × ZMod p) := by
-      refine h.inj (fun t => t.1.val + t.2 • v) ?_
-      rintro ⟨x,a⟩ ⟨y,b⟩ (e : x.val + a • v = y.val + b • v)
-      have e' := congrArg (f i) e
-      rw [map_add, map_add, LinearMap.mem_ker.mp x.property, LinearMap.mem_ker.mp y.property,
-        map_smul, map_smul, zero_add, zero_add] at e'
-      obtain rfl : a = b := mul_right_cancel₀ hi e'
-      exact Prod.ext (Subtype.ext (add_right_cancel e)) rfl
-    have hk : Thin p n (f i).ker :=
-      hd.cancel (m := 1) (by rw [pow_one, card_p]) le_rfl
-    obtain ⟨g,hg⟩ := ih hk (fun j => (f j).comp (f i).ker.subtype)
-      (fun x hx => Subtype.ext (sep _ hx))
-    refine ⟨Fin.cons i g, fun x hx => ?_⟩
-    exact congrArg Subtype.val (hg ⟨x, hx 0⟩ (fun j => hx j.succ))
+  have := h.1
+  obtain ⟨b, hb, hs, _⟩ := Submodule.exists_fun_fin_finrank_span_eq (ZMod p) (Set.range f)
+  choose i hi using hb
+  have hn : Module.finrank (ZMod p) (Submodule.span (ZMod p) (Set.range f)) ≤ n := by
+    refine (Submodule.finrank_le _).trans (Subspace.dual_finrank_eq.trans_le ?_)
+    exact (Nat.pow_le_pow_iff_right p.2.one_lt).mp ((card_module p V).symm.trans_le h.2)
+  refine ⟨fun j => if hj : j.val < _ then i ⟨j, hj⟩ else Classical.ofNonempty,
+    fun v hv => sep v fun k => ?_⟩
+  have hk : Submodule.span (ZMod p) (Set.range b) ≤ (Module.Dual.eval (ZMod p) V v).ker := by
+    rw [Submodule.span_le]
+    rintro _ ⟨j, rfl⟩
+    simpa [hi] using hv (Fin.castLE hn j)
+  rw [hs] at hk
+  exact hk (Submodule.subset_span (Set.mem_range_self k))
 
 lemma coordinates {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
     {J : Type} [Nonempty J] (f : J → V →ₗ[ZMod p] ZMod p)

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.QPrice.Basic
+public import OAI.NumberTheory.RankCircuits.QPrice.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Push
 
 /-!
@@ -14,8 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis.View (push)
 

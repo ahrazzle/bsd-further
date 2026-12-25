@@ -16,11 +16,11 @@ variable {K L τ : Type} [Field K] [Field L] [CharZero L]
 
 section
 
-variable {ι : Type 1} [Nonempty ι] {S : Setup L ι} {D : Decor τ}
-  {F : Printer S D} [F.Works] {σ : K →+* L} {C : ι → Cost K}
-  {A : Rows ι} [∀ i, DecidableEq (A i)]
-  {x y : Strip K A} {t : ℝ}
-  [DisplAPI.{1}]
+variable
+  {ι : Type 1} [Nonempty ι]
+  {S : Setup L ι} {D : Decor τ} {F : Printer S D} [F.Works]
+  {σ : K →+* L} {C : ι → Cost K} {A : Rows ι} [∀ i, DecidableEq (A i)]
+  {x y : Strip K A} {t : ℝ} [DisplAPI.{1}]
 
 lemma ToneAt.length (p : ToneAt C t x) (h : Studio F σ C) :
     Tendsto (fun i => 𝔼 j, (x i).wt j) S.u (𝓝 (len (x.pt F σ))) := by
@@ -67,11 +67,9 @@ namespace Format
 
 variable (P : Format)
 
-def strip (c : Code K I n) (t : ℝ) : Strip K (input (P.page I n)) :=
-  ⟨fun i => P.leaf c i.toY t⟩
+def strip (c : Code K I n) (t : ℝ) : Strip K (input (P.page I n)) := ⟨fun i => P.leaf c i.toY t⟩
 
-abbrev pt (F : Printer S D) (σ : K →+* L) (c : Code K I n) (t : ℝ) :=
-  (P.strip c t).pt F σ
+abbrev pt (F : Printer S D) (σ : K →+* L) (c : Code K I n) (t : ℝ) := (P.strip c t).pt F σ
 
 lemma page_wt (c : Code K I n) (t : ℝ) (i j) :
     (P.strip c t).page.wt i j = if c.src j.1 then -t else 0 := rfl
@@ -115,15 +113,15 @@ end Format
 open OAI.NumberTheory.RankCircuits MeasureTheory
 
 /-- Studio aligned with physical scales. -/
-structure Ready (P : Format) (F : Printer S D) (σ : K →+* L)
-    (v : FinPlace K) {ρ : ℝ} (hρ : 0 < ρ) : Prop where
+structure Ready (P : Format) (F : Printer S D) (σ : K →+* L) (v : FinPlace K) {ρ : ℝ} (hρ : 0 < ρ)
+    : Prop where
   u : S.u = ui
   studio : Studio F σ (P.cost v hρ)
 
 namespace Ready
 
-variable {P : Format} {F : Printer S D} [F.Works] {σ : K →+* L}
-  {v : FinPlace K} {ρ : ℝ} {hρ : 0 < ρ}
+variable
+  {P : Format} {F : Printer S D} [F.Works] {σ : K →+* L} {v : FinPlace K} {ρ : ℝ} {hρ : 0 < ρ}
 
 lemma shows (h : Ready P F σ v hρ) (c : Code K I n) {t} (ht : 0 ≤ t) :
     (P.strip c t).page.Shows F σ (P.pt F σ c t) :=

@@ -7,7 +7,6 @@ public import Mathlib.Tactic.Ring
 
 /-! Lane spaces over F₂, dyadic packet combinatorics. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -19,7 +18,8 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 abbrev Vec (n : ℕ) := Fin n → ZMod 2
 
 /-- High × low lane bits. -/
-@[oom_inline] abbrev Lane (h l : ℕ) := Vec h × Vec l
+@[oom_inline]
+abbrev Lane (h l : ℕ) := Vec h × Vec l
 
 variable {k h l : ℕ}
 
@@ -51,8 +51,10 @@ lemma top_top {u v : ℕ} (h : u ≤ v) (x : Vec k) : top v (top u x) = top v x 
 /-- Valid packet heads. -/
 def heads (k u : ℕ) : Finset (Vec k) := {r | top u r = r}
 
-/-- A packet at level `u ≤ k` consists of `2^u` indices varying in their first `u` bits;
-indexed here by head `r` (empty if `r` invalid). -/
+/--
+A packet at level `u ≤ k` consists of `2^u` indices varying in their first `u` bits;
+indexed here by head `r` (empty if `r` invalid).
+-/
 def packet (u : ℕ) (r : Vec k) : Finset (Vec k) := {x | top u x = r}
 
 variable {u : ℕ} {x r : Vec k}

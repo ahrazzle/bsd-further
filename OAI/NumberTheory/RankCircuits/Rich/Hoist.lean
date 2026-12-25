@@ -4,78 +4,42 @@ public import OAI.NumberTheory.RankCircuits.Rich.Tactic
 
 public section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.NSA
 
-universe u
+universe u v w
 
-theorem hoistAux {I : Obj} {α β : I → Sort u} {x : ∀ i, α i} {y : ∀ i, β i}
+variable {I : Obj}
+
+theorem heq_family {α β : I → Sort u} {x : ∀ i, α i} {y : ∀ i, β i}
     (h : ∀ i, x i ≍ y i) : x ≍ y :=
   Function.hfunext rfl (by rintro i _ e; obtain rfl := eq_of_heq e; exact h i)
 
-public meta section
+/-- Two petit families, the second possibly over the first, factor through a common probe.
+The factors take no new values, so a property of all given members passes to them. -/
+theorem Petit.factor₂ {α : Type u} {β : α → Type v} {S T : Space} [Law α S] [∀ a, Law (β a) T]
+    {x : I → α} {y : ∀ i, β (x i)} (hx : Petit x) (hy : Petit y) :
+    ∃ P : Probe, ∃ r : I ⟶ᵢ P, ∃ x' : P → α, ∃ y' : ∀ p, β (x' p),
+      Legal x' ∧ Legal y' ∧ (∀ p, ∃ i, x' p = x i ∧ y' p ≍ y i) ∧
+      x = (fun i => x' (r i)) ∧ y ≍ fun i => y' (r i) := by
+  obtain ⟨P,u,r,e⟩ := (hx.small.and hy.small).factor
+  exact ⟨P,r,fun p => x (u p),fun p => y (u p),(hx.pull u).legal,(hy.pull u).legal,
+    fun p => ⟨u p,rfl,HEq.rfl⟩,
+    funext fun i => (eq_of_heq (e i).1).symm,
+    heq_family fun i => (e i).2.symm⟩
 
-open Lean Meta Elab Tactic
-
-/-- Given terms proving `vᵢ ≍ xᵢ` with RHS free variables in dependency
-order, replace those variables by `vᵢ` in target. For abstractible goals
-(target is well-typed as a function of the variables). -/
-elab "replace_using " ts:term,+ : tactic => withMainContext do
-  let mut xs := #[]
-  let mut vs := #[]
-  let mut hs := #[]
-  for t in ts.getElems do
-    let h ← instantiateMVars (← elabTerm t none)
-    let e ← inferType h
-    unless e.isAppOfArity ``HEq 4 do throwError "expected HEq"
-    let x := e.appArg!
-    unless x.isFVar do throwError "expected variable, got {x}"
-    xs := xs.push x
-    vs := vs.push (e.getArg! 1)
-    hs := hs.push h
-  let g ← getMainGoal
-  let m ← mkLambdaFVars xs (← instantiateMVars (← g.getType))
-  check m
-  let th ← mkHCongrWithArity m xs.size
-  let mut p := th.proof
-  for x in xs, v in vs, h in hs, k in th.argKinds do
-    let h ← match k with
-      | .eq => mkEqOfHEq h
-      | .heq => pure h
-      | _ => throwError "unsupported"
-    p := mkApp3 p v x h
-  p ← mkEqOfHEq p
-  let new ← Core.betaReduce (mkAppN m vs)
-  check p
-  let q ← mkFreshExprSyntheticOpaqueMVar new (← g.getTag)
-  g.assign (← mkEqMP p q)
-  replaceMainGoal [q.mvarId!]
-
-/-- Hoist petit families: `small_hoist x y with P r f` replaces
-(free variables) x,y in target by `fun i => x (r (f i))` etc. Here
-r:P→I and f:I→P internal, P a probe. May be dependent (y family
-depending on x) so long as target is well-typed as a function of the
-variables (in order). Uses `rich` to prove `Knotted x` etc. -/
-macro "small_hoist " xs:ident+ " with " P:ident r:ident f:ident : tactic => do
-  let joint ← xs.foldrM (fun x j =>
-    `(OnKernel.and (by exact (by rich : Knotted @$x)) $j))
-    (← `(OnKernel.all (R := fun _ _ => True) (fun _ _ => trivial)))
-  let mut h ← `(k i)
-  let mut eqs := #[]
-  for x in xs do
-    eqs := eqs.push (← `(show (@fun i => @$x ($r ($f i))) ≍ @$x from
-      hoistAux (fun i => ($h).1)))
-    h ← `(($h).2)
-  `(tactic|
-    (obtain ⟨$P:ident,$r:ident,$f:ident,k⟩ := OnKernel.factor $joint
-     replace_using $eqs,*
-     clear k))
-
-end
-
-@[rich high] theorem Knotted.proofs {I : Obj} {p : I → Prop} (x : ∀ i, p i) :
-    Knotted x := OnKernel.all fun _ _ => proof_irrel_heq ..
+/-- Three petit families, the last possibly over the others, factor through a common probe. -/
+theorem Petit.factor₃ {α : Type u} {β : Type v} {γ : α → β → Type w} {S T U : Space}
+    [Law α S] [Law β T] [∀ a b, Law (γ a b) U]
+    {x : I → α} {y : I → β} {z : ∀ i, γ (x i) (y i)}
+    (hx : Petit x) (hy : Petit y) (hz : Petit z) :
+    ∃ P : Probe, ∃ r : I ⟶ᵢ P, ∃ x' : P → α, ∃ y' : P → β, ∃ z' : ∀ p, γ (x' p) (y' p),
+      Legal x' ∧ Legal y' ∧ Legal z' ∧
+      x = (fun i => x' (r i)) ∧ y = (fun i => y' (r i)) ∧ z ≍ fun i => z' (r i) := by
+  obtain ⟨P,u,r,e⟩ := (hx.small.and (hy.small.and hz.small)).factor
+  exact ⟨P,r,fun p => x (u p),fun p => y (u p),fun p => z (u p),
+    (hx.pull u).legal,(hy.pull u).legal,(hz.pull u).legal,
+    funext fun i => (eq_of_heq (e i).1).symm,
+    funext fun i => (eq_of_heq (e i).2.1).symm,
+    heq_family fun i => (e i).2.2.symm⟩
 
 end OAI.NumberTheory.RankCircuits.NSA

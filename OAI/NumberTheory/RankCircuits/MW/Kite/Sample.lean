@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Charges
@@ -8,12 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Tally
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
@@ -148,73 +146,58 @@ private theorem cell_grid {a : ℝˢ} (n : a ≤ 0) (m : a ≼ₐ[r.b.val] 1) :
     ∃ s : Grain G, Nonempty s.cell ∧ s.lo ≤ a ∧ s.hi = 0 ∧
       G.res s.lo ≼ₐ[r.b] 1 ∧ (∀ j, s.mass j = r.T⁻¹) ∧ s.Fine (r.T⁻¹).val := by
   let e := (r.T⁻¹).val
-  have te : e ≺ₐ[r.b.val] 1 := by unfold e; rtrop
-  have epos : 0 < e := by unfold e; rtrop
-  have mI : G.Mod e⁻¹ := by unfold e; rtrop
-  set d := (1-a)/e
-  have p : 0 < d := by unfold d; cash
-  obtain ⟨k,l,u⟩ : ∃ k : ℕˢ, d ≤ k ∧ (k : ℝˢ) ≤ d+1 := by
-    generalize d = w at p ⊢
+  obtain ⟨te, epos, mI⟩ : e ≺ₐ[r.b.val] 1 ∧ 0 < e ∧ G.Mod e⁻¹ := by
+    unfold e
+    rtrop
+  obtain ⟨k, l, u⟩ : ∃ k : ℕˢ, (1-a)/e ≤ k ∧ (k : ℝˢ) ≤ (1-a)/e+1 := by
+    have p : 0 ≤ (1-a)/e := by cash
     standardize with p
-    exact ⟨_, Nat.le_ceil _, (Nat.ceil_lt_add_one p.le).le⟩
-  unfold d at l u
+    exact ⟨_, Nat.le_ceil _, (Nat.ceil_lt_add_one p).le⟩
   have mk : G.Mod k := by rtrop
-  have bounds : 1-a ≤ k*e ∧ k*e ≤ 1-a+e := by constructor <;> cash
+  rw [div_le_iff₀ epos] at l
   let s := Grain.line G (-(k*e)) e k
   have g : s.HasMesh (-(k*e)) 0 e e := by
-    rw [show (0 : ℝˢ) = -(k*e)+k*e by cash]
+    rw [← neg_add_cancel (k*e)]
     exact Grain.line_mesh epos.le
-  have lo : s.lo ≤ a-1 := by rw [g.lo]; cash
-  have : s.lo < s.hi := by cash [g.hi]
-  have ne : Nonempty s.cell := by
-    rcases s.cases s.hi with h|h|⟨i,_⟩
-    · exfalso; cash
-    · exfalso; cash
-    · exact ⟨i⟩
-  refine ⟨s,ne,by cash,g.hi,?_,?_,g.fine⟩
-  · rw [g.lo]; rtrop only [bounds,m,te]
-  · intro j
-    rw [s.mass_eq,(g.upper j).antisymm (g.lower j)]
+  have lo : s.lo < a := by cash [g.lo]
+  refine ⟨s, ⟨s.cellAt a ⟨lo, n.trans_eq g.hi.symm⟩⟩, lo.le, g.hi, ?_, fun j => ?_, g.fine⟩
+  · rw [g.lo]
+    rtrop only [l, u, m, te, epos]
+  · rw [s.mass_eq, (g.upper j).antisymm (g.lower j)]
     exact G.res_val _
 
 private theorem cook : Nonempty r.Pan := by
   obtain ⟨w,lw,ws⟩ := r.weights
   let X := fun i => (r.F i).scale (w i) (ws i).1
-  have : Legal X := by unfold X; legal
   obtain ⟨s,ne,le,hi,low,mass,fine⟩ := r.cell_grid (a := r.lo*(|k.mass.val|+1))
     (by cash [r.low]) (by rtrop only [r.bound,r.good.mass])
   have bound (i) : max (w i) 0 ≤ |k.mass.val|+1 := by
-    have : k.w i ≤ k.mass :=
-      Scale.single_le_sum k.legal_w (fun i => (r.good.w i).1) i
-    rtrop only [this,ws i]
+    rtrop only [ws i, show k.w i ≤ k.mass from
+      Scale.single_le_sum k.legal_w (fun i => (r.good.w i).1) i]
   have within (i) : (X i).Within s.lo s.hi :=
-    ((r.fits i).scale _ (ws i).1).mono (by cash only [le,r.low,bound i]) (by cash)
-  obtain ⟨v,lv,hv⟩ := Flag.grains (x:=X) (by legal)
+    ((r.fits i).scale _ (ws i).1).mono
+      (by cash only [le,r.low,bound i]) ((mul_zero _).le.trans hi.ge)
+  obtain ⟨v,lv,hv⟩ := Flag.grains (by legal : Legal X)
   obtain ⟨p,lp,gp⟩ := Grain.choose_pick (fun _ => s) (fun i t => r.cost i ((X i).cut t))
     (fun i => s ∪ v i) (fun _ => Grain.subset_union_left)
     (fun i _ _ ht => congrArg _ (((hv i).mono Grain.subset_union_right).ceil ht))
-  refine ⟨{ s := s, hi := hi, low := low, mass := mass
+  have weight (i) :=
+    (congrArg (max · 0) (ws i).2.2).trans (max_eq_left (r.good.w i).1)
+  refine ⟨{ s, hi, low, mass
             Y := fun i => (X i).round (p i)
             legalY := by legal
             on_grid := fun i => Flag.round_on ..
-            cheap := ?_
-            mom := ?_ }⟩
-  · intro i
-    refine (AlmostLE.of_le ((within i).round_lift_le (p i) _ (gp i))).trans ?_
-    unfold X
-    rw [Flag.lift_scale _ _ (w i) (ws i).1, (ws i).2.2, max_eq_left (r.good.w i).1]
-    apply AlmostLE.mul_left_nonneg _ (r.good.w i).1 (r.good.w i).2
-    have e : (r.F i).lift (r.cost i) =
-        r.H.cost ((r.g i).move (r.F i)) + r.d * r.L.cost ((r.g i).move (r.F i)) := by
-      rw [Levy.cost,Levy.cost,Iso.lift_move _ _ r.H.rate, Iso.lift_move _ _ r.L.rate]
-      layer t
-      cash unfold [cost]
-    trop only [e,r.modL i]
-  · intro i U
-    have h := r.mom_round s (X i) (within i) (p i) fine (by rtrop) U
-    unfold X at h
-    simp only [mom_scale,(ws i).2.2,max_eq_left (r.good.w i).1] at h
-    exact h
+            cheap := fun i =>
+              (AlmostLE.of_le ((within i).round_lift_le (p i) _ (gp i))).trans ?_
+            mom := fun i U => by
+              simpa only [X, mom_scale, weight i] using
+                r.mom_round s (X i) (within i) (p i) fine (by rtrop) U }⟩
+  rw [Flag.lift_scale _ _ _ (ws i).1, weight i]
+  apply AlmostLE.mul_left_nonneg _ (r.good.w i).1 (r.good.w i).2
+  unfold cost
+  rw [Flag.lift_add _ _ _ (by legal) (by legal), Flag.lift_mul _ _ _ (by legal),
+    ← Iso.lift_move _ _ r.H.rate, ← Iso.lift_move _ _ r.L.rate, ← Levy.cost, ← Levy.cost]
+  trop only [r.modL i]
 
 namespace Pan
 attribute [legal] legalY
@@ -288,7 +271,8 @@ theorem roll_sum (f : k.I → V.Sub → G.R) (lf : Legal f := by legal) :
 theorem count : G.res (hcard p.roll.I) / r.T = G.res (hcard k.I) * -G.res p.s.lo := by
   have s := p.s.sum_mass
   simp only [funext p.mass,p.hi,Scale.res_zero] at s
-  tally_cash only [p.roll_sum (fun _ _ => r.T⁻¹),s]
+  atom_sum
+  cash only [atomized% (p.roll_sum (fun _ _ => r.T⁻¹)), atomized% s] unfold [moderateRes]
 
 theorem sound : p.roll.Sound r.b r.T r.p r.F r.g r.H r.L where
   count := by trop only [p.count,p.low,r.good.count]
@@ -304,7 +288,8 @@ theorem sound : p.roll.Sound r.b r.T r.p r.F r.g r.H r.L where
     have := r.good.count
     focus_sum
     intro i
-    tally_trop +ring only [(p.cell_waste i U).mul_left (mq i)]
+    atom_sum
+    trop only [atomized% ((p.cell_waste i U).mul_left (mq i))]
 
 end Pan
 

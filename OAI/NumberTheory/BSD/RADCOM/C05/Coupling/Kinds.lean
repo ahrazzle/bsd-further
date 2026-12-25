@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
@@ -16,10 +17,6 @@ instance : FunLike Kinds ℕ Bool where
   coe := kind
   coe_injective := by rintro ⟨_⟩ ⟨_⟩ rfl; rfl
 
-@[ext]
-theorem ext {k l : Kinds} (h : ∀ i, k i = l i) : k = l :=
-  DFunLike.ext _ _ h
-
 variable (k : Kinds)
 
 /-- Axes of kind `c` within `s`. -/
@@ -29,12 +26,10 @@ def part (c : Bool) (s : Finset ℕ) : Finset ℕ := s.filter (fun i => k i = c)
 def Mono (c : Bool) (s : Finset ℕ) : Prop := ∀ ⦃i⦄, i ∈ s → k i = c
 
 /-- Widths block diagonal by kind; no support condition. -/
-abbrev Width (rw : Bool) (A : HMat ℕ) : Prop :=
-  A.Graded (fun _ => WallDom.field rw) k
+abbrev Width (rw : Bool) (A : HMat ℕ) : Prop := A.Graded (fun _ => WallDom.field rw) k
 
 /-- Rays rational nonzero and of a single kind. -/
-def Ray (v : QRow ℕ) : Prop :=
-  v ≠ 0 ∧ ∃ c, v.Graded (fun _ => qRat) (fun _ => c) k
+def Ray (v : QRow ℕ) : Prop := v ≠ 0 ∧ ∃ c, v.Graded (fun _ => qRat) (fun _ => c) k
 
 /-- Marker grades: rational symmetric and on `true` axes only. -/
 structure Mark (H : HMat ℕ) : Prop where
@@ -75,11 +70,12 @@ def axisSet (c : Bool) (n : ℕ) : Finset ℕ := (Finset.range n).image (p.axis 
 def axes (n : ℕ) : Finset ℕ := p.axisSet false n ∪ p.axisSet true n
 
 /-- Unreserved axes in pool. -/
-def work (pool : Set ℕ) : Set ℕ :=
-  {i ∈ pool | i ∉ p.pad ∧ ∀ c n, i ≠ p.axis c n}
+def work (pool : Set ℕ) : Set ℕ := {i ∈ pool | i ∉ p.pad ∧ ∀ c n, i ≠ p.axis c n}
 
-/-- All axes and padding in the pool. Distinct axes of correct kinds;
-padding false-kind and disjoint. Infinite supply of unreserved axes. -/
+/--
+All axes and padding in the pool. Distinct axes of correct kinds;
+padding false-kind and disjoint. Infinite supply of unreserved axes.
+-/
 structure Valid (k : Kinds) (pool : Set ℕ) : Prop where
   axis_mem (c n) : p.axis c n ∈ pool
   axis_injective (c) : Function.Injective (p.axis c)
@@ -90,18 +86,15 @@ structure Valid (k : Kinds) (pool : Set ℕ) : Prop where
   infinite (c : Bool) : {i ∈ p.work pool | k i = c}.Infinite
 
 /-- Coordinate projection onto a prefix of the axis sequence of one kind. -/
-def proj (c : Bool) (n : ℕ) : QMat (Fin n) ℕ :=
-  QMat.select (fun i => p.axis c i.1)
+def proj (c : Bool) (n : ℕ) : QMat (Fin n) ℕ := QMat.select (fun i => p.axis c i.1)
 
 /-- Pairing matrix, false rows and true columns. -/
 def pairing (n : ℕ) : QMat ℕ ℕ := (p.proj false n).adj * p.proj true n
 
 /-- Symmetric form from pairing (sum with transpose). -/
-def form (n : ℕ) : HMat ℕ :=
-  ⟨p.pairing n + (p.pairing n).adj, by simp [add_comm]⟩
+def form (n : ℕ) : HMat ℕ := ⟨p.pairing n + (p.pairing n).adj, by simp [add_comm]⟩
 
-theorem mat_form (n : ℕ) :
-    (p.form n).mat = p.pairing n + (p.pairing n).adj := rfl
+theorem mat_form (n : ℕ) : (p.form n).mat = p.pairing n + (p.pairing n).adj := rfl
 
 end Pairs
 

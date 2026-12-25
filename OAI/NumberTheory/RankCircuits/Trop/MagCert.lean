@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Trop.LinearCert
@@ -8,8 +9,8 @@ each literal is a weak or strict linear inequality *modulo its scale*.
 To certify inconsistency, we work modulo a judiciously chosen maximum scale →
 get extra scale bounds by positive combinations → include more weak rows →
 contradict every possibility for the scale attaining the maximum. Linearity
-of these steps suffices for small certificates. We use packed vectors again,
-this time encoding multiplicative identities.
+of these steps suffices for small certificates. Packed vectors encode the
+multiplicative identities.
 -/
 
 @[expose] public section
@@ -21,7 +22,7 @@ open OAI.NumberTheory.RankCircuits.Growth
 
 variable {K : Type*} [Field K]
 
--- To share coordinates with linear certificates, assign a default unit to zero.
+-- Give zero a default unit so the environment is defined at every index.
 def unitOf (x : K) : Kˣ := by
   classical
   exact if h : x = 0 then 1 else Units.mk0 x h

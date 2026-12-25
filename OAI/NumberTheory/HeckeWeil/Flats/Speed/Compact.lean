@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.Flats.Speed.RadixSpec
+public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Pop
+import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Pair
 
 /-!
 # Color pairing and compaction
@@ -11,43 +13,18 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Speed
 
 open scoped Classical
 
-/-- Count a mask. -/
-def pop {I : Type} (p : I → Prop) := Nat.card {i // p i}
-
 variable {I C α : Type} [Finite I]
-
-@[oom_hint] lemma pop_le (p : I → Prop) : pop p ≤ Nat.card I :=
-  Nat.card_le_card_of_injective _ Subtype.val_injective
-
-lemma pop_eq {I : Type} [Fintype I] (p : I → Prop) :
-    pop p = ∑ i, if p i then 1 else 0 := by
-  rw [pop, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  simp
-
-lemma pop_fin (n k : ℕ) (le : k ≤ n) : pop (fun i : Fin n => i.val < k) = k := by
-  let e : {i : Fin n // i.val < k} ≃ Fin k :=
-    ⟨fun i => ⟨_, i.2⟩, fun i => ⟨⟨i, by omega⟩, i.2⟩, fun _ => rfl, fun _ => rfl⟩
-  rw [pop, Nat.card_congr e, Nat.card_fin]
-
-@[wire_rule] lemma pop_gates :
-    Gates (@pop I) (4096 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))) := by
-  let := Fintype.ofFinite I
-  rw [funext pop_eq]
-  wire
-  oom
-
-variable [PairAPI]
 variable [Bus α] [Finite (Pin α)]
 
 section Color
 variable [Bus C] [Finite (Pin C)]
 
-def matchColor : (I → C) → (I → C) → Equiv.Perm I := (PairAPI.pair I C).choose
+@[no_expose] def matchColor : (I → C) → (I → C) → Equiv.Perm I := (Radix.color_pair I C).choose
 
 lemma matchColor_eq (a b : I → C)
     (h : ∀ z, pop (fun i => a i = z) = pop (fun i => b i = z)) (i : I) :
     b (matchColor a b i) = a i :=
-  (PairAPI.pair I C).choose_spec.1 a b h i
+  (Radix.color_pair I C).choose_spec.1 a b h i
 
 def scatterColor (a b : I → C) (x : I → α) : I → α :=
   fun i => x ((matchColor a b).symm i)
@@ -58,12 +35,12 @@ def gatherColor (a b : I → C) (x : I → α) : I → α :=
 @[wire_rule] lemma scatterColor_gates :
     Gates (fun p : (I → C) × (I → C) × (I → α) =>
       scatterColor p.1 p.2.1 p.2.2) (pairCost I C α) :=
-  ((PairAPI.pair I C).choose_spec.2 α).2
+  ((Radix.color_pair I C).choose_spec.2 α).2
 
 @[wire_rule] lemma gatherColor_gates :
     Gates (fun p : (I → C) × (I → C) × (I → α) =>
       gatherColor p.1 p.2.1 p.2.2) (pairCost I C α) :=
-  ((PairAPI.pair I C).choose_spec.2 α).1
+  ((Radix.color_pair I C).choose_spec.2 α).1
 
 end Color
 
@@ -104,7 +81,6 @@ def pack (p : I → Prop) (x : I → α) : Fin (Nat.card I) → α :=
 def unpack (p : I → Prop) (x : Fin (Nat.card I) → α) : I → α :=
   fun i => x (compact p i)
 
-omit [PairAPI] in
 private lemma prop_size : Nat.card Prop = 2 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_prop]
 

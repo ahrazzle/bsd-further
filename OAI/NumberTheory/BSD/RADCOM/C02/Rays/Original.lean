@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Composite
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Composite
 # Finding a sketch of any model lattice
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -14,13 +14,12 @@ open Witt Fan Filter Topology MeasureTheory Set Dusk CT
 namespace Strip
 
 /-- Negligible strip width in each mesh interval. -/
-def step (n : ℕ) : ℝ := ((Tape.n n : ℝ)^2)⁻¹
+def step (n : ℕ) : ℝ := ((Tape.n n : ℝ) ^ 2)⁻¹
 
 def rim {p : Nat.Primes} {n : ℕ} (m : Mesh p n) : Set ℝ :=
   Icc m.r (m.r + step n) ∪ Icc (m.nextR - step n) m.nextR
 
-def bad (p : Nat.Primes) (n : ℕ) : Set ℝ :=
-  dial p ∩ ⋃ m : Mesh p n, rim m
+def bad (p : Nat.Primes) (n : ℕ) : Set ℝ := dial p ∩ ⋃ m : Mesh p n, rim m
 
 /-- Error budget. -/
 def bill (p : Nat.Primes) (C : ℝ) (n : ℕ) (r : ℝ) : ℝ :=
@@ -137,7 +136,7 @@ lemma mesh_cell_piece [RowAPI]
       apply Witt.Rows.ker_of_nonpos
       intro _ hz; obtain ⟨_,_,rfl⟩ := List.mem_map.mp hz; exact le_rfl
 
-lemma sketch_exists [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI] [Density] [RealizeAPI]
+lemma sketch_exists [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI] [Density]
     (D : TPM.Deck E) {M : Tape.WeightPlan} (G : Digit p M) (a : G.Pos) : ∃ x, Sketch D a x := by
   obtain ⟨t,ht,V⟩ := a.valid
   let C := (t+1) * (p.val : ℝ)

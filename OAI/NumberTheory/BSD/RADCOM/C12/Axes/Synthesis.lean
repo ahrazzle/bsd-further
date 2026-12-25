@@ -1,59 +1,55 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Axes
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Embed
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Embed
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Semi
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 
+@[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C12.Axes
 open scoped Quaternion RealInnerProductSpace
-variable {T : Tower} {W : Coh} [W.Linear KB]
-  {a : ℕ} {Y : Tests T W.N} (H : Oven T W PUnit)
-  (D : Diary T W Y) (o : Fin a → D.L)
+open Eul
 
-/-- Horizontal realization using the fixed diary and frame, including
-oven evidence (kept baked horizontal diagrams). -/
+section
+variable
+  {T : Tower} {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
+  {a : ℕ} {desk : Desk T W}
+  (H : Oven T W PUnit)
+  (D : desk.Realization) (o : Fin a → D.L)
+
+/--
+Horizontal realization in the common space with the chosen frame, including
+oven evidence (kept baked horizontal diagrams).
+-/
 structure Exhibits (F : Pen T W.C) (v : ℕ → Fin a → ℍ) : Prop where
-  diag : D.Diagonal F
+  diag : desk.Diagonal F
   axis : ∀ i ∈ F.supp, color i = .E
   kept : H.Kept (fun _ => F)
   value : ∀ i ∈ F.supp, D.vec F i = eval o (v i)
 
-def spectrum : Spectrum T W a := ⟨Exhibits H D o⟩
+variable {F G : Pen T W.C} {v : ℕ → Fin a → ℍ}
 
-variable [D.Laws] {F G : Pen T W.C} {v : ℕ → Fin a → ℍ}
+variable [T.Laws] [Pen.Laws] [GramTheory]
 
 namespace Exhibits
 
 variable {H D o}
 
-lemma gram (hf : Exhibits H D o F v) (ho : Ortho o) :
-    F.gram Y.c W.d 0 = (Spectrum.matrix F.supp v).cov := by
-  apply HMat.ext
-  apply QMat.ext
-  intro i j
-  rw [← hf.diag.H]
-
-  rw [HMat.mat_cov, QMat.mul_apply_fintype]
-  by_cases hi : i ∈ F.supp
-  · by_cases hj : j ∈ F.supp
-    · simp [hf.value i hi, hf.value j hj, ho.eval_pair, hi,hj]
-    · simp [hf.diag.off hj, hj]
-  · simp [hf.diag.off hi, hi]
-
 variable [H.Laws]
 
 lemma iso (hf : Exhibits H D o F v) {f} (he : F.Iso G f)
     (hg : G.Family) (eq : G.supp = F.supp) : Exhibits H D o G v where
-  diag := hf.diag.iso he hg eq
+  diag := ((desk.transform_self hf.diag.based).iso he hg eq).diagonal hf.diag
   axis := eq.symm ▸ hf.axis
   kept := hf.kept.iso (fun _ => eq)
     (fun _ => by rw [hg.dom, hf.diag.family.dom, eq]) (fun _ => ⟨_,he⟩)
-  value i hi := by rw [hf.diag.vec_iso he hg eq, hf.value i (eq ▸ hi)]
+  value i hi := by
+    rw [D.clip_all ((desk.transform_self hf.diag.based).iso he hg eq) hf.diag eq,
+      hf.value i (eq ▸ hi)]
 
 lemma prod (hf : Exhibits H D o F v) (hg : Exhibits H D o G v)
     (hd : Disjoint F.supp G.supp) : Exhibits H D o (F.prod G) v where
@@ -63,17 +59,17 @@ lemma prod (hf : Exhibits H D o F v) (hg : Exhibits H D o G v)
     (fun _ => hg.diag.family.sound) hd
   value i hi := by
     rcases Finset.mem_union.mp hi with h | h
-    · rw [hf.diag.vec_prod_left hg.diag hd h, hf.value i h]
-    · rw [hf.diag.vec_prod_right hg.diag hd h, hg.value i h]
+    · rw [D.prod_left hf.diag hg.diag hd h, hf.value i h]
+    · rw [D.prod_right hf.diag hg.diag hd h, hg.value i h]
 
 omit [H.Laws] in
-lemma empty (hh : Hot Y H) (v) : Exhibits H D o (Y.c ∅) v where
-  diag := D.of_one hh.emp
+lemma empty (hh : Hot desk.Y H) (v) : Exhibits H D o (desk.Y.c ∅) v where
+  diag := desk.diagonal_one hh.emp
   axis := by simp [hh.emp.supp]
   kept := hh.kept .empty
   value := by simp [hh.emp.supp]
 
-lemma rich (hh : Hot Y H) (hor : ∀ v, Shows H D (fun _ => eval o v))
+lemma rich (hh : Hot desk.Y H) (hor : ∀ v, Shows H D (fun _ => eval o v))
     {s : Finset ℕ} (he : ∀ i ∈ s, color i = .E) (v) :
     ∃ F, Exhibits H D o F v ∧ F.supp = s := by
   induction s using Finset.induction with
@@ -86,64 +82,40 @@ lemma rich (hh : Hot Y H) (hor : ∀ v, Shows H D (fun _ => eval o v))
       ⟨d _, by simpa [s], k, by simpa [s] using vf .unit⟩
     exact ⟨_, hf.prod hg (by simpa [s]), by simp [s]⟩
 
-lemma of_one [T.Laws] [Pen.Laws] (hh : Hot Y H) (hf : F.IsOne) :
+lemma of_one (hh : Hot desk.Y H) (hf : F.IsOne) :
     Exhibits H D o F v := by
-  have d := (D.of_one hh.emp).family
-  have g := (D.of_one hf).family
+  have d := (desk.diagonal_one hh.emp).family
+  have g := (desk.diagonal_one hf).family
   obtain ⟨_, he, _⟩ := (hf.joint_right d.act d.linear).compare
     (hh.emp.joint_left g.act g.linear) d.lex g.lex d.fine.board g.fine.board
   exact (empty hh v).iso he g (by rw [hf.supp, hh.emp.supp])
 
+lemma joint {K : Pen T W.C} (hf : Exhibits H D o F v) (hg : Exhibits H D o G v)
+    (j : Pen.Joint K F G) (hk : K.Family) : Exhibits H D o K v := by
+  have f := hf.diag.family
+  have g := hg.diag.family
+  have p := hf.prod hg j.disjoint
+  obtain ⟨_, he, _⟩ := (f.product g j.disjoint).toJoint.compare j
+    p.diag.family.lex hk.lex f.fine.board g.fine.board
+  exact p.iso he hk j.supp
+
+lemma slice (hf : Exhibits H D o F v) {s} (sub : s ⊆ F.supp) :
+    Exhibits H D o (F.slice s 0) v := by
+  obtain ⟨d, h, k, f⟩ := hf
+  have m := desk.transform_slice d.based sub
+  exact ⟨m.diagonal d, fun i hi => h i (sub hi), k.slice,
+    fun i hi => (D.clip m d hi).trans (f i (sub hi))⟩
+
 end Exhibits
 
-lemma calibrated (ho : Ortho o) : (spectrum H D o).Calibrated Y.c :=
-  ⟨fun hf => Exhibits.gram hf ho⟩
-
-lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
-    (hh : Hot Y H) (ho : Ortho o) (hor : ∀ v, Shows H D (fun _ => eval o v)) :
-    (spectrum H D o).Laws where
-  family hf := (Exhibits.diag hf).family
-  axis hf := Exhibits.axis hf
-  rank hf _ hu :=
-    let d := Exhibits.diag hf
-    (d.family.r hu).trans d.rk
-  neutral hf := (Exhibits.diag hf).neutral
-  semi hf _ hu := by
-    rw [← Exhibits.gram hf ho]
-    exact (Exhibits.diag hf).semi_E (Exhibits.axis hf) hu
-  congr hf eq := by
-    obtain ⟨d,h,k,f⟩ := hf
-    exact ⟨d, h, k, fun i hi => by rw [f i hi, eq i hi]⟩
-  iso hf := Exhibits.iso hf
-  prod hf := Exhibits.prod hf
-  joint hf hg j hk := by
-    have f := (Exhibits.diag hf).family
-    have g := (Exhibits.diag hg).family
-    have p := Exhibits.prod hf hg j.disjoint
-    obtain ⟨_, he, _⟩ := (f.product g j.disjoint).toJoint.compare j
-      p.diag.family.lex hk.lex f.fine.board g.fine.board
-    exact p.iso he hk j.supp
-  slice hf sub := by
-    obtain ⟨d,h,k,f⟩ := hf
-    exact ⟨d.slice sub, fun i hi => h i (sub hi), k.slice,
-      fun i hi => (d.vec_slice sub hi).trans (f i (sub hi))⟩
-  ren {F v s e} hf he sub := by
-    obtain ⟨d,h,k,f⟩ := hf
-    have ce : ∀ i ∈ s, color (e i) = color i :=
-      fun i hi => (h _ (sub i hi)).trans (he i hi).symm
-    exact ⟨d.ren ce sub, he, k.ren ce,
-      fun i hi => (d.vec_ren ce sub hi).trans (f _ (sub i hi))⟩
-  of_one hf := Exhibits.of_one hh hf
-  exists_shows := Exhibits.rich hh hor
-
-lemma unary_gram {K : Pen T W.C} (d : D.Diagonal K)
+lemma unary_gram {K : Pen T W.C} (d : desk.Diagonal K)
     {x : ℕ} (hs : K.supp = {x}) (hk : D.L.H (D.vec K x) (D.vec K x) = 1) :
-    K.gram Y.c W.d 0 = HMat.diagId {x} := by
+    desk.hg K = HMat.diagId {x} := by
   apply HMat.ext
   apply QMat.ext
   intro i j
-  rw [← d.H, HMat.mat_diagId, QMat.diagId_apply]
-  have off (i) (h : i ≠ x) : D.vec K i = 0 := d.off (by simp [hs,h])
+  rw [← D.gram d, HMat.mat_diagId, QMat.diagId_apply]
+  have off (i) (h : i ≠ x) : D.vec K i = 0 := D.off d (by simp [hs, h])
   by_cases hi : i = x
   · subst i
     by_cases hj : j = x
@@ -151,44 +123,15 @@ lemma unary_gram {K : Pen T W.C} (d : D.Diagonal K)
     · simp [off j hj,Ne.symm hj]
   · simp [off i hi,hi]
 
-variable {Z : Type 1} [One Z] {s : Z → ℍ} {V : Oven T W Z}
+end
 
-lemma ground (hs : Span s) (ho : Ortho o)
-    (h : ∀ j, Shows V D (fun z => s z • o j)) :
-    (spectrum H D o).Ground H V s where
-  hor hf := Exhibits.kept hf
-  vert j x hx := by
-    obtain ⟨K,k,d,hk,vk⟩ := h j x hx
-    dsimp only at vk
-    refine ⟨K, k, fun z => (d z).family, hk, (d 1).rk, ?_, ?_⟩
-    · intro u hu
-      have semi := (d 1).semi_E (by simp [hk,hx]) hu
-      rw [unary_gram D (d 1) (hk 1) (by rw [vk, hs.one, one_smul, ho, ite_eq_left rfl]),
-        ← QMat.cov_unitCol, HMat.inner_cov, HMat.quad_unitCol] at semi
-      exact semi
-    · rintro F v y q ⟨df,c,_,vf⟩ hf hxy hv z
-      have hd : Disjoint (K z).supp F.supp := by simp [hk,hf,hxy]
-      have hy : y ∈ F.supp := by simp [hf]
-      rw [((d z).prod df hd).degree_sum (by simp [hk]) (by simp [hy]) (by rw [hx,c y hy]),
-        (d z).vec_prod_left df hd (by simp [hk]),
-        (d z).vec_prod_right df hd hy, vk, vf y hy, hv, eval_single, ← add_smul,
-        D.L.norm_smul, ho.norm, mul_one]
+variable {T : Tower} {W : Coh} [W.Linear KB] [W.Metric] [W.TensorCompat]
+variable {Y : Tests T W.N} {Z : Type 1}
 
-variable [W.Metric] [W.TensorCompat]
-
-omit [One Z] in
 lemma hot {V : Oven T W Z} (hy : Y.Good) (h : V.Heat (Y.push W.NIncl)) : Hot Y V where
   toHeat := h
   supp := hy.valid_c.supp
   sound hb := (hy.valid_c.fine hb).sound (fun _ _ => (Y.neutral ..).bundle)
   emp := hy.valid_c.emp
-
-public theorem synthesis [DiagonalTheory] [Pen.Laws] [Pen.FamilyService] :
-    Synthesis where
-  build _ _ _ _ hs _ hy _ _ _ _ hh hv st _ _ _ hc := by
-    obtain ⟨d,hD⟩ := DiagonalTheory.diary hy
-    obtain ⟨o,ho,hor,vert⟩ := realized_frame d (hot hy hh) (hot hy hv) st hs hc
-    exact ⟨_, laws _ d o (hot hy hh) ho hor,
-      calibrated _ d o ho, ground _ d o hs ho vert⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.Axes

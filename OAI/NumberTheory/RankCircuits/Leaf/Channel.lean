@@ -26,38 +26,31 @@ variable {P Q A B : Type}
 
 namespace Channel
 
-def delta [Finite A] (X : P → A) : Channel P :=
-  ⟨A, fun p => Prob.point (X p)⟩
+def delta [Finite A] (X : P → A) : Channel P := ⟨A, fun p => Prob.point (X p)⟩
 
-def pull (K : Channel P) (S : Q → P) : Channel Q :=
-  ⟨K.Out, fun q => K.k (S q)⟩
+def pull (K : Channel P) (S : Q → P) : Channel Q := ⟨K.Out, fun q => K.k (S q)⟩
 
-def prod (K L : Channel P) : Channel P :=
-  ⟨K.Out × L.Out, fun p => (K.k p).prod (L.k p)⟩
+def prod (K L : Channel P) : Channel P := ⟨K.Out × L.Out, fun p => (K.k p).prod (L.k p)⟩
 
 end Channel
 
 /-- Input-averaged total variation. -/
-def TV [Finite P] [Nonempty P] (K L : P → Prob A) : ℝ :=
-  (unif P).avg fun p => (K p).tv (L p)
+def TV [Finite P] [Nonempty P] (K L : P → Prob A) : ℝ := (unif P).avg fun p => (K p).tv (L p)
 
 namespace Prob
 variable (p q : Prob A)
 
-theorem tv_le {c : ℝ} (h : ∀ s, p.event s - q.event s ≤ c) :
-    p.tv q ≤ c :=
-  h _
+theorem tv_le {c : ℝ} (h : ∀ s, p.event s - q.event s ≤ c) : p.tv q ≤ c := h _
 
-theorem tv_le_one : p.tv q ≤ 1 :=
-  (sub_le_self _ (q.event_nonneg _)).trans (p.event_le_one _)
+theorem tv_le_one : p.tv q ≤ 1 := (sub_le_self _ (q.event_nonneg _)).trans (p.event_le_one _)
 
-@[simp] theorem tv_self : p.tv p = 0 := sub_self _
+@[simp]
+theorem tv_self : p.tv p = 0 := sub_self _
 
 variable [Finite A]
 
 /-- Total variation controls performance of any [0,1]-valued test. -/
-theorem test {f : A → ℝ} (h : ∀ x, f x ∈ Set.Icc 0 1) :
-    p.avg f - q.avg f ≤ p.tv q := by
+theorem test {f : A → ℝ} (h : ∀ x, f x ∈ Set.Icc 0 1) : p.avg f - q.avg f ≤ p.tv q := by
   let := Fintype.ofFinite A
   unfold tv event
   simp only [avg_eq_sum, ← Finset.sum_sub_distrib]
@@ -93,24 +86,23 @@ theorem tv_comm : p.tv q = q.tv p := by
   have aux (p q : Prob A) : p.tv q ≤ q.tv p := by
     apply tv_le
     intro s
-    have := q.event_le p (fun x => ¬s x)
+    have := q.event_le p (fun x => ¬ s x)
     rwa [event_not, event_not, sub_sub_sub_cancel_left] at this
   exact le_antisymm (aux p q) (aux q p)
 
 theorem tv_map (f : A → B) : (p.map f).tv (q.map f) ≤ p.tv q :=
   tv_le _ _ fun s => p.event_le q (fun x => s (f x))
 
-theorem tv_equiv [Finite B] (e : A ≃ B) :
-    (p.map e).tv (q.map e) = p.tv q := by
+theorem tv_equiv [Finite B] (e : A ≃ B) : (p.map e).tv (q.map e) = p.tv q := by
   apply le_antisymm (tv_map ..)
   simpa using tv_map (p.map e) (q.map e) e.symm
 
 omit [Finite A] in
-theorem event_prod (r : Prob B) (s : A × B → Prop) :
-    (p.prod r).event s = p.avg (fun x => r.event (fun y => s (x,y))) := rfl
+theorem event_prod (r : Prob B) (s : A × B → Prop)
+    : (p.prod r).event s = p.avg (fun x => r.event (fun y => s (x, y))) :=
+  rfl
 
-theorem tv_prod [Finite B] (r t : Prob B) :
-    (p.prod r).tv (q.prod t) ≤ p.tv q + r.tv t := by
+theorem tv_prod [Finite B] (r t : Prob B) : (p.prod r).tv (q.prod t) ≤ p.tv q + r.tv t := by
   apply tv_le
   intro s
   rw [← sub_add_sub_cancel _ ((q.prod r).event s), event_prod, event_prod, event_prod]
@@ -119,25 +111,26 @@ theorem tv_prod [Finite B] (r t : Prob B) :
   exact q.avg_le fun x => r.event_le t _
 
 /-- TV bound by likelihood-ratio defect on a good set plus failure probability. -/
-theorem tv_le_bad (bad : A → Prop) {ε : ℝ} (hε : 0 ≤ ε)
-    (hg : ∀ x, ¬bad x → (1-ε)*p.mass x ≤ q.mass x) :
-    p.tv q ≤ ε + p.event bad := by
+theorem tv_le_bad
+    (bad : A → Prop) {ε : ℝ} (hε : 0 ≤ ε) (hg : ∀ x, ¬ bad x → (1 - ε) * p.mass x ≤ q.mass x)
+    : p.tv q ≤ ε + p.event bad := by
   apply tv_le
   intro s
   let := Fintype.ofFinite A
-  calc p.event s - q.event s ≤ p.avg (fun x => ε + if bad x then 1 else 0) := by
-        unfold event
-        rw [avg_eq_sum, avg_eq_sum, avg_eq_sum, ← Finset.sum_sub_distrib]
-        apply Finset.sum_le_sum
-        intro x _
-        rw [← sub_mul, mul_add]
-        have := mul_nonneg (p.mass_nonneg x) hε
-        by_cases hb : bad x
-        · rw [ite_eq_left hb]
-          split <;> linarith [p.mass_nonneg x, q.mass_nonneg x]
-        · rw [ite_eq_right hb]
-          split <;> linarith [hg x hb]
-       _ = _ := by rw [avg_add, avg_const, event]
+  calc
+    p.event s - q.event s ≤ p.avg (fun x => ε + if bad x then 1 else 0) := by
+      unfold event
+      rw [avg_eq_sum, avg_eq_sum, avg_eq_sum, ← Finset.sum_sub_distrib]
+      apply Finset.sum_le_sum
+      intro x _
+      rw [← sub_mul, mul_add]
+      have := mul_nonneg (p.mass_nonneg x) hε
+      by_cases hb : bad x
+      · rw [ite_eq_left hb]
+        split <;> linarith [p.mass_nonneg x, q.mass_nonneg x]
+      · rw [ite_eq_right hb]
+        split <;> linarith [hg x hb]
+    _ = _ := by rw [avg_add, avg_const, event]
 
 end Prob
 
@@ -156,8 +149,8 @@ theorem TV_triangle (R : P → Prob A) : TV K R ≤ TV K L + TV L R := by
   rw [← Prob.avg_add]
   exact (unif P).avg_mono fun _ => Prob.tv_triangle ..
 
-theorem TV_map (f : P → A → B) :
-    TV (fun p => (K p).map (f p)) (fun p => (L p).map (f p)) ≤ TV K L :=
+theorem TV_map (f : P → A → B)
+    : TV (fun p => (K p).map (f p)) (fun p => (L p).map (f p)) ≤ TV K L :=
   (unif P).avg_mono fun _ => Prob.tv_map ..
 
 end

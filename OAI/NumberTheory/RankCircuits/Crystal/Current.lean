@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Effect
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Effect
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Crystal
 open EC
-
 
 namespace Sheet
 variable {s : Sheet} [Clean s] [Full s]

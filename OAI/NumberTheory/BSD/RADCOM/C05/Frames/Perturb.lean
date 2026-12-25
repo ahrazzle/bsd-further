@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Compass
 @[expose] public section
 noncomputable section
 
-open Filter
 open scoped RealInnerProductSpace Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
@@ -18,22 +17,11 @@ universe u v w
 open Room Arena.Valid
 open scoped Fast Matrix Matrix.Norms.Frobenius Gauss.SignMetric MatMeasure
 
-/-- Perturbation parameters and law, indexed by the dial's natural parameter.
-Dimension m=n^16. The law's PSD support isn't needed in the finite estimate;
-rather it ensures that the flatness loss term is small on average in the application. -/
-structure Dial where
-  n : ℕ
-  pos : 0 < n
-  δ : ℝ
-  nn : 0 ≤ δ
-  law : Noise n δ
-
 namespace Dial
 
 variable (d : Dial)
 
 abbrev m := d.n ^ 16
-abbrev μ := d.law.μ
 def s := 1 / (d.n : ℝ)^14
 def τ := d.m / (d.n : ℝ)
 
@@ -54,7 +42,7 @@ theorem ms : d.m * d.s = (d.n : ℝ)^2 := by
 theorem drop_avg {k : ℕ}
     {t : ℝ} (ht : 0 < t) (hkt : k * t = d.s)
     (q : Sign d.m) {f g : Mat d.m → ℝ} {M : ℝ}
-    (fc : Continuous f) (fb : ∀ X, |f X| ≤ M)
+    (fc : Pleasant f) (fb : ∀ X, |f X| ≤ M)
     (gp : Pleasant g) (gn : ∀ X, 0 ≤ g X)
     (eq : ∀ X, t * f X = g X - g (X + t • dir q)) :
     avg d.μ f ≤ d.m * avg d.μ g / d.n^2 + d.δ * M := by
@@ -64,7 +52,7 @@ theorem drop_avg {k : ℕ}
     have b : ‖(j * t) • dir q‖ ≤ d.s := by
       rw [norm_smul, Real.norm_of_nonneg (by positivity), dir_norm d.mp, mul_one, ← hkt]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hj.le) ht.le
-    have h := d.law.shift ((dir_symm q).smul _) b fc fb
+    have h := d.shift ((dir_symm q).smul _) b fc fb
     calc
       _ ≤ t * avg d.μ (fun X => f (X + (j * t) • dir q)) :=
         mul_le_mul_of_nonneg_left (by linarith [(abs_le.mp h).1]) ht.le
@@ -156,8 +144,6 @@ variable [A.Valid]
 
 theorem good : A.good (d.base p) := good_smul d.np.le p.good_K
 
-@[fun_prop] theorem cont_f : Continuous (d.f p C) :=
-  (A.cont_p _).comp C.continuous_of_finiteDimensional
 @[fun_prop] theorem ple_f : Pleasant (d.f p C) := by unfold f; fun_prop
 theorem norm_f (X) : ‖d.f p C X‖ = ‖C X‖ := norm_p ..
 
@@ -169,8 +155,6 @@ theorem dist_f {t : ℝ} (ht : 0 ≤ t) (X Z) :
   apply (dist_p ..).trans_eq
   rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht]
 
-@[fun_prop] theorem cont_Y : Continuous (d.Y p C) :=
-  (A.lip_Y _ (d.good p)).continuous.comp (d.cont_f p C)
 @[fun_prop] theorem ple_Y : Pleasant (d.Y p C) :=
   (Pleasant.of_lipschitz (A.lip_Y _ (d.good p))).comp (d.ple_f p C)
 
@@ -252,11 +236,6 @@ theorem drop_formula (t q X) :
         (d.Y p C (X + t • dir q) ⬝ d.f p C (dir q) -
          d.Y p C X ⬝ d.f p C (dir q)) / t := rfl
 
-theorem cont_drop (t q) : Continuous (d.drop p C t q) := by
-  show Continuous (fun X => d.drop p C t q X)
-  simp only [drop_formula]
-  fun_prop
-
 @[fun_prop] theorem ple_drop (t) :
     Pleasant (fun z : Sign d.m × Mat d.m => d.drop p C t z.1 z.2) := by
   simp only [drop_formula]; fun_prop
@@ -268,7 +247,8 @@ theorem drop_le {k : ℕ} {t} (ht : 0 < t) (hkt : k * t = d.s) (q) :
     avg d.μ (d.drop p C t q) ≤
       d.m * avg d.μ (fun X => d.H p C X (dir q)) / d.n ^ 2 +
         d.δ * (2 * ‖C (dir q)‖ ^ 2) := by
-  refine d.drop_avg ht hkt q (d.cont_drop p C t q) ?_ (by fun_prop) (fun X => d.H_nn ..) ?_
+  refine d.drop_avg ht hkt q ((d.ple_drop p C t).comp
+    (f := fun X : Mat d.m => (q, X)) (by fun_prop)) ?_ (by fun_prop) (fun X => d.H_nn ..) ?_
   · intro X
     rw [abs_of_nonneg (d.drop_nn p C ht ..), ← d.norm_f p C]
     exact (A.drop_bounds _ (d.good p) ht _ _ _ (d.dist_f p C ht.le X (dir q))).2
@@ -303,7 +283,7 @@ theorem sign_avg_ale (u : Line) {f g : ℕ → Sign d.m → ℝ}
   have hs : (∑ q, u.g (fun n => f n q)) ≤ᵢ (∑ q, u.g (fun n => g n q)) :=
     Line.sum_ale fun _ _ => h _
   simp only [signLaw, uniform_avg_eq, smul_eq_mul]
-  gtrop +ring u [hs, (Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := Sign d.m)),
+  gtrop u [hs, (Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := Sign d.m)),
     (u.c (Fintype.card (Sign d.m)))⁻¹ *
       ((∑ q, u.g (fun n => f n q)) - (∑ q, u.g (fun n => g n q)))]
 
@@ -357,7 +337,7 @@ theorem perturb (u : Line) (hc : p.Compatible C) {ε : ℝ} (he : 0 < ε) :
       u.g (fun n => (p.grade (h' n)).hatOff / 2 + σ n ^ 2) ≤ᵢ
         u.g (fun _ => d.bound p C (p.slope ^ 2)) := by
     have hsq : (u.c d.n * u.g σ)^2 ≤ᵢ (u.g distX)^2 := by
-      gtrop +ring u [hpick,hb,d.np,hsl,hs',
+      gtrop u [hpick,hb,d.np,hsl,hs',
         fun n => (d.n * σ n - distX n) * (d.n * σ n + distX n)]
     have inv : (u.c d.n ^ 2)⁻¹ ≼ 1 := by gtrop u [d.np]
     have hle := hsq.mul_left_nonneg (inv_nonneg_of_nonneg (sq_nonneg _)) inv

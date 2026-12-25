@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Numbers
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Play.Numbers
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} [Deep G] {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 open Gain
@@ -15,15 +15,15 @@ def peel (b x : ℝˢ) := max 0 (x-|b|/2) + min 0 (x+|b|/2)
 def peeling (G : Scale) (b : ℝˢ) : Curve G where
   run := peel b
   mono := by intro x y h; unfold peel; gcongr
-  mod := by intros; unfold peel; trop +ring
+  mod := by intros; unfold peel; trop
   legal := by unfold peel; legal
 
 omit [Deep G] in
 theorem peel_soft {p : G.R} (b) : (peeling G b).Gentle p 1 := by
   unfold peeling peel; constructor
-  · intros; dsimp; trop +ring
+  · intros; dsimp; trop
   · trop
-  · dsimp; trop +ring
+  · dsimp; trop
 
 theorem peel_square {b x : ℝˢ} (n : 0 ≤ b) (h : b ≤ |x|) :
     x^2 ≤ 4 * peel b x ^ 2 := by unfold peel; xtrop
@@ -43,13 +43,12 @@ theorem burn_beam {p : G.R} {F : Bay E p} {X Y} (e : F.Beam X Y) (b) :
   have : (peeling G b).flip = peeling G b := by
     unfold peeling Curve.flip
     congr 1
-    funext; dsimp [peel]; trop +ring
+    funext; dsimp [peel]; trop
   rwa [this] at h
 
 @[scoped trop_unfold] abbrev warm := Q 501000000
 @[scoped trop_unfold] abbrev wGoal (G : Scale) := G.res (Q 500000000)
 
-open Classical in
 @[internal] def markMore (r : Reads) (u : Pairing) : Reads := ★(insert u r)
 
 namespace Deck

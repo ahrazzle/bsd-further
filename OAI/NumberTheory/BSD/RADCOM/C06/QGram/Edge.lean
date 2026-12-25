@@ -8,10 +8,12 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Color
 namespace OAI.NumberTheory.BSD.RADCOM.Eul
 open scoped Quaternion
 
-/-- A request for a quaternionic test: tail a, head b, unit label q.
+/--
+A request for a quaternionic test: tail a, head b, unit label q.
 The colors of a and b may be the same or different.
 -/
-@[ext] structure Edge where
+@[ext]
+structure Edge where
   a : ℕ
   b : ℕ
   q : ℍ
@@ -42,8 +44,10 @@ def rev : Edge := ⟨e.b, e.a, star e.q, e.ne.symm, by rw [norm_star, e.unit]⟩
 @[simp] lemma rev_q : e.rev.q = star e.q := rfl
 @[simp] lemma rev_supp : e.rev.supp = e.supp := by ext; simp [supp, or_comm]
 
-/-- `f` is one of the two possible readings of `e`. This allows us not to insist
-that the test at `rev e` is identified in any way with the test at `e`. -/
+/--
+`f` is one of the two possible readings of `e`. This allows us not to insist
+that the test at `rev e` is identified in any way with the test at `e`.
+-/
 def Reads (e f : Edge) : Prop := f = e ∨ f = e.rev
 
 lemma reads_self : e.Reads e := .inl rfl

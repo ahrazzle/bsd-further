@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Active
 
@@ -29,26 +30,30 @@ lemma Face.join {α : Type*} [Finite α] {x : H.Pt i} {B : H.Shapes i}
       simpa only [iSup_insert, sup_left_comm (B _), sup_idem] using (hd a).sup ih
   simpa using h Set.univ
 
-private def tweak (d : Slots) (a b : d) : d.GLQ where
+def tweak (d : Slots) (a b : d) : d.GLQ where
   toFun x c := if c = a then x c + x b else x c
   map_add' x y := by
-    funext c; simp only [Pi.add_apply]
+    funext c
+    simp only [Pi.add_apply]
     split <;> ring
   map_smul' s x := by
-    funext c; simp only [Pi.smul_apply, RingHom.id_apply]
+    funext c
+    simp only [Pi.smul_apply, RingHom.id_apply]
     split <;> simp [mul_add]
   invFun x c := if c = a then (if b = a then x c / 2 else x c - x b) else x c
   left_inv x := by
     funext c
     by_cases h : c = a
-    · subst c; by_cases g : b = a
+    · subst c
+      by_cases g : b = a
       · subst b; simp
       simp [g]
     simp [h]
   right_inv x := by
     funext c
     by_cases h : c = a
-    · subst c; by_cases g : b = a
+    · subst c
+      by_cases g : b = a
       · subst b; simp
       simp [g]
     simp [h]
@@ -56,8 +61,7 @@ private def tweak (d : Slots) (a b : d) : d.GLQ where
 section
 variable {U : Type*} [AddCommGroup U] [Module ℚ U]
 
-private def inject (d : Slots) (a : d) :
-    (i → U) →ₗ[ℚ] (d.prod i → U) where
+private def inject (d : Slots) (a : d) : (i → U) →ₗ[ℚ] (d.prod i → U) where
   toFun v p := if p.1 = a then v p.2 else 0
   map_add' x y := by
     funext p
@@ -78,8 +82,7 @@ private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
     φ (if c = a then _ else _)
   split <;> simp
 
-private def compTweak (a b : d) :=
-  expand U (extendGL d i (tweak d a b)).toLinearMap
+private def compTweak (a b : d) := expand U (extendGL d i (tweak d a b)).toLinearMap
 
 private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
     ∃ B, rack d (i := i) B =

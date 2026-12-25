@@ -16,7 +16,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open C11EC AG AG.Space
 
-@[ext] structure Twist where
+@[ext]
+structure Twist where
   L : Line M
   deg : ℤ
   isTwist : IsTwist L deg
@@ -24,32 +25,26 @@ open C11EC AG AG.Space
 namespace Twist
 
 instance : Zero Twist := ⟨⟨0, 0, .zero⟩⟩
-instance : Add Twist :=
-  ⟨fun H G ↦ ⟨H.L+G.L, H.deg+G.deg, H.isTwist.add G.isTwist⟩⟩
-instance : Neg Twist :=
-  ⟨fun H ↦ ⟨-H.L, -H.deg, H.isTwist.neg⟩⟩
-instance : Sub Twist :=
-  ⟨fun H G ↦ ⟨H.L-G.L, H.deg-G.deg, H.isTwist.sub G.isTwist⟩⟩
-instance : SMul ℕ Twist :=
-  ⟨fun n H ↦ ⟨n • H.L, n • H.deg, H.isTwist.nsmul n⟩⟩
-instance : SMul ℤ Twist :=
-  ⟨fun n H ↦ ⟨n • H.L, n • H.deg, H.isTwist.zsmul n⟩⟩
+instance : Add Twist := ⟨fun H G ↦ ⟨H.L + G.L, H.deg + G.deg, H.isTwist.add G.isTwist⟩⟩
+instance : Neg Twist := ⟨fun H ↦ ⟨-H.L, -H.deg, H.isTwist.neg⟩⟩
+instance : Sub Twist := ⟨fun H G ↦ ⟨H.L - G.L, H.deg - G.deg, H.isTwist.sub G.isTwist⟩⟩
+instance : SMul ℕ Twist := ⟨fun n H ↦ ⟨n • H.L, n • H.deg, H.isTwist.nsmul n⟩⟩
+instance : SMul ℤ Twist := ⟨fun n H ↦ ⟨n • H.L, n • H.deg, H.isTwist.zsmul n⟩⟩
 
-instance : AddCommGroup Twist := fast_instance%
-  Function.Injective.addCommGroup (fun H : Twist ↦ (H.L,H.deg))
-    (fun _ _ h ↦ Twist.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
-    rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+instance : AddCommGroup Twist :=
+  fast_instance%
+    Function.Injective.addCommGroup (fun H : Twist ↦ (H.L,H.deg))
+      (fun _ _ h ↦ Twist.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
+      rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 variable (H G : Twist)
 
 @[simp] lemma deg_zero : (0 : Twist).deg = 0 := rfl
 @[simp] lemma deg_add : (H + G).deg = H.deg + G.deg := rfl
-@[simp] lemma deg_neg : (-H).deg = -H.deg := rfl
 @[simp] lemma deg_sub : (H - G).deg = H.deg - G.deg := rfl
 
 @[simp] lemma L_zero : (0 : Twist).L = 0 := rfl
 @[simp] lemma L_add : (H + G).L = H.L + G.L := rfl
-@[simp] lemma L_neg : (-H).L = -H.L := rfl
 @[simp] lemma L_sub : (H - G).L = H.L - G.L := rfl
 
 instance : Countable Twist := by
@@ -59,8 +54,7 @@ instance : Countable Twist := by
   apply Function.Injective.countable (f := f)
   exact fun _ _ e ↦ Twist.ext (congrArg (fun p ↦ p.1.val) e) (congrArg Prod.snd e)
 
-def std (d : ℤ) : Twist :=
-  ⟨d • theta, d, by simpa using isTwist_theta.zsmul d⟩
+def std (d : ℤ) : Twist := ⟨d • theta, d, by simpa using isTwist_theta.zsmul d⟩
 
 @[simp] lemma deg_std (d) : (std d).deg = d := rfl
 
@@ -68,8 +62,7 @@ def divisor (D : Finset Γ) : Twist := ⟨divL D, D.card, isTwist_divL D⟩
 
 @[simp] lemma deg_divisor (D) : (divisor D).deg = D.card := rfl
 
-def along (b : Γ) (n : ℤ) : Twist :=
-  ⟨_, _, H.isTwist.pull_stepM b n⟩
+def along (b : Γ) (n : ℤ) : Twist := ⟨_, _, H.isTwist.pull_stepM b n⟩
 
 @[simp] lemma deg_along (b n) : (H.along b n).deg = H.deg * n^2 := rfl
 

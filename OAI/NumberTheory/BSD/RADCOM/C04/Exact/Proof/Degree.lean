@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Rates
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
+public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Defs
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 
 /-!
 # From kernel rigidity to slot rigidity
@@ -21,8 +21,8 @@ lemma WeakRF.defect_rel (f : F.WeakRF P) (g : G.WeakRF P) (B w) :
   unfold defect
   linear_combination Coh.deg_evalKer_prop f g B w
 
-lemma sd_of_kd [SlotAffine] : W.SD P := by
-  intro F G f g i
+lemma sd_of_kd (f : F.IsRF P) (g : G.IsRF P) (i : SlotV) :
+    W.d (F.obj i) * G.ρ = W.d (G.obj i) * F.ρ := by
   cases i with
   | tape w =>
     change W.d (F.T _) * _ = W.d (G.T _) * _

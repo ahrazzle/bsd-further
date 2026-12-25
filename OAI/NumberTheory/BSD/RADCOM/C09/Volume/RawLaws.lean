@@ -20,7 +20,6 @@ and length of an opposite domain in the section setting.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Classical
 
@@ -32,8 +31,7 @@ variable {ι κ : Type} {G : QGroup} {a : ℕ}
 def fins (G : QGroup) (p : ι → Packet) (i : ι) : Profile G := (star (p i)).profile G
 
 /-- Base shift, effective to actual widths with an augmentation. -/
-def paid (B : Edges ι Packet) (p : ι → Packet) : ι → ℝ :=
-  B.fee + fun i => (p i).comass
+def paid (B : Edges ι Packet) (p : ι → Packet) : ι → ℝ := B.fee + fun i => (p i).comass
 
 @[simp] lemma fins_zero : fins G (0 : ι → Packet) = 0 := by funext; simp [fins]
 
@@ -73,8 +71,10 @@ variable (S : Sky G a)
 def irisLen [Finite ι] (E : Edges ι (Profile G)) (q : ι → Profile G) (w : ι → ℝ) :=
   S.raw E (w - fun i => (q i).mass)
 
-/-- Augmented volume at probe width t (actual widths). Argument q is
-the list of profiles from probe, so capacity on the opposite domain. -/
+/--
+Augmented volume at probe width t (actual widths). Argument q is
+the list of profiles from probe, so capacity on the opposite domain.
+-/
 def iris [Finite ι] (E : Edges ι (Profile G)) (q : ι → Profile G) (w : ι → ℝ) (t : ℝ) :=
   S.raw (E.aug (fun i => (q i).rev)) (vaug w t)
 
@@ -112,21 +112,17 @@ variable (S : Sky G a)
 
 /-- Internal comparison at actual widths. -/
 def InternalRaw : Prop :=
-  ∀ {ι κ : Type} [Finite ι] [Finite κ]
-    {E : Edges (ι ⊕ κ) (Profile G)} {F : Edges ι (Profile G)}
-    {q : ι ⊕ κ → Profile G}
-    (_ : E.Lsc) (_ : F.Lsc) (_ : ∀ i, S.regular (q i))
-    (w : ι ⊕ κ → ℝ) {u : ι → ℝ} (_ : 0 ≤ u)
-    {s t : ℝ} (_ : 0 ≤ s) (_ : s ≤ t),
+  ∀ {ι κ : Type} [Finite ι] [Finite κ] {E : Edges (ι ⊕ κ) (Profile G)} {F : Edges ι (Profile G)}
+      {q : ι ⊕ κ → Profile G} (_ : E.Lsc) (_ : F.Lsc) (_ : ∀ i, S.regular (q i)) (w : ι ⊕ κ → ℝ)
+      {u : ι → ℝ} (_ : 0 ≤ u) {s t : ℝ} (_ : 0 ≤ s) (_ : s ≤ t),
     let E' := E + F.block 0 0
     let w' := w - Sum.elim u 0
-    S.iris E q w t - S.iris E' q w' t ≤
-      (t-s) * (S.irisLen E q w - S.irisLen E' q w') +
-      budget (w ∘ Sum.inl) * S.iris (E.submatrix Sum.inr) (q ∘ Sum.inr) (w ∘ Sum.inr) s
+    S.iris E q w t - S.iris E' q w' t
+      ≤ (t - s) * (S.irisLen E q w - S.irisLen E' q w')
+        + budget (w ∘ Sum.inl) * S.iris (E.submatrix Sum.inr) (q ∘ Sum.inr) (w ∘ Sum.inr) s
 
 variable [Fintype ι] [Fintype κ]
-variable (B : Edges (ι ⊕ κ) Packet) (A : Edges ι Packet)
-  (p : ι ⊕ κ → Packet) (k : ι ⊕ κ → ℝ)
+variable (B : Edges (ι ⊕ κ) Packet) (A : Edges ι Packet) (p : ι ⊕ κ → Packet) (k : ι ⊕ κ → ℝ)
 
 private lemma sub_paid (d : ι → ℝ) :
     k + paid B p - Sum.elim (d - A.fee) 0 =
@@ -186,17 +182,16 @@ end Sky
 namespace Sky
 variable (S : Sky G a)
 
-def irisInc [Finite ι] (E : Edges ι (Profile G)) (w : ι → ℝ)
-    (s t : ℝ) (q : ι → Profile G) := S.iris E q w t - S.iris E q w s
+def irisInc [Finite ι] (E : Edges ι (Profile G)) (w : ι → ℝ) (s t : ℝ) (q : ι → Profile G) :=
+  S.iris E q w t - S.iris E q w s
 
 /-- Increment comparison at actual widths. -/
 def SplitRaw : Prop :=
-  ∀ {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (_ : E.Lsc) (w)
-    {s t : ℝ} (_ : s ≤ t) {p q r : ι → Profile G}
-    (_ : ∀ i, S.regular (p i)) (_ : ∀ i, S.regular (q i)) (_ : ∀ i, S.regular (r i))
-    (_ : p ≤ q) (_ : p ≤ r),
-    S.irisInc E w s t q + S.irisInc E w s t r ≤
-      S.irisInc E w s t p + (t-s) * S.irisLen E (q ⊔ r) w
+  ∀ {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (_ : E.Lsc) (w) {s t : ℝ} (_ : s ≤ t)
+      {p q r : ι → Profile G} (_ : ∀ i, S.regular (p i)) (_ : ∀ i, S.regular (q i))
+      (_ : ∀ i, S.regular (r i)) (_ : p ≤ q) (_ : p ≤ r),
+    S.irisInc E w s t q + S.irisInc E w s t r
+      ≤ S.irisInc E w s t p + (t - s) * S.irisLen E (q ⊔ r) w
 
 variable [S.Basic] [Fintype ι]
 
@@ -268,38 +263,38 @@ end Sky
 
 structure IsTest (P Q : ι → Profile G) : Prop where
   below (i : ι) : (Q i).CompactlyBelow (P i)
-  lsc (i : ι) : (Q i).Lsc
 
 lemma exists_tests (P : ι → Profile G) (hp : ∀ i, (P i).Lsc) :
     ∃ Q : ℕ → ι → Profile G, (∀ n, IsTest P (Q n)) ∧
       Tendsto (fun n i => (Q n i).mass) atTop (𝓝 (fun i => (P i).mass)) := by
   choose s hs using fun i => (hp i).exhaust
-  refine ⟨fun n i => s i n, fun n => ⟨fun i => (hs i).below n, fun i => (hs i).lsc n⟩, ?_⟩
+  refine ⟨fun n i => s i n, fun n => ⟨fun i => (hs i).below n⟩, ?_⟩
   exact tendsto_pi_nhds.mpr fun i => Profile.continuous_mass.continuousAt.tendsto.comp (hs i).tendsto
 
 /-- Incoming list at a surviving vertex from a removed vertex `x`. -/
-def Edges.out {M : Type} [AddCommMonoid M] [StarAddMonoid M]
-    (E : Edges ι M) (x : ι) (i : {j // j ≠ x}) := E x i
+def Edges.out
+    {M : Type} [AddCommMonoid M] [StarAddMonoid M] (E : Edges ι M) (x : ι) (i : {j // j ≠ x}) :=
+  E x i
 
 namespace Sky
 
 variable (S : Sky G a)
 
-/-- Remove a vertex and charge a vector of incoming slot masses to the
-surviving vertices (all in actual widths). -/
-def ghost [Finite ι] (E : Edges ι (Profile G)) (w : ι → ℝ)
-    (x : ι) (m : {i // i ≠ x} → ℝ) :=
+/--
+Remove a vertex and charge a vector of incoming slot masses to the
+surviving vertices (all in actual widths).
+-/
+def ghost [Finite ι] (E : Edges ι (Profile G)) (w : ι → ℝ) (x : ι) (m : {i // i ≠ x} → ℝ) :=
   S.raw (E.erase x) (verase w x - m)
 
 /-- Two projections, tested with inner profiles. -/
 def TwoRaw : Prop :=
-  ∀ {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (_ : E.Lsc) (w)
-    {x z : ι} (_ : x ≠ z) {P Q} (_ : IsTest (E.out x) P) (_ : IsTest (E.out z) Q)
-    {s t : ℝ} (_ : 0 ≤ s) (_ : 0 ≤ t),
-  S.raw E w - S.raw E (w - atOne x s) ≤
-    t * (S.ghost E w z (fun i => (Q i).mass)
-      - S.ghost E (w - atOne x s) z (fun i => (Q i).mass)) +
-    s * S.ghost E (w - atOne z t) x (fun i => (P i).mass)
+  ∀ {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (_ : E.Lsc) (w) {x z : ι} (_ : x ≠ z) {P Q}
+      (_ : IsTest (E.out x) P) (_ : IsTest (E.out z) Q) {s t : ℝ} (_ : 0 ≤ s) (_ : 0 ≤ t),
+    S.raw E w - S.raw E (w - atOne x s)
+      ≤ t * (S.ghost E w z (fun i => (Q i).mass)
+          - S.ghost E (w - atOne x s) z (fun i => (Q i).mass))
+        + s * S.ghost E (w - atOne z t) x (fun i => (P i).mass)
 
 variable [S.Basic] [Finite ι]
 
@@ -357,18 +352,16 @@ namespace Sky
 variable (S : Sky G a)
 
 /-- Excess over the trivial upper bound. -/
-def surplus [Finite ι] (E : Edges ι (Profile G)) (q : ι → Profile G)
-    (w : ι → ℝ) (t : ℝ) :=
+def surplus [Finite ι] (E : Edges ι (Profile G)) (q : ι → Profile G) (w : ι → ℝ) (t : ℝ) :=
   S.iris E q w t - t * S.irisLen E q w
 
 /-- Double-probe test at actual widths. -/
 def DoubleRaw : Prop :=
-  ∀ {ι : Type} [Finite ι] {E : Edges ι (Profile G)} {p q Q : ι → Profile G}
-    (_ : E.Lsc) (_ : ∀ i, (p i).Lsc) (_ : ∀ i, S.regular (q i))
-    (_ : IsTest p Q)
-    (w : ι → ℝ) {s t : ℝ} (_ : 0 ≤ s) (_ : 0 ≤ t),
-  s * S.surplus E q (w - fun i => (Q i).mass) t ≤
-    S.surplus (E.aug (fun i => (p i).rev)) (vaug q 0) (vaug w s) t
+  ∀ {ι : Type} [Finite ι] {E : Edges ι (Profile G)} {p q Q : ι → Profile G} (_ : E.Lsc)
+      (_ : ∀ i, (p i).Lsc) (_ : ∀ i, S.regular (q i)) (_ : IsTest p Q) (w : ι → ℝ) {s t : ℝ}
+      (_ : 0 ≤ s) (_ : 0 ≤ t),
+    s * S.surplus E q (w - fun i => (Q i).mass) t
+      ≤ S.surplus (E.aug (fun i => (p i).rev)) (vaug q 0) (vaug w s) t
 
 variable [S.Basic]
 
@@ -423,22 +416,21 @@ namespace Sky
 variable (S : Sky G a)
 
 /-- Two-vertex volume; parameters `u,b` actual widths of base vertex and probe. -/
-def duo (Q : Profile G) (u b : ℝ) :=
-  S.iris (ι := Unit) 0 (fun _ => Q) (fun _ => u) b
+def duo (Q : Profile G) (u b : ℝ) := S.iris (ι := Unit) 0 (fun _ => Q) (fun _ => u) b
 
-/-- Three-vertex volume; base edge P goes first to second.
-Edges Q,R are oriented from probe. -/
+/--
+Three-vertex volume; base edge P goes first to second.
+Edges Q,R are oriented from probe.
+-/
 def trio (P Q R : Profile G) (u v b : ℝ) :=
-  S.iris (ι := Unit ⊕ Unit) (Edges.aug 0 (fun _ => P))
-    (vaug (fun _ => Q) R) (vaug (fun _ => u) v) b
+  S.iris (ι := Unit ⊕ Unit) (Edges.aug 0 (fun _ => P)) (vaug (fun _ => Q) R) (vaug (fun _ => u) v) b
 
 /-- Three-vertex comparison at actual widths, for single slot reduction. -/
 def ThreeRaw : Prop :=
-  ∀ {P Q R : Profile G} (_ : P.Lsc) (_ : S.regular Q) (_ : S.regular R)
-    (u v : ℝ) {b : ℝ} (_ : 0 < b)
-    {F N : Profile G} (_ : F.Lsc) (_ : N.Lsc) (_ : P.Rect F N),
-    b * (S.trio P Q R u v b - S.trio P Q R (u-F.mass) v b) ≤
-      (S.duo Q u b - S.duo Q (u-F.mass) b) * S.duo R (v-N.mass) b
+  ∀ {P Q R : Profile G} (_ : P.Lsc) (_ : S.regular Q) (_ : S.regular R) (u v : ℝ) {b : ℝ}
+      (_ : 0 < b) {F N : Profile G} (_ : F.Lsc) (_ : N.Lsc) (_ : P.Rect F N),
+    b * (S.trio P Q R u v b - S.trio P Q R (u - F.mass) v b)
+      ≤ (S.duo Q u b - S.duo Q (u - F.mass) b) * S.duo R (v - N.mass) b
 
 namespace ThreeRaw
 
@@ -482,20 +474,23 @@ lemma full [S.Basic] (h : S.ThreeRaw)
   obtain ⟨F,rfl,hF,hthin⟩ := step d hd
   exact h hp hq hr x v hb hF (hN.lsc n) (by simpa using hrect hthin)
 
-private def twoEquiv (x y : ι) (hne : x ≠ y) (hc : ∀ i, i = x ∨ i = y) :
-    Unit ⊕ Unit ≃ ι :=
-  Equiv.ofBijective (vaug (fun _ => x) y)
-    ⟨by rintro (i|i) (j|j) <;> simp [hne, Ne.symm hne],
-      fun i => (hc i).elim (fun h => ⟨.inl (),h.symm⟩) (fun h => ⟨.inr (),h.symm⟩)⟩
+private def twoEquiv (x y : ι) (hne : x ≠ y) (hc : ∀ i, i = x ∨ i = y) : Unit ⊕ Unit ≃ ι :=
+  Equiv.ofBijective (vaug (fun _ => x) y) ⟨
+    by rintro (i | i) (j | j) <;> simp [hne, Ne.symm hne],
+    fun i => (hc i).elim (fun h => ⟨.inl (), h.symm⟩) (fun h => ⟨.inr (), h.symm⟩)
+  ⟩
 
-private def threeEquiv (x y : ι) (hne : x ≠ y) (hc : ∀ i, i = x ∨ i = y) :
-    ((Unit ⊕ Unit) ⊕ Unit) ≃ ι ⊕ Unit :=
-  Equiv.ofBijective (vaug (vaug (fun _ => .inl x) (.inr ())) (.inl y))
-    ⟨by rintro ((i|i)|i) ((j|j)|j) <;> simp [hne, Ne.symm hne],
-      fun | .inr _ => ⟨.inl (.inr ()),rfl⟩
-          | .inl i => (hc i).elim
-            (fun h => ⟨.inl (.inl ()),congrArg Sum.inl h.symm⟩)
-            (fun h => ⟨.inr (),congrArg Sum.inl h.symm⟩)⟩
+private def threeEquiv (x y : ι) (hne : x ≠ y) (hc : ∀ i, i = x ∨ i = y)
+    : ((Unit ⊕ Unit) ⊕ Unit) ≃ ι ⊕ Unit :=
+  Equiv.ofBijective (vaug (vaug (fun _ => .inl x) (.inr ())) (.inl y)) ⟨
+    by rintro ((i | i) | i) ((j | j) | j) <;> simp [hne, Ne.symm hne],
+    fun
+      | .inr _ => ⟨.inl (.inr ()), rfl⟩
+      | .inl i =>
+        (hc i).elim
+          (fun h => ⟨.inl (.inl ()), congrArg Sum.inl h.symm⟩)
+          (fun h => ⟨.inr (), congrArg Sum.inl h.symm⟩)
+  ⟩
 
 section
 variable (S) [S.Basic] [Finite ι]
@@ -600,9 +595,11 @@ namespace Sky
 
 variable (S : Sky G a)
 
-theorem laws_raw [S.Basic] [S.ShrinkLaw] [S.Wing] [S.Zip]
-    (two : S.TwoRaw) (split : S.SplitRaw) (double : S.DoubleRaw)
-    (trio : S.ThreeRaw) (int : S.InternalRaw) : S.Laws := by
+theorem laws_raw
+    [S.Basic] [S.ShrinkLaw] [S.Wing] [S.Zip]
+    (two : S.TwoRaw) (split : S.SplitRaw) (double : S.DoubleRaw) (trio : S.ThreeRaw)
+    (int : S.InternalRaw)
+    : S.Laws := by
   have : S.Layered := S.wing_layered
   exact {
     zeroCenter := S.zip_zeroCenter

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Beam
@@ -119,7 +120,7 @@ lemma Valid.twoGap_nonneg [KernelTheory] (h : F.Valid) {D} (hD : 0 ≤ D) (d P Q
 
 namespace Seeded
 
-variable [KernelTheory] [LocalTheory]
+variable [KernelTheory]
 variable {F p} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
 variable {D d : ℝ} {U : Set (Z G)}
 
@@ -196,7 +197,7 @@ lemma slice_eq_step (I : Band) {U : Set (Z G)} (hU : MeasurableSet U) (hI : U �
 
 namespace Seeded
 
-variable [KernelTheory] [LocalTheory] [W.TorComplete] [SlotTheory]
+variable [KernelTheory] [W.TorComplete] [SlotTheory]
 variable {F p} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
 
 local notation "α" => R.α (Sigma.mk p ω)

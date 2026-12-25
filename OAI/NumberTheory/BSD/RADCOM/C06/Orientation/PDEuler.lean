@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Peer
@@ -57,7 +58,6 @@ lemma Peer.ep_rank (h : F.Peer G) : F.ep Ob.rk = G.ep Ob.rk := by
 lemma Peer.rk (h : F.Peer G) {W} (hf : W ∈ F.dom) (hg : W ∈ G.dom) :
     (F.obj W).rk = (G.obj W).rk := by
   rw [← h.left.ex.ep_rank hf, ← h.right.ex.ep_rank hg,h.ep_rank]
-
 
 lemma Fine.ep_rank_perm (f : F.Fine) (h : AxisBij σ s F.supp) (W : HMat ℕ) :
     (F.ren s σ).ep Ob.rk W = F.ep Ob.rk (W.ren σ) := by

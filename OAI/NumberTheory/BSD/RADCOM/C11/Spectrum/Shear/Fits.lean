@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
@@ -17,16 +18,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.AG.Bundle
 variable {R : Type} [CommRing R] {X : Space R} {ι : Type} [Fintype ι] [DecidableEq ι]
 
 structure Fits (U : Bundle X ι) (lo hi : Line X) : Prop where
-  lower : ∃ (κ : Type) (_ : Fintype κ) (_ : DecidableEq κ),
-    ∃ f ∈ ((free X κ).twist lo).hom U, Mat.SplitEpi f
-  upper : ∃ (κ : Type) (_ : Fintype κ) (_ : DecidableEq κ),
-    ∃ f ∈ U.hom ((free X κ).twist hi), Mat.SplitMono f
+  lower
+    : ∃ (κ : Type) (_ : Fintype κ) (_ : DecidableEq κ), ∃ f ∈ ((free X κ).twist lo).hom U,
+      Mat.SplitEpi f
+  upper
+    : ∃ (κ : Type) (_ : Fintype κ) (_ : DecidableEq κ), ∃ f ∈ U.hom ((free X κ).twist hi),
+      Mat.SplitMono f
 
 namespace Fits
 open CategoryTheory
 
-variable {κ : Type} [Fintype κ] [DecidableEq κ]
-  {U : Bundle X ι} {V : Bundle X κ} {lo hi : Line X}
+variable {κ : Type} [Fintype κ] [DecidableEq κ] {U : Bundle X ι} {V : Bundle X κ} {lo hi : Line X}
 
 lemma pull (h : U.Fits lo hi) {Y : Space R} (u : Y ⟶ X) :
     (U.pull u).Fits (lo.pull u) (hi.pull u) where

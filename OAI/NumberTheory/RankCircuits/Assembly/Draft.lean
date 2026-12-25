@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,9 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 open ScaleSeq Param Filter Ballet St
 
@@ -34,7 +33,6 @@ abbrev lead (F : Cab z) (q : Strip) (d : Recipe) (ε : ℝˢ) (p : Param) (u) :=
 namespace Flight
 local notation "L" => F.lead q d ε
 
-omit [PlaceAPI] in
 private lemma adjust {G : Scale} (gg : deskScale ≤ G) (h : Pace ε) (x : G.R) {k}
     (e : x^2 =ₐ[(G.res ε)⁻¹] G.res k) (m : G.Mod k) :
     (G.res ε⁻¹ * x).val ^ 2 =ₐ[ε⁻¹] k / ε^2 := by
@@ -90,7 +88,7 @@ lemma lead_increment (hp : Still p) (hp' : Still p') (mu : u ≼ 1) :
   change _ ≤ₐ[2] ι (2*(q.δ d)^2)
   rtrop only [t,k,e,f.pace]
 
-omit [PlaceAPI] f in
+omit f in
 private lemma root_le {x y : ℝˢ} (h : x^2 ≤ₐ[2] y^2) (p : 0 ≤ y) :
     x ≤ₐ[2] y := by
   rw [AlmostLE,sq_sub_sq] at h; trop
@@ -104,7 +102,6 @@ lemma lead_lip (hp : Still p) (mu : u ≼ 1) (mv : v ≼ 1)
       rw [mul_pow (K*δ),sq_abs,mul_pow K,mul_assoc,← mul_pow]
       exact mul_le_mul_of_nonneg_right (by push_cast; nlinarith) (sq_nonneg _)
     · standardize; have := q.δ_pos d
-      have : 0 ≤ K := by linarith
       positivity
   rw [← Scale.res_std, ← Scale.res_mul (by trop only) (by trop only [mu,mv])]
   rtrop only [h,mu,mv]

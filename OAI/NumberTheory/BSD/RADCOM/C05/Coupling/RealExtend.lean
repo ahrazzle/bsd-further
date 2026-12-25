@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iteration
@@ -21,37 +22,32 @@ namespace Round
 abbrev D (k : Kinds) (s) := k.dom s true
 
 def applyW (r : Round) (W : Padded T C) (i : ℕ) : Padded T C where
-  wall s := {
-    X A := W.X s (r.mat i A)
-    d p A := W.d s (r.step i p) (r.mat i A) }
+  wall s := { X A := W.X s (r.mat i A), d p A := W.d s (r.step i p) (r.mat i A) }
   mul s t A B := W.mul s t (r.mat i A) (r.mat i B)
   mark s H A x := W.mark s H (r.mat i A) x
 
 variable (r : Round) {W : Padded T C}
 
 omit [C.Length] [C.Tensor] [C.Linear KB] in
-theorem agree (W : Padded T C) (i) :
-    (r.applyW W i).toTensorWalls.Agree pool WallDom.rat W.toTensorWalls where
+theorem agree (W : Padded T C) (i)
+    : (r.applyW W i).toTensorWalls.Agree pool WallDom.rat W.toTensorWalls where
   wall _ := by
     constructor
     · intro A a; dsimp only [applyW]; rw [r.mat_rat i a.2]
     · intro A p a hp; dsimp only [applyW]; rw [r.mat_rat i a.2, r.step_rat i hp]
   mul _ _ _ a b := by dsimp only [applyW]; rw [r.mat_rat i a.2, r.mat_rat i b.2]
 
-
-theorem plus_step {p : Wall ℤ} (hp : (D k s).Step p) (i) (A) :
-    r.mat i (A+p.wt) = r.mat i A + (r.step i p).wt := by
+theorem plus_step {p : Wall ℤ} (hp : (D k s).Step p) (i) (A)
+    : r.mat i (A + p.wt) = r.mat i A + (r.step i p).wt := by
   rw [r.add, r.step_wt i hp]
 
-theorem plus_grade {H} (h : k.Allows s H) (i) (A) :
-    r.mat i (A+H) = r.mat i A + H := by
+theorem plus_grade {H} (h : k.Allows s H) (i) (A) : r.mat i (A + H) = r.mat i A + H := by
   rw [r.add, r.mat_rat i h.entries]
 
 variable (h : W.IsTwo k pool false) {U : Ultrafilter ℕ} (u : (U : Filter ℕ) ≤ atTop)
 include h u
 
-theorem laws (hs : ↑s ⊆ pool) :
-    WallRep.ELaws U (fun i ↦ (r.applyW W i).wall s) (D k s) := by
+theorem laws (hs : ↑s ⊆ pool) : WallRep.ELaws U (fun i ↦ (r.applyW W i).wall s) (D k s) := by
   constructor
   all_goals dsimp only [applyW]
   · intro A p a hp
@@ -74,10 +70,11 @@ theorem laws (hs : ↑s ⊆ pool) :
     rw [r.plus_step hp, r.plus_step hq]
     exact (h.laws hs).comm (r.valid i a) p' q'
 
-
-theorem action :
-    TensorWalls.ERightAction U (fun i ↦ (r.applyW W i).toTensorWalls)
-      pool (D k) (D k) (fun i ↦ (r.applyW W i).toTensorWalls) := by
+theorem action
+    : TensorWalls.ERightAction U
+      (fun i ↦ (r.applyW W i).toTensorWalls)
+      pool (D k) (D k)
+      (fun i ↦ (r.applyW W i).toTensorWalls) := by
   constructor
   all_goals dsimp only [TensorWalls.X, TensorWalls.d, applyW]
   · intro s t A B hs ht st a b
@@ -105,18 +102,23 @@ theorem action :
     rw [r.plus_step hp, r.add]
     exact h.action.d_right hs ht st (r.valid i a) (r.valid i b) p'
 
-
-theorem markLaws (hs : ↑s ⊆ pool) :
-    WallRep.EMarkLaws U (fun i ↦ (r.applyW W i).wall s) (D k s)
-      (k.Allows s) (fun i ↦ (r.applyW W i).mark s) where
-  on a b x := Eventually.of_forall fun i ↦ by
-    dsimp only [applyW]; rw [r.plus_grade b]
-    exact (h.markLaws hs).on (r.valid i a) b x
+theorem markLaws (hs : ↑s ⊆ pool)
+    : WallRep.EMarkLaws U
+      (fun i ↦ (r.applyW W i).wall s)
+      (D k s) (k.Allows s)
+      (fun i ↦ (r.applyW W i).mark s) where
+  on a b x :=
+    Eventually.of_forall fun i ↦ by
+      dsimp only [applyW]
+      rw [r.plus_grade b]
+      exact (h.markLaws hs).on (r.valid i a) b x
   one a := Eventually.of_forall fun i ↦ (h.markLaws hs).one (r.valid i a)
   add a b x y := Eventually.of_forall fun i ↦ (h.markLaws hs).add (r.valid i a) b x y
-  mul a b c x y := Eventually.of_forall fun i ↦ by
-    dsimp only [applyW]; rw [r.plus_grade b]
-    exact (h.markLaws hs).mul (r.valid i a) b c x y
+  mul a b c x y :=
+    Eventually.of_forall fun i ↦ by
+      dsimp only [applyW]
+      rw [r.plus_grade b]
+      exact (h.markLaws hs).mul (r.valid i a) b c x y
   comm a b x hp := by
     apply Eventually.filter_mono u
     filter_upwards [r.eventually_step hp] with i p'
@@ -124,8 +126,7 @@ theorem markLaws (hs : ↑s ⊆ pool) :
     rw [r.plus_grade b, r.plus_step hp]
     exact (h.markLaws hs).comm (r.valid i a) b x p'
 
-theorem standard :
-    Padded.EStandard U (r.applyW W) pool (D k) k.Allows where
+theorem standard : Padded.EStandard U (r.applyW W) pool (D k) k.Allows where
   action := r.action h u
   compat := by
     intro s t A B H x hs ht st a b c hx
@@ -148,36 +149,37 @@ theorem standard :
     simp only [applyW, r.plus_grade b]
     exact h.markCover hs (r.valid i a) b s p
   sym := {
-    unit := Eventually.of_forall fun i ↦ by
-      dsimp only [TensorWalls.X, applyW]; rw [r.zero]; exact h.coherent.unit
-    comm hs ht st a b := Eventually.of_forall fun i ↦
-      h.coherent.comm hs ht st (r.valid i a) (r.valid i b)
+    unit :=
+      Eventually.of_forall fun i ↦ by
+        dsimp only [TensorWalls.X, applyW]; rw [r.zero]; exact h.coherent.unit
+    comm hs ht st a b :=
+      Eventually.of_forall fun i ↦ h.coherent.comm hs ht st (r.valid i a) (r.valid i b)
   }
 
 variable [UPTheory] [C.Ab] [C.Rectangle] [C.ProductLength]
 
-theorem two :
-    (Padded.ultra U (r.applyW W)).IsTwo k pool true := by
-  have t {s : Finset ℕ} {A} (hs : ↑s ⊆ pool) (a : (D k s).Valid A) :
-      Tendsto (fun i ↦ ((r.applyW W i).X s A).rk) U (𝓝 (A.restr s).detP) := by
+theorem two : (Padded.ultra U (r.applyW W)).IsTwo k pool true := by
+  have t {s : Finset ℕ} {A} (hs : ↑s ⊆ pool) (a : (D k s).Valid A)
+      : Tendsto (fun i ↦ ((r.applyW W i).X s A).rk) U (𝓝 (A.restr s).detP) := by
     have l := (HMat.continuous_detP.tendsto _).comp (r.tendsto a.entries s)
     exact (l.mono_left u).congr fun i ↦ (h.rk hs (r.valid i a)).symm
-  have fits : Padded.Bounded U (r.applyW W) pool (D k) :=
-    fun _ _ hs a ↦ .of_tendsto (t hs a)
+  have fits : Padded.Bounded U (r.applyW W) pool (D k) := fun _ _ hs a ↦ .of_tendsto (t hs a)
   have g := r.standard h u
-  exact ⟨g.coverLaws (.two ..) fits, g.coherent (.two ..) fits,
-    fun hs a ↦ WallRep.ultra_rk (t hs a)⟩
+  exact
+    ⟨g.coverLaws (.two ..) fits, g.coherent (.two ..) fits, fun hs a ↦ WallRep.ultra_rk (t hs a)⟩
 
 end Round
 
-public theorem realExtend [UPTheory] [C.Ab] [C.Rectangle] [C.ProductLength]
-    {W : Padded T C} (h : W.IsTwo k pool false) (U : Ultrafilter ℕ) [FreeUl U] :
-    ∃ V : Padded T (UPow U C),
-      V.IsTwo k pool true ∧
-      V.toTensorWalls.Agree pool WallDom.rat (W.toTensorWalls.map (UP.diag U C)) := by
+public theorem realExtend
+    [UPTheory] [C.Ab] [C.Rectangle] [C.ProductLength]
+    {W : Padded T C} (h : W.IsTwo k pool false)
+    (U : Ultrafilter ℕ) [FreeUl U]
+    : ∃ V : Padded T (UPow U C),
+      V.IsTwo k pool true
+        ∧ V.toTensorWalls.Agree pool WallDom.rat (W.toTensorWalls.map (UP.diag U C)) := by
   obtain ⟨r⟩ := Round.exists_round
   refine ⟨_, r.two h (FreeUl.le_atTop U), ?_⟩
-  have g := r.agree (pool:=pool) W
+  have g := r.agree (pool := pool) W
   exact {
     wall hs := {
       X a := UP.ob_congr (Eventually.of_forall fun i ↦ ((g i).wall hs).X a)

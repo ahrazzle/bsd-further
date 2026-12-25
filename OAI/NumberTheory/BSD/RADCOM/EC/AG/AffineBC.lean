@@ -10,7 +10,6 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 /-! # Base change of sections on affines -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -22,9 +21,9 @@ open Space Function
 
 namespace IsBC
 
-variable {A B M N P Q : Type*} [CommRing A] [CommRing B]
-  [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N]
-  [AddCommGroup P] [Module A P] [AddCommGroup Q] [Module B Q]
+variable
+  {A B M N P Q : Type*} [CommRing A] [CommRing B] [AddCommGroup M] [Module A M] [AddCommGroup N]
+  [Module B N] [AddCommGroup P] [Module A P] [AddCommGroup Q] [Module B Q]
   {φ : A →+* B} {f : M →ₛₗ[φ] N}
 
 lemma retract (h : IsBC f) {g : P →ₛₗ[φ] Q}
@@ -69,8 +68,9 @@ lemma ringHom (φ : A →+* B) : IsBC φ.toSemilinearMap := by
   rw [Algebra.smul_def, mul_one]
   rfl
 
-variable {ι : Type*} {U V : ι → Type*} [∀ i, AddCommGroup (U i)] [∀ i, Module A (U i)]
-  [∀ i, AddCommGroup (V i)] [∀ i, Module B (V i)]
+variable
+  {ι : Type*} {U V : ι → Type*}
+  [∀ i, AddCommGroup (U i)] [∀ i, Module A (U i)] [∀ i, AddCommGroup (V i)] [∀ i, Module B (V i)]
 
 def piMap (g : ∀ i, U i →ₛₗ[φ] V i) : (∀ i, U i) →ₛₗ[φ] ∀ i, V i where
   toFun x i := g i (x i)
@@ -107,22 +107,24 @@ variable {X Y : Space A} {m : Type} [Fintype m] [DecidableEq m]
 
 namespace Bundle
 
-def freeSectReg (X : Space A) (m : Type) [Fintype m] [DecidableEq m] :
-    (free X m).sects ≃ₗ[X.Reg] (m → X.Reg) where
-  toFun s i := ⟨_,mem_free_free.mp s.property i ()⟩
+def freeSectReg (X : Space A) (m : Type) [Fintype m] [DecidableEq m]
+    : (free X m).sects ≃ₗ[X.Reg] (m → X.Reg) where
+  toFun s i := ⟨_, mem_free_free.mp s.property i ()⟩
   invFun v := ⟨Matrix.of fun i _ => (v i).val, mem_free_free.mpr fun i _ => (v i).property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def freeSect (X : Space A) (m : Type) [Fintype m] [DecidableEq m] :
-    (free X m).sects ≃ₗ[A] (m → X.Reg) :=
+def freeSect (X : Space A) (m : Type) [Fintype m] [DecidableEq m]
+    : (free X m).sects ≃ₗ[A] (m → X.Reg) :=
   (freeSectReg X m).restrictScalars A
 
-def ΓmapReg {n : Type} [Fintype n] [DecidableEq n]
-    {V : Bundle X m} {W : Bundle X n} {f : Matrix n m X.Fn}
-    (hf : f ∈ V.hom W) : V.sects →ₗ[X.Reg] W.sects := mulLeft hf (free X Unit)
+def ΓmapReg
+    {n : Type} [Fintype n] [DecidableEq n]
+    {V : Bundle X m} {W : Bundle X n} {f : Matrix n m X.Fn} (hf : f ∈ V.hom W)
+    : V.sects →ₗ[X.Reg] W.sects :=
+  mulLeft hf (free X Unit)
 
 lemma Γmap_left_inverse {n : Type} [Fintype n] [DecidableEq n]
     {V : Bundle X m} {W : Bundle X n} {f : Matrix m n X.Fn} {g : Matrix n m X.Fn}
@@ -156,8 +158,7 @@ end Bundle
 
 namespace Space
 
-def extendRegSL (X : Space A) (φ : A →+* B) :
-    X.Reg →ₛₗ[φ] (X.base φ).Reg where
+def extendRegSL (X : Space A) (φ : A →+* B) : X.Reg →ₛₗ[φ] (X.base φ).Reg where
   toFun := X.extendReg φ
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -215,8 +216,6 @@ lemma projective_pt (V : Bundle (pt A) m) : Module.Projective A V.sects :=
 end Bundle
 
 namespace Line
-
-variable (L : Line X)
 
 end Line
 

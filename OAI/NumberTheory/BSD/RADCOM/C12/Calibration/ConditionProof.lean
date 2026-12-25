@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Condition
@@ -74,7 +75,8 @@ private theorem restrict_good : (restrict L).Good L where
 
 end
 
-public theorem condition : ConditionThm where
-  exists_condition hc lin fine := ⟨_, restrict_good hc lin fine⟩
+public theorem exists_condition (hc : c.Good s) (lin : c.Linear) (fine : c.FineAction L) :
+    ∃ d : c.Condition, d.Good L :=
+  ⟨_, restrict_good hc lin fine⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

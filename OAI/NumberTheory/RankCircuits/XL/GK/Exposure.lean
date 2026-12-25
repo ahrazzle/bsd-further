@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Envelope
@@ -14,11 +15,9 @@ open Nat (Primes)
 
 open Auto Analytic Analytic.FieldChart North
 
-variable {p : Primes} {U : Subgroup GQ} {N N' b n : ℕ}
-    {t : Primes → ℤ_[p]} {s s' : Sect (V p)}
+variable {p : Primes} {U : Subgroup GQ} {N N' b n : ℕ} {t : Primes → ℤ_[p]} {s s' : Sect (V p)}
 
 namespace Admissible
-
 
 lemma sub (h : Admissible U N b t s) (h' : Admissible U N b t s') :
     Admissible U N b t (s-s') where
@@ -120,43 +119,43 @@ private lemma count_here [NeZero N]
       h.propagate pd hn q (bb.trans_le g) (good q g) qd hz _)
     hh S hs
 
-theorem envelope : Envelope where
-  bound p U hU B hB b := by
-    obtain ⟨K₀,_,h₀⟩ := oversees_exists hU
-    obtain ⟨K,_,k₀,r₃,_⟩ := adjoin_mu K₀ 3
-    obtain ⟨_,l,m,xn,xf⟩ := Candles.wick r₃
-    obtain ⟨R,hR⟩ := Filter.eventually_atTop.mp
-      (glint_lamp (glint_exists l m xn xf))
-    let A := B*3*p.val*(R+10)
-    have bp := Nat.pos_of_ne_zero hB
-    have rp := p.prop.pos
-    have ra : R+10 ≤ A := Nat.le_mul_of_pos_left _ (by positivity)
-    let b' := b + A + p.val + 1
-    obtain ⟨C,hC⟩ := envelope_cash p A (dim K) b' (Nat.card (GQ ⧸ U))
-    refine ⟨C,fun r t S hs => ?_⟩
-    let N := A*p.val^r
-    have an : A ≤ N := Nat.le_mul_of_pos_right _ (pow_pos rp r)
-    have : NeZero N := ⟨by omega⟩
+/-- Residual eigenspace multiplicity bound. -/
+theorem envelope (p : Primes) (U : Subgroup GQ) (hU : IsOpen (U : Set GQ)) (B : ℕ) (hB : B ≠ 0) (b : ℕ)
+    : ∃ C : ℕ, ∀ (r : ℕ) (t : Primes → ℤ_[p]) (S : Finset (Sect (V p))),
+      (∀ s ∈ S, Admissible U (B * p.val ^ r) b t s)
+        → S.card ≤ p.val ^ (C * p.val ^ r * (r + 1) ^ C) := by
+  obtain ⟨K₀, _, h₀⟩ := oversees_exists hU
+  obtain ⟨K, _, k₀, r₃, _⟩ := adjoin_mu K₀ 3
+  obtain ⟨_, l, m, xn, xf⟩ := Candles.wick r₃
+  obtain ⟨R, hR⟩ := Filter.eventually_atTop.mp (glint_lamp (glint_exists l m xn xf))
+  let A := B * 3 * p.val * (R + 10)
+  have bp := Nat.pos_of_ne_zero hB
+  have rp := p.prop.pos
+  have ra : R + 10 ≤ A := Nat.le_mul_of_pos_left _ (by positivity)
+  let b' := b + A + p.val + 1
+  obtain ⟨C, hC⟩ := envelope_cash p A (dim K) b' (Nat.card (GQ ⧸ U))
+  refine ⟨C, fun r t S hs => ?_⟩
+  let N := A * p.val ^ r
+  have an : A ≤ N := Nat.le_mul_of_pos_right _ (pow_pos rp r)
+  have : NeZero N := ⟨by omega⟩
 
-    have d : 3 ∣ N := by
-      simp only [N,A,mul_assoc]
-      exact dvd_mul_of_dvd_right (dvd_mul_right ..) _
-    have pd : p.val ∣ N := by
-      exact (dvd_mul_left ..).trans ((dvd_mul_right ..).trans (dvd_mul_right ..))
-    have e : B*p.val^r ∣ N :=
-      mul_dvd_mul_right (((dvd_mul_right ..).trans (dvd_mul_right ..)).trans (dvd_mul_right ..)) _
-    have good (q : Primes) (g : b' ≤ q.val) : ¬ q.val ∣ N := by
-      intro h
-      rcases q.prop.dvd_mul.mp h with a | z
-      · have := Nat.le_of_dvd (by omega : 0 < A) a; omega
-      · have := Nat.le_of_dvd rp (q.prop.dvd_of_dvd_pow z); omega
+  have d : 3 ∣ N := by
+    simp only [N, A, mul_assoc]
+    exact dvd_mul_of_dvd_right (dvd_mul_right ..) _
+  have pd : p.val ∣ N := by
+    exact (dvd_mul_left ..).trans ((dvd_mul_right ..).trans (dvd_mul_right ..))
+  have e : B * p.val ^ r ∣ N :=
+    mul_dvd_mul_right (((dvd_mul_right ..).trans (dvd_mul_right ..)).trans (dvd_mul_right ..)) _
+  have good (q : Primes) (g : b' ≤ q.val) : ¬ q.val ∣ N := by
+    intro h
+    rcases q.prop.dvd_mul.mp h with a | z
+    · have := Nat.le_of_dvd (by omega : 0 < A) a; omega
+    · have := Nat.le_of_dvd rp (q.prop.dvd_of_dvd_pow z); omega
 
-    obtain ⟨L,_,kl,hl,ld⟩ := adjoin_mu K N
-    obtain ⟨H,hh,money⟩ := hC r N _ le_rfl ld
-    exact (count_here (by omega) d pd hU (h₀.mono (k₀.trans kl)) hl
-      (hR N (by omega) d L kl)
-      b' (by omega) good hh S
-      (fun s m => (hs s m).enlarge (NeZero.ne _) e)).trans
-      (Nat.pow_le_pow_right rp money)
+  obtain ⟨L, _, kl, hl, ld⟩ := adjoin_mu K N
+  obtain ⟨H, hh, money⟩ := hC r N _ le_rfl ld
+  exact (count_here (by omega) d pd hU (h₀.mono (k₀.trans kl)) hl (hR N (by omega) d L kl) b'
+      (by omega) good hh S (fun s m => (hs s m).enlarge (NeZero.ne _) e)).trans
+    (Nat.pow_le_pow_right rp money)
 
 end OAI.NumberTheory.RankCircuits.XL.GK

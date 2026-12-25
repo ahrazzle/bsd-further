@@ -16,8 +16,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square
 
-set_option synthInstance.maxSize 4096
-
 namespace Square.Curve.Bundle
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
@@ -26,10 +24,6 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G 
 
 def barRed (p : HPrime) (h : G.R) (U : X.Sub) :=
   ((X' p).toBar h).image (a.red p U)
-
-@[legal] theorem legal_barRed : Legal (@barRed G _ C _ H t w _) := by
-  unfold barRed; legal
-
 
 variable [w.Sound]
 def barDy (p : HPrime) (h : G.R) (F : X.Flag) :=
@@ -40,9 +34,6 @@ def barDye (hp : p ∈ t.primes) (h : G.R) : CutMap X ((X' p).bar h) :=
 
 omit [w.Sound] in
 @[legal] theorem legal_barDy : Legal (@barDy G _ C _ H t w _) := by unfold barDy; legal
-omit [w.Sound] in
-@[legal] theorem legal_barDye : Legal (@barDye G _ C _ H t w _) := by unfold barDye; legal
-
 
 variable (h : G.R) (F : X.Flag)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.SectHecke
@@ -13,8 +14,7 @@ open Auto Auto.Hecke
 /-- Reading at diag(a,1). -/
 def flank (a : UnitHat) : GA := ig (KA.diagA a)
 
-variable {X : Type*} [AddCommGroup X] [DistribMulAction QG X]
-  {s : Sect X} {N : ℕ} [NeZero N]
+variable {X : Type*} [AddCommGroup X] [DistribMulAction QG X] {s : Sect X} {N : ℕ} [NeZero N]
 
 lemma flank_ext {t : Sect X} (hs : Fixed (Level.full N) s)
     (ht : Fixed (Level.full N) t) (h : ∀ a, s (flank a) = t (flank a)) :

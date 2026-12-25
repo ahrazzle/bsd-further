@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Dpos
@@ -13,15 +14,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 variable {B : Type*} [Group B]
 
-@[ext] structure Duo (χ : B →* UnitHat) where
+@[ext]
+structure Duo (χ : B →* UnitHat) where
   ga : GA
   base : B
   eqn : dpos ga = χ base
@@ -30,13 +28,11 @@ namespace Duo
 
 variable {χ : B →* UnitHat}
 
-instance : One (Duo χ) := ⟨⟨1,1,by simp⟩⟩
+instance : One (Duo χ) := ⟨⟨1, 1, by simp⟩⟩
 
-instance : Mul (Duo χ) :=
-  ⟨fun x y => ⟨x.ga * y.ga, x.base * y.base, by simp [x.eqn,y.eqn]⟩⟩
+instance : Mul (Duo χ) := ⟨fun x y => ⟨x.ga * y.ga, x.base * y.base, by simp [x.eqn, y.eqn]⟩⟩
 
-instance : Inv (Duo χ) :=
-  ⟨fun x => ⟨x.ga⁻¹,x.base⁻¹,by simp [x.eqn]⟩⟩
+instance : Inv (Duo χ) := ⟨fun x => ⟨x.ga⁻¹, x.base⁻¹, by simp [x.eqn]⟩⟩
 
 @[simp] lemma one_ga : (1 : Duo χ).ga = 1 := rfl
 @[simp] lemma mul_ga (x y : Duo χ) : (x * y).ga = x.ga * y.ga := rfl
@@ -69,7 +65,7 @@ def baseHom : Duo χ →* B where
 
 /-- Lift of a positive rational matrix. -/
 def rat : QG →* Duo χ where
-  toFun x := ⟨irat x,1,by simp⟩
+  toFun x := ⟨irat x, 1, by simp⟩
   map_one' := Duo.ext (map_one irat) rfl
   map_mul' x y := Duo.ext (map_mul irat x y) (one_mul _).symm
 
@@ -87,7 +83,7 @@ def diag : B →* Duo χ where
 
 /-- Inclusion of dpos kernel. -/
 def incl : dpos.ker →* Duo χ where
-  toFun g := ⟨g,1,by rw [map_one]; exact g.property⟩
+  toFun g := ⟨g, 1, by rw [map_one]; exact g.property⟩
   map_one' := rfl
   map_mul' _ _ := Duo.ext rfl (one_mul _).symm
 
@@ -105,7 +101,7 @@ variable {C : Type*} [Group C] {ψ : C →* UnitHat}
 variable (f : B →* C) (h : ∀ b, χ b = ψ (f b))
 
 def map (h : ∀ b, χ b = ψ (f b)) : Duo χ →* Duo ψ where
-  toFun x := ⟨x.ga,f x.base, x.eqn.trans (h x.base)⟩
+  toFun x := ⟨x.ga, f x.base, x.eqn.trans (h x.base)⟩
   map_one' := Duo.ext rfl (map_one f)
   map_mul' _ _ := Duo.ext rfl (map_mul f _ _)
 
@@ -128,8 +124,7 @@ end
 
 variable [TopologicalSpace B]
 
-instance : TopologicalSpace (Duo χ) :=
-  .induced (fun x => (x.ga,x.base)) inferInstance
+instance : TopologicalSpace (Duo χ) := .induced (fun x => (x.ga, x.base)) inferInstance
 
 lemma inducing : Topology.IsInducing (fun x : Duo χ => (x.ga,x.base)) := ⟨rfl⟩
 

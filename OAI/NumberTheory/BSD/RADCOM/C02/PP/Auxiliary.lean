@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Metric
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Goal
@@ -8,7 +9,6 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.PP
-
 
 open OAI.NumberTheory.HeckeWeil.AR Obj Set MeasureTheory Filter
 open scoped Topology
@@ -28,8 +28,7 @@ namespace Reach
 
 variable (h : Reach v)
 
-def auxD (h : Reach v) : ∀ ⦃A L⦄, X A L → X A L → ℝ :=
-  fun _ _ x y => h.d (letter E x) (letter E y)
+def auxD (h : Reach v) : ∀ ⦃A L⦄, X A L → X A L → ℝ := fun _ _ x y => h.d (letter E x) (letter E y)
 
 lemma auxD_atom {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) :
     h.auxD x y = h.d (atom hx) (atom hy) := by rw [auxD, letter_eq hx, letter_eq hy]

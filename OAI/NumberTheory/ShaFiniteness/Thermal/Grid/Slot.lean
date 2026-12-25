@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
@@ -17,8 +18,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 variable (D)
 
@@ -77,8 +78,7 @@ lemma ae_score {l S μ} (m : ScoreLaw S μ) (h : D.probe l ∈ S) :
 abbrev Edge := Fin (D.count + 1)
 
 /-- Root cut chain. -/
-def wall : D.Edge → L :=
-  Fin.cases ⊥ (fun j => cut (D.probe none) (D.score j))
+def wall : D.Edge → L := Fin.cases ⊥ (fun j => cut (D.probe none) (D.score j))
 
 @[simp] lemma wall_zero : D.wall 0 = ⊥ := rfl
 

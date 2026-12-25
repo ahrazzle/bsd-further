@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: bounded-history NSA model. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Sequences
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.LegalTactic
 
 @[expose] public section
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.NSA
@@ -243,8 +243,6 @@ theorem legal_truth_binary (f : Prop → Prop → Prop) : Legal f :=
 @[legal] theorem legal_or : Legal Or := legal_truth_binary _
 @[legal] theorem legal_not : Legal Not := legal_truth_unary _
 @[legal] theorem legal_iff : Legal Iff := legal_truth_binary _
-@[legal] theorem legal_fact : Legal Fact := legal_truth_unary _
-@[legal] theorem legal_prop_eq : Legal (@Eq Prop) := legal_truth_binary _
 
 @[legal] theorem legal_forall_proof :
     Legal (fun (p : Prop) (q : p → Prop) => ∀ h, q h) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Defs
@@ -26,32 +27,24 @@ namespace Sample
 
 variable {C : Sheet} [C.Tensor] {β : Beta} (s : Sample C β)
 
-def subst : β.Subst (s.σ × Fin 4) (Fin 2) :=
-  Subst.ofLinear β (QMat.coord.comp s.A)
+def subst : β.Subst (s.σ × Fin 4) (Fin 2) := Subst.ofLinear β (QMat.coord.comp s.A)
 
-def letter : Chart s.W.columnShell (β.Form (Fin 2)) :=
-  (s.raw.realLetter β).map s.subst.pull
+def letter : Chart s.W.columnShell (β.Form (Fin 2)) := (s.raw.realLetter β).map s.subst.pull
 
-def e : β.Euler (Fin 2) :=
-  s.subst.euler (β.qe s.raw.e)
+def e : β.Euler (Fin 2) := s.subst.euler (β.qe s.raw.e)
 
 variable [C.Length] [C.Complete]
 
-def g (i : s.chain.ι) : β.Form (Fin 2) :=
-  s.letter.single.means s.chain i
+def g (i : s.chain.ι) : β.Form (Fin 2) := s.letter.single.means s.chain i
 
-def gMat (i : s.chain.ι) : GBin :=
-  (s.g i ()).mat
+def gMat (i : s.chain.ι) : GBin := (s.g i ()).mat
 
-def val (i : s.chain.ι) : GVal :=
-  (s.gMat i, s.t i)
+def val (i : s.chain.ι) : GVal := (s.gMat i, s.t i)
 
-def centeredE : β.Euler (Fin 2) :=
-  s.e - ∑ i, s.chain.mass i • (s.g i).Q (s.g i)
+def centeredE : β.Euler (Fin 2) := s.e - ∑ i, s.chain.mass i • (s.g i).Q (s.g i)
 
 /-- Vertical within-grades variance. -/
-def withinV (x : Fin 2 → ℝ) : EReal :=
-  (s.raw.words.letter (s.A x)).single.withinV s.chain
+def withinV (x : Fin 2 → ℝ) : EReal := (s.raw.words.letter (s.A x)).single.withinV s.chain
 
 variable [C.Rectangle] [C.Linear KB]
 

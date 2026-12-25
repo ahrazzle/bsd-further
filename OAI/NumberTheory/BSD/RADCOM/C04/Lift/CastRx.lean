@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveComponent
-public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.SpecProof
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Service
-public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Calibrate
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CalibrateProof
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.CastGoal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Cast
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCasting
@@ -29,12 +30,12 @@ open OAI.NumberTheory.HeckeWeil AR G Sheet C03.Casting
 /-! ## Join charge -/
 
 section
-variable [SpecTheory] {P : Type} {ν : P → ℝ} {S : Stage ν}
-  {W : Coh} [W.Strict] {A : S.F} {B : W.C.Ob} {v : P → W.Place}
-  (d : Item S (fun i => (v i).shift) A B) (p : P) (wt : (v p).weight = ν p)
+variable
+  {P : Type} {ν : P → ℝ} {S : Stage ν} {W : Coh} [W.Strict]
+  {A : S.F} {B : W.C.Ob} {v : P → W.Place} (d : Item S (fun i => (v i).shift) A B)
+  (p : P) (wt : (v p).weight = ν p)
   {t : ℝ} (ht : 0 ≤ t)
-  {x y : S.X A} (hx : IsInd x) (hy : IsInd y)
-  (fx : S.h x ≠ ⊤) (fy : S.h y ≠ ⊤)
+  {x y : S.X A} (hx : IsInd x) (hy : IsInd y) (fx : S.h x ≠ ⊤) (fy : S.h y ≠ ⊤)
 include wt ht hx hy fx fy
 
 lemma inter :
@@ -59,14 +60,14 @@ end
 
 /-! ## Reversed cut -/
 
-variable [RecognitionAPI.{1}] [RescaleAPI.{1}]
-  {K : NF} {T : Stage (Tape.weight K)} {Λ : ℝ}
-  (w : (T.scaled Λ⁻¹).Windows) {A : T.F}
+variable
+  [RecognitionAPI.{1}] [RescaleAPI.{1}]
+  {K : NF} {T : Stage (Tape.weight K)} {Λ : ℝ} (w : (T.scaled Λ⁻¹).Windows)
+  {A : T.F}
 
 abbrev dualStage := (T.scaled Λ⁻¹).rev w
 
-def dual (x : (T.arch A).L) : (dualStage w).X A :=
-  revPt (scalePt _ (shift (dil Λ (ind x)) (-Λ)))
+def dual (x : (T.arch A).L) : (dualStage w).X A := revPt (scalePt _ (shift (dil Λ (ind x)) (-Λ)))
 
 lemma dual_inf (x y : (T.arch A).L) :
     dual w (x ⊓ y) = dual w x ⊔ dual w y := by
@@ -156,21 +157,25 @@ lemma total_arch : total (T.arch A).L = 1 :=
 
 /-! ## Receiver -/
 
-variable {W : Coh} {v : FinPlace K → W.Place}
-  {B : W.C.Ob}
+variable {W : Coh} {v : FinPlace K → W.Place} {B : W.C.Ob}
 
-theorem exists_receiver [W.Strict] [SpecTheory]
-    (rk : W.r B = 1)
-    (wt : ∀ i, (v i).weight = Tape.weight K i)
-    (d : Item ((T.scaled Λ⁻¹).rev w) (fun i => (v i).shift) A B) :
-    ∃ r : Receiver W (rxCost (T.arch A) Λ),
-      ∀ i, r.Matches (v i) (fun t x y =>
-        len ((T.arch A).spec i x (Λ * t) ⊓ (T.arch A).spec i y (Λ * t)) / Λ) := by
+theorem exists_receiver
+    [W.Strict]
+    (rk : W.r B = 1) (wt : ∀ i, (v i).weight = Tape.weight K i)
+    (d : Item ((T.scaled Λ⁻¹).rev w) (fun i => (v i).shift) A B)
+    : ∃ r : Receiver W (rxCost (T.arch A) Λ), ∀ i,
+      r.Matches (v i)
+        (fun t x y => len ((T.arch A).spec i x (Λ * t) ⊓ (T.arch A).spec i y (Λ * t)) / Λ) := by
   have n : W.Neutral B :=
     ⟨d.bundle, by rw [zero_mul, d.total], fun a => by rw [zero_mul]; exact d.nonpos a⟩
   have ind := fun x : (T.arch A).L => isInd_dual w hΛ x
-  refine ⟨⟨B, n, rk.trans total_arch.symm, (fun x => d.cut (dual w x)),
-    fun hx => d.reg (ind _) (finite w hΛ hx), ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨
+    ⟨
+      B,
+      n,
+      rk.trans total_arch.symm,
+      (fun x => d.cut (dual w x)),
+      fun hx => d.reg (ind _) (finite w hΛ hx), ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro x hx
     have := d.le_deg (ind x) (finite w hΛ hx)
     rw [height_dual w hΛ hx, WithTop.untopD_coe, rk, one_mul] at this
@@ -181,13 +186,11 @@ theorem exists_receiver [W.Strict] [SpecTheory]
     rw [dual_sup, d.cut_inf (ind x) (ind y)]
   · intro x y _ _
     rw [dual_inf, d.cut_sup (ind x) (ind y)]
-  · rw [dual_bot w hΛ, d.cut_one]
-  · rw [dual_top w hΛ, d.cut_zero]
   · intro i t x y ht hx hy
     dsimp only
     rw [union d i (wt i) ht.le (ind x) (ind y) (finite w hΛ hx) (finite w hΛ hy),
-      len_union w hΛ x y i ht.le, total_arch, rk, mul_one, mul_one,
-      ← wt, mul_div_cancel_left₀ _ (v i).pos.ne', sub_sub_cancel]
+      len_union w hΛ x y i ht.le, total_arch, rk, mul_one, mul_one, ← wt,
+      mul_div_cancel_left₀ _ (v i).pos.ne', sub_sub_cancel]
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Lift.CastRx
 
@@ -196,13 +199,15 @@ open Coh Sheet OAI.NumberTheory.RankCircuits
 
 /-! ## Grouping and calibration -/
 
-variable {K : NF} {W : Coh} [W.Strict]
-  {v : FinPlace K → W.Place} (wt : ∀ i, (v i).weight = Tape.weight K i)
-  (cop : Pairwise (fun i j => (v i).Coprime (v j)))
+variable
+  {K : NF} {W : Coh} [W.Strict]
+  {v : FinPlace K → W.Place}
+  (wt : ∀ i, (v i).weight = Tape.weight K i) (cop : Pairwise (fun i j => (v i).Coprime (v j)))
 
 section
 
-variable (P : W.Prim K)
+variable
+  (P : W.Prim K)
   (reads : ∀ (a : FinPlace K) (p : Nat.Primes) (w : Abs (some p)),
     (∀ x : K, w.abs x = ‖a.2 x‖) → P.ScaleReads w (v a))
 
@@ -233,7 +238,7 @@ lemma calibrated {p : Nat.Primes} (s : Sector K (some p)) (q : W.Place)
 
 include cop
 
-lemma lit [CalibrateLit] :
+lemma lit :
     ∃ L : W.Lit K, ∀ (p : Nat.Primes) (F : NF) (s : Sector F (some p)), F ≤ K →
       (L.sectorPlace s).Groups (s.fiber K) v := by
   have ex {p : Nat.Primes} (s : Sector K (some p)) :=
@@ -243,7 +248,7 @@ lemma lit [CalibrateLit] :
     obtain ⟨s⟩ := (inferInstance : Nonempty (Sector K (some p)))
     obtain ⟨q, g⟩ := ex s
     exact ⟨p, s.lift, q, calibrated wt P reads s q g⟩
-  obtain ⟨L, hL⟩ := CalibrateLit.run P ready
+  obtain ⟨L, hL⟩ := ready.exists_lit
   refine ⟨L, ?_⟩
   intro p F s hf
   have hf' : (F : Ground) ≤ K := WithTop.coe_le_coe.mpr hf
@@ -297,8 +302,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Lift
 open OAI.NumberTheory.HeckeWeil AR G Coh C03.Casting OAI.NumberTheory.RankCircuits
 
 public theorem receiveComponent_service
-    [Theory] [SpecTheory] [Graph.CastGoal] [CalibrateLit] [BookData.Casting]
-    [Sep.Casting] [RescaleAPI.{1}] : ReceiveComponent where
+    [Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
+    [RescaleAPI.{1}]
+    : ReceiveComponent where
   receive D₀ K T href hprod hpaged Λ hΛ := by
     have ref := href.scaled Λ⁻¹
     have w := ref.windows

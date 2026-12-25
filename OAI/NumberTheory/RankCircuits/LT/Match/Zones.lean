@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Panel
 public import OAI.NumberTheory.RankCircuits.LT.Match.Setup
 public import OAI.NumberTheory.RankCircuits.LT.Match.Ray
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Law
+public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
 import OAI.NumberTheory.RankCircuits.LT.Finite.Natural
 
@@ -16,7 +17,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
   {S : Set Nat.Primes} {t : Flight F E}
 
 inductive Zone (F : Type) [Field F] [NumberField F] (S : Set Nat.Primes)
@@ -77,10 +79,12 @@ namespace Zone
 
 def plainRule {j : Key F S} (hs : t.Split j.v) : Rule t (Chan E S) {j.loc} :=
   .word
-    (fun i : Letter t j.v Kind => i.2.op ⟨j.p,j.mem,i.1.val⟩)
+    (fun i : Letter t j.v Kind => i.2.op ⟨j.p, j.mem, i.1.val⟩)
     (fun i => i.2.op j)
-    (shine_word t hs (fun _ => Kind.cell ..) (fun _ _ => Kind.commute ..)
-      fun i => ⟨i.1.val,i.1.property, (shine_kind hs _ i.1.property _).symm⟩)
+    (shine_word t hs
+      (fun _ => Kind.cell ..)
+      (fun _ _ => Kind.commute ..)
+      fun i => ⟨i.1.val, i.1.property, (shine_kind hs _ i.1.property _).symm⟩)
 
 lemma sky_words [Arch.Law] (v : Spot F none) (l : List (Letter t v Knob)) :
     Stamp t {v.place}
@@ -107,24 +111,26 @@ lemma sky_words [Arch.Law] (v : Spot F none) (l : List (Letter t v Knob)) :
   · simpa only [List.map_map, Function.comp_def] using
       Arch.Law.match_nonsplit t w v e hs (l.map Prod.snd)
 
-def skyRule [Arch.Law] (t : Flight F E) (S) (v : Spot F none) :
-    Rule t (Chan E S) {v.place} :=
+def skyRule [Arch.Law] (t : Flight F E) (S) (v : Spot F none) : Rule t (Chan E S) {v.place} :=
   .word _ _ (sky_words v)
 
-variable [FiniteLaw]
-
-def inertRule (p : Setup t S) {j : Key F S} (hs : ¬ t.Split j.v)
-    (w : Spot E (some j.p)) (e : w.under t.i = j.v) :
-    Rule t (Chan E S) {j.loc} :=
+def inertRule
+    (p : Setup t S)
+    {j : Key F S} (hs : ¬ t.Split j.v) (w : Spot E (some j.p)) (e : w.under t.i = j.v)
+    : Rule t (Chan E S) {j.loc} :=
   .once
-    ⟨by rw [one_above t e hs]; exact w.eK_local,
-      j.v.eK_local, (FiniteLaw.pair t (p.good j.mem) e hs).eK⟩
-    w.eK_mul_self j.v.eK_mul_self
-    (.land ⟨j.p,j.mem,w⟩)
+    ⟨
+      by rw [one_above t e hs]; exact w.eK_local,
+      j.v.eK_local,
+      (t.finite_pair (p.good j.mem) e hs).eK
+    ⟩
+    w.eK_mul_self j.v.eK_mul_self (.land ⟨j.p, j.mem, w⟩)
 
 def keyRule (p : Setup t S) (j : Key F S) : Rule t (Chan E S) {j.loc} :=
-  if hs : t.Split j.v then plainRule hs
-  else inertRule p hs _ (Spot.under_surjective t.i j.v).choose_spec
+  if hs : t.Split j.v then
+    plainRule hs
+  else
+    inertRule p hs _ (Spot.under_surjective t.i j.v).choose_spec
 
 lemma key_inert (p : Setup t S) {j : Key F S} (hs : ¬ t.Split j.v)
     {w : Spot E (some j.p)} (e : w.under t.i = j.v) :
@@ -136,7 +142,7 @@ lemma key_inert (p : Setup t S) {j : Key F S} (hs : ¬ t.Split j.v)
 end Zone
 
 namespace Setup
-variable [FiniteLaw] [Arch.Law]
+variable [Arch.Law]
 
 def desk (p : Setup t S) : Desk t (Chan E S) (Zone F S) where
   zone := Zone.places

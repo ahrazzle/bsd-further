@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Principle
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo
 open NSA Growth Tally Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -68,7 +68,7 @@ theorem ascend_approx {F : ℕˢ → 𝕜} (l : Legal F) {n : ℕˢ} (m : topS.M
     (step : ∀ i < n, F i ≤ₐ[s] F (i+1)) :
     F 0 ≤ₐ[s] F n := by
   by_cases pos : 0 < n
-  · obtain ⟨i,h,k⟩ := step_exists l pos m
+  · obtain ⟨i,h,k⟩ := Legal.nat_step l pos m
     have nn : 0 ≤ ρ n := by xrtrop +cash
     trop [step i h]
   · rw [show n = 0 by xrtrop +cash]; trop

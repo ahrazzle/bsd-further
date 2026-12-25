@@ -33,12 +33,18 @@ theorem mesh_pos : 0 < mesh := by trop
 theorem gain_pos : 0 < gain := by trop
 theorem gain_sq : gain ^ 2 = W := (pow_mul ..).symm
 
+theorem blend_pos : 0 < blend := by trop
+theorem blend_lt : blend < 1 := by trop
+
 theorem bits_size : (2:ℝˢ) ^ bits = Q 800 :=
   (Q_pow_two 800).symm
 
 theorem mesh_exact : (2:ℝˢ) ^ bits * mesh = W := by
   rw [bits_size, mul_comm]
   exact div_mul_cancel₀ _ (by trop)
+
+def bias : Hy (Set.Icc (0:ℝ) 1) :=
+  ★[b := blend, p := blend_pos, q := blend_lt](⟨b,p.le,q.le⟩)
 
 @[trop_trigger NSA.hnatCast]
 theorem steps_time :

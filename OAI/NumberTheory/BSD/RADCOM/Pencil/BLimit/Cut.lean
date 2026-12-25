@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BundleDefs
@@ -19,8 +20,7 @@ variable {L : Ultra U W V} {F : ∀ i, Pen T (W i).C} {G : Pen T V.C}
 variable {b : HMat ℕ → L.BLink} {X : ∀ i, HMat ℕ → (W i).G.Cut}
 
 /-- Generic cut limit along links. -/
-def bgCut (b : HMat ℕ → L.BLink) (X : ∀ i, HMat ℕ → (W i).G.Cut)
-    (u : HMat ℕ) : V.G.Cut :=
+def bgCut (b : HMat ℕ → L.BLink) (X : ∀ i, HMat ℕ → (W i).G.Cut) (u : HMat ℕ) : V.G.Cut :=
   (b u).g.cut (fun i => X i u)
 
 namespace BPass

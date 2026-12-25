@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.Crystal.Deck
 structure Burst where
   q : ℕ
   tr : ℤ
-  hasse : tr^2 + 1 ≤ 4*(q : ℤ)
+  hasse : tr ^ 2 + 1 ≤ 4 * (q : ℤ)
 
 namespace Burst
 variable (b : Burst)
@@ -18,8 +18,7 @@ variable (b : Burst)
 abbrev Order := QuadraticAlgebra ℤ (-(b.q : ℤ)) b.tr
 abbrev gen : b.Order := QuadraticAlgebra.omega
 
-def root : ℂ :=
-  ⟨b.tr/2, Real.sqrt (4*b.q-b.tr^2) / 2⟩
+def root : ℂ := ⟨b.tr / 2, Real.sqrt (4 * b.q - b.tr ^ 2) / 2⟩
 
 lemma hasse' : 1 ≤ 4*(b.q : ℝ)-b.tr^2 := by
   rw [le_sub_iff_add_le, add_comm]
@@ -36,8 +35,7 @@ lemma root_root :
   · linarith [Real.sq_sqrt (show 0 ≤ 4*(b.q : ℝ)-b.tr^2 by linarith [b.hasse'])]
   · ring
 
-def cast : b.Order →+* ℂ :=
-  (QuadraticAlgebra.lift ⟨b.root, b.root_root⟩).toRingHom
+def cast : b.Order →+* ℂ := (QuadraticAlgebra.lift ⟨b.root, b.root_root⟩).toRingHom
 
 lemma cast_apply (x : b.Order) :
     b.cast x = x.re + x.im * b.root := by

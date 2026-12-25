@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Charge
 public import OAI.NumberTheory.HeckeWeil.EN.GradeGeometry
 public import OAI.NumberTheory.HeckeWeil.AR.Height
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

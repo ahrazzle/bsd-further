@@ -8,16 +8,13 @@ public import Mathlib.Analysis.Quaternion
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
-
 open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open scoped RealInnerProductSpace
 
-instance : CharZero ℍ := ⟨fun _ _ h => Nat.cast_injective (R := ℝ)
-  (congrArg (fun q : ℍ => q.re) h)⟩
+instance : CharZero ℍ := ⟨fun _ _ h => Nat.cast_injective (R := ℝ) (congrArg (fun q : ℍ => q.re) h)⟩
 
 def qi : ℍ := ⟨0, 1, 0, 0⟩
 def qj : ℍ := ⟨0, 0, 1, 0⟩
@@ -53,8 +50,7 @@ def qk : ℍ := ⟨0, 0, 0, 1⟩
 @[simp] lemma star_qk : star qk = -qk := Quaternion.star_eq_neg.mpr rfl
 
 /-- Standard orthonormal basis $(1, i, j, k)$. -/
-def qb : OrthonormalBasis (Fin 4) ℝ ℍ :=
-  .ofRepr Quaternion.linearIsometryEquivTuple
+def qb : OrthonormalBasis (Fin 4) ℝ ℍ := .ofRepr Quaternion.linearIsometryEquivTuple
 
 @[simp] lemma qb_zero : qb 0 = 1 := by rw [qb, OrthonormalBasis.coe_ofRepr]; rfl
 @[simp] lemma qb_one : qb 1 = qi := by rw [qb, OrthonormalBasis.coe_ofRepr]; rfl
@@ -77,23 +73,6 @@ lemma qRe_le (p : ℍ) : |p.re| ≤ ‖p‖ := by
 
 @[simp, norm_cast] lemma coeComplex_star (z : ℂ) :
     ((starRingEnd ℂ z : ℂ) : ℍ) = star (z : ℍ) := by ext <;> simp
-
-@[simp] lemma normSq_coeComplex (z : ℂ) :
-    Quaternion.normSq (z : ℍ) = Complex.normSq z := by
-  simp [Quaternion.normSq_def, Complex.normSq_apply]
-
-@[simp, norm_cast] lemma norm_coeComplex (z : ℂ) : ‖(z : ℍ)‖ = ‖z‖ := by
-  rw [norm_eq_sqrt_real_inner, Quaternion.inner_self, normSq_coeComplex,
-    Complex.normSq_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
-
-@[simp, norm_cast] lemma coeComplex_sub (z w : ℂ) :
-    ((z - w : ℂ) : ℍ) = (z : ℍ) - (w : ℍ) := map_sub Quaternion.ofComplex _ _
-
-@[simp, norm_cast] lemma coeComplex_inv (z : ℂ) : ((z⁻¹ : ℂ) : ℍ) = (z : ℍ)⁻¹ :=
-  map_inv₀ Quaternion.ofComplex _
-
-@[simp, norm_cast] lemma coeComplex_div (z w : ℂ) :
-    ((z / w : ℂ) : ℍ) = (z : ℍ) / (w : ℍ) := map_div₀ Quaternion.ofComplex _ _
 
 @[simp, norm_cast] lemma qcoe_ratCast (x : ℚ) : ((x : ℝ) : ℍ) = (x : ℍ) :=
   map_ratCast (algebraMap ℝ ℍ) _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.SpectralSplit.Clean
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Optimizer
@@ -20,15 +21,16 @@ open scoped Topology
 
 variable {L : Type*} [RankLat L] {b d : Deg L ℝ} {s t : ℝ} {x y : L}
 
-/-- The upper slope bound is needed only for increments from bottom and
-to top. -/
+/--
+The upper slope bound is needed only for increments from bottom and
+to top.
+-/
 def Tame (b : Deg L ℝ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ x, b.Reg x →
-    b.deg x ≤ C * len x ∧ b.deg ⊤ - b.deg x ≤ C * (len (⊤ : L) - len x)
+  ∃ C : ℝ,
+    0 ≤ C ∧ ∀ x, b.Reg x → b.deg x ≤ C * len x ∧ b.deg ⊤ - b.deg x ≤ C * (len (⊤ : L) - len x)
 
 private def cleanScore (d : Deg L ℝ) (t : ℝ) (x y : L) : Prop :=
-  d.score t (x ⊓ d.hi t) ≤ d.score t (y ⊓ d.hi t) ∧
-  d.score t (y ⊔ d.hi t) ≤ d.score t (x ⊔ d.hi t)
+  d.score t (x ⊓ d.hi t) ≤ d.score t (y ⊓ d.hi t) ∧ d.score t (y ⊔ d.hi t) ≤ d.score t (x ⊔ d.hi t)
 
 private lemma clean_score (h : d.Full) (hc : Clean d)
     (hx : d.Reg x) (hy : d.Reg y) (hxy : x ≤ y) : cleanScore d t x y :=
@@ -68,7 +70,7 @@ private lemma clean_of_diff (h : d.Full) (hc : ContinuousOn d.deg {x | d.Reg x})
     (hd : ∀ {t}, DifferentiableAt ℝ d.H t →
       ∀ {x y}, d.Reg x → d.Reg y → x ≤ y → cleanScore d t x y) : Clean d := by
   intro t
-  obtain ⟨u, -, hu, tu⟩ := (dense_diff h.feasible.convexOn_H).exists_seq_strictMono_tendsto t
+  obtain ⟨u, -, hu, tu⟩ := h.feasible.dense_differentiableAt_H.exists_seq_strictMono_tendsto t
   have t' := (h.hi_left t).comp (tendsto_nhdsWithin_iff.mpr ⟨tu, .of_forall fun i => (hu i).1⟩)
   have hs {x y} (hx : d.Reg x) (hy : d.Reg y) (hxy : x ≤ y) : cleanScore d t x y :=
     clean_score_limit h hc tu hx hy (fun _ => hx) (fun _ => hy) (fun _ => h.hi_reg _)

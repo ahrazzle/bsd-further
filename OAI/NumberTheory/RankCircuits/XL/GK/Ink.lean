@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Num
@@ -177,43 +178,35 @@ end Jet
 /-- Nonconstant coefficients of Dᵖ divisible by p² implies D integral. -/
 lemma ink_root {p : ℕ} (hp : p ≠ 0) (ha : constantCoeff A = 1)
     (h : ∀ i, 0 < i → coeff i (A^p) / p^2 ∈ R) : A ∈ ink R := by
-  have hp' : (p:ℂ) ≠ 0 := by exact_mod_cast hp
+  have hp' : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp
+  let S := R.toAddSubgroup.comap
+    (AddMonoidHom.mk' (fun x : ℂ => x / p^2) (fun _ _ => add_div ..))
   have all (i : ℕ) : 0 < i → ∀ k : ℕ, coeff i (A^k) / p ∈ R := by
-    induction i using Nat.strong_induction_on with
-    | h i ih =>
-      intro hi
-      have rem (k : ℕ) : (coeff i (A^k) - k*coeff i A) / p^2 ∈ R := by
-        induction k with
-        | zero => simp [coeff_one, hi.ne']
-        | succ k hk =>
-          let S : AddSubgroup ℂ := {
-            carrier := {x | x / p^2 ∈ R}
-            zero_mem' := by simp
-            add_mem' := by simp only [Set.mem_ofPred_eq, add_div]; exact fun h h' => add_mem h h'
-            neg_mem' := by simp only [Set.mem_ofPred_eq, neg_div]; exact fun h => neg_mem h }
-          have e := jet_step S (A:=A^k) hi (by rw [map_pow,ha,one_pow]) ha (by
-            intro a b ha hb e
-            change _ / _ ∈ R
-            rw [sq, ← div_mul_div_comm]
-            exact mul_mem (ih a (by omega) ha k)
-              (by simpa only [pow_one] using ih b (by omega) hb 1))
-          rw [pow_succ, Nat.cast_succ, add_mul, one_mul,
-            show ∀ x y z t : ℂ, x - (z+t) = (x-(y+t))+(y-z) by intros;ring,
-            add_div]
-          exact add_mem e hk
-      have e₁ := sub_mem (h i hi) (rem p)
-      rw [← sub_div, sub_sub_cancel, sq, mul_div_mul_left _ _ hp'] at e₁
-      intro k
-      have e₂ := add_mem (mul_mem (rem k) (natCast_mem R p))
-        (mul_mem (natCast_mem R k) e₁)
-      rwa [sq,← div_div, div_mul_cancel₀ _ hp',
-        ← mul_div_assoc, ← add_div, sub_add_cancel] at e₂
-  rw [mem_ink]
+    refine Nat.strongRecOn i fun i ih hi => ?_
+    have rem (k : ℕ) : (coeff i (A^k) - k * coeff i A) / p^2 ∈ R := by
+      induction k with
+      | zero => simp [coeff_one, hi.ne']
+      | succ k hk =>
+        rw [pow_succ, Nat.cast_succ, add_mul, one_mul,
+          ← sub_add_sub_cancel _ (coeff i (A^k) + coeff i A) _,
+          add_sub_add_right_eq_sub, add_div]
+        refine add_mem (jet_step S hi (by rw [map_pow, ha, one_pow]) ha ?_) hk
+        rintro a b ha hb rfl
+        change _ / _ ∈ R
+        rw [sq, ← div_mul_div_comm]
+        exact mul_mem (ih a (Nat.lt_add_of_pos_right hb) ha k)
+          (by simpa only [pow_one] using ih b (Nat.lt_add_of_pos_left ha) hb 1)
+    have e := sub_mem (h i hi) (rem p)
+    rw [← sub_div, sub_sub_cancel, sq, mul_div_mul_left _ _ hp'] at e
+    intro k
+    simpa only [sq, ← div_div, div_mul_cancel₀ _ hp',
+      ← mul_div_assoc, ← add_div, sub_add_cancel] using
+      add_mem (mul_mem (rem k) (natCast_mem R p)) (mul_mem (natCast_mem R k) e)
+  apply mem_ink.mpr
   rintro (_|i)
-  · rw [coeff_zero_eq_constantCoeff_apply,ha]
-    exact one_mem _
-  · have e := mul_mem (all (i+1) (by omega) 1) (natCast_mem R p)
-    rwa [pow_one,div_mul_cancel₀ _ hp'] at e
+  · simp [ha]
+  · simpa only [pow_one, div_mul_cancel₀ _ hp'] using
+      mul_mem (all (i+1) (Nat.succ_pos _) 1) (natCast_mem R p)
 
 /-- An integral portrait at filter index n, recording *exact* coefficient there. -/
 def Fleck (R : Subring ℂ) (p n : ℕ) (F : ℂ⟦X⟧) (b : ℂ) : Prop :=
@@ -290,41 +283,32 @@ lemma scaled_root {q : Primes} (h : Fleck (atP q) p n (F^p) b) (hp : p ≠ 0)
     (hc : c ∈ atP q) (hn : c^n / p^2 ∈ atP q) :
     PowerSeries.rescale c F ∈ ink (atP q) := by
   by_cases hf : F = 0
-  · rw [hf,map_zero]; exact zero_mem _
-  obtain ⟨d,hd,H,hh,A,ha,j,_,e⟩ := h
-  obtain ⟨hd',hh'⟩ : d ≠ 0 ∧ H ≠ 0 := by
-    constructor <;> rintro rfl <;> simp [hf,hp] at e
-  obtain ⟨G,rfl⟩ := (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd hp).mp
-    (show H^p ∣ F^p by rw [e]; exact dvd_mul_of_dvd_left (dvd_mul_left ..) _)
-  have eg : G^p = C d * A := by
-    rw [mul_pow,mul_comm _ (H^p),mul_assoc] at e
-    exact mul_left_cancel₀ (pow_ne_zero _ hh') e
+  · simp [hf]
+  have factor {X Y Z : ℂ⟦X⟧} (hx : X ≠ 0) (e : X^p = Y^p * Z) :
+      ∃ T, X = Y * T ∧ T^p = Z := by
+    obtain ⟨T, rfl⟩ := (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd hp).mp ⟨Z, e⟩
+    rw [mul_pow] at e
+    exact ⟨T, rfl, mul_left_cancel₀ (pow_ne_zero p (left_ne_zero_of_mul hx)) e⟩
+  obtain ⟨d, hd, H, hh, A, ha, j, _, e⟩ := h
+  rw [mul_comm (C d), mul_assoc] at e
+  obtain ⟨G, rfl, eg⟩ := factor hf e
   let z := constantCoeff G
   have ez : z^p = d := by simpa [j.unit] using congrArg constantCoeff eg
-  have hz : z ≠ 0 := by intro e; rw [e,zero_pow hp] at ez; exact hd' ez.symm
-  rw [map_mul]
-  refine mul_mem (ink_rescale hc hh) ?_
-  let D := C z⁻¹ * PowerSeries.rescale c G
-  have ed : D^p = PowerSeries.rescale c A := by
-    rw [show D = _ from rfl, mul_pow, ← map_pow, inv_pow, ez, ← map_pow,eg,map_mul,
-      rescale_C, ← mul_assoc, ← map_mul,inv_mul_cancel₀ hd',map_one,one_mul]
-
-  have eq : PowerSeries.rescale c G = C z * D := by
-    dsimp only [D]
-    rw [← mul_assoc,← map_mul, mul_inv_cancel₀ hz,map_one,one_mul]
-  rw [eq]
-  refine mul_mem (ink_C (atP_pow hp (ez.symm ▸ hd))) (ink_root hp ?_ ?_)
-  · dsimp only [D]
-    rw [map_mul, constantCoeff_C, ← coeff_zero_eq_constantCoeff_apply, coeff_rescale,
-      pow_zero,one_mul, coeff_zero_eq_constantCoeff_apply]
-    exact inv_mul_cancel₀ hz
-  · intro i hi
-    rw [ed,coeff_rescale]
-    rcases lt_or_ge i n with hil|hin
-    · rw [j.van i hi hil,mul_zero,zero_div]; exact zero_mem _
-    obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le hin
-    rw [pow_add,mul_assoc,mul_div_right_comm]
-    exact mul_mem hn (mul_mem (pow_mem hc _) (mem_ink.mp ha _))
+  rw [← ez, map_pow] at eg
+  obtain ⟨D, eq, rfl⟩ := factor (right_ne_zero_of_mul hf) eg
+  have hz : z ≠ 0 := fun h0 => right_ne_zero_of_mul hf (by simpa [h0] using eq)
+  have hu : constantCoeff D = 1 :=
+    mul_left_cancel₀ hz (by simpa using congrArg constantCoeff eq.symm)
+  rw [eq, map_mul, map_mul, rescale_C]
+  refine mul_mem (ink_rescale hc hh) (mul_mem (ink_C (atP_pow hp (ez.symm ▸ hd))) ?_)
+  refine ink_root hp ((j.root hp hu).rescale c).unit ?_
+  intro i hi
+  rw [← map_pow, coeff_rescale]
+  rcases lt_or_ge i n with hil | hin
+  · simp [j.van i hi hil]
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hin
+  rw [pow_add, mul_assoc, mul_div_right_comm]
+  exact mul_mem hn (mul_mem (pow_mem hc _) (mem_ink.mp ha _))
 
 end Fleck
 end OAI.NumberTheory.RankCircuits.XL.GK

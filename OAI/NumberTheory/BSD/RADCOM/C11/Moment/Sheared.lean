@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ScorePSD
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
@@ -11,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 -/
 
 noncomputable section
-set_option autoImplicit false
 set_option synthInstance.maxSize 1024
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
@@ -20,8 +20,7 @@ open scoped Matrix.Norms.Frobenius ENNReal
 
 variable {I : Type} [Fintype I] {S : Finset TBin} [Nonempty S]
 
-def event (t : I → S) : Set (SVal I) :=
-  Prod.snd ⁻¹' (GVal.bins S ⁻¹' {t})
+def event (t : I → S) : Set (SVal I) := Prod.snd ⁻¹' (GVal.bins S ⁻¹' {t})
 
 lemma mevent (t : I → S) : MeasurableSet (event t) :=
   measurable_snd (GVal.bins_measurable S .of_discrete)
@@ -35,7 +34,6 @@ lemma colProbe_ones (z : BVec) :
     colProbe (ones (I := I)) z = fun _ => ⟨1, fun i => z i⟩ := by
   rw [colProbe, probeVec_ones]
   funext i; simp [PProbe.arr, probePhase]
-
 
 lemma score_meas (c : Chamber) (β : Beta) (ε : I → ℤ) (X : β.Form (Fin 2)) :
     Measurable (fun x => X.dot (c.score β (SVal.total x) (SVal.mass ε x))) := by
@@ -110,7 +108,6 @@ lemma law_sum (sys : c.System S ε) (ht : Spectrum.Tagged L J) (hg : GradeLabel 
 
 variable [C.Ab] [C.Linear KB] {w : Plane β W} {Q : WordOps W}
 variable (m : Mosaic sys w L Q)
-variable [Chart.FreeTheory] [Label.Scored.API] [Label.Scored.ChartAPI]
 
 lemma piece (ht : Spectrum.Tagged L J) (hg : GradeLabel β S L.law)
     (hs : Spectrum.Sheared Q w J) (t : I → S) :
@@ -147,24 +144,23 @@ lemma piece (ht : Spectrum.Tagged L J) (hg : GradeLabel β S L.law)
   rw [hl]
   exact Measure.ae_smul_measure ((ae_shift ht hg c t).mono fun _ hx => score_eq β z hx) _
 
-public theorem large (ht : Spectrum.Tagged L J) (hg : GradeLabel β S L.law)
-    (hs : Spectrum.Sheared Q w J) (hd : ∀ X, 0 ≤ X → ((probe I w).test X).Law) :
-    let T := c.trial β J.law SVal.total (SVal.mass ε)
-    T.Valid → m.ribbon.Y.obj.rk = T.rank ∧
-      T.Large m.ribbon.Y.obj ((probe I w).free.D m.ribbon.Y) := by
+public theorem large
+    (ht : Spectrum.Tagged L J) (hg : GradeLabel β S L.law) (hs : Spectrum.Sheared Q w J)
+    (hd : ∀ X, 0 ≤ X → ((probe I w).test X).Law)
+    : let T := c.trial β J.law SVal.total (SVal.mass ε)
+      T.Valid
+        → m.ribbon.Y.obj.rk = T.rank ∧ T.Large m.ribbon.Y.obj ((probe I w).free.D m.ribbon.Y) := by
   intro T hT
   let t := m.patch.pile (fun i => (m.R i).Y)
   choose M hM hscore using m.piece ht hg hs
-  have stab (p : I → PProbe) : (w.words.chart p).free.Stable t
-      (fun i => m.patch.piece (m.R i).Y i) m.ribbon.Y :=
+  have stab (p : I → PProbe)
+      : (w.words.chart p).free.Stable t (fun i => m.patch.piece (m.R i).Y i) m.ribbon.Y :=
     (m.law p).paste (fun i => (m.Y_rat i).ok_src)
   have obj : m.ribbon.Y.obj = t.total := (stab 0).total.symm
   have hlaw : (t.label M).law = T.ν :=
-    (t.law_label _).trans ((Finset.sum_congr rfl (fun i _ => hM i)).trans
-      (law_sum sys ht hg).symm)
+    (t.law_label _).trans ((Finset.sum_congr rfl (fun i _ => hM i)).trans (law_sum sys ht hg).symm)
   rw [obj]
-  refine ⟨by rw [Trial.rank, ← hlaw, Label.law_real_univ, Ob.Hom.rr_one],
-    t.label M, hlaw, ?_⟩
+  refine ⟨by rw [Trial.rank, ← hlaw, Label.law_real_univ, Ob.Hom.rr_one], t.label M, hlaw, ?_⟩
   apply Label.Scored.of_integer_squares _ (score_meas c β ε) (hlaw.symm ▸ hT.integrable)
   · intro z hz
     let p : I → PProbe := fun _ => ⟨1, fun i => z i⟩

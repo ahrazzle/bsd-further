@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.EC.Coral
 public import OAI.NumberTheory.RankCircuits.XL.EC.Pool
 import Mathlib.Data.Rat.Cast.Lemmas
+import OAI.NumberTheory.RankCircuits.XL.EC.Shoal
 
 @[expose] public section
 noncomputable section
@@ -79,11 +80,11 @@ lemma Route.stranded (G : Gold K) (fixed : G.turn a = a) (r : Route a s p v) :
     simp only [map_mul,map_add,map_neg,map_ofNat,map_one,map_sub,G.flipRoot root,fixed] at t <;>
     kron_ideal [z,t,root]
 
-lemma glimpse [LowTide] (G : Gold K) (a : K) (n : a ≠ 0) (k : 4*a ≠ 27)
+lemma glimpse (G : Gold K) (a : K) (n : a ≠ 0) (k : 4*a ≠ 27)
     (fix : G.turn a = a) (g : Gyre (A4 a) (A6 a)) :
     4*a = -5 ∨ 128*a = 135 ∨ 8*a = -675 ∨ 4*a = 25 := by
   obtain ⟨s,p,v,r⟩ := launch a n k g
-  have c := LowTide.pool G (-4*v) (4 * (2*(5-v)*s+(11-2*v)*v))
+  have c := lowTide G (-4*v) (4 * (2*(5-v)*s+(11-2*v)*v))
     (by kron_ideal [r.ratio,r.key])
   exact r.bank (c.resolve_right (r.stranded G fix))
 
@@ -114,7 +115,7 @@ lemma model {E : WeierstrassCurve K} [E.IsShortNF] [E.IsElliptic]
   · clear * - g gj
     grind -zetaDelta only
 
-theorem classify [LowTide] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+theorem classify {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (j : E.j ≠ 0) (rich : Rich E.a₄ E.a₆)
     {x} (h : psi E.a₄ E.a₆ x = 0) : Jasper E.j := by
   obtain ⟨a,r,n,k,nr,e4,e6,e⟩ := model j h

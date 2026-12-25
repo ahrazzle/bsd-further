@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Mirror
@@ -22,7 +23,7 @@ namespace Conductor
 structure Poly (A : ℂ → ℂ) : Prop where
   diff : Differentiable ℂ A
   pos : Tendsto (fun x : ℝ ↦ ‖A x‖) atTop (𝓝 1)
-  neg : ∃ b : ℝ, Tendsto (fun x : ℝ ↦ ‖A (1-x)‖ * Real.exp ((1-x)*b)) atTop (𝓝 1)
+  neg : ∃ b : ℝ, Tendsto (fun x : ℝ ↦ ‖A (1-x)‖ * Real.exp ((1 - x) * b)) atTop (𝓝 1)
 
 lemma one : Poly (fun _ ↦ 1) :=
   ⟨differentiable_const _, by simp,0,by simp⟩

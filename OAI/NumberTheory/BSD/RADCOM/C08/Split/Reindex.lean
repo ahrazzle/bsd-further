@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Venue
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Inc
@@ -27,9 +28,6 @@ variable (V : Venue C ι) {X : C.Ob}
 /-- Canonical patch. -/
 def ofSet (s : Finset ι) (h : X = V.w.obj s) : V.Patch X :=
   ⟨s, X.id, by wt, by wt⟩
-
-@[simp] theorem set_ofSet (s : Finset ι) (h : X = V.w.obj s) :
-    (V.ofSet s h).set = s := rfl
 
 /-- Canonical singleton patch. -/
 def atOne (i : ι) (h : X = V.w.obj {i}) : V.Patch X := V.ofSet {i} h

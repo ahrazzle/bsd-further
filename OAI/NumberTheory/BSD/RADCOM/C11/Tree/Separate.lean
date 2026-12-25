@@ -97,8 +97,7 @@ lemma align {A B X Y : S} {s t : Multiset S} {k l : ℕ}
 variable {ι : Type*} (root : S) (f : ι → S)
 
 /-- Label i occurs as a leaf in some tree starting at copies of root. -/
-def Reaches (i : ι) : Prop :=
-  ∃ n : ℕ, ∃ t : Multiset ι, GradesTo (n • root) (t.map f + {f i})
+def Reaches (i : ι) : Prop := ∃ n : ℕ, ∃ t : Multiset ι, GradesTo (n • root) (t.map f + {f i})
 
 lemma reaches_root (i : ι) (h : f i = root) : Reaches root f i :=
   ⟨1, 0, by rw [one_nsmul, Multiset.map_zero, zero_add, h]; exact single _⟩
@@ -164,9 +163,12 @@ private lemma minimal (hr : ∀ i, Reaches root f i)
 variable (root f) in
 /-- Contexts forcing a lower price bound at X. -/
 private def Price (v : ι → ℝ) (X : S) (a : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ k : ℕ, 0 < k ∧ ∃ (n : ℕ) (t : Multiset ι),
-    GradesTo (n • root) (t.map f + k • {X}) ∧
-      (t.map v).sum ≤ (k : ℝ) * (ε - a)
+  ∀ ε : ℝ,
+    0 < ε
+      → ∃ k : ℕ,
+        0 < k
+          ∧ ∃ (n : ℕ) (t : Multiset ι),
+            GradesTo (n • root) (t.map f + k • {X}) ∧ (t.map v).sum ≤ (k : ℝ) * (ε - a)
 
 private lemma Price.add {v : ι → ℝ} {X Y : S} {a b : ℝ}
     (h : Price root f v X a) (h' : Price root f v Y b) :
@@ -241,8 +243,7 @@ private lemma move_minimal (hv : Minimal (Feasible root f) v)
 
 variable (f) in
 def Monotone (v : ι → ℝ) : Prop :=
-  ∀ (s t : Multiset ι), GradesTo (s.map f).sum (t.map f) →
-    (s.map v).sum ≤ (t.map v).sum
+  ∀ (s t : Multiset ι), GradesTo (s.map f).sum (t.map f) → (s.map v).sum ≤ (t.map v).sum
 
 lemma Monotone.le_of_eq (h : Monotone f v) {i j : ι} (hij : f i = f j) :
     v i ≤ v j := by
@@ -256,10 +257,9 @@ lemma Monotone.pencil (h : Monotone f v) {i j k : ι} (s : Splits (f i + f i) (f
     v i + v i ≤ v j + v k := by
   simpa using h ({i} + {i}) ({j} + {k}) (by simpa using two s)
 
-theorem separation [Zero ι]
-    (hr : ∀ i, Reaches (f 0) f i) {c : ι → ℝ}
-    (hz : c 0 = 0) (hc : Feasible (f 0) f c) :
-    ∃ v ≤ c, v 0 = 0 ∧ Monotone f v := by
+theorem separation
+    [Zero ι] (hr : ∀ i, Reaches (f 0) f i) {c : ι → ℝ} (hz : c 0 = 0) (hc : Feasible (f 0) f c)
+    : ∃ v ≤ c, v 0 = 0 ∧ Monotone f v := by
   obtain ⟨v, le, hv⟩ := minimal hr hc
   refine ⟨v, le, le_antisymm ((le 0).trans_eq hz) ?_, fun _ _ h => move_minimal hv h⟩
 

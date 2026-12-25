@@ -136,27 +136,26 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat.On
 
 variable {ι : Type} {s t : Finset ι} {A B : HMat ι}
 
-theorem restr_eq_zero (ha : A.On s) (h : Disjoint s t) :
-    A.restr t = 0 := by
+theorem restr_eq_zero (ha : A.On s) (h : Disjoint s t) : A.restr t = 0 := by
   apply ext_apply
   intro i j
   rw [restr_apply, ha.rows.eq_zero (Finset.disjoint_left.mp h.symm i.property)]
   rfl
 
-theorem restr_add_right (hb : B.On t) (h : Disjoint s t) (A : HMat ι) :
-    (A + B).restr s = A.restr s := by
+theorem restr_add_right (hb : B.On t) (h : Disjoint s t) (A : HMat ι)
+    : (A + B).restr s = A.restr s := by
   rw [add_restr, hb.restr_eq_zero h.symm, add_zero]
 
 variable [DecidableEq ι]
 
-theorem select_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t) :
-    ((A+B).restr (s ∪ t)).select (Equiv.Finset.union s t h) =
-      (A.restr s).block 0 (B.restr t) := by
+theorem select_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
+    : ((A + B).restr (s ∪ t)).select (Equiv.Finset.union s t h)
+      = (A.restr s).block 0 (B.restr t) := by
   have l (i : s) : (i : ι) ∉ t := Finset.disjoint_left.mp h i.property
   have r (i : t) : (i : ι) ∉ s := Finset.disjoint_left.mp h.symm i.property
   apply ext_apply
-  rintro (i | i) (j | j) <;>
-    rw [select_apply, restr_apply, mat_add, QMat.add_apply, mat_block, QMat.adj_zero]
+  rintro (i | i) (j | j)
+    <;> rw [select_apply, restr_apply, mat_add, QMat.add_apply, mat_block, QMat.adj_zero]
   · rw [Equiv.Finset.union_inl, Equiv.Finset.union_inl, QMat.block_inl_inl, restr_apply]
     simp only [hb.rows.eq_zero (l i), add_zero]
   · rw [Equiv.Finset.union_inl, Equiv.Finset.union_inr, QMat.block_inl_inr]
@@ -166,20 +165,18 @@ theorem select_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t) :
   · rw [Equiv.Finset.union_inr, Equiv.Finset.union_inr, QMat.block_inr_inr, restr_apply]
     simp only [ha.rows.eq_zero (r i), zero_add]
 
-theorem det_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t) :
-    ((A+B).restr (s ∪ t)).det = (A.restr s).det * (B.restr t).det := by
+theorem det_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
+    : ((A + B).restr (s ∪ t)).det = (A.restr s).det * (B.restr t).det := by
   rw [← det_select _ (Equiv.Finset.union s t h), ha.select_restr_add_union hb h, det_block_diag]
 
-theorem detP_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t) :
-    ((A+B).restr (s ∪ t)).detP = (A.restr s).detP * (B.restr t).detP := by
-  rw [← detP_select _ (Equiv.Finset.union s t h),
-    ha.select_restr_add_union hb h, detP_block_diag]
+theorem detP_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
+    : ((A + B).restr (s ∪ t)).detP = (A.restr s).detP * (B.restr t).detP := by
+  rw [← detP_select _ (Equiv.Finset.union s t h), ha.select_restr_add_union hb h, detP_block_diag]
 
-theorem posDefOn_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t) :
-    (A+B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
-  rw [← posDef_restr_iff, ← detP_pos, ha.detP_restr_add_union hb h, mul_pos_iff, detP_pos,
-    detP_pos, posDef_restr_iff, posDef_restr_iff,
-    or_iff_left (fun hn => not_lt.mpr (detP_nonneg _) hn.1)]
+theorem posDefOn_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
+    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
+  rw [← posDef_restr_iff, ← detP_pos, ha.detP_restr_add_union hb h, mul_pos_iff, detP_pos, detP_pos,
+    posDef_restr_iff, posDef_restr_iff, or_iff_left (fun hn => not_lt.mpr (detP_nonneg _) hn.1)]
 
 end OAI.NumberTheory.BSD.RADCOM.HMat.On
 
@@ -205,40 +202,41 @@ end OAI.NumberTheory.BSD.RADCOM.HMat
 
 namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
-variable {ι κ : Type} {A : HMat ι} {s : Finset ι} {B : HMat κ} {t : Finset κ} {f : ι → κ}
-  {v : QRow ι} {w : QRow κ}
+variable
+  {ι κ : Type}
+  {A : HMat ι} {s : Finset ι} {B : HMat κ} {t : Finset κ} {f : ι → κ} {v : QRow ι} {w : QRow κ}
 
-theorem span_of_bijOn (hf : Set.BijOn f s t)
-    (h : ∀ i ∈ s, ∀ j ∈ s, B (f i) (f j) = A i j)
-    (k : ∀ i ∈ s, w () (f i) = v () i) :
-    B.span t w = A.span s v := by
+theorem span_of_bijOn
+    (hf : Set.BijOn f s t) (h : ∀ i ∈ s, ∀ j ∈ s, B (f i) (f j) = A i j)
+    (k : ∀ i ∈ s, w () (f i) = v () i)
+    : B.span t w = A.span s v := by
   let e : s ≃ t := hf.equiv
   have row : QMat.pick t * w.adj = (QMat.pick s * v.adj).renL e := by
     apply QMat.ext
     rintro i ⟨⟩
     obtain ⟨j, rfl⟩ := e.surjective i
-    rw [QMat.renL_apply _ e.injective, QMat.pick_mul_apply, QMat.pick_mul_apply,
-      QMat.adj_apply, QMat.adj_apply]
+    rw [QMat.renL_apply _ e.injective, QMat.pick_mul_apply, QMat.pick_mul_apply, QMat.adj_apply,
+      QMat.adj_apply]
     exact congrArg star (k j j.property)
-  erw [span, span, ← ren_restr_of_bijOn hf h, row, inv_ren _ e.bijective,
-    quad_ren _ _ e.injective]
+  erw [span, span, ← ren_restr_of_bijOn hf h, row, inv_ren _ e.bijective, quad_ren _ _ e.injective]
 
 variable [DecidableEq κ]
 
-theorem On.span_ren_of_subset (ha : A.On s) (hv : v.Cols s) (hf : Set.InjOn f s)
-    {s' : Finset ι} (hs : s' ⊆ s) :
-    (A.ren f).span (s'.image f) (v.renR f) = A.span s' v :=
+theorem On.span_ren_of_subset
+    (ha : A.On s) (hv : v.Cols s) (hf : Set.InjOn f s) {s' : Finset ι} (hs : s' ⊆ s)
+    : (A.ren f).span (s'.image f) (v.renR f) = A.span s' v :=
   span_of_bijOn (bijOn_finsetImage (hf.mono hs))
     (fun _ hi _ hj => ha.ren_apply hf (hs hi) (hs hj))
     (fun _ hi => hv.renR_apply hf _ (hs hi))
 
-theorem On.span_ren (ha : A.On s) (hv : v.Cols s) (hf : Set.InjOn f s) :
-    (A.ren f).span (s.image f) (v.renR f) = A.span s v :=
+theorem On.span_ren (ha : A.On s) (hv : v.Cols s) (hf : Set.InjOn f s)
+    : (A.ren f).span (s.image f) (v.renR f) = A.span s v :=
   ha.span_ren_of_subset hv hf (Finset.Subset.refl s)
 
-theorem span_ren (A : HMat ι) (s : Finset ι) (v : QRow ι) (hf : Function.Injective f) :
-    (A.ren f).span (s.image f) (v.renR f) = A.span s v :=
+theorem span_ren (A : HMat ι) (s : Finset ι) (v : QRow ι) (hf : Function.Injective f)
+    : (A.ren f).span (s.image f) (v.renR f) = A.span s v :=
   span_of_bijOn (bijOn_finsetImage hf.injOn)
-    (fun _ _ _ _ => ren_apply _ hf _ _) (fun _ _ => QMat.renR_apply _ hf _ _)
+    (fun _ _ _ _ => ren_apply _ hf _ _)
+    (fun _ _ => QMat.renR_apply _ hf _ _)
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

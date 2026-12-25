@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.WAPI
@@ -12,9 +13,9 @@ namespace OAI.NumberTheory.RankCircuits.Spectrum.World
 open W Set Filter Topology
 open scoped Pointwise
 
-variable {S : Scene} {p : Nat.Primes} {α : Type}
-  {w w' : World S p α} {F : Frame S} {U : Set F.M}
-  {f : α → Ainf p} {n : ℕ} {e : ℝ}
+variable
+  {S : Scene} {p : Nat.Primes} {α : Type} {w w' : World S p α} {F : Frame S}
+  {U : Set F.M} {f : α → Ainf p} {n : ℕ} {e : ℝ}
 
 private def con (r : Cp p) : Word S (Cp p) α := .leaf fun _ => r
 
@@ -30,10 +31,9 @@ private lemma pow_word (v : Word S (Cp p) α) (k : ℕ) :
     obtain ⟨z,h⟩ := ih
     exact ⟨.mul z v,fun w => by rw [Model.Symbol.eval,h,pow_succ]⟩
 
-private abbrev QuotientOf (F : Frame S) (U : Set F.M) (f : α → Ainf p) (n : ℕ)
-    (w : World S p α) (y : W p w.M.A) :=
+private abbrev QuotientOf
+    (F : Frame S) (U : Set F.M) (f : α → Ainf p) (n : ℕ) (w : World S p α) (y : W p w.M.A) :=
   w.proj F U f = scalar w.M.A (xi p) ^ n * y
-
 
 private lemma tail_word (F : Frame S) {U} (hu : IsCell U) (f : α → Ainf p)
     (n i : ℕ) (j : ℤ) (hj : j < 0) :
@@ -60,7 +60,6 @@ private lemma tail_word (F : Frame S) {U} (hu : IsCell U) (f : α → Ainf p)
     rw [ghost_eq _ (D _),seq_D,ghost_eq,ghost_eq]
     simp [delta,shift,Algebra.smul_def,sub_eq_add_neg]
 
-
 local notation "r" => (p.val : ℝ)⁻¹
 
 private lemma telescope (F : Frame S) {U} (hu : IsCell U) (f : α → Ainf p)
@@ -83,7 +82,6 @@ private lemma telescope (F : Frame S) {U} (hu : IsCell U) (f : α → Ainf p)
     rw [Model.Symbol.eval,Model.Symbol.eval,eval_con,map_natCast,hz,hu' _ _ hy,
       ← sub_sub, ← h, ← mul_sub, norm_p_mul, ← Function.iterate_succ_apply' D, pow_succ']
     exact mul_le_mul_of_nonneg_left (hv _ _ hy) (by positivity)
-
 
 private lemma quotient_support (hu : IsCell U) {y} (hy : QuotientOf F U f n w y) :
     w.M.act.e F U (ghost 0 y) = ghost 0 y := by
@@ -134,7 +132,6 @@ lemma Shift.bound (hs : w.Shift w' e) (hu : IsCell U) (hb : HBd U) :
   rcases le_total e 0 with g|g
   · exact le_max_of_le_left (mul_le_mul_of_nonpos_left (h hq).1.le g)
   · exact le_max_of_le_right (mul_le_mul_of_nonneg_left (h hq).2.le g)
-
 
 lemma Shift.carry (hs : w.Shift w' e) : w.Carries id w' id where
   zero F U hu hb f := by

@@ -70,7 +70,6 @@ variable [F.PP] [G.PP]
 
 theorem Respects.map_cut (h : η.Respects) (d : F.Dom X) (u : U ≤ X.full) :
     (η.app X).map (F.cut U) = G.cut U := h X d U u
-
 variable [C.Reg] [F.ClosedSub]
 
 theorem respects (epi : ∀ X, F.Dom X → (η.app X).Epi) : η.Respects := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Zip
 public import OAI.NumberTheory.RankCircuits.Rich.Join
@@ -7,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Cone
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.Wealth] {I : NSA.Obj.{3}}
 variable {v : I → C.Obj} {x y : ∀ i, (v i).Flag}
 
@@ -51,9 +50,6 @@ variable {a b : I → ℝˢ} {ma : ∀ i, G.Mod (a i)} {mb : ∀ i, G.Mod (b i)}
 
 @[rich] theorem rich_scale (hx : Richly x) (ha : Petit a) :
     Richly (fun i => (x i).scale (a i) (ma i)) := by unfold scale; rich
-
-@[rich] theorem rich_seg (hx : Richly x) (hy : Richly y) (ha : Petit a) :
-    Richly (fun i => (x i).seg (y i) (a i)) := by unfold seg; rich
 
 @[rich] theorem rich_clamp (hx : Richly x) (ha : Petit a) (hb : Petit b) :
     Richly (fun i => (x i).clamp (a i) (b i) (ma i) (mb i)) := by

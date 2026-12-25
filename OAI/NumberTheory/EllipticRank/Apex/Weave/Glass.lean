@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Marginal
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -25,8 +24,8 @@ structure Glass (U : Set C.M) where
   pt : I → C.M
   mem (i) : pt i ∈ cell i
   mass : (∑ i, C.mass (cell i)) ≤ C.mass U
-  view {K A : Type} [CommRing K] [CommRing A] [Algebra K A] (p : Action S K A) (x : A) :
-    p.e C U x = ∑ i, p.e C (cell i) x
+  view {K A : Type} [CommRing K] [CommRing A] [Algebra K A] (p : Action S K A) (x : A)
+    : p.e C U x = ∑ i, p.e C (cell i) x
 
 attribute [instance] Glass.finite
 
@@ -73,18 +72,20 @@ lemma divide_mass (h : C.Window U) (c : IsCut U v b) :
     ←measure_union disjoint c.flip.left.isOpen.measurableSet]
   exact ENNReal.toReal_mono f.ne (measure_mono (union_subset inter_subset_left inter_subset_left))
 
-def join (h : C.Window U) (c : IsCut U v b)
-    (L : Glass (U ∩ half v b)) (R : Glass (U ∩ half (-v) (-b))) :
-    Glass U where
+def join
+    (h : C.Window U) (c : IsCut U v b) (L : Glass (U ∩ half v b)) (R : Glass (U ∩ half (-v) (-b)))
+    : Glass U where
   I := L.I ⊕ R.I
   cell := Sum.elim L.cell R.cell
   win := Sum.rec L.win R.win
-  sub := Sum.rec (fun i => (L.sub i).trans inter_subset_left)
-    (fun i => (R.sub i).trans inter_subset_left)
+  sub :=
+    Sum.rec
+      (fun i => (L.sub i).trans inter_subset_left)
+      (fun i => (R.sub i).trans inter_subset_left)
   pt := Sum.elim L.pt R.pt
   mem := Sum.rec L.mem R.mem
   mass := by rw [Fintype.sum_sum_type]; exact (add_le_add L.mass R.mass).trans (divide_mass h c)
-  view p _ := by rw [Fintype.sum_sum_type,←p.cut C c,L.view,R.view]; rfl
+  view p _ := by rw [Fintype.sum_sum_type, ← p.cut C c, L.view, R.view]; rfl
 
 structure Blade (C : Frame S) where
   v : C.M
@@ -93,8 +94,7 @@ structure Blade (C : Frame S) where
 
 namespace Blade
 
-def separates (f : Blade C) : Set (C.M × C.M) :=
-  {p | p.1 ∈ half f.v f.b ∧ p.2 ∈ half (-f.v) (-f.b)}
+def separates (f : Blade C) : Set (C.M × C.M) := {p | p.1 ∈ half f.v f.b ∧ p.2 ∈ half (-f.v) (-f.b)}
 
 lemma sep_open (f : Blade C) : IsOpen f.separates :=
   (isOpen_lt (show Continuous (fun p : C.M × C.M => ⟪f.v,p.1⟫) by fun_prop)

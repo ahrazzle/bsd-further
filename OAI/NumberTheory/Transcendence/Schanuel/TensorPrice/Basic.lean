@@ -25,21 +25,22 @@ open scoped Pointwise
 def ShortEntry (c : ℝ) (x : K) : Prop :=
   NumberField K → IsIntegral ℤ x ∧ ∀ σ : K →+* ℂ, ‖σ x‖ ≤ 2 ^ c
 
-/-- A dual ticketing of `t` by objects in `A`: choose at most
+/--
+A dual ticketing of `t` by objects in `A`: choose at most
 `2^b` terms, realized in the same layout, such that any short dual
-vector annihilating them annihilates the target. -/
-def Tests (A : Set (Obj K S)) (c b : ℝ)
-    [Fintype X] (L : Layout S X) (t : X → K) : Prop :=
-  ∃ W : Finset (X → K), (W.card : ℝ) ≤ 2 ^ b ∧
-    (∀ w ∈ W, (Raw.of L w).obj ∈ A) ∧
-    ∀ f : X → K, (∀ x, ShortEntry c (f x)) →
-      (∀ w ∈ W, ∑ x, f x * w x = 0) → ∑ x, f x * t x = 0
+vector annihilating them annihilates the target.
+-/
+def Tests (A : Set (Obj K S)) (c b : ℝ) [Fintype X] (L : Layout S X) (t : X → K) : Prop :=
+  ∃ W : Finset (X → K),
+    (W.card : ℝ) ≤ 2 ^ b ∧ (∀ w ∈ W, (Raw.of L w).obj ∈ A)
+      ∧ ∀ f : X → K, (∀ x, ShortEntry c (f x)) → (∀ w ∈ W, ∑ x, f x * w x = 0) → ∑ x, f x * t x = 0
 
-/-- Dual ticket. Test in any representative (equivalent, test
-in some representative). -/
+/--
+Dual ticket. Test in any representative (equivalent, test
+in some representative).
+-/
 def DualBound (A : Set (Obj K S)) (c b : ℝ) (x : Obj K S) : Prop :=
-  ∀ (X) [Fintype X] (L : Layout S X) (t : X → K),
-    (Raw.of L t).obj = x → Tests A c b L t
+  ∀ (X) [Fintype X] (L : Layout S X) (t : X → K), (Raw.of L t).obj = x → Tests A c b L t
 
 /-- Alphabet of packets, tagged by length. -/
 abbrev Alpha (K S : Type) [Field K] := Set (ℕ × Obj K S)
@@ -50,31 +51,35 @@ def Words (A : Alpha K S) (n : ℕ) : Set (Obj K S) :=
     (∀ i, 0 < l i) ∧ (∀ i, (l i, w i) ∈ A) ∧ ∑ i, l i = n ∧ ∏ i, w i = x}
 
 /-- Primitive packets. -/
-def Packets (U : Set (Obj K S)) : Alpha K S :=
-  {p | ∃ y ∈ U ^ p.1, y.Res p.2}
+def Packets (U : Set (Obj K S)) : Alpha K S := {p | ∃ y ∈ U ^ p.1, y.Res p.2}
 
 /-- Purchase of singular `x` from a menu `U`. -/
 def AsymptoticSpan (x : Obj K S) (U : Set (Obj K S)) : Prop :=
-  ∀ c : ℝ, ∀ ε : ℝ, 0 < ε →
-    ∃ A : Alpha K S, A.Finite ∧ A ⊆ Packets U ∧
-      ∀ᶠ n in atTop, DualBound (Words A n) (c*n) (ε*n) (x^n)
+  ∀ c : ℝ, ∀ ε : ℝ,
+    0 < ε
+      → ∃ A : Alpha K S,
+        A.Finite ∧ A ⊆ Packets U ∧ ∀ᶠ n in atTop, DualBound (Words A n) (c*n) (ε*n) (x^n)
 
-/-- Asymptotic transaction. Includes closure under spectators,
-restrictions and site maps as part of the test. -/
+/--
+Asymptotic transaction. Includes closure under spectators,
+restrictions and site maps as part of the test.
+-/
 def AsymptoticOrder (U V : Set (Obj K S)) : Prop :=
   ∀ (T) [Finite T] [Nonempty T] (f : S → T) (m : ℕ) x,
-    x ∈ (Obj.map f '' U)^m → ∀ s z : Obj K T, (s * x).Res z →
-    AsymptoticSpan z ({s} * (Obj.map f '' V)^m)
+    x ∈ (Obj.map f '' U) ^ m
+      → ∀ s z : Obj K T, (s * x).Res z → AsymptoticSpan z ({s} * (Obj.map f '' V) ^ m)
 
 /-- Live menu (can include zero harmlessly). -/
 def Live (U : Set (Obj K S)) := ∃ x ∈ U, x ≠ 0
 
-/-- Predicate for log price (in bits; by convention log price of zero
-is assigned 0, as a dummy value). -/
+/--
+Predicate for log price (in bits; by convention log price of zero
+is assigned 0, as a dummy value).
+-/
 structure IsPrice (p : Obj K S → ℝ) : Prop where
   zero : p 0 = 0
   nonneg (x) : 0 ≤ p x
-  mul {x y} : x ≠ 0 → y ≠ 0 → p (x*y) = p x + p y
+  mul {x y} : x ≠ 0 → y ≠ 0 → p (x * y) = p x + p y
   res {x y} : x.Res y → p y ≤ p x
   tx {x V} : V.Finite → Live V → AsymptoticOrder {x} V → ∃ y ∈ V, p x ≤ p y
 
@@ -185,8 +190,9 @@ lemma Live.map {U : Set (Obj K S)} (h : Live U) (f : S → S') : Live (Obj.map f
   let ⟨x,hx,z⟩ := h
   ⟨Obj.map f x, ⟨_,hx,rfl⟩, by simpa using z⟩
 
-def Price.pull (p : Price K S') (f : S → S') : Price K S :=
-  ⟨fun x => p (Obj.map f x), {
+def Price.pull (p : Price K S') (f : S → S') : Price K S := ⟨
+  fun x => p (Obj.map f x),
+  {
     zero := by simp
     nonneg := fun _ => p.nonneg _
     mul := by
@@ -196,10 +202,11 @@ def Price.pull (p : Price K S') (f : S → S') : Price K S :=
     res := fun h => p.res (h.map _)
     tx := by
       intro x V hf hl h
-      obtain ⟨_, ⟨y,hy,rfl⟩,g⟩ := p.tx (hf.image _) (hl.map f)
-        (x := Obj.map f x) (by simpa using h.map f)
-      exact ⟨_,hy,g⟩
-  }⟩
+      obtain ⟨_, ⟨y, hy, rfl⟩, g⟩ :=
+        p.tx (hf.image _) (hl.map f) (x := Obj.map f x) (by simpa using h.map f)
+      exact ⟨_, hy, g⟩
+  }
+⟩
 
 @[simp] lemma Price.pull_apply (p : Price K S') (f : S → S') (x) :
     p.pull f x = p (Obj.map f x) := rfl
@@ -222,17 +229,19 @@ variable (p : Price K S)
   simp only [width,pull_apply]
   rw [← Raw.map_obj,Raw.map_label]
 
-def scale (c : ℝ) (h : 0 ≤ c) : Price K S :=
-  ⟨fun x => c * p x, {
+def scale (c : ℝ) (h : 0 ≤ c) : Price K S := ⟨
+  fun x => c * p x,
+  {
     zero := by simp
     nonneg := fun _ => mul_nonneg h (p.nonneg _)
     mul := by intro x y hx hy; rw [p.mul hx hy, mul_add]
     res := fun g => mul_le_mul_of_nonneg_left (p.res g) h
     tx := by
       intro x V hf hl t
-      obtain ⟨y,hy,g⟩ := p.tx hf hl t
-      exact ⟨_,hy,mul_le_mul_of_nonneg_left g h⟩
-  }⟩
+      obtain ⟨y, hy, g⟩ := p.tx hf hl t
+      exact ⟨_, hy, mul_le_mul_of_nonneg_left g h⟩
+  }
+⟩
 
 @[simp] lemma scale_apply (c h x) : p.scale c h x = c * p x := rfl
 
@@ -241,19 +250,20 @@ def scale (c : ℝ) (h : 0 ≤ c) : Price K S :=
 @[simp] lemma width_scale [Finite I] (c h) (g : I → S) :
     (p.scale c h).width g = c * p.width g := rfl
 
-instance : Zero (Price K S) := ⟨⟨fun _ => 0, {
-  zero := rfl
-  nonneg := fun _ => le_rfl
-  mul := by intros; simp
-  res := fun _ => le_rfl
-  tx := by
-    rintro x V _ ⟨y,h,_⟩ _
-    exact ⟨y,h,le_rfl⟩
-}⟩⟩
+instance : Zero (Price K S) := ⟨⟨
+  fun _ => 0,
+  {
+    zero := rfl
+    nonneg := fun _ => le_rfl
+    mul := by intros; simp
+    res := fun _ => le_rfl
+    tx := by
+      rintro x V _ ⟨y, h, _⟩ _
+      exact ⟨y, h, le_rfl⟩
+  }
+⟩⟩
 
 @[simp] lemma zero_apply (x) : (0 : Price K S) x = 0 := rfl
-
-instance : Nonempty (Price K S) := ⟨0⟩
 
 /-! ### Pointwise topology -/
 
@@ -321,63 +331,62 @@ end Price
 
 /-- Price comparisons and geometry of wire metrics. -/
 class Laws : Prop where
-
   /-- Tropical separation implies transactions, including all spectators. -/
-  compare {K S : Type} [Field K] [Finite S] [Nonempty S]
-    (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Live U)
-    (hv : V.Finite) (hv' : Live V)
-    (h : ∀ (p : Price K S) x, x ∈ U → ∃ y ∈ V, p x ≤ p y) :
-    AsymptoticOrder U V
-
+  compare
+    {K S : Type} [Field K] [Finite S] [Nonempty S]
+    (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Live U) (hv : V.Finite) (hv' : Live V)
+    (h : ∀ (p : Price K S) x, x ∈ U → ∃ y ∈ V, p x ≤ p y)
+    : AsymptoticOrder U V
   /-- Wire geometry, also on infinite site sets. -/
-  wirelaws {K S : Type} [Field K] (σ : K →+* ℂ) (p : Price K S) :
-    WireGeometry.WireLaws p.d
-
-  /-- Add fresh sites; impose convexity constraints along a pair of
+  wirelaws {K S : Type} [Field K] (σ : K →+* ℂ) (p : Price K S) : WireGeometry.WireLaws p.d
+  /--
+  Add fresh sites; impose convexity constraints along a pair of
   retractions. This is simultaneous, with no loss in accuracy.
-  In particular one can insert metric segments. -/
-  stretch {K S T : Type} [Field K]
-    [Finite S] [Nonempty S] [Finite T] [Nonempty T]
-    (p : Price K S) (i : S → T) (f g : T → S)
-    (hf : Function.LeftInverse f i) (hg : Function.LeftInverse g i)
-    (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) :
-    ∃ q : Price K T, q.pull i = p ∧
-      ∀ x, q x ≤ (1-t) * p (Obj.map f x) + t * p (Obj.map g x)
-
-  compact {K S : Type} [Field K] (D : S → S → ℝ) :
-    IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
-
+  In particular one can insert metric segments.
+  -/
+  stretch
+    {K S T : Type} [Field K] [Finite S] [Nonempty S] [Finite T] [Nonempty T]
+    (p : Price K S)
+    (i : S → T) (f g : T → S) (hf : Function.LeftInverse f i) (hg : Function.LeftInverse g i)
+    (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    : ∃ q : Price K T, q.pull i = p ∧ ∀ x, q x ≤ (1 - t) * p (Obj.map f x) + t * p (Obj.map g x)
+  compact {K S : Type} [Field K] (D : S → S → ℝ)
+    : IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
   /-- Sharp sum cost at the actual site set. -/
-  summation {K S : Type} [Field K] (p : Price K S)
+  summation
+    {K S : Type} [Field K]
+    (p : Price K S)
     {X I J : Type} [Finite X] [Finite I] [Fintype J] [Nonempty J]
-    (L : Layout S X) (t : J → X → K)
-    (g : I → S) (h : L.supp ⊆ Set.range g) :
-    ∃ j, p (Raw.of L (∑ j, t j)).obj ≤ p (Raw.of L (t j)).obj + p.width g * bits J
-
-  width_mono {K S : Type} [Field K] (p : Price K S)
-    {I J : Type} [Finite I] [Finite J] (f : I → S) (g : J → S)
-    (h : Set.range f ⊆ Set.range g) :
-    p.width f ≤ p.width g
-
-  d_width {K S : Type} [Field K] (p : Price K S)
-    {I : Type} [Finite I] (g : I → S) (i j : I) :
-    p.d (g i) (g j) ≤ p.width g
-
-  width_star {K S : Type} [Field K] (p : Price K S)
-    {I : Type} [Fintype I] (g : I → S) (a : S) :
-    p.width g ≤ ∑ i, p.d a (g i)
-
+    (L : Layout S X)
+    (t : J → X → K)
+    (g : I → S) (h : L.supp ⊆ Set.range g)
+    : ∃ j, p (Raw.of L (∑ j, t j)).obj ≤ p (Raw.of L (t j)).obj + p.width g * bits J
+  width_mono
+    {K S : Type} [Field K]
+    (p : Price K S)
+    {I J : Type} [Finite I] [Finite J]
+    (f : I → S) (g : J → S) (h : Set.range f ⊆ Set.range g)
+    : p.width f ≤ p.width g
+  d_width {K S : Type} [Field K] (p : Price K S) {I : Type} [Finite I] (g : I → S) (i j : I)
+    : p.d (g i) (g j) ≤ p.width g
+  width_star {K S : Type} [Field K] (p : Price K S) {I : Type} [Fintype I] (g : I → S) (a : S)
+    : p.width g ≤ ∑ i, p.d a (g i)
   /-- Format bound via width. -/
-  cost {K S : Type} [Field K] (p : Price K S)
-    (r : Raw K S) {I : Type} [Finite I] (g : I → S) (h : r.lay.supp ⊆ Set.range g) :
-    p r.obj ≤ p.width g * bits r.X
-
-  colocate {K S T : Type} [Field K] (p : Price K T)
-    (x : Obj K S) (a : T) : p (Obj.map (fun _ => a) x) = 0
-
-  move {K S T : Type} [Field K] (p : Price K T)
-    (r : Raw K S) (s : Finset S) (hs : r.lay.supp ⊆ s) (f g : S → T) :
-    p (Obj.map f r.obj) ≤ p (Obj.map g r.obj) + (∑ i ∈ s, p.d (f i) (g i)) * bits r.X
+  cost
+    {K S : Type} [Field K]
+    (p : Price K S)
+    (r : Raw K S)
+    {I : Type} [Finite I]
+    (g : I → S) (h : r.lay.supp ⊆ Set.range g)
+    : p r.obj ≤ p.width g * bits r.X
+  colocate {K S T : Type} [Field K] (p : Price K T) (x : Obj K S) (a : T)
+    : p (Obj.map (fun _ => a) x) = 0
+  move
+    {K S T : Type} [Field K]
+    (p : Price K T)
+    (r : Raw K S) (s : Finset S) (hs : r.lay.supp ⊆ s)
+    (f g : S → T)
+    : p (Obj.map f r.obj) ≤ p (Obj.map g r.obj) + (∑ i ∈ s, p.d (f i) (g i)) * bits r.X
 
 /-! ### High-level API -/
 
@@ -409,18 +418,6 @@ lemma d_nonneg (a b) : 0 ≤ p.d a b := p.nonneg _
 
 omit [Laws] in
 lemma width_nonneg [Finite I] (g : I → S) : 0 ≤ p.width g := p.nonneg _
-
-lemma add_le [Finite X] (L : Layout S X) (t u : X → K)
-    {I} [Finite I] (g : I → S) (h : L.supp ⊆ Set.range g) :
-    p (Raw.of L (t + u)).obj ≤ max (p (Raw.of L t).obj) (p (Raw.of L u).obj) + p.width g := by
-  obtain ⟨j,b⟩ := Laws.summation p L (fun b : Bool => if b then t else u) g h
-  have e : bits Bool = 1 := by norm_num [bits]
-  rw [e,mul_one] at b
-  simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true] at b
-  apply b.trans
-  split
-  · gcongr; exact le_max_left _ _
-  · gcongr; exact le_max_right _ _
 
 end Price
 

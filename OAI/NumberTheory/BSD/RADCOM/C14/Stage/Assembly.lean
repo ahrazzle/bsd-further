@@ -2,16 +2,18 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Torch
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Shelf
-public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Shale
+public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
 public import OAI.NumberTheory.BSD.RADCOM.C14.Packets.Bank
 import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Basic
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Spans
+import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Placement
+import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Ridge
 
 /-!
 # Assembly of StageExit
 
-The summit applies the joint translation estimates. Then combine Shelf,
-Shale, Climb for the geometry.
+The summit applies the joint translation estimates. Then combine Shelf
+with the cliff and the climb for the geometry.
 -/
 
 noncomputable section
@@ -98,30 +100,31 @@ lemma summit {V : Vt W p T.E.dyadic} {l : Loom W T.E.dyadic}
     rw [cost]
     exact amplified p hc
 
-variable [PacketAPI] [Shale] [Climb]
+variable [PacketAPI] [DrumAPI] [BackLocal]
 
 lemma run {i : Fin a} (hk : PostsOK k i) (noon : Noon T.E p L)
     (h : Secure M p k t pr L) (translation : At M Ps C)
     (mem : pr ∈ Ps) (lp : logPrime pr ≤ p.T * p.P) (hc : C ≤ p.t) :
     L.Escarp p pr := by
-  apply Climb.escarp h.lodge lp _ _ h.site
+  apply climb h.lodge lp _ _ h.site
   intro w hw
   obtain ⟨b,hb⟩ := translation i p.d_pos hw t
   obtain ⟨q,mem',ne⟩ := Ps.exists_mem_ne pr
   have cliff : Cliff (b.packets Ps pr q p.d).vert L.rel (T.E.stageSites p) pr w := by
     rw [noon.orbit]
-    exact Shale.cliff _ (PacketAPI.good hb.toVertical hw mem mem' ne.symm)
+    exact shale _ (PacketAPI.good hb.toVertical hw mem mem' ne.symm)
   have link : Duo.Link (b.packets Ps pr q p.d).vert (actual M p k t)
       (b.loom M k t p.A0) y (spike k) :=
-    ⟨rfl, rfl, y_injective, spike_inj hk.spread, represents_backdrop .., hb.represents pr q⟩
+    ⟨rfl, rfl, y_injective, represents_backdrop .., hb.represents pr q⟩
   exact ⟨_, cliff, fun _ _ wide => summit cliff.toGood hk.spread h link
     (hb.joint hk (Nat.cast_pos.mpr p.A0_pos)) wide hc⟩
 
 end
 
-public theorem assembly [Duo.API] [Duo.Advance] [BackAPI] [PacketAPI]
-    [Shale] [Climb] [Shelf] [Book.EncAPI] [Affordable.API] [Beacon.JetBeacon]
-    [Beacon.Lit] [Beacon.Flame] : StageExit := by
+public theorem assembly
+    [Duo.API] [Duo.Advance] [BackAPI] [PacketAPI] [DrumAPI] [BackLocal] [Shelf]
+    [Book.EncAPI] [Affordable.API] [JetLaw]
+    : StageExit := by
   constructor
   intro T _ _ _ W _ a M _ _ _ Ps _ sat book good pr mem
   obtain ⟨B, f, h, hB, hf, hh, flash⟩ := torch T.E book

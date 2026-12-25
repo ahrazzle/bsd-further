@@ -28,7 +28,6 @@ lemma sum_log_norm_embeddings (F : Type*) [NormedField F] [CharZero F] [IsAlgClo
   rw [← prod_embeddings, norm_prod, log_prod]
   exact fun v _ => norm_ne_zero_iff.mpr ((map_ne_zero v).mpr hx)
 
-
 private def adel (x : ℚ) : ℝ := log |(x:ℝ)| + ∑ᶠ p, log ‖(x:Cp p)‖
 
 lemma cofinite_rat_log (x : ℚ) : ∀ᶠ p in cofinite, log ‖(x : Cp p)‖ = 0 := by

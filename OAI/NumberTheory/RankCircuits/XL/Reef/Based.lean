@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Tate
 
@@ -38,16 +39,16 @@ def turn (A : (Mat ℤ_[p])ˣ) : Mesh p G where
     change m.node k (A.val *ᵥ v) = 0 ↔ _
     rw [m.kernel]
     constructor
-    · rintro ⟨w,hw⟩
+    · rintro ⟨w, hw⟩
       use (A⁻¹).val *ᵥ w
       rw [← mulVec_smul, ← hw, mulVec_mulVec, Units.inv_mul, one_mulVec]
-    · rintro ⟨w,rfl⟩
-      exact ⟨_,mulVec_smul ..⟩
+    · rintro ⟨w, rfl⟩
+      exact ⟨_, mulVec_smul ..⟩
   full k P hp := by
-    obtain ⟨v,rfl⟩ := m.full k P hp
+    obtain ⟨v, rfl⟩ := m.full k P hp
     use (A⁻¹).val *ᵥ v
     change m.node k (A.val *ᵥ _) = m.node k v
-    rw [mulVec_mulVec,Units.mul_inv,one_mulVec]
+    rw [mulVec_mulVec, Units.mul_inv, one_mulVec]
 
 lemma turn_basis (b : Leaf p →+ G) (hb : Function.Injective b) :
     ∃ A : (Mat ℤ_[p])ˣ, (m.turn A).residue = b := by
@@ -70,13 +71,12 @@ lemma turn_basis (b : Leaf p →+ G) (hb : Function.Injective b) :
 
 end Mesh
 
-theorem based [Geometry] [E.IsElliptic]
-    (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b) :
-    ∃ (V : GRep p) (r : Realization E V), r.residue = b := by
-  obtain ⟨V,⟨r⟩⟩ := tate E p
-  obtain ⟨A,rfl⟩ := r.turn_basis b hb
-  obtain ⟨ρ,hc,ha⟩ := (r.turn A).galois
-  refine ⟨⟨ρ,hc,fun g => ?_⟩, ⟨_,ha⟩,rfl⟩
+theorem based [Geometry] [E.IsElliptic] (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b)
+    : ∃ (V : GRep p) (r : Realization E V), r.residue = b := by
+  obtain ⟨V, ⟨r⟩⟩ := tate E p
+  obtain ⟨A, rfl⟩ := r.turn_basis b hb
+  obtain ⟨ρ, hc, ha⟩ := (r.turn A).galois
+  refine ⟨⟨ρ, hc, fun g => ?_⟩, ⟨_, ha⟩, rfl⟩
   have cr : V.rho g * A.val = A.val * ρ g := by
     apply Matrix.ext_of_mulVec_single
     intro i
@@ -85,7 +85,7 @@ theorem based [Geometry] [E.IsElliptic]
     rw [← r.action]
     exact ha g k _
   have ed := congrArg Matrix.det cr
-  rw [Matrix.det_mul,Matrix.det_mul,V.det,mul_comm _ (A.val.det)] at ed
+  rw [Matrix.det_mul, Matrix.det_mul, V.det, mul_comm _ (A.val.det)] at ed
   exact mul_left_cancel₀ ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero ed.symm
 
 end OAI.NumberTheory.RankCircuits.XL.Reef

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Test
@@ -12,8 +13,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Surface
 open GL2 Amp
@@ -22,9 +22,10 @@ variable {C : Carpet K s} (S : Surface C) {f : GL2 (Ade K) → ℂ}
 
 open scoped Matrix
 
-def curl (b : Bin K s) (hb : b ∈ C.weft) : C.grid :=
-  ⟨!![0,b;0,0], (C.mem_grid _).mpr fun i j => by
-    fin_cases i <;> fin_cases j <;> simp [Carpet.cell, hb]⟩
+def curl (b : Bin K s) (hb : b ∈ C.weft) : C.grid := ⟨
+  !![0,b;0,0],
+  (C.mem_grid _).mpr fun i j => by fin_cases i <;> fin_cases j <;> simp [Carpet.cell, hb]
+⟩
 
 lemma chart_curl (b : Bin K s) (hb : b ∈ C.weft) :
     S.chart (curl b hb) = upper ((S.u⁻¹).val * b) := by

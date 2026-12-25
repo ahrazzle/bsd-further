@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Basin
 
@@ -17,19 +18,21 @@ variable {r} {P Q : Pt}
 lemma Deep.small (h : r.Deep P) : ρ P < 1 := r.in_disk h.wet
 
 lemma Deep.transfer (h : r.Deep (P-Q)) (hp : ρ P = 1) : ρ Q = 1 := by
-  mist only [hp,h.small]
+  cash only [hp,h.small]
 
 lemma Deep.xy (h : r.Deep (P-Q)) (hp : ρ P = 1) :
     r.p.Same 1 (E.T.x P) (E.T.x Q) ∧ r.p.Same 1 (E.T.y P) (E.T.y Q) := by
   have d := E.xy_dist _ hp (h.transfer hp)
   unfold Deep at h
-  misty [d,h,r.small]
+  have x16 : r.p.Same 16 (E.T.x P) (E.T.x Q) := by misty [d.1,h]
+  have y16 : r.p.Same 16 (E.T.y P) (E.T.y Q) := by misty [d.2,h]
+  exact ⟨x16.mono (by decide),y16.mono (by decide)⟩
 
 lemma Deep.neg (h : r.Deep P) : r.Deep (-P) := by simpa [Deep]
 lemma Deep.add (h : r.Deep P) (k : r.Deep Q) : r.Deep (P+Q) := by
-  mist only [h,k] unfold [Deep]
+  cash only [h,k] unfold [Deep]
 lemma Deep.sub (h : r.Deep P) (k : r.Deep Q) : r.Deep (P-Q) := by
-  mist only [h,k] unfold [Deep]
+  cash only [h,k] unfold [Deep]
 
 lemma chord' (hp : ρ P = 1) (hq : ρ Q = 1) (hs : ρ (P+Q) = 1) :
     Chord E.a (E.T.x P) (E.T.y P) (E.T.x Q) (E.T.y Q)

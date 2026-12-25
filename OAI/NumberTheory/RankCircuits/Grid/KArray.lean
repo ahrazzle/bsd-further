@@ -36,13 +36,8 @@ theorem row_inv : (x⁻¹) a = (x a)⁻¹ := by standardize; rfl
 
 end
 
-instance : Zero (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨★(0)⟩
 instance : One (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨★(1)⟩
-instance : Add (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨fun x y => ★(x+y)⟩
-instance : Sub (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨fun x y => ★(x-y)⟩
-instance : Neg (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨fun x => ★(-x)⟩
 instance : Mul (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨fun x y => ★(x*y)⟩
-instance : Div (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨fun x y => ★(x/y)⟩
 instance : Inv (I ⟶ᵢ J ⟶ᵢ k.K) := ⟨fun x => ★(x⁻¹)⟩
 
 variable (x y : I ⟶ᵢ J ⟶ᵢ k.K) (a : I)

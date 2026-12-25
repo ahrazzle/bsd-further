@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
@@ -19,8 +20,7 @@ open Sheet
 variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
 
 /-- Abbreviation for linearity of the generic comparison. -/
-abbrev Linear (L : Ultra U W V) (K : Type*) [Field K]
-    [∀ i, (W i).G.Linear K] [V.G.Linear K] :=
+abbrev Linear (L : Ultra U W V) (K : Type*) [Field K] [∀ i, (W i).G.Linear K] [V.G.Linear K] :=
   L.g.Linear K
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

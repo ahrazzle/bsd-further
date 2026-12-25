@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Lift
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -32,8 +33,6 @@ private lemma hom (hu : D ⊆ (B.slice S u).dom) (hv : D ⊆ (B.slice S v).dom)
   on _ := B.gen.map_on ..
   natural ha hb hs := h.ex.map_square (hu ha).2 (hv ha).2 (hu hb).2 (hv hb).2
     (by simpa using hg) (by simpa using hs) (by abel)
-
-variable [W.Metric]
 
 private lemma projected (hs : S ⊆ B.supp) (hd : Domain S D)
     (hu : D ⊆ (B.slice S u).dom) (hv : D ⊆ (B.slice S v).dom)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Compare
@@ -17,9 +18,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg.Compare
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory
 
-variable {L M : Type*} [RankLat L] [RankLat M]
-    {d h : Deg L ℝ} {vis : Set L} {β c : ℝ}
-    (q : d.Compare h vis β c)
+variable
+  {L M : Type*} [RankLat L] [RankLat M]
+  {d h : Deg L ℝ} {vis : Set L} {β c : ℝ} (q : d.Compare h vis β c)
 include q
 
 lemma transfer {d' h' : Deg M ℝ} {vis' : Set M} {r : ℝ} {f : L → M}

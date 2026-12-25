@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Generator
 /-!
 # Tagged sum of generators
 
-Underlying view of a tagged sum, direct sum and concatenation.
+Underlying view of a tagged concatenation.
 -/
 
 @[expose] public noncomputable section
@@ -23,12 +23,10 @@ namespace Gen
 variable {D : I → Type}
 
 /-- We always tag a direct sum at zero and all occupied sites, and additionally at s. -/
-def tags (s : Finset Plane) (g : ∀ i, Gen K (D i)) : Set Plane :=
-  insert 0 (s ∪ ⋃ i, (g i).supp)
+def tags (s : Finset Plane) (g : ∀ i, Gen K (D i)) : Set Plane := insert 0 (s ∪ ⋃ i, (g i).supp)
 
 /-- View on tagged sum of columns (dependent sum), with tag sites `tags s g`. -/
-def sumView (s : Finset Plane) (g : ∀ i, Gen K (D i)) :
-    View Plane (Σ i, (g i).X) where
+def sumView (s : Finset Plane) (g : ∀ i, Gen K (D i)) : View Plane (Σ i, (g i).X) where
   rel a x y := a ∈ tags s g → ∃ e : y.1 = x.1, (g x.1).view.rel a x.2 (e ▸ y.2)
   equivalence a := {
     refl := fun x _ => ⟨rfl, (g _).view.refl ..⟩
@@ -40,10 +38,13 @@ def sumView (s : Finset Plane) (g : ∀ i, Gen K (D i)) :
       exact ⟨rfl, (g i).view.symm h⟩
     trans := by
       rintro ⟨i, x⟩ ⟨j, y⟩ ⟨k, z⟩ h f ha
-      obtain ⟨e, h⟩ := h ha; obtain ⟨d, f⟩ := f ha
-      change j = i at e; change k = j at d
+      obtain ⟨e, h⟩ := h ha
+      obtain ⟨d, f⟩ := f ha
+      change j = i at e
+      change k = j at d
       subst k j
-      exact ⟨rfl, (g i).view.trans h f⟩ }
+      exact ⟨rfl, (g i).view.trans h f⟩
+  }
   fin := by
     refine ((s.finite_toSet.union (Set.finite_iUnion fun i => (g i).view.fin)).insert 0).subset ?_
     rintro a ⟨x, y, h⟩
@@ -56,8 +57,7 @@ lemma rel_sumView (s : Finset Plane) (g : ∀ i, Gen K (D i)) (a : Plane)
   by_contra h'
   exact h' (h (.inr (.inr (Set.mem_iUnion.mpr ⟨i, x, y, h'⟩)))).choose_spec
 
-theorem sumView_sep (s : Finset Plane) (g : ∀ i, Gen K (D i)) :
-    (sumView s g).Separates := by
+theorem sumView_sep (s : Finset Plane) (g : ∀ i, Gen K (D i)) : (sumView s g).Separates := by
   rintro ⟨i, x⟩ ⟨j, y⟩ h
   have e : j = i := (h 0 (.inl rfl)).choose
   subst j
@@ -100,28 +100,18 @@ private lemma lift_score (s : Finset Plane) (g : ∀ i, Gen K (D i)) (i)
       rw [e]
       exact .add iu iv
 
-theorem sumView_score (s : Finset Plane) (g : ∀ i, Gen K (D i)) :
-    (sumView s g).Score (fun x => (g x.1).s x.2) := by
-  have h (u : Finset I) :
-      (sumView s g).Score (fun x => ∑ i ∈ u, lift g i (g i).s x) := by
+theorem sumView_score (s : Finset Plane) (g : ∀ i, Gen K (D i))
+    : (sumView s g).Score (fun x => (g x.1).s x.2) := by
+  have h (u : Finset I) : (sumView s g).Score (fun x => ∑ i ∈ u, lift g i (g i).s x) := by
     induction u using Finset.induction_on with
     | empty => simp only [Finset.sum_empty]; exact .const _
     | insert i u hi ih =>
-        simp only [Finset.sum_insert hi]
-        exact .add (lift_score s g i (g i).hs) ih
+      simp only [Finset.sum_insert hi]
+      exact .add (lift_score s g i (g i).hs) ih
   let := Fintype.ofFinite I
   simpa [lift] using h Finset.univ
 
 variable [Field K]
-
-/-- Tagged sum (with disjoint row blocks). -/
-def sum (s : Finset Plane) (g : ∀ i, Gen K (D i)) : Gen K (Σ i, D i) where
-  X := Σ i, (g i).X
-  view := sumView s g
-  sep := sumView_sep s g
-  s x := (g x.1).s x.2
-  hs := sumView_score s g
-  T := Matrix.blockDiagonal' (fun i => (g i).T)
 
 /-- Concatenate, all on the same rows. -/
 def concat (s : Finset Plane) (g : I → Gen K R) : Gen K R where

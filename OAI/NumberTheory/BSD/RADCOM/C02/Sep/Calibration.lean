@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
@@ -16,7 +17,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sep
 open Real Filter
 
-def panelMesh (p : ℕ) : ℝ := (eps p / 100000)^2
+def panelMesh (p : ℕ) : ℝ := (eps p / 100000) ^ 2
 
 lemma panelMesh_pos (p : ℕ) : 0 < panelMesh p := by unfold panelMesh eps; positivity
 
@@ -56,7 +57,7 @@ def count (p : ℕ) : ℝ := Fintype.card (Menu p)
 structure Plan extends Request where
   L : ℕ
   [ne : NeZero L]
-  huge : (2 + depth D)^4 * (100 * count p + 1) ≤ L * (1e-9 : ℝ)
+  huge : (2 + depth D) ^ 4 * (100 * count p + 1) ≤ L * (1e-9 : ℝ)
   tiny : height D ≤ panelMesh p
   fine : height D / 2 * count p * (1 + log (L + count p)) ≤ panelMesh p
 
@@ -72,7 +73,6 @@ private lemma calibration (ρ N : ℝ) (hp : 0 < ρ) (hn : 0 ≤ N) :
       1/r ≤ ρ ∧
       1/r/2*N*(1 + log (L + N)) ≤ ρ := by
   let c := (100*N + 1) * 12^4 * 1e9
-  have hc : 0 < c := by unfold c; positivity
   let b := c + 1 + N
   have hb : 0 < b := by unfold b; positivity
   have ht : Tendsto (fun r : ℝ => N/2 * ((1 + log b)/r + 4 * (log r / r)))
@@ -82,7 +82,6 @@ private lemma calibration (ρ N : ℝ) (hp : 0 < ρ) (hn : 0 ≤ N) :
   filter_upwards [eventually_ge_atTop (1:ℝ),
     (tendsto_id.const_div_atTop 1).eventually (ge_mem_nhds hp),
     ht.eventually (ge_mem_nhds hp)] with r hr h1 h2
-  have hr' : 0 < r := by positivity
   refine ⟨⌈c*r^4⌉₊, by positivity, ?_, h1, ?_⟩
   · calc
       _ ≤ (12*r)^4 * (100*N + 1) := by gcongr; linarith

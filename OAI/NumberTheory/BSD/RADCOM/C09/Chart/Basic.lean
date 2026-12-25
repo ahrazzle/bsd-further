@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 import Mathlib.Tactic.LinearCombination
+import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Plus
 
 @[expose] public section
 noncomputable section
@@ -76,25 +77,16 @@ theorem separate_right (a : S.Ok A) (b : S.Ok B) (hx : c.Reg (S.plus A B) X) :
     c.Reg B (((S.η A).inr (S.η B)).comap X) ∧
     c.deg (S.plus A B) X ≤ c.deg A (((S.η A).fst (S.η B)).map X) +
       c.deg B (((S.η A).inr (S.η B)).comap X) := by
-  let U := ((S.η A).fst (S.η B)).map X
-  let V := ((S.η A).inr (S.η B)).comap X
-  let I := (S.η A).box (S.η B) ⊥ (S.η B).full
-  have le : X ≤ (S.η A ⊞ S.η B).full := S.eta_plus A B ▸ hc.le hx
-  have e : I ⊓ X = (S.η A).box (S.η B) ⊥ V := by
-    rw [box_bot_left, map_comap, im_inr]
-  have e' : I ⊔ X = (S.η A).box (S.η B) U (S.η B).full := by
-    rw [box_full_right, comap_map, src_fst, inf_eq_left.mpr le, ker_fst]
-  have h : c.Reg (S.plus A B) I := hc.box (hc.bot a) (hc.full b)
-  have hv : c.Reg B V :=
-    ((hc.reg_box_iff a b bot_le (comap_le_full ..)).mp (e ▸ hc.inf h hx)).2
-  have hu : c.Reg A U :=
-    ((hc.reg_box_iff a b (map_le_full ..) le_rfl).mp (e' ▸ hc.sup h hx)).1
-  refine ⟨hu, hv, ?_⟩
-  have d := hc.supermod h hx
-  rw [e, e', hc.deg_box (hc.bot a) hv, hc.deg_box hu (hc.full b),
-    hc.deg_box (hc.bot a) (hc.full b)] at d
-  change c.deg _ _ ≤ c.deg A U + c.deg B V
-  linear_combination d
+  let s := (S.η A).plusSwap (S.η B)
+  have m := hc.match_swap a b
+  have hs : c.Reg (S.plus B A) (s.map X) := (m.iff (S.eta_plus A B ▸ hc.le hx)).mp hx
+  have hin : ((S.η B).inl (S.η A)).comap (s.map X) = ((S.η A).inr (S.η B)).comap X := by
+    rw [← (iso_plusSwap (S.η A) (S.η B)).comap_inv, inv_plusSwap, ← comap_comp rfl, plusSwap_inl]
+  have hpr : ((S.η B).snd (S.η A)).map (s.map X) = ((S.η A).fst (S.η B)).map X := by
+    rw [← map_comp, snd_plusSwap]
+  have ⟨hv, hu, d⟩ := hc.separate_left b a hs
+  rw [hin, hpr, m.eq hx, add_comm] at d
+  exact ⟨hpr ▸ hu, hin ▸ hv, d⟩
 
 end Law
 

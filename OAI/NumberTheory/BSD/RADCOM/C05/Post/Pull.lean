@@ -1,9 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Laws
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 import Mathlib.Tactic.LinearCombination
 
 public section
@@ -66,83 +69,65 @@ structure Stable (x : ℝ → C.Ob) (f g : ℝ → ℝ → C.Arr) (U : ℝ → C
 
 variable {x : ℝ → C.Ob} {f g : ℝ → ℝ → C.Arr} {t : ℝ}
 
-/-- One-step lower bound for joint image length,
-by induction on distance from a zero. -/
-theorem step (P : Pencil x f g) (ht : 0 < t) (n : ℕ)
-    {a : ℝ} (z : (x (a - n*t)).rk = 0) {u v : C.Cut}
+/-- Compare lengths using a reference point c to the left of the ray.
+If rank vanishes up to c + t, the first strip of width t is free.
+At each later step the pullback controls the joint preimage. -/
+private theorem joint_growth (P : Pencil x f g) (ht : 0 < t) {a c : ℝ} (hca : c ≤ a)
+    (z : ∀ y, y < c + t → (x y).rk = 0) {u v : C.Cut}
     (hu : u ≤ (x a).full)
     (hf : (f t a).map u ≤ v) (hg : (g t a).map u ≤ v) :
-    (n + 1 : ℝ) * len u ≤ n * len v := by
-  induction n generalizing a u v with
-  | zero =>
-    simp only [Nat.cast_zero, zero_mul, sub_zero] at z
-    rw [Nat.cast_zero, zero_add, one_mul, zero_mul]
-    exact (len_mono hu).trans z.le
-  | succ n ih =>
-    let w := (f t (a-t)).comap u ⊓ (g t (a-t)).comap u
+    (a + t - c) * len u ≤ (a - c) * len v := by
+  revert u v
+  apply Subdivision.march ht hca
+  · intro s hs near u v hu _ _
+    have zero := le_antisymm ((len_mono hu).trans (z s near).le) u.len_nonneg
+    rw [zero, mul_zero]
+    exact mul_nonneg (sub_nonneg.mpr hs) v.len_nonneg
+  · intro s hs ih u v hu hf hg
+    let w := (f t s).comap u ⊓ (g t s).comap u
     have tf := P.on_f ht
     have tg := P.on_g ht
-    have hw : w ≤ (x (a-t)).full := by wt
-    have h₁ : (n + 1 : ℝ) * len w ≤ n * len u := by
-      refine ih ?_ hw ?_ ?_
-      · convert z using 3
-        push_cast
-        ring
+    have hw : w ≤ (x s).full := by wt
+    have prev : (s + t - c) * len w ≤ (s - c) * len u := by
+      refine ih hw ?_ ?_
       · rwₒ [map_le_iff_le_comap]
         exact inf_le_left
       · rwₒ [map_le_iff_le_comap]
         exact inf_le_right
-    have h₂ : len u + len u ≤ len w + len v := by
-      have sq := P.sq ht (a-t)
-      rw [sub_add_cancel] at sq
-      exact pull_le sq ((tg a).src.symm ▸ hu) ((tf a).src.symm ▸ hu) le_rfl hg hf
-    rw [Nat.cast_succ]
-    linear_combination (n + 1 : ℝ) * h₂ + h₁
+    have pull : len u + len u ≤ len w + len v :=
+      pull_le (P.sq ht s) ((tg (s + t)).src.symm ▸ hu) ((tf (s + t)).src.symm ▸ hu) le_rfl hg hf
+    have h : 0 ≤ s + t - c := sub_nonneg.mpr (hs.trans (le_add_of_nonneg_right ht.le))
+    linear_combination (s + t - c) * pull + prev
 
 variable {U : ℝ → C.Cut}
 
-theorem steps (P : Pencil x f g) (H : Stable x f g U) (ht : 0 < t)
-    {n : ℕ} (hn : 0 < n) {a : ℝ} (z : (x (a - n*t)).rk = 0) (m : ℕ) :
-    (n + m : ℝ) * len (U a) ≤ n * len (U (a + m*t)) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have z' : (x (a + m*t - ((n+m : ℕ) : ℝ)*t)).rk = 0 := by
-      convert z using 3
-      push_cast
-      ring
-    have h := step P ht (n+m) z' (H.le _) (H.f ht _) (H.g ht _)
-    rw [Nat.cast_add] at h
-    rw [Nat.cast_succ, add_mul _ _ t, one_mul, ← add_assoc a]
-    have hpos : (0 : ℝ) < n + m := by positivity
-    refine le_of_mul_le_mul_left ?_ hpos
-    linear_combination ((n : ℝ) + m + 1) * ih + (n : ℝ) * h
-
-
-/-- Quantitative growth from vanishing rank to the left. -/
+/-- Move the zero of the comparison line a little to the left. This gives
+room for steps of any smaller width. Then move the zero back. -/
 theorem from_zero (P : Pencil x f g) (H : Stable x f g U)
     (a : ℝ) {r d : ℝ} (hr : 0 < r) (hd : 0 < d)
     (z : ∀ y : ℝ, r ≤ y → (x (a - y)).rk = 0) :
     (r + d) * len (U a) ≤ r * len (U (a + d)) := by
-  have ha := (U a).len_nonneg
-  have hb := (U (a+d)).len_nonneg
-  by_contra! h
-  obtain ⟨m, hm⟩ := exists_nat_gt (d * len (U (a+d)) / ((r+d)*len (U a) - r*len (U (a+d))))
-  have hm₀ : (0 : ℝ) < m :=
-    lt_of_le_of_lt (div_nonneg (by positivity) (sub_pos.mpr h).le) hm
-  rw [div_lt_iff₀ (sub_pos.mpr h)] at hm
-  let n := ⌈r*m/d⌉₊
-  have hn : 0 < n := Nat.ceil_pos.mpr (by positivity)
-  have lower : r*m ≤ n*d := (div_le_iff₀ hd).mp (Nat.le_ceil _)
-  have upper : n*d ≤ r*m+d := by
-    have hceil : (n : ℝ)-1 ≤ r*m/d := sub_le_iff_le_add.mpr (Nat.ceil_lt_add_one (by positivity)).le
-    linear_combination (le_div_iff₀ hd).mp hceil
-  have e : r ≤ n * (d / m) := by
-    rwa [← mul_div_assoc, le_div_iff₀ hm₀]
-  have k := steps P H (div_pos hd hm₀) hn (z _ e) m
-  rw [mul_div_cancel₀ _ hm₀.ne'] at k
-  apply hm.not_ge
-  linear_combination len (U a) * lower + d * k + len (U (a+d)) * upper
+  have shifted (c : ℝ) (hc : c < a - r) :
+      (a + d - c) * len (U a) ≤ (a - c) * len (U (a + d)) := by
+    have hca : c < a := hc.trans (sub_lt_self _ hr)
+    refine Subdivision.advance (P := fun s => (s - c) * len (U a) ≤ (a - c) * len (U s))
+      (sub_pos.mpr hc) (le_add_of_nonneg_right hd.le) le_rfl ?_
+    intro s t hs hst _ width prev
+    have zero (y) (hy : y < c + (t - s)) : (x y).rk = 0 := by
+      simpa using z (a - y) (by linarith)
+    have sc := hca.trans_le hs
+    have step := joint_growth P (sub_pos.mpr hst) sc.le zero (H.le s)
+      (H.f (sub_pos.mpr hst) s) (H.g (sub_pos.mpr hst) s)
+    rw [show s + (t - s) = t by linarith] at step
+    apply le_of_mul_le_mul_left _ (sub_pos.mpr sc)
+    have ac := sub_pos.mpr hca
+    have tc := sub_pos.mpr (sc.trans hst)
+    linear_combination (t - c) * prev + (a - c) * step
+  -- With a shift of ε, the error is at most ε times the change in length.
+  refine sub_nonpos.mp (nonpos_of_halving (P := fun ε : ℝ => 0 < ε)
+    (b := len (U (a + d)) - len (U a)) zero_lt_one (fun _ => half_pos) ?_)
+  intro ε he
+  linear_combination shifted (a - r - ε) (sub_lt_self _ he)
 
 /-- Along a ray of clipped linear growth, the fraction is increasing. -/
 theorem mono (P : Pencil x f g) (H : Stable x f g U)

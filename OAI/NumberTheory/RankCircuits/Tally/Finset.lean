@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Tally.Basic
@@ -33,23 +34,17 @@ instance sumEq (s : Finset ι) : Ascend (K := K) s.sum Eq where
   surely h i _ := h i
   lift _ {_ _} _ _ h := sum_congr rfl h
 
-instance sumLe (s : Finset ι) [LinearOrder K] [IsStrictOrderedRing K] :
-    Ascend (K := K) s.sum (· ≤ ·) where
+instance sumLe (s : Finset ι) [LinearOrder K] [IsStrictOrderedRing K]
+    : Ascend (K := K) s.sum (· ≤ ·) where
   Along p := ∀ i ∈ s, p i
   surely h i _ := h i
   lift _ {_ _} _ _ h := sum_le_sum h
 
-instance sumLt (s : Finset ι) [LinearOrder K] [IsStrictOrderedRing K] :
-    Ascend (K := K) s.sum (· < ·) where
-  Along p := ∀ i ∈ s, p i
-  Side := s.Nonempty
-  surely h i _ := h i
-  lift n {_ _} _ _ h := sum_lt_sum_of_nonempty n h
-
-theorem Sums.sum (S : (κ → K) → K) [Summator S] (s : Finset ι)
-    {f : ι → κ → K} {g : ι → K}
-    (h : ∀ i ∈ s, Sums S (f i) (g i)) :
-    Sums S (fun j => ∑ i ∈ s, f i j) (∑ i ∈ s, g i) := by
+theorem Sums.sum
+    (S : (κ → K) → K) [Summator S]
+    (s : Finset ι)
+    {f : ι → κ → K} {g : ι → K} (h : ∀ i ∈ s, Sums S (f i) (g i))
+    : Sums S (fun j => ∑ i ∈ s, f i j) (∑ i ∈ s, g i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa only [sum_empty] using Sums.zero S
@@ -71,8 +66,7 @@ instance [Fintype ι] [Nonempty ι] : HasMember (univ : Finset ι) := ⟨univ_no
 
 variable [CharZero K]
 
-instance expectSummator (s : Finset ι) [hs : HasMember s] :
-    Summator (K := K) s.expect where
+instance expectSummator (s : Finset ι) [hs : HasMember s] : Summator (K := K) s.expect where
   Valid _ := True
   valid_const _ := trivial
   valid_add _ _ := trivial
@@ -82,35 +76,26 @@ instance expectSummator (s : Finset ι) [hs : HasMember s] :
   map_add _ _ := expect_add_distrib ..
   map_mul _ {_} _ := (mul_expect ..).symm
 
-instance expectEq (s : Finset ι) [HasMember s] :
-    Ascend (K := K) s.expect Eq where
+instance expectEq (s : Finset ι) [HasMember s] : Ascend (K := K) s.expect Eq where
   Along p := ∀ i ∈ s, p i
   surely h i _ := h i
   lift _ {_ _} _ _ h := expect_congr rfl h
 
-instance expectLe (s : Finset ι) [HasMember s] [LinearOrder K] [IsStrictOrderedRing K] :
-    Ascend (K := K) s.expect (· ≤ ·) where
+instance expectLe (s : Finset ι) [HasMember s] [LinearOrder K] [IsStrictOrderedRing K]
+    : Ascend (K := K) s.expect (· ≤ ·) where
   Along p := ∀ i ∈ s, p i
   surely h i _ := h i
   lift _ {_ _} _ _ h := expect_le_expect h
 
-instance expectLt (s : Finset ι) [hs : HasMember s] [LinearOrder K] [IsStrictOrderedRing K] :
-    Ascend (K := K) s.expect (· < ·) where
-  Along p := ∀ i ∈ s, p i
-  surely h i _ := h i
-  lift _ {_ _} _ _ h := by
-    obtain ⟨i,hi⟩ := hs.nonempty
-    exact expect_lt_expect (fun j hj => (h j hj).le) ⟨i,hi,h i hi⟩
-
-theorem Sums.expect (S : (κ → K) → K) [Summator S] (s : Finset ι)
-    {f : ι → κ → K} {g : ι → K}
-    (h : ∀ i ∈ s, Sums S (f i) (g i)) :
-    Sums S (fun j => s.expect fun i => f i j) (s.expect g) := by
+theorem Sums.expect
+    (S : (κ → K) → K) [Summator S]
+    (s : Finset ι)
+    {f : ι → κ → K} {g : ι → K} (h : ∀ i ∈ s, Sums S (f i) (g i))
+    : Sums S (fun j => s.expect fun i => f i j) (s.expect g) := by
   simp only [Finset.expect_eq_sum_div_card]
   exact Sums.div S _ (Sums.sum S s h)
 
-instance exchangeExpect (S : (κ → K) → K) [Summator S] (s : Finset ι) :
-    Exchange S s.expect where
+instance exchangeExpect (S : (κ → K) → K) [Summator S] (s : Finset ι) : Exchange S s.expect where
   Side _ := True
   swap _ h := by
     have cert := Sums.expect S s (fun i _ => Sums.self S _ (h i))

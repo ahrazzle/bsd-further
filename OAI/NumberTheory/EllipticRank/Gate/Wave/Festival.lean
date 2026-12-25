@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Basic
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Wings
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Gate.Move.Virgin
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Gate
 
 namespace Theater
@@ -21,15 +21,14 @@ open Wind hiding Chart
 open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 open Apex.Drum
 
-def fan (t : Theater) (r : Shard) (a : t.stock.Table) :
-    (t.Bis → (t.S r).Label) ≃ X (t.fire a) r.label t.Bis t.k where
-  toFun f l h x := t.see _ (f h) (t.activeWires r a (l,x))
-  invFun g h := (t.see _).symm (fun z =>
-    g ((t.activeWires r a).symm z).1 h ((t.activeWires r a).symm z).2)
+def fan (t : Theater) (r : Shard) (a : t.stock.Table)
+    : (t.Bis → (t.S r).Label) ≃ X (t.fire a) r.label t.Bis t.k where
+  toFun f l h x := t.see _ (f h) (t.activeWires r a (l, x))
+  invFun g h :=
+    (t.see _).symm (fun z => g ((t.activeWires r a).symm z).1 h ((t.activeWires r a).symm z).2)
   left_inv _ := by
     funext
     simp
@@ -50,9 +49,9 @@ lemma fan_output (H : Housing.Ready t.toEnv t.stock L a)
   rw [wave_note]
   unfold output Problem.slot
   refine congrFun ?_ u
-  rw [FSum.comm]
+  rw [Housing.FS.comm]
   refine finsum_congr fun y => ?_
-  erw [FSum.prod (I := t.stock.slot) (J := t.Shift)]
+  erw [Housing.FS.prod (ι := t.stock.slot) (κ := t.Shift)]
   refine finsum_congr fun x => ?_
   rw [finsum_eq_single _ (k,i)]
   · by_cases h : a z x y = 0
@@ -107,7 +106,7 @@ lemma festival (s : Spirit (t.space r))
     refine (good.H_mono (Live.pi live') (fun _ _ => congrArg (t.fan r a))).trans ?_
     refine (good.H_pi live').trans ?_
     rw [← finsum_eq_sum_of_fintype]
-    refine FSum.upper _ fun i => ?_
+    refine Housing.FS.upper _ fun i => ?_
     exact (Hw_subset h d (Finset.singleton_subset_iff.mpr (b.mem i))
       (live _ i (Finset.mem_singleton_self _))).trans_le
         (cap (b.seat i) (Finset.disjoint_right.mp d (b.mem i)))

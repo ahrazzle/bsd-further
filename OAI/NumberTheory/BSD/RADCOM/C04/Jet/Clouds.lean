@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Cone
@@ -14,8 +15,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open Set MeasureTheory OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} {w : ℝ} {B : Box} {C : Set T.Color} {P : Labels T E ι}
+variable
+  {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
+  {p : Page T E ι} {w : ℝ} {B : Box} {C : Set T.Color} {P : Labels T E ι}
 
 namespace Page.Geometry
 

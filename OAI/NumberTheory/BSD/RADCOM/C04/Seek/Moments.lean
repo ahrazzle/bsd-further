@@ -12,14 +12,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Find.Cube
 
 open Set MeasureTheory
 
-def law : Measure ℝ :=
-  Measure.restrict volume (Ioc 0 1)
+def law : Measure ℝ := Measure.restrict volume (Ioc 0 1)
 
-instance : IsProbabilityMeasure law :=
-  ⟨by simp [law, Real.volume_Ioc]⟩
+instance : IsProbabilityMeasure law := ⟨by simp [law, Real.volume_Ioc]⟩
 
-abbrev cube (ι : Type*) [Fintype ι] : Measure (ι → ℝ) :=
-  Measure.pi fun _ => law
+abbrev cube (ι : Type*) [Fintype ι] : Measure (ι → ℝ) := Measure.pi fun _ => law
 
 variable {ι : Type*} [Fintype ι]
 
@@ -98,12 +95,10 @@ lemma pos_pow_affine {r : ℕ} (hr : 0 < r) {h c : ℝ} (hc : 0 < c) (hh : h ≤
 
 omit [Fintype ι] in
 /-- Simplex score after a strike shift u. -/
-def score (s : Finset ι) (c : ι → ℝ) (u : ℝ) (x : ι → ℝ) : ℝ :=
-  max (1 - u - ∑ i ∈ s, c i * x i) 0
+def score (s : Finset ι) (c : ι → ℝ) (u : ℝ) (x : ι → ℝ) : ℝ := max (1 - u - ∑ i ∈ s, c i * x i) 0
 
 /-- Simplex moment with exponent r, axes s, coefficients c, strike u. -/
-def moment (r : ℕ) (s : Finset ι) (c : ι → ℝ) (u : ℝ) : ℝ :=
-  ∫ x, score s c u x ^ r ∂cube ι
+def moment (r : ℕ) (s : Finset ι) (c : ι → ℝ) (u : ℝ) : ℝ := ∫ x, score s c u x ^ r ∂cube ι
 
 variable {r : ℕ} {s : Finset ι} {c : ι → ℝ} {u : ℝ}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Weight
@@ -99,8 +100,7 @@ private lemma mixed_op (i j k l : QRow ℕ) :
   rw [ux_add,ux_add,ux_sub,ux_sub,bra_comm j i,bra_comm l k]
   ring
 
-def mixed (f : Poly (HMat ℕ)) (i j : QRow ℕ) : ℝ :=
-  ((ux i * ux j) • f) 0
+def mixed (f : Poly (HMat ℕ)) (i j : QRow ℕ) : ℝ := ((ux i * ux j) • f) 0
 
 lemma mixed_sum (d : clear x y) :
     mixed (P [x.edge,y.edge]) (x.inRow+y.inRow) (x.outRow+y.outRow) +

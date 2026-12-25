@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Hard
@@ -20,27 +21,23 @@ open scoped RealInnerProductSpace Topology
 universe u
 variable {L : Type u} [RankLat L] {D : Type}
 
-
 namespace Plan
 variable (s : Plan L D)
 
-def smooth (p : Position D) (i : s.Bin) :=
-  (s.inc i).quad p.1 + p.2 * s.mass i
+def smooth (p : Position D) (i : s.Bin) := (s.inc i).quad p.1 + p.2 * s.mass i
 
-def hard (p : Position D) (i : s.Bin) (j : s.Edge) :=
-  s.c.hard (s.A i) (s.B i) p.1 (p.2 - s.z i j)
+def hard (p : Position D) (i : s.Bin) (j : s.Edge) := s.c.hard (s.A i) (s.B i) p.1 (p.2 - s.z i j)
 
 def jump (p : Position D) (i : s.Bin) (j : s.Knot) :=
-  Fin.cons (α := fun _ => ℝ) (s.smooth p i) (s.hard p i) j - Fin.snoc (α := fun _ => ℝ) (s.hard p i) 0 j
+  Fin.cons (α := fun _ => ℝ) (s.smooth p i) (s.hard p i) j
+    - Fin.snoc (α := fun _ => ℝ) (s.hard p i) 0 j
 
-def interiorDir (i : s.Bin) (j : s.Edge) : Position D :=
-  ((2:ℝ)⁻¹ • s.x, -s.z i j)
+def interiorDir (i : s.Bin) (j : s.Edge) : Position D := ((2 : ℝ)⁻¹ • s.x, - s.z i j)
 
 section
 /-- Finite-N boundary excess. -/
 private def raw (N : ℝ) (p : Position D) (i : s.Bin) (z : ℝ) :=
-  (s.c.h p.1).P ⟨s.state N i z, s.node⟩ (N+p.2) -
-    s.c.anchor (s.A i) p.1 (N+p.2)
+  (s.c.h p.1).P ⟨s.state N i z, s.node⟩ (N + p.2) - s.c.anchor (s.A i) p.1 (N + p.2)
 
 private lemma raw_eq (N p i z) :
     s.raw N p i z =

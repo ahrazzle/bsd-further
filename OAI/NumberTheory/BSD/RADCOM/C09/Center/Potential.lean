@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Jump
@@ -27,19 +28,25 @@ def remW := W - ∑ j, (p j).mass
 
 def adjust (j : ι) := b j - (p j).comass
 
-/-- Mixed-degree potential, diagonal before dividing by a.
-This is the energy at effective width W - mass. -/
-def selfE (P : Packet) := pr S W P - (W-P.mass)*P.comass
+/--
+Mixed-degree potential, diagonal before dividing by a.
+This is the energy at effective width W - mass.
+-/
+def selfE (P : Packet) := pr S W P - (W - P.mass) * P.comass
 
 def energyMat : HMat ι where
-  mat := .ofMatrix (Matrix.of (fun j k =>
-    if j = k then ((selfE S W (p j) / a : ℝ) : ℍ)
-    else star (p j).q * (p k).q))
+  mat :=
+    .ofMatrix (Matrix.of (fun j k =>
+      if j = k then
+        ((selfE S W (p j) / a : ℝ) : ℍ)
+      else
+        star (p j).q * (p k).q))
   adj_mat := by
-    apply QMat.ext; intro j k
+    apply QMat.ext
+    intro j k
     by_cases hj : j = k
     · subst k; simp [-Quaternion.coe_div]
-    · simp [hj,Ne.symm hj]
+    · simp [hj, Ne.symm hj]
 
 lemma energyMat_apply (j k : ι) :
     energyMat S W p j k = if j = k then ((selfE S W (p j) / a : ℝ) : ℍ)
@@ -68,14 +75,15 @@ lemma remW_add : remW W (p+q) ≤ remW W p := by
   exact le_add_of_nonneg_right (Packet.mass_nonneg _)
 
 def pairCost (r : ι → ℕ) (j k : ι) :=
-  if j = k then 0 else
+  if j = k then
+    0
+  else
     (p j).b * (p k).δ + if r j < r k then (p j).comass * (p k).mass else 0
 
 def reserve (r : ι → ℕ) := ∑ j, ∑ k, pairCost p r j k
 
 section
-variable (i : ι) (u : Packet) (hi : q i = p i + u)
-    (hj : ∀ j, j ≠ i → q j = p j)
+variable (i : ι) (u : Packet) (hi : q i = p i + u) (hj : ∀ j, j ≠ i → q j = p j)
 include hi hj
 
 lemma remW_jump : remW W q = remW W p - u.mass := by
@@ -136,11 +144,9 @@ lemma reserve_jump {r : ι → ℕ} (hr : r.Injective) :
 end
 
 section
-variable {S} [S.BaseLaw] {B : Edges ι Packet} {r : ι → ℕ}
-    (T : Tangent S B r) (hr : r.Injective)
+variable {S} [S.Laws] {B : Edges ι Packet} {r : ι → ℕ} (T : Tangent S B r) (hr : r.Injective)
 
-def net (n : ℕ) :=
-  T.phiP W b p n - T.lin (potential S W b p) - T.N * reserve p r
+def net (n : ℕ) := T.phiP W b p n - T.lin (potential S W b p) - T.N * reserve p r
 
 include hr in
 lemma net_jump (i : ι) (u : Packet) (hi : q i = p i + u)
@@ -177,7 +183,7 @@ lemma net_add (hw : 0 < remW W (p+q)) :
 def offsetK (n : ℕ) := T.k n + T.step n • adjust b p
 def offsetW (n : ℕ) := remW W p / T.step n
 
-def shrinkProbe (n : ℕ) (j : ι) := (p j).biscale (T.loge n) (-T.loge n)
+def shrinkProbe (n : ℕ) (j : ι) := (p j).biscale (T.loge n) (- T.loge n)
 
 def tildeLoss (n : ℕ) :=
   S.probeLoss (T.bg n) (T.offsetK b p n) (T.shrinkProbe p n) (T.offsetW W p n)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 
@@ -139,10 +140,6 @@ def latticeOf (l u : ℝ) (A : W.C.Ob) (U : W.C.Cut) : W.C.Ob :=
 
 def latticeCut (l u : ℝ) (A B : W.C.Ob) : W.C.Cut :=
   (v.winProj l u A).map (W.incl B (v.shift u A)).im
-
-/-- Valuation of lattice B on A. -/
-def val (A B : W.C.Ob) : ℝ :=
-  (W.d B - W.d A) / v.weight
 
 def J (A B : W.C.Ob) (X : W.G.Cut) : ℝ :=
   Classical.epsilon fun r => ∀ ⦃l u⦄, v.Bound l u A B →

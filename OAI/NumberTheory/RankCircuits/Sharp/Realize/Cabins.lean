@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Realize.Moves
@@ -15,12 +16,10 @@ namespace Cabins
 
 variable {Ω α β γ : Type}
 
-def room (r : Cabins Ω α) (a : α) : Set Ω :=
-  Set.range (fun n => r.seat (a,n))
+def room (r : Cabins Ω α) (a : α) : Set Ω := Set.range (fun n => r.seat (a, n))
 
 /-- Room refinement along `f`. -/
-def Restrict (r : Cabins Ω α) (s : Cabins Ω β) (f : β → α) :=
-  ∀ b, s.room b ⊆ r.room (f b)
+def Restrict (r : Cabins Ω α) (s : Cabins Ω β) (f : β → α) := ∀ b, s.room b ⊆ r.room (f b)
 
 lemma refl (r : Cabins Ω α) : r.Restrict r id :=
   fun _ => Set.Subset.rfl

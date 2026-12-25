@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Motion
@@ -13,20 +14,17 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.ExtendedRiemannHypothesis Chip Filter Topology
 
-variable {S K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 variable {E : Type}
 
 /-- Billed placement of a pair, including the temperature factor. -/
-def billPair (site : E → S) (t : ℝ) (p : Pair E) : Pair S :=
-  ⟨site p.site, p.score / t⟩
+def billPair (site : E → S) (t : ℝ) (p : Pair E) : Pair S := ⟨site p.site, p.score / t⟩
 
 def thermal (site : E → S) (t : ℝ) (r : Pair E) (F : Finset (Pair E)) :=
   (model P (billPair site t r) (F.image (billPair site t))).toReal
 
-def Good (r : Pair E) (F : Finset (Pair E)) : Prop :=
-  ∀ p ∈ F, p.score < r.score ∨ p = r
+def Good (r : Pair E) (F : Finset (Pair E)) : Prop := ∀ p ∈ F, p.score < r.score ∨ p = r
 
 lemma Good.image {r : Pair E} {F} (h : Good r F) (site : E → S) {t : ℝ} (ht : 0 < t) :
     Good (billPair site t r) (F.image (billPair site t)) := by
@@ -80,8 +78,7 @@ structure Air (ι : Type*) (E K S : Type) [PseudoMetricSpace E] [Field K] where
   metric (x y) : Tendsto (fun i => (price i).d (site i x) (site i y)) u (𝓝 (dist x y))
 
 /-- Family at temperature tending to a fixed positive temperature. -/
-structure Heat (ι : Type*) (E K S : Type) [PseudoMetricSpace E] [Field K]
-    extends Air ι E K S where
+structure Heat (ι : Type*) (E K S : Type) [PseudoMetricSpace E] [Field K] extends Air ι E K S where
   t : ι → ℝ
   T : ℝ
   pos : 0 < T

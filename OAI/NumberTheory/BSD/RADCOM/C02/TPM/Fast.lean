@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Defs
@@ -10,8 +11,8 @@ open OAI.NumberTheory.RankCircuits OAI.NumberTheory.Transcendence.Tensor Filter 
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {D : Deck E}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {D : Deck E}
 
 variable {K : Type} [Field K]
 

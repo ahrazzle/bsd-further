@@ -44,14 +44,17 @@ lemma norm_wt_lt {s : ℂ} (hs : 0 < s.re) {n : ℕ} (hn : 1 < n) : ‖wt s n‖
 
 def boundedEcho : Submodule ℂ (PP → ℂ) where
   carrier := {f | ∃ C : ℝ, 0 ≤ C ∧ ∀ q, ‖f q‖ ≤ C}
-  zero_mem' := ⟨0,le_rfl,by simp⟩
+  zero_mem' := ⟨0, le_rfl, by simp⟩
   add_mem' := by
-    rintro f g ⟨C,h,hf⟩ ⟨D,j,hg⟩
-    exact ⟨_,add_nonneg h j,fun q ↦ (norm_add_le ..).trans (add_le_add (hf q) (hg q))⟩
+    rintro f g ⟨C, h, hf⟩ ⟨D, j, hg⟩
+    exact ⟨_, add_nonneg h j, fun q ↦ (norm_add_le ..).trans (add_le_add (hf q) (hg q))⟩
   smul_mem' := by
-    rintro c f ⟨C,h,hf⟩
-    exact ⟨_,mul_nonneg (norm_nonneg c) h,fun q ↦ by
-      rw [Pi.smul_apply,norm_smul]; gcongr; exact hf _⟩
+    rintro c f ⟨C, h, hf⟩
+    exact ⟨
+      _,
+      mul_nonneg (norm_nonneg c) h,
+      fun q ↦ by rw [Pi.smul_apply, norm_smul]; gcongr; exact hf _
+    ⟩
 
 def Echo := ↥boundedEcho
 
@@ -83,9 +86,12 @@ def eval (q : PP) : Echo →ₗ[ℂ] ℂ where
 @[simp] lemma sum_apply {ι : Type*} (t : Finset ι) (f : ι → Echo) (q : PP) :
     (∑ i ∈ t, f i) q = ∑ i ∈ t, f i q := map_sum (eval q) f t
 
-def bar : Echo := ⟨fun q ↦ conj (E q), by
-  obtain ⟨C,h,b⟩ := E.bound
-  exact ⟨_,h,fun q ↦ by simpa using b q⟩⟩
+def bar : Echo := ⟨
+  fun q ↦ conj (E q),
+  by
+    obtain ⟨C, h, b⟩ := E.bound
+    exact ⟨_, h, fun q ↦ by simpa using b q⟩
+⟩
 
 @[simp] lemma bar_apply (q : PP) : E.bar q = conj (E q) := rfl
 
@@ -174,19 +180,20 @@ namespace MultWt
 
 instance : FunLike MultWt ℕ ℂ where
   coe χ := χ.hom
-  coe_injective := by rintro ⟨χ,_⟩ ⟨ψ,_⟩ h; cases DFunLike.coe_injective h; rfl
+  coe_injective := by rintro ⟨χ, _⟩ ⟨ψ, _⟩ h; cases DFunLike.coe_injective h; rfl
 
 instance : MonoidHomClass MultWt ℕ ℂ where
   map_one χ := map_one χ.hom
   map_mul χ := map_mul χ.hom
 
 def skip (p : Nat.Primes) : MultWt where
-  hom :=
-    { toFun := fun n ↦ if p.val ∣ n then 0 else 1
-      map_one' := ite_eq_right p.prop.not_dvd_one
-      map_mul' := by
-        intro x y
-        by_cases h : p.val ∣ x <;> simp [p.prop.dvd_mul,h] }
+  hom := {
+    toFun := fun n ↦ if p.val ∣ n then 0 else 1
+    map_one' := ite_eq_right p.prop.not_dvd_one
+    map_mul' := by
+      intro x y
+      by_cases h : p.val ∣ x <;> simp [p.prop.dvd_mul, h]
+  }
   bound n := by change ‖if p.val ∣ n then (0 : ℂ) else 1‖ ≤ _; split <;> simp
 
 lemma skip_eq (p : Nat.Primes) (n : ℕ) :
@@ -207,11 +214,18 @@ end MultWt
 lemma MultWt.le_one (χ : MultWt) (n : ℕ) : ‖χ n‖ ≤ 1 := χ.bound n
 
 def Echo.twist (χ : MultWt) : Echo →+ Echo where
-  toFun E := ⟨fun q ↦ χ (ppn q) * E q, by
-    obtain ⟨C,h,b⟩ := E.bound
-    exact ⟨_,h,fun q ↦ by
-      rw [norm_mul]
-      exact (mul_le_of_le_one_left (norm_nonneg _) (χ.le_one _)).trans (b _)⟩⟩
+  toFun E := ⟨
+    fun q ↦ χ (ppn q) * E q,
+    by
+      obtain ⟨C, h, b⟩ := E.bound
+      exact ⟨
+        _,
+        h,
+        fun q ↦ by
+          rw [norm_mul]
+          exact (mul_le_of_le_one_left (norm_nonneg _) (χ.le_one _)).trans (b _)
+      ⟩
+  ⟩
   map_zero' := Echo.ext (fun _ ↦ mul_zero _)
   map_add' _ _ := Echo.ext (fun _ ↦ mul_add ..)
 

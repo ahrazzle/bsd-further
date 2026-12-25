@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Coil
 public import OAI.NumberTheory.RankCircuits.WAction
@@ -17,8 +18,9 @@ local notation "q" => (p.val : ℝ)
 variable (M : Model S (Cp p)) (F : Frame S) {U U' : Set F.M}
 variable {k : ℕ} {c : ℝ}
 
-@[simps] def seg (U : Set F.M) : (ℕ → M.A) →ₗ[Cp p] (ℕ → M.A) where
-  toFun x n := M.act.e F (q^n • U) (x n)
+@[simps]
+def seg (U : Set F.M) : (ℕ → M.A) →ₗ[Cp p] (ℕ → M.A) where
+  toFun x n := M.act.e F (q ^ n • U) (x n)
   map_add' _ _ := funext fun _ => map_add _ _ _
   map_smul' _ _ := funext fun _ => map_smul _ _ _
 
@@ -34,7 +36,6 @@ lemma seg_sube (h : IsCell U) (h' : IsCell U') (sub : U ⊆ U') (x) :
 lemma seg_strip (U : Set F.M) (x) :
     seg M F (q • U) (strip p x) = strip p (seg M F U x) := by
   ext; rw [seg_apply, strip_apply, strip_apply, seg_apply, map_smul, smul_smul,pow_succ]
-
 
 lemma seg_tick (h : IsCell U) {a} (ha : M.act.e F U a = a) :
     seg M F U (tick p a) = tick p a := by
@@ -56,7 +57,6 @@ lemma seg_ghosts (h : IsCell U) (a) (j : ℤ) :
   funext n
   rw [seg_apply,ghosts,ghosts,M.ghost_e F h,zpow_add₀ (W.q_pos p).ne',
     zpow_natCast,smul_smul,mul_comm]
-
 
 lemma seg_next {x : ℕ → M.A} {a b} (e : x 0 = a+b)
     (ha : Prec p Height (k+1) c (seg M F U (tick p a)))
@@ -104,7 +104,6 @@ lemma prec_seg (h : IsCell U) {x} (hx : Prec p Height k c x) :
           (seg_tick M F cut.flip.left (M.act.idempotent F cut.flip.left _))]
         exact (layers_deep.prec ..).zero _
 
-
 lemma step_seg_support (h : IsCell U) {x} (hx : seg M F U x = x) :
     seg M F (q • U) (step p x) = step p x := by
   have fix (n : ℕ) : M.act.e F (q^n • U) (x n) = x n := congrFun hx n
@@ -115,12 +114,12 @@ lemma step_seg_support (h : IsCell U) {x} (hx : seg M F U x = x) :
   rw [seg_apply, step_apply, map_smul, map_sub,
     smul_smul, ← pow_succ, fix, a]
 
-
 /-- Tent precision predicate (profile given by two lines). -/
 def Crest (k : ℕ) (w : F.M) (a b : ℝ) (x : ℕ → M.A) :=
-  ∀ U, IsCell U → ∀ d : ℝ, 0 < d →
-    (∀ z ∈ U, d ≤ min (-a + ⟪w,z⟫) (b - ⟪w,z⟫)) →
-    Prec p Height k d (seg M F U x)
+  ∀ U,
+    IsCell U
+      → ∀ d : ℝ,
+        0 < d → (∀ z ∈ U, d ≤ min (-a + ⟪w,z⟫) (b - ⟪w,z⟫)) → Prec p Height k d (seg M F U x)
 
 variable {w : F.M} {a b : ℝ}
 

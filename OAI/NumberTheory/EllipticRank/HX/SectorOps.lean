@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.HX.Leak
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}}
 
@@ -39,7 +37,6 @@ def fragment (a : (Πₕ i, A i).Sector) (i : I) : (A i).Sector :=
   ⟨_,_,Sub.fragment_mono a.le i⟩
 
 @[legal] theorem legal_image : Legal (@image G kx C) := by unfold image; legal
-@[legal] theorem legal_preimage : Legal (@preimage G kx C) := by unfold preimage; legal
 @[legal] theorem legal_pi : Legal (@pi G kx C) := by unfold pi; legal
 @[legal] theorem legal_pow : Legal (@pow G kx C) := by unfold pow; legal
 @[legal] theorem legal_fragment : Legal (@fragment G kx C) := by unfold fragment; legal
@@ -75,7 +72,6 @@ def mass (a : X.Sector) : G.R := a.lo.dim + a.hi.dim
 def totalLeak (a b : X.Sector) : G.R := a.lo.leak b.lo + a.hi.leak b.hi
 
 @[legal] theorem legal_mass : Legal (@mass G kx C) := by unfold mass; legal
-@[legal] theorem legal_totalLeak : Legal (@totalLeak G kx C) := by unfold totalLeak; legal
 
 variable (a b c : X.Sector)
 

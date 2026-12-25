@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Mechanism
 
@@ -90,15 +91,16 @@ lemma sum_fiber_zero [X.ProperConnected] (hx : Detect X)
   rw [one_mul, Finset.mul_sum]
   exact Fintype.sum_equiv e _ _ fun z => eq z.val
 
-theorem deckFacts [X.ProperConnected] (hx : Detect X)
-    (hfib : ∀ {n : ℤ}, (n:F) ≠ 0 → Fibers X r n)
-    (hd : ∀ {n : ℤ}, (n:F) ≠ 0 → ∀ L : Line X, Descends n L) :
-    DeckFacts X r where
+theorem deckFacts
+    [X.ProperConnected]
+    (hx : Detect X) (hfib : ∀ {n : ℤ}, (n : F) ≠ 0 → Fibers X r n)
+    (hd : ∀ {n : ℤ}, (n : F) ≠ 0 → ∀ L : Line X, Descends n L)
+    : DeckFacts X r where
   injective {n} hn {f g} h L s t e := by
     apply Subtype.ext
     apply hx.line s.property t.property
     intro x
-    obtain ⟨y,rfl⟩ := (hfib hn).surjective hn x
+    obtain ⟨y, rfl⟩ := (hfib hn).surjective hn x
     change s.val ((n • 𝟙 X) y) = t.val ((n • 𝟙 X) y)
     rw [← h]
     exact congrArg (fun v => v.val (g y)) e
@@ -106,15 +108,16 @@ theorem deckFacts [X.ProperConnected] (hx : Detect X)
     have hmem : g.comap s ∈ (L.pull (n • 𝟙 X)).sects := by
       rw [← h, Line.pull_comp]
       exact Line.comap_mem _ _ hs
-    obtain ⟨t,ht,e⟩ := hd hn L hmem (by
-      intro x y e
-      apply hi (g x) (g y)
-      change (g ≫ f) x = (g ≫ f) y
-      rw [h]
-      exact e)
-    refine ⟨t,ht,hx.line (Line.comap_mem _ _ ht) hs ?_⟩
+    obtain ⟨t, ht, e⟩ :=
+      hd hn L hmem (by
+        intro x y e
+        apply hi (g x) (g y)
+        change (g ≫ f) x = (g ≫ f) y
+        rw [h]
+        exact e)
+    refine ⟨t, ht, hx.line (Line.comap_mem _ _ ht) hs ?_⟩
     intro x
-    obtain ⟨y,rfl⟩ := (hfib hn).surjective hn x
+    obtain ⟨y, rfl⟩ := (hfib hn).surjective hn x
     change f.comap t ((n • 𝟙 X) y) = s ((n • 𝟙 X) y)
     rw [← h']
     rw [← h] at e
@@ -126,14 +129,13 @@ theorem deckFacts [X.ProperConnected] (hx : Detect X)
     have hc : Nat.card {x // n • x = y} = Fintype.card J := by
       exact_mod_cast ((hfib hn y).trans hJ.symm)
     let e : J ≃ {x // n • x = y} :=
-      Equiv.ofBijective (fun j => ⟨z j,hz j⟩) ((Fintype.bijective_iff_injective_and_card _).mpr
-        ⟨fun _ _ he => hi (congrArg Subtype.val he),
-          by rw [← hc,Nat.card_eq_fintype_card]⟩)
+      Equiv.ofBijective
+        (fun j => ⟨z j, hz j⟩)
+        ((Fintype.bijective_iff_injective_and_card _).mpr
+          ⟨fun _ _ he => hi (congrArg Subtype.val he), by rw [← hc, Nat.card_eq_fintype_card]⟩)
     let v := fun i => (hu' i).unit
-    let B : Matrix I J F := Matrix.of fun i j =>
-      (Fintype.card J : F)⁻¹ * (v i)⁻¹.val (z j)
-    suffices h : B * A = 1 from ⟨B,h,
-      (Matrix.mul_eq_one_comm_of_card_eq _ _ _ (by omega)).mp h⟩
+    let B : Matrix I J F := Matrix.of fun i j => (Fintype.card J : F)⁻¹ * (v i)⁻¹.val (z j)
+    suffices h : B * A = 1 from ⟨B, h, (Matrix.mul_eq_one_comm_of_card_eq _ _ _ (by omega)).mp h⟩
     ext i k
     let w := (v i)⁻¹ * v k
     rw [Matrix.mul_apply]
@@ -155,10 +157,9 @@ theorem deckFacts [X.ProperConnected] (hx : Detect X)
         rw [neg_sub, sub_add_sub_cancel] at g
         exact g
       have h : ∑ j, w.val (z j) = 0 :=
-        (e.sum_comp (fun x => w.val x.val)).trans (sum_fiber_zero hx hn (hfib hn) (hd hn)
-          hpic w hw y)
+        (e.sum_comp (fun x => w.val x.val)).trans
+          (sum_fiber_zero hx hn (hfib hn) (hd hn) hpic w hw y)
       rw [h, mul_zero, Matrix.one_apply_ne hik]
-
 
 lemma Descends.of_retract {Y : Space F} [Y.Group]
     (hd : ∀ L : Line X, Descends n L)

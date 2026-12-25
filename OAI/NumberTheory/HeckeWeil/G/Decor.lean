@@ -106,28 +106,6 @@ abbrev lift {G : Frame} (r : Recode G F) (a : ∀ A, D.mark (r A)) (h : D.Lift r
   zip_assoc A B C := Subtype.ext (r.zip_assoc A B C)
   zip_unitor A := Subtype.ext (r.zip_unitor A)
 
-structure Cert (p : Prop) : Type 1 where
-  proof : p
-
-/-- Criterion on registers only (full subframe). -/
-abbrev full (p : F → Prop) (unit : p F.unit)
-    (box : ∀ {A B}, p A → p B → p (A ▣ B)) (copy : ∀ I, p (F.copy I)) : Decor F where
-  mark A := Cert (p A)
-  put a b := ⟨box a.proof b.proof⟩
-  unit := ⟨unit⟩
-  copy I := ⟨copy I⟩
-  ok _ _ _ := True
-  id := by intros; trivial
-  seq := by intros; trivial
-  inv := by intros; trivial
-  par := by intros; trivial
-  swap := by intros; trivial
-  assoc := by intros; trivial
-  unitor := by intros; trivial
-  perm := by intros; trivial
-  fuse := by intros; trivial
-  ctrl := by intros; trivial
-
 end Decor
 
 variable (W : Web F) (D : Decor F)
@@ -149,9 +127,6 @@ tensor definitionally as well. -/
   ten_zero A B := W.ten_zero A.1 B.1
   dist_ten_r := W.dist_ten_r
 
-instance [Curved W] : Curved (W.decor D) where
-  ambient A := Curved.ambient (W := W) A.1
-
 instance [CompleteCat W] : CompleteCat (W.decor D) where
   comparison A := CompleteCat.comparison (W := W) A.1
   complete A := CompleteCat.complete (W := W) A.1
@@ -165,7 +140,6 @@ instance : Lat (W.decor D) where
   act_inf g := Lat.act_inf (W := W) g.1
   act_shift g := Lat.act_shift (W := W) g.1
   inf_ten := Lat.inf_ten (W := W)
-  sup_ten := Lat.sup_ten (W := W)
   shift_ten := Lat.shift_ten (W := W)
 
 instance [Conic W] : Conic (W.decor D) where
@@ -181,8 +155,6 @@ instance [Blocks W] : Blocks (W.decor D) where
   stack I _ := stack I (W := W)
   mix I _ := mix I (W := W)
   stack_inf I A := Blocks.stack_inf (W := W) I (A := A.1)
-  stack_sup I A := Blocks.stack_sup (W := W) I (A := A.1)
-  stack_shift I A := Blocks.stack_shift (W := W) I (A := A.1)
   dist_stack I A := Blocks.dist_stack (W := W) I (A := A.1)
   stack_const I A := Blocks.stack_const (W := W) I (A := A.1)
   stack_ten I A B := Blocks.stack_ten (W := W) I (A := A.1) (B := B.1)
@@ -192,7 +164,6 @@ instance [Blocks W] : Blocks (W.decor D) where
   mix_id I A := Blocks.mix_id (W := W) I (A := A.1)
   mix_trans I A := Blocks.mix_trans (W := W) I (A := A.1)
   mix_inf I A := Blocks.mix_inf (W := W) I (A := A.1)
-  mix_shift I A := Blocks.mix_shift (W := W) I (A := A.1)
   dist_mix I A := Blocks.dist_mix (W := W) I (A := A.1)
   mix_act I _ _ g e := Blocks.mix_act (W := W) I g e.1
   mix_ten I A B := Blocks.mix_ten (W := W) I (A := A.1) (B := B.1)

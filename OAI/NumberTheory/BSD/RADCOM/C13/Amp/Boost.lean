@@ -83,8 +83,7 @@ private lemma charge_center (hm : M.diag a w-r.y ∈ B.dom) (t)
     exact h.add_step hv onJ hJ
   · simpa
 
-variable [W.Strict] {j : Fin d} {q : ℚ} (hq : 0 < q)
-    (ey : r.y = q • (QMat.unitRow (M.Y j)).sq)
+variable [W.Strict] {j : Fin d} {q : ℚ} (hq : 0 < q) (ey : r.y = q • (QMat.unitRow (M.Y j)).sq)
 include hq ey
 
 lemma lifting (hm : M.diag a w-r.y ∈ B.dom)

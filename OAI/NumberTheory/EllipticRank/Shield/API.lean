@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Rectangle.Gauges
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Board.Mask
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 /-!
 The matrix inputs:

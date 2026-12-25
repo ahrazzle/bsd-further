@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Edge.Tiny
@@ -19,13 +20,13 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Real Filter Topology
 universe u
 variable (p : Param)
 
-@[money_unfold] def δ : ℝ := 1 / p.P ^ 3000
+def δ : ℝ := 1 / p.P ^ 3000
 
-lemma δ_pos : 0 < δ p := by money
+lemma δ_pos : 0 < δ p := one_div_pos.mpr (pow_pos p.P_pos _)
 
 lemma hasGrid :
     ∃ g : Levels, g.lo = -(2*p.P) ∧ g.hi = 2*p.P ∧ g.mesh ≤ δ p / 2 :=
-  Levels.exists_fine (by money) (by money)
+  Levels.exists_fine (by linarith [p.P_pos]) (half_pos (δ_pos p))
 
 def grid := (hasGrid p).choose
 
@@ -56,7 +57,9 @@ lemma mesh_cap (hn : rate X = 1) (x : X) : InCap (-(p.P^2)) (p.P^2) (mesh p x) :
   have l := len_mono h.1
   have r := len_mono h.2
   rw [len_anchor, hn] at l r
-  have : 4*p.P ≤ p.P^2 := by money
+  have : 4 * p.P ≤ p.P ^ 2 := by
+    have := p.two_pow_le_P (k := 2) (by norm_num)
+    nlinarith
   refine (h.shift _).mono ?_ ?_ <;> linarith
 
 private lemma clip_point {a : ℝ} (ha : 0 ≤ a) (t : ℝ) :
@@ -88,16 +91,22 @@ structure Regular (p : Param) (x : X) : Prop where
 
 lemma Regular.clip_dist (h : Regular p x) :
     dist x (clip x (-(2*p.P)) (2*p.P)) ≤ δ p / 2 := by
-  apply le_of_sq_le_sq _ (by money)
+  apply le_of_sq_le_sq _ (half_pos (δ_pos p)).le
   rw [dist_sq_clip]
   have plus : Bill (displ 0 x) (fun t => exp t) (exp p.P) := by
     simpa [Moment] using h.upper.moment
   have minus : Bill (displ 0 x) (fun t => exp (-t)) (exp p.P) := by
     simpa [Moment] using h.lower.reverse
   refine (((plus.add minus).scale (by positivity)).mono (by fun_prop)
-    (fun _ => sq_nonneg _) (clip_point (by money))).bound.trans ?_
+    (fun _ => sq_nonneg _) (clip_point (by linarith [p.P_pos]))).bound.trans ?_
   rw [← two_mul, mul_mul_mul_comm, ← exp_add, show -(2*p.P)+p.P = -p.P by ring]
-  money
+  -- `16 * P ^ 6000 ≤ P ^ 6001 ≤ exp P`, and `(δ / 2) ^ 2 = 1 / (16 * P ^ 6000)`.
+  have h := (p.mul_P_pow_le (c := 16) (by norm_num) (a := 6000) (b := 6001) (by norm_num)).trans
+    (p.P_pow_le_exp (by norm_num))
+  have hP := mul_pos (by norm_num : (0 : ℝ) < 16) (pow_pos p.P_pos 6000)
+  calc 2 * 2 * exp (-p.P) = 4 / exp p.P := by rw [exp_neg]; ring
+    _ ≤ 4 / (16 * p.P ^ 6000) := div_le_div_of_nonneg_left (by norm_num) hP h
+    _ = (δ p / 2) ^ 2 := by unfold δ; field_simp; norm_num
 
 lemma Regular.dist_mesh (h : Regular p x) : dist x (mesh p x) ≤ δ p := by
   rw [dist_comm]

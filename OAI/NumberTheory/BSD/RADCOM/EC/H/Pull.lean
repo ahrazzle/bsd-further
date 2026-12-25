@@ -18,7 +18,6 @@ On admissible spaces:
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -26,10 +25,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 variable {n : ℕ}
 
@@ -100,8 +98,7 @@ lemma Hpull_bijective [X.Admissible] (e : Y ≅ X) (n : ℕ) :
     (Cech.atlas_pull (Cech.atlas_fam X) (.iso e)) n
   exact (congrArg Bijective (funext (V.pullModel e.hom n).eqn)).mpr (e2.comp e1)
 
-def HpullEquiv [X.Admissible] (e : Y ≅ X) (n : ℕ) :
-    V.H n ≃ₗ[A] (V.pull e.hom).H n :=
+def HpullEquiv [X.Admissible] (e : Y ≅ X) (n : ℕ) : V.H n ≃ₗ[A] (V.pull e.hom).H n :=
   LinearEquiv.ofBijective _ (V.Hpull_bijective e n)
 
 lemma kill_pow [X.Admissible] {L : Line X} {s : X.Fn} (hs : s ∈ L.sects)

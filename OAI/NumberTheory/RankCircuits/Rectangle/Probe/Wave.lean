@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Extend
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Mesh
@@ -12,15 +13,13 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 open Module
 variable (w : World S p α) (E : Frame S) (c : Band)
 
-def wave : (α → 𝓞 K) →+ Over K (W p w.M.A) :=
-  (w.M.oe E (E.slab c)).comp w.signal.toAddMonoidHom
+def wave : (α → 𝓞 K) →+ Over K (W p w.M.A) := (w.M.oe E (E.slab c)).comp w.signal.toAddMonoidHom
 
 open scoped Pointwise in
 lemma slab_scale {t : ℝ} (ht : 0 < t) :
@@ -30,7 +29,6 @@ lemma slab_scale {t : ℝ} (ht : 0 < t) :
   rw [Set.smul_mem_smul_set_iff₀ ht.ne']
   exact c.mul_mem_scale ht q.fst
 
-
 lemma wave_tag [IsGalois ℚ K] (i : Node K J) (n : ℕ) (f : α → 𝓞 K) :
     P.overMap _ (P.β i ^ n) ∣ wave w E c f ↔
     w.Tag E (E.slab (c.scale (rho p i.1.val))) (color ν i) n f := by
@@ -39,8 +37,7 @@ lemma wave_tag [IsGalois ℚ K] (i : Node K J) (n : ℕ) (f : α → 𝓞 K) :
 
 variable {L : Type}
 
-def waves (x : α → L → 𝓞 K) : L → Over K (W p w.M.A) :=
-  fun l => wave w E c (fun a => x a l)
+def waves (x : α → L → 𝓞 K) : L → Over K (W p w.M.A) := fun l => wave w E c (fun a => x a l)
 
 namespace Ray
 variable (R : Ray P S) {h : ℝ}
@@ -53,7 +50,6 @@ lemma waves_xray (x : α → L → 𝓞 K) :
   rw [xray_apply, waves]
   unfold wave; rw [AddMonoidHom.comp_apply, Model.coord_oe]
   exact congrArg (w.M.wact.e R.E (R.E.slab R.c)) (w.coord_signal b j.2 (fun a => x a j.1))
-
 
 lemma hear_extended [Fintype L] (fit : R.Fits h)
     {x : α → L → 𝓞 K} {X : Plane P L}

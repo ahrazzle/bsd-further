@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Seeding
@@ -13,8 +14,9 @@ namespace OAI.NumberTheory.RankCircuits.Sharp
 open DeskTheory Encoder Spectrum NumberField
 open Flow (Test Read)
 
-variable {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
-    {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
+variable
+  {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
+  {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
 
 variable {ϖ : 𝓞 K} [PrismAPI] [Laws P]
 

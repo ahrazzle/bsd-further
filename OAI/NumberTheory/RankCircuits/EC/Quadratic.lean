@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
 
 /-!
 # Real quadratic functions on abelian groups
@@ -17,33 +19,22 @@ def Quadratic (f : G → ℝ) : Prop :=
 
 namespace Quadratic
 
+open OAI.NumberTheory.BSD.RADCOM.C11
+
 variable {f : G → ℝ}
 
-lemma zero (h : Quadratic f) : f 0 = 0 := by
-  have := h 0 0
-  simp only [add_zero,sub_zero] at this
-  linarith
+lemma zero (h : Quadratic f) : f 0 = 0 := Para.zero h
+
+lemma neg (h : Quadratic f) (x) : f (-x) = f x := Para.neg h x
+
+lemma nsmul (h : Quadratic f) (n : ℕ) (x) : f (n • x) = n^2 * f x :=
+  Para.nsmul h n x
+
+lemma zsmul (h : Quadratic f) (n : ℤ) (x) : f (n • x) = n^2 * f x :=
+  Para.zsmul h n x
 
 lemma dbl (h : Quadratic f) (x) : f (x+x) = 4*f x := by
-  have := h x x; rw [sub_self,h.zero] at this; linarith
-
-lemma neg (h : Quadratic f) (x) : f (-x) = f x := by
-  have := h 0 x; rw [zero_add,zero_sub,h.zero] at this; linarith
-
-lemma nsmul (h : Quadratic f) (n : ℕ) (x) : f (n • x) = n^2 * f x := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp [h.zero]
-  | one => simp
-  | more n ih ih' =>
-    have := h ((n+1) • x) x
-    rw [ih', show (n+1) • x - x = n • x by simp [add_smul], ih,←succ_nsmul] at this
-    push_cast at *
-    linarith
-
-lemma zsmul (h : Quadratic f) (n : ℤ) (x) : f (n • x) = n^2 * f x := by
-  cases n with
-  | ofNat => simpa using h.nsmul _ x
-  | negSucc => simp [negSucc_zsmul,h.neg,h.nsmul]; left; ring
+  rw [← two_nsmul, h.nsmul]; norm_num
 
 lemma tors (h : Quadratic f) {x} (hx : IsOfFinAddOrder x) : f x = 0 := by
   have eq := h.nsmul (addOrderOf x) x
@@ -52,12 +43,7 @@ lemma tors (h : Quadratic f) {x} (hx : IsOfFinAddOrder x) : f x = 0 := by
 
 lemma triple (h : Quadratic f) (x y z) :
     f (x+y+z) = f (x+y) + f (y+z) + f (x+z) - f x - f y - f z := by
-  have a := h (x+y) z
-  have b := h (y+z) x
-  have c := h y (x-z)
-  rw [show y+z+x = x+y+z by abel] at b
-  rw [show y+(x-z) = x+y-z by abel, show y-(x-z) = y+z-x by abel] at c
-  linarith [h x z]
+  rw [Para.cube h]; ring
 
 def diff (h : Quadratic f) (x : G) : G →+ ℝ where
   toFun y := f (x+y) - f x - f y

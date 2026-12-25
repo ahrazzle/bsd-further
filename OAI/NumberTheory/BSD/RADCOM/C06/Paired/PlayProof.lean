@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Play
 
@@ -201,7 +202,8 @@ end Signal
 
 section Display
 
-variable {l : Filter ℕ} [l.NeBot]
+variable
+  {l : Filter ℕ} [l.NeBot]
   {R S : ℕ → Readings p} {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
   {F G : Pen T C}
 
@@ -256,11 +258,14 @@ lemma gaps [Pen.Steps] (hr : Series R l) (hs : Series S l)
 
 end Display
 
-public theorem provePlay [Pen.Steps] : Play where
-  test hr hs anti hf hg := by
-    refine ⟨high_of_displays hr hf, high_of_displays hs hg, ?_⟩
-    filter_upwards [tendsto_stretch.eventually (eventually_ge_atTop (wide * 2))]
-      with n hn
-    exact gaps hr hs anti hf hg n ((le_div_iff₀ (by norm_num)).mpr hn)
+public theorem test_of_displays [Pen.Steps]
+    {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
+    {F G : Pen T C} {p} {R S : ℕ → Readings p} {l : Filter ℕ} [l.NeBot]
+    (hr : Series R l) (hs : Series S l) (anti : Signal R S l)
+    (hf : Displays R l F) (hg : Displays S l G) : Test F G p := by
+  refine ⟨high_of_displays hr hf, high_of_displays hs hg, ?_⟩
+  filter_upwards [tendsto_stretch.eventually (eventually_ge_atTop (wide * 2))]
+    with n hn
+  exact gaps hr hs anti hf hg n ((le_div_iff₀ (by norm_num)).mpr hn)
 
 end OAI.NumberTheory.BSD.RADCOM.Paired

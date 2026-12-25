@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ResTest
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Laws
@@ -18,10 +19,10 @@ structure ScoreTest.Balanced (S : ScoreTest) (s : Shape k) : Prop where
   valid : S.test.Valid s.Node
   width : s.Valid false S.A
   nonneg : 0 ≤ S.scale
-  zero {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets]
-      [C.Ab] [C.Linear KB] {W : Grid T C} :
-    W.IsGrid s false 1 →
-    (∀ ⦃F⦄, s.IsFace F → W.Full s false 1 F) →
-    S.eval W 1 = 0
+  zero
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
+    {W : Grid T C}
+    : W.IsGrid s false 1 → (∀ ⦃F⦄, s.IsFace F → W.Full s false 1 F) → S.eval W 1 = 0
 
 end OAI.NumberTheory.BSD.RADCOM.C05

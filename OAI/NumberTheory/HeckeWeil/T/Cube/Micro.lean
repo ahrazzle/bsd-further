@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Grid
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Displacement
@@ -13,8 +14,10 @@ open scoped Classical BigOperators RealInnerProductSpace unitInterval
 
 variable {ι : Type} [Fintype ι]
 
-/-- A mesh with distant tips, large domain, good axiswise Lipschitz bounds,
-and coarse distance control relative to tips. -/
+/--
+A mesh with distant tips, large domain, good axiswise Lipschitz bounds,
+and coarse distance control relative to tips.
+-/
 structure Frame (v : ι → E) (r b : Batch) (t : ℝ) (X : Type) [MetricSpace X] where
   m : ℕ
   m_le : m ≤ N r b
@@ -22,10 +25,8 @@ structure Frame (v : ι → E) (r b : Batch) (t : ℝ) (X : Type) [MetricSpace X
   g : (ι → ℕ) → X
   F : ι → X
   tol : r.h ≤ t
-  axis : ∀ x ∈ grid ι m, ∀ i,
-    (N r b : ℝ) * dist (g x) (g (x + step i 1)) ≤ ‖v i‖ + t
-  geo : ∀ x ∈ box ι m, ∀ i,
-    |dist (g x) (F i) - dist (pos v (N r b) x) ((r.n : ℝ) • v i)| ≤ t
+  axis : ∀ x ∈ grid ι m, ∀ i, (N r b : ℝ) * dist (g x) (g (x + step i 1)) ≤ ‖v i‖ + t
+  geo : ∀ x ∈ box ι m, ∀ i, |dist (g x) (F i) - dist (pos v (N r b) x) ((r.n : ℝ) • v i)| ≤ t
   span : ∀ i j, r.h * dist (F i) (F j) ≤ dist (v i) (v j) + t
 
 namespace Frame
@@ -42,16 +43,13 @@ lemma m_pos : 0 < D.m := by
   omega
 
 /-- Upper bound on scaled distance to tip. -/
-def reach (v : ι → E) (i : ι) (t : ℝ) : ℝ :=
-  ‖v i‖ + t * extent v + t * t
+def reach (v : ι → E) (i : ι) (t : ℝ) : ℝ := ‖v i‖ + t * extent v + t * t
 
 /-- Potential-vs-trend error. -/
-def err (v : ι → E) (i : ι) (t : ℝ) : ℝ :=
-  t * (reach v i t + reach v i t) + t * (extent v) ^ 2
+def err (v : ι → E) (i : ι) (t : ℝ) : ℝ := t * (reach v i t + reach v i t) + t * (extent v) ^ 2
 
 /-- Potential measuring progress to tip. -/
-def pot (i : ι) (x : ι → ℕ) : ℝ :=
-  r.h * dist (D.g x) (D.F i) ^ 2
+def pot (i : ι) (x : ι → ℕ) : ℝ := r.h * dist (D.g x) (D.F i) ^ 2
 
 -- Include a constant to absorb the large offset.
 /-- Affine approximation to potential on box. -/
@@ -64,8 +62,6 @@ lemma reach_and_pot (hx : x ∈ box ι D.m) :
   let u := pos v (N r b) x
   let a := dist u ((r.n : ℝ) • v i)
   let d := dist (D.g x) (D.F i)
-  have ha : 0 ≤ a := dist_nonneg
-  have hd : 0 ≤ d := dist_nonneg
   have ht := D.tol_pos
   have hr := r.hpos
   have diff : |d - a| ≤ t := D.geo _ hx i
@@ -100,8 +96,7 @@ lemma reach_and_pot (hx : x ∈ box ι D.m) :
     exact mul_le_mul D.tol (pow_le_pow_left₀ (norm_nonneg _) hu 2) (by positivity) ht.le
 
 /-- Scaled progress towards `F j` in step `i`. -/
-def progress (i j : ι) (x : ι → ℕ) : ℝ :=
-  N r b * (D.pot j x - D.pot j (x + step i 1))
+def progress (i j : ι) (x : ι → ℕ) : ℝ := N r b * (D.pot j x - D.pot j (x + step i 1))
 
 lemma mean_progress :
     |(𝔼 x ∈ grid ι D.m, D.progress i j x) - 2 * ⟪v i, v j⟫| ≤ 4 * err v j t := by
@@ -125,14 +120,12 @@ variable [Space X]
 def y (x : ι → ℕ) (i : ι) : X := chord (D.g x) (D.F i) (time r b)
 
 /-- Loss from replacement (scaled displacement). -/
-def loss (x : ι → ℕ) (i : ι) : ℝ :=
-  N r b * dist (D.g (x + step i 1)) (D.y x i)
+def loss (x : ι → ℕ) (i : ι) : ℝ := N r b * dist (D.g (x + step i 1)) (D.y x i)
 
 lemma loss_nonneg (x : ι → ℕ) (i : ι) : 0 ≤ D.loss x i := by unfold loss; positivity
 
 /-- Pairwise distances, scaled back up. -/
-def pair (x : ι → ℕ) (i j : ι) : ℝ :=
-  N r b * dist (D.y x i) (D.y x j)
+def pair (x : ι → ℕ) (i j : ι) : ℝ := N r b * dist (D.y x i) (D.y x j)
 
 lemma pair_nonneg (x : ι → ℕ) (i j : ι) : 0 ≤ D.pair x i j := by unfold pair; positivity
 
@@ -200,7 +193,6 @@ lemma skew_le (x : ι → ℕ) :
       N r b * r.h * cross a c (D.F i) (D.F j) := by
     unfold skew progress pot cross a c
     ring
-  have ht := D.tol_pos
   have hr := r.hpos
   calc
     _ ≤ N r b * r.h * (dist a c * dist (D.F i) (D.F j)) :=
@@ -218,8 +210,8 @@ lemma skew_le (x : ι → ℕ) :
 /-- Mean squared discrepancy bound. -/
 def pairBound (v : ι → E) (i j : ι) (t : ℝ) : ℝ :=
   let d := dist (v i) (v j)
-  (d + t) ^ 2 - d ^ 2 + 2 * t * (d + t) + 2 * (d + t) * (lossBound v i t + lossBound v j t) +
-    8 * (err v i t + err v j t)
+  (d + t) ^ 2 - d ^ 2 + 2 * t * (d + t) + 2 * (d + t) * (lossBound v i t + lossBound v j t)
+    + 8 * (err v i t + err v j t)
 
 lemma pair_avg :
     (𝔼 x ∈ grid ι D.m, (D.pair x i j - dist (v i) (v j)) ^ 2) ≤ pairBound v i j t := by
@@ -241,8 +233,7 @@ lemma pair_avg :
     2 * (dist (v i) (v j) + t) * D.loss_avg i + 2 * (dist (v i) (v j) + t) * D.loss_avg j
 
 /-- Geometric error budget for the stencil at x. -/
-def bill (x : ι → ℕ) : ℝ :=
-  (∑ i, D.loss x i) + ∑ i, ∑ j, (D.pair x i j - dist (v i) (v j)) ^ 2
+def bill (x : ι → ℕ) : ℝ := (∑ i, D.loss x i) + ∑ i, ∑ j, (D.pair x i j - dist (v i) (v j)) ^ 2
 
 lemma loss_le_bill (x : ι → ℕ) : (∑ i, D.loss x i) ≤ D.bill x := by
   unfold bill
@@ -260,8 +251,7 @@ lemma pair_le_bill (x : ι → ℕ) (i j : ι) :
     (fun _ _ => sq_nonneg _) (mem_univ j)
 
 /-- Mean bill bound. -/
-def billBound (v : ι → E) (t : ℝ) : ℝ :=
-  (∑ i, lossBound v i t) + ∑ i, ∑ j, pairBound v i j t
+def billBound (v : ι → E) (t : ℝ) : ℝ := (∑ i, lossBound v i t) + ∑ i, ∑ j, pairBound v i j t
 
 lemma bill_avg : (𝔼 x ∈ grid ι D.m, D.bill x) ≤ billBound v t := by
   simp only [bill, expect_add_distrib, expect_sum_comm]

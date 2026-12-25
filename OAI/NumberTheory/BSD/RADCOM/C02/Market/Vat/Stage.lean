@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Burner
 
@@ -25,26 +26,28 @@ open OAI.NumberTheory.Transcendence.Tensor
 variable {U α β : Type} [Field U] {D : Deck} {θ : ℝ}
 
 inductive Corner
-| lo | hi | mid
+  | lo
+  | hi
+  | mid
 deriving Fintype
 
 open Corner
 
 def triple {A : Type*} (a b c : A) : Corner → A
-| .lo => a | .hi => b | .mid => c
+  | .lo => a
+  | .hi => b
+  | .mid => c
 
-def affine (θ : ℝ) (f : Corner → ℝ) : Prop :=
-  f mid = (1-θ)*f lo + θ*f hi
+def affine (θ : ℝ) (f : Corner → ℝ) : Prop := f mid = (1 - θ) * f lo + θ * f hi
 
-def path (θ : ℝ) (f : Corner → D.S.Site) : Prop :=
-  Scene.Mix θ (f lo) (f hi) (f mid)
+def path (θ : ℝ) (f : Corner → D.S.Site) : Prop := Scene.Mix θ (f lo) (f hi) (f mid)
 
 structure Dial where
   k : Corner
   s : ℝ
   nn : 0 ≤ s
 
-def hereAt (k : Corner) : Dial := ⟨k,1,zero_le_one⟩
+def hereAt (k : Corner) : Dial := ⟨k, 1, zero_le_one⟩
 
 def slow (t : ℕ+) := 1 + Real.log (t : ℝ)
 
@@ -131,7 +134,6 @@ lemma render_tensor (B : Tape U α V) (b : Burner U D.S.Site) (d : Dial) :
   simp only [tensor, Layout.map_prod, ← Layout.map_comp]
   rfl
 
-
 lemma leg_bound {J X Y : Type} [Finite X] [Nonempty X] [Finite Y]
     (N : Layout J X) (j) (f : X → Y)
     (h : ∀ x y, f x = f y → N.rel j x y) :
@@ -206,14 +208,16 @@ abbrev Listing (D : Deck) (U α : Type) [Field U] :=
 abbrev Solo (D : Deck) (U α : Type) [Field U] :=
   ∀ (_ : ℕ+) (b : Burner U D.S.Site) (_ : Dial), Ledger b.P α
 
-/-- Uniform-trace principle for menus: any single option at any
+/--
+Uniform-trace principle for menus: any single option at any
 temperature, burner and dial is realized by a controlled tape,
-still realizing options for all burners and dials. -/
+still realizing options for all burners and dials.
+-/
 def Trace (θ : ℝ) (honest : Prop) (fee : ℝ) (m : Listing D U α) : Prop :=
-  ∃ W : Stage D θ, ∃ C : ℝ, 0 ≤ C ∧
-    ∀ t b d, ∀ u ∈ m t b d, ∃ A : Tape U α W,
-      A.Good honest C t fee ∧ A.render b d = u ∧
-      ∀ b' d', A.render b' d' ∈ m t b' d'
+  ∃ W : Stage D θ, ∃ C : ℝ,
+    0 ≤ C
+      ∧ ∀ t b d, ∀ u ∈ m t b d, ∃ A : Tape U α W,
+        A.Good honest C t fee ∧ A.render b d = u ∧ ∀ b' d', A.render b' d' ∈ m t b' d'
 
 def Exact (θ : ℝ) (honest : Prop) (fee : ℝ) (m : Solo D U α) : Prop :=
   ∃ W : Stage D θ, ∃ C : ℝ, ∀ t, ∃ A : Tape U α W,

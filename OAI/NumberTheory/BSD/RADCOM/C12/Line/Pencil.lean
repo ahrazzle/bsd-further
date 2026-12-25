@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
@@ -20,8 +21,7 @@ namespace AG.Line
 
 variable {X Y : Space A} {L : Line X}
 
-def HasPencil (L : Line X) : Prop :=
-  ∃ s ∈ L.sects, ∃ t ∈ L.sects, Bpf s t
+def HasPencil (L : Line X) : Prop := ∃ s ∈ L.sects, ∃ t ∈ L.sects, Bpf s t
 
 lemma HasPencil.nsmul (h : L.HasPencil) (n : ℕ) : (n • L).HasPencil := by
   obtain ⟨_, hs, _, ht, hb⟩ := h
@@ -48,8 +48,7 @@ lemma bpf_sz_sy : Bpf (E.sz A) (E.sy A) := by
   exact u
 
 /-- Pencil generator nonvanishing at the origin (orders ≥ 2). -/
-def snear (n : ℕ) : (E.X A).Fn :=
-  E.sx A ^ ((n - 3 * (n % 2)) / 2) * E.sy A ^ (n % 2)
+def snear (n : ℕ) : (E.X A).Fn := E.sx A ^ ((n - 3 * (n % 2)) / 2) * E.sy A ^ (n % 2)
 
 lemma snear_mem {n : ℕ} (hn : n ≠ 1) : E.snear A n ∈ (n • E.theta A).sects := by
   have h := Line.mul_mem (Line.pow_mem (E.sx_mem A) ((n - 3 * (n % 2)) / 2))

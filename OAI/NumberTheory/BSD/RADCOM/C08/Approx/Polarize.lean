@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import Mathlib.Analysis.Real.Sqrt
@@ -207,10 +209,9 @@ private theorem bound (n : ℕ) (X : C.Ob) (hx : 0 < X.rk) (r : ℝ) (hr : 0 < r
       (mul_le_mul_of_nonneg_left (drop A.len_nonneg (len_mono ha)) (by positivity)) S.rk_nonneg)
       (le_of_eq (by ring))
 
-
-public theorem split : SplitTask := by
-  constructor
-  intro C _ _ _ _ _ _ _ _ scale f epi hx ε he
+include scale in
+public theorem split [C.Ranked] : ApproxSplit C := by
+  intro f epi hx ε he
   obtain ⟨n,hn⟩ := exists_pow_lt_of_lt_one he (by norm_num : (9/10 : ℝ) < 1)
   obtain ⟨S,s,h⟩ := bound scale n f.src hx 1 one_pos
   obtain ⟨W,hw,w⟩ := h _ f.ker_le_full

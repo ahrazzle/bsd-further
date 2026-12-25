@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Whiskering
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WireUnique
@@ -10,7 +11,6 @@ PP maps separately for each side, related by braid.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

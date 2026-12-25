@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.RF
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.FrobSector
@@ -87,33 +89,55 @@ private theorem cross_res_square [W.Here] {P : GoodSet} {F : W.C.RF} (h : F.Weak
   rw [← h.cross_of_le hp hd hbd, ← h.cross_of_le hp hd hac,
     h.cross_comp hp hd x (.of_le hbd), h.cross_comp hp hd (.of_le hac) y]
 
-public theorem bridgeTheory [LocalTheory] : BridgeTheory where
-  natural {W} _ {P G F H f} hf hh h {p d} hp hd B w {n} hn := by
-    unfold bridge
-    rw [comp_assoc, comp_assoc,
-      ← hf.rf.cross_nat hp hd (B.cross_early ..) hh.rf h.fam,
-      ← comp_assoc (loc ..), (hf.local hp hd).hom hh h _ w hn,
-      comp_assoc, ← comp_assoc, ← hf.rf.cross_nat hp hd (B.cross_mid ..) hh.rf h.fam,
-      comp_assoc]
-  res {W} _ {P G F} hf {p d} hp hd {A B} h w {n} hn := by
-    unfold bridge
-    rw [comp_assoc, comp_assoc,
-      cross_res_square hf.rf hp hd (A.cross_early ..) (B.cross_early ..)
-        (Box.early_mono h le_rfl) (Box.mid_mono h le_rfl),
-      ← comp_assoc (loc ..), (hf.local hp hd).res _ _ _ hn, comp_assoc, ← comp_assoc,
-      cross_res_square hf.rf hp hd (A.cross_mid ..) (B.cross_mid ..)
-        (Box.mid_mono h le_rfl) h, comp_assoc]
-  packet {W} _ {P G F} hf {p d} hp hd {E} he {a σ} hs B w {n} hn g b hm := by
-    obtain ⟨K,hK⟩ := frob he g
-    apply map_le_of_sector (r := p) ((W.place p).local_red hd _) (F.bridge_on ..).src K
-    intro s
-    obtain ⟨g',h1,h3⟩ := hK s
-    unfold bridge
-    refine sandwich ((W.place p).local_red hd _) ((W.place p).local_red hd _)
-      (F.fam.cross_on ..) (F.loc_on ..)
-      (hs.map_cross hp hd (B.aligned_early ..) (by simp [Band.translate_translate]) h1 w b) ?_
-      (hs.map_cross hp hd (B.aligned_mid ..) (by simp) h3 w b)
-    have hx := ((hs.fan (B.mid p d) w).mem g' b).2
-    exact (hf.specializes hp hd _ _ hn).map_spec (W.extended _) hx hx (hm _ _)
+/-- Naturality of the bridge. -/
+public theorem bridge_natural [W.Here] {P : GoodSet} {G : QGroup} {F H : PhaseRF W P G}
+    {f} (hf : F.Valid) (hh : H.Valid) (h : F.IsHom H f)
+    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d) (B w)
+    {n} (hn : MeasurableSet n) :
+    H.bridge p d B w n ⊚ (W.place p).redArr d (f (.slot (B.early p d) w)) =
+      (W.place p).redArr d (f (.slot B w)) ⊚ F.bridge p d B w n := by
+  unfold bridge
+  rw [comp_assoc, comp_assoc,
+    ← hf.rf.cross_nat hp hd (B.cross_early ..) hh.rf h.fam,
+    ← comp_assoc (loc ..), (hf.local hp hd).hom hh h _ w hn,
+    comp_assoc, ← comp_assoc, ← hf.rf.cross_nat hp hd (B.cross_mid ..) hh.rf h.fam,
+    comp_assoc]
+
+/-- The bridge commutes with restriction to a smaller box. -/
+public theorem bridge_res [W.Here] {P : GoodSet} {G : QGroup} {F : PhaseRF W P G}
+    (hf : F.Valid) {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
+    {A B : Box} (h : A ≤ B) (w) {n} (hn : MeasurableSet n) :
+    F.bridge p d A w n ⊚
+      (W.place p).redArr d (F.fam.res (B.early p d) (A.early p d) w) =
+      (W.place p).redArr d (F.fam.res B A w) ⊚ F.bridge p d B w n := by
+  unfold bridge
+  rw [comp_assoc, comp_assoc,
+    cross_res_square hf.rf hp hd (A.cross_early ..) (B.cross_early ..)
+      (Box.early_mono h le_rfl) (Box.mid_mono h le_rfl),
+    ← comp_assoc (loc ..), (hf.local hp hd).res _ _ _ hn, comp_assoc, ← comp_assoc,
+    cross_res_square hf.rf hp hd (A.cross_mid ..) (B.cross_mid ..)
+      (Box.mid_mono h le_rfl) h, comp_assoc]
+
+/-- The bridge respects packets if the masks respect packet kernels. -/
+public theorem bridge_packet [W.Zonal] {P : GoodSet} {G : QGroup} {F : PhaseRF W P G}
+    (hf : F.Valid) {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
+    {E : Curve} (he : E.Good p)
+    {a} {σ : W.RFPacket E} (hs : F.fam.IsRFPacket P a σ)
+    (B w) {n} (hn : MeasurableSet n)
+    (g b)
+    (hm : ∀ B g, (F.proj B w n).map (σ B w g b) ≤ σ B w g b) :
+    (F.bridge p d B w n).map (F.fam.specPacket p d σ (B.early p d) w g b) ≤
+      F.fam.specPacket p d σ B w g b := by
+  obtain ⟨K,hK⟩ := frob he g
+  apply map_le_of_sector (r := p) ((W.place p).local_red hd _) (F.bridge_on ..).src K
+  intro s
+  obtain ⟨g',h1,h3⟩ := hK s
+  unfold bridge
+  refine sandwich ((W.place p).local_red hd _) ((W.place p).local_red hd _)
+    (F.fam.cross_on ..) (F.loc_on ..)
+    (hs.map_cross hp hd (B.aligned_early ..) (by simp [Band.translate_translate]) h1 w b) ?_
+    (hs.map_cross hp hd (B.aligned_mid ..) (by simp) h3 w b)
+  have hx := ((hs.fan (B.mid p d) w).mem g' b).2
+  exact (hf.specializes hp hd _ _ hn).map_spec (W.extended _) hx hx (hm _ _)
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

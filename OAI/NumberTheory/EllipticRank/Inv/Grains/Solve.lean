@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import OAI.NumberTheory.EllipticRank.Inv.Grains.Inverter
 
@@ -27,30 +28,31 @@ def products (c : Chain) (fs : Array Row) (cap : Nat) : CoreM (Array Row) := do
     if !(sane f.p) then continue
     let k := keys c f.p
     if !k.isEmpty then
-      for i in k do set := set.insert i
-      ks := ks.push (k,f)
+      for i in k do
+        set := set.insert i
+      ks := ks.push (k, f)
   if set.all (fun k => Key.degree k ≤ 1) then return out
   for i in [:ks.size] do
     Core.checkSystem "grains products"
-    let (a,f) := ks[i]!
+    let (a, f) := ks[i]!
     -- Equations times external monomial
     if f.kind == .eq then
       for y in set do
-        if a.any (fun x => set.contains (x+y)) then
+        if a.any (fun x => set.contains (x + y)) then
           out := out.push (f.timesEq (.var y))
     else
-      for j in [:i+1] do
-        let (b,g) := ks[j]!
-        if g.kind != .eq && a.any (fun x => b.any (fun y => set.contains (x+y))) then
+      for j in [:i + 1] do
+        let (b, g) := ks[j]!
+        if g.kind != .eq && a.any (fun x => b.any (fun y => set.contains (x + y))) then
           out := out.push (f.times g)
     if out.size ≥ cap then break
   for k in set do
-    if set.contains (k+k) then out := out.push (.sq (.var k))
+    if set.contains (k + k) then out := out.push (.sq (.var k))
   return out
 
 def fm (c : Chain) (cfg : Params) (fs : Array Row) : CoreM (Option Cert) := do
   let mut rows := fs
-  for i in [:cfg.products+1] do
+  for i in [:cfg.products + 1] do
     if let some pf ← FM.run c rows cfg.fm then return some pf
     if i < cfg.products then
       let more ← products c rows cfg.fm
@@ -61,29 +63,34 @@ def fm (c : Chain) (cfg : Params) (fs : Array Row) : CoreM (Option Cert) := do
 initialize registerTraceClass `grains
 
 /-- Try elimination; if needed, branch on binary clauses. Can ignore branch if unused. -/
-partial def searchAux (c : Chain) (bs : List Pairing) (cfg : Params)
-    (clauses : Array Clause) (fs : Array Row) (i fuel : Nat) : CoreM (Option (Nat × Cert)) := do
-  if let some pf ← fm c cfg fs then return some (fuel,pf)
+partial def searchAux
+    (c : Chain) (bs : List Pairing) (cfg : Params) (clauses : Array Clause) (fs : Array Row)
+    (i fuel : Nat)
+    : CoreM (Option (Nat × Cert)) := do
+  if let some pf ← fm c cfg fs then return some (fuel, pf)
   if fuel == 0 then return none
   let mut j := i
   repeat
-    let some cl := clauses[j]? | return none
+    let some cl := clauses[j]?
+      | return none
     let x := Expr.fvar (← mkFreshFVarId)
     let y := Expr.fvar (← mkFreshFVarId)
     let f ← clearAll bs (Search.assumeLit cl.a x j)
     let g ← clearAll bs (Search.assumeLit cl.b y j)
     if !(constant c f.p && constant c g.p) then
       trace[grains] "branching clause {j}"
-      let some (n,p) ← searchAux c bs cfg clauses (fs.push f) (j+1) (fuel-1) | return none
-      if !p.deps.testBit j then return some (n,p)
-      let some (n,q) ← searchAux c bs cfg clauses (fs.push g) (j+1) n | return none
-      if !q.deps.testBit j then return some (n,q)
-      return some (n,Search.joinBranches cl j x y p q)
+      let some (n, p) ← searchAux c bs cfg clauses (fs.push f) (j + 1) (fuel - 1)
+        | return none
+      if ! p.deps.testBit j then return some (n, p)
+      let some (n, q) ← searchAux c bs cfg clauses (fs.push g) (j + 1) n
+        | return none
+      if ! q.deps.testBit j then return some (n, q)
+      return some (n, Search.joinBranches cl j x y p q)
     -- Both constant: can refute clause directly if both fail
     if let some p := conflict? c f then
       if let some q := conflict? c g then
-        return some (fuel,Search.joinBranches cl j x y p q)
-    j := j+1
+        return some (fuel, Search.joinBranches cl j x y p q)
+    j := j + 1
   return none
 
 /-- Clear inverses then search for refutation. -/

@@ -13,10 +13,10 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Qry.InstallLink
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.OfRaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Profile
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Transport
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 
 /-!
@@ -65,7 +65,7 @@ namespace Ctx
 lemma link_of_weighs {c : Ctx P} (hc : c.Weighs X) (u : QCol I) :
     c.link ((QMat.select c.incl.anc).adj * u) = X.mat * u := by
   rw [link, ← hc.seen, Desk.seen]
-  hmat
+  simp only [qmat_simp, QMat.mul_assoc]
 
 lemma link_restrict {T : Pins J} (c : Ctx P) (e : PinEmb T P) (x) :
     (c.restrict e).link x = QMat.select e.anc * c.link x := by
@@ -93,7 +93,23 @@ lemma shows_of {T : Pins J} {c : Ctx T} {Y} (hy : T.Legal Y) (hc : c.Weighs Y)
         QMat.select f * u := by rw [← QMat.mul_assoc, QMat.select_mul]; rfl
     rw [← hr, show (g.trans c.incl).anc = g.anc.trans c.incl.anc from rfl, sel_mul_trans]
     have h := sel_adj_mul (e := g.anc) hf.equiv.surjective
-    hmat [h, hl]
+    have h1 : (QMat.select (Sum.inr : K → I ⊕ K)).adj * (QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u)) =
+        QMat.select g.anc * u := by
+      have hres : (QMat.select (Sum.inl : I → I ⊕ K)).adj * QMat.select (Sum.inl : I → I ⊕ K) +
+          (QMat.select (Sum.inr : K → I ⊕ K)).adj * QMat.select (Sum.inr : K → I ⊕ K) = 1 := by
+        hblock
+      have := congrArg (· * (QMat.select g.anc * u)) hres
+      simpa [qmat_simp, QMat.mul_assoc, hl] using this
+    calc (QMat.select c.incl.anc).adj * u
+        = (QMat.select c.incl.anc).adj * ((QMat.select g.anc).adj * (QMat.select g.anc * u)) := by
+          rw [← QMat.mul_assoc (QMat.select g.anc).adj, h, QMat.one_mul]
+      _ = (QMat.select c.incl.anc).adj * ((QMat.select g.anc).adj *
+            ((QMat.select (Sum.inr : K → I ⊕ K)).adj *
+              (QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u)))) := by
+          rw [h1]
+      _ = _ := by
+          simp only [qmat_simp, QMat.mul_assoc]
+          convert rfl
 
 namespace Shows
 variable {c : Ctx P} {z : QCol I} {x : QCol c.I} (h : c.Shows X z x)
@@ -112,7 +128,7 @@ lemma restrict {T : Pins J} {e : PinEmb T P} (he : e.Free) :
     · rw [hx]
       change _ = (QMat.select ((e.pad K).anc.trans f.anc)).adj * (_ : QCol (J ⊕ K))
       rw [sel_mul_trans, e.select_pad K]
-      hmat
+      hblock
 
 lemma iso {d : Ctx P} (k : c.Iso d) :
     d.Shows X z ((QMat.select k.anc).adj * x) where
@@ -123,7 +139,7 @@ lemma iso {d : Ctx P} (k : c.Iso d) :
       (k.seen_eq h.weighs.pos (.refl _)).trans (HMat.select_id _)
     have ha : c.incl.anc.trans k.anc = d.incl.anc := congrArg PinEmb.anc k.comm
     rw [← h.link, Ctx.link, Ctx.link, ← ha, sel_mul_trans, ← hd]
-    hmat
+    simp only [qmat_simp, QMat.mul_assoc]
   complete := by
     obtain ⟨K,_,f,Y,v,hf,hy,hw,hx⟩ := h.complete
     refine ⟨K,inferInstance,f.trans k.toPinEmb,Y,v,
@@ -181,7 +197,7 @@ lemma link_after (hc : c.Weighs X) (hr : (R.res X).PosDef) (x) :
   rw [Ctx.link, ← b.incl_anc, sel_mul_trans, Ctx.link]
   have ha : X = c.P.floor.select c.incl.anc := hc.seen.symm
   rw [ha, ← R.afterLink_map, Pins.afterLink_mat_mul _ (show c.P.floor.PosDef from hc.pos.inv) hp, ← he]
-  hmat
+  simp only [qmat_simp, QMat.mul_assoc]
 
 lemma quad_after (hc : c.Weighs X) (hr : (R.res X).PosDef) (x) :
     d.P.floor.quad ((QMat.select b.anc).adj * x) =
@@ -191,10 +207,10 @@ lemma quad_after (hc : c.Weighs X) (hr : (R.res X).PosDef) (x) :
   have hp : ((R.map c.incl.anc).res c.P.floor).PosDef := by rw [res_pad hc]; exact hr
   have e : (R.map c.incl.anc).mat = (QMat.select c.incl.anc).adj * R.mat := rfl
   calc
-    _ = (d.P.floor.select b.anc).quad x := by hmat
+    _ = (d.P.floor.select b.anc).quad x := by simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
     _ = _ := by
       rw [he, Pins.quad_after _ (show c.P.floor.PosDef from hc.pos.inv) hp, res_pad hc, Ctx.link, e]
-      hmat
+      simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
 
 lemma shows_after {z x} (h : c.Shows X z x) (hr : (R.res X).PosDef) :
     d.Shows (R.after X) (R.afterLink X z) ((QMat.select b.anc).adj * x) where
@@ -460,7 +476,7 @@ lemma pressure_shown {y} (hy : UP.RepOb y Y)
     rw [ec]
     exact hu k
   · change QMat.select Sum.inl * ((QMat.select Sum.inr).adj * v) = (0 : QCol I)
-    hmat
+    hblock
 
 lemma cost_high {y} (hy : UP.RepOb y Y) {U : Term r.limit P Y} {v}
     (hv : ((r.pool c.toDesk x).times y).Rep μ v (U.eval c))
@@ -550,12 +566,12 @@ private lemma ach_atom {B : Atom I} (hb : B.Clean)
 private lemma ach_form {c : Ctx (Pins.empty I)} (hc : c.P.base.PosDef) {x}
     (hx : c.link x = 0) {u} (hu : PP.Form r.limit Y u) :
     r.Ach μ c.toDesk x Y (u c) 0 := by
-  induction hu using PP.Form.induction with
+  induction hu with
   | sectionCut B hb => exact r.ach_atom μ hb hc hx
   | inf _ _ ih ih' => intro _ hy; simpa only [Pi.inf_apply, add_zero] using ih.inf hc ih' hy
   | sup _ _ ih ih' => intro _ hy; simpa only [Pi.sup_apply, add_zero] using ih.sup hc ih' hy
-  | amp Z _ ih => intro _ hy; simpa only [zero_mul] using ih.amp Z hy
-  | map hf _ ih => exact ih.map hc hf
+  | amp _ Z ih => intro _ hy; simpa only [zero_mul] using ih.amp Z hy
+  | map _ hf ih => exact ih.map hc hf
 
 
 variable [r.limit.PPLaw]
@@ -696,35 +712,40 @@ private lemma cost_reached (hx : P.Legal X) {U : Term r.limit P Y} {g}
   apply le_of_mul_le_mul_left _ (hc.weighs.pos_core r.limit)
   linarith only [lo.le hi]
 
-private lemma seq : r.Seq where
-  zLen μ _ := r.toLen μ
-  zDev μ _ := r.toDev μ
-  zLen_H μ _ := r.toLen_H μ
-  zPressure μ _ := r.toPressure μ
-  zStar := r.toStar
-  zWitness μ _ := by
-    intro I₀ I _ _ P₀ P c X hx hc q x hq e he hz Y y hy hY hh U g h
-    have hs := Ctx.shows_of hx hc he hz
-    rw [← hq] at hs
-    let p := (r.pool c.toDesk (Cfg.probe NW.ul q)).times y
-    have hd (i : Idx) : r.zDeg c.toDesk q i (y i.1) = p.D i := by
-      rw [zDeg, zCut, zShift, show (fun k => (q k).pulse i.1 i.2) = wave (Cfg.probe NW.ul q) i.2
-        from funext fun k => Cfg.pulse_eq_of_isH _ NW.ul (hh k) ..]
-      rfl
-    simp_rw [hd]
-    obtain ⟨v, ⟨⟨u,hu,hl,hvu⟩,hv⟩,lo⟩ := r.ach_reached μ h hs ⟨hy,hY⟩
-    refine ⟨u,v,⟨hl,hu.eq⟩,?_,hv,hvu.mono (fun _ hi => tendsto_iff_dist_tendsto_zero.mp hi),
-      low_iff.mp lo⟩
-    filter_upwards [hl,hvu,fubiniOn.eventually.mp hv] with i hi hj hk
-    exact reflect_cut hi (by simp only [Pool.times, Ob.full_mul]; exact mul_le_mul' (Desk.core_le ..) le_rfl)
-      (le_of_tendsto hj (hk.mono fun _ hk => hk.2.trans (r.domain_le ..)))
+/-- Lower bounds witnessed by regular cuts with convergent ranks. -/
+public lemma toWitness
+    {I₀ I : Type} [Fintype I₀] [Fintype I]
+    {P₀ : Pins I₀} {P : Pins I} {c : Ctx P} {X} (hx : P.Legal X) (hc : c.Weighs X)
+    {q : c.I → Cfg G NW} {x : QCol I}
+    (hq : Cfg.probe NW.ul q = (QMat.select c.incl.anc).adj * x)
+    {e : PinEmb P₀ P} (he : Function.Surjective e.pin) (hz : QMat.select e.anc * x = 0)
+    {Y : r.limit.N.Ob} {y : NW → W.N.Ob}
+    (hy : UP.Fits NW.ul y) (hY : UP.ob NW.ul y = Y)
+    (hh : ∀ k, (q k).IsH)
+    {U : Term r.limit P₀ Y} {g}
+    (h : U.BReached (X.select e.anc) (QMat.select e.anc * (X.mat * x)) g) :
+  ∃ (u : NW → W.N.Cut) (v : NW × ℕ → W.G.Cut),
+    r.RepCut c.toDesk y u (U.eval (c.restrict e)) ∧
+    (∀ᶠ ij in (NW.total μ : Filter _), (r.zDeg c.toDesk q ij (y ij.1)).Reg (v ij)) ∧
+    (∀ᶠ i in (NW.ul : Filter NW),
+      Tendsto (fun j => dist (v (i, j)) (W.νη.cut (u i))) μ (𝓝 0)) ∧
+    ∀ g' < len (c.core r.limit) * g,
+      ∀ᶠ ij in (NW.total μ : Filter _),
+        g' < (r.zDeg c.toDesk q ij (y ij.1)).deg (v ij) := by
+  have hs := Ctx.shows_of hx hc he hz
+  rw [← hq] at hs
+  let p := (r.pool c.toDesk (Cfg.probe NW.ul q)).times y
+  have hd (i : Idx) : r.zDeg c.toDesk q i (y i.1) = p.D i := by
+    rw [zDeg, zCut, zShift, show (fun k => (q k).pulse i.1 i.2) = wave (Cfg.probe NW.ul q) i.2
+      from funext fun k => Cfg.pulse_eq_of_isH _ NW.ul (hh k) ..]
+    rfl
+  simp_rw [hd]
+  obtain ⟨v, ⟨⟨u, hu, hl, hvu⟩, hv⟩, lo⟩ := r.ach_reached μ h hs ⟨hy, hY⟩
+  exact ⟨u, v, ⟨hl, hu.eq⟩, hv, hvu.mono (fun _ hi => tendsto_iff_dist_tendsto_zero.mp hi),
+    low_iff.mp lo⟩
 
-end OAI.NumberTheory.BSD.RADCOM.C10.Room
-
-namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
-
-public theorem recoveryStep : RecoveryStep where
-  recovery _ _ r := ⟨r.seq, Kit.starLaw_of_raw (fun hx _ _ _ h => r.cost_reached hx h)⟩
+public theorem starLaw : r.limit.StarLaw :=
+  Kit.starLaw_of_raw (fun hx _ _ _ h => r.cost_reached hx h)
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Room
 

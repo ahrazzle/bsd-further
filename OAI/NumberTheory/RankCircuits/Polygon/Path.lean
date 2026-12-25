@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Polygon.Defect
 public import OAI.NumberTheory.RankCircuits.Polygon.Barrier
+import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section
 noncomputable section
@@ -147,7 +149,7 @@ theorem chord_sq_upper
   have dp : 0 ≤ d := hi.sqrt_props.1
   have dq : d^2 = hi := by cash only [hh 0 pos, hi.sqrt_props]
   have v : (X 0).d (X n) ≤ (X 0).d (X 0) + g.res n * d := by
-    apply step (f := fun i => (X 0).d (X i)) (by legal) hn
+    apply Legal.pay_steps (f := fun i => (X 0).d (X i)) (by legal) hn
     intro i lt
     cash only [d_triangle (X 0) (X i) (X (i+1)), hh i lt, dp,dq]
   rw [d_self, zero_add] at v

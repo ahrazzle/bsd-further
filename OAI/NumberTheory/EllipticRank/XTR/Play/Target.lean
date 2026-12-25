@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Walk
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Round
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Play.Round
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 open Gain Finset
 

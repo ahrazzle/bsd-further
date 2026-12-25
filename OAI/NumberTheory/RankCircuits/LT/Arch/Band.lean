@@ -12,8 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open MeasureTheory Set Filter Topology
-open scoped ContDiff ComplexConjugate
 open XL.Auto GL2
 
 namespace Arch
@@ -21,9 +19,9 @@ namespace Arch
 namespace Prism
 
 def color : ℕ → ℂ → ℂ → ℂ
-| 0, _, _ => 1
-| 1, t, _ => t
-| n+2, t, d => t * color (n+1) t d - d * color n t d
+  | 0, _, _ => 1
+  | 1, t, _ => t
+  | n + 2, t, d => t * color (n + 1) t d - d * color n t d
 
 @[fun_prop] lemma color_cont {T : Type*} [TopologicalSpace T] (n)
     {t d : T → ℂ} (ht : Continuous t) (hd : Continuous d) :
@@ -76,8 +74,7 @@ lemma color_trace (g : GL2 ℂ) (n : ℕ) :
   rw [val_det, recurrence, ← Fin.sum_univ_eq_sum_range]
   rfl
 
-def stripe (m n : ℕ) (x : ℝ × ℝ) : ℂ :=
-  (x.2:ℂ)^m * color n x.1 x.2
+def stripe (m n : ℕ) (x : ℝ × ℝ) : ℂ := (x.2 : ℂ) ^ m * color n x.1 x.2
 
 @[fun_prop] lemma stripe_cont (m n) : Continuous (stripe m n) := by unfold stripe; fun_prop
 

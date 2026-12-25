@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Ripe
 import OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring.Charts
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Triangle estimate and conclusion of second-side transfer
@@ -20,9 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 open OAI.NumberTheory.HeckeWeil.AR
 
 namespace Triangle
-
-open Filter
-open scoped Topology
 
 structure Good (t : ℝ) : Prop where
   rat : RatReal t
@@ -42,25 +41,23 @@ lemma Good.mid (hx : Good x) (hy : Good y) : Good ((x+y)/2) :=
 
 /-- Triangle rule on rational mesh via bisection. -/
 lemma area_bound (f : ℝ → ℝ) (r : ℝ)
-    (h : ∀ x y, Good x → Good y → x ≤ y → f y - f x ≤ r * (y-x) * (1-x)) :
-    f 1 - f 0 ≤ r/2 := by
-  let g (x : ℝ) := f x + (r/2)*(1-x)^2
-  have hstep (n : ℕ) (x y : ℝ) (hx : Good x) (hy : Good y) (hle : x ≤ y) :
-      g y - g x ≤ (r/2)*(1/2)^n*(y-x)^2 := by
-    induction n generalizing x y with
-    | zero =>
-      dsimp only [g]
-      linear_combination h x y hx hy hle
-    | succ n ih =>
-      have hm := hx.mid hy
-      rw [pow_succ]
-      linear_combination
-        ih _ _ hx hm (by linarith only [hle]) + ih _ _ hm hy (by linarith only [hle])
-  have hlim : Tendsto (fun n : ℕ => (r/2)*(1/2)^n*(1-0)^2) atTop (𝓝 0) := by
-    simpa using
-      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2)
-        (by norm_num)).const_mul (r/2)
-  have hh := ge_of_tendsto hlim (.of_forall fun n => hstep n 0 1 .zero .one zero_le_one)
+    (h : ∀ x y, Good x → Good y → x ≤ y → f y - f x ≤ r * (y - x) * (1 - x)) :
+    f 1 - f 0 ≤ r / 2 := by
+  -- Subtract the triangle area. Its quadratic remainder halves on bisection,
+  -- and the new point stays in the rational mesh.
+  let g (x : ℝ) := f x + (r / 2) * (1 - x) ^ 2
+  let bound (c : ℝ) := ∀ x y, Good x → Good y → x ≤ y →
+    g y - g x ≤ c * (r / 2 * (y - x) ^ 2)
+  have start : bound 1 := by
+    intro x y hx hy hxy
+    dsimp only [g]
+    linear_combination h x y hx hy hxy
+  have half (c) (hc : bound c) : bound (c / 2) := by
+    intro x y hx hy hxy
+    have hm := hx.mid hy
+    linear_combination hc _ _ hx hm (by linarith only [hxy]) +
+      hc _ _ hm hy (by linarith only [hxy])
+  have hh := nonpos_of_halving start half fun _ hc => hc 0 1 .zero .one zero_le_one
   dsimp only [g] at hh
   linear_combination hh
 
@@ -82,8 +79,7 @@ structure Table (b : L) (Y Z : ℝ → L) (r : ℝ) : Prop where
   z0 : Z 0 = b
   ymono {x y : ℝ} : Good x → Good y → x ≤ y → Y x ≤ Y y
   zmono {x y : ℝ} : Good x → Good y → x ≤ y → Z x ≤ Z y
-  join {x y : ℝ} : Good x → Good y →
-    len (⊤ : L) - len (Y x ⊔ Z y) = r * (4-x) * (4-y)
+  join {x y : ℝ} : Good x → Good y → len (⊤ : L) - len (Y x ⊔ Z y) = r * (4 - x) * (4 - y)
 
 variable {b : L} {Y Z : ℝ → L} {r : ℝ}
 
@@ -176,7 +172,8 @@ end Triangle
 
 open Triangle QMat
 
-variable [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
+variable
+  [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
 
 namespace Station
 
@@ -260,10 +257,11 @@ end OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04.FA
 
-public theorem provideRipen : Ripen := by
-  constructor
-  intro _ M E p T h
-  obtain ⟨G⟩ := Spring.exists_bridge h
-  exact ⟨G.out, G.ripe⟩
+/-- The second side of an incoming diagram carries a diagram with the same laws. -/
+public theorem Bay.Incoming.exists_ripe [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}]
+    {B : Bay} {E : Curve} {p : Triple} {T : Tariff E} (h : B.Incoming p T) :
+    ∃ D : Diagram E B.L, D.Ripe p B.cost B.δ T :=
+  have ⟨G⟩ := Spring.exists_bridge h
+  ⟨G.out, G.ripe⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.FA

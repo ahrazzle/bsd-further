@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Path
 import OAI.NumberTheory.HeckeWeil.G.Box
@@ -20,46 +21,49 @@ include h
 
 /-! ## Upper bound via auxiliary comparison -/
 
-private lemma amortize {C r : ℝ} (hr : 0 ≤ r)
-    {d} (k : Auxiliary D t d)
+omit h in
+/-- Minkowski's inequality in the plane, for the vectors `(d₁, d₂)` and `(√2 e, √2 e)`. -/
+private lemma minkowski {d d₁ d₂ e : ℝ} (hd : 0 ≤ d) (he : 0 ≤ e)
+    (q : d₁ ^ 2 + d₂ ^ 2 ≤ 4 * d ^ 2) :
+    (d₁ + √2 * e) ^ 2 + (d₂ + √2 * e) ^ 2 ≤ 4 * (d + e) ^ 2 := by
+  have two : √2 ^ 2 = (2 : ℝ) := Real.sq_sqrt zero_le_two
+  have sum : d₁ + d₂ ≤ 2 * √2 * d := by
+    refine (le_abs_self _).trans (abs_le_of_sq_le_sq ?_ (by positivity))
+    linear_combination 2 * q + sq_nonneg (d₁ - d₂) - 4 * d ^ 2 * two
+  have cross := mul_le_mul_of_nonneg_left sum (show 0 ≤ 2 * √2 * e by positivity)
+  linear_combination q + cross + (4 * d * e + 2 * e ^ 2) * two
+
+/-- Each doubling divides the additive error in the auxiliary distance by `√2`. -/
+private lemma cube_le {K : ℝ} (hK : 0 ≤ K) {d} (k : Auxiliary D t d)
     (initial : ∀ ⦃B⦄ ⦃b c : X B⦄, (D B).Gen b → (D B).Gen c →
-      (D B).rawHalf b c ≤ r * (d b c ^ 2 / 2) + C)
+      (D B).rawHalf b c ≤ (d b c + K) ^ 2 / 2)
     (hx : (D A).Gen x) (ha : (D A).Gen a) (n : ℕ) :
-    cube D t n x a ≤ r * (d x a ^ 2 / 2) + (1/2)^n * C := by
+    cube D t n x a ≤ (d x a + K / √2 ^ n) ^ 2 / 2 := by
   induction n generalizing A x a with
   | zero => simpa [cube] using initial hx ha
   | succ n ih =>
-    rw [cube, pow_succ]
+    have error : K / √2 ^ n = √2 * (K / √2 ^ (n + 1)) := by
+      rw [pow_succ]
+      field_simp
+    rw [error] at ih
+    have step := minkowski (k.nonneg hx ha)
+      (show 0 ≤ K / √2 ^ (n + 1) by positivity) (k.quad hx ha)
+    rw [cube]
     linear_combination
       ih (h.double hx hx) (h.double ha ha) / 4 +
-      ih (h.double hx ha) (h.double ha hx) / 4 +
-      r * k.quad hx ha / 8
-
-omit h in
-private lemma amortize_const (K : ℝ) {r : ℝ} (hr : 1 < r) :
-    ∃ C, ∀ d : ℝ, (d + K)^2 / 2 ≤ r * (d^2 / 2) + C := by
-  have p := sub_pos.mpr hr
-  refine ⟨(r * K^2 / 2) / (r - 1), fun d => ?_⟩
-  rw [← sub_le_iff_le_add', le_div_iff₀ p]
-  linear_combination sq_nonneg ((r - 1) * d - K) / 2
+      ih (h.double hx ha) (h.double ha hx) / 4 + step / 8
 
 private lemma upper_aux {d} (k : Auxiliary D t d)
     (hx : (D A).Gen x) (ha : (D A).Gen a)
     {z : ℝ} (hz : d x a ^ 2 / 2 < z) :
     ∀ᶠ n in atTop, cube D t n x a < z := by
-  obtain ⟨K,_,b⟩ := k.bound
-  have lim : Tendsto (fun r => r * (d x a ^ 2 / 2)) (𝓝[>] (1 : ℝ)) (𝓝 (d x a ^ 2 / 2)) := by
-    simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi 1)
-      (tendsto_id (x := 𝓝 (1 : ℝ)))).mul_const (d x a ^ 2 / 2)
-  obtain ⟨r,rz,hr⟩ := ((lim.eventually (gt_mem_nhds hz)).and
-    (eventually_mem_nhdsWithin)).exists
-  obtain ⟨C,kC⟩ := amortize_const K hr
-  have lim' := ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1/2 : ℝ))
-    (by norm_num) (by norm_num)).mul_const C).const_add (r * (d x a ^ 2 / 2))
-  rw [zero_mul, add_zero] at lim'
-  filter_upwards [lim'.eventually (gt_mem_nhds rz)] with n hn
-  exact (h.amortize (le_of_lt (zero_lt_one.trans hr)) k
-    (fun _ _ _ hx ha => (b hx ha).trans (kC _)) hx ha n).trans_lt hn
+  obtain ⟨K, hK, b⟩ := k.bound
+  have error : Tendsto (fun n : ℕ => K / √2 ^ n) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt Real.one_lt_sqrt_two)
+  have lim := ((error.const_add (d x a)).pow 2).div_const 2
+  rw [add_zero] at lim
+  filter_upwards [lim.eventually (gt_mem_nhds hz)] with n hn
+  exact (h.cube_le hK k b hx ha n).trans_lt hn
 
 /-! ## Exact cubing in new geometry -/
 

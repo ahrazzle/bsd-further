@@ -9,8 +9,10 @@ public import Mathlib.NumberTheory.NumberField.Basic
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-/-- Bundled number field inside our algebraic closure. `F : NF` coerces to type
-via `F.field : IntermediateField ℚ KB`, as well as set. -/
+/--
+Bundled number field inside our algebraic closure. `F : NF` coerces to type
+via `F.field : IntermediateField ℚ KB`, as well as set.
+-/
 structure NF where
   field : IntermediateField ℚ KB
   fd : FiniteDimensional ℚ field
@@ -36,10 +38,6 @@ instance : NumberField F where
 
 instance : PartialOrder NF := .lift field field_injective
 
-instance : IsConcreteLE NF KB := ⟨Iff.rfl⟩
-
-@[ext] lemma ext {F G : NF} (h : ∀ x : KB, x ∈ F ↔ x ∈ G) : F = G := SetLike.ext h
-
 instance : SubfieldClass NF KB where
   add_mem {F} := F.field.add_mem
   zero_mem F := F.field.zero_mem
@@ -63,8 +61,6 @@ instance : OrderBot NF where
   bot_le _ := bot_le (α := IntermediateField ℚ KB)
 
 variable {F G}
-@[simp] lemma field_le_field : F.field ≤ G.field ↔ F ≤ G := Iff.rfl
-@[simp] lemma mem_inf {x : KB} : x ∈ F ⊓ G ↔ x ∈ F ∧ x ∈ G := Iff.rfl
 
 def incl (h : F ≤ G) : F →ₐ[ℚ] G := IntermediateField.inclusion h
 
@@ -72,8 +68,10 @@ def incl (h : F ≤ G) : F →ₐ[ℚ] G := IntermediateField.inclusion h
 
 def adjoin {S : Set KB} (h : S.Finite) : NF :=
   let := h.fintype
-  ⟨IntermediateField.adjoin ℚ S,
-    IntermediateField.finiteDimensional_adjoin fun _ _ => Algebra.IsIntegral.isIntegral _⟩
+  ⟨
+    IntermediateField.adjoin ℚ S,
+    IntermediateField.finiteDimensional_adjoin fun _ _ => Algebra.IsIntegral.isIntegral _
+  ⟩
 
 lemma adjoin_le {S} (h : Set.Finite S) : adjoin h ≤ F ↔ S ⊆ F :=
   IntermediateField.adjoin_le_iff

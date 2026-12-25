@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Cleat
@@ -41,8 +42,8 @@ abbrev count : ℝ := Nat.card F.T
 def stops : P.Stops F.Seats := fun i => P.aperture i.2
 
 lemma stopMass : P.stopMass F.stops = F.count * P.audience P.shard := by
-  rw [Scenery.stopMass,FSum.prod]
-  simp only [stops, FSum.const]
+  rw [Scenery.stopMass,Housing.FS.prod]
+  simp only [stops, Housing.FS.const]
   rfl
 
 lemma taper (I) :
@@ -66,7 +67,7 @@ lemma dial_charge (A : P.Port p) {I} (X Y : A.Land I) :
 
 variable {R : P.Shape} {r : Voice R} {I : Type} [Finite I]
 
-lemma weighing [Spectrum.WAPI] [Laws P.theater.P] (E : Estate P.desk)
+lemma weighing [Spectrum.WAPI] [Laws P.theater.P] (E : XEstate P.desk)
     {w} (hw : 0 ≤ w) {x : P.Ore R} {f : P.BandRead F.Seats I r}
     (h : P.Focus F.stops w (P.floor x) (P.broadcast x f))
     (hp : p ∈ P.primes) {A : P.Port p} {X : A.Land I} (hX : A.sea I ≤ X) :
@@ -77,7 +78,7 @@ lemma weighing [Spectrum.WAPI] [Laws P.theater.P] (E : Estate P.desk)
       P.fee x p (P.siren A f X) +
         F.count * P.tonnage A (A.sea I) (X ⊓ A.earth I) +
         2*P.bar * ((w+8)*(F.count * P.laneFactor I / P.n) - P.heardEnt x LinearMap.id) := by
-  have : Flow.Laws P.script.P.flow := DeskTheory.Proof.Kit.flow_laws P.script.kit
+  have : Flow.Laws P.script.P.flow := DeskTheory.Proof.XKit.flow_laws P.script.kit
   have en : P.heardEnt x LinearMap.id =
       (P.floor x).ent (P.broadcast x f) / P.entryUnit := by
     rw [heardEnt,Flow.Ctx.ent_inj _ h.inj,Flow.Ctx.ent_inj]

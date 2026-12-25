@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Value
 public import OAI.NumberTheory.RankCircuits.Analytic.Local
@@ -11,17 +12,15 @@ open Flow (Ctx Ports Read Test)
 
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 open Module Analytic Sharp
 
 def solo (f : α → 𝓞 K) : α → Unit → 𝓞 K := fun a _ => f a
 
-variable {D : P.Pane} {w : World S p α} {E : Frame S} {c : Band}
-  {f : α → 𝓞 K}
+variable {D : P.Pane} {w : World S p α} {E : Frame S} {c : Band} {f : α → 𝓞 K}
 
 omit [IsGalois ℚ K] in
 lemma solo_box {x y : P.T}
@@ -50,7 +49,6 @@ lemma solo_zero :
   refine solo_box (x := 0) (y := 1) (fun _ _ => box_of_dvd_right _ (one_dvd _))
     (by rw [mult_one, pow_zero]) ⟨0,wave w E c f,?_⟩
   simp
-
 
 lemma solo_limit [PrismAPI] [Flow.Laws G.flow] [Probing G]
     (x : Desk G α) {h : ℝ} (hs : 0 ≤ h) (f : α → 𝓞 K)

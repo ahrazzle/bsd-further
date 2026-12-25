@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Uri
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Dense.Uri
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Obj Dense
-set_option synthInstance.maxSize 4096
 
 namespace Marquee
 variable {z : Plates true} (m : Marquee z) {s : Obs z.G} {x y : ℝˢ}

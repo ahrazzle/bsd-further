@@ -21,8 +21,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Carpet
 open Sheet Coh OAI.NumberTheory.BSD.RADCOM.Log OAI.NumberTheory.HeckeWeil.AR
 variable {I : Type 1} {W V : Coh}
 
-/-- Map from carpet cuts to anchor cuts, preserving degrees on regular
-cuts. -/
+/--
+Map from carpet cuts to anchor cuts, preserving degrees on regular
+cuts.
+-/
 structure View (P : Carpet (studio I)) (A : W.Anchors I) where
   cut {x : Expr I} : P.Cut x → W.G.Cut
   le {x} (u : P.Cut x) : cut u ≤ A.top x
@@ -30,8 +32,10 @@ structure View (P : Carpet (studio I)) (A : W.Anchors I) where
   bot (x) : cut (⊥ : P.Cut x) = ⊥
   inf {x} (u v : P.Cut x) : cut (u ⊓ v) = cut u ⊓ cut v
   sup {x} (u v : P.Cut x) : cut (u ⊔ v) = cut u ⊔ cut v
-  map {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) (u) : cut (P.map f u) = (A.arr f).map (cut u)
-  comap {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) (u) : cut (P.comap f u) = (A.arr f).comap (cut u)
+  map {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) (u)
+    : cut (P.map f u) = (A.arr f).map (cut u)
+  comap {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) (u)
+    : cut (P.comap f u) = (A.arr f).comap (cut u)
   right {x} (u : P.Cut x) (y) : cut (P.right u y) = cut u * A.top y
   len_cut {x} (u : P.Cut x) : len (cut u) = len u
   reg {x} {u : P.Cut x} : P.Reg u → W.Reg (A.bun x) (cut u)
@@ -42,14 +46,12 @@ structure Paint (P : Carpet (studio I)) (A : W.Anchors I) where
   cut (x : Expr I) : W.G.Cut → P.Cut x
   top (x) : cut x (A.top x) = ⊤
   bot (x) : cut x ⊥ = ⊥
-  inf {x U V} : U ≤ A.top x → V ≤ A.top x →
-    cut x (U ⊓ V) = cut x U ⊓ cut x V
-  sup {x U V} : U ≤ A.top x → V ≤ A.top x →
-    cut x (U ⊔ V) = cut x U ⊔ cut x V
-  map {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) {U} : U ≤ A.top x →
-    cut y ((A.arr f).map U) = P.map f (cut x U)
-  comap {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) {U} : U ≤ A.top y →
-    cut x ((A.arr f).comap U) = P.comap f (cut y U)
+  inf {x U V} : U ≤ A.top x → V ≤ A.top x → cut x (U ⊓ V) = cut x U ⊓ cut x V
+  sup {x U V} : U ≤ A.top x → V ≤ A.top x → cut x (U ⊔ V) = cut x U ⊔ cut x V
+  map {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) {U}
+    : U ≤ A.top x → cut y ((A.arr f).map U) = P.map f (cut x U)
+  comap {x y} (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) {U}
+    : U ≤ A.top y → cut x ((A.arr f).comap U) = P.comap f (cut y U)
   right {x U} (y) : U ≤ A.top x → cut (x * y) (U * A.top y) = P.right (cut x U) y
   len_cut {x U} : U ≤ A.top x → len (cut x U) = len U
   reg {x U} : W.Reg (A.bun x) U → P.Reg (cut x U)
@@ -111,11 +113,6 @@ lemma box [W.Strict] (u : P.Cut x) (w : P.Cut y) :
     v.cut (P.box u w) = v.cut u * v.cut w := by
   rw [Carpet.box, v.inf, v.right, v.left, Cut.exchange (v.le _) (v.le _)]
 
-section
-variable [W.Strict]
-
-end
-
 def back (x : Expr I) : W.G.Cut → P.Cut x := Function.invFun v.cut
 
 lemma back_cut (u : P.Cut x) : v.back x (v.cut u) = u :=
@@ -141,21 +138,21 @@ def paint (h : v.Exact) : P.Paint A where
   top x := by rw [← v.top x, v.back_cut]
   bot x := by rw [← v.bot x, v.back_cut]
   inf hu hw := by
-    obtain ⟨u,rfl⟩ := h.surj hu
-    obtain ⟨w,rfl⟩ := h.surj hw
+    obtain ⟨u, rfl⟩ := h.surj hu
+    obtain ⟨w, rfl⟩ := h.surj hw
     rw [← v.inf, v.back_cut, v.back_cut, v.back_cut]
   sup hu hw := by
-    obtain ⟨u,rfl⟩ := h.surj hu
-    obtain ⟨w,rfl⟩ := h.surj hw
+    obtain ⟨u, rfl⟩ := h.surj hu
+    obtain ⟨w, rfl⟩ := h.surj hw
     rw [← v.sup, v.back_cut, v.back_cut, v.back_cut]
   map f _ hu := by
-    obtain ⟨u,rfl⟩ := h.surj hu
+    obtain ⟨u, rfl⟩ := h.surj hu
     rw [← v.map, v.back_cut, v.back_cut]
   comap f _ hu := by
-    obtain ⟨u,rfl⟩ := h.surj hu
+    obtain ⟨u, rfl⟩ := h.surj hu
     rw [← v.comap, v.back_cut, v.back_cut]
   right y hu := by
-    obtain ⟨u,rfl⟩ := h.surj hu
+    obtain ⟨u, rfl⟩ := h.surj hu
     rw [← v.right, v.back_cut, v.back_cut]
   len_cut hu := by rw [← v.len_cut, h.cut_back hu]
   reg := h.reg_back

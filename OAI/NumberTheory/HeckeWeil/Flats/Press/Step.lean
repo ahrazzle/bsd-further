@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Layer
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Compressed
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Tune
 
 /-! Executing a strategy move with slack. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

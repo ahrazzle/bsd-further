@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Base
 public import OAI.NumberTheory.RankCircuits.W.Depth
 import OAI.NumberTheory.RankCircuits.W.Xi
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -66,7 +64,6 @@ lemma norm_mul (ha : Attain p a) (hb : Attain p b) :
 
 lemma add (ha : Attain p a) (hb : Attain p b) : Attain p (a + b) :=
   ⟨_, ha.teich.mul hb.teich, ha.norm_mul hb⟩
-
 
 lemma mul_nat (ha : Attain p a) (n : ℕ) : Attain p (a * n) := by
   induction n with
@@ -135,7 +132,6 @@ lemma assoc_add (ha : Attain p a) (hb : Attain p b) :
     Associated (theta p (a + b)) (theta p a * theta p b) :=
   (ha.add hb).assoc (ha.teich.mul hb.teich) (ha.norm_mul hb)
 
-
 lemma assoc_phi (ha : Attain p a) (j : ℤ) :
     Associated (theta p ((p.val : ℝ) ^ j * a)) (W.phi j (theta p a)) :=
   (ha.phi j).assoc (ha.teich.phi j) (ha.phi_norm j)
@@ -144,8 +140,7 @@ lemma assoc_sub (ha : Attain p a) (hb : Attain p b) (h : b ≤ a) :
     Associated (theta p a) (theta p (a - b) * theta p b) := by
   simpa only [sub_add_cancel] using (ha.sub hb h).assoc_add hb
 
-variable {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
-  {k : ℕ} {y : W p B}
+variable {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B] {k : ℕ} {y : W p B}
 
 lemma deep_scalar_mul (ha : Attain p a) :
     W.Deep k b (W.scalar B (theta p a) * y) ↔ W.Deep k (b - a) y :=
@@ -170,8 +165,7 @@ lemma deep_factor_one (ha : Attain p a) (h : W.Deep 1 a x) :
 
 end Attain
 
-variable {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
-  {k : ℕ} {z : W p B}
+variable {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B] {k : ℕ} {z : W p B}
 
 lemma deep_of_lt (h : ∀ b, Attain p b → b < a → W.Deep k b z) :
     W.Deep k a z := by
@@ -188,7 +182,6 @@ lemma deep_one_iff :
 
 lemma deep_one_p : W.Deep 1 a (p.val : W p B) :=
   W.deep_of_p_pow_dvd (by rw [pow_one])
-
 
 lemma Attain.deep_one_theta (ha : Attain p a) :
     W.Deep 1 b (theta p a) ↔ b ≤ a := by

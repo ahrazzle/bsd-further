@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Deck
 
 /-! Variance score via Walsh expansion. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -28,8 +28,7 @@ def dispersion (f : Lane n l → ℝ) : ℝ :=
   ∑ u ∈ range (k + 1), ∑ y, ∑ r ∈ heads k u, m.mass f y u r ^ 2
 
 /-- Center by lane average. -/
-def center (f : Lane n l → ℝ) : Lane n l → ℝ := fun x =>
-  f x - (∑ z, f z) / Fintype.card (Lane n l)
+def center (f : Lane n l → ℝ) : Lane n l → ℝ := fun x => f x - (∑ z, f z) / Fintype.card (Lane n l)
 
 /-- Thus, on centered function: squared errors forecasting from mean. -/
 def variance (f : Lane n l → ℝ) : ℝ := m.dispersion (center f)
@@ -79,15 +78,13 @@ lemma center_energy : ∑ z, center f z ^ 2 ≤ ∑ z, f z ^ 2 := by
       nlinarith only [sq_nonneg a]
 
 /-- Short deck of mixers with low average total penalty on each nontrivial character. -/
-def deck (he : n = h + k) (l : ℕ) : Fin (rounds n k l) → Mix n h k l :=
-  (short_deck he).choose
+def deck (he : n = h + k) (l : ℕ) : Fin (rounds n k l) → Mix n h k l := (short_deck he).choose
 
 /-- Applying to centered function, averaging over deck where average penalty is controlled
 away from zero frequency. -/
 lemma avg_variance (he : n = h + k) :
     ∑ i, (deck he l i).variance f ≤ rounds n k l * (4 * (k + 1 : ℝ)) * ∑ z, f z ^ 2 := by
   let b : ℝ := rounds n k l * (4 * (k + 1 : ℝ))
-  have hb : 0 ≤ b := by unfold b; positivity
   apply le_of_mul_le_mul_left _
     (show 0 < (Fintype.card (Lane n l) : ℝ) by exact_mod_cast Fintype.card_pos)
   rw [mul_sum]; simp_rw [variance, dispersion_eq]; rw [sum_comm]
@@ -103,9 +100,11 @@ lemma avg_variance (he : n = h + k) :
       gcongr ?_ * (?_ * ?_)
       exact center_energy f
 
-theorem best_variance {A : Type} [Fintype A] (he : n = h + k) (fs : A → Lane n l → ℝ)
-    (hm : ∀ i, ∑ a, m.variance (fs a) ≤ ∑ a, (deck he l i).variance (fs a)) :
-    ∑ a, m.variance (fs a) ≤ (4 * (k + 1 : ℝ)) * ∑ a, ∑ z, fs a z ^ 2 := by
+theorem best_variance
+    {A : Type} [Fintype A]
+    (he : n = h + k) (fs : A → Lane n l → ℝ)
+    (hm : ∀ i, ∑ a, m.variance (fs a) ≤ ∑ a, (deck he l i).variance (fs a))
+    : ∑ a, m.variance (fs a) ≤ (4 * (k + 1 : ℝ)) * ∑ a, ∑ z, fs a z ^ 2 := by
   apply le_of_mul_le_mul_left _ (show 0 < (rounds n k l : ℝ) by exact_mod_cast (NeZero.pos _))
   calc
     _ = ∑ _ : Fin (rounds n k l), ∑ a, m.variance (fs a) := by simp

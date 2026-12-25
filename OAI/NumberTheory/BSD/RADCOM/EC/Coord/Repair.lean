@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Round
+import OAI.NumberTheory.RankCircuits.Spanning
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-! # Rounding partial projections
 
@@ -12,7 +15,6 @@ Then repair to a global solution using small columns.
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
-set_option autoImplicit false
 
 open Matrix
 variable {F : NF} {k n : ℕ} {A : Matrix (Fin k) (Fin n) KB}
@@ -26,33 +28,17 @@ public lemma inv_field {M : Matrix (Fin k) (Fin k) KB} (h : ∀ i j, M i j ∈ F
 
 private lemma minor_ne (ha : Function.Surjective A.mulVec) :
     ∃ f : Fin k → Fin n, (A.submatrix id f).det ≠ 0 := by
-  choose l hl using fun i => ha (Pi.single i (1 : KB))
-  let d := (detRowAlternating (n := Fin k) (R := KB)).toMultilinearMap
-  let g i j := l i j • Aᵀ j
-  have h (i) : (∑ j, g i j) = (1 : Matrix (Fin k) (Fin k) KB) i := by
-    funext k
-    simp only [Matrix.one_apply, eq_comm (a := i)]
-    rw [← Pi.single_apply, ← hl, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-  by_contra! hh
-  have e : (1 : KB) = 0 := by
-    calc
-      _ = d (fun i => ∑ j, g i j) := by simp_rw [h]; exact det_one.symm
-      _ = 0 := by
-        rw [d.map_sum g]
-        apply Finset.sum_eq_zero
-        intro f _
-        unfold g
-        rw [d.map_smul_univ]
-        have z : d (fun i => Aᵀ (f i)) = 0 := (det_transpose _).trans (hh f)
-        rw [z, smul_zero]
-  exact one_ne_zero e
+  obtain ⟨f, hf⟩ := RankCircuits.exists_det_ne_zero A.col fun v hv => by
+    refine dotProduct_eq_zero _ fun w => ?_
+    obtain ⟨x, rfl⟩ := ha w
+    rw [dotProduct_mulVec, show v ᵥ* A = 0 from funext hv, zero_dotProduct]
+  exact ⟨f, by rwa [← det_transpose]⟩
 
 private def put (f : Fin k → Fin n) : Matrix (Fin n) (Fin k) KB :=
   of fun j i => if j = f i then 1 else 0
 
-private def pivotRight (A : Matrix (Fin k) (Fin n) KB) (f : Fin k → Fin n) :
-    Matrix (Fin n) (Fin k) KB :=
+private def pivotRight (A : Matrix (Fin k) (Fin n) KB) (f : Fin k → Fin n)
+    : Matrix (Fin n) (Fin k) KB :=
   put f * (A.submatrix id f)⁻¹
 
 public lemma field_mprod {l : ℕ} {B : Matrix (Fin n) (Fin l) KB}
@@ -121,13 +107,16 @@ public structure Tiny (F : NF) (B : ℝ) (x : KB) : Prop where
   field : x ∈ F
   bound {r} (v : Abs r) : v.abs x ≤ archLoss r B
 
-public theorem tiny_iff {B : ℝ} {x : KB} :
-    Tiny F B x ↔ x ∈ F ∧ IsIntegral ℤ x ∧ ∀ v : Abs none, v.abs x ≤ B := by
+public theorem tiny_iff {B : ℝ} {x : KB}
+    : Tiny F B x ↔ x ∈ F ∧ IsIntegral ℤ x ∧ ∀ v : Abs none, v.abs x ≤ B := by
   rw [Abs.integral_iff]
-  exact ⟨fun h => ⟨h.field, fun p v => h.bound v, h.bound⟩,
-    fun h => ⟨h.1, fun {r} v => by cases r; exact h.2.2 v; exact h.2.1 _ v⟩⟩
+  exact ⟨
+    fun h => ⟨h.field, fun p v => h.bound v, h.bound⟩,
+    fun h => ⟨h.1, fun {r} v => by cases r; exact h.2.2 v; exact h.2.1 _ v⟩
+  ⟩
 
-@[expose] public def TinyGen (F : NF) (B : ℝ) (W : Submodule KB (Fin n → KB)) : Prop :=
+@[expose]
+public def TinyGen (F : NF) (B : ℝ) (W : Submodule KB (Fin n → KB)) : Prop :=
   W ≤ Submodule.span KB {x | x ∈ W ∧ ∀ i, Tiny F B (x i)}
 
 private lemma coefficients {S : Set (Fin n → KB)} [Fintype S]
@@ -208,21 +197,23 @@ private lemma repair {B : ℝ} (hB : 0 ≤ B) {W : Submodule KB (Fin n → KB)}
       (fun j => hbd j r v) (fun j => ((hS j.property).2 i).bound v)
 
 /-- General-purpose optimal scalar splitting up to bounded-cost error. -/
-public theorem repair_pivot (ha : Function.Surjective A.mulVec)
-    {B C : ℝ} (hB : 0 ≤ B) (hC : 0 ≤ C)
-    (hw : TinyGen F B (LinearMap.ker A.mulVecLin)) (h : ∀ i j, Tiny F C (A i j))
-    {z : KB} (hz : z ∈ F) (iz : IsIntegral ℤ z) :
-    ∃ Y : Matrix (Fin n) (Fin k) KB, A * Y = z • (1 : Matrix (Fin k) (Fin k) KB) ∧
-      (∀ i j, (Y * A) i j ∈ F) ∧ (∀ i j, IsIntegral ℤ ((Y * A) i j)) ∧
-      (∀ (v : Abs none) i j,
-        v.abs ((Y * A) i j) ≤ v.abs z + k * ((n * (exp (fee F ∅) * B)) * C)) := by
-  obtain ⟨u,fu,hu,eu,bu⟩ := right_seat ha (fun i j => (h i j).field)
+public theorem repair_pivot
+    (ha : Function.Surjective A.mulVec)
+    {B C : ℝ} (hB : 0 ≤ B) (hC : 0 ≤ C) (hw : TinyGen F B (LinearMap.ker A.mulVecLin))
+    (h : ∀ i j, Tiny F C (A i j))
+    {z : KB} (hz : z ∈ F) (iz : IsIntegral ℤ z)
+    : ∃ Y : Matrix (Fin n) (Fin k) KB,
+      A * Y = z • (1 : Matrix (Fin k) (Fin k) KB) ∧ (∀ i j, (Y * A) i j ∈ F)
+        ∧ (∀ i j, IsIntegral ℤ ((Y * A) i j))
+        ∧ (∀ (v : Abs none) i j,
+          v.abs ((Y * A) i j) ≤ v.abs z + k * ((n * (exp (fee F ∅) * B)) * C)) := by
+  obtain ⟨u, fu, hu, eu, bu⟩ := right_seat ha (fun i j => (h i j).field)
   let x j s := z • (u s)ᵀ j
   have xf (j s i) : x j s i ∈ F := mul_mem hz (hu ..)
   have fx (j) : (Set.range (x j)).Finite := by
     refine (fu.image fun U => z • Uᵀ j).subset ?_
-    rintro _ ⟨s,rfl⟩
-    exact ⟨u s, Set.mem_range_self _,rfl⟩
+    rintro _ ⟨s, rfl⟩
+    exact ⟨u s, Set.mem_range_self _, rfl⟩
   have ex (j s) : A *ᵥ x j s = z • Pi.single j 1 := by
     unfold x
     rw [mulVec_smul]
@@ -234,19 +225,31 @@ public theorem repair_pivot (ha : Function.Surjective A.mulVec)
     change A *ᵥ _ = 0
     rw [mulVec_sub, ex, ex, sub_self])
   let Y : Matrix (Fin n) (Fin k) KB := of fun i j => y j i
-  have estimate {r} (v : Abs r) (i j) : ∃ a b : KB, (Y * A) i j = a + b ∧
-      v.abs a ≤ v.abs z ∧ v.abs b ≤ archLoss r (k * ((n * (exp (fee F ∅) * B)) * C)) := by
+  have estimate {r} (v : Abs r) (i j)
+      : ∃ a b : KB,
+        (Y * A) i j = a + b ∧ v.abs a ≤ v.abs z
+          ∧ v.abs b ≤ archLoss r (k * ((n * (exp (fee F ∅) * B)) * C)) := by
     let Z := z • u (seat F v)
-    refine ⟨(Z * A) i j, ((Y - Z) * A) i j,
-      by rw [Matrix.sub_mul, Matrix.sub_apply, add_sub_cancel], ?_, ?_⟩
+    refine ⟨
+      (Z * A) i j,
+      ((Y - Z) * A) i j,
+      by rw [Matrix.sub_mul, Matrix.sub_apply, add_sub_cancel],
+      ?_,
+      ?_
+    ⟩
     · unfold Z
       rw [Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul, map_mul]
       exact mul_le_of_le_one_right (v.abs.nonneg _) (bu r v i j)
     · rw [Matrix.mul_apply]
-      exact abs_many v (by simp) (by positivity) hC (fun l => by' l r v i)
-        (fun l => (h l j).bound v)
-  refine ⟨Y, ?_, field_mprod (fun _ _ => hy ..) (fun _ _ => (h ..).field), fun i j => ?_,
-    fun v i j => ?_⟩
+      exact
+        abs_many v (by simp) (by positivity) hC (fun l => by' l r v i) (fun l => (h l j).bound v)
+  refine ⟨
+    Y,
+    ?_,
+    field_mprod (fun _ _ => hy ..) (fun _ _ => (h ..).field),
+    fun i j => ?_,
+    fun v i j => ?_
+  ⟩
   · obtain ⟨s⟩ := (inferInstance : Nonempty (Seat F))
     ext i j
     have eq : A *ᵥ (y j - x j s) = 0 := ey j s
@@ -255,10 +258,10 @@ public theorem repair_pivot (ha : Function.Surjective A.mulVec)
     rw [eq, Pi.smul_apply, Pi.single_apply, Matrix.smul_apply, Matrix.one_apply]
   · rw [Abs.integral_iff]
     intro p v
-    obtain ⟨_,_,e,h₁,h₂⟩ := estimate v i j
+    obtain ⟨_, _, e, h₁, h₂⟩ := estimate v i j
     rw [e]
     exact (v.nonarch ..).trans (max_le (h₁.trans (v.integral_le_one iz)) h₂)
-  · obtain ⟨_,_,e,h₁,h₂⟩ := estimate v i j
+  · obtain ⟨_, _, e, h₁, h₂⟩ := estimate v i j
     rw [e]
     exact (v.abs.add_le ..).trans (add_le_add h₁ h₂)
 

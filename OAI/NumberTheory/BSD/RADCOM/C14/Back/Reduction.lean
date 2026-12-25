@@ -83,10 +83,6 @@ theorem bline_add (s t) : v.bline (s+t) = v.bline s * v.bline t := by
 
 variable {D : W.C.Back.Ob}
 
-@[simp, wt] theorem bline_mul_neg_mul (s D) :
-    v.bline s * (v.bline (-s) * D) = D := by
-  rw [← mul_assoc, bline_mul_neg, one_mul]
-
 @[simp, wt] theorem bline_neg_mul_mul (s D) :
     v.bline (-s) * (v.bline s * D) = D := by
   rw [← mul_assoc, bline_neg_mul, one_mul]

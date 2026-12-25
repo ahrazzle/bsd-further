@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Arc
 import Mathlib.RingTheory.Nakayama
@@ -15,7 +16,6 @@ fixed Noetherian ring in the base.
 In particular the origin arc can be run in such a ring.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.SmallArc
 
@@ -25,8 +25,8 @@ variable {A : Type} [CommRing A] [IsLocalRing A]
 
 def ideal (g : A⟦X⟧) : Ideal A := Ideal.span (Set.range fun n => coeff n g)
 
-theorem regular {f g : A⟦X⟧} (hf : map (residue A) f ≠ 0) (hg : (ideal g).FG)
-    (e : f*g = 0) : g = 0 := by
+theorem regular {f g : A⟦X⟧} (hf : map (residue A) f ≠ 0) (hg : (ideal g).FG) (e : f * g = 0)
+    : g = 0 := by
   classical
   have hf' : ∃ n, IsUnit (coeff n f) := by
     by_contra! h
@@ -47,18 +47,19 @@ theorem regular {f g : A⟦X⟧} (hf : map (residue A) f ≠ 0) (hg : (ideal g).
     (jacobson_eq_maximalIdeal _ bot_ne_top).ge
   let J := maximalIdeal A * I
   refine Ideal.span_le.mpr ?_
-  rintro _ ⟨n,rfl⟩
+  rintro _ ⟨n, rfl⟩
   change coeff n g ∈ J
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rw [← J.unit_mul_mem_iff_mem hd]
-    have e := congrArg (coeff (d+n)) e
-    rw [coeff_mul, ← Finset.add_sum_erase _ _ (a := (d,n)) (by simp), map_zero,
-      add_eq_zero_iff_eq_neg] at e
+    have e := congrArg (coeff (d + n)) e
+    rw [coeff_mul, ← Finset.add_sum_erase _ _ (a := (d, n)) (by simp), map_zero,
+        add_eq_zero_iff_eq_neg]
+      at e
     rw [e]
     apply neg_mem
     apply Ideal.sum_mem
-    rintro ⟨i,j⟩ h
+    rintro ⟨i, j⟩ h
     simp [Prod.ext_iff] at h
     by_cases hi : i < d
     · have hi' : coeff i f ∈ maximalIdeal A := Nat.find_min hf' hi
@@ -83,9 +84,9 @@ def small : Subalgebra A A⟦X⟧ where
     rintro f g ⟨S, hs, hf⟩ ⟨T, ht, hg⟩
     refine ⟨S ⊔ T, hs.sup ht, fun n => ?_⟩
     rw [coeff_mul]
-    exact sum_mem fun i _ => mul_mem
-      ((show S ≤ S ⊔ T from le_sup_left) (hf i.1))
-      ((show T ≤ S ⊔ T from le_sup_right) (hg i.2))
+    exact sum_mem fun i _ =>
+      mul_mem ((show S ≤ S ⊔ T from le_sup_left) (hf i.1))
+        ((show T ≤ S ⊔ T from le_sup_right) (hg i.2))
   algebraMap_mem' a := by
     refine ⟨Algebra.adjoin R {a}, ?_, ?_⟩
     · exact fg_adj R A a
@@ -108,7 +109,7 @@ theorem small_fg [IsNoetherianRing R] (g : small R A) : (ideal g.val).FG := by
 
 theorem small_unit (f : small R A) (hu : IsUnit (constantCoeff f.val)) : IsUnit f := by
   obtain ⟨S, hs, hf⟩ := f.property
-  obtain ⟨a,e⟩ := isUnit_iff_exists_inv.mp hu
+  obtain ⟨a, e⟩ := isUnit_iff_exists_inv.mp hu
   let T := Algebra.adjoin R ({a} : Set A)
   let U := S ⊔ T
   have ha : a ∈ U := (show T ≤ U from le_sup_right) (Algebra.subset_adjoin rfl)
@@ -120,13 +121,13 @@ theorem small_unit (f : small R A) (hu : IsUnit (constantCoeff f.val)) : IsUnit 
     rfl
   have hgc : IsUnit (constantCoeff g) := by
     rw [← hg, ← coeff_zero_eq_constantCoeff, coeff_map, coeff_zero_eq_constantCoeff] at e
-    exact isUnit_iff_exists_inv.mpr ⟨⟨a,ha⟩, Subtype.ext e⟩
-  obtain ⟨h,hh⟩ := isUnit_iff_exists_inv.mp (isUnit_iff_constantCoeff.mpr hgc)
+    exact isUnit_iff_exists_inv.mpr ⟨⟨a, ha⟩, Subtype.ext e⟩
+  obtain ⟨h, hh⟩ := isUnit_iff_exists_inv.mp (isUnit_iff_constantCoeff.mpr hgc)
   have hm : map i h ∈ small R A := by
     refine ⟨U, hs.sup (fg_adj R A a), fun n => ?_⟩
     rw [coeff_map]
     exact (coeff n h).property
-  refine isUnit_iff_exists_inv.mpr ⟨⟨_,hm⟩, Subtype.ext ?_⟩
+  refine isUnit_iff_exists_inv.mpr ⟨⟨_, hm⟩, Subtype.ext ?_⟩
   change f.val * map i h = 1
   rw [← hg, ← map_mul, hh, map_one]
 
@@ -137,7 +138,7 @@ instance [IsLocalRing A] : IsLocalRing (small R A) := by
   intro h
   apply small_unit R
   change IsUnit (constantCoeff (1 - f.val))
-  rwa [map_sub,map_one]
+  rwa [map_sub, map_one]
 
 /-- Coefficient lift from a power series ring over R. -/
 def smallLift : R⟦X⟧ →+* small R A :=
@@ -149,35 +150,32 @@ def smallLift : R⟦X⟧ →+* small R A :=
 variable (A) [IsLocalRing A]
 
 def HasSmallArc (E : Curve) : Prop :=
-  ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (c : A →+* S)
-      (f : S →+* A⟦X⟧) (P : E.Proj S),
-    f.comp c = C ∧ IsLocalHom f ∧ P.map f = E.arc A ∧
-    ∀ s, map (residue A) (f s) ≠ 0 → IsRegular s
+  ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (c : A →+* S) (f : S →+* A⟦X⟧) (P : E.Proj S),
+    f.comp c = C ∧ IsLocalHom f ∧ P.map f = E.arc A ∧ ∀ s, map (residue A) (f s) ≠ 0 → IsRegular s
 
 include R in
 theorem hasSmallArc_of [IsNoetherianRing R] [IsLocalRing R] (E : Curve) : HasSmallArc A E := by
   let f := (small R A).val.toRingHom
   let c := algebraMap A (small R A)
-  refine ⟨small R A, inferInstance, inferInstance, c, f,
-    (E.arc R).map (smallLift R), ?_, ?_, ?_, ?_⟩
+  refine
+    ⟨small R A, inferInstance, inferInstance, c, f, (E.arc R).map (smallLift R), ?_, ?_, ?_, ?_⟩
   · exact algebraMap_eq
   · exact ⟨fun x hu => small_unit R x (hu.map constantCoeff)⟩
   · rw [Curve.Proj.map_map]
     exact E.map_map_arc (algebraMap R A)
   · intro s hs
-    have h (g : small R A) (e : s*g = 0) : g = 0 :=
+    have h (g : small R A) (e : s * g = 0) : g = 0 :=
       Subtype.ext (regular hs (small_fg R g) (congrArg Subtype.val e))
     exact isRegular_iff_eq_zero_of_mul.mpr ⟨h, fun x e => h x ((mul_comm _ _).trans e)⟩
 
-public theorem exists_small_arc (E : Curve) :
-    ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (c : A →+* S)
-      (f : S →+* A⟦X⟧) (P : E.Proj S),
-    f.comp c = C ∧ IsLocalHom f ∧ P.map f = E.arc A ∧
-    ∀ s, map (residue A) (f s) ≠ 0 → IsRegular s := by
+public theorem exists_small_arc (E : Curve)
+    : ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (c : A →+* S) (f : S →+* A⟦X⟧)
+        (P : E.Proj S),
+      f.comp c = C ∧ IsLocalHom f ∧ P.map f = E.arc A
+        ∧ ∀ s, map (residue A) (f s) ≠ 0 → IsRegular s := by
   let g := Int.castRingHom A
   let I := (maximalIdeal A).comap g
-  have h (x : I.primeCompl) : IsUnit (g x) :=
-    notMem_maximalIdeal.mp x.property
+  have h (x : I.primeCompl) : IsUnit (g x) := notMem_maximalIdeal.mp x.property
   let i : Localization.AtPrime I →+* A := IsLocalization.lift h
   let := i.toAlgebra
   exact hasSmallArc_of (Localization.AtPrime I) A E

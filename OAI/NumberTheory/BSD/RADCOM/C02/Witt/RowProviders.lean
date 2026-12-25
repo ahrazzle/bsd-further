@@ -1,16 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Equations
-
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
 
 open OAI.NumberTheory.RankCircuits Length
 
-public theorem rowAPI : RowAPI where
+public instance rowAPI : RowAPI where
   mk_sized := Rows.sized
   ker_anti r _ _ h := r.ker_anti h
   ker_of_nonpos r _ h := r.ker_nonpos h
@@ -21,7 +20,6 @@ public theorem rowAPI : RowAPI where
   len_anti := fun h => (Rows.sized _).colength_le h
   len_cons := Rows.len_cons
   len_append := Rows.len_append
-  len_comp_le := Rows.len_comp_le
   len_comp_equiv l f := l.len_comp_surj _ f.surjective
   len_prod := Rows.len_prod
   ker_full_le := Rows.full_le
@@ -34,8 +32,8 @@ public theorem rowAPI : RowAPI where
 namespace Transfer
 
 universe u
-variable {p : Nat.Primes}
-  {B : Type u} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
+variable
+  {p : Nat.Primes} {B : Type u} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
   {ι J : Type} [Fintype ι] [Fintype J]
   {k l : ℕ} {a b : ℝ}
 
@@ -50,8 +48,7 @@ lemma test_single [DecidableEq ι] (v : ι → Ainf p) (i : ι) :
   change (∑ j, (Pi.single i 1 : ι → Ainf p) j * v j) = _
   simp [Pi.single_apply]
 
-def eval (v : ι → Ainf p) (z : ι → W p B) : W p B :=
-  ∑ i, z i * W.scalar B (v i)
+def eval (v : ι → Ainf p) (z : ι → W p B) : W p B := ∑ i, z i * W.scalar B (v i)
 
 lemma eval_self (v z : ι → Ainf p) : eval v z = test v z := by
   simp only [eval, W.scalar_self]; rfl
@@ -103,7 +100,7 @@ lemma eval_smul (v : ι → Ainf p) (r : Ainf p) (y : ι → W p B) :
   exact Finset.sum_congr rfl (fun _ _ => mul_left_comm ..)
 
 def up (K : ℕ) (A : ℝ) (k : ℕ) (a : ℝ) (v : ι → Ainf p) : ι → Ainf p :=
-  ((p.val : Ainf p) ^ (K-k) * theta p (A-a)) • v
+  ((p.val : Ainf p) ^ (K - k) * theta p (A - a)) • v
 
 lemma up_iff (ha : Attain p a) (hb : Attain p b) (hab : a ≤ b) (hkl : k ≤ l)
     {v : ι → Ainf p} {y : ι → W p B} :
@@ -196,8 +193,7 @@ lemma reduced (l : Rows p D) (r : Row p D) (a : ℝ) :
 
 end Transfer
 
-public theorem transferAPI : TransferAPI where
-  force := Transfer.force
+public instance transferAPI : TransferAPI where
   one_digit l x y h r a := Transfer.force l x y h r _ (Transfer.reduced l r a)
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

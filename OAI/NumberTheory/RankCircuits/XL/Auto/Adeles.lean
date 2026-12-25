@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Local
@@ -14,7 +15,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -27,8 +27,7 @@ def integral (q : Primes) : Subgroup (Gq q) := (kin q).range
 lemma isOpen_integral (q : Primes) : IsOpen (integral q : Set (Gq q)) :=
   (isOpenEmbedding_kin q).isOpen_range
 
-abbrev Restricted :=
-  RestrictedProduct Gq (fun q => integral q) cofinite
+abbrev Restricted := RestrictedProduct Gq (fun q => integral q) cofinite
 
 /-- Restricted product of local GL₂'s, with respect to standard maximal compact. -/
 def GA := Restricted
@@ -41,10 +40,8 @@ instance : IsTopologicalGroup GA := by
   have : Fact (∀ q, IsOpen (integral q : Set (Gq q))) := ⟨isOpen_integral⟩
   exact inferInstanceAs (IsTopologicalGroup Restricted)
 
-
 /-- Component map. -/
-def evG (q : Primes) : GA →* Gq q :=
-  RestrictedProduct.evalMonoidHom (B := integral) Gq q
+def evG (q : Primes) : GA →* Gq q := RestrictedProduct.evalMonoidHom (B := integral) Gq q
 
 lemma continuous_evG (q : Primes) : Continuous (evG q) :=
   RestrictedProduct.continuous_eval _
@@ -56,14 +53,14 @@ lemma GA.eventually_integral (x : GA) :
     ∀ᶠ q in cofinite, evG q x ∈ integral q :=
   x.2
 
-def GA.of (f : ∀ q, Gq q) (h : ∀ᶠ q in cofinite, f q ∈ integral q) : GA := ⟨f,h⟩
+def GA.of (f : ∀ q, Gq q) (h : ∀ᶠ q in cofinite, f q ∈ integral q) : GA := ⟨f, h⟩
 
 @[simp] lemma evG_of (f : ∀ q, Gq q) (h) (q) :
     evG q (GA.of f h) = f q := rfl
 
 /-- Embedding of compact matrices. -/
 def ig : KA →* GA where
-  toFun k := GA.of (fun q => kin q (k q)) (Eventually.of_forall fun _ => ⟨_,rfl⟩)
+  toFun k := GA.of (fun q => kin q (k q)) (Eventually.of_forall fun _ => ⟨_, rfl⟩)
   map_one' := GA.ext fun q => map_one (kin q)
   map_mul' x y := GA.ext fun q => map_mul (kin q) (x q) (y q)
 
@@ -91,7 +88,7 @@ lemma mem_range_ig (g : GA) :
 
 instance : LocallyCompactSpace GA :=
   (isCompact_range continuous_ig).locallyCompactSpace_of_mem_nhds_of_group
-    (isOpenEmbedding_ig.isOpen_range.mem_nhds ⟨1,map_one _⟩)
+    (isOpenEmbedding_ig.isOpen_range.mem_nhds ⟨1, map_one _⟩)
 
 /-! ## One-place embeddings -/
 
@@ -127,8 +124,7 @@ def hereG (q : Primes) : Gq q →* GA where
   Pi.mulSingle_eq_of_ne (M := Gq) h _
 
 /-- Embedding of the local compact group. -/
-def hereK (q : Primes) : Kq q →* GA :=
-  (hereG q).comp (kin q)
+def hereK (q : Primes) : Kq q →* GA := (hereG q).comp (kin q)
 
 @[simp] lemma hereG_kin (q : Primes) (k : Kq q) :
     hereG q (kin q k) = hereK q k := rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Exterior.Sections
@@ -62,7 +63,8 @@ theorem deck_add (hl : pr l = 0) (hm : pr m = 0) (a) :
     rw [add_comm, eps_add hm hl, phase_swap]
   rw [h]
   change _ = _
-  mon_eq
+  simp only [mul_zpow, _root_.inv_zpow]
+  field_simp
 
 theorem deck_comm (sym : D.IsSymm) (hl : pr l = 0) (hm : pr m = 0) (a b) :
     deck D a l (deck D b m f) = deck D b m (deck D a l f) := by
@@ -102,7 +104,8 @@ theorem Loose.strict (hf : Loose T n D z f) (hn : n ≠ 0)
       simp only [cut, mult, deck_apply, tens_add_right, pair_add_right, pair_tens,
         expand_bichar, add_assoc]
       rw [phase_swap t l]
-      mon_eq
+      simp only [mul_zpow, _root_.inv_zpow]
+      field_simp
     _ = _ := by rw [fixed a l hl]
 
 theorem Loose.shift (hf : Loose T n D z f) (sym : D.IsSymm) (a) (hl : pr l = 0) :
@@ -115,6 +118,7 @@ theorem Loose.shift (hf : Loose T n D z f) (sym : D.IsSymm) (a) (hl : pr l = 0) 
   rw [show ∀ u v : Z, u - (u + v) = -v from fun _ _ => by abel]
   simp only [cut, deck_apply, pair_add_right, pair_tens, expand_bichar]
   rw [swap b a D sym, phase_swap t l, add_right_comm]
-  mon_eq
+  simp only [mul_zpow, _root_.inv_zpow, ← _root_.zpow_mul, mul_comm (n : ℤ)]
+  field_simp
 
 end OAI.NumberTheory.RankCircuits.Spectral.Exterior

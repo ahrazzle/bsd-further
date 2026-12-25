@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Cleave
 
@@ -29,7 +30,7 @@ private lemma shade_upper (x : ℝ) (g) : shade (upper x * g) = shade g := by
   rw [shade, shade, val, val]
   simp
 
-def gleam (z : ℂ) := Complex.exp (2*Real.pi*Complex.I*z)
+def gleam (z : ℂ) := Complex.exp (2 * Real.pi * Complex.I * z)
 
 def key (F : ℍ → ℂ) (n : ℕ) := (qExpansion 1 F).coeff n
 

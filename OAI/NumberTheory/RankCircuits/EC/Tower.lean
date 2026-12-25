@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Inertia
 
@@ -10,18 +11,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.EC.Base
 
-def inflate (E : Base) (D : ℕ) (h : E.C ≤ D) : Base :=
-  { E with
-    C := D
-    C_large := E.C_large.trans h
-    C_dom := E.C_dom.trans h
-    bad_le := fun p hp => (E.bad_le p hp).trans h
-    dense := fun v =>
-      let ⟨P,hp,d⟩ := E.dense v
-      ⟨P,hp,d.trans (by exact_mod_cast h)⟩
-    sep := fun p hp g P ne ht =>
-      (one_div_le_one_div_of_le (by exact_mod_cast E.C_pos)
-        (by exact_mod_cast h)).trans (E.sep p hp g P ne ht) }
+def inflate (E : Base) (D : ℕ) (h : E.C ≤ D) : Base := {
+  E with
+  C := D
+  C_large := E.C_large.trans h
+  C_dom := E.C_dom.trans h
+  bad_le := fun p hp => (E.bad_le p hp).trans h
+  dense := fun v =>
+    let ⟨P, hp, d⟩ := E.dense v
+    ⟨P,hp,d.trans (by exact_mod_cast h)⟩ }
 
 namespace Tune
 
@@ -49,7 +47,6 @@ lemma adequate_exists :
     unr := ?_
     degree := ?_
     roots := ?_
-    root := E.in_field .root
     x := fun _ hp => E.in_field (.x _ (lev hp))
     y := fun _ hp => E.in_field (.y _ (lev hp))
     sigma := ?_
@@ -78,10 +75,10 @@ lemma adequate_exists :
     · rw [← E.T.lead_of_ne ne]; exact E.in_field (.lead _ (lev hz))
 
 lemma exists_env :
-    ∃ F : Env, F.a = E.a ∧ F.b = E.b ∧ F.r = E.r ∧ F.rad = E.rad := by
+    ∃ F : Env, F.a = E.a ∧ F.b = E.b ∧ F.r = E.r := by
   obtain ⟨D,h,fields⟩ := T.adequate_exists
   choose sub adequate using fields
-  exact ⟨⟨E.inflate D h,sub,fun k _ => adequate k⟩,rfl,rfl,rfl,rfl⟩
+  exact ⟨⟨E.inflate D h,sub,fun k _ => adequate k⟩,rfl,rfl,rfl⟩
 
 end Tune
 end OAI.NumberTheory.RankCircuits.EC.Base

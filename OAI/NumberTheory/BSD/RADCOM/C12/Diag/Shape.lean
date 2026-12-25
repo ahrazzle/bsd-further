@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.AmpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 
 /-!
 # Frames and stacks for packs
@@ -46,8 +47,10 @@ structure Sliced (P : Pack F L) (s : D.G.Slice) (Q : Pack F L) : Prop where
   valid : s.Valid
   tight : ∃ R : Pack F L, R.Tight P s.i ∧ R.Tight Q s.p
 
-/-- Use on SliceOK; has target `D.shapes.slice P.tgt s`
-and preserves NL. -/
+/--
+Use on SliceOK; has target `D.shapes.slice P.tgt s`
+and preserves NL.
+-/
 def slice (P : Pack F L) (s : D.G.Slice) : Pack F L :=
   Classical.epsilon fun Q => P.Sliced s Q ∧ (P.NL → Q.NL)
 
@@ -73,13 +76,14 @@ structure Stable (t : D.G.Stack J) (P : J → Pack F L) (Q : Pack F L) : Prop wh
   inc (j) : (P j).Graph Q (t.inc j)
   pr (j) : Q.Graph (P j) (t.pr j)
 
-/-- Use when bases equal stack parts; has target
-`D.total t (fun j => (P j).tgt)` and preserves NL. -/
+/--
+Use when bases equal stack parts; has target
+`D.total t (fun j => (P j).tgt)` and preserves NL.
+-/
 def total (t : D.G.Stack J) (P : J → Pack F L) : Pack F L :=
   Classical.epsilon fun Q => Stable t P Q ∧ ((∀ j, (P j).NL) → Q.NL)
 
-abbrev amp {X : D.G.Ob} (p : X.Col) (P : Pack F L) : Pack F L :=
-  total p.stack (fun _ => P)
+abbrev amp {X : D.G.Ob} (p : X.Col) (P : Pack F L) : Pack F L := total p.stack (fun _ => P)
 
 lemma Stable.stable {t : D.G.Stack J} {P : J → Pack F L} {Q} (h : Stable t P Q) :
     D.Stable t (fun j => (P j).tgt) Q.tgt where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
@@ -9,13 +10,12 @@ public import OAI.NumberTheory.RankCircuits.Bose.Motion
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open WireGeometry
-variable {S T K : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-  {U : Finset T → ℝ}
-
+variable {S T K : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} {U : Finset T → ℝ}
 
 /-- A price extension and a fraction. -/
 structure Window (p : Price W v) (t : ℝ) (T : Type) where
@@ -47,22 +47,18 @@ structure Truck (A : Type) where
   ls : lay.IsScore l
   rs : lay.IsScore r
   ms : lay.IsScore m
-  bound (x) : m x ≤ (1-t)*l x + t*r x
+  bound (x) : m x ≤ (1 - t) * l x + t * r x
 
 variable {w}
 
 abbrev send (f : S → T) (d : Device S A) : Device T A :=
-  ⟨d.X,d.loc.map f,d.w,d.isScore.map _,d.val⟩
+  ⟨d.X, d.loc.map f, d.w, d.isScore.map _, d.val⟩
 
-abbrev Truck.L (d : Truck w A) : Device S A :=
-  ⟨d.X,d.lay.map Lane.left,d.l,d.ls.map _,d.val⟩
+abbrev Truck.L (d : Truck w A) : Device S A := ⟨d.X, d.lay.map Lane.left, d.l, d.ls.map _, d.val⟩
 
-abbrev Truck.R (d : Truck w A) : Device S A :=
-  ⟨d.X,d.lay.map Lane.right,d.r,d.rs.map _,d.val⟩
+abbrev Truck.R (d : Truck w A) : Device S A := ⟨d.X, d.lay.map Lane.right, d.r, d.rs.map _, d.val⟩
 
-abbrev Truck.M (d : Truck w A) : Device T A :=
-  ⟨d.X,d.lay.map Lane.mid,d.m,d.ms.map _,d.val⟩
-
+abbrev Truck.M (d : Truck w A) : Device T A := ⟨d.X, d.lay.map Lane.mid, d.m, d.ms.map _, d.val⟩
 
 abbrev Truck.prod [Mul A] (d e : Truck w A) : Truck w A where
   X := d.X × e.X
@@ -76,17 +72,19 @@ abbrev Truck.prod [Mul A] (d e : Truck w A) : Truck w A where
   rs := d.rs.prod e.rs
   ms := d.ms.prod e.ms
   bound x := by
-    rw [mul_add,mul_add,add_add_add_comm]
+    rw [mul_add, mul_add, add_add_add_comm]
     exact add_le_add (d.bound _) (e.bound _)
 
 variable [CommRing A] [Algebra K A]
 
-/-- Assets coupled for a convexity estimate by a truck; middle owed via
-the extension. -/
+/--
+Assets coupled for a convexity estimate by a truck; middle owed via
+the extension.
+-/
 def Convoy (w : Window p t T) (x y z : Asset (sectorMarket p) A) (fee : ℝ) : Prop :=
-  ∃ (d : Truck w A) (b : Device S A), b.loc.supp.Finite ∧
-    x = mint _ d.L ∧ y = mint _ d.R ∧ z = mint _ b ∧
-    mint (sectorMarket w.q) (send w.inc b) ≤ mint _ d.M + coin fee
+  ∃ (d : Truck w A) (b : Device S A),
+    b.loc.supp.Finite ∧ x = mint _ d.L ∧ y = mint _ d.R ∧ z = mint _ b
+      ∧ mint (sectorMarket w.q) (send w.inc b) ≤ mint _ d.M + coin fee
 
 variable {x y z : Asset (sectorMarket p) A} {c : ℝ}
 
@@ -96,7 +94,6 @@ lemma Convoy.issue [CommRing B] [Algebra K B] (h : Convoy w x y z c) (f : A →�
   refine ⟨{d with val := f ∘ d.val}, b.map f,g,
     issue_mint ..,issue_mint ..,issue_mint ..,?_⟩
   simpa using! (Aero.issue f).monotone' h
-
 
 omit [CommRing A] [Algebra K A] in
 lemma dev_congr {X : Type} {l l' : Layout S X} (he : l = l') {w : X → ℝ} {h h'} {f : X → A} :
@@ -121,7 +118,6 @@ lemma Convoy.weaken (h : Convoy w x y z c) {e} (he : c ≤ e) : Convoy w x y z e
   let ⟨d,b,g,l,r,m,h⟩ := h
   ⟨d,b,g,l,r,m,h.trans (add_le_add le_rfl (coin_mono he))⟩
 
-
 lemma Convoy.charge_le (h : Convoy w x y z c) (f : A →ₗ[K] K) :
     charge f z ≤ ↑(1-t)*charge f x + t*charge f y + c := by
   obtain ⟨d,b,g,rfl,rfl,rfl,h⟩ := h
@@ -142,7 +138,6 @@ lemma Convoy.charge_le (h : Convoy w x y z c) (f : A →ₗ[K] K) :
   rw [e _ _ d.ls,e _ _ d.rs] at hh
   exact hh
 
-
 lemma Convoy.le (h : Convoy w x y z c) (f : A →ₗ[K] K)
     {a b : ℝ} (ha : charge f x ≤ a) (hb : charge f y ≤ b) :
     charge f z ≤ ↑((1-t)*a + t*b + c) := by
@@ -151,7 +146,6 @@ lemma Convoy.le (h : Convoy w x y z c) (f : A →ₗ[K] K)
   exact add_le_add (add_le_add
     (mul_le_mul_of_nonneg_left ha (EReal.coe_nonneg.mpr (sub_nonneg.mpr w.frac.2)))
     (mul_le_mul_of_nonneg_left hb (EReal.coe_nonneg.mpr w.frac.1))) le_rfl
-
 
 private lemma layunit {l l' : Layout S Unit} : l = l' := by
   ext; constructor <;> exact fun _ => Layout.refl ..
@@ -171,7 +165,6 @@ lemma convoy_coin (a b c : ℝ) :
   change coin c ≤ coin d + coin (A:=A) (P:=sectorMarket w.q) (c-d)
   rw [← map_add,add_sub_cancel]
 
-
 lemma convoy_coin_refl (a : ℝ) : Convoy w (coin (A:=A) a) (coin a) (coin a) 0 :=
   (convoy_coin a a a).weaken (le_of_eq (by ring))
 
@@ -190,9 +183,7 @@ lemma convoy_sum {I : Type*} {s : Finset I} {f g k : I → Asset (sectorMarket p
     rw [Finset.forall_mem_insert] at h
     simpa [hi] using h.1.plus (ih h.2)
 
-
-def Window.Paths (w : Window p t T) (l r m : S) :=
-  Between w.q.d (w.inc l) (w.inc r) (w.inc m) t
+def Window.Paths (w : Window p t T) (l r m : S) := Between w.q.d (w.inc l) (w.inc r) (w.inc m) t
 
 lemma Window.paths_refl (w : Window p t T) (s : S) : w.Paths s s s := by
   simp [Paths, Between]
@@ -220,7 +211,6 @@ lemma convoy_port (z : A) {l r m : Pair S} (hs : w.Paths l.site r.site m.site)
 lemma convoy_port_refl (z : A) (u : Pair S) :
     Convoy w (port p u z) (port p u z) (port p u z) 0 :=
   convoy_port z (w.paths_refl _) (le_of_eq (by ring))
-
 
 lemma convoy_stamp {α B : Type} [Finite α] [Nonempty α]
     (s : Lane w) (f : α → B) (m : S) :

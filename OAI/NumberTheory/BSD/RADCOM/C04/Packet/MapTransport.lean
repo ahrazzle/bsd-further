@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Reflect
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Basic
-import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PPCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.FanTools
@@ -77,8 +76,6 @@ namespace PacketRF
 mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Core OAI.NumberTheory.BSD.RADCOM.PacketRF.core_iff
 mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Laws OAI.NumberTheory.BSD.RADCOM.PacketRF.laws_iff
 mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Basic OAI.NumberTheory.BSD.RADCOM.PacketRF.basic_iff
-mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.MarkedOn OAI.NumberTheory.BSD.RADCOM.PacketRF.markedOn_iff
-mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Iso OAI.NumberTheory.BSD.RADCOM.PacketRF.iso_iff
 
 variable [RFTransport] {W U : Coh} {P : GoodSet} {E : Curve}
     {s : Finset ℕ} {A : HMat ℕ} {v : QRow ℕ} {c : ℝ}
@@ -110,19 +107,6 @@ lemma Typed.map_spec (h : q.Typed s) (a : (WallDom.rat s).Valid A) (hv : PacketR
     (q.map F).spec p d A B w v g b = F.c.cut (q.spec p d A B w v g b) := by
   rw [spec, map_S]
   exact ((F.place p).spec hd ⟨q.bundle_S .., h.le a hv ..⟩).symm
-
-lemma iso_map_iff {q' : PacketRF W P E} {f : HMat ℕ → (W.R P).Arr}
-    (t : q.Typed s) (t' : q'.Typed s)
-    (hf : ∀ ⦃A⦄, (WallDom.rat s).Valid A → f A :ₒ q.X A ⟶ q'.X A) :
-    (q.map F).Iso s (q'.map F) (fun A => (F.rf P).arr (f A)) ↔ q.Iso s q' f := by
-  have dc := WallDom.axes_closed s false
-  rw [iso_iff, iso_iff]
-  apply and_congr
-  · exact ⟨WallRep.iso_of_map _ dc t.wall t'.wall hf, fun i => i.map _ dc t.wall t'.wall⟩
-  iterate 8 apply forall_congr'; intro
-  rename_i a hv _ _ _ _
-  rw [F.arr_gv_rf]
-  exact pp_map_eq_iff _ ((W.gv ..).arr_on (hf a)) (t.le a hv ..) (t'.le a hv ..)
 
 end Raw
 
@@ -180,24 +164,6 @@ lemma basic_map_iff (t : q.Typed s) : (q.map F).Basic s c ↔ q.Basic s c := by
   exact F.reg_iff (t.le a hv ..)
 
 end Qualitative
-
-variable [W.Coords] [U.Coords] [W.RRegular P] [U.RRegular P]
-
-lemma mark_map_iff (F : W.Strong U) [F.Coords] {q : PacketRF W P E}
-    {T : Tower} [T.BasicLaws] {m : MarkMap T (W.R P)} {G D}
-    (gc : (WallDom.rat s).MarkClosed G) (t : q.Typed s) (mt : q.MarkTyped (.rat s) G m) :
-    (q.map F).MarkedOn s G D (m.map (F.rf P)) ↔ q.MarkedOn s G D m := by
-  have dc := WallDom.axes_closed s false
-  rw [markedOn_iff, markedOn_iff]
-  refine and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))
-  · exact ⟨WallRep.markLaws_of_map _ dc gc t.wall mt, fun l => l.map _ dc gc t.wall⟩
-  · exact ⟨WallRep.markCover_of_map _ gc mt, fun c => c.map _⟩
-  · exact ⟨WallRep.markLinear_of_map _ gc.zero mt, fun l => l.map _⟩
-  · iterate 13 apply forall_congr'; intro
-    rename_i a hg hf hv _ _ _ _ _
-    rw [MarkMap.map_apply, F.arr_gv_rf]
-    exact pp_map_le_iff _ ((W.gv ..).arr_on (mt.on a hg hf))
-      (t.le a hv ..) (t.le (gc.valid a hg) hv ..)
 
 end PacketRF
 end OAI.NumberTheory.BSD.RADCOM

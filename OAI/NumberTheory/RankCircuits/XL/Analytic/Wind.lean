@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Frost
@@ -151,7 +152,6 @@ lemma air_tendsto (t : ℚ_[q]) :
   simp_rw [e]
   simpa [localAir, Function.comp_def] using
     (((continuous_hereG q).comp GL2.continuous_upper).tendsto 0).comp (q_contract t)
-
 
 lemma line_u (r : ℚ) : Line (QG.upper r)⁻¹ 1 (-r) := by
   have e : QG.upper (-r) = (QG.upper r)⁻¹ := QG.ext (GL2.upper_neg r)

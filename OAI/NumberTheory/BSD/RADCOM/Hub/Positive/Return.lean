@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Signature
 import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Scale
@@ -155,9 +156,9 @@ lemma saturated (hc : L.cost ≤ μ) (hd : T.Consistent D)
 public theorem positiveLemma : PositiveLemma.{u} where
   exists_sat {L} T {X} _ {D} hd μ := by
     let k := max (max L.cost #X) (max ℵ₀ μ)
-    obtain ⟨Y,⟨S⟩⟩ := Scale.exists_scale (μ := k) <| le_max_of_le_right (le_max_left ..)
+    obtain ⟨Y, ⟨S⟩⟩ := Scale.exists_scale (μ := k) <| le_max_of_le_right (le_max_left ..)
     have hc : L.cost ≤ k := le_max_of_le_left (le_max_left ..)
-    obtain ⟨E,f,hf,hE,hr⟩ := extend_rich S (le_max_of_le_left (le_max_right ..)) hd hc
-    exact ⟨Y,E,f,saturated S hc hE hr (le_max_of_le_right (le_max_right ..)),hf⟩
+    obtain ⟨E, f, hf, hE, hr⟩ := extend_rich S (le_max_of_le_left (le_max_right ..)) hd hc
+    exact ⟨Y, E, f, saturated S hc hE hr (le_max_of_le_right (le_max_right ..)), hf⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Positive.Theory

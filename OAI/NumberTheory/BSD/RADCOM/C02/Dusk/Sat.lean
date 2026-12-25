@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Store
 
@@ -10,17 +11,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits
 open scoped Classical
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
-
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 
 open Filter Polynomial
 
 variable (u : Store S p A)
 
-/-- Saturation: a family of faithful finite-split extensions, with
+/--
+Saturation: a family of faithful finite-split extensions, with
 a filter and an algebra of signals over samples. Any free mask on
-a signal can be opened across the samples. -/
+a signal can be opened across the samples.
+-/
 structure Sat where
   ι : Type 1
   lim : Filter ι
@@ -34,8 +35,8 @@ structure Sat where
   get : ∀ i, R →ₐ[Cp p] (v i).B
   of : u.B →ₐ[Cp p] R
   get_of : ∀ i x, get i (of x) = push i x
-  solve {t : Tool S.Site} {x : R} (h : ∀ᶠ i in lim, Free (mask p t (get i x)) (v i).r) :
-    ∃ y : R, ∀ᶠ i in lim, Free (pieces p t (get i y) (get i (x-y))) (v i).r
+  solve {t : Tool S.Site} {x : R} (h : ∀ᶠ i in lim, Free (mask p t (get i x)) (v i).r)
+    : ∃ y : R, ∀ᶠ i in lim, Free (pieces p t (get i y) (get i (x-y))) (v i).r
 
 namespace Sat
 attribute [instance] live ring alg
@@ -60,7 +61,6 @@ def depth : Term u → ℕ
   | .add x y | .mul x y => max (depth x) (depth y)
   | .left _ x => depth x + 1
 
-
 variable (u) in
 structure Point where
   v : Store S p A
@@ -74,16 +74,16 @@ def eval : Term u → i.v.B
   | .lit x => i.push x
   | .add x y => eval x + eval y
   | .mul x y => eval x * eval y
-  | .left t x => i.val (t,x)
+  | .left t x => i.val (t, x)
 
 def Meets (j : Job u) :=
-  Free (mask p j.1 (eval i j.2)) i.v.r →
-  Free (pieces p j.1 (i.val j) (eval i j.2 - i.val j)) i.v.r
+  Free (mask p j.1 (eval i j.2)) i.v.r → Free (pieces p j.1 (i.val j) (eval i j.2 - i.val j)) i.v.r
 
 section
 variable (j : Job u) (h : Free (mask p j.1 (eval i j.2)) i.v.r)
 
-@[simps] abbrev grow (h : Free (mask p j.1 (eval i j.2)) i.v.r) : Point u where
+@[simps]
+abbrev grow (h : Free (mask p j.1 (eval i j.2)) i.v.r) : Point u where
   v := i.v.split j.1 (eval i j.2)
   push := CAlgHom.comp i.push
   path := i.path.trans (.split h)
@@ -100,7 +100,6 @@ lemma eval_grow (x : Term u) (hx : depth x ≤ depth j.2) :
     rw [eval, eval, grow_val, ite_eq_right]
     rintro rfl
     exact (Nat.not_succ_le_self (depth x)) hx
-
 
 lemma meets_new : Meets (grow i j h) j := by
   intro _
@@ -146,8 +145,8 @@ lemma meets_eventually (j : Job u) : ∀ᶠ i in all u, Meets i j := by
 
 def signals : Subalgebra (Cp p) (∀ i : Point u, i.v.B) where
   carrier := Set.range fun x => (fun i => eval i x)
-  add_mem' := by rintro _ _ ⟨x,rfl⟩ ⟨y,rfl⟩; exact ⟨.add x y, rfl⟩
-  mul_mem' := by rintro _ _ ⟨x,rfl⟩ ⟨y,rfl⟩; exact ⟨.mul x y, rfl⟩
+  add_mem' := by rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨.add x y, rfl⟩
+  mul_mem' := by rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨.mul x y, rfl⟩
   algebraMap_mem' c := ⟨.lit (algebraMap _ _ c), funext fun i => i.push.commutes _⟩
 
 def create : Sat u where
@@ -161,9 +160,8 @@ def create : Sat u where
   get i := (Pi.evalAlgHom _ _ i).comp (signals u).val
   of := (AlgHom.pi Point.push).codRestrict (signals u) (fun x => ⟨.lit x, rfl⟩)
   get_of _ _ := rfl
-
   solve := by
-    rintro t ⟨_,x,rfl⟩ h
+    rintro t ⟨_, x, rfl⟩ h
     refine ⟨⟨_, .left t x, rfl⟩, ?_⟩
     filter_upwards [meets_eventually u (t,x), h] with i hi he
     exact hi he
@@ -180,8 +178,7 @@ def val := s.of.comp u.val
   rw [val, AlgHom.comp_apply, get_of]; exact (s.path i).extd.val_apply _
 
 /-- Tap entailment in saturation. -/
-def Tapped (l : Line S.Site) (x : s.R) :=
-  ∀ᶠ i in s.lim, Free (tap p l (s.get i x)) (s.v i).r
+def Tapped (l : Line S.Site) (x : s.R) := ∀ᶠ i in s.lim, Free (tap p l (s.get i x)) (s.v i).r
 
 lemma tapped_of_iff (l : Line S.Site) (x : u.B) :
     s.Tapped l (s.of x) ↔ Free (tap p l x) u.r := by
@@ -194,7 +191,6 @@ lemma tapped_const (l : Line S.Site) (c : Cp p)
     (h : ∀ᶠ n in atTop, ‖c‖ ≤ Real.exp (-(l n).score)) :
     s.Tapped l (algebraMap _ _ c) := by
   simp [Tapped, tap_const l c h, free_zero]
-
 
 namespace Tapped
 variable {s} {l m : Line S.Site} {x y : s.R}
@@ -221,7 +217,6 @@ lemma mul {sites : ℕ → S.Site} {a b : ℕ → ℝ}
     s.Tapped (fun n => ⟨sites n,a n + b n⟩) (x*y) := by
   simp only [Tapped, map_mul]
   exact (hx.and hy).mono fun i h => (h.1.add h.2).weaken (tap_mul ..)
-
 
 lemma flat_mul {c : S.Site} {a b} (hx : s.Tapped (flat c a) x) (hy : s.Tapped (flat c b) y) :
     s.Tapped (flat c (a+b)) (x*y) :=

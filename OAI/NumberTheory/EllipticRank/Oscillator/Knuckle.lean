@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Iso
 public import OAI.NumberTheory.RankCircuits.Lens.Projector
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Lens.Projector
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX.Hom
 open NSA Growth Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {X Y : C.Obj}
   (p : X.End)

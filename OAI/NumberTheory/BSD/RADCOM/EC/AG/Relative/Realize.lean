@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Vector
@@ -12,7 +13,6 @@ a bundle together with an isomorphism of families.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -32,12 +32,10 @@ open Function Mat
 variable {M : LinFam Y} (h : Vector M m)
 variable {D : ι → Type} [∀ i, CommRing (D i)] [∀ i, IsLocalRing (D i)]
 
-def coord [IsLocalRing R] (q : FiberPt Y R) : M q ≃ₗ[R] Matrix m Unit R :=
-  (h.free q).some
+def coord [IsLocalRing R] (q : FiberPt Y R) : M q ≃ₗ[R] Matrix m Unit R := (h.free q).some
 
 /-- Coordinates after base change to a local ring. -/
-def value [IsLocalRing S] (q : FiberPt Y R) (f : R →+* S) :
-    M q →ₛₗ[f] Matrix m Unit S :=
+def value [IsLocalRing S] (q : FiberPt Y R) (f : R →+* S) : M q →ₛₗ[f] Matrix m Unit S :=
   (h.coord (q.map f)).toLinearMap.comp (M.map q f)
 
 lemma value_bc [IsLocalRing S] (q : FiberPt Y R) (f : R →+* S) : IsBC (h.value q f) :=
@@ -57,17 +55,21 @@ variable (q : FiberPt Y (∀ i, D i))
 /-- Coordinates over a product. -/
 def valuePi : M q →ₗ[∀ i, D i] Matrix m Unit (∀ i, D i) where
   toFun z := Matrix.of fun j k i => h.value q (Pi.evalRingHom D i) z j k
-  map_add' z w := Matrix.ext fun j k => funext fun i =>
-    Matrix.ext_iff.mpr (_root_.map_add (h.value q (Pi.evalRingHom D i)) z w) j k
-  map_smul' a z := Matrix.ext fun j k => funext fun i =>
-    Matrix.ext_iff.mpr (map_smulₛₗ (h.value q (Pi.evalRingHom D i)) a z) j k
+  map_add' z w :=
+    Matrix.ext fun j k =>
+      funext fun i => Matrix.ext_iff.mpr (_root_.map_add (h.value q (Pi.evalRingHom D i)) z w) j k
+  map_smul' a z :=
+    Matrix.ext fun j k =>
+      funext fun i => Matrix.ext_iff.mpr (map_smulₛₗ (h.value q (Pi.evalRingHom D i)) a z) j k
 
 def coordPi : M q ≃ₗ[∀ i, D i] Matrix m Unit (∀ i, D i) :=
   .ofBijective (h.valuePi q) <| by
-    let e : (∀ i, Matrix m Unit (D i)) ≃ Matrix m Unit (∀ i, D i) :=
-      ⟨fun v => Matrix.of fun j k i => v i j k,
-       fun M i => M.map (Pi.evalRingHom D i),
-       fun _ => rfl, fun _ => rfl⟩
+    let e : (∀ i, Matrix m Unit (D i)) ≃ Matrix m Unit (∀ i, D i) := ⟨
+      fun v => Matrix.of fun j k i => v i j k,
+      fun M i => M.map (Pi.evalRingHom D i),
+      fun _ => rfl,
+      fun _ => rfl
+    ⟩
     let := h.finite q
     let := h.proj q
     exact e.bijective.comp (IsBC.bijective_of_pi _ (fun _ => h.value_bc q _))
@@ -130,8 +132,7 @@ def bundle : Bundle Y m where
   unit _ := h.act_unit ..
   proj _ i _ := h.act_proj _ i
   comp {ι κ R S T} f g x := by
-    let a : Matrix m m (∀ j, S j) :=
-      Matrix.of fun k l j => h.act (.grid x) (f j).toRingHom k l
+    let a : Matrix m m (∀ j, S j) := Matrix.of fun k l j => h.act (.grid x) (f j).toRingHom k l
     have e := h.act_comp (.grid x) (AlgHom.pi f).toRingHom g.toRingHom a (fun _ => rfl)
     rw [FiberPt.grid_map_pi] at e
     exact e
@@ -140,8 +141,7 @@ section
 
 variable (q : FiberPt Y R)
 
-def render (z : M q) : Matrix m Unit (pt R).Fn :=
-  Mat.fn fun {S} _ => h.value q (algebraMap R S) z
+def render (z : M q) : Matrix m Unit (pt R).Fn := Mat.fn fun {S} _ => h.value q (algebraMap R S) z
 
 lemma value_grid {S : ι → LR R} {T : LR R} (g : Grid S T) (z : M q) :
     h.value q (algebraMap R T) z =
@@ -167,11 +167,15 @@ lemma render_mem (z : M q) : h.render q z ∈ (q.vb h.bundle).sects := by
 
 def renderLinear : M q →ₗ[R] h.bundle.fam q where
   toFun z := ⟨_, h.render_mem q z⟩
-  map_add' z w := Subtype.ext (Matrix.ext fun i j => Fn.ext _ _ fun {S} _ =>
-    Matrix.ext_iff.mpr (_root_.map_add (h.value q (algebraMap R S)) z w) i j)
-  map_smul' a z := Subtype.ext (Matrix.ext fun i j => Fn.ext _ _ fun {S} _ =>
-    (Matrix.ext_iff.mpr (map_smulₛₗ (h.value q (algebraMap R S)) a z) i j).trans
-      (algebraMap_smul S a _))
+  map_add' z w :=
+    Subtype.ext (Matrix.ext fun i j =>
+      Fn.ext _ _ fun {S} _ =>
+        Matrix.ext_iff.mpr (_root_.map_add (h.value q (algebraMap R S)) z w) i j)
+  map_smul' a z :=
+    Subtype.ext (Matrix.ext fun i j =>
+      Fn.ext _ _ fun {S} _ =>
+        (Matrix.ext_iff.mpr (map_smulₛₗ (h.value q (algebraMap R S)) a z) i j).trans
+          (algebraMap_smul S a _))
 
 lemma renderLocal [IsLocalRing R] (z : M q) :
     h.bundle.coords q (h.renderLinear q z) = h.coord q z :=
@@ -181,8 +185,8 @@ end
 
 def renderHom : M.Hom h.bundle.fam where
   app := h.renderLinear
-  natural {_ S} _ _ q f z := Subtype.ext (Mat.fn_ext fun {T} _ =>
-    (h.value_comp q f (algebraMap S T) z).symm)
+  natural {_ S} _ _ q f z :=
+    Subtype.ext (Mat.fn_ext fun {T} _ => (h.value_comp q f (algebraMap S T) z).symm)
 
 lemma bijective_renderLocal [IsLocalRing R] (q : FiberPt Y R) :
     Bijective (h.renderLinear q) := by
@@ -191,13 +195,13 @@ lemma bijective_renderLocal [IsLocalRing R] (q : FiberPt Y R) :
   exact (h.coord q).bijective
 
 def renderIso : M.Iso h.bundle.fam :=
-  h.renderHom.toIso (h.renderHom.bijective_of_local h.bc h.bundle.fam_vector.bc h.bijective_renderLocal)
+  h.renderHom.toIso (h.renderHom.bijective_of_local h.bc h.bundle.fam_vector.bc
+    h.bijective_renderLocal)
 
 include h
 
 /-- Every vector family comes from a bundle. -/
-theorem realize : ∃ V : Bundle Y m, Nonempty (V.fam.Iso M) :=
-  ⟨h.bundle, ⟨h.renderIso.symm⟩⟩
+theorem realize : ∃ V : Bundle Y m, Nonempty (V.fam.Iso M) := ⟨h.bundle, ⟨h.renderIso.symm⟩⟩
 
 end LinFam.Vector
 

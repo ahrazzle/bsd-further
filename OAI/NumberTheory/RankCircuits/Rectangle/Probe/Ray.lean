@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Dual
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.ScalarHit
@@ -13,13 +14,12 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 /-- Integer-wire payload. -/
-def tone (P : WPrism ν J) (x : α → ι → ℤ) (r : ι → P.R) : α → Ainf p :=
-  fun a => P.map (r ⬝ᵥ (fun i => x a i))
+def tone (P : WPrism ν J) (x : α → ι → ℤ) (r : ι → P.R) : α → Ainf p := fun a =>
+  P.map (r ⬝ᵥ (fun i => x a i))
 
 lemma tone_zero (x : α → ι → ℤ) : P.tone x 0 = 0 := by ext; simp [tone]
 
@@ -43,7 +43,6 @@ abbrev label := bandLabel R.E R.c R.D.k
 /-- Depth allowed for rectangle. -/
 def Fits (h : ℝ) : Prop := R.c.b * h ≤ R.D.d * P.μ
 
-
 /-- Rows already detected. -/
 def hears (h : ℝ) (w : World S p α) (x : α → ι → ℤ) : Subspace P ι where
   carrier := {r | w.Hit R.label 0 h (P.tone x r)}
@@ -65,7 +64,6 @@ lemma proj_tone (w : World S p α) (x : α → ι → ℤ) (r) :
   rw [show P.tone x r = ∑ i, P.map (r i) • (fun a => (x a i : Ainf p)) by
     funext; simp [tone,dotProduct]]
   rw [map_sum]; simp_rw [proj_smul]; rfl
-
 
 lemma hear_of_proj (fit : R.Fits h) {w : World S p α} {x : α → ι → ℤ} {r}
     (mem : ((fun i => (P.wmap w.M.A) (r i)) ⬝ᵥ R.imageTone w x) ∈

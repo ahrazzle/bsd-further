@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Performance
 
@@ -7,18 +8,11 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open OAI.NumberTheory.RankCircuits.Square
-open Obj Cable
 
 namespace Ask
 variable {z : Plates false} {r : Scope z.toParams} (a : Ask z r)
-
-theorem maps_strut (x y M) (k : Descends (z.V x) (z.V y) (a.grid.strut M)) :
-    ∃ k' : Descends (a.sheets.V x) (a.sheets.V y) (a.lineup.strut M),
-      (a.gate x).Maps (a.gate y) k.hom k'.hom :=
-  ⟨_,(a.pale x).maps (a.pale y) (a.lineup.strut M) k⟩
 
 theorem crew : Crew a.kit.out := by
   let := a.pages
@@ -40,7 +34,7 @@ theorem crew : Crew a.kit.out := by
       exact ⟨_,m.eq ((a.ruby x p).maps (a.ruby y p) (a.engine.track A) k) e⟩
   }
 
-theorem pass_pages : Pages a.kit.out :=
+theorem pass_pages : TrialPages a.kit.out :=
   letI := a.pages
   a.performance.pages a.crew
 

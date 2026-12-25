@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Display
 public import OAI.NumberTheory.EllipticRank.LEX.Cash
@@ -11,13 +12,13 @@ open LEX LEX.Env LEX.Env.Trace
 open scoped Classical
 variable {E : Env}
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 
 variable {A : Type}
 
 /-- A packet cashing a signal. -/
 def Share (τ : E.Trace) (X : Exact E.Ω) (f : E.Ω → A) (p : Packet E.flow A) : Prop :=
-  ∃ z, τ.Coin X z (Kit.st p.desk.2) ∧ f = p.signal ∘ z
+  ∃ z, τ.Coin X z (XKit.st p.desk.2) ∧ f = p.signal ∘ z
 
 variable {τ : E.Trace} {X : Exact E.Ω} {f : E.Ω → A}
   {p : Packet E.flow A}
@@ -27,10 +28,10 @@ variable (h : Share τ X f p)
 include h
 
 lemma ht (s : Finset E.Place) :
-    E.ht (Kit.st p.desk.2) + wt E.K * (∑ v ∈ s, τ.earned v) ≤ ∑ r ∈ τ.roots, r.ht :=
+    E.ht (XKit.st p.desk.2) + wt E.K * (∑ v ∈ s, τ.earned v) ≤ ∑ r ∈ τ.roots, r.ht :=
   h.choose_spec.1.height s
 
-lemma rate : E.rate (Kit.st p.desk.2) = τ.H X f := by
+lemma rate : E.rate (XKit.st p.desk.2) = τ.H X f := by
   rcases h with ⟨_,c,rfl⟩
   refine c.rate.trans (le_antisymm ?_ ?_)
   · exact c.frame.H_mono (c.live.map p.signal) fun _ _ e => p.inj e
@@ -58,9 +59,9 @@ lemma joint {s} {B F : Type} {g : E.Ω → B} {b : Deck E.flow B}
 
 end Share
 
-abbrev rangePacket (x : Station E.C (Set.range f)) : Packet E.flow A :=
+abbrev rangePacket (x : XStation E.C (Set.range f)) : Packet E.flow A :=
   ⟨E.bundle x,Subtype.val,Subtype.val_injective⟩
 
-lemma rangePacket_share (x : Station E.C (Set.range f))
+lemma rangePacket_share (x : XStation E.C (Set.range f))
     (c : τ.Coin X (wrap f) x) :
     Share τ X f (rangePacket x) := ⟨_,c,rfl⟩

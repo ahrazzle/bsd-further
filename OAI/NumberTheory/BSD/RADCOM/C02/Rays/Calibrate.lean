@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Cross
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Camp
@@ -12,7 +13,6 @@ Directly from real Dusk crossings, by iterating neighborhood estimates
 subtraction are paid *before* passing to any real quantities.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open OAI.NumberTheory.RankCircuits Filter Topology
@@ -30,8 +30,7 @@ def ship (x : Vox p A) (n : ℕ) (t : ℕ+) : Flight Plane (A n → Cp p) :=
   (x n t).push (fun s => (s / roomUnit M i n) • rad) (roomUnit M i n)⁻¹
 
 /-- Raw printer input. -/
-def slip (x : Vox p A) (j : Coord) : Gen (Cp p) (row A j) :=
-  (x.ship M i j.n j.t).gene j.k
+def slip (x : Vox p A) (j : Coord) : Gen (Cp p) (row A j) := (x.ship M i j.n j.t).gene j.k
 
 lemma slip_act (g : A.Gate B) (x : Vox p A) (j : Coord) :
     (x.act g).slip M i j = (x.slip M i j).rows (g j.n).symm := rfl
@@ -107,15 +106,18 @@ private lemma hasTilt : Nonempty Tilt := by
       (finCongr (LinearMap.finrank_range_of_inj hf).symm)).toLinearIsometry⟩
 
 namespace Vox
-variable {F : NF} {M : Tape.WeightPlan} {S : Finset Nat.Primes}
-  {τ : Type} {D : Decor τ} {A : Rows ℕ}
+variable
+  {F : NF} {M : Tape.WeightPlan} {S : Finset Nat.Primes} {τ : Type} {D : Decor τ} {A : Rows ℕ}
 
 private lemma foldPin {K R : Type} [Field K] [Finite R]
     {C : Tariff K} (P : Price Site C) (x y : Flight Plane (R → K)) (k : ℕ) :
     (x.prod y).trace.quote P k = Gen.pin P (x.gene k) (y.gene k) := rfl
 
-private def billpin (M : Tape.WeightPlan) (i : ℕ) (v : Tape.Local F S)
-    (x y : Vox v.val.1 A) (J : ℝ) (q : (world F M S i v).setup.Pair) : WithBot ℝ :=
+private def billpin
+    (M : Tape.WeightPlan) (i : ℕ)
+    (v : Tape.Local F S) (x y : Vox v.val.1 A)
+    (J : ℝ) (q : (world F M S i v).setup.Pair)
+    : WithBot ℝ :=
   Gen.pin q.2 ((x.slip M i q.1).move (· - J • zen)) (y.slip M i q.1)
 
 private lemma calibrate_day (c : Camp F M S) (i : ℕ) (v : Tape.Local F S)

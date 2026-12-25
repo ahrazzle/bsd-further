@@ -1,11 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Sequence
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Fee
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
@@ -64,8 +66,7 @@ namespace Sub
 
 variable {D : Desk C} (p : Ticket D) (m : Mode)
 
-def tick : Ticket D :=
-  { p with X := p.X.comp (arg m false), Y := p.Y.comp (arg m true) }
+def tick : Ticket D := { p with X := p.X.comp (arg m false), Y := p.Y.comp (arg m true) }
 
 omit [C.Length] [C.Complete] in
 lemma h (x) : (tick p m).h x = p.h (arg m false x) := rfl
@@ -131,7 +132,7 @@ lemma Valid.program (h : b.Valid β G) : (b.program β).Valid β G where
     exact h.h_bound _ _
   d s x := (Sub.vd (b.p s.2) s.1 x).trans_le (h.d_bound _ _)
 
-lemma Valid.menu [C.Ab] [SectionBasic] (h : b.Valid β G) : (b.program β).menu.Valid where
+lemma Valid.menu [C.Ab] [C11EC.CodeFacts] (h : b.Valid β G) : (b.program β).menu.Valid where
   lot s := ((h.program).valid s).lot (h.program).desk
   safe m x a := by rw [label]; exact h.quiet _ _
   quiet r k x a := by rw [label]; exact (b.p k).g_at_zero false _
@@ -159,7 +160,7 @@ lemma Valid.idle (h : b.Valid β G) {s} (hs : ¬ Live s) :
     · exact h.fee_idle
     · rfl
 
-variable [C.Ab] [SectionBasic] {α : ℝ} {f : Filter ℕ} {p : ℕ → Pair C}
+variable [C.Ab] [C11EC.CodeFacts] {α : ℝ} {f : Filter ℕ} {p : ℕ → Pair C}
 
 lemma Sequence.input (v : Sequence f β G α p) :
     Market.Input f (fun n => ((p n).program β).menu) where
@@ -194,10 +195,13 @@ lemma Sequence.prepared (v : Sequence f β G α p) :
 
 end Pair
 
-public theorem planes [SectionBasic] [Supply]
-    [FrameBridge.Extraction.{1}] : Planes where
-  prepare hu ha hg := by
-    obtain ⟨α,b,v⟩ := pairs hu ha hg
-    exact ⟨_,_,v.prepared⟩
+public theorem exists_prepared [C11EC.CodeFacts]
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
+    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
+    {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}
+    (hu : (u : Filter ℕ) ≤ atTop) (ha : StageA.ValidSeq β u A) (hg : ∀ n, G.Holds (A n).raw)
+    : ∃ α P, Prepared β G u α P := by
+  obtain ⟨α, b, v⟩ := pairs hu ha hg
+  exact ⟨_, _, v.prepared⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

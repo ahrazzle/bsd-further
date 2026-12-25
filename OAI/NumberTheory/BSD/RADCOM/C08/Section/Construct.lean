@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.GammaDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.ScalingDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Pass
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Paid
@@ -10,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 
 /-!
 # Constructing the sections, proving capacity and degree scaling
@@ -27,9 +30,11 @@ Finally, we prove the uniform leakage estimate even there.
 namespace OAI.NumberTheory.BSD.RADCOM.C08.Construct
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology Kernel
 
-variable [CoreTheory] [TensorPressureTheory]
-  {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
-  {R : Rotor W G} [R.Law]
+attribute [local instance] tensorPressureTheory
+
+variable
+  {W : Coh} [W.Core] [W.Scaled]
+  {G : QGroup} {R : Rotor W G} [R.Law]
   {T : Kernel W G} {A : W.C.Ob} {X : W.G.Cut}
 
 local notation "e[" A "]" => Ob.full (W.η.ob A)
@@ -39,7 +44,7 @@ section Solve
 variable (hT : T.Input R) (hX : R.action.Core A X)
 include hT hX
 
-omit [TensorPressureTheory] [W.Scaled] in
+omit [W.Scaled] in
 private lemma limit_core {U p} (h : Greedy.Limit (T.Paid R A X) U p) :
     R.action.Core (T.obj * A) U :=
   h.ind (P := fun u _ => R.action.Core (T.obj * A) u)
@@ -79,25 +84,27 @@ private lemma solve (z : Z G) :
   rw [T.Γ_eq_of_greatest R e]
   exact ⟨e,len,lim,leak⟩
 
-private lemma pass : T.Pass R A X (T.Γ R A X) :=
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.pass_Γ : T.Pass R A X (T.Γ R A X) :=
   ((solve hT hX 1).1 _).mp le_rfl
 
 private lemma core : R.action.Core (T.obj * A) (T.Γ R A X) :=
   limit_core hT hX (solve hT hX 1).2.2.1
 
-private lemma clear : W.Clear (T.obj * A) (T.Γ R A X) :=
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.clear_Γ
+    : W.Clear (T.obj * A) (T.Γ R A X) :=
   (core hT hX).clear fun z => eq_of_len_eq
-    (((solve hT hX 1).1 _).mpr ((pass hT hX).tr hT hX (core hT hX) z))
+    (((solve hT hX 1).1 _).mpr ((hT.pass_Γ hX).tr hT hX (core hT hX) z))
     ((core hT hX).len_tr z)
 
-private lemma length : len (T.Γ R A X) = T.ρ * W.cap A X T.width := by
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.len_Γ
+    : len (T.Γ R A X) = T.ρ * W.cap A X T.width := by
   simpa [hX.tr_one] using (solve hT hX 1).2.1
 
 private lemma length_mask [R.action.Scaling] (M : Profile G) :
     len (T.masked R A X M) = T.ρ * W.cap A X (T.width - M.mass) := by
   apply le_antisymm
   · simpa [hX.tr_one, masked] using
-      (pass hT hX).upper_mask hT hX (core hT hX) M 1
+      (hT.pass_Γ hX).upper_mask hT hX (core hT hX) M 1
   · let H := T.ρ * W.cap A X (T.width - M.mass)
     have k := (solve hT hX 1).2.2.1.ind
       (P := fun u p => H ≤ len (u ⊓ T.ker M * e[A]) + p)
@@ -108,7 +115,8 @@ private lemma length_mask [R.action.Scaling] (M : Profile G) :
 
 end Solve
 
-private lemma uniform (hX : R.action.Core A X) {ε : ℝ} (hε : 0 < ε) :
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.CoreAction.Core.uniform_masked
+    (hX : R.action.Core A X) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃T : Kernel W G⦄, T.Input R →
       ∀ (M : Profile G) ⦃P : Profile G⦄ ⦃y : Z G⦄, P.ThinAt y δ →
         gap (T.masked R A X M) (W.cyl T.obj A (T.ker (M + P)) (R.action.tr A X y)) ≤
@@ -128,27 +136,41 @@ private lemma uniform (hX : R.action.Core A X) {ε : ℝ} (hε : 0 < ε) :
 
 variable (R) [R.HasTapes]
 
-public lemma capScaling : R.action.CapScaling where
+public instance capScaling : R.action.CapScaling where
   cap_tr hX z t := by
     rcases le_total t 0 with ht|ht
     · rw [hX.neutral.cap_nonpos _ (mul_nonpos_of_nonneg_of_nonpos z.R_pos.le ht),
         hX.neutral.cap_nonpos _ ht, mul_zero]
     have hT := R.tape_input t
     have e := (solve hT hX z).2.1
-    rw [length hT hX, R.tape_width_of_nonneg ht, R.tape_ρ, one_mul, one_mul] at e
+    rw [hT.len_Γ hX, R.tape_width_of_nonneg ht, R.tape_ρ, one_mul, one_mul] at e
     rw [e, mul_div_cancel₀ _ z.R_pos.ne']
 
-public lemma scaling : R.action.Scaling := by
-  let := capScaling R
-  exact R.action.scaling_of_capScaling
-
-public lemma sections : R.Sections := by
-  let := scaling R
-  exact {
-    le_Γ_iff hT hX := (solve hT hX 1).1 _
-    clear_Γ := clear
-    len_Γ := length
-    len_masked hT hX := length_mask hT hX
-    uniform_masked := uniform }
+public instance scaling : R.action.Scaling :=
+  R.action.scaling_of_capScaling
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Construct
+
+namespace OAI.NumberTheory.BSD.RADCOM.Kernel.Input
+open Sheet OAI.NumberTheory.HeckeWeil.AR
+
+public section
+
+variable {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {R : Rotor W G} [R.Law]
+  {T : Kernel W G} {A : W.C.Ob} {X U : W.G.Cut}
+
+theorem le_Γ_iff (hT : T.Input R) (hX : R.action.Core A X) :
+    U ≤ T.Γ R A X ↔ T.Pass R A X U :=
+  (C08.Construct.solve hT hX 1).1 _
+
+theorem len_masked [R.HasTapes] (hT : T.Input R) (hX : R.action.Core A X) (M : Profile G) :
+    len (T.masked R A X M) = T.ρ * W.cap A X (T.width - M.mass) :=
+  C08.Construct.length_mask hT hX M
+
+theorem Γ_le (hT : T.Input R) (hX : R.action.Core A X) :
+    T.Γ R A X ≤ (W.η.ob (T.obj * A)).full :=
+  (hT.pass_Γ hX).le
+
+end
+
+end OAI.NumberTheory.BSD.RADCOM.Kernel.Input

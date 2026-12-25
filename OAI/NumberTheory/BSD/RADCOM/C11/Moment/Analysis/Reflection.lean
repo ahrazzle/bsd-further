@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Assay
@@ -41,9 +42,7 @@ theorem int (Y : Form v) : Integrable (fun x => Y.dot (T.s x)) T.ν :=
 /-- Score law at a test. -/
 def law (Y : Form v) := h.lawOf (h.int Y)
 
-theorem law_square (Y) :
-    (h.law Y).Square ↔ MemLp (fun x => Y.dot (T.s x)) 2 T.ν :=
-  h.sqOf _
+theorem law_square (Y) : (h.law Y).Square ↔ MemLp (fun x => Y.dot (T.s x)) 2 T.ν := h.sqOf _
 
 private lemma law_call (Y t) : (h.law Y).call t = T.call Y t :=
   h.callOf _ _
@@ -57,8 +56,7 @@ private lemma parity (Y t) :
   rw [← h.law_call, SLaw.parity, hm, hmass]
 
 /-- Auxiliary finite-energy law from the two given one-sided bounds. -/
-def reserve : SLaw :=
-  h.lawOf ((h.int T.a).pos_part) + h.lawOf ((h.int T.b).neg.pos_part)
+def reserve : SLaw := h.lawOf ((h.int T.a).pos_part) + h.lawOf ((h.int T.b).neg.pos_part)
 
 private lemma square_reserve : h.reserve.Square :=
   ((h.sqOf _).mpr h.l2a).add ((h.sqOf _).mpr h.l2b)
@@ -82,22 +80,22 @@ private lemma reserve_pays (t : ℝ) (ht : 0 ≤ t) :
 end Valid
 
 /-- Fixed-scale limit degree and payments. -/
-structure Site (T : Trial v α) (E : Euler v) {L : Type*} [RankLat L]
-    (D : Deg L (Form v)) (R : ℝ) : Prop where
+structure Site (T : Trial v α) (E : Euler v) {L : Type*} [RankLat L] (D : Deg L (Form v)) (R : ℝ)
+    : Prop where
   growth : D.EGrowth
   mass : total L = T.rank
   top : D.deg ⊤ = 0
   fixed : T.Fixed R D
   scale : 0 ≤ R
   /-- Uncharged payments from the energy inequality. -/
-  pay_p :
-    (D.test T.p.sq).s + E T.p.sq T.q.sq ≤ (D.test T.a).s
-  pay_q :
-    (D.test T.q.sq).s + E T.q.sq T.p.sq ≤ (D.test T.a).s
+  pay_p : (D.test T.p.sq).s + E T.p.sq T.q.sq ≤ (D.test T.a).s
+  pay_q : (D.test T.q.sq).s + E T.q.sq T.p.sq ≤ (D.test T.a).s
 
 namespace Site
-variable {L : Type*} [RankLat L] {D : Deg L (Form v)}
-  {R : ℝ} {E : Euler v} (g : Site T E D R) (h : T.Valid)
+variable
+  {L : Type*} [RankLat L]
+  {D : Deg L (Form v)} {R : ℝ} {E : Euler v} (g : Site T E D R)
+  (h : T.Valid)
 
 include g
 
@@ -221,24 +219,28 @@ private lemma integrate_reflection {a c p q : SLaw} {η : ℝ} (hR : 0 ≤ R)
   simp only [intervalIntegral.integral_of_le hR] at hi
   exact hi
 
-theorem sharp (hz : T.μ T.a = 0) (sq : (h.law T.a).Square) :
-    (D.test T.a).slope.head R ≤ (h.law T.a).ms/2 :=
-  le_trans (setIntegral_mono_on (SLaw.fee_continuous _).integrableOn_Ioc
-    (SLaw.fee_continuous _).integrableOn_Ioc measurableSet_Ioc
-    (fun _ ht => g.sharp_fee h ht.1.le ht.2 hz)) (sq.head_le R)
+theorem sharp (hz : T.μ T.a = 0) (sq : (h.law T.a).Square)
+    : (D.test T.a).slope.head R ≤ (h.law T.a).ms / 2 :=
+  le_trans
+    (setIntegral_mono_on (SLaw.fee_continuous _).integrableOn_Ioc
+      (SLaw.fee_continuous _).integrableOn_Ioc measurableSet_Ioc
+      (fun _ ht => g.sharp_fee h ht.1.le ht.2 hz))
+    (sq.head_le R)
 
 /-- A budget independent of site and scale, using both EI payments simultaneously. -/
-theorem coarse :
-    (D.test T.a).slope.head R - 2*T.η * (D.test T.a).s ≤
-      h.reserve.ms / 2 - T.η * (E T.p.sq T.q.sq + E T.q.sq T.p.sq) := by
+theorem coarse
+    : (D.test T.a).slope.head R - 2 * T.η * (D.test T.a).s
+      ≤ h.reserve.ms / 2 - T.η * (E T.p.sq T.q.sq + E T.q.sq T.p.sq) := by
   have ref := integrate_reflection g.scale (g.coarse_fee h)
   have head (p : Probe v) : (D.test p.sq).slope.head R ≤ (D.test p.sq).s := by
     have fin := g.growth.test p.sq_nonneg
     simpa [fin.slope_ms] using fin.slope_square.head_le R
-  have paid := ref.trans (add_le_add (h.square_reserve.head_le R)
-    (mul_le_mul_of_nonneg_left
-      (add_le_add ((head T.p).trans (le_sub_iff_add_le.mpr g.pay_p))
-        ((head T.q).trans (le_sub_iff_add_le.mpr g.pay_q))) h.pos.le))
+  have paid :=
+    ref.trans (add_le_add (h.square_reserve.head_le R)
+      (mul_le_mul_of_nonneg_left
+        (add_le_add ((head T.p).trans (le_sub_iff_add_le.mpr g.pay_p))
+          ((head T.q).trans (le_sub_iff_add_le.mpr g.pay_q)))
+        h.pos.le))
   linarith only [paid]
 
 end Site

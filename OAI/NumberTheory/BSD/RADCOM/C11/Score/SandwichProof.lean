@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
@@ -11,7 +12,8 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
 -/
 
 noncomputable section
-open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter Topology
+open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter
+  Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Label.Sandwich
 
@@ -38,7 +40,7 @@ private lemma tighten (hc : c.Law) (k : L.Integral c A)
     linarith [integral_add_compl he hs', h.event he.compl, h.lower]
   bound := h.bound
 
-private lemma of_tight' [C.Ab] [Nonempty α] {B B' : S.F} {Y' : C.Ob} {M' : Label Y'.End α}
+public lemma of_tight [C.Ab] [Nonempty α] {B B' : S.F} {Y' : C.Ob} {M' : Label Y'.End α}
     {lo hi f g} (hc : c.Law) (k : L.Integral c A)
     (hf : c.Tight B A f) (e : f.Epi) (i : M.Intertwines L f) (h : M.Scored (c.D B) lo)
     (hg : c.Tight A B' g) (m : g.Mono) (j : L.Intertwines M' g) (h' : M'.Scored (c.D B') hi) :
@@ -95,38 +97,45 @@ private lemma tendsto_payoff {μ : Measure α} [IsFiniteMeasure μ] {g : ℕ →
   exact (abs_max_sub_max_le_abs (g n x - t) (s x - t) 0).trans_eq
     (congrArg abs (sub_sub_sub_cancel_right ..))
 
-end
+/-- Scaled sandwiches with `L¹` converging bounds give the exact score in the limit. -/
+public lemma scored_limit {l : Filter ℕ} [l.NeBot]
+    (D : ℕ → Deg C.Cut ℝ) (w : ℕ → ℝ) (lo hi : ℕ → α → ℝ)
+    (hc : c.Law) (k : L.Integral c A) (hs : Measurable s) (hs' : Integrable s L.law)
+    (hw : ∀ᶠ n in l, 0 < w n)
+    (hd : ∀ U, c.Reg A U → (∀ᶠ n in l, (D n).Reg U) ∧
+      Tendsto (fun n => w n * (D n).deg U) l (𝓝 (c.deg A U)))
+    (hInt : ∀ᶠ n in l, Integrable (lo n) L.law ∧ Integrable (hi n) L.law)
+    (hLo : Tendsto (fun n => ∫ x, |w n * lo n x - s x| ∂L.law) l (𝓝 0))
+    (hHi : Tendsto (fun n => ∫ x, |w n * hi n x - s x| ∂L.law) l (𝓝 0))
+    (h : ∀ᶠ n in l, L.Sandwich (D n) (lo n) (hi n)) :
+    L.Scored (c.D A) s := by
+  apply tighten hc k hs hs'
+  have reg (E) : c.Reg A (L.cut E) := (k E).im hc
+  have iLo : ∀ᶠ n in l, Integrable (fun x => w n * lo n x) L.law :=
+    hInt.mono fun n p => p.1.const_mul (w n)
+  have iHi : ∀ᶠ n in l, Integrable (fun x => w n * hi n x) L.law :=
+    hInt.mono fun n p => p.2.const_mul (w n)
+  constructor
+  · have r := tendsto_set hs' iLo hLo univ
+    simp only [Measure.restrict_univ] at r
+    refine le_of_tendsto_of_tendsto r (hd X.full (L.cut_univ ▸ reg _)).2 ?_
+    filter_upwards [hw,h] with n wn hn
+    rw [integral_const_mul]
+    exact mul_le_mul_of_nonneg_left hn.lower wn.le
+  · intro E he
+    refine le_of_tendsto_of_tendsto (hd _ (reg E)).2 (tendsto_set hs' iHi hHi E) ?_
+    filter_upwards [hw,h] with n wn hn
+    rw [integral_const_mul]
+    exact mul_le_mul_of_nonneg_left (hn.event he) wn.le
+  · intro U hu t
+    refine le_of_tendsto_of_tendsto ((hd U hu).2.sub_const (t * len U))
+      (tendsto_payoff hs' iHi hHi t) ?_
+    filter_upwards [hw,h,(hd U hu).1] with n wn hn run
+    simp_rw [Scored.payoff_scale wn _ t, integral_const_mul]
+    have b := mul_le_mul_of_nonneg_left (hn.bound run (t / w n)) wn.le
+    rw [Deg.score, mul_sub, ← mul_assoc, mul_div_cancel₀ t wn.ne'] at b
+    exact b
 
-public theorem sandwichService : API where
-  of_scored h := ⟨h.deg_full'.symm.le, fun he => (h.eq he).le, h.bound⟩
-  of_tight := of_tight'
-  scored_limit := by
-    intro C _ _ _ X α _ _ L S c A s l _ D w lo hi hc k hs hs' hw hd hInt hLo hHi h
-    apply tighten hc k hs hs'
-    have reg (E) : c.Reg A (L.cut E) := (k E).im hc
-    have iLo : ∀ᶠ n in l, Integrable (fun x => w n * lo n x) L.law :=
-      hInt.mono fun n p => p.1.const_mul (w n)
-    have iHi : ∀ᶠ n in l, Integrable (fun x => w n * hi n x) L.law :=
-      hInt.mono fun n p => p.2.const_mul (w n)
-    constructor
-    · have r := tendsto_set hs' iLo hLo univ
-      simp only [Measure.restrict_univ] at r
-      refine le_of_tendsto_of_tendsto r (hd X.full (L.cut_univ ▸ reg _)).2 ?_
-      filter_upwards [hw,h] with n wn hn
-      rw [integral_const_mul]
-      exact mul_le_mul_of_nonneg_left hn.lower wn.le
-    · intro E he
-      refine le_of_tendsto_of_tendsto (hd _ (reg E)).2 (tendsto_set hs' iHi hHi E) ?_
-      filter_upwards [hw,h] with n wn hn
-      rw [integral_const_mul]
-      exact mul_le_mul_of_nonneg_left (hn.event he) wn.le
-    · intro U hu t
-      refine le_of_tendsto_of_tendsto ((hd U hu).2.sub_const (t * len U))
-        (tendsto_payoff hs' iHi hHi t) ?_
-      filter_upwards [hw,h,(hd U hu).1] with n wn hn run
-      simp_rw [Scored.payoff_scale wn _ t, integral_const_mul]
-      have b := mul_le_mul_of_nonneg_left (hn.bound run (t / w n)) wn.le
-      rw [Deg.score, mul_sub, ← mul_assoc, mul_div_cancel₀ t wn.ne'] at b
-      exact b
+end
 
 end OAI.NumberTheory.BSD.RADCOM.Label.Sandwich

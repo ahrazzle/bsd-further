@@ -17,13 +17,11 @@ namespace Scenery
 variable (z : Scenery) {p : Nat.Primes} {A : z.Port p}
 
 /-- If lit, the cell remains lit on the core. -/
-def Safe (s : Stamp) (c : A.Chip) :=
-  c.Lit s → ∃ h, c.Lit (z.core s h)
+def Safe (s : Stamp) (c : A.Chip) := c.Lit s → ∃ h, c.Lit (z.core s h)
 
 variable (A)
 
-private abbrev lamp (s : Stamp) (c : A.Chip) : ℝ :=
-  if c.Lit s then 1 else 0
+private abbrev lamp (s : Stamp) (c : A.Chip) : ℝ := if c.Lit s then 1 else 0
 
 private lemma envelope (s : Stamp) :
     s.ell ≤ A.measure.eval (lamp z A s) + 2*A.g.err ∧

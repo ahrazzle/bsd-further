@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Scope
@@ -8,11 +9,11 @@ public import OAI.NumberTheory.RankCircuits.Aero.Scope
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-  (p : Price W v)
+variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (p : Price W v)
 
 open Polynomial Chip
 
@@ -29,19 +30,17 @@ private lemma tap_shift {A : Type} [CommRing A] [Algebra K A]
 variable [Fintype α]
 
 /-- Product of differences. -/
-def delta (x : α → K) (i : α) : K :=
-  (∏ j ∈ Finset.univ.erase i, (x i - x j))⁻¹
+def delta (x : α → K) (i : α) : K := (∏ j ∈ Finset.univ.erase i, (x i - x j))⁻¹
 
 lemma delta_ne {x : α → K} (hx : Function.Injective x) (i : α) :
     delta x i ≠ 0 :=
   inv_ne_zero <| Finset.prod_ne_zero_iff.mpr fun _ hj =>
     sub_ne_zero.mpr fun h => (Finset.mem_erase.mp hj).1 (hx h.symm)
 
-private def deg (i : α) (n : ℕ) (j : α) := if j = i then n else n+1
+private def deg (i : α) (n : ℕ) (j : α) := if j = i then n else n + 1
 
 private def code (x : α → K) (i : α) (n : ℕ) : (α → K)[X] :=
-  delta x i ^ (n+1) • ∏ j, (C x + Polynomial.X - algebraMap K _ (x j)) ^ deg i n j
-
+  delta x i ^ (n + 1) • ∏ j, (C x + Polynomial.X - algebraMap K _ (x j)) ^ deg i n j
 
 private lemma code_coeff {x : α → K} (hx : Function.Injective x)
     (i : α) (n k : ℕ) (hk : k ≤ n) (a : α) :
@@ -75,7 +74,6 @@ private lemma code_coeff {x : α → K} (hx : Function.Injective x)
     · simp [show k ≠ n by omega]
   · simp [deg,e, show ¬ n+1 ≤ k by omega]
 
-
 private abbrev panel (x : α → K) (lo : Pair S) (c : ℝ) :=
   atom lo.site (fun i : α × ℕ => -c * i.2) (fun i => code x i.1 i.2)
 
@@ -99,8 +97,7 @@ private lemma supply_panel {x : α → K} (hv : ∀ i, v (x i) ≤ 1)
     Nat.cast_add,Nat.cast_one] at *
   linarith
 
-
-def soften (lo : Pair S) (c : ℝ) : Pair S := ⟨lo.site,-c⟩
+def soften (lo : Pair S) (c : ℝ) : Pair S := ⟨lo.site, -c⟩
 
 omit [Fintype α] in
 private lemma soft_val (lo hi : Pair S) (c) (i k : ℕ) :
@@ -141,7 +138,6 @@ private lemma decodes {x : α → K} (hx : Function.Injective x)
     rw [code_coeff hx _ _ _ le_rfl]
     simp
 
-
 variable [Nonempty α]
 
 lemma recovery {x : α → K} (hx : Function.Injective x) (hv : ∀ i, v (x i) ≤ 1)
@@ -168,7 +164,6 @@ lemma recover {x : α → K} (hx : Function.Injective x) (hv : ∀ i, v (x i) �
     stamp (sectorMarket p) lo.site f + coin (pulse p (soften lo c) hi) ≤
       scope p lo hi (x ∘ f) + coin c := by
   simpa [pre_scope] using pre_le_pre f (recovery p hx hv hl hc hs)
-
 
 /-- Alphabet coded integrally with unit differences. -/
 structure UnitCode (v : AbsoluteValue K ℝ) (x : α → K) : Prop where

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Panel
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Spectator
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Kernels
 
 /-!
 # The calibration coupon, pieces and spectators
@@ -134,7 +134,7 @@ lemma valid_ticket (sp : p.Spare) (hm : MeasurableSet m) :
   have arm := g.arm_ok h
   have st := g.stage arm (g.stencil p.v m)
   have z : (g.ticket p.v m).Z.supp = {g.z} := g.hor_supp
-  refine ⟨st.left,by simp [z],?_,st.grid,st.nonempty,st.subset,
+  refine ⟨st.left,?_,st.grid,st.nonempty,st.subset,
     (g.exhibits h arm hm g.swapped).flat st,?_⟩
   · rw [z]; intro i hi
     obtain rfl := Finset.mem_singleton.mp hi
@@ -161,7 +161,7 @@ lemma ticket_patch [Eul.GramTheory] (hm : MeasurableSet m) {Y : Tests T W.N}
 
 end Active
 
-variable [VMark.JointTheory] [Coh.MarkerAPI] [SpectatorTheory]
+variable [VMark.JointTheory] [Coh.MarkerAPI] [VMark.PECTheory] [Coh.HJetAPI]
 variable {x : ℕ} (g : Panel T p.y x)
 
 include good
@@ -177,7 +177,7 @@ lemma swapped_spect (s : p.Sound R) (hm : MeasurableSet m) :
     W.ob_gv_star ..
   have braid :
       (Q.id * N.swap H).map (g.ker (p.after R) m d) = g.ker p.v m d * N.full :=
-    SpectatorTheory.masked p.valid s.valid p.masks s.masks good g.cal.room
+    Move.spectator p.valid s.valid p.masks s.masks good g.cal.room
       g.cal.pairing g.cal.signed g.cal.valid (g.vert hu) hc hm hm U rfl rfl
   have le : g.ker p.v m d ≤ (Q * H).full :=
     g.ker_le (p.ready good) hm hc hu hd

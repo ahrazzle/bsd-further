@@ -14,24 +14,29 @@ open Set MeasureTheory
 /-- Clipping to [0,1]. -/
 def clip01 (x : ℝ) : ℝ := min (max x 0) 1
 
-/-- Mass fraction inside the box of thickness `h` and span `a` satisfying
-`u + β y < t`. At `h = 0` use the limiting value. -/
+/--
+Mass fraction inside the box of thickness `h` and span `a` satisfying
+`u + β y < t`. At `h = 0` use the limiting value.
+-/
 def fraction (a h β t : ℝ) : ℝ :=
-  if h = 0 then clip01 (t / (β*a))
-  else (∫ u in 0..h, clip01 ((t-u) / (β*a))) / h
+  if h = 0 then
+    clip01 (t / (β * a))
+  else
+    (∫ u in 0..h, clip01 ((t-u) / (β*a))) / h
 
 /-- Grid depth, for grid level k on a column of span a. -/
-def pitch (k : ℕ) (a : ℝ) : ℝ := a / (2^k)^2
+def pitch (k : ℕ) (a : ℝ) : ℝ := a / (2 ^ k) ^ 2
 
 /-- Thickness t for the *outer* cone at depth d. -/
 def roof (B : Box) (β d : ℝ) : Box := B.band.box (B.h + β * d)
 
 /-- Cost allowance per unit rank for the colored box. -/
-def boxRate (C : ℝ) (k : ℕ) (B : Box) (w : ℝ) : ℝ :=
-  B.avgNu * (w + C * (k+1) * B.allowance)
+def boxRate (C : ℝ) (k : ℕ) (B : Box) (w : ℝ) : ℝ := B.avgNu * (w + C * (k + 1) * B.allowance)
 
-/-- Cost allowance per unit rank of the column intersection
-(outer approximant, over one color; also true uncolored after transfer). -/
+/--
+Cost allowance per unit rank of the column intersection
+(outer approximant, over one color; also true uncolored after transfer).
+-/
 def unaryRate (C : ℝ) (k : ℕ) (B : Box) (w a ht : ℝ) : ℝ :=
   boxRate C k B w + B.avgNu * (a * ht + C * a)
 
@@ -39,8 +44,7 @@ def unaryRate (C : ℝ) (k : ℕ) (B : Box) (w a ht : ℝ) : ℝ :=
 def deal (B : Box) (w : ℝ) : ℝ := B.avgNu * (w - B.mass)
 
 /-- Grid defect allowance per unit box rank, after subtracting deal. -/
-def margin (C : ℝ) (k : ℕ) (B : Box) (a : ℝ) : ℝ :=
-  B.avgNu * (C * k * pitch k a)
+def margin (C : ℝ) (k : ℕ) (B : Box) (a : ℝ) : ℝ := B.avgNu * (C * k * pitch k a)
 
 variable {k : ℕ} {a h β t : ℝ}
 

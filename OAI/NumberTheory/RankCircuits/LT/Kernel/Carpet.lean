@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.Kernel
 open Filter Topology MeasureTheory
 open scoped ENNReal
 
-variable {G Γ : Type} [Group Γ] [Group G] [TopologicalSpace G]
-  [MeasurableSpace G]
+variable {G Γ : Type} [Group Γ] [Group G] [TopologicalSpace G] [MeasurableSpace G]
 
 /-- A positive partition of unity on each orbit. -/
 structure Carpet (p : Γ →* G) where
@@ -82,7 +82,8 @@ lemma exists_carpet [T2Space G] [SigmaCompactSpace G] (p : Γ →* G)
 
 variable {p : Γ →* G} (c : Carpet p) (μ : Measure G)
 
-@[expose] def area : Measure G := μ.withDensity c.w
+@[expose]
+def area : Measure G := μ.withDensity c.w
 
 omit [Countable Γ] [BorelSpace G] [IsTopologicalGroup G] in
 lemma positive [μ.IsOpenPosMeasure] : (c.area μ).IsOpenPosMeasure := by

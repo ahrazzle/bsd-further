@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Rotation
 public import Mathlib.MeasureTheory.Measure.Support
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+import Mathlib.Topology.Algebra.Module.Cardinality
 
 /-!
 # Vague convergence
@@ -13,7 +14,6 @@ We restrict to proper metric spaces for convenience.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
 open scoped ENNReal
 
@@ -23,8 +23,9 @@ namespace VagueTendsto
 
 open CompactlySupported
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
-    {ι : Type*} {μ : ι → Measure X} {l : Filter ι} {ν : Measure X}
+variable
+  {X : Type*} [MetricSpace X] [MeasurableSpace X]
+  {ι : Type*} {μ : ι → Measure X} {l : Filter ι} {ν : Measure X}
 
 lemma mono {l' : Filter ι} (h : VagueTendsto μ l ν) (hl : l' ≤ l) :
     VagueTendsto μ l' ν :=
@@ -203,9 +204,10 @@ lemma finite_map [IsFiniteMeasureOnCompacts ν] (hf : IsProperMap f) :
     rw [Measure.map_apply hf.continuous.measurable hK.measurableSet]
     exact (hf.isCompact_preimage hK).measure_lt_top
 
+/-- Convergence on every half-open interval implies vague convergence,
+even when the limiting measure has atoms. -/
 lemma of_Ioc {μ : ι → Measure ℝ} {ν : Measure ℝ}
     [∀ i, IsFiniteMeasureOnCompacts (μ i)] [IsFiniteMeasureOnCompacts ν]
-    [NullSingletonClass ν]
     (h : ∀ ⦃a b : ℝ⦄, a < b →
       Tendsto (fun i ↦ (μ i).real (Ioc a b)) l (𝓝 (ν.real (Ioc a b)))) :
     VagueTendsto μ l ν := by
@@ -223,30 +225,28 @@ lemma of_Ioc {μ : ι → Measure ℝ} {ν : Measure ℝ}
     exact (measureReal_mono
       (show K ⊆ Ioc a b from fun _ hz ↦ ⟨ha.trans_le (hx hz), (hy hz).trans (le_max_left _ _)⟩)
       measure_Ioc_lt_top.ne).trans hi.le
-  have ht {a b : ℝ} (hab : a < b) :
-      Tendsto (fun i ↦ μ i (Ioc a b)) U.toFilter (𝓝 (ν (Ioc a b))) := by
-    simpa only [Function.comp_def, Measure.real, ENNReal.ofReal_toReal measure_Ioc_lt_top.ne]
-      using (ENNReal.continuous_ofReal.tendsto _).comp ((h hab).mono_left hU)
-  have : NullSingletonClass m := by
-    constructor
-    intro x
-    by_contra hx
-    obtain ⟨c,hc,hcm⟩ := exists_between (pos_iff_ne_zero.mpr hx)
-    obtain ⟨s,hxs,ho,hs⟩ := ({x} : Set ℝ).exists_isOpen_lt_of_lt (μ := ν) c (by simpa)
-    obtain ⟨a,b,hx',hab⟩ := mem_nhds_iff_exists_Ioo_subset.mp
-      (ho.mem_nhds (singleton_subset_iff.mp hxs))
-    obtain ⟨y,hxy,hyb⟩ := exists_between hx'.2
-    have hm' : c < m (Ioo a y) :=
-      hcm.trans_le (measure_mono (singleton_subset_iff.mpr ⟨hx'.1,hxy⟩))
-    have hn : ν (Ioc a y) < c :=
-      lt_of_le_of_lt (measure_mono (fun _ hz ↦ hab ⟨hz.1,lt_of_le_of_lt hz.2 hyb⟩)) hs
-    obtain ⟨i, hi, hi'⟩ := ((hm.open_lower isOpen_Ioo hm').and
-      ((ht (hx'.1.trans hxy)).eventually (gt_mem_nhds hn))).exists
-    exact hi.not_ge ((measure_mono Ioo_subset_Ioc_self).trans hi'.le)
-  have heq := m.ext_of_Ioc ν fun a b hab ↦ tendsto_nhds_unique
-    (hm.measure (Metric.isBounded_Ioc _ _)
-      (by rw [frontier_Ioc hab]; exact ((finite_singleton b).insert a).measure_zero _))
-    (ht hab)
+  -- Both measures agree on half-open intervals whose endpoints are not atoms of `m`.
+  -- Only countably many points are atoms, so these intervals generate the Borel sets.
+  let D : Set ℝ := {x | 0 < m {x}}ᶜ
+  have hD : Dense D := Set.Countable.dense_compl ℝ
+    (Measure.countable_meas_level_set_pos (μ := m) measurable_id)
+  have hD0 {x} (hx : x ∈ D) : m {x} = 0 := nonpos_iff_eq_zero.mp (not_lt.mp hx)
+  choose u hu hun using fun n : ℕ ↦ hD.exists_lt (-n : ℝ)
+  choose v hv hnv using fun n : ℕ ↦ hD.exists_gt (n : ℝ)
+  have huv (n : ℕ) : u n < v n := by linarith [hun n, hnv n, n.cast_nonneg (α := ℝ)]
+  have heq : m = ν := by
+    refine Measure.ext_of_generateFrom_of_iUnion _ (fun n ↦ Ioc (u n) (v n))
+      ((BorelSpace.measurable_eq (α := ℝ)).trans hD.borel_eq_generateFrom_Ioc_mem)
+      (isPiSystem_Ioc_mem D D) (iUnion_eq_univ_iff.mpr fun x ↦ ?_)
+      (fun n ↦ ⟨_, hu n, _, hv n, huv n, rfl⟩) (fun _ ↦ measure_Ioc_lt_top.ne) ?_
+    · obtain ⟨n, hn⟩ := exists_nat_ge |x|
+      exact ⟨n, (hun n).trans_le (abs_le.mp hn).1, (abs_le.mp hn).2.trans (hnv n).le⟩
+    · rintro _ ⟨a, ha, b, hb, hab, rfl⟩
+      have h0 : m (frontier (Ioc a b)) = 0 := by
+        rw [frontier_Ioc hab, insert_eq]
+        exact measure_union_null (hD0 ha) (hD0 hb)
+      exact (measureReal_eq_measureReal_iff measure_Ioc_lt_top.ne measure_Ioc_lt_top.ne).mp
+        (tendsto_nhds_unique (hm.real (Metric.isBounded_Ioc a b) h0) ((h hab).mono_left hU))
   exact heq ▸ hm
 
 end VagueTendsto

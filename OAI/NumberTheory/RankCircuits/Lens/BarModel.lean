@@ -10,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {g G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} [H.Rolls]
 variable {X : C.Obj} {Y : H.Obj} {B : G.R} {R : X.Sub → Y.Sub}
@@ -34,10 +33,6 @@ theorem ambient (h : BarModel B R) : Y.Free B X.dim := by
 theorem leak (h : BarModel B R) (U : X.Sub) (t : G.R) :
     (R U).leak (Y.rollIm t) = min (max t 0) B * U.dim :=
   (h.free U).leak_rollIm h.ambient t
-
-theorem roll (h : BarModel B R) (U : X.Sub) (t : G.R) :
-    R U ⊓ Y.rollIm t = (R U).roll t :=
-  (h.free U).inf_rollIm h.ambient t
 
 theorem leak_le (h : BarModel B R) (q : Y.rollIm t ≤ Q) (t0 : 0 ≤ t) (U : X.Sub) :
     (R U).leak Q ≤ t * U.dim := by

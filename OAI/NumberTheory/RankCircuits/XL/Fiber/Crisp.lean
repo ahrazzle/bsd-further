@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Mist.Absolute
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Basic
@@ -31,7 +32,7 @@ lemma Crisp.add (h : Crisp k v t) (c : k) :
   have : Mist.Ultra v := ⟨h.na⟩
   have e := h.lower (-c)
   rw [map_neg,sub_neg_eq_add] at e
-  mist only [h.one,e]
+  cash only [h.one,e]
 
 lemma Crisp.same (h : Crisp k v t) (g : Crisp k w t)
     (base : ∀ c, v (algebraMap k F c) = w (algebraMap k F c))
@@ -66,14 +67,14 @@ lemma Crisp.coeff (h : Crisp k v t) (sp : p.Splits) (n : ℕ) :
     rw [coeff_mul,map_sum,map_mul]
     refine bound_sum h.na (v.nonneg _) _ _ (fun i _ => ?_)
     rw [map_mul]
-    mist only [ih i.1,jh i.2]
+    cash only [ih i.1,jh i.2]
   | mem _ gen =>
     rcases gen with ⟨a,rfl⟩|⟨a,rfl⟩
     · rw [aeval_C,coeff_C]; split
       · exact le_rfl
-      · rw [map_zero]; mist only
+      · rw [map_zero]; cash only
     · rw [map_add,aeval_X,aeval_C,h.add,coeff_add,coeff_X,coeff_C,map_add]
-      split_ifs <;> simp only [map_zero,map_one] <;> mist only
+      split_ifs <;> simp only [map_zero,map_one] <;> cash only
 
 lemma in_adj {R : Span F} (hp : ∀ i, algebraMap k F (p.coeff i) ∈ R) :
     aeval t p ∈ adj R t := by

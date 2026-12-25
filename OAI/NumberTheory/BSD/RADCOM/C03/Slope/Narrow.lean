@@ -202,22 +202,8 @@ def Cut.narrow (U : C.Cut) (h : U.Narrow P) : (D).Cut := ⟨U.sg, ⟨U.adm, h⟩
 theorem Ob.widen_property (X : (D).Ob) : P X.widen := X.2
 theorem Cut.widen_property (U : (D).Cut) : U.widen.Narrow P := U.adm.choose_spec
 
-@[simp] theorem Ob.widen_zero : (0 : (D).Ob).widen = 0 := rfl
-@[simp] theorem Ob.widen_plus (X : (D).Ob) (Y : (D).Ob) : (X ⊞ Y).widen = X.widen ⊞ Y.widen := rfl
 @[simp] theorem Ob.widen_full (X : (D).Ob) : X.full.widen = X.widen.full := rfl
 @[simp] theorem Ob.widen_id (X : (D).Ob) : X.id.widen = X.widen.id := rfl
-@[simp] theorem Ob.widen_zero_arr (X : (D).Ob) (Y : (D).Ob) :
-    (X.zero Y).widen = X.widen.zero Y.widen := rfl
-@[simp] theorem Ob.widen_fst (X : (D).Ob) (Y : (D).Ob) :
-    (X.fst Y).widen = X.widen.fst Y.widen := rfl
-@[simp] theorem Ob.widen_snd (X : (D).Ob) (Y : (D).Ob) :
-    (X.snd Y).widen = X.widen.snd Y.widen := rfl
-@[simp] theorem Ob.widen_inl (X : (D).Ob) (Y : (D).Ob) :
-    (X.inl Y).widen = X.widen.inl Y.widen := rfl
-@[simp] theorem Ob.widen_inr (X : (D).Ob) (Y : (D).Ob) :
-    (X.inr Y).widen = X.widen.inr Y.widen := rfl
-@[simp] theorem Ob.widen_box (X : (D).Ob) (Y : (D).Ob) (U : (D).Cut) (V : (D).Cut) :
-    (X.box Y U V).widen = X.widen.box Y.widen U.widen V.widen := rfl
 @[simp] theorem Cut.widen_bot : (⊥ : (D).Cut).widen = ⊥ := rfl
 @[simp] theorem Cut.widen_inf (U : (D).Cut) (V : (D).Cut) :
     (U ⊓ V).widen = U.widen ⊓ V.widen := rfl
@@ -225,26 +211,12 @@ theorem Cut.widen_property (U : (D).Cut) : U.widen.Narrow P := U.adm.choose_spec
     (U ⊔ V).widen = U.widen ⊔ V.widen := rfl
 @[simp] theorem Arr.widen_src (f : (D).Arr) : f.src.widen = f.widen.src := rfl
 @[simp] theorem Arr.widen_tgt (f : (D).Arr) : f.tgt.widen = f.widen.tgt := rfl
-@[simp] theorem Arr.widen_comp (g : (D).Arr) (f : (D).Arr) :
-    (g ⊚ f).widen = g.widen ⊚ f.widen := rfl
-@[simp] theorem Arr.widen_plus (f : (D).Arr) (g : (D).Arr) :
-    (f ⊞ g).widen = f.widen ⊞ g.widen := rfl
-@[simp] theorem Arr.widen_pair (f : (D).Arr) (g : (D).Arr) :
-    (f.pair g).widen = f.widen.pair g.widen := rfl
-@[simp] theorem Arr.widen_copair (f : (D).Arr) (g : (D).Arr) :
-    (f.copair g).widen = f.widen.copair g.widen := rfl
-@[simp] theorem Arr.widen_add (f : (D).Arr) (g : (D).Arr) :
-    (f + g).widen = f.widen + g.widen := rfl
-@[simp] theorem Arr.widen_neg (f : (D).Arr) : (-f).widen = -f.widen := rfl
-@[simp] theorem Arr.widen_sub (f : (D).Arr) (g : (D).Arr) :
-    (f - g).widen = f.widen - g.widen := rfl
 @[simp] theorem Arr.widen_map (f : (D).Arr) (U : (D).Cut) :
     (f.map U).widen = f.widen.map U.widen := rfl
 @[simp] theorem Arr.widen_comap (f : (D).Arr) (U : (D).Cut) :
     (f.comap U).widen = f.widen.comap U.widen := rfl
 @[simp] theorem Arr.widen_ker (f : (D).Arr) : f.ker.widen = f.widen.ker := rfl
 @[simp] theorem Arr.widen_im (f : (D).Arr) : f.im.widen = f.widen.im := rfl
-@[simp] theorem Arr.widen_graph (f : (D).Arr) : f.graph.widen = f.widen.graph := rfl
 
 @[simp] theorem Ob.widen_narrow (p : P X) : (X.narrow p).widen = X := rfl
 @[simp] theorem Cut.widen_narrow (h : U.Narrow P) : (U.narrow h).widen = U := rfl
@@ -252,11 +224,6 @@ theorem Cut.widen_property (U : (D).Cut) : U.widen.Narrow P := U.adm.choose_spec
     (f.narrow ps pt).widen = f := rfl
 
 variable {A B : (C.narrow P).Ob} {S T : (C.narrow P).Cut} {f g : (C.narrow P).Arr}
-
-@[simp] theorem Ob.narrow_widen (p : P A.widen) : A.widen.narrow p = A := rfl
-@[simp] theorem Cut.narrow_widen (h : S.widen.Narrow P) : S.widen.narrow h = S := rfl
-@[simp] theorem Arr.narrow_widen (ps : P f.widen.src) (pt : P f.widen.tgt) :
-    f.widen.narrow ps pt = f := rfl
 
 theorem Ob.widen_injective : Function.Injective (Ob.widen (P := P)) :=
   Subtype.val_injective
@@ -320,18 +287,5 @@ instance : (D).Ab where
   proj_src A S h := Ob.widen_injective (Coker.proj_src A.widen S.widen h)
   proj_epi A S h := widen_epi.mp (Coker.proj_epi A.widen S.widen h)
   proj_ker A S h := Cut.widen_injective (Coker.proj_ker A.widen S.widen h)
-
-@[simp] theorem Ob.widen_incl (X : (D).Ob) (U : (D).Cut) :
-    (X.incl U).widen = X.widen.incl U.widen := rfl
-@[simp] theorem Ob.widen_sub (X : (D).Ob) (U : (D).Cut) :
-    (X.sub U).widen = X.widen.sub U.widen := rfl
-@[simp] theorem Ob.widen_proj (X : (D).Ob) (U : (D).Cut) :
-    (X.proj U).widen = X.widen.proj U.widen := rfl
-@[simp] theorem Ob.widen_quot (X : (D).Ob) (U : (D).Cut) :
-    (X.quot U).widen = X.widen.quot U.widen := rfl
-@[simp] theorem Ob.widen_cell (X : (D).Ob) (U : (D).Cut) (V : (D).Cut) :
-    (X.cell U V).widen = X.widen.cell U.widen V.widen := rfl
-@[simp] theorem Ob.widen_cls (X : (D).Ob) (U : (D).Cut) (V : (D).Cut) :
-    (X.cls U V).widen = X.widen.cls U.widen V.widen := rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

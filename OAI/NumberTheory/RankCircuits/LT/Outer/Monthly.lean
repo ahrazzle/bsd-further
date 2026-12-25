@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.LT.Outer.Stereo
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Playback
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Tympanum
 
 @[expose] public section
@@ -14,22 +15,21 @@ open scoped Topology
 
 open Sys Tympanum
 
-structure Monthly (p : Primes) (t : Primes → ℤ_[p]) (n : ℕ)
-    (d : GQ → Divs p) : Prop where
+structure Monthly (p : Primes) (t : Primes → ℤ_[p]) (n : ℕ) (d : GQ → Divs p) : Prop where
   smooth (g) : ∀ᶠ f in 𝓝 g, d f = d g
   agrees : ∀ᶠ q in cofinite, ∀ s, d (conjFr q s) = t q • Divs.coin p n
-  product (g h) (a b : ℤ_[p]) (da : d g = a • Divs.coin p n)
-      (db : d h = b • Divs.coin p n) :
-    (a*b) • Divs.coin p n = d (g*h) + chi p h • d (g*h⁻¹)
+  product (g h) (a b : ℤ_[p]) (da : d g = a • Divs.coin p n) (db : d h = b • Divs.coin p n)
+    : (a * b) • Divs.coin p n = d (g * h) + chi p h • d (g * h⁻¹)
 
 variable {p : Primes} {t : Primes → ℤ_[p]} {n : ℕ}
 
 open Analytic
 
-lemma Stereo.month [Chebot] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
-    (audio : Stereo p t n) (r : Ready t) :
+lemma month [Chebot] [Germs] [Sparks] [Width]
+    {N : ℕ} [NeZero N] (bud : Classic.Bud p N t) (r : Ready t) :
     ∃ d, Monthly p t n d := by
-  obtain ⟨ι,_,x,d,recQ⟩ := audio
+  obtain ⟨_, step⟩ := bud n
+  obtain ⟨ι,_,x,d,_,recQ⟩ := step.detect r.diag
   let D (g) := ∑ i : ι, d i (drum t g (x i))
   have large : ∀ᶠ q in cofinite, q ≠ p ∧ ∀ i, Sph q (x i) :=
     (eventually_cofinite_ne p).and (eventually_all.mpr fun i => eventually_sph (x i))

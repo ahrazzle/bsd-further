@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
 
 /-- Main cold slot arena at a given precision, normalized by volume. -/
@@ -28,9 +26,6 @@ abbrev wharf (z : Archive) (s : Slot) := wharfAt z s le_rfl
 @[legal] theorem legal_wharfAt : Legal (wharfAt (g := g) z) := by
   unfold wharfAt; legal
 
-@[legal] theorem legal_wharf : Legal (wharf z) := by unfold wharf; legal
-
-
 namespace Torch
 
 /-- Action on slot arena. -/
@@ -40,7 +35,7 @@ abbrev dock (T : Torch z) (s : Slot) (l : g ≤ Camp.main.G) (u : Swarm z) :=
 @[legal] theorem legal_dock (T : Torch z) : Legal (T.dock (g := g)) := by
   unfold dock; legal
 
-variable [PlaceAPI] (T : Torch z) (hs : z.main.Live s)
+variable (T : Torch z) (hs : z.main.Live s)
 
 def reefAt (T : Torch z) (hs : z.main.Live s) (l : g ≤ Camp.main.G) :
     Reef z.E (wharfAt z s l) where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Matrices
@@ -157,28 +158,23 @@ lemma continuous_coords : Continuous (coords (𝕜 := 𝕜)) := by
   fun_prop (disch := first | exact fun g ↦ (rowSize_pos g).ne' | simp)
 
 lemma gram_eq_of_coords {g h : GL2 𝕜} (e : coords g = coords h) : gram g = gram h := by
-  simp only [coords, Prod.mk.injEq] at e
-  obtain ⟨⟨ez,et⟩,eu⟩ := e
+  obtain ⟨⟨ez, et⟩, eu⟩ := Prod.mk.inj e |>.imp_left Prod.mk.inj
   rw [ez] at et eu
-  have er := Real.log_injOn_pos (rowSize_pos g) (rowSize_pos h)
-    (mul_left_cancel₀ (dim_pos 𝕜).ne' (sub_right_injective et))
+  rw [div_left_inj' (ray 𝕜 _).ne_zero] at eu
   have e11 : gram g 1 1 = gram h 1 1 := by
-    unfold rowSize at er
-    rw [gram_11, gram_11, er]
-  have e01 : gram g 0 1 = gram h 0 1 := div_left_inj' (ray 𝕜 _).ne_zero |>.mp eu
+    simpa only [gram_11, RCLike.ofReal_inj] using!
+      Real.log_injOn_pos (rowSize_pos g) (rowSize_pos h)
+        (mul_left_cancel₀ (dim_pos 𝕜).ne' (sub_right_injective et))
   have herm (a : GL2 𝕜) : (gram a).IsHermitian :=
     Matrix.isHermitian_mul_conjTranspose_self _
   have e10 : gram g 1 0 = gram h 1 0 := by
-    rw [← (herm g).apply, ← (herm h).apply, e01]
+    rw [← (herm g).apply, ← (herm h).apply, eu]
   have ed : (gram g).det = (gram h).det := by
-    rw [gram_det, gram_det, det_norm_eq, det_norm_eq, ez]
-  rw [Matrix.det_fin_two, Matrix.det_fin_two, e11, e01, e10, sub_left_inj] at ed
-  have hn : gram h 1 1 ≠ 0 := by
-    rw [gram_11]
-    exact_mod_cast (rowSize_pos h).ne'
-  have e00 := mul_right_cancel₀ hn ed
-  ext i j
-  fin_cases i <;> fin_cases j <;> assumption
+    simp only [gram_det, det_norm_eq, ez]
+  rw [Matrix.det_fin_two, Matrix.det_fin_two, e11, eu, e10, sub_left_inj, gram_11] at ed
+  apply Matrix.ext
+  simpa only [Fin.forall_fin_two, e11, eu, e10, and_true] using
+    mul_right_cancel₀ (RCLike.ofReal_ne_zero.mpr (rowSize_pos h).ne') ed
 
 def panel (g : GL2 𝕜) : GL2 𝕜 :=
   tri (coords g).1.1 (coords g).1.2 (coords g).2

@@ -13,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -34,7 +33,8 @@ instance : FunLike (Sect X) GA X where
   coe := toFun
   coe_injective := by
     rintro ⟨⟩ ⟨⟩ h
-    cases h; rfl
+    cases h
+    rfl
 
 @[simp] lemma toFun_eq_coe (s : Sect X) : s.toFun = s := rfl
 
@@ -46,16 +46,15 @@ instance : FunLike (Sect X) GA X where
 lemma equiv (s : Sect X) (γ : QG) (g : GA) :
     s (irat γ * g) = γ • s g := s.equivariance γ g
 
-
 def shift (a : GA) (s : Sect X) : Sect X where
-  toFun g := s (g*a)
+  toFun g := s (g * a)
   equivariance γ g := by rw [mul_assoc, equiv]
   smooth := by
     have t : Tendsto (fun u => a⁻¹ * u * a) (𝓝 1) (𝓝 1) := by
       simpa using ((continuous_id'.tendsto (1 : GA)).const_mul a⁻¹).mul_const a
     filter_upwards [t.eventually s.smooth] with u h
     intro g
-    simpa [mul_assoc] using h (g*a)
+    simpa [mul_assoc] using h (g * a)
 
 instance : MulAction GA (Sect X) where
   smul := shift
@@ -77,42 +76,43 @@ lemma fixed_iff (s : Sect X) (L : Level) :
   ⟨fun h _ hu g => DFunLike.congr_fun (h.eq hu) g,
     fun h => Fixed.of_eq fun u hu => Sect.ext (h u hu)⟩
 
-def map (f : X → Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x)
-    (s : Sect X) : Sect Y where
+def map (f : X → Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x) (s : Sect X) : Sect Y where
   toFun g := f (s g)
-  equivariance _ _ := by rw [equiv,h]
+  equivariance _ _ := by rw [equiv, h]
   smooth := s.smooth.mono fun _ e g => congrArg _ (e g)
 
 @[simp] lemma map_apply (f : X → Y) (h) (s : Sect X) (g) :
     map f h s g = f (s g) := rfl
 
-def map₂ (f : X → X → X)
-    (h : ∀ (γ : QG) x y, f (γ • x) (γ • y) = γ • f x y)
-    (s t : Sect X) : Sect X where
+def map₂ (f : X → X → X) (h : ∀ (γ : QG) x y, f (γ • x) (γ • y) = γ • f x y) (s t : Sect X)
+    : Sect X where
   toFun g := f (s g) (t g)
-  equivariance _ _ := by rw [equiv,equiv,h]
-  smooth := (s.smooth.and t.smooth).mono fun _ e g =>
-    congrArg₂ _ (e.1 g) (e.2 g)
+  equivariance _ _ := by rw [equiv, equiv, h]
+  smooth := (s.smooth.and t.smooth).mono fun _ e g => congrArg₂ _ (e.1 g) (e.2 g)
 
 end
 
-variable {X Y : Type*} [AddCommGroup X] [DistribMulAction QG X]
-  [AddCommGroup Y] [DistribMulAction QG Y]
+variable
+  {X Y : Type*} [AddCommGroup X] [DistribMulAction QG X] [AddCommGroup Y] [DistribMulAction QG Y]
 
-instance : Zero (Sect X) :=
-  ⟨⟨fun _ => 0, by simp, by simp⟩⟩
+instance : Zero (Sect X) := ⟨⟨fun _ => 0, by simp, by simp⟩⟩
 
 instance : Add (Sect X) := ⟨map₂ (· + ·) (by simp)⟩
-instance : Neg (Sect X) := ⟨map (- ·) (by simp)⟩
+instance : Neg (Sect X) := ⟨map (-·) (by simp)⟩
 instance : Sub (Sect X) := ⟨map₂ (· - ·) (by simp [smul_sub])⟩
 
-instance {R : Type*} [Semiring R] [Module R X] [SMulCommClass QG R X] :
-    SMul R (Sect X) :=
+instance {R : Type*} [Semiring R] [Module R X] [SMulCommClass QG R X] : SMul R (Sect X) :=
   ⟨fun r => map (r • ·) (fun _ _ => (smul_comm _ r _).symm)⟩
 
 instance : AddCommGroup (Sect X) :=
-  Function.Injective.addCommGroup (fun s : Sect X => ⇑s) DFunLike.coe_injective
-    rfl (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+  Function.Injective.addCommGroup
+    (fun s : Sect X => ⇑s)
+    DFunLike.coe_injective rfl
+    (fun _ _ => rfl)
+    (fun _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
 
 instance : DistribMulAction GA (Sect X) where
   smul_zero _ := rfl
@@ -158,6 +158,14 @@ variable {R}
     (r • s) g = r • s g := rfl
 
 variable [Module R Y] [SMulCommClass QG R Y]
+
+def mapL (f : X →ₗ[R] Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x) : Sect X →ₗ[R] Sect Y where
+  toFun := map f h
+  map_add' _ _ := Sect.ext fun _ => map_add f _ _
+  map_smul' _ _ := Sect.ext fun _ => map_smul f _ _
+
+@[simp] lemma mapL_apply (f : X →ₗ[R] Y) (h) (s : Sect X) (g) :
+    mapL f h s g = f (s g) := rfl
 
 end Sect
 

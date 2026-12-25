@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Q
@@ -28,8 +29,7 @@ abbrev fastPseudoEMetricSpace : PseudoEMetricSpace (Euler v) := inferInstance
 abbrev fastAddZeroClass : AddZeroClass (Euler v) := inferInstance
 
 attribute [scoped instance 1100]
-  fastZero fastAdd fastSub fastNeg fastSMul fastAddMonoid
-  fastAddGroup fastAddCommGroup fastPseudoMetricSpace
-  fastUniformSpace fastPseudoEMetricSpace fastAddZeroClass
+  fastZero fastAdd fastSub fastNeg fastSMul fastAddMonoid fastAddGroup fastAddCommGroup
+  fastPseudoMetricSpace fastUniformSpace fastPseudoEMetricSpace fastAddZeroClass
 
 end OAI.NumberTheory.BSD.RADCOM.Energy.Euler.Cache

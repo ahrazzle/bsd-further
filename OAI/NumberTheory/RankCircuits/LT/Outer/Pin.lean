@@ -1,14 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Monthly
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Satellite
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Raise
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.LT.Outer
 
@@ -51,8 +51,7 @@ lemma det (g) : chi trio g = half g ^ 2 * delta g := by
   have red : PadicInt.toZMod (chi trio g) = (cycl₁ trio g : ZMod trio) := rfl
   rw [uh_sq,red,← delta,mul_comm (delta _),mul_assoc,← pow_two,sq,mul_one]
 
-def lift (y : Primes → ℤ_[trio]) (q : Primes) : ℤ_[trio] :=
-  half (Fr q) * y q
+def lift (y : Primes → ℤ_[trio]) (q : Primes) : ℤ_[trio] := half (Fr q) * y q
 
 variable {o : Oct} {t : Primes → ℂ} {S : Set Primes} {y : Primes → ℤ_[trio]}
 
@@ -87,10 +86,10 @@ lemma Letters.integral (l : Letters t S y) {a}
   rw [d.bad p hp k hk]
   exact zero_mem _
 
-lemma budding [Cottage] (m : Menu o t S) (l : Letters t S y) (good : GoodOne t S) :
+lemma budding [XL.Analytic.Lantern] (m : Menu o t S) (l : Letters t S y) (good : GoodOne t S) :
     ∃ N, 0 < N ∧ Bud trio N (lift y) := by
   obtain ⟨N,f,hn,dvd,ch,d⟩ := good
-  refine ⟨N,hn,Cottage.raise hn dvd ⟨0,dvd_mul_right ..⟩ f
+  refine ⟨N,hn,Seed.raiseWeight hn dvd f
     (fun g hg => (ch g hg).trans (by rw [tri_eq]; rfl)) (t := y) ⟨d.one,?_,?_⟩ ?_⟩
 
   · intro n
@@ -165,41 +164,45 @@ end GPin
 
 open GPin Analytic
 
-theorem Satellite.tepee [Chebot] [Cottage] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
-    (satellite : Satellite) : Tepee := by
+theorem Satellite.tepee
+    [Chebot] [XL.Analytic.Lantern] [Germs] [Sparks] [Width]
+    (satellite : Satellite)
+    : Tepee := by
   intro o
-  obtain ⟨t,S,m,good⟩ := satellite o
-  obtain ⟨y,l⟩ := letters_available m
-  obtain ⟨N,pos,bud⟩ := budding m l good
+  obtain ⟨t, S, m, good⟩ := satellite o
+  obtain ⟨y, l⟩ := letters_available m
+  obtain ⟨N, pos, bud⟩ := budding m l good
   have : NeZero N := ⟨pos.ne'⟩
   have r := ready m l
-  obtain ⟨β,glean,prod⟩ := harvest (fun n => (stereo_bud bud r.diag n).month r)
-    half (continuous_uh.comp (chi_continuous _)) y l.fin (Eventually.of_forall fun _ => rfl)
-    delta det
+  obtain ⟨β, glean, prod⟩ :=
+    harvest
+      (fun n => month (n := n) bud r)
+      half (continuous_uh.comp (chi_continuous _)) y l.fin (Eventually.of_forall fun _ => rfl) delta
+      det
   let b (g) := tune (β g)
   have eq g (hg : g ∈ o.quats) : b g = o.tr g := by
-    obtain ⟨q,s,⟨e,rho⟩,ag,hq⟩ := choose_conjFr g
-      ((glean.smooth g).and (rho_local o g))
-      (glean.agrees.and (show ∀ᶠ q in cofinite, q ∈ S from m.cofin))
+    obtain ⟨q, s, ⟨e, rho⟩, ag, hq⟩ :=
+      choose_conjFr g ((glean.smooth g).and (rho_local o g))
+        (glean.agrees.and (show ∀ᶠ q in cofinite, q ∈ S from m.cofin))
     rw [show b g = tune (β g) from rfl, ← e, ag]
     exact matchq m l hg hq s rho
   have spell : Spell b := by
     refine ⟨(eq _ (one_mem _)).trans o.spell.one, ?_⟩
     intro g h
     unfold b
-    rw [← map_mul,prod,map_add,map_mul,tune_delta]
+    rw [← map_mul, prod, map_add, map_mul, tune_delta]
 
   have late : ∀ᶠ q in cofinite, t q = b (Fr q) := by
     filter_upwards [m.cofin,glean.agrees] with q hq e
     have := e 1
-    rw [conjFr, one_mul, inv_one,mul_one] at this
+    rw [conjFr, one_mul, inv_one, mul_one] at this
     unfold b
-    rw [this,l.agrees q hq]
-  refine ⟨t,S,m,good,?_⟩
-  rcases o.rigid spell eq with h|h
+    rw [this, l.agrees q hq]
+  refine ⟨t, S, m, good, ?_⟩
+  rcases o.rigid spell eq with h | h
   · exact .inl (late.mono fun q e => e.trans (h _))
   right
   filter_upwards [late,eventually_cofinite_ne trio] with q e ne
-  rw [e,h,Fr,sign_frob ne]
+  rw [e, h, Fr, sign_frob ne]
 
 end OAI.NumberTheory.RankCircuits.LT.Outer

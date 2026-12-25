@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Laplace
@@ -15,8 +16,9 @@ namespace OAI.NumberTheory.RankCircuits.Momentum
 open MeasureTheory ProbabilityTheory Set Real Filter
 open scoped ENNReal RealInnerProductSpace Topology
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 variable {x : E} {a t : ℝ}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Feel
 public import OAI.NumberTheory.EllipticRank.Oscillator.Zip
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Bottle
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Station.Scope
 open NSA Growth HX HX.Obj Glaze
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} (p : z.Scope) {I : Type*}
 

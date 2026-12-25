@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.StageA
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Arena
@@ -67,19 +68,6 @@ def Request (β : Beta) (ε : ℝ) (G : Guard C) : Prop :=
       [Fintype Λ] [DecidableEq Λ] [Nonempty Λ]
       {r : ℕ} [Nonempty (Fin r)] {A : Arena Φ J (Fin r) Λ},
       A.Valid B → ∃ w, Response P D δ B A w ∧ G.Holds w
-
-class GoodStep : Prop where
-  exists_stage (C N : Sheet)
-      [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
-      [C.ProductLength] [C.Linear KB] [C.Compatible KB]
-      [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact] [N.Length] [N.Complete]
-      [N.ProductLength] [N.Linear KB] [N.Compatible KB]
-      [C.Catalytic]
-      (hp : HasPerm N) (hg : GridRich N) :
-    ∃ K γ : ℝ, 1 ≤ K ∧ 0 < γ ∧
-      ∀ {β : Beta} {ε : ℝ} {G : Guard C},
-      0 < ε → Request C N β ε G → ∀ n₀ : ℕ,
-      ∃ A : StageA C, n₀ ≤ A.n ∧ A.Valid β K γ ε ∧ G.Holds A.raw
 
 end C11.StageA
 end OAI.NumberTheory.BSD.RADCOM

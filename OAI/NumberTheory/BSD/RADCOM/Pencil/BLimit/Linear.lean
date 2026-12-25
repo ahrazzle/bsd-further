@@ -13,14 +13,13 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Sheet Coh Ultra Filter
 
-variable {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
-  [Small.{1} ι] [UPTheory] {T : Tower} [T.BasicLaws]
-  {L : Ultra U W V} {F : ∀ i, Pen T (W i).C} {G : Pen T V.C}
-  {b : HMat ℕ → L.BLink} {D : Set (HMat ℕ)}
-  [∀ i, (W i).Linear KB] [V.Linear KB] [L.Linear KB]
+variable
+  {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} [Small.{1} ι] [UPTheory]
+  {T : Tower} [T.BasicLaws]
+  {L : Ultra U W V} {F : ∀ i, Pen T (W i).C} {G : Pen T V.C} {b : HMat ℕ → L.BLink}
+  {D : Set (HMat ℕ)} [∀ i, (W i).Linear KB] [V.Linear KB] [L.Linear KB]
 
-theorem BPass.linear (p : BPass L F G G.dom b)
-    (h : EvLinear U F G.dom) : G.Linear where
+theorem BPass.linear (p : BPass L F G G.dom b) (h : EvLinear U F G.dom) : G.Linear where
   map_sca hu a := by
     rw [p.tgt hu]
     apply (p.arr hu hu (by rw [sub_self]; exact T.scalar_mem a)).eq_of (.sca _ a)

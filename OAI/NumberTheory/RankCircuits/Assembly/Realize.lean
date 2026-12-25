@@ -15,7 +15,6 @@ open Filter Real
 open NSA Growth
 open scoped Topology
 
-
 open Square
 
 def logBand (x l : ℝ) : Band :=
@@ -94,7 +93,6 @@ variable {ε : ℝˢ}
 lemma slot_t (he : 0 < ε) : (q.slot ε).t = ε*std q.amp := by
   standardize with he
   exact ite_eq_left he
-
 
 lemma slot_mu (he : 0 < ε) : (q.slot ε).mu = ε*std q.vol := by
   rw [Slot.mu,q.slot_t he,q.slot_ell,vol,std_mul,mul_assoc]

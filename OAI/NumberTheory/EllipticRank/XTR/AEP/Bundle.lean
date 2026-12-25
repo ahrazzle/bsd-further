@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.TV
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Refine
@@ -19,15 +20,8 @@ lemma allocate (n : J → ℕ) (total : (∑ j, n j) ≤ Nat.card I) :
   let := Fintype.ofFinite I
   obtain ⟨e⟩ : Nonempty ((Σ j, Fin (n j)) ↪ I) :=
     Function.Embedding.nonempty_of_card_le (by simpa [Nat.card_eq_fintype_card] using total)
-  let h j : Fin (n j) ↪ I := ⟨fun a => e ⟨j,a⟩,
-    fun _ _ u => by simpa using e.injective u⟩
-  refine ⟨fun j => univ.map (h j), by simp, ?_⟩
-  intro j k ne
-  apply Finset.disjoint_left.mpr
-  intro i x y
-  obtain ⟨a,_,rfl⟩ := mem_map.mp x
-  obtain ⟨b,_,u⟩ := mem_map.mp y
-  exact ne (congrArg Sigma.fst (e.injective u.symm))
+  refine ⟨fun j => (univ.map (.sigmaMk j)).map e, by simp, fun j k ne => ?_⟩
+  simp [Function.onFun, Finset.disjoint_left, ne.symm]
 
 omit [Fintype J] in
 lemma mutual_read {s : J → Finset I} (d : Pairwise (Function.onFun Disjoint s)) :
@@ -54,32 +48,37 @@ variable (r : Ready S I B q)
 include r
 
 omit [∀ j, Finite (T j)] in
-private theorem bit_sets (X : ∀ j, S → T j) (m : Mutual X) :
-    ∃ s : J → Finset I, Pairwise (Function.onFun Disjoint s) ∧
-      ∀ j,
-        weight B (1,s j) ≤ H (X j) ∧ H (X j) ≤ weight B (1,s j) + 4/q^2 ∧
-        (Subsingleton (Bits (s j)) ∨
-          log (Nat.card (Bits (s j))) + 2*slack B q ≤ B * H (X j)) := by
+private theorem bit_sets (X : ∀ j, S → T j) (m : Mutual X)
+    : ∃ s : J → Finset I,
+      Pairwise (Function.onFun Disjoint s)
+        ∧ ∀ j,
+          weight B (1, s j) ≤ H (X j) ∧ H (X j) ≤ weight B (1, s j) + 4 / q ^ 2
+            ∧ (Subsingleton (Bits (s j))
+              ∨ log (Nat.card (Bits (s j))) + 2 * slack B q ≤ B * H (X j)) := by
   choose n up low rate using fun j => r.short _ (H_nonneg (X j))
 
   have total : (∑ j, n j) ≤ Nat.card I := by
     apply (Nat.cast_le (α := ℝ)).mp
     apply le_of_mul_le_mul_right _ (show 0 < log 2 by linarith [log2])
-    rw [Nat.cast_sum,sum_mul]
+    rw [Nat.cast_sum, sum_mul]
     refine (sum_le_sum (fun j _ => up j)).trans (le_trans ?_ r.space)
-    rw [← mul_sum,← m.H_pi]
+    rw [← mul_sum, ← m.H_pi]
     exact mul_le_mul_of_nonneg_left (H_max _) (by positivity)
-  obtain ⟨s,h,d⟩ := allocate n total
-  refine ⟨s,d,fun j => ?_⟩
-  rw [log_card_read,h]
-  simp only [weight,h]
-  refine ⟨(div_le_iff₀ (by linarith [r.blocks])).mpr (by rw [mul_comm (H _)]; exact up j),
-    low j, (rate j).imp ?_ id⟩
+  obtain ⟨s, h, d⟩ := allocate n total
+  refine ⟨s, d, fun j => ?_⟩
+  rw [log_card_read, h]
+  simp only [weight, h]
+  refine ⟨
+    (div_le_iff₀ (by linarith [r.blocks])).mpr (by rw [mul_comm (H _)]; exact up j),
+    low j,
+    (rate j).imp ?_ id
+  ⟩
   intro z
   have eq : s j = ∅ := card_eq_zero.mp ((h j).trans z)
   rw [eq]
   constructor
-  intro a b; funext i
+  intro a b
+  funext i
   exact (notMem_empty _ i.property).elim
 
 /-- Use disjoint masks with rates near each entropy; couple to extracted bits
@@ -117,46 +116,47 @@ private lemma coupled (X : ∀ j, S → T j) (m : Mutual X) (count : Nat.card J 
     (eps_pos q).le (by linarith [r.big])]
 
 /-- Shared recoding with a fit for each face. -/
-theorem bundle (X : ∀ j, S → T j) (m : Mutual X) (count : Nat.card J ≤ q) :
-    ∃ (s : J → Finset I) (g : Perm (Bits I)),
-      Pairwise (Function.onFun Disjoint s) ∧
-      (∀ j, Fits B q (X j) (g,s j) ∧ H (X j) ≤ weight B (g,s j) + 4/q^2) ∧
-      (∀ t : Finset J, Fits B q (Leaf.join X t) (g, t.biUnion s)) := by
-  obtain ⟨s,g,f,d,w,x⟩ := r.coupled X m count
-  refine ⟨s,g,d,fun j => ⟨⟨(w j).1, f j, ?_⟩,(w j).2⟩, fun t => ⟨?_,?_⟩⟩
+theorem bundle (X : ∀ j, S → T j) (m : Mutual X) (count : Nat.card J ≤ q)
+    : ∃ (s : J → Finset I) (g : Perm (Bits I)),
+      Pairwise (Function.onFun Disjoint s)
+        ∧ (∀ j, Fits B q (X j) (g, s j) ∧ H (X j) ≤ weight B (g, s j) + 4 / q ^ 2)
+        ∧ (∀ t : Finset J, Fits B q (Leaf.join X t) (g, t.biUnion s)) := by
+  obtain ⟨s, g, f, d, w, x⟩ := r.coupled X m count
+  refine ⟨s, g, d, fun j => ⟨⟨(w j).1, f j, ?_⟩, (w j).2⟩, fun t => ⟨?_, ?_⟩⟩
   · apply le_trans _ x
     exact (unif _).event_mono fun p ne h => ne (congrFun h j)
   · rw [m.H_join t]
     apply le_trans _ (sum_le_sum (fun j _ => (w j).1))
     unfold weight
     simp only [card_biUnion (show (↑t : Set J).PairwiseDisjoint s from fun _ _ _ _ h => d h),
-      Nat.cast_sum, div_eq_mul_inv,sum_mul]
+      Nat.cast_sum, div_eq_mul_inv, sum_mul]
     exact le_rfl
 
-  · let u p (j : (↑t : Set J)) := read (g,s j.val) p
+  · let u p (j : (↑t : Set J)) := read (g, s j.val) p
     let v p (j : (↑t : Set J)) := f j.val (raw I B (X j.val) p)
-    have step : Costs u v (10*q*eps q) :=
-      ⟨id, le_trans ((unif _).event_mono fun p ne h =>
-          ne (funext fun j => congrFun h j.val)) x⟩
-    have dom : Factors (read (g,t.biUnion s)) u := by
-      intro a b e; funext i
-      obtain ⟨j,jt,ji⟩ := mem_biUnion.mp i.property
-      exact congrFun (congrFun e ⟨j,jt⟩) ⟨i,ji⟩
+    have step : Costs u v (10 * q * eps q) :=
+      ⟨id, le_trans ((unif _).event_mono fun p ne h => ne (funext fun j => congrFun h j.val)) x⟩
+    have dom : Factors (read (g, t.biUnion s)) u := by
+      intro a b e
+      funext i
+      obtain ⟨j, jt, ji⟩ := mem_biUnion.mp i.property
+      exact congrFun (congrFun e ⟨j, jt⟩) ⟨i, ji⟩
     have dom' : Factors v (raw I B (Leaf.join X t)) := by
-      intro a b e; funext j
+      intro a b e
+      funext j
       have h : Factors (X j.val) (Leaf.join X t) := fun _ _ k => congrFun k j
       exact congrArg (f j.val) (raw_factor h e)
     simpa using ((Costs.of dom).trans step).trans (Costs.of dom')
 
 /-- Single encoder guarantee. -/
-theorem encode {A : Type} [Finite A] (X : S → A) :
-    Fits B q X (enc I B q X) ∧ H X ≤ weight B (enc I B q X) + 4/q^2 := by
+theorem encode {A : Type} [Finite A] (X : S → A)
+    : Fits B q X (enc I B q X) ∧ H X ≤ weight B (enc I B q X) + 4 / q ^ 2 := by
   have m : Mutual (fun _ : Unit => X) := by
     let e := (Equiv.funUnique Unit S).symm
-    have k : Mutual (fun (_ : Unit) (p : S) => p) :=
-      Mutual.pi.pull (Uniform.equiv e)
+    have k : Mutual (fun (_ : Unit) (p : S) => p) := Mutual.pi.pull (Uniform.equiv e)
     exact k.of (fun _ _ _ => congrArg X)
-  obtain ⟨s,g,_,w,_⟩ := r.bundle (fun _ => X) m
-    (by simpa using (show 1 ≤ q by linarith [r.big]))
-  exact Classical.epsilon_spec (p := fun c : Code I => Fits B q X c ∧
-    H X ≤ weight B c + 4/q^2) ⟨_,w ()⟩
+  obtain ⟨s, g, _, w, _⟩ :=
+    r.bundle (fun _ => X) m (by simpa using (show 1 ≤ q by linarith [r.big]))
+  exact Classical.epsilon_spec
+    (p := fun c : Code I => Fits B q X c ∧ H X ≤ weight B c + 4 / q ^ 2)
+    ⟨_, w ()⟩

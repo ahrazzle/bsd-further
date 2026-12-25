@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Beam
@@ -18,7 +19,7 @@ namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
 def Mist {A : Type} [AddCommGroup A] (x y : E.Ω → A) : Prop :=
-  ∀ (τ : E.Trace) (d : ℝ), τ.May (tap (x-y) d) 0
+  ∀ (τ : E.Trace) (d : ℝ), τ.May (tap (x - y) d) 0
 
 namespace Mist
 

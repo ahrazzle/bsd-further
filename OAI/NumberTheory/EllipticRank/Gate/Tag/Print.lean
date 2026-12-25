@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Line
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Room
@@ -7,16 +8,12 @@ public import OAI.NumberTheory.EllipticRank.ANG.Paint.Mint
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
-open Theater Frame
 variable {t : Theater} {r : Shard}
 
 open OAI.NumberTheory.RankCircuits.Spectrum
@@ -59,7 +56,7 @@ variable [WAPI]
 
 /-- Mint using shaded relation; keep tags and entropy (less small
 fees). Includes change of units by shard factor k. -/
-lemma publish (est : Estate t.kit) {k : ℝ} (small : k ≤ 2) (eq : t.E s = k*t.E r)
+lemma publish (est : XEstate t.kit) {k : ℝ} (small : k ≤ 2) (eq : t.E s = k*t.E r)
     {w m : t.Row → ℝ} (fit : ∀ i, w i ≤ (t.N:ℝ)^10)
     {x : t.Ω r → (t.Pair s).Label} (l : F.τ.Live F.deck x)
     (h : A.Manuscript F w m x) :

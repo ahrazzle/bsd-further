@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Reader
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Mills
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -88,6 +87,38 @@ lemma scan_conc (ht : 0 ≤ T) (hu : T ≤ u) (h : ∀ i, S.c (Y i) (Y i) ≤ 1)
   apply le_trans _ (mul_le_mul_of_nonneg_left b (by positivity))
   apply scan_upper ht hu h (measurableSet_le measurable_const (by fun_prop))
   simp [cov]
+
+/-- Multiplicative shift, up to concentration error, for any signed shift `s`. -/
+lemma scan_shift (ht : 0 ≤ T) (h : ∀ i, S.c (Y i) (Y i) ≤ 1)
+    {Z : RV ι} {v : ℝ} (hz : S.c Z Z = v) (hv : v ≤ 1)
+    (cov : ∀ i, S.c Z (Y i) = v)
+    {a : ℝ} (ha : 0 ≤ a) (s : ℝ) :
+    exp (-(s ^ 2 * v / 2) - s * (T * v) - |s| * a) *
+      (S.P.real (scan Y T) - Fintype.card J * exp (-T ^ 2 / 2) * (2 * exp (-a ^ 2 / 2))) ≤
+      S.P.real (scan Y (T + s * v)) := by
+  let E : Set (Sample ι) := {ω | a ≤ |Z ω - T * v|}
+  have m : MeasurableSet E := measurableSet_le measurable_const (by fun_prop)
+  have c := scan_conc ht le_rfl h (hz.le.trans hv) cov ha
+  have b : _ ≤ S.P.real (scan Y T \ E) :=
+    (sub_le_sub_left c (S.P.real (scan Y T))).trans (le_of_eq (by
+      change _ - S.P.real (scan Y T ∩ E) = _
+      rw [sub_eq_iff_eq_add, measureReal_sdiff_add_inter m]))
+  apply (mul_le_mul_of_nonneg_left b (exp_pos _).le).trans
+  -- Translate good hits by tilt sZ (shifting all scores by sv).
+  apply S.lower (s • Z) ((meas_scan (by fun_prop)).diff m)
+  · rintro ω ⟨_, he⟩
+    simp only [E, mem_ofPred_eq, not_le] at he
+    rw [S.c_smul_left, S.c_smul_right, hz, RV.smul_eval]
+    have le : s * (Z ω - T * v) ≤ |s| * a := by
+      apply (le_abs_self _).trans
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left he.le (abs_nonneg _)
+    linear_combination le
+  · rintro ω ⟨r, _⟩
+    obtain ⟨i, hi⟩ := mem_iUnion.mp r
+    refine mem_iUnion.mpr ⟨i, ?_⟩
+    rw [spike, mem_ofPred, S.eval_shift, S.c_smul_right, S.symm, cov]
+    exact add_le_add hi le_rfl
 
 /-- Packing bound for a coarse family. -/
 lemma pack (ht : 0 ≤ T) (h : ∀ i, S.c (Y i) (Y i) = 1)

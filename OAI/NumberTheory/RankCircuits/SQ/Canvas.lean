@@ -11,14 +11,11 @@ public import OAI.NumberTheory.RankCircuits.WFlags.Wear
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes
 
@@ -60,11 +57,6 @@ def energy (U : (z.X s).Flag) := -(k.body s 0).dg U / z.G.res s.mu
 
 /-- Slot energy in horizontal units. -/
 def hEnergy (U : (z.X s).Flag) := -(k.body s 0).dg U / z.G.res s.nu
-
-@[legal] theorem legal_height : Legal k.height := by unfold height; legal
-@[legal] theorem legal_deficit : Legal k.deficit := by unfold deficit; legal
-@[legal] theorem legal_energy : Legal (k.energy s) := by unfold energy; legal
-@[legal] theorem legal_hEnergy : Legal (k.hEnergy s) := by unfold hEnergy; legal
 
 /-- Bounded global flag with fixed cuts. -/
 structure FixedFlag (X : k.space.Flag) : Prop where
@@ -122,7 +114,7 @@ theorem height_nonneg (X) : 0 ≤ k.height X := by
 
 variable {k}
 
-theorem FixedFlag.deficit_nonneg [Tight] (h : k.FixedFlag X) :
+theorem FixedFlag.deficit_nonneg (h : k.FixedFlag X) :
     0 ≤ₐ[z.G.res k.W.v] k.deficit X := by
   unfold deficit
   layer t

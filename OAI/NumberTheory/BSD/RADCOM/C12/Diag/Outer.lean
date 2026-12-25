@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Filter
 
 variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {W V D : Coh} [W.Here] [V.Here]
   {F : W.Strong V} {L : Joint U V D}
 
 structure OuterData (F : W.Strong V) (L : Joint U V D) where
@@ -45,8 +45,6 @@ structure OuterData (F : W.Strong V) (L : Joint U V D) where
 attribute [instance] OuterData.total OuterData.pp OuterData.sym OuterData.length OuterData.reflects
 
 structure Outer (F : W.Strong V) (L : Joint U V D) extends OuterData F L where
-  lift_price {P : Pack F L} {y t} : P.Price y t →
-    ∃ x, x ≤ (link P).src.full ∧ (link P).cut x = y
   lift_graph {P Q : Pack F L} {f} : P.Graph Q f →
     ∃ e, (e :ₒ (link P).src ⟶ (link Q).src) ∧ (link P).arr (link Q) e = f
   wit_iff {P : Pack F L} : P.NL → ∀ {y},
@@ -58,20 +56,6 @@ structure Outer (F : W.Strong V) (L : Joint U V D) extends OuterData F L where
   nl_realize (l) : (realize l).NL
   link_realize (l) : link (realize l) = l
   same {P Q : Pack F L} : P.NL → Q.NL → link P = link Q → P.Same Q
-
-  obj : g.Link → D.C.Ob
-  neutral_obj (l) : D.Neutral (obj l)
-  eta_obj (l) : D.η.ob (obj l) = l.tgt
-  obj_link {P : Pack F L} : P.NL → obj (link P) = P.tgt
-  obj_zero : obj 0 = 0
-  obj_one : obj 1 = 1
-  obj_plus (l m) : obj (l ⊞ m) = obj l ⊞ obj m
-  obj_mul (l m) : obj (l * m) = obj l * obj m
-
-class OuterTheorem : Prop where
-  exists_outer [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here]
-    (F : W.Strong V) (L : Joint U V D) : Nonempty (Outer F L)
 
 namespace Outer
 

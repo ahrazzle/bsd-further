@@ -60,15 +60,6 @@ variable {A : Type*}
 
 instance [SMul A R] : SMul (Hy A) (HMatrix I J R) := ⟨fun a b => ★(a • b)⟩
 
-instance [Semiring A] [AddCommMonoid R] [Module A R] :
-    Module (Hy A) (HMatrix I J R) where
-  one_smul := by standardize; exact one_smul _
-  mul_smul := by standardize; exact mul_smul
-  smul_zero := by standardize; exact smul_zero
-  smul_add := by standardize; exact smul_add
-  zero_smul := by standardize; exact zero_smul _
-  add_smul := by standardize; exact add_smul
-
 @[internal] def mul [Semiring R] [HIdx J]
     (x : HMatrix I J R) (y : HMatrix J K R) : HMatrix I K R :=
   ★ᵢ[J](x*y)
@@ -101,8 +92,6 @@ instance [Ring R] : Ring (HMatrix I I R) where
   intCast k := ★ᵢ[I](↑k)
   intCast_ofNat k := by standardize; exact Int.cast_natCast k
   intCast_negSucc k := by standardize; exact AddGroupWithOne.intCast_negSucc k
-
-instance [CommRing R] : Inv (HMatrix I I R) := ⟨fun x => ★ᵢ[I](x⁻¹)⟩
 
 end
 end HMatrix

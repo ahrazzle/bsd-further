@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Catalog
+public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Navigate
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.SimLaw
 import OAI.NumberTheory.BSD.RADCOM.C04.Age.Score
 
-/-! # The generator catalog -/
+/-! # Fixed-generator identities in first ambient -/
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find
@@ -34,7 +35,7 @@ private lemma gap_uniform {X : Type*} [Flags X] (f : X) (cap : InCap 0 1 f)
 
 variable {E : Curve} {g : ℕ} {W : ℝ}
 
-private lemma target_gap (s : Stage E g) (h : s.Basic) (f : Target E g)
+public theorem target_gap (s : Stage E g) (h : s.Basic) (f : Target E g)
     (good : f.Allowed s.W) (fits : f.Fits s.depth s.n) (u : ℝ) (hu : 0 ≤ u) :
     gap (f.val s.S) (anchor u) = f.call s.W u := by
   cases f with
@@ -53,10 +54,9 @@ private lemma target_gap (s : Stage E g) (h : s.Basic) (f : Target E g)
     · exact False.elim (Finset.ne_of_mem_erase hi rfl)
     · rfl
 
-private def trim (f : Sim E g) (I : Band) : Sim E g :=
-  { f with box := f.box.withBand I }
+private def trim (f : Sim E g) (I : Band) : Sim E g := { f with box := f.box.withBand I }
 
-private lemma halves (I : Band) :
+private lemma split_band (I : Band) :
     ∃ A B : Band, A ≤ I ∧ B ≤ I ∧ A.ell = I.ell / 2 ∧ B.ell = I.ell / 2 ∧
       A.lo = I.lo ∧ B.lo = A.hi ∧ B.hi = I.hi := by
   have pos := half_pos I.ell_pos
@@ -91,28 +91,32 @@ private lemma sum_score {f : Sim E g} {A B : Band}
     rw [Set.indicator_of_notMem ha, Set.indicator_of_mem hb, zero_add]
     rfl
 
-public theorem generatorCatalog : Catalog where
-  call := target_gap
-  halves {E g W} f good pos := by
-    cases f with
-    | digit => exact False.elim (lt_irrefl (0:ℝ) pos)
-    | sim f =>
-      change f.Fixed W at good
-      obtain ⟨A,B,hA,hB,wA,wB,lo,mid,hi⟩ := halves f.box.band
-      have gA := trim_fixed good wA
-      have gB := trim_fixed good wB
-      refine ⟨.sim (trim f A),.sim (trim f B),gA,gB,wA,wB,?_,?_⟩
-      · intro u
-        simp only [Target.call, Target.weight, Target.axisCoeff, trim, Box.mass,
-          Box.h_withBand, Box.band_withBand, wA, wB]
-        ring
-      · rintro s h rfl fits
-        have depth := fits.1.trans h.depth_le
-        obtain ⟨U,D,hd,sc⟩ := h.own_box (good.valid.mono depth)
-        have sa := hd.score _ (gA.valid.mono depth) rfl (f.box.withBand_le hA) (fun _ _ => rfl)
-        have sb := hd.score _ (gB.valid.mono depth) rfl (f.box.withBand_le hB) (fun _ _ => rfl)
-        refine sc.eq (sa.add sb) ?_
-        filter_upwards [Age.ae_rectangle f.box (fun _ : Fin g => s.R)] with _ hr
-        exact sum_score lo mid hi s.R hr
+/-- A generator of positive width is the sum of two of half its width. -/
+public theorem Target.Allowed.halves {f : Target E g} (good : f.Allowed W) (pos : 0 < f.width) :
+    ∃ a b : Target E g,
+      a.Allowed W ∧ b.Allowed W ∧ a.width = f.width / 2 ∧ b.width = f.width / 2
+        ∧ (∀ u, f.call W u = a.call W u + b.call W u)
+        ∧ ∀ s : Stage E g,
+          s.Basic → s.W = W → f.Fits s.depth s.n → f.val s.S = cadd (a.val s.S) (b.val s.S) := by
+  cases f with
+  | digit => exact False.elim (lt_irrefl (0 : ℝ) pos)
+  | sim f =>
+    change f.Fixed W at good
+    obtain ⟨A, B, hA, hB, wA, wB, lo, mid, hi⟩ := split_band f.box.band
+    have gA := trim_fixed good wA
+    have gB := trim_fixed good wB
+    refine ⟨.sim (trim f A), .sim (trim f B), gA, gB, wA, wB, ?_, ?_⟩
+    · intro u
+      simp only [Target.call, Target.weight, Target.axisCoeff, trim, Box.mass, Box.h_withBand,
+        Box.band_withBand, wA, wB]
+      ring
+    · rintro s h rfl fits
+      have depth := fits.1.trans h.depth_le
+      obtain ⟨U, D, hd, sc⟩ := h.own_box (good.valid.mono depth)
+      have sa := hd.score _ (gA.valid.mono depth) rfl (f.box.withBand_le hA) (fun _ _ => rfl)
+      have sb := hd.score _ (gB.valid.mono depth) rfl (f.box.withBand_le hB) (fun _ _ => rfl)
+      refine sc.eq (sa.add sb) ?_
+      filter_upwards [Age.ae_rectangle f.box (fun _ : Fin g => s.R)] with _ hr
+      exact sum_score lo mid hi s.R hr
 
 end OAI.NumberTheory.BSD.RADCOM.Find

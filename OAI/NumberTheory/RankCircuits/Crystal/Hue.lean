@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: pointed observation in Pod.
 public import OAI.NumberTheory.RankCircuits.Crystal.Lift
@@ -19,8 +20,7 @@ open Matrix
 
 variable (a : StdDuet r) (s : r.Paint) (ρ : r.Registry u)
 
-def tugCord : Cord r u →+ Cord r u :=
-  Igneous.stir s.mat.valᵀ
+def tugCord : Cord r u →+ Cord r u := Igneous.stir s.mat.valᵀ
 
 lemma tug_onCord (f : Duo u →+ Duo u) (v : Cord r u) :
     tugCord s (onCord f v) = onCord f (tugCord s v) := by

@@ -8,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {d : ℕˢ} {A : Arena topS} {V : A.Obj}
 
@@ -77,4 +74,3 @@ theorem bake_long (a : ¬ d ≤ full) : bake d f = 0 := by simp [bake,a]
 
 theorem bake_const (a : d ≤ full) (x : V.Pt) : bake d (fun _ => x) = x :=
   Fired.bake a ⟨fun _ _ => x, ⟨by legal,by simp⟩, rfl, fun _ _ => rfl⟩
-

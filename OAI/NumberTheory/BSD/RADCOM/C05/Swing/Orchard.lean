@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Mat
@@ -11,9 +12,11 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Energy
 
 set_option linter.checkUnivs false in
-/-- Data of a family of stabilizations. The "terms at stage i" are those U such that
+/--
+Data of a family of stabilizations. The "terms at stage i" are those U such that
 `Fresh i U`. They are closed under lattice operations and remain fresh at any later
-stage with the same rank and degree. -/
+stage with the same rank and degree.
+-/
 structure Orchard {B : Blocks} (v : Dims B) where
   Stage : Type uI
   Term : Type uL
@@ -66,12 +69,10 @@ structure Ranks (m : O.Stage → O.Term → ℝ) (w' : O.Lane → ℝ) : Prop wh
 /-- Static properties of the data, available before studying optimization. -/
 structure Basic : Prop extends O.Setup, O.Ranks O.r O.w where
   d_bot (i) : O.d i ⊥ = 0
-  d_val {i U V} : O.Fresh i U → O.Fresh i V →
-    O.d i (U ⊓ V) + O.d i (U ⊔ V) = O.d i U + O.d i V
+  d_val {i U V} : O.Fresh i U → O.Fresh i V → O.d i (U ⊓ V) + O.d i (U ⊔ V) = O.d i U + O.d i V
   d_stable {i j U} : i ≤ j → O.Fresh i U → O.d j U = O.d i U
   d_piece (i a) : O.d i (O.piece {a}) = O.w a • O.g a
-  d_le [LinearOrder O.Lane] {i U} : O.Fresh i U →
-    O.d i U ≤ ∑ a, O.grade (O.r i) U a • O.g a
+  d_le [LinearOrder O.Lane] {i U} : O.Fresh i U → O.d i U ≤ ∑ a, O.grade (O.r i) U a • O.g a
 
 end Orchard
 end OAI.NumberTheory.BSD.RADCOM

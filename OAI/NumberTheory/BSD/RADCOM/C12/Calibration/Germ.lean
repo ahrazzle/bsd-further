@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Base
@@ -48,14 +49,12 @@ namespace Germ
 
 variable {κ : Type*} (p : c.Germ κ) (r : κ → Z' → Z)
 
-def reading (s : Z' → ℍ) (ρ : Setting Z') (i : I) : QCol (Fin a) :=
-  p.v i * QMat.scalar (ρ.val s)
+def reading (s : Z' → ℍ) (ρ : Setting Z') (i : I) : QCol (Fin a) := p.v i * QMat.scalar (ρ.val s)
 
 open Classical in
 def basisTest (k : κ) (i : I) : I → ℤ := Pi.single i (p.n k)
 
-def unaryRow (ρ : Setting Z') (k : κ) : D.LineAction c.X :=
-  p.unary k (ρ.remap id (r k))
+def unaryRow (ρ : Setting Z') (k : κ) : D.LineAction c.X := p.unary k (ρ.remap id (r k))
 
 def pairRow (ρ τ : Setting Z') (k : κ) : D.LineAction c.P :=
   p.pair k (ρ.remap id (r k)) (τ.remap id (r k))
@@ -71,17 +70,20 @@ structure Good [D.C.Linear KB] (H : Ultrafilter κ) (s : Z' → ℍ) : Prop wher
   ex_pair (k ρ τ) : (p.pair k ρ τ).Ex
   lin_pair (k ρ τ) : (p.pair k ρ τ).Linear
   rank_pair (k ρ τ l) : D.r ((p.pair k ρ τ).obj l) = 1
-  product (k ρ τ) : ∃ γ,
-    (p.pair k ρ τ).Product c.left c.right (p.unary k ρ) (p.unary k τ) γ
-  unary (ρ i) : Tendsto
-    (fun k => D.d ((p.unaryRow r ρ k).obj (c.unaryLine (p.basisTest k i))))
-    H (𝓝 (‖p.reading s ρ i‖ ^ 2))
-  pair (ρ τ i j) : Tendsto
-    (fun k => D.d ((p.pairRow r ρ τ k).obj (c.pairLine (p.basisTest k i) (p.basisTest k j))))
-    H (𝓝 (‖p.reading s ρ i + p.reading s τ j‖ ^ 2))
-  slopes (ρ i) (m : ℕ) : ∃ b, ∀ᶠ k in H,
-    (D.slope ((p.unaryRow r ρ k).obj (c.unaryLine (m • p.basisTest k i)))).call b = 0 ∧
-    (D.slope ((p.unaryRow r ρ k).obj (-c.unaryLine (m • p.basisTest k i)))).put (-b) = 0
+  product (k ρ τ) : ∃ γ, (p.pair k ρ τ).Product c.left c.right (p.unary k ρ) (p.unary k τ) γ
+  unary (ρ i)
+    : Tendsto
+      (fun k => D.d ((p.unaryRow r ρ k).obj (c.unaryLine (p.basisTest k i))))
+      H (𝓝 (‖p.reading s ρ i‖ ^ 2))
+  pair (ρ τ i j)
+    : Tendsto
+      (fun k => D.d ((p.pairRow r ρ τ k).obj (c.pairLine (p.basisTest k i) (p.basisTest k j))))
+      H (𝓝 (‖p.reading s ρ i + p.reading s τ j‖ ^ 2))
+  slopes (ρ i) (m : ℕ)
+    : ∃ b,
+      ∀ᶠ k in H,
+        (D.slope ((p.unaryRow r ρ k).obj (c.unaryLine (m • p.basisTest k i)))).call b = 0 ∧
+        (D.slope ((p.unaryRow r ρ k).obj (-c.unaryLine (m • p.basisTest k i)))).put (-b) = 0
 
 end Germ
 end CalBase

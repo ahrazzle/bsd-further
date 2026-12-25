@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Mux
@@ -38,7 +39,7 @@ lemma Local.mux (hu : (0 : S) ∈ u) (hf : F.Local u) (hg : G.Local u) :
 
 end Feature
 
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [Price.ScoreRules] [SaleAPI]
+variable {K : Type} [Field K] {T : Tariff K} [Quiet T]
 variable (P : Price Site T)
 
 lemma mass_mux {F G : Feat K} {u : Finset Site} (hu : 0 ∈ u) (pos : 0 < width u)

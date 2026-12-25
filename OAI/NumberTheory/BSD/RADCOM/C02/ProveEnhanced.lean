@@ -1,15 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enhanced
-import OAI.NumberTheory.HeckeWeil.EN.Determinant
 
 /-!
 # Prove enhanced determinant
 
-Use the seed proof of the one-input determinant. At grading, retain the
-usually-discarded first grade's cost. For a twist, this grade has a formula
-in terms of push, the right adjoint of pull. We'll need push (not just
-pull as in the seed) preserves indicators. This has a simple proof via
-truncation.
+Apply the two-cost grading bound to a twist. The port is expressed via the
+right adjoint of pull, which preserves indicators by truncation.
 -/
 
 namespace OAI.NumberTheory.HeckeWeil.Ent.Both
@@ -17,7 +14,7 @@ namespace OAI.NumberTheory.HeckeWeil.Ent.Both
 open AR
 
 section
-variable {s : Scale} {A B : Reg s} {f : Value A B} [IntegralAPI]
+variable {s : Scale} {A B : Reg s} {f : Value A B}
 
 section Push
 
@@ -58,23 +55,6 @@ end Push
 
 variable {ι : Type} {ν : ι → ℝ} (S : Sys s ν)
 
-/-- `grade_det` in EN.Determinant with the port cost retained. -/
-lemma grade_both {x : Em S.G (A ×ₑ B)} (hx : InCap 0 1 x) (h : size x ^ 2 = len x)
-    (V : Finset ι) (t : ι → ℝ) (ht : ∀ v ∈ V, 0 ≤ t v) :
-    S.emH x.port + S.emH x.ker +
-      ↑(∑ v ∈ V, ν v * (t v * len x.ker - len (S.emR v (dil (t v) x)).ker) : ℝ) ≤
-      S.emH x := by
-  have k := ENProof.em_aug_grade S V (fun v => anchor (t v)) (fun _ => anchor 0) x
-  simp only [aug_zero_ref,
-    fun v => ((S.arithmetic A).ordered v).charge_anchor_right,
-    fun v => ((S.arithmetic B).ordered v).charge_anchor_right,
-    zero_mul, mul_zero, Finset.sum_const_zero, neg_zero, WithTop.coe_zero, add_zero] at k
-  rw [WT.le_slide, neg_neg, add_right_comm (S.emH x.port), add_assoc,
-    ← WithTop.coe_add, neg_add_eq_sub, ← Finset.sum_sub_distrib] at k
-  refine le_trans (add_le_add le_rfl (WithTop.coe_le_coe.mpr (le_of_eq ?_))) k
-  refine Finset.sum_congr rfl fun v hv => ?_
-  rw [ENProof.charge_grade S hx h v (ht v hv), mul_add, add_sub_cancel_left]
-
 variable [S.FullEA]
 
 lemma loc_twist (hf : Quasi f) (y : Em S.G A) (x : Em S.G B) (v : ι) (t : ℝ) :
@@ -113,7 +93,7 @@ lemma enhancedWT (hf : Quasi f) (X : Obj (Em S.G B)) (Y : Obj (Em S.G A))
   rw [← h, ind_meet, ind_pushObj hf, ← hf.port_twist _ cx.2,
     ind_join, hf.ind_pullObj, sup_comm, ← hf.ker_twist cy.1]
   refine le_trans (add_le_add le_rfl (WithTop.coe_le_coe.mpr (le_of_eq ?_)))
-    (grade_both S (hf.twist_cap cy cx) k V t ht)
+    (ENProof.grade_both S (hf.twist_cap cy cx) k V t ht)
   refine Finset.sum_congr rfl fun v hv => ?_
   rw [ker_loss S hf cy _ _ (ht v hv), ← ENProof.gap_indicator, hf.ind_pullObj]
 
@@ -152,31 +132,31 @@ lemma nn_move {a b c d : WithTop ℝ} {s : ℝ}
 
 public theorem provide : Enhanced where
   pullObj_id := by
-    intro _ _ _ _ _ _ _ A X
+    intro _ _ _ _ _ _ A X
     rw [← ind_inj, Quasi.id.ind_pullObj, pull_id, sup_eq_left]
     exact (ENProof.cap_ind X).1
   pullObj_zero := by
-    intro _ _ _ _ _ _ _ A B X
+    intro _ _ _ _ _ _ A B X
     rw [← ind_inj, Quasi.zero.ind_pullObj, pull_zero, anchor_zero, ind_bot]
   pullObj_bot := by
-    intro _ _ _ _ _ _ _ A B f hf
+    intro _ _ _ _ _ _ A B f hf
     rw [← ind_inj, hf.ind_pullObj, ind_bot, ind_bot]
     simpa only [anchor_zero] using hf.pull_anchor 0
   pullObj_tiny := by
-    intro _ _ _ _ _ _ _ A B f hf g ht X
+    intro _ _ _ _ _ _ A B f hf g ht X
     unfold pullObj
     rw [hf.pull_tiny ht]
   pullObj_add := by
-    intro _ _ _ _ _ _ _ A B f hf g hg X
+    intro _ _ _ _ _ _ A B f hf g hg X
     rw [← ind_le_ind_iff, (hf.add hg).ind_pullObj, ind_join, hf.ind_pullObj, hg.ind_pullObj]
     exact hf.pull_add hg _ _
   pullObj_comp := by
-    intro _ _ _ _ _ _ _ A B f hf C g hg X
+    intro _ _ _ _ _ _ A B f hf C g hg X
     rw [← ind_inj, (hf.comp hg).ind_pullObj, hg.ind_pullObj, hf.ind_pullObj, hf.pull_comp hg]
   ind_pushObj hf := ind_pushObj hf
   gap_pullObj_pushObj hf := gap_pullObj_pushObj hf
   enhanced := by
-    intro _ _ _ _ _ S _ A B f hf X Y V t ht
+    intro _ _ _ _ S _ A B f hf X Y V t ht
     refine nn_move ((S.arithmetic B).nonneg _) ((S.arithmetic A).nonneg _)
       ((S.arithmetic B).nonneg _) ((S.arithmetic A).nonneg _) (enhancedWT S hf X Y V t ht) ?_
     simpa using enhancedWT S hf X Y ∅ (fun _ => 0) (fun _ _ => le_rfl)

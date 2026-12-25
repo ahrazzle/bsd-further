@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Canon
@@ -18,8 +19,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Slice
 
 variable {C : Sheet} {ι : Type*} [Finite ι]
 
-/-- Slice `t` presents a biproduct of slices `s i`, with compatible biproduct
-structures `a` on hosts and `b` on objects. -/
+/--
+Slice `t` presents a biproduct of slices `s i`, with compatible biproduct
+structures `a` on hosts and `b` on objects.
+-/
 structure Bundle (s : ι → C.Slice) (t : C.Slice) (a b : C.Stack ι) : Prop where
   valid (i) : (s i).Valid
   total : t.Valid

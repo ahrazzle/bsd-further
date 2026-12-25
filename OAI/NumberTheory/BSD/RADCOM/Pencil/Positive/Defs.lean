@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Defs
 
@@ -20,8 +21,7 @@ lemma HMat.PD.width (h : W.PD s) : W.Width s := h.toWidth
 namespace Pen
 
 /-- Domain of positive definite widths on given axes. -/
-def pdDom (s : Finset ℕ) : Set (HMat ℕ) :=
-  {W | W.PD s}
+def pdDom (s : Finset ℕ) : Set (HMat ℕ) := {W | W.PD s}
 
 lemma mem_pdDom : W ∈ pdDom s ↔ W.PD s := Iff.rfl
 

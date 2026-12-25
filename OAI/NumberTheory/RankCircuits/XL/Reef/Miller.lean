@@ -1,8 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Pt
 
-/- Built on Mathlib’s chord law of ideals and norm degree computation
-(`EllipticCurve.Affine.Point`). -/
+/-
+Built on Mathlib’s chord law of ideals and norm degree computation
+(`EllipticCurve.Affine.Point`).
+-/
 
 @[expose] public section
 noncomputable section
@@ -198,18 +201,19 @@ private lemma mem_row {f : RingOf E} {S : Multiset (Pt E)} (hz : 0 ∉ S) (hd : 
       (Ideal.isCoprime_iff_sup_eq.mp (mark_row (Ne.symm hz.1) hz.2 hne))]
     exact ⟨hf _ (by simp),ih hz.2 hd (fun Q h => hf _ (Multiset.mem_cons.mpr (.inr h)))⟩
 
-theorem squeeze {S : Multiset (Pt E)} (hz : 0 ∉ S) (hd : S.Nodup)
-    {W : Pt E} (hw : W ≠ 0) (hn : W ∉ S) {q : ℕ} {f : RingOf E}
-    (hf : ∀ P ∈ S, f ∈ mark P) (hm : f ∈ (mark W)^q)
-    (hdg : wt f = ((S.card + q : ℕ) : WithBot ℕ)) :
-    S.sum + q • W = 0 := by
+theorem squeeze
+    {S : Multiset (Pt E)} (hz : 0 ∉ S) (hd : S.Nodup)
+    {W : Pt E} (hw : W ≠ 0) (hn : W ∉ S)
+    {q : ℕ} {f : RingOf E}
+    (hf : ∀ P ∈ S, f ∈ mark P) (hm : f ∈ (mark W) ^ q) (hdg : wt f = ((S.card + q : ℕ) : WithBot ℕ))
+    : S.sum + q • W = 0 := by
   have he : row (Multiset.replicate q W) = mark W ^ q := by simp [row]
   have hc : IsCoprime (row S) (mark W ^ q) := (mark_row hw hz hn).symm.pow_right
   have hp : Packed (S + Multiset.replicate q W) := by
-    refine ⟨f,?_,by simpa⟩
-    rw [row_add,he, Ideal.mul_eq_inf_of_coprime (Ideal.isCoprime_iff_sup_eq.mp hc)]
-    exact ⟨mem_row hz hd hf,hm⟩
-  simpa using hp.sum (by simp [hz,Multiset.mem_replicate,hw.symm])
+    refine ⟨f, ?_, by simpa⟩
+    rw [row_add, he, Ideal.mul_eq_inf_of_coprime (Ideal.isCoprime_iff_sup_eq.mp hc)]
+    exact ⟨mem_row hz hd hf, hm⟩
+  simpa using hp.sum (by simp [hz, Multiset.mem_replicate, hw.symm])
 
 end Miller
 end OAI.NumberTheory.RankCircuits.XL.Reef

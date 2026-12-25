@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -24,12 +23,11 @@ lemma act_nd₁ {G} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (u : V.Aut) (X Y
   u.nd₁_move X Y
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {k l : Steps z} {x y w : Paint z.Spect}
 
 variable {δ θ : ℝˢ}
 
-omit [PlaceAPI] in
 lemma neat_vertical (h : s.Good gS) {u : (z.main.X s).Aut}
     (n : Neat u) : Vertical z s u := by
   rintro f (rfl|⟨p,i,m,_,rfl⟩)
@@ -42,7 +40,6 @@ lemma tack_still (F : Cab z) (r : Ready s) (n : NS q) (k x) :
   ((lamp_floats F r n).toStill.move (neat_vertical r.good (Neat.swing ..))).move
     (neat_vertical r.good (Neat.mast ..))
 
-omit [PlaceAPI] in
 lemma peak_exists {S : NSA.Obj.{0}} [f : HFinite S] (i : S) (s : Slot) (k : Shift S) :
     ∃ j : S, ∀ i, |phase s.a (k i)| ≤ |phase s.a (k j)| := by
   revert i
@@ -99,7 +96,6 @@ lemma Rig.cheap (a : Rig F s k) (d : Kindling δ) (c : 1 ≺ δ * hsqrt packetLo
   xrtrop only [a.good,d,c,m,u,n]
 
 
-omit [PlaceAPI] in
 lemma flaw_limited (n : NS q) : flaw z q ≼ 1 := by
   xtrop only [charge_rate (HParam.ns_dome z.E n).pan_swap]
 

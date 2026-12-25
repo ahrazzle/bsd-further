@@ -13,11 +13,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls] {s : Obs G}
 variable {A B : kx.Wire} {X Y : C.Obj} {t u : G.R}
-
 
 namespace Obj.Sub
 
@@ -45,7 +43,6 @@ theorem roll_le_self (t : G.R) : U.roll t ≤ U := roll_le.mpr (U.le_back t)
 theorem roll_sup (t : G.R) : (U ⊔ V).roll t = U.roll t ⊔ V.roll t :=
   (roll_gc X t).l_sup
 
-
 theorem roll_inf_back (t : G.R) : (U ⊓ V.back t).roll t = U.roll t ⊓ V := by
   ext; simp [hx_mem]
   exact ⟨by rintro ⟨_,⟨h,k⟩,rfl⟩; exact ⟨⟨_,h,rfl⟩,k⟩,
@@ -67,7 +64,6 @@ theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
     (U.roll t).roll u = U.roll (t+u) := by
   ext; simp [hx_mem,El.roll_roll _ ht hu]
 
-
 theorem roll_anti (h : t ≤ u) : U.roll u ≤ U.roll t := by
   rcases le_total t 0 with ht|ht
   · rw [roll_nonpos _ ht]; exact roll_le_self ..
@@ -78,7 +74,6 @@ theorem leak_roll_le (t : G.R) : (U.roll t).leak (V.roll t) ≤ U.leak V := by
   rw [leak_roll]
   exact leak_anti_right _ (roll_le.mp le_rfl)
 
-
 end Obj.Sub
 
 namespace Obj
@@ -86,7 +81,6 @@ namespace Obj
 def rollKer (X : C.Obj) (t : G.R) : X.Sub := (⊥ : X.Sub).back t
 def rollIm (X : C.Obj) (t : G.R) : X.Sub := (⊤ : X.Sub).roll t
 
-@[legal] theorem legal_rollKer : Legal (@rollKer G kx C _) := by unfold rollKer; legal
 @[legal] theorem legal_rollIm : Legal (@rollIm G kx C _) := by unfold rollIm; legal
 
 @[simp] theorem mem_rollKer {x : X.El s} :
@@ -98,7 +92,6 @@ theorem roll_mem_rollIm (x : X.El s) (t : G.R) : x.roll t ∈ₕ X.rollIm t :=
 
 theorem rollIm_anti (X : C.Obj) (h : t ≤ u) : X.rollIm u ≤ X.rollIm t :=
   Sub.roll_anti _ h
-
 
 @[simp] theorem rollIm_zero : X.rollIm 0 = ⊤ := by simp [rollIm]
 
@@ -120,7 +113,6 @@ theorem dim_roll : (U.roll t).dim = U.dim - (U ⊓ X.rollKer t).dim := by
 end Sub
 
 end Obj
-
 
 theorem Descends.hom_roll {f : kx.Arr X.wire Y.wire} (h : Descends X Y f)
     (x : X.El s) (t : G.R) :
@@ -154,7 +146,6 @@ open Obj
 theorem image_roll (f : X ⟶ₕ Y) (U : X.Sub) (t : G.R) :
     f.image (U.roll t) = (f.image U).roll t := by
   ext; simp [hx_mem]
-
 
 theorem preimage_back (f : X ⟶ₕ Y) (V : Y.Sub) (t : G.R) :
     f.preimage (V.back t) = (f.preimage V).back t := by

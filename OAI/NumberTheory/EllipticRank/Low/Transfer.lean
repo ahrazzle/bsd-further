@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Result
 public import OAI.NumberTheory.EllipticRank.Low.PassTravel
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX OAI.NumberTheory.RankCircuits.Square
-set_option synthInstance.maxSize 4096
 
 namespace Render
 
@@ -20,28 +20,34 @@ variable {z : Plates false} {ρ : Scope z.toParams} {o : KitParts ρ.drop}
 variable (F : Render z ρ o)
 include F
 
-theorem pages [Pages z] (crew : Crew o.out) : Pages o.out where
+theorem pages [TrialPages z] (crew : Crew o.out) : TrialPages o.out where
   toSectionPage := F.getSectionPage crew
   toColdPage := F.getColdPage
   toFlightPage := F.getFlightPage
   toHotPage := F.getHotPage crew
   toTrayPage := F.getTrayPage
-  toEdgePage := F.getEdgePage
   toMaskPage := F.getMaskPage
   toDigitPage := F.getDigitPage
   toLensPage := F.getLensPage
 
 theorem total (h : Total z) : Total o.out where
-  ey₂_all s p := by ferry F.tune using h.ey₂_all s p
-  pour_all hs p m := by ferry F.tune using h.pour_all hs p m
-  lo_all s t p := by ferry F.tune using h.lo_all s t p
+  ey₂_all s p := by
+    refine Sends.atHigh F.tune (h.ey₂_all s p) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  pour_all hs p m := by
+    refine Sends.atHigh F.tune (h.pour_all hs p m) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  lo_all s t p := by
+    refine Sends.atHigh F.tune (h.lo_all s t p) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
   cost_all s p m := by
     have H := h.cost_all s p m
     rw [sq, abs_le] at H ⊢
     constructor
     · rw [← zero_sub]
-      ferry F.tune using ((zero_sub _).trans_le H.1)
-    · ferry F.tune using H.2
+      exact ((F.tune.zero.sub (F.unit_mul (F.fix_B.mul F.fix_B))).le (F.cost s p m))
+        ((zero_sub _).trans_le H.1)
+    · exact ((F.cost s p m).le (F.unit_mul (F.fix_B.mul F.fix_B))) H.2
 
 theorem good {g : GridAction z.toSheets} {g' : GridAction o.out.toSheets}
     {U u} (h : GoodCut z g U)
@@ -54,15 +60,18 @@ theorem good {g : GridAction z.toSheets} {g' : GridAction o.out.toSheets}
   ht := ht
   track := k
   strut := l
-  dim_restrict hx := by
+  dim_restrict {x} hx := by
     have H := h.dim_restrict hx
     rw [mul_comm] at H ⊢
-    ferry F.tune using H
-    trop [ρ.bigger]
-  ev hs hx := by ferry F.tune using h.ev hs hx
-  br hs hk := by ferry F.tune using h.br hs hk
-  ey_image_dim hs hp hx := by
+    exact ((m x).dim.eq ((F.tune.fix_res (by trop [ρ.bigger])).times (m 1).dim)) H
+  ev hs hx := by
+    refine Sends.atHigh F.tune (h.ev hs hx) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  br hs hk := by
+    refine Sends.atHigh F.tune (h.br hs hk) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  ey_image_dim {s p x} hs hp hx := by
     have H := h.ey_image_dim hs hp hx
     rw [mul_comm (Sheets.mass _ _)] at H ⊢
-    ferry F.tune using H
-    trop [ρ.bigger]
+    exact ((((F.ey s p x).image (F.middle x p (m x))).dim).eq
+      (F.fix_B.times ((F.tune.fix_res (by trop [ρ.bigger])).times (m 1).dim))) H

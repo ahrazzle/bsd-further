@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Statement
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Arena
@@ -30,8 +31,7 @@ structure Active {J Λ : Type} (π : Λ → Equiv.Perm J) (rec_ : Record J) (r :
   active (l) (h : rec_.Fits (π l)) (i) : π l (L i) = R (τ l i)
   success (l) (h : rec_.Fits (π l)) (i) : rec_.l (L i) = 1
 
-structure Trial (Φ : N.Map C) (B : Backdrop C) (J Λ : Type)
-    [Fintype Λ] (r : ℕ) where
+structure Trial (Φ : N.Map C) (B : Backdrop C) (J Λ : Type) [Fintype Λ] (r : ℕ) where
   E : N.Stack Λ
   X : C.Stack Λ
   y : Φ.Link
@@ -41,8 +41,7 @@ structure Trial (Φ : N.Map C) (B : Backdrop C) (J Λ : Type)
   a : Active π R r
   d : Display (B.test J) X π
 
-variable {J Λ : Type} [Fintype Λ] {r : ℕ}
-  {Φ : N.Map C} {B : Backdrop C}
+variable {J Λ : Type} [Fintype Λ] {r : ℕ} {Φ : N.Map C} {B : Backdrop C}
 
 namespace Trial
 variable (T : Trial Φ B J Λ r)
@@ -68,14 +67,15 @@ structure Warm [Φ.PP] [LinearOrder Λ] (K γ η : ℝ) (n : ℕ) : Prop where
   record : T.d.Valid
   cap : InCap (-(K * Real.sqrt n)) (K * Real.sqrt n) T.F
   width : (T.d.result T.R T.a.τ T.F).GoodWidth K γ n
-  close : dist ((T.d.Y T.R).gradedFlag T.G) (T.d.grade T.R (T.X.gradedFlag T.F)) ^ 2 ≤
-    η ^ 2 * n * (T.d.Y T.R).total.rk
+  close
+    : dist ((T.d.Y T.R).gradedFlag T.G) (T.d.grade T.R (T.X.gradedFlag T.F)) ^ 2
+      ≤ η ^ 2 * n * (T.d.Y T.R).total.rk
 
 end Trial
 
 def Draft (Φ : N.Map C) [Φ.PP] (B : Backdrop C) (K γ η : ℝ) (n : ℕ) : Prop :=
-  ∃ (J Λ : Type) (_ : Fintype J) (_ : Nonempty J)
-    (_ : Fintype Λ) (_ : Nonempty Λ) (_ : LinearOrder Λ)
-    (r : ℕ) (_ : Nonempty (Fin r)) (T : Trial Φ B J Λ r), T.Warm K γ η n
+  ∃ (J Λ : Type) (_ : Fintype J) (_ : Nonempty J) (_ : Fintype Λ) (_ : Nonempty Λ)
+      (_ : LinearOrder Λ) (r : ℕ) (_ : Nonempty (Fin r)) (T : Trial Φ B J Λ r),
+    T.Warm K γ η n
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Choose

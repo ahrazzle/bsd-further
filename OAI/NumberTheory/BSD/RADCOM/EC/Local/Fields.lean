@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Geo
@@ -17,8 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 variable (E : Curve)
 
 /-- Points defined over F. -/
-def rational (F : NF) : AddSubgroup (E.Point KB) :=
-  (E.map (algebraMap F KB)).range
+def rational (F : NF) : AddSubgroup (E.Point KB) := (E.map (algebraMap F KB)).range
 
 variable {F G : NF}
 
@@ -39,61 +39,53 @@ theorem rational_mono (h : F ≤ G) : E.rational F ≤ E.rational G := by
 def pointsField {S : Set (E.Point KB)} (h : S.Finite) : NF :=
   NF.adjoin ((h.image Point.x).union (h.image Point.y))
 
-theorem pointsField_le {S} (h : Set.Finite S) :
-    E.pointsField h ≤ F ↔ ∀ P ∈ S, P ∈ E.rational F := by
+theorem pointsField_le {S} (h : Set.Finite S)
+    : E.pointsField h ≤ F ↔ ∀ P ∈ S, P ∈ E.rational F := by
   rw [pointsField, NF.adjoin_le]
   constructor
-  · exact fun H P hp => E.mem_rational.mpr ⟨H (.inl ⟨P,hp,rfl⟩),
-      H (.inr ⟨P,hp,rfl⟩)⟩
-  · rintro H _ (⟨P,hp,rfl⟩ | ⟨P,hp,rfl⟩)
+  · exact fun H P hp => E.mem_rational.mpr ⟨H (.inl ⟨P, hp, rfl⟩), H (.inr ⟨P, hp, rfl⟩)⟩
+  · rintro H _ (⟨P, hp, rfl⟩ | ⟨P, hp, rfl⟩)
     · exact (E.mem_rational.mp (H P hp)).1
     · exact (E.mem_rational.mp (H P hp)).2
 
-def pointField (P : E.Point KB) : NF :=
-  E.pointsField (Set.finite_singleton P)
+def pointField (P : E.Point KB) : NF := E.pointsField (Set.finite_singleton P)
 
 theorem pointField_le {P} : E.pointField P ≤ F ↔ P ∈ E.rational F := by
   simp [pointField, pointsField_le]
 
-theorem rational_pointField (P) : P ∈ E.rational (E.pointField P) :=
-  E.pointField_le.mp le_rfl
+theorem rational_pointField (P) : P ∈ E.rational (E.pointField P) := E.pointField_le.mp le_rfl
 
 variable {m n : ℕ}
 
 def gridField (n : ℕ) [NeZero n] : NF :=
-  E.pointsField (show Set.Finite (E.grid n : Set (E.Point KB))
-    from inferInstanceAs (Finite (E.grid n)))
+  E.pointsField (show Set.Finite (E.grid n : Set (E.Point KB)) from
+    inferInstanceAs (Finite (E.grid n)))
 
 theorem gridField_le [NeZero n] : E.gridField n ≤ F ↔ E.grid n ≤ E.rational F := by
   rw [gridField, pointsField_le]
   exact .rfl
 
-theorem grid_le_rational (n : ℕ) [NeZero n] :
-    E.grid n ≤ E.rational (E.gridField n) :=
+theorem grid_le_rational (n : ℕ) [NeZero n] : E.grid n ≤ E.rational (E.gridField n) :=
   E.gridField_le.mp le_rfl
 
-theorem gridField_mono [NeZero m] [NeZero n] (h : m ∣ n) :
-    E.gridField m ≤ E.gridField n :=
+theorem gridField_mono [NeZero m] [NeZero n] (h : m ∣ n) : E.gridField m ≤ E.gridField n :=
   E.gridField_le.mpr ((E.grid_mono h).trans (E.grid_le_rational n))
 
 def dyadicField (k : ℕ) : NF := E.gridField (2 ^ k)
 
-theorem dyadicField_le {k} :
-    E.dyadicField k ≤ F ↔ E.grid (2 ^ k) ≤ E.rational F :=
-  E.gridField_le
+theorem dyadicField_le {k} : E.dyadicField k ≤ F ↔ E.grid (2 ^ k) ≤ E.rational F := E.gridField_le
 
-theorem dyadicField_mono : Monotone E.dyadicField :=
-  fun _ _ h => E.gridField_mono (pow_dvd_pow _ h)
+theorem dyadicField_mono : Monotone E.dyadicField := fun _ _ h => E.gridField_mono (pow_dvd_pow _ h)
 
-/-- Positive-height seed, with integral abscissa. Existence and
-properties proved separately. -/
-def seed : E.Point KB :=
-  Classical.epsilon fun P => 0 < E.height P ∧ ∃ n : ℕ, P.x = n
+/--
+Positive-height seed, with integral abscissa. Existence and
+properties proved separately.
+-/
+def seed : E.Point KB := Classical.epsilon fun P => 0 < E.height P ∧ ∃ n : ℕ, P.x = n
 
 def seedField : NF := E.pointField E.seed
 
-theorem seedField_le : E.seedField ≤ F ↔ E.seed ∈ E.rational F :=
-  E.pointField_le
+theorem seedField_le : E.seedField ≤ F ↔ E.seed ∈ E.rational F := E.pointField_le
 
 theorem seed_rational : E.seed ∈ E.rational E.seedField := E.rational_pointField _
 

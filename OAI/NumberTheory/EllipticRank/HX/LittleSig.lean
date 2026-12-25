@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.HX.LittleOps
 
@@ -5,12 +6,10 @@ public import OAI.NumberTheory.EllipticRank.HX.LittleOps
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}}
 

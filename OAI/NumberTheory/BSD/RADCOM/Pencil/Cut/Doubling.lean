@@ -36,7 +36,6 @@ lemma Domain.shift_mono (h : Domain F.supp F.dom) (hon : d.On F.supp) (hd : d.St
     F.dom ⊆ (F.shift d).dom :=
   fun _ hu => ⟨h.width hu, h.add_step hu hon hd⟩
 
-
 namespace ZeroRay
 
 variable (hr : F.ZeroRay ℓ u d)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.CenterDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -6,7 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 
 /-!
-# Straight comparison service
+# Straight comparison
 
 Pass to actual integral comparisons by iso saturation.
 -/
@@ -93,22 +94,21 @@ private lemma realize (sat : W.IsoSat v) (p : W.IsoSatParams)
 
 end
 
-public theorem provide [Pen.Steps] : Service where
-  degree e a ha t r := e.degree ha t r
-  straight Y l α v hv sat p I F h a ha t := by
-    choose ρ D c vert using h
-    cases isEmpty_or_nonempty I with
-    | inl hi => exact ⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩
-    | inr hi =>
-      obtain ⟨i⟩ := hi
-      rw [show diagWidth Y a = width Y l a 0 0 by simp [width],
-        show centerWidth Y (fun _ => l) a t = width Y l a t 0 by simp [width]]
-      refine realize sat p (fun n => route hv vert (vert i).frame ha n 0 t) ?_
-        (fun j => (vert j).width_mem ha _ _) (fun j => (vert j).width_mem ha _ _) ?_
-      · intro j
-        exact tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
-      · intro j
-        rw [(vert j).degree ha, (vert j).degree ha]
-  cost e X reg lex a ha hp t := e.cost reg lex ha hp t
+public theorem straight [Pen.Steps] {T : Tower} [T.Laws] [W.Strict] [Nonempty I]
+    {d : ℕ} {Y : Fin d → ℕ} {l : ℕ} (hd : 0 < d)
+    (hv : ∀ k, (v k).Extended) (sat : W.IsoSat v) (p : W.IsoSatParams)
+    (F : I → Pen T W.C) {ρ D c : I → ℝ} (vert : ∀ i, Vertical Y l (F i) (ρ i) (D i) (c i))
+    {a} (ha : ∀ i, 0 < a i) (t) :
+    ∃ S, Straight v p F (diagWidth Y a) (centerWidth Y (fun _ => l) a t) S := by
+  rw [show diagWidth Y a = width Y l a 0 0 by simp [width],
+    show centerWidth Y (fun _ => l) a t = width Y l a t 0 by simp [width]]
+  obtain ⟨i⟩ := ‹Nonempty I›
+  obtain ⟨C, routes⟩ := route hv vert (vert i).frame ha hd 0 t
+  refine realize sat p routes ?_
+    (fun j => (vert j).width_mem ha _ _) (fun j => (vert j).width_mem ha _ _) ?_
+  · intro j
+    exact tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
+  · intro j
+    rw [(vert j).degree ha, (vert j).degree ha]
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Center

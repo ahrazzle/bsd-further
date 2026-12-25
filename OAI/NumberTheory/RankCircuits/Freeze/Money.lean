@@ -11,9 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena
 
-
-set_option synthInstance.maxSize 4096
-
 variable {A : Arena gS} {V : A.Obj}
 
 @[trop_unfold] def coin : gS.R := (gS.res U)^914

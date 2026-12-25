@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Cone
 public import OAI.NumberTheory.RankCircuits.Rich.TupleMint
@@ -7,17 +8,11 @@ public import OAI.NumberTheory.RankCircuits.Flags.GridCompact
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.Wealth] {I : NSA.Obj.{3}}
 variable {v : I → C.Obj} {x y : ∀ i, (v i).Flag}
-
-@[rich] theorem rich_repair {s : I → Grain G} {u : ∀ i, Arrays (v i)}
-    (hv : Petit v) (hs : Petit s) (hu : Richly u) :
-    Richly (fun i => repair (s i) (u i)) := by unfold repair; rich
 
 section
 variable {V : C.Obj}
@@ -38,7 +33,6 @@ end OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.FullStock] {I : NSA.Obj}
 
 /-- Flags on a given grain are minted. Retract of a tuple space by spanning,
@@ -58,8 +52,8 @@ theorem minted_on [Testable I] (v : I → C.Obj) (s : I → Grain G)
 theorem minted_on_petit (v : I → C.Obj) (s : I → Grain G)
     (hv : Petit v) (hs : Petit s) :
     Minted (fun i => {X : (v i).Flag // X.On (s i)}) := by
-  small_hoist v s with P r f
-  exact (minted_on (fun i => v (r i)) (fun i => s (r i)) (by rich) (by rich)).pull f
+  obtain ⟨_,f,v,s,lv,ls,_,rfl,rfl⟩ := hv.factor₂ (β := fun _ => Grain G) hs
+  exact (minted_on v s lv ls).pull f
 
 theorem stocked_on [Testable I] (v : I → C.Obj) (s : I → Grain G)
     (hv : Legal v := by legal) (hs : Legal s := by legal) :

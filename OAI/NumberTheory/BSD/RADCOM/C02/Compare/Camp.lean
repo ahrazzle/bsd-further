@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Field
 public import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Base
@@ -11,17 +12,19 @@ open Filter Topology OAI.NumberTheory.RankCircuits
 namespace OAI.NumberTheory.BSD.RADCOM.CT
 open OAI.NumberTheory.HeckeWeil.T Stamp TPM
 
-/-- Deck and price samples. `kern` is for common cold values
-(agreement proved separately). -/
+/--
+Deck and price samples. `kern` is for common cold values
+(agreement proved separately).
+-/
 structure Camp (F : NF) (M : Tape.WeightPlan) (A : Finset Nat.Primes) where
   deck : Deck Fan.E
   board : Board deck F
   table : Table board ut
   kern : Price Site (Tariff.cold ℚ)
-  price (i : ℕ) (v : Tape.Local F A) (n : ℕ) (p : board.Packet (.fin v.val)) :
-    Price Site (tariff v.val.1 M i n p.1)
-  landing (i : ℕ) (v : Tape.Local F A) (n : ℕ) (p : board.Packet (.fin v.val)) :
-    Panel.Landing p.2 (hd := roomUnit_pos M i n) (price i v n p)
+  price (i : ℕ) (v : Tape.Local F A) (n : ℕ) (p : board.Packet (.fin v.val))
+    : Price Site (tariff v.val.1 M i n p.1)
+  landing (i : ℕ) (v : Tape.Local F A) (n : ℕ) (p : board.Packet (.fin v.val))
+    : Panel.Landing p.2 (hd := roomUnit_pos M i n) (price i v n p)
 
 lemma rate_fast : Tendsto (fun i => rate (i+1) / rate i) atTop (𝓝 0) := by
   simp_rw [rate, ← Real.exp_sub]
@@ -40,10 +43,10 @@ variable {F M A} (c : Camp F M A)
 
 abbrev Sample (v : Tape.Local F A) := TPM.Sample c.board ut (.fin v.val)
 
-abbrev Watch (v : Tape.Local F A) :=
-  Typical Tape.U (fun _ => c.table.mean (.fin v.val))
+abbrev Watch (v : Tape.Local F A) := Typical Tape.U (fun _ => c.table.mean (.fin v.val))
 
-@[instance_reducible] def rhythm : C02.Rhythm (Tape.localWeight F A) where
+@[instance_reducible]
+def rhythm : C02.Rhythm (Tape.localWeight F A) where
   wt_pos v := Tape.weight_pos F v
   rate := rate
   pos := rate_pos
@@ -58,18 +61,18 @@ lemma disintegration (i : ℕ) (v : Tape.Local F A)
       (𝓝 ((c.rhythm.mean i v).avg (fun j => limUnder j.f.toFilter g))) :=
   (Typical.disintegration ..).choose_spec g hg
 
-abbrev pair (i : ℕ) (v : Tape.Local F A) (n : ℕ) (p : c.board.Packet (.fin v.val))
-    (k : ℕ) : (world F M A i v).setup.Pair :=
-  ⟨⟨⟨n,p.1⟩,k⟩, c.price i v n p⟩
+abbrev pair (i : ℕ) (v : Tape.Local F A) (n : ℕ) (p : c.board.Packet (.fin v.val)) (k : ℕ)
+    : (world F M A i v).setup.Pair :=
+  ⟨⟨⟨n, p.1⟩, k⟩, c.price i v n p⟩
 
-def spec (i : ℕ) (v : Tape.Local F A) (j : c.Watch v) :
-    Spec (world F M A i v).setup where
+def spec (i : ℕ) (v : Tape.Local F A) (j : c.Watch v) : Spec (world F M A i v).setup where
   u := j.f.bind fun b => b.2.f.bind fun p => uk.map (c.pair i v b.1 p)
   map := by
     apply Ultrafilter.coe_le_coe.mp
     intro S hS
-    change ∀ᶠ b in j.f.toFilter, ∀ᶠ p in b.2.f.toFilter,
-      ∀ᶠ k in uk, (⟨⟨b.1,p.1⟩,k⟩ : Coord) ∈ S
+    change
+      ∀ᶠ b in j.f.toFilter, ∀ᶠ p in b.2.f.toFilter,
+        ∀ᶠ k in uk, (⟨⟨b.1,p.1⟩,k⟩ : Coord) ∈ S
     have hs := eventually_ui (P := (· ∈ S)) |>.mp hS
     filter_upwards [j.tendsto_u.eventually hs] with b hb
     exact hb.filter_mono (congrArg Ultrafilter.toFilter b.2.fst).le
@@ -93,8 +96,8 @@ lemma eventually_spec_of_all (i : ℕ) (v : Tape.Local F A) (j : c.Watch v)
   (c.eventually_spec ..).mpr ((j.tendsto_u.eventually h).mono fun b hb => hb b.2)
 
 /-- Same as `(c.venue D).outer`, independent of decorations. -/
-abbrev outer (i : ℕ) (v : Tape.Local F A) (j : c.rhythm.outer.Sample i v) :
-    Spec (world F M A i v).setup :=
+abbrev outer (i : ℕ) (v : Tape.Local F A) (j : c.rhythm.outer.Sample i v)
+    : Spec (world F M A i v).setup :=
   Spec.mix j.val (fun p => c.spec i v p.2)
 
 lemma eventually_outer (i : ℕ) (v : Tape.Local F A) (j : c.rhythm.outer.Sample i v)

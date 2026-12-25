@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -74,8 +74,8 @@ lemma rotate {X Y L R : V.Flag} {e : ℝ}
     L'.unitPt.gap_triangle R'.unitPt Y.unitPt k]
 
 
-variable [PlaceAPI]
-  [SQ.Passage] [SQ.PassagePlus] {z : Archive} [Keeps z]
+variable
+  {z : Archive} [Keeps z]
   {s : Slot} {m : ℕˢ} {D : Rotor z.Spect m} (g : Fly z s D)
   (T : Torch z)
 local notation "A" => z.torque.body s 0

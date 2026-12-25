@@ -60,4 +60,3 @@ macro_rules
   `(tactic| as_aux_lemma => mcash $c:optConfig only [$ts,*] unfold
       [Env.delta, Env.guard, Env.margin, Env.dust, half, v,
        Inv.Scale.dust, Inv.Scale.fee, $ds,*])
-

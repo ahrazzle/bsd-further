@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Formula
@@ -13,18 +14,18 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Bose.Air
 open MeasureTheory Momentum Chip Filter Topology
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 variable {ι : Type*} {K S : Type} [Field K]
 
 /-- Behavior of a model cost at positive and large temperatures. -/
-structure Echo (A : Air ι E K S) (f : ι → ℝ → ℝ) (w : ι → ℝ) (g : E → ℝ) :
-    Prop where
+structure Echo (A : Air ι E K S) (f : ι → ℝ → ℝ) (w : ι → ℝ) (g : E → ℝ) : Prop where
   doubles : ∃ c, ∀ i, Doubles (f i) (w i) c
   continuous : Continuous g
   integrable (T : ℝ) : 0 < T → Integrable g (ν E T)
-  fixed (t : ι → ℝ) {T : ℝ} : 0 < T → Tendsto t A.u (𝓝 T) →
-    Tendsto (fun i => f i (t i)) A.u (𝓝 (∫ k, g k ∂ν E T))
+  fixed (t : ι → ℝ) {T : ℝ}
+    : 0 < T → Tendsto t A.u (𝓝 T) → Tendsto (fun i => f i (t i)) A.u (𝓝 (∫ k, g k ∂ν E T))
 
 open scoped Classical
 
@@ -73,7 +74,6 @@ lemma defect_bound (h : A.Echo f w g) {M} (hb : ∀ k, |g k| ≤ M)
   refine (norm_integral_le_of_norm_le_const (f:=g) (μ:=defect E T) (.of_forall hb)).trans
     (mul_le_mul_of_nonneg_left ?_ ((abs_nonneg _).trans (hb 0)))
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hm).trans_eq (ENNReal.toReal_ofReal (by positivity))
-
 
 lemma hot (h : A.Echo f w g) (hb : ∃ M, ∀ k, |g k| ≤ M)
     (hw : ∀ᶠ i in A.u, w i = 0)

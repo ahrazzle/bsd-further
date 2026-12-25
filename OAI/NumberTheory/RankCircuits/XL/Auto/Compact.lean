@@ -12,10 +12,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 namespace KA
 
@@ -29,7 +26,6 @@ def det : KA →* UnitHat where
 lemma continuous_det : Continuous det :=
   continuous_pi fun q => GL2.continuous_det.comp (continuous_apply q)
 
-
 def scalar : UnitHat →* KA where
   toFun u := fun q => GL2.scalar (u q)
   map_one' := funext fun _ => map_one _
@@ -40,6 +36,9 @@ def scalar : UnitHat →* KA where
 
 lemma continuous_scalar : Continuous scalar :=
   continuous_pi fun q => GL2.continuous_scalar.comp (continuous_apply q)
+
+@[simp] lemma det_scalar (u : UnitHat) : det (scalar u) = u ^ 2 :=
+  funext fun _ => GL2.det_scalar _
 
 def diagA : UnitHat →* KA where
   toFun u := fun q => GL2.diagA (u q)
@@ -65,8 +64,13 @@ def diagD : UnitHat →* KA where
 
 /-- The equivalent matrix over the profinite integers. -/
 def pack : KA →* GL2 ZHat where
-  toFun k := ⟨fun q => (k q).a, fun q => (k q).b, fun q => (k q).c, fun q => (k q).d,
-    (UnitHat.val.toHomUnits (det k)).isUnit⟩
+  toFun k := ⟨
+    fun q => (k q).a,
+    fun q => (k q).b,
+    fun q => (k q).c,
+    fun q => (k q).d,
+    (UnitHat.val.toHomUnits (det k)).isUnit
+  ⟩
   map_one' := by ext <;> rfl
   map_mul' _ _ := by ext <;> simp
 
@@ -85,8 +89,7 @@ lemma continuous_pack : Continuous pack := by
 variable (N : ℕ) [NeZero N]
 
 /-- Global reduction. -/
-def res : KA →* GL2 (ZMod N) :=
-  (GL2.map (ZHat.res N)).comp pack
+def res : KA →* GL2 (ZMod N) := (GL2.map (ZHat.res N)).comp pack
 
 lemma continuous_res : Continuous (res N) :=
   (GL2.continuous_map (ZHat.continuous_res N)).comp continuous_pack

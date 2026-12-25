@@ -85,10 +85,6 @@ theorem exact_iff (ha : s.BlockDiag t f a) (hb : t.BlockDiag u g b) :
 theorem exact (ha : s.BlockDiag t f a) (hb : t.BlockDiag u g b)
     (h : ∀ i, Exact (f i) (g i)) : Exact a b := (ha.exact_iff hb).mpr h
 
-theorem map (ha : s.BlockDiag t f a) (U : ι → C.Cut) :
-    a.map (s.box U) = t.box (fun i => (f i).map (U i)) := by
-  rw [ha.diag, map_diag_box s t ha.part]
-
 variable [C.Tensor] {X Y : C.Ob}
 
 theorem tensorRight (ha : s.BlockDiag t f a) (hb : b :ₒ X ⟶ Y) :

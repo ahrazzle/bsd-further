@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Shine
@@ -45,11 +46,9 @@ private lemma join (h : Reflect E 1 N μ A B)
   filter_upwards [entire_ne h.db (h.ne 2 (by norm_num)) s,e s] with z ne p
   exact mul_right_cancel₀ ne ((eq z).symm.trans p)
 
-def dial (E : Echo) (N : ℚ) : ℝ → ℂ :=
-  mellinInv (3/2) (completed E 1 N)
+def dial (E : Echo) (N : ℚ) : ℝ → ℂ := mellinInv (3 / 2) (completed E 1 N)
 
-def Shunt (E : Echo) (N : ℚ) (μ : ℂ) : Prop :=
-  ∀ t, 0 < t → dial E N t = μ / t * dial E.bar N t⁻¹
+def Shunt (E : Echo) (N : ℚ) (μ : ℂ) : Prop := ∀ t, 0 < t → dial E N t = μ / t * dial E.bar N t⁻¹
 
 lemma wave_log {t : ℝ} (h : 0 < t) (z : ℂ) : wave (Real.log t) z = (t:ℂ) ^ z := by
   rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr h.ne'),wave,ofReal_log h.le,mul_comm]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Bundles
@@ -13,8 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
 open scoped unitInterval Topology ENNReal
 
-variable {L V : Type*} [RankLat L] [NormedAddCommGroup V] [NormedSpace ℝ V]
-  [One V] [LE V]
+variable {L V : Type*} [RankLat L] [NormedAddCommGroup V] [NormedSpace ℝ V] [One V] [LE V]
 
 /-- Degree laws with a growth bound. -/
 structure EBound (d : Deg L V) (c : ℝ) : Prop extends d.EBase where

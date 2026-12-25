@@ -10,10 +10,8 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Structural
 /-!
 # The tautological chart on bundles
 
-Proof of `Coh.ChartTheory` and some consequences, including a strips
-calculation. No service dependencies.
-
-`ChartTheory` delegated by #100 to #55.
+The chart laws of `Coh.chart` and some consequences, including a strips
+calculation.
 -/
 
 @[expose] public section
@@ -52,17 +50,17 @@ def tautological :
   reg _ := Iff.rfl
   deg _ := rfl
 
-theorem chart_integral_iff :
+theorem chart_integral :
     W.chart.Integral A B g ↔ W.Integral A B g :=
   ⟨W.tautological.integral,
    fun h => (W.tautological.integral_iff h.left h.right).mp h⟩
 
-theorem chart_tight_iff :
+theorem chart_tight :
     W.chart.Tight A B g ↔ W.Integral A B g ∧ W.Saturated B (W.lift A B g).im :=
   ⟨fun h => (W.tautological.tight_iff h.ok_src h.ok_tgt).mp h,
    fun h => (W.tautological.tight_iff h.1.left h.1.right).mpr h⟩
 
-theorem chart_isom_iff :
+theorem chart_isom :
     W.chart.Isom A B g ↔ W.Isom A B g :=
   ⟨W.tautological.isom,
    fun h => (W.tautological.isom_iff h.left h.right).mp h⟩
@@ -70,7 +68,7 @@ theorem chart_isom_iff :
 theorem tight {f : W.C.Arr} (a : W.Bundle A) (b : W.Bundle B)
     (hf : f :ₒ A ⟶ B) (e : W.η.arr f = g) (s : W.Saturated B f.im) :
     W.chart.Tight A B g :=
-  W.chart_tight_iff.mpr ⟨W.integral a b hf e, by rwa [W.lift_eq a b hf e]⟩
+  W.chart_tight.mpr ⟨W.integral a b hf e, by rwa [W.lift_eq a b hf e]⟩
 
 theorem Isom.chart_match {W : Coh} [W.Strict] {A B g} (h : W.Isom A B g) :
     W.chart.Match A B g := by
@@ -84,14 +82,14 @@ theorem Isom.chart_match {W : Coh} [W.Strict] {A B g} (h : W.Isom A B g) :
     have e := Reg.deg_map_of_iso x (W.lift_on ..) h.iso_lift
     rw [h.eta_lift] at e; exact e
 
-theorem bundle_law : W.chart.Law where
+theorem chart_law : W.chart.Law where
   ok := fun x => Reg.toHost x |>.bundle
   le := fun x => Reg.toHost x |>.le
   full := Bundle.reg_full
   law := Bundle.law
   reg_box_iff _ _ := W.reg_box_iff
   deg_box := Reg.deg_box
-  integral_id a := W.chart_integral_iff.mpr (W.integral_id a)
+  integral_id a := W.chart_integral.mpr (W.integral_id a)
   match_swap {A B} a b := by
     simp only at *
     exact (W.isom (a.plus b) (by wt) (iso_plusSwap A B) (W.η.arr_plusSwap (by wt) (by wt))).chart_match
@@ -105,7 +103,7 @@ theorem bundle_law : W.chart.Law where
       ((iso_id A).plus (iso_plusSwap B C))
       (by rwₒ [W.η.arr_plusT, W.η.arr_idT, W.η.arr_plusSwap])).chart_match
 
-theorem bundle_full : W.chart.Full W.shapes where
+theorem chart_full : W.chart.Full W.shapes where
   incl {A X} x := by
     change W.Reg A X at x
     exact W.tight x.bundle_pre x.bundle (W.inc_on ..) x.eta_inc x.saturated_inc
@@ -113,12 +111,12 @@ theorem bundle_full : W.chart.Full W.shapes where
     change W.Reg A X at x
     apply W.tight x.bundle x.bundle_post (W.proj_on ..) x.eta_proj
     rw [(W.epi_proj ..).im, tgt_proj]; exact W.saturated_full _
-  move a s i := W.chart_isom_iff.mpr (W.transport_isom a s i)
+  move a s i := W.chart_isom.mpr (W.transport_isom a s i)
 
-theorem bundle_closed [W.Metric] : W.chart.Closed :=
+theorem chart_closed [W.Metric] : W.chart.Closed :=
   fun _ a => Bundle.good a
 
-theorem bundle_monoidal : W.chart.Monoidal W.shellBox (1 : W.C.Ob) where
+theorem chart_monoidal : W.chart.Monoidal W.shellBox (1 : W.C.Ob) where
   reg_mul := Reg.mul
   deg_mul h k := (Reg.deg_mul h k).trans (add_comm ..)
   strips x' x hx y' y hy := Reg.strips x y x' y' hx hy
@@ -134,26 +132,20 @@ theorem bundle_monoidal : W.chart.Monoidal W.shellBox (1 : W.C.Ob) where
   eta := W.η.ob_one
   left a := by
     simp only [shellBox_box, one_mul]
-    exact W.chart_isom_iff.mpr (W.isom_id a)
+    exact W.chart_isom.mpr (W.isom_id a)
   right a := by
     simp only [shellBox_box, mul_one]
-    exact W.chart_isom_iff.mpr (W.isom_id a)
+    exact W.chart_isom.mpr (W.isom_id a)
   swap {A B} a b := by
     simp only [shellBox_box] at *
-    exact W.chart_isom_iff.mpr
+    exact W.chart_isom.mpr
       (W.isom (a.mul b) (by wt) (iso_swap A B) (W.η.arr_swapT _ _))
   assoc {A B C} a b c := by
     simp only [shellBox_box] at *
     rw [← mul_assoc, ← W.η.ob_mulT, ← W.η.ob_mulT]
-    exact W.chart_isom_iff.mpr (W.isom_id ((a.mul b).mul c))
+    exact W.chart_isom.mpr (W.isom_id ((a.mul b).mul c))
 
-theorem chartTheory : ChartTheory where
-  chart_law := bundle_law
-  chart_full := bundle_full
-  chart_closed := bundle_closed
-  chart_monoidal := bundle_monoidal
-  chart_integral W := W.chart_integral_iff
-  chart_tight W := W.chart_tight_iff
-  chart_isom_eq W _ _ _ h := (W.chart_isom_iff.mp h).eq
+theorem chart_isom_eq (h : W.chart.Isom A B (W.η.ob A).id) : A = B :=
+  (W.chart_isom.mp h).eq
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

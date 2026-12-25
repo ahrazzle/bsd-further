@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Shots
 
@@ -30,24 +31,20 @@ namespace Press
 
 variable (p : Press K U)
 
-def Honest : Prop :=
-  ∀ q j t, p.Z q j t = ((q.q.hit j).card.Y t).map p.κ
+def Honest : Prop := ∀ q j t, p.Z q j t = ((q.q.hit j).card.Y t).map p.κ
 
-def truePress (κ : K →+* U) : Press K U :=
-  ⟨κ,fun q j t => ((q.q.hit j).card.Y t).map κ⟩
+def truePress (κ : K →+* U) : Press K U := ⟨κ, fun q j t => ((q.q.hit j).card.Y t).map κ⟩
 
 lemma honestTrue (κ : K →+* U) : (truePress κ).Honest := fun _ _ _ => rfl
 
 def cast (t : ℕ+) (b : Burner U D.S.Site) : Casting K D b.P where
   fire q c s j :=
     let h := q.q.hit j
-    let d := h.card.render t (p.Z q j t) (h.sym ∘ Prod.snd)
-      (put D c s h.col) (put D c s h.row) s s
+    let d := h.card.render t (p.Z q j t) (h.sym ∘ Prod.snd) (put D c s h.col) (put D c s h.row) s s
     b.burn _ d.isScore d.val + coin (-(s * h.card.meter t))
 
-def jar (M : Mesh) (n : ℕ) (t : ℕ+) (b : Burner U D.S.Site) :
-    Jar K D b.P :=
-  ⟨b.ρ.comp p.κ,M,n,t,p.cast t b⟩
+def jar (M : Mesh) (n : ℕ) (t : ℕ+) (b : Burner U D.S.Site) : Jar K D b.P :=
+  ⟨b.ρ.comp p.κ, M, n, t, p.cast t b⟩
 
 variable {θ : ℝ} {c s : Corner → ℝ}
 

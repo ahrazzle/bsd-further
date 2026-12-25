@@ -21,44 +21,42 @@ def vert (d : ℝ) : Temp ι := fun _ => d • coord none
 @[simp] lemma vert_dir (d r : ℝ) (s : Slope ι) :
     vert d r (dir s) = d := by simp [vert]
 
-/-- Angular deduction rules. Sound for deriving free price discounts.
+/--
+Angular deduction rules. Sound for deriving free price discounts.
 All signals available at a common (variable-depth) floor.
-Use `R.Held x d` for vertical taps, `R.Has X` for tests, `R.Holds x p` in general. -/
+Use `R.Held x d` for vertical taps, `R.Has X` for tests, `R.Holds x p` in general.
+-/
 structure Realm (E : Studio ι) where
   Holds {A : Type} : (E.Ω → A) → Temp ι → Prop
   ground {A : Type} (x : E.Ω → A) : Holds x (fun d => vert d d)
-  move {A : Type} {x : E.Ω → A} {p q : Temp ι} {k : Sector ι} :
-    Holds x p → Typed k x → (∀ d s, s ∈ k → q d (dir s) ≤ p d (dir s)) → Holds x q
-  down {A : Type} {x : E.Ω → A} {a b : ℝ} :
-    Holds x (vert a) → b ≤ a → Holds x (vert b)
-  read {A : Type} {x : E.Ω → A} {p : Temp ι}
-      {I : Type} [Finite I] {B : I → Type} (y : ∀ i, E.Ω → B i) :
-    (∀ i, Holds (y i) p) →
-    (∀ u v, (∀ i, y i u = y i v) → x u = x v) → Holds x p
-  pivot {A : Type} [AddCommGroup A] {x y : E.Ω → A} {p : Temp ι} {k l : Sector ι}
-      (f : Face ι) (ne : f ≠ 0) :
-    Typed k x → Typed l y →
-    (∀ s ∈ k, f (dir s) ≤ 0) → (∀ s ∈ l, 0 ≤ f (dir s)) →
-    Holds (x + y) p → Holds x p
-  key (a : E.lex.Key) (mem : ∀ᶠ c in E.lex.charts, LEX.Env.Spot.key a ∈ c) (d : ℝ → ℝ) :
-    Holds a.res (fun s => vert (d s) s)
+  move {A : Type} {x : E.Ω → A} {p q : Temp ι} {k : Sector ι}
+    : Holds x p → Typed k x → (∀ d s, s ∈ k → q d (dir s) ≤ p d (dir s)) → Holds x q
+  down {A : Type} {x : E.Ω → A} {a b : ℝ} : Holds x (vert a) → b ≤ a → Holds x (vert b)
+  read
+    {A : Type} {x : E.Ω → A} {p : Temp ι} {I : Type} [Finite I] {B : I → Type} (y : ∀ i, E.Ω → B i)
+    : (∀ i, Holds (y i) p) → (∀ u v, (∀ i, y i u = y i v) → x u = x v) → Holds x p
+  pivot
+    {A : Type} [AddCommGroup A]
+    {x y : E.Ω → A} {p : Temp ι} {k l : Sector ι}
+    (f : Face ι) (ne : f ≠ 0)
+    : Typed k x → Typed l y → (∀ s ∈ k, f (dir s) ≤ 0) → (∀ s ∈ l, 0 ≤ f (dir s)) → Holds (x + y) p
+      → Holds x p
+  key (a : E.lex.Key) (mem : ∀ᶠ c in E.lex.charts, LEX.Env.Spot.key a ∈ c) (d : ℝ → ℝ)
+    : Holds a.res (fun s => vert (d s) s)
 
 variable {E : Studio ι} {R : Realm E} {A B D : Type} {x : E.Ω → A} {p q : Temp ι}
 
 /-- Transparent signal (free at arbitrary angular sites). -/
-def Black (x : E.Ω → A) : Prop :=
-  ∀ (R : Realm E) (p : Temp ι), R.Holds x p
+def Black (x : E.Ω → A) : Prop := ∀ (R : Realm E) (p : Temp ι), R.Holds x p
 
 /-- Agreement in transparent algebra. -/
-def Agree [Sub A] (x y : E.Ω → A) : Prop :=
-  Black (x - y)
+def Agree [Sub A] (x y : E.Ω → A) : Prop := Black (x - y)
 
 namespace Realm
 
 abbrev Held (R : Realm E) (x : E.Ω → A) (d : ℝ) := R.Holds x (vert d)
 
-def Has (R : Realm E) (X : Exact E.Ω) : Prop :=
-  ∀ r ∈ X, R.Held r.fn r.depth
+def Has (R : Realm E) (X : Exact E.Ω) : Prop := ∀ r ∈ X, R.Held r.fn r.depth
 
 namespace Holds
 
@@ -149,8 +147,6 @@ lemma of_eq (h : x = y) : Agree x y := by rw [h]
 
 lemma trans (h : Agree x y) (j : Agree y z) : Agree x z := fun _ _ => by
   simpa using (h ..).add (j ..)
-
-instance : Trans Agree Agree (Agree (E := E) (A := A)) := ⟨trans⟩
 
 lemma holds (h : Agree x y) (j : R.Holds x p) : R.Holds y p := by
   simpa using j.sub (h R p)

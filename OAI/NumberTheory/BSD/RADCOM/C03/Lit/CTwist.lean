@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Pay
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Lit
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Calibrated twists
 
@@ -191,7 +191,12 @@ private lemma im_le_sup {b : Bill} (hd : d.Over F) (he : e.Over F) (h : d ⊔ e 
     ← P.frac.map_num_add (raw_num bx px.paid) (raw_num by' py.paid), add_sub_cancel,
     P.frac.map_num_one, ← (K.isLine hb).eta] at E
   change W.incl (K.line b) 1 = _ at E
-  chase +typing only [E]
+  rw [E]
+  intro x hx
+  obtain ⟨y, _, rfl⟩ := Arr.mem_im.mp hx
+  rw [Arr.add_apply (by wt)]
+  exact Cut.add_mem_sup (Arr.im_comp_le_im _ _ (Arr.apply_mem_im _ _))
+    (Arr.im_comp_le_im _ _ (Arr.apply_mem_im _ _))
 
 private lemma cover (hc : P.Calibrated v q) (hd : d.Over F) (he : e.Over F) (h : d ⊔ e = 0) :
     (W.incl (K.line d) 1).im ⊔ (W.incl (K.line e) 1).im = (1 : W.C.Ob).full := by

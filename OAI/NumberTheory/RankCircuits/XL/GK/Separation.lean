@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Canvas
@@ -15,7 +16,6 @@ section
 open Polynomial IntermediateField
 
 variable {K E : Type*} [Field K] [Field E] [Algebra K E]
-
 
 private lemma trace_root [FiniteDimensional K E] {p : ℕ} (hp : p.Prime)
     {x : E} {a : K} (hx : x^p = algebraMap K E a)
@@ -64,7 +64,6 @@ private lemma separate {p : ℕ} (hp : p.Prime) [CharZero K]
     rw [map_smul, trace_root hp (ha:=ha i j hn), smul_zero]
     rw [div_pow,hX,hX,map_div₀]
 end
-
 
 open Analytic Analytic.FieldChart
 open scoped LaurentSeries PowerSeries

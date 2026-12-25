@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.Via
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V W U : C.Obj}
 
@@ -30,7 +29,6 @@ theorem add (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X+Z) i (Y+T) := b
 theorem sup (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X⊔Z) i (Y⊔T) := by
   rtrop [Flag.leak_sort i X Z Y T, (X⊓Z).leak_nonneg i (Y⊓T), (X⊔Z).leak_nonneg i (Y⊔T)]
 
-
 theorem inf (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X⊓Z) i (Y⊓T) := by
   rtrop [Flag.leak_sort i X Z Y T, (X⊓Z).leak_nonneg i (Y⊓T), (X⊔Z).leak_nonneg i (Y⊔T)]
 
@@ -51,7 +49,6 @@ theorem plus (h : Hears g X i Y) (k : Hears g X i' Y) : Hears g X (i+i') Y := by
 theorem trans {S : U.Flag} {j : W ⟶ₕ U} (h : Hears g X i Y) (k : Hears g Y j S) :
     Hears g X (j.comp i) S := by
   rtrop [X.leak_comp i Y j S, X.leak_nonneg (j.comp i) S]
-
 
 theorem smul (h : Hears g X i Y) {u : V.Aut} {v : W.Aut}
     (eq : i.comp u.hom = v.hom.comp i) :

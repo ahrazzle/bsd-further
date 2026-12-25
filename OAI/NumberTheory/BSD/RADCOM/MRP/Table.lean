@@ -63,7 +63,6 @@ theorem on : x.arr i j :ₒ P.obj i j ⟶ P.obj i j :=
     (1 : Table P).arr i j = (P.obj i j).id := rfl
 
 @[simp] theorem arr_add : (x+y).arr i j = x.arr i j + y.arr i j := rfl
-@[simp] theorem arr_neg : (-x).arr i j = -x.arr i j := rfl
 @[simp] theorem arr_sub : (x-y).arr i j = x.arr i j - y.arr i j := rfl
 @[simp] theorem arr_mul : (x*y).arr i j = x.arr i j ⊚ y.arr i j := rfl
 

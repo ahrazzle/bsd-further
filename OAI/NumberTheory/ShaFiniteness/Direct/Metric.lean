@@ -18,7 +18,6 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness.Blocks
 open OAI.NumberTheory.HeckeWeil.AR
 open Set (Iic)
-open scoped unitInterval
 
 universe u
 variable {L : Type u} [RankLat L] {ι : Type} [Fintype ι]
@@ -128,11 +127,6 @@ lemma mix_cadd {x y : ι → F L} (hx : ∀ i, b.Fits (x i)) (hy : ∀ i, b.Fits
     b.mix (fun i => cadd (x i) (y i)) = cadd (b.mix x) (b.mix y) := by
   refine (b.fits_mix _).ext_restr ((b.fits_mix _).cadd (b.fits_mix _)) fun i => ?_
   simp only [(b.fits_mix _).restr_cadd (b.fits_mix _), restr_mix, (hx i).restr_cadd (hy i)]
-
-section
-variable {x y : F L} {b}
-
-end
 
 lemma size_flag_sq (s : ι → ℝ) :
     size (b.flag s) ^ 2 = ∑ i, len (b.block i) * s i ^ 2 := by

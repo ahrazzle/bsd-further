@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Lydian
@@ -9,13 +10,12 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Arena Tunnel Crystal.Deck Hearth Dynamo Harp Stencil Crystal.Port
 
-variable [z.Ukulele] [z.RichHarp]
+variable [z.Ukulele]
 namespace Lydian
 variable {z} {X : z.Z.Pt} {a : Duet} {c : Clocks}
 variable (h : z.Lydian X a c) {i : Stencil} (hi : Sound gS i)
@@ -37,7 +37,6 @@ lemma guarded (bound : ∀ j, (k j : ℝˢ) ≼ₐ[S] 1) (n : Neck z.E q)
   rw [splice_apply,hintCast_mul]
   trop [bound (ifst p),hi.vec_bound zone_gS b (isnd p)]
 
-omit [z.RichHarp] in
 lemma rates_toot (orth : IsO o) (n : Neck z.E q)
     (focus : ∀ l, aspect z.E a c i k q l =ₐ[gS.v] o l j) :
     h.Rates i o j (z.toot X (ribbon z.E a (vec i) k) q) := by
@@ -51,7 +50,6 @@ lemma rates_toot (orth : IsO o) (n : Neck z.E q)
   xtrop +cash only [focus (ifst p),focus (ifst r),m (ifst p),m (ifst r),
     weight_mod hi b (isnd p),weight_mod hi b (isnd r)]
 
-omit [z.RichHarp] in
 lemma rates_verse (j) :
     h.Rates i 1 j (z.verse X (duetRow a j) (tick c j) i) := by
   rw [verse,z.dense_stem _ (h.clocks j) hi.sized,rod,← ribbon_single,← pier_rod z.E a c]
@@ -76,7 +74,7 @@ lemma total {p q} (orth : IsO o)
   rw [spread_rotate orth]
   trop
 
-variable [PlaceAPI] {s : Slot} {Y : (z.Pool s).Pt} {b : Duet} {d : Clocks}
+variable {s : Slot} {Y : (z.Pool s).Pt} {b : Duet} {d : Clocks}
 
 lemma finale (orth : IsO o)
     (solos : ∀ j, ∃ p, h.Rates i o j p ∧ z.Song Y (duetRow b j) (tick d j) i p) :

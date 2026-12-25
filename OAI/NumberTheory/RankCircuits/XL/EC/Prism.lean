@@ -29,10 +29,10 @@ def paths (x : F) : Subalgebra (algebraicClosure ℚ F) (F × (F → F)) :=
 
 def Path (x a : F) (f : F → F) : Prop := (a, f) ∈ paths x
 
-theorem transfer (hx : Transcendental ℚ x) (e : a = b)
-    (h : Path x a f) (k : Path x b g) : ∀ t, f t = g t := by
-  obtain ⟨p,hp⟩ := h
-  obtain ⟨q,hq⟩ := k
+theorem transfer (hx : Transcendental ℚ x) (e : a = b) (h : Path x a f) (k : Path x b g)
+    : ∀ t, f t = g t := by
+  obtain ⟨p, hp⟩ := h
+  obtain ⟨q, hq⟩ := k
   have eq : aeval x p = aeval x q :=
     (congrArg Prod.fst hp).trans (e.trans (congrArg Prod.fst hq).symm)
   obtain rfl := (transcendental_iff_injective.mp hx.algebraicClosure) eq

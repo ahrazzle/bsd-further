@@ -12,9 +12,9 @@ open Tensor
 variable {K : Type} [Field K]
 variable {X Y : Type} [Fintype X] [Fintype Y]
 
-theorem two_add (a b : ℝ) : (2:ℝ) ^ (a+b) = 2 ^ a * 2 ^ b := Real.rpow_add (by norm_num) ..
+theorem two_add (a b : ℝ) : (2 : ℝ) ^ (a + b) = 2 ^ a * 2 ^ b := Real.rpow_add (by norm_num) ..
 
-theorem two_mono {a b : ℝ} (h : a ≤ b) : (2:ℝ) ^ a ≤ 2 ^ b :=
+theorem two_mono {a b : ℝ} (h : a ≤ b) : (2 : ℝ) ^ a ≤ 2 ^ b :=
   Real.rpow_le_rpow_of_exponent_le (by norm_num) h
 
 /-- Integral throughout. -/
@@ -29,10 +29,9 @@ lemma solid_dot {v w : X → K} (h : IntegralEntries v) (k : IntegralEntries w) 
   IsIntegral.sum _ (fun x _ => (h x).mul (k x))
 
 open NumberField in
-theorem clear [NumberField K] (v : X → K) :
-    ∃ z : K, z ≠ 0 ∧ IntegralEntries (z • v) := by
-  obtain ⟨b, h⟩ := IsLocalization.exist_integer_multiples_of_finite
-    (nonZeroDivisors (RingOfIntegers K)) v
+theorem clear [NumberField K] (v : X → K) : ∃ z : K, z ≠ 0 ∧ IntegralEntries (z • v) := by
+  obtain ⟨b, h⟩ :=
+    IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors (RingOfIntegers K)) v
   refine ⟨algebraMap (RingOfIntegers K) K b.val, ?_, fun x => ?_⟩
   · intro hb
     exact (nonZeroDivisors.ne_zero b.property) (Subtype.ext hb)
@@ -42,7 +41,7 @@ theorem clear [NumberField K] (v : X → K) :
     exact y.property
 
 omit [Fintype X] in
-theorem IntegralEntries.pow {v : X → K} (h : IntegralEntries v) (n) :
-    IntegralEntries (tpow v n) := fun _ => IsIntegral.prod _ (fun _ _ => h _)
+theorem IntegralEntries.pow {v : X → K} (h : IntegralEntries v) (n) : IntegralEntries (tpow v n) :=
+  fun _ => IsIntegral.prod _ (fun _ _ => h _)
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorHeight

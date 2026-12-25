@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Times
 /-!
 # Projections and atoms
 
-Boxes give cheap projections; lower bound by charge of any entry.
+Boxes give cheap projections.
 Tensors on one site, in fact all pure tensors, cost at most mass.
 For one site and full tariff derive matching lower bound by norming.
 -/
@@ -23,8 +23,7 @@ section Box
 variable {S X Y : Type} {V : View S X} {W : View S Y} {A B : Set X}
 
 /-- Box hull. -/
-def hull (V : View S X) (A : Set X) : Set X :=
-  {x | ∀ a, ∃ y ∈ A, V.rel a x y}
+def hull (V : View S X) (A : Set X) : Set X := {x | ∀ a, ∃ y ∈ A, V.rel a x y}
 
 lemma subset_hull (V : View S X) (A : Set X) : A ⊆ hull V A :=
   fun x hx _ => ⟨x, hx, V.refl ..⟩
@@ -121,7 +120,7 @@ lemma pure_upper {L : Layout E X} {T : X → K} (hT : L.Pure T) :
   have e : mv A 1 = T := by ext; simp [mv_apply, A]
   have g := h.val_mv ha 1
   rw [e, h.times.one, zero_add] at g
-  exact g.trans ((C.feeOp_bound _).trans (C.mass_equiv (Equiv.prodUnique X Unit) T).le)
+  exact g.trans ((C.feeOp_le ..).mpr fun _ => le_rfl)
 
 lemma atom_upper (a : E) (T : X → K) : p.val (Layout.atom a X) T ≤ C.mass T :=
   h.pure_upper (Layout.at_atom a T).pure

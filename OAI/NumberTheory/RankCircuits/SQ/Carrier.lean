@@ -2,21 +2,17 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.SQ.Passage
+public import OAI.NumberTheory.RankCircuits.SQ.Bill
+public import OAI.NumberTheory.RankCircuits.SQ.Rate
+public import OAI.NumberTheory.RankCircuits.Lens.Stability
 public import OAI.NumberTheory.RankCircuits.Lens.HMass
 
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees
 
@@ -70,7 +66,6 @@ def command (s : Slot) (A : z.mat) : k.screen s ⟶ₕ k.screen s :=
 @[legal] theorem legal_skin : Legal k.skin := by unfold skin; legal
 @[legal] theorem legal_scope : Legal k.scope := by unfold scope; legal
 @[legal] theorem legal_scan : Legal k.scan := by unfold scan; legal
-@[legal] theorem legal_command : Legal k.command := by unfold command; legal
 
 /-- Main transmission data for one slot. -/
 structure Carrier (s : Slot) : Prop where
@@ -99,9 +94,5 @@ structure Carrier (s : Slot) : Prop where
     (((z.rad s).hlMass s U x y).val =ₐ[k.f.v] (Z.dim.val / k.B.mu) * s.nuOn x y)
 
 end Setup
-
-/-- Main cutwise transfer results (proved separately). -/
-class Soundness : Prop extends Passage where
-  carrier {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f) : k.Carrier s
 
 end OAI.NumberTheory.RankCircuits.SQ

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.AdmOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Forms
@@ -312,9 +312,5 @@ public theorem Ultra.formComplete {ι : Type*} [Small.{1} ι] [Sheet.UPTheory]
     (L : Ultra U W V) [L.BundleLaws] : V.FormComplete where
   inc _ _ := Ultra.bound (L := L) true
   dec _ _ := Ultra.bound (L := L) false
-
-public theorem Ultra.formTheory : Ultra.FormTheory := by
-  intro ι _ _ U _ W _ V _ L _
-  exact L.formComplete
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

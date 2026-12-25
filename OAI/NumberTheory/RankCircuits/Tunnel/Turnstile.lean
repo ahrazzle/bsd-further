@@ -9,12 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Motorway
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable (z : Archive) {s : Slot}
 
 variable (l : Low s)
@@ -60,13 +58,13 @@ theorem localTube_couples (i : (z.main.X s).Aut) (w : z.main.Cabs)
 variable {A : ActorMat z.E} (h : Varnish z.E A)
 include h
 
-omit [PlaceAPI] [Rails] in
+omit [Rails] in
 theorem varnish_price :
     z.main.price (z.mainActor A) ≺ₐ[gS.v] wickRatio := by
   have w := (h.1.clone z.mainActor_clone).price
   unfold Params.price; trop [NF.price_nonneg (z.mainActor A)]
 
-omit [PlaceAPI] [Rails] h in
+omit [Rails] h in
 private theorem varnish_hilo :
     (Cab.vert (z.mainActor A)).hiToLo = Cab.vert (z.mainActor A) := by standardize; rfl
 

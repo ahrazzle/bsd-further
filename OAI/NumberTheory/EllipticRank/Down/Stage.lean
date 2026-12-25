@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Budget
 public import OAI.NumberTheory.RankCircuits.Archive.Foundation
@@ -7,10 +8,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Filing
 open Igneous OAI.NumberTheory.EllipticRank.Casting
 
-set_option synthInstance.maxSize 4096
-
 /-- Stage with final parameters `z.params`. -/
-abbrev stage (z : Filing) (h : 10^12 ≤ z.K0) : Soundstage where
+abbrev stage (z : Filing) (h : 10 ^ 12 ≤ z.K0) : Soundstage where
   k := z.k
   kit := z.staff.kit
   K0 := z.K0
@@ -21,7 +20,7 @@ abbrev stage (z : Filing) (h : 10^12 ≤ z.K0) : Soundstage where
   q := z.params.q
   size := {
     complex := z.ambient.complex
-    bound_K0 := ⟨h,z.bound_K0.2⟩
+    bound_K0 := ⟨h, z.bound_K0.2⟩
     bar := rfl
     n := rfl
     lanes := z.lanes_card
@@ -31,7 +30,8 @@ abbrev stage (z : Filing) (h : 10^12 ≤ z.K0) : Soundstage where
     log_dg := z.params.fits.log_dg
     rd := z.params.fits.rd
     kit := z.params.fits.kit
-    ram := z.params.fits.ram }
+    ram := z.params.fits.ram
+  }
 
 lemma finish_stage (z : Filing) (h) : (z.stage h).finish = z.params := rfl
 

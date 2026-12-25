@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Particle.Basic
 
@@ -12,24 +13,25 @@ open scoped Classical
 open Function
 variable {I C : Type} [Nonempty C]
 
-theorem partial_joint (s : Finset I) :
-    ∃ p : (I → FProb C) → FProb (I → C),
-    (∀ x y, (∀ i ∈ s, x i = y i) → p x = p y) ∧
-    ∀ i ∈ s, ∀ x y, (∀ j, j ≠ i → x j = y j) → ∀ f,
-      (p x).eval f = (x i).eval (fun c => (p y).eval (fun a => f (update a i c))) := by
+theorem partial_joint (s : Finset I)
+    : ∃ p : (I → FProb C) → FProb (I → C),
+      (∀ x y, (∀ i ∈ s, x i = y i) → p x = p y)
+        ∧ ∀ i ∈ s, ∀ x y,
+          (∀ j, j ≠ i → x j = y j)
+            → ∀ f, (p x).eval f = (x i).eval (fun c => (p y).eval (fun a => f (update a i c))) := by
   induction s using Finset.induction_on with
-  | empty => exact ⟨fun _ => .dirac (Classical.ofNonempty),fun _ _ _ => rfl,by simp⟩
+  | empty => exact ⟨fun _ => .dirac (Classical.ofNonempty), fun _ _ _ => rfl, by simp⟩
   | @insert k s hk ih =>
-    obtain ⟨p,ep,hp⟩ := ih
+    obtain ⟨p, ep, hp⟩ := ih
     refine ⟨fun x => (x k).bind (fun c => (p x).map (fun a => update a k c)), ?_, ?_⟩
     · intro x y h
       dsimp only
-      rw [ep x y (fun i hi => h i (mem_insert_of_mem hi)),h k (mem_insert_self ..)]
+      rw [ep x y (fun i hi => h i (mem_insert_of_mem hi)), h k (mem_insert_self ..)]
     intro i hi x y h f
-    change (x k).eval (fun c => (p x).eval (fun a => f (update a k c))) =
-      (x i).eval (fun c => (y k).eval (fun d =>
-        (p y).eval (fun a => f (update (update a k d) i c))))
-    obtain rfl|hi := mem_insert.mp hi
+    change (x k).eval (fun c => (p x).eval (fun a => f (update a k c)))
+      = (x i).eval
+        (fun c => (y k).eval (fun d => (p y).eval (fun a => f (update (update a k d) i c))))
+    obtain rfl | hi := mem_insert.mp hi
     · rw [ep x y (fun j hj => h j (by rintro rfl; contradiction))]
       simp
     have hne : k ≠ i := by rintro rfl; contradiction
@@ -44,8 +46,8 @@ variable [Fintype I]
 
 def joint : (I → FProb C) → FProb (I → C) := (partial_joint univ).choose
 
-theorem resample (x y : I → FProb C) (i) (h : ∀ j, j ≠ i → x j = y j) (f) :
-    (joint x).eval f = (x i).eval (fun c => (joint y).eval (fun a => f (update a i c))) :=
+theorem resample (x y : I → FProb C) (i) (h : ∀ j, j ≠ i → x j = y j) (f)
+    : (joint x).eval f = (x i).eval (fun c => (joint y).eval (fun a => f (update a i c))) :=
   (partial_joint univ).choose_spec.2 _ (mem_univ _) _ _ h _
 
 theorem supported (x : I → FProb C) (i) : ∀ a ∈ (joint x).supp, a i ∈ (x i).supp := by

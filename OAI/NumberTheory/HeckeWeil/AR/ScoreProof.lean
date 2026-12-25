@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.Boolean
+public import OAI.NumberTheory.HeckeWeil.AR.TileScore
 public import OAI.NumberTheory.HeckeWeil.AR.Chain
 public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 
@@ -30,15 +31,14 @@ lemma layer_pair_eq (x y : X) :
   have k (ω : X → ℝ) := Layers.ker_integral (continuous_const (y := ω y)) (ω x)
   have i ω : (∫ t, K ω t) = ω x * ω y := by simpa using (k ω).2
   have n ω : (∫ t, ‖K ω t‖) = |ω x * ω y| := by
-    have e t : ‖K ω t‖ = ((Ioc 0 (ω x)).indicator (fun _ => |ω y|) t +
-        (Ioc (ω x) 0).indicator (fun _ => |ω y|) t) := by
-      simp only [K, Layers.ker, indicator_apply, mem_Ioc, Real.norm_eq_abs]
+    -- The norm forgets the orientation of the interval from zero to ω x.
+    have e t : ‖K ω t‖ = (uIoc 0 (ω x)).indicator (fun _ => |ω y|) t := by
+      classical
+      simp only [K, Layers.ker, indicator_apply, mem_uIoc, Real.norm_eq_abs]
       grind
     simp only [e]
-    have f (a b : ℝ) := (Continuous.integrableOn_Ioc (a := a) (b := b)
-      (μ := volume) (continuous_const (y := |ω y|))).integrable_indicator measurableSet_Ioc
-    rw [integral_add (f ..) (f ..)]
-    simp [integral_indicator_const _ measurableSet_Ioc, abs_mul, ← add_mul]
+    rw [integral_indicator_const _ measurableSet_uIoc, measureReal_def, Real.volume_uIoc]
+    simp [abs_mul]
   -- Fubini.
   have im {w} (hw : w ∈ S) : Integrable (fun ω => ω w * ω y) μ :=
     (h.lp hw).integrable_mul (h.lp hy)
@@ -69,8 +69,27 @@ lemma layer_pair_eq (x y : X) :
   exact ⟨j.integral_prod_right,
     by simp_rw [← integral_integral_swap j, i, h.integral_mul hx hy, one_mul]⟩
 
+/-- A flag belongs to the flat as soon as all its cut indicators do.
+Pairing with each layer is additive on the flat. Integrate those equalities
+to get the additivity criterion for adjoining the flag itself. -/
+lemma MaxFlat.eq_supported {S : Set X} (h : MaxFlat S) : S = supported {U | ind U ∈ S} := by
+  refine Subset.antisymm (fun _ hx t => h.cut_mem hx t) ?_
+  intro z hz
+  apply h.mem
+  intro x hx y hy
+  rw [Rotates, pair_comm _ z, pair_comm x z, pair_comm y z,
+    ← (layer_pair_eq z (cadd x y)).2, ← (layer_pair_eq z x).2, ← (layer_pair_eq z y).2,
+    ← integral_add (layer_pair_eq z x).1 (layer_pair_eq z y).1]
+  apply integral_congr_ae
+  filter_upwards with t
+  have lin (U) (hu : ind U ∈ S) :
+      pair (ind U) (cadd x y) = pair (ind U) x + pair (ind U) y := by
+    rw [pair_comm, h.flat.linear hx hy hu, pair_comm x, pair_comm y]
+  simp only [layer, lin _ (hz t), lin _ h.patch.top_mem]
+  split <;> ring
+
 lemma scoreTheory : ScoreTheory X where
-  patch_flat d := d.panel_closure.flat
+  eq_supported h := h.eq_supported
   scores_scale d := d.law
   chains_flat h k := by
     obtain ⟨x, p⟩ := encode_chain h

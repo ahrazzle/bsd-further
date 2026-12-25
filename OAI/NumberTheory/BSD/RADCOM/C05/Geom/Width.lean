@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Mix
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.ShaFiniteness.Blocks
 variable {L : Type*} [RankLat L] {ι : Type*} [Fintype ι] (b : Blocks L ι)
 
 /-- Unnormalized charge width. -/
-def width (x : F L) (s : ι → ℝ) : ℝ :=
-  -pair x (b.flag s) - pair x (b.flag (-s))
+def width (x : F L) (s : ι → ℝ) : ℝ := - pair x (b.flag s) - pair x (b.flag (-s))
 
 end OAI.NumberTheory.ShaFiniteness.Blocks

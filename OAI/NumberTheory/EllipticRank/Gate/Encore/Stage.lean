@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Encore.Soloist
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Response
@@ -66,7 +67,7 @@ lemma rate (a) (x : q.roleSeat a) (m : x.root ∈ s) :
       (q.part_live k.live a x (Finset.mem_singleton_self _))).trans
     (k.solo a x (Finset.disjoint_right.mp d m) id).symm
 
-lemma sealed [WAPI] (est : Estate t.kit)
+lemma sealed [WAPI] (est : XEstate t.kit)
     (u) (x : q.roleSeat (.mask (some u))) (m : x.root ∈ s) :
     Seal (t.item u) (k.sing d _ x m) :=
   (q.m.set u).seal est x (k.sing d _ x m).live

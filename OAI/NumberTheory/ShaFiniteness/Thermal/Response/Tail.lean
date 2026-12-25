@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Limit
@@ -18,9 +19,12 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
-  (r : Frame D) (n : ℕ) (l : Option ι) {c : ℝ}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  {D : Input p ι L} (r : Frame D)
+  (n : ℕ) (l : Option ι)
+  {c : ℝ}
 
 /-- Response to the positive excess. -/
 def tail (c z : ℝ) := r.resp n l c (shift (D.probe l) (-z) ⊔ 0)

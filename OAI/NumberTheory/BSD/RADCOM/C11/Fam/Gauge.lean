@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Maps
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11

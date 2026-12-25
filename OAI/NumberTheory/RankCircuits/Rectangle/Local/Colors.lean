@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Double
 
@@ -6,12 +7,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 variable (j : Shift J) (m : ℕ)
 
-abbrev B (σ : Gal(K/ℚ)) := P.β (j,σ)^m
+abbrev B (σ : Gal(K/ℚ)) := P.β (j, σ) ^ m
 
 lemma prod_B : ∏ σ, P.B j m σ = P.X j ^ m := by
   rw [P.X_prod, ← Finset.prod_pow]
@@ -41,8 +42,7 @@ lemma combine_B {a b : P.F}
 
 open Classical
 
-def other (σ : Gal(K/ℚ)) : P.T :=
-  ∏ τ ∈ Finset.univ.erase σ, P.B j m τ
+def other (σ : Gal(K/ℚ)) : P.T := ∏ τ ∈ Finset.univ.erase σ, P.B j m τ
 
 def projector (σ : Gal(K/ℚ)) : P.F := P.focusOn (P.B j m σ) (P.other j m σ)
 
@@ -53,8 +53,7 @@ lemma mul_other (σ) : P.B j m σ * P.other j m σ = P.X j ^ m := by
   rw [← P.prod_B]
   exact Finset.mul_prod_erase _ _ (Finset.mem_univ _)
 
-def stitch : (Gal(K/ℚ) → P.F) →ₗ[P.F] P.F :=
-  ∑ σ, P.projector j m σ • LinearMap.proj σ
+def stitch : (Gal(K/ℚ) → P.F) →ₗ[P.F] P.F := ∑ σ, P.projector j m σ • LinearMap.proj σ
 
 lemma stitch_eq (a) :
     P.stitch j m a = ∑ σ, P.projector j m σ * a σ := by simp [stitch]

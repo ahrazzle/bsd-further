@@ -30,8 +30,8 @@ def Stout (q : Primes) {N} (P : Col N) : Prop :=
 structure Pair (q : Primes) {N} (P Q : Col N) : Prop where
   left : Stout q P
   right : Stout q Q
-  sum : Stout q (P+Q)
-  diff : Stout q (P-Q)
+  sum : Stout q (P + Q)
+  diff : Stout q (P - Q)
 
 variable {q : Primes} {N M : ℕ} {P Q R S : Col N} {v : AbsoluteValue ℂ ℝ}
 
@@ -125,9 +125,9 @@ end Pair
 
 /-! ## Standard columns -/
 
-def east (N : ℕ) : Col N := (1,0)
-def north (N : ℕ) : Col N := (0,1)
-def both (N : ℕ) : Col N := (1,1)
+def east (N : ℕ) : Col N := (1, 0)
+def north (N : ℕ) : Col N := (0, 1)
+def both (N : ℕ) : Col N := (1, 1)
 
 lemma one_mod (h : 3 ≤ N) : (1 : ZMod N) ≠ 0 := by
   rw [← Nat.cast_one, Ne, ZMod.natCast_eq_zero_iff]

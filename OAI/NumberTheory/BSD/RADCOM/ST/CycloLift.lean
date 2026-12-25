@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Eddy
 import Mathlib.GroupTheory.Index
@@ -9,7 +10,7 @@ open OAI.NumberTheory.RankCircuits.XL.North
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace CycloLift
 
-private abbrev U (n : ℕ) := (ZMod (2 ^ (n+2)))ˣ
+private abbrev U (n : ℕ) := (ZMod (2 ^ (n + 2)))ˣ
 
 private lemma size (n : ℕ) : Nat.card (U n) = 2 ^ (n+1) := by
   rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
@@ -42,7 +43,7 @@ private lemma forced {n : ℕ} {u : U n} (h : (-1 : U n) ∈ Subgroup.zpowers u)
 private abbrev two : Nat.Primes := ⟨2, Nat.prime_two⟩
 
 private def χ (n : ℕ) : GQ →* U n :=
-  (Units.map (PadicInt.toZModPow (p := 2) (n+2)).toMonoidHom).comp (cycl two)
+  (Units.map (PadicInt.toZModPow (p := 2) (n + 2)).toMonoidHom).comp (cycl two)
 
 private lemma onto (n : ℕ) : Surjective (χ n) := by
   intro a
@@ -62,12 +63,14 @@ private lemma complexχ (n : ℕ) : χ n conjInf = -1 := by
 end CycloLift
 
 open CycloLift in
-public theorem cycloLift {G : Type} [Group G] [Fintype G] (π : GQ →* G)
-    (lc : IsLocallyConstant π) (surj : Surjective π) (N : ℕ) :
-    ∃ (H : Type) (_ : Group H) (_ : Fintype H) (τ : GQ →* H) (r : H →* G) (bad : H → Prop),
-      IsLocallyConstant τ ∧ Surjective τ ∧ Surjective r ∧ (∀ z, r (τ z) = π z) ∧
-      N < Nat.card r.ker ∧ (∀ h k, bad h → bad k → r h = r k → h = k) ∧
-      (∀ h, ¬bad h → ∀ x : H, x⁻¹ * τ conjInf * x ∉ Subgroup.zpowers h) := by
+public theorem cycloLift
+    {G : Type} [Group G] [Fintype G]
+    (π : GQ →* G) (lc : IsLocallyConstant π) (surj : Surjective π)
+    (N : ℕ)
+    : ∃ (H : Type) (_ : Group H) (_ : Fintype H) (τ : GQ →* H) (r : H →* G) (bad : H → Prop),
+      IsLocallyConstant τ ∧ Surjective τ ∧ Surjective r ∧ (∀ z, r (τ z) = π z) ∧ N < Nat.card r.ker
+        ∧ (∀ h k, bad h → bad k → r h = r k → h = k)
+        ∧ (∀ h, ¬ bad h → ∀ x : H, x⁻¹ * τ conjInf * x ∉ Subgroup.zpowers h) := by
   classical
   let n := N * Nat.card G
   let φ := π.prod (χ n)
@@ -78,8 +81,21 @@ public theorem cycloLift {G : Type} [Group G] [Fintype G] (π : GQ →* G)
     intro g
     obtain ⟨z, rfl⟩ := surj g
     exact ⟨τ z, rfl⟩
-  refine ⟨φ.range, inferInstance, Fintype.ofFinite _, τ, r, (fun h => q h = -1),
-    ?_, φ.rangeRestrict_surjective, rs, fun _ => rfl, ?_, ?_, ?_⟩
+  refine ⟨
+    φ.range,
+    inferInstance,
+    Fintype.ofFinite _,
+    τ,
+    r,
+    (fun h => q h = -1),
+    ?_,
+    φ.rangeRestrict_surjective,
+    rs,
+    fun _ => rfl,
+    ?_,
+    ?_,
+    ?_
+  ⟩
   · apply (IsLocallyConstant.iff_eventually_eq _).mpr
     intro z
     filter_upwards [(IsLocallyConstant.iff_eventually_eq _).mp lc z,
@@ -90,10 +106,11 @@ public theorem cycloLift {G : Type} [Group G] [Fintype G] (π : GQ →* G)
       obtain ⟨z, rfl⟩ := onto n a
       exact ⟨τ z, rfl⟩
     have card := Nat.card_le_card_of_surjective q qs
-    rw [size, ← r.ker.card_mul_index, Subgroup.index_ker,
-      MonoidHom.range_eq_top.mpr rs, Subgroup.card_top] at card
+    rw [size, ← r.ker.card_mul_index, Subgroup.index_ker, MonoidHom.range_eq_top.mpr rs,
+        Subgroup.card_top]
+      at card
     by_contra! h
-    exact (show n+1 < 2^(n+1) from Nat.lt_two_pow_self).not_ge
+    exact (show n + 1 < 2 ^ (n + 1) from Nat.lt_two_pow_self).not_ge
       ((card.trans (Nat.mul_le_mul_right _ h)).trans (Nat.le_succ n))
   · intro h k hh hk e
     exact Subtype.ext (Prod.ext e (hh.trans hk.symm))

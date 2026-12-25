@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Rig
@@ -8,14 +9,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Rig
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 namespace Inner
 
@@ -25,8 +25,7 @@ abbrev Gate (n : ℕ) := Option (Fin n)
 
 abbrev Bin (n : ℕ) := Gate n × Gate n
 
-def gate (n : ℕ) (m x : ℝ) : Gate n :=
-  if h : ⌊x/m⌋₊ < n then some ⟨_,h⟩ else none
+def gate (n : ℕ) (m x : ℝ) : Gate n := if h : ⌊x/m⌋₊ < n then some ⟨_, h⟩ else none
 
 lemma sound {m x : ℝ} (hm : 0 < m) (hx : 0 ≤ x) {j : Fin n}
     (e : gate n m x = some j) : cut m j ≤ x + m ∧ x ≤ cut m j := by
@@ -47,9 +46,7 @@ lemma overflow {m x : ℝ} (hm : 0 < m) (hx : 0 ≤ x)
   rw [mul_comm,← le_div_iff₀ hm]
   exact (Nat.cast_le.mpr (not_lt.mp h)).trans (Nat.floor_le (div_nonneg hx hm.le))
 
-
-def gateLane (z : Sensor K α) (u : Fin n → ℕ) :=
-  gate n (M.step z) (weight u / i.t)
+def gateLane (z : Sensor K α) (u : Fin n → ℕ) := gate n (M.step z) (weight u / i.t)
 
 def accept (z : Sensor K α) (b : Bin n) (x : (d.block i z n).X) : Prop :=
   (d.gateLane i M z x.1, d.gateLane i M z x.2) = b
@@ -69,7 +66,6 @@ lemma piece_sum (z : Sensor K α) (x : (d.block i z n).X) :
 
 abbrev patch (z : Sensor K α) (b : Bin n) :=
   mint (d.market i) (replace (d.block i z n) (d.piece i M z b))
-
 
 lemma patch_le {b : Bin n} {E : Device S.Site ((Fin n → α) → L)}
     (f : (d.block i z n).X → E.X)
@@ -96,15 +92,12 @@ lemma patch_le {b : Bin n} {E : Device S.Site ((Fin n → α) → L)}
     · rename_i a; simpa using (h x a).2
     · simp
 
-def clip (m : ℝ) (u : Fin n → ℕ) : Batch n m :=
-  if h : weight u ≤ max 0 m then ⟨u,h⟩ else 0
+def clip (m : ℝ) (u : Fin n → ℕ) : Batch n m := if h : weight u ≤ max 0 m then ⟨u, h⟩ else 0
 
 lemma clip_ok {m : ℝ} (u : Fin n → ℕ) (h : weight u ≤ m) :
     (clip m u).val = u := by simp [clip,h.trans (le_max_right 0 _)]
 
-def gapDrag (M : Mesh) (z : Sensor K α) :=
-  drag z (M.step z) (M.step z)
-
+def gapDrag (M : Mesh) (z : Sensor K α) := drag z (M.step z) (M.step z)
 
 lemma patch_good (hz : 0 ≤ z.size) (j k : Fin n) :
     d.patch i M z (some j, some k) ≤
@@ -126,28 +119,24 @@ lemma patch_good (hz : 0 ≤ z.size) (j k : Fin n) :
     unfold drag at *
     linear_combination h
 
-def half (z : Sensor K α) : Sensor K α := {z with band :=
-  ⟨z.band.a/2, z.band.b/2, half_pos z.band.pos, by linarith [z.band.lt]⟩}
+def half (z : Sensor K α) : Sensor K α := {
+  z with
+  band := ⟨z.band.a / 2, z.band.b / 2, half_pos z.band.pos, by linarith [z.band.lt]⟩
+}
 
-def shadow (M : Mesh) (z : Sensor K α) :=
-  M.step z * z.band.a * z.size / 2
-
+def shadow (M : Mesh) (z : Sensor K α) := M.step z * z.band.a * z.size / 2
 
 lemma drag_tail (hz : 0 ≤ z.size) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : M.step z * n ≤ x ∨ M.step z * n ≤ y) :
     drag (half z) x y + n * shadow M z ≤ drag z x y := by
   have g : M.step z * n ≤ x+y := by rcases h with h|h <;> linarith
   have ha := mul_nonneg z.band.pos.le hz
-  have hb := mul_nonneg hy hz
   dsimp [drag,half,shadow]
   linear_combination (z.band.a*z.size/2) * g + (y*z.size/2) * z.band.lt.le
 
 variable [Finite α] [Nonempty α]
 
-
-def surplus (z : Sensor K α) :=
-  shadow M z - (d.trim i (half z) - d.trim i z + d.spill i z)
-
+def surplus (z : Sensor K α) := shadow M z - (d.trim i (half z) - d.trim i z + d.spill i z)
 
 lemma patch_bad (hz : 0 ≤ z.size) (b : Bin n)
     (h : b.1 = none ∨ b.2 = none) :
@@ -181,7 +170,6 @@ lemma pair_supp {R X Y : Type} {p q : R} {s : Finset R} (hp : p ∈ s) (hq : q �
   (Layout.supp_prod ..).trans (Set.union_subset
     ((Layout.supp_atom ..).trans (Set.singleton_subset_iff.mpr hp))
     ((Layout.supp_atom ..).trans (Set.singleton_subset_iff.mpr hq)))
-
 
 lemma lens_hunt (hz : 0 ≤ z.size) {s : Finset S.Site}
     (hp : S.core z.plus ∈ s) (hq : S.core z.minus ∈ s) {c r : ℝ}

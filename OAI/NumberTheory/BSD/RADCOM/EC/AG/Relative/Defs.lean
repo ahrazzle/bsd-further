@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
@@ -13,7 +14,6 @@ Test after every specialization of parameters into any ring.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -41,22 +41,18 @@ def post (g : Y ⟶ X) : FiberPt X R where
   φ := q.φ
   y := q.y ≫ g.base q.φ
 
-def slice (T : Space A) : T.base q.φ ⟶ (T.prod Y).base q.φ :=
-  Hom.pair (𝟙 _) (toPt _ ≫ q.y)
+def slice (T : Space A) : T.base q.φ ⟶ (T.prod Y).base q.φ := Hom.pair (𝟙 _) (toPt _ ≫ q.y)
 
-def ev : Y.Fn →+* (Space.pt R).Fn :=
-  q.y.comap.toRingHom.comp (Y.extend q.φ)
+def ev : Y.Fn →+* (Space.pt R).Fn := q.y.comap.toRingHom.comp (Y.extend q.φ)
 
 def spec (T : Space A) : (T.prod Y).Fn →+* (T.base q.φ).Fn :=
   (q.slice T).comap.toRingHom.comp ((T.prod Y).extend q.φ)
 
 /-- Fiber of a vector bundle. -/
-def vb (V : Bundle Y m) : Bundle (pt R) m :=
-  (V.base q.φ).pull q.y
+def vb (V : Bundle Y m) : Bundle (pt R) m := (V.base q.φ).pull q.y
 
 /-- Specialization to the parameter `q`. -/
-def fiber (L : Line (T.prod Y)) : Line (T.base q.φ) :=
-  (L.base q.φ).pull (q.slice T)
+def fiber (L : Line (T.prod Y)) : Line (T.base q.φ) := (L.base q.φ).pull (q.slice T)
 
 variable {L : Line (T.prod Y)} {V : Bundle Y m} {e : Matrix Unit m (T.prod Y).Fn}
 
@@ -66,11 +62,9 @@ lemma spec_eval_mem (he : e ∈ (V.pull (snd T Y)).hom L.bundle) :
   exact h
 
 /-- Map on sections induced by a prospective relative evaluation. -/
-def pushEval (he : e ∈ (V.pull (snd T Y)).hom L.bundle) :
-    (q.vb V).sects →ₗ[R] (q.fiber L).sects :=
-  (q.fiber L).sectsEquiv.symm.toLinearMap ∘ₗ
-    Bundle.Γmap (q.spec_eval_mem he) ∘ₗ
-    (q.vb V).Γpull (toPt (T.base q.φ))
+def pushEval (he : e ∈ (V.pull (snd T Y)).hom L.bundle) : (q.vb V).sects →ₗ[R] (q.fiber L).sects :=
+  (q.fiber L).sectsEquiv.symm.toLinearMap ∘ₗ Bundle.Γmap (q.spec_eval_mem he)
+    ∘ₗ (q.vb V).Γpull (toPt (T.base q.φ))
 
 lemma pushEval_val (he : e ∈ (V.pull (snd T Y)).hom L.bundle) (s : (q.vb V).sects) :
     (q.pushEval he s).val =
@@ -79,11 +73,10 @@ lemma pushEval_val (he : e ∈ (V.pull (snd T Y)).hom L.bundle) (s : (q.vb V).se
 end FiberPt
 
 /-- A relative evaluation row. -/
-structure RelRow (L : Line (T.prod Y)) (V : Bundle Y m)
-    (e : Matrix Unit m (T.prod Y).Fn) : Prop where
+structure RelRow (L : Line (T.prod Y)) (V : Bundle Y m) (e : Matrix Unit m (T.prod Y).Fn)
+    : Prop where
   mem : e ∈ (V.pull (snd T Y)).hom L.bundle
-  bijective {R : Type} [CommRing R] (q : FiberPt Y R) :
-    Function.Bijective (q.pushEval mem)
+  bijective {R : Type} [CommRing R] (q : FiberPt Y R) : Function.Bijective (q.pushEval mem)
 
 namespace RelRow
 
@@ -104,15 +97,13 @@ opaque choice : Choice L r :=
 
 end RelRow
 
-def relVB (L : Line (T.prod Y)) (r : ℕ) : Bundle Y (Fin r) :=
-  (RelRow.choice L r).V
+def relVB (L : Line (T.prod Y)) (r : ℕ) : Bundle Y (Fin r) := (RelRow.choice L r).V
 
 def relRow (L : Line (T.prod Y)) (r : ℕ) : Matrix Unit (Fin r) (T.prod Y).Fn :=
   (RelRow.choice L r).e
 
 /-- Existence of a rank `r` bundle realizing relative sections. -/
-abbrev HasRel (L : Line (T.prod Y)) (r : ℕ) : Prop :=
-  RelRow L (relVB L r) (relRow L r)
+abbrev HasRel (L : Line (T.prod Y)) (r : ℕ) : Prop := RelRow L (relVB L r) (relRow L r)
 
 lemma RelRow.hasRel {L : Line (T.prod Y)} {r : ℕ} {V : Bundle Y (Fin r)} {e}
     (h : RelRow L V e) : HasRel L r :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Path.Basic
@@ -11,7 +12,7 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness.Thermal
 open MeasureTheory Filter
 
-abbrev strip (p : Param) := Set.Icc (-(2*M p)) (2*M p)
+abbrev strip (p : Param) := Set.Icc (-(2 * M p)) (2 * M p)
 
 lemma outside {p : Param} {z} (h : z ∉ strip p) :
     z < -(2*M p) ∨ 2*M p < z := by
@@ -25,8 +26,8 @@ lemma strip_const (p : Param) (c : ℝ) :
 variable {L : Type*} [Lattice L] [BoundedOrder L]
 
 structure Boxed (p : Param) (X : Track L) : Prop where
-  lo {z} : z < -(2*M p) → X z = ⊤
-  hi {z} : 2*M p < z → X z = ⊥
+  lo {z} : z < -(2 * M p) → X z = ⊤
+  hi {z} : 2 * M p < z → X z = ⊥
 
 lemma Boxed.agree {p : Param} {X Y : Track L} (x : Boxed p X) (y : Boxed p Y)
     {z} (h : z ∉ strip p) : X z = Y z := by
@@ -49,21 +50,27 @@ lemma snap_err (z) : |z - snap p z * δ p| ≤ δ p := by
 variable {f : ℝ → L}
 
 def train (hf : Antitone f) : Track L where
-  atZ z := if z < -(2*M p) then ⊤ else if 2*M p < z then ⊥ else f (snap p z * δ p)
+  atZ z :=
+    if z < -(2 * M p) then
+      ⊤
+    else if 2 * M p < z then
+      ⊥
+    else
+      f (snap p z * δ p)
   anti _ _ h := by
     dsimp
     split_ifs <;> try order
     exact hf (mul_le_mul_of_nonneg_right (Int.cast_le.mpr (snap_mono p h)) (δ_pos p).le)
   finite := by
     let g := fun i : ℤ => f (i * δ p)
-    let s := Set.finite_Icc (snap p (-(2*M p))) (snap p (2*M p))
+    let s := Set.finite_Icc (snap p (-(2 * M p))) (snap p (2 * M p))
     apply (((s.image g).insert ⊥).insert ⊤).subset
-    rintro _ ⟨z,rfl⟩
+    rintro _ ⟨z, rfl⟩
     dsimp
     split_ifs with lo hi
     · exact .inl rfl
     · exact .inr (.inl rfl)
-    · exact .inr (.inr ⟨_,⟨snap_mono p (not_lt.mp lo),snap_mono p (not_lt.mp hi)⟩,rfl⟩)
+    · exact .inr (.inr ⟨_, ⟨snap_mono p (not_lt.mp lo), snap_mono p (not_lt.mp hi)⟩, rfl⟩)
   low := (eventually_lt_atBot _).mono fun _ h => ite_eq_left h
   high := by
     filter_upwards [eventually_gt_atTop (2*M p)] with z hz

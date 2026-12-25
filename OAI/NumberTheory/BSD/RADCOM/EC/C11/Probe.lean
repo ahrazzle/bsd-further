@@ -55,11 +55,9 @@ lemma family_blocks (e : I ⊕ J ≃ K) (t : T ⟶ mp K) (L₁ L₂ : Line T) :
   rw [Psum_blocks e, add_add_add_comm]
   rfl
 
-abbrev testVB (t : T ⟶ mp I) (L : Line T) (r : ℕ) : Bundle (mp I) (Fin r) :=
-  relVB (family t L) r
+abbrev testVB (t : T ⟶ mp I) (L : Line T) (r : ℕ) : Bundle (mp I) (Fin r) := relVB (family t L) r
 
-abbrev testEval (t : T ⟶ mp I) (L : Line T) (r : ℕ) :
-    Matrix Unit (Fin r) (T.prod (mp I)).Fn :=
+abbrev testEval (t : T ⟶ mp I) (L : Line T) (r : ℕ) : Matrix Unit (Fin r) (T.prod (mp I)).Fn :=
   relRow (family t L) r
 
 /-- Evaluating the family row at a section of the projection to the parameter. -/
@@ -74,8 +72,7 @@ section Path
 
 variable (a : I → Γ) (w : I → ℤ) (L : Line M) (q : ℤ)
 
-abbrev pathVB : Bundle (mp I) (Fin q.toNat) :=
-  testVB (path a w) L q.toNat
+abbrev pathVB : Bundle (mp I) (Fin q.toNat) := testVB (path a w) L q.toNat
 
 def pathRow (x : Γ) : Matrix Unit (Fin q.toNat) (mp I).Fn :=
   (testEval (path a w) L q.toNat).map ((tor x).pair (𝟙 _)).comap
@@ -113,8 +110,7 @@ section Surf
 
 variable (L : Line surf) (B : BMat)
 
-abbrev surfVB : Bundle surf (Fin B.det.toNat) :=
-  testVB (𝟙 surf) L B.det.toNat
+abbrev surfVB : Bundle surf (Fin B.det.toNat) := testVB (𝟙 surf) L B.det.toNat
 
 def surfRow (x : Tor2) : Matrix Unit (Fin B.det.toNat) surf.Fn :=
   (testEval (𝟙 surf) L B.det.toNat).map ((tors x).pair (𝟙 _)).comap

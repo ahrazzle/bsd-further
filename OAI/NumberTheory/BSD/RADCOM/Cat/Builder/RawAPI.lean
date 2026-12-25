@@ -13,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder
@@ -119,6 +118,9 @@ theorem cut_le_iff (h : r.good U) (S) : r.cut U h ≤ S ↔ U ≤ r.piece A S :=
 @[simp] theorem cut_le_cut (hu : r.good U) (hv : r.good V) :
     r.cut U hu ≤ r.cut V hv ↔ U ≤ V := by rw [cut_le_iff, piece_cut]
 
+@[simp] theorem cut_inj (hu : r.good U) (hv : r.good V) :
+    r.cut U hu = r.cut V hv ↔ U = V := by simp [le_antisymm_iff]
+
 theorem cut_piece (A S) :
     r.cut _ (r.piece_good A S) = S ⊓ (r.obj A).full := by
   refine le_antisymm (le_inf ((r.cut_le_iff ..).mpr le_rfl) (r.cut_le _)) ?_
@@ -160,6 +162,10 @@ theorem arrow_congr {f g : E A →+ E B} {hf : r.Admits f} {hg : r.Admits g}
 
 @[simp] theorem arrow_id (A) :
     r.arrow _ (r.admits_id A) = (r.obj A).id := rfl
+
+@[simp] theorem arrow_zero (A B) :
+    r.arrow _ (r.admits_zero A B) = (r.obj A).zero (r.obj B) :=
+  Arr.ext rfl rfl fun _ => map_zero (r.single B)
 
 theorem arrow_add (g : E A →+ E B) (hg : r.Admits g) :
     r.arrow _ (hf.add hg) = r.arrow f hf + r.arrow g hg := by

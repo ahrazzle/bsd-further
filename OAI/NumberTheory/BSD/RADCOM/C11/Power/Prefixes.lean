@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
@@ -47,11 +48,12 @@ namespace C11
 
 section
 
-variable {D : Coh} [D.Here] {γ : Type} [Finite γ] {f : D.G.Fil γ}
-  {s : γ → ℝ} {a b : D.G.Cut} {A B : D.C.Ob}
+variable
+  {D : Coh} [D.Here]
+  {γ : Type} [Finite γ]
+  {f : D.G.Fil γ} {s : γ → ℝ} {a b : D.G.Cut} {A B : D.C.Ob}
 
-private noncomputable abbrev hor (B : D.C.Ob) (a b : D.G.Cut) :=
-  (D.D B).restrict (· ∈ Icc a b)
+private noncomputable abbrev hor (B : D.C.Ob) (a b : D.G.Cut) := (D.D B).restrict (· ∈ Icc a b)
 
 private lemma hor_closed (ha : D.Reg B a) (hab : a ≤ b) : (hor B a b).ClosedLaw :=
   ha.bundle.good.closedLaw.restrict_Icc ⟨_, ha, le_rfl, hab⟩
@@ -77,8 +79,6 @@ private lemma split_lo (ha : f.stack.Split a) (hb : f.stack.Split b)
     exact sub_le_sub (h.echelon hx).2 le_rfl
   change f.stack.Split x
   exact e.symm ▸ f.stack.split_echelon hl
-
-variable [Coh.ChartTheory]
 
 private lemma score [Fintype γ] {x : D.G.Cut} (hx : f.stack.Split x)
     (rx : D.Reg B x) (t : ℝ) :
@@ -135,13 +135,14 @@ end
 
 open Diag
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Here] [D.Here]
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
-  {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
-  {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
-  {w : Words f.base P} {w' : Words f.gr P}
-  [Pack.Theory.{u}] [FreeUl U] [Coh.ChartTheory]
+  {G : QGroup} {P γ : Type} [Zero P] [Finite γ]
+  {f : D.G.Fil γ} {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P} {w : Words f.base P}
+  {w' : Words f.gr P} [FreeUl U]
 
 private lemma lift_prefix {s z : γ → ℝ} {A A' B B' : D.C.Ob} {Q Q' : Pack F L}
     {v : D.G.Cut → Prop} {a b : D.G.Cut}
@@ -185,9 +186,9 @@ private lemma lift_prefix {s z : γ → ℝ} {A A' B B' : D.C.Ob} {Q Q' : Pack F
   exact Finset.sum_le_sum fun i _ => by rw [e]; exact wd i
 
 lemma RealStep.prefixes (h : RealStep f t σ w w' r r')
-    {v : Vis f.base} (ht : ∀ p, t p 1 = p)
-    (old : r.Prefixes w v) :
-    r'.Prefixes w' (v.grade f) where
+    (ht : ∀ p, t p 1 = p)
+    (old : r.Prefixes w) :
+    r'.Prefixes w' where
   prefixDistance {I} _ _ _ p B a b ha hb hab := by
     let A := (f.base.word I).colsCol B.I
     let g := (f.power I).toCol B
@@ -202,7 +203,11 @@ lemma RealStep.prefixes (h : RealStep f t σ w w' r r')
     have hp := (h.amp B fun _ => .blank).pack (fun _ => trivial)
     have x := ((h.grade.toCol_same p B).iff _).mp ha
     have y := ((h.grade.toCol_same p B).iff _).mp hb
-    exact lift_prefix (v := v.mem A) hm hn hp (h.valid.ampPack_blank B) x.1 y.1
+    have reg : (w'.chart p).Reg B =
+        fun z => g.stack.Split z ∧ ∀ i, (w.chart p).Reg A (g.pull i z) :=
+      funext fun z => propext ((h.grade.toCol_same p B).iff z)
+    rw [reg]
+    exact lift_prefix (v := (w.chart p).Reg A) hm hn hp (h.valid.ampPack_blank B) x.1 y.1
       (h.agreement.reg B m ha)
       (h.agreement.reg B n (by rw [en]; exact ha)) hab
       (fun i => old.prefixDistance p A (x.2 i) (y.2 i) (g.pull_mono i hab))

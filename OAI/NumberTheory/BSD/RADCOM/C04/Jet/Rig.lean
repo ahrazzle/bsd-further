@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -18,12 +19,11 @@ namespace Bargain
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
 /-- Prefix cylinder. -/
-def brim (B : Box) (P : Label E k) (d : ℝ) : Motif E k :=
-  ⟨B, P, fun _ y => y ≤ d, fun _ h => h⟩
+def brim (B : Box) (P : Label E k) (d : ℝ) : Motif E k := ⟨B, P, fun _ y => y ≤ d, fun _ h => h⟩
 
 /-- Single-column cone, closed convention. -/
 def tent (B : Box) (P : Label E k) (β : ℝ) : Motif E k :=
-  ⟨B, P, fun u y => u + β*y ≤ B.h, fun h => (add_le_add h le_rfl).trans⟩
+  ⟨B, P, fun u y => u + β * y ≤ B.h, fun h => (add_le_add h le_rfl).trans⟩
 
 structure Rig (a : ℝ) where
   B : Box
@@ -46,7 +46,7 @@ lemma le : R.B ≤ R.outer := le_roof _ R.slope R.pos.le
 
 lemma narrow (hw : R.outer.mass ≤ w) : R.B.mass ≤ w := (Box.mass_le_mass R.le).trans hw
 
-def hit (u y : ℝ) : Prop := u + R.β*y ≤ R.outer.h
+def hit (u y : ℝ) : Prop := u + R.β * y ≤ R.outer.h
 
 lemma hit_inside {u y} (hu : u ≤ R.B.h) (hy : y ≤ R.d) : R.hit u y := by
   rw [hit, R.h_outer]; exact add_le_add hu (mul_le_mul_of_nonneg_left hy R.slope.le)
@@ -69,12 +69,10 @@ def piece : Motif E k := ⟨R.B, P, R.hit, (R.sail P).down⟩
 
 /-- Its join with the box. -/
 def joint : Motif E k :=
-  ⟨R.outer, P, fun u y => R.hit u y ∨ u ≤ R.B.h,
-    fun le => Or.imp ((R.sail P).down le) le.trans⟩
+  ⟨R.outer, P, fun u y => R.hit u y ∨ u ≤ R.B.h, fun le => Or.imp ((R.sail P).down le) le.trans⟩
 
 /-- Box on outer box. -/
-def hull : Motif E k :=
-  ⟨R.outer, P, fun u _ => u ≤ R.B.h, fun le => le.trans⟩
+def hull : Motif E k := ⟨R.outer, P, fun u _ => u ≤ R.B.h, fun le => le.trans⟩
 
 end Rig
 
@@ -99,8 +97,6 @@ lemma hull_eq {n} [(G.T n).Valid] (h : G.Here n) (hw : R.outer.mass ≤ v) :
     Box.ext rfl (Band.h_box_of_nonneg _ R.B.h_nonneg)
   rw [← he, h.page.geo.packet_ageTest hw _ (named h.sub P) R.le.2]
   rfl
-
-variable [JetRowThm]
 
 lemma eq_joint (hw : R.outer.mass ≤ v) :
     ∀ᶠ n in G.U, G.cut v (R.sail P) n ⊔ G.cut v (bare R.B) n = G.cut v (R.joint P) n := by

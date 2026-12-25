@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
 public import OAI.NumberTheory.HeckeWeil.T.Score.Slot
@@ -16,11 +17,9 @@ abbrev Far (R : Type) := Bool × R × R
 abbrev Center (R Z : Type) := Bool × R × Z
 abbrev All (R X Z : Type) := (Far R × X) × Center R Z
 
-def far (p q : S) : View S (Far R) :=
-  (View.atom q Bool).prod ((View.atom p R).prod (View.atom q R))
+def far (p q : S) : View S (Far R) := (View.atom q Bool).prod ((View.atom p R).prod (View.atom q R))
 
-def room (V : View S X) (p q c : S) : View S (All R X Z) :=
-  ((far p q).prod V).prod (View.atom c _)
+def room (V : View S X) (p q c : S) : View S (All R X Z) := ((far p q).prod V).prod (View.atom c _)
 
 def half (u : ℝ) (b : Bool) : ℝ := if b then -u else u
 
@@ -28,34 +27,37 @@ def central (t : Z → ℝ) (u : ℝ) (z : Center R Z) := t z.2.2 + half u z.1
 
 def fee (s : X → ℝ) (t : Z → ℝ) (u : ℝ) (z : All R X Z) := s z.1.2 + central t u z.2
 
-def bill [Finite R] [Finite X] [Finite Z]
-    (V : View Site X) (s : X → ℝ) (t : Z → ℝ)
-    (p q : Site) (u : ℝ) (W : All R X Z → K) : WithBot ℝ :=
+def bill
+    [Finite R] [Finite X] [Finite Z]
+    (V : View Site X) (s : X → ℝ) (t : Z → ℝ) (p q : Site) (u : ℝ) (W : All R X Z → K)
+    : WithBot ℝ :=
   P.score (room V p q 0) (fee s t u) W
 
 section
 variable (T : R × X × Z → K)
 
 /-- Diagonal wire with the tensor T. -/
-def dia (i j : R) (x : X) (v : R × Z) : K :=
-  if j = v.1 then T (i,x,v.2) else 0
+def dia (i j : R) (x : X) (v : R × Z) : K := if j = v.1 then T (i, x, v.2) else 0
 
 def start : All R X Z → K
-| (((a,i,j),x),b,v) => if a = b then dia T i j x v else 0
+  | (((a, i, j), x), b, v) => if a = b then dia T i j x v else 0
 
 def cross : All R X Z → K
-| (((a,i,j),x),b,v) =>
-  if a = b then dia T i j x v else if a then 0 else dia T j i x v
+  | (((a, i, j), x), b, v) =>
+    if a = b then
+      dia T i j x v
+    else if a then
+      0
+    else
+      dia T j i x v
 
 def turn : All R X Z → K
-| (((a,i,j),x),b,v) =>
-  if a = b then (if a then dia T i j x v else 0) else dia T j i x v
+  | (((a, i, j), x), b, v) => if a = b then (if a then dia T i j x v else 0) else dia T j i x v
 
 def finish : All R X Z → K
-| (((a,i,j),x),b,v) => if a = b then 0 else dia T j i x v
+  | (((a, i, j), x), b, v) => if a = b then 0 else dia T j i x v
 
 end
-
 
 lemma atom_fee (p : S) (t : X → ℝ) : (View.atom p X).Score t :=
   .site p (fun _ _ e => congrArg t (e rfl))
@@ -102,8 +104,11 @@ lemma scalar_sign : C.scalar (-1) = 0 := by
   simp [Tariff.scalar]
 
 variable [Finite R] [Finite X] [Finite Z]
-variable (na : ¬C.arch) {V : View Site X} (hV : V.Separates) {s} (hs : V.Score s)
-  {t : Z → ℝ} {T : R × X × Z → K} {B : ℝ} (mob : Mobile C t T (2*B))
+variable
+  (na : ¬C.arch)
+  {V : View Site X} (hV : V.Separates)
+  {s} (hs : V.Score s)
+  {t : Z → ℝ} {T : R × X × Z → K} {B : ℝ} (mob : Mobile C t T (2 * B))
 
 include na hV hs mob in
 lemma cross_center (p q : Site) :

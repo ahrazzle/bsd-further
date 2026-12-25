@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Step
@@ -113,7 +114,6 @@ theorem gradeStep [FreeUl u] [Nonempty S] : GradeStep S s w L where
     { grade := h.grade
       integral := h.integral
       shifted := h.shifted }
-  unary_euler := h.unary_euler
   euler := h.euler
   internal := h.internal
   sel := h.sel
@@ -121,10 +121,18 @@ theorem gradeStep [FreeUl u] [Nonempty S] : GradeStep S s w L where
 
 end GradeData
 
-public theorem gradeStep_service : GradeStepTheorem where
-  exists_label hu hs hw := by
-    have := FreeUl.of_nat hu
-    obtain ⟨L,h⟩ := GradeData.exists_label hs hw
-    exact ⟨L,h.gradeStep⟩
+public theorem exists_gradeStep
+    [UPTheory]
+    {u : Ultrafilter ℕ} {C D : Sheet}
+    [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength] [D.Ab] [D.Tensor]
+    [D.Rectangle] [D.Length] [D.Complete] [D.ProductLength] [C.Linear KB] [D.Linear KB] [D.Linear ℂ]
+    {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.Sym] [F.LengthPreserving]
+    {β : Beta} {S : Finset TBin} [Nonempty S]
+    {s : ℕ → Sample C β} {w : Step F β}
+    (hu : (u : Filter ℕ) ≤ Filter.atTop) (hs : Sample.ValidSeq u S s) (hw : w.Valid s)
+    : ∃ L, GradeStep S s w L := by
+  have := FreeUl.of_nat hu
+  obtain ⟨L,h⟩ := GradeData.exists_label hs hw
+  exact ⟨L,h.gradeStep⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11

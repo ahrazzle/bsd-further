@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open Tally
-set_option synthInstance.maxSize 4096
 
 
 open VF Square Igneous Freeze ScaleSeq Pas Assembly
@@ -64,8 +64,6 @@ lemma tax_lip (h : Shot z s p) (b : H.box 2) (X X' Y) :
       4 * ((heat X).nd₁ (heat X') + (heat (X+Y)).nd₁ (heat (X'+Y))) := by
   unfold tax
   xtrop -triggers only [tare_lip h b X X', tare_lip h b (X+Y) (X'+Y)]
-
-variable [PlaceAPI]
 
 namespace Lot
 

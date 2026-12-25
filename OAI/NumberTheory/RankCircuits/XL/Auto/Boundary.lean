@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.PathLoop
@@ -18,7 +19,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -32,8 +32,8 @@ variable {W : Type*} [AddCommGroup W]
 local instance : DistribMulAction QG (P → W) where
   smul γ u x := u (γ⁻¹ • x)
   one_smul u := funext fun x => show u ((1 : QG)⁻¹ • x) = _ by simp
-  mul_smul γ δ u := funext fun x =>
-    show u ((γ * δ)⁻¹ • x) = u (δ⁻¹ • γ⁻¹ • x) by rw [mul_inv_rev,mul_smul]
+  mul_smul γ δ u :=
+    funext fun x => show u ((γ * δ)⁻¹ • x) = u (δ⁻¹ • γ⁻¹ • x) by rw [mul_inv_rev, mul_smul]
   smul_zero _ := rfl
   smul_add _ _ _ := rfl
 
@@ -46,7 +46,6 @@ def diff : Sect (P → W) →+ Symb W where
 
 lemma diff_shift (g : GA) (u : Sect (P → W)) :
     diff (g • u) = g • diff u := rfl
-
 
 lemma ext {u v : Sect (P → W)} (h : ∀ k, u (ig k) ∞ = v (ig k) ∞) : u = v := by
   refine Sect.ext_ka fun k => funext fun x => ?_
@@ -89,8 +88,8 @@ variable {p : Primes} {t : Primes → ℤ_[p]}
 
 section
 
-variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
-  [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
+variable
+  {X : Type*} [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
 
 lemma nilAt.zero_eigen {q : Primes} {x : X} (h : nilAt p t q x)
     (a : ℤ_[p]) (u : IsUnit (t q - a)) (e : Hec q x = a • x) :
@@ -115,21 +114,23 @@ lemma Diagnostic.zero (d : Diagnostic p t)
 
 end
 
-theorem Symb.proj_zero_diag (d : Diagnostic p t) (s : Symb (Divs p))
-    (h : ∀ u, ∀ᶠ γ in congrFilter, s (ig (KA.diagA u)) ∞ (γ • ∞) = 0) :
-    proj p t s = 0 := by
-  obtain ⟨N,hN,f⟩ := exists_fixed_full s
+theorem Symb.proj_zero_diag
+    (d : Diagnostic p t)
+    (s : Symb (Divs p)) (h : ∀ u, ∀ᶠ γ in congrFilter, s (ig (KA.diagA u)) ∞ (γ • ∞) = 0)
+    : proj p t s = 0 := by
+  obtain ⟨N, hN, f⟩ := exists_fixed_full s
   have : NeZero N := ⟨hN⟩
   have z (i) : ∀ γ ∈ GammaQ N, (s (ig (compRep N i))).loop γ = 0 :=
-    par_ext (g := fun _ => 0) hN (symbol_par f _)
-      ⟨fun _ _ _ _ => (add_zero _).symm, fun _ _ _ _ => rfl⟩ (h _)
+    par_ext
+      (g := fun _ => 0)
+      hN (symbol_par f _) ⟨fun _ _ _ _ => (add_zero _).symm, fun _ _ _ _ => rfl⟩ (h _)
   apply d.zero _ (proj_local ..) N hN
   intro q e
   rw [← map_Hec _ _ (proj_shift t), CuspFunctions.boundary_hec f z q e, map_nsmul]
 
-theorem Symb.proj_zero_loop (d : Diagnostic p t) (s : Symb (Divs p))
-    (h : ∀ k, ∀ᶠ γ in congrFilter, s (ig k) ∞ (γ • ∞) = 0) :
-    proj p t s = 0 :=
+theorem Symb.proj_zero_loop
+    (d : Diagnostic p t) (s : Symb (Divs p)) (h : ∀ k, ∀ᶠ γ in congrFilter, s (ig k) ∞ (γ • ∞) = 0)
+    : proj p t s = 0 :=
   Symb.proj_zero_diag d s (fun _ => h _)
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

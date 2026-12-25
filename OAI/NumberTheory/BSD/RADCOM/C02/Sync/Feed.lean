@@ -14,7 +14,6 @@ times. The target room is then vocal and pairing is read exactly.
 namespace OAI.NumberTheory.BSD.RADCOM.C02.Sync
 
 open OAI.NumberTheory.HeckeWeil AR G Filter
-open scoped Topology
 
 variable {F : Frame} [Copies F] {S : Signals F} {σ : Type*} {A : F}
 
@@ -35,7 +34,6 @@ lemma Rel.pair {x y : W A} {f g} (hx : p.Rel f x) (hy : p.Rel g y) :
     p.Read (fun i => AR.pair (f i) (g i)) (AR.pair x y) := by
   simpa [AR.pair, sub_eq_add_neg, div_eq_inv_mul] using
     ((hx.size_one.add hy.size_one).add ((hx.dist_one hy).mul (-1))).mul (2⁻¹)
-
 
 lemma ray (hp : p.Full) (x : Tits (W A)) (f : ∀ i, Tits (U i A))
     (hx : ∀ t, 0 ≤ t → p.Rel (fun i => f i t) (x t))
@@ -58,7 +56,6 @@ lemma ray (hp : p.Full) (x : Tits (W A)) (f : ∀ i, Tits (U i A))
   rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (_:ℝ) / _), div_mul_cancel₀ _ pos.ne'] at hh
   linarith
 
-
 lemma cue (p : Passage U W (fun _ => 1)) (m : Cue A) (t : ℝ) :
     p.Rel (fun i => m.run (U i) t) (m.run W t) := by
   induction m with
@@ -74,14 +71,15 @@ end Passage
 variable {W : Web F} [Lat W] [Blocks W]
 
 /-- A fed passage. -/
-structure Feed (r : σ → Room S) (W : Web F) [Lat W] [Blocks W]
+structure Feed
+    (r : σ → Room S)
+    (W : Web F) [Lat W] [Blocks W]
     (p : Passage (fun i => (r i).W) W (fun _ => 1)) where
   full : p.Full
   clear : Clear r
   triv : ∀ i, TrivialCenter (r i).W
   play : Run S W
-  rel {A : F} (x : S.Var A) {t : ℝ} (ht : 0 ≤ t) :
-    p.Rel (fun i => (r i).play x t) (play x t)
+  rel {A : F} (x : S.Var A) {t : ℝ} (ht : 0 ≤ t) : p.Rel (fun i => (r i).play x t) (play x t)
 
 variable {r : σ → Room S} {p : Passage (fun i => (r i).W) W (fun _ => 1)}
 
@@ -139,8 +137,7 @@ lemma rel_note (z : Broadcast S A) {t : ℝ} (ht : 0 ≤ t) :
 
 end Feed
 
-def direction (s : Room S) (z : Broadcast S A) : Tits (s.W A) :=
-  heading (z.run s.play)
+def direction (s : Room S) (z : Broadcast S A) : Tits (s.W A) := heading (z.run s.play)
 
 lemma direction_apply (hr : Clear r) (i : σ) (z : Broadcast S A) {t : ℝ} (ht : 0 ≤ t) :
     direction (r i) z t = z.run (r i).play t :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Assign
 
@@ -22,8 +23,7 @@ variable (u : Log a)
 def offset (i : Axis g) (c : Cand n k j i) : ℕ :=
   ∑ d ∈ Finset.univ.filter (fun d => d < c ∧ a.pos i d = a.pos i c), u.signal i d
 
-def send (i : Axis g) (c : Cand n k j i) (q : ℕ) : Factor g n :=
-  Fin.ofNat _ (u.offset i c + q - 1)
+def send (i : Axis g) (c : Cand n k j i) (q : ℕ) : Factor g n := Fin.ofNat _ (u.offset i c + q - 1)
 
 lemma offset_bound {i c} (le : c ≤ u.win i) :
     horizon g n + u.offset i c ≤ sizeN g n := by
@@ -140,8 +140,7 @@ lemma fill_congr (v : Log a) (x i p) (h : ∀ c, a.pos i c ≤ p → u.signal i 
 
 variable (l : Labels n k j)
 
-def frame (x : Factor g n) : Frame g n k :=
-  ⟨u.bin, u.block, fun i => l i ∘ u.ticket x i⟩
+def frame (x : Factor g n) : Frame g n k := ⟨u.bin, u.block, fun i => l i ∘ u.ticket x i⟩
 
 lemma valid (x) : (u.frame l x).Valid :=
   fun i => (l i).injective.comp (u.ticket_inj x i)
@@ -160,8 +159,7 @@ lemma extra_active {x i p c} (act : u.Active x i p c) (ne : c ≠ u.win i) :
     l i (.inl c) = (u.frame l x).extra i p :=
   congrArg (l i) (u.fill_eq_of_active act ne).symm
 
-def demand (x : Factor g n) : Demand g n k :=
-  fun i p z => ∃ c, u.Active x i p c ∧ l i (.inl c) = z
+def demand (x : Factor g n) : Demand g n k := fun i p z => ∃ c, u.Active x i p c ∧ l i (.inl c) = z
 
 lemma fits (x) : (u.demand l x).Fits (u.frame l x) := by
   constructor
@@ -193,7 +191,7 @@ def flags [Fintype ι] (r : ι → Step L) : Sensor L ι where
   Cell := ι
   factor := id
   slot := r
-  wt := fun _ => 1/2
+  wt := fun _ => 1 / 2
 
 variable [RankLat L]
 
@@ -315,8 +313,9 @@ end Log
 
 namespace Book.Local
 
-variable {B : Book L g n k} (h : B.Local) {l : Labels n k j}
-  {V : Type} (u : V → Log a) (con : Consensus (fun v => (u v).leaf l B))
+variable
+  {B : Book L g n k} (h : B.Local)
+  {l : Labels n k j} {V : Type} (u : V → Log a) (con : Consensus (fun v => (u v).leaf l B))
 include h con
 
 lemma bin (zero : ∀ v w, (u v).signal 0 = (u w).signal 0) :

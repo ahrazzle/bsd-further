@@ -11,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {h g : Scale} {A : Arena h} {B : Arena g} {V : A.Obj} {W : B.Obj}
 variable {x y : V.Pt} {a : h.R} {b : g.R}
@@ -43,6 +42,9 @@ theorem fits_const (V : A.Obj) (m : g.Mod a.val) : (V.const a).Fits g :=
 
 theorem fits_clip (x : V.Pt) (m : g.Mod a.val) : (x.clip a).Fits g :=
   ⟨|a|,by rtrop,by flat x; cash⟩
+
+@[simp] theorem fits_same (x : V.Pt) : x.Fits h :=
+  let ⟨_,_,p⟩ := x.exists_box; ⟨_,by rtrop,p⟩
 
 namespace Fits
 
@@ -120,11 +122,6 @@ theorem tr (p : x.Fits g) : Tracks x.tr (D x).tr := by
   have k : Tracks (1:h.R) (1:g.R) := by rtrop
   rw [Pt.tr,Pt.tr, ← D.const k]
   exact D.pair p (Pt.fits_const _ k.mod)
-
-include D in
-theorem mass : Tracks V.mass W.mass := by
-  have k : Tracks (1:h.R) (1:g.R) := by rtrop
-  simpa [D.const k] using D.tr (Pt.fits_const _ k.mod)
 
 theorem d (p : x.Fits g) (q : y.Fits g) : Tracks (x.d y) ((D x).d (D y)) := by
   unfold Pt.d

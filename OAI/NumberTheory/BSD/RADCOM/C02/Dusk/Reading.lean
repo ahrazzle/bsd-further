@@ -11,8 +11,7 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
@@ -20,15 +19,13 @@ variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
 
-
 namespace Sat
 variable (s : Sat u)
 
 abbrev Bills := ∀ i, Asset S p (s.v i).B
 
 /-- Approximate payment in saturation samples. -/
-def Spends (X : s.Bills) (c : ℝ) :=
-  ∀ b, c < b → ∀ᶠ i in s.lim, (s.v i).r + X i ≤ (s.v i).r + cash b
+def Spends (X : s.Bills) (c : ℝ) := ∀ b, c < b → ∀ᶠ i in s.lim, (s.v i).r + X i ≤ (s.v i).r + cash b
 
 namespace Spends
 
@@ -53,7 +50,6 @@ lemma of_bound (h : ∀ᶠ i in s.lim, (s.v i).r + X i ≤ (s.v i).r + cash c) :
 lemma free (h : ∀ᶠ i in s.lim, Free (X i) (s.v i).r) : s.Spends X 0 :=
   of_bound (by simpa [Free] using h)
 
-
 lemma zero : s.Spends (fun _ => 0) 0 :=
   free (.of_forall fun _ => free_zero _)
 
@@ -77,7 +73,6 @@ lemma add (h : s.Spends X c) (g : s.Spends Y d) :
   apply (add_le_add_left gi _).trans
   rw [add_assoc, ← map_add, sub_add_cancel]
 
-
 lemma sum {ι : Type*} {L : Finset ι} {X : ι → s.Bills} {c : ι → ℝ}
     (h : ∀ j ∈ L, s.Spends (X j) (c j)) :
     s.Spends (fun i => ∑ j ∈ L, X j i) (∑ j ∈ L, c j) := by
@@ -98,10 +93,8 @@ lemma root {x : Asset S p A} (h : s.Spends (fun i => issue (s.v i).val x) c) :
 
 end Spends
 
-
 /-- Family of tap payments on sat signal. -/
-def taps (l : Line S.Site) (z : s.R) : s.Bills :=
-  fun i => tap p l (s.get i z)
+def taps (l : Line S.Site) (z : s.R) : s.Bills := fun i => tap p l (s.get i z)
 
 variable {s}
 
@@ -113,12 +106,11 @@ lemma Spends.tapAdd {l z w c d}
     s.Spends (s.taps l (z+w)) (c+d) :=
   (h.add g).weaken (.of_forall fun i => by simp only [taps,map_add]; exact tap_add ..)
 
-
 lemma Guards.spends [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {c : E → S.Site} {U : Set E} {o z : E} {a b d : ℝ} {t y}
     (g : s.Guards c t y) (hc : IsChart c) (plan : Plan U t) (away : 0 ∉ U)
     (src : s.Eval (c o) y) (dst : s.Eval (c z) y)
-    (ha : ‖s.den (c o) y‖ ≤ exp (-a))
+    (ha : ‖(s.yard (c o)).value y‖ ≤ exp (-a))
     (hd : 0 ≤ d) (dom : ∀ q ∈ U, b + ⟪z-o,q⟫ ≤ a+d) :
     s.Spends (s.taps (flat (c z) b) y) ((Λ E).real U * d) := by
   refine Spends.limit ((tendsto_id'.mpr (nhdsWithin_le_nhds (s:=Set.Ioi d))).const_mul _) ?_
@@ -132,7 +124,6 @@ lemma Guards.spends [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   exact gi.pay hc plan hi ⟨_,ki⟩ (hd.trans he.le)
     (by rwa [id_eq,sub_add_cancel]) (by simp [away])
 
-
 namespace Reads
 
 variable (v : View F x r)
@@ -141,12 +132,11 @@ variable (v : View F x r)
 lemma proj {z a z'} {U} (hU : IsCell U)
     (h : s.Reads v.place z a)
     (e : s.Eval r z')
-    (g : s.proj (direct F x v.here) U (s.den r z) = s.den r z') :
+    (g : s.proj (direct F x v.here) U ((s.yard r).value z) = (s.yard r).value z') :
     s.Reads v.place z' ((v.model s).act.e v.base U a) := by
   refine ⟨e,?_⟩
   rw [← g, ← h.eq]
   exact (v.project_dense s hU _).symm
-
 
 variable {y : F.M} {r' : S.Site} (w : View F y r')
 
@@ -160,7 +150,6 @@ lemma joint {U t} (plan : Plan U t) {z a b}
     rfl plan h.eval g.eval
   exact ⟨_,k,h.proj v plan.cell e p,g.proj w plan.cell e' p'⟩
 
-
 lemma transport {U} (hU : IsCell U) {z a b}
     (h : s.Reads v.place z a) (g : s.Reads w.place z b)
     {d : ℝ} (dom : ∀ q ∈ U, ⟪y-x,q⟫ ≤ d) :
@@ -172,7 +161,6 @@ lemma transport {U} (hU : IsCell U) {z a b}
   subst r r'
   rw [← h.norm, ← g.norm]
   exact k.transport (frame_isChart F) plan h.eval g.eval dom
-
 
 /-- Tap payment for value with away support. -/
 lemma spends {U} (hU : Away U) {z a} (h : s.Reads v.place z a)
@@ -189,23 +177,18 @@ lemma spends {U} (hU : Away U) {z a} (h : s.Reads v.place z a)
   simpa only [sub_add_cancel, zero_add] using hz.spends.tapAdd
     (k.spends (frame_isChart F) plan hU.not_zero g.eval g.eval ha hd (by simp))
 
-
 end Reads
 
 variable {r' : S.Site} {T' : Scene}
 
 variable (s) in
 /-- Two values read by one signal. -/
-def Joint (q : Place r T) (q' : Place r' T')
-    (a : (s.model q).A) (a' : (s.model q').A) :=
+def Joint (q : Place r T) (q' : Place r' T') (a : (s.model q).A) (a' : (s.model q').A) :=
   ∃ z, s.Reads q z a ∧ s.Reads q' z a'
 
 namespace Joint
 
-variable {q : Place r T} {q' : Place r' T'}
-  {a b : (s.model q).A} {a' b' : (s.model q').A}
-
-lemma one : s.Joint q q' 1 1 := ⟨_, s.reads_one _, s.reads_one _⟩
+variable {q : Place r T} {q' : Place r' T'} {a b : (s.model q).A} {a' b' : (s.model q').A}
 
 lemma smul (h : s.Joint q q' a a') (c : Cp p) :
     s.Joint q q' (c • a) (c • a') :=
@@ -214,7 +197,6 @@ lemma smul (h : s.Joint q q' a a') (c : Cp p) :
 lemma pow (h : s.Joint q q' a a') (n : ℕ) :
     s.Joint q q' (a^n) (a'^n) :=
   let ⟨_,h,g⟩ := h; ⟨_,h.pow _,g.pow _⟩
-
 
 lemma add (h : s.Joint q q' a a') (g : s.Joint q q' b b') :
     s.Joint q q' (a+b) (a'+b') :=
@@ -244,7 +226,6 @@ lemma transport (hU : IsCell U)
     {d : ℝ} (dom : ∀ q ∈ U, ⟪y-x,q⟫ ≤ d) :
     ‖(w.model s).act.e w.base U b‖ ≤ exp d * ‖(v.model s).act.e v.base U a‖ :=
   let ⟨_,h,g⟩ := h; h.transport v w hU g dom
-
 
 lemma move (hU : IsCell U)
     (h : s.Joint v.place w.place a b)

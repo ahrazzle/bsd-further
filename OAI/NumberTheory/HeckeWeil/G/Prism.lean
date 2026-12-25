@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.G.Latitude
 public import OAI.NumberTheory.HeckeWeil.AR.Bnd
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -126,7 +125,5 @@ lemma compact_prism : IsCompact (prism W) := by
     isCompact_Icc (a := 1 * a A x) (b := 1 * b A x)).of_isClosed_subset (closed_prism W) ?_
   rintro φ (n : Node φ 1) A x
   exact n.range (h A x)
-
-instance : CompactSpace (prism W) := isCompact_iff_compactSpace.mp (compact_prism W)
 
 end OAI.NumberTheory.HeckeWeil.G.Optics

@@ -10,14 +10,14 @@ public import OAI.NumberTheory.RankCircuits.Aero.Gust
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 namespace Warm
 
@@ -29,11 +29,9 @@ abbrev mk (i : State S) := plain i.price
 
 variable (p : Rep S) (i : State S)
 
-
 lemma pos : 0 < (i.t:ℝ) := by exact_mod_cast i.pos
 
 lemma kn : 0 ≤ (mk i).k := one_div_nonneg.mpr (pos _).le
-
 
 def glow (x : ℝ) : ℂ := Real.exp x
 
@@ -43,12 +41,9 @@ def glow (x : ℝ) : ℂ := Real.exp x
 lemma glow_mul (x y) : glow x * glow y = glow (x+y) := by
   rw [glow,glow,glow,Real.exp_add,Complex.ofReal_mul]
 
+def tail (a D : ℝ) (f : ℝ → ℝ) (t : ℝ) (j : ℕ) := glow (-D * a * j + t * f (j / t))
 
-def tail (a D : ℝ) (f : ℝ → ℝ) (t : ℝ) (j : ℕ) :=
-  glow (-D*a*j + t*f (j/t))
-
-def tails (a D : ℝ) (f : ℝ → ℝ) (r t : ℝ) (j : Segment (r*t)) :=
-  tail a D f t j.val
+def tails (a D : ℝ) (f : ℝ → ℝ) (r t : ℝ) (j : Segment (r * t)) := tail a D f t j.val
 
 lemma log_glow (e) :
     scaleBot (mk i).k (logBot ((mk i).v (glow e))) = ↑(e / i.t) := by
@@ -56,9 +51,7 @@ lemma log_glow (e) :
   rw [norm_glow,logBot,ite_eq_right (Real.exp_pos _).ne',Real.log_exp,scaleBot_coe]
   congr 1; ring
 
-
 variable {a D r ε x y : ℝ} {f : ℝ → ℝ}
-
 
 lemma fare_bill {u v : S.Site} {d c : ℝ} (hd : 0 < d)
     (h : (mk i).q.dist u v = d)
@@ -75,8 +68,7 @@ lemma fare_bill {u v : S.Site} {d c : ℝ} (hd : 0 < d)
   rw [logBot,ite_eq_right (by unfold pool; positivity),scaleBot_coe]
   exact WithBot.coe_le_coe.mpr hb
 
-def charge (a D : ℝ) (f : ℝ → ℝ) (r t : ℝ) :=
-  if r = 0 then f 0 else D * span a t + shift a f D
+def charge (a D : ℝ) (f : ℝ → ℝ) (r t : ℝ) := if r = 0 then f 0 else D * span a t + shift a f D
 
 lemma fare_limit (h : MistOK a f D) (hr : 0 ≤ r) (hε : 0 < ε) (hD : dist x y = D) :
     ∀ᶠ i in p.f,
@@ -96,8 +88,7 @@ lemma fare_limit (h : MistOK a f D) (hr : 0 ≤ r) (hε : 0 < ε) (hD : dist x y
 section
 variable {R : Type} {P : Market R L} {u v w u' v' : Ledger P α} {c d : ℝ}
 
-def Pay (u : Ledger P α) (c : ℝ) (v : Ledger P α) : Prop :=
-  u ≤ v + coin c
+def Pay (u : Ledger P α) (c : ℝ) (v : Ledger P α) : Prop := u ≤ v + coin c
 
 lemma Pay.le (h : Pay u c v) : u ≤ v + coin c := h
 
@@ -145,10 +136,8 @@ lemma pay_sum {I : Type} [Fintype I] {u v : I → Ledger P α} {c : I → ℝ}
   exact Finset.sum_le_sum fun j _ => h j
 end
 
-
 /-- Sufficient local volume budget. -/
-def Vent (X : Type) (u : α → β) (t ε : ℝ) : Prop :=
-  (mass (Set.range u) + mass X) / t ≤ ε
+def Vent (X : Type) (u : α → β) (t ε : ℝ) : Prop := (mass (Set.range u) + mass X) / t ≤ ε
 
 lemma vent (X : ℝ → Type) (h : Tendsto (fun t => mass (X t) / t) atTop (𝓝 0))
     (u : α → β) (hε : 0 < ε) :
@@ -158,7 +147,7 @@ lemma vent (X : ℝ → Type) (h : Tendsto (fun t => mass (X t) / t) atTop (𝓝
   filter_upwards [(g.comp (high p)).eventually_le_const hε] with i hi
   rw [Vent,add_div]; exact hi
 
-abbrev Seat (r t : ℝ) := Segment (r*t)
+abbrev Seat (r t : ℝ) := Segment (r * t)
 
 abbrev Row (r t : ℝ) := Seat r t × Seat r t
 
@@ -170,11 +159,9 @@ lemma rows_limit {I : Type} [Fintype I] {r : I → ℝ} (hr : ∀ j, 0 ≤ r j) 
     Tendsto (fun t => mass (∀ j, Row (r j) t) / t) atTop (𝓝 0) := by
   simpa [Finset.sum_div] using tendsto_finsetSum Finset.univ fun j _ => row_limit (hr j)
 
-
 lemma singleton (q : S.Site) :
     (mk i).q.width {q} = 1 / i.t :=
   i.price.width_singleton_arch (by change ‖(2:ℂ)‖ = _; norm_num) q
-
 
 variable {i} [Finite α] [Nonempty α]
 
@@ -189,7 +176,6 @@ lemma Vent.post {X : Type} [Finite X] [Nonempty X] {u : α → β}
   rw [show (mk i).k = 1 / i.t from rfl, one_div,inv_mul_cancel_left₀ (pos i).ne']
   exact add_le_add le_rfl h
 
-
 lemma Vent.beam {u : α → β}
     (h : Vent (Row r i.t) u i.t ε) (q : S.Site)
     (A : α → Seat r i.t → Seat r i.t → ℂ) {c : ℝ}
@@ -199,7 +185,6 @@ lemma Vent.beam {u : α → β}
   rw [beam_kiosk]
   exact h.post q _ (fun x y e => by rw [hu _ _ e]) (fun _ _ => hb ..)
 
-
 lemma transfer (u : α → β) (hD : dist x y = D) (hε : 0 < ε) :
     ∀ᶠ i in p.f, Pay (stamp (mk i) (S.core y) u) (D * rangeLog u + ε)
       (stamp (mk i) (S.core x) u) := by
@@ -207,7 +192,6 @@ lemma transfer (u : α → β) (hD : dist x y = D) (hε : 0 < ε) :
   filter_upwards [((p.good.step (.core x y)).mul_const (rangeLog u)).eventually_le_const
     ((lt_add_iff_pos_right _).mpr hε)] with i h
   exact Pay.budget (stamp_move ..) h
-
 
 lemma hub (hε : 0 < ε) :
     ∀ᶠ i in p.f, cost (stamp (mk i) 0 (@id α)) ≤ ε := by

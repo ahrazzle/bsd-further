@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Success
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Push
@@ -13,14 +14,12 @@ open scoped RealInnerProductSpace Topology
 
 variable {L : Type*} [RankLat L] {D : Type}
 
-
 namespace Cell.Cylinder
-variable {M N : Type*} [RankLat M] [RankLat N] {E I : Type}
-  {c : Cell L D} {r : Cell M E} {w : Cell N I}
-  {A : QMat D I} {B : QMat E I} {f : L → N}
-  (h : c.Cylinder r w A B f)
+variable
+  {M N : Type*} [RankLat M] [RankLat N]
+  {E I : Type} {c : Cell L D} {r : Cell M E} {w : Cell N I} {A : QMat D I} {B : QMat E I}
+  {f : L → N} (h : c.Cylinder r w A B f)
 include h
-
 
 lemma total_eq : total N = total L := by
   simpa only [total,h.top] using h.len_eq ⊤

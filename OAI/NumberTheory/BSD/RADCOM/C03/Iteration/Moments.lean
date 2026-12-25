@@ -26,11 +26,12 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter Topology
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι]
-  {U : Ultrafilter ι} {W : ι → Coh} {X : Coh}
+variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh}
 
-/-- A bounded-moments family of bundles on a generic link.
-Passing to an ultralimit in ℝ we can specify the limiting degree. -/
+/--
+A bounded-moments family of bundles on a generic link.
+Passing to an ultralimit in ℝ we can specify the limiting degree.
+-/
 structure Row (L : Limit U W X) where
   g : L.g.UPLink
   src : ∀ i, (W i).C.Ob
@@ -77,8 +78,7 @@ theorem sub_score_top (t : ℝ) : a.raw.H t - a.raw.score t a.top = a.P t - a.q 
   unfold P q
   ring
 
-theorem laws : ∀ᶠ i in U, (a.grading i).Law :=
-  a.bundle.mono fun _ hi => hi.law
+theorem laws : ∀ᶠ i in U, (a.grading i).Law := a.bundle.mono fun _ hi => hi.law
 
 variable [∀ i, (W i).Core]
 
@@ -86,7 +86,7 @@ theorem mass : Tendsto (fun i => (a.slope i).mass) U (𝓝 a.r) :=
   a.rank.congr' (a.bundle.mono fun _ hi => hi.slope_mass.symm)
 
 theorem relaxBdd : Deg.RelaxBdd U a.grading := by
-  obtain ⟨c,hc⟩ := a.bdd
+  obtain ⟨c, hc⟩ := a.bdd
   refine ⟨c, ?_⟩
   filter_upwards [hc,a.bundle] with i le bi x hx
   rw [bi.slope_call] at le
@@ -94,8 +94,7 @@ theorem relaxBdd : Deg.RelaxBdd U a.grading := by
 
 variable [FreeUl U]
 
-theorem relax : Deg.Relax U a.g.Cut a.grading a.raw :=
-  a.relaxBdd.relax a.valCone DistRank.eq
+theorem relax : Deg.Relax U a.g.Cut a.grading a.raw := a.relaxBdd.relax a.valCone DistRank.eq
 
 theorem bot_le_raw : a.raw.Reg ⊥ ∧ 0 ≤ a.p :=
   a.relax.lower a.valCone.bot (a.laws.mono fun _ hi => hi.bot)
@@ -119,8 +118,7 @@ theorem closedLaw : a.raw.ClosedLaw where
   usc := a.relax.closed a.valCone DistRank.eq
 
 theorem call (t) : Tendsto (fun i => (a.slope i).call t) U (𝓝 (a.C t)) :=
-  (a.relaxed.tendsto_H tendsto_const_nhds).congr'
-    (a.bundle.mono fun _ hi => (hi.slope_call t).symm)
+  (a.relaxed.tendsto_H tendsto_const_nhds).congr' (a.bundle.mono fun _ hi => (hi.slope_call t).symm)
 
 theorem put (t) : Tendsto (fun i => (a.slope i).put t) U (𝓝 (a.P t)) :=
   ((a.relaxed.tendsto_H tendsto_const_nhds).sub (a.degree.sub (a.rank.const_mul t))).congr'
@@ -142,14 +140,14 @@ def plus : Row L where
   bundle := by exact (a.bundle.and b.bundle).mono fun _ h => Bundle.plus h.1 h.2
   eta := by
     filter_upwards [a.eta,b.eta] with i e f
-    rw [(W i).η.ob_plusT,e,f]
+    rw [(W i).η.ob_plusT, e, f]
     rfl
   d := a.d + b.d
   degree := by exact (a.degree.add b.degree).congr' (.of_forall fun _ => (d_plus _ _ _).symm)
   bdd := by
-    obtain ⟨c,hc⟩ := a.bdd
-    obtain ⟨d,hd⟩ := b.bdd
-    refine ⟨c+d, ?_⟩
+    obtain ⟨c, hc⟩ := a.bdd
+    obtain ⟨d, hd⟩ := b.bdd
+    refine ⟨c + d, ?_⟩
     filter_upwards [a.bundle,b.bundle,hc,hd] with i h k u v
     rw [slope_plus _ h k, SLaw.call_add]
     exact add_le_add u v
@@ -160,11 +158,12 @@ def mul : Row L where
   bundle := by exact (a.bundle.and b.bundle).mono fun _ h => Bundle.mul h.1 h.2
   eta := by
     filter_upwards [a.eta,b.eta] with i e f
-    rw [(W i).η.ob_mulT,e,f]
+    rw [(W i).η.ob_mulT, e, f]
     rfl
   d := a.r * b.d + a.d * b.r
-  degree := ((a.rank.mul b.degree).add (a.degree.mul b.rank)).congr'
-    (a.bundle.mono fun _ h => (d_mul _ h _).symm)
+  degree :=
+    ((a.rank.mul b.degree).add (a.degree.mul b.rank)).congr'
+      (a.bundle.mono fun _ h => (d_mul _ h _).symm)
   bdd := by
     have h := ((a.call 0).mul b.mass).add (a.mass.mul (b.call 0))
     refine ⟨a.C 0 * b.r + a.r * b.C 0 + 1, ?_⟩
@@ -176,22 +175,19 @@ def mul : Row L where
     exact h'.trans le
 
 theorem p_plus : (a.plus b).p = a.p + b.p := by
-  refine tendsto_nhds_unique (a.plus b).call_tail
-    ((a.call_tail.add b.call_tail).congr fun t => ?_)
+  refine tendsto_nhds_unique (a.plus b).call_tail ((a.call_tail.add b.call_tail).congr fun t => ?_)
   symm
-  refine tendsto_nhds_unique ((a.plus b).call t)
-    (((a.call t).add (b.call t)).congr' ?_)
+  refine tendsto_nhds_unique ((a.plus b).call t) (((a.call t).add (b.call t)).congr' ?_)
   filter_upwards [a.bundle,b.bundle] with i h k
   change _ = ((W i).slope (a.src i ⊞ b.src i)).call _
   rw [slope_plus _ h k, SLaw.call_add]
 
 theorem p_mul_le : (a.mul b).p ≤ a.r * b.p + a.p * b.r := by
   rw [add_comm]
-  apply le_of_tendsto_of_tendsto' ((a.mul b).call_tail.comp
-    (tendsto_id.atTop_add_atTop tendsto_id))
+  apply le_of_tendsto_of_tendsto' ((a.mul b).call_tail.comp (tendsto_id.atTop_add_atTop tendsto_id))
     ((a.call_tail.mul_const b.r).add (b.call_tail.const_mul a.r))
   intro t
-  apply le_of_tendsto_of_tendsto ((a.mul b).call (t+t))
+  apply le_of_tendsto_of_tendsto ((a.mul b).call (t + t))
     (((a.call t).mul b.mass).add (a.mass.mul (b.call t)))
   filter_upwards [a.bundle,b.bundle] with i h k
   change ((W i).slope (a.src i * b.src i)).call _ ≤ _
@@ -199,22 +195,19 @@ theorem p_mul_le : (a.mul b).p ≤ a.r * b.p + a.p * b.r := by
   exact SLaw.call_mul_le _ _ _ _
 
 theorem q_plus : (a.plus b).q = a.q + b.q := by
-  refine tendsto_nhds_unique (a.plus b).put_tail
-    ((a.put_tail.add b.put_tail).congr fun t => ?_)
+  refine tendsto_nhds_unique (a.plus b).put_tail ((a.put_tail.add b.put_tail).congr fun t => ?_)
   symm
-  refine tendsto_nhds_unique ((a.plus b).put t)
-    (((a.put t).add (b.put t)).congr' ?_)
+  refine tendsto_nhds_unique ((a.plus b).put t) (((a.put t).add (b.put t)).congr' ?_)
   filter_upwards [a.bundle,b.bundle] with i h k
   change _ = ((W i).slope (a.src i ⊞ b.src i)).put _
   rw [slope_plus _ h k, SLaw.put_add]
 
 theorem q_mul_le : (a.mul b).q ≤ a.r * b.q + a.q * b.r := by
   rw [add_comm]
-  apply le_of_tendsto_of_tendsto' ((a.mul b).put_tail.comp
-    (tendsto_id.atBot_add_atBot tendsto_id))
+  apply le_of_tendsto_of_tendsto' ((a.mul b).put_tail.comp (tendsto_id.atBot_add_atBot tendsto_id))
     ((a.put_tail.mul_const b.r).add (b.put_tail.const_mul a.r))
   intro t
-  apply le_of_tendsto_of_tendsto ((a.mul b).put (t+t))
+  apply le_of_tendsto_of_tendsto ((a.mul b).put (t + t))
     (((a.put t).mul b.mass).add (a.mass.mul (b.put t)))
   filter_upwards [a.bundle,b.bundle] with i h k
   change ((W i).slope (a.src i * b.src i)).put _ ≤ _

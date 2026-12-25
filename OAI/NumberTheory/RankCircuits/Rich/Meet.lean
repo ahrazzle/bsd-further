@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Image
 public import OAI.NumberTheory.RankCircuits.Rich.Tuple
@@ -7,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.HX.Meet
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.Wealth] {I : NSA.Obj.{3}}
 
 variable {D : I → NSA.Obj.{0}} [sm : ∀ i, G.Small (D i)]
@@ -27,10 +26,13 @@ variable {A : ∀ i, D i → κ.Wire} {U : ∀ i k, C.Zone (A i k)}
   clear l
   refine rich_zone_iff.mpr ⟨by rich,?_⟩
   change Richly U at hu
-  revert U
-  small_hoist D sm A with P r g
-  intro U hu
-  apply Wealth.pi (a := fun p => A (r p)) g U (by rich) (by rich) (by rich)
+  obtain ⟨_,g,D,A,_,_,values,rfl,rfl⟩ :=
+    hd.factor₂ (β := fun D : NSA.Obj.{0} => D → κ.Wire) ha
+  have small (p) : G.Small (D p) := by
+    obtain ⟨i,e,_⟩ := values p
+    rw [e]
+    exact sm i
+  apply Wealth.pi (a := A) g U (by rich) (by rich) (by rich)
   intro J f hf k hk
   exact (rich_zone_iff.mp ((hu.pull f hf).eval (by rich))).2
 

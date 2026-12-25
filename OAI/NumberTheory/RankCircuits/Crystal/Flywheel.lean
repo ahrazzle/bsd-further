@@ -40,7 +40,7 @@ open Square Igneous
 
 variable (i : Iris E)
 
-variable [inst : PlaceAPI] (hp : TestPrime E i.p)
+variable (hp : TestPrime E i.p)
 include hp
 
 lemma motor_mul (A B x) : Ucap (motor i (A*B)) x = Ucap (motor i A) (Ucap (motor i B) x) := by
@@ -66,7 +66,7 @@ lemma motor_hoists {a b} (h : Adjacent a b) (u f) :
   rw [Gear.via _ _ ψ g]
   exact Wire.unravels_exists ..
 
-omit hp inst
+omit hp
 
 lemma keel_neg (α) : keel i (-α) = -keel i α := by
   standardize
@@ -91,7 +91,7 @@ lemma keel_remote (k : ℤˢ) :
 lemma caper_inv (f : CoupleAut E) (x) : caper f (caper (-f) x) = x := by
   standardize; exact f.apply_symm_apply _
 
-include hp inst in
+include hp in
 lemma motor_hike (u f θ θ' x) :
     caper (rodder u (src f) θ i) (Ucap (motor i (hike E (gust E i.p) u f θ θ')) x) =
       Ucap (clutch u f i) (caper (rodder u (dst f) θ' i) x) := by

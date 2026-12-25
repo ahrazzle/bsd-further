@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.M.Gauss.Tilt
 
 /-! Events readable from a set of observables. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -15,8 +14,8 @@ open MeasureTheory
 variable {ι J K : Type*} {A B : Set (Sample ι)}
 
 /-- Sigma algebra of events readable from a family. -/
-@[implicit_reducible] def sees (X : J → RV ι) : MeasurableSpace (Sample ι) :=
-  .comap (fun ω j => X j ω) inferInstance
+@[implicit_reducible]
+def sees (X : J → RV ι) : MeasurableSpace (Sample ι) := .comap (fun ω j => X j ω) inferInstance
 
 variable (S T : Model ι) (X : J → RV ι)
 
@@ -32,8 +31,8 @@ lemma sees_le_full : sees X ≤ (inferInstance : MeasurableSpace (Sample ι)) :=
   sees_le X (fun _ => RV.measurable _)
 
 /-- Sigma algebra of events readable from coordinate subset. -/
-@[implicit_reducible] def fields (Q : Set ι) : MeasurableSpace (Sample ι) :=
-  sees (fun i : Q => coord i.val)
+@[implicit_reducible]
+def fields (Q : Set ι) : MeasurableSpace (Sample ι) := sees (fun i : Q => coord i.val)
 
 variable {Q R : Set ι}
 

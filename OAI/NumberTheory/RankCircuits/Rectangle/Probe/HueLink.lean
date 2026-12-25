@@ -13,8 +13,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 variable [Fintype α] {L : Type} [Fintype L]
@@ -50,8 +49,7 @@ lemma palette_plane (fit : R.Fits h) {w : World S p α} {c} (hc : c ∈ R.palett
   simp [mul_comm,dotProduct]
 
 /-- World fold -/
-def overcast (w : World S p α) (x : α → P.T) :=
-  ∑ a, R.flare w a • P.overMap w.M.A (x a)
+def overcast (w : World S p α) (x : α → P.T) := ∑ a, R.flare w a • P.overMap w.M.A (x a)
 
 /-- Blend fold -/
 def undercast (c : α → P.R) (x : α → P.T) := P.ι (∑ a, c a • x a)

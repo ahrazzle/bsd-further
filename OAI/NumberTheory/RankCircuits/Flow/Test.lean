@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -26,15 +27,15 @@ inductive Band (P : Ports)
   | .exact A => A
   | .probe p => P.Val p
 
-structure Read (P : Ports) (Ω : Type) where
+structure Read (P : Ports) (Ω : Type*) where
   depth : ℝ
   band : Band P
   fn : Ω → band.Val
 
 /-- Test requests combined by multiset sum. -/
-def Test (P : Ports) (Ω : Type) := Multiset (Read P Ω)
+def Test (P : Ports) (Ω : Type*) := Multiset (Read P Ω)
 
-variable {P : Ports} {Ω X Y : Type}
+variable {P : Ports} {Ω : Type*} {X : Type*} {Y : Type*}
 
 @[inline] def Read.exact {A : Type} (d : ℝ) (f : Ω → A) : Read P Ω :=
   ⟨d, .exact A, f⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Rows
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.DetFive
@@ -35,8 +36,8 @@ variable (F : Frame s c d q)
 
 @[expose] public section
 
-def e (i) := F.fam (false,i)
-def f (i) := F.fam (true,i)
+def e (i) := F.fam (false, i)
+def f (i) := F.fam (true, i)
 
 lemma de (i) : Disjoint s (F.e i).supp := F.fresh.disjoint _
 lemma df (i) : Disjoint s (F.f i).supp := F.fresh.disjoint _
@@ -58,16 +59,13 @@ def mono (h : t ⊆ s) : Frame t c d q where
   label := F.label
   orth := F.orth
 
-@[simp] lemma mono_e (h : t ⊆ s) : (F.mono h).e = F.e := rfl
-@[simp] lemma mono_f (h : t ⊆ s) : (F.mono h).f = F.f := rfl
-
 end
 end Frame
 
 local notation "Op" => DiffOp (HMat ℕ)
 
-@[expose] public def arc (x y : QRow ℕ) (e : Edge) : Op :=
-  bra x (unitRow e.a) * bra y (unitRow e.b)
+@[expose]
+public def arc (x y : QRow ℕ) (e : Edge) : Op := bra x (unitRow e.a) * bra y (unitRow e.b)
 
 public lemma arc_on {x y : QRow ℕ} (hx : x.Cols s) (hy : y.Cols s)
     (e : Edge) : (arc x y e).On (s ∪ e.supp) :=
@@ -92,7 +90,7 @@ variable (F : Frame s c d q)
 
 private def base (u : Finset Idx) := s ∪ footprint (u.image F.fam)
 
-private def pair (i j : Fin 4) : Finset Idx := {(false,i),(true,j)}
+private def pair (i j : Fin 4) : Finset Idx := {(false, i), (true, j)}
 
 private lemma image_pair (i j) :
     (pair i j).image F.fam = {F.e i, F.f j} := by simp [pair, e, f]
@@ -107,8 +105,7 @@ private lemma subset_base {k u} (hk : k ∈ u) : (F.fam k).supp ⊆ F.base u :=
 private lemma base_mono {u v} (h : u ⊆ v) : F.base u ⊆ F.base v :=
   union_subset_union Subset.rfl (footprint_mono (image_subset_image h))
 
-private def crossOp (i j : Fin 4) : Op :=
-  arc (unitRow (F.e i).a) (unitRow (F.e i).b) (F.f j)
+private def crossOp (i j : Fin 4) : Op := arc (unitRow (F.e i).a) (unitRow (F.e i).b) (F.f j)
 
 private lemma cross_on (i j) :
     (F.crossOp i j).On (footprint ((pair i j).image F.fam)) := by
@@ -168,15 +165,13 @@ end Peel
 local notation "Five" => Option (Fin 4)
 
 private def a (b : Bool) (x : QRow ℕ) (k : Five) : QRow ℕ :=
-  k.elim x fun i => unitRow (F.fam (b,i)).a
+  k.elim x fun i => unitRow (F.fam (b, i)).a
 
 private def z (b : Bool) (y : QRow ℕ) (k : Five) : QRow ℕ :=
-  k.elim y fun i => unitRow (F.fam (b,i)).b
+  k.elim y fun i => unitRow (F.fam (b, i)).b
 
 private def m (x x' y y' : QRow ℕ) : Matrix Five Five Op :=
-  Matrix.of fun k l =>
-    bra (F.a false x' k) (F.a true x l) *
-    bra (F.z false y' k) (F.z true y l)
+  Matrix.of fun k l => bra (F.a false x' k) (F.a true x l) * bra (F.z false y' k) (F.z true y l)
 
 variable {x x' y y' : QRow ℕ}
 

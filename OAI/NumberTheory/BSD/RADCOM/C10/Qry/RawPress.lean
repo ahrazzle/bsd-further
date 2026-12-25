@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Fresh
@@ -5,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.StarBasic
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Fits
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 public import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Defs
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Raw pressure
@@ -61,7 +62,7 @@ namespace Kit
 
 theorem M_select (s : Kit) [Finite I] (X : HMat J) (f : I → J) (q : QCol I) :
     s.M (X.select f) q = s.M X ((QMat.select f).adj * q) := by
-  unfold M; hmat
+  unfold M; simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
 
 theorem M_nonneg (s : Kit) {X : HMat I} (hx : 0 ≤ X) (q : QCol I) :
     0 ≤ s.M X q :=
@@ -260,27 +261,39 @@ theorem R_cross {X₁ X₂ : HMat J} (hx₁ : Q.Legal X₁) (hx₂ : Q.Legal X�
   rw [← Ind.col_eq] at hz hlink
   have hd' : X₁.mat = X₂.mat + (QMat.select e.anc).adj * B + B.adj * QMat.select e.anc :=
     by rw [add_assoc, ← hd, add_sub_cancel]
+  have hza : v.col.adj * (QMat.select e.anc).adj = 0 := by
+    simpa [qmat_simp] using congrArg QMat.adj hz
+  have hla : v.col.adj * B.adj = 0 := by
+    simpa [qmat_simp] using congrArg QMat.adj hlink
+  have hBa : QMat.select e.anc * B.adj = 0 := by
+    simpa [qmat_simp] using congrArg QMat.adj hB
   have hm : s.M X₁ v.col = s.M X₂ v.col := by
-    rw [M, M]; hmat [hd', hlink, hz]
-  have heq : X₁.select e.anc = X₂.select e.anc := by hmat [hd', hB]
+    rw [M, M]; simp only [HMat.quad, hd', qmat_simp, QMat.mul_assoc, hz, hlink]
+  have heq : X₁.select e.anc = X₂.select e.anc := by
+    apply HMat.ext
+    simp only [qmat_simp, hd', QMat.mul_assoc, hB, QMat.mul_assoc_of_eq hBa]
   rw [← star_raw hx₂ _ hb fit 0, ← star_raw hx₁ _ (hb.trans (by rw [hm])) fit 0]
   refine rk_star_lift_eq hx₁ hx₂ he v heq ?_ p lo
   intro r hr
   let Z := X₂ + r • (QMat.select e.anc).sq + r⁻¹ • B.sq
   have hzm : s.M Z v.col = s.M X₂ v.col := by
     unfold M Z
-    hmat [hz, hlink]
+    simp only [HMat.quad, qmat_simp, QMat.mul_assoc, hz, hlink]
   refine ⟨Z, ?_, ?_, ?_, hzm.trans hm.symm, hzm⟩
   · have : Z - X₁ = r⁻¹ • (r • QMat.select e.anc - B).sq := by
       unfold Z
-      hmat [hd', mul_inv_cancel₀ hr.ne']
+      apply HMat.ext
+      simp only [qmat_simp, hd', inv_mul_cancel₀ hr.ne', inv_mul_cancel_left₀ hr.ne']
+      abel
     rw [← sub_nonneg, this]
     exact smul_nonneg (inv_pos.mpr hr).le (QMat.sq_nonneg _)
   · exact le_add_of_le_of_nonneg
       (le_add_of_nonneg_right (smul_nonneg hr.le (QMat.sq_nonneg _)))
       (smul_nonneg (inv_pos.mpr hr).le (QMat.sq_nonneg _))
   · unfold Z
-    hmat [hB, QMat.select_mul_adj e.anc.injective]
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.select_mul_adj e.anc.injective,
+      QMat.mul_assoc_of_eq hBa]
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.C10

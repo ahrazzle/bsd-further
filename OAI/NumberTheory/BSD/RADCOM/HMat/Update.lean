@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Rank-one updates
@@ -28,13 +28,19 @@ variable [Finite ι] {A : HMat ι} {x : QCol ι} {t : ℝ}
 theorem update_mul_inv_x (h : IsUnit A.mat) (x : QCol ι) (t : ℝ) :
     (A + t • x.cov).mat * (A⁻¹.mat * x) = (1 + t * A⁻¹.quad x) • x := by
   have hi : A.mat * A⁻¹.mat = 1 := QMat.mul_inv h
-  hmat [hi, quad_mat A⁻¹ x]
+  have hq : x.adj * (A⁻¹.mat * x) = A⁻¹.quad x • 1 := by
+    rw [← QMat.mul_assoc, quad_mat A⁻¹ x]
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hi, hq]
 
 theorem mul_update_inv_candidate (h : IsUnit A.mat) (hd : 1 + t * A⁻¹.quad x ≠ 0) :
     (A + t • x.cov).mat *
       (A⁻¹ - (t / (1 + t * A⁻¹.quad x)) • (A⁻¹.mat * x).cov).mat = 1 := by
   have hi : A.mat * A⁻¹.mat = 1 := QMat.mul_inv h
-  hmat [hi, hd, update_mul_inv_x h x t, quad_mat A⁻¹ x]
+  simp only [qmat_simp, QMat.mul_assoc, hi, QMat.mul_assoc_of_eq hi,
+    QMat.mul_assoc3_of_eq (quad_mat A⁻¹ x)]
+  set c := t / (1 + t * A⁻¹.quad x)
+  have hc : t - (c + c * (t * A⁻¹.quad x)) = 0 := by simp [c]; field_simp [hd]; ring
+  rw [← add_smul, add_sub_assoc, ← sub_smul, hc, zero_smul, add_zero]
 
 theorem isUnit_update_iff (h : IsUnit A.mat) :
     IsUnit (A + t • x.cov).mat ↔ 1 + t * A⁻¹.quad x ≠ 0 := by
@@ -58,7 +64,7 @@ variable [Finite κ]
 
 theorem select_sumComm_block (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
     (A.block B C).select (Equiv.sumComm κ ι) = C.block B.adj A := by
-  hmat
+  hblock
 
 theorem block_nonneg_swap (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
     0 ≤ A.block B C ↔ 0 ≤ C.block B.adj A := by
@@ -76,7 +82,8 @@ theorem inv_scalar_of_ne_zero {c : ℝ} (hc : c ≠ 0) :
   apply ext
   rw [mat_inv]
   apply QMat.inv_eq_of_mul_eq_one
-  hmat [hc]
+  hblock
+  simp [hc]
 
 theorem nonneg_update_iff (h : A.PosDef) :
     0 ≤ A + t • x.cov ↔ 0 ≤ 1 + t * A⁻¹.quad x := by
@@ -102,7 +109,15 @@ theorem schur_update (h : IsUnit A.mat) (hd : 1 + t * A⁻¹.quad x ≠ 0)
       A.schur B C + (t / (1 + t * A⁻¹.quad x)) •
         (y - B.adj * A⁻¹.mat * x).cov := by
   rw [schur, schur, inv_update h hd]
-  hmat [hd, quad_mat A⁻¹ x]
+  apply ext
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (quad_mat A⁻¹ x)]
+  set q := A⁻¹.quad x
+  set c := t / (1 + t * q)
+  have h1 : t * (c * (t * q) * q) = t * (t * q) - t + c := by simp [c]; field_simp [hd]; ring
+  have h2 : c * (t * q) = t - c := by simp [c]; field_simp [hd]; ring
+  have h3 : t * (c * q) = t - c := by simp [c]; field_simp [hd]; ring
+  rw [h1, h2, h3]
+  module
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

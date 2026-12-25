@@ -14,7 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Enlarge
 
 open OAI.NumberTheory.HeckeWeil.G OAI.NumberTheory.HeckeWeil.AR C02 Exp Filter Graph
-open scoped Topology
 
 variable {F : Frame}
 
@@ -24,8 +23,7 @@ private abbrev plainPowers (D : τ → Slots) (A : F) : Powers (Exp.frame F D) w
   obj n := plain D (powReg A n)
   glue n m k h := plainGate D (powGlue A n m k h)
 
-private theorem plainPowers_eq (D : τ → Slots) (A : F) :
-    plainPowers D A = usual (plain D A) := by
+private theorem plainPowers_eq (D : τ → Slots) (A : F) : plainPowers D A = usual (plain D A) := by
   refine (plainPowers D A).eq_usual _ rfl (fun _ => rfl) (fun m => ?_) (fun n m k h => ?_)
   · exact heq_of_eq (plain_ext _ _ rfl)
   · exact heq_of_eq (plain_ext _ _ rfl)
@@ -79,12 +77,12 @@ lemma promote_laws {U : Web F} [Lat U] [BlockData U]
   swap n m k a u hu := by
     rw [h.swap n m k a u hu, p.up_act, p.up_mix, promote_pair, p.up_anchor, p.up_zero, swap_gate]
 
-variable {σ : Type*} {P : Type} {v : P → K → ℝ} {pl : σ → P}
-  {S : Signals F} {T : Signals (Exp.frame F D)}
+variable
+  {σ : Type*} {P : Type} {v : P → K → ℝ} {pl : σ → P} {S : Signals F} {T : Signals (Exp.frame F D)}
   {r : σ → Room S} {r' : σ → Room T}
 
-def general_sample {c : ℝ} (e : Gain r r') (w : Sample K v pl r c) :
-    General.Sample K v pl r' c (plainPowers D w.A) where
+def general_sample {c : ℝ} (e : Gain r r') (w : Sample K v pl r c)
+    : General.Sample K v pl r' c (plainPowers D w.A) where
   U := w.U
   fine := w.fine
   signal x := e.put (w.signal x)
@@ -93,15 +91,13 @@ def general_sample {c : ℝ} (e : Gain r r') (w : Sample K v pl r c) :
     simp_rw [e.play]
     exact promote_laws _ _ _ (w.laws a t ht)
   rank x y := by
-    obtain ⟨z,B,hz,h⟩ := w.rank x y
-    refine ⟨z,B,hz,fun a t ht => ?_⟩
+    obtain ⟨z, B, hz, h⟩ := w.rank x y
+    refine ⟨z, B, hz, fun a t ht => ?_⟩
     rw [e.play, e.play, ← (e.p a).up_sup, (e.p a).len_up]
     exact h a t ht
-  spec a {_ _} x y d t h h₁ h₂ := by
-    rw [e.play, e.play, w.spec a x y d t h h₁ h₂]
+  spec a {_ _} x y d t h h₁ h₂ := by rw [e.play, e.play, w.spec a x y d t h h₁ h₂]
 
-public theorem Gain.hasSample (e : Gain r r') (h : HasSample K v pl r) :
-    HasSample K v pl r' := by
+public theorem Gain.hasSample (e : Gain r r') (h : HasSample K v pl r) : HasSample K v pl r' := by
   intro c hc
   obtain ⟨w⟩ := h c hc
   have : General.Sample K v pl r' c (usual (plain D w.A)) := by

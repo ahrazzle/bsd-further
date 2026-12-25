@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Listen
 public import OAI.NumberTheory.BSD.RADCOM.C02.Anchor
@@ -21,11 +22,8 @@ structure Buoy (s : Scale) (S : Signals F) where
 
 variable {s : Scale} {S : Signals F}
 
-abbrev Buoy.atRoom (b : Buoy s S) (m : Room S)
-    (A : Reg s) : ℝ → m.W (b.r A) :=
-  m.play (b.anchor A)
+abbrev Buoy.atRoom (b : Buoy s S) (m : Room S) (A : Reg s) : ℝ → m.W (b.r A) := m.play (b.anchor A)
 
-abbrev Buoy.Holds (b : Buoy s S) (m : Room S) : Prop :=
-  AnchorLaws b.r (b.atRoom m) (0 ≤ ·)
+abbrev Buoy.Holds (b : Buoy s S) (m : Room S) : Prop := AnchorLaws b.r (b.atRoom m) (0 ≤ ·)
 
 end OAI.NumberTheory.BSD.RADCOM.C02

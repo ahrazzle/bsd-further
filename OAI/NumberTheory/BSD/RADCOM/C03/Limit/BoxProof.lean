@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Kit
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Criterion
@@ -61,8 +62,6 @@ theorem recover_iff [G.Ranked] {X xs} (ha : k.L A a l) :
       l.Cut xs X ∧ Adm.Pieces U W a xs := by
   rw [Adm.pieces_iff]
   exact (k.fr ha).recover_iff
-
-variable [ChartTheory]
 
 theorem integral (ha : k.L A a l) (hb : k.L B b m) (hf : Edge a l b m fs f) :
     k.c.Integral A B f := by
@@ -129,7 +128,6 @@ theorem exists_pair [G.Ab] [g.Total] {X} (x : k.c.Reg B X) :
     rw [hi, r.eta_proj]
 end
 
-omit [ChartTheory] in
 theorem by_id (ha : k.L A a l) (hb : k.L B a m)
     (p : l.Arr m (fun i => (l.src i).id) f) :
     k.c.Isom A B f := by
@@ -138,7 +136,6 @@ theorem by_id (ha : k.L A a l) (hb : k.L B a m)
   rw [hi]
   exact w.isom_id h
 
-omit [ChartTheory] in
 theorem exists_move (hA : k.S.Ok A) (s : f.src = k.S.η A) (e : f.Iso) :
     ∃ B, k.c.Isom A B f := by
   obtain ⟨a, l, ha⟩ := k.rel.exists_link hA
@@ -160,13 +157,11 @@ theorem swap (hA : k.S.Ok A) (hB : k.S.Ok B) :
 
 variable [g.LengthPreserving]
 
-omit [ChartTheory] in
 theorem rk_lim (ha : k.L A a l) :
     Tendsto (fun i => (W i).r (a i)) U (𝓝 (k.S.η A).rk) := by
   rw [← k.rel.tgt ha]
   exact l.rk.congr' ((k.src ha).mono fun _ hi => congrArg Ob.rk hi)
 
-omit [ChartTheory] in
 theorem d_box (hA : k.S.Ok A) (hB : k.S.Ok B) :
     k.c.d (k.P.box A B) =
       k.c.d A * (k.S.η B).rk + (k.S.η A).rk * k.c.d B := by

@@ -15,7 +15,6 @@ Shorthand for a measure with moderate mass and slim support.
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -91,7 +90,6 @@ abbrev supp (μ : Mix G I) := HMeasure.supp μ.raw
 
 abbrev eval (μ : Mix G I) (f : I → G.R) := reval μ.raw f
 
-@[legal] theorem legal_eval : Legal (@eval G I) := by legal
 @[legal] theorem legal_supp : Legal (@supp G I) := by legal
 
 instance : Zero (Mix G I) := ⟨⟨0, by rw [HMeasure.mass_zero]; trop, inferInstance⟩⟩

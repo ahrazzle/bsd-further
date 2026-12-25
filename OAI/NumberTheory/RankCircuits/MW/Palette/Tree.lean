@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,11 +14,9 @@ open NSA Growth HX HX.Obj Square Cabinet Tango
 open EmbedStd (up)
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S} {ι : Type} [Fintype ι] [DecidableEq ι]
   (P : Palette R ι)
 
@@ -126,7 +125,7 @@ theorem run (cap : R.Cap c) (f : Fuel P c F) (low : floor P c m F k) :
     · simpa using l.prefix (s:=true) (F:=F) d.plus.near e
     · have cc := (budget d e).mul_left_nonneg
         (show (0:C.G.R) ≤ 2 ^ m.card by positivity) (((HasSt.ofNat 2).pow m.card).bdd)
-      trop +ring -triggers only [cc,c₁,c₂,n Z _ t r]
+      trop -triggers only [cc,c₁,c₂,n Z _ t r]
     · intro g w
       rw [mul_assoc]
       refine (v g w).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))

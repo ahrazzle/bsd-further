@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 public import OAI.NumberTheory.BSD.RADCOM.Cat.End
@@ -10,11 +11,10 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
 * `diag`: tensor heterogeneous operators (one per position).
 * `slot`: insert at one position.
-* Algebra maps `slotAlg`, `renameAlg`, `leftAlg`, `rightAlg` (block insertions).
+* The algebra maps `slotAlg`, `leftAlg` and `rightAlg` insert a letter or a block.
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.WordEnd
@@ -30,10 +30,6 @@ def diag : (I → W.End) →* (W.word I).End where
 
 theorem arr_diag (a : I → W.End) :
     (diag a).arr = Finset.univ.ten (fun i => (a i).arr) := by rfl
-
-theorem rename_diag (e : I ≃ J) (a : J → W.End) :
-    W.wordRename e ⊚ (diag a).arr = (diag (a ∘ e)).arr ⊚ W.wordRename e :=
-  Ob.reTen_nat_on e fun j => (a j).on
 
 theorem split_diag (e : I ⊕ J ≃ K) (a : K → W.End) :
     W.wordSplit e ⊚ (diag a).arr =
@@ -73,13 +69,6 @@ theorem slot_commute_of_ne {i j : I} (h : i ≠ j) (a b : W.End) :
   · subst k; simp [h]
   · simp [hk]
 
-theorem rename_slot [DecidableEq J] (e : I ≃ J) (i : I) (a : W.End) :
-    W.wordRename e ⊚ (slot (e i) a).arr = (slot i a).arr ⊚ W.wordRename e := by
-  rw [slot, rename_diag, slot]
-  have h : (Pi.mulSingle (e i) a : J → W.End) ∘ e = Pi.mulSingle i a :=
-    funext fun _ => by simp [Pi.mulSingle_apply]
-  rw [h]
-
 end Slot
 
 theorem split_slot_left [DecidableEq I] [DecidableEq K]
@@ -116,17 +105,6 @@ private theorem conj_iff {X Y : C.Ob} {f : C.Arr}
       i.comp_inv, id_comp]
   rw [← h]
   exact ⟨by rintro rfl; rfl, fun e => Ob.Hom.ext (i.mono.cancel (by wt) (by wt) e)⟩
-
-def renameAlg (e : I ≃ J) : (W.word I).End →ₐ[k] (W.word J).End :=
-  ((W.wordRename_iso e).conjEndAlg k (W.wordRename_on e)).symm.toAlgHom
-
-theorem renameAlg_iff (e : I ≃ J) {a : (W.word I).End} {b : (W.word J).End} :
-    b = renameAlg k e a ↔ W.wordRename e ⊚ b.arr = a.arr ⊚ W.wordRename e :=
-  conj_iff k (W.wordRename_iso e) (W.wordRename_on e) b a
-
-theorem renameAlg_slot [DecidableEq I] [DecidableEq J] (e : I ≃ J) (i : I) (a : W.End) :
-    renameAlg k e (slot i a) = slot (e i) a :=
-  ((renameAlg_iff k e).mpr (rename_slot e i a)).symm
 
 variable [C.Compatible k]
 

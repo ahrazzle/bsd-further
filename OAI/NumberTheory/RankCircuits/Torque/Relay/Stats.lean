@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (m : V.unitView.mass = 1)
 
@@ -77,4 +76,3 @@ lemma send_nd : (h.send p X).nd (h.send p Y) = X.nd Y := by
   rw [send_def,send_def,Iso.nd_move]
   apply (sq_eq_sq₀ (by trop) (by trop)).mp
   rw [Flag.nd_prod m]; ring
-

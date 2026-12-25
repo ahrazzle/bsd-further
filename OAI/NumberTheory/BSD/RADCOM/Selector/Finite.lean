@@ -33,27 +33,42 @@ theorem orthogonal : OrthogonalIdempotents (fun a ↦ P {a}) where
 section COI
 variable [Fintype α] {e : α → R}
 
-theorem coi : CompleteOrthogonalIdempotents (fun a ↦ P {a}) :=
-  ⟨P.orthogonal, P.sum_event⟩
+theorem coi : CompleteOrthogonalIdempotents (fun a ↦ P {a}) := ⟨P.orthogonal, P.sum_event⟩
 
-theorem eq_of_coi (he : CompleteOrthogonalIdempotents e)
-    {x y : R} (h : ∀ a, e a * x = e a * y) : x = y := by
+theorem eq_of_coi (he : CompleteOrthogonalIdempotents e) {x y : R} (h : ∀ a, e a * x = e a * y)
+    : x = y := by
   rw [← one_mul x, ← one_mul y, ← he.complete, Finset.sum_mul, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ ↦ h i
 
+open Classical in
+theorem mul_coi_sum (he : CompleteOrthogonalIdempotents e) (s : Set α) (i)
+    : e i * (∑ j ∈ s.toFinite.toFinset, e j) = if i ∈ s then e i else 0 := by
+  split
+  · exact he.mul_sum_of_mem (by simpa)
+  · exact he.mul_sum_of_notMem (by simpa)
+
+def ofCOI (he : CompleteOrthogonalIdempotents e) : Selector R α where
+  event s := ∑ j ∈ s.toFinite.toFinset, e j
+  event_univ := by rw [Finite.toFinset_univ, he.complete]
+  event_compl s :=
+    eq_of_coi he fun i ↦ by
+      rw [mul_sub, mul_one, mul_coi_sum he, mul_coi_sum he]
+      by_cases h : i ∈ s <;> simp [h]
+  event_inter s t :=
+    eq_of_coi he fun i ↦ by
+      rw [← mul_assoc, mul_coi_sum he, mul_coi_sum he]
+      by_cases h : i ∈ s <;> by_cases g : i ∈ t <;> simp [h, g, mul_coi_sum he]
+
 end COI
 
-theorem eq_of_left [Finite α] {x y : R}
-    (h : ∀ a, P {a} * x = P {a} * y) : x = y := by
+theorem eq_of_left [Finite α] {x y : R} (h : ∀ a, P {a} * x = P {a} * y) : x = y := by
   let := Fintype.ofFinite α
   exact eq_of_coi P.coi h
 
-theorem event_sum [Finite α] (s : Set α) :
-    P s = ∑ i ∈ s.toFinite.toFinset, P {i} :=
+theorem event_sum [Finite α] (s : Set α) : P s = ∑ i ∈ s.toFinite.toFinset, P {i} :=
   (congrArg P s.toFinite.coe_toFinset.symm).trans (P.event_finset _)
 
-theorem commutes_iff [Finite α] {x : R} :
-    P.Commutes x ↔ ∀ a, Commute (P {a}) x := by
+theorem commutes_iff [Finite α] {x : R} : P.Commutes x ↔ ∀ a, Commute (P {a}) x := by
   refine ⟨fun h _ ↦ h _, fun h s ↦ ?_⟩
   rw [P.event_sum]
   exact Commute.sum_left _ _ _ fun i _ ↦ h i
@@ -61,8 +76,7 @@ theorem commutes_iff [Finite α] {x : R} :
 /-- Assemble along singleton idempotents acting on the left. Used only for finite α. -/
 def mix (f : α → R) := ∑ᶠ a, P {a} * f a
 
-theorem mix_eq [Fintype α] (f : α → R) :
-    P.mix f = ∑ a, P {a} * f a := finsum_eq_sum_of_fintype _
+theorem mix_eq [Fintype α] (f : α → R) : P.mix f = ∑ a, P {a} * f a := finsum_eq_sum_of_fintype _
 
 variable [Finite α]
 
@@ -73,30 +87,28 @@ theorem left_mix (f : α → R) (a) : P {a} * P.mix f = P {a} * f a := by
     rw [← mul_assoc, P.orthogonal.ortho (Ne.symm h), zero_mul]
   · exact fun h ↦ (h (Finset.mem_univ a)).elim
 
-@[simp] theorem mix_const (x : R) : P.mix (fun _ ↦ x) = x :=
-  P.eq_of_left fun _ ↦ P.left_mix _ _
+@[simp]
+theorem mix_const (x : R) : P.mix (fun _ ↦ x) = x := P.eq_of_left fun _ ↦ P.left_mix _ _
 
-theorem mix_add (f g : α → R) :
-    P.mix (fun a ↦ f a + g a) = P.mix f + P.mix g :=
+theorem mix_add (f g : α → R) : P.mix (fun a ↦ f a + g a) = P.mix f + P.mix g :=
   P.eq_of_left fun _ ↦ by rw [mul_add, P.left_mix, mul_add, P.left_mix, P.left_mix]
 
-theorem mix_mul (f g : α → R) (hf : ∀ a, Commute (P {a}) (f a)) :
-    P.mix (fun a ↦ f a * g a) = P.mix f * P.mix g :=
+theorem mix_mul (f g : α → R) (hf : ∀ a, Commute (P {a}) (f a))
+    : P.mix (fun a ↦ f a * g a) = P.mix f * P.mix g :=
   P.eq_of_left fun a ↦ by
-    rw [P.left_mix, (hf a).left_comm, ← mul_assoc (P {a}), P.left_mix, (hf a).eq,
-      mul_assoc, P.left_mix]
+    rw [P.left_mix, (hf a).left_comm, ← mul_assoc (P {a}), P.left_mix, (hf a).eq, mul_assoc,
+      P.left_mix]
 
-theorem mix_indicator (s : Set α) (f : α → R) :
-    P.mix (s.indicator f) = P s * P.mix f :=
+theorem mix_indicator (s : Set α) (f : α → R) : P.mix (s.indicator f) = P s * P.mix f :=
   P.eq_of_left fun i ↦ by
     rw [P.left_mix, ← mul_assoc]
     by_cases hi : i ∈ s
     · rw [P.mul_of_subset (singleton_subset_iff.mpr hi), P.left_mix, indicator_of_mem hi]
-    · rw [P.mul_of_disjoint (disjoint_singleton_left.mpr hi), zero_mul,
-        indicator_of_notMem hi, mul_zero]
+    · rw [P.mul_of_disjoint (disjoint_singleton_left.mpr hi), zero_mul, indicator_of_notMem hi,
+        mul_zero]
 
-variable {k : Type*} [CommRing k] [Algebra k R] [Algebra k S]
-  (B : S →ₐ[k] R) (h : ∀ x, P.Commutes (B x))
+variable
+  {k : Type*} [CommRing k] [Algebra k R] [Algebra k S] (B : S →ₐ[k] R) (h : ∀ x, P.Commutes (B x))
 
 /-- Extend a commuting algebra homomorphism to functions. -/
 def combine (h : ∀ x, P.Commutes (B x)) : (α → S) →ₐ[k] R where
@@ -111,8 +123,8 @@ def combine (h : ∀ x, P.Commutes (B x)) : (α → S) →ₐ[k] R where
 
 theorem combine_apply (f) : P.combine B h f = P.mix (fun a ↦ B (f a)) := rfl
 
-theorem combine_indicator (s : Set α) (f) :
-    P.combine B h (s.indicator f) = P s * P.combine B h f := by
+theorem combine_indicator (s : Set α) (f)
+    : P.combine B h (s.indicator f) = P s * P.combine B h f := by
   rw [P.combine_apply, P.combine_apply, ← P.mix_indicator]
   congr 1
   funext i
@@ -129,14 +141,20 @@ def eval (k : Type*) [CommRing k] [Algebra k R] : (α → k) →ₐ[k] R :=
 
 theorem ofPi_eval : ofPi (P.eval k) = P := P.ofPi_combine _ _
 
-theorem left_eval (f a) : P {a} * P.eval k f = P {a} * algebraMap k R (f a) :=
-  P.left_mix _ _
+theorem left_eval (f a) : P {a} * P.eval k f = P {a} * algebraMap k R (f a) := P.left_mix _ _
 
 end Selector
 
 namespace MatrixUnits
 
 variable [Fintype α] (μ : MatrixUnits α R)
+
+theorem coi : CompleteOrthogonalIdempotents (fun a ↦ μ.e a a) where
+  idem _ := μ.mul_same _ _ _
+  ortho _ _ h := μ.mul_ne _ _ _ _ h
+  complete := μ.sum
+
+def selector : Selector R α := Selector.ofCOI μ.coi
 
 end MatrixUnits
 end OAI.NumberTheory.BSD.RADCOM

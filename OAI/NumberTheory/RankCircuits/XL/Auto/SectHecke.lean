@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Components
@@ -12,18 +13,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 open Hecke
 
 namespace Sect
 
-variable {X : Type*} [AddCommGroup X] [DistribMulAction QG X]
-    {s : Sect X} {N : ℕ}
+variable {X : Type*} [AddCommGroup X] [DistribMulAction QG X] {s : Sect X} {N : ℕ}
 
 section
 

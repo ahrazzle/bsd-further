@@ -12,16 +12,18 @@ import Mathlib.Topology.Algebra.ClopenNhdofOne
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open NumberField
-open scoped Classical
 
 open North Filter Topology
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 
 def Emb.air : Emb K ≃ Arch K :=
-  Equiv.ofBijective (fun a ↦ arch.comp a.hom) ((Fintype.bijective_iff_injective_and_card _).mpr
-    ⟨fun _ _ e ↦ Emb.ext fun x ↦ arch.injective (DFunLike.congr_fun e x),
-    Emb.card K |>.trans ((Fintype.card_congr (RingHom.equivRatAlgHom K ℂ)).trans
-      (AlgHom.card ..)).symm⟩)
+  Equiv.ofBijective
+    (fun a ↦ arch.comp a.hom)
+    ((Fintype.bijective_iff_injective_and_card _).mpr ⟨
+      fun _ _ e ↦ Emb.ext fun x ↦ arch.injective (DFunLike.congr_fun e x),
+      Emb.card K
+        |>.trans ((Fintype.card_congr (RingHom.equivRatAlgHom K ℂ)).trans (AlgHom.card ..)).symm
+    ⟩)
 
 lemma Emb.air_conj (a : Emb K) : (conjInf • a).air = ComplexEmbedding.conjugate a.air :=
   RingHom.ext fun _ ↦ arch_conjInf _
@@ -67,11 +69,11 @@ lemma pull {a : Emb K} {b : Emb L} (h : b.den ≤ a.den) :
     map_mul' _ _ := b.injective (by simp [e])
   }, Emb.ext e⟩
 
-theorem nest (H : Subgroup GQ) (h : IsOpen (H : Set GQ)) :
-    ∃ (K : Type) (_ : Field K) (_ : NumberField K) (a : Emb K), a.den = H := by
+theorem nest (H : Subgroup GQ) (h : IsOpen (H : Set GQ))
+    : ∃ (K : Type) (_ : Field K) (_ : NumberField K) (a : Emb K), a.den = H := by
   let F := IntermediateField.fixedField H
   have e : F.fixingSubgroup = H :=
-    InfiniteGalois.fixingSubgroup_fixedField ⟨H,H.isClosed_of_isOpen h⟩
+    InfiniteGalois.fixingSubgroup_fixedField ⟨H, H.isClosed_of_isOpen h⟩
   have openF : IsOpen (F.fixingSubgroup : Set GQ) := by rw [e]; exact h
   have := (InfiniteGalois.isOpen_iff_finite F).mp openF
   let := NumberField.of_module_finite ℚ F
@@ -79,10 +81,9 @@ theorem nest (H : Subgroup GQ) (h : IsOpen (H : Set GQ)) :
   refine ⟨F, inferInstance, inferInstance, a, Eq.trans ?_ e⟩
   ext g
   rw [IntermediateField.mem_fixingSubgroup_iff]
-  exact ⟨fun h x hx ↦ DFunLike.congr_fun h ⟨x,hx⟩,fun h ↦ Emb.ext fun x ↦ h x.val x.prop⟩
+  exact ⟨fun h x hx ↦ DFunLike.congr_fun h ⟨x, hx⟩, fun h ↦ Emb.ext fun x ↦ h x.val x.prop⟩
 
-def Sends (a : Emb K) (g : GQ) (t : Deck K) : Prop :=
-  rig t⁻¹ a = g • a
+def Sends (a : Emb K) (g : GQ) (t : Deck K) : Prop := rig t⁻¹ a = g • a
 
 namespace Sends
 variable {a : Emb K} {g h : GQ} {t u : Deck K}

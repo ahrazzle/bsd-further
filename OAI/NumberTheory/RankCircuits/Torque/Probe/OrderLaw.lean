@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Probe.Spin
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Prism
 
 open NSA Growth ScaleSeq Igneous Igneous.Freeze
 open Square HX Pas Assembly
-set_option synthInstance.maxSize 4096
 
 
 private lemma strand_order {S L : Type} [Fintype S] [Finite L] [DecidableEq S]

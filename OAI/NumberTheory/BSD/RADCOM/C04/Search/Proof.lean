@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Required
+public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Statement
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Density
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Return
 
@@ -9,10 +10,11 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 
 /-! ### The greedy principle -/
 
-/-- x is drawn from some menu before u, and at most ε more costly
-than any choice at u. -/
-def Offer {X : Type*} (menu : ℕ → Set X) (cost : X → ℝ)
-    (ε : ℝ) (u : ℕ) (x : X) : Prop :=
+/--
+x is drawn from some menu before u, and at most ε more costly
+than any choice at u.
+-/
+def Offer {X : Type*} (menu : ℕ → Set X) (cost : X → ℝ) (ε : ℝ) (u : ℕ) (x : X) : Prop :=
   (∃ v < u, x ∈ menu v) ∧ ∀ y ∈ menu u, cost x ≤ cost y + ε
 
 lemma pick_offer {ι : Type*} {X : ι → Type*} [∀ n, Nonempty (X n)]
@@ -70,8 +72,7 @@ variable {L : Type 1} [RankLat L] (p : Layout g n k L) (c : L → ℝ)
 def Commit (i : Axis g) (b : Fin k) (u : ℕ) : Prop :=
   ∀ x, Offer (menu n k i) (clip k ∘ p.rate c i x b) (η k) u (p.plan i b x)
 
-def Planted (l : ℕ) : Prop :=
-  ∀ i : Axis g, i.val < l → ∀ b, p.Commit c i b (p.j i)
+def Planted (l : ℕ) : Prop := ∀ i : Axis g, i.val < l → ∀ b, p.Commit c i b (p.j i)
 
 variable {p c} {q : Layout g n k L} {i : Axis g}
 
@@ -107,13 +108,14 @@ lemma Planted.rich (a : p.Planted c (g+1)) (env : EnvJ n k p.j) (atlas : p.A.Ok)
   rwa [clip_eq (v.rate_spec i x rent _ (v.suitable ..).ok).1,
     clip_eq (v.rate_spec i x rent _ ((env.ready i).pre_ok z le)).1] at h
 
-/-- Through a number of blocks at the current axis, relative to prospective
-scale index u. -/
+/--
+Through a number of blocks at the current axis, relative to prospective
+scale index u.
+-/
 def Through (p : Layout g n k L) (c : L → ℝ) (i : Axis g) (B u : ℕ) : Prop :=
   p.Planted c i.val ∧ ∀ b : Fin k, b.val < B → p.Commit c i b u
 
-def insert (P : Plan g n k) (i : Axis g) (b : Fin k) (z : Hist k i.val → Shape n i) :
-    Plan g n k :=
+def insert (P : Plan g n k) (i : Axis g) (b : Fin k) (z : Hist k i.val → Shape n i) : Plan g n k :=
   Function.update P i (Function.update (P i) b z)
 
 lemma Through.insert_block {b : Fin k} {u} (a : p.Through c i b u) {z}
@@ -147,18 +149,19 @@ end Layout
 
 namespace Plant
 
-variable {L : ℕ → Type 1} [∀ n, RankLat (L n)] (k : ℕ)
-    (A : ∀ n, Atlas g n (L n)) (c : ∀ n, L n → ℝ)
+variable {L : ℕ → Type 1} [∀ n, RankLat (L n)] (k : ℕ) (A : ∀ n, Atlas g n (L n)) (c : ∀ n, L n → ℝ)
 
 /-- Plan through l axes. -/
 def Can (l : ℕ) (j : Scale g) : Prop :=
-  ∃ P : ∀ n, Plan g n k, ∀ᶠ n in hyperfilter ℕ,
-    (Layout.mk (A n) j (P n)).Planted (c n) l
+  ∃ P : ∀ n, Plan g n k,
+    ∀ᶠ n in hyperfilter ℕ,
+      (Layout.mk (A n) j (P n)).Planted (c n) l
 
 /-- Can commit through B blocks in advance (of setting the current scale). -/
 def Early (i : Axis g) (j : Scale g) (B : ℕ) : Prop :=
-  ∃ P : ∀ n, Plan g n k, ∀ᶠ u in atTop, ∀ᶠ n in hyperfilter ℕ,
-    (Layout.mk (A n) j (P n)).Through (c n) i B u
+  ∃ P : ∀ n, Plan g n k,
+    ∀ᶠ u in atTop, ∀ᶠ n in hyperfilter ℕ,
+      (Layout.mk (A n) j (P n)).Through (c n) i B u
 
 lemma zero (j) : Can k A c 0 j :=
   ⟨fun _ _ _ _ => .empty, Eventually.of_forall fun _ _ lt => (Nat.not_lt_zero _ lt).elim⟩
@@ -240,8 +243,5 @@ theorem yield_done [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] : HighYield :
 /-- Search bound: the integrated gap estimate. -/
 public theorem search [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] : Statement :=
   statement_of_yield yield_done
-
-public theorem required : Required :=
-  ⟨search⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

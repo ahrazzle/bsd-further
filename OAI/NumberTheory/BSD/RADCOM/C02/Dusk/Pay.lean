@@ -9,13 +9,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
-
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory NumberField
-open scoped RealInnerProductSpace
 open Witt
 
 variable {p : Nat.Primes} {D D' : Type} [AddCommGroup D] [AddCommGroup D']
-
 
 section
 variable [RowAPI]
@@ -39,11 +36,9 @@ lemma len_zero (l : Rows p D) (r : Row p D) :
     Rows.len ((r,0) :: l) = l.len := by
   simp only [Rows.len,Rows.ker_cons,RowAPI.ker_of_nonpos _ le_rfl,top_inf_eq]
 
-
 namespace Folio
 
 variable {E : Type} [m : MeasurableSpace E] {l : Folio p D E}
-
 
 lemma len_measurable (h : ∀ r ∈ l, Measurable fun u => (r.2 u)⁺) :
     Measurable (fun u => (l.eval u).len) := by
@@ -69,12 +64,10 @@ lemma len_measurable (h : ∀ r ∈ l, Measurable fun u => (r.2 u)⁺) :
     simpa only [Function.comp_def, Function.uncurry, F, len_pos,id_eq,eval_cons,List.cons_append]
       using m.comp (hr.prodMk measurable_id)
 
-
 lemma len_aemeasurable {μ : Measure E} (h : ∀ r ∈ l, AEMeasurable (fun u => (r.2 u)⁺) μ) :
     AEMeasurable (fun u => (l.eval u).len) μ := by
   exact NullMeasurable.aemeasurable (len_measurable (E:=NullMeasurableSpace E μ)
     (fun r hr => (h r hr).nullMeasurable))
-
 
 lemma len_integrable {μ : Measure E} (h : ∀ r ∈ l, Integrable (fun u => (r.2 u)⁺) μ) :
     Integrable (fun u => (l.eval u).len) μ := by
@@ -96,7 +89,6 @@ lemma OK.len_integrable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     Integrable (fun u => (l.eval u).len) (Λ _) :=
   Folio.len_integrable h
 
-
 lemma On.len_ae {Ω : Set E} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (h : l.On Ω) :
     ∀ᵐ u ∂Λ E, u ∉ Ω → (l.eval u).len = 0 := by
@@ -106,17 +98,18 @@ lemma On.len_ae {Ω : Set E} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   obtain ⟨r,H,rfl⟩ := List.mem_map.mp hr
   exact hu r H e
 
-
 end Folio
 end
 
 class PayAPI : Prop where
-  pay {S : Scene} (F : Frame S) {p : Nat.Primes}
-      {D : Type} [AddCommGroup D] {α : Type} [Finite α] [Nonempty α]
-      (x : F.M) (f : α → D)
-      {l k : Folio p D F.M} (hl : l.OK) (hk : k.OK) :
-    ask F x f l + ask F x f k ≤ ask F x f l +
-      cash (∫ u, Rows.len (l.eval u ++ k.eval u) - (l.eval u).len ∂Λ _)
+  pay
+    {S : Scene} (F : Frame S)
+    {p : Nat.Primes} {D : Type} [AddCommGroup D]
+    {α : Type} [Finite α] [Nonempty α]
+    (x : F.M) (f : α → D)
+    {l k : Folio p D F.M} (hl : l.OK) (hk : k.OK)
+    : ask F x f l + ask F x f k
+      ≤ ask F x f l + cash (∫ u, Rows.len (l.eval u ++ k.eval u) - (l.eval u).len ∂Λ _)
 
 section
 variable [PayAPI]
@@ -132,7 +125,6 @@ lemma ask_weaken (hl : l.OK) (hk : k.OK)
   filter_upwards [e] with u hu
   simp [Rows.len, Rows.ker_append,inf_eq_left.mpr hu]
 
-
 lemma ask_eq (hl : l.OK) (hk : k.OK)
     (e : ∀ᵐ u ∂Λ F.M, (l.eval u).ker = (k.eval u).ker) :
     ask F x f l = ask F x f k :=
@@ -141,13 +133,13 @@ lemma ask_eq (hl : l.OK) (hk : k.OK)
 
 end
 
-
 class ResidueAPI : Prop where
-  residue {S : Scene} (F : Frame S) {p : Nat.Primes}
-      {α : Type} [Finite α] [Nonempty α]
-      {Ω} (sh : Shell p Ω)
-      (x y : F.M) (f : α → ℤ) (k : ℕ) :
-    stamp S p (F.site y) (fun a => (f a : ZMod (p.val ^ k))) ≤
-      digit F x (fun a => (f a : Ainf p)) k (arrow Ω (y-x))
+  residue
+    {S : Scene} (F : Frame S)
+    {p : Nat.Primes} {α : Type} [Finite α] [Nonempty α]
+    {Ω} (sh : Shell p Ω)
+    (x y : F.M) (f : α → ℤ) (k : ℕ)
+    : stamp S p (F.site y) (fun a => (f a : ZMod (p.val ^ k)))
+      ≤ digit F x (fun a => (f a : Ainf p)) k (arrow Ω (y - x))
 
 export ResidueAPI (residue)

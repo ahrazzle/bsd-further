@@ -26,7 +26,7 @@ lemma seating {F : Flow} [Flow.Laws F] {A : Type} (c : Flow.Ctx F) (f : c.Ω →
     (x : ℝ) (h : ∀ v, c.ent (fun a => f a v) ≤ (z.aperture v).mass * (z.par * x)) :
     c.ent f / z.stage.E r ≤ x := by
   rw [div_le_iff₀' (z.stage.E_pos _), ← z.audience_par, mul_assoc,audience,finsum_mul]
-  exact (subadd c f).trans (FSum.le h)
+  exact (subadd c f).trans (Housing.FS.le h)
 
 variable {I : Type} [Fintype I] {s : I → Stamp} {x : ℝ}
 

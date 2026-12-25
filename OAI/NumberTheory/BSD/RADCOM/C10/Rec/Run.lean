@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Defs
@@ -27,14 +28,13 @@ def Fits (i j : r.Idx) (e : (r.stage i).Ext (r.stage j)) : Prop :=
 def Le (i j : r.Idx) : Prop := ∃ e, r.Fits i j e
 
 /-- Realizations into the ambient reading. -/
-structure Base [ValLat L] [OrderBot L] [TopologicalSpace L]
-    (R : Reading D L) (host : L) : Prop extends R.Input host where
+structure Base [ValLat L] [OrderBot L] [TopologicalSpace L] (R : Reading D L) (host : L) : Prop
+    extends R.Input host where
   nonempty : Nonempty r.Idx
   directed : ∀ i j, ∃ k, r.Le i k ∧ r.Le j k
-  cofinal : ∀ (i) {T : Stage s Ω col} (e : (r.stage i).Ext T),
-    ∃ j, ∃ f : T.Ext (r.stage j), r.Fits i j (e.trans f)
-  bot : ∀ i, r.eval i ⊥ = ⊥
-  top : ∀ i, r.eval i ⊤ = host
+  cofinal
+    : ∀ (i) {T : Stage s Ω col} (e : (r.stage i).Ext T), ∃ j, ∃ f : T.Ext (r.stage j),
+      r.Fits i j (e.trans f)
   inf : ∀ i t u, r.eval i (t ⊓ u) = r.eval i t ⊓ r.eval i u
   sup : ∀ i t u, r.eval i (t ⊔ u) = r.eval i t ⊔ r.eval i u
   rank : ∀ i t, len (r.eval i t) = (r.stage i).ρ 0 t

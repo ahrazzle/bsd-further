@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zonal
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-!
 # Zonal projection and parts of cuts
@@ -20,7 +19,6 @@ variable (W : Coh) [W.Zonal] {r : RP} (S T : Zone r)
   {A B : W.C.Ob} {U V : W.C.Cut} {f : W.C.Arr}
 
 attribute [wt] project_src project_tgt
-attribute [local chase_on project] project_on
 
 lemma project_add_compl (a : (W.place r).Local A) :
     W.project S A + W.project Sᶜ A = A.id := by
@@ -32,7 +30,17 @@ lemma project_annihilate {S T : Zone r} (a : (W.place r).Local A) (d : Disjoint 
 
 lemma ker_project (a : (W.place r).Local A) :
     (W.project S A).ker = (W.project Sᶜ A).im := by
-  chase [W.project_add_compl S a, W.project_annihilate a (disjoint_compl_right (a := S))]
+  apply le_antisymm
+  · intro x hx
+    obtain ⟨hx, hz⟩ := mem_ker.mp hx
+    rw [project_src] at hx
+    have e := congr_apply (W.project_add_compl S a) x
+    rw [add_apply ((W.project_on S A).par (W.project_on Sᶜ A)), hz, zero_add, id_apply hx] at e
+    exact e ▸ (W.project Sᶜ A).apply_mem_im x
+  · intro x hx
+    obtain ⟨y, _, rfl⟩ := mem_im.mp hx
+    refine mem_ker.mpr ⟨by simpa using (W.project Sᶜ A).apply_mem y, ?_⟩
+    exact congr_apply (W.project_annihilate a (disjoint_compl_right (a := S))) y
 
 /-! ## Basic properties in cut argument -/
 
@@ -48,13 +56,18 @@ lemma part_mono (A : W.C.Ob) (h : U ≤ V) : W.part S A U ≤ W.part S A V :=
 
 lemma part_le (a : (W.place r).Local A) (U) : W.part S A U ≤ U := by
   unfold part
-  chase [W.project_natural S (a.sub U) a (show A.incl U :ₒ _ ⟶ _ from by wt)]
+  rw [← map_inf_src, project_src, ← im_incl_inf, Arr.im, ← map_comp,
+    W.project_natural S (a.sub U) a (A.incl_on U), map_comp]
+  exact incl_map_le ..
 
 lemma part_eq_inf (a : (W.place r).Local A) (U) :
     W.part S A U = U ⊓ (W.project S A).im := by
   have := W.part_le S a U
   unfold part at *
-  chase [W.project_idem a S]
+  refine le_antisymm (le_inf this (map_le_im ..)) ?_
+  intro x hx
+  obtain ⟨y, _, rfl⟩ := mem_im.mp hx.2
+  exact mem_map.mpr ⟨_, hx.1, congr_apply (W.project_idem a S) y⟩
 
 lemma part_inf (a : (W.place r).Local A) (U V) :
     W.part S A (U ⊓ V) = W.part S A U ⊓ W.part S A V := by
@@ -129,7 +142,10 @@ lemma part_zone_sup (a : (W.place r).Local A) (U) :
   rw [← sup_sdiff_self S T]
   unfold part
   rw [W.project_sup a d]
-  chase
+  apply map_le_iff.mpr
+  intro x hx
+  rw [add_apply ((W.project_on S A).par (W.project_on (T \ S) A))]
+  exact add_mem_sup (mem_map_of_mem _ hx) (mem_map_of_mem _ hx)
 
 lemma part_zone_finset_sup {ι : Type*} (a : (W.place r).Local A)
     (s : Finset ι) (f : ι → Zone r) (U) :
@@ -157,8 +173,11 @@ lemma part_map (a : (W.place r).Local A) (b : (W.place r).Local B)
 
 lemma project_plus (a : (W.place r).Local A) (b : (W.place r).Local B) :
     W.project S (A ⊞ B) = W.project S A ⊞ W.project S B := by
-  chase [W.project_natural S (a.plus b) a (show A.fst B :ₒ _ ⟶ _ from by wt),
-         W.project_natural S (a.plus b) b (show A.snd B :ₒ _ ⟶ _ from by wt)]
+  apply tgt_plus_ext (W.project_tgt S _) (by simp)
+  · rw [fst_plus (W.project_tgt S A) (W.project_tgt S B), project_src, project_src,
+      W.project_natural S (a.plus b) a (show A.fst B :ₒ _ ⟶ _ from by wt)]
+  · rw [snd_plus (W.project_tgt S A) (W.project_tgt S B), project_src, project_src,
+      W.project_natural S (a.plus b) b (show A.snd B :ₒ _ ⟶ _ from by wt)]
 
 lemma part_mul_left (a : (W.place r).Local A) (u : U ≤ A.full) (v : V ≤ B.full) :
     W.part S (A * B) (U * V) = W.part S A U * V := by
@@ -175,8 +194,6 @@ lemma project_mul_project (a : (W.place r).Local A) (b : (W.place r).Local B) :
   rwₒ [W.project_inf (a.mul_right B), W.project_left S a, W.project_right T b,
        ← comp_mul_comp, comp_id, id_comp]
 
-/-! ## Two more sector lemmas -/
-
 lemma arr_ext_sector {g : W.C.Arr} (F : NF) (a : (W.place r).Local A)
     (hf : f :ₒ A ⟶ B) (hg : g :ₒ A ⟶ B)
     (h : ∀ s : Sector F r, f ⊚ W.project s.zone A = g ⊚ W.project s.zone A) :
@@ -185,7 +202,15 @@ lemma arr_ext_sector {g : W.C.Arr} (F : NF) (a : (W.place r).Local A)
     rw [← W.sup_part_sector F a le_rfl]
     refine Finset.sup_le fun s _ => ?_
     unfold part
-    chase [h s]
-  chase
+    apply map_le_iff.mpr
+    intro x _
+    refine mem_ker.mpr ⟨by wt, ?_⟩
+    rw [sub_apply (hf.par hg), sub_eq_zero]
+    exact congr_apply (h s) x
+  apply ext_mem (hf.par hg)
+  intro x hx
+  rw [hf.src] at hx
+  have e := (mem_ker.mp (this hx)).2
+  rwa [sub_apply (hf.par hg), sub_eq_zero] at e
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

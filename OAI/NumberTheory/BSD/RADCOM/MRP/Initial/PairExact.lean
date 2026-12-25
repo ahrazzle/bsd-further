@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.PairCaps
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldBasic
@@ -64,12 +65,12 @@ theorem ker :
 
 end NewWall
 
-theorem rk_scalar [HMat.RegionTheory] [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {s} (h : W.Has s)
+theorem rk_scalar [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {s} (h : W.Has s)
     {w : ℝ} (hw : 0 ≤ w) :
     (W.X s ∅ (w • HMat.diagId s)).rk = w ^ s.card := by
   rw [W.rk (World.On.empty h (Kinds.Valid.diagId.real_smul w)), Face.cost_empty, cap_scalar _ hw]
 
-theorem rk_axis [HMat.RegionTheory] [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {e} (h : e ∈ W.pool)
+theorem rk_axis [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {e} (h : e ∈ W.pool)
     {w : ℝ} (hw : 0 ≤ w) :
     (Cell.obj W (axisCell w e)).rk = w :=
   (rk_scalar (show W.Has {e} by simpa [World.Has]) hw).trans (by simp)
@@ -109,7 +110,7 @@ theorem res_ker (hv : W.Valid a.axes A) :
 theorem cut_le (w) : a.cut W w ≤ (Cell.obj W (a.base w)).full :=
   h.new_wall.le (h.scalar w)
 
-variable [HMat.RegionTheory] {w : ℝ}
+variable {w : ℝ}
 
 theorem len_cut (hw : 2 < w) : len (a.cut W w) = w ^ 2 - 2 * w :=
   (h.new_wall.len_patch (h.scalar w)).trans (by rw [Face.cost_empty]; exact h.cap_cut_base hw)
@@ -142,7 +143,7 @@ theorem slice_minus_p :
     (a.slice W w true false).p = (Cell.obj W (a.cell w true false)).id :=
   Cell.res_self (h.cell w true false)
 
-theorem slice_valid [HMat.RegionTheory] [C.Ranked] (hw : 2 < w) (m : Bool) :
+theorem slice_valid [C.Ranked] (hw : 2 < w) (m : Bool) :
     (a.slice W w m (!m)).Valid := by
   cases m
   · exact ⟨⟨rfl, rfl⟩, h.res_on (h.scalar w), Ob.mono_id _, h.res_epi hw⟩
@@ -200,7 +201,7 @@ theorem mul_iso (w) : (a.mul W w).Iso :=
 theorem map_back (w) : (a.mul W w).map (a.back W w) = a.cut W w :=
   (h.mul_iso w).epi.map_comap (by rw [(h.mul_on w).tgt]; exact h.cut_le w)
 
-theorem len_back [HMat.RegionTheory] : len (a.back W 4) = 8 := by
+theorem len_back : len (a.back W 4) = 8 := by
   rw [← (h.mul_iso 4).mono.len_map (U := a.back W 4) (Arr.comap_le_full _ _),
     h.map_back, h.len_cut (by norm_num)]
   norm_num
@@ -258,8 +259,6 @@ theorem slice_endpoints (hk : i.1 = j.1) (w) {b : Fin 3} (hb : b ≠ 0) :
   split
   · exact ⟨(Arr.map_bot _).symm, (h.map_T hk w).symm⟩
   · exact ⟨(h.map_T hk w).symm, (h.map_pack_full hk w).symm⟩
-
-variable [HMat.RegionTheory]
 
 theorem rk_pair (hk : i.1 = j.1) :
     ((L.test W 4).pack.obj i j).rk = 16 := by

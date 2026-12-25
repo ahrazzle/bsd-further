@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.UnwrapMatrix
 public import OAI.NumberTheory.EllipticRank.Flux.Meet
@@ -8,12 +9,10 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
 
-open ScaleSeq
 variable [Regime z] {m : Mill z}
 namespace Job
 variable {p : Job m} {I J : NSA.Obj.{0}} [z.G.Small I] [z.G.Small J]
@@ -68,7 +67,6 @@ def plate : Plate (high z) b.tray where
     change Legal (fun (A : Wire) (U : (b.slot A).Sub) (h : b.Valid U) =>
       b.certified (b.release U) h.2)
     legal
-  length_bot _ := by rw [b.codes_bot.release,length_s]
   length_mono t u l := t.2.mono u.2 (b.release_mono l)
   length_modular t u := by
     rw [(t.1.inf u.1).release,(t.1.sup u.1).release]

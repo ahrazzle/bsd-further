@@ -12,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -44,20 +43,16 @@ lemma AdSmooth.of_injective [AdSmooth Y] (f : X → Y)
     exact hi ((hf g x).trans e)
 
 /-- Fixed at q by a local subgroup. -/
-def Stable (q : Primes) (U : Subgroup (Kq q)) (x : X) : Prop :=
-  ∀ k ∈ U, hereK q k • x = x
+def Stable (q : Primes) (U : Subgroup (Kq q)) (x : X) : Prop := ∀ k ∈ U, hereK q k • x = x
 
 /-- Spherical. -/
 abbrev Sph (q : Primes) (x : X) : Prop := Stable q ⊤ x
 
-
 /-- Fixed by a level, componentwise. -/
-def Fixed (L : Level) (x : X) : Prop :=
-  ∀ q, Stable q (L q) x
+def Fixed (L : Level) (x : X) : Prop := ∀ q, Stable q (L q) x
 
 /-- Trivial central character. -/
-def Centered (x : X) : Prop :=
-  ∀ g ∈ Subgroup.center GA, g • x = x
+def Centered (x : X) : Prop := ∀ g ∈ Subgroup.center GA, g • x = x
 
 variable {q : Primes} {U V : Subgroup (Kq q)} {L M : Level} {x : X}
 

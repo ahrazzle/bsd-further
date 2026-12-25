@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Lights
@@ -83,9 +84,6 @@ theorem cable_eq (x z : Slot p) (a) (h : GoodBrick p.e (Cable.plug x.booth z.boo
     p.stock.brick (.inl (x,z,a) : Label p) = Cable.plug x.booth z.booth a :=
   ite_eq_left h
 
-@[simp] theorem flash_eq (y : Flash p) :
-    p.stock.brick (.inr y : Label p) = flashBrick y := rfl
-
 namespace Stage
 
 @[scoped lcash_rule lhs] theorem card_pitch (f : Step p) :
@@ -107,18 +105,10 @@ theorem fits (p : Stage) : Fits p.e p.stock where
   bricks
     | .inl y => Cable.good y
     | .inr y => Step.light_good ..
-  tag_h
-    | ⟨_,x,rfl⟩ => x.booth_zero
   shift_h
     | .inl y => Cable.zero y
     | .inr y => y.2.1.i.stripe_zero
   inhabited := inferInstanceAs (Nonempty (Slot p))
-  count_cell := by
-    have h : Nat.card p.stock.C ≤ Nat.card (Slot p) :=
-      Nat.card_le_card_of_surjective p.stock.color (by rintro ⟨_,x,rfl⟩; exact ⟨x,rfl⟩)
-    apply (Nat.cast_le (α:=ℝ)).mpr h |>.trans
-    rw [Nat.card_eq_fintype_card]
-    grows
   count_brick := by
     change (Nat.card (Label p) : ℝ) ≤ _
     rw [Nat.card_eq_fintype_card,Fintype.card_sum,Fintype.card_prod,Fintype.card_prod,

@@ -26,8 +26,7 @@ variable {S : Type} {p : Ice S ℚ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {f : E → S}
 
-def Plane (p : Ice S ℚ) (f : E → S) : Prop :=
-  ∀ x y, p.dist (f x) (f y) = dist x y
+def Plane (p : Ice S ℚ) (f : E → S) : Prop := ∀ x y, p.dist (f x) (f y) = dist x y
 
 def Tight (p : Ice S ℚ) (f : E → S) : Prop :=
   p.Plane f ∧ ∀ q : Ice S ℚ, q.Plane f → q.width ≤ p.width → q.width = p.width
@@ -150,13 +149,11 @@ lemma dimin (p : Ice S ℚ) {s t : Finset S} (hs : s.Nonempty) (h : s ⊆ t) (v 
     rw [p.price.toLabelPrice_width, show (Set.finite_range (Subtype.val : u → S)).toFinset = u by ext; simp]
   rw [← width (insert v t) (Finset.insert_nonempty ..), ← width t (hs.mono h),
     ← width (insert v s) (Finset.insert_nonempty ..), ← width s hs]
-  by_cases hv : v ∈ t
-  · rw [Finset.insert_eq_of_mem hv, sub_self]
-    exact sub_nonneg.mpr (WidthConvex.wid_mono q id (Finset.subset_insert ..))
-  exact DiagonalPrice.inc_of_submodular (δ := WidthConvex.wid q id)
-    (WidthConvex.wid_submodular q id) hs h hv
+  exact DiagonalPrice.price_increment_le_of_subset (WidthConvex.wid q id)
+    (fun _ _ _ h => WidthConvex.wid_mono q id h)
+    (WidthConvex.wid_submodular q id) hs h v
 
-lemma gain (flat : p.Plane f) (y : S) (v : E)
+lemma gain (hp : p.Tight f) (y : S) (v : E)
     (proj : ∀ x, p.dist (f x) y ^ 2 = dist x v ^ 2 + p.dist (f v) y ^ 2)
     {s : Finset E} (hs : s.Nonempty) {t : Finset S}
     (h : insert y (s.image f) ⊆ t) :
@@ -170,22 +167,22 @@ lemma gain (flat : p.Plane f) (y : S) (v : E)
     rw [← QPrice.dist_eq, hd, p.width_singleton_na, sub_zero] at g
     exact (mul_nonpos_of_nonneg_of_nonpos zero_le_two g).trans (sub_nonneg.mpr
       (p.width_mono (Finset.subset_insert ..)))
-  let A : Duet E ℝ := .toLp _ (v,d)
-  let B : Duet E ℝ := .toLp _ (v,-d)
-  have e : low v + low v = A+B := by
+  let A : Duet E ℝ := .toLp _ (v, d)
+  let B : Duet E ℝ := .toLp _ (v, -d)
+  have e : low v + low v = A + B := by
     apply WithLp.ofLp_injective
-    simp [low,A,B]
-  have a (r : Finset E) (hr : r.Nonempty) := prism flat (Y := y) (A := A)
-    (fun x => by rw [low_dist_sq,proj]; rfl) hd hr
-  have b (r : Finset E) (hr : r.Nonempty) := prism flat (Y := y) (A := B)
-    (fun x => by rw [low_dist_sq,proj]; simp [B,d]) (neg_ne_zero.mpr hd) hr
-  obtain ⟨w,u⟩ := a _ (Finset.insert_nonempty v s)
+    simp [low, A, B]
+  have a (r : Finset E) (hr : r.Nonempty) := prism hp.1 (Y := y) (A := A)
+    (fun x => by rw [low_dist_sq, proj]; rfl) hp.2 hd hr
+  have b (r : Finset E) (hr : r.Nonempty) := prism hp.1 (Y := y) (A := B)
+    (fun x => by rw [low_dist_sq, proj]; simp [B, d]) hp.2 (neg_ne_zero.mpr hd) hr
+  obtain ⟨w, u⟩ := a _ (Finset.insert_nonempty v s)
   have n := (b _ (Finset.insert_nonempty v s)).2
   rw [Finset.image_insert, Finset.image_insert] at w u n
   have g := width_half (hs.image low) e
   rw [Finset.insert_comm _ A, Finset.insert_comm _ B,
     ← n, ← u, ← w, ← (a _ hs).1, ← (a _ hs).2, ← (b _ hs).2, Finset.insert_comm] at g
-  linarith only [g,dimin p (Finset.insert_nonempty ..) h (f v)]
+  linarith only [g, dimin p (Finset.insert_nonempty ..) h (f v)]
 
 open Tile
 
@@ -208,7 +205,7 @@ public lemma cube_cost {m : ℕ} (hm : 0 < m) (p : Ice S ℚ) (f : Box m → S)
         Finset.image_insert, Finset.union_insert]
       have sub : insert (y i) ((s r).image f) ⊆ t ∪ (s r).image f :=
         Finset.insert_subset (by simp [t]) Finset.subset_union_right
-      linarith only [ih, gain hq.1 _ _ (hv i) (Finset.insert_nonempty ..) sub]
+      linarith only [ih, gain hq _ _ (hv i) (Finset.insert_nonempty ..) sub]
   let a := (s Finset.univ).image f
   have w : q.width a ≤ 2 * p.width t := by
     have w : q.width a ≤ q.width (t ∪ a) := q.width_mono Finset.subset_union_right

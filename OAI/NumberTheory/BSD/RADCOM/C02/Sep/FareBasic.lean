@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Fare
-public import OAI.NumberTheory.HeckeWeil.T.VolAPI
+public import OAI.NumberTheory.HeckeWeil.T.Volume
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 /-!
@@ -17,7 +17,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 open OAI.NumberTheory.HeckeWeil T
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
-open scoped Classical
 
 variable (f : Fare) {A B E F : Type}
 
@@ -27,7 +26,7 @@ def law : Law Site (Tariff.cold ℚ) := .dirac f.price
 lemma w_def [Finite A] [Finite E] (x : QBox A E) : f.w x = f.law.vol 1 (x.plant f.z) :=
   rfl
 
-variable [Law.VolRules] [Finite A] [Finite E] [Finite B] [Finite F]
+variable [Finite A] [Finite E] [Finite B] [Finite F]
 
 lemma w_iso {x : QBox A E} {y : QBox B F} {e g} (h : x.Iso y e g) : f.w x = f.w y := by
   rw [w_def, w_def, ← Law.vol_rows _ _ (y.plant f.z) e]

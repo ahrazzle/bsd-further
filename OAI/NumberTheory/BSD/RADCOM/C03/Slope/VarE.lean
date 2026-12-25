@@ -14,31 +14,23 @@ It adds under convolution with mass factors, allowing infinity.
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.SLaw
-open scoped ENNReal
 
-def VarE (a : SLaw) : EReal :=
-  (a.shift (-(a.moment / a.mass))).moment2
+def VarE (a : SLaw) : EReal := (a.shift (-(a.moment / a.mass))).moment2
 
 variable {a b : SLaw}
 
+theorem VarE_nonneg (a : SLaw) : 0 ≤ a.VarE := EReal.coe_ennreal_nonneg _
 
-theorem VarE_nonneg (a : SLaw) : 0 ≤ a.VarE :=
-  EReal.coe_ennreal_nonneg _
+theorem VarE_ne_top : a.VarE ≠ ⊤ ↔ a.Square := by simp [VarE, ← square_iff]
 
-theorem VarE_ne_top : a.VarE ≠ ⊤ ↔ a.Square := by
-  simp [VarE, ← square_iff]
+theorem VarE_eq_top (h : ¬a.Square) : a.VarE = ⊤ := not_ne_iff.mp (fun e => h (VarE_ne_top.mp e))
 
-theorem VarE_eq_top (h : ¬a.Square) : a.VarE = ⊤ :=
-  not_ne_iff.mp (fun e => h (VarE_ne_top.mp e))
-
-theorem moment_mul_mass_div (a : SLaw) :
-    a.moment = a.mass * (a.moment / a.mass) := by
+theorem moment_mul_mass_div (a : SLaw) : a.moment = a.mass * (a.moment / a.mass) := by
   by_cases ha : a = 0
   · simp [ha]
   · rw [mul_div_cancel₀ _ (a.mass_pos.mpr ha).ne']
 
-theorem VarE_eq_center {m : ℝ} (h : a.moment = a.mass * m) :
-    a.VarE = (a.shift (-m)).moment2 := by
+theorem VarE_eq_center {m : ℝ} (h : a.moment = a.mass * m) : a.VarE = (a.shift (-m)).moment2 := by
   by_cases ha : a = 0
   · simp [ha, VarE, shift]
   · have hm : a.moment / a.mass = m :=
@@ -48,32 +40,32 @@ theorem VarE_eq_center {m : ℝ} (h : a.moment = a.mass * m) :
 private theorem cast_moment2 (h : a.Square) : (a.moment2 : EReal) = a.ms := by
   rw [← ofReal_ms h, EReal.coe_ennreal_ofReal, max_eq_left a.ms_nonneg]
 
-theorem VarE_eq_ms {m : ℝ} (h : a.moment = a.mass * m) (ha : a.Square) :
-    a.VarE = ((a.ms - a.mass * m ^ 2 : ℝ) : EReal) := by
+theorem VarE_eq_ms {m : ℝ} (h : a.moment = a.mass * m) (ha : a.Square)
+    : a.VarE = ((a.ms - a.mass * m ^ 2 : ℝ) : EReal) := by
   rw [VarE_eq_center h, cast_moment2 (ha.shift _), ms_shift ha, h]
   exact congrArg _ (by ring)
 
-theorem VarE_eq {m : ℝ} (h : a.moment = a.mass * m) :
-    a.VarE = a.moment2 - ((a.mass * m ^ 2 : ℝ) : EReal) := by
+theorem VarE_eq {m : ℝ} (h : a.moment = a.mass * m)
+    : a.VarE = a.moment2 - ((a.mass * m ^ 2 : ℝ) : EReal) := by
   by_cases ha : a.Square
   · rw [VarE_eq_ms h ha, cast_moment2 ha, EReal.coe_sub]
   · have : (a.moment2 : EReal) = ⊤ :=
       EReal.coe_ennreal_eq_top_iff.mpr (not_ne_iff.mp (mt square_iff.mpr ha))
     rw [VarE_eq_top ha, this, EReal.top_sub_coe]
 
-@[simp] theorem VarE_zero : VarE 0 = 0 := by simp [VarE]
+@[simp]
+theorem VarE_zero : VarE 0 = 0 := by simp [VarE]
 
-private theorem VarE_mul_infinite (ha : ¬a.Square) (hb : b ≠ 0) :
-    (a*b).VarE = a.VarE * b.mass + a.mass * b.VarE := by
-  have h : ¬(a*b).Square := fun e => ha (square_left_of_mul e hb)
+private theorem VarE_mul_infinite (ha : ¬a.Square) (hb : b ≠ 0)
+    : (a * b).VarE = a.VarE * b.mass + a.mass * b.VarE := by
+  have h : ¬(a * b).Square := fun e => ha (square_left_of_mul e hb)
   have hm : 0 < (b.mass : EReal) := by exact_mod_cast b.mass_pos.mpr hb
   have hn : 0 ≤ (a.mass : EReal) * b.VarE :=
     mul_nonneg (by exact_mod_cast a.mass_nonneg) b.VarE_nonneg
   rw [VarE_eq_top h, VarE_eq_top ha, EReal.top_mul_of_pos hm,
     EReal.top_add_of_ne_bot (ne_bot_of_le_ne_bot (by simp) hn)]
 
-theorem VarE_mul (a b : SLaw) :
-    (a*b).VarE = a.VarE * b.mass + a.mass * b.VarE := by
+theorem VarE_mul (a b : SLaw) : (a * b).VarE = a.VarE * b.mass + a.mass * b.VarE := by
   by_cases h0 : a = 0
   · simp [h0]
   by_cases h1 : b = 0
@@ -81,18 +73,17 @@ theorem VarE_mul (a b : SLaw) :
   by_cases ha : ¬a.Square
   · exact VarE_mul_infinite ha h1
   by_cases hb : ¬b.Square
-  · rw [mul_comm a, VarE_mul_infinite hb h0, add_comm,
-      mul_comm _ a.VarE, mul_comm b.VarE]
+  · rw [mul_comm a, VarE_mul_infinite hb h0, add_comm, mul_comm _ a.VarE, mul_comm b.VarE]
   rw [not_not] at ha hb
   let m := a.moment / a.mass
   let n := b.moment / b.mass
   have hm : a.moment = a.mass * m := a.moment_mul_mass_div
   have hn : b.moment = b.mass * n := b.moment_mul_mass_div
-  have : (a*b).moment = (a*b).mass * (m+n) := by
+  have : (a * b).moment = (a * b).mass * (m + n) := by
     rw [moment_mul, mass_mul, hm, hn]
     ring
-  rw [VarE_eq_ms this (ha.mul hb), VarE_eq_ms hm ha, VarE_eq_ms hn hb,
-    ms_mul ha hb, hm, hn, mass_mul]
+  rw [VarE_eq_ms this (ha.mul hb), VarE_eq_ms hm ha, VarE_eq_ms hn hb, ms_mul ha hb, hm, hn,
+    mass_mul]
   norm_cast
   ring
 

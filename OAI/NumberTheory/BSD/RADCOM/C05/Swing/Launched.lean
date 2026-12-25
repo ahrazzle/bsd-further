@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Orchard
@@ -18,8 +19,10 @@ def slabTrace (i : O.Stage) (f : ℝ → O.Term) (t : ℝ) : ℝ :=
 
 variable {C : Sheet} [C.Length] [C.Complete]
 
-/-- A stage realization representing a stack flag and providing a lower bound on
-trace degree. -/
+/--
+A stage realization representing a stack flag and providing a lower bound on
+trace degree.
+-/
 structure Launch (X : C.Stack O.Lane) (F : X.total.Flag) (d₀ : ℝ) where
   stage : O.Stage
   μ : ℝ
@@ -38,10 +41,12 @@ structure Launch (X : C.Stack O.Lane) (F : X.total.Flag) (d₀ : ℝ) where
   integrable : Integrable (O.slabTrace stage lifts)
   lower : d₀ ≤ ∫ t, O.slabTrace stage lifts t
 
-def Launched (C : Sheet) [C.Length] [C.Complete]
-    {I : Type} [Fintype I] [DecidableEq I] (π : O.Lane → Equiv.Perm I)
-    (K γ : ℝ) (n : ℕ) (τ : ℝ) : Prop :=
-  ∃ P : PermObj C O.Lane I, P.π = π ∧ P.GoodWidth K γ n ∧
-    Nonempty (O.Launch P.X P.F (-τ * Real.sqrt n))
+def Launched
+    (C : Sheet) [C.Length] [C.Complete]
+    {I : Type} [Fintype I] [DecidableEq I]
+    (π : O.Lane → Equiv.Perm I) (K γ : ℝ) (n : ℕ) (τ : ℝ)
+    : Prop :=
+  ∃ P : PermObj C O.Lane I,
+    P.π = π ∧ P.GoodWidth K γ n ∧ Nonempty (O.Launch P.X P.F (-τ * Real.sqrt n))
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

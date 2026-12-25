@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Echo
@@ -147,8 +148,7 @@ lemma Echo.coeff_eq (E : Echo) {f : ℕ → ℂ} (hf : f 0 = 0)
   filter_upwards [eventually_gt_atTop 1] with x hx
   exact (E.lSeries hx).LSeries_eq.trans (l x hx).LSeries_eq.symm
 
-def pushCoeff (d : ℕ) (f : ℕ → ℂ) (n : ℕ) :=
-  if d ∣ n then f (n/d) else 0
+def pushCoeff (d : ℕ) (f : ℕ → ℂ) (n : ℕ) := if d ∣ n then f (n / d) else 0
 
 lemma push_mul {d : ℕ} (hd : 0 < d) (f : ℕ → ℂ) (n : ℕ) :
     pushCoeff d f (d*n) = f n := by simp [pushCoeff, Nat.mul_div_cancel_left n hd]

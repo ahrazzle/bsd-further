@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Leak.Tray
 public import OAI.NumberTheory.EllipticRank.Apex.Leak.Break
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -27,13 +26,12 @@ open Ping (Tray)
 variable (P : Pack E A R I k) {a b M claim : ℝ}
 
 /-- Stagger depth for bit index `j` (two extra per index lower). -/
-def time (j : Fin k) : ℝ := 2*k - 2*j.val
+def time (j : Fin k) : ℝ := 2 * k - 2 * j.val
 
 lemma time_lower (j : Fin k) : 0 ≤ time j := sub_nonneg.mpr (by gcongr; exact j.isLt.le)
 lemma time_upper (j : Fin k) : time j ≤ 2*k := sub_le_self _ (by positivity)
 
-def before : (B).Wire → ℝ :=
-  Sum.elim (fun x => time x.2.1.2) (fun _ => 0)
+def before : (B).Wire → ℝ := Sum.elim (fun x => time x.2.1.2) (fun _ => 0)
 
 section
 variable {S : Realm E} (h : ∀ i, S.Held (P.bit i) (before i))
@@ -73,9 +71,11 @@ private lemma onward {S : Realm E} (r : A.Range a b)
     S.Held (P.view s z) c :=
   (output_held (P.type_at _) P.ty r le x y).map (fun v => v z.1 z.2.1.1 z.2.2)
 
-/-- Movement from staggering X bits, for output on shifted inputs
-(`b` = upper share endpoint for lower bound). -/
-def front (b : ℝ) (z : (B).Z) := (1-b)*time (tick z)
+/--
+Movement from staggering X bits, for output on shifted inputs
+(`b` = upper share endpoint for lower bound).
+-/
+def front (b : ℝ) (z : (B).Z) := (1 - b) * time (tick z)
 def peak (z) := P.view (loft (tick z)) z
 
 variable (ready : Ready A k a b M claim) (live : τ.Live G P.all) (good : τ.Good G)

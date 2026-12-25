@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Grid
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Clock
@@ -31,21 +32,27 @@ theorem Engine.sound (E : Engine) {B : ℕ} (hb : E.toJob.fuel ^ 100 ≤ B)
     gate := fun s => (E.sign_wire s).le cheap
   }
 
-instance : API where
-  stamps M := by
-    let := Laws.hwAssembled
-    obtain ⟨N, pos, h⟩ := all_ships M
-    refine ⟨N, pos, ?_⟩
-    intro D _ L H hL _
-    obtain ⟨s, g⟩ := h D L H hL
-    let J : Job := ⟨M, D, N, pos, L, H, s⟩
-    let B := max s (J.fuel ^ 100)
-    have bs : s ≤ B := le_max_left ..
-    refine ⟨B, by oom [Job.fuel_large], ?_⟩
-    intro r w b wide big
-    obtain ⟨T, runs, e⟩ := g r
-    let E : Engine := ⟨J, r, w, b, wide, (Nat.mul_le_mul_right _ bs).trans big, T, runs⟩
-    exact ⟨E.form, E.sound (le_max_right ..)
-      (e.trans (add_le_add le_rfl (Nat.cast_le.mpr bs)))⟩
+/--
+N chosen structurally before demand index type (important since
+the number of demands can depend on pack size) and before accuracy.
+Can pad capacities arbitrarily.
+-/
+theorem stamps (M : Market) : ∃ N, 0 < N ∧
+    ∀ (D : Type) [Fintype D] (L H : ℕ), 0 < L → 0 < H →
+      ∃ B, 0 < B ∧ Offers M D N L H B := by
+  let := Laws.hwAssembled
+  obtain ⟨N, pos, h⟩ := all_ships M
+  refine ⟨N, pos, ?_⟩
+  intro D _ L H hL _
+  obtain ⟨s, g⟩ := h D L H hL
+  let J : Job := ⟨M, D, N, pos, L, H, s⟩
+  let B := max s (J.fuel ^ 100)
+  have bs : s ≤ B := le_max_left ..
+  refine ⟨B, by oom [Job.fuel_large], ?_⟩
+  intro r w b wide big
+  obtain ⟨T, runs, e⟩ := g r
+  let E : Engine := ⟨J, r, w, b, wide, (Nat.mul_le_mul_right _ bs).trans big, T, runs⟩
+  exact ⟨E.form, E.sound (le_max_right ..)
+    (e.trans (add_le_add le_rfl (Nat.cast_le.mpr bs)))⟩
 
 end OAI.NumberTheory.HeckeWeil.Flats.Stamp

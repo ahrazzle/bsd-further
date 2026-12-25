@@ -1,19 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.HP
 
 open Growth NSA
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable (G : Scale)
 
@@ -206,30 +205,27 @@ private theorem barrier (p : Pair θ F L P Q) (S r : G.R)
     (hS : 1 ≤ S) (hr : 0 < r) (hL : L ≤ S*r)
     (x y : D G) :
     P x y ≤ bP S r θ F (pos x) (pos y) := by
-  have hp := p.legalP
-  have hq := p.legalQ
-  have hθ := p.theta_nonneg
-  have hθ' := p.theta_le_one
+  obtain ⟨hp,hq,hθ,hθ',init,le,row,col⟩ := p
   obtain ⟨C,hP,hQ,d,k,h⟩ := max_pair
     (fun d k => P d k - bP S r θ F (pos d) (pos k))
     (fun d k => Q d k - bQ S r θ F (pos d) (pos k))
     (by unfold bP; legal) (by unfold bQ; legal)
-  suffices C < 0 by cash only [this, hP x y]
-  rcases h with h|h
-  · rcases first_or_step k with e | ⟨i,e⟩
-    · rw [e, p.init, pos_first] at h
-      cash only [h, bP_init S r θ F _ hS hr hL (pos_nonneg d)]
+  refine le_of_sub_nonpos ((hP x y).trans ?_)
+  rcases h with rfl|rfl
+  · rcases first_or_step k with rfl | ⟨i,e⟩
+    · rw [init, pos_first]
+      cash only [bP_init S r θ F _ hS hr hL (pos_nonneg d)]
     · have hstep := bP_next S r θ F (pos d) (pos i) hr hθ'
       rw [← e.pos_eq] at hstep
-      cash only [h, hP d i, hQ d i, p.row d i k e, hθ, hθ', hstep]
+      cash only [hP d i, hQ d i, row d i k e, hθ, hθ', hstep]
   · rcases first_or_step d with e | ⟨i,e⟩
     · have hstep := bQ_init S r θ F _ hr hθ (pos_nonneg k)
       have hd : pos d = 0 := by rw [e,pos_first]
       rw [← hd] at hstep
-      cash only [h, hP d k, p.le d k, hstep]
+      cash only [hP d k, le d k, hstep]
     · have hstep := bQ_next S r θ F (pos i) (pos k) hr
       rw [← e.pos_eq] at hstep
-      cash only [h, hP d k, hQ i k, p.col i d k e, hstep]
+      cash only [hP d k, hQ i k, col i d k e, hstep]
 
 private theorem bP_end (S r θ F d k : G.R) (hS : 1 ≤ S) (hr : 0 < r)
     (hk : S^2 ≤ k) (hd : |d - θ*k| ≤ 1) :

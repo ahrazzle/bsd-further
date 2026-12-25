@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.DigitArc
@@ -8,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} {p : HPrime} {s t : Slot} {x y h : ℝˢ}
 
@@ -43,7 +42,7 @@ theorem ey_arc_mass (i : Inspection z p h) (hs : s.Good gS) :
 end Inspection
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o) (i : Inspection z p h)
+variable {o : Output z} (d : Dawn o) (i : Inspection z p h)
 include d i
 
 theorem ey_at (hs : s.Good gS) (u) :

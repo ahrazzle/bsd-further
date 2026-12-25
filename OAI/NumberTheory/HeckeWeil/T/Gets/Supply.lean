@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Concat
 
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Gets.Concat
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
@@ -49,8 +49,7 @@ lemma inj {l k : Option I} (e : l.isSome = k.isSome) (p q : Pile I n) :
     grind
 
 /-- Refund the cost of the labels, so all height levels are equipriced. -/
-def wt (w : ℝ) (p : Pile I n) :=
-  -(p.1.val : ℝ) * (w * Real.log (Nat.card I))
+def wt (w : ℝ) (p : Pile I n) := -(p.1.val : ℝ) * (w * Real.log (Nat.card I))
 
 lemma value [Nonempty I] (hn : 0 < n) (w : ℝ) :
     soft w (fun p : Pile I n => (wt w p : WithBot ℝ)) = ↑(w * Real.log n) := by
@@ -95,8 +94,8 @@ end Parcel
 section
 
 open Parcel
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 

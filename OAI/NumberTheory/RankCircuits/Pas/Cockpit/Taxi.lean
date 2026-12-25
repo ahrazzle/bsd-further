@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Square HX HX.Obj
 open Pas Igneous Igneous.Freeze
-set_option synthInstance.maxSize 4096
 
 
 namespace Pas
@@ -29,9 +28,6 @@ lemma link_scalar {c : z.main.k.K} (hs : z.main.Live s) (hc : z.main.Cheap (z.ma
 namespace Neat
 variable {f f' : (z.main.X s).Aut}
 
-lemma one : Neat (1 : (z.main.X s).Aut) := fun _ _ => Across.one _
-lemma inv (h : Neat f) : Neat f⁻¹ := fun _ hj => (h hj).inv
-
 lemma stable (hf : Neat f) {g : Scale} (hs : z.main.Live s) (hg : g ≤ z.main.d)
     {U} (h : z.main.Stable s g U) :
     z.main.Stable s g (f.hom.image U) :=
@@ -43,7 +39,6 @@ variable (T : Torch z) (s : Slot) {m : ℕˢ} (x : HP z.Spect (HFin m))
 lemma cold (u) : Neat (T.cold s u) := fun _ h => h.cold T u
 lemma gun (k) : Neat (T.gun s k) := cold ..
 lemma mast (k) : Neat (T.mast s k) := cold ..
-lemma shift (k) : Neat ((z.helm s).shift x k) := fun _ h => h.shift ..
 lemma roll (k) : Neat (T.roll s x k) := fun _ h => h.roll ..
 lemma swing (w) : Neat (T.swing s x w) := roll ..
 

@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open HX
-set_option synthInstance.maxSize 4096
 
 namespace Plates
 variable {plain : Bool} (z : Plates plain)
@@ -21,8 +20,6 @@ variable {plain : Bool} (z : Plates plain)
 /-- Tail at order i -/
 def tailY (s : Slot) (p : HPrime) (m : Mode) (i : ℕˢ) : (z.Y s p m).Sub :=
   (z.resY s (z.notch s i) p m).ker
-
-@[legal] theorem legal_tailY : Legal z.tailY := by unfold tailY; legal
 
 variable [HotPage z] {s : Slot} {p : HPrime} {m : Mode}
 variable (hs : z.Live s) (hp : z.Has p) (hm : z.Valid m)

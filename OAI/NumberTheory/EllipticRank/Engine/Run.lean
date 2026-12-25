@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.ModelAPI
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX Motor Market
 variable {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}
@@ -42,12 +41,6 @@ theorem run_pin {x : H.Signal A} (h : H.Live o x) :
   have z := ((m.pin_eq h).mp k).tick d.mod
   rw [Guard.tick_see,zero_add] at z
   exact z.earlier (by trop) d.nonneg
-
-@[legal] theorem legal_run : Legal (@run _ _ _ _ H o) := by
-  legal_intro I A hA d hd a ha
-  obtain ⟨x,_,h,rfl⟩ := H.present_pin ha.asLegal
-  simp only [fun i => (d i).run_pin (h i),plot_iff_legal]
-  exact H.legal_pin (fun i => (h i).hop (d i).mod)
 
 @[simp] theorem zero_run : (0 : Tick G).run a = a := by
   obtain ⟨x,h,rfl⟩ := H.rep_pin a; simp [run_pin _ h]

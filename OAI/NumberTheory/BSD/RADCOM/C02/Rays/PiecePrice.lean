@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Piece
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Cross
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Foil
 # Price at one index: an interaction of two pieces
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -51,15 +51,12 @@ namespace Piece
 
 variable (l m : Piece p G) (D : TPM.Deck E) (ι : Tilt)
 
-def ticket (a : Base) : Ledger D.S p G :=
-  ask D.frm a id (l.raise ι) + cash l.offset
+def ticket (a : Base) : Ledger D.S p G := ask D.frm a id (l.raise ι) + cash l.offset
 
 /-- Joint list at the left, displacement v. -/
-def bind (v : Base) : Folio p G Base :=
-  (l.raise ι) ++ (m.raise ι).shift (arrow (cone p 1 ι) v)
+def bind (v : Base) : Folio p G Base := (l.raise ι) ++ (m.raise ι).shift (arrow (cone p 1 ι) v)
 
-def paired (H : ℝ) (q : Base) :=
-  (l.side m).pair (m.side l) H (ang ι q)
+def paired (H : ℝ) (q : Base) := (l.side m).pair (m.side l) H (ang ι q)
 
 namespace Good
 variable {l m} {C C' : ℝ}

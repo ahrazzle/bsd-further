@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Rail.Basic
@@ -14,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 
 open Filter MeasureTheory Real
 open scoped Topology
-
 
 lemma denseAngle {θ : ℝ} (h : Irrational (θ / π)) :
     DenseRange (fun n : ℕ => n • (θ : Angle)) := by

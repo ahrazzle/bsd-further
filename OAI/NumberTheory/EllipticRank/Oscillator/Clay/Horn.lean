@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Clay.Knob
 public import OAI.NumberTheory.RankCircuits.Flags.Iso
@@ -5,15 +6,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Iso
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 open Igneous.Radio
 
@@ -39,8 +34,6 @@ variable {A : Arena topS} (E : EC.Env) (V : A.Obj)
 
 @[internal] def touched {I : Obj.{0}} (p : HPerm I) : ℝˢ :=
   ★(Nat.card {x // p x ≠ x} / (Nat.card I : ℝ))
-
-@[trop_unfold] def cueBox : topS.R := topS.res (Q 980)
 
 /-- Lower seam for the Ramp construction.
 
@@ -71,7 +64,6 @@ structure Horn where
 
   chip : SongChip E → V.Pt
   legal_chip : Legal chip
-  box_chip (s) : (chip s).box cueBox
   hit_chip (k) (soft : Soft (select k)) :
     chip (hit k) = air (select k)
   blank_chip : chip (opack fun _ => blank E) = 0
@@ -89,5 +81,3 @@ variable {E V}
 /-- Read a full Ink recipe: a coat (beat history) plus one more chip. -/
 def Horn.voice (h : Horn E V) (f : OnEar E (Ink E)) : V.Pt :=
   h.coat (opack fun ω => ifst (f ω)) + h.chip (opack fun ω => isnd (f ω))
-
-@[legal] theorem Horn.legal_voice (h : Horn E V) : Legal h.voice := by unfold voice; legal

@@ -11,8 +11,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} {ι : Type} [Fintype ι]
 
 /-- Deterministic degree of a PP term. -/
-def Term.h {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob} (U : Term s P Y)
-    (X : HMat I) (z : QCol I) : ℝ :=
+def Term.h
+    {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob} (U : Term s P Y) (X : HMat I) (z : QCol I)
+    : ℝ :=
   -(⨆ t : Set.Ici (0 : ℝ), U.F X z t t)
 
 namespace Stage
@@ -28,30 +29,23 @@ def F (Z : HMat D) (x : QCol D) (U : S.Tpl) (t r : ℝ) : ℝ :=
   S.avg (fun ω => U.F (S.cov Z ω) (S.B * x) t r)
 
 /-- Integrated degree. Also given by negative supremum of the costs. -/
-def h (Z : HMat D) (x : QCol D) (U : S.Tpl) : ℝ :=
-  S.avg (fun ω => U.h (S.cov Z ω) (S.B * x))
+def h (Z : HMat D) (x : QCol D) (U : S.Tpl) : ℝ := S.avg (fun ω => U.h (S.cov Z ω) (S.B * x))
 
 section
 
 variable [Finite D] (z : ℝ) (hz : 0 ≤ z)
 
 /-- Positive scalar shift of stage geometry. -/
-@[instance_reducible] def shift : Stage s Ω a :=
-  S.withGeo (S.toGeo.shift z hz)
+@[instance_reducible]
+def shift : Stage s Ω a := S.withGeo (S.toGeo.shift z hz)
 
 theorem shift_cov (Z : HMat D) : (S.shift z hz).cov Z = S.cov (z • 1 + Z) :=
   S.toGeo.shift_cov z hz Z
 
 variable (Z : HMat D)
 
-theorem shift_ρ (U : S.Tpl) :
-    (S.shift z hz).ρ Z U = S.ρ (z • 1 + Z) U := by
+theorem shift_ρ (U : S.Tpl) : (S.shift z hz).ρ Z U = S.ρ (z • 1 + Z) U := by
   simp only [ρ, shift_cov]; rfl
-
-variable {S} {T : Stage s Ω a}
-
-def Ext.shift (e : Ext S T) : Ext (S.shift z hz) (T.shift z hz) :=
-  ⟨e.geo.shift z hz, e.amp⟩
 
 end
 
@@ -60,8 +54,8 @@ section
 variable {D' : Type} (L : QMat D D')
 
 /-- Forget colors; change probe columns. -/
-@[instance_reducible] def reprobe : Stage s Ω (fun _ : D' => ()) :=
-  S.withGeo (S.toGeo.reprobe L)
+@[instance_reducible]
+def reprobe : Stage s Ω (fun _ : D' => ()) := S.withGeo (S.toGeo.reprobe L)
 
 theorem reprobe_cov (Z : HMat D') : (S.reprobe L).cov Z = S.cov (Z.push L) :=
   S.toGeo.reprobe_cov L Z
@@ -70,22 +64,19 @@ theorem reprobe_B : (S.reprobe L).B = S.B * L := rfl
 
 variable (Z : HMat D')
 
-theorem reprobe_ρ (U : S.Tpl) :
-    (S.reprobe L).ρ Z U = S.ρ (Z.push L) U := by
+theorem reprobe_ρ (U : S.Tpl) : (S.reprobe L).ρ Z U = S.ρ (Z.push L) U := by
   simp only [ρ, reprobe_cov]; rfl
 
-theorem reprobe_dist (U V : S.Tpl) :
-    (S.reprobe L).dist Z U V = S.dist (Z.push L) U V := by
+theorem reprobe_dist (U V : S.Tpl) : (S.reprobe L).dist Z U V = S.dist (Z.push L) U V := by
   rw [dist, dist, reprobe_ρ, reprobe_ρ]
 
-theorem reprobe_F (x : QCol D') (U : S.Tpl) (t r : ℝ) :
-    (S.reprobe L).F Z x U t r = S.F (Z.push L) (L * x) U t r := by
+theorem reprobe_F (x : QCol D') (U : S.Tpl) (t r : ℝ)
+    : (S.reprobe L).F Z x U t r = S.F (Z.push L) (L * x) U t r := by
   simp only [F, reprobe_cov, reprobe_B, QMat.mul_assoc]; rfl
 
 variable {S} {T : Stage s Ω a}
 
-def Ext.reprobe (e : Ext S T) : Ext (S.reprobe L) (T.reprobe L) :=
-  ⟨e.geo.reprobe L, e.amp⟩
+def Ext.reprobe (e : Ext S T) : Ext (S.reprobe L) (T.reprobe L) := ⟨e.geo.reprobe L, e.amp⟩
 
 end
 

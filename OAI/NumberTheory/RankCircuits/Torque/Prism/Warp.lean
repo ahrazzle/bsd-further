@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Matrix
@@ -11,8 +12,7 @@ open Matrix Pas
 
 variable {S : Type*}
 
-def cross (b : Port S Bool) (i j : Bool) : Matrix S S ℤ :=
-  b.infM (single i j 1)
+def cross (b : Port S Bool) (i j : Bool) : Matrix S S ℤ := b.infM (single i j 1)
 
 section
 
@@ -43,7 +43,6 @@ lemma cross_sum [DecidableEq S] :
   ext u v
   cases u <;> cases v <;> rfl
 
-
 variable [Fintype S]
 
 lemma cross_mul (i j k l) :
@@ -73,13 +72,11 @@ lemma cross_mul_apply (i j) (M : Matrix S S ℤ) (s t) :
 
 end
 
-
 namespace Rail
 
 variable {m : ℕ} (R : Rail S m)
 
-def warp : Matrix S S ℤ :=
-  R.page.vary (fun s => shiftM m (R.gap s))
+def warp : Matrix S S ℤ := R.page.vary (fun s => shiftM m (R.gap s))
 
 variable [Fintype S]
 
@@ -102,7 +99,6 @@ lemma warp_encode (s t) (ht : R.bit.get t = false) :
       by_contra nz
       exact f ((R.strip.fiber_put ..).trans (R.encode_fiber nz))
     simp [ef]
-
 
 lemma warp_identity (i) :
     R.warp * cross R.bit i false * R.encode * cross R.bit false false =

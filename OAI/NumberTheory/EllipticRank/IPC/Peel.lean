@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Deal
@@ -37,7 +38,7 @@ lemma knows_film (τ : E.Trace) : τ.Knows (x.film A) (tray x.box) :=
 lemma of_film (τ : E.Trace) : τ.Knows (tray x.box) (x.film A) :=
   .blind (by rw [film_cold,Test.add_stamp,starts_stamp,tray_stamp]; exact Test.fst_le)
 
-def peel : D.Cut := ⟨x.box,∅,∅,x.film A⟩
+def peel : D.Cut := ⟨x.box, ∅, ∅, x.film A⟩
 
 lemma peel_sound {T : D.Stage} (m : x.box ⊆ T.box) : (x.peel A).Sound T where
   take := m

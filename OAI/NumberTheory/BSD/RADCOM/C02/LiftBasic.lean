@@ -12,8 +12,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C02.GaussianLift
 
 open OAI.NumberTheory.HeckeWeil AR Ent G
 
-variable {s : Scale} {P : Type} {ν : P → ℝ} {S : Sys s ν} {T : Stage ν}
-  {A : Reg s} (g : GaussianLift S T)
+variable
+  {s : Scale} {P : Type} {ν : P → ℝ} {S : Sys s ν} {T : Stage ν} {A : Reg s} (g : GaussianLift S T)
 
 lemma gen_size (x : S.G A) : size (g.gen x) = size x := by
   rw [size, ← g.gen.zero, g.gen.dist]; rfl

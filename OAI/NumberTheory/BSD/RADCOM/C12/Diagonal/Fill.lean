@@ -10,18 +10,15 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 
 /-! # Changing curve: quotient family -/
 
-set_option linter.unusedSectionVars false
-
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk.Travel
 
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {y : Desk T W} (l : y.Travel)
 variable {u : HMat ℕ} {f g : T.A}
@@ -39,7 +36,7 @@ def B := (l.P.shift l.D).over l.P.dom
 lemma B_sound : l.B.Sound W.Bundle :=
   (l.sound.shift l.step_width).over l.shift_sub l.sound.toDomain l.sound.nonempty
 
-def inc (f : T.A) (u : HMat ℕ) := l.P.map u (u+l.D) f
+def inc (f : T.A) (u : HMat ℕ) := l.P.map u (u + l.D) f
 
 def cut (f : T.A) (u : HMat ℕ) := (l.inc f u).im
 

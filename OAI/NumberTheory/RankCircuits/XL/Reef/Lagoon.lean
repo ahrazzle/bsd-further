@@ -10,9 +10,9 @@ structure Lagoon (F k : Type*) [Field F] [Field k] where
   Res : F → k → Prop
   unique' : ∀ {x a b}, Res x a → Res x b → a = b
   one : Res 1 1
-  sub' : ∀ {x y a b}, Res x a → Res y b → Res (x-y) (a-b)
-  mul' : ∀ {x y a b}, Res x a → Res y b → Res (x*y) (a*b)
-  huge_inv : ∀ {x}, (¬∃ a, Res x a) → Res x⁻¹ 0
+  sub' : ∀ {x y a b}, Res x a → Res y b → Res (x - y) (a - b)
+  mul' : ∀ {x y a b}, Res x a → Res y b → Res (x * y) (a * b)
+  huge_inv : ∀ {x}, (¬ ∃ a, Res x a) → Res x⁻¹ 0
 
 namespace Lagoon
 

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableUpper
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Local
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -9,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
+import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-!
@@ -140,31 +142,7 @@ private theorem union_bound {D : W.C.Ob} {f : Set (Z G) → W.C.Arr} {V Z : W.C.
 
 end MaskAdd
 
-open Set in
-private theorem mask_induction (A : Box) (good : Set (Z G) → Prop) (hδ : 0 < δ)
-    (union : ∀ m n, MeasurableSet m → MeasurableSet n → Disjoint m n →
-      good m → good n → good (m ∪ n))
-    (small : ∀ z m, MeasurableSet m → m ⊆ Metric.ball z δ → good m) :
-    good A.strip := by
-  let P (s : Set (Z G)) :=
-    ∃ t, MeasurableSet t ∧ s ⊆ t ∧ ∀ m, MeasurableSet m → m ⊆ t → good m
-  suffices hp : P (closure A.strip) from
-    hp.choose_spec.2.2 _ A.measurableSet_strip (subset_closure.trans hp.choose_spec.2.1)
-  have ball : ∀ z, P (Metric.ball z δ) :=
-    fun z => ⟨_, measurableSet_ball, .rfl, small z⟩
-  have mono : ∀ ⦃s t⦄, s ⊆ t → P t → P s :=
-    fun _ _ e ⟨_, ht, sub, ok⟩ => ⟨_, ht, e.trans sub, ok⟩
-  refine A.isBounded_strip.isCompact_closure.induction_on
-    (mono (empty_subset _) (ball 1)) mono ?_
-    (fun z _ => ⟨_, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds z hδ), ball z⟩)
-  rintro _ _ ⟨x, hx, sx, gx⟩ ⟨y, hy, sy, gy⟩
-  refine ⟨_, hx.union hy, union_subset_union sx sy, fun m hm sub => ?_⟩
-  rw [show m = (m ∩ x) ∪ (m \ x) by simp]
-  exact union _ _ (hm.inter hx) (hm.diff hx) (disjoint_left.mpr fun _ a b => b.2 a.2)
-    (gx _ (hm.inter hx) inter_subset_right)
-    (gy _ (hm.diff hx) (fun _ hz => (sub hz.1).resolve_left hz.2))
-
-variable [EvalTheory] [KernelTheory] [LocalTheory] {R : Rotation (W.evalBase S) G}
+variable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
 include hr hc
 
@@ -198,19 +176,16 @@ public theorem highGap (hx : F.Stable B x) (w) (hε : 0 < ε) :
   obtain ⟨δ, pos, leak⟩ := hc.leak ε hε
   refine ⟨δ, pos, fun {p d A} hp hd ha ht => ?_⟩
   have htgt := N_le (L := F.fam) (p := p) (d := d) (B := B) (A := A) (w := w) (x w)
-  suffices Bound C ((W.place p).red d (F.fam.S A w))
-      ((W.place p).spec d (F.fam.S A w * C) (U A w))
-      (N F.fam p d B A w (x w)) h ε (F.loc p d A w A.strip) by
+  let good (m : Set (Z G)) := Bound C ((W.place p).red d (F.fam.S A w))
+    ((W.place p).spec d (F.fam.S A w * C) (U A w))
+    (N F.fam p d B A w (x w)) h ε (F.loc p d A w m)
+  suffices all : good A.strip by
+    unfold good at all
     rwa [(hr.local hp hd).strip, Bound, comap_id, inf_eq_left.mpr htgt,
       ker_id, (q).zero, sub_zero, ← Coh.d, (W.place p).d_red hd (hr.rf.bundle_S ..),
-      W.place_weight, one_mul] at this
-  refine mask_induction A (fun m => Bound C _ _ _ h ε (F.loc p d A w m)) pos ?_ ?_
-  · intro m n hm hn disj
-    refine union_bound ((hr.local hp hd).masks A w) hc.coeff.bundle ?_ htgt
-      (fun _ => stableN hr hx hp hd ha) hm hn disj
-    have r : W.Reg (F.fam.S A w * C) (U A w) := (hc.stable A).reg w
-    exact ((W.place p).tor_red hd _).strict.of_le ((r.dom _).spec_le hd)
-  · intro z m hm sub
+      W.place_weight, one_mul] at all
+  have small (z : Z G) ⦃m : Set (Z G)⦄ (hm : MeasurableSet m) (sub : m ⊆ Metric.ball z δ) :
+      good m := by
     have le : A.profile.piece m ≤ A.profile := A.profile.piece_le
     refine small_bound hr hc hp hd hm z (leak le ⟨?_, ?_⟩ w)
     · exact fun z => (le z).trans ((A.profile_le z).trans ht)
@@ -218,6 +193,14 @@ public theorem highGap (hx : F.Stable B x) (w) (hε : 0 < ε) :
       refine (Metric.mem_ball.mp (sub ?_)).le
       by_contra hh
       exact hy.ne' (A.profile.piece_apply_of_notMem hh)
+  refine C12.of_local_measurable A.isBounded_strip.isCompact_closure A.measurableSet_strip
+    subset_closure good (small 1 .empty (Set.empty_subset _)) ?_
+    fun z _ => ⟨_, Metric.ball_mem_nhds z pos, fun _ hm _ sub => small z hm sub⟩
+  intro m n hm hn disj
+  refine union_bound ((hr.local hp hd).masks A w) hc.coeff.bundle ?_ htgt
+    (fun _ => stableN hr hx hp hd ha) hm hn disj
+  have r : W.Reg (F.fam.S A w * C) (U A w) := (hc.stable A).reg w
+  exact ((W.place p).tor_red hd _).strict.of_le ((r.dom _).spec_le hd)
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Renew.StableProof

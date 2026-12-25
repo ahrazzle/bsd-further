@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station refactoring. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Crop
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open HX
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)

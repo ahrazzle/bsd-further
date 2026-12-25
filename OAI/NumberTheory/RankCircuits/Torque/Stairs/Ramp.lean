@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Torque.Stairs.Tooth
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Stairs
 
 open NSA Growth ScaleSeq HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 variable (tail : ℝˢ → V.Sub) (P : V.Flag)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Winter
 
@@ -17,7 +18,6 @@ local notation "G" => Grid J.d
 
 namespace Winter
 variable {r} (w : Winter r)
-open scoped SumMist
 
 lemma eval_X (A : Polynomial ℂ) {d} (hd : A.natDegree ≤ d)
     (coef : ∀ k, v (A.coeff k) ≤ 1) :
@@ -66,9 +66,27 @@ variable {U n : ℕ}
 
 lemma re_im {α : w.b.Order} (s : r.Span U) (small : w.b.size α ≤ U) :
     6*α.re^2+3 ≤ ((U^20:ℕ):ℤ) ∧ 6*α.im^2+3 ≤ ((U^20:ℕ):ℤ) := by
-  have q : w.b.q ≤ U := s.2.1
-  have add : 1 + 2*Real.sqrt w.b.q ≤ 2* max 1 (2*Real.sqrt w.b.q) := by mist only
-  spade [s,add,q,small,w.b.size_real α,w.b.re_le α,w.b.im_le α]
+  have one : (1:ℝ) ≤ U := by exact_mod_cast (show 1 ≤ 100 by decide).trans s.1
+  have q : (w.b.q:ℝ) ≤ U := by exact_mod_cast s.2.1
+  have size : ‖w.b.cast α‖^2 ≤ U := by rw [← w.b.size_real]; exact_mod_cast small
+  have root : (1 + 2*Real.sqrt w.b.q)^2 ≤ 9*U := by
+    linarith [Real.sq_sqrt (Nat.cast_nonneg (α:=ℝ) w.b.q),sq_nonneg (Real.sqrt w.b.q - 1)]
+  have re : (α.re:ℝ)^2 ≤ 9*U^2 := by
+    calc
+      _ = |(α.re:ℝ)|^2 := (sq_abs _).symm
+      _ ≤ ((1 + 2*Real.sqrt w.b.q) * ‖w.b.cast α‖)^2 := by gcongr; exact w.b.re_le α
+      _ = (1 + 2*Real.sqrt w.b.q)^2 * ‖w.b.cast α‖^2 := mul_pow ..
+      _ ≤ 9*U * U := by gcongr
+      _ = 9*U^2 := by ring
+  have im : (α.im:ℝ)^2 ≤ 4*U := by
+    rw [← sq_abs]; cash only [w.b.im_le α,size,abs_nonneg (α.im:ℝ)]
+  have room : (54*U^2 + 3 : ℝ) ≤ U^20 := by
+    exact_mod_cast (show 54*U^2 + 3 ≤ U^20 by spade [s])
+  constructor
+  · have : 6*(α.re:ℝ)^2 + 3 ≤ U^20 := by linarith
+    exact_mod_cast this
+  · have : 6*(α.im:ℝ)^2 + 3 ≤ U^20 := by cash only [im,room,one]
+    exact_mod_cast this
 
 theorem effect {α : w.b.Order} (s : r.Span U) (hn : n ≤ U^2) (small : w.b.size α ≤ U) :
     Effect r.pin (w.action α) n (w.b.size α) (U^100) := by
@@ -79,7 +97,16 @@ theorem effect {α : w.b.Order} (s : r.Span U) (hn : n ≤ U^2) (small : w.b.siz
   have lim : U^20 < J.d^2 := by spade [s]
   obtain ⟨re,im⟩ := w.re_im s small
   exact (effect_id r.pin).combine (w.frost.effect s hn) re im lim lim a h
-    (by dsimp; spade [s,hn,small])
+    (by
+      dsimp
+      have hq : r.q.val ≤ U := s.2.1
+      calc
+        _ ≤ U^2 * (U^20*1 + (U^20*U + U^60) + (U + U)) + (U^20*1 + (U^20*U + U^60)) +
+            U^2 * (U^20*1 + (U^20*U + U^60)) := by gcongr
+        _ ≤ U^100 := by
+          ring_nf
+          linarith only [s.reach 99 3, s.reach 99 20, s.reach 99 21, s.reach 99 22,
+            s.reach 99 23, s.reach 99 60, s.reach 99 62, s.absorb 99, Nat.zero_le (U^99)])
 
 end Winter
 end Rain

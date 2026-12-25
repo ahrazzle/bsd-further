@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Transport
 
@@ -10,7 +11,6 @@ variable {F : Type*} [Field F] {E : WeierstrassCurve F}
 
 variable {P Q : Pt E}
 
-
 open Pt
 
 structure Hinge (E : WeierstrassCurve F) : Prop where
@@ -18,14 +18,14 @@ structure Hinge (E : WeierstrassCurve F) : Prop where
   a₄ : E.a₄ = 0
   a₆ : E.a₆ = 0
 
-def Root (E : WeierstrassCurve F) (α : F) : Prop := α^2 + E.a₁*α - E.a₂ = 0
+def Root (E : WeierstrassCurve F) (α : F) : Prop := α ^ 2 + E.a₁ * α - E.a₂ = 0
 
 namespace Hinge
 variable {x y α : F}
 
 def ray (P : Pt E) : F := P.y / P.x
-def dial (α : F) (P : Pt E) : F := P.x / (P.y - α*P.x)
-def char (α : F) (P : Pt E) : F := 1 + (2*α+E.a₁)*dial α P
+def dial (α : F) (P : Pt E) : F := P.x / (P.y - α * P.x)
+def char (α : F) (P : Pt E) : F := 1 + (2 * α + E.a₁) * dial α P
 
 @[simp] lemma dial_zero (α : F) : dial α (0 : Pt E) = 0 := by simp [dial]
 @[simp] lemma char_zero (α : F) : char α (0 : Pt E) = 1 := by simp [char]

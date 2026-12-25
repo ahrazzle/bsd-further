@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Dice.Dial
@@ -6,14 +7,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Dice.Dial
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -36,15 +34,12 @@ namespace Game
 variable (a : Game k I)
 
 @[legal] theorem legal_group : Legal a.group := legal_all _
-@[legal] theorem legal_p : Legal a.p := legal_all _
 
 theorem prob (i) : 0 < a.p i ∧ a.p i ≤ 1/3 ∧ k.W.Mod (a.p i).val⁻¹ := by
   xrtrop only [(a.ok i).pos,(a.ok i).bound,(a.ok i).small]
 
 /-- Offset domain. -/
 abbrev O (i) := (a.off i).D
-
-@[legal] theorem legal_O : Legal a.O := legal_all _
 
 /-- Offset expectation. -/
 abbrev mean (i) := (a.off i).avg

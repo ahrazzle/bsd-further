@@ -1,4 +1,4 @@
-
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Aero.Convoy
 
@@ -12,7 +12,8 @@ sector trial.
 -/
 
 public section
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.ScoreSector OAI.NumberTheory.ExtendedRiemannHypothesis
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits
+  OAI.NumberTheory.RankCircuits.ScoreSector OAI.NumberTheory.ExtendedRiemannHypothesis
 
 variable {S K X : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
 
@@ -44,7 +45,6 @@ lemma sector_le_of_finite_pull (p : Price W v) {L : Layout S X}
       (EReal.coe_nonneg.mpr (inv_nonneg.mpr t.cast_len_pos.le))
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price
-
 
 namespace OAI.NumberTheory.RankCircuits.Aero
 open Bose

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Song
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Press.Song
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Press
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow
-set_option synthInstance.maxSize 4096
 
 namespace Song
 variable {z : Input} (ω : Oracle.Eye) {x : Bed z} {v : Mode z} {t u : Song x v}

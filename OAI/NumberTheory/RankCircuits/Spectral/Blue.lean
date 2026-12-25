@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Basic
@@ -60,7 +61,7 @@ private lemma zeta_drop : E.Clear ((J.k : ℝ)^64) (E.T.zeta (x + J.b)) :=
 lemma drop_clear : E.Clear ((J.k : ℝ)^100) (J.incl (J.drop x)) :=
   J.clear_drop x (J.zeta_drop x)
 
-lemma drop_test [PlaceAPI] {p : Nat.Primes} (hp : J.Test p) (v : FinEmb J.K p) :
+lemma drop_test {p : Nat.Primes} (hp : J.Test p) (v : FinEmb J.K p) :
     ‖v (J.drop x)‖ = 1 :=
   J.drop_unit x (J.zeta_drop x) hp v
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Hasse
 
@@ -54,17 +55,19 @@ lemma integral_poly {A : (RF p)[X]} (e : A.map (frobenius _ p.val) = A) :
   rw [map_intCast] at hc
   exact ⟨z,hc⟩
 
-theorem rep_int (r m : ℤ) :
-    let d := (r^2 + E.tr p*r*m + p.val*m^2).toNat
-    ∃ A B : ℤ[X], A.natDegree ≤ d ∧ B.natDegree ≤ d ∧
-      h.fiber.Represents (fun P => r • P + m • h.frob P)
-        (A.map (Int.castRingHom _)) (B.map (Int.castRingHom _)) d := by
-  obtain ⟨-,A,B,d,e,q⟩ := h.degree r m
-  obtain ⟨a,b⟩ := h.represents_fixed q (by simp)
-  obtain ⟨L,hl,dl⟩ := integral_poly a
-  obtain ⟨M,hm,dm⟩ := integral_poly b
-  rw [e,Int.toNat_natCast]
-  exact ⟨L,M,dl.trans_le q.num.le,dm.trans_le q.den.le, by rwa [hl,hm]⟩
+theorem rep_int (r m : ℤ)
+    : let d := (r ^ 2 + E.tr p * r * m + p.val * m ^ 2).toNat
+      ∃ A B : ℤ[X],
+        A.natDegree ≤ d ∧ B.natDegree ≤ d
+          ∧ h.fiber.Represents
+            (fun P => r • P + m • h.frob P)
+            (A.map (Int.castRingHom _)) (B.map (Int.castRingHom _)) d := by
+  obtain ⟨-, A, B, d, e, q⟩ := h.degree r m
+  obtain ⟨a, b⟩ := h.represents_fixed q (by simp)
+  obtain ⟨L, hl, dl⟩ := integral_poly a
+  obtain ⟨M, hm, dm⟩ := integral_poly b
+  rw [e, Int.toNat_natCast]
+  exact ⟨L, M, dl.trans_le q.num.le, dm.trans_le q.den.le, by rwa [hl, hm]⟩
 
 end Model.Good
 

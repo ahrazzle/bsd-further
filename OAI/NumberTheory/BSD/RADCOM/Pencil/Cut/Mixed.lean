@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
@@ -51,16 +53,15 @@ end Row
 section Amplify
 
 /-- A shifted stable cut containing the two images. -/
-private structure Wide (F : Pen T C) (d : HMat ℕ) (s t : T.A)
-    (X : HMat ℕ → C.Cut) : Prop where
+private structure Wide (F : Pen T C) (d : HMat ℕ) (s t : T.A) (X : HMat ℕ → C.Cut) : Prop where
   on_ : d.On F.supp
   step : d.Step
   pen : T.Pencil d s t
-  le {u : HMat ℕ} : u ∈ F.dom → X u ≤ (F.obj (u+d)).full
-  left {u : HMat ℕ} : u ∈ F.dom → (F.map u (u+d) s).im ≤ X u
-  right {u : HMat ℕ} : u ∈ F.dom → (F.map u (u+d) t).im ≤ X u
-  action {u v : HMat ℕ} {w} : u ∈ F.dom → v ∈ F.dom → w ∈ T.H (v-u) →
-    (F.map (u+d) (v+d) w).map (X u) ≤ X v
+  le {u : HMat ℕ} : u ∈ F.dom → X u ≤ (F.obj (u + d)).full
+  left {u : HMat ℕ} : u ∈ F.dom → (F.map u (u + d) s).im ≤ X u
+  right {u : HMat ℕ} : u ∈ F.dom → (F.map u (u + d) t).im ≤ X u
+  action {u v : HMat ℕ} {w}
+    : u ∈ F.dom → v ∈ F.dom → w ∈ T.H (v - u) → (F.map (u + d) (v + d) w).map (X u) ≤ X v
 
 variable {X : HMat ℕ → C.Cut}
 
@@ -128,25 +129,14 @@ private lemma Wide.diff_mono [T.Laws] [Steps]
     (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ (X u) - ℓ.obj (F.obj u)) F.dom := by
   intro u hu v hv huv
-  have bound (n : ℕ) :
-      2 ^ n * ((ℓ (X u) - ℓ.obj (F.obj u)) - (ℓ (X v) - ℓ.obj (F.obj v))) ≤
-        ℓ.obj (F.obj v) - ℓ.obj (F.obj u) := by
-    induction n generalizing d s t X with
-    | zero =>
-      have hx : ℓ (X u) ≤ ℓ (X v) := h.mono hf hl hu hv huv
-      rw [pow_zero, one_mul]
-      linarith only [hx]
-    | succ n ih =>
-      obtain ⟨Y, hy, hy'⟩ := h.double hf hl
-      refine le_trans (le_of_eq ?_) (ih hy)
-      rw [pow_succ, mul_assoc]
-      congr 1
-      linarith only [hy' u hu, hy' v hv]
-  by_contra! hh
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt
-    ((ℓ.obj (F.obj v) - ℓ.obj (F.obj u)) /
-      ((ℓ (X u) - ℓ.obj (F.obj u)) - (ℓ (X v) - ℓ.obj (F.obj v)))) one_lt_two
-  exact (bound n).not_gt ((div_lt_iff₀ (sub_pos.mpr hh)).mp hn)
+  suffices ℓ (X u) - ℓ (X v) ≤ ℓ.obj (F.obj u) - ℓ.obj (F.obj v) by linarith only [this]
+  refine le_of_double (P := fun Y => ∃ d s t, Wide F d s t Y)
+    (f := fun Y => ℓ (Y u) - ℓ (Y v)) (B := 0) ?_ ?_ ⟨d, s, t, h⟩
+  · rintro Y ⟨_, _, _, w⟩
+    exact sub_nonpos.mpr (w.mono hf hl hu hv huv)
+  · rintro Y ⟨_, _, _, w⟩
+    obtain ⟨Z, hZ, e⟩ := w.double hf hl
+    exact ⟨Z, ⟨_, _, _, hZ⟩, by linarith only [e u hu, e v hv]⟩
 
 end Amplify
 
@@ -187,13 +177,12 @@ lemma Stable.twice_le [T.Laws] {X : HMat ℕ → C.Cut}
 
 namespace HomOn
 
-variable [T.Laws] {G : Pen T C} {a : HMat ℕ → C.Arr}
-  (ha : F.HomOn G a F.dom)
-  (hD : F.dom = G.dom) (hs : F.supp = G.supp)
-  (hf : F.Ex) (hg : G.Lex)
-  (hl : F.IsLocal ℓ) (hm : G.IsLocal ℓ)
+variable
+  [T.Laws]
+  {G : Pen T C} {a : HMat ℕ → C.Arr}
+  (ha : F.HomOn G a F.dom) (hD : F.dom = G.dom) (hs : F.supp = G.supp)
+  (hf : F.Ex) (hg : G.Lex) (hl : F.IsLocal ℓ) (hm : G.IsLocal ℓ)
 include ha hD hs hf hg hl hm
-
 
 variable [Steps] [C.Reg] {v : HMat ℕ}
 
@@ -202,32 +191,21 @@ lemma image_diff_le
     (hon : d.On F.supp) (hd : d.Step) :
     ℓ.arr (a (u+d)) - ℓ.obj (G.obj u) ≤ ℓ.arr (a (v+d)) - ℓ.arr (a v) := by
   have ha' : F.HomOn G a G.dom := hD ▸ ha
-  let Q (d : HMat ℕ) :=
-    (ℓ.arr (a (u+d)) - ℓ.obj (G.obj u)) - (ℓ.arr (a (v+d)) - ℓ.arr (a v))
-  have bound (n : ℕ) : 2 ^ n * Q d ≤ ℓ.arr (a v) - ℓ.obj (G.obj u) := by
-    induction n generalizing d with
-    | zero =>
-      have hI : ℓ.arr (a (u+d)) ≤ ℓ.arr (a (v+d)) :=
-        ha'.stable_im.rank_mono hg.toSeparated hm
-          (hD.subset (hf.add_step hu hon hd)) (hD.subset (hf.add_step hv hon hd))
-          (add_le_add huv le_rfl)
-      rw [pow_zero, one_mul]
-      unfold Q
-      linarith only [hI]
-    | succ n ih =>
-      rw [pow_succ, mul_assoc]
-      refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-        (ih (hon.add hon) (by simpa only [two_smul] using hd.nsmul 2))
-      have h₁ : 2 * ℓ.arr (a (u+d)) ≤ ℓ.arr (a (u+d+d)) + ℓ.obj (G.obj u) :=
-        ha'.stable_im.twice_le hg hm (hD.subset hu) (hs ▸ hon) hd
-      have h₂ := ha.image_concave hf hg.toSeparated hD.subset hl hv hon hd
-      unfold Q
-      rw [← add_assoc, ← add_assoc]
-      linarith only [h₁,h₂]
-  by_contra! hh
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt
-    ((ℓ.arr (a v) - ℓ.obj (G.obj u)) / Q d) one_lt_two
-  exact (bound n).not_gt ((div_lt_iff₀ (sub_pos.mpr hh)).mp hn)
+  suffices ℓ.arr (a (u + d)) - ℓ.arr (a (v + d)) ≤ ℓ.obj (G.obj u) - ℓ.arr (a v) by
+    linarith only [this]
+  refine le_of_double (P := fun d : HMat ℕ => d.On F.supp ∧ d.Step)
+    (f := fun d => ℓ.arr (a (u + d)) - ℓ.arr (a (v + d))) (B := 0) ?_ ?_ ⟨hon, hd⟩
+  · rintro d ⟨on_, step⟩
+    exact sub_nonpos.mpr (ha'.stable_im.rank_mono hg.toSeparated hm
+      (hD.subset (hf.add_step hu on_ step)) (hD.subset (hf.add_step hv on_ step))
+      (add_le_add huv le_rfl))
+  · rintro d ⟨on_, step⟩
+    refine ⟨d + d, ⟨on_.add on_, by simpa only [two_smul] using step.nsmul 2⟩, ?_⟩
+    have h₁ : 2 * ℓ.arr (a (u + d)) ≤ ℓ.arr (a (u + d + d)) + ℓ.obj (G.obj u) :=
+      ha'.stable_im.twice_le hg hm (hD.subset hu) (hs ▸ on_) step
+    have h₂ := ha.image_concave hf hg.toSeparated hD.subset hl hv on_ step
+    rw [← add_assoc, ← add_assoc]
+    linarith only [h₁, h₂]
 
 /-- Defect estimate for kernels of natural transformations. We control the second
 difference in a step direction by the increase in the source's first difference

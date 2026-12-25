@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Shade
@@ -50,7 +51,7 @@ lemma ray_change (x : ℝ) (f : 𝕜 → ℂ) :
   field_simp
 
 /-- The shared Abel weight in the noncentral parameter. -/
-def braid (h : Knob) (t : ℝ) : ℂ := (h.curve t : ℂ) * Real.exp (-(t/2))
+def braid (h : Knob) (t : ℝ) : ℂ := (h.curve t : ℂ) * Real.exp (-(t / 2))
 
 namespace Shade
 
@@ -121,9 +122,9 @@ lemma show_fixed {f : GL2 𝕜 → ℂ} (c : ℂ)
 end Shade
 
 def Shifted (h' h : Knob) (x : ℝ) : Prop :=
-  ∀ t, h'.curve t = (h.curve (t+x) + h.curve (t-x)) / 2
+  ∀ t, h'.curve t = (h.curve (t + x) + h.curve (t - x)) / 2
 
-def fee (x : ℝ) : ℂ := Real.exp (-(x/2))
+def fee (x : ℝ) : ℂ := Real.exp (-(x / 2))
 
 lemma fee_zero : fee 0 = 1 := by simp [fee]
 

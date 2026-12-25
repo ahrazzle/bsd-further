@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Basic
@@ -16,8 +17,8 @@ variable {F : ℝ → C.Cut} {a b : ℝ}
 namespace Sheet.NFlag
 
 theorem Simple.ladder (hx : x.Simple) (h : x.host = X) : Ladder X.full x.cut where
-  step := Stepped.of_anti hx.step.anti hx.step.finite hx.step.left
-  anti := hx.step.anti
+  step := Stepped.of_anti x.anti (simple_iff_finite.mp hx) hx.cut_left
+  anti := x.anti
   full := by
     obtain ⟨a,b,cap⟩ := hx.inCap
     subst X
@@ -57,18 +58,29 @@ end Sheet.NFlag
 
 namespace C14.Ladder
 
-omit [C.Length] [C.Complete] in
-theorem isStep (f : Ladder X.full F) : NFlag.Step X F where
-  le := f.le
-  anti := f.anti
-  left := f.step.left
-  top := f.full.exists
-  bot := f.nil.exists
-  finite := f.step.finite
+/-- The flag built from a ladder below `X.full` has the ladder as its levels.
+The levels can be assembled into a flag because a ladder is antitone, locally
+constant from the left, equal to `X.full` far to the left and `⊥` far to the right. -/
+theorem cut_flag (f : Ladder X.full F) : (X.flag F).cut = F := by
+  let g : ℝ → NC X := fun t => ⟨F t, f.le t⟩
+  have hg : IsFil g := by
+    obtain ⟨a, ha⟩ := eventually_atBot.mp f.full
+    obtain ⟨b, hb⟩ := eventually_atTop.mp f.nil
+    apply isFil_bounded (X := OAI.NumberTheory.ShaFiniteness.F (NC X)) g f.anti _ a b
+    · exact fun t ht => NC.ext (ha t ht)
+    · exact fun t ht => NC.ext (hb t ht.le)
+    · intro t
+      exact continuousWithinAt_const.congr_of_eventuallyEq
+        ((f.step.left t).mono fun s hs => NC.ext hs) rfl
+  apply NFlag.cut_flag
+  refine ⟨⟨X, assemble _ g⟩, rfl, ?_⟩
+  ext1 t
+  flag_at X
+  rw [cut_assemble hg]
 
-theorem cut_flag (f : Ladder X.full F) : (X.flag F).cut = F := f.isStep.cut_flag
-
-theorem simple (f : Ladder X.full F) : (X.flag F).Simple := f.isStep.simple
+theorem simple (f : Ladder X.full F) : (X.flag F).Simple := by
+  rw [NFlag.simple_iff_finite, f.cut_flag]
+  exact f.step.finite
 
 theorem pay_len (f : Ladder X.full F) :
     pay (fun t => len (F t)) = X.rk * (X.flag F).mean := by

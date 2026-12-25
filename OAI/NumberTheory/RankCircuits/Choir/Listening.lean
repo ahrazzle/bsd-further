@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Carillon.Tap
@@ -18,15 +19,13 @@ public import OAI.NumberTheory.RankCircuits.Keelson.Luff
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-set_option synthInstance.maxSize 4096
 open Square Igneous NSA
-variable [PlaceAPI] [SQ.Passage]
 
 open Tunnel
 variable [Rails]
 open Igneous.Freeze
 
-variable (z : Archive) [z.Ukulele] [z.RichHarp] [z.Printer] [z.Airtime] [z.Weld] [z.Lacquer]
+variable (z : Archive) [z.Ukulele] [z.Printer] [z.Airtime] [z.Weld] [z.Lacquer]
 
 /-- Delivery from activation hypotheses. -/
 theorem listen [VF.Producer]

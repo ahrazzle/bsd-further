@@ -31,7 +31,6 @@ lemma add (hs : L.LE v s a) (ht : L.LE v t a) : L.LE v (s+t) (archLoss r 2 * a) 
 lemma smul (hs : L.LE v s a) {c : KB} (h : v.abs c ≤ b) : L.LE v (c • s) (b*a) :=
   fun x => by rw [size_smul]; exact mul_le_mul h (hs x) (L.size_nonneg ..) ((v.abs.nonneg _).trans h)
 
-
 lemma sum {ι : Type*} {s : Finset ι} {f : ι → X.Fn}
     (ha : 0 ≤ a) (h : ∀ i ∈ s, L.LE v (f i) a) :
     L.LE v (∑ i ∈ s, f i) (archLoss r s.card * a) :=
@@ -50,19 +49,6 @@ variable {p : Nat.Primes} {v : Abs (some p)}
 
 end LE
 
-namespace Small
-variable {p : Nat.Primes} {v : Abs (some p)}
-
-lemma mem (hs : L.Small v s) : s ∈ L.sects := hs.1
-lemma le (hs : L.Small v s) : L.LE v s 1 := hs.2
-
-lemma one : (0 : Line X).Small v 1 := ⟨one_mem, .one⟩
-
-lemma mul (hs : L.Small v s) (ht : M.Small v t) : (L+M).Small v (s*t) :=
-  ⟨mul_mem hs.mem ht.mem, by simpa using hs.le.mul ht.le⟩
-
-end Small
-
 namespace Nice
 
 lemma small (hs : L.Nice s a) {p} (v : Abs (some p)) : L.Small v s :=
@@ -73,7 +59,6 @@ lemma mono (hs : L.Nice s a) (h : a ≤ b) : L.Nice s b :=
 
 lemma zero : L.Nice 0 a :=
   ⟨L.sects.zero_mem, fun _ => .zero (archLoss_nonneg _ (Real.exp_pos _).le)⟩
-
 
 lemma neg (hs : L.Nice s a) : L.Nice (-s) a :=
   ⟨L.sects.neg_mem hs.mem, fun v => (hs.le v).neg⟩
@@ -95,17 +80,12 @@ lemma sum {ι : Type*} {s : Finset ι} {f : ι → X.Fn}
   rw [add_comm, Real.exp_add, ← archLoss_mul]
   exact archLoss_mono _ (mul_le_mul_of_nonneg_right hb (Real.exp_pos _).le)
 
-
-
 lemma smul (hs : L.Nice s a) {c : KB}
     (h : ∀ {r} (v : Abs r), v.abs c ≤ archLoss r (Real.exp b)) :
     L.Nice (c • s) (a+b) := by
   refine ⟨L.sects.smul_of_tower_mem _ hs.mem, fun v => ?_⟩
   rw [add_comm, Real.exp_add, archLoss_mul]
   exact (hs.le v).smul (h v)
-
-lemma one : (0 : Line X).Nice 1 0 :=
-  ⟨one_mem, fun _ => by rw [Real.exp_zero, archLoss_one]; exact .one⟩
 
 lemma mul (hs : L.Nice s a) (ht : M.Nice t b) :
     (L+M).Nice (s*t) (a+b) :=
@@ -125,8 +105,6 @@ variable (E : Curve) {A B : HMat ℕ}
 
 lemma wLine_add (h : B.Standard True color) :
     E.wLine (A+B) = E.wLine A + E.wLine B := width_add _ _ h
-
-
 
 lemma wLine_sub (h : B.Standard True color) :
     E.wLine (A-B) = E.wLine A - E.wLine B := width_sub _ _ h
@@ -154,7 +132,6 @@ lemma eventually_dLine_sub (h : B.Allowed) :
 
 end Curve
 
-
 namespace LitMult
 
 variable {E : Curve} {A B : HMat ℕ} {s t : LitMult E} {a b : ℝ}
@@ -181,7 +158,6 @@ lemma zero (h : A.Allowed) : Good A (0 : LitMult E) a where
   over := ⟨⊥, .of_forall fun _ => .zero⟩
   bound := ⟨1, one_pos, .of_forall fun _ _ _ =>
     .zero (mul_nonneg (kCost_nonneg ..) (archLoss_nonneg _ (Real.exp_pos _).le))⟩
-
 
 lemma neg (hs : Good A s a) : Good A (-s) a where
   allowed := hs.allowed
@@ -268,7 +244,6 @@ lemma allowed (hs : Adm A s) : A.Allowed :=
 lemma mem (hs : Adm A s) :
     ∀ᶠ D in divFilter, s D ∈ (E.dLine D A).sects :=
   hs.elim fun _ h => h.mem
-
 
 lemma congr (hs : Adm A s) (e : s =ᶠ[divFilter] t) : Adm A t :=
   hs.imp fun _ h => h.congr e

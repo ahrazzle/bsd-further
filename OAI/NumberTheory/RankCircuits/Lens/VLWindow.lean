@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {g G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} [H.Rolls]
 variable {X : C.Obj} {Y : H.Obj} {B : G.R} {R : X.Sub → Y.Sub}
@@ -28,14 +27,6 @@ structure VLWindow (s : Slot) (E : RadialView Y) (Q : Y.Sub) (lo hi : G.R) : Pro
 namespace VLWindow
 
 variable {Q : Y.Sub} {lo hi : G.R}
-
-theorem weaken (w : VLWindow s E Q lo hi)
-    (s₀ : s.InRange G) {lo' hi'} (l : lo' ≤ lo) (h : hi ≤ hi') :
-    VLWindow s E Q lo' hi' where
-  stable := w.stable
-  lower ax xb := (w.lower ax xb).trans (Y.rollIm_anti (mul_le_mul_of_nonneg_right l (by rtrop)))
-  upper ax xb := le_trans
-    (Hom.image_mono _ (Y.rollIm_anti (mul_le_mul_of_nonneg_right h (by rtrop)))) (w.upper ax xb)
 
 theorem upper_all (w : VLWindow s E Q lo hi) (hot : E.On s.a s.b) :
     Y.rollIm (hi * G.res s.a⁻¹) ≤ Q := by

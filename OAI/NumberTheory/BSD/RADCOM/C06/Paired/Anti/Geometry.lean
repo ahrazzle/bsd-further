@@ -162,19 +162,22 @@ end Seat
 
 namespace Leg
 
-variable {T : Tower} {W : Coh} [W.Coords] [EvalTheory]
-  {P : GoodSet} [W.RRegular P] {v : VMark T .M W P} {m : Matchup T W Site}
-  {L : Leg v p m} {K : ℝ} {u c : HMat ℕ}
+variable
+  {T : Tower} {W : Coh} [W.Coords] [EvalTheory]
+  {P : GoodSet} [W.RRegular P]
+  {v : VMark T .M W P} {m : Matchup T W Site} {L : Leg v p m} {K : ℝ} {u c : HMat ℕ}
 
 variable (L) in
-@[expose] def floor := L.k.c • L.seat.Z 40
+@[expose]
+def floor := L.k.c • L.seat.Z 40
 
 structure Zside (L : Leg v p m) (c : HMat ℕ) : Prop where
   width : c.Width (zAxes p)
   le : L.floor ≤ c
 
 variable (L) in
-@[expose] def step := (3 * L.k.c) • (L.seat.row L.q).sq
+@[expose]
+def step := (3 * L.k.c) • (L.seat.row L.q).sq
 
 lemma short_eq (L : Leg v p m) : L.short = L.target - L.step := by
   rw [short, target, step, Seat.row_sq, Seat.short, smul_sub, smul_smul, mul_comm _ 3]

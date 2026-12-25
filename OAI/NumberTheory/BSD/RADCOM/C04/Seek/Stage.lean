@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Found
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Moments
@@ -84,12 +85,10 @@ def shape (c : Cluster E g) (r : ℝ) : Sim E g where
   c i := (v s.n s.j i.succ)⁻¹
 
 /-- Small simplex flag. -/
-def small (c : Cluster E g) (r : ℝ) : s.A.X :=
-  s.S.sim (s.shape c r)
+def small (c : Cluster E g) (r : ℝ) : s.A.X := s.S.sim (s.shape c r)
 
 /-- Regular card, by bin and grid point number. -/
-def card (c : Cluster E g) (b t : ℕ) : s.A.X :=
-  s.small c (off g s.n b t)
+def card (c : Cluster E g) (b t : ℕ) : s.A.X := s.small c (off g s.n b t)
 
 /-- The pool of card flags. -/
 def pool (deck : Finset (Cluster E g)) : Finset s.A.X := by
@@ -112,20 +111,16 @@ abbrev hcut (f : s.A.X) (t : ℝ) : s.B.L :=
 /-- Prediction of test f at hits of small simplex a. -/
 def pred (f a : s.A.X) : ℝ := pair f a / s.m
 
-def hit (z : ℝ) (a : s.A.X) : s.B.L :=
-  cut (s.G a) (s.σ * tz g s.n z)
+def hit (z : ℝ) (a : s.A.X) : s.B.L := cut (s.G a) (s.σ * tz g s.n z)
 
 /-- Join of all hits. -/
-def peak (deck : Finset (Cluster E g)) (z : ℝ) : s.B.L :=
-  (s.pool deck).sup (s.hit z)
+def peak (deck : Finset (Cluster E g)) (z : ℝ) : s.B.L := (s.pool deck).sup (s.hit z)
 
 /-- Bin price, defined using a dummy group. -/
-def price (z : ℝ) : ℝ :=
-  len (⨆ t : Fin (grids g s.n), s.hit z (s.card ⟨0, 0⟩ 0 t))
+def price (z : ℝ) : ℝ := len (⨆ t : Fin (grids g s.n), s.hit z (s.card ⟨0, 0⟩ 0 t))
 
 /-- Deck weight (using zero-strike price). -/
-def weight (todo : Finset (Axis g)) : ℝ :=
-  s.n * s.price 0 * ∏ i ∈ todo, K s.n s.j i
+def weight (todo : Finset (Axis g)) : ℝ := s.n * s.price 0 * ∏ i ∈ todo, K s.n s.j i
 
 /-- Condition on a deck. -/
 structure Usable (todo : Finset (Axis g)) (deck : Finset (Cluster E g)) : Prop where
@@ -142,44 +137,48 @@ structure Sound (p : s.Panel) : Prop extends s.Usable p.todo p.deck where
   cap : InCap 0 1 p.test
   split : Split p.test
 
-/-- A sufficient amount of comparisons can be made on the given flag.
-The target of comparison may vary with the place. -/
+/--
+A sufficient amount of comparisons can be made on the given flag.
+The target of comparison may vary with the place.
+-/
 def Sends (M fee : ℝ) (f : s.A.X) (target : Set s.A.X) : Prop :=
-  ∃ (places : Finset (OAI.NumberTheory.RankCircuits.FinPlace s.field)) (α : OAI.NumberTheory.RankCircuits.FinPlace s.field → ℝ),
-    fee * M ≤ ∑ v ∈ places, placeWeight s.field v * α v ∧
-    ∀ v ∈ places, 0 < α v ∧ ∃ f' ∈ target, Close s.A v f f' (α v) (s.q ^ 3)
+  ∃ (places : Finset (OAI.NumberTheory.RankCircuits.FinPlace s.field))
+      (α : OAI.NumberTheory.RankCircuits.FinPlace s.field → ℝ),
+    fee * M ≤ ∑ v ∈ places, placeWeight s.field v * α v
+      ∧ ∀ v ∈ places, 0 < α v ∧ ∃ f' ∈ target, Close s.A v f f' (α v) (s.q ^ 3)
 
 /-- Relative to M, lift levels are cheap. -/
-def Cheap (M : ℝ) (f : s.A.X) : Prop :=
-  ∀ t, s.B.ht (cut (s.G f) t) ≤ ↑(s.q ^ 3 * M * s.Λ : ℝ)
+def Cheap (M : ℝ) (f : s.A.X) : Prop := ∀ t, s.B.ht (cut (s.G f) t) ≤ ↑(s.q ^ 3 * M * s.Λ : ℝ)
 
-/-- Advance one step from panel p to panel r, using auxiliary flag y.
-Parameter β for the current axis i. -/
+/--
+Advance one step from panel p to panel r, using auxiliary flag y.
+Parameter β for the current axis i.
+-/
 structure Edge (p r : s.Panel) (i : Axis g) (β M : ℝ) (y : s.A.X) : Prop where
   mem : i ∈ p.todo
   erase : p.todo.erase i = r.todo
   pos : 0 < M
   new_cost : ∀ a ∈ s.pool r.deck, s.A.h a ≤ ↑(s.m * M * (1 + slack s.n) : ℝ)
   old : ∀ a ∈ s.pool p.deck, s.Cheap M a
-  cover : ∀ a ∈ s.pool p.deck,
-    s.Sends M ((1 - 4 / s.n) * v s.n s.j i) a (s.extra r.deck)
+  cover : ∀ a ∈ s.pool p.deck, s.Sends M ((1 - 4 / s.n) * v s.n s.j i) a (s.extra r.deck)
   test : s.Cheap M p.test
   carry : s.Sends M β⁻¹ p.test {f | InCap 0 1 f ∧ r.test ≤ f}
   aux : s.Cheap M y
   aux_cap : InCap 0 1 y
   aux_zero : ∀ a ∈ s.pool r.deck, s.pred y a = 0
-  aux_send : s.Sends M (1 - slack s.n) y
-    {f | InCap 0 1 f ∧ ∀ a ∈ s.pool r.deck, 1 - slack s.n ≤ s.pred f a}
+  aux_send
+    : s.Sends M (1 - slack s.n) y
+      {f | InCap 0 1 f ∧ ∀ a ∈ s.pool r.deck, 1 - slack s.n ≤ s.pred f a}
 
 /-- A route, certifying bounds on integrated peak gap. -/
 inductive Route (β : Axis g → ℝ) : s.Panel → Prop where
-  | finish {p} (good : s.Sound p) (done : p.todo = ∅)
-      (pred : ∀ a ∈ s.pool p.deck, 1 - slack s.n ≤ s.pred p.test a) :
-      Route β p
-  | step {p r} {i : Axis g} {M y}
-      (good : s.Sound p) (edge : s.Edge p r i (β i) M y)
-      (next : Route β r) :
-      Route β p
+  | finish
+    {p} (good : s.Sound p) (done : p.todo = ∅)
+    (pred : ∀ a ∈ s.pool p.deck, 1 - slack s.n ≤ s.pred p.test a)
+    : Route β p
+  | step
+    {p r} {i : Axis g} {M y} (good : s.Sound p) (edge : s.Edge p r i (β i) M y) (next : Route β r)
+    : Route β p
 
 /-- Integrated normalized peak gap. -/
 def watch (p : s.Panel) (z u : ℝ) : ℝ :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Branches
 /- Following Taylor–Wiles et al. -/
@@ -6,8 +7,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto Auto.GL2
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-!
 ## Rectangle reads
@@ -32,21 +31,23 @@ variable {J : AddSubgroup W} {D : W → Gq q → Gq q → A}
 variable (h : Rectangle J D) {v w : W}
 include h
 
-lemma zero (x y) : D 0 x y = 0 :=
-  by simpa using (h.add J.zero_mem J.zero_mem x y).symm
+/-- Evaluation at fixed endpoints is additive on the graph subgroup. -/
+private def atPair (x y : Gq q) : J →+ A :=
+  AddMonoidHom.mk' (fun w : J => D w x y) fun v w => h.add v.property w.property x y
 
-lemma neg (hw : w ∈ J) (x y) : D (-w) x y = -D w x y := by
-  rw [eq_neg_iff_add_eq_zero, ← h.add (J.neg_mem hw) hw, neg_add_cancel, h.zero]
+lemma zero (x y) : D 0 x y = 0 :=
+  map_zero (h.atPair x y)
+
+lemma neg (hw : w ∈ J) (x y) : D (-w) x y = -D w x y :=
+  map_neg (h.atPair x y) ⟨w, hw⟩
 
 lemma sub (hv : v ∈ J) (hw : w ∈ J) (x y) :
-    D (v-w) x y = D v x y - D w x y := by
-  rw [sub_eq_add_neg, h.add hv (J.neg_mem hw), h.neg hw, ← sub_eq_add_neg]
+    D (v - w) x y = D v x y - D w x y :=
+  map_sub (h.atPair x y) ⟨v, hv⟩ ⟨w, hw⟩
 
 lemma nsmul (hw : w ∈ J) (n : ℕ) (x y) :
-    D (n • w) x y = n • D w x y := by
-  induction n with
-  | zero => rw [zero_smul, zero_smul, h.zero]
-  | succ n ih => rw [succ_nsmul, h.add (J.nsmul_mem hw _) hw, ih, ← succ_nsmul]
+    D (n • w) x y = n • D w x y :=
+  map_nsmul (h.atPair x y) n ⟨w, hw⟩
 
 lemma rewrite_edge (hw : w ∈ J) {x y x' y'}
     (hx : Agree x x') (hy : Agree y y') :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Tight box transport via Binned recodings.
 public import OAI.NumberTheory.RankCircuits.Tunnel.Printer
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Reprise
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 open Igneous NSA Harp Square Hearth
 
@@ -116,9 +116,9 @@ private theorem cost_route (h : Match D g i) (d : Tag) (X) :
   unfold dense at j t p
   cases d using Tag.cases
   · simp [Loss.zero_apply]
-  · simp only [Tag.rename_burn,cost,dense,Tag.score_burn,band_scale,Loss.smul_apply,
+  · simp only [Tag.rename_burn,cost_eq,dense,Tag.score_burn,band_scale,Loss.smul_apply,
       Fuel.fire,band_total_apply,Fuel.total_rename,ign,band_add,Loss.add_apply,j,p]
-  simp only [Tag.rename_pulse,cost,dense,Tag.score_pulse,flash,axial,
+  simp only [Tag.rename_pulse,cost_eq,dense,Tag.score_pulse,flash,axial,
     band_scale,Loss.smul_apply,band_add,Loss.add_apply,t,j,p]
 
 end Match

@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.LDLDet
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.FA
-open Filter
 
 variable {A A' : HMat ℕ} {s t : Finset ℕ} {v : QRow ℕ}
 
@@ -44,8 +43,7 @@ lemma density_mono : Monotone density := by
   exact HMat.detP_mono (HMat.restr_mono _ (by gcongr))
 
 /-- Span at padded width. -/
-def extent (A : HMat ℕ) (v : QRow ℕ) : ℝ :=
-  sSup {t : ℝ | 0 < density (A - t • v.sq)}
+def extent (A : HMat ℕ) (v : QRow ℕ) : ℝ := sSup {t : ℝ | 0 < density (A - t • v.sq)}
 
 lemma extent_eq (ha : A.On s) (hp : 0 < density A) (hv : v.Cols s) (hn : v ≠ 0) :
     extent A v = (HMat.diagId s + A).span s v := by
@@ -80,7 +78,6 @@ variable {P : GoodSet} {X Y Z : Width} {e f : TI}
 
 lemma Live.allowed (hx : Live X) : Allowed X := hx.rich.rat
 
-
 namespace AllowedStep
 
 lemma zero : AllowedStep P 0 := ⟨∅, .zero⟩
@@ -114,7 +111,6 @@ lemma wall (hv : v.EntriesIn qRat) (hn : v ≠ 0) (k) (hr : RatReal u) (hu : 0 �
   ⟨s, TI.legal_wall' hv hn hc k hu hr⟩
 
 end AllowedStep
-
 
 namespace Edge
 

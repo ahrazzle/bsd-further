@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Readout
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pulse
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Single
@@ -25,14 +26,16 @@ finite H exponential moments for long horizons.
 -/
 
 noncomputable section
-open OAI.NumberTheory.HeckeWeil OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.G OAI.NumberTheory.HeckeWeil.T
+open OAI.NumberTheory.HeckeWeil OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.G
+  OAI.NumberTheory.HeckeWeil.T
 open Filter MeasureTheory
 open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 open Moment Print Print.Printer C02
 
@@ -99,8 +102,8 @@ def ray : Tits (p.ride.Space p.F) where
   path t := p.z (max t 0)
   isRay := by
     intro s t hs ht
-    simpa only [max_eq_left hs,max_eq_left ht,max_self,max_eq_left zero_le_one]
-      using p.along.ray hs ht
+    simpa only [max_eq_left hs, max_eq_left ht, max_self, max_eq_left zero_le_one] using
+      p.along.ray hs ht
   nonpos := by
     intro t ht
     rw [max_eq_right ht, p.along.zero]
@@ -119,7 +122,7 @@ lemma pair : rayPair p.ray (p.pt p.x) = p.payoff + p.b * len (p.z 1) := by
   filter_upwards [eventually_ge_atTop 0] with t ht
   rw [p.ray_eq ht]
 
-def cap (L : Layout τ) (b : ℝ) := speed L b + Real.exp (2*b) * (2*b)^2
+def cap (L : Layout τ) (b : ℝ) := speed L b + Real.exp (2 * b) * (2 * b) ^ 2
 
 lemma err {H} (hH : 1 ≤ H) :
     p.desk.err p.x p.Y.o H ≤ cap p.ride.L p.b := by
@@ -180,12 +183,9 @@ lemma theta_tends : Tendsto (theta p.μ) atTop (𝓝 1) := by
   filter_upwards [eventually_gt_atTop 0] with J hJ
   simpa using p.theta_eq one_pos hJ
 
-def bias (μ : Measure ℝ) (b l m J : ℝ) :=
-  l + b - theta μ J * b - b*m / J
+def bias (μ : Measure ℝ) (b l m J : ℝ) := l + b - theta μ J * b - b * m / J
 
-variable [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [WidthAPI] [GetsAPI]
-
-def adj (J t : ℝ) := (p.ride.ticket J t).adjusted (p.rb.hand (t*J))
+def adj (J t : ℝ) := (p.ride.ticket J t).adjusted (p.rb.hand (t * J))
 
 omit [DisplAPI] in
 lemma qdiff (ht : 0 < t) (hJ : 0 < J) :
@@ -235,10 +235,10 @@ lemma short (ht : 0 < t) :
   rw [le_div_iff₀' ht,p.response_pair ht hJ]
   linarith [p.err h1,p.sq_le]
 
-def loss (b : ℝ) := Real.exp (2*b) * (2*b)^2
+def loss (b : ℝ) := Real.exp (2 * b) * (2 * b) ^ 2
 
 def upper (L : Layout τ) (b m : ℝ) (μ : Measure ℝ) (t : ℝ) :=
-  (cap L b + (2*b + loss b) * theta μ (1/t)) / t + b * m
+  (cap L b + (2 * b + loss b) * theta μ (1 / t)) / t + b * m
 
 lemma uniform (ht : 0 < t) (hJ : 0 < J) (hH : 1 ≤ t*J) :
     p.rb.response p.ride p.cal J t ≤
@@ -292,26 +292,28 @@ lemma cal_eq {c c' : Calibration} (h : c.factor = c'.factor)
 lemma len_expr {Z : Type 1} [WBT Z] [LawTheory Z] (x : Z) :
     AR.len x = -(∫ t, t ∂(displ x 0)) := by simp [displ_mean]
 
-public theorem readout [StrikeAPI] [DisplAPI.{1}]
-    [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [WidthAPI] [GetsAPI] : Readout := by
+public theorem readout
+    [StrikeAPI] [DisplAPI.{1}]
+    : Readout := by
   intro P _ _ ν R I _ τ D V tower F _ _ _ tested A E T h e z along μ len
-  obtain ⟨b,hb,v⟩ := h.valid e
-  let g (p : R.outer.Beat) : Scene (V.outer p.i p.v p.j) D :=
-    { ride := T.ride p.i p.v e
-      rb := tower p.i p.v p.j
-      F := F p
-      z := z p
-      b := b
-      nonneg := hb
-      valid := v _ _
-      along := along p
-      tested := tested p }
+  obtain ⟨b, hb, v⟩ := h.valid e
+  let g (p : R.outer.Beat) : Scene (V.outer p.i p.v p.j) D := {
+    ride := T.ride p.i p.v e
+    rb := tower p.i p.v p.j
+    F := F p
+    z := z p
+    b := b
+    nonneg := hb
+    valid := v _ _
+    along := along p
+    tested := tested p
+  }
   let a := Classical.arbitrary P
-  let q : R.outer.Beat := ⟨0,a,(R.outer.mean 0 a).nonempty.some⟩
+  let q : R.outer.Beat := ⟨0, a, (R.outer.mean 0 a).nonempty.some⟩
   let m := AR.len (z q 1)
   have m_eq p : AR.len ((g p).z 1) = m := by
     change AR.len (z p 1) = AR.len (z q 1)
-    rw [len_expr,len_expr (z q 1),μ p q]
+    rw [len_expr, len_expr (z q 1), μ p q]
 
   let L := (g q).ride.L
   have μ_eq p : (g p).μ = (g q).μ := μ p q
@@ -324,18 +326,17 @@ public theorem readout [StrikeAPI] [DisplAPI.{1}]
     · simp only [Scene.cal, m_eq, target, b_eq]
       rw [μ_eq p]
 
-  refine ⟨?_, (g q).cal, 2*cap L b + 1, ?_, ?_⟩
+  refine ⟨?_, (g q).cal, 2 * cap L b + 1, ?_, ?_⟩
   · use AR.size (z q 1) * (2*cap L b + 1) + |b*m|
     intro p
     have sz : AR.size ((g p).z 1) = AR.size (z q 1) :=
-      size_common (fun j => z j 1) (fun i j => rev_common (μ i j))
-        (fun _ => AllTight.tight _) p q
+      size_common (fun j => z j 1) (fun i j => rev_common (μ i j)) (fun _ => AllTight.tight _) p q
     have bd := (g p).bound
-    rw [sz,m_eq,L_eq p,b_eq] at bd
+    rw [sz, m_eq, L_eq p, b_eq] at bd
     exact bd
   · intro i v j
-    have rd := (g ⟨i,v,j⟩).reading T.clock
-    rw [cal,L_eq,b_eq] at rd
+    have rd := (g ⟨i, v, j⟩).reading T.clock
+    rw [cal, L_eq, b_eq] at rd
     exact rd
   · intro t
     use upper L b m (g q).μ (T.clock.T t)
@@ -343,8 +344,8 @@ public theorem readout [StrikeAPI] [DisplAPI.{1}]
     filter_upwards [(T.clock.tendsto_j.const_mul_atTop ht).eventually
       (eventually_ge_atTop 1)] with n hn
     intro i v j
-    have bd := (g ⟨i,v,j⟩).uniform ht (T.clock.j_pos n) hn
-    rw [cal,m_eq,L_eq,b_eq,μ_eq] at bd
+    have bd := (g ⟨i, v, j⟩).uniform ht (T.clock.j_pos n) hn
+    rw [cal, m_eq, L_eq, b_eq, μ_eq] at bd
     exact bd
 
 end

@@ -24,15 +24,17 @@ variable {ι κ η : Type}
 
 section Elimination
 
-/-- Closure conditions on a predicate for matrices with axes labeled in C.
-Sufficient for preservation under pseudoinverse. -/
-structure ElimClosed {C : Type}
-    (P : ∀ {ι κ : Type}, QMat ι κ → (ι → C) → (κ → C) → Prop) : Prop where
+/--
+Closure conditions on a predicate for matrices with axes labeled in C.
+Sufficient for preservation under pseudoinverse.
+-/
+structure ElimClosed {C : Type} (P : ∀ {ι κ : Type}, QMat ι κ → (ι → C) → (κ → C) → Prop)
+    : Prop where
   zero {ι κ : Type} (a : ι → C) (b : κ → C) : P 0 a b
   add {ι κ : Type} {A B : QMat ι κ} {a : ι → C} {b : κ → C} : P A a b → P B a b → P (A + B) a b
   sub {ι κ : Type} {A B : QMat ι κ} {a : ι → C} {b : κ → C} : P A a b → P B a b → P (A - B) a b
-  mul {ι κ η : Type} {A : QMat ι κ} {B : QMat κ η} {a : ι → C} {b : κ → C} {c : η → C} :
-    P A a b → P B b c → P (A * B) a c
+  mul {ι κ η : Type} {A : QMat ι κ} {B : QMat κ η} {a : ι → C} {b : κ → C} {c : η → C}
+    : P A a b → P B b c → P (A * B) a c
   adj {ι κ : Type} {A : QMat ι κ} {a : ι → C} {b : κ → C} : P A a b → P A.adj b a
   basisRow {ι : Type} (a : ι → C) (i : ι) : P (unitRow i) (fun _ => a i) a
   inv {q : ℍ} {a : Unit → C} : P (scalar q) a a → P (scalar q⁻¹) a a
@@ -45,17 +47,19 @@ private theorem rowGram_ne_zero {v : QRow κ} (hv : v ≠ 0) : v * v.adj ≠ 0 :
   obtain ⟨s, hs⟩ := v.exists_cols
   rw [mul_apply_of_cols hs, re_sum] at ht
   simp only [adj_apply, Quaternion.self_mul_star, Quaternion.re_coe] at ht
-  have ht := (Finset.sum_eq_zero_iff_of_nonneg (f := fun i => Quaternion.normSq (v () i))
-    (fun i _ => Quaternion.normSq_nonneg)).mp ht
+  have ht :=
+    (Finset.sum_eq_zero_iff_of_nonneg
+      (f := fun i => Quaternion.normSq (v () i))
+      (fun i _ => Quaternion.normSq_nonneg)).mp ht
   apply hv
-  refine ext fun | (), i => ?_
+  refine ext fun
+    | (), i => ?_
   by_contra hi
   change v () i ≠ 0 at hi
   exact hi (Quaternion.normSq_eq_zero.mp (ht i (hs hi)))
 
-private theorem ElimClosed.singleRow (hp : ElimClosed P)
-    {v : QRow κ} {a b} (hv : P v a b) :
-    ∃ u : QCol κ, P u b a ∧ (u * v).adj = u * v ∧ v * (u * v) = v := by
+private theorem ElimClosed.singleRow (hp : ElimClosed P) {v : QRow κ} {a b} (hv : P v a b)
+    : ∃ u : QCol κ, P u b a ∧ (u * v).adj = u * v ∧ v * (u * v) = v := by
   obtain rfl | h := eq_or_ne v 0
   · exact ⟨0, hp.zero .., by simp, by simp⟩
   let q := (v * v.adj) () ()
@@ -65,16 +69,16 @@ private theorem ElimClosed.singleRow (hp : ElimClosed P)
   refine ⟨v.adj * scalar q⁻¹, hp.mul (hp.adj hv) (hp.inv ?_), ?_, ?_⟩
   · rw [hq]; exact hp.mul hv (hp.adj hv)
   · rw [adj_mul, adj_mul, adj_adj, adj_scalar, star_inv₀, hs, mul_assoc]
-  · rw [← mul_assoc, ← mul_assoc, ← hq, ← scalar_mul,
-      mul_inv_cancel₀ hne, scalar_one, one_mul]
+  · rw [← mul_assoc, ← mul_assoc, ← hq, ← scalar_mul, mul_inv_cancel₀ hne, scalar_one, one_mul]
 
-/- Construct X with XA the row-space projector. Split off the projector p
+/-
+Construct X with XA the row-space projector. Split off the projector p
 associated to one row; then B=A-Ap has that row zero. By induction,
 get Y with YB the projector for B, orthogonal to p. Choose X so XA is
-the sum YB+p; it is Hermitian and fixes all rows of A as required. -/
-private theorem ElimClosed.elimRows (hp : ElimClosed P)
-    {A : QMat ι κ} {a b} (hA : P A a b) :
-    ∃ X : QMat κ ι, P X b a ∧ (X * A).adj = X * A ∧ A * (X * A) = A := by
+the sum YB+p; it is Hermitian and fixes all rows of A as required.
+-/
+private theorem ElimClosed.elimRows (hp : ElimClosed P) {A : QMat ι κ} {a b} (hA : P A a b)
+    : ∃ X : QMat κ ι, P X b a ∧ (X * A).adj = X * A ∧ A * (X * A) = A := by
   classical
   obtain ⟨s, hs⟩ := A.exists_rows
   induction s using Finset.induction_on generalizing A with
@@ -115,8 +119,7 @@ private theorem ElimClosed.elimRows (hp : ElimClosed P)
     refine ⟨X, hX, by rw [hXA, adj_add, hsymm', hsymm], ?_⟩
     have ho : p * (Y * B) = 0 := by
       rw [← adj_eq_iff, adj_mul, hsymm', hsymm, mul_assoc]
-      have h : B * p = 0 := by
-        unfold B; rw [sub_mul, mul_assoc, hidem, sub_self]
+      have h : B * p = 0 := by unfold B; rw [sub_mul, mul_assoc, hidem, sub_self]
       rw [h, mul_zero, adj_zero]
     have hYA : A * (Y * B) = B := by
       calc
@@ -125,9 +128,8 @@ private theorem ElimClosed.elimRows (hp : ElimClosed P)
     rw [hXA, mul_add, hYA]
     exact sub_add_cancel ..
 
-private theorem ElimClosed.exists_isPinv (hp : ElimClosed P)
-    {A : QMat ι κ} {a b} (hA : P A a b) :
-    ∃ X : QMat κ ι, P X b a ∧ A.IsPinv X := by
+private theorem ElimClosed.exists_isPinv (hp : ElimClosed P) {A : QMat ι κ} {a b} (hA : P A a b)
+    : ∃ X : QMat κ ι, P X b a ∧ A.IsPinv X := by
   obtain ⟨X, hX, hs, h⟩ := hp.elimRows hA
   obtain ⟨Z, hZ, hsZ, h'⟩ := hp.elimRows (hp.adj hA)
   let Y := Z.adj
@@ -176,8 +178,7 @@ theorem IsPinv.unique (hx : A.IsPinv X) (hy : A.IsPinv Y) : X = Y := by
 
 theorem IsPinv.pinv_eq (hx : A.IsPinv X) : A.pinv = X := (isPinv_pinv _).unique hx
 
-theorem IsPinv.symm (hx : A.IsPinv X) : X.IsPinv A :=
-  ⟨hx.bab, hx.aba, hx.adj_ba, hx.adj_ab⟩
+theorem IsPinv.symm (hx : A.IsPinv X) : X.IsPinv A := ⟨hx.bab, hx.aba, hx.adj_ba, hx.adj_ab⟩
 
 theorem IsPinv.adj (hx : A.IsPinv X) : A.adj.IsPinv X.adj := by
   constructor
@@ -188,12 +189,14 @@ theorem IsPinv.adj (hx : A.IsPinv X) : A.adj.IsPinv X.adj := by
 
 variable (A)
 
-@[simp] theorem pinv_pinv : A.pinv.pinv = A := (isPinv_pinv _).symm.pinv_eq
+@[simp]
+theorem pinv_pinv : A.pinv.pinv = A := (isPinv_pinv _).symm.pinv_eq
 
-@[simp] theorem pinv_adj : A.adj.pinv = A.pinv.adj := (isPinv_pinv _).adj.pinv_eq
+@[simp]
+theorem pinv_adj : A.adj.pinv = A.pinv.adj := (isPinv_pinv _).adj.pinv_eq
 
-@[simp] theorem pinv_zero : (0 : QMat ι κ).pinv = 0 := by
-  apply IsPinv.pinv_eq; constructor <;> simp
+@[simp]
+theorem pinv_zero : (0 : QMat ι κ).pinv = 0 := by apply IsPinv.pinv_eq; constructor <;> simp
 
 theorem pinv_of_mul_adj_mul (h : A * A.adj * A = A) : A.pinv = A.adj := by
   refine IsPinv.pinv_eq ⟨h, ?_, by simp, by simp⟩
@@ -202,82 +205,104 @@ theorem pinv_of_mul_adj_mul (h : A * A.adj * A = A) : A.pinv = A.adj := by
 theorem pinv_of_mul_adj [Finite ι] (h : A * A.adj = 1) : A.pinv = A.adj :=
   pinv_of_mul_adj_mul A (by rw [h, one_mul])
 
-@[simp] theorem pinv_one [Finite ι] : (1 : QMat ι ι).pinv = 1 := by
+@[simp]
+theorem pinv_one [Finite ι] : (1 : QMat ι ι).pinv = 1 := by
   rw [pinv_of_mul_adj _ (by simp), adj_one]
 
 theorem pinv_of_proj {p : QMat ι ι} (hs : p.adj = p) (hid : p * p = p) : p.pinv = p := by
   rw [pinv_of_mul_adj_mul _ (by rw [hs, hid, hid]), hs]
 
-@[simp] theorem pinv_diagId (s : Finset ι) : (diagId s).pinv = diagId s :=
+@[simp]
+theorem pinv_diagId (s : Finset ι) : (diagId s).pinv = diagId s :=
   pinv_of_proj (adj_diagId _) (diagId_self _)
 
-@[simp] theorem mul_pinv_mul : A * A.pinv * A = A := (isPinv_pinv _).aba
+@[simp]
+theorem mul_pinv_mul : A * A.pinv * A = A := (isPinv_pinv _).aba
 
-@[simp] theorem pinv_mul_pinv : A.pinv * A * A.pinv = A.pinv := (isPinv_pinv _).bab
+@[simp]
+theorem pinv_mul_pinv : A.pinv * A * A.pinv = A.pinv := (isPinv_pinv _).bab
 
-@[simp] theorem mul_pinv_mul' : A * (A.pinv * A) = A := by rw [← mul_assoc, mul_pinv_mul]
+@[simp]
+theorem mul_pinv_mul' : A * (A.pinv * A) = A := by rw [← mul_assoc, mul_pinv_mul]
 
-@[simp] theorem pinv_mul_pinv' : A.pinv * (A * A.pinv) = A.pinv := by
-  rw [← mul_assoc, pinv_mul_pinv]
+@[simp]
+theorem pinv_mul_pinv' : A.pinv * (A * A.pinv) = A.pinv := by rw [← mul_assoc, pinv_mul_pinv]
 
 theorem pinv_mul_self : A.pinv * A = A.rowProj := rfl
 theorem mul_pinv_self : A * A.pinv = A.colProj := rfl
 
-@[simp] theorem adj_rowProj : A.rowProj.adj = A.rowProj := (isPinv_pinv _).adj_ba
+@[simp]
+theorem adj_rowProj : A.rowProj.adj = A.rowProj := (isPinv_pinv _).adj_ba
 
-@[simp] theorem adj_colProj : A.colProj.adj = A.colProj := (isPinv_pinv _).adj_ab
+@[simp]
+theorem adj_colProj : A.colProj.adj = A.colProj := (isPinv_pinv _).adj_ab
 
-@[simp] theorem rowProj_adj : A.adj.rowProj = A.colProj := by
+@[simp]
+theorem rowProj_adj : A.adj.rowProj = A.colProj := by
   rw [rowProj, pinv_adj, ← adj_mul, mul_pinv_self, adj_colProj]
 
-@[simp] theorem colProj_adj : A.adj.colProj = A.rowProj := by
+@[simp]
+theorem colProj_adj : A.adj.colProj = A.rowProj := by
   rw [colProj, pinv_adj, ← adj_mul, pinv_mul_self, adj_rowProj]
 
-@[simp] theorem rowProj_pinv : A.pinv.rowProj = A.colProj := by
-  rw [rowProj, pinv_pinv, mul_pinv_self]
+@[simp]
+theorem rowProj_pinv : A.pinv.rowProj = A.colProj := by rw [rowProj, pinv_pinv, mul_pinv_self]
 
-@[simp] theorem colProj_pinv : A.pinv.colProj = A.rowProj := by
-  rw [colProj, pinv_pinv, pinv_mul_self]
+@[simp]
+theorem colProj_pinv : A.pinv.colProj = A.rowProj := by rw [colProj, pinv_pinv, pinv_mul_self]
 
-@[simp] theorem mul_rowProj : A * A.rowProj = A := mul_pinv_mul' A
+@[simp]
+theorem mul_rowProj : A * A.rowProj = A := mul_pinv_mul' A
 
-@[simp] theorem colProj_mul : A.colProj * A = A := mul_pinv_mul A
+@[simp]
+theorem colProj_mul : A.colProj * A = A := mul_pinv_mul A
 
-@[simp] theorem rowProj_mul_pinv : A.rowProj * A.pinv = A.pinv := pinv_mul_pinv A
+@[simp]
+theorem rowProj_mul_pinv : A.rowProj * A.pinv = A.pinv := pinv_mul_pinv A
 
-@[simp] theorem rowProj_zero : (0 : QMat ι κ).rowProj = 0 := by simp [rowProj]
+@[simp]
+theorem rowProj_zero : (0 : QMat ι κ).rowProj = 0 := by simp [rowProj]
 
-@[simp] theorem rowProj_one [Finite ι] : (1 : QMat ι ι).rowProj = 1 := by simp [rowProj]
+@[simp]
+theorem rowProj_one [Finite ι] : (1 : QMat ι ι).rowProj = 1 := by simp [rowProj]
 
-@[simp] theorem rowProj_diagId (s : Finset ι) : (diagId s).rowProj = diagId s := by simp [rowProj]
+@[simp]
+theorem rowProj_diagId (s : Finset ι) : (diagId s).rowProj = diagId s := by simp [rowProj]
 
-@[simp] theorem rowProj_mul_self : A.rowProj * A.rowProj = A.rowProj := by
-  simp [rowProj, mul_assoc]
+@[simp]
+theorem rowProj_mul_self : A.rowProj * A.rowProj = A.rowProj := by simp [rowProj, mul_assoc]
 
-@[simp] theorem pinv_rowProj : A.rowProj.pinv = A.rowProj :=
+@[simp]
+theorem pinv_rowProj : A.rowProj.pinv = A.rowProj :=
   pinv_of_proj (adj_rowProj _) (rowProj_mul_self _)
 
-@[simp] theorem rowProj_rowProj : A.rowProj.rowProj = A.rowProj := by
+@[simp]
+theorem rowProj_rowProj : A.rowProj.rowProj = A.rowProj := by
   rw [rowProj, pinv_rowProj, rowProj_mul_self]
 
-@[simp] theorem colProj_one [Finite ι] : (1 : QMat ι ι).colProj = 1 := by simp [colProj]
+@[simp]
+theorem colProj_one [Finite ι] : (1 : QMat ι ι).colProj = 1 := by simp [colProj]
 
-@[simp] theorem colProj_diagId (s : Finset ι) : (diagId s).colProj = diagId s := by simp [colProj]
+@[simp]
+theorem colProj_diagId (s : Finset ι) : (diagId s).colProj = diagId s := by simp [colProj]
 
-@[simp] theorem colProj_mul_self : A.colProj * A.colProj = A.colProj := by
-  simp [colProj, mul_assoc]
+@[simp]
+theorem colProj_mul_self : A.colProj * A.colProj = A.colProj := by simp [colProj, mul_assoc]
 
-@[simp] theorem pinv_colProj : A.colProj.pinv = A.colProj :=
+@[simp]
+theorem pinv_colProj : A.colProj.pinv = A.colProj :=
   pinv_of_proj (adj_colProj _) (colProj_mul_self _)
 
-@[simp] theorem colProj_colProj : A.colProj.colProj = A.colProj := by
+@[simp]
+theorem colProj_colProj : A.colProj.colProj = A.colProj := by
   rw [colProj, pinv_colProj, colProj_mul_self]
 
 end Pinv
 
-theorem ElimClosed.pinv {C : Type}
-    {P : ∀ {ι κ : Type}, QMat ι κ → (ι → C) → (κ → C) → Prop}
-    (hp : ElimClosed P) {A : QMat ι κ} {a b} (hA : P A a b) : P A.pinv b a := by
+theorem ElimClosed.pinv
+    {C : Type} {P : ∀ {ι κ : Type}, QMat ι κ → (ι → C) → (κ → C) → Prop} (hp : ElimClosed P)
+    {A : QMat ι κ} {a b} (hA : P A a b)
+    : P A.pinv b a := by
   obtain ⟨X, hX, h⟩ := hp.exists_isPinv hA
   rw [h.pinv_eq]
   exact hX
@@ -288,18 +313,18 @@ variable {S : Type} [SetLike S ℍ] [SubringClass S ℍ] [StarMemClass S ℍ] [I
 variable {A : QMat ι κ} {s : S}
 
 theorem EntriesIn.pinv (h : A.EntriesIn s) : A.pinv.EntriesIn s := by
-  have hp : ElimClosed (C := Unit) (fun A _ _ => A.EntriesIn s) :=
-    { zero := fun _ _ => entriesIn_zero s
-      add := EntriesIn.add
-      sub := EntriesIn.sub
-      mul := EntriesIn.mul
-      adj := EntriesIn.adj
-      basisRow := fun _ i => entriesIn_unitRow s i
-      inv := fun h => entriesIn_scalar.mpr (inv_mem (entriesIn_scalar.mp h)) }
+  have hp : ElimClosed (C := Unit) (fun A _ _ => A.EntriesIn s) := {
+    zero := fun _ _ => entriesIn_zero s
+    add := EntriesIn.add
+    sub := EntriesIn.sub
+    mul := EntriesIn.mul
+    adj := EntriesIn.adj
+    basisRow := fun _ i => entriesIn_unitRow s i
+    inv := fun h => entriesIn_scalar.mpr (inv_mem (entriesIn_scalar.mp h))
+  }
   exact hp.pinv (a := fun _ => ()) (b := fun _ => ()) h
 
-theorem EntriesIn.rowProj (h : A.EntriesIn s) : A.rowProj.EntriesIn s :=
-  h.pinv.mul h
+theorem EntriesIn.rowProj (h : A.EntriesIn s) : A.rowProj.EntriesIn s := h.pinv.mul h
 
 end Entries
 
@@ -321,8 +346,8 @@ theorem IsFullRow.mul_eq_iff (h : A.IsFullRow) {B C : QMat η ι} : B * A = C * 
 theorem IsFullCol.mul_eq_iff (h : A.IsFullCol) {B C : QMat κ η} : A * B = A * C ↔ B = C :=
   ⟨h.cancel, fun e => by rw [e]⟩
 
-theorem IsFullRow.row_ne_zero (h : A.IsFullRow) (i : ι) : unitRow i * A ≠ 0 :=
-  fun he => one_ne_zero (single_eq_zero.mp (show single () i 1 = 0 from h _ he))
+theorem IsFullRow.row_ne_zero (h : A.IsFullRow) (i : ι) : unitRow i * A ≠ 0 := fun he =>
+  one_ne_zero (single_eq_zero.mp (show single () i 1 = 0 from h _ he))
 
 theorem IsFullRow.finite (h : A.IsFullRow) : Finite ι := by
   obtain ⟨s, hs⟩ := A.exists_rows
@@ -340,15 +365,17 @@ theorem IsFullRow.mul (ha : A.IsFullRow) (hb : B.IsFullRow) : (A * B).IsFullRow 
   rw [← mul_assoc] at hx
   exact ha _ (hb _ hx)
 
-theorem IsFullRow.of_mul (h : (A * B).IsFullRow) : A.IsFullRow :=
-  fun x hx => h x (by rw [← mul_assoc, hx, zero_mul])
+theorem IsFullRow.of_mul (h : (A * B).IsFullRow) : A.IsFullRow := fun x hx =>
+  h x (by rw [← mul_assoc, hx, zero_mul])
 
-theorem IsFullCol.of_mul (h : (A * B).IsFullCol) : B.IsFullCol :=
-  fun x hx => h x (by rw [mul_assoc, hx, mul_zero])
+theorem IsFullCol.of_mul (h : (A * B).IsFullCol) : B.IsFullCol := fun x hx =>
+  h x (by rw [mul_assoc, hx, mul_zero])
 
-@[simp] theorem isFullRow_one [Finite ι] : (1 : QMat ι ι).IsFullRow := by simp [IsFullRow]
+@[simp]
+theorem isFullRow_one [Finite ι] : (1 : QMat ι ι).IsFullRow := by simp [IsFullRow]
 
-@[simp] theorem isFullCol_one [Finite ι] : (1 : QMat ι ι).IsFullCol := by simp [IsFullCol]
+@[simp]
+theorem isFullCol_one [Finite ι] : (1 : QMat ι ι).IsFullCol := by simp [IsFullCol]
 
 theorem isFullRow_of_mul_eq_one [Finite ι] {X : QMat κ ι} (h : A * X = 1) : A.IsFullRow :=
   IsFullRow.of_mul (show (A * X).IsFullRow by rw [h]; exact isFullRow_one)
@@ -362,24 +389,26 @@ theorem IsFullRow.mul_pinv_self [Finite ι] (h : A.IsFullRow) : A * A.pinv = 1 :
 theorem IsFullCol.pinv_mul_self [Finite κ] (h : A.IsFullCol) : A.pinv * A = 1 :=
   h.cancel (by rw [mul_pinv_mul', mul_one])
 
-@[simp] theorem colProj_eq_one [Finite ι] : A.colProj = 1 ↔ A.IsFullRow :=
+@[simp]
+theorem colProj_eq_one [Finite ι] : A.colProj = 1 ↔ A.IsFullRow :=
   ⟨fun he => isFullRow_of_mul_eq_one (X := A.pinv) he, IsFullRow.mul_pinv_self⟩
 
-@[simp] theorem rowProj_eq_one [Finite κ] : A.rowProj = 1 ↔ A.IsFullCol :=
+@[simp]
+theorem rowProj_eq_one [Finite κ] : A.rowProj = 1 ↔ A.IsFullCol :=
   ⟨fun he => isFullCol_of_mul_eq_one (X := A.pinv) he, IsFullCol.pinv_mul_self⟩
 
-theorem isFullRow_select [Finite ι] {f : ι → κ} (hf : Function.Injective f) :
-    (select f).IsFullRow :=
+theorem isFullRow_select [Finite ι] {f : ι → κ} (hf : Function.Injective f)
+    : (select f).IsFullRow :=
   isFullRow_of_mul_eq_one (select_mul_adj hf)
 
-@[simp] theorem isFullRow_pick (s : Finset ι) : (pick s).IsFullRow :=
+@[simp]
+theorem isFullRow_pick (s : Finset ι) : (pick s).IsFullRow :=
   isFullRow_of_mul_eq_one (pick_mul_adj s)
 
-theorem IsFullRow.ne_zero [Nonempty ι] (h : A.IsFullRow) : A ≠ 0 :=
-  fun he => h.row_ne_zero (Classical.arbitrary _) (by rw [he, mul_zero])
+theorem IsFullRow.ne_zero [Nonempty ι] (h : A.IsFullRow) : A ≠ 0 := fun he =>
+  h.row_ne_zero (Classical.arbitrary _) (by rw [he, mul_zero])
 
-theorem scalar_mul_eq_zero {q : ℍ} {v : QRow κ} :
-    scalar q * v = 0 ↔ q = 0 ∨ v = 0 := by
+theorem scalar_mul_eq_zero {q : ℍ} {v : QRow κ} : scalar q * v = 0 ↔ q = 0 ∨ v = 0 := by
   constructor
   · intro h
     by_cases hq : q = 0

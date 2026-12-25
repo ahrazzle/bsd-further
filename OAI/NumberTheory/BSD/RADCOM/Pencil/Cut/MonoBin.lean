@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
@@ -20,8 +21,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 
-open OAI.NumberTheory.HeckeWeil.AR
-
 variable {C : Sheet} {ι : Type*}
 
 /-- Commuting sections with jointly zero kernel, moving objects according
@@ -36,6 +35,16 @@ public structure MonoBin (X : ι → C.Ob) (σ : ι → ι) (s t : ι → C.Arr)
 of image sum, for every local length). -/
 @[expose] public def Expands (X : C.Ob) (f g : C.Arr) : Prop :=
   ∀ (ℓ : C.LocLen) ⦃U⦄, ℓ.Local U → U ≤ X.full → ℓ U ≤ ℓ (f.map U ⊔ g.map U)
+
+/-- A nonempty family of lengths bounded below cannot have a uniform
+positive drop. Adding the drop to the infimum still gives a lower bound. -/
+private lemma nonpos_of_descent (S : Set ℝ) {d : ℝ} (hne : S.Nonempty) (hb : BddBelow S)
+    (step : ∀ x ∈ S, ∃ y ∈ S, y + d ≤ x) : d ≤ 0 := by
+  apply (add_le_iff_nonpos_right (sInf S)).mp
+  apply le_csInf hne
+  intro x hx
+  obtain ⟨y, hy, h⟩ := step x hx
+  exact (add_le_add (csInf_le hb hy) le_rfl).trans h
 
 namespace MonoBin
 
@@ -83,43 +92,34 @@ private theorem preserves {i n} (U : C.Cut) (hl : ℓ.Local U) (hU : U ≤ (X i)
   simpa only [hbot, LocLen.zero, add_zero] using
     ℓ.map (t i) hl (by rwa [(p.right i).src])
 
-omit p in
-private theorem preimBound (f : C.Arr) {U V : C.Cut} (hl : ℓ.Local U)
-    (hU : U ≤ f.src.full) (hv : ℓ.Local V) :
-    ℓ U + ℓ V - ℓ (f.map U ⊔ V) ≤ ℓ (U ⊓ f.comap V) := by
-  have h := ℓ.gap_map f hl hU V
-  rw [ℓ.gap_eq_sup (hl.map _) hv, ℓ.gap_eq] at h
-  linarith only [h]
-
+/-- Modulo successive power kernels, the length drops by at least the
+deficit of the image sum. -/
 private theorem step (n : ℕ) (i : ι) (U : C.Cut) (hl : ℓ.Local U) (hU : U ≤ (X i).full) :
-    ℓ U + ℓ (U ⊓ K σ s n i) - ℓ ((s i).map U ⊔ (t i).map U) ≤
-      ℓ (U ⊓ K σ s (n+1) i) := by
-  rw [← p.preserves (n := n) _ hl.inf_left (inf_le_left.trans hU) inf_le_right]
-  refine le_trans ?_ ((preimBound (s i) hl (by rwa [(p.left i).src])
-    ((hl.inf_left (V := K σ s n i)).map (t i))).trans ?_)
-  · exact sub_le_sub le_rfl (ℓ.mono ((hl.map _).sup (hl.map _))
-      (sup_le_sup le_rfl ((t i).map_mono inf_le_left)))
-  · have h : (t i).map (U ⊓ K σ s n i) ≤ K σ s n (σ i) :=
-      Arr.map_le_iff.mpr fun x hx => p.action n i x hx.2
-    rw [K]
-    exact ℓ.mono hl.inf_left (inf_le_inf le_rfl ((s i).comap_mono h))
+    ℓ.gap U (K σ s (n + 1) i) + (ℓ U - ℓ ((s i).map U ⊔ (t i).map U)) ≤
+      ℓ.gap U (K σ s n i) := by
+  have ht : (t i).map (U ⊓ K σ s n i) ≤ K σ s n (σ i) :=
+    Arr.map_le_iff.mpr fun x hx => p.action n i x hx.2
+  have hgap : ℓ.gap U (K σ s (n + 1) i) ≤
+      ℓ ((s i).map U ⊔ (t i).map U) - ℓ (U ⊓ K σ s n i) := by
+    rw [K, ← ℓ.gap_map (s i) hl (by rwa [(p.left i).src])]
+    refine (ℓ.gap_anti_right (hl.map _) ht).trans ?_
+    rw [ℓ.gap_eq_sup (hl.map _) (hl.inf_left.map _),
+      p.preserves (n := n) _ hl.inf_left (inf_le_left.trans hU) inf_le_right]
+    exact sub_le_sub (ℓ.mono ((hl.map _).sup (hl.map _))
+      (sup_le_sup le_rfl ((t i).map_mono inf_le_left))) le_rfl
+  rw [ℓ.gap_eq U (K σ s n i)]
+  linarith only [hgap]
 
 /-- A commuting mono pencil expands every local cut. -/
 public theorem expands (i : ι) : Expands (X i) (s i) (t i) := by
   intro ℓ U hl hU
-  set V := (s i).map U ⊔ (t i).map U
-  have hh (n : ℕ) : n * (ℓ U - ℓ V) ≤ ℓ (U ⊓ K σ s n i) := by
-    induction n with
-    | zero => rw [Nat.cast_zero, zero_mul]; exact ℓ.nonneg hl.inf_left
-    | succ n ih =>
-      calc
-        _ = ℓ U + n * (ℓ U - ℓ V) - ℓ V := by rw [Nat.cast_succ]; ring
-        _ ≤ ℓ U + ℓ (U ⊓ K σ s n i) - ℓ V :=
-          sub_le_sub (add_le_add le_rfl ih) le_rfl
-        _ ≤ _ := p.step n i U hl hU
-  by_contra! h
-  obtain ⟨n, hn⟩ := exists_nat_gt (ℓ U / (ℓ U - ℓ V))
-  exact ((div_lt_iff₀ (sub_pos.mpr h)).mp hn).not_ge ((hh n).trans (ℓ.mono hl inf_le_left))
+  let gaps := Set.range fun n => ℓ.gap U (K σ s n i)
+  apply sub_nonpos.mp
+  refine nonpos_of_descent gaps (Set.range_nonempty _) ⟨0, ?_⟩ ?_
+  · rintro _ ⟨n, rfl⟩
+    exact ℓ.gap_nonneg hl _
+  · rintro _ ⟨n, rfl⟩
+    exact ⟨_, ⟨n + 1, rfl⟩, p.step n i U hl hU⟩
 
 end MonoBin
 
@@ -182,36 +182,28 @@ private lemma chainStep (he : f.map X.full ⊔ g.map X.full = X.full)
     exact (add_le_add le_rfl hsmall).trans (ℓ.map f hK (by rwa [hf.src])).le
 
 /-- For commuting endomorphisms, joint surjectivity implies joint
-injectivity on objects of strict local length. Indeed consider the
-descending cut chain of power images for f. The other map induces an
-automorphism modulo each term, so the kernel of g lies in every term.
-Thus along the chain f always loses, in length, at least the length
-of the putative joint kernel. -/
+injectivity on objects of strict local length. Consider all g-stable
+cuts K with K ⊔ im g = X. The map g induces an automorphism modulo K,
+so its kernel lies in K. Passing to f(K) preserves both conditions
+and loses at least the length of the joint kernel. -/
 public theorem ker_inf_eq_bot_of_im_sup (h : f.im ⊔ g.im = X.full) :
     f.ker ⊓ g.ker = ⊥ := by
   unfold im at h
   rw [hf.src, hg.src] at h
-  set k := ℓ (f.ker ⊓ g.ker)
-  have claim (n : ℕ) : ∃ K : C.Cut, K ≤ X.full ∧ g.map K ≤ K ∧
-      K ⊔ g.map X.full = X.full ∧ ℓ K + n * k ≤ ℓ X.full := by
-    induction n with
-    | zero =>
-      have hx := (hg.tgt ▸ g.map_le_full X.full : g.map X.full ≤ X.full)
-      exact ⟨_, le_rfl, hx, sup_eq_left.mpr hx, by simp⟩
-    | succ n ih =>
-      obtain ⟨K, hk, hs, hj, hb⟩ := ih
-      obtain ⟨h₁, h₂, h₃⟩ := chainStep hf hg hc hl h hk hs hj
-      refine ⟨f.map K, hf.tgt ▸ f.map_le_full _, h₁, h₂, ?_⟩
-      rw [Nat.cast_succ, add_mul, one_mul, add_comm _ k, ← add_assoc]
-      exact (add_le_add h₃ le_rfl).trans hb
+  let lengths : Set ℝ := {r | ∃ K : C.Cut, K ≤ X.full ∧ g.map K ≤ K ∧
+    K ⊔ g.map X.full = X.full ∧ ℓ K = r}
   have hh : ℓ.Local f.ker := hl.of_le (hf.src ▸ f.ker_le_full)
   symm
   apply ℓ.eq_of_le hh.inf_left bot_le
   rw [LocLen.zero]
-  by_contra! hp
-  obtain ⟨n, hn⟩ := exists_nat_gt (ℓ X.full / k)
-  obtain ⟨K, hk, -, -, hb⟩ := claim n
-  exact ((div_lt_iff₀ hp).mp hn).not_ge ((le_add_of_nonneg_left (ℓ.nonneg (hl.of_le hk))).trans hb)
+  refine nonpos_of_descent lengths ?_ ⟨0, ?_⟩ ?_
+  · have hx : g.map X.full ≤ X.full := hg.tgt ▸ g.map_le_full _
+    exact ⟨_, X.full, le_rfl, hx, sup_eq_left.mpr hx, rfl⟩
+  · rintro _ ⟨K, hk, -, -, rfl⟩
+    exact ℓ.nonneg (hl.of_le hk)
+  · rintro _ ⟨K, hk, hs, hj, rfl⟩
+    obtain ⟨h₁, h₂, h₃⟩ := chainStep hf hg hc hl h hk hs hj
+    exact ⟨_, ⟨f.map K, hf.tgt ▸ f.map_le_full _, h₁, h₂, rfl⟩, h₃⟩
 
 end Endo
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Diagonal
@@ -12,12 +13,11 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
-variable {X Y : Type} [Fintype X] [Fintype Y]
-  {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K}
-  {f : X × Y → K}
+variable
+  {X Y : Type} [Fintype X] [Fintype Y]
+  {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K} {f : X × Y → K}
 
 lemma column_entry {g : Y → K} {c : ℝ} (h : ColumnBound v na c g) (y) :
     v (g y) ≤ c := by

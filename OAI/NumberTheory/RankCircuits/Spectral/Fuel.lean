@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.IPredSum
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 open IPred

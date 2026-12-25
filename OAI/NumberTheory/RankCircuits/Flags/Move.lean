@@ -12,11 +12,9 @@ public import OAI.NumberTheory.RankCircuits.HX.Iso
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 variable {W U : C.Obj} (u : V ≃ₕ W) (X Y : V.Flag)
@@ -49,8 +47,6 @@ theorem lift_move (h : W.Sub → G.R) (l : Legal h := by legal) :
 @[simp] theorem symm_move_move : u.symm.move (u.move X) = X := by rw [← move_trans]; simp
 @[simp] theorem move_symm_move (Z) : u.move (u.symm.move Z) = Z := by rw [← move_trans]; simp
 
-@[simp] theorem move_le_move : u.move X ≤ u.move Y ↔ X ≤ Y :=
-  forall_congr' fun _ => u.image_le_image
 @[simp] theorem move_inf : u.move (X ⊓ Y) = u.move X ⊓ u.move Y := by ext1; simp [image_inf]
 @[simp] theorem move_sup : u.move (X ⊔ Y) = u.move X ⊔ u.move Y := by ext1; simp [Hom.image_sup]
 @[simp] theorem move_zero : u.move 0 = 0 := u.cutMap.map_zero

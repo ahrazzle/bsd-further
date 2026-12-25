@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Adams
 public import Mathlib.Analysis.Normed.Group.Tannery
@@ -17,15 +18,16 @@ private lemma ae_small : ∀ᵐ x ∂measureT, |x| ≤ 1 :=
   (ae_restrict_mem (μ := volume.withDensity _) measurableSet_Ioc).mono fun _ hx ↦
     abs_le.mpr ⟨hx.1.le, hx.2⟩
 
-private theorem controlled (L : Polynomial ℝ →ₗ[ℝ] ℂ)
-    (hL : Summable (fun n : ℕ ↦ L (T ℝ n))) (P : Polynomial ℝ) :
-    ‖L P‖ ≤ (∫ x, |P.eval x| ∂measureT) * ∑' n : ℕ, ‖L (T ℝ n)‖ := by
-  obtain ⟨a,s,ha⟩ : ∃ (a : ℕ → ℝ) (s : Finset ℕ), (∑ n ∈ s, a n • T ℝ n) = P := by
-    let B := (chebyshevTsequence ℝ).basis fun i ↦
-      isUnit_iff_ne_zero.mpr (leadingCoeff_ne_zero.mpr (Sequence.ne_zero _ _))
+private theorem controlled
+    (L : Polynomial ℝ →ₗ[ℝ] ℂ) (hL : Summable (fun n : ℕ ↦ L (T ℝ n))) (P : Polynomial ℝ)
+    : ‖L P‖ ≤ (∫ x, |P.eval x| ∂measureT) * ∑' n : ℕ, ‖L (T ℝ n)‖ := by
+  obtain ⟨a, s, ha⟩ : ∃ (a : ℕ → ℝ) (s : Finset ℕ), (∑ n ∈ s, a n • T ℝ n) = P := by
+    let B :=
+      (chebyshevTsequence ℝ).basis fun i ↦
+        isUnit_iff_ne_zero.mpr (leadingCoeff_ne_zero.mpr (Sequence.ne_zero _ _))
     use B.repr P, (B.repr P).support
-    simpa only [Finsupp.linearCombination_apply, Finsupp.sum, B, Sequence.basis_eq_self]
-      using! B.linearCombination_repr P
+    simpa only [Finsupp.linearCombination_apply, Finsupp.sum, B, Sequence.basis_eq_self] using!
+      B.linearCombination_repr P
   let Z := ∫ x, |P.eval x| ∂measureT
   have ha' : ∀ n ∈ s, |a n| ≤ Z := by
     intro n hn
@@ -113,58 +115,64 @@ private def moment : ℝ[X] →ₗ[ℝ] ℂ where
     have h (p : ℝ[X]) := hx.comp (g := fun x ↦ Complex.ofReal (p.eval x)) (by fun_prop)
     exact (Bdd.summable hw (h p)).tsum_add (Bdd.summable hw (h q))
   map_smul' c p := by
-    simp only [eval_smul, smul_eq_mul, Complex.ofReal_mul, RingHom.id_apply,
-      Complex.real_smul, ← tsum_mul_left]
+    simp only [eval_smul, smul_eq_mul, Complex.ofReal_mul, RingHom.id_apply, Complex.real_smul,
+      ← tsum_mul_left]
     exact tsum_congr fun _ ↦ by ring
 
 open scoped Classical in
-private theorem peel (h : Summable (fun n : ℕ ↦ moment hw hx (T ℝ n))) (a : ℝ) :
-    (∑' i, if x i = a then w i else 0) = 0 := by
+private theorem peel (h : Summable (fun n : ℕ ↦ moment hw hx (T ℝ n))) (a : ℝ)
+    : (∑' i, if x i = a then w i else 0) = 0 := by
   -- A bounded real polynomial peaking at a on the spectra and [−1,1].
-  obtain ⟨M,hM⟩ := (show Bdd x from hx)
+  obtain ⟨M, hM⟩ := (show Bdd x from hx)
 
   let b := max 1 M
   let r := b + |a|
   have hb : 1 ≤ b := le_max_left ..
   have hr : 0 < r := by unfold r; positivity
-  let p : ℝ[X] := 1 - ((X - C a) * C (r⁻¹))^2
+  let p : ℝ[X] := 1 - ((X - C a) * C (r⁻¹)) ^ 2
   have hp (y : ℝ) (hy : |y| ≤ b) : 0 ≤ p.eval y ∧ p.eval y ≤ 1 := by
     have d : |(y-a)/r| ≤ 1 := by
       rw [abs_div, abs_of_pos hr, div_le_one hr]
       exact (abs_sub ..).trans (add_le_add_left hy _)
-    simpa [p, ← div_eq_mul_inv] using And.intro (sub_nonneg.mpr
-      (show ((y-a)/r)^2 ≤ 1 by rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) d))
-      (sub_le_self 1 (sq_nonneg ((y-a)/r)))
+    simpa [p, ← div_eq_mul_inv] using
+      And.intro
+        (sub_nonneg.mpr (show ((y - a) / r) ^ 2 ≤ 1 by
+          rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) d))
+        (sub_le_self 1 (sq_nonneg ((y - a) / r)))
   have hone : p.eval a = 1 := by simp [p]
-  have hlow (y : ℝ) (hy : |y| ≤ b) (hya : y ≠ a) :
-      Tendsto (fun n : ℕ ↦ p.eval y ^ n) atTop (𝓝 0) := by
+  have hlow (y : ℝ) (hy : |y| ≤ b) (hya : y ≠ a)
+      : Tendsto (fun n : ℕ ↦ p.eval y ^ n) atTop (𝓝 0) := by
     apply tendsto_pow_atTop_nhds_zero_of_lt_one (hp y hy).1
     simp [p, sq_pos_iff, sub_ne_zero.mpr hya, hr.ne']
   have hx' (i) : |x i| ≤ b := (hM i).trans (le_max_right ..)
 
   have hsmall : Tendsto (fun n : ℕ ↦ ∫ x, |(p^n).eval x| ∂measureT) atTop (𝓝 0) := by
-    simpa using tendsto_integral_of_dominated_convergence (μ := measureT)
-      (F := fun n x ↦ |(p^n).eval x|) (f := fun _ ↦ 0)
-      (fun _ ↦ 1) (fun n ↦ (show Continuous _ from by fun_prop).aestronglyMeasurable)
-      (integrable_measureT continuousOn_const)
-      (fun n ↦ by
-        filter_upwards [ae_small] with x hx
-        rw [Real.norm_eq_abs, abs_abs, eval_pow, abs_pow, abs_of_nonneg (hp x (hx.trans hb)).1]
-        exact pow_le_one₀ (hp _ (hx.trans hb)).1 (hp _ (hx.trans hb)).2)
-      (by
-        have h' : ∀ᵐ y ∂measureT, y ≠ a := by
-          unfold measureT
-          rw [ae_iff]
-          simp only [not_not, ne_eq, Set.ofPred_eq_eq_singleton, measure_singleton]
-        filter_upwards [ae_small, h'] with y hy hya
-        simpa using (hlow y (hy.trans hb) hya).abs)
-  have hlim : Tendsto (fun n : ℕ ↦ moment hw hx (p^n)) atTop (𝓝 0) := by
+    simpa using
+      tendsto_integral_of_dominated_convergence (μ := measureT)
+        (F := fun n x ↦ |(p^n).eval x|)
+        (f := fun _ ↦ 0)
+        (fun _ ↦ 1)
+        (fun n ↦ (show Continuous _ from by fun_prop).aestronglyMeasurable)
+        (integrable_measureT continuousOn_const)
+        (fun n ↦ by
+          filter_upwards [ae_small] with x hx
+          rw [Real.norm_eq_abs, abs_abs, eval_pow, abs_pow, abs_of_nonneg (hp x (hx.trans hb)).1]
+          exact pow_le_one₀ (hp _ (hx.trans hb)).1 (hp _ (hx.trans hb)).2)
+        (by
+          have h' : ∀ᵐ y ∂measureT, y ≠ a := by
+            unfold measureT
+            rw [ae_iff]
+            simp only [not_not, ne_eq, Set.ofPred_eq_eq_singleton, measure_singleton]
+          filter_upwards [ae_small, h'] with y hy hya
+          simpa using (hlow y (hy.trans hb) hya).abs)
+  have hlim : Tendsto (fun n : ℕ ↦ moment hw hx (p ^ n)) atTop (𝓝 0) := by
     apply squeeze_zero_norm (fun n ↦ controlled _ h _)
     simpa using hsmall.mul_const (∑' n : ℕ, ‖moment hw hx (T ℝ n)‖)
 
   refine tendsto_nhds_unique ?_ hlim
   exact tendsto_tsum_of_dominated_convergence
-    (f := fun n i ↦ w i * (p^n).eval (x i)) hw.norm
+    (f := fun n i ↦ w i * (p ^ n).eval (x i))
+    hw.norm
     (fun i ↦ by
       by_cases e : x i = a
       · simp [e, hone]
@@ -172,8 +180,7 @@ private theorem peel (h : Summable (fun n : ℕ ↦ moment hw hx (T ℝ n))) (a 
     (.of_forall fun n i ↦ by
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, eval_pow, abs_pow,
         abs_of_nonneg (hp _ (hx' i)).1]
-      exact mul_le_of_le_one_right (norm_nonneg _)
-        (pow_le_one₀ (hp _ (hx' i)).1 (hp _ (hx' i)).2))
+      exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (hp _ (hx' i)).1 (hp _ (hx' i)).2))
 end
 
 private lemma geometric {f : ℕ → ℂ} {r : ℂ} (hr : ‖r‖ < 1)
@@ -193,26 +200,27 @@ inductive Shape
   | diff (r : ℂ) (hr : ‖r‖ < 1)
 
 def Shape.sample : Shape → ℕ → ℂ → ℂ
-  | .plain, n, x => x^n
-  | .diff r _, n, x => adams (n+2) x 1 - r * adams n x 1
+  | .plain, n, x => x ^ n
+  | .diff r _, n, x => adams (n + 2) x 1 - r * adams n x 1
 
 /-- Which exponents suffice. Diff can have any threshold. -/
 def Shape.family : Shape → (ℕ → Prop) → Prop
   | .plain, p => ∀ n, p n
   | .diff _ _, p => ∀ᶠ n in atTop, p n
 
-@[fun_prop] theorem continuous_adamsOne (n : ℕ) :
-    Continuous (fun x : ℂ ↦ adams n x 1) := by
+@[fun_prop]
+theorem continuous_adamsOne (n : ℕ) : Continuous (fun x : ℂ ↦ adams n x 1) := by
   induction n using Nat.twoStepInduction with
   | zero => simp; fun_prop
   | one => simp; fun_prop
   | more n h h' => simp only [adams_add_two]; fun_prop
 
-@[fun_prop] theorem Shape.continuous_sample (s : Shape) (n : ℕ) : Continuous (s.sample n) := by
+@[fun_prop]
+theorem Shape.continuous_sample (s : Shape) (n : ℕ) : Continuous (s.sample n) := by
   cases s <;> unfold Shape.sample <;> fun_prop
 
-private theorem adams_eq (n : ℕ) (x : ℝ) :
-    adams n (2*(x:ℂ)) 1 = 2 * Complex.ofReal ((T ℝ n).eval x) := by
+private theorem adams_eq (n : ℕ) (x : ℝ)
+    : adams n (2 * (x : ℂ)) 1 = 2 * Complex.ofReal ((T ℝ n).eval x) := by
   induction n using Nat.twoStepInduction with
   | zero => simp
   | one => simp
@@ -224,17 +232,18 @@ private theorem adams_eq (n : ℕ) (x : ℝ) :
     ring
 
 open scoped Classical in
-theorem Shape.atom {s : Shape} {w x : ι → ℂ} (hw : Summable w)
-    (hx : Bdd x) (hr : ∀ i, star (x i) = x i)
-    (h : s.family fun n ↦ ∑' i, w i * s.sample n (x i) = 0) (a : ℂ) :
-    (∑' i, if x i = a then w i else 0) = 0 := by
+theorem Shape.atom
+    {s : Shape} {w x : ι → ℂ} (hw : Summable w) (hx : Bdd x) (hr : ∀ i, star (x i) = x i)
+    (h : s.family fun n ↦ ∑' i, w i * s.sample n (x i) = 0)
+    (a : ℂ)
+    : (∑' i, if x i = a then w i else 0) = 0 := by
   by_cases ha : ∃ i, x i = a
   swap
   · simp [not_exists.mp ha]
-  obtain ⟨j,rfl⟩ := ha
+  obtain ⟨j, rfl⟩ := ha
   let y i := (x i).re / 2
-  have hy : Bdd y := hx.comp (g := fun z ↦ z.re/2) (by fun_prop)
-  have hy' (i) : 2*(y i : ℂ) = x i := by
+  have hy : Bdd y := hx.comp (g := fun z ↦ z.re / 2) (by fun_prop)
+  have hy' (i) : 2 * (y i : ℂ) = x i := by
     simp [y, Complex.conj_eq_iff_re.mp (hr i)]
     ring
   have he (i) : x i = x j ↔ y i = y j := by rw [← hy', ← hy']; simp
@@ -248,7 +257,7 @@ theorem Shape.atom {s : Shape} {w x : ι → ℂ} (hw : Summable w)
       | monomial n c =>
         change ∑' i, w i * Complex.ofReal ((monomial n c).eval (y i)) = 0
         have hn : ∑' i, w i * x i^n = 0 := h n
-        rw [← mul_zero (Complex.ofReal c / 2^n), ← hn, ← tsum_mul_left]
+        rw [← mul_zero (Complex.ofReal c / 2 ^ n), ← hn, ← tsum_mul_left]
         refine tsum_congr fun i ↦ ?_
         rw [eval_monomial, ← hy', mul_pow]
         push_cast
@@ -258,8 +267,8 @@ theorem Shape.atom {s : Shape} {w x : ι → ℂ} (hw : Summable w)
     apply geometric hr
     filter_upwards [show ∀ᶠ n in atTop, _ from h] with n hn
     let f k i := w i * Complex.ofReal ((T ℝ (k : ℕ)).eval (y i))
-    have hf (k) : Summable (f k) := Bdd.summable hw
-      (hy.comp (g := fun y ↦ Complex.ofReal ((T ℝ k).eval y)) (by fun_prop))
+    have hf (k) : Summable (f k) :=
+      Bdd.summable hw (hy.comp (g := fun y ↦ Complex.ofReal ((T ℝ k).eval y)) (by fun_prop))
     change ∑' i, f (n+2) i = r * ∑' i, f n i
     apply sub_eq_zero.mp
     apply (mul_eq_zero_iff_left (by norm_num : (2 : ℂ) ≠ 0)).mp

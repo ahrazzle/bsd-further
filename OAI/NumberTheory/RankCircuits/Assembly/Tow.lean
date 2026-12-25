@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open ScaleSeq SQ
@@ -35,7 +34,7 @@ def Tow (F : Cab z) (G : Gear z.rankR) (ε : ℝˢ) :=
       Capped (F.score d q G ε none A B)
         (-(d.edge G * (q.hor/q.vol)) + fuel G * q.loss d)
 
-lemma Flight.tow [Passage] [PassagePlus]
+lemma Flight.tow
     (f : F.Flight ε) (r : Strut ε)
     (h : F.Hoard G G.v ε) (h₀ : F.Hoard G 0 ε) :
     F.Tow G ε := by
@@ -48,13 +47,7 @@ lemma Flight.tow [Passage] [PassagePlus]
     linarith
 
   unfold Recipe.edge
-  split
-  · rename_i rk
-    obtain ⟨_,m,b⟩ := fits
-    obtain ⟨A,t,e⟩ := marked d q F r G rk f h h₀ R B
-      ((n.box b).fits (m.add (q.grip_mod r.1))) n near
-    exact ⟨A,t.mono l,e⟩
-  · rename_i rk
-    refine ⟨B,n.mono (by trop only [l,q.grip_pos r.1]),?_⟩
-    rw [score,ending,ite_eq_right rk,tally,sub_self,zero_div,zero_mul,neg_zero,zero_add]
-    exact Capped.zero.mono (mul_nonneg (fuel_nonneg G) (q.loss_pos d).le)
+  obtain ⟨_,m,b⟩ := fits
+  obtain ⟨A,t,e⟩ := marked d q F r G f h h₀ R B
+    ((n.box b).fits (m.add (q.grip_mod r.1))) n near
+  exact ⟨A,t.mono l,e⟩

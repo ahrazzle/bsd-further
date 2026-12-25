@@ -59,7 +59,7 @@ lemma one : Shine q 1 := fun s => map_one s.w
 lemma mul (h : Shine q x) (k : Shine q y) : Shine q (x*y) :=
   fun s => by rw [map_mul,h s,k s,mul_one]
 
-lemma ne (h : Shine q x) : x ≠ 0 := by mist only [h (mast q)]
+lemma ne (h : Shine q x) : x ≠ 0 := by xtrop +cash only [h (mast q)]
 
 lemma smul (h : Shine q x) {a} (g : a ∈ harbor q) : Shine q (a • x) :=
   fun s => by rw [← s.push_inv g]; exact h _
@@ -140,16 +140,16 @@ private lemma nick (r : Seat q) (h : r.w t ≤ 1) :
     rcases le_total 1 (v q c) with a | a
     · exact ⟨c,(max_eq_right a).symm⟩
     exact ⟨1,by rw [map_one,max_eq_left a]⟩
-  have n : d ≠ 0 := by mist +canonProp only [vd]
+  have n : d ≠ 0 := by xtrop +cash +canonProp only [vd]
   let x := (t - constX c) / constX d
   have shine : Shine q x := by
     intro s
     unfold x
-    mist only [p.one s,(p.crisp s).lower c,s.const c,s.const d,vd]
+    cash only [p.one s,(p.crisp s).lower c,s.const c,s.const d,vd]
   refine ⟨x,div_mem (sub_mem (A.level (p.field A)) (constX_mem_full ..))
-    (constX_mem_full ..),shine,by mist only [r.place.trivial _ n,e],?_⟩
+    (constX_mem_full ..),shine,by cash only [r.place.trivial _ n,e],?_⟩
   rintro w ⟨(⟨u,rfl⟩|⟨s,rfl⟩),b⟩
-  · mist only [b,u.place.trivial _ n,u.const_le c]
+  · cash only [b,u.place.trivial _ n,u.const_le c]
   exact (shine s).le
 
 /-- Norm it down. -/
@@ -172,8 +172,8 @@ lemma pinch (r : Seat q) (h : r.w t ≤ 1) :
       rw [← slide_inv]
       exact xb _ (roof_inv_slide b (A.guard_le g) (p.guard _ g))
   refine ⟨x*y,A.mem_B.mpr ⟨A.mem_F.mpr ⟨mul_mem xf yf,A.quiet.mp k⟩,
-    fun _ b => by mist only [xb _ b,yb _ b]⟩,xs.mul ys,?_⟩
-  mist only [xr,yb _ (r.roof h)]
+    fun _ b => by cash only [xb _ b,yb _ b]⟩,xs.mul ys,?_⟩
+  cash only [xr,yb _ (r.roof h)]
 
 lemma cutsB : Cuts (roof q t) A.F (A.B t) := by
   apply A.cuts_rim roof_le

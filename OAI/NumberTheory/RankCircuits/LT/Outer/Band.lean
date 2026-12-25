@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
@@ -10,12 +11,18 @@ namespace OAI.NumberTheory.RankCircuits.LT.Outer
 open Nat (Primes)
 open Filter
 
-/-- Weak Rankin-type upper bound for products over good primes, on
-geometric bands of integers. -/
+/--
+Weak Rankin-type upper bound for products over good primes, on
+geometric bands of integers.
+-/
 def Band (t : Primes → ℂ) (S : Set Primes) : Prop :=
-  ∃ c : ℝ, 1 < c ∧ ∃ C : ℝ, ∀ x : ℝ, 0 < x → ∀ V : Finset (Finset Primes),
-    (∀ s ∈ V, (∀ q ∈ s, q ∈ S) ∧ (∏ q ∈ s, (q : ℝ)) ∈ Set.Ico x (c * x)) →
-    (∑ s ∈ V, ∏ q ∈ s, (‖t q‖ ^ 2 / (q : ℝ))) ≤ C
+  ∃ c : ℝ,
+    1 < c
+      ∧ ∃ C : ℝ, ∀ x : ℝ,
+        0 < x
+          → ∀ V : Finset (Finset Primes),
+            (∀ s ∈ V, (∀ q ∈ s, q ∈ S) ∧ (∏ q ∈ s, (q : ℝ)) ∈ Set.Ico x (c * x))
+              → (∑ s ∈ V, ∏ q ∈ s, (‖t q‖ ^ 2 / (q : ℝ))) ≤ C
 
 lemma prod_injective :
     Function.Injective (fun s : Finset Primes => ∏ q ∈ s, (q : ℕ)) := by

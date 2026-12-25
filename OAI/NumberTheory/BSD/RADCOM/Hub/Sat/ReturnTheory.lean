@@ -20,11 +20,12 @@ universe u
 
 /-- Return from unrestricted ultralimits (see `Returns`). -/
 class ReturnTheory : Prop where
-  returns {ι : Type u} [Small.{0} ι] [Small.{1} ι] [UPTheory]
+  returns
+    {ι : Type u} [Small.{0} ι] [Small.{1} ι] [UPTheory]
     {U : Ultrafilter ι} [FreeUl U]
     {W V : Coh} [W.Core] [W.Monster] [V.Core]
-    (L : Limit U (fun _ => W) V) (D : L.Const) :
-    Returns D.toStrong
+    (L : Limit U (fun _ => W) V) (D : L.Const)
+    : Returns D.toStrong
   complete (W : Coh) [W.Core] [W.Monster] : W.FormComplete ∧ W.TorComplete
 
 lemma Monster.torComplete [ReturnTheory.{0}]

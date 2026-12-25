@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Square HX
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} {s : Slot} {r : ℝˢ}
 
@@ -37,7 +36,7 @@ theorem bill_cheap (z : Archive) : z.main.Cheap (z.main.scalar (bill z.E)) := by
 
 open Station
 
-theorem Signal.freight [PlaceAPI] (T : Torch z) (hs : s.Mod z.main.u)
+theorem Signal.freight (T : Torch z) (hs : s.Mod z.main.u)
     {u : Swarm z} (h : Signal r u) (hr : r ≤ Q 100000000) :
     z.main.Freight s (T.cold s u).hom (z.main.frostFee s + r*s.nu) := by
   have saf := h.safe hr
@@ -70,8 +69,6 @@ end OAI.NumberTheory.RankCircuits.Igneous.Freeze
 
 namespace OAI.NumberTheory.RankCircuits.Square.Station.Freight
 open NSA
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} {s : Slot} {a b : (z.X s).Aut} {c d : ℝˢ}
 

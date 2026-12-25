@@ -8,7 +8,6 @@ import Mathlib.RingTheory.LocalRing.Module
 /-! # Split sequences of matrices -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -28,10 +27,10 @@ namespace Mat
 open scoped Matrix
 
 section
-variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*}
-  [FunLike F R S] [RingHomClass F R S]
+variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*} [FunLike F R S] [RingHomClass F R S]
 
-variable [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
+variable
+  [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
   {f : Matrix n m R} {g : Matrix p n R}
 
 def SplitMono (f : Matrix n m R) := ∃ r : Matrix m n R, r * f = 1
@@ -39,7 +38,7 @@ def SplitMono (f : Matrix n m R) := ∃ r : Matrix m n R, r * f = 1
 def SplitEpi (f : Matrix n m R) := ∃ s : Matrix m n R, f * s = 1
 
 def Split (f : Matrix n m R) (g : Matrix p n R) :=
-  g * f = 0 ∧ ∃ (r : Matrix m n R) (s : Matrix n p R), r*f=1 ∧ g*s=1 ∧ f*r+s*g=1
+  g * f = 0 ∧ ∃ (r : Matrix m n R) (s : Matrix n p R), r * f = 1 ∧ g * s = 1 ∧ f * r + s * g = 1
 
 set_option linter.unusedSectionVars false
 

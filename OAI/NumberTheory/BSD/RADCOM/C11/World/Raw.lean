@@ -24,8 +24,7 @@ namespace QEuler
 def correction [Finite σ] (e : QEuler σ) : Corr (QCol σ) where
   val {I} _ _ _ p := e.word I (combine p).cov (combine p).cov
 
-def amp [Finite σ] (e : QEuler σ) (I : Type) [Fintype I]
-    (A : (W.word I).Col) : QEuler (I × σ) :=
+def amp [Finite σ] (e : QEuler σ) (I : Type) [Fintype I] (A : (W.word I).Col) : QEuler (I × σ) :=
   (Nat.card A.I : ℝ) • e.word I
 
 end QEuler
@@ -34,13 +33,11 @@ namespace C11.Quat
 
 variable (w : Quat W σ)
 
-def real [Fintype σ] [DecidableEq σ] (β : Beta)
-    (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] :
-    Chart (W.word I).columnShell (β.Form ((I × σ) × Fin 4)) :=
+def real [Fintype σ] [DecidableEq σ] (β : Beta) (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
+    : Chart (W.word I).columnShell (β.Form ((I × σ) × Fin 4)) :=
   (w.chart I).map β.realify
 
-def realLetter [Fintype σ] [DecidableEq σ] (β : Beta) :
-    Chart W.columnShell (β.Form (σ × Fin 4)) :=
+def realLetter [Fintype σ] [DecidableEq σ] (β : Beta) : Chart W.columnShell (β.Form (σ × Fin 4)) :=
   w.letter.map β.realify
 
 structure Law [C.Length] [C.Rectangle] [C.Linear KB] [Finite σ] : Prop where
@@ -58,10 +55,8 @@ variable [Fintype σ] [DecidableEq σ]
 structure Valid (w : Raw W σ) (β : Beta) : Prop extends w.toQuat.Law where
   rk : W.rk = 1
   total : w.words.ZeroTotal
-  symmetric : w.e.IsSymm
-  ei (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
-    (A : (W.word I).Col) :
-    ((w.real β I).lat A).EIGood (β.qe (w.e.amp I A))
+  ei (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] (A : (W.word I).Col)
+    : ((w.real β I).lat A).EIGood (β.qe (w.e.amp I A))
 
 end C11.Raw
 

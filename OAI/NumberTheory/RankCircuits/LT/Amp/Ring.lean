@@ -7,18 +7,14 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Mirror
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 open scoped Pointwise
-variable {G H : Type*}
-  [Group G] [TopologicalSpace G]
-  [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+variable
+  {G H : Type*} [Group G] [TopologicalSpace G] [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 variable {A B D : Amp G} {s t : Set G} {f g : G → ℂ} {C C' : ℝ}
 
 instance [IsTopologicalGroup G] : One (Amp G) := ⟨point 1⟩
 
-instance [IsTopologicalGroup G] : Mul (Amp G) :=
-  ⟨fun A B => (A.prod B).push (fun z => z.1 * z.2)⟩
+instance [IsTopologicalGroup G] : Mul (Amp G) := ⟨fun A B => (A.prod B).push (fun z => z.1 * z.2)⟩
 
 variable [IsTopologicalGroup G]
 
@@ -79,14 +75,14 @@ instance : Ring (Amp G) where
     refine congrArg _ (funext fun x => ?_)
     rw [mul_apply B D (by fun_prop)]
     simp only [mul_assoc]
-  left_distrib _ _ _ := by simp only [mul_def,prod_add,push_add]
-  right_distrib _ _ _ := by simp only [mul_def,add_prod,push_add]
-  zero_mul _ := by rw [mul_def,zero_prod,push_zero]
-  mul_zero _ := by rw [mul_def,prod_zero,push_zero]
+  left_distrib _ _ _ := by simp only [mul_def, prod_add, push_add]
+  right_distrib _ _ _ := by simp only [mul_def, add_prod, push_add]
+  zero_mul _ := by rw [mul_def, zero_prod, push_zero]
+  mul_zero _ := by rw [mul_def, prod_zero, push_zero]
 
-instance : Algebra ℂ (Amp G) := Algebra.ofModule
-  (by intros; simp only [mul_def,smul_prod,push_smul])
-  (by intros; simp only [mul_def,prod_smul,push_smul])
+instance : Algebra ℂ (Amp G) :=
+  Algebra.ofModule (by intros; simp only [mul_def, smul_prod, push_smul])
+    (by intros; simp only [mul_def, prod_smul, push_smul])
 
 def pointHom : G →* Amp G where
   toFun := point
@@ -109,18 +105,19 @@ instance : StarRing (Amp G) where
   star_involutive A := by
     change (A.mirror.push _).mirror.push _ = _
     rw [mirror_push, mirror_mirror, push_push _ continuous_inv continuous_inv]
-    simp only [inv_inv]; exact A.push_id
+    simp only [inv_inv]
+    exact A.push_id
   star_mul A B := by
-    change (A*B).mirror.push _ = _
+    change (A * B).mirror.push _ = _
     rw [mirror_mul, inv_mul_push]
   star_add A B := by
-    change (A+B).mirror.push _ = _
-    rw [mirror_add,push_add]
+    change (A + B).mirror.push _ = _
+    rw [mirror_add, push_add]
 
 lemma star_def (A : Amp G) : star A = A.mirror.push (·⁻¹) := rfl
 
 instance : StarModule ℂ (Amp G) where
-  star_smul c A := by rw [star_def,mirror_smul,push_smul,star_def]
+  star_smul c A := by rw [star_def, mirror_smul, push_smul, star_def]
 
 lemma star_apply (A : Amp G) (hf : Continuous f) :
     star A f = star (A (fun x => star (f x⁻¹))) := by
@@ -171,7 +168,7 @@ def pushHom (p : M) (hp : Continuous p) : Amp G →⋆ₐ[ℂ] Amp H where
   map_one' := push_one hp
   commutes' c := by
     change (algebraMap ℂ (Amp G) c).push p = _
-    rw [Algebra.algebraMap_eq_smul_one,push_smul,push_one hp,Algebra.algebraMap_eq_smul_one]
+    rw [Algebra.algebraMap_eq_smul_one, push_smul, push_one hp, Algebra.algebraMap_eq_smul_one]
   map_star' A := push_star A hp
 
 @[simp] lemma pushHom_apply (hp : Continuous p) (A : Amp G) :
@@ -180,7 +177,6 @@ def pushHom (p : M) (hp : Continuous p) : Amp G →⋆ₐ[ℂ] Amp H where
 end hom
 
 section product
-
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
 lemma cont_inl : Continuous (MonoidHom.inl G H) :=
@@ -222,7 +218,6 @@ lemma eval_const (A : Amp X) (c : ℂ) : A (fun _ => c) = A.mass * c := by
 
 @[simp] lemma mass_point (x : X) : (point x).mass = 1 :=
   point_apply x continuous_const
-
 
 @[simp] lemma mass_zero : (0 : Amp X).mass = 0 := rfl
 lemma mass_smul (c : ℂ) (A : Amp X) : (c • A).mass = c*A.mass := rfl

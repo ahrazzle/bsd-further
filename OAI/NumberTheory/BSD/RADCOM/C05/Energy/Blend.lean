@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
@@ -12,9 +13,9 @@ open scoped unitInterval Topology ENNReal
 
 open Energy
 
-variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
-  {d : Deg L (Form v)} {e : Euler v}
-  {ι : Type*} [Fintype ι]
+variable
+  {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
+  {d : Deg L (Form v)} {e : Euler v} {ι : Type*} [Fintype ι]
   {f : ι → F L} {a b c z : Side v ι} {k : ℝ}
 
 lemma tendsto_cross (d : Deg L (Form v)) (e : Euler v)

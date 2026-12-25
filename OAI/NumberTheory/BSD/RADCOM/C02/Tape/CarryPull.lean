@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Carry
-public import OAI.NumberTheory.HeckeWeil.EN.MapAPI
+public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
 
 /-!
 # Composition of pulls on tapes
@@ -13,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tape
 
 open OAI.NumberTheory.HeckeWeil Ent AR Filter
 
-variable {M : WeightPlan} [MapAPI]
+variable {M : WeightPlan}
 variable {F : Type} [Field F] [NumberField F] {d : Dim M}
 variable {K : Type} [Field K] [NumberField K] {e : Dim M}
 variable {J : Type} [Field J] [NumberField J] {r : Dim M}

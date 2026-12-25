@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.GlazeCost
@@ -8,17 +9,13 @@ public import OAI.NumberTheory.RankCircuits.VF.Producer
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 abbrev Wind (z : Archive) := (z.main.X hiSlot).Flag
 abbrev Snow (z : Archive) (s : Slot) := (z.main.X s).Flag
@@ -34,9 +31,6 @@ by traces and squared trace. -/
 def proxy (s : Slot) (X : Wind z) (Y : Snow z s) :=
   outlook z s X Y +
     2 * rc z * (((rise z s).map Y).ntr - Y.ntr) - rwk z * Y.ntr ^ 2
-
-@[legal] theorem legal_proxy (z : Archive) (s) : Legal (proxy (z:=z) s) := by
-  unfold proxy; legal
 
 theorem proxy_eq (X : Wind z) (Y : Snow z s) :
     proxy s X Y = lowCost z s Y +
@@ -64,7 +58,6 @@ theorem proxy_sort (x : X.box amplitude) (y : Y.box amplitude) (h : Z.box amplit
   xtrop -triggers only [ch,fee,congrArg (2 * rc z * ·) tr,
     congrArg (rwk z * ·) (Flag.ntr_sq_sort Y Z e)]
 
-omit [PlaceAPI] in
 theorem rise_ntr (y : Y.Fits gS) :
     ((rise z s).map Y).ntr =ₐ[z.main.G.res gS.v] Y.ntr := by
   rw [Flag.ntr_eq,Flag.ntr_eq,(z.poolCross l).low_unit]

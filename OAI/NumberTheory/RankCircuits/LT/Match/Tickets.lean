@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Zones
 
@@ -11,11 +12,12 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
   {S : Set Nat.Primes} {t : Flight F E}
 
 namespace Setup
-variable [FiniteLaw] [Arch.Law] (p : Setup t S)
+variable [Arch.Law] (p : Setup t S)
 
 lemma pad_ticket : p.desk.Safe ∅ p.W p.V :=
   .of_rule .bad ⟨rfl,rfl⟩
@@ -56,7 +58,7 @@ private lemma diff_ticket {j : Key E S} (hs : ¬ p.score.plain j) {n} (hn : 0 < 
   have e : j.v.under t.i = v.v := rfl
   apply p.key_ticket v
   rw [Zone.key_inert p (j:=v) hs e]
-  refine Or.inr ⟨rfl,⟨?_,v.v.CS_local ..,(FiniteLaw.pair t (p.good v.mem) e hs).CS n hn⟩,
+  refine Or.inr ⟨rfl,⟨?_,v.v.CS_local ..,(t.finite_pair (p.good v.mem) e hs).CS n hn⟩,
     j.v.eK_mul_CS ..,j.v.CS_mul_eK ..,v.v.eK_mul_CS ..,v.v.CS_mul_eK ..⟩
   exact (j.v.CS_local ..).mono (one_above t e hs).ge
 

@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Hop.Mix
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

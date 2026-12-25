@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Correct
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.PairVenue
@@ -158,18 +159,27 @@ private theorem correct [C.Ab] [Splitting C] (ht : Test T) {ε : ℝ}
 end Arena
 end
 
-public theorem correctTask [VenueTask] : CorrectTask where
-  correct := by
-    intro C _ _ _ _ _ _ _ tail K _ _ _ _ _ _ align ε he
-    obtain ⟨δ, hd, fix⟩ := align ε he
-    refine ⟨δ, hd, ?_⟩
-    intro B H hb hh T ht
-    obtain ⟨A⟩ := Arena.nonempty tail hb hh
-    obtain ⟨comm, e⟩ := A.rectangle ht
-    refine ⟨comm, fun h => ?_⟩
-    have : Nontrivial A.V.obj.End := ⟨1, 0, fun h => A.V.pos.ne' (by
-      rw [← Ob.Hom.rr_one, h]; simp)⟩
-    obtain ⟨a⟩ := fix _ inferInstance (A.symm ht) (e.ge.trans h)
-    exact A.correct ht a
+/-- If bipartite tests have low rectangle defect, produce a true cocycle
+on a summand of high mass, close to the link through a column. -/
+public theorem correct [VenueTask]
+    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+    [C.Ab] [C.Complete] [Splitting C] (tail : Tail C)
+    (K : Type) [Group K] [MetricSpace K] [IsTopologicalGroup K] [CompactSpace K]
+    [MeasurableSpace K] [BorelSpace K] (align : Exchange.Alignable K) :
+    ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+    ∀ {B H : C.Ob}, 0 < B.rk → 0 < H.rk →
+    ∀ T : Label (B * B * H).End K, Test T →
+    rectComm (link T) ∧ (defect (link T) ≤ δ → Corrected ε (link T)) := by
+  intro ε he
+  obtain ⟨δ, hd, fix⟩ := align ε he
+  refine ⟨δ, hd, ?_⟩
+  intro B H hb hh T ht
+  obtain ⟨A⟩ := Arena.nonempty tail hb hh
+  obtain ⟨comm, e⟩ := A.rectangle ht
+  refine ⟨comm, fun h => ?_⟩
+  have : Nontrivial A.V.obj.End := ⟨1, 0, fun h => A.V.pos.ne' (by
+    rw [← Ob.Hom.rr_one, h]; simp)⟩
+  obtain ⟨a⟩ := fix _ inferInstance (A.symm ht) (e.ge.trans h)
+  exact A.correct ht a
 
 end OAI.NumberTheory.BSD.RADCOM.Split

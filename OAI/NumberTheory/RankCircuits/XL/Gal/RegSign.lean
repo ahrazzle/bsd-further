@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Still
@@ -81,39 +82,44 @@ lemma tap_column (L : LodeLaw r) (hur : r.Ur) {ι : Type} {z : ι → Lifting r}
   rw [mul_zero, zero_smul, zero_add, zero_add] at h
   rw [sub_mul, h, smul_mul_assoc, one_mul, sub_self]
 
-theorem st_regular (L : LodeLaw r) (hne : q ≠ p) (hp : (2 : ZMod p) ≠ 0)
-    (hb : b.Sharp) (hur : r.Ur) (hn : ¬Scalar (r.rho (frob q))) :
-    Nonempty (Chart b {V | V.StSign s}) := by
-  obtain ⟨i,j,detect⟩ := kill_detect
-    (show (r.rho (frob q) - (((s : ℤ) : ZMod p) * q.val) • 1) ≠ 0 from
-      fun e => hn ⟨_, sub_eq_zero.mp e⟩)
-  have bound : Thin p r.h0 (ZMod p) :=
-    ⟨inferInstance, by
+theorem st_regular
+    (L : LodeLaw r) (hne : q ≠ p) (hp : (2 : ZMod p) ≠ 0) (hb : b.Sharp) (hur : r.Ur)
+    (hn : ¬ Scalar (r.rho (frob q)))
+    : Nonempty (Chart b {V | V.StSign s}) := by
+  obtain ⟨i, j, detect⟩ :=
+    kill_detect (show (r.rho (frob q) - (((s : ℤ) : ZMod p) * q.val) • 1) ≠ 0 from fun e =>
+      hn ⟨_, sub_eq_zero.mp e⟩)
+  have bound : Thin p r.h0 (ZMod p) := ⟨
+    inferInstance,
+    by
       rw [Thin.card_p]
-      simpa using Nat.pow_le_pow_right p.2.pos (show 1 ≤ r.h0 from h0_regular hp hur hn)⟩
+      simpa using Nat.pow_le_pow_right p.2.pos (show 1 ≤ r.h0 from h0_regular hp hur hn)
+  ⟩
   let c : Set (Lifting r) := {V | V.StSign s}
   apply b.chart_smooth c
   rw [ite_eq_right hne, add_zero]
   apply bound.inj (fun d => d.val (tau q) i j)
-  suffices ∀ d ∈ b.spray c, d (tau q) i j = 0 → d = 0 from
-    fun x y h => Subtype.ext (sub_eq_zero.mp
-      (this _ (sub_mem x.property y.property) (sub_eq_zero.mpr h)))
+  suffices ∀ d ∈ b.spray c, d (tau q) i j = 0 → d = 0 from fun x y h =>
+    Subtype.ext (sub_eq_zero.mp (this _ (sub_mem x.property y.property) (sub_eq_zero.mpr h)))
   intro d hd hij
   apply hb c d hd
-  obtain ⟨_,_,z,hz,T,rfl⟩ := b.mem_spray.mp hd
+  obtain ⟨_, _, z, hz, T, rfl⟩ := b.mem_spray.mp hd
   have hs (k) := (b.slice_stSign _ s).mpr (hz k)
   have ht : T.jet (tau q) = 0 :=
-    detect _ (tap_column L hur T hs) (by
-      simpa [hur _ (inv_mem (tau_mem q))] using T.isJet.det (tau q)) hij
+    detect _ (tap_column L hur T hs)
+      (by simpa [hur _ (inv_mem (tau_mem q))] using T.isJet.det (tau q)) hij
   have tr : (T.jet (frob q)).trace = 0 :=
-    (T.jet_trace _).match_d (T.ink_tick (((s : ℤ) : ℤ_[p]) * (q.val+1)))
+    (T.jet_trace _).match_d (T.ink_tick (((s : ℤ) : ℤ_[p]) * (q.val + 1)))
       (fun k => by rw [map_mul, map_intCast, map_add, map_natCast, map_one]; exact (hs k).2)
-  obtain ⟨x,hx⟩ := regular hp T.isJet hn tr
+  obtain ⟨x, hx⟩ := regular hp T.isJet hn tr
   have hi g (hg : g ∈ inertia q) : r.swing x g = 0 := by
     rw [r.swing_def, r.motion_apply, hur g hg, mul_one, one_mul, sub_self]
-  exact ⟨x, jet_ext (r.swing_jet x) T.isJet
-    (fun g hg => by rw [hi g (wild_le_inertia q hg), tap_wild L hur T g hg])
-    (by rw [hi _ (tau_mem q), ht]) hx⟩
+  exact ⟨
+    x,
+    jet_ext (r.swing_jet x) T.isJet
+      (fun g hg => by rw [hi g (wild_le_inertia q hg), tap_wild L hur T g hg])
+      (by rw [hi _ (tau_mem q), ht]) hx
+  ⟩
 
 end Still
 

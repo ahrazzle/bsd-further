@@ -36,24 +36,21 @@ variable (W : WallRep C J) (m : MarkMap T C)
 
 /-- Pencil of marker sections on a slice. -/
 def markPen (s : Finset ℕ) (U : Set (HMat ℕ)) (b : HMat ℕ) : Pen T C :=
-  .of s U (fun A => W.X (b+A)) (fun A B => m (B-A) (b+A))
+  .of s U (fun A => W.X (b + A)) (fun A B => m (B - A) (b + A))
 
-@[simp] lemma markPen_supp (s U b) : (W.markPen m s U b).supp = s := rfl
-@[simp] lemma markPen_dom (s U b) : (W.markPen m s U b).dom = U := rfl
 @[simp] lemma markPen_obj (s U b A) : (W.markPen m s U b).obj A = W.X (b+A) := rfl
 
 /-- Completion of the marker pencil over the wall-PD domain. -/
-def wallPD (s : Finset ℕ) : Pen T C :=
-  (W.markPen m s (Pen.wallDom s) 0).up
-
-@[simp] lemma wallPD_supp (s) : (W.wallPD m s).supp = s := rfl
+def wallPD (s : Finset ℕ) : Pen T C := (W.markPen m s (Pen.wallDom s) 0).up
 
 end WallRep
 
 /-- Slice fits in the domain of marker laws. -/
-structure WallDom.MarkSlice (D : WallDom) (P : HMat ℕ → Prop)
-    (s : Finset ℕ) (U : Set (HMat ℕ)) (b : HMat ℕ) : Prop extends Pen.Widths s U where
-  valid {A} : A ∈ U → D.Valid (b+A)
-  sub {A B} : A ∈ U → B ∈ U → P (A-B)
+structure WallDom.MarkSlice
+    (D : WallDom) (P : HMat ℕ → Prop) (s : Finset ℕ) (U : Set (HMat ℕ)) (b : HMat ℕ)
+    : Prop
+    extends Pen.Widths s U where
+  valid {A} : A ∈ U → D.Valid (b + A)
+  sub {A B} : A ∈ U → B ∈ U → P (A - B)
 
 end OAI.NumberTheory.BSD.RADCOM

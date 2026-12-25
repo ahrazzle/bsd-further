@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Roster
@@ -12,14 +13,12 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 namespace Stage
 
 variable [NumberField K] (s : Stage K)
 
 /-- Message components other than tiles. -/
-abbrev Other (k : ℕ) :=
-  s.alphabet × (Fin s.L → Parcel K k) × (s.pad → Bool)
+abbrev Other (k : ℕ) := s.alphabet × (Fin s.L → Parcel K k) × (s.pad → Bool)
 
 def Msg (k : ℕ) := s.Map × s.Other k
 
@@ -32,8 +31,7 @@ def rootRow (K : Type) [Field K] [NumberField K] : Row K := Classical.ofNonempty
 abbrev Cue (k : ℕ) (v : Row K) :=
   ((σ : Arch K) → row σ = v → Fin s.J → Bool) × (rootRow K = v → s.Other k)
 
-def post {k : ℕ} (v : Row K) (m : s.Msg k) : s.Cue k v :=
-  (fun σ _ => m.1 σ, fun _ => m.2)
+def post {k : ℕ} (v : Row K) (m : s.Msg k) : s.Cue k v := (fun σ _ => m.1 σ, fun _ => m.2)
 
 lemma posting (k) : Bijective (fun (m : s.Msg k) v => s.post v m) := by
   let undo (p : ∀ v, s.Cue k v) : s.Msg k :=
@@ -98,8 +96,7 @@ def r (m : s.Msg k) := s.boost m.1 m.2.1
 def mark (b : Bool) : 𝓞 K := if b then 1 else 0
 
 open scoped Classical in
-def offset (m : s.Msg k) (i : s.Sensor) : 𝓞 K :=
-  if h : i ∈ s.pad then mark (m.2.2.2 ⟨i,h⟩) else 0
+def offset (m : s.Msg k) (i : s.Sensor) : 𝓞 K := if h : i ∈ s.pad then mark (m.2.2.2 ⟨i, h⟩) else 0
 
 lemma gap (m : s.Msg k) (i) : m.offset i = 0 ∨ (i ∈ s.pad ∧ m.offset i = 1) := by
   unfold offset mark

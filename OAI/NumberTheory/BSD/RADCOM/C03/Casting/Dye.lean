@@ -52,9 +52,6 @@ namespace Dye
 variable {S : Stage ν} {A B C : S.F}
 variable {ι κ τ υ : Type} [Fintype ι] [Fintype κ] [Fintype τ] [Fintype υ]
 
-instance [IsEmpty ι] : Subsingleton (Dye S A ι) :=
-  ⟨fun _ _ => Dye.ext (funext fun _ => Subsingleton.elim ..)⟩
-
 def ref (d : Dye S A ι) (h : Nonempty ι) : S.Ref (S.F.copy (tray _ h) ▣ A) :=
   fun v => (d.hue v).row h
 
@@ -73,7 +70,6 @@ instance : PartialOrder (Dye S A ι) where
 
 instance : Zero (Dye S A ι) := ⟨⟨fun _ => 0, by simp⟩⟩
 
-@[simp] lemma hue_zero (v) : (0 : Dye S A ι).hue v = 0 := rfl
 @[simp] lemma ref_zero (h) : (0 : Dye S A ι).ref h = 0 := rfl
 
 open scoped Classical in

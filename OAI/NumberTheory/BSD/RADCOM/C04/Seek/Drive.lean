@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Road
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.High
 
 /-!
@@ -147,7 +148,6 @@ private lemma send {f : Sim E g} (vf : f.Valid s.W s.k)
 
 end Ready
 
-
 /-! ## Updating the deck -/
 
 private def swap (c : Cluster E g) (i : Fin g) (m : ℕ) : Cluster E g :=
@@ -219,7 +219,8 @@ private lemma cover (hc : s.Legal c) (todo : Finset (Axis g)) (i : Fin g) :
   apply (h.send (h.valid (mbr.legal hc) r) (i := i) (inv_pos.mpr (h.vp _)) _ _ _).mono
   · intro m sent
     exact sent _ ⟨swap b i m,road_member.mpr (swap_member mbr),k,r,bin,rfl⟩
-  · rw [(h.shape ..).height, aperture]; pmoney h only
+  · rw [(h.shape ..).height, aperture]; lcash only [h.huge, h.g_le,
+      h.v_succ_lo i, h.v_hi i.succ, h.rad.1, h.rad.2, h.Rbox.1, h.Rbox.2, h.N_lo]
   · rw [(h.shape ..).lo,mbr.1]
     exact le_add_of_nonneg_right (mul_nonneg hr.1 h.radp.le)
   · change _ < ((v s.n s.j i.succ)⁻¹)⁻¹
@@ -237,13 +238,13 @@ private lemma road_send (hc : s.Legal c) {a : Fin g → ℝ} (ha : ∀ j, 0 ≤ 
     exact sent _ (mem (h.prices.sim_cap _ (h.road_valid (h.swap_legal hc i m) ha)))
   · rw [(h.road_dims ..).height]
     change _ ≤ s.R / a i
-    pmoney h only [ci]
+    lcash only [h.Rbox.1, h.n_pow, h.huge, ci.1, ci.2]
 
 private lemma budget_low (hb : s.Fares β) (i : Fin g) :
     (β i.succ)⁻¹ < (s.via β i)⁻¹ := by
   rw [← one_div,← one_div]
   apply one_div_lt_one_div_of_lt (h.via_ok hb i).1
-  rw [via]; pmoney h only
+  rw [via]; lcash only [h.huge, h.g_le]
 
 /-! ## Edge construction and route -/
 
@@ -255,7 +256,8 @@ private lemma drive_edge (hc : s.Legal c) (hb : s.Fares β) (hi : i.succ ∈ tod
   let a (j : Fin g) := if j = i then (1 - v s.n s.j i.succ)⁻¹ else 0
   have ci : a i ∈ Set.Ioc (0:ℝ) (2*s.n) := by
     simp only [a,ite_eq_left rfl]
-    pmoney h only
+    have a : v s.n s.j i.succ ≤ 1/2 := by lcash only [h.v_hi i.succ, h.N_huge]
+    constructor <;> lcash only [a, h.three]
   have bound (j) : a j ∈ Set.Icc (0:ℝ) (2*s.n) := by
     by_cases hj : j = i
     · rw [hj]; exact Set.Ioc_subset_Icc_self ci
@@ -264,7 +266,7 @@ private lemma drive_edge (hc : s.Legal c) (hb : s.Fares β) (hi : i.succ ∈ tod
   have nn (j) := (bound j).1
   have low : 1 - slack s.n < (a i)⁻¹ := by
     simp only [a, ite_eq_left rfl, inv_inv, sub_lt_sub_iff_left]
-    pmoney h only
+    lcash only [h.huge, h.g_le, h.v_succ_lo i, h.v_hi i.succ, h.N_lo] unfold [slack]
   have send_aux := h.road_send hc nn ci low
   have send_test := h.road_send hc (fun j => (h.via_ok hb j).1.le) (h.via_ok hb i)
     (h.budget_low hb i)

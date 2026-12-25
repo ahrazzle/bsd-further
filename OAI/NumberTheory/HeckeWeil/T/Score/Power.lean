@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Base
 
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Score.Base
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
@@ -16,8 +16,8 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft scaleBot)
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 

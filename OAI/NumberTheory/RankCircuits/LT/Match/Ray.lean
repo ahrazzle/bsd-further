@@ -13,11 +13,12 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 
 open XL.Auto Amp
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-  (t : Flight F E) {r : Row} (w : Spot E r)
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+  (t : Flight F E)
+  {r : Row} (w : Spot E r)
 
-def ray : GL2 (Ade F) →* GL2 (Ade E) :=
-  w.place.postG.comp (w.place.readG.comp (Ade.mapG t.i))
+def ray : GL2 (Ade F) →* GL2 (Ade E) := w.place.postG.comp (w.place.readG.comp (Ade.mapG t.i))
 
 @[fun_prop] lemma continuous_ray : Continuous (ray t w) :=
   w.place.continuous_postG.comp (w.place.continuous_readG.comp (by fun_prop))
@@ -30,8 +31,7 @@ lemma ray_post {v} (e : w.under t.i = v) (g) :
   simp only [ray, MonoidHom.coe_comp, Function.comp_apply]
   rw [← Spot.mapG_place_readG t.i e, Place.readG_postG]
 
-def shine : Parcel F →⋆ₐ[ℂ] Parcel E :=
-  pushHom (ray t w) (continuous_ray t w)
+def shine : Parcel F →⋆ₐ[ℂ] Parcel E := pushHom (ray t w) (continuous_ray t w)
 
 lemma shine_root (A) : (shine t w A).Local {w.place} :=
   (A.within_univ.push _).mono (by rintro _ ⟨g,_,rfl⟩; exact (beam_ray t w g).root)
@@ -58,26 +58,29 @@ lemma shine_match {v} (e : w.under t.i = v) (hs : t.Split v)
   exact ha.within.push_eq (by fun_prop) (by fun_prop)
     (fun g hg => congrArg traceDet ((beam_ray t w g).fold e hg hs))
 
-theorem shine_word {τ : Type*} {v : Spot F r} (hs : t.Split v)
+theorem shine_word
+    {τ : Type*} {v : Spot F r} (hs : t.Split v)
     {up : τ → Parcel E} {down : τ → Parcel F}
-    (root : ∀ i, (down i).Local {v.place})
-    (hc : ∀ i j, Commute (down i) (down j))
+    (root : ∀ i, (down i).Local {v.place}) (hc : ∀ i j, Commute (down i) (down j))
     (link : ∀ i, ∃ w : Spot E r, w.under t.i = v ∧ up i = shine t w (down i))
-    (l : List τ) :
-    Stamp t {v.place} (l.map up).prod (l.map down).prod := by
+    (l : List τ)
+    : Stamp t {v.place} (l.map up).prod (l.map down).prod := by
   choose w hw e using link
-  have loc : (l.map down).prod.Local {v.place} :=
-    .list_prod (by simpa using fun i _ => root i)
+  have loc : (l.map down).prod.Local {v.place} := .list_prod (by simpa using fun i _ => root i)
   rw [funext e]
   refine ⟨.list_prod ?_, loc, ?_⟩
   · intro A hA
-    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hA
-    exact (shine_root t (w i) _).mono
-      (Set.singleton_subset_iff.mpr (congrArg Spot.place (hw i)))
-  · obtain ⟨u,hu⟩ := Spot.under_surjective t.i v
-    refine (align (fun i z => shine t z (down i)) (fun _ _ => shine_turn ..)
-      (fun i _ j _ => shine_commute _ _ _ (hc i j)) w (fun _ => u)
-      (fun i => (hw i).trans hu.symm) l).trans ?_
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hA
+    exact (shine_root t (w i) _).mono (Set.singleton_subset_iff.mpr (congrArg Spot.place (hw i)))
+  · obtain ⟨u, hu⟩ := Spot.under_surjective t.i v
+    refine (align
+      (fun i z => shine t z (down i))
+      (fun _ _ => shine_turn ..)
+      (fun i _ j _ => shine_commute _ _ _ (hc i j))
+      w
+      (fun _ => u)
+      (fun i => (hw i).trans hu.symm)
+      l).trans ?_
     have k := shine_match t u hu hs loc
     rw [map_list_prod, List.map_map] at k
     exact k

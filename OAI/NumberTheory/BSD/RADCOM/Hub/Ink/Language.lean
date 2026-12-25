@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Ink.Page
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Signature
@@ -37,7 +38,7 @@ def changeNames (f : X → Y) : Test X → Test Y
   | .right x y a b => .right (rename f x) (rename f y) (label f a) (label f b)
   | .pressure x w K t r => .pressure (rename f x) w (label f ∘ K) t r
   | .spect x y a K K' r =>
-      .spect (rename f x) (rename f y) (label f a) (label f ∘ K) (label f ∘ K') r
+    .spect (rename f x) (rename f y) (label f a) (label f ∘ K) (label f ∘ K') r
 
 lemma rename_fin (x : Host X) :
     ∀ᶠ s : Finset X in atTop, ∀ {Y : Type 1} {f g : X → Y}, Set.EqOn f g s →
@@ -96,11 +97,11 @@ lemma changeNames_fin (d : Test X) :
 def language : Positive.Language.{1} where
   Atom := Test
   map := changeNames
-  map_id d := by cases d <;> simp [changeNames,Function.comp_def]
-  map_comp _ _ d := by cases d <;> simp [changeNames,Function.comp_def]
+  map_id d := by cases d <;> simp [changeNames, Function.comp_def]
+  map_comp _ _ d := by cases d <;> simp [changeNames, Function.comp_def]
   finitary d := by
-    obtain ⟨s,h⟩ := (changeNames_fin d).exists
-    exact ⟨_,s.finite_toSet,h⟩
+    obtain ⟨s, h⟩ := (changeNames_fin d).exists
+    exact ⟨_, s.finite_toSet, h⟩
 
 abbrev Diagram (X : Type 1) := Set (Test X)
 
@@ -110,11 +111,10 @@ def Page.Holds (R : Page W X) : Test X → Prop
   | .inf x a b c => R.mark x a ⊓ R.mark x b = R.mark x c
   | .map w a b => (R.A.arr w.hom).map (R.mark w.src a) = R.mark w.tgt b
   | .comap w a b => (R.A.arr w.hom).comap (R.mark w.tgt b) = R.mark w.src a
-  | .right x y a b => R.mark x a * R.A.top y = R.mark (x*y) b
-  | .pressure x w K t r =>
-      (∀ j, 0 ≤ w j) ∧ (W.D (R.A.bun x)).P ⟨w, R.mark x ∘ K⟩ t = r
-  | .spect x y a K K' r => SpectBound (R.A.host x) (R.A.host y)
-      (R.mark (x*y) a) (R.mark x ∘ K) (R.mark x ∘ K') r
+  | .right x y a b => R.mark x a * R.A.top y = R.mark (x * y) b
+  | .pressure x w K t r => (∀ j, 0 ≤ w j) ∧ (W.D (R.A.bun x)).P ⟨w, R.mark x ∘ K⟩ t = r
+  | .spect x y a K K' r =>
+    SpectBound (R.A.host x) (R.A.host y) (R.mark (x * y) a) (R.mark x ∘ K) (R.mark x ∘ K') r
 
 lemma Page.pull_holds (R : Page W Y) (f : X → Y) (d) :
     (R.pull f).Holds d ↔ R.Holds (changeNames f d) := by
@@ -122,24 +122,21 @@ lemma Page.pull_holds (R : Page W Y) (f : X → Y) (d) :
 
 def Page.diagram (R : Page W X) : Diagram X := {d | R.Holds d}
 
-def Pass (R : Page W X) (S : Page V X) : Prop :=
-  R.diagram ⊆ S.diagram
+def Pass (R : Page W X) (S : Page V X) : Prop := R.diagram ⊆ S.diagram
 
-def Consistent (D : Diagram X) : Prop :=
-  ∃ (W : Coh) (_ : W.Core) (R : Page W X), D ⊆ R.diagram
+def Consistent (D : Diagram X) : Prop := ∃ (W : Coh) (_ : W.Core) (R : Page W X), D ⊆ R.diagram
 
 lemma Page.consistent [W.Core] (R : Page W X) : Consistent R.diagram :=
   ⟨W,inferInstance,R,.refl _⟩
 
 class PageCompactness : Prop where
-  consistent {X : Type 1} {D : Diagram X} :
-    (∀ A ⊆ D, A.Finite → Consistent A) → Consistent D
+  consistent {X : Type 1} {D : Diagram X} : (∀ A ⊆ D, A.Finite → Consistent A) → Consistent D
 
 def theory [PageCompactness] : Positive.Theory language where
   Consistent := Consistent
   maps := by
-    rintro X Y f D E m ⟨W,s,R,h⟩
-    exact ⟨W,s,R.pull f,fun d hd => (R.pull_holds f _).mpr (h (m hd))⟩
+    rintro X Y f D E m ⟨W, s, R, h⟩
+    exact ⟨W, s, R.pull f, fun d hd => (R.pull_holds f _).mpr (h (m hd))⟩
   compact := PageCompactness.consistent
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ink

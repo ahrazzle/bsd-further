@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Entropy
@@ -92,7 +93,7 @@ lemma recede_key {α : Type} {f : E.Ω → α} {b : ℝ}
   have cost : c.q none 0 (tap f 1 + tap a.res z) ≤
       b * (E.D / E.Z) + (Spot.key a).tax 0 z := by
     rw [Chart.q, mul_zero, ← Test.pull_dil]
-    have e := Kit.cold_scale c.ctx 0 ((tap f 1 + tap a.res z).pull c.emb) E.D_pos.le
+    have e := XKit.cold_scale c.ctx 0 ((tap f 1 + tap a.res z).pull c.emb) E.D_pos.le
     rw [smul_zero] at e
     rw [← Test.dil] at e
     change c.ctx.Q none 0 _ / _ ≤ _

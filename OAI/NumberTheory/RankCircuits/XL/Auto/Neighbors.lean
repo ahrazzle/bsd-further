@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Hecke
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Reps
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Nat (Primes)
 open Filter

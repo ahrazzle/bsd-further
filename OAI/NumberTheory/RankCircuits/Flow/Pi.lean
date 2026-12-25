@@ -44,18 +44,17 @@ private theorem exch_inv : Function.Involutive (exchFn c i) := by
   simp [exchFn]
 
 /-- Trade an index for its fresh independent copy. -/
-theorem exchange {A : Type} (s : ∀ i, (c i).I → ℝ) (f : (pi c).Ω → A) :
-    Deck.mk ((pi c).prod (c i))
-      (Sum.elim (fun k ↦ s k.1 k.2) (s i))
-      (fun p ↦ f (Function.update p.1 i p.2)) =
-    Deck.mk (pi c) (fun k ↦ s k.1 k.2) f := by
+theorem exchange {A : Type} (s : ∀ i, (c i).I → ℝ) (f : (pi c).Ω → A)
+    : Deck.mk ((pi c).prod (c i)) (Sum.elim (fun k ↦ s k.1 k.2) (s i))
+        (fun p ↦ f (Function.update p.1 i p.2))
+      = Deck.mk (pi c) (fun k ↦ s k.1 k.2) f := by
   let d := (pi c).prod (c i)
   let t : d.I → ℝ := Sum.elim (fun k ↦ s k.1 k.2) (s i)
   let a := (exchIndex_inv c i).toPerm _
   let b := (exch_inv c i).toPerm _
-  have aligned k :
-      d.desk k = d.desk (exchIndexFn c i k) ∧ t k = t (exchIndexFn c i k) ∧
-      ∀ p, d.sym k p ≍ d.sym (exchIndexFn c i k) (b p) := by
+  have aligned k
+      : d.desk k = d.desk (exchIndexFn c i k) ∧ t k = t (exchIndexFn c i k)
+        ∧ ∀ p, d.sym k p ≍ d.sym (exchIndexFn c i k) (b p) := by
     rcases k with (⟨j, k⟩ | k)
     · by_cases h : j = i
       · subst j
@@ -70,16 +69,18 @@ theorem exchange {A : Type} (s : ∀ i, (c i).I → ℝ) (f : (pi c).Ω → A) :
       change (c i).sym k p.2 ≍ (c i).sym k (Function.update p.1 i p.2 i)
       rw [Function.update_self]
   refine Eq.trans ?_ (Deck.fst (pi c) (c i) (fun k ↦ s k.1 k.2) (s i) f)
-  exact Deck.reindex d d a b (fun k ↦ (aligned k).1)
+  exact Deck.reindex d d a b
+    (fun k ↦ (aligned k).1)
     (fun k p ↦ eq_of_heq ((cast_heq ..).trans ((aligned k).2.2 p)))
-    (fun k ↦ (aligned k).2.1) (fun _ ↦ rfl)
+    (fun k ↦ (aligned k).2.1)
+    (fun _ ↦ rfl)
 
 end Exchange
 variable (c : I → F.Ctx) (s : ∀ i, (c i).I → ℝ)
 
-theorem deck_pi_sum {A : Type} [AddCommGroup A] (f : ∀ i, (c i).Ω → A) (u : Finset I) :
-    Deck.mk (pi c) (fun k ↦ s k.1 k.2) (fun x ↦ ∑ i ∈ u, f i (x i)) =
-    ∑ i ∈ u, Deck.mk (c i) (s i) (f i) := by
+theorem deck_pi_sum {A : Type} [AddCommGroup A] (f : ∀ i, (c i).Ω → A) (u : Finset I)
+    : Deck.mk (pi c) (fun k ↦ s k.1 k.2) (fun x ↦ ∑ i ∈ u, f i (x i))
+      = ∑ i ∈ u, Deck.mk (c i) (s i) (f i) := by
   classical
   induction u using Finset.induction_on with
   | empty => simp [Deck.mk_const, Deck.zero_def]
@@ -88,22 +89,22 @@ theorem deck_pi_sum {A : Type} [AddCommGroup A] (f : ∀ i, (c i).Ω → A) (u :
     congr 1
     funext p
     rw [Finset.sum_insert hi, Function.update_self, add_comm]
-    exact congrArg (· + f i p.2) (Finset.sum_congr rfl fun j m ↦
-      congrArg (f j) (Function.update_of_ne (ne_of_mem_of_not_mem m hi) ..))
+    exact congrArg (· + f i p.2)
+      (Finset.sum_congr rfl fun j m ↦
+        congrArg (f j) (Function.update_of_ne (ne_of_mem_of_not_mem m hi) ..))
 
 variable [Laws F] (v : Option F.V)
 
-theorem Q_exchange [DecidableEq I] (i) (t : Test (F.ports v) (pi c).Ω) :
-    ((pi c).prod (c i)).Q v (Sum.elim (fun k ↦ s k.1 k.2) (s i))
-      (t.pull (fun p ↦ Function.update p.1 i p.2)) =
-    (pi c).Q v (fun k ↦ s k.1 k.2) t := by
+theorem Q_exchange [DecidableEq I] (i) (t : Test (F.ports v) (pi c).Ω)
+    : ((pi c).prod (c i)).Q v (Sum.elim (fun k ↦ s k.1 k.2) (s i))
+        (t.pull (fun p ↦ Function.update p.1 i p.2))
+      = (pi c).Q v (fun k ↦ s k.1 k.2) t := by
   simpa only [Deck.rank_mk, Test.pull_id] using!
     congrArg (fun x ↦ Deck.rank x v t) (exchange c i s id)
 
-
-theorem Q_pi (t : ∀ i, Test (F.ports v) (c i).Ω) (u : Finset I) :
-    (pi c).Q v (fun k ↦ s k.1 k.2) (∑ i ∈ u, (t i).pull (fun x ↦ x i)) =
-    ∑ i ∈ u, (c i).Q v (s i) (t i) := by
+theorem Q_pi (t : ∀ i, Test (F.ports v) (c i).Ω) (u : Finset I)
+    : (pi c).Q v (fun k ↦ s k.1 k.2) (∑ i ∈ u, (t i).pull (fun x ↦ x i))
+      = ∑ i ∈ u, (c i).Q v (s i) (t i) := by
   classical
   induction u using Finset.induction_on with
   | empty => simp
@@ -125,17 +126,18 @@ namespace Test
 
 variable {P : Ports} {A : I → Type}
 
-def pi (t : ∀ i, Test P (A i)) : Test P (∀ i, A i) :=
-  ∑ i, (t i).pull (fun x ↦ x i)
+def pi (t : ∀ i, Test P (A i)) : Test P (∀ i, A i) := ∑ i, (t i).pull (fun x ↦ x i)
 
-theorem exact_pi_le {B : I → Type} (d) (f : ∀ i, A i → B i) :
-    (exact d (fun x i ↦ f i (x i)) : Test P _) ≤ pi (fun i ↦ exact d (f i)) :=
-  exact_le.mpr (fun _ _ h ↦ funext fun i ↦
-    h.eq (f := fun x ↦ f i (x i))
-      (le_total (fun j ↦ (exact d (f j)).pull (fun x : ∀ i, A i ↦ x j)) i))
+theorem exact_pi_le {B : I → Type} (d) (f : ∀ i, A i → B i)
+    : (exact d (fun x i ↦ f i (x i)) : Test P _) ≤ pi (fun i ↦ exact d (f i)) :=
+  exact_le.mpr (fun _ _ h ↦
+    funext fun i ↦
+      h.eq
+        (f := fun x ↦ f i (x i))
+        (le_total (fun j ↦ (exact d (f j)).pull (fun x : ∀ i, A i ↦ x j)) i))
 
-theorem pi_le_exact {B : I → Type} (d) (f : ∀ i, A i → B i) :
-    (pi (fun i ↦ exact d (f i)) : Test P _) ≤ exact d (fun x i ↦ f i (x i)) :=
+theorem pi_le_exact {B : I → Type} (d) (f : ∀ i, A i → B i)
+    : (pi (fun i ↦ exact d (f i)) : Test P _) ≤ exact d (fun x i ↦ f i (x i)) :=
   sum_le.mpr (fun i _ ↦ exact_le.mpr (fun _ _ h ↦ congrFun (h.eq le_rfl) i))
 
 end Test
@@ -148,18 +150,17 @@ def pi (x : ∀ i, Deck F (A i)) : Deck F (∀ i, A i) := by
   classical
   exact ∑ i, (x i).map (.single A i)
 
-theorem pi_eq [inst : DecidableEq I] (x : ∀ i, Deck F (A i)) :
-    pi x = ∑ i, (x i).map (.single A i) := by
+theorem pi_eq [inst : DecidableEq I] (x : ∀ i, Deck F (A i))
+    : pi x = ∑ i, (x i).map (.single A i) := by
   have e := Subsingleton.elim (Classical.typeDecidableEq I) inst
   unfold pi
-  rw [← e]; rfl
-
+  rw [← e]
+  rfl
 
 variable (x : ∀ i, Deck F (A i))
 
-theorem pi_mk (c : I → F.Ctx) (s : ∀ i, (c i).I → ℝ) (f : ∀ i, (c i).Ω → A i) :
-    pi (fun i ↦ mk (c i) (s i) (f i)) =
-    mk (.pi c) (fun k ↦ s k.1 k.2) (fun w i ↦ f i (w i)) := by
+theorem pi_mk (c : I → F.Ctx) (s : ∀ i, (c i).I → ℝ) (f : ∀ i, (c i).Ω → A i)
+    : pi (fun i ↦ mk (c i) (s i) (f i)) = mk (.pi c) (fun k ↦ s k.1 k.2) (fun w i ↦ f i (w i)) := by
   classical
   rw [pi_eq]
   simp only [map_mk]
@@ -168,21 +169,20 @@ theorem pi_mk (c : I → F.Ctx) (s : ∀ i, (c i).I → ℝ) (f : ∀ i, (c i).�
   funext w
   exact Finset.univ_sum_single (fun i ↦ f i (w i))
 
-theorem pi_mono {x y : ∀ i, Deck F (A i)} (h : ∀ i, x i ≤ y i) :
-    pi x ≤ pi y := by
+theorem pi_mono {x y : ∀ i, Deck F (A i)} (h : ∀ i, x i ≤ y i) : pi x ≤ pi y := by
   classical
   rw [pi_eq, pi_eq]
   exact Finset.sum_le_sum (fun i _ ↦ map_mono _ (h i))
 
-@[simp] theorem retime_pi (h) :
-    (pi x).retime h = pi (fun i ↦ (x i).retime h) := by
+@[simp]
+theorem retime_pi (h) : (pi x).retime h = pi (fun i ↦ (x i).retime h) := by
   classical
   simp [pi_eq]
 
 variable [Laws F]
 
-theorem rank_pi (v) (t : ∀ i, Test (F.ports v) (A i)) :
-    (pi x).rank v (.pi t) = ∑ i, (x i).rank v (t i) := by
+theorem rank_pi (v) (t : ∀ i, Test (F.ports v) (A i))
+    : (pi x).rank v (.pi t) = ∑ i, (x i).rank v (t i) := by
   choose c s f eq using fun i ↦ (x i).exists_mk
   rw [← funext eq, pi_mk]
   simp only [rank_mk, Test.pi, Test.sum_pull, Test.pull_pull]
@@ -190,17 +190,15 @@ theorem rank_pi (v) (t : ∀ i, Test (F.ports v) (A i)) :
   simp only [Test.pull_pull] at h
   exact h
 
-theorem rank_pi_exact {C : I → Type} (v d) (f : ∀ i, A i → C i) :
-    (pi x).rank v (.exact d (fun p i ↦ f i (p i))) =
-      ∑ i, (x i).rank v (.exact d (f i)) := by
+theorem rank_pi_exact {C : I → Type} (v d) (f : ∀ i, A i → C i)
+    : (pi x).rank v (.exact d (fun p i ↦ f i (p i))) = ∑ i, (x i).rank v (.exact d (f i)) := by
   rw [← rank_pi]
-  exact le_antisymm (rank_mono _ _ (Test.exact_pi_le ..))
-    (rank_mono _ _ (Test.pi_le_exact ..))
+  exact le_antisymm (rank_mono _ _ (Test.exact_pi_le ..)) (rank_mono _ _ (Test.pi_le_exact ..))
 
-@[simp] theorem ent_pi : (pi x).ent = ∑ i, (x i).ent := by
+@[simp]
+theorem ent_pi : (pi x).ent = ∑ i, (x i).ent := by
   rw [ent, retime_pi]
   exact rank_pi_exact (fun i ↦ (x i).retime (fun _ ↦ 0)) none 1 (fun _ ↦ id)
-
 
 end Deck
 
@@ -210,8 +208,7 @@ namespace Deck
 
 variable {A B : Type} [AddCommGroup A] [AddCommGroup B]
 
-def block (x : Deck F A) (I : Type) [Fintype I] : Deck F (I → A) :=
-  pi (fun _ ↦ x)
+def block (x : Deck F A) (I : Type) [Fintype I] : Deck F (I → A) := pi (fun _ ↦ x)
 
 def rows (f : A →+ B) (I : Type) : (I → A) →+ (I → B) where
   toFun p i := f (p i)
@@ -220,11 +217,10 @@ def rows (f : A →+ B) (I : Type) : (I → A) →+ (I → B) where
 
 variable (I) (x y : Deck F A)
 
-theorem block_mono {x y : Deck F A} (h : x ≤ y) : x.block I ≤ y.block I :=
-  pi_mono (fun _ ↦ h)
+theorem block_mono {x y : Deck F A} (h : x ≤ y) : x.block I ≤ y.block I := pi_mono (fun _ ↦ h)
 
-@[simp] theorem ent_block [Laws F] :
-    (x.block I).ent = Fintype.card I * x.ent := by simp [block]
+@[simp]
+theorem ent_block [Laws F] : (x.block I).ent = Fintype.card I * x.ent := by simp [block]
 
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

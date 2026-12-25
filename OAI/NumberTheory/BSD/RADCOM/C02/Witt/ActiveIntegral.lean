@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Active
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.JacobianOneDim
-
-set_option autoImplicit false
 
 noncomputable section
 @[expose] public section
@@ -19,29 +18,17 @@ open scoped Classical
 variable (p : Nat.Primes) (I : Band)
 local notation "Q" => (p.val : ℝ)
 
-def shell : Set ℝ := Ico 1 Q
-
-def target : Set ℝ := Ico I.nuHi⁻¹ I.nuLo⁻¹
-
-lemma target_order : I.nuHi⁻¹ ≤ I.nuLo⁻¹ :=
-  (inv_strictAnti₀ I.nuLo_pos I.nuLo_lt_nuHi).le
-
-/-- Transfer a function on target to shell using the active shift,
-with scaling appropriate to dx/x². -/
+/--
+Transfer a function on the target interval `[I.nuHi⁻¹, I.nuLo⁻¹)` to the shell `[1, p)`
+using the active shift, with scaling appropriate to dx/x².
+-/
 def density (f : ℝ → ℝ) (x : ℝ) : ℝ :=
-  if h : ∃ j, Active p I x j then Q^(-h.choose) * f (Q^h.choose * x)
-  else 0
-
-def source (j : ℤ) : Set ℝ := shell p ∩ {x | Active p I x j}
-
-def dest (j : ℤ) : Set ℝ := target I ∩ Ico (Q^j) (Q^(j+1))
+  if h : ∃ j, Active p I x j then
+    Q ^ (-h.choose) * f (Q ^ h.choose * x)
+  else
+    0
 
 variable {p I} {x : ℝ} {j : ℤ}
-
-lemma pos_shell (hx : x ∈ shell p) : 0 < x := one_pos.trans_le hx.1
-
-lemma pos_target (hx : x ∈ target I) : 0 < x :=
-  (inv_pos.mpr I.nuHi_pos).trans_le hx.1
 
 lemma active (f : ℝ → ℝ) (hx : 0 < x) (h : Active p I x j) :
     density p I f x = Q^(-j) * f (Q^j*x) := by
@@ -51,114 +38,105 @@ lemma active (f : ℝ → ℝ) (hx : 0 < x) (h : Active p I x j) :
 lemma inactive (f : ℝ → ℝ) (h : ¬ ∃ j, Active p I x j) :
     density p I f x = 0 := by rw [density, dite_eq_right h]
 
-lemma shift_shell (h : Active p I x j) (hx : x ∈ shell p) :
-    j ∈ shifts p I :=
-  h.mem_shifts (Ico_subset_Icc_self hx)
+/-- Multiplying the point by `p` lowers the active shift by one. -/
+lemma active_mul : Active p I (Q * x) (j - 1) ↔ Active p I x j := by
+  rw [Active, Active, ← mul_assoc, ← zpow_add_one₀ (prime_pos p).ne', sub_add_cancel]
 
-lemma mem_dest :
-    Q^j*x ∈ dest p I j ↔ x ∈ source p I j := by
-  have hj := zpow_pos (prime_pos p) j
-  have he : Q^j*x ∈ Ico (Q^j) (Q^(j+1)) ↔ x ∈ shell p := by
-    rw [zpow_add₀ (prime_pos p).ne', zpow_one, mem_Ico, shell, mem_Ico,
-      mul_lt_mul_iff_of_pos_left hj]
-    congr! 1
-    conv_rhs => rw [← mul_le_mul_iff_right₀ hj, mul_one]
-  rw [dest, mem_inter_iff, he, and_comm]
-  exact and_congr_right fun hx => (active_iff (pos_shell hx)).symm
+lemma density_mul (f : ℝ → ℝ) (hx : 0 < x) :
+    density p I f (Q * x) = Q * density p I f x := by
+  by_cases h : ∃ j, Active p I x j
+  · obtain ⟨j, hj⟩ := h
+    have hQ := (prime_pos p).ne'
+    rw [active f (mul_pos (prime_pos p) hx) (active_mul.mpr hj), active f hx hj,
+      ← mul_assoc (Q ^ (j - 1)), ← zpow_add_one₀ hQ, sub_add_cancel, neg_sub,
+      sub_eq_add_neg, zpow_add₀ hQ, zpow_one, mul_assoc]
+  · rw [inactive f h, mul_zero]
+    refine inactive f fun ⟨j, hj⟩ => h ⟨j + 1, active_mul.mp ?_⟩
+    rwa [add_sub_cancel_right]
 
 variable (p I)
 
-lemma image_source (j : ℤ) : (Q^j * ·) '' source p I j = dest p I j := by
-  ext y
+/-- In the coordinate `u = log x` the density becomes periodic. -/
+lemma periodic_density (f : ℝ → ℝ) :
+    Function.Periodic (fun u => density p I f (Real.exp u) * Real.exp (-u)) (lg p) := by
+  intro u
+  have he : Real.exp (lg p) = Q := Real.exp_log (prime_pos p)
+  dsimp only
+  rw [add_comm u, Real.exp_add, neg_add, Real.exp_add, Real.exp_neg (lg p), he,
+    density_mul f (Real.exp_pos u), mul_mul_mul_comm, mul_inv_cancel₀ (prime_pos p).ne',
+    one_mul]
+
+/-- On the period starting at `-I.hi` only the shift zero can be active, and it is active
+exactly on the initial segment ending at `-I.lo`. -/
+lemma density_exp (f : ℝ → ℝ) {u : ℝ} (hu : u ∈ Ico (-I.hi) (-I.hi + lg p)) :
+    density p I f (Real.exp u) = if u < -I.lo then f (Real.exp u) else 0 := by
+  split_ifs with h
+  · have h₀ : Active p I (Real.exp u) 0 := by
+      rw [active_iff_log (Real.exp_pos u), Real.log_exp, Int.cast_zero, zero_mul, sub_zero]
+      exact ⟨lt_neg.mpr h, neg_le.mp hu.1⟩
+    rw [active f (Real.exp_pos u) h₀, neg_zero, zpow_zero, one_mul, one_mul]
+  · refine inactive f fun ⟨j, hj⟩ => ?_
+    rw [active_iff_log (Real.exp_pos u), Real.log_exp] at hj
+    have hl := lg_pos p
+    rcases le_or_gt 0 j with hj₀ | hj₀
+    · have : 0 ≤ (j : ℝ) * lg p := mul_nonneg (by exact_mod_cast hj₀) hl.le
+      linarith [hj.1]
+    · have hj₁ : (j : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hj₀
+      have := mul_le_mul_of_nonneg_right hj₁ hl.le
+      linarith [hj.2, hu.2]
+
+lemma image_exp_period : Real.exp '' Ico 0 (lg p) = Ico 1 Q := by
+  ext x
   constructor
-  · rintro ⟨x,hx,rfl⟩
-    exact mem_dest.mpr hx
-  · intro hy
-    have he : Q^j * (y/Q^j) = y := mul_div_cancel₀ y (zpow_pos (prime_pos p) j).ne'
-    exact ⟨_, mem_dest.mp (by rwa [he]), he⟩
+  · rintro ⟨u, hu, rfl⟩
+    exact ⟨Real.one_le_exp hu.1, (Real.lt_log_iff_exp_lt (prime_pos p)).mp hu.2⟩
+  · intro hx
+    have hx₀ : 0 < x := one_pos.trans_le hx.1
+    exact ⟨Real.log x, ⟨Real.log_nonneg hx.1, Real.log_lt_log hx₀ hx.2⟩, Real.exp_log hx₀⟩
 
-lemma q_gt : 1 < Q := by exact_mod_cast p.property.one_lt
-
-lemma meas_dest (j : ℤ) : MeasurableSet (dest p I j) :=
-  measurableSet_Ico.inter measurableSet_Ico
-
-lemma meas_source (j : ℤ) : MeasurableSet (source p I j) := by
-  rw [show source p I j = (Q^j * ·) ⁻¹' (dest p I j) from Set.ext fun x => mem_dest.symm]
-  exact (meas_dest p I j).preimage (by fun_prop)
-
-lemma union_dest : ⋃ j ∈ shifts p I, dest p I j = target I := by
-  refine Subset.antisymm (iUnion₂_subset fun _ _ => inter_subset_left) ?_
-  intro y hy
-  obtain ⟨j,hj⟩ := exists_mem_Ico_zpow (pos_target hy) (q_gt p)
-  have hd : y ∈ dest p I j := ⟨hy,hj⟩
-  rw [← image_source] at hd
-  obtain ⟨x,hx,rfl⟩ := hd
-  exact mem_iUnion₂_of_mem (shift_shell hx.2 hx.1) ⟨hy,hj⟩
-
-lemma disj_dest : Pairwise (Function.onFun Disjoint (dest p I)) := by
-  have aux {i j : ℤ} (h : i < j) : Disjoint (dest p I i) (dest p I j) := by
-    have he : Q^(i+1) ≤ Q^j := zpow_le_zpow_right₀ (q_gt p).le (by omega)
-    exact Set.disjoint_left.mpr fun _ hi hj => (hi.2.2.trans_le he).not_ge hj.2.1
-  exact fun _ _ hn => (lt_or_gt_of_ne hn).elim aux (fun h => (aux h).symm)
-
-lemma disj_source : Pairwise (Function.onFun Disjoint (source p I)) :=
-  fun _ _ h => Set.disjoint_left.mpr fun _ hi hj => h (hi.2.eq (pos_shell hi.1) hj.2)
-
-/-- Shell integral unfolds to the target integral. -/
-lemma integral_density {f : ℝ → ℝ}
-    (h : IntegrableOn (fun x => f x / x^2) (target I)) :
-    (∫ x in shell p, density p I f x / x^2) = ∫ x in target I, f x / x^2 := by
-  have hd (j : ℤ) : IntegrableOn (fun x => f x / x^2) (dest p I j) :=
-    h.mono_set inter_subset_left
-  have each (j : ℤ) :
-      IntegrableOn (fun x => density p I f x / x^2) (source p I j) ∧
-      (∫ x in source p I j, density p I f x / x^2) = ∫ x in dest p I j, f x / x^2 := by
-    have hp := zpow_pos (prime_pos p) j
-    have hder : ∀ x ∈ source p I j, HasDerivWithinAt (Q^j * ·) (Q^j) (source p I j) x :=
-      fun x _ => (by simpa using (hasDerivAt_id' x).const_mul (Q^j) :
-        HasDerivAt _ _ _).hasDerivWithinAt
-    have hi : InjOn (Q^j * ·) (source p I j) :=
-      fun _ _ _ _ => mul_left_cancel₀ hp.ne'
-    have he : Set.EqOn (fun x => |Q^j| • (f (Q^j*x) / (Q^j*x)^2))
-        (fun x => density p I f x / x^2) (source p I j) := by
-      intro x hx
-      have hx0 := pos_shell hx.1
-      dsimp only
-      rw [active f hx0 hx.2, zpow_neg, abs_of_pos hp, smul_eq_mul]
+/-- The shell integral is the integral over the band in the coordinate `u = log x`.
+Both are integrals of one periodic function over a full period. -/
+lemma integral_density (f : ℝ → ℝ) :
+    (∫ x in Ico 1 Q, density p I f x / x^2) =
+      ∫ u in (-I.hi)..(-I.lo), f (Real.exp u) * Real.exp (-u) := by
+  let P := fun u => density p I f (Real.exp u) * Real.exp (-u)
+  have hl := (lg_pos p).le
+  have hband : -I.lo ≤ -I.hi + lg p := by
+    have : I.hi - I.lo < lg p := ell_lt_lg I p
+    linarith
+  calc
+    _ = ∫ u in Ico 0 (lg p), P u := by
+      rw [← image_exp_period, integral_image_eq_integral_abs_deriv_smul measurableSet_Ico
+        (fun u _ => (Real.hasDerivAt_exp u).hasDerivWithinAt) Real.exp_injective.injOn]
+      refine integral_congr_ae (Eventually.of_forall fun u => ?_)
+      dsimp only [P]
+      rw [abs_of_pos (Real.exp_pos u), smul_eq_mul, Real.exp_neg]
       field_simp
-    have hs := meas_source p I j
-    constructor
-    · have hj := hd j
-      rw [← image_source, integrableOn_image_iff_integrableOn_abs_deriv_smul hs
-        (f' := fun _ => Q^j) hder hi] at hj
-      exact hj.congr_fun he hs
-    · rw [← image_source, integral_image_eq_integral_abs_deriv_smul hs
-        (f' := fun _ => Q^j) hder hi]
-      exact setIntegral_congr_fun hs he.symm
-  rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
-      (s := ⋃ j ∈ shifts p I, source p I j) (show MeasurableSet (shell p) from measurableSet_Ico)
-      (iUnion₂_subset fun _ _ => inter_subset_left) ?_,
-    integral_biUnion_finset _ (fun j _ => meas_source p I j)
-      (fun _ _ _ _ hn => disj_source p I hn) (fun j _ => (each j).1),
-    ← union_dest p I,
-    integral_biUnion_finset _ (fun j _ => meas_dest p I j)
-      (fun _ _ _ _ hn => disj_dest p I hn) (fun j _ => hd j)]
-  · exact Finset.sum_congr rfl fun j _ => (each j).2
-  · intro x hx
-    rw [inactive f, zero_div]
-    rintro ⟨j,hj⟩
-    exact hx.2 (mem_iUnion₂_of_mem (shift_shell hj hx.1) ⟨hx.1,hj⟩)
+    _ = ∫ u in 0..(0 + lg p), P u := by
+      rw [zero_add, integral_Ico_eq_integral_Ioc, intervalIntegral.integral_of_le hl]
+    _ = ∫ u in (-I.hi)..(-I.hi + lg p), P u :=
+      (periodic_density p I f).intervalIntegral_add_eq 0 (-I.hi)
+    _ = ∫ u in Ico (-I.hi) (-I.hi + lg p), P u := by
+      rw [intervalIntegral.integral_of_le (le_add_of_nonneg_right hl),
+        integral_Ico_eq_integral_Ioc]
+    _ = ∫ u in Ico (-I.hi) (-I.lo), P u := by
+      refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ico
+        (Ico_subset_Ico_right hband) fun u hu => ?_
+      dsimp only [P]
+      rw [density_exp p I f hu.1, ite_eq_right fun h => hu.2 ⟨hu.1.1, h⟩, zero_mul]
+    _ = ∫ u in Ico (-I.hi) (-I.lo), f (Real.exp u) * Real.exp (-u) := by
+      refine setIntegral_congr_fun measurableSet_Ico fun u hu => ?_
+      dsimp only [P]
+      rw [density_exp p I f (Ico_subset_Ico_right hband hu), ite_eq_left hu.2]
+    _ = _ := by
+      rw [integral_Ico_eq_integral_Ioc,
+        intervalIntegral.integral_of_le (neg_le_neg I.lo_lt_hi.le)]
 
 lemma tendsto_density {f : ℝ → ℝ} (hf : Continuous f) :
     Tendsto (fun i => Mesh.avg (fun m : Mesh p i => density p I f m.r))
-      atTop (𝓝 (∫ x in target I, f x / x^2)) := by
+      atTop (𝓝 (∫ u in (-I.hi)..(-I.lo), f (Real.exp u) * Real.exp (-u))) := by
   have hc := isCompact_Icc (a := I.nuHi⁻¹) (b := I.nuLo⁻¹)
-  have h : IntegrableOn (fun x => f x / x^2) (target I) := by
-    apply IntegrableOn.mono_set _ Ico_subset_Icc_self
-    refine (hf.continuousOn.div (by fun_prop) ?_).integrableOn_compact hc
-    intro x hx
-    exact pow_ne_zero _ ((inv_pos.mpr I.nuHi_pos).trans_le hx.1).ne'
-  rw [← integral_density p I h]
+  rw [← integral_density p I f]
   apply Mesh.tendsto_avg
   · obtain ⟨B,hB⟩ := (hc.image hf.norm).bddAbove
     refine ⟨max 0 (Q * I.nuHi * B), Eventually.of_forall fun i m => ?_⟩
@@ -180,7 +158,7 @@ lemma tendsto_density {f : ℝ → ℝ} (hf : Continuous f) :
     · obtain ⟨j,hj⟩ := h
       let g := fun y => Q^(-j) * f (Q^j*y)
       have hg : Continuous g := by unfold g; fun_prop
-      rw [active f (pos_shell hx) hj]
+      rw [active f (one_pos.trans_le hx.1) hj]
       apply (hg.continuousAt.tendsto.comp (Mesh.tendsto_snap hx)).congr'
       filter_upwards [hx'] with i hi
       exact (active f (Mesh.r_pos _) ((hi j).mpr hj)).symm
@@ -196,37 +174,20 @@ lemma active_id {x : ℝ} {j : ℤ} (hx : 0 < x) (h : Active p I x j) :
 lemma tendsto_id :
     Tendsto (fun i => Mesh.avg (fun m : Mesh p i => density p I id m.r))
       limFilter (𝓝 I.ell) := by
-  have h : (∫ x in target I, id x / x^2) = I.ell :=
-    calc _ = ∫ x in target I, x⁻¹ := by
-            refine setIntegral_congr_fun measurableSet_Ico ?_
-            intro x hx
-            have hx' := pos_target hx
-            simp only [id_eq]
-            field_simp
-         _ = I.ell := by
-            rw [target, integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le
-              (target_order I), integral_inv_of_pos (inv_pos.mpr I.nuHi_pos)
-              (inv_pos.mpr I.nuLo_pos), inv_div_inv, Real.log_div I.nuHi_pos.ne'
-              I.nuLo_pos.ne', Band.nuHi, Band.nuLo, Real.log_exp, Real.log_exp]
-            rfl
+  have h : (∫ u in (-I.hi)..(-I.lo), id (Real.exp u) * Real.exp (-u)) = I.ell := by
+    simp only [id_eq, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
+      intervalIntegral.integral_const, smul_eq_mul, mul_one, neg_sub_neg]
+    rfl
   rw [← h]
   exact (tendsto_density p I continuous_id).mono_left limFilter_le
 
 lemma tendsto_one :
     Tendsto (fun i => Mesh.avg (fun m : Mesh p i => density p I (fun _ => 1) m.r))
       limFilter (𝓝 I.dNu) := by
-  have hp (x : ℝ) (hx : x ∈ uIcc I.nuHi⁻¹ I.nuLo⁻¹) : x ≠ 0 := by
-    rw [uIcc_of_le (target_order I)] at hx
-    exact ((inv_pos.mpr I.nuHi_pos).trans_le hx.1).ne'
-  have h : (∫ x in target I, 1 / x^2) = I.dNu := by
-    rw [target, integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le
-      (target_order I), intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun x : ℝ => -x⁻¹) (f' := fun x => 1 / x^2)]
-    · simp [Band.dNu, sub_eq_add_neg, add_comm]
-    · intro x hx
-      simpa [one_div] using! (hasDerivAt_inv (hp x hx)).neg
-    · exact (continuousOn_const.div (by fun_prop)
-        (fun x hx => pow_ne_zero _ (hp x hx))).intervalIntegrable
+  have h : (∫ u in (-I.hi)..(-I.lo), 1 * Real.exp (-u)) = I.dNu := by
+    simp only [one_mul, intervalIntegral.integral_comp_neg (fun u => Real.exp u), neg_neg,
+      integral_exp]
+    rfl
   rw [← h]
   exact (tendsto_density p I continuous_const).mono_left limFilter_le
 

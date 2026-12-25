@@ -107,11 +107,4 @@ lemma markPen_rawEx [T.Laws] (hg : Pen.Grid s U) (hl : m.Lex D P)
 
 end WallRep.MarkLaws
 
-section Intertwine
-
-variable {W' : WallRep C J} {m' : MarkMap T C}
-variable {f : HMat ℕ → C.Arr}
-
-end Intertwine
-
 end OAI.NumberTheory.BSD.RADCOM

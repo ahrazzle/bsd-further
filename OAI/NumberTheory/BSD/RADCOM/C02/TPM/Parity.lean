@@ -10,96 +10,16 @@ import OAI.NumberTheory.HeckeWeil.T.Parity.Test
 /-!
 # Exact thermal widths
 
-In an already symmetric Sky. Run the parity argument HW.T.Parity.
-In particular the exact probe lower bound uses their sublinear tilt.
-First lemmas through lowerProbe are adaptations of HW.T.Parity.Sublinear
-and HW.T.Parity.Test, dropping NumberField & Anchor "height" hypotheses:
-these are not needed.
+In an already symmetric Sky, run the parity argument from `OAI.NumberTheory.HeckeWeil.T.Parity.Test`.
 -/
 
 noncomputable section
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open Filter Topology
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
-
-namespace OAI.NumberTheory.HeckeWeil.T.Parity
-
-section
-
-variable (H : ExactPrice E K)
-
-def PlacementAdd : Prop :=
-  ∀ {I X : Type} [Finite X] (L : Layout I X) (T : X → K) (f g : I → E),
-    H.real (L.map (f + g)) T ≤ H.real (L.map f) T + H.real (L.map g) T
-
-open ExactPrice
-
-variable {I X : Type} [Finite X]
-
-lemma w_sublinear (ha : PlacementAdd H) (V : View I X) (T : X → K) :
-    Sublinear (fun x => H.heightReal (V.map x) T) where
-  add x y := by
-    simp only [heightReal, H.rules.vval_map]
-    exact ha _ _ x y
-  smul n x := by
-    rcases n.eq_zero_or_pos with rfl | hn
-    · simp [H.height_zero]
-    rw [← H.hom_height _ _ (by positivity), View.map_map]
-    congr 2; ext; simp [Nat.cast_smul_eq_nsmul]
-
-end
-
-variable {I : Type} [Fintype I]
-
-section
-
-variable {B Z : Type} [Finite B] [Finite Z]
-variable {J : I → Type} [∀ i, Fintype (J i)]
-variable (H : ExactPrice E K) (r : ∀ i, Z ≃ (J i → B))
-variable [Nonempty I] [Nonempty B]
-
-lemma w_readout (ha : PlacementAdd H) (x : ∀ i, J i → E) :
-    H.heightReal ((tags I B).map (fun i => ∑ j, x i j)) 1 ≤
-      H.heightReal (wired r x) 1 := by
-  refine sublinear_groups (f := fun y => H.heightReal (wired r y) 1) ?_
-    (w_sublinear H ha (tags I B) 1) (rotation H r) x
-  let g (x : ∀ i, J i → E) (a : Sigma J) := x a.1 a.2
-  have k := w_sublinear H ha (wires r) 1
-  exact ⟨fun x y => k.add (g x) (g y), fun n x => k.smul n (g x)⟩
-
-lemma w_wired_bound (ha : PlacementAdd H) [DecidableEq E] (z : I → E)
-    (x : ∀ i, J i → E) (m : ℕ) (v : E) (hx : ∀ i, ∑ j, x i j = m • z i + v) :
-    ↑(m * (width (Finset.univ.image z) * Real.log (Nat.card B))) ≤
-      H.book.vval (wired r x) 1 := by
-  have : Nonempty Z := (r Classical.ofNonempty).nonempty
-  rw [← H.coe_heightReal (wired_sep r x) one_ne_zero, WithBot.coe_le_coe]
-  refine le_trans ?_ (w_readout H r ha x)
-  rw [show (fun i => ∑ j, x i j) = (· + v) ∘ (m • z) by ext; exact hx _,
-    ← View.map_map, H.transl_height, (w_sublinear H ha (tags I B) 1).smul m z,
-    tags_map, H.height_ghz (Finset.univ_nonempty.image _)]
-
-end
-
-lemma lowerProbe [Nonempty I] [DecidableEq E] {H : ExactPrice E K} (ha : PlacementAdd H)
-    (x : I → E) (n : ℕ) :
-    Nat.card (Cell I (n + 1)) * (width (Finset.univ.image x) * Real.log 2) ≤
-      H.real (test x n) probe := by
-  let y (i : I) (o : Free n i) := x i + loc x o.val
-  have h := w_wired_bound H free ha x y _ _ (sum_free x)
-  rw [show (Nat.card Bit : ℝ) = 2 by simp [Bit, Nat.card_eq_fintype_card, ZMod.card]] at h
-  rw [← WithBot.coe_le_coe, ← Price.book_real, H.rules.coe_real _ probe_ne]
-  rw [← H.rules.vval_view, ← probe_push, ← H.rules.vval_comap]
-  refine h.trans (H.rules.vmono (by simp [Tariff.cold]) ?_ 1)
-  intro a b c hr
-  refine (rel_wired ..).mpr fun i o hi => ?_
-  change (raw x n).rel a (repeatBit b.val) (repeatBit c.val) at hr
-  exact (rel_raw ..).mp hr o.val i hi
-
-end OAI.NumberTheory.HeckeWeil.T.Parity
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 open OAI.NumberTheory.HeckeWeil.T OAI.NumberTheory.HeckeWeil.T.Parity
 open OAI.NumberTheory.RankCircuits
@@ -130,7 +50,7 @@ def dawn := A.frost.pull Grove.base Grove.base_map
 
 lemma morning_eq {s : Finset E} (hs : s.Nonempty) : A.morning s = width s := by
   have : CharZero K := σ₀.charZero
-  exact A.dawn.ice.gaussian_full A.dawn.exact_dist hs
+  exact Ice.gaussian_full A.dawn hs
 
 def base (v : Flavor K) (t : ℕ+) (ω : (A.law v t).Ω) :=
   ((A.law v t).q ω).pull Grove.base Grove.base_map.isom
@@ -208,7 +128,7 @@ lemma raw_eq (ω) :
   have ne : (delta : (s → Bit) → v.L) ≠ 0 := by
     intro h; simpa [delta] using congrFun h 0
   let : DecidableEq (↥s) := fun _ _ => Classical.propDecidable _
-  rw [raw, sync_as, QPrice.real_tpi _ _ (fun _ => ne)]
+  rw [raw, sync_as, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real_tpi _ _ (fun _ => ne)]
   simp_rw [A.base_shift sy]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.card_eq_fintype_card]
   rw [show delta = shared s Bit v.L from by ext; simp [delta, shared]]
@@ -234,7 +154,7 @@ def ratio (I : Type) [Fintype I] (n : ℕ) : ℝ :=
 omit sy in
 lemma ratio_tendsto : Tendsto (ratio s) atTop (𝓝 1) := by
   unfold ratio
-  simpa [OAI.NumberTheory.HeckeWeil.T.Parity.Cell, Nat.card_fun, div_pow] using
+  simpa [Parity.Cell, Nat.card_fun, div_pow] using
     (tendsto_natCast_div_add_atTop (1 : ℝ)).pow (Nat.card (↥s))
 
 lemma excess_le :
@@ -267,7 +187,7 @@ lemma balance (u : Finset (Flavor K)) (hu : Team u) :
 end Sky
 
 public theorem parity : Parity := by
-  rintro K _ _ _ σ₀ E _ _ _ ⟨A,sy⟩
+  rintro K _ _ _ σ₀ E _ _ _ ⟨A, sy⟩
   refine A.clean sy A.morning_eq ?_
   intro s hs
   have := hs.to_subtype

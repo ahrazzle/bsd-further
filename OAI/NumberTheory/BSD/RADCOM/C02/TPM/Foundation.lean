@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Bench
@@ -42,25 +43,23 @@ lemma Till.sum_pick (q : Till K) (F : I → X → K) (hne : ∑ i, F i ≠ 0) :
 namespace Batch
 
 abbrev Word (I : Type) (n : ℕ) := Fin n → I
-abbrev Count (I : Type) (n : ℕ) := I → Fin (n+1)
+abbrev Count (I : Type) (n : ℕ) := I → Fin (n + 1)
 
 variable {n : ℕ}
 
 def row (F : I → X → K) (d : Count I n) (w : Word I n) :=
   if wordType w = d then tpi (fun j => F (w j)) else 0
 
-def group (F : I → X → K) (d : Count I n) :=
-  ∑ w : Word I n, row F d w
+def group (F : I → X → K) (d : Count I n) := ∑ w : Word I n, row F d w
 
-def split (n : ℕ) {T : X → K} (F : I → X → K) (e : ∑ i, F i = T) :
-    Split (tpow T n) where
+def split (n : ℕ) {T : X → K} (F : I → X → K) (e : ∑ i, F i = T) : Split (tpow T n) where
   I := Count I n
   piece := group F
   total := by
     unfold group row
     rw [Finset.sum_comm, ← e]
     ext x
-    simp [tpow,Fintype.prod_sum]
+    simp [tpow, Fintype.prod_sum]
 
 lemma size_bound : logsize (Count I n) ≤ Nat.card I * overhead n := by
   unfold Count
@@ -193,13 +192,16 @@ public theorem foundation (bonus : Bonus) : AlmanacThm := by
     flat := Rate.flat r
     stitch := Rate.stitch r
     contact := Rate.lower (bonus K S G r)
-    weak := ?_ }⟩
+    weak := ?_
+  }⟩
   intro X Y _ _ N L s _ hL C T hc ht ic it τ hτ σ vs team cap offer
-  have h := fiscal r (N.prod L) (OAI.NumberTheory.ExtendedRiemannHypothesis.tmul_ne_zero hc ht) (fun _ => (ic _).mul (it _))
-    hτ σ team
-    (fun v => rate (entry N C * entry L T) + (cap v + τ * v.mass (v.emb σ ∘ C)))
-    (fun v hv nh => approval ⟨σ,v,nh⟩ N L hL hc hτ (offer v hv))
-  rwa [entry_mul, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
-    le_add_iff_nonneg_right] at h
+  have h :=
+    fiscal r (N.prod L) (OAI.NumberTheory.ExtendedRiemannHypothesis.tmul_ne_zero hc ht)
+      (fun _ => (ic _).mul (it _))
+      hτ σ team
+      (fun v => rate (entry N C * entry L T) + (cap v + τ * v.mass (v.emb σ ∘ C)))
+      (fun v hv nh => approval ⟨σ, v, nh⟩ N L hL hc hτ (offer v hv))
+  rwa [entry_mul, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, le_add_iff_nonneg_right]
+    at h
 
 end OAI.NumberTheory.BSD.RADCOM.TPM

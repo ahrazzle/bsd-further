@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Tune
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Mix
@@ -14,26 +15,28 @@ namespace OAI.NumberTheory.BSD.RADCOM.C08.Approx
 open Set
 
 /-- Forward-edge tests on a triple. -/
-def Triangle {K L : Type} [MetricSpace K] [Group K]
+def Triangle
+    {K L : Type} [MetricSpace K] [Group K]
     {R : Type*} [Ring R] [Lab R]
-    (δ α : ℝ) (k : L → K) (a b c : L → R) : Prop :=
-  (∀ i j, rk (cm (a i) (b j)) ≤ α) ∧
-  (∀ i l, rk (cm (a i) (c l)) ≤ α) ∧
-  (∀ j l, rk (cm (b j) (c l)) ≤ α) ∧
-  (∀ i j l, δ < dist (k i * k j) (k l) → rk (a i * b j * c l) ≤ α)
+    (δ α : ℝ) (k : L → K) (a b c : L → R)
+    : Prop :=
+  (∀ i j, rk (cm (a i) (b j)) ≤ α) ∧ (∀ i l, rk (cm (a i) (c l)) ≤ α)
+    ∧ (∀ j l, rk (cm (b j) (c l)) ≤ α)
+    ∧ (∀ i j l, δ < dist (k i * k j) (k l) → rk (a i * b j * c l) ≤ α)
 
 variable {K L : Type} [MetricSpace K] [Group K] [Fintype L] {g : Grid K}
 
-/-- Ring-form input on infinitely many vertices. Diagonal values can
-use a constant measurement. -/
+/--
+Ring-form input on infinitely many vertices. Diagonal values can
+use a constant measurement.
+-/
 structure Input (t : Tune g L) (R : Type*) [Ring R] [Lab R] where
   p : ℕ → ℕ → L → R
   k : L → K
   loc (x y i) : On {x,y} (p x y i)
   rename (σ : Equiv.Perm ℕ) (x y i) : ren σ (p x y i) = p (σ x) (σ y) i
   meas (x y) : CompleteOrthogonalIdempotents (p x y)
-  tests {x y z} : x ≠ y → y ≠ z → x ≠ z →
-    Triangle g.δ t.α k (p x y) (p y z) (p x z)
+  tests {x y z} : x ≠ y → y ≠ z → x ≠ z → Triangle g.δ t.α k (p x y) (p y z) (p x z)
 
 variable {R : Type*} [Ring R] [Lab R]
 
@@ -55,7 +58,6 @@ lemma rk_reverse (a b c : R) :
     exact (rk_sub_le ..).trans (add_le_add h₁ (Lab.mul_le_r ..))
   rw [show c*b*a = b*c*a - cm b c*a by simp [cm,sub_mul]]
   exact (rk_sub_le ..).trans (add_le_add h₂ (Lab.mul_le_l ..))
-
 
 namespace Input
 variable {t : Tune g L} (E : Input t R) {x y z w : ℕ}

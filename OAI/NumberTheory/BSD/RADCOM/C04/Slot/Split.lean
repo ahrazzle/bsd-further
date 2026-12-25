@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Stable
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
@@ -153,12 +153,9 @@ theorem hasRate_slot (B : Box) :
   rw [← h.speed_slot]
   exact (h.flow B).hasRate
 
+theorem degree_slope (B : Box) (u v : ℝ) :
+    W.d (F.S B v) - W.d (F.S B u) = F.ρ * B.vol * (v - u) :=
+  h.hasRate_slot B u v
+
 end SharpRF
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Table
-
-namespace OAI.NumberTheory.BSD.RADCOM
-
-theorem provideSlotAffine : SlotAffine where
-  slope h B u v := h.hasRate_slot B u v
-
-end OAI.NumberTheory.BSD.RADCOM

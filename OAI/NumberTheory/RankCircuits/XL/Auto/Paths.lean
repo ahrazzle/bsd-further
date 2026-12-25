@@ -12,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 /-- Additive path functions on the rational projective line. -/
 structure Paths (W : Type*) [AddCommGroup W] where
   toFun : P → P → W
@@ -26,7 +25,8 @@ instance : FunLike (Paths W) P (P → W) where
   coe := toFun
   coe_injective := by
     rintro ⟨⟩ ⟨⟩ h
-    cases h; rfl
+    cases h
+    rfl
 
 @[simp] lemma toFun_eq_coe (f : Paths W) : f.toFun = f := rfl
 
@@ -52,26 +52,29 @@ def of (p : P → W) : Paths W where
 @[simp] lemma of_apply (p : P → W) (x y) :
     of p x y = p y - p x := rfl
 
-instance : Zero (Paths W) :=
-  ⟨⟨fun _ _ => 0, by simp⟩⟩
+instance : Zero (Paths W) := ⟨⟨fun _ _ => 0, by simp⟩⟩
 
 instance : Add (Paths W) :=
-  ⟨fun f g => ⟨fun x y => f x y + g x y, fun x y z => by
-    rw [add_add_add_comm, f.join, g.join]⟩⟩
+  ⟨fun f g => ⟨fun x y => f x y + g x y, fun x y z => by rw [add_add_add_comm, f.join, g.join]⟩⟩
 
 instance : Neg (Paths W) :=
-  ⟨fun f => ⟨fun x y => -f x y, fun x y z => by rw [← f.join x y z]; abel⟩⟩
+  ⟨fun f => ⟨fun x y => - f x y, fun x y z => by rw [← f.join x y z]; abel⟩⟩
 
 instance : Sub (Paths W) :=
-  ⟨fun f g => ⟨fun x y => f x y - g x y, fun x y z => by
-    rw [← f.join x y z, ← g.join x y z]; abel⟩⟩
+  ⟨fun f g => ⟨fun x y => f x y - g x y, fun x y z => by rw [← f.join x y z, ← g.join x y z]; abel⟩⟩
 
 instance {R : Type*} [Semiring R] [Module R W] : SMul R (Paths W) :=
   ⟨fun r f => ⟨fun x y => r • f x y, fun _ _ _ => by rw [← smul_add, f.join]⟩⟩
 
 instance : AddCommGroup (Paths W) :=
-  Function.Injective.addCommGroup (fun f : Paths W => ⇑f) DFunLike.coe_injective
-    rfl (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+  Function.Injective.addCommGroup
+    (fun f : Paths W => ⇑f)
+    DFunLike.coe_injective rfl
+    (fun _ _ => rfl)
+    (fun _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
 
 @[simp] lemma zero_apply : (0 : Paths W) x y = 0 := rfl
 @[simp] lemma add_apply : (f+g) x y = f x y + g x y := rfl
@@ -122,6 +125,13 @@ instance : SMulCommClass QG R (Paths W) where
   smul_comm _ _ _ := rfl
 
 @[simp] lemma smul_apply (r : R) : (r • f) x y = r • f x y := rfl
+
+def mapL (u : W →ₗ[R] V) : Paths W →ₗ[R] Paths V where
+  toFun := map u.toAddMonoidHom
+  map_add' := map_add _
+  map_smul' _ _ := Paths.ext fun _ _ => map_smul u _ _
+
+@[simp] lemma mapL_apply (u : W →ₗ[R] V) : mapL u f x y = u (f x y) := rfl
 
 end Paths
 

@@ -27,11 +27,6 @@ theorem howe_lip :
 
 end
 
-section
-variable (σ a τ b : g.R)
-
-end
-
 @[internal] def htail (σ a : ℝˢ) : ℝˢ := ★(tail σ a)
 
 section
@@ -65,9 +60,6 @@ variable (σ a τ b : g.R)
 theorem res_tail {σ a : ℝˢ} (s : g.Mod σ) (m : g.Mod a) :
     g.res (htail σ a) = rtail (g.res σ) (g.res a) := by
   rtrop [htail_lip σ a (g.res σ).val (g.res a).val]
-
-@[legal] theorem legal_rtail : Legal (rtail (g:=g)) :=
-  legal_binary htail (by legal) fun _ _ s m => ⟨by trop,res_tail s m⟩
 
 theorem rtail_nonneg : 0 ≤ rtail σ a := by rtrop
 

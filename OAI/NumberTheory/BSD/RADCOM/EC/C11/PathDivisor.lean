@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
@@ -38,7 +39,7 @@ variable (a : Tor2) (w : BVec)
 /-- Coordinate of the parallel. -/
 def height : Γ := rowT 0 (perp w) a
 
-def centered (v : BVec) : surf ⟶ M := row (-rowT 0 v a) v
+def centered (v : BVec) : surf ⟶ M := row (- rowT 0 v a) v
 
 def normal : surf ⟶ M := centered a (perp w)
 

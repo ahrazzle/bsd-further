@@ -16,7 +16,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Graph
 
 open OAI.NumberTheory.HeckeWeil AR G Filter
 
-variable {P : Type} {ν : P → ℝ} {K : Type} [Field K]
+variable
+  {P : Type} {ν : P → ℝ} {K : Type} [Field K]
   {v : P → K → ℝ} {active : P → Prop} {S : Stage ν} {r : ℝ}
 
 theorem Has.reset [ResetAPI] (h : Has K v active S) : Has K v active S.reset := by
@@ -62,10 +63,10 @@ def Witness.dup : Witness K v active (Dup.stage S) r A where
 
 end General
 
-theorem Has.trim (h : Has K v active S) : Has K v active S.trim :=
-  fun r hr => ⟨(h r hr).some.general.trim.witness⟩
+theorem Has.trim (h : Has K v active S) : Has K v active S.trim := fun r hr =>
+  ⟨(h r hr).some.general.trim.witness⟩
 
-theorem Has.dup [Dup.Rich S.F] (h : Has K v active S) : Has K v active (Dup.stage S) :=
-  fun r hr => ⟨(h r hr).some.general.dup.witness⟩
+theorem Has.dup [Dup.Rich S.F] (h : Has K v active S) : Has K v active (Dup.stage S) := fun r hr =>
+  ⟨(h r hr).some.general.dup.witness⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Graph

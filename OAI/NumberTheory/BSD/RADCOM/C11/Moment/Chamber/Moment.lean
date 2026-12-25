@@ -1,18 +1,19 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber.Algebra
 
 noncomputable section
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber
 open Matrix MeasureTheory Filter Energy
 open scoped Matrix.Norms.Frobenius Topology ENNReal
 
 attribute [local instance] binENorm
 
-variable {α : Type} [MeasurableSpace α] {μ : Measure α} {g : α → GVal} {v : α → ℝ}
-    {u : ℝ} {c : Chamber} {β : Beta}
+variable
+  {α : Type} [MeasurableSpace α]
+  {μ : Measure α} {g : α → GVal} {v : α → ℝ} {u : ℝ} {c : Chamber} {β : Beta}
 
 local notation "T" => trial c β μ g v
 
@@ -161,8 +162,8 @@ lemma int_w (hv : MemLp v 2 μ) : Integrable (fun x ↦ c.w β (g x) (v x)) μ :
     ((h 0 0).integrable_mul (h 1 1)).sub
       (((h 0 1).integrable_mul (h 0 1)).const_mul _)
 
-variable {n : ℕ}
-  (hgood : ∀ pos, ∀ᵐ x ∂μ, (mk pos n).Good β (g x).t)
+variable
+  {n : ℕ} (hgood : ∀ pos, ∀ᵐ x ∂μ, (mk pos n).Good β (g x).t)
   (ho : ∀ pos, ((mk pos n).trial β μ g v).Outcome E)
 
 include hgood ho
@@ -213,27 +214,39 @@ lemma penalty_bound (hs : E.IsSymm)
 
 omit hg hgood ho
 
-public theorem chamber_service : ChamberTheorem where
-  claim {α} _ {μ g v β u e} hg hv hnn hs he ht := by
-    have hgood (pos) := uniformly hg (eventually_good β pos)
-    have pair (ε : ℝ) (hε : 0 < ε) :
-        MemLp v 2 μ ∧ (∫ x, v x ∂μ = u) ∧
-          ∫ x, (g x).penalty β (v x) ∂μ ≤ ε * ∫ x, v x ^ 2 ∂μ := by
-      have herr (pos) : ∀ᶠ n in atTop, ∀ᵐ x ∂μ, (mk pos n).err β (g x).t ≤ ε :=
-        uniformly hg fun t ↦ (err_tendsto β pos t).eventually (ge_mem_nhds hε)
-      obtain ⟨n, hn, hg', he', ht'⟩ := ((eventually_gt_atTop 0).and ((eventually_all.mpr hgood).and
-        ((eventually_all.mpr herr).and (eventually_all.mpr ht)))).exists
-      have ho (pos) : ((mk pos n).trial β μ g v).Outcome ((n:ℝ)^2 • e) := by
-        have hr := rank (v := v) hg (hg' pos)
-        rw [← hr]
-        exact ht' pos (valid hg (hg' pos) hv hnn) hr
-      refine ⟨v_L2 hg (hg' true) (ho true), expectation hg hg' ho hn,
-        penalty_bound hg hg' ho (hs.smul _) ?_ he'⟩
-      simp [he]
-    refine ⟨(pair 1 one_pos).1, (pair 1 one_pos).2.1, ?_⟩
-    rw [← zero_mul (∫ x, v x ^ 2 ∂μ)]
-    have hd : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
-    apply ge_of_tendsto (hd.mul_const _)
-    filter_upwards [self_mem_nhdsWithin] with t ht using (pair t ht).2.2
+/-- Large trials in both chambers determine the mean and force the penalty to vanish. -/
+public theorem claim {e : β.Euler (Fin 2)}
+    (hg : GradeLaw u μ g) (hv : Integrable v μ) (hnn : ∀ᵐ x ∂μ, 0 ≤ v x) (hs : e.IsSymm)
+    (he : e (β.sq (Pi.single 0 1)) (β.sq (Pi.single 1 1)) = ∫ x, GVal.q β (g x).g ∂μ)
+    (ht : ∀ pos,
+      ∀ᶠ n in atTop,
+        let t := (mk pos n).trial β μ g v
+        t.Valid → t.rank = (n : ℝ)^2 → t.Outcome (t.rank • e))
+    : MomentClaim β u μ g v := by
+  have hgood (pos) := uniformly hg (eventually_good β pos)
+  have pair (ε : ℝ) (hε : 0 < ε)
+      : MemLp v 2 μ ∧ (∫ x, v x ∂μ = u)
+        ∧ ∫ x, (g x).penalty β (v x) ∂μ ≤ ε * ∫ x, v x ^ 2 ∂μ := by
+    have herr (pos) : ∀ᶠ n in atTop, ∀ᵐ x ∂μ, (mk pos n).err β (g x).t ≤ ε :=
+      uniformly hg fun t ↦ (err_tendsto β pos t).eventually (ge_mem_nhds hε)
+    obtain ⟨n, hn, hg', he', ht'⟩ :=
+      ((eventually_gt_atTop 0).and
+        ((eventually_all.mpr hgood).and
+          ((eventually_all.mpr herr).and (eventually_all.mpr ht)))).exists
+    have ho (pos) : ((mk pos n).trial β μ g v).Outcome ((n : ℝ) ^ 2 • e) := by
+      have hr := rank (v := v) hg (hg' pos)
+      rw [← hr]
+      exact ht' pos (valid hg (hg' pos) hv hnn) hr
+    refine ⟨
+      v_L2 hg (hg' true) (ho true),
+      expectation hg hg' ho hn,
+      penalty_bound hg hg' ho (hs.smul _) ?_ he'
+    ⟩
+    simp [he]
+  refine ⟨(pair 1 one_pos).1, (pair 1 one_pos).2.1, ?_⟩
+  rw [← zero_mul (∫ x, v x ^ 2 ∂μ)]
+  have hd : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
+  apply ge_of_tendsto (hd.mul_const _)
+  filter_upwards [self_mem_nhdsWithin] with t ht using (pair t ht).2.2
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber

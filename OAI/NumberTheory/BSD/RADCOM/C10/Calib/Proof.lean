@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Calib.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Rounded
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Centering
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
@@ -259,7 +262,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Calib
 open C09 Filter Topology
 open scoped Quaternion
 
-variable {a : ℕ} {G : QGroup} (S : Sky G a) [S.MatrixLaw]
+variable {a : ℕ} {G : QGroup} (S : Sky G a) [S.Laws]
 variable {I : Type} [Fintype I] (A : Atom I) (σ : I → Signal)
 
 /-- Center at fixed spread size. -/
@@ -339,7 +342,7 @@ theorem step_limit (hbg : A.bg = 0) (n : ℕ) (i : Fin (n+1)) :
     (A.lastLeaf j i) (Sweep.length a u i)
   simpa [stepHere, step, Atom.leafEdges, hbg] using! h'.vol S 0
 
-omit [S.MatrixLaw] in
+omit [S.Laws] in
 theorem step_sum_le {n : ℕ} {b : ℝ}
     (h : Sweep.StepLE (bare S) a (n+1) (mat a A n) (.inr j) u b) :
     ∑ i, step S A j u n i ≤ b := by
@@ -364,34 +367,29 @@ theorem sweep_bound (law : Sweep.Law (bare S) a) (hbg : A.bg = 0) (hu : 0 < u)
   exact (tendsto_finsetSum _ (fun i _ => step_limit S A j u hbg n i)).eventually
     (ge_mem_nhds lt)
 
-/-- At a fixed wave index, late pulses incur arbitrarily little rank loss. -/
-theorem late_loss (x : NW) (C : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ K : ℝ, ∀ p : I → Pulse, (∀ i, ‖(p i).q‖ ≤ C) →
-      (∀ i, p i ≠ 0 → K ≤ (p i).offset) →
-      S.v (A.leafEdges x) (A.leafWidths x 0) -
-        S.v (A.leafEdges x) (A.leafWidths x p) < ε := by
-  by_contra! h
-  choose p hb ho hp using h
-  have ht : Tendsto (fun K => A.leafWidths x (p K)) atTop (𝓝 (A.leafWidths x 0)) := by
-    apply tendsto_pi_nhds.mpr
-    rintro (⟨(i|j),l⟩|k)
-    · simp only [Atom.leafWidths, Atom.probe, Packet.comass_star,
-        Pi.zero_apply, NW.indPacket_zero, Packet.mass_zero]
-      refine tendsto_const_nhds.sub (tendsto_of_tendsto_of_tendsto_of_le_of_le
-        tendsto_const_nhds (late_bound C (Real.sqrt x.n)⁻¹) (fun _ => Packet.mass_nonneg _) ?_)
-      intro K
-      exact late_mass C _ x _ (hb K i) (fun he => (ho K i he).trans
-        (le_add_of_nonneg_left (zero_lt_one.trans x.one_lt_w).le))
-    · exact tendsto_const_nhds
-    · exact tendsto_const_nhds
+/-- For a fixed wave index, each horizontal packet loses its mass as its
+offset increases. Continuity then gives convergence of the volume. -/
+theorem late_limit (x : NW) (q : I → ℍ) :
+    Tendsto (fun z => S.v (A.leafEdges x) (A.leafWidths x fun i => Pulse.make (q i) z))
+      atTop (𝓝 (S.v (A.leafEdges x) (A.leafWidths x 0))) := by
   have hv : Continuous (S.v (A.leafEdges x)) := by
     simp only [show S.v (A.leafEdges x) =
           S.center (A.leafEdges x) ∘ wdiag a from funext fun k => (S.center_wdiag _ k).symm]
     exact (S.continuous_center _).comp (continuous_wdiag _)
-  have := ge_of_tendsto (tendsto_const_nhds.sub ((hv.tendsto _).comp ht))
-    (.of_forall hp)
-  rw [sub_self] at this
-  exact hε.not_ge this
+  apply (hv.tendsto _).comp
+  apply tendsto_pi_nhds.mpr
+  rintro (⟨(i | j), l⟩ | k)
+  · simp only [Atom.leafWidths, Atom.probe, Packet.comass_star,
+      Pi.zero_apply, NW.indPacket_zero, Packet.mass_zero]
+    refine tendsto_const_nhds.sub (tendsto_of_tendsto_of_tendsto_of_le_of_le
+      tendsto_const_nhds (late_bound ‖q i‖ (Real.sqrt x.n)⁻¹) (fun _ => Packet.mass_nonneg _) ?_)
+    intro z
+    refine late_mass _ _ x (Pulse.make (q i) z) le_rfl ?_
+    intro hn
+    rw [Pulse.offset_make (fun h => hn (by rw [h, Pulse.make_zero]))]
+    exact le_add_of_nonneg_left (zero_lt_one.trans x.one_lt_w).le
+  · exact tendsto_const_nhds
+  · exact tendsto_const_nhds
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Calib
 end
@@ -408,19 +406,18 @@ private theorem atom_volume (x : NW) :
   rw [← r.query_volume x t A 0, r.query_zero]
   exact (W.νη.len_cut (W.νη.dom_all _) ((r.kit x).atom_le t A)).symm
 
-variable [UPTheory] [r.sky.MatrixLaw]
+variable [UPTheory] [r.sky.Laws]
 
 private theorem atom_eq :
     len (r.limit.atom t A) = r.sky.spreadVol A.bg (A.raw a) :=
   tendsto_nhds_unique (r.rep_atom t A).len
     ((query_limit r.sky A 0).congr' (.of_forall fun x => (atom_volume r t A x).symm))
 
-private theorem secants : r.Secants where
-  query_loss x t A C _ hε := by
-    obtain ⟨K, h⟩ := late_loss r.sky A x C hε
-    refine ⟨K, fun p hb ho => ?_⟩
-    rw [atom_volume, r.query_volume]
-    exact h p hb ho
+public theorem secants : r.Secants where
+  query_late x t A q := by
+    rw [atom_volume]
+    exact (late_limit r.sky A x q).congr' (.of_forall fun z =>
+      (r.query_volume x t A (fun i => Pulse.make (q i) z)).symm)
   query_len t A σ := by
     rw [atom_eq]
     exact (query_limit r.sky A σ).congr' (.of_forall fun x =>
@@ -431,14 +428,14 @@ private theorem secants : r.Secants where
     obtain ⟨b, hb, h⟩ := hx
     exact (flip hb).trans_le (r.query_deg x t A (signals σ x) h)
 
-omit [r.QueryLaw] [r.Rounded] in
+omit [r.QueryLaw] [r.Rounded] [r.sky.Laws] in
 private theorem bare_eq : @bare _ _ r.sky = @Kit.bareVol r.limit := by
   funext K _ D
   change _ = r.sky.spreadVol (J := Empty) 0 (.block 1 0 D)
   rw [r.sky.spreadVol_no_spread]
   rfl
 
-private theorem calibration [Sweep.Service] : r.limit.Calib where
+public theorem calibration : r.limit.Calib where
   len_atom t A := atom_eq r t A
   len_ker_exitInd t A k l u hl hlu hu :=
     tendsto_nhds_unique ((r.rep_atom t A).inf (r.rep_exitInd t A k l u).ker).len
@@ -449,11 +446,7 @@ private theorem calibration [Sweep.Service] : r.limit.Calib where
     apply le_of_forall_pos_le_add
     intro ε hε
     apply le_of_tendsto ((r.rep_atom t A).inf (r.rep_exitSpr t A j u).ker).len
-    exact (sweep_bound r.sky A j u (Sweep.Service.of_sky r.sky) hbg hu.1 peel hε).mono
+    exact (sweep_bound r.sky A j u (Sweep.of_sky r.sky) hbg hu.1 peel hε).mono
       fun x hx => (r.ker_sweep x t A j hu).trans hx
-
-omit [UPTheory] in
-public theorem provide [Sweep.Service] : Service where
-  finish r := ⟨secants r, calibration r⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Calib

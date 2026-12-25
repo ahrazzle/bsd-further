@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Bridge
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
 
 /-! # Maps on rings -/
 
@@ -24,6 +24,20 @@ structure OnRing (R : Span F) (f : F → A) : Prop where
 lemma Box.onRing (r : Box R) {Φ : Type*} [FunLike Φ F A] [RingHomClass Φ F A] (f : Φ) :
     OnRing R (f : F → A) :=
   ⟨r,map_one f, fun _ _ _ _ => map_add .., fun _ _ _ _ => map_mul ..⟩
+
+/-- View a subring of `r.ring` as a span in the ambient field. -/
+lemma Box.subring_span (r : Box R) (T : Subring r.ring) :
+    ∃ S : Span F, Box S ∧ ∀ x, x ∈ S ↔ ∃ hx : x ∈ R, (⟨x, hx⟩ : r.ring) ∈ T := by
+  let P (x : F) := ∃ hx : x ∈ R, (⟨x, hx⟩ : r.ring) ∈ T
+  let S := Span.ofPred P ⟨zero_mem R, T.zero_mem⟩ (by
+    rintro _ _ ⟨hx, h⟩ ⟨hy, k⟩
+    exact ⟨sub_mem hx hy, T.sub_mem h k⟩)
+  have mem x : x ∈ S ↔ P x := Span.mem_ofPred
+  refine ⟨S, ⟨Span.one_le.mpr ((mem 1).mpr ⟨r.one_mem, T.one_mem⟩),
+    Span.mul_le.mpr ?_⟩, mem⟩
+  simp only [mem, P]
+  rintro _ _ ⟨hx, h⟩ ⟨hy, k⟩
+  exact ⟨r.mul_mem hx hy, T.mul_mem h k⟩
 
 namespace OnRing
 variable {u : F → A} (a : OnRing R u)
@@ -73,16 +87,8 @@ lemma congr {v : F → A} (e : ∀ x ∈ R, v x = u x) : OnRing R v where
 
 lemma equalizer {v : F → A} (b : OnRing R v) :
     ∃ S, Box S ∧ ∀ x, x ∈ S ↔ x ∈ R ∧ u x = v x := by
-  let S := Span.ofPred (fun x => x ∈ R ∧ u x = v x)
-    ⟨zero_mem _,a.zero.trans b.zero.symm⟩ (by
-      rintro _ _ ⟨x,e⟩ ⟨y,f⟩
-      exact ⟨sub_mem x y, by rw [a.sub x y,b.sub x y,e,f]⟩)
-  have m x : x ∈ S ↔ x ∈ R ∧ u x = v x := Span.mem_ofPred
-  refine ⟨S,⟨Span.one_le.mpr ((m _).mpr ⟨a.box.one_mem,a.one.trans b.one.symm⟩),
-    Span.mul_le.mpr ?_⟩,m⟩
-  simp only [m]
-  rintro _ _ ⟨x,e⟩ ⟨y,f⟩
-  exact ⟨a.box.mul_mem x y,by rw [a.mul x y,b.mul x y,e,f]⟩
+  simpa only [RingHom.mem_eqLocus, hom_apply, Subtype.coe_mk, exists_prop] using
+    a.box.subring_span (a.hom.eqLocus b.hom)
 
 end OnRing
 
@@ -103,19 +109,14 @@ lemma OnRing.desc {u : F → A} {v : F → B}
     (a : OnRing R u) (onto : ∀ z, ∃ x ∈ R, u x = z)
     (b : OnRing R v) (h : ∀ x ∈ R, u x = 0 → v x = 0) :
     ∃ g : A →+* B, ∀ x ∈ R, g (u x) = v x := by
-  choose f hf e using onto
-  have w x (hx : x ∈ R) : v (f (u x)) = v x := by
-    rw [← sub_eq_zero, ← b.sub (hf _) hx]
-    exact h _ (sub_mem (hf _) hx) (by rw [a.sub (hf _) hx,e,sub_self])
-  refine ⟨{ toFun := fun z => v (f z)
-            , map_zero' := by rw [← a.zero, w _ (zero_mem _), b.zero]
-            , map_one' := by rw [← a.one, w _ a.box.one_mem, b.one]
-            , map_add' := ?_, map_mul' := ?_ }, w⟩
-  swap
-  · intro x y
-    rw [← b.add (hf x) (hf y), ← w _ (add_mem (hf x) (hf y)), a.add (hf x) (hf y),e,e]
-  · intro x y
-    rw [← b.mul (hf x) (hf y), ← w _ (b.box.mul_mem (hf x) (hf y)), a.mul (hf x) (hf y),e,e]
+  have surj : Function.Surjective a.hom := by
+    intro z
+    obtain ⟨x, hx, e⟩ := onto z
+    exact ⟨⟨x, hx⟩, e⟩
+  have ker_le : RingHom.ker a.hom ≤ RingHom.ker b.hom :=
+    fun x hx => RingHom.mem_ker.mpr (h x x.property (RingHom.mem_ker.mp hx))
+  refine ⟨a.hom.liftOfSurjective surj ⟨b.hom, ker_le⟩, fun x hx => ?_⟩
+  exact a.hom.liftOfSurjective_comp_apply surj ⟨b.hom, ker_le⟩ ⟨x, hx⟩
 
 def send (u : F → H) (M : Span F) : Span H := hull (u '' M)
 def pull (R : Span F) (u : F → H) (T : Span H) : Span F := hull {x | x ∈ R ∧ u x ∈ T}

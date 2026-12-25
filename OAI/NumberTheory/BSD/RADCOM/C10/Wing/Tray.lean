@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Fold
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Tray
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Individual
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 
@@ -171,7 +173,7 @@ private theorem head_unit (hx : P.Legal X)
     (h : B.res s.a X = (s.a : ℝ)⁻¹ • 1) (hw : ∀ i, 1 ≤ (B.ind i).b) :
     (B.view s P 1).rk X = 1 ∧ (B.room s P).rk X = 1 := by
   obtain ⟨c,w⟩ := hx.exists_ctx s
-  obtain ⟨ker,img⟩ := s.unit_tray B w h hw
+  obtain ⟨ker, img⟩ := Kernel.unit_tray s B w h hw
   have rb : (B.spill s P 1).rk X = 0 := by
     rw [← rk_bot (s := s) (Y := B.hall s) hx]
     apply mul_left_cancel₀ (w.pos_core s).ne'

@@ -1,17 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Mixer
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Local
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Book
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open OAI.NumberTheory.RankCircuits Spectrum Wind Set Filter
-open scoped RealInnerProductSpace
 
 variable {ι : Type} [Fintype ι] {A : Problem ι}
 variable {S : Scene} {a : Chart S ι} {B : Beacon A a} {g : B.Good} {C : B.Coast}
@@ -25,10 +23,10 @@ open scoped Pointwise
 namespace Cabin
 open Sheet
 
-variable [NumberField K] [Finite α] [Nonempty α] {P : Cabin C α} {d : ℝ}
-variable {H : Config.Costs S K} {v : FinEmb K two} {R : Arena H v}
+variable [NumberField K] [Finite α] {P : Cabin C α} {d : ℝ}
+variable {H : XCfg.Costs S K} {v : FinEmb K two} {R : XArena H v}
 variable {M : Model.{1} S (Cp two)} {x : M.Symbol α}
-variable {c : Config S K α} {ts : Multiset (ATest S (Cp two) α)}
+variable {c : XCfg S K α} {ts : Multiset (ATest S (Cp two) α)}
 
 local notation "F" => frame a
 local notation "e" => M.act.e (frame a)
@@ -37,7 +35,7 @@ local notation "L" => Real.log 2
 variable [Fintype A.Wire]
 
 variable (r : g.Ready C d) (small : d ≤ 1/4)
-variable (h : P.Shield d c) (acc : Accepts R c ts x) (ok : Valid c ts)
+variable (h : P.Shield d c) (acc : Accepts R c ts x) (ok : XValid c ts)
 variable (j : B.F.Entry)
 variable (tap : c.Holds (S.core beat) (P.air j))
 
@@ -101,11 +99,12 @@ lemma receive : High b (e Z (x.eval songJ)) := by
 omit acc
 
 /-- Add spectral test for this probe. -/
-lemma free : R.cost c (ts + {ask B.J (g.desk r.pos) P.pin j}) ≤ R.cost c ts := by
+lemma free [Nonempty α] : R.cost c (ts + {ask B.J (g.desk r.pos) P.pin j}) ≤ R.cost c ts := by
   have held := ask_held B.J (g.desk r.pos) h.pin j
-  refine (R.add_test ok held 0 0 (by simp) ?_).trans (by simp)
+  refine (R.add_test ok held 0 0 (by intro _ _; simp) ?_).trans (by simp [Virtual.fee])
   obtain ⟨M,x,acc⟩ := receiver R ok
-  simp only [ask,sub_zero,zero_mul,add_zero]
+  change Meets (R.N c ts 0) songJ F Z (fun t => (b-0)+(0-0)*t)
+  simp only [sub_zero,zero_mul,add_zero]
   intro U sub u y ry
   refine (acc.cut (w := songJ) held («F» := F) u).mpr ?_
   rcases U.eq_empty_or_nonempty with rfl|⟨q,hq⟩

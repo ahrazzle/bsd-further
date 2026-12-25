@@ -40,8 +40,7 @@ def δ : ℝ := w.b / Real.sqrt w.L
 lemma δ_nonneg : 0 ≤ w.δ := div_nonneg w.b_nonneg (Real.sqrt_nonneg _)
 
 instance : Star Wave where
-  star a := ⟨star a.q, a.b, -a.right, -a.left,
-    by simpa using a.amp, by linarith [a.len]⟩
+  star a := ⟨star a.q, a.b, -a.right, -a.left, by simpa using a.amp, by linarith [a.len]⟩
 
 @[simp] lemma q_star : (star w).q = star w.q := rfl
 
@@ -56,10 +55,9 @@ instance : Star Wave where
 @[simp] lemma δ_star : (star w).δ = w.δ := by simp [δ]
 
 instance : InvolutiveStar Wave where
-  star_involutive a := by
-    apply Wave.ext <;> simp
+  star_involutive a := by apply Wave.ext <;> simp
 
-def mass : ℝ := 2 * (Real.exp (-w.left/2) - Real.exp (-w.right/2)) * w.b / w.L
+def mass : ℝ := 2 * (Real.exp (-w.left / 2) - Real.exp (-w.right / 2)) * w.b / w.L
 
 def comass : ℝ := (star w).mass
 
@@ -70,7 +68,6 @@ def comass : ℝ := (star w).mass
 lemma mass_nonneg : 0 ≤ w.mass := by
   have h := Real.exp_lt_exp.mpr
     (show -w.right/2 < -w.left/2 by linarith [w.left_lt_right])
-  have := sub_pos.mpr h
   have := w.b_nonneg
   have := w.L_pos
   unfold mass
@@ -79,8 +76,7 @@ lemma mass_nonneg : 0 ≤ w.mass := by
 lemma comass_nonneg : 0 ≤ w.comass := (star w).mass_nonneg
 
 /-- Change the sign of the mixed entry. -/
-def oppo : Wave :=
-  { w with q := -w.q, amp := by simpa only [norm_neg] using w.amp }
+def oppo : Wave := { w with q := -w.q, amp := by simpa only [norm_neg] using w.amp }
 
 @[simp] lemma q_oppo : (w.oppo).q = -w.q := rfl
 
@@ -89,8 +85,6 @@ def oppo : Wave :=
 @[simp] lemma left_oppo : (w.oppo).left = w.left := rfl
 
 @[simp] lemma right_oppo : (w.oppo).right = w.right := rfl
-
-@[simp] lemma L_oppo : (w.oppo).L = w.L := rfl
 
 @[simp] lemma δ_oppo : (w.oppo).δ = w.δ := rfl
 
@@ -101,12 +95,14 @@ def oppo : Wave :=
 lemma star_oppo : star w.oppo = (star w).oppo := by apply Wave.ext <;> simp
 
 /-- Scale the profile (negative inputs treated as zero). -/
-def scale (c : ℝ) (u : Wave) : Wave :=
-  { u with q := (max 0 c) • u.q
-           b := (max 0 c) * u.b
-           amp := by
-             rw [norm_smul, Real.norm_of_nonneg (le_max_left ..), mul_left_comm]
-             exact mul_le_mul_of_nonneg_left u.amp (le_max_left ..) }
+def scale (c : ℝ) (u : Wave) : Wave := {
+  u with
+  q := (max 0 c) • u.q
+  b := (max 0 c) * u.b
+  amp := by
+    rw [norm_smul, Real.norm_of_nonneg (le_max_left ..), mul_left_comm]
+    exact mul_le_mul_of_nonneg_left u.amp (le_max_left ..)
+}
 
 section
 variable (c : ℝ)
@@ -129,12 +125,12 @@ end
 /-- Right translate by `y`: profile at z is old profile at `z * y⁻¹`. -/
 def rt (y : Z G) (u : Wave) : Wave where
   q := u.q * y.s
-  b := Real.exp (y.t/2) * u.b
+  b := Real.exp (y.t / 2) * u.b
   left := u.left + y.t
   right := u.right + y.t
   amp := by
-    rw [norm_mul, Z.s, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, QGroup.norm_coe,
-      mul_one, ← mul_assoc, mul_comm _ (Real.exp _)]
+    rw [norm_mul, Z.s, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, QGroup.norm_coe, mul_one,
+      ← mul_assoc, mul_comm _ (Real.exp _)]
     exact mul_le_mul_of_nonneg_left u.amp (Real.exp_pos _).le
   len := by linarith [u.len]
 
@@ -223,7 +219,7 @@ instance : StarAddMonoid Packet where
   star_add p t := fold_add _ _ _
   star_involutive p := by
     have hz : star (0 : Packet) = 0 := fold_zero _
-    have ha (p t : Packet) : star (p+t) = star p + star t := fold_add _ _ _
+    have ha (p t : Packet) : star (p + t) = star p + star t := fold_add _ _ _
     induction p <;> simp [*]
 
 def q : Packet → ℍ := fold (Wave.q)
@@ -340,6 +336,9 @@ end
 
 section
 variable (p : Packet) (c : ℝ)
+
+@[simp] lemma b_scale : (p.scale c).b = (max 0 c) * p.b := by
+  induction p <;> simp [*, mul_add]
 
 end
 

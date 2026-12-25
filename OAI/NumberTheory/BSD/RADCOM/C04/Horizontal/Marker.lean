@@ -29,11 +29,6 @@ def deck (A : HMat ℕ) (t : pt KB ⟶ E.world) : W.C.Arr :=
   W.lift (W.horiz E A) (W.horiz E A) <|
     W.hsend E A A fun D => E.deck kbI color (D^2 • A) t
 
-/-- Renaming; use for f injective and color-preserving on the support. -/
-def hren (A : HMat ℕ) (f : ℕ → ℕ) : W.C.Arr :=
-  W.lift (W.horiz E A) (W.horiz E (A.ren f)) <|
-    W.η.arr (W.hpull E A (.selectOn (Classical.epsilon A.PD) f))
-
 variable (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.CoreBridge]
 
 def mark (A B : HMat ℕ) (s : T.A) : W.C.Arr :=
@@ -57,15 +52,6 @@ lemma deck_on (A t) :
 
 @[simp, wt] lemma tgt_deck (A t) :
     (W.deck E A t).tgt = W.horiz E A := (W.deck_on ..).tgt
-
-lemma hren_on (A f) :
-    W.hren E A f :ₒ W.horiz E A ⟶ W.horiz E (A.ren f) := W.lift_on ..
-
-@[simp, wt] lemma src_hren (A f) :
-    (W.hren E A f).src = W.horiz E A := (W.hren_on ..).src
-
-@[simp, wt] lemma tgt_hren (A f) :
-    (W.hren E A f).tgt = W.horiz E (A.ren f) := (W.hren_on ..).tgt
 
 lemma mark_on (A B s) :
     W.mark T A B s :ₒ W.horiz T.E A ⟶ W.horiz T.E B := W.lift_on ..

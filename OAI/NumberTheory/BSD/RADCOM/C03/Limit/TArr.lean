@@ -54,23 +54,11 @@ theorem plus (h : x.Arr y f f') (k : z.Arr w g g') :
     (x.plus z).Arr (y.plus w) (fun i => f i ⊞ g i) (f' ⊞ g') :=
   ArrowLaws.plus h k
 
-theorem mulLeft (h : x.Arr y f f') (k : a.Arr b g g') :
-    (x.mulLeft a).Arr (y.mulLeft b) (fun i => g i * f i) (g' * f') :=
-  ArrowLaws.mul_left k h
-
 theorem mulRight (h : x.Arr y f f') (k : a.Arr b g g') :
     (x.mulRight a).Arr (y.mulRight b) (fun i => f i * g i) (f' * g') :=
   ArrowLaws.mul_right h k
 
 end Arr
-
-theorem Cut.incl (h : x.Cut A B) :
-    h.sub.Arr x (fun i => (x.src i).incl (A i)) (x.tgt.incl B) :=
-  ArrowLaws.incl h
-
-theorem Cut.proj (h : x.Cut A B) :
-    x.Arr h.quot (fun i => (x.src i).proj (A i)) (x.tgt.proj B) :=
-  ArrowLaws.proj h
 
 end
 variable [L.CutLaws]
@@ -131,22 +119,6 @@ theorem swap (x y : L.TLink) :
     exact ⟨Ob.swap_on .., Ob.swap_nat_on hx hy⟩
   · exact Ob.swap_nat_on x.q_on y.q_on
 
-theorem swapLeft (a : L.BLink) (x : L.TLink) :
-    (x.mulLeft a).Arr (x.mulRight a)
-      (fun i => (a.src i).swap (x.src i)) (a.tgt.swap x.tgt) := by
-  refine square (BLink.Arr.swap a x.num) ?_ (Ob.swap_on ..) ?_
-  · filter_upwards [x.p_on] with i hx
-    exact ⟨Ob.swap_on .., Ob.swap_nat_on ⟨rfl,rfl⟩ hx⟩
-  · exact Ob.swap_nat_on ⟨rfl,rfl⟩ x.q_on
-
-theorem swapRight (x : L.TLink) (a : L.BLink) :
-    (x.mulRight a).Arr (x.mulLeft a)
-      (fun i => (x.src i).swap (a.src i)) (x.tgt.swap a.tgt) := by
-  refine square (BLink.Arr.swap x.num a) ?_ (Ob.swap_on ..) ?_
-  · filter_upwards [x.p_on] with i hx
-    exact ⟨Ob.swap_on .., Ob.swap_nat_on hx ⟨rfl,rfl⟩⟩
-  · exact Ob.swap_nat_on x.q_on ⟨rfl,rfl⟩
-
 end
 
 variable [L.ArrowLaws]
@@ -163,18 +135,6 @@ theorem im (h : x.Arr y f f') : y.Cut (fun i => (f i).im) f'.im := by
 theorem ker (h : x.Arr y f f') : x.Cut (fun i => (f i).ker) f'.ker :=
   h.comap (Cut.bot _)
 
-theorem mono (h : x.Arr y f f') (e : ∀ᶠ i in U, (f i).Mono) : f'.Mono :=
-  h.ker.eq_of (Cut.bot _) e
-
-theorem epi (h : x.Arr y f f') (e : ∀ᶠ i in U, (f i).Epi) : f'.Epi := by
-  rw [Epi, h.tgt]
-  refine h.im.eq_of (Cut.full _) ?_
-  filter_upwards [h.host,e] with i hi ki
-  rw [← hi.tgt]; exact ki
-
-theorem iso (h : x.Arr y f f') (e : ∀ᶠ i in U, (f i).Iso) : f'.Iso :=
-  ⟨h.mono (e.mono fun _ hi => hi.1), h.epi (e.mono fun _ hi => hi.2)⟩
-
 theorem of_epi (k : x.Arr y g g') (m : g'.Epi)
     (host : ∀ᶠ i in U, f i :ₒ y.src i ⟶ z.src i)
     (on : f' :ₒ y.tgt ⟶ z.tgt)
@@ -183,15 +143,6 @@ theorem of_epi (k : x.Arr y g g') (m : g'.Epi)
   obtain ⟨u,t⟩ := ArrowLaws.total y z host
   have := m.cancel (k.tgt.trans t.src.symm) (k.tgt.trans on.src.symm) ((t.comp k).unique h)
   rwa [← this]
-
-theorem inv (h : x.Arr y f f') (e : ∀ᶠ i in U, (f i).Iso) :
-    y.Arr x (fun i => (f i).inv) f'.inv := by
-  refine h.of_epi (h.iso e).epi (h.host.mono fun _ hi => by simp [hi.src,hi.tgt])
-    (by simp [h.src,h.tgt]) ?_
-  rw [(h.iso e).inv_comp, h.src]
-  refine (id x).congr ?_
-  filter_upwards [h.host,e] with i hi ki
-  rw [ki.inv_comp, hi.src]
 
 end Arr
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Gate
@@ -12,8 +13,7 @@ open Filter Topology
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 lemma iw_diagonal {x} (hx : x ∈ v.iw) : ‖x.a‖ = 1 ∧ ‖x.d‖ = 1 := by
   obtain ⟨ha,hb,_,hd,ht⟩ := mem_ballG.mp hx.1
@@ -28,14 +28,14 @@ def flap (r : ℝ) : Subgroup (GL2 v.F) where
   carrier := {x | x ∈ v.iw ∧ ‖x.b‖ ≤ max r 0}
   one_mem' := ⟨v.iw.one_mem, by simp⟩
   mul_mem' := by
-    rintro x y ⟨hx,bx⟩ ⟨hy,by'⟩
+    rintro x y ⟨hx, bx⟩ ⟨hy, by'⟩
     refine ⟨v.iw.mul_mem hx hy, ?_⟩
     rw [mul_b]
     apply (IsUltrametricDist.norm_add_le_max ..).trans
     rw [norm_mul, norm_mul, (v.iw_diagonal hx).1, (v.iw_diagonal hy).2, one_mul, mul_one]
     exact max_le by' bx
   inv_mem' := by
-    rintro x ⟨hx,bx⟩
+    rintro x ⟨hx, bx⟩
     exact ⟨v.iw.inv_mem hx, by simpa [inv_b, (mem_ballG.mp hx.1).2.2.2.2] using bx⟩
 
 lemma mem_flap {x} {r} : x ∈ v.flap r ↔ x ∈ v.iw ∧ ‖x.b‖ ≤ max r 0 := Iff.rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.UL
@@ -18,8 +19,6 @@ public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Sheet Filter Topology Eul
-
-set_option maxHeartbeats 60000
 
 variable {ι : Type*} {U : Ultrafilter ι} {T : Tower}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
@@ -56,12 +55,15 @@ lemma ULFits.boxDom [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle]
 variable [Small.{1} ι] [UPTheory]
 variable {F' G' H' : Pen T (UP U C)}
 
-/-- Convergence via identification with the rank ultraproduct, up to
-iso on a nonempty grid. -/
+/--
+Convergence via identification with the rank ultraproduct, up to
+iso on a nonempty grid.
+-/
 structure Conv (U : Ultrafilter ι) (F : ∀ i, Pen T (C i)) (F' : Pen T (UP U C)) : Prop where
   supp : ∀ᶠ i in (U : Filter ι), (F i).supp = F'.supp
-  grid : ∃ D, Grid F'.supp D ∧ D.Nonempty ∧ D ⊆ F'.dom ∧ ULFits U F D ∧
-    ∃ a, (ul U F F'.supp D).IsoOn F' a D
+  grid
+    : ∃ D,
+      Grid F'.supp D ∧ D.Nonempty ∧ D ⊆ F'.dom ∧ ULFits U F D ∧ ∃ a, (ul U F F'.supp D).IsoOn F' a D
 
 lemma Conv.tendsto_ep [T.Laws] [Laws] (h : Conv U F F')
     (hf : ∀ᶠ i in (U : Filter ι), (F i).Ex) (hf' : F'.Ex)

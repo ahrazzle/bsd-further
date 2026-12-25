@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Passage
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Band
@@ -29,7 +30,6 @@ variable {W : Web F} [Lat W] [Blocks W]
 namespace Passage
 variable (p : Passage (bundle U) W (fun _ => 1))
 
-
 /-- Mixture passage. -/
 def blend : Passage U W (fun _ => 1) where
   filter := comap Sigma.fst p.filter
@@ -38,8 +38,8 @@ def blend : Passage U W (fun _ => 1) where
   const _ := by simp only [Fintype.expect_const]; exact p.const _
   add' hf hg := by simp only [Finset.expect_add_distrib]; exact hf.add hg
   mul' c hf := by simp only [← Finset.mul_expect]; exact hf.mul c
-  le' hf hg h := hf.le hg ((eventually_comap.mp h).mono fun _ hi =>
-    Finset.expect_le_expect fun _ _ => hi _ rfl)
+  le' hf hg h :=
+    hf.le hg ((eventually_comap.mp h).mono fun _ hi => Finset.expect_le_expect fun _ _ => hi _ rfl)
   Rel f x := p.Rel (packed f) x
   total x := by
     obtain ⟨g, hg⟩ := p.total x

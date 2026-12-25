@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 public import Mathlib.Order.Filter.Curry
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Internal projection lift
@@ -19,31 +21,28 @@ bonus exactly.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Classical
 
-namespace Sky.Lift
+namespace Sky
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.BaseLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 section
 
 variable {ι κ α : Type} [Fintype ι] [Fintype κ]
 
 /-- Residue term of internal projection, at width b. -/
-def residue (B : Edges (ι ⊕ κ) Packet) (k : ι ⊕ κ → ℝ)
-    (p : ι ⊕ κ → Packet) (b : ℝ) : ℝ :=
+def residue (B : Edges (ι ⊕ κ) Packet) (k : ι ⊕ κ → ℝ) (p : ι ⊕ κ → Packet) (b : ℝ) : ℝ :=
   let w := fun i : ι => k (.inl i) + B.fee (.inl i) + (p (.inl i)).comass
   let E := (B.aug p).submatrix (Sum.map (Sum.inr (α := ι)) id)
   let l := fun j : κ => k (.inr j) + ∑ i : ι, (B (.inl i) (.inr j)).mass
   budget w * S.v E (vaug l b)
 
 /-- Effective widths compensated for bonus. -/
-def compensated (g : ι → κ → Packet) (l : κ → ℝ) : κ → ℝ :=
-  l - fun j => ∑ i, (g i j).mass
+def compensated (g : ι → κ → Packet) (l : κ → ℝ) : κ → ℝ := l - fun j => ∑ i, (g i j).mass
 
-omit [S.BaseLaw] in
+omit [S.Laws] in
 lemma residue_block (B : Edges ι Packet) (C : Edges κ Packet)
     (g : ι → κ → Packet) (k : ι → ℝ) (l : κ → ℝ)
     (p : ι → Packet) (q : κ → Packet) (b : ℝ) :
@@ -162,5 +161,5 @@ lemma center_internal {ι κ : Type} [Finite ι] [Finite κ]
   rw [hzero, mul_zero] at H
   exact H.eventually hs'
 
-end Sky.Lift
+end Sky
 end OAI.NumberTheory.BSD.RADCOM.C09

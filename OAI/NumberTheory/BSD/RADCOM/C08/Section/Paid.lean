@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
@@ -27,22 +28,25 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 variable {W : Coh} {G : QGroup}
 local notation "e[" A "]" => Ob.full (W.η.ob A)
 
-@[expose] def Allowed (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut)
-    (P : Profile G) (y : Z G) (η : ℝ) : Prop :=
-  0 ≤ η ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃z : Z G⦄ ⦃F : Profile G⦄ ⦃H : W.G.Cut⦄,
-    F.ThinAt z δ → W.Visible A H → H ≤ R.action.tr A X z →
-    R.Agree A F P H (R.action.tr A X y) η
+@[expose]
+def Allowed (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut) (P : Profile G) (y : Z G) (η : ℝ) : Prop :=
+  0 ≤ η
+    ∧ ∃ δ : ℝ,
+      0 < δ
+        ∧ ∀ ⦃z : Z G⦄ ⦃F : Profile G⦄ ⦃H : W.G.Cut⦄,
+          F.ThinAt z δ → W.Visible A H → H ≤ R.action.tr A X z
+            → R.Agree A F P H (R.action.tr A X y) η
 
-inductive Paid (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut) :
-    W.G.Cut → ℝ → Prop
+inductive Paid (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut) : W.G.Cut → ℝ → Prop
   | full {p} : 0 ≤ p → T.Paid R A X e[T.obj * A] p
   | meet {U V p q} : T.Paid R A X U p → T.Paid R A X V q → T.Paid R A X (U ⊓ V) (p + q)
-  | test {P y η} : Allowed R A X P y η →
-      T.Paid R A X (W.cyl T.obj A (T.ker P) (R.action.tr A X y)) (T.ρ * P.mass * η)
+  | test {P y η}
+    : Allowed R A X P y η
+      → T.Paid R A X (W.cyl T.obj A (T.ker P) (R.action.tr A X y)) (T.ρ * P.mass * η)
 
 variable {T : Kernel W G} {R : Rotor W G} {A : W.C.Ob} {X H U : W.G.Cut} {p : ℝ}
 
-lemma exists_allowed [R.ActionRules] (hX : R.action.Core A X) {η : ℝ} (hη : 0 < η) :
+lemma exists_allowed [W.Core] [R.Law] (hX : R.action.Core A X) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃P : Profile G⦄ ⦃y : Z G⦄, P.ThinAt y δ → Allowed R A X P y η := by
   obtain ⟨δ,hδ,h⟩ := hX.exists_agree_thin η hη
   exact ⟨δ,hδ,fun _ _ ht => ⟨hη.le,δ,hδ,fun _ _ _ hf hv hl => h hv hl hf ht⟩⟩
@@ -57,7 +61,7 @@ lemma amplify_top [W.Strict] (B : W.C.Ob) :
     e[(T.amplify B).obj * A] = e[B] * e[T.obj * A] := by
   rw [amplify_obj, mul_assoc, W.η.ob_mulT, Ob.full_mul]
 
-lemma Input.exists_normal [W.Strict] [W.Scaled] [R.KernelRules] (hT : T.Input R) :
+lemma Input.exists_normal [W.Core] [W.Scaled] [R.Law] (hT : T.Input R) :
     ∃ B : W.C.Ob, W.Neutral B ∧ 0 < W.r B ∧ (T.amplify B).Normal R := by
   obtain ⟨B,_,_,hB,-,r,-⟩ :=
     Coh.Scaled.exists_scale (W := W) T.ρ⁻¹ (inv_pos.mpr hT.ρ_pos)
@@ -75,7 +79,7 @@ lemma nonneg (h : T.Paid R A X U p) (hT : T.Input R) : 0 ≤ p := by
 
 section
 
-variable [W.Strict] [R.KernelRules] [R.action.Basic]
+variable [W.Core] [R.Law]
 
 lemma core (h : T.Paid R A X U p) (hT : T.Input R) (hX : R.action.Core A X) :
     R.action.Core (T.obj * A) U := by
@@ -102,12 +106,14 @@ end
 
 variable {z : Z G}
 
-private def Loss (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (z : Z G)
-    (H U : W.G.Cut) (p : ℝ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ F, T.GoodFocus F z e[T.obj] ε →
-    ∃ L, R.Gain T A F H U L ∧ L ≤ p + ε * C
+private def Loss (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (z : Z G) (H U : W.G.Cut) (p : ℝ)
+    : Prop :=
+  ∃ C : ℝ,
+    0 ≤ C
+      ∧ ∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ F, T.GoodFocus F z e[T.obj] ε →
+        ∃ L, R.Gain T A F H U L ∧ L ≤ p + ε * C
 
-variable [R.GainRules]
+variable [W.Core] [R.Law]
 
 private lemma Loss.meet {V : W.G.Cut} {q : ℝ}
     (h : Loss T R A z H U p) (k : Loss T R A z H V q) : Loss T R A z H (U ⊓ V) (p + q) := by
@@ -144,8 +150,6 @@ private lemma loss (h : T.Paid R A X U p) (hT : T.Normal R)
     rw [hT.unit, one_mul]
     exact Loss.agree hT hδ hη fun _ ht => h ht hv l
 
-variable [W.Core] [R.FocusRules]
-
 private lemma Loss.bound (hT : T.Normal R) (w : 0 < T.width)
     (hA : W.Neutral A) (hH : W.Reg A H) (hp : 0 ≤ p)
     (h : Loss T R A z H U p) :
@@ -166,8 +170,6 @@ private lemma Loss.bound (hT : T.Normal R) (w : 0 < T.width)
   dsimp only [f]
   linear_combination hF.lower hT hA hH + g.bound (hF.reg.cyl hH) le_rfl + F.comass * l +
     (len U + (p + ε * C)) * (abs_le.mp hF.comass_close).2
-
-variable [R.ActionRules]
 
 private lemma lower_normal (h : T.Paid R A X U p) (hT : T.Normal R)
     (hX : R.action.Core A X) (z : Z G) (M : Profile G) :
@@ -200,7 +202,7 @@ lemma Input.amplify_mask [W.Strict] (hT : T.Input R) (B : W.C.Ob) (M : Profile G
   rw [W.η.ob_mulT] at l
   exact (Cut.mul_inf_cut le_rfl l (Cut.mul_le_full (hT.ker_le M) le_rfl)).symm
 
-variable [W.Core] [W.Scaled] [R.ActionRules] [R.KernelRules] [R.GainRules] [R.FocusRules]
+variable [W.Core] [W.Scaled] [R.Law]
 
 lemma Paid.lower_mask (h : T.Paid R A X U p) (hT : T.Input R) (hX : R.action.Core A X)
     (z : Z G) (M : Profile G) :

@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Elim
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.QMat.Tactic
 
 /-!
 # Eliminating variables
@@ -46,6 +46,11 @@ theorem On.elimOn (ha : A.On t) (s : Finset ι) : (A.elimOn s).On t := by
     QMat.ext fun i => (Finset.notMem_empty _ i.prop).elim
   rw [elimOn_eq_schur, hz, schur_zero]
 
+private theorem mat_elimOn (A : HMat ι) (s : Finset ι) :
+    (A.elimOn s).mat =
+      A.mat + A.mat * (QMat.pick s).adj * (A.restr s).correction (QMat.pick s * A.mat) := by
+  rw [elimOn_eq_schur, mat_schur_eq_add, QMat.adj_mul, adj_mat]
+
 namespace PosDefOn
 
 theorem elimOn_le (ha : A.PosDefOn s) : A.elimOn s ≤ A :=
@@ -53,10 +58,8 @@ theorem elimOn_le (ha : A.PosDefOn s) : A.elimOn s ≤ A :=
 
 theorem pick_mul_elimOn (ha : A.PosDefOn s) :
     QMat.pick s * (A.elimOn s).mat = 0 := by
-  rw [elimOn_eq_schur, mat_schur]
-  have h := ha.restr.mul_inv
-  rw [mat_restr] at h
-  qmat [h]
+  rw [mat_elimOn, QMat.mul_add, ← QMat.mul_assoc, ← QMat.mul_assoc, ← mat_restr,
+    mul_correction ha.restr.isUnit, add_neg_cancel]
 
 theorem elimOn_on [DecidableEq ι] (ha : A.PosDefOn s)
     (hs : A.On (s ∪ t)) : (A.elimOn s).On t := by
@@ -79,14 +82,21 @@ theorem elimOn_eq_zero (ha : A.PosDefOn s) (hs : A.On s) :
 theorem elimOn_attains (ha : A.PosDefOn s) (Y : QMat ι κ) :
     ∃ X : QMat ι κ, (∀ i ∉ s, ∀ j, X i j = Y i j) ∧
       (A.elimOn s).pull Y = A.pull X := by
-  refine ⟨Y + (QMat.pick s).adj * ((A.restr s).correction (QMat.pick s * A.mat) * Y), ?_, ?_⟩
+  let M := (A.restr s).correction (QMat.pick s * A.mat)
+  let X := Y + (QMat.pick s).adj * (M * Y)
+  refine ⟨X, ?_, ?_⟩
   · intro i hi j
+    unfold X
     rw [QMat.add_apply, ((QMat.cols_pick s).adj.mul _).eq_zero hi, add_zero]
+  have hX : A.mat * X = (A.elimOn s).mat * Y := by
+    rw [mat_elimOn, QMat.add_mul, QMat.mul_assoc, QMat.mul_assoc]
+    exact QMat.mul_add ..
+  -- The correction is supported on s, where the eliminated form has zero rows.
   apply ext
-  rw [mat_pull, mat_pull, elimOn_eq_schur, mat_schur_eq_add]
-  have h := mul_correction ha.restr.isUnit (QMat.pick s * A.mat)
-  rw [mat_restr] at h
-  qmat [h]
+  rw [mat_pull, mat_pull, QMat.mul_assoc, QMat.mul_assoc, hX]
+  unfold X
+  rw [QMat.adj_add, QMat.adj_mul, QMat.adj_adj, QMat.add_mul, QMat.mul_assoc,
+    ← QMat.mul_assoc (QMat.pick s), ha.pick_mul_elimOn, QMat.zero_mul, QMat.mul_zero, add_zero]
 
 /-- `A.elimOn s` is the greatest form away from `s` dominated by `A`. -/
 theorem le_elimOn (ha : A.PosDefOn s) (hb : B.On t)

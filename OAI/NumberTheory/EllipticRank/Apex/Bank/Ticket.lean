@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Rig
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -20,7 +20,7 @@ variable {J : Stencil C F G} {L : Desk C I G}
 open Virtual Chip Filter Theater Sheet
 
 variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v : K →+* P}
-variable {W : World S v α} {T : Theater S v α}
+variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
 

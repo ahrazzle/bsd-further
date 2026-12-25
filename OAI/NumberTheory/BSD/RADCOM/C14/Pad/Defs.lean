@@ -33,8 +33,10 @@ def shear (f : α → G) : Equiv.Perm (α × G) where
 def move (b : S.book.Enc α) (f : α → G) : W.C.Back.Arr :=
   (b.prod S.u).arrow (b.prod S.u) (shear f) * S.aux.back.id
 
-def shift (b : S.book.Enc α) (f : α → G) : W.G.Back.Arr :=
-  W.Harr (S.move b f)
+def shift (b : S.book.Enc α) (f : α → G) : W.G.Back.Arr := W.Harr (S.move b f)
+
+/-- Plain move on `S.sep`. -/
+def slide (r : G) : W.C.Back.Arr := S.u.arrow S.u (Equiv.addRight r) * S.aux.back.id
 
 end Pad
 end OAI.NumberTheory.BSD.RADCOM.C14

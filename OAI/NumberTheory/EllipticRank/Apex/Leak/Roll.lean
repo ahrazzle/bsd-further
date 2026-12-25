@@ -1,18 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Spirit
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 namespace Roll
 variable {k : ℕ}
 
-def read (x : Bits k) (j : Fin k) : Dig :=
-  finFunctionFinEquiv.symm ⟨x.val,x.val_lt⟩ j
+def read (x : Bits k) (j : Fin k) : Dig := finFunctionFinEquiv.symm ⟨x.val, x.val_lt⟩ j
 
 lemma sum_read (x : Bits k) :
     ∑ j, ((read x j).val : Bits k) * 2 ^ j.val = x := by
@@ -39,14 +37,14 @@ lemma cases (x : Dig) : x = 0 ∨ x = 1 := by
   · exact .inr rfl
 
 def lift (_j : Fin k) : Dig →+ Bits k where
-  toFun x := (x.val : Bits k) * 2^(k-1)
+  toFun x := (x.val : Bits k) * 2 ^ (k - 1)
   map_zero' := by simp
   map_add' x y := by
-    rcases cases x with rfl|rfl
+    rcases cases x with rfl | rfl
     · simp
-    rcases cases y with rfl|rfl
+    rcases cases y with rfl | rfl
     · simp
-    change (↑(0:ℕ):Bits k) * _ = (↑(1:ℕ):Bits k) * _ + (↑(1:ℕ):Bits k) * _
+    change (↑(0 : ℕ) : Bits k) * _ = (↑(1 : ℕ) : Bits k) * _ + (↑(1 : ℕ) : Bits k) * _
     simp [two_dies (k := k)]
 
 lemma inj (j : Fin k) : Function.Injective (lift j) := by
@@ -67,7 +65,7 @@ lemma link (j : Fin k) (x y : Dig) :
   · simp
   rw [mul_one,show (1:Dig).val=1 from rfl,Nat.cast_one,mul_one]
 
-def scale (j : Fin k) : Bits k := 2^(k-1-j.val)
+def scale (j : Fin k) : Bits k := 2 ^ (k - 1 - j.val)
 
 def low (j : Fin k) (x : Bits k) : Bits k :=
   ∑ i, if i < j then ((read x i).val : Bits k) * 2 ^ i.val * scale j else 0

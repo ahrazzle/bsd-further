@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Bourse.Laplace
@@ -9,10 +10,8 @@ public import OAI.NumberTheory.RankCircuits.Lantern.Codon
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Bourse
 open NSA Growth ScaleSeq Igneous Square Harp Leaf Hearth Ramp Tunnel Arena.Pt
@@ -27,7 +26,7 @@ theorem ticket_bounds (E : EC.Env) (r : Row) (t : ℝˢ) (j : ℕˢ) :
 
 open Cipher.Rotor
 variable
-  {z : Archive} [z.Ukulele] [z.RichHarp] [z.Printer] [z.PrinterOK] [z.Weld]
+  {z : Archive} [z.Ukulele] [z.Printer] [z.PrinterOK] [z.Weld]
 set_option linter.unusedSectionVars false
 
 variable {r : Row} {t : ℝˢ} {X Y : z.Z.Pt} {j : ℕˢ}

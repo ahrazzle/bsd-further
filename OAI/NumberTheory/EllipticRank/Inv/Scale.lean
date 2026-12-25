@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -6,14 +7,16 @@ public import Mathlib.Basic.Real.Basic
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Inv
 
-/-- Inventory scales.
+/--
+Inventory scales.
 
 `J`: token depth bound,
 `l`: inverse discount,
 `G`: inverse volume-proportional slack,
 `M`: LP range, also inverse absolute slack.
 `B`: rebate depth,
-`L`: cash coefficient. -/
+`L`: cash coefficient.
+-/
 structure Scale where
   J : ℕ
   l : ℕ
@@ -21,8 +24,7 @@ structure Scale where
   M : ℕ
   B : ℝ
   L : ℝ
-
-  large : 10^6 ≤ J
+  large : 10 ^ 6 ≤ J
   J_le : J ≤ l
   l_le : (l : ℝ) ^ 32 ≤ L
   L_le : L ^ 32 ≤ G

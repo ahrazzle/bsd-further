@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Resolve
 
@@ -16,7 +17,6 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
-
 
 omit [CFT.Post] in
 private lemma orth (a : K) :
@@ -108,7 +108,6 @@ lemma beat_string_zero (g : GL2 (Ade K)) (h : (Ade L)ˣ) :
   simp only [string_def,map_mul,map_zero,mul_zero]
   rw [t.beat.eval_right,t.beat.eval_left,b.beat_gain,mul_zero,zero_mul]
   all_goals fun_prop
-
 
 lemma cusp : Cuspidal b.theta := by
   intro g

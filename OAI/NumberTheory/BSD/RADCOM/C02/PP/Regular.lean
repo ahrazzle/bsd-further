@@ -10,14 +10,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.PP
 
 open Obj
 
-
 open Layout Filter
-open scoped Topology
 
 variable {ι : Type 1} [Nonempty ι] {τ : Type} {X : Tile ι τ}
 variable {A B C D S T Z Z' : Rows ι} {L M N : Layout τ}
 variable {E : Env X} [E.Laws]
-
 
 /-- A putative valuation on the valid forms. -/
 abbrev Value (E : Env X) := ∀ ⦃A L⦄, Obj E A L → ℝ
@@ -25,17 +22,15 @@ abbrev Value (E : Env X) := ∀ ⦃A L⦄, Obj E A L → ℝ
 /-- Regular valuations (here including the atomic values and product rule). -/
 structure Regular (v : Value E) : Prop where
   mono {A : Rows ι} {L : Layout τ} {P Q : Obj E A L} (h : P ≤ Q) : v P ≤ v Q
-  move_eq {A B : Rows ι} {L M : Layout τ}
-    (e : Iso A B) (r : L.Hom M) (P : Obj E A L) : v (move e r P) = v P
+  move_eq {A B : Rows ι} {L M : Layout τ} (e : Iso A B) (r : L.Hom M) (P : Obj E A L)
+    : v (move e r P) = v P
   lift_eq {A : Rows ι} {L : Layout τ} (P : Obj E A L) (t) : v (P.lift t) = v P + t
-  grade {S A B : Rows ι} {L : Layout τ} {p : Mat S A} {i : Mat B S}
-    (g : Grade p i) (P : Obj E S L) :
-    mass S * v P = mass A * v (proj g.proj P) + mass B * v (ker g P)
+  grade {S A B : Rows ι} {L : Layout τ} {p : Mat S A} {i : Mat B S} (g : Grade p i) (P : Obj E S L)
+    : mass S * v P = mass A * v (proj g.proj P) + mass B * v (ker g P)
   zero (A : Rows ι) (L : Layout τ) : v (0 : Obj E A L) = 0
   atom_eq {A : Rows ι} {L : Layout τ} {x : X A L} (hx : E.Gen x) : v (atom hx) = E.v x
-  tail {A B : Rows ι} {L M : Layout τ}
-    (P : Obj E A L) {y : X B M} (hy : E.Gen y) :
-    v (ten P (Obj.atom hy)) = v P + E.v y
+  tail {A B : Rows ι} {L M : Layout τ} (P : Obj E A L) {y : X B M} (hy : E.Gen y)
+    : v (ten P (Obj.atom hy)) = v P + E.v y
 
 /-- Directed gap. -/
 def δ (v : Value E) (P Q : Obj E A L) : ℝ := v (P ⊔ Q) - v P
@@ -107,8 +102,7 @@ end Regular
 /-! ## Catalysts -/
 
 /-- Prepending a catalyst to define a new valuation. -/
-def spin (P : Obj E A L) (v : Value E) : Value E :=
-  fun _ _ Q => v (ten P Q) - v P
+def spin (P : Obj E A L) (v : Value E) : Value E := fun _ _ Q => v (ten P Q) - v P
 
 lemma spin_apply (P : Obj E A L) (v : Value E) (Q : Obj E B M) :
     spin P v Q = v (ten P Q) - v P := rfl

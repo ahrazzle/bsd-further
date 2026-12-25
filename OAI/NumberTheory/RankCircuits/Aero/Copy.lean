@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Alphabet
@@ -9,11 +10,11 @@ public import OAI.NumberTheory.RankCircuits.Bose.Assembly
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-  (p : Price W v)
+variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (p : Price W v)
 
 open Chip
 
@@ -40,8 +41,7 @@ private lemma tags_est {s : S} {F} (hs : s ∈ F) :
   convert! (abs_add_le _ _).trans (add_le_add hi (le_refl |thermal p id 1 (rowAt s) (tags F)|)) using 2
   ring
 
-private abbrev strip (P : Market S K) (F : Finset S) (α : Type) :=
-  ∑ i ∈ F, stamp P i (@id α)
+private abbrev strip (P : Market S K) (F : Finset S) (α : Type) := ∑ i ∈ F, stamp P i (@id α)
 
 private lemma strip_read [IsAlgClosed K] [Finite α] [Nonempty α]
     {F G : Finset S} {s} (hs : s ∈ F) (sub : F ⊆ G)
@@ -86,7 +86,6 @@ private lemma strip_read [IsAlgClosed K] [Finite α] [Nonempty α]
     apply bank_increment (coe_thermal p (tags_good s F) id t).symm
     rw [Finset.union_eq_right.mpr (Finset.image_subset_image (show tags F ⊆ tags G from Finset.image_subset_image sub))]
     exact (coe_thermal p (tags_good s G) id t).symm
-
 
 private lemma strip_bound [IsAlgClosed K]
     {F G : Finset S} (hs : F.Nonempty) (sub : F ⊆ G) :
@@ -144,7 +143,6 @@ private lemma strip_copy {F G : Finset S} (hs : F.Nonempty) (sub : F ⊆ G) :
     cost_repeatBy, cost_repeatBy,Fintype.card_fin,Nat.card_fun,Nat.card_fin,
     Nat.cast_pow,Real.log_pow,mul_left_comm _ (n:ℝ),← nsmul_eq_mul] at q
   exact q
-
 
 /-- Copy a reading to more sites. -/
 lemma stamps_copy {F G : Finset S} (hs : F.Nonempty) (sub : F ⊆ G)

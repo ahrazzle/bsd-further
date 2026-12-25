@@ -1,10 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawService
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeCouple
@@ -19,7 +21,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Low
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter MeasureTheory
 open scoped Topology
@@ -37,7 +38,7 @@ lemma shrinkLaw (h : L.Link R S) : S.ShrinkLaw where
       (fun i j => (B i j).tendsto_profile_shrink)
       tendsto_const_nhds
 
-lemma focus [C08.CoreTheory] [C08.PriceTheory]
+lemma focus
     [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
     (h : L.Link R S) {w : ℝ} (hw : 0 < w) :
     ∃ F : ℕ → Profile G,
@@ -76,20 +77,20 @@ lemma focus [C08.CoreTheory] [C08.PriceTheory]
     simpa only [Z.R_one, one_mul, mul_one, inf_eq_right.mpr (hT.toBasic.ker_le _), ml, SLaw.dev]
       using (hf i).dev
 
-end Weaver.Link
+/-- From section geometry to all raw numerical inequalities. -/
+public theorem laws
+    [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
+    (h : L.Link R S) : S.Laws := by
+  have := h.shrinkLaw
+  have := h.zip
+  have : S.Wing := {
+    project := h.project
+    jensen := h.jensen
+    couple := h.couple
+    focus := h.focus
+  }
+  exact S.laws_raw h.twoRaw h.splitRaw h.doubleRaw h.threeRaw h.internalRaw
 
-public theorem lawServiceProof
-    [C08.CoreTheory] [C08.PriceTheory] [C08.RectangleTheory]
-    [C08.StarTheory.{0}] [TensorPressureTheory] : Sky.LawService where
-  proveLaws {W} _ _ _ _ _ _ _ _ {S} _ h := by
-    have := h.shrinkLaw
-    have := h.zip
-    have : S.Wing := {
-      project := h.project
-      jensen := h.jensen
-      couple := h.couple
-      focus := h.focus
-    }
-    exact S.laws_raw h.twoRaw h.splitRaw h.doubleRaw h.threeRaw h.internalRaw
+end Weaver.Link
 
 end OAI.NumberTheory.BSD.RADCOM.C09

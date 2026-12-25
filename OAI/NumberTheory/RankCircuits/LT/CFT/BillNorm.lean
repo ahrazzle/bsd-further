@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Rotor
@@ -9,10 +10,11 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
-    {S : Parcel}
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  (t : Flight K L)
+  {S : Parcel}
 
 lemma bill_map (c : ClearSky L S) (f : K →+* L) (x : Ide K) :
     lay S (bill (Ade.mapU f x)) = fly f (lay S (bill x)) := by

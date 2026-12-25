@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C15.Support
+public import OAI.NumberTheory.BSD.RADCOM.C15.Found
+public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Goal
 public import OAI.NumberTheory.BSD.RADCOM.C15.Tick
 import OAI.NumberTheory.BSD.RADCOM.C15.ShortCharge
 import OAI.NumberTheory.BSD.RADCOM.Mix.RayEnergy
@@ -34,7 +35,7 @@ private structure Trial (b : M.Found v R c f k x y) where
   supply : ∀ q ∈ F.S, b.Ranging ρ q
   long : b.n₀ ≤ l
   long_q : ∀ q ∈ F.S, q.val * b.n₀ ≤ l
-  stop : NoChain 0.0001 ρ (Form.cost T.E) R ((c:ℝ)^2) F.S b.n₀ F.L l
+  stop : NoChain 0.0001 ρ (Form.cost T.E / d.deg) R ((c:ℝ)^2) F.S b.n₀ F.L l
 
 variable {b : M.Found v R c f k x y}
 
@@ -122,7 +123,7 @@ lemma lower_deg : -R * t.m * t.rank ≤ t.deg 0 := by
 
 variable [Arithmetic]
 
-lemma good : Good k.sq (tick t.F t.d k T.E) (Form.cost T.E) :=
+lemma good : Good k.sq (tick t.F t.d k T.E) (Form.cost T.E / t.d.deg) :=
   tick_good ..
 
 section
@@ -166,7 +167,7 @@ variable [M.Alignment] [M.Transfer]
 lemma step (hj : j ≤ t.l) (r : W.Regular (t.obj j) (t.cut j)) :
     W.Regular (t.obj (j+1)) (t.cut (j+1)) ∧
     len (t.cut (j+1)) = len (t.cut j) ∧
-    t.deg j + ∑ q ∈ t.F.S, t.fee j q ≤ t.deg (j+1) + Form.cost T.E * len (t.cut j) := by
+    t.deg j + ∑ q ∈ t.F.S, t.fee j q ≤ t.deg (j+1) + Form.cost T.E / t.d.deg * len (t.cut j) := by
   have h := Bond.tick t.F t.d (t.bond hj) (t.ok hj)
     (lt_trans (by norm_num) (t.large hj)) t.no
   rw [deg,deg,obj,t.next,cut]
@@ -287,7 +288,7 @@ lemma locate (r : 0 < R) {ρ} (pos : 0 < ρ)
     ∃ α, b.Located d α := by
   by_contra no
   obtain ⟨L,-,S,supply,⟨h,g,small⟩,freq⟩ :=
-    exists_noChain (Form.cost T.E) (by norm_num : (0:ℝ)<0.0001) pos r.le
+    exists_noChain (Form.cost T.E / d.deg) (by norm_num : (0:ℝ)<0.0001) pos r.le
       (sq_nonneg (c:ℝ)) b.n_pos ev
   let F : Form := ⟨S,L,h,g,small⟩
   let bound := max b.n₀ (S.sup fun q => q.val * b.n₀)
@@ -306,13 +307,5 @@ public lemma support (r : 0 < R) (xy : x.Apart y) (cmp : M.Comparable v R c x y)
 
 end Found
 end
-
-public theorem provideSupport [Arithmetic] [BackAPI] [BackLocal] [AlignAPI] :
-    SupportThm where
-  support := by
-    intros
-    rename_i r xy cmp prop
-    obtain ⟨b⟩ := prop
-    exact Found.support (b := b) r xy cmp
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

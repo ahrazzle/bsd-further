@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,12 +10,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {k l : Steps z} {x y w : Paint z.Spect}
 
 
@@ -35,7 +35,6 @@ lemma Breeze.join (o : hpOrth F.air.home b) (a : Breeze F s x) (a' : Breeze F s 
   · exact a'.small _
 
 section
-omit [PlaceAPI]
 
 lemma Agree.join (b : Bit z.Spect) (a : Agree s k x w) (a' : Agree s l y w) :
     Agree s (b.join k l) (b.join x y) w := by

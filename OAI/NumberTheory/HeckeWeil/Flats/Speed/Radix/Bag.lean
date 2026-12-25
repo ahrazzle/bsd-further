@@ -11,8 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix
 
-open scoped Classical
-
 variable {I J K α β : Type}
 
 lemma pop_congr (e : I ≃ J) {a : I → Prop} {b : J → Prop}
@@ -20,8 +18,7 @@ lemma pop_congr (e : I ≃ J) {a : I → Prop} {b : J → Prop}
   Nat.card_congr (e.subtypeEquiv h)
 
 /-- Same bag of records. -/
-def Same (x : I → α) (y : J → α) : Prop :=
-  ∃ e : I ≃ J, ∀ i, x i = y (e i)
+def Same (x : I → α) (y : J → α) : Prop := ∃ e : I ≃ J, ∀ i, x i = y (e i)
 
 variable {x : I → α} {y : J → α} {z : K → α}
 

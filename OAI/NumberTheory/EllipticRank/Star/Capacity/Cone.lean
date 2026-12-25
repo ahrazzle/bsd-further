@@ -21,27 +21,27 @@ abbrev lot [Finite X] (L : Layout S X) (t : X → ℚ) := (Raw.of L t).obj
 
 /-- Witness that x is an ordinary binary sum. -/
 inductive Split : Obj ℚ S → Obj ℚ S → Obj ℚ S → Prop
-| atSum {X : Type} [Finite X] (L : Layout S X) (a b : X → ℚ) :
-    Split (lot L (a+b)) (lot L a) (lot L b)
+  | atSum {X : Type} [Finite X] (L : Layout S X) (a b : X → ℚ)
+    : Split (lot L (a + b)) (lot L a) (lot L b)
 
-theorem Split.mul {x y z : Obj ℚ S} (h : Split x y z) (w : Obj ℚ S) :
-    Split (x*w) (y*w) (z*w) := by
-  obtain ⟨R,rfl⟩ := w.exists_rep
+theorem Split.mul {x y z : Obj ℚ S} (h : Split x y z) (w : Obj ℚ S)
+    : Split (x * w) (y * w) (z * w) := by
+  obtain ⟨R, rfl⟩ := w.exists_rep
   cases h with
   | atSum L a b =>
-    change Split (lot (L.prod R.lay) (tmul (a+b) R.val)) _ _
-    rw [show tmul (a+b) R.val = tmul a R.val + tmul b R.val by ext; exact add_mul ..]
+    change Split (lot (L.prod R.lay) (tmul (a + b) R.val)) _ _
+    rw [show tmul (a + b) R.val = tmul a R.val + tmul b R.val by ext; exact add_mul ..]
     exact .atSum _ _ _
 
-theorem Split.thru (f : T → S) {x y z : Obj ℚ S} {a : Obj ℚ T}
-    (h : Split x y z) (r : x.Res (Obj.map f a)) :
-    ∃ b c, Split a b c ∧ y.Res (Obj.map f b) ∧ z.Res (Obj.map f c) := by
-  obtain ⟨R,rfl⟩ := a.exists_rep
+theorem Split.thru
+    (f : T → S) {x y z : Obj ℚ S} {a : Obj ℚ T} (h : Split x y z) (r : x.Res (Obj.map f a))
+    : ∃ b c, Split a b c ∧ y.Res (Obj.map f b) ∧ z.Res (Obj.map f c) := by
+  obtain ⟨R, rfl⟩ := a.exists_rep
   cases h with
   | @atSum X _ L t u =>
     let := Fintype.ofFinite X
     rw [← Raw.map_obj, Obj.res_obj, Layout.res_iff] at r
-    obtain ⟨k,hk,g⟩ := r
+    obtain ⟨k, hk, g⟩ := r
     let p (t : X → ℚ) (i : R.X) := ∑ x, t x * k (x,i)
     have e : R.val = p t + p u := by
       ext i
@@ -49,7 +49,8 @@ theorem Split.thru (f : T → S) {x y z : Obj ℚ S} {a : Obj ℚ T}
         (g i : R.val i = ∑ x, (t + u) x * k (x,i))
     refine ⟨lot R.lay (p t), lot R.lay (p u), ?_, Layout.res_kernel t hk, Layout.res_kernel u hk⟩
     change Split (lot R.lay R.val) _ _
-    rw [e]; exact .atSum _ _ _
+    rw [e]
+    exact .atSum _ _ _
 
 /-- Exponential tensor price with crude triangle inequality. -/
 structure Spot (S : Type) where
@@ -71,15 +72,15 @@ structure Offers (p : Spot S) (f : S → T) where
   w : Obj ℚ T
   d : ℝ
   pos : 0 < d
-  sound : ∀ (k : ℕ) x y, (Obj.map f x * w^k).Res (Obj.map f y) → p.q y ≤ p.q x * d^k
+  sound : ∀ (k : ℕ) x y, (Obj.map f x * w ^ k).Res (Obj.map f y) → p.q y ≤ p.q x * d ^ k
 
 namespace Offers
 variable (o : Offers p f) {x y z : Obj ℚ T} {a b : ℝ}
 
 /-- An upper bound on how much we can make with catalysts. -/
 def Top (x : Obj ℚ T) (a : ℝ) : Prop :=
-  ∀ {k : ℕ} {z y}, z ≠ 0 → (x * (Obj.map f z * o.w^k)).Res (Obj.map f y) →
-    p.q y ≤ a * (p.q z * o.d^k)
+  ∀ {k : ℕ} {z y},
+    z ≠ 0 → (x * (Obj.map f z * o.w ^ k)).Res (Obj.map f y) → p.q y ≤ a * (p.q z * o.d ^ k)
 
 lemma top_nonneg (h : o.Top x a) : 0 ≤ a := by
   simpa [p.zero] using h (k := 0) (z := 1) (y := 0) one_ne_zero (by rw [map_zero]; exact .zero _)
@@ -99,8 +100,7 @@ lemma top_split (h : Split x y z) (hy : o.Top y a) (hz : o.Top z b) :
   exact (p.triangle g).trans (add_le_add (mul_le_mul_of_nonneg_left (hy hc ry) p.hp.le)
     (mul_le_mul_of_nonneg_left (hz hc rz) p.hp.le))
 
-private def Bounded (x : Obj ℚ T) : Prop :=
-  ∃ c : ℝ, ∀ {y a}, o.Top y a → o.Top (x*y) (c*a)
+private def Bounded (x : Obj ℚ T) : Prop := ∃ c : ℝ, ∀ {y a}, o.Top y a → o.Top (x * y) (c * a)
 
 private lemma bounded_res (h : (1 : Obj ℚ T).Res x) : o.Bounded x :=
   ⟨1, fun g => o.top_res (h.mul (.refl _)) (by simpa)⟩
@@ -176,30 +176,33 @@ lemma g_old {x : Obj ℚ S} (hx : x ≠ 0) (t) :
 
 open Envelope
 
-theorem extend : ∃ r : Spot T,
-    (∀ x, r.q (Obj.map f x) = p.q x) ∧ r.q o.w ≤ o.d := by
+theorem extend : ∃ r : Spot T, (∀ x, r.q (Obj.map f x) = p.q x) ∧ r.q o.w ≤ o.d := by
   have gn x := o.top_nonneg (o.g_top x)
-  obtain ⟨q,hq,-⟩ := OrbitCone.extract gn o.g_one (fun x =>
-    (o.bounded x).imp (fun _ h t => o.g_le (h (o.g_top t)))) 1
+  obtain ⟨q, hq, -⟩ :=
+    OrbitCone.extract gn o.g_one
+      (fun x => (o.bounded x).imp (fun _ h t => o.g_le (h (o.g_top t))))
+      1
   have zero : q 0 = 0 := by
     refine le_antisymm (hq.bound (map_one q) ?_) (hq.nonneg gn _)
-    simp only [zero_mul]; exact fun _ => o.g_zero
-  have cheap x (h : x ≠ 0) (k : ℕ) : q (Obj.map f x * o.w^k) ≤ p.q x * o.d^k :=
+    simp only [zero_mul]
+    exact fun _ => o.g_zero
+  have cheap x (h : x ≠ 0) (k : ℕ) : q (Obj.map f x * o.w ^ k) ≤ p.q x * o.d ^ k :=
     hq.bound (map_one q) (o.g_cheap h k)
   have old x : q (Obj.map f x) = p.q x := by
     by_cases h : x = 0
-    · simp [h,p.zero,zero]
+    · simp [h, p.zero, zero]
     refine le_antisymm (by simpa using cheap x h 0) ?_
     rw [← one_mul (q _), ← mul_one (p.q _)]
     nth_rw 1 [← map_one q]
     exact hq.coeff_le (by simp only [one_mul]; exact o.g_old h)
-  refine ⟨⟨q,hq.nonneg gn,zero,?_,p.K,p.hp,?_⟩,old,by simpa using cheap 1 one_ne_zero 1⟩
+  refine ⟨⟨q, hq.nonneg gn, zero, ?_, p.K, p.hp, ?_⟩, old, by simpa using cheap 1 one_ne_zero 1⟩
   · intro x y r
     exact hq.le fun _ => o.g_le (o.top_res (r.mul (.refl _)) (o.g_top _))
   · intro x y z s
-    simpa using hq 1 (fun _ : Bool => p.K) x (fun b => if b then y else z) (by
-      intro t
-      simpa using o.g_le (o.top_split (s.mul t) (o.g_top _) (o.g_top _)))
+    simpa using
+      hq 1 (fun _ : Bool => p.K) x (fun b => if b then y else z) (by
+        intro t
+        simpa using o.g_le (o.top_split (s.mul t) (o.g_top _) (o.g_top _)))
 
 end Offers
 end Capacity

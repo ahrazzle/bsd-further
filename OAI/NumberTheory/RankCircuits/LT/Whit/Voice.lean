@@ -16,8 +16,7 @@ variable {K : Type} [Field K] [NumberField K]
 def voice (f : GL2 (Ade K) → ℂ) (g : GL2 (Ade K)) : ℂ :=
   holoMean K (fun x => Ade.ψ (-x) * f (upper x * g))
 
-def LyricRoot (f : GL2 (Ade K) → ℂ) : Prop :=
-  ∀ (g : GL2 K) x, f (map Ade.diag g * x) = f x
+def LyricRoot (f : GL2 (Ade K) → ℂ) : Prop := ∀ (g : GL2 K) x, f (map Ade.diag g * x) = f x
 
 variable {f f' : GL2 (Ade K) → ℂ}
 

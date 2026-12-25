@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.StackFamily
@@ -48,8 +49,6 @@ abbrev measured (L : Line (surf.prod Y)) :=
 
 section
 
-variable [Curve.ThetaPositive]
-
 def project (L : Line (surf.prod Y)) :
     (measured Q E L).Hom (Q.div.targets L) :=
   LinFam.piMap fun j => (aug E).boundary (branch Q L j)
@@ -62,7 +61,6 @@ variable {F : Type} [CommRing F]
 def mat (Y : Space KB) : Matrix (Sample Q E) (Sample P E) Y.Fn :=
   l.coeff.map (algebraMap KB _)
 
-omit [Curve.ThetaPositive] in
 lemma mat_mul (q : FiberPt Y F) (a : Matrix (Sample P E) Unit (pt F).Fn)
     (j : Fin Q.k) (x : E) :
     let c := ((aug E).g x).comap (l.c j)
@@ -142,17 +140,15 @@ def output [DecidableEq Γ] :
     (s.negative Q E).Ambient.fam.Iso (measured Q E t.line) :=
   (t.testsN n).isoA
 
-variable [Curve.ThetaPositive]
-
 include n in
-lemma project_surj [CubeLaw] [UnaryRR] {F : Type} [Field F] (q : FiberPt (mp I) F) :
+lemma project_surj {F : Type} [Field F] (q : FiberPt (mp I) F) :
     Function.Surjective ((project Q E t.line).app q) := by
   refine LinFam.piMap_surj (fun j => (aug E).boundary (branch Q t.line j)) q
     (fun j => (aug E).boundary_surj _ _ ?_)
   simpa only [(t.testsN n).eq] using (t.testsN n).valid.vanish t.symm j q
 
 include n in
-lemma target_bundle [Cohigher] [CubeLaw] [UnaryRR] :
+lemma target_bundle :
     ∃ N : Bundle (mp I) ((s.negative Q E).target t.B v),
       Nonempty (N.fam.Iso (Q.div.targets t.line)) := by
   choose N e using t.negative_bundle n
@@ -164,12 +160,12 @@ variable {H : Bundle (mp I) (middle t.B)} {N : Bundle (mp I) ((s.negative Q E).t
 variable (e : H.fam.Iso (t.line.cohomFam 1)) (d : N.fam.Iso (Q.div.targets t.line))
 
 include n in
-lemma restrict_mono [Curve.RR] : Mat.SplitMono (rep e d (Q.div.restrict t.line)) :=
+lemma restrict_mono : Mat.SplitMono (rep e d (Q.div.restrict t.line)) :=
   rep_mono _ _ _ fun q => Q.div.restrict_inj _ _ (t.negative_vanish n q)
 
 variable [PathFacts]
 
-lemma boundary_epi [Curve.RR] : Mat.SplitEpi (rep (t.input p) e (P.div.boundary t.line)) :=
+lemma boundary_epi : Mat.SplitEpi (rep (t.input p) e (P.div.boundary t.line)) :=
   rep_epi _ _ _ fun q => P.div.boundary_surj _ _
     (by rw [RelDiv.fiber_plus]; exact t.positive_vanish p q)
 
@@ -188,7 +184,7 @@ lemma project_zero :
     ((t.output n).app q a j) (h.isoS.app q z j) (fun x => ?_) : _)
   exact (h.isoA_val q a j x).trans (h.rows_val q z j x)
 
-lemma ses [CubeLaw] [UnaryRR] :
+lemma ses :
     Mat.Split ((s.negative Q E).rows t.T) (rep (t.output n) d (project Q E t.line)) :=
   Mat.split_iff.mpr ⟨t.project_zero n d, (t.negative_valid n).rows_mono t.symm,
     rep_epi _ _ _ (t.project_surj n), fun _ => (t.cardN n).symm⟩
@@ -212,8 +208,6 @@ lemma equation (l : Link P Q E)
     ((t.testsP p).rows_val q z) (fun j x => ?_)
   subst r
   exact (t.testsN n).isoA_val q b j x
-
-variable [CubeLaw] [UnaryRR] [Cohigher] [Curve.RR]
 
 theorem realize {p' q' : Bool → BVec} (C : Config p' q')
     (hc : C.Good t.B) (hd : t.B.det < 0) :
@@ -245,7 +239,6 @@ end Scene
 
 open Scene in
 theorem provide_incidenceFacts
-    [Curve.ThetaPositive] [Cohigher] [Curve.RR] [UnaryRR] [CubeLaw]
     [PathFacts] [CodeFacts] : IncidenceFacts where
   exists_incidence {I} _ _ A p q hp hq D hD S hS h0 good := by
     let s : Stage I := ⟨A,D,hD⟩

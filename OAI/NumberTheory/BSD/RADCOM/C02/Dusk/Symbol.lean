@@ -12,10 +12,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 section
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
 open Real (exp)
-open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
@@ -23,12 +21,10 @@ variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
 
-
 namespace Store
 
 /-- Store can have x at no cost. -/
-def Has (u : Store S p A) (x : Asset S p A) :=
-  Free (issue u.val x) u.r
+def Has (u : Store S p A) (x : Asset S p A) := Free (issue u.val x) u.r
 
 variable {x y : Asset S p A}
 
@@ -58,22 +54,21 @@ lemma eq_of_sat [Token x] [Token y]
 
 end Store
 
-
 namespace Sat
 variable (s : Sat u) (q : Place r T)
 
 /-- Saturated signal reading a model value. -/
 structure Reads (x : s.R) (a : (s.model q).A) : Prop where
   eval : s.Eval r x
-  eq : s.dense q (s.den r x) = a
+  eq : s.dense q ((s.yard r).value x) = a
 
 lemma reads_one : s.Reads q 1 1 :=
-  ⟨s.eval_one r, by rw [den_one,map_one]⟩
+  ⟨(s.yard r).eval_one, by rw [Yard.val_one,map_one]⟩
 
 namespace Reads
 variable {s q} {x y : s.R} {a b : (s.model q).A}
 
-lemma norm (h : s.Reads q x a) : ‖s.den r x‖ = ‖a‖ := by
+lemma norm (h : s.Reads q x a) : ‖(s.yard r).value x‖ = ‖a‖ := by
   rw [← h.eq, norm_dense]
 
 lemma tap (h : s.Reads q x a) {d : ℝ} (ha : ‖a‖ < exp (-d)) :
@@ -84,21 +79,20 @@ lemma le (h : s.Reads q x a) {d : ℝ} (g : s.Tapped (flat r d) x) :
     ‖a‖ ≤ exp (-d) :=
   h.norm ▸ g.norm_le
 
-
 lemma add (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x+y) (a+b) :=
-  ⟨h.eval.add g.eval, by rw [h.eval.den_add g.eval, map_add, h.eq, g.eq]⟩
+  ⟨h.eval.add g.eval, by rw [h.eval.val_add g.eval, map_add, h.eq, g.eq]⟩
 
 lemma sub (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x-y) (a-b) :=
-  ⟨h.eval.sub g.eval, by rw [h.eval.den_sub g.eval, map_sub, h.eq, g.eq]⟩
+  ⟨h.eval.sub g.eval, by rw [h.eval.val_sub g.eval, map_sub, h.eq, g.eq]⟩
 
 lemma mul (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x*y) (a*b) :=
-  ⟨h.eval.mul g.eval, by rw [h.eval.den_mul g.eval, map_mul, h.eq, g.eq]⟩
+  ⟨h.eval.mul g.eval, by rw [h.eval.val_mul g.eval, map_mul, h.eq, g.eq]⟩
 
 lemma smul (h : s.Reads q x a) (c : Cp p) : s.Reads q (c • x) (c • a) :=
-  ⟨h.eval.smul _, by rw [h.eval.den_smul, map_smul, h.eq]⟩
+  ⟨h.eval.smul _, by rw [h.eval.val_smul, map_smul, h.eq]⟩
 
 lemma pow (h : s.Reads q x a) (n : ℕ) : s.Reads q (x^n) (a^n) := by
   induction n with
@@ -113,7 +107,6 @@ end
 
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
 open Real (exp)
-open scoped Classical RealInnerProductSpace
 
 variable {S : Scene} {p : Nat.Primes} {α X Y : Type}
 variable [Finite α] [Nonempty α]
@@ -122,11 +115,9 @@ variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
 
-
 namespace Store
 
-def Held (u : Store S p (α → Cp p)) (r : S.Site) (f : α → X) :=
-  u.Has (stamp S p r f)
+def Held (u : Store S p (α → Cp p)) (r : S.Site) (f : α → X) := u.Has (stamp S p r f)
 
 variable {f : α → X} {g : α → Y}
 
@@ -135,7 +126,6 @@ lemma held_const (a : X) : u.Held r (fun _ => a) := by
 
 lemma Held.mono (h : u.Held r f) (e : ∀ a b, f a = f b → g a = g b) : u.Held r g :=
   Has.weaken h (stamp_le _ _ _ e)
-
 
 lemma Held.comp (h : u.Held r f) (k : X → Y) : u.Held r (k ∘ f) :=
   h.mono fun _ _ => congrArg k
@@ -155,7 +145,6 @@ lemma held_pi {ι : Type} [Finite ι] {X : ι → Type} {f : ∀ i, α → X i}
   rw [Held,← stamp_sum, Has,map_sum]
   exact free_sum fun i _ => h i
 
-
 lemma exists_rep :
     ∃ j : α → α, u.Held r j ∧
       ∀ {X : Type} {f : α → X}, u.Held r f → f ∘ j = f := by
@@ -174,7 +163,7 @@ lemma exists_rep :
 
 variable (u r)
 
-def rep := (exists_rep (u:=u) (r:=r)).choose
+def rep := (exists_rep (u := u) (r := r)).choose
 
 lemma held_rep : u.Held r (u.rep r) :=
   (exists_rep (u:=u) (r:=r)).choose_spec.1
@@ -194,21 +183,19 @@ lemma Held.tap (h : u.Held r f) (s : Sat u) {a : ℝ}
   rw [← issue_tap]
   exact Has.weaken h (tap_stamp _ _ ha)
 
-
 lemma Held.eval (h : u.Held r f) (s : Sat u) : s.Eval r (s.val f) := by
   obtain ⟨c,hc⟩ := (Set.finite_range fun a => ‖f a‖).bddAbove
   exact (h.tap s (a:= -c) fun i => (hc (Set.mem_range_self i)).trans
     (by rw [neg_neg]; linarith [Real.add_one_le_exp c])).eval
 
 lemma Held.norm (h : u.Held r f) (s : Sat u) {c : ℝ} (hc : 0 ≤ c)
-    (hf : ∀ i, ‖f i‖ ≤ c) : ‖s.den r (s.val f)‖ ≤ c := by
+    (hf : ∀ i, ‖f i‖ ≤ c) : ‖(s.yard r).value (s.val f)‖ ≤ c := by
   refine le_of_forall_gt_imp_ge_of_dense fun d hd => ?_
   have e := Real.exp_log (hc.trans_lt hd)
   rw [← e, ← neg_neg (Real.log d)]
   exact (h.tap s fun i => by simpa [e] using (hf i).trans hd.le).norm_le
 
 end Store
-
 
 namespace Sat
 variable (s : Sat u) (r)
@@ -217,14 +204,14 @@ lemma rep_eval (f) : s.Eval r (s.val (f ∘ u.rep r)) :=
   ((u.held_rep r).comp f).eval s
 
 def leaf : (α → Cp p) →ₐ[Cp p] s.D r where
-  toFun f := s.den r (s.val (f ∘ u.rep r))
-  map_one' := by change s.den r (s.val 1) = 1; rw [map_one,den_one]
-  map_zero' := by change s.den r (s.val 0) = 0; rw [map_zero,den_zero]
-  map_add' f g := by rw [← (s.rep_eval r f).den_add (s.rep_eval r g), ← map_add]; rfl
-  map_mul' f g := by rw [← (s.rep_eval r f).den_mul (s.rep_eval r g), ← map_mul]; rfl
+  toFun f := (s.yard r).value (s.val (f ∘ u.rep r))
+  map_one' := by change (s.yard r).value (s.val 1) = 1; rw [map_one, Yard.val_one]
+  map_zero' := by change (s.yard r).value (s.val 0) = 0; rw [map_zero, Yard.val_zero]
+  map_add' f g := by rw [← (s.rep_eval r f).val_add (s.rep_eval r g), ← map_add]; rfl
+  map_mul' f g := by rw [← (s.rep_eval r f).val_mul (s.rep_eval r g), ← map_mul]; rfl
   commutes' c := by
-    change s.den r (s.val (algebraMap (Cp p) _ c)) = _
-    rw [AlgHom.commutes, den_scalar]
+    change (s.yard r).value (s.val (algebraMap (Cp p) _ c)) = _
+    rw [AlgHom.commutes, Yard.val_scalar]
 
 variable {r} (q : Place r T)
 
@@ -238,9 +225,8 @@ def symbol : (s.model q).Symbol α where
 lemma symbol_reads {f} (h : u.Held r f) :
     s.Reads q (s.val f) ((s.symbol q).val f) := by
   refine ⟨h.eval s,?_⟩
-  change _ = s.dense q (s.den r (s.val (f ∘ u.rep r)))
+  change _ = s.dense q ((s.yard r).value (s.val (f ∘ u.rep r)))
   rw [h.rep]
-
 
 lemma ghost_symbol_reads {f} (h : u.Held r f) (i : ℤ) :
     s.Reads q (s.val (fun a => W.ghost i (f a))) (W.ghost i ((s.symbol q).wval f)) := by

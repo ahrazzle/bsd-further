@@ -46,10 +46,11 @@ lemma expose_payload [Fintype S] {X Y A J : Type} [Fintype A] [Fintype X]
   simp only [eq,Fintype.prod_sum_type,e',ker]
   ring
 
-@[expose] public def star (o : S) : Option I → S ⊕ I := Option.elim' (.inl o) Sum.inr
+@[expose]
+public def star (o : S) : Option I → S ⊕ I := Option.elim' (.inl o) Sum.inr
 
-def resource (K : Type) [Field K] (o : S) (f : I → S)
-    (C D : Type) [Finite C] [Finite D] : Obj K (S ⊕ I) :=
+def resource (K : Type) [Field K] (o : S) (f : I → S) (C D : Type) [Finite C] [Finite D]
+    : Obj K (S ⊕ I) :=
   (Raw.label K (star o) C).obj * ∏ i, (Raw.edge K (.inl (f i)) (.inr i) D).obj
 
 variable (K) (o : S) (f : I → S)
@@ -63,11 +64,9 @@ abbrev Cells (I C D : Type) := (Option I → C) × (I → D × D)
 
 variable {C D : Type}
 
-def net : Cells I C D → K :=
-  tmul (shared _ _ _) (tpi fun _ => wire _ _)
+def net : Cells I C D → K := tmul (shared _ _ _) (tpi fun _ => wire _ _)
 
-def mark (x : C × (I → D)) : Cells I C D :=
-  (fun _ => x.1, fun i => (x.2 i,x.2 i))
+def mark (x : C × (I → D)) : Cells I C D := (fun _ => x.1, fun i => (x.2 i, x.2 i))
 
 variable [Fintype C] [Fintype D]
 
@@ -87,8 +86,7 @@ lemma net_sum (g : Cells I C D → K) :
   · simp [net,shared,wire,mark]
 
 abbrev cellLay (C D : Type) : Layout (S ⊕ I) (Cells I C D) :=
-  (Layout.shared (star o) C).prod
-    (.pi fun i => .wire (.inl (f i)) (.inr i) D)
+  (Layout.shared (star o) C).prod (.pi fun i => .wire (.inl (f i)) (.inr i) D)
 
 lemma resource_entry :
     resource K o f C D = entry (cellLay o f C D) (net K) := by
@@ -119,7 +117,6 @@ lemma resource_contract [Fintype S] {x y : Obj K S}
 open OAI.NumberTheory.EllipticRank.Star.Capacity
 open OAI.NumberTheory.RankCircuits
 open OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped OAI.NumberTheory.ExtendedRiemannHypothesis
 
 def bank {S : Type} [Fintype S] [Nonempty S] (p : Ice S ℚ) : Spot S where
   q := {
@@ -138,11 +135,13 @@ def bank {S : Type} [Fintype S] [Nonempty S] (p : Ice S ℚ) : Spot S where
     intro _ _ _ h
     cases h with
     | atSum L a b =>
-      refine (expBot_le_expBot.mpr (p.price.val_add_le (L := L) Finset.univ_nonempty (by simp) a b)).trans ?_
+      refine (expBot_le_expBot.mpr (p.price.val_add_le (L := L) Finset.univ_nonempty (by simp) a
+        b)).trans ?_
       rw [add_comm, expBot_add, ← mul_add]
       refine mul_le_mul_of_nonneg_left ?_ (expBot_nonneg _)
       rw [expBot_strictMono.monotone.map_max]
-      exact max_le (le_add_of_nonneg_right (expBot_nonneg _)) (le_add_of_nonneg_left (expBot_nonneg _))
+      exact max_le (le_add_of_nonneg_right (expBot_nonneg _))
+        (le_add_of_nonneg_left (expBot_nonneg _))
 
 def quoteIce {S : Type} (s : Spot S) : Ice S ℚ where
   val L t := logBot (s.q (lot L t))
@@ -154,8 +153,7 @@ def quoteIce {S : Type} (s : Spot S) : Ice S ℚ where
   val_tmul L M t u := by
     change logBot (s.q (lot L t * lot M u)) = _
     rw [map_mul, logBot_mul]
-  mono_kernel hf _ h :=
-    logBot_mono (s.nonneg _) (s.res ((Layout.res_iff ..).mpr ⟨_,hf,h⟩))
+  mono_kernel hf _ h := logBot_mono (s.nonneg _) (s.res ((Layout.res_iff ..).mpr ⟨_, hf, h⟩))
   val_smul L c t := by
     rw [Ice.triv_charge]
     by_cases hc : c = 0
@@ -168,15 +166,14 @@ def quoteIce {S : Type} (s : Spot S) : Ice S ℚ where
     rw [le_antisymm (scalar t c) g]
     simp [trivAV_eq_one hc]
   binary _ _ := by
-    refine ⟨Real.log (2*s.K), ?_⟩
+    refine ⟨Real.log (2 * s.K), ?_⟩
     intro X _ L _ a b
     rw [← expBot_le_expBot, expBot_add, expBot_strictMono.monotone.map_max,
       expBot_logBot (s.nonneg _), expBot_logBot (s.nonneg _), expBot_logBot (s.nonneg _),
-      expBot_coe, Real.exp_log (mul_pos (by simp) s.hp), mul_comm _ (2*_),
-      mul_assoc, two_mul]
-    exact (s.triangle (.atSum L a b)).trans (add_le_add
-      (mul_le_mul_of_nonneg_left (le_max_left ..) s.hp.le)
-      (mul_le_mul_of_nonneg_left (le_max_right ..) s.hp.le))
+      expBot_coe, Real.exp_log (mul_pos (by simp) s.hp), mul_comm _ (2 * _), mul_assoc, two_mul]
+    exact (s.triangle (.atSum L a b)).trans
+      (add_le_add (mul_le_mul_of_nonneg_left (le_max_left ..) s.hp.le)
+        (mul_le_mul_of_nonneg_left (le_max_right ..) s.hp.le))
 
 lemma quoteIce_entry {S X : Type} [Finite X] (q : Spot S) (L : Layout S X) (T) :
     q.q (entry L T) = expBot ((quoteIce q).val L T) := (expBot_logBot (q.nonneg _)).symm
@@ -203,9 +200,9 @@ lemma log_bits (n : ℕ) : Real.log (Nat.card (Bits n)) = n * Real.log 2 := by
 lemma card_bits (k n : ℕ) : Nat.card (Fin k → Bits n) = 2 ^ (k * n) := by
   simp [Bits,pow_mul']
 
-@[expose] public def bill (q : Ice (S ⊕ I) ℚ) (a b : ℕ) : ℝ :=
-  (a * (q.pull (star o)).width Finset.univ +
-    b * ∑ i, q.dist (.inl (f i)) (.inr i)) * Real.log 2
+@[expose]
+public def bill (q : Ice (S ⊕ I) ℚ) (a b : ℕ) : ℝ :=
+  (a * (q.pull (star o)).width Finset.univ + b * ∑ i, q.dist (.inl (f i)) (.inr i)) * Real.log 2
 
 lemma resource_bill (q : Spot (S ⊕ I)) (a b : ℕ) :
     q.q (resource ℚ o f (Bits a) (Bits b)) = Real.exp (bill o f (quoteIce q) a b) := by
@@ -241,6 +238,7 @@ public lemma finite_dual [Fintype S] (p : Ice S ℚ) (a b : ℕ) (c : ℝ)
       rfl
     refine ⟨_,fun x y => ?_,cheap⟩
     rw [← QPrice.pull_dist]
-    simp only [QPrice.dist,QPrice.width,QPrice.real,ext]
+    simp only [QPrice.dist, QPrice.width, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real,
+      ext]
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Tile

@@ -7,16 +7,13 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Headlight
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 namespace Station
 open Params Chassis Sheets Plates Trial Factory
-variable [PlaceAPI]
 variable (z : Station) {s t : Slot} {p : HPrime} {w w' : z.Cabs}
 
 @[internal] def Road (s t : Slot) (p : HPrime) :=
@@ -72,7 +69,7 @@ lemma lensDrive_hiOn {T} (hT : z.Live T) (le : t ≤ T) (hw : w.Ignites p) :
   rw [Hom.comp_assoc,Hom.comp_assoc,z.resY_fly hT le r.1.has z.valid_canon z.valid_canon
     (z.flies_lamp r.2 hw.loToHi ..)]
 
-omit r [PlaceAPI] in
+omit r in
 private lemma via_surj {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y : C.Obj} {f g : Y.Aut}
     {b : X ⟶ₕ Y} (h : b.Surjective) (e : f.comp b = g.comp b) : f = g := by
   ext x

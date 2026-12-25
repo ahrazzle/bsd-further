@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Literal
+public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Passive
 
 /-!
 # Diagonal literal ray
@@ -23,34 +25,16 @@ open scoped Classical
 
 variable {H : Hall} {i k : Slots} {a b : k}
 
-private def shear (h : a ≠ b) : k.GLQ where
-  toFun x c := if c = a then x c + x b else x c
-  invFun x c := if c = a then x c - x b else x c
-  left_inv x := by
-    funext c
-    by_cases hc : c = a <;> simp [hc, Ne.symm h]
-  right_inv x := by
-    funext c
-    by_cases hc : c = a <;> simp [hc, Ne.symm h]
-  map_add' x y := by
-    funext c
-    simp only [Pi.add_apply]
-    split <;> ring
-  map_smul' s x := by
-    funext c
-    simp only [Pi.smul_apply, RingHom.id_apply]
-    split <;> simp [mul_add]
+private abbrev shear (_h : a ≠ b) : k.GLQ := tweak k a b
 
 section
 
 variable {U : Type*} [AddCommGroup U] [Module ℚ U]
 
-private def twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) :
-    Submodule ℚ (k.prod i → U) :=
+private def twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) : Submodule ℚ (k.prod i → U) :=
   (striped U A).comap (expand U (extendGL k i (shear h)).symm.toLinearMap)
 
-private abbrev row (u : k.prod i → U) (a : k) : i → U :=
-  fun p => u (a, p)
+private abbrev row (u : k.prod i → U) (a : k) : i → U := fun p => u (a, p)
 
 private lemma mem_twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) (u) :
     u ∈ twist h A ↔
@@ -61,7 +45,8 @@ private lemma mem_twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) (u) :
     funext p
     refine dual_ext fun φ => ?_
     rw [row, eval_expand]
-    change (if c = a then φ _ - φ _ else φ _) = _
+    change (if c = a then (if b = a then φ _ / 2 else φ _ - φ _) else φ _) = _
+    rw [ite_eq_right h.symm]
     split
     · rw [Pi.sub_apply, map_sub]
     · rfl
@@ -83,25 +68,20 @@ private lemma twist_meet (h : a ≠ b) (A : k → Submodule ℚ (i → U))
   simp only [ite_eq_right h]
   constructor
   · rintro ⟨⟨ha, hc⟩, hA⟩
-    have hb := hc b h.symm
-    rw [ite_eq_left rfl] at hb
     refine ⟨ha, fun c hca => ?_⟩
-    by_cases hcb : c = b
+    split
     · subst c
-      rw [ite_eq_left rfl]
-      exact ⟨hb, by simpa using (A a).sub_mem (show row u a ∈ A a from hA a) ha, hA b⟩
-    · rw [ite_eq_right hcb]
-      exact hA c
+      exact ⟨by simpa using hc b h.symm,
+        by simpa using (A a).sub_mem (show row u a ∈ A a from hA a) ha, hA b⟩
+    · exact hA c
   · rintro ⟨ha, hc⟩
-    have hb := hc b h.symm
-    rw [ite_eq_left rfl] at hb
+    have hb : row u b ∈ E ⊓ (A a ⊓ A b) := by simpa using hc b h.symm
     refine ⟨⟨ha, fun c hca => ?_⟩, fun c => ?_⟩
-    · by_cases hcb : c = b
-      · subst c; rw [ite_eq_left rfl]; exact hb.1
-      · simpa [hcb] using hc c hca
+    · split
+      · subst c; exact hb.1
+      · simpa [‹c ≠ b›] using hc c hca
     · by_cases hca : c = a
-      · subst c
-        simpa using (A a).add_mem ha hb.2.1
+      · subst c; simpa using (A a).add_mem ha hb.2.1
       by_cases hcb : c = b
       · subst c; exact hb.2.2
       simpa [hcb] using hc c hca
@@ -153,11 +133,9 @@ private lemma twist_join (h : a ≠ b) (A : k → Submodule ℚ (i → U)) :
 
 end
 
-private abbrev replace (b : k) (x : k → H.Pt i) (e : H.Pt i) :=
-  fun c => if c = b then e else x c
+private abbrev replace (b : k) (x : k → H.Pt i) (e : H.Pt i) := fun c => if c = b then e else x c
 
-private def twisted (h : a ≠ b) (x : k → H.Pt i) :=
-  H.act k (shear h) (H.pack k i x)
+private def twisted (h : a ≠ b) (x : k → H.Pt i) := H.act k (shear h) (H.pack k i x)
 
 private lemma Face.replace (b : k) {x : k → H.Pt i} {e : H.Pt i} {B : k → H.Shapes i}
     {D : H.Shapes i} (hx : ∀ c, H.Face (x c) (B c)) (he : H.Face e D) (c) :
@@ -177,11 +155,9 @@ private lemma twisted_join (h : a ≠ b) (x : k → H.Pt i) :
   ((Face.twisted h hx).sup (Face.pack _ _ hx)).eq
     (Face.pack _ _ (Face.replace a hx ((hx a).sup (hx b)))) (fun _ => twist_join ..)
 
-private def stripe (_h : a ≠ b) (x : k → H.Pt i) (t : ℝ) :=
-  replace b x (shift (x a ⊓ x b) t)
+private def stripe (_h : a ≠ b) (x : k → H.Pt i) (t : ℝ) := replace b x (shift (x a ⊓ x b) t)
 
-private def rail (h : a ≠ b) (x : k → H.Pt i) (t : ℝ) :=
-  twisted h (stripe h x t)
+private def rail (h : a ≠ b) (x : k → H.Pt i) (t : ℝ) := twisted h (stripe h x t)
 
 private lemma rail_meet (h : a ≠ b) (x : k → H.Pt i) {t} (ht : 0 ≤ t) :
     rail h x t ⊓ H.pack k i x = rail h x 0 := by
@@ -227,8 +203,7 @@ private lemma rail_literal (h : a ≠ b) (x : k → H.Pt i) (s : ℝ) :
 
 /-- Diagonal ray from stack x, trading blocks b → a with speed s. -/
 @[no_expose]
-def diagonal (h : a ≠ b) (x : k → H.Pt i) (s t : ℝ) :=
-  rail h x (t*s) ⊔ H.pack k i x
+def diagonal (h : a ≠ b) (x : k → H.Pt i) (s t : ℝ) := rail h x (t * s) ⊔ H.pack k i x
 
 private lemma diagonal_dist (h : a ≠ b) (x : k → H.Pt i)
     {s t u : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hu : 0 ≤ u) :

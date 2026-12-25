@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Net
+import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.PF
 
 /-!
 # Panel comparison of peaks
@@ -56,8 +58,7 @@ lemma fee_bound {C f} {A : Tape K α W}
   rw [tensorSum, map_sum]
   exact growth_sum _ fun _ => h.growth trivial σ ..
 
-def quote (A : Tape K α W) (p : B.Panel v t) :=
-  p.net (A.N.map (W.place lo)) (A.w lo) A.tensorSum
+def quote (A : Tape K α W) (p : B.Panel v t) := p.net (A.N.map (W.place lo)) (A.w lo) A.tensorSum
 
 lemma cost_here (A : Tape K α W) (p : B.Panel v t) :
     cost (A.render (burner p) (hereAt lo)) =
@@ -65,17 +66,17 @@ lemma cost_here (A : Tape K α W) (p : B.Panel v t) :
   rw [render_here, cost_burner]
   rfl
 
-lemma formula [TPM.Buckets] {C f} {A : Tape K α W}
+lemma formula {C f} {A : Tape K α W}
     (h : A.Good True C t f) (hne : A.tensorSum ≠ 0) (pc : B.Panel .cold t) :
     TPM.NetPF pc A.N (W.place lo) (A.w lo) A.tensorSum :=
-  TPM.Buckets.pf pc _ _ _ _ (A.score lo) hne
+  TPM.Bucketing.netPF _ pc hne (A.score lo)
     fun _ => IsIntegral.sum _ fun _ _ => h.integral trivial ..
 
 end Tape
 end
 
 variable (B) (M : Mesh) {n : ℕ} (hn : 0 < n)
-variable [Nonempty α] {x : XCfg D.S K α} [TPM.Buckets]
+variable [Nonempty α] {x : XCfg D.S K α}
 include hn
 
 section
@@ -149,13 +150,11 @@ lemma high_fin_le (hx : x.Valid) (pc : B.Panel .cold t)
   exact le_of_mul_le_mul_left (e.ge.trans (((Tape.formula g nz pc).fin v p).trans (a _ pc)))
     (by positivity)
 
-omit hn [TPM.Buckets] in
+omit hn in
 lemma pnat_real : Tendsto (fun t : ℕ+ => (t : ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop.comp (tendsto_atTop.mpr fun n =>
-    (eventually_ge_atTop (⟨n+1, Nat.succ_pos n⟩ : ℕ+)).mono fun _ ht =>
-      le_trans (Nat.le_succ n) ht)
+  tendsto_natCast_atTop_atTop.comp tendsto_PNat_val_atTop_atTop
 
-omit hn [TPM.Buckets] in
+omit hn in
 lemma slow_sublinear : Tendsto (fun t : ℕ+ => slow t / t) atTop (𝓝 0) := by
   simpa [slow, add_div] using!
     ((tendsto_const_nhds (x:=(1:ℝ))).div_atTop pnat_real).add
@@ -185,7 +184,6 @@ lemma high_arch_le (hx : x.Valid) :
   field_simp
   ring
 
-omit [TPM.Buckets] in
 lemma high_nn (hx : x.Valid) (p : B.Panel v t) : 0 ≤ high M n p x :=
   (panel_good M hn p).peak_nn hx.sep
 

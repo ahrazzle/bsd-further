@@ -56,6 +56,6 @@ lemma val_rectangle (h : L.Rectangle s) (T : X → K) :
 
 lemma real_rectangle (h : L.Rectangle s) (T : X → K) :
     P.real h.layout (fun x => T x) = P.real L (s.indicator T) := by
-  rw [real, val_rectangle]; rfl
+  rw [PriceCore.real, val_rectangle]; rfl
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.FlexPrice

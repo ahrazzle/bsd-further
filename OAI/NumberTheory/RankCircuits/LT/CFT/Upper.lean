@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Scout
@@ -10,12 +11,13 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    {M : Type} [Field M] [NumberField M]
-    (t : Flight K L)
-    [Gust] [Ells]
-    {A : Type*} [CommGroup A]
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  {M : Type} [Field M] [NumberField M]
+  (t : Flight K L)
+  [Gust] [Ells]
+  {A : Type*} [CommGroup A]
 
 lemma cap (i : K →+* M) (tc : AllComplex M) (θ : Ide M →* A)
     (nh : ∀ᶠ x in 𝓝 1, θ x = 1)
@@ -52,10 +54,9 @@ lemma NAU_tip : Tendsto t.NAU (𝓝 1) (𝓝 1) := by
     Units.continuous_map (Ade.continuous_normMap _)
   simpa only [map_one] using h.tendsto 1
 
-variable (θ : Ide K →* A)
-    (nh : ∀ᶠ x in 𝓝 1, θ x = 1)
-    (prin : ∀ a, θ (Ade.diagU a) = 1)
-    (split : ∀ᶠ p in cofinite, ∀ v : Spot K (some p), t.Split v → θ v.P = 1)
+variable
+  (θ : Ide K →* A) (nh : ∀ᶠ x in 𝓝 1, θ x = 1) (prin : ∀ a, θ (Ade.diagU a) = 1)
+  (split : ∀ᶠ p in cofinite, ∀ v : Spot K (some p), t.Split v → θ v.P = 1)
 include nh prin split
 
 lemma cases_cap (S : Parcel) :

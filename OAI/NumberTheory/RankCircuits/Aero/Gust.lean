@@ -11,8 +11,6 @@ public import OAI.NumberTheory.RankCircuits.Aero.Plain
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
 
 open Filter Topology Config NumberField
 open scoped Pointwise
@@ -71,6 +69,4 @@ lemma wind_gust (f : α → 𝓞 K) (σ : Arch K) :
     Gust (NormedField.toAbsoluteValue ℂ) (fun a => σ (f a)) (wind f) :=
   (gust_exists _ (fun σ : Arch K => fun a => σ (f a))).choose_spec.2 σ
 
-def Mesh.fees (M : Mesh) : Fees K where
-  fee b f := wind f * M.span b f
-  nonneg _ _ := mul_nonneg (wind_nn _) (M.span_pos ..).le
+def Mesh.fee (M : Mesh) (b : Band) (f : α → 𝓞 K) : ℝ := wind f * M.span b f

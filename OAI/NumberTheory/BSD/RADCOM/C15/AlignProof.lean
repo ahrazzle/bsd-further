@@ -55,7 +55,6 @@ lemma img_triangle {A : HMat ℕ} (hi : color i = .E) (hj : color j = .E)
 
 end LitMult.Coord
 
-
 private lemma mul_ker {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ranked]
     [C.ProductLength] {f g : C.Arr} {U V : C.Cut}
     (hu : U ≤ f.src.full) (hv : V ≤ g.src.full) :
@@ -75,7 +74,7 @@ lemma Post.Apart.fits_br (ha : p.Apart q) (h : p.OK A w) (k : q.OK B w')
   rw [d.brWidth_one]
   exact (h.fits_coord hw).add (k.fits_coord hw') ha.fr
 
-variable [W.Zonal] [BackAPI] [Arithmetic] [SingleWall] [M.Transfer]
+variable [W.Zonal] [BackAPI] [Arithmetic] [M.Transfer]
 variable {U V : W.G.Back.Cut} {d : Coord}
 
 lemma proof_bracket (ha : M.Align p q A B U V e)
@@ -91,8 +90,7 @@ lemma proof_bracket (ha : M.Align p q A B U V e)
     (d.adm_br_one T.E p.color_z q.color_z he)
     (d.kill_wall_bracket p.color_z q.color_z he))
 
-
-variable [M.Laws] [M.Action] [Pencil]
+variable [M.Laws] [M.Action]
 
 omit [M.Laws] in
 lemma shallow_force (ha : M.Align p q A B U V e) (hn : U ≠ ⊥)
@@ -157,8 +155,7 @@ end Mix
 
 open Mix
 
-public theorem alignAPI [BackAPI] [Arithmetic] [SingleWall] [Pencil] :
-    AlignAPI where
+public theorem alignAPI [BackAPI] [Arithmetic] : AlignAPI where
   alignment M := {
     test_inf_ker := M.proof_test_pair
     redTest_inf_ker := M.proof_red_pair

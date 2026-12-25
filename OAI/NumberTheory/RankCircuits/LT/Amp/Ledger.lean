@@ -40,22 +40,25 @@ abbrev rowG : Bank (GL2 (Ade K)) (fun r : Row => GL2 (B K r)) where
   get_send_of_ne := getG_postG_of_ne
   ext := ext_getG
   fill := (rowDisplay K).fillG (cofinite_row.mpr (Eventually.of_forall fun _ => B.ballG_some))
-  tendsto' := (rowDisplay K).tendstoG (cofinite_row.mpr (Eventually.of_forall fun _ => B.ballG_some))
+  tendsto' :=
+    (rowDisplay K).tendstoG (cofinite_row.mpr (Eventually.of_forall fun _ => B.ballG_some))
 
 abbrev placeG : Bank (GL2 (Ade K)) (fun v : Place K => GL2 v.F) where
   get v := v.readG
   send v := v.postG
   std v := v.ballG
   compact_std := Place.ballG_compact
-  open_std := Place.cofinite_iff.mpr <| cofinite_row.mpr
-    (Eventually.of_forall fun _ v => v.ballG_open)
+  open_std :=
+    Place.cofinite_iff.mpr <| cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballG_open)
   get_send := Place.readG_postG
   get_send_of_ne := Place.readG_postG_of_ne
   ext := ext_readG
-  fill := (placeDisplay K).fillG <| Place.cofinite_iff.mpr <| cofinite_row.mpr
-    (Eventually.of_forall fun _ v => v.ballG_some)
-  tendsto' := (placeDisplay K).tendstoG <| Place.cofinite_iff.mpr <| cofinite_row.mpr
-    (Eventually.of_forall fun _ v => v.ballG_some)
+  fill :=
+    (placeDisplay K).fillG <| Place.cofinite_iff.mpr <|
+      cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballG_some)
+  tendsto' :=
+    (placeDisplay K).tendstoG <| Place.cofinite_iff.mpr <|
+      cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballG_some)
 
 variable {K}
 

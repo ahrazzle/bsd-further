@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Resolve
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Peal
@@ -17,7 +18,6 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
-
 
 omit [CFT.Post] in
 lemma gain_post (v : Spot K r) (u : (t.J v)ˣ) :
@@ -70,8 +70,8 @@ variable (b)
 private def balance : Subgroup (Ade K)ˣ where
   carrier := {z | ∀ g, b.theta (g * scalar z) = b.theta g}
   one_mem' g := by simp
-  mul_mem' {x y} hx hy g := by rw [map_mul,← mul_assoc,hy,hx]
-  inv_mem' {x} hx g := by rw [← hx (g * _),mul_assoc,← map_mul,inv_mul_cancel,map_one,mul_one]
+  mul_mem' {x y} hx hy g := by rw [map_mul, ← mul_assoc, hy, hx]
+  inv_mem' {x} hx g := by rw [← hx (g * _), mul_assoc, ← map_mul, inv_mul_cancel, map_one, mul_one]
 
 private lemma balance_late :
     ∀ᶠ r in cofinite, ∀ (v : Spot K r) u, v.place.postU u ∈ b.balance := by

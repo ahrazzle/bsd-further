@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Reads
@@ -6,11 +7,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Reads
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Tunnel
 open NSA Growth HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {κD : HX.Sig G} {D : HX G κD} {V : C.View g} {W : D.View g}
 
@@ -65,9 +64,6 @@ theorem zero : b.Ticket 0 0 0 :=
   ⟨0,.zero V,by rw [CutMap.map_zero]; exact .zero W,by rw [charge,Flag.lift_zero]; rtrop⟩
 
 variable {b} {X : V.carrier.Flag} {x : V.Pt} {y : W.Pt} {c d : g.R}
-
-theorem raise (e : b.Ticket x y c) (le : c ≤ d) : b.Ticket x y d := by
-  obtain ⟨X,p,q,t⟩ := e; exact ⟨X,p,q,by rtrop⟩
 
 theorem distant (h : X.Fits g) {t} (l : ¬g.Mod t) :
     X.cut t = (0 : V.carrier.Flag).cut t := by

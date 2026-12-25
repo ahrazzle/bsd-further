@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP
@@ -11,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.LP
 open Real
 namespace Integral
 
-def value (s : ℝ) (p : Pair) := p.x + s*(p.d + 1)
+def value (s : ℝ) (p : Pair) := p.x + s * (p.d + 1)
 def B (A : Set Pair) (s : ℝ) := sInf (value s '' A)
 
 structure Okay (A : Set Pair) : Prop where
@@ -59,11 +60,10 @@ lemma okay_of (ha : (∀ p ∈ A, 0 ≤ p.x ∧ -1 ≤ p.d) ∧
 variable {z K : ℝ}
 
 /-- Error potential. -/
-def w (K z s : ℝ) := 3*K*s*(log (8/(z*s)) + 4)
+def w (K z s : ℝ) := 3 * K * s * (log (8 / (z * s)) + 4)
 
 /-- Modified high infimum. -/
-def margin (K z : ℝ) (A : Set Pair) (s : ℝ) :=
-  (1-z)*(B A s - w K z s)
+def margin (K z : ℝ) (A : Set Pair) (s : ℝ) := (1 - z) * (B A s - w K z s)
 
 lemma w_step (hz : 0 < z) (hz1 : z ≤ 1) (hs : 0 < s) (hk : 1 ≤ K) :
     z*s + 3*s*(K*log (8/(z*s))) ≤ w K z (2*s) - w K z s := by

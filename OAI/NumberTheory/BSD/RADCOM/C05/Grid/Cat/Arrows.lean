@@ -16,7 +16,6 @@ so this closely parallels the `Sheet.Table` API. We adapt those proofs directly
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet
-open scoped Classical
 
 variable {T : Tower} {C : Sheet} {D : GridDom}
   {W V : Grid T C} {f g : Face → HMat ℕ → C.Arr}
@@ -186,14 +185,6 @@ theorem Stable.congr (h : W.Stable D U) (d : D.Closed)
   le n a := k n a ▸ h.le n a
   map s := by rw [← k s.srcF s.srcA, ← k s.tgtF (s.tgtA d)]; exact h.map s
 
-theorem Stable.bot (W : Grid T C) (D : GridDom) : W.Stable D (fun _ _ => ⊥) where
-  le _ _ := bot_le
-  map _ := by rw [map_bot]
-
-theorem Stable.full (w : W.Typed D) : W.Stable D (fun F A => (W.X F A).full) where
-  le _ _ := le_rfl
-  map s := by have := w s; wt
-
 theorem Hom.comap (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (u : V.Stable D U) :
     W.Stable D (fun F A => (f F A).comap (U F A)) where
   le n a := by have := h.on n a; wt
@@ -202,10 +193,6 @@ theorem Hom.comap (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (u : V.Stable
     have := h.tgt d s
     rwₒ [← map_le_iff_le_comap, ← map_comp, h.comm s, map_comp, map_comap]
     exact (map_mono _ inf_le_right).trans (u.map s)
-
-theorem Hom.ker (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) :
-    W.Stable D (fun F A => (f F A).ker) :=
-  h.comap d w (.bot ..)
 
 theorem Hom.im (h : W.Hom D V f) : V.Stable D (fun F A => (f F A).im) where
   le n a := by have := h.on n a; wt

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -18,14 +19,11 @@ open Matrix
 
 variable {I : Type*}
 
-def rowProj (ε : I → ℤ) : Matrix (I × Fin 2) (Fin 2) ℤ :=
-  of fun p j => if p.2 = j then ε p.1 else 0
+def rowProj (ε : I → ℤ) : Matrix (I × Fin 2) (Fin 2) ℤ := of fun p j => if p.2 = j then ε p.1 else 0
 
-theorem rowProj_apply (ε : I → ℤ) (p) (j) :
-    rowProj ε p j = if p.2 = j then ε p.1 else 0 := rfl
+theorem rowProj_apply (ε : I → ℤ) (p) (j) : rowProj ε p j = if p.2 = j then ε p.1 else 0 := rfl
 
-theorem rowProj_mulVec (ε : I → ℤ) (z : Fin 2 → ℤ) (p) :
-    (rowProj ε *ᵥ z) p = ε p.1 * z p.2 := by
+theorem rowProj_mulVec (ε : I → ℤ) (z : Fin 2 → ℤ) (p) : (rowProj ε *ᵥ z) p = ε p.1 * z p.2 := by
   simp [rowProj_apply, mulVec, dotProduct, ite_mul]
 
 end OAI.NumberTheory.BSD.RADCOM.C11

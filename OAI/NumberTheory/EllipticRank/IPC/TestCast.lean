@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Expedition
@@ -17,7 +18,7 @@ namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
 section
-variable {Ω F : Type} {P Q : Flow.Ports} (e : P = Q)
+variable {Ω : Type*} {F : Type} {P Q : Flow.Ports} (e : P = Q)
 
 private def tcast (e : P = Q) : Test P Ω → Test Q Ω :=
   cast (congrArg (Test · Ω) e)
@@ -30,7 +31,7 @@ private lemma lift_add (T U : Test P Ω) :
 private lemma lift_mono {T U : Test P Ω} (h : T ≤ U) :
     tcast e T ≤ tcast e U := by cases e; exact h
 
-private lemma lift_pull (T : Test P Ω) (f : F → Ω) :
+private lemma lift_pull {F : Type*} (T : Test P Ω) (f : F → Ω) :
     tcast e (T.pull f) = (tcast e T).pull f := by cases e; rfl
 
 private lemma lift_stitch {T U : Test P Ω} {C : Exact Ω} (h : T.Stitch C U) :
@@ -41,7 +42,7 @@ private lemma lift_exact (d) (f : Ω → F) :
 
 end
 
-variable (D) (v : Option P.K.V) {Ω F : Type}
+variable (D) (v : Option P.K.V) {Ω : Type*} {F : Type}
 
 @[simp] lemma test_zero : D.test v (0 : Test _ Ω) = 0 := lift_zero (D.ports v)
 
@@ -51,7 +52,7 @@ lemma test_add (T U : Test _ Ω) :
 lemma test_mono {T U : Test (P.K.ports v) Ω} (h : T ≤ U) :
     D.test v T ≤ D.test v U := lift_mono (D.ports v) h
 
-lemma test_pull (T : Test _ Ω) (f : F → Ω) :
+lemma test_pull {F : Type*} (T : Test _ Ω) (f : F → Ω) :
     D.test v (T.pull f) = (D.test v T).pull f := lift_pull (D.ports v) T f
 
 lemma test_stitch {T U : Test (P.K.ports v) Ω} {C : Exact Ω} (h : T.Stitch C U) :

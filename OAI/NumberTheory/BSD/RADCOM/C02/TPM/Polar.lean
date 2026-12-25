@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Gaussian
-import OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
+import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 
 /-!
 # Euclidean width inequalities
@@ -20,8 +20,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
 section
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [DecidableEq E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [DecidableEq E]
 
 public lemma width_half {s : Finset E} (hs : s.Nonempty) {p a b : E} (h : p+p = a+b) :
     width (insert p (insert a s)) + width (insert p (insert b s)) + width s ≤
@@ -77,7 +77,7 @@ end
 
 namespace Tile
 
-public abbrev Axis (m : ℕ) := Fin (m^2)
+public abbrev Axis (m : ℕ) := Fin (m ^ 2)
 public abbrev Box (m : ℕ) := EuclideanSpace ℝ (Axis m)
 public abbrev Sign (m : ℕ) := Axis m → Bool
 
@@ -136,19 +136,16 @@ public lemma cube [Infinite K] (hm : 0 < m) (p : Ice S K) (f : Box m → S)
     rw [← Equiv.sum_comp (xorPerm i) (fun k => σ k j * v k j), Finset.mul_sum]
     simp [← mul_assoc, σ_xor]
   have hs : s.Nonempty := ⟨_,hv default⟩
-  have WB (i) : width (B i) = p.width (s.image f) := by
-    rw [← p.gaussian convex_univ f (fun _ _ _ _ => hd ..)
-        (hs.image (flip i)) (Set.subset_univ _),
-      Finset.image_image,
-      p.gaussian convex_univ (f ∘ flip i)
-        (fun _ _ _ _ => (hd ..).trans (dist_flip ..)) hs (Set.subset_univ _),
-      p.gaussian convex_univ f (fun _ _ _ _ => hd ..) hs (Set.subset_univ _)]
+  have WB (i) : width (B i) = width s :=
+    HeckeWeil.T.Width.isometry (isometry_iff_dist_eq.mpr (dist_flip i)) s
   let := borel (Box m)
   have : BorelSpace (Box m) := ⟨rfl⟩
   have w : width (∑ j, A j) ≤ width (∑ i, B i) := W_mono sub
   rw [width_sum A (fun _ => Finset.insert_nonempty ..), width_sum B (fun _ => hs.image _)] at w
   simp only [WB, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     ← Nat.card_eq_fintype_card] at w
+  refine le_trans (b := Nat.card (Sign m) * width s) ?_
+    (mul_le_mul_of_nonneg_left (p.gaussian_le f hd hs) (by positivity))
   refine le_trans (b := ∑ j, 2 * d j) (le_of_eq ?_) ((Finset.sum_le_sum fun j _ => ?_).trans w)
   · simp [d,PiLp.inner_apply,dir,Finset.mul_sum]
     rw [Finset.sum_comm]

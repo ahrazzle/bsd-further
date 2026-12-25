@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Arena Harp Harp.Pattern Harp.Cache ScaleSeq
-set_option synthInstance.maxSize 4096
 variable {z : Archive} [z.Ukulele]
   {I : NSA.Obj.{0}} {D : ℕˢ} {X : z.Z.Pt}
 
@@ -122,5 +122,28 @@ theorem cache_erosion : z.SharpErosion := by
   have fare := (cache_tuned size Q S pay dew).fare mild fits
     (last_vivid _ _) (last_vivid _ _) vivid.soft mk ml budget (by trop) mn offset
   trop only [fare,cost,cost',mm,t₂.price,me,t₂.fine]
+
+section
+open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
+variable {z}
+variable {s : Rod z.E} {q : ℝˢ}
+
+/-- Single-axis leakage, no dew variables. -/
+theorem static_erosion {c : ToneSpace z.E ⟶ᵢ I} {k : ℕˢ} {u}
+    (mild : z.Mellow c X) (fits : X.Fits gS) (p : z.PaidTap X s q)
+    (v : Voucher c s 0 k 0 0 0 u) (w : Vivid u) (d : gS.Mod (k * q)) :
+    (z.noise u X X).val ≤ₐ[gS.v] k * q * z.toot X s q := by
+  have zero : z.PaidTap X 0 (octaveTotal z.E q 0) := by
+    refine ⟨p.fine.total, fun i => ?_⟩
+    rw [bite_price _ _ _ _ p.fine.literal_total, bite]
+    rw [(mild.transmits (dyed_probe_zero _ _) (basic_blue _ _ |>.soft _)).noise, mul_zero]
+    rtrop
+  have hz : ((0:ℕˢ):ℝˢ) = 0 := by standardize; simp
+  have t := z.cache_erosion mild fits p zero (.inl ⟨rfl, rfl⟩) v w d
+    (by rw [hz]; trop) (by rw [hz]; trop) (by rw [hz]; trop)
+  rwa [hz, sub_self, zero_div, Scale.res_zero, Pt.shift_zero, zero_mul, zero_mul, mul_zero,
+    add_zero] at t
+
+end
 
 end OAI.NumberTheory.RankCircuits.Archive

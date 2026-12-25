@@ -62,7 +62,7 @@ theorem map_id_mul_amp_le (U : Term s P C) (hf : f :ₒ A ⟶ B) :
   intro d
   have h := U.eval_le_full d
   rwₒ [eval_map, eval_amp, eval_amp, ← mul_assoc, ← id_mul, map_id_mul]
-  exact PP.rectangle_mono le_rfl (by wt)
+  exact mul_le_mul' le_rfl (by wt)
 
 
 private theorem comap_rect_mono {g : s.N.Arr} (hg : g :ₒ A ⟶ B) (hm : g.Mono)

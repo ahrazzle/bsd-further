@@ -1,8 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Prefix
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Inclusion
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Total
@@ -10,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.PrefixProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open OAI.NumberTheory.HeckeWeil.AR
@@ -45,38 +45,58 @@ lemma cell_readout {I L₁ L₂ L : Type*} [RankLat L₁] [RankLat L₂] [RankLa
       EReal.left_distrib_of_nonneg_of_ne_top (by positivity) (EReal.coe_ne_top _)]
     ac_rfl
 
-open Sheet C11EC
+open Sheet C11EC Set
 
-public theorem sectionProduct [CodeFacts] [DeltaQuad] [DeltaCalls] [Clamp] [PrefixCell] :
-    SectionProduct where
-  cell {C} _ _ _ _ _ _ _ _ _ {V₁ V₂ V I₁ I₂ I Λ₁ Λ₂ Λ} _ _ _ _ _ _ _ _ _
-      {g₁ g₂ g e l f} hg {A₁ A₂ A} hA {X₁ Y₁} le₁ hx₁ hy₁ {X₂ Y₂} le₂ hx₂ hy₂ {X Y} hx hy x := by
-    have le : X ≤ Y := by
-      rw [Subtype.mk_le_mk, hx, hy]
-      exact f.map_mono (sup_le_sup le_rfl (mul_le_mul' le_rfl le₂))
-    have prefix_data (z : I → ℤ) :
-        PrefixCompat V₁ V₂ V f
-          (g₁.delta A₁ (z ∘ e ∘ Sum.inl))
-          (g₂.delta A₂ (z ∘ e ∘ Sum.inr))
-          (g.delta A z) :=
-      ⟨hg.on, hg.iso, g₁.delta_fullOn .., g₂.delta_fullOn .., g.delta_fullOn .., hg.total hA z,
-        fun F G _ _ _ _ ↦ hg.inclusion hA z F G⟩
-    have data (z : I → ℤ) := PrefixCell.convolution (prefix_data z) (A := X₁.val)
-      (B := Y₁.val) (A' := X₂.val) (B' := Y₂.val) le₁ le₂ (hx₁ _) (hy₁ _) (hx₂ _) (hy₂ _)
-    rw [← hx, ← hy] at data
-    have rx : (g.dLat A).Reg X := fun z ↦ (data z).1
-    have ry : (g.dLat A).Reg Y := fun z ↦ (data z).2.1
-    refine cell_readout
-      (fun x ↦ (g₁.dLat A₁).test ((1 : Beta).sq (x ∘ e ∘ Sum.inl)))
-      (fun x ↦ (g₂.dLat A₂).test ((1 : Beta).sq (x ∘ e ∘ Sum.inr)))
-      (fun x ↦ (g.dLat A).test ((1 : Beta).sq x))
-      (fun W ↦ (g₁.continuous_test_deg A₁ W).comp (continuous_pi fun _ ↦ continuous_apply _))
-      (fun W ↦ (g₂.continuous_test_deg A₂ W).comp (continuous_pi fun _ ↦ continuous_apply _))
-      (g.continuous_test_deg A) ?_ x rx ry
-    intro z c
-    refine ⟨_, _, g₁.readout A₁ le₁ hx₁ hy₁ (z ∘ e ∘ Sum.inl) c,
-      g₂.readout A₂ le₂ hx₂ hy₂ (z ∘ e ∘ Sum.inr) c, ?_⟩
-    rw [← (data z).2.2]
-    exact g.readout A le rx ry z c
+public theorem Grid.IsProd.cellLaw [CodeFacts]
+    {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.ProductLength]
+    [C.Complete] [C.Linear KB]
+    {V₁ V₂ V : C.Ob} {I₁ I₂ I Λ₁ Λ₂ Λ : Type} [Fintype I₁] [DecidableEq I₁] [Fintype Λ₁]
+    [Fintype I₂] [DecidableEq I₂] [Fintype Λ₂] [Fintype I] [DecidableEq I] [Fintype Λ]
+    {g₁ : Grid V₁ I₁ Λ₁} {g₂ : Grid V₂ I₂ Λ₂} {g : Grid V I Λ} {e l f} (hg : g.IsProd g₁ g₂ e l f)
+    {A₁ : Atlas I₁ Λ₁} {A₂ : Atlas I₂ Λ₂} {A} (hA : A = A₁.prod A₂ e l)
+    {X₁ Y₁ : Iic V₁.full} (le₁ : X₁ ≤ Y₁) (hx₁ : (g₁.dLat A₁).Reg X₁) (hy₁ : (g₁.dLat A₁).Reg Y₁)
+    {X₂ Y₂ : Iic V₂.full} (le₂ : X₂ ≤ Y₂) (hx₂ : (g₂.dLat A₂).Reg X₂) (hy₂ : (g₂.dLat A₂).Reg Y₂)
+    {X Y : Iic V.full} (hx : X.val = f.map (X₁.val * V₂.full ⊔ Y₁.val * X₂.val))
+    (hy : Y.val = f.map (X₁.val * V₂.full ⊔ Y₁.val * Y₂.val))
+    (x : I → ℝ)
+    : CellLaw ((g₁.dLat A₁).test ((1 : Beta).sq (x ∘ e ∘ Sum.inl)))
+      ((g₂.dLat A₂).test ((1 : Beta).sq (x ∘ e ∘ Sum.inr))) ((g.dLat A).test ((1 : Beta).sq x)) X₁
+      Y₁ X₂ Y₂ X Y (∃ (z : I → ℤ) (c : ℝ), 0 < c ∧ ∀ i, (z i : ℝ) = c * x i) := by
+  have le : X ≤ Y := by
+    rw [Subtype.mk_le_mk, hx, hy]
+    exact f.map_mono (sup_le_sup le_rfl (mul_le_mul' le_rfl le₂))
+  have prefix_data (z : I → ℤ) : PrefixCompat V₁ V₂ V f (g₁.delta A₁ (z ∘ e ∘ Sum.inl))
+      (g₂.delta A₂ (z ∘ e ∘ Sum.inr)) (g.delta A z) := ⟨
+    hg.on,
+    hg.iso,
+    g₁.delta_fullOn ..,
+    g₂.delta_fullOn ..,
+    g.delta_fullOn ..,
+    hg.total hA z,
+    fun F G _ _ _ _ ↦ hg.inclusion hA z F G
+  ⟩
+  have data (z : I → ℤ) :=
+    (prefix_data z).convolution (A := X₁.val) (B := Y₁.val) (A' := X₂.val)
+      (B' := Y₂.val) le₁ le₂ (hx₁ _) (hy₁ _) (hx₂ _) (hy₂ _)
+  rw [← hx, ← hy] at data
+  have rx : (g.dLat A).Reg X := fun z ↦ (data z).1
+  have ry : (g.dLat A).Reg Y := fun z ↦ (data z).2.1
+  refine cell_readout
+    (fun x ↦ (g₁.dLat A₁).test ((1 : Beta).sq (x ∘ e ∘ Sum.inl)))
+    (fun x ↦ (g₂.dLat A₂).test ((1 : Beta).sq (x ∘ e ∘ Sum.inr)))
+    (fun x ↦ (g.dLat A).test ((1 : Beta).sq x))
+    (fun W ↦ (g₁.continuous_test_deg A₁ W).comp (continuous_pi fun _ ↦ continuous_apply _))
+    (fun W ↦ (g₂.continuous_test_deg A₂ W).comp (continuous_pi fun _ ↦ continuous_apply _))
+    (g.continuous_test_deg A) ?_ x rx ry
+  intro z c
+  refine ⟨
+    _,
+    _,
+    g₁.readout A₁ le₁ hx₁ hy₁ (z ∘ e ∘ Sum.inl) c,
+    g₂.readout A₂ le₂ hx₂ hy₂ (z ∘ e ∘ Sum.inr) c,
+    ?_
+  ⟩
+  rw [← (data z).2.2]
+  exact g.readout A le rx ry z c
 
 end OAI.NumberTheory.BSD.RADCOM.C11

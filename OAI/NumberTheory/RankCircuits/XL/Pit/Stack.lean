@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Rotor
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Pave
@@ -32,12 +33,14 @@ def KeepY (i : Idx) := (i ≠ 1 ∨ E.NorthRow) ∧ ¬ R.Ice i
 def KeepW (E : Face p) (i : Idx) := i ≠ 1 ∨ E.SouthRow
 
 abbrev Slot := Idx ⊕ (Subtype R.KeepY ⊕ Subtype (KeepW E))
-def RowTag (E : Face p) : Bool → Prop | true => E.NorthRow | false => E.SouthRow
+def RowTag (E : Face p) : Bool → Prop
+  | true => E.NorthRow
+  | false => E.SouthRow
 abbrev Rows (E : Face p) := Subtype (RowTag E)
 
 def x (i : Idx) : R.Slot := .inl i
-def y (i : Idx) (h : R.KeepY i) : R.Slot := .inr (.inl ⟨i,h⟩)
-def w (i : Idx) (h : KeepW E i) : R.Slot := .inr (.inr ⟨i,h⟩)
+def y (i : Idx) (h : R.KeepY i) : R.Slot := .inr (.inl ⟨i, h⟩)
+def w (i : Idx) (h : KeepW E i) : R.Slot := .inr (.inr ⟨i, h⟩)
 
 def weight : Weight R.Slot where
   val := Sum.elim R.wx (Sum.elim (fun i => R.wy i) (fun i => R.ww i))
@@ -45,7 +48,8 @@ def weight : Weight R.Slot where
     rintro (i | (i | i))
     · exact lt_of_lt_of_le (by decide) (R.wx_min _)
     · change 0 < R.wy i
-      rw [wy,ite_eq_right i.property.2]; decide
+      rw [wy, ite_eq_right i.property.2]
+      decide
     · exact lt_of_lt_of_le (by decide) (R.ww_min _)
 
 lemma space : Nat.card R.Slot ≤ (E.r.h0 + 3) + Nat.card (Rows E) := by
@@ -64,11 +68,11 @@ lemma space : Nat.card R.Slot ≤ (E.r.h0 + 3) + Nat.card (Rows E) := by
   grind
 
 def tail (n : E.NorthRow) (i : Idx) : Word R.Slot :=
-  if h : R.Ice i then [] else [some (R.y i ⟨.inr n,h⟩)]
+  if h : R.Ice i then [] else [some (R.y i ⟨.inr n, h⟩)]
 
 def tile : Rows E → Tile R.Slot
-  | ⟨true,h⟩ => ⟨R.x 0,R.tail h 0,some (R.x 1) :: R.tail h 1⟩
-  | ⟨false,h⟩ => ⟨R.w 0 (.inr h),[none],[some (R.x 1),some (R.w 1 (.inr h))]⟩
+  | ⟨true, h⟩ => ⟨R.x 0, R.tail h 0, some (R.x 1) :: R.tail h 1⟩
+  | ⟨false, h⟩ => ⟨R.w 0 (.inr h), [none], [some (R.x 1), some (R.w 1 (.inr h))]⟩
 
 def tag : Option R.Slot → Option Bool
   | some (.inl i) => if i = 0 then some true else none
@@ -89,9 +93,9 @@ lemma tag_right (j) : ∀ a ∈ (R.tile j).right, R.tag a = none := by
 def floor : Floor R.Slot (Rows E) where
   tile := R.tile
   once := by
-    rintro ⟨(_ | _),h⟩
+    rintro ⟨(_ | _), h⟩
     · simp [tile]
-    · by_cases t : R.Ice 0 <;> simp [tile,tail,t,x,y]
+    · by_cases t : R.Ice 0 <;> simp [tile, tail, t, x, y]
   unique hi hj := Subtype.ext (Option.some.inj ((R.tag_left _ _ hi).symm.trans (R.tag_left _ _ hj)))
   apart hi hj := by simpa using (R.tag_left _ _ hi).symm.trans (R.tag_right _ _ hj)
 

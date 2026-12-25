@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Frost
 
 open DeskTheory
-open scoped NumberField
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene}
 variable {P : Setup K S} {α β A B : Type}
@@ -22,10 +21,9 @@ local notation "C" => (D * Nat.card L)
 open Sharp
 
 def dutyB (k : Kit K) (s : Stamp) (n : ℕ) (c g w : ℝ) :=
-  duty s n c g (k.surcharge+w) (discFactor (s.m n) * (rdLog K / 2))
+  duty s n c g (k.surcharge + w) (discFactor (s.m n) * (rdLog K / 2))
 
-variable [Grading P] (k : Kit K) {I : Type} [Fintype I] [Nonempty I]
-  [Fintype L] [Nonempty L]
+variable [Grading P] (k : Kit K) {I : Type} [Fintype I] [Nonempty I] [Fintype L] [Nonempty L]
 
 /-- Lay out fresh rods in an I by L block. -/
 lemma rod_block (w : ℝ) :

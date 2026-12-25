@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
@@ -12,15 +13,15 @@ open QMat (unitRow)
 local notation "Op" => DiffOp (HMat ℕ)
 
 /-- Path through tests: can close into a cycle with expected trace. -/
-private structure Path (J : PSys) (s : Finset ℕ) (T : Finset Edge) (a b : ℕ)
-    (A : Op) (q : ℍ) : Prop where
+private structure Path (J : PSys) (s : Finset ℕ) (T : Finset Edge) (a b : ℕ) (A : Op) (q : ℍ)
+    : Prop where
   fresh : Fresh s T
   tail : a ∈ footprint T
   head : b ∈ footprint T
   op : A.On (footprint T)
-  cycle (g : Edge) : Disjoint (footprint T) g.supp →
-    color a = color g.a → color b = color g.b →
-    ((arc (unitRow a) (unitRow b) g * A) • J (T ∪ {g})) 0 = -2 * ⟪g.q, q⟫
+  cycle (g : Edge)
+    : Disjoint (footprint T) g.supp → color a = color g.a → color b = color g.b
+      → ((arc (unitRow a) (unitRow b) g * A) • J (T ∪ {g})) 0 = -2 * ⟪g.q, q⟫
 
 variable {J P : PSys} {s : Finset ℕ} {W : HMat ℕ} {T : Finset Edge}
 variable {a b : ℕ} {A : Op} {q : ℍ} {x y : QRow ℕ} {e f : Edge}
@@ -199,7 +200,7 @@ public lemma pair (he : Disjoint s e.supp) (hf : Disjoint s f.supp)
   rw [mul_right_comm]
   exact (path_pair hj he hf hd hc).read ht hj hw hx hy
 
-public lemma empty_path {c} (hx : x.RealRay c s) (hy : y.RealRay c s) :
+private lemma empty_path {c} (hx : x.RealRay c s) (hy : y.RealRay c s) :
     (bra x y • P ∅) W = -2 * ((gram s P W).rowPair x y).re := by
   obtain ⟨e,he,ha,_⟩ := exists_edge s c c (q := 1) (by simp)
   subst c
@@ -216,50 +217,5 @@ public lemma square {c} (hx : x.RealRay c s) :
   rw [bra_self, two_mul, neg_smul, add_smul, Poly.neg_apply, Poly.add_apply,
     HMat.rowPair_self_re] at hh
   linarith
-
-/-! ## Casimir with fewer disjointness hypotheses -/
-
-variable {c d : Color} {x' y' : QRow ℕ}
-variable (hx : x.RealRay c s) (hx' : x'.RealRay c s)
-variable (hy : y.RealRay d s) (hy' : y'.RealRay d s)
-include hx hx' hy hy'
-
-private lemma pair_replace {g : Edge}
-    (he : Disjoint s e.supp) (hf : Disjoint s f.supp) (hg : Disjoint s g.supp)
-    (hef : Disjoint e.supp f.supp) (heg : Disjoint e.supp g.supp)
-    (hfa : color f.a = c) (hfb : color f.b = d)
-    (hga : color g.a = c) (hgb : color g.b = d)
-    (hq : f.q = g.q) :
-    ((arc x y e * arc x' y' f) • P {e,f}) W =
-      ((arc x y e * arc x' y' g) • P {e,g}) W := by
-  have h := arc_ind ((ht.bind_single he).op (arc_on hx.cols hy.cols e)) hj
-    (hw.mono subset_union_left)
-    (disjoint_union_left.mpr ⟨hf,hef⟩) (disjoint_union_left.mpr ⟨hg,heg⟩)
-    (hx'.mono subset_union_left) (hy'.mono subset_union_left)
-    hfa hfb hga hgb hq
-  rw [mul_comm, mul_comm (arc _ _ e)]
-  simpa only [Pi.smul_apply, PSys.bind_apply, singleton_union, mul_smul] using h
-
-public lemma casimir {e f : Fin 4 → Edge}
-    (he : ∀ i, Disjoint s (e i).supp) (hf : ∀ i, Disjoint s (f i).supp)
-    (hef : ∀ i, Disjoint (e i).supp (f i).supp)
-    (hea : ∀ i, color (e i).a = c) (heb : ∀ i, color (e i).b = d)
-    (hfa : ∀ i, color (f i).a = c) (hfb : ∀ i, color (f i).b = d)
-    (ho : Orthonormal ℝ (fun i => (e i).q)) (hq : ∀ i, (e i).q = (f i).q) :
-    -2 * ((bra x x' * bra y y') • P ∅) W =
-      ∑ i, ((arc x y (e i) * arc x' y' (f i)) • P {e i,f i}) W := by
-  obtain ⟨G⟩ := exists_frame (s ∪ footprint (univ.image f)) c d ho
-  let F := G.mono subset_union_left
-  rw [F.casimir ht hj hw hx hx' hy hy']
-  refine sum_congr rfl fun i hi => ?_
-  have hd : Disjoint (F.e i).supp (f i).supp :=
-    (G.de i).symm.mono_right
-      ((supp_subset (mem_image_of_mem f hi)).trans subset_union_right)
-  rw [pair_replace ht hj hw hx hx' hy hy' (F.de i) (F.df i) (hf i)
-      (F.cross i i) hd (F.fa i) (F.fb i) (hfa i) (hfb i) ((F.fq i).trans (hq i)),
-    mul_comm, pair_comm,
-    pair_replace ht hj hw hx' hx hy' hy (hf i) (F.de i) (he i) hd.symm (hef i).symm
-      (F.ea i) (F.eb i) (hea i) (heb i) (F.eq i),
-    mul_comm, pair_comm]
 
 end OAI.NumberTheory.BSD.RADCOM.Eul.QProof

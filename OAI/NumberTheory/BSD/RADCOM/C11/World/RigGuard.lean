@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Ready
@@ -18,14 +19,15 @@ This file: definition only.
 namespace OAI.NumberTheory.BSD.RADCOM.Diag.Rig
 open Sheet C11
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Strict] [D.G.Complete]
-  {G : QGroup} {Φ : CoreAction W G}
-  {F : W.Strong T} {L : Joint U T D}
+variable
+  [UPTheory]
+  {ι : Type*} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Strict] [D.G.Complete]
+  {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D}
 
 def worldGuard (M : Rig F L Φ) (β : Beta) : Guard D.G where
-  Holds {X σ} _ _ w :=
-    ∃ (r : Realize G F L (QCol σ)) (v : Vis X),
-      r.Sim w.words Quat.translate β w.e.correction v ∧ r.Ready M
+  Holds {_ σ} _ _ w :=
+    ∃ (r : Realize G F L (QCol σ)),
+      r.Sim w.words Quat.translate β w.e.correction ∧ r.Ready M
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Rig

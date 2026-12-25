@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ball
@@ -13,8 +14,7 @@ open Filter Topology
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 def rootQ : ℂ := (Real.sqrt v.size : ℝ)
 
@@ -22,8 +22,7 @@ def eK : Amp (GL2 (Ade K)) := (Amp.sub v.ballG).push v.place.postG
 
 def Z : Amp (GL2 (Ade K)) := point (scalar v.P)
 
-def T : Amp (GL2 (Ade K)) :=
-  (v.rootQ + v.rootQ⁻¹) • (v.eK * point (diagA v.P) * v.eK)
+def T : Amp (GL2 (Ade K)) := (v.rootQ + v.rootQ⁻¹) • (v.eK * point (diagA v.P) * v.eK)
 
 lemma rootQ_sq : v.rootQ^2 = v.size := by
   rw [rootQ, ← Complex.ofReal_pow, Real.sq_sqrt (by positivity), Complex.ofReal_natCast]

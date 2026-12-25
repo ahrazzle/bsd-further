@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Frames
 public import OAI.NumberTheory.EllipticRank.Rebase.Raw
@@ -8,7 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open OAI.NumberTheory.RankCircuits.Square
 
@@ -47,7 +47,6 @@ variable [C.Rolls] [D.Rolls]
 
 structure Portal.Gentle (a : Portal t X x) : Prop where
   roll {U u T l} : a.Matches U u → t.Fix T l → a.Matches (U.roll T) (u.roll l)
-  back {U u T l} : a.Matches U u → t.Fix T l → a.Matches (U.back T) (u.back l)
 
 end
 

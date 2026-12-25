@@ -10,11 +10,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Igneous Square HX
-set_option synthInstance.maxSize 4096
 open VF Tunnel ScaleSeq HX.Obj
 
 section
-variable [PlaceAPI]
 
 namespace VF.Region
 variable {z : Archive} {a : Flank}
@@ -28,11 +26,6 @@ theorem bar_charge (r : Region z a) (X) : r.bar.charge X = r.charge X :=
   (r.charge_eq X).symm
 
 end VF.Region
-
-namespace Archive
-variable (z : Archive)
-
-end Archive
 
 namespace Tunnel
 

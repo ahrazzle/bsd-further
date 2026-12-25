@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Defs
@@ -58,12 +59,6 @@ def boxAct : Pen T R :=
 /-- External product. -/
 def prodAct : Pen T R :=
   (F.boxAct G a).up
-
-@[simp] theorem boxAct_supp : (F.boxAct G a).supp = F.supp ∪ G.supp := rfl
-@[simp] theorem boxAct_dom : (F.boxAct G a).dom = boxDom F.dom G.dom := rfl
-@[simp] theorem prodAct_supp : (F.prodAct G a).supp = F.supp ∪ G.supp := rfl
-@[simp] theorem prodAct_dom :
-    (F.prodAct G a).dom = hull (F.supp ∪ G.supp) (boxDom F.dom G.dom) := rfl
 
 variable {H F : Pen T R} {G : Pen T N} {a : R.Action N}
 variable {C : Sheet} [C.Tensor]

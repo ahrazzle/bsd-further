@@ -70,16 +70,9 @@ instance : Mul (Pack F L) where
 instance : Add (Pack F L) where
   add P Q := ⟨P.b.plus Q.b, _, P.fit.plus Q.fit⟩
 
-@[simp] lemma b_zero : (0 : Pack F L).b = 0 := rfl
-@[simp] lemma b_one : (1 : Pack F L).b = 1 := rfl
 @[simp] lemma b_mul : (P*Q).b = P.b * Q.b := rfl
-@[simp] lemma b_plus : (P + Q).b = P.b.plus Q.b := rfl
 @[simp] lemma n_zero : (0 : Pack F L).n = 0 := rfl
-@[simp] lemma n_one : (1 : Pack F L).n = 1 := rfl
 @[simp] lemma n_mul : (P*Q).n = P.n * Q.n := rfl
-@[simp] lemma n_plus : (P + Q).n = fun i => P.n i ⊞ Q.n i := rfl
-@[simp] lemma tgt_zero : (0 : Pack F L).tgt = 0 := rfl
-@[simp] lemma tgt_one : (1 : Pack F L).tgt = 1 := rfl
 @[simp] lemma tgt_mul : (P*Q).tgt = P.tgt * Q.tgt := rfl
 @[simp] lemma tgt_plus : (P + Q).tgt = P.tgt ⊞ Q.tgt := rfl
 

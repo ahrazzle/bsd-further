@@ -36,13 +36,13 @@ lemma Spec.good (S : Scene ν F) (A : F) :
   S.st.arith.toGoodHeight.restrict c.pos c.le
 
 /-- Optimizer. -/
-def opt : S.st.X (S.r A) :=
-  hn (aug c.μ S.st.R S.st.h c.places q.z q.g)
+def opt : S.st.X (S.r A) := hn (aug c.μ S.st.R S.st.h c.places q.z q.g)
 
-/-- Target height so that cost including quadratic penalty
-is at most minus half the squared norm. -/
-def ask (x : S.st.X (S.r A)) : ℝ :=
-  reward c.μ S.st.R c.places q.z q.g x - size x ^ 2
+/--
+Target height so that cost including quadratic penalty
+is at most minus half the squared norm.
+-/
+def ask (x : S.st.X (S.r A)) : ℝ := reward c.μ S.st.R c.places q.z q.g x - size x ^ 2
 
 def Bid (x : S.st.X (S.r A)) : Prop := S.st.h x ≤ ↑(ask c q x)
 
@@ -127,5 +127,4 @@ structure Test (S : Scene ν F) where
 def Arrow.profile (a : Arrow S T) (p : Test S) : ℝ := size (opt p.c (a.send p.q))
 
 -- Universe for attainable profiles
-
 end OAI.NumberTheory.HeckeWeil.G.Scene

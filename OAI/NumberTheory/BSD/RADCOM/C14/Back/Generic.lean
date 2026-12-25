@@ -86,9 +86,6 @@ variable [W.Strict]
   rwₒ [H, H, H, W.η.ob_mul, Ob.back_mul]
 
 @[simp, wt] theorem H_one : W.H 1 = 1 := by rw [H, W.η.ob_one, Ob.back_one]
-@[simp, wt] theorem H_plus (A B) : W.H (A ⊞ B) = W.H A ⊞ W.H B := by
-  rw [H, H, H, W.η.ob_plusT, Ob.back_plus]
-@[simp, wt] theorem H_zero : W.H 0 = 0 := by rw [H, W.η.ob_zero, Ob.back_zero]
 
 theorem Harr_mul (f g) : W.Harr (f * g) = W.Harr f * W.Harr g := by
   rwₒ [Harr, Harr, Harr, Arr.front_mul, W.η.arr_mul, Arr.back_mul]
@@ -350,6 +347,13 @@ theorem Clear.free_perp {P} (h : W.Clear A P) : W.Free A ((W.η.ob A).perp P) :=
   ⟨h.reg.regular_perp, h.neutral, by rw [h.reg.cost_perp, h.neutral.eq, h.eq, sub_self]⟩
 
 namespace Free
+
+omit [BackAPI] in
+theorem clear (x : W.Free A X) : W.Clear A ((W.η.ob A).orth X) := by
+  refine ⟨x.reg, x.neutral, ?_⟩
+  have h := x.cost
+  rw [Coh.cost, x.neutral.eq, sub_eq_zero] at h
+  exact h.symm
 
 @[wt] theorem inf (x : W.Free A X) (y : W.Free A Y) : W.Free A (X ⊓ Y) := by
   refine (x.toRegular.inf y.toRegular).free x.neutral ?_

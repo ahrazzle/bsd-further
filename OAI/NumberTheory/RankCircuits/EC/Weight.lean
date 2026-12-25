@@ -28,7 +28,7 @@ lemma polarN_tors {P} (hp : IsOfFinAddOrder P) (Q) : E.polarN w P Q = 0 := by
 
 def weight (d : ℤ) (z x : Z) := Real.exp (d * E.logN w (pr x) + E.polarN w (pr x) (pr z))
 
-@[mist_rule rhs] lemma weight_pos (d z x) : 0 < E.weight w d z x := Real.exp_pos _
+@[cash_rule rhs] lemma weight_pos (d z x) : 0 < E.weight w d z x := Real.exp_pos _
 
 lemma weight_add (d e z t x) :
     E.weight w (d+e) (z+t) x = E.weight w d z x * E.weight w e t x := by
@@ -36,12 +36,10 @@ lemma weight_add (d e z t x) :
 
 lemma weight_zero (d x) : E.weight w d 0 x = Real.exp (d * E.logN w (pr x)) := by simp [weight]
 
-@[simp, mist_rule] lemma weight_zero_zero (x) : E.weight w 0 0 x = 1 := by simp [weight_zero]
+@[simp, cash_rule] lemma weight_zero_zero (x) : E.weight w 0 0 x = 1 := by simp [weight_zero]
 
 lemma weight_tors (d z) {x} (hx : IsOfFinAddOrder (pr x)) : E.weight w d z x = 1 := by
   simp [weight,E.polarN_tors w hx,E.logN_tors w hx]
-
-@[simp, mist_rule] lemma weight_at_zero (d z) : E.weight w d z 0 = 1 := E.weight_tors w d z (by simp)
 
 lemma weight_sub (d e z t x) :
     E.weight w (d-e) (z-t) x = E.weight w d z x / E.weight w e t x := by
@@ -53,12 +51,12 @@ lemma weight_relabel {z t} (h : pr z = pr t) (d x) :
 lemma cost_psi (z x) :
     w.v (E.T.psi z x) / E.weight w 1 z x =
     Real.exp (E.logN w (pr z)) * E.delta w (pr x + pr z) := by
-  rw [E.v_psi,weight,polarN_def,Int.cast_one]; mist only
+  rw [E.v_psi,weight,polarN_def,Int.cast_one]; lcash only
 
 lemma cost_psi_ratio {z} (nz : pr z ≠ 0) (x) :
     w.v (E.T.psi z x / E.T.sigma z) / E.weight w 1 z x =
     E.delta w (pr x + pr z) / E.delta w (pr z) := by
-  mist only [E.cost_psi w z x,E.metric w z,E.delta_pos w nz]
+  lcash only [E.cost_psi w z x,E.metric w z,E.delta_pos w nz]
 
 lemma weight_prod_psi {n} (a : Fin n → Z) (x) :
     E.weight w n (∑ i, a i) x = ∏ i, E.weight w 1 (a i) x := by
@@ -76,7 +74,7 @@ lemma cost_factor {d z f} (hf : E.T.Sec d z f) (ne : f ≠ 0) :
   simp only [cost_psi,Finset.prod_mul_distrib,sub_neg_eq_add,mul_assoc]
 
 lemma cost_zero (d z x) (v : ℂ) :
-    w.v v / E.weight w d z x = 0 ↔ v = 0 := by mist +canonProp only
+    w.v v / E.weight w d z x = 0 ↔ v = 0 := by xtrop +cash +canonProp only
 
 lemma cost_bound_factor {d z f} (hf : E.T.Sec d z f) :
     ∃ (P : Fin d.toNat → Pt) (c : ℝ), 0 ≤ c ∧

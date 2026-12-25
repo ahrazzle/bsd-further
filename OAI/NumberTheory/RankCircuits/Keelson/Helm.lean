@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.SPD.HChamber
 public import OAI.NumberTheory.RankCircuits.Keelson.Flat
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Keelson.Flat
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace SPD
 open Matrix

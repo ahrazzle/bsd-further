@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.CoshBound
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Bell
 public import OAI.NumberTheory.HeckeWeil.G.WebConvolution
 import Mathlib.Probability.Moments.ComplexMGF
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Exact exponential moments for repeated rays
@@ -16,21 +18,20 @@ the exact exponential moment in atom pricing. No CLT instance
 or additional limits needed.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Filter MeasureTheory
 
 structure Soft (μ : Measure ℝ) (v : ℝ) : Prop where
   prob : IsProbabilityMeasure μ
-  int : Integrable (fun t => t^2) μ
+  int : Integrable (fun t => t ^ 2) μ
   second : ∫ t, t^2 ∂μ = v
-  mgf (s : ℝ) : Integrable (fun t => Real.exp (s*t)) μ ∧
-    (∫ t, Real.exp (s*t) ∂μ) ≤ Real.exp (s^2*v/2)
+  mgf (s : ℝ)
+    : Integrable (fun t => Real.exp (s * t)) μ ∧ (∫ t, Real.exp (s*t) ∂μ) ≤ Real.exp (s ^ 2 * v / 2)
 
 /-- Exact mgf formula. -/
 structure Sharp (μ : Measure ℝ) (v : ℝ) : Prop extends Soft μ v where
-  eqn (s : ℝ) : ∫ t, Real.exp (s*t) ∂μ = Real.exp (s^2*v/2)
+  eqn (s : ℝ) : ∫ t, Real.exp (s*t) ∂μ = Real.exp (s ^ 2 * v / 2)
 
 variable {μ ν : Measure ℝ} {v : ℝ}
 
@@ -47,22 +48,10 @@ lemma Sharp.agree (h : Sharp μ v) (g : Sharp ν v) : μ = ν := by
 namespace Soft
 
 private def gap (μ : Measure ℝ) (v s : ℝ) : ℝ :=
-  1 - (∫ t, Real.exp (s*t) ∂μ) / Real.exp (s^2*v/2)
+  1 - (∫ t, Real.exp (s*t) ∂μ) / Real.exp (s ^ 2 * v / 2)
 
 private lemma gap_nonneg (h : Soft μ v) (s : ℝ) : 0 ≤ gap μ v s :=
   sub_nonneg.mpr ((div_le_one (Real.exp_pos _)).mpr (h.mgf s).2)
-
-open Real in
-private lemma cosh_bound (x : ℝ) : 2 + x^2 ≤ exp x + exp (-x) := by
-  let y := |x| / 2
-  have e : y^2 ≤ sinh y ^ 2 := by
-    have hy : 0 ≤ y := by unfold y; positivity
-    gcongr
-    exact self_le_sinh_iff.mpr hy
-  have h := cosh_two_mul y
-  rw [show 2*y = |x| by unfold y; ring, cosh_abs, cosh_eq, cosh_sq'] at h
-  rw [div_pow, sq_abs] at e
-  linarith
 
 private lemma gap_bound (h : Soft μ v) (s : ℝ) :
     gap μ v s ≤ 2 * (s^2*v/2)^2 := by
@@ -81,7 +70,7 @@ private lemma gap_bound (h : Soft μ v) (s : ℝ) :
           ((h.mgf s).1.add (h.mgf (-s)).1) (fun t => ?_)
         dsimp only
         rw [← mul_pow, neg_mul]
-        exact cosh_bound _
+        exact two_add_sq_le_exp_add_exp_neg _
   refine (le_add_of_nonneg_right (h.gap_nonneg (-s))).trans ?_
   rw [gap, gap, sub_add_sub_comm, neg_sq, ← add_div]
   let g := s^2*v/2
@@ -91,7 +80,6 @@ private lemma gap_bound (h : Soft μ v) (s : ℝ) :
     (show 0 ≤ 2 + s^2*v by positivity)) _).trans ?_
   unfold g
   exact le_of_eq (by ring)
-
 
 private lemma gap_conv (h : Soft μ (v/2)) (g : Soft ν (v/2)) (f : Soft (μ ∗ ν) v) (s : ℝ) :
     gap (μ ∗ ν) v s ≤ gap μ (v/2) s + gap ν (v/2) s := by
@@ -112,21 +100,15 @@ lemma exact_of_halving (P : Measure ℝ → ℝ → Prop)
     (p : P μ v) : Sharp μ v where
   toSoft := h p
   eqn s := by
-    have hb (n : ℕ) : ∀ ⦃μ v⦄, P μ v → gap μ v s ≤ 2 * (s^2*v/2)^2 / 2^n := by
-      induction n with
-      | zero =>
-        intro μ v p
-        rw [pow_zero, div_one]
-        exact (h p).gap_bound s
-      | succ n ih =>
-        intro μ v p
-        obtain ⟨a,b,ha,hb,rfl⟩ := split p
-        refine ((h ha).gap_conv (h hb) (h p) s).trans
-          ((add_le_add (ih ha) (ih hb)).trans ?_)
-        rw [pow_succ]; exact le_of_eq (by field_simp; ring)
-    have : gap μ v s ≤ 0 :=
-      ge_of_tendsto' (tendsto_const_nhds.div_atTop
-        (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)) (fun n => hb n p)
+    let bound (c : ℝ) := ∀ ⦃μ v⦄, P μ v → gap μ v s ≤ c * (s ^ 2 * v / 2) ^ 2
+    have base : bound 2 := fun _ _ hp => (h hp).gap_bound s
+    have half (c) (hc : bound c) : bound (c / 2) := by
+      intro μ v hp
+      obtain ⟨a, b, ha, hb, rfl⟩ := split hp
+      refine ((h ha).gap_conv (h hb) (h hp) s).trans
+        ((add_le_add (hc ha) (hc hb)).trans_eq ?_)
+      ring
+    have : gap μ v s ≤ 0 := nonpos_of_halving base half fun _ hc => hc p
     exact le_antisymm ((h p).mgf s).2 ((one_le_div (Real.exp_pos _)).mp (sub_nonpos.mp this))
 
 end Soft
@@ -135,10 +117,10 @@ open OAI.NumberTheory.HeckeWeil AR G
 open OAI.NumberTheory.RankCircuits CT Fan
 namespace Bell
 
-variable {D : TPM.Deck E} {M : Tape.WeightPlan} {p : Nat.Primes} {i : ℕ}
-  {τ : Type} {Δ : Stamp.Decor τ}
-  (b : Bell D M p i Δ) {A : Rows ℕ} {x : Vox p A}
-  [DisplAPI.{1}]
+variable
+  {D : TPM.Deck E} {M : Tape.WeightPlan} {p : Nat.Primes} {i : ℕ} {τ : Type} {Δ : Stamp.Decor τ}
+  (b : Bell D M p i Δ)
+  {A : Rows ℕ} {x : Vox p A} [DisplAPI.{1}]
 
 lemma soft (hx : x.Echo D M 1 v) : Soft (displ (b.pt x) 0) (CT.rate i ^ 2 * v) := by
   have : IsProbabilityMeasure (displ (b.pt x) 0) :=

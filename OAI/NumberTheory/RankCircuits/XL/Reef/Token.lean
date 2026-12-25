@@ -15,8 +15,7 @@ variable {p : Nat.Primes} {k : ℕ}
 
 def area (v w : Lane p) := v 0 * w 1 - v 1 * w 0
 
-def token (k : ℕ) (v w : Lane p) : QB :=
-  zeta (p.val^k) ^ (Auto.residue p k (area v w)).val
+def token (k : ℕ) (v w : Lane p) : QB := zeta (p.val ^ k) ^ (Auto.residue p k (area v w)).val
 
 lemma root_ok (p : Nat.Primes) (k : ℕ) : zeta (p.val^k) ^ (p.val^k) = 1 :=
   (primitive_zeta (NeZero.ne _)).pow_eq_one

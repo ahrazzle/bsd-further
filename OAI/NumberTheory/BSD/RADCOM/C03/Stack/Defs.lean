@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Defs
@@ -27,8 +28,8 @@ lemma Bundle.form {W} {A} (h : Bundle W A) : Form W A (W.η.ob A) := ⟨h, rfl�
 
 variable {ι : Type*} [Finite ι]
 
-structure Stable (s : W.G.Stack ι) (a : ι → W.C.Ob) (A : W.C.Ob) :
-    Prop extends W.Form A s.total where
+structure Stable (s : W.G.Stack ι) (a : ι → W.C.Ob) (A : W.C.Ob) : Prop
+    extends W.Form A s.total where
   part (i) : W.Form (a i) (s.part i)
   inc (i) : W.Integral (a i) A (s.inc i)
   pr (i) : W.Integral A (a i) (s.pr i)

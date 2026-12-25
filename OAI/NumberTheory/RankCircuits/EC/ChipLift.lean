@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Detector
 public import OAI.NumberTheory.RankCircuits.Freeze.Keys
@@ -19,9 +20,9 @@ lemma mon_exact (i : Weight (deg J)) (g : ℂ ≃+* ℂ) (y : E.Match g) :
     ←pow_mul,mul_comm (J.d ^ 2) 2]
   exact mul_div_mul_left _ _ (pow_ne_zero _ (E.ratio_ne y))
 
-variable (S : Subring (J.Gal → J.K))
-  (k : ∀ a : J.K, (∀ v : FinEmb J.K E.ell, ‖v a‖ ≤ 1) →
-    (fun _ => a) ∈ S ∧ (fun σ => σ.symm a) ∈ S)
+variable
+  (S : Subring (J.Gal → J.K))
+  (k : ∀ a : J.K, (∀ v : FinEmb J.K E.ell, ‖v a‖ ≤ 1) → (fun _ => a) ∈ S ∧ (fun σ => σ.symm a) ∈ S)
 
 include k
 
@@ -91,22 +92,21 @@ namespace Igneous.Freeze.Keys
 open EC.Job.Detector
 
 /-- `Square.TensorLift`, stated unfolded. -/
-theorem tensorLift_chip_gauge {E : Env} (J : Job E) (y : Fin E.r → Z)
-    (h : ∀ i, pr (y i) ∈ E.level J.d) (p : Board J)
+theorem tensorLift_chip_gauge
+    {E : Env} (J : Job E) (y : Fin E.r → Z) (h : ∀ i, pr (y i) ∈ E.level J.d) (p : Board J)
     (S : Subring (J.Gal → J.K))
-    (k : ∀ a : J.K, (∀ v : FinEmb J.K E.ell, ‖v a‖ ≤ 1) →
-      (fun _ => a) ∈ S ∧ (fun σ => σ.symm a) ∈ S) :
-    (fun σ => chip J (gauge J y σ) p) ∈ S := by
-
-  have eq : (fun σ => chip J (gauge J y σ) p) =
-      (∏ i, fun σ => J.bow (pad J p i) (J.drift σ⁻¹ (pr (y i)))) *
-      (∏ i, fun σ => J.bow (p (.inr i)) (J.strain σ⁻¹ (J.strut i))) := by
+    (k
+      : ∀ a : J.K, (∀ v : FinEmb J.K E.ell, ‖v a‖ ≤ 1) → (fun _ => a) ∈ S ∧ (fun σ => σ.symm a) ∈ S)
+    : (fun σ => chip J (gauge J y σ) p) ∈ S := by
+  have eq
+      : (fun σ => chip J (gauge J y σ) p)
+        = (∏ i, fun σ => J.bow (pad J p i) (J.drift σ⁻¹ (pr (y i))))
+          * (∏ i, fun σ => J.bow (p (.inr i)) (J.strain σ⁻¹ (J.strut i))) := by
     funext σ
-    rw [chip,gauge,tone_join,Pi.mul_apply,Finset.prod_apply,Finset.prod_apply]
+    rw [chip, gauge, tone_join, Pi.mul_apply, Finset.prod_apply, Finset.prod_apply]
     rfl
   rw [eq]
-  exact S.mul_mem
-    (S.prod_mem fun i _ => lift_drift J S k _ (h i))
+  exact S.mul_mem (S.prod_mem fun i _ => lift_drift J S k _ (h i))
     (S.prod_mem fun _ _ => lift_strain J S k _ _)
 
 end Igneous.Freeze.Keys

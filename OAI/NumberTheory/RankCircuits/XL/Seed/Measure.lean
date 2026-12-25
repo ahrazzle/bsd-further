@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Defect
@@ -20,7 +21,7 @@ variable {i : A →+ B} {j : B →+ C}
 
 structure Pale (p : Nat.Primes) (A : Type) [AddCommGroup A] : Prop where
   fin : Finite A
-  kills : ∀ x : A, (p:ℕ) • x = 0
+  kills : ∀ x : A, (p : ℕ) • x = 0
 
 lemma Pale.inj (h : Pale p B) (mono : Injective i) : Pale p A :=
   have := h.fin
@@ -34,9 +35,10 @@ lemma Pale.sub (h : Pale p A) (S : AddSubgroup A) : Pale p S := h.inj S.subtype_
 
 structure Test (p : Nat.Primes) (G : Type) [Group G] where
   val : {A : Type} → [AddCommGroup A] → Dance G A → ℝ
-  cost {A B C : Type} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
-    {r : Dance G A} {s : Dance G B} {t : Dance G C}
-    {i : A →+ B} {j : B →+ C} : Pale p B → Short r s t i j → val s = val r + val t
+  cost
+    {A B C : Type} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
+    {r : Dance G A} {s : Dance G B} {t : Dance G C} {i : A →+ B} {j : B →+ C}
+    : Pale p B → Short r s t i j → val s = val r + val t
 
 namespace Dance.Sync
 variable (u : r.Sync s i)
@@ -84,7 +86,7 @@ end Test
 variable {f : A →+ B} {g : B →+ A}
 
 def Pairing (p : Nat.Primes) (f : A →+ B) (g : B →+ A) :=
-  (∀ x, g (f x) = (p:ℕ) • x) ∧ (∀ y, f (g y) = (p:ℕ) • y)
+  (∀ x, g (f x) = (p : ℕ) • x) ∧ (∀ y, f (g y) = (p : ℕ) • y)
 
 lemma Pairing.swap (h : Pairing p f g) : Pairing p g f := ⟨h.2,h.1⟩
 
@@ -97,8 +99,7 @@ lemma Pairing.pale [Finite A] [Finite B] (h : Pairing p f g) :
     rw [← map_nsmul]
     exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨_,h.2 y⟩
 
-def stampMul (p : Nat.Primes) (A : Type) [AddCommGroup A] :=
-  (p:ℕ) • AddMonoidHom.id A
+def stampMul (p : Nat.Primes) (A : Type) [AddCommGroup A] := (p : ℕ) • AddMonoidHom.id A
 
 lemma stamp_apply (p : Nat.Primes) (x : A) :
     stampMul p A x = (p:ℕ) • x := AddMonoidHom.nsmul_apply ..
@@ -109,7 +110,6 @@ lemma Dance.stamp (r : Dance G A) (p : Nat.Primes) :
 
 namespace Test
 variable (T : Test p G)
-
 
 lemma compose [Finite A] [Finite B] (u : r.Sync s f) (v : s.Sync r g)
     (h : Pairing p f g) :

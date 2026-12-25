@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Mirror
 import Mathlib.Analysis.RCLike.Basic
@@ -12,18 +13,19 @@ open Finset
 
 @[expose] public section
 
-structure Arc {X : Type*} [TopologicalSpace X] (m : X → X → X)
-    (A : Amp X) (P : (X → ℂ) → Prop) : Prop where
+structure Arc {X : Type*} [TopologicalSpace X] (m : X → X → X) (A : Amp X) (P : (X → ℂ) → Prop)
+    : Prop where
   bound : ∃ C, IsCompact C ∧ A.Bound 1 C
   mirror : A.mirror = A
   mass : A (fun _ => 1) = 1
   shift : ∀ {f}, Continuous f → P f → ∀ g : X, A (fun x => f (m g x)) = A f
-  pos : ∀ {f}, Continuous f → P f → (∀ x, 0 ≤ (f x).re) →
-    (∃ x, 0 < (f x).re) → 0 < (A f).re
+  pos : ∀ {f}, Continuous f → P f → (∀ x, 0 ≤ (f x).re) → (∃ x, 0 < (f x).re) → 0 < (A f).re
   nonneg : ∀ {f}, Continuous f → (∀ x, 0 ≤ (f x).re) → 0 ≤ (A f).re
 
-abbrev Halo {X : Type*} [Mul X] [TopologicalSpace X] (A : Amp X) (P : (X → ℂ) → Prop) : Prop := @Arc X _ (· * ·) A P
-abbrev Holo {X : Type*} [Add X] [TopologicalSpace X] (A : Amp X) (P : (X → ℂ) → Prop) : Prop := @Arc X _ (· + ·) A P
+abbrev Halo {X : Type*} [Mul X] [TopologicalSpace X] (A : Amp X) (P : (X → ℂ) → Prop) : Prop :=
+  @Arc X _ (· * ·) A P
+abbrev Holo {X : Type*} [Add X] [TopologicalSpace X] (A : Amp X) (P : (X → ℂ) → Prop) : Prop :=
+  @Arc X _ (· + ·) A P
 
 end
 

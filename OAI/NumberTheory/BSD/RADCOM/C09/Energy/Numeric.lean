@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Statement
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Panel
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Savings
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Mesh
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Polar
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Existence
@@ -24,10 +27,11 @@ namespace Model
 variable {B : EvalBase} {G : QGroup} (m : Model B G)
 variable {w r : ℝ} {P Q : Profile G} (T : Finset B.good)
 
-/-- Offsetting the comass term and self savings reduces increments
-of h to a purely local price. -/
-def offset (T : Finset B.good) (w : ℝ) (P : Profile G) : ℝ :=
-  w * P.comass - saved m.R T P P
+/--
+Offsetting the comass term and self savings reduces increments
+of h to a purely local price.
+-/
+def offset (T : Finset B.good) (w : ℝ) (P : Profile G) : ℝ := w * P.comass - saved m.R T P P
 
 lemma cell_increment {I : Band} {b : ℝ} (hi : I.ell ≤ step)
     (hp : P.Lsc) (hp' : ∀ z ∈ P.support, z.t ≤ I.lo)
@@ -76,8 +80,42 @@ lemma cell_increment {I : Band} {b : ℝ} (hi : I.ell ≤ step)
   unfold y
   linarith only [hx]
 
-def Sep (P Q : Profile G) : Prop :=
-  ∃ d : ℝ, (∀ z ∈ P.support, z.t ≤ d) ∧ ∀ z ∈ Q.support, d < z.t
+/-- Two ordered short bands suffice for the directed correlation estimate. -/
+public lemma saved_bound {I J : Band} {c d : ℝ} (hi : I.ell ≤ step) (hj : J.ell ≤ step)
+    (hij : I.hi ≤ J.lo) (hp : m.Can I (square P) c) (hq : m.Can J (square Q) d) :
+    saved m.R T P Q ≤ c + d + (P.mass + Q.mass) * (P.comass + Q.comass) := by
+  have hP : Local I P := by simpa using hp.toLocal.root
+  have hQ : Local J Q := by simpa using hq.toLocal.root
+  let w := (P+Q).mass + 1
+  have hw : (P+Q).mass < w := lt_add_one _
+  have hwP : P.mass < w := by rw [Profile.mass_add] at hw; linarith [Q.mass_nonneg]
+  have hw0 := P.mass_nonneg.trans_lt hwP
+  have hz : saved m.R T 0 0 = 0 := saved_vanish _ _ _ _ (by simp)
+  have h₁ := m.cell_increment T (P := 0) (r := 0) hi Profile.lsc_zero
+    (by simp) hp (by simpa using hwP) (by simp [offset, hz, m.collision.zero hw0])
+  rw [zero_add, zero_add] at h₁
+  have before : ∀ z ∈ P.support, z.t ≤ J.lo :=
+    fun _ h => (hP.supp h).2.le.trans hij
+  have h₂ := m.cell_increment T hj hP.lsc before hq hw h₁
+  have h := EReal.coe_le_coe_iff.mp ((m.scaling.lower (hP.lsc.add hQ.lsc) hw).trans h₂)
+  have hl := Real.one_sub_inv_le_log_of_pos (by norm_num : (0:ℝ) < 2)
+  unfold Band.ell step at hi hj
+  have hpp : saved m.R T P P = 0 := by
+    apply saved_vanish
+    intro z hz u hu
+    linarith only [hi, hl, (hP.supp hz).1, (hP.supp hu).2]
+  have hq' : saved m.R T Q (P+Q) = 0 := by
+    apply saved_vanish
+    intro z hz u hu
+    rw [Profile.support_add] at hu
+    have hu' : u.t < J.hi :=
+      hu.elim (fun h => (before _ h).trans_lt J.lo_lt_hi) (fun h => (hQ.supp h).2)
+    linarith only [hj, hl, (hQ.supp hz).1, hu']
+  rw [offset, saved_add_left, saved_add_right, hpp, hq', Profile.mass_add,
+    Profile.comass_add] at h
+  linarith only [h]
+
+def Sep (P Q : Profile G) : Prop := ∃ d : ℝ, (∀ z ∈ P.support, z.t ≤ d) ∧ ∀ z ∈ Q.support, d < z.t
 
 open Mesh in
 lemma mesh_increment :
@@ -129,8 +167,7 @@ lemma mesh_increment :
   simp only [b, ← Finset.sum_mul]
   exact (mul_le_mul_of_nonneg_right (sum_load_sq ..) hc).trans_eq (by ring)
 
-def mainTerm (a : ℕ) (w : ℝ) (p : Packet) : ℝ :=
-  (w-p.mass) * p.comass + a * ‖p.q‖^2
+def mainTerm (a : ℕ) (w : ℝ) (p : Packet) : ℝ := (w - p.mass) * p.comass + a * ‖p.q‖ ^ 2
 
 lemma offset_add (hG : G.Full) (a : ℕ) (p q : Packet) (w : ℝ) :
     m.offset T w (p.profile G + q.profile G) =
@@ -217,6 +254,6 @@ end Model
 
 public theorem numeric : Statement := by
   intro tr a G B R h c hramp hG hR hC hS
-  exact Model.packetBound ⟨R,h,c,hC,hS⟩ hramp hG hR
+  exact Model.packetBound ⟨R, h, c, hC, hS⟩ hramp hG hR
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy

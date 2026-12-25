@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Credit
@@ -22,13 +23,15 @@ variable {X Y U V : W.G.Cut} {q L M : ℝ}
 namespace CoreAction
 
 /-- Low translates at log-frequency `-n`. -/
-def drift (Φ : CoreAction W G) (A : W.C.Ob) (X : W.G.Cut) : ℝ → W.G.Cut :=
-  fun n => Φ.tr A X (Z.tau (-n))
+def drift (Φ : CoreAction W G) (A : W.C.Ob) (X : W.G.Cut) : ℝ → W.G.Cut := fun n =>
+  Φ.tr A X (Z.tau (-n))
 
-/-- Credit for low translates of a core constraint U, within a
-fixed base X at strike q. -/
-structure DriftCredit (Φ : CoreAction W G) (A : W.C.Ob) (X : W.G.Cut) (q : ℝ)
-    (U : W.G.Cut) (L : ℝ) : Prop where
+/--
+Credit for low translates of a core constraint U, within a
+fixed base X at strike q.
+-/
+structure DriftCredit (Φ : CoreAction W G) (A : W.C.Ob) (X : W.G.Cut) (q : ℝ) (U : W.G.Cut) (L : ℝ)
+    : Prop where
   core : Φ.Core A U
   credit : Credit W A X q (Φ.drift A U) L
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Post
@@ -8,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square Igneous NSA Growth HX VF Tunnel ScaleSeq
-
-set_option synthInstance.maxSize 4096
 
 namespace Backpost
 
@@ -27,7 +26,7 @@ end Backpost
 
 namespace VF
 
-variable [PlaceAPI] [Rails]
+variable [Rails]
   {z : Archive} {s : Slot} {o : Output z}
   {X : (z.main.X hiSlot).Flag} {x : (z.Pool s).Pt}
   (l : Low s)
@@ -54,7 +53,7 @@ theorem Forecast.arrives {F} (f : Forecast X o s F)
   obtain ⟨T,b,c⟩ := competitor l p box
   have e : (outlook z s X F).val ≤ₐ[mist.v] ((z.localTube l).symm.envelope.D x).val := by
     rtrop [f.optimal T b]
-  have fits := (dial_box f.onDial).fits (g := gS) (by trop)
+  have fits := f.box.fits (g := gS) (by trop)
   obtain ⟨u,h⟩ : ∃ u, (z.stageView s).Projects F u :=
     ⟨_,(z.stageView s).projects_project _ fits⟩
   obtain ⟨v,k⟩ : ∃ v, (z.Pool s).Projects ((z.main.poolLow s hiSlot).map F) v :=
@@ -67,7 +66,7 @@ theorem Forecast.arrives {F} (f : Forecast X o s F)
   exact ⟨u,v,_,h,t,by rtrop [(z.localTube l).symm.gap x t]⟩
 
 /-- VF production fulfills the Pool-side envelope up through mist. -/
-theorem Produced.pool_near [SQ.Passage] (d : Produced X o) (bx : X.box amplitude) :
+theorem Produced.pool_near (d : Produced X o) (bx : X.box amplitude) :
     mist.Tiny ((o.Poolpt s).d ((z.localTube l).symm.envelope.P x)).val := by
   obtain ⟨F,f⟩ := d.forecast l
   obtain ⟨u,v,c,h,t,n⟩ := f.arrives l p (p.box (by rtrop) (bx.map _))

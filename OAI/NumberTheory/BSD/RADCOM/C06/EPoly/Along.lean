@@ -21,7 +21,8 @@ variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Affinity along v. -/
-@[expose] def Along (p : Poly E) (v : E) : Prop := d v ^ 2 • p = 0
+@[expose]
+def Along (p : Poly E) (v : E) : Prop := d v ^ 2 • p = 0
 
 variable {p q : Poly E} {v : E}
 
@@ -31,14 +32,14 @@ theorem sq (h : p.Along v) : d v ^ 2 • p = 0 := h
 
 theorem zero : (0 : Poly E).Along v := smul_zero _
 
-theorem add (hp : p.Along v) (hq : q.Along v) : (p + q).Along v :=
-  by rw [Along, smul_add, hp.sq, hq.sq, add_zero]
+theorem add (hp : p.Along v) (hq : q.Along v) : (p + q).Along v := by
+  rw [Along, smul_add, hp.sq, hq.sq, add_zero]
 
-theorem smul (hp : p.Along v) (r : ℝ) : (r • p).Along v :=
-  by rw [Along, smul_comm, hp.sq, smul_zero]
+theorem smul (hp : p.Along v) (r : ℝ) : (r • p).Along v := by
+  rw [Along, smul_comm, hp.sq, smul_zero]
 
-theorem op (hp : p.Along v) (A : DiffOp E) : (A • p).Along v :=
-  by rw [Along, smul_comm, hp.sq, smul_zero]
+theorem op (hp : p.Along v) (A : DiffOp E) : (A • p).Along v := by
+  rw [Along, smul_comm, hp.sq, smul_zero]
 
 theorem smul_dir (hp : p.Along v) (r : ℝ) : p.Along (r • v) := by
   rw [Along, map_smul, smul_pow, smul_assoc, hp.sq, smul_zero]
@@ -50,15 +51,11 @@ theorem comp {L : F →L[ℝ] E} {w : F} (hp : p.Along (L w)) : (comp L p).Along
   rw [comp_eq_aff]
   exact hp.aff _
 
-theorem shift (hp : p.Along v) (x : E) : (shift x p).Along v := by
-  rw [Along, smul_shift, hp.sq, map_zero]
-
 end Along
 
 open Polynomial
 
-theorem derivative_line (p : Poly E) (x v : E) :
-    derivative (line x v p) = line x v (d v • p) := by
+theorem derivative_line (p : Poly E) (x v : E) : derivative (line x v p) = line x v (d v • p) := by
   induction p using Poly.induction with
   | algebraMap r => rw [line_const, derivative_C, d_const, map_zero]
   | lin L =>
@@ -68,14 +65,13 @@ theorem derivative_line (p : Poly E) (x v : E) :
   | mul p q hp hq => simp only [map_add, map_mul, derivative_mul, d_mul, hp, hq]
 
 theorem line_eq_const (h : d v • p = 0) (x : E) : line x v p = C (p x) := by
-  rw [eq_C_of_derivative_eq_zero (p := line x v p)
-    (by rw [derivative_line, h, map_zero]), coeff_zero_line]
+  rw [eq_C_of_derivative_eq_zero (p := line x v p) (by rw [derivative_line, h, map_zero]),
+    coeff_zero_line]
 
 theorem eval_add_of_d_zero (h : d v • p = 0) (x : E) : p (x + v) = p x := by
   simpa using congrArg (eval (1 : ℝ)) (line_eq_const h x)
 
-theorem Along.line_eq (h : p.Along v) (x : E) :
-    line x v p = C (p x) + X * C ((d v • p) x) := by
+theorem Along.line_eq (h : p.Along v) (x : E) : line x v p = C (p x) + X * C ((d v • p) x) := by
   have h' : d v • (d v • p) = 0 := by rw [← mul_smul, ← pow_two, h.sq]
   rw [← sub_eq_iff_eq_add]
   have hd : derivative (line x v p - X * C ((d v • p) x)) = 0 := by
@@ -84,18 +80,17 @@ theorem Along.line_eq (h : p.Along v) (x : E) :
   rw [eq_C_of_derivative_eq_zero hd, coeff_sub, coeff_zero_line, coeff_mul_C]
   simp
 
-theorem Along.eval_add_smul (h : p.Along v) (x : E) (t : ℝ) :
-    p (x + t • v) = p x + t * (d v • p) x := by
+theorem Along.eval_add_smul (h : p.Along v) (x : E) (t : ℝ)
+    : p (x + t • v) = p x + t * (d v • p) x := by
   rw [← eval_line, h.line_eq, eval_add, eval_mul, eval_X, eval_C, eval_C]
 
-theorem Along.eval_add (h : p.Along v) (x : E) :
-    p (x + v) = p x + (d v • p) x := by simpa using h.eval_add_smul x 1
+theorem Along.eval_add (h : p.Along v) (x : E) : p (x + v) = p x + (d v • p) x := by
+  simpa using h.eval_add_smul x 1
 
-theorem Along.d_eval (h : p.Along v) (x : E) :
-    (d v • p) x = p (x + v) - p x := by rw [h.eval_add, add_sub_cancel_left]
+theorem Along.d_eval (h : p.Along v) (x : E) : (d v • p) x = p (x + v) - p x := by
+  rw [h.eval_add, add_sub_cancel_left]
 
-theorem d_eq_zero_iff :
-    d v • p = 0 ↔ ∀ x, p (x + v) = p x := by
+theorem d_eq_zero_iff : d v • p = 0 ↔ ∀ x, p (x + v) = p x := by
   refine ⟨eval_add_of_d_zero, fun h => ?_⟩
   ext x
   have hl : line x v p = C (p x) := by
@@ -110,8 +105,7 @@ theorem d_eq_zero_iff :
   simp
 
 /-- Affinity already follows from a single second-difference equation. -/
-theorem along_iff :
-    p.Along v ↔ ∀ x, p (x + v + v) - p (x + v) = p (x + v) - p x := by
+theorem along_iff : p.Along v ↔ ∀ x, p (x + v + v) - p (x + v) = p (x + v) - p x := by
   have hd (q : Poly E) : d v • q = 0 ↔ shift v q - q = 0 := by
     rw [sub_eq_zero, d_eq_zero_iff, DFunLike.ext_iff]
     simp
@@ -123,28 +117,25 @@ theorem isClosed_along (p : Poly E) : IsClosed {v | p.Along v} := by
   rw [Set.ofPred_forall]
   exact isClosed_iInter fun x => isClosed_eq (by fun_prop) (by fun_prop)
 
-open Filter Topology
-
-theorem Along.d_nonneg (h : p.Along v) {x : E}
-    (hh : ∀ t : ℝ, 0 ≤ t → 0 ≤ p (x + t • v)) : 0 ≤ (d v • p) x := by
+theorem Along.d_nonneg (h : p.Along v) {x : E} (hh : ∀ t : ℝ, 0 ≤ t → 0 ≤ p (x + t • v))
+    : 0 ≤ (d v • p) x := by
   by_contra! hd
   have hz : 0 ≤ p x := by simpa using hh 0 le_rfl
   have ht : 0 ≤ -(p x + 1) / (d v • p) x :=
     div_nonneg_of_nonpos (neg_nonpos.mpr (add_nonneg hz zero_le_one)) hd.le
   have := hh _ ht
   rw [h.eval_add_smul, div_mul_cancel₀ _ hd.ne, neg_add_rev, add_left_comm, add_neg_cancel,
-    add_zero, Left.nonneg_neg_iff] at this
+      add_zero, Left.nonneg_neg_iff]
+    at this
   exact not_le_of_gt zero_lt_one this
 
-theorem Along.d_zero_of_nonneg (h : p.Along v) {x : E}
-    (hh : ∀ t : ℝ, 0 ≤ p (x + t • v)) : (d v • p) x = 0 := by
+theorem Along.d_zero_of_nonneg (h : p.Along v) {x : E} (hh : ∀ t : ℝ, 0 ≤ p (x + t • v))
+    : (d v • p) x = 0 := by
   suffices h' : 0 ≤ (d ((-1 : ℝ) • v) • p) x from
     le_antisymm (by simpa using h') (h.d_nonneg fun t _ => hh t)
   apply (h.smul_dir _).d_nonneg
   intro t _
   rw [← mul_smul]
   exact hh _
-
-variable {ι : Type*} {s : Finset ι} {v : ι → E}
 
 end OAI.NumberTheory.BSD.RADCOM.Eul.Poly

@@ -10,8 +10,8 @@ public import OAI.NumberTheory.RankCircuits.Config.Basic
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 
 open Config
 
@@ -25,6 +25,9 @@ def notes (P : Market S.Site L) : Config S K α →+ Ledger P α where
 
 @[simp] lemma notes_sensor (z : Sensor K α) : notes P (sensor z) = 0 := by simp [notes]
 
+@[simp] lemma notes_play (q : XCfg.Script K) (f : α → q.A) (c s : ℝ) :
+    notes P (XCfg.play q f c s) = 0 := by simp [notes]
+
 variable [Finite α] [Nonempty α] {x : Config S K α}
 
 @[simp] lemma notes_record (p : S.Site) {B : Type} (f : α → B) :
@@ -33,8 +36,7 @@ variable [Finite α] [Nonempty α] {x : Config S K α}
   exact stamp_congr _ (by simp [Quotient.eq])
 
 /-- Record data agreement at a site. -/
-def concurs (x : Config S K α) (p : S.Site) (a b : α) :=
-  ∀ r ∈ x.records, r.site = p → r.eqv.r a b
+def concurs (x : Config S K α) (p : S.Site) (a b : α) := ∀ r ∈ x.records, r.site = p → r.eqv.r a b
 
 lemma notes_labels (P : Market S.Site L) (x : Config S K α) :
     ∃ X : Type, Finite X ∧ ∃ (M : Layout S.Site X) (f : α → X),
@@ -46,7 +48,9 @@ lemma notes_labels (P : Market S.Site L) (x : Config S K α) :
     rw [notes_record]
     exact ⟨Set.range f, inferInstance,_,_, rfl, by simp [concurs, eq_comm,Subtype.ext_iff]⟩
   | mask =>
-    exact ⟨_,inferInstance,_,_,(notes_sensor _).trans labels_zero.symm,by simp [concurs,mask]⟩
+    exact ⟨_,inferInstance,_,_,(notes_sensor _).trans labels_zero.symm,by simp [concurs,Config.mask]⟩
+  | play =>
+    exact ⟨_,inferInstance,_,_,(notes_play ..).trans labels_zero.symm,by simp [concurs]⟩
   | add x y hx hy =>
     obtain ⟨X,_,M,f,e,h⟩ := hx
     obtain ⟨Y,_,N,g,e',h'⟩ := hy

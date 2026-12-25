@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Aero.Stamp
 
@@ -23,16 +24,15 @@ variable {S L α β ξ : Type} [Field L] {P : Market S L}
 variable [Finite ξ]
 
 def blind : (α × ξ → L) →ₗ[L] (α → L) where
-  toFun f a := readAll ξ (fun b => f (a,b))
-  map_add' f g := funext fun a => map_add (readAll ξ) (fun b => f (a,b)) (fun b => g (a,b))
-  map_smul' c f := funext fun a => map_smul (readAll ξ) c (fun b => f (a,b))
+  toFun f a := readAll ξ (fun b => f (a, b))
+  map_add' f g := funext fun a => map_add (readAll ξ) (fun b => f (a, b)) (fun b => g (a, b))
+  map_smul' c f := funext fun a => map_smul (readAll ξ) c (fun b => f (a, b))
 
 lemma blind_eq_sum [Fintype ξ] (f : α × ξ → L) (a : α) :
     blind f a = ∑ b, f (a,b) :=
   readAll_sum (fun b => f (a,b))
 
-def hide (x : Ledger P (α × ξ)) : Ledger P α :=
-  mint P (x.dev.map blind)
+def hide (x : Ledger P (α × ξ)) : Ledger P α := mint P (x.dev.map blind)
 
 lemma run_hide (x : Ledger P (α × ξ)) (R) :
     run R (hide x) = run (R.map (fun l => l.comp blind)) x := by

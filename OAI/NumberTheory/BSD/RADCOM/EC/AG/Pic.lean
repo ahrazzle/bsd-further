@@ -7,7 +7,6 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 /-! # Picard group and section maps -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -24,16 +23,18 @@ def trivials (X : Space A) : AddSubgroup (Line X) where
   carrier := {L | ∃ s ∈ L.sects, IsUnit s}
   zero_mem' := ⟨1, one_mem, isUnit_one⟩
   add_mem' := by
-    rintro _ _ ⟨s,hs,us⟩ ⟨t,ht,ut⟩
+    rintro _ _ ⟨s, hs, us⟩ ⟨t, ht, ut⟩
     exact ⟨_, mul_mem hs ht, us.mul ut⟩
   neg_mem' := by
-    rintro _ ⟨_,hs,u⟩
+    rintro _ ⟨_, hs, u⟩
     exact ⟨_, inv_mem (u := u.unit) hs, Units.isUnit _⟩
 
 end Line
 
-/-- Lines modulo isomorphism (an isomorphism is a unit section
-of the difference line). -/
+/--
+Lines modulo isomorphism (an isomorphism is a unit section
+of the difference line).
+-/
 def Space.Pic (X : Space A) := Line X ⧸ Line.trivials X
 
 instance : AddCommGroup X.Pic := inferInstanceAs (AddCommGroup (Line X ⧸ Line.trivials X))
@@ -63,12 +64,12 @@ lemma Pic.induction {P : X.Pic → Prop} (x : X.Pic) (step : ∀ L : Line X, P L
 
 def Hom.pic (f : Y ⟶ X) : X.Pic →+ Y.Pic :=
   QuotientAddGroup.map (Line.trivials X) (Line.trivials Y) (Line.pullAdd f) (by
-    rintro L ⟨s,hs,u⟩
+    rintro L ⟨s, hs, u⟩
     exact ⟨_, L.comap_mem f hs, u.map f.comap⟩)
 
 def extendPic (X : Space A) (φ : A →+* B) : X.Pic →+ (X.base φ).Pic :=
   QuotientAddGroup.map (Line.trivials X) (Line.trivials _) (Line.baseAdd φ) (by
-    rintro L ⟨s,hs,u⟩
+    rintro L ⟨s, hs, u⟩
     exact ⟨_, L.extend_mem φ hs, u.map (X.extend φ)⟩)
 
 @[simp] lemma id_pic (x : X.Pic) : Hom.pic (𝟙 X) x = x :=
@@ -118,15 +119,16 @@ lemma mul_mem_iff (hs : s ∈ (M-L).sects) (u : IsUnit s) :
   simpa only [← mul_assoc, show (u.unit⁻¹ : X.Fnˣ).val * s = 1 from Units.inv_mul u.unit,
     one_mul] using mul_mem_sub hi h
 
-def Γmap (hs : s ∈ (M-L).sects) : L.sects →ₗ[A] M.sects where
+def Γmap (hs : s ∈ (M - L).sects) : L.sects →ₗ[A] M.sects where
   toFun t := ⟨s * t.val, mul_mem_sub hs t.property⟩
   map_add' _ _ := Subtype.ext (mul_add ..)
   map_smul' _ _ := Subtype.ext (mul_smul_comm ..)
 
-def Γequiv (hs : s ∈ (M-L).sects) (u : IsUnit s) : L.sects ≃ₗ[A] M.sects :=
-  LinearEquiv.ofLinearMap (Γmap hs) (Γmap (s := (u.unit⁻¹ : X.Fnˣ).val) (by
-    rw [← neg_sub M L]
-    exact inv_mem hs))
+def Γequiv (hs : s ∈ (M - L).sects) (u : IsUnit s) : L.sects ≃ₗ[A] M.sects :=
+  LinearEquiv.ofLinearMap (Γmap hs)
+    (Γmap (s := (u.unit⁻¹ : X.Fnˣ).val) (by
+      rw [← neg_sub M L]
+      exact inv_mem hs))
     (LinearMap.ext fun t => Subtype.ext (Units.mul_inv_cancel_left u.unit t.val))
     (LinearMap.ext fun t => Subtype.ext (Units.inv_mul_cancel_left u.unit t.val))
 
@@ -170,14 +172,15 @@ lemma pull_comp (g : Z ⟶ Y) (f : Y ⟶ X) :
 
 def Γiso (e : Y ≅ X) : L.sects ≃ₗ[A] (L.pull e.hom).sects where
   __ := L.Γpull e.hom
-  invFun s := ⟨e.inv.comap s, by
-    have h := (L.pull e.hom).comap_mem e.inv s.property
-    rw [← pull_comp, e.inv_hom_id, pull_id] at h
-    exact h⟩
-  left_inv s := Subtype.ext (Space.Fn.ext _ _ fun x =>
-    congrArg _ (Space.hom_inv_apply e x))
-  right_inv s := Subtype.ext (Space.Fn.ext _ _ fun x =>
-    congrArg _ (Space.inv_hom_apply e x))
+  invFun s := ⟨
+    e.inv.comap s,
+    by
+      have h := (L.pull e.hom).comap_mem e.inv s.property
+      rw [← pull_comp, e.inv_hom_id, pull_id] at h
+      exact h
+  ⟩
+  left_inv s := Subtype.ext (Space.Fn.ext _ _ fun x => congrArg _ (Space.hom_inv_apply e x))
+  right_inv s := Subtype.ext (Space.Fn.ext _ _ fun x => congrArg _ (Space.inv_hom_apply e x))
 
 @[simp] lemma Γiso_val (e : Y ≅ X) (s : L.sects) :
     (L.Γiso e s).val = e.hom.comap s := rfl
@@ -186,6 +189,18 @@ def Γiso (e : Y ≅ X) : L.sects ≃ₗ[A] (L.pull e.hom).sects where
     ((L.Γiso e).symm s).val = e.inv.comap s := rfl
 
 variable {L}
+
+def Γcongr (h : L = M) : L.sects ≃ₗ[A] M.sects where
+  toFun s := ⟨s.val, h ▸ s.property⟩
+  invFun s := ⟨s.val, h.symm ▸ s.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+@[simp] lemma Γcongr_val (h : L = M) (s : L.sects) : (Γcongr h s).val = s.val := rfl
+
+@[simp] lemma Γcongr_symm (h : L = M) : (Γcongr h).symm = Γcongr h.symm := rfl
 
 end Line
 

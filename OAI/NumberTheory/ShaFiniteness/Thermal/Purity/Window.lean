@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Prediction.Transfer
@@ -83,7 +84,14 @@ lemma cost_budget {g} (h : Budget g) : Budget (r.cost n g) := by
 lemma cost_top {g} (cheap : g ⊤ ≤ 5 * δ p) : r.cost n g ⊤ ≤ 1 := by
   refine (add_le_add (mul_le_mul_of_nonneg_left cheap (by norm_num))
     (mul_le_mul_of_nonneg_left (r.mistakes_top n) (pow_pos p.P_pos _).le)).trans ?_
-  money
+  -- `50 * δ = 50 / P ^ 1000` and `P ^ 20 / P ^ 30 = 1 / P ^ 10` are each at most `1 / 2`.
+  have hP := p.P_pos
+  have e : p.P ^ 20 * (1 / p.P ^ 30) = 1 / p.P ^ 10 := by
+    rw [mul_one_div, div_eq_div_iff (pow_pos hP _).ne' (pow_pos hP _).ne']; ring
+  have h1 := p.div_P_pow_le (c := 100) (a := 0) (b := 1000) (by norm_num) (by norm_num)
+  have h2 := p.div_P_pow_le (c := 2) (a := 0) (b := 10) (by norm_num) (by norm_num)
+  unfold δ
+  linear_combination e + (1 / 2 : ℝ) * h1 + (1 / 2 : ℝ) * h2
 
 def draw : Draw r.Tan ι where
   color i I := I.d (r.ν (some i)) / N ι
@@ -121,7 +129,7 @@ theorem window : ∃ I n, 0 < r.draw.mass I ∧ r.Early n I ∧
   obtain ⟨g,b,q,guess⟩ := r.guess r.aux_small
   obtain ⟨I,n,m,f,c,t⟩ := r.draw.isolate_fresh r.draw_total _
     (fun n => r.cost_budget n b) (fun n => r.cost_top n q)
-    r.eventually_early eplus (by money)
+    r.eventually_early eplus (div_le_one_of_le₀ ((δ_le_quarter p).trans (by linarith)) this.le)
   unfold cost at c
   refine ⟨I,n,m,f,?_,?_⟩
   · intro i
@@ -135,7 +143,13 @@ theorem window : ∃ I n, 0 < r.draw.mass I ∧ r.Early n I ∧
     apply (add_le_add_left e _).trans
     rw [← mul_assoc (4 * M p), ← mul_assoc (N ι), ← add_mul, mul_left_comm (N ι),
       mul_div_cancel₀ _ (N_pos ι).ne']
-    exact mul_le_mul_of_nonneg_right (by money) m.le
+    -- `M * δ = 1 / P ^ 998`; both terms are at most `1 / (2 * P ^ 19)`.
+    have e : M p * δ p = 1 / p.P ^ 998 := by
+      unfold M δ; rw [mul_one_div, div_eq_div_iff (pow_pos hp _).ne' (pow_pos hp _).ne']; ring
+    have h1 := p.div_P_pow_le (c := 8) (a := 19) (b := 20) (by norm_num) (by norm_num)
+    have h2 := p.div_P_pow_le (c := 8) (a := 19) (b := 998) (by norm_num) (by norm_num)
+    exact mul_le_mul_of_nonneg_right
+      (by linear_combination 4 * e + (1 / 2 : ℝ) * h1 + (1 / 2 : ℝ) * h2) m.le
 
 end Frame
 end OAI.NumberTheory.ShaFiniteness.Thermal

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Entropy
 import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Density
@@ -7,17 +8,14 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Reel.Rigidity.World
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Length] [C.Complete]
-  (A : World C) {Y : ℝ → C.Cut} {b s t w : ℝ}
+variable {C : Sheet} [C.Length] [C.Complete] (A : World C) {Y : ℝ → C.Cut} {b s t w : ℝ}
 
 structure Profile (Y : ℝ → C.Cut) (b : ℝ) : Prop where
   tree : A.R.Tree Y
   hb : 0 ≤ b
   full : Y b = A.R.full b
-  pass {s t : ℝ} : 0 ≤ s → s < t →
-    (A.R.pre (t+b) (s+b)).map (A.K t (t+b)) ≤ Y (s+b)
-  bound {t : ℝ} : A.c ≤ t →
-    len (Y (t+b)) ≤ len (A.H A.c) + A.R.ρ * b
+  pass {s t : ℝ} : 0 ≤ s → s < t → (A.R.pre (t + b) (s + b)).map (A.K t (t + b)) ≤ Y (s + b)
+  bound {t : ℝ} : A.c ≤ t → len (Y (t + b)) ≤ len (A.H A.c) + A.R.ρ * b
 
 lemma plain : A.Profile A.H 0 where
   tree := A.hH
@@ -297,7 +295,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Reel
 
 public theorem entropy : Entropy where
   main hR _ _ _ _ _ hH hc stops hJ survives := by
-    let A : Rigidity.World _ := ⟨_,_,_,_,_,_, hR, hH, hc, stops, hJ, survives⟩
+    let A : Rigidity.World _ := ⟨_, _, _, _, _, _, hR, hH, hc, stops, hJ, survives⟩
     exact ⟨A.rank_bound, A.sharp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Reel

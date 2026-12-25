@@ -3,8 +3,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Lens.CellCriterion
 public import OAI.NumberTheory.RankCircuits.Lens.StableSlot
-public import OAI.NumberTheory.RankCircuits.Lens.VLShape
-public import OAI.NumberTheory.RankCircuits.Lens.Radial
 public import OAI.NumberTheory.RankCircuits.Lens.VLHot
 public import OAI.NumberTheory.RankCircuits.Lens.VLFee
 public import OAI.NumberTheory.RankCircuits.Lens.PaintVL
@@ -16,7 +14,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Aperture

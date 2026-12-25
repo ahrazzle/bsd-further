@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Cavity
@@ -23,28 +24,16 @@ private lemma vertical {P : R⟦X⟧} (hP : Prime P) (h : ¬ slanted P) :
     ∃ c : R, ¬ IsUnit (C c) ∧ C c ∣ P := by
   unfold slanted at h
   push Not at h
-  obtain ⟨c,hc,hd⟩ := h
-  induction c using (wellFounded_dvdNotUnit (α := R)).induction with
-  | h c ih =>
-    obtain ⟨s,hs⟩ := hd
-    have e : c = constantCoeff P * constantCoeff s := by
-      rw [← map_mul, ← hs, constantCoeff_C]
-    rw [e,map_mul] at hs
-    have hn : ¬IsUnit (constantCoeff P) := mt isUnit_iff_constantCoeff.mpr hP.not_isUnit
-    rcases hP.dvd_or_dvd (dvd_of_mul_right_eq _ hs.symm) with hp|hp
-    · obtain ⟨t,ht⟩ := hp
-      have un : IsUnit t := by
-        rw [isUnit_iff_constantCoeff]
-        have ee := congrArg constantCoeff ht
-        rw [constantCoeff_C,map_mul] at ee
-        have : constantCoeff P ≠ 0 := left_ne_zero_of_mul (e ▸ hc)
-        rw [show constantCoeff t = 1 from mul_left_cancel₀ this (by rw [← ee,mul_one])]
-        exact isUnit_one
-      obtain ⟨u,hu⟩ := isUnit_iff_exists_inv.mp un
-      exact ⟨_, by rw [isUnit_iff_constantCoeff, constantCoeff_C]; exact hn,
-        u, by rw [ht,mul_assoc,hu,mul_one]⟩
-    · have : constantCoeff s ≠ 0 := right_ne_zero_of_mul (e ▸ hc)
-      exact ih _ ⟨this,_,hn,e.trans (mul_comm _ _)⟩ this hp
+  obtain ⟨c, hc, hd⟩ := h
+  have := (Ideal.span_singleton_prime hP.ne_zero).mpr hP
+  have hI : ((Ideal.span {P}).comap C).IsPrime := inferInstance
+  obtain ⟨r, hr, pr⟩ := hI.exists_mem_prime_of_ne_bot
+    ((Submodule.ne_bot_iff _).mpr ⟨c, Ideal.mem_span_singleton.mpr hd, hc⟩)
+  have irr : Irreducible (C r) := by
+    refine ⟨mt isUnit_iff_constantCoeff.mp (by simpa using pr.not_isUnit), fun a b e => ?_⟩
+    simp only [isUnit_iff_constantCoeff]
+    exact pr.irreducible.isUnit_or_isUnit (by simpa using congrArg constantCoeff e)
+  exact ⟨r, irr.not_isUnit, hP.irreducible.dvd_symm irr (Ideal.mem_span_singleton.mp hr)⟩
 
 private lemma splitter {p : ℕ} (hp : p ≠ 0) {F : R⟦X⟧} (hne : F ≠ 0)
     (h : ∀ P, Prime P → slanted P → Cavity p P F) :
@@ -119,7 +108,6 @@ private lemma ink_root_factor (hp : p ≠ 0) {G H A : ℂ⟦X⟧}
   rw [ht, map_mul] at hne e ⊢
   rw [mul_pow] at e
   exact ⟨_,⟨t,rfl⟩,mul_left_cancel₀ hn e,rfl,right_ne_zero_of_mul hne⟩
-
 
 lemma Fleck.value_zero (hp : p ≠ 0) {n} (hn : 0 < n) {G : ℂ⟦X⟧} {b}
     (h : Fleck R p n (G^p) b) (hg : G ∈ ink R) (hne : G ≠ 0) :

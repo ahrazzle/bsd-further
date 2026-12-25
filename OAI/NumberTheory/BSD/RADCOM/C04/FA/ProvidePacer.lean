@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Pace
 import OAI.NumberTheory.BSD.RADCOM.C04.IndexExists
+import OAI.NumberTheory.BSD.RADCOM.Folner
 import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 noncomputable section
@@ -9,60 +11,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Folner
 open Filter Finset Classical
 open scoped Topology
 
-/-! ### Cubes -/
-
-/-- A sequence of polynomial growth exhibits arbitrarily small
-multiplicative growth across any fixed step. -/
-lemma slow_growth (d H : ℕ) {r : ℝ} (hr : 1 < r) (f : ℕ → ℕ) (hf : 0 < f 0)
-    (hp : ∀ n, f n ≤ (n+1)^d) : ∃ n, (f (n+H) : ℝ) < r * f n := by
-  have hr' : 0 < r := one_pos.trans hr
-  by_contra! hg
-  have hge (k : ℕ) : r^k ≤ (f (H*k) : ℝ) := by
-    induction k with
-    | zero => simpa using (Nat.one_le_cast.mpr hf : 1 ≤ (f 0 : ℝ))
-    | succ k ih =>
-      rw [pow_succ', Nat.mul_succ]
-      exact (mul_le_mul_of_nonneg_left ih hr'.le).trans (hg _)
-  have hlim := (tendsto_pow_const_div_const_pow_of_one_lt d hr).const_mul
-    (((H:ℝ)+1)^d)
-  rw [mul_zero] at hlim
-  obtain ⟨k, hk, h⟩ := ((eventually_ge_atTop 1).and
-    (hlim.eventually (gt_mem_nhds one_pos))).exists
-  rw [← mul_div_assoc, div_lt_one (pow_pos hr' _), ← mul_pow] at h
-  refine h.not_ge ((hge k).trans ?_)
-  exact_mod_cast (hp (H*k)).trans (Nat.pow_le_pow_left
-    (by rw [add_mul, one_mul]; omega : H*k+1 ≤ (H+1)*k) d)
+open OAI.NumberTheory.BSD.RADCOM.Folner
 
 section cube
-variable {ι : Type} [Fintype ι]
-
-/-- Box sums in directions δ. -/
-def cube (δ : ι → TI) (n : ℕ) : Finset TI :=
-  univ.image fun k : ι → Fin (n+1) => ∑ i, (k i).val • δ i
-
-lemma cube_nonempty (δ : ι → TI) (n) : (cube δ n).Nonempty :=
-  univ_nonempty.image _
-
-lemma slow_cube (δ : ι → TI) (H : ℕ) {r} (hr : 1 < r) :
-    ∃ n, (#(cube δ (n+H)) : ℝ) < r * #(cube δ n) := by
-  refine slow_growth (Fintype.card ι) H hr (fun n => #(cube δ n))
-    (card_pos.mpr (cube_nonempty ..)) ?_
-  intro n
-  refine card_image_le.trans ?_
-  simp [Fintype.card_pi]
-
-variable {δ : ι → TI} {n m : ℕ} {x : TI}
-
-lemma cube_mono (h : n ≤ m) : cube δ n ⊆ cube δ m := by
-  intro x hx
-  obtain ⟨k, -, rfl⟩ := mem_image.mp hx
-  exact mem_image.mpr ⟨fun i => ⟨(k i).val, by omega⟩, mem_univ _, rfl⟩
-
-lemma cube_add (hx : x ∈ cube δ n) (i) (h : n < m) : x + δ i ∈ cube δ m := by
-  obtain ⟨k, -, rfl⟩ := mem_image.mp hx
-  refine mem_image.mpr ⟨fun j => ⟨(k j).val + if i = j then 1 else 0, by split <;> omega⟩,
-    mem_univ _, ?_⟩
-  simp [add_smul, ite_smul, sum_add_distrib]
+variable {ι : Type} [Fintype ι] {δ : ι → TI} {n : ℕ} {x : TI}
 
 lemma cube_wt (hx : x ∈ cube δ n) (h : ∀ i, TI.wt (δ i) = 0) : TI.wt x = 0 := by
   obtain ⟨k, -, rfl⟩ := mem_image.mp hx
@@ -91,7 +43,7 @@ variable {P : GoodSet} {g : ℕ}
 abbrev Leg (P : GoodSet) (g : ℕ) := TI.Legal (· ∈ P) (range g)
 
 /-- Maximum padded width (for a triple with R=M+1, W=M). -/
-def cap (g M : ℕ) : Width := ((M:ℝ) • HMat.diagId (range g), M)
+def cap (g M : ℕ) : Width := ((M : ℝ) • HMat.diagId (range g), M)
 
 /-- Width lives on g axes. -/
 def Here (g : ℕ) (X : Width) := Allowed X ∧ X.1.On (range g)
@@ -134,11 +86,9 @@ structure Arrow (P : GoodSet) where
   e : TI
   edge : Edge P X Y e
 
-def unit (P) {X} (h : Allowed X) : Arrow P :=
-  ⟨X, X, 0, h, h, ⟨∅, TI.Legal.zero⟩, by simp⟩
+def unit (P) {X} (h : Allowed X) : Arrow P := ⟨X, X, 0, h, h, ⟨∅, TI.Legal.zero⟩, by simp⟩
 
-def states (S : Finset (Arrow P)) : Finset Width :=
-  S.image Arrow.X ∪ S.image Arrow.Y
+def states (S : Finset (Arrow P)) : Finset Width := S.image Arrow.X ∪ S.image Arrow.Y
 
 lemma state_allowed {S : Finset (Arrow P)} {X} (h : X ∈ states S) : Allowed X := by
   rw [states, mem_union, mem_image, mem_image] at h
@@ -153,8 +103,7 @@ lemma state_tgt {S : Finset (Arrow P)} {i} (h : i ∈ S) : i.Y ∈ states S :=
   mem_union_right _ (mem_image_of_mem _ h)
 
 /-- An integer grade strictly increasing across each nonidentity arrow. -/
-def grade (S : Finset (Arrow P)) (X : Width) : ℕ :=
-  #((states S).filter (· ≤ X))
+def grade (S : Finset (Arrow P)) (X : Width) : ℕ := #((states S).filter (· ≤ X))
 
 lemma grade_le (S : Finset (Arrow P)) (X) : grade S X ≤ #(states S) :=
   card_filter_le ..
@@ -233,8 +182,7 @@ lemma batches (S : Finset (Arrow P)) {r : ℝ} (hr : 1 < r) :
     abel
 
 /-- Final triple for a given cap. -/
-def triple (g M : ℕ) (hg : 0 < g) (hM : 0 < M) : Triple :=
-  ⟨g, M+1, M, hg, Nat.succ_pos _, hM⟩
+def triple (g M : ℕ) (hg : 0 < g) (hM : 0 < M) : Triple := ⟨g, M + 1, M, hg, Nat.succ_pos _, hM⟩
 
 lemma cap_fit {g M} (hg hM) {X x} (hx : TI.wt x = cap g M - X) :
     let t := triple g M hg hM
@@ -304,7 +252,8 @@ lemma exists_satisfies (S : Finset (Arrow P)) (n) {ε} (hε : 0 < ε) :
 
 abbrev Request (P : GoodSet) := Finset (Arrow P) × ℕ × (Set.Ioi (0 : ℝ))ᵒᵈ
 
-lemma pace_exists (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P U := by
+/-- Some ultrafilter of plans exhausts all the allowed widths. -/
+public theorem exists_pace (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P U := by
   choose f hf using fun j : Request P => exists_satisfies j.1 j.2.1 j.2.2.ofDual.2
   obtain ⟨U, hU⟩ := Ultrafilter.exists_le (Filter.map f atTop)
   have up (p : Plan → Prop) (j : Request P) (h : ∀ k ≥ j, p (f k)) : ∀ᶠ b in U, p b :=
@@ -323,7 +272,5 @@ lemma pace_exists (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P 
   · intro X _
     exact Metric.tendsto_nhds.mpr fun ε hε => up _ (∅, 0, ⟨ε, hε⟩) fun j hj =>
       ((hf j).volume X).trans_le hj.2.2
-
-public theorem providePacer : Pacer := ⟨pace_exists⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.FA.Folner

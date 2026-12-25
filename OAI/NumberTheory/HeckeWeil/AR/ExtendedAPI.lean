@@ -22,8 +22,6 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 universe u
-open Filter Set
-open scoped Topology ENNReal
 
 namespace ELat
 
@@ -31,27 +29,21 @@ namespace ELat
 class Theory (X : Type*) [ELat X] : Prop where
   eD_triangle (x y z : X) : eD x z ≤ eD x y + eD y z
   eD_zero {x y : X} : eD x y = 0 ↔ x = y
-  eD1_le {x y : X} (h : eD x y < ⊤) :
-    eD1 x y ≤ ENNReal.ofReal (Real.sqrt (mass X)) * eD x y
   eD_inf_right_le (x y z : X) : eD (x ⊓ z) (y ⊓ z) ≤ eD x y
-  eD_sup_right_le (x y z : X) : eD (x ⊔ z) (y ⊔ z) ≤ eD x y
   eD_move (x y : X) (s : ℝ) : eD (move x s) (move y s) = eD x y
-  eD_move_self (x : X) (s : ℝ) :
-    eD (move x s) x = ENNReal.ofReal (Real.sqrt (mass X) * |s|)
+  eD_move_self (x : X) (s : ℝ) : eD (move x s) x = ENNReal.ofReal (Real.sqrt (mass X) * |s|)
   continuous_eCall (x y : X) : Continuous (eCall x y)
   /-- A comparison via both oriented calls (rescaling allowed). -/
-  eD_le_of_calls {x y z w : X} {c : ℝ} (hc : 0 < c)
-      (h₁ : ∀ s : ℝ, 0 < s → eCall x y (c * s) ≤ ENNReal.ofReal c * eCall z w s)
-      (h₂ : ∀ s : ℝ, 0 < s → eCall y x (c * s) ≤ ENNReal.ofReal c * eCall w z s) :
-    eD x y ≤ ENNReal.ofReal c * eD z w
-  eD_le_liminf {u v : ℕ → X} {x y : X}
-      (hu : Tendsto (fun n => eD1 (u n) x) atTop (𝓝 0))
-      (hv : Tendsto (fun n => eD1 (v n) y) atTop (𝓝 0)) :
-    eD x y ≤ liminf (fun n => eD (u n) (v n)) atTop
+  eD_le_of_calls
+    {x y z w : X} {c : ℝ}
+    (hc : 0 < c) (h₁ : ∀ s : ℝ, 0 < s → eCall x y (c * s) ≤ ENNReal.ofReal c * eCall z w s)
+    (h₂ : ∀ s : ℝ, 0 < s → eCall y x (c * s) ≤ ENNReal.ofReal c * eCall w z s)
+    : eD x y ≤ ENNReal.ofReal c * eD z w
   full_of_full1 : Full1 X → Full X
 
-export Theory (eD_triangle eD_zero eD1_le eD_inf_right_le eD_sup_right_le
-  eD_move eD_move_self continuous_eCall eD_le_of_calls eD_le_liminf full_of_full1)
+export Theory
+  (eD_triangle eD_zero eD_inf_right_le eD_move eD_move_self continuous_eCall eD_le_of_calls
+    full_of_full1)
 attribute [simp] Theory.eD_zero Theory.eD_move
 attribute [fun_prop] Theory.continuous_eCall
 

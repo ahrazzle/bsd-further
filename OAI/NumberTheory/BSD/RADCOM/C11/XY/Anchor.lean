@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.PathRow
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Exchange
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Direct
-public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Minimal
+public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Hull
 
 /-!
 # From the abstract XY grid to a gauge family matching on axes
@@ -48,7 +49,7 @@ lemma actual_anchor (p : GaugeOp W (Fin 2)) (hz : ∀ i, Avoids (p.y ≫ axis i)
   · simp
 
 variable {b : ℕ} {U : Fin 2 → Γ → ℕ → Set (Γ → W.End)}
-variable [CodeFacts] [PathFacts] [CubeLaw]
+variable [CodeFacts] [PathFacts]
 
 lemma anchor_member (p : GaugeOp W (Fin 2)) (hz : ∀ i, Avoids (p.y ≫ axis i))
     (base : ∀ a, p.base a = 1)
@@ -76,8 +77,7 @@ lemma anchor_member (p : GaugeOp W (Fin 2)) (hz : ∀ i, Avoids (p.y ≫ axis i)
   rw [←e] at h
   exact h
 
-variable [C.Ab] [C.Length] [C.Ranked] [C.Linear ℂ] [C.Tower KB ℂ]
-variable [Op.MinimalService]
+variable [C.Length] [C.Ranked] [C.Linear ℂ] [C.Tower KB ℂ]
 
 lemma anchor_gauge (G : XY.Grid ecBase b (U 0) (U 1)) :
     ∃ p : GaugeOp W (Fin 2), p.Minimal ∧ p.Normalized ∧
@@ -86,7 +86,7 @@ lemma anchor_gauge (G : XY.Grid ecBase b (U 0) (U 1)) :
         (fun r => p.secMat (anchor i t) (dir i) (d • theta) d r j) ∈ U i t d := by
   obtain ⟨z⟩ := G.recover
   obtain ⟨xx,xy,yx,yy⟩ := z.commute
-  obtain ⟨p,m,x,y⟩ := Op.MinimalService.exists_op ![z.zh.X,z.zv.X]
+  obtain ⟨p,m,x,y⟩ := Op.exists_minimal ![z.zh.X,z.zv.X]
     ![-z.zh.Y,-z.zv.Y] (by intro i; fin_cases i <;> simp [z.zh.cubic,z.zv.cubic])
     (by
       intro i j; fin_cases i <;> fin_cases j

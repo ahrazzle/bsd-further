@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Engine
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Tensor
@@ -11,11 +12,8 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
-open Sheet
-
 /-- Multiply one coordinate. -/
-def stretch (c : Widths) (i : ℕ) (t : ℚ) : Widths :=
-  fun j => if j = i then t * c j else c j
+def stretch (c : Widths) (i : ℕ) (t : ℚ) : Widths := fun j => if j = i then t * c j else c j
 
 lemma stretch_step (c i t) : stretch c i t = step c i (t * c i - c i) := by
   funext j
@@ -66,45 +64,50 @@ lemma Sound.obj_stretch_of_notMem {P} (h : X.Sound P S 0) (hi : i ∉ S)
     (hc : Above 0 c) {t} (ht : 0 < t) : X.obj (stretch c i t) = X.obj c := by
   rw [← h.rep_pen.obj (hc.stretch i ht), stretch_step, diag_step' hi, h.rep_pen.obj hc]
 
-theorem Hom.scales [T.Laws] [Pen.Laws] [C.Ab] {f} (h : X.Hom Y 0 f)
+theorem Hom.scales
+    [T.Laws] [Pen.Laws] [C.Ab]
+    {f} (h : X.Hom Y 0 f)
     (hk : Pen.KClosed (fun A => ℓ.Local A.full))
-    {P} (hp : ∀ ⦃A⦄, P A → ℓ.Local A.full)
-    (hx : X.Sound P S 0) (hy : Y.Sound P S 0)
-    (hi : i ∈ S) (gx : X.Grows ℓ i) (gy : Y.Grows ℓ i) :
-    Scales i (fun c => ℓ.arr (f c)) := by
+    {P} (hp : ∀ ⦃A⦄, P A → ℓ.Local A.full) (hx : X.Sound P S 0) (hy : Y.Sound P S 0)
+    (hi : i ∈ S) (gx : X.Grows ℓ i) (gy : Y.Grows ℓ i)
+    : Scales i (fun c => ℓ.arr (f c)) := by
   intro c hc t ht
   obtain ⟨a, ha, e⟩ := h.extend hx.rep_pen hy.rep_pen hc
   rw [Pen.Hom, pen_dom Y, ← pen_dom X, Set.inter_self] at ha
-  have r := ha.image_ray hx.rep_pen.ex hy.rep_pen.lex
-    (hx.pen_sound hx.rep_pen hk hp).all (hy.pen_sound hy.rep_pen hk hp).all le_rfl
-    (gx.zeroRay hi hx.rep_pen hc) (gy.zeroRay hi hy.rep_pen hc) ht
+  have r :=
+    ha.image_ray hx.rep_pen.ex hy.rep_pen.lex (hx.pen_sound hx.rep_pen hk hp).all
+      (hy.pen_sound hy.rep_pen hk hp).all le_rfl (gx.zeroRay hi hx.rep_pen hc)
+      (gy.zeroRay hi hy.rep_pen hc) ht
   have eq : Braid.diagLift S c (diag S (stretch c i t)) = stretch c i t := by
     rw [stretch_step, diag_step hi, diagLift_step (hc.mem_grid S) hi, diagLift_self]
   rwa [sub_add_cancel, ← diag_stretch hi, e _ (hc.mem_grid S), diagLift_self,
-    e _ ((hc.stretch i ht).mem_grid S), eq] at r
+      e _ ((hc.stretch i ht).mem_grid S), eq]
+    at r
 
 end Cable
 
 namespace Cable.Grows
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
-    {v : W.Place} {d : ℝ} {ω : v.Ev} {X Y : Cable T W.C}
+variable
+  [EvalTheory]
+  {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
+  {v : W.Place} {d : ℝ} {ω : v.Ev} {X Y : Cable T W.C}
 
-theorem mul_right (gx : X.Grows ω.len i)
-    (hx : X.Sound (v.Flat d) S 0) (hy : Y.Sound (v.Flat d) U 0) (hi : i ∉ U) :
-    (X*Y).Grows ω.len i := by
+theorem mul_right
+    (gx : X.Grows ω.len i) (hx : X.Sound (v.Flat d) S 0) (hy : Y.Sound (v.Flat d) U 0) (hi : i ∉ U)
+    : (X * Y).Grows ω.len i := by
   intro c hc t ht
   rw [obj_mul, obj_mul, hy.obj_stretch_of_notMem hi hc ht,
-    (hx.all (hc.stretch i ht)).len_mul (hy.all hc).killed,
-    (hx.all hc).len_mul (hy.all hc).killed, gx hc ht, mul_assoc, mul_div_assoc]
+    (hx.all (hc.stretch i ht)).len_mul (hy.all hc).killed, (hx.all hc).len_mul (hy.all hc).killed,
+    gx hc ht, mul_assoc, mul_div_assoc]
 
-theorem mul_left (gy : Y.Grows ω.len i)
-    (hx : X.Sound (v.Flat d) S 0) (hy : Y.Sound (v.Flat d) U 0) (hi : i ∉ S) :
-    (X*Y).Grows ω.len i := by
+theorem mul_left
+    (gy : Y.Grows ω.len i) (hx : X.Sound (v.Flat d) S 0) (hy : Y.Sound (v.Flat d) U 0) (hi : i ∉ S)
+    : (X * Y).Grows ω.len i := by
   intro c hc t ht
   rw [obj_mul, obj_mul, hx.obj_stretch_of_notMem hi hc ht,
-    (hx.all hc).len_mul (hy.all (hc.stretch i ht)).killed,
-    (hx.all hc).len_mul (hy.all hc).killed, gy hc ht, mul_left_comm, mul_div_assoc]
+    (hx.all hc).len_mul (hy.all (hc.stretch i ht)).killed, (hx.all hc).len_mul (hy.all hc).killed,
+    gy hc ht, mul_left_comm, mul_div_assoc]
 
 end Cable.Grows
 

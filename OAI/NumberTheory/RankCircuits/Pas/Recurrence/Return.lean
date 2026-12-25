@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Recurrence.Basic
 public import Mathlib.Topology.Algebra.Group.SubmonoidClosure
@@ -11,7 +12,7 @@ open scoped Topology
 
 /-- Returns to `i` with rising j. -/
 def returns (θ : ℝ) (i : ℤ) : Filter ℤ :=
-  atTop ⊓ comap (fun j : ℤ => Circle.exp (j*θ)) (𝓝 (Circle.exp (i*θ)))
+  atTop ⊓ comap (fun j : ℤ => Circle.exp (j * θ)) (𝓝 (Circle.exp (i * θ)))
 
 lemma returns_atTop (θ : ℝ) (i : ℤ) : returns θ i ≤ atTop := inf_le_left
 
@@ -42,8 +43,7 @@ lemma tendsto_wobble (θ C x : ℝ) (i : ℤ) :
     simpa [wobble] using this
   exact ((((ha.mul_const _).sub_const _).abs).add (((hb.mul_const _).sub_const _).abs)).const_mul _
 
-variable {X : Type*} [MetricSpace X] {o : X} {M : ℤ → ℝ → X → X} {θ C : ℝ}
-  (h : Roll o M θ C)
+variable {X : Type*} [MetricSpace X] {o : X} {M : ℤ → ℝ → X → X} {θ C : ℝ} (h : Roll o M θ C)
 
 include h
 
@@ -62,9 +62,9 @@ lemma returns_zero (x : ℝ) :
   exact h.beam_speed ..
 
 /-- Sparsity return. -/
-theorem zero_le (x : ℝ) (y : X) (B : ℝ) (hpos : ∀ j : ℤ, 0 < j → dist (M j x o) y ≤ B) :
-    dist (M 0 x o) y ≤ B := by
+theorem zero_le (x : ℝ) (y : X) (B : ℝ) (hpos : ∀ j : ℤ, 0 < j → dist (M j x o) y ≤ B)
+    : dist (M 0 x o) y ≤ B := by
   apply le_of_tendsto ((h.returns_zero x).dist tendsto_const_nhds)
-  exact (eventually_gt_atTop (0:ℤ) |>.filter_mono (returns_atTop θ 0)).mono hpos
+  exact (eventually_gt_atTop (0 : ℤ) |>.filter_mono (returns_atTop θ 0)).mono hpos
 
 end OAI.NumberTheory.RankCircuits.Pas.Roll

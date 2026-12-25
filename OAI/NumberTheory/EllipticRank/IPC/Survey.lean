@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Peel
@@ -16,8 +17,8 @@ open Trace
 namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
-variable {α β : Shape P.g} {U V : D.Stage} {F G : Type}
-  (a : Bundle P.W α) (b : Bundle P.W β)
+variable
+  {α β : Shape P.g} {U V : D.Stage} {F G : Type} (a : Bundle P.W α) (b : Bundle P.W β)
   (f : α.Label → F) (g : β.Label → G) (x : D.Draw a.slots) (y : D.Draw b.slots)
 
 lemma Draw.film_read (d : ℝ) :

@@ -11,9 +11,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 /-- Compatibility with places, projectors and scalars. -/
 structure Lit.Agrees {W : Coh} [W.Zonal] [W.Linear KB] (L : W.Lit ⊤) : Prop where
   line (r : RP) (t : ℝ) : L.line (t • Bill.atRP r) = (W.place r).line t
-  project {r : RP} (S : Zone r) {h : ℝ} : 0 ≤ h →
-    (W.project S ((W.place r).tape h)).im =
-      W.bandCut ((W.place r).line (-h)) 1 (L.line ((-h) • (Sᶜ).bill))
+  project {r : RP} (S : Zone r) {h : ℝ}
+    : 0 ≤ h
+      → (W.project S ((W.place r).tape h)).im
+        = W.bandCut ((W.place r).line (-h)) 1 (L.line ((-h) • (Sᶜ).bill))
   scalar (x : KB) : L.map (Mold.num (fun _ => x)) = (1 : W.G.Ob).sca x
 
 class Coords (W : Coh) extends W.Zonal, W.Linear KB where

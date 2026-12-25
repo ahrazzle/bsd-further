@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Charges
@@ -6,12 +7,9 @@ public import OAI.NumberTheory.RankCircuits.MW.Kite.Charges
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Tally
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
@@ -120,7 +118,8 @@ private theorem potential_scale (X) (s : G.R) (ns : 0 < s)
       s * k.potential F H X + k.bid * (s^2-s) * (dot X X / 2) := by
   simp only [potential, Levy.scale, dot_scale, Scale.res_val, max_eq_left ns.le]
   rw [dot_comm X (X.scale _ _), dot_scale,Scale.res_val,max_eq_left ns.le]
-  tally_cash only
+  atom_sum
+  cash only
 
 variable {k F H E}
 
@@ -144,11 +143,11 @@ theorem root {a} {b bank} {X}
         have y := prox _ ((hx.scale (1-d).val (1-d).mod).mono
           (by cash only [p,t]) (by cash))
         rw [k.potential_scale F H X (1-d) (by cash)] at y
-        trop +ring only [y]
+        trop only [y]
       · trop only [h.bid,dot_small hx hx p m]
     unfold potential at r
     rw [k.radius_form F X]
-    trop +ring only [earn,r.mul_left_nonneg h.mass.1 h.mass.2,
+    trop only [earn,r.mul_left_nonneg h.mass.1 h.mass.2,
       h.polarization F lf (fun i => dot (F i) (F i))
         (fun i => dot_small (hf i) (hf i) p m)
         (fun i j => dot (F i) (F j)) (fun _ _ => rfl)]

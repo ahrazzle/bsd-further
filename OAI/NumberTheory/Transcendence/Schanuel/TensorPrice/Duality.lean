@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor
 open scoped Classical
 
-open Filter Topology
 open scoped Pointwise
 
 variable {K S S' I X : Type} [Field K]
@@ -187,15 +186,6 @@ lemma Tests.of_sum {I : Type*} [Fintype X] (L : Layout S X) (t : X → K)
   simp_rw [mul_left_comm (f _) (d j)]
   rw [← Finset.mul_sum,g _ hj,mul_zero]
 
-lemma DualBound.map (h : DualBound A c b x) (f : S → S') :
-    DualBound (Obj.map f '' A) c b (Obj.map f x) := by
-  obtain ⟨r,rfl⟩ := x.exists_rep
-  let := Fintype.ofFinite r.X
-  change DualBound _ _ _ (Raw.of (r.lay.map f) r.val).obj
-  refine Tests.ticket ?_
-  obtain ⟨W,hw,hA,hg⟩ := h.tests r rfl
-  exact ⟨W,hw,fun w hm => ⟨_,hA w hm,rfl⟩,hg⟩
-
 end DualBound
 
 /-! ### Alphabet combinatorics -/
@@ -240,7 +230,7 @@ lemma word_induction {p : ℕ → Obj K S → Prop} (h : x ∈ Words A n)
 
 /-- The positive part as generators for the word monoid. -/
 def Alpha.generators (A : Alpha K S) : Set (Multiplicative ℕ × Obj K S) :=
-  (fun p => (Multiplicative.ofAdd p.1,p.2)) '' (A ∩ {p | 0 < p.1})
+  (fun p => (Multiplicative.ofAdd p.1, p.2)) '' (A ∩ {p | 0 < p.1})
 
 lemma Alpha.generators_finite (h : A.Finite) : A.generators.Finite :=
   (h.inter_of_left _).image _
@@ -308,8 +298,7 @@ section
 def Raw.Light (r : Raw K S) (c : ℝ) : Prop :=
   ∃ d : K, d ≠ 0 ∧ ∀ i, ShortEntry (c - bits r.X) (d * r.val i)
 
-def Obj.Light (x : Obj K S) (c : ℝ) : Prop :=
-  ∃ r : Raw K S, r.obj = x ∧ r.Light c
+def Obj.Light (x : Obj K S) (c : ℝ) : Prop := ∃ r : Raw K S, r.obj = x ∧ r.Light c
 
 variable {x y : Obj K S} {a b c : ℝ}
 
@@ -445,14 +434,15 @@ end
 
 /-! ### Exact-cost tickets -/
 
-/-- DualBound at length m from a fixed finite subalphabet, passing at
-every precision (for instance via an exact linear span). -/
+/--
+DualBound at length m from a fixed finite subalphabet, passing at
+every precision (for instance via an exact linear span).
+-/
 def Single (A : Alpha K S) (m : ℕ) (x : Obj K S) (p : ℝ) : Prop :=
   ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧ ∀ c, DualBound (Words D m) c p x
 
 /-- Exact fallback. -/
-def Complete (A : Alpha K S) : Prop :=
-  ∀ m, 0 < m → ∀ x, ∃ p, 0 ≤ p ∧ Single A m x p
+def Complete (A : Alpha K S) : Prop := ∀ m, 0 < m → ∀ x, ∃ p, 0 ≤ p ∧ Single A m x p
 
 namespace Single
 
@@ -461,9 +451,6 @@ variable {A B : Alpha K S} {m n : ℕ} {x y : Obj K S} {p q : ℝ}
 lemma mono (h : Single A m x p) (g : A ⊆ B) (l : p ≤ q) : Single B m x q :=
   let ⟨D,f,s,t⟩ := h
   ⟨D,f,s.trans g,fun c => (t c).mono (by rfl) le_rfl l⟩
-
-lemma one (A : Alpha K S) : Single A 0 1 0 :=
-  ⟨∅,Set.finite_empty,Set.empty_subset _,DualBound.refl word_one⟩
 
 lemma zero (A : Alpha K S) (m : ℕ) (p : ℝ) : Single A m 0 p :=
   ⟨∅,Set.finite_empty,Set.empty_subset _, fun _ => DualBound.zero _ _ _⟩
@@ -541,8 +528,7 @@ lemma Obj.leftInverse_map {f : S → S'} {g : S' → S}
     Function.LeftInverse (Obj.map (K:=K) g) (Obj.map f) :=
   fun x => by rw [Obj.map_map, h.id, Obj.map_id]
 
-def Alpha.pre (A : Alpha K S') (f : S → S') : Alpha K S :=
-  {p | (p.1,Obj.map f p.2) ∈ A}
+def Alpha.pre (A : Alpha K S') (f : S → S') : Alpha K S := {p | (p.1,Obj.map f p.2) ∈ A}
 
 lemma Alpha.finite_pre {A : Alpha K S'} {f : S → S'} {g : S' → S}
     (ha : A.Finite) (h : Function.LeftInverse g f) : (A.pre f).Finite := by

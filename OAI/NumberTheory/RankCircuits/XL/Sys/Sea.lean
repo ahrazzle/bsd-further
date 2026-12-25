@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Bay
@@ -23,27 +24,28 @@ structure Seawater where
 
 structure Buoyant [DistribMulAction GQ (SymH p t)] : Prop where
   ice : ∀ q, q ≠ p → ∃ n, Fiber.Case q (SymH p t) n
-  bound (U : Subgroup GQ) (hU : IsOpen (U : Set GQ)) (B : ℕ) (hB : B ≠ 0) (hp : p.val ∣ B) :
-    ∃ C : ℕ, ∀ (m : ℕ) (s : Finset (SymH p t)),
-      (∀ x ∈ s, p.val • x = 0 ∧
-        Fixed (Level.full (B*p.val^m)) x ∧
-        (∀ g ∈ U, g • x = x) ∧
-        (∀ q : Primes, ¬ q.val ∣ B → Hec q x = t q • x)) →
-      s.card ≤ p.val ^ (C * p.val^m * (m+1)^C)
+  bound (U : Subgroup GQ) (hU : IsOpen (U : Set GQ)) (B : ℕ) (hB : B ≠ 0) (hp : p.val ∣ B)
+    : ∃ C : ℕ, ∀ (m : ℕ) (s : Finset (SymH p t)),
+      (∀ x ∈ s,
+          p.val • x = 0 ∧ Fixed (Level.full (B * p.val ^ m)) x ∧ (∀ g ∈ U, g • x = x)
+            ∧ (∀ q : Primes, ¬ q.val ∣ B → Hec q x = t q • x))
+        → s.card ≤ p.val ^ (C * p.val ^ m * (m + 1) ^ C)
 
 instance : Nonempty (Seawater p t) :=
-  letI : DistribMulAction GQ (SymH p t) :=
-    { smul := fun _ x => x
-      one_smul := fun _ => rfl
-      mul_smul := fun _ _ _ => rfl
-      smul_zero := fun _ => rfl
-      smul_add := fun _ _ _ => rfl }
-  ⟨{ linear := ⟨fun _ _ _ => rfl⟩
-     adelic := ⟨fun _ _ _ => rfl⟩
-     smooth := fun _ _ => Eventually.of_forall fun _ => rfl }⟩
+  letI : DistribMulAction GQ (SymH p t) := {
+    smul := fun _ x => x
+    one_smul := fun _ => rfl
+    mul_smul := fun _ _ _ => rfl
+    smul_zero := fun _ => rfl
+    smul_add := fun _ _ _ => rfl
+  }
+  ⟨{
+    linear := ⟨fun _ _ _ => rfl⟩
+    adelic := ⟨fun _ _ _ => rfl⟩
+    smooth := fun _ _ => Eventually.of_forall fun _ => rfl
+  }⟩
 
-def salt : Seawater p t :=
-  Classical.epsilon fun s : Seawater p t => @Buoyant p t s.action
+def salt : Seawater p t := Classical.epsilon fun s : Seawater p t => @Buoyant p t s.action
 
 variable {p t}
 

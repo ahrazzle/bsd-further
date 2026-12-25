@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 
 /-!
-# Calculus of marked norms and tensor toll
+# Calculus of marked norms and tensor columnToll
 
 Reindexing, many factors (`toll_pi`), tensor operations.
 -/
@@ -18,15 +18,6 @@ open scoped Classical
 variable {K X Y X' Y' : Type} [Field K] [Finite X] [Finite Y]
 variable [Finite X'] [Finite Y']
 
-omit [Finite Y] [Finite Y'] in
-lemma mv_reindex (e : X ≃ X') (g : Y → Y') (A : Matrix Y' X' K) (T : X' → K) :
-    mv (A.submatrix g e) (T ∘ e) = mv A T ∘ g := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite X'
-  ext
-  rw [mv_apply, Function.comp_apply, mv_apply]
-  exact Fintype.sum_equiv e _ _ (fun _ => rfl)
-
 namespace Tariff
 
 variable (C : Tariff K)
@@ -38,18 +29,14 @@ lemma marks_reindex (e : X ≃ Y) (t : Y → ℝ) (T : Y → K) :
   rw [marks_eq, marks_eq]; exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_equiv C.c e (fun y => C.scalar (T y) + ↑(t y))
 
 lemma toll_reindex (e : X ≃ X') (g : Y ≃ Y') (s : X' → ℝ) (t : Y' → ℝ) (A : Matrix Y' X' K) :
-    C.toll (s ∘ e) (t ∘ g) (A.submatrix g e) = C.toll s t A := by
+    C.columnToll (s ∘ e) (t ∘ g) (A.submatrix g e) = C.columnToll s t A := by
   apply le_antisymm
-  · refine (C.toll_le_iff ..).mpr fun T => ?_
-    rw [show T = (T ∘ e.symm) ∘ e by ext; simp,
-      mv_reindex, C.marks_reindex, C.marks_reindex]
-    exact C.marks_mv ..
-  · refine (C.toll_le_iff ..).mpr fun T => ?_
-    rw [← C.marks_reindex g, ← mv_reindex e, ← C.marks_reindex e s T]
-    exact C.marks_mv ..
-
-lemma toll_one [DecidableEq X] (s : X → ℝ) :
-    C.toll s s (1 : Matrix X X K) ≤ 0 := (C.toll_le_iff ..).mpr (by simp)
+  · refine (C.toll_le_iff ..).mpr fun x => ?_
+    exact (C.marks_reindex g t (fun y => A y (e x))).le.trans (C.column_le ..)
+  · refine (C.toll_le_iff ..).mpr fun x => ?_
+    have h := C.column_le (s ∘ e) (t ∘ g) (A.submatrix g e) (e.symm x)
+    simpa only [Function.comp_apply, Matrix.submatrix_apply, Equiv.apply_symm_apply] using
+      (C.marks_reindex g t (fun y => A y (e (e.symm x)))).symm.le.trans h
 
 lemma marks_project (s : X → ℝ) (B : Set X) (T) :
     C.marks s (B.indicator T) ≤ C.marks s T := by
@@ -73,24 +60,23 @@ lemma marks_level {s : X → ℝ} {T : X → K} {a} (h : ∀ x, T x ≠ 0 → s 
 end Tariff
 
 /-- Product matrix (many factors). -/
-def tpiMat {I : Type} [Fintype I] {A B : I → Type} (M : ∀ i, Matrix (B i) (A i) K) :
-    Matrix (∀ i, B i) (∀ i, A i) K :=
+def tpiMat {I : Type} [Fintype I] {A B : I → Type} (M : ∀ i, Matrix (B i) (A i) K)
+    : Matrix (∀ i, B i) (∀ i, A i) K :=
   Matrix.of fun y x => ∏ i, M i (y i) (x i)
 
 lemma Tariff.toll_pi {I : Type} [Fintype I] {A B : I → Type}
     [∀ i, Finite (A i)] [∀ i, Finite (B i)]
     (C : Tariff K) (s : ∀ i, A i → ℝ) (t : ∀ i, B i → ℝ) (M : ∀ i, Matrix (B i) (A i) K) :
-    C.toll (fun x => ∑ i, s i (x i)) (fun y => ∑ i, t i (y i)) (tpiMat M) =
-      ∑ i, C.toll (s i) (t i) (M i) := by
+    C.columnToll (fun x => ∑ i, s i (x i)) (fun y => ∑ i, t i (y i)) (tpiMat M) =
+      ∑ i, C.columnToll (s i) (t i) (M i) := by
   rcases isEmpty_or_nonempty I with hem | ⟨⟨i⟩⟩
   · simp only [Fintype.sum_empty]
     apply le_antisymm
-    · let := Fintype.ofFinite (∀ i, A i)
-      let := Fintype.ofFinite (∀ i, B i)
-      refine (C.toll_bound ..).trans ?_
+    · let := Fintype.ofFinite (∀ i, B i)
+      refine (C.toll_le_iff ..).mpr fun x => ?_
       simp [marks_eq, tpiMat, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const]
     · simpa [tpiMat] using C.entry_toll (fun _ => 0) (fun _ => 0) (tpiMat M) default default
-  rw [Fintype.sum_eq_add_sum_subtype_ne (fun i => C.toll (s i) (t i) (M i)) i,
+  rw [Fintype.sum_eq_add_sum_subtype_ne (fun i => C.columnToll (s i) (t i) (M i)) i,
     ← Tariff.toll_pi C (fun j : {j // j ≠ i} => s j) (fun j => t j) (fun j => M j),
     ← C.toll_kron, ← C.toll_reindex (Equiv.piSplitAt i A) (Equiv.piSplitAt i B)]
   congr 1

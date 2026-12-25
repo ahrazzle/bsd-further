@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Pattern
@@ -27,8 +28,8 @@ variable {N k : ℕ} {x y : X} {F G : ℍ → ℂ}
 namespace FieldChart
 
 structure Shield (N k : ℕ) (w : V p) (x : X) : Prop where
-  rep : Rep (p.val^k) w x
-  horiz : Horiz (full N) (p.val^k) x
+  rep : Rep (p.val ^ k) w x
+  horiz : Horiz (full N) (p.val ^ k) x
   light : Light x
 
 lemma shield_of (rep : Rep (p.val^k) w x)
@@ -50,7 +51,6 @@ lemma Shield.root (s : Shield N k w x) : ∃ F, Rooted N (p.val^k) x F :=
   Rooted.make (pp_nz p k) s.horiz s.light
 
 variable [NeZero N]
-
 
 lemma Shield.character [Weighted] (s : Shield N k w x) :
     ∃ f, Par N f ∧ Low N k f ∧ Loop w f := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FW.Face
 public import OAI.NumberTheory.EllipticRank.FW.Vertex
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FW.Vertex
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FW
 open OAI.NumberTheory.RankCircuits NSA HX HX.Obj Geo Hue
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : HX.Sig G} {C : HX G kx} {V : C.Obj}
 

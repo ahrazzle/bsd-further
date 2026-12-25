@@ -31,7 +31,6 @@ abbrev HB := Hy Band
 @[internal] def HB.b (I : HB) : ℝˢ := ★(I.b)
 @[internal] def HB.ell (I : HB) : ℝˢ := ★(I.ell)
 
-instance : Membership ℝˢ HB := ⟨fun I x => ★(x ∈ I)⟩
 instance : HasSubset HB := ⟨fun I J => ★(I ⊆ J)⟩
 
 @[internal] def HB.mk (a b : ℝˢ) (ha : 0 < a) (hab : a < b) : HB := ★(Band.mk a b ha hab)
@@ -103,8 +102,6 @@ theorem b_pos : 0 < s.b := s.I.b_pos
 theorem lt : s.a < s.b := s.I.lt
 theorem ell_pos : 0 < s.ell := s.I.ell_pos
 theorem b_le : s.b ≤ 2*s.a := by standardize; exact s.b_le
-
-@[trop_trigger HB.b] private theorem b_le' : s.I.b ≤ 2*s.I.a := s.b_le
 
 @[trop_trigger HB.ell] theorem ell_lt : s.I.ell < 1 := by
   standardize

@@ -17,7 +17,6 @@ namespace OAI.NumberTheory.HeckeWeil.T
 open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (soft logBot scaleBot)
 open Filter
-open scoped Classical
 
 variable {E K : Type} [Field K]
 
@@ -31,24 +30,28 @@ structure Shape (p : Book E K) (w : ℝ) : Prop where
   pos : 0 < w
   soft : Soft w p
   unit : p.val (Layout.subsingle E Unit) 1 = 0
-  pull {X Y : Type} [Finite X] [Finite Y] {L : Layout E X} {M : Layout E Y}
-      (f : Y ≃ X) (hf : M.Local L f) (T) :
-    p.val M (T ∘ f) ≤ p.val L T
-  submul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U) :
-    p.val (L.prod M) (tmul T U) ≤ p.val L T + p.val M U
+  pull
+    {X Y : Type} [Finite X] [Finite Y]
+    {L : Layout E X} {M : Layout E Y}
+    (f : Y ≃ X) (hf : M.Local L f)
+    (T)
+    : p.val M (T ∘ f) ≤ p.val L T
+  submul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U)
+    : p.val (L.prod M) (tmul T U) ≤ p.val L T + p.val M U
 
 /-- Spectralized minorant that respects contextual inequalities. -/
 structure Minor (p : Book E K) (w : ℝ) (q : Book E K) : Prop where
   soft : Soft w q
   unit : q.val (Layout.subsingle E Unit) 1 = 0
   le {X : Type} [Finite X] (L : Layout E X) (T) : q.val L T ≤ p.val L T
-  mul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U) :
-    q.val (L.prod M) (tmul T U) = q.val L T + q.val M U
-  lift {X Y : Type} [Finite X] [Finite Y] {L : Layout E X} {M : Layout E Y}
-      {T U} {a b : WithBot ℝ}
-      (h : ∀ {Z : Type} [Finite Z] (N : Layout E Z) (V),
-        p.val (L.prod N) (tmul T V) + a ≤ p.val (M.prod N) (tmul U V) + b) :
-    q.val L T + a ≤ q.val M U + b
+  mul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U)
+    : q.val (L.prod M) (tmul T U) = q.val L T + q.val M U
+  lift
+    {X Y : Type} [Finite X] [Finite Y]
+    {L : Layout E X} {M : Layout E Y} {T U} {a b : WithBot ℝ}
+    (h : ∀ {Z : Type} [Finite Z] (N : Layout E Z) (V),
+      p.val (L.prod N) (tmul T V) + a ≤ p.val (M.prod N) (tmul U V) + b)
+    : q.val L T + a ≤ q.val M U + b
 
 variable {X : Type} [Finite X] {w : ℝ} {p : Book E K}
 
@@ -65,9 +68,13 @@ lemma normOut_nsmul (w) (n : ℕ) (x) : normOut w (n • x) = normOut w x ^ n :=
   | zero => rw [zero_smul, normOut_zero, pow_zero]
   | succ n ih => rw [succ_nsmul, normOut_add, ih, pow_succ]
 
-theorem Shape.exists_minor (hp : Shape p w) (L : Layout E X) (T : X → K) :
-    ∃ q, Minor p w q ∧ ∀ b, q.val L T < b → ∀ᶠ n : ℕ in atTop,
-      p.val (L.pow n) (tpow T n) < n • b := by
+theorem Shape.exists_minor (hp : Shape p w) (L : Layout E X) (T : X → K)
+    : ∃ q,
+      Minor p w q
+        ∧ ∀ b,
+          q.val L T < b
+            → ∀ᶠ n : ℕ in atTop,
+              p.val (L.pow n) (tpow T n) < n • b := by
   have he := normOut_strictMono hp.pos
   have hw := hp.pos
   have rel {r s : Raw K E} (h : r.Rel s) : p.val r.lay r.val ≤ p.val s.lay s.val := by
@@ -75,8 +82,10 @@ theorem Shape.exists_minor (hp : Shape p w) (L : Layout E X) (T : X → K) :
     · rw [funext h]
       exact hp.pull e hf _
     · rw [hr, Soft.zero hp.soft]; exact bot_le
-  let F : Obj K E → ℝ := Quotient.lift (fun r => normOut w (p.val r.lay r.val)) fun _ _ h =>
-    congrArg _ (le_antisymm (rel h) (rel (Raw.Rel.symm h)))
+  let F : Obj K E → ℝ :=
+    Quotient.lift
+      (fun r => normOut w (p.val r.lay r.val))
+      fun _ _ h => congrArg _ (le_antisymm (rel h) (rel (Raw.Rel.symm h)))
   have hn (x) : 0 ≤ F x := by
     obtain ⟨r, rfl⟩ := x.exists_rep
     exact normOut_nonneg ..
@@ -89,9 +98,10 @@ theorem Shape.exists_minor (hp : Shape p w) (L : Layout E X) (T : X → K) :
     exact (he.monotone (hp.submul r.lay s.lay r.val s.val)).trans (normOut_add ..).le
   obtain ⟨G, hc, hg⟩ := OrbitCone.extract hn hu (fun x => ⟨_, hb x⟩) (Raw.of L T).obj
   let q : Book E K := ⟨fun M U => scaleBot w (logBot (G (Raw.of M U).obj))⟩
-  have e {Y : Type} [Finite Y] (M : Layout E Y) (U) :
-      normOut w (q.val M U) = G (Raw.of M U).obj := by
-    simp only [q, normOut, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_scaleBot, inv_mul_cancel₀ hw.ne', OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_one,
+  have e {Y : Type} [Finite Y] (M : Layout E Y) (U)
+      : normOut w (q.val M U) = G (Raw.of M U).obj := by
+    simp only [q, normOut, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_scaleBot,
+      inv_mul_cancel₀ hw.ne', OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_one,
       OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_logBot (hc.nonneg hn _)]
   refine ⟨q, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro Y I _ _ M U
@@ -100,10 +110,10 @@ theorem Shape.exists_minor (hp : Shape p w) (L : Layout E X) (T : X → K) :
     apply hc.le_sum
     intro z
     obtain ⟨r, rfl⟩ := z.exists_rep
-    change normOut w (p.val (M.prod r.lay) (tmul (∑ i, U i) r.val)) ≤
-      ∑ i, normOut w (p.val (M.prod r.lay) (tmul (U i) r.val))
-    rw [← normOut_soft hw, he.le_iff_le, show tmul (∑ i, U i) r.val = ∑ i, tmul (U i) r.val
-      by ext; simp [Finset.sum_mul]]
+    change normOut w (p.val (M.prod r.lay) (tmul (∑ i, U i) r.val))
+      ≤ ∑ i, normOut w (p.val (M.prod r.lay) (tmul (U i) r.val))
+    rw [← normOut_soft hw, he.le_iff_le,
+      show tmul (∑ i, U i) r.val = ∑ i, tmul (U i) r.val by ext; simp [Finset.sum_mul]]
     exact hp.soft _ _
   · apply he.injective
     rw [normOut_zero, e]
@@ -116,8 +126,8 @@ theorem Shape.exists_minor (hp : Shape p w) (L : Layout E X) (T : X → K) :
     rw [normOut_add, e, e, e, ← map_mul]
     rfl
   · intro X Y _ _ M N U V a b h
-    rw [← he.le_iff_le, normOut_add, normOut_add, e, e,
-      mul_comm _ (normOut w a), mul_comm _ (normOut w b)]
+    rw [← he.le_iff_le, normOut_add, normOut_add, e, e, mul_comm _ (normOut w a),
+      mul_comm _ (normOut w b)]
     apply hc.coeff_le
     intro z
     obtain ⟨r, rfl⟩ := z.exists_rep

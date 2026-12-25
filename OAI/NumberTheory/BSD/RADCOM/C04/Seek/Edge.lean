@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Deck
 public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
 import OAI.NumberTheory.HeckeWeil.AR.Sun
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.OrdersProof
 
 /-!
 # Edge budgets: excess from sending prices
@@ -30,7 +32,6 @@ def excess (s : Play E g) (M : ℝ) (V U : s.B.L) :=
   s.bill M V + s.bill M U - s.bill M (V ⊓ U) - s.bill M (V ⊔ U)
 
 variable {V U : s.B.L} {M : ℝ}
-
 
 section
 variable [AngleAPI.{1,0}]
@@ -192,7 +193,9 @@ private lemma local_defect (ha : 0 < α) (c : Close s.A i b f α (s.q ^ 3))
     exact (solar s i).gap_le ..
   rw [(s.B.isSpec i).defect_gap _ _ (mul_nonneg pos.le dt), norm, norm]
   have near : gap (D (profile s l r b)) (D (profile s l r f)) ≤ s.q ^ 3 * (α*s.Λ) :=
-    (h.local_close l r ha c).trans (by pmoney h only [ha])
+    (h.local_close l r ha c).trans (by
+      have a : 1 ≤ s.Λ := by lcash only [h.lam_lo,h.T_huge] unfold [Play.Λ]
+      lcash only [a, h.qp, ha])
   have total := (gap_triangle ..).trans (add_le_add
     (bound (profile_ind l r V) (h.profile_map l r b))
     ((gap_triangle ..).trans (add_le_add near
@@ -327,7 +330,7 @@ private lemma floor {a} (ha : a ∈ s.pool r.deck) {V}
     len V ≤ s.bill M V + s.q * N s.n ^ (-0.28:ℝ) := by
   have sa := good.isSmall ha
   let U := s.hcut y (slack s.n)
-  have sm : slack s.n ≤ 1 := by pmoney h only
+  have sm : slack s.n ≤ 1 := by lcash only [h.huge, h.g_le, h.N_lo] unfold [slack, Window]
   obtain ⟨u,c⟩ := h.cheap_hcut e.pos e.aux (slack s.n)
   have meet : len (V ⊓ U) ≤ s.q / N s.n ^ 3 :=
     (len_mono (inf_le_inf le le_rfl)).trans
@@ -344,18 +347,27 @@ private lemma floor {a} (ha : a ∈ s.pool r.deck) {V}
       slack s.n * (2-slack s.n) * gap V U + len (V ⊓ U) +
         (1-slack s.n) * (δ + s.q^3) + s.q^3 ≤ s.q * N s.n ^ (-0.28:ℝ) := by
     unfold δ
-    pmoney h only [size,meet]
+    have a : s.q^3 ≤ s.q / N s.n := by lcash only [h.qp, h.q_hi, h.T_lo, h.N_huge]
+    apply add_le_halves
+    · apply add_le_halves
+      · apply add_le_halves
+        · lcash only [size, h.qp, h.N_huge] unfold [slack]
+        · lcash only [meet, h.qp, h.N_huge]
+      · rw [mul_add]
+        apply add_le_halves <;> lcash only [a, h.qp, h.N_huge] unfold [slack]
+    · lcash only [a, h.qp, h.N_huge]
   rw [excess] at pay
   linear_combination pay + a1 + a2 + c + loss - gap_eq V U
 
-private lemma attach [Bins] {V} (v : s.Light V) :
+private lemma attach {V} (v : s.Light V) :
     s.Light (s.peak r.deck z ⊔ V) ∧
       s.bill M (s.peak r.deck z ⊔ V) ≤
         s.bill M V + gap (s.peak r.deck z) V + s.weight r.todo * N s.n ^ (-0.27:ℝ) := by
   let δ := s.q * N s.n ^ (-0.28:ℝ) + s.q * N s.n ^ (-0.29:ℝ)
   have loss : (s.pool r.deck).card * δ ≤ s.weight r.todo * N s.n ^ (-0.27:ℝ) := by
     unfold δ
-    pmoney h only [h.volume_bound good.toUsable,h.wp r.todo]
+    rw [mul_add,← mul_assoc,← mul_assoc]
+    apply add_le_halves <;> lcash only [h.volume_bound good.toUsable, h.wp r.todo, h.N_huge]
   rw [gap_eq_sup]
   refine (batch (s.hit z) (s.pool r.deck) (fun U => s.bill M U - len U) δ v ?_).imp
     id (fun c => ?_)
@@ -370,7 +382,7 @@ private lemma attach [Bins] {V} (v : s.Light V) :
   · unfold peak
     linear_combination c + loss
 
-lemma upper [Bins] [Orders] (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
+lemma upper (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
     s.Light (s.peak r.deck z ⊔ s.hcut p.test u) ∧
       s.bill M (s.peak r.deck z ⊔ s.hcut p.test u) ≤
         β⁻¹ * (∫ t in u..u+β, gap (s.peak r.deck z) (s.hcut r.test t)) +
@@ -386,14 +398,19 @@ lemma upper [Bins] [Orders] (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
     sup_inf_self, gap_inf] at add
   have bp' : 0 < β := (one_div_pos.mpr h.np).trans_le bp
   have lr : u ≤ u+β := le_add_of_nonneg_right bp'.le
-  have o := Orders.hits s h good.toUsable hz
+  have o := h.hitOrders good.toUsable hz
   have pay := h.excess_level e.carry e.pos (inv_nonneg.mpr bp'.le) v l lr
     (fun b hb => (gap_integral_compare Y (s.H r.test) (s.H b) lr).trans
       (add_le_add le_rfl (o.order _ _ (h.unit_cap good.cap)
         (h.unit_cap hb.1) good.split hb.2)))
   have loss : s.q^3 + s.weight r.todo * N s.n ^ (-0.27:ℝ) +
       β⁻¹ * (s.weight r.todo / N s.n + s.q^3) ≤ s.weight r.todo * N s.n ^ (-0.26:ℝ) := by
-    pmoney h only [bp,h.q_le r.todo]
+    have a : s.q^3 ≤ s.weight r.todo / N s.n := by
+      lcash only [h.qp, h.q_hi, h.q_le r.todo, h.T_lo, h.N_huge]
+    apply add_le_halves
+    · apply add_le_halves <;> lcash only [a, h.wp r.todo, h.N_huge]
+    · rw [mul_add]
+      apply add_le_halves <;> lcash only [a, bp, h.n_pow, h.huge, h.wp r.todo]
   rw [excess, add_sub_cancel_left, mul_sub, mul_sub, inv_mul_cancel_left₀ bp'.ne'] at pay
   linear_combination add + c + pay + loss
 
@@ -417,13 +434,15 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   let hi := s.σ * tz g s.n (z + d) / s.Λ
   let V := s.hit (z+d) a
   obtain ⟨v,c⟩ : s.Light V ∧ s.bill M V ≤ s.q^3 := h.cheap_cut e.pos (e.old a ha) _
-  have dt : 0 ≤ d - 1 / s.n := by pmoney h only [span]
+  have dt : 0 ≤ d - 1 / s.n := by lcash only [span.1, h.huge]
   have eq : hi-lo = s.σ * ((d - 1 / s.n) / T g s.n) / s.Λ := by
     unfold hi lo tz
     ring
-  have lr : lo ≤ hi := by rw [← sub_nonneg,eq]; pmoney h only [dt]
+  have lr : lo ≤ hi := by
+    rw [← sub_nonneg, eq]
+    exact div_nonneg (mul_nonneg h.σp.le (div_nonneg dt h.Tp.le)) h.Λp.le
   let fee := (1 - 4 / s.n) * Find.v s.n s.j i
-  have nn : 0 ≤ fee := by unfold fee; pmoney h only
+  have nn : 0 ≤ fee := mul_nonneg (by lcash only [h.huge]) (h.vp i).le
   have pay : fee * ((hi-lo)*(gap V U - s.q / N s.n ^ 3) - s.q^3) ≤ s.excess M V U := by
     apply h.excess_pay (e.cover a ha) e.pos nn v l lr
     intro b hb
@@ -457,12 +476,18 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   have target : discount s.n * d ≤ rate := by
     rw [eqr, discount]
     have cost : 4 / s.n * d + (1 - 4 / s.n) * (1 / s.n) ≤ d / Real.sqrt s.n := by
-      pmoney h only [span]
+      apply add_le_halves <;> lcash only [span.1, h.huge]
     linear_combination cost
   have loss : rate * (s.q / N s.n ^ 3) +
       K s.n s.j i * (1 + fee) * s.q^3 ≤ s.q / N s.n ^ 2 := by
     rw [eqr]; unfold fee
-    pmoney h only [span]
+    have a : (1 - 4 / (s.n:ℝ)) * (d - 1 / s.n) ≤ s.n := by
+      lcash only [dt, span.2.trans (growth h.huge).2, h.huge]
+    have b : 1 + (1 - 4 / (s.n:ℝ)) * Find.v s.n s.j i ≤ 2 := by
+      lcash only [h.v_le_one i, h.vp i]
+    apply add_le_halves
+    · lcash only [a, h.qp, h.n_pow, h.huge]
+    · lcash only [b, h.K_hi i, h.Kp i, h.qp, h.q_hi, h.T_lo, h.N_huge]
   refine ⟨v,?_⟩
   have k := h.Kp i
   rw [excess] at pay
@@ -471,14 +496,14 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   linear_combination K s.n s.j i * (pay + c + nz) + loss +
     (mul_le_mul_of_nonneg_right target (gap_nonneg V U))
 
-lemma raise_peak [Bins] (ok : s.Sound p) {U} (l : s.Light U)
+lemma raise_peak (ok : s.Sound p) {U} (l : s.Light U)
     (incl : s.peak r.deck z ≤ U) :
     s.Light (s.peak p.deck (z+d) ⊔ U) ∧
       discount s.n * d * gap (s.peak p.deck (z+d)) U +
         K s.n s.j i * s.bill M (s.peak p.deck (z+d) ⊔ U) ≤
       K s.n s.j i * s.bill M U + s.weight p.todo / N s.n := by
   have cost : (s.pool p.deck).card * (s.q / N s.n ^ 2) ≤ s.weight p.todo / N s.n := by
-    pmoney h only [h.volume_bound ok.toUsable,h.wp p.todo]
+    lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.volume_bound ok.toUsable, h.wp p.todo]
   rw [gap_eq_sup]
   refine (batch (s.hit (z+d)) (s.pool p.deck)
     (fun W => discount s.n * d * len W + K s.n s.j i * s.bill M W)

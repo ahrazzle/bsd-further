@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Calibration
@@ -18,10 +19,9 @@ open Real Fare
 variable (r : Plan)
 
 /-- Price upper bound for the main tests (plus a small unit charge). -/
-def peak (k : ℕ) (s : ℝ) : ℝ :=
-  8 * r.u k * exp (-s / (4*r.u k))
+def peak (k : ℕ) (s : ℝ) : ℝ := 8 * r.u k * exp (-s / (4 * r.u k))
 
-def charge (t : ℝ) : ℝ := r.h * ((r.D : ℝ)^2 * exp (t / r.h))
+def charge (t : ℝ) : ℝ := r.h * ((r.D : ℝ) ^ 2 * exp (t / r.h))
 
 private lemma small_charge {q t : ℝ} (hq : -1 ≤ q)
     (ht : t ≤ -r.M - q ∨ (r.M ≤ q ∧ t ≤ -q)) :
@@ -55,8 +55,7 @@ lemma late {q : ℝ} (hq : r.M ≤ q) :
 
 /-- The estimate at all breadth parameters, for price x at trajectory step q. -/
 def Bound (k : ℕ) (s q x : ℝ) : Prop :=
-  ∀ J : ℝ, 0 < J →
-    x ≤ 2 * burst r.h (log k) J ((s + q)/2) + r.charge (-r.M - q)
+  ∀ J : ℝ, 0 < J → x ≤ 2 * burst r.h (log k) J ((s + q) / 2) + r.charge (-r.M - q)
 
 private lemma charge_le {q : ℝ} (hq : -1 ≤ q) :
     charge r (-r.M - q) ≤ r.ρ := by

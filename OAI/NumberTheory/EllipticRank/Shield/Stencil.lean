@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Lane
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.EllipticRank.Shield.Rank
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 /-- Common observation pattern. A staircase-clock tells which bucket
 to use at each lane index, and there's a depth to use at each bucket.

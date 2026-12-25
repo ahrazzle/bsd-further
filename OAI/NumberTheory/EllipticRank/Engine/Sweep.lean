@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Splice
 public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.HX.Obs
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX IPred Classical
 

@@ -12,8 +12,9 @@ open Filter Topology
 
 open Amp MeasureTheory
 
-variable {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
-  [T2Space H] [LocallyCompactSpace H] [MeasurableSpace H] [BorelSpace H]
+variable
+  {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H] [T2Space H]
+  [LocallyCompactSpace H] [MeasurableSpace H] [BorelSpace H]
 
 private lemma amp_norm_mass [SecondCountableTopology H] {A : Amp H} {s}
     (a : A.Smooth) (w : A.Within s) (h : A.mass ≠ 0) :
@@ -53,7 +54,6 @@ variable {ι : Type} {X : ι → Type} [∀ i, Group (X i)] [∀ i, TopologicalS
 variable (b : Bank G X) {s t : Set ι}
 variable [T2Space G]
 
-
 lemma zone_closed (s) : IsClosed (b.zone s : Set G) := by
   have : (b.zone s : Set G) = {x | b.clip s x = x} :=
     Set.ext fun x => ⟨b.clip_of_mem,fun (e : _ = _) => e ▸ b.clip_mem s x⟩
@@ -66,8 +66,9 @@ lemma localZoneLCS [LocallyCompactSpace G] (s) :
 
 end Bank
 
-private local instance ampSubSecond {G : Type} [Group G] [TopologicalSpace G]
-    [SecondCountableTopology G] (S : Subgroup G) : SecondCountableTopology S :=
+private local instance ampSubSecond
+    {G : Type} [Group G] [TopologicalSpace G] [SecondCountableTopology G] (S : Subgroup G)
+    : SecondCountableTopology S :=
   inferInstanceAs (SecondCountableTopology (S : Set G))
 
 attribute [scoped instance] Bank.localZoneLCS
@@ -77,11 +78,10 @@ variable {G : Type} [Group G] [TopologicalSpace G]
 variable {ι : Type} {X : ι → Type} [∀ i, Group (X i)] [∀ i, TopologicalSpace (X i)]
 variable (b : Bank G X) {s t : Set ι}
 
-set_option linter.unusedSectionVars false
-
 variable [T2Space G]
-variable [IsTopologicalGroup G] [LocallyCompactSpace G]
-  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
+variable
+  [IsTopologicalGroup G] [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G]
+  [BorelSpace G]
 
 /-- A smooth Amp on the zone, pushed to the ambient group. -/
 def Texture (s : Set ι) (A : Amp G) :=

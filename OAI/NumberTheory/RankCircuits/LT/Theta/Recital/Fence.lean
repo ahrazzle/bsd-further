@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Product
 import Mathlib.Algebra.Module.ZLattice.Summable
@@ -13,7 +14,6 @@ open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Nat.Primes}
 
-
 structure Fence where
   rail : Nat.Primes → ℝ
   nonneg (p : Nat.Primes) : 0 ≤ rail p
@@ -25,13 +25,17 @@ def pen (b : Fence) (x : Ade L) : Prop := ∀ p, ‖x (some p)‖ ≤ b.rail p
 
 variable (a b : Fence)
 
-def join : Fence :=
-  ⟨fun p => max (a.rail p) (b.rail p), fun p => (a.nonneg p).trans (le_max_left ..),
-    (a.late.and b.late).mono fun _ h => by rw [h.1,h.2,max_self]⟩
+def join : Fence := ⟨
+  fun p => max (a.rail p) (b.rail p),
+  fun p => (a.nonneg p).trans (le_max_left ..),
+  (a.late.and b.late).mono fun _ h => by rw [h.1, h.2, max_self]
+⟩
 
-def prod : Fence :=
-  ⟨fun p => a.rail p * b.rail p, fun p => mul_nonneg (a.nonneg p) (b.nonneg p),
-    (a.late.and b.late).mono fun _ h => by rw [h.1,h.2,mul_one]⟩
+def prod : Fence := ⟨
+  fun p => a.rail p * b.rail p,
+  fun p => mul_nonneg (a.nonneg p) (b.nonneg p),
+  (a.late.and b.late).mono fun _ h => by rw [h.1, h.2, mul_one]
+⟩
 
 lemma pen_sub {x y : Ade L} (hx : a.pen x) (hy : b.pen y) : (a.join b).pen (x-y) := by
   intro p

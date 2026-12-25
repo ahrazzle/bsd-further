@@ -16,14 +16,12 @@ open CongruenceSubgroup UpperHalfPlane
 def Score (f : ℍ → ℂ) (a : ℕ → ℂ) : Prop :=
   ∀ z : ℍ, HasSum (fun n ↦ a n * (Function.Periodic.qParam 1 z) ^ n) (f z)
 
-def Records (N : ℕ) (a : ℕ → ℂ) : Prop :=
-  ∃ f : ModularForm Γ(N) 2, Score f a
+def Records (N : ℕ) (a : ℕ → ℂ) : Prop := ∃ f : ModularForm Γ(N) 2, Score f a
 
 namespace Atlas
 
 /-- Some-level modularity of some cutoff. -/
-def WeakMod (A : Atlas) : Prop :=
-  ∃ B N : ℕ, 0 < N ∧ Records N (fun n => A.cut B n)
+def WeakMod (A : Atlas) : Prop := ∃ B N : ℕ, 0 < N ∧ Records N (fun n => A.cut B n)
 
 open OAI.NumberTheory.Transcendence.MixedTate.Modular (fricke)
 
@@ -31,9 +29,11 @@ open OAI.NumberTheory.Transcendence.MixedTate.Modular (fricke)
 structure StrongAt (A : Atlas) (N : ℕ) : Prop where
   pos : 0 < N
   good (q) : A.good q ↔ N.factorization q.val = 0
-  bad (q) : ¬A.good q → (A.trace q ≠ 0 ↔ N.factorization q.val = 1)
-  cusp : ∃ f : CuspForm (Gamma0 N) 2, Score f (fun n => A.coeff n) ∧
-    (fricke N f = f ∨ fricke N f = -(f : ℍ → ℂ))
+  bad (q) : ¬ A.good q → (A.trace q ≠ 0 ↔ N.factorization q.val = 1)
+  /-- The root number `w` is the negative of the Fricke eigenvalue in weight two. -/
+  cusp
+    : ∃ f : CuspForm (Gamma0 N) 2,
+      Score f (fun n => A.coeff n) ∧ ∃ w : ℂ, w ^ 2 = 1 ∧ fricke N f = -w • (f : ℍ → ℂ)
 
 def Strong (A : Atlas) : Prop := ∃ N, A.StrongAt N
 

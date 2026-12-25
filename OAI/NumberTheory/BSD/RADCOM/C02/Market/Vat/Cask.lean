@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Frost
 public import OAI.NumberTheory.RankCircuits.Aero.Raw
@@ -24,8 +25,7 @@ variable (d : Aero.Inner K L)
 variable (i : d.State D.S)
 
 def extras : XCfg D.S K α →+ Ledger (d.market i) α where
-  toFun x := (x.tokens.map fun z =>
-    (castNA d i).token z.script z.read z.center z.size).sum
+  toFun x := (x.tokens.map fun z => (castNA d i).token z.script z.read z.center z.size).sum
   map_zero' := by simp
   map_add' := by intros; simp
 
@@ -176,8 +176,7 @@ lemma cost_upper (hx : x.Good) :
   exact add_le_add gi le_rfl
 
 /-- Limiting NA value. -/
-def price (x : XCfg D.S K α) : ℝ :=
-  (r.u.map fun i => cost (rawX d i x)).lim.toReal
+def price (x : XCfg D.S K α) : ℝ := (r.u.map fun i => cost (rawX d i x)).lim.toReal
 
 lemma tendsto (hx : x.Valid) :
     Tendsto (fun i => cost (rawX d i x)) r.f (𝓝 (r.price x : EReal)) := by

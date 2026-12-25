@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Slide
@@ -58,14 +59,14 @@ private lemma pull_shear {X : Space KB} (x : X ⟶ surf) (y : X ⟶ M)
     Line.pull_zsmul, ← Line.pull_comp, e'] at w
   exact ⟨_, w, ef.map (RingHom.mapMatrix p.comap.toRingHom)⟩
 
-theorem slides_row {U : Bundle surf κ} {R : BMat} (h : Shear R U) :
-    Slides (U.pull (aff 0 (rowProj ε)ᵀ)) B R.det
+theorem slides_row {U : Bundle surf κ} {R : BMat} (h : Shear R U)
+    : Slides (U.pull (aff 0 (rowProj ε)ᵀ)) B R.det
       ((-(R.det * qval R.adjugate B.w)) • FreeAbelianGroup.of (Channel.ofInt ε)) := by
-  obtain ⟨F,hF⟩ := pull_shear (B.subst ≫ aff 0 (rowProj ε)ᵀ)
-    (markG (Channel.ofInt ε) (fun i => axis (i,0))) h B.w
+  obtain ⟨F, hF⟩ :=
+    pull_shear (B.subst ≫ aff 0 (rowProj ε)ᵀ) (markG (Channel.ofInt ε) (fun i => axis (i, 0))) h B.w
   refine ⟨F, fun n => ?_⟩
-  rw [← bundle_pull_comp, ← bundle_pull_comp, project_slide, map_zsmul, axisLine_of,
-    neg_smul, smul_neg, smul_smul, ← mul_assoc, ← sub_eq_add_neg]
+  rw [← bundle_pull_comp, ← bundle_pull_comp, project_slide, map_zsmul, axisLine_of, neg_smul,
+    smul_neg, smul_smul, ← mul_assoc, ← sub_eq_add_neg]
   exact hF n
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

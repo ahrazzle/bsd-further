@@ -116,9 +116,9 @@ theorem gradient (p : 0 < t)
       (j.eq (((HasSt.ofReal g t).pow 2).mul (.ofNat _))).mp rfl
     have w := evi_of_equal (X := X) (Z := Z) (g.ofReal t • L) (by
       rw [Loss.smul_apply,max_eq_left p.le]
-      trop +ring only [u.mul_left_nonneg p.le (by trop),b,e]) F f
+      trop only [u.mul_left_nonneg p.le (by trop),b,e]) F f
     rw [Loss.smul_apply,max_eq_left p.le,F.d_comm Z] at w
-    trop +ring only [w,e]
+    trop only [w,e]
   · refine (longer q i j k F f).trans ?_
     shadow_part g.R at p
     apply AlmostLE.mul_left_nonneg _ p.le (by trop)

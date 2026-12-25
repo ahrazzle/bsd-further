@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.ANG.Perm
 public import OAI.NumberTheory.EllipticRank.LEX.Deploy
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -24,11 +23,9 @@ namespace Ping
 
 variable {f : A.Wire → E.Ω → ZMod 2}
 
-def cap (E : Studio ι) (A : Problem ι) :=
-  ∑ᶠ i, (A.color i).mass * Real.log 2 * (E.D / E.Z)
+def cap (E : Studio ι) (A : Problem ι) := ∑ᶠ i, (A.color i).mass * Real.log 2 * (E.D / E.Z)
 
-def posts (E : Studio ι) (A : Problem ι) (i : A.Wire) :=
-  sectorStation E.C E.a (A.color i) (ZMod 2)
+def posts (E : Studio ι) (A : Problem ι) (i : A.Wire) := sectorStation E.C E.a (A.color i) (ZMod 2)
 
 lemma rate (E : Studio ι) (i : A.Wire) :
     E.lex.rate (posts E A i) =
@@ -81,8 +78,7 @@ lemma base (d : ℝ) : (start P.roots).p (tap P.sym d) = d * cap E A := by
   refine ((P.good d).cold.q_congr (P.from_roots d) (P.to_roots d)).trans ?_
   simpa [P.sum_rate,rate,cap,finsum_eq_sum_of_fintype] using price_roots P.roots d none
 
-def high (d ρ : ℝ) : Exact E.Ω :=
-  tap P.sym d + tap (gate (crew P)) (d + ρ)
+def high (d ρ : ℝ) : Exact E.Ω := tap P.sym d + tap (gate (crew P)) (d + ρ)
 
 lemma high_good (d ρ : ℝ) : (start P.roots).Good (high P d ρ) :=
   (P.good d).tap (gate_live P _ _) _

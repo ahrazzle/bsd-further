@@ -44,13 +44,6 @@ lemma P (p : Pens ι W.G.Cut) (t : ℝ) :
         (W.D s.host).pObj p t (W.η.slice s).lo :=
   h.sliced.P h.host.good.feasible p t
 
-lemma P_pull (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D s.obj).P p t =
-      ((W.D s.host).restrict
-        (· ∈ Icc (W.η.slice s).lo (W.η.slice s).hi)).P (p.map (W.η.slice s).pull) t -
-        (W.D s.host).score (-t) (W.η.slice s).lo :=
-  h.sliced.P_pull h.host.good.feasible p t
-
 lemma pull_hi (t : ℝ) :
     (W.η.slice s).pull ((W.D s.obj).hi t) =
       ((W.D s.host).restrict

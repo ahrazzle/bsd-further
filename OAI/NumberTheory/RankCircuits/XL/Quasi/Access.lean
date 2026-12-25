@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Promote
@@ -12,8 +13,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
-open PowerSeries OAI.NumberTheory.Transcendence.Exponential.ME CongruenceSubgroup _root_.OAI.NumberTheory.RankCircuits.XL.Quasi.Frame EisensteinSeries
+open PowerSeries OAI.NumberTheory.Transcendence.Exponential.ME CongruenceSubgroup
+  _root_.OAI.NumberTheory.RankCircuits.XL.Quasi.Frame EisensteinSeries
 
 lemma Growth.moderate {x : ZSer} {d : ℕ} (hx : Growth x d) :
     ∃ f, Shows 1 (castS x) f ∧ Moderate f := by
@@ -104,17 +105,17 @@ lemma Gauge.consume (g : Gauge) (x : ZSer) (d N C : ℕ) (h : 2 ≤ d)
   · rw [mem_ball,Pi.sub_apply,Finset.sum_apply]
     exact e (g.u i) (by unfold u; omega) (by simp [u, Nat.ModEq]) n
 
-theorem relation {p : Nat.Primes} {v : AbsoluteValue ℂ ℝ} {B : ℕ} {a : ℕ → ℤ}
-    (hv : IsNonarchimedean v)
-    (hp : v p.val = (p.val:ℝ)⁻¹)
-    (h : RoughHecke B a) (ha : Approx p v a) :
-    ∃ (w : ℕ) (t : Pack), t.Homog 2 w ∧ t.Irred (mk a) := by
-  obtain ⟨d,hd⟩ := h.grows
-  obtain ⟨L,hL,N,D,C,hN,hD,approx⟩ := ha
-  let g : Gauge := ⟨v,p,hv,hp,N*L,D,L,C+1,mul_pos hN (Nat.pos_of_ne_zero hL),hD,hL,by omega⟩
+theorem relation
+    {p : Nat.Primes} {v : AbsoluteValue ℂ ℝ} {B : ℕ} {a : ℕ → ℤ} (hv : IsNonarchimedean v)
+    (hp : v p.val = (p.val : ℝ)⁻¹) (h : RoughHecke B a) (ha : Approx p v a)
+    : ∃ (w : ℕ) (t : Pack), t.Homog 2 w ∧ t.Irred (mk a) := by
+  obtain ⟨d, hd⟩ := h.grows
+  obtain ⟨L, hL, N, D, C, hN, hD, approx⟩ := ha
+  let g : Gauge :=
+    ⟨v, p, hv, hp, N * L, D, L, C + 1, mul_pos hN (Nat.pos_of_ne_zero hL), hD, hL, by omega⟩
   refine Gauge.capacity (g.anchor (dvd_mul_left L N))
-    (g.consume (mk a) (d+2) N C (by omega) (hd.mono (by omega))
-      (dvd_mul_right N L) (Nat.le_succ C) ?_)
+    (g.consume (mk a) (d + 2) N C (by omega) (hd.mono (by omega)) (dvd_mul_right N L)
+      (Nat.le_succ C) ?_)
   rw [castS_mk]
   exact approx
 

@@ -16,11 +16,11 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet OAI.NumberTheory.ShaFiniteness LitMult
 
 namespace Market
 
-def δ : ℚ := 1 / 10^130
+def δ : ℚ := 1 / 10 ^ 130
 
 lemma δ_pos : 0 < δ := by unfold δ; positivity
 
-def β : ℝ := 1 / 10^40
+def β : ℝ := 1 / 10 ^ 40
 
 lemma β_pos : 0 < β := by unfold β; positivity
 
@@ -47,7 +47,7 @@ variable {M : Mix T W a} (S : Market M)
 lemma b_pos : 0 < S.b := S.entry.pos
 
 /-- Uniform mesh bound. -/
-def η : ℝ := returnPrecision * min 1 (S.b:ℝ)
+def η : ℝ := returnPrecision * min 1 (S.b : ℝ)
 lemma η_pos : 0 < S.η :=
   mul_pos returnPrecision_pos (lt_min zero_lt_one (by exact_mod_cast S.b_pos))
 
@@ -71,16 +71,16 @@ variable [W.Zonal]
 /-- Mesh scoring properties used later. -/
 structure Mesh (w : ℚ) (z : (S.xob p w).Flag) : Prop where
   rf : W.RFlag (S.aob p w) z
-  cap : InCap 0 (S.R*w) z
-  price : len z ≤ S.R * (w:ℝ)^2 / 2
-  cell {t : ℝ} : 0 < t → t ≤ S.R*w →
-    ∃ i : ℚ, 0 ≤ i ∧ i ≤ w ∧
-      t ≤ S.R*i ∧ S.R*i ≤ t + S.R * min S.η (returnPrecision * w) ∧
-      z.atCut t = S.cup p w i
+  cap : InCap 0 (S.R * w) z
+  price : len z ≤ S.R * (w : ℝ) ^ 2 / 2
+  cell {t : ℝ}
+    : 0 < t → t ≤ S.R * w
+      → ∃ i : ℚ,
+        0 ≤ i ∧ i ≤ w ∧ t ≤ S.R * i ∧ S.R * i ≤ t + S.R * min S.η (returnPrecision * w)
+          ∧ z.atCut t = S.cup p w i
 
 /-- The price flag. -/
-def grid (w : ℚ) : (S.xob p w).Flag :=
-  Classical.epsilon (S.Mesh p w)
+def grid (w : ℚ) : (S.xob p w).Flag := Classical.epsilon (S.Mesh p w)
 
 variable [PacketAPI] [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
 
@@ -202,8 +202,7 @@ lemma cell_test (hw : 0 < w) (ht : 0 < t) :
     (mul_le_mul_of_nonneg_left (min_le_left ..) S.pos.le) _),e⟩
 
 /-- Two-score flag charging h off depth-i packet. -/
-def binary (w : ℚ) (h i : ℝ) : (S.xob p w).Flag :=
-  dil h (indic ⟨S.cup p w i, M.packet_le ..⟩)
+def binary (w : ℚ) (h i : ℝ) : (S.xob p w).Flag := dil h (indic ⟨S.cup p w i, M.packet_le ..⟩)
 
 variable {h i : ℝ}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Cell
 
@@ -15,7 +16,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones
 
 /-- Grid data. -/
-@[ext] structure Grid (L : Type*) where
+@[ext]
+structure Grid (L : Type*) where
   lo : L
   hi : L
   box : Box → L
@@ -38,8 +40,7 @@ structure Uniform (g : Grid L) (B : Box) (r : L → ℝ) (m : ℝ) : Prop where
   mass ⦃A : Box⦄ : A ≤ B → r g.hi - r (g.box A) = m * A.mass
 
 /-- Restrict a family to a cell. In applications `g.box A ≤ x A ≤ g.hi`. -/
-def onCell (g : Grid L) (x : Box → L) (c : Cell) : L :=
-  g.box c.floor ⊓ x c.box
+def onCell (g : Grid L) (x : Box → L) (c : Cell) : L := g.box c.floor ⊓ x c.box
 
 /-- Cell colength. -/
 def amount (g : Grid L) (r : L → ℝ) (x : Box → L) (c : Cell) : ℝ :=
@@ -51,8 +52,7 @@ structure Nested (g : Grid L) (B : Box) (x : Box → L) : Prop where
   anti ⦃A A' : Box⦄ : A ≤ A' → A' ≤ B → x A' ≤ x A
 
 /-- Splits exactly across bands. -/
-def BandExact (B : Box) (x : Box → L) : Prop :=
-  ∀ ⦃A l r : Box⦄, A ≤ B → A.Bin l r → x l ⊓ x r = x A
+def BandExact (B : Box) (x : Box → L) : Prop := ∀ ⦃A l r : Box⦄, A ≤ B → A.Bin l r → x l ⊓ x r = x A
 
 end Grid
 

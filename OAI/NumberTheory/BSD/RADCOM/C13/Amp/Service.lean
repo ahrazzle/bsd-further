@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.C13.AmpDefs
@@ -99,10 +100,10 @@ lemma large : 200 * A < ν * C * (ε d : ℝ)^2 := by
       (((div_le_iff₀ p.hν).mp p.lower).trans_eq (mul_comm ..)) (sq_nonneg _)
 
 -- Widths and comparison parameters along the iteration
-def a (_p : Base d C A ν) (n : ℕ) : ℚ := 2^n*C + (3/2)^n*C*ε d
-def w (_p : Base d C A ν) (n : ℕ) : ℚ := A + (2/3)^n*A*ε d
-def b (_p : Base d C A ν) (n : ℕ) : ℚ := (3/2)^n*C*ε d / 2
-def δ (_p : Base d C A ν) (n : ℕ) : ℚ := (2/3)^n*A*ε d / 18
+def a (_p : Base d C A ν) (n : ℕ) : ℚ := 2 ^ n * C + (3 / 2) ^ n * C * ε d
+def w (_p : Base d C A ν) (n : ℕ) : ℚ := A + (2 / 3) ^ n * A * ε d
+def b (_p : Base d C A ν) (n : ℕ) : ℚ := (3 / 2) ^ n * C * ε d / 2
+def δ (_p : Base d C A ν) (n : ℕ) : ℚ := (2 / 3) ^ n * A * ε d / 18
 
 variable (n : ℕ)
 
@@ -180,8 +181,7 @@ section
 
 variable {T : Tower} [T.Laws] {W : Coh} [W.Metric] [W.Strict]
 variable {M : Marks d} {B : Pen T W.C} {N : HMat ℕ → W.G.Cut} {ta tw : ℚ} {ρ : ℝ}
-variable (h : Context M B ta tw ν ρ N)
-  (ht : (ta : ℝ) ≤ 2*A/ν) (hu : tw < A)
+variable (h : Context M B ta tw ν ρ N) (ht : (ta : ℝ) ≤ 2 * A / ν) (hu : tw < A)
 include h ht hu
 
 lemma iterate : B.qdeg N (M.tail (p.a n) (p.w n)) ≤
@@ -245,7 +245,7 @@ end Base
 
 public theorem provide [Pen.Steps] : Service where
   exists_choice hd hν hA hv := by
-    obtain ⟨C,n,rfl,p⟩ := start hd hA hν hv
+    obtain ⟨C, n, rfl, p⟩ := start hd hA hν hv
     exact ⟨_, _, p.choice n⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Amp

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Register
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Valuation
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -14,10 +13,12 @@ namespace Reg
 
 open Real Finset OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData Filter
 
-variable {K : Type} [Field K] [CharZero K]
-  (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v) (k : ℝ) (hk : 0 ≤ k)
+variable
+  {K : Type} [Field K] [CharZero K]
+  (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v)
+  (k : ℝ) (hk : 0 ≤ k)
 
-private def charge (n : ℕ) := - k * log (v (n : K))
+private def charge (n : ℕ) := -k * log (v (n : K))
 
 private lemma charge_mul {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     charge v k (m*n) = charge v k m + charge v k n := by

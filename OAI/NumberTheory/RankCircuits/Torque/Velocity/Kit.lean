@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -19,8 +20,7 @@ lemma UnitSeg.compl {t} (h : UnitSeg t) : UnitSeg (1-t) :=
 lemma half : UnitSeg (1/2) := by constructor <;> norm_num
 
 /-- Fold along the equator: sup at positive parameter, inf at negative. -/
-def fold {P} [Lattice P] (s : ℝ) (x y : P) : P :=
-  if s < 0 then x ⊓ y else x ⊔ y
+def fold {P} [Lattice P] (s : ℝ) (x y : P) : P := if s < 0 then x ⊓ y else x ⊔ y
 @[simp] lemma fold_self {P} [Lattice P] (s : ℝ) (x : P) :
     fold s x x = x := by simp [fold]
 
@@ -37,31 +37,25 @@ class Kit (P : Type*) [Lattice P] [Zero P] where
   D_nn (x y : P) : 0 ≤ D x y
   D_zero {x y : P} : D x y = 0 ↔ x = y
   D_sym (x y : P) : D x y = D y x
-  cat (x y z : P) {t} : UnitSeg t →
-    D (seg x y t) z ≤ (1-t) * D x z + t * D y z - t*(1-t) * D x y
-  D_seg (x y : P) {s t} : UnitSeg s → UnitSeg t →
-    D (seg x y s) (seg x y t) = (s-t)^2 * D x y
-  seg_mono {x y u v : P} {t} : UnitSeg t → x ≤ u → y ≤ v → seg x y t ≤ seg u v t
+  cat (x y z : P) {t}
+    : UnitSeg t → D (seg x y t) z ≤ (1 - t) * D x z + t * D y z - t * (1 - t) * D x y
+  D_seg (x y : P) {s t} : UnitSeg s → UnitSeg t → D (seg x y s) (seg x y t) = (s - t) ^ 2 * D x y
   sorting (x y u v : P) : D (x ⊓ y) (u ⊓ v) + D (x ⊔ y) (u ⊔ v) ≤ D x u + D y v
   D_top (x y : P) : D x (x ⊔ y) + D (x ⊔ y) y = D x y
   D_bot (x y : P) : D x (x ⊓ y) + D (x ⊓ y) y = D x y
   D_sort (x y : P) : D (x ⊓ y) (x ⊔ y) = D x y
-  fold_seg (x y : P) {t} : UnitSeg t →
-    fold (t-1/2) (seg x y t) (seg x y (1-t)) = seg (x ⊓ y) (x ⊔ y) t
-  D_shift (x y : P) (c : ℝ) :
-    D (shift x c) y = D x y + 2*c*(tr x - tr y) + c^2
+  D_shift (x y : P) (c : ℝ) : D (shift x c) y = D x y + 2 * c * (tr x - tr y) + c ^ 2
   tr_shift (x : P) (c : ℝ) : tr (shift x c) = tr x + c
-  tr_zero : tr (0:P) = 0
+  tr_zero : tr (0 : P) = 0
   tr_strict {x y : P} : x < y → tr x < tr y
   /-- Quadratic remainder for positive-part square. -/
-  D_taylor (x y : P) (c : ℝ) :
-    |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2*c*(tr (x ⊔ y) - tr y)| ≤ c^2
+  D_taylor (x y : P) (c : ℝ) : |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2*c*(tr (x ⊔ y) - tr y)| ≤ c ^ 2
   /-- No escape of second moment. -/
-  D_tail (x y : P) (ε : ℝ) (h : 0 < ε) :
-    ∃ T : ℝ, ∀ t ≥ T, D (shift x (-t) ⊔ y) y ≤ ε
+  D_tail (x y : P) (ε : ℝ) (h : 0 < ε) : ∃ T : ℝ, ∀ t ≥ T, D (shift x (-t) ⊔ y) y ≤ ε
 
-export Kit (D seg shift tr D_nn D_zero D_sym cat D_seg seg_mono sorting D_top D_bot
-  D_sort fold_seg D_shift tr_shift tr_zero tr_strict D_taylor D_tail)
+export Kit
+  (D seg shift tr D_nn D_zero D_sym cat D_seg sorting D_top D_bot D_sort D_shift
+    tr_shift tr_zero tr_strict D_taylor D_tail)
 attribute [simp] Kit.tr_zero
 
 variable {P : Type*} [Lattice P] [Zero P] [Kit P]
@@ -94,13 +88,109 @@ lemma D_mid (x y z w : P) :
   rw [D_sym w y, D_sym w z] at q
   linear_combination 2*h + hx + hy + q/2
 
+lemma D_seg_left (x y : P) {t} (ht : UnitSeg t) :
+    D (seg x y t) x ≤ t^2 * D x y := by
+  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
+  rw [D_self,D_sym y x]
+  ring
+lemma D_seg_right (x y : P) {t} (ht : UnitSeg t) :
+    D (seg x y t) y ≤ (1-t)^2 * D x y := by
+  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
+  rw [D_self]
+  ring
+
+/-- Sorting commutes with interpolation at parameters in [0, 1] if it does
+not decrease the sum of squared distances between the endpoint pairs. -/
+lemma sort_segment (x y u v : P) {t} (ht : UnitSeg t)
+    (e : D x y + D u v ≤ D (x ⊓ u) (y ⊓ v) + D (x ⊔ u) (y ⊔ v)) :
+    seg x y t ⊓ seg u v t = seg (x ⊓ u) (y ⊓ v) t ∧
+    seg x y t ⊔ seg u v t = seg (x ⊔ u) (y ⊔ v) t := by
+  let a := seg x y t
+  let b := seg u v t
+  -- Sorting contracts the distances to each end. The two CAT bounds
+  -- then leave zero total squared distance to the sorted segments.
+  have left := (sorting a b x u).trans (add_le_add (D_seg_left x y ht) (D_seg_left u v ht))
+  have right := (sorting a b y v).trans (add_le_add (D_seg_right x y ht) (D_seg_right u v ht))
+  rw [D_sym (a ⊓ b), D_sym (a ⊔ b)] at left right
+  have bound := add_le_add (cat (x ⊓ u) (y ⊓ v) (a ⊓ b) ht)
+    (cat (x ⊔ u) (y ⊔ v) (a ⊔ b) ht)
+  have zero : D (seg (x ⊓ u) (y ⊓ v) t) (a ⊓ b) +
+      D (seg (x ⊔ u) (y ⊔ v) t) (a ⊔ b) ≤ 0 := by
+    refine bound.trans ?_
+    have ht₀ := ht.1
+    have ht₁ := ht.compl.1
+    linear_combination (1 - t) * left + t * right + t * (1 - t) * e
+  exact ⟨(eq_of_D ((le_add_of_nonneg_right (D_nn ..)).trans zero)).symm,
+    (eq_of_D ((le_add_of_nonneg_left (D_nn ..)).trans zero)).symm⟩
+
+namespace Kit
+
+lemma seg_mono {x y u v : P} {t} (ht : UnitSeg t) (h : x ≤ u) (k : y ≤ v) :
+    seg x y t ≤ seg u v t := by
+  have sorted := sort_segment x y u v ht
+  rw [inf_eq_left.mpr h, inf_eq_left.mpr k, sup_eq_right.mpr h, sup_eq_right.mpr k] at sorted
+  exact inf_eq_left.mp (sorted le_rfl).1
+
+/-- Travel the same fraction of each half of a segment towards its midpoint. -/
+private lemma halves (x y : P) {t} (ht : UnitSeg t) (h : UnitSeg (2 * t)) :
+    seg x (seg x y (1 / 2)) (2 * t) = seg x y t ∧
+    seg y (seg x y (1 / 2)) (2 * t) = seg x y (1 - t) := by
+  have z : UnitSeg 0 := ⟨le_rfl, zero_le_one⟩
+  have o : UnitSeg 1 := ⟨zero_le_one, le_rfl⟩
+  have start : seg x y 0 = x := eq_of_D ((D_seg_left x y z).trans (by simp))
+  have finish : seg x y 1 = y := eq_of_D ((D_seg_right x y o).trans (by simp))
+  have interpolate {a b} (ha : UnitSeg a) (hb : UnitSeg b) (e : b = (1 - 2 * t) * a + t) :
+      seg (seg x y a) (seg x y (1 / 2)) (2 * t) = seg x y b := by
+    refine eq_of_D ((cat _ _ _ h).trans (le_of_eq ?_))
+    rw [D_seg _ _ ha hb, D_seg _ _ half hb, D_seg _ _ ha half, e]
+    ring
+  exact ⟨by simpa only [start] using interpolate z ht (by ring),
+    by simpa only [finish] using interpolate o ht.compl (by ring)⟩
+
+private lemma sort_halves (x y : P) {t} (ht : UnitSeg t) (h : t ≤ 1 / 2) :
+    seg x y t ⊓ seg x y (1 - t) = seg (x ⊓ y) (x ⊔ y) t ∧
+    seg x y t ⊔ seg x y (1 - t) = seg (x ⊓ y) (x ⊔ y) (1 - t) := by
+  let m := seg x y (1 / 2)
+  -- Sorting cannot decrease the total squared distance to the midpoint.
+  -- The sorted endpoints are as far apart as the original ones.
+  have tight : D x m + D y m ≤ D (x ⊓ y) m + D (x ⊔ y) m := by
+    have tri := D_triangle (x ⊓ y) m (x ⊔ y)
+    rw [D_sort, D_sym m] at tri
+    rw [D_sym x m, D_sym y m]
+    linear_combination D_seg_left x y half + D_seg_right x y half + tri / 2
+  have mid : seg (x ⊓ y) (x ⊔ y) (1 / 2) = m := by
+    have bound := sorting x y m m
+    rw [inf_idem, sup_idem, D_sym x m, D_sym y m] at bound
+    refine eq_of_D ((cat _ _ _ half).trans ?_)
+    rw [D_sort]
+    linear_combination (bound + D_seg_left x y half + D_seg_right x y half) / 2
+  have ht' : UnitSeg (2 * t) := ⟨by linarith [ht.1], by linarith⟩
+  have e := sort_segment x m y m ht' (by rwa [inf_idem, sup_idem])
+  obtain ⟨left, right⟩ := halves x y ht ht'
+  obtain ⟨lower, upper⟩ := halves (x ⊓ y) (x ⊔ y) ht ht'
+  rw [mid] at lower upper
+  change seg x m (2 * t) = _ at left
+  change seg y m (2 * t) = _ at right
+  rwa [inf_idem, sup_idem, left, right, lower, upper] at e
+
+lemma fold_seg (x y : P) {t} (ht : UnitSeg t) :
+    fold (t - 1 / 2) (seg x y t) (seg x y (1 - t)) = seg (x ⊓ y) (x ⊔ y) t := by
+  unfold fold
+  split
+  next h => exact (sort_halves x y ht (sub_neg.mp h).le).1
+  next h =>
+    have e := (sort_halves x y ht.compl (by linarith)).2
+    rwa [sub_sub_cancel, sup_comm (seg ..)] at e
+
+end Kit
+
+export Kit (seg_mono fold_seg)
+
 lemma D_fold (x y z w : P) (t : ℝ) :
     D (fold t x y) (fold t z w) ≤ D x z + D y w := by
   refine le_trans ?_ (sorting x y z w)
   unfold fold
-  split
-  · exact le_add_of_nonneg_right (D_nn ..)
-  · exact le_add_of_nonneg_left (D_nn ..)
+  split <;> simp [D_nn]
 
 lemma D_shift₂ (x y : P) (a b : ℝ) :
     D (shift x a) (shift y b) =
@@ -132,8 +222,7 @@ lemma pair_sym (x y : P) : pair x y = pair y x := by unfold pair; rw [D_sym x y,
 
 @[simp] lemma pair_self (x : P) : pair x x = D x 0 := by
   unfold pair
-  rw [D_self]
-  ring
+  linarith [D_self x]
 
 @[simp] lemma pair_zero (x : P) : pair x 0 = 0 := by simp [pair]
 
@@ -141,8 +230,7 @@ lemma pair_sym (x y : P) : pair x y = pair y x := by unfold pair; rw [D_sym x y,
 
 lemma pair_shift (x y : P) (a : ℝ) :
     pair (shift x a) y = pair x y + a*tr y := by
-  unfold pair
-  rw [D_shift, D_shift, tr_zero]
+  simp only [pair, D_shift, tr_zero]
   ring
 
 lemma pair_diff_mono {x y u v : P} (h : x ≤ y) (g : u ≤ v) :
@@ -161,36 +249,30 @@ lemma pair_pos {x : P} (hx : 0 < x) : 0 < pair x x := by
 
 lemma pair_disjoint {x y : P} (h : x ⊓ y = 0) : pair x y = 0 := by
   have g := D_bot x y
-  rw [h, D_sym 0 y] at g
+  rw [h] at g
   unfold pair
-  rw [g]
-  ring
+  linarith [D_sym 0 y]
 
 lemma pair_orth_sup (x y : P) :
     pair (x ⊔ y) (x ⊔ y) + pair x y = pair (x ⊔ y) y + pair x (x ⊔ y) := by
-  unfold pair
-  rw [D_self]
+  simp only [pair, D_self]
   linear_combination (D_top x y)/2
 
 /-- Entire geodesic with speed squared k (no strict positivity required). -/
-def Runs (f : ℝ → P) (k : ℝ) : Prop :=
-  ∀ s t, D (f s) (f t) = (s-t)^2 * k
+def Runs (f : ℝ → P) (k : ℝ) : Prop := ∀ s t, D (f s) (f t) = (s - t) ^ 2 * k
 
-theorem runs_shift (x : P) : Runs (shift x) 1 := by
-  intro s t
+theorem runs_shift (x : P) : Runs (shift x) 1 := fun s t => by
   rw [D_shift₂, D_self]
   ring
 
 lemma Runs.seg_eq {f : ℝ → P} {k} (h : Runs f k) (x y : ℝ) {t : ℝ} (ht : UnitSeg t) :
     seg (f x) (f y) t = f ((1-t)*x+t*y) := by
-  apply eq_of_D
-  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
+  refine eq_of_D <| le_trans (cat _ _ _ ht) (le_of_eq ?_)
   rw [h, h, h]
   ring
 
 lemma Runs.reparam {f : ℝ → P} {k} (h : Runs f k) (a b : ℝ) :
-    Runs (fun t => f (a+t*b)) (b^2*k) := by
-  intro x y
+    Runs (fun t => f (a+t*b)) (b^2*k) := fun x y => by
   rw [h]
   ring
 

@@ -14,12 +14,9 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
 open NSA Growth
-open scoped Topology
 
 
 open HX HX.Obj
-
-set_option synthInstance.maxSize 4096
 
 namespace Exchange
 
@@ -44,13 +41,9 @@ def snd (k : ℝˢ) (mk : G.Mod k := by score_mod) :=
 
 end
 
-@[legal] theorem legal_base : Legal (@base G _ C) := by unfold base; legal
-@[legal] theorem legal_pair : Legal (@pair G _ C) := by unfold pair; legal
-@[legal] theorem legal_fst : Legal (@fst G _ C) := by unfold fst; legal
-@[legal] theorem legal_snd : Legal (@snd G _ C) := by unfold snd; legal
-
 variable {X X' : V.Flag} {Y Y' : W.Flag} {Z Z' : (V ×ₕ W).Flag}
 variable {k : ℝˢ} {mk : G.Mod k}
+
 
 variable (X Y)
 

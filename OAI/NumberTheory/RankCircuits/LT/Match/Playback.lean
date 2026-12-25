@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Recorder
 public import OAI.NumberTheory.RankCircuits.LT.Match.Strike
@@ -13,15 +14,15 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 namespace Recorder
 
 variable {P : Side m K} {A : Parcel K} {r : ℂ} {N : ℕ} (w : Recorder P A r N)
 
-def sample (L : List (Chan E S × ℕ)) (n : ℕ) : ℂ :=
-  w.feed.sample m.shape ((m.out,n)::L)
+def sample (L : List (Chan E S × ℕ)) (n : ℕ) : ℂ := w.feed.sample m.shape ((m.out, n) :: L)
 
 lemma explain (L n) : w.sample L n = w.τ (P.sphereTest L n) := by
   let s (j : w.Live) := scan m.shape (w.feed.read j) ((m.out,n)::L)

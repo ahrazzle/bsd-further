@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.RegSign
@@ -75,8 +76,7 @@ def raw (s : ℤˣ) (V : Lifting r) : Bool → Mat (QL p)
 
 open scoped Matrix
 
-def twist (s : ℤˣ) (V : Lifting r) (a : Bool) : Mat (QL p) :=
-  raw s V a * !![0, 1; -1, 0]
+def twist (s : ℤˣ) (V : Lifting r) (a : Bool) : Mat (QL p) := raw s V a * !![0, 1; -1, 0]
 
 def bead (s : ℤˣ) (t : Bead.Index) (V : Lifting r) := twist s V t.1 t.2.1 t.2.2
 
@@ -236,22 +236,25 @@ lemma generation [Finite ι] (L : LodeLaw r) (hur : r.Ur)
 end Flat
 open Flat
 
-theorem st_flat {p q : Nat.Primes} {r : LRes p q} (L : LodeLaw r) (hne : q ≠ p)
-    (b : Gauge r) (hur : r.Ur) (hs : Scalar (r.rho (frob q))) {s} {V : Lifting r}
-    (hv : V.StSign s) :
-    Nonempty (Chart b {W | W.StSign s}) := by
-  obtain ⟨he,hq⟩ := scalar_base hne hs hv
-  refine ⟨{ Index := Bead.Index
-            Labels := Option Bool
-            finiteIndex := inferInstance
-            finiteLabels := inferInstance
-            dim := ?_
-            tone := Bead.tone
-            clear := fun _ => Bead.clear
-            coord := fun t => bead s t ∘ b.slice
-            small := fun _ => small hur he
-            generation := fun _ => generation L hur
-            ties := fun hz => ties L hne hq (fun k => (b.slice_stSign ..).mpr (hz k)) }⟩
+theorem st_flat
+    {p q : Nat.Primes} {r : LRes p q}
+    (L : LodeLaw r) (hne : q ≠ p) (b : Gauge r) (hur : r.Ur) (hs : Scalar (r.rho (frob q)))
+    {s} {V : Lifting r} (hv : V.StSign s)
+    : Nonempty (Chart b {W | W.StSign s}) := by
+  obtain ⟨he, hq⟩ := scalar_base hne hs hv
+  refine ⟨{
+    Index := Bead.Index
+    Labels := Option Bool
+    finiteIndex := inferInstance
+    finiteLabels := inferInstance
+    dim := ?_
+    tone := Bead.tone
+    clear := fun _ => Bead.clear
+    coord := fun t => bead s t ∘ b.slice
+    small := fun _ => small hur he
+    generation := fun _ => generation L hur
+    ties := fun hz => ties L hne hq (fun k => (b.slice_stSign ..).mpr (hz k))
+  }⟩
   rw [ite_eq_right hne, h0_scalar hur hs, Nat.card_eq_fintype_card]
   simp
 

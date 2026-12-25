@@ -77,7 +77,7 @@ private lemma Fixed.full (h : Fixed L a F) (c : L.Cloth I) :
   unfold Weaver.Cloth.full
   rw [F.g.cut_fullT, h.cloth]
 
-private lemma Fixed.incident [L.Ready] [C08.AlgebraTheory]
+private lemma Fixed.incident [L.Ready]
     (h : Fixed L a F) (c : L.Cloth I) (P) :
     F.g.cut (c.incident T P) = c.incident T P := by
   rw [c.incident_meets, map_meets_finite F.g.cut]
@@ -115,7 +115,6 @@ private lemma spect_trial (v : Venue L I) {k} (e : Fin k ≃ J)
 
 variable [L.Ready] [Fintype J] [W.Scaled] [W.Trimmed] [W.Dense]
 variable [R.Law] [R.HasTapes]
-variable [C08.AlgebraTheory] [C08.RectangleTheory] [C08.StarTheory.{0}]
 variable [SoftHard.Service.{0}]
 
 private theorem test (hL : L.Normal R) (a : ∀ n, Reel R T n)

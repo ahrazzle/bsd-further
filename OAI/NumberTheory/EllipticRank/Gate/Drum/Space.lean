@@ -12,21 +12,20 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 variable {ι : Type} [Fintype ι] {E : Studio ι}
 
 /-- Full rate (given cap target) and zero height. -/
-structure OpenAir (E : Studio ι) {A : Type} (x : Station E.C A) (cap : ℝ) : Prop where
+structure OpenAir (E : Studio ι) {A : Type} (x : XStation E.C A) (cap : ℝ) : Prop where
   rate : E.lex.rate x = cap
   height : x.ready.ht = 0
 
-def piAir {F : Studio ι} {I : Type} [Finite I] {A : I → Type} (x : ∀ i, Station F.C (A i)) :
-    Station F.C (∀ i, A i) :=
+def piAir {F : Studio ι} {I : Type} [Finite I] {A : I → Type} (x : ∀ i, XStation F.C (A i)) :
+    XStation F.C (∀ i, A i) :=
   letI := Fintype.ofFinite I; piSt x
 
 namespace OpenAir
 
-lemma pi {I : Type} [Finite I] {A : I → Type} {x : ∀ i, Station E.C (A i)} {c : I → ℝ}
+lemma pi {I : Type} [Finite I] {A : I → Type} {x : ∀ i, XStation E.C (A i)} {c : I → ℝ}
     (h : ∀ i, OpenAir E (x i) (c i)) :
     OpenAir E (piAir (F := E) x) (∑ᶠ i, c i) where
   rate := by
@@ -34,10 +33,10 @@ lemma pi {I : Type} [Finite I] {A : I → Type} {x : ∀ i, Station E.C (A i)} {
     simp_rw [finsum_eq_sum_of_fintype, ← fun i => (h i).rate, Env.rate]
     rw [← Finset.sum_mul]
     congr 1
-    exact Reel.H_tuple (fun i => (x i).ready.roll) fun _ => id
+    exact XReel.H_tuple (fun i => (x i).ready.roll) fun _ => id
   height := by
     let := Fintype.ofFinite I
-    refine le_antisymm ((Reel.ht_pi (fun i => (x i).ready)).trans ?_) (Reel.Ready.ht_nonneg _)
+    refine le_antisymm ((XReel.ht_pi (fun i => (x i).ready)).trans ?_) (XReel.Ready.ht_nonneg _)
     exact (Finset.sum_eq_zero (fun i _ => (h i).height)).le
 
 lemma sector (k : Sector ι) (A : Type) [Finite A] [Nonempty A] :
@@ -47,7 +46,7 @@ lemma sector (k : Sector ι) (A : Type) [Finite A] [Nonempty A] :
 
 end OpenAir
 
-lemma hueAir {I : Type} [Finite I] {A : I → Type} {x : ∀ i, Station E.C (A i)}
+lemma hueAir {I : Type} [Finite I] {A : I → Type} {x : ∀ i, XStation E.C (A i)}
     {k : Sector ι} {B : Type} (i : I) (f : A i → B) (h : Hue E.a (x i) k f) :
     Hue E.a (piAir (F := E) x) k (fun z => f (z i)) :=
   letI := Fintype.ofFinite I; (hue_pi ..).mpr h
@@ -61,7 +60,6 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 variable {ι : Type} [Fintype ι] {E : Studio ι}
 
 variable (E) (A : Problem ι) (R I : Type) (k : ℕ)
@@ -70,11 +68,11 @@ section Fresh
 variable [Finite R] [Finite I]
 
 /-- Input pad source. -/
-def xPad : Station E.C (X A R I k) :=
+def xPad : XStation E.C (X A R I k) :=
   piAir (F := E) fun _ => piAir (F := E) fun _ => piAir (F := E) fun x =>
     sectorStation E.C E.a (A.sx x) (Bits k)
 
-def fuel : Station E.C (Y A R) :=
+def fuel : XStation E.C (Y A R) :=
   piAir (F := E) fun _ => piAir (F := E) fun y => sectorStation E.C E.a (A.sy y) Dig
 
 lemma xPad_hue (r i x) : Hue E.a (xPad E A R I k) (A.sx x) (fun f => f r i x) :=

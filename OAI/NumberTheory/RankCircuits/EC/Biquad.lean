@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Curve
 
@@ -12,13 +13,12 @@ namespace OAI.NumberTheory.RankCircuits.EC.Curve
 section
 variable {R : Type*} [CommRing R] (a b : ℤ)
 
-def kxx (x s y t : R) := (x*y - a*(s*t))^2 - 4*b*((s*t)*(x*t+y*s))
-def kmid (x s y t : R) := (x*y + a*(s*t))*(x*t+y*s) + 2*b*(s*t)^2
-def kss (x s y t : R) := (x*t-y*s)^2
+def kxx (x s y t : R) := (x * y - a * (s * t)) ^ 2 - 4 * b * ((s * t) * (x * t + y * s))
+def kmid (x s y t : R) := (x * y + a * (s * t)) * (x * t + y * s) + 2 * b * (s * t) ^ 2
+def kss (x s y t : R) := (x * t - y * s) ^ 2
 end
 
-variable {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G]
-  (E : Curve a b F G)
+variable {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G] (E : Curve a b F G)
 
 structure Lift (P : G) (X S : F) : Prop where
   zero : S = 0 ↔ P = 0
@@ -72,7 +72,7 @@ lemma recover (h : E.Lift P X S) {u v} (hv : v ≠ 0)
 end Lift
 
 def Tensor (P Q : G) (A B C D : F) : Prop :=
-  ∃ x s y t, E.Lift P x s ∧ E.Lift Q y t ∧ A = x*y ∧ B = x*t ∧ C = s*y ∧ D = s*t
+  ∃ x s y t, E.Lift P x s ∧ E.Lift Q y t ∧ A = x * y ∧ B = x * t ∧ C = s * y ∧ D = s * t
 
 namespace Tensor
 variable {E} {P Q : G} {A B C D x s y t : F}

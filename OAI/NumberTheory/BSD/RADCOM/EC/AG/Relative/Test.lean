@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Basis
@@ -8,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.AG.Exact
 /-! Testing split bundle morphisms at FiberPt's. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -95,8 +95,7 @@ end Bundle
 namespace RelRow
 
 /-- Evaluate a row matrix at a list of fixed samples. -/
-def sampled (e : Matrix Unit m (T.prod Y).Fn) (x : n → (pt A ⟶ T)) :
-    Matrix n m Y.Fn :=
+def sampled (e : Matrix Unit m (T.prod Y).Fn) (x : n → (pt A ⟶ T)) : Matrix n m Y.Fn :=
   Matrix.of fun i => (e.map ((Y.toPt ≫ x i).pair (𝟙 _)).comap) ()
 
 variable {L : Line (T.prod Y)} {e : Matrix Unit m (T.prod Y).Fn}

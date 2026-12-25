@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.FlagCone
-import OAI.NumberTheory.BSD.RADCOM.ALE
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -17,48 +17,6 @@ variable {ι : Type*} {l : Filter ι}
 
 section Integral
 open intervalIntegral
-
-private lemma estimate (f g : ℝ → ℝ) (hf : Antitone f) (hg : Antitone g) {a b : ℝ}
-    (hab : a ≤ b) :
-    ((∫ x in a..b, f x) - ∫ x in a..b, g x) ≤ (b - a) * (f a - g b) := by
-  rw [← integral_sub (hf.intervalIntegrable) (hg.intervalIntegrable)]
-  rw [← smul_eq_mul, ← intervalIntegral.integral_const]
-  exact integral_mono_on hab (hf.intervalIntegrable.sub hg.intervalIntegrable)
-    intervalIntegrable_const (fun _ h => sub_le_sub (hf h.1) (hg h.2))
-
-private lemma upper (f g : ι → ℝ → ℝ) (z : ℝ → ℝ)
-    (hf : ∀ᶠ i in l, Antitone (f i)) (hg : ∀ᶠ i in l, Antitone (g i))
-    (hfz : ∀ t, Tendsto (fun i => f i t) l (𝓝 (z t)))
-    (hgz : ∀ t, Tendsto (fun i => g i t) l (𝓝 (z t)))
-    {a b : ℝ} (hab : a ≤ b) :
-    (fun i => ∫ x in a..b, f i x) ≤ᵃ[l] (fun i => ∫ x in a..b, g i x) := by
-  have k (n : ℕ) : (fun i => (∫ x in a..b, f i x) - ∫ x in a..b, g i x) ≤ᵃ[l]
-      (fun _ => (1/2)^n * (b - a) * (z a - z b)) := by
-    induction n generalizing a b with
-    | zero =>
-      rw [pow_zero, one_mul]
-      refine ALE.trans (ALE.of_eventually ?_) (((hfz a).sub (hgz b)).const_mul (b - a)).ale
-      filter_upwards [hf, hg] with i hi gi
-      exact estimate _ _ hi gi hab
-    | succ n ih =>
-      apply ((ih (show a ≤ (a+b)/2 by linarith)).add (ih (show (a+b)/2 ≤ b by linarith))).congr
-      · filter_upwards [hf, hg] with i hi gi
-        rw [sub_add_sub_comm, integral_add_adjacent_intervals hi.intervalIntegrable hi.intervalIntegrable,
-          integral_add_adjacent_intervals gi.intervalIntegrable gi.intervalIntegrable]
-      · exact .of_forall fun _ => by ring
-  have t : Tendsto (fun n : ℕ => (1/2)^n * (b - a) * (z a - z b)) atTop (𝓝 0) := by
-    simpa only [zero_mul] using
-      ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num)).mul_const
-        (b - a)).mul_const (z a - z b)
-  exact (ALE.const_right_limit t (.of_forall k)).mono_sub' fun _ => by rw [sub_zero]
-
-private lemma integral_limit_antitone {f : ι → ℝ → ℝ} {g : ℝ → ℝ}
-    (hf : ∀ᶠ i in l, Antitone (f i)) (hg : Antitone g)
-    (h : ∀ t, Tendsto (fun i => f i t) l (𝓝 (g t))) {a b : ℝ} (hab : a ≤ b) :
-    Tendsto (fun i => ∫ x in a..b, f i x) l (𝓝 (∫ x in a..b, g x)) :=
-  ALE.tendsto
-    (upper (fun _ => g) f g (.of_forall fun _ => hg) hf (fun _ => tendsto_const_nhds) h hab)
-    (upper f (fun _ => g) g hf (.of_forall fun _ => hg) h (fun _ => tendsto_const_nhds) hab)
 
 attribute [local instance] cutTheoryCone
 
@@ -110,10 +68,9 @@ lemma tendsto_len_limF (hx : Uniform l x) :
     exact intervalIntegral.integral_congr_ae (h.mono fun _ ht _ => congrArg _ (c.cut_limF_eq hx ht))
   rw [layer hab (c.inCap_limF he), e]
   have ht : Tendsto (fun i => ∫ t in a..b, r i * len (cut (x i) t)) l (𝓝 (∫ t in a..b, g t)) :=
-    integral_limit_antitone (f := fun i t => r i * len (cut (x i) t)) (g := g)
-      (c.nonneg.mono fun _ hi _ _ h => mul_le_mul_of_nonneg_left (len_mono (antitone_cut _ h)) hi)
-      (fun _ _ h => len_mono (c.monotone fun _ => antitone_cut _ h))
-      (fun _ => c.tendsto_len _) hab
+    Darboux.tendsto_integral (f := fun i t => r i * len (cut (x i) t)) (g := g) hab
+      (c.nonneg.mono fun _ hi _ _ _ _ h => mul_le_mul_of_nonneg_left (len_mono (antitone_cut _ h)) hi)
+      (fun _ _ => c.tendsto_len _)
   apply (ht.add (c.tendsto_total.mul_const a)).congr'
   filter_upwards [he] with i hi
   rw [intervalIntegral.integral_const_mul, layer hab hi, mul_add, mul_assoc]
@@ -133,14 +90,14 @@ lemma tendsto_call_limF (hx : Uniform l x) (hy : Uniform l y) (t : ℝ) :
 lemma tendsto_dist_sq_limF (hx : Uniform l x) (hy : Uniform l y) :
     Tendsto (fun i => r i * dist (x i) (y i)^2) l (𝓝 (dist (c.limF x) (c.limF y)^2)) := by
   obtain ⟨a,b,hab,h,g⟩ := hx.common hy
-  have ht := integral_limit_antitone
+  have ht := Darboux.tendsto_integral
     (f := fun i t => r i * (call (x i) (y i) t + call (y i) (x i) t))
     (g := fun t => call (c.limF x) (c.limF y) t + call (c.limF y) (c.limF x) t)
-    (c.nonneg.mono fun _ hi => ((antitone_call ..).add (antitone_call ..)).const_mul hi)
-    ((antitone_call ..).add (antitone_call ..))
-    (fun t => ((c.tendsto_call_limF hx hy t).add (c.tendsto_call_limF hy hx t)).congr fun _ =>
-      (mul_add ..).symm)
     (sub_nonneg.mpr hab)
+    (c.nonneg.mono fun _ hi =>
+      (((antitone_call ..).add (antitone_call ..)).const_mul hi).antitoneOn _)
+    (fun t _ => ((c.tendsto_call_limF hx hy t).add (c.tendsto_call_limF hy hx t)).congr fun _ =>
+      (mul_add ..).symm)
   rw [area_formula hab (c.inCap_limF h) (c.inCap_limF g)]
   apply (ht.const_mul 2).congr'
   filter_upwards [h,g] with i hi gi
@@ -274,7 +231,7 @@ private lemma interpolate (x y : ℕ → ∀ i, F (L i))
   exact c.limF_mono (unif hz) (unif v) (.of_forall fun i => ciSup_le fun n => p n (by omega) i)
 
 private def step {N : Type*} [RankLat N] [FTh N] (a b : ℝ) (u : N) : F N :=
-  shift (dil (b-a) (indic u)) a
+  shift (dil (b - a) (indic u)) a
 
 private lemma cut_step {N : Type*} [RankLat N] [FTh N] (u : N) (t : ℝ) :
     cut (step a b u) t = if t ≤ a then ⊤ else if t ≤ b then u else ⊥ := by

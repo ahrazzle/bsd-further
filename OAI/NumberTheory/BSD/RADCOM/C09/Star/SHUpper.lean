@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHBasic
@@ -180,20 +181,21 @@ lemma pointwise (hy : Y ≤ topCut B) (ht : t ≤ τ) :
 open Finset
 
 /-- Upper bound on pressure increment summed over a grid of nearby widths. -/
-public theorem summed (hy : Y ≤ topCut B) (m : ℕ) (t : ℝ) :
-    ∑ i ∈ range m, (pp (B * A) (gate B C A J Y) (fees A p) (q*(t-i*h)) -
-      pp B Y (p.push (q*l) C) (q*(t-i*h))) ≤
-      q * ((m * rate R K t * h + R) * l) := by
-  let r (i : ℕ) := len ((book B Y).PHi p (q*(t-i*h)))
+public theorem summed (hy : Y ≤ topCut B) (m : ℕ) (t : ℝ)
+    : ∑ i ∈ range m, (pp (B * A) (gate B C A J Y) (fees A p) (q*(t-i*h)) -
+        pp B Y (p.push (q*l) C) (q*(t-i*h)))
+      ≤ q * ((m * rate R K t * h + R) * l) := by
+  let r (i : ℕ) := len ((book B Y).PHi p (q * (t - i * h)))
   calc
     _ ≤ ∑ i ∈ range m, (q * (rate R K t * h * l) + q*l * (r i - r (i+1))) := by
       refine sum_le_sum fun i _ => ?_
-      have hi : t-(i : ℝ)*h ≤ t :=
+      have hi : t - (i : ℝ) * h ≤ t :=
         sub_le_self _ (mul_nonneg (Nat.cast_nonneg _) (s.weight.trans s.mesh))
-      simpa only [r, Nat.cast_add, Nat.cast_one, add_mul, one_mul, ← sub_sub] using s.pointwise hy hi
-    _ = m * (q * (rate R K t * h * l)) + q*l * (r 0 - r m) := by
+      simpa only [r, Nat.cast_add, Nat.cast_one, add_mul, one_mul, ← sub_sub] using
+        s.pointwise hy hi
+    _ = m * (q * (rate R K t * h * l)) + q * l * (r 0 - r m) := by
       rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← mul_sum, sum_range_sub' r]
-    _ ≤ m * (q * (rate R K t * h * l)) + q*l * R := by
+    _ ≤ m * (q * (rate R K t * h * l)) + q * l * R := by
       refine add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ (mul_nonneg s.q_pos.le s.weight))
       refine (sub_le_self _ (Cut.len_nonneg _)).trans ?_
       exact s.len_le (((goodBook s.bundle Y).closedLaw.PHi_opt s.nonneg _).reg.2.trans hy)

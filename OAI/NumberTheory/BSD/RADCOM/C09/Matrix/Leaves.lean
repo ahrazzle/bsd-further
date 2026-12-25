@@ -1,7 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.UniformLoss
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 @[expose] public noncomputable section
 
@@ -72,7 +76,7 @@ theorem state_block (hg : 0 < g k s) :
   have e : (g k s)⁻¹ = 1 - k * z k s := by
     unfold z; field_simp; unfold g; ring
   rw [state, foam, dir, e]
-  hmat
+  hblock; simp only [qmat_simp]; repeat (first | apply And.intro | trivial | module)
 
 theorem state_equiv [Finite I] [Finite K] (hg : 0 < g k s) (e : K ≃ J) :
     (state J a D x k m s).select (Equiv.sumCongr (Equiv.refl I) e) =
@@ -91,7 +95,7 @@ theorem state_leaf [Finite I] (hg : 0 < g k s) :
     cases i <;> simp [leaf, QMat.one_apply]
   rw [state_block _ _ hg, state_block _ _ hg, HMat.select_sumAssoc_block,
     e, HMat.aug, HMat.scalar_eq_smul, dir]
-  hmat
+  hblock; simp only [qmat_simp, div_eq_mul_inv]; repeat (first | apply And.intro | trivial | module)
 
 end Foam
 
@@ -105,7 +109,7 @@ private def front (J : Type) [Finite J] [Finite I] (B : Edges I Packet)
     (D : HMat I) (x : QCol I) (k m s : ℝ) : ℝ :=
   S.center (B.block 0 0) (state J a D x k m s)
 
-variable [S.CenterLaw] [Finite I] [Finite J] [Finite K]
+variable [S.Laws] [Finite I] [Finite J] [Finite K]
 variable (B : Edges I Packet) (D : HMat I) (x : QCol I)
 
 private theorem front_congr (hg : 0 < g k s) (h : Nat.card J = Nat.card K) :
@@ -271,7 +275,7 @@ private theorem leaves_zero (y : QCol J) :
   let := Fintype.ofFinite J
   have hc : S.center 0 ((a : ℝ)⁻¹ • (1 : HMat J)) = 1 := by
     simpa [wdiag, HMat.diag_const] using S.center_wdiag_zero (fun _ : J => 1)
-  simpa [foam] using (S.center_block B 0 D ((a : ℝ)⁻¹ • (1 : HMat J))).trans
+  simpa [foam] using (S.center_block B D 0 ((a : ℝ)⁻¹ • (1 : HMat J))).trans
     (by rw [hc, mul_one])
 
 /-- Spread one pivot; uniform on sets of bounded budget for the base matrix

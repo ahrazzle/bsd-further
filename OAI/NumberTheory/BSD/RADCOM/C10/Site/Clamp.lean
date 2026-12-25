@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Leak
@@ -8,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Fresh
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.StarBasic
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.ExitSlot
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Clamping finite penalties
@@ -122,16 +123,16 @@ theorem before_aug {X : HMat I} {z : QCol I} {d}
   have hp : (P.map (.inl : I ↪ I ⊕ Unit)).mat =
       (QMat.select Sum.inl).adj * P.mat := rfl
   have hs : (X.aug z d).select (Function.Embedding.inl) = X := by
-    change (X.aug z d).select Sum.inl = _; hmat
+    change (X.aug z d).select Sum.inl = _; hblock
   rw [hp, hs, recoil, drop, HMat.aug, HMat.aug, HMat.scalar_sub, ← HMat.pull_col]
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]
 
 theorem toll_aug (s : Kit) {η : ℝ} {X : HMat I} {z : QCol I} {d}
     (hd : (X.aug z d).PosDef) :
     (P.map .inl).toll s η (X.aug z d) = P.toll s η X := by
   rw [toll, toll, res_map, before_map _ _ hd]
   have hs : (X.aug z d).select (Function.Embedding.inl) = X := by
-    change (X.aug z d).select Sum.inl = _; hmat
+    change (X.aug z d).select Sum.inl = _; hblock
   rw [hs]; rfl
 
 end Pins
@@ -150,10 +151,10 @@ private theorem probe (s : Kit) {X} (hx : P.Legal X) (z : QCol I) {t : ℝ}
   have hb : 0 ≤ s.a * d + t := by positivity
   refine ⟨d,.probe I hb h,hd,Ind.col_probe .., Ind.fresh_probe ..,rfl,le_max_right ..,?_,?_,?_⟩
   · rw [Ind.col_probe, Kit.M_aug]; rfl
-  · change (X.aug z d).select Sum.inl = X; hmat
+  · change (X.aug z d).select Sum.inl = X; hblock
   · rw [PinEmb.link, Ind.col_probe]
     change QMat.select Sum.inl * ((X.aug z d).mat * _) = _
-    hmat
+    hblock
 
 variable {s : Kit} [s.Law] [s.OfSky] [s.Calib]
   {η t r u : ℝ} {X : HMat I} {z : QCol I}
@@ -252,7 +253,7 @@ private theorem duo_res (h : v.col = QMat.unitCol (.inr ())) (a : ℕ)
   let D : HMat K := A.atom.indD a
   change (D.block 0 _) - (X.aug z d).pull (A.asks.block 0 0 1) =
     (D - X.pull A.asks).aug _ _
-  rw [HMat.aug, HMat.aug, HMat.scalar_sub]; hmat
+  rw [HMat.aug, HMat.aug, HMat.scalar_sub]; hblock; simp only [qmat_simp]
 
 section
 variable (s)

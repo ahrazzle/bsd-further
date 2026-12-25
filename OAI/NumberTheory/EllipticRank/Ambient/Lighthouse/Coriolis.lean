@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Lighthouse.Graves
@@ -13,9 +14,9 @@ open NumberField WPrism DeskTheory Gate Gems FQ Spectrum
 open Atlas.Chip
 
 namespace Production.Trial
-variable {P : Production} {p : Nat.Primes} {A : P.Port p}
-    {R : P.Shape} {x : P.Ore R} {T : Type}
-    (D : P.Trial A x T)
+variable
+  {P : Production} {p : Nat.Primes} {A : P.Port p} {R : P.Shape} {x : P.Ore R} {T : Type}
+  (D : P.Trial A x T)
 
 abbrev ray := (P.horn A D.c.v).ray D.c.i
 

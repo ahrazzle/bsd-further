@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom.FM
@@ -28,13 +29,12 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Oom.FM.Forward
 theorem toHolds (b : Bool) (x : ℝ) (h : Miss b x → False) : Holds b x :=
   Classical.byContradiction (pivot b x h)
 
-theorem lift1 (A X : Prop) (h : A → False) (a : X → A) : X → False :=
-  fun x => h (a x)
-theorem lift2 (A B X : Prop) (h : A → B → False) (a : X → A) (b : X → B) : X → False :=
-  fun x => h (a x) (b x)
-theorem lift3 (A B C X : Prop) (h : A → B → C → False)
-    (a : X → A) (b : X → B) (c : X → C) : X → False :=
-  fun x => h (a x) (b x) (c x)
+theorem lift1 (A X : Prop) (h : A → False) (a : X → A) : X → False := fun x => h (a x)
+theorem lift2 (A B X : Prop) (h : A → B → False) (a : X → A) (b : X → B) : X → False := fun x =>
+  h (a x) (b x)
+theorem lift3 (A B C X : Prop) (h : A → B → C → False) (a : X → A) (b : X → B) (c : X → C)
+    : X → False := fun x =>
+  h (a x) (b x) (c x)
 
 theorem trivialImp (A : Prop) : A → A := id
 theorem constImp (A B : Prop) (h : B) : A → B := fun _ => h
@@ -54,23 +54,26 @@ structure Box where
   lo : Option UnitClause := none
   hi : Option UnitClause := none
   base : Bool := false
-  deriving Inhabited
+deriving Inhabited
 
 def Box.atSign (b : Box) (k : Int) := if k > 0 then b.hi else b.lo
 
 def fuse (v : Vars) (p q : Lit) (abc : Int × Int × Int) (hr : Expr) : Expr :=
   let (a, b, c) := abc
   let f := fuseCert v p q a b c
-  mkAppN (mkConst (if b > 0 then ``fuse_pos else ``fuse_neg))
-    #[enc a, enc b, enc c, f.p, f.q, f.r, f.pf, ok, ok, ok,
-      toExpr p.strict, toExpr q.strict, hr]
+  mkAppN (mkConst (if b > 0 then ``fuse_pos else ``fuse_neg)) #[
+    enc a, enc b, enc c, f.p, f.q, f.r, f.pf, ok, ok, ok,
+    toExpr p.strict, toExpr q.strict, hr
+  ]
 
 /-- Try to refute a literal with current bounds. -/
 partial def refute (v : Vars) (bs : Array Box) (p : Lit) : Option (Thunk Expr) := do
   let x := p.top
   if x == 0 then
-    if p.empty then return Thunk.pure p.refuteEmpty
-    else none
+    if p.empty then
+      return Thunk.pure p.refuteEmpty
+    else
+      none
   let u ← bs[x]!.atSign p.lead
   let (r, abc) := elim p u.p p.lead
   let pf ← refute v bs r
@@ -89,22 +92,27 @@ def imp (v : Vars) (bs : Array Box) (p q : Lit) : Option (Thunk Expr) := do
 
 def infer (v : Vars) (bs : Array Box) (cl : Clause) (q : Lit) : Option UnitClause := do
   if cl.lits.size == 1 && cl.lits[0]! == q then return ⟨q, cl.proof⟩
-  let lift ← match cl.lits.size with
+  let lift ←
+    match cl.lits.size with
     | 1 => some ``lift1
     | 2 => some ``lift2
     | 3 => some ``lift3
     | _ => none
   let pfs ← cl.lits.mapM fun p => imp v bs p q
-  return ⟨q, Thunk.mk fun _ =>
-    let h := mkAppN (mkConst lift) (cl.lits.map (·.miss v))
-    mkAppN (mkApp2 h (q.miss v) cl.proof.get) (pfs.map (·.get))⟩
+  return ⟨
+    q,
+    Thunk.mk fun _ =>
+      let h := mkAppN (mkConst lift) (cl.lits.map (·.miss v))
+      mkAppN (mkApp2 h (q.miss v) cl.proof.get) (pfs.map (·.get))
+  ⟩
 
 /-- Substitute the non-base dependencies. -/
 partial def subst (bs : Array Box) (p : Lit) : Lit := Id.run do
   let mut i := p.top
   let mut p := p
   repeat
-    let some (j, k) := p.vec.find? (·.1 < i) | break
+    let some (j, k) := p.vec.find? (·.1 < i)
+      | break
     i := j
     let b := bs[j]!
     unless b.base do
@@ -115,8 +123,7 @@ partial def subst (bs : Array Box) (p : Lit) : Lit := Id.run do
 def consequence (v : Vars) (bs : Array Box) (cl : Clause) : Option UnitClause :=
   let x := bs.size
   let ps := cl.lits.filter (·.top == x)
-  ps.findSome? (fun p => infer v bs cl (subst bs p))
-    <|> ps.findSome? (infer v bs cl)
+  ps.findSome? (fun p => infer v bs cl (subst bs p)) <|> ps.findSome? (infer v bs cl)
 
 def box (v : Vars) (bs : Array Box) (clauses : Array Clause) : Box := Id.run do
   let mut lo := none
@@ -127,7 +134,8 @@ def box (v : Vars) (bs : Array Box) (clauses : Array Clause) : Box := Id.run do
         if better u lo then lo := some u
       else
         if better u hi then hi := some u
-  let exact := match lo, hi with
+  let exact :=
+    match lo, hi with
     | some a, some b =>
       let r := (elim a.p b.p a.p.lead).1
       r.vec.isEmpty && r.const == 0

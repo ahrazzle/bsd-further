@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Span.Duotone
@@ -7,9 +8,7 @@ public import OAI.NumberTheory.RankCircuits.Pas.Span.Underpass
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 namespace Assembly.Cab
-variable [PlaceAPI]
 variable {z : Archive}
 namespace Duo
 open Shore
@@ -65,7 +64,6 @@ lemma steep_sandwich (w : L.t = lampWidth) :
       (D.first.ignited R(outside)) (D.second.ignited R(outside)) a.sub a.pair (.of_le u))⟩
 
 
-omit [PlaceAPI] in
 lemma _root_.OAI.NumberTheory.RankCircuits.Pas.root_ale {G : Scale} {x y r : G.R}
     (h : x^2 ≤ₐ[r] y^2) (n : 0 ≤ y) : x ≤ₐ[r] y := by
   have h' := Spill.root n zero_le_one (show x^2 ≤ₐ[r] 1*y^2 by rwa [one_mul])

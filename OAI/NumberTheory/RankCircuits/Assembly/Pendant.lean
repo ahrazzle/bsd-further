@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param St ScaleSeq Filter
@@ -28,11 +27,9 @@ local notation "m" => deskScale
 
 variable {F : Cab z}
 
-omit [PlaceAPI] in
 @[internal] def clipBoot (j : ℤˢ) : ℤˢ :=
   if |phase 1 j| ≤ 1 then j else 0
 
-omit [PlaceAPI] in
 lemma clipBoot_ok (j) : phase 1 (clipBoot j) ≼ 1 := by
   rw [clipBoot]
   split
@@ -52,7 +49,6 @@ def meter (z : Archive) (p : Param) (j : ℤˢ) :=
 def incline (z : Archive) :=
   z.main.G.ofReal (Real.sqrt (b z.rankR))
 
-omit [PlaceAPI] in
 lemma legal_meter_clip (z : Archive) (p : Param) :
     Legal (fun j => meter z p (clipBoot j)) := by
   have sub (f : ℤˢ → z.main.G.R) (h : Legal f) :
@@ -69,8 +65,7 @@ lemma legal_meter_clip (z : Archive) (p : Param) :
 
 def rentBoot (A : (V).Flag) := -(body).dg A * (ν)⁻¹
 
-@[legal] lemma legal_rentBoot : Legal (@rentBoot _ z) := by
-  have := (body).legal_hot
+@[legal] lemma legal_rentBoot : Legal (@rentBoot z) := by
   unfold rentBoot
   legal
 
@@ -83,8 +78,6 @@ structure Ladder (F : Cab z) (p : Param) (ε : ℝˢ) : Prop where
     ∃ A : (V).Flag, A.On (lowGrid z).mesh ∧
       rentBoot A ≤ meter z p j + z.main.G.res ε ^ 10 ∧
       A.nd (F.mastLamp p j) ≤ z.main.G.res ε ^ 10
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 lemma Lit.approx_top (r : F.Lit) (p : Param) (hp : p.θ = 0) (j : ℤˢ)
     (h : phase 1 j ≼ 1) {A : (V).Flag} (hw : A.box testCap) :

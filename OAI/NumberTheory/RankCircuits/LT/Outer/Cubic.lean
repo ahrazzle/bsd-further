@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Stages
@@ -69,17 +70,17 @@ theorem Peak.plateau [CFT.Global] [Descent] [Lyric] (pk : Peak) : Plateau := by
   intro o K _ _ k
   by_cases sub : inside ≤ o.quats
   · have l : Land K o.quats := by rwa [o.quats_inside.antisymm sub]
-    obtain ⟨_,_,tb,high⟩ := pk o K l
-    exact ⟨_,_,tb,flat k sub tb high⟩
-  obtain ⟨L,f,n,l⟩ := land o.quats o.quats_open
-  obtain ⟨t,cubic,guide⟩ := k.cubic l sub
-  obtain ⟨S,a,ta,high⟩ := pk o L l
-  obtain ⟨b,d,unique⟩ := Descent.cubic (ta.summit guide) cubic
+    obtain ⟨_, _, tb, high⟩ := pk o K l
+    exact ⟨_, _, tb, flat k sub tb high⟩
+  obtain ⟨L, f, n, l⟩ := land o.quats o.quats_open
+  obtain ⟨t, cubic, guide⟩ := k.cubic l sub
+  obtain ⟨S, a, ta, high⟩ := pk o L l
+  obtain ⟨b, d, unique⟩ := Descent.cubic (ta.summit guide) cubic
   have iff := guest_system k l cubic ta high
   have mid := ((iff b).mp d).2
-  refine ⟨S,b,ta.down d (allComplex (k (Classical.arbitrary _)).le) ?_,mid⟩
+  refine ⟨S, b, ta.down d (allComplex (k (Classical.arbitrary _)).le) ?_, mid⟩
   intro p hp v σ
   have occ := Lyric.conjugate d.occurs σ
-  exact unique _ ((iff _).mpr ⟨occ,fun q hq _ => mid q hq _⟩) p hp v
+  exact unique _ ((iff _).mpr ⟨occ, fun q hq _ => mid q hq _⟩) p hp v
 
 end OAI.NumberTheory.RankCircuits.LT.Outer

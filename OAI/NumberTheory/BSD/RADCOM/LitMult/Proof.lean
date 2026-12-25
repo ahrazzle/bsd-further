@@ -41,8 +41,6 @@ lemma stationary (ha : A.Allowed) (hs : s ∈ T.H A) :
   refine ⟨_, hm, dvd_mul_right .., ?_, T.levelSection_transition hm h⟩
   rw [mul_pow, mul_comm, mul_smul]
 
-variable [CubeLaw]
-
 lemma deck_stationary (ha : A.Allowed) (hs : s ∈ T.H A)
     {t : pt KB ⟶ T.E.world} (ht : IsOfFinAddOrder t) :
     deck A t (T.baseMult A s) =ᶠ[divFilter] T.baseMult A s := by
@@ -51,8 +49,6 @@ lemma deck_stationary (ha : A.Allowed) (hs : s ∈ T.H A)
   obtain ⟨m, hm, hdiv, hw, e⟩ := h
   rw [deck, e, hw]
   exact T.E.deck_widthPullN kbI hm hW ((addOrderOf_dvd_iff_nsmul_eq_zero).mp hdiv) f
-
-variable [Curve.WidthRank]
 
 lemma good_stationary (ha : A.Allowed) (hs : s ∈ T.H A) : Good A (T.baseMult A s) 0 := by
   obtain ⟨W, hW, f, hf, h⟩ := stationary T ha hs
@@ -74,8 +70,7 @@ lemma good_stationary (ha : A.Allowed) (hs : s ∈ T.H A) : Good A (T.baseMult A
 
 end Stationary
 
-public theorem baseMultAPI [CubeLaw] [Curve.WidthRank] :
-    Tower.BaseMultAPI where
+public theorem baseMultAPI : Tower.BaseMultAPI where
   good_baseMult T := good_stationary T
 
 /-! ## Substitutions and high powers -/
@@ -85,14 +80,12 @@ variable {E : Curve}
 section
 variable {A : HMat ℕ} {m : LitMult E} {c : ℝ}
 
-lemma bake_ok [Curve.WidthRank] {f : E.world.Fn} {r : ℚ}
+lemma bake_ok {f : E.world.Fn} {r : ℚ}
     (h : A.Standard True color) (hf : (E.wLine A).Nice f c) (hr : 0 ≤ r) :
     Good (r • A) (bake f r) (r*c) := by
   refine .of_nice (h.integral.coeff.rat_smul _) ?_ (eventually_nice_bake h hf hr)
   obtain ⟨F, hF⟩ := E.exists_over_width color kbI hf.mem
   exact ⟨F, .of_forall fun _ => hF.pow _⟩
-
-variable [CubeLaw]
 
 lemma pull_ok {P : QMat ℕ ℕ} (hm : Good A m c) (hp : P.Integral True color color) :
     Good (A.pull P) (pull A P m) c := by
@@ -356,8 +349,6 @@ lemma wall_doubled {n : ℕ} (hn : Even n) : (n • v.sq).Doubled True color := 
   rw [← mul_two, mul_smul]
   exact hv.sq.doubled.nsmul _
 
-variable [CubeLaw]
-
 lemma pull_wall' {B : QMat ℕ ℕ} (hr : 0 ≤ r) (hb : B.Integral True color color) :
     pull (r • v.sq) B (wall E a v P r) =ᶠ[divFilter] wall E a (v*B) P r := by
   filter_upwards [eventually_k_smul hr v.sq] with D he
@@ -421,15 +412,14 @@ lemma wall_ok : Good (r • v.sq) (wall E a v P r) (r*wallCost E) :=
 
 end
 
-public theorem arithmetic [CubeLaw] [Curve.WidthRank] : Arithmetic where
+public theorem arithmetic : Arithmetic where
   good_bake := bake_ok
   exists_nice _ := exists_nice'
   good_pull := pull_ok
   good_deck := deck_ok
   deck_baseMult T := fun ha hs ht => deck_stationary T ha hs ht
   good_wall E := fun h => wall_ok E h
-  eventually_wall_small E := fun hv hp hr =>
-    (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
+  eventually_wall_small E := fun hv hp hr => (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
   wall_associated E := fun _ _ _ => .of_forall (wall_assoc E)
   wall_zero E := fun _ _ => EventuallyEq.of_eq (wall_zero' E)
   wall_add E := fun h => wall_add' E h

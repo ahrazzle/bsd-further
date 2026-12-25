@@ -18,20 +18,22 @@ variable {T k R : Type*} [Zero T] [Field k] [Ring R] [Algebra k R]
 variable {B : Base T k} {U : ℕ → Set (T → R)}
 local notation "ι" => algebraMap k R
 
-/-- The coordinates of a normalized path, with a witness `ν` in the
-degree-two code. -/
+/--
+The coordinates of a normalized path, with a witness `ν` in the
+degree-two code.
+-/
 structure Root (B : Base T k) (U : ℕ → Set (T → R)) where
   normal : Normal B U
   X : R
   Y : R
   comm : Commute X Y
-  cubic : Y^2 = X^3 - X
+  cubic : Y ^ 2 = X ^ 3 - X
   ν : T → R
   mem : ν ∈ U 2
   at_zero : ν 0 = 1
   x_eq (t : T) (ht : t ≠ 0) : ι (B.x t) * ν t = ν t * X + ι (B.y t) + Y
-  y_eq (t : T) (ht : t ≠ 0) :
-    ι (B.y t) * ν t = ν t * Y + (ι (B.x t)^2 + ι (B.x t) * X + (X^2 - 1))
+  y_eq (t : T) (ht : t ≠ 0)
+    : ι (B.y t) * ν t = ν t * Y + (ι (B.x t) ^ 2 + ι (B.x t) * X + (X ^ 2 - 1))
 
 lemma Normal.root [Infinite T] (N : Normal B U) : Nonempty (Root B U) := by
   obtain ⟨ν, hm, ho, X, Y, hx⟩ := N.generator
@@ -56,7 +58,6 @@ private lemma branch_identity (x X Y v : R) (hx : v * (x - X) = Y)
   have h : -(x^2 + x * X + (X^2 - 1)) = v * Y := by
     rw [neg_eq_iff_add_eq_zero, add_comm]; exact hy.symm
   rw [sub_mul, sq v, mul_assoc v, hx, ← h, add_mul, mul_sub X, ← hc]
-  clear h hx hy hc
   grind
 
 lemma branch {t} (ht : t ≠ 0) (hy : B.y t = 0) :

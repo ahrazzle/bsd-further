@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Pivot
@@ -44,8 +45,8 @@ lemma GL.modular_eq_one (g : GL2 R) : Measure.modularCharacterFun g = 1 := by
       funext fun x => (scalar_commute x z).eq.symm,
     map_mul_left_eq_self]
 
-scoped instance glRight [SecondCountableTopology R]
-    (μ : Measure (GL2 R)) [μ.IsHaarMeasure] : μ.IsMulRightInvariant where
+scoped instance glRight [SecondCountableTopology R] (μ : Measure (GL2 R)) [μ.IsHaarMeasure]
+    : μ.IsMulRightInvariant where
   map_mul_right_eq_self g := by
     rw [μ.map_right_mul_eq_modularCharacterFun_smul, GL.modular_eq_one, one_smul]
 

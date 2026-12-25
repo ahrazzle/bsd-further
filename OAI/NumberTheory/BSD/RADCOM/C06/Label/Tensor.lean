@@ -13,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
-open scoped ENNReal Topology
-open scoped Classical
 
 
 namespace Label
@@ -68,8 +66,6 @@ lemma map_tensor (L : Label X.End α) (M : Label Y.End β)
   rw [tensor, map_prodMap_pair (L.commutes_cylinders M) hf hg,
     map_tensorRight _ _ hf, map_tensorLeft _ _ hg]
   rfl
-
-variable (L M)
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM

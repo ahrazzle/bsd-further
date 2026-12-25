@@ -54,12 +54,6 @@ lemma mul_levelLine (hW : (D ^ 2 • W).Standard True color)
   rw [T.levelLine_add hW hV]
   exact Line.mul_mem hs ht
 
-lemma pow_levelLine (hW : (D ^ 2 • W).Standard True color)
-    (hs : s ∈ (T.levelLine D W).sects) (n : ℕ) :
-    s ^ n ∈ (T.levelLine D (n • W)).sects := by
-  rw [T.levelLine_nsmul hW]
-  exact Line.pow_mem hs n
-
 lemma ofLevel_mem (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color) (s : T.X.Fn) :
     T.ofLevel D W s ∈ T.level D W :=
   CoreBridge.ofSection_level_mem hD hW s
@@ -82,15 +76,6 @@ lemma ofLevel_mul (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
     T.ofLevel D (W + V) (s * t) = T.ofLevel D W s * T.ofLevel D V t := by
   rw [ofLevel, T.levelLine_add hW hV]
   exact T.ofSection_mul hD (T.levelLine_strict hW) (T.levelLine_strict hV) hs ht
-
-lemma ofLevel_pow (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
-    (hs : s ∈ (T.levelLine D W).sects) (n : ℕ) :
-    T.ofLevel D (n • W) (s ^ n) = T.ofLevel D W s ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, zero_smul, T.ofLevel_one hD]
-  | succ n ih =>
-    rw [succ_nsmul, pow_succ, pow_succ, T.ofLevel_mul hD _ hW (T.pow_levelLine hW hs n) hs, ih]
-    rw [smul_comm]; exact hW.nsmul n
 
 lemma ofLevel_bpf (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
     (hV : (D ^ 2 • V).Standard True color)
@@ -116,8 +101,8 @@ lemma ofLevel_eq_iff (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
   · rintro rfl
     exact T.ofLevel_levelSection ha
 
-def levelEquiv (T : Tower) [T.CoreBridge] (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color) :
-    T.level D W ≃ₗ[KB] (T.levelLine D W).sects where
+def levelEquiv (T : Tower) [T.CoreBridge] (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
+    : T.level D W ≃ₗ[KB] (T.levelLine D W).sects where
   toFun a := ⟨T.levelSection D W a, T.levelSection_mem _ _ _⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _)
   map_smul' _ _ := Subtype.ext (map_smul _ _ _)

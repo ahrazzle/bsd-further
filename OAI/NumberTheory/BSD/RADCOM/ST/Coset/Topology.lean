@@ -14,38 +14,60 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.ST.Coset
 open Set Function Filter Topology
 
+/--
+Choose preimages measurably for a continuous map from a
+compact metric space.
+-/
+theorem compact_inverse
+    {A B : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A] [MeasurableSpace A] [BorelSpace A]
+    [TopologicalSpace B] [T2Space B] [MeasurableSpace B] [BorelSpace B]
+    {f : A → B} (hf : Continuous f)
+    : ∃ g : B → A, Measurable g ∧ ∀ x, f (g (f x)) = f x := by
+  classical
+  have := isCompact_iff_compactSpace.mp isCompact_cantorSet
+  obtain ⟨u, hu, hu'⟩ := exists_nat_bool_continuous_surjective_of_compact A
+  let v := u ∘ cantorSetHomeomorphNatToBool
+  have hv : Continuous v := hu.comp cantorSetHomeomorphNatToBool.continuous
+  let p : cantorSet → Set.range f := Set.rangeFactorization f ∘ v
+  have hp : Continuous p := (hf.subtype_mk _).comp hv
+  have hp' : Function.Surjective p :=
+    Set.rangeFactorization_surjective.comp (hu'.comp cantorSetHomeomorphNatToBool.surjective)
+  choose k hk hk' using fun y =>
+    (isClosed_singleton (x := y) |>.preimage hp).isCompact.exists_isMinOn
+      (hp' y) continuous_subtype_val.continuousOn
+  have mk : Measurable k := by
+    suffices m : Measurable fun y => (k y).val from m.subtype_mk
+    refine measurable_of_Iic fun t => ?_
+    have e : (fun y => (k y).val) ⁻¹' Set.Iic t = p '' (Subtype.val ⁻¹' Set.Iic t) := by
+      ext y
+      constructor
+      · exact fun h => ⟨k y, h, hk y⟩
+      · rintro ⟨x, hx, rfl⟩
+        show (k (p x)).val ≤ t
+        exact le_trans (b := x.val) (hk' (p x) (show p x = p x from rfl)) hx
+    rw [e]
+    exact (hp.isClosedMap _ (isClosed_Iic.preimage continuous_subtype_val)).measurableSet
+  refine ⟨
+    _,
+    (hv.measurable.comp mk).dite (measurable_const (a := Classical.ofNonempty))
+      (isCompact_range hf).measurableSet,
+    fun x => ?_
+  ⟩
+  rw [dite_eq_left (Set.mem_range_self _)]
+  exact congrArg Subtype.val (show p (k _) = Set.rangeFactorization f x from hk _)
+
 section Cosets
 
-variable {G : Type*} [MetricSpace G] [Group G] [IsTopologicalGroup G]
-  [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+variable
+  {G : Type*} [MetricSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G]
 
 lemma inverse_representative (K : Subgroup G) (hK : IsClosed (K : Set G)) :
     ∃ f : G ⧸ K → G, Measurable f ∧ ∀ g : G, f (QuotientGroup.mk g) * g ∈ K := by
   let : IsClosed (K : Set G) := hK
-  let := isCompact_iff_compactSpace.mp isCompact_cantorSet
-  obtain ⟨t, ht, hts⟩ := exists_nat_bool_continuous_surjective_of_compact G
-  let g := t ∘ cantorSetHomeomorphNatToBool
-  have hg : Continuous g := ht.comp cantorSetHomeomorphNatToBool.continuous
-  let p := (QuotientGroup.mk : G → G ⧸ K) ∘ g
-  have hp : Continuous p := QuotientGroup.continuous_mk.comp hg
-  have hps : Surjective p := QuotientGroup.mk_surjective.comp
-    (hts.comp cantorSetHomeomorphNatToBool.surjective)
-  choose s hs hs' using fun y =>
-    ((isClosed_singleton (x := y)).preimage hp).isCompact.exists_isMinOn (hps y)
-      continuous_subtype_val.continuousOn
-  have sm : Measurable s := by
-    suffices Measurable (fun y => (s y).val) from this.subtype_mk
-    refine measurable_of_Iic fun x => ?_
-    have e : (fun y => (s y).val) ⁻¹' Iic x = p '' (Subtype.val ⁻¹' Iic x) := by
-      ext y
-      constructor
-      · exact fun hy => ⟨s y, hy, hs y⟩
-      · rintro ⟨a, ha, e⟩
-        exact le_trans (show (s y).val ≤ a.val from hs' y (show a ∈ _ from e)) ha
-    rw [e]
-    exact ((isClosed_Iic.preimage continuous_subtype_val).isCompact.image hp).isClosed.measurableSet
-  exact ⟨(Inv.inv ∘ g) ∘ s, hg.inv.measurable.comp sm,
-    fun x => QuotientGroup.eq.mp (show p _ = _ from hs _)⟩
+  obtain ⟨g, hg, right⟩ := compact_inverse
+    (QuotientGroup.continuous_mk : Continuous (QuotientGroup.mk : G → G ⧸ K))
+  exact ⟨fun x => (g x)⁻¹, hg.inv, fun x => QuotientGroup.eq.mp (right x)⟩
 
 end Cosets
 
@@ -62,34 +84,22 @@ lemma collar {X G A : Type*} [TopologicalSpace X]
     {c : A × G → X} (hc : Continuous c) (a : A) :
     ∃ (J : Set G) (U : Set G), IsCompact J ∧ IsOpen U ∧ J ⊆ U ∧
       ∀ᶠ s in 𝓝 a, ∀ g : G, (c (s,g) ∈ F → g ∈ J) ∧ (c (s,g) ∈ F' → g ∉ U) := by
-  let d : G → X := fun g => c (a,g)
-  have hd : Continuous d := hc.comp (continuous_const.prodMk continuous_id)
-  obtain ⟨U, hU, Fsub, clsub⟩ := normal_exists_closure_subset (hF.preimage hd)
+  have hd : Continuous fun g => c (a, g) := by fun_prop
+  obtain ⟨U, hU, FU, UF'⟩ := normal_exists_closure_subset (hF.preimage hd)
     (hF'.preimage hd).isOpen_compl (preimage_mono disj.subset_compl_right)
-  obtain ⟨W, hW, FW, JW⟩ := normal_exists_closure_subset (hF.preimage hd) hU Fsub
-  let S : Set (A × G) := ((c ⁻¹' F)ᶜ ∪ Prod.snd ⁻¹' W) ∩
-    ((c ⁻¹' F')ᶜ ∪ Prod.snd ⁻¹' (closure U)ᶜ)
-  have hS : IsOpen S :=
-    ((hF.preimage hc).isOpen_compl.union (hW.preimage continuous_snd)).inter
-      ((hF'.preimage hc).isOpen_compl.union
-        (isClosed_closure.isOpen_compl.preimage continuous_snd))
-  have h : {a} ×ˢ (univ : Set G) ⊆ S := by
-    rintro ⟨s,g⟩ ⟨hs, -⟩
-    obtain rfl : s = a := hs
-    refine ⟨?_, ?_⟩
-    · by_cases hg : d g ∈ F
-      · exact .inr (FW hg)
-      · exact .inl hg
-    · by_cases hg : g ∈ closure U
-      · exact .inl (clsub hg)
-      · exact .inr hg
-  obtain ⟨u,v,hou,_,hau,hv,hsub⟩ :=
-    generalized_tube_lemma isCompact_singleton isCompact_univ hS h
-  refine ⟨closure W, U, isClosed_closure.isCompact, hU, JW, ?_⟩
-  filter_upwards [hou.mem_nhds (hau rfl)] with s hs g
-  obtain ⟨h₁, h₂⟩ : (s,g) ∈ S := hsub ⟨hs, hv trivial⟩
-  exact ⟨fun h => h₁.elim (fun nh => False.elim (nh h)) (fun m => subset_closure m),
-    fun h => h₂.elim (fun nh => False.elim (nh h)) (fun nm m => nm (subset_closure m))⟩
+  obtain ⟨W, hW, FW, WU⟩ := normal_exists_closure_subset (hF.preimage hd) hU FU
+  -- A closed condition on `c` that puts `g` in an open set at `a` still does so near `a`.
+  have near {E : Set X} (hE : IsClosed E) {V : Set G} (hV : IsOpen V)
+      (h : ∀ g, c (a, g) ∈ E → g ∈ V) : ∀ᶠ s in 𝓝 a, ∀ g, c (s, g) ∈ E → g ∈ V := by
+    have := isCompact_univ.eventually_forall_of_forall_eventually (x₀ := a)
+      (P := fun s g => (s, g) ∈ (c ⁻¹' E)ᶜ ∪ Prod.snd ⁻¹' V) fun g _ =>
+      ((hE.preimage hc).isOpen_compl.union (hV.preimage continuous_snd)).eventually_mem
+        (or_iff_not_imp_left.mpr fun hg => h g (not_not.mp hg))
+    exact this.mono fun s h g k => (h g trivial).resolve_left (not_not.mpr k)
+  refine ⟨closure W, U, isClosed_closure.isCompact, hU, WU, ?_⟩
+  filter_upwards [near hF hW FW, near hF' isClosed_closure.isOpen_compl fun g h k => UF' k h]
+    with s h h' g
+  exact ⟨fun k => subset_closure (h g k), fun k l => h' g k (subset_closure l)⟩
 
 section Time
 
@@ -154,7 +164,6 @@ lemma negative_collar {μ : Measure (Z G)}
 end Time
 
 open MeasureTheory
-open scoped ENNReal
 
 lemma two_cores {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X]
     [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]

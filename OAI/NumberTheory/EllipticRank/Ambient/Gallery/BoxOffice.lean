@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Span
@@ -9,7 +10,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
@@ -28,7 +28,7 @@ variable {f : Advert z.toPlayhouse} {k : z.Ticket} {e fee : ℝˢ}
 
 lemma mul_strings {a b : ℝˢ} (h : a ≤ₐ[z.G.v] b) :
     z.strings * a ≤ₐ[z.G.v] z.strings * b := by
-  trop +ring [z.strings_spec,z.strings * (a-b)]
+  trop [z.strings_spec,z.strings * (a-b)]
 
 lemma le_dim_cable (keeps : f.Keeps z.v k e fee) (m : z.G.Mod e) :
     z.base.unit * z.G.res e ≤ (z.cable k).dim := by

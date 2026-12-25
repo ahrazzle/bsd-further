@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Rotor
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Turn
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -63,9 +65,12 @@ lemma dist_small (U : S.Tpl) (R c : ℝ) {ε : ℝ} (hε : 0 < ε) :
     (S.ρ 0 U)).const_mul 2 |>.add ((hid.mul_const c).mul_const S.total)
   exact h.eventually (ge_mem_nhds (by simpa))
 
-lemma wingLift [s.RotorLaw] [s.WingReturn] : s.WingLift := by
-  constructor
-  intro Ω D C inst a S U j k _ _ ready ε hε
+/-- Lift to a template with the right secant. -/
+public theorem Stage.exists_wing (U : S.Tpl) {j : ℝ} {k : D → ℝ} (ready : S.Ready U j k)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (T : Stage s Ω a) (e : S.Ext T) (V : T.Tpl),
+      T.dist 0 V (e.lift U) ≤ j + ε
+        ∧ ∃ t ∈ Ioo 0 ε, -t * ((∑ i, k i) + ε) ≤ T.ρ (t • 1) V - T.ρ 0 V := by
   let K := ∑ i, k i
   obtain ⟨R,hR,c,hc,bound⟩ := chooseWing S K hε
   obtain ⟨t,ht,getV⟩ := ready c hc.1
@@ -95,10 +100,5 @@ lemma wingLift [s.RotorLaw] [s.WingReturn] : s.WingLift := by
     unfold K at bound
     have hmul := mul_le_mul_of_nonneg_left bound hd.1.le
     linear_combination hmul
-
-public theorem wingLiftService [h : RotorService] : WingLiftService where
-  out s _ _ := by
-    let := h.out s
-    exact wingLift
 
 end OAI.NumberTheory.BSD.RADCOM.C10

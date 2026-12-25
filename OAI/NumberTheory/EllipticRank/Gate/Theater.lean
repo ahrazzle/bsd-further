@@ -2,14 +2,13 @@
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Stage
 public import OAI.NumberTheory.EllipticRank.Gems.Catalog
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Kit
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Wind Gems
-open scoped NumberField
 
 namespace Stage
 variable (t : Stage) (r : Shard)
@@ -36,8 +35,8 @@ structure Theater extends Stage where
   [num : NumberField K]
   [gal : IsGalois ℚ K]
   scene : Scene
-  C : Config.Costs scene K
-  kit : Kit C
+  C : XCfg.Costs scene K
+  kit : XKit C
   frame : Chart scene (Housing.Axis d)
   retain : Finset (FinPlace K)
   wt_le : retain.card * wt K ≤ I.l
@@ -62,8 +61,5 @@ abbrev toTest {Ω : Type} : (v : Option t.clock.V) → Flow.Test (t.clock.ports 
     Flow.Test (ports t.scene (t.mode v)) Ω
   | none => id
   | some _ => id
-
-/-- Passage from normalized to raw depth. -/
-abbrev raw (d : ℝ) := d * t.n
 
 end Theater

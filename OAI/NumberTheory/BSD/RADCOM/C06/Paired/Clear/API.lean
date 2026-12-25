@@ -53,11 +53,6 @@ lemma bot (a : Floor L r A) : Cheap L r A (fun _ => ⊥) := by
   filter_upwards [a.neutral] with i n
   exact ⟨n.bundle.reg_bot, by simp [n.bundle.deg_bot]⟩
 
-lemma full (a : Floor L r A) : Cheap L r A (fun i => (W.η.ob (A i)).full) := by
-  apply of_lower a tendsto_const_nhds
-  filter_upwards [a.neutral] with i n
-  exact ⟨n.bundle.reg_full, by simp [n.eq]⟩
-
 lemma inf (x : Cheap L r A X) (y : Cheap L r A Y) (a : Floor L r A) :
     Cheap L r A (fun i => X i ⊓ Y i) := by
   have s := x.tends.add y.tends

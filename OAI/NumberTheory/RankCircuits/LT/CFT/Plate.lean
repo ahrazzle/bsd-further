@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.BillNorm
@@ -9,10 +10,11 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
-    {S : Parcel} (b : Breath L S)
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  (t : Flight K L)
+  {S : Parcel} (b : Breath L S)
 
 abbrev Plate := b.action.fixed (rotor t)
 abbrev plus := b.action.plus (rotor t)
@@ -21,8 +23,8 @@ abbrev Mark := b.action.Plus (rotor t) →+ Scale t
 
 abbrev liftTok (x : Kˣ) := Token.lift t.i (Additive.ofMul x)
 
-@[expose] def plate (x : Kˣ) (hx : liftTok t x ∈ b.U) : Plate t b :=
-  ⟨_, (rotor_cover t).secure b _ hx⟩
+@[expose]
+def plate (x : Kˣ) (hx : liftTok t x ∈ b.U) : Plate t b := ⟨_, (rotor_cover t).secure b _ hx⟩
 
 lemma plate_surj (z : Plate t b) : ∃ x h, plate t b x h = z := by
   have eq : t.σ z.val.val.raw = z.val.val.raw :=
@@ -32,8 +34,7 @@ lemma plate_surj (z : Plate t b) : ∃ x h, plate t b x h = z := by
   have j : liftTok t (Units.mk0 x h) = z.val.val := Token.ext e
   exact ⟨_, j.symm ▸ z.val.prop, Subtype.ext (Subtype.ext j)⟩
 
-abbrev press (x : Kˣ) (hx : liftTok t x ∈ b.U) :=
-  plus t b (plate t b x hx)
+abbrev press (x : Kˣ) (hx : liftTok t x ∈ b.U) := plus t b (plate t b x hx)
 
 lemma press_all (z) : ∃ x h, press t b x h = z := by
   obtain ⟨w,rfl⟩ := b.action.plus_surj _ z
@@ -85,10 +86,11 @@ lemma mark_extend (s : Kˣ →* Multiplicative (Scale t)) (kill : ∀ y, s (t.NU
     exact congrArg Multiplicative.toAdd (map_mul s _ _)
   exact ⟨⟨⟨f, by simpa using (add 0 0).symm⟩,add⟩,val⟩
 
-/-- Needed archimedean sign homomorphism onto the Tate group of archimedean
-places. -/
-@[expose] def Flag : Prop :=
+/--
+Needed archimedean sign homomorphism onto the Tate group of archimedean
+places.
+-/
+@[expose]
+def Flag : Prop :=
   ∃ s : (B K none)ˣ →* Multiplicative (Scale t),
-    (∀ᶠ x in 𝓝 1, s x = 1) ∧
-    (∀ y, s (t.NBU none y) = 1) ∧
-    Function.Surjective s
+    (∀ᶠ x in 𝓝 1, s x = 1) ∧ (∀ y, s (t.NBU none y) = 1) ∧ Function.Surjective s

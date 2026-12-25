@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Env
@@ -20,27 +21,34 @@ variable {E : Env}
 abbrev Chart (E : Env) := Finset E.Spot
 
 /-- Ordinary dependence on spots, not closing under split arguments. -/
-def Uses (s : Set E.Spot) {A : Type} (f : E.Ω → A) : Prop :=
+def Uses (s : Set E.Spot) {A : Type*} (f : E.Ω → A) : Prop :=
   ∀ ⦃x y⦄, (∀ p ∈ s, p.sym x = p.sym y) → f x = f y
 
 namespace Chart
 
+/-- Only finitely many desks are used on a chart. Enumerate them in the
+universe of the flow even when the ambient stock has large keys. -/
+def enum (c : E.Chart) : Fin c.card ≃ c :=
+  (Fintype.equivFinOfCardEq (Fintype.card_coe c)).symm
+
 def ctx (c : E.Chart) : Ctx E.flow :=
-  .ofFamily fun p : c => p.val.bundle
+  .ofFamily fun i => (c.enum i).val.bundle
 
 def read (c : E.Chart) (ω : E.Ω) : c.ctx.Ω :=
-  fun p => ω p
+  fun i => ω (c.enum i)
 
 open Classical in
 /-- Fill in default values outside the chart. -/
 def emb (c : E.Chart) (x : c.ctx.Ω) : E.Ω :=
-  fun p => if h : p ∈ c then x ⟨p, h⟩ else Classical.ofNonempty
+  fun p => if h : p ∈ c then
+    Equiv.piCongrLeft (fun q : c => q.val.Sym) c.enum x ⟨p, h⟩
+    else Classical.ofNonempty
 
 end Chart
 
 /-- Station entropy and height, in our units. -/
-def rate (E : Env) {α} (d : Station E.C α) : ℝ := d.reel.e * (E.D / E.Z)
-def ht (E : Env) {α} (d : Station E.C α) : ℝ := d.ready.ht / E.Z
+def rate (E : Env) {α} (d : XStation E.C α) : ℝ := d.reel.e * (E.D / E.Z)
+def ht (E : Env) {α} (d : XStation E.C α) : ℝ := d.ready.ht / E.Z
 
 def Root.e (r : E.Root) := E.rate r.st
 def Root.ht (r : E.Root) := E.ht r.st
@@ -76,7 +84,7 @@ def Chart.Within (c : E.Chart) (s : Set E.Root) : Prop :=
   ∀ r, Spot.root r ∈ c → r ∈ s
 
 /-- A signal supported on roots s via some finitely many legal splits. -/
-def On (s : Set E.Root) {A : Type} (f : E.Ω → A) : Prop :=
+def On (s : Set E.Root) {A : Type*} (f : E.Ω → A) : Prop :=
   ∃ c : E.Chart, c.Sound ∧ c.Within s ∧ Uses c f
 
 def Based (s : Set E.Root) {P : Flow.Ports} (T : Test P E.Ω) : Prop :=

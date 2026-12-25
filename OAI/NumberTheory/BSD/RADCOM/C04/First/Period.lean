@@ -16,7 +16,7 @@ open Tape OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil.AR
 lemma tapeWeight_pos {K : NF} (v : FinPlace K) : 0 < tapeWeight K v :=
   inv_pos.mpr (OAI.NumberTheory.HeckeWeil.absDeg_pos _)
 
-variable (T : First) [AngleAPI.{1,0}] [BetaData T]
+variable (T : First) [AngleAPI.{1, 0}] [BetaData T]
 variable (d : Dim T.M) (v : T.Place) (hp : Unram T.K v.1)
 variable {w h s t : ℝ} {A B : Box}
 include hp
@@ -86,7 +86,7 @@ lemma red_slot_le_pcut [Act T]
 
 variable [Slots T]
 
-omit [AngleAPI.{1,0}] [BetaData T] hp in
+omit [AngleAPI.{1, 0}] [BetaData T] hp in
 lemma indep_slot_period {ι : Type} [Finite ι] {p : Nat.Primes} {X : ι → Box}
     (hX : Box.Period p h X) (hw : h * logPrime p ≤ w) :
     iSupIndep (fun j : ι × T.Color => T.slot d w (X j.1) j.2) := by

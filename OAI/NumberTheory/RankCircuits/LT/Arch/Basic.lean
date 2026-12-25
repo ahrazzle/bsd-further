@@ -26,8 +26,7 @@ structure Profile where
 instance : CoeFun Profile (fun _ ↦ ℝ → ℝ) := ⟨Profile.val⟩
 
 /-- Parabolic integral on a radial profile. -/
-def shell (𝕜 : Type*) [Norm 𝕜] [MeasureSpace 𝕜] (f : ℝ → ℝ) (x : ℝ) : ℝ :=
-  ∫ u : 𝕜, f (x + ‖u‖^2)
+def shell (𝕜 : Type*) [Norm 𝕜] [MeasureSpace 𝕜] (f : ℝ → ℝ) (x : ℝ) : ℝ := ∫ u : 𝕜, f (x + ‖u‖^2)
 
 end Arch
 
@@ -48,9 +47,8 @@ structure Knob where
   /-- Complex radial profile -/
   complexEven : Profile
   abel_realEven : ∀ t, shell ℝ realEven (2 * Real.cosh t) = curve t
-  abel_realOdd : ∀ t,
-    2 * Real.cosh (t/2) * shell ℝ realOdd (2 * Real.cosh t) = curve t
-  abel_complexEven : ∀ t, shell ℂ complexEven (2 * Real.cosh (t/2)) = curve t
+  abel_realOdd : ∀ t, 2 * Real.cosh (t / 2) * shell ℝ realOdd (2 * Real.cosh t) = curve t
+  abel_complexEven : ∀ t, shell ℂ complexEven (2 * Real.cosh (t / 2)) = curve t
 
 namespace Arch
 
@@ -60,26 +58,24 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 def dim (𝕜 : Type*) [RCLike 𝕜] : ℝ := Module.finrank ℝ 𝕜
 
 /-- Matrix "height": squared Frobenius norm normalized by determinant. -/
-def radial (g : GL2 𝕜) : ℝ :=
-  (‖g.a‖^2 + ‖g.b‖^2 + (‖g.c‖^2 + ‖g.d‖^2)) / ‖(det g : 𝕜)‖
+def radial (g : GL2 𝕜) : ℝ := (‖g.a‖ ^ 2 + ‖g.b‖ ^ 2 + (‖g.c‖ ^ 2 + ‖g.d‖ ^ 2)) / ‖(det g : 𝕜)‖
 
 /-- Log-central coordinate. -/
 def depth (g : GL2 𝕜) : ℝ := dim 𝕜 / 2 * Real.log ‖(det g : 𝕜)‖
 
 /-- Twice the complex-linear coefficient of a real matrix, normalized by determinant. -/
 def spin (g : GL2 ℝ) : ℂ :=
-  (((g.a : ℂ) + g.d) + (g.c - (g.b : ℂ)) * Complex.I)
-    / (Real.sqrt ‖(det g : ℝ)‖ : ℂ)
+  (((g.a : ℂ) + g.d) + (g.c - (g.b : ℂ)) * Complex.I) / (Real.sqrt ‖(det g : ℝ)‖ : ℂ)
 
-/-- Basic recipe for densities from a profile, with optional weight factor.
+/--
+Basic recipe for densities from a profile, with optional weight factor.
 The Haar normalization constant will be applied separately.
 -/
 def recipe (h : Knob) (p : Profile) (α : GL2 𝕜 → ℂ) (g : GL2 𝕜) : ℂ :=
   (h.curve (depth g) : ℂ) * (p (radial g) : ℂ) * α g
 
 /-- Restrict to positive determinant at the real place. -/
-def onPos (α : GL2 ℝ → ℂ) (g : GL2 ℝ) : ℂ :=
-  if 0 < (det g : ℝ) then α g else 0
+def onPos (α : GL2 ℝ → ℂ) (g : GL2 ℝ) : ℂ := if 0 < (det g : ℝ) then α g else 0
 
 end Arch
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.TransferSplit
 public import OAI.NumberTheory.BSD.RADCOM.C13.MatchDefs
@@ -50,12 +51,15 @@ lemma TransferAt.transport [M.Action] [Arithmetic] (a : M.TransferAt b Q)
 
 end
 
-public theorem transferAPI [Match.Service] [Arithmetic] [Coh.HorizontalAPI]
-    [Coh.HWallsAPI] : TransferAPI where
+public theorem transferAPI [Match.Service] [Arithmetic] [Coh.HorizontalAPI] [Coh.HWallsAPI]
+    : TransferAPI where
   transfer M _ _ sat := by
     rw [M.transfer_iff]
     intro b R hr
-    obtain ⟨Q,hq,hs,he,hm⟩ := hr.exists_split
-    exact (M.transferAt_split hs).transport (M.exists_comparison sat hq hr he hm)
+    obtain ⟨Q, hq, hs, he, hm⟩ := hr.exists_split
+    rcases b.mark.eq_empty_or_nonempty with h | h
+    · rw [← hm h]
+      exact M.transferAt_split hs
+    exact (M.transferAt_split hs).transport (M.exists_comparison sat hq hr he h)
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

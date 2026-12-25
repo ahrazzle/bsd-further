@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.Algebra.Ring.Subring.Basic
 public import OAI.NumberTheory.Transcendence.Tensor.Layout
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Defs
 
@@ -24,10 +23,11 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 variable {S X Y K : Type}
 
-/-- Push an array of coefficients along a map by summing along fibers.
-Intended for finite types. -/
-def push [AddCommMonoid K] (f : X → Y) (T : X → K) (y : Y) : K :=
-  ∑ᶠ x : {x // f x = y}, T x
+/--
+Push an array of coefficients along a map by summing along fibers.
+Intended for finite types.
+-/
+def push [AddCommMonoid K] (f : X → Y) (T : X → K) (y : Y) : K := ∑ᶠ x : {x // f x = y}, T x
 
 variable (V : View S X)
 
@@ -38,8 +38,7 @@ def setoid (s : S) : Setoid X := ⟨V.rel s, V.equivalence s⟩
 def Space : Type := ∀ s, Quotient (V.setoid s)
 
 instance [Finite X] : Finite V.Space := by
-  let g : V.Space → (∀ s : V.supp, Quotient (V.setoid s)) :=
-    fun x s => x s
+  let g : V.Space → (∀ s : V.supp, Quotient (V.setoid s)) := fun x s => x s
   have := V.finite_supp.fintype
   apply Finite.of_injective g
   intro x y h
@@ -59,14 +58,11 @@ def layout : Layout S V.Space where
   glue _ f := ⟨fun s => f s s, fun _ => rfl⟩
 
 @[simp]
-theorem rel_layout_encode (s : S) (x y : X) :
-    V.layout.rel s (V.encode x) (V.encode y) ↔ V.rel s x y :=
+theorem rel_layout_encode (s : S) (x y : X)
+    : V.layout.rel s (V.encode x) (V.encode y) ↔ V.rel s x y :=
   ⟨Quotient.exact, @Quotient.sound X (V.setoid s) x y⟩
 
 /-- The tensor: sum of weighted basis vectors indexed by observations. -/
-def expand [AddCommMonoid K] (T : X → K) : V.Space → K :=
-  push V.encode T
-
-variable {V}
+def expand [AddCommMonoid K] (T : X → K) : V.Space → K := push V.encode T
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View

@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open HX Filter Params
 variable [PrismAPI]
@@ -37,7 +36,6 @@ class Fair (z : Boat) : Prop extends
   dim_hotPair {p} : z.Has p → ∀ {X : z.ground p}, z.sea ≤ X →
     ((z.hotPair X).dim / z.unit).val =ₐ[z.G.v] z.vol z.sea (X ⊓ z.earth)
 
-  hot_sea {p} : z.Has p → z.hot (p := p) z.sea = ⊥
   hot_earth {p} : z.Has p → z.hot (p := p) z.earth = z.master p
 
   color_iff {p o} {x : z.Bit o} : z.Has p → ∀ {X : z.soil p}, z.sea ≤ X →
@@ -87,11 +85,10 @@ class Fair (z : Boat) : Prop extends
 
 namespace Boat
 export Fair (sharp_eq space unit_pos dim_strip under hot_le hotPair_le dim_hot dim_hotPair
-  hot_sea hot_earth color_iff pair_color_iff color_add hot_roll clears color_track color_prune
+  hot_earth color_iff pair_color_iff color_add hot_roll clears color_track color_prune
   monochrome duplex)
 
 variable (z : Boat) [Fair z]
-
 variable {p : HPrime}
 
 lemma color_zero {o} (hp : z.Has p) :

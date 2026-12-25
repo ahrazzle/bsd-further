@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Base
 
@@ -17,7 +18,7 @@ namespace Approx
 
 def basis := Module.Free.chooseBasis ℚ ℝ
 
-def round (x : ℝ) (i : ℕ) : ℝ := (⌊x * (i+1 : ℕ)⌋ : ℝ) / (i+1 : ℕ)
+def round (x : ℝ) (i : ℕ) : ℝ := (⌊x * (i+1 : ℕ)⌋ : ℝ) / (i + 1 : ℕ)
 
 def lin (i : ℕ) : ℝ →ₗ[ℚ] ℝ := basis.constr ℚ fun j => round (basis j) i
 

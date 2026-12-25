@@ -1,12 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Pulse
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.PiecePrice
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Wing
 
 /-!
 # Making prescribed row-ledgers
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -55,7 +56,7 @@ lemma stamp {β : Type} (hc : 0 ≤ c) (f : α → β) :
   rw [Line.bill_preimage, Line.bill_wire, zero_smul, add_zero, pre_stamp]
   exact stamp_congr D.S p _ (fun _ _ => Subtype.ext_iff)
 
-lemma tent [RealizeAPI] (f : α → Ainf p) (k : ℕ) {a b}
+lemma tent (f : α → Ainf p) (k : ℕ) {a b}
     (ha : 0 < a) (hb : a < b) (hc : 0 < c) :
     Make D c (fun ι q => digit D.frm q f k (up ι (tent a b c))) := by
   obtain ⟨x,count,foot,works⟩ := realize f k ha hb hc 1
@@ -75,7 +76,7 @@ lemma tent [RealizeAPI] (f : α → Ainf p) (k : ℕ) {a b}
   · intro ι q
     simpa only [one_mul] using! works D.frm q _ (norm_r ι) 1 ⟨zero_le_one,le_rfl⟩
 
-variable [RealizeAPI] [Dusk.DigitAPI] [Density]
+variable [Dusk.DigitAPI] [Density]
 
 lemma digit (f : α → Ainf p) (k : ℕ) (hc : 0 ≤ c) {g} (h : Pulse c g) :
     Make D c (fun ι q => digit D.frm q f k (up ι g)) := by

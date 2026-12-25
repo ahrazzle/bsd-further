@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Act
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Roll
@@ -11,14 +12,12 @@ open OAI.NumberTheory.RankCircuits Filter Topology
 namespace OAI.NumberTheory.BSD.RADCOM.CT
 open Fan Rostrum Dusk
 
-
 public theorem tradeProof [WardAPI] [EconomicsAPI] [ProduceAPI] : TradeAPI where
   sound hA _ _ _ _ _ _ _ _ hs hu _ trade z hb hp v := by
-    obtain ⟨k,hk,w⟩ := ProduceAPI.repeat_victory hs trade
+    obtain ⟨k, hk, w⟩ := ProduceAPI.repeat_victory hs trade
     let : NeZero k := ⟨hk.ne'⟩
     rw [← Play.roll_eq] at w
-    refine EconomicsAPI.close hA hs (by unfold runup; positivity)
-      (by exact_mod_cast hk) w z hb ?_ v
+    refine EconomicsAPI.close hA hs (by unfold runup; positivity) (by exact_mod_cast hk) w z hb ?_ v
     intro l v d
     rw [Play.tab_glance, Play.get_roll, cost_repeatBy, hp]
     simp [EReal.nsmul_eq_mul]

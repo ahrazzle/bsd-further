@@ -42,7 +42,6 @@ lemma based_iff : x ∈ based K ↔
   simp only [companion_diag]
   exact ⟨fun hx _ hσ => diagAct_fixed hx hσ, based_of_fixed⟩
 
-
 omit [Weighted] in
 lemma cyclC_res_fixed (ha : a.ga ∈ (Level.full N).ga) :
     UnitHat.res N (cyclC a.base) = 1 := by
@@ -143,8 +142,7 @@ lemma Xcyc_smooth (hx : x ∈ Xcyc) :
   exact ⟨m, Nat.pos_of_ne_zero hm, fun _ ha => h ha⟩
 
 /-- Change of absolute value along the coupled action. -/
-def ride (v : AbsoluteValue X ℝ) (a : CX) : AbsoluteValue X ℝ :=
-  v.comp (companion a).injective
+def ride (v : AbsoluteValue X ℝ) (a : CX) : AbsoluteValue X ℝ := v.comp (companion a).injective
 
 omit [Weighted] in
 lemma ride_apply (v) (a) (x) : ride v a x = v (a • x) := rfl
@@ -173,7 +171,6 @@ lemma Horiz.smul_full {n : ℕ}
     (hx : Horiz (full N) n x) (ha : a.ga ∈ Set.range ig) :
     Horiz (full N) n (a • x) :=
   hx.smul fun _ => Analytic.smul_full ha
-
 
 lemma smul_full_of_level {M : ℕ} [NeZero M]
     (ha : ∀ g ∈ (Level.full M).ga, a.ga⁻¹*g*a.ga ∈ (Level.full N).ga)

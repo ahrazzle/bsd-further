@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -97,7 +96,7 @@ private theorem packing {G : Scale} {D : Type}
     rw [← add_sum_erase _ _ hj]
     exact (add_le_add le_rfl smaller).trans (by rw [sub_add_cancel]; exact hi _ hj)
 
-variable [Soundness] [Fintype M] [Fintype E]
+variable [Fintype M] [Fintype E]
 variable (u : q.Run)
 variable (inj : Function.Injective (fun i => q.group (f i)))
 
@@ -156,7 +155,7 @@ def rent :=
 
 include inj
 
-theorem ship [Tight] (pd : u.Paid)
+theorem ship (pd : u.Paid)
     {r : E → z.G.R} (valid : ∀ e, q.r (f (n.low e)) ≤ r e ∧ q.r (f (n.high e)) ≤ r e) :
     n.value A r ≤ₐ[k.g.v]
       ((∑ a, q.α (f a) * ∑ t ∈ n.towns, u.fund (f a) t) + n.rent u d A).val := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Syntax
 
@@ -26,16 +27,9 @@ def offset [Add Λ] (s : Finset ℕ) (j : ℕ → ℕ) (τ : ℕ → Λ) : Pairi
 variable (s : Finset ℕ) (j : ℕ → ℕ)
 @[simp] lemma s_same : (same (Λ := Λ) s j).s = s := rfl
 @[simp] lemma j_same : (same (Λ := Λ) s j).j = j := rfl
-@[simp] lemma tag_same : (same (Λ := Λ) s j).tag = (fun _ g => g) := rfl
 
-@[simp] lemma s_one (i k) : (one (Λ := Λ) i k).s = {i} := rfl
 @[simp] lemma j_one (i k) : (one (Λ := Λ) i k).j = (fun _ => k) := rfl
 @[simp] lemma tag_one (i k) : (one (Λ := Λ) i k).tag = (fun _ g => g) := rfl
-
-@[simp] lemma s_offset [Add Λ] (τ : ℕ → Λ) : (offset s j τ).s = s := rfl
-@[simp] lemma j_offset [Add Λ] (τ : ℕ → Λ) : (offset s j τ).j = j := rfl
-@[simp] lemma tag_offset [Add Λ] (τ : ℕ → Λ) :
-    (offset s j τ).tag = (fun i g => g + τ (j i)) := rfl
 
 lemma offset_zero [AddZeroClass Λ] : offset (Λ := Λ) s j 0 = same s j := by
   unfold offset same
@@ -55,8 +49,6 @@ namespace Price
 
 def const (e l : ℝ) : Price := ⟨fun _ => e, fun _ => l⟩
 
-@[simp] lemma level_const (e l) : (const e l).level = (fun _ => e) := rfl
-@[simp] lemma slope_const (e l) : (const e l).slope = (fun _ => l) := rfl
 @[simp] lemma surplus_const (e l x) : (const e l).surplus x = e - l * x.2 := rfl
 
 lemma valid_const {I : Band} {e l : ℝ} (h : I.nuHi ≤ l) : (const e l).Valid I where

@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.Width
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Defs
 import OAI.NumberTheory.BSD.RADCOM.HMat.ElimOrder
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.QMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Neutral mixed objects
@@ -23,7 +23,7 @@ lemma HMat.PosDefOn.elimOn_eq_zero_of_mul {ι : Type} {s : Finset ι} {A : HMat 
     A.elimOn s = 0 := by
   have e : L * QMat.pick s * (A.elimOn s).mat = (A.elimOn s).mat := by
     rw [elimOn_eq_schur, mat_schur]
-    qmat [h]
+    simp only [qmat_simp, ← QMat.mul_assoc, h]
   exact HMat.ext (by rw [← e, QMat.mul_assoc, ha.pick_mul_elimOn, QMat.mul_zero]; rfl)
 
 namespace Mix
@@ -47,7 +47,7 @@ lemma Post.elimOn_ray (p : Post a) (c : ℚ) {w : ℚ} (h : 0 < w) :
   apply (p.ok_ray c h).ok.pd.elimOn_eq_zero_of_mul (v.adj * u)
   rw [show p.ray c = v.sq from rfl, ← Rat.cast_smul_eq_qsmul ℝ, HMat.mat_smul,
     HMat.mat_sq, QMat.mul_smul]
-  qmat [hu]
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq hu]
 
 lemma Post.energy_ray (p : Post a) (c : ℚ) {w : ℚ} (h : 0 < w) :
     p.fr.energy (w • p.ray c) = 0 := by

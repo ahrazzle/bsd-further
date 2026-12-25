@@ -15,7 +15,6 @@ Main use: solar maps, the generic-to-local morphisms of a
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -82,7 +81,7 @@ def em (x : Em G A) : Em H A where
 
 @[simp] lemma val_em (x : Em G A) : (f.em x).val = f x.val := rfl
 
-variable [EmAPI] [ProjLaw G] [ProjLaw H]
+variable [ProjLaw G] [ProjLaw H]
 
 @[simp] lemma size_em (x : Em G A) : AR.size (f.em x) = AR.size x := by
   rw [← Em.size_val, val_em, size, Em.size_val]

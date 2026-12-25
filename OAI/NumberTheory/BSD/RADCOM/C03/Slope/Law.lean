@@ -133,18 +133,8 @@ end
 lemma mass_pos : 0 < a.mass ↔ a ≠ 0 := by
   rw [a.mass_nonneg.lt_iff_ne, ne_comm, Ne, mass_eq_zero]
 
-instance : Nontrivial SLaw := ⟨0, 1, by intro h; simpa using congrArg mass h⟩
-
 lemma call_ext {a b : SLaw} (h : ∀ t, a.call t = b.call t) : a = b :=
   ext (OAI.NumberTheory.HeckeWeil.AR.Strike.ext a.integrable b.integrable h)
-
-instance : IsCancelAdd SLaw := by
-  refine { add_left_cancel := ?_, add_right_cancel := ?_ }
-  all_goals
-    intros x y z h
-    apply call_ext
-    intro t
-    simpa using congrArg (fun a => a.call t) h
 
 section
 variable (f : ℝ → ℝ) (hf : Integrable f a.μ)
@@ -243,7 +233,6 @@ lemma restrict_add_compl {S} (hS : MeasurableSet S) : a.restrict S + a.restrict 
   ext (Measure.restrict_add_restrict_compl hS)
 lemma lower_restrict_Ici (t) : (a.restrict (Ici t)).Lower t :=
   ae_restrict_mem measurableSet_Ici
-
 lemma call_secant (hst : s < t) :
     (a.call s - a.call t) / (t - s) ∈ Icc (a.μ.real (Ici t)) (a.μ.real (Ioi s)) :=
   OAI.NumberTheory.HeckeWeil.AR.Strike.secant a.integrable hst

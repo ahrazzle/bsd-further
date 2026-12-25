@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TArr
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PartCharge
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Includes
+import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Install
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Arr Ob Cut Filter
@@ -19,8 +20,7 @@ open Sheet Arr Ob Cut Filter
 /-! ## Sector projections -/
 
 section
-variable (W : Coh) [W.Coords] {r : RP} {s : Zone r}
-  (hs : s ≠ ⊥) {h : ℝ} (p : 0 ≤ h)
+variable (W : Coh) [W.Coords] {r : RP} {s : Zone r} (hs : s ≠ ⊥) {h : ℝ} (p : 0 ≤ h)
 
 include hs
 
@@ -57,11 +57,10 @@ lemma part_zone_gap {A U} (hu : U ≤ ((W.place r).red h A).full) :
     simpa using hu
 
 omit hs in
-public theorem charge_part_sector {A X Y} {F : NF} (z : Sector F r)
-    (x : W.Reg A X) (y : W.Reg A Y) :
-    W.charge (W.part z.zone ((W.place r).red h A)
-      ((W.place r).spec h A X ⊔ (W.place r).spec h A Y)) =
-    W.charge ((W.lit.sectorPlace z).spec h A X ⊔ (W.lit.sectorPlace z).spec h A Y) := by
+public theorem charge_part_sector {A X Y} {F : NF} (z : Sector F r) (x : W.Reg A X) (y : W.Reg A Y)
+    : W.charge (W.part z.zone ((W.place r).red h A)
+        ((W.place r).spec h A X ⊔ (W.place r).spec h A Y))
+      = W.charge ((W.lit.sectorPlace z).spec h A X ⊔ (W.lit.sectorPlace z).spec h A Y) := by
   have i := W.includes_zone z.zone_ne_bot
   rw [W.part_zone_gap z.zone_ne_bot p, Arr.map_sup, i.reduce_spec p x, i.reduce_spec p y]
   · rfl
@@ -71,18 +70,19 @@ end
 
 namespace Ultra
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
-  {W : ι → Coh} {V : Coh}
-  (L : Ultra U W V) [L.BundleLaws] {r : RP}
+variable
+  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} (L : Ultra U W V) [L.BundleLaws]
+  {r : RP}
 
 /-! ## Twists in limits -/
 
 section Twists
 
-variable {g : ι → Ground} {R : ∀ i, (W i).Lit (g i)}
-  {S : V.Lit ⊤}
+variable {g : ι → Ground} {R : ∀ i, (W i).Lit (g i)} {S : V.Lit ⊤}
 
-@[expose] public def Twists (R : ∀ i, (W i).Lit (g i)) (S : V.Lit ⊤) : Prop :=
+@[expose]
+public def Twists (R : ∀ i, (W i).Lit (g i)) (S : V.Lit ⊤) : Prop :=
   ∀ d, L.Pass (fun i => (R i).line d) 1 (S.line d)
 
 namespace Twists
@@ -98,8 +98,8 @@ lemma zonePlace {s : Zone r} (hs : s ≠ ⊥) (ho : ∀ᶠ i in U, s.Over (g i))
     rw [S.zonePlace_line s.over_all hs]
     exact (T _).congr (ho.mono fun i hi => ((R i).zonePlace_line hi hs t).symm)
 
-public theorem sectorPlace (hg : Exhaust U g) {F : NF} (z : Sector F r) :
-    L.Lines (fun i => (R i).sectorPlace z) (S.sectorPlace z) :=
+public theorem sectorPlace (hg : Exhaust U g) {F : NF} (z : Sector F r)
+    : L.Lines (fun i => (R i).sectorPlace z) (S.sectorPlace z) :=
   T.zonePlace z.zone_ne_bot ((hg F).mono fun _ hi => z.over_zone.mono hi)
 
 end Twists
@@ -112,9 +112,11 @@ variable [∀ i, (W i).Coords] [L.FractionLaws] [L.CutLaws] [L.ArrowLaws]
 
 namespace Twists
 
-variable [V.Coords] [L.Here]
+variable
+  [V.Coords] [L.Here]
   {L} (T : L.Twists (fun i => (W i).lit) V.lit)
-  {h : ℝ} (p : 0 ≤ h) (a : L.BLink)
+  {h : ℝ} (p : 0 ≤ h)
+  (a : L.BLink)
 
 include T
 
@@ -149,20 +151,20 @@ lemma parts : L.Parts where
 
 end Twists
 
-public theorem exists_coords [CoordTheory] [V.Core] [L.PlaceLaws] :
-    ∃ c : V.CoordsData, let := c.coords; ∃ _ : L.Here, L.Parts := by
-  obtain ⟨d,hd⟩ := L.exists_here
+public theorem exists_coords [V.Core] [L.PlaceLaws]
+    : ∃ c : V.CoordsData, let := c.coords; ∃ _ : L.Here, L.Parts := by
+  obtain ⟨d, hd⟩ := L.exists_here
   let := d.here
   have hd : L.Here := hd
-  obtain ⟨S,T⟩ := L.exists_lit (fun i => (W i).lit) (fun _ => .of_forall fun _ => le_top)
+  obtain ⟨S, T⟩ := L.exists_lit (fun i => (W i).lit) (fun _ => .of_forall fun _ => le_top)
   have hl r (t : ℝ) : S.line (t • Bill.atRP r) = (V.place r).line t := by
     apply BundleLaws.unique (T _) ((L.place r).pass t)
     exact .of_forall fun i => (W i).lit_line r t
-  obtain ⟨e,he⟩ := CoordTheory.install S hl
+  obtain ⟨e, he⟩ := S.install hl
   let := e.coords
   have he : V.lit = S := he
   subst S
-  exact ⟨⟨d,e⟩, hd, Twists.parts T⟩
+  exact ⟨⟨d, e⟩, hd, Twists.parts T⟩
 
 end Ultra
 end OAI.NumberTheory.BSD.RADCOM.Coh
@@ -173,8 +175,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Lift
 open Coh Sheet Filter
 universe u
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
-  {W : ι → Coh} [∀ i, (W i).Core] {V : Coh} [V.Core]
+variable
+  {ι : Type u} [Small.{1} ι] [UPTheory]
+  {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Core]
+  {V : Coh} [V.Core]
   (L : Limit U W V)
 
 include L in
@@ -191,8 +195,9 @@ lemma scaled_target (scale : ∀ i, (W i).Scaled) : V.Scaled where
       ?_, h.on, h.iso (.of_forall iso)⟩
     exact tendsto_nhds_unique a.r (tendsto_const_nhds.congr' (.of_forall fun i => (hA₁ i).symm))
 
-variable [CoordTheory] [TrimTheory] [BookData.Compact.{u}] [BookData.Keep] [Sep.LimitKeep.{u}]
-  [FreeUl U] [∀ i, (W i).C.Linear ℚ]
+variable
+  [TrimTheory] [BookData.Compact.{u}] [BookData.Keep] [Sep.LimitKeep.{u}] [FreeUl U]
+  [∀ i, (W i).C.Linear ℚ]
   (scale : ∀ i, (W i).Scaled) (book : ∀ i, (W i).Bookable)
   {D₀ : ℕ → ℕ} (sep : ∀ i, Sep.CatSep D₀ (W i).N)
 
@@ -200,7 +205,7 @@ section
 
 include scale book sep
 
-omit [CoordTheory] [TrimTheory] in
+omit [TrimTheory] in
 include L in
 lemma litReady_trim
     {T : Coh} [T.Coords] [T.Dense] [T.Trimmed]
@@ -219,12 +224,10 @@ lemma litReady_trim
     exact Sep.LimitKeep.limitTrim L F (.of_forall sep)
 
 /-- Trim at the inner level. -/
-public theorem inner_trim {g : ι → Ground}
-    (hg : Ultra.Exhaust U g) (R : ∀ i, (W i).Lit (g i)) :
-    ∃ (T : Coh) (_ : T.Coords) (_ : T.Dense) (_ : T.Trimmed)
-      (F : Strong T V) (S : V.Lit ⊤),
+public theorem inner_trim {g : ι → Ground} (hg : Ultra.Exhaust U g) (R : ∀ i, (W i).Lit (g i))
+    : ∃ (T : Coh) (_ : T.Coords) (_ : T.Dense) (_ : T.Trimmed) (F : Strong T V) (S : V.Lit ⊤),
       LitReady D₀ T ∧ F.Trim ∧ L.Twists R S ∧ F.PreservesLit T.lit S := by
-  obtain ⟨S,hS⟩ := L.exists_lit R hg
+  obtain ⟨S, hS⟩ := L.exists_lit R hg
   obtain ⟨T, _, _, _, F, _⟩ := TrimTheory.exists_trim V
   have : T.TorComplete := F.trim_torComplete_iff.mp L.torComplete
   obtain ⟨t, ht⟩ := CoordTheory.trim_lit F S
@@ -232,8 +235,18 @@ public theorem inner_trim {g : ι → Ground}
   let := d.coords
   have hd : T.lit = t := hd
   subst t
-  exact ⟨T, d.coords, inferInstance, inferInstance, F, S, litReady_trim L scale book sep F,
-    inferInstance, hS, ht⟩
+  exact ⟨
+    T,
+    d.coords,
+    inferInstance,
+    inferInstance,
+    F,
+    S,
+    litReady_trim L scale book sep F,
+    inferInstance,
+    hS,
+    ht
+  ⟩
 
 end
 
@@ -247,8 +260,21 @@ public theorem outer_service [Limit.Theory.{u}] : Outer.{u} where
     have : T.TorComplete := F.trim_torComplete_iff.mp L.torComplete
     obtain ⟨d, hd⟩ := CoordTheory.trim_coords F
     let := d.coords
-    refine ⟨V, c.coords, L, here, parts, T, d.coords, inferInstance, inferInstance, F, ?_,
-      inferInstance, hd⟩
+    refine ⟨
+      V,
+      c.coords,
+      L,
+      here,
+      parts,
+      T,
+      d.coords,
+      inferInstance,
+      inferInstance,
+      F,
+      ?_,
+      inferInstance,
+      hd
+    ⟩
     let : ∀ i, (W i).C.Linear ℚ := fun i => (W i).C.restrictLinear ℚ KB
     exact litReady_trim L (fun i => (h i).scaled) (fun i => (h i).bookable) (fun i => (h i).sep) F
 

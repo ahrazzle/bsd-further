@@ -18,8 +18,7 @@ variable {T : Tower} {W : Coh} {a : ℕ}
 variable (M : Mix T W a) (b : Frame a) (Q : HMat ℕ) (v : QRow ℕ) (P : T.E.dyadic)
 
 /-- Arrow multiplying by a wall at depth r. -/
-abbrev wallMult (r : ℚ) :=
-  M.mult b Q (r • v.sq) (wall T.E .E v P.val r)
+abbrev wallMult (r : ℚ) := M.mult b Q (r • v.sq) (wall T.E .E v P.val r)
 
 /-- Primal packet: inf of images at all allowable rationals ≤ r. -/
 def packet (r : ℝ) : W.G.Cut :=
@@ -27,8 +26,7 @@ def packet (r : ℝ) : W.G.Cut :=
     (M.wallMult b Q v P s).im
 
 /-- Dual packet. -/
-def dualPacket (r : ℝ) : W.G.Back.Cut :=
-  (W.η.ob (M.obj b Q)).perp (M.packet b Q v P r)
+def dualPacket (r : ℝ) : W.G.Back.Cut := (W.η.ob (M.obj b Q)).perp (M.packet b Q v P r)
 
 /-- Primal packet along an axis. -/
 abbrev hpacket (i : ℕ) := M.packet b Q (QMat.unitRow i)
@@ -41,7 +39,6 @@ variable [W.Metric]
 lemma packet_le (r) :
     M.packet b Q v P r ≤ (W.η.ob (M.obj b Q)).full :=
   meets_le_self ..
-
 
 variable {r : ℝ}
 

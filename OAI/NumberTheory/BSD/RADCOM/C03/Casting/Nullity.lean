@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Fork
 
@@ -92,15 +93,14 @@ lemma nullity_via [DecidableEq ι] (c : Wire A ι τ) (e : back A l * c = 1)
   exact nullity_back h.swap _ _
 
 omit h in
-theorem rank_nullity (f : Wire A ι κ) (x : Chip S A ι) (y : Chip S A κ) :
-    x.mass - (x ⊓ comap f y).mass = (map f x).mass - (map f x ⊓ y).mass := by
+theorem rank_nullity (f : Wire A ι κ) (x : Chip S A ι) (y : Chip S A κ)
+    : x.mass - (x ⊓ comap f y).mass = (map f x).mass - (map f x ⊓ y).mass := by
   classical
   have h := Fork.sum (ι := ι) (κ := κ)
   let c : Wire A ι (ι ⊕ κ) := fwd A Sum.inl + fwd A Sum.inr * f
   have e : back A (Sum.inl : _ → ι ⊕ κ) * c = 1 := by
     unfold c
-    rw [Matrix.mul_add, ← Matrix.mul_assoc, h.ll, h.lr,
-      Matrix.zero_mul, add_zero]
+    rw [Matrix.mul_add, ← Matrix.mul_assoc, h.ll, h.lr, Matrix.zero_mul, add_zero]
   have a := nullity_via h c e x y
   have e' : back A (Sum.inr : _ → ι ⊕ κ) * c = f := by
     unfold c

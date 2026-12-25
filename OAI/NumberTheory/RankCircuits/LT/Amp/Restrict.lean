@@ -9,8 +9,6 @@ public import Mathlib.Analysis.Complex.Tietze
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 variable {A B D : Amp X} {s t : Set X} {f g : X → ℂ} {C C' : ℝ}
 
@@ -19,7 +17,7 @@ lemma Bound.restrict (h : A.Bound C s) (h' : A.Within t) : A.Bound C t := by
   refine ⟨h.nonneg,?_⟩
   intro f hf r hr b
   obtain rfl|rpos := hr.eq_or_lt
-  · rw [within_iff_zero.mp h' hf (by simpa using b)] ; simp
+  · rw [within_iff_zero.mp h' hf (by simpa using b)]; simp
   let g := fun x => (r / max r ‖f x‖) • f x
   have m x : 0 < max r ‖f x‖ := rpos.trans_le (le_max_left ..)
   have cg : Continuous g := (continuous_const.div (by fun_prop)
@@ -101,48 +99,6 @@ lemma Within.represent [CompactSpace s] (h : A.Within s) :
     simpa using b.restrict h
   obtain ⟨L,_,e⟩ := b'.representOn continuous_subtype_val
   exact ⟨L,e⟩
-
-lemma ofCLM [CompactSpace X] (L : C(X,ℂ) →L[ℂ] ℂ) :
-    ∃ A : Amp X, A.Bound ‖L‖ Set.univ ∧
-      ∀ (f : X → ℂ) (hf : Continuous f), A f = L ⟨f,hf⟩ := by
-  classical
-  let T (f : X → ℂ) := if h : Continuous f then L ⟨f,h⟩ else 0
-  have b : Estimate T ‖L‖ Set.univ := by
-    refine ⟨norm_nonneg _,?_⟩
-    intro f hf r hr b
-    unfold T; rw [dite_eq_left hf]
-    exact (L.le_opNorm _).trans (mul_le_mul_of_nonneg_left
-      ((ContinuousMap.norm_le _ hr).mpr fun x => b x trivial) (norm_nonneg _))
-  have adm : Admissible T := by
-    refine ⟨?_,?_,_,_,isCompact_univ,b⟩
-    · intro f g hf hg
-      unfold T; rw [dite_eq_left (by fun_prop),dite_eq_left hf,dite_eq_left hg, ← map_add]; rfl
-    · intro c f hf
-      unfold T; rw [dite_eq_left (by fun_prop),dite_eq_left hf]
-      exact map_smul L c ⟨f,hf⟩
-  exact ⟨⟨T,adm,fun _ h => dite_eq_right h⟩,b,fun _ hf => dite_eq_left hf⟩
-
-lemma Bound.lift {p : Y → X} {t : Set Y}
-    (h : A.Bound C (p '' t)) (hp : Continuous p) (ht : IsCompact t) :
-    ∃ B : Amp Y, B.Bound C t ∧ B.push p = A := by
-  let q : t → X := fun y => p y
-  have := isCompact_iff_compactSpace.mp ht
-  have b : A.Bound C (Set.range q) :=
-    h.mono le_rfl (by rintro _ ⟨y,hy,rfl⟩; exact ⟨⟨y,hy⟩,rfl⟩)
-  obtain ⟨L,bL,e⟩ := b.representOn (hp.comp continuous_subtype_val)
-  obtain ⟨B,bB,eB⟩ := ofCLM L
-  refine ⟨B.push Subtype.val,(bB.push _).mono bL (by simp),?_⟩
-  ext f hf
-  rw [push_apply _ hp hf,push_apply _ continuous_subtype_val (by fun_prop),
-    eB _ (by fun_prop)]
-  exact e f hf
-
-lemma Within.lift {p : Y → X} {t : Set Y}
-    (h : A.Within (p '' t)) (hp : Continuous p) (ht : IsCompact t) :
-    ∃ B : Amp Y, B.Within t ∧ B.push p = A := by
-  obtain ⟨_,_,_,b⟩ := A.bounded
-  obtain ⟨B,bB,e⟩ := (b.restrict h).lift hp ht
-  exact ⟨B,bB.within,e⟩
 
 lemma eq_of_test [NormalSpace X] [T2Space X] {x y : X}
     (h : ∀ f : X → ℂ, Continuous f → f x = f y) : x = y := by

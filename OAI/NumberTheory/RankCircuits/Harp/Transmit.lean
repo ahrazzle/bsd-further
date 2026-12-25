@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -10,12 +11,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 
 open Arena Dynamo Harp
-variable (z : Archive) [z.Ukulele] [z.PitchEngine]
+variable (z : Archive) [z.Ukulele]
 
 open ScaleSeq Stencil Hearth
 variable {r : Row} {t : ℝˢ} {f : Fuel}
@@ -51,7 +51,6 @@ theorem broadcast_flash (r) (ht : |t| ≤ clockCap) (i) :
   exact Broadcast.add (Broadcast.add (z.broadcast_stem _ ht (physical_sized _))
     ((z.broadcast_j r ht).scale (by rtrop))) (z.broadcast_pen r)
 
-omit [z.PitchEngine] in
 theorem broadcast_total (ok : f.OK) (s : Row → ℝˢ → Score z.E)
     (h : ∀ r t, |t| ≤ clockCap → z.Broadcast (s r t)) :
     z.Broadcast (f.total s) := by

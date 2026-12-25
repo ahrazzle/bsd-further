@@ -10,8 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
-
 
 open HX.Obj
 
@@ -34,7 +32,6 @@ theorem of_cut (x : X.Fits g) (y : Y.Fits g)
     (e : ∀ t, X.cut t ≡ₐ[g] Y.cut t) : Twins g X Y :=
   ⟨x,y, Flag.SoftVia.tiny_d₁ (.of_cut x y (by intro; rw [Aperture.Screen.image_id]; exact (e _).1))
     (.of_cut y x (by intro; rw [Aperture.Screen.image_id]; exact (e _).2))⟩
-
 
 theorem owe (h : Twins g X Y) (k : Twins g Z W) (a) :
     (X.owe Z a).val =ₐ[g.v] (Y.owe W a).val := by

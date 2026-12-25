@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
@@ -30,5 +31,5 @@ lemma Bay.supply (V : GRep p) (hp : 2 < p.val) (hi : V.Irred) :
 
 theorem bell [Chebot] : Bell where
   diagnostic V hp hi := by
-    obtain ⟨b,rfl,-⟩ := Bay.supply V hp hi
+    obtain ⟨b, rfl, -⟩ := Bay.supply V hp hi
     exact b.diagnostic

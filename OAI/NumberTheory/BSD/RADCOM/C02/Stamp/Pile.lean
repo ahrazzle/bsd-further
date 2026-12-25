@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
 
@@ -86,7 +87,7 @@ lemma Rel.live : Rel g h → (Live S.u g.card ↔ Live S.u h.card) := by
   rw [← live_rename_iff e]
   exact eventually_congr (p.mono fun _ h => h.choose_spec.gen.ne_iff)
 
-lemma Rel.val [ScoreAPI] (F : Hand s D) :
+lemma Rel.val (F : Hand s D) :
     Rel g h → F.val g.card = F.val h.card := by
   rintro ⟨e,p⟩
   rw [← F.rename g.caged e]
@@ -206,7 +207,7 @@ lemma Caged.pile_rename {M : Layout τ} {g : I → Card K D L} (hg : Caged S.u g
 
 namespace Hand
 
-variable [ScoreAPI] (F : Hand s D)
+variable (F : Hand s D)
 
 def price : Pile S D → WithBot (Money s.u) :=
   Quotient.lift (fun g : Scroll S D => F.val g.card)

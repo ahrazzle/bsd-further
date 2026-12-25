@@ -18,8 +18,7 @@ open OAI.NumberTheory.HeckeWeil AR G C02
 
 variable {c : Loom} {X Y Z : Shape c} {a b d : c.g.G}
 
-def Ledger (X : Shape c) :=
-  (a : c.g.G) → Chip c.S (c.g.R a) (X.Slot a)
+def Ledger (X : Shape c) := (a : c.g.G) → Chip c.S (c.g.R a) (X.Slot a)
 
 namespace Ledger
 
@@ -38,10 +37,7 @@ instance : Lattice (Ledger X) :=
 instance : BoundedOrder (Ledger X) :=
   inferInstanceAs (BoundedOrder ((a : c.g.G) → Chip c.S (c.g.R a) (X.Slot a)))
 
-@[simp] lemma bot_apply (a) : (⊥ : Ledger X) a = ⊥ := rfl
 @[simp] lemma top_apply (a) : (⊤ : Ledger X) a = ⊤ := rfl
-@[simp] lemma inf_apply (x y : Ledger X) (a) : (x ⊓ y) a = x a ⊓ y a := rfl
-@[simp] lemma sup_apply (x y : Ledger X) (a) : (x ⊔ y) a = x a ⊔ y a := rfl
 
 instance : Len (Ledger X) := ⟨fun x => ∑ᶠ a, c.g.weight a * (x a).mass⟩
 
@@ -51,8 +47,9 @@ lemma tally_len (x : Ledger X) :
 
 instance : ValLat (Ledger X) where
   len_mono x y h := (tally_len x).le (tally_len y) fun a => Chip.mass_mono (h a)
-  len_val x y := ((tally_len _).add (tally_len _)).same
-    ((tally_len x).add (tally_len y)) fun _ => Chip.mass_val ..
+  len_val x y :=
+    ((tally_len _).add (tally_len _)).same ((tally_len x).add (tally_len y)) fun _ =>
+      Chip.mass_val ..
 
 lemma len_bot : len (⊥ : Ledger X) = 0 :=
   (tally_len _).same (.zero _) (fun _ => Chip.mass_bot)
@@ -75,10 +72,9 @@ lemma rk_dot (a : c.g.G) : rk (Shape.dot a) = c.g.weight a := by
 def Clean (x : Ledger X) := ∀ a, (x a).Clean
 def Reg (x : Ledger X) := ∀ a, (x a).Reg
 
-def deg (p : Palette X) (x : Ledger X) : ℝ :=
-  ∑ᶠ a, c.g.weight a * Chip.deg (p a) (x a)
+def deg (p : Palette X) (x : Ledger X) : ℝ := ∑ᶠ a, c.g.weight a * Chip.deg (p a) (x a)
 
-def D (p : Palette X) : Deg (Ledger X) ℝ := ⟨Reg,deg p⟩
+def D (p : Palette X) : Deg (Ledger X) ℝ := ⟨Reg, deg p⟩
 
 lemma tally_deg (p : Palette X) (x : Ledger X) :
     Tally c.g.weight (fun a => Chip.deg (p a) (x a)) (deg p x) :=

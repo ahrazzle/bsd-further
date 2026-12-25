@@ -20,7 +20,6 @@ abbrev Bulk := Additive (Ωˣ ⧸ liftUnits.range)
 
 def classOf (x : Ωˣ) : Bulk := Additive.ofMul (QuotientGroup.mk x)
 
-
 lemma classOf_zero {x : Ωˣ} : classOf x = 0 ↔ ∃ f, liftX f = ↑x := by
   change (QuotientGroup.mk x : Ωˣ ⧸ liftUnits.range) = 1 ↔ _
   rw [QuotientGroup.eq_one_iff]
@@ -37,8 +36,7 @@ lemma classOf_mul (x y) : classOf (x*y) = classOf x + classOf y := rfl
 lemma classOf_inv (x) : classOf x⁻¹ = -classOf x := rfl
 lemma classOf_pow (x) (n : ℕ) : classOf (x^n) = n • classOf x := rfl
 
-def Has (n : ℕ) (w : Bulk) (f : X) : Prop :=
-  ∃ x : Ωˣ, classOf x = w ∧ (x : Ω) ^ n = liftX f
+def Has (n : ℕ) (w : Bulk) (f : X) : Prop := ∃ x : Ωˣ, classOf x = w ∧ (x : Ω) ^ n = liftX f
 
 namespace Has
 
@@ -98,15 +96,16 @@ end Has
 
 /-- The subgroup represented at level N. -/
 def onFull (p : Primes) (N : ℕ) : AddSubgroup Bulk where
-  carrier := {w | ∃ (k : ℕ) (f : X),
-    Has (p.val ^ k) w f ∧ Horiz (full N) (p.val ^ k) f}
+  carrier :=
+    {w | ∃ (k : ℕ) (f : X),
+      Has (p.val ^ k) w f ∧ Horiz (full N) (p.val ^ k) f}
   zero_mem' := ⟨0, 1, Has.one, Horiz.one⟩
   neg_mem' := by
     rintro x ⟨k, f, hx, hf⟩
     exact ⟨k, f⁻¹, hx.neg, hf.inv⟩
   add_mem' := by
     rintro x y ⟨k, f, hx, hf⟩ ⟨l, g, hy, hg⟩
-    refine ⟨k+l, f ^ (p.val ^ l) * g ^ (p.val ^ k), ?_⟩
+    refine ⟨k + l, f ^ (p.val ^ l) * g ^ (p.val ^ k), ?_⟩
     rw [pow_add]
     refine ⟨(hx.raise _).add ?_, (hf.raise _).mul ?_⟩ <;> rw [Nat.mul_comm]
     · exact hy.raise _
@@ -124,8 +123,11 @@ def horizontal (p : Primes) : AddSubgroup Bulk where
     exact ⟨N, h, neg_mem hx⟩
   add_mem' := by
     rintro x y ⟨m, hm, hx⟩ ⟨n, hn, hy⟩
-    exact ⟨m*n, Nat.mul_pos hm hn, add_mem (onFull_mono (dvd_mul_right ..) hx)
-      (onFull_mono (dvd_mul_left ..) hy)⟩
+    exact ⟨
+      m * n,
+      Nat.mul_pos hm hn,
+      add_mem (onFull_mono (dvd_mul_right ..) hx) (onFull_mono (dvd_mul_left ..) hy)
+    ⟩
 
 /-- Seal data. -/
 structure Model (p : Primes) where
@@ -135,11 +137,12 @@ structure Model (p : Primes) where
   inj : Function.Injective into
   rng : ∀ x, x ∈ Set.range into ↔ x ∈ horizontal p
 
-opaque model (p : Primes) : Model p :=
-  { sort := ↥(horizontal p)
-    into := (horizontal p).subtype
-    inj := Subtype.val_injective
-    rng := fun x => ⟨by rintro ⟨y, rfl⟩; exact y.prop, fun h => ⟨⟨x, h⟩, rfl⟩⟩ }
+opaque model (p : Primes) : Model p := {
+  sort := ↥(horizontal p)
+  into := (horizontal p).subtype
+  inj := Subtype.val_injective
+  rng := fun x => ⟨by rintro ⟨y, rfl⟩; exact y.prop, fun h => ⟨⟨x, h⟩, rfl⟩⟩
+}
 
 end Radicals
 open Radicals
@@ -164,8 +167,7 @@ lemma forget_range (x) : x ∈ Set.range (forget (p := p)) ↔ x ∈ horizontal 
 end Radicals
 
 /-- Represented by f as nth Kummer class. -/
-def Rep : ℕ → V p → X → Prop :=
-  FieldChart.stopDelta (fun n w => Has n (forget w))
+def Rep : ℕ → V p → X → Prop := FieldChart.stopDelta (fun n w => Has n (forget w))
 
 /-- Represented by some horizontal class at level N. -/
 def At (N : ℕ) (w : V p) : Prop :=

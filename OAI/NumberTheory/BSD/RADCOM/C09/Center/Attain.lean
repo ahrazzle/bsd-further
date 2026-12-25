@@ -1,13 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Existence
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Sky
 open Filter Real
-open scoped Topology
 
 lemma pigeon (f : ℕ → ℝ) {N : ℕ} (hN : 0 < N) {b : ℝ} (hb : f N - f 0 ≤ b) :
     ∃ i < N, f (i+1) - f i ≤ b / N := by
@@ -19,7 +19,7 @@ lemma pigeon (f : ℕ → ℝ) {N : ℕ} (hN : 0 < N) {b : ℝ} (hb : f N - f 0 
   exact hb.not_gt h
 
 variable {G : QGroup} {a : ℕ} {ι : Type} [Fintype ι]
-variable (S : Sky G a) [S.BaseLaw] (B : Edges ι Packet)
+variable (S : Sky G a) [S.Laws] (B : Edges ι Packet)
 
 lemma width_tel {u v k l : ι → ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     {N : ℕ} (hN : 0 < N) (hkl : k + (N:ℝ) • v ≤ l) :
@@ -42,11 +42,11 @@ lemma width_tel {u v k l : ι → ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     unfold f at h; linarith only [h]
 
 section
-variable (p' p'' : ι → Packet)
-    (hd : ∀ i, Disjoint ((p' i).profile G).support ((p'' i).profile G).support)
-    {t T : ℝ} (ht : 0 ≤ t) (hT : t ≤ T)
-    (hm' : (∑ i, (p' i).mass) ≤ t) (hm'' : (∑ i, (p'' i).mass) ≤ t)
-    {N : ℕ} (hN : 0 < N)
+variable
+  (p' p'' : ι → Packet) (hd : ∀ i, Disjoint ((p' i).profile G).support ((p'' i).profile G).support)
+  {t T : ℝ}
+  (ht : 0 ≤ t) (hT : t ≤ T) (hm' : (∑ i, (p' i).mass) ≤ t) (hm'' : (∑ i, (p'' i).mass) ≤ t)
+  {N : ℕ} (hN : 0 < N)
 include hd ht hT hm' hm'' hN
 
 lemma raw_tel {k l : ι → ℝ} (hkl : k + (N:ℝ) • (fun i => (p'' i).comass) ≤ l)
@@ -100,7 +100,6 @@ public lemma packetWindow (G : QGroup) (x : ℍ) (u v : ℝ) {s : ℝ} (hs : 1 <
       (p.profile G).support ⊆ Z.t ⁻¹' Set.Ioo u v := by
   let w : Wave := ⟨star x,8 * ‖x‖,u,v,by simp,by linarith⟩
   have hw : w.L = s := h
-  have hs' : 0 < s := by linarith
   have aux (a b : ℝ) :
       2 * (exp a - exp b) * w.b / s ≤ exp a * (16/s) * ‖x‖ :=
     calc
@@ -145,7 +144,7 @@ lemma wave_list {s : ℝ} (hs : 1 < s) (hsb : 96*b ≤ s)
     refine (hco i).trans ?_
     gcongr; linarith
 
-def shiftAtt (s : ℝ) (i : ι) := 96/s * ‖x i ()‖
+def shiftAtt (s : ℝ) (i : ι) := 96 / s * ‖x i ()‖
 
 lemma co_est (p : ι → Packet) {s : ℝ} (hs : 0 < s)
     (hc : ∀ i, (p i).comass ≤ exp (-(3*s)) * (16/s) * ‖x i ()‖) :
@@ -178,10 +177,9 @@ lemma co_est (p : ι → Packet) {s : ℝ} (hs : 0 < s)
         ring
       _ ≤ _ := by gcongr
 
-def K (b : ℝ) := exp 1 * exp 1 * (S.C * (8*b)^2 + S.C * (8*b)^2 + 16*b)
+def K (b : ℝ) := exp 1 * exp 1 * (S.C * (8 * b) ^ 2 + S.C * (8 * b) ^ 2 + 16 * b)
 
-def test (D : HMat ι) (s : ℝ) :=
-  S.loss B (D + wdiag a (shiftAtt x s)) x (exp (4*s))
+def test (D : HMat ι) (s : ℝ) := S.loss B (D + wdiag a (shiftAtt x s)) x (exp (4 * s))
 
 lemma step (D : HMat ι) {s : ℝ} (hs : 1 < s) (hsb : 96*b ≤ s) :
     S.test B x D (3/2*s) - S.test B x D s ≤ budget (widths a D) * (S.K b / s) := by
@@ -225,13 +223,12 @@ lemma iteration (D : HMat ι) {s : ℝ} (hs : 1 < s) (hsb : 96*b ≤ s) :
     linarith only [S.step B x hx D (hs.trans_le (hr n)) (hsb.trans (hr n))]
   have ht : Tendsto r atTop atTop :=
     (tendsto_pow_atTop_atTop_of_one_lt (by norm_num)).atTop_mul_const hs'
-  apply le_of_tendsto' ((S.loss_limit B D x).comp (tendsto_exp_atTop.comp
+  apply le_of_tendsto' ((S.tendsto_loss B D x).comp (tendsto_exp_atTop.comp
     (ht.const_mul_atTop (show (0:ℝ) < 4 by norm_num))))
   intro n
   have hm := hseq (Nat.zero_le n)
   dsimp only at hm
   rw [show r 0 = s from by simp [r]] at hm
-  have hnr := hs'.trans_le (hr n)
   have hsh : 0 ≤ shiftAtt x (r n) := fun i => by
     change 0 ≤ 96 / r n * ‖x i ()‖
     positivity

@@ -14,7 +14,6 @@ perturbation not known to be allowed: `Sample.v`.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.SF
 
-open Sheet
 open scoped Classical
 
 /-- Space of readouts of frame probes. -/
@@ -25,7 +24,7 @@ namespace Sample
 variable {W : HMat ℕ} {Ω : Set Pos}
 
 /-- Readout at any perturbation (by zero outside allowed). -/
-def v (s : Sample) (W : HMat ℕ) : ℝ := if h : W.Allowed then s ⟨W,h⟩ else 0
+def v (s : Sample) (W : HMat ℕ) : ℝ := if h : W.Allowed then s ⟨W, h⟩ else 0
 
 lemma v_of_allowed (s : Sample) (h : W.Allowed) : s.v W = s ⟨W,h⟩ := dite_eq_left h
 
@@ -54,8 +53,7 @@ lemma continuous_iff {X : Type*} [TopologicalSpace X] {f : X → Sample} :
 def Supported (s : Sample) (Ω : Set Pos) : Prop := ∀ ⦃W⦄, ¬ Good Ω W → s.v W = 0
 
 /-- Restricting the position universe. -/
-def trim (s : Sample) (Ω : Set Pos) : Sample :=
-  fun w => if Good Ω w then s w else 0
+def trim (s : Sample) (Ω : Set Pos) : Sample := fun w => if Good Ω w then s w else 0
 
 lemma v_trim (s : Sample) (Ω : Set Pos) (W) :
     v (s.trim Ω) W = if Good Ω W then s.v W else 0 := by
@@ -77,8 +75,9 @@ lemma supported_trim (s : Sample) (Ω) : Supported (s.trim Ω) Ω :=
 
 /-- Disjoint probes multiply at this sample. -/
 def Multiplicative (s : Sample) (Ω : Set Pos) : Prop :=
-  ∀ ⦃p q : Finset Pos⦄, (↑p : Set Pos) ⊆ Ω → (↑q : Set Pos) ⊆ Ω → Disjoint p q →
-    ∀ ⦃U V⦄, Ok p U → Ok q V → s.v (U+V) = s.v U * s.v V
+  ∀ ⦃p q : Finset Pos⦄,
+    (↑p : Set Pos) ⊆ Ω → (↑q : Set Pos) ⊆ Ω → Disjoint p q
+      → ∀ ⦃U V⦄, Ok p U → Ok q V → s.v (U + V) = s.v U * s.v V
 
 end Sample
 
@@ -92,8 +91,7 @@ namespace Frame
 variable {T : Tower} {C : Sheet} [C.Length] (F : Frame T C)
 
 /-- Sample data gotten from a frame's ranks. -/
-def sample (Ω : Set Pos) : Sample :=
-  Sample.trim (fun w => F.r w) Ω
+def sample (Ω : Set Pos) : Sample := Sample.trim (fun w => F.r w) Ω
 
 lemma supported_sample (Ω) : Sample.Supported (F.sample Ω) Ω :=
   Sample.supported_trim _ _
@@ -109,8 +107,8 @@ structure Pure [C.Linear KB] (Ω : Set Pos) : Prop extends F.Ready Ω where
 end Frame
 
 /-- Sample realized by a pure frame. -/
-def Sample.Realized (s : Sample) (T : Tower) (C : Sheet) [C.Linear KB] [C.Length]
-    (Ω : Set Pos) : Prop :=
+def Sample.Realized (s : Sample) (T : Tower) (C : Sheet) [C.Linear KB] [C.Length] (Ω : Set Pos)
+    : Prop :=
   ∃ F : Frame T C, F.Pure Ω ∧ F.sample Ω = s
 
 end OAI.NumberTheory.BSD.RADCOM.SF

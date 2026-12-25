@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Eval
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Multiply
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 /-!
 # Prefix inclusion
@@ -96,7 +98,7 @@ private lemma seen_product {ι κ μ : Type}
   · exact f.map_mono (mul_le_mul' (seen_sample ..) (seen_le_full ..))
   · exact f.map_mono (mul_le_mul' (seen_le_full ..) (seen_sample ..))
 
-variable [Clamp]
+variable
   {ι κ : Type} [Fintype ι] [Fintype κ]
   (F : ι → C.Cut) (G : κ → C.Cut)
   {a : ι → ℝ} {b : κ → ℝ} (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
@@ -135,8 +137,8 @@ private lemma below
       Int.ceil_lt_add_one ((Rand.mass b - t') * vol n)]) 0
   let i (k : Batch a n) : Batch c n := ⟨.inl k.1,k.2⟩
   let j (k : Batch b n) : Batch c n := ⟨.inr k.1,k.2⟩
-  have p := Clamp.addCuts (g₁.delta_fullOn A₁ x₁) F ha
-  have q := Clamp.addCuts (g₂.delta_fullOn A₂ x₂) G hb
+  have p := Deg.FullOn.addCuts (g₁.delta_fullOn A₁ x₁) F ha
+  have q := Deg.FullOn.addCuts (g₂.delta_fullOn A₂ x₂) G hb
   refine gap_bound (V := V) ?_ ?_ ?_ (p.le (p.hi_reg s)) (q.le (q.hi_reg t))
     h₁ h₂ h i j ?_ ?_ ?_
   · exact fun _ ↦ seen_le_full ..
@@ -156,7 +158,7 @@ lemma inclusion (s t : ℝ) :
         (Sum.elim (fun i ↦ f.map (F i * V₂.full)) (fun j ↦ f.map (V₁.full * G j)))
         (Sum.elim a b)).hi (s+t) := by
   have hc (k) : 0 ≤ Sum.elim a b k := by cases k; exact ha _; exact hb _
-  apply ge_of_tendsto ((Clamp.addCuts (g.delta_fullOn A x) _ hc).hi_left (s+t))
+  apply ge_of_tendsto ((Deg.FullOn.addCuts (g.delta_fullOn A x) _ hc).hi_left (s+t))
   filter_upwards [self_mem_nhdsWithin] with u (hu : u < s + t)
   obtain ⟨s',hs',hs⟩ := exists_between (sub_lt_iff_lt_add.mpr hu)
   rw [← add_sub_cancel s' u]

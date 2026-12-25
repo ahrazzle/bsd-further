@@ -4,8 +4,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.MW.Breeze.Unit
 public import OAI.NumberTheory.RankCircuits.Freeze.Turntable
-public import OAI.NumberTheory.RankCircuits.MW.Breeze.Rack
-public import OAI.NumberTheory.RankCircuits.MW.Palette.Anchor
 
 @[expose] public section
 noncomputable section
@@ -13,13 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.MW.Breeze
 open NSA Growth ScaleSeq HX HX.Obj Square Igneous Freeze
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 open Assembly VF
 open scoped Square.CastFees
-variable [PlaceAPI] [SQ.Passage]
 
 namespace Hi
 variable {z : Archive} (C : Course z)

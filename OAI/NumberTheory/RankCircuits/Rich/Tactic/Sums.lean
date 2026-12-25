@@ -3,13 +3,13 @@ module
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Families
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Signs
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Internal
-public import OAI.NumberTheory.EllipticRank.Oracle.Sum
+public import OAI.NumberTheory.EllipticRank.Oracle.Blend
+public import OAI.NumberTheory.RankCircuits.NSA.RSum
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -33,17 +33,6 @@ theorem UnderBox.onExtend {P} (hf : UnderBox D f P)
   hf _ _ h.index_internal _ h.boxed_slot
 
 namespace RichRules
-
-@[rich] theorem reval_global (hD : IsInternal D) (hμ : Boxed μ)
-    (hf : UnderBox D f (fun _ => Global)) :
-    Global (fun i => reval (μ i) (f i)) := by
-  obtain ⟨D,rfl⟩ := hD
-  obtain ⟨c,u,rfl⟩ := hμ.sections
-  let hD := isInternal_arr D
-  obtain ⟨r,hr⟩ := hf.onExtend hD
-  refine Global.of_approx (fun i => heval (u.sec c i) (fun k => r (hD.pair i k)))
-    (fun i => reval_approx _ (by legal) (fun k => ?_))
-  simpa only [hD.apply_pair f] using hr (hD.pair i k)
 
 /-- Measure integration for a varying family of domains. Summand as
 reward on the extended context gives a family of menus compatible
@@ -88,25 +77,6 @@ variable {P : ∀ i, HDist (D i)} {s : ∀ i, HFinset (D i)}
     Boxed (fun i => HFinset.univ (D i)) := by
   rich
 
-@[rich] theorem rexpect_global [∀ i, SlimSupport (HDist.measure (P i))]
-    (hD : IsInternal D) (hP : Boxed P)
-    (hf : UnderBox D f (fun _ => Global)) :
-    Global (fun i => rexpect (P i) (f i)) :=
-  reval_global hD (measure_boxed hD hP) hf
-
-@[rich] theorem sumOn_global [∀ i, G.Light (s i)]
-    (hD : IsInternal D) (hs : Boxed s)
-    (hf : UnderBox D f (fun _ => Global)) :
-    Global (fun i => G.sumOn (s i) (f i)) :=
-  reval_global hD (count_boxed hD hs) hf
-
-@[rich] theorem sum_global [∀ i, G.Small (D i)]
-    (hD : IsInternal D)
-    (hf : UnderBox D f (fun _ => Global)) :
-    Global (fun i => G.sum (f i)) :=
-  have : ∀ i, HFinite (D i) := fun _ => G.small_hFinite _
-  sumOn_global hD (univ_boxed hD) hf
-
 @[rich] theorem rexpect_reward [∀ i, SlimSupport (HDist.measure (P i))]
     (hD : IsInternal D) (hP : Boxed P)
     (hf : UnderBox D f (fun _ => Reward)) :
@@ -144,22 +114,3 @@ variable {P : ∀ i, HDist (D i)} {s : ∀ i, HFinset (D i)}
     Penalty (fun i => G.sum (f i)) :=
   have : ∀ i, HFinite (D i) := fun _ => G.small_hFinite _
   sumOn_penalty hD (univ_boxed hD) hf
-
-@[rich] theorem rexpect_twoway [∀ i, SlimSupport (HDist.measure (P i))]
-    (hD : IsInternal D) (hP : Boxed P)
-    (hf : UnderBox D f (fun _ => TwoWay)) :
-    TwoWay (fun i => rexpect (P i) (f i)) :=
-  reval_twoway hD (measure_boxed hD hP) hf
-
-@[rich] theorem sumOn_twoway [∀ i, G.Light (s i)]
-    (hD : IsInternal D) (hs : Boxed s)
-    (hf : UnderBox D f (fun _ => TwoWay)) :
-    TwoWay (fun i => G.sumOn (s i) (f i)) :=
-  reval_twoway hD (count_boxed hD hs) hf
-
-@[rich] theorem sum_twoway [∀ i, G.Small (D i)]
-    (hD : IsInternal D)
-    (hf : UnderBox D f (fun _ => TwoWay)) :
-    TwoWay (fun i => G.sum (f i)) :=
-  have : ∀ i, HFinite (D i) := fun _ => G.small_hFinite _
-  sumOn_twoway hD (univ_boxed hD) hf

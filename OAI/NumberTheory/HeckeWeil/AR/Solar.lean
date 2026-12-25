@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.GeometryDefs
@@ -16,7 +17,8 @@ def rayPair {X : Type*} [Cat X] (p : ℝ → X) (z : X) : ℝ :=
   limUnder atTop (fun (t : ℝ) => (size (p t) ^ 2 - dist (p t) z ^ 2) / (2 * t))
 
 /-- Directions at infinity (with speed). -/
-@[ext] structure Tits (X : Type*) [Cat X] where
+@[ext]
+structure Tits (X : Type*) [Cat X] where
   path : ℝ → X
   isRay : IsRay path
   nonpos ⦃s⦄ : s ≤ 0 → path s = 0
@@ -38,8 +40,10 @@ structure AxialSolar {X Y : Type*} [AxialCone X] [Axial Y] (R : X → Y) : Prop
     extends IsSolar R where
   shift (x : X) (t : ℝ) : R (AR.shift x t) = AR.shift (R x) t
 
-/-- Specialization on the BT space.
-For specialization on indicators see `AngleAPI`. -/
+/--
+Specialization on the BT space.
+For specialization on indicators see `AngleAPI`.
+-/
 structure OrderedSolar {X Y : Type*} [BTCone X] [WBT Y] (R : X → Y) : Prop
     extends AxialSolar R where
   mono : Monotone R

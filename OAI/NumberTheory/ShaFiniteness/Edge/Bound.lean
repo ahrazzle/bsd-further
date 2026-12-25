@@ -41,15 +41,17 @@ private lemma kernel (x d : ℝ) {r : ℝ} (hr : 0 < r) :
   refine ⟨(hf.comp_sub_left u).const_mul _, ?_⟩
   rw [integral_const_mul, integral_sub_left_eq_self, h1, mul_one, mul_assoc, ← exp_add]
 
-/-- Exponential moment bound. The exponent on the displacement is `r⁻¹` and
-we allow a displacement budget `d`. Thus `r=d=1` gives mgf bound `exp 1`. -/
+/--
+Exponential moment bound. The exponent on the displacement is `r⁻¹` and
+we allow a displacement budget `d`. Thus `r=d=1` gives mgf bound `exp 1`.
+-/
 structure Bnd {X : Type*} [WBT X] (x y : X) (r d : ℝ) : Prop where
   pos : 0 < r
-  moment : Moment (displ x y) r⁻¹ (d/r)
+  moment : Moment (displ x y) r⁻¹ (d / r)
 
 variable {X : Type*} [WBT X] {x y z : X} {r d : ℝ}
 
-def tent (x y : X) (r d s : ℝ) : ℝ := exp s * call x y (r*s+d)
+def tent (x y : X) (r d s : ℝ) : ℝ := exp s * call x y (r * s + d)
 
 lemma tent_meas (x y : X) (r d : ℝ) : Measurable (tent x y r d) :=
   (continuous_exp.mul (continuous_call.comp (show Continuous

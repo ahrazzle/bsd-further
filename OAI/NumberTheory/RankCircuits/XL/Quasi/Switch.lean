@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Width
@@ -11,13 +12,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
-
 namespace Flow
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
-
 
 open ModularGroup
 
@@ -26,8 +24,7 @@ structure Switch (n l : ℕ) where
   mat : ℕ → SL(2,ℤ)
   j_zero : j 0 = 0
   zero : mat 0 = S
-  entries : ∀ i < l, i ≠ 0 →
-    mat i 0 0 = j i ∧ mat i 1 0 = l ∧ mat i 1 1 = -(n:ℤ)*i
+  entries : ∀ i < l, i ≠ 0 → mat i 0 0 = j i ∧ mat i 1 0 = l ∧ mat i 1 1 = -(n : ℤ) * i
   perm : Set.BijOn j (Finset.range l) (Finset.range l)
 
 variable {n l : ℕ}

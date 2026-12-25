@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Last
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -26,8 +27,7 @@ open scoped Topology
 variable {T : Tower} {C : Sheet}
 
 /-- Scale matrix for pulling back to stretched widths. -/
-def lens (s : Finset ℕ) (n : ℕ) : QMat ℕ ℕ :=
-  zoom n • QMat.diagId s
+def lens (s : Finset ℕ) (n : ℕ) : QMat ℕ ℕ := zoom n • QMat.diagId s
 
 open HMat in
 lemma pull_lens {A : HMat ℕ} {s} (h : A.On s) (n : ℕ) :
@@ -52,8 +52,7 @@ structure Approach (P : ℕ → Pen T C) (p : Finset Pos) (δ : ℝ) : Prop wher
   ex (n) : (P n).Ex
   linear (n) : (P n).Linear
   mem {A} : A.PD (marks p) → ∀ᶠ n in atTop, A ∈ (P n).dom
-  diag {A} : A.PD (marks p) → A.Diagonal →
-    ∀ᶠ n in atTop, ((P n).obj A).rk = weight p A
+  diag {A} : A.PD (marks p) → A.Diagonal → ∀ᶠ n in atTop, ((P n).obj A).rk = weight p A
   gaps : ∀ᶠ n in atTop, Gaps (fun W => ((P n).obj (W + base p)).rk) p δ
 
 variable [T.Laws]
@@ -156,11 +155,16 @@ end OAI.NumberTheory.BSD.RADCOM.Paired
 
 namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
-public theorem proveLast [Pen.Steps] : Last where
-  raw h := by
-    obtain ⟨P,hP⟩ := h.approach
-    let U := Ultrafilter.of (Filter.atTop (α := ℕ))
-    have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    exact hP.limit U
+/-- A test yields a raw pen, as a limit of approximations. -/
+public theorem Test.raw
+    [Sheet.UPTheory] [Pen.Steps]
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
+    [C.Length] [C.ProductLength] [C.FullScale] [C.Sat]
+    {F G : Pen T C} {p} (h : Test F G p) : ∃ P : Pen T C, SF.Raw P p (level / 2) := by
+  obtain ⟨P, hP⟩ := h.approach
+  let U := Ultrafilter.of (Filter.atTop (α := ℕ))
+  have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
+  exact hP.limit U
 
 end OAI.NumberTheory.BSD.RADCOM.Paired

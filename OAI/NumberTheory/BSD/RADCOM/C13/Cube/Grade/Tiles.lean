@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Price
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
@@ -37,20 +38,21 @@ private lemma center {G : QGroup} (B : Box) {z : Z G} (hz : z ∈ B.profile.supp
     ((isOpen_lt continuous_const (continuous_norm.pow 2)).mem_nhds hz'))
   exact ⟨q, (dist_comm _ _).trans_le (Metric.mem_ball.mp hq.1).le, le_of_lt hq.2⟩
 
-public theorem tilingTheory [EvalTheory] [C08.PriceTheory] [C08.PhasePriceTheory]
-    [PhaseRF.KernelTheory] [PhaseRF.PushThm] : TilingTheory where
+public theorem tilingTheory
+    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.KernelTheory] [PhaseRF.PushThm]
+    : TilingTheory where
   tiles s {ε} hε := by
     have := Rotation.rotor_law s.axis.haar
     have hr := s.axis.before.ready (.diagId _)
     have := hr.hasTapes
-    obtain ⟨n,f,h0,hn,hmono,hb,ht,hclose⟩ :=
+    obtain ⟨n, f, h0, hn, hmono, hb, ht, hclose⟩ :=
       s.R.rotor.price.layerable.chain s.R.rotor.price.regular_zero
         (hr.test_iff.mp (hr.k.test_box s.B)) (Profile.nonneg _) (half_pos hε)
-    have h (k : ℕ) : ∃ q, Close (f k) (f (k+1)) ε (quat q) ∧
-        (k < n → s.B.nuLo ≤ ‖quat q‖ ^ 2) := by
+    have h (k : ℕ)
+        : ∃ q, Close (f k) (f (k + 1)) ε (quat q) ∧ (k < n → s.B.nuLo ≤ ‖quat q‖ ^ 2) := by
       by_cases hk : k < n
-      · obtain ⟨z,hz,-,hz'⟩ := hclose k hk
-        obtain ⟨q,hq,hq'⟩ := center s.B hz (half_pos hε)
+      · obtain ⟨z, hz, -, hz'⟩ := hclose k hk
+        obtain ⟨q, hq, hq'⟩ := center s.B hz (half_pos hε)
         refine ⟨q, ⟨hε.le, fun x hx => ?_⟩, fun _ => hq'⟩
         rw [← dist_eq_norm]
         exact (dist_triangle _ z.s _).trans
@@ -66,13 +68,8 @@ public theorem tilingTheory [EvalTheory] [C08.PriceTheory] [C08.PhasePriceTheory
       f := f
       q := q
       test k := {
-        lsc := (ht k).lsc
         le := hb k
         old ha := (s.axis.before.ready ha).test_iff.mpr (ht k)
-        new ha := by
-          have hv := s.axis.before.ready ha
-          rw [s.axis.phase ha, (hv.pushLaw s.i).test]
-          exact hv.test_iff.mpr (ht k)
       }
       mono := hmono
       initial := h0

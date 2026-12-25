@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.ExitRank
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Passive
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 
 public section
@@ -21,7 +21,7 @@ lemma CoreAction.Orbit.ten {Φ : CoreAction W G} [Φ.Basic] {ι : Type*}
   exact Finset.ten_induction₂ Φ.Orbit (fun _ _ _ _ => CoreAction.Orbit.mul)
     (W.clear_one.orbit Φ) h
 
-lemma C09.Weaver.Cloth.orbit_kernels [C08.CoreTheory] {L : Weaver W G}
+lemma C09.Weaver.Cloth.orbit_kernels {L : Weaver W G}
     {R : Rotor W G} [R.Law] {ι : Type} [Finite ι]
     (c : L.Cloth ι) (h : L.Normal R) (F : ι → Profile G) :
     R.action.Orbit c.obj (fun z => c.kernels fun i => (F i).rt z) := by
@@ -41,7 +41,7 @@ lemma fins_rt (z : Z G) :
   rcases i with (⟨(i|j),k⟩|k) <;>
     simp [fins, Atom.probe, NW.indPacket_rt, Packet.profile_rt]
 
-lemma orbit [C08.CoreTheory] :
+lemma orbit :
     h.R.action.Orbit ((h.kit x).board t A).widen
       (fun z => h.q x t A fun i => (p i).rt z) := by
   rw [← h.canopy]
@@ -61,12 +61,10 @@ lemma q_le : h.q x t A p ≤ W.νη.cut ((h.kit x).atom t A) := by
   rw [h.atom, h.q_map, h.q_map]
   exact Arr.map_mono _ (h.asked_le ..)
 
-lemma queryLaw [C08.CoreTheory] : h.room.QueryLaw where
+lemma queryLaw : h.room.QueryLaw where
   law := h.atomLaw
-  toll_nonneg := toll_nonneg
   toll_zero := toll_zero
   toll_rt := toll_rt
-  indFee_eq _ _ := rfl
   query_le := h.q_le
   query_zero x t A := (h.atom x t A).symm
   query_code x t A p :=
@@ -76,7 +74,7 @@ lemma queryLaw [C08.CoreTheory] : h.room.QueryLaw where
   query_iso x t u p := h.q_iso x t u _ p
   query_split x u p := h.q_split x u _ _ p
 
-variable [W.Scaled] [C08.StarTheory.{0}]
+variable [W.Scaled]
 
 lemma deg_asked {c : ℝ}
     (hc : ∀ u, 0 ≤ u →

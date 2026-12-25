@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Frob
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Fricke
@@ -214,7 +215,7 @@ lemma across {g : Reel q} (a : IsUnit g.1.a) (c : IsUnit g.1.c) :
     simpa [inv_d,Reel.det])
   have h := (p.yin_shine A (mast q)).le
   rw [d,e,← sub_sub_sub_cancel_right _ _ (A.yin f)]
-  mist only [upper_small z h,upper_small y h]
+  cash only [upper_small z h,upper_small y h]
 
 end Needle
 end OAI.NumberTheory.RankCircuits.XL.Fiber

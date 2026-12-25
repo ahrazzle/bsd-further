@@ -1,11 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Lift
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Freeze
 
 /-!
 # Strong witnesses
@@ -25,12 +28,12 @@ open Filter Topology
 
 variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
 section
-variable [s.Law] [s.WingLift] [s.Freeze] [Fintype D] [Nonempty D] [Finite C]
+variable [s.Law] [Fintype D] [Nonempty D] [Finite C]
 
 namespace Stage
 
 lemma exists_strong (S : Stage s Ω a) (U : S.Tpl)
-    {j : ℝ} {k : D → ℝ} (hj : 0 ≤ j) (hk : ∀ i, 0 ≤ k i)
+    {j : ℝ} {k : D → ℝ} (hk : ∀ i, 0 ≤ k i)
     (h : S.Ready U j k) {ε : ℝ} (hε : 0 < ε) :
     ∃ (T : Stage s Ω a) (e : S.Ext T) (V : T.Tpl) (Q : HMat D),
       T.Strong 0 V Q ∧ T.dist 0 V (e.lift U) ≤ j + ε ∧ -(∑ i, k i) - ε ≤ Q.tr := by
@@ -41,9 +44,9 @@ lemma exists_strong (S : Stage s Ω a) (U : S.Tpl)
     refine Eventually.and self_mem_nhdsWithin (nhdsWithin_le_nhds ?_)
     exact Eventually.and (gt_mem_nhds (half_pos hε))
       (hc.eventually (gt_mem_nhds (by simpa using hε)))
-  obtain ⟨T, e, V, hd, t, ht, hl⟩ := S.exists_wing U hj hk h hδ
+  obtain ⟨T, e, V, hd, t, ht, hl⟩ := S.exists_wing U h hδ
   have hL : 0 ≤ (∑ i, k i) + δ := add_nonneg (Finset.sum_nonneg fun i _ => hk i) hδ.le
-  obtain ⟨T', e', V', Q, hQ, htr, hd'⟩ := Kit.Freeze.freeze T V ht.1 hL hl hδ
+  obtain ⟨T', e', V', Q, hQ, htr, hd'⟩ := T.freeze V ht.1 hl hδ
   refine ⟨T', e.trans e', V', Q, hQ, ?_, by linarith only [hδ', htr]⟩
   rw [e.trans_lift]
   apply (T'.dist_triangle T'.zero_mem_dom _ (e'.lift V) _).trans
@@ -60,16 +63,14 @@ variable {G : Sheet} [G.Length] (r : Run s Ω a G.Cut)
 /-- A weak realization model, at target A. -/
 structure Model (h : QCol D → Deg G.Cut ℝ) (A : G.Cut) : Prop where
   nonpos {x} : (h x).Reg A → (h x).deg A ≤ 0
-  cost_limit {x} : (h x).Reg A →
-    Tendsto (fun t => (h x).pinCost A t t) atTop (𝓝 (-(h x).deg A))
-  cost_detect {x c} : (∀ t, 0 ≤ t → (h x).pinCost A t t ≤ -c) →
-    (h x).Reg A ∧ c ≤ (h x).deg A
+  cost_limit {x} : (h x).Reg A → Tendsto (fun t => (h x).pinCost A t t) atTop (𝓝 (- (h x).deg A))
+  cost_detect {x c} : (∀ t, 0 ≤ t → (h x).pinCost A t t ≤ -c) → (h x).Reg A ∧ c ≤ (h x).deg A
   dist_eq (i U V) : (r.stage i).dist 0 U V = dist (r.eval i U) (r.eval i V)
-  flat (i U x) {t} : 0 ≤ t →
-    |(r.stage i).F 0 x U t t - (h x).pinCost A t t| ≤ t * dist (r.eval i U) A
+  flat (i U x) {t}
+    : 0 ≤ t → |(r.stage i).F 0 x U t t - (h x).pinCost A t t| ≤ t * dist (r.eval i U) A
   nonempty : Nonempty r.Idx
-  fine (i : r.Idx) {ε} : 0 < ε → ∃ (j : r.Idx) (U : (r.stage j).Tpl),
-    r.Le i j ∧ dist (r.eval j U) A < ε
+  fine (i : r.Idx) {ε}
+    : 0 < ε → ∃ (j : r.Idx) (U : (r.stage j).Tpl), r.Le i j ∧ dist (r.eval j U) A < ε
 
 def reprobe {E : Type} (M : QMat D E) : Run s Ω (fun _ : E => ()) G.Cut where
   Idx := r.Idx
@@ -137,9 +138,8 @@ end Model
 
 /-- Witness at error ε; permits a further extension past the run. -/
 def Witness (A : G.Cut) (Q : HMat D) (ε : ℝ) : Prop :=
-  ∃ (i : r.Idx) (U : (r.stage i).Tpl),
-    ∃ (T : Stage s Ω a) (e : (r.stage i).Ext T) (V : T.Tpl),
-      T.Strong 0 V Q ∧ dist (r.eval i U) A + T.dist 0 V (e.lift U) ≤ ε
+  ∃ (i : r.Idx) (U : (r.stage i).Tpl), ∃ (T : Stage s Ω a) (e : (r.stage i).Ext T) (V : T.Tpl),
+    T.Strong 0 V Q ∧ dist (r.eval i U) A + T.dist 0 V (e.lift U) ≤ ε
 
 variable {r} {h : QCol D → Deg G.Cut ℝ} {A : G.Cut} {Q : HMat D} {ε : ℝ}
 
@@ -148,19 +148,18 @@ lemma Witness.nonpos (h : r.Witness A Q ε) : Q ≤ 0 :=
   h.nonpos
 
 lemma Model.exists_witness
-    [s.Law] [s.WingLift] [s.Freeze] [Fintype D] [Nonempty D] [Finite C]
+    [s.Law] [Fintype D] [Nonempty D] [Finite C]
     (hr : r.Model h A) (ha : ∀ d, (h (QMat.unitCol d)).Reg A) (hε : 0 < ε) :
     ∃ Q, r.Witness A Q ε ∧ (∑ d, (h (QMat.unitCol d)).deg A) - ε ≤ Q.tr := by
   have hε' : 0 < ε / 3 := by positivity
   obtain ⟨i, U, -, hd⟩ := hr.fine hr.nonempty.some hε'
-  obtain ⟨T, e, V, Q, hQ, hd', htr⟩ := (r.stage i).exists_strong U hε'.le
+  obtain ⟨T, e, V, Q, hQ, hd', htr⟩ := (r.stage i).exists_strong U
     (fun d => neg_nonneg.mpr (hr.nonpos (ha d))) (hr.ready ha i U hd) hε'
   rw [Finset.sum_neg_distrib, neg_neg] at htr
   exact ⟨Q, ⟨i, U, T, e, V, hQ, by linarith only [hd, hd']⟩, by linarith only [htr, hε]⟩
 
 end Run
 end OAI.NumberTheory.BSD.RADCOM.C10
-
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Run
 
@@ -174,8 +173,7 @@ structure Contact (f : QCol D → ℝ) (Q : HMat D) : Prop where
   axes (i) : Q.quad (unitCol i) = f (unitCol i)
 
 def Framed (f : QCol D → ℝ) : Prop :=
-  ∀ {E : Type} [Finite E] [Nonempty E] (M : QMat D E),
-    ∃ Q, Contact (fun y : QCol E => f (M * y)) Q
+  ∀ {E : Type} [Finite E] [Nonempty E] (M : QMat D E), ∃ Q, Contact (fun y : QCol E => f (M * y)) Q
 
 variable {f : QCol D → ℝ} {Q : HMat D}
 

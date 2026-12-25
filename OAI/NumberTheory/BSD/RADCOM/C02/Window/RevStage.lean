@@ -17,7 +17,8 @@ open AR
 
 variable {P : Type} {ν : P → ℝ}
 
-@[instance_reducible] def Bare.rev (S : Bare ν) (w : S.Windows) : Bare ν where
+@[instance_reducible]
+def Bare.rev (S : Bare ν) (w : S.Windows) : Bare ν where
   F := S.F
   pos := S.pos
   X := S.X.rev
@@ -36,7 +37,8 @@ theorem Bare.Windows.rev {S : Bare ν} (w : S.Windows) : (S.rev w).Windows where
   loc v := Web.Windows.rev (w.loc v)
 
 /-- Reverse orientation without changing metric, height, charges. -/
-@[instance_reducible] def Stage.rev (S : Stage ν) (w : S.Windows) : Stage ν where
+@[instance_reducible]
+def Stage.rev (S : Stage ν) (w : S.Windows) : Stage ν where
   toBare := S.toBare.rev w
   h x := S.h x.val
   isHeight := {
@@ -57,8 +59,6 @@ lemma val_powPt {F : Frame} {A : F} {W : Web F} (x : W.rev A) (n : ℕ) :
 
 variable (S : Stage ν) (w : S.Windows) {A : S.F}
 
-lemma height (x : (S.rev w).X A) : (S.rev w).h x = S.h x.val := rfl
-
 end Reversed
 
 variable {S : Stage ν}
@@ -72,8 +72,8 @@ theorem Robust.rev (h : Robust S) (w : S.Windows) : Robust (S.rev w) := by
 
 theorem Stage.Trimmed.rev (h : S.Trimmed) (w : S.Windows) : (S.rev w).Trimmed := by
   intro A x
-  have map : Set.MapsTo Rev.mk {x : S.X A | S.h x ≠ ⊤}
-      {y : (S.rev w).X A | (S.rev w).h y ≠ ⊤} := fun _ => id
+  have map : Set.MapsTo Rev.mk {x : S.X A | S.h x ≠ ⊤} {y : (S.rev w).X A | (S.rev w).h y ≠ ⊤} :=
+    fun _ => id
   exact map.closure Rev.isometry_mk.continuous (h A x.val)
 
 theorem Stage.Refined.rev (h : S.Refined) : (S.rev h.windows).Refined where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Room
 public import OAI.NumberTheory.EllipticRank.XTR.Grade.See
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Grade.See
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XTR.Lab
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
@@ -44,14 +43,11 @@ def see (X : E.Ray) : s.lab.Ray :=
   ⟨fun w => (s.box w).see (X w), by legal⟩
 
 @[legal] theorem legal_up : Legal s.up := by unfold up; legal
-@[legal] theorem legal_down : Legal s.down := by unfold down; legal
 @[legal] theorem legal_see : Legal s.see := by unfold see; legal
 @[labEval] theorem up_val (a w) : s.up a w = (s.box w).up (a w) := rfl
 @[labEval] theorem down_val (a w) : s.down a w = (s.box w).down (a w) := rfl
 @[labEval] theorem see_val (X w) : s.see X w = (s.box w).see (X w) := rfl
 
-@[simp] theorem up_bot : s.up ⊥ = s.lo := rfl
-@[simp] theorem up_top : s.up ⊤ = s.hi := rfl
 @[simp] theorem up_inf (a b) : s.up (a ⊓ b) = s.up a ⊓ s.up b := rfl
 @[simp] theorem up_sup (a b) : s.up (a ⊔ b) = s.up a ⊔ s.up b := rfl
 

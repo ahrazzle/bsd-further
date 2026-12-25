@@ -96,12 +96,4 @@ variable {L : Amb} {g h : AutC}
 lemma Fixes.mono (hg : Fixes g L) (e : K ≤ L) : Fixes g K :=
   fun x hx => hg x (e hx)
 
-lemma Fixes.one (K : Amb) : Fixes 1 K := fun _ _ => rfl
-
-lemma Fixes.mul (hg : Fixes g K) (hh : Fixes h K) : Fixes (g*h) K :=
-  fun x hx => (congrArg g (hh x hx)).trans (hg x hx)
-
-lemma Fixes.inv (hg : Fixes g K) : Fixes g⁻¹ K :=
-  fun x hx => g.injective ((g.apply_symm_apply x).trans (hg x hx).symm)
-
 end OAI.NumberTheory.ShaFiniteness

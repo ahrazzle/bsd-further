@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open HX DeskTheory
 
@@ -30,8 +29,9 @@ def dyeHot (p) (x : z.Bit o) : z.Dye p o := fun ω => ω.color x
 
 variable {z} {K L : z.soil p} {a b c : z.Dye p o}
 
-def _root_.OAI.NumberTheory.RankCircuits.Square.Params.Rod.paint (r : z.Pen p) (a : z.Dye p o) : z.Dye p o :=
-  fun ω => r.hit (a ω)
+def _root_.OAI.NumberTheory.RankCircuits.Square.Params.Rod.paint (r : z.Pen p) (a : z.Dye p o)
+    : z.Dye p o := fun ω =>
+  r.hit (a ω)
 
 /-- Membership color semantics. -/
 def Hue (a : z.Dye p o) (L : z.soil p) := ∀ᶠ ω in z.germ p o, a ω ∈ₗ L
@@ -52,7 +52,7 @@ lemma hue_pull (r : z.Pen p) : Hue a (r.pull L) ↔ Hue (r.paint a) L := by
   simp [Hue,Rod.paint]
 
 /-- Agreement of colors modulo land. -/
-def Tint (K : z.soil p) (a b : z.Dye p o) := Hue (a-b) K
+def Tint (K : z.soil p) (a b : z.Dye p o) := Hue (a - b) K
 
 lemma Tint.mono (h : Tint K a b) (l : K ≤ L) : Tint L a b := Hue.mono h l
 

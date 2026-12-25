@@ -14,7 +14,6 @@ finite Galois subextensions commutes with our choice.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open Function Filter Topology Set
 
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -32,8 +31,7 @@ def IsFrob (v : AV K (some p)) (g : Gal(K/ℚ)) : Prop :=
   ∀ x, v.abs x ≤ 1 → v.abs (g x - x ^ p.val) < 1
 
 /-- A choice of arithmetic Frobenius lift. -/
-def frob (v : AV K (some p)) : Gal(K/ℚ) :=
-  Classical.epsilon v.IsFrob
+def frob (v : AV K (some p)) : Gal(K/ℚ) := Classical.epsilon v.IsFrob
 
 end General
 
@@ -120,6 +118,24 @@ lemma IsFrob.commutes {v : AV K (some p)} {g : Gal(K/ℚ)} (hg : v.IsFrob g)
 lemma frob_restr (v : Abs (some p)) {F : NF} [IsGalois ℚ F] (hu : Unram F p) (x : F) :
     v.frob x = (v.restr F).frob x :=
   v.isFrob_frob.commutes (algebraMap F KB) hu x
+
+private lemma IsFrob.abs_finite {F : Type*} [Field F] [NumberField F]
+    {v : AV F (some p)} {g : Gal(F/ℚ)} (hg : v.IsFrob g) (x : F) :
+    v.abs (g x) = v.abs x := by
+  obtain ⟨σ,rfl⟩ := Emb.av_surjective v
+  exact DFunLike.congr_fun ((isFrob_av ..).mp hg).av x
+
+open FiniteGaloisIntermediateField in
+lemma IsFrob.abs [IsGalois ℚ K]
+    {v : AV K (some p)} {g : Gal(K/ℚ)} (hg : v.IsFrob g) (x : K) :
+    v.abs (g x) = v.abs x := by
+  let F := (adjoin ℚ {x}).toIntermediateField
+  have : IsGalois ℚ F := (adjoin ℚ {x}).isGalois
+  have : NumberField F := {}
+  let y : F := ⟨x, subset_adjoin ℚ {x} rfl⟩
+  have hy := (hg.restrict F).abs_finite y
+  rw [abs_comp, abs_comp, AlgEquiv.restrictNormal_commutes] at hy
+  exact hy
 
 end AV
 end OAI.NumberTheory.BSD.RADCOM

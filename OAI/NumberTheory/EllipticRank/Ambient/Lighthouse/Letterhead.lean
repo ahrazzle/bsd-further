@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Lighthouse.WheelTurn
@@ -10,18 +11,17 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NumberField WPrism DeskTheory Gate Gems FQ Spectrum
-set_option synthInstance.maxSize 4096
 
 namespace Production.Panel
-variable {P : Production} {S R : P.Shape} (F : P.Panel S)
-    {p : Nat.Primes} {A : P.Port p} {x : P.Ore R}
-    (D : P.Trial A x F.Seats)
+variable
+  {P : Production} {S R : P.Shape} (F : P.Panel S)
+  {p : Nat.Primes} {A : P.Port p} {x : P.Ore R} (D : P.Trial A x F.Seats)
 
-variable [PrismAPI] {s : Stamp} {u w : ℝ} {a : P.Col}
-    {k : P.U} {g : R.Hom F.Sock}
-    (pr : Projects x (F.lot k) g)
-    (stamp : (Flyer.single P.toScenery s u w a).Print (P.item k).sku P.tix)
-    (cover : P.Curtained) (l : s.b ≤ P.bar) (safe : P.Safe s D.c)
+variable
+  [PrismAPI]
+  {s : Stamp} {u w : ℝ} {a : P.Col} {k : P.U} {g : R.Hom F.Sock} (pr : Projects x (F.lot k) g)
+  (stamp : (Flyer.single P.toScenery s u w a).Print (P.item k).sku P.tix)
+  (cover : P.Curtained) (l : s.b ≤ P.bar) (safe : P.Safe s D.c)
 include pr stamp cover l safe
 
 local notation "rime" => A.berth (I := P.L) s ⟨0,0⟩ D.c

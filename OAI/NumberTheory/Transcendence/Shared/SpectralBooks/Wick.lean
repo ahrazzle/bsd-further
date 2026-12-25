@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 import Mathlib.Tactic.LinearCombination
 
-/-! # Abstract Wick expansion, reversal and CAR
+/-! # Abstract Wick expansion, block exchange and CAR
 
 Part of the shifted crossing proof.
 -/
@@ -12,7 +12,6 @@ Part of the shifted crossing proof.
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
-
 
 section -- Fermion/WickFields
 
@@ -29,58 +28,71 @@ open scoped BigOperators
 
 variable {α k E : Type*} [CommRing k] [Ring E] [Algebra k E]
 
-/-- Normal ordering puts the creator part of the first field on the left and
-its annihilator part on the right, crossing every remaining field. -/
+/--
+Normal ordering puts the creator part of the first field on the left and
+its annihilator part on the right, crossing every remaining field.
+-/
 def normal (k : Type*) [CommRing k] [Algebra k E] (C A : α → E) : List α → E
   | [] => 1
   | f :: r => C f * normal k C A r + (-1 : k) ^ r.length • (normal k C A r * A f)
 
-private def contractions (C A : α → E) (κ : α → α → k) (x : α) (r : List α) : E :=
-  ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val)
+/--
+Contract a scalar `φ` against each position of `l` in turn. The summand at
+position `i` has sign `(-1) ^ i` and evaluates `F` on the word with that field erased.
+-/
+private def contractAt (φ : α → k) (l : List α) (F : List α → E) : E :=
+  ∑ i : Fin l.length, ((-1 : k)^i.val * φ l[i.val]) • F (l.eraseIdx i.val)
 
-private theorem contractions_cons (C A : α → E) (κ : α → α → k) (x f : α) (r : List α) :
-    contractions C A κ x (f :: r) = κ x f • normal k C A r -
-      C f * contractions C A κ x r +
-      (-1 : k) ^ r.length • (contractions C A κ x r * A f) := by
-  classical
-  unfold contractions
+private lemma contractAt_cons (φ : α → k) (x : α) (l : List α) (F : List α → E) :
+    contractAt φ (x :: l) F =
+      φ x • F l - contractAt φ l (fun u => F (x :: u)) := by
+  unfold contractAt
   simp only [List.length_cons]
   rw [Fin.sum_univ_succ]
-  simp only [Fin.val_zero, pow_zero, one_mul, List.getElem_cons_zero, List.eraseIdx_zero,
-    Fin.val_succ, List.getElem_cons_succ, List.eraseIdx_cons_succ, normal, Finset.mul_sum,
-    Finset.sum_mul, Finset.smul_sum, ← Finset.sum_neg_distrib, sub_eq_add_neg, add_assoc,
-    ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro j _
-  have hlen : (r.eraseIdx j.val).length + 1 = r.length := by
-    have hj := j.isLt
-    rw [List.length_eraseIdx_of_lt j.isLt]
-    omega
-  have hsign : (-1 : k) ^ r.length = -((-1 : k) ^ (r.eraseIdx j.val).length) := by
-    conv_lhs => rw [← hlen, pow_succ]
-    simp
-  simp [hsign, pow_succ, smul_add, smul_smul, mul_comm,
-    mul_left_comm]
+  simp [pow_succ, sub_eq_add_neg, Finset.sum_neg_distrib]
 
-/-- The one-annihilator Wick identity. The summand with index `j` contracts
-the annihilator against the field at position `j`. -/
-theorem ann_mul_normal (C A : α → E) (κ : α → α → k)
-    (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
-    (haa : ∀ x y, A x * A y + A y * A x = 0) (x : α) (r : List α) :
-    A x * normal k C A r = (-1 : k) ^ r.length • (normal k C A r * A x) +
-      ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) := by
-  change _ = _ + contractions C A κ x r
-  induction r with
-  | nil => simp [normal, contractions]
-  | cons f r ih =>
-    have hc := eq_sub_of_add_eq (hac x f)
-    have ha := eq_neg_of_add_eq_zero_left (haa x f)
-    rw [contractions_cons, normal, List.length_cons, pow_succ]
-    simp only [mul_neg, mul_one, neg_smul, mul_add, mul_smul_comm, ← mul_assoc (A x), hc,
-      sub_mul, mul_assoc (C f), ih, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
-      add_mul, smul_add, mul_assoc, ha, mul_neg, smul_neg]
-    abel
+private lemma sign_erase (l : List α) (i : Fin l.length) :
+    (-1 : k)^(l.eraseIdx i.val).length = -((-1 : k)^l.length) := by
+  have h : (l.eraseIdx i.val).length + 1 = l.length := by
+    have := i.isLt
+    rw [List.length_eraseIdx_of_lt i.isLt]
+    omega
+  conv_rhs => rw [← h, pow_succ]
+  simp
+
+/-- Contracting against a word whose head is a normal-ordered field. -/
+private theorem contractAt_normal_cons (C A : α → E) (φ : α → k) (f : α) (r : List α)
+    : contractAt φ (f :: r) (normal k C A)
+      = φ f • normal k C A r - C f * contractAt φ r (normal k C A)
+        + (-1 : k) ^ r.length • (contractAt φ r (normal k C A) * A f) := by
+  rw [contractAt_cons]
+  simp only [contractAt, normal, sign_erase, smul_add, neg_smul, smul_neg, Finset.sum_add_distrib,
+    Finset.sum_neg_distrib, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum, mul_smul_comm,
+    smul_mul_assoc, smul_comm ((-1 : k) ^ r.length)]
+  abel
+
+/--
+The one-annihilator Wick identity. The summand with index `j` contracts
+the annihilator against the field at position `j`.
+-/
+theorem ann_mul_normal
+    (C A : α → E) (κ : α → α → k) (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
+    (haa : ∀ x y, A x * A y + A y * A x = 0) (x : α) (r : List α)
+    : A x * normal k C A r
+      = (-1 : k) ^ r.length • (normal k C A r * A x)
+        + ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) :=
+  by
+    change _ = _ + contractAt (κ x) r (normal k C A)
+    induction r with
+    | nil => simp [normal, contractAt]
+    | cons f r ih =>
+      have hc := eq_sub_of_add_eq (hac x f)
+      have ha := eq_neg_of_add_eq_zero_left (haa x f)
+      rw [contractAt_normal_cons, normal, List.length_cons, pow_succ]
+      simp only [mul_neg, mul_one, neg_smul, mul_add, mul_smul_comm, ← mul_assoc (A x), hc, sub_mul,
+        mul_assoc (C f), ih, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, add_mul,
+        smul_add, mul_assoc, ha, mul_neg, smul_neg]
+      abel
 
 end Fermion
 
@@ -121,22 +133,22 @@ def residual : {l r : List α} → Matching l r → List α
   | x :: _, _, .inl m => x :: residual m
   | _ :: _, _, .inr ⟨_, m⟩ => residual m
 
-/-- The product of all scalar kernels, with the sign from bringing each matched
-pair together in the order first-field then second-field. -/
-def weight {k : Type*} [CommRing k] (κ : α → α → k) :
-    {l r : List α} → Matching l r → k
+/--
+The product of all scalar kernels, with the sign from bringing each matched
+pair together in the order first-field then second-field.
+-/
+def weight {k : Type*} [CommRing k] (κ : α → α → k) : {l r : List α} → Matching l r → k
   | [], _, _ => 1
   | _ :: _, _, .inl m => weight κ m
-  | x :: l, r, .inr ⟨j, m⟩ =>
-    ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) * weight κ m
+  | x :: l, r, .inr ⟨j, m⟩ => ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) * weight κ m
 
 /-- Erasing the two fields of a pair preserves the parity of the total length. -/
-theorem residual_sign {k : Type*} [CommRing k] (l r : List α) (p : Matching l r) :
-    (-1 : k) ^ (residual p).length = (-1 : k) ^ l.length * (-1 : k) ^ r.length := by
+theorem residual_sign {k : Type*} [CommRing k] (l r : List α) (p : Matching l r)
+    : (-1 : k) ^ (residual p).length = (-1 : k) ^ l.length * (-1 : k) ^ r.length := by
   induction l generalizing r with
   | nil => simp [residual]
   | cons x l ih =>
-    rcases p with p | ⟨j,p⟩
+    rcases p with p | ⟨j, p⟩
     · simpa [residual, pow_succ, mul_assoc, mul_comm, mul_left_comm] using
         congrArg (fun v : k ↦ v * (-1)) (ih r p)
     · rw [residual, ih]
@@ -155,10 +167,11 @@ variable {k E : Type*} [CommRing k] [Ring E] [Algebra k E]
 def wickSum (κ : α → α → k) (H : List α → E) (l r : List α) : E :=
   ∑ p : Matching l r, p.weight κ • H p.residual
 
-private theorem wickSum_cons (κ : α → α → k) (H : List α → E) (x : α) (l r : List α) :
-    wickSum κ H (x :: l) r = wickSum κ (fun w ↦ H (x :: w)) l r +
-      ∑ j : Fin r.length, ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) •
-        wickSum κ H l (r.eraseIdx j.val) := by
+private theorem wickSum_cons (κ : α → α → k) (H : List α → E) (x : α) (l r : List α)
+    : wickSum κ H (x :: l) r
+      = wickSum κ (fun w ↦ H (x :: w)) l r
+        + ∑ j : Fin r.length, ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) •
+            wickSum κ H l (r.eraseIdx j.val) := by
   unfold wickSum
   change (∑ p : Matching l r ⊕ (Σ j : Fin r.length, Matching l (r.eraseIdx j.val)), _) = _
   rw [Fintype.sum_sum_type, Fintype.sum_sigma]
@@ -166,10 +179,10 @@ private theorem wickSum_cons (κ : α → α → k) (H : List α → E) (x : α)
 
 variable (C A : α → E) (κ : α → α → k)
 
-private theorem wickSum_normal_cons (x : α) (l r : List α) :
-    wickSum κ (fun w ↦ normal k C A (x :: w)) l r =
-      C x * wickSum κ (normal k C A) l r + ((-1 : k)^l.length * (-1 : k)^r.length) •
-        (wickSum κ (normal k C A) l r * A x) := by
+private theorem wickSum_normal_cons (x : α) (l r : List α)
+    : wickSum κ (fun w ↦ normal k C A (x :: w)) l r
+      = C x * wickSum κ (normal k C A) l r
+        + ((-1 : k) ^ l.length * (-1 : k) ^ r.length) • (wickSum κ (normal k C A) l r * A x) := by
   simp only [wickSum, normal, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
     ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -177,14 +190,16 @@ private theorem wickSum_normal_cons (x : α) (l r : List α) :
   rw [Matching.residual_sign, smul_add, mul_smul_comm, smul_mul_assoc, smul_smul, smul_smul,
     mul_comm (m.weight κ) _]
 
-/-- The finite Wick expansion for two normal products. Each partial matching
+/--
+The finite Wick expansion for two normal products. Each partial matching
 contracts only pairs between the two blocks, and the remaining fields stay
-inside a single normal product in their original order. -/
+inside a single normal product in their original order.
+-/
 theorem normal_mul_normal
     (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
-    (haa : ∀ x y, A x * A y + A y * A x = 0) (l r : List α) :
-    normal k C A l * normal k C A r =
-      ∑ p : Matching l r, p.weight κ • normal k C A p.residual := by
+    (haa : ∀ x y, A x * A y + A y * A x = 0) (l r : List α)
+    : normal k C A l * normal k C A r
+      = ∑ p : Matching l r, p.weight κ • normal k C A p.residual := by
   change _ = wickSum κ (normal k C A) l r
   induction l generalizing r with
   | nil =>
@@ -203,12 +218,6 @@ end
 
 section -- Fermion/WickSkew
 
-/-! # Exchange of blocks in a normal-ordered fermion word
-
-Exchanging adjacent fields inside a normal product negates it. Consequently,
-two consecutive blocks may be exchanged with sign `(-1)^(length₁*length₂)`.
--/
-
 namespace Fermion
 
 variable (k : Type*) {α E : Type*} [CommRing k] [Ring E] [Algebra k E]
@@ -216,350 +225,128 @@ variable (C A : α → E)
 variable (hcc : ∀ x y, C x * C y + C y * C x = 0)
 variable (haa : ∀ x y, A x * A y + A y * A x = 0)
 
-private theorem normal_prefix_smul (p l r : List α) (a : k) (hlen : l.length = r.length)
-    (h : normal k C A l = a • normal k C A r) :
-    normal k C A (p ++ l) = a • normal k C A (p ++ r) := by
+private theorem normal_prefix_smul
+    (p l r : List α) (a : k) (hlen : l.length = r.length) (h : normal k C A l = a • normal k C A r)
+    : normal k C A (p ++ l) = a • normal k C A (p ++ r) := by
   induction p with
   | nil => exact h
   | cons x p ih =>
-    simp only [List.cons_append, normal, ih, List.length_append, hlen,
-      mul_smul_comm, smul_mul_assoc, smul_add]
+    simp only [List.cons_append, normal, ih, List.length_append, hlen, mul_smul_comm,
+      smul_mul_assoc, smul_add]
     rw [smul_comm]
 
 include hcc haa in
 /-- Adjacent exchange in any context of the word. -/
-theorem normal_swap_adjacent (p : List α) (x y : α) (s : List α) :
-    normal k C A (p ++ x :: y :: s) = -normal k C A (p ++ y :: x :: s) := by
+theorem normal_swap_adjacent (p : List α) (x y : α) (s : List α)
+    : normal k C A (p ++ x :: y :: s) = - normal k C A (p ++ y :: x :: s) := by
   have hc := eq_neg_of_add_eq_zero_left (hcc x y)
   have ha := eq_neg_of_add_eq_zero_left (haa y x)
   rw [← neg_one_smul k]
   apply normal_prefix_smul <;> try rfl
-  simp only [normal, one_smul, List.length_cons, pow_succ, mul_neg, mul_one, neg_smul,
-    mul_add, add_mul, smul_add, mul_smul_comm, smul_mul_assoc, ← mul_assoc (C x) (C y), hc,
-    neg_mul, mul_assoc, ha, smul_neg]
+  simp only [normal, one_smul, List.length_cons, pow_succ, mul_neg, mul_one, neg_smul, mul_add,
+    add_mul, smul_add, mul_smul_comm, smul_mul_assoc, ← mul_assoc (C x) (C y), hc, neg_mul,
+    mul_assoc, ha, smul_neg]
   abel
 
-include hcc haa in
-private theorem normal_move_one (p : List α) (x : α) (r s : List α) :
-    normal k C A (p ++ x :: (r ++ s)) =
-      (-1 : k) ^ r.length • normal k C A (p ++ r ++ x :: s) := by
-  induction r generalizing p with
-  | nil => simp
-  | cons y r ih =>
-    simp only [List.cons_append, List.length_cons, pow_succ, mul_neg, mul_one, neg_smul]
-    rw [normal_swap_adjacent k C A hcc haa]
-    simpa [List.append_assoc] using congrArg Neg.neg (ih (p ++ [y]))
+/-! # Block exchange by expansion from the right
 
-include hcc haa in
-/-- Exchange of consecutive subwords with an arbitrary prefix and suffix. -/
-theorem normal_swap_blocks (p l r s : List α) :
-    normal k C A (p ++ l ++ r ++ s) =
-      (-1 : k) ^ (l.length * r.length) • normal k C A (p ++ r ++ l ++ s) := by
-  induction l generalizing p with
-  | nil => simp
-  | cons x l ih =>
-    have step₁ := ih (p ++ [x])
-    have step₂ := normal_move_one k C A hcc haa p x r (l ++ s)
-    simp only [List.append_assoc, List.nil_append, List.cons_append] at step₁
-    simp only [List.append_assoc, List.length_cons, Nat.succ_mul, pow_add, List.cons_append] at step₂ ⊢
-    rw [step₁, step₂, smul_smul]
+Expand the head of either word. The two sums over contracted positions
+commute, while the unpaired heads anticommute inside the normal product.
+-/
 
-include hcc haa in
-/-- Exchange the two blocks of a normal-ordered word. -/
-theorem normal_append_swap (l r : List α) :
-    normal k C A (l ++ r) = (-1 : k) ^ (l.length * r.length) • normal k C A (r ++ l) := by
-  simpa using normal_swap_blocks k C A hcc haa [] l r []
+variable {k}
 
-end Fermion
+private lemma contractAt_sub (φ : α → k) (l : List α) (c : k) (F G : List α → E) :
+    contractAt φ l (fun u => c • (F u - G u)) =
+      c • (contractAt φ l F - contractAt φ l G) := by
+  simp only [contractAt, ← Finset.sum_sub_distrib, Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ => by rw [smul_comm, smul_sub (_ * _)]
 
-end
+private def expansion (κ : α → α → k) (p l r : List α) : E :=
+  wickSum κ (fun w => normal k C A (p ++ w)) l r
 
-section -- Fermion/WickReversal
+private lemma expansion_nil (κ : α → α → k) (p r : List α) :
+    expansion C A κ p [] r = normal k C A (p ++ r) := by
+  change (∑ _ : Unit, (1 : k) • normal k C A (p ++ r)) = _
+  simp
 
-/-! # Interchanging the two blocks of a Wick matching -/
+private lemma expand_left (κ : α → α → k) (p : List α) (x : α) (l r : List α) :
+    expansion C A κ p (x :: l) r = expansion C A κ (p ++ [x]) l r +
+      (-1 : k)^l.length • contractAt (κ x) r (expansion C A κ p l) := by
+  unfold expansion contractAt
+  rw [wickSum_cons]
+  simp only [List.append_assoc, List.cons_append, List.nil_append, Finset.smul_sum, smul_smul]
 
-namespace Fermion.Matching
-
-variable {α : Type*}
-
-/-- Keep a new first field of the right block unpaired. -/
-def skipCol (x : α) : {l r : List α} → Matching l r → Matching l (x :: r)
-  | [], _, _ => ()
-  | _ :: _, _, .inl p => .inl (skipCol x p)
-  | _ :: _, _, .inr ⟨j, p⟩ => .inr ⟨j.succ, skipCol x p⟩
-
-/-- Insert a pair joining the row at position `j` to a new right-hand field `x`. -/
-def pairAt (x : α) : {l r : List α} → (j : Fin l.length) →
-    Matching (l.eraseIdx j.val) r → Matching l (x :: r)
-  | [], _, j, _ => Fin.elim0 j
-  | _ :: _, _, ⟨0, _⟩, p => .inr ⟨0, p⟩
-  | _ :: l, r, ⟨j+1, h⟩, p =>
-    match (p : Matching (_ :: l.eraseIdx j) r) with
-    | .inl q => .inl (pairAt x ⟨j, Nat.lt_of_succ_lt_succ h⟩ q)
-    | .inr ⟨k,q⟩ => .inr ⟨k.succ, pairAt x ⟨j, Nat.lt_of_succ_lt_succ h⟩ q⟩
-
-/-- The empty matching against a block of length zero. -/
-def noCols : (l : List α) → Matching l []
-  | [] => ()
-  | _ :: l => .inl (noCols l)
-
-/-- The same edges, with the left and right blocks exchanged. -/
-def reverse : {l r : List α} → Matching l r → Matching r l
-  | [], r, _ => noCols r
-  | x :: _, _, .inl p => skipCol x (reverse p)
-  | x :: _, _, .inr ⟨j,p⟩ => pairAt x j (reverse p)
-
-end Fermion.Matching
-
-end
-
-section -- Fermion/WickResidual
-
-/-! # Ordered unmatched fields under exchange of the two Wick blocks -/
-
-namespace Fermion.Matching
-
-variable {α : Type*}
-
-/-- The fields of the left word that survive the contractions, in their original order. -/
-def leftRest : {l r : List α} → Matching l r → List α
-  | [], _, _ => []
-  | x :: _, _, .inl p => x :: leftRest p
-  | _ :: _, _, .inr ⟨_,p⟩ => leftRest p
-
-/-- The fields of the right word that survive the contractions, in their original order. -/
-def rightRest : {l r : List α} → Matching l r → List α
-  | [], r, _ => r
-  | _ :: _, _, .inl p => rightRest p
-  | _ :: _, _, .inr ⟨_,p⟩ => rightRest p
-
-theorem residual_eq_append {l r : List α} (p : Matching l r) :
-    p.residual = p.leftRest ++ p.rightRest := by
-  induction l generalizing r with
-  | nil => rfl
-  | cons x l ih =>
-    rcases p with p | ⟨j,p⟩ <;> simp [residual, leftRest, rightRest, ih]
-
-private theorem rest_skipCol (x : α) {l r : List α} (p : Matching l r) :
-    (skipCol x p).leftRest = p.leftRest ∧ (skipCol x p).rightRest = x :: p.rightRest := by
-  induction l generalizing r with
-  | nil => exact ⟨rfl,rfl⟩
-  | cons y l ih =>
-    rcases p with p | ⟨j,p⟩ <;> simp [skipCol, leftRest, rightRest, (ih p).1, (ih p).2]
-
-private theorem rest_pairAt (x : α) {l r : List α} (j : Fin l.length)
-    (p : Matching (l.eraseIdx j.val) r) :
-    (pairAt x j p).leftRest = p.leftRest ∧ (pairAt x j p).rightRest = p.rightRest := by
-  induction l generalizing r with
-  | nil => exact Fin.elim0 j
-  | cons y l ih =>
-    obtain ⟨_|j,hj⟩ := j
-    · exact ⟨rfl,rfl⟩
-    · change Matching (y :: l.eraseIdx j) r at p
-      rcases p with p | ⟨k,p⟩ <;>
-        simpa [pairAt, leftRest, rightRest] using ih ⟨j, Nat.lt_of_succ_lt_succ hj⟩ p
-
-private theorem rest_noCols (l : List α) :
-    (noCols l).leftRest = l ∧ (noCols l).rightRest = [] := by
-  induction l with
-  | nil => exact ⟨rfl,rfl⟩
-  | cons x l ih => simp [noCols, leftRest, rightRest, ih]
-
-private theorem rest_reverse {l r : List α} (p : Matching l r) :
-    p.reverse.leftRest = p.rightRest ∧ p.reverse.rightRest = p.leftRest := by
-  induction l generalizing r with
-  | nil => exact rest_noCols r
-  | cons x l ih =>
-    rcases p with p | ⟨j,p⟩
-    · simp only [reverse, leftRest, rightRest, (rest_skipCol x p.reverse).1,
-        (rest_skipCol x p.reverse).2, (ih p).1, (ih p).2, and_self]
-    · simpa only [reverse, leftRest, rightRest, (rest_pairAt x j p.reverse).1,
-        (rest_pairAt x j p.reverse).2] using ih p
-
-/-- Exchanging the two blocks preserves the unmatched right fields as the new left word. -/
-@[simp] theorem leftRest_reverse {l r : List α} (p : Matching l r) :
-    p.reverse.leftRest = p.rightRest := (rest_reverse p).1
-
-/-- Exchanging the two blocks preserves the unmatched left fields as the new right word. -/
-@[simp] theorem rightRest_reverse {l r : List α} (p : Matching l r) :
-    p.reverse.rightRest = p.leftRest := (rest_reverse p).2
-
-end Fermion.Matching
-
-end
-
-section -- Fermion/WickReversalSign
-
-/-! # Signs of Wick contractions under exchange of the blocks -/
-
-namespace Fermion.Matching
-
-variable {α k : Type*} [CommRing k]
-
-/-- The paired rows are the rows outside the left residual. Their number has
-the same parity as the sum of the two lengths. -/
-theorem weight_skipCol (κ : α → α → k) (x : α) {l r : List α} (p : Matching l r) :
-    weight κ (skipCol x p) = (-1 : k) ^ (l.length + p.leftRest.length) * weight κ p := by
-  induction l generalizing r with
-  | nil => simp [weight, leftRest]
-  | cons y l ih =>
-    rcases p with p | ⟨j,p⟩
-    · simp [skipCol, weight, leftRest, ih, pow_add, pow_succ]
-    · simp only [skipCol, weight, leftRest, Fin.val_succ, List.getElem_cons_succ,
-        List.eraseIdx_cons_succ, ih, List.length_cons, Nat.succ_add, pow_succ]
-      ring
-
-theorem weight_pairAt (κ : α → α → k) (x : α) {l r : List α} (j : Fin l.length)
-    (p : Matching (l.eraseIdx j.val) r) :
-    weight κ (pairAt x j p) = (-1 : k) ^ (l.length - (j.val + 1)) * κ l[j.val] x * weight κ p := by
-  induction l generalizing r with
-  | nil => exact Fin.elim0 j
-  | cons y l ih =>
-    obtain ⟨_|j,hj⟩ := j
-    · simp [pairAt, weight]
-    · change Matching (y :: l.eraseIdx j) r at p
-      have hlt : j < l.length := Nat.lt_of_succ_lt_succ hj
-      have hlen : l.length = (l.eraseIdx j).length + 1 := by rw [List.length_eraseIdx_of_lt hlt]; omega
-      rcases p with p | ⟨t,p⟩
-      · simp [pairAt, weight, ih]
-      · simp only [pairAt, weight, Fin.val_succ, List.getElem_cons_succ, List.length_cons,
-          Nat.add_sub_add_right, List.eraseIdx_cons_succ, ih, pow_succ]
-        rw [show (-1 : k)^l.length = (-1)^(l.eraseIdx j).length * (-1) by rw [hlen, pow_succ]]
-        ring
-
-@[simp] theorem weight_noCols (κ : α → α → k) (l : List α) : weight κ (noCols l) = 1 := by
-  induction l <;> simp [noCols, weight, *]
-
-private theorem sign_pair {l r q j : ℕ} (hj : j ≤ r) :
-    ((-1 : k)^(r-j) * (-1)) * (-1)^(l*r + q) =
-      (-1)^((l+1)*(r+1) + q) * ((-1)^l * (-1)^j) := by
-  rw [← pow_succ, ← pow_add, ← pow_add, ← pow_add, neg_one_pow_eq_pow_mod_two,
-    neg_one_pow_eq_pow_mod_two (R := k) ((l+1)*(r+1) + q + _)]
+private lemma expand_under_sum (κ : α → α → k) (p : List α) (x y : α) (l r : List α) :
+    contractAt (fun z => κ z y) l (fun u => expansion C A κ p (x :: u) r) =
+      contractAt (fun z => κ z y) l (fun u => expansion C A κ (p ++ [x]) u r) -
+      (-1 : k)^l.length • contractAt (κ x) r (fun v =>
+        contractAt (fun z => κ z y) l (fun u => expansion C A κ p u v)) := by
+  simp only [contractAt, expand_left, sign_erase, neg_smul, ← sub_eq_add_neg, smul_sub,
+    Finset.sum_sub_distrib]
   congr 1
-  simp only [Nat.add_mul, Nat.mul_add, one_mul, mul_one]
-  omega
-
-/-- In the reversed term each edge has been reoriented. With a minus sign
-on that reversed kernel, the remaining sign is the product of the original
-block-exchange sign and the sign exchanging the two blocks of unpaired fields. -/
-theorem weight_reverse (κ : α → α → k) {l r : List α} (p : Matching l r) :
-    weight (fun x y ↦ -κ y x) (reverse p) =
-      (-1 : k)^(l.length*r.length + p.leftRest.length*p.rightRest.length) * weight κ p := by
-  induction l generalizing r with
-  | nil => simp [reverse, weight, leftRest]
-  | cons x l ih =>
-    rcases p with p | ⟨j,p⟩
-    · simp only [reverse, weight_skipCol, leftRest_reverse, ih, leftRest, rightRest, weight,
-        List.length_cons, Nat.succ_mul, ← mul_assoc, ← pow_add]
-      congr 2
-      omega
-    · simp only [reverse, weight_pairAt, ih, leftRest, rightRest, weight, List.length_cons]
-      let t := (r.eraseIdx j.val).length
-      have ht : r.length = t + 1 := by
-        dsimp [t]
-        rw [List.length_eraseIdx_of_lt j.isLt]
-        have := j.isLt
-        omega
-      have hj : j.val ≤ t := by have := j.isLt; omega
-      have he := sign_pair (k := k) (l := l.length) (q := p.leftRest.length*p.rightRest.length) hj
-      have hr : r.length - (j.val+1) = t-j.val := by omega
-      rw [hr, show (l.length+1)*r.length = (l.length+1)*(t+1) by rw [ht]]
-      change (-1 : k) ^ (t-↑j) * -κ x r[↑j] *
-          ((-1) ^ (l.length*t + p.leftRest.length*p.rightRest.length) * weight κ p) = _
-      linear_combination he * κ x r[↑j] * weight κ p
-
-end Fermion.Matching
-
-end
-
-section -- Fermion/WickReversalEquiv
-
-/-! # Reversing a partial Wick matching twice -/
-
-namespace Fermion.Matching
-
-variable {α : Type*}
-
-@[simp] theorem reverse_skipCol (x : α) (l r : List α) (p : Matching l r) :
-    reverse (skipCol x p) = (.inl (reverse p) : Matching (x :: r) l) := by
-  induction l generalizing r with
-  | nil => rfl
-  | cons y l ih =>
-    rcases p with p | ⟨j,p⟩
-    · simp only [skipCol, reverse, ih]; rfl
-    · exact (congrArg (pairAt (l := x :: r) (r := l) y j.succ) (ih _ p)).trans rfl
-
-@[simp] theorem reverse_pairAt (x : α) (l r : List α) (j : Fin l.length)
-    (p : Matching (l.eraseIdx j.val) r) :
-    reverse (pairAt x j p) = (.inr ⟨j, reverse p⟩ : Matching (x :: r) l) := by
-  induction l generalizing r with
-  | nil => exact Fin.elim0 j
-  | cons y l ih =>
-    obtain ⟨j, hj⟩ := j
-    cases j with
-    | zero => rfl
-    | succ j =>
-      change Matching (y :: l.eraseIdx j) r at p
-      rcases p with p | ⟨k,p⟩
-      · simp only [pairAt, reverse, skipCol, ih]
-        rfl
-      · exact (congrArg (pairAt (l := x :: r) (r := l) y k.succ)
-          (ih _ ⟨j, Nat.lt_of_succ_lt_succ hj⟩ p)).trans rfl
-
-@[simp] theorem reverse_reverse (l r : List α) (p : Matching l r) : reverse (reverse p) = p := by
-  induction l generalizing r with
-  | nil => exact Subsingleton.elim (α := Unit) _ _
-  | cons x l ih =>
-    rcases p with p | ⟨j,p⟩
-    · simp only [reverse, reverse_skipCol, ih]; rfl
-    · simp only [reverse, reverse_pairAt, ih]; rfl
-
-/-- Interchanging blocks induces a bijection on all partial Wick matchings. -/
-def reverseEquiv (l r : List α) : Matching l r ≃ Matching r l where
-  toFun := reverse
-  invFun := reverse
-  left_inv := reverse_reverse l r
-  right_inv := reverse_reverse r l
-
-end Fermion.Matching
-
-end
-
-section -- Fermion/WickReversalTerms
-
-/-! # Block exchange in the Wick expansion -/
-
-namespace Fermion
-
-variable {α k E : Type*} [CommRing k] [Ring E] [Algebra k E]
-variable (C A : α → E)
-variable (hcc : ∀ x y, C x * C y + C y * C x = 0)
-variable (haa : ∀ x y, A x * A y + A y * A x = 0)
-
-include hcc haa in
-/-- With the kernel reoriented, each reversed term equals its forward term
-times the sign of the block interchange. -/
-theorem wickTerm_reverse (κ : α → α → k) {l r : List α} (p : Matching l r) :
-    p.reverse.weight (fun x y ↦ -κ y x) • normal k C A p.reverse.residual =
-      (-1 : k)^(l.length*r.length) • (p.weight κ • normal k C A p.residual) := by
-  rw [Matching.weight_reverse, p.reverse.residual_eq_append, p.residual_eq_append,
-    Matching.leftRest_reverse, Matching.rightRest_reverse,
-    normal_append_swap k C A hcc haa p.leftRest p.rightRest,
-    pow_add, smul_smul, smul_smul]
+  simp only [Finset.smul_sum]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  simp only [smul_smul]
   congr 1
   ring
 
 include hcc haa in
-/-- Reindexing by the reversed matching exchanges the Wick sums with the
-single sign for swapping the original blocks. -/
-theorem wickSum_reverse (κ : α → α → k) (l r : List α) :
-    wickSum (fun x y ↦ -κ y x) (normal k C A) r l =
-      (-1 : k)^(l.length*r.length) • wickSum κ (normal k C A) l r := by
-  unfold wickSum
-  rw [Finset.smul_sum, ← (Matching.reverseEquiv l r).sum_comp]
-  apply Finset.sum_congr rfl
-  intro p _
-  exact wickTerm_reverse C A hcc haa κ p
+private lemma expand_right (κ : α → α → k) (p l : List α) (y : α) (r : List α) :
+    expansion C A κ p l (y :: r) = (-1 : k)^l.length •
+      (expansion C A κ (p ++ [y]) l r -
+        contractAt (fun z => κ z y) l (fun u => expansion C A κ p u r)) := by
+  induction l generalizing p r with
+  | nil =>
+    simp [expansion_nil, contractAt]
+  | cons x l ih =>
+    have flip : expansion C A κ (p ++ [x] ++ [y]) l r =
+        -expansion C A κ (p ++ [y] ++ [x]) l r := by
+      simp only [expansion, wickSum, ← Finset.sum_neg_distrib, List.append_assoc,
+        List.cons_append, List.nil_append]
+      exact Finset.sum_congr rfl fun _ _ => by rw [normal_swap_adjacent k C A hcc haa, smul_neg]
+    rw [expand_left, contractAt_cons, contractAt_cons, expand_under_sum,
+      expand_left C A κ (p ++ [y]), ih, flip]
+    simp_rw [ih]
+    rw [contractAt_sub]
+    simp only [List.length_cons, pow_succ, mul_neg, mul_one, neg_smul, smul_add, smul_sub, smul_neg]
+    abel
+
+include hcc haa in
+private lemma expansion_swap (κ : α → α → k) (p l r : List α) :
+    expansion C A (fun x y => -κ y x) p r l =
+      (-1 : k)^(l.length*r.length) • expansion C A κ p l r := by
+  induction r generalizing p l with
+  | nil =>
+    rw [expansion_nil]
+    simp only [List.length_nil, mul_zero, pow_zero, one_smul]
+    induction l generalizing p with
+    | nil => rw [expansion_nil]
+    | cons x l ih => simp [expand_left, contractAt, ← ih]
+  | cons y r ih =>
+    rw [expand_left, expand_right C A hcc haa κ p, ih]
+    have sign : (-1 : k)^(l.length * (y :: r).length) * (-1 : k)^l.length =
+        (-1 : k)^(l.length * r.length) := by
+      rw [List.length_cons, Nat.mul_succ, pow_add, mul_assoc, ← mul_pow]
+      simp
+    rw [smul_smul, sign, smul_sub]
+    simp only [contractAt, Finset.smul_sum, ← Finset.sum_neg_distrib, sub_eq_add_neg]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro i _
+    have hl : (l.eraseIdx i.val).length + 1 = l.length := by
+      have := i.isLt
+      rw [List.length_eraseIdx_of_lt i.isLt]
+      omega
+    rw [ih, mul_neg, neg_smul, smul_neg, smul_comm ((-1 : k)^i.val * _),
+      smul_smul, ← pow_add, add_comm r.length, ← Nat.succ_mul, Nat.succ_eq_add_one, hl]
+
+include hcc haa in
+theorem wickSum_reverse (κ : α → α → k) (l r : List α)
+    : wickSum (fun x y ↦ - κ y x) (normal k C A) r l
+      = (-1 : k) ^ (l.length * r.length) • wickSum κ (normal k C A) l r :=
+  expansion_swap C A hcc haa κ [] l r
 
 end Fermion
 
@@ -581,26 +368,26 @@ open Finset
 variable {k E ι : Type*} [CommRing k] [Ring E] [Algebra k E] [Fintype ι]
 
 /-- Bilinearity of the anticommutator over a finite set of modes. -/
-private theorem weighted_anticommutator (a c : ι → E) (v w : ι → k) :
-    (∑ i, v i • a i) * (∑ j, w j • c j) + (∑ j, w j • c j) * (∑ i, v i • a i) =
-      ∑ i, ∑ j, (v i * w j) • (a i * c j + c j * a i) := by
+private theorem weighted_anticommutator (a c : ι → E) (v w : ι → k)
+    : (∑ i, v i • a i) * (∑ j, w j • c j) + (∑ j, w j • c j) * (∑ i, v i • a i)
+      = ∑ i, ∑ j, (v i * w j) • (a i * c j + c j * a i) := by
   simp only [sum_mul, mul_sum, smul_mul_assoc, mul_smul_comm, Finset.smul_sum, smul_smul, smul_add]
-  rw [Finset.sum_comm (f := fun j i ↦ (w j * v i) • (a i * c j)),
-    ← Finset.sum_add_distrib]
+  rw [Finset.sum_comm (f := fun j i ↦ (w j * v i) • (a i * c j)), ← Finset.sum_add_distrib]
   exact sum_congr rfl fun i _ ↦ by simp [Finset.sum_add_distrib, mul_comm]
 
 /-- Two linear combinations of mutually anticommuting modes anticommute. -/
-theorem weighted_same_modes (a : ι → E) (h : ∀ i j, a i * a j + a j * a i = 0)
-    (v w : ι → k) :
-    (∑ i, v i • a i) * (∑ j, w j • a j) + (∑ j, w j • a j) * (∑ i, v i • a i) = 0 := by
+theorem weighted_same_modes (a : ι → E) (h : ∀ i j, a i * a j + a j * a i = 0) (v w : ι → k)
+    : (∑ i, v i • a i) * (∑ j, w j • a j) + (∑ j, w j • a j) * (∑ i, v i • a i) = 0 := by
   rw [weighted_anticommutator]
   simp [h]
 
 /-- The mixed creation–deletion contraction is the scalar pairing of the coefficients. -/
-theorem weighted_mixed_modes [DecidableEq ι] (a c : ι → E)
-    (h : ∀ i j, a i * c j + c j * a i = if i = j then 1 else 0) (v w : ι → k) :
-    (∑ i, v i • a i) * (∑ j, w j • c j) + (∑ j, w j • c j) * (∑ i, v i • a i) =
-      algebraMap k E (∑ i, v i * w i) := by
+theorem weighted_mixed_modes
+    [DecidableEq ι]
+    (a c : ι → E) (h : ∀ i j, a i * c j + c j * a i = if i = j then 1 else 0)
+    (v w : ι → k)
+    : (∑ i, v i • a i) * (∑ j, w j • c j) + (∑ j, w j • c j) * (∑ i, v i • a i)
+      = algebraMap k E (∑ i, v i * w i) := by
   rw [weighted_anticommutator]
   simp [h, smul_ite, Algebra.algebraMap_eq_smul_one]
 
@@ -620,14 +407,14 @@ namespace Fermion
 
 open Finset
 
-theorem wedgeSign_insert (i : ℕ) {s : State} {j : ℕ} (hj : j ∉ s) :
-    wedgeSign i (insert j s) = (if j < i then -1 else 1) * wedgeSign i s := by
+theorem wedgeSign_insert (i : ℕ) {s : State} {j : ℕ} (hj : j ∉ s)
+    : wedgeSign i (insert j s) = (if j < i then -1 else 1) * wedgeSign i s := by
   by_cases hji : j < i
   · simp [wedgeSign, filter_insert, hji, Finset.notMem_mono (filter_subset _ _) hj, pow_succ]
   · simp [wedgeSign, filter_insert, hji]
 
-theorem wedgeSign_erase (i : ℕ) {s : State} {j : ℕ} (hj : j ∈ s) :
-    wedgeSign i (s.erase j) = (if j < i then -1 else 1) * wedgeSign i s := by
+theorem wedgeSign_erase (i : ℕ) {s : State} {j : ℕ} (hj : j ∈ s)
+    : wedgeSign i (s.erase j) = (if j < i then -1 else 1) * wedgeSign i s := by
   have h := wedgeSign_insert i (s := s.erase j) (j := j) (notMem_erase _ _)
   rw [insert_erase hj] at h
   rw [h]
@@ -658,26 +445,34 @@ abbrev FockState (N : ℕ) := ↥((range N).powerset)
 def FockState.erase {N : ℕ} (S : FockState N) (r : ℕ) : FockState N :=
   ⟨S.val.erase r, mem_powerset.mpr ((erase_subset _ _).trans (mem_powerset.mp S.property))⟩
 
-def FockState.insert {N : ℕ} (S : FockState N) (r : Fin N) : FockState N :=
-  ⟨Insert.insert r.val S.val, mem_powerset.mpr <|
-    insert_subset (mem_range.mpr r.isLt) (mem_powerset.mp S.property)⟩
+def FockState.insert {N : ℕ} (S : FockState N) (r : Fin N) : FockState N := ⟨
+  Insert.insert r.val S.val,
+  mem_powerset.mpr <| insert_subset (mem_range.mpr r.isLt) (mem_powerset.mp S.property)
+⟩
 
 variable (K : Type*) [CommRing K] {N : ℕ}
 
 /-- Exterior multiplication by the basis vector at mode `r`. -/
-def creation (r : Fin N) : Matrix (FockState N) (FockState N) K := Matrix.of fun α β ↦
-  if r.val ∈ α.val then if α.erase r = β then (wedgeSign r α.val : K) else 0 else 0
+def creation (r : Fin N) : Matrix (FockState N) (FockState N) K :=
+  Matrix.of fun α β ↦
+    if r.val ∈ α.val then if α.erase r = β then (wedgeSign r α.val : K) else 0 else 0
 
 /-- Contraction against the basis vector at mode `r`. -/
 def annihilation (r : Fin N) : Matrix (FockState N) (FockState N) K := (creation K r).transpose
 
-theorem creation_apply (r : Fin N) (α β : FockState N) :
-    creation K r α β =
-      if r.val ∈ α.val then if α.erase r = β then (wedgeSign r α.val : K) else 0 else 0 := rfl
+theorem creation_apply (r : Fin N) (α β : FockState N)
+    : creation K r α β
+      = if r.val ∈ α.val then if α.erase r = β then (wedgeSign r α.val : K) else 0 else 0 :=
+  rfl
 
-theorem annihilation_apply (r : Fin N) (α β : FockState N) :
-    annihilation K r α β =
-      if r.val ∈ α.val then 0 else if α.insert r = β then (wedgeSign r α.val : K) else 0 := by
+theorem annihilation_apply (r : Fin N) (α β : FockState N)
+    : annihilation K r α β
+      = if r.val ∈ α.val then
+          0
+        else if α.insert r = β then
+          (wedgeSign r α.val : K)
+        else
+          0 := by
   change creation K r β α = _
   rw [creation_apply]
   by_cases hβ : r.val ∈ β.val
@@ -703,60 +498,60 @@ theorem annihilation_apply (r : Fin N) (α β : FockState N) :
       exact mem_insert_self _ _
     simp [hβ, hi]
 
-theorem creation_mul_apply (r : Fin N) (B : Matrix (FockState N) (FockState N) K)
-    (α β : FockState N) :
-    (creation K r * B) α β =
-      if r.val ∈ α.val then (wedgeSign r α.val : K) * B (α.erase r) β else 0 := by
+theorem creation_mul_apply
+    (r : Fin N) (B : Matrix (FockState N) (FockState N) K) (α β : FockState N)
+    : (creation K r * B) α β
+      = if r.val ∈ α.val then (wedgeSign r α.val : K) * B (α.erase r) β else 0 := by
   classical
   by_cases h : r.val ∈ α.val <;> simp [Matrix.mul_apply, creation_apply, h, ite_mul]
 
-theorem mul_annihilation_apply (r : Fin N) (B : Matrix (FockState N) (FockState N) K)
-    (α β : FockState N) :
-    (B * annihilation K r) α β =
-      if r.val ∈ β.val then B α (β.erase r) * (wedgeSign r β.val : K) else 0 := by
+theorem mul_annihilation_apply
+    (r : Fin N) (B : Matrix (FockState N) (FockState N) K) (α β : FockState N)
+    : (B * annihilation K r) α β
+      = if r.val ∈ β.val then B α (β.erase r) * (wedgeSign r β.val : K) else 0 := by
   classical
-  by_cases h : r.val ∈ β.val <;>
-    simp [Matrix.mul_apply, annihilation, creation_apply, h, mul_ite]
+  by_cases h : r.val ∈ β.val <;> simp [Matrix.mul_apply, annihilation, creation_apply, h, mul_ite]
 
-theorem annihilation_mul_apply (r : Fin N) (B : Matrix (FockState N) (FockState N) K)
-    (α β : FockState N) :
-    (annihilation K r * B) α β =
-      if r.val ∈ α.val then 0 else (wedgeSign r α.val : K) * B (α.insert r) β := by
+theorem annihilation_mul_apply
+    (r : Fin N) (B : Matrix (FockState N) (FockState N) K) (α β : FockState N)
+    : (annihilation K r * B) α β
+      = if r.val ∈ α.val then 0 else (wedgeSign r α.val : K) * B (α.insert r) β := by
   classical
   by_cases h : r.val ∈ α.val <;> simp [Matrix.mul_apply, annihilation_apply, h, ite_mul]
 
 /-- Two creations anticommute, including the repeated-mode case. -/
-theorem creation_mul_creation (i j : Fin N) :
-    creation K i * creation K j + creation K j * creation K i = 0 := by
+theorem creation_mul_creation (i j : Fin N)
+    : creation K i * creation K j + creation K j * creation K i = 0 := by
   ext α β
   change (creation K i * creation K j) α β + (creation K j * creation K i) α β = 0
   simp only [creation_mul_apply, creation_apply]
-  have herase (r s : ℕ) : (α.erase r).erase s = (α.erase s).erase r :=
-    Subtype.ext erase_right_comm
+  have herase (r s : ℕ) : (α.erase r).erase s = (α.erase s).erase r := Subtype.ext erase_right_comm
   have hval (r : ℕ) : (α.erase r).val = α.val.erase r := rfl
   by_cases hij : i.val = j.val
   · have h : i = j := Fin.ext hij
     subst j
     simp [hval]
   · have hji := Ne.symm hij
-    by_cases hi : i.val ∈ α.val <;> by_cases hj : j.val ∈ α.val <;>
-      simp [hi, hj, hval, hij, hji, herase i j]
+    by_cases hi : i.val ∈ α.val <;> by_cases hj : j.val ∈ α.val
+      <;> simp [hi, hj, hval, hij, hji, herase i j]
     split
     · rw [wedgeSign_erase _ hi, wedgeSign_erase _ hj]
       rcases lt_or_gt_of_ne hij with h | h <;> simp [h, not_lt.mpr h.le] <;> ring
     · simp
 
 /-- Two annihilations anticommute. -/
-theorem annihilation_mul_annihilation (i j : Fin N) :
-    annihilation K i * annihilation K j + annihilation K j * annihilation K i = 0 := by
-  simpa only [annihilation, Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_zero]
-    using congrArg Matrix.transpose (creation_mul_creation K j i)
+theorem annihilation_mul_annihilation (i j : Fin N)
+    : annihilation K i * annihilation K j + annihilation K j * annihilation K i = 0 := by
+  simpa only [annihilation, Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_zero] using
+    congrArg Matrix.transpose (creation_mul_creation K j i)
 
-/-- Creating a mode and contracting a mode have anticommutator equal to the
-identity for coincident modes and zero for distinct modes. -/
-theorem annihilation_mul_creation (r s : Fin N) :
-    annihilation K r * creation K s + creation K s * annihilation K r =
-      if r = s then 1 else 0 := by
+/--
+Creating a mode and contracting a mode have anticommutator equal to the
+identity for coincident modes and zero for distinct modes.
+-/
+theorem annihilation_mul_creation (r s : Fin N)
+    : annihilation K r * creation K s + creation K s * annihilation K r
+      = if r = s then 1 else 0 := by
   classical
   ext α β
   rw [Matrix.add_apply, annihilation_mul_apply, creation_mul_apply]
@@ -767,18 +562,18 @@ theorem annihilation_mul_creation (r s : Fin N) :
       rw [← Int.cast_mul, wedgeSign_mul_self, Int.cast_one]
     by_cases h : r.val ∈ α.val
     · have he : (α.erase r).insert r = α := Subtype.ext (insert_erase h)
-      simp [h, annihilation_apply, show (α.erase r).val = α.val.erase r.val from rfl,
-        he, wedgeSign_erase _ h, mul_ite, hsq]
+      simp [h, annihilation_apply, show (α.erase r).val = α.val.erase r.val from rfl, he,
+        wedgeSign_erase _ h, mul_ite, hsq]
     · have he : (α.insert r).erase r = α := Subtype.ext (erase_insert h)
-      simp [h, creation_apply, show (α.insert r).val = insert r.val α.val from rfl,
-        he, wedgeSign_insert _ h, mul_ite, hsq]
+      simp [h, creation_apply, show (α.insert r).val = insert r.val α.val from rfl, he,
+        wedgeSign_insert _ h, mul_ite, hsq]
   · have hn : r.val ≠ s.val := fun h ↦ hrs (Fin.ext h)
     have hins : (α.insert r).val = insert r.val α.val := rfl
     have hera : (α.erase s).val = α.val.erase s.val := rfl
     have hcomm : (α.insert r).erase s = (α.erase s).insert r := Subtype.ext (erase_insert_of_ne hn)
     rw [ite_eq_right hrs, Matrix.zero_apply]
-    by_cases hr : r.val ∈ α.val <;> by_cases hs : s.val ∈ α.val <;>
-      simp [hr, hs, creation_apply, annihilation_apply, hins, hera, hn, hn.symm, hcomm]
+    by_cases hr : r.val ∈ α.val <;> by_cases hs : s.val ∈ α.val
+      <;> simp [hr, hs, creation_apply, annihilation_apply, hins, hera, hn, hn.symm, hcomm]
     by_cases hb : (α.erase s).insert r = β
     · rw [ite_eq_left hb, ite_eq_left hb, wedgeSign_insert _ hr, wedgeSign_erase _ hs]
       rcases lt_or_gt_of_ne hn with h | h
@@ -796,8 +591,10 @@ section -- Fermion/WickContraction
 
 namespace Fermion
 
-/-- The scalar obtained when the annihilation part of one field crosses the
-creation part of the other, with the modes truncated at `N`. -/
+/--
+The scalar obtained when the annihilation part of one field crosses the
+creation part of the other, with the modes truncated at `N`.
+-/
 noncomputable def contractionPolynomial (N : ℕ) (f g : FieldLabel) : LaurentPolynomial ℤ :=
   ∑ r : Fin N, annihilationCoeff f r.val * creationCoeff g r.val
 
@@ -813,13 +610,13 @@ noncomputable section
 namespace Fermion
 
 /-- Creation part of a differentiated field with modes below `N`. -/
-def creationField (N : ℕ) (f : FieldLabel) :
-    Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
+def creationField (N : ℕ) (f : FieldLabel)
+    : Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
   ∑ r : Fin N, creationCoeff f r.val • creation (LaurentPolynomial ℤ) r
 
 /-- Annihilation part of a differentiated field with modes below `N`. -/
-def annihilationField (N : ℕ) (f : FieldLabel) :
-    Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
+def annihilationField (N : ℕ) (f : FieldLabel)
+    : Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
   ∑ r : Fin N, annihilationCoeff f r.val • annihilation (LaurentPolynomial ℤ) r
 
 end Fermion
@@ -837,25 +634,26 @@ namespace Fermion
 
 open scoped BigOperators
 
-theorem creationField_anticommute (N : ℕ) (f g : FieldLabel) :
-    creationField N f * creationField N g + creationField N g * creationField N f = 0 :=
+theorem creationField_anticommute (N : ℕ) (f g : FieldLabel)
+    : creationField N f * creationField N g + creationField N g * creationField N f = 0 :=
   weighted_same_modes _ (creation_mul_creation (LaurentPolynomial ℤ)) _ _
 
-theorem annihilationField_anticommute (N : ℕ) (f g : FieldLabel) :
-    annihilationField N f * annihilationField N g + annihilationField N g * annihilationField N f = 0 :=
+theorem annihilationField_anticommute (N : ℕ) (f g : FieldLabel)
+    : annihilationField N f * annihilationField N g + annihilationField N g * annihilationField N f
+      = 0 :=
   weighted_same_modes _ (annihilation_mul_annihilation (LaurentPolynomial ℤ)) _ _
 
-theorem annihilationField_creationField (N : ℕ) (f g : FieldLabel) :
-    annihilationField N f * creationField N g + creationField N g * annihilationField N f =
-      algebraMap (LaurentPolynomial ℤ) _ (contractionPolynomial N f g) :=
+theorem annihilationField_creationField (N : ℕ) (f g : FieldLabel)
+    : annihilationField N f * creationField N g + creationField N g * annihilationField N f
+      = algebraMap (LaurentPolynomial ℤ) _ (contractionPolynomial N f g) :=
   weighted_mixed_modes _ _ (annihilation_mul_creation (LaurentPolynomial ℤ)) _ _
 
 /-- Wick expansion for the actual exterior-algebra operators at finite cutoff. -/
-theorem finite_normal_mul_normal (N : ℕ) (l r : List FieldLabel) :
-    normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) l *
-      normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) r =
-      ∑ p : Matching l r, p.weight (contractionPolynomial N) •
-        normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) p.residual :=
+theorem finite_normal_mul_normal (N : ℕ) (l r : List FieldLabel)
+    : normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) l
+        * normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) r
+      = ∑ p : Matching l r, p.weight (contractionPolynomial N) •
+          normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) p.residual :=
   normal_mul_normal _ _ _ (annihilationField_creationField N) (annihilationField_anticommute N) l r
 
 end Fermion

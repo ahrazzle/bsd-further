@@ -9,8 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Nudge
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
-
 
 open Arena
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
@@ -79,16 +77,12 @@ lemma seg (h : Unison X Y) (k : Unison Z T) {p : ℝˢ} (hp : 0 ≤ p ∧ p ≤ 
 
 end Unison
 
-
 namespace Audible
 
 lemma symm (h : Audible X Y) : Audible Y X := by unfold Audible; rwa [Y.nd_comm]
 
 lemma trans (h : Audible X Y) (k : Audible Y Z) : Audible X Z := by
   trop [X.nd_triangle Y Z, X.nd_nonneg Z]
-
-lemma move (h : Audible X Y) (i : V ≃ₕ W) : Audible (i.move X) (i.move Y) := by
-  unfold Audible; rwa [i.nd_move]
 
 lemma shift (h : Audible X Y) (a : ℝˢ) (m : G.Mod a := by trop) :
     Audible (X.shift a m) (Y.shift a m) := by
@@ -113,7 +107,8 @@ include k
 
 lemma nd : X.nd Z =ₐ[2] Y.nd T := by trop [X.abs_nd_sub_pair Y Z T]
 
-lemma sq (a : Audible Y T) : X.nd Z ^ 2 =ₐ[2] Y.nd T ^ 2 := by trop +ring only [a,h.nd k, (X.nd Z - Y.nd T) * (X.nd Z + Y.nd T)]
+lemma sq (a : Audible Y T) : X.nd Z ^ 2 =ₐ[2] Y.nd T ^ 2 := by
+  trop only [a,h.nd k, (X.nd Z - Y.nd T) * (X.nd Z + Y.nd T)]
 
 lemma nowe (r) : X.nowe Z r =ₐ[2] Y.nowe T r := by
   trop [X.abs_nowe_sub Z Y T r, X.nd₁_le_nd Y, Z.nd₁_le_nd T]

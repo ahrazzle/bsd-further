@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open Tally
-set_option synthInstance.maxSize 4096
 
 
 namespace HX.Obj.Flag
@@ -53,8 +53,6 @@ local notation "γ" => z.main.G.res pin.v
 local notation "tar" => z.main.G.res (z.main.fare p (depth z s p))
 local notation "heat" => lens z s p
 
-variable [PlaceAPI]
-
 variable {X Y H : (z.main.X s).Flag}
 
 
@@ -62,7 +60,6 @@ def drift (z : Archive) (s : Slot) (H X Y : (z.main.X s).Flag) (p : HPrime) :=
   ((lens z s p X).npair (lens z s p H) -
     (lens z s p Y).npair (lens z s p H)) - (X.npair H - Y.npair H)
 
-omit [PlaceAPI] in
 @[legal] lemma legal_drift (z : Archive) : Legal (drift z) := by unfold drift; legal
 
 

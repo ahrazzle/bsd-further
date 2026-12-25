@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
@@ -14,15 +15,13 @@ variable {L : Type*} [RankLat L] {D : Type}
 
 namespace Cell
 
-
 variable {ι : Type} [Fintype ι]
 
 /-- Tilted vertical degree with indicator charges. -/
 abbrev tilt (c : Cell L D) (p : Pens ι L) (Y : HMat D) :=
   (c.test Y).charges (fun i => indic (p.tgt i)) p.w
 
-abbrev peak (c : Cell L D) (p : Pens ι L) (Y : HMat D) :=
-  (c.tilt p Y).opt
+abbrev peak (c : Cell L D) (p : Pens ι L) (Y : HMat D) := (c.tilt p Y).opt
 
 structure Safe (c : Cell L D) (p : Pens ι L) : Prop where
   nonneg : p.Nonneg
@@ -64,23 +63,25 @@ lemma obj_tilt {T} (ht : c.d.Adm T) (p : Pens ι L) (Y) :
   rfl
 
 def tiltBound (β : Beta) (p : Pens ι L) (t : ℝ) :=
-    β.val⁻¹ * √(total L) * t + ∑ i, p.w i * size (indic (p.tgt i))
+  β.val⁻¹ * √(total L) * t + ∑ i, p.w i * size (indic (p.tgt i))
 
 lemma Base.tilt_bound (h : c.Base) (hf : c.Fit β) (hp : c.Safe p) (hy : 0 ≤ Y) :
     (c.tilt p Y).EBound (tiltBound β p Y.tr) :=
   (h.test_bound hf hy).charges_real _ hp.nonneg
 
 end
-/-- Success at the raw Euler form for a centered cell, restricted to
-the optimizer properties we'll need. Avoids DecidableEq parameters. -/
+/--
+Success at the raw Euler form for a centered cell, restricted to
+the optimizer properties we'll need. Avoids DecidableEq parameters.
+-/
 structure Strong (c : Cell L D) (β : Beta) (e : QEuler D) : Prop where
   base : c.Base
   fit : c.Fit β
   symm : e.IsSymm
-  spec {ι : Type} [Fintype ι] {p : Pens ι L} {Y : HMat D} : c.Safe p → 0 ≤ Y →
-    c.d.Adm (c.peak p Y) ∧ (c.tilt p Y).IsOpt (c.peak p Y) ∧
-      ∀ {Z}, 0 ≤ Z →
-        e Y Z + ∑ i, p.w i * ⟪c.d.deg (p.tgt i), Z⟫ ≤ ⟪c.d.fd (c.peak p Y), Z⟫
+  spec {ι : Type} [Fintype ι] {p : Pens ι L} {Y : HMat D}
+    : c.Safe p → 0 ≤ Y
+      → c.d.Adm (c.peak p Y) ∧ (c.tilt p Y).IsOpt (c.peak p Y)
+        ∧ ∀ {Z}, 0 ≤ Z → e Y Z + ∑ i, p.w i * ⟪c.d.deg (p.tgt i), Z⟫ ≤ ⟪c.d.fd (c.peak p Y), Z⟫
 
 section
 variable [Fintype D] [DecidableEq D]

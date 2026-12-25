@@ -21,11 +21,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 
 open Filter
 
-variable [UPTheory] {ι : Type} (C : Sheet) [C.Length] [C.Reg]
-  [C.Tensor] [C.Rectangle] [C.ProductLength]
+variable
+  [UPTheory] {ι : Type} (C : Sheet) [C.Length] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
 
-/-- A return map for rank-ultraproducts back to the same category,
-designating some "fixed" object parameters with strict tensor coherence. -/
+/--
+A return map for rank-ultraproducts back to the same category,
+designating some "fixed" object parameters with strict tensor coherence.
+-/
 structure Ret (U : Ultrafilter ι) where
   φ : (UP U (fun _ => C)).Map C
   [total : φ.Total]
@@ -35,8 +37,8 @@ structure Ret (U : Ultrafilter ι) where
   unit : φ.unit = 1
   Fixed : C.Ob → Prop
   ob_eq {X} : Fixed X → φ.ob (UP.ob U (fun _ => X)) = X
-  split_eq {X Y} : Fixed X → Fixed Y →
-    φ.split (UP.ob U (fun _ => X)) (UP.ob U (fun _ => Y)) = (X * Y).id
+  split_eq {X Y}
+    : Fixed X → Fixed Y → φ.split (UP.ob U (fun _ => X)) (UP.ob U (fun _ => Y)) = (X * Y).id
 
 attribute [instance] Ret.total Ret.pp Ret.len Ret.sym
 
@@ -52,27 +54,31 @@ variable (C)
 
 /-- Can return fixing any small parameters. -/
 class Sat : Prop where
-  pin {ι : Type} (U : Ultrafilter ι) [FreeUl U] (Z : Set C.Arr) [Small.{0} Z] :
-    ∃ r : C.Ret U, ∀ f ∈ Z, r.Keeps f
+  pin {ι : Type} (U : Ultrafilter ι) [FreeUl U] (Z : Set C.Arr) [Small.{0} Z]
+    : ∃ r : C.Ret U, ∀ f ∈ Z, r.Keeps f
 
 /-- Filter of returning while fixing more and more parameters. -/
 def returns (U : Ultrafilter ι) : Filter (C.Ret U) where
-  sets := {S | ∃ Z : Set C.Arr, Small.{0} Z ∧
-    ∀ r : C.Ret U, (∀ f ∈ Z, r.Keeps f) → r ∈ S}
+  sets :=
+    {S | ∃ Z : Set C.Arr, Small.{0} Z ∧
+      ∀ r : C.Ret U, (∀ f ∈ Z, r.Keeps f) → r ∈ S}
   univ_sets := ⟨∅, inferInstance, fun _ _ => Set.mem_univ _⟩
   sets_of_superset := by
-    rintro S T ⟨Z,hZ,h⟩ sub
-    exact ⟨Z,hZ,fun r hr => sub (h r hr)⟩
+    rintro S T ⟨Z, hZ, h⟩ sub
+    exact ⟨Z, hZ, fun r hr => sub (h r hr)⟩
   inter_sets := by
-    rintro S T ⟨Z,hZ,h⟩ ⟨Y,hY,h'⟩
-    exact ⟨Z ∪ Y, small_union _ _, fun r hr =>
-      ⟨h _ (fun _ hf => hr _ (.inl hf)), h' _ (fun _ hf => hr _ (.inr hf))⟩⟩
+    rintro S T ⟨Z, hZ, h⟩ ⟨Y, hY, h'⟩
+    exact ⟨
+      Z ∪ Y,
+      small_union _ _,
+      fun r hr => ⟨h _ (fun _ hf => hr _ (.inl hf)), h' _ (fun _ hf => hr _ (.inr hf))⟩
+    ⟩
 
 instance [C.Sat] [FreeUl U] : (C.returns U).NeBot := by
   apply Filter.neBot_iff.mpr
   intro h
   have : ∅ ∈ C.returns U := by simp [h]
-  obtain ⟨Z,hZ,h⟩ := this
+  obtain ⟨Z, hZ, h⟩ := this
   obtain ⟨r, hr⟩ := Sat.pin U Z
   exact h r hr
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Series
@@ -17,13 +18,13 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal
 open Filter Sheet OAI.NumberTheory.HeckeWeil.AR Topology
 
-variable {W : Coh} [W.Zonal] [Quota]
+variable {W : Coh} [W.Zonal]
 
 section Excess
 variable {A : W.C.Ob}
 variable {ι : Type} {B : ι → W.C.Ob} {f : ι → W.C.Arr} {Y : ι → W.G.Cut}
 
-omit [Quota] [W.Zonal] in
+omit [W.Zonal] in
 private theorem joint_len (hf : ∀ i, f i :ₒ A ⟶ B i)
     (s : Finset ι) (X : W.G.Cut) (hx : X ≤ (W.η.ob A).full)
     (hm : ∀ i ∈ s, (W.η.arr (f i)).map X ≤ Y i) :
@@ -78,7 +79,6 @@ private theorem joint_excess [Fintype ι] (hf : ∀ i, f i :ₒ A ⟶ B i)
 
 end Excess
 
-omit [Quota] in
 private theorem Upper.sum {ι : Type*} {s : Finset ι} {f : ι → ℕ → ℝ} {c : ι → ℝ}
     (h : ∀ i, Upper (f i) highFilter (c i)) :
     Upper (fun n => ∑ i ∈ s, f i n) highFilter (∑ i ∈ s, c i) := by
@@ -103,8 +103,6 @@ private theorem split_excess {ι : Type} [Fintype ι] {A : ι → Box} (hs : B.S
       len ((K B).atDepth a P y) = (K B).rank - (K B).rank * unitCut y :=
     by rw [← (h.laws B).cod_at hp y]; exact (sub_sub_cancel ..).symm
   simp_rw [hl, Finset.sum_sub_distrib, ← Finset.sum_mul, hr]
-
-variable [Kite.ThinGain]
 
 private theorem interior (m : Move E) {d : ℚ} (hd : 0 < (d:ℝ)) (hd' : (d:ℝ) < 1) :
     Light (K B).amb (B.nuHi * a) m (fun j => (K B).atDepth a (m.point j) d) := by
@@ -152,7 +150,8 @@ private theorem allDepth (m : Move E) (d : ℚ) :
   exact div_le_div_of_nonneg_right
     (excess_anti k.bundle.reg_bot (mul_nonneg (mul_nonneg B.nuHi_pos.le k.apos.le) hj)) hj
 
-private theorem light : (K B).Light B a := by
+/-- Three-point estimate: all moving packet rectangles are light. -/
+public theorem light : (K B).Light B a := by
   intro u hu d m
   obtain ⟨f,hf,he⟩ := h.resize B u hu
   have he' j : (K B).age u ⊔ (K B).atDepth a (m.point j) d =
@@ -163,9 +162,5 @@ private theorem light : (K B).Light B a := by
     (fun j => (h.laws _).reg_at (m.mem j) _) hf
 
 end Series
-
-omit [Quota] in
-public theorem provideThreePoint [Quota] [Kite.ThinGain] : ThreePoint where
-  light h B := h.light B
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

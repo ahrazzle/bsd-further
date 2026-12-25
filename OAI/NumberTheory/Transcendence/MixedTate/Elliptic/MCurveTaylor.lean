@@ -21,8 +21,10 @@ open Filter Topology
 
 variable {ι : Type*}
 
-/-- A family of germs at zero with Taylor coefficients in T.
-E.g. T may impose polynomial dependence on a parameter. -/
+/--
+A family of germs at zero with Taylor coefficients in T.
+E.g. T may impose polynomial dependence on a parameter.
+-/
 structure TaylorOver (T : Subring (ι → ℂ)) (f : ι → ℂ → ℂ) : Prop where
   analytic (i : ι) : AnalyticAt ℂ (f i) 0
   mem (n : ℕ) : (fun i => (taylorSeries 0 (f i)).coeff n) ∈ T
@@ -30,6 +32,10 @@ structure TaylorOver (T : Subring (ι → ℂ)) (f : ι → ℂ → ℂ) : Prop 
 variable {T : Subring (ι → ℂ)} {f g : ι → ℂ → ℂ}
 
 namespace TaylorOver
+
+lemma congr (hf : TaylorOver T f) (e : ∀ i, f i =ᶠ[𝓝 0] g i) : TaylorOver T g where
+  analytic i := (hf.analytic i).congr (e i)
+  mem n := by simp_rw [← taylorSeries_congr (e _)]; exact hf.mem n
 
 lemma C {c : ι → ℂ} (hc : c ∈ T) : TaylorOver T (fun i _ => c i) where
   analytic _ := analyticAt_const
@@ -174,10 +180,9 @@ variable (L : LambertData)
 
 def regularized (k : ℕ) (q u v : ℂ) : ℂ :=
   if k = 2 then
-    12 * u + (1-u)^2 *
-      (1 + 12 * ((u*q) * L.R q (u*q) + v * L.R q v - 2 * q * L.R q q))
+    12 * u + (1 - u) ^ 2 * (1 + 12 * ((u * q) * L.R q (u * q) + v * L.R q v - 2 * q * L.R q q))
   else
-    12 * u * (1+u) + (1-u)^3 * (12 * ((u*q) * L.S q (u*q) - v * L.S q v))
+    12 * u * (1 + u) + (1 - u) ^ 3 * (12 * ((u * q) * L.S q (u * q) - v * L.S q v))
 
 lemma regularized_eq {k} (hk : k = 2 ∨ k = 3) {q u v} (h : LambertDomain q u) :
     regularized L k q u v = (1-u)^k * 12 * coord k (L.X q u v) (L.Y q u v) := by
@@ -214,17 +219,18 @@ lemma regularized_integral (k : ℕ) {q u v : ι → ℂ → ℂ}
 
 end TaylorOver
 
-/-- Padded disk function. Use q=t^N, u=A*t^m, v=A^(N-1)*t^(N-m).
+/--
+Padded disk function. Use q=t^N, u=A*t^m, v=A^(N-1)*t^(N-m).
 We ultimately specialize at A^N=1 with (A,m)≠(1,0), so uv=q and
 (u,v) gives the exponential arguments for a torsion point. At these A
 this is the corresponding Lambert series coordinate scaled by
-`padFactor`. -/
+`padFactor`.
+-/
 def padDisk (N k m : ℕ) (A t : ℂ) : ℂ :=
-  regularized L k (t^N) (A*t^m) (A^(N-1)*t^(N-m)) /
-    (if m = 0 then 1 else (1-A*t^m)^k)
+  regularized L k (t ^ N) (A * t ^ m) (A ^ (N - 1) * t ^ (N - m))
+    / (if m = 0 then 1 else (1 - A * t ^ m) ^ k)
 
-def padFactor (k m : ℕ) (A : ℂ) : ℂ :=
-  (if m = 0 then (1-A)^k else 1) * 12
+def padFactor (k m : ℕ) (A : ℂ) : ℂ := (if m = 0 then (1 - A) ^ k else 1) * 12
 
 lemma padDisk_eq {N k m} (hk : k = 2 ∨ k = 3) (A t : ℂ) :
     let q := t^N
@@ -241,8 +247,7 @@ lemma padDisk_eq {N k m} (hk : k = 2 ∨ k = 3) (A t : ℂ) :
     exact pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm (by simpa using hu.2 0)))
 
 /-- Ring hom sending an integer polynomial to its evaluation function on ℂ. -/
-def polyEval : Polynomial ℤ →+* (ℂ → ℂ) :=
-  RingHom.pi fun z => (Polynomial.aeval z).toRingHom
+def polyEval : Polynomial ℤ →+* (ℂ → ℂ) := RingHom.pi fun z => (Polynomial.aeval z).toRingHom
 
 lemma pad_integral {N m : ℕ} (hm : m < N) (k : ℕ) :
     TaylorOver polyEval.range (padDisk L N k m) := by

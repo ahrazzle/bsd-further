@@ -21,41 +21,41 @@ variable {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 namespace Quat
 variable (w : Quat W σ) (β : Beta)
 
-theorem real_probe (p : Probe (β.dims ((I × σ) × Fin 4))) :
-    (w.real β I).probe p = w.words.chart (separate ((QMat.split _).vec p.vec)) :=
+theorem real_probe (p : Probe (β.dims ((I × σ) × Fin 4)))
+    : (w.real β I).probe p = w.words.chart (separate ((QMat.split _).vec p.vec)) :=
   congrArg (w.chart I).map (funext fun g => β.realify_quad g p.vec)
 
-theorem realLetter_probe (p : Probe (β.dims (σ × Fin 4))) :
-    (w.realLetter β).probe p = w.words.letter ((QMat.split _).vec p.vec) := by
+theorem realLetter_probe (p : Probe (β.dims (σ × Fin 4)))
+    : (w.realLetter β).probe p = w.words.letter ((QMat.split _).vec p.vec) := by
   rw [words_letter]
   exact congrArg w.letter.map (funext fun g => β.realify_quad g p.vec)
 
-theorem real_test_sq (x : (I × σ) × Fin 4 → ℝ) :
-    (w.real β I).test (β.sq x) = w.words.chart (separate ((QMat.split _).vec x)) := by
+theorem real_test_sq (x : (I × σ) × Fin 4 → ℝ)
+    : (w.real β I).test (β.sq x) = w.words.chart (separate ((QMat.split _).vec x)) := by
   rw [← β.probe_sq, Chart.test_sq, real_probe]; rfl
 
-theorem realLetter_test_sq (x : σ × Fin 4 → ℝ) :
-    (w.realLetter β).test (β.sq x) = w.words.letter ((QMat.split _).vec x) := by
+theorem realLetter_test_sq (x : σ × Fin 4 → ℝ)
+    : (w.realLetter β).test (β.sq x) = w.words.letter ((QMat.split _).vec x) := by
   rw [← β.probe_sq, Chart.test_sq, realLetter_probe]; rfl
 
-theorem real_test_coord (x : QCol (I × σ)) :
-    (w.real β I).test (β.sq (QMat.coord x)) = w.words.chart (separate x) := by
+theorem real_test_coord (x : QCol (I × σ))
+    : (w.real β I).test (β.sq (QMat.coord x)) = w.words.chart (separate x) := by
   rw [real_test_sq, QMat.split_vec_coord]
 
-theorem realLetter_test_coord (x : QCol σ) :
-    (w.realLetter β).test (β.sq (QMat.coord x)) = w.words.letter x := by
+theorem realLetter_test_coord (x : QCol σ)
+    : (w.realLetter β).test (β.sq (QMat.coord x)) = w.words.letter x := by
   rw [realLetter_test_sq, QMat.split_vec_coord]
 
 variable [C.Length] [C.Rectangle] [C.Linear KB]
 variable {w} {β}
 
-theorem Law.realLetter_law (h : w.Law) (p : Probe (β.dims (σ × Fin 4))) :
-    ((w.realLetter β).probe p).Law := by
+theorem Law.realLetter_law (h : w.Law) (p : Probe (β.dims (σ × Fin 4)))
+    : ((w.realLetter β).probe p).Law := by
   rw [realLetter_probe]
   exact h.law.law_letter _
 
-theorem Law.realLetter_columns (h : w.Law) (p : Probe (β.dims (σ × Fin 4))) :
-    ((w.realLetter β).probe p).Columns := by
+theorem Law.realLetter_columns (h : w.Law) (p : Probe (β.dims (σ × Fin 4)))
+    : ((w.realLetter β).probe p).Columns := by
   rw [realLetter_probe]
   exact h.law.columns_letter _
 
@@ -64,16 +64,14 @@ end Quat
 namespace Raw.Valid
 variable [C.Length] [C.Rectangle] [C.Linear KB] [C.Complete] {w : Raw W σ} {β : Beta}
 
-theorem letter_d (h : w.Valid β) (A : W.Col) :
-    w.letter.d A = 0 := by
+theorem letter_d (h : w.Valid β) (A : W.Col) : w.letter.d A = 0 := by
   apply HMat.eq_zero_of_quad
   intro x
   have := Words.ZeroTotal.letter h.total x A
   rw [Quat.words_letter] at this
   exact this
 
-theorem realLetter_d (h : w.Valid β) (A : W.Col) :
-    (w.realLetter β).d A = 0 := by
+theorem realLetter_d (h : w.Valid β) (A : W.Col) : (w.realLetter β).d A = 0 := by
   change β.realify (w.letter.d A) = 0
   rw [h.letter_d, map_zero]
 

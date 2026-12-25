@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ExtendOps
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Swing
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Buy
 
 /-! # Digit API from cell laws -/
 
@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory
 open scoped RealInnerProductSpace Pointwise
-
-open Topology
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {S : Scene} {p : Nat.Primes} {α : Type}
@@ -114,10 +112,14 @@ lemma simple_neg : simple F x (-f) k l = simple F x f k l := by
 lemma simple_congr (he : ∀ a, (p.val : Ainf p)^k ∣ g a - f a) :
     simple F x g k l ≤ simple F x f k l + stamp S p (F.site x) g := by
   induction l with
-  | nil => simp only [simple_nil]; buy
+  | nil =>
+    rw [simple_nil, simple_nil]
+    exact le_add_of_nonneg_left (token_nn _)
   | cons b l ih =>
     rw [simple_cons,simple_cons]
-    buy [ih,(b.sane.laws (F:=F)).congr x f g k b.a he]
+    -- The cell and the tail share the same stamp.
+    refine (add_le_add ((b.sane.laws (F := F)).congr x f g k b.a he) ih).trans_eq ?_
+    rw [add_add_add_comm, token_sq]
 
 
 lemma simple_frob (j : ℤ) :
@@ -161,7 +163,8 @@ lemma digit_from_cell : DigitLaws F p α where
   join x f k := digit_join_ext F x f k
   pay x f k h g i j := by
     change _ ≤ _ + cash (_ * gap g h)
-    buy [digit_gap F x f k j i]
+    refine (add_le_add_right (digit_gap F x f k j i) _).trans_eq ?_
+    rw [← add_assoc, token_sq]
   add x f g k _ i := by
     obtain ⟨l,t⟩ := i.fits
     exact le_of_tendsto_of_tendsto' (t.lim_digit F x _ k i)
@@ -185,5 +188,5 @@ lemma digit_from_cell : DigitLaws F p α where
       (fun _ => simple_congr _ _ _ _ _ _ he)
 
 
-theorem digit_api : DigitAPI where
+instance digit_api : DigitAPI where
   digitLaw F := by intros; exact digit_from_cell F

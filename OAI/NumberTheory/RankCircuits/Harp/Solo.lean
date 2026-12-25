@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 
@@ -44,7 +44,7 @@ variable {g : Scale} {s : Rod z.E} {q q' : ℝˢ}
 
 variable {z}
 
-theorem Venue.solo [z.PitchEngine] (v : z.Venue g Z) (f : Fine z.E g q)
+theorem Venue.solo (v : z.Venue g Z) (f : Fine z.E g q)
     (e : Loss.Exposed g z.sounds (z.duet s q) L) (w) :
     z.Resonates g (solo s q) (L.prox w Z) := by
   apply v.resonates
@@ -83,7 +83,7 @@ theorem soloCost (r : z.Resonates g (solo s q) X) :
   simpa only [p,show (1:ℕˢ) • s = s by standardize; simp]
     using r.soloCostN 1 r.soloFine (by rw [p]; trop)
 
-theorem repriseSolo [z.PitchEngine] (r : z.Resonates g (solo s q) X) (n : ℕˢ) (f : Fine z.E g q')
+theorem repriseSolo (r : z.Resonates g (solo s q) X) (n : ℕˢ) (f : Fine z.E g q')
     (m : g.Mod ((n:ℝˢ)^2 * q / q')) :
     z.duet (n • s) q' X =ₐ[g.v] ((n:ℝˢ)^2 * q / q') * (z.duet s q X).val :=
   (r.soloCostN n f m).eq (r.soloCost.scale _ m)

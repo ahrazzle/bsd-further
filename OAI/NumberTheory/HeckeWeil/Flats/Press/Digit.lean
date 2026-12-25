@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Transfer
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-! Signed digit extraction. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

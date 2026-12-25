@@ -30,9 +30,9 @@ lemma mem_vest (hn : 0 < n) (hf : f ∈ K) :
   refine ⟨by silk, c.mem.mpr ⟨by silk [c.safe], fun v hv => ?_⟩⟩
   have : Mist.Ultra v := ⟨c.ultra _ hv⟩
   by_cases h : v (y-z) ≤ v y
-  · mist only [pow_le_pow_left₀ (v.nonneg _) h n, c.bound hv gy]
-  have w : v (y-z) ≤ v z := by mist only [h]
-  mist only [pow_le_pow_left₀ (v.nonneg _) w n, c.bound hv gz]
+  · cash only [pow_le_pow_left₀ (v.nonneg _) h n, c.bound hv gy]
+  have w : v (y-z) ≤ v z := by cash only [h]
+  cash only [pow_le_pow_left₀ (v.nonneg _) w n, c.bound hv gz]
 
 lemma vest_le (hn : 0 < n) (hf : f ∈ K) : vest K R n f ≤ K :=
   fun _ h => ((c.mem_vest hn hf).mp h).1

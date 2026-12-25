@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Quartic
@@ -20,13 +21,14 @@ variable {J : Type} [Field J] [NumberField J]
 
 /-- Local restriction and prescribed dihedral Satake trace. -/
 structure Fed (o : Oct) (t : Flight L J) (χ : (Ade J)ˣ →* ℂ) (p : Primes) : Prop where
-  res (v : Spot L (some p)) :
-    χ (Ade.mapU t.i v.P) = if t.Split v then 1 else -1
-  sat (v : Spot L (some p)) (w : Spot J (some p)) (h : w.under t.i = v) :
-    o.tr (fr p ^ v.deg) = if t.Split v then χ w.P + (χ w.P)⁻¹ else 0
+  res (v : Spot L (some p)) : χ (Ade.mapU t.i v.P) = if t.Split v then 1 else -1
+  sat (v : Spot L (some p)) (w : Spot J (some p)) (h : w.under t.i = v)
+    : o.tr (fr p ^ v.deg) = if t.Split v then χ w.P + (χ w.P)⁻¹ else 0
 
-/-- Idelic character ready for input to theta.
-The witness will be used for ray primes too. -/
+/--
+Idelic character ready for input to theta.
+The witness will be used for ray primes too.
+-/
 structure Harness (o : Oct) (t : Flight L J) (χ : (Ade J)ˣ →* ℂ) : Prop where
   cont : Continuous χ
   fin : (Set.range χ).Finite
@@ -38,8 +40,8 @@ namespace Harness
 
 private structure Heard (o : Oct) (a : Emb J) (χ : (Ade J)ˣ →* ℂ) (p : Primes) : Prop where
   good : Good J p
-  hear (g : GQ) {w : Spot J (some p)} (e : Spot.of (some p) (g • a) = w) :
-    χ w.P = o.tone (g⁻¹ * fr p ^ w.deg * g)
+  hear (g : GQ) {w : Spot J (some p)} (e : Spot.of (some p) (g • a) = w)
+    : χ w.P = o.tone (g⁻¹ * fr p ^ w.deg * g)
 
 variable {o : Oct} {a : Emb J}
 
@@ -159,15 +161,15 @@ private lemma find_witness [Chebot] (top : a.den = o.axle)
 end Harness
 
 open Harness in
-theorem Land.harness [Chebot] [CFT.Global] {o : Oct} (l : Land L o.quats) :
-    ∃ (J : Type) (_ : Field J) (_ : NumberField J) (t : Flight L J),
+theorem Land.harness [Chebot] [CFT.Global] {o : Oct} (l : Land L o.quats)
+    : ∃ (J : Type) (_ : Field J) (_ : NumberField J) (t : Flight L J),
       t.d = 2 ∧ AllComplex J ∧ ∃ χ, Harness o t χ := by
-  obtain ⟨J,f,n,a,top⟩ := Emb.nest o.axle o.axle_open
+  obtain ⟨J, f, n, a, top⟩ := Emb.nest o.axle o.axle_open
   have ac := allComplex ((top.le.trans o.axle_quats).trans o.quats_inside)
-  obtain ⟨t,two,sent⟩ := l.last top
-  obtain ⟨χ,cont,fin,prin,ev⟩ := artin top ac
-  refine ⟨J,f,n,t,two,ac,χ,cont,fin,prin,find_witness top ?_,?_⟩
-  · exact ev.mono fun _ h => ⟨h,reverse top sent h⟩
+  obtain ⟨t, two, sent⟩ := l.last top
+  obtain ⟨χ, cont, fin, prin, ev⟩ := artin top ac
+  refine ⟨J, f, n, t, two, ac, χ, cont, fin, prin, find_witness top ?_, ?_⟩
+  · exact ev.mono fun _ h => ⟨h, reverse top sent h⟩
   · exact ev.mono fun _ h => fed_at l top two h (reverse top sent h)
 
 end OAI.NumberTheory.RankCircuits.LT.Outer

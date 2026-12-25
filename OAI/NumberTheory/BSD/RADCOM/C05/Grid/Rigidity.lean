@@ -27,53 +27,56 @@ variable {C : Sheet} {T : Tower} {m n : ℝ}
 
 namespace Shape
 
-variable [HMat.RegionTheory]
-
-theorem Curve.cap_add (hf : s.Curve F) {rw : Bool}
-    (ha : s.Valid rw A) (hb : s.Valid rw B)
-    (a : F.cost.TLe 0 A) (b : F.cost.TLe 0 B) :
-    s.cap F (A+B) = s.cap F A + s.cap F B := by
+theorem Curve.cap_add
+    (hf : s.Curve F)
+    {rw : Bool} (ha : s.Valid rw A) (hb : s.Valid rw B)
+    (a : F.cost.TLe 0 A) (b : F.cost.TLe 0 B)
+    : s.cap F (A + B) = s.cap F A + s.cap F B := by
   have h := hf.face.isCost
   obtain ⟨x, hx, hi, -⟩ := h.exists_curve_col hf.rank
   have z := (show s.Valid rw 0 from .zero).rowLE
   rw [h.tle_curve hf.rank z ha.rowLE hx hi, HMat.zero_quad] at a
   rw [h.tle_curve hf.rank z hb.rowLE hx hi, HMat.zero_quad] at b
   unfold cap
-  rw [h.capacity_curve hf.rank (ha.add hb).rowLE hx hi,
-    h.capacity_curve hf.rank ha.rowLE hx hi, h.capacity_curve hf.rank hb.rowLE hx hi,
-    HMat.add_quad, max_eq_left (add_nonneg a b), max_eq_left a, max_eq_left b]
+  rw [h.capacity_curve hf.rank (ha.add hb).rowLE hx hi, h.capacity_curve hf.rank ha.rowLE hx hi,
+    h.capacity_curve hf.rank hb.rowLE hx hi, HMat.add_quad, max_eq_left (add_nonneg a b),
+    max_eq_left a, max_eq_left b]
   ring
 
-
-theorem Node.cap_cut {rw : Bool} (hf : s.Node F) {w : Wall ℤ}
-    (hg : s.IsFace (insert w F)) (hw : w ∉ F)
-    (ha : s.Valid rw A) (a : F.cost.TLe 0 A) :
-    s.cap F (A+w.wt) = s.cap F A + s.cap (insert w F) (A+w.wt) := by
-  have c : s.Curve F :=
-    ⟨hf.face, le_antisymm (by simpa [hw] using hg.card_le) hf.le⟩
+theorem Node.cap_cut
+    {rw : Bool}
+    (hf : s.Node F)
+    {w : Wall ℤ} (hg : s.IsFace (insert w F)) (hw : w ∉ F)
+    (ha : s.Valid rw A) (a : F.cost.TLe 0 A)
+    : s.cap F (A + w.wt) = s.cap F A + s.cap (insert w F) (A + w.wt) := by
+  have c : s.Curve F := ⟨hf.face, le_antisymm (by simpa [hw] using hg.card_le) hf.le⟩
   have hm := Finset.mem_insert_self w F
   have hs := (hg.step' hm).ofRat rw
   rw [c.cap_add ha hs.valid_wt a (.of_le hs.steps.nonneg)]
   congr 1
   conv_rhs =>
     rw [cap, Face.cost_insert hw, add_comm w.wt]
-  exact (hf.face.isCost.capacity_curve_ray_cost c.rank _ hs.ray.rowLE
-    (hg.not_rowLE_of_insert hw) (hg.pos hm)).symm
+  exact (hf.face.isCost.capacity_curve_ray_cost c.rank _ hs.ray.rowLE (hg.not_rowLE_of_insert hw)
+    (hg.pos hm)).symm
 
-theorem Node.cap_cross (hf : s.Node F) {rw : Bool} {D : HMat ℕ}
-    (ha : s.Valid rw A) (hb : s.Valid rw B) (hd : s.Valid rw D)
-    (a : F.cost.TLe 0 A) (b : F.cost.TLe 0 B) (d : F.cost.TLe 0 D) :
-    s.cap F (A+B) + s.cap F (A+D) = s.cap F A + s.cap F (A+B+D) := by
+theorem Node.cap_cross
+    (hf : s.Node F)
+    {rw : Bool} {D : HMat ℕ} (ha : s.Valid rw A) (hb : s.Valid rw B) (hd : s.Valid rw D)
+    (a : F.cost.TLe 0 A) (b : F.cost.TLe 0 B) (d : F.cost.TLe 0 D)
+    : s.cap F (A + B) + s.cap F (A + D) = s.cap F A + s.cap F (A + B + D) := by
   rcases hf.cases with p | c
   · simp only [p.cap_eq]
   · rw [c.cap_add ha hd a d, c.cap_add (ha.add hb) hd (by simpa using a.add b) d]
     ring
 
-/-- At a node with negative tangent width, adding one transverse
-wall can bring the tangent width to zero. -/
-theorem Node.correct (hf : s.Node F) (ha : s.Valid false A) (bad : ¬ F.cost.TLe 0 A) :
-    ∃ w : Wall ℤ, s.Step false w ∧ s.Node (insert w F) ∧ w ∉ F ∧
-      F.cost.TLe 0 (w.wt+A) ∧ s.cap F (w.wt+A) = 0 := by
+/--
+At a node with negative tangent width, adding one transverse
+wall can bring the tangent width to zero.
+-/
+theorem Node.correct (hf : s.Node F) (ha : s.Valid false A) (bad : ¬ F.cost.TLe 0 A)
+    : ∃ w : Wall ℤ,
+      s.Step false w ∧ s.Node (insert w F) ∧ w ∉ F ∧ F.cost.TLe 0 (w.wt + A)
+        ∧ s.cap F (w.wt + A) = 0 := by
   have z : s.Valid false 0 := .zero
   rcases hf.cases with p | c
   · exact (bad (p.teq z ha).tle).elim
@@ -93,7 +96,7 @@ theorem Node.correct (hf : s.Node F) (ha : s.Valid false A) (bad : ¬ F.cost.TLe
   have eq : insert w F = P :=
     Finset.eq_of_subset_of_card_le (Finset.insert_subset hm cp.subset)
       (by simp [hw, cp.point.card, c.card])
-  have te : F.cost.TEq 0 (w.wt+A) := by
+  have te : F.cost.TEq 0 (w.wt + A) := by
     have e := cp.teq
     rw [← eq, Face.cost_insert hw] at e
     have v : F.cost.TEq (-A) w.wt := by
@@ -111,35 +114,37 @@ variable {W : Grid T C} {U : Face → HMat ℕ → C.Cut} {rw : Bool}
 
 section Short
 
-variable [HMat.RegionTheory] [C.Length] [C.Linear KB]
+variable [C.Length] [C.Linear KB]
 
-theorem IsGrid.mid_rk (g : W.IsGrid s rw m) (hf : s.Node F) (ha : s.Valid rw A)
-    (a : F.cost.TLe 0 A) {p : Pattern T} (hp : p.Valid s rw F) :
-    (p.mid W F A).rk = (W.X F A).rk + (W.X (p.tgtF F) (p.tgtA A)).rk := by
+theorem IsGrid.mid_rk
+    (g : W.IsGrid s rw m) (hf : s.Node F) (ha : s.Valid rw A) (a : F.cost.TLe 0 A)
+    {p : Pattern T} (hp : p.Valid s rw F)
+    : (p.mid W F A).rk = (W.X F A).rk + (W.X (p.tgtF F) (p.tgtA A)).rk := by
   rw [g.rk hf ha, g.rk (hp.target hf ha).1 (hp.target hf ha).2]
   cases hp with
   | cut hs hn hw =>
-      simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
-      rw [g.rk hf (ha.add hs.valid_wt), hf.cap_cut hn.face hw ha a, mul_add]
+    simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
+    rw [g.rk hf (ha.add hs.valid_wt), hf.cap_cut hn.face hw ha a, mul_add]
   | wall hs ht =>
-      simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
-      rw [Ob.rk_plus, g.rk hf (ha.add hs.valid_wt), g.rk hf (ha.add ht.valid_wt),
-        ← mul_add, ← mul_add, hf.cap_cross ha hs.valid_wt ht.valid_wt a
-          (.of_le hs.steps.nonneg) (.of_le ht.steps.nonneg)]
+    simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
+    rw [Ob.rk_plus, g.rk hf (ha.add hs.valid_wt), g.rk hf (ha.add ht.valid_wt), ← mul_add,
+      ← mul_add,
+      hf.cap_cross ha hs.valid_wt ht.valid_wt a (.of_le hs.steps.nonneg) (.of_le ht.steps.nonneg)]
   | @mark H x y hs step =>
-      simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
-      have b : F.cost.TLe 0 H := by
-        apply HMat.TLe.of_le
-        obtain ⟨c, u, q, -, hq, rfl⟩ := step
-        exact smul_nonneg hq.le u.sq_nonneg
-      rw [Ob.rk_plus, g.rk hf (ha.add (hs.valid rw)),
-        ← mul_add, ← mul_add, hf.cap_cross ha (hs.valid rw) (hs.valid rw) a b b]
+    simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
+    have b : F.cost.TLe 0 H := by
+      apply HMat.TLe.of_le
+      obtain ⟨c, u, q, -, hq, rfl⟩ := step
+      exact smul_nonneg hq.le u.sq_nonneg
+    rw [Ob.rk_plus, g.rk hf (ha.add (hs.valid rw)), ← mul_add, ← mul_add,
+      hf.cap_cross ha (hs.valid rw) (hs.valid rw) a b b]
 
 /-- At a nonnegative tangent width, grid exactness is short exactness. -/
-theorem IsGrid.short [C.Ranked] (g : W.IsGrid s rw m)
-    (hf : s.Node F) (ha : s.Valid rw A) (a : F.cost.TLe 0 A)
-    {p : Pattern T} (hp : p.Valid s rw F) :
-    ShortExact (p.left W F A) (p.right W F A) := by
+theorem IsGrid.short
+    [C.Ranked]
+    (g : W.IsGrid s rw m) (hf : s.Node F) (ha : s.Valid rw A) (a : F.cost.TLe 0 A)
+    {p : Pattern T} (hp : p.Valid s rw F)
+    : ShortExact (p.left W F A) (p.right W F A) := by
   obtain ⟨mono, ex⟩ := g.rigLex hf ha hp
   refine ⟨ex, mono, Arr.epi_iff_len.mpr ?_⟩
   have l := hp.left_on hf ha g.typed
@@ -154,34 +159,35 @@ section Shift
 
 variable [C.Linear KB]
 
-theorem Laws.wall_shift {D : GridDom} (g : W.Laws D) {w : Wall ℤ} (hs : D.Step w) :
-    W.Hom D (W.shift w.wt) (fun F A => W.d F w A) := by
+theorem Laws.wall_shift {D : GridDom} (g : W.Laws D) {w : Wall ℤ} (hs : D.Step w)
+    : W.Hom D (W.shift w.wt) (fun F A => W.d F w A) := by
   simpa using g.cross_d ((show D ≤ D from le_rfl).shift_zero) hs
 
 end Shift
 
-theorem KillsMembers.quot [C.Coker] {D : GridDom} (k : W.KillsMembers D)
-    (t : W.Typed D) (u : W.Stable D U) : (W.quot U).KillsMembers D := by
+theorem KillsMembers.quot
+    [C.Coker] {D : GridDom} (k : W.KillsMembers D) (t : W.Typed D) (u : W.Stable D U)
+    : (W.quot U).KillsMembers D := by
   intro F A w hf ha hs hm
   have e := (u.proj t).d hf ha hs
   have on := (t.quot U).d hf ha hs
   intro x
 
-  obtain ⟨y, -, eq⟩ := Arr.epi_iff.mp (proj_epi W U F A)
-    (by rw [((u.proj t).on hf ha).tgt]; exact Ob.id_mem _ x)
-  rw [← Arr.apply_id on.src x, ← eq, ← Arr.comp_apply, ← e, Arr.comp_apply,
-    k hf ha hs hm, map_zero]
+  obtain ⟨y, -, eq⟩ :=
+    Arr.epi_iff.mp (proj_epi W U F A) (by rw [((u.proj t).on hf ha).tgt]; exact Ob.id_mem _ x)
+  rw [← Arr.apply_id on.src x, ← eq, ← Arr.comp_apply, ← e, Arr.comp_apply, k hf ha hs hm, map_zero]
 
 namespace StableGrid
 
-variable [HMat.RegionTheory] [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
+variable [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
 
-private theorem quot_pattern (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
-    (hf : s.Node F) (ha : s.Valid rw A) {p : Pattern T} (hp : p.Valid s rw F) :
-    (p.left (W.quot U) F A).Mono ∧
-    (∀ x ∈ (p.left (W.quot U) F A).src.full,
-      p.right (W.quot U) F A (p.left (W.quot U) F A x) = 0) ∧
-    (F.cost.TLe 0 A → Exact (p.left (W.quot U) F A) (p.right (W.quot U) F A)) := by
+private theorem quot_pattern
+    (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m) (hf : s.Node F) (ha : s.Valid rw A)
+    {p : Pattern T} (hp : p.Valid s rw F)
+    : (p.left (W.quot U) F A).Mono
+      ∧ (∀ x ∈ (p.left (W.quot U) F A).src.full,
+        p.right (W.quot U) F A (p.left (W.quot U) F A x) = 0)
+      ∧ (F.cost.TLe 0 A → Exact (p.left (W.quot U) F A) (p.right (W.quot U) F A)) := by
   have i := u.incl g.typed
   have j := u.proj g.typed
   have t := g.typed
@@ -206,13 +212,11 @@ private theorem quot_pattern (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
   constructor
   · rw [Arr.mono_iff]
     intro x hx hz
-    obtain ⟨y, hy, rfl⟩ := Arr.epi_iff.mp (c F A).epi
-      (y := x) (by rwa [(j.on hf ha).tgt, ← lq.src])
+    obtain ⟨y, hy, rfl⟩ := Arr.epi_iff.mp (c F A).epi (y := x) (by rwa [(j.on hf ha).tgt, ← lq.src])
     have v : p.left W F A y ∈ (p.middle F A (W.proj U)).src.full := by
       rw [jm.src]
       exact lm.apply_mem _
-    obtain ⟨b, hb', e⟩ := cm.toExact.lift v
-      (by rw [← Arr.comp_apply, jl, Arr.comp_apply, hz])
+    obtain ⟨b, hb', e⟩ := cm.toExact.lift v (by rw [← Arr.comp_apply, jl, Arr.comp_apply, hz])
     have bz : p.right (W.sub U) F A b = 0 := by
       apply Arr.mono_iff.mp (c (p.tgtF F) (p.tgtA A)).mono
       · rw [(i.on hn hb).src]
@@ -225,19 +229,18 @@ private theorem quot_pattern (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
     rw [← mono.inj _ hy e, (c F A).toExact.apply_apply]
     rw [lm.src]
     exact (i.on hf ha).apply_mem _
-  have zero : ∀ x ∈ (p.left (W.quot U) F A).src.full,
-      p.right (W.quot U) F A (p.left (W.quot U) F A x) = 0 := by
+  have zero
+      : ∀ x ∈ (p.left (W.quot U) F A).src.full,
+        p.right (W.quot U) F A (p.left (W.quot U) F A x) = 0 := by
     intro x hx
-    obtain ⟨y, -, rfl⟩ := Arr.epi_iff.mp (c F A).epi
-      (y := x) (by rwa [(j.on hf ha).tgt, ← lq.src])
-    rw [← Arr.comp_apply (p.left ..), ← jl, Arr.comp_apply,
-      ← Arr.comp_apply (p.right ..), ← jr, Arr.comp_apply, ex.apply_apply, map_zero]
+    obtain ⟨y, -, rfl⟩ := Arr.epi_iff.mp (c F A).epi (y := x) (by rwa [(j.on hf ha).tgt, ← lq.src])
+    rw [← Arr.comp_apply (p.left ..), ← jl, Arr.comp_apply, ← Arr.comp_apply (p.right ..), ← jr,
+      Arr.comp_apply, ex.apply_apply, map_zero]
   refine ⟨zero, fun a => Exact.of_el (lq.tgt.trans rq.src.symm) zero ?_⟩
   intro x hx hz
   obtain ⟨y, hy, rfl⟩ := Arr.epi_iff.mp cm.epi (y := x) (by rwa [jm.tgt, ← rq.src])
   rw [← Arr.comp_apply, ← jr, Arr.comp_apply] at hz
-  obtain ⟨b, hb', e⟩ := (c _ _).toExact.lift
-    (by rw [(j.on hn hb).src]; exact rm.apply_mem _) hz
+  obtain ⟨b, hb', e⟩ := (c _ _).toExact.lift (by rw [(j.on hn hb).src]; exact rm.apply_mem _) hz
   rw [(i.on hn hb).src, ← rs.tgt] at hb'
   obtain ⟨z, -, rfl⟩ := Arr.epi_iff.mp (u.sub.short hf ha a hp).epi hb'
   rw [← Arr.comp_apply, ir, Arr.comp_apply] at e
@@ -249,21 +252,20 @@ private theorem quot_pattern (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
   refine ⟨W.proj U F A a, by rw [lq.src]; exact (j.on hf ha).apply_mem _, ?_⟩
   rw [← Arr.comp_apply, ← jl, Arr.comp_apply, e', map_sub, cm.toExact.apply_apply, sub_zero]
 
-omit [HMat.RegionTheory] [C.Ranked] in
-theorem quot_rk (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
-    (hf : s.Node F) (ha : s.Valid rw A) :
-    ((W.quot U).X F A).rk = (m-n) * s.cap F A := by
+omit [C.Ranked] in
+theorem quot_rk
+    (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m) (hf : s.Node F) (ha : s.Valid rw A)
+    : ((W.quot U).X F A).rk = (m - n) * s.cap F A := by
   rw [quot_X, Ob.rk_quot (u.le hf ha), g.rk hf ha, u.len_eq hf ha, sub_mul]
 
 variable [T.BasicLaws]
 
 /-- Quotient by a stable subgrid is a grid. -/
-theorem quot (u : W.StableGrid s false n U) (g : W.IsGrid s false m) :
-    (W.quot U).IsGrid s false (m-n) := by
+theorem quot (u : W.StableGrid s false n U) (g : W.IsGrid s false m)
+    : (W.quot U).IsGrid s false (m - n) := by
   have l := g.toLaws.quot (s.dom_closed _) u.toStable
   suffices e : (W.quot U).RigLex s false from
-    ⟨e.regular l (g.killsMembers.quot g.typed u.toStable),
-      e.cuts, fun hf ha => u.quot_rk g hf ha⟩
+    ⟨e.regular l (g.killsMembers.quot g.typed u.toStable), e.cuts, fun hf ha => u.quot_rk g hf ha⟩
   intro F A p hf ha hp
   obtain ⟨mono, zero, good⟩ := u.quot_pattern g hf ha hp
   refine ⟨mono, ?_⟩
@@ -276,8 +278,11 @@ theorem quot (u : W.StableGrid s false n U) (g : W.IsGrid s false m) :
   intro x hx hz
   obtain ⟨w, hs, hn, hw, b, cap⟩ := hf.correct ha a
   have h := l.wall_shift hs
-  have bm := hp.middle_mono (f := fun G B => (W.quot U).d G w B) ha
-    (fun _ hb => (u.quot_pattern g hf hb (.cut hs hn hw)).1)
+  have bm :=
+    hp.middle_mono
+      (f := fun G B => (W.quot U).d G w B)
+      ha
+      (fun _ hb => (u.quot_pattern g hf hb (.cut hs hn hw)).1)
   have bo := hp.middle_on hf ha h
   suffices x = 0 from ⟨0, Cut.zero_mem _, (map_zero _).trans this.symm⟩
   apply Arr.mono_iff.mp bm (by rwa [bo.src, ← right.src])
@@ -285,9 +290,9 @@ theorem quot (u : W.StableGrid s false n U) (g : W.IsGrid s false m) :
   have ex := (u.quot_pattern g hf hb hp).2.2 b
   have t' := t.shift hs.valid_wt.dom_shift
   rw [← Pattern.left_shift, ← Pattern.right_shift] at ex
-  obtain ⟨y, hy, e⟩ := ex.lift
-    (by rw [(hp.right_on hf ha t').src]; exact bo.apply_mem x)
-    (by rw [← Arr.comp_apply, ← hp.right_comm hf ha t t' h, Arr.comp_apply, hz, map_zero])
+  obtain ⟨y, hy, e⟩ :=
+    ex.lift (by rw [(hp.right_on hf ha t').src]; exact bo.apply_mem x)
+      (by rw [← Arr.comp_apply, ← hp.right_comm hf ha t t' h, Arr.comp_apply, hz, map_zero])
   have r := u.quot_rk g hf hb
   rw [cap, mul_zero] at r
   rw [(hp.left_on hf ha t').src, shift_X, Ob.rk_eq_zero.mp r, Cut.mem_bot] at hy
@@ -304,49 +309,48 @@ Operations of taking images and finite sums on stable subgrids.
 One-point detection principles.
 -/
 
-
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 
 open Sheet
-open scoped Classical
 
-variable [HMat.RegionTheory]
 variable {T : Tower} [T.BasicLaws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
 variable {k : Kinds} {s : Shape k}
-variable {W Z : Grid T C} {U V : Face → HMat ℕ → C.Cut} {f : Face → HMat ℕ → C.Arr}
-  {F P : Face} {A B : HMat ℕ} {m n l : ℝ}
+variable
+  {W Z : Grid T C} {U V : Face → HMat ℕ → C.Cut} {f : Face → HMat ℕ → C.Arr} {F P : Face}
+  {A B : HMat ℕ} {m n l : ℝ}
 
-theorem Hom.stableGrid_im (h : W.Hom (s.dom false) Z f)
-    (g : W.IsGrid s false m) (z : Z.IsGrid s false n) :
-    ∃ m', Z.StableGrid s false m' (fun F A => (f F A).im) := by
+theorem Hom.stableGrid_im
+    (h : W.Hom (s.dom false) Z f) (g : W.IsGrid s false m) (z : Z.IsGrid s false n)
+    : ∃ m', Z.StableGrid s false m' (fun F A => (f F A).im) := by
   let U := fun F A => (f F A).ker
   obtain ⟨m', u⟩ := h.stableGrid_ker g z
   have q := u.quot g
   have j := u.proj g.typed
-  have ker : ∀ ⦃F A⦄, s.Node F → s.Valid false A →
-      (W.proj U F A).ker = (f F A).ker := fun _ _ hf ha => Ob.ker_proj (u.le hf ha)
-  have k := h.outOf j (s.dom_closed _) q.typed (fun _ _ _ _ => proj_epi ..)
-    (fun _ _ hf ha => (ker hf ha).le)
+  have ker : ∀ ⦃F A⦄, s.Node F → s.Valid false A → (W.proj U F A).ker = (f F A).ker :=
+    fun _ _ hf ha => Ob.ker_proj (u.le hf ha)
+  have k :=
+    h.outOf j (s.dom_closed _) q.typed
+      (fun _ _ _ _ => proj_epi ..)
+      (fun _ _ hf ha => (ker hf ha).le)
   refine ⟨_, k.stableGrid q z.typed ?_ ?_⟩
   · intro F A hf ha
-    exact Arr.mono_outOf (proj_epi ..)
-      ((h.on hf ha).src.trans (j.on hf ha).src.symm) (ker hf ha).symm
+    exact Arr.mono_outOf (proj_epi ..) ((h.on hf ha).src.trans (j.on hf ha).src.symm)
+      (ker hf ha).symm
   · intro F A hf ha
-    exact Arr.im_outOf (proj_epi ..)
-      ((h.on hf ha).src.trans (j.on hf ha).src.symm) (ker hf ha).le
+    exact Arr.im_outOf (proj_epi ..) ((h.on hf ha).src.trans (j.on hf ha).src.symm) (ker hf ha).le
 
-theorem Hom.stableGrid_map (h : W.Hom (s.dom false) Z f)
-    (g : W.IsGrid s false m) (z : Z.IsGrid s false n)
-    (u : W.StableGrid s false l U) :
-    ∃ m', Z.StableGrid s false m' (fun F A => (f F A).map (U F A)) := by
+theorem Hom.stableGrid_map
+    (h : W.Hom (s.dom false) Z f) (g : W.IsGrid s false m) (z : Z.IsGrid s false n)
+    (u : W.StableGrid s false l U)
+    : ∃ m', Z.StableGrid s false m' (fun F A => (f F A).map (U F A)) := by
   obtain ⟨m', v⟩ := (h.comp (u.incl g.typed)).stableGrid_im u.sub z
-  exact ⟨m', v.congr z.typed (fun _ _ hf ha => by
-    rw [Arr.im_comp, incl, Ob.im_incl (u.le hf ha)])⟩
+  exact ⟨m', v.congr z.typed (fun _ _ hf ha => by rw [Arr.im_comp, incl, Ob.im_incl (u.le hf ha)])⟩
 
-theorem IsGrid.stableGrid_sum (g : W.IsGrid s false m)
-    {ι : Type*} [Fintype ι] {U : ι → Face → HMat ℕ → C.Cut} {n : ι → ℝ}
-    (u : ∀ i, W.StableGrid s false (n i) (U i)) :
-    ∃ m', W.StableGrid s false m' (fun F A => Finset.univ.sup fun i => U i F A) := by
+theorem IsGrid.stableGrid_sum
+    (g : W.IsGrid s false m)
+    {ι : Type*} [Fintype ι]
+    {U : ι → Face → HMat ℕ → C.Cut} {n : ι → ℝ} (u : ∀ i, W.StableGrid s false (n i) (U i))
+    : ∃ m', W.StableGrid s false m' (fun F A => Finset.univ.sup fun i => U i F A) := by
   have a := stack_stacked .canon (fun i => (u i).sub.typed)
   have b := a.isGrid (fun i => (u i).sub)
   have c := a.desc g.typed (fun i => (u i).incl g.typed)
@@ -356,9 +360,9 @@ theorem IsGrid.stableGrid_sum (g : W.IsGrid s false m)
   rw [Sheet.Stack.im_desc _ (fun i => ((u i).incl g.typed).on hf ha)]
   exact Finset.sup_congr rfl (fun i _ => Ob.im_incl ((u i).le hf ha))
 
-theorem StableGrid.sup (u : W.StableGrid s false n U)
-    (v : W.StableGrid s false l V) (g : W.IsGrid s false m) :
-    ∃ m', W.StableGrid s false m' (fun F A => U F A ⊔ V F A) := by
+theorem StableGrid.sup
+    (u : W.StableGrid s false n U) (v : W.StableGrid s false l V) (g : W.IsGrid s false m)
+    : ∃ m', W.StableGrid s false m' (fun F A => U F A ⊔ V F A) := by
   have h : ∀ b : Bool, W.StableGrid s false (cond b n l) (cond b U V) := by
     intro b
     cases b
@@ -371,44 +375,42 @@ theorem StableGrid.sup (u : W.StableGrid s false n U)
 namespace StableGrid
 
 omit [T.BasicLaws] in
-theorem bot_of_point (u : W.StableGrid s false n U)
-    (hp : s.Point P) (hb : s.Valid false B)
-    (hz : U P B = ⊥) (hf : s.Node F) (ha : s.Valid false A) :
-    U F A = ⊥ := by
-  rw [← Cut.len_eq_zero, u.len_eq hp.node hb, mul_eq_zero,
-    or_iff_left (hp.cap_pos B).ne'] at hz
+theorem bot_of_point
+    (u : W.StableGrid s false n U) (hp : s.Point P) (hb : s.Valid false B) (hz : U P B = ⊥)
+    (hf : s.Node F) (ha : s.Valid false A)
+    : U F A = ⊥ := by
+  rw [← Cut.len_eq_zero, u.len_eq hp.node hb, mul_eq_zero, or_iff_left (hp.cap_pos B).ne'] at hz
   rw [← Cut.len_eq_zero, u.len_eq hf ha, hz, zero_mul]
 
 /-- Containment detected at one point and width. -/
-theorem le_of_point (u : W.StableGrid s false n U)
-    (v : W.StableGrid s false l V) (g : W.IsGrid s false m)
-    (hp : s.Point P) (hb : s.Valid false B)
-    (h : U P B ≤ V P B) (hf : s.Node F) (ha : s.Valid false A) :
-    U F A ≤ V F A := by
+theorem le_of_point
+    (u : W.StableGrid s false n U) (v : W.StableGrid s false l V) (g : W.IsGrid s false m)
+    (hp : s.Point P) (hb : s.Valid false B) (h : U P B ≤ V P B) (hf : s.Node F)
+    (ha : s.Valid false A)
+    : U F A ≤ V F A := by
   obtain ⟨_, w⟩ := (v.proj g.typed).stableGrid_map g (v.quot g) u
-  have test : ∀ ⦃F A⦄, s.Node F → s.Valid false A →
-      ((W.proj V F A).map (U F A) = ⊥ ↔ U F A ≤ V F A) := by
+  have test
+      : ∀ ⦃F A⦄, s.Node F → s.Valid false A → ((W.proj V F A).map (U F A) = ⊥ ↔ U F A ≤ V F A) := by
     intro F A hf ha
-    rw [Arr.map_eq_bot_iff (by rw [proj, Ob.src_proj]; exact u.le hf ha),
-      proj, Ob.ker_proj (v.le hf ha)]
+    rw [Arr.map_eq_bot_iff (by rw [proj, Ob.src_proj]; exact u.le hf ha), proj,
+      Ob.ker_proj (v.le hf ha)]
   exact (test hf ha).mp (w.bot_of_point hp hb ((test hp.node hb).mpr h) hf ha)
 
-theorem eq_of_point (u : W.StableGrid s false n U)
-    (v : W.StableGrid s false l V) (g : W.IsGrid s false m)
-    (hp : s.Point P) (hb : s.Valid false B)
-    (h : U P B = V P B) (hf : s.Node F) (ha : s.Valid false A) :
-    U F A = V F A :=
+theorem eq_of_point
+    (u : W.StableGrid s false n U) (v : W.StableGrid s false l V) (g : W.IsGrid s false m)
+    (hp : s.Point P) (hb : s.Valid false B) (h : U P B = V P B) (hf : s.Node F)
+    (ha : s.Valid false A)
+    : U F A = V F A :=
   le_antisymm (u.le_of_point v g hp hb h.le hf ha) (v.le_of_point u g hp hb h.ge hf ha)
 
 end StableGrid
 
-theorem Hom.map_eq_of_point (h : W.Hom (s.dom false) Z f)
-    (g : W.IsGrid s false m) (z : Z.IsGrid s false n) {l' : ℝ}
-    (u : W.StableGrid s false l U) (v : Z.StableGrid s false l' V)
-    (hp : s.Point P) (hb : s.Valid false B)
-    (he : (f P B).map (U P B) = V P B)
-    (hf : s.Node F) (ha : s.Valid false A) :
-    (f F A).map (U F A) = V F A := by
+theorem Hom.map_eq_of_point
+    (h : W.Hom (s.dom false) Z f) (g : W.IsGrid s false m) (z : Z.IsGrid s false n)
+    {l' : ℝ}
+    (u : W.StableGrid s false l U) (v : Z.StableGrid s false l' V) (hp : s.Point P)
+    (hb : s.Valid false B) (he : (f P B).map (U P B) = V P B) (hf : s.Node F) (ha : s.Valid false A)
+    : (f F A).map (U F A) = V F A := by
   obtain ⟨_, k⟩ := h.stableGrid_map g z u
   exact k.eq_of_point v z hp hb he hf ha
 

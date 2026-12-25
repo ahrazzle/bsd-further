@@ -44,14 +44,8 @@ theorem lift_lift (e : PinEmb P P') (f : PinEmb P' P'') (U : Term s P Y) :
 @[simp] theorem lift_sup (e : PinEmb P P') (U V : Term s P Y) :
     (U ⊔ V).lift e = U.lift e ⊔ V.lift e := rfl
 
-@[simp] theorem lift_extCut (e : PinEmb P P') (u) :
-    (extCut s P Y u).lift e = extCut s P' Y u := rfl
-
 @[simp] theorem lift_amp (e : PinEmb P P') (U : Term s P Y) :
     (U.amp Z).lift e = (U.lift e).amp Z := rfl
-
-@[simp] theorem lift_cast (e : PinEmb P P') (U : Term s P Y) (h : Y = Z) :
-    (U.cast h).lift e = (U.lift e).cast h := rfl
 
 @[simp] theorem lift_map (e : PinEmb P P') (U : Term s P Y) :
     (U.map Z f).lift e = (U.lift e).map Z f := rfl

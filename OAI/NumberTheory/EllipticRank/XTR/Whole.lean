@@ -8,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Cone
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 namespace NSA
 
@@ -188,7 +186,6 @@ theorem ZOn.add_cut (h : X.ZOn a b) [G.Small (ZSeg a b)] (l : a ≤ b) (Y : V.Fl
       rw [hintCast_sub,sub_le_iff_le_add']
       exact e.trans (add_le_add (hceil_le.mp (le_max_right ..)) le_rfl)
   · exact Sub.join_le (fun i => le_cut_add (by push_cast; apply le_of_eq; ring))
-
 
 /-- Floor the scores. -/
 def zfloor (X : V.Flag) : V.Flag :=

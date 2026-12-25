@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Spot
 
@@ -30,10 +31,11 @@ lemma spot_surjective (z : ∀ v : Spot K r, v.F) :
 
 def split (r : Row) : B K r ≃ₐ[Ground r] (∀ v : Spot K r, v.F) :=
   AlgEquiv.ofBijective
-    { toRingHom := RingHom.pi (fun v : Spot K r => v.read)
-      commutes' := fun c => funext fun v => v.read_algebraMap c }
-    ⟨fun _ _ h => ext_spot (congrFun h),
-     fun z => (spot_surjective z).imp fun _ h => funext h⟩
+    {
+      toRingHom := RingHom.pi (fun v : Spot K r => v.read)
+      commutes' := fun c => funext fun v => v.read_algebraMap c
+    }
+    ⟨fun _ _ h => ext_spot (congrFun h), fun z => (spot_surjective z).imp fun _ h => funext h⟩
 
 lemma split_apply (x : B K r) (v : Spot K r) : split r x v = v.read x := by rfl
 
@@ -52,8 +54,7 @@ end B
 namespace Spot
 
 variable (v : Spot K r)
-def post : v.F →* B K r :=
-  (B.split r).symm.toRingEquiv.toMonoidHom.comp (MonoidHom.mulSingle _ v)
+def post : v.F →* B K r := (B.split r).symm.toRingEquiv.toMonoidHom.comp (MonoidHom.mulSingle _ v)
 
 def send : v.F →ₙ+* B K r where
   toFun x := (B.split r).symm (Pi.single v x)
@@ -125,7 +126,7 @@ def map : v.F →+* w.F where
   map_add' _ _ := by simp
   map_mul' _ _ := by simp
   map_one' := by
-    rw [read_map_eq f h (y:=1) (by simp)]
+    rw [read_map_eq f h (y := 1) (by simp)]
     simp
 
 @[simp] lemma map_read (x : B K r) :
@@ -142,7 +143,6 @@ lemma map_isometry : Isometry (map f h) :=
   Isometry.of_dist_eq fun _ _ => by rw [dist_eq_norm, ← map_sub, map_norm, ← dist_eq_norm]
 
 @[fun_prop] lemma continuous_map : Continuous (map f h) := (map_isometry f h).continuous
-
 
 lemma map_algebraMap (c : Ground r) : map f h (algebraMap _ _ c) = algebraMap _ _ c := by
   refine DenseRange.induction_on (Ground.dense r) c

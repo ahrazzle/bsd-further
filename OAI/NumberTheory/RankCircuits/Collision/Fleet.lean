@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Route
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Square Igneous Freeze VF ScaleSeq Assembly Por
@@ -29,7 +29,7 @@ theorem canopy_well (D : Dial) {ξ : ℝˢ} (sx : Size ξ (D.n:ℝˢ)⁻¹)
   shadow_part ℝˢ at h
   have sz : Size P.ℓ ξ := by
     change Size (std P.d / (D.n:ℝˢ)) ξ
-    trop +ring only [sx,h,D.large]
+    trop only [sx,h,D.large]
   refine ⟨?_, ?_, ?_⟩
   · change Size (hexp (P.left a)) 1
     have := P.placement a
@@ -48,7 +48,6 @@ theorem canopy_well (D : Dial) {ξ : ℝˢ} (sx : Size ξ (D.n:ℝˢ)⁻¹)
     ring
 
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ}
 
 namespace Compass

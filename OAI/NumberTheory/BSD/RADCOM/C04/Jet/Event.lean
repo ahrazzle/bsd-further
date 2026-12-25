@@ -20,31 +20,25 @@ abbrev Event (ι : Type*) := Set (ℝ × (ι → ℝ))
 variable {ι : Type*}
 
 /-- Ignore ages on unused axes. -/
-def ReadsOnly (U : Event ι) (I : Set ι) : Prop :=
-  ∀ ⦃u y z⦄, EqOn y z I → (u, y) ∈ U → (u, z) ∈ U
+def ReadsOnly (U : Event ι) (I : Set ι) : Prop := ∀ ⦃u y z⦄, EqOn y z I → (u, y) ∈ U → (u, z) ∈ U
 
 /-- Open range of expected axis ages (midpoints). -/
-def indoor (a : ι → ℝ) (y : ι → ℝ) : Prop :=
-  ∀ i, y i ∈ Ioo 0 (a i)
+def indoor (a : ι → ℝ) (y : ι → ℝ) : Prop := ∀ i, y i ∈ Ioo 0 (a i)
 
 /-- Depth claim: on relevant range, event confines tested axes. -/
 def Within (h : ℝ) (a : ι → ℝ) (U : Event ι) (I : Set ι) (d : ι → ℝ) : Prop :=
   ∀ u ∈ Ioc 0 h, ∀ y, indoor a y → (u, y) ∈ U → ∀ i ∈ I, y i ≤ d i
 
-def axisTest (i : ι) (d : ℝ) : Event ι :=
-  {x | x.2 i ≤ d}
+def axisTest (i : ι) (d : ℝ) : Event ι := {x | x.2 i ≤ d}
 
-def ageTest (t : ℝ) : Event ι :=
-  {x | x.1 ≤ t}
+def ageTest (t : ℝ) : Event ι := {x | x.1 ≤ t}
 
 section
 variable [Fintype ι]
 
-def pureTest (b : ι → ℝ) (t : ℝ) : Event ι :=
-  {x | ∑ i, b i * x.2 i < t}
+def pureTest (b : ι → ℝ) (t : ℝ) : Event ι := {x | ∑ i, b i * x.2 i < t}
 
-def levelTest (b : ι → ℝ) (t : ℝ) : Event ι :=
-  {x | x.1 + ∑ i, b i * x.2 i < t}
+def levelTest (b : ι → ℝ) (t : ℝ) : Event ι := {x | x.1 + ∑ i, b i * x.2 i < t}
 
 end
 

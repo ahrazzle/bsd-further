@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TLink
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
@@ -47,9 +48,6 @@ class CutLaws [L.FractionLaws] : Prop where
       (fun i => (x.src i).box (y.src i) (F i) (F' i)) (x.tgt.box y.tgt G G')
   mul {x y : L.TLink} {F F' G G'} :
     x.Cut F G → y.Cut F' G' → (x * y).Cut (F * F') (G * G')
-  mul_left (a : L.BLink) {x : L.TLink} {F G} :
-    x.Cut F G →
-    (x.mulLeft a).Cut (fun i => (a.src i).full * F i) (a.tgt.full * G)
   mul_right (a : L.BLink) {x : L.TLink} {F G} :
     x.Cut F G →
     (x.mulRight a).Cut (fun i => F i * (a.src i).full) (G * a.tgt.full)
@@ -75,16 +73,11 @@ class ArrowLaws [L.FractionLaws] : Prop where
   mul {x y x' y' : L.TLink} {f g f' g'} :
     x.Arr y f g → x'.Arr y' f' g' →
     (x * x').Arr (y * y') (f * f') (g * g')
-  mul_left {a b : L.BLink} {x y : L.TLink} {f g f' g'} :
-    a.Arr b f g → x.Arr y f' g' →
-    (x.mulLeft a).Arr (y.mulLeft b) (f * f') (g * g')
   mul_right {a b : L.BLink} {x y : L.TLink} {f g f' g'} :
     x.Arr y f g → a.Arr b f' g' →
     (x.mulRight a).Arr (y.mulRight b) (f * f') (g * g')
   incl {x : L.TLink} {F G} (h : x.Cut F G) :
     h.sub.Arr x (fun i => (x.src i).incl (F i)) (x.tgt.incl G)
-  proj {x : L.TLink} {F G} (h : x.Cut F G) :
-    x.Arr h.quot (fun i => (x.src i).proj (F i)) (x.tgt.proj G)
 
 /-- Derived place laws. -/
 class PlaceLaws [L.FractionLaws] : Prop where
@@ -142,14 +135,6 @@ class Theory : Prop where
     {U : Ultrafilter ι} [FreeUl U] {W : ι → Coh} [∀ i, (W i).Core] {V : Coh} [V.Core]
     (L : Ultra U W V) :
     Complete L
-  exists_over {ι : Type u} [Small.{1} ι] [UPTheory]
-    (U : Ultrafilter ι) [FreeUl U] (W : ι → Coh) [∀ i, (W i).Core]
-    {G : Sheet} [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.StrictZero]
-      [G.Tag] [G.Length] [G.Ranked] [G.ProductLength] [G.FreeShape]
-    (g : (UP U (fun i => (W i).G)).Map G)
-      [g.Total] [g.PP] [g.Sym] [g.IsEquiv] [g.LengthPreserving] :
-    ∃ O : Coh.Over G, ∃ _ : O.coh.Core,
-      ∃ P, Ultra.PassLaw U W O.coh g P
   exists_limit {ι : Type u} [Small.{1} ι] [UPTheory]
     (U : Ultrafilter ι) [FreeUl U] (W : ι → Coh) [∀ i, (W i).Core] :
     ∃ V : Coh, ∃ _ : V.Core, Nonempty (Limit U W V)

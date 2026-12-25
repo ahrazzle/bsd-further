@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Rack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -15,30 +16,31 @@ open scoped Classical
 variable {C : Sheet} {ι : Type} {F : Finset ι}
 variable {s t : Rack C F} {i j : ι} {f g h k : C.Arr}
 
-theorem Match.ker (a : s.Match i f g) : (s.leg i).im ≤ (f-g).ker := by
+theorem Match.ker (a : s.Match i f g) : (s.leg i).im ≤ (f - g).ker := by
   intro x hx
-  obtain ⟨y,_,rfl⟩ := mem_im.mp hx
+  obtain ⟨y, _, rfl⟩ := mem_im.mp hx
   rw [mem_ker, src_sub, a.src, sub_apply a.par, ← comp_apply, ← comp_apply, a.eq, sub_self]
   exact ⟨(s.leg_on i).tgt ▸ (s.leg i).apply_mem y, rfl⟩
 
-theorem Moves.cover {s' : Rack C F} (a : s.Moves t i j f h) (b : s'.Moves t i j g k)
-    (e : h.im ⊔ k.im = (t.X j).full) :
-    (t.leg j).im ≤ f.im ⊔ g.im := by
-  rw [← map_full (t.leg_on j).src, ← e, Arr.map_sup,
-    ← im_comp, ← im_comp, ← a.comm, ← b.comm]
+theorem Moves.cover
+    {s' : Rack C F}
+    (a : s.Moves t i j f h) (b : s'.Moves t i j g k) (e : h.im ⊔ k.im = (t.X j).full)
+    : (t.leg j).im ≤ f.im ⊔ g.im := by
+  rw [← map_full (t.leg_on j).src, ← e, Arr.map_sup, ← im_comp, ← im_comp, ← a.comm, ← b.comm]
   exact sup_le_sup (im_comp_le_im ..) (im_comp_le_im ..)
 
 variable [C.Length] (s) {r : ℝ}
 
-theorem length (hr : ∀ i ∈ F, (s.X i).rk = r) :
-    s.total.rk = F.card * r := by
+theorem length (hr : ∀ i ∈ F, (s.X i).rk = r) : s.total.rk = F.card * r := by
   rw [total, s.pile.rk_total]
   simp [s.part_eq, fun i : F => hr _ i.2]
 
-theorem bound (hr : ∀ i ∈ F, (s.X i).rk = r) {Z : C.Cut}
+theorem bound
+    (hr : ∀ i ∈ F, (s.X i).rk = r)
+    {Z : C.Cut}
     (P : ι → Prop) [DecidablePred P]
-    (a : ∀ i ∈ F, ¬ P i → (s.leg i).im ≤ Z) :
-    gap s.total.full Z ≤ (F.filter P).card * r := by
+    (a : ∀ i ∈ F, ¬ P i → (s.leg i).im ≤ Z)
+    : gap s.total.full Z ≤ (F.filter P).card * r := by
   rw [total, ← s.pile.box_full, ← nsmul_eq_mul, ← Finset.sum_const, Finset.sum_filter,
     ← F.sum_attach]
   apply (s.pile.gap_box_left_le _ Z).trans
@@ -54,10 +56,11 @@ theorem bound (hr : ∀ i ∈ F, (s.X i).rk = r) {Z : C.Cut}
       rw [comap_im] at le
       rw [inf_eq_left.mpr le, sub_self]
 
-theorem diff (hr : ∀ i ∈ F, (s.X i).rk = r) (src : f.src = s.total)
+theorem diff
+    (hr : ∀ i ∈ F, (s.X i).rk = r) (src : f.src = s.total)
     (P : ι → Prop) [DecidablePred P]
-    (a : ∀ i ∈ F, ¬ P i → s.Match i f g) :
-    len (f-g) ≤ (F.filter P).card * r := by
+    (a : ∀ i ∈ F, ¬ P i → s.Match i f g)
+    : len (f - g) ≤ (F.filter P).card * r := by
   rw [← Arr.len_im, ← map_full ((src_sub f g).trans src), len_map]
   · exact s.bound hr P fun i hi h => (a i hi h).ker
   · rw [src_sub, src]

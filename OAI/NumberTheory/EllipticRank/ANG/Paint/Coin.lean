@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Refine
@@ -7,14 +8,14 @@ public import OAI.NumberTheory.EllipticRank.LEX.Refine
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
-open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof Config Spectrum LEX LEX.Env Filter
+open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof XCfg Spectrum LEX LEX.Env Filter
 
 lemma pay_tint [WAPI] {E : Env} {τ : E.Trace} {X : Exact E.Ω} {A B : Type}
-    (est : Estate E.kit)
+    (est : XEstate E.kit)
     (g : τ.Good X) {f : E.Ω → A} {v : E.Ω → B}
     (l : τ.Live X f) (t : τ.Live X v)
     (o : Function.Surjective f) :
-    ∀ᶠ c in E.charts, ∃ y : Station E.C A,
+    ∀ᶠ c in E.charts, ∃ y : XStation E.C A,
       E.ht y ≤ (∑ r ∈ τ.roots, r.ht) ∧
       τ.H X (fun u => (f u,v u)) - τ.H X v ≤ E.rate y ∧
       c.Colors f y ∧ c.Tints f v y := by
@@ -26,9 +27,9 @@ lemma pay_tint [WAPI] {E : Env} {τ : E.Trace} {X : Exact E.Ω} {A B : Type}
     ⟨x,p,co,ca⟩
   let j := x.ready.residual k
   have sj : x.reel.Scripted (x.reel.residual k) id :=
-    Reel.attach_scripted _ good_send
+    XReel.attach_scripted _ good_sendX
   let r := j.flight oh good_zero
-  refine ⟨r.box,?_,?_,(co.post j sj).post r (Reel.flight_scripted _ _ good_zero),?_⟩
+  refine ⟨r.box,?_,?_,(co.post j sj).post r (XReel.flight_scripted _ _ good_zero),?_⟩
   · have b : j.ht ≤ x.ready.ht :=
       sub_le_sub (x.ready.residual_pot k) ((x.ready.residual_ext k).cap x.ready j)
     have e : E.ht x ≤ ∑ r ∈ τ.roots, r.ht := by simpa using p.height ∅

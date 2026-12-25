@@ -26,8 +26,10 @@ variable {ι κ : Type} {S : Type} [SetLike S ℍ] {C : Type}
 namespace HMat
 
 /-- Entries vanish across colors; in each color belong to `K` of that color. -/
-def Graded (A : HMat ι) (K : C → S) (c : ι → C) : Prop :=
-  A.mat.Graded K c c
+def Graded (A : HMat ι) (K : C → S) (c : ι → C) : Prop := A.mat.Graded K c c
+
+/-- Entries vanish across colors (no coefficient condition). -/
+abbrev Colored (A : HMat ι) (c : ι → C) : Prop := A.Graded (fun _ => (⊤ : QField)) c
 
 /-- Integral coefficients. Gaussian allowed only for color M if `gauss` holds. -/
 abbrev Integral (A : HMat ι) (gauss : Prop) (c : ι → Color) : Prop :=
@@ -42,11 +44,11 @@ abbrev Tint (A : HMat ℕ) : Prop := A.Graded Color.tintCoeff color
 /-- Widths permitted by ordinary standard line API. -/
 structure Standard (A : HMat ι) (gauss : Prop) (c : ι → Color) : Prop where
   integral : A.Integral gauss c
-  offdiag ⦃i j⦄ : i ≠ j → (2:ℝ)⁻¹ • A i j ∈ Color.intCoeff gauss (c i)
+  offdiag ⦃i j⦄ : i ≠ j → (2 : ℝ)⁻¹ • A i j ∈ Color.intCoeff gauss (c i)
 
 /-- All coefficients even. -/
 structure Doubled (A : HMat ι) (gauss : Prop) (c : ι → Color) : Prop where
-  half : ((2:ℝ)⁻¹ • A).Integral gauss c
+  half : ((2 : ℝ)⁻¹ • A).Integral gauss c
 
 /-- Division tower width on given axes (may have any sign). -/
 structure Width (A : HMat ℕ) (s : Finset ℕ) : Prop where
@@ -54,8 +56,7 @@ structure Width (A : HMat ℕ) (s : Finset ℕ) : Prop where
   «on» : A.On s
 
 /-- Division tower width for a rank-one step (zero width permitted). -/
-def Step (A : HMat ℕ) : Prop :=
-  ∃ (c : Color) (u : QRow ℕ) (q : ℚ), u.Ray c ∧ 0 < q ∧ A = q • u.sq
+def Step (A : HMat ℕ) : Prop := ∃ (c : Color) (u : QRow ℕ) (q : ℚ), u.Ray c ∧ 0 < q ∧ A = q • u.sq
 
 end HMat
 
@@ -84,8 +85,6 @@ lemma rat_smul {F : C → QField} (h : A.Graded F c) (r : ℚ) :
 
 lemma smul {c : ι → Color} (h : A.Graded Color.tintCoeff c) (r : ℝ) :
     (r • A).Graded Color.tintCoeff c := h.mat.smul r
-
-lemma width {A : HMat ℕ} {s} (h : A.Allowed) (hs : A.On s) : A.Width s := ⟨h,hs⟩
 
 variable [SubringClass S ℍ]
 

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Bracket
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Paint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxPartition
@@ -19,10 +19,9 @@ variable (T : First) {d : Dim T.M} {A B : Box} {S S' : ℝ → Row d} {w u : ℝ
 variable {T} in
 private def edge (P : ℝ → Row d) (x : ℝ) : Row d := if 0 < x then P x else ⊤
 
-variable [T.Seed] [T.Slots] [AngleAPI.{1,0}]
+variable [T.Seed] [T.Slots] [AngleAPI.{1, 0}]
 
-
-omit [T.Seed] [T.Slots] [AngleAPI.{1,0}] in
+omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
 private lemma end_good (hS : Portrait T.K B.h S) :
     (edge S B.h).Good T.K := by
   unfold edge
@@ -30,7 +29,7 @@ private lemma end_good (hS : Portrait T.K B.h S) :
   next h => exact hS.good ⟨h,le_rfl⟩
   next => exact Row.good_top
 
-omit [T.Seed] [T.Slots] [AngleAPI.{1,0}] in
+omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
 private lemma usable (hw : B.mass ≤ w) (h : u ≤ B.h) :
     (B.band.box u).mass ≤ w :=
   (Box.mass_le_mass (Box.band_box_le h)).trans hw
@@ -163,7 +162,7 @@ private lemma meet_rule (hw : B.mass ≤ w) (g)
     ← integral_add hS.integrableOn hS'.integrableOn]
   simp only [Pi.sup_apply, Pi.inf_apply, Row.ratio_sup_add_inf]
 
-omit [T.Seed] [AngleAPI.{1,0}] in
+omit [T.Seed] [AngleAPI.{1, 0}] in
 private lemma split_rule (hw : B.mass ≤ w) (g) (S : ℝ → Row d)
     {ι : Type} [Finite ι] {f : ι → Band} (hs : B.band.Subdivision f) :
     (⨆ i, T.paint w (B.withBand (f i)) g S) = T.paint w B g S := by
@@ -203,22 +202,20 @@ private lemma flat (hw : B.mass ≤ w) (g)
     · refine le_iSup₂_of_le B.h ⟨h,le_rfl⟩ ?_
       rw [Box.box_h]
 
-public theorem drawingStage : DrawingStage where
-  drawing T _ _ := {
-    epi_mat := T.raw_epi
-    map_slot := fun hA => T.as_cyl hA (.of_forall fun _ => rfl)
-    cyl_top := fun d _ _ hw => T.raw_top d hw
-    paint_const := fun hw g _ h => T.flat hw g h
-    len_paint := fun hw g _ h => T.volume_len hw g h
-    paint_mono := fun h hw g _ _ hs => T.incl h hw g hs
-    paint_sup := fun hw g _ _ hs => T.join_rule hw g hs
-    paint_inf := fun hw g _ _ hs => T.meet_rule hw g hs
-    paint_restrict := fun h hw g _ hs => T.restrict_rule h hw g hs
-    paint_subdivide := fun hw g _ _ _ _ _ hs => T.split_rule hw g _ hs
-    map_paint := by
-      intro d e A w u B hA hu hw g S hS
-      simp only [paint, Pull.map_iSup]
-      exact iSup_congr fun _ => iSup_congr fun ht =>
-        T.raw_map hA (usable hu ht.2) hw g (hS.good ht) }
+public theorem drawing_of_seed : T.Drawing where
+  epi_mat := T.raw_epi
+  map_slot := fun hA => T.as_cyl hA (.of_forall fun _ => rfl)
+  cyl_top := fun d _ _ hw => T.raw_top d hw
+  paint_const := fun hw g _ h => T.flat hw g h
+  len_paint := fun hw g _ h => T.volume_len hw g h
+  paint_mono := fun h hw g _ _ hs => T.incl h hw g hs
+  paint_sup := fun hw g _ _ hs => T.join_rule hw g hs
+  paint_inf := fun hw g _ _ hs => T.meet_rule hw g hs
+  paint_restrict := fun h hw g _ hs => T.restrict_rule h hw g hs
+  paint_subdivide := fun hw g _ _ _ _ _ hs => T.split_rule hw g _ hs
+  map_paint := by
+    intro d e A w u B hA hu hw g S hS
+    simp only [paint, Pull.map_iSup]
+    exact iSup_congr fun _ => iSup_congr fun ht => T.raw_map hA (usable hu ht.2) hw g (hS.good ht)
 
 end OAI.NumberTheory.BSD.RADCOM.First

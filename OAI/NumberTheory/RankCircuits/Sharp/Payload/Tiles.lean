@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Intervals
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.Encoder.Payload
 open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
-
 
 namespace Stage
 
@@ -92,14 +92,12 @@ open scoped Classical in
 def target (τ : Arch K) (i : Fin s.J) (b : Bool) (σ : Arch K) :=
   if τ = σ then step s.W i.val b else 0
 
-def stone (τ : Arch K) (i : Fin s.J) (b : Bool) : 𝓞 K :=
-  HR.approx (s.target τ i b)
+def stone (τ : Arch K) (i : Fin s.J) (b : Bool) : 𝓞 K := HR.approx (s.target τ i b)
 
 /-- Tile signs. -/
 abbrev Map := Arch K → Fin s.J → Bool
 
-def boost (a : s.Map) (y : s.alphabet) :=
-  (∑ τ, ∑ i, s.stone τ i (a τ i)) + y.val
+def boost (a : s.Map) (y : s.alphabet) := (∑ τ, ∑ i, s.stone τ i (a τ i)) + y.val
 
 lemma in_tile (a : s.Map) (y : s.alphabet) (σ : Arch K) :
     Inside s.W (a σ) (har σ (s.boost a y)) := by

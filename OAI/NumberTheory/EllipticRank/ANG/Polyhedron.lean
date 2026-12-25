@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Faces
@@ -12,12 +13,11 @@ namespace OAI.NumberTheory.EllipticRank.ANG
 
 open Set
 open scoped Classical
-variable {A B : Type} [NormedAddCommGroup A] [NormedSpace ℝ A]
-    [NormedAddCommGroup B] [NormedSpace ℝ B]
+variable
+  {A B : Type} [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
 
 /-- Cut out by finitely many linear inequalities. -/
-def PolyCone (s : Set A) :=
-  ∃ T : Finset (A →L[ℝ] ℝ), ∀ x, x ∈ s ↔ ∀ f ∈ T, f x ≤ 0
+def PolyCone (s : Set A) := ∃ T : Finset (A →L[ℝ] ℝ), ∀ x, x ∈ s ↔ ∀ f ∈ T, f x ≤ 0
 
 namespace PolyCone
 

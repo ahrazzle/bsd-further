@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Line
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Link
@@ -49,7 +50,6 @@ variable {S : Shell D.G} {c : Chart S ℝ} {d : S.F → D.C.Ob}
 
 section Exhibit
 
-variable [Coh.ChartTheory]
 variable {F : D.G.Map D.G} {W V : D.G.Ob} {g : Gauge F W V}
 variable {A B : S.F} {X Y : D.C.Ob}
 variable {i j : Type} [Fintype i] [Fintype j]
@@ -128,7 +128,7 @@ end Gauge
 section Amp
 variable {F : D.G.Map D.G} {N : D.C.Ob}
 
-theorem Direct.amp [Coh.ChartTheory] (h : Direct F c d) (n : D.Bundle N) :
+theorem Direct.amp (h : Direct F c d) (n : D.Bundle N) :
     Direct ((D.η.ob N).tensorRight.comp F) c (fun A => d A * N) where
   form o := (h.form o).mul n.form
   integral hf := (h.integral hf).mul (D.integral_id n)
@@ -142,7 +142,7 @@ theorem Realized.amp {W V} {g : Gauge F W V} {A X}
 
 end Amp
 
-variable [Coh.ChartTheory] [D.Linear KB]
+variable [D.Linear KB]
 variable {Q W V : D.G.Ob} {X : AG.Space KB} {p : Port S W X}
 variable {g : Gauge Q.tensorLeft W V} {e : AG.Line X → D.C.Ob}
 

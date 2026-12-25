@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Bad
 public import OAI.NumberTheory.RankCircuits.Flags.Flag
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA HX HX.Obj Growth
 
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 variable {G' : Scale} {κ' : HX.Sig G'} {C' : HX G' κ'} {V' : C'.Obj}

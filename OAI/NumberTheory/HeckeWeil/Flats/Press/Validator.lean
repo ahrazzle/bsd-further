@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Keys
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Check
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Ports
 See `File` for issuing these jobs in bulk.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

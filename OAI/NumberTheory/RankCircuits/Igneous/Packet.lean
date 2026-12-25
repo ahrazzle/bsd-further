@@ -226,7 +226,6 @@ variable {E}
 @[internal] def marks (x : Packet E) : Marks E := ★(x.1)
 @[internal] def bits (x : Packet E) : Bits E := ★(x.2.1)
 @[internal] def letters (x : Packet E) : Letters E := ★(x.2.2.1)
-@[internal] def dummy (x : Packet E) : Dummy E := ★(x.2.2.2.1)
 @[internal] def spare (x : Packet E) : Marks E := ★(x.2.2.2.2.1)
 
 @[internal] def chop (i : Level) (z : GridM E) : Letter E i :=
@@ -242,6 +241,16 @@ variable {E}
 
 @[internal] def packCell (ρ : Registry E) (ω : Pod E) : Cell E :=
   ★(Rack.packCell ρ ω)
+
+@[simp] theorem fst_packCell (ρ : Registry E) (ω : Pod E) :
+    ifst (packCell ρ ω) = ρ := by standardize; rfl
+
+@[simp] theorem observe_packCell (ρ : Registry E) (ω : Pod E) :
+    observe (packCell ρ ω) = ω := by standardize; exact Rack.observe_packCell ..
+
+@[simp] theorem packCell_observe (a : Cell E) :
+    packCell (ifst a) (observe a) = a := by
+  standardize; exact Rack.packCell_observe ..
 
 -- In scope here for Cell and other products.
 universe u v

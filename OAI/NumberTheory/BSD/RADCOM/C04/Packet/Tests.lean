@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Grid
@@ -22,7 +23,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-@[ext] structure GridTest (E : Curve) where
+@[ext]
+structure GridTest (E : Curve) where
   A : HMat ℕ
   B : Box
   I : Finset ℕ
@@ -33,17 +35,20 @@ namespace OAI.NumberTheory.BSD.RADCOM
 namespace GridTest
 variable {E : Curve} (r : GridTest E)
 
-/-- Valid test for axes `s`. At diagonal widths can use
+/--
+Valid test for axes `s`. At diagonal widths can use
 any family of distinct axes, indexed by an arbitrary finite set
 of naturals (including empty). At any PD width can use
-a single column. -/
+a single column.
+-/
 structure Valid (s : Finset ℕ) : Prop where
   valid : (WallDom.rat s).Valid r.A
   pd : r.A.PosDefOn s
   row (i) : i ∈ r.I → PacketRow s (r.v i)
-  shape : r.I.card = 1 ∨ r.A.Diagonal ∧ ∃ f : ℕ → ℕ,
-    Set.MapsTo f r.I s ∧ Set.InjOn f r.I ∧
-    ∀ i ∈ r.I, r.v i = QMat.unitRow (f i)
+  shape
+    : r.I.card = 1
+      ∨ r.A.Diagonal
+        ∧ ∃ f : ℕ → ℕ, Set.MapsTo f r.I s ∧ Set.InjOn f r.I ∧ ∀ i ∈ r.I, r.v i = QMat.unitRow (f i)
   pos : 0 < r.n
 
 /-- Spans. -/
@@ -55,9 +60,12 @@ def target (s : Finset ℕ) (K : ℝ) : ℝ :=
 
 end GridTest
 
-/-- A diagonal estimate test. Uses the stronger `DiagBound`
-formulation with suffixes and anchors. -/
-@[ext] structure DBTest (E : Curve) where
+/--
+A diagonal estimate test. Uses the stronger `DiagBound`
+formulation with suffixes and anchors.
+-/
+@[ext]
+structure DBTest (E : Curve) where
   A : HMat ℕ
   B : Box
   w : ℝ
@@ -72,8 +80,10 @@ formulation with suffixes and anchors. -/
 namespace DBTest
 variable {E : Curve} (r : DBTest E)
 
-/-- Validity. The horizontal width must be rational; there is no
-rationality requirement on packet depths. -/
+/--
+Validity. The horizontal width must be rational; there is no
+rationality requirement on packet depths.
+-/
 structure Valid (s : Finset ℕ) : Prop where
   valid : (WallDom.rat s).Valid r.A
   pd : r.A.PosDefOn s
@@ -85,8 +95,8 @@ structure Valid (s : Finset ℕ) : Prop where
 
 /-- Target bound per unit wall factor. -/
 def target (s : Finset ℕ) : ℝ :=
-  (r.A.restr s).detP * r.B.mass * r.c *
-    DiagBound.frac r.B (r.A.span s r.v) r.c r.u r.t r.anchors r.d
+  (r.A.restr s).detP * r.B.mass * r.c
+    * DiagBound.frac r.B (r.A.span s r.v) r.c r.u r.t r.anchors r.d
 
 end DBTest
 

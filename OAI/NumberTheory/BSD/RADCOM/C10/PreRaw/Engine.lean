@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Seated
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ExtLaw
@@ -12,8 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Shape
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR
 open scoped Quaternion
-
-set_option linter.unusedSectionVars false
 
 variable [UPTheory]
 
@@ -57,18 +56,14 @@ variable {C A : Type} [Fintype C]
 def whole (y : E.Φ.Link) (c : C → E.Mode) (t : ℝ) :=
   (E.D.place none).shift t (E.r.letterObj c (E.ext y))
 
-def packs (y : E.Φ.Link) (c : C → E.Mode) (t : ℝ) :=
-  (E.r.letterPack c (E.ext y)).shift t
+def packs (y : E.Φ.Link) (c : C → E.Mode) (t : ℝ) := (E.r.letterPack c (E.ext y)).shift t
 
-def obj (p : E.P C) (c : C → E.Mode) (t : ℝ) : E.D.C.Ob :=
-  E.D.shapes.slice (E.whole p.y c t) p.s
+def obj (p : E.P C) (c : C → E.Mode) (t : ℝ) : E.D.C.Ob := E.D.shapes.slice (E.whole p.y c t) p.s
 
-def pack (p : E.P C) (c : C → E.Mode) (t : ℝ) : Pack E.F E.L :=
-  (E.packs p.y c t).slice p.s
+def pack (p : E.P C) (c : C → E.Mode) (t : ℝ) : Pack E.F E.L := (E.packs p.y c t).slice p.s
 
 /-- Visible on the carrier of the interval. -/
-def Vis (p : E.P C) (u : E.D.G.Cut) : Prop :=
-  u ≤ p.s.obj.full ∧ E.S.Vis C p.y (p.s.pull u)
+def Vis (p : E.P C) (u : E.D.G.Cut) : Prop := u ≤ p.s.obj.full ∧ E.S.Vis C p.y (p.s.pull u)
 
 variable [Fintype A]
 
@@ -85,8 +80,7 @@ structure Live (p : E.P C) (a : A ↪ C) : Prop extends p.Good where
 
 abbrev pad (a : A ↪ C) (x : QCol A) := (QMat.select a).adj * x
 
-def At (a : A ↪ C) (c : C → E.Mode) (x : QCol A) : Prop :=
-  Cfg.probe E.U c = pad a x
+def At (a : A ↪ C) (c : C → E.Mode) (x : QCol A) : Prop := Cfg.probe E.U c = pad a x
 
 end Engine
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Split
 
@@ -40,10 +41,12 @@ lemma finrank : Module.finrank (Ground r) v.F = v.deg := by
   exact ((Finset.sum_eq_sum_iff_of_le (fun w _ => l w)).mp e v (Finset.mem_univ _)).symm
 
 def ground (h : v.deg = 1) : v.F ≃+* Ground r :=
-  (RingEquiv.ofBijective (algebraMap (Ground r) v.F)
-    ⟨(algebraMap (Ground r) v.F).injective, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-      (f:=Algebra.linearMap (Ground r) v.F) (by rw [Module.finrank_self, v.finrank, h])).mp
-        (algebraMap (Ground r) v.F).injective⟩).symm
+  (RingEquiv.ofBijective (algebraMap (Ground r) v.F) ⟨
+    (algebraMap (Ground r) v.F).injective,
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+        (f := Algebra.linearMap (Ground r) v.F) (by rw [Module.finrank_self, v.finrank, h])).mp
+      (algebraMap (Ground r) v.F).injective
+  ⟩).symm
 
 lemma ground_symm (h : v.deg = 1) (x : Ground r) :
     (v.ground h).symm x = algebraMap _ _ x := by rfl
@@ -72,23 +75,24 @@ lemma deg_one_iff (a : Emb K) :
 lemma deg_rat (v : Spot ℚ r) : v.deg = 1 :=
   Nat.le_antisymm (by simpa using v.deg_le) v.deg_pos
 
-instance : Unique (Spot ℚ r) :=
-  { default := Classical.arbitrary _
-    uniq := by
-      intro v
-      suffices ∀ w, v = w by exact this _
-      intro w
-      obtain ⟨a,rfl⟩ := of_surjective v
-      obtain ⟨b,rfl⟩ := of_surjective w
-      have : a.hom = b.hom := Subsingleton.elim _ _
-      rw [show a = b from Emb.ext (DFunLike.congr_fun this)] }
+instance : Unique (Spot ℚ r) := {
+  default := Classical.arbitrary _
+  uniq := by
+    intro v
+    suffices ∀ w, v = w by exact this _
+    intro w
+    obtain ⟨a, rfl⟩ := of_surjective v
+    obtain ⟨b, rfl⟩ := of_surjective w
+    have : a.hom = b.hom := Subsingleton.elim _ _
+    rw [show a = b from Emb.ext (DFunLike.congr_fun this)]
+}
 
 lemma finrank_arch (v : Spot K none) : Module.finrank ℝ v.F = v.deg := v.finrank
 
 section
 variable (v : Spot K none)
 
-private def into : v.F →ₐ[ℝ] ℂ := {v.embed with commutes' := v.embed_algebraMap}
+private def into : v.F →ₐ[ℝ] ℂ := { v.embed with commutes' := v.embed_algebraMap }
 
 lemma arch_cases : v.deg = 1 ∨ v.deg = 2 := by
   have h : v.deg ≤ 2 := by
@@ -103,9 +107,11 @@ lemma real_def (h : v.deg = 1) : v.real h = v.ground h := by rfl
 @[simp] lemma norm_real (h : v.deg = 1) (x : v.F) : ‖v.real h x‖ = ‖x‖ := v.norm_ground h x
 
 def cplx (h : v.deg = 2) : v.F ≃+* ℂ :=
-  RingEquiv.ofBijective v.embed ⟨v.embed.injective,
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-      (f:=v.into.toLinearMap) (by simp [finrank_arch,h])).mp v.into.injective⟩
+  RingEquiv.ofBijective v.embed ⟨
+    v.embed.injective,
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := v.into.toLinearMap)
+      (by simp [finrank_arch, h])).mp v.into.injective
+  ⟩
 
 lemma cplx_apply (h : v.deg = 2) (x : v.F) : v.cplx h x = v.embed x := by rfl
 
@@ -127,8 +133,8 @@ lemma deg_one_arch (a : Emb K) :
 end
 end Spot
 
-@[expose] def AllComplex (K : Type) [Field K] [NumberField K] :=
-  ∀ v : Spot K none, v.deg = 2
+@[expose]
+def AllComplex (K : Type) [Field K] [NumberField K] := ∀ v : Spot K none, v.deg = 2
 
 lemma allComplex_iff : AllComplex K ↔ ∀ a : Emb K, conjInf • a ≠ a := by
   constructor

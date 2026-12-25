@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Flag.Change
@@ -19,8 +20,7 @@ universe u
 variable {p : Param} {ι : Type} [FlagTheory.{u}] {L : Type u} [RankLat L] (D : Input p ι L)
 
 /-- Cuts supported on the abstract probe. -/
-def base : CompleteSublattice L :=
-  ⨅ j, (D.S.lattice {j}).comap (D.copy j).toOrderIso
+def base : CompleteSublattice L := ⨅ j, (D.S.lattice {j}).comap (D.copy j).toOrderIso
 
 lemma base_iff {U} : U ∈ D.base ↔ ∀ j, D.copy j U ∈ D.S.lattice {j} :=
   CompleteSublattice.Family.mem_iInf

@@ -21,8 +21,6 @@ variable {I J K : Type} {X Y : Space KB} {R : LR KB}
 
 variable [Fintype I] [Fintype J] [Fintype K]
 
-open scoped Matrix
-
 def upperCoeff (T : Matrix I I ℤ) : Matrix I I ℤ :=
   Matrix.of fun i j => if Fintype.equivFin I i < Fintype.equivFin I j then T i j else 0
 
@@ -56,16 +54,14 @@ lemma double_sum_congr {A : Type*} [AddCommGroup A] (f g : I → I → A)
   rw [Finset.sum_comm, sub_self]
 
 def thetaMat (T : Matrix I I ℤ) : Line (mp I) :=
-  (∑ i, T i i • theta.pull (axis i)) +
-    ∑ i, ∑ j, upperCoeff T i j • P (axis i) (axis j)
+  (∑ i, T i i • theta.pull (axis i)) + ∑ i, ∑ j, upperCoeff T i j • P (axis i) (axis j)
 
 lemma thetaMat_add (T S : Matrix I I ℤ) :
     thetaMat (T+S) = thetaMat T + thetaMat S := by
   simp only [thetaMat, upperCoeff_add, Matrix.add_apply, add_smul, Finset.sum_add_distrib]
   exact add_add_add_comm ..
 
-def thetaMatHom (I : Type) [Fintype I] : Matrix I I ℤ →+ Line (mp I) :=
-  .mk' thetaMat thetaMat_add
+def thetaMatHom (I : Type) [Fintype I] : Matrix I I ℤ →+ Line (mp I) := .mk' thetaMat thetaMat_add
 
 @[simp] lemma thetaMat_zero : thetaMat (0 : Matrix I I ℤ) = 0 := map_zero (thetaMatHom I)
 lemma thetaMat_sub (T S : Matrix I I ℤ) :
@@ -136,8 +132,7 @@ lemma thetaMat_blocks {T : Matrix K K ℤ} {T₁ : Matrix I I ℤ} {T₂ : Matri
   exact add_add_add_comm ..
 
 /-- Adjustment by restriction to a path. -/
-def adj (a : I → Γ) (w : I → ℤ) (T : Matrix I I ℤ) : Line M :=
-  (thetaMat T).pull (path a w)
+def adj (a : I → Γ) (w : I → ℤ) (T : Matrix I I ℤ) : Line M := (thetaMat T).pull (path a w)
 
 lemma isTwist_adj {T : Matrix I I ℤ} (h : T.IsSymm) (a : I → Γ) (w : I → ℤ) :
     IsTwist (adj a w T) (qval T w) := (isMat_thetaMat h).pull_path a w

@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
-import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Link
-import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Row
+import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.UPLinkTen
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
 
@@ -23,10 +23,53 @@ transitive up to `Sim`.
 -/
 
 noncomputable section
+namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
+open Finset Ob
+
+variable {C C' J : Type*} [Fintype C] [Fintype C'] [Fintype J] {D : Sheet} [D.Tensor]
+
+variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {G : ι → Sheet} [∀ i, (G i).Length] [∀ i, (G i).Reg]
+variable [∀ i, (G i).Tensor] [∀ i, (G i).Rectangle] [∀ i, (G i).ProductLength]
+variable {F : (UP U G).Map D} [F.Sym] (m : F.UPLink)
+
+def env (C : Type*) [Fintype C] (y : F.UPLink) : F.UPLink :=
+  (univ.ten fun _ : C => m) * y
+
+@[simp, wt] theorem src_env (y : F.UPLink) :
+    (m.env C y).src = fun i => (m.src i).letter C (y.src i) := by
+  simp [env, letter]
+@[simp, wt] theorem tgt_env (y : F.UPLink) :
+    (m.env C y).tgt = m.tgt.letter C y.tgt := by
+  simp [env, letter]
+
+theorem env_mul (y z : F.UPLink) : m.env C (y * z) = m.env C y * z :=
+  (mul_assoc ..).symm
+
+theorem Arr.withCoeff {y z : F.UPLink} {f : ∀ i, (G i).Arr} {a : D.Arr}
+    (h : y.Arr z f a) (C : Type*) [Fintype C] :
+    (m.env C y).Arr (m.env C z) (fun i => (m.src i).withCoeff C (f i)) (m.tgt.withCoeff C a) := by
+  have t := Arr.id (univ.ten fun _ : C => m)
+  rw [src_ten, tgt_ten] at t
+  exact t.mul h
+
+theorem Arr.rename (e : C ≃ J) (y : F.UPLink) :
+    (m.env J y).Arr (m.env C y) (fun i => (m.src i).rename e (y.src i))
+      (m.tgt.rename e y.tgt) :=
+  (Arr.reTen (fun _ => m) e).mul (Arr.id y)
+
+theorem Arr.peel (e : C ⊕ C' ≃ J) (y z : F.UPLink) :
+    (m.env J (y * z)).Arr (m.env C y * m.env C' z)
+      (fun i => (m.src i).peel e (y.src i) (z.src i)) (m.tgt.peel e y.tgt z.tgt) := by
+  have t := Arr.interchange (univ.ten fun _ : C => m) (univ.ten fun _ : C' => m) y z
+  simp only [src_ten, tgt_ten] at t
+  exact t.comp ((Arr.splitTen (fun _ => m) e).mul (Arr.id (y * z)))
+
+end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
+
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Filter
 
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 
@@ -200,7 +243,7 @@ theorem natural_back : (back i e).Natural M where
     exact (congrArg (e.atWord _ (y*z)) ((hp.natural h).peel r z.src T)).trans (he.peel ..)
 end
 
-theorem intoRecord (hp : p.Law)
+public theorem intoRecord (hp : p.Law)
     (t : Harness Φ F Ψ) (m : F.UPLink)
     {cursor : ι → I} (hc : Tendsto cursor U atTop)
     (e : ∀ k, (p.prog (cursor k)).Eval Φ)
@@ -225,12 +268,3 @@ theorem intoRecord (hp : p.Law)
     exact t.tracks_lim m (hb i) hw T
 
 end Portfolio
-
-public theorem inking : Inking where
-  row := by
-    intro s Ω g q u α _ A d hd G _ _ _ _ _ _ _ Φ _ _ _ m hm
-    exact Prog.ink_natural u hd m hm
-  limit := by
-    intro s Ω I _ p hp ι _ U G J _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      Φ _ _ _ F _ _ _ _ Ψ _ _ _ t m cursor hc e he
-    exact Portfolio.intoRecord hp t m hc e he

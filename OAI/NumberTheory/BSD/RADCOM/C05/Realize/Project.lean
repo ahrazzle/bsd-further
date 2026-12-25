@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reel
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
@@ -43,7 +44,7 @@ end
 def focus (hp : p.Valid k pool) (n : ℕ) : ProbeCoords (jointDims n) where
   axis c i := p.axis c i
   inj := by
-    rintro ⟨c,i⟩ ⟨d,j⟩ h
+    rintro ⟨c, i⟩ ⟨d, j⟩ h
     obtain ⟨rfl, h'⟩ := hp.axis_eq_axis.mp h
     cases Fin.ext h'
     rfl
@@ -89,8 +90,7 @@ private lemma link_comm (a b : Test n) : link a b = link b a := by
   unfold link
   simp only [eq_comm, dotProduct_comm]
 
-variable {l : Filter ℕ} {D E : ℕ → Deck} {M : ℕ → ℝ}
-    {G : Labels n D} {H : Labels n E}
+variable {l : Filter ℕ} {D E : ℕ → Deck} {M : ℕ → ℝ} {G : Labels n D} {H : Labels n E}
 
 private lemma bounds (hM : ∀ j, 1 ≤ M j) (hG : Bounded l M G) :
     Bounds k p n M l D (fun i a => (focus hp n).lift (G i a)) where

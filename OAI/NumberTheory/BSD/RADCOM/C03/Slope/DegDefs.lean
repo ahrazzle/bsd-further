@@ -57,8 +57,7 @@ structure Law [Max L] [Min L] [Bot L] [Add V] [Zero V] [LE V] : Prop where
   inf {x y} : D.Reg x → D.Reg y → D.Reg (x ⊓ y)
   bot : D.Reg ⊥
   deg_bot : D.deg ⊥ = 0
-  supermod {x y} : D.Reg x → D.Reg y →
-    D.deg x + D.deg y ≤ D.deg (x ⊓ y) + D.deg (x ⊔ y)
+  supermod {x y} : D.Reg x → D.Reg y → D.deg x + D.deg y ≤ D.deg (x ⊓ y) + D.deg (x ⊔ y)
 
 end
 
@@ -82,10 +81,10 @@ end
 
 structure Increment [LE L] [Len L] (E : Deg L ℝ) (l u : ℝ) : Prop where
   iff (x) : D.Reg x ↔ E.Reg x
-  lower {x y} : D.Reg x → D.Reg y → x ≤ y →
-    l * (len y - len x) ≤ E.deg y - D.deg y - (E.deg x - D.deg x)
-  upper {x y} : D.Reg x → D.Reg y → x ≤ y →
-    E.deg y - D.deg y - (E.deg x - D.deg x) ≤ u * (len y - len x)
+  lower {x y}
+    : D.Reg x → D.Reg y → x ≤ y → l * (len y - len x) ≤ E.deg y - D.deg y - (E.deg x - D.deg x)
+  upper {x y}
+    : D.Reg x → D.Reg y → x ≤ y → E.deg y - D.deg y - (E.deg x - D.deg x) ≤ u * (len y - len x)
 
 variable [Len L]
 
@@ -103,12 +102,10 @@ def slope : SLaw := Classical.epsilon (fun σ ↦ σ.call = D.H)
 variable [Nonempty L]
 
 /-- Largest optimizer (slope ≥ t), valid under `D.Good`. -/
-def hi (t : ℝ) : L :=
-  Classical.epsilon (fun x ↦ D.Opt t x ∧ ∀ y, D.Opt t y → len y ≤ len x)
+def hi (t : ℝ) : L := Classical.epsilon (fun x ↦ D.Opt t x ∧ ∀ y, D.Opt t y → len y ≤ len x)
 
 /-- Least optimizer (slope > t), valid under `D.Good`. -/
-def lo (t : ℝ) : L :=
-  Classical.epsilon (fun x ↦ D.Opt t x ∧ ∀ y, D.Opt t y → len x ≤ len y)
+def lo (t : ℝ) : L := Classical.epsilon (fun x ↦ D.Opt t x ∧ ∀ y, D.Opt t y → len x ≤ len y)
 
 end Deg
 end OAI.NumberTheory.BSD.RADCOM

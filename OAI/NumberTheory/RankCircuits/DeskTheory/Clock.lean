@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -6,7 +7,6 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Filter
 open scoped Topology
@@ -18,11 +18,11 @@ namespace Clock
 /-- Latest, slowest scale. -/
 def now (x : Clock) := x 0
 
-def rest (x : Clock) : Clock := fun n => x (n+1)
+def rest (x : Clock) : Clock := fun n => x (n + 1)
 
 def cons (t : ℝ) (x : Clock) : Clock
   | 0 => t
-  | n+1 => x n
+  | n + 1 => x n
 
 variable (x y : Clock) (s t : ℝ)
 
@@ -32,19 +32,15 @@ variable (x y : Clock) (s t : ℝ)
 
 @[simp]
 lemma cons_le_cons : cons s x ≤ cons t y ↔ s ≤ t ∧ x ≤ y := by
-  constructor
-  · exact fun h => ⟨h 0,fun n => h (n+1)⟩
-  · rintro ⟨h,k⟩ (_|n)
-    · exact h
-    · exact k n
+  refine ⟨fun h => ⟨h 0, fun n => h (n+1)⟩, ?_⟩
+  rintro ⟨h,k⟩ (_|n)
+  exacts [h, k n]
 
 lemma le_iff : x ≤ y ↔ x.now ≤ y.now ∧ x.rest ≤ y.rest :=
   (cons_eta x).symm ▸ (cons_eta y).symm ▸ cons_le_cons ..
 
 lemma parts_nonneg : 0 ≤ x ↔ 0 ≤ x.now ∧ 0 ≤ x.rest := le_iff 0 x
 
-@[simp] lemma now_zero : now 0 = 0 := rfl
-@[simp] lemma rest_zero : rest 0 = 0 := rfl
 @[simp] lemma now_add : now (x+y) = x.now + y.now := rfl
 @[simp] lemma rest_add : rest (x+y) = x.rest + y.rest := rfl
 @[simp] lemma now_sub : now (x-y) = x.now - y.now := rfl
@@ -56,8 +52,7 @@ def slow : Ultrafilter ℝ := Ultrafilter.of atTop
 
 lemma slow_le : (slow : Filter ℝ) ≤ atTop := Ultrafilter.of_le _
 
-def tick (f : Filter Clock) : Filter Clock :=
-  (slow : Filter ℝ).bind fun t => f.map (cons t)
+def tick (f : Filter Clock) : Filter Clock := (slow : Filter ℝ).bind fun t => f.map (cons t)
 
 instance tick_neBot (f : Filter Clock) [NeBot f] : NeBot (tick f) := by
   refine ⟨fun h => ?_⟩
@@ -89,8 +84,10 @@ lemma exists_fixed : ∃ f : Filter Clock, f ≤ atTop ∧ NeBot f ∧ f = tick 
   have nt : NeBot (tick f) := @tick_neBot f n
   exact ⟨f,le,n,(show tick f = f from le_antisymm t (mx ⟨nt,tick_mono t⟩ t)).symm⟩
 
-/-- Invariant under prepending a new slowest scale. This positive-orthant
-filter is also an ultrafilter on cylinder events. -/
+/--
+Invariant under prepending a new slowest scale. This positive-orthant
+filter is also an ultrafilter on cylinder events.
+-/
 def horizon : Filter Clock := exists_fixed.choose
 
 instance : NeBot horizon := exists_fixed.choose_spec.2.1
@@ -164,11 +161,10 @@ lemma compact [TopologicalSpace A] (h : Light f) {s : Set A} (k : IsCompact s)
   obtain ⟨a,ha,t⟩ := k.ultrafilter_le_nhds ((Ultrafilter.of horizon).map f)
     (le_principal_iff.mpr (Ultrafilter.of_le horizon e))
   refine ⟨a,ha, fun U hU => ?_⟩
-  rcases h.ultra (· ∈ U) with g|g
-  · exact g
-  · have v : ∀ᶠ x in Ultrafilter.of horizon, f x ∈ U := t hU
-    obtain ⟨_,m,n⟩ := (v.and (g.filter_mono (Ultrafilter.of_le _))).exists
-    exact (n m).elim
+  refine (h.ultra (· ∈ U)).resolve_right fun g => ?_
+  have v : ∀ᶠ x in Ultrafilter.of horizon, f x ∈ U := t hU
+  obtain ⟨_,m,n⟩ := (v.and (g.filter_mono (Ultrafilter.of_le _))).exists
+  exact n m
 
 end Light
 

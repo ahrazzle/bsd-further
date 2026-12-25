@@ -121,6 +121,7 @@ theorem facts :
 instance test_L : Testable z.L := by
   rw [testable_iff_card]; trop [z.facts]
 
+-- Aid TC when reducing settings projections.
 instance light_u : U.Light z.primes := z.size.small
 instance light_r : R.Light z.primes := z.finish.r_small
 instance light_finish : floorG.Light z.primes := z.finish.g_small

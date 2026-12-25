@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.MatrixUnits.Op
@@ -90,8 +91,8 @@ lemma dist_diagonal [Nonempty ι] (x : V.Flag) (h : ∀ i j, StableF (μ.e i j) 
 end Diagonal
 
 /-- Matrix units on left+right bits and a commuting function action. -/
-structure Probe (V : C.Ob) (I Λ Ξ k : Type)
-    [Fintype I] [DecidableEq I] [Field k] [Algebra k V.End] where
+structure Probe
+    (V : C.Ob) (I Λ Ξ k : Type) [Fintype I] [DecidableEq I] [Field k] [Algebra k V.End] where
   B : (Λ × Ξ → k) →ₐ[k] V.End
   μ : MatrixUnits (Bits I) V.End
   commute (i j f) : Commute (μ.e i j) (B f)
@@ -147,8 +148,7 @@ lemma lift_scalar (f : Λ × Ξ → k) :
 variable (π : Λ → Equiv.Perm I)
 
 /-- Sign of one bit-string pair. -/
-def signVal (x : Bits I) (l : Λ) : k :=
-  ∏ i, cond (x.1 i && x.2 (π l i)) (-1) 1
+def signVal (x : Bits I) (l : Λ) : k := ∏ i, cond (x.1 i && x.2 (π l i)) (-1) 1
 
 omit [DecidableEq I] in
 lemma signVal_sq (x : Bits I) (l : Λ) :
@@ -170,8 +170,7 @@ lemma sign_unit (x : Bits I) : IsUnit (P.sign π x) := by
 variable [C.Length] [C.Complete]
 open scoped BigOperators
 
-def disp (x : V.Flag) : ℝ :=
-  𝔼 i, dist x (actF (P.sign π i) x) ^ 2
+def disp (x : V.Flag) : ℝ := 𝔼 i, dist x (actF (P.sign π i) x) ^ 2
 
 lemma disp_nonneg (x : V.Flag) : 0 ≤ P.disp π x :=
   Finset.expect_nonneg fun _ _ => sq_nonneg _
@@ -186,9 +185,8 @@ lemma fixed_free {x : V.Flag} (hx : P.Seed x) (A : Ξ → BitMat I k) :
   exact P.lift_mem (stabilizer _) (fun i j => hx.bits i j t) _
     (fun i j => hx.zone (fun r => A r i j) t)
 
-theorem dist_le {x : V.Flag} (hx : P.Seed x)
-    {A : Λ × Ξ → BitMat I k} {n : ℕ} (h : Cost π n A) :
-    dist x (actF (P.lift A) x) ≤ n * Real.sqrt (P.disp π x) := by
+theorem dist_le {x : V.Flag} (hx : P.Seed x) {A : Λ × Ξ → BitMat I k} {n : ℕ} (h : Cost π n A)
+    : dist x (actF (P.lift A) x) ≤ n * Real.sqrt (P.disp π x) := by
   have hu := h.isUnit.map P.lift
   induction h with
   | free a _ =>

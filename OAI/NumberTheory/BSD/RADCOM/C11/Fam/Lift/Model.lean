@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.Code
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Lift
@@ -31,15 +30,14 @@ attribute [instance] Embed.fin Embed.dec
 namespace Embed
 variable {U : Bundle X ι} {V : Bundle X κ}
 
-def id (X : Space KB) (ι : Type) [Fintype ι] [DecidableEq ι] :
-    Embed (.free X ι) where
+def id (X : Space KB) (ι : Type) [Fintype ι] [DecidableEq ι] : Embed (.free X ι) where
   α := ι
   j := 1
   mem := (Bundle.free X ι).one_mem
   mono := .of_unit isUnit_one
 
-def pre (B : Embed V) {f : Matrix κ ι X.Fn} (hf : f ∈ U.hom V) (hm : Mat.SplitMono f) :
-    Embed U where
+def pre (B : Embed V) {f : Matrix κ ι X.Fn} (hf : f ∈ U.hom V) (hm : Mat.SplitMono f)
+    : Embed U where
   α := B.α
   j := B.j * f
   mem := Bundle.mul_mem B.mem hf
@@ -51,13 +49,12 @@ def biprod (A : Embed U) (B : Embed V) : Embed (U.biprod V) where
   mem := by rw [← Bundle.biprod_free]; exact Bundle.block_mem A.mem B.mem
   mono := A.mono.block B.mono
 
-def enlarge (A : Embed U) {f : Matrix κ ι X.Fn} (hf : f ∈ U.hom (.free X κ)) :
-    Embed U where
+def enlarge (A : Embed U) {f : Matrix κ ι X.Fn} (hf : f ∈ U.hom (.free X κ)) : Embed U where
   α := A.α ⊕ κ
   j := A.j.fromRows f
   mem := by rw [← Bundle.biprod_free]; exact Bundle.fromRows_mem A.mem hf
   mono := by
-    obtain ⟨r,hr⟩ := A.mono
+    obtain ⟨r, hr⟩ := A.mono
     use r.fromCols 0
     rw [Matrix.fromCols_mul_fromRows, hr, Matrix.zero_mul, add_zero]
 
@@ -78,12 +75,12 @@ def gen (j : Matrix a δ X.Fn) (k : Matrix b δ X.Fn) : Submodule KB X.Fn where
   carrier := {s | ∃ C : Matrix a b KB, s • j = scalar X C * k}
   zero_mem' := ⟨0, by rw [zero_smul, scalar, Mat.map_zero, Matrix.zero_mul]⟩
   add_mem' := by
-    rintro _ _ ⟨C,hC⟩ ⟨D,hD⟩
-    refine ⟨C+D, ?_⟩
+    rintro _ _ ⟨C, hC⟩ ⟨D, hD⟩
+    refine ⟨C + D, ?_⟩
     rw [add_smul, hC, hD, ← Matrix.add_mul]
     simp only [scalar, Mat.map_add]
   smul_mem' := by
-    rintro u s ⟨C,hC⟩
+    rintro u s ⟨C, hC⟩
     refine ⟨u • C, ?_⟩
     have : scalar X (u • C) = (algebraMap KB X.Fn u) • scalar X C :=
       Matrix.ext fun i j => (map_mul (algebraMap KB X.Fn) u (C i j))
@@ -156,9 +153,9 @@ lemma pack_mul_apply [Fintype a] [DecidableEq a] {c : Type}
     (pack a s * j) k i = s k.1 * j k.2 i := by
   simp [Matrix.mul_apply, pack, ite_mul]
 
-def pick (R : Type*) [CommRing R] (a : Type) [DecidableEq b] [DecidableEq a] (t : b) :
-    Matrix a (b × a) R :=
-  Matrix.of fun i k => if (t,i) = k then 1 else 0
+def pick (R : Type*) [CommRing R] (a : Type) [DecidableEq b] [DecidableEq a] (t : b)
+    : Matrix a (b × a) R :=
+  Matrix.of fun i k => if (t, i) = k then 1 else 0
 
 variable [DecidableEq a] [DecidableEq b]
 
@@ -187,9 +184,10 @@ lemma pack_gen {δ : Type} (s : b → X.Fn) (j : Matrix a δ X.Fn) (t : b) :
   refine ⟨pick KB a t, ?_⟩
   rw [scalar, map_pick, ← Matrix.mul_assoc, pick_mul_pack, Matrix.smul_mul, Matrix.one_mul]
 
-def Embed.packTwist {U : Bundle X ι} (A : Embed U) {L : Line X}
-    {s : b → X.Fn} {i j : b} (hs : ∀ t, s t ∈ L.sects) (hc : IsCoprime (s i) (s j)) :
-    Embed (U.twist (-L)) where
+def Embed.packTwist
+    {U : Bundle X ι} (A : Embed U)
+    {L : Line X} {s : b → X.Fn} {i j : b} (hs : ∀ t, s t ∈ L.sects) (hc : IsCoprime (s i) (s j))
+    : Embed (U.twist (-L)) where
   α := b × A.α
   j := pack A.α s * A.j
   mem := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Line
 
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 lemma knob_local (v : Spot K none) (h : Knob) :
@@ -23,8 +25,10 @@ variable (P : Side m K)
 def shot : Chan E S → ℕ → Parcel K
   | .sky v h, n => h.ade (P.arch v) ^ n
   | .land j, n =>
-    if m.plain j then (P.dest j).v.T ^ n
-    else (P.dest j).v.CS (P.k j) n
+    if m.plain j then
+      (P.dest j).v.T ^ n
+    else
+      (P.dest j).v.CS (P.k j) n
 
 lemma shot_out (n) :
     P.shot m.out n = P.e.v.CS (P.k m.esc) n := ite_eq_right m.dark
@@ -66,8 +70,7 @@ lemma shot_note (a : Plays f l) (r : P.Root l) (c) (n) :
       exact (a.tone _).pow n
     · exact P.diff_note a r j n
 
-def shots (L : List (Chan E S × ℕ)) : Parcel K :=
-  (L.map fun c => P.shot c.1 c.2).prod
+def shots (L : List (Chan E S × ℕ)) : Parcel K := (L.map fun c => P.shot c.1 c.2).prod
 
 lemma shots_local {L} (h : m.Valid L) : (P.shots L).Local P.e.away := by
   apply Local.list_prod
@@ -76,8 +79,7 @@ lemma shots_local {L} (h : m.Valid L) : (P.shots L).Local P.e.away := by
   exact P.shot_local (fun e => (List.nodup_cons.mp h.1).1 (List.mem_map.mpr ⟨c,hc,e⟩)) _
 
 /-- Test after cocenter replacement. -/
-def sphereTest (L : List (Chan E S × ℕ)) (n : ℕ) : Parcel K :=
-  P.shots L * P.shot m.out n
+def sphereTest (L : List (Chan E S × ℕ)) (n : ℕ) : Parcel K := P.shots L * P.shot m.out n
 
 lemma sphereTest_live (a : Plays f l) (r : P.Root l) (L) (n) :
     Note f (P.sphereTest L n) (scan m.shape (P.read l) ((m.out,n)::L)) := by
@@ -95,8 +97,7 @@ def spike (n : ℕ) : Parcel K := P.e.v.CI (P.k m.esc) n
 lemma spike_local (n) : (P.spike n).Local {P.e.loc} := P.e.v.CI_local ..
 
 /-- Test before cocenter replacement. -/
-def burst (L : List (Chan E S × ℕ)) (n : ℕ) : Parcel K :=
-  P.shots L * P.spike n
+def burst (L : List (Chan E S × ℕ)) (n : ℕ) : Parcel K := P.shots L * P.spike n
 
 end Side
 

@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Aperture
@@ -31,10 +30,7 @@ def φ (F : (z.X s).Flag) : (r.chamber z).Flag :=
 def φCut (U : (z.X s).Sub) :=
   (r.shutter z s).image (z.paint s r.p .canon U)
 
-@[legal] theorem legal_plate : Legal (fun r => plate r z) := by unfold plate; legal
-@[legal] theorem legal_plateCut : Legal (fun r => plateCut r z) := by unfold plateCut; legal
 @[legal] theorem legal_φ : Legal (fun r => φ r z) := by unfold φ; legal
-@[legal] theorem legal_φCut : Legal (fun r => φCut r z) := by unfold φCut; legal
 
 variable {r z s}
 
@@ -51,12 +47,6 @@ def OK.plateMap (h : r.OK z) : CutMap (z.V r.w) (r.chamber z) :=
 
 def Fits.φMap (h : r.Fits z s) : CutMap (z.X s) (r.chamber z) :=
   h.shutter_surj.cutMap.comp ((z.home s .canon).dye h.ok.has)
-
-@[legal] theorem OK.legal_plateMap : Legal (fun r (h : OK r z) => h.plateMap) := by
-  unfold plateMap; legal
-
-@[legal] theorem Fits.legal_φMap : Legal (fun r s (h : Fits r z s) => h.φMap) := by
-  unfold φMap; legal
 
 theorem OK.plate_eq (h : r.OK z) : r.plate z = h.plateMap.map := by
   funext F; ext1 t; exact h.cut_plate F t
@@ -85,10 +75,6 @@ def panelBar (_u : r.OK z) (ha : r.depth z ≤ a) :
     (z.Vy r.w r.p).bar a ⟶ₕ r.chamber z :=
   (r.panel z).barDesc ((Obj.rollIm_anti _ ha).trans (r.panel_roll z))
 
-omit u ha in
-@[legal] theorem legal_panelBar : Legal (fun r  (u : OK r z) a ha => u.panelBar (a := a) ha) := by
-  unfold panelBar; legal
-
 theorem panelBar_toBar :
     (u.panelBar ha).comp ((z.Vy r.w r.p).toBar a) = r.panel z := by
   ext; simp [panelBar]
@@ -103,10 +89,6 @@ def shutterBar (u : r.Fits z s) (ha : r.depth z ≤ a) :
     (z.Y s r.p .canon).bar a ⟶ₕ r.chamber z :=
   (r.shutter z s).barDesc ((Obj.rollIm_anti _ ha).trans u.shutter_roll)
 
-omit u ha in
-@[legal] theorem legal_shutterBar : Legal (fun r s (u : Fits r z s) a ha => u.shutterBar (a := a) ha) := by
-  unfold shutterBar; legal
-
 theorem shutterBar_toBar :
     (u.shutterBar ha).comp ((z.Y s r.p .canon).toBar a) = r.shutter z s := by
   ext; simp [shutterBar]
@@ -117,13 +99,6 @@ theorem shutterBar_surj : (u.shutterBar ha).Surjective := by
   exact u.shutter_surj
 
 end Fits
-
-namespace OK
-variable (u : r.OK z)
-
-include u
-
-end OK
 
 namespace Fits
 variable (u : r.Fits z s)

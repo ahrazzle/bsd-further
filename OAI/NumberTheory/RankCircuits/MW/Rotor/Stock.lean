@@ -14,11 +14,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Rotor
 open NSA Growth HX HX.Obj Square Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} (R : Rotor C S)
 
 variable {I : Type} [Fintype I]
@@ -108,7 +106,6 @@ theorem good : (kite R z w).Good R.B where
   r i := (h.marks _).le
   t i j := ((h.marks _).sub (h.marks _)).le
   comm i j := (R.charge_neg).symm.trans (by simp [neg_sub,kite])
-  self i := by simp [kite]
   unit := by rw [bid_eq]; exact h.paid.2
   center i := by
     rw [Kite.mix,mass_eq,bid_eq]

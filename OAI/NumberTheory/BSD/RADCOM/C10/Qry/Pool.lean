@@ -17,12 +17,10 @@ section
 variable {ι : Type*}
 
 /-- Minorize by a convergent sequence; for degree liminf. -/
-def Low (l : Filter ι) (f : ι → ℝ) (c : ℝ) : Prop :=
-  ∃ g, Tendsto g l (𝓝 c) ∧ ∀ᶠ i in l, g i ≤ f i
+def Low (l : Filter ι) (f : ι → ℝ) (c : ℝ) : Prop := ∃ g, Tendsto g l (𝓝 c) ∧ ∀ᶠ i in l, g i ≤ f i
 
 /-- Majorize by a convergent sequence. -/
-def High (l : Filter ι) (f : ι → ℝ) (c : ℝ) : Prop :=
-  ∃ g, Tendsto g l (𝓝 c) ∧ ∀ᶠ i in l, f i ≤ g i
+def High (l : Filter ι) (f : ι → ℝ) (c : ℝ) : Prop := ∃ g, Tendsto g l (𝓝 c) ∧ ∀ᶠ i in l, f i ≤ g i
 
 variable {l : Filter ι} {f g : ι → ℝ} {a b : ℝ}
 
@@ -91,12 +89,14 @@ end
 variable [UPTheory]
 
 abbrev limN (W : Coh) := UP NW.ul (fun _ => W.N)
-/-- Proxy for a limit cut, approximated already at each inner index
-by a clear cut within the host. -/
-def Shadow (μ : Ultrafilter ℕ) (x : NW → W.N.Ob) (v : Idx → W.G.Cut)
-    (V : (limN W).Cut) : Prop :=
-  ∃ u, UP.RepCut u V ∧ (∀ᶠ i in u₀, u i ≤ (x i).full) ∧
-    ∀ᶠ i in u₀, Tendsto (fun j => v (i,j)) μ (𝓝 (W.νη.cut (u i)))
+/--
+Proxy for a limit cut, approximated already at each inner index
+by a clear cut within the host.
+-/
+def Shadow (μ : Ultrafilter ℕ) (x : NW → W.N.Ob) (v : Idx → W.G.Cut) (V : (limN W).Cut) : Prop :=
+  ∃ u,
+    UP.RepCut u V ∧ (∀ᶠ i in u₀, u i ≤ (x i).full)
+      ∧ ∀ᶠ i in u₀, Tendsto (fun j => v (i,j)) μ (𝓝 (W.νη.cut (u i)))
 
 /-- A host, domain and shift for recovery. -/
 structure Pool (W : Coh) where
@@ -112,11 +112,9 @@ def D (p : Pool W) (i : Idx) : Deg W.G.Cut ℝ :=
 def Regular (p : Pool W) (μ : Ultrafilter ℕ) (v : Idx → W.G.Cut) : Prop :=
   ∀ᶠ i in flt μ, (p.D i).Reg (v i)
 
-def degree (p : Pool W) (v : Idx → W.G.Cut) : Idx → ℝ :=
-  fun i => (p.D i).deg (v i)
+def degree (p : Pool W) (v : Idx → W.G.Cut) : Idx → ℝ := fun i => (p.D i).deg (v i)
 
-structure Rep (p : Pool W) (μ : Ultrafilter ℕ) (v : Idx → W.G.Cut)
-    (V : (limN W).Cut) : Prop where
+structure Rep (p : Pool W) (μ : Ultrafilter ℕ) (v : Idx → W.G.Cut) (V : (limN W).Cut) : Prop where
   shadow : Shadow μ p.x v V
   regular : p.Regular μ v
 
@@ -131,14 +129,12 @@ structure Sound (p : Pool W) (μ : Ultrafilter ℕ) : Prop where
 
 end Pool
 
-variable {μ : Ultrafilter ℕ} {x y : NW → W.N.Ob} {v w : Idx → W.G.Cut}
-    {V Z : (limN W).Cut}
+variable {μ : Ultrafilter ℕ} {x y : NW → W.N.Ob} {v w : Idx → W.G.Cut} {V Z : (limN W).Cut}
 
 omit [UPTheory] in
 lemma total_outer : Tendsto Prod.fst (flt μ) u₀ :=
   tendsto_iff_forall_eventually_mem.mpr fun _ hs =>
     fubiniOn.eventually.mpr (Eventually.mono hs fun _ h => .of_forall fun _ => h)
-
 
 omit [UPTheory] in
 lemma reflect_cut {x : W.N.Ob} {a b : W.N.Cut} (ha : a ≤ x.full) (hb : b ≤ x.full)

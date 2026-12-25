@@ -9,15 +9,12 @@ public import OAI.NumberTheory.RankCircuits.SQ.Canvas
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
-variable [PlaceAPI] {z : Archive} {k : SQ.Setup z.main} {s : Slot} {g : Scale}
+variable {z : Archive} {k : SQ.Setup z.main} {s : Slot} {g : Scale}
 
 lemma Post.J_gS (r : Post z k) : k.J ≤ gS := by trop -triggers only [r.range]
 
@@ -49,7 +46,7 @@ theorem fixedFlag (r : Post z k) : k.FixedFlag (o.K k.len) :=
 
 /-- Any square setup below Dawn's geometry can use the Dawn family
 as a portrait on every regular slot and also globally. -/
-theorem post_portrait [SQ.Soundness] (r : Post z k) (hs : s.Good k.f) :
+theorem post_portrait (r : Post z k) (hs : s.Good k.f) :
     k.Portrait s (o.K k.len) (o.Y s) := by
   refine ⟨(d.fixedFlag r).fits, (d.boxY _).fits r.amp, fun u => ?_⟩
   have gs := r.good hs
@@ -63,7 +60,7 @@ theorem post_portrait [SQ.Soundness] (r : Post z k) (hs : s.Good k.f) :
   trop -triggers only [e,r.f_gS]
 
 /-- Dawn POR on the torque setup. -/
-theorem portrait [SQ.Soundness] (hs : s.Good z.torque.f) :
+theorem portrait (hs : s.Good z.torque.f) :
     z.torque.Portrait s (o.K z.torque.len) (o.Y s) :=
   d.post_portrait (torquePost z) hs
 

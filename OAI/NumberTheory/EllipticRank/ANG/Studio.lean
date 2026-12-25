@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Fresh
@@ -18,8 +19,8 @@ structure Studio (ι : Type) [Fintype ι] where
   [field : Field K]
   [num : NumberField K]
   S : Scene
-  C : Config.Costs S K
-  kit : Kit C
+  C : XCfg.Costs S K
+  kit : XKit C
   a : Chart S ι
   D : ℝ
   D_pos : 0 < D
@@ -66,8 +67,8 @@ abbrev Ω := E.lex.Ω
 
 end Studio
 
-abbrev gallery {E : LEX.Env} (c : E.Chart) : Station E.C c.ctx.Ω :=
-  (Kit.rig_ready c.ctx).box
+abbrev gallery {E : LEX.Env} (c : E.Chart) : XStation E.C c.ctx.Ω :=
+  (XKit.rig_ready c.ctx).box
 
 /-- Sector type in the universal product. -/
 structure Typed {E : Studio ι} {A : Type} (K : Sector ι) (f : E.Ω → A) : Prop where

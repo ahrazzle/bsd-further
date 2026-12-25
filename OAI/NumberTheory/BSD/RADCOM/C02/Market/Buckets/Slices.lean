@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
@@ -16,9 +17,11 @@ structure Bin (N : Layout J X) (I : Type) where
   code : X → I
   rect (i) : N.Rectangle {x | code x = i}
 
-variable {N : Layout J X} {K : Type} [Field K]
+variable
+  {N : Layout J X} {K : Type} [Field K]
   {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
-  (l : J → S) {s : Finset S}
+  (l : J → S)
+  {s : Finset S}
 
 private lemma value_restrict [Finite X] {d : Set X} (hd : N.Rectangle d)
     (T : X → K) :

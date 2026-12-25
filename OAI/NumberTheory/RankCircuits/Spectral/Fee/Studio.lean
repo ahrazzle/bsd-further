@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Tally.Val
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Expand
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Slope
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Exposure
@@ -12,8 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Arena.Loss
 
 open NSA Growth Dynamo Tally
-
-set_option synthInstance.maxSize 4096
 
 variable {g G : Scale} {A : Arena G} {V : A.Obj}
   {S : Set V.Aut} {L M N : Loss V} {X Y : V.Pt}

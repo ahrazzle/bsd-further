@@ -29,7 +29,7 @@ variable (p : Pens ι C.Cut)
 
 /-- Penalty flags, score 0 on target and `-weight` on quotient. -/
 def asFlags (U : C.Cut) (i : ι) : U.Flag :=
-  shift (dil (p.w i) (indic (U.bound (p.tgt i)))) (-p.w i)
+  shift (dil (p.w i) (indic (U.bound (p.tgt i)))) (- p.w i)
 
 lemma asFlags_map {D : Sheet} [D.Length] [D.Complete] {U : C.Cut} {V : D.Cut}
     {c : ℝ} {f : C.Cut → D.Cut} {g : U.Flag → V.Flag} (via : Via c f g)
@@ -83,8 +83,10 @@ end Deg
 
 namespace Coh.TiltCompat
 
-variable {W : Coh} [W.Strict] [W.Metric] [W.TiltCompat] {A B : W.C.Ob}
-    (ha : W.Bundle A) (hb : W.Bundle B) {p : Pens ι W.G.Cut}
+variable
+  {W : Coh} [W.Strict] [W.Metric] [W.TiltCompat]
+  {A B : W.C.Ob} (ha : W.Bundle A) (hb : W.Bundle B)
+  {p : Pens ι W.G.Cut}
 include ha hb
 
 lemma penalize_left (hp : p.Nonneg) (le : ∀ i, p.tgt i ≤ (W.η.ob A).full) :

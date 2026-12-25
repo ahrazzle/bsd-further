@@ -19,8 +19,10 @@ section
 
 variable {L M : Type*} [RankLat L] [RankLat M]
 
-/-- Scaling directed gaps characterizes lattice-preserving length similarities
-into a subinterval. -/
+/--
+Scaling directed gaps characterizes lattice-preserving length similarities
+into a subinterval.
+-/
 def Scales (f : L → M) (k : ℝ) := ∀ x y, gap (f x) (f y) = gap x y * k
 
 namespace Scales

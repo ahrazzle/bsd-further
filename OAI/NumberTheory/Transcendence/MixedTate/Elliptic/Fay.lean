@@ -7,8 +7,9 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Theta
 # Theta and addition on the elliptic curve
 
 Two Fay identities for the Kronecker function. These will also be useful
-for cyclic identities involving many factors. We use a log derivative of
-the second identity to derive the chord law.
+for cyclic identities involving many factors. In the insertion identity
+we let y tend to −x to obtain the product at opposite arguments.
+We differentiate this product to derive the chord law.
 -/
 
 @[expose] public section
@@ -49,8 +50,7 @@ lemma tau (τ : ℍ) (x w : ℂ) : kron τ (x+τ) w = ex (-w) * kron τ x w := b
     mul_div_mul_left _ _ (neg_ne_zero.mpr (ex_ne _)), mul_div_assoc]
   rfl
 
-def hat (τ : ℍ) (w x : ℂ) :=
-  theta τ (x+w) / (thetaUnit τ x * theta τ w)
+def hat (τ : ℍ) (w x : ℂ) := theta τ (x + w) / (thetaUnit τ x * theta τ w)
 
 def reg (τ : ℍ) (w : ℂ) := dslope (hat τ w) 0
 
@@ -119,42 +119,6 @@ private lemma kron_shift (τ : ℍ) (x y w p a : ℂ)
     (h : ∀ t, kron τ (t+p) w = a * kron τ t w) :
     kron τ (x+p) w * kron τ (y-p) w = kron τ x w * kron τ y w := by
   rw [h, mul_comm a, mul_assoc, ← h, sub_add_cancel]
-
-/-- Product at opposite arguments. -/
-lemma prod_neg (hx : x ∉ lat τ) (hw : w ∉ lat τ) :
-    kron τ x w * kron τ (-x) w = ℘[stdPair τ] w - ℘[stdPair τ] x := by
-  let f t := kron τ t w * kron τ (-t) w + ℘[stdPair τ] t
-  have hp p a (hl : p ∈ lat τ) (h : ∀ t, kron τ (t+p) w = a * kron τ t w) :
-      Per f p := .of_periodic fun t => by
-    unfold f; rw [per_X hl t, neg_add, ← sub_eq_add_neg, kron_shift _ _ _ _ _ _ h]
-  have h1 := hp 1 1 (one_lat τ) fun t => by rw [one,one_mul]
-  have hτ := hp _ _ (tau_mem τ) fun t => tau τ t w
-  have hf t (ht : t ∉ lat τ) : AnalyticAt ℂ f t :=
-    ((joint ht hw).transp.slice.mul
-      ((joint (off_neg ht) hw).transp.slice.comp analyticAt_id.neg)).add (ana_X ht)
-
-  have h0 : ExtHol f 0 := by
-    have hg : AnalyticAt ℂ (fun t => reg τ w (-t)) 0 :=
-      (show AnalyticAt ℂ (reg τ w) (-0) by simpa using reg_ana hw).comp analyticAt_id.neg
-    let r t := reg τ w (-t) - reg τ w t
-    have ha : AnalyticAt ℂ (dslope r 0) 0 := ana_dslope (hg.sub (reg_ana hw))
-    refine ⟨_, (ha.add ((reg_ana hw).mul hg)).add
-      ((stdPair τ).analyticAt_weierstrassPExcept 0), ?_⟩
-    filter_upwards [eventually_mem_nhdsWithin] with t ht
-    change t ≠ 0 at ht
-    have he : dslope r 0 t = (reg τ w (-t) - reg τ w t) / t := by
-      rw [eq_div_iff ht,mul_comm,← smul_eq_mul]
-      simpa [r] using sub_smul_dslope r 0 t
-    dsimp only [Pi.add_apply,Pi.mul_apply,f]
-    rw [he, regular ht hw, regular (neg_ne_zero.mpr ht) hw, expand_X]
-    field_simp
-    ring
-  have e := elliptic_const (stdPair τ) hτ h1
-    (ext_lattice (L := stdPair τ) hτ h1 h0 (fun t ht => .analytic (hf t ht))) x w
-  rw [fill_apply (hf _ hx).continuousAt, fill_apply (hf _ hw).continuousAt] at e
-  have hzero : kron τ (-w) w = 0 := by simp [kron,theta_zero]
-  simp only [f,hzero,mul_zero,zero_add] at e
-  exact eq_sub_of_add_eq e
 
 private lemma ext_symmetric {c : ℂ} {f : ℂ → ℂ} (hτ : Per f τ) (h1 : Per f 1)
     (h0 : ExtHol f 0) (hs : ∀ t, f (c-t) = f t)
@@ -227,6 +191,29 @@ lemma insert (hx : x ∉ lat τ) (hy : y ∉ lat τ) (hs : x+y ∉ lat τ) (hw :
   rw [fill_apply (hf _ hx hy).continuousAt, fill_of_eq hg.continuousAt eq, dg] at e
   exact sub_eq_iff_eq_add'.mp e
 
+/-- Product at opposite arguments. -/
+lemma prod_neg (hx : x ∉ lat τ) (hw : w ∉ lat τ) :
+    kron τ x w * kron τ (-x) w = ℘[stdPair τ] w - ℘[stdPair τ] x := by
+  -- In the insertion identity take y = -x + t. The pole of kron τ t w
+  -- turns the two increments of L into difference quotients.
+  have hneg := off_neg hx
+  have hd := ((hasDeriv_L hneg).tendsto_slope_zero.sub
+    (hasDeriv_L hw).tendsto_slope_zero).mul
+      ((hat_ana hw).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+  rw [hat_zero hw, mul_one, weierstrassP_neg, sub_sub_sub_cancel_right,
+    neg_sub_neg] at hd
+  have hy : Tendsto (fun t => -x + t) (𝓝[≠] 0) (𝓝 (-x)) := by
+    simpa [add_comm] using (punct_add 0 (-x)).mono_right nhdsWithin_le_nhds
+  have hk : Tendsto (fun t => kron τ (-x + t) w) (𝓝[≠] 0) (𝓝 (kron τ (-x) w)) :=
+    (joint hneg hw).transp.slice.continuousAt.tendsto.comp hy
+  refine tendsto_nhds_unique (hk.const_mul (kron τ x w)) (hd.congr' ?_)
+  filter_upwards [punct_off (stdPair τ) 0, hy.eventually (off_lat hneg),
+    (punct_add 0 w).eventually (punct_off (stdPair τ) _)] with t ht hxt hs
+  have e : x + (-x + t) = t := by abel
+  rw [insert hx hxt (by rwa [e]) hw, e, d_log ht hw hs, hat_div, L_neg hx, add_comm w t]
+  simp only [smul_eq_mul]
+  ring
+
 end Kron
 
 /-! ### Addition -/
@@ -234,7 +221,7 @@ end Kron
 namespace Chord
 
 /-- The slope through the points at x, y. -/
-def m (τ : ℍ) (x y : ℂ) := 2 * (L τ (x+y) - L τ x - L τ y)
+def m (τ : ℍ) (x y : ℂ) := 2 * (L τ (x + y) - L τ x - L τ y)
 
 lemma symm (τ : ℍ) (x y : ℂ) : m τ x y = m τ y x := by
   rw [m,m,add_comm x]; ring
@@ -306,7 +293,7 @@ end Chord
 structure IsChord (p x y x' y' x'' y'' m : ℂ) : Prop where
   slope : y - y' = m * (x - x')
   tangent : x = x' → 6 * x ^ 2 - p / 2 = m * y
-  X : x'' = m^2 / 4 - x - x'
+  X : x'' = m ^ 2 / 4 - x - x'
   Y : y'' = m * (x - x'') - y
 
 lemma IsChord.scale {p x y x' y' x'' y'' m a : ℂ}
@@ -318,7 +305,5 @@ lemma IsChord.scale {p x y x' y' x'' y'' m a : ℂ}
     linear_combination (norm := ring) this / a^4
   X := by rw [h.X]; ring
   Y := by rw [h.Y]; ring
-
-variable {S : PeriodPair}
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic

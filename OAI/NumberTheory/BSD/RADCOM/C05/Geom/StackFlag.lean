@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SheetFlag
@@ -32,15 +33,13 @@ def boxFlag (x : ∀ i, (s.part i).Flag) : s.total.Flag :=
   s.total.ofCuts fun t => s.box fun i => (x i).atCut t
 
 /-- Split charge given by real labels of summands. -/
-def chargeFlag (c : ι → ℝ) : s.total.Flag :=
-  s.boxFlag fun i => anchor (c i)
+def chargeFlag (c : ι → ℝ) : s.total.Flag := s.boxFlag fun i => anchor (c i)
 
 /-- Width against the charge (unnormalized). -/
 def width (x : s.total.Flag) (c : ι → ℝ) : ℝ :=
-  -pair x (s.chargeFlag c) - pair x (s.chargeFlag (-c))
+  - pair x (s.chargeFlag c) - pair x (s.chargeFlag (-c))
 
 /-- Sign displacement (unnormalized). -/
-def dispSign (x : s.total.Flag) (a : ι → ZMod 2) : ℝ :=
-  dist x ((s.diagSign a).pushFlag s.total x)
+def dispSign (x : s.total.Flag) (a : ι → ZMod 2) : ℝ := dist x ((s.diagSign a).pushFlag s.total x)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Stack

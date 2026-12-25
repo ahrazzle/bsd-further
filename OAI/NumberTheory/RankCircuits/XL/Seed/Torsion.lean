@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Paint
@@ -14,7 +15,7 @@ open scoped Classical
 
 open Real
 
-def twine (n : ℕ) : Phase := .ofMul (Circle.exp (2*π / n))
+def twine (n : ℕ) : Phase := .ofMul (Circle.exp (2 * π / n))
 
 lemma glow_twine (n : ℕ) :
     glow (twine n) = Complex.exp (2*π*Complex.I / n) := by
@@ -71,8 +72,7 @@ def toneEquiv : (A →+ Phase) ≃ AddChar A ℂ :=
 
 lemma tone_apply (χ : A →+ Phase) (a : A) : toneEquiv χ a = glow (χ a) := rfl
 
-instance tones_finite : Finite (A →+ Phase) :=
-  Finite.of_equiv _ toneEquiv.symm
+instance tones_finite : Finite (A →+ Phase) := Finite.of_equiv _ toneEquiv.symm
 
 lemma tone_sum [Fintype (A →+ Phase)] (a : A) :
     ∑ χ : A →+ Phase, glow (χ a) = if a = 0 then (Nat.card A : ℂ) else 0 := by

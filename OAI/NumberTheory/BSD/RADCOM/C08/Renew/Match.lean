@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Transfer
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Cover
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Local
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.CoverDiag
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
@@ -119,7 +119,6 @@ theorem square (w) :
     rw [esc, esc]
     have := (h.ready.rf.valid.slot B).rad (C.p k) w (C.width w k)
     have := (h.ready.rf.valid.slot A).rad (C.p k) w (C.width w k)
-    have := F.fam.cross_on p d B A w
     rwₒ [← Arr.comp_mul_id, ← Arr.comp_mul_id]
     rw [← (h.ready.rf.isCross hp hd ha).rad]
 
@@ -140,20 +139,19 @@ theorem cross [RFUITheory.{u}] [FreeUl U] [L.Here] (w) :
     (h.square hp hd ha w)
 
 end
+
+public theorem matching [RFUITheory.{u}] [FreeUl U] [L.Here] :
+    Match S l.t (l.refRF F) Y := by
+  refine ⟨h.obj', h.rad, h.res, ?_, fun hp _ hd _ _ ha w => h.cross hp hd ha w⟩
+  intro B w
+  refine ⟨h.refValid.bundle_S .., h.rf.bundle_S .., ?_, Ob.iso_id _, ?_, ?_⟩
+  · rw [h.obj']
+    exact ⟨rfl, rfl⟩
+  · intro p d hd
+    exact ((h.localMatch p.property hd B w).spec (L.place _) hd).1
+  · intro p d hd
+    exact ((h.localMatch p.property hd B w).spec (L.place _) hd).2
+
 end Build
 end Line
-
-public theorem buildMatchTheory [RFUITheory.{u}] : BuildMatchTheory.{u} where
-  matching := by
-    intro ι _ _ _ U _ W D _ _ _ _ _ _ L _ S G C _ l F Y a h
-    refine ⟨h.obj', h.rad, h.res, ?_, fun hp _ hd _ _ ha w => h.cross hp hd ha w⟩
-    intro B w
-    refine ⟨h.refValid.bundle_S .., h.rf.bundle_S .., ?_, Ob.iso_id _, ?_, ?_⟩
-    · rw [h.obj']
-      exact ⟨rfl,rfl⟩
-    · intro p d hd
-      exact ((h.localMatch p.property hd B w).spec (L.place _) hd).1
-    · intro p d hd
-      exact ((h.localMatch p.property hd B w).spec (L.place _) hd).2
-
 end OAI.NumberTheory.BSD.RADCOM.Renew

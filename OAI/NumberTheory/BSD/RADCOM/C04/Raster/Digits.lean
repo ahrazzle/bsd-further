@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.MaskFlag
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Cut
@@ -27,8 +28,7 @@ lemma lim_join {ι κ : Type*} {l : Filter ι} {L : ι → Type*} {M : Type*}
 namespace Study
 variable (s : Study)
 
-private def bar (p : Nat.Primes) : s.Mesh :=
-  fun _ n => (s.T n).digit (s.source n).dim p s.p.W
+private def bar (p : Nat.Primes) : s.Mesh := fun _ n => (s.T n).digit (s.source n).dim p s.p.W
 
 private lemma bar_ok {p} (hp : s.E.PGood p) : s.MeshOK (s.bar p) where
   gen := .of_forall fun _ => .digit p hp
@@ -107,9 +107,6 @@ lemma dcut_tagged (hd : DI.Legal s.E.PGood d) :
   exact Tagged.iSup (fun p =>
     s.pcut_tagged (hd.valid (Finsupp.mem_support_iff.mp p.prop)) (hd.nonneg _))
 
-lemma dcut_zero : s.X.dcut 0 = ⊥ := by
-  simp_rw [World.dcut, First.dcut_zero _ _ s.Wpos.le, RankCone.lim_bot]
-
 lemma dcut_mono (hd : 0 ≤ d) (h : d ≤ e) :
     s.X.dcut d ≤ s.X.dcut e :=
   s.X.cone.monotone (fun _ => First.dcut_mono _ _ _ hd h)
@@ -143,12 +140,12 @@ lemma dcut_single (p : Nat.Primes) (t : ℝ) :
       (s.tape i).pcut (h.page i).dim p t (s.p.w x)) := by
   simp_rw [World.dcut, First.dcut_single _ _ _ _ h.live.pos.le]
 
-lemma dcut_le_ker [ProjectionAPI] :
+lemma dcut_le_ker :
     s.X.dcut x.2 ≤ h.p.ker := by
   have hd := h.digit 0 le_rfl
   rwa [add_zero, h.dcut_zero, Pull.map_eq_bot_iff] at hd
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma cost_bot : h.Y.cost ⊥ = 0 := by
   rw [← h.Y.cone.lim_bot, h.Y.cost_lim]
@@ -157,7 +154,7 @@ lemma cost_bot : h.Y.cost ⊥ = 0 := by
 lemma cost_ker : s.X.cost h.p.ker = 0 :=
   h.p.cost_ker s.cost_top h.cost_bot
 
-lemma cost_comap [ProjectionAPI] (y : h.Y.L) :
+lemma cost_comap (y : h.Y.L) :
     s.X.cost (h.p.comap y) = h.Y.cost y :=
   h.p.cost_comap h.epi s.cost_top h.cost_bot y
 

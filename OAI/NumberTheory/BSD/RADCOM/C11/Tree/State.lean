@@ -1,5 +1,5 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
@@ -63,7 +63,7 @@ variable {A B D : S.F} {f k : C.Arr}
 
 private theorem val_def (a : S.Ok A) :
     g.val A = Quotient.mk g.isoSetoid ⟨A,a⟩ := by
-  simp [val,a]
+  rw [val, dite_eq_left a]
 
 theorem val_eq (h : c.Isom A B f) : g.val A = g.val B := by
   rw [g.val_def h.ok_src,g.val_def h.ok_tgt]
@@ -168,6 +168,7 @@ structure RowSES (c : Chart S ℝ) (A B D : S.F) (i p : C.Arr) : Prop where
   exact : ShortExact i p
 
 namespace RowSES
+open Arr
 
 variable {A B D X Y Z : S.F} {i p j r u : C.Arr}
 
@@ -201,9 +202,13 @@ private lemma recognize (hc : c.Law)
     RowSES c A B D i p := by
   have mid := hi.on.tgt.trans hj.on.src.symm
   have l := hj.deg_map hc (hi.im hc)
-  rw [show i.im ⊓ j.ker = ⊥ by chase only [mid,m,sq],
+  have disj : i.im ⊓ j.ker = ⊥ := by
+    change i.map i.src.full ⊓ j.ker = ⊥
+    rw [← map_inf_comap i i.src.full j.ker]
+    rw [← ker_comp mid, sq, m.ker, inf_bot_eq, map_bot]
+  rw [disj,
       hc.deg_bot hj.ok_src, zero_add,
-      show j.map i.im = r.im by chase only [mid,sq], hr.deg_im_mono hc m] at l
+      show j.map i.im = r.im by rw [← im_comp, sq], hr.deg_im_mono hc m] at l
   refine ⟨hi.tight_mono hc e.mono l, hp.tight_epi hc e.epi ?_, e⟩
   rw [← e.eq,← d]
   exact add_le_add_left l _
@@ -220,22 +225,70 @@ theorem exchange (h : RowSES c A B D i p) (g : FrameBasis c)
   have hc := g.law
   obtain ⟨v,hv,ev⟩ := factor hc h.first h.exact.mono
     (((lift.neg hc).comp hc k.first.toIntegral)) (by
-      chase only [sq,h.last.on,h.exact,k.first.on,k.last.on,k.exact,lift.on])
+      rw [h.exact.eq]
+      intro x hx
+      obtain ⟨z, _, rfl⟩ := mem_im.mp hx
+      refine mem_ker.mpr ⟨?_, ?_⟩
+      · rw [h.last.on.src, comp_apply, Arr.neg_apply]
+        apply Cut.neg_mem
+        rw [← lift.on.tgt]
+        exact u.apply_mem _
+      · rw [comp_apply, Arr.neg_apply, map_neg, ← comp_apply, sq,
+          k.exact.toExact.apply_apply, neg_zero])
   have a := h.first.ok_src
   have y := lift.ok_src
   rw [← g.val_plus a y]
   refine splits (recognize hc (hv.pair hc k.first.toIntegral)
     (h.first.toIntegral.copair hc lift) ?_ ?_
     (hc.integral_snd a y) k.first k.exact.mono ?_) g
-  · chase only [sq,ev,h.first.on,h.last.on,h.exact,k.first.on,k.last.on,k.exact,lift.on,hv.on]
+  · have a₁ := h.first.on
+    have a₂ := lift.on
+    have a₃ := k.first.on
+    have a₄ := hv.on
+    have s := a₄.src.trans a₃.src.symm
+    have t := a₁.tgt.trans a₂.tgt.symm
+    have rel (x : C.El) : i (v x) = -u (j x) := congr_apply ev x
+    refine ⟨Exact.of_el (by wt) ?_ ?_, ?_, ?_⟩
+    · intro x _
+      rw [pair_apply s, copair_zip (by wt) (by wt) t, rel, neg_add_cancel]
+    · intro z hz hz'
+      -- The second coordinate lies in ker r. Injectivity of i fixes the first.
+      rw [src_copair] at hz
+      obtain ⟨x, hx, y, hy, rfl⟩ := Ob.exists_zip hz
+      rw [copair_zip rfl rfl t] at hz'
+      have e : i x = -u y := eq_neg_of_add_eq_zero_left hz'
+      have zero : r y = 0 := by
+        rw [← sq, comp_apply, ← neg_eq_iff_eq_neg.mpr e, map_neg,
+          h.exact.toExact.apply_apply, neg_zero]
+      obtain ⟨w, hw, rfl⟩ := k.exact.toExact.lift (by rwa [k.last.on.src, ← a₂.src]) zero
+      have vx := h.exact.mono.inj (x := v w) (by wt) hx ((rel w).trans e.symm)
+      exact ⟨w, by rwa [src_pair, s], by rw [pair_apply s, vx, a₄.tgt, a₃.tgt, a₁.src, a₂.src]⟩
+    · have e : ((S.η A).snd (S.η Y) ⊚ v.pair j).Mono := by
+        rw [snd_comp_pair a₄.tgt a₃.tgt s]
+        exact k.exact.mono
+      exact e.of_comp
+    · apply epi_iff.mpr
+      intro z hz
+      rw [tgt_copair] at hz
+      -- Lift p z through r first. The difference then lies in the image of i.
+      obtain ⟨y, _, ey⟩ := k.exact.epi.surj (y := p z) (by
+        rw [k.last.on.tgt, ← h.last.on.tgt]
+        exact p.apply_mem _)
+      have diff : p (z - u y) = 0 := by rw [map_sub, ← comp_apply, sq, ey, sub_self]
+      obtain ⟨x, hx, ex⟩ := h.exact.toExact.lift
+        (by rw [← h.exact.mid]; exact Cut.sub_mem _ hz (by wt)) diff
+      refine ⟨i.src.zip u.src x y, by rw [src_copair]; exact Ob.zip_mem .., ?_⟩
+      rw [copair_zip rfl rfl t, ex, sub_add_cancel]
   · rw [hc.d_plus a y]
     linarith [h.deg hc,k.deg hc]
-  · chase only [hv.on,k.first.on]
+  · exact snd_comp_pair hv.on.tgt k.first.on.tgt (hv.on.src.trans k.first.on.src.symm)
 
 
 private lemma extend [C.Ab] (hc : c.Law) {q} (full : c.Full q)
     (hp : c.Tight B D p) (m : p.Epi) : ∃ A i, RowSES c A B D i p := by
-  exact ⟨_,_, full.incl (hp.ker hc), hp, by chase only [hp.on,m]⟩
+  exact ⟨_, _, full.incl (hp.ker hc), hp, by
+    refine ⟨⟨by rw [Ob.tgt_incl, hp.on.src], ?_⟩, Ob.mono_incl .., m⟩
+    exact Ob.im_incl (by rw [← hp.on.src]; exact p.ker_le_full)⟩
 
 private lemma ker_row (hc : c.Law)
     (h : RowSES c A B D i p) (k : RowSES c X D Y j r)
@@ -245,11 +298,28 @@ private lemma ker_row (hc : c.Law)
   have je := k.exact
   have ue := l.exact
   have pm := h.last.on.tgt.trans k.last.on.src.symm
-  obtain ⟨v,hv,ev⟩ := factor hc l.first ue.mono h.first.toIntegral (by chase)
+  obtain ⟨v, hv, ev⟩ := factor hc l.first ue.mono h.first.toIntegral (by
+    rw [ie.eq, ue.eq]
+    exact ker_le_ker_comp ..)
   obtain ⟨w,hw,ew⟩ := factor hc k.first je.mono
-    (h.last.toIntegral.comp hc l.first.toIntegral) (by chase)
+    (h.last.toIntegral.comp hc l.first.toIntegral) (by
+      rw [je.eq, im_comp, ue.eq, ker_comp pm, map_comap]
+      exact inf_le_right)
   refine ⟨_,_,recognize hc hv hw ?_ ?_ l.first.toIntegral h.first ie.mono ev⟩
-  · chase [hv.on,hw.on,l.first.on,k.first.on]
+  · have up := l.first.on.tgt.trans h.last.on.src.symm
+    have wj := hw.on.tgt.trans k.first.on.src.symm
+    have mid := hv.on.tgt.trans hw.on.src.symm
+    have vu := hv.on.tgt.trans l.first.on.src.symm
+    refine ⟨⟨mid, ?_⟩, ?_, ?_⟩
+    · apply (ue.mono.map_inj (by rw [← vu]; exact v.im_le_full)
+        (by rw [← vu, mid]; exact w.ker_le_full)).mp
+      rw [← im_comp, ev, ie.eq, ← je.mono.ker_comp wj, ew, ker_comp up,
+        map_comap, ue.eq, inf_eq_right.mpr (ker_le_ker_comp ..)]
+    · exact Mono.of_comp (g := u) (by rw [ev]; exact ie.mono)
+    · rw [Epi, ← je.mono.map_inj (by rw [← wj]; exact w.im_le_full) (by rw [wj]),
+        ← im_comp, ew, im_comp, ue.eq,
+        ker_comp pm, map_comap, ie.epi.im, pm, inf_eq_right.mpr r.ker_le_full,
+        map_full wj.symm, je.eq]
   · linarith [h.deg hc,k.deg hc,l.deg hc]
 
 theorem compose [C.Ab] (h : RowSES c A B D i p) (g : FrameBasis c)
@@ -258,7 +328,7 @@ theorem compose [C.Ab] (h : RowSES c A B D i p) (g : FrameBasis c)
 
   obtain ⟨Z,u,l⟩ := extend g.law full
     (k.last.comp_epi g.law h.last h.exact.epi)
-    (by chase only [k.last.on,k.exact.epi,h.last.on,h.exact.epi])
+    (k.exact.epi.comp h.exact.epi (h.last.on.tgt.trans k.last.on.src.symm))
   obtain ⟨_,_,d⟩ := ker_row g.law h k l
   exact ⟨_,_,l,d.splits g⟩
 

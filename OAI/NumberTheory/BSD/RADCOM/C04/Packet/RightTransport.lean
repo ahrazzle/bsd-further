@@ -103,15 +103,6 @@ lemma Typed.right_spec (t : q.Typed s) (a : (WallDom.rat s).Valid A) (hv : Packe
   exact ((W.extended p).dom ⟨q.bundle_S .., t.le a hv ..⟩).spec_mul_full hd
     Y.widen_property.bundle
 
-lemma iso_right {q' : PacketRF W P E} {f : HMat ℕ → (W.R P).Arr}
-    (i : q.Iso s q' f) (t : q.Typed s) (u : q'.Typed s) :
-    (q.right Y).Iso s (q'.right Y) (fun A => ((W.ract P).right Y).arr (f A)) where
-  wall := i.wall.map _ (WallDom.axes_closed ..) t.wall u.wall
-  cut_eq a hv _ _ _ _ := by
-    rw [gv]
-    exact pp_map_eq (W.νη.ob Y).tensorRight ((W.gv ..).arr_on (i.wall.on a))
-      (t.le a hv ..) (i.cut_eq a hv ..)
-
 end Raw
 
 section Qualitative

@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.Place.API
 public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
 
@@ -44,7 +45,7 @@ def see (v : FinEmb K p) (σ : Gal(K/ℚ)) : Focus K :=
 
 def frob (i : Focus K) : Gal(K/ℚ) := frobeniusAt i.emb
 
-variable [PlaceAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 lemma as_high (h : Unram K p) (v : FinEmb K p) (σ : Gal(K/ℚ)) :
     frobeniusAt v * σ = σ * (see v σ).frob := by
@@ -52,15 +53,15 @@ lemma as_high (h : Unram K p) (v : FinEmb K p) (σ : Gal(K/ℚ)) :
   rw [←eq_inv_mul_iff_mul_eq]
   symm
   unfold frob see here
-  apply PlaceAPI.eq_frobeniusAt h
+  apply pad_frob_unique h
   intro x hx
   rw [←map_pow,←map_sub]
   simp only [focusEmb_norm] at hx ⊢
-  simpa using PlaceAPI.frobeniusAt_spec v (σ x) hx
+  simpa using pad_frob_spec v (σ x) hx
 
 lemma see_high (v : FinEmb K p) (σ : Gal(K/ℚ)) :
     see v (frobeniusAt v * σ) = see v σ :=
-  here_eq (fun x => PlaceAPI.frobeniusAt_norm v (σ x))
+  here_eq (fun x => pad_frob_norm v (σ x))
 
 end Focus
 end
@@ -82,7 +83,12 @@ variable {k}
 @[internal] def Iris.abs (i : k.Iris) (x : k.K) : ℝˢ := ★(‖i.emb x‖)
 @[internal] def Iris.frob (i : k.Iris) : k.Gal := ★(i.frob)
 
-@[simp] theorem see_high [PlaceAPI] {p : HPri} (v : k.fin p) (σ) :
+@[simp] theorem here_p {p : HPri} (v : k.fin p) : (k.here v).p = p := by standardize; rfl
+
+@[simp] theorem see_p {p : HPri} (v : k.fin p) (σ) :
+    (k.see v σ).p = p := by standardize; rfl
+
+@[simp] theorem see_high {p : HPri} (v : k.fin p) (σ) :
     k.see v (k.asHigh v 1 σ) = k.see v σ := by
   standardize; rw [pow_one]; exact Focus.see_high ..
 

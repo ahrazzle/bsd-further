@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Rat.Cast.CharZero
 public import OAI.NumberTheory.RankCircuits.Trop.Operations
 public import Mathlib.Algebra.Field.Subfield.Basic
-import OAI.NumberTheory.RankCircuits.Trop.Tactic
 
 /-!
 A "grid" is a way of deriving gaps.
@@ -32,10 +32,14 @@ theorem pos (x : k.K) (h : Gap k x) (p : ¬ x ≤ 0) : 0 ≤ x - 1 :=
   sub_nonneg.mpr (h.left (lt_of_not_ge p))
 
 theorem neg (x : k.K) (h : Gap k x) (n : ¬ 0 ≤ x) : x + 1 ≤ 0 :=
-  by have := h.right (lt_of_not_ge n); trop
+  le_neg_iff_add_nonpos_right.mp (h.right (lt_of_not_ge n))
 
 theorem lower (x : k.K) (h : Gap k x) (nz : x ≠ 0) : 1 ≼ x := by
-  unfold Gap at h; trop
+  apply Grow.of_abs_le
+  rw [abs_one, le_abs]
+  rcases lt_or_gt_of_ne nz with hx | hx
+  · exact .inr (le_neg.mpr (h.right hx))
+  · exact .inl (h.left hx)
 
 end Gap
 
@@ -62,7 +66,9 @@ theorem gap (x : k.K) (hx : Mem k r x) (h : r.scalar = false) :
 
 theorem lower (x : k.K) (hx : Mem k r x) (h : r.scalar = true) (nz : x ≠ 0) :
     1 ≼ₐ[r.g] x := by
-  trop only [nz, r.unit h x⁻¹ (r.inv h x hx)]
+  -- Multiply the bound on the coefficient `x⁻¹` by `x`.
+  have bound := (r.unit h x⁻¹ (r.inv h x hx)).mul (Grow.refl (g := r.g) x)
+  rwa [inv_mul_cancel₀ nz, one_mul] at bound
 
 local notation "M" => Mem k r
 
@@ -146,17 +152,12 @@ theorem ints (n : ℤ) : Gap k (n:k.K) := by
 def integral : Grid k :=
   lattice k (Int.castRingHom k.K).range (by rintro _ ⟨n,rfl⟩; exact ints k n)
 
-private theorem tinyNat (n : ℕ) : (n:k.K) ≼ 1 := by
-  induction n with
-  | zero => rw [Nat.cast_zero]; trop
-  | succ n _ => rw [Nat.cast_succ]; trop
-
 private theorem tinyInt (n : ℤ) : (n:k.K) ≼ 1 := by
   cases n with
-  | ofNat n => simpa using tinyNat k n
+  | ofNat n => simpa using Grow.natCast (K := k.K) (g := 2) n
   | negSucc n =>
     rw [Int.cast_negSucc]
-    trop [tinyNat k (n+1)]
+    exact (Grow.of_abs_le (abs_neg _).le).trans (Grow.natCast (n+1))
 
 def rational : Grid k :=
   field k (Rat.castHom k.K).fieldRange 2 (by
@@ -164,7 +165,7 @@ def rational : Grid k :=
     change (q:k.K) ≼ 1
     rw [Rat.cast_def]
     have hd : 1 ≤ (q.den:k.K) := by exact_mod_cast q.den_pos
-    trop [tinyInt k q.num])
+    exact (Grow.div_of_one_le hd).trans (tinyInt k q.num))
 
 end Grid
 

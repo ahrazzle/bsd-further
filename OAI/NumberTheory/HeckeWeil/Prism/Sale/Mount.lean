@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Basic
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
+import OAI.NumberTheory.HeckeWeil.T.Score.Flux
 
 public section
 
@@ -10,14 +12,10 @@ namespace OAI.NumberTheory.HeckeWeil.Prism
 
 open T
 
-/-- Use PP API locally. -/
-lemma Quiet.full {K : Type} [Field K] (T : Tariff K) [Quiet T] : T.Full :=
-  T.full_of_nonarch Quiet.ultra
-
 instance {S A : Type} [One A] : Finite (1 : Feature S A).X := inferInstanceAs (Finite Unit)
 
-instance {S A : Type} [Mul A] (F G : Feature S A) [Finite F.X] [Finite G.X] :
-    Finite (F * G).X := inferInstanceAs (Finite (F.X × G.X))
+instance {S A : Type} [Mul A] (F G : Feature S A) [Finite F.X] [Finite G.X] : Finite (F * G).X :=
+  inferInstanceAs (Finite (F.X × G.X))
 
 lemma iSup_add_ereal {ι : Sort*} (f : ι → EReal) (a : EReal) :
     (⨆ i, f i) + a = ⨆ i, (f i + a) := by
@@ -33,9 +31,7 @@ namespace OAI.NumberTheory.HeckeWeil.Prism.SaleProof
 
 open T
 
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [Price.ScoreRules] (P : Price Site T)
-
-attribute [local instance] Quiet.full
+variable {K : Type} [Field K] {T : Tariff K} (P : Price Site T)
 
 lemma score_match {F G : Feat K} [Finite F.X] [Finite G.X]
     {I : Type} (f : I → F.X) (g : I → G.X) (h : MatchFeatures F G f g) :
@@ -120,17 +116,6 @@ lemma sale_match {F G : Feat K} {I : Type} (f : I → F.X) (g : I → G.X)
     (h : MatchFeatures F G f g) : sale P F = sale P G :=
   (sale_match_le P f g h).antisymm (sale_match_le P g f h.symm)
 
-lemma sale_bot (F : Feat K) : sale P F = ⊥ ↔ F.val = 0 := by
-  rw [sale_eq, iSup_eq_bot, ← costEmb_bot]
-  simp only [costEmb_eq]
-  have e (t) : (F.fin t).score P = ⊥ ↔ (F.fin t).val = 0 := P.score_eq_bot (F.fin t).sep
-  simp only [e]
-  constructor
-  · intro h; funext x
-    obtain ⟨t, ht⟩ := F.exists_box (Set.finite_singleton x)
-    exact congrFun (h t) ⟨x, ht rfl⟩
-  · intro h t; funext x; exact congrFun h _
-
 lemma sale_one : sale P 1 = 0 := by
   have e := P.score_delta (1 : Feat K).sep (1 : Feat K).hs (1 : Feat K).val ()
     fun _ h => (h rfl).elim
@@ -145,11 +130,27 @@ lemma sale_shift (F : Feat K) (c : ℝ) :
   rw [← costEmb_coe, ← costEmb_add]
   exact congrArg _ (P.score_shift (F.fin t).sep (F.fin t).hs c (F.fin t).val)
 
-lemma sale_face {F : Feat K} {w : F.X → ℝ} (hw : F.v.Score w)
-    (hn : ∀ x, F.val x ≠ 0 → 0 ≤ w x) :
-    sale P (F.face w) ≤ sale P F :=
-  iSup_mono fun t => costEmb_mono
-    (P.score_face (F.fin t).sep (F.fin t).hs (hw.comap Subtype.val le_rfl)
-      (fun _ => hn _) (fun _ => rfl))
+/-- Forget site information after restricting to a box of surviving inputs. -/
+lemma sale_select [Quiet T] {F G : Feat K} (f : G.X → F.X)
+    (send : ∀ ⦃a x y⦄, F.v.rel a (f x) (f y) → G.v.rel a x y)
+    (box : ∀ x, F.val x ≠ 0 → (∀ a, ∃ y, F.v.rel a x (f y)) → x ∈ Set.range f)
+    (val : ∀ x, F.val (f x) = G.val x)
+    (s : ∀ x, F.val (f x) ≠ 0 → G.s x ≤ F.s (f x)) :
+    sale P G ≤ sale P F := by
+  have inj : Function.Injective f := fun _ _ e => G.sep fun a => send (by rw [e])
+  let H := F.comap f inj
+  have hm : Mounted H F f := ⟨fun _ _ _ => Iff.rfl, box, fun _ => rfl, fun _ _ => rfl⟩
+  have hv : G.v ≤ H.v := fun _ _ _ h => send h
+  refine iSup_le fun t => ?_
+  let b : H.boxes := ⟨t.val, t.2.pull (f := id) hv⟩
+  refine le_trans ?_ (lift_mounted P ((mount_fin H b).trans hm))
+  have he : (G.fin t).val = (H.fin b).val := funext fun x => (val x.val).symm
+  have ha : (G.fin t).v ≤ (H.fin b).v := fun _ _ _ h => send h
+  refine costEmb_mono ?_
+  rw [Feature.score, he]
+  refine ((P.flux_ultra Quiet.ultra ha).score ((G.fin t).hs.mono ha) _).trans ?_
+  rw [WithBot.coe_zero, add_zero]
+  exact (P.score_le (H.fin b).sep ((G.fin t).hs.mono ha) (H.fin b).hs _
+    (c := 0) fun x hx => (s x.val hx).trans (add_zero _).ge).trans (add_zero _).le
 
 end OAI.NumberTheory.HeckeWeil.Prism.SaleProof

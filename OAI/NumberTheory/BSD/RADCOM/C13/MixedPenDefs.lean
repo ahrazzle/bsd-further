@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Defs
@@ -11,10 +12,11 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 variable {T : Tower} {C : Sheet} [C.Linear KB]
 
-/-- Exact linear pencil module on markers and unrestricted variables,
-allowing the full cone above a given base on the markers. -/
-structure IsMixed (F : Pen T C) (m u : Finset ℕ) (t : HMat ℕ) : Prop
-    extends F.Ex, F.Linear where
+/--
+Exact linear pencil module on markers and unrestricted variables,
+allowing the full cone above a given base on the markers.
+-/
+structure IsMixed (F : Pen T C) (m u : Finset ℕ) (t : HMat ℕ) : Prop extends F.Ex, F.Linear where
   disjoint : Disjoint m u
   tail : t.Width m
   supp : F.supp = m ∪ u

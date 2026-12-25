@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Haar
@@ -10,8 +11,7 @@ open Filter Topology
 
 namespace Amp
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {K J : Subgroup G}
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] {K J : Subgroup G}
 
 lemma eval_inter [T2Space G]
     (hk : IsCompact (K : Set G)) (H : ℕ → Subgroup G)

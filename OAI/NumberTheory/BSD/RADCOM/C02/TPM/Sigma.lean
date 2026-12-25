@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Mean
@@ -35,9 +36,8 @@ def Controlled (u : Ultrafilter T) (g : Sigma P → ℝ) : Prop :=
 structure Typical (u : Ultrafilter T) (μ : ∀ t, Mean (P t)) where
   f : Ultrafilter (Sigma P)
   fst : f.map Sigma.fst = u
-  nonnull (A : Set (Sigma P)) (hA : A ∈ f) :
-    0 < limUnder u.toFilter (fun t => (μ t).avg (fun p =>
-      A.indicator (fun _ => (1:ℝ)) ⟨t,p⟩))
+  nonnull (A : Set (Sigma P)) (hA : A ∈ f)
+    : 0 < limUnder u.toFilter (fun t => (μ t).avg (fun p => A.indicator (fun _ => (1 : ℝ)) ⟨t, p⟩))
 
 variable {u : Ultrafilter T} {μ : ∀ t, Mean (P t)} {g h : Sigma P → ℝ}
 
@@ -98,8 +98,7 @@ end Controlled
 
 namespace Typical
 
-private def ind (A : Set (Sigma P)) : Sigma P → ℝ :=
-  A.indicator (fun _ => 1)
+private def ind (A : Set (Sigma P)) : Sigma P → ℝ := A.indicator (fun _ => 1)
 
 private lemma ibdd (A : Set (Sigma P)) : Mean.Bounded (ind A) :=
   ⟨1, fun i => by by_cases hi : i ∈ A <;> simp [ind, hi]⟩
@@ -128,7 +127,7 @@ lemma tendsto_zero (s : Typical u μ)
 variable (u μ)
 
 private def prob (A : Set (Sigma P)) : ℝ :=
-  limUnder u.toFilter (fun t => (μ t).avg (fun p => ind A ⟨t,p⟩))
+  limUnder u.toFilter (fun t => (μ t).avg (fun p => ind A ⟨t, p⟩))
 
 private lemma prob_lim (A : Set (Sigma P)) :
     Tendsto (fun t => (μ t).avg (fun p => ind A ⟨t,p⟩)) u (𝓝 (prob u μ A)) :=
@@ -147,24 +146,27 @@ private lemma ib (A : Set (Sigma P)) (t : T) : Mean.Bounded (fun p => ind A ⟨t
 private def full : Filter (Sigma P) where
   sets := {A | prob u μ (Aᶜ) ≤ 0}
   univ_sets := (prob_zero u μ univᶜ (.of_forall fun _ _ h => h trivial)).le
-  sets_of_superset {A B} hA h := le_trans (le_of_tendsto_of_tendsto'
-    (prob_lim u μ Bᶜ) (prob_lim u μ Aᶜ) fun t =>
-      (μ t).mono (ib ..) (ib ..) fun p => by
-        generalize (⟨t,p⟩ : Sigma P) = i
-        by_cases ha : i ∈ A
-        · simp [ind, ha, h ha]
-        · by_cases hb : i ∈ B <;> simp [ind, ha, hb]) hA
-  inter_sets {A B} hA hB := le_trans (le_of_tendsto_of_tendsto'
-    (prob_lim u μ (A ∩ B)ᶜ) ((prob_lim u μ Aᶜ).add (prob_lim u μ Bᶜ)) fun t => by
-      rw [← Mean.add]
-      refine (μ t).mono (ib ..) ((ib ..).add (ib ..)) ?_
-      intro p
-      generalize (⟨t,p⟩ : Sigma P) = i
-      by_cases ha : i ∈ A <;> by_cases hb : i ∈ B <;> simp [ind, ha, hb])
-    (add_nonpos hA hB)
+  sets_of_superset {A B} hA h :=
+    le_trans
+      (le_of_tendsto_of_tendsto' (prob_lim u μ Bᶜ) (prob_lim u μ Aᶜ) fun t =>
+        (μ t).mono (ib ..) (ib ..) fun p => by
+          generalize (⟨t, p⟩ : Sigma P) = i
+          by_cases ha : i ∈ A
+          · simp [ind, ha, h ha]
+          · by_cases hb : i ∈ B <;> simp [ind, ha, hb])
+      hA
+  inter_sets {A B} hA hB :=
+    le_trans
+      (le_of_tendsto_of_tendsto' (prob_lim u μ (A ∩ B)ᶜ) ((prob_lim u μ Aᶜ).add (prob_lim u μ Bᶜ))
+        fun t => by
+          rw [← Mean.add]
+          refine (μ t).mono (ib ..) ((ib ..).add (ib ..)) ?_
+          intro p
+          generalize (⟨t, p⟩ : Sigma P) = i
+          by_cases ha : i ∈ A <;> by_cases hb : i ∈ B <;> simp [ind, ha, hb])
+      (add_nonpos hA hB)
 
-private def of_full (w : Ultrafilter (Sigma P)) (hw : w.toFilter ≤ full u μ) :
-    Typical u μ where
+private def of_full (w : Ultrafilter (Sigma P)) (hw : w.toFilter ≤ full u μ) : Typical u μ where
   f := w
   fst := by
     apply Ultrafilter.coe_le_coe.mp
@@ -173,8 +175,8 @@ private def of_full (w : Ultrafilter (Sigma P)) (hw : w.toFilter ≤ full u μ) 
     exact (show ∀ᶠ t in u.toFilter, t ∈ A from hA).mono fun _ ht _ h => h ht
   nonnull A hA := by
     by_contra! h
-    exact Ultrafilter.compl_mem_iff_notMem.mp (hw
-      (show prob u μ Aᶜᶜ ≤ 0 by rw [compl_compl]; exact h)) hA
+    exact Ultrafilter.compl_mem_iff_notMem.mp
+      (hw (show prob u μ Aᶜᶜ ≤ 0 by rw [compl_compl]; exact h)) hA
 
 lemma mean_le_of_lim_le (hg : Controlled u g) {b : ℝ}
     (h : ∀ s : Typical u μ, limUnder s.f.toFilter g ≤ b) :
@@ -200,33 +202,38 @@ lemma mean_le_of_lim_le (hg : Controlled u g) {b : ℝ}
           exact (abs_le.mp (ht p)).2.trans (sub_le_iff_le_add'.mp (le_abs_self _)))
     _ ≤ r := add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (abs_nonneg _) hA)
 
-theorem disintegration :
-    ∃ m : Mean (Typical u μ), ∀ g, Controlled u g →
-      Tendsto (fun t => (μ t).avg (fun p => g ⟨t,p⟩)) u
-        (𝓝 (m.avg (fun s => limUnder s.f.toFilter g))) := by
+theorem disintegration
+    : ∃ m : Mean (Typical u μ), ∀ g,
+      Controlled u g
+        → Tendsto
+          (fun t => (μ t).avg (fun p => g ⟨t, p⟩))
+          u (𝓝 (m.avg (fun s => limUnder s.f.toFilter g))) := by
   let Test (φ : Typical u μ → ℝ) : Prop :=
-    ∃ g : Sigma P → ℝ, Controlled u g ∧
-      Tendsto (fun t => (μ t).avg (fun p => g ⟨t,p⟩)) u (𝓝 0) ∧
-      ∀ s : Typical u μ, Tendsto g s.f (𝓝 (φ s))
-  obtain ⟨m,hm⟩ := Mean.exists_by_tests Test
-    ⟨_, .const 0, by simp, fun _ => tendsto_const_nhds⟩
-    (by
-      rintro _ _ ⟨_,hg,hg₀,lg⟩ ⟨_,hh,hh₀,lh⟩
-      exact ⟨_, hg.add hh, by simpa using hg₀.add hh₀, fun s => (lg s).add (lh s)⟩)
-    (by
-      rintro _ ⟨_,hg,hg₀,lg⟩ b hb
-      rw [← hg₀.limUnder_eq]
-      exact mean_le_of_lim_le u μ hg fun s => (lg s).limUnder_eq.trans_le (hb s))
+    ∃ g : Sigma P → ℝ,
+      Controlled u g ∧ Tendsto (fun t => (μ t).avg (fun p => g ⟨t, p⟩)) u (𝓝 0)
+        ∧ ∀ s : Typical u μ, Tendsto g s.f (𝓝 (φ s))
+  obtain ⟨m, hm⟩ :=
+    Mean.exists_by_tests Test ⟨_, .const 0, by simp, fun _ => tendsto_const_nhds⟩
+      (by
+        rintro _ _ ⟨_, hg, hg₀, lg⟩ ⟨_, hh, hh₀, lh⟩
+        exact ⟨_, hg.add hh, by simpa using hg₀.add hh₀, fun s => (lg s).add (lh s)⟩)
+      (by
+        rintro _ ⟨_, hg, hg₀, lg⟩ b hb
+        rw [← hg₀.limUnder_eq]
+        exact mean_le_of_lim_le u μ hg fun s => (lg s).limUnder_eq.trans_le (hb s))
   have zero φ (h : Test φ) (hb : Mean.Bounded φ) : m.avg φ = 0 := by
     refine le_antisymm (neg_nonneg.mp ?_) (hm φ h hb)
-    obtain ⟨_,hg,hg₀,lg⟩ := h
+    obtain ⟨_, hg, hg₀, lg⟩ := h
     rw [← m.neg]
     exact hm _ ⟨_, hg.neg, by simpa using hg₀.neg, fun s => (lg s).neg⟩ hb.neg
   refine ⟨m, fun g hg => ?_⟩
-  let b := limUnder u.toFilter (fun t => (μ t).avg (fun p => g ⟨t,p⟩))
-  have h : Test (fun s => limUnder s.f.toFilter g - b) :=
-    ⟨_, hg.sub (.const b), by simpa [b] using (hg.tendsto_mean μ).sub (tendsto_const_nhds (x := b)),
-      fun s => (hg.tendsto s).sub (tendsto_const_nhds (x := b))⟩
+  let b := limUnder u.toFilter (fun t => (μ t).avg (fun p => g ⟨t, p⟩))
+  have h : Test (fun s => limUnder s.f.toFilter g - b) := ⟨
+    _,
+    hg.sub (.const b),
+    by simpa [b] using (hg.tendsto_mean μ).sub (tendsto_const_nhds (x := b)),
+    fun s => (hg.tendsto s).sub (tendsto_const_nhds (x := b))
+  ⟩
   have z := zero _ h ((hg.lim_bounded μ).sub (.const _))
   rw [m.sub, m.const, sub_eq_zero] at z
   rw [z]

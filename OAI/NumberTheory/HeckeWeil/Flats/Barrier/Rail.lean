@@ -56,13 +56,13 @@ lemma supp : (deck k A).supp ⊆ arena k := by
 variable {K : Type} [Field K] {C : Tariff K}
 variable (P : Price (Point k) C)
 
-lemma cold_pad : (Tariff.cold ℚ).pad (arena k) ≤ 2 * k := by
+lemma arena_width : T.width (arena k) ≤ 2 * k := by
   have w := Width.ball (s := arena k) (R := 1) (by norm_num) (by
     simp only [arena, Finset.mem_insert, Finset.mem_image]
     rintro _ (rfl | ⟨_, _, rfl⟩)
     · simp
     · exact (norm_pole _).le)
-  simpa [Tariff.pad, Point, finrank_euclideanSpace_fin] using w
+  simpa [Point, finrank_euclideanSpace_fin] using w
 
 include hn
 lemma upper (T : (X) → K) :

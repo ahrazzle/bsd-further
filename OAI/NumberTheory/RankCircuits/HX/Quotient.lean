@@ -17,7 +17,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
@@ -89,7 +88,6 @@ theorem exists_inc {U : X.Sub} {x : X.El s} (h : x ∈ₕ U) :
   obtain ⟨p,hp,rfl⟩ := h
   exact ⟨_, inc_view U p hp⟩
 
-
 @[simp] theorem inc_range : U.inc.range = U := by
   ext x
   rw [Hom.mem_range]
@@ -124,15 +122,6 @@ def inObj {U : X.Sub} (x : X.El s) (h : x ∈ₕ U) : U.obj.El s :=
 @[simp] theorem inc_inObj (x : X.El s) (h : x ∈ₕ U) : U.inc (inObj x h) = x :=
   (exists_inc h).choose_spec
 
-@[legal] theorem legal_inObj :
-    Legal (fun (X : C.Obj) (U : X.Sub) (x : X.El s) (h : x ∈ₕ U) => inObj x h) := by
-  legal_intro I X hX U hU x hx h hh
-  obtain ⟨p,hp,e⟩ := Hom.lift_range (fun i => (U i).inc) x (by simpa)
-  have : (fun i => inObj (x i) (h i)) = p :=
-    funext fun i => (U i).inc_injective (by rw [inc_inObj,e])
-  rw [this]
-  exact plot_iff_legal.mpr hp
-
 end Obj.Sub
 
 namespace Hom
@@ -162,7 +151,6 @@ def quoMap (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) (h : f.image U ≤ V) :
 @[legal] theorem legal_corestrict : Legal (@corestrict G kx C) := by unfold corestrict; legal
 @[legal] theorem legal_subMap : Legal (@subMap G kx C) := by unfold subMap; legal
 @[legal] theorem legal_desc : Legal (@desc G kx C) := by unfold desc; legal
-@[legal] theorem legal_quoMap : Legal (@quoMap G kx C) := by unfold quoMap; legal
 
 variable (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Inertia
@@ -17,7 +18,7 @@ variable {K : Type*} [Field K] [NumberField K] {p : Nat.Primes}
 open Real
 
 def padRadius (K : Type*) [Field K] [NumberField K] (p : Nat.Primes) : ℝ :=
-  exp (-log p.val / padE K p)
+  exp (- log p.val / padE K p)
 
 lemma padRadius_pos : 0 < padRadius K p := exp_pos _
 
@@ -32,7 +33,6 @@ lemma padRadius_pow : padRadius K p ^ padE K p = ‖(p.val : Cp p)‖ := by
   have he : (padE K p : ℝ) ≠ 0 := by exact_mod_cast (padE_pos (K := K) (p := p)).ne'
   rw [padRadius, ← exp_nat_mul, mul_div_cancel₀ _ he, exp_neg, exp_log, cp_norm_p]
   exact_mod_cast p.prop.pos
-
 
 lemma padCenter_factor (v : FinEmb K p) :
     ∃ I, Ideal.span {(p.val : 𝓞 K)} = padCenter v ^ padE K p * I ∧ ¬ I ≤ padCenter v := by
@@ -101,7 +101,6 @@ lemma Unram.le_inv_p (h : Unram K p) (v : FinEmb K p) {x : K} (hx : ‖v x‖ < 
     ‖v x‖ ≤ (p.val : ℝ)⁻¹ := by
   rw [← cp_norm_p, ← padRadius_pow (K := K), unram_iff_padE.mp h, pow_one]
   exact le_padRadius v hx
-
 
 lemma cp_norm_eq_of_sub_lt {x y : Cp p} (h : ‖x - y‖ < ‖y‖) : ‖x‖ = ‖y‖ := by
   apply le_antisymm

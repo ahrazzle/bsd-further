@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Band
@@ -5,8 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Block.Bundle
 
 @[expose] public section
 noncomputable section
-
-
 
 namespace OAI.NumberTheory.RankCircuits.Prism
 
@@ -23,14 +22,12 @@ lemma sandwich (X Y : Matrix S S A) (d : S × L → A) (i j : S × L) :
   simp only [mul_diagonal, strand_apply]
   by_cases h : i.2 = j.2 <;> simp [h]
 
-def stencil (c : S → Bool) : Matrix S S ℤ :=
-  diagonal (fun i => if c i then 1 else 0)
+def stencil (c : S → Bool) : Matrix S S ℤ := diagonal (fun i => if c i then 1 else 0)
 
 omit [Fintype S] in
 lemma stencil_cast (c : S → Bool) :
     icast A (stencil c) = diagonal (fun i => if c i then 1 else 0) := by
   ext i j; simp [icast_apply, stencil, diagonal_apply]
-
 
 omit [Fintype L] [Fintype S] [DecidableEq S] [DecidableEq L] in
 private lemma cast_strand (Z : Matrix S S ℤ) :

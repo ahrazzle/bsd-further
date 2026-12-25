@@ -8,10 +8,8 @@ public import OAI.NumberTheory.RankCircuits.HX.DimPi
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.HX.Hom
 open NSA Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {V : C.Obj}
 

@@ -15,16 +15,13 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 /-- Real dimension of the exercised point packet. -/
 def _root_.OAI.NumberTheory.RankCircuits.Archive.rankR (z : Archive) : ℝ := z.E.r
 
 section
-omit [PlaceAPI]
 
 theorem _root_.OAI.NumberTheory.RankCircuits.Archive.rankR_pos (z : Archive) : 0 < z.rankR :=
   Nat.cast_pos.mpr z.E.r_pos

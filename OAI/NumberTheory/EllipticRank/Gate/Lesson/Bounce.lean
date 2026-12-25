@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.LEX.Bounce
 
@@ -12,7 +13,7 @@ open scoped Classical
 variable {E : Env} {τ : E.Trace} {A B : Exact E.Ω}
 variable {F G : Type} {f : E.Ω → F} {g : E.Ω → G}
 
-lemma H_bounce {W : Type} {fuel : Station E.C W} {w : E.Seat fuel} {err : ℝ}
+lemma H_bounce {W : Type} {fuel : XStation E.C W} {w : E.Seat fuel} {err : ℝ}
     (b : Bounce w f g 0 0 err)
     (n : w.root ∉ τ.roots)
     (h : τ.Good A) (l : τ.Live A f)

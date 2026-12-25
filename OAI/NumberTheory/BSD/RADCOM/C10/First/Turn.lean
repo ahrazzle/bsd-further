@@ -2,11 +2,13 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.First.Lower
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.WingReturn
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Return
+import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
 
 /-!
 # Rotor secants at a stage
@@ -21,22 +23,21 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Wing
 variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
 variable [Fintype D] (S : Stage s Ω a)
 
-@[expose] public def cost (U : S.Tpl) (t : ℝ) : ℝ :=
-  ∑ i : D, S.F 0 (QMat.unitCol i) U t t
+@[expose]
+public def cost (U : S.Tpl) (t : ℝ) : ℝ := ∑ i : D, S.F 0 (QMat.unitCol i) U t t
 
-@[instance_reducible] def frame : Frame D :=
-  ⟨S.I,S.P,S.B,S.X,S.legal⟩
+@[instance_reducible]
+def frame : Frame D := ⟨S.I, S.P, S.B, S.X, S.legal⟩
 
 lemma base (z : ℝ) : S.base (z • 1) = S.X + z • S.B.cov := by
   rw [Geo.base,HMat.smul_push,HMat.one_push]
 
-def split : (frame S).Split a :=
-  ⟨S.pos,S.c,S.pins,S.X_color,S.B_color⟩
+def split : (frame S).Split a := ⟨S.pos, S.c, S.pins, S.X_color, S.B_color⟩
 
 variable {S} {T : Stage s Ω a}
 
 def frameExt (e : S.Ext T) : Ext (frame S) (frame T) 0 :=
-  ⟨e.geo.pe,e.geo.free,by rw [zero_smul,add_zero]; exact e.geo.X_eq,e.geo.B_eq⟩
+  ⟨e.geo.pe, e.geo.free, by rw [zero_smul, add_zero]; exact e.geo.X_eq, e.geo.B_eq⟩
 
 omit [Fintype D] in
 lemma pad_cont {f g : Frame D} {z} (e : Ext f g z) (u : Ω → HMat f.I) (hu : Continuous u) :
@@ -150,7 +151,7 @@ lemma secant (ht : p.t < t) (V : T.Tpl) :
 omit g in
 /-- Integrated rotor secant. The higher penalty is chosen before the
 comparison term and even before its extension. -/
-public lemma returned_secant [s.RotorLaw] [s.WingReturn]
+public lemma returned_secant
     (S : Stage s Ω a) (p : Params D) (U : S.Tpl) :
     ∃ t > p.t, ∀ {T : Stage s Ω a} (e : S.Ext T) (V : T.Tpl),
       ∃ (A : Stage s Ω a) (f : S.Ext A) (Y : A.Tpl),
@@ -159,10 +160,10 @@ public lemma returned_secant [s.RotorLaw] [s.WingReturn]
         A.ρ 0 Y - A.ρ ((p.δ - p.z) • 1) Y ≤
           p.δ * (1+p.c) * (p.bound s * cost T V t - (p.bound s - 1) * cost T V p.t) +
           (1+p.bound s) * T.dist 0 (e.lift U) V + 2*p.ε * S.total := by
-  obtain ⟨t,ht,h⟩ := Kit.RotorLaw.exists_rotor (s := s) (frame S) p
+  obtain ⟨t,ht,h⟩ := (frame S).exists_rotor (s := s) p
   refine ⟨t,ht,fun e V => ?_⟩
   obtain ⟨r,g⟩ := h (frameExt e)
-  obtain ⟨A,f,Y,hY,d⟩ := Kit.WingReturn.reset S p.z_pos (rotorExt r) (r.turn U)
+  obtain ⟨A,f,Y,hY,d⟩ := S.exists_unshift p.z_pos (rotorExt r) (r.turn U)
   have hg (ω) := g (S.noise_nonneg ω) U
   refine ⟨A,f,Y,fun W => ?_,?_⟩
   · linear_combination d W + close hg W

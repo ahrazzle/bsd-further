@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Inside
@@ -113,39 +114,6 @@ private lemma noncentral (x : Cube) (nx : ¬Scalar x) :
   · exact Or.inl (Units.ext (e.symm.trans (map_one _)))
   · rw [map_neg,map_one] at e; exact Or.inr (Units.ext e.symm)
 
-private lemma nonscalar : ∃ g ∈ inside, ¬ Scalar (o.ρ g) := by
-  by_contra! all
-  have z (x : Mat F3) : x 0 1 = 0 := by
-    induction x using o.mat_ind with
-    | zero => simp
-    | add _ _ hx hy => simp [hx,hy]
-    | smul _ _ hx => simp [hx]
-    | rep _ hg => rcases all _ hg with e|e <;> simp [e]
-  exact one_ne_zero (z (Matrix.of fun _ _ => 1))
-
-private lemma scalar_comm {x : Cube} (h : Scalar x) (y : Cube) :
-    x*y=y*x := by rcases h with rfl|rfl <;> simp
-
-lemma quarter_exists : ∃ g, Quarter (o.ρ g) := by
-  by_contra! n
-  have com a (ha : a ∈ o.quats) (y : Cube) :=
-    scalar_comm ((o.quats_cases ha).resolve_right (n _)) y
-  obtain ⟨g,hg,ng⟩ := o.nonscalar
-  obtain ⟨h,hh,d⟩ := o.noncentral _ ng
-  apply d
-  by_cases gq : g ∈ o.quats
-  · exact com _ gq _
-  by_cases hq : h ∈ o.quats
-  · exact (com _ hq _).symm
-  rcases o.thirds hg gq hh hq with gh|gh
-  · have e := com _ gh (o.ρ h)
-    rw [map_mul, ← mul_assoc (o.ρ h)] at e
-    exact mul_right_cancel e
-  · have e := com _ gh (o.ρ h)
-    rw [map_mul,map_inv, inv_mul_cancel_right, ← mul_assoc,
-      eq_mul_inv_iff_mul_eq] at e
-    exact e
-
 /-- Each quarter in the image has an anticommuting quarter. -/
 lemma partner {a : GQ} (qa : Quarter (o.ρ a)) :
     ∃ b, Quarter (o.ρ b) ∧ o.ρ b * o.ρ a = -(o.ρ a * o.ρ b) := by
@@ -189,6 +157,10 @@ lemma outside_exists : ∃ g : GQ, g ∉ inside ∧ Quarter (o.ρ (g^2)) := by
   rw [tr3,Units.val_pow_eq_pow_val,trace_square, ← det3_eq,o.det_out hg]
   rcases (signs _).resolve_left (show (o.ρ g).val.trace ≠ 0 from t) with h|h <;>
     rw [h] <;> decide
+
+lemma quarter_exists : ∃ g, Quarter (o.ρ g) := by
+  obtain ⟨g, _, h⟩ := o.outside_exists
+  exact ⟨g^2, h⟩
 
 end Oct
 

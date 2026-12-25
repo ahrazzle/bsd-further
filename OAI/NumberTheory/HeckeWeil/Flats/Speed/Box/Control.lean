@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Rotation
 
@@ -16,8 +17,6 @@ passport (array of received packets).
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Box
-open Stamp
-open scoped Classical
 
 namespace Data
 variable {c : Scale} (g : Data c) (f : Focus c)
@@ -33,7 +32,6 @@ lemma message_width : width (g.Rung → g.Info f) ≤ f.w := by oom
 @[wire_rule] def reported (r : g.Passport f) (s : Slot f) :=
   g.color f (r s g.first).2.1
 
-variable [PairAPI]
 variable (x : g.Input f) (K : g.Book₁ f) (H : g.Book₂ f)
 
 /-- Guess determines the color matching, thus the relocation

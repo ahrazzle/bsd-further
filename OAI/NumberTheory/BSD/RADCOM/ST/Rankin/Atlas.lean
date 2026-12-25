@@ -13,16 +13,12 @@ import Mathlib.Analysis.Fourier.AddCircle
 
 noncomputable section
 
-set_option autoImplicit false
-
 open Filter Set Topology MeasureTheory
 open OAI.NumberTheory.RankCircuits.XL.Classic
 open scoped UpperHalfPlane
 open AddCircle
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST.Rankin
-
-
 
 private lemma bessel {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℂ E]
     {v : ℕ → E} (hv : Orthonormal ℂ v) {a : ℕ → ℂ} {x : E}
@@ -50,7 +46,7 @@ private lemma circle_bessel {a : ℕ → ℂ} {F : C(AddCircle (1 : ℝ), ℂ)}
 
 open Real
 
-private def point {y : ℝ} (hy : 0 < y) (x : ℝ) : ℍ := ⟨⟨x,y⟩,hy⟩
+private def point {y : ℝ} (hy : 0 < y) (x : ℝ) : ℍ := ⟨⟨x, y⟩, hy⟩
 
 private def damp (y : ℝ) (n : ℕ) := exp (-2 * π * y * n)
 
@@ -162,8 +158,9 @@ private lemma band (h : A.Strong) :
   apply weighted_le_damped hx
   simpa [number] using (hW s hs).2
 
-public theorem rankinBound_of_atlas (h : A.Strong) (a : Nat.Primes → ℤ)
-    (he : ∀ᶠ p in cofinite, a p = A.trace p) : RankinBound a :=
+public theorem rankinBound_of_atlas
+    (h : A.Strong) (a : Nat.Primes → ℤ) (he : ∀ᶠ p in cofinite, a p = A.trace p)
+    : RankinBound a :=
   rankinBound_congr (rankinBound_of_band _ (band A h)) he
 
 end OAI.NumberTheory.BSD.RADCOM.ST.Rankin

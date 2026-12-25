@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Frame
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
@@ -20,8 +21,10 @@ open scoped RealInnerProductSpace
 
 variable {a : ℕ}
 
-/-- Assignment of auxiliary axes in the frame to directions (rows
-of a real matrix); other rows zero. -/
+/--
+Assignment of auxiliary axes in the frame to directions (rows
+of a real matrix); other rows zero.
+-/
 def incidence (b : Frame a) : QMat ℕ (Fin a × Fin 4) :=
   ∑ l ∈ b.slots, ∑ j : Fin 4, QMat.single (μ l j) (l.1, j) 1
 

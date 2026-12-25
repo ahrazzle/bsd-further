@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -105,7 +105,7 @@ lemma save_zero : Span (p.save 0) p.y.base 0 := by
 omit hp in
 lemma clip_error (d : Recipe) (q : Strip) (k : ℕ) (le : k ≤ d.N) (l) (v : ℝ) :
     |(k*clip q.C (σ d q l * v) - air d q l *
-      clip (|(k:ℝ)| * q.C) (d.η * (σ d q l * v))) - φ d k * v| ≤
+      clip (|(k:ℝ)| * q.C) (d.η * (σ d q l * v))) - (k : ℝ) * v| ≤
       d.N * max (|v|-q.C) 0 + 4*|v| := by
   rw [sub_right_comm]
   refine (abs_sub _ _).trans ?_
@@ -116,27 +116,19 @@ lemma clip_error (d : Recipe) (q : Strip) (k : ℕ) (le : k ≤ d.N) (l) (v : �
       ((clip_le _ _).trans ?_)
     rw [abs_mul,hv]; cash [d.jitter,d.small]
   have kn : (k:ℝ) ≤ d.N := by exact_mod_cast le
-  unfold φ
-  split
-  · next rank =>
-      apply add_le_add
-      · rw [σ_rank d q rank,one_mul,abs_sub_comm,← mul_sub, ← soft, abs_mul,
-          abs_soft q.clip.le,abs_of_nonneg (Nat.cast_nonneg _)]
-        gcongr
-      · linarith [abs_nonneg v]
-  · next test =>
-      rw [zero_mul,sub_zero,abs_mul]
-      have k1 : (k:ℝ) ≤ 1 := by simpa [d.test (Bool.eq_false_iff.mpr test)] using kn
-      cash [clip_le q.C (σ d q l * v)]
-
+  apply add_le_add
+  · rw [σ_one,one_mul,abs_sub_comm,← mul_sub, ← soft, abs_mul,
+      abs_soft q.clip.le,abs_of_nonneg (Nat.cast_nonneg _)]
+    gcongr
+  · linarith [abs_nonneg v]
 
 lemma save_span (k : ℕ) (le : k ≤ d.N) :
-    Span (p.save k) (p.Y (std (φ d k))) (20*room d q K) := by
-  have core : Span (p.sway k) (p.Y (std (φ d k))) (10*room d q K) := by
+    Span (p.save k) (p.Y (std (k : ℝ))) (20*room d q K) := by
+  have core : Span (p.sway k) (p.Y (std (k : ℝ))) (10*room d q K) := by
     obtain ⟨_,sx,x⟩ := hp.script_sway k
     refine sx.span (hp.turn p.live_y (by trop)) fun l =>
       hp.lag (x l) (hp.draw_line (HasSt.of_std _)) (fun v => ?_)
-    rw [mul_assoc (q.δ d) (φ d k), ← mul_sub,abs_mul,abs_of_pos (q.δ_pos d)]
+    rw [mul_assoc (q.δ d) (k : ℝ), ← mul_sub,abs_mul,abs_of_pos (q.δ_pos d)]
     exact mul_le_mul_of_nonneg_left (clip_error d q k le _ _) (q.δ_pos d).le
   refine (((hp.jog_P.scale₀ (Prism.rampAmt_nn d q k)).install _).span.trans core).mono ?_
   obtain ⟨pos,-,bound,-⟩ := room_bounds d q hp.one

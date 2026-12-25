@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Spectral.RackMatrix
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
   (V : (C.views g).Obj)
   (n : ℕˢ) [G.Small (HFin n)] [g.Small (HFin n)]
@@ -26,7 +25,6 @@ def hop (a : V.Edge) (d : ℕˢ) : (V.rack (HFin n)).Edge :=
   V.blocks (fun i j => if hval i + d = hval j then a else 0)
 
 @[legal] theorem legal_toe : Legal (@toe G g κ C) := by unfold toe; legal
-@[legal] theorem legal_hop : Legal (@hop G g κ C) := by unfold hop; legal
 
 variable (f : ℕˢ → V.Edge) (a : V.Edge) (d : ℕˢ)
 variable {n}

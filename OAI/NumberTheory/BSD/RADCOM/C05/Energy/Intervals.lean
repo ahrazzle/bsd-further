@@ -44,16 +44,6 @@ section compare
 namespace Subdegree
 variable {s t : Deg M ℝ}
 
-lemma weak (h : s.Subdegree t) (hs : s.Law) (ht : t.Weak) : s.Weak where
-  toLaw := hs
-  usc := by
-    intro x hx c hc
-    have hu := ht.usc.mono (show {x | s.Reg x} ⊆ _ from fun _ => h.reg)
-    filter_upwards [self_mem_nhdsWithin, hu x hx c ((h.eq hx).symm.trans_lt hc)] with y hy hlt
-    exact (h.eq hy).trans_lt hlt
-  bdd := ht.bdd.imp fun _ hc _ hx => (h.eq hx).trans_le (hc (h.reg hx))
-  host := ⟨⊤, fun _ _ => le_top⟩
-
 /-- Equal clamp-penalty calls imply equal interval calls. -/
 lemma H_restrict_eq (h : s.Subdegree t)
     (hs : s.EBase) (ht : t.Weak)
@@ -122,30 +112,34 @@ lemma test_subdegree [FreeUl u] : (D.test A).Subdegree T :=
 
 variable {g : J → F M} {b : J → ℝ}
 
-theorem test_H_charges_eq (hg : ∀ j, D.FinReg (g j)) (hb : 0 ≤ b) :
-    ((D.test A).charges g b).H = (T.charges g b).H := by
+theorem test_H_charges_eq (hg : ∀ j, D.FinReg (g j)) (hb : 0 ≤ b)
+    : ((D.test A).charges g b).H = (T.charges g b).H := by
   choose ff hf using fun j => h.flagRec (hg j)
   let f i j := ff j i
-  have hs := h.side_flow (f := f) hf (ha.prodMk_nhds tendsto_const_nhds)
-    (hn.mono fun _ hi => ⟨hi,hb⟩)
-  have hl := ht.charges (f := f) (fun j => (hf j).rep) tendsto_const_nhds
-    (Eventually.of_forall fun _ => hb)
+  have hs :=
+    h.side_flow (f := f) hf (ha.prodMk_nhds tendsto_const_nhds) (hn.mono fun _ hi => ⟨hi, hb⟩)
+  have hl :=
+    ht.charges (f := f) (fun j => (hf j).rep) tendsto_const_nhds (Eventually.of_forall fun _ => hb)
   funext r
   exact tendsto_nhds_unique (hs.tendsto_H (tendsto_const_nhds (x := r)))
     (hl.flow.tendsto_H tendsto_const_nhds)
 
-theorem test_H_restrict_charges_eq [FreeUl u]
-    (hg : ∀ j, D.FinReg (g j)) (hb : 0 ≤ b)
-    (hx : D.Reg x) (hy : D.Reg y) (le : x ≤ y) :
-    (((D.test A).charges g b).restrict (· ∈ Icc x y)).H =
-      ((T.charges g b).restrict (· ∈ Icc x y)).H := by
+theorem test_H_restrict_charges_eq
+    [FreeUl u] (hg : ∀ j, D.FinReg (g j)) (hb : 0 ≤ b) (hx : D.Reg x) (hy : D.Reg y) (le : x ≤ y)
+    : (((D.test A).charges g b).restrict (· ∈ Icc x y)).H
+      = ((T.charges g b).restrict (· ∈ Icc x y)).H := by
   refine ((h.test_subdegree ha hn ht).charges g b).H_restrict_eq
-    ((h.base.test (ge_of_tendsto ha hn)).charges g hb)
-    (ht.good.charges g hb).full.toGood.weak ?_ hx hy le
+    ((h.base.test (ge_of_tendsto ha hn)).charges g hb) (ht.good.charges g hb).full.toGood.weak ?_ hx
+    hy le
   intro z hz c hc
   rw [charge_eq_charges, charge_eq_charges, ← charges_sumElim, ← charges_sumElim]
-  exact h.test_H_charges_eq ha hn ht (fun | .inl j => hg j | .inr _ => hz)
-    (fun | .inl j => hb j | .inr _ => hc)
+  exact h.test_H_charges_eq ha hn ht
+    (fun
+      | .inl j => hg j
+      | .inr _ => hz)
+    (fun
+      | .inl j => hb j
+      | .inr _ => hc)
 
 end extension
 
@@ -153,48 +147,53 @@ variable [FreeUl u]
 
 section
 
-variable {f : ∀ i, J → F (L i)} {g : J → F M}
-  {z : ι → Side v J} {Z : Side v J}
-  (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j))
-  (hz : Tendsto z u (𝓝 Z)) (hn : ∀ᶠ i in u, 0 ≤ z i)
-  (hx : VRecover u C.Rep d D xs x) (hy : VRecover u C.Rep d D ys y)
-  (le : ∀ᶠ i in u, xs i ≤ ys i) (hr : Tendsto rs u (𝓝 r))
+variable
+  {f : ∀ i, J → F (L i)} {g : J → F M} {z : ι → Side v J} {Z : Side v J}
+  (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j)) (hz : Tendsto z u (𝓝 Z))
+  (hn : ∀ᶠ i in u, 0 ≤ z i)
+  (hx : Recover u C.Rep d D xs x) (hy : Recover u C.Rep d D ys y) (le : ∀ᶠ i in u, xs i ≤ ys i)
+  (hr : Tendsto rs u (𝓝 r))
 include hf hz hn hx hy le hr
 
-theorem tendsto_H_side_restrict :
-    Tendsto (fun i =>
-      (((d i).side (f i) (z i)).restrict (· ∈ Icc (xs i) (ys i))).H (rs i)) u
-      (𝓝 (((D.side g Z).restrict (· ∈ Icc x y)).H r)) := by
+theorem tendsto_H_side_restrict
+    : Tendsto
+      (fun i => (((d i).side (f i) (z i)).restrict (· ∈ Icc (xs i) (ys i))).H (rs i))
+      u (𝓝 (((D.side g Z).restrict (· ∈ Icc x y)).H r)) := by
   have h₁ := hn.mono fun _ hi => hi.1
   have h₂ := hn.mono fun _ hi => hi.2
-  have hxy : x ≤ y := by rw [← hx.rep,← hy.rep]; exact C.mono le
+  have hxy : x ≤ y := by rw [← hx.rep, ← hy.rep]; exact C.mono le
   have ht := (h.net.test hz.fst_nhds h₁).limit C
   have hl := ht.charges (fun j => (hf j).rep) hz.snd_nhds h₂
   have hs := (h.test_subdegree hz.fst_nhds h₁ ht).charges g Z.2
-  have he := h.test_H_restrict_charges_eq hz.fst_nhds h₁ ht
-    (fun j => (hf j).reg) (ge_of_tendsto hz.snd_nhds h₂) hx.reg hy.reg hxy
+  have he :=
+    h.test_H_restrict_charges_eq hz.fst_nhds h₁ ht
+      (fun j => (hf j).reg)
+      (ge_of_tendsto hz.snd_nhds h₂) hx.reg hy.reg hxy
   rw [side, he]
   exact hl.tendsto_H_restrict (hs.recover (hx.side (fun j => (hf j).rep) hz))
     (hs.recover (hy.side (fun j => (hf j).rep) hz)) le hr
 
 end
 
-variable (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i)
-  (hx : VRecover u C.Rep d D xs x) (hy : VRecover u C.Rep d D ys y)
-  (le : ∀ᶠ i in u, xs i ≤ ys i) (hr : Tendsto rs u (𝓝 r))
+variable
+  (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) (hx : Recover u C.Rep d D xs x)
+  (hy : Recover u C.Rep d D ys y) (le : ∀ᶠ i in u, xs i ≤ ys i) (hr : Tendsto rs u (𝓝 r))
 include ha hn hx hy le hr
 
-theorem tendsto_H_restrict :
-    Tendsto (fun i =>
-      (((d i).test (a i)).restrict (· ∈ Icc (xs i) (ys i))).H (rs i)) u
-      (𝓝 (((D.test A).restrict (· ∈ Icc x y)).H r)) := by
-  simpa only [side_empty] using h.tendsto_H_side_restrict
-    (f := 0) (g := fun _ : Empty => 0) (fun j => nomatch j)
-    (ha.prodMk_nhds (tendsto_const_nhds (x := 0))) (hn.mono fun _ hi => ⟨hi,le_rfl⟩) hx hy le hr
+theorem tendsto_H_restrict
+    : Tendsto
+      (fun i => (((d i).test (a i)).restrict (· ∈ Icc (xs i) (ys i))).H (rs i))
+      u (𝓝 (((D.test A).restrict (· ∈ Icc x y)).H r)) := by
+  simpa only [side_empty] using
+    h.tendsto_H_side_restrict (f := 0)
+      (g := fun _ : Empty => 0)
+      (fun j => nomatch j)
+      (ha.prodMk_nhds (tendsto_const_nhds (x := 0))) (hn.mono fun _ hi => ⟨hi, le_rfl⟩) hx hy le hr
 
-theorem tendsto_H_interval :
-    Tendsto (fun i => (((d i).test (a i)).interval (xs i) (ys i)).H (rs i)) u
-      (𝓝 (((D.test A).interval x y).H r)) :=
+theorem tendsto_H_interval
+    : Tendsto
+      (fun i => (((d i).test (a i)).interval (xs i) (ys i)).H (rs i))
+      u (𝓝 (((D.test A).interval x y).H r)) :=
   interval_of_restrict (h.test_flow ha hn) (hx.test ha) (hy.test ha) le hr
     (h.tendsto_H_restrict ha hn hx hy le hr)
 

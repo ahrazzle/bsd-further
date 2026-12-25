@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Classic
 open CongruenceSubgroup ModularForm UpperHalfPlane MatrixGroups
 open OAI.NumberTheory.Transcendence.MixedTate.Modular
-open OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 open Auto
 
 def rational : QG →* G := GL2.toGL.toMonoidHom.comp QG.toGL2
@@ -26,8 +25,7 @@ theorem rational_apply : rational g = GL2.toGL g.m := rfl
 open Matrix in
 theorem rational_val : (rational g).val = !![g.m.a,g.m.b;g.m.c,g.m.d] := rfl
 
-theorem rational_pos : 0 < (rational g).det.val := by
-  rw [rational_apply, GL2.det_toGL]; exact g.pos
+theorem rational_pos : 0 < (rational g).det.val := by rw [rational_apply, GL2.det_toGL]; exact g.pos
 
 @[simp]
 theorem rational_sgQ (γ : SG) : rational (sgQ γ) = qsl γ := by
@@ -40,8 +38,7 @@ theorem arch_apply : arch g = toReal (rational g) := rfl
 theorem arch_pos : 0 < (arch g).det.val := toReal_pos (rational_pos g)
 
 @[simp]
-theorem arch_sgQ (γ : SG) :
-    arch (sgQ γ) = Matrix.SpecialLinearGroup.mapGL ℝ γ := by
+theorem arch_sgQ (γ : SG) : arch (sgQ γ) = Matrix.SpecialLinearGroup.mapGL ℝ γ := by
   rw [arch_apply, rational_sgQ, toReal_qsl]
 
 end
@@ -66,8 +63,8 @@ instance : DistribMulAction QG Tone where
   smul_add g f f' := val_inj (by simp only [smul_def, val_slash, map_add, add_slash])
 
 instance : SMulCommClass QG ℂ Tone :=
-  ⟨fun g a f => val_inj <| by
-    simp only [smul_def, val_slash, map_smul, rat_smul_slash (rational_pos g⁻¹)]⟩
+  ⟨fun g a f =>
+    val_inj <| by simp only [smul_def, val_slash, map_smul, rat_smul_slash (rational_pos g⁻¹)]⟩
 
 instance : SMulCommClass ℂ QG Tone := .symm ..
 
@@ -104,8 +101,7 @@ theorem tri_pos (h : g.m.c = 0) : 0 < g.m.a * g.m.d := by
 theorem tri_B (h : g.m.c = 0) : rational g = Bmat g.m.a g.m.b g.m.d := by
   apply Units.ext; rw [rational_val, val_B (tri_pos g h), h]
 
-theorem Tone.lim_tri (h : g.m.c = 0) (f : Tone) :
-    lim (g⁻¹ • f) = lim f * g.m.a / g.m.d := by
+theorem Tone.lim_tri (h : g.m.c = 0) (f : Tone) : lim (g⁻¹ • f) = lim f * g.m.a / g.m.d := by
   rw [inv_smul_def, tri_B g h, lim_slash_B _ (tri_pos g h)]
 
 end

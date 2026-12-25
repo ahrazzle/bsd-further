@@ -15,8 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B C K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B C K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 open Chip
 open Device
@@ -47,7 +46,7 @@ lemma model_nonneg (r : Pair S) (F : Finset (Pair S)) : 0 ≤ model P r F := by
   exact model_mono P r (Finset.empty_subset _)
 
 /-- Geometric wire value. -/
-def hingeCost (d c : ℝ) := d * -Real.log (1 - Real.exp (-c/d))
+def hingeCost (d c : ℝ) := d * - Real.log (1 - Real.exp (-c / d))
 
 lemma model_wire (r p : Pair S) (h : p.score < r.score ∨ p = r) :
     model P r {p} = hingeCost (P.d p.site r.site) (r.score-p.score) := by
@@ -121,7 +120,7 @@ lemma model_real (r : Pair S) (F : Finset (Pair S))
   EReal.coe_toReal ((model_bound P _ _ h).trans_lt (EReal.coe_lt_top _)).ne
     (ne_bot_of_le_ne_bot (by simp : (0:EReal) ≠ ⊥) (model_nonneg ..))
 
-def adjust (b : ℝ) (p : Pair S) : Pair S := ⟨p.site,p.score+b⟩
+def adjust (b : ℝ) (p : Pair S) : Pair S := ⟨p.site, p.score + b⟩
 
 lemma model_adjust (r : Pair S) (F : Finset (Pair S)) (b : ℝ) :
     model P (adjust b r) (F.image (adjust b)) = model P r F := by

@@ -15,8 +15,8 @@ pole at most a constant times squared displacement, specializing to
 isos as well. The generic and local comparisons are natural in
 the respective pencil modules.
 
-Compose to move any finite set of markers, then subdivide to make
-the pole estimate as small as desired.
+Bisect each marker move to halve its pole bound, then compose the
+comparisons for the finitely many markers.
 -/
 
 public section
@@ -69,20 +69,6 @@ lemma Route.trans (hv : ∀ k, (v k).Extended) {s s' cost cost' cost''}
     rw [(h'.specIso i).shadow_comp (h.specIso i) k (hv k) hz,
       (h'.specIso j).shadow_comp (h.specIso j) k (hv k) hz]
     exact square_comp (h.natural_red i j k hz hf) (h'.natural_red i j k hz hf)
-
-lemma Route.refl (v : α → W.Place)
-    (mem : ∀ i, Q ∈ (F i).dom) (bun : ∀ i, W.Bundle ((F i).obj Q)) :
-    Route v F Q Q 0 (fun i => (W.η.ob ((F i).obj Q)).id) where
-  specIso i := (W.isom_id (bun i)).specIso v
-  rational i := (W.integral_id (bun i)).rational
-  pole i := (W.integral_id (bun i)).pole_zero.le
-  natural i j {f} hf := by
-    have on := hf.on ⟨mem i, mem j⟩
-    exact (Arr.id_comp on.tgt).trans (Arr.comp_id on.src).symm
-  natural_red i j k {z f} hz hf := by
-    have on := hf.on ⟨mem i, mem j⟩
-    rw [((v k).specializes_id hz (bun i)).shadow, ((v k).specializes_id hz (bun j)).shadow]
-    exact (Arr.id_comp on.tgt).trans (Arr.comp_id on.src).symm
 
 private lemma square_rows {C : Sheet} {G H : Pen T C} {f} (hf : G.Hom H f)
     (hQ : Q ∈ G.dom ∩ H.dom) (hR : R ∈ G.dom ∩ H.dom) (hR' : R' ∈ G.dom ∩ H.dom)
@@ -157,51 +143,47 @@ private lemma via_rows (h : Double Y l Q R) (h' : Double Y l Q R')
     · rw [← (L j).shadow k hz]
       exact (L j).shadow_iso k hz
 
-variable {a t u : Fin d → ℚ} (frame : Frame Y l) (ha : Pos a)
+variable {a : Fin d → ℚ} (frame : Frame Y l) (ha : Pos a)
 
 include frame ha
 
-private lemma move {j} (h : Neighbor t u j) :
+/-- Bisect a single marker move. Each half costs a quarter as much. -/
+private lemma move {t u : Fin d → ℚ} {j} (h : Neighbor t u j) (n : ℕ) :
     ∃ s, Route v F (width Y l a t 0) (width Y l a u 0)
-      (fun i => volume a * c i * ((a j : ℝ) * ((u j : ℝ) - t j)^2) / 4) s := by
+      (fun i => volume a * c i * ((a j : ℝ) * ((u j : ℝ) - t j)^2) / 4 / 2^n) s := by
   let m := fun k => (t k + u k)/2
   have mt : Neighbor m t j := by
     intro k hk; dsimp [m]; rw [h k hk]; ring
   have mu : Neighbor m u j := fun k hk => (mt k hk).trans (h k hk)
-  let r := -(a j * (u j - t j)^2) / 4
-  have rt := frame.double_half ha mt r
-  have ru := frame.double_half ha mu r
-  rw [show r + a j * (t j - m j)^2 = 0 by unfold r m; ring] at rt
-  rw [show r + a j * (u j - m j)^2 = 0 by unfold r m; ring] at ru
-  apply via_rows hv vert rt ru
-  intro i
-  rw [(vert i).degree_half ha, (vert i).degree ha, (vert i).degree ha]
-  unfold r; push_cast; ring
-
-/-- Approximate rational comparisons along finer subdivisions.
-The costs (pole bounds) tend to zero. -/
-lemma route (n : ℕ) (t : Fin d → ℚ) : ∀ u : Fin d → ℚ,
-    ∃ s, Route v F (width Y l a t 0) (width Y l a u 0)
-      (fun i => volume a * c i * (sqd a t u) / 4 / 2^n) s := by
-  induction n generalizing t with
+  cases n with
   | zero =>
-    refine along t ?_ ?_
-    · simp only [sqd_self, Rat.cast_zero, mul_zero, zero_div]
-      have mem i := (vert i).width_mem ha t 0
-      exact ⟨_, .refl v mem (fun i => (vert i).bun (mem i))⟩
-    · rintro m u j h hm ⟨_,r₁⟩
-      obtain ⟨_,r₂⟩ := move hv vert frame ha h
-      refine ⟨_, r₁.trans hv r₂ ?_⟩
-      intro i
-      rw [sqd_next a h hm]; push_cast; ring
-  | succ n ih =>
-    intro u
-    obtain ⟨m,h₁,h₂⟩ := sqd_mid a t u
-    obtain ⟨_,r₁⟩ := ih t m
-    obtain ⟨_,r₂⟩ := ih m u
+    let r := -(a j * (u j - t j)^2) / 4
+    have rt := frame.double_half ha mt r
+    have ru := frame.double_half ha mu r
+    rw [show r + a j * (t j - m j)^2 = 0 by unfold r m; ring] at rt
+    rw [show r + a j * (u j - m j)^2 = 0 by unfold r m; ring] at ru
+    apply via_rows hv vert rt ru
+    intro i
+    rw [(vert i).degree_half ha, (vert i).degree ha, (vert i).degree ha]
+    unfold r; push_cast; ring
+  | succ n =>
+    obtain ⟨_, r₁⟩ := move mt.symm n
+    obtain ⟨_, r₂⟩ := move mu n
     refine ⟨_, r₁.trans hv r₂ ?_⟩
     intro i
-    rw [h₁, h₂, pow_succ]
-    push_cast; ring
+    rw [pow_succ]
+    unfold m; push_cast; ring
+
+/-- Compose the coordinate moves, adding their pole bounds. -/
+lemma route (hd : 0 < d) (t : Fin d → ℚ) : ∀ u : Fin d → ℚ, ∃ C : I → ℝ, ∀ n : ℕ,
+    ∃ s, Route v F (width Y l a t 0) (width Y l a u 0) (fun i => C i / 2^n) s := by
+  refine along t ?_ ?_
+  · have h : Neighbor t t ⟨0, hd⟩ := fun _ _ => rfl
+    exact ⟨_, move hv vert frame ha h⟩
+  · rintro m u j h ⟨C, hr⟩
+    refine ⟨fun i => C i + volume a * c i * ((a j : ℝ) * ((u j : ℝ) - m j)^2) / 4, fun n => ?_⟩
+    obtain ⟨_, r₁⟩ := hr n
+    obtain ⟨_, r₂⟩ := move hv vert frame ha h n
+    exact ⟨_, r₁.trans hv r₂ (fun i => add_div ..)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Center

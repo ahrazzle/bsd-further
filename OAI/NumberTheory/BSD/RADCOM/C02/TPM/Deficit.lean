@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Limits
@@ -25,15 +26,13 @@ lemma lift_shared {I F : Type} [Field F] (e : K →+* F) :
 variable {v : Flavor K} {t : ℕ+} {σ₀ : Arch K}
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-def Quote.baseWidth (q : Quote (Grove E) v t) (s : Finset E) :=
-  (q.price.pull Grove.base).width s
+def Quote.baseWidth (q : Quote (Grove E) v t) (s : Finset E) := (q.price.pull Grove.base).width s
 
 namespace Sky
 
 variable (A : Sky (Grove E) σ₀)
 
-def morning (s : Finset E) :=
-  (A.frost.ice.pull Grove.base).width s
+def morning (s : Finset E) := (A.frost.ice.pull Grove.base).width s
 
 lemma baseWidth_cold (ω) (s : Finset E) :
     ((A.law .cold t).q ω).baseWidth s = A.morning s := by

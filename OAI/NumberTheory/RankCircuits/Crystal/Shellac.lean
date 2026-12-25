@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Grid.Adelic
 public import OAI.NumberTheory.RankCircuits.Crystal.Enamel
 public import OAI.NumberTheory.RankCircuits.Crystal.Thin
-import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -80,7 +79,6 @@ variable {u : Roving E}
 theorem sleek_lift (hp : TestPrime E p) (h : Poised p u)
     (thin : ∀ i : Iris E, i.p = p → Sleek (u i)) :
     ∃ A, Encloses p u A ∧ Seal p u A 1 := by
-  have := placeAPI
   have plog : p.log ≤ hlog (master E) := by
     standardize with hp
     exact Real.log_le_log (by exact_mod_cast p.prop.pos) (by exact_mod_cast hp.2)
@@ -93,7 +91,7 @@ theorem sleek_lift (hp : TestPrime E p) (h : Poised p u)
   standardize with h thin cost pos depth one hN
   rw [hN] at cost one ⊢
   obtain ⟨A,full,clear,units,close,near⟩ := @stitch _ _ _ _ (Fintype.ofFinite _)
-    _ _ N _ depth (fun v => u (Focus.here v)) (fun v w g => congrArg u (Focus.here_eq g))
+    _ N _ depth (fun v => u (Focus.here v)) (fun v w g => congrArg u (Focus.here_eq g))
     (fun v => by
       obtain ⟨f,g,k⟩ := h (Focus.here v) rfl
       exact ⟨f, fun x y => by rw [←focusEmb_norm]; exact g x y,

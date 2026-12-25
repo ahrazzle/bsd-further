@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Compile
 
@@ -18,9 +19,8 @@ open Dusk
 open Fan Stamp
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
-variable {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes}
-         {c : Camp F M A}
-         {τ : Type} {D : Decor τ}
+variable
+  {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes} {c : Camp F M A} {τ : Type} {D : Decor τ}
 
 open Layout Session
 variable {L : Layout τ}
@@ -28,8 +28,7 @@ variable {L : Layout τ}
 /-- Tag and layout letter. -/
 abbrev Label (D : Decor τ) (L : Layout τ) := D.Let L × Hom L L
 
-def route (D : Decor τ) (L : Layout τ) (w : Label D L) : D.Let L :=
-  (w.2.relabel D.alpha).symm w.1
+def route (D : Decor τ) (L : Layout τ) (w : Label D L) : D.Let L := (w.2.relabel D.alpha).symm w.1
 
 section Records
 
@@ -38,9 +37,8 @@ variable (R : Trial M) (c : Camp F M A) (D : Decor τ) (L : Layout τ) (a : ℝ)
 /-- Record ordinary-letter legs and permutation tag. -/
 def records : Play c (Label D L) :=
   (∑ i : L.idx, Play.tell c R.scale (R.post (D.site (L.tag i)))
-    (fun w => w.1 i)) +
-  (Play.tell c R.scale (R.post 0) Prod.snd +
-   Play.tell c R.scale (R.post (D.spot a)) Prod.snd)
+    (fun w => w.1 i))
+    + (Play.tell c R.scale (R.post 0) Prod.snd + Play.tell c R.scale (R.post (D.spot a)) Prod.snd)
 
 variable {c}
 
@@ -61,7 +59,8 @@ abbrev recLoc :=
 variable (v : Tape.Local F A)
 
 abbrev recDev : Device c.deck.S.Site (Label D L → K v) :=
-  Aero.baseDev (recLoc R c D L a l) (fun h z => @ite _ ((z.1,z.2,z.2) = h) (Classical.propDecidable _) 1 0)
+  Aero.baseDev (recLoc R c D L a l)
+    (fun h z => @ite _ ((z.1, z.2, z.2) = h) (Classical.propDecidable _) 1 0)
 
 lemma tell_get {α β : Type} (x : Plane) (f : α → β) :
     Play.get l v (Play.tell c R.scale (R.post x) f) = stamp _ _ (R.site c l x) f := rfl
@@ -97,7 +96,7 @@ abbrev marked (x : ℕ+ → D.Air Plane (K v) L) (t : ℕ+) : Flight Plane (K v)
 
 /-- Reindex past the record of letters. -/
 def shift (X Y Z : Type) : X × (Y × Z) ≃ Y × (X × Z) :=
-  ⟨fun m => (m.2.1,m.1,m.2.2), fun m => (m.2.1,m.1,m.2.2), fun _ => rfl, fun _ => rfl⟩
+  ⟨fun m => (m.2.1, m.1, m.2.2), fun m => (m.2.1, m.1, m.2.2), fun _ => rfl, fun _ => rfl⟩
 
 lemma cost_marked (x : ℕ+ → D.Air Plane (K v) L) (b : ℕ+ → ℝ)
     (d : Day c.deck.S v.val.1) :
@@ -129,9 +128,8 @@ variable {l v} {P : Type}
 
 /-- Mark, open, subtract rent. -/
 def close (x : Play c (D.Let L × P)) : Play c (Label D L × P) :=
-  Play.pull (Prod.map (route D L) id) x +
-    Play.pull Prod.fst (records R c D L a) +
-    Play.bonus c R.scale (R.nominal * -rent a L)
+  Play.pull (Prod.map (route D L) id) x + Play.pull Prod.fst (records R c D L a)
+    + Play.bonus c R.scale (R.nominal * - rent a L)
 
 lemma close_get (x : Play c (D.Let L × P)) :
     Play.get l v (close R a x) =
@@ -166,13 +164,12 @@ lemma response_eq (xs : List (Ticket D (K v) Coord)) (p : Session c v) :
   ring
 
 /-- Valid price limit on one inner sample, assigned value z. -/
-structure Settles (xs : List (Ticket D (K v) Coord)) (i n : ℕ) (d : c.Sample v)
-    (z : ℝ) : Prop where
+structure Settles (xs : List (Ticket D (K v) Coord)) (i n : ℕ) (d : c.Sample v) (z : ℝ) : Prop where
   live : ∀ᶠ p in (both d).toFilter, livePrice a xs i n p ≠ ⊥
   tendsto : Tendsto (response a xs i n) (both d).toFilter (𝓝 z)
 
-variable {R a} [Finite P]
-  {xs : List (Ticket D (K v) Coord)} {x : Ledger c.deck.S v.val.1 (D.Let L × P)}
+variable
+  {R a} [Finite P] {xs : List (Ticket D (K v) Coord)} {x : Ledger c.deck.S v.val.1 (D.Let L × P)}
 
 namespace Tapeout
 

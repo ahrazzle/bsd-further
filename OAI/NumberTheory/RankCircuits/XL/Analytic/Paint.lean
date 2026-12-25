@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Width
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Shape
+import Mathlib.RingTheory.Valuation.ExtendToLocalization
 
 /-!
 # The weak ring in X
@@ -277,7 +279,7 @@ lemma lift_map {L : Type*} [Field L]
     IsFractionRing.lift_algebraMap (K := X) hg x⟩
 
 /-- Extend absolute values constructed on the weak ring (using the
-unbundled predicate). -/
+unbundled predicate): a valuation extends to the fraction field. -/
 lemma extend_abs (v : X → ℝ)
     (zero : v 0 = 0)
     (one : v 1 = 1)
@@ -285,52 +287,27 @@ lemma extend_abs (v : X → ℝ)
     (mul : ∀ x y, Light x → Light y → v (x*y) = v x * v y)
     (add : ∀ x y, Light x → Light y → v (x+y) ≤ max (v x) (v y)) :
     ∃ w : AbsoluteValue X ℝ, IsNonarchimedean w ∧ ∀ x, Light x → w x = v x := by
-  have ex (x : X) : ∃ r, ∀ a b, Light a → Light b → b ≠ 0 → a/b = x →
-      r = v a / v b := by
-    obtain ⟨c, d, hc, hd, dn, rfl⟩ := light_surj x
-    refine ⟨v c / v d, fun a b ha hb bn h =>
-      (div_eq_div_iff (pos _ hd dn).ne' (pos _ hb bn).ne').mpr ?_⟩
-    rw [← mul c b hc hb, ← mul a d ha hd, (div_eq_div_iff dn bn).mp h.symm]
-  choose w hw using ex
-  have frac {a b} (ha : Light a) (hb : Light b) (bn : b ≠ 0) :
-      w (a/b) = v a / v b := hw _ _ _ ha hb bn rfl
-  have base x (h : Light x) : w x = v x := by
-    simpa only [one, div_one] using frac h .one one_ne_zero
-  have z := (base 0 .zero).trans zero
-  have wp (x : X) (h : x ≠ 0) : 0 < w x := by
-    obtain ⟨a, b, ha, hb, bn, rfl⟩ := light_surj x
-    have an : a ≠ 0 := by rintro rfl; exact h (zero_div _)
-    rw [frac ha hb bn]
-    exact div_pos (pos a ha an) (pos b hb bn)
-  have nn x : 0 ≤ w x := by
-    by_cases h : x = 0
-    · rw [h, z]
-    exact (wp x h).le
-  have na : IsNonarchimedean w := by
-    intro x y
-    obtain ⟨a, b, ha, hb, bn, rfl⟩ := light_surj x
-    obtain ⟨c, d, hc, hd, dn, rfl⟩ := light_surj y
-    rw [← mul_div_mul_right a b dn, ← mul_div_mul_left c d bn, ← add_div]
-    have hf {r} (hr : Light r) := frac hr (hb.mul hd) (mul_ne_zero bn dn)
-    have hp := (pos _ (hb.mul hd) (mul_ne_zero bn dn)).le
-    rw [hf ((ha.mul hd).add (hb.mul hc)), hf (ha.mul hd), hf (hb.mul hc),
-      max_div_div_right hp]
-    exact div_le_div_of_nonneg_right (add _ _ (ha.mul hd) (hb.mul hc)) hp
-  refine ⟨{
-    toFun := w
-    map_mul' := ?_
-    nonneg' := nn
-    eq_zero' := fun x =>
-      ⟨fun e => by_contra (fun h => (wp x h).ne' e), fun e => e.symm ▸ z⟩
-    add_le' := fun x y => (na x y).trans (max_le
-      (le_add_of_nonneg_right (nn y)) (le_add_of_nonneg_left (nn x)))
-  }, na, base⟩
-  intro x y
-  obtain ⟨a, b, ha, hb, bn, rfl⟩ := light_surj x
-  obtain ⟨c, d, hc, hd, dn, rfl⟩ := light_surj y
-  rw [div_mul_div_comm, frac (ha.mul hc) (hb.mul hd) (mul_ne_zero bn dn),
-    mul a c ha hc, mul b d hb hd, frac ha hb bn, frac hc hd dn,
-    div_mul_div_comm]
+  have := fractionRing
+  have nn (x : lightAlg) : 0 ≤ v x := by
+    by_cases h : (x : X) = 0
+    exacts [(h ▸ zero).ge, (pos x x.2 h).le]
+  let u : Valuation lightAlg NNReal := {
+    toFun x := ⟨v x, nn x⟩
+    map_zero' := NNReal.eq zero
+    map_one' := NNReal.eq one
+    map_mul' x y := NNReal.eq (mul x y x.2 y.2)
+    map_add_le_max' x y := add x y x.2 y.2 }
+  have hu : nonZeroDivisors lightAlg ≤ u.supp.primeCompl := fun x hx h =>
+    (pos x x.2 (by simpa using nonZeroDivisors.ne_zero hx)).ne' (congrArg NNReal.toReal h)
+  let w := u.extendToLocalization hu X
+  have na : IsNonarchimedean fun x => (w x : ℝ) := fun x y => w.map_add x y
+  exact ⟨{
+    toFun x := w x
+    map_mul' x y := by simp
+    nonneg' x := (w x).2
+    eq_zero' x := by simp
+    add_le' x y := (na x y).trans (max_le_add_of_nonneg (w x).2 (w y).2) }, na,
+    fun x h => congrArg NNReal.toReal (u.extendToLocalization_apply_map_apply hu X ⟨x, h⟩)⟩
 
 end FieldChart
 end OAI.NumberTheory.RankCircuits.XL.Analytic

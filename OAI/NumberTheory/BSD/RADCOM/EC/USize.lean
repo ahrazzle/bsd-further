@@ -20,15 +20,13 @@ open Filter Topology
 
 def usize (w : ℝ) (D : ℕ) : ℕ := 8 * ⌊w * D ^ 2 / 8⌋₊
 
-theorem usize_even (w : ℝ) (D : ℕ) : Even (usize w D) :=
-  (show Even 8 from ⟨4, rfl⟩).mul_right _
+theorem usize_even (w : ℝ) (D : ℕ) : Even (usize w D) := (show Even 8 from ⟨4, rfl⟩).mul_right _
 
 variable {w : ℝ}
 
 theorem usize_of_nonpos (hw : w ≤ 0) (D : ℕ) : usize w D = 0 := by
   have : w * D ^ 2 / 8 ≤ 0 :=
-    div_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonpos_of_nonneg hw (sq_nonneg _)) (by norm_num)
+    div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hw (sq_nonneg _)) (by norm_num)
   rw [usize, Nat.floor_of_nonpos this, mul_zero]
 
 theorem usize_le (hw : 0 ≤ w) (D : ℕ) : (usize w D : ℝ) ≤ w * D ^ 2 := by
@@ -43,9 +41,9 @@ private theorem tendsto_sq : Tendsto (fun D : ℕ => (D : ℝ) ^ 2) divFilter at
   ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop).mono_left
     divFilter.le_atTop
 
-theorem tendsto_usize (w : ℝ) :
-    Tendsto (fun D => (usize w D : ℝ) / D ^ 2) divFilter (𝓝 (max w 0)) := by
-  rcases le_total w 0 with h|h
+theorem tendsto_usize (w : ℝ)
+    : Tendsto (fun D => (usize w D : ℝ) / D ^ 2) divFilter (𝓝 (max w 0)) := by
+  rcases le_total w 0 with h | h
   · simp only [max_eq_right h, usize_of_nonpos h, Nat.cast_zero, zero_div]
     exact tendsto_const_nhds
   rw [max_eq_left h]
@@ -60,8 +58,8 @@ theorem tendsto_usize (w : ℝ) :
     exact (div_le_iff₀ (by positivity : 0 < (D : ℝ) ^ 2)).2 (usize_le h D)
 
 /-- For nonnegative rational width, eventually exact. -/
-theorem eventually_usize (hw : 0 ≤ w) (h : ∃ q : ℚ, (q : ℝ) = w) :
-    ∀ᶠ D in divFilter, (usize w D : ℝ) = w * D ^ 2 := by
+theorem eventually_usize (hw : 0 ≤ w) (h : ∃ q : ℚ, (q : ℝ) = w)
+    : ∀ᶠ D in divFilter, (usize w D : ℝ) = w * D ^ 2 := by
   obtain ⟨q, rfl⟩ := h
   have hden : (q : ℝ) * q.den = q.num.toNat := by
     have hnum : (q.num : ℝ) = q.num.toNat := by

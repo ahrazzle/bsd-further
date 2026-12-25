@@ -13,8 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Chart OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory
 
-variable {C : Sheet} [C.Length] [C.Complete] {W : C.Ob}
-  {d : Chart W.columnShell ℝ}
+variable {C : Sheet} [C.Length] [C.Complete] {W : C.Ob} {d : Chart W.columnShell ℝ}
 
 private lemma pair_to_rows (A : W.Col) [Fintype A.I]
     (x : A.total.Lat) (y : A.I → W.Lat)
@@ -35,14 +34,15 @@ private lemma pair_to_rows (A : W.Col) [Fintype A.I]
   · exact hl.ge
   · simp
 
-/-- A regular column cut is dominated (for degree, and pairing with repeated
-flags) by an assembly of row cuts. -/
-private theorem exists_rows (hc : d.Columns) (hd : d.Law)
-    (A : W.Col) [Fintype A.I]
-    {x : A.total.Lat} (hx : (d.lat A).Reg x) :
-    ∃ y : A.I → W.Lat, (∀ i, d.single.Reg (y i)) ∧
-      len x = ∑ i, len (y i) ∧ (d.lat A).deg x ≤ ∑ i, d.single.deg (y i) ∧
-      ∀ P, pair (pushF A.rep P) (indic x) ≤ ∑ i, pair P (indic (y i)) := by
+/--
+A regular column cut is dominated (for degree, and pairing with repeated
+flags) by an assembly of row cuts.
+-/
+private theorem exists_rows
+    (hc : d.Columns) (hd : d.Law) (A : W.Col) [Fintype A.I] {x : A.total.Lat} (hx : (d.lat A).Reg x)
+    : ∃ y : A.I → W.Lat,
+      (∀ i, d.single.Reg (y i)) ∧ len x = ∑ i, len (y i) ∧ (d.lat A).deg x ≤ ∑ i, d.single.deg (y i)
+        ∧ ∀ P, pair (pushF A.rep P) (indic x) ≤ ∑ i, pair P (indic (y i)) := by
   let U := fun i => (A.stack.pr i).map (A.stack.echelon x)
   have le (i) : U i ≤ (A.stack.part i).full := by
     rw [← (A.stack.pr_on i).tgt]
@@ -54,14 +54,13 @@ private theorem exists_rows (hc : d.Columns) (hd : d.Law)
   have hl : len x = ∑ i, len (y i) := by
     change len x.val = ∑ i, len (U i)
     rw [← A.stack.len_box le, e, A.stack.len_echelon x.2]
-  refine ⟨y,r,hl, ?_,pair_to_rows A x y hl ?_⟩
+  refine ⟨y, r, hl, ?_, pair_to_rows A x y hl ?_⟩
   · refine (hs.le_echelon hd hx).trans ?_
     rw [← e, hs.deg_box hd r]
     exact le_rfl
   · intro z
     change len ((A.rep z).val ⊓ x.val) ≤ ∑ i, len (z.val ⊓ U i)
-    have ez : A.stack.echelon (A.rep z).val = (A.rep z).val :=
-      (A.stack.split_box _).echelon_eq
+    have ez : A.stack.echelon (A.rep z).val = (A.rep z).val := (A.stack.split_box _).echelon_eq
     have hg := A.stack.gap_echelon (A.rep z).2 x
     rw [ez, gap, gap, sub_le_sub_iff_left] at hg
     rw [← A.stack.len_box (fun i => inf_le_right.trans (le i)), A.stack.box_inf, e]
@@ -69,16 +68,17 @@ private theorem exists_rows (hc : d.Columns) (hd : d.Law)
 
 open Deg
 
-private theorem rep_transfer (hc : d.Columns) (hd : d.Law)
-    (A : W.Col) [Nonempty A.I] :
-    d.single.Transfer ((d.lat A).restrict (· ∈ range A.rep)) (Nat.card A.I) A.rep where
+private theorem rep_transfer (hc : d.Columns) (hd : d.Law) (A : W.Col) [Nonempty A.I]
+    : d.single.Transfer ((d.lat A).restrict (· ∈ range A.rep)) (Nat.card A.I) A.rep where
   toEmbed := A.embed_rep
   pos := by exact_mod_cast Nat.card_pos
   iff x := by
-    have h := (hc.stable A).reg_box_iff hd (U := fun _ => x.val)
-      (fun i => by rw [A.part]; exact x.2)
-    exact ⟨fun hx => (h.mp hx.1) (Classical.ofNonempty),
-      fun hx => ⟨h.mpr fun _ => hx, mem_range_self _⟩⟩
+    have h :=
+      (hc.stable A).reg_box_iff hd (U := fun _ => x.val) (fun i => by rw [A.part]; exact x.2)
+    exact ⟨
+      fun hx => (h.mp hx.1) (Classical.ofNonempty),
+      fun hx => ⟨h.mpr fun _ => hx, mem_range_self _⟩
+    ⟩
   deg {x} hx := by
     let := Fintype.ofFinite A.I
     refine ((hc.stable A).deg_box hd (U := fun _ => x.val) (fun _ => hx)).trans ?_
@@ -87,13 +87,13 @@ private theorem rep_transfer (hc : d.Columns) (hd : d.Law)
   range hx := hx.2
 
 public theorem Chart.Columns.opt_repeat_charges
-    {ι : Type*} [Fintype ι] (hc : d.Columns) (hd : d.Law)
+    {ι : Type*} [Fintype ι]
+    (hc : d.Columns) (hd : d.Law)
     (A : W.Col) [Nonempty A.I]
-    (f : ι → F W.Lat) {a : ι → ℝ} (ha : 0 ≤ a)
-    (hr : (d.single.charges f a).EFin)
-    (hs : ((d.lat A).charges (pushF A.rep ∘ f) a).EFin) :
-    ((d.lat A).charges (pushF A.rep ∘ f) a).opt =
-      pushF A.rep (d.single.charges f a).opt := by
+    (f : ι → F W.Lat)
+    {a : ι → ℝ} (ha : 0 ≤ a) (hr : (d.single.charges f a).EFin)
+    (hs : ((d.lat A).charges (pushF A.rep ∘ f) a).EFin)
+    : ((d.lat A).charges (pushF A.rep ∘ f) a).opt = pushF A.rep (d.single.charges f a).opt := by
   let := Fintype.ofFinite A.I
   let D := d.single.charges f a
   let E := (d.lat A).charges (pushF A.rep ∘ f) a
@@ -106,7 +106,7 @@ public theorem Chart.Columns.opt_repeat_charges
   have hcall (t) : E.H t ≤ K.H t := by
     rw [ht.H]
     refine hs.feasible.H_le_iff.mpr fun x hx => ?_
-    obtain ⟨y,r,l,b,p⟩ := exists_rows hc hd A (x := x) hx
+    obtain ⟨y, r, l, b, p⟩ := exists_rows hc hd A (x := x) hx
     calc
       _ ≤ ∑ i, D.score t (y i) := by
         rw [score, l, Finset.mul_sum]

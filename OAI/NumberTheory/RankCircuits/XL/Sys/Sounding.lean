@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Navigate
@@ -15,7 +16,9 @@ open Patch Iw
 
 namespace Bay
 
-variable {p : Primes} [Chebot] [Cofree] [Current] [TyphoonLaw] (b : Bay p)
+variable
+  {p : Primes} [Chebot] [Current] [TyphoonLaw]
+  (b : Bay p)
   {S R Q : Finset Primes} {n : ℕ} {L : Level}
 
 lemma layer (s : Shore p S R L) (dq : Disjoint Q S) (d : Dry b n Q)

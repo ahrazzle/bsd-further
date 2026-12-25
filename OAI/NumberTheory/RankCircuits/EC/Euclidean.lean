@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Quadratic
 public import Mathlib.Algebra.Category.Grp.Injective
@@ -34,7 +35,7 @@ lemma expand (x : Steps r) : ∑ i, x i • step i = x := by
 def combine (b : Fin r → G) : Steps r →+ G where
   toFun x := ∑ i, x i • b i
   map_zero' := by simp
-  map_add' x y := by simp [add_smul,Finset.sum_add_distrib]
+  map_add' x y := by simp [add_smul, Finset.sum_add_distrib]
 
 @[simp] lemma combine_step (b : Fin r → G) (i) : combine b (step i) = b i := by
   simp [combine,step,Pi.single_apply]
@@ -59,12 +60,12 @@ lemma induction {motive : Steps r → Prop}
   rw [← expand x]
   exact S.sum_mem (fun i _ => S.zsmul_mem (basis i) _)
 
-def tail : Steps (r+1) →+ Steps r where
+def tail : Steps (r + 1) →+ Steps r where
   toFun x i := x i.succ
   map_zero' := rfl
   map_add' _ _ := rfl
 
-def push : Steps r →+ Steps (r+1) where
+def push : Steps r →+ Steps (r + 1) where
   toFun x := Fin.cons 0 x
   map_zero' := by funext i; cases i using Fin.cases <;> simp
   map_add' _ _ := by funext i; cases i using Fin.cases <;> simp

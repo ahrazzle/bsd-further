@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Uniformizer
@@ -25,7 +26,6 @@ structure Marker (v : FinEmb K p) where
   radius : ‖W.ghost 0 c - v t‖ = padRadius K p
   mass : ‖∏ σ : Gal(K/ℚ), (W.ghost 0 c - v (σ t))‖ = ‖(p.val : Cp p)‖
 
-
 private lemma contract (y : Cp p) (hy : ‖y‖ ≤ 1) (r : ℝ)
     (hp : ‖(p.val : Cp p)‖ ≤ r) (hr : r ≤ 1)
     (x : Cp p) (hx : dist x y ≤ r)
@@ -48,7 +48,6 @@ private lemma contract (y : Cp p) (hy : ‖y‖ ≤ 1) (r : ℝ)
     apply (mul_le_of_le_one_right (by positivity) z.prop).trans
     apply (mul_le_of_le_one_right (by positivity) hy).trans
     gcongr
-
 
 private lemma fixed (f : ℕ) (hf : 0 < f) (a : Cp p) (ha : ‖a‖ ≤ 1) (r : ℝ)
     (hp : ‖(p.val : Cp p)‖ ≤ r) (hr : r < 1)
@@ -73,7 +72,6 @@ private lemma fixed (f : ℕ) (hf : 0 < f) (a : Cp p) (ha : ‖a‖ ≤ 1) (r : 
     (show a ∈ S from Metric.mem_closedBall_self h0) (edist_ne_top _ _)
   exact ⟨z,hz,he⟩
 
-
 lemma periodic_lift (f : ℕ) (hf : 0 < f) (z : Cp p) (hz : ‖z‖ ≤ 1)
     (h : z ^ p.val ^ f = z) :
     ∃ c : Ainf p, W.phi f c = c ∧ W.ghost 0 c = z := by
@@ -92,7 +90,6 @@ lemma periodic_lift (f : ℕ) (hf : 0 < f) (z : Cp p) (hz : ‖z‖ ≤ 1)
   obtain ⟨c,-,hc⟩ := W.Teich_exists_of_seq a hd (h0 ▸ hz)
   refine ⟨c,W.ext fun i => ?_,by rwa [W.ghost_eq,hc]⟩
   rw [W.ghost_phi]; simp [W.ghost_eq,hc,a]
-
 
 variable [IsGalois ℚ K]
 open Filter Topology
@@ -166,7 +163,6 @@ private lemma separator (v : FinEmb K p) :
   · rw [dist_eq_norm]
     exact (mem_padInertia ..).mp h _ (finEmb_norm_le_one _ _)
 
-
 private lemma dist_pow (v : FinEmb K p) (a : 𝓞 K) : dist (v a ^ p.val ^ f) (v a) ≤ r := by
   let k := 𝓞 K ⧸ padCenter v
   let : Field k := Ideal.Quotient.field _
@@ -185,23 +181,21 @@ theorem marker_exists (v : FinEmb K p) : Nonempty (Marker v) := by
   have h0 : 0 < r := padRadius_pos
   have hr : r < 1 := padRadius_lt
   have hp : ‖(p.val : Cp p)‖ ≤ r :=
-    padRadius_pow (K:=K) (p:=p) ▸ pow_le_of_le_one h0.le hr.le padE_pos.ne'
-  obtain ⟨a,ha⟩ := separator v
-  obtain ⟨z,hz,hf⟩ := fixed f padF_pos _ (finEmb_norm_le_one _ _) r hp hr (dist_pow v a)
+    padRadius_pow (K := K) (p := p) ▸ pow_le_of_le_one h0.le hr.le padE_pos.ne'
+  obtain ⟨a, ha⟩ := separator v
+  obtain ⟨z, hz, hf⟩ := fixed f padF_pos _ (finEmb_norm_le_one _ _) r hp hr (dist_pow v a)
   have hz1 : ‖z‖ ≤ 1 := by
     rw [← dist_zero_right]
-    exact (dist_triangle_max z (v a) _).trans (max_le (hz.trans hr.le)
-      (by rw [dist_zero_right]; exact finEmb_norm_le_one _ _))
+    exact (dist_triangle_max z (v a) _).trans
+      (max_le (hz.trans hr.le) (by rw [dist_zero_right]; exact finEmb_norm_le_one _ _))
 
-
-  obtain ⟨c,hc,hcz⟩ := periodic_lift f padF_pos z hz1 hf
-  obtain ⟨ϖ,hϖ⟩ := exists_uniform_all K p
-  obtain ⟨t,ht,hb⟩ := primitive_approx (a ^ p.val ^ f + ϖ) p r h0
+  obtain ⟨c, hc, hcz⟩ := periodic_lift f padF_pos z hz1 hf
+  obtain ⟨ϖ, hϖ⟩ := exists_uniform_all K p
+  obtain ⟨t, ht, hb⟩ := primitive_approx (a ^ p.val ^ f + ϖ) p r h0
   have ht' (w : FinEmb K p) : dist (w t) (w a ^ p.val ^ f) = r := by
     apply snap (hb w)
     simpa [dist_eq_norm] using hϖ w
-  have fact (σ : G) :
-      dist z (v (σ t)) = if σ ∈ padInertia v then r else 1 := by
+  have fact (σ : G) : dist z (v (σ t)) = if σ ∈ padInertia v then r else 1 := by
     let w := padTwist v σ
     change dist z (w t) = _
     split
@@ -217,7 +211,6 @@ theorem marker_exists (v : FinEmb K p) : Nonempty (Marker v) := by
       apply snap (e.trans_lt ?_) (dist_comm (w t) _ ▸ ht' w)
       exact mul_lt_of_lt_one_right h0 (d'.trans_lt hr)
 
-
     next h =>
       apply snap (hz.trans_lt hr)
       rw [dist_comm]
@@ -226,13 +219,13 @@ theorem marker_exists (v : FinEmb K p) : Nonempty (Marker v) := by
       refine le_antisymm ((dist_triangle_max _ 0 _).trans ?_) (not_lt.mp (mt (ha σ).mp h))
       simp only [dist_zero_left, dist_zero_right]
       exact max_le (finEmb_norm_le_one _ _) (finEmb_norm_le_one _ _)
-  refine ⟨t,c,ht,hc,?_,?_⟩
-  · rw [hcz,← dist_eq_norm]
+  refine ⟨t, c, ht, hc, ?_, ?_⟩
+  · rw [hcz, ← dist_eq_norm]
     simpa using fact 1
-  · rw [hcz,norm_prod]
-    simp only [← dist_eq_norm,fact]
-    rw [Finset.prod_ite,Finset.prod_const, Finset.prod_const_one, mul_one,
-      ← Fintype.card_subtype, ← Nat.card_eq_fintype_card, card_padInertia]
+  · rw [hcz, norm_prod]
+    simp only [← dist_eq_norm, fact]
+    rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one, ← Fintype.card_subtype,
+      ← Nat.card_eq_fintype_card, card_padInertia]
     exact padRadius_pow
 
 end OAI.NumberTheory.RankCircuits.Spindle

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Defs
@@ -10,15 +11,12 @@ public import Mathlib.Probability.Distributions.Gaussian.Fernique
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace OAI.NumberTheory.RankCircuits.Momentum
 open MeasureTheory ProbabilityTheory Set Real Filter
 open scoped ENNReal RealInnerProductSpace Topology
 
 /-- Radial mixing law for Λ. -/
-def homogeneousLaw : Measure ℝ :=
-  (volume.restrict (Ioi 0)).map scaleInv
+def homogeneousLaw : Measure ℝ := (volume.restrict (Ioi 0)).map scaleInv
 
 @[fun_prop] lemma measurable_scaleInv : Measurable scaleInv := by
   unfold scaleInv
@@ -100,8 +98,9 @@ lemma map_homogeneousLaw {a : ℝ} (ha : 0 < a) :
     unfold scaleInv
     field_simp
 
-variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 lemma blend_map (μ : Measure ℝ) [SFinite μ] {f : ℝ → ℝ} (hf : Measurable f) :
     blend E (μ.map f) =

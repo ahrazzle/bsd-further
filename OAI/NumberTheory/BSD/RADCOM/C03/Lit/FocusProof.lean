@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Here
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -115,7 +114,7 @@ private lemma exists_correct : ∃ v, Correct ω v := by
   have bot : ¬P ⊥ := by
     rintro ⟨A,a,p,e⟩
     rw [W.project_bot a] at e
-    have z : A.full = ⊥ := by chase
+    have z : A.full = ⊥ := by simpa using congrArg Arr.im e.symm
     rw [LocLen.obj, z, ω.len.zero] at p
     exact lt_irrefl _ p
   have conj : ∀ S T, P S → P T → P (S ⊓ T) := by
@@ -133,7 +132,13 @@ private lemma exists_correct : ∃ v, Correct ω v := by
     rw [ω.len.obj_sub ((ω.local_full a).of_le u) u]
     exact p
   · have e := W.project_natural S (a.sub U) a (A.incl_on U)
-    chase only [e, W.project_idem a S, W.project_on S A, W.project_on S (A.sub U)]
+    apply (A.mono_incl U).cancel (by wt) (by wt)
+    rw [← e, Arr.comp_id (by wt)]
+    apply Arr.ext (by wt) (by wt)
+    intro x
+    obtain ⟨y, _, hy⟩ := Arr.mem_im.mp (A.incl_apply_mem U x)
+    rw [Arr.comp_apply, ← hy]
+    exact Arr.congr_apply (W.project_idem a S) y
 
 private lemma correct_iff_tape {v} (h : Correct ω v) (S : Zone r) :
     v ∈ S ↔ 0 < ω.len (W.project S ((W.place r).tape 1)).im := by
@@ -177,16 +182,6 @@ lemma len_part_of_mem (a : (W.place r).Local A) (h : ω.focus ∈ S)
     ω.len (W.part S A U) = ω.len U := by
   rw [← ω.len_part_add_compl S a u, ω.len_part_of_notMem a (S := Sᶜ) (by simpa), add_zero]
 
-/-! ## Zone probabilities and integrals -/
-
-open MeasureTheory
-
-variable (W)
-
 end Coh.Place.Ev
 
-namespace Coh.Map
-variable [EvalTheory] {W V : Coh} [W.Zonal] [V.Zonal] (F : W.Map V) [F.Zonal]
-
-end Coh.Map
 end OAI.NumberTheory.BSD.RADCOM

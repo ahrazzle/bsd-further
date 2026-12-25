@@ -17,14 +17,13 @@ open scoped Topology
 
 variable {X : Type*} [Flags X] {x y : X} {s t : ℝ}
 
-theorem cut_le_strictCut (x : X) (h : s < t) : cut x t ≤ strictCut x s :=
-  le_iSup₂_of_le t h le_rfl
+theorem cut_le_strictCut (x : X) (h : s < t) : cut x t ≤ strictCut x s := le_iSup₂_of_le t h le_rfl
 
 theorem strictCut_le_cut (x : X) (t : ℝ) : strictCut x t ≤ cut x t :=
   iSup₂_le fun _ h => antitone_cut x h.le
 
-theorem antitone_strictCut (x : X) : Antitone (strictCut x) :=
-  fun _ _ hst => iSup₂_le fun _ hu => cut_le_strictCut x (hst.trans_lt hu)
+theorem antitone_strictCut (x : X) : Antitone (strictCut x) := fun _ _ hst =>
+  iSup₂_le fun _ hu => cut_le_strictCut x (hst.trans_lt hu)
 
 theorem strictCut_mono (h : x ≤ y) (t : ℝ) : strictCut x t ≤ strictCut y t :=
   iSup₂_mono fun _ _ => cut_mono h _
@@ -34,14 +33,12 @@ theorem strictCut_iSup (x : X) (t : ℝ) : strictCut x t = ⨆ s > t, strictCut 
   obtain ⟨s, hs, hs'⟩ := exists_between hu
   exact le_iSup₂_of_le s hs (cut_le_strictCut x hs')
 
-theorem tendsto_cut_right (x : X) (t : ℝ) :
-    Tendsto (cut x) (𝓝[>] t) (𝓝 (strictCut x t)) := by
+theorem tendsto_cut_right (x : X) (t : ℝ) : Tendsto (cut x) (𝓝[>] t) (𝓝 (strictCut x t)) := by
   rw [← tendsto_comp_coe_Ioi_atBot]
   have := tendsto_atBot_iSup (f := fun s : Ioi t => cut x s) (fun _ _ h => antitone_cut x h)
   rwa [iSup_subtype] at this
 
-theorem tendsto_cut_left (x : X) (t : ℝ) :
-    Tendsto (cut x) (𝓝[<] t) (𝓝 (cut x t)) :=
+theorem tendsto_cut_left (x : X) (t : ℝ) : Tendsto (cut x) (𝓝[<] t) (𝓝 (cut x t)) :=
   (cut_left x t).mono Iio_subset_Iic_self
 
 theorem cut_eq_iInf_strictCut (x : X) (t : ℝ) : cut x t = ⨅ s < t, strictCut x s := by
@@ -50,27 +47,27 @@ theorem cut_eq_iInf_strictCut (x : X) (t : ℝ) : cut x t = ⨅ s < t, strictCut
   filter_upwards [self_mem_nhdsWithin] with s hs
   exact iInf₂_le_of_le s hs (strictCut_le_cut x s)
 
-theorem tendsto_strictCut_right (x : X) (t : ℝ) :
-    Tendsto (strictCut x) (𝓝[>] t) (𝓝 (strictCut x t)) := by
+theorem tendsto_strictCut_right (x : X) (t : ℝ)
+    : Tendsto (strictCut x) (𝓝[>] t) (𝓝 (strictCut x t)) := by
   rw [strictCut_iSup x t, ← tendsto_comp_coe_Ioi_atBot]
-  have := tendsto_atBot_iSup (f := fun s : Ioi t => strictCut x s)
-    (fun _ _ h => antitone_strictCut x h)
+  have :=
+    tendsto_atBot_iSup (f := fun s : Ioi t => strictCut x s) (fun _ _ h => antitone_strictCut x h)
   rwa [iSup_subtype] at this
 
-theorem tendsto_strictCut_left (x : X) (t : ℝ) :
-    Tendsto (strictCut x) (𝓝[<] t) (𝓝 (cut x t)) := by
+theorem tendsto_strictCut_left (x : X) (t : ℝ) : Tendsto (strictCut x) (𝓝[<] t) (𝓝 (cut x t)) := by
   rw [cut_eq_iInf_strictCut x t, ← tendsto_comp_coe_Iio_atTop]
-  have := tendsto_atTop_iInf (f := fun s : Iio t => strictCut x s)
-    (fun _ _ h => antitone_strictCut x h)
+  have :=
+    tendsto_atTop_iInf (f := fun s : Iio t => strictCut x s) (fun _ _ h => antitone_strictCut x h)
   rwa [iInf_subtype] at this
 
-theorem strictCut_eq_cut_iff_continuousAt :
-    strictCut x t = cut x t ↔ ContinuousAt (cut x) t := by
-  refine ⟨fun h => ?_, fun h =>
-    tendsto_nhds_unique (tendsto_cut_right x t) h.continuousWithinAt⟩
+theorem strictCut_eq_cut_iff_continuousAt : strictCut x t = cut x t ↔ ContinuousAt (cut x) t := by
+  refine ⟨fun h => ?_, fun h => tendsto_nhds_unique (tendsto_cut_right x t) h.continuousWithinAt⟩
   rw [continuousAt_iff_continuous_left_right]
-  exact ⟨cut_left x t, continuousWithinAt_Ioi_iff_Ici.mp
-    (show Tendsto (cut x) _ (𝓝 (cut x t)) from h ▸ tendsto_cut_right x t)⟩
+  exact ⟨
+    cut_left x t,
+    continuousWithinAt_Ioi_iff_Ici.mp (show Tendsto (cut x) _ (𝓝 (cut x t)) from
+      h ▸ tendsto_cut_right x t)
+  ⟩
 
 theorem le_iff_strictCut : x ≤ y ↔ ∀ t, strictCut x t ≤ strictCut y t := by
   refine ⟨strictCut_mono, fun h => le_iff_cut.mpr fun t => ?_⟩
@@ -78,28 +75,23 @@ theorem le_iff_strictCut : x ≤ y ↔ ∀ t, strictCut x t ≤ strictCut y t :=
   exact iInf₂_mono (fun s _ => h s)
 
 theorem strictCut_ext (h : ∀ t, strictCut x t = strictCut y t) : x = y :=
-  le_antisymm (le_iff_strictCut.mpr fun t => (h t).le)
-    (le_iff_strictCut.mpr fun t => (h t).ge)
+  le_antisymm (le_iff_strictCut.mpr fun t => (h t).le) (le_iff_strictCut.mpr fun t => (h t).ge)
 
 theorem strictCut_eq_bot : strictCut x t = ⊥ ↔ x ≤ anchor t := by
   rw [le_anchor_iff, strictCut, iSup_eq_bot]
   simp only [iSup_eq_bot]
 
-theorem strictCut_anchor (s t : ℝ) :
-    strictCut (anchor s : X) t = if t < s then ⊤ else ⊥ := by
+theorem strictCut_anchor (s t : ℝ) : strictCut (anchor s : X) t = if t < s then ⊤ else ⊥ := by
   split
   next h =>
     apply top_unique
     simpa [cut_anchor] using cut_le_strictCut (anchor s : X) h
-  next h =>
-    exact strictCut_eq_bot.mpr (monotone_shift 0 (le_of_not_gt h))
+  next h => exact strictCut_eq_bot.mpr (monotone_shift 0 (le_of_not_gt h))
 
-theorem strictCut_zero (t : ℝ) :
-    strictCut (0 : X) t = if t < 0 then ⊤ else ⊥ := by
+theorem strictCut_zero (t : ℝ) : strictCut (0 : X) t = if t < 0 then ⊤ else ⊥ := by
   rw [← anchor_zero (X := X), strictCut_anchor]
 
-theorem strictCut_shift (x : X) (s t : ℝ) :
-    strictCut (shift x s) t = strictCut x (t - s) := by
+theorem strictCut_shift (x : X) (s t : ℝ) : strictCut (shift x s) t = strictCut x (t - s) := by
   apply le_antisymm
   · refine iSup₂_le fun u hu => ?_
     rw [cut_shift]
@@ -108,8 +100,8 @@ theorem strictCut_shift (x : X) (s t : ℝ) :
     simpa only [cut_shift, add_sub_cancel_right] using
       cut_le_strictCut (shift x s) (sub_lt_iff_lt_add.mp hu)
 
-theorem strictCut_dil (hs : 0 < s) (x : X) (t : ℝ) :
-    strictCut (dil s x) t = strictCut x (t / s) := by
+theorem strictCut_dil (hs : 0 < s) (x : X) (t : ℝ)
+    : strictCut (dil s x) t = strictCut x (t / s) := by
   apply le_antisymm
   · refine iSup₂_le fun u hu => ?_
     rw [cut_dil hs]
@@ -120,14 +112,12 @@ theorem strictCut_dil (hs : 0 < s) (x : X) (t : ℝ) :
 
 variable [CutTheory X]
 
-theorem strictCut_sup (x y : X) (t : ℝ) :
-    strictCut (x ⊔ y) t = strictCut x t ⊔ strictCut y t :=
+theorem strictCut_sup (x y : X) (t : ℝ) : strictCut (x ⊔ y) t = strictCut x t ⊔ strictCut y t :=
   tendsto_nhds_unique (tendsto_cut_right _ t)
     (((tendsto_cut_right x t).sup_nhds (tendsto_cut_right y t)).congr
       (fun u => (cut_sup x y u).symm))
 
-theorem strictCut_inf (x y : X) (t : ℝ) :
-    strictCut (x ⊓ y) t = strictCut x t ⊓ strictCut y t :=
+theorem strictCut_inf (x y : X) (t : ℝ) : strictCut (x ⊓ y) t = strictCut x t ⊓ strictCut y t :=
   tendsto_nhds_unique (tendsto_cut_right _ t)
     (((tendsto_cut_right x t).inf_nhds (tendsto_cut_right y t)).congr
       (fun u => (cut_inf x y u).symm))
@@ -135,19 +125,17 @@ theorem strictCut_inf (x y : X) (t : ℝ) :
 variable {Y : Type*} [Flags Y]
 
 omit [CutTheory X] in
-theorem len_strictCut_eq_iff (x : X) (y : Y) :
-    (∀ t, len (strictCut x t) = len (strictCut y t)) ↔
-    ∀ t, len (cut x t) = len (cut y t) :=
-  ⟨fun h t => tendsto_nhds_unique ((tendsto_strictCut_left x t).len.congr h)
-      (tendsto_strictCut_left y t).len,
-   fun h t => tendsto_nhds_unique ((tendsto_cut_right x t).len.congr h)
-      (tendsto_cut_right y t).len⟩
+theorem len_strictCut_eq_iff (x : X) (y : Y)
+    : (∀ t, len (strictCut x t) = len (strictCut y t)) ↔ ∀ t, len (cut x t) = len (cut y t) := ⟨
+  fun h t =>
+    tendsto_nhds_unique ((tendsto_strictCut_left x t).len.congr h) (tendsto_strictCut_left y t).len,
+  fun h t => tendsto_nhds_unique ((tendsto_cut_right x t).len.congr h) (tendsto_cut_right y t).len
+⟩
 
 variable [CutTheory Y]
 
-theorem len_eq_of_strictCut {x : X} {y : Y}
-    (h : ∀ t, len (strictCut x t) = len (strictCut y t)) :
-    len x = len y := by
+theorem len_eq_of_strictCut {x : X} {y : Y} (h : ∀ t, len (strictCut x t) = len (strictCut y t))
+    : len x = len y := by
   replace h := (len_strictCut_eq_iff x y).mp h
   have ht : total (Obj X) = total (Obj Y) :=
     tendsto_nhds_unique ((tendsto_cut_bot x).len.congr h) (tendsto_cut_bot y).len
@@ -157,9 +145,8 @@ theorem len_eq_of_strictCut {x : X} {y : Y}
 open MeasureTheory
 variable [LawTheory X] [LawTheory Y]
 
-theorem len_strictCut_eq_iff_displ (x : X) (y : Y) :
-    (∀ t, len (strictCut x t) = len (strictCut y t)) ↔
-    displ 0 x = displ 0 y := by
+theorem len_strictCut_eq_iff_displ (x : X) (y : Y)
+    : (∀ t, len (strictCut x t) = len (strictCut y t)) ↔ displ 0 x = displ 0 y := by
   simp_rw [len_strictCut_eq_iff, ← tail_displ]
   constructor
   · intro h
@@ -168,9 +155,9 @@ theorem len_strictCut_eq_iff_displ (x : X) (y : Y) :
   · intro h t
     rw [h]
 
-theorem len_strictCut_eq_iff_gap [StrikeAPI] (x : X) (y : Y) :
-    (∀ t, len (strictCut x t) = len (strictCut y t)) ↔
-    ∀ t, gap x (anchor t) = gap y (anchor t) := by
+theorem len_strictCut_eq_iff_gap [StrikeAPI] (x : X) (y : Y)
+    : (∀ t, len (strictCut x t) = len (strictCut y t))
+      ↔ ∀ t, gap x (anchor t) = gap y (anchor t) := by
   rw [len_strictCut_eq_iff_displ]
   change _ ↔ ∀ t, call 0 x t = call 0 y t
   constructor

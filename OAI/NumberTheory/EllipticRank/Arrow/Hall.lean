@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Score
 public import OAI.NumberTheory.EllipticRank.FQ.Mill
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting.Performance
 open OAI.NumberTheory.RankCircuits NSA Growth
 open Gate Gems Arrow
-set_option synthInstance.maxSize 4096
 
 open HX Obj
 attribute [local implicit_reducible] Knobs.prod

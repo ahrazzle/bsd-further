@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.H.Raw
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -18,8 +17,8 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
 
 namespace Bundle
@@ -50,8 +49,7 @@ lemma Hmap_smul (ha : a ∈ V.hom W) (r : A) (x : V.H n) :
   Cech.cMap_smul ha r x
 
 /-- Linear action of bundle maps on cohomology. -/
-def Hhom (V : Bundle X m) (W : Bundle X p) (n : ℕ) :
-    V.hom W →ₗ[A] V.H n →ₗ[A] W.H n where
+def Hhom (V : Bundle X m) (W : Bundle X p) (n : ℕ) : V.hom W →ₗ[A] V.H n →ₗ[A] W.H n where
   toFun f := Hmap f.2 n
   map_add' f g := LinearMap.ext (Hmap_add f.2 g.2)
   map_smul' r f := LinearMap.ext (Hmap_smul f.2 r)
@@ -65,8 +63,7 @@ lemma Hmap_sum [Fintype ι] {f : ι → Matrix p m X.Fn}
   exact (map_sum ((Hhom V W n).flip x) g _).symm.trans (congrArg _ this)
 
 /-- Congruence of cohomology under literal equality of bundles. -/
-def Hcongr {V' : Bundle X m} (e : V = V') (n : ℕ) : V.H n ≃ₗ[A] V'.H n :=
-  e ▸ LinearEquiv.refl _ _
+def Hcongr {V' : Bundle X m} (e : V = V') (n : ℕ) : V.H n ≃ₗ[A] V'.H n := e ▸ LinearEquiv.refl _ _
 
 @[simp] lemma Hcongr_rfl : Hcongr (V := V) rfl n = LinearEquiv.refl _ _ := rfl
 
@@ -93,9 +90,18 @@ lemma Hmap_mul (ht : t ∈ (N-M).sects) (hs : s ∈ (M-L).sects) (x : L.H n) :
   rw [←Bundle.Hmap_mul, Bundle.Hmap_congr _
     (Bundle.mul_mem (bundle_hom ht) (bundle_hom hs)) (by ext; simp [Matrix.mul_apply])]
 
+lemma Hmap_add (hs : s ∈ (M-L).sects) (ht : t ∈ (M-L).sects) (x : L.H n) :
+    Hmap ((M-L).sects.add_mem hs ht) n x = Hmap hs n x + Hmap ht n x :=
+  Bundle.Hmap_add (bundle_hom hs) (bundle_hom ht) x
+
 lemma Hmap_smul (hs : s ∈ (M-L).sects) (r : A) (x : L.H n) :
     Hmap ((M-L).sects.smul_of_tower_mem r hs) n x = r • Hmap hs n x :=
   Bundle.Hmap_smul (bundle_hom hs) r x
+
+def Hhom (L M : Line X) (n : ℕ) : (M-L).sects →ₗ[A] L.H n →ₗ[A] M.H n where
+  toFun s := Hmap s.2 n
+  map_add' s t := LinearMap.ext (Hmap_add s.2 t.2)
+  map_smul' r s := LinearMap.ext (Hmap_smul s.2 r)
 
 lemma Hmap_toH0 (hs : s ∈ (M-L).sects) (t : L.sects) :
     Hmap hs 0 (L.toH0 t) = M.toH0 (Γmap hs t) := by
@@ -119,14 +125,17 @@ lemma Hmap_bijective (hs : s ∈ (M-L).sects) (hu : IsUnit s) (n : ℕ) :
   exact ⟨(Hmap_leftInverse hs ht hu.unit.inv_val n).injective,
     (Hmap_leftInverse ht hs hu.unit.val_inv n).surjective⟩
 
-def Hequiv (hs : s ∈ (M-L).sects) (u : IsUnit s) (n : ℕ) :
-    L.H n ≃ₗ[A] M.H n :=
+def Hequiv (hs : s ∈ (M - L).sects) (u : IsUnit s) (n : ℕ) : L.H n ≃ₗ[A] M.H n :=
   LinearEquiv.ofBijective _ (Hmap_bijective hs u n)
 
 lemma nonempty_H_equiv (h : L.pic = M.pic) (n : ℕ) :
     Nonempty (L.H n ≃ₗ[A] M.H n) := by
   obtain ⟨_,hs,u⟩ := pic_eq.mp h
   exact ⟨Hequiv hs u n⟩
+
+def Hcongr (h : L = M) (n : ℕ) : L.H n ≃ₗ[A] M.H n := Bundle.Hcongr (congrArg bundle h) n
+
+@[simp] lemma Hcongr_rfl : Hcongr (L := L) rfl n = LinearEquiv.refl _ _ := rfl
 
 lemma Concentrated.of_pic {i : ℕ} (h : L.Concentrated i) (e : L.pic = M.pic) :
     M.Concentrated i :=

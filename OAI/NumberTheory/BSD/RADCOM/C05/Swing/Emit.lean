@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.Algebra.Order.MultiplicationBounds
@@ -58,11 +59,9 @@ private lemma source_eq {X : Form v} (hx : X.PD) {b : B} {u : v b → ℝ} {L : 
 
 namespace Trial.Run
 
-variable {O : Orchard v} {P : O.Path} {H : P.Hull}
-  {A : Trial H} (R : A.Run)
+variable {O : Orchard v} {P : O.Path} {H : P.Hull} {A : Trial H} (R : A.Run)
 
-def shot (X : Form v) (k : Params v A.b) : Shot v A.b :=
-  ⟨R.s • X, Real.sqrt R.s • k.1, k.2⟩
+def shot (X : Form v) (k : Params v A.b) : Shot v A.b := ⟨R.s • X, Real.sqrt R.s • k.1, k.2⟩
 
 def excess (X : Form v) (k : Params v A.b) (U : O.Term) : ℝ :=
   (R.read (R.shot X k) U - k.2 * A.S.r (R.s • X) R.stage U) / R.s
@@ -72,8 +71,9 @@ def pulse : Pulse v A.b where
   s := R.s
   a k t := R.excess A.D k (R.pick t)
   z k t := R.excess 0 k (R.pick t)
-  q k t := (R.excess A.D k (R.pick t) - R.excess 0 k (R.pick t))/R.s +
-    A.Q.net t (R.excess A.D k) (R.pick t)
+  q k t :=
+    (R.excess A.D k (R.pick t) - R.excess 0 k (R.pick t)) / R.s
+      + A.Q.net t (R.excess A.D k) (R.pick t)
   r t := O.r R.stage (R.pick t)
 
 lemma excess_eq (X k U) :
@@ -176,8 +176,7 @@ structure Target (k k' : Params v A.b) where
   later : R.stage ≤ j
   fresh : O.Fresh j V
   base {U} : O.Fresh R.stage U → R.read (R.shot 0 k') U = O.r j (V ⊓ U)
-  far {U} : O.Fresh R.stage U → R.read (R.shot A.D k) U =
-    A.S.r (R.s • A.D) j (V ⊓ U)
+  far {U} : O.Fresh R.stage U → R.read (R.shot A.D k) U = A.S.r (R.s • A.D) j (V ⊓ U)
 
 lemma target_tilt (hk : Valid A.D k)
     {w} (hk' : Valid A.D (tilt A.D R.s k w)) :

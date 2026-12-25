@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Rig
 public import OAI.NumberTheory.RankCircuits.NSA.Pouch
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Pouch
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Obj Dense
-set_option synthInstance.maxSize 4096
 
 variable {g G : Scale} {k : ℕˢ}
 

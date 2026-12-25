@@ -10,13 +10,10 @@ public import OAI.NumberTheory.RankCircuits.Aero.Raw
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
 
 open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
-
 
 def count {B : Type} (f : α → B) : ℝ := Nat.card (Set.range f)
 
@@ -26,14 +23,12 @@ namespace Inner
 
 variable (d : Inner K L) (i : d.State S) {M r : ℝ}
 
-def soft (z : Sensor K α) (M r : ℝ) :=
-  (M * z.size * z.band.a + r) / i.t
+def soft (z : Sensor K α) (M r : ℝ) := (M * z.size * z.band.a + r) / i.t
 
 def weak (z : Sensor K α) (M r : ℝ) :=
   pulse (d.price i) (soften (front S i.t z) (d.soft i z M r)) (rear S i.t z)
 
-def leakage (z : Sensor K α) (M r : ℝ) :=
-  d.trim i z - d.weak i z M r + d.soft i z M r
+def leakage (z : Sensor K α) (M r : ℝ) := d.trim i z - d.weak i z M r + d.soft i z M r
 
 variable {z : Sensor K α}
 
@@ -51,7 +46,6 @@ lemma leakage_tendsto (hz : 0 ≤ z.size) (hm : 0 ≤ M) (hr : 0 ≤ r) (p : d.R
   congr 3
   simp [rear,soften,soft,burden]; ring
 
-
 private lemma low_soft (hz : 0 ≤ z.size) (hm : 0 ≤ M) (hr : 0 ≤ r) :
     Low (soften (front S i.t z) (d.soft i z M r)) (rear S i.t z) := by
   rcases hz.eq_or_lt with e|e
@@ -62,7 +56,6 @@ private lemma low_soft (hz : 0 ≤ z.size) (hm : 0 ≤ M) (hr : 0 ≤ r) :
   exact lt_of_le_of_lt (neg_nonpos.mpr
     (div_nonneg (add_nonneg (mul_nonneg (mul_nonneg hm hz) z.band.pos.le) hr) (d.tpos i).le))
     (div_pos (mul_pos e z.band.pos') (d.tpos i))
-
 
 variable [Finite α] [Nonempty α]
 
@@ -87,7 +80,6 @@ lemma decode (hz : 0 ≤ z.size) [Fintype β] [Nonempty β]
     show ∀ a b c : ℝ, -a + (a-b+c) = c+ -b by intros; ring]
   exact h
 
-
 omit [Nonempty α] in
 def dust (f : α → 𝓞 K) : ℝ :=
   letI := Fintype.ofFinite (Set.range f)
@@ -101,11 +93,9 @@ lemma dust_nn (f : α → 𝓞 K) : 0 ≤ d.dust f :=
 omit [Nonempty α] in
 @[simp] lemma dust_zero (h : d.k = 0) (f : α → 𝓞 K) : d.dust f = 0 := by simp [dust,h]
 
-def spill (z : Sensor K α) :=
-  d.leakage i z (count z.read) (d.dust z.read)
+def spill (z : Sensor K α) := d.leakage i z (count z.read) (d.dust z.read)
 
-def tollLoss (z : Sensor K α) :=
-  loss z.band (count z.read) (d.dust z.read) z.size
+def tollLoss (z : Sensor K α) := loss z.band (count z.read) (d.dust z.read) z.size
 
 omit [Nonempty α] in
 lemma spill_tendsto (hz : 0 ≤ z.size) (p : d.Rep S) :

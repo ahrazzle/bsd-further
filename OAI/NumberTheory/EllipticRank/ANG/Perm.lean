@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Typed
@@ -25,7 +26,7 @@ lemma Typed.root {r : E.lex.Root} {g : r.Sym → A} (h : Hue E.a r.st k g) :
   filter_upwards [(LEX.Env.Chart.sound_roots {r}).charts] with c m
   exact m (by simp)
 
-lemma Hue.seat {d : Station E.C A} (s : E.lex.Seat d) {x : A → B}
+lemma Hue.seat {d : XStation E.C A} (s : E.lex.Seat d) {x : A → B}
     (h : Hue E.a d k x) : Typed k (x ∘ s.sym) :=
   Typed.root (E := E) (r := s.root) (g := x ∘ s.read)
     ((hue_iso E.a s.root.st d s.iso x).mpr h)

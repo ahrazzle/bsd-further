@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Pipeline
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Motion
@@ -28,9 +29,9 @@ open scoped RealInnerProductSpace Topology
 
 namespace Broadcast
 
-abbrev K (n : ℕ) := Fin ((n+1)^6)
+abbrev K (n : ℕ) := Fin ((n + 1) ^ 6)
 
-def δ (n : ℕ) := ((n : ℝ)+1)⁻¹
+def δ (n : ℕ) := ((n : ℝ) + 1)⁻¹
 
 lemma pos (n) : 0 < δ n := by unfold δ; positivity
 
@@ -61,7 +62,7 @@ local notation "V" => J I n × σ
 
 def A : QMat D V := QMat.select fun p => (.inl p.1, p.2)
 def B : QMat E V := QMat.select fun p => (.inr p.1, p.2)
-def R (k : K n) : QMat D V := QMat.select fun p => (.inr (k,p.1), p.2)
+def R (k : K n) : QMat D V := QMat.select fun p => (.inr (k, p.1), p.2)
 
 local notation "a" => A I σ n
 local notation "b" => B I σ n
@@ -183,14 +184,14 @@ variable (β : Beta)
 /-- Envelopes for residual cancellation. -/
 def env (m : ℝ) : Envelope (m • e.word I) where
   ms t z := ∑ i : I, t ^ 2 * β.val⁻¹ ^ 2 * ‖QMat.slot σ i * z‖ ^ 4
-  low t u z y := m * (e.word I u.cov y.cov + t ^ 6 * e.word I z.cov y.cov - r.cost (u+z) y)
+  low t u z y := m * (e.word I u.cov y.cov + t ^ 6 * e.word I z.cov y.cov - r.cost (u + z) y)
   ct_ms := by fun_prop
   ct_low := by
     apply continuous_const.mul
     apply Continuous.sub
     · fun_prop
-    · have h : Continuous fun p : ℝ × QCol D × QCol D × QCol D =>
-          (p.2.1 + p.2.2.1, p.2.2.2) := by fun_prop
+    · have h : Continuous fun p : ℝ × QCol D × QCol D × QCol D => (p.2.1 + p.2.2.1, p.2.2.2) := by
+        fun_prop
       have hh := (ct_cost r (I := I)).comp h
       simpa only [Function.comp_def] using hh
   ms_zero := by simp
@@ -226,12 +227,12 @@ abbrev mult (U : (W.word I).Col) : ℝ := Nat.card U.I
 structure Ready (d : w.Display) (β : Beta) (e : QEuler σ) (r : Residual σ) : Prop where
   base : d.Base
   fit : d.Fit β
-  raw {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (U : (W.word I).Col) :
-    ∃ f, r.Covers e f ∧ (d.cell U).Strong β (mult U • f) ∧ (d.cell U).Dual β (mult U • f)
+  raw {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (U : (W.word I).Col)
+    : ∃ f, r.Covers e f ∧ (d.cell U).Strong β (mult U • f) ∧ (d.cell U).Dual β (mult U • f)
 
 lemma deck (h : Ready d β e r) (U : (W.word I).Col) :
     ∃ t : Deck (d.cell U) β, t.Fits (env e r β (mult U)) ∧ t.δ = δ n := by
-  obtain ⟨Z, ⟨j, hc⟩, eq⟩ := (h.base.cyl h.fit (Equiv.refl (J I n))).2 U
+  obtain ⟨Z, ⟨j, hc⟩, eq⟩ := h.base.cyl h.fit (Equiv.refl (J I n)) U
   obtain ⟨f, hf, hs, hd⟩ := h.raw Z
   have eqm : mult Z = mult U := congrArg Nat.cast eq
   rw [eqm] at hs hd
@@ -283,12 +284,12 @@ end Broadcast
 public theorem amplification (variation : Variational.{1}) : Amplification := by
   intro C _ _ _ β σ _ _ W w d e r base fit symm raw
   have h : Broadcast.Ready d β e r := by
-    refine ⟨base,fit,?_⟩
+    refine ⟨base, fit, ?_⟩
     intro I _ _ _ U
     obtain ⟨f, hf, hs, hd⟩ := raw U
     have hv := variation (base.base U) (fit.fit U) (hs.smul _) hd
     exact ⟨f, hf, hv.strong (base.base U) (fit.fit U) (hs.smul _), hd⟩
-  refine ⟨symm, ?_⟩
+  refine ⟨?_⟩
   intro I _ _ _ U
   exact variation (base.base U) (fit.fit U) (symm.word.smul _) (Broadcast.dual h U)
 

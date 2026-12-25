@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,13 +10,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
 open scoped HX.Sizes
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot}
 variable {m : ℕˢ} {D : Rotor z.Spect m}
 
@@ -25,8 +24,6 @@ structure Fly (z : Archive) (s : Slot) (D : Rotor z.Spect m) : Prop
   slim : D.θ ≺ 1
 
 namespace Fly
-
-omit [PlaceAPI]
 
 variable (f : Fly z s D)
 include f

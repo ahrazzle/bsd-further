@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Flag
 /- Following Taylor–Wiles et al. -/
@@ -5,12 +6,9 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Flag
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto Auto.GL2
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-! ## Matrix arguments indexing branches -/
 

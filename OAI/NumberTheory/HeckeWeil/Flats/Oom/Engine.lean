@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom.Forward
@@ -58,17 +59,15 @@ theorem two (x : ℕ) : c (2 ^ x) = x := Nat.clog_pow _ _ (by decide)
 theorem sub (x y : ℕ) : c (x - y) ≤ c x := Nat.clog_monotone _ (by omega)
 theorem div (x y : ℕ) : c (x / y) ≤ c x := Nat.clog_monotone _ (Nat.div_le_self ..)
 
-theorem mini (x y : ℕ) : c (min x y) = min (c x) (c y) :=
-  (Nat.clog_monotone _).map_min
-theorem maxi (x y : ℕ) : c (max x y) = max (c x) (c y) :=
-  (Nat.clog_monotone _).map_max
+theorem mini (x y : ℕ) : c (min x y) = min (c x) (c y) := (Nat.clog_monotone _).map_min
+theorem maxi (x y : ℕ) : c (max x y) = max (c x) (c y) := (Nat.clog_monotone _).map_max
 
-theorem self (x : ℕ) : c x ≤ x :=
-  (Nat.clog_le_iff_le_pow (by decide)).2 (Nat.lt_two_pow_self.le)
+theorem self (x : ℕ) : c x ≤ x := (Nat.clog_le_iff_le_pow (by decide)).2 (Nat.lt_two_pow_self.le)
 
-theorem num (x y : ℕ) (e : x = y) (n : ℕ)
-    (a : decide (y ≤ 2 ^ n) = true)
-    (b : ((n == 0) || decide (2 ^ (n - 1) < y)) = true) : c x = n := by
+theorem num
+    (x y : ℕ) (e : x = y)
+    (n : ℕ) (a : decide (y ≤ 2 ^ n) = true) (b : ((n == 0) || decide (2 ^ (n - 1) < y)) = true)
+    : c x = n := by
   subst x
   have := (Nat.clog_le_iff_le_pow (by decide)).2 (of_decide_eq_true a)
   have b : n = 0 ∨ 2 ^ (n - 1) < y := by simpa using b
@@ -81,8 +80,7 @@ theorem divZero (x y : ℕ) (e : y = 0) : x / y = 0 := by rw [e, Nat.div_zero]
 
 theorem binary_zero (x : ℕ) (e : x = 0) : Binary x := .inl e
 
-theorem binary_num (x y : ℕ) (e : x = y) (n : ℕ)
-    (p : decide (y = 2 ^ n) = true) : Binary x :=
+theorem binary_num (x y : ℕ) (e : x = y) (n : ℕ) (p : decide (y = 2 ^ n) = true) : Binary x :=
   .inr ⟨n, e.trans (of_decide_eq_true p)⟩
 
 theorem binary_eq (x y : ℕ) (e : x = y) (b : Binary y) : Binary x := e ▸ b
@@ -96,8 +94,7 @@ structure Driver extends Hints where
   binaries : IO.Ref (Std.HashMap Expr Expr)
   no : IO.Ref (Std.HashSet Expr)
 
-def driver (h : Hints) : MetaM Driver :=
-  return ⟨h, ← IO.mkRef {}, ← IO.mkRef {}, ← IO.mkRef {}⟩
+def driver (h : Hints) : MetaM Driver := return ⟨h, ← IO.mkRef {}, ← IO.mkRef {}, ← IO.mkRef {}⟩
 
 def Driver.edges (d : Driver) (x : Expr) (up : Bool) : MetaM (Array Fact) := do
   -- Stop at literals.
@@ -116,15 +113,16 @@ namespace Driver
 -- Try to prove Binary recursively (allowing cycles of equations). Negative
 -- cache here is only heuristic; e.g., success on x could enable y which previously
 -- failed.
-private partial def tryBinary (d : Driver) (x : Expr)
-    (visiting : Std.HashSet Expr) : MetaM (Option Expr) := withIncRecDepth do
-  if let some p := (← d.binaries.get)[x]? then return some p
-  if visiting.contains x || (← d.no.get).contains x then return none
-  let p ← go (visiting.insert x)
-  match p with
-  | none => d.no.modify (·.insert x)
-  | some proof => d.binaries.modify (·.insert x proof)
-  return p
+private partial def tryBinary (d : Driver) (x : Expr) (visiting : Std.HashSet Expr)
+    : MetaM (Option Expr) :=
+  withIncRecDepth do
+    if let some p := (← d.binaries.get)[x]? then return some p
+    if visiting.contains x || (← d.no.get).contains x then return none
+    let p ← go (visiting.insert x)
+    match p with
+    | none => d.no.modify (·.insert x)
+    | some proof => d.binaries.modify (·.insert x proof)
+    return p
 where
   go visiting : MetaM (Option Expr) := do
     match form x with
@@ -164,8 +162,7 @@ def Fact.tmpl (f : Fact) (log : Bool) : Tmpl :=
   else
     ⟨if log then ``Laws.L_leRow else ``Laws.V_le, #[f.x, f.y, f.le]⟩
 
-def edgeLaw (d : Driver) (k : Key) (up : Bool) (name : Name) (args : Array Expr) :
-    MetaM Tmpl := do
+def edgeLaw (d : Driver) (k : Key) (up : Bool) (name : Name) (args : Array Expr) : MetaM Tmpl := do
   let f ← applyFact name args
   let f := if !up && f.rel == .eq then f.flipEq else f
   let y ← d.norm (f.other up)
@@ -185,20 +182,27 @@ def clogLaws (d : Driver) (k : Key) (up : Bool) (x : Expr) : MetaM (Array Tmpl) 
   | .bin op a b =>
     match op with
     | .pow =>
-      if rawNum? a == some 2 then one ``C.two #[b]
-      else if up then one ``C.pow #[a, b] else return ls
-    | .mini => one ``C.mini #[a, b]
-    | .maxi => one ``C.maxi #[a, b]
+      if rawNum? a == some 2 then
+        one ``C.two #[b]
+      else if up then
+        one ``C.pow #[a, b]
+      else
+        return ls
+    | .mini =>
+      one ``C.mini #[a, b]
+    | .maxi =>
+      one ``C.maxi #[a, b]
     | .add =>
-      if up then one ``C.add #[a, b]
-      else return (← one ``C.addL #[a, b]).push (← edgeLaw d k up ``C.addR #[a, b])
+      if up then
+        one ``C.add #[a, b]
+      else
+        return (← one ``C.addL #[a, b]).push (← edgeLaw d k up ``C.addR #[a, b])
     | .sub => if up then one ``C.sub #[a, b] else return ls
     | .mul => if up then one ``C.mul #[a, b] else return ls
     | .div => if up then one ``C.div #[a, b] else return ls
   | _ => if up then one ``C.self #[x] else return ls
 
-def floorLaw (k : Key) : Tmpl :=
-  ⟨if k.log then ``Laws.L_base else ``Laws.V_floor, #[k.nat]⟩
+def floorLaw (k : Key) : Tmpl := ⟨if k.log then ``Laws.L_base else ``Laws.V_floor, #[k.nat]⟩
 
 open Laws
 
@@ -209,14 +213,17 @@ def laws (d : Driver) (k : Key) (up : Bool) : MetaM (Array Tmpl) := do
   match form z with
   | .num n h =>
     let a := #[z, mkRawNatLit n, h]
-    unless k.log do return #[⟨``V_num, a⟩]
+    unless k.log do
+      return #[⟨``V_num, a⟩]
     if n == 0 then
       return if up then #[⟨``L_zeroRow, #[z, h]⟩] else #[]
     let m := if up then ceilLog n else n.log2
     return #[⟨pick ``L_num_up ``L_num_lo, a ++ #[mkRawNatLit m, ok]⟩]
   | .clog x =>
-    if k.log then clogLaws d k up x
-    else return #[⟨pick ``V_clog_up ``V_clog_lo, #[x, z, nrfl z]⟩]
+    if k.log then
+      clogLaws d k up x
+    else
+      return #[⟨pick ``V_clog_up ``V_clog_lo, #[x, z, nrfl z]⟩]
   | .bin op x y =>
     let a := #[x, y, z, nrfl z]
     match op with
@@ -225,10 +232,12 @@ def laws (d : Driver) (k : Key) (up : Bool) : MetaM (Array Tmpl) := do
     | .mini => return #[⟨both ``L_min_up ``L_min_lo ``V_min_up ``V_min_lo, a⟩]
     | .maxi => return #[⟨both ``L_max_up ``L_max_lo ``V_max_up ``V_max_lo, a⟩]
     | .pow =>
-      unless k.log do return #[]
+      unless k.log do
+        return #[]
       if rawNum? x == some 2 then
         return #[⟨pick ``L_powTwo_up ``L_powTwo_lo, #[y, z, nrfl z]⟩]
-      let some (n, h) := num? y | return #[]
+      let some (n, h) := num? y
+        | return #[]
       if n == 0 then return #[← edgeLaw d k up ``expZero #[x, y, h]]
       return #[⟨pick ``L_powRow_up ``L_powRow_lo, a ++ #[mkRawNatLit n, h, ok]⟩]
     | .mul =>
@@ -246,7 +255,8 @@ def laws (d : Driver) (k : Key) (up : Bool) : MetaM (Array Tmpl) := do
             if let some by' ← d.binary? y then
               return #[⟨``L_div_exact, a ++ #[bx, by']⟩]
         return #[⟨pick ``L_div_up ``L_div_lo, a⟩]
-      let some (n, h) := num? y | return #[]
+      let some (n, h) := num? y
+        | return #[]
       return #[⟨pick ``V_div_up ``V_div_lo, a ++ #[mkRawNatLit n, h, ok]⟩]
   | _ => return #[]
 
@@ -255,12 +265,17 @@ structure Book where
   seen : Std.HashSet (Key × Bool) := {}
   deps : Std.HashMap Key (Array Key) := {}
   raws : Array Raw := #[]
-  deriving Inhabited
+deriving Inhabited
 
 def Book.ask (b : Book) (k : Key) (up : Bool) : Book :=
   let q := (k, up)
-  if b.seen.contains q then b
-  else { b with todo := b.todo.push q, seen := b.seen.insert q }
+  if b.seen.contains q then
+    b
+  else {
+    b with
+    todo := b.todo.push q
+    seen := b.seen.insert q
+  }
 
 def Book.add (b : Book) (ts : Array Tmpl) (root? : Option Key := none) : MetaM Book := do
   let mut b := b
@@ -298,17 +313,17 @@ partial def collect (d : Driver) (start : Array Tmpl) : MetaM Book := do
 structure OrderingData where
   v : Vars := #[one]
   idx : Std.HashMap Key Nat := {}
-  deriving Inhabited
+deriving Inhabited
 
-def bothWays (b : Book) (k : Key) :=
-  b.seen.contains (k, false) && b.seen.contains (k, true)
+def bothWays (b : Book) (k : Key) := b.seen.contains (k, false) && b.seen.contains (k, true)
 
 partial def visit (b : Book) (o : OrderingData) (k : Key) : OrderingData :=
-  if o.idx.contains k then o else
-  let o := { o with idx := o.idx.insert k 0 }
-  let o := (b.deps.getD k #[]).foldl (visit b) o
-  ⟨o.v.push ⟨k.expr, !b.seen.contains (k, false), !bothWays b k⟩,
-   o.idx.insert k o.v.size⟩
+  if o.idx.contains k then
+    o
+  else
+    let o := { o with idx := o.idx.insert k 0 }
+    let o := (b.deps.getD k #[]).foldl (visit b) o
+    ⟨o.v.push ⟨k.expr, ! b.seen.contains (k, false), ! bothWays b k⟩, o.idx.insert k o.v.size⟩
 
 -- Order variables dependencies-first. Especially, try to put core parameters
 -- (demanded both ways, cf. anchor in FM) early.

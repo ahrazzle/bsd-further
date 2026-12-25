@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Product
 
@@ -83,21 +84,17 @@ def tax (u : Till K → ℝ) : ℝ := (∑ t, toll t * u t) / ∑ t : Till K, to
 theorem tax_const (x : ℝ) : tax (K := K) (fun _ => x) = x := by
   rw [tax, ← Finset.sum_mul, mul_comm, mul_div_cancel_right₀ x total_pos.ne']
 
-theorem tax_add (u v : Till K → ℝ) :
-    tax (fun t => u t + v t) = tax u + tax v := by
+theorem tax_add (u v : Till K → ℝ) : tax (fun t => u t + v t) = tax u + tax v := by
   simp only [tax, mul_add, Finset.sum_add_distrib, add_div]
 
-theorem tax_scale (c : ℝ) (u : Till K → ℝ) :
-    tax (fun t => c * u t) = c * tax u := by
+theorem tax_scale (c : ℝ) (u : Till K → ℝ) : tax (fun t => c * u t) = c * tax u := by
   simp only [tax, mul_left_comm _ c, ← Finset.mul_sum, mul_div_assoc]
 
-theorem tax_neg_iff (u : Till K → ℝ) :
-    tax u < 0 ↔ ∑ t, toll t * u t < 0 := by
+theorem tax_neg_iff (u : Till K → ℝ) : tax u < 0 ↔ ∑ t, toll t * u t < 0 := by
   rw [tax, div_lt_iff₀ total_pos, zero_mul]
 
 /-- Size bound at finite place. -/
-def Small (v : FinPorts K) (a : ℝ) (x : K) : Prop :=
-  v.val.abv x ≤ (2 : ℝ) ^ a
+def Small (v : FinPorts K) (a : ℝ) (x : K) : Prop := v.val.abv x ≤ (2 : ℝ) ^ a
 
 lemma exit_zero (u : Till K → ℝ) (x : K) (hi : IsIntegral ℤ x)
     (hu : tax u < 0)

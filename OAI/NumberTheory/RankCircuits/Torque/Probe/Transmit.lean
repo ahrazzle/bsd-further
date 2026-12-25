@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Prism
 
 open NSA Growth ScaleSeq Igneous Igneous.Freeze
 open Square HX Pas Assembly
-set_option synthInstance.maxSize 4096
 
 
 private lemma hawser_smul (k : NF) {S : NSA.Obj.{0}} (I : NSA.Obj.{0})

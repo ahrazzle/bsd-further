@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Note
@@ -39,8 +40,6 @@ theorem pickRead_ne (t : Pick E) (p : GridM E) : pickRead t p ≠ 0 := by
 
 theorem basic_blue (E : Env) (s) : Blue (basicPick E s) := by
   standardize; exact Spectral.basic_blue _ _
-
-instance : Nonempty (Pick E) := ⟨basicPick E (std true)⟩
 
 @[internal] def dew (E : Env) : GridM E ⟶ᵢ (field E).K := ★[j := job E](j.drop)
 

@@ -15,7 +15,7 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open Filter Topology
 open scoped Classical
 
-variable {K R X Y : Type} [Field K] [Finite R] [Finite X] [Finite Y]
+variable {K R X : Type} [Field K] [Finite R] [Finite X]
 
 open Gen
 
@@ -25,15 +25,6 @@ namespace Price
 
 variable (P : Price Site C) (r)
 
-/-! Also allow arbitrary fixed sites, needed when left sent to infinity
-with right fixed in strip comparison. -/
-
-variable {V : View Site X} {W : View Site Y} {u : X → ℝ} {v : Y → ℝ}
-
-/-- Generalized fee pricing. -/
-def deck (V : View Site X) (u : X → ℝ) (T : Matrix R X K) (a : Site) (w : R → ℝ) :=
-  P.score ((View.atom a R).prod V) (pairScore w u) (Function.uncurry T)
-
 omit [Finite X] in
 lemma squeezed_view {S : Type} {V : View S X} (hx : V.Separates) :
     V.map (fun _ => (0 : Site)) = View.atom 0 _ := by
@@ -42,53 +33,6 @@ lemma squeezed_view {S : Type} {V : View S X} (hx : V.Separates) :
   · rintro h rfl; exact hx (fun i => h i rfl)
   · rintro h i e
     rw [show x = y from h e.symm]
-
-lemma deck_transport (hx : V.Separates) (hy : W.Separates)
-    (hu : V.Score u) (hv : W.Score v)
-    (A : Matrix Y X K) {T : Matrix R X K} {U : Matrix R Y K}
-    (eh : ∀ i y, U i y = mv A (T i) y) :
-    ∃ c : ℝ, ∀ (P : Price Site C) a w, P.deck W v U a w ≤ P.deck V u T a w + ↑c := by
-  obtain ⟨m, hm⟩ : ∃ m : ℝ, C.toll u v A ≤ ↑m := by
-    cases C.toll u v A
-    · exact ⟨0, bot_le⟩
-    · exact ⟨_, le_rfl⟩
-  refine ⟨freight V id (fun _ => 0) + m + freight W (fun _ => 0) id,
-    fun Q a w => ?_⟩
-  have ineq := ((Q.flux_map V id (fun _ => 0)).prod_left _).score
-    ((Ctx.slotScore a w).prod (hu.map _)) (Function.uncurry T)
-  have out := ((Q.flux_map W (fun _ => 0) id).prod_left _).score
-    ((Ctx.slotScore a w).prod (hv.map _)) (Function.uncurry U)
-  rw [View.map_id, squeezed_view hx] at ineq
-  rw [View.map_id, squeezed_view hy] at out
-  rw [WithBot.coe_add, WithBot.coe_add, ← add_assoc, ← add_assoc]
-  refine out.trans (add_le_add_left ?_ _)
-  exact (Q.sc_slot (View.separates_atom ..) (Ctx.slotScore a w)
-    (Ctx.slotScore 0 u) (Ctx.slotScore 0 v) (IsLocal.atom _ A)
-    (T := Function.uncurry T) (U := Function.uncurry U) eh).trans (add_le_add ineq hm)
-
-lemma transport (hg : g.Full) (h : Gen K R) :
-    ∃ c : ℝ, ∀ (P : Price Site C) a w, P.band r h a w ≤ P.band r g a w + ↑c := by
-  let := Fintype.ofFinite R
-  let := Fintype.ofFinite g.X
-  obtain ⟨B, hB⟩ := full_iff_exists_mul.mp hg
-  let A := (B * h.T).transpose
-  have eh (i y) : h.T i y = mv A (g.T i) y := by
-    rw [mv_apply]; simp only [A, Matrix.transpose_apply, mul_comm _ (g.T i _)]
-    change _ = (g.T * (B * h.T)) _ _
-    rw [← Matrix.mul_assoc, hB, Matrix.one_mul]
-  exact deck_transport (sep_map g.sep _) (sep_map h.sep _) (g.hs.map _) (h.hs.map _) A eh
-
-lemma fee_gap (hg : g.Full) (hh : h.Full) [Nonempty R] :
-    ∃ m, ∀ (P : Price Site C) J w,
-      |P.feeReal r g J w - P.feeReal r h J w| ≤ m := by
-  obtain ⟨c, hc⟩ := transport (C := C) r hg h
-  obtain ⟨d, hd⟩ := transport (C := C) r hh g
-  refine ⟨max c d, fun Q J w => ?_⟩
-  specialize hc Q (hub J) w
-  specialize hd Q (hub J) w
-  rw [← Q.fee_coe r hg.tensor_ne_zero, ← Q.fee_coe r hh.tensor_ne_zero,
-    ← WithBot.coe_add, WithBot.coe_le_coe] at hc hd
-  exact abs_sub_le_iff.mpr ⟨le_max_of_le_right (by linarith), le_max_of_le_left (by linarith)⟩
 
 lemma dist0 (J : ℝ) : dist (hub J) (cloud r 0) = |J| := by
   rw [show cloud r 0 = 0 by simp [cloud], dist_zero_right, norm_hub]
@@ -107,16 +51,6 @@ def net (g : Gen K R) (J : ℝ) := P.hubReal r g J - rent C R J
 lemma net_empty [IsEmpty R] (g : Gen K R) (J : ℝ) : P.net r g J = 0 := by
   simp [net, hub_empty, rent]
 
-lemma net_bound (hg : g.Full) :
-    ∃ m, ∀ (P : Price Site C) J, 0 ≤ J → |P.net r g J| ≤ m := by
-  cases isEmpty_or_nonempty R
-  · exact ⟨0, by simp [net_empty]⟩
-  obtain ⟨m, hm⟩ := fee_gap (C := C) r hg (full_wire K R 0)
-  refine ⟨m, fun Q J hJ => ?_⟩
-  specialize hm Q J 0
-  rw [← hub_fee, ← hub_fee, hub_wire, dist0, abs_of_nonneg hJ] at hm
-  exact hm
-
 lemma net_anti (hg : g.Full) : Antitone (P.net r g) := by
   intro I J hij
   cases isEmpty_or_nonempty R
@@ -131,11 +65,40 @@ lemma net_anti (hg : g.Full) : Antitone (P.net r g) := by
 lemma net_lim (hg : g.Full) : Tendsto (P.net r g) atTop (𝓝 (P.vol r g)) := by
   cases isEmpty_or_nonempty R
   · simp [vol, funext (P.net_empty r g)]
-  obtain ⟨m, hm⟩ := net_bound (C := C) r hg
-  have bb : BddBelow (Set.range (P.net r g)) :=
-    ⟨-m, by rintro _ ⟨J, rfl⟩
-            exact (abs_le.mp (hm P (max J 0) (le_max_right ..))).1.trans
-              (P.net_anti r hg (le_max_left ..))⟩
+  -- A right inverse recovers the identity wire after moving all columns to zero.
+  let := Fintype.ofFinite g.X
+  obtain ⟨B, hB⟩ := full_iff_exists_mul.mp hg
+  have eh (i y : R) : (1 : Matrix R R K) i y = mv B.transpose (g.T i) y := by
+    rw [mv_apply]; simp only [Matrix.transpose_apply, mul_comm _ (g.T i _)]
+    change _ = (g.T * B) _ _
+    rw [hB]
+  let V := g.view.map (cloud r)
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, C.columnToll g.s 0 B.transpose ≤ ↑m := by
+    cases C.columnToll g.s 0 B.transpose
+    · exact ⟨0, bot_le⟩
+    · exact ⟨_, le_rfl⟩
+  have bb : BddBelow (Set.range (P.net r g)) := by
+    refine ⟨-(freight V id (fun _ => 0) + m), ?_⟩
+    rintro _ ⟨J, rfl⟩
+    have h := ((P.flux_map V id (fun _ => 0)).prod_left _).score
+      ((Ctx.slotScore (hub J) (0 : R → ℝ)).prod ((g.hs.map (cloud r)).map _)) g.tensor
+    rw [View.map_id, squeezed_view (show V.Separates from sep_map g.sep _)] at h
+    have comp : P.band r (wire K R 0) (hub J) 0 ≤ P.band r g (hub J) 0 +
+        ↑(freight V id (fun _ => 0) + m) := by
+      have z : (wire K R 0).view.map (cloud r) = View.atom 0 R := by
+        change (View.atom 0 R).map (cloud r) = _
+        rw [View.map_atom, show cloud r 0 = 0 by simp [cloud]]
+      unfold band place
+      rw [z, WithBot.coe_add, ← add_assoc]
+      exact (P.sc_slot (View.separates_atom ..) (Ctx.slotScore (hub J) (0 : R → ℝ))
+        (Ctx.slotScore 0 g.s) (Ctx.slotScore 0 (0 : R → ℝ)) (IsLocal.atom _ B.transpose)
+        (T := g.tensor) (U := (wire K R 0).tensor) eh).trans (add_le_add h hm)
+    rw [← P.hub_band, ← P.hub_band, ← P.hub_coe r (full_wire K R 0).tensor_ne_zero,
+      ← P.hub_coe r hg.tensor_ne_zero, ← WithBot.coe_add, WithBot.coe_le_coe,
+      hub_wire, dist0] at comp
+    have ha := mul_le_mul_of_nonneg_right (le_abs_self J) (log_natCard_nonneg R)
+    unfold net rent
+    linarith only [ha, comp]
   have h := tendsto_atTop_ciInf (P.net_anti r hg) bb
   rw [vol, ite_eq_left ‹Nonempty R›]
   change Tendsto _ _ (𝓝 (limUnder atTop (P.net r g)))

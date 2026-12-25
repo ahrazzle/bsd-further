@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Shade
@@ -21,19 +22,19 @@ variable [Components 𝕜]
 open scoped Pointwise
 
 omit [MeasureSpace 𝕜] [Components 𝕜] in
-theorem Glossy.rough {A : Amp (GL2 𝕜)} {f : GL2 𝕜 → ℂ}
-    (hf : Glossy f) (d : A.Has f) : A.Rough id := by
-  obtain ⟨U,hU,nU⟩ := exists_compact_mem_nhds (1:GL2 𝕜)
+theorem Glossy.rough {A : Amp (GL2 𝕜)} {f : GL2 𝕜 → ℂ} (hf : Glossy f) (d : A.Has f)
+    : A.Rough id := by
+  obtain ⟨U, hU, nU⟩ := exists_compact_mem_nhds (1 : GL2 𝕜)
   let K := tsupport f ∪ U * tsupport f
   have hK : IsCompact K := d.compact.union (hU.mul d.compact)
-  obtain ⟨C,hC,b⟩ := hf.estimate hK
-  refine ⟨Measure.haar.real K * C, by positivity, K,hK,?_⟩
+  obtain ⟨C, hC, b⟩ := hf.estimate hK
+  refine ⟨Measure.haar.real K * C, by positivity, K, hK, ?_⟩
   filter_upwards [nU,b] with u hu e
-  have z (x) (hx : x ∉ K) : f (u⁻¹*x) - f x = 0 := by
-    rw [image_eq_zero_of_notMem_tsupport (x := x) (fun h ↦ hx (Or.inl h)),
-      sub_zero]
+  have z (x) (hx : x ∉ K) : f (u⁻¹ * x) - f x = 0 := by
+    rw [image_eq_zero_of_notMem_tsupport (x := x) (fun h ↦ hx (Or.inl h)), sub_zero]
     exact image_eq_zero_of_notMem_tsupport (fun h ↦ hx (Or.inr (by simpa using mul_mem_mul hu h)))
-  refine (((d.point_mul u).sub d).bound).mono ?_ (fun x hx ↦ Classical.byContradiction fun hn ↦ hx (z x hn))
+  refine (((d.point_mul u).sub d).bound).mono ?_
+    (fun x hx ↦ Classical.byContradiction fun hn ↦ hx (z x hn))
   have hi := ((d.point_mul u).sub d).integrable.norm.integrableOn (s := K)
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := K), mul_assoc]
   · rw [← smul_eq_mul, ← setIntegral_const]
@@ -44,8 +45,7 @@ namespace Shade
 variable (s : Shade 𝕜) (h : Knob)
 
 /-- The amplitude of a knob in a single type. -/
-def out : Amp (GL2 𝕜) :=
-  (iwaFactor (𝕜 := 𝕜) : ℂ)⁻¹ • Amp.test (s.kernel h)
+def out : Amp (GL2 𝕜) := (iwaFactor (𝕜 := 𝕜) : ℂ)⁻¹ • Amp.test (s.kernel h)
 
 lemma density : (s.out h).Has (fun g ↦ (iwaFactor (𝕜 := 𝕜) : ℂ)⁻¹ * s.kernel h g) :=
   (Amp.has_test (s.kernel_cont h) (s.kernel_compact h)).smul _
@@ -90,8 +90,10 @@ variable (h : Knob)
 /-- Complex spherical amplitude. -/
 def complex : Amp (GL2 ℂ) := sphere.out h
 
-/-- Real amplitude, supported in the positive component: sum of a
-spherical term and a weight-one term. -/
+/--
+Real amplitude, supported in the positive component: sum of a
+spherical term and a weight-one term.
+-/
 def real : Amp (GL2 ℝ) := day.out h + night.out h
 
 lemma smooth_complex : h.complex.Smooth := (sphere.density h).smooth

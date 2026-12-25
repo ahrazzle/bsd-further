@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Eng.Tableau
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness]
 variable {t : Tableau k I}
 
 
@@ -43,11 +41,9 @@ namespace Tests
 variable {F R : t.Flags} (h : t.References R) (test : t.Tests F R)
 include h test
 
-omit [Soundness] in
 theorem box (i) : (F i).box (12*t.m.v) :=
   ((test i).box (h i).box).mono (by xtrop +cash)
 
-omit [Soundness] in
 theorem fits (i) : (F i).Fits t.m :=
   ⟨_,by xtrop,test.box h i⟩
 
@@ -63,8 +59,6 @@ theorem cost (i) : t.m.Mod (k.energy (t.s i) (F i)).val := by
   have g := recover_mod' (test.ceiling h) low i
   unfold gain at g
   xtrop only [g,(h i).price_mod,t.price_size i (test.fits h i)]
-
-variable [Tight]
 
 /-- Round any promising test and run a study. Invoice covers this test. -/
 theorem probe :

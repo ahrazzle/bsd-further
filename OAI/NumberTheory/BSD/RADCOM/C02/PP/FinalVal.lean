@@ -12,7 +12,6 @@ open Obj Set
 
 
 open Layout Filter
-open scoped Topology
 
 variable {ι : Type 1} [Nonempty ι] {τ : Type} {X : Tile ι τ}
 variable {A B C D S T Z Z' : Rows ι} {L M N : Layout τ}
@@ -114,96 +113,56 @@ lemma reach_compact (E : Env X) [E.Laws] : IsCompact (closure (orbit E)) := by
   exact h.of_isClosed_subset isClosed_closure fun _ hv _ _ P =>
     (reach_bounded P).choose_spec hv
 
-/-! ## Minimal invariant set -/
-
-/-- Nonempty compact invariant subset of the orbit closure. -/
-structure Face (S : Set (Value E)) : Prop where
-  reach : ∀ ⦃v⦄, v ∈ S → Reach v
-  closed : IsClosed S
-  ne : S.Nonempty
-  stable : ∀ ⦃A L⦄ (P : Obj E A L) ⦃v⦄, v ∈ S → spin P v ∈ S
-
-lemma Face.compact {S : Set (Value E)} (h : Face S) : IsCompact S :=
-  (reach_compact E).of_isClosed_subset h.closed h.reach
-
-lemma face_all (E : Env X) [E.Laws] : Face (closure (orbit E)) where
-  reach _ h := h
-  closed := isClosed_closure
-  ne := ⟨_, reach_first E⟩
-  stable _ _ P _ h := Reach.spin_reach h P
-
-lemma minimal_face (E : Env X) [E.Laws] : ∃ S : Set (Value E), Minimal Face S := by
-  refine (zorn_superset_nonempty {S | Face S} ?_ _ (face_all E)).imp (fun _ h => h.2)
-  intro c hc chain hne
-  have : Nonempty c := hne.to_subtype
-  let sets := fun i : c => i.1
-  have good (i : c) : Face (sets i) := hc i.2
-  have d : Directed (· ⊇ ·) sets := by
-    intro i j
-    rcases chain.total i.2 j.2 with h|h
-    · exact ⟨i, Subset.rfl, h⟩
-    · exact ⟨j, h, Subset.rfl⟩
-  refine ⟨⋂ i, sets i, ?_, fun s hs => iInter_subset sets ⟨s,hs⟩⟩
-  exact
-    { reach := fun _ h => (good (Classical.arbitrary c)).reach (mem_iInter.mp h _)
-      closed := isClosed_iInter fun i => (good i).closed
-      ne := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed sets d
-        (fun i => (good i).ne) (fun i => (good i).compact) (fun i => (good i).closed)
-      stable := fun _ _ P _ h =>
-        mem_iInter.mpr fun i => (good i).stable P (mem_iInter.mp h i) }
-
-private lemma both_eq {a b x y m : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hx : m ≤ x) (hy : m ≤ y) (h : a * x + b * y ≤ (a + b) * m) :
-    x = m ∧ y = m := by
-  rw [add_mul] at h
-  have hx' := mul_le_mul_of_nonneg_left hx ha.le
-  have hy' := mul_le_mul_of_nonneg_left hy hb.le
-  constructor
-  · refine le_antisymm ((mul_le_mul_iff_right₀ ha).mp ?_) hx
-    exact le_of_add_le_add_right ((add_le_add le_rfl hy').trans h)
-  · refine le_antisymm ((mul_le_mul_iff_right₀ hb).mp ?_) hy
-    exact le_of_add_le_add_left ((add_le_add hx' le_rfl).trans h)
-
-lemma Face.spin_min {K : Set (Value E)} (h : Face K) {v : Value E} (hv : v ∈ K)
-    {Q : Obj E B M} (s : Spot Q) (m : ∀ w ∈ K, v Q ≤ w Q) (P : Obj E A L) :
-    spin P v Q = v Q := by
-  have r := (h.reach hv).regular
-  refine generate (fun _ P => spin P v Q = v Q) ?_ ?_ P
-  · intro _ _ hx
-    rw [r.spin_atom]
-  · intro A B b P e
-    refine both_eq (mass_pos A) (mass_pos B)
-      (m _ (h.stable _ hv)) (m _ (h.stable _ hv)) ?_
-    rw [← mass_sum, ← e]
-    exact r.spin_ge (.std b) P s
-
-lemma minimal_unique {K : Set (Value E)} (h : Minimal Face K) : K.Subsingleton := by
-  intro v hv w hw
-  have k := h.1
-  refine (k.reach hv).regular.unique (k.reach hw).regular ?_
-  intro A L P s
-  obtain ⟨u,hu,m⟩ := k.compact.exists_isMinOn k.ne (continuous_value P).continuousOn
-  let H := K ∩ {v | v P = u P}
-  have f : Face H :=
-    { reach := fun _ hv => k.reach hv.1
-      closed := k.closed.inter (isClosed_eq (continuous_value P) continuous_const)
-      ne := ⟨u, hu, rfl⟩
-      stable := by
-        rintro _ _ Q v ⟨hv,e : v P = u P⟩
-        exact ⟨k.stable Q hv, (k.spin_min hv s
-          (fun _ hw => e.trans_le (m hw)) Q).trans e⟩ }
-  have incl : K ⊆ H := h.2 f inter_subset_left
-  exact Eq.trans (incl hv).2 (Eq.symm (incl hw).2)
-
 /-! ## Fixed valuation -/
 
 def Fixed (v : Value E) : Prop :=
   ∀ ⦃A L⦄ (P : Obj E A L), spin P v = v
 
 lemma fixed_exists (E : Env X) [E.Laws] : ∃ v : Value E, Reach v ∧ Fixed v := by
-  obtain ⟨K,h⟩ := minimal_face E
-  obtain ⟨v,hv⟩ := h.1.ne
-  exact ⟨v, h.1.reach hv, fun _ _ P => minimal_unique h (h.1.stable P hv) hv⟩
+  classical
+  -- The condition that every spin preserves one spot is itself spin-invariant.
+  let I := Σ A : Rows ι, Σ L : Layout τ, {Q : Obj E A L // Spot Q}
+  let H (i : I) : Set (Value E) :=
+    {v | ∀ A L (P : Obj E A L), spin P v i.2.2.val = v i.2.2.val}
+  have hc (i) : IsClosed (H i) := by
+    simp only [H, ofPred_forall]
+    exact isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_iInter fun P =>
+      isClosed_eq ((continuous_value _).comp (continuous_spin P)) (continuous_value _)
+  have finite (s : Finset I) : (closure (orbit E) ∩ ⋂ i ∈ s, H i).Nonempty := by
+    induction s using Finset.induction_on with
+    | empty => exact ⟨_, reach_first E, mem_iInter₂.mpr fun _ h => (Finset.notMem_empty _ h).elim⟩
+    | @insert i s _ ih =>
+      -- Minimize the new spot on the compact set satisfying the previous ones.
+      have hk := (reach_compact E).inter_right
+        (isClosed_biInter (s := (s : Set I)) (f := H) fun j _ => hc j)
+      obtain ⟨v, ⟨hv, hs⟩, m⟩ := hk.exists_isMinOn ih (continuous_value i.2.2.val).continuousOn
+      have r := (show Reach v from hv).regular
+      have lower {A L} (P : Obj E A L) : v i.2.2.val ≤ spin P v i.2.2.val := by
+        apply isMinOn_iff.mp m (spin P v)
+        refine ⟨Reach.spin_reach hv P, mem_iInter₂.mpr ?_⟩
+        intro j hj B M Q
+        have e : ∀ A L (R : Obj E A L), spin R v j.2.2.val = v j.2.2.val := mem_iInter₂.mp hs j hj
+        rw [r.spin_spin, e _ _ (ten P Q), e _ _ P]
+      refine ⟨v, hv, mem_iInter₂.mpr ?_⟩
+      intro j hj
+      rcases Finset.mem_insert.mp hj with he | h
+      · subst j
+        intro A L P
+        refine generate (fun _ P => spin P v i.2.2.val = v i.2.2.val) ?_ ?_ P
+        · intro _ _ hx
+          rw [r.spin_atom]
+        · intro A B b P e
+          have ha := mul_le_mul_of_nonneg_left (lower (proj (.std b) P)) (mass_pos A).le
+          have hb := mul_le_mul_of_nonneg_left (lower (ker (.std b) P)) (mass_pos B).le
+          have bound := r.spin_ge (.std b) P i.2.2.property
+          rw [e, mass_sum, add_mul] at bound
+          obtain ⟨ea, eb⟩ := (add_eq_add_iff_eq_and_eq ha hb).mp ((add_le_add ha hb).antisymm bound)
+          exact ⟨mul_left_cancel₀ (mass_ne A) ea.symm, mul_left_cancel₀ (mass_ne B) eb.symm⟩
+      · exact mem_iInter₂.mp hs j h
+  obtain ⟨v, hv, h⟩ := (reach_compact E).inter_iInter_nonempty H hc finite
+  have r := (show Reach v from hv).regular
+  refine ⟨v, hv, fun _ _ P => (r.regular_spin P).unique r ?_⟩
+  exact fun A L Q s => mem_iInter.mp h ⟨A,L,Q,s⟩ _ _ P
 
 def finalVal (E : Env X) [E.Laws] : Value E := (fixed_exists E).choose
 

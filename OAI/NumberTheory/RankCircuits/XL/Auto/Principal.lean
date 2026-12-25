@@ -11,10 +11,8 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Level
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Nat (Primes)
 open Filter
@@ -22,10 +20,8 @@ open scoped Topology
 
 namespace Level
 
-
 /-- Product level `ball`. For N=0 this is by convention trivial level (top). -/
-def full (N : ℕ) : Level :=
-  fun q => ball q (N.factorization q.val)
+def full (N : ℕ) : Level := fun q => ball q (N.factorization q.val)
 
 lemma full_apply (N : ℕ) (q : Primes) :
     full N q = ball q (N.factorization q.val) := rfl
@@ -51,8 +47,7 @@ lemma full_anti {N M : ℕ} (hN : N ≠ 0) (h : M ∣ N) :
   simp [full, q.property.factorization_pow]
 
 /-- Product level `flag`. For N=0 this is by convention trivial level (top). -/
-def gamma0 (N : ℕ) : Level :=
-  fun q => flag q (N.factorization q.val)
+def gamma0 (N : ℕ) : Level := fun q => flag q (N.factorization q.val)
 
 lemma gamma0_apply (N : ℕ) (q : Primes) :
     gamma0 N q = flag q (N.factorization q.val) := rfl
@@ -69,8 +64,7 @@ lemma good_gamma0 (N : ℕ) : (gamma0 N).Good where
     exact (large_not_dvd h).mono fun _ d => gamma0_of_not_dvd d
 
 /-- Product level `flagOne`. For N=0 this is by convention trivial level (top). -/
-def gamma1 (N : ℕ) : Level :=
-  fun q => flagOne q (N.factorization q.val)
+def gamma1 (N : ℕ) : Level := fun q => flagOne q (N.factorization q.val)
 
 lemma gamma1_of_not_dvd {N : ℕ} {q : Primes} (h : ¬ q.val ∣ N) :
     gamma1 N q = ⊤ := by
@@ -98,8 +92,7 @@ lemma mem_full (N : ℕ) [NeZero N] (k : KA) :
 instance (N : ℕ) : (full N).ka.Normal where
   conj_mem _ hx k :=
     (mem_ka ..).mpr fun q =>
-      Subgroup.Normal.conj_mem (inferInstanceAs (ball q _).Normal) _
-        ((mem_ka ..).mp hx q) (k q)
+      Subgroup.Normal.conj_mem (inferInstanceAs (ball q _).Normal) _ ((mem_ka ..).mp hx q) (k q)
 
 lemma mem_gamma0 (N : ℕ) [NeZero N] (k : KA) :
     k ∈ (gamma0 N).ka ↔ (KA.res N k).c = 0 := by

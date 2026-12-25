@@ -1,19 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Sublimate
-public import OAI.NumberTheory.RankCircuits.VF.Forge.Forecast
+public import OAI.NumberTheory.RankCircuits.VF.Forge.Frost
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 
 /-- Response-crossing offset. -/
@@ -78,7 +76,6 @@ theorem bump_jump {X : V.Flag} (h : X.box amplitude) :
 end
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -134,8 +131,6 @@ theorem round_gain (k : u.Minimizes (strike Z R)) :
 theorem round_fuel (k : u.Minimizes (strike Z R)) :
     fuel (Z.round u) (R.round u) ≤ₐ[z.main.G.res mist.v] highCost z X := by
   trop -triggers only [r.round_gain k,jump_nonneg ((bump Z).round u) (Z.round u)]
-
-variable [SQ.Passage] [SQ.Tight]
 
 theorem round_jump (k : u.Minimizes (strike Z R)) :
     jump ((bump Z).round u) (Z.round u) ≤ z.main.G.res (Q 3100) := by

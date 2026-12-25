@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Diagram
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
@@ -26,11 +27,9 @@ abbrev PrimeEmb (K : NF) (p : Nat.Primes) := Emb K (some p)
 abbrev atEmb {K : NF} (σ : PrimeEmb K p) : FinPlace K := ⟨p, σ⟩
 
 /-- Sector condition. -/
-abbrev Above {K : NF} (σ : PrimeEmb K p) (v : Sector F (some p)) :=
-  (absOf (atEmb σ)).restr F = v
+abbrev Above {K : NF} (σ : PrimeEmb K p) (v : Sector F (some p)) := (absOf (atEmb σ)).restr F = v
 
-
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 private lemma delta_eq {K : NF} {ν : FinPlace K → ℝ} (A : Arith.{1} ν)
     (hK : F ≤ K) (v : Sector F (some p)) (u w : A.L) {d}
@@ -51,10 +50,9 @@ variable {s : Study} {x : TI} (h : Hatch s x)
 abbrev ar (i) := (h.page i).A (s.p.w x)
 
 /-- Reduction in a residual component. -/
-abbrev red {i : s.Ω} (σ : PrimeEmb (s.tape i).big p) :=
-  (h.ar i).red (atEmb σ)
+abbrev red {i : s.Ω} (σ : PrimeEmb (s.tape i).big p) := (h.ar i).red (atEmb σ)
 
-variable [GeometryAPI] [ProjectionAPI] (v : Sector F (some p))
+variable [GeometryAPI] (v : Sector F (some p))
 
 private lemma read_delta (hz : 0 < z) (f g : h.Batch) {b : s.Ω → ℝ} {d : ℝ}
     (hb : Tendsto b s.U (𝓝 d))

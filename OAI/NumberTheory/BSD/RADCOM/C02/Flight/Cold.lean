@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
 import OAI.NumberTheory.HeckeWeil.T.Score.Margin
@@ -17,10 +18,11 @@ namespace OAI.NumberTheory.HeckeWeil.T
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open OAI.NumberTheory.Transcendence.Tensor Filter Topology
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {K K' : Type} [Field K] [Field K'] {C : Tariff K}
-  {X : Type} [Finite X] {V : View E X} {s : X → ℝ}
-  {u : Finset E} {n : ℕ}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {K K' : Type} [Field K] [Field K']
+  {C : Tariff K} {X : Type} [Finite X]
+  {V : View E X} {s : X → ℝ} {u : Finset E} {n : ℕ}
 
 lemma foldNA (P : Price E C) (hu : u.Nonempty) (ha : ¬ C.arch) :
     Fold P.book u (width u) := by
@@ -65,8 +67,10 @@ lemma toClose {a b : WithBot ℝ} {ε : ℝ} (hab : a = ⊥ ↔ b = ⊥)
   induction a <;> induction b <;> simp_all [← WithBot.coe_add, Real.dist_eq, abs_lt]
   constructor <;> linarith
 
-variable {I : Type*} {f : Filter I} {c : I → Tariff K}
-  (P : Price E (Tariff.cold ℚ)) (Q : ∀ i, Price E (c i)) [CharZero K]
+variable
+  {I : Type*} {f : Filter I} {c : I → Tariff K}
+  (P : Price E (Tariff.cold ℚ)) (Q : ∀ i, Price E (c i))
+  [CharZero K]
   (conv : ∀ {X : Type} [Finite X] (L : Layout E X) (T : X → ℚ),
     Tendsto (fun i => (Q i).real L (fun x => (T x : K))) f (𝓝 (P.real L T)))
 

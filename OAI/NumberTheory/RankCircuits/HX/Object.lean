@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.ZoneDim
@@ -12,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G}
 
@@ -44,7 +44,6 @@ instance : AllLegal C.Obj :=
 @[legal] theorem legal_wire : Legal (@wire G kx C) := legal_fun fun _ _ h => h.1
 @[legal] theorem legal_num : Legal (@num G kx C) := legal_fun fun _ _ h => h.2.1
 @[legal] theorem legal_den : Legal (@den G kx C) := legal_fun fun _ _ h => h.2.2
-
 
 /-! ## Representatives -/
 
@@ -131,10 +130,6 @@ theorem plot_el {I : Probe} {X : I → C.Obj} {x : ∀ i, (X i).El s} (hx : Plot
   obtain ⟨p,hp,h,rfl⟩ := plot_el hx
   simp only [neg_view]
   legal
-
-@[legal] theorem legal_sub :
-    Legal (fun (X : C.Obj) (x y : X.El s) => x - y) := by
-  simp only [sub_eq_add_neg]; legal
 
 end Obj
 end OAI.NumberTheory.RankCircuits.HX

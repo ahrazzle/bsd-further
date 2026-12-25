@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Grid
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Binary
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Cofinal
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
 import OAI.NumberTheory.BSD.RADCOM.Selector.Sheet
@@ -79,8 +80,8 @@ variable (h : Sharp gr ops sel T)
 variable {b : ℕ} (hb : Long T b)
 
 def Predicts (b : ℕ) (P : GaugeOp W (Fin 2)) : Prop :=
-  ∀ (i : Fin 2) (c : Γ) (n : ℕ), b ≤ n → ∀ j,
-    (fun x => P.secMat (anchor i c) (dir i) (n • theta) n x j) ∈ h.U i c n
+  ∀ (i : Fin 2) (c : Γ) (n : ℕ),
+    b ≤ n → ∀ j, (fun x => P.secMat (anchor i c) (dir i) (n • theta) n x j) ∈ h.U i c n
 
 variable {P : GaugeOp W (Fin 2)} (pred : h.Predicts b P)
 include pred
@@ -92,7 +93,7 @@ lemma predict_axis (t i c) {n : ℕ} (hn : b ≤ n) {f}
     eval_project (P.secMat (anchor i c) (dir i) (n • theta) n) (sel {t})
       (fun j z => (pred i c n hn j t z S).mem) (hf S)⟩
 
-variable [GaugeOp.SecService] [D.Ranked]
+variable [C11EC.PathFacts] [D.Ranked]
 include hb
 section
 variable {d : Size} (hd : ∀ i, b ≤ d i)
@@ -108,7 +109,7 @@ lemma predict_plane (t) {f}
   let S := R.image g
   have hi : ∀ x ∈ R, g x ∈ S := fun _ => Finset.mem_image_of_mem _
   rw [← rect_pull, ← rect_dir, ← sel_pack W f g hi]
-  exact ((GaugeOp.SecService.surf P).surf_path
+  exact (P.surfLaw.surf_path
     (isMat_thetaMat (rect_symm d)) (rect_pos (fun j => hb.one_le.trans (hd j)))
     (anchor i c) (dir i) (dir_prim i) (fun x : R => (⟨_,hi _ x.prop⟩ : S))
     (fun _ => rfl)).1 (Arr.mem_map.mpr ⟨_,hf S,rfl⟩)
@@ -122,7 +123,7 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
   obtain ⟨x,hx,rfl⟩ := Arr.mem_map.mp hy
   let S := R.image (pathT a w)
   have hi : ∀ j ∈ R, pathT a w j ∈ S := fun _ => Finset.mem_image_of_mem _
-  have on := ((GaugeOp.SecService.surf P).surf_path
+  have on := (P.surfLaw.surf_path
     (isMat_thetaMat (rect_symm d)) (rect_pos (fun i => hb.one_le.trans (hd i)))
     a w hw (fun x : R => (⟨_,hi _ x.prop⟩ : S)) (fun _ => rfl)).2 hp
   rw [adj, ← on] at hx
@@ -133,10 +134,10 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
 
 end
 
-lemma matched [GrAssign.BinaryService] [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
+lemma matched [CodeFacts] [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
     (comm : ∀ s, P.Comm (sel s)) {w : BVec} (hw : IsCoprime (w 0) (w 1)) :
     gr.MatchAt ops sel T P w := by
-  refine GrAssign.BinaryService.cofinal h.toSetup comm ?_
+  refine GrAssign.cofinal_match h.toSetup comm ?_
   intro a t N
   obtain ⟨d,hd,hn,hp⟩ := high_test (T t) b hw N
   have twist := isTwist_adj ((rect_symm d).sub (h.symm t)) a w

@@ -38,12 +38,6 @@ structure Certified (μ : P.Mask) (f : P.C.Fork) (b : Bool)
 
 variable {C : P.Cabinet} {μ : P.Mask} {x : State W} {d : ℝ} {f : P.C.Fork}
 
-@[slot_simp] theorem slots_blueprint {K I : Shape P.g} (u : Bundle P.W (K.prod I)) (b) :
-    (blueprint u b).slots = u.slots := rfl
-
-@[slot_simp] theorem slots_printBlock (f : P.C.Fork) (b) :
-    (printBlock f b).slots = f.input.slots := rfl
-
 theorem value_false (μ : P.Mask) (x : State W) (f : P.C.Fork) :
     x.value μ (printBlock f false) = x.w.q.proj (μ.portfolio f.input) := rfl
 

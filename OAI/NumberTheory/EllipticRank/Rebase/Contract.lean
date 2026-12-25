@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Result
 
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 open ScaleSeq
 
 /-- Arithmetic, not hot or cold. Lets us choose a quote mesh before
@@ -112,11 +112,10 @@ end Span
 /-- Family of rebased trials, one per span (even at zero amount). -/
 structure Rolling (z : Plates true) [Rooted z] where
   printing (b : Span z) : Printing b.sheets
-  pages (b : Span z) : Pages ⟨b.sheets, printing b⟩
+  pages (b : Span z) : TrialPages ⟨b.sheets, printing b⟩
   total (b : Span z) : Total ⟨b.sheets, printing b⟩
   grid (b : Span z) (g : GridAction z.toSheets) :
     b.Grid g → GridAction b.sheets
-  strut (b g h) : (grid b g h).strut = g.strut
 
 namespace Rolling
 variable {z : Plates true} [Rooted z] (r : Rolling z)

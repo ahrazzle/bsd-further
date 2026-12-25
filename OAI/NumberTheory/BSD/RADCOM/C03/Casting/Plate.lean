@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Chart
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Drawing
@@ -149,7 +150,7 @@ lemma form {v : c.P} {t : ℝ} {z : c.S.Y v A} (hz : InCap 0 t z) :
     ← mul_sub,Chip.deg_single _ _ _ (by infer_instance),r,tile_row,row_charge,C.rk]
   ring
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}] [Stage.GridTheory]
+variable [RecognitionAPI.{1}] [CutAPI.{1}]
 
 /-- The data for casting at one register. -/
 def stamp : Stamp c.S c.drawing A X.blank where

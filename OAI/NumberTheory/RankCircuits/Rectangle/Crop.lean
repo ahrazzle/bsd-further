@@ -8,15 +8,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls] {X Y Z : C.Obj} (a b : G.R)
 
 namespace Obj
 
 abbrev crop (X : C.Obj) (a b : G.R) := ((X.rollIm a).obj.rollIm b).quo
-
-@[legal] theorem legal_crop : Legal (@crop G kx C _) := by unfold crop; legal
 
 abbrev cropProj (X : C.Obj) (a b : G.R) := ((X.rollIm a).obj.rollIm b).proj
 
@@ -38,8 +35,6 @@ abbrev onCrop (f : X ⟶ₕ Y) := f.subMap _ _ (f.carries_rollIm a)
 /-- Crop a morphism. -/
 def crop (f : X ⟶ₕ Y) : X.crop a b ⟶ₕ Y.crop a b :=
   (f.onCrop a).quoMap _ _ ((f.onCrop a).carries_rollIm b)
-
-@[legal] theorem legal_crop : Legal (@crop G kx C _) := by unfold crop onCrop; legal
 
 theorem crop_proj {s} (f : X ⟶ₕ Y) (x : (X.rollIm a).obj.El s) :
     f.crop a b (X.cropProj a b x) = Y.cropProj a b (f.onCrop a x) := by

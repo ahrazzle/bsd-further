@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Elimination
@@ -39,8 +40,7 @@ def plain (b n : ℚ) := n • diagId {p.i} + b • diagId (s.erase p.i)
 
 def D (b n : ℚ) := n • p.row.sq + b • diagId (s.erase p.i)
 
-def rev : Pair s :=
-  { p with sign := -p.sign, hs := by rcases p.hs with h|h <;> omega }
+def rev : Pair s := { p with sign := -p.sign, hs := by rcases p.hs with h | h <;> omega }
 
 lemma vi : p.v () p.i = 0 := by simp [v, QMat.unitRow_apply, p.ne]
 
@@ -87,7 +87,6 @@ lemma shear_row : QMat.unitRow p.i * p.shear = p.row :=
 
 lemma pull_i : (diagId {p.i}).pull p.shear = p.row.sq := by
   rw [← QMat.sq_unitRow, ← QMat.sq_mul, p.shear_row]
-
 
 lemma pull_spectator :
     (diagId (s.erase p.i)).pull p.shear = diagId (s.erase p.i) := by

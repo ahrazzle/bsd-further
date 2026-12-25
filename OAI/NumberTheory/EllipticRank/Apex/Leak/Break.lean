@@ -1,12 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Leak.Roll
 public import OAI.NumberTheory.EllipticRank.Apex.Leak.Cross
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Cloning
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -34,15 +33,14 @@ variable (P : Pack E A R I k)
 
 /-- Digit expansion to binary, sharing Y. -/
 def bit : (B).Wire → E.Ω → Dig :=
-  Sum.elim (fun x t => read (P.f t x.1 x.2.1.1 x.2.2) x.2.1.2)
-    (fun y t => P.g t y.1 y.2)
+  Sum.elim (fun x t => read (P.f t x.1 x.2.1.1 x.2.2) x.2.1.2) (fun y t => P.g t y.1 y.2)
 
 lemma typed : Ping.Typed P.bit := by
   rintro (x | y)
   · exact (P.tx ..).map (fun b => read b x.2.1.2)
   · exact P.ty ..
 
-def all (t) := (P.f t,P.g t)
+def all (t) := (P.f t, P.g t)
 
 lemma live (l : τ.Live G P.all) : τ.Live G (Ping.wire P.bit) := by
   refine Live.pi ?_
@@ -59,15 +57,13 @@ lemma height (l : τ.Live G P.all) (g : τ.Good G) :
 
 def tick (z : (B).Z) := z.2.1.2
 
-def atX (s : Bits k → Bits k) : E.Ω → X A R I k :=
-  fun t r i x => s (P.f t r i x)
+def atX (s : Bits k → Bits k) : E.Ω → X A R I k := fun t r i x => s (P.f t r i x)
 
 omit [Finite R] [Finite I] in
 lemma type_at (s) : XTyped (P.atX s) := fun r i x => (P.tx r i x).map _
 
 /-- Single cyclic output when X inputs transformed. -/
-def view (s : Bits k → Bits k) (z : (B).Z) :=
-  fun t => output A (P.atX s) P.g t z.1 z.2.1.1 z.2.2
+def view (s : Bits k → Bits k) (z : (B).Z) := fun t => output A (P.atX s) P.g t z.1 z.2.1.1 z.2.2
 
 def raise (j : Fin k) (x : Bits k) := scale j * x
 
@@ -107,11 +103,12 @@ lemma raised_peel (z) :
     (fun v => v z.1 z.2.1.1 z.2.2)
 
 def paths (z : (B).Z) : Paths A z.2.2 ≃ Paths B z where
-  toFun p := ⟨((z.1,z.2.1,p.1.1),(z.1,p.1.2)),rfl,rfl,rfl,p.2⟩
-  invFun p := ⟨(p.1.1.2.2,p.1.2.2),p.2.2.2.2⟩
+  toFun p := ⟨((z.1, z.2.1, p.1.1), (z.1, p.1.2)), rfl, rfl, rfl, p.2⟩
+  invFun p := ⟨(p.1.1.2.2, p.1.2.2), p.2.2.2.2⟩
   left_inv _ := rfl
-  right_inv p := Subtype.ext <| Prod.ext
-    (Prod.ext p.2.1.symm (Prod.ext p.2.2.2.1.symm rfl)) (Prod.ext p.2.2.1.symm rfl)
+  right_inv p :=
+    Subtype.ext <|
+      Prod.ext (Prod.ext p.2.1.symm (Prod.ext p.2.2.2.1.symm rfl)) (Prod.ext p.2.2.1.symm rfl)
 
 /-- Isolated term agrees with embedding of the binary output. -/
 lemma loft_agree (z : (B).Z) :

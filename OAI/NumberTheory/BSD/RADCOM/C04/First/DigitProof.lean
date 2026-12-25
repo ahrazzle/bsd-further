@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.HeckeWeil.AR.Sun
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+import OAI.NumberTheory.HeckeWeil.AR.Sun
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Generation
 
@@ -23,15 +24,28 @@ variable {X : Type 1} [Flags X]
 
 structure Uniform (x : X) (c : ℝ → Obj X) : Prop where
   cap : InCap 0 1 x
-  cut_eq (t) : cut x t = if t ≤ 0 then ⊤ else if t ≤ 1 then c t else ⊥
-  len_eq (t) : len (cut x t) = total (Obj X) * min 1 (max (1-t) 0)
+  cut_eq (t)
+    : cut x t
+      = if t ≤ 0 then
+          ⊤
+        else if t ≤ 1 then
+          c t
+        else
+          ⊥
+  len_eq (t) : len (cut x t) = total (Obj X) * min 1 (max (1 - t) 0)
 
 omit [CutAPI.{1}] in
 lemma Uniform.cut_at {x : X} {c} (h : Uniform x c) {t} (ht : t ∈ Set.Ioc (0 : ℝ) 1) :
     cut x t = c t := by rw [h.cut_eq, ite_eq_right ht.1.not_ge, ite_eq_left ht.2]
 
 def make (c : ℝ → Obj X) : X :=
-  assemble X fun t => if t ≤ 0 then ⊤ else if t ≤ 1 then c t else ⊥
+  assemble X fun t =>
+    if t ≤ 0 then
+      ⊤
+    else if t ≤ 1 then
+      c t
+    else
+      ⊥
 
 lemma uniform_make (c : ℝ → Obj X) (hc : AntitoneOn c (Set.Ioc 0 1))
     (hl : ∀ t ∈ Set.Ioc 0 1, len (c t) = total (Obj X) * (1-t)) :
@@ -128,7 +142,7 @@ lemma len_period (d : Dim T.M) {p : Nat.Primes} {h w : ℝ}
   exact Finset.sum_congr rfl fun i _ => T.len_iSup_slot d
     (((X i).mass_le_period p).trans (by rw [hX.thick]; exact hw))
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma witness (d : Dim T.M) (p : Nat.Primes) (hp : Unram T.K p)
     {w} (hw : 0 ≤ w) (I : Band) :
@@ -179,7 +193,7 @@ lemma witness (d : Dim T.M) (p : Nat.Primes) (hp : Unram T.K p)
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (hx i))
         (mul_nonneg (sub_nonneg.mpr hab.le) hw)
 
-lemma all_radices : T.Radices := by
+public theorem radices_of_seed : T.Radices := by
   have := T.pcIndependent_of_fill Seed.pcut_fill
   have := T.radixLaws
   refine ⟨?_, ?_, ?_, ?_, T.witness⟩
@@ -197,9 +211,7 @@ lemma all_radices : T.Radices := by
     refine le_antisymm ?_ ((T.arith d w).arith.nonneg _)
     simpa using Jet.height_le (T.arith d w) zero_le_one hu.cap 0 fun t ht ht' =>
       (by rw [hu.cut_at ⟨ht,ht'⟩, T.ht_pcut, mul_zero, WithTop.coe_zero])
-end
 
-public theorem digitStage [AngleAPI.{1,0}] : DigitStage where
-  digit T _ _ _ := T.all_radices
+end
 
 end OAI.NumberTheory.BSD.RADCOM.First

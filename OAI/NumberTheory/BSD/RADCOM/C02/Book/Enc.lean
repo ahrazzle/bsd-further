@@ -105,21 +105,6 @@ def prod (f : B.Enc β) : B.Enc (α × β) where
 
 @[simp] lemma box_prod (f : B.Enc β) : (e.prod f).box = e.box * f.box := rfl
 
-/-- Relabel while keeping the same box. -/
-def relabel (g : α ≃ β) : B.Enc β :=
-  { e with label := g.symm.trans e.label }
-
-@[simp] lemma box_relabel (g : α ≃ β) : (e.relabel g).box = e.box := rfl
-
-/-- Use an isomorphic box. -/
-def move {A : W.C.Ob} (j : W.C.Arr) (h : j :ₒ A ⟶ e.box) (i : j.Iso) : B.Enc α :=
-  { e with
-    box := A, link := e.link ⊚ j, on := by exact e.on.comp h,
-    iso := by have := e.on; have := e.iso; wt }
-
-@[simp] lemma box_move {A : W.C.Ob} (j : W.C.Arr) (h : j :ₒ A ⟶ e.box) (i : j.Iso) :
-    (e.move j h i).box = A := rfl
-
 /-! ### Actions and readings -/
 
 /-- Extend the book action to heterogeneous wire lengths (necessarily equal). -/
@@ -169,20 +154,9 @@ class Laws (B : W.Book) : Prop where
   arrow_prodAssoc {α β γ : Type} (e : B.Enc α) (f : B.Enc β) (h : B.Enc γ) :
     ((e.prod f).prod h).arrow (e.prod (f.prod h)) (Equiv.prodAssoc _ _ _) =
       ((e.box * f.box) * h.box).back.id
-  arrow_prodPUnit {α : Type} (e : B.Enc α) :
-    (e.prod B.unit).arrow e (Equiv.prodPUnit _) = e.box.back.id
-  arrow_punitProd {α : Type} (e : B.Enc α) :
-    (B.unit.prod e).arrow e (Equiv.punitProd _) = e.box.back.id
-  arrow_relabel {α β : Type} (e : B.Enc α) (g : α ≃ β) :
-    e.arrow (e.relabel g) g = e.box.back.id
-  arrow_move {α : Type} (e : B.Enc α) {A : W.C.Ob} (j : W.C.Arr) (hj : j :ₒ A ⟶ e.box) (i : j.Iso) :
-    (e.move j hj i).arrow e (Equiv.refl _) = j.back
   act_read {α β γ : Type} (e : B.Enc α) (f : B.Enc β) (g : α ≃ β) {r : β → γ} (hr : Uniform r) :
     (W.Harr (e.arrow f g)).act (f.read r) = e.read (r ∘ g)
   host_read {α β : Type} (e : B.Enc α) (r : α → β) : (e.read r).host = W.H e.box
-  read_eq {α β γ : Type} (e : B.Enc α) {r : α → β} {s : α → γ} (hr : Uniform r) (hs : Uniform s)
-      (hrs : ∀ a b, r a = r b ↔ s a = s b) :
-    e.read r = e.read s
   read_map {α β γ : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) (g : β ≃ γ) :
     e.read (fun a => g (r a)) = e.read r
   read_joint {α β γ : Type} (e : B.Enc α)
@@ -205,9 +179,6 @@ class Laws (B : W.Book) : Prop where
     (e.read r).mean = 0
   size_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
     (e.read r).size = √(Real.log (Nat.card β))
-  opp_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
-    ∃ y, W.FreeF e.box y ∧ y.law = (e.read r).law ∧
-      e.read r + y = (W.H e.box).anchor 0
   compl_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
     ∃ Y : ℝ → W.G.Back.Cut, Monotone Y ∧ ∀ t, W.Free e.box (Y t) ∧
       Disjoint ((e.read r).cut t) (Y t) ∧
@@ -219,10 +190,6 @@ class Laws (B : W.Book) : Prop where
   d₂_le_info {α β : Type} (e : B.Enc α)
       [AddCommGroup β] {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
     (e.read r).d₂ (e.read s) ≤ 8 * √(info (fun a => r a - s a))
-  d₂_sq_le {α β : Type} (e : B.Enc α) {r s : α → β} (hr : Uniform r) (hs : Uniform s)
-      {δ v : ℝ} (hδ : 0 < δ) (hv : Nat.card β ≤ v) :
-    (e.read r).d₂ (e.read s) ^ 2 ≤
-      64 * (δ + prob (fun a => r a ≠ s a) * (Real.log v - Real.log δ))
   d₂_le {α β : Type} (e : B.Enc α) {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
     (e.read r).d₂ (e.read s) ≤
       1000 * (Real.log (Nat.card β) + 1) * √(√(prob (fun a => r a ≠ s a)))
@@ -230,10 +197,9 @@ class Laws (B : W.Book) : Prop where
 attribute [wt] Laws.arrow_on Laws.arrow_iso Laws.host_read
 
 export Laws (register rank arrow_on arrow_iso arrow_refl arrow_trans arrow_symm arrow_prod
-  arrow_prodComm arrow_prodAssoc arrow_prodPUnit arrow_punitProd arrow_relabel arrow_move
-  act_read host_read read_eq read_map read_joint read_subsingleton read_fst read_snd
-  read_prod freeF_read law_read mean_read size_read opp_read compl_read displ_read d₂_le_info
-  d₂_sq_le d₂_le)
+  arrow_prodComm arrow_prodAssoc
+  act_read host_read read_map read_joint read_subsingleton read_fst read_snd
+  read_prod freeF_read law_read mean_read size_read compl_read displ_read d₂_le_info d₂_le)
 
 end Enc
 

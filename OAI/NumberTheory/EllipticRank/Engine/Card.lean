@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Entail
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX
 variable {s : AlphabetH} {G : Scale} {B : Budget G s}
@@ -70,7 +69,6 @@ def lock (r : Sensor a) (y : Expr a) : Guard s :=
 def full (r : Sensor a) : Guard s :=
   E.g ⊔ {see r 0 E.x}
 
-@[legal] theorem legal_lock : Legal (@lock _ _ B) := by unfold lock; legal
 @[legal] theorem legal_full : Legal (@full _ _ B) := by unfold full; legal
 
 theorem plug_lock (f r y) : plug f ▷ E.lock r y = (E.into f).lock r (plug f ⋆ₑ y) := by

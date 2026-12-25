@@ -26,8 +26,7 @@ open OAI.NumberTheory.ShaFiniteness.WProd Energy
 variable {B : Blocks} {v : Dims B}
 
 section Product
-variable {ι : Type*} [Fintype ι] {L : ι → Type*} [∀ i, RankLat (L i)]
-    (w : ι → {r : ℝ // 0 < r})
+variable {ι : Type*} [Fintype ι] {L : ι → Type*} [∀ i, RankLat (L i)] (w : ι → {r : ℝ // 0 < r})
 
 section Scalar
 variable {d : ∀ i, Deg (L i) ℝ}
@@ -244,8 +243,7 @@ lemma EBase.eGood_layerD (h : d.EBase) (hc : d.ChainReg c) (g : (d.grade c).EGoo
 end
 
 section
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {d : Deg L V} {x : F c.Gr}
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {d : Deg L V} {x : F c.Gr}
 
 lemma FinReg.grade_translate (hx : (d.grade c).FinReg x) (a : c.ι → ℝ) :
     (d.grade c).FinReg (WProd.translate a x) :=

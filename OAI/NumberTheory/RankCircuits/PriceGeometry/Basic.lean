@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Movement
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Scale
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 
@@ -14,11 +14,9 @@ noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits
-open Filter Topology
 open scoped Classical
 
-variable {S T U K X : Type} [Field K] {v : AbsoluteValue K ℝ}
-  {W : Finset S → ℝ}
+variable {S T U K X : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
 
 variable (p : Price W v)
 
@@ -61,9 +59,8 @@ def pull (f : T → S) : Price (fun s => W (s.image f)) v where
     · rw [Layout.supp_map, Finset.coe_image]
       exact Set.image_mono hL
     intro b hb i j x y h
-    obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hb
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
     exact ht a ha i j x y (h a rfl)
-
 
 lemma pull_val (f : T → S) [Finite X] (L : Layout T X) (t : X → K) :
     (p.pull f).val L t = p.val (L.map f) t := rfl
@@ -79,8 +76,7 @@ variable {f : S → T} {g : T → U}
 
 /-- Price extension, along a map from old to new sites. -/
 def Extends (q : Price W' v) (f : S → T) (p : Price W v) : Prop :=
-  ∀ {X : Type} [Finite X] (L : Layout S X) (t : X → K),
-    q.val (L.map f) t = p.val L t
+  ∀ {X : Type} [Finite X] (L : Layout S X) (t : X → K), q.val (L.map f) t = p.val L t
 
 lemma Extends.width (h : q.Extends f p) {s : Finset S} (hs : s.Nonempty) :
     W' (s.image f) = W s := by
@@ -107,19 +103,26 @@ lemma exists_powAV (p : Price W v) {r : ℝ} (hr : 0 < r) :
       ∀ x, scaleBot r (logBot (v x)) = logBot (v' x) :=
   QPrice.exists_target p.ultra hr.le
 
-def scalePow (p : Price W v) {r : ℝ} (hr : 0 < r) {v' : AbsoluteValue K ℝ}
-    (hv : IsNonarchimedean v' ∧ ∀ x, scaleBot r (logBot (v x)) = logBot (v' x)) :
-    Price (r • W) v' where
+def scalePow
+    (p : Price W v)
+    {r : ℝ} (hr : 0 < r)
+    {v' : AbsoluteValue K ℝ}
+    (hv : IsNonarchimedean v' ∧ ∀ x, scaleBot r (logBot (v x)) = logBot (v' x))
+    : Price (r • W) v' where
   val L t := scaleBot r (p.val L t)
   ultra := hv.1
   val_eq_bot := scaleBot_eq_bot.trans p.val_eq_bot
   val_tmul _ _ _ _ := by rw [p.val_tmul, scaleBot_add]
-  val_smul L c t := by rw [p.val_smul, scaleBot_add, hv.2]
-  mono_kernel hf hi h := scaleBot_mono hr.le (p.mono_kernel hf (by
-    intro i
-    rw [← logBot_le_logBot (v.nonneg _) zero_le_one, ← scaleBot_le_scaleBot hr,
-      hv.2, logBot_one, scaleBot_zero, ← logBot_one]
-    exact logBot_mono (v'.nonneg _) (hi i)) h)
+  val_smul L c t := by rw [p.val_smul, scaleBot_one, scaleBot_add, hv.2, scaleBot_one]
+  mono_kernel hf hi h :=
+    scaleBot_mono hr.le
+      (p.mono_kernel hf
+        (by
+          intro x y
+          rw [← logBot_le_logBot (v.nonneg _) zero_le_one, ← scaleBot_le_scaleBot hr, hv.2,
+            logBot_one, scaleBot_zero, ← logBot_one]
+          exact logBot_mono (v'.nonneg _) (ColumnBound.true_iff.mp (hi x) y))
+        h)
   width_nonneg _ hs := mul_nonneg hr.le (p.width_nonneg _ hs)
   width_singleton a := by simp [p.width_singleton]
   direct hs hL ht := by rw [p.direct hs hL ht, scaleBot_soft hr]; rfl

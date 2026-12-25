@@ -55,12 +55,11 @@ lemma harmonic_bounds (x : G) :
   unfold harmonic
   constructor <;> linarith [w.amp]
 
-
 lemma harmonic_nonneg (x : G) : 0 ≤ w.harmonic x :=
   (div_nonneg w.b_nonneg (by norm_num)).trans (w.harmonic_bounds x).1
 
 /-- Wave formula before the interval cutoff. -/
-def density (z : Z G) : ℝ := Real.exp (-z.t/2) * w.harmonic z.g / w.L
+def density (z : Z G) : ℝ := Real.exp (-z.t / 2) * w.harmonic z.g / w.L
 
 @[fun_prop] lemma continuous_density : Continuous (w.density (G := G)) := by
   unfold density; fun_prop
@@ -73,7 +72,7 @@ def profile (H : QGroup) (u : Wave) : Profile H where
   nonneg := indicator_nonneg (fun z _ => u.density_nonneg z)
   measurable := u.continuous_density.measurable.indicator (Z.measurable_t u.measurableSet_I)
   bddAbove := by
-    obtain ⟨b,hb⟩ :=
+    obtain ⟨b, hb⟩ :=
       (Z.isCompact_t (G := H) (S := Icc u.left u.right) isCompact_Icc).bddAbove_image
         u.continuous_density.continuousOn
     refine Profile.bddAbove_of_le (max 0 b) fun z => ?_
@@ -83,9 +82,7 @@ def profile (H : QGroup) (u : Wave) : Profile H where
     · rw [indicator_of_notMem h]; exact le_max_left ..
   hasCompactSupport :=
     .of_support_subset_isCompact (Z.isCompact_t isCompact_Icc)
-      (support_indicator_subset.trans
-        (preimage_mono (show u.I ⊆ Icc _ _ from Ioo_subset_Icc_self)))
-
+      (support_indicator_subset.trans (preimage_mono (show u.I ⊆ Icc _ _ from Ioo_subset_Icc_self)))
 
 lemma profile_of_mem {z : Z G} (h : z.t ∈ w.I) : w.profile G z = w.density z :=
   indicator_of_mem (show z ∈ Z.t ⁻¹' w.I from h) _
@@ -115,7 +112,6 @@ lemma density_star (z : Z G) :
   rw [density, density, L_star, harmonic_star, Z.R, Z.t_inv, Z.g_inv, ← mul_div_assoc,
     ← mul_assoc, ← Real.exp_add]
   ring_nf
-
 
 @[simp] lemma profile_star (H : QGroup) :
     (star w).profile H = (w.profile H).rev := by
@@ -167,7 +163,6 @@ def profile : Packet → Profile G := fold (Wave.profile G)
 
 @[simp] lemma profile_add (p t : Packet) :
     (p+t).profile G = p.profile G + t.profile G := fold_add _ _ _
-
 
 lemma lsc_profile (p : Packet) : (p.profile G).Lsc := by
   induction p with

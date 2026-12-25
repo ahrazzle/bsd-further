@@ -4,6 +4,7 @@ import Mathlib.Topology.Algebra.Group.Order
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Monotone
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
@@ -129,7 +130,7 @@ lemma popt_left (tz : Tendsto z l (𝓝[<] t)) (hw : ∀ᶠ i in l, D.POpt p (z 
 lemma popt_mem (c : Set L) (hc : IsClosed c)
     (hd : ∀ t, DifferentiableAt ℝ (D.P p) t → D.PHi p t ∈ c)
     (t : ℝ) : D.PHi p t ∈ c ∧ D.PLo p t ∈ c := by
-  have d := dense_diff (h.convexOn_P p)
+  have d := MeasureTheory.Measure.dense_of_ae (h.monotone_P p).ae_differentiableAt
   constructor
   · refine hc.mem_of_frequently_of_tendsto (f := D.PHi p) ?_
       (h.popt_right hp tendsto_id (Eventually.of_forall fun x => h.PHi_opt hp x))

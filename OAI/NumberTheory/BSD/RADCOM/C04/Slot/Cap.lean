@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Mesh
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rect
 
 /-!
@@ -17,46 +18,31 @@ Shrinking width is the same as intersection with the relevant packet.
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Overlap
-open Filter
 
 /-- Triangle area polynomial, used for 0 ≤ a ≤ t. -/
-def area (t a : ℝ) : ℝ := t*a - a^2/2
+def area (t a : ℝ) : ℝ := t * a - a ^ 2 / 2
 
-theorem area_nonneg {t a} (ha : 0 ≤ a) (h : a ≤ t) : 0 ≤ area t a := by
-  unfold area; nlinarith
+theorem area_nonneg {t a} (ha : 0 ≤ a) (h : a ≤ t) : 0 ≤ area t a := by unfold area; nlinarith
 
-private theorem squeeze {a K : ℝ} (ha : 0 ≤ a) (g : ℝ → ℝ)
-    (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → g y - g x ≤ K * (y-x)^2) :
-    g a - g 0 ≤ 0 := by
-  have step (n : ℕ) (x y) (hx : 0 ≤ x) (xy : x ≤ y) (hy : y ≤ a) :
-      g y - g x ≤ K * (y-x)^2 * (1/2)^n := by
-    induction n generalizing x y with
-    | zero => simpa using h x y hx xy hy
-    | succ n ih =>
-      have p := ih x ((x+y)/2) hx (by linarith) (by linarith)
-      have q := ih ((x+y)/2) y (by linarith) (by linarith) hy
-      rw [pow_succ _ n]
-      linarith only [p,q]
-  have lim := (tendsto_pow_atTop_nhds_zero_of_lt_one
-    (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num)).const_mul (K * (a-0)^2)
-  rw [mul_zero] at lim
-  exact ge_of_tendsto' lim (fun n ↦ step n _ _ le_rfl ha le_rfl)
+theorem area_upper
+    {a k t : ℝ} (ha : 0 ≤ a)
+    (f : ℝ → ℝ) (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → f y - f x ≤ k * (t - x) * (y - x))
+    : f a - f 0 ≤ k * area t a := by
+  have step := Diagonal.triangle_left f ha k t (by
+    intro x y hx hxy hy
+    linear_combination h x y hx hxy hy)
+  unfold area
+  linear_combination step
 
-theorem area_upper {a k t : ℝ} (ha : 0 ≤ a) (f : ℝ → ℝ)
-    (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → f y - f x ≤ k * (t-x) * (y-x)) :
-    f a - f 0 ≤ k * area t a := by
-  have step := squeeze (K := k/2) ha (fun x ↦ f x - k * area t x)
-    (fun x y hx xy hy ↦ by unfold area; linarith only [h x y hx xy hy])
-  unfold area at *
-  linarith only [step]
-
-theorem area_lower {a k t : ℝ} (ha : 0 ≤ a) (f : ℝ → ℝ)
-    (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → k * (t-y) * (y-x) ≤ f y - f x) :
-    k * area t a ≤ f a - f 0 := by
-  have step := squeeze (K := k/2) ha (fun x ↦ k * area t x - f x)
-    (fun x y hx xy hy ↦ by unfold area; linarith only [h x y hx xy hy])
-  unfold area at *
-  linarith only [step]
+theorem area_lower
+    {a k t : ℝ} (ha : 0 ≤ a)
+    (f : ℝ → ℝ) (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → k * (t - y) * (y - x) ≤ f y - f x)
+    : k * area t a ≤ f a - f 0 := by
+  have step := Diagonal.triangle_lower f ha k t (by
+    intro x y hx hxy hy
+    linear_combination h x y hx hxy hy)
+  unfold area
+  linear_combination step
 
 structure Mask (α : Type*) [Lattice α] where
   low : α → ℝ
@@ -78,18 +64,16 @@ theorem has {x a} (l : a ≤ m.low x) (u : m.high x ≤ a) : m.Has x a :=
 
 variable {m} {x y : α}
 
-theorem Has.tight {a} (h : m.Has x a) : m.Tight x :=
-  h.1.trans h.2.symm
+theorem Has.tight {a} (h : m.Has x a) : m.Tight x := h.1.trans h.2.symm
 
-theorem Tight.val (hx : m.Tight x) (hy : m.Tight y) :
-    m.low x + m.low y = m.low (x ⊔ y) + m.low (x ⊓ y) := by
+theorem Tight.val (hx : m.Tight x) (hy : m.Tight y)
+    : m.low x + m.low y = m.low (x ⊔ y) + m.low (x ⊓ y) := by
   apply le_antisymm (m.sup_low ..)
-  exact (add_le_add (m.le _) (m.le _)).trans (by rw [hx,hy]; exact m.sup_high ..)
+  exact (add_le_add (m.le _) (m.le _)).trans (by rw [hx, hy]; exact m.sup_high ..)
 
 end Mask
 
-theorem box_le {I J : Band} {a b : ℝ} (ij : I ≤ J) (ab : a ≤ b) :
-    I.box a ≤ J.box b :=
+theorem box_le {I J : Band} {a b : ℝ} (ij : I ≤ J) (ab : a ≤ b) : I.box a ≤ J.box b :=
   ⟨ij, max_le_max ab le_rfl⟩
 
 namespace Scene
@@ -113,43 +97,38 @@ def cap (I : Band) (q t a w : ℝ) : s.L w :=
 
 /-- Exact masked value on the whole grid of rectangles. -/
 def AreaLaw {w} (m : Mask (s.L w)) (k : ℝ) (I : Band) (H : ℝ) : Prop :=
-  ∀ ⦃y⦄, 0 ≤ y → y ≤ H → ∀ ⦃d⦄, 0 ≤ d → d ≤ s.D →
-    m.Has (s.rect (I.box y) d w) (k*y*d)
+  ∀ ⦃y⦄, 0 ≤ y → y ≤ H → ∀ ⦃d⦄, 0 ≤ d → d ≤ s.D → m.Has (s.rect (I.box y) d w) (k * y * d)
 
 variable {s} {I J : Band} {q t a b H w y d : ℝ} {m : Mask (s.L w)}
 
-theorem cap_le_iff {X : s.L w} :
-    s.cap I q t a w ≤ X ↔
-      ∀ y, 0 ≤ y → y ≤ a → y ≤ t → s.rect (I.box y) (q*(t-y)) w ≤ X := by
+theorem cap_le_iff {X : s.L w}
+    : s.cap I q t a w ≤ X ↔ ∀ y, 0 ≤ y → y ≤ a → y ≤ t → s.rect (I.box y) (q * (t - y)) w ≤ X := by
   simp only [cap, iSup_le_iff]
 
-theorem rect_le_cap (hy : 0 ≤ y) (ya : y ≤ a) (yt : y ≤ t) :
-    s.rect (I.box y) (q*(t-y)) w ≤ s.cap I q t a w :=
+theorem rect_le_cap (hy : 0 ≤ y) (ya : y ≤ a) (yt : y ≤ t)
+    : s.rect (I.box y) (q * (t - y)) w ≤ s.cap I q t a w :=
   cap_le_iff.mp le_rfl y hy ya yt
 
 theorem cap_mono_width (le : b ≤ a) : s.cap I q t b w ≤ s.cap I q t a w :=
   cap_le_iff.mpr fun _ hy yb yt ↦ rect_le_cap hy (yb.trans le) yt
 
-theorem dur_nonneg (hq : 0 ≤ q) (yt : y ≤ t) : 0 ≤ q*(t-y) :=
-  mul_nonneg hq (sub_nonneg.mpr yt)
+theorem dur_nonneg (hq : 0 ≤ q) (yt : y ≤ t) : 0 ≤ q * (t - y) := mul_nonneg hq (sub_nonneg.mpr yt)
 
-theorem dur_mono (hq : 0 ≤ q) (le : a ≤ b) : q*(t-b) ≤ q*(t-a) :=
+theorem dur_mono (hq : 0 ≤ q) (le : a ≤ b) : q * (t - b) ≤ q * (t - a) :=
   mul_le_mul_of_nonneg_left (sub_le_sub_left le t) hq
 
-theorem dur_le (hq : 0 ≤ q) (fit : q*t ≤ s.D) (hy : 0 ≤ y) : q*(t-y) ≤ s.D :=
+theorem dur_le (hq : 0 ≤ q) (fit : q * t ≤ s.D) (hy : 0 ≤ y) : q * (t - y) ≤ s.D :=
   (mul_le_mul_of_nonneg_left (sub_le_self _ hy) hq).trans fit
 
 namespace Sees
 
-theorem thinner (h : s.Sees (I.box H)) (le : a ≤ H) : s.Sees (I.box a) :=
-  h.mono (box_le le_rfl le)
+theorem thinner (h : s.Sees (I.box H)) (le : a ≤ H) : s.Sees (I.box a) := h.mono (box_le le_rfl le)
 
-theorem standard_law (h : s.Sees (I.box H)) :
-    s.AreaLaw (s.standard w) (s.F.ρ * I.ell) I H := by
+theorem standard_law (h : s.Sees (I.box H)) : s.AreaLaw (s.standard w) (s.F.ρ * I.ell) I H := by
   intro y hy le d hd ld
   have e := (h.thinner le).wtL_rect hd ld w
   rw [Box.mass, Band.band_box, Band.h_box_of_nonneg _ hy, mul_comm y I.ell, ← mul_assoc] at e
-  exact ⟨e,e⟩
+  exact ⟨e, e⟩
 
 variable (h : s.Sees (I.box a))
 include h
@@ -157,47 +136,44 @@ include h
 theorem pkt_mono (le : b ≤ a) : s.pkt I b w ≤ s.pkt I a w :=
   h.rect_nest s.nn le_rfl (box_le le_rfl le) w
 
-theorem rect_inf_pkt (le : b ≤ a) (pd : 0 ≤ d) (ld : d ≤ s.D) (w) :
-    s.rect (I.box a) d w ⊓ s.pkt I b w = s.rect (I.box b) d w := by
+theorem rect_inf_pkt (le : b ≤ a) (pd : 0 ≤ d) (ld : d ≤ s.D) (w)
+    : s.rect (I.box a) d w ⊓ s.pkt I b w = s.rect (I.box b) d w := by
   rw [h.rect_eq pd ld, (h.thinner le).rect_eq pd ld, inf_right_comm,
     inf_of_le_right (h.pkt_mono le)]
 
-variable (hq : 0 ≤ q) (fit : q*t ≤ s.D)
+variable (hq : 0 ≤ q) (fit : q * t ≤ s.D)
 include hq fit
 
 theorem cap_le_pkt : s.cap I q t a w ≤ s.pkt I a w :=
   cap_le_iff.mpr fun _ hy ya yt ↦
     h.rect_mono (box_le le_rfl ya) (dur_nonneg hq yt) (dur_le hq fit hy) le_rfl w
 
-private theorem cap_strip (hb : 0 ≤ b) :
-    s.cap I q t a w ≤ s.cap I q t b w ⊔ s.rect (I.box a) (q*(t-b)) w := by
+private theorem cap_strip (hb : 0 ≤ b)
+    : s.cap I q t a w ≤ s.cap I q t b w ⊔ s.rect (I.box a) (q * (t - b)) w := by
   rw [cap_le_iff]
   intro y hy ya yt
-  rcases le_total y b with yb|by'
+  rcases le_total y b with yb | by'
   · exact (rect_le_cap hy yb yt).trans le_sup_left
-  · exact (h.rect_mono (box_le le_rfl ya) (dur_nonneg hq yt)
-      (dur_mono hq by') (dur_le hq fit hb) w).trans le_sup_right
+  · exact (h.rect_mono (box_le le_rfl ya) (dur_nonneg hq yt) (dur_mono hq by') (dur_le hq fit hb)
+      w).trans le_sup_right
 
-theorem cap_inf_pkt (hb : 0 ≤ b) (le : b ≤ a) :
-    s.cap I q t a w ⊓ s.pkt I b w = s.cap I q t b w := by
+theorem cap_inf_pkt (hb : 0 ≤ b) (le : b ≤ a)
+    : s.cap I q t a w ⊓ s.pkt I b w = s.cap I q t b w := by
   have inc := (h.thinner le).cap_le_pkt (w := w) hq fit
   apply le_antisymm _ (le_inf (cap_mono_width le) inc)
-  rcases le_total t b with tb|bt
+  rcases le_total t b with tb | bt
   · exact inf_le_left.trans (cap_le_iff.mpr fun _ hy _ yt ↦ rect_le_cap hy (yt.trans tb) yt)
   apply (inf_le_inf (h.cap_strip hq fit hb) le_rfl).trans
-  rw [sup_inf_assoc_of_le _ inc,
-    h.rect_inf_pkt le (dur_nonneg hq bt) (dur_le hq fit hb)]
+  rw [sup_inf_assoc_of_le _ inc, h.rect_inf_pkt le (dur_nonneg hq bt) (dur_le hq fit hb)]
   exact sup_le le_rfl (rect_le_cap hb le_rfl bt)
 
 omit h hq fit in
-theorem cap_zero (ht : 0 ≤ t) :
-    s.cap I q t 0 w = s.rect (I.box 0) (q*(t-0)) w :=
+theorem cap_zero (ht : 0 ≤ t) : s.cap I q t 0 w = s.rect (I.box 0) (q * (t - 0)) w :=
   le_antisymm (cap_le_iff.mpr fun _ hy hy' _ ↦ by rw [le_antisymm hy' hy])
     (rect_le_cap le_rfl le_rfl ht)
 
-theorem mask_cap {k} (law : s.AreaLaw m k I H) (aH : a ≤ H)
-    (ha : 0 ≤ a) (ha' : a ≤ t) :
-    m.Has (s.cap I q t a w) (k*q * area t a) := by
+theorem mask_cap {k} (law : s.AreaLaw m k I H) (aH : a ≤ H) (ha : 0 ≤ a) (ha' : a ≤ t)
+    : m.Has (s.cap I q t a w) (k * q * area t a) := by
   have z : m.Has (s.cap I q t 0 w) 0 := by
     rw [cap_zero (ha.trans ha'), sub_zero]
     have := law le_rfl (ha.trans aH) (mul_nonneg hq (ha.trans ha')) fit
@@ -210,13 +186,13 @@ theorem mask_cap {k} (law : s.AreaLaw m k I H) (aH : a ≤ H)
     have yt := hy.trans ha'
     have pd := dur_nonneg hq yt
     have ld := dur_le hq fit ny
-    have r := m.sup_low (s.rect (I.box y) (q*(t-y)) w) (s.cap I q t x w)
-    have sup := m.mono_low (sup_le (rect_le_cap ny le_rfl yt) (cap_mono_width xy) :
-      _ ≤ s.cap I q t y w)
-    have inf := m.mono_low (inf_le_inf (le_refl (s.rect (I.box y) (q*(t-y)) w))
-      ((h.thinner (xy.trans hy)).cap_le_pkt hq fit))
-    rw [(h.thinner hy).rect_inf_pkt xy pd ld,
-      (law hx (xy.trans (hy.trans aH)) pd ld).1] at inf
+    have r := m.sup_low (s.rect (I.box y) (q * (t - y)) w) (s.cap I q t x w)
+    have sup :=
+      m.mono_low (sup_le (rect_le_cap ny le_rfl yt) (cap_mono_width xy) : _ ≤ s.cap I q t y w)
+    have inf :=
+      m.mono_low (inf_le_inf (le_refl (s.rect (I.box y) (q * (t - y)) w))
+        ((h.thinner (xy.trans hy)).cap_le_pkt hq fit))
+    rw [(h.thinner hy).rect_inf_pkt xy pd ld, (law hx (xy.trans (hy.trans aH)) pd ld).1] at inf
     rw [(law ny (hy.trans aH) pd ld).1] at r
     linarith only [r, sup, inf]
   · rw [← sub_zero (m.high _), ← z.2]
@@ -225,16 +201,17 @@ theorem mask_cap {k} (law : s.AreaLaw m k I H) (aH : a ≤ H)
     have xt := xy.trans (hy.trans ha')
     have pd := dur_nonneg hq xt
     have ld := dur_le hq fit hx
-    have r := m.sup_high (s.cap I q t x w) (s.rect (I.box y) (q*(t-x)) w)
+    have r := m.sup_high (s.cap I q t x w) (s.rect (I.box y) (q * (t - x)) w)
     have sup := m.mono_high ((h.thinner hy).cap_strip (w := w) hq fit hx)
-    have inf := m.mono_high (le_inf (rect_le_cap hx le_rfl xt)
-      ((h.thinner hy).rect_nest pd ld (box_le le_rfl xy) w))
+    have inf :=
+      m.mono_high (le_inf (rect_le_cap hx le_rfl xt)
+        ((h.thinner hy).rect_nest pd ld (box_le le_rfl xy) w))
     rw [(law hx (xy.trans (hy.trans aH)) pd ld).2] at inf
     rw [(law (hx.trans xy) (hy.trans aH) pd ld).2] at r
     linarith only [r, sup, inf]
 
-theorem wtL_cap (ha : 0 ≤ a) (ha' : a ≤ t) :
-    s.wtL (s.cap I q t a w) = s.F.ρ * I.ell * q * area t a :=
+theorem wtL_cap (ha : 0 ≤ a) (ha' : a ≤ t)
+    : s.wtL (s.cap I q t a w) = s.F.ρ * I.ell * q * area t a :=
   (h.mask_cap hq fit h.standard_law le_rfl ha ha').1
 
 end Sees

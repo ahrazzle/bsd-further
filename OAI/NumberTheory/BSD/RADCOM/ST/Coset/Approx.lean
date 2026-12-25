@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.BoxProfile
@@ -20,8 +21,8 @@ variable {X : Type*} [MeasurableSpace X]
 def factorMeasure (i : Intensity G) (c : Z G → X) (P : Profile G) : Measure X :=
   (i.μ.restrict P.hypo).map (fun y => c y.1)
 
-instance (i : Intensity G) (c : Z G → X) (P : Profile G) :
-    IsFiniteMeasure (factorMeasure i c P) := by
+instance (i : Intensity G) (c : Z G → X) (P : Profile G)
+    : IsFiniteMeasure (factorMeasure i c P) := by
   have : IsFiniteMeasure (i.μ.restrict P.hypo) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact lt_top_iff_ne_top.mpr (i.finite P)⟩
   unfold factorMeasure
@@ -160,17 +161,18 @@ lemma piece_le (P : Profile G) {A : Set (Z G)} (hA : MeasurableSet A) : P.piece 
   rw [P.piece_apply hA]
   exact indicator_le_self' (fun x _ => P.nonneg x) _
 
-/-- Simultaneous excess cover over a set: everywhere in the set, either
-the first two profiles both have excess or the last has excess. -/
+/--
+Simultaneous excess cover over a set: everywhere in the set, either
+the first two profiles both have excess or the last has excess.
+-/
 def TripleCover (σ : Measure (Z G)) (w : ℝ) (P Q R : Profile G) (S : Set (Z G)) : Prop :=
-  ∀ z ∈ S,
-    ((w < ∫ y, P (z/y) ∂σ) ∧ (w < ∫ y, Q (z/y) ∂σ)) ∨
-    (w < ∫ y, R (z/y) ∂σ)
+  ∀ z ∈ S, ((w < ∫ y, P (z/y) ∂σ) ∧ (w < ∫ y, Q (z/y) ∂σ)) ∨ (w < ∫ y, R (z/y) ∂σ)
 
 section Approx
 
-variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
-    {σ : Measure (Z G)} [IsFiniteMeasureOnCompacts σ]
+variable
+  {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
+  {σ : Measure (Z G)} [IsFiniteMeasureOnCompacts σ]
 
 /-- Approximate a mask on one box by a continuous profile with guaranteed excess
 throughout the inverse image of `J`. -/

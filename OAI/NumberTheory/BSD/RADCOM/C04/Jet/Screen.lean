@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Reduction
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Generation
@@ -15,14 +16,15 @@ open OAI.NumberTheory.HeckeWeil.AR Set First
 
 universe u v
 
-variable {ι : Type v} {ν : ι → ℝ} [AngleAPI.{u,v}] (A : Arith.{u} ν)
-    (i : ι) {t : ℝ}
+variable {ι : Type v} {ν : ι → ℝ} [AngleAPI.{u, v}] (A : Arith.{u} ν) (i : ι) {t : ℝ}
 
 /-- Specialization of a bounded nonnegative flag in a local rank window. -/
-def screen (ht : 0 ≤ t) {x : A.X} (hx : InCap 0 t x) : Win (A.Y i) t :=
-  ⟨A.R i x, by
+def screen (ht : 0 ≤ t) {x : A.X} (hx : InCap 0 t x) : Win (A.Y i) t := ⟨
+  A.R i x,
+  by
     rw [max_eq_left ht]
-    exact specialize_cap (A.arith.mono i) (A.isSpec i) ht hx⟩
+    exact specialize_cap (A.arith.mono i) (A.isSpec i) ht hx
+⟩
 
 variable (ht : 0 ≤ t) {x : A.X} (hx : InCap 0 t x)
 
@@ -70,21 +72,22 @@ private lemma kernel_loss {L L' : Type*} [RankLat L] [RankLat L']
   exact len_mono (inf_le_inf h le_rfl)
 
 include ht hx in
-/-- Compare two specialized flags after dropping tape widths. If the
+/--
+Compare two specialized flags after dropping tape widths. If the
 wider screens compare, their common part still compares downstairs,
 and loss in length is controlled by a single upstairs object
-(e.g. the first packet). -/
-theorem screen_loss (r : Arrow A B)
+(e.g. the first packet).
+-/
+theorem screen_loss
+    (r : Arrow A B)
     {y : A.X} (hy : InCap 0 t y)
-    {x' y' : B.X} (hx' : InCap 0 t x') (hy' : InCap 0 t y')
-    (lx : len x' = len x) (ly : len y' = len x)
-    (mx : ∀ s, 0 < s → s ≤ t → r.map (cut x s) ≤ cut x' s)
+    {x' y' : B.X} (hx' : InCap 0 t x') (hy' : InCap 0 t y') (lx : len x' = len x)
+    (ly : len y' = len x) (mx : ∀ s, 0 < s → s ≤ t → r.map (cut x s) ≤ cut x' s)
     (my : ∀ s, 0 < s → s ≤ t → r.map (cut y s) ≤ cut y' s)
-    (cmp : ∀ a b, 0 < a → a < b → b ≤ t →
-      A.red i (b-a) (cut x b) ≤ A.red i (b-a) (cut y a))
+    (cmp : ∀ a b, 0 < a → a < b → b ≤ t → A.red i (b - a) (cut x b) ≤ A.red i (b - a) (cut y a))
     (u : A.L) (hu : ∀ s, 0 < s → s ≤ t → cut x s ≤ u)
-    {C : ℝ} (hc : t * len u - len ((r.loc i t).map (A.red i t u)) ≤ C) :
-    dist (B.R i x') (B.R i y') ^ 2 ≤ t * (2 * C) := by
+    {C : ℝ} (hc : t * len u - len ((r.loc i t).map (A.red i t u)) ≤ C)
+    : dist (B.R i x') (B.R i y') ^ 2 ≤ t * (2 * C) := by
   let w := (r.loc i t).map (screen A i ht hx)
   have wx : w ≤ screen B i ht hx' := screen_map i ht hx r hx' mx
   have wy : w ≤ screen B i ht hy' :=

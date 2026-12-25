@@ -25,8 +25,7 @@ def natural : Route := ⟨false, fun _ => false⟩
 variable {m : ℕ}
 
 /-- Node → ordinal. -/
-def pos (r : Route) : Twin m ≃ Fin (2*m) :=
-  (twinOrder r.first r.rev).symm
+def pos (r : Route) : Twin m ≃ Fin (2 * m) := (twinOrder r.first r.rev).symm
 
 lemma pos_apply (r : Route) (b : Bool) (i : Fin m) :
     (r.pos (b,i)).val = (if b = r.first then 0 else m) + (orient (r.rev b) i).val := by
@@ -44,7 +43,6 @@ lemma pos_apply (r : Route) (b : Bool) (i : Fin m) :
     rw [e] at h
     rw [← h, Equiv.symm_apply_apply, val_sndRow]
 
-
 @[simp] lemma pos_natural : natural.pos = twinEquiv m := by
   apply Equiv.ext
   rintro ⟨(_|_),i⟩
@@ -56,7 +54,6 @@ lemma pos_apply (r : Route) (b : Bool) (i : Fin m) :
     simp [natural, orient]
 
 end Route
-
 
 /-- A cell's offsets as a function on Bool. -/
 def offsets (g : ℤ) (b : Bool) : ℤ := if b then g else 0
@@ -95,7 +92,6 @@ lemma orth : R.bit.Orth R.page := Port.fst_orth_snd.inside R.strip
   change (R.strip.get _).2 = _
   simp
 
-
 lemma put_bit (s : S) (b) : R.bit.put s b = R.strip.put s (b, R.page.get s) := rfl
 
 lemma put_page (s : S) (i) : R.page.put s i = R.strip.put s (R.bit.get s, i) := rfl
@@ -105,8 +101,7 @@ lemma put_page (s : S) (i) : R.page.put s i = R.strip.put s (R.bit.get s, i) := 
 @[simp] lemma gap_put_bit (s b) : R.gap (R.bit.put s b) = R.gap s := R.gap_put ..
 
 /-- Disjointness and size control. -/
-def Fits (k : ℕ) : Prop :=
-  ∀ s, m ≤ (R.gap s).natAbs ∧ (R.gap s).natAbs + 2*m ≤ k
+def Fits (k : ℕ) : Prop := ∀ s, m ≤ (R.gap s).natAbs ∧ (R.gap s).natAbs + 2 * m ≤ k
 
 def node (s : S) : ℤ := twinZ (R.gap s) (R.strip.get s)
 
@@ -125,7 +120,6 @@ def pos (r : S → Route) (s : S) := (r s).pos (R.strip.get s)
   funext s
   simp [pos, index]
 
-
 lemma pos_put {r} (h : R.strip.Free r) (s a) : R.pos r (R.strip.put s a) = (r s).pos a := by
   rw [pos, h, Port.get_put]
 
@@ -136,8 +130,10 @@ def Ordered {α : Type*} [Preorder α] (r : S → Route) (v : S → α) : Prop :
   ∀ s t, R.strip.Fiber s t → R.pos r s ≤ R.pos r t → v s ≤ v t
 
 /-- Combine independent ports. -/
-def fromPair (b : Port S Bool) (p : Port S (Fin m)) (o : b.Orth p)
-    (gap : S → ℤ) (bg : b.Free gap) (pg : p.Free gap) : Rail S m :=
+def fromPair
+    (b : Port S Bool) (p : Port S (Fin m)) (o : b.Orth p)
+    (gap : S → ℤ) (bg : b.Free gap) (pg : p.Free gap)
+    : Rail S m :=
   ⟨b.pair p o, gap, bg.pair pg o⟩
 
 @[simp] lemma bit_fromPair (b p o gap bg pg) :

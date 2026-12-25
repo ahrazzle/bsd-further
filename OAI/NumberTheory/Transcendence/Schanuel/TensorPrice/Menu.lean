@@ -20,7 +20,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor
 open scoped Classical
 
-open Filter Topology
 open scoped Pointwise
 
 variable {K S S' I X : Type} [Field K]
@@ -36,11 +35,7 @@ variable {x y : Obj K S}
 
 instance : SetLike (Menu K S) (Obj K S) where
   coe := carrier
-  coe_injective := by rintro ⟨_,_,_⟩ ⟨_,_,_⟩ rfl; rfl
-
-@[ext]
-lemma ext {m n : Menu K S} (h : ∀ x, x ∈ m ↔ x ∈ n) : m = n :=
-  SetLike.ext h
+  coe_injective := by rintro ⟨_, _, _⟩ ⟨_, _, _⟩ rfl; rfl
 
 lemma finite (m : Menu K S) : (m : Set (Obj K S)).Finite := m.2
 
@@ -60,22 +55,14 @@ instance : SemilatticeSup (Menu K S) :=
 
 lemma le_iff {m n : Menu K S} : m ≤ n ↔ (m : Set (Obj K S)) ⊆ n := Iff.rfl
 
-@[simp]
-lemma coe_sup (m n : Menu K S) : ↑(m ⊔ n) = (m : Set (Obj K S)) ∪ ↑n := rfl
-
-@[simp]
-lemma mem_sup {m n : Menu K S} : x ∈ m ⊔ n ↔ x ∈ m ∨ x ∈ n := Iff.rfl
-
-def single (x : Obj K S) (h : x ≠ 0) : Menu K S :=
-  ⟨{x},Set.finite_singleton _,Live.singleton h⟩
+def single (x : Obj K S) (h : x ≠ 0) : Menu K S := ⟨{x}, Set.finite_singleton _, Live.singleton h⟩
 
 @[simp] lemma coe_single (hx : x ≠ 0) : (single x hx : Set (Obj K S)) = {x} := rfl
 
 @[simp] lemma mem_single (hx : x ≠ 0) : y ∈ single x hx ↔ y = x := Iff.rfl
 
 instance : One (Menu K S) := ⟨single 1 one_ne_zero⟩
-instance : Mul (Menu K S) :=
-  ⟨fun m n => ⟨_, m.finite.mul n.finite, m.live.mul n.live⟩⟩
+instance : Mul (Menu K S) := ⟨fun m n => ⟨_, m.finite.mul n.finite, m.live.mul n.live⟩⟩
 
 lemma finite_pow {α : Type*} [Monoid α] {s : Set α} (hs : s.Finite) (n : ℕ) :
     (s ^ n).Finite := by
@@ -83,18 +70,13 @@ lemma finite_pow {α : Type*} [Monoid α] {s : Set α} (hs : s.Finite) (n : ℕ)
   | zero => rw [pow_zero]; exact Set.finite_singleton _
   | succ n ih => rw [pow_succ]; exact ih.mul hs
 
-instance : Pow (Menu K S) ℕ :=
-  ⟨fun m n => ⟨_, finite_pow m.finite n, m.live.pow n⟩⟩
+instance : Pow (Menu K S) ℕ := ⟨fun m n => ⟨_, finite_pow m.finite n, m.live.pow n⟩⟩
 
 instance : CommMonoid (Menu K S) :=
   SetLike.coe_injective.commMonoid _ rfl (fun _ _ => rfl) (fun _ _ => rfl)
 
-instance : Tropical.SupDistrib (Menu K S) :=
-  ⟨fun _ _ _ => SetLike.coe_injective Set.union_mul⟩
+instance : Tropical.SupDistrib (Menu K S) := ⟨fun _ _ _ => SetLike.coe_injective Set.union_mul⟩
 
-@[simp] lemma coe_one : (↑(1 : Menu K S) : Set (Obj K S)) = 1 := rfl
-@[simp] lemma mem_one : x ∈ (1 : Menu K S) ↔ x = 1 := Iff.rfl
-@[simp] lemma coe_mul (m n : Menu K S) : ↑(m*n) = (m : Set (Obj K S)) * (n : Set (Obj K S)) := rfl
 @[simp] lemma coe_pow (m : Menu K S) (n : ℕ) :
     (↑(m^n) : Set (Obj K S)) = (m : Set (Obj K S)) ^ n := rfl
 lemma mul_mem {m n : Menu K S} (hx : x ∈ m) (hy : y ∈ n) : x*y ∈ m*n :=
@@ -109,14 +91,12 @@ lemma single_mul (hx : x ≠ 0) (hy : y ≠ 0) :
 /-- Site map, acting on menus. -/
 def map (f : S → S') : Menu K S →* Menu K S' where
   toFun m := ⟨_, m.finite.image _, m.live.map f⟩
-  map_one' := SetLike.coe_injective (by
-    change _ '' (1 : Set (Obj K S)) = 1
-    rw [Set.image_one, map_one]
-    rfl)
+  map_one' :=
+    SetLike.coe_injective (by
+      change _ '' (1 : Set (Obj K S)) = 1
+      rw [Set.image_one, map_one]
+      rfl)
   map_mul' _ _ := SetLike.coe_injective (Set.image_mul _)
-
-@[simp] lemma coe_map (f : S → S') (m : Menu K S) :
-    (map f m : Set (Obj K S')) = Obj.map f '' (m : Set (Obj K S)) := rfl
 
 lemma mem_map {f : S → S'} {m : Menu K S} {y : Obj K S'} :
     y ∈ map f m ↔ ∃ x ∈ m, Obj.map f x = y := Iff.rfl

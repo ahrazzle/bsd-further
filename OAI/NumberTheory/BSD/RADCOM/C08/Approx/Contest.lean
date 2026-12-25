@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Lab
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Input
@@ -47,7 +48,7 @@ def op (x y : ℕ) : (M.X * M.X).End →+* Cyl C := (M.edge x y).cyl
 lemma op_eq {x y} (h : x ≠ y) (f) :
     M.op x y f = ((M.vertex x).join _ (M.apart h)).cyl f :=
   Word.cyl_eq _ _ (by simp [edge,vertex,atom,Word.join,Word.single,h]) rfl
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 open Word
 

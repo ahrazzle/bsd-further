@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Nat
@@ -30,7 +31,9 @@ lemma bitloop [Bus α] (x : σ → ℕ) (f : σ → ℕ → α)
     | zero =>
       intro i h
       rw [zero_mul, add_zero]
-      exact start.congr (fun s => by rw [Nat.div_eq_of_lt (by oom [span_lt x s])])
+      rw [zero_add] at h
+      exact start.congr fun s => by rw [Nat.div_eq_of_lt ((span_lt x s).trans_le
+        (Nat.pow_le_pow_right (by decide) h))]
     | succ j ih =>
       intro i hi
       rw [Nat.succ_mul, ← add_assoc]
@@ -61,32 +64,18 @@ private lemma div_rec (a b : ℕ) :
      let r := Nat.bit (a.testBit 0) z.2
      let c := decide (0 < b ∧ b ≤ r)
      (Nat.bit c z.1, if c then r - b else r)) = (a / b, a % b) := by
-  let q := a / 2 / b
-  let r := Nat.bit (a.testBit 0) (a / 2 % b)
-  have he : a = r + b * (2 * q) := by
-    have h := ALU.recLow a
-    have g := Nat.div_add_mod (a / 2) b
-    unfold q r
-    rw [mul_left_comm]
-    simp only [Nat.bit, ALU.low] at h ⊢
-    revert h; cases a.testBit 0 <;> simp only [Bool.cond_true, Bool.cond_false] <;> omega
-  let c := decide (0 < b ∧ b ≤ r)
-  change (Nat.bit c q, if c then r - b else r) = _
-  conv => rhs; rw [he]
   rcases Nat.eq_zero_or_pos b with rfl | hb
-  · simp [q, c]
-  rw [Nat.add_mul_div_left _ _ hb, Nat.add_mul_mod_self_left]
-  have hr : r < 2 * b := by
-    have := Nat.mod_lt (a / 2) hb
-    unfold r
-    cases a.testBit 0 <;> simp [Nat.bit] <;> omega
-  rcases lt_or_ge r b with h | h
-  · rw [Nat.div_eq_of_lt h, Nat.mod_eq_of_lt h]
-    simp [c, h.not_ge, Nat.bit]
-  · rw [show r / b = 1 from Nat.div_eq_of_lt_le (k := 1)
-      (by simpa using h) (by simpa [mul_comm] using hr),
-      Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
-    simp [c, h, hb, Nat.bit, add_comm]
+  · simpa [ALU.low, Nat.bit] using (ALU.recLow a).symm
+  dsimp only
+  symm
+  rw [Prod.mk.injEq, Nat.div_mod_unique hb]
+  have h := ALU.recLow a
+  have hq := Nat.div_add_mod (a / 2) b
+  have hr := Nat.mod_lt (a / 2) hb
+  unfold ALU.low at h
+  cases e : a.testBit 0 <;>
+    simp [e, Nat.bit, hb, Bool.cond_eq_ite] at h ⊢ <;>
+    split <;> simp only [Nat.mul_add, Nat.mul_one, Nat.mul_left_comm b 2] <;> omega
 
 @[oom_hint] lemma bit_le (b : Bool) (x : ℕ) : Nat.bit b x ≤ 2 * x + 1 := by
   cases b <;> simp [Nat.bit]
@@ -127,23 +116,10 @@ lemma qrNat (hx : Cost D x k) (hy : Cost D y l) :
     intro ht
     have h : y s < span x := by
       by_contra! h
-      rw [Nat.testBit_lt_two_pow (by oom [span_lt x s])] at ht
+      rw [Nat.testBit_lt_two_pow ((span_lt x s).trans_le
+        (Nat.pow_le_pow_right (by decide) h))] at ht
       contradiction
     exact ⟨⟨_, h⟩, rfl, ht⟩
-
-@[wire_rule] lemma twoPowNat (hx : Cost D x k) :
-    Cost D (fun s => (2 : ℕ) ^ (x s))
-      (k + shield 2048 * (1 + peak x) * (1 + span x)) := by
-  apply hx.bind
-  let n := peak x + 1
-  refine Cost.congr (x := fun s =>
-    ofBits (fun i : Fin n => decide (x s = i.val))) ?_ ?_
-  · wire; oom
-  · intro s
-    have h : x s < n := Nat.lt_succ_of_le (le_peak x s)
-    have hh := ofBits_bits (2 ^ (x s)) (n := n) (by oom)
-    refine Eq.trans ?_ hh
-    congr 1; funext i; simp [bits, Nat.testBit_two_pow]
 
 lemma bitwiseNat (f : Bool → Bool → Bool) (hf : f false false = false)
     (hx : Cost D x k) (hy : Cost D y l) :
@@ -157,7 +133,9 @@ lemma bitwiseNat (f : Bool → Bool → Bool) (hf : f false false = false)
   · wire [gf]; oom
   · intro s
     have h : Nat.bitwise f (x s) (y s) < 2 ^ n :=
-      Nat.bitwise_lt_two_pow (by oom [span_lt x s]) (by oom [span_lt y s])
+      Nat.bitwise_lt_two_pow
+        ((span_lt x s).trans_le (Nat.pow_le_pow_right (by decide) (le_max_left ..)))
+        ((span_lt y s).trans_le (Nat.pow_le_pow_right (by decide) (le_max_right ..)))
     refine Eq.trans ?_ (ofBits_bits _ h)
     congr 1; funext i; exact (Nat.testBit_bitwise hf ..).symm
 
@@ -191,29 +169,16 @@ lemma bitwiseNat (f : Bool → Bool → Bool) (hf : f false false = false)
     wire; oom
   | @insert i t hi ih =>
     simp only [Finset.sum_insert hi] at lt ⊢
-    have h1 s : f s i < 2 ^ n := by have := lt s; omega
+    have h1 s : f s i < 2 ^ n := (Nat.le_add_right ..).trans_lt (lt s)
     have h2 s : t.sum (f s) < 2 ^ n := (Nat.le_add_left ..).trans_lt (lt s)
     exact (addN n h1 h2 (h i) (ih h2)).le (by
-      rw [Finset.card_insert_of_notMem hi, add_mul, one_mul]; oom)
+      rw [Finset.card_insert_of_notMem hi, add_mul, one_mul]
+      exact le_of_eq (by simp only [add_assoc]))
 
 end Cost
 
 attribute [wire_rule] tally
 attribute [oom_hint] Finset.card_univ
-
-@[wire_rule] lemma Cost.clogNat [Finite σ] (hx : Cost D x k) :
-    Cost D (fun s => Nat.clog 2 (x s))
-      (k + shield 65536 * (1 + span x) ^ 2) := by
-  apply hx.bind
-  refine Cost.congr (x := fun s =>
-    ∑ i : Fin (span x), if 2 ^ i.val < x s then 1 else 0) ?_ ?_
-  · wire; oom
-  intro s
-  have hl : Nat.clog 2 (x s) ≤ span x :=
-    (Nat.clog_le_iff_le_pow (by decide)).mpr (span_lt x s).le
-  have g (i : ℕ) : 2 ^ i < x s ↔ i < Nat.clog 2 (x s) := by
-    rw [← not_le, ← Nat.clog_le_iff_le_pow (by decide), not_le]
-  simp only [g, Finset.sum_boole, Fin.card_filter_val_lt, min_eq_right hl, Nat.cast_id]
 
 namespace Gates
 
@@ -224,21 +189,6 @@ lemma via_fin [Bus α] (f : α → Fin n)
 @[wire_rule] lemma finAdd :
     Gates (fun p : Fin n × Fin n => p.1 + p.2) (shield 8192 * (1 + Nat.clog 2 n)) := by
   apply via_fin; simp only [Fin.val_add_eq_ite]; wire; oom
-
-private lemma sub_val (a b : Fin n) :
-    (a - b).val = if a.val < b.val then n - b.val + a.val else a.val - b.val := by
-  split
-  · rw [Fin.val_sub, Nat.mod_eq_of_lt (by omega)]
-  · exact Fin.sub_val_of_le (by omega)
-
-@[wire_rule] lemma finSub :
-    Gates (fun p : Fin n × Fin n => p.1 - p.2) (shield 8192 * (1 + Nat.clog 2 n)) := by
-  apply via_fin; simp only [sub_val]; wire; oom
-
-@[wire_rule] lemma finMul :
-    Gates (fun p : Fin n × Fin n => p.1 * p.2)
-      (shield 33554432 * (1 + Nat.clog 2 n) ^ 2) := by
-  apply via_fin; simp only [Fin.val_mul]; wire; oom
 
 @[wire_rule] lemma fin_lt :
     Gates (fun p : Fin n × Fin n => p.1 < p.2) (128 * (1 + Nat.clog 2 n)) := by
@@ -252,12 +202,6 @@ private lemma sub_val (a b : Fin n) :
 
 attribute [wire_rule] Fin.cast Fin.castLE Fin.castLT Fin.castAdd Fin.castSucc
   Fin.addNat Fin.natAdd Fin.ofNat Fin.rev Fin.pred Fin.subNat
-
-@[wire_rule] lemma finSucc :
-    Gates (@Fin.succ n) (128 * (1 + Nat.clog 2 n)) := by
-  apply via_fin
-  change Gates (fun i : Fin n => i.val + 1) _
-  wire; oom
 
 end Gates
 

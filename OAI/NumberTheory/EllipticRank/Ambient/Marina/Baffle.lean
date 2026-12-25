@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Clarion
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Cells
@@ -20,14 +21,19 @@ namespace Earshot
 variable {ι : Type} [Fintype ι] {S : Scene} {p : Nat.Primes}
 variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
-/-- The signal is not heard in cells beyond the angular stop, in any
-attested world. -/
-def Baffled (C : Ctx G.flow) (v : FinEmb F p) (a : Chart S ι) (k : Sector ι)
-    {A : Type} (x : C.Ω → A) : Prop :=
-  ∀ ⦃t w⦄, Attest C v t w →
-    ∀ ⦃U : Set (Space ι)⦄, IsCell U → PosBand U →
-    ∀ f ∈ k.faces, (∀ q ∈ U, 0 < f (mom ι q)) →
-    ∀ g : A → Ainf p, w.proj (frame a) U (g ∘ x) = 0
+/--
+The signal is not heard in cells beyond the angular stop, in any
+attested world.
+-/
+def Baffled
+    (C : Ctx G.flow) (v : FinEmb F p) (a : Chart S ι) (k : Sector ι) {A : Type} (x : C.Ω → A)
+    : Prop :=
+  ∀ ⦃t w⦄,
+    Attest C v t w
+      → ∀ ⦃U : Set (Space ι)⦄,
+        IsCell U → PosBand U
+          → ∀ f ∈ k.faces,
+            (∀ q ∈ U, 0 < f (mom ι q)) → ∀ g : A → Ainf p, w.proj (frame a) U (g ∘ x) = 0
 
 variable {a : Chart S ι} {k : Sector ι} {b : Band} {m : ℕ} {h : ℝ}
 variable {A : Type} {x : C.Ω → A} {g : A → Ainf p}
@@ -65,28 +71,17 @@ lemma hears_cone {α : Type} {w : World S p α} {t} {f}
 
 variable [Flow.Laws G.flow] [Probing G]
 
--- Variant of Ray.pay_row for an aperture.
+/-- Variant of `Ray.pay_row` for an aperture: price the probe on the cone with the cone mass
+estimate `mass`, then the band probe is free, because the baffle silences the rest of the band. -/
 lemma pay_probe (hv : Baffled C v a k x) {t w} (att : Attest C v t w) {μ} (hn : 0 ≤ μ)
     (pHit : w.Hit (bandLabel (frame a) b (m-1)) 0 h (g ∘ x))
     (uHit : w.Hit (bandLabel (frame a) b m) (-μ) h (g ∘ x)) :
     Pays C v t (.probe h (bandLabel (frame a) b m) (g ∘ x)) (k.mass * (b.mu * μ)) := by
-  let charge := (m - (m-1) : ℕ) * ((frame a).mass (scope a k b) * μ)
   let localTest : Sheet S p C.Ω := .probe h (coneLabel a k b m) (g ∘ x)
-  have localPays : Pays C v t localTest charge := by
-    intro z
-    have hp := hears_cone (k := k) pHit
-    have hu := hears_cone (k := k) uHit
-    simpa only [mul_zero,add_zero] using!
-      att.add_probe z h (coneLabel a k b m) (g ∘ x) μ 0 (m-1) (Nat.sub_le ..)
-        (fun _ _ => by simpa only [mul_zero,add_zero])
-        (by rw [sub_zero]; exact hp) (by simpa only [sub_zero])
-  have low : charge ≤ k.mass * (b.mu * μ) := by
-    have nn : 0 ≤ (frame a).mass (scope a k b) := MeasureTheory.measureReal_nonneg
-    rw [← mul_assoc]
-    refine (mul_le_of_le_one_left (mul_nonneg nn hn) ?_).trans
-      (mul_le_mul_of_nonneg_right (mass a k b) hn)
-    exact_mod_cast show m - (m - 1) ≤ 1 by omega
-  refine (localPays.relax low).then_free ?_
+  have localPays : Pays C v t localTest (k.mass * b.mu * μ) :=
+    att.pay_level (l := coneLabel a k b m) hn (mass a k b) (hears_cone pHit) (hears_cone uHit)
+  rw [← mul_assoc]
+  refine localPays.then_free ?_
   obtain ⟨w',att'⟩ := attest C v localTest
   exact Checks.probe.free att' (hears_band hv att' (Checks.probe.forces_self att'))
 

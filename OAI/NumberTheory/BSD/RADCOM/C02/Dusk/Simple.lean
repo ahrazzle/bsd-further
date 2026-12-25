@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Exhaust
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Buy
 
 /-! # Cells and simple profiles -/
 
@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory
 open scoped RealInnerProductSpace Pointwise
-
-open Topology
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {S : Scene} {p : Nat.Primes} {α : Type}
@@ -132,6 +130,14 @@ variable (l : List (Block F.M)) (V : Set F.M)
       cell F x f k b.U b.a + simple F x f k l := by
   simp [simple,add_left_comm]
 
+lemma stamp_le_simple :
+    stamp S p (F.site x) f ≤ simple F x f k l := by
+  unfold simple
+  refine le_add_of_nonneg_right (List.sum_nonneg ?_)
+  intro a ha
+  obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha
+  exact token_nn _
+
 
 variable [Finite α] [Nonempty α]
 
@@ -147,13 +153,6 @@ lemma simple_append (m) :
     simple F x f k (l ++ m) = simple F x f k l + simple F x f k m := by
   simp only [simple, List.map_append,List.sum_append]
   rw [add_add_add_comm (stamp ..) _ (stamp ..), token_sq]
-
-
-lemma stamp_le_simple :
-    stamp S p (F.site x) f ≤ simple F x f k l := by
-  induction l with
-  | nil => simp
-  | cons b l ih => rw [simple_cons]; buy [ih]
 
 
 variable {V} [CellAPI]

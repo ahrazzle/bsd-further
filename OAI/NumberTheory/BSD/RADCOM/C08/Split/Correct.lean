@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Test
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Sync
@@ -45,17 +46,5 @@ def Corrected (ε : ℝ) (L : Label (pairHost B H).End K) : Prop :=
       (f :ₒ D ⟶ B) ∧ f.Mono ∧ (1 - ε) * B.rk ≤ D.rk ∧
       Y.Intertwines Z (f * f) ∧ Y.IsCocycle
 end
-
-/-- If bipartite tests have low rectangle defect, produce a true cocycle
-on a summand of high mass, close to the link through a column. -/
-class CorrectTask : Prop where
-  correct (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
-    [C.Ab] [C.Complete] [Splitting C] (tail : Tail C)
-    (K : Type) [Group K] [MetricSpace K] [IsTopologicalGroup K] [CompactSpace K]
-    [MeasurableSpace K] [BorelSpace K] (align : Exchange.Alignable K) :
-    ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
-    ∀ {B H : C.Ob}, 0 < B.rk → 0 < H.rk →
-    ∀ T : Label (B * B * H).End K, Test T →
-    rectComm (link T) ∧ (defect (link T) ≤ δ → Corrected ε (link T))
 
 end OAI.NumberTheory.BSD.RADCOM.Split

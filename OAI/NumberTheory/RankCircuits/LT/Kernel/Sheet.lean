@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
@@ -17,8 +18,8 @@ local notation "G" => GL2 (Ade K)
 open scoped Pointwise
 
 /-- Kernel sheet (used for smooth amplitudes). -/
-@[expose] def sheet (s : ℝ) (A : Amp G) : G → G → ℂ :=
-  kernel s A.kernel
+@[expose]
+def sheet (s : ℝ) (A : Amp G) : G → G → ℂ := kernel s A.kernel
 
 variable {A : Amp (GL2 (Ade K))}
 variable (s)

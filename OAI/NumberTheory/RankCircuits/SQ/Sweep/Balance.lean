@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,14 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep.Run
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run) (d : I → q.game.D)
 
@@ -34,7 +31,6 @@ theorem hor_bound (i e) : |u.horizontal i e| ≤ q.r i :=
 def thrust :=
   q.κ * u.Z.ntr + ∑ i, q.α i * q.ν i * u.horizontal i (d i)
 
-omit [Soundness] in
 private theorem norm_shift {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
     (X : V.Flag) (t) (m : G.Mod t) :
     (X.shift t m).nnorm ^ 2 ≤ X.nnorm ^ 2 + 2*G.res t*X.ntr + G.res t ^ 2 := by
@@ -73,8 +69,6 @@ private theorem tilt (t : ℝˢ) (m : z.G.Mod t) :
   unfold objective base thrust w h V c
   exact le_of_eq (by ring)
 
-variable [Tight]
-
 private theorem first_order (p : u.Paid) (t : z.G.R) (lt : |t| ≤ 1) :
     0 ≤ₐ[k.g.v] (t * u.thrust d + t^2/2 * (q.κ + ∑ i, q.α i * q.ν i)).val := by
   have small : k.f.Mod t := by xrtrop only [lt]
@@ -92,7 +86,6 @@ private theorem first_order (p : u.Paid) (t : z.G.R) (lt : |t| ≤ 1) :
   rw [Scale.res_val] at tilt
   xrtrop -triggers only [tilt,u.optimal p team shifted 0 le_rfl zero_le_one]
 
-omit [Soundness] [Tight] in
 private theorem critical (k : Setup z) (a b : z.G.R) (m : k.g.Mod b)
     (h : ∀ t : z.G.R, |t| ≤ 1 → 0 ≤ₐ[k.g.v] (t * a + t^2/2*b).val) :
     a =ₐ[k.g.v] 0 := by

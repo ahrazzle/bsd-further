@@ -16,10 +16,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
 
 /-- A model for ℚp/ℤp as module. -/
 structure DivsModel (p : Primes) where
@@ -58,7 +56,6 @@ def reduce : ℚ_[p] →ₗ[ℤ_[p]] Divs p := (divsModel p).reduce
 
 lemma reduce_surjective : Function.Surjective (reduce p) := (divsModel p).surj
 
-
 lemma reduce_ker (x : ℚ_[p]) :
     reduce p x = 0 ↔ ∃ y : ℤ_[p], ↑y = x := (divsModel p).ker x
 
@@ -66,6 +63,9 @@ lemma reduce_zero_iff (x : ℚ_[p]) :
     reduce p x = 0 ↔ ‖x‖ ≤ 1 := by
   rw [reduce_ker]
   exact ⟨fun ⟨y,h⟩ => h ▸ y.property, fun h => ⟨⟨x,h⟩,rfl⟩⟩
+
+@[simp] lemma reduce_coe (a : ℤ_[p]) : reduce p a = 0 :=
+  (reduce_ker p _).mpr ⟨a,rfl⟩
 
 lemma smul_reduce (a : ℤ_[p]) (x : ℚ_[p]) :
     a • reduce p x = reduce p (↑a * x) :=

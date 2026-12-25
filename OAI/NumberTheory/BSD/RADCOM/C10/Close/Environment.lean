@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Wire
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ExtLaw
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Prog
 
 /-!
@@ -15,7 +16,6 @@ all final coefficient links that are pack limits through
 -/
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet Diag Filter Topology
@@ -73,7 +73,6 @@ theorem exists_cursor (I : Type 1) [Preorder I] [Nonempty I] [IsDirectedOrder I]
 
 
 variable [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
-  [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1,0,1}]
 
 variable (t ν)
 
@@ -105,8 +104,6 @@ theorem exists_wired (he : ExtLaw ext) : ∃ ext', Wired ext ext' t ν := by
       graph := fun y z => graph (hw y) (hw z) (hfit y) (hfit z)
       zero := sameOp t.zero he.zero Pack.Flat.zero
       one := sameOp t.one he.one Pack.Flat.one
-      plus := fun y z => sameOp (t.plus (hw y) (hw z)) (he.plus (w y).row (w z).row)
-        (Pack.Flat.plus (hfit y) (hfit z))
       mul := fun y z => sameOp (t.mul (hw y) (hw z)) (he.mul (w y).row (w z).row)
         (Pack.Flat.mul (hfit y) (hfit z))
     }

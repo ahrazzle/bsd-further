@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Base
 public import OAI.NumberTheory.HeckeWeil.T.Cube.MicroConclusion
@@ -71,8 +72,7 @@ abbrev outline [Nontrivial E] [Laws] [Geometry K] (r : Batch) : Outline c.H wher
   C := budget ι r
 
 /-- Coefficient of allowed distance to designated anchor, in bin units. -/
-def allowance : ℝ :=
-  Fintype.card (Corner ι) * (extent c.v + 1) + c.price c.T
+def allowance : ℝ := Fintype.card (Corner ι) * (extent c.v + 1) + c.price c.T
 
 omit [InnerProductSpace ℝ E] in
 lemma allowance_nonneg : 0 ≤ c.allowance := by

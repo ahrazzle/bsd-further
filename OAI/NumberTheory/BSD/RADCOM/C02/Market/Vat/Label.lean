@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Drip
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Local
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Tilt
 /-!
 # Local laws across flavors
 
-Pass through final limits via Drip; pair and diagonal via no-fee
+Pass through final limits via Drip; diagonal via no-fee
 equality. Shift invariance by bounded convexity.
 
 -/
@@ -31,19 +32,11 @@ variable {K α β : Type} [Field K] [NumberField K]
 variable {D : Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+}
 variable (T : TPM.Table B u)
 
-variable [Finite α] [Nonempty α] [TPM.Buckets]
+variable [Finite α] [Nonempty α]
 
 namespace Retail
 
 variable (v : Flavor K) {x y : XCfg D.S K α}
-
-lemma nonneg (hx : x.Valid) : 0 ≤ retail T v x := by
-  apply (Drip.const T 0).le_all (drip T v hx)
-  intro n hn s i
-  cases v with
-  | cold => exact (coldRep s).nonneg hx
-  | fin _ => exact (hotRep s).nonneg hx
-  | arch _ => exact high_nn _ hn hx i.2
 
 lemma prod [Finite β] [Nonempty β] {y : XCfg D.S K β} (hx : x.Valid) (hy : y.Valid) :
     retail T v (x.prod y) = retail T v x + retail T v y := by
@@ -94,23 +87,6 @@ lemma convex (hx : x.Valid) (hy : y.Valid) {t : ℝ} (ht : t ∈ Set.Icc 0 1)
     exact .of_forall fun _ => le_add_of_le_of_nonneg (Frost.convex (hotSolid s) hx hy hz ht) hε.le
   | arch _ => exact high_convex T.cofinal s standard hn hx hy ht hz hε
 
-lemma move {p q : D.S.Site} {d} (h : Scene.Step p q d) {f : α → β}
-    (hx : (x + record p f).Valid) :
-    retail T v (x + record q f) ≤ retail T v (x + record p f) + d * rangeLog f := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  apply (drip T v ((valid_move_record q).mp hx)).le
-    (((drip T v hx).add (.const _ _)).add (.const _ _))
-  intro n hn s
-  cases v with
-  | cold => exact .of_forall fun _ => le_add_of_le_of_nonneg ((coldRep s).move h hx) hε.le
-  | fin _ => exact .of_forall fun _ => le_add_of_le_of_nonneg ((hotRep s).move h hx) hε.le
-  | arch σ =>
-    have t := tendsto_map'_iff.mp (s.good.step h)
-    filter_upwards [((t.mul_const (rangeLog f)).eventually_le_const (lt_add_of_pos_right _ hε))]
-      with i e
-    rw [add_assoc]
-    exact ((panel_good standard hn i.2).peak_move hx.sep).trans (add_le_add le_rfl e)
-
 lemma cold_shift (hx : x.Valid) (b) : retail T .cold (shift b x) = retail T .cold x := by
   rw [cold T ((valid_shift _).mpr hx) (baseSample T), cold T hx (baseSample T)]
   exact Frost.price_shift _ (coldSolid _) hx b
@@ -127,13 +103,8 @@ lemma shift (hx : x.Valid) (c) : retail T v (shift c x) = retail T v x := by
     rw [cold_shift T hx]
     exact add_le_add le_rfl (le_of_eq (by simp [Fees.total,XCfg.shift]))
 
-lemma pair {p q : D.S.Site} {d} (h : Scene.Step p q d) :
-    retail T v (record p (@id α) + record q id) = d * Real.log (Nat.card α) := by
-  rw [no_fee T (valid_id.add good_record) (by simp [Fees.total]),
-    cold T (valid_id.add good_record) (baseSample T)]
-  exact Frost.pair _ h
-
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 variable {s g : Finset (FloorSpace E)}
 
@@ -178,15 +149,6 @@ lemma play_zero (hv : v.NA) (hx : x.Valid) (q : XCfg.Script K) {f : α → q.A} 
   cases v with
   | cold => exact (coldRep s).play_zero hx q h
   | fin _ => exact (hotRep s).play_zero hx q h
-  | arch => cases hv
-
-lemma mask_zero (hv : v.NA) (hx : x.Valid) (b f c) :
-    retail T v (x + mask b f c 0) = retail T v (x + record (D.S.core c) f) := by
-  apply (drip T v (hx.add (by simp))).eq (drip T v hx.record)
-  intro n hn s i
-  cases v with
-  | cold => exact (coldRep s).mask_zero hx b f c
-  | fin _ => exact (hotRep s).mask_zero hx b f c
   | arch => cases hv
 
 end Retail

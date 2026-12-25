@@ -45,8 +45,8 @@ section Kunneth
 
 variable [T.BasicLaws] {I J : Finset ℕ}
 
-def kunneth (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J) :
-    ((T.H W) ⊗[KB] (T.H V)) ≃ₗ[KB] T.H (W+V) :=
+def kunneth (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J)
+    : ((T.H W) ⊗[KB] (T.H V)) ≃ₗ[KB] T.H (W+V) :=
   (LinearEquiv.ofInjective (T.tensorMul W V) (T.tensorMul_injective hW hV h)).trans
     (LinearEquiv.ofEq _ _ (T.tensorMul_range hW hV h))
 
@@ -134,6 +134,9 @@ end Bpf
 
 namespace Pencil
 
+lemma symm (h : T.Pencil W s t) : T.Pencil W t s :=
+  ⟨h.right, h.left, h.bpf.symm⟩
+
 section Basic
 
 variable [T.BasicLaws]
@@ -160,11 +163,6 @@ lemma nonneg (h : T.Pencil W s t) : 0 ≤ W :=
 lemma kernel {a b : T.A} (h : T.Pencil W s t) (ha : a ∈ T.H V) (hb : b ∈ T.H V)
     (he : s*b = t*a) : ∃ u ∈ T.H (V-W), a = s*u ∧ b = t*u :=
   T.pencil_kernel h ha hb he
-
-lemma lift {a : T.A} (h : T.Pencil W s t) (hw : W.Step) (ha : a ∈ T.H V)
-    (hr : ∃ r : ℝ, 2 < r ∧ r • W ≤ V) :
-    ∃ u ∈ T.H (V-W), ∃ v ∈ T.H (V-W), a = s*u + t*v :=
-  T.pencil_lift h hw ha hr
 
 end Pencil
 

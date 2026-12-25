@@ -13,14 +13,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology
 open scoped Classical
 
-variable {S : Scene} {p : Nat.Primes} {A B : Type}
+variable
+  {S : Scene} {p : Nat.Primes} {A B : Type}
   [CommRing A] [Algebra (Cp p) A] [CommRing B] [Algebra (Cp p) B]
-
 
 open Polynomial
 
-/-- Binary mask shape: expose one piece at upper book, remaining piece at low.
-Degenerate case (low = upper row) also allowed. -/
+/--
+Binary mask shape: expose one piece at upper book, remaining piece at low.
+Degenerate case (low = upper row) also allowed.
+-/
 structure Shape (S : Type) where
   upper : Book S
   low : Pair S
@@ -31,8 +33,7 @@ namespace State
 variable (i : State S p) (s : Shape S.Site)
 
 /-- Cost of this mask on zero input without normalization. -/
-def rent : ℝ :=
-  thermal i.price id i.t s.upper.row (s.upper.pairs ∪ {s.low})
+def rent : ℝ := thermal i.price id i.t s.upper.row (s.upper.pairs ∪ {s.low})
 
 lemma rent_eq :
     model i.price (i.warm s.upper.row) (i.web s.upper ∪ {i.warm s.low}) =
@@ -45,14 +46,11 @@ lemma rent_eq :
   rw [rent, coe_thermal _ h _ i.t_pos, Finset.image_union, Finset.image_singleton]
   rfl
 
-def close (r : Aero.Asset i.market A[X]) :=
-  i.row s.upper.row r + Aero.coin (- i.rent s)
+def close (r : Aero.Asset i.market A[X]) := i.row s.upper.row r + Aero.coin (- i.rent s)
 
-def expose (x : A) : Aero.Asset i.market A[X] :=
-  i.bank s.upper X + i.port s.low (C x + X)
+def expose (x : A) : Aero.Asset i.market A[X] := i.bank s.upper X + i.port s.low (C x + X)
 
 def mask (x : A) := i.close s (i.expose s x)
-
 
 lemma mask_eq (x : A) :
     i.mask s x =
@@ -92,7 +90,7 @@ variable (t : Tool S.Site)
 
 /-- Close row with normalization. -/
 def close : Asset S p A[X] →o Asset S p A where
-  toFun r := row t.high r + pack (fun i => Aero.coin (-i.rent (t i.n)))
+  toFun r := row t.high r + pack (fun i => Aero.coin (- i.rent (t i.n)))
   monotone' _ _ h := add_le_add_left ((row t.high).monotone h) _
 
 lemma close_pack (r) :
@@ -148,7 +146,6 @@ lemma mask_pack (x : A) :
 @[simp] lemma issue_mask (φ : A →ₐ[Cp p] B) (x : A) :
     issue φ (mask p t x) = mask p t (φ x) := by simp [mask, issue_close]
 
-
 lemma mask_nn (x : A) : 0 ≤ mask p t x := by
   rw [mask_pack, ← pack_zero]
   exact pack_mono (.of_forall fun i => i.mask_nn ..)
@@ -169,4 +166,3 @@ instance (x : A) : Token (mask p t x) where
     refine le_antisymm ?_ (le_add_of_nonneg_right (mask_nn ..))
     exact (close_add_issue t (expose p t x) _).symm.le.trans
       ((close t).monotone (free_iff.mpr (mask_expose ..)))
-

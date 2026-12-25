@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Panorama.Cone
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.March
 import OAI.NumberTheory.RankCircuits.DeskTheory.Gaussian
 
 /-!
@@ -60,8 +62,7 @@ private lemma cap_of_gets [Finite α] [Nonempty α] {t : Package D K α} (ht : P
 private lemma core_ne : core ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_core]; norm_num)
 
-private def part (N : Finset Base) : Base → ℝ :=
-  (Fan.chamber N).indicator (fun q => ⟪core,q⟫)
+private def part (N : Finset Base) : Base → ℝ := (Fan.chamber N).indicator (fun q => ⟪core,q⟫)
 
 private lemma part_integral (N : Finset Base) {a c : ℝ} (ha : 0 < a) (hc : a ≤ c)
     {U} (hU : U = {q | |⟪core,q⟫| ∈ Set.Ioo a c}) :
@@ -80,8 +81,10 @@ private lemma part_integral (N : Finset Base) {a c : ℝ} (ha : 0 < a) (hc : a �
       Set.indicator_of_notMem h, mul_zero]
 
 /-- Entropy cap per lane. -/
-def cap (F : Type) [Field F] [NumberField F] (m M : ℕ)
-    (b : OAI.NumberTheory.RankCircuits.Band) (N : Finset Base) : ℝ :=
+def cap
+    (F : Type) [Field F] [NumberField F]
+    (m M : ℕ) (b : OAI.NumberTheory.RankCircuits.Band) (N : Finset Base)
+    : ℝ :=
   Fan.weight N * (OAI.NumberTheory.HeckeWeil.absDeg F * log M - m * b.ell)
 
 private lemma bill_exact (p : Nat.Primes) (F : Type) [Field F] [NumberField F]
@@ -151,7 +154,7 @@ private lemma ideal0 {R : Type*} [CommRing R] (I : Ideal R) (x) : x ∈ I ^ 0 :=
 lemma powerTag_zero (σ : F →+* K) (b : OAI.NumberTheory.RankCircuits.Band) (x : Desk A α) (f : α → 𝓞 F) :
     PowerTag σ b 0 x f := fun _ _ _ _ => ideal0 _ _
 
-variable [PrismAPI] [IsGalois ℚ F] [BoxCopyAPI]
+variable [PrismAPI] [IsGalois ℚ F]
 
 lemma Quiet.gets (o : Office A P) {x : Desk A α} {f : α → 𝓞 F} {N : Finset Base}
     (hf : Quiet x (Fan.chamber N) f) (ht : PowerTag σ b m x f)
@@ -163,7 +166,7 @@ lemma Quiet.gets (o : Office A P) {x : Desk A α} {f : α → 𝓞 F} {N : Finse
   obtain ⟨Ω,g,k,hΩ,ig,ik,hg,hk,he⟩ := bill_exact v.1 F m M N hb
   apply Gets.close
   intro ε hε
-  obtain ⟨l,hl⟩ := boxCopy D.frm (v.2.comp σ) hd hΩ 0 core ig ik hε
+  obtain ⟨l,hl⟩ := Down.boxCopy D.frm (v.2.comp σ) hd hΩ 0 core ig ik hε
   have h := hl _ (hM.comp (o.toPkg x).read)
   have he' : D.frm.site core = D.S.core 1 := D.frm.site_H
   rw [he', sub_zero, he] at h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Nice
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Readout
@@ -31,8 +32,8 @@ end Side
 
 open Tag
 
-def obs₁ {L : Type} (l : Tag → L) : Obs L := (l (link .x),l (link .r),l (side .u))
-def obs₂ {L : Type} (l : Tag → L) : Obs L := (l (link .y),l (link .s),l (side .v))
+def obs₁ {L : Type} (l : Tag → L) : Obs L := (l (link .x), l (link .r), l (side .u))
+def obs₂ {L : Type} (l : Tag → L) : Obs L := (l (link .y), l (link .s), l (side .v))
 
 section
 variable {R : Type*} [Ring R] {V : Cut R} {f g : R}

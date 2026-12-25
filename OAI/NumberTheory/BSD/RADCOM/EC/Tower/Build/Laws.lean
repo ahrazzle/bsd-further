@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
@@ -34,17 +35,6 @@ private lemma diag_split (hd : W.Diagonal) (hW : W.Allowed) (i : ℕ) :
   simp only [f, ← Rat.cast_smul_eq_qsmul ℝ,hq]
   exact hd.eq_sum (hI.mono (Finset.subset_insert ..))
 
-private lemma diag_support (hd : W.Diagonal) :
-    ∃ I, W.On I ∧ ∀ i ∈ I, W i i ≠ 0 := by
-  classical
-  obtain ⟨I,hI⟩ := W.exists_on
-  refine ⟨I.filter (fun i => W i i ≠ 0),⟨?_,?_⟩,fun _ hi => (Finset.mem_filter.mp hi).2⟩
-  all_goals
-    intro i j nz
-    have : i = j := by_contra fun h => nz (hd h)
-    subst j
-    exact Finset.mem_filter.mpr ⟨hI.1 nz,nz⟩
-
 variable [T.BasicLaws]
 
 private lemma back (hP : P.Allowed) (hQ : Q.Allowed) (e : P*Q = QMat.diagId I)
@@ -52,37 +42,7 @@ private lemma back (hP : P.Allowed) (hQ : Q.Allowed) (e : P*Q = QMat.diagId I)
     T.pull Q (T.pull P s) = s := by
   rw [T.pull_pull hQ hP, e, T.pull_diagId hI hs]
 
-private lemma pull_congr_diag (hd : W.Diagonal)
-    (hP : P.Allowed) (hQ : Q.Allowed) (hs : s ∈ T.H W)
-    (e : W.mat * P = W.mat * Q) : T.pull P s = T.pull Q s := by
-  obtain ⟨I,hI,hn⟩ := diag_support hd
-  have he : QMat.diagId I * P = QMat.diagId I * Q := by
-    apply QMat.ext
-    intro i j
-    rw [QMat.diagId_mul_apply, QMat.diagId_mul_apply]
-    split
-    · next hi =>
-      apply mul_left_cancel₀ (hn i hi)
-      rw [← hd.mul_apply, ← hd.mul_apply, e]
-    · rfl
-  rw [← T.pull_diagId hI hs, T.pull_pull hP (.diagId I), T.pull_pull hQ (.diagId I), he]
-
-private lemma pull_congr
-    (hP : P.Allowed) (hQ : Q.Allowed) (hs : s ∈ T.H W)
-    (e : W.mat * P = W.mat * Q) : T.pull P s = T.pull Q s := by
-  obtain rfl | hne := eq_or_ne s 0
-  · simp
-  obtain ⟨I,hI⟩ := W.exists_on
-  obtain ⟨F,hF,d⟩ := (T.allowed hs hne).exists_diag I
-  obtain ⟨G,hG,hFG,-⟩ := hF.symm
-  rw [← back hF.graded hG.graded hFG hI hs, T.pull_pull hP hG.graded, T.pull_pull hQ hG.graded]
-  apply pull_congr_diag d (hG.graded.mul hP) (hG.graded.mul hQ) (T.pull_mem hF.graded hs)
-  have he : (W.pull F).mat * G = F.adj * W.mat := by
-    rw [mat_pull, QMat.mul_assoc, hFG, QMat.mul_assoc, hI.2.mul_diagId]
-  rw [← QMat.mul_assoc _ G P, ← QMat.mul_assoc _ G Q, he, QMat.mul_assoc,
-    QMat.mul_assoc, e]
-
-variable [Curve.WidthRank] [T.CoreBridge] [T.Levels]
+variable [T.CoreBridge] [T.Levels]
 
 private lemma nonneg_diag (hd : W.Diagonal) (ha : a ∈ T.H W) (hne : a ≠ 0) :
     0 ≤ W := by
@@ -162,7 +122,6 @@ private lemma pencil_lift (h : T.Pencil W s t) (hw : W.Step) (ha : a ∈ T.H V)
 
 public theorem laws : T.Laws where
   nonneg := nonneg
-  pull_congr := pull_congr
   exists_pencil := exists_pencil
   pencil_kernel := pencil_kernel
   pencil_lift := pencil_lift

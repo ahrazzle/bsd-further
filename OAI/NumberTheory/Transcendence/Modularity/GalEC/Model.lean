@@ -17,12 +17,13 @@ open WeierstrassCurve
 variable {R K : Type} [CommRing R] [Field K] [Algebra R K]
 
 variable (K) in
-/-- An integral model is economical if any variable change to another
-integral model has inverse scaling factor integral. -/
+/--
+An integral model is economical if any variable change to another
+integral model has inverse scaling factor integral.
+-/
 def Economical (M : WeierstrassCurve R) : Prop :=
   ∀ (v : VariableChange K) (N : WeierstrassCurve R),
-    v • M.map (algebraMap R K) = N.map (algebraMap R K) →
-      ∃ b : R, algebraMap R K b = (v.u⁻¹ : Kˣ)
+    v • M.map (algebraMap R K) = N.map (algebraMap R K) → ∃ b : R, algebraMap R K b = (v.u⁻¹ : Kˣ)
 
 structure IsModel (E : WeierstrassCurve K) (M : WeierstrassCurve R) : Prop where
   iso : ∃ v : VariableChange K, v • E = M.map (algebraMap R K)
@@ -57,9 +58,10 @@ lemma IsModel.redPair_eq [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRin
   rw [← hMN, ← map_variableChange, redPair_change]
 
 section Transport
-variable {S L : Type} [CommRing S] [Field L] [Algebra S L]
-    (i : R ≃+* S) (j : K ≃+* L)
-    (e : (algebraMap S L).comp i.toRingHom = j.toRingHom.comp (algebraMap R K))
+variable
+  {S L : Type} [CommRing S] [Field L] [Algebra S L]
+  (i : R ≃+* S) (j : K ≃+* L)
+  (e : (algebraMap S L).comp i.toRingHom = j.toRingHom.comp (algebraMap R K))
 include e
 
 lemma model_sq (M : WeierstrassCurve R) :
@@ -122,8 +124,7 @@ lemma economical_good (K : Type) [Field K] [Algebra R K] [IsFractionRing R K]
 
 variable (E)
 
-def model : WeierstrassCurve R :=
-  (E.minimal R).integralModel R
+def model : WeierstrassCurve R := (E.minimal R).integralModel R
 
 lemma isModel [E.IsElliptic] : IsModel E (model R E) := by
   have : (E.minimal R).IsElliptic := by unfold minimal; infer_instance
@@ -132,8 +133,7 @@ lemma isModel [E.IsElliptic] : IsModel E (model R E) := by
 open IsLocalRing
 
 /-- Local parameter pair. -/
-def localPair : ℤ × ℤ :=
-  redPair ((model R E).map (residue R))
+def localPair : ℤ × ℤ := redPair ((model R E).map (residue R))
 
 variable {E R}
 

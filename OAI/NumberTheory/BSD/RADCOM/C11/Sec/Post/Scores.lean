@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
@@ -5,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Closed
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Perturb
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Push
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
 
 /-!
 Lift the finite scores of the section block to flag degrees,
@@ -22,15 +24,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 
 open Sheet Energy
 
-variable {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] {V : C.Ob}
-  {g : Grid V I Λ} {A : Atlas I Λ}
+variable
+  {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete]
+  {V : C.Ob} {g : Grid V I Λ} {A : Atlas I Λ}
 
 section
 variable (g A)
 
-def deltaLat (x : I → ℤ) : Deg V.Lat ℝ :=
-  (g.delta A x).comap Subtype.val
+def deltaLat (x : I → ℤ) : Deg V.Lat ℝ := (g.delta A x).comap Subtype.val
 
 /-- Section surface results with scores fixed. -/
 structure SurfaceData where
@@ -114,17 +116,7 @@ include h
 omit [C.Complete] in
 lemma deltaLat_full : (g.deltaLat A x).Full := by
   have p := h.surface.full x
-  exact {
-    sup := fun h₁ h₂ ↦ p.sup h₁ h₂
-    inf := fun h₁ h₂ ↦ p.inf h₁ h₂
-    supermod := fun h₁ h₂ ↦ p.supermod h₁ h₂
-    bot := p.bot
-    top := p.top
-    deg_bot := p.deg_bot
-    bdd := p.bdd.imp (fun _ q _ hy ↦ q hy)
-    closed := p.closed.preimage
-      ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
-  }
+  exact { p.toGood.comap_Iic V.full with top := p.top }
 
 lemma deltaLat_good : (g.deltaLat A x).EGood := by
   have p := h.deltaLat_full x
@@ -140,8 +132,8 @@ end SurfaceData
 variable {J : Type} [Fintype J]
 
 /-- Cut-charged scalar degree on lattice. -/
-def charLat (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
-    (Y : J → V.Lat) (a : J → ℝ) : Deg V.Lat ℝ :=
+def charLat (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ) (Y : J → V.Lat) (a : J → ℝ)
+    : Deg V.Lat ℝ :=
   (g.deltaLat A x).charges (fun j ↦ indic (Y j)) a
 
 omit [DecidableEq I] [Fintype Λ] in
@@ -156,8 +148,7 @@ lemma charLat_deg (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 
 namespace SurfaceData
 
-variable (h : g.SurfaceData A) (x : I → ℤ) (Y : J → V.Lat)
-  {a : J → ℝ} (ha : ∀ j, 0 ≤ a j)
+variable (h : g.SurfaceData A) (x : I → ℤ) (Y : J → V.Lat) {a : J → ℝ} (ha : ∀ j, 0 ≤ a j)
 
 include h ha in
 lemma char_good : (g.charLat A x Y a).EGood :=
@@ -217,65 +208,36 @@ lemma support :
 
 end SurfaceData
 
-
-section
-
 omit [C.Linear KB]
-
-/-- Degree copied from ambient to lattice. -/
-structure LatCopy (d : Deg C.Cut ℝ) (D : Deg V.Lat ℝ) : Prop where
-  le {Y} : d.Reg Y → Y ≤ V.full
-  reg (Y) : d.Reg (Y : V.Lat) ↔ D.Reg Y
-  eq (Y) : d.deg (Y : V.Lat) = D.deg Y
-
-namespace LatCopy
-
-variable {d : Deg C.Cut ℝ} {D : Deg V.Lat ℝ} (h : LatCopy d D)
-include h
-
-omit [C.Complete] in
-lemma score (t Y) : d.score t (Y : V.Lat) = D.score t Y := by
-  unfold Deg.score
-  rw [h.eq]
+/-- Cut charges restrict to the corresponding flag charges on the host lattice. -/
+lemma addCuts_comap (d : Deg C.Cut ℝ) (Y : J → V.Lat) (a : J → ℝ) :
+    (d.addCuts (fun j ↦ (Y j).val) a).comap (Subtype.val : V.Lat → _) =
+      (d.comap Subtype.val).charges (fun j ↦ indic (Y j)) a := by
+  refine Deg.ext (fun _ ↦ Iff.rfl) fun W ↦ ?_
+  change (d.addCuts (fun j ↦ (Y j).val) a).deg W.val = _
+  rw [Deg.addCuts_deg, Deg.deg_charges]
+  refine congrArg₂ (· + ·) rfl (Finset.sum_congr rfl fun j _ ↦ ?_)
+  rw [pair_indic, smul_eq_mul, mul_comm _ (a j), inf_comm (Y j)]
   rfl
 
-omit [C.Complete] in
-lemma H : d.H = D.H := by
-  funext t
-  unfold Deg.H
-  congr 1
-  ext b
-  constructor
-  · rintro ⟨y,hy,rfl⟩
-    exact ⟨⟨y,h.le hy⟩,(h.reg _).mp hy, (h.score ..).symm⟩
-  · rintro ⟨Y,hY,rfl⟩
-    exact ⟨Y.val,(h.reg _).mpr hY,h.score ..⟩
+lemma addCuts_H (d : Deg C.Cut ℝ) (Y : J → V.Lat) (a : J → ℝ)
+    (le : ∀ ⦃U⦄, d.Reg U → U ≤ V.full) :
+    (d.addCuts (fun j ↦ (Y j).val) a).H =
+      ((d.comap Subtype.val).charges (fun j ↦ indic (Y j)) a).H := by
+  rw [← addCuts_comap]
+  exact (Deg.H_comap_Iic (d := d.addCuts (fun j ↦ (Y j).val) a)
+    (fun _ hu ↦ le hu) (fun _ ↦ rfl)).symm
 
-omit [C.Complete] in
-lemma Opt (t Y) : d.Opt t (Y : V.Lat) ↔ D.Opt t Y := by
-  unfold Deg.Opt
-  rw [h.reg, h.H, h.score]
-
-lemma hi (hD : D.Good) (t) : d.hi t = (D.hi t).val := by
-  have greatest (Y) (hY : d.Opt t Y) : Y ≤ (D.hi t).val :=
-    hD.le_hi ((h.Opt t ⟨Y,h.le hY.1⟩).mp hY)
-  have ho := (h.Opt ..).mpr (hD.hi_opt t)
-  have hm : d.Opt t (d.hi t) ∧ ∀ y, d.Opt t y → len y ≤ len (d.hi t) :=
-    Classical.epsilon_spec (p := fun x ↦ d.Opt t x ∧ ∀ y, d.Opt t y → len y ≤ len x)
-      ⟨_,ho,fun y hy ↦ len_mono (greatest y hy)⟩
-  have le := greatest _ hm.1
-  exact eq_of_len_eq le ((len_mono le).antisymm (hm.2 _ ho))
-
-end LatCopy
-end
-
-omit [DecidableEq I] [Fintype Λ] in
-lemma charLat_copy (g : Grid V I Λ) (A : Atlas I Λ)
-    (x : I → ℤ) (Y : J → V.Lat) (a : J → ℝ) :
-    LatCopy ((g.delta A x).addCuts (fun j ↦ (Y j).val) a)
-      (g.charLat A x Y a) where
-  le h := h.1
-  reg _ := .rfl
-  eq Z := by rw [Deg.addCuts_deg, charLat_deg]; rfl
+lemma hi_comap_Iic {d : Deg C.Cut ℝ} {D : Deg V.Lat ℝ}
+    (le : ∀ ⦃U⦄, d.Reg U → U ≤ V.full)
+    (hc : d.comap (Subtype.val : V.Lat → _) = D) (hD : D.Good) (t) :
+    d.hi t = (D.hi t).val := by
+  subst D
+  have hd := (Deg.good_comap_Iic_iff isClosed_Iic le).mp hD
+  have ho (Y : V.Lat) : d.Opt t Y ↔ (d.comap (Subtype.val : V.Lat → _)).Opt t Y := by
+    rw [Deg.Opt, Deg.Opt, Deg.H_comap_Iic le (fun _ ↦ rfl)]
+    rfl
+  exact le_antisymm (hD.le_hi ((ho ⟨_,le (hd.hi_opt t).1⟩).mp (hd.hi_opt t)))
+    (hd.le_hi ((ho _).mpr (hD.hi_opt t)))
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Grid

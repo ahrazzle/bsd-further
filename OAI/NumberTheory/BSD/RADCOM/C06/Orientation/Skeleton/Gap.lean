@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Pair
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Step
@@ -13,8 +14,7 @@ open scoped Quaternion
 namespace Face
 
 /-- Gap test. -/
-abbrev test (x y : Face) (q : ℍ) (f : HMat ℕ → ℝ) :=
-  SF.gap f x.b y.b x.a y.a q
+abbrev test (x y : Face) (q : ℍ) (f : HMat ℕ → ℝ) := SF.gap f x.b y.b x.a y.a q
 
 /-- Admissibility for a test. -/
 structure Probes (x y : Face) (q : ℍ) : Prop where
@@ -85,7 +85,7 @@ variable {κ : Type*}
 /-- Selection of anchor kinds. -/
 structure Compass (κ : Type*) [Shapes κ] where
   pick : Color → κ
-  shape_pick (c) : shape (pick c) = ⟨c,.M⟩
+  shape_pick (c) : shape (pick c) = ⟨c, .M⟩
 
 attribute [simp] Compass.shape_pick
 
@@ -105,7 +105,7 @@ variable [Deck κ]
 
 /-- Function agrees with pattern polynomial, shifted, at least on PSD widths. -/
 def TestsPair (P : Page κ) (x y : Tile κ) (f : HMat ℕ → ℝ) : Prop :=
-  ∃ U, ∀ W, W.Width (x.supp ∪ y.supp) → 0 ≤ W → f W = P [x,y] (U+W)
+  ∃ U, ∀ W, W.Width (x.supp ∪ y.supp) → 0 ≤ W → f W = P [x, y] (U + W)
 
 namespace Skeleton
 

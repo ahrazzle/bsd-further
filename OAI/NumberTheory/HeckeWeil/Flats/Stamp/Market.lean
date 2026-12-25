@@ -15,7 +15,8 @@ open scoped Classical
 variable {S D : Type} [Fintype D]
 
 /-- Bits assigned to wires with lengths specified by q. -/
-@[oom_inline] abbrev Stock {D : Type} (q : D → ℕ) := ∀ i, Bits (q i)
+@[oom_inline]
+abbrev Stock {D : Type} (q : D → ℕ) := ∀ i, Bits (q i)
 
 /-- Total width, including any marked edges. -/
 def qty (q : D → ℕ) := ∑ i, q i
@@ -56,8 +57,7 @@ namespace Request
 variable (r : Request S D)
 
 /-- Scale up widths and mark together. -/
-def scale (n : ℕ) : Request S D :=
-  ⟨r.edge, n • r.width, n * r.mark⟩
+def scale (n : ℕ) : Request S D := ⟨r.edge, n • r.width, n * r.mark⟩
 
 lemma mass_scale (n : ℕ) : (r.scale n).mass = n * r.mass := by
   change qty (n • r.width) + _ = n * (qty r.width + _)

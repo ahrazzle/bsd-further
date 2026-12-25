@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Isle
@@ -28,7 +29,17 @@ theorem switch_inv (hS : S.PosDef) (hD : D.PosDef) (b : QMat I J) :
   apply HMat.ext
   rw [HMat.mat_inv]
   apply QMat.inv_eq_of_mul_eq_one
-  hmat [hS.mul_inv, ht.mul_inv, hD.mul_inv]
+  have h1 : (D.mat + b.adj * (S⁻¹.mat * b)) * (D + S⁻¹.pull b)⁻¹.mat = 1 := by
+    simpa [qmat_simp, QMat.mul_assoc] using ht.mul_inv
+  have h2 : b * ((D⁻¹.mat * b.adj) * S⁻¹.mat) -
+      b * (D⁻¹.mat * ((D.mat + b.adj * (S⁻¹.mat * b)) * ((D + S⁻¹.pull b)⁻¹.mat * (b.adj * S⁻¹.mat)))) = 0 := by
+    rw [← QMat.mul_assoc (D.mat + _), h1, QMat.one_mul, QMat.mul_assoc D⁻¹.mat, sub_self]
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hD.inv_mul] at h2
+  simp only [qmat_simp, QMat.mul_assoc, hS.mul_inv, QMat.mul_assoc_of_eq hS.mul_inv]
+  calc _ = 1 + (b * (D⁻¹.mat * (b.adj * S⁻¹.mat)) -
+        (b * ((D + S⁻¹.pull b)⁻¹.mat * (b.adj * S⁻¹.mat)) +
+          b * (D⁻¹.mat * (b.adj * (S⁻¹.mat * (b * ((D + S⁻¹.pull b)⁻¹.mat * (b.adj * S⁻¹.mat)))))))) := by abel
+    _ = 1 := by rw [h2, add_zero]
 
 end algebra
 
@@ -59,9 +70,22 @@ theorem offset_eq : offset = (2 : ℝ) • 1 + both := by
     apply HMat.ext
     rw [HMat.mat_inv]
     apply QMat.inv_eq_of_mul_eq_one
-    unfold D; hmat [one_both_pd.mul_inv]
+    unfold D
+    have h1 : (1 + both)⁻¹.mat + (1 + both)⁻¹.mat * both.mat = 1 := by
+      simpa [qmat_simp] using one_both_pd.inv_mul
+    hblock
+    simp only [qmat_simp]
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+    · module
+    · trans (1 - ((1 + both)⁻¹.mat + (1 + both)⁻¹.mat * both.mat))
+      · module
+      · rw [h1, sub_self]
+    · abel
+    · trans ((1 + both)⁻¹.mat + (1 + both)⁻¹.mat * both.mat)
+      · module
+      · exact h1
   rw [offset, he, act]
-  hmat
+  hblock; module
 
 theorem both_apply (i j : Bool) : both i j = 1 := by
   cases i <;> cases j <;>
@@ -93,7 +117,8 @@ theorem proj_off (a : ℕ) : ‖proj a false true‖ = (a : ℝ) / 35 := by
     apply HMat.ext
     rw [HMat.mat_inv]
     apply QMat.inv_eq_of_mul_eq_one
-    rw [offset_eq]; unfold base; hmat [both_sq]
+    rw [offset_eq]; unfold base
+    simp only [qmat_simp, both_sq]; module
   simp [proj, drift, he, QMat.one_apply, both_apply, norm_smul, div_eq_mul_inv]
 
 /-- Recalibrated section after removing pins. -/
@@ -137,7 +162,7 @@ theorem wish_pd : wish.PosDef :=
 
 theorem wish_zero {i j : Bool} (h : i ≠ j) :
     wish (.inl i) (.inl j) = 0 ∧ wish (.inl i) (.inr j) = 0 := by
-  have hs : act.sq = HMat.block 1 0 0 := by unfold act; hmat
+  have hs : act.sq = HMat.block 1 0 0 := by unfold act; hblock
   simp [wish, hs, D, QMat.one_apply, h]
 
 variable (a : ℕ)
@@ -171,7 +196,7 @@ def installed : HMat (Leaves a) :=
 theorem installed_net : installed a + net a = D.select Prod.fst := by
   rw [installed, net, wish, HMat.add_select, HMat.smul_select]
   have h : act.sq.select (Prod.fst : Leaves a → Axes) = (mask a).sq := by
-    unfold mask; hmat
+    unfold mask; apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]
   rw [h]; abel
 
 /-- Residual before pins. -/

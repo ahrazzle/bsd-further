@@ -7,8 +7,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 open Auto.GL2
 
@@ -35,6 +33,8 @@ variable (q)
 
 @[simp] lemma skid_ga : (skid q).ga = (hereG q (diagA (uniformizer q)))⁻¹ := rfl
 @[simp] lemma skid_base : (skid q).base = loc q (glide q) := rfl
+
+@[simp] lemma tab_one : tab q 1 (map_one _) = 1 := Duo.ext (map_one _) rfl
 
 end
 

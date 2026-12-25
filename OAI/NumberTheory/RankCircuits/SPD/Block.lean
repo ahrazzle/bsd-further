@@ -29,11 +29,10 @@ def glBlock (g : GL n R) (h : GL m R) : GL (n ⊕ m) R where
   val_inv := by simp [fromBlocks_multiply]
   inv_val := by simp [fromBlocks_multiply]
 
-theorem val_glBlock (g : GL n R) (h : GL m R) :
-    (glBlock g h).val = fromBlocks g.val 0 0 h.val := rfl
+theorem val_glBlock (g : GL n R) (h : GL m R) : (glBlock g h).val = fromBlocks g.val 0 0 h.val :=
+  rfl
 
-theorem inv_glBlock (g : GL n R) (h : GL m R) :
-    (glBlock g h)⁻¹ = glBlock g⁻¹ h⁻¹ := Units.ext rfl
+theorem inv_glBlock (g : GL n R) (h : GL m R) : (glBlock g h)⁻¹ = glBlock g⁻¹ h⁻¹ := Units.ext rfl
 
 def upperGL (X : Matrix n m R) : GL (n ⊕ m) R where
   val := fromBlocks 1 X 0 1
@@ -41,17 +40,15 @@ def upperGL (X : Matrix n m R) : GL (n ⊕ m) R where
   val_inv := by simp [fromBlocks_multiply]
   inv_val := by simp [fromBlocks_multiply]
 
-theorem val_upperGL (X : Matrix n m R) :
-    (upperGL X).val = fromBlocks 1 X 0 1 := rfl
+theorem val_upperGL (X : Matrix n m R) : (upperGL X).val = fromBlocks 1 X 0 1 := rfl
 
-theorem upperGL_add (X Y : Matrix n m R) :
-    upperGL (X + Y) = upperGL X * upperGL Y :=
+theorem upperGL_add (X Y : Matrix n m R) : upperGL (X + Y) = upperGL X * upperGL Y :=
   Units.ext (by simp [val_upperGL, fromBlocks_multiply, add_comm])
 
 theorem inv_upperGL (X : Matrix n m R) : (upperGL X)⁻¹ = upperGL (-X) := Units.ext rfl
 
-theorem upperGL_glBlock (X : Matrix n m R) (g : GL n R) (h : GL m R) :
-    upperGL X * glBlock g h = glBlock g h * upperGL (g⁻¹.val * X * h.val) := by
+theorem upperGL_glBlock (X : Matrix n m R) (g : GL n R) (h : GL m R)
+    : upperGL X * glBlock g h = glBlock g h * upperGL (g⁻¹.val * X * h.val) := by
   apply Units.ext
   simp [val_upperGL, val_glBlock, fromBlocks_multiply, ← Matrix.mul_assoc]
 
@@ -61,14 +58,13 @@ def lowerGL (X : Matrix m n R) : GL (n ⊕ m) R where
   val_inv := by simp [fromBlocks_multiply]
   inv_val := by simp [fromBlocks_multiply]
 
-theorem val_lowerGL (X : Matrix m n R) :
-    (lowerGL X).val = fromBlocks 1 0 X 1 := rfl
+theorem val_lowerGL (X : Matrix m n R) : (lowerGL X).val = fromBlocks 1 0 X 1 := rfl
 
-def glReindex (e : n ≃ m) : GL n R ≃* GL m R :=
-  Units.mapEquiv (reindexRingEquiv R e).toMulEquiv
+def glReindex (e : n ≃ m) : GL n R ≃* GL m R := Units.mapEquiv (reindexRingEquiv R e).toMulEquiv
 
-theorem val_glReindex (e : n ≃ m) (g : GL n R) :
-    (glReindex e g).val = g.val.submatrix e.symm e.symm := rfl
+theorem val_glReindex (e : n ≃ m) (g : GL n R)
+    : (glReindex e g).val = g.val.submatrix e.symm e.symm :=
+  rfl
 end
 
 /-! ## Principal submatrices; equivalences -/
@@ -79,15 +75,15 @@ omit [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
 def restrict (p : SPD n) (e : m ↪ n) : SPD m :=
   ⟨p.mat.submatrix e e, p.posDef.submatrix e.injective⟩
 
-theorem mat_restrict (p : SPD n) (e : m ↪ n) :
-    (p.restrict e).mat = p.mat.submatrix e e := rfl
+theorem mat_restrict (p : SPD n) (e : m ↪ n) : (p.restrict e).mat = p.mat.submatrix e e := rfl
 
 def relabel (p : SPD n) (e : n ≃ m) : SPD m := p.restrict e.symm.toEmbedding
 
-theorem mat_relabel (p : SPD n) (e : n ≃ m) :
-    (p.relabel e).mat = p.mat.submatrix e.symm e.symm := rfl
+theorem mat_relabel (p : SPD n) (e : n ≃ m) : (p.relabel e).mat = p.mat.submatrix e.symm e.symm :=
+  rfl
 
-@[simp] theorem relabel_symm (p : SPD n) (e : n ≃ m) : (p.relabel e).relabel e.symm = p := by
+@[simp]
+theorem relabel_symm (p : SPD n) (e : n ≃ m) : (p.relabel e).relabel e.symm = p := by
   ext; simp [mat_relabel]
 end
 
@@ -101,8 +97,7 @@ theorem eval_relabel (x : m → ℝ) : (p.relabel e).eval x = p.eval (x ∘ e) :
   rw [← e.sum_comp]
   simp
 
-theorem relabel_pull (g : GL n ℝ) :
-    (p.pull g).relabel e = (p.relabel e).pull (glReindex e g) := by
+theorem relabel_pull (g : GL n ℝ) : (p.pull g).relabel e = (p.relabel e).pull (glReindex e g) := by
   apply ext_eval
   intro x
   rw [eval_relabel, eval_pull, eval_pull, eval_relabel, val_glReindex, submatrix_mulVec_equiv]
@@ -110,8 +105,7 @@ theorem relabel_pull (g : GL n ℝ) :
 
 theorem gl_relabel : (p.relabel e).gl = glReindex e p.gl := Units.ext rfl
 
-theorem inv_relabel : (p.relabel e)⁻¹ = p⁻¹.relabel e :=
-  gl_injective (by simp [gl_relabel])
+theorem inv_relabel : (p.relabel e)⁻¹ = p⁻¹.relabel e := gl_injective (by simp [gl_relabel])
 
 omit [Fintype n] [Fintype m] in
 theorem relabel_diagE (a : n → ℝ) : (diagE a).relabel e = diagE (a ∘ e.symm) := by
@@ -124,8 +118,8 @@ variable (p : SPD n) (q : SPD m)
 
 def block : SPD (n ⊕ m) := by
   refine ⟨fromBlocks p.mat 0 0 q.mat, ?_⟩
-  obtain ⟨g,rfl⟩ := exists_pull_one p
-  obtain ⟨h,rfl⟩ := exists_pull_one q
+  obtain ⟨g, rfl⟩ := exists_pull_one p
+  obtain ⟨h, rfl⟩ := exists_pull_one q
   simpa [mat_pull, val_glBlock, fromBlocks_transpose, fromBlocks_multiply] using
     ((1 : SPD (n ⊕ m)).pull (glBlock g h)).posDef
 
@@ -133,34 +127,33 @@ theorem mat_block : (p.block q).mat = fromBlocks p.mat 0 0 q.mat := rfl
 
 theorem gl_block : (p.block q).gl = glBlock p.gl q.gl := Units.ext rfl
 
-theorem inv_block : (p.block q)⁻¹ = p⁻¹.block q⁻¹ :=
-  gl_injective (by simp [gl_block, inv_glBlock])
+theorem inv_block : (p.block q)⁻¹ = p⁻¹.block q⁻¹ := gl_injective (by simp [gl_block, inv_glBlock])
 
-@[simp] theorem block_one : (1 : SPD n).block (1 : SPD m) = 1 :=
-  SPD.ext (by simp [mat_block])
+@[simp]
+theorem block_one : (1 : SPD n).block (1 : SPD m) = 1 := SPD.ext (by simp [mat_block])
 
-theorem eval_block (x : n → ℝ) (y : m → ℝ) :
-    (p.block q).eval (Sum.elim x y) = p.eval x + q.eval y := by
+theorem eval_block (x : n → ℝ) (y : m → ℝ)
+    : (p.block q).eval (Sum.elim x y) = p.eval x + q.eval y := by
   simp [eval, mat_block, fromBlocks_mulVec, dotProduct, Function.comp_def]
 
-theorem pull_block (g : GL n ℝ) (h : GL m ℝ) :
-    (p.block q).pull (glBlock g h) = (p.pull g).block (q.pull h) :=
+theorem pull_block (g : GL n ℝ) (h : GL m ℝ)
+    : (p.block q).pull (glBlock g h) = (p.pull g).block (q.pull h) :=
   SPD.ext (by simp [mat_block, mat_pull, val_glBlock, fromBlocks_transpose, fromBlocks_multiply])
 
-theorem block_diagE (a : n → ℝ) (b : m → ℝ) :
-    (diagE a).block (diagE b) = diagE (Sum.elim a b) := by
+theorem block_diagE (a : n → ℝ) (b : m → ℝ) : (diagE a).block (diagE b) = diagE (Sum.elim a b) := by
   apply SPD.ext
   simp only [mat_block, mat_diagE, fromBlocks_diagonal]
-  congr 1; ext (_|_) <;> rfl
+  congr 1
+  ext (_ | _) <;> rfl
 
-theorem block_flat (g : GL n ℝ) (h : GL m ℝ) (a : n → ℝ) (b : m → ℝ) :
-    (flat g a).block (flat h b) = flat (glBlock g h) (Sum.elim a b) := by
+theorem block_flat (g : GL n ℝ) (h : GL m ℝ) (a : n → ℝ) (b : m → ℝ)
+    : (flat g a).block (flat h b) = flat (glBlock g h) (Sum.elim a b) := by
   unfold flat; rw [← pull_block, block_diagE]
 
-theorem dsq_block (p' : SPD n) (q' : SPD m) :
-    (p.block q).dsq (p'.block q') = p.dsq p' + q.dsq q' := by
-  obtain ⟨g,a,a',rfl,rfl⟩ := exists_flat p p'
-  obtain ⟨h,b,b',rfl,rfl⟩ := exists_flat q q'
+theorem dsq_block (p' : SPD n) (q' : SPD m)
+    : (p.block q).dsq (p'.block q') = p.dsq p' + q.dsq q' := by
+  obtain ⟨g, a, a', rfl, rfl⟩ := exists_flat p p'
+  obtain ⟨h, b, b', rfl, rfl⟩ := exists_flat q q'
   simp [block_flat, dsq_flat]
 
 /-! ## Upper block coordinates -/
@@ -172,10 +165,9 @@ omit [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
 def first : SPD n := E.restrict .inl
 def second : SPD m := E.restrict .inr
 
-theorem mat_blocks :
-    fromBlocks E.first.mat E.mat.toBlocks₁₂ E.mat.toBlocks₁₂ᵀ E.second.mat = E.mat := by
-  have e : E.mat.toBlocks₁₂ᵀ = E.mat.toBlocks₂₁ :=
-    Matrix.ext fun _ _ => E.symm ..
+theorem mat_blocks
+    : fromBlocks E.first.mat E.mat.toBlocks₁₂ E.mat.toBlocks₁₂ᵀ E.second.mat = E.mat := by
+  have e : E.mat.toBlocks₁₂ᵀ = E.mat.toBlocks₂₁ := Matrix.ext fun _ _ => E.symm ..
   rw [e]
   exact E.mat.fromBlocks_toBlocks
 end
@@ -192,29 +184,29 @@ variable (C : Matrix n m ℝ)
 
 def upper : SPD (n ⊕ m) := (p.block q).pull (upperGL C)
 
-theorem eval_upper (x : n → ℝ) (y : m → ℝ) :
-    (p.upper q C).eval (Sum.elim x y) = p.eval (x + C *ᵥ y) + q.eval y := by
+theorem eval_upper (x : n → ℝ) (y : m → ℝ)
+    : (p.upper q C).eval (Sum.elim x y) = p.eval (x + C *ᵥ y) + q.eval y := by
   simp [upper, eval_pull, val_upperGL, fromBlocks_mulVec, eval_block, Function.comp_def]
 
-theorem eval_upper_inv (x : n → ℝ) (y : m → ℝ) :
-    (p.upper q C)⁻¹.eval (Sum.elim x y) = p⁻¹.eval x + q⁻¹.eval (y - Cᵀ *ᵥ x) := by
+theorem eval_upper_inv (x : n → ℝ) (y : m → ℝ)
+    : (p.upper q C)⁻¹.eval (Sum.elim x y) = p⁻¹.eval x + q⁻¹.eval (y - Cᵀ *ᵥ x) := by
   rw [upper, inv_pull, inv_block, eval_pull, val_star, inv_upperGL, val_upperGL]
-  simp [fromBlocks_transpose, fromBlocks_mulVec, Function.comp_def, eval_block,
-    neg_mulVec, sub_eq_add_neg, add_comm]
+  simp [fromBlocks_transpose, fromBlocks_mulVec, Function.comp_def, eval_block, neg_mulVec,
+    sub_eq_add_neg, add_comm]
 
-@[simp] theorem first_upper : (p.upper q C).first = p :=
-  ext_eval fun x => by simp [eval_first, eval_upper]
+@[simp]
+theorem first_upper : (p.upper q C).first = p := ext_eval fun x => by simp [eval_first, eval_upper]
 
-@[simp] theorem second_upper_inv : (p.upper q C)⁻¹.second = q⁻¹ :=
+@[simp]
+theorem second_upper_inv : (p.upper q C)⁻¹.second = q⁻¹ :=
   ext_eval fun y => by simp [eval_second, eval_upper_inv]
 
-theorem pull_upper_upper (D : Matrix n m ℝ) :
-    (p.upper q C).pull (upperGL D) = p.upper q (C+D) := by
+theorem pull_upper_upper (D : Matrix n m ℝ)
+    : (p.upper q C).pull (upperGL D) = p.upper q (C + D) := by
   rw [upper, upper, pull_pull, upperGL_add]
 
-theorem pull_upper_block (g : GL n ℝ) (h : GL m ℝ) :
-    (p.upper q C).pull (glBlock g h) =
-      (p.pull g).upper (q.pull h) (g⁻¹.val * C * h.val) := by
+theorem pull_upper_block (g : GL n ℝ) (h : GL m ℝ)
+    : (p.upper q C).pull (glBlock g h) = (p.pull g).upper (q.pull h) (g⁻¹.val * C * h.val) := by
   rw [upper, upper, pull_pull, upperGL_glBlock, ← pull_pull, pull_block]
 
 theorem exists_upper : ∃ p q C, E = upper p q C := by

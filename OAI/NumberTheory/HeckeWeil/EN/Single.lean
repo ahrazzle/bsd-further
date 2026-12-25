@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Shear
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

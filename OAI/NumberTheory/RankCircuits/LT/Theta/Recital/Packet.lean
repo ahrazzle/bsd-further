@@ -21,7 +21,6 @@ namespace Theta.Duet.Baton
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
 
-
 def note : {r : Row} → (v : Spot K r) → t.Note v
   | none, v => t.clarina v (b.tc v)
   | some p, v => t.shawm v (b.radius p) (b.radius_pos p)
@@ -58,8 +57,8 @@ lemma late (g : GL2 (Ade K)) (x : Ade L) :
     ∀ᶠ v in cofinite, b.line g x v = 1 := by
   simpa using b.late_line (isCompact_singleton (x:=g)) (isCompact_singleton (x:=x))
 
-@[no_expose] def packet (g : GL2 (Ade K)) (x : Ade L) :=
-  ∏ᶠ v, b.line g x v
+@[no_expose]
+def packet (g : GL2 (Ade K)) (x : Ade L) := ∏ᶠ v, b.line g x v
 
 lemma packet_def (g : GL2 (Ade K)) (x : Ade L) :
     b.packet g x = ∏ᶠ v, b.line g x v := by rfl
@@ -77,7 +76,6 @@ lemma cont_packet : Continuous (Function.uncurry b.packet) := by
       tendsto_snd.eventually (b.late_line (c.image continuous_fst)
         (c.image continuous_snd))] with _ h e
     exact e _ ⟨_,h,rfl⟩ _ ⟨_,h,rfl⟩
-
 
 lemma packet_nonneg (x : Ade L) : 0 ≤ b.packet 1 x := by
   apply finprod_nonneg
@@ -106,11 +104,10 @@ lemma packet_upper (a : Ade K) (g : GL2 (Ade K)) (x : Ade L) :
   rw [← Units.val_inv_eq_inv_val,← map_inv]
   rfl
 
-
 variable (v : Spot K r)
 
-@[no_expose] def rest (g : GL2 (Ade K)) (x : Ade L) :=
-  ∏ᶠ w ∈ ({v.place} : Set (Place K))ᶜ, b.line g x w
+@[no_expose]
+def rest (g : GL2 (Ade K)) (x : Ade L) := ∏ᶠ w ∈ ({v.place} : Set (Place K))ᶜ, b.line g x w
 
 lemma packet_at (g : GL2 (Ade K)) (x : Ade L) :
     b.packet g x = b.rest v g x * (b.note v).play (v.place.readG g) (t.ear v x) := by
@@ -157,7 +154,6 @@ lemma χ_packet (u : (Ade L)ˣ) (hu : t.NAU u = 1) (ne : b.packet 1 u ≠ 0) :
   have h := b.line_ne ne w.place
   rw [line,map_one] at h
   exact (t.shawm_one w _ (b.radius_pos p)).mp h
-
 
 end Theta.Duet.Baton
 end OAI.NumberTheory.RankCircuits.LT

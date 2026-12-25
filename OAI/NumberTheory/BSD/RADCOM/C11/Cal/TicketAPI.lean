@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Ticket
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.World.RawTest
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Twist
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
@@ -19,8 +21,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
 open Energy OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete]
-  {D : Desk C} (p : Ticket D)
+variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] {D : Desk C} (p : Ticket D)
 
 private lemma beta_smul {I : Type} [Fintype I] [DecidableEq I]
     (β : Beta) (q : ℝ) (x : I → ℝ) : β.sq (q • x) = q^2 • β.sq x :=
@@ -114,7 +115,7 @@ lemma Valid.vh_smul (q : ℝ) (x) :
 
 end
 
-variable [C.Ab] [SectionBasic]
+variable [C.Ab] [C11EC.CodeFacts]
 
 lemma d_base (y) : (p.d y).EBase :=
   D.g.price_base _ (p.test_nonneg _)

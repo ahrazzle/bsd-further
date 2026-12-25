@@ -14,12 +14,12 @@ open Sheet Diag
 
 /-- Distinguished (regular) cuts on columns of words. -/
 abbrev Distinguish {C : Sheet} [C.Tensor] (X : C.Ob) :=
-  ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I],
-    (X.word I).Col → C.Cut → Prop
+  ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I], (X.word I).Col → C.Cut → Prop
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Strict] {G : QGroup} {Φ : CoreAction W G}
-  {F : W.Strong T} {L : Joint U T D} {P : Type}
+variable
+  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Strict]
+  {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D} {P : Type}
 
 structure Pad (G : QGroup) (F : W.Strong T) (L : Joint U T D) (P : Type) where
   spectator : Pack F L
@@ -37,8 +37,7 @@ def post : Realize G F L P where
   H x := p.spectator * r.H x
   V := p.V
 
-theorem post_obj {m} (h : WaveCfg.IsH m) :
-    (p.post r).obj m = p.spectator.tgt * r.obj m := by
+theorem post_obj {m} (h : WaveCfg.IsH m) : (p.post r).obj m = p.spectator.tgt * r.obj m := by
   cases m with
   | blank | H => rfl
   | V => exact False.elim h
@@ -47,8 +46,7 @@ variable (X : D.G.Ob) {I : Type} [Fintype I]
 
 /-- Product of post choices rearranged so spectator factors come first. -/
 def word (m : I → WaveMode G ι P) : D.C.Ob :=
-  D.transport ((p.post r).wordObj m)
-    (Ob.unzipTen Finset.univ (fun _ : I => p.base) (fun _ => X))
+  D.transport ((p.post r).wordObj m) (Ob.unzipTen Finset.univ (fun _ : I => p.base) (fun _ => X))
 
 variable {X}
 
@@ -62,15 +60,15 @@ structure Works (M : Rig F L Φ) (X : D.G.Ob) (R : Distinguish X) : Prop where
   rank : p.base.rk = 1
   ready (x) : ∃ c, M.Ready c (p.spectator * r.blank) (p.V x)
   slope (m) : D.slope ((p.post r).obj m) = D.slope (r.obj m)
-  shadow {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-      (m : I → WaveMode G ι P) (A : (X.word I).Col) :
-    D.Shadowing (p.base.word I) (D.amp A (r.wordObj m)) (p.column r m A) (R I A)
+  shadow
+    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (m : I → WaveMode G ι P) (A : (X.word I).Col)
+    : D.Shadowing (p.base.word I) (D.amp A (r.wordObj m)) (p.column r m A) (R I A)
 
 end Pad
 
 /-- Existence of a working pad. -/
-def Padded (r : Realize G F L P) (M : Rig F L Φ) (X : D.G.Ob)
-    (R : Distinguish X) : Prop :=
+def Padded (r : Realize G F L P) (M : Rig F L Φ) (X : D.G.Ob) (R : Distinguish X) : Prop :=
   ∃ p : Pad G F L P, p.Works r M X R
 
 end OAI.NumberTheory.BSD.RADCOM.Realize

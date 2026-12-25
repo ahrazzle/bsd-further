@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Twin
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Sustain
@@ -42,14 +43,12 @@ lemma norm_glass (w : t.Over v) (x : w.val.F) :
     ‖t.glass v h w x‖ = ‖x‖ := by
   rw [glass_apply,Spot.norm_cplx,Flight.norm_NSpot,Flight.stretch,ite_eq_left (t.split_arch v h),pow_one]
 
-def pane (w : t.Over v) : t.J v →+* ℂ :=
-  (t.glass v h w).toRingHom.comp (Pi.evalRingHom _ w)
+def pane (w : t.Over v) : t.J v →+* ℂ := (t.glass v h w).toRingHom.comp (Pi.evalRingHom _ w)
 
 def origin : t.Over v := Classical.choice (t.over_nonempty v)
 
-@[no_expose] def frame : t.J v →+* ℂ × ℂ :=
-  (t.pane v h (t.origin v)).prod
-    (t.pane v h (t.twin v (t.origin v)))
+@[no_expose]
+def frame : t.J v →+* ℂ × ℂ := (t.pane v h (t.origin v)).prod (t.pane v h (t.twin v (t.origin v)))
 
 lemma frame_apply (x : t.J v) :
     t.frame v h x =

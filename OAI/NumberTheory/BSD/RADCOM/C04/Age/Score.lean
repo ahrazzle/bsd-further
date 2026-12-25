@@ -3,21 +3,20 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Closure
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
+import OAI.NumberTheory.BSD.RADCOM.C15.SumCut
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Scores on event charts
 
-Sufficient (not necessary) criterion: a bounded nonnegative function
-whose superlevel events are representable defines a flag. Pairing,
-trace and addition identities.
+Read addition from the cuts of the cone sum. Integrating the represented
+superlevel events gives the trace and pairing identities.
 -/
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Set Filter MeasureTheory OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 variable {X : Type*} [Flags X]
@@ -50,13 +49,12 @@ lemma le (h : C.Score z f) (i : C.Score w g)
 lemma eq (h : C.Score z f) (i : C.Score w g) (hz : z =ᵐ[μ] w) : f = g :=
   le_antisymm (h.le i hz.le) (i.le h hz.symm.le)
 
-lemma hasEvent (h : C.Score z f) (t : ℝ) : C.HasEvent {r | t ≤ z r} := by
+lemma aemeasurable (h : C.Score z f) : AEMeasurable z μ := by
+  refine NullMeasurable.aemeasurable (measurable_of_Ici fun t => ?_)
   rcases le_or_gt t 0 with ht | ht
-  · exact C.hasEvent_univ.congr (h.ae_nonneg.mono fun _ hz => iff_of_true trivial (ht.trans hz))
-  exact (h.has_cut ht).hasEvent
-
-lemma aemeasurable (h : C.Score z f) : AEMeasurable z μ :=
-  NullMeasurable.aemeasurable (measurable_of_Ici fun t => (h.hasEvent t).nullMeasurable)
+  · exact C.univ.nullMeasurable.congr (h.ae_nonneg.mono fun _ hz =>
+      propext (iff_of_true trivial (ht.trans hz)))
+  exact (h.has_cut ht).nullMeasurable
 
 lemma norm_bounded (h : C.Score z f) : ∃ b, ∀ᵐ r ∂μ, ‖z r‖ ≤ b := by
   obtain ⟨b, hb⟩ := h.bounded
@@ -80,7 +78,6 @@ lemma zero (hlo : C.lo = ⊥) : C.Score (fun _ => 0) 0 where
     simp only [not_le.mpr ht, ofPred_false, cut_zero, ↓reduceIte, ← hlo]
     exact C.empty
 
-
 lemma dil (h : C.Score z f) (ha : 0 ≤ a) : C.Score (fun r => a * z r) (dil a f) := by
   rcases ha.eq_or_lt with he | ha'
   · simpa only [← he, zero_mul, dil_zero_left] using zero h.lo_bot
@@ -93,118 +90,52 @@ lemma dil (h : C.Score z f) (ha : 0 ≤ a) : C.Score (fun r => a * z r) (dil a f
     exact (h.has_cut (div_pos ht ha')).congr (Eventually.of_forall fun _ =>
       div_le_iff₀' ha')
 
-variable [CutTheory X]
+/-- Rational splits suffice for the intersection of events. To identify the cut,
+compare the represented event with each real split separately. -/
+lemma has_cut_add [CutTheory X] [ScoreTheory X] (h : C.Score z f) (i : C.Score w g)
+    {t : ℝ} (ht : 0 < t) : C.Has {r | t ≤ z r + w r} (cut (cadd f g) t) := by
+  let Q := {q : ℚ // (q : ℝ) ∈ Ioo 0 t}
+  obtain ⟨q, hq, hqt⟩ := exists_rat_btwn ht
+  have : Nonempty Q := ⟨⟨q, hq, hqt⟩⟩
+  let V := ⨅ q : Q, cut f q.val ⊔ cut g (t - q.val)
+  have split (r : Ω) (a : ℝ) (hr : t ≤ z r + w r) : a ≤ z r ∨ t - a ≤ w r := by
+    rcases le_total a (z r) with ha | ha
+    · exact Or.inl ha
+    exact Or.inr (sub_le_iff_le_add'.mpr (hr.trans (add_le_add_left ha _)))
+  have repr : C.Has {r | t ≤ z r + w r} V := by
+    have hu := C.has_iInter fun q : Q =>
+      (h.has_cut q.property.1).union (i.has_cut (sub_pos.mpr q.property.2))
+    refine hu.congr ?_
+    filter_upwards [h.ae_nonneg, i.ae_nonneg] with r hz hw
+    simp only [mem_iInter, mem_union, mem_ofPred]
+    refine ⟨fun hall => ?_, fun hr q => split r q.val hr⟩
+    -- If the sum falls short, a rational between z r and t - w r fails both tests.
+    by_contra! hlt
+    obtain ⟨a, ha, hb⟩ := exists_rat_btwn (lt_sub_iff_add_lt.mpr hlt)
+    have ha' : (a : ℝ) ∈ Ioo 0 t := ⟨hz.trans_lt ha, hb.trans_le (sub_le_self _ hw)⟩
+    exact (hall ⟨a, ha'⟩).elim (not_le.mpr ha) (not_le.mpr (lt_sub_comm.mp hb))
+  have eq : V = cut (cadd f g) t := by
+    refine le_antisymm (le_cut_cadd_iff.mpr fun a => ?_)
+      (le_iInf fun q : Q => cut_cadd_le_sup f g t q.val)
+    rcases le_or_gt a 0 with ha | ha
+    · simp [h.cut_nonpos ha]
+    rcases le_or_gt (t - a) 0 with hb | hb
+    · simp [i.cut_nonpos hb]
+    exact repr.le ((h.has_cut ha).union (i.has_cut hb)) (Eventually.of_forall fun r => split r a)
+  exact eq ▸ repr
 
-end Score
-
-variable [IsFiniteMeasure μ]
-
-
-lemma exists_score [CutTheory X] (hlo : C.lo = ⊥)
-    (h0 : ∀ᵐ r ∂μ, 0 ≤ z r)
-    (hz : ∃ b, ∀ᵐ r ∂μ, z r ≤ b)
-    (he : ∀ t : ℝ, 0 < t → C.HasEvent {r | t ≤ z r}) :
-    ∃ f, C.Score z f := by
-  have he' (t : ℝ) : C.HasEvent {r | t ≤ z r} := by
-    rcases le_or_gt t 0 with ht | ht
-    · exact C.hasEvent_univ.congr (h0.mono fun _ hr => iff_of_true trivial (ht.trans hr))
-    exact he t ht
-  choose x hx using he'
-  have left (t : ℝ) : ContinuousWithinAt x (Iic t) t := by
-    refine tendsto_iff_seq_tendsto.mpr fun s hs => C.tendsto (fun n => hx (s n)) (hx t) ?_
-    obtain ⟨ht, hle⟩ := tendsto_nhdsWithin_iff.mp hs
-    refine Eventually.of_forall fun r => ?_
-    rcases le_or_gt t (z r) with hr | hr
-    · exact hle.mono fun _ h => iff_of_true (le_trans h hr) hr
-    exact (ht.eventually (lt_mem_nhds hr)).mono fun _ h =>
-      iff_of_false (not_le.mpr h) (not_le.mpr hr)
-  let v (t : ℝ) := if t ≤ 0 then (⊤ : Obj X) else x t
-  have fil : IsFil v := by
-    obtain ⟨b, hb⟩ := hz
-    refine isFil_bounded v ?_ ?_ 0 (max 0 b) (fun _ ht => ite_eq_left ht) ?_
-    · intro t s hts
-      by_cases ht : t ≤ 0
-      · simp [v, ht]
-      have hs : ¬ s ≤ 0 := fun h => ht (hts.trans h)
-      simpa only [v, ite_eq_right ht, ite_eq_right hs] using
-        (hx s).le (hx t) (Eventually.of_forall fun _ => le_trans hts)
-    · intro t
-      rcases le_or_gt t 0 with ht | ht
-      · unfold ContinuousWithinAt
-        rw [show v t = ⊤ by exact ite_eq_left ht]
-        exact tendsto_const_nhds.congr' (eventually_mem_nhdsWithin.mono fun _ hs =>
-          (ite_eq_left (le_trans hs ht)).symm)
-      · unfold ContinuousWithinAt
-        rw [show v t = x t by exact ite_eq_right (not_le.mpr ht)]
-        exact (left t).tendsto.congr' (mem_nhdsWithin_of_mem_nhds <|
-          (eventually_gt_nhds ht).mono fun _ hs => (ite_eq_right (not_le.mpr hs)).symm)
-    · intro t ht
-      obtain ⟨ht, hbt⟩ := max_lt_iff.mp ht
-      rw [show v t = x t by exact ite_eq_right (not_le.mpr ht), ← hlo]
-      exact (hx t).eq C.empty (hb.mono fun _ hr => iff_of_false (not_le.mpr (hr.trans_lt hbt)) id)
-  obtain ⟨f, hf⟩ := exists_cut v fil
-  refine ⟨f, hlo, h0, hz, le_iff_cut.mpr fun t => ?_, ?_⟩
-  · rw [cut_zero, hf]
-    dsimp only [v]
-    split <;> simp
-  · intro t ht
-    rw [hf, show v t = x t by exact ite_eq_right (not_le.mpr ht)]
-    exact hx t
-
-end EventChart
-
-namespace Prechart.HasEvent
-
-variable {L : Type*} [RankLat L] {D : EventChart L μ}
-
-/-- Weak superlevels follow from positive strict superlevels. -/
-lemma le_of_lt (hz : ∀ t : ℝ, 0 < t → D.HasEvent {r | t < z r}) (a : ℝ) (ha : 0 < a) :
-    D.HasEvent {r | a ≤ z r} := by
-  have eq : {r | a ≤ z r} = ⋂ q : ℚ, ⋂ (_ : (q : ℝ) ∈ Ioo 0 a), {r | (q : ℝ) < z r} := by
-    ext r
-    simp only [mem_iInter, mem_ofPred]
-    constructor
-    · exact fun h q hq => hq.2.trans_le h
-    intro h
-    by_contra! hr
-    obtain ⟨q, hq, hqa⟩ := exists_rat_btwn (max_lt ha hr)
-    obtain ⟨h0, hz⟩ := max_lt_iff.mp hq
-    exact hz.asymm (h q ⟨h0, hqa⟩)
-  rw [eq]
-  exact .iInter fun _ => .iInter fun h => hz _ h.1
-
-lemma lt_add (hz : ∀ t : ℝ, D.HasEvent {r | t ≤ z r})
-    (hw : ∀ t : ℝ, D.HasEvent {r | t ≤ w r}) (a : ℝ) :
-    D.HasEvent {r | a < z r + w r} := by
-  have eq : {r | a < z r + w r} =
-      ⋃ q : ℚ, ⋃ p : ℚ, ⋃ (_ : a < (q : ℝ) + p),
-        {r | (q : ℝ) ≤ z r} ∩ {r | (p : ℝ) ≤ w r} := by
-    ext r
-    simp only [mem_iUnion, mem_ofPred, mem_inter_iff, exists_prop]
-    constructor
-    · intro h
-      obtain ⟨q, hq, hq'⟩ := exists_rat_btwn (sub_lt_iff_lt_add.mpr h)
-      obtain ⟨p, hp, hp'⟩ := exists_rat_btwn (show a - q < w r by linarith)
-      exact ⟨q, p, by linarith, hq'.le, hp'.le⟩
-    · exact fun ⟨_, _, h, hq, hp⟩ => h.trans_le (add_le_add hq hp)
-  rw [eq]
-  exact .iUnion fun q => .iUnion fun p => .iUnion fun _ => (hz q).inter (hw p)
-
-end Prechart.HasEvent
-
-namespace EventChart
+lemma add [CutTheory X] [ScoreTheory X] (h : C.Score z f) (i : C.Score w g) :
+    C.Score (fun r => z r + w r) (cadd f g) where
+  lo_bot := h.lo_bot
+  ae_nonneg := (h.ae_nonneg.and i.ae_nonneg).mono fun _ hx => add_nonneg hx.1 hx.2
+  bounded := by
+    obtain ⟨b, hb⟩ := h.bounded
+    obtain ⟨c, hc⟩ := i.bounded
+    exact ⟨b + c, (hb.and hc).mono fun _ hx => add_le_add hx.1 hx.2⟩
+  nonneg := (cadd_zero _).ge.trans (cadd_mono h.nonneg i.nonneg)
+  has_cut := h.has_cut_add i
 
 variable [IsFiniteMeasure μ]
-
-lemma exists_score_strict [CutTheory X] (hlo : C.lo = ⊥)
-    (h0 : ∀ᵐ r ∂μ, 0 ≤ z r)
-    (hz : ∃ b, ∀ᵐ r ∂μ, z r ≤ b)
-    (he : ∀ t : ℝ, 0 < t → C.HasEvent {r | t < z r}) :
-    ∃ f, C.Score z f :=
-  exists_score hlo h0 hz (Prechart.HasEvent.le_of_lt he)
-
-
-namespace Score
 
 /-- Integrate a weighted layer formula. -/
 lemma layer_cake (h : C.Score z f) (hw : Integrable w μ) {l : ℝ → ℝ}
@@ -285,34 +216,12 @@ lemma pair_eq (h : C.Score z f) (i : C.Score w g) :
   · simp only [layer, ite_eq_right (not_le.mpr ht), sub_zero]
     rw [OAI.NumberTheory.HeckeWeil.AR.pair_comm, i.pair_ind_eq (h.has_cut ht)]
 
-
 lemma size_sq (h : C.Score z f) : size f ^ 2 = C.scale * ∫ r, (z r)^2 ∂μ := by
   simpa only [sq, pair_self] using h.pair_eq h
 
-lemma add (h : C.Score z f) (i : C.Score w g) :
-    C.Score (fun r => z r + w r) (cadd f g) := by
-  have he : ∃ k, C.Score (fun r => z r + w r) k := by
-    obtain ⟨b, hb⟩ := h.bounded
-    obtain ⟨c, hc⟩ := i.bounded
-    exact exists_score_strict h.lo_bot
-      ((h.ae_nonneg.and i.ae_nonneg).mono fun _ hx => add_nonneg hx.1 hx.2)
-      ⟨b+c, (hb.and hc).mono fun _ hx => add_le_add hx.1 hx.2⟩
-      (fun t _ => Prechart.HasEvent.lt_add h.hasEvent i.hasEvent t)
-  obtain ⟨k, hk⟩ := he
-  have pair_add {l v} (j : C.Score v l) : pair l k = pair l f + pair l g := by
-    rw [j.pair_eq hk, j.pair_eq h, j.pair_eq i]
-    simp_rw [mul_add]
-    rw [integral_add (j.integrable_mul h) (j.integrable_mul i), mul_add]
-  have eq : k = cadd f g := by
-    apply eq_cadd
-    rw [← pair_self k, pair_add hk, OAI.NumberTheory.HeckeWeil.AR.pair_comm k f, OAI.NumberTheory.HeckeWeil.AR.pair_comm k g,
-      pair_add h, pair_add i, OAI.NumberTheory.HeckeWeil.AR.pair_comm g f, pair_self, pair_self]
-    exact le_of_eq (by ring)
-  exact eq ▸ hk
-
 end Score
 
-lemma scores_flat [CutTheory X] [ScoreTheory X] (hlo : C.lo = ⊥) :
+lemma scores_flat [IsFiniteMeasure μ] [CutTheory X] [ScoreTheory X] (hlo : C.lo = ⊥) :
     ConeFlat {x | ∃ z, C.Score z x} where
   zero_mem := ⟨_, Score.zero hlo⟩
   dil_mem := by

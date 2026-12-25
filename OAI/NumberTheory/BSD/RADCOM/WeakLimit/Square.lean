@@ -24,8 +24,10 @@ variable {ι : Type*}
 /-- A continuous function with uniformly bounded second moments. -/
 structure SqBound (l : Filter ι) (μ : ι → Measure α) (f : α → ℝ) : Prop where
   cont : Continuous f
-  bound : ∃ C, ∀ᶠ i in l,
-    Integrable (fun x => f x ^ 2) (μ i) ∧ ∫ x, f x ^ 2 ∂(μ i) ≤ C
+  bound
+    : ∃ C,
+      ∀ᶠ i in l,
+        Integrable (fun x => f x ^ 2) (μ i) ∧ ∫ x, f x ^ 2 ∂(μ i) ≤ C
 
 variable {l : Filter ι} {μ : ι → Measure α} {ν : Measure α} {f g : α → ℝ}
 
@@ -124,7 +126,6 @@ lemma of_sq (hf : SqBound l μ (fun x => f x ^ 2)) (cf : Continuous f)
 
 end SqBound
 variable [OpensMeasurableSpace α]
-
 
 lemma integral_le_of_nonneg [l.NeBot] (h : WeakLimit l μ ν)
     (hf : Continuous f) (hn : ∀ x, 0 ≤ f x) {C : ℝ}

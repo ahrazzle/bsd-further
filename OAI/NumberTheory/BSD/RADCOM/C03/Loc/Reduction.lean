@@ -106,8 +106,6 @@ theorem shortExact_reduce {h} (p : 0 ≤ h) (a : W.Bundle A) :
 @[simp, wt] theorem red_zero (A) : v.red 0 A = 0 := by
   rw [red, tape_zero, zero_mul]
 
-@[simp, wt] theorem red_zero_ob : v.red h 0 = 0 := mul_zero _
-
 theorem red_of_neg {h} (n : h < 0) (A) : v.red h A = A := by
   rw [red, v.tape_of_neg n, one_mul]
 

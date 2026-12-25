@@ -16,7 +16,6 @@ set_option linter.unusedSectionVars false
 
 variable [UPTheory]
 namespace Engine
-variable [Pack.Theory.{1}] [Coh.ChartTheory]
 variable {C C' J A : Type} [Fintype C] [Fintype C'] [Fintype J] [Fintype A]
 variable {E : Engine}
 open Cfg

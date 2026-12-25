@@ -20,8 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR Set Filter
 open scoped Topology
 
-variable {L ι : Type*} [ValLat L] [Fintype ι] {D : Deg L ℝ}
-  {a b x : L} {p : Pens ι L} {R t : ℝ}
+variable {L ι : Type*} [ValLat L] [Fintype ι] {D : Deg L ℝ} {a b x : L} {p : Pens ι L} {R t : ℝ}
 
 lemma clampedObj_diag (D : Deg L ℝ) (p : Pens ι L) (t : ℝ) (a : L) (R : ℝ) (x : L) :
     D.clampedObj p t a a R x = D.pObj p t x - R * d1 x a := by

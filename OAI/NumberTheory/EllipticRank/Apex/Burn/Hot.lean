@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Vent
 public import OAI.NumberTheory.EllipticRank.Apex.Loss
-public import OAI.NumberTheory.RankCircuits.Aero.Chipped
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -72,25 +71,27 @@ lemma gross_lower [CharZero L] {R : F.Slot → ℝ} {q : ℝ}
     linarith only [gap s,bound]
 
 end Cage
+open OAI.NumberTheory.BSD.RADCOM.Rostrum Winery
 
 /-- Literal return from slot installation and flash, by splicing in gas
 (`board_est`) and passing through Aero spin. -/
-theorem hydro [CharZero L] (d : Aero.Inner K L) (r : d.Rep S) (hd : d.Nominal) :
-    Hydro (d.engine r hd (Row S L)) := by
+theorem hydro [CharZero L] {A : Deck} (d : Aero.Inner K L) (r : Frost A d)
+    (solid : r.Solid) (hd : d.Nominal) :
+    Hydro (EngineCell.engine d r solid hd (Row A.S L)) := by
   constructor
   · intro α _ _ x t _ fresh s
-    refine d.fare_eq r (.of_forall fun n i => ?_)
-    rw [d.board_fresh i n x fresh (by simp [vars]),map_zero,Inner.fold,
+    refine EngineCell.fare_eq d r (.of_forall fun n i => ?_)
+    rw [EngineCell.board_fresh d i n x fresh (by simp [vars]),map_zero,Inner.fold,
       same (mask_zero ..),model_coin _ _ (d.rentUp_eq i (s n).strict),
       ←map_add,add_neg_cancel,map_zero,add_zero]
   · intro F C D R q wet rate a ha h hn α _ _ x t c f inj fresh
     let p := Cage.target D (fun _ => a) + F.payoff R q h
-    suffices d.fare r x t ≤ d.fare r x (t + c.ignite f + Cage.flash f a h) + ↑(-p) by
+    suffices EngineCell.fare d r x t ≤ EngineCell.fare d r x (t + c.ignite f + Cage.flash f a h) + ↑(-p) by
       exact (add_le_add_left this (p:EReal)).trans_eq (by
         rw [add_assoc,←EReal.coe_add,neg_add_cancel,EReal.coe_zero,add_zero]
         rfl)
-    refine d.fare_charge r fun e he => ?_
-    filter_upwards [eventually_curry_iff.mp (c.gross_lower d r wet rate ha hn e he)]
+    refine EngineCell.fare_charge d r fun e he => ?_
+    filter_upwards [eventually_curry_iff.mp (c.gross_lower d r.toRep wet rate ha hn e he)]
       with n hn'
     filter_upwards [hn'] with i hi
     exact c.board_est d n i f _ _ x t inj fresh hi

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Tablet
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetMatrix
@@ -215,7 +216,6 @@ lemma Represents.cyl {c : Code F I n} {i j : I} (a : Represents c i j A) (h : n 
   obtain ⟨⟨x',y'⟩,rfl⟩ := (zip n m k h D).surjective s
   rw [kron_entry, ← t]
   by_cases hy : y = y' <;> simp [brick, b.mat, Matrix.one_apply, hy]
-
 
 /-! ## Zip and braid algebra -/
 

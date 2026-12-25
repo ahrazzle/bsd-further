@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -21,8 +21,10 @@ structure Model (U : Bundle X ι) (j : Matrix κ ι X.Fn) : Prop where
 
 end
 
-/-- Raw data for presenting a bundle of shape `ι`. The bundle itself
-needn't enter in the data. -/
+/--
+Raw data for presenting a bundle of shape `ι`. The bundle itself
+needn't enter in the data.
+-/
 structure Presentation (X : Space k) (ι : Type) where
   /-- Presenting bundle coordinates -/
   m : Type
@@ -42,29 +44,28 @@ attribute [instance] fm dm fn dn
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-/-- `D` presents `V`: its arrows are bundle homs; j split mono, p split epi
-(raw matrices). -/
+/--
+`D` presents `V`: its arrows are bundle homs; j split mono, p split epi
+(raw matrices).
+-/
 structure Presents (D : Presentation X ι) (V : Bundle X ι) : Prop where
   model : Model D.U D.j
   mem : D.p ∈ D.U.hom V
   epi : ∃ s : Matrix D.m ι X.Fn, D.p * s = 1
 
-instance : Nonempty (Presentation X ι) :=
-  ⟨⟨Unit, Unit, .free _ _, 0, 0⟩⟩
+instance : Nonempty (Presentation X ι) := ⟨⟨Unit, Unit, .free _ _, 0, 0⟩⟩
 
 /-- One choice, for determinacy. -/
-def core (V : Bundle X ι) : Presentation X ι :=
-  Classical.epsilon (Presents · V)
+def core (V : Bundle X ι) : Presentation X ι := Classical.epsilon (Presents · V)
 
 end Presentation
 
 /-- Every vector bundle on X can be presented through a trivial bundle. -/
 def Presentable (X : Space k) : Prop :=
-  ∀ ⦃ι : Type⦄ [Fintype ι] [DecidableEq ι] (V : Bundle X ι),
-    ∃ D : Presentation X ι, D.Presents V
+  ∀ ⦃ι : Type⦄ [Fintype ι] [DecidableEq ι] (V : Bundle X ι), ∃ D : Presentation X ι, D.Presents V
 
-theorem Presentable.core (h : Presentable X) {ι : Type} [Fintype ι] [DecidableEq ι]
-    (V : Bundle X ι) : (Presentation.core V).Presents V :=
+theorem Presentable.core (h : Presentable X) {ι : Type} [Fintype ι] [DecidableEq ι] (V : Bundle X ι)
+    : (Presentation.core V).Presents V :=
   Classical.epsilon_spec (h V)
 
 end OAI.NumberTheory.BSD.RADCOM.C11

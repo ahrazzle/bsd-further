@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -7,14 +8,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Act
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} (k : Setup z)
 
@@ -43,8 +41,6 @@ def actBr (s : Slot) (i : k.Rix) (A : z.branch) : k.node s i ⟶ₕ k.node s i :
 @[legal] theorem legal_actBr : Legal k.actBr := by unfold actBr; legal
 
 variable {i : k.Rix} {s : Slot}
-
-variable [PlaceAPI]
 
 theorem actBr_lo (hs : z.Live s) (h : z.FliesB s (k.prime i) .canon .canon A) :
     (k.actBr s i A).comp (k.lo s i) =

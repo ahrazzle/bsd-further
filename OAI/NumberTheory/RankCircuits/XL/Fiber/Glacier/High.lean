@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Charts
 /- Following Taylor–Wiles et al. -/
@@ -6,8 +7,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto Auto.GL2
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 open Finset
 
@@ -19,8 +18,7 @@ structure Deep (n : ℕ) (F : Gq q → A) : Prop where
   flag : AtFlag n F
   sym : Balanced F
   top : ∑ i : Fin q.val, F (upper (-(i.val / (q.val : ℚ_[q])))) = 0
-  bot (g : Gq q) :
-    ∑ i : Fin q.val, F (g * kin q (lower ((q.val : ℤ_[q]) ^ (n-1) * i.val))) = 0
+  bot (g : Gq q) : ∑ i : Fin q.val, F (g * kin q (lower ((q.val : ℤ_[q]) ^ (n-1) * i.val))) = 0
 
 private lemma digit_unit {i : Fin q.val} (h : i ≠ 0) : IsUnit (i.val : ℤ_[q]) := by
   rw [padic_isUnit_natCast]

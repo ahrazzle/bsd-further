@@ -7,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Tag
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square.Params
 open NSA Growth Classical Pas
 
@@ -42,7 +40,6 @@ lemma mul (ha : z.OkLocal A) (hb : z.OkLocal B) : z.OkLocal (A*B) := by
   have f := z.finite
   standardize with f ha hb
   intro v σ i j
-  let := @Fintype.ofFinite _ f
   simp only [Pi.mul_apply,Matrix.mul_apply,map_sum,map_mul]
   apply IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg zero_le_one
   intro _ _
@@ -109,7 +106,7 @@ lemma retag_mul (A B : z.localMat p) :
     z.retag j (A*B) = z.retag j A * z.retag j B := by standardize; rfl
 
 
-variable {z} [PlaceAPI]
+variable {z}
 
 lemma OkLocal.retag (ha : z.OkLocal A) : z.OkLocal (z.retag j A) := by
   standardize with ha

@@ -12,7 +12,6 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 /-! Vector bundles realizing relative cohomology. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -30,8 +29,7 @@ namespace Line
 variable [T.Admissible] (L : Line (T.prod Y)) (i : ℕ)
 
 omit [T.Admissible] in
-def fiberBase (q : FiberPt Y R) (f : R →+* S) :
-    (q.fiber L).H i →ₛₗ[f] ((q.map f).fiber L).H i :=
+def fiberBase (q : FiberPt Y R) (f : R →+* S) : (q.fiber L).H i →ₛₗ[f] ((q.map f).fiber L).H i :=
   (q.fiber L).Hbase f i
 
 /-- Family of cohomology groups of a line on `T` with parameters `Y`. -/
@@ -81,7 +79,6 @@ def Relative (L : Line (T.prod Y)) (i r : ℕ) : Prop :=
 
 namespace Relative
 
-variable [Cohigher]
 variable {L : Line (T.prod Y)} {i r : ℕ} (h : L.Relative i r)
 variable (hp : ∀ {R} [CommRing R] (f : A →+* R), (T.base f).Projective)
 include h hp
@@ -89,7 +86,7 @@ include h hp
 lemma fibers (q : FiberPt Y R) :
     (q.fiber L).Concentrated i ∧ (q.fiber L).GoodBaseChange :=
   let := hp q.φ
-  Cohigher.of_fibers _ _ fun f => (h (q.map f)).1
+  AG.Bundle.of_fibers _ _ fun f => (h (q.map f)).1
 
 variable [T.Admissible]
 

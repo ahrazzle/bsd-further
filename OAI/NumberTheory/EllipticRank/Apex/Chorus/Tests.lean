@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Build
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -28,8 +27,8 @@ def Passes (ts : Multiset (Test S L α)) (u : Log S L α) :=
   ∀ t ∈ ts, Pass (T.showAt u).profile t
 
 /-- Can buy tests by paying for a fresh implementation. -/
-lemma enter (held : ∀ t ∈ ts, (t : Test S L α).Held T.c)
-    (i : Impl v ts p) (d : Apart base.1 p)
+lemma enter (held : ∀ t ∈ ts, (t : Test S L α).XHeld T.c)
+    (i : XImpl v ts p) (d : Apart base.1 p)
     (b : ℝ) (paid : T.cost (base.1+p) ≤ b) :
     T.Reach base b (T.Passes ts) := by
   let w : Log S L α := ⟨_,base.2.add i.physical⟩
@@ -47,8 +46,8 @@ variable {base}
 
 /-- Can install fresh implementation for free if tests pass
 through all extensions. -/
-lemma pay_pass (held : ∀ t ∈ ts, (t : Test S L α).Held T.c)
-    (i : Impl v ts p) (d : Apart base.1 p)
+lemma pay_pass (held : ∀ t ∈ ts, (t : Test S L α).XHeld T.c)
+    (i : XImpl v ts p) (d : Apart base.1 p)
     (pass : ∀ u, base ≤ u → T.Passes ts u) :
     T.cost (base.1 + p) ≤ T.cost base.1 := by
   induction i generalizing base with
@@ -73,12 +72,12 @@ lemma pay_pass (held : ∀ t ∈ ts, (t : Test S L α).Held T.c)
 /-- Paying for semantic tests and a target P suffices to pay for
 literal test implementation together with a literal command for P.
 Add the records for free; strip the extension via `Keeps`. -/
-lemma exit (held : ∀ t ∈ ts, (t : Test S L α).Held T.c)
+lemma exit (held : ∀ t ∈ ts, (t : Test S L α).XHeld T.c)
     {b P q} (h : T.Reach base b (fun u => T.Passes ts u ∧ P u))
     (cmd : T.Cmd base P q) :
-    ∃ p, Impl v ts p ∧ Apart base.1 p ∧ T.cost (base.1 + (p+q)) ≤ b := by
+    ∃ p, XImpl v ts p ∧ Apart base.1 p ∧ T.cost (base.1 + (p+q)) ≤ b := by
   obtain ⟨t,l,k,paid,out⟩ := h
-  obtain ⟨p,i,d⟩ := implement_fresh v ts (used_fin t.1)
+  obtain ⟨p,i,d⟩ := implement_freshX v ts (used_fin t.1)
   refine ⟨p,i,d.mono_left (used_mono l),
     (k _ (i.physical.add cmd.physical) ?_).trans ?_⟩
   · rw [used_add,disjoint_union_right]
@@ -91,8 +90,8 @@ lemma exit (held : ∀ t ∈ ts, (t : Test S L α).Held T.c)
       ((T.pay_pass (base := t) held i d (fun _ le => (out _ le).1)).trans paid)
 
 /-- Can strip the block preparation too, down to seed
-(`Block.free`, trivial alphabet map). -/
-lemma Rehearsal.free {T : Theater S v α} (R : T.Rehearsal) (B : Block R.J)
+(`XBlock.free`, trivial alphabet map). -/
+lemma Rehearsal.free {T : Theater S v α} (R : T.Rehearsal) (B : XBlock R.J)
     (phys : Physical p) (d : Disjoint (used p \ used R.J.seed) (used B.tape)) :
     T.cost (B.tape+p) = T.cost (R.J.seed+p) := by
   rw [add_comm _ p,add_comm _ p]

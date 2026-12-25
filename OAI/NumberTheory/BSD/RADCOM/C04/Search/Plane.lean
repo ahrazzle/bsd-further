@@ -8,7 +8,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Find
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.M.Gauss OAI.NumberTheory.ShaFiniteness Set MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.M.Gauss OAI.NumberTheory.ShaFiniteness
+  Set MeasureTheory
 
 universe u
 section
@@ -20,11 +21,14 @@ inductive Reads (G : K → Y) (q : Set K) : Obj Y → Set (Sample K) → Prop
   | top : Reads G q ⊤ univ
   | inf {U V s t} : Reads G q U s → Reads G q V t → Reads G q (U ⊓ V) (s ∩ t)
   | sup {U V s t} : Reads G q U s → Reads G q V t → Reads G q (U ⊔ V) (s ∪ t)
-  | cut {x} (hx : x ∈ q) (t : ℝ) : Reads G q (OAI.NumberTheory.HeckeWeil.AR.cut (G x) t) {ω | t ≤ ω x}
+  | cut {x} (hx : x ∈ q) (t : ℝ)
+    : Reads G q (OAI.NumberTheory.HeckeWeil.AR.cut (G x) t) {ω | t ≤ ω x}
 
-/-- Gaussian model of lift scores on a set of keys.
+/--
+Gaussian model of lift scores on a set of keys.
 Lives on the product space indexed by all possible keys,
-but with covariance and mass formulas required only on the given ones. -/
+but with covariance and mass formulas required only on the given ones.
+-/
 structure Plane (G : K → Y) extends Model K where
   keys : Set K
   cov {x y} : x ∈ keys → y ∈ keys → toModel.c (coord x) (coord y) = pair (G x) (G y)

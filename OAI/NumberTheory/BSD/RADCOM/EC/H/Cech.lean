@@ -23,7 +23,7 @@ variable {ι κ : Type} {m n : ℕ}
 
 abbrev Word (ι : Type) (n : ℕ) := Fin n → ι
 
-abbrev cons (i : ι) (v : Word ι n) : Word ι (n+1) := Fin.cons i v
+abbrev cons (i : ι) (v : Word ι n) : Word ι (n + 1) := Fin.cons i v
 
 lemma range_tail (w : Word ι (n+1)) : range (Fin.tail w) ⊆ range w := by
   rintro _ ⟨j,rfl⟩
@@ -51,9 +51,9 @@ section
 variable {M N : Type*} [AddCommGroup M] [AddCommGroup N]
 
 /-- Constant coefficient alternating differential. -/
-def alt : ∀ {n : ℕ}, (Word ι n → M) → (Word ι (n+1) → M)
+def alt : ∀ {n : ℕ}, (Word ι n → M) → (Word ι (n + 1) → M)
   | 0, c, w => c (Fin.tail w)
-  | _+1, c, w => c (Fin.tail w) - alt (c ∘ cons (w 0)) (Fin.tail w)
+  | _ + 1, c, w => c (Fin.tail w) - alt (c ∘ cons (w 0)) (Fin.tail w)
 
 lemma alt_cons (c : Word ι (n+1) → M) (i) (v) :
     alt c (cons i v) = c v - alt (c ∘ cons i) v := by
@@ -122,12 +122,11 @@ structure Coeff (R : Type) [CommRing R] (ι : Type) where
   val : ∀ {n}, Word ι n → Type u
   [add : ∀ {n} (w : Word ι n), AddCommGroup (val w)]
   [mod : ∀ {n} (w : Word ι n), Module R (val w)]
-  res : ∀ {m n} {v : Word ι m} {w : Word ι n},
-    range v ⊆ range w → val v →ₗ[R] val w
-  res_self : ∀ {n} {w : Word ι n} (x : val w), res Subset.rfl x = x
-  res_res : ∀ {l m n} {u : Word ι l} {v : Word ι m} {w : Word ι n}
-    (h : range v ⊆ range w) (k : range u ⊆ range v) (x : val u),
-    res h (res k x) = res (k.trans h) x
+  res : ∀ {m n} {v : Word ι m} {w : Word ι n}, range v ⊆ range w → val v →ₗ[R] val w
+  res_res
+    : ∀ {l m n} {u : Word ι l} {v : Word ι m} {w : Word ι n} (h : range v ⊆ range w)
+        (k : range u ⊆ range v) (x : val u),
+      res h (res k x) = res (k.trans h) x
 
 attribute [instance] Coeff.add Coeff.mod
 
@@ -141,10 +140,8 @@ abbrev Term (n : ℕ) := (w : Word ι n) → F.val w
 open Classical in
 def atWord (w : Word ι m) : F.Term n →ₗ[R] (Word ι n → F.val w) where
   toFun c v := if h : range v ⊆ range w then F.res h (c v) else 0
-  map_add' c d := by
-    funext v; by_cases h : range v ⊆ range w <;> simp [h]
-  map_smul' a c := by
-    funext v; by_cases h : range v ⊆ range w <;> simp [h]
+  map_add' c d := by funext v; by_cases h : range v ⊆ range w <;> simp [h]
+  map_smul' a c := by funext v; by_cases h : range v ⊆ range w <;> simp [h]
 
 lemma atWord_val (c : F.Term n) {w : Word ι m} {v : Word ι n} (h : range v ⊆ range w) :
     F.atWord w c v = F.res h (c v) := by
@@ -153,11 +150,11 @@ lemma atWord_val (c : F.Term n) {w : Word ι m} {v : Word ι n} (h : range v ⊆
 
 def δ (n : ℕ) : F.Term n →ₗ[R] F.Term (n+1) where
   toFun c w := alt (F.atWord w c) w
-  map_add' c d := by funext w; rw [map_add,alt_add]; rfl
+  map_add' c d := by funext w; rw [map_add, alt_add]; rfl
   map_smul' a c := by
-    funext w; rw [map_smul]
-    exact congrFun (alt_map (F.atWord w c)
-      (a • LinearMap.id (R:=R)).toAddMonoidHom) w
+    funext w
+    rw [map_smul]
+    exact congrFun (alt_map (F.atWord w c) (a • LinearMap.id (R := R)).toAddMonoidHom) w
 
 lemma δ_val (c : F.Term n) (w) :
     F.δ n c w = alt (F.atWord w c) w := rfl
@@ -180,8 +177,8 @@ lemma δ_sq (c : F.Term n) : F.δ _ (F.δ _ c) = 0 := by
   rw [F.atWord_val _ h,F.res_δ]
 
 def cx : Cx R where
-  obj n := F.Term (n+1)
-  d n := F.δ (n+1)
+  obj n := F.Term (n + 1)
+  d n := F.δ (n + 1)
   dd x := F.δ_sq x
 
 abbrev fst (w : Word ι 2) : Word ι 1 := cons (w 0) (Fin.tail (Fin.tail w))
@@ -218,8 +215,9 @@ variable (G : Coeff.{u} S κ)
 
 structure Map (φ : R →+* S) (g : κ → ι) where
   val : ∀ {n} (w : Word κ n), F.val (g ∘ w) →ₛₗ[φ] G.val w
-  natural : ∀ {m n} {v : Word κ m} {w : Word κ n} (h : range v ⊆ range w) (x),
-    G.res h (val v x) = val w (F.res (range_comp_mono g h) x)
+  natural
+    : ∀ {m n} {v : Word κ m} {w : Word κ n} (h : range v ⊆ range w) (x),
+      G.res h (val v x) = val w (F.res (range_comp_mono g h) x)
 
 namespace Map
 
@@ -276,8 +274,22 @@ lemma term_bijective (hg : Bijective g) (h : ∀ w : Word κ n, Bijective (f.val
 
 end Map
 
-abbrev Hom (F : Coeff.{u} R ι) (G : Coeff.{u} R κ) (g : κ → ι) :=
-  F.Map G (RingHom.id R) g
+abbrev Hom (F : Coeff.{u} R ι) (G : Coeff.{u} R κ) (g : κ → ι) := F.Map G (RingHom.id R) g
+
+lemma ses {A B C : Coeff.{u} R ι} (i : A.Hom B id) (p : B.Hom C id)
+    (h : ∀ n (w : Word ι (n+1)), Injective (i.val w) ∧ Function.Exact (i.val w) (p.val w) ∧
+        Surjective (p.val w)) :
+    Cx.SES i.cx p.cx where
+  inj n := i.term_injective surjective_id (fun w ↦ (h n w).1)
+  surj n := p.term_surjective injective_id (fun w ↦ (h n w).2.2)
+  ex n b := by
+    constructor
+    · intro hb
+      have hb' (w : Word ι (n+1)) : p.val w (b w) = 0 := congrFun hb w
+      choose a ha using fun w ↦ ((h n w).2.1 (b w)).mp (hb' w)
+      exact ⟨a,funext ha⟩
+    · rintro ⟨a,rfl⟩
+      exact funext fun w ↦ ((h n w).2.1 _).mpr ⟨a w,rfl⟩
 
 lemma mv {A C : Coeff.{u} R ι} {B D : Coeff.{u} R κ} {e : κ → ι}
     (f : A.Hom B e) (g : A.Hom C id) (h : B.Hom D id) (k : C.Hom D e) (he : Injective e)

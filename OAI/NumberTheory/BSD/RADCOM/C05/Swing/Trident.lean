@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Dynamics
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Pulse
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Control
 
 /-!
@@ -22,12 +24,10 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Orchard.Trial
 open Energy Filter OAI.NumberTheory.HeckeWeil.AR
 
-variable {B : Blocks} {v : Dims B} {O : Orchard v}
-  {P : O.Path} {H : P.Hull}
-  (A : Trial H)
+variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull} (A : Trial H)
 
 /-- Half the test, a PD lower bound. -/
-def core : Form v := (2:ℝ)⁻¹ • A.D
+def core : Form v := (2 : ℝ)⁻¹ • A.D
 
 lemma pd_core : A.core.PD := A.pd.smul (by norm_num)
 
@@ -36,15 +36,14 @@ lemma core_le : A.core ≤ A.D :=
     (one_smul ..)
 
 /-- Expense for the worst of the three tilts of direction. -/
-def drag : ℝ := A.loss + 8 * (A.speed+1)
+def drag : ℝ := A.loss + 8 * (A.speed + 1)
 
 lemma loss_le_drag : A.loss ≤ A.drag := by
   unfold drag; linarith only [A.speed_nn]
 
 lemma drag_nn : 0 ≤ A.drag := A.loss_nn.trans A.loss_le_drag
 
-def dir (k : Params v A.b) : Fin 3 → Form v :=
-  ![A.D, A.D + bend k, A.D - bend k]
+def dir (k : Params v A.b) : Fin 3 → Form v := ![A.D, A.D + bend k, A.D - bend k]
 
 lemma core_dir {k} (hk : Valid A.D k) (i) : A.core ≤ A.dir k i := by
   fin_cases i
@@ -68,8 +67,8 @@ def bonus (k : Params v A.b) (t : ℝ) : Fin 3 → ℝ :=
   ![0, R.pulse.a k t / k.2, -(R.pulse.z k t / k.2)]
 
 /-- A leg of the trident, in an extension. -/
-structure Leg (ε : ℝ) (k : Params v A.b) (t : ℝ) (i : Fin 3) (j : O.Stage)
-    (W V : O.Term) : Prop where
+structure Leg (ε : ℝ) (k : Params v A.b) (t : ℝ) (i : Fin 3) (j : O.Stage) (W V : O.Term)
+    : Prop where
   fresh : O.Fresh j V
   le : V ≤ W
   rank : R.pulse.r t ≤ O.r j V + ε
@@ -96,7 +95,7 @@ structure Ready (ε : ℝ) (k : Params v A.b) (t : ℝ) : Prop where
   valid : Valid A.D k
   mem : t ∈ A.window
   rank : R.s * (A.drag + 2 * A.S.cap A.D) ≤ ε
-  deg : R.s * (A.S.cap A.D)^2 ≤ ε
+  deg : R.s * (A.S.cap A.D) ^ 2 ≤ ε
   lower (i) : -A.drag ≤ R.baseGain t + R.bonus k t i
 
 end Run
@@ -169,16 +168,23 @@ lemma backward {j W} (hj : R.stage ≤ j) (hle : R.pick t ≤ W) :
 
 theorem fork : Nonempty (R.Fork ε k t) := by
   have hu := R.fresh h.mem
-  obtain ⟨j,W,hj,hw,hle,r,fw⟩ := R.source h.valid hu
-  obtain ⟨j₁,V₁,h₁,v₁⟩ := h.direct 1 hw le_rfl r fw
-  obtain ⟨j₂,V₂,h₂,v₂⟩ := h.backward (hj.trans h₁) hle
+  obtain ⟨j, W, hj, hw, hle, r, fw⟩ := R.source h.valid hu
+  obtain ⟨j₁, V₁, h₁, v₁⟩ := h.direct 1 hw le_rfl r fw
+  obtain ⟨j₂, V₂, h₂, v₂⟩ := h.backward (hj.trans h₁) hle
   have ht := (hj.trans h₁).trans h₂
-  obtain ⟨j₃,V₀,h₃,v₀⟩ := h.direct 0 (A.fits.fresh_mono ht hu) hle
-    (A.basic.r_stable ht hu) (by
+  obtain ⟨j₃, V₀, h₃, v₀⟩ :=
+    h.direct 0 (A.fits.fresh_mono ht hu) hle (A.basic.r_stable ht hu) (by
       change A.gain _ _ _ _ + 0 ≤ A.gain _ A.D _ _
       rw [A.gain_stable R.small.endpoint ht hu, add_zero])
-  refine ⟨⟨j₃, W, ![V₀,V₁,V₂], ht.trans h₃, hle,
-    (A.basic.r_stable ((h₁.trans h₂).trans h₃) hw).trans r, ?_⟩⟩
+  refine ⟨⟨
+    j₃,
+    W,
+    ![V₀,V₁,V₂],
+    ht.trans h₃,
+    hle,
+    (A.basic.r_stable ((h₁.trans h₂).trans h₃) hw).trans r,
+    ?_
+  ⟩⟩
   intro i
   fin_cases i
   · exact v₀
@@ -197,8 +203,7 @@ structure Copy (F : R.Fork δ k t) where
   rank (i) : |P.r (term i) - O.r F.j (F.V i)| ≤ δ
   deg (i) : ‖P.d (term i) - O.d F.j (F.V i)‖ ≤ δ
   meet (i l) : |P.r (term i ⊓ term l) - O.r F.j (F.V i ⊓ F.V l)| ≤ δ
-  charge (i a) :
-    |P.r (term i ⊓ A.Q.cut a) - O.r F.j (F.V i ⊓ A.Q.cut a)| ≤ δ
+  charge (i a) : |P.r (term i ⊓ A.Q.cut a) - O.r F.j (F.V i ⊓ A.Q.cut a)| ≤ δ
 
 end Run
 
@@ -342,19 +347,24 @@ lemma trident {ε} (he : 0 < ε) :
   rw [← add_zero (A.prize.score A.D t x)]
   exact le 0 hx
 
-theorem produces {ε : ℝ} (he : 0 < ε) :
-    ∃ p : Pulse v A.b, p.Laws A.prize A.D A.l A.h ε := by
+theorem produces {ε : ℝ} (he : 0 < ε) : ∃ p : Pulse v A.b, p.Laws A.prize A.D A.l A.h ε := by
   suffices ∀ᶠ R in A.fine, R.pulse.Laws A.prize A.D A.l A.h ε from
-    let ⟨R,h⟩ := this.exists
-    ⟨R.pulse,h⟩
+    let ⟨R, h⟩ := this.exists
+    ⟨R.pulse, h⟩
   filter_upwards [A.step.eventually (ge_mem_nhds he), A.close he,
     A.low he, A.trident he] with R small close low trident
-  exact ⟨R.pos, small, close _, R.high_q, low _, R.integrable,
-    fun hk hk' _ _ ht le hu =>
-      (R.release hk hk' ht le hu).trans (add_le_add le_rfl small), trident _⟩
+  exact ⟨
+    R.pos,
+    small,
+    close _,
+    R.high_q,
+    low _,
+    R.integrable,
+    fun hk hk' _ _ ht le hu => (R.release hk hk' ht le hu).trans (add_le_add le_rfl small),
+    trident _
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard.Trial
-
 
 /-! ## Extension from named charges
 
@@ -366,8 +376,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Orchard
 open Energy OAI.NumberTheory.HeckeWeil.AR Filter
 open scoped Topology
 
-variable {B : Blocks} {v : Dims B} {O : Orchard v}
-  {P : O.Path} {H : P.Hull}
+variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull}
 
 lemma approximate (Q : H.Prize) (D : Form v) (b : B) (l : ℝ)
     {ε} (he : 0 < ε) :
@@ -450,18 +459,16 @@ lemma Pulse.change_prize {Q Q' : H.Prize} {D} {b : B} {p : Pulse v b} {l h ε}
     linarith only [w.back hc, (abs_le.mp (sc D t c)).2,
       (abs_le.mp (sc (D - bend k) t w.u)).1]
 
-public theorem dynamics : Dynamics where
-  pulsates {B v O P} H good refl := by
-    obtain ⟨S,f⟩ := good
-    refine ⟨2*S.pace, mul_pos (by norm_num) S.pace_pos, ?_⟩
-    intro Q D pd l h cover b ε he
-    have h3 : 0 < ε/3 := by positivity
-    obtain ⟨C,hc,e,sc,ba⟩ := approximate Q D b l h3
-    have ready : ∀ᶠ n in atTop, C.Fresh (P.stage n) :=
-      eventually_all.mpr fun i => P.fresh (hc i)
-    obtain ⟨n,hn⟩ := ready.exists
-    let A : Trial H := ⟨S,f,refl,D,pd,C,hc,n,hn,b,l,h, by rwa [e]⟩
-    obtain ⟨p,hp⟩ := A.produces h3
-    exact ⟨p, Pulse.change_prize hp sc ba⟩
+public theorem dynamics (H : P.Hull) (good : O.Good) (refl : P.Reflects) : Pulsates H := by
+  obtain ⟨S, f⟩ := good
+  refine ⟨2 * S.pace, mul_pos (by norm_num) S.pace_pos, ?_⟩
+  intro Q D pd l h cover b ε he
+  have h3 : 0 < ε / 3 := by positivity
+  obtain ⟨C, hc, e, sc, ba⟩ := approximate Q D b l h3
+  have ready : ∀ᶠ n in atTop, C.Fresh (P.stage n) := eventually_all.mpr fun i => P.fresh (hc i)
+  obtain ⟨n, hn⟩ := ready.exists
+  let A : Trial H := ⟨S, f, refl, D, pd, C, hc, n, hn, b, l, h, by rwa [e]⟩
+  obtain ⟨p, hp⟩ := A.produces h3
+  exact ⟨p, Pulse.change_prize hp sc ba⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

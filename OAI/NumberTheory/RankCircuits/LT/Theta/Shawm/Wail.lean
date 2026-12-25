@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Damp
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Shade
@@ -22,13 +23,14 @@ variable (v : Spot K (some p))
 
 variable (f : t.J v → ℂ)
 
-@[no_expose] def wail (g : GL2 v.F) (x : t.J v) :=
+@[no_expose]
+def wail (g : GL2 v.F) (x : t.J v) :=
   let δ := (det g).val
   if g.c = 0 then
     t.swell v g.d * (t.chirp v (g.b / g.d / δ) x * f (t.ι v g.d⁻¹ * x))
   else
-    (t.swell v g.c / t.strike v 1) * (t.chirp v (g.a / g.c / δ) x *
-      t.whirl v g.c (fun y => t.chirp v (g.d / g.c) y * f y) x)
+    (t.swell v g.c / t.strike v 1)
+      * (t.chirp v (g.a / g.c / δ) x * t.whirl v g.c (fun y => t.chirp v (g.d / g.c) y * f y) x)
 
 lemma wail_small {g : GL2 v.F} (hc : g.c = 0) :
     t.wail v f g = fun x =>
@@ -79,7 +81,6 @@ lemma Reed.wail (hf : t.Reed v f) (g : GL2 v.F) : t.Reed v (t.wail v f g) := by
     exact ((hf.scale u).mul (t.chirp_lc v _)).const_mul _
   rw [wail_big _ _ _ hc]
   exact (((hf.mul (t.chirp_lc v _)).whirl hc).mul (t.chirp_lc v _)).const_mul _
-
 
 lemma phase_big {g : GL2 v.F} (hc : g.c ≠ 0) (ha : g.a ≠ 0) (z y : t.J v) :
     let δ := (det g).val
@@ -159,7 +160,6 @@ lemma wail_flip_aux (hf : t.Reed v f) {g : GL2 v.F} (ha : g.a ≠ 0) (z : t.J v)
   funext y
   rw [← mul_assoc,phase_big hc ha]
   ring
-
 
 lemma wail_flip (hf : t.Reed v f) (g : GL2 v.F) (z : t.J v) :
     t.whirl v (det g).val (t.wail v f g) z =

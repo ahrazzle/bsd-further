@@ -7,9 +7,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Growth
-set_option synthInstance.maxSize 4096
 namespace Power
-set_option autoImplicit false
 variable {g : Scale} {A : Arena g}
 variable {V : A.Obj}
 
@@ -48,9 +46,9 @@ theorem add (hf : Steps b f) (hk : Steps b k) : Steps b (fun i y => f i y + k i 
 
 private theorem roof {c : I → g.R} (h : Petit c) : ∃ D, ∀ i, c i ≤ D := by
   by_cases n : Nonempty I
-  · small_hoist c with P r e
+  · obtain ⟨P,e,c,l,rfl⟩ := h.factor
     have : Nonempty P := ⟨e n.some⟩
-    obtain ⟨j,w⟩ := Legal.exists_max (f:=fun i => c (r i)) (by rich)
+    obtain ⟨j,w⟩ := l.exists_max
     exact ⟨_,fun i => w (e i)⟩
   exact ⟨0,fun i => (n ⟨i⟩).elim⟩
 

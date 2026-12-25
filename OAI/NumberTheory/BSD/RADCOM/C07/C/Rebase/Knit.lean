@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Ballot
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Operations
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Compat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
@@ -107,7 +108,7 @@ lemma box : boxDom (dpDom {p.x}) (dpDom p.passive) = dpDom p.y := by
     obtain ⟨d,b,hd,hb,rfl⟩ := dp_split p.hx ha
     exact mem_boxDom hd.mem hb.mem
 
-variable [T.Laws] [PhaseV.OperationTheory]
+variable [T.Laws] [JetLaw]
 
 lemma twin_valid (U : W.N.Ob) (hU : U.rk = 1) :
     (p.v.right U).toVMark.Valid p.y 1 p.K := by
@@ -188,11 +189,11 @@ lemma gv_step (ha : A.DP p.y) {i} (hi : i ∈ p.y) (hix : i ≠ p.x) {q : ℚ} (
         simp [diagonal_diagId, Ne.symm hix])
     (by simpa) B w
 
-variable [T.Laws] [PhaseV.OperationTheory]
+lemma twin_masks : (p.v.right U).Masks p.y := p.masks.right p.valid (by rw [h.rank]; exact zero_lt_one)
+
+variable [T.Laws] [JetLaw]
 
 lemma twin_valid : (p.v.right U).toVMark.Valid p.y 1 p.K := p.twin_valid U h.rank
-
-lemma twin_masks : (p.v.right U).Masks p.y := p.masks.right p.valid (by rw [h.rank]; exact zero_lt_one)
 
 lemma obj (ha : A.DP p.y) : (p.after R).V.obj A = (p.after R).q.X A :=
   (h.twin ha).trans (h.twin_valid.obj ha)
@@ -235,7 +236,7 @@ private lemma masks (hf : ∀ b B w m, b ∈ dpDom p.passive → MeasurableSet m
 
 end Action
 
-lemma after_masks [T.Laws] [Laws] [PhaseV.OperationTheory] (h : Series Y p.r U l) :
+lemma after_masks [T.Laws] [Laws] [JetLaw] (h : Series Y p.r U l) :
     ∀ᶠ R in l, (p.after R).Masks p.y := by
   refine (p.action h).mp ?_
   refine Eventually.mono ?_ (fun R hmask hr => hr.masks hmask)

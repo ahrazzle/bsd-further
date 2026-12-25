@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Listen
 public import OAI.NumberTheory.RankCircuits.Mean
@@ -19,7 +20,7 @@ structure Rhythm (ν : P → ℝ) where
   wt_pos : ∀ v, 0 < ν v
   rate : ℕ → ℝ
   pos : ∀ i, 0 < rate i
-  fast : Tendsto (fun i => rate (i+1) / rate i) atTop (𝓝 0)
+  fast : Tendsto (fun i => rate (i + 1) / rate i) atTop (𝓝 0)
   Sample : ℕ → P → Type 1
   mean (i v) : OAI.NumberTheory.RankCircuits.Mean (Sample i v)
 
@@ -42,8 +43,7 @@ lemma mass_pos [Nonempty P] : 0 < R.mass :=
   Finset.sum_pos (fun v _ => R.wt_pos v) Finset.univ_nonempty
 
 /-- Expectation at a scale, including place weights. -/
-def avg (i : ℕ) (f : R.Beat → ℝ) : ℝ :=
-  (∑ v, ν v * (R.mean i v).avg (fun j => f ⟨i,v,j⟩)) / R.mass
+def avg (i : ℕ) (f : R.Beat → ℝ) : ℝ := (∑ v, ν v * (R.mean i v).avg (fun j => f ⟨i,v,j⟩)) / R.mass
 
 lemma avg_add (i : ℕ) (f g : R.Beat → ℝ) :
     R.avg i (fun a => f a + g a) = R.avg i f + R.avg i g := by
@@ -58,20 +58,19 @@ lemma avg_const_mul (i : ℕ) (c : ℝ) (f : R.Beat → ℝ) :
   rw [OAI.NumberTheory.RankCircuits.Mean.const_mul, mul_left_comm]
 
 /-- Previous expectation minus next evaluation. -/
-def diff (i : ℕ) (v : P) (j : R.Sample (i+1) v) :
-    (R.Beat → ℝ) →ₗ[ℝ] ℝ where
-  toFun f := R.avg i f - f ⟨i+1,v,j⟩
+def diff (i : ℕ) (v : P) (j : R.Sample (i + 1) v) : (R.Beat → ℝ) →ₗ[ℝ] ℝ where
+  toFun f := R.avg i f - f ⟨i + 1, v, j⟩
   map_add' f g := by
     nth_rw 1 [show f + g = fun a => f a + g a from rfl]
-    rw [R.avg_add, Pi.add_apply]; ring
+    rw [R.avg_add, Pi.add_apply]
+    ring
   map_smul' c f := by
     change R.avg i (fun a => c * f a) - c * _ = c * _
     rw [R.avg_const_mul, mul_sub]
 
 variable {F : Frame} [Copies F] {S : Signals F}
 
-def Transfers (r : R.Beat → Room S) : Prop :=
-  ∀ i v j, Compares r (R.diff i v j) (R.rate i / R.mass)
+def Transfers (r : R.Beat → Room S) : Prop := ∀ i v j, Compares r (R.diff i v j) (R.rate i / R.mass)
 
 variable [Nonempty P]
 

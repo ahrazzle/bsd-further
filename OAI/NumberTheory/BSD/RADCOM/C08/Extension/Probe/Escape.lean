@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Arrows
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
@@ -89,7 +89,7 @@ universe w
 variable [UPTheory] {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
-variable [Pack.Theory.{w}] [FreeUl U]
+variable [FreeUl U]
 
 /-- Pack illustrating N. -/
 def copies (F : W.Strong V) (L : Joint U V D) : Pack F L :=

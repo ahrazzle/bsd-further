@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,9 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open ScaleSeq Param SQ Filter St
@@ -66,8 +65,6 @@ lemma land_lamp {s} (hs : s.Good gS) (p : Param) :
   rtrop only [k]
 
 end Cab
-
-omit [PlaceAPI]
 
 lemma nd_stable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y X' Y' : V.Flag}
     (h : g ≤ G) (x : X.Fits g) (y : Y.Fits g)

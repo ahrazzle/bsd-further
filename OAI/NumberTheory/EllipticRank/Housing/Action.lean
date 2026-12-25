@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Ops
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.HX.Hom
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Housing
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {kx : Sig G} {C : HX G kx}
 
 /-- Scalar/gate action by legal HX arrows.

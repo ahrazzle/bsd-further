@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Dynamo.Euler
@@ -13,15 +14,12 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
 
-variable [z.Weld] [z.RichHarp]
+variable [z.Weld]
 
 namespace Course
 
@@ -59,7 +57,7 @@ def balance (C : Course z) (l : Low s) (h : Hist) (t : ℝˢ) :=
 abbrev balanceOf (C : Course z) (l : Low s) (h : Hist) (t : ℝˢ)
     (_ : h.OK) (_ : |t| ≤ horizon) := C.balance l h t
 
-omit [z.Weld] [z.RichHarp] in
+omit [z.Weld] in
 @[legal] theorem legal_balanceOf :
     Legal (fun C : Course z => fun s (l : Low s) => C.balanceOf l) := by
   change Legal (fun C : Course z => fun s (l : Low s) h t o ht =>

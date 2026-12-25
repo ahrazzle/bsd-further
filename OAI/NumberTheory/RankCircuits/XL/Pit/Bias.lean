@@ -11,8 +11,7 @@ open North Gal Function
 
 variable {p : Nat.Primes}
 
-private def Canon (a : F p) (u : ℤ_[p]) :=
-  𝔯 p u = a ∧ (u = 0 ∨ u ^ ((p : ℕ)-1) = 1)
+private def Canon (a : F p) (u : ℤ_[p]) := 𝔯 p u = a ∧ (u = 0 ∨ u ^ ((p : ℕ) - 1) = 1)
 
 private lemma nd (p : Nat.Primes) : ¬ (p : ℕ) ∣ (p : ℕ)-1 :=
   Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt p.2.one_lt) (Nat.sub_lt p.2.pos Nat.zero_lt_one)
@@ -47,25 +46,26 @@ private lemma canon_unique {a : F p} {x y} (hx : Canon a x) (hy : Canon a y) : x
   apply eq_root p (root hx) (root hy) (nd p)
   simpa only [ink,small_int] using congrArg (algebraMap (F p) (kL p)) (hx.1.trans hy.1.symm)
 
-@[no_expose] def teich (p : Nat.Primes) : F p →* ℤ_[p] where
+@[no_expose]
+def teich (p : Nat.Primes) : F p →* ℤ_[p] where
   toFun a := (exists_canon a).choose
-  map_one' := canon_unique (exists_canon _).choose_spec ⟨map_one _,Or.inr (one_pow _)⟩
+  map_one' := canon_unique (exists_canon _).choose_spec ⟨map_one _, Or.inr (one_pow _)⟩
   map_mul' a b := by
     have x := (exists_canon a).choose_spec
     have y := (exists_canon b).choose_spec
-    refine canon_unique (exists_canon _).choose_spec ⟨by rw [map_mul,x.1,y.1],?_⟩
-    rcases x.2 with e|e
-    · exact Or.inl (by rw [e,zero_mul])
-    rcases y.2 with f|f
-    · exact Or.inl (by rw [f,mul_zero])
-    exact Or.inr (by rw [mul_pow,e,f,one_mul])
+    refine canon_unique (exists_canon _).choose_spec ⟨by rw [map_mul, x.1, y.1], ?_⟩
+    rcases x.2 with e | e
+    · exact Or.inl (by rw [e, zero_mul])
+    rcases y.2 with f | f
+    · exact Or.inl (by rw [f, mul_zero])
+    exact Or.inr (by rw [mul_pow, e, f, one_mul])
 
 lemma red_teich (a : F p) : 𝔯 p (teich p a) = a := (exists_canon a).choose_spec.1
 
 def rev {M : Type} [CommMonoid M] (r : G p →* M) : G p →* M where
   toFun g := r g⁻¹
-  map_one' := by rw [inv_one,map_one]
-  map_mul' _ _ := by rw [mul_inv_rev,map_mul,mul_comm]
+  map_one' := by rw [inv_one, map_one]
+  map_mul' _ _ := by rw [mul_inv_rev, map_mul, mul_comm]
 
 lemma char_cancel {M : Type} [CommMonoid M] (r : G p →* M) (g) : r g * r g⁻¹ = 1 := by
   rw [← map_mul,mul_inv_cancel,map_one]
@@ -73,8 +73,7 @@ lemma char_cancel {M : Type} [CommMonoid M] (r : G p →* M) (g) : r g * r g⁻�
 lemma rev_cont {M : Type} [CommMonoid M] [TopologicalSpace M]
     {r : G p →* M} (h : Continuous r) : Continuous (rev r) := h.comp continuous_inv
 
-def tiltChar (p : Nat.Primes) : G p →* ℤ_[p] :=
-  (rev (χ p) * (teich p).comp (ω p)) ^ 2
+def tiltChar (p : Nat.Primes) : G p →* ℤ_[p] := (rev (χ p) * (teich p).comp (ω p)) ^ 2
 
 lemma tiltChar_val (g : G p) :
     tiltChar p g = (χ p g⁻¹ * teich p (ω p g))^2 := by
@@ -94,7 +93,8 @@ lemma tiltChar_cont (p : Nat.Primes) : Continuous (tiltChar p) := by
 private lemma tiltDiv (g : G p) : 𝔭 p ∣ tiltChar p g - 1 :=
   red_dvd (by rw [map_sub,tiltChar_red,map_one,sub_self])
 
-@[no_expose] def bias (p : Nat.Primes) (g : G p) : ℤ_[p] := (tiltDiv g).choose
+@[no_expose]
+def bias (p : Nat.Primes) (g : G p) : ℤ_[p] := (tiltDiv g).choose
 
 lemma tilt_eq (g : G p) : tiltChar p g = 1 + 𝔭 p * bias p g := by
   rw [add_comm, ← sub_eq_iff_eq_add]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Defs
 public import Mathlib.Data.Finset.Sum
@@ -16,11 +17,9 @@ abbrev Letter (a : ℕ) := ℕ ⊕ Lane a
 
 variable {a : ℕ} {b c : Frame a} {s t u : Finset (Letter a)}
 
-def letters (b : Frame a) : Finset (Letter a) :=
-  b.mark.disjSum b.slots
+def letters (b : Frame a) : Finset (Letter a) := b.mark.disjSum b.slots
 
-def decode (s : Finset (Letter a)) : Frame a :=
-  ⟨s.toLeft, s.toRight⟩
+def decode (s : Finset (Letter a)) : Frame a := ⟨s.toLeft, s.toRight⟩
 
 @[simp] lemma letters_decode (s : Finset (Letter a)) : (decode s).letters = s :=
   Finset.toLeft_disjSum_toRight

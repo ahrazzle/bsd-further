@@ -1,19 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Crowd
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Rate
 public import OAI.NumberTheory.EllipticRank.Apex.Prism.Shine
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open OAI.NumberTheory.RankCircuits Spectrum Ping ANG
 
 variable {ι : Type} [Fintype ι] {E : Studio ι}
-variable {v : FinEmb E.K Beacon.two} {R : Arena E.C v}
+variable {v : FinEmb E.K Beacon.two} {R : XArena E.C v}
 
 theorem call [WAPI] (bank : Bank R) : Call E := by
   intro A P x h

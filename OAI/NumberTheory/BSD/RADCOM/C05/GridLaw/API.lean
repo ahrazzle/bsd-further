@@ -11,7 +11,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Mom
 
 noncomputable section
 open MeasureTheory Filter
-open scoped ENNReal NNReal RealInnerProductSpace
 open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.BSD.RADCOM.Gauss Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05
@@ -19,73 +18,63 @@ public section
 
 variable {l : Ultrafilter ℕ} {D : ℕ → Deck} {C : Cloud l D} {f g : View D}
 
-namespace Cloud.Good
+namespace TailBound
 
-theorem mono (hg : C.Good g)
-    (h : ∀ᶠ i in (l : Filter ℕ), ∀ a, |f i a| ≤ g i a) : C.Good f :=
-  C.good_mono hg (h.mono fun _ h a ↦ (h a).trans (le_abs_self _))
+theorem mono (hg : TailBound l g) (h : ∀ᶠ i in (l : Filter ℕ), ∀ a, |f i a| ≤ g i a)
+    : TailBound l f := by
+  intro ε he
+  obtain ⟨R, hR⟩ := hg ε he
+  use R
+  filter_upwards [hR, h] with i hR h
+  exact le_trans ((D i).avg_le fun a ↦
+    max_le_max (sub_le_sub ((h a).trans (le_abs_self _)) le_rfl) le_rfl) hR
 
-theorem add (hf : C.Good f) (hg : C.Good g) :
-    C.Good (fun i a ↦ f i a + g i a) := C.good_add hf hg
+theorem add (h : TailBound l f) (h' : TailBound l g)
+    : TailBound l (fun i a ↦ f i a + g i a) := by
+  intro ε he
+  obtain ⟨R, h⟩ := h _ (half_pos he)
+  obtain ⟨S, h'⟩ := h' _ (half_pos he)
+  use R + S
+  filter_upwards [h, h'] with i h h'
+  refine le_trans ?_ ((add_le_add h h').trans_eq (add_halves ε))
+  rw [← Deck.avg_add]
+  exact (D i).avg_le fun a ↦ by grind [abs_add_le (f i a) (g i a)]
 
-protected theorem abs (hf : C.Good f) : C.Good (fun i a ↦ |f i a|) :=
-  C.good_mono hf (Eventually.of_forall fun _ _ ↦ by simp)
-
-theorem sum {ι : Type*} (s : Finset ι) {F : ι → View D}
-    (h : ∀ j ∈ s, C.Good (F j)) : C.Good (fun i a ↦ ∑ j ∈ s, F j i a) := by
+theorem sum {ι : Type*} (s : Finset ι) {F : ι → View D} (h : ∀ j ∈ s, TailBound l (F j))
+    : TailBound l (fun i a ↦ ∑ j ∈ s, F j i a) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using C.good_const 0
+  | empty =>
+    intro ε he
+    exact ⟨0, by simpa using he.le⟩
   | @insert j s hj ih =>
     simp only [Finset.sum_insert hj]
     exact (h j (by simp)).add (ih (fun k hk ↦ h k (Finset.mem_insert_of_mem hk)))
 
-theorem const_mul (hf : C.Good f) (c : ℝ) : C.Good (fun i a ↦ c * f i a) := by
-  obtain ⟨n,hn⟩ := exists_nat_gt |c|
-  apply (sum (Finset.range n) (fun _ _ ↦ hf.abs)).mono
+theorem const_mul (hf : TailBound l f) (c : ℝ) : TailBound l (fun i a ↦ c * f i a) := by
+  obtain ⟨n, hn⟩ := exists_nat_gt |c|
+  have ha : TailBound l (fun i a ↦ |f i a|) := by
+    intro ε he
+    simpa only [abs_abs] using hf ε he
+  apply (sum (Finset.range n) (fun _ _ ↦ ha)).mono
   filter_upwards with i a
   rw [abs_mul, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right hn.le (abs_nonneg _)
 
-theorem tends (hf : C.Good f) (x) :
-    Tendsto (fun k ↦ f (C.index k) (C.draw k)) (C.u x) (𝓝 (C.lim f x)) :=
-  C.tends hf x
-
-theorem eq (hf : C.Good f) (x) {r : ℝ}
-    (h : Tendsto (fun k ↦ f (C.index k) (C.draw k)) (C.u x) (𝓝 r)) :
-    C.lim f x = r := tendsto_nhds_unique (hf.tends x) h
-
-theorem measurable (hf : C.Good f) : Measurable (C.lim f) := C.measurable hf
-
-theorem integrable (hf : C.Good f) : Integrable (C.lim f) C.μ := C.integrable hf
-
-theorem tends_avg (hf : C.Good f) :
-    Tendsto (fun i ↦ (D i).avg (f i)) l (𝓝 (avg C.μ (C.lim f))) :=
-  C.tends_avg hf
-
-theorem transfer (hf : C.Good f) {F : C.Ω → ℝ}
-    (h : ∀ x, Tendsto (fun k ↦ f (C.index k) (C.draw k)) (C.u x) (𝓝 (F x))) :
-    Measurable F ∧ Integrable F C.μ ∧
-      Tendsto (fun i ↦ (D i).avg (f i)) l (𝓝 (avg C.μ F)) := by
-  have : C.lim f = F := funext fun x ↦ hf.eq x (h x)
-  exact this ▸ And.intro hf.measurable ⟨hf.integrable, hf.tends_avg⟩
-
-end Cloud.Good
+end TailBound
 
 namespace GridLaw.Lift
 
 variable {g : (i : ℕ) → (D i).α → HMat ℕ} {g' : C.Ω → HMat ℕ}
 
-theorem good_comp (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f) :
-    C.Good (fun i a ↦ f (g i a)) := by
-  obtain ⟨B,j,_,h⟩ := hf.growth
-  exact ((hg.good j).const_mul B).mono (Eventually.of_forall fun i a ↦ by
-    simpa using h (g i a))
+theorem good_comp (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f)
+    : TailBound l (fun i a ↦ f (g i a)) := by
+  obtain ⟨B, j, _, h⟩ := hf.growth
+  exact ((hg.good j).const_mul B).mono (Eventually.of_forall fun i a ↦ by simpa using h (g i a))
 
-theorem tends_avg (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f)
-    (hc : Continuous f) :
-    Tendsto (fun i ↦ (D i).avg (fun a ↦ f (g i a))) l (𝓝 (avg C.μ (fun x ↦ f (g' x)))) :=
-  ((hg.good_comp hf).transfer (fun x ↦ (hc.tendsto _).comp (hg.tendsto x))).2.2
+theorem tends_avg (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f) (hc : Continuous f)
+    : Tendsto (fun i ↦ (D i).avg (fun a ↦ f (g i a))) l (𝓝 (avg C.μ (fun x ↦ f (g' x)))) :=
+  (C.transfer (hg.good_comp hf) (fun x ↦ (hc.tendsto _).comp (hg.tendsto x))).2.2
 
 end GridLaw.Lift
 

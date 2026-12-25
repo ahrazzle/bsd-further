@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Stock
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Pulse
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.EnergyInput
+import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Growth
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Tilt
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Basic
@@ -65,17 +67,19 @@ structure Fit (Q : H.Prize) (D : Form v) (u : F H.L) : Prop where
   best : H.Best
   pd : D.PD
   adm : H.data.Adm u
-  max (t) {x d} : H.Limits x d →
-    Q.score D t (x,d) ≤ Q.score D t (cut u t, H.degree (cut u t))
+  max (t) {x d} : H.Limits x d → Q.score D t (x, d) ≤ Q.score D t (cut u t, H.degree (cut u t))
   reg (t) : H.Regular (cut u t)
   stable : ∀ᵐ t ∂volume, Stable Q D t (cut u t)
 
-lemma fit (g : H.Best) (ho : Optimizes H.data) (hd : D.PD)
+lemma fit (g : H.Best) (hd : D.PD)
     (hq : ∀ x, Q.pay x = pair f (indic x)) :
     Fit Q D ((H.data.test D).charge f 1).opt := by
   let d := (H.data.test D).charge f 1
   change Fit Q D d.opt
-  obtain ⟨ha, hs, hp⟩ := ho D hd f
+  have good : d.EGood := (g.system.testPD hd).charge f zero_le_one
+  have ha := (g.system.adm_testPD hd).mp ((Deg.adm_charge ..).mp good.adm_opt)
+  have hs := good.full
+  have hp := good.opt_cut
   have score (t) (x) : Q.score D t (x,H.degree x) = d.score t x := by
     change D.dot (H.degree x) + Q.pay x - t * len x =
       D.dot (H.degree x) + pair f (indic x) • (1:ℝ) - t * len x
@@ -83,16 +87,12 @@ lemma fit (g : H.Best) (ho : Optimizes H.data) (hd : D.PD)
   have le (t) (x m) (hx : H.Limits x m) : Q.score D t (x,m) ≤ d.score t x := by
     rw [← score]
     exact sub_le_sub (add_le_add (Form.monotone_dot hd.nonneg (g.greatest hx)) le_rfl) le_rfl
-  change d.Full at hs
-  change ∀ t, d.Opt t (cut d.opt t) at hp
   have val (t) := (score _ _).trans (hp t).2
   refine ⟨g, hd, ha, ?_, fun t => (hp t).1, ?_⟩
   · intro t x m hx
     rw [val]
     exact (le t x m hx).trans (hs.score_le_H t hx.regular)
-  · have hn : ∀ᵐ t ∂volume, DifferentiableAt ℝ d.H t :=
-      ae_iff.mpr ((countable_not_diff hs.convexOn_H).measure_zero volume)
-    filter_upwards [hn] with t ht
+  · filter_upwards [hs.feasible.ae_differentiableAt_H] with t ht
     refine ⟨(hp t).1, ?_⟩
     intro r hr
     obtain ⟨δ, hδ, h⟩ := hs.sortable.stable ht hr
@@ -187,8 +187,7 @@ lemma integral (h : Fit Q D u) (l r : ℝ) (hl : l < 0) (hr : 0 < r)
   change d.fd u + (0 - l) * b = d.fd u - l * b
   ring
 
-def strikes (Q : H.Prize) (D : Form v) (u : F H.L) : Set ℝ :=
-  {t | Stable Q D t (cut u t)}
+def strikes (Q : H.Prize) (D : Form v) (u : F H.L) : Set ℝ := {t | Stable Q D t (cut u t)}
 
 lemma grid (h : Fit Q D u) (c : FChain H.L) {l r : ℝ} (hl : l < 0) (hr : 0 < r)
     (hlo : cut u l = ⊤) (hhi : cut u r = ⊥)
@@ -314,21 +313,19 @@ lemma boost_probe (p q : Probe v) (m : Form v) {r ε : ℝ} (hr : 0 ≤ r) (he :
   · refine ⟨0, ?_⟩
     simp [Probe.k, hn, bonus]
 
-public theorem bound (g : H.Best) (pulse : Pulsates H) (ho : Optimizes H.data) :
-    H.data.ThresholdBound O.euler := by
-  intro p ε he D f hf δ hd
+public theorem bound (g : H.Best) (pulse : Pulsates H)
+    : H.data.ThresholdBound O.euler := by
+  intro p ε he D f hf
   obtain ⟨Q, hq, eq⟩ := flag_prize g hf
-  refine ⟨f, Q.degree, by simpa, by simpa [eq], ?_⟩
   intro u q
   have hD : D.PD := (Form.pd_one.smul he).add' p.sq_nonneg
-  have h : Fit Q D u := fit g ho hD hq
+  have h : Fit Q D u := fit g hD hq
   refine ⟨strikes Q D u, Measure.dense_of_ae h.stable, ?_⟩
   intro c hc
   have hn (i) : 0 ≤ c.mass i := sub_nonneg.mpr (len_mono (c.le i))
   choose w hw using fun i => boost_probe p q (H.data.means c i) (hn i) he g.kappa
-  rw [Finset.mul_sum]
-  exact (add_le_add le_rfl (Finset.sum_le_sum (fun i _ => hw i))).trans
-    (chain pulse h c hc w q.vec)
+  rw [← eq, Finset.mul_sum]
+  exact (add_le_add le_rfl (Finset.sum_le_sum (fun i _ => hw i))).trans (chain pulse h c hc w q.vec)
 
 end Threshold
 end OAI.NumberTheory.BSD.RADCOM.Orchard

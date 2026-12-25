@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Rational
 public import OAI.NumberTheory.RankCircuits.EC.Euclidean
@@ -120,11 +121,13 @@ lemma set_keys {a : Steps r →+ Pt} (ha : Function.Injective a)
 def multiply (B D : Bichar Pt ℂ) : Bichar Pt ℂ where
   toFun P Q := B P Q * D P Q
   nz := by simp
-  left _ _ _ := by rw [B.add_left,D.add_left,mul_mul_mul_comm]
-  right _ _ _ := by rw [B.add_right,D.add_right,mul_mul_mul_comm]
+  left _ _ _ := by rw [B.add_left, D.add_left, mul_mul_mul_comm]
+  right _ _ _ := by rw [B.add_right, D.add_right, mul_mul_mul_comm]
 
-def adjust (E : Model) (B : Bichar Pt ℂ) : Model :=
-  { E with T := { E.T with gauge := multiply E.T.gauge B } }
+def adjust (E : Model) (B : Bichar Pt ℂ) : Model := {
+  E with
+  T := { E.T with gauge := multiply E.T.gauge B }
+}
 
 lemma sigma_adjust (E : Model) (B : Bichar Pt ℂ) (z) :
     (E.adjust B).T.sigma z = E.T.sigma z * B (pr z) (pr z) := by
@@ -139,8 +142,11 @@ lemma Prepared.point_ne (H : E.Prepared S bad) {x} (hx : Key x) :
 structure Primed (E : Model) (S : Shoots r) (bad : Finset Nat.Primes) : Prop
     extends E.Prepared S bad where
   fixed : ∀ x, Key x → ∀ g : Aut.G, g (E.T.sigma (S.lift x)) = E.T.sigma (S.lift x)
-  norm : ∀ x, Key x → ∀ p : Nat.Primes, ∀ e : ℂ ≃+* Cp p,
-    (World.fin e).v (E.T.sigma (S.lift x)) = E.rho (.fin e) (S.point x)
+  norm
+    : ∀ x,
+      Key x
+        → ∀ p : Nat.Primes, ∀ e : ℂ ≃+* Cp p,
+          (World.fin e).v (E.T.sigma (S.lift x)) = E.rho (.fin e) (S.point x)
 
 lemma Prepared.prime (H : E.Prepared S bad) :
     ∃ F : Model, F.a = E.a ∧ F.b = E.b ∧ F.Primed S bad := by

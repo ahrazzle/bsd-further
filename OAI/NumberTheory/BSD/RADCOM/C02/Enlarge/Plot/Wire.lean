@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Full
@@ -78,10 +79,6 @@ lemma run_inf (w : Wire S T) (x y : W S) :
     w.run (x ⊓ y) = w.run x ⊓ w.run y := by
   simp [run, lstk_inf, Lat.act_inf]
 
-lemma run_sup (w : Wire S T) (x y : W S) :
-    w.run (x ⊔ y) = w.run x ⊔ w.run y := by
-  simp [run, lstk_sup, Lat.act_sup]
-
 lemma run_shift (w : Wire S T) (x : W S) (t) :
     w.run (shift x t) = shift (w.run x) t := by
   simp [run, lstk_shift, Lat.act_shift]
@@ -113,7 +110,7 @@ lemma one_run (g : S ⟶ᵍ T) (x : W S) : (one g).run x = g ▷ᵍ x := by
   rw [lstk_const, ← act_seq]
   let m := Mark.frame F τ
   let k : (F.copy solo ⌢ₘ empty) ⟶ᵍ m.unit := rowOnly (soloUnit F) _
-  mark_via (k ⊠ᵍ m.id T ≫ᵍ m.swap _ _ ≫ᵍ m.unitor T) using [pop, k, m]
+  refine Route.changeGate (k ⊠ᵍ m.id T ≫ᵍ m.swap _ _ ≫ᵍ m.unitor T) (by apply equal; simp [mark_simp, pop, k, m]) ?_
   rw [act_seq, act_par, act_zero, act_id, act_seq, act_swap]
   exact W.act_unitor _
 
@@ -136,13 +133,13 @@ lemma trans_send (ji : v.I.prod w.I) {ω} (p : F.L S.1 ω) :
     (w.trans v).send ji p = v.send ji.1 (w.send ji.2 p) := by
   unfold send
   dsimp +instances [trans]
-  mark_simp
+  simp [mark_simp]
   rw [eval_inv_fuse, F.eval_assoc, F.eval_ctrl, thread, F.eval_seq]
 
 lemma thread_gate (j : v.I) :
     arrayMap w.I (bend w.M (v.lay j)) ≫ᵍ rowOnly (w.thread v j) U.2 =
       w.gate ≫ᵍ v.port j := by
-  mark_chase [thread, lay, gate]
+  apply equal; simp [mark_simp, thread, lay, gate]
 
 lemma trans_gate :
     (w.trans v).gate =
@@ -178,12 +175,12 @@ abbrev fst (w : Wire S T) (U : 𝓡) : Wire (S ▣ U) (T ▣ U) where
 
 lemma fst_send (w : Wire S T) (i : w.I) {ω} (p : F.L S.1 ω) (q : F.L U.1 ω) :
     (w.fst U).send i (F.pack (p,q)) = F.pack (w.send i p,q) := by
-  mark_simp [send, fst]
+  simp [mark_simp, send, fst]
 
 lemma fst_gate (w : Wire S T) :
     arrayAssoc w.I (w.M ⌢ₘ T.2) U ≫ᵍ (w.fst U).gate =
       w.gate ⊠ᵍ (Mark.frame F τ).id U := by
-  mark_chase [fst, gate]
+  apply equal; simp [mark_simp, fst, gate]
 
 lemma fst_run (w : Wire S T) (x : W S) (y : W U) :
     (w.fst U).run (x ⊗ᵍ y) = w.run x ⊗ᵍ y := by
@@ -208,7 +205,7 @@ abbrev lift : Wire (K ▤ S) (K ▤ T) where
 
 lemma lift_send (i : w.I) {ω} (k : F.L (F.copy K) ω) (p : F.L S.1 ω) :
     (w.lift K).send i (F.pack (k,p)) = F.pack (k,w.send i p) := by
-  mark_simp [send, lift, cross]
+  simp [mark_simp, send, lift, cross]
 
 lemma lift_gate :
     (w.lift K).gate = arrayCross w.I K (w.M ⌢ₘ T.2) ≫ᵍ arrayMap K w.gate := rfl
@@ -260,7 +257,7 @@ lemma align_gate (e : w.I ≃ v.I) (h : w.I → (w.M ⟶ᵍ v.M))
       rowOnly (F.ctrl w.I h) T.2 ≫ᵍ
       arrayPerm w.I v.I (v.M ⌢ₘ T.2) e ≫ᵍ
       v.gate := by
-  mark_chase [gate, hs]
+  apply equal; simp [mark_simp, gate, hs]
 
 lemma align_run (e : w.I ≃ v.I) (x : W S) (s : w.I → (S ⟶ᵍ S))
     (hx : ∀ i, s i ▷ᵍ x = x)

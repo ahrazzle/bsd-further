@@ -11,7 +11,6 @@ are vector bundles and relative spaces of sections.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -27,15 +26,17 @@ variable {U : Type} [CommRing U]
 namespace LinFam
 
 -- Bundle the law propositions separately for defeq performance.
-variable (obj : ∀ {R : Type} [CommRing R], FiberPt Y R → Type 1)
+variable
+  (obj : ∀ {R : Type} [CommRing R], FiberPt Y R → Type 1)
   [∀ {R} [CommRing R] (q : FiberPt Y R), AddCommGroup (obj q)]
   [∀ {R} [CommRing R] (q : FiberPt Y R), Module R (obj q)]
-  (map : ∀ {R S} [CommRing R] [CommRing S] (q : FiberPt Y R) (f : R →+* S),
-    obj q →ₛₗ[f] obj (q.map f))
+  (map
+    : ∀ {R S} [CommRing R] [CommRing S] (q : FiberPt Y R) (f : R →+* S), obj q →ₛₗ[f] obj (q.map f))
 
 abbrev IdLaw := ∀ {R} [CommRing R] (q : FiberPt Y R) (x : obj q), map q (.id R) x = x
-abbrev CompLaw := ∀ {R S U} [CommRing R] [CommRing S] [CommRing U]
-    (q : FiberPt Y R) (f : R →+* S) (g : S →+* U) (x : obj q),
+abbrev CompLaw :=
+  ∀ {R S U} [CommRing R] [CommRing S] [CommRing U] (q : FiberPt Y R) (f : R →+* S) (g : S →+* U)
+      (x : obj q),
     map q (g.comp f) x = map (q.map f) g (map q f x)
 
 end LinFam
@@ -45,8 +46,8 @@ structure LinFam (Y : Space A) where
   obj : ∀ {R : Type} [CommRing R], FiberPt Y R → Type 1
   [add : ∀ {R} [CommRing R] (q : FiberPt Y R), AddCommGroup (obj q)]
   [module : ∀ {R} [CommRing R] (q : FiberPt Y R), Module R (obj q)]
-  map : ∀ {R S} [CommRing R] [CommRing S] (q : FiberPt Y R) (f : R →+* S),
-    obj q →ₛₗ[f] obj (q.map f)
+  map
+    : ∀ {R S} [CommRing R] [CommRing S] (q : FiberPt Y R) (f : R →+* S), obj q →ₛₗ[f] obj (q.map f)
   map_id : LinFam.IdLaw obj map
   map_comp : LinFam.CompLaw obj map
 
@@ -69,16 +70,20 @@ def pull (a : X ⟶ Y) : LinFam X where
 /-- Fiberwise linear natural transformation. -/
 structure Hom where
   app : ∀ {R} [CommRing R] (q : FiberPt Y R), M q →ₗ[R] N q
-  natural : ∀ {R S} [CommRing R] [CommRing S]
-    (q : FiberPt Y R) (f : R →+* S) (x : M q),
-    N.map q f (app q x) = app (q.map f) (M.map q f x)
+  natural
+    : ∀ {R S} [CommRing R] [CommRing S] (q : FiberPt Y R) (f : R →+* S) (x : M q),
+      N.map q f (app q x) = app (q.map f) (M.map q f x)
 
 /-- Fiberwise linear natural equivalence. -/
 structure Iso where
   app : ∀ {R} [CommRing R] (q : FiberPt Y R), M q ≃ₗ[R] N q
-  natural : ∀ {R S} [CommRing R] [CommRing S]
-    (q : FiberPt Y R) (f : R →+* S) (x : M q),
-    N.map q f (app q x) = app (q.map f) (M.map q f x)
+  natural
+    : ∀ {R S} [CommRing R] [CommRing S] (q : FiberPt Y R) (f : R →+* S) (x : M q),
+      N.map q f (app q x) = app (q.map f) (M.map q f x)
+
+def Hom.id : Hom M M where
+  app _ := .id
+  natural _ _ _ := rfl
 
 def Iso.refl : Iso M M where
   app _ := .refl _ _
@@ -122,9 +127,8 @@ def Iso.hom (u : Iso M N) : Hom M N where
 
 def Iso.inv (u : Iso M N) : Hom N M := u.symm.hom
 
-def Hom.toIso (u : Hom M N)
-    (h : ∀ {R} [CommRing R] (q : FiberPt Y R), Function.Bijective (u.app q)) :
-    Iso M N where
+def Hom.toIso (u : Hom M N) (h : ∀ {R} [CommRing R] (q : FiberPt Y R), Function.Bijective (u.app q))
+    : Iso M N where
   app q := .ofBijective _ (h q)
   natural := u.natural
 
@@ -151,8 +155,8 @@ lemma pull_fam (V : Bundle Y m) (a : X ⟶ Y) :
 
 def famMap (ha : a ∈ V.hom W) : V.fam.Hom W.fam where
   app q := Γmap (q.ev_mem ha)
-  natural q f s := Subtype.ext
-    (Matrix.map_mul (f := (pt _).extend f) (L := a.map q.ev) (M := s.val) : _)
+  natural q f s :=
+    Subtype.ext (Matrix.map_mul (f := (pt _).extend f) (L := a.map q.ev) (M := s.val) : _)
 
 lemma famMap_val (ha : a ∈ V.hom W) (q : FiberPt Y R) (s : (q.vb V).sects) :
     ((famMap ha).app q s).val = a.map q.ev * s.val := rfl
@@ -163,8 +167,8 @@ variable {L : Line (T.prod Y)} {e : Matrix Unit m (T.prod Y).Fn}
 
 namespace Line
 
-def sectionMap (L : Line (T.prod Y)) (q : FiberPt Y R) (f : R →+* S) :
-    (q.fiber L).sects →ₛₗ[f] ((q.map f).fiber L).sects where
+def sectionMap (L : Line (T.prod Y)) (q : FiberPt Y R) (f : R →+* S)
+    : (q.fiber L).sects →ₛₗ[f] ((q.map f).fiber L).sects where
   toFun s := ⟨(T.base q.φ).extend f s.val, (q.fiber L).extend_mem f s.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -177,12 +181,12 @@ def sectionFam (L : Line (T.prod Y)) : LinFam Y where
   map_comp _ _ _ _ := rfl
 
 /-- Natural map induced by a row. -/
-def rowHom (he : e ∈ (V.pull (snd T Y)).hom L.bundle) :
-    V.fam.Hom L.sectionFam where
+def rowHom (he : e ∈ (V.pull (snd T Y)).hom L.bundle) : V.fam.Hom L.sectionFam where
   app q := q.pushEval he
   natural q f s := by
-    have h := Matrix.map_mul (f := (T.base q.φ).extend f) (L := e.map (q.spec T))
-      (M := s.val.map (toPt (T.base q.φ)).comap)
+    have h :=
+      Matrix.map_mul (f := (T.base q.φ).extend f) (L := e.map (q.spec T))
+        (M := s.val.map (toPt (T.base q.φ)).comap)
     exact Subtype.ext ((Matrix.ext_iff.mpr h) () ())
 
 lemma rowHom_val (he : e ∈ (V.pull (snd T Y)).hom L.bundle)
@@ -190,8 +194,8 @@ lemma rowHom_val (he : e ∈ (V.pull (snd T Y)).hom L.bundle)
     ((rowHom he).app q s).val =
       (e.map (q.spec T) * s.val.map (toPt (T.base q.φ)).comap) () () := rfl
 
-def rowTarget (L : Line (T.prod Y)) (q : FiberPt (T.prod Y) R) :
-    ((q.post (snd T Y)).fiber L).sects →ₗ[R] (q.vb L.bundle).sects where
+def rowTarget (L : Line (T.prod Y)) (q : FiberPt (T.prod Y) R)
+    : ((q.post (snd T Y)).fiber L).sects →ₗ[R] (q.vb L.bundle).sects where
   toFun s :=
     (((q.post (snd T Y)).fiber L).pull (q.post (fst T Y)).y).sectsEquiv
       ⟨_, ((q.post (snd T Y)).fiber L).comap_mem _ s.property⟩
@@ -199,15 +203,13 @@ def rowTarget (L : Line (T.prod Y)) (q : FiberPt (T.prod Y) R) :
   map_smul' _ _ := rfl
 
 /-- Evaluation at the variable point. -/
-def evalHom (L : Line (T.prod Y)) :
-    (L.sectionFam.pull (snd T Y)).Hom L.bundle.fam where
+def evalHom (L : Line (T.prod Y)) : (L.sectionFam.pull (snd T Y)).Hom L.bundle.fam where
   app q := rowTarget L q
   natural _ _ _ := rfl
 
 end Line
 
 /-- A relative row realizes the section family. -/
-def RelRow.iso (h : RelRow L V e) : V.fam.Iso L.sectionFam :=
-  (Line.rowHom h.mem).toIso h.bijective
+def RelRow.iso (h : RelRow L V e) : V.fam.Iso L.sectionFam := (Line.rowHom h.mem).toIso h.bijective
 
 end OAI.NumberTheory.BSD.RADCOM.AG

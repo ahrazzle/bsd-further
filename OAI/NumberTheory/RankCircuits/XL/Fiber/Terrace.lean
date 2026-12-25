@@ -127,25 +127,25 @@ lemma le : R ≤ F := fun _ h => (t.mem.mp h).1
 lemma val (h : x ∈ R) : w x ≤ 1 := (t.mem.mp h).2
 
 lemma box : Box R :=
-  ⟨Span.one_le.mpr (t.mem.mpr ⟨t.safe.box.one_mem, by mist only⟩),
+  ⟨Span.one_le.mpr (t.mem.mpr ⟨t.safe.box.one_mem, by cash only⟩),
     Span.mul_le.mpr fun _ _ a b =>
-      t.mem.mpr ⟨t.safe.box.mul_mem (t.le a) (t.le b),by mist only [t.val a,t.val b]⟩⟩
+      t.mem.mpr ⟨t.safe.box.mul_mem (t.le a) (t.le b),by cash only [t.val a,t.val b]⟩⟩
 
 lemma unit : UnitAt R x ↔ x ∈ F ∧ w x = 1 :=
-  ⟨fun h => ⟨t.le h.mem, by mist only [h.ne,t.val h.mem,t.val h.inv_mem]⟩,
-   fun ⟨a,b⟩ => ⟨by mist only [b], t.mem.mpr ⟨a,b.le⟩,
-     t.mem.mpr ⟨t.safe.inv a,by mist only [b]⟩⟩⟩
+  ⟨fun h => ⟨t.le h.mem, by xtrop +cash only [h.ne,t.val h.mem,t.val h.inv_mem]⟩,
+   fun ⟨a,b⟩ => ⟨by xtrop +cash only [b], t.mem.mpr ⟨a,b.le⟩,
+     t.mem.mpr ⟨t.safe.inv a,by cash only [b]⟩⟩⟩
 
 lemma scale (hy : y ∈ F) : x ∈ R * ⌜y⌝ ↔ x ∈ F ∧ w x ≤ w y := by
   constructor
   · intro h
     obtain ⟨a,ha,rfl⟩ := mem_mul_atom.mp h
-    exact ⟨t.safe.box.mul_mem (t.le ha) hy, by mist only [t.val ha]⟩
+    exact ⟨t.safe.box.mul_mem (t.le ha) hy, by cash only [t.val ha]⟩
   rintro ⟨hx,h⟩
   by_cases n : x = 0
   · silk
-  have ny : y ≠ 0 := by mist only [h,n]
-  have : x / y ∈ R := t.mem.mpr ⟨by silk [t.safe],by mist only [h,ny]⟩
+  have ny : y ≠ 0 := by xtrop +cash only [h,n]
+  have : x / y ∈ R := t.mem.mpr ⟨by silk [t.safe],by cash only [h,ny]⟩
   silk
 
 lemma vanishes : x ∈ R * ⌜z⌝ ↔ x ∈ F ∧ w x < 1 :=
@@ -164,7 +164,7 @@ lemma power (n : ℕ) : x ∈ R * ⌜z ^ n⌝ ↔ x ∈ F ∧ w x ≤ w z ^ n :=
   rw [t.scale (t.safe.box.pow_mem t.zf n), map_pow]
 
 lemma root : RootClosed F R :=
-  fun _ h _ p a => t.mem.mpr ⟨h, by mist only [p,t.val a]⟩
+  fun _ h _ p a => t.mem.mpr ⟨h, by lcash only [p,t.val a]⟩
 
 lemma separated (h : ∀ n : ℕ, x ∈ R * ⌜z ^ n⌝) : x = 0 := by
   by_contra nx

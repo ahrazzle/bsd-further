@@ -36,10 +36,8 @@ structure LocLen (C : Sheet) where
   local_comap (f : C.Arr) {U} : f.Mono → Local U → Local (f.comap U)
   zero : eval ⊥ = 0
   mono {U V} : Local V → U ≤ V → eval U ≤ eval V
-  val {U V} : Local U → Local V →
-    eval (U ⊓ V) + eval (U ⊔ V) = eval U + eval V
-  map (f : C.Arr) {U} : Local U → U ≤ f.src.full →
-    eval (f.map U) + eval (U ⊓ f.ker) = eval U
+  val {U V} : Local U → Local V → eval (U ⊓ V) + eval (U ⊔ V) = eval U + eval V
+  map (f : C.Arr) {U} : Local U → U ≤ f.src.full → eval (f.map U) + eval (U ⊓ f.ker) = eval U
 
 namespace LocLen
 
@@ -58,8 +56,7 @@ class Strict : Prop where
 
 attribute [simp] local_bot zero
 
-theorem nonneg (h : ℓ.Local U) : 0 ≤ ℓ U :=
-  ℓ.zero ▸ ℓ.mono h bot_le
+theorem nonneg (h : ℓ.Local U) : 0 ≤ ℓ U := ℓ.zero ▸ ℓ.mono h bot_le
 
 namespace Local
 variable {ℓ}
@@ -68,14 +65,17 @@ theorem inf_left (h : ℓ.Local U) : ℓ.Local (U ⊓ V) := h.of_le inf_le_left
 theorem inf_right (h : ℓ.Local V) : ℓ.Local (U ⊓ V) := h.of_le inf_le_right
 theorem sup (h : ℓ.Local U) (h' : ℓ.Local V) : ℓ.Local (U ⊔ V) := ℓ.local_sup h h'
 theorem map (h : ℓ.Local U) (f : C.Arr) : ℓ.Local (f.map U) := ℓ.local_map _ h
-theorem comap (h : ℓ.Local U) {f : C.Arr} (hf : f.Mono) : ℓ.Local (f.comap U) := ℓ.local_comap _ hf h
+theorem comap (h : ℓ.Local U) {f : C.Arr} (hf : f.Mono) : ℓ.Local (f.comap U) :=
+  ℓ.local_comap _ hf h
 end Local
 
-@[simp] theorem local_sup_iff : ℓ.Local (U ⊔ V) ↔ ℓ.Local U ∧ ℓ.Local V :=
+@[simp]
+theorem local_sup_iff : ℓ.Local (U ⊔ V) ↔ ℓ.Local U ∧ ℓ.Local V :=
   ⟨fun h => ⟨h.of_le le_sup_left, h.of_le le_sup_right⟩, fun h => h.1.sup h.2⟩
 
 /-- Lattice of local cuts. -/
-@[ext] structure Dom where
+@[ext]
+structure Dom where
   val : C.Cut
   isLocal : ℓ.Local val
 
@@ -99,9 +99,12 @@ instance : OrderBot ℓ.Dom where
   bot := ⟨⊥, ℓ.local_bot⟩
   bot_le x := bot_le (a := x.val)
 
-@[simp] theorem val_bot : (⊥ : ℓ.Dom).val = ⊥ := rfl
-@[simp] theorem val_inf (x y : ℓ.Dom) : (x ⊓ y).val = x.val ⊓ y.val := rfl
-@[simp] theorem val_sup (x y : ℓ.Dom) : (x ⊔ y).val = x.val ⊔ y.val := rfl
+@[simp]
+theorem val_bot : (⊥ : ℓ.Dom).val = ⊥ := rfl
+@[simp]
+theorem val_inf (x y : ℓ.Dom) : (x ⊓ y).val = x.val ⊓ y.val := rfl
+@[simp]
+theorem val_sup (x y : ℓ.Dom) : (x ⊔ y).val = x.val ⊔ y.val := rfl
 
 instance : ValLat ℓ.Dom where
   len x := ℓ x.val
@@ -124,7 +127,8 @@ instance [ℓ.Strict] : SortMetric ℓ.Dom := rankSortMetric _ (fun _ _ => rfl)
 instance [ℓ.Strict] : OrderClosedTopology ℓ.Dom := SortMetric.closed
 
 theorem dist_eq (x y : ℓ.Dom) : dist x y = ℓ.d1 x.val y.val := rfl
-@[simp] theorem len_bot : len (⊥ : ℓ.Dom) = 0 := ℓ.zero
+@[simp]
+theorem len_bot : len (⊥ : ℓ.Dom) = 0 := ℓ.zero
 
 instance (x : ℓ.Dom) : ValLat (Iic x) where
   len y := len (y : ℓ.Dom)
@@ -138,14 +142,26 @@ variable (ℓ)
 /-- Complete interval in the lattice of local cuts. -/
 structure CompleteOn (U : C.Cut) : Prop where
   isLocal : ℓ.Local U
-  complete : IsComplete (Iic (⟨U,isLocal⟩ : ℓ.Dom))
+  complete : IsComplete (Iic (⟨U, isLocal⟩ : ℓ.Dom))
 
 variable {ℓ}
 
 instance [ℓ.Strict] (x : ℓ.Dom) [Fact (ℓ.CompleteOn x.val)] : RankLat (Iic x) :=
-  have : CompleteSpace (Iic x) :=
-    (Fact.out (p := ℓ.CompleteOn x.val)).complete.completeSpace_coe
+  have : CompleteSpace (Iic x) := (Fact.out (p := ℓ.CompleteOn x.val)).complete.completeSpace_coe
   RankLat.of _ Dom.len_bot (fun _ _ => rfl)
+
+theorem CompleteOn.of_le [ℓ.Strict] (h : ℓ.CompleteOn V) (hUV : U ≤ V) : ℓ.CompleteOn U where
+  isLocal := h.isLocal.of_le hUV
+  complete := by
+    intro f hf hf'
+    obtain ⟨x, -, hx⟩ :=
+      h.complete f hf (hf'.trans (Filter.principal_mono.mpr (Iic_subset_Iic.mpr hUV)))
+    have := hf.1
+    exact ⟨
+      x,
+      isClosed_Iic.mem_of_tendsto (Filter.tendsto_id'.mpr hx) (Filter.le_principal_iff.mp hf'),
+      hx
+    ⟩
 
 end LocLen
 
@@ -168,11 +184,18 @@ def loc (C : Sheet) [C.Length] : C.LocLen where
 
 instance [C.Ranked] : (loc C).Strict := ⟨fun _ h => strictMono_len h⟩
 
-@[simp] theorem loc_apply (U : C.Cut) : loc C U = len U := rfl
-@[simp] theorem loc_obj (X : C.Ob) : (loc C).obj X = X.rk := rfl
-@[simp] theorem loc_arr (f : C.Arr) : (loc C).arr f = len f := rfl
-@[simp] theorem loc_gap (U V : C.Cut) : (loc C).gap U V = gap U V := rfl
-@[simp] theorem loc_d1 (U V : C.Cut) : (loc C).d1 U V = dist U V := rfl
+@[simp]
+theorem loc_local (U : C.Cut) : (loc C).Local U := trivial
+@[simp]
+theorem loc_apply (U : C.Cut) : loc C U = len U := rfl
+@[simp]
+theorem loc_obj (X : C.Ob) : (loc C).obj X = X.rk := rfl
+@[simp]
+theorem loc_arr (f : C.Arr) : (loc C).arr f = len f := rfl
+@[simp]
+theorem loc_gap (U V : C.Cut) : (loc C).gap U V = gap U V := rfl
+@[simp]
+theorem loc_d1 (U V : C.Cut) : (loc C).d1 U V = dist U V := rfl
 
 end Length
 end OAI.NumberTheory.BSD.RADCOM.Sheet

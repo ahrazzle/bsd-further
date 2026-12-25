@@ -48,8 +48,7 @@ variable [∀ i, FTh (L i)] [FTh (WProd L w)]
 
 def get (x : F (WProd L w)) (i : ι) : F (L i) := pushF (fun U => U i) x
 
-def join (x : ∀ i, F (L i)) : F (WProd L w) :=
-  assemble _ fun t => mk fun i => cut (x i) t
+def join (x : ∀ i, F (L i)) : F (WProd L w) := assemble _ fun t => mk fun i => cut (x i) t
 
 lemma cut_get (x : F (WProd L w)) (i : ι) (t : ℝ) :
     cut (get x i) t = cut x t i :=

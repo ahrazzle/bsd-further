@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Shelter
@@ -12,19 +13,18 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele] [z.RichHarp]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Crystal.Port Harp Stencil Hearth Dynamo
 
 variable {X : z.Z.Pt} {z} {t c : ℝˢ}
 
-omit [PlaceAPI] [Rails] in
+omit [Rails] in
 lemma StageRow.verse {b} (h : z.StageRow b t X)
     {i} (hi : Sound gS i) :
     z.Guarded X (rod z.E b i) (rate i z.E b t) ∧
@@ -36,7 +36,7 @@ lemma StageRow.verse {b} (h : z.StageRow b t X)
   · exact (h.recital.costs_toot _ spans.fine spans.mods).eq
       (h.recital.costs_duet _ spans.fine spans.mods) (by intros; trop)
 
-omit [PlaceAPI] [Rails] in
+omit [Rails] in
 lemma lag_rate (lag : c = t + hlog (s.a / anchorFreq)) (i E b) :
     rate i E b t / (headwind s)^2 = rate i E b c := by
   have p : 0 < s.a / anchorFreq := by trop
@@ -54,7 +54,7 @@ lemma unary_song (hX : z.Exposed l X) {a} (hs : z.StageRow (duetRow a 0) c X)
   have neck := neck_rate z.E (duetRow a 0) hot hi.sized
   obtain ⟨hg,price⟩ := hs.verse hi
   rw [← lag_rate lag] at hg price
-  exact (Exploit.riff ⟨hX,hs.railed,hs.recital.gentle,hub,hub,neck,hg,hg,
+  exact (Exploit.riff ⟨hX,hs.recital.gentle,hub,hub,neck,hg,hg,
     z.chase_breezy l a (vec i)⟩).raise (by trop only [price])
 
 variable (z) [z.Printer] [z.Weld] [z.Airtime]

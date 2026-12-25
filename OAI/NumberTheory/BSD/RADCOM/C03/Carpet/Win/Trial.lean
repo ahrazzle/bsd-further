@@ -66,8 +66,8 @@ def Setup.refl (σ : Setup P) : Trial σ where
   twist_strip g _ _ _ _ hx hx' h hy := by
     simp only [Emb.refl]
     rw [σ.input.toGrid.deg_strip hx hx' h hy,
-      σ.input.toGrid.deg_strip hx hx' h ((g.move.reg _).mpr hy),
-      P.len_map_iso g.iso, P.rk_iso g.iso]
+      σ.input.toGrid.deg_strip hx hx' h ((g.move.reg _).mpr hy), P.len_map_iso g.iso,
+      P.rk_iso g.iso]
     ring
 
 lemma Setup.uniform (σ : Setup P) (A) :
@@ -267,22 +267,8 @@ lemma score_bound (σ : Setup P) (i : Ticket P) :
   exact add_le_add (((h W.toTrial).upper (W.reg_vote i.req)).trans
     (mul_le_mul_of_nonneg_left (W.Q.len_le_rk _) hc)) le_rfl
 
-def trivial (σ : Setup P) : Ballot σ :=
-  ⟨σ.refl, fun _ => ⊥, fun _ => P.reg_bot _⟩
+def trivial (σ : Setup P) : Ballot σ := ⟨σ.refl, fun _ => ⊥, fun _ => P.reg_bot _⟩
 
 end Ballot
-
-namespace Win
-
-/-- Assembly of conditioning theorem from milestones. -/
-theorem theory [Existence] [Conditioning] [Peeling] : Theory := by
-  constructor
-  intro S' P' N h
-  obtain ⟨W, hw⟩ := Existence.winner (Setup.mk N h)
-  have prod := Conditioning.product W hw
-  obtain ⟨grid, upper⟩ := Peeling.peel _ prod
-  exact ⟨W.Q, W.input hw.zero prod.toPure grid hw.dense_reg, upper, W.e, W.better⟩
-
-end Win
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet

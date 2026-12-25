@@ -99,7 +99,6 @@ lemma IsInterval.cutSize_le {W : Coh} {A B} (h : W.IsInterval A B) :
   exact (W.cutSize_epi hf h'f.epi).trans <|
     (W.cutSize_epi (W.proj_on (W.pre A x) y) (by wt)).trans (W.cutSize_pre ..)
 
-
 variable {k : Cardinal.{1}}
 
 /-- Weight shortcut if isomorphism-class cover with bounded cut lattices. -/
@@ -207,58 +206,31 @@ open Sheet
 
 lemma card_expr {I : Type 1} {k : Cardinal.{1}} (hk : ℵ₀ ≤ k) (h : #I ≤ k) :
     #(Expr I) ≤ k := by
-  let step (s : Set (Expr I)) :=
-    ({0,1} ∪ Set.range Expr.atom) ∪
-      ((fun p => p.1 ⊞ p.2) '' (s ×ˢ s) ∪ (fun p => p.1 * p.2) '' (s ×ˢ s))
-  have mono : Monotone step := by
-    intro a b hab
-    have prod : a ×ˢ a ⊆ b ×ˢ b := Set.prod_mono hab hab
-    exact Set.union_subset_union Set.Subset.rfl (Set.union_subset_union
-      (Set.image_mono prod) (Set.image_mono prod))
-  let s (n : ℕ) := step^[n] ∅
-  have ss (n) : s (n+1) = step (s n) := Function.iterate_succ_apply' ..
-  have ms : Monotone s :=
-    monotone_nat_of_le_succ (by
-      intro n
-      induction n with
-      | zero => exact Set.empty_subset _
-      | succ n ih => simpa only [ss] using mono ih)
-
-  have size (n) : #(s n) ≤ k := by
-    induction n with
-    | zero => change #((∅ : Set (Expr I))) ≤ k; simp
-    | succ n ih =>
-      rw [ss]
-      have union {a b : Set (Expr I)} (ha : #a ≤ k) (hb : #b ≤ k) : #↥(a ∪ b) ≤ k :=
-        (mk_union_le ..).trans <| (add_le_add ha hb).trans (Cardinal.add_eq_self hk).le
-      have prod : #↥(s n ×ˢ s n) ≤ k := by
-        have e : #↥(s n ×ˢ s n) = #(s n) * #(s n) := by simp
-        rw [e]
-        exact (mul_le_mul' ih ih).trans (Cardinal.mul_eq_self hk).le
-      exact union (union (mk_le_aleph0.trans hk) (mk_range_le.trans h))
-        (union (mk_image_le.trans prod) (mk_image_le.trans prod))
-  have hit (x : Expr I) : ∃ n, x ∈ s n := by
+  -- Evaluate finitely branching trees: leaves are atoms, 0 or 1, and nodes are ⊞ or *.
+  let β : I ⊕ Bool ⊕ Bool → Type :=
+    Sum.elim (fun _ => Empty) (Sum.elim (fun _ => Empty) fun _ => Bool)
+  have fin (a) : Finite (β a) := by rcases a with _ | _ | _ <;> (dsimp [β]; infer_instance)
+  let f : (Σ a, β a → Expr I) → Expr I
+    | ⟨.inl i, _⟩ => .atom i
+    | ⟨.inr (.inl c), _⟩ => bif c then 1 else 0
+    | ⟨.inr (.inr c), x⟩ => bif c then x false * x true else x false ⊞ x true
+  have hf : Function.Surjective (WType.elim _ f) := by
+    intro x
     induction x with
-    | atom i =>
-      refine ⟨0+1, ?_⟩; rw [ss]; exact Or.inl (Or.inr ⟨i,rfl⟩)
-    | zero | one =>
-      refine ⟨0+1, ?_⟩; rw [ss]; exact Or.inl (Or.inl (by simp))
-    | plus x y ih ig =>
-      obtain ⟨m,hm⟩ := ih
-      obtain ⟨n,hn⟩ := ig
-      refine ⟨max m n + 1, ?_⟩
-      rw [ss]
-      exact Or.inr (Or.inl ⟨(x,y), ⟨ms (le_max_left ..) hm,ms (le_max_right ..) hn⟩,rfl⟩)
-    | mul x y ih ig =>
-      obtain ⟨m,hm⟩ := ih
-      obtain ⟨n,hn⟩ := ig
-      refine ⟨max m n + 1, ?_⟩
-      rw [ss]
-      exact Or.inr (Or.inr ⟨(x,y), ⟨ms (le_max_left ..) hm,ms (le_max_right ..) hn⟩,rfl⟩)
-  have e : (⋃ n, s n) = Set.univ := Set.eq_univ_of_forall fun x => Set.mem_iUnion.mpr (hit x)
-  have b := mk_iUnion_le_lift s
-  rw [e] at b
-  simp at b
-  exact b.trans <| (mul_le_mul' hk (ciSup_le' size)).trans (Cardinal.mul_eq_self hk).le
+    | atom i => exact ⟨.mk (.inl i) Empty.elim, rfl⟩
+    | zero => exact ⟨.mk (.inr (.inl false)) Empty.elim, rfl⟩
+    | one => exact ⟨.mk (.inr (.inl true)) Empty.elim, rfl⟩
+    | plus x y hx hy =>
+      obtain ⟨⟨a, rfl⟩, b, rfl⟩ := And.intro hx hy
+      exact ⟨.mk (.inr (.inr false)) (Bool.rec a b), rfl⟩
+    | mul x y hx hy =>
+      obtain ⟨⟨a, rfl⟩, b, rfl⟩ := And.intro hx hy
+      exact ⟨.mk (.inr (.inr true)) (Bool.rec a b), rfl⟩
+  refine (mk_le_of_surjective hf).trans
+    ((WType.cardinalMk_le_max_aleph0_of_finite' (β := β)).trans ?_)
+  refine max_le ?_ hk
+  rw [lift_uzero, mk_sum]
+  exact add_le_of_le hk (by simpa using h)
+    ((lift_lt_aleph0.mpr (mk_lt_aleph0 (α := Bool ⊕ Bool))).le.trans hk)
 
 end OAI.NumberTheory.BSD.RADCOM.Log

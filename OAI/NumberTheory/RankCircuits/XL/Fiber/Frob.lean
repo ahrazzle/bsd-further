@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Knots
 
@@ -78,7 +79,7 @@ namespace Dawn
 lemma cst (q : Primes) (c) (h : v q c ≤ 1) :
     v q ((dawn q).base c - c ^ q.val) < 1 := by
   have k : v q ((dawn q).base c) ≤ 1 := (v_rise ..).trans_le h
-  rw [← rem_eq_iff _ k (by mist only [h])]
+  rw [← rem_eq_iff _ k (by lcash only [h])]
   change rem q (rise q _ _) = _
   rw [rem_pow, rem_rise,(air_eq_drift q).mpr (Glacier.glide_froben q),drift_apply]
 
@@ -99,11 +100,11 @@ lemma iter {x} (h : glow q x ≤ 1) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [pow_succ',mul_smul,pow_succ,pow_mul]
-    have a := power (show glow q (x ^ (q.val ^ n)) ≤ 1 by mist only [h])
+    have a := power (show glow q (x ^ (q.val ^ n)) ≤ 1 by lcash only [h])
     have b := glow_same q (dawn q ^ n • x - x ^ (q.val ^ n))
     rw [smul_sub] at b
     rw [← sub_add_sub_cancel _ (dawn q • (x ^ (q.val ^ n)))]
-    mist only [a,b,ih]
+    cash only [a,b,ih]
 
 end Dawn
 end OAI.NumberTheory.RankCircuits.XL.Fiber

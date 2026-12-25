@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Direct
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Balance
@@ -17,27 +18,24 @@ open Set
 
 open Single Sheet
 
-variable {W : Coh} [W.Here] [W.TorComplete] {Ps : GoodSet}
-  {s : CombStage W Ps} {Λ : Type*}
+variable {W : Coh} [W.Here] [W.TorComplete] {Ps : GoodSet} {s : CombStage W Ps} {Λ : Type*}
 
-structure Hem {C : Sheet} (F G : Frame Λ C.Cut) (B : Box) (r : C.Charge)
-    (m a c d : ℝ) (i : Λ) (f : C.Arr) : Prop where
+structure Hem
+    {C : Sheet} (F G : Frame Λ C.Cut) (B : Box) (r : C.Charge) (m a c d : ℝ) (i : Λ) (f : C.Arr)
+    : Prop where
   long : F.Base B r m a c
-  short : G.Base B r (m * ((c-d)/c)) a (c-d)
+  short : G.Base B r (m * ((c - d) / c)) a (c - d)
   src : f.src.full = G.hi
   tgt : f.tgt.full = F.hi
   im : f.im = F.z i d
   box ⦃A : Box⦄ : A ≤ B → f.comap (F.box A) = G.box A
-  slab ⦃A : Box⦄ : A ≤ B → ∀ g y,
-    f.comap (F.slab .vert g y A) = G.slab .vert g y A
-  other ⦃A : Box⦄ : A ≤ B → ∀ g, g ≠ i → ∀ y z,
-    f.comap (F.rect g y z A) = G.rect g y z A
-  same ⦃A : Box⦄ : A ≤ B → ∀ y z,
-    f.comap (F.rect i y z A) = G.rect i y (z-d) A
+  slab ⦃A : Box⦄ : A ≤ B → ∀ g y, f.comap (F.slab .vert g y A) = G.slab .vert g y A
+  other ⦃A : Box⦄ : A ≤ B → ∀ g, g ≠ i → ∀ y z, f.comap (F.rect g y z A) = G.rect g y z A
+  same ⦃A : Box⦄ : A ≤ B → ∀ y z, f.comap (F.rect i y z A) = G.rect i y (z - d) A
 
 namespace Hem
-variable {C : Sheet} {F G : Frame Λ C.Cut} {B A : Box} {r : C.Charge}
-  {m a c d : ℝ} {i : Λ} {f : C.Arr}
+variable
+  {C : Sheet} {F G : Frame Λ C.Cut} {B A : Box} {r : C.Charge} {m a c d : ℝ} {i : Λ} {f : C.Arr}
   (h : Hem F G B r m a c d i f)
   {P : Price} {D : Cell}
 include h
@@ -137,8 +135,9 @@ end Hem
 
 namespace Weaves
 
-variable [Infinite Λ] {v : Warp W Λ} {z : ℝ → Weft s Λ} {a c : ℝ}
-  (w : Weaves v z a) (rc : RatReal c) (hc : 0 < c)
+variable
+  [Infinite Λ]
+  {v : Warp W Λ} {z : ℝ → Weft s Λ} {a c : ℝ} (w : Weaves v z a) (rc : RatReal c) (hc : 0 < c)
 include w rc hc
 
 lemma base :

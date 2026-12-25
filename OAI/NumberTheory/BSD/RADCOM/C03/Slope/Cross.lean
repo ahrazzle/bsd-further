@@ -22,8 +22,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Filter Topology
 
-variable {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
-  {A B : W.C.Ob} {X Y : W.G.Cut} {s t : ℝ}
+variable {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat] {A B : W.C.Ob} {X Y : W.G.Cut} {s t : ℝ}
 
 lemma Reg.lo_le_cross (x : W.Reg A X) (y : W.Reg B Y)
     (hx : (W.slope (W.post A X)).Upper s) (hy : (W.slope (W.post B Y)).Upper t) :
@@ -59,7 +58,6 @@ lemma hi_cross :
 end TensorCompat
 
 namespace Semi
-open TensorCompat
 
 omit [W.Strict] [W.TensorCompat] in
 lemma hi_eq (a : W.Semi A s) : W.hi A s = (W.η.ob A).full := a.bundle.lower_iff_hi.mp a.lower

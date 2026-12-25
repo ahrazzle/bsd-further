@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Post
 
@@ -13,8 +14,6 @@ Use one letter to certify the receivers' knowledge of packed addresses.
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Box
-open Stamp
-open scoped Classical
 
 namespace Mail
 
@@ -44,7 +43,7 @@ lemma letter_width : width (Batch c → Address f) ≤ f.w := by oom
 
 @[oom_inline] abbrev Index (c : Scale) := Unit ⊕ Batch c
 
-variable [PairAPI] (want : Address f → Prop)
+variable (want : Address f → Prop)
 
 /-- At sender: packed address per original chunk. Same as `route`,
 but using unpack to make the gates calculation easy. -/

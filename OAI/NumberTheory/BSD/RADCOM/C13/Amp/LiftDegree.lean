@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Lift
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
@@ -50,12 +51,6 @@ private lemma out_box [W.Strict] (X Q) :
   rw [r.out_row, box, map_row_box, span, add_sub_cancel_right]
 
 variable {r} {X Y : HMat ℕ → W.G.Cut} {Q} {K L : ℝ}
-
-private lemma Loss.congr (h : r.Loss X Q K)
-    (e : X (Q+r.y) = Y (Q+r.y)) (f : X (Q+r.y+r.y) = Y (Q+r.y+r.y)) :
-    r.Loss Y Q K where
-  reg := by rw [box, ← e]; exact h.reg
-  bound hc hc' := by rw [box, ← e]; exact h.bound hc (f.symm ▸ hc')
 
 private lemma Loss.inf (hx : r.Loss X Q K) (hy : r.Loss Y Q L) :
     r.Loss (X ⊓ Y) Q (K+L) := by
@@ -177,27 +172,22 @@ variable [W.Metric] [W.Strict] {a w : Fin d → ℚ}
 private lemma exists_loss (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i)
     {i} {q : ℚ} (hq : 0 < q) (ey : r.y = q • (QMat.unitRow (M.Y i)).sq) :
     ∃ K, ∀ t, r.Loss N (M.center a w t) K := by
-  refine h.joint.induct (P := fun X => ∃ K, ∀ t, r.Loss X (M.center a w t) K)
-    ⟨_, fun t => h.loss_full r (h.center ha hw t)⟩ ?_ ?_ ?_
-  · intro X x
-    let D := M.diag a w
-    refine ⟨W.d (B.obj D) - B.cutDeg X D + diff₂ (B.cutDeg X) D r.y, fun t => ?_⟩
-    have hc := h.center ha hw t
-    have e : (M.center a w t).onSet M.markers = D.onSet M.markers :=
-      (h.marks.center_onSet_markers ..).trans (M.width_diag a w).on.onSet_eq.symm
-    have s := x.second _ hc D (h.diag ha hw) e i hq
-    dsimp only at s
-    rw [← ey] at s
-    have l := h.loss_primary r hc (h.put ha hw t) x
-    have ed := h.conserved ha hw t
-    dsimp only at ed
-    rwa [ed, x.conserved ha hw t, s] at l
-  · rintro _ _ ⟨_,hx⟩ ⟨_,hy⟩
-    exact ⟨_, fun t => (hx t).inf (hy t)⟩
-  · rintro _ _ e ⟨_,hx⟩
-    refine ⟨_, fun t => (hx t).congr (e ?_) (e ?_)⟩
-    · exact h.nextY r (h.center ha hw t)
-    · exact h.nextY r (h.nextY r (h.center ha hw t))
+  refine Joint.rec (motive := fun X _ => ∃ K, ∀ t, r.Loss X (M.center a w t) K)
+    ⟨_, fun t => h.loss_full r (h.center ha hw t)⟩ ?_ h.joint
+  rintro _ X _ x ⟨K, hK⟩
+  let D := M.diag a w
+  refine ⟨K + (W.d (B.obj D) - B.cutDeg X D + diff₂ (B.cutDeg X) D r.y), fun t => ?_⟩
+  refine (hK t).inf ?_
+  have hc := h.center ha hw t
+  have e : (M.center a w t).onSet M.markers = D.onSet M.markers :=
+    (h.marks.center_onSet_markers ..).trans (M.width_diag a w).on.onSet_eq.symm
+  have s := x.second _ hc D (h.diag ha hw) e i hq
+  dsimp only at s
+  rw [← ey] at s
+  have l := h.loss_primary r hc (h.put ha hw t) x
+  have ed := h.conserved ha hw t
+  dsimp only at ed
+  rwa [ed, x.conserved ha hw t, s] at l
 
 lemma lift_gain_uniform (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i)
     {i} {q : ℚ} (hq : 0 < q) (ey : r.y = q • (QMat.unitRow (M.Y i)).sq) :

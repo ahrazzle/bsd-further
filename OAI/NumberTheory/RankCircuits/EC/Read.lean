@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Flame
 
@@ -13,8 +14,9 @@ namespace OAI.NumberTheory.RankCircuits.EC.Job
 variable {E : Env} (J : Job E)
 
 def Ratio (n : ℤ) (z : Z) (a : Grid J.d → J.K) : Prop :=
-  ∃ t f g, E.T.Sec n (t+z) f ∧ E.T.Sec n t g ∧
-    ∀ x u, pr u = x.val → f u ≠ 0 ∧ g u ≠ 0 ∧ J.incl (a x) = f u / g u
+  ∃ t f g,
+    E.T.Sec n (t + z) f ∧ E.T.Sec n t g
+      ∧ ∀ x u, pr u = x.val → f u ≠ 0 ∧ g u ≠ 0 ∧ J.incl (a x) = f u / g u
 
 variable {J} {n m z w} {a b : Grid J.d → J.K}
 

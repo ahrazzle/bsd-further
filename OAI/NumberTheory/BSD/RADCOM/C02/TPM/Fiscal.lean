@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Rate
@@ -45,9 +46,12 @@ def Shelf.Basket (s : Shelf S K) (n : ℕ) (x : Obj K (Pages S)) (b : ℝ) : Pro
   ∃ f : Fin n → s.I, Obj.Res (∏ j, s.item (f j)) x ∧ ∑ j, s.price (f j) ≤ b
 
 def Approved (q : Till K) (τ : ℝ) (L : Layout (Pages S) X) (T : X → K) (b : ℝ) : Prop :=
-  ∃ (s : Shelf S K) (M : ℝ), 0 ≤ M ∧ ∀ n, ∃ z : Split (tpow T n),
-    logsize z.I ≤ M * overhead n ∧ ∀ i, z.piece i ≠ 0 →
-      s.Basket n (entry (L.pow n) (z.piece i)) (n*b - τ * q.ν (z.piece i))
+  ∃ (s : Shelf S K) (M : ℝ),
+    0 ≤ M
+      ∧ ∀ n, ∃ z : Split (tpow T n),
+        logsize z.I ≤ M * overhead n
+          ∧ ∀ i,
+            z.piece i ≠ 0 → s.Basket n (entry (L.pow n) (z.piece i)) (n * b - τ * q.ν (z.piece i))
 
 end
 
@@ -105,8 +109,7 @@ lemma combine {t u : Bench P} (k : u.D → t.D)
   linarith only [hx,add,mul_le_mul_of_nonneg_left hy hτ,
     mul_le_mul_of_nonneg_left (t.fee_letters l) hτ]
 
-abbrev portfolio (l : t.D → ℕ) (L : Layout (Pages S) X) :=
-  t.lay (fun d => L.pow (l d))
+abbrev portfolio (l : t.D → ℕ) (L : Layout (Pages S) X) := t.lay (fun d => L.pow (l d))
 
 def stock (l : t.D → ℕ) (L : Layout (Pages S) X) (T : X → K) :=
   t.twist (fun d => L.pow (l d)) (fun d => tpow T (l d))
@@ -195,8 +198,6 @@ lemma balance (l : t.D → ℕ) {s} (hs : (0,0) ∈ s)
 
 end Bench
 
-open Filter Topology
-
 lemma Balance.closed {Z : Type} {T : Z → K} {price : (Z → K) → ℝ} {p stamp}
     (bal : Balance T (fun y => price y - p) stamp)
     (hτ : 0 ≤ τ) (σ : Arch K) {s} (hs : Team s) (b : Flavor K → ℝ)
@@ -216,25 +217,26 @@ lemma Balance.closed {Z : Type} {T : Z → K} {price : (Z → K) → ℝ} {p sta
   unfold logsize at g
   linarith only [g i hi,he]
 
-public theorem fiscal (r : Rich S K) (L : Layout (Pages S) X)
-    (ht : T ≠ 0) (it : ∀ x, IsIntegral ℤ (T x))
-    (hτ : 0 ≤ τ) (σ : Arch K) {vs} (team : Team vs)
-    (b : Flavor K → ℝ)
-    (app : ∀ v ∈ vs, ∀ hv : v ≠ .cold, Approved ⟨σ,v,hv⟩ τ L T (b v)) :
-    vs.card * rate (entry L T) ≤ ∑ v ∈ vs, b v := by
-  let s := insert (0,0) L.finite_supp.toFinset
-  have zero : (0,0) ∈ s := Finset.mem_insert_self ..
+public theorem fiscal
+    (r : Rich S K)
+    (L : Layout (Pages S) X)
+    (ht : T ≠ 0) (it : ∀ x, IsIntegral ℤ (T x)) (hτ : 0 ≤ τ)
+    (σ : Arch K)
+    {vs} (team : Team vs)
+    (b : Flavor K → ℝ) (app : ∀ v ∈ vs, ∀ hv : v ≠ .cold, Approved ⟨σ, v, hv⟩ τ L T (b v))
+    : vs.card * rate (entry L T) ≤ ∑ v ∈ vs, b v := by
+  let s := insert (0, 0) L.finite_supp.toFinset
+  have zero : (0, 0) ∈ s := Finset.mem_insert_self ..
   have hL : L.supp ⊆ s := by simp [s]
   have hp := postage_nn (r := rad) (fun _ => dist_nonneg) s hτ
   choose! c hc transfer using fun v hv =>
     (app v hv (ne_of_mem_of_not_mem hv team.2)).transfer hτ hp
-  have card : 0 < (vs.card:ℝ) := by exact_mod_cast Finset.card_pos.mpr ⟨_,team.1 σ⟩
+  have card : 0 < (vs.card : ℝ) := by exact_mod_cast Finset.card_pos.mpr ⟨_, team.1 σ⟩
   rw [← le_div_iff₀' card]
   refine Cert.bound ?_ r
-  refine ⟨(∑ v ∈ vs, c v) / vs.card, div_nonneg (Finset.sum_nonneg hc) card.le,
-    fun P t l => ?_⟩
-  rw [← mul_div_assoc,div_mul_eq_mul_div, ← add_div, le_div_iff₀' card,
-    Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine ⟨(∑ v ∈ vs, c v) / vs.card, div_nonneg (Finset.sum_nonneg hc) card.le, fun P t l => ?_⟩
+  rw [← mul_div_assoc, div_mul_eq_mul_div, ← add_div, le_div_iff₀' card, Finset.mul_sum,
+    Finset.sum_mul, ← Finset.sum_add_distrib]
   exact (t.balance l zero hL ht it).closed hτ σ team _ (fun v hv => transfer v hv t l)
 
 end OAI.NumberTheory.BSD.RADCOM.TPM

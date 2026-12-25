@@ -15,8 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj Yard Curve Curve.Bundle
 
-set_option synthInstance.maxSize 4096
-
 namespace CastFees
 attribute [scoped trop_trigger hintCast] hintCast_hnatCast hintCast_neg hintCast_sub
   hintCast_add hintCast_zero
@@ -72,13 +70,11 @@ theorem untwist_at (z : Station) (i M p) :
 theorem Worn.untwist {M} (hm : z.Worn M) (hi : z.Seat i) :
     z.Worn (z.untwist i M) := hm.twist _ hi.neg
 
-
 /-- Transform of evaluation. -/
 def perron (z : Station) (s : Slot) (x : ℝˢ) (i : ℕˢ) : z.V x ⟶ₕ z.X s :=
   (z.ver s (z.powMat z.q (-i))).comp (z.ev s x)
 
 @[legal] theorem legal_perron (z : Station) : Legal z.perron := by unfold perron; legal
-
 
 theorem index_untwist {M} (hs : z.Live s) (hi : z.Seat i) (hm : z.Worn M) :
     z.index s (z.untwist i M) = z.index s M + z.G.res (z.fare z.q i * s.nu) := by

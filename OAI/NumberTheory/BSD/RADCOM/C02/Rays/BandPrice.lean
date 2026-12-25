@@ -1,21 +1,22 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Lamp
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Material
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Make
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Value
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Area
 
 /-!
 # The caption range and its prices
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
-open CT Fan Dusk Filter MeasureTheory OAI.NumberTheory.RankCircuits Momentum OAI.NumberTheory.HeckeWeil
-open scoped RealInnerProductSpace
+open CT Fan Dusk Filter MeasureTheory OAI.NumberTheory.RankCircuits Momentum
+  OAI.NumberTheory.HeckeWeil
 
 namespace Lamp
 variable {I : Band} (L : Lamp I) {p : Nat.Primes}
@@ -94,8 +95,10 @@ end Lamp
 
 namespace BandCaption
 
-variable {F : NF} {M : Tape.WeightPlan}
-  (D : TPM.Deck E) (v : FinPlace F) (R : Tape.Request F M)
+variable
+  {F : NF} {M : Tape.WeightPlan}
+  (D : TPM.Deck E) (v : FinPlace F)
+  (R : Tape.Request F M)
   (W : Tape.Modulus) (L : Lamp R.B.band)
 
 abbrev label (n : ℕ) := Tile.Box R.K (W.val n)
@@ -111,7 +114,7 @@ abbrev ticket (t : ℝ) (n : ℕ) (ι : Tilt) (q : Base) : Ledger D.S v.1 (rows 
 
 variable [Density] {t u : ℝ}
 
-lemma cost [BoxPriceAPI] (ht : 0 ≤ t) (hu : 0 ≤ u) (n)
+lemma cost (ht : 0 ≤ t) (hu : 0 ≤ u) (n)
     (dvd : v.1.val ^ layers R.B n ∣ W.val n)
     (d : Day D.S v.1) (ι) {H} (hp : 0 ≤ H) :
     cost d (ticket D v R W L t n ι (-H • z ι) + ticket D v R W L u n ι 0) =
@@ -124,7 +127,7 @@ lemma cost [BoxPriceAPI] (ht : 0 ≤ t) (hu : 0 ≤ u) (n)
     (Tile.read : label R W n → _)) + _ = _
   have sh := shell v.1 (by positivity : 0 < R.B.nuHi⁻¹) ι
   have ok := L.arm_ok v.1 ht hu n ι H
-  rw [cost_tag D.frm _ d dvd sh ok, ← EReal.coe_nsmul, ← EReal.coe_add]
+  rw [Down.cost_tag D.frm _ _ sh d dvd ok, ← EReal.coe_nsmul, ← EReal.coe_add]
   congr 1
   have card : Nat.card (rows R W n) = _ := Tape.card_cell R.K R.d W n
   have dist : dist a.x a.y = H := by
@@ -141,7 +144,7 @@ lemma cost [BoxPriceAPI] (ht : 0 ≤ t) (hu : 0 ≤ u) (n)
 
 variable [BranchAPI]
 
-lemma make [Witt.JetRowAPI] [RealizeAPI] [DigitAPI] (ht : 0 ≤ t) (n) :
+lemma make [Witt.JetRowAPI] [DigitAPI] (ht : 0 ≤ t) (n) :
     Make D (Lamp.slope t n) (ticket D v R W L t n) := by
   have := R.ok.gal
   obtain ⟨rs,e⟩ := Witt.exists_jet_rows (v.2.comp R.σ) (layers R.B n)
@@ -183,10 +186,12 @@ lemma ticket_zero (n) (ι) (q) :
 
 structure Starts (x : Range v.1 (rows R W)) : Prop where
   close {t : ℝ} : 0 ≤ t → (x t).Close
-  bill {t : ℝ} : 0 ≤ t → ∀ᶠ n in Tape.limFilter, ∀ ι q,
-    (x t).bill D n ι q = ticket D v R W L t n ι q
+  bill {t : ℝ}
+    : 0 ≤ t
+      → ∀ᶠ n in Tape.limFilter, ∀ ι q,
+        (x t).bill D n ι q = ticket D v R W L t n ι q
 
-lemma has_start [Witt.JetRowAPI] [RealizeAPI] [DigitAPI] :
+lemma has_start [Witt.JetRowAPI] [DigitAPI] :
     ∃ x, Starts D v R W L x := by
   have aux (t) : ∃ x : Vox v.1 (rows R W), 0 ≤ t →
       x.Close ∧ ∀ᶠ n in Tape.limFilter, ∀ ι q,
@@ -201,7 +206,7 @@ lemma has_start [Witt.JetRowAPI] [RealizeAPI] [DigitAPI] :
 
 variable {D v R W L} {x : Range v.1 (rows R W)}
 
-lemma Starts.good [BoxPriceAPI] (h : Starts D v R W L x)
+lemma Starts.good (h : Starts D v R W L x)
     (dvd : ∀ n, v.1.val ^ layers R.B n ∣ W.val n) :
     x.Good D M R.mass where
   close := h.close

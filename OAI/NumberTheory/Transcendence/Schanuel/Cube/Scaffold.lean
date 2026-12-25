@@ -38,8 +38,7 @@ lemma tiles [Nonempty ι] : Fintype.card (Tile ι r b) = N r b * J ι r b := by
   unfold Tile
   rw [Fintype.card_coe, card_grid, J, ← pow_succ', Nat.sub_add_cancel Fintype.card_pos]
 
-abbrev Slots (ι : Type) [Fintype ι] (r b : Batch) :=
-  Cell ι r × Fin (r.side * J ι r b)
+abbrev Slots (ι : Type) [Fintype ι] (r b : Batch) := Cell ι r × Fin (r.side * J ι r b)
 
 variable (K ι)
 
@@ -90,8 +89,7 @@ abbrev device [Nonempty ι] : Device K ι (Boundary ι r) where
 variable {K ι r b}
 
 /-- Baseline expense from corners (divided by J). -/
-def baseline (p : Price K (Boundary ι r)) : ℝ :=
-  r.side * ∑ c, p.width (pins c)
+def baseline (p : Price K (Boundary ι r)) : ℝ := r.side * ∑ c, p.width (pins c)
 
 lemma baseline_nonneg (p : Price K (Boundary ι r)) : 0 ≤ baseline p :=
   mul_nonneg (by positivity) (sum_nonneg fun _ _ => p.width_nonneg _)
@@ -170,8 +168,7 @@ lemma rough [Laws] [Nonempty ι] {B' : Type}
 
 /-! ### Smoothing controls prices -/
 
-def stencil {ι X : Type} (g : Mesh ι X) (x : ι → ℕ) : ι → X :=
-  fun i => g (x + step i 1)
+def stencil {ι X : Type} (g : Mesh ι X) (x : ι → ℕ) : ι → X := fun i => g (x + step i 1)
 
 variable {X : Type}
 

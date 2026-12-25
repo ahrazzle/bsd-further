@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
@@ -15,9 +16,14 @@ def divFilter : Filter ℕ where
     exact ⟨n, hn, fun _ h₁ h₂ => hst (h _ h₁ h₂)⟩
   inter_sets := by
     rintro s t ⟨m, hm, h⟩ ⟨n, hn, g⟩
-    exact ⟨m*n, Nat.mul_pos hm hn, fun D hD h' =>
-      ⟨h D hD (Nat.dvd_trans (Nat.dvd_mul_right ..) h'),
-       g D hD (Nat.dvd_trans (Nat.dvd_mul_left ..) h')⟩⟩
+    exact ⟨
+      m * n,
+      Nat.mul_pos hm hn,
+      fun D hD h' => ⟨
+        h D hD (Nat.dvd_trans (Nat.dvd_mul_right ..) h'),
+        g D hD (Nat.dvd_trans (Nat.dvd_mul_left ..) h')
+      ⟩
+    ⟩
 
 lemma eventually_divFilter {P : ℕ → Prop} :
     (∀ᶠ D in divFilter, P D) ↔ ∃ n : ℕ, 0 < n ∧ ∀ D, 0 < D → n ∣ D → P D := Iff.rfl

@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-! # Basic properties of the integrated peak gap -/
 
@@ -10,9 +12,9 @@ open OAI.NumberTheory.HeckeWeil.AR Filter Real MeasureTheory
 
 variable {E : Curve} {g : ℕ} {s : Play E g}
 
-lemma weight_pos [Bins] (h : s.Ready) (todo) :
+lemma weight_pos (h : s.Ready) (todo) :
     0 < s.weight todo :=
-  mul_pos (mul_pos (by exact_mod_cast h.pos) (Bins.bounds s h).price_pos)
+  mul_pos (mul_pos (by exact_mod_cast h.pos) h.bins.price_pos)
     (Finset.prod_pos (fun i _ => K_pos h.pos s.j i))
 
 lemma hit_anti (h : s.Ready) (a : s.A.X) :
@@ -30,7 +32,7 @@ lemma gap_mono_hcut (U : s.B.L) (f : s.A.X) :
     Monotone (fun t => gap U (s.hcut f t)) :=
   fun _ _ ht => gap_mono le_rfl (hcut_anti f ht)
 
-lemma watch_anti [Bins] (h : s.Ready) (p : s.Panel) (u : ℝ) :
+lemma watch_anti (h : s.Ready) (p : s.Panel) (u : ℝ) :
     Antitone (fun z => s.watch p z u) := by
   intro z z' hz
   refine div_le_div_of_nonneg_right ?_ (weight_pos h _).le

@@ -9,14 +9,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Heat
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 namespace Warm
 
@@ -30,7 +29,8 @@ lemma cross {X Y : Type} [Finite X] [Finite Y]
     (hg : ∀ y x, glow (c * i.t) * g y x = u y * f (h y) x) :
     post (mk i) N g + coin c ≤ post (mk i) L f := by
   have e : (mk i).q.val (.subsingle S.Site Unit) (fun _ => glow (c*i.t)) = c := by
-    rw [QPrice.val_const,log_glow,mul_div_cancel_right₀ _ (pos i).ne']
+    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.val_const, log_glow,
+      mul_div_cancel_right₀ _ (pos i).ne']
   calc
     _ = post (mk i) N (fun y x => glow (c*i.t) * g y x) := by
       rw [add_comm, ← post_eq_coin _ e, post_add]
@@ -47,8 +47,7 @@ lemma cross {X Y : Type} [Finite X] [Finite Y]
   · intro y
     ext; simp [hg,ite_smul,ite_apply]
 
-def weightCell (x : ℂ) (b : Band) (s : ℝ) (j k : ℕ) :=
-  cell x j k * glow (-s * (b.a*j + b.b*k))
+def weightCell (x : ℂ) (b : Band) (s : ℝ) (j k : ℕ) := cell x j k * glow (-s * (b.a * j + b.b * k))
 
 lemma prod_weightCell (x : Fin n → ℂ) (b : Band) (s : ℝ) (j k : Fin n → ℕ) :
     ∏ l, weightCell (x l) b s (j l) (k l) =
@@ -56,14 +55,11 @@ lemma prod_weightCell (x : Fin n → ℂ) (b : Band) (s : ℝ) (j k : Fin n → 
   simp only [brick,weightCell,glow,weight,Finset.prod_mul_distrib,
     ← Complex.ofReal_prod, ← Real.exp_sum, ← Finset.mul_sum, Finset.sum_add_distrib]
 
-
 def dart (z : Sensor K α) (r : ℝ) :=
-  beam (mk i) (S.core z.plus) (S.core z.minus) (fun x (j k : Seat r i.t) =>
-    weightCell (σ (z.read x)) z.band z.size j.val k.val)
+  beam (mk i) (S.core z.plus) (S.core z.minus)
+    (fun x (j k : Seat r i.t) => weightCell (σ (z.read x)) z.band z.size j.val k.val)
 
-
-def ward {m : ℝ} (s : ℝ) (j : Batch n m) :=
-  glow (s * (weight j.val - m))
+def ward {m : ℝ} (s : ℝ) (j : Batch n m) := glow (s * (weight j.val - m))
 
 lemma ward_bound {m s : ℝ} (hm : 0 ≤ m) (hs : 0 ≤ s) (j : Batch n m) :
     ‖ward s j‖ ≤ 1 := by
@@ -100,19 +96,14 @@ lemma packet_dart (hz : 0 ≤ z.size) {o : Pick n} {r : ℝ}
     unfold tick
     ring
 
+def rebate (t : ℝ) (z : Sensor K α) (r : ℝ) := if r = 0 then (0 : ℝ) else ideal t z
 
-def rebate (t : ℝ) (z : Sensor K α) (r : ℝ) :=
-  if r = 0 then (0:ℝ) else ideal t z
+def load (z : Sensor K α) (r : ℝ) := dart i σ z r + coin (- rebate i.t z r)
 
-def load (z : Sensor K α) (r : ℝ) :=
-  dart i σ z r + coin (-rebate i.t z r)
-
-def radius (M : Mesh) (z : Sensor K α) (o : Pick n) :=
-  M.step z * units o
+def radius (M : Mesh) (z : Sensor K α) (o : Pick n) := M.step z * units o
 
 lemma radius_nn (z : Sensor K α) (o : Pick n) : 0 ≤ radius M z o := by
   exact mul_nonneg (M.step_pos z).le (by cases o <;> simp [units])
-
 
 lemma packet_load (hz : 0 ≤ z.size) (hn : 0 < n) (o : Pick n) :
     packet (mk i) σ M i.t z o ≤ repeatBy (Fin n) (load i σ z (radius M z o)) := by

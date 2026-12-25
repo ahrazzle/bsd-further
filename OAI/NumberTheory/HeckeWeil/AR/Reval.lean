@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Bnd
@@ -24,9 +25,12 @@ attribute [instance] RevalKit.bt
 
 /-- Existence of completion kit for a shift-compatible revaluation. -/
 class RevalAPI : Prop where
-  exists_reval {X : Type u} [ShiftLat X] (cap : ∀ x : X, Capped x) (v : Val X)
-      (hv : v 0 = 0) (r : ℝ) (hs : ∀ x t, v (shift x t) = v x + r * t) :
-    Nonempty (RevalKit v)
+  exists_reval
+    {X : Type u} [ShiftLat X]
+    (cap : ∀ x : X, Capped x)
+    (v : Val X) (hv : v 0 = 0)
+    (r : ℝ) (hs : ∀ x t, v (shift x t) = v x + r * t)
+    : Nonempty (RevalKit v)
 
 export RevalAPI (exists_reval)
 

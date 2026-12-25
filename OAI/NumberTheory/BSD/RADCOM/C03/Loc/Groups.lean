@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
 
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
 
 variable {W : Coh}
 
-/-- The place v groups finitely many coprime places.
+/--
+The place v groups finitely many coprime places.
 
 The line at negative twist is below every component's such line.
 In fact it must be the tensor product, by the coprimality and weight assumptions;

@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Spray
 public import OAI.NumberTheory.RankCircuits.Crystal.Log
 public import OAI.NumberTheory.RankCircuits.Crystal.Merge
-public import OAI.NumberTheory.RankCircuits.Crystal.SumMist
 
 @[expose] public section
 noncomputable section
@@ -18,13 +18,20 @@ local notation "ε" => r.w.v r.s
 open Series Sheet Multiset
 local notation "G" => Grid J.d
 
-open scoped SumMist
-
 def Span (U : ℕ) :=
   100 ≤ U ∧ r.q.val ≤ U ∧ U^10000 < J.d^2
 
+/-- A hundred terms of degree at most `k` are absorbed by one more factor of `U`. -/
+lemma Span.absorb {r : Rain J} {U : ℕ} (h : r.Span U) (k : ℕ) : 100 * U^k ≤ U * U^k :=
+  Nat.mul_le_mul_right _ h.1
+
+/-- Bound a term by the common degree before absorbing its coefficient. -/
+lemma Span.reach {r : Rain J} {U : ℕ} (h : r.Span U) (n i : ℕ) (hi : i ≤ n := by decide) :
+    U^i ≤ U^n :=
+  Nat.pow_le_pow_right (by have := h.1; omega) hi
+
 scoped macro &"spade" "[" xs:term,* "]" : tactic =>
-  `(tactic| mist only [$xs,*] unfold [Span])
+  `(tactic| lcash +allPairs only [$xs,*] unfold [Span])
 
 /-- Input depth-16 sparse trajectory whose points differ by grid translations
 (and hence in the same off-grid pole coset). -/
@@ -106,7 +113,7 @@ lemma spray_D (hg : g ≠ 0) {f} (hf : r.Drop f) :
   have l : (r.spray R.a g (U^4)).At (U^24) (fun t => r.l C (R.D g t)) := by
     refine At.sub ?_ (at_c (r.p.ble.mpr (E.xy_int _ hc.dry).1))
     refine ((((m.pow 2).minus x).minus y).inflate
-      (by simp only [smul_eq_mul]; spade [R.span])).congr fun t => ?_
+      (by simp only [smul_eq_mul]; spade [R.span,R.span.absorb 23])).congr fun t => ?_
     rw [eq,(chord' (R.dryP t) (Q:= -R.P (t+g)) (by simp [R.dryP])
       (by rw [← eq]; exact r.dry_plus (R.deep_D _ _).small hc.dry)).sum,
       E.T.x_neg]
@@ -128,7 +135,7 @@ lemma e_fr {f} (hf : r.Drop f) :
     (collect_small R.a (d:=U^30) (by spade [R.span])
       (by spade [R.span]) (fun t => ?_) (fun g hg => ?_))).inflate
       (by spade [R.span])
-  · misty [tap.small (R.deep t),r.small]
+  · exact Fog.B.mono (i:=8) (by misty [tap.small (R.deep t)]) (by decide)
   · refine At.haze ((R.spray_D hg tap.drop).near (fun t => ?_))
       (by spade [R.span])
     have e := r.ice_add (R.deep_D g t).wet (R.deep t).wet (U^3)
@@ -177,7 +184,8 @@ lemma char_fr : (r.soft (U^2)).Fr (U^36) (fun t => r.s * R.char t) := by
   have eq := fire_add (R.deep_D g t).wet (R.deep t).wet (U^3)
   rw [show R.D g t + R.e t = R.e (t+g) from sub_add_cancel .., Fog.Same] at eq
   rw [Fog.Same, Pi.sub_apply]
-  refine Fog.B.mono ?_ (show _ ≤ (16:ℤ)*↑(U^3) by spade [R.span])
+  refine Fog.B.mono ?_ (show _ ≤ (16:ℤ)*↑(U^3) by
+    exact_mod_cast (show U^2 ≤ 16*U^3 by spade [R.span]))
   convert eq using 1
   unfold char smoke heat River.m Theta.slope
   rw [← k t,D_add,E.T.zeta_neg]
@@ -210,7 +218,7 @@ lemma reduced :
       (by simp only [smul_eq_mul]; spade [R.span])).congr fun t =>
         by rw [← R.add_tail]; exact (c t).sum
   refine ⟨xx.inflate (by spade [R.span]),
-    (((tail'.mul (x.sub xx)).sub y).inflate (by spade [R.span])).congr ?_, ?_⟩
+    (((tail'.mul (x.sub xx)).sub y).inflate (by spade [R.span,R.span.absorb 49])).congr ?_, ?_⟩
   · intro t
     simp only [Pi.mul_apply,Pi.sub_apply]
     rw [← R.add_tail]
@@ -219,7 +227,8 @@ lemma reduced :
       r.p.ble.mpr (r.zeta (gridL ⟨_,r.beacon_star.1⟩))
     have f := R.e_fr (r.beacon_star.smoke (U^3))
     refine ((R.char_fr.add ((((fr_c z).sub f).add tail').smul
-      (r.p.ts.down.mono (by decide)))).inflate (by spade [R.span])).congr fun t => ?_
+      (r.p.ts.down.mono (by decide)))).inflate (by spade [R.span,R.span.absorb 49])).congr ?_
+    intro t
     change _ = r.s * R.char t + r.s * (_ - _ + R.tail t)
     rw [R.recover]
     ring

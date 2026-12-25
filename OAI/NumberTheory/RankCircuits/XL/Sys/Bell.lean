@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Localized
@@ -14,5 +15,4 @@ open scoped Topology
 
 /-- Chebotarev detection at irreducible labels. -/
 class Bell : Prop where
-  diagnostic {p : Primes} (V : GRep p) (hp : 2 < p.val) (h : V.Irred) :
-    Diagnostic p V.trFr
+  diagnostic {p : Primes} (V : GRep p) (hp : 2 < p.val) (h : V.Irred) : Diagnostic p V.trFr

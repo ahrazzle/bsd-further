@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Digit
 
@@ -11,8 +12,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 def ceilDepth (P : WPrism ν J) (x : ℝ) := ⌈x/P.μ⌉₊
@@ -31,7 +31,7 @@ lemma ceilDepth_over {x : ℝ} (hx : 0 ≤ x) :
 namespace Mesh
 variable (g : Mesh p)
 
-def depth (P : WPrism ν J) (h : ℝ) (i) := P.ceilDepth ((g.cell i).b*h)
+def depth (P : WPrism ν J) (h : ℝ) (i) := P.ceilDepth ((g.cell i).b * h)
 
 lemma depth_fit (P : WPrism ν J) (h : ℝ) (i) :
     (g.cell i).b*h ≤ g.depth P h i * P.μ := P.ceilDepth_fit _
@@ -41,7 +41,6 @@ lemma weighted_depth (P : WPrism ν J) {h : ℝ} (hs : 0 ≤ h) (i) :
   refine (mul_le_mul_of_nonneg_right (g.cell_upper i) hs).trans ?_
   rw [mul_comm (g.cell i).b, mul_assoc]
   exact mul_le_mul_of_nonneg_left (g.depth_fit ..) (g.cell i).mu_pos.le
-
 
 lemma weighted_upper (P : WPrism ν J) {h : ℝ} (hs : 0 ≤ h) (i) :
     (g.cell i).mu * (g.depth P h i * P.μ) ≤
@@ -57,14 +56,12 @@ lemma depth_total (P : WPrism ν J) {h : ℝ} (hs : 0 ≤ h) :
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, g.shell_ell, ← Finset.sum_mul]
   exact add_le_add le_rfl (mul_le_of_le_one_left P.μ_pos.le g.shell_mu)
 
-def scanner (P : WPrism ν J) (E : Frame S) (k : ℕ) (h : ℝ) : Scanner g P S :=
-  ⟨E,k,g.depth P h⟩
+def scanner (P : WPrism ν J) (E : Frame S) (k : ℕ) (h : ℝ) : Scanner g P S := ⟨E, k, g.depth P h⟩
 
 lemma scanner_fits (P : WPrism ν J) (E : Frame S) (k : ℕ) (h : ℝ) :
     (g.scanner P E k h).Fits h := fun i => g.depth_fit P h i
 
 end Mesh
-
 
 namespace Scanner
 variable {g : Mesh p} (M : Scanner g P S)

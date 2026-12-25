@@ -15,15 +15,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 
-open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
-open scoped Classical
+open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
+  OAI.NumberTheory.RankCircuits NumberField Filter
 
-variable [IntegralAPI] [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}] [Enhanced]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
 
-omit [IntegralAPI] [RecognitionAPI.{1}] [Enhanced] in
+omit [RecognitionAPI.{1}] [Enhanced] in
 section
 
 lemma wr (p : Nat.Primes) (w : ℝ) : (radix p w).width = max w 0 :=
@@ -44,8 +44,8 @@ private lemma ws_diff (w : ℝ) {u} (hu : 0 ≤ u) :
 end
 
 /-- Digit action at the same width. -/
-def swing (K : NF) (A : Op K e K d) (w : ℝ) (v : FinPlace F) (t : ℝ) :
-    Pull (Win ((obj S K d w).Y v) t) (Win ((obj S K e w).Y v) t) :=
+def swing (K : NF) (A : Op K e K d) (w : ℝ) (v : FinPlace F) (t : ℝ)
+    : Pull (Win ((obj S K d w).Y v) t) (Win ((obj S K e w).Y v) t) :=
   let N := standard w
   let R := radix v.1 w
   (hop S K e R N v t).comp (((arr S A R R).loc v t).comp (hop S K d N R v t))
@@ -111,15 +111,14 @@ structure Env (S : Sys M.scale (weight F)) (C : ℝ) (K : NF) where
   le : K ≤ F
 
 namespace Env
-variable {S} {C : ℝ} (E : Env S C K) [Witt.BoxAPI]
+variable {S} {C : ℝ} (E : Env S C K)
 
 abbrev req (d : Dim M) (B : Box) (g : Gal(K/ℚ)) : Request F M :=
   ⟨K, E.ok, (NF.incl E.le).toRingHom.comp g.toAlgHom.toRingHom, d, B⟩
 
 def place (v : FinPlace F) : FinEmb K v.1 := v.2.comp (NF.incl E.le).toRingHom
 
-def color (v : FinPlace F) (g : Gal(K/ℚ)) : FinEmb K v.1 :=
-  (E.place v).comp g.toAlgHom.toRingHom
+def color (v : FinPlace F) (g : Gal(K/ℚ)) : FinEmb K v.1 := (E.place v).comp g.toAlgHom.toRingHom
 
 abbrev kit : Kit S K where
   le := E.le
@@ -127,11 +126,13 @@ abbrev kit : Kit S K where
   mat A w u := arr S (op K A) (standard w) (standard u)
   radial := Workshop.radial S K
   slot d w B g := E.t.cut (E.req d B g) (standard w)
-  beta d w B g v t :=
-    ⟨(E.t.model v).beta (E.color v g) d (standard w) B (max t 0), by
+  beta d w B g v t := ⟨
+    (E.t.model v).beta (E.color v g) d (standard w) B (max t 0),
+    by
       let := E.ok.gal
-      exact ⟨by rw [anchor_zero]; exact Model.beta_nonneg ..,
-        Model.beta_le _ _ _ _ _ (le_max_right ..)⟩⟩
+      exact
+        ⟨by rw [anchor_zero]; exact Model.beta_nonneg .., Model.beta_le _ _ _ _ _ (le_max_right ..)⟩
+  ⟩
 
 abbrev T : First := E.kit.born
 
@@ -158,15 +159,10 @@ lemma act [CutAPI.{1}] : E.T.Act where
   total_L d w := (total_ar S K d _).trans (congrArg _ (ws w))
   mat_congr h _ _ := arr_congr S (op_congr h) _ _
   map_drop_same x := by rw [E.drop, arr_id]
-  map_drop_same_loc v t x := by rw [E.drop, arr_id_loc]
   map_zero_mat _ _ x _ := by rw [E.mat, op_zero, arr_zero]
-  map_zero_mat_loc _ _ _ _ _ _ := by rw [E.mat, op_zero, arr_zero_loc]
   map_add_mat h k _ _ _ := by
     rw [E.mat, arr_congr S (op_add h k)]
     exact arr_add ..
-  map_add_mat_loc h k _ _ _ _ _ := by
-    rw [E.mat, arr_congr S (op_add h k)]
-    exact arr_add_loc ..
   mat_neg h _ _ := by rw [E.mat, arr_congr S (op_neg h), arr_neg, E.mat]
   mat_comp h k hr x := by
     rw [E.mat, E.mat, E.mat, arr_congr S (op_mul h k.toIntegral)]
@@ -178,15 +174,15 @@ lemma act [CutAPI.{1}] : E.T.Act where
 open OAI.NumberTheory.BSD.RADCOM.Witt hiding len
 
 /-- Pull a model lattice to a tape. -/
-def project (v : FinPlace F) (K' : NF) (d : Dim M) (w b : ℝ)
-    (z : (tapeDigit v.1 K' d b).Pos) : (obj S K' d w).Y v :=
+def project (v : FinPlace F) (K' : NF) (d : Dim M) (w b : ℝ) (z : (tapeDigit v.1 K' d b).Pos)
+    : (obj S K' d w).Y v :=
   Ent.pull 0 (Tape.digit K' d (standard w) v.1 b) ((E.t.model v).send z)
 
-omit [Enhanced] [BoxAPI] in
+omit [Enhanced] in
 lemma monotone_project (v K' d w b) : Monotone (E.project v K' d w b) :=
   fun _ _ hz => (quasi_digit ..).pull_mono _ ((E.t.model _).mono hz)
 
-omit [Enhanced] [BoxAPI] in
+omit [Enhanced] in
 lemma project_bot (v K' d w b) : E.project v K' d w b ⊥ = 0 := by
   rw [project, Model.bot, ← anchor_zero, (quasi_digit ..).pull_anchor, anchor_zero]
 
@@ -247,7 +243,7 @@ lemma radial_beta (v : FinPlace F) {w t B}
   rw [E.radial, Workshop.radial]
   rw [← Win.val_le_val]
   rw [E.swing_beta _ _ _ ht hw, E.beta_precise _ _ _ _ ht hw]
-  exact E.monotone_project _ _ _ _ _ (BoxAPI.pull_box_matrix _ _ _ _ _)
+  exact E.monotone_project _ _ _ _ _ (BoxLaws.pull_box_matrix _ _ _ _ _)
 
 lemma radial_beta_deep (v : FinPlace F) {w t} {B B' : Box}
     (hw : Precise v.1 w B t) (hb : B'.band = B.band) (hh : B'.h ≤ B.h)
@@ -266,7 +262,7 @@ lemma radial_beta_deep (v : FinPlace F) {w t} {B B' : Box}
   rw [E.radial, Workshop.radial, ← Win.val_le_val,
     E.swing_beta _ _ _ ht hw, E.beta_precise _ _ _ _ ht hw']
   refine E.monotone_project _ _ _ _ _
-    (BoxAPI.pull_box_deep (E.color v g) (pm K v.1 w A) ?_ w hb hh ht ht')
+    (BoxLaws.pull_box_deep (E.color v g) (pm K v.1 w A) ?_ w hb hh ht ht')
   filter_upwards [pm_spec hA w, hdeep] with i hi hd j k
   rw [← show ∀ x : K, τ x = E.color v g x from hτ]
   exact (hi j k τ).2.trans_le (hd j k)

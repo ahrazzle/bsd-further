@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.State
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Pencil
@@ -55,7 +56,7 @@ private theorem JointOpen.pull (h : JointOpen H J K) (f : Y ⟶ X) :
   refine ⟨_,Line.comap_mem _ f ha,_,Line.comap_mem _ f hb,?_⟩
   simp only [← map_mul,← map_add,e]
 
-private theorem open_theta [CubeLaw] (f : X ⟶ M) (n : ℕ) (hn : 2 ≤ n) :
+private theorem open_theta (f : X ⟶ M) (n : ℕ) (hn : 2 ≤ n) :
     ∃ s, Opens s (n • theta.pull f) := by
   obtain ⟨a,ha,b,hb,h⟩ :=
     ((show theta.HasDiv 1 0 from .theta).nsmul n).exists_coprime
@@ -65,7 +66,7 @@ private theorem open_theta [CubeLaw] (f : X ⟶ M) (n : ℕ) (hn : 2 ≤ n) :
   rw [← Line.pull_nsmul]
   exact ⟨_,hs.pull f⟩
 
-private theorem open_surf [CubeLaw] [CodeFacts] :
+private theorem open_surf [CodeFacts] :
     let x : surf ⟶ M := axis 0
     let y : surf ⟶ M := axis 1
     JointOpen ((2:ℕ) • theta.pull (x+y)) ((10:ℕ) • theta.pull x) ((10:ℕ) • theta.pull y) := by
@@ -87,8 +88,7 @@ private theorem open_surf [CubeLaw] [CodeFacts] :
   · rw [sub_add_cancel]
     exact Line.mul_mem (hr.mem i) (ht.mem j)
 
-
-private theorem open_pair [CubeLaw] [CodeFacts] (x y : X ⟶ M) :
+private theorem open_pair [CodeFacts] (x y : X ⟶ M) :
     JointOpen ((2:ℕ) • theta.pull (x+y)) ((10:ℕ) • theta.pull x) ((10:ℕ) • theta.pull y) := by
   have h := JointOpen.pull open_surf (axes ![x,y])
   simp only [Line.pull_nsmul, ← Line.pull_comp] at h
@@ -144,7 +144,6 @@ private theorem SES {A B H : Line X} {s}
     ← Ob.Hom.arr_neg, neg_neg] at hp
   exact ⟨_,hp.1,hp.2.1,hp.2.2⟩
 
-
 private theorem lift_one {B L D T : Line X} {s : Duo X} {r t a b : X.Fn}
     (hs : Opens s (T-L)) (hr : r ∈ (T-D).sects) (ht : t ∈ (D-B).sects)
     (ha : a ∈ (L-B).sects) (hb : b ∈ (L-B).sects)
@@ -163,7 +162,6 @@ private theorem lift_one {B L D T : Line X} {s : Duo X} {r t a b : X.Fn}
     ← R.val_mul x y z ha (hs.mem false), ← R.val_mul x y z hb (hs.mem true),
     ← Ob.Hom.arr_add, ← R.val_add x z wa wb, e,
     R.val_mul x (R.lframe_spec D) z ht hr, Ob.Hom.arr_mul]
-
 
 private theorem val_double (B : Line X) : g.val (dbl B) = g.val (obj B) + g.val (obj B) :=
   g.val_plus (h.ok_objL (R.lframe_spec B)) (h.ok_objL (R.lframe_spec B))
@@ -219,7 +217,7 @@ private theorem twice_letter (u v : Channel I) :
     twice (letter u v) = (2:ℕ) • theta.pull (pairMark (u,v)) := by
   rw [twice_eq, map_nsmul, letter, wordLine_of]
 
-private theorem joint_letter [CodeFacts] [CubeLaw] (u v : Channel I) :
+private theorem joint_letter [CodeFacts] (u v : Channel I) :
     JointOpen (twice (letter u v)) (twice ((5:ℕ) • letter u 0))
       (twice ((5:ℕ) • letter 0 v)) := by
   rw [map_nsmul, map_nsmul, twice_letter, twice_letter, twice_letter,
@@ -236,7 +234,7 @@ private theorem pic_mixed (u v : Channel I) :
   unfold mark
   abel
 
-private theorem pic_twist [CubeLaw] (x y : X ⟶ M) :
+private theorem pic_twist (x y : X ⟶ M) :
     (P (x ≫ kbRootI.hom) y).pic + (P x (y ≫ kbRootI.hom)).pic = 0 := by
   let r := kbRootI.hom
   have e (f : X ⟶ M) :
@@ -252,7 +250,6 @@ private theorem pic_twist [CubeLaw] (x y : X ⟶ M) :
 
 private theorem mark_add (u v : Channel I) (j) :
     mark (u+v) j = mark u j + mark v j := by simp [mark]
-
 
 variable {ι : Type*} {W : ι → C.Ob} {R : (i : ι) → Op (W i) (mp (I × Fin 2))}
 variable {q : S.Shapes} {F : ι → S.F}
@@ -296,7 +293,7 @@ private theorem periodic {U : ThetaWord I} (hz : Line.pic (wordLine U) = 0) :
   obtain ⟨_,a,b⟩ := Line.pic_eq.mp eq
   exact g.val_eq ((h i).isom_val ((R i).lframe_spec _) ((R i).lframe_spec _) a b)
 
-public theorem pencils [CodeFacts] [CubeLaw] :
+public theorem pencils [CodeFacts] :
     Pencils (lfState g R q F) where
   pencil L u v i := by
     obtain ⟨_,_,_,op,-⟩ := joint_letter u v

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Raw
 
@@ -14,8 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction.Raw
 
 open CategoryTheory AG AG.Space Filter
 
-variable {T : Tower} (R : Raw T) {D D' n : ℕ} {W : HMat ℕ} {L M : Line T.X}
-  {s t : T.X.Fn}
+variable {T : Tower} (R : Raw T) {D D' n : ℕ} {W : HMat ℕ} {L M : Line T.X} {s t : T.X.Fn}
 
 private lemma one (hD : 0 < D) : R.send D 0 1 = 1 := by
   apply R.inj
@@ -37,20 +37,18 @@ private lemma canon (hD : 0 < D) (hL : T.Strict L) (hM : T.Strict M)
   apply R.inj
   rw [R.send_eq hD hM ht, R.send_eq hD hL hs, emb_canon hD h]
 
-private lemma send_inj [UnaryCover] (hD : 0 < D) (hL : T.Strict L) :
+private lemma send_inj (hD : 0 < D) (hL : T.Strict L) :
     Set.InjOn (R.send D L) L.sects := by
   intro s hs t ht e
   apply emb_inj hD L hs ht
   rw [← R.send_eq hD hL hs, ← R.send_eq hD hL ht, e]
 
-private lemma bpf [UnaryCover] (hD : 0 < D) (hL : T.Strict L) (hM : T.Strict M)
+private lemma bpf (hD : 0 < D) (hL : T.Strict L) (hM : T.Strict M)
     (hs : s ∈ L.sects) (ht : t ∈ M.sects) :
     T.Bpf (R.send D L s) (R.send D M t) ↔ AG.Bpf s t := by
   rw [Tower.Bpf, R.pts, Set.forall_mem_range, ← emb_bpf hD hs ht, ← R.send_eq hD hL hs,
     ← R.send_eq hD hM ht]
   rfl
-
-variable [CubeLaw]
 
 private lemma transition (hD : 0 < D) (hn : 0 < n) (hL : T.Strict L)
     (hs : s ∈ L.sects) :
@@ -100,12 +98,9 @@ private abbrev incl (T : Tower) (D : ℕ) (W : HMat ℕ) :=
 private def inverse (D : ℕ) (W : HMat ℕ) : T.A →ₗ[KB] T.X.Fn :=
   incl T D W ∘ₗ (R.send D (T.levelLine D W) ∘ₗ incl T D W).leftInverse
 
-omit [CubeLaw] in
 private lemma inverse_mem (D W a) : R.inverse D W a ∈ (T.levelLine D W).sects := by
   rw [inverse, LinearMap.comp_apply]
   exact Subtype.property _
-
-variable [UnaryCover]
 
 private lemma inverse_send (h : Valid D W) (hs : s ∈ (T.levelLine D W).sects) :
     R.inverse D W (R.send D (T.levelLine D W) s) = s := by
@@ -139,8 +134,8 @@ private abbrev core : T.CoreBridge where
   levelLine_add _ h := by unfold Tower.levelLine; rw [smul_add, T.E.width_add kbI h]
   levelSection := R.inverse
   levelSection_mem := R.inverse_mem
-  ofSection_level_mem hD h s := by rw [R.level_eq ⟨hD,h⟩]; exact ⟨s,rfl⟩
-  levelSection_ofSection hD h := R.inverse_send ⟨hD,h⟩
+  ofSection_level_mem hD h s := by rw [R.level_eq ⟨hD, h⟩]; exact ⟨s, rfl⟩
+  levelSection_ofSection hD h := R.inverse_send ⟨hD, h⟩
   ofSection_levelSection := R.send_inverse
 
 private lemma seeds : @Seeds T R.core :=
@@ -162,10 +157,9 @@ private lemma seeds : @Seeds T R.core :=
     pull_pull hQ hP s := R.inj <| by
       rw [R.pre_eq hQ, R.pre_eq hP, R.pre_eq (hP.mul hQ), pre_comp]
     sx := R.sx
-    sy := R.sy
     sz := R.sz }
 
-public lemma exists_seeds [Curve.WidthRank] (E : Curve) :
+public lemma exists_seeds (E : Curve) :
     ∃ T : Tower, T.E = E ∧ ∃ c : T.CoreBridge, @Seeds T c := by
   obtain ⟨T,hE,⟨r⟩⟩ := exists_raw E
   exact ⟨T,hE,r.core,r.seeds⟩

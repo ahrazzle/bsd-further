@@ -55,6 +55,7 @@ lemma not_disj : ¬ I.Disj J ↔ J.lo < I.hi ∧ I.lo < J.hi := by
 
 @[simp] lemma not_disj_self (I : Band) : ¬ I.Disj I := not_disj.mpr ⟨I.lo_lt_hi, I.lo_lt_hi⟩
 
+lemma Disj.not_le (h : I.Disj J) : ¬ I ≤ J := fun g ↦ not_disj_self I (h.mono_right g)
 /-- A band avoiding two endpoints is either contained in their interval or outside it. -/
 lemma le_or_disj (lo : J.lo ∉ I.carrier) (hi : J.hi ∉ I.carrier) :
     I ≤ J ∨ I.Disj J := by
@@ -67,8 +68,7 @@ def inter (I J : Band) (h : ¬ I.Disj J) : Band where
   lo_lt_hi := by
     rw [max_lt_iff, lt_min_iff, lt_min_iff]
     exact ⟨⟨I.lo_lt_hi, (not_disj.mp h).2⟩, (not_disj.mp h).1, J.lo_lt_hi⟩
-  small :=
-    (sub_le_sub (min_le_left ..) (le_max_left ..)).trans I.small
+  small := (sub_le_sub (min_le_left ..) (le_max_left ..)).trans I.small
 
 section
 variable (h : ¬ I.Disj J)
@@ -143,6 +143,9 @@ lemma dNu_lt_nuHi_mul_ell : I.dNu < I.nuHi * I.ell := by
 
 lemma avgNu_mul_ell : I.avgNu * I.ell = I.dNu := div_mul_cancel₀ _ I.ell_pos.ne'
 
+lemma nuLo_lt_avgNu : I.nuLo < I.avgNu :=
+  (lt_div_iff₀ I.ell_pos).mpr I.nuLo_mul_ell_lt_dNu
+
 lemma avgNu_lt_nuHi : I.avgNu < I.nuHi :=
   (div_lt_iff₀ I.ell_pos).mpr I.dNu_lt_nuHi_mul_ell
 
@@ -173,6 +176,13 @@ lemma nuHi_translate (t : ℝ) : (I.translate t).nuHi = I.nuHi * Real.exp t :=
 lemma dNu_translate (t : ℝ) : (I.translate t).dNu = I.dNu * Real.exp t := by
   rw [dNu, dNu, nuLo_translate, nuHi_translate, sub_mul]
 
+/-- Useful constraints to feed inequality tactics. -/
+lemma bounds : 0 < I.ell ∧ I.ell ≤ 0.54 ∧ 0 < I.nuLo ∧ I.nuLo < I.avgNu ∧
+    I.avgNu < I.nuHi ∧ I.nuHi < 2 * I.nuLo ∧ I.nuHi < I.nuLo * (1 + 2 * I.ell) ∧
+    I.avgNu * I.ell = I.dNu :=
+  ⟨I.ell_pos, I.ell_le, I.nuLo_pos, I.nuLo_lt_avgNu, I.avgNu_lt_nuHi,
+    I.nuHi_lt_two_mul_nuLo, I.nuHi_lt, I.avgNu_mul_ell⟩
+
 end Band
 
 namespace Box
@@ -193,6 +203,9 @@ lemma mass_eq_zero : A.mass = 0 ↔ A.h = 0 :=
 
 @[gcongr] lemma translate_le_translate (h : A ≤ B) (t : ℝ) : A.translate t ≤ B.translate t :=
   (translate_le_translate_iff t).mpr h
+
+@[simp] lemma translate_neg_translate (A : Box) (t : ℝ) :
+    (A.translate t).translate (-t) = A := by simp [translate_translate]
 
 lemma box_le : I.box t ≤ B ↔ I ≤ B.band ∧ t ≤ B.h := by
   simp only [le_def, Band.band_box, Band.h_box, max_le_iff, and_iff_left B.h_nonneg]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Pair
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Smelt
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Forge.Smelt
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod FQ.Input.pair FQ.Input.pairShape FQ.Input.reg HX.Knobs.pi
 open HX.Knobs

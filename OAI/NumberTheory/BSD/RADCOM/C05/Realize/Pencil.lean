@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Triple
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cross
@@ -16,10 +17,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 
 open Post Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : Tower} {C : Sheet} {W : World T C} {s t : Finset ℕ}
-  {P : Patch W} {l : Loc} {B : HMat ℕ} {c : Carrier C} {u : Ev C.Cut}
+variable
+  {T : Tower} {C : Sheet} {W : World T C}
+  {s t : Finset ℕ} {P : Patch W} {l : Loc} {B : HMat ℕ} {c : Carrier C} {u : Ev C.Cut}
 
-def Loc.jump (l : Loc) (B : HMat ℕ) : Loc := ⟨l.t,l.face,B+l.A⟩
+def Loc.jump (l : Loc) (B : HMat ℕ) : Loc := ⟨l.t, l.face, B + l.A⟩
 
 lemma Loc.Valid.jump (h : l.Valid W s) (b : W.Valid l.t B) :
     (l.jump B).Valid W s :=
@@ -31,8 +33,8 @@ structure Drum where
 
 namespace Drum
 
-def p (d : Drum) : Wall ℤ := ⟨d.v,0,d.a⟩
-def q (d : Drum) : Wall ℤ := ⟨d.v,1,d.a⟩
+def p (d : Drum) : Wall ℤ := ⟨d.v, 0, d.a⟩
+def q (d : Drum) : Wall ℤ := ⟨d.v, 1, d.a⟩
 def w (d : Drum) : HMat ℕ := d.p.wt
 
 lemma w_eq (d : Drum) : d.w = d.a • d.v.sq := rfl
@@ -62,8 +64,8 @@ end Drum
 
 variable [C.Tensor]
 
-def wall (W : World T C) (p : Wall ℤ) (c : Carrier C) : Ev C.Arr :=
-  fun t F A => (c.grid W t).d F p A
+def wall (W : World T C) (p : Wall ℤ) (c : Carrier C) : Ev C.Arr := fun t F A =>
+  (c.grid W t).d F p A
 
 def Loc.wall (W : World T C) (l : Loc) (p : Wall ℤ) (c : Carrier C) : C.Arr :=
   l.read (Realize.wall W p c)
@@ -75,8 +77,7 @@ def Drum.pencil (W : World T C) (d : Drum) (l : Loc) : Triple W :=
 variable {d : Drum} {p : Wall ℤ}
 
 section
-variable [T.BasicLaws] [C.Length] [C.Linear KB] [C.Compatible KB] [C.Biexact]
-  [hW : W.Good]
+variable [T.BasicLaws] [C.Length] [C.Linear KB] [C.Compatible KB] [C.Biexact] [hW : W.Good]
 include hW
 
 omit [T.BasicLaws] [C.Compatible KB] [C.Biexact] in
@@ -105,16 +106,15 @@ lemma Drum.Valid.pencil (v : d.Valid W.k l.t) (h : l.Valid W s) :
 
 end
 
-def doubled (W : World T C) (c : Carrier C) (u : Ev C.Cut) : Ev C.Cut :=
-  fun t F A => (c.X W t F A).box (c.X W t F A) (u t F A) (u t F A)
+def doubled (W : World T C) (c : Carrier C) (u : Ev C.Cut) : Ev C.Cut := fun t F A =>
+  (c.X W t F A).box (c.X W t F A) (u t F A) (u t F A)
 
 lemma doubled_shift : doubled W (c.shift B) (u.shift B) = (doubled W c u).shift B := by
   unfold doubled; rw [Carrier.X_shift]; rfl
 
 namespace Patch
 
-def dup (P : Patch W) : Patch W :=
-  ⟨P.c ⊞ P.c, doubled W P.c P.lo, doubled W P.c P.hi⟩
+def dup (P : Patch W) : Patch W := ⟨P.c ⊞ P.c, doubled W P.c P.lo, doubled W P.c P.hi⟩
 
 lemma shift_dup : (P.shift B).dup = P.dup.shift B := by
   simp only [dup, shift, Carrier.plus_shift, doubled_shift]
@@ -147,14 +147,13 @@ end Patch
 
 namespace Drum
 
-def α (W : World T C) (d : Drum) (c : Carrier C) : Ev C.Arr :=
-  fun t F A => (d.pencil W ⟨t,F,A⟩).f c
+def α (W : World T C) (d : Drum) (c : Carrier C) : Ev C.Arr := fun t F A =>
+  (d.pencil W ⟨t, F, A⟩).f c
 
-def β (W : World T C) (d : Drum) (c : Carrier C) : Ev C.Arr :=
-  fun t F A => (d.pencil W ⟨t,F,A⟩).g c
+def β (W : World T C) (d : Drum) (c : Carrier C) : Ev C.Arr := fun t F A =>
+  (d.pencil W ⟨t, F, A⟩).g c
 
-def pinhole (d : Drum) (P : Patch W) : Patch W :=
-  P.ker (d.α W P.c) (P.shift d.w).dup
+def pinhole (d : Drum) (P : Patch W) : Patch W := P.ker (d.α W P.c) (P.shift d.w).dup
 
 def center (d : Drum) (P : Patch W) : Patch W :=
   (P.shift d.w).dup.ker (d.β W P.c) ((P.shift d.w).shift d.w)
@@ -246,20 +245,24 @@ end Patch
 
 namespace Patch
 
-/-- A reduction template, universally in future pencil.
+/--
+A reduction template, universally in future pencil.
 
 The donor is a term satisfying condition `R`.
 The error patch is the left kernel of the pencil
 on a *fixed* patch. The tail is the forward translate
-of a *fixed* patch. -/
-def Reduction (s : Finset ℕ) (P : Patch W)
-    [C.Length] (R : Finset ℕ → Carrier C → Ev C.Cut → Prop) : Prop :=
-  ∃ X Y : Patch W, X.Valid s ∧ Y.Valid s ∧
-    ∀ ⦃t⦄, W.Above s t → ∀ ⦃d : Drum⦄, d.Valid W.k t →
-      ∃ a z, R t a z ∧ P.Transfer t (term W a z) (d.pinhole X) (Y.shift d.w)
+of a *fixed* patch.
+-/
+def Reduction (s : Finset ℕ) (P : Patch W) [C.Length] (R : Finset ℕ → Carrier C → Ev C.Cut → Prop)
+    : Prop :=
+  ∃ X Y : Patch W,
+    X.Valid s ∧ Y.Valid s
+      ∧ ∀ ⦃t⦄,
+        W.Above s t
+          → ∀ ⦃d : Drum⦄,
+            d.Valid W.k t → ∃ a z, R t a z ∧ P.Transfer t (term W a z) (d.pinhole X) (Y.shift d.w)
 
-variable [T.BasicLaws] [C.Length] [C.Linear KB] [C.Compatible KB] [C.Biexact]
-  [hW : W.Good]
+variable [T.BasicLaws] [C.Length] [C.Linear KB] [C.Compatible KB] [C.Biexact] [hW : W.Good]
 include hW
 
 lemma reduce_interval (h : P.Valid s) : P.Reduction s (Term W) := by

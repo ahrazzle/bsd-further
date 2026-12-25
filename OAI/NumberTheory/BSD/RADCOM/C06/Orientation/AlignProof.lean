@@ -1,9 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
-public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.SingleClosure
+public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Theory
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Condition
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Ren
+import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.ClosureProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Fresh
+import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Initial
 
 /-!
 # Alignment theorem
@@ -130,8 +134,7 @@ variable [C.Linear KB] [C.Tensor] [C.Length]
 
 /-- Gap for a channel's two standard edges. -/
 def score (A : Pen T C) (r : Channel) :=
-  Ori.gap (edge r.src 0) (edge r.src 1)
-    (A.prod (place A (edge r.src 0) (edge r.src 1))) r.phase
+  Ori.gap (edge r.src 0) (edge r.src 1) (A.prod (place A (edge r.src 0) (edge r.src 1))) r.phase
 
 lemma score_frame [T.Laws] [Pen.Laws] [C.Ab] [C.Compatible KB] [C.Biexact]
     (sq : Frame.Square F P) (r : Channel) :
@@ -158,15 +161,16 @@ lemma anchors_of_lit {A : Color → Pen T C} (h : ∀ c, Single (edge c 0) (A c)
   · rintro rfl
     simpa only [score,src,phase] using lit.pos
 
-variable [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact]
-  [C.ProductLength] [UPTheory] [C.Sat] [SingleClosure]
+variable
+  [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [UPTheory] [C.Sat]
+  [Pen.Laws]
 
 /-- If a lit target is a limit of single-pen gap scores, then aligned anchors exist. -/
 lemma anchors_limit {A : Color → ℕ → Pen T C} (h : ∀ c i, Single (edge c 0) (A c i))
     {b} (lit : Lit b) (lim : ∀ r, Tendsto (fun i => score (A r.src i) r) atTop (𝓝 (b r))) :
     Anchors T C := by
   let U := Ultrafilter.of (atTop (α:=ℕ))
-  choose X single conv using fun c => SingleClosure.realize U (by simp [shape]) (disjoint c) (h c)
+  choose X single conv using fun c => exists_single_limit U (by simp [shape]) (disjoint c) (h c)
   have e (r : Channel) : r.score (X r.src) = b r := by
     refine tendsto_nhds_unique ?_ ((lim r).mono_left (Ultrafilter.of_le _))
     unfold score Ori.gap
@@ -175,7 +179,7 @@ lemma anchors_limit {A : Color → ℕ → Pen T C} (h : ∀ c i, Single (edge c
     exact conv r.src _ (Frame.offset_pd w p)
   exact anchors_of_lit single ((funext e).symm ▸ lit)
 
-variable [C.Ranked] [C.FullScale] [Splitting C] [Frame.Laws T C] [Frame.JoinLaws T C] [Pen.Laws]
+variable [C.Ranked] [C.FullScale] [Splitting C] [Frame.Laws T C] [Frame.JoinLaws T C]
 
 lemma align (D : Disintegration T C) (seed : Seed T C) :
     Anchors T C := by
@@ -197,12 +201,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.Ori
 
 open SF
 
-public theorem alignTheory [Frame.Theory] [Frame.JoinTheory] [JointTheory]
-    [SingleClosure] [Pen.Laws] : AlignTheory where
-  anchors := fun T => fun C => fun seed => by
-    have := Frame.Theory.build T C
-    have := Frame.JoinTheory.build T C
-    obtain ⟨D⟩ := JointTheory.exists_disintegration T C
-    exact align D seed
+/-- Alignment theorem. -/
+public theorem anchors_of_seed
+    [Sheet.UPTheory] [JointTheory] [Pen.Laws]
+    (T : Tower) [T.Laws]
+    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
+    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat] [Splitting C]
+    (seed : SF.Seed T C) : Anchors T C := by
+  have := Frame.laws T C
+  have := Frame.joinLaws T C
+  obtain ⟨D⟩ := JointTheory.exists_disintegration T C
+  exact align D seed
 
 end OAI.NumberTheory.BSD.RADCOM.Ori

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Hinge.Wind
 
@@ -23,9 +24,9 @@ variable {p : Pile t r a} (h : Hinge p)
 lemma ready : h.τ.Ready (tap h.gas (-1)) (tap h.pair.sig) := h.center_good
 
 /-- Peel at center, freezing fuel at -1. -/
-abbrev openFrame : t.Frame r := ⟨_,_,h.ready.after⟩
+abbrev openFrame : t.Frame r := ⟨_, _, h.ready.after⟩
 
-abbrev jewel : h.openFrame.Track (a.prod a) := ⟨_,h.pair.tune,.refl⟩
+abbrev jewel : h.openFrame.Track (a.prod a) := ⟨_, h.pair.tune, .refl⟩
 
 /-- Center charge minus baseline (negative fuel rate). -/
 def credit := h.τ.charge (tap h.gas (-1)) (tap h.pair.sig) + h.fuel

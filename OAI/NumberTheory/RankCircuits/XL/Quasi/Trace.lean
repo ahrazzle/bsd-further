@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Affine
@@ -12,11 +13,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
-
 
 lemma primitive_root {n : ℕ} (hn : n ≠ 0) : IsPrimitiveRoot (root n) n :=
   Complex.isPrimitiveRoot_exp _ hn

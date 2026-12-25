@@ -1,6 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Desk
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Pairs
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Descent
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Splitting
 import OAI.NumberTheory.BSD.RADCOM.Mix.Variation
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -125,7 +129,6 @@ lemma of_regular (ok : b.OK A) (hc : W.Regular (M.obj b A) U)
 
 end Ticket
 
-
 lemma rational_site {E : Curve} {x : Coord → Option KB}
     (hx : ∀ d, RationalLabel (x d)) :
     ∃ P : E.Point ℚ, Site x (E.map (algebraMap ℚ KB) P) := by
@@ -163,80 +166,55 @@ lemma axis {R : ℝ} {p : Post a} {c : ℚ} (h : M.SupportedAt p R c) :
 
 end
 
-/-- Simultaneous support on all axes, retaining fixed rational
-sites. -/
-structure Track (M : Mix T W a) where
-  R : ℝ
-  pos : 0 < R
-  c : Fin a → ℚ
-  big (i) : 200 * (a : ℝ) * R ≤ (c i : ℝ)^2
-  x : Fin a → Coord → Option KB
-  P : Fin a → T.E.Point ℚ
-  site (i) : Site (x i) (T.E.map (algebraMap ℚ KB) (P i))
-  available : ∀ᶠ N : ℕ in atTop, ∃ m : Fin a → ℕ, (∀ i, N ≤ m i) ∧ (∀ i, m i ≤ 2*N) ∧
-    ∃ t : Ticket M (fr a) (Q m c) (∑ i, R * m i),
-      ∀ p, t.Support (dec z p) (sh T.E z x p)
-
-lemma track [W.Here] [M.Laws] [M.Action] (h : M.Supported) : Nonempty (Track M) := by
-  obtain ⟨R,hR,hc⟩ := h 1
-  choose c hc ha using hc
-  choose x P hP he using fun i => axis (ha i)
-  refine ⟨⟨R, one_pos.trans_le hR, c, hc, x, P, hP, ?_⟩⟩
-  filter_upwards [eventually_all.mpr he] with N hN
-  choose m hl hu ht using hN
-  choose t ht using ht
-  obtain ⟨t', ht'⟩ := Ticket.many (fun _ _ h => apart h) t Finset.univ
-  exact ⟨m,hl,hu,t',fun p => ht' p.1 (Finset.mem_univ _) _ _ (ht p.1 p.2)⟩
-
 end
 
-namespace Track
-
-variable (r : Track M)
-
-lemma enough (ha : 0 < a) (C : ℝ) :
+private lemma enough {R : ℝ} (hR : 0 < R) (ha : 0 < a) (C : ℝ) :
     ∀ᶠ N : ℕ in atTop, ∀ m : Fin a → ℕ, (∀ i, m i ≤ 2*N) →
-      (∑ i, r.R * m i) + C < 10*(a:ℝ)*r.R*N := by
-  have : 0 < 8*(a:ℝ)*r.R := mul_pos (by positivity) r.pos
+      (∑ i, R * m i) + C < 10*(a:ℝ)*R*N := by
+  have : 0 < 8*(a:ℝ)*R := mul_pos (by positivity) hR
   filter_upwards [tendsto_natCast_atTop_atTop.eventually
-    (eventually_gt_atTop (C / (8*a*r.R)))] with N h m hm
+    (eventually_gt_atTop (C / (8*a*R)))] with N h m hm
   have lower := (div_lt_iff₀ this).mp h
-  have upper : (∑ i, r.R * m i) ≤ ∑ _i : Fin a, r.R * (2*N) :=
+  have upper : (∑ i, R * m i) ≤ ∑ _i : Fin a, R * (2*N) :=
     Finset.sum_le_sum fun i _ =>
-      mul_le_mul_of_nonneg_left (by exact_mod_cast hm i) r.pos.le
+      mul_le_mul_of_nonneg_left (by exact_mod_cast hm i) hR.le
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at upper
   linarith only [lower, upper]
 
-variable [Splitting] [Descent]
-variable [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
-variable [M.Core] [M.Energy] [M.Transfer]
-
-lemma independent (ha : 0 < a) (v : Fin a → ℤ) (hv : ∑ i, v i • r.P i = 0) : v = 0 := by
-  obtain ⟨C,hC⟩ := Splitting.split T ha
+/-- One positive rate suffices. Once a relation has been scaled far enough,
+combine the tickets at that scale and compare the descent and gain bounds. -/
+public theorem independence
+    [BackAPI] [Arithmetic] [Tower.BaseMultAPI]
+    {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
+    (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
+    (ha : 0 < a) (h : M.Supported) :
+    ∃ P : Fin a → T.E.Point ℚ, ∀ v : Fin a → ℤ, ∑ i, v i • P i = 0 → v = 0 := by
+  obtain ⟨R, hR, hc⟩ := h
+  choose c big supported using hc
+  choose x P site axes using fun i => axis (supported i)
+  refine ⟨P, ?_⟩
+  intro v hv
   by_contra hn
-  obtain ⟨w,hw,h10,he,m,hl,hu,t,ht⟩ := fresh ha hn hv <|
-    (eventually_gt_atTop 10).and ((r.enough ha C).and r.available)
+  obtain ⟨C, hC⟩ := splitting T ha
+  obtain ⟨w, hw, h10, he, available⟩ := fresh ha hn hv <|
+    (eventually_gt_atTop 10).and ((enough hR ha C).and (eventually_all.mpr axes))
+  choose m hl hu tickets using available
+  choose u hu' using tickets
+  obtain ⟨t, ht⟩ := Ticket.many (fun _ _ h => apart h) u Finset.univ
+  have support : ∀ p, t.Support (dec z p) (sh T.E z x p) :=
+    fun p => ht p.1 (Finset.mem_univ _) _ _ (hu' p.1 p.2)
 
   have hm i := h10.trans_le (hl i)
   have hm0 : ∀ i, 0 < m i := fun i => Nat.zero_lt_of_lt (hm i)
   let toKB := T.E.map (algebraMap ℚ KB)
-  have hz : ∑ i, w i • toKB (r.P i) = 0 := by
+  have hz : ∑ i, w i • toKB (P i) = 0 := by
     simpa only [map_sum, map_zsmul, map_zero] using congrArg toKB hw
-  have hs : Nonempty (Pair T ((Q m r.c).onSet (fr a).mark)
-      (S w) (dec z) (sh T.E z r.x) C) := by
+  have hs : Nonempty (Pair T ((Q m c).onSet (fr a).mark)
+      (S w) (dec z) (sh T.E z x) C) := by
     rw [mark_Q hm0]
-    exact hC w m r.x _ hm r.site hz
-  have ceiling := Descent.bound t hs.some (step_S w) (width_S w) (fits_four hm0 hl) ht
-  obtain ⟨G,hG,gq,pay⟩ := gain hl r.R r.big
+    exact hC w m x _ hm site hz
+  have ceiling := descent t hs.some (step_S w) (width_S w) (fits_four hm0 hl) support
+  obtain ⟨G,hG,gq,pay⟩ := gain hl R big
   exact (he m hu).not_ge (pay.trans (((ok_gain hm0).le_energy hG gq).trans ceiling))
-
-end Track
-
-public theorem independence [BackAPI] [Arithmetic] [Splitting] [Descent] :
-    Mix.Independence where
-  independent M := by
-    intros _ _ _ ha h
-    obtain ⟨r⟩ := track h
-    exact ⟨r.P, r.independent ha⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint

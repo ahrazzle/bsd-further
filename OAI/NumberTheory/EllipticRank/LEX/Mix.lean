@@ -1,13 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Convex.Continuous
 public import OAI.NumberTheory.EllipticRank.LEX.Stamp
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Current
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 
 /-!
 # Stitching raw prices
 
-Extends Kit convexity from OAI.NumberTheory.RankCircuits (same proofs with all depths varying).
+Extends XKit convexity from OAI.NumberTheory.RankCircuits (same proofs with all depths varying).
 -/
 
 @[expose] public section
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.RankCircuits
 
 namespace Flow.Test
 
-variable {P : Ports} {Ω : Type} {s : ℝ} {X Y T : Test P Ω}
+variable {P : Ports} {Ω : Type*} {s : ℝ} {X Y T : Test P Ω}
 
 /-- Mix the depths. -/
 inductive Mix (s : ℝ) : Test P Ω → Test P Ω → Test P Ω → Prop
@@ -43,7 +44,7 @@ lemma mix_dil (T : Test P Ω) (s a b) :
     simpa [Read.retime, add_mul, mul_assoc] using
       Mix.read (s := s) r.band r.fn (a*r.depth) (b*r.depth)
 
-lemma Mix.tape (m : Mix s X Y T) :
+lemma Mix.tape {Ω : Type} {X Y T : Test P Ω} (m : Mix s X Y T) :
     DeskTheory.Proof.Tape.Mix s (DeskTheory.Proof.tape X)
       (DeskTheory.Proof.tape Y) (DeskTheory.Proof.tape T) := by
   induction m with
@@ -54,35 +55,35 @@ end Flow.Test
 
 namespace DeskTheory.Proof
 
-open Config Clock Filter
+open XCfg Clock Filter
 open scoped Topology NumberField
 open Flow (Test Ctx Ports)
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω α : Type}
 
-namespace Lab
+namespace XLab
 
 variable {P : Ports} {v : Flavor K} {s : ℝ} {X Y T : Test P α}
 
 omit [NumberField K] in
 lemma manifest_mix (m : Test.Mix s X Y T) :
-    Mix s (manifest S K X) (manifest S K Y) (manifest S K T) := by
+    Mix s (manifestX S K X) (manifestX S K Y) (manifestX S K T) := by
   induction m with
-  | shift => simp only [manifest_shift]; exact mix_shift_same ..
+  | shift => simp only [manifest_shiftX]; exact mix_shift_sameX ..
   | add _ _ i j => simpa using i.add j
 
-variable [Finite Ω] [Nonempty Ω] (L : Lab C v P)
+variable [Finite Ω] [Nonempty Ω] (L : XLab C v P)
 
-lemma meter_mix {x y z : Config S K Ω} {h p}
-    (hx : Plug h x p) (hy : Plug h y p) (hz : Plug h z p)
+lemma meter_mix {x y z : XCfg S K Ω} {h p}
+    (hx : XPlug h x p) (hy : XPlug h y p) (hz : XPlug h z p)
     (hs : s ∈ Set.Icc 0 1) (m : Mix s x y z) (mt : Test.Mix s X Y T) :
     L.meter h z p T ≤ (1-s)*L.meter h x p X + s*L.meter h y p Y :=
-  L.convex ((hx.stage _).legit _) ((hy.stage _).legit _) ((hz.stage _).legit _) hs
+  L.convex ((hx.stageX _).legit _) ((hy.stageX _).legit _) ((hz.stageX _).legit _) hs
     (m.add ((manifest_mix mt).pull p)) (mt.tape.pull p)
 
-lemma mount_mix {x y z : Reel C Ω α} (hx : x.Roll) (hy : y.Roll) (hz : z.Roll)
-    (hs : s ∈ Set.Icc 0 1) (w : Reel.Blend s x y z) (mt : Test.Mix s X Y T) (h : ℝ) :
+lemma mount_mix {x y z : XReel C Ω α} (hx : x.Roll) (hy : y.Roll) (hz : z.Roll)
+    (hs : s ∈ Set.Icc 0 1) (w : XReel.Blend s x y z) (mt : Test.Mix s X Y T) (h : ℝ) :
     L.mount z h T ≤ (1-s)*L.mount x h X + s*L.mount y h Y := by
   apply le_of_tendsto_of_tendsto (L.tendsto_mount hz h _)
     (((L.tendsto_mount hx h _).const_mul _).add ((L.tendsto_mount hy h _).const_mul _))
@@ -93,8 +94,8 @@ lemma mount_mix {x y z : Reel C Ω α} (hx : x.Roll) (hy : y.Roll) (hz : z.Roll)
     (mount_plug (hx.valid hd) h _) (mount_plug (hy.valid hd) h _) (mount_plug (hz.valid hd) h _)
     hs ((w.mix hd).add (.refl _)) mt) le_rfl
 
-lemma pay_mix {x y z : Reel C Ω α} (hx : x.Run) (hy : y.Run) (hz : z.Run)
-    (hs : s ∈ Set.Icc 0 1) (w : Reel.Blend s x y z)
+lemma pay_mix {x y z : XReel C Ω α} (hx : x.Run) (hy : y.Run) (hz : z.Run)
+    (hs : s ∈ Set.Icc 0 1) (w : XReel.Blend s x y z)
     (p : x.price v 0 = z.price v 0) (q : y.price v 0 = z.price v 0)
     (mt : Test.Mix s X Y T) :
     L.pay z T ≤ (1-s)*L.pay x X + s*L.pay y Y := by
@@ -103,18 +104,18 @@ lemma pay_mix {x y z : Reel C Ω α} (hx : x.Run) (hy : y.Run) (hz : z.Run)
     ← add_sub_add_comm, ← add_mul, sub_add_cancel, one_mul]
   exact sub_le_sub (L.mount_mix hx.toRoll hy.toRoll hz.toRoll hs w mt h) le_rfl
 
-end Lab
+end XLab
 
-namespace Kit
-variable {k : Kit C} (c : Ctx k.flow) (v : Option (FinPlace K))
+namespace XKit
+variable {k : XKit C} (c : Ctx k.flow) (v : Option (FinPlace K))
   {X Y T : Test (ports S v) c.Ω}
 
 lemma Q_mix {s : ℝ} (hs : s ∈ Set.Icc 0 1) (m : Test.Mix s X Y T) (a b) :
     c.Q v ((1-s) • a + s • b) T ≤ (1-s)*c.Q v a X + s*c.Q v b Y := by
   rw [Q_eq, Q_eq, Q_eq]
   exact (k.lab v).pay_mix (rig_run c a) (rig_run c b) (rig_run c _) hs
-    (Reel.Blend.rename
-      (Reel.Blend.pi fun i => (Reel.Blend.refl _ s).placeAt (a i) (b i)) _ _)
+    (XReel.Blend.rename
+      (XReel.Blend.pi fun i => (XReel.Blend.refl _ s).placeAt (a i) (b i)) _ _)
     (by rw [rig_base,rig_base]) (by rw [rig_base,rig_base]) m
 
 lemma continuous_dil (T : Test (ports S v) c.Ω) (b) :
@@ -185,6 +186,6 @@ lemma Q_stitch {Y : Exact c.Ω} (h : X.Stitch Y T) (a b) :
       (mul_le_mul_of_nonneg_left (mono c v _ (x.trans Test.fst_le)) hp.le)
       (mul_le_mul_of_nonneg_left (mono c v _ (y.trans Test.fst_le)) (inv_nonneg.mpr hw.le))))
 
-end Kit
+end XKit
 end DeskTheory.Proof
 end OAI.NumberTheory.RankCircuits

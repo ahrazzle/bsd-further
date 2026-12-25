@@ -1,7 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Pad
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Specialize
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Refine
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Visible
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 import OAI.NumberTheory.BSD.RADCOM.C12.Retract.Pack
 import OAI.NumberTheory.BSD.RADCOM.C12.Line.Label
@@ -33,7 +37,7 @@ private lemma spectator [W.Scaled] (F : W.Strong V) (L : Joint U V D)
   exact ⟨⟨b, fun _ => A, .of_ae (.of_forall fun _ => ⟨ha, F.eta_ob A⟩)⟩, ⟨.of_forall fun _ => rfl⟩,
     tendsto_nhds_unique b.r (tendsto_const_nhds.congr fun _ => ((F.r A).trans h).symm)⟩
 
-variable [FreeUl U] [BareTheory.{1}] [D.C.Linear KB]
+variable [FreeUl U] [D.C.Linear KB]
   {l : c.FineLabel} {d : c.Condition}
   (hc : c.Good s) (hp : p.Valid R) (hl : c.FineAction l) (hw : FineWitness p l)
   (hd : d.Good l)
@@ -43,7 +47,7 @@ include hc hp hw hd
 open Arr Ob LineAction
 
 include hl in
-lemma hor_incl [ChartTheory] (Q : Pack F L) (q) (m : AG.Line c.X) :
+lemma hor_incl (Q : Pack F L) (q) (m : AG.Line c.X) :
     ∃ P : Pack F L,
       P.tgt = (d.unary (.hor q) J).obj m * (p.P*Q).tgt ∧
       P.Tight (p.H q m * (p.P*Q)) (c.B.incl (l.cut J) * (p.P*Q).base.id) ∧
@@ -99,7 +103,6 @@ lemma vert_block (q) :
   rw [eq]
   exact hg.comp tight.graph
 
-variable [ChartTheory]
 include hl
 
 lemma padded_visible {Q : Pack F L} (hn : Q.NL) (ψ : ℍˣ → ℍˣ) :
@@ -146,7 +149,7 @@ lemma padded_visible {Q : Pack F L} (hn : Q.NL) (ψ : ℍˣ → ℍˣ) :
     rw [amp_map, D.η.arr_mul, D.η.arr_idT, e z]
     all_goals exact D.η.dom_all _
 
-lemma pad [W.Scaled] (g : Gauges c.S (ZSeq G ι)) : CanPad d g (Visible R) := by
+public lemma pad [W.Scaled] (g : Gauges c.S (ZSeq G ι)) : CanPad d g (Visible R) := by
   intro J hJ
   have hr : 0 < D.r p.P.tgt := by
     change 0 < (D.η.ob p.P.tgt).rk
@@ -157,11 +160,5 @@ lemma pad [W.Scaled] (g : Gauges c.S (ZSeq G ι)) : CanPad d g (Visible R) := by
   rw [Pack.tgt_mul, D.r_mul, ← mul_assoc, e, mul_inv_cancel₀ (mul_pos hJ.pos hr).ne']
 
 end
-
-public theorem padding [BareTheory.{1}] [ChartTheory] : PadThm where
-  pad := by
-    intros
-    rename_i hc hp hl hw hd _
-    exact pad hc hp hl hw hd _
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

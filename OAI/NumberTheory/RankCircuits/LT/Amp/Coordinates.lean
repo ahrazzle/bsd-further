@@ -29,7 +29,7 @@ lemma det_invdet (x : GL2 R) : (x.a * x.d - x.b * x.c) * invdet x = 1 :=
     invdet (GL2.map f x) = f (invdet x) := by
   simp [invdet, ← map_inv]
 
-def coords (x : GL2 R) := (x.a,x.b,x.c,x.d,invdet x)
+def coords (x : GL2 R) := (x.a, x.b, x.c, x.d, invdet x)
 
 lemma exists_coords (a b c d i : R) (h : (a*d-b*c)*i = 1) :
     ∃ x, coords x = (a,b,c,d,i) := by

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Bridge
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
 public import Mathlib.RingTheory.Polynomial.Basic
 
 /-! # Adjoining one element -/
@@ -35,6 +35,9 @@ lemma adj_induction {p : F → Prop} (zero : p 0)
   rintro a _ h ⟨n,rfl⟩
   exact base a h n
 
+lemma adj_eq_mul (M : Span F) (x : F) : adj M x = M * adj 1 x := by
+  simp [adj]
+
 lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
   let H := hull (Set.range fun k : ℕ => x ^ k)
   have b : Box H := by
@@ -48,6 +51,9 @@ lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
 lemma Over.adj (h : Over R M) (x : F) : Over (adj R x) (adj M x) := by
   rw [Over, adj_mul]
   exact adj_mono h _
+
+lemma Pocket.adj (h : Pocket R M) (x : F) : Pocket (adj R x) (adj M x) :=
+  ⟨h.over.adj _, adj_mono h.le _⟩
 
 lemma Box.box_adj (r : Box R) (x : F) : Box (adj R x) :=
   ⟨r.one.trans (le_adj _ _), r.over.adj _⟩

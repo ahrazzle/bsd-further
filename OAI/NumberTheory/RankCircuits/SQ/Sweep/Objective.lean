@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -56,7 +54,7 @@ theorem core_diff {P Q : k.space.Flag} (p : P.box q.A) (r : Q.box q.A) :
 
 namespace Run
 
-variable [Soundness] {q} (u : q.Run)
+variable {q} (u : q.Run)
 
 theorem breakdown (P) :
     u.cost P = q.core P + ∑ i, u.component i P := by
@@ -91,7 +89,7 @@ theorem optimal (p : u.Paid)
       ≤ₐ[k.g.v] q.objective u.x.T P W := by
   xrtrop -triggers only [u.cost_le comp.box comp.fixed x lo hi,u.represents p self comp]
 
-theorem team [Tight] (p : u.Paid) (d : I → q.game.D) :
+theorem team (p : u.Paid) (d : I → q.game.D) :
     q.Team u.Z (fun i => u.answer i (d i)) where
   box := q.tape.box u.grid
   fixed := (u.clean p).fixed

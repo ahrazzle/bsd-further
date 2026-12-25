@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,14 +10,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
-open Tally
-set_option synthInstance.maxSize 4096
 
 
 namespace HX.Obj.Flag
 
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y : V.Flag}
-open Square
 
 lemma Fits.fine_leak (x : X.Fits g) (y : Y.Fits g) (hg : g ≤ G)
     (f : V ⟶ₕ V) (h : ∀ t, f.image (X.cut t) ⊆ₐ[g] Y.cut t) :
@@ -38,8 +36,6 @@ open VF Square Igneous Freeze ScaleSeq Pas Assembly
 open scoped Square.CastFees
 
 variable {z : Archive} {s : Slot}
-
-variable [PlaceAPI]
 
 
 namespace Ink

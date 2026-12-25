@@ -36,8 +36,7 @@ end Params
 namespace Frame
 variable (f : Frame D) {Y : s.N.Ob}
 
-def site (t : ℝ) : HMat f.I :=
-  f.X + t • f.B.cov
+def site (t : ℝ) : HMat f.I := f.X + t • f.B.cov
 
 variable [s.Law]
 
@@ -61,8 +60,6 @@ lemma leak_at {p : Params D} (r : Rotor s f p.z)
 
   exact Leak.bound t α hg V r.ext.free U r.plane.legal hle
     (by rw [eq,r.ext.X_eq]; exact hr) (by rw [eq,r.ext.X_eq]; exact hv)
-
-variable [s.RotorLaw]
 
 lemma drop_test (V : Term s f.P Y) {P R : Pins f.I} (t : PinSplit P R f.P) (α : R.J ↪ ℕ)
     {g : s.N.Arr} (hg : g.src = s.plate R (pinTint α))

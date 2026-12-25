@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Geode
@@ -71,7 +72,7 @@ variable {a b : h.R} {c d : g.R}
 theorem tracks_add (x : Tracks a c) (y : Tracks b d) : Tracks (a+b) (c+d) := by rtrop
 theorem tracks_sub (x : Tracks a c) (y : Tracks b d) : Tracks (a-b) (c-d) := by rtrop
 theorem tracks_mul (x : Tracks a c) (y : Tracks b d) : Tracks (a*b) (c*d) := by
-  rtrop +ring [(a.val-c.val)*b.val, c.val*(b.val-d.val)]
+  rtrop [(a.val-c.val)*b.val, c.val*(b.val-d.val)]
 theorem tracks_sq (x : Tracks a c) : Tracks (a^2) (c^2) := by simpa [sq] using tracks_mul x x
 
 private theorem tracks_back (x : Tracks a c) (y : Tracks b d)

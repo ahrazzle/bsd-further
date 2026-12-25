@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Ghz
@@ -8,6 +9,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 namespace OAI.NumberTheory.HeckeWeil.Prism
 
+open SaleProof
 open T Filter Topology
 open OAI.NumberTheory.ExtendedRiemannHypothesis (soft expBot scaleBot)
 open scoped ENNReal
@@ -48,8 +50,7 @@ lemma mass_soft [Fintype I] (h : 0 < w) (x : I → WithBot ℝ) :
   rw [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft h.ne', ENNReal.ofReal_sum_of_nonneg (fun _ _ => OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg _)]
 
 /-- Supported on given sites. -/
-def Feature.Local {A S : Type} (F : Feature S A) (u : Finset S) :=
-  F.v.supp ⊆ (u : Set S)
+def Feature.Local {A S : Type} (F : Feature S A) (u : Finset S) := F.v.supp ⊆ (u : Set S)
 
 lemma Feature.local_iff {A S : Type} (F : Feature S A) (u : Finset S) :
     F.Local u ↔ ∀ a ∉ u, ∀ x y, F.v.rel a x y :=
@@ -57,11 +58,10 @@ lemma Feature.local_iff {A S : Type} (F : Feature S A) (u : Finset S) :
     rintro h a ⟨x, y, n⟩
     exact by_contra fun k => n (h a k x y)⟩
 
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T]
+variable {K : Type} [Field K] {T : Tariff K}
 
 section
 
-variable [Price.ScoreRules]
 variable (P : Price Site T)
 
 lemma tendsto_sale (F : Feat K) :
@@ -69,7 +69,7 @@ lemma tendsto_sale (F : Feat K) :
   tendsto_atTop_iSup fun s t h => costEmb_mono
     (SaleProof.score_mounted P ((mount_fin F s).factor t fun x => h x.2))
 
-lemma mass_direct [Fintype I] {F : Feat K} {u : Finset Site}
+lemma mass_direct [Quiet T] [Fintype I] {F : Feat K} {u : Finset Site}
     (hu : u.Nonempty) (loc : F.Local u) (pos : 0 < width u)
     (f : I → F.X → K)
     (sep : ∀ a ∈ u, ∀ i j x y, F.v.rel a x y → f i x ≠ 0 → f j y ≠ 0 → i = j) :
@@ -84,7 +84,6 @@ lemma mass_direct [Fintype I] {F : Feat K} {u : Finset Site}
   dsimp only
   rw [← mass_soft pos]
   congr 2
-  have := Quiet.full T
   let g (i : I) (x : (F.fin t).X) := f i x
   have e := P.score_direct (F.fin t).sep (F.fin t).hs hu
     (fun _ ⟨_, _, n⟩ => loc ⟨_, _, n⟩) g
@@ -95,7 +94,7 @@ lemma mass_direct [Fintype I] {F : Feat K} {u : Finset Site}
         rw [Finset.sum_apply, Finset.sum_apply]] at e
   exact e
 
-lemma mass_sectors [SaleAPI] [Fintype I] {F : Feat K} {u : Finset Site}
+lemma mass_sectors [Quiet T] [Fintype I] {F : Feat K} {u : Finset Site}
     (hu : u.Nonempty) (loc : F.Local u) (pos : 0 < width u)
     (k : F.X → I) (has : ∀ a ∈ u, F.v.Has a k) :
     mass (width u) (sale P F) =
@@ -108,7 +107,7 @@ lemma mass_sectors [SaleAPI] [Fintype I] {F : Feat K} {u : Finset Site}
     exact (key hi).symm.trans ((has a ha e).trans (key hj)))
   rw [show ∑ i, f i = F.val by ext; simp [f]] at h
   refine h.trans (Finset.sum_congr rfl fun i _ => congrArg _ ?_)
-  refine sale_match Subtype.val id
+  refine sale_match P Subtype.val id
     ⟨fun _ _ _ => Iff.rfl, ?_, fun x _ => ⟨x, rfl⟩, fun x => ite_eq_left x.2, fun _ _ => rfl⟩
   intro x (hx : f i x ≠ 0)
   exact ⟨⟨x, key hx⟩, rfl⟩
@@ -116,13 +115,7 @@ lemma mass_sectors [SaleAPI] [Fintype I] {F : Feat K} {u : Finset Site}
 end
 
 variable (P : Price Site T)
-variable [SaleAPI] {u : Finset Site} (hu : u.Nonempty)
-
-lemma sale_congr {F G : Feat K} (f : F.X → G.X) (surj : Function.Surjective f)
-    (rel : ∀ a i j, F.v.rel a i j ↔ G.v.rel a (f i) (f j))
-    (s : ∀ i, F.s i = G.s (f i)) (val : ∀ i, F.val i = G.val (f i)) :
-    sale P F = sale P G :=
-  sale_match id f ⟨rel, fun x _ => ⟨x, rfl⟩, fun x _ => surj x, val, fun i _ => s i⟩
+variable {u : Finset Site} (hu : u.Nonempty)
 
 lemma sale_ghz_prod {J : Type} (s : I → ℝ) (t : J → ℝ) :
     sale P (ghz K hu (fun p : I × J => s p.1 + t p.2)) =
@@ -141,15 +134,15 @@ lemma sale_ghz_pi [Fintype I] {J : I → Type} (s : ∀ i, J i → ℝ) :
     (fun _ _ _ => ⟨fun h i e => congrFun (h e) i, fun h e => funext fun i => h i e⟩)
     (fun _ => rfl) (fun _ => (Finset.prod_const_one).symm)
 
-lemma sale_stamp {F G : Feat K} (send : F.X ≃ G.X) (msg : F.X → I) (s : I → ℝ)
+lemma sale_stamp [Quiet T] {F G : Feat K} (send : F.X ≃ G.X) (msg : F.X → I) (s : I → ℝ)
     (cert : ∀ x j, (∀ a ∈ u, ∃ y, F.v.rel a x y ∧ msg y = j) → msg x = j)
     (route : ∀ ⦃a x y⦄, F.v.rel a x y → (a ∈ u → msg x = msg y) →
       G.v.rel a (send x) (send y))
     (val : ∀ x, F.val x = G.val (send x))
     (score : ∀ x, G.s (send x) ≤ F.s x + s (msg x)) :
     sale P G ≤ sale P F + sale P (ghz K hu s) := by
-  rw [← sale_mul, ← Bell.scalar_le]
-  refine Bell.select (fun z => (send.symm z, msg (send.symm z))) ?_ ?_ ?_ ?_
+  rw [← sale_mul]
+  refine sale_select P (fun z => (send.symm z, msg (send.symm z))) ?_ ?_ ?_ ?_
   · intro a z w h
     simpa using route h.1 h.2
   · rintro ⟨x, j⟩ _ h

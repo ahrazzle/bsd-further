@@ -89,14 +89,14 @@ end
 
 /-! ### Finite test for minimality -/
 
-/-- Placement already large enough to certify the needed lower bound,
-using a finite test list. -/
-def Certified (H : Price K E) (v : S → E) (T : Obj K S)
-    (L : Finset (Obj K S)) (η : ℝ) : Prop :=
+/--
+Placement already large enough to certify the needed lower bound,
+using a finite test list.
+-/
+def Certified (H : Price K E) (v : S → E) (T : Obj K S) (L : Finset (Obj K S)) (η : ℝ) : Prop :=
   ∀ q : Price K S,
-    (∀ i j, |q.d i j - dist (v i) (v j)| ≤ η) →
-    (∀ x ∈ L, q x ≤ H.pull v x + η) →
-    H.pull v T - 1 / 8 ≤ q T
+    (∀ i j, |q.d i j - dist (v i) (v j)| ≤ η) → (∀ x ∈ L, q x ≤ H.pull v x + η)
+      → H.pull v T - 1 / 8 ≤ q T
 
 private lemma compactness [Geometry K] {H : Price K E} (h : Base H)
     (tgt : Obj K E) :

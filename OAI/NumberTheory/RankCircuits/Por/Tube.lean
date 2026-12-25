@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -14,9 +15,8 @@ open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 abbrev Grove.full (r : Grove) (z : Station) (a) := z.Y a r.p .canon
@@ -59,7 +59,6 @@ lemma bar_block (ha : r.Tag ε i a) (H : Size h ε) :
     exact (z.main.free_Y (S.live ha) S.has z.main.valid_canon).bar (S.pos H).le (S.below H)⟩
 
 
-omit [PlaceAPI] in
 lemma closed_rollIm {X : z.main.H.Obj} {p} (D : Deck z p X) (u) : D.Closed (X.rollIm u) := by
   intro _ _
   rw [Hom.image_rollIm]

@@ -125,9 +125,6 @@ theorem of_epi (a : v.Killed h A) (hf : f :ₒ A ⟶ B) (e : f.Epi) : v.Killed h
 @[wt] theorem quot (a : v.Killed h A) (U) : v.Killed h (A.quot U) :=
   a.of_epi (proj_on ..) (epi_proj ..)
 
-@[wt] theorem tag (a : v.Killed h A) (r) : v.Killed h (A.tag r) :=
-  a.of_epi (enter_on ..) (epi_enter ..)
-
 @[wt] theorem mul_right (a : v.Killed h A) (B) : v.Killed h (A * B) := by
   refine ⟨a.nonneg, ?_⟩
   rw [power_mul, a.power, bot_mul_cut]
@@ -135,10 +132,6 @@ theorem of_epi (a : v.Killed h A) (hf : f :ₒ A ⟶ B) (e : f.Epi) : v.Killed h
 @[wt] theorem mul_left (a : v.Killed h A) (B) : v.Killed h (B * A) := by
   refine ⟨a.nonneg, ?_⟩
   rw [mul_power, a.power, mul_bot_cut]
-
-@[wt] theorem shift (a : v.Killed h A) (w : W.Place) (t) :
-    v.Killed h (w.shift t A) :=
-  a.mul_left _
 
 end Killed
 
@@ -179,9 +172,6 @@ theorem of_epi (a : v.Local A) (hf : f :ₒ A ⟶ B) (e : f.Epi) :
 
 @[wt] theorem quot (a : v.Local A) (U) : v.Local (A.quot U) :=
   a.of_epi (proj_on ..) (epi_proj ..)
-
-@[wt] theorem tag (a : v.Local A) (r) : v.Local (A.tag r) :=
-  a.of_epi (enter_on ..) (epi_enter ..)
 
 @[wt] theorem mul_right (a : v.Local A) (B) : v.Local (A * B) :=
   a.elim fun _ h => (h.mul_right B).isLocal

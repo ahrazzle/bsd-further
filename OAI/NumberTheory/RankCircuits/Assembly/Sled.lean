@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,9 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 open ScaleSeq St SQ
 
@@ -56,7 +55,6 @@ lemma Flight.sled (f : F.Flight ε) :
 
 
 include p in
-omit [PlaceAPI] in
 lemma section_seg (A B : (V).Flag) (a : A.box (cap)) (b : B.box (cap))
     (t : z.main.G.R) (lo : 0 ≤ t) (hi : t ≤ 1) :
     H (A.seg B t.val) ≤ₐ[(e)⁻¹] (1-t)*H A + t*H B := by

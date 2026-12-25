@@ -207,18 +207,12 @@ theorem Adequate.transport (h : f.Adequate X U V δ)
 
 variable [C.Tensor] [C.Rectangle] [C.ProductLength]
 
-private theorem min_scaled (a b c : ℝ) (hc : 0 ≤ c) :
-    min (a*c) (b*c) = min a b * c := by
-  rcases le_total a b with h|h
-  · rw [min_eq_left h, min_eq_left (mul_le_mul_of_nonneg_right h hc)]
-  · rw [min_eq_right h, min_eq_right (mul_le_mul_of_nonneg_right h hc)]
-
 theorem Adequate.mul (h : f.Adequate X U V δ)
     (hf : f :ₒ X ⟶ X) (hu : U ≤ X.full) (hv : V ≤ X.full) (Y : C.Ob) :
     (f * Y.id).Adequate (X * Y) (U * Y.full) (V * Y.full) δ := by
   unfold Adequate
   rwₒ [Cut.len_mul hu le_rfl, Cut.len_mul hv le_rfl, len_full, rk_mul,
-    gain_mul, ← sub_mul, min_scaled _ _ _ Y.rk_nonneg, ← sub_mul, ← mul_assoc]
+    gain_mul, ← sub_mul, ← min_mul_of_nonneg _ _ Y.rk_nonneg, ← sub_mul, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right h Y.rk_nonneg
 
 private theorem boost_bound {n : ℕ} {d s t r : ℝ}
@@ -258,7 +252,7 @@ theorem Adequate.step [C.PureRects] {n : ℕ}
     Cut.len_mul hu le_rfl, Cut.len_mul hv le_rfl,
     len_full, len_full, rk_mul, rk_mul, rk_plus, rk_one, one_add_one_eq_two,
     mul_assoc (len U), mul_assoc (len V), mul_assoc X.rk, ← sub_mul,
-    min_scaled _ _ _ (by positivity)]
+    ← min_mul_of_nonneg _ _ (by positivity)]
   linarith only [k]
 
 end Arr

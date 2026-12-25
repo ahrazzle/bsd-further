@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Faithful
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Faithful
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -26,11 +26,11 @@ variable {e : Matrix Unit m (T.prod Y).Fn} {f : Matrix Unit n (T.prod Y).Fn}
 namespace Line
 
 /-- Compose a natural transformation with pointwise evaluation. -/
-def atEval (u : V.fam.Hom L.sectionFam) :
-    (V.pull (snd T Y)).fam.Hom L.bundle.fam where
+def atEval (u : V.fam.Hom L.sectionFam) : (V.pull (snd T Y)).fam.Hom L.bundle.fam where
   app q := (evalHom L).app q ∘ₗ u.app (q.post (snd T Y))
-  natural q φ x := ((evalHom L).natural q φ _).trans
-    (congrArg ((evalHom L).app (q.map φ)) (u.natural (q.post (snd T Y)) φ x))
+  natural q φ x :=
+    ((evalHom L).natural q φ _).trans
+      (congrArg ((evalHom L).app (q.map φ)) (u.natural (q.post (snd T Y)) φ x))
 
 lemma atEval_val (u : V.fam.Hom L.sectionFam) (q : FiberPt (T.prod Y) R)
     (s : V.fam (q.post (snd T Y))) :

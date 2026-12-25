@@ -1,17 +1,26 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch
+public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Coords
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
+public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KernelPart
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.RatMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KerBoolean
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.RingTheory.Idempotents
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
-## Recursive spectral splitting
+## Spectral splitting
 
 Simultaneous spectral decomposition of finitely many commuting elements of
-2-power order, as induction on predicates of idempotents.
+2-power order. Lagrange interpolation at the roots of unity gives the
+eigenprojections of each element. Their products split 1.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.Switch
@@ -19,45 +28,28 @@ noncomputable section
 
 variable {K R : Type*} [Field K] [CharZero K] [Ring R] [Algebra K R]
 
+open Polynomial in
+/-- Lagrange interpolation at the roots of unity splits 1 into eigenvectors of
+an operator of finite order. -/
+private lemma eigensplit [IsAlgClosed K] {A : Type*} [CommRing A] [Algebra K A]
+    {n : ℕ} (hn : 0 < n) {d : A} (hd : d ^ n = 1) :
+    ∃ e : nthRootsFinset n (1 : K) → A, ∑ z, e z = 1 ∧ ∀ z, d * e z = z.val • e z := by
+  classical
+  have : NeZero n := ⟨hn.ne'⟩
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot K n
+  let Z := nthRootsFinset n (1 : K)
+  refine ⟨fun z => aeval d (Lagrange.basis Z id z.val), ?_, fun z => ?_⟩
+  · rw [Finset.sum_coe_sort Z (fun z => aeval d (Lagrange.basis Z id z)), ← map_sum,
+      Lagrange.sum_basis Function.injective_id.injOn ⟨ζ, hζ.mem_nthRootsFinset hn⟩, map_one]
+  · have h : (X - C z.val) * Lagrange.basis Z id z.val =
+        C (Lagrange.nodalWeight Z id z.val) * (X ^ n - 1) := by
+      rw [Lagrange.basis_eq_prod_sub_inv_mul_nodal_div z.2, X_pow_sub_one_eq_prod hn hζ,
+        mul_left_comm]
+      exact congrArg _ (EuclideanDomain.mul_div_cancel' (X_sub_C_ne_zero _)
+        (Lagrange.X_sub_C_dvd_nodal id z.2))
+    simpa [hd, sub_mul, sub_eq_zero, Algebra.smul_def] using congrArg (aeval d) h
 
-lemma split {p t : R} (hp : p * p = p) (hc : Commute t p)
-    {y : K} (hy : y ≠ 0) (ht : t^2 * p = y^2 • p) :
-    ∃ q r : R, q + r = p ∧ q * q = q ∧ r * r = r ∧ q * r = 0 ∧ r * q = 0 ∧
-      p * q = q ∧ p * r = r ∧ t * q = y • q ∧ t * r = (-y) • r ∧
-      (∀ a, Commute a p → Commute a t → Commute a q ∧ Commute a r) := by
-  have avg (x : R) : (2⁻¹ : K) • (x + x) = x := by
-    rw [← two_smul K x, smul_smul, inv_mul_cancel₀ (by norm_num), one_smul]
-  let q := (2⁻¹ : K) • (p + y⁻¹ • (t * p))
-  have qp : q * p = q := by
-    unfold q
-    rw [smul_mul_assoc, add_mul, hp, smul_mul_assoc, mul_assoc, hp]
-  have cp (a) (h : Commute a p) (k : Commute a t) : Commute a q :=
-    (h.add_right ((k.mul_right h).smul_right _)).smul_right _
-  have pq : p * q = q := (cp _ (.refl _) hc.symm).eq.trans qp
-  have tq : t * q = y • q := by
-    unfold q
-    rw [mul_smul_comm, mul_add, mul_smul_comm, ← mul_assoc, ← sq,
-      ht, smul_smul, sq, inv_mul_cancel_left₀ hy, smul_comm y, smul_add y,
-      smul_smul, mul_inv_cancel₀ hy, one_smul, add_comm]
-
-  have qq : q * q = q := by
-    change (2⁻¹ : K) • _ * q = _
-    rw [smul_mul_assoc, add_mul, pq, smul_mul_assoc, mul_assoc, pq, tq,
-      smul_smul, inv_mul_cancel₀ hy, one_smul, avg]
-  refine ⟨q, p - q, by simp, qq, ?_, ?_, ?_, pq, ?_, tq, ?_, fun a h k =>
-    ⟨cp _ h k, h.sub_right (cp _ h k)⟩⟩
-  · rw [sub_mul, mul_sub, hp, pq, mul_sub, qp, qq, sub_self, sub_zero]
-  · rw [mul_sub, qp, qq, sub_self]
-  · rw [sub_mul, pq, qq, sub_self]
-  · rw [mul_sub, hp, pq]
-  · have dup : q + q = p + y⁻¹ • (t * p) := by unfold q; rw [← smul_add, avg]
-    rw [mul_sub, tq, neg_smul, smul_sub]
-    have h := congrArg (y • ·) dup
-    rw [smul_add, smul_add, smul_smul _ y⁻¹, mul_inv_cancel₀ hy, one_smul] at h
-    rw [eq_comm, add_comm, ← eq_sub_iff_add_eq] at h
-    rw [h]
-    abel
-
+open scoped IsMulCommutative in
 /-- To prove an additive property of 1, prove it on projectors
 where each commuting operator acts as a scalar. -/
 lemma simultaneous [IsAlgClosed K] {ι : Type*} [Finite ι] (n : ℕ)
@@ -71,52 +63,40 @@ lemma simultaneous [IsAlgClosed K] {ι : Type*} [Finite ι] (n : ℕ)
     P 1 := by
   classical
   cases nonempty_fintype ι
-  let C (p : R) := ∀ i, Commute (d i) p
-  let S (s : Finset ι) (p : R) :=
-    ∀ j ∉ s, ∃ z : K, z ^ (2^n : ℕ) = 1 ∧ d j * p = z • p
-  have keep {s p q} (hs : S s p) (e : p * q = q) : S s q := by
-    intro j hj
-    obtain ⟨z, hz, eq⟩ := hs j hj
-    refine ⟨z, hz, ?_⟩
-    rw [← e, ← mul_assoc, eq, smul_mul_assoc]
-  suffices all : ∀ s p, p * p = p → C p → S s p → P p from
-    all Finset.univ _ (mul_one _) (fun _ => .one_right _) (by simp [S])
-  intro s
-  induction s using Finset.induction_on with
-  | empty =>
-    intro p hp _ hs
-    choose z oz ez using fun i => hs i (by simp)
-    exact base _ hp z oz ez
-  | @insert i s _ ih =>
-    suffices one : ∀ m a : ℕ, m + a = n → ∀ z : K, z ^ (2^a : ℕ) = 1 →
-        ∀ p, p * p = p → C p → S (insert i s) p →
-          d i ^ (2^m : ℕ) * p = z • p → P p by
-      exact fun p hp hc hs => one n 0 rfl 1 (one_pow _) _ hp hc hs (by simp [ord])
-    intro m
-    induction m with
-    | zero =>
-      intro a ha z oz p hp hc hs e
-      apply ih _ hp hc
-      intro j hj
-      by_cases he : j = i
-      · exact ⟨z, by simpa [show a = n by omega] using oz, by simpa [he] using e⟩
-      · exact hs _ (by simp [he, hj])
-    | succ m ih' =>
-      intro a ha z oz p hp hc hs e
-      obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq z zero_lt_two
-      have good {x : K} (h : x^2 = z) : x ^ (2^(a+1) : ℕ) = 1 := by
-        rw [pow_succ', pow_mul, h, oz]
-      have ny : y ≠ 0 := by
-        intro he
-        simpa [he] using good hy
-      obtain ⟨q,r,qr,hq,hr,oq,or',pq,pr,eq,er,c⟩ :=
-        split hp ((hc i).pow_left (2^m)) ny (by rw [← pow_mul, ← pow_succ, hy]; exact e)
-      rw [← qr]
-      have both j := c _ (hc j) ((comm j i).pow_right _)
-      exact add _ _ hq hr oq or'
-        (ih' (a+1) (by omega) y (good hy) _ hq (fun j => (both j).1) (keep hs pq) eq)
-        (ih' (a+1) (by omega) (-y) (good (by simpa)) _ hr
-          (fun j => (both j).2) (keep hs pr) er)
+  let A := Algebra.adjoin K (Set.range d)
+  have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K (by
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
+    exact comm i j)
+  let a (i : ι) : A := ⟨d i, Algebra.subset_adjoin ⟨i, rfl⟩⟩
+  choose e one eig using fun i => eigensplit (K := K) (d := a i)
+    (by positivity : 0 < 2 ^ n) (Subtype.ext (ord i))
+  -- Multiply out the product of the resolutions of 1.
+  let Z := Polynomial.nthRootsFinset (2 ^ n) (1 : K)
+  let E (z : ι → Z) := ∏ i, e i (z i)
+  have eigE i z : a i * E z = (z i).val • E z := by
+    unfold E
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), ← mul_assoc, eig, smul_mul_assoc]
+  have hE : CompleteOrthogonalIdempotents E := by
+    refine CompleteOrthogonalIdempotents.iff_ortho_complete.mpr ⟨fun z w hzw => ?_, ?_⟩
+    · obtain ⟨i, hi⟩ := Function.ne_iff.mp hzw
+      have h : (z i).val • (E z * E w) = (w i).val • (E z * E w) := by
+        rw [← smul_mul_assoc, ← eigE, ← mul_smul_comm, ← eigE, mul_left_comm, mul_assoc]
+      rw [← sub_eq_zero, ← sub_smul] at h
+      exact (smul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr fun h => hi (Subtype.ext h))
+    · rw [← Fintype.piFinset_univ, ← Finset.prod_univ_sum]
+      exact Finset.prod_eq_one fun i _ => one i
+  replace hE := hE.map A.val.toRingHom
+  rw [← hE.complete]
+  induction (Finset.univ : Finset (ι → Z)) using Finset.induction_on with
+  | empty => exact base 0 (mul_zero _) 1 (by simp) (by simp)
+  | @insert z s hz ih =>
+    rw [Finset.sum_insert hz]
+    refine add _ _ (hE.idem z) hE.isIdempotentElem_sum (hE.mul_sum_of_notMem hz) ?_
+      (base _ (hE.idem z) (fun i => (z i).val)
+        (fun i => (Polynomial.mem_nthRootsFinset (by positivity) _).mp (z i).2)
+        fun i => congrArg Subtype.val (eigE i z)) ih
+    rw [Finset.sum_mul]
+    exact Finset.sum_eq_zero fun w hw => hE.ortho (ne_of_mem_of_not_mem hw hz)
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Switch
@@ -290,9 +270,19 @@ lemma comap_eq {C : Sheet} {f g p : C.Arr} {x : C.Cut}
       comap_inf, comap_full ha, inf_eq_left.mpr (comap_le_full ..)]
   rw [← h hf, ← h hg, e]
 
-public theorem service : SpectralSwitch := by
-  constructor
-  intro W _ ι _ A Y ha hd hn k hp c cost n d comm ord
+/-- Commuting endomorphisms of 2-power order on a neutral `Y` can be switched between the
+cells of a kernel partition of `A` by one rational map of small pole. -/
+public theorem spectral_switch {W : Coh} [W.Coords] {ι : Type*} [Finite ι]
+    {A Y : W.C.Ob} (ha : W.Bundle A) (hd : 0 ≤ W.d A) (hn : W.Neutral Y)
+    {k : ι → W.G.Cut} (hp : KernelPart ⊥ (W.η.ob A).full k)
+    {c : ℝ}
+    (cost : ∀ S, W.Reg A (kerSet (W.η.ob A).full k S) ∧
+      W.qdeg A (kerSet (W.η.ob A).full k S) ≤ c)
+    {n : ℕ} {d : ι → Y.End} (comm : ∀ i j, Commute (d i) (d j))
+    (ord : ∀ i, d i ^ (2 ^ n : ℕ) = 1) :
+    ∃ f, W.Rational (A * Y) (A * Y) f ∧ W.pole (A * Y) (A * Y) f ≤ 2 * n * c * W.r Y ∧
+      ∀ i ⦃x : W.G.Cut⦄, k i * (W.η.ob Y).full ≤ x →
+        f.comap x = ((W.η.ob A).id * W.η.arr (d i).arr).comap x := by
   let r (i) := (W.η.ob A).proj (k i)
   let P (p : Y.End) := ∃ f, W.Rational (A * Y) (A * Y) f ∧
     W.pole (A * Y) (A * Y) f ≤ 2 * n * c * len (W.η.arr p.arr).im ∧

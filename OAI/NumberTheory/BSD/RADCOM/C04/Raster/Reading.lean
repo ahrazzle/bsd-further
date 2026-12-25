@@ -29,8 +29,8 @@ abbrev Piece (i) := (h.page i).L (s.p.w x)
 abbrev Batch := ∀ i, h.Piece i
 
 /-- Read a residual family. -/
-@[expose] def take (f : h.Batch) : s.L :=
-  h.p.comap (h.Y.cone.lim f)
+@[expose]
+def take (f : h.Batch) : s.L := h.p.comap (h.Y.cone.lim f)
 
 lemma take_congr {f g} (e : ∀ᶠ i in s.U, f i = g i) : h.take f = h.take g :=
   congrArg h.p.comap (h.Y.cone.congr e)
@@ -41,8 +41,6 @@ lemma take_mono {f g} (e : ∀ᶠ i in s.U, f i ≤ g i) : h.take f ≤ h.take g
 lemma take_inf (f g) : h.take (fun i => f i ⊓ g i) = h.take f ⊓ h.take g := by
   rw [take, h.Y.cone.lim_inf, h.p.comap_inf]
   rfl
-
-variable [ProjectionAPI]
 
 lemma take_sup (f g) : h.take (fun i => f i ⊔ g i) = h.take f ⊔ h.take g := by
   rw [take, h.Y.cone.lim_sup, h.epi.comap_sup]
@@ -81,8 +79,7 @@ end Hatch
 variable {E : Curve} {g : ℕ}
 
 /-- Pass to vertical labels in a color. -/
-abbrev vert (c : FA.Color E k) :=
-  E.gal (NF.liftGal c)⁻¹
+abbrev vert (c : FA.Color E k) := E.gal (NF.liftGal c)⁻¹
 
 lemma vert_label (c : FA.Color E k) {u} (hu : u ∈ E.labels) :
     vert c u ∈ E.labels :=
@@ -104,8 +101,7 @@ lemma Test.vertical (h : q.Test) (c : FA.Color E k) :
   ⟨h.valid.map _, h.labels.map (fun _ => vert_label c)⟩
 
 /-- Choose any sufficiently deep field stage. -/
-def depth (q : Query g (E.Point KB)) :=
-  Classical.epsilon q.Inks
+def depth (q : Query g (E.Point KB)) := Classical.epsilon q.Inks
 
 lemma Test.inks (h : q.Test) : q.Inks q.depth := by
   apply Classical.epsilon_spec
@@ -135,7 +131,9 @@ namespace Study
 variable (s : Study)
 
 /-- Horizontal single-color profile. -/
-@[expose] def tint (c : FA.Color s.E k) (q : s.Addr) (β : ℝ) (B : Box) : OAI.NumberTheory.ShaFiniteness.F s.L :=
+@[expose]
+def tint (c : FA.Color s.E k) (q : s.Addr) (β : ℝ) (B : Box)
+    : OAI.NumberTheory.ShaFiniteness.F s.L :=
   s.profile B (.single k c) (q.map (vert c)) β
 
 /-- Horizontal profile. -/
@@ -143,10 +141,11 @@ def wash (q : s.Addr) (β : ℝ) (B : Box) : OAI.NumberTheory.ShaFiniteness.F s.
   pond (fun c : FA.Color s.E q.depth => s.tint c q β B)
 
 /-- Horizontal query cut at an index, with or without color. -/
-@[expose] def swatch (x : TI) (q : s.Addr) (β : ℝ) (B : Box) : s.L :=
-  s.stem x ⊔ strictCut (s.wash q β B) 0
+@[expose]
+def swatch (x : TI) (q : s.Addr) (β : ℝ) (B : Box) : s.L := s.stem x ⊔ strictCut (s.wash q β B) 0
 
-@[expose] def swatchC (x : TI) (c : FA.Color s.E k) (q : s.Addr) (β : ℝ) (B : Box) : s.L :=
+@[expose]
+def swatchC (x : TI) (c : FA.Color s.E k) (q : s.Addr) (β : ℝ) (B : Box) : s.L :=
   s.stem x ⊔ strictCut (s.tint c q β B) 0
 
 variable {q : s.Addr} [GeometryAPI]
@@ -165,7 +164,7 @@ lemma swatchC_tagged (hx : s.p.Index s.E x) (hw : B.mass ≤ s.p.w x)
   have hw' := hw.trans (sub_le_self _ (DI.wt_nonneg hx.di.nonneg))
   exact .sup (s.stem_tagged hx) (.level (s.tint_listed hw' hq hb c) 0)
 
-lemma swatch_le [ProjectionAPI] {y} (hx : s.p.Index s.E x) (hy : s.p.Index s.E y)
+lemma swatch_le {y} (hx : s.p.Index s.E x) (hy : s.p.Index s.E y)
     (h : x ≤ y) (q β B) :
     s.swatch x q β B ≤ s.swatch y q β B :=
   sup_le_sup (s.stem_mono hx hy h) le_rfl
@@ -181,10 +180,11 @@ namespace Hatch
 variable (h : Hatch s x)
 
 /-- Residual readout. -/
-@[expose] def dye (c : Find.Color s.E) (a : s.Patch) (β : ℝ) (B : Box) (r : ℝ) : s.L :=
+@[expose]
+def dye (c : Find.Color s.E) (a : s.Patch) (β : ℝ) (B : Box) (r : ℝ) : s.L :=
   h.take (fun i => (h.page i).level (s.p.w x) B (colorsOf _ c) (horiz _ a.label) (a.coef β) r)
 
-variable [GeometryAPI] [ProjectionAPI] {q : s.Addr} {a : s.Patch}
+variable [GeometryAPI] {q : s.Addr} {a : s.Patch}
 
 omit [GeometryAPI] in
 lemma dye_colors (k : ℕ) (a β B r) :

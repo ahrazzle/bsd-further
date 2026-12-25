@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Layout
 public import OAI.NumberTheory.EllipticRank.Dense.Race
@@ -8,10 +9,8 @@ public import OAI.NumberTheory.EllipticRank.Dense.GridOps
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Dense Obj
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)
@@ -22,10 +21,7 @@ variable (z : Params)
 
 instance : Nonempty z.layouts := by
   have f : HFinite z.coords := by infer_instance
-  have n : Nonempty z.coords := by
-    have n := z.nonempty
-    standardize with n
-    apply Nonempty.map (Prod.mk n.some); rw [← Fintype.card_pos_iff]; simp [Arch,NumberField.Embeddings.card,Module.finrank_pos]
+  have n := z.nonempty
   standardize with f n
   exact Layout.exists_layout
 
@@ -169,13 +165,13 @@ def strain (M : z.intGrid) : U.obj ⟶ₕ U.quo :=
 def Stores (M : z.intGrid) : Prop := (p.act M).image U ≤ U
 
 lemma stores_iff (M) : p.Stores U M ↔ p.strain U M = 0 := by
-  rw [Stores,Hom.image_le_iff,strain]
-
+  simp only [Stores,Hom.image_le_iff,strain,Hom.ext_iff,Hom.comp_apply,Hom.zero_apply,
+    Sub.proj_eq_zero]
   constructor
-  · intro h; ext; simp; exact h (U.inc_mem _)
+  · exact fun h x => h (U.inc_mem x)
   · intro h x hx
     obtain ⟨x,rfl⟩ := Sub.exists_inc hx
-    simpa using congrArg (fun f : U.obj ⟶ₕ U.quo => f x) h
+    exact h x
 
 lemma strain_add (M N) : p.strain U (M+N) = p.strain U M + p.strain U N := by
   ext; simp [strain,p.add]
@@ -216,11 +212,9 @@ lemma Loaded.rules (h : p.Loaded U) : (p.runner U).Rules z.depth where
     rw [← stores_iff,e,Stores,p.scale,Hom.image_comp]
     exact ((p.wheel.act x).image_mono (h.wing false false)).trans (h.scalar x)
   add _ A B := by
-    change p.strain U _ = _
-    rw [Params.run_add,strain_add]; rfl
+    simp only [runner,Params.run_add,strain_add]
   scale _ x A := by
-    change p.strain U _ = _
-    rw [Params.run_scale,strain_scale]; rfl
+    simp only [runner,Params.run_scale,strain_scale]
   recovery {d} hd := by
     have g s a r : p.Stores U (z.finial d s a r) := by
       obtain ⟨i,e⟩ := z.finial_eq hd s a r
@@ -229,12 +223,9 @@ lemma Loaded.rules (h : p.Loaded U) : (p.runner U).Rules z.depth where
       (fun a s => (p.act _).quoMap U U (g s a false)),?_⟩
     intro a b A
     have eq := congrArg (p.strain U) (z.recovery hd a b A)
-    simp only [strain_add,p.sandwich U _ (g ..) (g ..)] at eq
-    refine Eq.trans ?_ (Eq.trans eq ?_)
-    · ext; simp [twin,runner]
-    · split
-      · rfl
-      · exact strain_zero ..
+    simp only [strain_add,p.sandwich U _ (g ..) (g ..),apply_ite (p.strain U),strain_zero] at eq
+    refine Eq.trans ?_ eq
+    ext; simp [twin,runner]
 
 /-- Dense miracle via `Runner.vanish`: stability under all matrices. -/
 theorem Loaded.store_all [Flat X] (h : p.Loaded U) (ready : Runner.Ready G z.depth)

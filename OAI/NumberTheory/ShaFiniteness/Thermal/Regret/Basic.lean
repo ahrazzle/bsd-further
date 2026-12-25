@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Tail
@@ -19,8 +20,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 namespace Input
 variable (D)
@@ -83,12 +84,10 @@ lemma voices_double (hc : 0 < c) (x) : r.voices n (2*c) x ≤ r.voices n c x :=
 @[simp] lemma voices_bot (c) : r.voices n c ⊥ = 0 := by simp [voices]
 
 /-- The submodular part. -/
-def H (c a : ℝ) (x : r.Tan) :=
-  r.h x / c - a * θ p * r.P n none (a*c) x - ρ p * r.voices n c x
+def H (c a : ℝ) (x : r.Tan) := r.h x / c - a * θ p * r.P n none (a * c) x - ρ p * r.voices n c x
 
 /-- Tangent regret at scale c with multiplier a. -/
-def Q (c a z : ℝ) (x : r.Tan) :=
-  r.H n c a x + z * r.ν none x + r.call a z
+def Q (c a z : ℝ) (x : r.Tan) := r.H n c a x + z * r.ν none x + r.call a z
 
 lemma H_one (c x) :
     r.H n c 1 x =

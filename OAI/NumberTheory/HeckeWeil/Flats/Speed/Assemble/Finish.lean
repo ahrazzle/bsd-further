@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Common
 
@@ -87,7 +88,7 @@ lemma weight_coeff [Fintype I] (x : Finish n w I) : Coeff 0 (weight x) := by
   · exact Coeff.zero
 
 section
-variable [PairAPI] [Fintype I]
+variable [Fintype I]
 
 /-- Compact enabled slots to a prefix and fit to the required slot count.
 Mask the sign if we'd lose any enabled slots (so zero weights become zero

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Realize
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bare
@@ -13,11 +14,11 @@ pack, at some shift.
 namespace OAI.NumberTheory.BSD.RADCOM.Realize
 open Sheet Diag
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Strict]
-  {G : QGroup} {Φ : CoreAction W G}
-  {F : W.Strong T} {L : Joint U T D}
-  {P : Type}
+variable
+  [UPTheory]
+  {ι : Type*} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Strict]
+  {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D} {P : Type}
 
 structure Ready (r : Realize G F L P) (M : Rig F L Φ) : Prop where
   ready (p : P) : ∃ c, M.Ready c r.blank (r.V p)

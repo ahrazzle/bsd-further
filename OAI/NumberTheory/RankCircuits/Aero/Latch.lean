@@ -9,19 +9,17 @@ public import OAI.NumberTheory.RankCircuits.Aero.Dart
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 
 open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
 
-
 namespace Warm
 
 variable (p : Rep S) (i : State S) (σ : Arch K) (M : Mesh) {z : Sensor K α}
-
 
 variable {B : ℝ}
 
@@ -29,7 +27,7 @@ lemma ratio_le (hB : 1 ≤ B) : Real.exp (-B) ≤ 1/2 := by
   rw [Real.exp_neg, ← one_div]
   exact one_div_le_one_div_of_le (by norm_num) (by linarith [Real.add_one_le_exp B])
 
-def delta (B : ℝ) := 2*Real.exp (-B)
+def delta (B : ℝ) := 2 * Real.exp (-B)
 
 lemma exp_delta (hB : 1 ≤ B) : Real.exp (-delta B) + Real.exp (-B) ≤ 1 := by
   rw [Real.exp_neg,← one_div,← le_sub_iff_add_le,div_le_iff₀ (by positivity)]
@@ -38,9 +36,7 @@ lemma exp_delta (hB : 1 ≤ B) : Real.exp (-delta B) + Real.exp (-B) ≤ 1 := by
   unfold delta
   nlinarith [Real.exp_pos (-B)]
 
-
-def eased (b : Band) (s B : ℝ) :=
-  (s*(b.a+b.b) - delta B) / (2*s)
+def eased (b : Band) (s B : ℝ) := (s * (b.a + b.b) - delta B) / (2 * s)
 
 lemma easing {b : Band} {s : ℝ} (hB : 1 ≤ B) (hs : 1 ≤ s*b.a) :
     0 < s ∧ 0 < eased b s B ∧
@@ -63,9 +59,8 @@ lemma easing {b : Band} {s : ℝ} (hB : 1 ≤ B) (hs : 1 ≤ s*b.a) :
       (mul_pos sp ha) p
     _ ≤ _ := by unfold delta; field_simp; linarith
 
-
 def lamp (f : ℂ) (b : Band) (s B : ℝ) (j k : ℕ) :=
-  cell (f * glow (-(s*b.a))) j k * glow (-delta B) ^ k
+  cell (f * glow (-(s * b.a))) j k * glow (- delta B) ^ k
 
 lemma lamp_bound {f : ℂ} {b : Band} {s : ℝ} (hB : 1 ≤ B)
     (hf : B + Real.log (max 1 ‖f‖) ≤ s*b.a) (j k : ℕ) :
@@ -85,7 +80,6 @@ lemma lamp_bound {f : ℂ} {b : Band} {s : ℝ} (hB : 1 ≤ B)
     ‖f * glow (-(s*b.a))‖ ^ (j-k) * (j.choose k : ℝ))
     (fun _ _ => by positivity) (Finset.mem_range.mpr (Nat.lt_succ_of_le g))
 
-
 lemma glow_pow (x) (n : ℕ) :
     glow x ^ n = glow (n*x) := by simp [glow, Real.exp_nat_mul]
 
@@ -102,7 +96,6 @@ lemma lamp_eq (f : ℂ) (b : Band) {s : ℝ} (hs : 0 < s) (B t : ℝ) (j k : ℕ
   field_simp; ring
 
 variable [Finite α] [Nonempty α] {ε : ℝ}
-
 
 lemma load_held (hB : 1 ≤ B)
     (hb : ∀ x, B + Real.log (max 1 ‖σ (z.read x)‖) ≤ z.size * z.band.a)

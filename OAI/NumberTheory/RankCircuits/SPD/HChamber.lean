@@ -26,7 +26,6 @@ open NSA Growth
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-
 abbrev HChamber (n : Type*) := Hy (Chamber n)
 abbrev HPanel (n : Type*) := Hy (Panel n)
 
@@ -47,6 +46,8 @@ omit [Fintype n]
 @[simp] theorem b_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).b = b := rfl
 @[simp] theorem c_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).c = SPD.diagE w := rfl
 
+@[simp] theorem diag_origin : diag 0 0 0 = (0 : Panel n) :=
+  Panel.ext rfl rfl SPD.diagE_zero
 @[simp] theorem diagonal_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).Diagonal := ⟨w,rfl⟩
 end
 
@@ -93,9 +94,6 @@ namespace NSA
 
 @[internal] def hmap₃ {A B C D : Type*} (f : A → B → C → D) (x : Hy A) (y : Hy B) (z : Hy C) :
     Hy D := ★(f x y z)
-
-variable {A B C D : Type*} [TopologicalSpace A] [TopologicalSpace B]
-  [TopologicalSpace C] [TopologicalSpace D]
 
 end NSA
 
@@ -248,8 +246,6 @@ variable (p q : HPanel n)
 theorem hdist_sq : hdist p q ^ 2 = p.dsq q := by
   standardize; exact Panel.dist_sq ..
 
-@[trop_trigger dsq] theorem dsq_nonneg : 0 ≤ p.dsq q := by rw [← hdist_sq]; positivity
-
 end HPanel
 
 namespace HChamber
@@ -258,12 +254,6 @@ variable (p q : HChamber n)
 
 theorem hdist_sq : hdist p q ^ 2 = p.dsq q := by
   standardize; exact Chamber.dist_sq ..
-
-@[trop_trigger dsq] theorem dsq_nonneg : 0 ≤ p.dsq q := by rw [← hdist_sq]; positivity
-
-end HChamber
-
-namespace HChamber
 
 end HChamber
 
@@ -286,8 +276,6 @@ theorem hdist_chamber (θ : ℝˢ) : hdist (p.chamber θ) (q.chamber θ) = hdist
 theorem dsq_flow {x : Hy (n → ℝ)} (hx : x ≠ 0) (s t : ℝˢ) :
     (p.flow x s).dsq (p.flow x t) = 3 * (t-s)^2 := by
   standardize with hx; exact Panel.dsq_flow _ hx _ _
-
-variable (u v : ℝˢ) (x : Hy (n → ℝ))
 
 end HPanel
 end OAI.NumberTheory.RankCircuits

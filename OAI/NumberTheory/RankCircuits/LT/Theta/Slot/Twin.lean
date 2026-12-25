@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Pulse
 
@@ -17,8 +18,7 @@ variable (t : Duet K L)
 
 variable (v : Spot K r)
 
-def pick (w : t.Over v) : w.val.F →* t.J v :=
-  MonoidHom.mulSingle (fun u : t.Over v => u.val.F) w
+def pick (w : t.Over v) : w.val.F →* t.J v := MonoidHom.mulSingle (fun u : t.Over v => u.val.F) w
 
 lemma pick_self (w : t.Over v) (x : w.val.F) :
     t.pick v w x w = x := by simp [pick]

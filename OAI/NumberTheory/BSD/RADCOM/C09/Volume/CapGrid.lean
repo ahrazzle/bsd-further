@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Couple
@@ -12,21 +13,21 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 namespace Coupling
 
 open MeasureTheory Filter OAI.NumberTheory.HeckeWeil.AR Finset
 open scoped Topology
 
-/-- Secant slopes sandwich. We parameterize capacity by width, i.e.
-negative of strike (`H t` below would be `Deg.H (-t)`). -/
+/--
+Secant slopes sandwich. We parameterize capacity by width, i.e.
+negative of strike (`H t` below would be `Deg.H (-t)`).
+-/
 structure Tangents (H p : ℝ → ℝ) : Prop where
   continuous : Continuous H
-  lower {s t : ℝ} : s ≤ t → (t-s) * p s ≤ H t - H s
-  upper {s t : ℝ} : s ≤ t → H t - H s ≤ (t-s) * p t
+  lower {s t : ℝ} : s ≤ t → (t - s) * p s ≤ H t - H s
+  upper {s t : ℝ} : s ≤ t → H t - H s ≤ (t - s) * p t
 
-def grid (a b : ℝ) (d : ℕ) (p : ℝ → ℝ) : ℝ :=
-  (b/d) * ∑ j ∈ range d, p (a + j * (b/d))
+def grid (a b : ℝ) (d : ℕ) (p : ℝ → ℝ) : ℝ := (b / d) * ∑ j ∈ range d, p (a + j * (b/d))
 
 lemma Tangents.tendsto {H p : ℝ → ℝ} (hp : Tangents H p)
     {a : ℕ → ℝ} {s b : ℝ} (ha : Tendsto a atTop (𝓝 s)) (hb : 0 ≤ b) :

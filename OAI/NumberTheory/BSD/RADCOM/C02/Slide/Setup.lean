@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
@@ -55,8 +56,7 @@ lemma hi_le : a.hi ≤ p.val * a.lo := by
   rw [← Real.exp_log (by norm_num : (0:ℝ)<2)]
   exact Real.exp_le_exp.mpr (a.band.ell_le.trans (by linarith [Real.log_two_gt_d9]))
 
-def shell : Set Base :=
-  {q | |⟪r a.tilt,q⟫| ∈ Set.Ioo a.lo (p.val * a.lo)}
+def shell : Set Base := {q | |⟪r a.tilt,q⟫| ∈ Set.Ioo a.lo (p.val * a.lo)}
 
 lemma isShell : Shell p (a.shell p) :=
   ⟨r a.tilt, norm_ne_zero_iff.mp ((norm_r _).symm ▸ one_ne_zero), a.lo, a.lo_pos, rfl⟩
@@ -113,8 +113,8 @@ lemma depth_licit (s t) : Licit (a.depth s t) := by
       exact norm_nonneg _
 
 /-- The pointwise loss density from the radial depth approximation. -/
-def err : Base → ℝ :=
-  fun q => a.T * a.window.indicator (fun u => ⟪r a.tilt,u⟫ - a.psi ⟪r a.tilt,u⟫) q
+def err : Base → ℝ := fun q =>
+  a.T * a.window.indicator (fun u => ⟪r a.tilt,u⟫ - a.psi ⟪r a.tilt,u⟫) q
 
 variable {a} in
 lemma Valid.err_nonneg (ha : a.Valid) (q) : 0 ≤ a.err q :=

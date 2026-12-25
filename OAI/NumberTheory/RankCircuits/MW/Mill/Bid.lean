@@ -7,13 +7,10 @@ public import OAI.NumberTheory.RankCircuits.MW.Mill.Meets
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 open Tally Book Book.Label IPred
@@ -43,7 +40,6 @@ def det (U : X.Sub) : G.R :=
 
 @[legal] theorem legal_fee : Legal z.fee := by unfold fee; legal
 @[legal] theorem legal_bid : Legal z.bid := by unfold bid; legal
-@[legal] theorem legal_det : Legal z.det := by unfold det; legal
 
 variable [z.Good]
 
@@ -209,7 +205,7 @@ theorem bid_det {U} (low : z.a.d U ≺ₐ[z.b] z.p) : z.bid U =ₐ[z.b] z.det U 
     apply AlmostEq.trans _ (z.ref_fee (by trop) low i)
     focus_sum
     exact fun j => z.replace_fee i j U
-  trop +ring only [h, z.M * (avg (fun j => z.T * z.fee i j U)
+  trop only [h, z.M * (avg (fun j => z.T * z.fee i j U)
     - z.r i * B.leak U (z.refCut i))]
 
 end Mill

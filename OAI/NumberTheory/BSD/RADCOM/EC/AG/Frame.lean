@@ -8,7 +8,6 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-! # Frames over products of local rings -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -26,8 +25,9 @@ variable {m n : Type} [Fintype m] [DecidableEq m]
 namespace Mat
 
 section
-variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*}
-  [FunLike F R S] [RingHomClass F R S]
+variable
+  {R S : Type*} [CommRing R] [CommRing S]
+  {F : Type*} [FunLike F R S] [RingHomClass F R S]
   {f : Matrix m m R}
 
 lemma unit_det (u : IsUnit f) : IsUnit f.det := (Matrix.isUnit_iff_isUnit_det _).mp u
@@ -79,10 +79,6 @@ lemma inv_mem (h : V.Frame e) : e⁻¹ ∈ V.hom (free X m) :=
 lemma pull (h : V.Frame e) (u : Y ⟶ X) : (V.pull u).Frame (e.map u.comap) :=
   ⟨(comap_mem u h.mem : _), Mat.map_unit _ h.unit⟩
 
-lemma base (h : V.Frame e) (φ : A →+* B) :
-    (V.base φ).Frame (e.map (X.extend φ)) :=
-  ⟨(extend_mem φ h.mem : _), Mat.map_unit _ h.unit⟩
-
 variable [Fintype n] [DecidableEq n] {W : Bundle X n} {d : Matrix n n X.Fn}
 
 lemma mem_iff (he : V.Frame e) (hd : W.Frame d) (f : Matrix n m X.Fn) :
@@ -119,10 +115,6 @@ lemma inv (h : L.Frame s) : (-L).Frame s⁻¹ʳ :=
 
 lemma pull (h : L.Frame s) (u : Y ⟶ X) : (L.pull u).Frame (u.comap s) :=
   ⟨L.comap_mem u h.mem, h.unit.map u.comap⟩
-
-lemma base (h : L.Frame s) (φ : A →+* B) :
-    (L.base φ).Frame (X.extend φ s) :=
-  ⟨L.extend_mem φ h.mem, h.unit.map (X.extend φ)⟩
 
 lemma bundle_iff {e : Matrix Unit Unit X.Fn} :
     L.bundle.Frame e ↔ L.Frame (e () ()) := by
@@ -171,8 +163,7 @@ section product
 variable {ι : Type} (R : ι → LR A) (V : Bundle (Spec A (∀ i, R i)) m)
 
 /-- Canonical frame, identity on the given tuple of local rings. -/
-def piFrame : Matrix m m (Spec A (∀ i, R i)).Fn :=
-  Mat.fn fun g => V.act ⟨g, Grid.proj R⟩
+def piFrame : Matrix m m (Spec A (∀ i, R i)).Fn := Mat.fn fun g => V.act ⟨g, Grid.proj R⟩
 
 lemma piFrame_proj (i : ι) :
     (piFrame R V).map (Fn.eval (Grid.proj R i)) = 1 := V.proj ..
@@ -182,12 +173,6 @@ lemma frame_piFrame : V.Frame (piFrame R V) where
   unit := Mat.isUnit_fn.mpr fun _ _ => V.unit _
 
 end product
-
-section helpers
-
-variable {V : Bundle X m} {s : Matrix m Unit X.Fn}
-
-end helpers
 
 end Bundle
 
@@ -295,9 +280,10 @@ lemma Line.eval_bijective (L : Line X) (h : Universal x) :
 
 end initial
 
-/-- Total coefficient readback for scalar functions. Inverse to `coord`
-on regular functions (proved with the affine calculation). -/
-def Spec.coeff [Algebra A B] : (Spec A B).Fn → B :=
-  Function.invFun (Spec.coord A B)
+/--
+Total coefficient readback for scalar functions. Inverse to `coord`
+on regular functions (proved with the affine calculation).
+-/
+def Spec.coeff [Algebra A B] : (Spec A B).Fn → B := Function.invFun (Spec.coord A B)
 
 end OAI.NumberTheory.BSD.RADCOM.AG

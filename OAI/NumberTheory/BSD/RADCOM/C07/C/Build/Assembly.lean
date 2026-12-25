@@ -1,6 +1,15 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.System
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Price
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Vertical
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Proof
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Service
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Triple.Wall
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.FrobSector
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.GalCongr
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -20,14 +29,11 @@ sites assigned accordingly.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
-open Sheet
 open scoped Quaternion
 
 variable [EvalTheory] {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
 
 namespace Setup
-
-open OAI.NumberTheory.RankCircuits
 
 variable (Γ : Setup T W P)
 
@@ -63,14 +69,16 @@ lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
     omega
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled] [W.RRegular P]
-variable [HorizontalTheory] [BenchTheory]
+variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
+  [Pen.Laws] [EvalFlatTheory]
 
+omit [W.TorComplete] [W.Scaled] in
 lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
     {f g : Γ.Pin} (hf : f.Valid) (hg : g.Valid) (hne : f.y ≠ g.y)
     {B C : Box} {a b x y : Z ⊤} (w : f.Lit B a b) (w' : g.Lit C x y) :
     a.s⁻¹ * b.s - (T.E.tr Γ.p : ℍ) + Γ.p.val * (y.s⁻¹ * x.s) = 0 := by
-  obtain ⟨H,I,J,hH,hI,hJ,t⟩ := HorizontalTheory.triple hf.toRun.toValid.good_p hf.motor
-    (z₀:=0) (z₁:=8) (z₂:=16) (i:=Γ.phi ∘ Γ.phi) (j:=Γ.phi) (k:=id)
+  obtain ⟨H,I,J,hH,hI,hJ,t⟩ := HTriple.exists_triple hf.toRun.toValid.good_p hf.motor
+    (x:=0) (y:=8) (z:=16) (i:=Γ.phi ∘ Γ.phi) (j:=Γ.phi) (k:=id)
     (by decide) (by simp [color]) (Γ.phi_rel hf.toRun.toValid)
   obtain ⟨L,hl,left,la,lb⟩ :=
     gear.get hf w (Γ.adjacent_comp hf.toRun.toValid _ Γ.phi_inj) rfl rfl hH hI
@@ -83,8 +91,10 @@ lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
     ⟨axes (hf.axes.mod _ hf.memY) (hg.axes.mod _ hg.memY) hne,
      hl,hr,hH.valid,hI.valid,hJ.valid⟩
   have links : F.Links Γ.d Γ.ω Γ.Y.c (T.E.tr Γ.p) Γ.p.val := ⟨la,lb,rb,rc,t⟩
-  simpa only [Int.cast_natCast] using BenchTheory.test hf.motor.toEngine valid links
-    left right a.s_ne_zero y.s_ne_zero
+  have zero : a.s⁻¹ * b.s - (T.E.tr Γ.p : ℍ) + ((Γ.p.val : ℤ) : ℍ) * (y.s⁻¹ * x.s) = 0 :=
+    valid.test (s := ![a.s, b.s, x.s, y.s]) hf.motor.toEngine links left right
+      a.s_ne_zero y.s_ne_zero
+  rwa [Int.cast_natCast] at zero
 
 end Setup
 
@@ -94,10 +104,10 @@ variable [W.RRegular P]
 section
 variable [T.CoreBridge]
 
-def tagged (P : GoodSet) [W.RRegular P] (Y : Tests T W.N) (K : ℝ)
-    (i : ℕ) (F : PhaseRF W P ⊤) : Prop :=
-  ∃ (S : Finset ℕ) (v : PhaseV T W P ⊤), PhaseV.Axes S ∧ v.Prepared S K Y ∧
-    i ∈ S ∧ ∃ A : HMat ℕ, A.DP S ∧ F = v.phase A
+def tagged (P : GoodSet) [W.RRegular P] (Y : Tests T W.N) (K : ℝ) (i : ℕ) (F : PhaseRF W P ⊤)
+    : Prop :=
+  ∃ (S : Finset ℕ) (v : PhaseV T W P ⊤),
+    PhaseV.Axes S ∧ v.Prepared S K Y ∧ i ∈ S ∧ ∃ A : HMat ℕ, A.DP S ∧ F = v.phase A
 
 lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
     {i F} (hF : tagged P Γ.Y Γ.K i F)
@@ -117,7 +127,9 @@ lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
-variable [HorizontalTheory] [BenchTheory] [PriceTheory] [VerticalTheory] [MotorTheory]
+variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
+  [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
+  [Eul.GramTheory] [VMark.VerticalTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     (hs : ∀ ⦃y⦄, PhaseV.Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y) :
@@ -132,22 +144,23 @@ lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     exact ⟨k,_,by omega,by omega,_,v,hk,hv,Finset.mem_singleton_self _,_,.diagId _,rfl⟩
   test {i j F H} ne hF hH {p} hp {d} hd ω _ _ _ _ _ _ _ _ w w' := by
     let Γ : Setup T W P := ⟨Y,K,p,d,ω⟩
-    have r := MotorTheory.setup Γ ⟨h,hp,hd⟩
+    have r := Setup.Valid.run (Γ := Γ) ⟨h,hp,hd⟩
     obtain ⟨f,rfl,hf,w⟩ := to_pin r hF w
     obtain ⟨g,rfl,hg,w'⟩ := to_pin r hH w'
-    exact Setup.relation (VerticalTheory.setup Γ (PriceTheory.setup Γ)) hf hg ne w w'
+    exact Setup.relation (Setup.Pin.hasShuttle Γ.hasPorts) hf hg ne w w'
 
 end
 
 public theorem crossingTheory
-    [HorizontalTheory] [BenchTheory] [PriceTheory] [VerticalTheory] [MotorTheory]
-    [PhaseRF.SupportTheory] :
-    PhaseV.CrossingTheory where
+    [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
+    [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
+    [Eul.GramTheory] [VMark.VerticalTheory]
+    : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by
-    obtain ⟨R,trace,t⟩ := PhaseRF.SupportTheory.rotations (tested h hs)
-    refine ⟨R,trace,?_⟩
+    obtain ⟨R, trace, t⟩ := (tested h hs).exists_rotation
+    refine ⟨R, trace, ?_⟩
     intro y hy v hv A ha
-    obtain ⟨i,hi⟩ := hy.nonempty
-    exact t ⟨y,v,hy,hv,hi,A,ha,rfl⟩
+    obtain ⟨i, hi⟩ := hy.nonempty
+    exact t ⟨y, v, hy, hv, hi, A, ha, rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

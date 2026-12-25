@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open Sheet
 
 variable {C : Sheet} {V : Type*} [Sub V]
 
@@ -20,9 +19,5 @@ structure Sliced (D : Deg C.Cut V) (s : C.Slice) (E : Deg C.Cut V) : Prop where
   hi : D.Reg s.hi
   reg (x) : E.Reg x ↔ x ≤ s.obj.full ∧ D.Reg (s.pull x)
   deg {x} : E.Reg x → E.deg x = D.deg (s.pull x) - D.deg s.lo
-
-@[expose] noncomputable def slice (D : Deg C.Cut V) (s : C.Slice) : Deg C.Cut V where
-  Reg x := x ≤ s.obj.full ∧ D.Reg (s.pull x)
-  deg x := D.deg (s.pull x) - D.deg s.lo
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

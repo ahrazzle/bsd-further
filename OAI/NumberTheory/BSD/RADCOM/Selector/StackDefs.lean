@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Selector.SheetDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.End
@@ -25,9 +26,9 @@ def atPoint (a : α) : Selector R α where
   event_compl s := by by_cases h : a ∈ s <;> simp [h]
   event_inter s t := by by_cases h : a ∈ s <;> simp [h]
 
-theorem atPoint_event (a : α) (s : Set α) [Decidable (a ∈ s)] :
-    atPoint R a s = if a ∈ s then 1 else 0 := by
-  by_cases h : a ∈ s <;> simp [atPoint,h]
+theorem atPoint_event (a : α) (s : Set α) [Decidable (a ∈ s)]
+    : atPoint R a s = if a ∈ s then 1 else 0 := by
+  by_cases h : a ∈ s <;> simp [atPoint, h]
 
 end Selector
 
@@ -46,14 +47,12 @@ def diagSelector (P : ∀ i, Selector (s.part i).End α) : Selector s.total.End 
     exact congrArg s.diagEnd (funext fun i => (P i).event_inter e e')
 
 /-- Selector defined by parts (set-event projects to corresponding direct sum). -/
-def selector : Selector s.total.End ι :=
-  s.diagSelector fun i => .atPoint _ i
+def selector : Selector s.total.End ι := s.diagSelector fun i => .atPoint _ i
 
 end Sheet.Stack
 
 /-- Selector on columns, acting entrywise. -/
-def Selector.cols (P : Selector X.End α) (ι : Type*) [Finite ι] :
-    Selector (X.cols ι).End α :=
+def Selector.cols (P : Selector X.End α) (ι : Type*) [Finite ι] : Selector (X.cols ι).End α :=
   P.post (X.endCols ι)
 
 end OAI.NumberTheory.BSD.RADCOM

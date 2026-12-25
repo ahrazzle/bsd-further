@@ -1,8 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
+import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Main
+import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Main
+import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Market.Sell
+import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Match.StageA
+public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 /-!
 # From planes, products and projection to Stage B
@@ -55,7 +64,7 @@ private lemma corr {l : Lot} {m : Menu} {t : Time}
 
 private lemma synthesize
     {C : Sheet} [C.Ab] [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
-    [SectionBasic] {β : Beta} {G : Guard C} {f α P}
+    [C11EC.CodeFacts] {β : Beta} {G : Guard C} {f α P}
     (h : Prepared β G f α P)
     {l t K}
     (hs : Sale f (fun n => (P n).menu) (β.val⁻¹ / α) K l t)
@@ -96,14 +105,22 @@ private lemma synthesize
     intro s _ hs
     exact mul_eq_zero_of_right _ (noMix (h.input.valid n) hs x y)
 
-public theorem calibrated
-    [Planes] [Products] [Market.Closing] [Launch] [SectionBasic] : AtoB where
-  produce {C} _ _ _ _ _ _ _ _ _ _ {β u G A} hu hG ha hold := by
-    obtain ⟨α, P, hp⟩ := Planes.prepare hu ha hold
-    choose R hR claim using fun n => Products.run hG (hp.valid n)
-    obtain ⟨K, l, t, hr, sale⟩ := Market.Closing.sell hu hp.input hR
-      (div_pos (inv_pos.mpr β.pos) hp.pos)
-    obtain ⟨D,p,h⟩ := synthesize hp sale (fun n => claim n _ _ (hr n))
-    exact Launch.produce hu h
+/-- Stage A to stage B. -/
+public theorem exists_samples
+    [C11EC.CodeFacts] [C11EC.PathFacts]
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
+    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
+    {β : Beta} {u : Ultrafilter ℕ} {G : Guard C} {A : ℕ → StageA C}
+    (hu : (u : Filter ℕ) ≤ atTop) (hG : G.Valid β)
+    (ha : StageA.ValidSeq β u A) (hold : ∀ i, G.Holds (A i).raw)
+    : ∃ (S : Finset TBin) (s : ℕ → Sample C β) (P : (i : ℕ) → PiData (s i).W),
+        Nonempty S ∧ Sample.ValidSeq u S s ∧ (∀ i, G.Holds (s i).raw)
+          ∧ PiData.ValidSeq u S s P := by
+  obtain ⟨α, P, hp⟩ := exists_prepared hu ha hold
+  choose R hR claim using fun n => (hp.valid n).exists_open hG
+  obtain ⟨K, l, t, hr, sale⟩ :=
+    Market.exists_sale hu hp.input hR (div_pos (inv_pos.mpr β.pos) hp.pos)
+  obtain ⟨D, p, h⟩ := synthesize hp sale (fun n => claim n _ _ (hr n))
+  exact h.exists_samples hu
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

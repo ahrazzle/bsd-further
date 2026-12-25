@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Page
 import OAI.NumberTheory.HeckeWeil.Information.Law
@@ -19,11 +20,6 @@ lemma zip_apply (h : n + m = k) (x : Wire n) (y : Wire m) :
 lemma zip_left (x : Wire 0) (y : Wire n) : zip (Nat.zero_add _) (x,y) = y := by
   rw [zip_apply]
   rw [Fin.append_left_nil _ _ rfl]
-  rfl
-
-lemma zip_right (x : Wire n) (y : Wire 0) : zip rfl (x,y) = x := by
-  rw [zip_apply]
-  rw [Fin.append_right_nil _ _ rfl]
   rfl
 
 lemma zip_assoc {nm mk p : ℕ} (h₁ : n + m = nm) (h₂ : m + k = mk)

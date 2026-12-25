@@ -1,7 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Rectangle
-public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Independence
+public import OAI.NumberTheory.BSD.RADCOM.C15.Align
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Transfer
+public import OAI.NumberTheory.BSD.RADCOM.Mix.EnergySpec
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Core
 
 @[expose] public section
 noncomputable section
@@ -33,14 +37,6 @@ structure Pair (T : Tower) [T.CoreBridge] (A L : HMat ℕ)
   vanish : ImgLE A (L + dbl L)
     (τ false * rep T L (φ true) - τ true * rep T L (φ false)) d m
 
-class Splitting : Prop where
-  split (T : Tower) [T.Laws] [T.Levels] [T.Bridge] {a : ℕ} :
-    0 < a →
-    ∃ C, ∀ (v : Fin a → ℤ) (m : Fin a → ℕ) (x : Fin a → Coord → Option KB)
-      (P : Fin a → T.E.Point KB),
-      (∀ i, 10 < m i) → (∀ i, Site (x i) (P i)) → ∑ i, v i • P i = 0 →
-        Nonempty (Pair T (diagonal z m) (S v) (dec z) (sh T.E z x) C)
-
 /-- Mix width A has a quotient of small slope h. -/
 structure Ticket (M : Mix T W a) (b : Frame a) (A : HMat ℕ) (h : ℝ) where
   ok : b.OK A
@@ -58,15 +54,5 @@ structure Ticket.Support {M : Mix T W a} {b A h}
   fits : b.Fits A d
   adm : Adm d m
   kill : (M.mult b A d m).im ≤ (W.η.arr t.p).ker
-
-class Descent : Prop where
-  bound {a : ℕ} {T : Tower} {W : Coh} [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
-    {M : Mix T W a} [M.Core] [M.Energy] [M.Transfer]
-    {ι : Type} [Fintype ι] {d : ι → HMat ℕ} {m : ι → LitMult T.E}
-    {b : Frame a} {A L : HMat ℕ} {h C : ℝ}
-    (t : Ticket M b A h) (k : Pair T (A.onSet b.mark) L d m C) :
-    L.Step → L.Width b.mark → b.Fits A ((4 : ℚ) • L) →
-    (∀ i, t.Support (d i) (m i)) →
-    b.energy (A+L) ≤ h + C
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Convoy
@@ -9,17 +10,18 @@ public import OAI.NumberTheory.RankCircuits.Aero.Scope
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-variable {S T K : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-    {p : Price W v} {t : ℝ} {w : Window p t T}
-    {A : Type} [CommRing A] [Algebra K A]
+variable
+  {S T K : Type} [Field K]
+  {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} {p : Price W v} {t : ℝ} {w : Window p t T} {A : Type}
+  [CommRing A] [Algebra K A]
 
 open Chip
 
-private abbrev pairLayout (a b : S) :=
-  (Layout.atom a ℕ).prod (Layout.atom b ℕ)
+private abbrev pairLayout (a b : S) := (Layout.atom a ℕ).prod (Layout.atom b ℕ)
 
 private lemma few (a b : S) : (pairLayout a b).supp.Finite :=
   (((Set.finite_singleton _).subset (Layout.supp_atom ..)).union

@@ -91,7 +91,8 @@ instance : ValLat (Tits X) where
   len_mono _ _ h := len_mono (h 1)
   len_val a b :=
     tendsto_nhds_unique_of_eventuallyEq ((heads_inf a b).len.add (heads_sup a b).len)
-      (a.heads.len.add b.heads.len) (by
+      (a.heads.len.add b.heads.len)
+      (by
         filter_upwards with t
         rw [← add_div, ← add_div, len_val])
 
@@ -120,10 +121,6 @@ lemma tight_iff (a : Tits X) : Tight a ↔ Tight (a 1) :=
   (axialSolar_evalOne.tight_iff (fun _ _ h => h 1) a).symm
 
 end Tits
-
-lemma Heads.gap (hx : Heads x a) (hy : Heads y b) :
-    Tendsto (fun t => gap (x t) (y t) / t) atTop (𝓝 (gap a b)) :=
-  (hx.len.sub (hx.inf hy).len).congr' (.of_forall fun _ => by simp only [AR.gap, sub_div])
 
 end
 

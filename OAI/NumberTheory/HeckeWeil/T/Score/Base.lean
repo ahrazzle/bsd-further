@@ -16,12 +16,10 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (View scaleBot)
 open scoped Classical
 
 /-- Sum scores on words. -/
-def tsumScore {X : Type} (s : X → ℝ) (n : ℕ) : (Fin n → X) → ℝ :=
-  fun x => ∑ i, s (x i)
+def tsumScore {X : Type} (s : X → ℝ) (n : ℕ) : (Fin n → X) → ℝ := fun x => ∑ i, s (x i)
 
 /-- Monochromatic (given score on support). -/
-def Mono {X K : Type} [Zero K] (s : X → ℝ) (T : X → K) (b : ℝ) : Prop :=
-  ∀ x, T x ≠ 0 → s x = b
+def Mono {X K : Type} [Zero K] (s : X → ℝ) (T : X → K) (b : ℝ) : Prop := ∀ x, T x ≠ 0 → s x = b
 
 @[simp] lemma mono_indicator {X K : Type} [Zero K] {s : X → ℝ} {T : X → K} {b : ℝ}
     {B : Set X} :
@@ -37,8 +35,8 @@ lemma scale_inv_le {n : ℕ} (hn : 0 < n) {x y : WithBot ℝ} :
   cases x <;> cases y <;>
     simp [-WithBot.coe_mul, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, inv_mul_le_iff₀ (by positivity : (0 : ℝ) < n)]
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 

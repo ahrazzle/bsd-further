@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.MaskFlag
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Paint
@@ -21,8 +22,9 @@ variable {d : Dim T.M} {w v β : ℝ} {A B : Box} {C : Set T.Color}
 variable {p : Page T E (Fin g)}
 
 /-- A cut represented by one common portrait across the colors. -/
-structure Stencil (T : First) {d : Dim T.M} {w : ℝ} (B : Box)
-    (C : Set T.Color) (x : T.L d w) (P : ℝ → Row d) : Prop where
+structure Stencil
+    (T : First) {d : Dim T.M} {w : ℝ} (B : Box) (C : Set T.Color) (x : T.L d w) (P : ℝ → Row d)
+    : Prop where
   portrait : Portrait T.K B.h P
   eq_paint : x = ⨆ c ∈ C, T.paint w B c P
 
@@ -83,8 +85,7 @@ lemma mono_rows (a : Mask g (E.Point KB)) (J : AdjRows E) (s) :
   Submodule.span_mono (Set.image_mono (fun _ hj => lt_of_lt_of_le hj h))
 
 /-- Profile of row tests across box ages. -/
-abbrev stencil (a : Mask g (E.Point KB)) (p : Page T E (Fin g))
-    (f : ℝ → ℝ) (u : ℝ) : Row p.dim :=
+abbrev stencil (a : Mask g (E.Point KB)) (p : Page T E (Fin g)) (f : ℝ → ℝ) (u : ℝ) : Row p.dim :=
   fun j => a.rows E.adapt (p.slot j) (f u)
 
 lemma stencil_pure (hp : p.Geometry)
@@ -115,9 +116,10 @@ lemma mono_rows (sp : Spray E g) (J : AdjRows E) (s q) :
     Monotone (sp.rows J s q) := fun _ _ h =>
   iSup₂_mono fun a _ => a.mono_rows J s h
 
-abbrev stencil (sp : Spray E g) (p : Page T E (Fin g))
-    (q : Query g (E.Point KB)) (f : ℝ → ℝ) (u : ℝ) : Row p.dim :=
-  fun j => sp.rows E.adapt (p.slot j) q (f u)
+abbrev stencil
+    (sp : Spray E g) (p : Page T E (Fin g)) (q : Query g (E.Point KB)) (f : ℝ → ℝ) (u : ℝ)
+    : Row p.dim := fun j =>
+  sp.rows E.adapt (p.slot j) q (f u)
 
 lemma stencil_eq (sp : Spray E g) (p : Page T E (Fin g)) (q f) :
     sp.stencil p q f = ⨆ a ∈ sp.emit q, a.stencil p f := by
@@ -145,21 +147,19 @@ namespace Study
 variable (s : Study)
 
 /-- Component stencil for the source spray query. -/
-abbrev traceRows (i : s.Ω) (q : s.Addr) (f : ℝ → ℝ) :=
-  (s.spray (s.k i)).stencil (s.sourceAt i) q f
+abbrev traceRows (i : s.Ω) (q : s.Addr) (f : ℝ → ℝ) := (s.spray (s.k i)).stencil (s.sourceAt i) q f
 
-abbrev IsSafe (i : s.Ω) (q : s.Addr) :=
-  (s.spray (s.k i)).Safe (s.tape i) q
+abbrev IsSafe (i : s.Ω) (q : s.Addr) := (s.spray (s.k i)).Safe (s.tape i) q
 
-abbrev IsNamed (i : s.Ω) (a : s.Patch) :=
-  a.All (· ∈ s.E.rational (s.tape i).K)
+abbrev IsNamed (i : s.Ω) (a : s.Patch) := a.All (· ∈ s.E.rational (s.tape i).K)
 
-abbrev panel (i : s.Ω) (w : ℝ) (B : Box)
-    (C : Set (s.tape i).Color) (q : s.Addr) (β : ℝ) : (s.sourceAt i).X w :=
+abbrev panel (i : s.Ω) (w : ℝ) (B : Box) (C : Set (s.tape i).Color) (q : s.Addr) (β : ℝ)
+    : (s.sourceAt i).X w :=
   (s.spray (s.k i)).plate (s.sourceAt i) w B C q β
 
-abbrev traceStencil (i : s.Ω) (B : Box) (C : Set (s.tape i).Color)
-    (y : (s.sourceAt i).L w) (q : s.Addr) (f : ℝ → ℝ) :=
+abbrev traceStencil
+    (i : s.Ω)
+    (B : Box) (C : Set (s.tape i).Color) (y : (s.sourceAt i).L w) (q : s.Addr) (f : ℝ → ℝ) :=
   Stencil (s.tape i) B C y (s.traceRows i q f)
 
 lemma stencil_panel [GeometryAPI] (hw : B.mass ≤ w)
@@ -170,11 +170,9 @@ lemma stencil_panel [GeometryAPI] (hw : B.mass ≤ w)
   Spray.stencil_plate (s.source_valid _).geo hw C hs hb ht
 
 /-- Count of cloud thicknesses hit, and corresponding projected offset. -/
-abbrev bill (w : WI) (k : ℕ) (q : s.Addr) :=
-  through (spread k) (badge s.E k) q w
+abbrev bill (w : WI) (k : ℕ) (q : s.Addr) := through (spread k) (badge s.E k) q w
 
-abbrev delay (x : TI) (i : s.Ω) (q : s.Addr) :=
-  offset (s.Lk i) (badge s.E (s.k i)) x.1 q
+abbrev delay (x : TI) (i : s.Ω) (q : s.Addr) := offset (s.Lk i) (badge s.E (s.k i)) x.1 q
 
 lemma delay_eq (x : TI) (i : s.Ω) (q : s.Addr) :
     s.delay x i q = s.bill x.1 (s.k i) q / (s.Lk i : ℝ)^2 := rfl
@@ -187,8 +185,9 @@ variable {s : Study} {x : TI} (h : Hatch s x) {i : s.Ω}
 
 abbrev Tight (i) := (h.M i).Small (s.tape i).K (h.ε i)
 
-abbrev stencil (i : s.Ω) (B : Box) (C : Set (s.tape i).Color)
-    (y : (h.page i).L (s.p.w x)) (a : s.Patch) (f : ℝ → ℝ) :=
+abbrev stencil
+    (i : s.Ω)
+    (B : Box) (C : Set (s.tape i).Color) (y : (h.page i).L (s.p.w x)) (a : s.Patch) (f : ℝ → ℝ) :=
   Stencil (s.tape i) B C y (a.stencil (h.page i) f)
 
 lemma w_le_wide (i) : s.p.w x ≤ h.wide i :=

@@ -12,9 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Stack
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-
-open scoped Classical
 
 variable {C : Sheet} {ι : Type*} [Finite ι] (s : C.Stack ι)
 
@@ -22,9 +19,10 @@ variable [C.Tensor] (Y : C.Ob)
 
 section Right
 
-theorem linked_tensorRight :
-    Map.LinkedStack s (s.tensorRight Y)
-      (fun i => Y.tensorRight.link (s.part i)) (Y.tensorRight.link s.total) where
+theorem linked_tensorRight
+    : Map.LinkedStack s (s.tensorRight Y)
+      (fun i => Y.tensorRight.link (s.part i))
+      (Y.tensorRight.link s.total) where
   part_src _ := Map.src_link _ trivial
   part_tgt _ := Map.tgt_link _ trivial
   src := Map.src_link _ trivial
@@ -33,8 +31,8 @@ theorem linked_tensorRight :
 
 variable [C.Rectangle] [C.Length] [C.ProductLength] [C.Complete]
 
-theorem tensorRight_box_rFlag (y : Y.Flag) :
-    (s.tensorRight Y).boxFlag (fun i => (s.part i).rFlag Y y) = s.total.rFlag Y y :=
+theorem tensorRight_box_rFlag (y : Y.Flag)
+    : (s.tensorRight Y).boxFlag (fun i => (s.part i).rFlag Y y) = s.total.rFlag Y y :=
   atCut_ext fun r => by
     rw [atCut_boxFlag]
     refine Eq.trans ?_ (s.total.atCut_rFlag Y y r).symm
@@ -46,21 +44,20 @@ variable (x : s.total.Flag) (y : Y.Flag)
 
 variable [LinearOrder ι]
 
-theorem tensorRight_graded_lFlag :
-    (s.tensorRight Y).gradedFlag (s.total.lFlag Y x) = s.total.lFlag Y (s.gradedFlag x) := by
+theorem tensorRight_graded_lFlag
+    : (s.tensorRight Y).gradedFlag (s.total.lFlag Y x) = s.total.lFlag Y (s.gradedFlag x) := by
   let : C.FlatRects := ProductLength.flatRects
   rw [← Ob.link_tensorRight_flagTo, ← Ob.link_tensorRight_flagTo]
   exact ((s.linked_tensorRight Y).flag_graded Y.scale_tensorRight x).symm
-
-variable [C.PureRects]
 
 end Right
 
 section Left
 
-theorem linked_tensorLeft :
-    Map.LinkedStack s (s.tensorLeft Y)
-      (fun i => Y.tensorLeft.link (s.part i)) (Y.tensorLeft.link s.total) where
+theorem linked_tensorLeft
+    : Map.LinkedStack s (s.tensorLeft Y)
+      (fun i => Y.tensorLeft.link (s.part i))
+      (Y.tensorLeft.link s.total) where
   part_src _ := Map.src_link _ trivial
   part_tgt _ := Map.tgt_link _ trivial
   src := Map.src_link _ trivial
@@ -69,8 +66,8 @@ theorem linked_tensorLeft :
 
 variable [C.Rectangle] [C.Length] [C.ProductLength] [C.Complete]
 
-theorem tensorLeft_chargeFlag (r : ι → ℝ) :
-    (s.tensorLeft Y).chargeFlag r = Y.rFlag s.total (s.chargeFlag r) := by
+theorem tensorLeft_chargeFlag (r : ι → ℝ)
+    : (s.tensorLeft Y).chargeFlag r = Y.rFlag s.total (s.chargeFlag r) := by
   let : C.FlatRects := ProductLength.flatRects
   exact ((s.linked_tensorLeft Y).flag_charge Y.scale_tensorLeft r).symm.trans
     (Y.link_tensorLeft_flagTo s.total _)
@@ -79,15 +76,12 @@ variable (x : s.total.Flag) (y : Y.Flag)
 
 variable [LinearOrder ι]
 
-theorem tensorLeft_graded_rFlag :
-    (s.tensorLeft Y).gradedFlag (Y.rFlag s.total x) = Y.rFlag s.total (s.gradedFlag x) := by
+theorem tensorLeft_graded_rFlag
+    : (s.tensorLeft Y).gradedFlag (Y.rFlag s.total x) = Y.rFlag s.total (s.gradedFlag x) := by
   let : C.FlatRects := ProductLength.flatRects
   rw [← Ob.link_tensorLeft_flagTo, ← Ob.link_tensorLeft_flagTo]
   exact ((s.linked_tensorLeft Y).flag_graded Y.scale_tensorLeft x).symm
 
-variable [C.PureRects]
-
 end Left
-
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Stack

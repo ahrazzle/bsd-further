@@ -7,23 +7,18 @@ public import OAI.NumberTheory.RankCircuits.Freeze.Placement
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth VF St
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
-variable [z.Weld] [z.RichHarp]
+variable [z.Weld]
 
 set_option linter.unusedSectionVars false
-variable [SQ.Passage]
 
 namespace Cruise
 variable (R : Cruise z)
@@ -31,10 +26,6 @@ variable (R : Cruise z)
 def showboat (p : Pano z) : z.High.Pt :=
   z.forward.map' ((R.bow p).clip (topS.res amplitude))
     ⟨_,by rtrop only,Pt.clip_box _ (by rtrop only)⟩
-
-@[legal] theorem legal_showboat : Legal R.showboat := by
-  unfold showboat bow tack pair clocks
-  legal
 
 /-- Horizontal convention. -/
 def phon (p : Pano z) : z.High.Pt := R.showboat (pan true p)

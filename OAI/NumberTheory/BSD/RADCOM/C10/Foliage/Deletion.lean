@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Iris
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Canopy
@@ -12,9 +13,9 @@ variable {ι J : Type} [Finite ι] [Finite J] (c : L.Cloth ι)
 
 /-- Rank after imposing a single mask on the section. -/
 structure Shortening (L : Weaver W G) (S : Sky G a) : Prop where
-  mask {ι : Type} [Finite ι] (c : L.Cloth ι) (B : Edges ι Packet) (i : ι) (P : Portion) :
-    len (c.sec (B.profile G) ⊓ c.cyl i (c.mask i P.l P.r)) =
-      S.v B (c.width - B.fee - atOne i P.size)
+  mask {ι : Type} [Finite ι] (c : L.Cloth ι) (B : Edges ι Packet) (i : ι) (P : Portion)
+    : len (c.sec (B.profile G) ⊓ c.cyl i (c.mask i P.l P.r))
+      = S.v B (c.width - B.fee - atOne i P.size)
 
 omit [W.Core] in
 private lemma single (A : W.C.Ob) (X : W.G.Cut) (p : Portion) (t : ℝ) :
@@ -47,7 +48,7 @@ lemma mask_capacity [L.Ready] (i : ι) (P : Portion)
   rw [c.sec_peel_incident (removesSubtype i)]
   exact k
 
-lemma shortening [S.Basic] [W.Scaled] [R.Law] [R.HasTapes] [C08.StarTheory.{0}]
+lemma shortening [S.Basic] [W.Scaled] [R.Law] [R.HasTapes]
     (h : L.Link R S) : Shortening L S := by
   have := h.ready
   constructor

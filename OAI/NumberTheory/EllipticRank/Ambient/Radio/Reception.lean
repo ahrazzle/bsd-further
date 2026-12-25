@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Radio.Relay
@@ -13,11 +14,10 @@ open NumberField WPrism DeskTheory Gate Gems FQ Spectrum
 open Flow (Test)
 
 namespace Production
-abbrev finCtx {F : Flow} (c : Flow.Ctx F) : Fintype c.Ω :=
-  Fintype.ofFinite _
+abbrev finCtx {F : Flow} (c : Flow.Ctx F) : Fintype c.Ω := Fintype.ofFinite _
 
-scoped instance floorFinite (P : Production) {R : P.Shape} (x : P.Ore R) :
-    Fintype (P.floor x).Ω := finCtx (P.floor x)
+scoped instance floorFinite (P : Production) {R : P.Shape} (x : P.Ore R) : Fintype (P.floor x).Ω :=
+  finCtx (P.floor x)
 
 variable (P : Production) {p : Nat.Primes} (A : P.Port p) {R : P.Shape}
 
@@ -36,14 +36,12 @@ variable {P A} {x : P.Ore R} {I T : Type} {r : Voice R}
 namespace Trial
 variable (D : P.Trial A x T)
 
-def Sees (a : P.frame.Cmd r) :=
-  ∀ q ∈ P.earshot x a D.c.v, q ∈ D.t
+def Sees (a : P.frame.Cmd r) := ∀ q ∈ P.earshot x a D.c.v, q ∈ D.t
 
 lemma sees_add (a b : P.frame.Cmd r) : D.Sees (a+b) ↔ D.Sees a ∧ D.Sees b := by
   simp only [Sees,earshot_add,Test.mem_add]; grind
 
-def val (y : (P.floor x).Ω → T → I → 𝓞 P.K) : D.c.Vec I :=
-  D.c.P.blend D.hue (fun i => y i D.seat)
+def val (y : (P.floor x).Ω → T → I → 𝓞 P.K) : D.c.Vec I := D.c.P.blend D.hue (fun i => y i D.seat)
 
 end Trial
 
@@ -64,12 +62,12 @@ lemma reads (h : A.sea I ≤ X) (y : (P.floor x).Ω → I → 𝓞 P.K)
   rw [Scenery.quay, ← (A.P v).ink_coord, xray_flat]
   rfl
 
-variable [Finite T] {S : P.Shape} {s : Voice S}
-    {g : R.Hom S} {a : P.frame.Cmd r} {f : P.BandRead T I s}
+variable
+  [Finite T] {S : P.Shape} {s : Voice S} {g : R.Hom S} {a : P.frame.Cmd r} {f : P.BandRead T I s}
 
 variable (P) in
-abbrev audibleTapes (x : P.Ore R) (g : R.Hom S) (f : P.BandRead T I s) :=
-  fun i j => (P.kit.coord I).symm (f (s.code (P.hear x g i)) j)
+abbrev audibleTapes (x : P.Ore R) (g : R.Hom S) (f : P.BandRead T I s) := fun i j =>
+  (P.kit.coord I).symm (f (s.code (P.hear x g i)) j)
 
 variable (hp : p ∈ P.primes)
 include hp

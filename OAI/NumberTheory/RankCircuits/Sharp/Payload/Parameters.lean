@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Supply
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.Encoder.Payload
 open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
-
 
 /-- Price for all deep bits. -/
 def deep (H g : ℝ) (L : ℕ) := H * (g + log L)
@@ -50,7 +50,6 @@ structure Stage (K : Type) [Field K] [NumberField K] where
   W : ℝ
   lo : span A H g L ≤ W
   hi : W ≤ 2 * span A H g L
-
 
 /-- Absorb a multiplicative factor into the exponent (with coarse margins). -/
 lemma soak {c x y : ℝ} (h : c ≤ y-x+1) : c * exp x ≤ exp y := by

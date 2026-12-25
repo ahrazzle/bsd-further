@@ -14,6 +14,9 @@ variable {S A B : Obj.{0}} {m : ℕˢ}
 @[internal] def Fits (P : zMat S) (f g : S ⟶ᵢ B) : Prop :=
   ∀ i j, P i j ≠ 0 → f j = g i
 
+lemma Fits.const (P : zMat S) (b : B) : Fits P (iconst S b) (iconst S b) :=
+  fun _ _ _ => by simp only [iconst_apply]
+
 lemma Fits.map {P : zMat S} {f g : S ⟶ᵢ B} (h : Fits P f g) (u : B ⟶ᵢ A) :
     Fits P (icomp u f) (icomp u g) := fun i j hp => by rw [icomp_apply,icomp_apply,h i j hp]
 

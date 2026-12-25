@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Propagation
@@ -17,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Set OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil.AR
 
 variable {T : First} {E : Curve} {ι : Type} {v : T.Place}
-
 
 lemma absOf_restr (T : First) (v : T.Place) :
     (absOf v).restr T.K = Emb.av (T.emb v) := by
@@ -75,9 +75,9 @@ lemma horiz_shift {P Q : ι → E.Point KB} (hP : ∀ j, P j ∈ E.rational T.K)
 
 namespace Page.Germ
 
-variable [T.Valid] [Fintype ι] [DecidableEq ι] [AngleAPI.{1,0}] [JetRowThm]
-    {p : Page T E ι} (h : p.Germ v)
-    {A B : Box} {w s t z : ℝ} {C D : Set T.Color} {P Q : ι → E.Point KB} {c : ι → ℝ}
+variable
+  [T.Valid] [Fintype ι] [DecidableEq ι] [AngleAPI.{1, 0}] {p : Page T E ι} (h : p.Germ v)
+  {A B : Box} {w s t z : ℝ} {C D : Set T.Color} {P Q : ι → E.Point KB} {c : ι → ℝ}
 include h
 
 lemma cross_horiz (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
@@ -93,8 +93,7 @@ lemma cross_horiz (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤
   h.cross hwA hwB (named_horiz hP) (named_horiz hQ) hc hst ht e maps
     (fun g _ => horiz_shift hP hσ move g) hz
 
-lemma contact_horiz [RowContact]
-    (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
+lemma contact_horiz (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
     (hP : ∀ j, P j ∈ E.rational T.K) (hQ : ∀ j, Q j ∈ E.rational T.K)
     (hc : 0 ≤ c) (hs : s ≤ B.h) (e : A.band = B.band)
     {i} (same : ∀ j ≠ i, P j = Q j) (hi : 0 < c i) (hi' : c i ≤ 1)
@@ -112,10 +111,9 @@ lemma contact_horiz [RowContact]
     rw [← ct]
     exact contact_lower h.unram _ hPQ (ct.symm ▸ hl)
 
-
 open C04.FA
 
-omit h [T.Valid] [AngleAPI] [JetRowThm] in
+omit h [T.Valid] [AngleAPI] in
 private lemma shrink (hw : B.h * logPrime v.1 ≤ w) (I : Band)
     {f} (hf : 0 < f) (hz : 0 < z) :
     let a := (I.box (B.h - z/f)).h
@@ -147,9 +145,7 @@ lemma cone_cross (i) {I : Band} {n : ℤ} {P Q β}
     · exact move
     · exact map_zero _
 
-
-lemma cone_contact [RowContact] (i) {P Q l}
-    (hw : B.h * logPrime v.1 ≤ w)
+lemma cone_contact (i) {P Q l} (hw : B.h * logPrime v.1 ≤ w)
     (hP : P ∈ E.rational T.K) (hQ : Q ∈ E.rational T.K)
     (hl : 0 < l) (ct : E.contact (absOf v) (P-Q) = l) (hz : 0 < z) :
     (p.A w).red v z (p.cone w i univ P 1 (B.band.box (B.h - z / (B.nuLo*l)))) ≤

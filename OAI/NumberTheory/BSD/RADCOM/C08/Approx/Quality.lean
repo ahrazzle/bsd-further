@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Test
 import Mathlib.Tactic.Linarith
@@ -56,15 +57,13 @@ namespace Stock
 variable (P : Stock S) (a : Layout)
 
 def sq : Square W S.good :=
-  ⟨P.all, _, _, P.nice a.v, P.nice a.u, P.pin ∘ a.w, P.pin_inj.comp a.inj,
-   fun _ => P.pin_outside _⟩
+  ⟨P.all, _, _, P.nice a.v, P.nice a.u, P.pin ∘ a.w, P.pin_inj.comp a.inj, fun _ => P.pin_outside _⟩
 
 def joint := (P.sq a).joint S.j S.j
 
 lemma joint_sub (l) : P.joint a l ≤ P.U := (P.sq a).sub ..
 
-def cap (j : g.Tuple) :=
-  ∑ b ∈ g.ball E.k j, E.p (P.pin (here a.v)) (P.pin (here a.u)) b
+def cap (j : g.Tuple) := ∑ b ∈ g.ball E.k j, E.p (P.pin (here a.v)) (P.pin (here a.u)) b
 
 lemma cap_joint [Bi K] {l} (hl : l ∈ (P.sq a).heavy S.j S.j) :
     (P.joint a l).Fixed (P.cap a (S.tuple l)) := by
@@ -116,8 +115,7 @@ lemma test_error :
   · exact sum_le_sum fun i _ => (out.mul_le ..).trans (P.error ..)
   · simp [card_pin, mul_assoc]
 
-def score (j : g.Tuple) :=
-  out (P.cap a j) P.U - out ((P.test a - ↑(g.code j))*P.cap a j) P.U
+def score (j : g.Tuple) := out (P.cap a j) P.U - out ((P.test a - ↑(g.code j)) * P.cap a j) P.U
 
 variable [Bi K]
 
@@ -134,17 +132,15 @@ private lemma fiber (j : g.Tuple) :
     obtain ⟨_,rfl⟩ := mem_filter.mp hl
     exact P.model_joint a l
 
-theorem quality [Nonempty L] :
-    (1 - g.ε) * mass P.U ≤ ∑ j, P.score a j := by
-  have h : (1 - t.ξ) * mass P.U ≤
-      ∑ l ∈ (P.sq a).heavy S.j S.j, mass (P.joint a l) :=
+theorem quality [Nonempty L] : (1 - g.ε) * mass P.U ≤ ∑ j, P.score a j := by
+  have h : (1 - t.ξ) * mass P.U ≤ ∑ l ∈ (P.sq a).heavy S.j S.j, mass (P.joint a l) :=
     (P.sq a).heavy_bound S.hj S.hj
   rw [← sum_fiberwise _ S.tuple] at h
   have k := h.trans (sum_le_sum fun j _ => P.fiber a j)
   have sz := g.size_tuple
   unfold size at sz
   rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, sz, ← mul_assoc] at k
-  have b : t.ξ + (g.n : ℝ)^5 * (4 * (20 * g.ρ)) ≤ g.ε :=
+  have b : t.ξ + (g.n : ℝ) ^ 5 * (4 * (20 * g.ρ)) ≤ g.ε :=
     (add_le_add t.xi_le le_rfl).trans g.budget
   linarith only [k, mul_le_mul_of_nonneg_right b (mass_nn P.U)]
 

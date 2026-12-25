@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: same station as main.
 
@@ -11,13 +12,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Archive
 
 open MW Arena ScaleSeq
-variable [PlaceAPI] (z : Archive)
+variable (z : Archive)
 
 abbrev harpSQ := z.vf
 
@@ -40,8 +40,6 @@ abbrev harpStage : Stage z.main :=
     thin := by
       change (hiSlot.ell ≺ₐ[_] 1) ∧ (1 / hiSlot.nu * hiSlot.self ≺ₐ[_] 1)
       trop }
-
-variable [SQ.Passage]
 
 /-- Has a representative with height at most zero through the stated precision. -/
 def ClearHarp (X : z.Z.Pt) : Prop :=

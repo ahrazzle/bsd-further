@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
@@ -24,8 +25,7 @@ namespace Selection
 variable (p : Selection α β)
 
 /-- Restrict the joint space. -/
-def loc (w : GridBase β Λ) : GridBase α Λ :=
-  (w.1, fun i => w.2 (p.keep i))
+def loc (w : GridBase β Λ) : GridBase α Λ := (w.1, fun i => w.2 (p.keep i))
 
 def word (I : Type) : Selection (I × α) (I × β) where
   keep x := (x.1, p.keep x.2)
@@ -41,11 +41,12 @@ def inl : Selection α (α ⊕ β) where
   keep := Sum.inl
   pad := {
     toFun x := Sum.elim x 0
-    map_zero' := funext (by rintro (_|_) <;> rfl)
-    map_add' _ _ := funext (by
-      rintro (_|_)
-      · rfl
-      · exact (zero_add (0 : Γ)).symm)
+    map_zero' := funext (by rintro (_ | _) <;> rfl)
+    map_add' _ _ :=
+      funext (by
+        rintro (_ | _)
+        · rfl
+        · exact (zero_add (0 : Γ)).symm)
   }
   pad_keep _ _ := rfl
 
@@ -72,8 +73,7 @@ def select : Grid V α Λ where
   σ_zero := by rw [map_zero, σ_zero]
   σ_add _ _ := by rw [map_add, σ_add]
   σ_mul_B a f := by
-    change _ * g.B (fun w => f (p.loc w)) =
-      g.B (fun w => f ((p.loc w).1, (p.loc w).2 - a)) * _
+    change _ * g.B (fun w => f (p.loc w)) = g.B (fun w => f ((p.loc w).1, (p.loc w).2 - a)) * _
     rw [g.σ_mul_B]
     refine congrArg (· * _) (congrArg g.B (funext fun w => congrArg f (Prod.ext rfl ?_)))
     funext i
@@ -213,8 +213,7 @@ lemma commutes_move {p : Selection α β} {t} (h : p.Spare t) (x) :
 variable (s : Slots ι)
 
 /-- Row projector. -/
-def rowMask (i : ι) : V.End :=
-  g.mask {w | s.tag (w.2 t) = i}
+def rowMask (i : ι) : V.End := g.mask {w | s.tag (w.2 t) = i}
 
 private lemma mask_move (i j : ι) :
     g.rowMask t s i * g.move t (s.shift i - s.shift j) =

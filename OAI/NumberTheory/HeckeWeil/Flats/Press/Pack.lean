@@ -8,14 +8,12 @@ For reinterpreting old row on `B × Y × Vec k` after picking a mixer, preservin
 and contraction.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 
-variable {B D X Y J : Type} [AddCommGroup X] [AddCommGroup Y]
-  (σ : Y ≃+ X)
+variable {B D X Y J : Type} [AddCommGroup X] [AddCommGroup Y] (σ : Y ≃+ X)
 
 /-- Position in old coordinates. -/
 def sendPos : B × Y ≃ B × X := (Equiv.refl _).prodCongr σ.toEquiv
@@ -29,8 +27,7 @@ lemma Frame.send_pack (f : Frame D B X) (p z) :
   simp [send, pack, sendPos]
 
 /-- Reorder fabric. -/
-def Fabric.pack (f : Fabric D B X) : Fabric D B Y :=
-  ⟨f.graph.pack σ, fun z => f.w (sendPos σ z)⟩
+def Fabric.pack (f : Fabric D B X) : Fabric D B Y := ⟨f.graph.pack σ, fun z => f.w (sendPos σ z)⟩
 
 namespace Fabric
 

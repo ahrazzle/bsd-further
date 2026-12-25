@@ -13,12 +13,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open scoped OnePoint
 
 /-- Rational projective line. -/
 abbrev P := OnePoint ℚ
-
 
 section
 
@@ -26,8 +24,7 @@ variable {K : Type*} [Field K]
 
 open scoped Classical in
 /-- Homogeneous coordinates (dummy ∞ if both vanish). -/
-def ratio (a c : K) : OnePoint K :=
-  if c = 0 then ∞ else ↑(a/c)
+def ratio (a c : K) : OnePoint K := if c = 0 then ∞ else ↑(a / c)
 
 lemma ratio_eq [DecidableEq K] (a c : K) :
     ratio a c = if c = 0 then ∞ else ↑(a/c) := by

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Model
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.CarryPull
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 import OAI.NumberTheory.HeckeWeil.AR.Shift
 
 /-!
@@ -23,17 +24,15 @@ lemma Op.radix_bound {M : WeightPlan} {F : Type} [Field F] [NumberField F]
 
 namespace Model
 
-variable {p : Nat.Primes} {M : WeightPlan} [MapAPI]
+variable {p : Nat.Primes} {M : WeightPlan}
 variable {G : Geo M.scale} [GroupLaw G] [EA G]
 variable (m : Model p G)
 variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
 variable (σ : FinEmb F p) (d : Dim M) (N : Modulus)
-variable [BoxAPI] {s t b : ℝ}
-
+variable {s t b : ℝ}
 
 variable {B : Box}
 
-omit [MapAPI] [BoxAPI] in
 private lemma b_nonneg (ht : 0 ≤ t) (hb : Precise p b B t) : 0 ≤ b :=
   le_trans (add_nonneg (mul_nonneg B.h_nonneg (lg_pos p).le)
     (div_nonneg ht B.nuLo_pos.le)) hb.le
@@ -41,7 +40,7 @@ private lemma b_nonneg (ht : 0 ≤ t) (hb : Precise p b B t) : 0 ≤ b :=
 private lemma change {b' : ℝ} (ht : 0 ≤ t) (hb : Precise p b B t) (h : b ≤ b') :
     Ent.pull 0 (digit F d N p b) (m.send (box σ d b B t)) =
       Ent.pull 0 (digit F d N p b') (m.send (box σ d b' B t)) := by
-  rw [← m.congr (BoxAPI.pull_box_change σ d ht hb h), m.pull]
+  rw [← m.congr (BoxLaws.pull_box_change σ d ht hb h), m.pull]
   exact ((Op.id F d).pull_reduce (Op.id F d)
     (eventually_radix_dvd p (b_nonneg ht hb) h) N 0 _).symm
 
@@ -54,19 +53,18 @@ lemma beta_eq (ht : 0 ≤ t) (hb : Precise p b B t) :
   · exact change m σ d N ht hb₀ h
   · exact (change m σ d N ht hb h).symm
 
-
-omit [BoxAPI] [IsGalois ℚ F] in
+omit [IsGalois ℚ F] in
 lemma beta_nonneg (B : Box) (t : ℝ) : 0 ≤ m.beta σ d N B t := by
   rw [← anchor_zero]
   exact (quasi_digit ..).pull_lower _ _
 
-omit [BoxAPI] [EA G] in
+omit [EA G] in
 lemma send_scalar (D : Digit p M) {t : ℝ} (ht : 0 ≤ t) :
     m.send (PosLat.shift (⊥ : D.Pos) t) = anchor t := by
   rw [m.shift _ ht, m.bot]; rfl
 
 lemma beta_le (B : Box) (ht : 0 ≤ t) : m.beta σ d N B t ≤ anchor t :=
-  (quasi_digit ..).pull_upper ht ((m.mono (BoxAPI.box_le σ d _ B ht)).trans_eq
+  (quasi_digit ..).pull_upper ht ((m.mono (BoxLaws.box_le σ d _ B ht)).trans_eq
     (m.send_scalar _ ht))
 
 lemma beta_mono {A : Box} (hAB : A ≤ B) (hs : 0 ≤ s) (hst : s ≤ t) :
@@ -75,11 +73,10 @@ lemma beta_mono {A : Box} (hAB : A ≤ B) (hs : 0 ≤ s) (hst : s ≤ t) :
     simp only [Precise, ← max_lt_iff]; exact exists_gt _
   obtain ⟨b,hA,hB⟩ := this
   rw [m.beta_eq _ _ _ hs hA, m.beta_eq _ _ _ (hs.trans hst) hB]
-  exact (quasi_digit ..).pull_mono 0 (m.mono (BoxAPI.box_mono σ d b hAB hs hst))
+  exact (quasi_digit ..).pull_mono 0 (m.mono (BoxLaws.box_mono σ d b hAB hst))
 
 lemma beta_zero (B : Box) : m.beta σ d N B 0 = 0 :=
   le_antisymm ((m.beta_le σ d N B le_rfl).trans_eq anchor_zero) (m.beta_nonneg ..)
-
 
 lemma beta_suffix (B : Box) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     m.beta σ d N B (s+t) ⊔ anchor s = AR.shift (m.beta σ d N B t) s := by
@@ -87,7 +84,7 @@ lemma beta_suffix (B : Box) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     simp only [Precise, ← max_lt_iff]; exact exists_gt _
   obtain ⟨b,hb,hb'⟩ := this
   rw [m.beta_eq _ _ _ (add_nonneg hs ht) hb, m.beta_eq _ _ _ ht hb']
-  have h := m.congr (BoxAPI.box_suffix σ d hs ht hb)
+  have h := m.congr (BoxLaws.box_suffix σ d hs ht hb)
   rw [m.sup, m.send_scalar _ hs, m.shift _ hs] at h
   have hq := quasi_digit (F := F) (d := d) N p b
   have h' := congrArg (Ent.pull s (digit F d N p b)) h
@@ -100,8 +97,7 @@ lemma len_beta_le (B : Box) (ht : 0 ≤ t) :
   obtain ⟨b,hb⟩ : ∃ b, Precise p b B t := exists_gt _
   rw [m.beta_eq σ d N ht hb]
   exact ((quasi_digit ..).len_pull_zero (m.nonneg (box σ d b B t))).trans_eq
-    ((m.len_send (box σ d b B t)).trans (BoxAPI.len_box σ d ht hb))
-
+    ((m.len_send (box σ d b B t)).trans (BoxLaws.len_box d B σ ht hb))
 
 variable {N} {N' : Modulus}
 variable {K : Type} [Field K] [NumberField K] {e : Dim M}
@@ -115,7 +111,7 @@ lemma pull_beta {A : Op K e F d} {a : ℝ} (h : A.Bound a)
   rw [m.beta_eq σ d _ ht hb, m.pull]
   exact h.pull_digit hw ..
 
-omit [BoxAPI] [IsGalois ℚ F] in
+omit [IsGalois ℚ F] in
 lemma pull_id_beta (hw : N.width ≤ N'.width) (B : Box) (t : ℝ) :
     Ent.pull 0 ((Op.id F d).eval N N') (m.beta σ d N' B t) = m.beta σ d N B t :=
   (Op.id_bound (F := F) (d := d)).pull_eval ((add_zero _).le.trans hw) (Op.id F d) 0 _
@@ -126,7 +122,7 @@ lemma pull_other_beta {q : Nat.Primes} (h : p ≠ q)
       m.beta σ d N B t := by
   obtain ⟨b,hb⟩ : ∃ b, Precise p b B t := exists_gt _
   rw [m.pull_beta σ d (Op.radix_bound q hs) hw ht hb,
-    m.congr (BoxAPI.pull_box_other σ d b h s B t)]
+    m.congr (BoxLaws.pull_box_other σ d b h s B t)]
   exact (m.beta_eq σ d N ht hb).symm
 
 lemma len_pull_radix_beta (hs : 0 ≤ s) (hw : N.width + s ≤ N'.width) (ht : 0 ≤ t)
@@ -135,7 +131,7 @@ lemma len_pull_radix_beta (hs : 0 ≤ s) (hw : N.width + s ≤ N'.width) (ht : 0
       (m.beta σ d N' B t)) ≤ t * (d.ratio * B.mass) - s * (d.ratio * B.vol) := by
   obtain ⟨b,hb⟩ : ∃ b, Precise p b B t := exists_gt _
   rw [m.pull_beta σ d (Op.radix_bound p hs) hw ht hb,
-    ← BoxAPI.len_pull_box σ d hs ht' hb, ← m.len_send]
+    ← BoxLaws.len_pull_box d _ σ hs ht' hb, ← m.len_send]
   exact (quasi_digit ..).len_pull_zero (m.nonneg (Digit.Pos.pull (tapeDigit p F d b) ..))
 
 end Model

@@ -13,8 +13,7 @@ open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits
 open Filter Topology
 open scoped Classical
 
-variable {S T U K X : Type} [Field K] {v : AbsoluteValue K ℝ}
-  {W : Finset S → ℝ}
+variable {S T U K X : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
 
 variable {I : Type*}
 
@@ -62,7 +61,6 @@ lemma tendsto_soft {J : Type*} [Fintype J] {l : Filter I} {r : ℝ}
     rw [ite_eq_right hi.ne']
     rfl
 
-
 lemma eventually_width_le {Ws : I → Finset S → ℝ} (l : Filter I)
     (ps : ∀ i, Price (Ws i) v)
     (hb : ∀ a b, ∃ C, ∀ᶠ i in l, (ps i).d a b ≤ C)
@@ -107,61 +105,67 @@ private lemma hasLim {Y : Type*} [TopologicalSpace Y] [Nonempty Y]
   obtain ⟨a, _, ha⟩ := hs.ultrafilter_le_nhds (u.map f) (le_principal_iff.mpr h)
   exact tendsto_nhds_limUnder ⟨a,ha⟩
 
-theorem compact {Ws : I → Finset S → ℝ} (u : Ultrafilter I)
-    (ps : ∀ i, Price (Ws i) v)
-    (hb : ∀ a b, ∃ C, ∀ᶠ i in u, (ps i).d a b ≤ C) :
-    ∃ W, ∃ p : Price W v,
+theorem compact
+    {Ws : I → Finset S → ℝ}
+    (u : Ultrafilter I) (ps : ∀ i, Price (Ws i) v) (hb : ∀ a b, ∃ C, ∀ᶠ i in u, (ps i).d a b ≤ C)
+    : ∃ W, ∃ p : Price W v,
       (∀ {X : Type} [Finite X] (L : Layout S X) (t : X → K),
-        Tendsto (fun i => (ps i).val L t) u (𝓝 (p.val L t))) ∧
-      (∀ a b, Tendsto (fun i => (ps i).d a b) u (𝓝 (p.d a b))) ∧
-      (∀ s : Finset S, s.Nonempty → Tendsto (fun i => Ws i s) u (𝓝 (W s))) := by
-
+          Tendsto (fun i => (ps i).val L t) u (𝓝 (p.val L t)))
+        ∧ (∀ a b, Tendsto (fun i => (ps i).d a b) u (𝓝 (p.d a b)))
+        ∧ (∀ s : Finset S, s.Nonempty → Tendsto (fun i => Ws i s) u (𝓝 (W s))) := by
   let w s := limUnder u (fun i => Ws i s)
-  have hw (s : Finset S) (hs : s.Nonempty) :
-      Tendsto (fun i => Ws i s) u (𝓝 (w s)) := by
-    obtain ⟨_,hh⟩ := eventually_width_le u ps hb hs
-    exact hasLim isCompact_Icc (hh.mono fun i hi => ⟨(ps i).width_nonneg _ hs,hi⟩)
+  have hw (s : Finset S) (hs : s.Nonempty) : Tendsto (fun i => Ws i s) u (𝓝 (w s)) := by
+    obtain ⟨_, hh⟩ := eventually_width_le u ps hb hs
+    exact hasLim isCompact_Icc (hh.mono fun i hi => ⟨(ps i).width_nonneg _ hs, hi⟩)
   have hn (s : Finset S) (hs : s.Nonempty) : 0 ≤ w s :=
     ge_of_tendsto (hw s hs) (.of_forall fun i => (ps i).width_nonneg _ hs)
-  let f {X : Type} [Finite X] (L : Layout S X) (t : X → K) :=
-    limUnder u (fun i => (ps i).val L t)
-  have hf {X : Type} [Finite X] (L : Layout S X) (t : X → K) :
-      Tendsto (fun i => (ps i).val L t) u (𝓝 (f L t)) := by
-    obtain ⟨_,hh⟩ := eventually_val_le u ps hb L t
-    exact hasLim isCompact_Icc (hh.mono fun _ hi => ⟨bot_le,hi⟩)
+  let f {X : Type} [Finite X] (L : Layout S X) (t : X → K) := limUnder u (fun i => (ps i).val L t)
+  have hf {X : Type} [Finite X] (L : Layout S X) (t : X → K)
+      : Tendsto (fun i => (ps i).val L t) u (𝓝 (f L t)) := by
+    obtain ⟨_, hh⟩ := eventually_val_le u ps hb L t
+    exact hasLim isCompact_Icc (hh.mono fun _ hi => ⟨bot_le, hi⟩)
   -- The field and absolute value stay fixed, so take each price law to the limit.
   obtain ⟨i, _⟩ := (eventually_true (f := u.toFilter)).exists
-  refine ⟨w,{
-    val := f
-    ultra := (ps i).ultra
-    val_eq_bot := by
-      intro X _ L T
-      constructor
-      · intro hb
-        funext x
-        have h : logBot (v (T x)) ≤ f L T :=
-          ge_of_tendsto (hf L T) (.of_forall fun j => (ps j).entry_le_val L T x)
-        simpa [hb, logBot] using h
-      · rintro rfl
-        exact tendsto_nhds_unique_of_eventuallyEq (hf L 0) tendsto_const_nhds
-          (.of_forall fun j => (ps j).val_eq_bot.mpr rfl)
-    val_tmul L M T U := tendsto_nhds_unique_of_eventuallyEq (hf _ _)
-      ((hf L T).add (hf M U)) (.of_forall fun j => (ps j).val_tmul L M T U)
-    val_smul L c T := tendsto_nhds_unique_of_eventuallyEq (hf _ _) ((hf L T).const_add _)
-      (.of_forall fun j => (ps j).val_smul L c T)
-    mono_kernel := by
-      intro X Y _ _ L M T U g hg hv h
-      exact le_of_tendsto_of_tendsto (hf M U) (hf L T)
-        (.of_forall fun j => (ps j).mono_kernel hg hv h)
-    width_nonneg := hn
-    width_singleton a := tendsto_nhds_unique_of_eventuallyEq (hw _ (by simp))
-      tendsto_const_nhds (.of_forall fun i => (ps i).width_singleton a)
-    direct := ?_
-  },hf,fun a b => hw _ (by simp),hw⟩
+  refine ⟨
+    w,
+    {
+      val := f
+      ultra := (ps i).ultra
+      val_eq_bot := by
+        intro X _ L T
+        constructor
+        · intro hb
+          funext x
+          have h : logBot (v (T x)) ≤ f L T :=
+            ge_of_tendsto (hf L T) (.of_forall fun j => (ps j).entry_le_val L T x)
+          simpa [hb, logBot] using h
+        · rintro rfl
+          exact tendsto_nhds_unique_of_eventuallyEq (hf L 0) tendsto_const_nhds
+            (.of_forall fun j => (ps j).val_eq_bot.mpr rfl)
+      val_tmul L M T U :=
+        tendsto_nhds_unique_of_eventuallyEq (hf _ _) ((hf L T).add (hf M U))
+          (.of_forall fun j => (ps j).val_tmul L M T U)
+      val_smul L c T :=
+        tendsto_nhds_unique_of_eventuallyEq (hf _ _) ((hf L T).const_add _)
+          (.of_forall fun j => (ps j).val_smul L c T)
+      mono_kernel := by
+        intro X Y _ _ L M T U g hg hv h
+        exact le_of_tendsto_of_tendsto (hf M U) (hf L T)
+          (.of_forall fun j => (ps j).mono_kernel hg hv h)
+      width_nonneg := hn
+      width_singleton a :=
+        tendsto_nhds_unique_of_eventuallyEq (hw _ (by simp)) tendsto_const_nhds
+          (.of_forall fun i => (ps i).width_singleton a)
+      direct := ?_
+    },
+    hf,
+    fun a b => hw _ (by simp),
+    hw
+  ⟩
   intro X J _ _ s L t hs hL ht
   exact tendsto_nhds_unique_of_eventuallyEq (hf L _)
-    (tendsto_soft (hn s hs) (hw s hs)
-      (.of_forall fun i => (ps i).width_nonneg s hs) (fun j => hf L (t j)))
+    (tendsto_soft (hn s hs) (hw s hs) (.of_forall fun i => (ps i).width_nonneg s hs)
+      (fun j => hf L (t j)))
     (.of_forall fun i => (ps i).direct hs hL ht)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price

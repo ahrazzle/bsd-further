@@ -16,7 +16,6 @@ A `Vox` on one local prime is a sequence of lines over the tape.
 The `Close` condition ensures the legs are near in normalized units.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Filter Topology OAI.NumberTheory.RankCircuits
@@ -24,12 +23,10 @@ open CT Fan Dusk
 open scoped Classical
 
 /-- A vertical line. -/
-abbrev Line (p : Nat.Primes) (α : Type) :=
-  ℕ+ → Flight ℝ (α → Cp p)
+abbrev Line (p : Nat.Primes) (α : Type) := ℕ+ → Flight ℝ (α → Cp p)
 
 /-- The prototype. -/
-abbrev Vox (p : Nat.Primes) (A : Rows ℕ) :=
-  ∀ n, Line p (A n)
+abbrev Vox (p : Nat.Primes) (A : Rows ℕ) := ∀ n, Line p (A n)
 
 variable {p : Nat.Primes} {α β : Type} {A B : Rows ℕ}
 
@@ -39,34 +36,25 @@ variable (x : Line p α)
 def bill (x : Line p α) (D : TPM.Deck E) (ι : Tilt) (a : Base) : Ledger D.S p α :=
   Flight.ledger D.S (fun t => (x t).push (fun z => D.a.site (a + z • r ι)) 1)
 
-def Bound (x : Line p α) (c : ℝ) : Prop :=
-  ∀ t z, z ∈ (x t).loc.supp → |z| ≤ c
+def Bound (x : Line p α) (c : ℝ) : Prop := ∀ t z, z ∈ (x t).loc.supp → |z| ≤ c
 
 lemma Bound.mono {x : Line p α} {c d : ℝ} (h : x.Bound c) (s : c ≤ d) :
     x.Bound d := fun t z hz => (h t z hz).trans s
 
-def preimage (x : Line p α) (f : β → α) : Line p β :=
-  fun t => (x t).rows f
+def preimage (x : Line p α) (f : β → α) : Line p β := fun t => (x t).rows f
 
-def prod (x y : Line p α) : Line p α :=
-  fun t => (x t).prod (y t)
+def prod (x y : Line p α) : Line p α := fun t => (x t).prod (y t)
 
-def bonus (x : Line p α) (c : ℝ) : Line p α :=
-  fun t => (x t).bonus c
+def bonus (x : Line p α) (c : ℝ) : Line p α := fun t => (x t).bonus c
 
-def wire (p : Nat.Primes) (α : Type) [Finite α] (s : ℝ) : Line p α :=
-  fun _ => Flight.wire _ _ s
+def wire (p : Nat.Primes) (α : Type) [Finite α] (s : ℝ) : Line p α := fun _ => Flight.wire _ _ s
 
-def tensor (x : Line p α) (y : Line p β) : Line p (α × β) :=
-  fun t => (x t).tensor (y t)
+def tensor (x : Line p α) (y : Line p β) : Line p (α × β) := fun t => (x t).tensor (y t)
 
 variable {σ : Type} [Fintype σ]
 
-def many (x : σ → Line p α) : Line p α :=
-  fun t => Flight.pi (fun i => x i t)
-
-def copies (σ : Type) [Fintype σ] (x : Line p α) : Line p (σ → α) :=
-  fun t => Flight.pack (fun _ => x t)
+def copies (σ : Type) [Fintype σ] (x : Line p α) : Line p (σ → α) := fun t =>
+  Flight.pack (fun _ => x t)
 
 variable (D : TPM.Deck E) (ι : Tilt) (a : Base)
 
@@ -126,17 +114,13 @@ end Line
 
 namespace Vox
 
-def act (g : A.Gate B) (x : Vox p A) : Vox p B :=
-  fun n => (x n).preimage (g n).symm
+def act (g : A.Gate B) (x : Vox p A) : Vox p B := fun n => (x n).preimage (g n).symm
 
-def tensor (x : Vox p A) (y : Vox p B) : Vox p (A.prod B) :=
-  fun n => (x n).tensor (y n)
+def tensor (x : Vox p A) (y : Vox p B) : Vox p (A.prod B) := fun n => (x n).tensor (y n)
 
-def rep (d : ℕ → ℕ) (x : Vox p A) : Vox p (copies d A) :=
-  fun n => (x n).copies _
+def rep (d : ℕ → ℕ) (x : Vox p A) : Vox p (copies d A) := fun n => (x n).copies _
 
-def origin (p : Nat.Primes) (A : Rows ℕ) : Vox p A :=
-  fun _ => .wire _ _ 0
+def origin (p : Nat.Primes) (A : Rows ℕ) : Vox p A := fun _ => .wire _ _ 0
 
 def bill (x : Vox p A) (D : TPM.Deck E) (n : ℕ) := (x n).bill D
 
@@ -159,8 +143,7 @@ lemma bill_origin :
     (origin p A).bill D n ι a = stamp D.S p (D.a.site a) id := by
   simp only [bill, origin, Line.bill_wire, zero_smul, add_zero]
 
-def Close (x : Vox p A) : Prop :=
-  ∀ᶠ n in Tape.limFilter, (x n).Bound (Tape.n n ^ 5 : ℝ)
+def Close (x : Vox p A) : Prop := ∀ᶠ n in Tape.limFilter, (x n).Bound (Tape.n n ^ 5 : ℝ)
 
 variable {x}
 
@@ -201,14 +184,13 @@ lemma Like.rep (h : x.Like D y) (d : ℕ → ℕ) :
 end Vox
 
 /-- Gate on repeated symbols. -/
-abbrev repeatGate (d : ℕ → ℕ) (g : A.Gate B) :
-    (copies d A).Gate (copies d B) :=
-  fun n => Equiv.piCongrRight (fun _ => g n)
+abbrev repeatGate (d : ℕ → ℕ) (g : A.Gate B) : (copies d A).Gate (copies d B) := fun n =>
+  Equiv.piCongrRight (fun _ => g n)
 
 /-- Gate from product into a repeated symbol. -/
-abbrev zip {C : Rows ℕ} (d : ℕ → ℕ) (g : (A.prod B).Gate C) :
-    ((copies d A).prod (copies d B)).Gate (copies d C) :=
-  fun n => (Equiv.arrowProdEquivProdArrow _ _ _).symm.trans (repeatGate d g n)
+abbrev zip {C : Rows ℕ} (d : ℕ → ℕ) (g : (A.prod B).Gate C)
+    : ((copies d A).prod (copies d B)).Gate (copies d C) := fun n =>
+  (Equiv.arrowProdEquivProdArrow _ _ _).symm.trans (repeatGate d g n)
 
 namespace Vox
 

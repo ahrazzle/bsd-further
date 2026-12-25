@@ -10,14 +10,12 @@ public import OAI.NumberTheory.RankCircuits.Lens.Eye
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Por
 
 open Growth NSA St MeasureTheory Velo
 
 open Arena HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y Z : C.Obj}
 
@@ -59,7 +57,6 @@ structure Body (P : Board G) (X : C.Obj) where
   run : P.K → X.Flag
   fit (k) : (run k).Fits P.g
   length (k t) : ((run k).cut t).dim = ((run P.o).cut t).dim
-
 
 namespace Body
 variable (b : Body P X)
@@ -121,20 +118,11 @@ lemma plane_eq {A : Plane b.focus.Tang} (p : b.Plays A) : b.plane h = A := by
   generalize b.plane h = B at *
   cases A; cases B; congr
 
-lemma mean_eq {f} (p : PL f) : b.mean f = tr ((b.plane h).render f) := by
-  rw [mean,b.law_eq h]; exact ((b.plane h).mean p).val
-
 lemma motion (k) : (b.car h).Seen (lin (P.dir k)) (b.run k) :=
   ((b.car h).seen_lin ..).mpr (b.plays h k)
 
 lemma base_seen : (b.car h).Seen 0 b.base :=
   ((b.car h).seen_zero _).mpr b.tangent_zero
-
-lemma trace {f A} (a : (b.car h).Seen f A) :
-    HasSt (A.ntr - b.base.ntr) (b.mean f) := by
-  rw [b.mean_eq h a.pl]
-  exact a.seen.tr
-
 
 lemma price_raw {f A B} (a : (b.car h).Seen f A) (s : (b.car h).Seen 0 B) :
     HasSt ((A.tr - B.tr)/P.m) (b.price f) := by

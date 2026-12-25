@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Tiles
@@ -20,8 +21,11 @@ open OAI.NumberTheory.HeckeWeil.G Layout Stamp Moment PP Filter Mark
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open scoped Topology
 
-variable {I : Type 1} [Nonempty I] {τ K : Type} [Field K] [CharZero K]
-    {S : Setup K I} {s : Spec S} (D : Decor τ) (T : Table S)
+variable
+  {I : Type 1} [Nonempty I]
+  {τ K : Type} [Field K] [CharZero K]
+  {S : Setup K I} {s : Spec S}
+  (D : Decor τ) (T : Table S)
 
 @[expose] public section
 
@@ -39,21 +43,19 @@ variable {D} {T}
 
 public structure Press (r : Ribbon s D) (G : T.Bond D) : Prop where
   laws : G.Laws
-  pad {A} (x y : T.X A) (L) (J) :
-    (G.desk A L).Q x (T.pad D L y) J = (G.desk A empty).Q x (T.pad D empty y) J
-  Q {A L J} (hJ : 0 < J) {x y} (hx : Near S.u x) (hy : Near S.u y) :
-    (G.desk A L).Q (T.deck A x) (T.deck _ y) J = Money.ruler J ((r.hand J).q J x y)
-  bare {A J} (hJ : 0 < J) {x y} (hx : Near S.u x) (hy : Near S.u y) :
-    (G.desk A empty).Q (T.deck A x) (T.pad D empty (T.deck A y)) J =
-      Money.ruler J (simpleQ s D A J x y)
-  boost (A) {v : I → Plane} (hv : Tendsto v S.u (𝓝 0)) :
-    G.rev.env.Boost (T.roll D A v)
+  pad {A} (x y : T.X A) (L) (J)
+    : (G.desk A L).Q x (T.pad D L y) J = (G.desk A empty).Q x (T.pad D empty y) J
+  Q {A L J} (hJ : 0 < J) {x y} (hx : Near S.u x) (hy : Near S.u y)
+    : (G.desk A L).Q (T.deck A x) (T.deck _ y) J = Money.ruler J ((r.hand J).q J x y)
+  bare {A J} (hJ : 0 < J) {x y} (hx : Near S.u x) (hy : Near S.u y)
+    : (G.desk A empty).Q (T.deck A x) (T.pad D empty (T.deck A y)) J
+      = Money.ruler J (simpleQ s D A J x y)
+  boost (A) {v : I → Plane} (hv : Tendsto v S.u (𝓝 0)) : G.rev.env.Boost (T.roll D A v)
 
 variable {G : T.Bond D} {r : Ribbon s D}
 variable {W : Web (book I τ)} [Lat W] [AllTight W] [Loose W] [TrivialCenter W]
 
-private abbrev machine (G : T.Bond D) (p : Realizer (T.right D) W) :
-    Printer S D where
+private abbrev machine (G : T.Bond D) (p : Realizer (T.right D) W) : Printer S D where
   X := T.X
   deck := T.deck
   perm := T.perm
@@ -114,15 +116,23 @@ private theorem monitor : (machine G p).Monitor := by
   rw [plain_gate] at h
   exact h
 
-public theorem Press.realize [Glue.API] (h : Press r G) :
-    ∃ F : Printer S D, F.Works ∧ F.Tested r := by
+public theorem Press.realize [Glue.API] (h : Press r G)
+    : ∃ F : Printer S D, F.Works ∧ F.Tested r := by
   have a := Glue.API.full h.laws
   have b := Glue.API.full a.rev
   have := b.env
   obtain ⟨W, lat, tight, loose, p, w, center, moments, cube⟩ := b.realize
-  have ink : (machine G p).Ink :=
-    ⟨T.repr, T.deck_le_iff, T.deck_wire, T.deck_shift, T.deck_concat,
-     T.deck_perm, T.deck_prod, T.deck_stack, T.deck_mix⟩
+  have ink : (machine G p).Ink := ⟨
+    T.repr,
+    T.deck_le_iff,
+    T.deck_wire,
+    T.deck_shift,
+    T.deck_concat,
+    T.deck_perm,
+    T.deck_prod,
+    T.deck_stack,
+    T.deck_mix
+  ⟩
   have core : (machine G p).Core := {
     deskLaws := a.desk
     Q_pad := h.pad

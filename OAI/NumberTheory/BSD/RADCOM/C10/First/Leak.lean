@@ -76,8 +76,7 @@ omit [s.Law]
 variable (R) (s)
 
 /-- Rate factor: multiply rank drop to kernel by rate to get exit rank. -/
-public def rate (X : HMat I) : ℝ :=
-  (1 + X.pull R.mat)⁻¹.det ^ s.a
+public def rate (X : HMat I) : ℝ := (1 + X.pull R.mat)⁻¹.det ^ s.a
 
 lemma rate_res {X : HMat I} (hx : X.PosDef) :
     rate s R X = (R.res (R.before X)).det ^ s.a := by

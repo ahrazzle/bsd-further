@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,9 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -39,8 +37,6 @@ theorem r_le (i) : q.r i ≤ q.A₀ := by
     show q.radius i ≤ q.A by cash only [q.cover i,(q.wall_ok i).1]]
 
 namespace Run
-
-variable [Soundness]
 
 variable {q} (u : q.Run)
 
@@ -72,7 +68,7 @@ theorem floor_probe (d h) : S.map (u.floor j) ≤ R.map (u.probe i d h) := by
   · rw [b.low (by cash only [e])]; exact le_top
   · rw [a.high e]; exact bot_le
 
-omit t [Soundness] in
+omit t in
 private theorem now {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (F Y : X.Flag) (h : ℝˢ) (m : G.Mod h) :
     F.nowe Y (-G.res h) = F.over (Y.shift h m) / X.volumeUnit := by
   rw [Flag.nowe_eq, ← Flag.owe_zero]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Routes
@@ -11,15 +12,14 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
-def Bin (K : Type) [Field K] [NumberField K] (s : Finset Nat.Primes) :=
-  (p : s) → B K (some p.1)
+def Bin (K : Type) [Field K] [NumberField K] (s : Finset Nat.Primes) := (p : s) → B K (some p.1)
 
 namespace Bin
 
-@[no_expose] instance : NormedCommRing (Bin K s) := by unfold Bin; infer_instance
+@[no_expose]
+instance : NormedCommRing (Bin K s) := by unfold Bin; infer_instance
 
 instance : ProperSpace (Bin K s) := inferInstanceAs (ProperSpace ((p : s) → B K (some p.1)))
 
@@ -49,8 +49,7 @@ lemma norm_lt (x : Bin K s) {r : ℝ} (hr : 0 < r) :
   pi_norm_lt_iff hr
 
 variable (s) in
-def read : Ade K →+* Bin K s :=
-  RingHom.pi fun p => Ade.get (some p.1)
+def read : Ade K →+* Bin K s := RingHom.pi fun p => Ade.get (some p.1)
 
 @[simp] lemma at_read (p : s) (x : Ade K) : atRow p (read s x) = x (some p.1) := by rfl
 
@@ -58,8 +57,7 @@ def read : Ade K →+* Bin K s :=
   continuous_by fun _ => Ade.continuous_get _
 
 variable (s) in
-def map (i : K →+* L) : Bin K s →+* Bin L s :=
-  RingHom.pi fun p => (B.map _ i).comp (atRow p)
+def map (i : K →+* L) : Bin K s →+* Bin L s := RingHom.pi fun p => (B.map _ i).comp (atRow p)
 
 @[simp] lemma at_map (i : K →+* L) (p : s) (x : Bin K s) :
     atRow p (map s i x) = B.map _ i (atRow p x) := by rfl

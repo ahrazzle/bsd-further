@@ -79,8 +79,7 @@ lemma wave_integral_pos (hp : 0 ≤ p.wave) (ht : 0 < p.wave 0) :
 def RealizesOdd (r : Profile) : Prop :=
   ∀ t, 2 * Real.cosh (t / 2) * shell ℝ r (2 * Real.cosh t) = p.wave t
 
-def RealizesComplex (c : Profile) : Prop :=
-  ∀ t, shell ℂ c (2 * Real.cosh (t / 2)) = p.wave t
+def RealizesComplex (c : Profile) : Prop := ∀ t, shell ℂ c (2 * Real.cosh (t / 2)) = p.wave t
 
 lemma exists_odd : ∃ r, p.RealizesOdd r := by
   obtain ⟨r,h⟩ :=
@@ -251,39 +250,41 @@ lemma exists_knob_far (b : ℝ) : ∃ h : Knob, ∀ t, |t| ≤ b → h.curve t =
 
 end Profile
 
-theorem knobs_exist : Nonempty Knob :=
-  ⟨(Profile.exists_knob_far 0).choose⟩
+theorem knobs_exist : Nonempty Knob := ⟨(Profile.exists_knob_far 0).choose⟩
 
-/-- Given a bound, there's a knob whose curve can also be shifted
-(with symmetrization) by any amount up to this bound. -/
-theorem exists_knob_shift (b : ℝ) :
-    ∃ h : Knob, ∀ s : ℝ, |s| ≤ b → ∃ k : Knob,
-      ∀ t, k.curve t = (h.curve (t+s) + h.curve (t-s)) / 2 := by
+/--
+Given a bound, there's a knob whose curve can also be shifted
+(with symmetrization) by any amount up to this bound.
+-/
+theorem exists_knob_shift (b : ℝ)
+    : ∃ h : Knob, ∀ s : ℝ,
+      |s| ≤ b → ∃ k : Knob, ∀ t, k.curve t = (h.curve (t + s) + h.curve (t - s)) / 2 := by
   obtain ⟨h, hz⟩ := Profile.exists_knob_far (1 + b)
   refine ⟨h, fun s hs ↦ ?_⟩
-  let f := fun t ↦ (h.curve (t+s) + h.curve (t-s)) / 2
+  let f := fun t ↦ (h.curve (t + s) + h.curve (t - s)) / 2
   have he : f.Even := by
     intro t
     dsimp [f]
-    rw [show -t+s=-(t-s) by ring, show -t-s=-(t+s) by ring, h.curve_even,
-      h.curve_even, add_comm]
+    rw [show -t + s = -(t - s) by ring, show -t - s = -(t + s) by ring, h.curve_even, h.curve_even,
+      add_comm]
   have hfz : ∀ t, |t| ≤ 1 → f t = 0 := by
     intro t ht
     dsimp [f]
     rw [hz _ ((abs_add_le _ _).trans (add_le_add ht hs)), sub_eq_add_neg,
       hz _ ((abs_add_le _ _).trans (add_le_add ht (by simpa))), add_zero, zero_div]
   have htail : ∀ᶠ t in atTop, f t = 0 := by
-    obtain ⟨a,ha⟩ := h.curve_compact.isCompact.bddAbove
+    obtain ⟨a, ha⟩ := h.curve_compact.isCompact.bddAbove
     have hu (u : ℝ) (hu : a < u) : h.curve u = 0 := by
       by_contra hn
       exact hu.not_ge (ha (subset_tsupport _ hn))
     filter_upwards [eventually_gt_atTop (a+b)] with t ht
     rw [abs_le] at hs
     dsimp [f]
-    rw [hu (t+s) (by linarith), hu (t-s) (by linarith), add_zero, zero_div]
-  obtain ⟨p, hw⟩ := Profile.exists_wave
-    (((h.curve_smooth.comp (by fun_prop)).add
-      (h.curve_smooth.comp (by fun_prop))).div_const _) he hfz htail
+    rw [hu (t + s) (by linarith), hu (t - s) (by linarith), add_zero, zero_div]
+  obtain ⟨p, hw⟩ :=
+    Profile.exists_wave
+      (((h.curve_smooth.comp (by fun_prop)).add (h.curve_smooth.comp (by fun_prop))).div_const _) he
+      hfz htail
   have hp : 0 ≤ p.wave := by
     rw [hw]
     exact fun t ↦ div_nonneg (add_nonneg (h.curve_nonneg _) (h.curve_nonneg _)) (by norm_num)

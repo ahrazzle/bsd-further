@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decode
@@ -32,10 +33,11 @@ namespace Film
 
 /-! ## Crop geometry -/
 
-@[expose] public def crop (B : Box) : Set Sample := base ⁻¹' rect B
+@[expose]
+public def crop (B : Box) : Set Sample := base ⁻¹' rect B
 
-@[expose] public def view (f : Film) (B : Box) : Measure Sample :=
-  f.μ.restrict (crop B)
+@[expose]
+public def view (f : Film) (B : Box) : Measure Sample := f.μ.restrict (crop B)
 
 public lemma measurable_base : Measurable base :=
   (measurable_fst.comp measurable_fst).prodMk measurable_snd
@@ -114,11 +116,10 @@ lemma same {μ ν : Measure Sample} [IsFiniteMeasure μ] {B : Box}
 
 variable {C : Sheet} [C.Length]
 
-@[expose] public def Agrees (f : Film) (c : Cell C) : Prop :=
-  f.view c.box = c.law
+@[expose]
+public def Agrees (f : Film) (c : Cell C) : Prop := f.view c.box = c.law
 
-public theorem law_crop {c : Cell C} (hc : c.Decoded) :
-    ∀ᵐ s ∂c.law, s ∈ crop c.box :=
+public theorem law_crop {c : Cell C} (hc : c.Decoded) : ∀ᵐ s ∂c.law, s ∈ crop c.box :=
   hc.base_law.quasiMeasurePreserving.ae (ae_restrict_mem (measurableSet_rect _))
 
 lemma overlap {c d : Cell C} (hc : c.Decoded) (hd : d.Decoded)
@@ -140,18 +141,19 @@ lemma overlap {c d : Cell C} (hc : c.Decoded) (hd : d.Decoded)
     ((heq (ha.trans hcB) (ha.trans hdB) hm).trans (hd.mass_clock hm (ha.trans hdB)))
 
 /-- Simultaneous film from compatible observations on all boxes. -/
-public theorem glue (P : Cell C → Prop)
-    (exists_cell : ∀ B, ∃ c, P c ∧ c.box = B)
-    (decoded : ∀ ⦃c⦄, P c → c.Decoded)
-    (same_count : ∀ ⦃c d⦄, P c → P d →
-      ∀ ⦃A : Box⦄, A ≤ c.box → A ≤ d.box → ∀ ⦃M : Set Zraw⦄, MeasurableSet M →
-        c.mass (c.mask M ⊔ c.clk A) = d.mass (d.mask M ⊔ d.clk A)) :
-    ∃ f : Film, ∀ ⦃c⦄, P c → f.Agrees c := by
+public theorem glue
+    (P : Cell C → Prop) (exists_cell : ∀ B, ∃ c, P c ∧ c.box = B) (decoded : ∀ ⦃c⦄, P c → c.Decoded)
+    (same_count : ∀ ⦃c d⦄,
+      P c → P d
+        → ∀ ⦃A : Box⦄,
+          A ≤ c.box → A ≤ d.box
+            → ∀ ⦃M : Set Zraw⦄,
+              MeasurableSet M → c.mass (c.mask M ⊔ c.clk A) = d.mass (d.mask M ⊔ d.clk A))
+    : ∃ f : Film, ∀ ⦃c⦄, P c → f.Agrees c := by
   obtain ⟨b, hb⟩ := cover
   choose c hc hbox using fun n => exists_cell (b n)
   let S := disjointed (fun n => rect (b n))
-  have mS (n) : MeasurableSet (S n) :=
-    .disjointed (fun _ => measurableSet_rect _) n
+  have mS (n) : MeasurableSet (S n) := .disjointed (fun _ => measurableSet_rect _) n
   have sS (n) : S n ⊆ rect (c n).box := by
     rw [hbox]
     exact disjointed_subset _ _
@@ -164,29 +166,30 @@ public theorem glue (P : Cell C → Prop)
         rw [show μ = Measure.sum _ from rfl, Measure.map_sum measurable_base.aemeasurable]
         apply Measure.sum_congr
         intro n
-        rw [← Measure.restrict_map measurable_base (mS n),
-          (decoded (hc n)).base_law.map_eq,
+        rw [← Measure.restrict_map measurable_base (mS n), (decoded (hc n)).base_law.map_eq,
           Measure.restrict_restrict_of_subset (sS n)]
       _ = (volume.prod volume).restrict half := by
         rw [← Measure.restrict_iUnion dS mS, uS]
         rfl
       _ = _ := by rw [half, ← Measure.prod_restrict, Measure.restrict_univ]
-  refine ⟨⟨μ,hmarg⟩, fun d hd => ?_⟩
+  refine ⟨⟨μ, hmarg⟩, fun d hd => ?_⟩
   change μ.restrict (crop d.box) = d.law
   calc
     _ = Measure.sum (fun n => d.law.restrict (base ⁻¹' S n)) := by
       rw [show μ = Measure.sum _ from rfl, Measure.restrict_sum_of_countable]
       apply Measure.sum_congr
       intro n
-      rw [Measure.restrict_restrict (measurableSet_crop _),
-        inter_comm, ← Measure.restrict_restrict ((mS n).preimage measurable_base),
+      rw [Measure.restrict_restrict (measurableSet_crop _), inter_comm,
+        ← Measure.restrict_restrict ((mS n).preimage measurable_base),
         overlap (decoded (hc n)) (decoded hd) (same_count (hc n) hd)]
       exact Measure.restrict_restrict_of_subset (preimage_mono (sS n))
     _ = _ := by
-      rw [← Measure.restrict_iUnion (fun _ _ ne => (dS ne).preimage _)
-        (fun n => (mS n).preimage measurable_base), ← preimage_iUnion, uS]
-      exact Measure.restrict_eq_self_of_ae_mem
-        ((law_crop (decoded hd)).mono fun _ h => rect_half _ h)
+      rw [← Measure.restrict_iUnion
+          (fun _ _ ne => (dS ne).preimage _)
+          (fun n => (mS n).preimage measurable_base),
+        ← preimage_iUnion, uS]
+      exact Measure.restrict_eq_self_of_ae_mem ((law_crop (decoded hd)).mono fun _ h =>
+        rect_half _ h)
 
 end Film
 
@@ -231,14 +234,17 @@ lemma encodes {M : Set Zraw} (h : MeasurableSet M) :
 
 /-- Use decoded quaternion, replacing by 1 when it has the wrong norm. -/
 def clamp : Ink where
-  g x := ⟨if ‖x.2‖ = 1 then x.2 else 1, QGroup.mem_top.mpr (by
-    split
-    · assumption
-    · exact norm_one)⟩
+  g x := ⟨
+    if ‖x.2‖ = 1 then x.2 else 1,
+    QGroup.mem_top.mpr (by
+      split
+      · assumption
+      · exact norm_one)
+  ⟩
   measurable_g := by
     have hm : Measurable (fun x : Zraw => if ‖x.2‖ = 1 then x.2 else 1) :=
-      Measurable.ite (measurableSet_eq_fun measurable_snd.norm measurable_const)
-        measurable_snd measurable_const
+      Measurable.ite (measurableSet_eq_fun measurable_snd.norm measurable_const) measurable_snd
+        measurable_const
     exact hm.subtype_mk
 
 lemma clamp_eq {x : Zraw} (h : ‖x.2‖ = 1) : (clamp.g x : ℍ) = x.2 := ite_eq_left h

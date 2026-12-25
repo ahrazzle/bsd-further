@@ -11,19 +11,16 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Bundle
 namespace OAI.NumberTheory.HeckeWeil.Flats.Stamp
 
 open OAI.NumberTheory.Transcendence Schanuel TensorPrice
-open scoped Classical
 
 namespace Market
 
 variable (M : Market) {D : Type} [Fintype D]
 
 /-- Caps off marked edges. -/
-def Capped (p : Price ℚ M.S) : Prop :=
-  ∀ a, 0 < M.cost a → distOn p (M.edge a) ≤ M.cost a
+def Capped (p : Price ℚ M.S) : Prop := ∀ a, 0 < M.cost a → distOn p (M.edge a) ≤ M.cost a
 
 /-- Caps on marked edges. -/
-def Cents (p : Price ℚ M.S) (y : ℝ) : Prop :=
-  ∀ a, M.cost a = 0 → distOn p (M.edge a) ≤ y
+def Cents (p : Price ℚ M.S) (y : ℝ) : Prop := ∀ a, M.cost a = 0 → distOn p (M.edge a) ≤ y
 
 /-- Minimum quote. -/
 def minimum (r : Request M.S D) : ℝ := sInf {z | Quote M r z}
@@ -32,8 +29,7 @@ lemma minimum_le {r : Request M.S D} {z} (h : Quote M r z) : M.minimum r ≤ z :
   csInf_le (s := {z | Quote M r z}) ⟨0, fun _ hz => hz.1⟩ h
 
 /-- Diameter bound. -/
-def Limit (d : ℕ) : Prop :=
-  ∀ p, M.Capped p → ∀ s t, p.d s t ≤ d
+def Limit (d : ℕ) : Prop := ∀ p, M.Capped p → ∀ s t, p.d s t ≤ d
 
 variable {M} {d : ℕ}
 

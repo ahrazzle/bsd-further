@@ -6,13 +6,11 @@ public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.LT
 open XL Seed North Filter Topology
-open scoped Classical
 
-private def equivariant (K : Type) [Field K] (_ : NumberField K) (r : Row) :
-    Subalgebra (Ground r) (Emb K → Air r) where
+private def equivariant (K : Type) [Field K] (_ : NumberField K) (r : Row)
+    : Subalgebra (Ground r) (Emb K → Air r) where
   carrier := {x | ∀ (g : GalAir r) (a : Emb K), x (airLoc r g • a) = g (x a)}
   add_mem' := by intro x y hx hy g a; simp [hx g, hy g]
   mul_mem' := by intro x y hx hy g a; simp [hx g, hy g]
@@ -21,8 +19,7 @@ private def equivariant (K : Type) [Field K] (_ : NumberField K) (r : Row) :
     exact (g.commutes c).symm
 
 /-- The block of a number field above one rational place. -/
-def B (K : Type) [Field K] [NumberField K] (r : Row) : Type :=
-  equivariant K inferInstance r
+def B (K : Type) [Field K] [NumberField K] (r : Row) : Type := equivariant K inferInstance r
 
 namespace B
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
@@ -37,22 +34,22 @@ lemma equiv (x : B K r) (g : GalAir r) (a : Emb K) :
 @[ext] lemma ext {x y : B K r} (h : ∀ a, x a = y a) : x = y :=
   Subtype.ext (funext h)
 
-@[no_expose] instance : NormedCommRing (B K r) :=
+@[no_expose]
+instance : NormedCommRing (B K r) :=
   inferInstanceAs (NormedCommRing (equivariant K inferInstance r))
 
-@[no_expose] instance : NormedAlgebra (Ground r) (B K r) :=
+@[no_expose]
+instance : NormedAlgebra (Ground r) (B K r) :=
   inferInstanceAs (NormedAlgebra (Ground r) (equivariant K inferInstance r))
 variable {p : Nat.Primes}
 
 -- Concrete specializations of the same instance to support instance search after reduction.
-instance : NormedAlgebra ℝ (B K none) :=
-  instNormedAlgebraGround (r:=none)
+instance : NormedAlgebra ℝ (B K none) := instNormedAlgebraGround (r := none)
 
-instance : NormedAlgebra ℚ_[p] (B K (some p)) :=
-  instNormedAlgebraGround (r:=some p)
+instance : NormedAlgebra ℚ_[p] (B K (some p)) := instNormedAlgebraGround (r := some p)
 
-def mk (x : Emb K → Air r)
-    (h : ∀ (g : GalAir r) (a : Emb K), x (airLoc r g • a) = g (x a)) : B K r :=
+def mk (x : Emb K → Air r) (h : ∀ (g : GalAir r) (a : Emb K), x (airLoc r g • a) = g (x a))
+    : B K r :=
   ⟨x, h⟩
 
 @[simp] lemma mk_apply (x : Emb K → Air r) (h) (a) : mk x h a = x a := by rfl
@@ -66,7 +63,8 @@ variable (x y : B K r) (a : Emb K)
 @[simp] lemma one_apply : (1:B K r) a = 1 := by rfl
 @[simp] lemma mul_apply : (x*y) a = x a * y a := by rfl
 
-@[expose] def eval (r : Row) (a : Emb K) : B K r →+* Air r where
+@[expose]
+def eval (r : Row) (a : Emb K) : B K r →+* Air r where
   toFun x := x a
   map_zero' := zero_apply a
   map_one' := one_apply a
@@ -81,6 +79,11 @@ instance : NormOneClass (B K r) := by
   change ‖(1 : Emb K → Air r)‖ = 1
   exact norm_one
 instance : CharZero (B K r) := (eval r (Classical.arbitrary _)).charZero
+
+@[simp] lemma natCast_apply (n : ℕ) : (n : B K r) a = n := map_natCast (eval r a) n
+@[simp] lemma intCast_apply (n : ℤ) : (n : B K r) a = n := map_intCast (eval r a) n
+
+@[simp] lemma pow_apply (n : ℕ) : (x^n) a = x a ^ n := map_pow (eval r a) x n
 
 @[simp] lemma sum_apply {ι : Type*} (s : Finset ι) (f : ι → B K r) :
     (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := map_sum (eval r a) _ _
@@ -115,14 +118,13 @@ instance : IsUltrametricDist (B K (some p)) := by
   rw [sub_apply]
   have h := IsUltrametricDist.dist_triangle_max (x a) (y a) (z a)
   simp only [dist_eq_norm] at h
-  exact h.trans (max_le_max ((x-y).norm_apply_le a) ((y-z).norm_apply_le a))
+  exact h.trans (max_le_max ((x - y).norm_apply_le a) ((y - z).norm_apply_le a))
 
 instance : MeasurableSpace (B K r) := borel _
 instance : BorelSpace (B K r) := ⟨rfl⟩
 
 @[fun_prop] lemma continuous_ap : Continuous (fun x : B K r => x a) :=
   (continuous_apply a).comp continuous_subtype_val
-
 
 def diag (r : Row) : K →+* B K r where
   toFun y := mk (fun a => liftAir r (a y)) (fun g _ => lift_airLoc _ g _)

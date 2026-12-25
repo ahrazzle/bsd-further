@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Supply.Steps
@@ -11,15 +12,16 @@ namespace Rect
 
 open Frost Real NumberField Module DeskTheory Usher
 
-variable {K L J : Type} [Field K] [NumberField K] {S : Scene}
-  {P : Setup K S} {α : Type}
+variable {K L J : Type} [Field K] [NumberField K] {S : Scene} {P : Setup K S} {α : Type}
 
 local notation "D" => (finrank ℚ K : ℝ)
 local notation "C" => (D * Nat.card L)
 local notation "ΣK" => Gal(K/ℚ)
 
-/-- A desk carrying, per block, a letter plus a pad for each branch;
-together these data (all blocks) recover the symbol. -/
+/--
+A desk carrying, per block, a letter plus a pad for each branch;
+together these data (all blocks) recover the symbol.
+-/
 structure Roller (P : Setup K S) (L J : Type) where
   I : Type
   [finite : Fintype I]
@@ -34,12 +36,13 @@ attribute [instance] Roller.finite Roller.nonempty
 
 variable [Fintype J]
 
-structure Roller.Ready (r : Roller P L J) (k : Kit K) (s : Stamp) (n : ℕ)
-    (c g : ℝ) (u : J → ℝ) (v w : ℝ) : Prop where
+structure Roller.Ready
+    (r : Roller P L J) (k : Kit K) (s : Stamp) (n : ℕ) (c g : ℝ) (u : J → ℝ) (v w : ℝ)
+    : Prop where
   tag (i σ j) : r.x.Tagged (entry n s σ) (fun a => r.pads a i σ j)
   pad (a i σ) : Tin.Box (k.coord L) w (r.pads a i σ)
   bound (a i) : Rect.bound k u v (r.rods a i)
-  ent : C * ((∑ j, u j) + v + (D*w - bill s n g D)) ≤ r.x.e / Nat.card r.I
+  ent : C * ((∑ j, u j) + v + (D * w - bill s n g D)) ≤ r.x.e / Nat.card r.I
   ht : r.x.ht / Nat.card r.I ≤ C * dutyB k s n c g w
 
 variable [Grading P] (k : Kit K) [Fintype L] [Nonempty L]

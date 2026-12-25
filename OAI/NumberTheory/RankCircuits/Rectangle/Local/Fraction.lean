@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Axes
 
@@ -6,11 +7,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
-
-@[expose] def pivot := P.pi * P.U
+@[expose]
+def pivot := P.pi * P.U
 
 structure FractionRing where
   Obj : Type
@@ -65,8 +66,7 @@ private lemma ints (y : Algebra.algebraMapSubmonoid (𝓞 K) (nonZeroDivisors �
   obtain ⟨_,d,hd,rfl⟩ := y
   simpa using P.int_unit_F d (nonZeroDivisors.ne_zero hd)
 
-def κ : K →+* P.F :=
-  IsLocalization.lift P.ints
+def κ : K →+* P.F := IsLocalization.lift P.ints
 
 lemma κ_of (x : 𝓞 K) : P.κ x = P.ι (Over.ofR _ x) :=
   IsLocalization.lift_eq P.ints x

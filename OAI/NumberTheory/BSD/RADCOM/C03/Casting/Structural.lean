@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Carpet
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Decor
@@ -22,8 +23,7 @@ variable {c : Loom} {A B C D : c.studio.Obj} {f : c.studio.Hom A B}
 
 lemma congr_app {g} (e : f = g) (a) : f a = g a := by rw [e]
 
-def Trim (f : c.studio.Hom A B) :=
-  ∀ a, Decor (A.pal a) (B.pal a) (f a)
+def Trim (f : c.studio.Hom A B) := ∀ a, Decor (A.pal a) (B.pal a) (f a)
 
 open Wire
 
@@ -31,9 +31,8 @@ open Wire
 def Plain (f : c.studio.Hom A B) :=
   ∀ (a) (i : A.shape.Slot a),
     ∃ (τ : Type) (_ : Fintype τ) (l : τ → A.shape.Slot a) (r : τ → B.shape.Slot a)
-      (x : Dye c.S (c.g.R a) τ), i ∈ Set.range l ∧
-      Dye.Part l x (A.pal a) ∧ Dye.Part r x (B.pal a) ∧
-      f a * fwd _ l = fwd _ r
+        (x : Dye c.S (c.g.R a) τ),
+      i ∈ Set.range l ∧ Dye.Part l x (A.pal a) ∧ Dye.Part r x (B.pal a) ∧ f a * fwd _ l = fwd _ r
 
 namespace Plain
 

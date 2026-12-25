@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 import OAI.NumberTheory.RankCircuits.NSA.Step
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Arena.Pt
 open NSA Growth

@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place
+public import OAI.NumberTheory.ShaFiniteness.Green.Galois
 public import Mathlib.FieldTheory.IsAlgClosed.Classification
 public import Mathlib.Topology.Algebra.Module.Cardinality
 public import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -39,9 +41,7 @@ lemma mk_Cp (p : Nat.Primes) : #(Cp p) = 𝔠 := by
     (dense_le (Padic.denseRange_ratCast p.val)
       (mk_le_aleph0.trans aleph0_lt_continuum.le)) aleph0_lt_continuum.le)
 
-variable {K L M : Type}
-  [Field L] [IsAlgClosed L]
-  [Field M] [IsAlgClosed M]
+variable {K L M : Type} [Field L] [IsAlgClosed L] [Field M] [IsAlgClosed M]
 
 /-- Extend a pair of embeddings of a countable ring in algebraically
 closed fields of continuum cardinality, by transcendence bases. -/
@@ -84,34 +84,13 @@ lemma extend_pair_Cp {p} (i : K →+* ℂ) (j : K →+* Cp p) :
 instance (p) : Nonempty (ℂ ≃+* Cp p) :=
   (extend_pair_Cp (algebraMap ℚ ℂ) (algebraMap ℚ (Cp p))).nonempty
 
-open Polynomial IntermediateField in
+omit [Countable K] in
+/-- Only the elements of a subfield are fixed by every automorphism of `ℂ` over it. -/
 lemma exists_of_fixed (i : K →+* ℂ) {z : ℂ}
     (h : ∀ g : ℂ ≃+* ℂ, (∀ x, g (i x) = i x) → g z = z) :
-    ∃ x, i x = z := by
-  let := i.toAlgebra
-  let := i.charZero
-  have hz : IsAlgebraic K z := by
-    by_contra e
-    have e' : Transcendental K (z+1) :=
-      fun ha => e (by simpa using ha.sub isAlgebraic_one)
-    let : Countable K[X] := mk_le_aleph0_iff.mp
-      (Polynomial.cardinalMk_le_max.trans (max_le mk_le_aleph0 le_rfl))
-    obtain ⟨g,hg⟩ := extend_pair_inj
-      (aeval (R:=K) z).toRingHom (aeval (R:=K) (z+1)).toRingHom
-      (transcendental_iff_injective.mp e) (transcendental_iff_injective.mp e')
-      mk_complex mk_complex
-    have hx := h g (fun x => by simpa using! hg (C x))
-    simpa [hx] using hg X
-  let := adjoin.finiteDimensional hz.isIntegral
-  let : Countable K⟮z⟯ := mk_le_aleph0_iff.mp
-    ((Algebra.IsAlgebraic.cardinalMk_le_max K _).trans (max_le mk_le_aleph0 le_rfl))
-  have e : K⟮z⟯ = ⊥ := by
-    rw [← IntermediateField.finrank_eq_one_iff, ← AlgHom.card _ _ ℂ, Fintype.card_eq_one_iff]
-    refine ⟨K⟮z⟯.val, fun j => adjoin_algHom_ext _ ?_⟩
-    intro u hu
-    obtain rfl : z = u := (Set.mem_singleton_iff.mp hu).symm
-    obtain ⟨g,hg⟩ := extend_pair K⟮z⟯.val.toRingHom j.toRingHom
-    exact (hg _).symm.trans (h g fun x => (hg (algebraMap K _ x)).trans (j.commutes x))
-  exact (e ▸ mem_adjoin_simple_self _ _ : z ∈ (⊥ : IntermediateField K ℂ))
+    ∃ x, i x = z :=
+  (ShaFiniteness.mem_iff_fixed
+    (K := i.fieldRange.toIntermediateField fun q => ⟨q, by simp⟩)).mpr
+    fun g hg => h g fun x => hg _ ⟨x, rfl⟩
 
 end OAI.NumberTheory.RankCircuits.EC

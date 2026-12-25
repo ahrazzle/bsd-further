@@ -93,7 +93,6 @@ lemma fiber_real_cone (hh : 0 ≤ h) (ha : ∀ i, 0 < a i) (i : ι) (hβ : 0 < �
   rw [fiber_real_eq lower hh, fraction_mul]
   simp_rw [piece, axes_real_lt ha, div_div]
 
-
 lemma axes_mass_triangle (ha : ∀ i, 0 < a i) (hne : i ≠ j)
     (hd : 0 ≤ d) (hi : d ≤ a i) (hj : d ≤ a j) :
     (axes a).real {y | y i + y j < d} = d ^ 2 / (2 * a i * a j) := by
@@ -111,7 +110,6 @@ lemma axes_mass_triangle (ha : ∀ i, 0 < a i) (hne : i ≠ j)
   rw [fiber_real_cone (ha i).le ha j zero_lt_one d,
     fraction_mul_of_le (ha j) zero_lt_one hd hi (by simpa using hj)]
   ring
-
 
 lemma axes_real_pair_lt (ha : ∀ i, 0 < a i) (hne : i ≠ j) (s t : ℝ) :
     (axes a).real {y | y i < s ∧ y j < t} = clip01 (s / a i) * clip01 (t / a j) := by

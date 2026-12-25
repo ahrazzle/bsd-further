@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Pages
@@ -5,6 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.SandwichSpec
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Cloud
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeExist
+import OAI.NumberTheory.BSD.RADCOM.C04.First.ProjectionProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.WorldProjection
 
 /-!
 # Projections to residual pages
@@ -22,7 +25,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Raster
 open Jet FA First Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 attribute [scoped instance] Scene.valid
-
 
 /-- Outer limit of first tapes at a given triple. -/
 structure Study extends Scene where
@@ -100,8 +102,7 @@ lemma total_one : OAI.NumberTheory.HeckeWeil.AR.total s.L = 1 := by
 end Study
 
 /-- Density dictated by the frame. -/
-def density (p : Triple) (r : Frame p.g) : ℝ :=
-  p.scale * r.b * ∏ j, r.a j
+def density (p : Triple) (r : Frame p.g) : ℝ := p.scale * r.b * ∏ j, r.a j
 
 /-- A projection through a chosen frame. -/
 structure Hatch (s : Study) (x : TI) where
@@ -117,9 +118,10 @@ structure Hatch (s : Study) (x : TI) where
   ε : s.Ω → ℝ
   nonneg (i) : 0 ≤ ε i
   tendsto : Tendsto ε s.U (𝓝 0)
-  stable (i) : ∀ᶠ k in Tape.limFilter,
-    (s.spray (s.k i)).Stable s.E.adapt ((s.sourceAt i).slot k) ((page i).slot k)
-      (spread (s.k i)) (badge s.E (s.k i)) x.1 r (Tape.n k * ε i) (M i k)
+  stable (i)
+    : ∀ᶠ k in Tape.limFilter,
+      (s.spray (s.k i)).Stable s.E.adapt ((s.sourceAt i).slot k) ((page i).slot k)
+        (spread (s.k i)) (badge s.E (s.k i)) x.1 r (Tape.n k * ε i) (M i k)
 
 namespace Hatch
 
@@ -164,18 +166,13 @@ def wide (i : s.Ω) : ℝ := s.p.W + h.ε i
 lemma le_wide (i : s.Ω) : s.p.W ≤ h.wide i :=
   le_add_of_nonneg_right (h.nonneg i)
 
-abbrev drop (i) :=
-  (s.tape i).drop (s.sourceAt i).dim (h.wide i) s.p.W
+abbrev drop (i) := (s.tape i).drop (s.sourceAt i).dim (h.wide i) s.p.W
 
-abbrev down (i) :=
-  (s.tape i).mat ((h.M i).thenDig x.2) (h.wide i) (s.p.w x)
-
-variable [ProjectionAPI]
+abbrev down (i) := (s.tape i).mat ((h.M i).thenDig x.2) (h.wide i) (s.p.w x)
 
 lemma law : s.X.Projection h.Y h.M x.2 h.ε :=
-  ProjectionAPI.projection _ _ h.live.pos.le h.digit_nonneg budget_eq
-    (.of_forall fun _ => inferInstance) h.tendsto (.of_forall h.nonneg)
-    h.small (.of_forall h.full)
+  s.X.projection h.Y (.of_forall fun _ => inferInstance) h.live.pos.le h.digit_nonneg budget_eq
+    h.tendsto (.of_forall h.nonneg) h.small (.of_forall h.full)
 
 lemma epi : h.p.Epi := h.law.epi
 
@@ -188,11 +185,11 @@ lemma digit (d : DI) (hd : 0 ≤ d) :
     h.p.map (s.X.dcut (x.2 + d)) = h.Y.dcut d :=
   h.law.dcut d hd
 
-lemma delta_comap {F : NF} {q} (v : Sector F (some q))
+lemma delta_comap [AngleAPI.{1, 0}] {F : NF} {q} (v : Sector F (some q))
     {t} (ht : 0 ≤ t) (y z : h.Y.L) :
     s.X.delta q F v t (h.p.comap y) (h.p.comap z) =
       t * len h.p.ker + h.Y.delta q F v t y z :=
-  ProjectionAPI.delta_comap _ _ h.epi (s.broad F) v ht y z
+  s.X.delta_comap h.Y h.epi (s.broad F) v ht y z
 
 end Hatch
 

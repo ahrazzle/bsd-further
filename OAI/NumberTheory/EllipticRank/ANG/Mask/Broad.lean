@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Wall
@@ -15,7 +16,7 @@ variable {S : Scene} {K : Type} [Field K] [NumberField K] {P : Setup K S}
 variable {α β A : Type} {p : Nat.Primes}
 variable {ι : Type} [Fintype ι] {a : Chart S ι} {k : Sector ι}
 
-open DeskTheory.Proof Config Set
+open DeskTheory.Proof XCfg Set
 open scoped Classical
 
 private def tilt (u : ℝ) (i : ι) (r : ℝ) :=
@@ -75,14 +76,14 @@ private lemma tilts (hu : 0 < u) (a : Chart S ι)
       Finset.card_image_le.trans (by simp)
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast m) (by positivity)
 
-variable [WAPI] {C : Costs S K} {L : Kit C}
+variable [WAPI] {C : Costs S K} {L : XKit C}
 
 lemma broaden (hu : 0 < u) (box : k.carrier = rect 0 (fun _ => 2*u))
-    (E : Estate L) (x : Desk L.setup α) (a : Chart S ι) :
+    (E : XEstate L) (x : Desk L.setup α) (a : Chart S ι) :
     ∃ y : Desk L.setup α,
       x.Carries id y id ∧ y.ht ≤ x.ht ∧
       x.e - y.e ≤ 2*Fintype.card ι*u⁻¹ * Real.log (Nat.card α) ∧
-      Hue a (Kit.st y) k id ∧ ∀ f, Haze a k y f := by
+      Hue a (XKit.st y) k id ∧ ∀ f, Haze a k y f := by
   obtain ⟨N,n,m,b⟩ := tilts hu a box
   obtain ⟨y,j,h,p,r⟩ := castwalls E x a N n m
   have log : 0 ≤ Real.log (Nat.card α) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Offer
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
 open scoped Topology
 
@@ -18,7 +18,6 @@ variable {p : Nat.Primes}
 variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
-
 
 open scoped Pointwise in
 lemma dilate (F : Frame S) (b : Band) {d : ℝ} (hd : 0 < d) :
@@ -38,7 +37,7 @@ lemma divisor_pos (b : Band) {k : ℝ} (hk : 1 < k) : 0 < factor b k :=
 
 /-- Suitable prime for this entry. -/
 def Fits (a : Entry K) (B : Band) (j : ℤ) (p : Nat.Primes) :=
-  Unram K p ∧ (B.scale ((p.val:ℝ)^j)).Inside a.band
+  Unram K p ∧ (B.scale ((p.val : ℝ) ^ j)).Inside a.band
 
 variable {e : I → Entry K} {b : Band} {j : ℤ} {k : ℝ}
 

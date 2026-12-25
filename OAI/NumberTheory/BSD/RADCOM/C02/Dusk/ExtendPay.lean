@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Extend
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
-
 
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory
 open scoped RealInnerProductSpace Pointwise
@@ -23,13 +23,13 @@ namespace ExtendPay
 
 variable {D : Type} [AddCommGroup D]
 
-abbrev Plans (p : Nat.Primes) (D : Type) [AddCommGroup D]
+abbrev Plans
+    (p : Nat.Primes)
+    (D : Type) [AddCommGroup D]
     (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :=
   List (Row p D × List (Block E))
 
-def simpleList (l : Plans p D E) : Folio p D E :=
-  l.map fun r => (r.1, profile r.2)
-
+def simpleList (l : Plans p D E) : Folio p D E := l.map fun r => (r.1, profile r.2)
 
 @[simp] lemma simpleList_nil :
     simpleList ([] : Plans p D E) = [] := rfl
@@ -40,7 +40,6 @@ def simpleList (l : Plans p D E) : Folio p D E :=
 @[simp] lemma simpleList_append (l m : Plans p D E) :
     simpleList (l ++ m) = simpleList l ++ simpleList m := List.map_append
 
-
 lemma eval_const (l : Plans p D E) {V} (h : Homogeneous (l.flatMap Prod.snd) V)
     {q r} (hq : q ∈ V) (hr : r ∈ V) :
     (simpleList l).eval q = (simpleList l).eval r := by
@@ -50,18 +49,15 @@ lemma eval_const (l : Plans p D E) {V} (h : Homogeneous (l.flatMap Prod.snd) V)
     obtain ⟨a,c⟩ := (homogeneous_append ..).mp h
     simp only [simpleList_cons,Folio.eval_cons, a.profile_eq hq hr, ih c]
 
-
 lemma len_zero [RowAPI] (l : Plans p D E) :
     ((simpleList l).eval 0).len = 0 := by
   apply Rows.len_of_nonpos
   simp only [Folio.eval,simpleList,List.map_map,List.forall_mem_map,Function.comp_apply,profile_zero]
   exact fun _ _ => le_rfl
 
-
 lemma ok [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (l : Plans p D E) : (simpleList l).OK :=
   List.forall_mem_map.mpr (fun _ _ => profile_licit _)
-
 
 section
 variable (F : Frame S) (x : F.M) (f : α → D)
@@ -79,15 +75,12 @@ lemma partList_univ :
   | nil => simp [partList]
   | cons r l ih => simp [partList,ih,digit_profile]
 
-
 lemma split : Splittable (partList F x f l) := by
   intro V u b h
   induction l with
   | nil => simp [partList,token_sq]
   | cons r l ih =>
     rw [partList,partList,partList,part_cut _ _ _ _ _ h, ih, add_add_add_comm]
-
-
 
 omit [CellAPI] in
 lemma stamp_pair (r : Row p D) :
@@ -96,12 +89,10 @@ lemma stamp_pair (r : Row p D) :
   rw [add_comm]
   exact (free_iff.mpr (stamp_le _ _ _ (fun _ _ => congrArg r.val))).eq
 
-
 lemma partList_empty : partList F x f l ∅ = stamp S p (F.site x) f := by
   induction l with
   | nil => rfl
   | cons r l ih => rw [partList, part_empty, ih, stamp_pair]
-
 
 variable {V : Set F.M}
 
@@ -113,7 +104,6 @@ lemma partList_center (h : Homogeneous (l.flatMap Prod.snd) V) (h0 : 0 ∈ V) :
     obtain ⟨a,b⟩ := (homogeneous_append ..).mp h
     rw [partList,part_center _ _ _ _ _ a h0, ih b,stamp_pair]
 
-
 lemma partList_const (h : Homogeneous (l.flatMap Prod.snd) V)
     (v : Away V) {q} (hq : q ∈ V) :
     partList F x f l V = cellRows F x f V ((simpleList l).eval q) := by
@@ -123,8 +113,6 @@ lemma partList_const (h : Homogeneous (l.flatMap Prod.snd) V)
     obtain ⟨a,b⟩ := (homogeneous_append ..).mp h
     rw [partList, part_homogeneous _ _ _ _ _ a v hq, ih b,
       simpleList_cons,Folio.eval_cons,cellRows_cons]
-
-
 
 lemma simple_pay [RowAPI] (k : Plans p D F.M) :
     ask F x f (simpleList (l ++ k)) ≤ ask F x f (simpleList l) +
@@ -148,16 +136,12 @@ lemma simple_pay [RowAPI] (k : Plans p D F.M) :
 
 end
 
-
-
 variable [FiniteDimensional ℝ E] [MeasurableSpace E]
-
 
 inductive Approximates : (ℕ → Plans p D E) → Folio p D E → Prop
   | nil : Approximates (fun _ => []) []
-  | cons (r : Row p D) {m h} (fit : ProfileFits m h) {l k} (app : Approximates l k) :
-      Approximates (fun n => (r,m n) :: l n) ((r,h) :: k)
-
+  | cons (r : Row p D) {m h} (fit : ProfileFits m h) {l k} (app : Approximates l k)
+    : Approximates (fun n => (r, m n) :: l n) ((r, h) :: k)
 
 lemma Approximates.append {l m : ℕ → Plans p D E} {k s}
     (a : Approximates l k) (b : Approximates m s) :
@@ -165,7 +149,6 @@ lemma Approximates.append {l m : ℕ → Plans p D E} {k s}
   induction a with
   | nil => exact b
   | cons r fit _ ih => exact .cons r fit ih
-
 
 lemma approx [BorelSpace E] {k : Folio p D E} (i : k.OK) :
     ∃ l, Approximates l k := by
@@ -176,7 +159,6 @@ lemma approx [BorelSpace E] {k : Folio p D E} (i : k.OK) :
     obtain ⟨m,fit⟩ := u.fits
     obtain ⟨l,a⟩ := ih v
     exact ⟨_,.cons r.1 fit a⟩
-
 
 lemma Approximates.ask_lim [CellAPI] [Finite α] [Nonempty α]
     (F : Frame S) (x : F.M) (f : α → D)
@@ -189,16 +171,13 @@ lemma Approximates.ask_lim [CellAPI] [Finite α] [Nonempty α]
     simp only [simpleList_cons, ask_cons,digit_profile]
     exact (fit.lim_digit _ _ _ _ u).add (ih v)
 
-
 def charge (k : Folio p D E) := ∫ q, (k.eval q).len ∂Λ _
 
 lemma charge_switch (r : Row p D) (h : E → ℝ) (k s : Folio p D E) :
     charge (((r,h) :: k) ++ s) = charge (k ++ (r,h) :: s) := by
   simp only [charge,Folio.eval_append,Folio.eval_cons,List.cons_append,len_switch]
 
-
 variable [RowAPI]
-
 
 lemma charge_dist (r : Row p D) {h g : E → ℝ} {l : Folio p D E}
     (i : Licit h) (j : Licit g) (k : l.OK) :
@@ -210,7 +189,6 @@ lemma charge_dist (r : Row p D) {h g : E → ℝ} {l : Folio p D E}
     (integral_mono (u.sub v).abs ((i.err_int j).const_mul _) (fun q => ?_))
   simpa only [len_pos,Pi.sub_apply,Folio.eval_cons] using
     RowAPI.len_cons (l.eval q) r (h q)⁺ (g q)⁺
-
 
 lemma Approximates.charge_lim [BorelSpace E]
     {l : ℕ → Plans p D E} {k} (a : Approximates l k) (i : k.OK) :
@@ -235,21 +213,20 @@ lemma Approximates.charge_lim [BorelSpace E]
 
 end ExtendPay
 
-
 open ExtendPay
 
-
-theorem pay_api [CellAPI] [RowAPI] : PayAPI where
+instance pay_api [CellAPI] [RowAPI] : PayAPI where
   pay F _ _ _ _ _ _ x f l k hl hk := by
-    obtain ⟨m,a⟩ := approx hl
-    obtain ⟨s,b⟩ := approx hk
+    obtain ⟨m, a⟩ := approx hl
+    obtain ⟨s, b⟩ := approx hk
     have c := a.append b
-    have h := (Folio.OK_append ..).mpr ⟨hl,hk⟩
+    have h := (Folio.OK_append ..).mpr ⟨hl, hk⟩
     simp only [← Folio.eval_append]
     rw [← ask_append, integral_sub h.len_integrable hl.len_integrable]
     refine le_of_tendsto_of_tendsto' (c.ask_lim F x f h)
       ((a.ask_lim F x f hl).add
-        ((continuous_cash.tendsto _).comp ((c.charge_lim h).sub (a.charge_lim hl)))) ?_
+        ((continuous_cash.tendsto _).comp ((c.charge_lim h).sub (a.charge_lim hl))))
+      ?_
     intro n
     have le := ExtendPay.simple_pay F x f (m n) (s n)
     rw [integral_sub (ok _).len_integrable (ok _).len_integrable] at le

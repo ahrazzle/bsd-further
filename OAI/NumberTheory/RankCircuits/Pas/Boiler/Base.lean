@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Motion.Cruise
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Caravan
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Assembly.Cab
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI] {z : Archive} {p : HPrime} {X : z.main.H.Obj}
+variable {z : Archive} {p : HPrime} {X : z.main.H.Obj}
 
 
 /-- Root specialization dossier. -/

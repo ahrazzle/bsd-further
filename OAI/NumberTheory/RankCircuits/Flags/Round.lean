@@ -18,11 +18,9 @@ objective on each cell; then rounding can only decrease that cost.
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G}
 
@@ -74,8 +72,6 @@ end Pick
 
 def ends (s : Grain G) : s.Pick :=
   ⟨s.right,by legal,s.has_right⟩
-
-@[legal] theorem legal_ends : Legal (@ends G) := by unfold ends; legal
 
 instance {s : Grain G} : Inhabited s.Pick := ⟨s.ends⟩
 

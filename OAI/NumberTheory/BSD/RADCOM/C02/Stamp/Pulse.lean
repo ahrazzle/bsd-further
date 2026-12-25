@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Match
 public import OAI.NumberTheory.HeckeWeil.AR.Busemann
@@ -30,11 +31,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Moment.Desk
 
 variable {X Y : Plate} (D : Desk X Y) [D.Laws]
 
-def errInc (x : X) (y : Y) (H : ℝ) : ℝ :=
-  D.err x y H - D.err X.o y H
+def errInc (x : X) (y : Y) (H : ℝ) : ℝ := D.err x y H - D.err X.o y H
 
-def pulse (x : X) (y : Y) (H : ℝ) : ℝ :=
-  H * (D.R X.o y H * (D.q x y H - D.q X.o y H) - D.v x)
+def pulse (x : X) (y : Y) (H : ℝ) : ℝ := H * (D.R X.o y H * (D.q x y H - D.q X.o y H) - D.v x)
 
 variable {D} {x : X} {y : Y} {H : ℝ}
 

@@ -24,8 +24,7 @@ def join : z.Rod × z.Rod ≃+ (z.twins → 𝓞 z.K) where
   right_inv f := by funext i; cases i <;> rfl
   map_add' _ _ := by funext i; cases i <;> rfl
 
-def tandem : z.Rod × z.Rod ≃+ z.Tape z.twins :=
-  z.join.trans (z.kit.coord _)
+def tandem : z.Rod × z.Rod ≃+ z.Tape z.twins := z.join.trans (z.kit.coord _)
 
 end Scenery
 namespace Production.Panel
@@ -40,13 +39,13 @@ def halyard (a : P.Path) : P.BandRead F.Seats P.L F.bull where
 abbrev twinHorn := F.bull.prod F.bull
 
 def braces (a : P.Path) : P.BandRead F.Seats P.twins F.twinHorn where
-  toFun x s := P.tandem (F.music a x.1 s.1 s.2,F.music a x.2 s.1 s.2)
+  toFun x s := P.tandem (F.music a x.1 s.1 s.2, F.music a x.2 s.1 s.2)
   map_zero' := by funext s; exact map_zero _
-  map_add' _ _ := by funext s; rw [Pi.add_apply,← map_add]; rfl
+  map_add' _ _ := by funext s; rw [Pi.add_apply, ← map_add]; rfl
 
-variable {f : Flyer P.toScenery} {k : P.U} {a : P.Path}
-  (h : f.Print (P.item k).sku P.tix) (cover : P.Curtained)
-  (empty : ∀ b, b ≠ a → f.span b = 0)
+variable
+  {f : Flyer P.toScenery} {k : P.U} {a : P.Path} (h : f.Print (P.item k).sku P.tix)
+  (cover : P.Curtained) (empty : ∀ b, b ≠ a → f.span b = 0)
 include h cover empty
 
 lemma recover {R : P.Shape} {x : P.Ore R} {g}

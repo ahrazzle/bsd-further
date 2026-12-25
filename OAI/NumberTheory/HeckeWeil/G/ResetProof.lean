@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Submod
 public import OAI.NumberTheory.HeckeWeil.AR.Augment
@@ -94,7 +95,7 @@ theorem isHeight : IsHeight S h where
 
 end Proto
 
-theorem resetAPI : ResetAPI where
+instance resetAPI : ResetAPI where
   exists_height hq := by
     obtain ⟨h, H, b⟩ := hq.proto
     exact ⟨h, H.isHeight, H.toWitnessed, b⟩

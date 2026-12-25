@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Scenery
@@ -25,7 +26,8 @@ variable (s : Program)
 
 abbrev roll := Inv.Roll.dyadic s.bits
 
-@[implicit_reducible] def script : Script where
+@[implicit_reducible]
+def script : Script where
   toTheater := s.theater
   U := s.U
   item := s.item
@@ -42,7 +44,7 @@ abbrev roll := Inv.Roll.dyadic s.bits
     cost_le a := a.elim
   }
 
-theorem broad : s.script.Broad := fun l => ⟨l,rfl⟩
+theorem broad : s.script.Broad := fun l => ⟨l, rfl⟩
 
 end Program
 
@@ -54,10 +56,10 @@ theorem countable_key (t : Script) : Countable t.Key := by
     | .inr (.inr (.inr a)) => .nil a
   have : Function.Surjective p := by
     rintro ((u | g) | j | a)
-    · exact ⟨.inl u,rfl⟩
-    · exact ⟨.inr (.inl g),rfl⟩
-    · exact ⟨.inr (.inr (.inl j)),rfl⟩
-    · exact ⟨.inr (.inr (.inr a)),rfl⟩
+    · exact ⟨.inl u, rfl⟩
+    · exact ⟨.inr (.inl g), rfl⟩
+    · exact ⟨.inr (.inr (.inl j)), rfl⟩
+    · exact ⟨.inr (.inr (.inr a)), rfl⟩
   have : Finite t.Stub := inferInstanceAs (Finite t.toStage.SmallCode)
   exact Function.Surjective.countable ‹Function.Surjective p›
 
@@ -72,7 +74,8 @@ variable (s : Production)
 
 abbrev shard := s.cast.r
 
-@[implicit_reducible] def frame : FQ.Frame where
+@[implicit_reducible]
+def frame : FQ.Frame where
   toPalette := s.cast.x.palette s.cast.meets
   extra := s.cast.x.extra s.cast.meets
   key_small := countable_key _
@@ -89,8 +92,7 @@ abbrev shard := s.cast.r
 
 abbrev eligible : s.frame.C.Key → Prop := s.script.Eligible
 
-theorem rich : s.frame.Rich s.frame.extra s.eligible :=
-  s.cast.x.rich s.broad s.cast.meets
+theorem rich : s.frame.Rich s.frame.extra s.eligible := s.cast.x.rich s.broad s.cast.meets
 
 end Production
 end OAI.NumberTheory.EllipticRank.Casting

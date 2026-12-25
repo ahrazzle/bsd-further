@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Defs
 
@@ -6,8 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Defs
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Words
 
-def distinguish {C : Sheet} [C.Tensor] {X : C.Ob} {P : Type} [Zero P]
-    (w : Words X P) : Realize.Distinguish X :=
-  fun _ _ _ _ => (w.chart 0).Reg
+def distinguish {C : Sheet} [C.Tensor] {X : C.Ob} {P : Type} [Zero P] (w : Words X P)
+    : Realize.Distinguish X := fun _ _ _ _ =>
+  (w.chart 0).Reg
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Words

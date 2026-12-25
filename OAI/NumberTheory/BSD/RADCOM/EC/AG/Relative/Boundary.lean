@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Presentation
@@ -12,7 +13,6 @@ Restriction and boundary, for fixed divisors in a family of lines.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -32,8 +32,7 @@ namespace Line
 
 variable {L M : Line T} {z : T.Fn} {g : ι → (X ⟶ T)}
 
-def δ (hz : z ∈ (M-L).sects) (g : ι → (X ⟶ T)) :
-    (∀ i, (M.pull (g i)).sects) →ₗ[A] L.H 1 :=
+def δ (hz : z ∈ (M - L).sects) (g : ι → (X ⟶ T)) : (∀ i, (M.pull (g i)).sects) →ₗ[A] L.H 1 :=
   boundaryFamily hz g 0 ∘ₗ LinearMap.pi (fun i => toH0 _ ∘ₗ LinearMap.proj i)
 
 variable [T.Admissible]
@@ -98,8 +97,7 @@ lemma δ_natural [X'.Admissible] [T'.Admissible]
 
 end Line
 
-abbrev Line.restrictFam (L : Line (T.prod Y)) (g : X ⟶ T) :=
-  L.pull (g.prod (𝟙 _))
+abbrev Line.restrictFam (L : Line (T.prod Y)) (g : X ⟶ T) := L.pull (g.prod (𝟙 _))
 
 /-- Fixed divisor. -/
 structure RelDiv (ι : Type) (X T : Space A) where
@@ -113,14 +111,11 @@ namespace RelDiv
 
 variable (d : RelDiv ι X T) (L : Line (T.prod Y))
 
-def plus : Line (T.prod Y) :=
-  L + d.Z.pull (fst _ _)
+def plus : Line (T.prod Y) := L + d.Z.pull (fst _ _)
 
-abbrev comp (i : ι) :=
-  (d.plus L).restrictFam (d.g i)
+abbrev comp (i : ι) := (d.plus L).restrictFam (d.g i)
 
-abbrev sections :=
-  LinFam.pi fun i => (d.comp L i).sectionFam
+abbrev sections := LinFam.pi fun i => (d.comp L i).sectionFam
 
 lemma fiber_plus (q : FiberPt Y R) :
     q.fiber (d.plus L) = q.fiber L + d.Z.base q.φ := rfl
@@ -132,11 +127,9 @@ lemma mem_plus (q : FiberPt Y R) :
 
 variable [T.Admissible] [X.Admissible]
 
-abbrev targets :=
-  LinFam.pi fun i => (L.restrictFam (d.g i)).cohomFam 1
+abbrev targets := LinFam.pi fun i => (L.restrictFam (d.g i)).cohomFam 1
 
-def restrict : (L.cohomFam 1).Hom (d.targets L) :=
-  LinFam.piHom fun i => L.cohomPull (d.g i) 1
+def restrict : (L.cohomFam 1).Hom (d.targets L) := LinFam.piHom fun i => L.cohomPull (d.g i) 1
 
 lemma fiberδ (M : Line (T.prod Y)) (q : FiberPt Y R) (f : R →+* S)
     (hz : T.extend q.φ d.z ∈ (q.fiber M - q.fiber L).sects)
@@ -150,8 +143,9 @@ lemma fiberδ (M : Line (T.prod Y)) (q : FiberPt Y R) (f : R →+* S)
 
 def boundary : (d.sections L).Hom (L.cohomFam 1) where
   app q := Line.δ (d.mem_plus L q) (fun i => (d.g i).base q.φ)
-  natural q f s := (d.fiberδ L _ q f (d.mem_plus L q) (d.mem_plus L _) s
-    ((d.sections L).map q f s) (fun _ => rfl) : _)
+  natural q f s :=
+    (d.fiberδ L _ q f (d.mem_plus L q) (d.mem_plus L _) s ((d.sections L).map q f s) (fun _ => rfl)
+      : _)
 
 lemma boundary_surj (q : FiberPt Y R)
     (h : Subsingleton ((q.fiber (d.plus L)).H 1)) :

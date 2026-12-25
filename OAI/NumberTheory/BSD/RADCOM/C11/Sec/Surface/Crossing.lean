@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Model
@@ -23,9 +24,9 @@ open C11EC Rand Filter
 variable {I J : Type} (p : SitePlane I J)
 
 def Crossings (b : J → Γ) (s : Γ → Γ) (c : J → ℤ) : Prop :=
-  ∃ D : J → Finset Γ, Pairwise (fun j l ↦ Disjoint (D j) (D l)) ∧
-    (∀ j, ((D j).card : ℤ) = c j) ∧
-    ∀ j z, z ∈ D j → s z = p.atGraph b j z
+  ∃ D : J → Finset Γ,
+    Pairwise (fun j l ↦ Disjoint (D j) (D l)) ∧ (∀ j, ((D j).card : ℤ) = c j)
+      ∧ ∀ j z, z ∈ D j → s z = p.atGraph b j z
 
 variable [Fintype J]
 
@@ -70,45 +71,44 @@ private lemma sure_crossings [DecidableEq J] (r : ℤ) (t : Ω J → Γ)
     rw [sub_smul]
     abel_nf
 
-theorem sure_cross_diag (j) :
-    ∀ᶠ b in sure, p.Crossings b (p.atGraph b j) (p.cross j) := by
+theorem sure_cross_diag (j) : ∀ᶠ b in sure, p.Crossings b (p.atGraph b j) (p.cross j) := by
   classical
   refine p.sure_crossings (p.r j) (fun b ↦ b j) (fun l hl b z ↦ ?_)
   have : j ≠ l := by rintro rfl; simp at hl
   simp [this]
 
-theorem sure_cross_column (s) :
-    ∀ᶠ b in sure, p.Crossings b (fun _ ↦ s) (fun j ↦ (p.r j)^2) := by
+theorem sure_cross_column (s) : ∀ᶠ b in sure, p.Crossings b (fun _ ↦ s) (fun j ↦ (p.r j)^2) := by
   classical
   simpa using p.sure_crossings 0 (fun _ ↦ s) (fun _ _ _ _ ↦ rfl)
 
-theorem sure_avoid (z : Γ) (T : Finset Γ) :
-    ∀ᶠ b in sure, ∀ j, p.atGraph b j z ∉ T := by
+theorem sure_avoid (z : Γ) (T : Finset Γ) : ∀ᶠ b in sure, ∀ j, p.atGraph b j z ∉ T := by
   refine eventually_all.mpr fun j ↦ ?_
   have h : ∀ᶠ b : Ω J in sure, ∀ t : T, b j ≠ t.val - p.r j • z :=
     eventually_all.mpr fun _ ↦ sure_ne ..
-  exact h.mono fun b hb ht ↦ hb ⟨_,ht⟩ (add_sub_cancel_right ..).symm
+  exact h.mono fun b hb ht ↦ hb ⟨_, ht⟩ (add_sub_cancel_right ..).symm
 
 open Sheet SectCode OAI.NumberTheory.HeckeWeil.AR
 
-variable {Λ : Type} [Finite Λ] [Fintype I]
-  {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete] {V : C.Ob}
-  {p} {g : Grid V I Λ} {A : Atlas I Λ}
-  [CodeFacts]
+variable
+  {Λ : Type} [Finite Λ] [Fintype I]
+  {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete]
+  {V : C.Ob} {p} {g : Grid V I Λ} {A : Atlas I Λ} [CodeFacts]
 
 omit [Fintype J] in
-theorem Crossings.cost {b s c} (h : p.Crossings b s c)
+theorem Crossings.cost
+    {b s c} (h : p.Crossings b s c)
     (T : Finset J) (U : J → C.Cut)
     {x H X Y} (hX : X ≤ (g.sec A x H).through Y)
-    (ht : ∀ j ∈ T, ∀ z, s z = p.atGraph b j z → (g.sec A x H).valAt X z ≤ U j) :
-    ∃ G : Twist, G.deg = H.deg - ∑ j ∈ T, c j ∧
-      len X ≤ len ((g.sec A x G).through Y) + ∑ j ∈ T, c j * len (U j) := by
+    (ht : ∀ j ∈ T, ∀ z, s z = p.atGraph b j z → (g.sec A x H).valAt X z ≤ U j)
+    : ∃ G : Twist,
+      G.deg = H.deg - ∑ j ∈ T, c j
+        ∧ len X ≤ len ((g.sec A x G).through Y) + ∑ j ∈ T, c j * len (U j) := by
   classical
-  obtain ⟨D,dis,card,site⟩ := h
+  obtain ⟨D, dis, card, site⟩ := h
   have hd : (T : Set J).PairwiseDisjoint D := fun _ _ _ _ e ↦ dis e
   have hx := ((g.sec A x H).le_through_iff Y).mp hX
   refine ⟨H - Twist.divisor (T.biUnion D), by simp [Finset.card_biUnion hd, card], ?_⟩
-  obtain ⟨X',hx',l,off⟩ := g.step_cost A x (H.divisor_step (T.biUnion D)) hx.1
+  obtain ⟨X', hx', l, off⟩ := g.step_cost A x (H.divisor_step (T.biUnion D)) hx.1
   refine l.trans (add_le_add (len_mono ?_) ?_)
   · exact g.omission A x _ hx' _ (fun z hz ↦ (off z hz).trans (hx.2 z))
   rw [Finset.sum_biUnion hd]

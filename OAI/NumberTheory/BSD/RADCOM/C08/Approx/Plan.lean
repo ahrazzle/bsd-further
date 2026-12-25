@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Condition
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Nice
@@ -81,13 +82,13 @@ structure Plan (W : Arena E G) (η : ℝ) where
   κ : ℝ
   rate : ℝ
   hκ : 0 < κ
-  code : ∃ n k : ℕ, 0 < k ∧ k ≤ n ∧ 1 ≤ κ^2 * n ∧ k/(n:ℝ) = rate
+  code : ∃ n k : ℕ, 0 < k ∧ k ≤ n ∧ 1 ≤ κ ^ 2 * n ∧ k / (n : ℝ) = rate
   low (U : Cut R) : U.Local ({x,z}ᶜ) → rate * mass U ≤ W.mean s x z U
   high : W.mean s x z A.cut ≤ (rate + κ) * mass A.cut
   diag : 1 ≤ size I * t.ξ
-  sparse : (t.d:ℝ)^2 ≤ size I * κ
-  sat : κ + 6*κ ≤ η * rate^2
-  ok : 5*g.ρ / size (Sel L t.d) + 3*κ ≤ 20*g.ρ * rate
+  sparse : (t.d : ℝ) ^ 2 ≤ size I * κ
+  sat : κ + 6 * κ ≤ η * rate ^ 2
+  ok : 5 * g.ρ / size (Sel L t.d) + 3 * κ ≤ 20 * g.ρ * rate
 
 variable [Nonempty I]
 
@@ -161,25 +162,32 @@ private lemma make_plan (E : Input t R) (hits : G.Hits t.τ)
   rw [mul_add, mul_div_cancel₀ _ hs.ne', mul_left_comm _ (20*g.ρ), hr']
   linarith only [tiny,g.hρ]
 
-theorem Input.plan (E : Input t R) {η : ℝ} (hη : 0 < η) :
-    ∃ (J : Type) (_ : LinearOrder J) (_ : Fintype J) (_ : Nonempty J)
-      (G : Web J t.d) (W : Arena E G), Nonempty (Plan W η) := by
+theorem Input.plan (E : Input t R) {η : ℝ} (hη : 0 < η)
+    : ∃ (J : Type) (_ : LinearOrder J) (_ : Fintype J) (_ : Nonempty J) (G : Web J t.d)
+        (W : Arena E G),
+      Nonempty (Plan W η) := by
   let S := size (Sel L t.d)
   have hs : 0 < S := size.pos _
-  let r := (1/2) / S
+  let r := (1 / 2) / S
   have hr : 0 < r := by unfold r; positivity
-  have hr' : S*r = 1/2 := mul_div_cancel₀ _ hs.ne'
+  have hr' : S * r = 1 / 2 := mul_div_cancel₀ _ hs.ne'
   have hp : 0 < t.z * t.ξ / 2 := half_pos (mul_pos t.hz t.hξ)
-  have hq : 0 < η*r^2 := by positivity
-  obtain ⟨κ,hκ,gap,tiny,sat⟩ :=
+  have hq : 0 < η * r ^ 2 := by positivity
+  obtain ⟨κ, hκ, gap, tiny, sat⟩ :=
     ((Tiny.mul S hp).and ((Tiny.mul S g.hρ).and (Tiny.mul 7 hq))).pick
-  obtain ⟨n,hn⟩ := exists_nat_gt (max (1/t.ξ) ((t.d:ℝ)^2 / κ))
-  obtain ⟨h₁,h₂⟩ := max_le_iff.mp hn.le
-  have : 0 < (n:ℝ) := lt_of_lt_of_le (div_pos zero_lt_one t.hξ) h₁
+  obtain ⟨n, hn⟩ := exists_nat_gt (max (1 / t.ξ) ((t.d : ℝ) ^ 2 / κ))
+  obtain ⟨h₁, h₂⟩ := max_le_iff.mp hn.le
+  have : 0 < (n : ℝ) := lt_of_lt_of_le (div_pos zero_lt_one t.hξ) h₁
   let : Nonempty (Fin n) := ⟨⟨0, Nat.cast_pos.mp this⟩⟩
-  obtain ⟨G,hits⟩ := t.web (Fin n)
-  refine ⟨Fin n, inferInstance, inferInstance, inferInstance, G,
-    make_plan E hits hη hr hr' hκ gap tiny sat ?_ ?_⟩
+  obtain ⟨G, hits⟩ := t.web (Fin n)
+  refine ⟨
+    Fin n,
+    inferInstance,
+    inferInstance,
+    inferInstance,
+    G,
+    make_plan E hits hη hr hr' hκ gap tiny sat ?_ ?_
+  ⟩
   · simpa [size] using (div_le_iff₀ t.hξ).mp h₁
   · simpa [size] using (div_le_iff₀ hκ).mp h₂
 

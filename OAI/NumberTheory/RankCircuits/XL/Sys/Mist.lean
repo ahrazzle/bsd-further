@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sensor
@@ -12,8 +13,7 @@ open Module
 
 variable {R M : Type} [CommRing R] [AddCommGroup M] [Module R M]
 
-def Mist (f : End R M) (a : R) : Prop :=
-  ∀ x, ∃ n : ℕ, ((f - a • 1)^n) x = 0
+def Mist (f : End R M) (a : R) : Prop := ∀ x, ∃ n : ℕ, ((f - a • 1) ^ n) x = 0
 
 namespace Mist
 

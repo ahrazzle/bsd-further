@@ -22,8 +22,8 @@ def renameCoord : J × α ≃ I × α := e.prodCongr (.refl α)
 
 def renameLabel : (I → α) ≃ (J → α) := e.symm.arrowCongr (.refl α)
 
-@[simp] theorem renameLabel_apply (l : I → α) (j : J) :
-    renameLabel e α l j = l (e j) := rfl
+@[simp]
+theorem renameLabel_apply (l : I → α) (j : J) : renameLabel e α l j = l (e j) := rfl
 
 theorem renameLabel_symm : (renameLabel e α).symm = renameLabel e.symm α := rfl
 
@@ -51,20 +51,16 @@ def splitCoord : (J × α) ⊕ (K × α) ≃ I × α :=
 def splitLabel : (I → α) ≃ (J → α) × (K → α) :=
   (renameLabel e α).trans (Equiv.sumArrowEquivProdArrow J K α)
 
-theorem splitCoord_inl (p : J × α) :
-    splitCoord e α (.inl p) = (e (.inl p.1), p.2) := rfl
-theorem splitCoord_inr (p : K × α) :
-    splitCoord e α (.inr p) = (e (.inr p.1), p.2) := rfl
-@[simp] theorem splitLabel_fst (l : I → α) (j : J) :
-    (splitLabel e α l).1 j = l (e (.inl j)) := rfl
-@[simp] theorem splitLabel_snd (l : I → α) (k : K) :
-    (splitLabel e α l).2 k = l (e (.inr k)) := rfl
+theorem splitCoord_inl (p : J × α) : splitCoord e α (.inl p) = (e (.inl p.1), p.2) := rfl
+theorem splitCoord_inr (p : K × α) : splitCoord e α (.inr p) = (e (.inr p.1), p.2) := rfl
 
-@[simp] theorem splitLabel_symm_inl (l : (J → α) × (K → α)) (j : J) :
-    (splitLabel e α).symm l (e (.inl j)) = l.1 j :=
+@[simp]
+theorem splitLabel_symm_inl (l : (J → α) × (K → α)) (j : J)
+    : (splitLabel e α).symm l (e (.inl j)) = l.1 j :=
   congrArg (fun p => p.1 j) ((splitLabel e α).apply_symm_apply l)
-@[simp] theorem splitLabel_symm_inr (l : (J → α) × (K → α)) (k : K) :
-    (splitLabel e α).symm l (e (.inr k)) = l.2 k :=
+@[simp]
+theorem splitLabel_symm_inr (l : (J → α) × (K → α)) (k : K)
+    : (splitLabel e α).symm l (e (.inr k)) = l.2 k :=
   congrArg (fun p => p.2 k) ((splitLabel e α).apply_symm_apply l)
 
 end Split
@@ -78,32 +74,14 @@ def appendCoord : (J × α) ⊕ α ≃ I × α :=
 def appendLabel : (I → α) ≃ (J → α) × α :=
   (splitLabel e α).trans (Equiv.prodCongr (.refl _) (unaryLabel α))
 
-@[simp] theorem appendLabel_fst (l : I → α) (j : J) :
-    (appendLabel e α l).1 j = l (e (.inl j)) := rfl
-@[simp] theorem appendLabel_snd (l : I → α) :
-    (appendLabel e α l).2 = l (e (.inr ())) := rfl
-
 end Append
-
-section Pair
-variable (e : Unit ⊕ Unit ≃ I) (α : Type*)
-
-end Pair
 
 section Group
 variable (e : J × K ≃ I) (α : Type*)
 
-def groupCoord : J × (K × α) ≃ I × α :=
-  (Equiv.prodAssoc J K α).symm.trans (renameCoord e α)
+def groupCoord : J × (K × α) ≃ I × α := (Equiv.prodAssoc J K α).symm.trans (renameCoord e α)
 
-def groupLabel : (I → α) ≃ (J → K → α) :=
-  (renameLabel e α).trans (Equiv.curry J K α)
-
-@[simp] theorem groupLabel_apply (l : I → α) (j : J) (k : K) :
-    groupLabel e α l j k = l (e (j, k)) := rfl
-
-@[simp] theorem groupLabel_symm_apply (l : J → K → α) (i : I) :
-    (groupLabel e α).symm l i = l (e.symm i).1 (e.symm i).2 := rfl
+def groupLabel : (I → α) ≃ (J → K → α) := (renameLabel e α).trans (Equiv.curry J K α)
 
 end Group
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Bed
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Stitch
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Press.Stitch
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Press
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow
-set_option synthInstance.maxSize 4096
 
 variable {z : Input}
 

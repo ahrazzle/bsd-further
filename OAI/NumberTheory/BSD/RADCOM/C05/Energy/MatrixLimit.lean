@@ -43,21 +43,21 @@ variable {a : ι → Form v} {A : Form v}
 
 /-- Criterion from EI inequality alone. -/
 theorem ENet.of_pd
-    (hd : ∀ᶠ i in l, (d i).EBase ∧ (d i).Ineq (e i))
-    (he : Tendsto e l (𝓝 E)) (ha : Tendsto a l (𝓝 A)) (hA : A.PD)
-    {b : ℝ} (hb : ∀ᶠ i in l, ((d i).test (a i)).energy ≤ (b : EReal)) :
-    ENet l d := by
-  obtain ⟨δ,hδ,hA⟩ := hA.exists_smul_sub
-  refine ENet.of_bound
-    ((((he.norm.mul (ha.norm.pow 2)).const_add b).const_mul 2).sqrt.div_const δ) ?_
+    (hd : ∀ᶠ i in l, (d i).EBase ∧ (d i).Ineq (e i)) (he : Tendsto e l (𝓝 E))
+    (ha : Tendsto a l (𝓝 A)) (hA : A.PD)
+    {b : ℝ} (hb : ∀ᶠ i in l, ((d i).test (a i)).energy ≤ (b : EReal))
+    : ENet l d := by
+  obtain ⟨δ, hδ, hA⟩ := hA.exists_smul_sub
+  refine ENet.of_bound ((((he.norm.mul (ha.norm.pow 2)).const_add b).const_mul 2).sqrt.div_const δ)
+    ?_
   filter_upwards [hd, hb, (ha.sub_const _).eventually (Form.isOpen_pd.mem_nhds hA)] with i h hb hA
   exact Ineq.bound_of_pd h.2 h.1 hδ (sub_nonneg.mp hA.nonneg) hb
 
-theorem EINet.of_pd (hd : ∀ᶠ i in l, (d i).EI (e i))
-    (he : Tendsto e l (𝓝 E)) (ha : Tendsto a l (𝓝 A)) (hA : A.PD)
-    {b : ℝ} (hb : ∀ᶠ i in l, ((d i).test (a i)).s ≤ b) :
-    EINet l d e E := by
-  refine ⟨ENet.of_pd (hd.mono fun _ h => ⟨h.toEBase,h.ineq⟩) he ha hA (b := b) ?_,hd,he⟩
+theorem EINet.of_pd
+    (hd : ∀ᶠ i in l, (d i).EI (e i)) (he : Tendsto e l (𝓝 E)) (ha : Tendsto a l (𝓝 A)) (hA : A.PD)
+    {b : ℝ} (hb : ∀ᶠ i in l, ((d i).test (a i)).s ≤ b)
+    : EINet l d e E := by
+  refine ⟨ENet.of_pd (hd.mono fun _ h => ⟨h.toEBase, h.ineq⟩) he ha hA (b := b) ?_, hd, he⟩
   filter_upwards [hd,hb,ha.eventually (Form.isOpen_pd.mem_nhds hA)] with i h hb hp
   rw [← (h.test hp.nonneg).coe_s, EReal.coe_le_coe_iff]
   exact hb
@@ -86,18 +86,21 @@ include h hl
 private theorem dominance_trace
     {xs ys x} (hx : Recover u C.Rep (fun i => (d i).test 1) T xs x)
     {m} (hm : Tendsto (fun i => (d i).deg (xs i)) u (𝓝 m))
-    (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i)
-    (hy : C.Rep ys x) {rs : ι → ℝ} {r} (hr : Tendsto rs u (𝓝 r))
-    (ev : ∀ᶠ i in u, (d i).Reg (ys i) ∧ rs i ≤ (a i).dot ((d i).deg (ys i))) :
-    r ≤ A.dot m := by
-  obtain ⟨δ,hδ,hA⟩ : ∃ δ : ℝ, 0 < δ ∧ (1-δ • A).PD := by
+    (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) (hy : C.Rep ys x)
+    {rs : ι → ℝ} {r} (hr : Tendsto rs u (𝓝 r))
+    (ev : ∀ᶠ i in u, (d i).Reg (ys i) ∧ rs i ≤ (a i).dot ((d i).deg (ys i)))
+    : r ≤ A.dot m := by
+  obtain ⟨δ, hδ, hA⟩ : ∃ δ : ℝ, 0 < δ ∧ (1 - δ • A).PD := by
     have ht : Tendsto (fun t : ℝ => 1 - t • A) (𝓝[>] 0) (𝓝 1) := by
-      simpa using ((tendsto_nhdsWithin_of_tendsto_nhds (s := Ioi (0:ℝ))
-        (tendsto_id (x := 𝓝 0))).smul_const A).const_sub 1
-    exact (Eventually.and (eventually_mem_nhdsWithin) (ht.eventually (Form.isOpen_pd.mem_nhds Form.pd_one))).exists
+      simpa using
+        ((tendsto_nhdsWithin_of_tendsto_nhds (s := Ioi (0 : ℝ)) (tendsto_id (x := 𝓝 0))).smul_const
+          A).const_sub 1
+    exact (Eventually.and (eventually_mem_nhdsWithin)
+      (ht.eventually (Form.isOpen_pd.mem_nhds Form.pd_one))).exists
   have tX := ha.const_smul δ
   have tY := tX.const_sub 1
-  have tp : Tendsto (fun i => size (indic (xs i)) ^ 2 - dist (indic (xs i)) (indic (ys i)) ^ 2)
+  have tp : Tendsto
+      (fun i => size (indic (xs i)) ^ 2 - dist (indic (xs i)) (indic (ys i)) ^ 2)
       u (𝓝 (size (indic x) ^ 2)) := by
     simpa using (hx.rep.indic.size.pow 2).sub ((hx.rep.indic.dist hy.indic).pow 2)
   have le : δ * r + (1 - δ • A).dot m ≤ T.fd (indic x) := by
@@ -115,13 +118,13 @@ private theorem dominance_trace
   apply le_of_mul_le_mul_left _ hδ
   linarith
 
-private lemma exists_greatest {x} (hx : (attainable u C.Rep d x).Nonempty) :
-    ∃ m, IsGreatest (attainable u C.Rep d x) m := by
+private lemma exists_greatest {x} (hx : (realizable u C.Rep d x).Nonempty) :
+    ∃ m, IsGreatest (realizable u C.Rep d x) m := by
   have hx' : T.Reg x := by
     obtain ⟨_,_,hr,ev,lim⟩ := hx
     exact (hl.relax.lower hr ev (Form.tendsto_dot tendsto_const_nhds lim)).1
   obtain ⟨xs,hx⟩ := hl.relax.upper hx'
-  obtain ⟨m,hm⟩ := (h.net.vRelaxBdd C).finite_limit hx.ev tendsto_const_nhds Form.pd_one
+  obtain ⟨m,hm⟩ := (h.net.relaxBdd C).finite_limit hx.ev tendsto_const_nhds Form.pd_one
     ⟨_, hx.lim.eventually (le_mem_nhds (sub_one_lt _))⟩
   refine ⟨m, ⟨xs,hx.rep,hx.ev,hm⟩, ?_⟩
   rintro _ ⟨_,hr,ev,lim⟩
@@ -132,43 +135,48 @@ private lemma exists_greatest {x} (hx : (attainable u C.Rep d x).Nonempty) :
 end trace
 
 /-- Matrix energy limit exists. -/
-theorem EINet.limit [FreeUl u] (h : EINet u d e E) (C : RankCone u L M) :
-    EILimit C d (vrelax u C.Rep d) e E := by
-  have hl := (h.net.test (A := 1) tendsto_const_nhds
-    (Eventually.of_forall fun _ => zero_le_one)).limit C
-  exact ⟨h, vRelax_iff.mpr fun x => ⟨.rfl, fun hx =>
-    Classical.epsilon_spec (exists_greatest h hl hx)⟩⟩
+theorem EINet.limit [FreeUl u] (h : EINet u d e E) (C : RankCone u L M)
+    : EILimit C d (relax u C.Rep d) e E := by
+  have hl :=
+    (h.net.test (A := 1) tendsto_const_nhds (Eventually.of_forall fun _ => zero_le_one)).limit C
+  exact
+    ⟨h, vRelax_relax fun _ => exists_greatest h hl⟩
 
 namespace EILimit
 variable (h : EILimit C d D e E)
 include h
 
-/-- A matrix-regular cut sees the best possible limiting degree in
-_every_ moving test direction. Version for asymptotic lower bounds. -/
-theorem dominance [FreeUl u]
+/--
+A matrix-regular cut sees the best possible limiting degree in
+_every_ moving test direction. Version for asymptotic lower bounds.
+-/
+theorem dominance
+    [FreeUl u]
     (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i)
     {xs x} (hr : C.Rep xs x) (hx : D.Reg x)
     {bs : ι → ℝ} {b} (hb : Tendsto bs u (𝓝 b))
-    (ev : ∀ᶠ i in u, (d i).Reg (xs i) ∧ bs i ≤ (a i).dot ((d i).deg (xs i))) :
-    b ≤ A.dot (D.deg x) := by
-  obtain ⟨_,hy⟩ := h.relax.upper hx
+    (ev : ∀ᶠ i in u, (d i).Reg (xs i) ∧ bs i ≤ (a i).dot ((d i).deg (xs i)))
+    : b ≤ A.dot (D.deg x) := by
+  obtain ⟨_, hy⟩ := h.relax.upper hx
   exact dominance_trace h.toEINet (h.testPD tendsto_const_nhds Form.pd_one)
     (hy.test tendsto_const_nhds) hy.lim ha hn hr hb ev
 
-theorem test_regular [FreeUl u]
+theorem test_regular
+    [FreeUl u]
     (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i)
     {T : Deg M ℝ} (hl : Relax u C.Rep (fun i => (d i).test (a i)) T)
-    {x} (hx : D.Reg x) :
-    T.Reg x ∧ T.deg x = A.dot (D.deg x) := by
-  obtain ⟨_,hy⟩ := h.relax.upper hx
-  obtain ⟨hx',le⟩ := hl.lower hy.rep hy.ev (Form.tendsto_dot ha hy.lim)
-  obtain ⟨_,hz⟩ := hl.upper hx'
-  exact ⟨hx', (h.dominance ha hn hz.rep hx hz.lim (hz.ev.mono fun _ hi => ⟨hi,le_rfl⟩)).antisymm le⟩
+    {x} (hx : D.Reg x)
+    : T.Reg x ∧ T.deg x = A.dot (D.deg x) := by
+  obtain ⟨_, hy⟩ := h.relax.upper hx
+  obtain ⟨hx', le⟩ := hl.lower hy.rep hy.ev (Form.tendsto_dot ha hy.lim)
+  obtain ⟨_, hz⟩ := hl.upper hx'
+  exact
+    ⟨hx', (h.dominance ha hn hz.rep hx hz.lim (hz.ev.mono fun _ hi => ⟨hi, le_rfl⟩)).antisymm le⟩
 
 lemma recover_inf_sup {xs ys x y}
-    (hx : VRecover u C.Rep d D xs x) (hy : VRecover u C.Rep d D ys y)
+    (hx : Recover u C.Rep d D xs x) (hy : Recover u C.Rep d D ys y)
     (le : x ≤ y) :
-    VRecover u C.Rep d D (xs ⊓ ys) x ∧ VRecover u C.Rep d D (xs ⊔ ys) y := by
+    Recover u C.Rep d D (xs ⊓ ys) x ∧ Recover u C.Rep d D (xs ⊔ ys) y := by
   have hl := h.testPD tendsto_const_nhds Form.pd_one
   rw [← h.recover_iff tendsto_const_nhds Form.pd_one,
     ← h.recover_iff tendsto_const_nhds Form.pd_one]
@@ -185,19 +193,21 @@ theorem base : D.EBase where
     exact h.net.base.mono fun _ hi => hi.deg_bot.symm
   supermod hx hy := by
     refine le_of_pd_tests fun _ hp => ?_
-    rw [map_add,map_add]
+    rw [map_add, map_add]
     exact (h.testPD tendsto_const_nhds hp).base.supermod hx hy
 
 theorem flagRec {x} (hx : D.FinReg x) : ∃ xs, FlagRec C d D xs x :=
-  exists_flagRec h.net.base h.base (fun _ hx => h.relax.upper hx)
-    (fun _ _ _ _ hx hy le => (h.recover_inf_sup hx hy le).2) h.bot h.top hx
+  exists_flagRec h.net.base h.base
+    (fun _ hx => h.relax.upper hx)
+    (fun _ _ _ _ hx hy le => (h.recover_inf_sup hx hy le).2)
+    h.bot h.top hx
 
-theorem bound {b : ι → ℝ} {c : ℝ}
-    (hd : ∀ᶠ i in u, (d i).EBound (b i)) (hb : Tendsto b u (𝓝 c)) : D.EBound c :=
+theorem bound {b : ι → ℝ} {c : ℝ} (hd : ∀ᶠ i in u, (d i).EBound (b i)) (hb : Tendsto b u (𝓝 c))
+    : D.EBound c :=
   bound_of_flagRec h.base (fun hx => h.flagRec hx) hd hb
 
 theorem growth : D.EGrowth := by
-  obtain ⟨_,hc⟩ := h.net
+  obtain ⟨_, hc⟩ := h.net
   exact (h.bound hc tendsto_const_nhds).eGrowth
 
 theorem system [FreeUl u] : D.ESystem :=

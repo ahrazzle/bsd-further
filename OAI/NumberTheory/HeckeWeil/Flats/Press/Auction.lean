@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Offer
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Digit
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -14,8 +13,7 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 open scoped Classical
 
 /-- Data for the simultaneous transaction. -/
-structure Auction (g : Shape) (k : ℕ) (D D' B Y J : Type) [AddCommGroup Y]
-    (cap : ℕ) where
+structure Auction (g : Shape) (k : ℕ) (D D' B Y J : Type) [AddCommGroup Y] (cap : ℕ) where
   row : Packed k D B Y J
   net : Pattern g k D D' B Y
   seller : Seller g k D J cap
@@ -38,8 +36,7 @@ def panel (b) := x.seller (x.net.tile x.row b)
 abbrev Offers (g : Shape) (B Y : Type) (cap : ℕ) := Box g B Y → Key g cap
 
 /-- Tickets individually valid. -/
-def accepts (z : Offers g B Y cap) : Prop :=
-  ∀ b, (x.panel b).valid (z b)
+def accepts (z : Offers g B Y cap) : Prop := ∀ b, (x.panel b).valid (z b)
 
 /-- Fix tickets. -/
 def exchange (z : Offers g B Y cap) : Exchange g k D D' B Y J :=
@@ -50,8 +47,7 @@ section
 variable [Fintype D]
 
 /-- Transaction properties in each box. -/
-def Backed (N L H T : ℕ) : Prop :=
-  ∀ b, (x.panel b).Good N L H T (x.net.tile x.row b)
+def Backed (N L H T : ℕ) : Prop := ∀ b, (x.panel b).Good N L H T (x.net.tile x.row b)
 
 lemma backed {N L H T : ℕ} (o : Honest N L H T x.seller)
     (small : x.row.Small)
@@ -74,19 +70,16 @@ def hi (z : Offers g B Y cap) := ∑ b, (z b).hi.val
 def change (z : Offers g B Y cap) : ℤ := ∑ b, (z b).exponent.val
 
 /-- Tickets valid and meet cut. -/
-def Wins (budget : ℕ) (z : Offers g B Y cap) : Prop :=
-  x.accepts z ∧ lo z ≤ budget ∧ hi z ≤ budget
+def Wins (budget : ℕ) (z : Offers g B Y cap) : Prop := x.accepts z ∧ lo z ≤ budget ∧ hi z ≤ budget
 
 variable [Fintype D] {N L H T : ℕ} (hx : x.Backed N L H T)
 variable (e : B × Y × Vec k → J → ℕ)
 
 /-- Box contributions multiplied. -/
-def product (w) (z : Offers g B Y cap) :=
-  ∏ b, (x.panel b).cash (exts e b) (x.row.cables w b) (z b)
+def product (w) (z : Offers g B Y cap) := ∏ b, (x.panel b).cash (exts e b) (x.row.cables w b) (z b)
 
 /-- Global ticket contribution (product summed over old cable assignments). -/
-def cash (z : Offers g B Y cap) :=
-  ∑ w : x.row.input, x.product e w.val z
+def cash (z : Offers g B Y cap) := ∑ w : x.row.input, x.product e w.val z
 
 lemma fits (w : x.row.input) (b) :
     (x.net.tile x.row b).Fits (x.row.cables w.val b) := by

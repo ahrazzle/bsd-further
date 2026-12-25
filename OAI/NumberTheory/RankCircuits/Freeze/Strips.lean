@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Keel
@@ -10,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open EC Crystal.Deck Harp Square Crystal
-
-set_option synthInstance.maxSize 4096
 
 variable {E : Env} {z : Archive}
 
@@ -62,7 +61,7 @@ private theorem clasp_eq :
   simp only [one_smul,zero_smul,zero_add,Function.comp_apply,Keys.spliceLow,Keys.slopeRatio,Job.gate_zero,one_mul]
   rfl
 
-variable [PlaceAPI] (hy : Stringed y) (hp : TestPrime E i.p) (σ : (field E).Gal)
+variable (hy : Stringed y) (hp : TestPrime E i.p) (σ : (field E).Gal)
 include hy hp
 
 theorem dock_latch :

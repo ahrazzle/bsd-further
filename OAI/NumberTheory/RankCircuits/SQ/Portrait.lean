@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.RadSize
@@ -10,14 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes
 
 variable {z : Station} {k : Setup z} {s : Slot}
-variable [Soundness]
 
 variable {U V : (z.X s).Sub} {X Y : k.space.Sub}
 
@@ -45,7 +42,7 @@ theorem hl (hu : k.Depicts s X U) :
   rw [(z.rad_sized live).hlMass_full,s.nuOn_full] at h
   xtrop only [h,hs]
 
-omit [Soundness] hs in
+omit hs in
 theorem scan_leak_gap (hu : k.Depicts s X U) (hv : k.Depicts s Y V) :
     ((k.scan s X).leak (k.scan s Y)).val / k.len
       =ₐ[k.f.v] ((k.read s U).leak (k.read s V)).val / k.len := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Fields
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Place
@@ -5,8 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Place
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.NF
 
-theorem imagElt_sq : imagElt^2 = -1 :=
-  Classical.epsilon_spec (p := fun x : KB => x^2 = -1)
+theorem imagElt_sq : imagElt ^ 2 = -1 :=
+  Classical.epsilon_spec
+    (p := fun x : KB => x ^ 2 = -1)
     (IsAlgClosed.exists_pow_nat_eq _ (by decide))
 
 theorem fieldOK {F : NF} [IsGalois ℚ F] (h : imag ≤ F) : Tape.FieldOK F :=

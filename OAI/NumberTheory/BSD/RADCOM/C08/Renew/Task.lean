@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Ability
@@ -22,11 +23,14 @@ open Sheet Coh
 universe u
 
 class AbilityTheory : Prop where
-  ability [UPTheory] [EvalTheory] {ι : Type u} [Small.{1} ι]
+  ability
+    [UPTheory] [EvalTheory]
+    {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U]
     {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
-    (L : Limit U (fun _ => W) D) [L.Here] (i : L.Const) [i.Here]
-    {S : GoodSet} {G : QGroup} (R : Rotation (W.evalBase S) G) :
-    Ability L.toUltra i.toMap R.rotor.action (·.Ready R) (·.Ready (R.push i.toStrong))
+    (L : Limit U (fun _ => W) D) [L.Here]
+    (i : L.Const) [i.Here]
+    {S : GoodSet} {G : QGroup} (R : Rotation (W.evalBase S) G)
+    : Ability L.toUltra i.toMap R.rotor.action (·.Ready R) (·.Ready (R.push i.toStrong))
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

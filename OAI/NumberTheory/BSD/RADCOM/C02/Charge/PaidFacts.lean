@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Paid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Peel
@@ -18,7 +19,8 @@ open scoped Topology
 variable {K : Type} [Field K] {A : frame} {x : Spin A K}
 variable {M : Tape.WeightPlan} {f : ℝ}
 
-@[expose] public def Cleared (x : Spin A K) (d : ℕ+) : Prop :=
+@[expose]
+public def Cleared (x : Spin A K) (d : ℕ+) : Prop :=
   ∀ y i j, IsIntegral ℤ (d.val * x.mat y i j) ∧ IsIntegral ℤ (d.val * x.inv y i j)
 
 open NumberField
@@ -94,11 +96,12 @@ public lemma Light.exp_bound (h : x.Light) (σ : K →+* ℂ) :
   exact ⟨max 0 e, le_max_left _ _, fun y i j => ⟨ht _ (hs y i j).1, ht _ (hs y i j).2⟩⟩
 
 /-- Peel along a tape level. Comparison unit u. -/
-@[expose] public def Peels (x : Spin A K) (n : ℕ) (u f b : ℝ) : Prop :=
-  ∀ σ : K →+* ℂ, ∃ e : ℕ+ → ℝ, (∀ t, 0 ≤ e t) ∧
-    Tendsto (fun t => e t / t) atTop (𝓝 0) ∧
-    ∀ t [DecidableEq (A ⟨n, t⟩)],
-      Nonempty (Peel ((x.mat ⟨n, t⟩).map σ) (x.score ⟨n, t⟩) (t * u) f b (e t))
+@[expose]
+public def Peels (x : Spin A K) (n : ℕ) (u f b : ℝ) : Prop :=
+  ∀ σ : K →+* ℂ, ∃ e : ℕ+ → ℝ,
+    (∀ t, 0 ≤ e t) ∧ Tendsto (fun t => e t / t) atTop (𝓝 0)
+      ∧ ∀ t [DecidableEq (A ⟨n, t⟩)],
+        Nonempty (Peel ((x.mat ⟨n, t⟩).map σ) (x.score ⟨n, t⟩) (t * u) f b (e t))
 
 variable {n : ℕ} {u b : ℝ}
 

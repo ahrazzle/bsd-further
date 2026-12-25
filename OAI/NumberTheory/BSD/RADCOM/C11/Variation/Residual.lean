@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Match
 
@@ -13,8 +14,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Variation
 
 variable {β : ℝ}
 
-/-- A finite collection of bilinear functions on letter probes,
-with a global weight. -/
+/--
+A finite collection of bilinear functions on letter probes,
+with a global weight.
+-/
 structure Residual (σ : Type) where
   ι : Type
   [finite : Fintype ι]
@@ -37,12 +40,10 @@ def Covers (e : QEuler σ) (f : QEuler (I × σ)) : Prop :=
 end Residual
 
 structure PairData.Control (P : PairData β) : Prop where
-  small {I : Type} [Finite I] [Nonempty I] (x y : QCol (I × Bool)) :
-    P.diff I x.cov y.cov ≤ P.err * ‖x‖^2 * ‖y‖^2
-  stable {I : Type} [Finite I] [Nonempty I] (i : I)
-      (x y z : QCol (I × Bool)) :
-    QMat.slot Bool i * y = 0 →
-    (∀ j, j ≠ i → QMat.slot Bool j * z = 0) →
-    ∃ C : ℝ, ∀ t : ℝ, P.diff I (x + t • z).cov y.cov ≤ C
+  small {I : Type} [Finite I] [Nonempty I] (x y : QCol (I × Bool))
+    : P.diff I x.cov y.cov ≤ P.err * ‖x‖ ^ 2 * ‖y‖ ^ 2
+  stable {I : Type} [Finite I] [Nonempty I] (i : I) (x y z : QCol (I × Bool))
+    : QMat.slot Bool i * y = 0 → (∀ j, j ≠ i → QMat.slot Bool j * z = 0)
+      → ∃ C : ℝ, ∀ t : ℝ, P.diff I (x + t • z).cov y.cov ≤ C
 
 end OAI.NumberTheory.BSD.RADCOM.Variation

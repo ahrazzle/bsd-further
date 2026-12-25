@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,12 +10,10 @@ public import OAI.NumberTheory.RankCircuits.Collision.Wave
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 /-- One main-register passage. -/
@@ -22,10 +21,8 @@ structure Phrase where
   d : Recipe
   q : Strip
   j : d.Run
-  colors : Bandpass d q
 
 namespace Phrase
-omit [PlaceAPI]
 variable (P : Phrase)
 def D := P.q.D P.d
 def H := halfWidth P.d P.q
@@ -43,7 +40,7 @@ lemma limits :
   refine ⟨by standardize; exact P.amp_nn,
     by standardize; exact P.amp_le, ?_⟩
   unfold H D
-  trop +ring only [width P.d P.q]
+  trop only [width P.d P.q]
 
 end Phrase
 
@@ -59,7 +56,6 @@ def spin (P : Phrase) (s : Slot) :=
 def vote (P : Phrase) (s : Slot) :=
   (R.stage s).vote P.d P.q (P.j.val+1) ε
 
-@[legal] lemma legal_y : Legal R.y := by unfold y stage; legal
 @[legal] lemma legal_spin (P) : Legal (R.spin P) := by unfold spin stage; legal
 @[legal] lemma legal_vote (P) : Legal (R.vote P) := by unfold vote stage; legal
 

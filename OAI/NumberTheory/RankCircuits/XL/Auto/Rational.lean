@@ -13,10 +13,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
 
 lemma rat_integer (x : ℚ) (h : ∀ q : Primes, ‖(x : ℚ_[q])‖ ≤ 1) :
     ∃ a : ℤ, ↑a = x := by
@@ -39,7 +37,6 @@ lemma rat_eventually_integral (x : ℚ) :
     ∀ᶠ q : Primes in cofinite, ‖(x : ℚ_[q])‖ ≤ 1 :=
   (large_not_dvd x.den_nz).mono fun _ d => Padic.norm_rat_le_one d
 
-
 lemma rat_eventually_unit (x : ℚ) (h : x ≠ 0) :
     ∀ᶠ q : Primes in cofinite, ‖(x : ℚ_[q])‖ = 1 := by
   filter_upwards [rat_eventually_integral x, rat_eventually_integral x⁻¹] with q hx hy
@@ -48,8 +45,7 @@ lemma rat_eventually_unit (x : ℚ) (h : x ≠ 0) :
   exact hx.antisymm hy
 
 /-- Rational inclusion in a local group. -/
-def qrat (q : Primes) : QG →* Gq q :=
-  (GL2.map (Rat.castHom _)).comp QG.toGL2
+def qrat (q : Primes) : QG →* Gq q := (GL2.map (Rat.castHom _)).comp QG.toGL2
 
 section
 

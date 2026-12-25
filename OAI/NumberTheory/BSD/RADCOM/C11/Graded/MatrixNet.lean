@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.EndpointV
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.UltraPD
-public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitService
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimit
 
 /-!
 # Single-frame matrix relaxation
@@ -21,8 +23,8 @@ local notation:90 d:90 " ↾ₗ " x:90 => Deg.comap d (Subtype.val : (Iic (Ob.fu
 variable {ι : Type u} {U : Ultrafilter ι} {B : Blocks} {v : Dims B}
 variable {C : ι → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Complete]
 
-structure MatrixNet (U : Ultrafilter ι)
-    (d : ∀ i, Deg (C i).Cut (Form v)) (x : ∀ i, (C i).Ob) : Prop where
+structure MatrixNet (U : Ultrafilter ι) (d : ∀ i, Deg (C i).Cut (Form v)) (x : ∀ i, (C i).Ob)
+    : Prop where
   host : ∀ᶠ i in U, ∀ ⦃a⦄, (d i).Reg a → a ≤ (x i).full
   eiNet : ∃ e E, EINet U (fun i => d i ↾ₗ x i) e E
 
@@ -33,36 +35,32 @@ variable {x : ∀ i, (C i).Ob} {X : D.Ob} (hx : m.Endpoints x X)
 variable {d : ∀ i, Deg (C i).Cut (Form v)} (h : MatrixNet U d x)
 include h hx
 
-
-theorem bdd : VRelaxBdd U d := by
-  obtain ⟨_,_,hn⟩ := h.eiNet
-  obtain ⟨r,hr⟩ := hn.net.vRelaxBdd hx.rankCone
-  refine ⟨r,?_⟩
+theorem bdd : RelaxBdd U d := by
+  obtain ⟨_, _, hn⟩ := h.eiNet
+  obtain ⟨r, hr⟩ := hn.net.relaxBdd hx.rankCone
+  refine ⟨r, ?_⟩
   filter_upwards [hr,h.host] with i hi hh
   intro a ha
-  exact hi (x := ⟨_,hh ha⟩) ha
+  exact hi (x := ⟨_, hh ha⟩) ha
 
-theorem exists_relax [FreeUl U] [MatrixLimitService.{u}] :
-    ∃ c, VRelax U m.Cut d c := by
-  obtain ⟨_,_,hn⟩ := h.eiNet
-  obtain ⟨_,hc⟩ := MatrixLimitService.vRelax hx.rankCone hn
-  exact ⟨_,hx.vRelax_vrelax hc⟩
+theorem exists_relax [FreeUl U] : ∃ c, VRelax U m.Cut d c := by
+  obtain ⟨_, _, hn⟩ := h.eiNet
+  exact ⟨_, hx.vRelax_relax (hn.limit hx.rankCone).relax⟩
 
 variable {c : Deg D.Cut (Form v)} (hc : VRelax U m.Cut d c)
 include hc
 
-theorem eiLimit :
-    ∃ e E, EILimit hx.rankCone (fun i => d i ↾ₗ x i) (c ↾ₗ X) e E := by
-  obtain ⟨e,E,hn⟩ := h.eiNet
-  exact ⟨e,E,hn,hx.vRelax_rankCone hc⟩
+theorem eiLimit : ∃ e E, EILimit hx.rankCone (fun i => d i ↾ₗ x i) (c ↾ₗ X) e E := by
+  obtain ⟨e, E, hn⟩ := h.eiNet
+  exact ⟨e, E, hn, hx.vRelax_rankCone hc⟩
 
-theorem recover_bot : VRecover U m.Cut d c ⊥ ⊥ := by
-  obtain ⟨_,_,hl⟩ := h.eiLimit hx hc
-  exact hx.vrecover_iff.mp hl.bot
+theorem recover_bot : Recover U m.Cut d c ⊥ ⊥ := by
+  obtain ⟨_, _, hl⟩ := h.eiLimit hx hc
+  exact hx.recover_iff.mp hl.bot
 
-theorem recover_full : VRecover U m.Cut d c (fun i => (x i).full) X.full := by
-  obtain ⟨_,_,hl⟩ := h.eiLimit hx hc
-  exact hx.vrecover_iff.mp hl.top
+theorem recover_full : Recover U m.Cut d c (fun i => (x i).full) X.full := by
+  obtain ⟨_, _, hl⟩ := h.eiLimit hx hc
+  exact hx.recover_iff.mp hl.top
 
 end MatrixNet
 end OAI.NumberTheory.BSD.RADCOM.Deg

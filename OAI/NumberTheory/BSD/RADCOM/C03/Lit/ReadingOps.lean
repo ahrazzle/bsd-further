@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Reading
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Global
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-!
 # Generic literal matrix realization: derived rules
@@ -23,7 +22,6 @@ variable (R : W.Reading ob @adm)
 variable {X Y Z T : Mold}
 
 attribute [wt] obj_one obj_add obj_mul map_src map_tgt neutral
-attribute [local chase_on map] map_on
 
 @[wt] lemma bundle (x : ob X) : W.Bundle (R.obj X) := (R.neutral x).bundle
 
@@ -68,7 +66,11 @@ lemma map_zero (x : ob X) (y : ob Y) (hd : X.grade = Y.grade) :
 lemma map_neg (a : adm A) : R.map (-A) = -(R.map A) := by
   have e := R.map_add a (Domains.neg a)
   rw [add_neg_cancel, R.map_zero (Domains.src a) (Domains.tgt a) (Domains.grade a)] at e
-  chase
+  apply Arr.ext (by wt) (by wt)
+  intro x
+  have h := congr_apply e.symm x
+  rw [add_apply ((R.map_on A).par (R.map_on (-A))), zero_apply] at h
+  exact eq_neg_of_add_eq_zero_right h
 
 lemma map_sub (a : adm A) (a' : adm A') :
     R.map (A - A') = R.map A - R.map A' := by
@@ -80,7 +82,10 @@ lemma map_congr_rate (a : adm A) (a' : adm A')
     R.map A = R.map A' := by
   have e := R.map_eq_zero (Domains.sub a a') h
   rw [R.map_sub a a'] at e
-  chase
+  apply Arr.ext (by wt) (by wt)
+  intro x
+  have h := congr_apply e x
+  rwa [sub_apply ((R.map_on A).par (R.map_on A')), zero_apply, sub_eq_zero] at h
 
 lemma map_congr (a : adm A) (e : A ≈ₘ A') : R.map A = R.map A' := by
   apply R.map_congr_rate a (Domains.congr a e)
@@ -107,19 +112,23 @@ lemma map_pair {B : X.Mat Z} (a : adm A) (b : adm B) :
     R.map_comp (Domains.id z) b, R.map_id z, id_comp] at r
   have on' := R.map_on (A.pair B)
   rw [R.obj_add, W.η.ob_plusT] at on'
-  chase
+  exact (pair_eta on'.tgt).symm.trans (congrArg₂ Arr.pair l r)
 
 lemma map_inl (x : ob X) (y : ob Y) (hd : X.grade = Y.grade) :
     R.map (X.inl Y) = (W.η.ob (R.obj X)).inl (W.η.ob (R.obj Y)) := by
   rw [Mold.inl, R.map_pair (Domains.id x) (Domains.zero x y hd),
       R.map_id x, R.map_zero x y hd]
-  chase
+  apply tgt_plus_ext rfl rfl
+  · rw [fst_comp_pair rfl rfl]; simp
+  · rw [snd_comp_pair rfl rfl] <;> simp
 
 lemma map_inr (x : ob X) (y : ob Y) (hd : X.grade = Y.grade) :
     R.map (X.inr Y) = (W.η.ob (R.obj X)).inr (W.η.ob (R.obj Y)) := by
   rw [Mold.inr, R.map_pair (Domains.zero y x hd.symm) (Domains.id y),
       R.map_id y, R.map_zero y x hd.symm]
-  chase
+  apply tgt_plus_ext rfl rfl
+  · rw [fst_comp_pair rfl rfl]; simp
+  · rw [snd_comp_pair rfl rfl] <;> simp
 
 lemma map_copair {B : Z.Mat Y} (a : adm A) (b : adm B) :
     R.map (A.copair B) = (R.map A).copair (R.map B) := by
@@ -135,7 +144,7 @@ lemma map_copair {B : Z.Mat Y} (a : adm A) (b : adm B) :
     R.map_comp b (Domains.id z), R.map_id z, comp_id] at r
   have on' := R.map_on (A.copair B)
   rw [R.obj_add, W.η.ob_plusT] at on'
-  chase
+  exact (copair_eta on'.src).symm.trans (congrArg₂ Arr.copair l r)
 
 lemma map_both {B : Z.Mat T} (a : adm A) (b : adm B) (hd : X.grade = Z.grade) :
     R.map (A.both B) = R.map A ⊞ R.map B := by
@@ -146,7 +155,16 @@ lemma map_both {B : Z.Mat T} (a : adm A) (b : adm B) (hd : X.grade = Z.grade) :
   rw [Mat.both_pair, R.map_pair (Domains.copair a zy) (Domains.copair xt b),
       R.map_copair a zy, R.map_copair xt b,
       R.map_eq_zero_of_same zy (.refl _), R.map_eq_zero_of_same xt (.refl _)]
-  chase
+  rw [plus_eq_pair, map_src, map_src]
+  congr 1
+  · apply Arr.ext (by wt) (by wt)
+    intro x
+    rw [copair_apply (by wt)]
+    simp
+  · apply Arr.ext (by wt) (by wt)
+    intro x
+    rw [copair_apply (by wt)]
+    simp
 
 end
 

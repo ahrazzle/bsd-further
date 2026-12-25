@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.SQ.Penalty
 public import OAI.NumberTheory.RankCircuits.Rich.Meet
@@ -6,15 +7,11 @@ public import OAI.NumberTheory.RankCircuits.Rich.Meet
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally HX
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 
 open HX.Obj
 

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Pure
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PosSum
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 
@@ -22,8 +23,7 @@ def slideScale (D : ℤ) (n : ℕ) : ℝ := (n : ℝ)⁻¹ * (D : ℝ)⁻¹
 
 variable {D : ℤ}
 
-theorem slideScale_sq_pos (hD : D ≠ 0) :
-    ∀ᶠ n in atTop, 0 < slideScale D n ^ 2 := by
+theorem slideScale_sq_pos (hD : D ≠ 0) : ∀ᶠ n in atTop, 0 < slideScale D n ^ 2 := by
   filter_upwards [eventually_gt_atTop 0] with n hn
   unfold slideScale
   exact sq_pos_of_ne_zero (mul_ne_zero (by positivity) (inv_ne_zero (by exact_mod_cast hD)))
@@ -47,8 +47,10 @@ lemma probeVec_limit (hD : D ≠ 0) (x : QCol I) :
 
 section
 
-variable [Fintype I] [DecidableEq I] [Nonempty I]
-  {C : Sheet} [C.Tensor] {W : C.Ob} {β : Beta} (w : Plane β W)
+variable
+  [Fintype I] [DecidableEq I] [Nonempty I]
+  {C : Sheet} [C.Tensor]
+  {W : C.Ob} {β : Beta} (w : Plane β W)
 
 lemma degree_slide_limit (hD : D ≠ 0) (x : QCol I)
     (A : (W.word I).columnShell.Free) (U : C.Cut) :

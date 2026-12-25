@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Track
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Pair
@@ -52,8 +53,7 @@ variable {a : Shape (t.g r)}
 abbrev ear (x : F.Track a) (i) := t.ear a i x.sig
 
 /-- Black on core projections. -/
-def Dark (x : F.Track a) : Prop :=
-  ∀ i, Black (proj (t.focus a i) (x.ear i))
+def Dark (x : F.Track a) : Prop := ∀ i, Black (proj (t.focus a i) (x.ear i))
 
 lemma edge_cap {x : F.Track a} (h : x.Dark) : x.H ≤ t.s^3 * a.vol := by
   let := Fintype.ofFinite (t.Wire a)
@@ -71,8 +71,7 @@ lemma edge_cap {x : F.Track a} (h : x.Dark) : x.H ≤ t.s^3 * a.vol := by
   linarith only [e,j]
 
 /-- Typed on cores. -/
-def Center (x : F.Track a) : Prop :=
-  ∀ i, Typed (t.focus a i) (x.ear i)
+def Center (x : F.Track a) : Prop := ∀ i, Typed (t.focus a i) (x.ear i)
 
 lemma crop (x : F.Track a) : ∃ y, y.Center ∧ (x-y).H ≤ t.s^3 * a.vol := by
   let z u := (t.see a).symm (fun i => proj (t.focus a i) (x.ear i) u)
@@ -100,7 +99,7 @@ lemma crop_compare {x y : F.Track a}
 
 /-- Distance distortion upper surcharge. -/
 def Loss {b : Shape (t.g r)} (f : F.Track a → F.Track b) (d : ℝ) :=
-  ∀ x y, (f x - f y).H ≤ (x-y).H + d
+  ∀ x y, (f x - f y).H ≤ (x - y).H + d
 
 lemma Loss.comp {b c : Shape (t.g r)} {f : F.Track a → F.Track b}
     {g : F.Track b → F.Track c} {d e} (h : Loss g e) (i : Loss f d) :

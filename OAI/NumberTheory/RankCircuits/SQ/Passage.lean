@@ -1,9 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.SQ.Bill
-public import OAI.NumberTheory.RankCircuits.SQ.Rate
-public import OAI.NumberTheory.RankCircuits.Lens.Stability
+public import OAI.NumberTheory.RankCircuits.SQ.Transfer.Close
 
 @[expose] public section
 noncomputable section
@@ -13,22 +12,15 @@ namespace OAI.NumberTheory.RankCircuits.SQ
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees
 
 
-/-- The single-cut transfer theorems (proved separately). -/
-class Passage : Prop where
-  forward {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f)
-      {x} (hx : k.f.Mod x) {U}
-      (ha : k.f.Mod (min ((k.body s x).d U : ℝˢ) 0)) :
-    ((k.body s x).d U ≤ₐ[k.f.v] (z.slot s x k.base).d U) ∧
-      z.Stable s k.f U
-  strong {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f)
-      {x} (hx : k.f.Mod x) {U} (hu : z.Stable s k.Ω U)
-      (ha : k.f.Mod ((z.slot s x k.base).d U)) :
-    (k.body s x).d U =ₐ[k.f.v] (z.slot s x k.base).d U
+/-- The same trimming argument gives the price comparison and stability. -/
+theorem Passage.forward {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f)
+    {x} (hx : k.f.Mod x) {U} (ha : k.f.Mod (min ((k.body s x).d U : ℝˢ) 0)) :
+    ((k.body s x).d U ≤ₐ[k.f.v] (z.slot s x k.base).d U) ∧ z.Stable s k.f U := by
+  have t := Setup.Sail.trim (k := k) hs hx ha
+  exact ⟨t.le, Setup.Sail.stable (k := k) hs hx t⟩
 
 namespace Setup
 
@@ -42,13 +34,12 @@ theorem mod_base_vol : k.f.Mod (z.slot s x k.base).vol := by
   have y : z.u.Mod x := by trop
   trop [k.base_vol_upper m y,k.base_vol_lower (s := s) (by trop) y]
 
-variable [Passage]
-
+omit hx in
 /-- Reverse comparison (equality) on strongly stable cuts. -/
 theorem body_strong {U} (hu : z.Stable s k.Ω U)
     (ha : k.f.Mod ((z.slot s x k.base).d U)) :
     (k.body s x).d U =ₐ[k.f.v] (z.slot s x k.base).d U :=
-  Passage.strong k hs hx hu ha
+  Sail.strong (k := k) hs hu ha
 
 theorem body_le {U} (ha : k.f.Mod ((k.body s x).d U)) :
     (k.body s x).d U ≤ₐ[k.f.v] (z.slot s x k.base).d U :=
@@ -62,7 +53,7 @@ theorem body_stable {U} (ha : k.f.Mod ((k.body s x).d U)) :
 theorem body_vol :
     (k.body s x).vol =ₐ[k.f.v] (z.slot s x k.base).vol := by
   rw [← Bundle.d_top, ← Bundle.d_top]
-  exact k.body_strong hs hx StableFor.top (by rw [Bundle.d_top]; exact k.mod_base_vol hs hx)
+  exact k.body_strong hs StableFor.top (by rw [Bundle.d_top]; exact k.mod_base_vol hs hx)
 
 theorem body_vol_lower :
     -(s.mu * s.nu) + x * s.nu ≤ₐ[k.f.v] (k.body s x).vol := by

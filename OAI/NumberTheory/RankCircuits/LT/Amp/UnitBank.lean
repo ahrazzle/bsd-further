@@ -13,8 +13,7 @@ open Filter Topology
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 variable {p : Nat.Primes}
 
-def Spot.ballU (v : Spot K r) : Subgroup v.Fˣ :=
-  if r = none then ⊥ else v.intU
+def Spot.ballU (v : Spot K r) : Subgroup v.Fˣ := if r = none then ⊥ else v.intU
 
 def B.ballU (K : Type) [Field K] [NumberField K] (r : Row) : Subgroup (B K r)ˣ :=
   if r = none then ⊥ else intU K r
@@ -70,22 +69,24 @@ abbrev rowU : Bank (Ade K)ˣ (fun r => (B K r)ˣ) where
   get_send_of_ne h x := Units.ext (post_apply_of_ne h x.val)
   ext := extU
   fill x h := mkU x ((h.and B.ballU_late).mono fun _ p => p.2 ▸ p.1)
-  tendsto' := tendstoU.trans <| and_congr Iff.rfl <| eventually_congr <|
-    (tendsto_snd.eventually B.ballU_late).mono fun _ h => by rw [h]
+  tendsto' :=
+    tendstoU.trans <| and_congr Iff.rfl <| eventually_congr <|
+      (tendsto_snd.eventually B.ballU_late).mono fun _ h => by rw [h]
 
 abbrev placeU : Bank (Ade K)ˣ (fun v : Place K => v.Fˣ) where
   get v := v.readU
   send v := v.postU
   std v := v.ballU
   compact_std v := v.spot.ballU_compact
-  open_std := Place.cofinite_iff.mpr (cofinite_row.mpr
-    (Eventually.of_forall fun _ v => v.ballU_open))
+  open_std :=
+    Place.cofinite_iff.mpr (cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballU_open))
   get_send v x := Units.ext (v.read_post x.val)
   get_send_of_ne h x := Units.ext (Place.read_post_of_ne h x.val)
   ext := extU_place
   fill x h := mkU_place x ((h.and Place.ballU_late).mono fun _ p => p.2 ▸ p.1)
-  tendsto' := tendstoU_place.trans <| and_congr Iff.rfl <| eventually_congr <|
-    (tendsto_snd.eventually Place.ballU_late).mono fun _ h => by rw [h]
+  tendsto' :=
+    tendstoU_place.trans <| and_congr Iff.rfl <| eventually_congr <|
+      (tendsto_snd.eventually Place.ballU_late).mono fun _ h => by rw [h]
 
 end Ade
 end OAI.NumberTheory.RankCircuits.LT

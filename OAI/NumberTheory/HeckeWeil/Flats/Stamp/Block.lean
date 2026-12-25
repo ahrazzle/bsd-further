@@ -42,8 +42,7 @@ variable {M : Market} {r : Request M.S D}
 def len (B : Block M r) := Nat.clog 2 (Fintype.card B.J)
 
 /-- Stock including header to broadcast the choice. -/
-def packed (B : Block M r) (j : B.J) :=
-  (B.leaf j).width + M.publicLen B.len
+def packed (B : Block M r) (j : B.J) := (B.leaf j).width + M.publicLen B.len
 
 variable [Fintype D]
 
@@ -60,8 +59,11 @@ structure Fits (B : Block M r) (s : ℕ) : Prop where
 structure Good (B : Block M r) (N L H : ℕ) : Prop where
   pos : 0 < r.mass
   total (x) : ∑ j, (B.leaf j).ticket x = ask x
-  balance (x) : Balance L H (N * r.mass)
-    (fun j => (B.leaf j).lo) (fun j => (B.leaf j).hi) (fun j => (B.leaf j).ticket x)
+  balance (x)
+    : Balance L H (N * r.mass)
+      (fun j => (B.leaf j).lo)
+      (fun j => (B.leaf j).hi)
+      (fun j => (B.leaf j).ticket x)
   width (j) : qty (B.packed j) ≤ N * r.mass
   mark (j) : M.markHom (B.packed j) ≤ r.mark
   charge (j) : M.charge (B.packed j) ≤ B.reserve + N * ((B.leaf j).lo + ((B.leaf j).hi : ℝ))
@@ -90,8 +92,7 @@ end Block
 variable {M : Market} {r : Request M.S D}
 
 /-- Demand as sign. -/
-def requestSign {q : D → ℕ} (x : Pins q) : SignType :=
-  if ask x = 0 then 0 else 1
+def requestSign {q : D → ℕ} (x : Pins q) : SignType := if ask x = 0 then 0 else 1
 
 lemma rs (x : Pins r.width) : (requestSign x : ℚ) = ask x := by
   unfold requestSign ask

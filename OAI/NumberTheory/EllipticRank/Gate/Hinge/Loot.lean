@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Hinge.Open
 public import OAI.NumberTheory.EllipticRank.LEX.Thaw
@@ -23,15 +24,18 @@ variable {p : Pile t r a} (h : Hinge p)
 
 abbrev DuoPile := Pile t r (a.prod a)
 
-/-- Cash specification: in particular, retain at least total rate but drop
-ramp by at least gain; compare test entropies to pre-peel hinge. -/
+/--
+Cash specification: in particular, retain at least total rate but drop
+ramp by at least gain; compare test entropies to pre-peel hinge.
+-/
 structure Loot (q : DuoPile (a := a)) : Prop where
-  cost : q.ht ≤ 2*p.ht
-  rate : 2*p.e ≤ q.e
-  drop : q.ramp ≤ 2*p.ramp - h.gain
-  fee {s} {A B : Type} {g : t.Ω r → B} {b : Flow.Deck t.P.flow B}
-    (showed : Display s g b) (d : Disjoint h.roots s) (k : (a.prod a).Label × B → A) :
-    ((q.pile.prod b).push k).ent / t.E r ≤ H₀ (h.roots ∪ s) (fun u => k (h.pair.sig u,g u))
+  cost : q.ht ≤ 2 * p.ht
+  rate : 2 * p.e ≤ q.e
+  drop : q.ramp ≤ 2 * p.ramp - h.gain
+  fee
+    {s} {A B : Type} {g : t.Ω r → B} {b : Flow.Deck t.P.flow B}
+    (showed : Display s g b) (d : Disjoint h.roots s) (k : (a.prod a).Label × B → A)
+    : ((q.pile.prod b).push k).ent / t.E r ≤ H₀ (h.roots ∪ s) (fun u => k (h.pair.sig u, g u))
 
 /-- Peel and cash. -/
 lemma collect : ∃ q, h.Loot q := by

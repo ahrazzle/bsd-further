@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Wash
 
@@ -78,8 +79,7 @@ def changeVec (i : ρ) := cnt (F.tile i).left - cnt (F.tile i).right
 variable [Fintype ρ]
 
 /-- Counts reduced modulo tile relations; zero at the marks. -/
-def balance (l : Word α) :=
-  cnt l - ∑ i, cnt l (F.key i) • F.changeVec i
+def balance (l : Word α) := cnt l - ∑ i, cnt l (F.key i) • F.changeVec i
 
 lemma balance_append (l m : Word α) : F.balance (l++m) = F.balance l + F.balance m := by
   simp only [balance,cnt_append,Pi.add_apply,add_smul,Finset.sum_add_distrib]

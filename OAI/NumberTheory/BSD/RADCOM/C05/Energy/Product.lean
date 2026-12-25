@@ -30,7 +30,9 @@ lemma ereal_coe_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, EReal.coe_add, ih]
 
 section Product
-variable {ι : Type*} [Fintype ι] {L : ι → Type*} [∀ i, RankLat (L i)]
+variable
+  {ι : Type*} [Fintype ι]
+  {L : ι → Type*} [∀ i, RankLat (L i)]
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   (w : ι → {r : ℝ // 0 < r})
 
@@ -298,8 +300,9 @@ section Grade
 variable {L : Type*} [RankLat L] {c : FChain L}
 
 section
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    [Preorder V] [IsOrderedAddMonoid V] {d : Deg L V} (h : d.EBase)
+variable
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Preorder V] [IsOrderedAddMonoid V]
+  {d : Deg L V} (h : d.EBase)
 include h
 
 omit [NormedSpace ℝ V] in

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -64,10 +65,10 @@ structure Good : Prop where
   lower_t : v.r .D ≤ v.t
   lower_k : v.r .X + v.r .Y + v.r .Z ≤ v.t + v.k
   upper_t : v.t ≤ min (min (v.r .X) (v.r .Y)) (v.r .Z)
-  upper_k : v.k ≤ min (v.r .B + v.r .H)
-    (min (min (v.r .A + v.r .B) (v.r .A + v.r .H))
-      (min (v.r .C + v.r .B) (v.r .C + v.r .H)))
-
+  upper_k
+    : v.k
+      ≤ min (v.r .B + v.r .H)
+        (min (min (v.r .A + v.r .B) (v.r .A + v.r .H)) (min (v.r .C + v.r .B) (v.r .C + v.r .H)))
 
 def ExactT : Prop := v.r .D = v.t
 
@@ -120,9 +121,10 @@ def In (S : Subfield ℝ) : Prop := ∀ i, U i ∈ S
 
 end Block
 
-
-/-- Three positive cost rays (the coordinate directions for `Block`),
-plus one more (1,1,−1) in entry description. -/
+/--
+Three positive cost rays (the coordinate directions for `Block`),
+plus one more (1,1,−1) in entry description.
+-/
 inductive Ray
   | axis (i : Fin 3)
   | anti
@@ -154,13 +156,12 @@ inductive Cost (S : Subfield ℝ) : Duo → Prop
 
 end Duo
 
-
 /-- Numerical behavior of a full grid on a small box of widths. -/
 structure FullProfile (S : Subfield ℝ) (v : Duo → Values) : Prop where
   good {u : Duo} : u.Box S → (v u).Good
   cap {u : Duo} : u.Box S → (v u).r = u.cap
-  step {u d : Duo} : Duo.Cost S d → u.Box S → (u + d).Box S → (u + d + d).Box S →
-    Values.Step (v u) (v (u + d)) (v (u + d + d))
-
+  step {u d : Duo}
+    : Duo.Cost S d → u.Box S → (u + d).Box S → (u + d + d).Box S
+      → Values.Step (v u) (v (u + d)) (v (u + d + d))
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Four

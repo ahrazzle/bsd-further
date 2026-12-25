@@ -8,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {V : A.Obj}
 variable {f g : ℕˢ → V.Pt} {d : ℕˢ}

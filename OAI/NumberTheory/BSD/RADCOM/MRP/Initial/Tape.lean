@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.PairExact
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Spool
@@ -24,7 +25,7 @@ variable {T : Tower} {C : Sheet} {W : World T C} {R : ℕ}
 
 variable {L : Layout R} [C.Tensor] [C.Length] [C.Linear KB] [W.Good]
   [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Ranked] [C.PureRects] [C.Compatible KB] [T.BasicLaws] [HMat.RegionTheory]
+  [C.Ranked] [C.PureRects] [C.Compatible KB] [T.BasicLaws]
 
 /-- One kept lane: pair-products give slices with the required endpoints. -/
 private theorem one (h : L.Ready W) {r : Record (Pos R)}

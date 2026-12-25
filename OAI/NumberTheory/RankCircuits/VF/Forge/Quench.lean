@@ -13,11 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -25,13 +22,11 @@ variable {Z : Core z} {R : Wind z} {T : Flurries z p}
 namespace Spin
 variable (a : Spin z)
 
-omit [PlaceAPI] in
 theorem weave_hazy (hs : s.Good pin) {U V : Snow z s} (h : U.Hazy gust V) :
     (z.main.weave s U).Hazy gust (z.main.weave s V) := by
   have w : z.main.WeftOK s := by xtrop
   xrtrop only [h,w.nd_sq U V,hs]
 
-omit [PlaceAPI] in
 theorem card (hs : s.Good pin) {U V : Snow z s} (u : U.box amplitude) (v : V.box amplitude)
     (h : V.Hazy gust ((a.onSlot s).move V)) {α} (m : gust.Mod α) :
     α * s.nu * ((z.main.weave s ((a.onSlot s).move U)).nd (z.main.weave s V)).val ^ 2 / 2
@@ -54,8 +49,6 @@ theorem height {Z : Core z} (b : Z.box amplitude) :
   have h := z.vf.height_ver (by xtrop only [a.price]) (a.hom z.vf.live_B)
     (b.fits (by xtrop only []))
   xrtrop only [h]
-
-variable [SQ.Soundness]
 
 theorem portrait (hs : s.Good pin) {Z : Core z} {V}
     (p : z.vf.Portrait s Z V) :
@@ -93,8 +86,6 @@ theorem crossing_mass (r : Run p X Y Z R T) :
       gust.Mod ((trio z p).κ * (z.main.G.res lag).val)⁻¹ := by simp only; xrtrop
   xrtrop -triggers only [m,e,a.objective_move r,gust_g z,
     (a.spinCore.move Z).nowe_nonneg Z (-z.main.G.res lag)]
-
-variable [SQ.Tight]
 
 theorem rounded_fixed (h : Fired X Z) (t) :
     pin.Tiny ((((a.spinCore.move Z).cut t).leak (Z.cut t)) / z.vf.space.volumeUnit).val := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Courier
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Panel
@@ -154,7 +155,6 @@ end Packet
 
 def tags : LinkTags f := fun t => g.returnTag f σ t
 
-variable [PairAPI]
 
 def relay (u : LinkTags f) (C : g.Charts f b) (y : g.Rolls f) (r : Receipts f) :
     Relay c → Query f.b f.w :=

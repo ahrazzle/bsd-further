@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Atom
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B C K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B C K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 namespace Device
 
@@ -22,7 +22,7 @@ variable [CommRing A] [Algebra K A]
 /-- A tap supplying all powers of a signal with linear score. -/
 @[simps!]
 abbrev tap [Monoid B] (s : S) (b : ℝ) (x : B) : Device S B :=
-  atom s (fun n : ℕ => b*n) (fun n => x^n)
+  atom s (fun n : ℕ => b * n) (fun n => x ^ n)
 
 lemma here_tap (s : S) (b : ℝ) (x : A) : Here s (tap s b x) :=
   here_atom ..

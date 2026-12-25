@@ -43,7 +43,7 @@ lemma postage_deg (t) : (J.postage t).deg ≤ t + (J.k:ℝ)^7 := by
   rw [add_le_add_iff_left]
   have e : J.reserve.deg ≤ 3 * (E.C:ℝ)^2 := by
     nlinarith [show (1:ℝ) ≤ E.C by exact_mod_cast E.C_pos, J.reserve_deg]
-  mist only [e,J.large,J.k_large]
+  lcash only [e,J.large,J.k_large]
 
 lemma postage_arch (t) (e : Arch J.K) :
     (J.postage t) (.arch e) = t + (J.k:ℝ)^4 := by simp [postage,J.reserve_arch,nsmul_eq_mul]

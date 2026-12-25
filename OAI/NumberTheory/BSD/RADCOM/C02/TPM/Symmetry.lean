@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -21,8 +22,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
 variable {K : Type} [Field K] {σ₀ : Arch K}
 variable {E F X : Type}
-variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [Finite X]
+variable
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  [Finite X]
 
 def up (f : E → F) (x : Grove E) : Grove F := toLp 2 (f x.fst, x.snd)
 
@@ -41,20 +43,19 @@ lemma up_dist (f g : E → F) (x : Grove E) :
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, Duet.dist_sq]
   simp [up]
 
-def Frost.affinePull (H : Frost (Grove F) ℂ) (f : E → F) (h : Isometry f) :
-    Frost (Grove E) ℂ where
+def Frost.affinePull (H : Frost (Grove F) ℂ) (f : E → F) (h : Isometry f) : Frost (Grove E) ℂ where
   ice := H.ice.pull (up f)
   exact_dist x y := by rw [QPrice.pull_dist, H.exact_dist, (up_iso h).dist_eq]
   hom L T s hs := by
-    obtain ⟨r,z,e⟩ := affine h
+    obtain ⟨r, z, e⟩ := affine h
     have a : up f ∘ (s • ·) = Grove.over (· + (z - s • z)) ∘ ((s • ·) ∘ up f) := by
       funext x
       refine ofLp_injective _ (Prod.ext ?_ rfl)
       change f (s • x.fst) = s • f x.fst + _
-      rw [e,e,map_smul,smul_add]
+      rw [e, e, map_smul, smul_add]
       abel
-    rw [QPrice.pull_real, QPrice.pull_real, ← Layout.map_comp, a, Layout.map_comp,
-      H.translate, Layout.map_comp, H.hom _ _ hs]
+    rw [QPrice.pull_real, QPrice.pull_real, ← Layout.map_comp, a, Layout.map_comp, H.translate,
+      Layout.map_comp, H.hom _ _ hs]
 
 namespace Sky
 
@@ -66,7 +67,8 @@ def pull (A : Sky (Grove F) σ₀) (f : E → F) (h : Isometry f) : Sky (Grove E
     Ω := (A.law v t).Ω
     μ := (A.law v t).μ
     q ω := ((A.law v t).q ω).pull _ (up_iso h)
-    dom ω _ _ L T := (A.law v t).dom ω (L.map _) T }
+    dom ω _ _ L T := (A.law v t).dom ω (L.map _) T
+  }
   cold t ω _ _ L T := A.cold t ω (L.map _) T
   pf t _ _ L := A.pf t (L.map _)
 
@@ -84,8 +86,7 @@ lemma avg_dev {Ω : Type*} (μ : Mean Ω) {J : Type} [Fintype J] [Nonempty J]
   have := μ.le_const (Mean.Bounded.sandwich (.const 0) (.const C) hn h) h
   simpa only [expect_eq_sum_div_card, Mean.div_const, Mean.sum] using this
 
-def defect (f : E → E) (L : Layout (Grove E) X) (T : X → v.L)
-    (q : Quote (Grove E) v t) :=
+def defect (f : E → E) (L : Layout (Grove E) X) (T : X → v.L) (q : Quote (Grove E) v t) :=
   |q.price.real (L.map (up f)) T - q.price.real L T|
 
 lemma b_defect (f : E → E) (L : Layout (Grove E) X) (T : X → v.L) :
@@ -94,8 +95,10 @@ lemma b_defect (f : E → E) (L : Layout (Grove E) X) (T : X → v.L) :
     (Quote.bounded L T)
   exact ⟨C, fun q => by rw [defect, abs_abs]; exact h q⟩
 
-def errorMean (A : Sky (Grove E) σ₀) (v : Flavor K) (t : ℕ+)
-    (f : E → E) (L : Layout (Grove E) X) (T : X → v.L) :=
+def errorMean
+    (A : Sky (Grove E) σ₀)
+    (v : Flavor K)
+    (t : ℕ+) (f : E → E) (L : Layout (Grove E) X) (T : X → v.L) :=
   (A.law v t).μ.avg (fun ω => defect f L T ((A.law v t).q ω))
 
 lemma e_nn (A : Sky (Grove E) σ₀) (v : Flavor K) (t : ℕ+)
@@ -138,8 +141,8 @@ lemma rotate_quote {ε : ℝ} (lot : FrameLot E ε)
   rw [up_dist, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (h _) (QPrice.nn_log_card _)
 
-def rotated {ε : ℝ} (lot : FrameLot E ε) (A : Sky (Grove lot.F) σ₀) (j : lot.J) :
-    Sky (Grove E) σ₀ :=
+def rotated {ε : ℝ} (lot : FrameLot E ε) (A : Sky (Grove lot.F) σ₀) (j : lot.J)
+    : Sky (Grove E) σ₀ :=
   A.pull _ (lot.frame j).isometry
 
 lemma rotated_error {ε : ℝ} (lot : FrameLot E ε)
@@ -179,7 +182,7 @@ section Lift
 open scoped RealInnerProductSpace
 open Submodule
 
-def loft (n : ℝ) (x : E) : Duet E ℝ := toLp 2 (x,n)
+def loft (n : ℝ) (x : E) : Duet E ℝ := toLp 2 (x, n)
 
 lemma loft_iso (n : ℝ) : Isometry (loft (E := E) n) :=
   Isometry.of_dist_eq fun x y => by
@@ -252,7 +255,7 @@ end Sky
 
 public theorem symmetrize : Symmetrize := by
   intro K _ _ _ σ₀ h E _ _ _
-  obtain ⟨A,hA⟩ := Sky.rotational (Duet E ℝ) h
+  obtain ⟨A, hA⟩ := Sky.rotational (Duet E ℝ) h
   exact Sky.full_sym A hA
 
 end OAI.NumberTheory.BSD.RADCOM.TPM

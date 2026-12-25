@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Amplified
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.GradeWeak
@@ -15,27 +16,28 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Energy OAI.NumberTheory.HeckeWeil.AR
 
-theorem Deg.EIGood.weak_test {M : Type*} [RankLat M] {B : Blocks} {v : Dims B}
-    {d : Deg M (Form v)} {e : Euler v} (h : d.EIGood e)
-    {X} (hX : 0 ≤ X) : (d.test X).Weak :=
+theorem Deg.EIGood.weak_test
+    {M : Type*} [RankLat M]
+    {B : Blocks} {v : Dims B} {d : Deg M (Form v)} {e : Euler v} (h : d.EIGood e)
+    {X} (hX : 0 ≤ X)
+    : (d.test X).Weak :=
   ⟨(h.test hX).toLaw, h.usc_test hX, (h.test hX).bdd, ⊤, fun _ _ => le_top⟩
 
 namespace C11.Sample.Valid
 
-variable {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Complete]
-  [C.Rectangle] [C.Linear KB] {s : Sample C β} (h : s.Valid)
+variable
+  {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Complete] [C.Rectangle] [C.Linear KB]
+  {s : Sample C β} (h : s.Valid)
   {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 include h
 
 theorem weak_plane (p : I → PProbe) : (s.plane.words.chart p).Weak := by
   intro A _
   apply (Deg.weak_comap_Iic_iff (fun _ => (h.plane.law.law p).le (A := A))).mp
-  rw [plane_words, ← separate_combine (PProbe.image s.A ∘ p),
-    ← s.raw.real_test_coord β]
+  rw [plane_words, ← separate_combine (PProbe.image s.A ∘ p), ← s.raw.real_test_coord β]
   exact (h.raw.ei I A).weak_test (β.sq_nonneg _)
 
 variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength]
-  [PowerService] [PowerGradeService]
 
 theorem weak_unc (p : I → PProbe) : (s.unc.words.chart p).Weak := by
   intro B _
@@ -51,13 +53,12 @@ theorem compatible_unc : s.unc.Compatible := by
   intro J _ _ _ B X hX
   change Plane.Coherent ((((s.plane.chart J).D (s.baseCol B)).gradeFil (s.slices B) 0).deg X)
   rw [Deg.gradeFil_deg_zero]
-  exact .sum fun x _ =>
-    (s.compatible (hX.2 x)).sub (s.compatible ((h.filters_col B).lo x))
+  exact .sum fun x _ => (s.compatible (hX.2 x)).sub (s.compatible ((h.filters_col B).lo x))
 
-private theorem shift_coherent (B : (s.gr.word I).Col) (x : I → s.chain.ι)
-    (r : ℝ) (hr : 0 ≤ r)
-    (hr' : r ≤ len ((s.slices B).hi x) - len ((s.slices B).lo x)) :
-    Plane.Coherent (r • (fun _ => -s.wordG x)) := by
+private theorem shift_coherent
+    (B : (s.gr.word I).Col) (x : I → s.chain.ι) (r : ℝ)
+    (hr : 0 ≤ r) (hr' : r ≤ len ((s.slices B).hi x) - len ((s.slices B).lo x))
+    : Plane.Coherent (r • (fun _ => - s.wordG x)) := by
   let m := len ((s.slices B).hi x) - len ((s.slices B).lo x)
   by_cases hm : m = 0
   · rw [le_antisymm (hr'.trans_eq hm) hr, zero_smul]
@@ -66,15 +67,14 @@ private theorem shift_coherent (B : (s.gr.word I).Col) (x : I → s.chain.ι)
   apply Plane.Coherent.neg (G := fun _ => s.wordG x)
   rw [← inv_smul_smul₀ hm (fun _ => s.wordG x)]
   apply Plane.Coherent.smul
-  have a := (s.compatible ((h.filters_col B).hi x)).sub
-    (s.compatible ((h.filters_col B).lo x))
+  have a := (s.compatible ((h.filters_col B).hi x)).sub (s.compatible ((h.filters_col B).lo x))
   convert a using 1
   exact funext (h.slices_phase B x)
 
 theorem compatible_cen : s.cen.Compatible := by
   intro J _ _ _ B X hX
-  change Plane.Coherent ((((s.plane.chart J).D (s.baseCol B)).gradeFil
-    (s.slices B) (fun x _ => -s.wordG x)).deg X)
+  change Plane.Coherent
+    ((((s.plane.chart J).D (s.baseCol B)).gradeFil (s.slices B) (fun x _ => - s.wordG x)).deg X)
   rw [Deg.gradeFil_deg]
   exact .sum fun x _ =>
     ((s.compatible (hX.2 x)).sub (s.compatible ((h.filters_col B).lo x))).add

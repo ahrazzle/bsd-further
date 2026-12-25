@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Model
 public import OAI.NumberTheory.RankCircuits.EC.Addition
@@ -102,13 +103,13 @@ lemma ratio_double (x : E.Match g) : E.ratio (x+x) = E.ratio x ^ 4 := by
         show 4 = 2*2 from rfl,pow_mul,E.ratio_sq hx,one_pow]
     have h2 : pr (E.second x) ≠ 0 := by simp [pr_second,hx]
     rw [E.eps_ratio h,div_eq_iff (eps_ne _),map_add,map_add]
-    have e : pr (E.first x) + pr (E.first x) = 0 := (E.point.map_add ..).symm.trans h
-    rw [E.T.eps_double hx e,E.T.eps_double h2 (by rw [←match_eq,←map_add,e,map_zero])]
+    rw [map_add] at h
+    rw [E.T.eps_double hx h,E.T.eps_double h2 (by rw [pr_second,←map_add,h,map_zero])]
     simp only [map_mul,map_neg,map_add,map_pow,map_ofNat,sigma_ratio,E.fits.A,map_intCast]
     rw [←match_eq,auto_x]
     ring
   · apply mul_right_cancel₀ (show E.T.sigma (E.second (x+x)) ≠ 0 by
-      rw [Ne,Theta.sigma_eq_zero,pr_second]; simpa only [map_eq_zero_iff _ (E.auto g).injective])
+      simpa only [Ne,Theta.sigma_eq_zero,pr_second,map_eq_zero_iff _ (E.auto g).injective] using h)
     rw [←sigma_ratio,map_add,map_add,Theta.sigma_double,Theta.sigma_double,
       map_mul,map_mul,map_pow,map_neg,map_ofNat,sigma_ratio,←match_eq,auto_y]
     ring
@@ -149,7 +150,7 @@ private lemma cross_mid (x y z : E.Match g) :
   unfold cross
   rw [div_mul_div_comm,←add_assoc,←add_sub_assoc,E.ratio_parallelogram,
     mul_mul_mul_comm (E.ratio x) _ (E.ratio x) _,E.ratio_parallelogram y z]
-  mon_eq
+  field_simp
 
 private lemma cross_twice (x y : E.Match g) : E.cross x (y+y) = E.cross x y ^ 2 := by
   rw [←E.cross_mid x y y,sub_self,cross_zero,mul_one]
@@ -166,13 +167,13 @@ private lemma cross_add_twice (x y z : E.Match g) :
 lemma cross_period (x : E.Match g) {l} (hl : E.point l = 0) :
     E.cross x l = g (phase (E.first l) (E.first x)) / phase (E.second l) (E.second x) := by
   rw [cross,E.ratio_period hl]
-  mon_eq
+  field_simp
 
 private lemma cross_add_period (x y : E.Match g) {l} (hl : E.point l = 0) :
     E.cross x (y+l) = E.cross x y * E.cross x l := by
   rw [E.cross_period x hl,cross,cross,←add_assoc,E.ratio_period hl,E.ratio_period hl y,
     map_add,map_add,phase.add_right,phase.add_right,map_mul]
-  mon_eq
+  field_simp
 
 def transport (g : ℂ ≃+* ℂ) (x : Z) : E.Match g :=
   ⟨(x, (E.auto g (pr x)).up), (pr_up _).symm⟩
@@ -198,12 +199,12 @@ def polar (g : ℂ ≃+* ℂ) : Bichar (E.Match g) ℂ where
 lemma ratio_add (x y : E.Match g) :
     E.ratio (x+y) = E.ratio x * E.ratio y * E.polar g x y := by
   change _ = _ * E.cross x y
-  unfold cross; mon_eq
+  unfold cross; field_simp
 
 lemma polar_self (x : E.Match g) : E.polar g x x = E.ratio x ^ 2 := by
   change E.cross _ _ = _
   rw [cross,ratio_double]
-  mon_eq
+  field_simp
 
 lemma ratio_nsmul (n : ℕ) (x : E.Match g) : E.ratio (n • x) = E.ratio x ^ (n^2) := by
   induction n with
@@ -230,18 +231,15 @@ lemma phase_natural {n : ℕ} (x y : E.Match g)
 lemma chi_natural {n : ℕ} {x y x' y' : Grid n}
     (hx : E.auto g x = (x' : Pt)) (hy : E.auto g y = (y' : Pt)) :
     g (Grid.chi n x y) = Grid.chi n x' y' := by
-  let a : E.Match g := ⟨(y.up,y'.up), by
-    change E.auto g (pr y.up) = pr y'.up; simpa⟩
-  let b : E.Match g := ⟨(x.up,x'.up), by
-    change E.auto g (pr x.up) = pr x'.up; simpa⟩
+  let matched (z z' : Grid n) (h : E.auto g z = (z' : Pt)) : E.Match g :=
+    ⟨(z.up,z'.up), by
+      change E.auto g (pr z.up) = pr z'.up
+      simpa using h⟩
   rw [Grid.chi_def,Grid.chi_def]
-  refine E.phase_natural (n := n) a b ?_ ?_
-  · rw [map_nsmul]
-    change n • pr y.up = 0
-    rw [Grid.pr_up,Grid.val_killed]
-  · rw [map_nsmul]
-    change n • pr x.up = 0
-    rw [Grid.pr_up,Grid.val_killed]
+  refine E.phase_natural (n := n) (matched y y' hy) (matched x x' hx) ?_ ?_
+  all_goals
+    simp only [map_nsmul, point, AddMonoidHom.comp_apply, first, matched,
+      AddSubgroup.subtype_apply, AddMonoidHom.coe_fst, Grid.pr_up, Grid.val_killed]
 
 end Model
 end OAI.NumberTheory.RankCircuits.EC

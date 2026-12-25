@@ -21,8 +21,7 @@ open Filter Topology MeasureTheory Set Wing
 
 variable {Ω : Samples}
 
-def DropBound (x : ℝ) (F : ℝ → ℝ) : Prop :=
-  ∀ b < x, ∀ᶠ δ in 𝓝[>] 0, b < F δ
+def DropBound (x : ℝ) (F : ℝ → ℝ) : Prop := ∀ b < x, ∀ᶠ δ in 𝓝[>] 0, b < F δ
 
 lemma lower_spread {r x : ℝ} {F : ℝ → ℝ} {g : Ω → ℝ} {G : ℝ → Ω → ℝ}
     (hr : 0 < r)
@@ -53,7 +52,7 @@ lemma lower_spread {r x : ℝ} {F : ℝ → ℝ} {g : Ω → ℝ} {G : ℝ → �
   exact lt_of_mul_lt_mul_right (h.trans_le ((integral_mono h₁ h₂.integrable
     inf_le_left).trans_eq h₂.eq.symm)) hr.le
 
-variable {s : Kit} [s.Law] [s.RotorLaw]
+variable {s : Kit} [s.Law]
 variable {D C : Type} {a : D → C}
 
 namespace Stage
@@ -66,7 +65,7 @@ lemma avg_cost (U : S.Tpl) (z : QCol S.I) :
       (𝓝 (-S.avg (fun ω => U.h (S.cov Z ω) z))) := by
   let g t ω := U.F (S.cov Z ω) z t t
   let h ω := -U.h (S.cov Z ω) z
-  have hl (ω) : Tendsto (fun t => g t ω) atTop (𝓝 (h ω)) := F_limit U (S.cov_legal hZ ω) z
+  have hl (ω) : Tendsto (fun t => g t ω) atTop (𝓝 (h ω)) := U.tendsto_F_term (S.cov_legal hZ ω) z
   obtain ⟨M,hb⟩ := F_bound U (isCompact_range (S.continuous_cov_right Z))
     (forall_mem_range.mpr (S.cov_legal hZ)) z
 
@@ -90,17 +89,20 @@ lemma avg_cost (U : S.Tpl) (z : QCol S.I) :
       (hb'.mono fun _ hh => Eventually.of_forall hh)
       (integrable_const M) (Eventually.of_forall hl)).div_const _
 
-end Stage
+/-- Template degrees are genuine (finite penalty limit). -/
+public theorem tendsto_F (x : QCol D) (U : S.Tpl) :
+    Tendsto (fun t => S.F Z x U t t) atTop (𝓝 (-S.h Z x U)) :=
+  (S.avg_cost hZ U (S.B * x)).2
 
-public lemma costLimit : s.CostLimit where
-  tendsto_F_term := F_limit
-  tendsto_F S _ h x U := (S.avg_cost h U (S.B * x)).2
-  integrable_h S _ h z U := (S.avg_cost h U z).1
+public theorem integrable_h (z : QCol S.I) (U : S.Tpl) :
+    Integrable (fun ω => U.h (S.cov Z ω) z) Ω.μ :=
+  (S.avg_cost hZ U z).1
+
+end Stage
 
 variable {ι : Type} [Fintype ι] [Fintype D] (x : ι → QCol D)
 
-def basisMap : QMat D ι :=
-  .ofMatrix (Matrix.of fun i j => x j i ())
+def basisMap : QMat D ι := .ofMatrix (Matrix.of fun i j => x j i ())
 
 lemma basis_entry (i) : basisMap x * QMat.unitCol i = x i :=
   QMat.ext fun _ _ => by rw [QMat.mul_unitCol_apply]; rfl
@@ -116,10 +118,9 @@ namespace Stage
 variable (S : Stage s Ω a) {Z : HMat D} (hZ : Z ∈ S.dom)
 include hZ
 
-def frame (ω : Ω) : Frame ι :=
-  ⟨S.I, S.P, S.B * basisMap x, S.cov Z ω, S.cov_legal hZ ω⟩
+def frame (ω : Ω) : Frame ι := ⟨S.I, S.P, S.B * basisMap x, S.cov Z ω, S.cov_legal hZ ω⟩
 
-omit [s.Law] [s.RotorLaw] in
+omit [s.Law] in
 lemma step {δ : ℝ} (hd : 0 ≤ δ) : Z + δ • axis x ∈ S.dom :=
   S.mem_dom_of_le hZ (le_add_of_nonneg_right (smul_nonneg hd
     ((basisMap x).cov_nonneg.trans_eq (axis_eq x).symm)))
@@ -132,19 +133,17 @@ lemma spread_total_cost (U : S.Tpl) :
       change U.h (S.cov Z ω) (S.B * basisMap x * QMat.unitCol i) = _
       rw [QMat.mul_assoc, basis_entry])
   simp_rw [e]
-  exact (Spread.sum _ fun i _ => S.spread_avg (S.avg_cost hZ U (S.B * x i)).1).neg
+  exact (Spread.sum _ fun i _ => S.spread_avg (S.integrable_h hZ (S.B * x i) U)).neg
 
-omit [s.Law] [s.RotorLaw] in
+omit [s.Law] in
 lemma frame_eq (ω : Ω) (δ : ℝ) :
     (S.frame x hZ ω).X + δ • (S.frame x hZ ω).B.cov = S.cov (Z + δ • axis x) ω := by
   simp only [frame, Geo.cov, Geo.base]
   rw [HMat.add_push, HMat.smul_push, QMat.cov_mul, axis_eq]
   abel
 
-def rankDrop (Z : HMat D) (U : S.Tpl) (δ : ℝ) :=
-  (S.ρ Z U - S.ρ (Z + δ • axis x) U) / δ
+def rankDrop (Z : HMat D) (U : S.Tpl) (δ : ℝ) := (S.ρ Z U - S.ρ (Z + δ • axis x) U) / δ
 
-omit [s.RotorLaw] in
 lemma spread_drop (U : S.Tpl) {δ : ℝ} (hd : 0 ≤ δ) :
     Spread Ω S.r (S.rankDrop x Z U δ) (fun ω => (S.frame x hZ ω).drop U δ) := by
   rw [show (fun ω => (S.frame x hZ ω).drop U δ) =
@@ -152,7 +151,6 @@ lemma spread_drop (U : S.Tpl) {δ : ℝ} (hd : 0 ≤ δ) :
         funext ω; rw [← S.frame_eq x hZ]; rfl]
   exact ((S.spread_ρ hZ U).sub (S.spread_ρ (S.step x hZ hd) U)).div_const _
 
-omit [s.RotorLaw] in
 lemma bound_drop (U : S.Tpl) :
     ∃ M, ∀ᶠ δ in 𝓝[>] 0, ∀ ω, ‖(S.frame x hZ ω).drop U δ‖ ≤ M := by
   obtain ⟨M,_,hm⟩ := rk_secant_bound U (isCompact_range (S.continuous_cov_right Z))
@@ -169,7 +167,6 @@ lemma drop_bound (U : S.Tpl) :
   filter_upwards [self_mem_nhdsWithin] with δ h
   exact S.spread_drop x hZ U (le_of_lt h)
 
-omit [s.RotorLaw] in
 lemma rigid_samples (U : S.Tpl)
     (hv : ∀ᶠ Z' in 𝓝 Z, S.ρ Z' U = S.ρ Z U) :
     ∀ᵐ ω ∂Ω.μ, ∀ᶠ δ in 𝓝[>] (0 : ℝ),
@@ -225,7 +222,7 @@ lemma drop_kernel (V : S.Tpl)
   filter_upwards [S.rigid_samples x hZ V hV] with ω h
   exact fun _ hb => ((S.frame x hZ ω).limit_drop V t α hg h).neg.eventually (lt_mem_nhds hb)
 
-public lemma list_upper (U : S.Tpl) {r : ℝ} (hr : ∑ i, S.h Z (x i) U < r) :
+public theorem slope_upper (U : S.Tpl) {r : ℝ} (hr : ∑ i, S.h Z (x i) U < r) :
     ∀ᶠ δ : ℝ in 𝓝[>] 0,
       S.ρ (Z + δ • ∑ i, (x i).cov) U - S.ρ Z U ≤ δ * r := by
   filter_upwards [self_mem_nhdsWithin, S.drop_bound x hZ U _ (neg_lt_neg hr)]

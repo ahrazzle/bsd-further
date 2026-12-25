@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Kit
@@ -37,7 +38,7 @@ variable {P : Type*} [Lattice P] [Zero P] [Kit P] {V : Type} [AddCommGroup V]
 /-- Through the origin, with translation-invariant distance. -/
 structure Rigid (F : V → P) : Prop where
   base : F 0 = 0
-  move (x y d : V) : D (F (x+d)) (F (y+d)) = D (F x) (F y)
+  move (x y d : V) : D (F (x + d)) (F (y + d)) = D (F x) (F y)
 
 variable {F : V → P}
 
@@ -57,8 +58,7 @@ lemma Rigid.sync (h : Rigid F) (x y : V) :
 
 variable [Module ℝ V]
 
-def Speed (F : V → P) (x : V) : Prop :=
-  ∀ t : ℝ, D (F (t • x)) 0 = t^2 * D (F x) 0
+def Speed (F : V → P) (x : V) : Prop := ∀ t : ℝ, D (F (t • x)) 0 = t ^ 2 * D (F x) 0
 
 /-- Flat: isometric copy of a seminormed real space. -/
 structure Flat (F : V → P) : Prop extends Rigid F where
@@ -81,7 +81,6 @@ lemma Rigid.pair_scale (h : Rigid F) {x : V} (hx : Speed F x) (s : ℝ) (y : V) 
     rw [(h.runs hx).seg_eq a b ht, h.runs hx a b] at q
     linear_combination q/2
   · intro t; simpa only [neg_smul] using h.sync (t • x) y
-
 
 lemma Rigid.speed_add (h : Rigid F) {x y : V} (hx : Speed F x) (hy : Speed F y) :
     Speed F (x+y) := by
@@ -200,8 +199,7 @@ lemma Flat.unit (h : Flat F) :
   exact fun t => by simp [D_shift₂]
 
 /-- Add the absolute value of the velocity in one direction to the flat. -/
-def band (F : V → P) (v : V) (p : V × ℝ) : P :=
-  fold p.2 (F (p.1 + p.2 • v)) (F (p.1 + (-p.2) • v))
+def band (F : V → P) (v : V) (p : V × ℝ) : P := fold p.2 (F (p.1 + p.2 • v)) (F (p.1 + (-p.2) • v))
 
 omit [Zero P] [Kit P] in
 lemma band_zero (F : V → P) (v x : V) : band F v (x,0) = F x := by simp [band]

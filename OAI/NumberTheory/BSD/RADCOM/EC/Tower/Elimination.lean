@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagPart
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -51,8 +52,7 @@ lemma diagId (s : Finset ι) : (diagId s).IsFrame K c s :=
 end IsFrame
 
 /-- Identity on `s` plus `v` on row `i`. -/
-def shear (s : Finset ι) (i : ι) (v : QRow ι) : QMat ι ι :=
-  diagId s + unitCol i * v
+def shear (s : Finset ι) (i : ι) (v : QRow ι) : QMat ι ι := diagId s + unitCol i * v
 
 variable {i : ι} {v w : QRow ι}
 
@@ -142,8 +142,7 @@ namespace HMat
 variable {A : HMat ι} {i j : ι} {v : QRow ι}
 
 /-- Row has all off-diagonal entries zero. -/
-def Lone (A : HMat ι) (i : ι) : Prop :=
-  ∀ ⦃j⦄, i ≠ j → A i j = 0
+def Lone (A : HMat ι) (i : ι) : Prop := ∀ ⦃j⦄, i ≠ j → A i j = 0
 
 lemma Lone.flip (h : A.Lone i) (hne : j ≠ i) : A j i = 0 := by
   rw [← star_apply, h hne.symm, star_zero]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Dial
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vertical
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Vertical
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Obj Dense
-set_option synthInstance.maxSize 4096
 
 attribute [local trop_unfold] Params.Extra
 

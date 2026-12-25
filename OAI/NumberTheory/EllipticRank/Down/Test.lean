@@ -1,20 +1,21 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Down.Activate
+public import OAI.NumberTheory.EllipticRank.Desk.Album
+public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Archive
+public import OAI.NumberTheory.RankCircuits.Freeze.Flare
+public import OAI.NumberTheory.EllipticRank.Bisq.Ticket
 public import OAI.NumberTheory.EllipticRank.Desk.Result
 public import OAI.NumberTheory.RankCircuits.Assembly.Coupon
 public import OAI.NumberTheory.RankCircuits.Arithmetic
-public import OAI.NumberTheory.RankCircuits.Window.Echo.Pair
+public import OAI.NumberTheory.RankCircuits.Analytic.HW
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
+public import OAI.NumberTheory.RankCircuits.SQ.Passage
 public import OAI.NumberTheory.RankCircuits.SQ.Carrier
 public import OAI.NumberTheory.RankCircuits.SQ.Tight
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Contract
-public import OAI.NumberTheory.RankCircuits.WFlags.PassagePlus
 
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
-import OAI.NumberTheory.RankCircuits.LT.Coda
 import OAI.NumberTheory.RankCircuits.Assembly.Sink
-import OAI.NumberTheory.RankCircuits.EC.Existence
 import OAI.NumberTheory.RankCircuits.Place.Calibrate
 import OAI.NumberTheory.RankCircuits.Torque.Ballet.Finale
 import OAI.NumberTheory.RankCircuits.Torque.Keel.Gauges
@@ -23,23 +24,22 @@ import OAI.NumberTheory.EllipticRank.Shield.Main
 
 namespace OAI.NumberTheory.EllipticRank.Down
 open OAI.NumberTheory.RankCircuits NSA Growth Square Assembly
-set_option synthInstance.maxSize 4096
 
 public theorem arithmetic
-    [PlaceAPI] [SQ.Soundness] [SQ.Tight] [SQ.PassagePlus] [SQ.Eng.Engine]
-    (haar : Window.Echo.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges) (activate : Activate)
+    [SQ.Eng.Engine]
+    (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
+    (flare : ∀ {z : Archive}, Album z.main (Ramp.ticket z.E) → Nonempty (Igneous.Freeze.Flare z))
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
     Arithmetic := by
-  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window haar LT.modularity rh EC.existence
+  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window rh
 
   intro E
   obtain ⟨k,k1,start⟩ := setup
-  obtain ⟨p,flare⟩ := activate
   have kl : 1 ≤ std k := by standardize; linarith only [k1]
   obtain ⟨a,rfl,ak,⟨air⟩⟩ := Filing.exists_air E AdFrame.calibrates (Zeta.effective rh) (std k) ⟨kl,by trop⟩
-  obtain ⟨d,⟨album⟩,hist⟩ := start a ak (p a)
+  obtain ⟨d,⟨album⟩,hist⟩ := start a ak (Ramp.ticket a.E)
   let z : Archive := ⟨a,d⟩
-  obtain ⟨t⟩ := flare z album air
+  obtain ⟨t⟩ := flare (z := z) album
   have : Keeps z := ⟨Shield.wear hist⟩
 
   let F : Cab z := ⟨t,air⟩

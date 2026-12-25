@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Discount
@@ -80,9 +81,9 @@ private lemma grid_price (d : Device K S B) {z : Obj K S} (hz : z ≠ 0)
     q.prod _ _ (fun i _ => placed hz i)]
 
 section Square
-variable {H : Price K Flat} {w : Outline H} {s : S → Flat}
-  {z : Obj K S} {L : Finset (Obj K S)} {d : Device K S w.B}
-  {D C Y : Menu K w.B}
+variable
+  {H : Price K Flat} {w : Outline H}
+  {s : S → Flat} {z : Obj K S} {L : Finset (Obj K S)} {d : Device K S w.B} {D C Y : Menu K w.B}
 
 private lemma lower (h : Good w s z L d) (hz : z ≠ 0)
     (q : Price K (w.B ⊕ d.X))
@@ -168,8 +169,7 @@ private lemma upper (h : Good w s z L d)
 end Square
 
 variable [NumberField K] [Ports K]
-variable {H : Price K Flat} {w : Outline H} {s : S → Flat}
-  {D C Y : Menu K w.B}
+variable {H : Price K Flat} {w : Outline H} {s : S → Flat} {D C Y : Menu K w.B}
 
 private lemma grid_finance (sale : Discount (H.pull s))
     (supply : ∀ t : ℕ, ∃ d, t ≤ d.N ∧ Good w s sale.tile sale.tests d)
@@ -222,14 +222,14 @@ private lemma grid_finance (sale : Discount (H.pull s))
 /-- The fence on all finite arrangements from a square price. -/
 theorem fence_square [Laws] (H : Price K Flat) (metric : H.d = dist)
     (sq : Square H) [Finite S] [Nonempty S] (s : S → Flat) :
-    Fence K S (H.pull s) := by
-  apply fence_of_no_discount
+    IsEmpty (Discount (H.pull s)) := by
+  constructor
   intro sale
   obtain ⟨w, supply⟩ := sq s sale.tile sale.tests
   obtain ⟨a, b, unit⟩ := w.unit
   have one : (H.pull w.b).d a b = 1 := by rw [H.d_pull, metric, unit]
-  obtain ⟨D, C, Y, gap, off⟩ := coupons _ one w.nhds
-    (add_nonneg w.nonneg ((H.pull s).nonneg sale.tile)) w.C
+  obtain ⟨D, C, Y, gap, off⟩ :=
+    coupons _ one w.nhds (add_nonneg w.nonneg ((H.pull s).nonneg sale.tile)) w.C
   apply gap.not_ge
   apply Price.pay_tx
   apply Finance.tx

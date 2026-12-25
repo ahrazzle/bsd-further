@@ -215,9 +215,6 @@ theorem len {a c : ℝ} (hA : D.Valid A) (prof : W.Profile D ℓ A p.v a c) :
 
 end
 
-variable [WallFreezeTheory] (l : W.Laws D) (l' : W'.Laws D) (l'' : W''.Laws D)
-include l l' l''
-
 end Freeze
 end WallRep
 end OAI.NumberTheory.BSD.RADCOM

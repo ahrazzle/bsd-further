@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C13.BankTask
 public import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Paths
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
@@ -62,7 +63,7 @@ theorem push_rf : s.q.rf A = i.c.table (v.q.rf A) :=
 
 
 omit ha in
-theorem full [PacketRF.Transport] : (model h).Full (Y d) 1 K := by
+theorem full [JetLaw] : (model h).Full (Y d) 1 K := by
   simpa only [model, spectator_rank, one_mul] using! h.finalStage.full.right (spectator h)
 
 omit ha in

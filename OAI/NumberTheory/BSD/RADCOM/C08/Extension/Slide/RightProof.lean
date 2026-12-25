@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Right
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -17,7 +17,6 @@ by a seed.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Sheet Coh Filter
@@ -89,7 +88,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 public theorem Pack.termNeutral (Q : Pack F L) :
     ∀ᶠ i in U, W.Neutral (Q.n i) :=
@@ -147,9 +146,6 @@ public theorem Slide.Shows.right {s : Slide F L G} {c P B} {Q : Pack F L}
     (aligned_rhs (h.sat z) Q) (aligned_rhs h.clear_sat Q)
 
 end
-
-public theorem provideRight [Pack.Theory.{u}] : RightTheory.{u} where
-  shows h k := Slide.Shows.right h k
 
 end Diag
 end OAI.NumberTheory.BSD.RADCOM

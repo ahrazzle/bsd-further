@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.AxisSplit
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.BandSplit
@@ -14,12 +15,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Set OAI.NumberTheory.HeckeWeil.AR MeasureTheory
 
 namespace Page
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} {w : ℝ} {B : Box} {C : Set T.Color} {P Q : Labels T E ι}
+variable
+  {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
+  {p : Page T E ι} {w : ℝ} {B : Box} {C : Set T.Color} {P Q : Labels T E ι}
 
 /-- Intermediate chart specification. -/
-structure Rooted (p : Page T E ι) (w : ℝ) (B : Box) (C : Set T.Color) (P Q : Labels T E ι)
-    (D : EventChart (p.L w) (Age.law B p.span)) : Prop where
+structure Rooted
+    (p : Page T E ι) (w : ℝ) (B : Box)
+    (C : Set T.Color) (P Q : Labels T E ι) (D : EventChart (p.L w) (Age.law B p.span))
+    : Prop where
   lo : D.lo = ⊥
   hi : D.hi = p.packet w B C
   scale : D.scale = p.scale C
@@ -30,8 +34,8 @@ structure Rooted (p : Page T E ι) (w : ℝ) (B : Box) (C : Set T.Color) (P Q : 
 
 namespace Rooted
 
-private def root (C : Set T.Color) (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) :
-    Prechart (p.L w) (Age.law B p.span) where
+private def root (C : Set T.Color) (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P)
+    : Prechart (p.L w) (Age.law B p.span) where
   lo := ⊥
   hi := p.packet w B C
   scale := p.scale C
@@ -57,8 +61,8 @@ private def e : Notch B ⊕ Axis p C P Q → Set (Age ι)
   | .inl n => {r | r.x ≤ n.x}
   | .inr m => {r | r.y m.i ≤ m.d}
 
-private def pair (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) (hQ : Named T Q) :
-    Notch B ⊕ Axis p C P Q → Duo (p.packet w B C)
+private def pair (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) (hQ : Named T Q)
+    : Notch B ⊕ Axis p C P Q → Duo (p.packet w B C)
   | .inl n => n.duo h hw C
   | .inr m => m.duo h hw hP hQ
 
@@ -85,13 +89,13 @@ private lemma has_axis (h : p.Geometry) (hw : B.mass ≤ w)
     (root C h hw hP).Has (e (B := B) (.inr m)) (pair h hw hP hQ (.inr m)).l :=
   ⟨_, lower_axisTest .., rfl, m.left_eq h⟩
 
-private def req (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) (hQ : Named T Q) :
-    Requests (root C h hw hP) (Notch B ⊕ Axis p C P Q) where
+private def req (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) (hQ : Named T Q)
+    : Requests (root C h hw hP) (Notch B ⊕ Axis p C P Q) where
   e := e
   left i := (pair h hw hP hQ i).l
   right i := (pair h hw hP hQ i).r
   measurable := by
-    rintro (n|m)
+    rintro (n | m)
     · exact (measurableSet_le measurable_fst measurable_const).nullMeasurableSet
     · exact (has_axis h hw hP hQ m).nullMeasurable
   disjoint i := (pair h hw hP hQ i).disj
@@ -100,21 +104,21 @@ private def req (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) (hQ : Name
   split_right i j := (fit h hw hP hQ i j).2
   split_root := by
     rintro _ _ i ⟨U, hU, rfl, rfl⟩
-    rcases i with n|m
+    rcases i with n | m
     · exact n.split h hw C hP hU
     · exact m.split h hw hP hQ hU
   len_root := by
-    rintro _ _ (n|m) hx
+    rintro _ _ (n | m) hx
     · obtain ⟨U, hU, rfl, rfl⟩ := hx
       exact n.len_left h hw C hP hU
-    · rw [(hx.inter (has_axis h hw hP hQ m)).len_eq,
-        show (root C h hw hP).lo = ⊥ from rfl, len_bot, zero_add]
+    · rw [(hx.inter (has_axis h hw hP hQ m)).len_eq, show (root C h hw hP).lo = ⊥ from rfl, len_bot,
+        zero_add]
   chain := by
-    rintro (n|m) j
+    rintro (n | m) j
     · right
-      rcases j with n'|m'
+      rcases j with n' | m'
       · right
-        rcases le_total n.x n'.x with he|he
+        rcases le_total n.x n'.x with he | he
         · exact Or.inl ⟨fun _ hx => le_trans hx he, n.mono_left n' h hw C he⟩
         · exact Or.inr ⟨fun _ hx => le_trans hx he, n'.mono_left n h hw C he⟩
       · exact Or.inl (has_axis h hw hP hQ m')

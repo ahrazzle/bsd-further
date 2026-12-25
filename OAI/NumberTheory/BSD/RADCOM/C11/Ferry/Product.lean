@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Spectator
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Chest
@@ -283,8 +284,6 @@ theorem compat (m n) (hf : p.k.two.Acts (d (v m) (v n)) f) :
     obtain ⟨a, e⟩ := p.k.actor_glue L M
     rw [h.eta_gamma, e]
     exact h.rho_comm hf a
-
-variable [Coh.ChartTheory]
 
 theorem acts_amp (m n) (hf : p.k.two.Acts (d (v m) (v n)) f) :
     ((p.one m).amp (p.base n)).Acts (p.g2.dag f) :=

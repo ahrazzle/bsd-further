@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Cash
@@ -10,15 +11,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
-open scoped Topology
 
 /-- Game-global parameters. -/
 structure Recipe where
-  rank : Bool
   N : ℕ
   η : ℝ
   pos : 1 ≤ N
-  test : rank = false → N = 1
   jitter : 0 < η
   small : η ≤ 1/10
   integer : ∃ k : ℕ, η = (2 * k : ℝ)⁻¹
@@ -28,26 +26,24 @@ variable (d : Recipe)
 
 theorem casts : 1 ≤ (d.N : ℝ) := by exact_mod_cast d.pos
 
-def fee : ℝ := if d.rank then d.η^2 else 1
+def fee : ℝ := d.η^2
 
 end Recipe
 
 /-- Data for one slot, before realization in station.
 `x` is log-frequency left endpoint. `ℓ` length.
-`m` weight. `C` clip. `b` bank. `σ` sign. -/
+`m` weight. `C` clip. `b` bank. -/
 structure Strip where
   x : ℝ
   ℓ : ℝ
   m : ℝ
   C : ℝ
   b : ℝ
-  σ : ℝ
   pos : 0 < ℓ
   short : ℓ ≤ 1/10
   weight : 0 < m
   clip : 0 < C
   bank : 1000 * (1+C) ≤ b
-  sign : σ = 1 ∨ σ = -1
 
 namespace Strip
 

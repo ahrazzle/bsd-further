@@ -19,9 +19,9 @@ are scaled by that number.
 namespace OAI.NumberTheory.BSD.RADCOM.Deg.Transfer
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Energy
-variable {L M : Type*} [RankLat L] [RankLat M]
-  {B : Blocks} {v : Dims B}
-  {d : Deg L (Form v)} {e : Deg M (Form v)} {c : ℝ} {f : L → M}
+variable
+  {L M : Type*} [RankLat L] [RankLat M]
+  {B : Blocks} {v : Dims B} {d : Deg L (Form v)} {e : Deg M (Form v)} {c : ℝ} {f : L → M}
   (h : d.Transfer e c f)
 include h
 
@@ -72,7 +72,6 @@ private lemma cost (J : Euler v) {x : ι → F L} (hx : ∀ i, d.FinReg (x i))
     ← emul_add h.pos, emul_le_emul h.pos]
 
 end
-
 
 lemma ineq (J : Euler v) : e.Ineq (c • J) ↔ d.Ineq J := by
   constructor

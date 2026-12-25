@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Coordinates
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.GL
 
-open Filter Topology
 open XL.Auto GL2
 variable {R : Type*} [CommRing R]
 
@@ -15,17 +14,25 @@ def integral (s : Subring R) : Subgroup (GL2 R) where
   carrier := {x | x.a ∈ s ∧ x.b ∈ s ∧ x.c ∈ s ∧ x.d ∈ s ∧ invdet x ∈ s}
   one_mem' := by simp
   mul_mem' := by
-    rintro x y ⟨a,b,c,d,i⟩ ⟨e,f,g,h,j⟩
+    rintro x y ⟨a, b, c, d, i⟩ ⟨e, f, g, h, j⟩
     simp only [Set.mem_ofPred_eq, mul_a, mul_b, mul_c, mul_d, invdet_mul]
-    exact ⟨add_mem (mul_mem a e) (mul_mem b g), add_mem (mul_mem a f) (mul_mem b h),
-      add_mem (mul_mem c e) (mul_mem d g), add_mem (mul_mem c f) (mul_mem d h),
-      mul_mem i j⟩
+    exact ⟨
+      add_mem (mul_mem a e) (mul_mem b g),
+      add_mem (mul_mem a f) (mul_mem b h),
+      add_mem (mul_mem c e) (mul_mem d g),
+      add_mem (mul_mem c f) (mul_mem d h),
+      mul_mem i j
+    ⟩
   inv_mem' := by
-    rintro x ⟨a,b,c,d,i⟩
-    simp only [Set.mem_ofPred_eq, inv_a, inv_b, inv_c, inv_d, invdet_inv,
-      ← invdet_eq, val_det]
-    exact ⟨mul_mem i d, mul_mem i (neg_mem b), mul_mem i (neg_mem c), mul_mem i a,
-      sub_mem (mul_mem a d) (mul_mem b c)⟩
+    rintro x ⟨a, b, c, d, i⟩
+    simp only [Set.mem_ofPred_eq, inv_a, inv_b, inv_c, inv_d, invdet_inv, ← invdet_eq, val_det]
+    exact ⟨
+      mul_mem i d,
+      mul_mem i (neg_mem b),
+      mul_mem i (neg_mem c),
+      mul_mem i a,
+      sub_mem (mul_mem a d) (mul_mem b c)
+    ⟩
 
 lemma mem_integral {s : Subring R} {x : GL2 R} :
     x ∈ integral s ↔ x.a ∈ s ∧ x.b ∈ s ∧ x.c ∈ s ∧ x.d ∈ s ∧ invdet x ∈ s := Iff.rfl

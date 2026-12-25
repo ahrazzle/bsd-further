@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.SliceFork
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rolling
+import OAI.NumberTheory.BSD.RADCOM.C04.First.KoszulProof
 
 /-!
 # Pair defect bound
@@ -22,14 +24,14 @@ namespace Stage
 def flaw (G : Stage C D a c w) (R : Rig a) (P : Label E k) :=
   G.arena.flaw (G.run (bare R.B)) (G.run (R.sail P))
 
-variable [GeometryAPI] [JetRowThm]
+variable [GeometryAPI]
 
 lemma flaw_eq (G : Stage C D a c w) (R : Rig a) (P : Label E k) (hw : R.outer.mass ≤ w) :
     G.flaw R P = G.amt w (bare R.B) + G.amt w (R.sail P) - G.amt w (R.joint P) := by
   rw [flaw, Arena.flaw, sup_comm, G.run_joint R P hw]
   simp only [arena, World.arena, cost_run, amt]
 
-variable [Koszul] [RowSplitThm] [Curve.PacketFields]
+variable [AngleAPI.{1, 0}]
 
 /-- Pair defect has arbitrarily small ratio to stage scale, uniformly. -/
 lemma paired (R : Rig a) (P : Label E k) {ε : ℝ} (hε : 0 < ε) :
@@ -44,7 +46,7 @@ lemma paired (R : Rig a) (P : Label E k) {ε : ℝ} (hε : 0 < ε) :
 
   have split : G.bill w (R.sail P) + G.bill w (bare R.B) + G.bill (w+s+s) M ≤
       2 * G.bill (w+s) M + G.bill w (R.piece P) :=
-    (Koszul.split G.setup.valid hpq hs h0 rfl rfl (G.step M p q hw hs)
+    (fee_split G.setup.valid hpq hs h0 rfl rfl (G.step M p q hw hs)
       (G.eq_joint R P hw) (hf G hw p) (hf G hw q)).trans_eq
         (congrArg (_+·) (fee_congr (G.eq_piece R P hw)))
   have hv := le_add_of_nonneg_right (a := w) hs

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Twirl
@@ -67,17 +68,18 @@ lemma inner_waves (w v : Wave) :
   exact mul_le_mul (by linarith [w.amp, w.b_nonneg]) (by linarith [v.amp, v.b_nonneg])
     (norm_nonneg _) w.b_nonneg
 
-
 lemma δ_mul (w : Wave) : w.δ * w.L = w.b * Real.sqrt w.L := by
   rw [Wave.δ, div_mul_eq_mul_div,
     div_eq_iff (Real.sqrt_pos.mpr w.L_pos).ne',
     mul_assoc, Real.mul_self_sqrt w.L_pos.le]
 
-/-- Difference of polarizations of quadratic energy main term and collision potential.
-This involves no h-cost, and is bi-additive in packets. -/
+/--
+Difference of polarizations of quadratic energy main term and collision potential.
+This involves no h-cost, and is bi-additive in packets.
+-/
 def defect (R : Rotation B G) (T : Finset B.good) (a : ℕ) (p q : Packet) : ℝ :=
-  (p.mass * q.comass + q.mass * p.comass) - 2 * ⟪p.q, q.q⟫ * a -
-    (saved R T (p.profile G) (q.profile G) + saved R T (q.profile G) (p.profile G))
+  (p.mass * q.comass + q.mass * p.comass) - 2 * ⟪p.q, q.q⟫ * a
+    - (saved R T (p.profile G) (q.profile G) + saved R T (q.profile G) (p.profile G))
 
 section
 variable (R : Rotation B G) (T : Finset B.good) (a : ℕ) (p p' q : Packet)
@@ -126,12 +128,16 @@ lemma defect_bound_wave (hr : RampLaw tr a) (hG : G.Full) (hR : R.Trace tr) :
     (mul_le_mul (inner_waves w v) (h2 w v) (abs_nonneg _) hb)).trans_eq (by ring)
 
 /-- Polarized packet correlation bound, using arbitrary sufficiently inclusive finite sums. -/
-theorem defect_bound (hr : RampLaw tr a) (hG : G.Full) (hR : R.Trace tr) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ p q : Packet, ∀ᶠ T : Finset B.good in atTop,
-      |defect R T a p q| ≤ C * (p.δ * q.δ) := by
-  obtain ⟨C,hC,h⟩ := defect_bound_wave hr hG hR
-  let P (p q : Packet) := ∀ᶠ T : Finset B.good in atTop,
-    |defect R T a p q| ≤ C * (p.δ * q.δ)
+theorem defect_bound (hr : RampLaw tr a) (hG : G.Full) (hR : R.Trace tr)
+    : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ p q : Packet,
+          ∀ᶠ T : Finset B.good in atTop,
+            |defect R T a p q| ≤ C * (p.δ * q.δ) := by
+  obtain ⟨C, hC, h⟩ := defect_bound_wave hr hG hR
+  let P (p q : Packet) :=
+    ∀ᶠ T : Finset B.good in atTop,
+      |defect R T a p q| ≤ C * (p.δ * q.δ)
   have extend (p q : Packet) (hp : ∀ w : Wave, P w.packet q) : P p q := by
     induction p with
     | zero => simp [P]
@@ -140,7 +146,7 @@ theorem defect_bound (hr : RampLaw tr a) (hG : G.Full) (hR : R.Trace tr) :
       filter_upwards [hx, hy] with T h1 h2
       rw [defect_add, Packet.δ_add, add_mul, mul_add]
       exact (abs_add_le ..).trans (add_le_add h1 h2)
-  refine ⟨C,hC, fun p q => extend p q fun w => ?_⟩
+  refine ⟨C, hC, fun p q => extend p q fun w => ?_⟩
   have h' := extend q w.packet fun v => by simpa [P] using h v w
   simpa only [P, defect_symm _ _ _ q w.packet, mul_comm q.δ] using h'
 

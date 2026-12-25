@@ -12,13 +12,11 @@ open Igneous (pencilWidth pencilWidthN shearBase)
 
 variable (d : Recipe) (q : Strip) (j : ℕ)
 
-/-- Nominal stripe phase, excluding color sign. -/
-def beat : ℤ :=
-  if j = 0 then (if d.rank then 0 else -3)
-  else (if d.rank then j+2 else 0)
+/-- The storage register is at zero. -/
+def beat : ℤ := if j = 0 then 0 else j + 2
 
 def σz (b : Bool) : ℤ := if eSig d q b = 1 then 1 else -1
-def offset (b : Bool) : ℤ := d.integer.choose * beat d j * σz d q b
+def offset (b : Bool) : ℤ := d.integer.choose * beat j * σz d q b
 def stroke (n : ℕ) (B ε : ℝ) : ℤ := ⌊ε * B * d.η / (d.N*n)⌋
 
 def kShift {n} (B ε : ℝ) (i : Fin n × Bool) : ℤ :=
@@ -31,32 +29,15 @@ def kShift {n} (B ε : ℝ) (i : Fin n × Bool) : ℤ :=
   icomp (marker d q j ε) f
 
 theorem σz_cast (b) : (σz d q b : ℝ) = eSig d q b := by
-  rcases eSig_sign d q b with h|h <;> norm_num [σz,h]
+  norm_num [σz,eSig]
 
-lemma offset_independent (h : 0 < j ∨ d.rank = true) (b b') (q' : Strip) :
-    offset d q j b = offset d q' j b' := by
-  cases hr : d.rank
-  · have hj := h.resolve_right (by simp [hr])
-    simp [offset,beat,hr,hj.ne']
-  · simp [offset,σz,eSig,hr]
-
-lemma marker_independent (h : 0 < j ∨ d.rank = true) (ε) (q' : Strip) (i i' : lane)
-    (hi : ifst i = ifst i') : marker d q j ε i = marker d q' j ε i' := by
-  standardize with hi
-  rw [kShift, kShift, hi, offset_independent d q j h _ i'.2 q']
-
-lemma beat_diff (hj : 0 < j) (hj' : j ≤ d.N) :
-    beat d j - beat d 0 = j+2 := by
-  cases hr : d.rank
-  · have hj1 := d.test hr
-    simp only [beat,hr]; split <;> simp <;> omega
-  · simp [beat,hj.ne',hr]
+lemma beat_diff (hj : 0 < j) : beat j - beat 0 = j+2 := by simp [beat,hj.ne']
 
 def micro {n} (i : Fin n × Bool) : ℝ :=
-  (beat d j : ℝ) * eSig d q i.2 + d.η * ((i.1.val*2 + 1) / n - 1)
+  (beat j : ℝ) * eSig d q i.2 + d.η * ((i.1.val*2 + 1) / n - 1)
 
 lemma micro_bound {n} (i : Fin n × Bool) :
-    |micro d q j i| ≤ |(beat d j : ℝ)| + d.η := by
+    |micro d q j i| ≤ |(beat j : ℝ)| + d.η := by
   have s : |eSig d q i.2| = 1 := abs_eq (by norm_num) |>.mpr (eSig_sign ..)
   have b : (i.1.val : ℝ)+1 ≤ n := by exact_mod_cast i.1.isLt
   have m : |((i.1.val:ℝ)*2+1) / n - 1| ≤ 1 := by cash [b]
@@ -94,7 +75,7 @@ lemma stroke_err (n) (hn : 0 < n) (B ε) :
   constructor <;> field_simp <;> linarith only [e,f]
 
 lemma kBound {n} {B ε : ℝ} (h : 0 ≤ ε*B) (i : Fin n × Bool) :
-    |(kShift d q j B ε i : ℝ)| ≤ (ε*B/d.N) * (|(beat d j : ℝ)| + d.η) := by
+    |(kShift d q j B ε i : ℝ)| ≤ (ε*B/d.N) * (|(beat j : ℝ)| + d.η) := by
   have s : 0 ≤ (stroke d n B ε : ℝ) := by
     have : 0 ≤ ε*B*d.η := mul_nonneg h d.jitter.le
     unfold stroke; positivity
@@ -105,13 +86,13 @@ lemma kBound {n} {B ε : ℝ} (h : 0 ≤ ε*B) (i : Fin n × Bool) :
 
 lemma marker_bound {ε} (h : 0 ≤ ε) (i : lane) :
     |(marker d q j ε i : ℝˢ)| ≤ (ε * shearBase / std (d.N : ℝ)) *
-      std (|(beat d j : ℝ)| + d.η) := by
+      std (|(beat j : ℝ)| + d.η) := by
   have : 0 ≤ ε * shearBase := mul_nonneg h (by trop)
   standardize with this
   exact kBound _ _ _ this i
 
 lemma micro_jitter {n r} (t : Teeth n r) (i : Fin n × Bool) :
-    |micro d q j i - (beat d j * eSig d q i.2 + d.η * jitter r i.1)| ≤ 2 / r := by
+    |micro d q j i - (beat j * eSig d q i.2 + d.η * jitter r i.1)| ≤ 2 / r := by
   unfold micro jitter
   rw [add_sub_add_left_eq_sub, ← mul_sub, abs_mul, abs_of_pos d.jitter]
   apply le_trans (mul_le_of_le_one_left (abs_nonneg _) (by cash [d.small]))
@@ -122,14 +103,14 @@ lemma micro_jitter {n r} (t : Teeth n r) (i : Fin n × Bool) :
   cash [a,b]
 
 @[internal] def tune : Paint lane :=
-  ★[r := comb](fun i => (beat d j : ℝ)*eSig d q i.2 + d.η*jitter r i.1)
+  ★[r := comb](fun i => (beat j : ℝ)*eSig d q i.2 + d.η*jitter r i.1)
 
 lemma tune_eq (i : lane) :
-    tune d q j i = std (beat d j : ℝ)*color d q i + std d.η * jitterU i := by standardize; rfl
+    tune d q j i = std (beat j : ℝ)*color d q i + std d.η * jitterU i := by standardize; rfl
 
 lemma marker_error (ε) (i : lane) :
     |(marker d q j ε i : ℝˢ) - ε*shearBase/std (d.N:ℝ) * tune d q j i| ≤
-      (pencilWidthN : ℝˢ)/std d.η * std (|(beat d j : ℝ)| + d.η)
+      (pencilWidthN : ℝˢ)/std d.η * std (|(beat j : ℝ)| + d.η)
        + |ε*shearBase/std (d.N:ℝ)| * (std (2:ℝ) / comb) := by
   have h := teethP
   standardize with h

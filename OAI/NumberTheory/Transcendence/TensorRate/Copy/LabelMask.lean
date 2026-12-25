@@ -28,8 +28,7 @@ variable {K S X I : Type} [Field K]
 
 -- local-exponential separability with a size bound
 def PureExponent (L : Layout S X) (f : X → ℤ) (r : ℕ) : Prop :=
-  (∀ K : Type, ∀ [Field K], ∀ z : K, z ≠ 0 → L.Pure (fun x => z ^ (f x))) ∧
-  ∀ x, |f x| ≤ r
+  (∀ K : Type, ∀ [Field K], ∀ z : K, z ≠ 0 → L.Pure (fun x => z ^ (f x))) ∧ ∀ x, |f x| ≤ r
 
 namespace PureExponent
 
@@ -114,10 +113,11 @@ def test (x : Table A B J) : Prop :=
   let r i d := v (x.1 i) d
   let g j d := v (x.2.1 j) d
   let u i d := v (x.2.2 i) d
-  (∀ d, (∑ j, (g j d - r o d)) - (∑ i, (u i d - u o d)) = 0) ∧
-  (∑ d, ((∑ j, (g j d ^ 2 - r o d ^ 2)) -
-      ∑ i, (2 * r i d * u i d - 2 * r o d * u o d))) = 0 ∧
-  (∑ d, ∑ i, (u i d ^ 2 - u o d ^ 2)) = 0
+  (∀ d, (∑ j, (g j d - r o d)) - (∑ i, (u i d - u o d)) = 0)
+    ∧ (∑ d, ((∑ j, (g j d ^ 2 - r o d ^ 2)) -
+          ∑ i, (2 * r i d * u i d - 2 * r o d * u o d)))
+      = 0
+    ∧ (∑ d, ∑ i, (u i d ^ 2 - u o d ^ 2)) = 0
 
 lemma check (r : J) (g : B → J) (u : A → J) :
     test o v ((fun _ => r),g,u) ↔ (∀ j, g j = r) ∧ ∀ i i', u i = u i' := by

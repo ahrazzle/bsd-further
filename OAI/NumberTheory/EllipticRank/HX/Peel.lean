@@ -6,9 +6,7 @@ public import OAI.NumberTheory.RankCircuits.HX.Join
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace NSA
 open IPred

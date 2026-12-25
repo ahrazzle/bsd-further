@@ -17,10 +17,9 @@ variable {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 
 include hg
 
-theorem append {J : Type} [Fintype J] [DecidableEq J] [Nonempty J]
-    (e : J ⊕ Unit ≃ I) :
-    (g.word I).IsProd (g.word J) g.letter
-      (appendCoord e α) (appendLabel e Λ) (W.wordSplit e).inv := by
+theorem append {J : Type} [Fintype J] [DecidableEq J] [Nonempty J] (e : J ⊕ Unit ≃ I)
+    : (g.word I).IsProd (g.word J) g.letter (appendCoord e α) (appendLabel e Λ)
+      (W.wordSplit e).inv := by
   have h := (hg.split e).reindex (.refl _) hg.unary
   rw [← Ob.id_mul, Arr.comp_id] at h
   · exact h

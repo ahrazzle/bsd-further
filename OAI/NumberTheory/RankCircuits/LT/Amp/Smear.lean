@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Transform
@@ -6,8 +7,6 @@ public import Mathlib.MeasureTheory.Group.Integral
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
-
-open Filter Topology
 
 open MeasureTheory
 
@@ -27,8 +26,9 @@ lemma compact_eval [T2Space Y] (A : Amp X)
   exact hy (within_iff_zero.mp h (c.comp (continuous_id.prodMk continuous_const))
     (fun x hx => z x hx y e))
 
-variable [WeaklyLocallyCompactSpace X]
-  [T2Space Y] [SecondCountableTopology Y] [MeasurableSpace Y] [BorelSpace Y]
+variable
+  [WeaklyLocallyCompactSpace X] [T2Space Y] [SecondCountableTopology Y] [MeasurableSpace Y]
+  [BorelSpace Y]
   {μ : Measure Y} [IsLocallyFiniteMeasure μ]
 
 lemma density_smear (A : Amp X) {B : Amp Y} (D : X → Amp Y)
@@ -52,8 +52,9 @@ lemma density_smear (A : Amp X) {B : Amp Y} (D : X → Amp Y)
 end
 
 open scoped Pointwise
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [MeasurableSpace G] [BorelSpace G]
+variable
+  {G : Type*}
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
   {μ : Measure G} {B : Amp G} {φ : G → ℂ}
 
 lemma Density.push_inv [μ.IsInvInvariant] (h : B.Density μ φ) :
@@ -75,8 +76,7 @@ lemma Density.mul_point [μ.IsMulRightInvariant] (h : B.Density μ φ) (x : G) :
   rw [mul_point_push, ← map_mul_right_eq_self μ x]
   exact h.push_homeo (Homeomorph.mulRight x)
 
-variable [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
-  [IsLocallyFiniteMeasure μ]
+variable [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G] [IsLocallyFiniteMeasure μ]
 
 lemma Density.mul_left [μ.IsMulLeftInvariant] (h : B.Density μ φ) (A : Amp G) :
     (A * B).Density μ (fun y => A (fun x => φ (x⁻¹ * y))) := by

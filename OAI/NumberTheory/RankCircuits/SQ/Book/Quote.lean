@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.SQ.Transfer.Drop
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
@@ -20,7 +20,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 variable {s : Slot}
 
@@ -35,11 +34,8 @@ def rebate (k : Setup z) (s : Slot) (U : (z.V k.W.v).Sub) (X : (z.X s).Sub) :=
   Scale.sumOn k.roof.pays ((z.sec k.W.v).refund (k.skin s) (k.enter s) U X)
 
 section
-omit [Soundness]
 
 variable (k)
-@[legal] theorem legal_bid : Legal k.bid := by unfold bid; legal
-@[legal] theorem legal_share : Legal k.share := by unfold share; legal
 @[legal] theorem legal_rebate : Legal k.rebate := by unfold rebate; legal
 
 theorem rebate_nonneg (s U X) : 0 ≤ k.rebate s U X := by
@@ -79,7 +75,6 @@ variable {M N : (k.screen s).Sub} {Z : k.space.Sub}
     {X : (z.X s).Sub} {U : (z.V k.W.v).Sub}
 
 section
-omit [Soundness]
 
 theorem project_source (sub : U ≤ k.source k.W.v Z) :
     k.project s k.W.v U ≤ k.scan s Z :=

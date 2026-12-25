@@ -15,8 +15,7 @@ open Equiv (Perm)
 open Igneous.Rack (advance observe packCell cellShift)
 
 /-- Smaller grid as subgroup. -/
-def listenIn (r : Rack) (u : Job E) (l : r.Level) :
-    r.Letter u l →+ Grid u.d :=
+def listenIn (r : Rack) (u : Job E) (l : r.Level) : r.Letter u l →+ Grid u.d :=
   Grid.inc ⟨_, (r.side_cut u l).symm⟩
 
 lemma listenIn_inj (r : Rack) (u : Job E) (l : r.Level) :
@@ -64,8 +63,8 @@ def dimNote (f : AddAut (Duo u)) : AddAut (Note u a) where
     exact f.right_inv _
   map_add' x y := by
     apply amp_inj
-    rw [(dim_preim ..).choose_spec, map_add, map_add, map_add,
-      (dim_preim ..).choose_spec, (dim_preim ..).choose_spec]
+    rw [(dim_preim ..).choose_spec, map_add, map_add, map_add, (dim_preim ..).choose_spec,
+      (dim_preim ..).choose_spec]
 
 lemma dim_amp (f : AddAut (Duo u)) (x) :
     amp a (dimNote a f x) = f (amp a x) :=
@@ -95,8 +94,7 @@ lemma play_onCord (f : Duo u →+ Duo u) (v : Cord r u) (l) :
   rw [map_sum]
   simp only [map_zsmul]
 
-abbrev castCord (f : AddAut (Duo u)) : Cord r u →+ Cord r u :=
-  onCord f.toAddMonoidHom
+abbrev castCord (f : AddAut (Duo u)) : Cord r u →+ Cord r u := onCord f.toAddMonoidHom
 
 def twirlFn (f : AddAut (Duo u)) : r.Registry u →+ r.Registry u where
   toFun ρ := ρ + thread a (castCord f (block a ρ) - block a ρ)

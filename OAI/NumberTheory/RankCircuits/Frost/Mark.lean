@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Frost
 
 open DeskTheory
-open scoped NumberField
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene}
 variable {P : Setup K S} {α β A B : Type}
@@ -17,10 +16,8 @@ variable {P : Setup K S} {α β A B : Type}
 /-- A robust linear marking predicate on desk signals. -/
 structure Mark (P : Setup K S) (A : Type) [AddCommGroup A] where
   check {α : Type} : Desk P α → (α → A) → Prop
-  sub {α : Type} {x : Desk P α} {f g} :
-    check x f → check x g → check x (f-g)
-  carry {α β : Type} {x : Desk P α} {y : Desk P β} {f g} :
-    check x f → x.Carries f y g → check y g
+  sub {α : Type} {x : Desk P α} {f g} : check x f → check x g → check x (f - g)
+  carry {α β : Type} {x : Desk P α} {y : Desk P β} {f g} : check x f → x.Carries f y g → check y g
   vanish {α : Type} {x : Desk P α} {f} : x.Vanish f → check x f
   zero {α : Type} {x : Desk P α} : check x 0
 

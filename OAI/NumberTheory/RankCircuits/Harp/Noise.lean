@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous HX Arena Harp
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 /-- Sharp spectral hom, for lines not necessarily vivid. -/
@@ -108,11 +107,6 @@ variable {z} {X Y W : z.Z.Pt}
 theorem mono (h : z.Transmits u X Y) {X' Y'} (s : X' ≤ X) (t : Y ≤ Y') :
     z.Transmits u X' Y' :=
   ⟨h.soft,by cash [z.noise_mono u s t,h.noise]⟩
-
-theorem shift (h : z.Transmits u X Y) (k) : z.Transmits u (X.shift k) (Y.shift k) :=
-  ⟨h.soft,by rw [noise_shift,h.noise]⟩
-
-theorem one (e : X ≤ Y) : z.Transmits 1 X Y := (z.transmits_sound .one X Y).mpr (by simpa)
 
 theorem add (h : z.Transmits u X Y) (g : z.Transmits v X Y) :
     z.Transmits (u+v) X Y :=

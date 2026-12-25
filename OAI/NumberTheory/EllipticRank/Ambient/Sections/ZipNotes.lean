@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Headroom
 
@@ -6,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 open Gate Gems DeskTheory Real
 

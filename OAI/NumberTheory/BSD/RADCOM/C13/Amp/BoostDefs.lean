@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 
@@ -16,11 +17,11 @@ def kick (i : Fin d) (c e : ℚ) : HMat ℕ :=
 
 /-- The width diagram can gain arbitrarily much. -/
 def Boost (ta tw : ℚ) (ν : ℝ) (a w : Fin d → ℚ) (y z : HMat ℕ) : Prop :=
-  ∃ b w', (∀ i, ta < b i) ∧ (∀ i, tw < w' i) ∧
-    ∀ K : ℝ, ∃ (i : Fin d) (c e : ℚ) (t t' : Fin d → ℚ) (J P : HMat ℕ),
-      0 ≤ c ∧ 0 ≤ e ∧ K ≤ c * ν - e ∧
-      J.Step ∧ J.On M.all ∧ P.Step ∧ P.On M.free ∧
-      (∃ p : ℝ, 2 < p ∧ p • J ≤ z + P) ∧
-      kick M i c e + (M.center a w t + J) = M.center b w' t' + y + y
+  ∃ b w',
+    (∀ i, ta < b i) ∧ (∀ i, tw < w' i)
+      ∧ ∀ K : ℝ, ∃ (i : Fin d) (c e : ℚ) (t t' : Fin d → ℚ) (J P : HMat ℕ),
+        0 ≤ c ∧ 0 ≤ e ∧ K ≤ c * ν - e ∧ J.Step ∧ J.On M.all ∧ P.Step ∧ P.On M.free
+          ∧ (∃ p : ℝ, 2 < p ∧ p • J ≤ z + P)
+          ∧ kick M i c e + (M.center a w t + J) = M.center b w' t' + y + y
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Amp

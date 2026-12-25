@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Pi
 public import OAI.NumberTheory.EllipticRank.Low.Compiler
@@ -6,12 +7,10 @@ public import OAI.NumberTheory.EllipticRank.Low.Compiler
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {K : Sig G} {C : HX G K}
 

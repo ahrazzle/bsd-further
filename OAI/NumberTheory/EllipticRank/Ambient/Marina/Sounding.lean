@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Klaxon
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Estate
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Lift
 
 @[expose] public section
 noncomputable section
@@ -30,7 +31,7 @@ end Scenery
 
 /-- Aperture version of the alarm volume estimates. -/
 def Sounding [Spectrum.WAPI] :=
-  ∀ (z : Scenery) [Laws z.theater.P], Estate z.desk →
+  ∀ (z : Scenery) [Laws z.theater.P], XEstate z.desk →
     ∀ {T I : Type} [Finite T] [Finite I] {s : z.Stops T} {w : ℝ}, 0 ≤ w →
       ∀ {c x}, z.Focus (I := I) s w c x →
       ∀ {p} {A : z.Port p} {X : A.Land I}, A.sea I ≤ X →

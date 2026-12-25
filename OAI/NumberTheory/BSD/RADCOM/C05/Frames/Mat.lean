@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Defs
@@ -30,8 +31,7 @@ theorem mat_one_sq : ‖(1 : Mat m)‖ ^ 2 = (m : ℝ) := by
   rw [mat_norm_sq]
   simp [Matrix.one_apply]
 
-theorem mat_vec_sq (u v : Half m) :
-    ‖Matrix.vecMulVec u v‖ ^ 2 = (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
+theorem mat_vec_sq (u v : Half m) : ‖Matrix.vecMulVec u v‖ ^ 2 = (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
   rw [mat_norm_sq, dotProduct, dotProduct, Finset.sum_mul]
   simp only [Matrix.vecMulVec_apply, mul_pow, Finset.mul_sum]
   simp only [sq]
@@ -40,29 +40,29 @@ namespace MatMeasure
 
 scoped instance : MeasurableSpace (Mat m) := borel _
 
-scoped instance : BorelSpace (Mat m) := ⟨rfl⟩
-
 end MatMeasure
 
 open scoped MatMeasure
 
 /-- Perturbation law in dimension n^16. -/
-structure Noise (n : ℕ) (δ : ℝ) where
-  μ : Measure (Mat (n^16))
+structure Dial where
+  n : ℕ
+  pos : 0 < n
+  δ : ℝ
+  nn : 0 ≤ δ
+  μ : Measure (Mat (n ^ 16))
   [prob : IsProbabilityMeasure μ]
   [nice : Nice μ]
-  support : ∀ᵐ A ∂μ, (A - 1).PosSemidef ∧ ‖A‖ ^ 2 ≤ 16 * ((n^16 : ℕ) : ℝ)
-  shift {H : Mat (n^16)} (hs : H.IsSymm) (hH : ‖H‖ ≤ 1/(n : ℝ)^14)
-      {f : Mat (n^16) → ℝ} {M : ℝ} (hf : Continuous f)
-      (hb : ∀ A, |f A| ≤ M) :
-    |avg μ (fun A ↦ f (A + H)) - avg μ f| ≤ δ * M
+  mean_le
+    {f : Mat (n ^ 16) → ℝ} {M : ℝ} (hf : Pleasant f)
+    (h : ∀ A, (A - 1).PosSemidef → ‖A‖ ^ 2 ≤ 16 * ((n ^ 16 : ℕ) : ℝ) → f A ≤ M)
+    : avg μ f ≤ M
+  shift
+    {H : Mat (n ^ 16)} (hs : H.IsSymm) (hH : ‖H‖ ≤ 1 / (n : ℝ) ^ 14)
+    {f : Mat (n ^ 16) → ℝ} {M : ℝ} (hf : Pleasant f) (hb : ∀ A, |f A| ≤ M)
+    : |avg μ (fun A ↦ f (A + H)) - avg μ f| ≤ δ * M
 
-attribute [instance] Noise.prob Noise.nice
-
-/-- Existence of perturbation laws. -/
-@[expose] def HasNoise : Prop :=
-  ∃ δ : ℕ → ℝ, Tendsto δ atTop (𝓝 0) ∧
-    ∀ n, 0 < n → 0 ≤ δ n ∧ Nonempty (Noise n (δ n))
+attribute [instance] Dial.prob Dial.nice
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Frames

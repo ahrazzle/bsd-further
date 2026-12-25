@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
 
 /-!
@@ -28,8 +29,9 @@ private lemma Twist.Step.slide {H G : Twist} {D} (h : H.Step G D) :
 
 namespace Grid
 
-variable {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete] {V : C.Ob}
-  {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
+variable
+  {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   {H G : Twist}
 
@@ -82,29 +84,23 @@ lemma pay_uniform (H) (J : Finset Γ) {ε : ℝ} (hε : 0 < ε) :
     ∃ K : Finset Γ, ∀ G : Twist, G.deg = H.deg + 2 →
       ∀ Y, p G K Y ≤ p H J Y + ε := by
   classical
-  have aux (n : ℕ) : ∃ K : Finset Γ, J ⊆ K ∧ ∀ G : Twist, G.deg = H.deg + 2 →
-      ∀ Y, p G K Y ≤ p H J Y + 2 * len V.full / 2^n := by
-    induction n with
-    | zero =>
-      rw [pow_zero, div_one]
-      exact ⟨J, le_rfl, fun G hG Y ↦ g.pay_two A x hG J Y⟩
-    | succ n ih =>
-      obtain ⟨K,hK,l⟩ := ih
-      obtain ⟨D,d,c⟩ := K.finite_toSet.infinite_compl.exists_subset_card_eq 2
-      have sub : J ⊆ K ∪ D := hK.trans Finset.subset_union_left
-      refine ⟨K ∪ D, sub, fun G hG Y ↦ ?_⟩
-      let L := G - H + G
-      have deg : (L - Twist.divisor D).deg = H.deg + 2 := by simp [L, hG, c]
-      have lo : p L (↑(K ∪ D)) Y ≤ p H J Y + 2 * len V.full / 2^n :=
-        (g.pay_step A x (L.divisor_step D) (Set.disjoint_left.mpr d)
-          Finset.subset_union_right Finset.subset_union_left Y).trans (l _ deg Y)
-      rw [pow_succ, ← div_div]
-      linarith only [lo, g.pay_mid A x hG.ge (K ∪ D) Y,
-        g.pay_anti A x H (Finset.coe_subset.mpr sub) Y]
-  obtain ⟨n,hn⟩ := pow_unbounded_of_one_lt (2 * len V.full / ε) one_lt_two
-  obtain ⟨K,-,h⟩ := aux n
-  exact ⟨K,fun _ e _ ↦ (h _ e _).trans (add_le_add le_rfl
-    ((div_le_iff₀' (by positivity)).mpr ((div_lt_iff₀ hε).mp hn).le))⟩
+  let bound (r : ℝ) := ∃ K : Finset Γ, J ⊆ K ∧ ∀ G : Twist, G.deg = H.deg + 2 →
+    ∀ Y, p G K Y ≤ p H J Y + r
+  have start : bound (2 * len V.full) := ⟨J, le_rfl, fun G hG Y ↦ g.pay_two A x hG J Y⟩
+  have half (r) (hr : bound r) : bound (r / 2) := by
+    obtain ⟨K, hK, l⟩ := hr
+    obtain ⟨D, d, c⟩ := K.finite_toSet.infinite_compl.exists_subset_card_eq 2
+    have sub : J ⊆ K ∪ D := hK.trans Finset.subset_union_left
+    refine ⟨K ∪ D, sub, fun G hG Y ↦ ?_⟩
+    let L := G - H + G
+    have deg : (L - Twist.divisor D).deg = H.deg + 2 := by simp [L, hG, c]
+    have lo : p L (↑(K ∪ D)) Y ≤ p H J Y + r :=
+      (g.pay_step A x (L.divisor_step D) (Set.disjoint_left.mpr d)
+        Finset.subset_union_right Finset.subset_union_left Y).trans (l _ deg Y)
+    linarith only [lo, g.pay_mid A x hG.ge (K ∪ D) Y,
+      g.pay_anti A x H (Finset.coe_subset.mpr sub) Y]
+  obtain ⟨_, small, K, _, h⟩ := exists_lt_of_halving start half hε
+  exact ⟨K, fun _ e _ ↦ (h _ e _).trans (add_le_add le_rfl small.le)⟩
 
 end Grid
 end OAI.NumberTheory.BSD.RADCOM.C11

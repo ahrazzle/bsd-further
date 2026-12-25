@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Stats
@@ -118,7 +119,7 @@ theorem gg (i) : u.g (fun n => (p n).gg i) ≼ 1 :=
   u.bdd_of_le (fun n => (p n).gg_nn _) (fun n => (p n).gg_le i) (h.GG i)
 
 theorem GG_eq (i) : u.g (fun n => (p n).GG i) ≈ᵢ u.g (fun n => (p n).S) := by
-  gtrop +ring u [fun n => κ i * ((p n).GG i - (p n).S),
+  gtrop u [fun n => κ i * ((p n).GG i - (p n).S),
     h.GG i, h.G_T i, h.e_T i i, k_pos (A := A 0) i,
     fun n => (p n).sharp i, fun n => (p n).cal_nn i,
     fun n => (p n).cal_le i] with [kij_self]
@@ -223,7 +224,7 @@ theorem comparison (i) : u.g (fun n => (p n).comparison i) ≺ 1 := by
 
 theorem b_T (i j) :
     u.g (fun n => (A n).b (p n).h ((p n).T i) ((p n).T j)) ≺ 1 := by
-  gtrop +ring u [h.gg_full i, h.e_T i j, h.g_T i,
+  gtrop u [h.gg_full i, h.e_T i j, h.g_T i,
     fun n => kij κ i j * ((p n).gg i - ‖(A n).g (p n).h ((p n).T i)‖^2 - (p n).S)]
     with [Plan.b_T]
 

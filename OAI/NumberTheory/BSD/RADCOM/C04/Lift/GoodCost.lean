@@ -25,11 +25,11 @@ variable {ι : Type*} {U : Ultrafilter ι} [FreeUl U] {r : ι → ℝ}
 variable {L : ι → Type*} [∀ i, ValLat (L i)] [∀ i, BoundedOrder (L i)]
 variable {M : Type*} [RankLat M]
 
-theorem goodCost (c : RankCone U L M r) (hs : Function.Surjective c.lim)
-    (h : ∀ i, L i → ℝ≥0∞)
-    (hsub : ∀ᶠ i in U, ∀ x y, h i (x ⊓ y) + h i (x ⊔ y) ≤ h i x + h i y)
-    (hb : Tendsto (fun i => h i ⊥) U (𝓝 0)) (ht : Tendsto (fun i => h i ⊤) U (𝓝 0)) :
-    GoodCost (c.relax h) where
+theorem goodCost
+    (c : RankCone U L M r) (hs : Function.Surjective c.lim)
+    (h : ∀ i, L i → ℝ≥0∞) (hsub : ∀ᶠ i in U, ∀ x y, h i (x ⊓ y) + h i (x ⊔ y) ≤ h i x + h i y)
+    (hb : Tendsto (fun i => h i ⊥) U (𝓝 0)) (ht : Tendsto (fun i => h i ⊤) U (𝓝 0))
+    : GoodCost (c.relax h) where
   lsc := c.relax_lsc h hs
   submod := c.relax_submod h hs hsub
   bot := by
@@ -39,10 +39,11 @@ theorem goodCost (c : RankCone U L M r) (hs : Function.Surjective c.lim)
     rw [← c.lim_top]
     exact le_antisymm (c.relax_le h _ ht) zero_le
 
-theorem goodCost_arith {P : ι → Type v} {ν : ∀ i, P i → ℝ} [AngleAPI.{u,v}]
+theorem goodCost_arith
+    {P : ι → Type v} {ν : ∀ i, P i → ℝ} [AngleAPI.{u, v}]
     {A : ∀ i, Arith.{u} (ν i)}
-    (c : RankCone U (fun i => (A i).L) M r) (hs : Function.Surjective c.lim) :
-    GoodCost (c.relax (fun i => (A i).eht)) :=
+    (c : RankCone U (fun i => (A i).L) M r) (hs : Function.Surjective c.lim)
+    : GoodCost (c.relax (fun i => (A i).eht)) :=
   c.goodCost hs _ (.of_forall fun i => (A i).eht_submod)
     (by simp only [Arith.eht_bot]; exact tendsto_const_nhds)
     (by simp only [Arith.eht_top]; exact tendsto_const_nhds)

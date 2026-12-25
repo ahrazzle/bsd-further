@@ -8,15 +8,12 @@ public import Mathlib.RingTheory.FractionalIdeal.Norm
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open NumberField
-open scoped Classical
 
 /-! Norms of divisors and indices of lattices. -/
 
 variable {K : Type*} [Field K] [NumberField K]
 
 namespace D
-
-open scoped nonZeroDivisors
 
 def norm (I : D K) : ℚ := FractionalIdeal.absNorm I.fi.val
 
@@ -109,8 +106,7 @@ lemma size_atom (v : V K) : v.atom.size = v.q :=
 section
 variable (J : D K) {F : D K}
 
-def cellEq (h : 0 ≤ F) :
-    Fin F.size ≃ (J.lat ⧸ (lat (J+F)).addSubgroupOf J.lat) := by
+def cellEq (h : 0 ≤ F) : Fin F.size ≃ (J.lat ⧸ (lat (J+F)).addSubgroupOf J.lat) := by
   have hc : Nat.card (J.lat ⧸ (lat (J+F)).addSubgroupOf J.lat) = F.size :=
     Nat.cast_injective (R := ℚ) ((rel_add J h).trans (cast_size h).symm)
   have := Nat.finite_of_card_ne_zero (hc.trans_ne (size_pos h).ne')
@@ -150,25 +146,27 @@ lemma sum_rep {A α : Type*} [AddCommMonoid A] [Fintype α] (h : 0 ≤ F) (f : K
     ((Fintype.bijective_iff_injective_and_card g).mpr ⟨inj,by simpa⟩)) _ _
     (fun i ↦ periodic _ (mem i) _ (J.rep_mem ..) (hg i))).symm
 
-def repEquiv (h : 0 ≤ F) :
-    Fin F.size × lat (J+F) ≃ J.lat :=
+def repEquiv (h : 0 ≤ F) : Fin F.size × lat (J + F) ≃ J.lat :=
   Equiv.ofBijective
-    (fun p ↦ ⟨J.rep h p.1 + p.2.val, add_mem (J.rep_mem h _)
-      (lat_le.mpr (le_add_of_nonneg_right h) p.2.prop)⟩)
+    (fun p ↦ ⟨
+      J.rep h p.1 + p.2.val,
+      add_mem (J.rep_mem h _) (lat_le.mpr (le_add_of_nonneg_right h) p.2.prop)
+    ⟩)
     (by
       constructor
-      · rintro ⟨i,x⟩ ⟨j,y⟩ e
+      · rintro ⟨i, x⟩ ⟨j, y⟩ e
         have e : J.rep h i + x.val = J.rep h j + y.val := congrArg Subtype.val e
-        have : i = j := J.rep_sep h (by
-          rw [show J.rep h i - J.rep h j = y.val-x.val by
-            rw [sub_eq_sub_iff_add_eq_add,e,add_comm]]
-          exact sub_mem y.prop x.prop)
+        have : i = j :=
+          J.rep_sep h (by
+            rw [show J.rep h i - J.rep h j = y.val - x.val by
+              rw [sub_eq_sub_iff_add_eq_add, e, add_comm]]
+            exact sub_mem y.prop x.prop)
         subst j
         have := Subtype.ext (add_left_cancel e)
         rw [this]
       · intro x
-        obtain ⟨i,hi⟩ := J.rep_cover h x.prop
-        exact ⟨(i,⟨_,hi⟩), Subtype.ext (add_sub_cancel ..)⟩)
+        obtain ⟨i, hi⟩ := J.rep_cover h x.prop
+        exact ⟨(i, ⟨_, hi⟩), Subtype.ext (add_sub_cancel ..)⟩)
 
 lemma repEquiv_val (h : 0 ≤ F) (i : Fin F.size) (x : lat (J+F)) :
     (J.repEquiv h (i,x)).val = J.rep h i + x.val := rfl

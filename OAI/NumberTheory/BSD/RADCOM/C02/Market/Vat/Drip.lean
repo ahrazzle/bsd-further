@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Retail
 
@@ -24,9 +25,9 @@ variable {D : Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+}
 variable (T : TPM.Table B u)
 
 def Drip (v : Flavor K) (f : ℕ → TPM.Sample B u v → B.Packet v → ℝ) (a : ℝ) : Prop :=
-  ∃ g : ℕ → TPM.Sample B u v → ℝ, (∀ n, 0 < n → Mean.Bounded (g n)) ∧
-    (∀ n, 0 < n → ∀ s, Tendsto (f n s) s.f.toFilter (𝓝 (g n s))) ∧
-    Tendsto (fun n => (T.mean v).avg (g n)) vat.toFilter (𝓝 a)
+  ∃ g : ℕ → TPM.Sample B u v → ℝ,
+    (∀ n, 0 < n → Mean.Bounded (g n)) ∧ (∀ n, 0 < n → ∀ s, Tendsto (f n s) s.f.toFilter (𝓝 (g n s)))
+      ∧ Tendsto (fun n => (T.mean v).avg (g n)) vat.toFilter (𝓝 a)
 
 namespace Drip
 
@@ -85,14 +86,13 @@ end Drip
 
 variable [Finite α]
 
-def observe (v : Flavor K) (x : XCfg D.S K α) :
-    ℕ → TPM.Sample B u v → B.Packet v → ℝ :=
+def observe (v : Flavor K) (x : XCfg D.S K α) : ℕ → TPM.Sample B u v → B.Packet v → ℝ :=
   match v with
   | .cold => fun _ s _ => (coldRep s).price x
   | .fin _ => fun _ s _ => (hotRep s).price x
   | .arch _ => fun n _ i => high standard n i.2 x
 
-lemma drip [Nonempty α] [TPM.Buckets] (v : Flavor K) {x : XCfg D.S K α} (hx : x.Valid) :
+lemma drip [Nonempty α] (v : Flavor K) {x : XCfg D.S K α} (hx : x.Valid) :
     Drip T v (observe v x) (retail T v x) := by
   cases v with
   | cold => exact .on_sample T ((Frost.bounded _ hx).comp coldRep)

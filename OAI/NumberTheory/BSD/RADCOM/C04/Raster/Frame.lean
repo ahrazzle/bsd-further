@@ -123,6 +123,9 @@ def diag (a : Fin g → ℝ) : Frame g := ⟨1, a, 1⟩
 @[simp] lemma diag_a (a : Fin g → ℝ) : (diag a).a = a := rfl
 @[simp] lemma diag_b (a : Fin g → ℝ) : (diag a).b = 1 := rfl
 
+@[simp] lemma diag_row (a : Fin g → ℝ) (i) : (diag a).row i = unitRow i.val :=
+  row_id rfl i
+
 @[simp] lemma diag_width (a : Fin g → ℝ) : (diag a).width = HMat.diag a := by
   apply HMat.ext
   simp [width]
@@ -133,14 +136,13 @@ lemma valid_diag {a : Fin g → ℝ} (ha : ∀ i, 0 < a i) (hr : ∀ i, RatReal 
 
 end Frame
 
-/-- Ready to project: residual frame at a wall-list, in the coordinates
-used by the elliptic geometry. -/
+/--
+Ready to project: residual frame at a wall-list, in the coordinates
+used by the elliptic geometry.
+-/
 structure Ready (R : ℕ) (w : WI) (r : Frame g) : Prop extends r.Valid where
-  gpos : 0 < g
   Rpos : 0 < R
   legal : WI.Legal (Finset.range g) w
-  balance :
-    r.width + (∑ l ∈ w.support, w l • (prj g l.1).sq)
-      = (R : ℝ) • (1 : HMat (Fin g))
+  balance : r.width + (∑ l ∈ w.support, w l • (prj g l.1).sq) = (R : ℝ) • (1 : HMat (Fin g))
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Raster

@@ -13,7 +13,7 @@ open FieldChart
 open Nat (Primes)
 
 /-- Contains all Nth roots of unity. -/
-def HasRoots (K : Subfield ℂ) (N : ℕ) : Prop := ∀ x : ℂ, x^N = 1 → x ∈ K
+def HasRoots (K : Subfield ℂ) (N : ℕ) : Prop := ∀ x : ℂ, x ^ N = 1 → x ∈ K
 
 lemma HasRoots.mono {K L : Subfield ℂ} {N : ℕ} (h : HasRoots K N)
     (hle : K ≤ L) : HasRoots L N := fun x hx => hle (h x hx)
@@ -56,8 +56,7 @@ def asRow {N : ℕ} (P : Col N) : Row N := ![-P.2, P.1]
 def tx {N : ℕ} (P : Col N) := torsion 2 (asRow P)
 
 /-- Ratio of differences of x-coordinates. -/
-def ratio {N : ℕ} (P Q R S : Col N) : X :=
-  shape ((tx P - tx Q) / (tx R - tx S))
+def ratio {N : ℕ} (P Q R S : Col N) : X := shape ((tx P - tx Q) / (tx R - tx S))
 
 /-- Include into M-torsion when N divides M. -/
 def enlarge {N : ℕ} (M : ℕ) (P : Col N) : Col M :=
@@ -67,20 +66,17 @@ def enlarge {N : ℕ} (M : ℕ) (P : Col N) : Col M :=
 end FieldChart
 
 /-- For b=3 or 4: a modular function with single simple pole at infinity. -/
-def haupt : ℕ → X :=
-  stopDelta fun b => @ratio b (1,1) (1,0) (1,1) (0,1)
+def haupt : ℕ → X := stopDelta fun b => @ratio b (1, 1) (1, 0) (1, 1) (0, 1)
 
 /-- Its finite cusp values. -/
-def tips : ℕ → Set ℂ :=
-  stopDelta fun b => {c | ∃ v, XPlace v ∧ Cusp v ∧ v (haupt b - constX c) < 1}
+def tips : ℕ → Set ℂ := stopDelta fun b => {c | ∃ v, XPlace v ∧ Cusp v ∧ v (haupt b - constX c) < 1}
 
 lemma mem_tips {b} {c} : c ∈ tips b ↔
     ∃ v, XPlace v ∧ Cusp v ∧ v (haupt b - constX c) < 1 := by
   rw [tips, stopDelta_eq]; rfl
 
 /-- Standard parameters at cusps of the base curve. -/
-def Edge (b : ℕ) (t : X) : Prop :=
-  t = (haupt b)⁻¹ ∨ ∃ c ∈ tips b, t = haupt b - constX c
+def Edge (b : ℕ) (t : X) : Prop := t = (haupt b)⁻¹ ∨ ∃ c ∈ tips b, t = haupt b - constX c
 
 lemma Edge.tip {b} {c} (h : c ∈ tips b) : Edge b (haupt b - constX c) :=
   Or.inr ⟨c, h, rfl⟩
@@ -94,11 +90,13 @@ structure Reduces (v : AbsoluteValue ℂ ℝ) (q : Primes) : Prop where
 
 /-- Specification of Gauss on the q-expansion generators. -/
 def FieldChart.OnShapes (v : AbsoluteValue ℂ ℝ) (w : AbsoluteValue X ℝ) : Prop :=
-  IsNonarchimedean w ∧ ∀ g, Works g →
-    IsGreatest (Set.range fun i => v ((qxp (shape g)).coeff i)) (w (shape g))
+  IsNonarchimedean w
+    ∧ ∀ g, Works g → IsGreatest (Set.range fun i => v ((qxp (shape g)).coeff i)) (w (shape g))
 
-/-- Gauss absolute value associated to v. For nonarchimedean v;
-properties to be proved. -/
+/--
+Gauss absolute value associated to v. For nonarchimedean v;
+properties to be proved.
+-/
 def gaussV (v : AbsoluteValue ℂ ℝ) : AbsoluteValue X ℝ := by
   classical
   letI : Nonempty (AbsoluteValue X ℝ) := ⟨AbsoluteValue.trivial⟩
@@ -114,84 +112,83 @@ def resCol (q : Primes) (n : ℕ) (T : ℤ_[q] × ℤ_[q]) : Col (q.val ^ n) :=
   (Auto.residue q n T.1, Auto.residue q n T.2)
 
 /-- Factor controlling Gauss norm (zero at P=0). -/
-def dewdrop {N : ℕ} [NeZero N] (P : Col N) : ℂ :=
-  if P.2 = 0 then 1 - ZMod.stdAddChar P.1 else 1
+def dewdrop {N : ℕ} [NeZero N] (P : Col N) : ℂ := if P.2 = 0 then 1 - ZMod.stdAddChar P.1 else 1
 
 end FieldChart
 
-/-- For q not dividing b, a coordinate of a q^n-torsion point T.
+/--
+For q not dividing b, a coordinate of a q^n-torsion point T.
 Use third-party b-torsion to normalize, also to translate (the latter
-helps make the difference formula clean). -/
+helps make the difference formula clean).
+-/
 def tooth : ℕ → (q : Primes) → ℕ → (ℤ_[q] × ℤ_[q]) → X :=
   stopDelta fun b q n T =>
     let M := b * q.val ^ n
-    let A := @enlarge b M (1,0)
-    let D := @enlarge b M (0,1)
+    let A := @enlarge b M (1, 0)
+    let D := @enlarge b M (0, 1)
     ratio (A + enlarge M (resCol q n T)) A D A
 
 /-- q-power torsion version of `dewdrop`. -/
-def dew (q : Primes) (n : ℕ) (T : ℤ_[q] × ℤ_[q]) : ℂ :=
-  dewdrop (resCol q n T)
+def dew (q : Primes) (n : ℕ) (T : ℤ_[q] × ℤ_[q]) : ℂ := dewdrop (resCol q n T)
 
 lemma dew_eq (q : Primes) (n : ℕ) (T : ℤ_[q] × ℤ_[q]) :
     dew q n T =
       if Auto.residue q n T.2 = 0 then 1 - ZMod.stdAddChar (Auto.residue q n T.1) else 1 := rfl
 
 /-- The unit ball induced on a subfield, as an ambient set. -/
-def closedUnit (L : Subfield X) (v : AbsoluteValue X ℝ) : Set X :=
-  {x | x ∈ L ∧ v x ≤ 1}
+def closedUnit (L : Subfield X) (v : AbsoluteValue X ℝ) : Set X := {x | x ∈ L ∧ v x ≤ 1}
 
-/-- Valuation and base-curve API before considering the actions. Proof
-target, not declared here as an instance. -/
+/--
+Valuation and base-curve API before considering the actions. Proof
+target, not declared here as an instance.
+-/
 class Passive : Prop where
   based_fg (f : X) : ∃ s : Set ℂ, s.Finite ∧ f ∈ based (Subfield.closure s)
-  jX_mem (K : Subfield ℂ) : jX ∈ fiber 1 K
-
-  residue {w} (hw : XPlace w) {f} (hf : w f ≤ 1) :
-    ∃ c, w (f - constX c) < 1
-  nontriv_full {w} (hw : XPlace w) (N : ℕ) : ∃ f ∈ full N, 1 < w f
-  uniformizer {w} (hw : XPlace w) {N} (hN : 3 ≤ N) {K} (hK : HasRoots K N)
-      (h : ∃ f ∈ fiber N K, 1 < w f) :
-    ∃ t ∈ fiber N K, t ≠ 0 ∧ w t < 1 ∧
-      ∀ f ∈ full N, f ≠ 0 → ∃ i : ℤ, w f = w t ^ i
-  finite_support {f : X} (hf : f ≠ 0) {N} (hN : 0 < N) :
-    (closedUnit (full N) '' {w | XPlace w ∧ w f ≠ 1}).Finite
-  constant {f : X} (h : ∀ w, XPlace w → w f ≤ 1) : ∃ c, f = constX c
-
+  residue {w} (hw : XPlace w) {f} (hf : w f ≤ 1) : ∃ c, w (f - constX c) < 1
+  uniformizer
+    {w} (hw : XPlace w) {N} (hN : 3 ≤ N) {K} (hK : HasRoots K N) (h : ∃ f ∈ fiber N K, 1 < w f)
+    : ∃ t ∈ fiber N K, t ≠ 0 ∧ w t < 1 ∧ ∀ f ∈ full N, f ≠ 0 → ∃ i : ℤ, w f = w t ^ i
+  finite_support {f : X} (hf : f ≠ 0) {N} (hN : 0 < N)
+    : (closedUnit (full N) '' {w | XPlace w ∧ w f ≠ 1}).Finite
   gauss_nonarch {v : AbsoluteValue ℂ ℝ} (hv : IsNonarchimedean v) : IsNonarchimedean (gaussV v)
   gauss_const {v : AbsoluteValue ℂ ℝ} (hv : IsNonarchimedean v) (c : ℂ) : gaussV v (constX c) = v c
-  gauss_value {v : AbsoluteValue ℂ ℝ} (hv : IsNonarchimedean v) {K f} (hf : f ∈ based K) :
-    ∃ c ∈ K, gaussV v f = v c
-
-  haupt_mem {b} (hb : Pedestal b) {K} (hK : HasRoots K b) :
-    haupt b ∈ fiber b K
+  gauss_value {v : AbsoluteValue ℂ ℝ} (hv : IsNonarchimedean v) {K f} (hf : f ∈ based K)
+    : ∃ c ∈ K, gaussV v f = v c
+  haupt_mem {b} (hb : Pedestal b) {K} (hK : HasRoots K b) : haupt b ∈ fiber b K
   tips_mem {b} (hb : Pedestal b) {K} (hK : HasRoots K b) {c} (hc : c ∈ tips b) : c ∈ K
   tips_zero {b} (hb : Pedestal b) : 0 ∈ tips b
-  cusp_iff {b} (hb : Pedestal b) {w} (hw : XPlace w) :
-    Cusp w ↔ ∃ t, Edge b t ∧ w t < 1
-
+  cusp_iff {b} (hb : Pedestal b) {w} (hw : XPlace w) : Cusp w ↔ ∃ t, Edge b t ∧ w t < 1
   edge_transcendental {b} (hb : Pedestal b) {t} (ht : Edge b t) : Transcendental ℂ t
-  polynomial {b} (hb : Pedestal b) {t} (ht : Edge b t)
-      {K} (hK : HasRoots K b) {f} (hf : f ∈ fiber b K)
-      (h : ∀ w, XPlace w → w t ≤ 1 → w f ≤ 1) :
-    ∃ P : Polynomial ℂ, (∀ i, P.coeff i ∈ K) ∧ f = Polynomial.aeval t P
-  rational {b} (hb : Pedestal b) {t} (ht : Edge b t)
-      {K} (hK : HasRoots K b) {f} (hf : f ∈ fiber b K) :
-    ∃ P Q : Polynomial ℂ, (∀ i, P.coeff i ∈ K) ∧ (∀ i, Q.coeff i ∈ K) ∧ Q ≠ 0 ∧
-      f = Polynomial.aeval t P / Polynomial.aeval t Q
-
-  tips_diff {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
-      {c d} (hc : c ∈ tips b) (hd : d ∈ tips b) (hne : c ≠ d) :
-    v (c-d) = 1
-
-  tooth_mem {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b)
-      (n : ℕ) {K} (hK : HasRoots K (b * q.val ^ n)) (T) :
-    tooth b q n T ∈ fiber (b * q.val ^ n) K
-  tooth_zero {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b) (n : ℕ) :
-    tooth b q n 0 = 0
-  tooth_unit {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b)
-      (n : ℕ) (S T) (h : dew q n (S - T) ≠ 0) {w} (hw : XPlace w) (hc : ¬ Cusp w) :
-    w (tooth b q n S - tooth b q n T) = 1
+  polynomial
+    {b} (hb : Pedestal b)
+    {t} (ht : Edge b t)
+    {K} (hK : HasRoots K b)
+    {f} (hf : f ∈ fiber b K) (h : ∀ w, XPlace w → w t ≤ 1 → w f ≤ 1)
+    : ∃ P : Polynomial ℂ, (∀ i, P.coeff i ∈ K) ∧ f = Polynomial.aeval t P
+  rational
+    {b} (hb : Pedestal b) {t} (ht : Edge b t) {K} (hK : HasRoots K b) {f} (hf : f ∈ fiber b K)
+    : ∃ P Q : Polynomial ℂ,
+      (∀ i, P.coeff i ∈ K) ∧ (∀ i, Q.coeff i ∈ K) ∧ Q ≠ 0
+        ∧ f = Polynomial.aeval t P / Polynomial.aeval t Q
+  tips_diff
+    {b} (hb : Pedestal b)
+    {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
+    {c d} (hc : c ∈ tips b) (hd : d ∈ tips b) (hne : c ≠ d)
+    : v (c - d) = 1
+  tooth_mem
+    {b} (hb : Pedestal b)
+    {q : Primes} (hq : ¬ q.val ∣ b)
+    (n : ℕ)
+    {K} (hK : HasRoots K (b * q.val ^ n))
+    (T)
+    : tooth b q n T ∈ fiber (b * q.val ^ n) K
+  tooth_zero {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b) (n : ℕ) : tooth b q n 0 = 0
+  tooth_unit
+    {b} (hb : Pedestal b)
+    {q : Primes} (hq : ¬ q.val ∣ b)
+    (n : ℕ) (S T) (h : dew q n (S - T) ≠ 0)
+    {w} (hw : XPlace w) (hc : ¬ Cusp w)
+    : w (tooth b q n S - tooth b q n T) = 1
 
 variable [Passive]
 

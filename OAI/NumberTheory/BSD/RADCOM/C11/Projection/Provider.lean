@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Service
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Interval
+public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntervalProof
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Cover
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Eval
 import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Transfer
@@ -24,11 +25,11 @@ variable (m : ℕ) [NeZero m]
 private abbrev Cover :=
   (u : GridBase I Λ) → GaugeCover ((A.L u.1).pull (aff u.2 b)) m
 
-private lemma exists_cover [CoverFacts] (iso : ∀ l, bᵀ * A.T l * b = 0) :
+private lemma exists_cover [PathFacts]
+    (iso : ∀ l, bᵀ * A.T l * b = 0) :
     Nonempty (Cover A b m) := by
-  refine ⟨fun u => Classical.choice (CoverFacts.exists_cover ?_ _)⟩
+  refine ⟨fun u => Classical.choice (exists_gaugeCover _ ?_)⟩
   simpa only [iso] using (A.isMat u.1).pull_aff u.2 b
-
 
 private def shiftPos (t : Tor2) (k : Fin (m^4)) : I → Γ :=
   affT 0 b (branch m t k)
@@ -140,7 +141,7 @@ private lemma scaled_bound (r : ℝ) (hr : 0 < r) (u E h : ℝ)
   linarith only [le_of_mul_le_mul_left hb hr']
 
 variable [DecidableEq I] [C.Length] [C.Complete] [C.Ab]
-variable [CodeFacts] [SectionInterval]
+variable [CodeFacts]
 
 private lemma loss_le (hw : IsCoprime (w 0) (w 1))
     (hL : IsTwist L d) (hd : 0 < d)
@@ -167,8 +168,8 @@ private lemma loss_le (hw : IsCoprime (w 0) (w 1))
     ext
     simp [Γ.mem_zpull hm']
   rw [z]
-  refine SectionInterval.call_bound g A le hu hv _ _ (hL.pull_stepM 0 m)
-    _ _ hm _ hx _ ?_
+  refine g.curve_call_bound A le hu hv _ _ (hL.pull_stepM 0 m)
+    _ _ _ hx _ ?_
   rw [Γ.card_zpull hm', Int.natAbs_natCast]
   push_cast
   rw [mul_comm (d : ℝ), ← mul_sub]
@@ -196,13 +197,17 @@ private lemma spec [PathFacts] :
 
 end
 
-open C11EC
+open C11EC Matrix
 
-public theorem initialGauge [CodeFacts] [PathFacts] [CoverFacts]
-    [SectionInterval] : Service where
-  make g act A b iso m hm s := by
-    let : NeZero m := ⟨hm.ne'⟩
-    obtain ⟨P⟩ := exists_cover A b m iso
-    exact ⟨_,_,spec s P⟩
+public theorem exists_gauge [CodeFacts] [PathFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {W : C.Ob} {I Λ Ω : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    (g : Grid W I Λ) (act : (Ω → KB) →ₐ[KB] W.End)
+    (A : Atlas I Λ) (b : Matrix I (Fin 2) ℤ) (iso : ∀ l, bᵀ * A.T l * b = 0)
+    (m : ℕ) (hm : 0 < m) (s : Slots g act (m ^ 4))
+    : ∃ y gauge, Spec g act A b m s y gauge := by
+  let : NeZero m := ⟨hm.ne'⟩
+  obtain ⟨P⟩ := exists_cover A b m iso
+  exact ⟨_,_,spec s P⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Projection

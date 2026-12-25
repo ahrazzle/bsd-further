@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
@@ -15,7 +16,6 @@ open scoped RealInnerProductSpace Topology
 universe w
 variable {L : Type w} [RankLat L] {D : Type} [Fintype D] [DecidableEq D]
 variable {c : Cell L D} {β : Beta} {e : QEuler D}
-
 
 lemma xy (g : HMat D) (y x : D × Fin 4 → ℝ) :
     (β.xy y x).dot (β.realify g) =
@@ -52,35 +52,32 @@ lemma twist {Y : HMat D} {T : F L} (h : c.Problem β e Y T)
   unfold FChain.mass at hh ⊢
   linarith
 
-public theorem threshold (kb : KnotTheorem.{w}) (hb : c.Base) (hf : c.Fit β)
-    (he : e.IsSymm) (hd : c.Dual β e) :
-    (c.realify β).ThresholdBound (β.qe e) := by
-  rintro ⟨⟨⟩, y⟩ ε hε X T hT δ hδ
+public theorem threshold
+    (kb : KnotTheorem.{w}) (hb : c.Base) (hf : c.Fit β) (he : e.IsSymm) (hd : c.Dual β e)
+    : (c.realify β).ThresholdBound (β.qe e) := by
+  rintro ⟨⟨⟩, y⟩ ε hε X T hT
   have hx : X.PD := (Form.pd_one.smul hε).add' (β.sq_nonneg y)
   let Y := β.ease X
   have hy : ((QMat.split D).vec y).cov ≤ Y := by
     rw [← β.ease_sq]
     exact β.ease_monotone (le_add_of_nonneg_right (Form.pd_one.smul hε).nonneg)
   have h := hb.problem hf hd hT hx
-  refine ⟨T, _, by simpa, (dist_self _).trans_lt hδ, ?_⟩
   rw [realify_test]
   rintro P ⟨⟨⟩, x⟩
   refine ⟨Set.univ, dense_univ, ?_⟩
   intro p hp
   have hp' : ∀ i, p.hi i = ⊤ ∨ ∃ r, p.hi i = cut P r := by simpa using hp
   let z := (QMat.split D).vec x
-  obtain ⟨u,hu⟩ := h.solve ((2:ℝ)⁻¹ • z)
+  obtain ⟨u, hu⟩ := h.solve ((2 : ℝ)⁻¹ • z)
   choose v hv using twist h hy x p
   let J (p : Position D) := (c.d.fd T).quad p.1 + p.2 * len T
   have cj : Continuous J := by unfold J; fun_prop
   have ht := hb.ebase.adm h.charge
   rw [β.probe_k, Probe.mk_xy]
   change (β.sq x).dot _ + β.qe e X (β.sq x) + _ ≤ (β.sq x).dot _
-  rw [fd_realify β ht, fd_realify β (show c.d.Adm P from h.adm),
-    β.sq_dot, β.sq_dot, β.realify_quad, β.realify_quad,
-    β.qe_apply, he _ _, β.ease_sq, add_comm ((c.d.fd T).quad _), Finset.mul_sum]
-  refine le_trans ?_ (h.mesh kb hp' hu (Set.finite_singleton 0) True (by simp)
-    v (by simp) cj ?_)
+  rw [fd_realify β ht, fd_realify β (show c.d.Adm P from h.adm), β.sq_dot, β.sq_dot, β.realify_quad,
+    β.realify_quad, β.qe_apply, he _ _, β.ease_sq, add_comm ((c.d.fd T).quad _), Finset.mul_sum]
+  refine le_trans ?_ (h.mesh kb hp' hu (Set.finite_singleton 0) True (by simp) v (by simp) cj ?_)
   · simp only [J, zero_mul, add_zero]
     exact add_le_add le_rfl (Finset.sum_le_sum fun i _ => hv i)
   · intro w

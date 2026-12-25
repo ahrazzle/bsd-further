@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Cask
 public import OAI.NumberTheory.RankCircuits.Aero.Moving
@@ -17,7 +18,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery
 open OAI.NumberTheory.RankCircuits Aero XCfg
 open Filter Topology
 
-open OAI.NumberTheory.Transcendence.Tensor Bose OAI.NumberTheory.ExtendedRiemannHypothesis WireGeometry
+open OAI.NumberTheory.Transcendence.Tensor Bose OAI.NumberTheory.ExtendedRiemannHypothesis
+  WireGeometry
 
 section
 

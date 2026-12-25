@@ -26,7 +26,12 @@ variable (E : Geo) (w : World)
 
 lemma green_of_ne {P} (h : P ≠ 0) : green E w P = E.delta w P := ite_eq_right h
 
-@[mist_rule rhs] lemma green_pos (P) : 0 < green E w P := by
+@[simp] lemma green_neg (P) : green E w (-P) = green E w P := by
+  rcases eq_or_ne P 0 with rfl|h
+  · rw [neg_zero]
+  rw [green_of_ne E w (neg_ne_zero.mpr h), green_of_ne E w h, E.delta_neg]
+
+@[cash_rule rhs] lemma green_pos (P) : 0 < green E w P := by
   rcases eq_or_ne P 0 with rfl|h
   · simp
   · rw [green_of_ne E w h]; exact E.delta_pos w h
@@ -53,7 +58,7 @@ private lemma chordMatch (g : AutC) (x y : E.Match g) :
   unfold chordLift
   simp only [← map_add, ← map_sub, map_div₀, map_mul, map_pow, E.lead_ratio]
   rw [mul_mul_mul_comm, E.ratio_parallelogram]
-  mon_eq
+  field_simp
 
 lemma chord_pr (x y) :
     chord E (pr x) (pr y) =
@@ -76,12 +81,12 @@ lemma green_chord (P Q) :
   obtain ⟨x,rfl⟩ := pr_surjective P
   obtain ⟨y,rfl⟩ := pr_surjective Q
   simp only [chord_pr, map_div₀, map_mul, map_pow, v_lead, map_add, map_sub]
-  mist only [E.quadratic w (pr x) (pr y)]
+  lcash only [E.quadratic w (pr x) (pr y)]
 
 lemma log_green_chord (P Q) :
     log (green E w (P+Q)) + log (green E w (P-Q)) =
     log (w.v (chord E P Q)) + 2 * (log (green E w P) + log (green E w Q)) := by
-  mist only [green_chord E w P Q]
+  lcash only [green_chord E w P Q]
 
 lemma green_xy (P) :
     let z := green E w P ^ 2 * max 1 (w.v (E.T.x P))
@@ -115,12 +120,12 @@ lemma green_transport {w' : World} {g : AutC} {K : Amb}
     have ht := green_xy E w' (E.auto g x)
     rw [E.auto_x,h _ (mem_defined.mp x.property).1] at ht
     dsimp [f,c]
-    mist only [ht,green_xy E w x]
+    constructor <;> lcash only [ht,green_xy E w x]
   have hq' : Quadratic (fun x => - f x) := fun x y => by linarith [hq x y]
   have h₁ := nonpos_of_quadratic hq (fun x => (bd x).1) ⟨P,hp⟩
   have h₂ := nonpos_of_quadratic hq' (fun x => (bd x).2) ⟨P,hp⟩
   dsimp [f] at h₁ h₂
-  mist only [h₁,h₂]
+  lcash only [h₁,h₂]
 
 lemma green_wact (E : Geo) (w g P) :
     green E (wact w g) P = green E w (E.auto g P) :=

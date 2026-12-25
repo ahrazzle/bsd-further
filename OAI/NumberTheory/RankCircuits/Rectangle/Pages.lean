@@ -21,11 +21,15 @@ open NSA Growth
 /-- Collect law classes. Additional price bounds `PricePage` separate. -/
 class Pages {plain : Bool} (z : Plates plain) : Prop extends
   SectionPage z, ColdPage z, FlightPage z, HotPage z, TrayPage z,
-  EdgePage z, MaskPage z, DigitPage z, LensPage z
+  DigitPage z, LensPage z
+
+/-- The rebased and final trials also control the image of the graph of a branch.
+The raw data supply the double-bar estimate in AirPage instead. -/
+class TrialPages {plain : Bool} (z : Plates plain) : Prop extends Pages z, MaskPage z
 
 /-- System with laws. -/
 structure Trial (plain : Bool) extends Plates plain where
-  pages : Pages toPlates
+  pages : TrialPages toPlates
 
 attribute [instance] Trial.pages
 

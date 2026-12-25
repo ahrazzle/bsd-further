@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Salve
@@ -17,9 +18,9 @@ open scoped ComplexConjugate
 abbrev Scoreline := GQ → ℂ
 
 def Tuned (split : Nat.Primes → Prop) (h : Scoreline) (C : ℚ) : Prop :=
-  ∃ (E : Echo) (d : ℤ) (ε : ℂ), E ∈ Echo.organic ∧
-    (∀ᶠ q : Nat.Primes in cofinite, ∀ k : ℕ+, E (q,k) = h (loc q (frob q)^k.val)) ∧
-    h 1 = 2*d ∧ Mirror E d C ε ∧ Twirls split E d C ε
+  ∃ (E : Echo) (d : ℤ) (ε : ℂ),
+    E ∈ Echo.organic ∧ (∀ᶠ q : Nat.Primes in cofinite, ∀ k : ℕ+, E (q,k) = h (loc q (frob q)^k.val))
+      ∧ h 1 = 2 * d ∧ Mirror E d C ε ∧ Twirls split E d C ε
 
 abbrev Census := Nat.Primes → (Scoreline →+ ℂ) → Prop
 
@@ -102,7 +103,7 @@ variable (p : Nat.Primes)
 def charge (n : ℕ) : Scoreline →+ ℂ where
   toFun f := f 1 - (∑ i ∈ Finset.range n, f (loc p (tau p)^i)) / n
   map_zero' := by simp
-  map_add' := by intro f g; simp only [Pi.add_apply,Finset.sum_add_distrib]; ring
+  map_add' := by intro f g; simp only [Pi.add_apply, Finset.sum_add_distrib]; ring
 
 lemma charge_conj (n : ℕ) :
     charge p n (fun g ↦ conj (h g)) = conj (charge p n h) := by simp [charge]
@@ -133,7 +134,7 @@ lemma charge_trace {n : ℕ} (hn : 0 < n) (R : GQ →* Mat ℂ)
     Complex.sub_re,Complex.add_re,Complex.re_ofNat]
   exact sub_le_self _ (add_nonneg (wave_nn x x1) (wave_nn y b))
 
-def quartet (h : Scoreline) : Scoreline := fun g ↦ 2*(h g + conj (h g))
+def quartet (h : Scoreline) : Scoreline := fun g ↦ 2 * (h g + conj (h g))
 
 lemma Tuned.billed (a : Tuned s h C) (b : Certified s' c (quartet h))
     {n} (k : c p (charge p n)) :
@@ -150,8 +151,7 @@ lemma Tuned.billed (a : Tuned s h C) (b : Certified s' c (quartet h))
   linarith
 
 def mugshot {G : Type} [Group G] (π : GQ →* G) : Census := fun q r ↦
-  (∀ g ∈ wild q, π (loc q g) = 1) ∧
-  ∃ n : ℕ, 0 < n ∧ ¬ q.val ∣ n ∧ π (loc q (tau q)) ^ n = 1 ∧ charge q n = r
+  (∀ g ∈ wild q, π (loc q g) = 1)
+    ∧ ∃ n : ℕ, 0 < n ∧ ¬ q.val ∣ n ∧ π (loc q (tau q)) ^ n = 1 ∧ charge q n = r
 
-def sunny {G : Type} [Group G] (π : GQ →* G) (q : Nat.Primes) : Prop :=
-  π (loc q (frob q)) = 1
+def sunny {G : Type} [Group G] (π : GQ →* G) (q : Nat.Primes) : Prop := π (loc q (frob q)) = 1

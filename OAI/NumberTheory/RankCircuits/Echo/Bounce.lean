@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Fund
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -29,7 +29,7 @@ structure Bounce (f : k.Fund m p w Z) (a b : ℝˢ) (s : Slot) (V : (z.X s).Flag
   portrait : k.Portrait s Z V
   receives : k.Receives s Z V
 
-theorem bounce (s : Shell p a b) (mass : ¬m.Tiny (fraction p a b)) (narrow : b ≤ 2*a) :
+theorem bounce (s : Shell p a b) (mass : ¬m.Tiny (Square.Aperture.fraction p a b)) (narrow : b ≤ 2*a) :
     ∃ u V, Bounce f a b u V := by
   have g := f.range
   have solid : (pane a b).Solid z m :=
@@ -41,8 +41,6 @@ theorem bounce (s : Shell p a b) (mass : ¬m.Tiny (fraction p a b)) (narrow : b 
   obtain ⟨V,c,r,v⟩ := f.can good
   exact ⟨u,V,solid,good,t,v,c,r⟩
 
-
-variable [Soundness]
 
 namespace Bounce
 
@@ -88,7 +86,7 @@ theorem nonneg (s : Shell p a b) : 0 ≤ₐ[z.G.res m.v] f.grant a b := by
     f.small
     (fun h ax xb => by trop only [f.grows h ax xb])
     (fun {x y} h n => by
-      by_cases t : m.Tiny (fraction p x y)
+      by_cases t : m.Tiny (Square.Aperture.fraction p x y)
       · trop only [f.tiny h t]
       · obtain ⟨_,_,c⟩ := f.bounce h t n
         trop only [c.nonneg]) s

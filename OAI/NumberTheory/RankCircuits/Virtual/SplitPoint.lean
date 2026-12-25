@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Round
@@ -122,19 +123,13 @@ structure Promise (V : Lines F) (d : ℕ → ℝ) (m : Line F.M) (R : Recipe F T
   lo : ∀ᶠ n in atTop, (m n).Fits (R.s n).lo
   row (p) (hp : p ∈ V) : ∀ᶠ n in atTop, Under (bump (d n) (p n)) (R.s n).B.pairs
 
-lemma eventual_choice {X : Type*} {P : ℕ → X → Prop}
-    (h : ∀ᶠ n in atTop, ∃ x, P n x) : ∃ a : ℕ → X, ∀ᶠ n in atTop, P n (a n) := by
-  obtain ⟨_,x,-⟩ := h.exists
-  exact ⟨fun n => if g : ∃ x, P n x then g.choose else x, h.mono fun _ hn => by
-    beta_reduce; rw [dite_eq_left hn]; exact hn.choose_spec⟩
-
 lemma promising
     (h : ∀ᶠ n in atTop, Craft F (c n) (m n) (level T n) (level V n) ∧
       0 ≤ d n ∧ d n * gapMass (c n) (m n) < slack n) :
     ∃ R : Recipe F T, Promise V d m R := by
   have ex := h.mono fun _ hn => hn.1.make hn.2.1 hn.2.2
-  obtain ⟨A,hA⟩ := eventual_choice ex
-  obtain ⟨s,hs⟩ := eventual_choice hA
+  obtain ⟨A,hA⟩ := ex.choice
+  obtain ⟨s,hs⟩ := hA.choice
   let R : Recipe F T := {
     A := A
     s := s

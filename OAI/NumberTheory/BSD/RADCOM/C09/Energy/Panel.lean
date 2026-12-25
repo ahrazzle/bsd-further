@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Mix
@@ -23,13 +24,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 
 variable {G : QGroup} {B : EvalBase}
 
-/-- Frequency step, 0.05. -/
-def step : ℝ := 1/20
+/-- Frequency step, 0.10. -/
+def step : ℝ := 1 / 10
 
 lemma step_pos : 0 < step := by unfold step; norm_num
 lemma step_small : step ≤ 0.54 := by unfold step; norm_num
 
-abbrev Tiny := {q : ℍ // ‖q‖ ≤ 1/8}
+abbrev Tiny := {q : ℍ // ‖q‖ ≤ 1 / 8}
 
 namespace Panel
 
@@ -37,8 +38,7 @@ open Deconvolve
 
 variable (I : Band) (q r : Tiny)
 
-def indicator (G : QGroup) (I : Band) : Profile G :=
-  (I.box 1).profile
+def indicator (G : QGroup) (I : Band) : Profile G := (I.box 1).profile
 
 lemma local_indicator : Local I (indicator G I) :=
   ⟨(I.box 1).lsc_profile, (I.box 1).support_profile_subset⟩
@@ -61,8 +61,7 @@ lemma weight_nonneg (z : Z G) : 0 ≤ weight q r z :=
     (angular_range q.property r.property _).1) z.R_pos.le
 
 /-- Panel profile. -/
-def panel : Profile G :=
-  (indicator G I).weight _ (continuous_weight q r) (weight_nonneg q r)
+def panel : Profile G := (indicator G I).weight _ (continuous_weight q r) (weight_nonneg q r)
 
 lemma panel_mem {z : Z G} (hz : z ∈ I.strip) : panel I q r z = weight q r z := by
   change weight q r z * indicator G I z = _
@@ -91,10 +90,9 @@ lemma can_indicator : ∃ c, m.Can I (indicator G I) c := by
 
 def base := Band.ofEll 0 step step_pos step_small
 
-def small : Band := ⟨-step,step, by linarith [step_pos], by unfold step; norm_num⟩
+def small : Band := ⟨-step, step, by linarith [step_pos], by unfold step; norm_num⟩
 
-def big : Band :=
-  ⟨-(4*step),4*step, by linarith [step_pos], by unfold step; norm_num⟩
+def big : Band := ⟨-(2 * step), 3 * step, by linarith [step_pos], by unfold step; norm_num⟩
 
 lemma base_le : base ≤ big := by
   simp [Band.le_def, base, big]
@@ -121,16 +119,15 @@ lemma bump :
     intro he; exact hz (by rw [square_apply, he]; simp)
   exact (hps this).2
 
-def K : Set (Z G) := Z.t ⁻¹' Icc (-(2*step)) (2*step)
+def K : Set (Z G) := Z.t ⁻¹' Icc (-step) (2 * step)
 
 lemma compact_K : IsCompact (K (G := G)) := Z.isCompact_t isCompact_Icc
 
 lemma small_le {y : Z G} (hy : y ∈ K) : small.translate y.t ≤ big := by
-  change -(4*step) ≤ -step + y.t ∧ step + y.t ≤ 4*step
+  change -(2*step) ≤ -step + y.t ∧ step + y.t ≤ 3*step
   constructor <;> linarith [hy.1, hy.2, step_pos]
 
-def Cloud (U : Profile G) (f : G → ℝ) (y : Z G) : Profile G :=
-  (U.rt y).scale (f y.g / y.R)
+def Cloud (U : Profile G) (f : G → ℝ) (y : Z G) : Profile G := (U.rt y).scale (f y.g / y.R)
 
 lemma cloud_cont (U : Profile G) {f : G → ℝ} (hf : Continuous f) :
     Continuous (Cloud U f) :=
@@ -229,12 +226,11 @@ lemma panel_inter (J L : Band) (h : I.carrier = J.carrier ∩ L.carrier) :
   · rw [panel_out _ _ _ hz, inf_eq_left.mpr (Profile.nonneg ..)]
   · rw [panel_out _ _ _ hz, inf_eq_right.mpr (Profile.nonneg ..)]
 
-theorem can :
-    ∃ c : ℝ, 0 ≤ c ∧ ∀ (I : Band), I.ell ≤ step → ∀ q r, m.Can I (panel I q r) c := by
-  obtain ⟨c,hc,h⟩ := can_base m
-  refine ⟨c+c, by positivity, fun I hi q r => ?_⟩
-  have ht (t : ℝ) (ht : base.translate t ≤ big.translate I.lo) :
-      m.Can (big.translate I.lo) (panel (base.translate t) q r) c := by
+theorem can : ∃ c : ℝ, 0 ≤ c ∧ ∀ (I : Band), I.ell ≤ step → ∀ q r, m.Can I (panel I q r) c := by
+  obtain ⟨c, hc, h⟩ := can_base m
+  refine ⟨c + c, by positivity, fun I hi q r => ?_⟩
+  have ht (t : ℝ) (ht : base.translate t ≤ big.translate I.lo)
+      : m.Can (big.translate I.lo) (panel (base.translate t) q r) c := by
     have hv := (h q r).rt (.tau t)
     have he := hv.band (hv.supp.trans (Band.strip_mono ht))
     rw [panel_translate]
@@ -242,13 +238,15 @@ theorem can :
       (by rw [inv_mul_cancel_left₀ (Z.R_ne_zero _)])
   unfold Band.ell at hi
   have hl : base.translate I.lo ≤ big.translate I.lo := by
-    simp only [base, big, Band.le_def, Band.lo_translate, Band.hi_translate, Band.lo_ofEll, Band.hi_ofEll]
+    simp only [base, big, Band.le_def, Band.lo_translate, Band.hi_translate, Band.lo_ofEll,
+      Band.hi_ofEll]
     constructor <;> linarith [step_pos]
-  have hr : base.translate (I.hi-step) ≤ big.translate I.lo := by
-    simp only [base, big, Band.le_def, Band.lo_translate, Band.hi_translate, Band.lo_ofEll, Band.hi_ofEll]
+  have hr : base.translate (I.hi - step) ≤ big.translate I.lo := by
+    simp only [base, big, Band.le_def, Band.lo_translate, Band.hi_translate, Band.lo_ofEll,
+      Band.hi_ofEll]
     constructor <;> linarith [I.lo_lt_hi]
-  have hcarr : I.carrier =
-      (base.translate I.lo).carrier ∩ (base.translate (I.hi-step)).carrier := by
+  have hcarr
+      : I.carrier = (base.translate I.lo).carrier ∩ (base.translate (I.hi - step)).carrier := by
     simp only [base, Band.carrier, Band.lo_translate, Band.hi_translate, Band.lo_ofEll,
       Band.hi_ofEll, zero_add, add_sub_cancel, Ioo_inter_Ioo]
     rw [max_eq_left, min_eq_right] <;> linarith

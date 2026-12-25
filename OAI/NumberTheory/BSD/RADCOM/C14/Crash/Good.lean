@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Bnd
@@ -9,7 +10,8 @@ public import OAI.NumberTheory.ShaFiniteness.Tensor.BlockAlgebra
 -/
 
 public section
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.ShaFiniteness.Edge
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
+  OAI.NumberTheory.ShaFiniteness.Edge
 open scoped unitInterval
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Crash.Arena
 universe u
@@ -159,7 +161,7 @@ lemma Good.interpolate (hx : T.Good p η c x) (hy : T.Good p η c y)
 
 /-- Fixed context for the proof of Impact. -/
 structure Context (T : Arena ι L) (p : Param) (η : ℝ) : Prop where
-  card : Real.log (Fintype.card ι) ∈ Set.Icc (p.P^95) (p.P^105)
+  card : Real.log (Fintype.card ι) ∈ Set.Icc (p.P ^ 95) (p.P ^ 105)
   pos : 0 < η
   sound : T.Sound
   seed : T.Seed p η
@@ -238,7 +240,8 @@ lemma K_bound (c) : size (g.K c)^2 ≤ p.X^20 * c.v := by
 end Context
 
 /-- Tolerance for maximizing and approximating (far smaller than motion tolerances). -/
-@[expose, money_unfold] noncomputable def dust (p : Param) : ℝ := Real.exp (-(p.P^5000))
+@[expose]
+noncomputable def dust (p : Param) : ℝ := Real.exp (-(p.P ^ 5000))
 
 lemma dust_pos (p : Param) : 0 < dust p := Real.exp_pos _
 
@@ -282,7 +285,7 @@ lemma exists_best : ∃ c : Load, c.v = 1 ∧ ∀ d : Load,
 
 noncomputable def best : Load := g.exists_best.choose
 
-noncomputable def rate : ℝ := size (g.K g.best)^2
+noncomputable def rate : ℝ := size (g.K g.best) ^ 2
 
 lemma best_v : g.best.v = 1 := g.exists_best.choose_spec.1
 lemma best_size : size (g.K g.best)^2 = g.rate := by unfold rate; rfl

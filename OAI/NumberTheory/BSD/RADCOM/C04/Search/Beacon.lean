@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Path
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Detecting a hit.
 
@@ -99,7 +99,15 @@ lemma exception (sub : A ⊆ B.hit)
   apply (measureReal_iUnion_fintype_le E).trans
   apply (Finset.sum_le_sum fun j _ => one j).trans
   simp only [Finset.sum_const, Finset.card_univ, Offset, Fintype.card_fin, nsmul_eq_mul]
-  money only [h.env.grids_hi, h.env.rich, h.threshold, h.lower]
+  have a : T g n ^ (0.01:ℝ) ≤ -(-B.z + 1/2 - T g n ^ (0.1:ℝ)) := by
+    have b : 4 * log k ≤ T g n ^ (0.1:ℝ) := by
+      lcash only [h.env.big, h.env.reserve, (growth h.env.big).2]
+    have c : 4 * T g n ^ (0.01:ℝ) ≤ T g n ^ (0.1:ℝ) := by lcash only [h.env.T_huge]
+    have d : 1 ≤ T g n ^ (0.01:ℝ) := by lcash only [h.env.T_huge]
+    linarith only [b,c,d,(abs_le.mp h.threshold).1]
+  have e := exp_decay h.env.T_huge a
+  rw [neg_neg] at e
+  lcash only [h.env.grids_hi, h.env.T_huge, e, h.lower]
 
 lemma wrong (b) :
     M.P.real (B.hit \ B.right b) ≤ T g n ^ (-20 : ℝ) * price := by
@@ -107,14 +115,16 @@ lemma wrong (b) :
   · apply h.exception sdiff_subset (h.marker b)
     rintro ω ⟨_, fail⟩ j
     have not : ¬ √(T g n) ≤ B.marker b ω := fun le => fail (iff_of_true e le)
-    money only [not, h.env.rich, h.high b e j]
+    apply (lt_of_not_ge not).le.trans
+    rw [le_sub_iff_add_le]
+    apply add_le_halves <;> lcash only [h.env.T_huge, h.high b e j]
   · apply h.exception (X := -B.marker b) sdiff_subset (by simpa using h.marker b)
     rintro ω ⟨_, fail⟩ j
     have le : √(T g n) ≤ B.marker b ω := by
       by_contra hn
       exact fail (iff_of_false e hn)
     rw [RV.neg_eval, Model.c_neg_left, h.low b e j]
-    money only [le, h.env.rich]
+    lcash only [le, h.env.rich] unfold [η, δ, dt, Trial]
 
 lemma start :
     (1 - η k) * price ≤ M.P.real B.caught := by
@@ -131,7 +141,7 @@ lemma start :
   refine add_le_add le_rfl ((measureReal_iUnion_fintype_le _).trans
     ((Finset.sum_le_sum fun b _ => h.wrong b).trans ?_))
   simp only [Finset.sum_const, Finset.card_univ, Bin, Fintype.card_fin, nsmul_eq_mul]
-  money only [h.nn, h.env.bank]
+  lcash only [h.nn, h.env.bank] unfold [η, δ, dt, Trial]
 
 end Law
 
@@ -193,33 +203,33 @@ lemma gain (h : B.Law M k price)
     rw [Model.c_smul_left, s.same_S hl j j0]
   have dl : T g n ^ (0.45 : ℝ) ≤ d := by
     unfold d time l
-    money only [h.env.rich, s.trial]
-  have dp : 0 < d := by money only [h.env.rich, dl]
+    lcash only [h.env.big, h.env.reserve, s.trial] unfold [η, δ, dt, Trial]
+  have dp : 0 < d := by lcash only [h.env.rich, dl] unfold [η, δ, dt, Trial]
   have var : M.c Z Z ≤ 1 := by
     rw [Model.c_smul_left, Model.c_smul_right, s.coins.cov le_rfl le_rfl]
     change z * (z * d) ≤ 1
-    money only [dp]
+    lcash only [dp] unfold [η, δ, dt, Trial]
   have big : T g n ^ (0.2 : ℝ) ≤ T g n * c := by
     have e : d ≤ (1 - η k) * (T g n * f l) := s.lower_S hl j0
-    money only [h.env.rich, dl, e]
-  have cp : 0 < c := by money only [h.env.rich, big]
+    lcash only [h.env.rich, dl, e] unfold [η, δ, dt, Trial]
+  have cp : 0 < c := by lcash only [h.env.rich, big] unfold [η, δ, dt, Trial]
   let z0 := T g n ^ (0.1 : ℝ)
   let z1 := T g n * c - z0
   have tail : M.P.real {ω | z0 < Z ω} ≤ η k ^ 2 := by
-    have nn : 0 ≤ z0 := by money only [h.env.rich]
+    have nn : 0 ≤ z0 := by lcash only [h.env.rich] unfold [η, δ, dt, Trial]
     refine (M.chernoff_at Z nn zero_lt_one var (fun _ hw => le_of_lt hw)).trans ?_
-    money only [h.env.rich]
+    lcash only [h.env.big, h.env.reserve] unfold [η, δ, dt, Trial]
   have coef : η k - 2 * η k ^ 2 ≤
       1 - exp (-(η k - 0)) - M.P.real {ω | z0 < Z ω} := by
     rw [sub_zero]
-    have small : |-η k| ≤ 1 := by money only [h.env.big]
+    have small : |-η k| ≤ 1 := by lcash only [h.env.big] unfold [η, δ, dt, Trial]
     linear_combination tail + (le_abs_self _).trans (abs_exp_sub_one_sub_id_le small)
   let ratio a := f a / c
   have nn (a) (ha : a ∈ ticks (horizon g n)) : 0 ≤ ratio a := by
     apply div_nonneg _ cp.le
     have e := s.lower_S ha j0
     have p : 0 < r.time a := (r.walk s.trial).time_pos ha
-    money only [e, p, h.env.rich]
+    lcash only [e, p, h.env.rich] unfold [η, δ, dt, Trial]
   apply (mul_le_mul_of_nonneg_right coef measureReal_nonneg).trans
   refine (Walk.pass_signal (s.coins.brownian s.trial) _ meas Z z0 z1 ratio ?_ nn ?_).trans
     (add_le_add le_rfl ?_)
@@ -235,7 +245,7 @@ lemma gain (h : B.Law M k price)
   · intro a ha
     rw [sub_zero]
     apply (s.lower_S ha j0).trans
-    have e : 2 * z0 ≤ η k * (T g n * c) := by money only [big, h.env.rich]
+    have e : 2 * z0 ≤ η k * (T g n * c) := by lcash only [big, h.env.big, h.env.reserve] unfold [η, δ, dt, Trial]
     have cmp : (1 - η k) * (T g n * c) ≤ z1 - z0 := by
       unfold z1
       linear_combination e

@@ -22,7 +22,7 @@ structure Round where
   N : ℝ
   k_nn : 0 ≤ k
   c_pos : 0 < c
-  many : k+1 ≤ N
+  many : k + 1 ≤ N
   jitter : |η| ≤ 1
 
 namespace Round
@@ -33,7 +33,7 @@ lemma many' : 1 ≤ q.N := (le_add_of_nonneg_left q.k_nn).trans q.many
 lemma N_pos : 0 < q.N := zero_lt_one.trans_le q.many'
 
 /-- Layer coefficient. -/
-def ramp (t : ℝ) := 2 * (q.k*q.c + t) / q.N
+def ramp (t : ℝ) := 2 * (q.k * q.c + t) / q.N
 
 lemma ramp_nn {t} (ht : 0 ≤ t) : 0 ≤ q.ramp t := by
   have := q.k_nn; have := q.c_pos; have := q.N_pos
@@ -50,7 +50,7 @@ lemma ramp_sub (t u) : |q.ramp t - q.ramp u| ≤ 2*|t-u| := by
 /-- Soft threshold level for within-batch slopes. -/
 def θ (t : ℝ) : Bin → ℝ
   | main => t
-  | store => q.k*q.c + t
+  | store => q.k * q.c + t
 
 lemma θ_ge (t i) : t ≤ q.θ t i := by
   cases i
@@ -58,20 +58,20 @@ lemma θ_ge (t i) : t ≤ q.θ t i := by
   · exact le_add_of_nonneg_left (mul_nonneg q.k_nn q.c_pos.le)
 
 /-- Fixing t and v, this card identifies the labels at velocity v. -/
-def slice (t v : ℝ) : Card :=
-  ⟨(fun
-    | main => (q.k+3)*v - clip t v
+def slice (t v : ℝ) : Card := ⟨
+  (fun
+    | main => (q.k + 3) * v - clip t v
     | store => q.k * clip q.c v + clip t v),
-   fun i => soft (q.θ t i) (q.η*v)⟩
+  fun i => soft (q.θ t i) (q.η * v)
+⟩
 
-def path (t : ℝ) : Label := fun i v z => (q.slice t v).b i + (q.slice t v).m i*z
+def path (t : ℝ) : Label := fun i v z => (q.slice t v).b i + (q.slice t v).m i * z
 
 lemma path_main (t v z) : q.path t main v z =
     (q.k+3)*v - clip t v + soft t (q.η*v)*z := rfl
 
 lemma path_store (t v z) : q.path t store v z =
     q.k*clip q.c v + clip t v + soft (q.k*q.c+t) (q.η*v)*z := rfl
-
 
 lemma jitter_bound (v : ℝ) : |q.η*v| ≤ |v| := by
   rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg v) q.jitter
@@ -100,10 +100,9 @@ lemma tick_bound (t u i v) {z} (hz : |z| ≤ 1) :
     have h : q.θ t i - q.θ u i = t-u := by cases i <;> simp [θ]
     rw [h]
 
-def lip := q.k+6
+def lip := q.k + 6
 
 lemma lip_pos : 0 < q.lip := add_pos_of_nonneg_of_pos q.k_nn (by norm_num)
-
 
 lemma lip_bound (t i v w) {z} (hz : |z| ≤ 1) :
     |q.path t i v z - q.path t i w z| ≤ q.lip*|v-w| := by
@@ -128,9 +127,11 @@ lemma lip_bound (t i v w) {z} (hz : |z| ≤ 1) :
     rw [← mul_sub]
     exact mul_le_mul_of_nonneg_left (q.jitter_bound _) (by norm_num)
 
-/-- Strand through velocity v: affine in running velocity w
-with any common slope k, and any offset r. -/
-def strand (k r t v : ℝ) := (q.slice t v).lift (r-k*v)
+/--
+Strand through velocity v: affine in running velocity w
+with any common slope k, and any offset r.
+-/
+def strand (k r t v : ℝ) := (q.slice t v).lift (r - k * v)
 
 def line (k r t v : ℝ) := (q.strand k r t v).stripe k
 
@@ -139,8 +140,7 @@ lemma line_eq (k r t v i w z) :
   simp only [line, strand, Card.lift, Card.stripe, path]; ring
 
 def direction {s} (hs : IsSign s) (t v : ℝ) : Dir :=
-  ⟨aim s t v, fun i => aim s (q.θ t i) (q.η*v), aim_sign hs .., fun _ => aim_sign hs ..⟩
-
+  ⟨aim s t v, fun i => aim s (q.θ t i) (q.η * v), aim_sign hs .., fun _ => aim_sign hs ..⟩
 
 lemma strand_tilt (k r t v s h) :
     ((q.strand k r t v).pulse s t h).b main - ((q.strand k r t v).pulse s t h).b store =
@@ -164,7 +164,6 @@ lemma tilt_gap {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
   linear_combination u - aim_v ht u s - 2*aim_soft ht le_rfl s v -
     q.k*aim_soft ht lt s v + t*z + (mul_nonneg q.k_nn (abs_nonneg (soft q.c v)))
 
-
 lemma strand_sorted {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ k r, ((q.strand k r t v).pulse s t h).Sorted (q.direction hs t v) h := by
   have sl (i) := aim_slope (ht.trans (q.θ_ge t i)) (q.η*v) hs
@@ -182,8 +181,7 @@ lemma strand_sorted {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) 
     · exact p
     · exact r
 
-def leg (k r t v h : ℝ) {s} (hs : IsSign s) :=
-  (q.strand k r t v).kick s t h (q.direction hs t v)
+def leg (k r t v h : ℝ) {s} (hs : IsSign s) := (q.strand k r t v).kick s t h (q.direction hs t v)
 
 lemma leg_slope {t} (ht : 0 ≤ t) (v i) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ k r,

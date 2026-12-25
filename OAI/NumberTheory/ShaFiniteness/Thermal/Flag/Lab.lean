@@ -17,7 +17,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real
 open scoped BigOperators
 
 /-- Leg parameter: root (none) negative, endpoints positive. -/
-@[simp] def α (p : Param) {ι : Type} : Option ι → ℝ
+@[simp]
+def α (p : Param) {ι : Type} : Option ι → ℝ
   | none => -(1 / ρ p)
   | some _ => 1 / θ p
 
@@ -40,14 +41,14 @@ end
 universe u
 
 /-- A capped flag per leg. -/
-@[ext] structure Lab (p : Param) (ι : Type) (L : Type u) [FlagTheory.{u}] [RankLat L] where
+@[ext]
+structure Lab (p : Param) (ι : Type) (L : Type u) [FlagTheory.{u}] [RankLat L] where
   x : Option ι → F L
   cap (l) : Capped (x l)
 
 namespace Lab
 
-variable {p : Param} {ι : Type} [FlagTheory.{u}] {L : Type u} [RankLat L]
-  (X : Lab p ι L)
+variable {p : Param} {ι : Type} [FlagTheory.{u}] {L : Type u} [RankLat L] (X : Lab p ι L)
 
 def μ (l : Option ι) := mass (α p l) (X.x l)
 
@@ -71,8 +72,6 @@ lemma supermod (i) : Supermod (X.μ (some i)) := by
 def Supported (D : CompleteSublattice L) := ∀ l, Lives D (X.x l)
 
 instance : Zero (Lab p ι L) := ⟨⟨fun _ => 0, fun _ => capped_zero⟩⟩
-
-@[simp] lemma zero_x (l) : (0 : Lab p ι L).x l = 0 := rfl
 
 lemma μ_zero (l) : (0 : Lab p ι L).μ l = len := mass_zero (α_ne p l)
 

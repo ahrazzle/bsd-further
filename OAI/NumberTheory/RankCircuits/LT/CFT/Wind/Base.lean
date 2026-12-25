@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Head
@@ -21,9 +22,7 @@ lemma doneGust : Gust where
     simp only [e]
     exact s.denseRange.comp (Ade.weakU K) (continuous_pi fun _ => continuous_apply _)
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    {S : Parcel}
+variable {K : Type} [Field K] [NumberField K] {L : Type} [Field L] [NumberField L] {S : Parcel}
 
 lemma head_norm (t : Flight K L) :
     Tendsto t.NAU (head S) (head S) :=

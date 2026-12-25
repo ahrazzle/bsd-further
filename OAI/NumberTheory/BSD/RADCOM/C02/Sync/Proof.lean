@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Core
 public import OAI.NumberTheory.BSD.RADCOM.C02.FestivalPlan
@@ -28,7 +29,11 @@ theorem sync [Core] : Synchronization where
     have := Tape.local_nonempty K hA
     rintro ⟨R, F, inst, S, r, clear, transfers, windows, triv, sep, graphs, b, holds, rep⟩
     obtain ⟨c⟩ := Core.solve clear triv transfers
-    exact ⟨c.g.stage, ⟨c.windows windows, c.sep sep, c.graph _ graphs⟩,
-      c.anchored b holds, c.raw b holds rep⟩
+    exact ⟨
+      c.g.stage,
+      ⟨c.windows windows, c.sep sep, c.graph _ graphs⟩,
+      c.anchored b holds,
+      c.raw b holds rep
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Sync

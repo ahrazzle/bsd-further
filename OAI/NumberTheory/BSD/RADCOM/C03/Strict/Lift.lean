@@ -42,7 +42,6 @@ theorem lab_mul : lab (X * Y) = lab X * lab Y := rfl
 theorem lab_one : lab (1 : (D W).Ob) = 1 := rfl
 theorem obj_mul (x y : Label W) : obj (x * y) = obj x * obj y := rfl
 
-
 theorem roof_mul (nb : ¬W.Bundle ((J W).ob (X * Y))) :
     roof (X * Y) = roof X * roof Y := by
   rw [J_ob,lab_mul] at nb
@@ -63,12 +62,10 @@ def bridge : (W.η.comp (J W)).Link where
   isIso := by wt
 
 @[wt] theorem bridge_src : (bridge X).src = X := rfl
-@[wt] theorem bridge_tgt : (bridge X).tgt = (lab X).l.tgt := rfl
 theorem bridge_iso : (bridge X).iso = (lab X).l.iso := rfl
 
 theorem bridge_arr (f : (D W).Arr) :
     (bridge f.src).arr (bridge f.tgt) f = generic f := rfl
-
 
 theorem bridge_one : bridge (1 : (D W).Ob) = 1 := by
   apply Map.Link.ext (by wt)

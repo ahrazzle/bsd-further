@@ -11,7 +11,6 @@ public import Mathlib.Algebra.Group.Prod
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
@@ -64,7 +63,6 @@ end Wire
 
 scoped infixr:25 " ⇾ₕ " => Wire.Arr
 
-
 variable {A B D : Wire} {I : NSA.Obj.{0}} {W Z : I → Wire}
 
 namespace Wire
@@ -86,7 +84,6 @@ def stdEval {I : Type} (A : I → StdWire)
 @[simp] theorem stdEval_self {I : Type} (A : I → StdWire)
     (i : I) : stdEval A i (A i) = Pi.evalAddMonoidHom (fun j => (A j).G) i := by
   simp [stdEval]
-
 
 section std
 open Classical
@@ -125,7 +122,6 @@ open Classical in
 @[simp] theorem stdSingle_self {I : Type} (W : I → StdWire) (i : I) :
     stdSingle W i (W i) = AddMonoidHom.single (fun i => (W i).G) i := by
   simp [stdSingle]
-
 
 end Wire
 
@@ -203,26 +199,17 @@ products in a bounded range of arities. -/
 @[legal] theorem legal_inl : Legal (@inl) := by legal
 @[legal] theorem legal_inr : Legal (@inr) := by legal
 @[legal] theorem legal_add : Legal (@add) := by legal
-@[legal] theorem legal_sub : Legal (@sub) := by legal
-@[legal] theorem legal_swap : Legal (@swap) := by legal
-@[legal] theorem legal_Arr_apply : Legal (@Arr.apply) := by legal
-@[legal] theorem legal_Arr_comp : Legal (@Arr.comp) := by legal
-@[legal] theorem legal_Arr_pair : Legal (@Arr.pair) := by legal
-@[legal] theorem legal_Arr_prod : Legal (@Arr.prod) := by legal
 @[simp] theorem eval_diag (A : Wire) (i : I) :
     (eval (fun _ => A) i).comp (diag _ _) = id A := by
   standardize
   simp
   rfl
 
-
 @[legal] theorem legal_pi : Legal (fun (I : NSA.Obj) [Testable I] => @pi I) := by legal
 @[legal] theorem legal_eval : Legal (fun (I : NSA.Obj) [Testable I] => @eval I) := by legal
 @[legal] theorem legal_diag : Legal (@diag) := by legal
 
 @[legal] theorem legal_subtotal : Legal (@subtotal) := by legal
-@[legal] theorem legal_codiag : Legal (@codiag) := by legal
-
 
 @[simp] theorem subtotal_empty [fin : HFinite I] :
     subtotal (I := I) A IPred.emptyP = 0 := by
@@ -242,9 +229,7 @@ theorem subtotal_plus [fin : HFinite I] (A : Wire) {p : IPred I} {i : I} (hi : i
   · subst j; simp [hi]
   · simp [hj, Ne.symm hj]
 
-
 @[legal] theorem legal_tuple : Legal (fun A (I : NSA.Obj) [Testable I] => @tuple A I) := by legal
-@[legal] theorem legal_block : Legal (fun (I : NSA.Obj) [Testable I] => @block I) := by legal
 
 theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
     (hW : Legal W := by legal) (hf : Legal f := by legal) :
@@ -253,7 +238,6 @@ theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
   obtain ⟨f,h,rfl⟩ := hf.sections
   standardize
   simp; rfl
-
 
 @[legal] theorem legal_single : Legal (fun (I : NSA.Obj) [Testable I] => @single I) := by legal
 
@@ -268,7 +252,6 @@ theorem eval_single_of_ne [Testable I] {i j : I} (h : j ≠ i) (hW : Legal W := 
   obtain ⟨W,rfl⟩ := hW.internal
   standardize with h
   ext; simp [h]
-
 
 theorem codiag_single [fin : HFinite I] (A : Wire) (i : I) :
     (codiag I A).comp (single (fun _ => A) i) = Wire.id _ := by
@@ -288,7 +271,6 @@ theorem comp_codiag [fin : HFinite I] (f : A ⇾ₕ B) :
   simp
 
 end Wire
-
 
 instance {I : NSA.Obj.{0}} [Testable I] : ordinary.Ar I := ⟨inferInstance⟩
 

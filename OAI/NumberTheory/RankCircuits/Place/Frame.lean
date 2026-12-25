@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Lattice
@@ -20,7 +21,7 @@ open Frames Matrix Classical
 variable {a : Divisor K}
 
 def coord (a : Divisor K) (σ : Arch K) : K →+ ℝ where
-  toFun x := exp (-a (.arch σ)) * hart σ x
+  toFun x := exp (- a (.arch σ)) * hart σ x
   map_zero' := by simp
   map_add' _ _ := by simp [mul_add]
 
@@ -58,7 +59,6 @@ lemma mat_polar (b : Chart a) (v : Arch K → ℤ) :
   obtain ⟨y,h,e⟩ := polar_vector b v
   refine ⟨y,h,funext fun i => ?_⟩
   simpa [e, mulVec, dotProduct, mat] using coord_pair a (b i) y
-
 
 lemma mat_unit (b : Chart a) : IsUnit (mat b) := by
   choose y _ h using fun j : Arch K => mat_polar b (fun i => if i = j then 1 else 0)
@@ -103,7 +103,6 @@ lemma dot_lower {x : K} (hx : x ≠ 0) (h : Healthy a x) (w : Arch K → ℝ)
     exact norm_le_pi_norm w i
   apply le_trans _ (sup_sq_le_dot w)
   exact pow_le_pow_left₀ (exp_pos _).le (hσ.trans (norm_scaled a σ x _ (hb _) (hb _))) _
-
 
 lemma primal (b : Chart a) :
     exp (-a.deg - rdLog K) ^ 2 ≤ minSq (gram (gl b)) := by
@@ -161,8 +160,7 @@ lemma factor_bound (n : ℕ) (hn : 0 < n) :
       · positivity
     _ = _ := by ring
 
-def flatCost (K : Type*) [Field K] [NumberField K] :=
-  10 * (1 + log (finrank ℚ K))^2 + rdLog K
+def flatCost (K : Type*) [Field K] [NumberField K] := 10 * (1 + log (finrank ℚ K)) ^ 2 + rdLog K
 
 lemma entry_bound (g : Matrix (Arch K) (Arch K) ℝ) (r : ℝ)
     (h : exp (r - rdLog K)^2 * ‖g‖^2 ≤ basisFactor (Fintype.card (Arch K)))

@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Fits
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.FitsAmple
 
 /-!
@@ -24,8 +25,11 @@ namespace BiDir
 variable (B : BiDir)
 
 def back : mp (I × Fin 2) ⟶ mp (I × Fin 2) :=
-  axes fun ij => if ij.2 = 0 then pick (fun _ => B.p) ≫ axis ij.1
-    else pick (fun _ => B.r) ≫ axis ij.1
+  axes fun ij =>
+    if ij.2 = 0 then
+      pick (fun _ => B.p) ≫ axis ij.1
+    else
+      pick (fun _ => B.r) ≫ axis ij.1
 
 lemma back_subst : B.back ≫ B.subst = 𝟙 (mp (I × Fin 2)) := by
   apply axes_ext; rintro ⟨i,j⟩
@@ -68,28 +72,28 @@ lemma BiDir.box_back (B : BiDir) (T : MonoWord I) (hT : monoLine T = boxL axis) 
   rw [hT, pull_boxL, pull_boxL, pull_boxL]
   simp [boxL, Fintype.sum_prod_type, Fin.sum_univ_two, BiDir.back, Finset.sum_add_distrib]
 
-def BiDir.band (B : BiDir) (D : ℤ) (T R : MonoWord I) (n : ℕ) :
-    Line (mp (I × Fin 2)) :=
-  (B.slide (n * D)).pureLine (n • R + n^2 • T) (n • R)
+def BiDir.band (B : BiDir) (D : ℤ) (T R : MonoWord I) (n : ℕ) : Line (mp (I × Fin 2)) :=
+  (B.slide (n * D)).pureLine (n • R + n ^ 2 • T) (n • R)
 
-variable {κ : Type} [Fintype κ] [DecidableEq κ]
+variable
+  {κ : Type} [Fintype κ] [DecidableEq κ]
   {U : Bundle (mp (I × Fin 2)) κ} {B : BiDir} {D : ℤ} {T : MonoWord I}
 
-theorem Slides.fits [AmpleFacts] (h : Slides U B D T) :
-    ∃ R, ∀ n : ℕ, 1 ≤ n → U.Fits (B.band D T (-R) n) (B.band D T R n) := by
-  obtain ⟨F,hF⟩ := h
-  obtain ⟨a,ha⟩ := fits_twists_box (U.pull B.subst) F
-  obtain ⟨A,hA⟩ := box_word (I := I)
+theorem Slides.fits (h : Slides U B D T)
+    : ∃ R, ∀ n : ℕ, 1 ≤ n → U.Fits (B.band D T (-R) n) (B.band D T R n) := by
+  obtain ⟨F, hF⟩ := h
+  obtain ⟨a, ha⟩ := fits_twists_box (U.pull B.subst) F
+  obtain ⟨A, hA⟩ := box_word (I := I)
   refine ⟨a • A, fun n hn => ?_⟩
-  obtain ⟨f,hf,ef⟩ := hF n
+  obtain ⟨f, hf, ef⟩ := hF n
   rw [← Nat.cast_pow, natCast_zsmul, natCast_zsmul, ← Bundle.twist_twist] at hf
-  have z := (((ha n hn).twist (n^2 • axisLine T)).of_unit hf ef).pull
-    (B.slide (n * D)).back
+  have z := (((ha n hn).twist (n ^ 2 • axisLine T)).of_unit hf ef).pull (B.slide (n * D)).back
   rw [← bundle_pull_comp, BiDir.back_subst, show U.pull (𝟙 _) = U from rfl] at z
   simp only [Line.pull_add, Line.pull_neg, Line.pull_nsmul, BiDir.box_back _ _ hA,
-    BiDir.axisLine_back] at z
-  convert z using 1 <;>
-    simp only [BiDir.band, BiDir.pureLine, map_add, map_nsmul, map_neg,
-      smul_add, smul_neg] <;> abel
+      BiDir.axisLine_back]
+    at z
+  convert z using 1
+    <;> simp only [BiDir.band, BiDir.pureLine, map_add, map_nsmul, map_neg, smul_add, smul_neg]
+    <;> abel
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

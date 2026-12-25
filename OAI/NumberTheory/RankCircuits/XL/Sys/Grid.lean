@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Dress
@@ -83,8 +84,7 @@ lemma stones_in (e : Stones p n Q) (l : List Q) (d : l.Nodup) (q : Q) (h : q ∈
     rw [KA.single_ne, one_pow, one_mul, ih d h]
     exact fun eq => kn ((Subtype.ext eq : q = k) ▸ h)
 
-def grid (e : Slots p n Q) : KA :=
-  KA.single p (check p n e.1) * stones e.2 (row Q)
+def grid (e : Slots p n Q) : KA := KA.single p (check p n e.1) * stones e.2 (row Q)
 
 lemma stones_absent (e : Stones p n Q) {q : Primes} (hq : q ∉ Q) :
     stones e (row Q) q = 1 :=
@@ -110,7 +110,7 @@ variable (p n Q)
 abbrev hiGrid (L : Level) := plug p 2 (rim Q L)
 
 /-- Smaller level group for grid. -/
-abbrev loGrid (L : Level) := plug p (n+2) (dress Q (p.val ^ n) L)
+abbrev loGrid (L : Level) := plug p (n + 2) (dress Q (p.val ^ n) L)
 
 lemma grid_le (L) : loGrid p n Q L ≤ hiGrid p Q L :=
   (plug_mono _ _ dress_le).trans (plug_anti _ (by omega) _)

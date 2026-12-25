@@ -12,8 +12,7 @@ open North
 
 open scoped Matrix
 
-variable {p q : Nat.Primes} {G : Type} [Group G] [TopologicalSpace G]
-  {χ : G →* ℤ_[p]ˣ}
+variable {p q : Nat.Primes} {G : Type} [Group G] [TopologicalSpace G] {χ : G →* ℤ_[p]ˣ}
 
 /-- A characteristic-zero lift with prescribed determinant character. -/
 structure Lifting (r : Resid χ) where
@@ -59,8 +58,7 @@ def Tame : Prop := ∀ g ∈ wild q, V.rho g = 1
 
 def FinIn : Prop := (Set.range fun g : inertia q => V.rho g).Finite
 
-def HasInv : Prop :=
-  ∃ v : Fin 2 → QL p, v ≠ 0 ∧ ∀ g ∈ inertia q, V.rho g *ᵥ v = v
+def HasInv : Prop := ∃ v : Fin 2 → QL p, v ≠ 0 ∧ ∀ g ∈ inertia q, V.rho g *ᵥ v = v
 
 def profile (g : inertia q) : QL p := V.tr g
 
@@ -70,7 +68,7 @@ def StSign (s : ℤˣ) : Prop :=
 
 def St : Prop := ∃ s, V.StSign s
 
-def Strict : Prop := V.St ∧ ¬ V.Ur
+def Strict : Prop := V.St ∧ ¬V.Ur
 
 variable {V}
 
@@ -119,7 +117,7 @@ structure Anchor (p : Nat.Primes) where
 
 /-- Eligibility condition on auxiliary prime sets. -/
 def Anchor.Aux (a : Anchor p) (S : Finset Nat.Primes) (n : ℕ) (Q : Finset Nat.Primes) : Prop :=
-  Disjoint Q S ∧ ∀ q ∈ Q, ((q : ℕ) ≡ 1 [MOD (p : ℕ)^n]) ∧ (a.bar.trFr q)^2 ≠ 4
+  Disjoint Q S ∧ ∀ q ∈ Q, ((q : ℕ) ≡ 1 [MOD (p : ℕ)^n]) ∧ (a.bar.trFr q) ^ 2 ≠ 4
 
 /-- A lift with normalized basis. -/
 structure Packet (a : Anchor p) extends Lifting a.bar where

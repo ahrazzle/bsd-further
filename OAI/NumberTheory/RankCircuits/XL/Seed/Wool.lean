@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Dab
@@ -19,12 +20,10 @@ open scoped ComplexConjugate
 variable {K : Type} [Field K] [NumberField K] (p : Nat.Primes)
 
 def Thread (x : K) (f : Emb K → ZMod p) : Prop :=
-  ∀ a, ‖Neck.here p a x‖ ≤ 1 ∧
-    small p (Neck.here p a x) = algebraMap _ _ (f a)
+  ∀ a, ‖Neck.here p a x‖ ≤ 1 ∧ small p (Neck.here p a x) = algebraMap _ _ (f a)
 
 namespace Thread
 variable {p} {x : K} {f : Emb K → ZMod p}
-
 
 private lemma near_one (a : Emb K) {y} (h : (post p a).Halo 1 (x-y)) :
     ‖Neck.here p a x - Neck.here p a y‖ < 1 := by
@@ -129,7 +128,7 @@ lemma Flat.weave {p : Nat.Primes} (h : Flat K p) (f : Emb K → ZMod p) :
   have t := c (post p a) (by simp)
   rwa [show up (post p a) = a from Function.leftInverse_invFun h.inj _] at t
 
-def matP (K : Type) [Field K] (p : Nat.Primes) [NumberField K] : D K := divisor (p:K)
+def matP (K : Type) [Field K] (p : Nat.Primes) [NumberField K] : D K := divisor (p : K)
 
 lemma p_nn : 0 ≤ matP K p := by simpa [matP] using divisor_int (p:𝓞 K)
 
@@ -157,17 +156,23 @@ lemma tight_P {p : Nat.Primes} {x : K} {f} (t : Thread p x f) :
 variable {p}
 
 def hueTwist (χ : DirichletCharacter ℂ p) : Tint K where
-  toFun I := .ofMul ⟨χ (lacquer p I.norm), by
-    change _ ∈ Metric.sphere (0 : ℂ) 1
-    rw [Metric.mem_sphere,dist_zero_right]
-    exact (char_spark χ (isUnit_iff_ne_zero.mpr (lacquer_ne I.norm_pos.ne'))).norm⟩
+  toFun I :=
+    .ofMul ⟨
+      χ (lacquer p I.norm),
+      by
+        change _ ∈ Metric.sphere (0 : ℂ) 1
+        rw [Metric.mem_sphere, dist_zero_right]
+        exact (char_spark χ (isUnit_iff_ne_zero.mpr (lacquer_ne I.norm_pos.ne'))).norm
+    ⟩
   map_zero' := by
     apply glow_injective
-    change χ _ = 1; simp
+    change χ _ = 1
+    simp
   map_add' I J := by
-    apply glow_injective; rw [glow_add]
-    exact show χ (lacquer p (I+J).norm) = χ (lacquer p I.norm) * χ (lacquer p J.norm) from
-      by rw [D.norm_add,map_mul,map_mul]
+    apply glow_injective
+    rw [glow_add]
+    exact show χ (lacquer p (I + J).norm) = χ (lacquer p I.norm) * χ (lacquer p J.norm) from by
+      rw [D.norm_add, map_mul, map_mul]
 
 lemma glow_hue (χ : DirichletCharacter ℂ p) (I : D K) :
     glow (hueTwist χ I) = χ (lacquer p I.norm) := rfl
@@ -210,7 +215,7 @@ lemma hue_primary (h : Flat K p) (χ : DirichletCharacter ℂ p) (ne : χ ≠ 1)
       simpa using bad
 
 def dye (h : Flat K p) (χ : DirichletCharacter ℂ p) (ne : χ ≠ 1) : Hecke K :=
-  ⟨_,_,h.hue_primary χ ne⟩
+  ⟨_, _, h.hue_primary χ ne⟩
 
 lemma dye_paint (h : Flat K p) (χ : DirichletCharacter ℂ p) (ne : χ ≠ 1)
     {x : K} {f} (t : Thread p x f) :

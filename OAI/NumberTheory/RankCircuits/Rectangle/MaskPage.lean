@@ -6,15 +6,11 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.TrayPage
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth
 
 open HX
-set_option synthInstance.maxSize 4096
 variable {plain : Bool}
 
 namespace Plates
@@ -35,7 +31,6 @@ def emit (s : Slot) (p : HPrime) (q : ℕˢ) (x y : ℝˢ) (m n : Mode)
   (z.V₂ x p ×ₕ z.V₂ y p).hull (z.red₂ p U)
 
 @[legal] theorem legal_MM : Legal z.MM := by unfold MM; legal
-@[legal] theorem legal_emit : Legal z.emit := by unfold emit; legal
 
 end Plates
 

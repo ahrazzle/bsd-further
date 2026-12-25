@@ -17,8 +17,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet
 
 class Spine [UPTheory] : Prop where
-  splitting (W : Coh) [W.Here] [W.Linear KB] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster]
-    {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U] :
-    RepSplitting (UP U (fun _ => W.N))
+  splitting
+    (W : Coh) [W.Here] [W.Linear KB] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster]
+    {ι : Type*} [Small.{1} ι]
+    (U : Ultrafilter ι) [FreeUl U]
+    : RepSplitting (UP U (fun _ => W.N))
 
 end OAI.NumberTheory.BSD.RADCOM.Split

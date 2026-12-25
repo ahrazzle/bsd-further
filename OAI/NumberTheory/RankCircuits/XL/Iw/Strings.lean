@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Thin
@@ -12,14 +13,15 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
 /-- A block and two-block symbol. -/
 def stud (i : ι) (k : ℕ) : Multiset (Option ι) := Multiset.replicate k (some i)
 
-def knot (i j : ι) (d k : ℕ) : Multiset (Option ι) := stud i k + stud j (d-k)
+def knot (i j : ι) (d k : ℕ) : Multiset (Option ι) := stud i k + stud j (d - k)
 
 @[simp] lemma stud_card (i : ι) (k) : (stud i k).card = k := by simp [stud]
 
@@ -128,9 +130,9 @@ end Thin
 
 /-- A common block width at which X²Y = XY². -/
 def Locked (D : ι → End ℤ_[p] H) (E : Submodule ℤ_[p] H) (k : ℕ) : Prop :=
-  ∀ x ∈ E, Cool D (3*k+1) x → ∀ i j,
-    ink D (stud i k + stud i k + stud j k) x =
-      ink D (stud i k + stud j k + stud j k) x
+  ∀ x ∈ E,
+    Cool D (3 * k + 1) x
+      → ∀ i j, ink D (stud i k + stud i k + stud j k) x = ink D (stud i k + stud j k + stud j k) x
 
 lemma Thin.lock [Finite ι] {t : ℕ} (h : Thin D E t) :
     ∃ k, 0 < k ∧ Locked D E k := by

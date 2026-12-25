@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Cone
@@ -17,11 +18,9 @@ Raw lengths in the fine residue (no probability normalization).
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 variable {W U : C.Obj} (X Y : V.Flag)
@@ -200,9 +199,9 @@ theorem Within.leak_le_rank (hx : X.Within a b) (hz : Z.Within a b)
   split
   · exact (Sub.leak_le_dim ..).trans (Sub.dim_mono (f.image_le_range _))
   · next h =>
-      rcases le_or_gt t a with e|e
-      · simp [hz.low e]
-      · simp [hx.high (not_le.mp (mt (And.intro e) h))]
+      rcases not_and_or.mp h with e|e
+      · simp [hz.low (le_of_not_gt e)]
+      · simp [hx.high (lt_of_not_ge e)]
 
 theorem Within.over_le_dim (hx : X.Within a b) (hy : Y.Within a b)
     (ma : G.Mod a := by score_mod) (mb : G.Mod b := by score_mod) :

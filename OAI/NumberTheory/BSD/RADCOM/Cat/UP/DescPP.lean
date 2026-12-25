@@ -24,18 +24,18 @@ variable [Small.{1} ι] [UPTheory]
 variable [∀ i, (C i).Reg]
 variable {D : Sheet} (p : PreFun U C D) [p.Inverts] [p.MidExact]
 
-@[instance_reducible, no_expose, instance] def descPP : p.desc.PP :=
+@[instance_reducible, no_expose, instance]
+def descPP : p.desc.PP :=
   let := p.desc_midExact
   p.desc.canonicalPP
 
 instance [D.Length] [p.LengthPreserving] : p.desc.LengthPreserving := by
   apply Map.LengthPreserving.of_rk
   intro x _
-  obtain ⟨X,hx,rfl⟩ := ob_lift x
+  obtain ⟨X, hx, rfl⟩ := ob_lift x
   rw [p.desc_ob hx]
   exact tendsto_nhds_unique (LengthPreserving.tendsto_rk hx) (ob_rk hx)
 
-instance [D.Length] [p.LengthPreserving] : p.desc.Reflects :=
-  p.desc.reflects_of_length
+instance [D.Length] [p.LengthPreserving] : p.desc.Reflects := p.desc.reflects_of_length
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.PreFun

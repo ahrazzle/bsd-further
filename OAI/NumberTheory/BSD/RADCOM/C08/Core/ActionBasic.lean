@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -9,6 +10,9 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Saturation
 import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
 
 /-!
 # Closure of canonical families under maps and tensors
@@ -22,12 +26,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rotor
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology Atlas
 
 variable {W : Coh} {G : QGroup} [W.Core] {R : Rotor W G}
-variable [R.Atlas] [R.Passage] [R.Audit]
+variable [R.Law]
 variable {A B : W.C.Ob} {x y : Z G → W.G.Cut} {f : W.G.Arr}
 
 namespace Family
 
-omit [R.Atlas] [R.Audit] [W.Core] in
 private lemma mismatch_map (vx : ∀ z, W.Visible A (x z))
     (a : W.Neutral A) (b : W.Neutral B) (i : W.Integral A B f) (m : f.Mono)
     (g : R.rotation.Germ) (z) {d : ℝ} (hd : 0 < d) :
@@ -36,7 +39,6 @@ private lemma mismatch_map (vx : ∀ z, W.Visible A (x z))
     (Passage.leak_map g hd a b i m (high_seq vx z) (low_seq vx g z))
     (Passage.leak_map g hd a b i m (low_seq vx g z) (high_seq vx z))
 
-omit [R.Atlas] [R.Audit] in
 lemma map_mono (hx : R.Family A x) (i : W.Integral A B f) (m : f.Mono)
     (b : W.Neutral B) : R.Family B (fun z => f.map (x z)) :=
   ⟨b, fun z => i.visible_map (hx.visible z), f.continuous_map.comp hx.continuous,
@@ -55,7 +57,6 @@ lemma comap_mono (hy : R.Family B y) (i : W.Integral A B f) (m : f.Mono)
     hm.tiny.mono (f' := R.mismatch A _) fun g z _ hd =>
       (mismatch_map v a hy.neutral i m g z hd).ge⟩
 
-omit [R.Passage] [W.Core] in
 private lemma comap_map (hx : R.Family A x) (i : W.Integral A B f) (b : W.Neutral B) :
     R.Family A (fun z => f.comap (f.map (x z))) := by
   rw [show (fun z => f.comap (f.map (x z))) = fun z => f.ker ⊔ x z by
@@ -98,12 +99,10 @@ lemma both (a : W.Neutral A) (b : W.Neutral B) (i : W.Integral A B f) :
 end Family
 
 section
-omit [R.Audit]
 variable (g : R.rotation.Germ) {d : ℝ} (hd : 0 < d)
 variable {u v u' v' : ℝ → W.G.Cut}
 include hd
 
-omit [W.Core] [R.Passage] in
 lemma leak_triangle (hu : W.VisibleSeq A u) (hv : W.VisibleSeq A v) (hu' : W.VisibleSeq A u') :
     R.leak g d A u u' ≤ R.leak g d A u v + R.leak g d A v u' := by
   rw [← gap_pin g hd hu hu', ← gap_pin g hd hu hv, ← gap_pin g hd hv hu']
@@ -146,7 +145,6 @@ end
 
 namespace Family
 
-omit [R.Audit] in
 lemma cyl (hx : R.Family A x) (hy : R.Family B y) :
     R.Family (A * B) (fun z => W.cyl A B (x z) (y z)) := by
   refine ⟨hx.neutral.mul hy.neutral,
@@ -168,7 +166,7 @@ lemma mul (hx : R.Family A x) (hy : R.Family B y) :
 
 end Family
 
-public theorem familyBasic [R.Law] : R.action.Basic where
+public instance familyBasic : R.action.Basic where
   neutral h := Family.neutral h
   visible h := Family.visible h
   continuous h := Family.continuous h
@@ -184,12 +182,9 @@ public theorem familyBasic [R.Law] : R.action.Basic where
   map hx i b := (Family.both (Family.neutral hx) b i).1 _ hx
   comap hy i a := (Family.both a (Family.neutral hy) i).2 _ hy
 
-variable [R.Law]
-
-omit [R.Audit] in
 /-- Cancellation criterion. Continuity by generic cylinder lengths,
 matching by cancelling the leak multiplier. -/
-public lemma cancellation
+public theorem orbit_of_cancellation
     (a : W.Neutral A) (vx : ∀ z, W.Visible A (x z)) (cx : W.Cheap A Z.early x)
     (approx : ∀ ε : ℝ, 0 < ε → ∃ (S : W.C.Ob) (K B : W.G.Cut),
       R.action.Core S K ∧ R.action.Core (S * A) B ∧ len K < W.r S ∧

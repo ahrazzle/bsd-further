@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
@@ -27,49 +28,46 @@ def dec (f : Step E) : HMat ℕ := f.r • f.v.sq
 
 def m (f : Step E) : LitMult E := wall E .E f.v f.g.val f.r
 
-def Probe (c : QCol ℕ) : Prop :=
-  c.Integral True color (fun _ => .E)
+def Probe (c : QCol ℕ) : Prop := c.Integral True color (fun _ => .E)
 
 variable {ι : Type}
 
 def Independent (h : ι → Step E) : Prop :=
   ∀ i, ∃ c, Probe c ∧ (h i).v * c ≠ 0 ∧ ∀ j, j ≠ i → (h j).v * c = 0
 
-/-- There is a transverse direction for the first wall.
-And a common direction along the first wall transverse to all the others. -/
+/--
+There is a transverse direction for the first wall.
+And a common direction along the first wall transverse to all the others.
+-/
 def Transverse (g : Step E) (h : ι → Step E) : Prop :=
-  (∃ c, Probe c ∧ g.v * c ≠ 0) ∧
-  ∃ c, Probe c ∧ g.v * c = 0 ∧ ∀ i, (h i).v * c ≠ 0
+  (∃ c, Probe c ∧ g.v * c ≠ 0) ∧ ∃ c, Probe c ∧ g.v * c = 0 ∧ ∀ i, (h i).v * c ≠ 0
 
 variable [Fintype ι]
 
 structure Hit (f : Step E) (h : ι → Step E) : Prop where
-  comb : ∃ a : ι → ℤ,
-    (∑ i, a i • (h i).v) = f.v ∧ (∑ i, a i • (h i).g) = f.g
+  comb : ∃ a : ι → ℤ, (∑ i, a i • (h i).v) = f.v ∧ (∑ i, a i • (h i).g) = f.g
   thick : ∑ i, (h i).r ≤ f.r
 
 structure ManyHit (f g : Step E) (h : ι → Step E) : Prop where
-  comb (i) : ∃ a b : ℤ,
-    a • g.v + b • (h i).v = f.v ∧ a • g.g + b • (h i).g = f.g
+  comb (i) : ∃ a b : ℤ, a • g.v + b • (h i).v = f.v ∧ a • g.g + b • (h i).g = f.g
   thick : ∑ i, (g.r + (h i).r) ≤ f.r
 
 end Step
 
 class Kernel : Prop where
   /-- Rectangle test. -/
-  rectangle {E : Curve} {ι : Type} [Fintype ι] [Nonempty ι]
-    {f : Step E} {h : ι → Step E} {s A} (even : ∀ i ∈ s, color i = .E)
-    (hf : f.Valid s) (hh : ∀ i, (h i).Valid s)
-    (hi : Step.Independent h) (hit : f.Hit h)
-    (w : HMat.Width A s) (pd : (A - ∑ i, (h i).dec).PosDefOn s) :
-    ImgLE A f.dec f.m (fun i => (h i).dec) (fun i => (h i).m)
-
+  rectangle
+    {E : Curve} {ι : Type} [Fintype ι] [Nonempty ι]
+    {f : Step E} {h : ι → Step E} {s A} (even : ∀ i ∈ s, color i = .E) (hf : f.Valid s)
+    (hh : ∀ i, (h i).Valid s) (hi : Step.Independent h) (hit : f.Hit h) (w : HMat.Width A s)
+    (pd : (A - ∑ i, (h i).dec).PosDefOn s)
+    : ImgLE A f.dec f.m (fun i => (h i).dec) (fun i => (h i).m)
   /-- Two-generator test with product generator. -/
-  product {E : Curve} {ι : Type} [Fintype ι] [Nonempty ι]
-    {f g : Step E} {h : ι → Step E} {s A} (even : ∀ i ∈ s, color i = .E)
-    (hf : f.Valid s) (hg : g.Valid s) (hh : ∀ i, (h i).Valid s)
-    (hi : g.Transverse h) (hit : f.ManyHit g h)
-    (w : HMat.Width A s) (pd : (A - g.dec - ∑ i, (h i).dec).PosDefOn s) :
-    ImgLE A f.dec f.m ![g.dec, ∑ i, (h i).dec] ![g.m, ∏ i, (h i).m]
+  product
+    {E : Curve} {ι : Type} [Fintype ι] [Nonempty ι]
+    {f g : Step E} {h : ι → Step E} {s A} (even : ∀ i ∈ s, color i = .E) (hf : f.Valid s)
+    (hg : g.Valid s) (hh : ∀ i, (h i).Valid s) (hi : g.Transverse h) (hit : f.ManyHit g h)
+    (w : HMat.Width A s) (pd : (A - g.dec - ∑ i, (h i).dec).PosDefOn s)
+    : ImgLE A f.dec f.m ![g.dec, ∑ i, (h i).dec] ![g.m, ∏ i, (h i).m]
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

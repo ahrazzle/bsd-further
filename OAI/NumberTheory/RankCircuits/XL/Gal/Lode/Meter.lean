@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Echoes
@@ -8,15 +9,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Gal.Lode
 
 open North Filter
-open scoped Matrix
-
-open Topology
 
 variable {p q : Nat.Primes}
 
 variable (hq : q ≠ p) {r : LRes p q} (Y : Lifting r)
 
-def last (p q : Nat.Primes) := Nat.card (Mat (ZMod p))ˣ * (q.val^2 - 1)
+def last (p q : Nat.Primes) := Nat.card (Mat (ZMod p))ˣ * (q.val ^ 2 - 1)
 
 lemma last_pos : 0 < last p q :=
   Nat.mul_pos Nat.card_pos (Nat.sub_pos_of_lt (one_lt_pow₀ q.2.one_lt (by decide)))

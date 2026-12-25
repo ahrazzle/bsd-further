@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Weft
@@ -26,12 +27,11 @@ def Weft.neg (w : Weft J) : Weft J where
   disj₁ := by rw [map_neg, map_neg]; exact neg_injective.ne w.disj₁
   disj₂ := by rw [map_neg, map_neg]; exact neg_injective.ne w.disj₂
 
-theorem Fresh.smul_ne {a : Z} (h : Fresh J a) {n : ℕ} (hn : n ∣ J.d) :
-    n • pr a ≠ 0 :=
-  fun hz => h.2 (grid_le_main J (grid_mono hn (mem_grid.mpr hz)))
+theorem Fresh.smul_ne {a : Z} (h : Fresh J a) {n : ℕ} (hn : n ∣ J.d) : n • pr a ≠ 0 := fun hz =>
+  h.2 (grid_le_main J (grid_mono hn (mem_grid.mpr hz)))
 
-theorem Weft.localizes (w : Weft J) (ne : pr w.a ≠ pr w.b) {n} [NeZero n] (hn : n ∣ J.d) :
-    E.T.Localizes 4 (fun x : Grid n => w.pencil.val x) := by
+theorem Weft.localizes (w : Weft J) (ne : pr w.a ≠ pr w.b) {n} [NeZero n] (hn : n ∣ J.d)
+    : E.T.Localizes 4 (fun x : Grid n => w.pencil.val x) := by
   exact E.T.localizes_pair ne (w.ha.smul_ne hn) (w.hb.smul_ne hn) w.pencil.num_sec
 
 variable (J : Job E)
@@ -42,10 +42,10 @@ lemma fresh_multiple_ne {n m : ℤ} (hne : n-m ≠ 0) (h : (n-m).natAbs ≤ 100)
   simpa using (fresh_multiple J _ hne h).smul_ne (one_dvd _)
 
 def primary : Weft J where
-  a := (-4:ℤ) • J.b.up
-  b := (2:ℤ) • J.b.up
-  c := (-3:ℤ) • J.b.up
-  d := (1:ℤ) • J.b.up
+  a := (-4 : ℤ) • J.b.up
+  b := (2 : ℤ) • J.b.up
+  c := (-3 : ℤ) • J.b.up
+  d := (1 : ℤ) • J.b.up
   ha := fresh_multiple J _ (by decide) (by decide)
   hb := fresh_multiple J _ (by decide) (by decide)
   hc := fresh_multiple J _ (by decide) (by decide)
@@ -91,7 +91,5 @@ lemma basic_localizes (s : Bool) {n} [NeZero n] (hn : n ∣ J.d) :
     rw [map_neg, map_neg]
     exact neg_injective.ne h
   · exact h
-
-instance : Nonempty (Test J) := ⟨basic J true⟩
 
 end OAI.NumberTheory.RankCircuits.Spectral

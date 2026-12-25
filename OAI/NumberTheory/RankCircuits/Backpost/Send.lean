@@ -11,13 +11,10 @@ namespace OAI.NumberTheory.RankCircuits.Backpost.Wrap
 
 open Square Igneous NSA Growth ScaleSeq HX HX.Obj VF
 
-set_option synthInstance.maxSize 4096
-
 /-- High to main slots. -/
 def main {s : Slot} (hs : s.Good gS) : Wrap hiSlot s :=
   ⟨by trop,by trop,by trop⟩
 
-variable [PlaceAPI]
 variable {s t : Slot} (h : Wrap s t) {z : Archive} {o : Output z}
 
 theorem y_mail (d : Dawn o) (gs : s.Good pin) (gt : t.Good pin) (ws : Wide s.mu) :

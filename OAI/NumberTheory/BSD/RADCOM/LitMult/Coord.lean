@@ -8,11 +8,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.LitMult
 open AG
 
 inductive Coord
-| X
-| Y
+  | X
+  | Y
 deriving DecidableEq, Inhabited
 
-instance : Fintype Coord := ⟨{.X,.Y}, by rintro (_|_) <;> simp⟩
+instance : Fintype Coord := ⟨{.X, .Y}, by rintro (_ | _) <;> simp⟩
 
 def RationalLabel : Option KB → Prop
   | none => True
@@ -41,7 +41,8 @@ variable {F L : Type*} [Field F] [Field L]
 /-- Projective coordinate label. -/
 def label : E.Point F → Option F
   | .zero => none
-  | .some x y _ => match d with
+  | .some x y _ =>
+    match d with
     | X => some x
     | Y => some y
 
@@ -89,9 +90,6 @@ def num : (E.X A).Fn :=
 /-- Denominator section (vanishes at the origin). -/
 def den : (E.X A).Fn := E.sz A ^ d.deg
 
-
-
-
 variable {A}
 
 /-- Linear form for a coordinate label. -/
@@ -120,7 +118,6 @@ lemma lin_some (a : A) : d.lin E (some a) = d.num E A - a • d.den E A := rfl
 
 @[simp] lemma lin_zero : d.lin E (some (0 : A)) = d.num E A := by simp [lin_some]
 
-
 section Extend
 variable {B : Type} [CommRing B] (φ : A →+* B)
 
@@ -144,7 +141,6 @@ lemma bpf {R : LR A} (P : E.X A R) :
     · change IsUnit P.y
       rw [he]; exact hx
 
-
 section Eval
 variable {E} {F : Type} [Field F]
 
@@ -156,7 +152,6 @@ lemma label_iff [E.Smooth F] (P : E.Point F) (a : Option F) :
     cases a <;> cases d <;> simp [lin, den, num, sub_eq_zero]
 
 end Eval
-
 
 lemma exists_lin_ne (a : Option KB) :
     ∃ P : E.Point KB, d.lin E a (R := LR.self KB) P.toProj ≠ 0 := by

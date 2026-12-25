@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Valid
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Arch
@@ -156,7 +157,8 @@ theorem Partition.sound (z : Partition Z) : (fold W Z).For Z where
     rwₒ [Rectangle.map_mul, Ob.map_id, inf_of_le_left (by wt), map_full] at le
     exact le
 
-theorem arch : Arch where
-  fold _ orth sup := ⟨_, Partition.sound ⟨orth,sup⟩⟩
+theorem arch (orth : Pairwise (Function.onFun Disjoint Z)) (sup : Finset.univ.sup Z = ⊤) :
+    ∃ P : Fold W σ, P.For Z :=
+  ⟨_, Partition.sound ⟨orth,sup⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Folding

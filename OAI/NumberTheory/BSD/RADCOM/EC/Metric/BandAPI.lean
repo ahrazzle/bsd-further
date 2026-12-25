@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Band
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Gauge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
 
-/-! # Conditioning estimate (signature) -/
+/-! # Conditioning estimate: definitions -/
 
 @[expose] public section
 noncomputable section
@@ -16,8 +17,8 @@ variable (E : Curve)
 open scoped Classical in
 /-- Cost, replaced by one at good primes. -/
 def clip : RP → ℝ → ℝ
- | none, x => x
- | some p, x => if E.Good p then 1 else x
+  | none, x => x
+  | some p, x => if E.Good p then 1 else x
 
 @[simp] lemma clip_none (x : ℝ) : E.clip none x = x := rfl
 
@@ -78,11 +79,10 @@ variable {r}
 
 /-- Conditioning with loss factor K in both directions. -/
 structure BandBound (n : ℕ) (v : Abs r) (K : ℝ) : Prop where
-  upper {H : ℝ} {c : Fin n → KB} (hH : 0 ≤ H) (h : ∀ i, v.abs (c i) ≤ H) (P) :
-    (n • E.theta KB).size v (E.bandSec KB n c) P ≤ K * H
-  lower {H : ℝ} {c : Fin n → KB}
-      (h : ∀ P, (n • E.theta KB).size v (E.bandSec KB n c) P ≤ H) (i) :
-    v.abs (c i) ≤ K * H
+  upper {H : ℝ} {c : Fin n → KB} (hH : 0 ≤ H) (h : ∀ i, v.abs (c i) ≤ H) (P)
+    : (n • E.theta KB).size v (E.bandSec KB n c) P ≤ K * H
+  lower {H : ℝ} {c : Fin n → KB} (h : ∀ P, (n • E.theta KB).size v (E.bandSec KB n c) P ≤ H) (i)
+    : v.abs (c i) ≤ K * H
 
 variable {E} {n : ℕ} {v : Abs r} {K K' : ℝ}
 
@@ -99,15 +99,5 @@ lemma BandBound.mono (b : E.BandBound n v K) (hK : K ≤ K') :
     (b.lower h i).trans (mul_le_mul_of_nonneg_right hK ((Line.size_nonneg ..).trans (h 0)))
 
 end Curve
-
-class BandAPI : Prop where
-  bound (E : Curve) : ∃ C : ℝ, 0 < C ∧ ∀ n r (v : Abs r),
-    E.BandBound n v (E.clip r (Real.exp (C * Real.sqrt n)))
-
-lemma Curve.bandBound_good [BandAPI] (E : Curve) (n : ℕ) {p : Nat.Primes}
-    (hp : E.Good p) (v : Abs (some p)) :
-    E.BandBound n v 1 := by
-  obtain ⟨_,_,h⟩ := BandAPI.bound E
-  simpa only [E.clip_good hp] using h n _ v
 
 end OAI.NumberTheory.BSD.RADCOM

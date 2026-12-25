@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Run
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Machine
@@ -8,8 +9,6 @@ public import OAI.NumberTheory.EllipticRank.IPC.Expedition
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
@@ -18,8 +17,6 @@ open Wind hiding Chart
 open scoped Classical
 
 open Theater Frame
-
-open OAI.NumberTheory.RankCircuits.Spectrum
 
 open IPC
 namespace Script.Play
@@ -79,7 +76,7 @@ def trip (m) : Expedition (t.lab r) (q.pal m) where
   y := y t r
   leak := t.leak
   Base _ := _
-  raw s := Kit.st (q.cast.packet s).desk.2
+  raw s := XKit.st (q.cast.packet s).desk.2
   issue := q.issue
 
 lemma issue_typed (k x) :

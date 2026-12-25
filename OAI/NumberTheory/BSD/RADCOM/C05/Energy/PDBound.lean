@@ -29,8 +29,7 @@ lemma EBase.eBound_of_energy {d : Deg L ℝ} (h : d.EBase) {b : ℝ}
   rw [← hf.coe_s, EReal.coe_le_coe_iff] at hb
   exact hf.bound.mono (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hb (by norm_num)))
 
-variable {B : Blocks} {v : Dims B} {d : Deg L (Form v)} {e : Euler v}
-  {X Y : Form v} {δ b : ℝ}
+variable {B : Blocks} {v : Dims B} {d : Deg L (Form v)} {e : Euler v} {X Y : Form v} {δ b : ℝ}
 
 lemma le_of_normalized_probes (hδ : 0 < δ)
     (h : ∀ p : Probe v, ‖p.sq‖ = δ → p.sq.dot X ≤ p.sq.dot Y) :

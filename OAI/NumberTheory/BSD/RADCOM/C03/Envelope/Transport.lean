@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 
@@ -19,17 +20,5 @@ structure Logbook (W V : Coh) (g : W.G.Map V.G)
   mul {A B A' B'} : R A B → R A' B' → R (A * A') (B * B')
   plus {A B A' B'} : R A B → R A' B' → R (A ⊞ A') (B ⊞ B')
   covers {A} : W.Bundle A → ∃ A' B, R A' B ∧ ∃ f, (f :ₒ A ⟶ A') ∧ f.Iso
-
-/-- Degree-preserving relation extends to an exact symmetric monoidal
-functor on the coherent categories. -/
-class Transports : Prop where
-  extend {W V : Coh} [W.Strict] [V.Strict]
-      {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict]
-      {R : W.C.Ob → V.C.Ob → Prop}
-      (h : Logbook W V g R)
-      (rk : ∀ X, (g.ob X).rk = X.rk)
-      (pres : ∀ ⦃A B X⦄, R A B → W.Reg A X →
-        V.Reg B (g.cut X) ∧ V.deg B (g.cut X) = W.deg A X) :
-    ∃ F : W.Map V, F.Over g ∧ ∀ ⦃A B⦄, R A B → F.c.ob A = B
 
 end OAI.NumberTheory.BSD.RADCOM.Envelope

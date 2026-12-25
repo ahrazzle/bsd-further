@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Laurent
@@ -8,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Laurent
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Spool
@@ -31,8 +33,7 @@ lemma plant_pre (f : β → α) (x : Ledger P α) :
   rfl
 
 /-- Wound on a particular set of rows. -/
-def Wound (s : Set R) (x : Rack P R α) :=
-  ∃ D, x = mint P D ∧ ∀ u, Uses s (D.val u)
+def Wound (s : Set R) (x : Rack P R α) := ∃ D, x = mint P D ∧ ∀ u, Uses s (D.val u)
 
 variable {s t : Set R} {x z : Rack P R α}
 
@@ -84,8 +85,7 @@ lemma play_prod {w : Rack P R β} (h : Wound s x) (g : Wound t w) (d : Disjoint 
 
 end
 
-variable {W : Finset S → ℝ} {v : AbsoluteValue L ℝ} {p : Price W v}
-  {a : Wires R L α}
+variable {W : Finset S → ℝ} {v : AbsoluteValue L ℝ} {p : Price W v} {a : Wires R L α}
 
 lemma wound_port {u : Pair S} (h : Uses s a) : Wound s (port p u a) :=
   ⟨_,rfl,h.pow⟩
@@ -97,7 +97,7 @@ variable (p) (u : Pair S) (F G : Finset (Pair S))
 
 /-- Row split, not yet dummy-adjusted. -/
 def packet (r : R) (a : Wires R L α) : Rack (sectorMarket p) R α :=
-  bank p F (y r) + bank p G (a+y r) + port p ⟨u.site,-u.score⟩ (inv r)
+  bank p F (y r) + bank p G (a + y r) + port p ⟨u.site, -u.score⟩ (inv r)
 
 lemma link_packet (f : β → α) (r : R) (a : Wires R L α) :
     issue (link f) (packet p u F G r a) = packet p u F G r (link f a) := by

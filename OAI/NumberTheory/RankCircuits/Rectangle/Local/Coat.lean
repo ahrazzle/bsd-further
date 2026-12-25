@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Box
 
@@ -8,8 +9,7 @@ namespace OAI.NumberTheory.RankCircuits.WPrism
 variable {R : Type} [CommRing R] {x y z a b : R}
 
 /-- Powers of z eat factors of x and y at total rate one. -/
-def Coat (z x y : R) (m : ℕ) :=
-  ∀ n k : ℕ, n + m ≤ k+1 → z^k ∈ box (x^n) y
+def Coat (z x y : R) (m : ℕ) := ∀ n k : ℕ, n + m ≤ k + 1 → z ^ k ∈ box (x ^ n) y
 
 lemma coat_one (z x : R) : Coat z x 1 0 :=
   fun _ _ _ => box_of_dvd_right _ (one_dvd _)
@@ -60,7 +60,6 @@ lemma coat_prod {f : ι → R} (h : ∀ i ∈ s, z ∈ box x (f i)) (m : ι → 
     rw [Finset.forall_mem_insert] at h
     exact (ih h.2).ins_pow _ h.1
 
-
 lemma box_mul (h : a ∈ box x y) (k : b ∈ box x z) : a*b ∈ box x (y*z) := by
   obtain ⟨u,v,rfl⟩ := mem_box.mp h
   obtain ⟨w,t,rfl⟩ := mem_box.mp k
@@ -75,7 +74,6 @@ lemma box_prod {f g : ι → R} (h : ∀ i ∈ s, f i ∈ box x (g i)) :
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
     rw [Finset.forall_mem_insert] at h
     exact box_mul h.1 (ih h.2)
-
 
 lemma box_eq {u v : R} (hu : IsUnit u) (hv : IsUnit v) (h : x ∣ y*u-z*v) :
     box x y = box x z := by

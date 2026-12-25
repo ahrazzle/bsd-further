@@ -83,11 +83,5 @@ class JoinLaws (T : Tower) (C : Sheet) [C.Linear KB] [C.Tensor] [C.Length] : Pro
     (P.tensor (S * U)).Ent (i ∪ j) P' (f * g ⊚ ((A.obj 0).id * (B.obj 0).swap S * U.id))
   initial : Seed T C → ∃ F : Frame T C, Initial (cloud {0}) F
 
-class JoinTheory : Prop where
-  build [UPTheory] (T : Tower) [T.Laws] (C : Sheet)
-    [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
-    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]
-    [Laws T C] : JoinLaws T C
-
 end Frame
 end OAI.NumberTheory.BSD.RADCOM.SF

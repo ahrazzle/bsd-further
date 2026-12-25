@@ -76,8 +76,17 @@ lemma LoadsMat.of_limited {P : zMat S} (h : zHt P ≼ 1) : LoadsMat P := by
 
 variable [HIdx S]
 
+lemma LoadsMat.zero : LoadsMat (0 : zMat S) := by
+  apply of_limited; rw [zHt_zero]; trop
+
 lemma LoadsMat.one : LoadsMat (1 : zMat S) := by
   apply of_limited; rw [zHt_one]; trop
+
+lemma LoadsMat.neg {P : zMat S} (hP : LoadsMat P) : LoadsMat (-P) := by
+  unfold LoadsMat; rw [zHt_neg]; exact hP
+
+lemma LoadsMat.add {P Q : zMat S} (hP : LoadsMat P) (hQ : LoadsMat Q) :
+    LoadsMat (P+Q) := by trop only [hP,hQ,zHt_add P Q,zHt_nonneg (P+Q)]
 
 lemma LoadsMat.mul {P Q : zMat S} (hP : LoadsMat P) (hQ : LoadsMat Q) :
     LoadsMat (P*Q) := by trop only [hP,hQ,zHt_mul P Q,zHt_nonneg (P*Q)]

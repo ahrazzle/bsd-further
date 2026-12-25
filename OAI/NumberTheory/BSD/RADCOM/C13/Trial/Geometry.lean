@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Raw
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Displace
@@ -96,7 +97,7 @@ lemma horizontal :
   rw [← r.hz_pkt r.Ap hk]
   exact hg.packet ((frames_valid r.p).row_unitRow hk) t x
 
-lemma law [LoomTheory] (τ) :
+public lemma law [LoomTheory] (τ) :
     r.aim.Law r.Ps (shape r.p r.w r.A) (offset r.p τ) := by
   let l := r.src r.w r.A
   have t : Tight r.Ps r.p r.w r.A l := r.src_tight r.wp r.Ap
@@ -130,11 +131,5 @@ lemma law [LoomTheory] (τ) :
     exact (cross le_rfl (t.z hk t' x)).trans (congrArg₂ (· * ·) vert (pk k hk t' x))
 
 end Route
-
-public theorem geometry [LoomTheory] [MarkerAPI] [PacketAPI] [DisplaceAPI] :
-    Geometry := by
-  constructor
-  intro _ r
-  exact r.law
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Trial

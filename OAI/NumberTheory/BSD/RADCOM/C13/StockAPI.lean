@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Stock
 
@@ -7,17 +8,14 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Stock
 open Translation
 
-variable {T : Tower} [T.Bridge]
-    {W D : Coh} [W.Coords] [D.Coords]
-    {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps]
-    [EvalTheory] {G : QGroup}
-    {i : W.Strong D} [i.Coords] {Q : Tests T W.N}
-    {R : Rotation (W.evalBase Ps) G} {K : ℝ}
-    {n : ℕ} {M : Mix T D n}
-    {j : Fin n} {o : Renew.Output W D Ps G T}
-    {d : ℕ} {v : PhaseV T W Ps G} {V : Vertical T D}
-    {Q' : Tests T D.N} {s : PhaseV T D Ps G}
-    (h : Stock i Q R K M j o (d := d) v V Q' s)
+variable
+  {T : Tower} [T.Bridge]
+  {W D : Coh} [W.Coords] [D.Coords]
+  {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps] [EvalTheory]
+  {G : QGroup} {i : W.Strong D} [i.Coords]
+  {Q : Tests T W.N} {R : Rotation (W.evalBase Ps) G} {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n}
+  {o : Renew.Output W D Ps G T} {d : ℕ} {v : PhaseV T W Ps G} {V : Vertical T D} {Q' : Tests T D.N}
+  {s : PhaseV T D Ps G} (h : Stock i Q R K M j o (d := d) v V Q' s)
 include h
 
 lemma gen_eq [RFTransport] (B r) :

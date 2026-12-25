@@ -11,22 +11,20 @@ namespace OAI.NumberTheory.BSD.RADCOM.Mix.Frame
 
 variable {a : ℕ} {b : Frame a} {Q R A B d : HMat ℕ}
 
-abbrev front (b : Frame a) : Frame a := ⟨b.mark,∅⟩
-abbrev rear (b : Frame a) : Frame a := ⟨∅,b.slots⟩
+abbrev front (b : Frame a) : Frame a := ⟨b.mark, ∅⟩
+abbrev rear (b : Frame a) : Frame a := ⟨∅, b.slots⟩
 
 lemma front_rear (b : Frame a) : b.front ⊔ b.rear = b := b.split
 lemma Valid.apart (h : b.Valid) : b.front.Apart b.rear := h.split
 
 /-- The width is the sum of its diagonal blocks. -/
-def Split (b : Frame a) (Q : HMat ℕ) : Prop :=
-  Q.onSet b.mark + Q.onSet b.aux = Q
+def Split (b : Frame a) (Q : HMat ℕ) : Prop := Q.onSet b.mark + Q.onSet b.aux = Q
 
 lemma Split.add (h : b.Split Q) (k : b.Split R) : b.Split (Q+R) := by
   rw [Split, HMat.onSet_add, HMat.onSet_add, add_add_add_comm, h, k]
 
 lemma Valid.split_front (h : b.Valid) (hA : A.On b.mark) : b.Split A := by
   rw [Split, hA.onSet_eq, hA.onSet_eq_zero h.disj, add_zero]
-
 
 lemma Valid.split_rear (h : b.Valid) (hB : B.On b.aux) : b.Split B := by
   rw [Split, hB.onSet_eq, hB.onSet_eq_zero h.disj.symm, zero_add]

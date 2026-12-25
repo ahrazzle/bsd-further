@@ -9,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
-open scoped ENNReal Topology
-open scoped Classical
 
 namespace Label
 open Sheet OAI.NumberTheory.HeckeWeil.AR
@@ -60,14 +58,6 @@ def push (Y : C.Ob) (f : C.Arr) : Label Y.End α :=
 def sub [C.Reg] (U : C.Cut) : Label (X.sub U).End α :=
   L.pull _ (X.incl U)
 
-/-- Induce modulo stable cut. -/
-def quot [C.Coker] (U : C.Cut) : Label (X.quot U).End α :=
-  L.push _ (X.proj U)
-
-/-- Induce on a cell with stable endpoints. -/
-def cell [C.Ab] (lo hi : C.Cut) : Label (X.cell lo hi).End α :=
-  (L.sub hi).quot ((X.incl hi).comap lo)
-
 /-- Cylinder on tensor product, appending a factor on the right.
 Use with multiplicative length. -/
 def tensorRight [C.Tensor] (Y : C.Ob) : Label (X * Y).End α :=
@@ -110,8 +100,6 @@ variable {L} {M : Label Y.End α} {N : Label Z.End α}
 
 lemma trans (h : L.Same M) (h' : M.Same N) : L.Same N :=
   ⟨h.obj.trans h'.obj, fun _ ↦ (h.proj_eq _).trans (h'.proj_eq _)⟩
-
-instance : Trans (Same (X := X) (Y := Y) (α := α)) (Same (Y := Z)) Same := ⟨trans⟩
 
 lemma eq {M : Label X.End α} (h : L.Same M) : L = M := ext_proj' h.proj_eq
 

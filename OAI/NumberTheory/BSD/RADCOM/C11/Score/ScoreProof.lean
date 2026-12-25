@@ -1,16 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
-import OAI.NumberTheory.BSD.RADCOM.C11.Score.Gluing
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Gluing
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 
 /-!
-# Charges, central shifts, and score API
+# Charges and central shifts of scores
 -/
 
 noncomputable section
-open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter Topology
+open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter
+  Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Label.Scored
 
@@ -85,7 +87,7 @@ private lemma plus_sum {ι : Type} {d : ι → Deg C.Cut ℝ} {f : ι → α →
     simpa only [Finset.sum_insert hi, ← add_assoc, add_right_comm _ (d i),
       add_right_comm _ (f i _)] using k
 
-private lemma charges' (h : L.Scored D s) (hd : D.Law)
+public lemma charges (h : L.Scored D s) (hd : D.Law)
     {ι : Type} [Fintype ι] {E : ι → Set α} {w : ι → ℝ}
     (he : ∀ i, MeasurableSet (E i)) (hw : ∀ i, 0 ≤ w i) (z : ℝ) :
     L.Scored
@@ -160,7 +162,7 @@ private lemma center_scored {f : α → β} (hf : Measurable f) {g} (hg : Measur
     rw [L.law_map hf, integral_map hf.aemeasurable (by fun_prop)] at p
     exact p
 
-private lemma shifted' (h : L.Scored D s) (hd : D.Law)
+public lemma shifted (h : L.Scored D s) (hd : D.Law)
     {f : α → β} {D' g} (hf : Measurable f) (k : (L.map f).Shifted D D' g) :
     L.Scored D' (fun x => s x + g (f x)) := by
   refine (h.add' (center_scored hf k.measurable k.integrable) hd (center_law k.integrable)).same'
@@ -168,30 +170,18 @@ private lemma shifted' (h : L.Scored D s) (hd : D.Law)
   rw [← k.iff]
   exact ⟨And.left, fun hu => ⟨hu, k.stable hu⟩⟩
 
-public theorem apiService : API where
-  full h := h.full'
-  deg_full h := h.deg_full'
-  bdd h := h.bdd'
-  le h := h.le'
-  H h := h.H'
-  put h := h.put'
-  slope h := h.slope'
-  opt_lt h := h.opt_lt'
-  opt_le h := h.opt_le'
-  lo h := h.lo'
-  hi h := h.hi'
-  least h := h.least'
-  greatest h := h.greatest'
-  event_bound h := h.event_bound'
-  congr h := h.congr'
-  same h := h.same'
-  sameLabel h := h.sameLabel'
-  uniq h := h.uniq'
-  map h := h.map'
-  add h := h.add'
-  mul h := h.mul'
-  shift h := h.shift'
-  charges h := h.charges'
-  shifted h hd _ _ _ _ _ _ hf k := h.shifted' hd hf k
+public section
+alias full := full'
+alias deg_full := deg_full'
+alias H := H'
+alias slope := slope'
+alias lo := lo'
+alias hi := hi'
+alias event_bound := event_bound'
+alias congr := congr'
+alias map := map'
+alias add := add'
+alias mul := mul'
+end
 
 end OAI.NumberTheory.BSD.RADCOM.Label.Scored

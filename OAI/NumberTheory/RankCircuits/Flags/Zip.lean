@@ -12,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 variable {κ₁ : HX.Sig G} {D : HX G κ₁} {κ₂ : HX.Sig G} {E : HX G κ₂} {V : C.Obj} {W : D.Obj} {U : E.Obj} {s : Grain G} {a b : ℝˢ}
@@ -98,7 +97,6 @@ theorem On.inf (hx : X.On s) (hy : Y.On s) : (X ⊓ Y).On s := hx.zip hy
 theorem Within.inf (hx : X.Within a b) (hy : Y.Within a b) :
     (X ⊓ Y).Within a b := hx.zip hy
 
-
 @[simp] theorem cut_sup (X Y : V.Flag) (t) : (X ⊔ Y).cut t = X.cut t ⊔ Y.cut t := rfl
 
 @[legal] theorem legal_sup : Legal (fun (V : C.Obj) (X Y : V.Flag) => X ⊔ Y) := by legal
@@ -107,11 +105,6 @@ theorem On.sup (hx : X.On s) (hy : Y.On s) : (X ⊔ Y).On s := hx.zip hy
 
 theorem Within.sup (hx : X.Within a b) (hy : Y.Within a b) :
     (X ⊔ Y).Within a b := hx.zip hy
-
-instance : IsModularLattice V.Flag where
-  sup_inf_le_assoc_of_le := by
-    intro X Y Z h t
-    exact IsModularLattice.sup_inf_le_assoc_of_le _ (h t)
 
 end Obj.Flag
 
@@ -132,9 +125,6 @@ instance : AllLegal (CutMap V W) := ⟨fun f => f.legal⟩
   legal_intro I V' hV W' hW f hf
   exact hf
 
-@[ext] theorem ext {f g : CutMap V W} (e : ∀ x, f x = g x) : f = g := by
-  cases f; cases g; congr; exact funext e
-
 variable (f : CutMap V W)
 
 def map (X : V.Flag) : W.Flag :=
@@ -151,21 +141,10 @@ theorem map_mono : Monotone f.map := fun _ _ h t => f.mono (h t)
 
 @[simp] theorem map_zero : f.map 0 = 0 := f.map_const _ _
 
-def id (V : C.Obj) : CutMap V V :=
-  ⟨fun x => x,monotone_id,rfl,rfl,by legal⟩
-
-@[simp] theorem id_apply (x : V.Sub) : id V x = x := rfl
-@[simp] theorem id_map (X : V.Flag) : (id V).map X = X := rfl
-
 def comp (g : CutMap W U) (f : CutMap V W) : CutMap V U :=
   ⟨fun x => g (f x), g.mono.comp f.mono, by simp, by simp, by legal⟩
 
-@[legal] theorem legal_id : Legal (@id G κ C) := by unfold id; legal
 @[legal] theorem legal_comp : Legal (@comp G κ C κ₁ D κ₂ E) := by unfold comp; legal
-
-variable (g : CutMap W U)
-@[simp] theorem comp_apply (x : V.Sub) : (g.comp f) x = g (f x) := rfl
-@[simp] theorem comp_map (X : V.Flag) : (g.comp f).map X = g.map (f.map X) := rfl
 
 end CutMap
 namespace Obj.Flag

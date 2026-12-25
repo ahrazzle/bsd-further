@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Game
@@ -55,8 +56,7 @@ lemma avoid (x : Γ) : ∃ y : Γ, (2 : ℕ) • y ≠ 0 ∧ ((2 : ℕ) • x �
   obtain ⟨y, rfl⟩ := Γ.nsmul_surjective (n := 2) (by decide) z
   exact ⟨y, hz, fun e => (h e).elim⟩
 
-def pt (x : Γ) : Curve.aux.Proj KB :=
-  torpt (avoid x).choose
+def pt (x : Γ) : Curve.aux.Proj KB := torpt (avoid x).choose
 
 lemma pt_eq {x : Γ} (hx : (2 : ℕ) • x ≠ 0) :
     pt x = torpt x :=
@@ -90,8 +90,8 @@ def cross (x y : Γ) : Cross KB where
   b := (pt x - pt y).kum.pair
   w := (denom x y)⁻¹ * ((pt x).sqFactor (pt y) : KB)
   det := by
-    rw [mul_assoc, mul_sub ((pt x).sqFactor (pt y) : KB),
-      ← Proj.col_pair, ← Proj.col_pair, skew, inv_mul_cancel₀ (denom_ne x y)]
+    rw [mul_assoc, mul_sub ((pt x).sqFactor (pt y) : KB), ← Proj.col_pair, ← Proj.col_pair, skew,
+      inv_mul_cancel₀ (denom_ne x y)]
 
 lemma entry (x y : Γ) (i j) :
     (cross x y).entry i j =
@@ -131,7 +131,8 @@ end Kummer
 public section
 
 /-- Global orientation sign. -/
-@[expose] def direction (o : Bool) : ℤ := cond o (-1) 1
+@[expose]
+def direction (o : Bool) : ℤ := cond o (-1) 1
 
 /-- Pointwise frame, plus if false, minus if true. -/
 def thetaFrame (o : Bool) (x y : Γ) : BitFrame KB :=
@@ -170,8 +171,9 @@ variable {C : Sheet} {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Algeb
 variable (P : Probe V I Λ (I × Bool → Γ) KB) (π : Λ → Equiv.Perm I)
 
 /-- Beam of pencils at matched pairs. -/
-@[expose] def theta (o : Bool) : Beam P π where
-  f i w := thetaFrame o (w.2 (i,false)) (w.2 (π w.1 i,true))
+@[expose]
+def theta (o : Bool) : Beam P π where
+  f i w := thetaFrame o (w.2 (i, false)) (w.2 (π w.1 i, true))
 
 lemma theta_lowCost : (P.theta π false).LowCost thetaCost :=
   (exists_cost _ thetaFrame_sep).choose_spec _

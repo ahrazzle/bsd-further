@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Across
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
@@ -16,9 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 /-- Families of radial isomorphisms. -/
@@ -31,7 +28,6 @@ namespace Projected
 
 variable {f : ∀ s, (z.main.X s).Aut}
 
-omit [PlaceAPI] in
 theorem act (p : Projected z f) {A} (h : Silhouette z A) :
     Silhouette z (fun s => f s • A s) :=
   h.move p.legal (fun hs ht e => p.across hs ht e)

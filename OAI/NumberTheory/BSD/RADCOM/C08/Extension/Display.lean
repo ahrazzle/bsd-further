@@ -23,8 +23,7 @@ namespace Displays
 variable (h : Displays s Φ c A B)
 include h
 
-theorem boost : Boost Φ c A B :=
-  ⟨h.toShows.bare, _, h⟩
+theorem boost : Boost Φ c A B := ⟨h.toShows.bare, _, h⟩
 
 theorem coded (z) : ∀ᶠ i in U, Coded Φ (s.slice z i) := by
   filter_upwards [h.sat z, h.host z, h.lo.code z, h.hi.code z] with i sat e lo hi
@@ -38,17 +37,16 @@ theorem host_eq (z) : ∀ᶠ i in U, (s.slice z i).host = (s.clear i).host := by
   filter_upwards [h.host z, h.clear_host] with i e e'
   exact e.trans e'.symm
 
-theorem aligned (z) :
-    Endpt.Align (s.link z).g (s.interval z) s.shadow.g s.pale :=
-  h.align z
+theorem aligned (z) : Endpt.Align (s.link z).g (s.interval z) s.shadow.g s.pale := h.align z
 
-theorem src_one : ∀ᶠ i in U,
-    (s.link 1).src i = (W.place none).shift (c i) (s.slice 1 i).obj := by
+theorem src_one
+    : ∀ᶠ i in U,
+      (s.link 1).src i = (W.place none).shift (c i) (s.slice 1 i).obj := by
   filter_upwards [h.src 1] with i e
   simpa only [Strong.id_c_ob, Slide.terms, rotated, ZSeq.one_apply, Z.R_one, one_mul] using e
 
-theorem lineInput {t : ℝ} (hs : D.Semi (B 1) t) (hr : D.r (B 1) = 1) :
-    LineInput Φ c (s.slice 1) s.clear s.shadow.b t where
+theorem lineInput {t : ℝ} (hs : D.Semi (B 1) t) (hr : D.r (B 1) = 1)
+    : LineInput Φ c (s.slice 1) s.clear s.shadow.b t where
   code := h.coded 1
   plain := h.plain
   host := h.host_eq 1
@@ -79,11 +77,10 @@ theorem bundle : D.Bundle X :=
   let ⟨_, _, x, w⟩ := h
   w.target ▸ x.bundle_tgt
 
-theorem eta (hp : p.Valid Φ c S ρ P) :
-    D.η.ob X = D.η.ob S * A.base := by
-  obtain ⟨s,t,x,w⟩ := h
-  rw [← w.target, x.eta_tgt, w.thread.align.eq, Sheet.Map.UPLink.tgt_mul,
-    ← hp.eta_tgt, ← w.shadow_same.base]
+theorem eta (hp : p.Valid Φ c S ρ P) : D.η.ob X = D.η.ob S * A.base := by
+  obtain ⟨s, t, x, w⟩ := h
+  rw [← w.target, x.eta_tgt, w.thread.align.eq, Sheet.Map.UPLink.tgt_mul, ← hp.eta_tgt,
+    ← w.shadow_same.base]
   exact congrArg (_ * ·) s.shadow.b.eta_tgt.symm
 
 end Lifts

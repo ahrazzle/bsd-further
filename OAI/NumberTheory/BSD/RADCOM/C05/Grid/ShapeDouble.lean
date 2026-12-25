@@ -90,7 +90,7 @@ theorem disjoint (h : F.Double w G) (du : Disjoint F H) (hf : s.IsFace (F ∪ H)
 theorem doubles (h : F.Double w G) : F.Doubles G :=
   Relation.ReflTransGen.single ⟨w, h⟩
 
-theorem cap [HMat.RegionTheory] (h : F.Double w G) (hf : s.IsFace F) (A) :
+theorem cap (h : F.Double w G) (hf : s.IsFace F) (A) :
     s.cap G A = 2 * s.cap F A := by
   have ht := hf.pos h.mem
   have hv := (hf.step h.mem).ray.rowLE
@@ -194,7 +194,7 @@ theorem IsFace.doubles_scale (h : s.IsFace F) (i : ℕ) : F.Doubles (F.scale (2^
     rw [pow_succ', Face.scale_mul]
     exact ih.trans ((ih.face h).doubles_scale_two)
 
-theorem IsFace.cap_scale [HMat.RegionTheory] (h : s.IsFace (F ∪ G))
+theorem IsFace.cap_scale (h : s.IsFace (F ∪ G))
     (d : Disjoint F G) (i : ℕ) (A) :
     s.cap (F.scale (2^i) ∪ G) A = ((2:ℝ)^i)^F.card * s.cap (F ∪ G) A := by
   have hf := h.subset Finset.subset_union_left

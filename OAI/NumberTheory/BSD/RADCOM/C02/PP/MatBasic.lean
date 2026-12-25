@@ -57,8 +57,6 @@ def pre (g : Mat A B) : Mat B C →ₗ[ℚ] Mat A C where
 
 @[simp] lemma post_apply (f : Mat B C) (g : Mat A B) : f.post g = f ⋄ g := rfl
 
-@[simp] lemma pre_apply (f : Mat B C) (g : Mat A B) : g.pre f = f ⋄ g := rfl
-
 @[simp] lemma neg_comp (f : Mat B C) (g : Mat A B) :
     (-f) ⋄ g = -(f ⋄ g) := map_neg (pre g) f
 

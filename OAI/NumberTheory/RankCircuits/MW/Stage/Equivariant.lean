@@ -12,11 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Stage
 open NSA Growth HX HX.Obj Square
 open scoped Square.CastFees Bounds
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {z : Station} (S : Stage z)
 
 variable {S} {g : Scale} {i : S.V.Aut}

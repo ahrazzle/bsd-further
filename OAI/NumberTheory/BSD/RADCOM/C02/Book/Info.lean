@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Tag
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Rare
@@ -14,8 +15,7 @@ section
 
 variable {A B : Type} [Fintype A] [Nonempty A]
 
-def factor (f : A → B) (h t : ℝ) (a : A) :=
-  exp (t * (-log (mass f (f a)) - h))
+def factor (f : A → B) (h t : ℝ) (a : A) := exp (t * (- log (mass f (f a)) - h))
 
 lemma moment (f : A → B) {h : ℝ} (hh : info f < h) :
     ∃ t : ℝ, 0 < t ∧ (𝔼 a, factor f h t a) < 1 := by
@@ -37,8 +37,7 @@ lemma moment (f : A → B) {h : ℝ} (hh : info f < h) :
 
 variable {ι : Type} [Fintype ι]
 
-def Good (f : A → B) (h : ℝ) (b : ι → B) : Prop :=
-  1 ≤ exp (Fintype.card ι * h) * ∏ i, mass f (b i)
+def Good (f : A → B) (h : ℝ) (b : ι → B) : Prop := 1 ≤ exp (Fintype.card ι * h) * ∏ i, mass f (b i)
 
 lemma good_card [Fintype B] (f : A → B) (h : ℝ) :
     (Nat.card {b : ι → B // Good f h b} : ℝ) ≤ exp (Fintype.card ι * h) := by
@@ -78,12 +77,11 @@ lemma bad_prob (f : A → B) (h : ℝ) {t : ℝ} (ht : 0 < t) :
         ← Fintype.prod_sum (fun (_ : ι) a => factor f h t a)]
       simp
 
-def Bad (f : A → B) (h : ℝ) (a : ι → A) : Prop :=
-  ¬Good f h (fun i => f (a i))
+def Bad (f : A → B) (h : ℝ) (a : ι → A) : Prop := ¬ Good f h (fun i => f (a i))
 
 def Thin (f : A → B) (h : ℝ) (L m : ℕ) : Prop :=
-  Nat.card {a : Fin L × Fin m → A // Bad f h a} * Nat.card (Fin m → B) ^ 2 ≤
-    Nat.card (Fin L × Fin m → A)
+  Nat.card {a : Fin L × Fin m → A // Bad f h a} * Nat.card (Fin m → B) ^ 2
+    ≤ Nat.card (Fin L × Fin m → A)
 
 lemma thin (f : A → B) {h : ℝ} (hh : info f < h) :
     ∃ L, 0 < L ∧ ∀ m, Thin f h L m := by
@@ -135,8 +133,7 @@ lemma mainBound (ι : Type) [Fintype ι] (f : A () → B ()) {h : ℝ} (hh : 0 <
 
 variable {L m : ℕ}
 
-def tail (f : A () → B ()) (h : ℝ) (k : Fin L)
-    (a : Fin L × Fin m → A ()) : Fin L × Fin m → B () :=
+def tail (f : A () → B ()) (h : ℝ) (k : Fin L) (a : Fin L × Fin m → A ()) : Fin L × Fin m → B () :=
   if Bad f h a then fun i => if i.1 = k then f (a i) else 0 else 0
 
 lemma tailBound (f : A () → B ()) {h : ℝ} (th : Thin f h L m) (k : Fin L) :

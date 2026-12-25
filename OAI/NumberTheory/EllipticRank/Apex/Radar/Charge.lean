@@ -1,17 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Hoist.Bool
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Spray
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Book
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open OAI.NumberTheory.RankCircuits Spectrum Wind Set Filter
-open scoped RealInnerProductSpace
 
 variable {ι : Type} [Fintype ι] {A : Problem ι}
 variable {S : Scene} {a : Chart S ι} {B : Beacon A a} {g : B.Good} {C : B.Coast}
@@ -26,21 +25,21 @@ namespace Cabin
 open Sheet
 
 variable [NumberField K] [Finite α] [Nonempty α] {P : Cabin C α} {d : ℝ}
-variable {H : Config.Costs S K} {v : FinEmb K two} {R : Arena H v}
+variable {H : XCfg.Costs S K} {v : FinEmb K two} {R : XArena H v}
 variable {M : Model.{1} S (Cp two)} {x : M.Symbol α}
-variable {c : Config S K α} {ts : Multiset (ATest S (Cp two) α)}
+variable {c : XCfg S K α} {ts : Multiset (ATest S (Cp two) α)}
 
 local notation "F" => frame a
 local notation "e" => M.act.e (frame a)
 local notation "L" => Real.log 2
 
-lemma drop_tests (R : Arena H v) (ok : Valid c ts) {us} (ok' : Valid c (ts+us)) :
+lemma drop_tests (R : XArena H v) (ok : XValid c ts) {us} (ok' : XValid c (ts+us)) :
     R.cost c ts ≤ R.cost c (ts+us) := by
   simpa using R.mono ok (d := 0) (us := us) (by simpa)
 
 omit [NumberField K] [Finite α] [Nonempty α] in
-lemma valid_add {z : ATest S (Cp two) α} (ok : Valid c ts) (tz : z.Held c) :
-    Valid c (ts + {z}) := by
+lemma valid_add {z : ATest S (Cp two) α} (ok : XValid c ts) (tz : z.XHeld c) :
+    XValid c (ts + {z}) := by
   refine ⟨ok.config,?_⟩
   simpa [or_imp,forall_and] using And.intro ok.held tz
 
@@ -61,17 +60,20 @@ lemma room : B.depth i * (g.band i).b ≤ L := by
 variable (R)
 
 /-- Upgrade test, given base test already present. -/
-lemma cost_tilt (ok : Valid c ts) (h : P.Shield d c)
+lemma cost_tilt (ok : XValid c ts) (h : P.Shield d c)
     (mem : full (g.desk hd) P.pin i ∈ ts) :
     R.cost c (ts + {P.tilt g hd i}) ≤ R.cost c ts + fee g d i := by
   refine R.add_test ok (t := P.tilt g hd i) (h.pin i) (-(2*beat)) (B.depth i) ?_ ?_
   · intro t ht
     rw [add_comm, ← sub_eq_add_neg, sub_nonneg, ← g.depth_start i]
     exact mul_le_mul_of_nonneg_left ht.1.1.le (g.depth_pos i).le
-  · simpa [tilt,full,Good.desk] using R.test ok mem
+  · change Meets (R.N c ts 0) (.leaf (P.pin i)) F (g.area d i)
+      (fun t => (0 - -(2*beat)) + (B.depth i - B.depth i)*t)
+    simpa [full,Good.desk] using (R.theory ok).test mem
 
+omit [Nonempty α] in
 /-- Gives valuation target on whole band by halo confinement. -/
-lemma invoiced (ok : Valid c ts) (h : P.Shield d c) (mem : P.tilt g hd i ∈ ts) :
+lemma invoiced (ok : XValid c ts) (h : P.Shield d c) (mem : P.tilt g hd i ∈ ts) :
     Meets (R.N c ts 0) (.leaf (P.pin i)) F ((F).slab (g.band i)) (B.depth i * ·) := by
   obtain ⟨M,x,acc⟩ := receiver R ok
   intro U sub u b low
@@ -85,7 +87,7 @@ lemma invoiced (ok : Valid c ts) (h : P.Shield d c) (mem : P.tilt g hd i ∈ ts)
   have k := ((h.focal hd acc ok i).weaken mono).project u
   rw [map_sub,M.act.inter F u (halo_cell _ hd)] at k
   exact k.redo ((acc.cut (w := .leaf (P.pin i)) (h.pin i)
-    (u.inter (halo_cell _ hd))).mp (R.test ok mem _ (fun _ h => ⟨sub h.1,h.2⟩)
+    (u.inter (halo_cell _ hd))).mp ((R.theory ok).test mem _ (fun _ h => ⟨sub h.1,h.2⟩)
     _ b (fun t ht => (low t ht.1).trans (le_of_eq (zero_add _).symm))))
 
 def bool (z : ZMod 2) := decide (z.val = 1)
@@ -96,15 +98,15 @@ lemma val_bool (z : ZMod 2) : (if bool z then (1:Cp two) else 0) = val z := by
 
 variable {ε : ℝ}
 
-def bill (P : Cabin C α) : Config S K α :=
-  Config.record (S.core (B.depth i)) (P.wire i)
+def bill (P : Cabin C α) : XCfg S K α :=
+  XCfg.record (S.core (B.depth i)) (P.wire i)
 
 /-- Buy input tap by paying upgrade fee plus error, via Hoist. -/
 lemma pays [WAPI] (he : 0 < ε) :
     ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {P : Cabin C α}
-      {c : Config S K α} {ts}, Valid c ts → P.Shield d c →
+      {c : XCfg S K α} {ts}, XValid c ts → P.Shield d c →
       c.Holds (S.core (-t)) (P.wire i) →
-      full (g.desk hd) P.pin i ∈ ts → Valid (c + P.bill i) ts →
+      full (g.desk hd) P.pin i ∈ ts → XValid (c + P.bill i) ts →
       R.cost (c + P.bill i) ts ≤ R.cost c ts + (fee g d i + ε) := by
   obtain ⟨t,ht,copy⟩ := Hoist.copy F (g.band i) (by norm_num [two,Good.band])
     (g.depth_pos i) (by simpa [two] using room g i) R he
@@ -115,7 +117,7 @@ lemma pays [WAPI] (he : 0 < ε) :
   rw [← add_assoc]
   refine le_trans ?_ (add_le_add_left (cost_tilt g R hd i ok h mem) ε)
   have ok2 := valid_add (z := z) ok (h.pin i)
-  rw [bill,Config.record_congr (bool ∘ P.wire i) (fun _ _ => bool_inj.eq_iff.symm)]
+  rw [bill,XCfg.record_congr (bool ∘ P.wire i) (fun _ _ => bool_inj.eq_iff.symm)]
   apply copy ok2 ((h.held (.inl i)).comp bool) (wall.comp bool)
   convert invoiced g R hd i ok2 h
     (Multiset.mem_add.mpr (.inr (Multiset.mem_singleton_self z))) using 2

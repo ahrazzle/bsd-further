@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Rates
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo.Zoom
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -79,7 +79,7 @@ theorem track_round (b : |t| ≤ 2*horizon) :
     (v.knot (shape rounds) t).d (v.spark t) ≤ ρ (U^909) := by
   have n : 0 < rounds := by xrtrop +cash [stride_rounds]
   have a : Here t := by unfold Here; trop
-  obtain ⟨i,k,s⟩ := step_exists
+  obtain ⟨i,k,s⟩ := Legal.nat_step
     (F:=fun i => - (v.knot (shape i) t).d (v.spark t))
     (by legal) n (by rtrop)
   rw [shape_zero,Pt.d_comm (v.knot seed t) (v.spark t)] at s

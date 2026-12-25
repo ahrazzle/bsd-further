@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Clarina.Oval
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Clarina.Wind
@@ -10,8 +11,7 @@ open MeasureTheory Filter Topology XL.Auto GL2
 open scoped Real ComplexConjugate ComplexOrder
 namespace Theta.Clarina
 
-def tone (g : GL2 ℂ) (v : ℂ × ℂ) : ℂ :=
-  e (Z g * v.1 * v.2) * G (size v / R g) / R g
+def tone (g : GL2 ℂ) (v : ℂ × ℂ) : ℂ := e (Z g * v.1 * v.2) * G (size v / R g) / R g
 
 @[fun_prop] lemma continuous_tone {X : Type} [TopologicalSpace X]
     {g : X → GL2 ℂ} {v : X → ℂ × ℂ} (hg : Continuous g) (hv : Continuous v) :

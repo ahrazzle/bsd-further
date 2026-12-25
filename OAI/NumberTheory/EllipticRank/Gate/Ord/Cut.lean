@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Grade
 
@@ -5,7 +6,7 @@ public import OAI.NumberTheory.EllipticRank.Gate.Ord.Grade
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open OAI.NumberTheory.RankCircuits Config DeskTheory DeskTheory.Proof
+open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof
 open Flow (Packet Deck)
 
 variable {D A B : Type} [AddCommGroup D] [AddCommGroup A] [AddCommGroup B]
@@ -53,8 +54,8 @@ lemma deck_divide {F : Flow} [F.Laws] (x k : Deck F D) (f : D →+ A) (g : D →
   unfold z
   ac_rfl
 
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Config.Costs S K}
-variable {k : Kit C} {x : Packet k.flow D} {f : D →+ A} {g : D →+ B} {ε : ℝ}
+variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : XCfg.Costs S K}
+variable {k : XKit C} {x : Packet k.flow D} {f : D →+ A} {g : D →+ B} {ε : ℝ}
 
 variable {A' B' : Type} [AddCommGroup A'] [AddCommGroup B']
 

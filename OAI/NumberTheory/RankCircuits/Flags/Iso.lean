@@ -60,8 +60,6 @@ theorem pair : (f X).pair (f Y) = X.pair Y := by
 
 theorem tr : (f X).tr = X.tr := by simpa [h.const] using h.pair X (V.const 1)
 
-theorem mass : W.mass = V.mass := by simpa [h.const] using h.tr (V.const 1)
-
 theorem smul (a : g.R) : f (a • X) = a • f X := by
   have z := (f (a • X)).d_sq (a • f X)
   rw [h.norm,Pt.norm_smul,Pt.norm_smul,h.norm,Pt.pair_smul,h.pair,Pt.smul_pair,Pt.pair_self] at z
@@ -169,8 +167,6 @@ instance : Law (V.Iso W) (space A B) where
 instance : AllLegal (V.Iso W) :=
   ⟨fun i I => ⟨⟨i.legal_to I,i.legal_inv I⟩,fun J _ _ => i.rich_to J,fun J _ _ => i.rich_inv J⟩⟩
 
-set_option synthInstance.maxSize 1024
-
 /-- Constructor to prove legality with `legal_intro`, `apply Iso.plot`,
 `dsimp only` through the two maps of the Iso, then often `rich`. -/
 theorem plot {I : Probe} {v : I → A.Obj} {w : I → B.Obj} {t : ∀ i, (v i).Iso (w i)}
@@ -187,17 +183,15 @@ variable {I : NSA.Obj.{3}} {v : I → A.Obj} {w : I → B.Obj} {t : ∀ i, (v i)
 
 @[rich] theorem rich_toFun (hv : Petit v) (hw : Petit w) (ht : Petit t)
     {x : ∀ i, (v i).Pt} (hx : Richly x) : Richly (fun i => t i (x i)) := by
-  revert x hx
-  small_hoist v w t with P r u
-  intro x
-  exact (show Plot (fun p => t (r p)) by rich).2.1 I u (by is_internal) x
+  obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ :=
+    hv.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) hw ht
+  exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx
 
 @[rich] theorem rich_invFun (hv : Petit v) (hw : Petit w) (ht : Petit t)
     {y : ∀ i, (w i).Pt} (hy : Richly y) : Richly (fun i => (t i).invFun (y i)) := by
-  revert y hy
-  small_hoist v w t with P r u
-  intro x
-  exact (show Plot (fun p => t (r p)) by rich).2.2 I u (by is_internal) x
+  obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ :=
+    hv.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) hw ht
+  exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy
 
 end
 
@@ -230,24 +224,13 @@ def trans (i : V.Iso W) (j : W.Iso U) : V.Iso U :=
     fun z => (congrArg j.toFun (i.right_inv _)).trans (j.right_inv z),
     i.embeds.then_embeds j.embeds,by legal,by legal,by rich,by rich⟩
 
-@[legal] theorem legal_refl : Legal (@refl _ A) := by
-  legal_intro I v hv
-  apply plot <;> dsimp only [refl] <;> rich
-
 @[legal] theorem legal_symm : Legal (fun (v : A.Obj) (w : B.Obj) (i : v.Iso w) => i.symm) := by
   legal_intro I v hv w hw i hi
   apply plot <;> dsimp only [symm] <;> rich
 
-@[legal] theorem legal_trans : Legal (fun (v : A.Obj) (w : B.Obj) (u : C.Obj)
-    (i : v.Iso w) (j : w.Iso u) => i.trans j) := by
-  legal_intro I v hv w hw z hz i hi j hj
-  apply plot <;> dsimp only [trans] <;> rich
-
 variable (i : V.Iso W) (X Y : V.Pt)
 
 @[simp] theorem refl_apply : refl V X = X := rfl
-
-@[simp] theorem trans_apply (j : W.Iso U) : i.trans j X = j (i X) := rfl
 
 @[simp] theorem symm_symm : i.symm.symm = i := rfl
 
@@ -259,9 +242,6 @@ theorem bijective : Function.Bijective i :=
   ⟨i.embeds.injective,fun y => ⟨_,i.right_inv y⟩⟩
 
 @[simp] theorem inj : i X = i Y ↔ X = Y := i.bijective.1.eq_iff
-
-include i in
-theorem mass : W.mass = V.mass := i.embeds.mass
 
 theorem map_add : i (X + Y) = i X + i Y := i.embeds.add ..
 theorem map_shift (a : g.R) : i (X.shift a) = (i X).shift a := i.embeds.shift ..
@@ -302,21 +282,8 @@ theorem inv_eq (j : V.Aut) : j⁻¹ = j.symm := rfl
 @[simp] theorem apply_inv_apply (j : V.Aut) : j (j⁻¹ X) = X := j.apply_symm _
 @[simp] theorem smul_eq (j : V.Aut) : j • X = j X := rfl
 
-@[legal] theorem legal_one : Legal (fun v : A.Obj => (1 : v.Aut)) := legal_refl
-
-@[legal] theorem legal_mul : Legal (fun (v : A.Obj) (j k : v.Aut) => j * k) := by
-  change Legal (fun (v : A.Obj) (j k : v.Aut) => k.trans j)
-  legal
-
 @[legal] theorem legal_inverse : Legal (fun (v : A.Obj) (j : v.Aut) => j⁻¹) := by
   simp only [inv_eq]; legal
-
-@[legal] theorem legal_smul : Legal (fun (v : A.Obj) (j : v.Aut) (x : v.Pt) => j • x) := by
-  simp only [smul_eq]; legal
-
-@[rich] theorem rich_smul {I : NSA.Obj.{3}} {v : I → A.Obj} {j : ∀ i, (v i).Aut}
-    {x : ∀ i, (v i).Pt} (hv : Petit v) (hj : Petit j) (hx : Richly x) :
-    Richly (fun i => j i • x i) := rich_toFun hv hv hj hx
 
 end Iso
 end Obj

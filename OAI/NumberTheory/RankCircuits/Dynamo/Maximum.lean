@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Weights
 public import OAI.NumberTheory.RankCircuits.Flags.Covered
@@ -30,25 +31,19 @@ theorem absorb [Testable I]
         w.E (fun p => b (u p)) + 1 ≤ b i ∧
         f i ≤ w.E (fun p => f (u p)) + ε)) (e : 0 ≤ ε) (i : I) :
     f i ≤ b i * ε := by
-  have p j := (step j).1
-  let ratio j := (f j - b j * ε) / (b j + 1)
-  have : Legal ratio := by
-    unfold ratio
-    simp only [div_eq_mul_inv]
-    exact (show Legal (fun j => (f j - b j * ε) * Scale.invNZ (b j + 1) (by cash [p j]))
-      from by legal)
-  obtain ⟨j,h⟩ := residue_max ratio this ⟨i⟩
-  let k := ratio j
-  change ∀ a, (f a - b a * ε) / (b a + 1) ≤ k at h
-  have ub a : f a ≤ b a * ε + k * (b a + 1) := by cash -zeta [h a, p a]
   by_contra! bad
-  have : 0 < k := by cash -zeta [ub i, p i]
-  have eq : f j = b j * ε + k * (b j + 1) := by cash only [p j]
-  rcases (step j).2 with small|⟨w,u,drift,s⟩
-  · cash -zeta [p j]
-  have : w.E (fun p => f (u p)) ≤ w.E (fun p => b (u p)) * ε +
-      k * (w.E (fun p => b (u p)) + 1) := by
-    focus_sum; intro p; exact ub _
-  cash -zeta
+  -- Keep the excess positive at i. Each averaging step now costs at least δ in excess.
+  obtain ⟨δ, pos, small⟩ := exists_pos_mul_lt (sub_pos.mpr bad) (b i)
+  obtain ⟨j, hmax⟩ := residue_max (fun a => f a - b a * (ε + δ)) (by legal) ⟨i⟩
+  have above : 0 < f j - b j * (ε + δ) := by
+    apply lt_of_lt_of_le _ (hmax i)
+    cash only [small]
+  rcases step j with ⟨nonneg, base | ⟨w, u, drift, s⟩⟩
+  · cash only [above, nonneg, base, pos]
+  have avg_le : w.E (fun p => f (u p)) - w.E (fun p => b (u p)) * (ε + δ) ≤
+      f j - b j * (ε + δ) := by
+    focus_sum
+    exact fun p => hmax (u p)
+  cash only [avg_le, drift, s, e, pos]
 
 end OAI.NumberTheory.RankCircuits.Dynamo

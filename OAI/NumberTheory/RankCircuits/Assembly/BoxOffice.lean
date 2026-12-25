@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,9 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 namespace Layout
@@ -50,8 +49,6 @@ lemma dot_bill (K : ℝ) (fee : 1000 * overhead z ≤ K) (j : L.d.Reg) :
       (L.d.pulse j * (K * L.blemish)) := by
   rw [Board.j,blemish,Finset.mul_sum,Finset.mul_sum,Finset.mul_sum]
   exact Capped.sum _ fun i _ => dot_cap z L p K fee j i
-
-omit [PlaceAPI]
 
 
 

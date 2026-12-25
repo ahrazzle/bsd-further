@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.UFrame
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
@@ -161,16 +162,6 @@ instance [Free U] [∀ i, CompleteCat (W i)] : CompleteCat (web U W) where
   comparison A := inferInstanceAs (Space (Pt W A))
   complete A := inferInstanceAs (CompleteSpace (Pt W A))
 
-instance [Free U] [∀ i, Curved (W i)] : Curved (web U W) where
-  ambient A := by
-    choose X c f h using fun i => Curved.ambient (W := W i) (A i)
-    let o := fun i => f i 0
-    refine ⟨UL U o, inferInstance, UL.map o f, Isometry.of_dist_eq ?_⟩
-    have hf (a : Pt W A) : Lim (fun i => f i (a.rep i)) (UL.map o f a) :=
-      a.lim_rep.map_one f (Near.refl _) (Eventually.of_forall fun i _ _ => ((h i).dist_eq ..).le)
-    intro a b
-    exact unique_real ((hf a).dist (hf b)) (a.lim_rep.dist b.lim_rep) fun i => (h i).dist_eq ..
-
 variable [∀ i, Lat (W i)]
 
 instance {A : ∀ i, F i} : RateBound U (fun i => W i (A i)) :=
@@ -197,8 +188,6 @@ instance : Lat (web U W) where
     rw [move_on _ hi, move_on _ hi, Lat.act_shift]
   inf_ten a b c := ((a.lim_rep.inf b.lim_rep).gten c.lim_rep).eq
     ((a.lim_rep.gten c.lim_rep).inf (b.lim_rep.gten c.lim_rep)) fun _ => Lat.inf_ten ..
-  sup_ten a b c := ((a.lim_rep.sup b.lim_rep).gten c.lim_rep).eq
-    ((a.lim_rep.gten c.lim_rep).sup (b.lim_rep.gten c.lim_rep)) fun _ => Lat.sup_ten ..
   shift_ten a s b := ((a.lim_rep.shiftConst s).gten b.lim_rep).eq
     ((a.lim_rep.gten b.lim_rep).shiftConst s) fun _ => Lat.shift_ten ..
 

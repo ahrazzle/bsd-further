@@ -13,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open ScaleSeq St SQ Collision Ballet
@@ -30,7 +28,6 @@ variable {G : Gear z.rankR}
 
 
 section
-omit [PlaceAPI]
 
 variable {H : Scale} {κC : HX.Sig H} {C : HX H κC} {V : C.Obj}
 
@@ -80,8 +77,6 @@ lemma unit_cost (G : Gear z.rankR) (X A : (obj).Flag) {m : z.main.G.Mod ε⁻¹}
     z.main.volumeUnit_X (by trop only [p.site q]),cast_div,cast_ofNat,rating, Setup.energy,
     ← Flag.nd_def]
   ring
-
-omit [PlaceAPI]
 
 lemma close_scale {H : Scale} {κC : HX.Sig H} {C : HX H κC} {V : C.Obj} (g : deskScale ≤ H)
     {X Y : V.Flag} (m : H.Mod ε⁻¹) :

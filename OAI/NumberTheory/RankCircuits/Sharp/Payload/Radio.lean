@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Messages
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.Encoder.Payload
 open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
-
 
 open DeskTheory.Coupon
 
@@ -32,10 +32,9 @@ namespace Stage
 
 variable [NumberField K] (s : Stage K)
 
-def height (j : s.Call) :=
-  if s.thin j then s.A * (s.t j)^2 + 2*s.t j else -(2*s.t j)
+def height (j : s.Call) := if s.thin j then s.A * (s.t j) ^ 2 + 2 * s.t j else -(2 * s.t j)
 
-def fee := if s.soft then exp (-s.g) else s.C * s.g^2
+def fee := if s.soft then exp (-s.g) else s.C * s.g ^ 2
 
 lemma fee_pos : 0 < s.fee := by
   have := s.C0
@@ -65,14 +64,16 @@ lemma fee_covers {j} (hj : s.thin j = true) {r : ℝ} (hr : s.floor ≤ r) :
       unfold floor; field_simp; ring
     _ ≤ _ := mul_le_mul (by gcongr; exact s.hC) hr s.floor_pos.le (by positivity)
 
-/-- One signal per call; width and signal do not depend on the prefix
-depth or band. -/
+/--
+One signal per call; width and signal do not depend on the prefix
+depth or band.
+-/
 structure Radio (j : s.Call) where
   u : 𝓞 K
   c : K
   w : ℝ
   pos : 0 ≤ w
-  strong : s.A*(s.t j)^2 ≤ w + s.height j
+  strong : s.A * (s.t j) ^ 2 ≤ w + s.height j
   peak : j.1 u = exp (w + s.height j)
   half : Half c
   hit : c * u = 1
@@ -93,8 +94,7 @@ namespace Radio
 
 variable {s} {j : s.Call} (r : s.Radio j) {k : ℕ}
 
-def signal (m : s.Msg k) : 𝓞 K :=
-  if m.digit j = 0 then 0 else r.u
+def signal (m : s.Msg k) : 𝓞 K := if m.digit j = 0 then 0 else r.u
 
 lemma signal_even (m : s.Msg k) : 2 ∣ r.signal m := by
   unfold signal
@@ -140,8 +140,7 @@ lemma forecast (k : ℕ) (b : Band) (hb : s.floor ≤ b.a) (σ : Arch K) :
 
 open scoped Classical in
 def pool :=
-  (HR.box (K := K) 0 (fun σ => 4*exp (r.w + s.sensitivity j σ))).image
-    (fun x : 𝓞 K => r.c * x)
+  (HR.box (K := K) 0 (fun σ => 4 * exp (r.w + s.sensitivity j σ))).image (fun x : 𝓞 K => r.c * x)
 
 def address : Address K where
   focus := s.focus j

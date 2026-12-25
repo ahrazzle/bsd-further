@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Flag
 public import OAI.NumberTheory.RankCircuits.Rich.Mask
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.Wealth] {I : NSA.Obj.{3}}
 variable {v : I → C.Obj} {x y : ∀ i, (v i).Flag}
 

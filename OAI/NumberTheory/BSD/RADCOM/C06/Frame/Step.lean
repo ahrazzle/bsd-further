@@ -20,8 +20,7 @@ section Step
 open QMat
 
 /-- Row giving the step. -/
-def stepRow (i j : ℕ) (q : ℍ) : QRow ℕ :=
-  unitRow j + scalar q * unitRow i
+def stepRow (i j : ℕ) (q : ℍ) : QRow ℕ := unitRow j + scalar q * unitRow i
 
 variable {i j : ℕ} {s : Finset ℕ} {q : ℍ}
 

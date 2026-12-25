@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Premiere
@@ -9,7 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 def Delivered : Prop :=
   ∃ K0 : ℝ, 10^12 ≤ K0 ∧ ∀ s : Soundstage,

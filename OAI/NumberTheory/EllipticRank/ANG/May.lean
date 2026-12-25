@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Realm
@@ -20,7 +21,7 @@ open LEX.Env Filter
 
 namespace Sound
 
-def LocalHas {c : E.lex.Chart} (b : Booth E.C c.ctx.Ω) (u : Config E.S E.K c.ctx.Ω)
+def LocalHas {c : E.lex.Chart} (b : Booth E.C c.ctx.Ω) (u : XCfg E.S E.K c.ctx.Ω)
     (s : ℝ) (X : Exact E.Ω) : Prop :=
   ∀ r ∈ X, ANG.Knows b u E.a (r.fn ∘ c.emb) ((E.D * (r.depth - s)) • coord none)
 
@@ -63,7 +64,7 @@ lemma read {x : E.Ω → A} {p : Temp ι}
   rw [Finset.sum_const_zero] at f
   exact f.fetch fun p q j => r _ _ fun i =>
     show (y i ∘ c.emb) p = (y i ∘ c.emb) q from
-    Config.holds_sum (Finset.mem_univ i) Config.holds_record j
+    XCfg.holds_sum (Finset.mem_univ i) XCfg.holds_record j
 
 lemma key (a : E.lex.Key)
     (mem : ∀ᶠ c in E.lex.charts, Spot.key a ∈ c) (d : ℝ → ℝ) :
@@ -120,7 +121,7 @@ lemma valid {X : Exact E.Ω} (h : (realm Y).Has X) :
   simpa only [shift_vert] using j ⟨r,m⟩ b he u g
 
 lemma localHas_raw {c : E.lex.Chart} (b : Booth E.C c.ctx.Ω)
-    (u : Config E.S E.K c.ctx.Ω) (s : ℝ) (X : Exact E.Ω) :
+    (u : XCfg E.S E.K c.ctx.Ω) (s : ℝ) (X : Exact E.Ω) :
     LocalHas b u s X ↔ ∀ r ∈ (X.dil E.D).pull c.emb,
       ANG.Knows b u E.a r.fn ((r.depth - E.D * s) • coord none) := by
   simp [LocalHas, Test.dil, Read.pull, Read.retime, mul_sub]

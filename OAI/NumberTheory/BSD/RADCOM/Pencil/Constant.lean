@@ -29,8 +29,7 @@ theorem width_empty : u.Width ∅ ↔ u = 0 := by
   · rintro rfl
     exact .zero
 
-theorem all_empty : all ∅ = {0} :=
-  Set.ext fun _ => width_empty
+theorem all_empty : all ∅ = {0} := Set.ext fun _ => width_empty
 
 theorem domain_empty_supp : Domain ∅ {0} := all_empty ▸ domain_all ∅
 
@@ -41,12 +40,12 @@ variable [C.Linear KB]
 section
 variable (T) (X : C.Ob)
 
-@[simp] theorem constant_supp : (constant T X).supp = ∅ := rfl
-@[simp] theorem constant_dom : (constant T X).dom = {0} := rfl
-@[simp, wt] theorem constant_obj (w) : (constant T X).obj w = X := rfl
+@[simp]
+theorem constant_supp : (constant T X).supp = ∅ := rfl
+@[simp, wt]
+theorem constant_obj (w) : (constant T X).obj w = X := rfl
 
-theorem constant_map (u v) (a : KB) :
-    (constant T X).map u v (algebraMap KB T.A a) = X.sca a := by
+theorem constant_map (u v) (a : KB) : (constant T X).map u v (algebraMap KB T.A a) = X.sca a := by
   unfold constant
   dsimp
   congr 1
@@ -60,22 +59,23 @@ end
 section Singleton
 variable [T.BasicLaws] {f : C.Arr}
 
-theorem Linear.act_of_subsingleton (h : F.Linear) (hd : Widths F.supp F.dom)
-    (hs : F.dom.Subsingleton) : F.Act where
+theorem Linear.act_of_subsingleton
+    (h : F.Linear) (hd : Widths F.supp F.dom) (hs : F.dom.Subsingleton)
+    : F.Act where
   toWidths := hd
   map_one hu := by simpa [Ob.sca_one] using h.map_sca hu 1
   map_add hu hv ha hb := by
     cases hs hu hv
     rw [sub_self, Tower.mem_H_zero] at ha hb
-    obtain ⟨a,rfl⟩ := ha
-    obtain ⟨b,rfl⟩ := hb
+    obtain ⟨a, rfl⟩ := ha
+    obtain ⟨b, rfl⟩ := hb
     rw [← map_add, h.map_sca hu, h.map_sca hu, h.map_sca hu, Ob.sca_add]
   map_comp hu hv hw ha hb := by
     cases hs hu hv
     cases hs hu hw
     rw [sub_self, Tower.mem_H_zero] at ha hb
-    obtain ⟨a,rfl⟩ := ha
-    obtain ⟨b,rfl⟩ := hb
+    obtain ⟨a, rfl⟩ := ha
+    obtain ⟨b, rfl⟩ := hb
     rw [← map_mul, h.map_sca hu, h.map_sca hu, h.map_sca hu, Ob.sca_mul]
 
 variable {X Y : C.Ob}
@@ -86,16 +86,14 @@ section
 variable [T.Laws] [Laws] [C.Reg]
 
 omit [C.Linear KB] in
-theorem Act.ex_of_empty_supp (h : F.Act) (hs : F.supp = ∅)
-    (hd : Domain F.supp F.dom) : F.Ex :=
-  RawEx.ex { hd.grid, h with exists_ex := by simp [hs] } hd
+theorem Act.ex_of_empty_supp (h : F.Act) (hs : F.supp = ∅) (hd : Domain F.supp F.dom) : F.Ex :=
+  RawEx.ex { hd.grid, h with exists_ex := by simp [Axes, hs] } hd
 
 theorem Linear.ex_of_empty (h : F.Linear) (hs : F.supp = ∅) (hd : F.dom = {0}) : F.Ex := by
   have d : Domain F.supp F.dom := by rw [hs, hd]; exact domain_empty_supp
   exact (h.act_of_subsingleton d.toWidths (by simp [hd])).ex_of_empty_supp hs d
 
-theorem constant_ex (X : C.Ob) : (constant T X).Ex :=
-  (constant_linear T X).ex_of_empty rfl rfl
+theorem constant_ex (X : C.Ob) : (constant T X).Ex := (constant_linear T X).ex_of_empty rfl rfl
 
 theorem constant_isOne [C.Tensor] : (constant T (1 : C.Ob)).IsOne := by
   exact { constant_ex _, constant_linear _ _ with supp := rfl, dom := rfl, obj := rfl }
@@ -117,63 +115,63 @@ theorem tensL_one (F : Pen T C) : F.tensL 1 = F := by
 
 variable [C.Compatible KB] [T.BasicLaws]
 
-theorem Act.tensR_joint (hf : F.Act) (lf : F.Linear) (lg : G.Linear)
-    (hs : G.supp = ∅) (hd : G.dom = {0}) :
-    (F.tensR (G.obj 0)).Joint F G where
+theorem Act.tensR_joint
+    (hf : F.Act) (lf : F.Linear) (lg : G.Linear) (hs : G.supp = ∅) (hd : G.dom = {0})
+    : (F.tensR (G.obj 0)).Joint F G where
   supp := by simp [hs]
   disjoint := by simp [hs]
   mem hu hv := by rw [hd] at hv; rcases hv with rfl; simpa
   obj _ hv := by rw [hd] at hv; rcases hv with rfl; simp
   map hu hu' hv hv' hs ht := by
-    rw [hd] at hv hv'; rcases hv with rfl; rcases hv' with rfl
+    rw [hd] at hv hv'
+    rcases hv with rfl
+    rcases hv' with rfl
     rw [sub_self, Tower.mem_H_zero] at ht
-    obtain ⟨b,rfl⟩ := ht
+    obtain ⟨b, rfl⟩ := ht
     have hz : 0 ∈ G.dom := by simp [hd]
-    rw [mul_comm, ← Algebra.smul_def, tensR_map, add_zero, add_zero,
-      hf.map_smul lf hu hu' hs, lg.map_sca hz, ← smul_id, smul_mul_arr, mul_smul_arr]
+    rw [mul_comm, ← Algebra.smul_def, tensR_map, add_zero, add_zero, hf.map_smul lf hu hu' hs,
+      lg.map_sca hz, ← smul_id, smul_mul_arr, mul_smul_arr]
 
-theorem Act.tensL_joint (hf : F.Act) (lf : F.Linear) (lg : G.Linear)
-    (hs : G.supp = ∅) (hd : G.dom = {0}) :
-    (F.tensL (G.obj 0)).Joint G F where
+theorem Act.tensL_joint
+    (hf : F.Act) (lf : F.Linear) (lg : G.Linear) (hs : G.supp = ∅) (hd : G.dom = {0})
+    : (F.tensL (G.obj 0)).Joint G F where
   supp := by simp [hs]
   disjoint := by simp [hs]
   mem hv hu := by rw [hd] at hv; rcases hv with rfl; simpa
   obj hv _ := by rw [hd] at hv; rcases hv with rfl; simp
   map hv hv' hu hu' ht hs := by
-    rw [hd] at hv hv'; rcases hv with rfl; rcases hv' with rfl
+    rw [hd] at hv hv'
+    rcases hv with rfl
+    rcases hv' with rfl
     rw [sub_self, Tower.mem_H_zero] at ht
-    obtain ⟨b,rfl⟩ := ht
+    obtain ⟨b, rfl⟩ := ht
     have hz : 0 ∈ G.dom := by simp [hd]
-    rw [← Algebra.smul_def, tensL_map, zero_add, zero_add,
-      hf.map_smul lf hu hu' hs, lg.map_sca hz, ← smul_id, smul_mul_arr, mul_smul_arr]
+    rw [← Algebra.smul_def, tensL_map, zero_add, zero_add, hf.map_smul lf hu hu' hs, lg.map_sca hz,
+      ← smul_id, smul_mul_arr, mul_smul_arr]
 
-theorem Lex.tensR_product (hf : F.Lex) (lf : F.Linear) (lg : G.Linear)
-    (hs : G.supp = ∅) (hd : G.dom = {0}) :
-    (F.tensR (G.obj 0)).Product F G :=
-  ⟨hf.tensR_joint lf lg hs hd,
-    by simp [hs, hd, boxDom_zero, hf.toDomain.hull_eq]⟩
+theorem Lex.tensR_product
+    (hf : F.Lex) (lf : F.Linear) (lg : G.Linear) (hs : G.supp = ∅) (hd : G.dom = {0})
+    : (F.tensR (G.obj 0)).Product F G :=
+  ⟨hf.tensR_joint lf lg hs hd, by simp [hs, hd, boxDom_zero, hf.toDomain.hull_eq]⟩
 
 theorem IsOne.joint_right (hg : G.IsOne) (hf : F.Act) (lf : F.Linear) : F.Joint F G := by
   have h := hf.tensR_joint lf hg.toLinear hg.supp hg.dom
   rwa [hg.obj, tensR_one] at h
 
-theorem IsOne.product_right (hg : G.IsOne) (hf : F.Lex) (lf : F.Linear) :
-    F.Product F G := by
+theorem IsOne.product_right (hg : G.IsOne) (hf : F.Lex) (lf : F.Linear) : F.Product F G := by
   have h := hf.tensR_product lf hg.toLinear hg.supp hg.dom
   rwa [hg.obj, tensR_one] at h
 
-theorem Lex.tensL_product (hf : F.Lex) (lf : F.Linear) (lg : G.Linear)
-    (hs : G.supp = ∅) (hd : G.dom = {0}) :
-    (F.tensL (G.obj 0)).Product G F :=
-  ⟨hf.tensL_joint lf lg hs hd,
-    by simp [hs, hd, zero_boxDom, hf.toDomain.hull_eq]⟩
+theorem Lex.tensL_product
+    (hf : F.Lex) (lf : F.Linear) (lg : G.Linear) (hs : G.supp = ∅) (hd : G.dom = {0})
+    : (F.tensL (G.obj 0)).Product G F :=
+  ⟨hf.tensL_joint lf lg hs hd, by simp [hs, hd, zero_boxDom, hf.toDomain.hull_eq]⟩
 
 theorem IsOne.joint_left (hg : G.IsOne) (hf : F.Act) (lf : F.Linear) : F.Joint G F := by
   have h := hf.tensL_joint lf hg.toLinear hg.supp hg.dom
   rwa [hg.obj, tensL_one] at h
 
-theorem IsOne.product_left (hg : G.IsOne) (hf : F.Lex) (lf : F.Linear) :
-    F.Product G F := by
+theorem IsOne.product_left (hg : G.IsOne) (hf : F.Lex) (lf : F.Linear) : F.Product G F := by
   have h := hf.tensL_product lf hg.toLinear hg.supp hg.dom
   rwa [hg.obj, tensL_one] at h
 

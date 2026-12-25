@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Erode
@@ -12,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 
 open Square NSA Growth
 open scoped Igneous
-
-set_option synthInstance.maxSize 4096
 
 
 
@@ -85,8 +84,6 @@ theorem works_probe (x : C.Loop) {t} (b : Blue t) : C.Works (C.probe x t) :=
 
 theorem quiet_basic (g x b) : C.Quiet g (C.basic x b) := C.quiet_probe g x (standard_blue ..)
 theorem works_basic (x b) : C.Works (C.basic x b) := C.works_probe x (standard_blue ..)
-
-variable [PlaceAPI]
 
 theorem probe_ver {s} (l : C.z.Live s) (x : C.Loop) {t} (b : Blue t) :
     (C.play s (C.probe x t)).hom = C.z.ver s (C.mat (C.probe x t)) := by

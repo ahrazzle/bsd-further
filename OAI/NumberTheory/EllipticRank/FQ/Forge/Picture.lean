@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Forge.Collect
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 def Mold.invoice {F : Frame} {v : V F} {a : Shape F.g} (m : Mold F v a) :
     Oracle.Reader :=

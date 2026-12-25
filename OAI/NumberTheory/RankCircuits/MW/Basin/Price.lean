@@ -14,11 +14,9 @@ open NSA Growth HX HX.Obj Square Cabinet Assembly
 open EmbedStd (up)
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S} (B : Basin R)
 
 abbrev carry (S : Stage C.z) (u : C.Line) (F : S.V.Flag) := (C.play S.s u).move F
@@ -97,20 +95,26 @@ theorem epi (B : Basin R) (u : C.Line) : Tango.Epigraph seg (Price (B:=B) u) whe
   nn _ _ p := p.nn
   convex _ _ _ _ _ l r p q := p.blend q l r
   closed X h k := by
+    have approx (ε : ℝ) (e : 0 < ε) :
+        ∃ P : S.V.Flag, P.box B.c ∧ Capped
+          (max (S.height P - up (B.rate*h)) (sqDist P (carry S u X.flag))) ε := by
+      obtain ⟨δ,d,g⟩ := exists_between (lt_min zero_lt_one (lt_min e (div_pos e B.pos)))
+      obtain ⟨Y,r,⟨Z,near,p⟩,l,a⟩ := k δ d
+      refine ⟨_,Flag.Within.move (C.play S.s u) Z.box,?_⟩
+      rw [show (C.play S.s u).move Z.flag = carry S u Z.flag by rfl,carry_sq]
+      have s := (Capped.st (Z.sd X)).mono (b:=ε)
+        (by rw [dist_comm]; cash only [dist_triangle X Y Z,l,near,d,g,
+          show 0 ≤ dist X Z from dist_nonneg])
+      have t := Capped.mono p (b:=B.rate*h+ε) (by cash only [B.pos,a,g])
+      rw [Capped,EmbedStd.add] at t
+      trop -triggers only [s,t]
+    choose Z bZ a using fun i : ℕ => approx (1 / (i+1)) (by positivity)
     obtain ⟨P,b,m⟩ := S.lens_u.select B.mod_u B.nn (r:=up (B.rate*h)) (by rtrop)
-      (X.carry u)
+      (X.carry u) Z bZ
     have n : 0 ≤ sqDist P (carry S u X.flag) := by rw [S.sd]; exact sq_nonneg _
     suffices max (S.height P - up (B.rate*h)) (sqDist P (carry S u X.flag)) ≤ₐ[2] 0 from
       arrive X b (by trop -triggers only [this,n]) (by trop -triggers only [this])
     apply small (n.trans (le_max_right ..))
     intro ε e
-    obtain ⟨δ,d,g⟩ := exists_between (lt_min zero_lt_one (lt_min e (div_pos e B.pos)))
-    obtain ⟨Y,r,⟨Z,near,p⟩,l,a⟩ := k δ d
-    refine Capped.down ?_ (through (m _ (Flag.Within.move (C.play S.s u) Z.box)))
-    rw [show (C.play S.s u).move Z.flag = carry S u Z.flag by rfl,carry_sq]
-    have s := (Capped.st (Z.sd X)).mono (b:=ε)
-      (by rw [dist_comm]; cash only [dist_triangle X Y Z,l,near,d,g,
-        show 0 ≤ dist X Z from dist_nonneg])
-    have t := Capped.mono p (b:=B.rate*h+ε) (by cash only [B.pos,a,g])
-    rw [Capped,EmbedStd.add] at t
-    trop -triggers only [s,t]
+    obtain ⟨i,r⟩ := exists_nat_one_div_lt e
+    exact Capped.down ((a i).mono r.le) (through (m i))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,15 +12,12 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param
 
 section
-omit [PlaceAPI]
 
 private theorem scale_bounds {r x y ε : ℝˢ} (p : 0 < ε) :
     2*(x-y)^2 - 4*|x-y|^3*ε ≤ turnD r (x*ε) (y*ε)/ε^2 ∧

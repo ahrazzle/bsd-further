@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Shift
@@ -23,23 +24,23 @@ open CategoryTheory AG AG.Space
 
 variable (E : Curve) {A : Type} [CommRing A] [E.Smooth A]
 
-/-- Deck translation on the unary theta power of degree d. Use
+/--
+Deck translation on the unary theta power of degree d. Use
 with positive n killing t, where n² divides d. Orientation:
-the section value at x+t becomes the value at x (up to unit). -/
-def thetaDeck (d : ℕ) (t : pt A ⟶ E.X A) :
-    (E.X A).Fn →ₗ[A] (E.X A).Fn :=
+the section value at x+t becomes the value at x (up to unit).
+-/
+def thetaDeck (d : ℕ) (t : pt A ⟶ E.X A) : (E.X A).Fn →ₗ[A] (E.X A).Fn :=
   let n := addOrderOf t
-  (d • E.theta A).shift
-    (((d / n ^ 2) • E.theta A).pull (n • 𝟙 _)) t
+  (d • E.theta A).shift (((d / n ^ 2) • E.theta A).pull (n • 𝟙 _)) t
 
 variable {ι : Type} (I : OptI A) (c : ι → Color)
 
-/-- Deck translation for width W. Use with positive n killing t
-such that W = n²•V for V standard. -/
-def deck (W : HMat ι) (t : pt A ⟶ E.powX A c) :
-    (E.powX A c).Fn →ₗ[A] (E.powX A c).Fn :=
+/--
+Deck translation for width W. Use with positive n killing t
+such that W = n²•V for V standard.
+-/
+def deck (W : HMat ι) (t : pt A ⟶ E.powX A c) : (E.powX A c).Fn →ₗ[A] (E.powX A c).Fn :=
   let n := addOrderOf t
-  (E.width I c W).shift
-    ((E.width I c (((n : ℝ)^2)⁻¹ • W)).pull (n • 𝟙 _)) t
+  (E.width I c W).shift ((E.width I c (((n : ℝ) ^ 2)⁻¹ • W)).pull (n • 𝟙 _)) t
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

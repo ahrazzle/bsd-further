@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.TraWeb
 
@@ -80,47 +81,11 @@ private lemma lo (hx : Lim x a) (hy : Lim y b) (I : Slots) (j : I) :
   · simpa [h] using hx
   · simpa [h] using hy
 
-private lemma lp (hx : Lim x a) (hy : Lim y b) :
-    Lim (fun i => x i ⊕ᵍ y i) (a ⊕ᵍ b) := by
-  apply lim_stack
-  intro k
-  cases k
-  · exact hx
-  · exact hy
-
-private lemma ls (hx : Lim x a) (hy : Lim y b) :
-    Lim (fun i => shear (x i) (y i)) (shear a b) :=
-  (lp H hx hy).gmix H _ _
 end
-
-lemma elim_web (a b u v : H.web A)
-    (h₁ : u ≤ a) (h₂ : u ≤ b) (h₃ : a ≤ v) (h₄ : b ≤ v) :
-    shear a b ⊓ (v ⊕ᵍ u) = ((a ⊓ b) ⊕ᵍ u) ∧
-    shear a b ⊔ (v ⊕ᵍ u) = (v ⊕ᵍ (a ⊔ b)) := by
-  let x := fun i => u.rep i ⊓ (a.rep i ⊓ b.rep i)
-  let y := fun i => v.rep i ⊔ (a.rep i ⊔ b.rep i)
-  have hx : Lim x u := by
-    have e := u.lim_rep.inf (a.lim_rep.inf b.lim_rep)
-    exact (inf_eq_left.mpr (le_inf h₁ h₂)) ▸ e
-  have hy : Lim y v := by
-    have e := v.lim_rep.sup (a.lim_rep.sup b.lim_rep)
-    exact (sup_eq_left.mpr (sup_le h₃ h₄)) ▸ e
-  have h := fun i => Blocks.shear_elim (a.rep i) (b.rep i) (x i) (y i)
-    (inf_le_right.trans inf_le_left) (inf_le_right.trans inf_le_right)
-    (le_sup_left.trans le_sup_right) (le_sup_right.trans le_sup_right)
-  constructor
-  · exact ((ls H a.lim_rep b.lim_rep).inf (lp H hy hx)).eq
-      (lp H (a.lim_rep.inf b.lim_rep) hx) fun i => (h i).1
-  · exact ((ls H a.lim_rep b.lim_rep).sup (lp H hy hx)).eq
-      (lp H hy (a.lim_rep.sup b.lim_rep)) fun i => (h i).2
 
 instance : Blocks (H.web) where
   stack_inf I _ a b := (lim_stack H I fun j => (a j).lim_rep.inf (b j).lim_rep).eq
     ((st H I a).inf (st H I b)) fun _ => Blocks.stack_inf ..
-  stack_sup I _ a b := (lim_stack H I fun j => (a j).lim_rep.sup (b j).lim_rep).eq
-    ((st H I a).sup (st H I b)) fun _ => Blocks.stack_sup ..
-  stack_shift I _ a s := (lim_stack H I fun j => (a j).lim_rep.shift s).eq
-    ((st H I a).shift s) fun _ => Blocks.stack_shift ..
   dist_stack I _ a b := by
     rw [← Fintype.expect_eq_sum_div_card]
     refine tail_id (((st H I a).dist (st H I b)).pow 2)
@@ -144,8 +109,6 @@ instance : Blocks (H.web) where
     ((a.lim_rep.gmix H I g).gmix H I h) fun _ => Blocks.mix_trans ..
   mix_inf I _ g a b := ((a.lim_rep.inf b.lim_rep).gmix H I g).eq
     ((a.lim_rep.gmix H I g).inf (b.lim_rep.gmix H I g)) fun _ => Blocks.mix_inf ..
-  mix_shift I _ g a s := ((a.lim_rep.shift s).gmix H I g).eq
-    ((a.lim_rep.gmix H I g).shift s) fun _ => Blocks.mix_shift ..
   dist_mix I _ g a b := tail_id
     ((a.lim_rep.gmix H I g).dist (b.lim_rep.gmix H I g))
     (a.lim_rep.dist b.lim_rep) fun _ => Blocks.dist_mix ..
@@ -161,7 +124,6 @@ instance : Blocks (H.web) where
     rw [inf_eq_left.mpr h] at hb
     exact ((lo H a.lim_rep hb I j).gmix H I g).eq (lo H a.lim_rep hb I k) fun _ =>
       Blocks.mix_only I g j k hg _ _ inf_le_right
-  shear_elim := elim_web H
 
 lemma project_stack (I : Slots) (x : I → W A) :
     H.project (stack I x) = stack I (fun i => H.project (x i)) :=

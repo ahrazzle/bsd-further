@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Tide
 public import Mathlib.GroupTheory.PGroup
@@ -80,8 +81,8 @@ lemma wild_image_pro_p (ρ : GLoc p →* G) (hc : Continuous ρ) :
   obtain ⟨k,hk⟩ := wild_image_period ρ hc hg
   exact ⟨k, Subtype.ext hk⟩
 
-@[expose] def Gentle (t : GLoc p) : Prop :=
-  ∀ x : QL p, ∃ n : ℕ, ¬(p : ℕ) ∣ n ∧ (t ^ n) x = x
+@[expose]
+def Gentle (t : GLoc p) : Prop := ∀ x : QL p, ∃ n : ℕ, ¬ (p : ℕ) ∣ n ∧ (t ^ n) x = x
 
 lemma Gentle.hit (hg : Gentle g) {S : Set (GLoc p)} (hS : S ∈ 𝓝 1) :
     ∃ n : ℕ, ¬(p : ℕ) ∣ n ∧ g ^ n ∈ S := by

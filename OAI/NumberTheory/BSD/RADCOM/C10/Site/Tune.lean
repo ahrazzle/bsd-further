@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Comparison
@@ -20,17 +21,17 @@ open scoped RealInnerProductSpace
 local notation "base₀" => base Bool
 
 /-- Guarantees at chosen parameters. -/
-public structure Tuned (s : Kit) (ε : ℝ) (n : Noise) (d : Dial) (δ : ℝ)
-    (m : Mat → ℝ) : Prop where
+public structure Tuned (s : Kit) (ε : ℝ) (n : Noise) (d : Dial) (δ : ℝ) (m : Mat → ℝ) : Prop where
   pos : 0 < δ
   le : δ ≤ ε
   range (ω : n.Ω.power Bool) : base₀ + n.chord ω ∈ cube
   err (S) (h : S ∈ cube) (x) (hx : ‖x‖ = 1) : volErr s d.n S x ≤ δ * m S
   avg_pos : 0 < n.avg m base₀
-  control (q : Mat) (hq : q ≤ proj s.a + δ • 1)
-    (he : ∀ i, n.tone m (n.first i) base₀ = n.avg m base₀ * q.diagonal i) :
-    proj s.a ≤ q + ε • 1 ∧ (s.a : ℝ) / 55 ≤ ‖q false true‖ ∧ ∀ i j,
-      |n.tone m (n.second i j) base₀ / n.avg m base₀ - corr s.a i j q| ≤ ε
+  control
+    (q : Mat) (hq : q ≤ proj s.a + δ • 1)
+    (he : ∀ i, n.tone m (n.first i) base₀ = n.avg m base₀ * q.diagonal i)
+    : proj s.a ≤ q + ε • 1 ∧ (s.a : ℝ) / 55 ≤ ‖q false true‖
+      ∧ ∀ i j, |n.tone m (n.second i j) base₀ / n.avg m base₀ - corr s.a i j q| ≤ ε
 
 /-- Moments at value, first derivatives, second derivatives. -/
 abbrev Index := Option (Bool ⊕ Bool × Bool)
@@ -38,15 +39,14 @@ abbrev Index := Option (Bool ⊕ Bool × Bool)
 def wt (n : Noise) : Index → n.Ω.power Bool → ℝ
   | none => 1
   | some (.inl i) => n.first i
-  | some (.inr (i,j)) => n.second i j
+  | some (.inr (i, j)) => n.second i j
 
-def moment (n : Noise) (m : Mat → ℝ) (s : Index) :=
-  n.tone m (wt n s) base₀
+def moment (n : Noise) (m : Mat → ℝ) (s : Index) := n.tone m (wt n s) base₀
 
 def model (a : ℕ) : Index → Mat → ℝ
   | none => goal a
   | some (.inl i) => firstGoal a i
-  | some (.inr (i,j)) => secondGoal a i j
+  | some (.inr (i, j)) => secondGoal a i j
 
 lemma wt_int (n : Noise) : ∀ s, Integrable (wt n s) (n.Ω.power Bool).μ
   | none => integrable_const _
@@ -65,8 +65,8 @@ lemma moment_goal (n : Noise) (a : ℕ) :
   | some (.inr (i,j)) => n.moment_second a (mem_region le_rfl) i j
 
 def Good (a : ℕ) (ε : ℝ) (v : Index → ℝ) (q : Mat) : Prop :=
-  proj a ≤ q + ε • 1 ∧ (a : ℝ) / 55 ≤ ‖q false true‖ ∧ ∀ i j,
-    |v (some (.inr (i,j))) / v none - corr a i j q| ≤ ε
+  proj a ≤ q + ε • 1 ∧ (a : ℝ) / 55 ≤ ‖q false true‖
+    ∧ ∀ i j, |v (some (.inr (i,j))) / v none - corr a i j q| ≤ ε
 
 lemma tolerance {a : ℕ} (ha : 0 < a) {ε : ℝ} (hε : 0 < ε) :
     ∃ w : ℝ, 0 < w ∧ ∀ v : Index → ℝ,
@@ -186,28 +186,28 @@ lemma error (s : Kit) {m} (hm : ContinuousOn m (region Bool))
     integral_const_mul] at t
   exact t
 
-public theorem tune (s : Kit) [s.OfSky] {ε : ℝ} (hε : 0 < ε) :
-    ∃ (n : Noise) (d : Dial) (δ : ℝ), ∀ m, d.Track s m → Tuned s ε n d δ m := by
+public theorem tune (s : Kit) [s.OfSky] {ε : ℝ} (hε : 0 < ε)
+    : ∃ (n : Noise) (d : Dial) (δ : ℝ), ∀ m, d.Track s m → Tuned s ε n d δ m := by
   obtain ⟨w, hw, ht⟩ := tolerance s.pos hε
-  let b := min (w/2) (goal s.a base₀ / 4)
+  let b := min (w / 2) (goal s.a base₀ / 4)
   have hg := goal_pos (region_pd (mem_region le_rfl)) s.a
   have hb : 0 < b := by unfold b; positivity
   obtain ⟨n, hr, hmodel⟩ := exists_noise s.a hb
-  have h : ∀ᶠ δ in 𝓝 (0 : ℝ), ∀ i,
-      δ * (∫ ω, readout n (goal s.a) ω * |wt n i ω| ∂(n.Ω.power Bool).μ) ≤ b := by
+  have h
+      : ∀ᶠ δ in 𝓝 (0 : ℝ), ∀ i,
+        δ * (∫ ω, readout n (goal s.a) ω * |wt n i ω| ∂(n.Ω.power Bool).μ) ≤ b := by
     refine eventually_all.mpr fun i => ?_
     exact (tendsto_id.mul_const _).eventually (eventually_le_nhds (by simpa))
   obtain ⟨δ, ⟨⟨small, hδε⟩, hδw⟩, pos, le⟩ :=
-    ((eventually_nhdsWithin_of_eventually_nhds
-      ((h.and (eventually_le_nhds hε)).and (eventually_le_nhds hw))).and
-      (eventually_mem_set.mpr (Ioc_mem_nhdsGT (by norm_num : (0:ℝ) < 1/2)))).exists
+    ((eventually_nhdsWithin_of_eventually_nhds ((h.and (eventually_le_nhds hε)).and
+        (eventually_le_nhds hw))).and
+      (eventually_mem_set.mpr (Ioc_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2)))).exists
   obtain ⟨d, hd⟩ := Dial.exists_dial s pos le
   refine ⟨n, d, δ, fun m mh => ?_⟩
   obtain ⟨acc, err⟩ := hd m mh
   have he i : |moment n m i - model s.a i base₀| ≤ b + b :=
-    (abs_sub_le _ _ _).trans (add_le_add
-      ((error n s mh.regular.continuousOn acc hr i).trans (small i))
-      (hmodel i))
+    (abs_sub_le _ _ _).trans
+      (add_le_add ((error n s mh.regular.continuousOn acc hr i).trans (small i)) (hmodel i))
   have eq : n.avg m base₀ = moment n m none := (congrFun (n.tone_one _) _).symm
   refine ⟨pos, hδε, hr, err, ?_, ?_⟩
   · rw [eq]
@@ -216,9 +216,9 @@ public theorem tune (s : Kit) [s.OfSky] {ε : ℝ} (hε : 0 < ε) :
     linarith only [low, hg, show b ≤ goal s.a base₀ / 4 from min_le_right ..]
   · rw [eq]
     intro q hq hem
-    have qle : q ≤ proj s.a + w • 1 := hq.trans (add_le_add le_rfl
-      (smul_le_smul_of_nonneg_right hδw zero_le_one))
-    have hw' : b+b ≤ w := by linarith only [show b ≤ w/2 from min_le_left ..]
+    have qle : q ≤ proj s.a + w • 1 :=
+      hq.trans (add_le_add le_rfl (smul_le_smul_of_nonneg_right hδw zero_le_one))
+    have hw' : b + b ≤ w := by linarith only [show b ≤ w/2 from min_le_left ..]
     exact ht _ (fun i => (he i).trans hw') q qle hem
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Isle

@@ -14,11 +14,24 @@ variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : R
 @[fun_prop] lemma Ade.continuous_postU (r : Row) : Continuous (postU r (K:=K)) :=
   Units.continuous_map (continuous_post _)
 
+@[fun_prop] lemma Ade.continuous_mapU (f : K →+* L) : Continuous (mapU f) :=
+  Units.continuous_map (continuous_map _)
+
+@[fun_prop] lemma Place.continuous_readU (v : Place K) : Continuous v.readU :=
+  Units.continuous_map v.continuous_read
+
 @[fun_prop] lemma Place.continuous_postU (v : Place K) : Continuous v.postU :=
   Units.continuous_map v.continuous_post
 
 @[fun_prop] lemma Spot.continuous_readU (v : Spot K r) : Continuous v.readU :=
   Units.continuous_map v.continuous_read
+
+@[fun_prop] lemma Spot.continuous_postU (v : Spot K r) : Continuous v.postU :=
+  Units.continuous_map v.continuous_post
+
+@[fun_prop] lemma Spot.continuous_mapU {v : Spot K r} {w : Spot L r} (f : K →+* L)
+    (h : w.under f = v) : Continuous (mapU f h) :=
+  Units.continuous_map (continuous_map _ _)
 
 @[fun_prop] lemma B.continuous_mapU (r : Row) (f : K →+* L) : Continuous (mapU r f) :=
   Units.continuous_map (continuous_map _ _)

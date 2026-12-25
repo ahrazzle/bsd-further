@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Expense
@@ -47,8 +48,7 @@ private lemma launch_spread {J : Type} [Finite J] {x : J → A.L} {c : ℝ}
 
 end
 
-variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)}
-    {W R : ℝ} {k : ℕ} {s : Sim E g}
+variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ} {s : Sim E g}
 
 open C04.FA
 
@@ -108,7 +108,7 @@ private lemma oneself {F : NF} [Normal ℚ F] (e : T.K = F) (σ : T.Color) :
   subst F
   exact ⟨σ, by ext; simp [colorsOver, restrict_lift_self]⟩
 
-variable [T.Valid] [JetRowThm]
+variable [T.Valid]
 
 lemma ht_level (c : Ceiling E C D) (price : T.Price C)
     (hs : s.Valid W k) {t} (ht : t ≤ s.box.h) (S : Set T.Color) :

@@ -1,12 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Pack
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Denominator
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Cell
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Variance
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Theorem
 
 -- Secondary slope and variance via cell law.
 public section
@@ -17,7 +20,8 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 namespace Step
 
-variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
+variable
+  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
   {P : Program C} {J : Deck} (s : Step P J)
 
 variable {β : Beta} {G : Guard C} (hP : P.Valid β G) (hp : s.p.Valid)
@@ -63,14 +67,14 @@ private lemma ref_d (y i) : s.ref.d y = (s.letter i).d y := by
   unfold Ticket.d Ticket.sec Ticket.test
   rw [s.atlas_eq hP i, s.Y_eq hP i]
 
-variable [C.Ab] [C.Biexact] [C.ProductLength] [C.Compatible KB] [SectionProduct]
+variable [C.Ab] [C.Biexact] [C.ProductLength] [C11EC.CodeFacts]
 
 private lemma cell (y i j) :
     CellLaw (s.p.d y) (s.ref.d (s.z y)) (s.next.d y)
       (s.p.c.lo i) (s.p.c.hi i) ((s.chains i).lo j) ((s.chains i).hi j)
       (s.next.c.lo ⟨i,j⟩) (s.next.c.hi ⟨i,j⟩)
       (∃ (z : (group P.D J.snoc).I → ℤ) (c : ℝ), 0 < c ∧ ∀ k, (z k : ℝ) = c * s.next.Y y k) :=
-  SectionProduct.cell ((hP.desk.grid.select P.D.sel).append J.e)
+  Grid.IsProd.cellLaw ((hP.desk.grid.select P.D.sel).append J.e)
     (A := s.next.atlas) (A₁ := s.p.atlas) (A₂ := s.ref.atlas) rfl
     (s.p.c.le i) (hp.d.lo i) (hp.d.hi i)
     ((s.chains i).le j) ((s.ref_chain hP i).lo j) ((s.ref_chain hP i).hi j)
@@ -87,7 +91,7 @@ lemma d_lot [C.PureRects] (y i j) :
   rw [s.ref_d hP _ i] at h
   exact h
 
-lemma vd_next [SectionBasic] (y) (hy : Whole y) :
+lemma vd_next (y) (hy : Whole y) :
     s.next.vd y = s.p.vd y +
       ∑ i, (s.p.c.mass i : EReal) * (s.letter i).vd (s.z y) := by
   obtain ⟨m,pos,b,w⟩ := common_den (s.next.Y y) (s.rational hP hp y hy) 0

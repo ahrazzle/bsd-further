@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Bose.Device
 public import OAI.NumberTheory.RankCircuits.QPrice.Movement
 public import OAI.NumberTheory.RankCircuits.QPrice.Operations
 public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
-public import OAI.NumberTheory.RankCircuits.QPrice.Bounds
 
 /-! # Assets -/
 
@@ -13,12 +12,13 @@ public import OAI.NumberTheory.RankCircuits.QPrice.Bounds
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 /-- Unscored device. -/
-@[simps] abbrev baseDev {S X A : Type} (L : Layout S X) (f : X → A) :
-    Device S A where
+@[simps]
+abbrev baseDev {S X A : Type} (L : Layout S X) (f : X → A) : Device S A where
   X := X
   loc := L
   w := fun _ => 0
@@ -32,27 +32,27 @@ structure Market (S K : Type) [Field K] where
   k : ℝ
   q : QPrice S v na k
   worth : Device S K → EReal
-  base {X} [Finite X] (L : Layout S X) (f) :
-    worth (baseDev L f) = embedBot (q.val L f)
+  base {X} [Finite X] (L : Layout S X) (f) : worth (baseDev L f) = embedBot (q.val L f)
   prod (D E) : worth (D.prod E) = worth D + worth E
   bonus (D c) : worth (D.bonus c) = worth D + c
-  iso {D E} (e : D.X ≃ E.X) (h : D.loc.Local E.loc e)
-    (hv : ∀ x, D.val x = E.val (e x))
-    (hw : ∀ x, D.w x = E.w (e x)) :
-    worth D = worth E
-
-  kernel {A X Y} [AddCommMonoid A] [Module K A] [Fintype X] [Fintype Y]
+  iso
+    {D E} (e : D.X ≃ E.X) (h : D.loc.Local E.loc e) (hv : ∀ x, D.val x = E.val (e x))
+    (hw : ∀ x, D.w x = E.w (e x))
+    : worth D = worth E
+  kernel
+    {A X Y} [AddCommMonoid A] [Module K A] [Fintype X] [Fintype Y]
     {L : Layout S X} {M : Layout S Y} {f : X → A} {g : Y → A}
-    (G : X × Y → K) (hp : (L.prod M).Pure G)
-    (hc : ∀ x, ColumnBound v na 1 (fun y => G (x,y)))
+    (G : X × Y → K) (hp : (L.prod M).Pure G) (hc : ∀ x, ColumnBound v na 1 (fun y => G (x, y)))
     (hg : ∀ y, g y = ∑ x, G (x,y) • f x)
-    (R : Reader S K A) :
-    worth (read R (baseDev M g)) ≤ worth (read R (baseDev L f))
+    (R : Reader S K A)
+    : worth (read R (baseDev M g)) ≤ worth (read R (baseDev L f))
 
 variable {S K A : Type} [Field K] (P : Market S K)
 
-/-- Implementation: quotient by contextual value. Package opaquely,
-to keep elaborator/kernel from reducing into devices unnecessarily. -/
+/--
+Implementation: quotient by contextual value. Package opaquely,
+to keep elaborator/kernel from reducing into devices unnecessarily.
+-/
 structure Floor (P : Market S K) (A : Type) [AddCommMonoid A] [Module K A] where
   carrier : Type 1
   [order : PartialOrder carrier]
@@ -64,16 +64,15 @@ structure Floor (P : Market S K) (A : Type) [AddCommMonoid A] [Module K A] where
 
 opaque venue (P : Market S K) (A : Type) [AddCommMonoid A] [Module K A] : Floor P A := {
   carrier := Set.range fun D : Device S A => fun R => P.worth (read R D)
-  mint D := ⟨_,D,rfl⟩
+  mint D := ⟨_, D, rfl⟩
   run R x := x.1 R
-  onto := by rintro ⟨_,D,rfl⟩; exact ⟨_,rfl⟩
+  onto := by rintro ⟨_, D, rfl⟩; exact ⟨_, rfl⟩
   formula _ _ := rfl
   le := Iff.rfl
 }
 
 /-- Asset: a device, retaining only its contextual prices. -/
-def Asset (P : Market S K) (A : Type) [AddCommMonoid A] [Module K A] : Type 1 :=
-  (venue P A).carrier
+def Asset (P : Market S K) (A : Type) [AddCommMonoid A] [Module K A] : Type 1 := (venue P A).carrier
 
 section
 variable [AddCommMonoid A] [Module K A]
@@ -81,12 +80,10 @@ variable [AddCommMonoid A] [Module K A]
 instance : PartialOrder (Asset P A) := (venue P A).order
 
 /-- Value as paired with a reader. -/
-def run {P : Market S K} (R : Reader S K A) (x : Asset P A) : EReal :=
-  (venue P A).run R x
+def run {P : Market S K} (R : Reader S K A) (x : Asset P A) : EReal := (venue P A).run R x
 
 /-- The asset as represented by this device. -/
-def mint (D : Device S A) : Asset P A :=
-  (venue P A).mint D
+def mint (D : Device S A) : Asset P A := (venue P A).mint D
 
 @[simp] lemma run_mint (R : Reader S K A) (D) :
     run R (mint P D) = P.worth (read R D) := (venue P A).formula R D
@@ -124,8 +121,7 @@ lemma mint_eq {D E : Device S A} (e : D.X ≃ E.X)
   · simp [hw]
 
 /-- Evaluate via linear functional. -/
-def charge (L : A →ₗ[K] K) : Asset P A →o EReal :=
-  ⟨run (Device.pure L), fun _ _ => run_le_run _⟩
+def charge (L : A →ₗ[K] K) : Asset P A →o EReal := ⟨run (Device.pure L), fun _ _ => run_le_run _⟩
 
 lemma charge_mint (L : A →ₗ[K] K) (D) :
     charge L (mint P D) = P.worth (D.map L) := by
@@ -158,7 +154,6 @@ private lemma mint_congr {D E D' E' : Device S A}
   rw [run_extend, g, ← run_extend, mint_comm _ D, mint_comm _ D',
     run_extend, run_extend, h]
 
-
 instance : Zero (Asset P A) := ⟨mint P (Device.pure 1)⟩
 instance : Add (Asset P A) := ⟨fun x y => mint P (x.dev.prod y.dev)⟩
 
@@ -170,27 +165,28 @@ instance : Add (Asset P A) := ⟨fun x y => mint P (x.dev.prod y.dev)⟩
 instance : AddCommMonoid (Asset P A) where
   nsmul := nsmulRec
   zero_add x := by
-    induction x using mint_ind with | mint D =>
-    rw [← mint_zero,← mint_prod]
-    exact mint_eq (.punitProd _) (fun _ _ _ h => h.2)
-      (fun _ => one_mul _) (fun _ => zero_add _)
+    induction x using mint_ind with
+    | mint D =>
+      rw [← mint_zero, ← mint_prod]
+      exact mint_eq (.punitProd _) (fun _ _ _ h => h.2) (fun _ => one_mul _) (fun _ => zero_add _)
   add_zero x := by
-    induction x using mint_ind with | mint D =>
-    rw [← mint_zero,← mint_prod]
-    exact mint_eq (.prodPUnit _) (fun _ _ _ h => h.1)
-      (fun _ => mul_one _) (fun _ => add_zero _)
+    induction x using mint_ind with
+    | mint D =>
+      rw [← mint_zero, ← mint_prod]
+      exact mint_eq (.prodPUnit _) (fun _ _ _ h => h.1) (fun _ => mul_one _) (fun _ => add_zero _)
   add_comm x y := by
-    obtain ⟨D,rfl⟩ := mint_surj P x
-    obtain ⟨E,rfl⟩ := mint_surj P y
+    obtain ⟨D, rfl⟩ := mint_surj P x
+    obtain ⟨E, rfl⟩ := mint_surj P y
     simpa using mint_comm P D E
-
   add_assoc x y z := by
-    obtain ⟨D,rfl⟩ := mint_surj P x
-    obtain ⟨E,rfl⟩ := mint_surj P y
-    obtain ⟨F,rfl⟩ := mint_surj P z
+    obtain ⟨D, rfl⟩ := mint_surj P x
+    obtain ⟨E, rfl⟩ := mint_surj P y
+    obtain ⟨F, rfl⟩ := mint_surj P z
     simp only [← mint_prod]
-    exact mint_eq (.prodAssoc ..) (fun _ _ _ h => ⟨h.1.1,h.1.2,h.2⟩)
-      (fun _ => mul_assoc ..) (fun _ => add_assoc ..)
+    exact mint_eq (.prodAssoc ..)
+      (fun _ _ _ h => ⟨h.1.1, h.1.2, h.2⟩)
+      (fun _ => mul_assoc ..)
+      (fun _ => add_assoc ..)
 
 lemma run_mint_add (R : Reader S K A) (D) (x : Asset P A) :
     run R (mint P D + x) = run (extend R D) x := by
@@ -199,12 +195,11 @@ lemma run_mint_add (R : Reader S K A) (D) (x : Asset P A) :
 
 instance : IsOrderedAddMonoid (Asset P A) where
   add_le_add_left x y h z := by
-    obtain ⟨D,rfl⟩ := mint_surj P z
+    obtain ⟨D, rfl⟩ := mint_surj P z
     apply asset_le
     intro R
-    rw [add_comm x,add_comm y,run_mint_add,run_mint_add]
+    rw [add_comm x, add_comm y, run_mint_add, run_mint_add]
     exact run_le_run _ h
-
 
 @[simp] lemma mint_pi {I : Type} [Fintype I] (D : I → Device S A) :
     mint P (Device.pi D) = ∑ i, mint P (D i) := by
@@ -229,8 +224,10 @@ def coin : ℝ →+ Asset P A where
     exact mint_eq (.refl _) (fun _ _ _ h => h) (fun _ => rfl) (fun _ => add_zero _)
   map_add' c d := by
     rw [← mint_prod]
-    exact mint_eq (Equiv.prodPUnit _).symm (fun _ _ _ _ => ⟨trivial,trivial⟩)
-      (fun _ => (one_mul _).symm) (by simp)
+    exact mint_eq (Equiv.prodPUnit _).symm
+      (fun _ _ _ _ => ⟨trivial, trivial⟩)
+      (fun _ => (one_mul _).symm)
+      (by simp)
 
 lemma mint_bonus (D : Device S A) (c) :
     mint P (D.bonus c) = mint P D + coin c := by
@@ -238,7 +235,6 @@ lemma mint_bonus (D : Device S A) (c) :
   rw [← mint_prod]
   exact mint_eq (Equiv.prodPUnit _).symm (fun _ _ _ h => ⟨h,trivial⟩)
     (fun _ => (mul_one _).symm) (fun _ => congrArg (_ + ·) (zero_add _).symm)
-
 
 @[simp] lemma run_coin (R : Reader S K A) (x : Asset P A) (c) :
     run R (x + coin c) = run R x + c := by

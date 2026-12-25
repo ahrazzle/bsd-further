@@ -13,8 +13,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 /-- Rectangles over mesh. -/
@@ -28,9 +27,9 @@ variable {g : Mesh p} (M : Scanner g P S)
 
 abbrev Panel (g : Mesh p) (P : WPrism ν J) (ι : Type) := g.Tile → Subspace P ι
 
-def pane (i : g.Tile) : P.Pane := ⟨M.k,M.d i⟩
+def pane (i : g.Tile) : P.Pane := ⟨M.k, M.d i⟩
 
-def ray (i : g.Tile) : Ray P S := ⟨M.pane i,M.E,g.cell i⟩
+def ray (i : g.Tile) : Ray P S := ⟨M.pane i, M.E, g.cell i⟩
 
 def Fits (h : ℝ) : Prop := ∀ i, (M.ray i).Fits h
 
@@ -40,13 +39,12 @@ def scan (h : ℝ) (x : α → ι → ℤ) (X : Panel g P ι) : Sheet S p α :=
   ∑ i, (M.ray i).radio h x ((M.pane i).dual (X i))
 
 /-- Semantic state of a world as seen by tone probes. -/
-def state (h : ℝ) (w : World S p α) (x : α → ι → ℤ) : Panel g P ι :=
-  fun i => (M.pane i).dual ((M.ray i).hears h w x)
+def state (h : ℝ) (w : World S p α) (x : α → ι → ℤ) : Panel g P ι := fun i =>
+  (M.pane i).dual ((M.ray i).hears h w x)
 
 /-- All probes annihilating X succeed; i.e. state contained in saturated X. -/
 def Reads (h : ℝ) (w : World S p α) (x : α → ι → ℤ) (X : Panel g P ι) :=
   ∀ i, (M.pane i).dual (X i) ≤ (M.ray i).hears h w x
-
 
 variable {h : ℝ} {X Y : Panel g P ι}
 
@@ -79,9 +77,7 @@ lemma scan_bounded (h : ℝ) (x : α → ι → ℤ) (X) :
     (M.scan h x X).Bounded h :=
   Test.bounded_sum.mpr (fun _ _ => Ray.radio_bounded _ _ _ _)
 
-
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
 variable [Flow.Laws G.flow]
 
@@ -91,13 +87,23 @@ lemma checks (fit : M.Fits h) (x : C.Ω → ι → ℤ) (X) :
 
 variable [Probing G]
 
-lemma tune (fit : M.Fits h) (x : C.Ω → ι → ℤ) (hx : M.floor ι ≤ X) (hy : X ≤ Y) :
-    Pays C v (M.scan h x Y) (M.scan h x X)
-      (∑ i, (g.cell i).mu * P.len (X i) (Y i)) := by
+/-- Scanner upgrade for any price per tile: if each row on tile `i` costs `κ i * P.μ`, then
+lowering the scan from `Y` to `X` costs `∑ i, κ i * P.len (X i) (Y i)`. Each tile is one ray
+climb `Ray.tune`, read in the dual subspace. -/
+lemma tune_of_row {κ : g.Tile → ℝ} (fit : M.Fits h) (x : C.Ω → ι → ℤ)
+    (row : ∀ i, (M.ray i).RowPays h v x (κ i)) (hx : M.floor ι ≤ X) (hy : X ≤ Y) :
+    Pays C v (M.scan h x Y) (M.scan h x X) (∑ i, κ i * P.len (X i) (Y i)) := by
   refine Pays.sum (fun i => ?_) _
   rw [← (M.pane i).len_dual (hx i) (hy i)]
-  exact ((M.ray i).tune (fit i) x ((M.pane i).floor_dual _) ((M.pane i).dual_anti (hy i))).enlarge
+  exact ((M.ray i).tune (fit i) x (row i) ((M.pane i).floor_dual _)
+    ((M.pane i).dual_anti (hy i))).enlarge
     (Test.le_total (fun j => (M.ray j).radio h x ((M.pane j).dual (Y j))) i)
+
+/-- The plain scanner, where each row on tile `i` costs `(g.cell i).mu * P.μ`. -/
+lemma tune (fit : M.Fits h) (x : C.Ω → ι → ℤ) (hx : M.floor ι ≤ X) (hy : X ≤ Y) :
+    Pays C v (M.scan h x Y) (M.scan h x X)
+      (∑ i, (g.cell i).mu * P.len (X i) (Y i)) :=
+  M.tune_of_row fit x (fun i => fun att r => (M.ray i).pay_row att x r) hx hy
 
 end Scanner
 end OAI.NumberTheory.RankCircuits.WPrism

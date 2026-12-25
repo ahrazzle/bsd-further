@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,14 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep.Run
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run)
 
@@ -26,7 +23,6 @@ variable (d : I → q.game.D) {m : Scale} {i j : I}
 variable (l : q.DeepLink m i j)
 include l
 
-omit [Soundness] in
 private theorem low_nd (A B : q.Card j) :
     ((q.poolL i j).map A).nd ((q.poolL i j).map B) ≤ 2 * A.nd B := by
   have dx : z.depthRatio (q.s j) (q.s i) ≤ 4 := by

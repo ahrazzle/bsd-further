@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Jet
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.UnaryAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Green
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Rows
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
+public import OAI.NumberTheory.BSD.RADCOM.Rank.FMeet
 
 @[expose] public section
 noncomputable section
@@ -33,21 +34,10 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 /-- Literal unary packet laws on any system with coordinates. -/
 class JetLaw : Prop where
-  jetMat_global (E : Curve) (F : NF) (S : Finset Nat.Primes) (w b : ℝ)
-    {P : E.Point KB} (hp : P ∈ E.rational F) : (E.jetMat F S w P b).Global ⊤
-  jet_eq (W : Coh) [W.Coords] (E : Curve) (t : ℝ) {w b : ℝ}
-    (hb : b ≤ w) (F : NF) (S : Finset Nat.Primes)
-    {P : E.Point KB} (hp : P ∈ E.rational F) :
-    W.jet E t w P b =
-      (W.η.arr (W.unaryIn t w)).map (W.lit.map (E.jetMat F S w P b)).ker
-
   reg_jet (W : Coh) [W.Coords] (E : Curve) (t w : ℝ) (P : E.Point KB) (b : ℝ) :
     W.Reg (W.unary t w) (W.jet E t w P b)
   jet_antitone (W : Coh) [W.Coords] (E : Curve) (t w : ℝ) (P : E.Point KB) :
     Antitone (W.jet E t w P)
-  jet_bot (W : Coh) [W.Coords] (E : Curve) (t : ℝ) (P : E.Point KB)
-    {w b : ℝ} (hb : w ≤ b) :
-    W.jet E t w P b = ⊥
   jet_full (W : Coh) [W.Coords] (E : Curve) (t w : ℝ) (P : E.Point KB)
     {b : ℝ} (hb : b ≤ 0) :
     W.jet E t w P b = (W.η.ob (W.unary t w)).full
@@ -73,7 +63,7 @@ class JetLaw : Prop where
   len_meets_jet (W : Coh) [W.Coords] (E : Curve) (t w : ℝ)
     {ι : Type} [Fintype ι] {P : ι → E.Point KB}
     (hi : Function.Injective P) (b : ι → ℝ) :
-    len (meets (W.η.ob (W.unary t w)).full (fun i => W.jet E t w (P i) (b i))) =
+    len (fmeet (W.η.ob (W.unary t w)).full Finset.univ (fun i => W.jet E t w (P i) (b i))) =
       max (w - ∑ i, max (b i) 0) 0
   charge_meets_spec_jet (W : Coh) [W.Coords] (E : Curve) (t w : ℝ)
     {p : Nat.Primes} (hp : E.Good p) {d : ℝ} (hd : 0 ≤ d)
@@ -81,7 +71,7 @@ class JetLaw : Prop where
     (hi : Function.Injective P) (hP : ∀ i, P i ∈ E.dyadic) (b : ι → ℝ) :
     let v := W.place p
     let A := W.unary t w
-    W.charge (meets (v.red d A).full (fun i => v.spec d A (W.jet E t w (P i) (b i)))) =
+    W.charge (fmeet (v.red d A).full Finset.univ (fun i => v.spec d A (W.jet E t w (P i) (b i)))) =
       d * max (w - ∑ i, max (b i) 0) 0
 
   contact_jet (W : Coh) [W.Coords] (E : Curve) (t w : ℝ)
@@ -112,7 +102,7 @@ class JetLaw : Prop where
 
 namespace Coh
 
-export JetLaw (jet_eq reg_jet jet_antitone jet_bot jet_full len_jet
+export JetLaw (reg_jet jet_antitone jet_full len_jet
   negative_deg_jet arrow_jet unaryTag_jet len_meets_jet charge_meets_spec_jet
   contact_jet interpolation_jet)
 
@@ -120,9 +110,5 @@ namespace Map
 export JetLaw (map_jet)
 end Map
 end Coh
-
-namespace Curve
-export JetLaw (jetMat_global)
-end Curve
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Stable
 public import OAI.NumberTheory.RankCircuits.HX.Iso
@@ -8,7 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open Obj Cable
 namespace Booth
@@ -30,9 +30,6 @@ def space (b : Booth) := ((b.Q.H.zoneSpace.prod b.Q.H.zoneSpace).prod
 instance : Law (b.Facet p a X) (space b) :=
   Law.pull (β := Σ z : Band b.Q.H (core a) × Band b.H a, X ≃ₕ z.1.obj)
     (fun h => ⟨(h.high,h.low),h.plate⟩)
-
-instance : AllLegal (b.Facet p a X) := ⟨fun h I =>
-  ⟨⟨legal_all h.high I,legal_all h.low I⟩,legal_all h.plate I⟩⟩
 
 @[legal] theorem legal_mk : Legal (@mk b) := by
   legal_intro I p hp a ha X hX u hu v hv k hk F hF
@@ -78,13 +75,6 @@ theorem roll {U : X.Sub} {u : h.obj.Sub} (e : h.gate.Matches U u)
     {T t} (k : b.t.Fix T t) : h.gate.Matches (U.roll T) (u.roll t) := by
   rw [h.test, Hom.image_roll]
   exact b.gate_roll _ (h.test.mp e) k
-
-theorem back {U : X.Sub} {u : h.obj.Sub} (e : h.gate.Matches U u)
-    {T t} (k : b.t.Fix T t) : h.gate.Matches (U.back T) (u.back t) := by
-  have q (W : X.Sub) : h.plate.image W = h.plate.symm.preimage W := by
-    rw [Iso.preimage_eq, Iso.symm_symm]
-  rw [h.test,q,Hom.preimage_back,← q]
-  exact b.gate_back _ (h.test.mp e) k
 
 theorem stable {F : X ⟶ₕ X} {f : h.obj ⟶ₕ h.obj} (e : h.gate.Maps h.gate F f)
     (k : ∀ U, F.image U ≤ U) (w : h.obj.Sub) : f.image w ≤ w := by

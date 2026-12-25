@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.InputDefs
@@ -34,12 +35,11 @@ namespace Rotor
 
 variable (R : Rotor W G)
 
-def rawTape (w : ℝ) : Kernel W G :=
-  Classical.epsilon fun T => T.Input R ∧ T.width = w ∧ T.ρ = 1
+def rawTape (w : ℝ) : Kernel W G := Classical.epsilon fun T => T.Input R ∧ T.width = w ∧ T.ρ = 1
 
 /-- Chosen tape of width `max w 0`. -/
-@[expose] def tape (w : ℝ) : Kernel W G :=
-  { R.rawTape (max w 0) with width := max w 0, ρ := 1 }
+@[expose]
+def tape (w : ℝ) : Kernel W G := { R.rawTape (max w 0) with width := max w 0, ρ := 1 }
 
 @[simp] lemma tape_width (w : ℝ) : (R.tape w).width = max w 0 := rfl
 @[simp] lemma tape_ρ (w : ℝ) : (R.tape w).ρ = 1 := rfl

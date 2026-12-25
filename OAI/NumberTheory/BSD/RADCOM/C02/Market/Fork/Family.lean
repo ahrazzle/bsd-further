@@ -2,18 +2,30 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Extension
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Flight
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Pi
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+lemma cons_nonneg {r : ℝ} {s : Clock} (hr : 0 ≤ r) (hs : 0 ≤ s) : 0 ≤ cons r s :=
+  (parts_nonneg _).mpr ⟨hr,hs⟩
+
+abbrev proj {I : Type} {α : I → Type} (i : I) (x : ∀ i, α i) := x i
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Flight -/
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -145,8 +157,6 @@ lemma Ready.short_ht (hx : x.Ready) (hf : Function.Surjective f) :
 /-- Promotion. -/
 def promote (x : XReel C Ω α) := x.flight id 0
 
-@[simp] lemma promote_port : x.promote.port = x.port := rfl
-
 lemma Stock.promote (hx : x.Stock) : x.promote.Ready :=
   hx.flight Function.surjective_id good_zero
 
@@ -182,7 +192,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 
@@ -197,8 +206,6 @@ def pi (x : ∀ i, XReel C (Ω i) (α i)) : XReel C (∀ i, Ω i) (∀ i, α i) 
   port u i := (x i).port (u i)
 
 lemma pi_shot (s) : (pi x).shot s = ∑ i, XShot.pull (proj i) ((x i).shot s) := rfl
-
-@[simp] lemma pi_port (u i) : (pi x).port u i = (x i).port (u i) := rfl
 
 lemma pi_empty [IsEmpty I] (e : (∀ i, α i) ≃ Unit) (E : (∀ i, Ω i) ≃ Unit) :
     (pi x).Iso (unit C) e E :=
@@ -367,7 +374,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 

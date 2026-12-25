@@ -165,7 +165,6 @@ def stack : C.Stack ι :=
   let := Fintype.ofFinite ι
   P.direct.stack
 
-@[simp] theorem stack_total : P.stack.total = X := rfl
 @[simp] theorem stack_part (i) : P.stack.part i = X.sub (P.cut {i}) := rfl
 
 theorem stack_inc (i) : P.stack.inc i = X.incl (P.cut {i}) := by
@@ -197,7 +196,6 @@ theorem cols_event (e) : P.cols ι e = (P e).cols ι := rfl
 theorem cut_cols (e) :
     (P.cols ι).cut e = (X.colsStack ι).box (fun _ => P.cut e) :=
   (X.colsStack ι).cut_diagSelector (fun _ => P) e
-
 variable {κ : Type*} [Finite κ] {ι}
 
 variable {K : Type*} [Field K] [C.Linear K]

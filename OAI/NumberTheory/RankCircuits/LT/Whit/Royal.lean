@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Meter
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Echo
@@ -13,19 +14,17 @@ open Nat (Primes)
 namespace Verse
 
 def Regal (z : (Ade ℚ)ˣ) : Prop :=
-  zen.place.readU z = 1 ∧
-    ∀ (p) (v : Spot ℚ (some p)), ‖(v.place.readU z).val‖ = 1
+  zen.place.readU z = 1 ∧ ∀ (p) (v : Spot ℚ (some p)), ‖(v.place.readU z).val‖ = 1
 
 /-- A singer witness adapted to arithmetic Fourier questions. -/
-structure Royal (S : Set Primes) (ω : (Ade ℚ)ˣ →* ℂ) (t : Primes → ℂ)
-    (f : GL2 (Ade ℚ) → ℂ) extends Singer S ω (fun p _ => t p) f where
+structure Royal (S : Set Primes) (ω : (Ade ℚ)ˣ →* ℂ) (t : Primes → ℂ) (f : GL2 (Ade ℚ) → ℂ)
+    extends Singer S ω (fun p _ => t p) f where
   audible : ∃ g, voice f (crown g) ≠ 0
   unit (z) (hz : Regal z) (x) : f (x * diagA z) = f x
-  low (p) (hp : p ∉ S) (v : Spot ℚ (some p)) :
-    ∀ᶠ z in 𝓝 0, ∀ x, f (x * v.place.postG (lower z)) = f x
-  trim (p) (hp : p ∉ S) (v : Spot ℚ (some p)) (z g)
-    (ne : voice f (diagA z * crown g) ≠ 0) :
-    ‖(v.place.readU z).val‖ = 1
+  low (p) (hp : p ∉ S) (v : Spot ℚ (some p))
+    : ∀ᶠ z in 𝓝 0, ∀ x, f (x * v.place.postG (lower z)) = f x
+  trim (p) (hp : p ∉ S) (v : Spot ℚ (some p)) (z g) (ne : voice f (diagA z * crown g) ≠ 0)
+    : ‖(v.place.readU z).val‖ = 1
 
 lemma clean (p : Primes) : Good ℚ p where
   large := by simpa using p.prop.one_lt

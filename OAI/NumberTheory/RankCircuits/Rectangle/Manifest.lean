@@ -21,7 +21,6 @@ local notation "A" => (P ⟶ᵢ k.mat I I)
 instance : Zero A := ⟨★(0)⟩
 instance : One A := ⟨★(1)⟩
 instance : Add A := ⟨fun x y => ★(x+y)⟩
-instance : Sub A := ⟨fun x y => ★(x-y)⟩
 instance : Neg A := ⟨fun x => ★(-x)⟩
 instance : SMul k.K A := ⟨fun x y => ★(x • y)⟩
 instance [h : HFinite I] : Mul A :=
@@ -37,7 +36,6 @@ instance : One A := ⟨★(1)⟩
 instance : Add A := ⟨fun x y => ★(x+y)⟩
 instance : Sub A := ⟨fun x y => ★(x-y)⟩
 instance : Neg A := ⟨fun x => ★(-x)⟩
-instance : SMul k.K A := ⟨fun x y => ★(x • y)⟩
 instance [h : HFinite I] : Mul A :=
   ⟨fun x y => ★(letI := h; letI := Fintype.ofFinite I; x*y)⟩
 

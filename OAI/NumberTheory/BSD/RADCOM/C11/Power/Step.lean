@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Stable
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Grade
@@ -13,32 +14,37 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet Diag
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Here] [D.Here]
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
-  {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
-  {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
+  {G : QGroup} {P γ : Type} [Zero P] [Finite γ]
+  {f : D.G.Fil γ} {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
   {w : Words f.base P} {w' : Words f.gr P}
 
 /-- In an H-compatible configuration we require witness compatibility too. -/
-structure PairGrade (f : D.G.Fil γ) (s : γ → ℝ) (H : Prop)
-    (A A' : D.C.Ob) (Q Q' : Pack F L) : Prop where
+structure PairGrade (f : D.G.Fil γ) (s : γ → ℝ) (H : Prop) (A A' : D.C.Ob) (Q Q' : Pack F L)
+    : Prop where
   bundle : BundleGrade f s A A'
   pack : H → PackGrade f s Q Q'
 
-structure RealStep (f : D.G.Fil γ) (t : P → Z G → P) (σ : P → γ → ℝ)
-    (w : Words f.base P) (w' : Words f.gr P) (r r' : Realize G F L P) : Prop where
+structure RealStep
+    (f : D.G.Fil γ)
+    (t : P → Z G → P) (σ : P → γ → ℝ) (w : Words f.base P) (w' : Words f.gr P)
+    (r r' : Realize G F L P)
+    : Prop where
   old : r.Valid f.base
   agrees : r.Agrees w t
   law : w.Law
   grade : w.Grades f σ w'
   zero : σ 0 = 0
   blank : r'.blank.NL
-  letter (m) : PairGrade f (σ (WaveCfg.effective U t m)) m.IsH
-    (r.obj m) (r'.obj m) (r.pack m) (r'.pack m)
+  letter (m)
+    : PairGrade f (σ (WaveCfg.effective U t m)) m.IsH (r.obj m) (r'.obj m) (r.pack m) (r'.pack m)
 
-structure Agreement (X : D.G.Ob) (d : Deg D.G.Cut ℝ) (H : Prop)
-    (A : D.C.Ob) (Q : Pack F L) : Prop where
+structure Agreement (X : D.G.Ob) (d : Deg D.G.Cut ℝ) (H : Prop) (A : D.C.Ob) (Q : Pack F L)
+    : Prop where
   form : D.Form A X
   base : Q.base = X
   tgt : H → Q.tgt = A
@@ -64,8 +70,8 @@ lemma wit_ok (h : Agreement f.base d H A Q) (hf : d.Filters f) (hH : H) (i) :
   ⟨hf.valid.cell i, (hf.valid.host i).trans h.base.symm,
     h.wit hH (hf.lo i), h.wit hH (hf.hi i)⟩
 
-variable [FreeUl U] [Pack.Theory.{u}] {X : D.G.Ob} {ww : Words X P}
-  (hv : r.Valid X) (h : r.Agrees ww t)
+variable
+  [FreeUl U] {X : D.G.Ob} {ww : Words X P} (hv : r.Valid X) (h : r.Agrees ww t)
 include hv h
 
 section
@@ -101,7 +107,7 @@ namespace RealStep
 lemma valid (h : RealStep f t σ w w' r r') : r'.Valid f.gr :=
   ⟨h.blank, fun m => (h.letter m).bundle.form⟩
 
-variable [FreeUl U] [Pack.Theory.{u}] [Coh.ChartTheory]
+variable [FreeUl U]
 
 lemma exists_step (hv : r.Valid f.base) (ha : r.Agrees w t)
     (hl : w.Law) (hg : w.Grades f σ w') (hz : σ 0 = 0) :

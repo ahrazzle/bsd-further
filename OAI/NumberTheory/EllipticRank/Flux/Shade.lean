@@ -9,9 +9,7 @@ namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
 open scoped OAI.NumberTheory.EllipticRank.FQ
-set_option synthInstance.maxSize 4096
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
@@ -73,8 +71,6 @@ def preimage {f : X ⟶ₕ Y} (d : Shade r V) (p : Spell f) (cx : Shade r (⊤ :
 @[legal] theorem legal_prod : Legal (@prod z m r) := by unfold prod; legal
 
 @[legal] theorem legal_pi : Legal (@pi z m r) := by unfold pi; legal
-
-@[legal] theorem legal_pow : Legal (@pow z m r) := by unfold pow; legal
 
 @[legal] theorem legal_image : Legal (@image z m r) := by unfold image; legal
 

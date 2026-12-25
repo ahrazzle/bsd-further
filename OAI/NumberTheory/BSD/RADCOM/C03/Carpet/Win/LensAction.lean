@@ -26,13 +26,11 @@ variable (f : S.Hom A B)
 def push (x : L.Cut A) : L.Cut B where
   val := T.Q.right L.a B ⊔ T.Q.map (S.whisker H f) x.val
   lower := le_sup_left
-  upper := sup_le (L.bounds B) ((T.Q.monotone_map _ x.upper).trans
-    (T.Q.map_whisker_right_le L.b f))
+  upper := sup_le (L.bounds B) ((T.Q.monotone_map _ x.upper).trans (T.Q.map_whisker_right_le L.b f))
 
 def pull (y : L.Cut B) : L.Cut A where
   val := T.Q.right L.b A ⊓ T.Q.comap (S.whisker H f) y.val
-  lower := le_inf (L.bounds A) ((T.Q.gc ..).mp
-    ((T.Q.map_whisker_right_le L.a f).trans y.lower))
+  lower := le_inf (L.bounds A) ((T.Q.gc ..).mp ((T.Q.map_whisker_right_le L.a f).trans y.lower))
   upper := inf_le_left
 
 lemma val_push (x) :
@@ -70,17 +68,19 @@ def seed : Builder.Seed S.toPreadd L.Cut where
   comap := L.pull
   gc f x y := by rw [← gap_eq_zero, ← gap_eq_zero, L.gap_push]
   map_id x := Cut.inj (by rw [L.val_push_iso (S.id_iso _), S.whisker_id, T.Q.map_id])
-  map_comp f g x := Cut.inj (by
-    rw [L.val_push, L.val_push, L.val_push, S.whisker_comp, T.Q.map_comp,
-      T.Q.map_sup, ← sup_assoc (T.Q.right L.a _), sup_of_le_left (T.Q.map_whisker_right_le _ _)])
-  map_zero A B x := Cut.inj (by
-    rw [L.val_push, S.whisker_zero, T.Q.map_zero, sup_bot_eq, Cut.val_bot])
-  map_sub f g x := Cut.val_le.mp (by
-    rw [L.val_push, Cut.val_sup, L.val_push, L.val_push, S.whisker_sub,
-      sup_sup_sup_comm (T.Q.right L.a _), sup_idem]
-    exact sup_le_sup le_rfl (T.Q.map_sub ..))
+  map_comp f g x :=
+    Cut.inj (by
+      rw [L.val_push, L.val_push, L.val_push, S.whisker_comp, T.Q.map_comp, T.Q.map_sup,
+        ← sup_assoc (T.Q.right L.a _), sup_of_le_left (T.Q.map_whisker_right_le _ _)])
+  map_zero A B x :=
+    Cut.inj (by rw [L.val_push, S.whisker_zero, T.Q.map_zero, sup_bot_eq, Cut.val_bot])
+  map_sub f g x :=
+    Cut.val_le.mp (by
+      rw [L.val_push, Cut.val_sup, L.val_push, L.val_push, S.whisker_sub,
+        sup_sup_sup_comm (T.Q.right L.a _), sup_idem]
+      exact sup_le_sup le_rfl (T.Q.map_sub ..))
 
-def cylinder (x : L.Cut A) (B : S.Obj) : L.Cut (A*B) where
+def cylinder (x : L.Cut A) (B : S.Obj) : L.Cut (A * B) where
   val := T.Q.map (S.transport (mul_assoc H A B)) (T.Q.right x.val B)
   lower := by
     rw [← T.Q.right_mul]
@@ -135,12 +135,13 @@ abbrev Q : Carpet S where
   rk_one := (L.len_top _).trans T.Q.rk_one
   len_right x B := by rw [L.len_cylinder, L.len_top]
   right_top A B := Cut.inj (T.Q.right_mul L.b A B)
-  right_sup x y B := Cut.inj (by
-    simp only [L.val_cylinder, Cut.val_sup, T.Q.right_sup, T.Q.map_sup])
-  right_one x := Cut.inj (by
-    change (L.push _ _).val = _
-    rw [L.val_push_transport, L.val_cylinder, T.Q.map_transport_map_transport]
-    exact T.Q.right_one _)
+  right_sup x y B :=
+    Cut.inj (by simp only [L.val_cylinder, Cut.val_sup, T.Q.right_sup, T.Q.map_sup])
+  right_one x :=
+    Cut.inj (by
+      change (L.push _ _).val = _
+      rw [L.val_push_transport, L.val_cylinder, T.Q.map_transport_map_transport]
+      exact T.Q.right_one _)
   right_mul := L.cylinder_mul
   right_map := L.cylinder_push
   map_whisker_right_le := L.push_cylinder_le

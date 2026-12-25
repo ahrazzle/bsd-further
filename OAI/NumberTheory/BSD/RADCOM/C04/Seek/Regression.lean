@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Gaussian
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Shortfall
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 
 /-!
 # Gaussian regression near a hit
@@ -60,7 +61,10 @@ omit hf ha in
 private lemma tiny (hz : Window s.n z) :
     exp (-(T g s.n ^ 2) / 2 - z - (s.n:ℝ)^2 / 2) ≤ s.q / N s.n ^ 3 := by
   rw [exp_sub, exp_sub]
-  pmoney h only [h.exp_half_le, hz]
+  rw [← mul_one_div (Real.exp _),one_div, ← exp_neg]
+  have b : T g s.n ^ 100 ≤ exp ((s.n:ℝ)^2/2) :=
+    h.gaussian_margin.trans (exp_le_exp.mpr (by linarith [sq_nonneg (s.n:ℝ)]))
+  lcash only [h.exp_half_le, (h.window_exp hz).2, b, h.T_lo, h.N_huge, h.qp]
 
 lemma upper_dev (hz : Window s.n z) (e : s.pred f a = 0) :
     len (s.hit z a ⊓ s.hcut f (slack s.n)) ≤ s.q / N s.n ^ 3 := by
@@ -71,7 +75,7 @@ lemma upper_dev (hz : Window s.n z) (e : s.pred f a = 0) :
   rintro ω ⟨(hx : tz g s.n z ≤ _), hy⟩
   have ht := h.Tp
   have ly : (s.n:ℝ)^2 ≤ s.raw f ω :=
-    le_trans (by pmoney h only)
+    le_trans (by lcash only [h.n_pow, h.N_huge, h.lam_lo, h.T_lo] unfold [slack, Play.Λ])
       ((le_div_iff₀' h.Λp).mp (show slack s.n ≤ _ from hy))
   simp only [Gauss.Model.c_add_left, Gauss.Model.c_add_right, Gauss.Model.c_smul_left,
     Gauss.Model.c_smul_right, h.std_var ra ha, M.symm (s.raw f) (s.std a),
@@ -95,13 +99,19 @@ lemma regress (hz : Window s.n z) :
   have le : t ≤ s.pred f a := sub_le_self _ (div_nonneg (sq_nonneg _) h.Λp.le)
   apply (shortfall_shift _ _ le).trans
   rw [show s.pred f a - t = _ from sub_sub_cancel _ _]
-  pmoney h only [sf,h.hit_le ha hz]
+  have a : (N s.n)^10 ≤ s.Λ := by lcash only [h.T_lo, h.lam_lo, h.N_huge] unfold [Play.Λ]
+  apply add_le_halves
+  · lcash only [sf, a, h.N_huge, h.qp]
+  · lcash only [a, h.hit_le ha hz, h.n_pow, h.qp, h.huge]
 
 omit hf in
 lemma high_dev (hf' : InCap 0 1 f) (hz : Window s.n z) (hp : 1 - slack s.n ≤ s.pred f a) :
     shortfall (s.hit z a) (s.H f) 1 ≤ s.q * N s.n ^ (-0.29:ℝ) := by
   apply (shortfall_shift _ _ (h.pred_upper ha hf'.2)).trans
-  pmoney h only [hp,h.regress ha (h.unit_cap hf') hz,h.hit_le ha hz,len_nonneg (s.hit z a)]
+  apply add_le_halves
+  · lcash only [h.regress ha (h.unit_cap hf') hz, h.qp, h.N_huge]
+  · have bound : 1 - s.pred f a ≤ slack s.n := by linarith only [hp]
+    lcash only [bound, h.hit_le ha hz, len_nonneg (s.hit z a), h.qp, h.N_huge] unfold [slack]
 
 omit hf ha
 
@@ -128,7 +138,8 @@ private lemma off_gap (hz : Window s.n z) {c} (hc : s.Legal c) {r t : ℝ}
     rw [cast_grids] at close
     have b : (2 * T g s.n * a + 2 * a^2) * |r - t| ≤ (s.n:ℝ)^2 := by
       unfold a
-      pmoney h only [close,binWidth_le h.three]
+      rw [add_mul]
+      apply add_le_halves <;> lcash only [close, binWidth_le h.three, h.huge, h.Tp]
     linear_combination b
   apply le_trans _ (h.tiny hz)
   apply M.chernoff Z

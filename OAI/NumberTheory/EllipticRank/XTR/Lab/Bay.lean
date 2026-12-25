@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lab.Metric
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Lab
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
@@ -121,20 +120,6 @@ theorem Beam.opp (h : F.Beam X X') : Opp p X X' :=
 
 theorem Beam.span (h : F.Beam X X') : F.Span X := ⟨_,h⟩
 theorem Span.cal (h : F.Span X) : F.Cal X := h.choose_spec.fst
-
-theorem Cal.near (h : F.Cal X) (k : X ≈ᵣ[p] Y) : F.Cal Y := by
-  refine ⟨h.mild.near k, ?_⟩
-  intro x x' a
-  trop only [k.pair_l (F.mild a),k.pair_l (F.mild (F.symm a)),h.splits a]
-
-theorem Beam.near (h : F.Beam X X') (a : X ≈ᵣ[p] Y) (b : X' ≈ᵣ[p] Y') : F.Beam Y Y' := by
-  refine ⟨h.fst.near a, h.snd.near b, ?_⟩
-  intro z k
-  trop only [a.pair_r k.mild,b.pair_r k.mild,h.splits k]
-
-theorem Span.near (h : F.Span X) (a : X ≈ᵣ[p] Y) : F.Span Y :=
-  (h.choose_spec.near a (.refl _)).span
-
 theorem Cal.ext (h : F.Cal X) (k : F.Cal Y)
     (e : ∀ Z, F.Cal Z → X.pair Z =ₐ[p] Y.pair Z) : X ≈ᵣ[p] Y := by
   rw [Near,d2_formula]

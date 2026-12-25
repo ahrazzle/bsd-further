@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Page
 
 /-! An integral tensor network on a row. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -27,11 +27,11 @@ variable {D B X J : Type}
 def Gate.Small (g : Gate D J) : Prop := ∀ e x, |g.sign e x| ≤ 1
 
 /-- Cable index (source and direction). -/
-@[oom_inline] abbrev Cable (D B X : Type) := (B × X) × D
+@[oom_inline]
+abbrev Cable (D B X : Type) := (B × X) × D
 
 /-- From global cable data to incident cable data. -/
-def Frame.feed [AddCommGroup X] (g : Frame D B X)
-    (x : Cable D B X → ℕ) (z : B × X) : Port D → ℕ
+def Frame.feed [AddCommGroup X] (g : Frame D B X) (x : Cable D B X → ℕ) (z : B × X) : Port D → ℕ
   | (d, false) => x (z, d)
   | (d, true) => x (g.send (d, true) z, d)
 
@@ -59,8 +59,7 @@ lemma card_input : #(r.input) = 2 ^ r.web.W := by
 variable [AddCommGroup X]
 
 /-- Contraction value on exterior data: product of gates summed over cable assignments. -/
-def eval (e : B × X → J → ℕ) : ℤ :=
-  ∑ x ∈ r.input, ∏ z, (r.gate z).sign (e z) (r.graph.feed x z)
+def eval (e : B × X → J → ℕ) : ℤ := ∑ x ∈ r.input, ∏ z, (r.gate z).sign (e z) (r.graph.feed x z)
 
 lemma feed_ok (good : r.web.Good) {x} (hx : x ∈ r.input) (z p) :
     r.graph.feed x z p < 2 ^ (r.gate z).w p := by

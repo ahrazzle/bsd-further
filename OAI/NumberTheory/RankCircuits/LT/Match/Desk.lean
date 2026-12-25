@@ -25,7 +25,7 @@ structure Stamp (t : Flight F E) (s : Set (Place F)) (A : Parcel E) (B : Parcel 
 /-- A region policy for accepting factors. -/
 structure Rule (t : Flight F E) (α : Type) (s : Set (Place F)) where
   takes : Set α → Parcel E → Parcel F → Prop
-  mul {c d A B C D} : takes c A B → takes d C D → Disjoint c d → takes (c ∪ d) (A*C) (B*D)
+  mul {c d A B C D} : takes c A B → takes d C D → Disjoint c d → takes (c ∪ d) (A * C) (B * D)
   check {c A B} : takes c A B → Stamp t s A B
 
 /-- A desk is an array of rules. -/
@@ -64,7 +64,7 @@ private lemma batch_ok {M c p} (h : D.ledger.Batch M c p) :
 
 /-- Saturated matching judgement. -/
 def Safe (c : Set α) (A : Parcel E) (B : Parcel F) : Prop :=
-  D.ledger.Safe (fun p => t.Matches p.1 p.2) c (A,B)
+  D.ledger.Safe (fun p => t.Matches p.1 p.2) c (A, B)
 
 namespace Safe
 variable {D} {c d : Set α} {A A' : Parcel E} {B B' : Parcel F}
@@ -159,36 +159,39 @@ namespace Rule
 variable {A : Parcel E} {B : Parcel F}
 
 /-- One idempotent pair. -/
-def fixed (h : Stamp t s A B) (a : A*A=A) (b : B*B=B) : Rule t α s where
+def fixed (h : Stamp t s A B) (a : A * A = A) (b : B * B = B) : Rule t α s where
   takes _ X Y := X = A ∧ Y = B
-  mul := by rintro _ _ _ _ _ _ ⟨rfl,rfl⟩ ⟨rfl,rfl⟩ _; exact ⟨a,b⟩
-  check := by rintro _ _ _ ⟨rfl,rfl⟩; exact h
+  mul := by rintro _ _ _ _ _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ _; exact ⟨a, b⟩
+  check := by rintro _ _ _ ⟨rfl, rfl⟩; exact h
 
 /-- Spend a charge once for a matched pair in an idempotent corner. -/
-def once (h : Stamp t s A B) (a : A*A=A) (b : B*B=B) (i : α) : Rule t α s where
-  takes c X Y := (X = A ∧ Y = B) ∨
-    (i ∈ c ∧ Stamp t s X Y ∧ A*X=X ∧ X*A=X ∧ B*Y=Y ∧ Y*B=Y)
+def once (h : Stamp t s A B) (a : A * A = A) (b : B * B = B) (i : α) : Rule t α s where
+  takes c X Y :=
+    (X = A ∧ Y = B) ∨ (i ∈ c ∧ Stamp t s X Y ∧ A * X = X ∧ X * A = X ∧ B * Y = Y ∧ Y * B = Y)
   mul := by
-    rintro c d X Y X' Y' (⟨rfl,rfl⟩|⟨m,hx,p,q,r,u⟩) (⟨rfl,rfl⟩|⟨n,hy,p',q',r',u'⟩) hd
-    · exact .inl ⟨a,b⟩
-    · rw [p',r']
-      exact .inr ⟨Or.inr n,hy,p',q',r',u'⟩
-    · rw [q,u]
-      exact .inr ⟨Or.inl m,hx,p,q,r,u⟩
+    rintro c d X Y X' Y' (⟨rfl, rfl⟩ | ⟨m, hx, p, q, r, u⟩) (⟨rfl, rfl⟩ | ⟨n, hy, p', q', r', u'⟩)
+      hd
+    · exact .inl ⟨a, b⟩
+    · rw [p', r']
+      exact .inr ⟨Or.inr n, hy, p', q', r', u'⟩
+    · rw [q, u]
+      exact .inr ⟨Or.inl m, hx, p, q, r, u⟩
     · exact (Set.disjoint_left.mp hd m n).elim
   check := by
-    rintro _ _ _ (⟨rfl,rfl⟩|k)
+    rintro _ _ _ (⟨rfl, rfl⟩ | k)
     · exact h
     · exact k.2.1
 
 /-- Arbitrary paired words. -/
-def word {τ : Type*} (x : τ → Parcel E) (y : τ → Parcel F)
-    (h : ∀ l : List τ, Stamp t s (l.map x).prod (l.map y).prod) : Rule t α s where
+def word
+    {τ : Type*} (x : τ → Parcel E) (y : τ → Parcel F)
+    (h : ∀ l : List τ, Stamp t s (l.map x).prod (l.map y).prod)
+    : Rule t α s where
   takes _ X Y := ∃ l : List τ, X = (l.map x).prod ∧ Y = (l.map y).prod
   mul := by
-    rintro _ _ _ _ _ _ ⟨l,rfl,rfl⟩ ⟨m,rfl,rfl⟩ _
+    rintro _ _ _ _ _ _ ⟨l, rfl, rfl⟩ ⟨m, rfl, rfl⟩ _
     exact ⟨l ++ m, by simp⟩
-  check := by rintro _ _ _ ⟨l,rfl,rfl⟩; exact h l
+  check := by rintro _ _ _ ⟨l, rfl, rfl⟩; exact h l
 
 end Rule
 

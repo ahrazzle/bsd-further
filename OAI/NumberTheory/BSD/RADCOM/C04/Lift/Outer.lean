@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LitReady
@@ -17,11 +18,11 @@ variable (L : Ultra U W V) [L.FractionLaws] [L.Here]
 
 /-- The ultraproduct is compatible with zone projections on reduction cuts. -/
 class Parts : Prop where
-  cut_part {p : RP} (s : Zone p) {h : ℝ} {hh : 0 ≤ h} {a : L.BLink} {X Y} :
-    ((L.place p).red hh a).Cut X Y →
-    ((L.place p).red hh a).Cut
-      (fun i => (W i).part s (((W i).place p).red h (a.src i)) (X i))
-      (V.part s ((V.place p).red h a.tgt) Y)
+  cut_part {p : RP} (s : Zone p) {h : ℝ} {hh : 0 ≤ h} {a : L.BLink} {X Y}
+    : ((L.place p).red hh a).Cut X Y
+      → ((L.place p).red hh a).Cut
+        (fun i => (W i).part s (((W i).place p).red h (a.src i)) (X i))
+        (V.part s ((V.place p).red h a.tgt) Y)
 
 variable {L}
 
@@ -38,11 +39,14 @@ namespace C04.Lift
 
 /-- Arithmetic system ultraproduct with compatible trim. -/
 class Outer : Prop where
-  limit {ι : Type u} [Small.{1} ι] [UPTheory] (U : Ultrafilter ι) [FreeUl U]
-    (W : ι → Coh) [∀ i, (W i).Coords] (D₀ : ℕ → ℕ) (h : ∀ i, LitReady D₀ (W i)) :
-    ∃ (V : Coh) (_ : V.Coords) (L : Coh.Limit U W V) (_ : L.Here) (_ : L.Parts)
-      (T : Coh) (_ : T.Coords) (_ : T.Dense) (_ : T.Trimmed)
-      (F : T.Strong V), LitReady D₀ T ∧ F.Trim ∧ F.Coords
+  limit
+    {ι : Type u} [Small.{1} ι] [UPTheory]
+    (U : Ultrafilter ι) [FreeUl U]
+    (W : ι → Coh) [∀ i, (W i).Coords]
+    (D₀ : ℕ → ℕ) (h : ∀ i, LitReady D₀ (W i))
+    : ∃ (V : Coh) (_ : V.Coords) (L : Coh.Limit U W V) (_ : L.Here) (_ : L.Parts) (T : Coh)
+        (_ : T.Coords) (_ : T.Dense) (_ : T.Trimmed) (F : T.Strong V),
+      LitReady D₀ T ∧ F.Trim ∧ F.Coords
 
 end C04.Lift
 

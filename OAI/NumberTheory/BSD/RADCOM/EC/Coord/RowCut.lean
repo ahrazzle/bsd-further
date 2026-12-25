@@ -11,7 +11,6 @@ at most the matrix size.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
@@ -21,7 +20,7 @@ section
 variable [Zero R]
 
 def cutRows (k : ℕ) (M : Matrix (Fin n) κ R) : Matrix (Fin k) κ R :=
-  Matrix.of fun i j => if h : i.val < n then M ⟨i.val,h⟩ j else 0
+  Matrix.of fun i j => if h : i.val < n then M ⟨i.val, h⟩ j else 0
 
 variable (k : ℕ) (M : Matrix (Fin n) κ R)
 
@@ -74,8 +73,8 @@ lemma cutRows_mul (N : Matrix κ τ R) :
 end
 
 /-- Stack the respective prefixes. -/
-def stackRows [Zero R] (k : ι → ℕ) (M : ι → Matrix (Fin n) κ R) :
-    Matrix ((i : ι) × Fin (k i)) κ R :=
+def stackRows [Zero R] (k : ι → ℕ) (M : ι → Matrix (Fin n) κ R)
+    : Matrix ((i : ι) × Fin (k i)) κ R :=
   Matrix.of fun i => cutRows (k i.1) (M i.1) i.2
 
 variable (k : ι → ℕ) (M : ι → Matrix (Fin n) κ R)

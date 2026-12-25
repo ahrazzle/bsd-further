@@ -61,7 +61,6 @@ variable [G.Ab] (q : S.Shapes)
 /-- Carrier equalities hold even off-domain. -/
 structure Strict : Prop where
   sub (A X) : S.η (q.sub A X) = (S.η A).sub X
-  quot (A X) : S.η (q.quot A X) = (S.η A).quot X
   move (A f) : S.η (q.move A f) = f.tgt
 
 def domain (A : S.F) (f : G.Arr) : S.F :=
@@ -101,12 +100,6 @@ theorem domain (A f) : S.η (q.domain A f) = f.src :=
 
 theorem range (A f) : S.η (q.range A f) = f.tgt :=
   (h.move ..).trans (Arr.tgt_outOf ..)
-
-theorem slice (A s) : S.η (q.slice A s) = s.obj :=
-  h.range _ _
-
-theorem total (O) (t : G.Stack ι) (A) : S.η (q.total O t A) = t.total :=
-  h.move _ _
 
 end Strict
 end Shell.Shapes

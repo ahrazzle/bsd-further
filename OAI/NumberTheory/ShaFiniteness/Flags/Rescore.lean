@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Lives
@@ -20,18 +21,15 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Set Filter Topology
 variable {X : Type*} [Flags X] {x : X} {f : ℝ → ℝ}
 
 /-- Rescore by applying f. Intended for monotone continuous f on a bounded flag. -/
-def rescore (f : ℝ → ℝ) (x : X) : X :=
-  assemble X fun t => ⨅ s, ⨅ (_ : f s < t), cut x s
+def rescore (f : ℝ → ℝ) (x : X) : X := assemble X fun t => ⨅ s, ⨅ (_ : f s < t), cut x s
 
-theorem cut_rescore (hf : Monotone f) (hx : Capped x) (t : ℝ) :
-    cut (rescore f x) t = ⨅ s, ⨅ (_ : f s < t), cut x s := by
+theorem cut_rescore (hf : Monotone f) (hx : Capped x) (t : ℝ)
+    : cut (rescore f x) t = ⨅ s, ⨅ (_ : f s < t), cut x s := by
   obtain ⟨a, b, hx⟩ := hx
   let g (t : ℝ) := ⨅ s, ⨅ (_ : f s < t), cut x s
-  have hle {s t : ℝ} (h : f s < t) : g t ≤ cut x s := by
-    exact iInf₂_le (κ := fun u => f u < t) _ h
-  have hg : Antitone g := fun _ _ h =>
-    le_iInf₂ (fun _ hs => hle (lt_of_lt_of_le hs h))
-  refine congrFun (cut_assemble (isFil_bounded g hg ?_ (f a) (f (b+1)) ?_ ?_)) t
+  have hle {s t : ℝ} (h : f s < t) : g t ≤ cut x s := by exact iInf₂_le (κ := fun u => f u < t) _ h
+  have hg : Antitone g := fun _ _ h => le_iInf₂ (fun _ hs => hle (lt_of_lt_of_le hs h))
+  refine congrFun (cut_assemble (isFil_bounded g hg ?_ (f a) (f (b + 1)) ?_ ?_)) t
   · intro u
     have e : (⨅ s : Iio u, g s) = g u := by
       refine le_antisymm (le_iInf₂ fun r hr => ?_) (le_iInf (fun s => hg s.property.le))
@@ -62,8 +60,7 @@ end OAI.NumberTheory.ShaFiniteness
 namespace OAI.NumberTheory.HeckeWeil.AR
 open MeasureTheory Set Filter OAI.NumberTheory.ShaFiniteness
 
-variable {X : Type*} [Flags X] {x y : X} {f : ℝ → ℝ}
-  {S : Set X} {μ : Measure (X → ℝ)} {c : ℝ}
+variable {X : Type*} [Flags X] {x y : X} {f : ℝ → ℝ} {S : Set X} {μ : Measure (X → ℝ)} {c : ℝ}
 
 lemma MaxFlat.rescore_mem (hs : MaxFlat S) (hf : Monotone f) (h : x ∈ S) (hx : Capped x) :
     rescore f x ∈ S :=

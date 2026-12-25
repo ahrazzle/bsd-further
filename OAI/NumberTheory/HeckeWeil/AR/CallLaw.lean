@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Call
@@ -12,25 +13,28 @@ open MeasureTheory Set
 open scoped ENNReal unitInterval
 
 /-- Scalar transform with strike s. -/
-def strike (μ : Measure ℝ) (s : ℝ) : ℝ :=
-  ∫ t, max (t - s) 0 ∂μ
+def strike (μ : Measure ℝ) (s : ℝ) : ℝ := ∫ t, max (t - s) 0 ∂μ
 
-/-- Calls encode a distribution, via secant slopes testing tail probabilities.
+/--
+Calls encode a distribution, via secant slopes testing tail probabilities.
 For fixed mass and first moment, call dominance implies second moment increase
-(strict for distinct distributions). -/
+(strict for distinct distributions).
+-/
 class StrikeAPI : Prop where
-  strike_ext {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-      (hμ : Integrable (fun t => t) μ) (hν : Integrable (fun t => t) ν)
-      (h : ∀ s, strike μ s = strike ν s) :
-    μ = ν
-  strike_secant {μ : Measure ℝ} [IsFiniteMeasure μ]
-      (hμ : Integrable (fun t => t) μ) {s t : ℝ} (h : s < t) :
-    (strike μ s - strike μ t) / (t - s) ∈ Icc (μ.real (Ici t)) (μ.real (Ioi s))
-  strike_dominance {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-      (hμ : Integrable (fun t => t ^ 2) μ) (hν : Integrable (fun t => t ^ 2) ν)
-      (h₀ : μ.real univ = ν.real univ) (h₁ : (∫ t, t ∂μ) = ∫ t, t ∂ν)
-      (h : ∀ s, strike μ s ≤ strike ν s) :
-    μ = ν ∨ (∫ t, t ^ 2 ∂μ) < ∫ t, t ^ 2 ∂ν
+  strike_ext
+    {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (hμ : Integrable (fun t => t) μ) (hν : Integrable (fun t => t) ν)
+    (h : ∀ s, strike μ s = strike ν s)
+    : μ = ν
+  strike_secant
+    {μ : Measure ℝ} [IsFiniteMeasure μ] (hμ : Integrable (fun t => t) μ) {s t : ℝ} (h : s < t)
+    : (strike μ s - strike μ t) / (t - s) ∈ Icc (μ.real (Ici t)) (μ.real (Ioi s))
+  strike_dominance
+    {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (hμ : Integrable (fun t => t ^ 2) μ) (hν : Integrable (fun t => t ^ 2) ν)
+    (h₀ : μ.real univ = ν.real univ) (h₁ : (∫ t, t ∂μ) = ∫ t, t ∂ν)
+    (h : ∀ s, strike μ s ≤ strike ν s)
+    : μ = ν ∨ (∫ t, t ^ 2 ∂μ) < ∫ t, t ^ 2 ∂ν
 
 export StrikeAPI (strike_ext strike_secant strike_dominance)
 
@@ -39,12 +43,11 @@ variable {X : Type*} [WBT X]
 
 /-- Displacement distribution (from `x` to `y`), specified by its calls. -/
 def displ (x y : X) : Measure ℝ :=
-  Classical.epsilon fun μ => IsFiniteMeasure μ ∧ Integrable (fun t => t) μ ∧
-    ∀ s, call x y s = strike μ s
+  Classical.epsilon fun μ =>
+    IsFiniteMeasure μ ∧ Integrable (fun t => t) μ ∧ ∀ s, call x y s = strike μ s
 
 /-- Twice the total area of calls in both directions on positive strikes. -/
-def area (x y : X) : ℝ :=
-  2 * ∫ s in Ioi 0, call x y s + call y x s
+def area (x y : X) : ℝ := 2 * ∫ s in Ioi 0, call x y s + call y x s
 
 end
 
@@ -59,7 +62,6 @@ class LawTheory (X : Type*) [WBT X] : Prop where
   displ_abs (x y : X) : (∫ t, |t| ∂displ x y) = d1 x y
   displ_area (x y : X) : (∫ t, t ^ 2 ∂displ x y) = area x y
   integrableOn_call (x y : X) (s : ℝ) : IntegrableOn (call x y) (Ioi s) volume
-  area_le (x y : X) : area x y ≤ dist x y ^ 2
   area_eq_iff {x y : X} (hx : Tight x) : area x y = dist x y ^ 2 ↔ Tight y
   displ_self (x : X) : displ x x = ENNReal.ofReal (rate X) • Measure.dirac 0
   displ_rev (x y : X) : (displ x y).map (fun t => -t) = displ y x
@@ -69,9 +71,10 @@ class LawTheory (X : Type*) [WBT X] : Prop where
   displ_inf (x y : X) (s : ℝ) : displ x (y ⊓ shift x s) = (displ x y).map (min s)
   displ_sup (x y : X) (s : ℝ) : displ x (y ⊔ shift x s) = (displ x y).map (max s)
 
-export LawTheory (displ_mass displ_int displ_sq displ_call displ_mean displ_abs displ_area
-  integrableOn_call area_le area_eq_iff displ_self displ_rev displ_shift_right
-  displ_chord displ_le displ_inf displ_sup)
+export LawTheory
+  (displ_mass displ_int displ_sq displ_call displ_mean displ_abs displ_area integrableOn_call
+    area_eq_iff displ_self displ_rev displ_shift_right displ_chord displ_le displ_inf
+    displ_sup)
 
 attribute [instance] LawTheory.displ_finite
 

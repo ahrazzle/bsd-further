@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Analysis
@@ -12,8 +13,6 @@ Compactness and the faithful isometric action on columns.
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.QMat
-
-open scoped RealInnerProductSpace
 
 variable {ι κ : Type}
 
@@ -41,19 +40,19 @@ instance : CompactSpace (unitary (QMat ι ι)) := by
   refine (isCompact_closedBall 0 ‖(1 : QMat ι ι)‖).of_isClosed_subset isClosed_unitary ?_
   rintro U hU
   rw [Metric.mem_closedBall, dist_zero_right]
-  simpa only [mul_one] using
-    (norm_unitary_mul ⟨U,hU⟩ (1 : QMat ι ι)).le
+  simpa only [mul_one] using (norm_unitary_mul ⟨U, hU⟩ (1 : QMat ι ι)).le
 
 /-- Standard quaternionic representation (as real orthogonal representation). -/
 def unitaryCol : unitary (QMat ι ι) →* (QCol ι ≃ₗᵢ[ℝ] QCol ι) where
-  toFun U :=
-    { toFun x := U.val * x
-      invFun x := U.val.adj * x
-      map_add' := mul_add _
-      map_smul' r x := mul_smul ..
-      left_inv x := by dsimp only; rw [← mul_assoc, adj_mul_unitary, one_mul]
-      right_inv x := by dsimp only; rw [← mul_assoc, unitary_mul_adj, one_mul]
-      norm_map' := norm_unitary_mul U }
+  toFun U := {
+    toFun x := U.val * x
+    invFun x := U.val.adj * x
+    map_add' := mul_add _
+    map_smul' r x := mul_smul ..
+    left_inv x := by dsimp only; rw [← mul_assoc, adj_mul_unitary, one_mul]
+    right_inv x := by dsimp only; rw [← mul_assoc, unitary_mul_adj, one_mul]
+    norm_map' := norm_unitary_mul U
+  }
   map_one' := LinearIsometryEquiv.ext fun _ => one_mul _
   map_mul' _ _ := LinearIsometryEquiv.ext fun _ => mul_assoc ..
 

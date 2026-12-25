@@ -11,12 +11,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology
 open scoped Classical
 
-variable {S : Scene} {p : Nat.Primes} {A B : Type}
+variable
+  {S : Scene} {p : Nat.Primes} {A B : Type}
   [CommRing A] [Algebra (Cp p) A] [CommRing B] [Algebra (Cp p) B]
 
-
 open Polynomial
-
 
 /-- Pair of low and high ports. -/
 structure Duo (X : Type) where
@@ -27,7 +26,7 @@ structure Duo (X : Type) where
 namespace Duo
 variable {X : Type} (d : Duo X)
 
-def shape : Shape X := ⟨Book.single d.hi,d.lo,d.ok⟩
+def shape : Shape X := ⟨Book.single d.hi, d.lo, d.ok⟩
 def tool : Tool X := fun _ => d.shape
 abbrev left : Line X := fun _ => d.hi
 abbrev right : Line X := fun _ => d.lo
@@ -55,7 +54,6 @@ def pulse (lo hi : Pair S.Site) := Aero.pulse i.price (i.warm lo) (i.warm hi)
 
 lemma warm_low : Aero.Low (i.warm d.lo) (i.warm d.hi) :=
   d.ok.imp (fun h => div_lt_div_of_pos_right h i.t_pos) (congrArg _)
-
 
 lemma rent_pulse : i.rent d.shape = i.pulse d.lo d.hi := by
   apply EReal.coe_injective
@@ -88,7 +86,6 @@ lemma pieces_taps (x y : A) :
   rw [pieces,bank,tap_pack (l:=d.left)]
   simp [Tool.upper,tool,shape,State.bank_single]; rfl
 
-
 lemma mask_le_left (x : A) : mask p d.tool x ≤ tap p d.left x := by
   simpa [d.pieces_taps] using mask_le (p:=p) d.tool x 0
 
@@ -108,7 +105,6 @@ lemma split {u : Store S p A} (s : Sat u) {z : u.B}
     h.mono fun _ h => h.weaken (le_add_of_nonneg_left (token_nn _))⟩
 
 end Duo
-
 
 /-! ## Pulse asymptotics -/
 
@@ -137,7 +133,6 @@ lemma pulse_limit (lo hi : Pair S.Site) {d} (h : Scene.Step lo.site hi.site d)
   refine ht.congr (fun i => ?_)
   change _ = hingeCost (i.q.dist _ _) (_/_ - _/_) - _
   rw [sub_div]; ring
-
 
 variable {p}
 

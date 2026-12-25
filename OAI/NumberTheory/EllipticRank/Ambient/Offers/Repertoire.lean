@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Offers.Headliner
@@ -10,7 +11,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] snapshot
 

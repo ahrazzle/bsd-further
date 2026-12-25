@@ -19,6 +19,14 @@ def notch (s : Stamp) (n i : ℕ) : Stamp :=
     t := min s.t (((max i 1 : ℕ) : ℝ) / (max n 1 : ℕ))
     t_pos := lt_min s.t_pos (by positivity) }
 
+/-- Count the orders after truncation before transferring to a nonstandard slot. -/
+theorem notch_m (s : Stamp) (n i : ℕ) : (s.notch n i).m n = min (s.m n) (max i 1) := by
+  rcases n with _ | n
+  · simp [Stamp.m]
+  simp only [Stamp.m, Stamp.notch, max_eq_left (show 1 ≤ n.succ from Nat.succ_pos n)]
+  rw [mul_min_of_nonneg _ _ (by positivity), mul_div_cancel₀ _ (by positivity),
+    Monotone.map_min Nat.ceil_mono, Nat.ceil_natCast]
+
 end Stamp
 
 namespace Params
@@ -47,13 +55,6 @@ theorem notch_t : (z.notch s i).t = min s.t ((max (i : ℝˢ) 1) / z.n) := by
   have h := z.n_pos
   standardize with h
   simp [Stamp.notch, max_eq_left (show 1 ≤ _ from h)]
-
-theorem notch_m : (z.notch s i).m z.n = min (s.m z.n) (max i 1) := by
-  have h := z.n_pos
-  standardize with h
-  simp only [Stamp.m, Stamp.notch, max_eq_left (show 1 ≤ _ from h)]
-  rw [mul_min_of_nonneg _ _ (by positivity), mul_div_cancel₀ _ (by positivity),
-    Monotone.map_min Nat.ceil_mono, Nat.ceil_natCast]
 
 theorem notch_full {i : ℕˢ} (h : s.m z.n ≤ i) : z.notch s i = s := by
   apply Slot.ext (z.notch_I ..)

@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Rate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Alignment
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-!
 The *density* of a history is expected rent increment on its window divided
@@ -72,9 +72,11 @@ lemma Weight.ramp {f : Fin k → ℝ} (w : Weight f) (G : ℕ → ℝ)
       refine (mul_le_of_le_one_left (pos k.zero_le) le).trans ?_
       simpa [P]
 
-@[money_unfold] def bandwidth (k : ℕ) : ℝ := 2 * Real.log k
+def bandwidth (k : ℕ) : ℝ := 2 * Real.log k
 
-lemma Fine.bandwidth (h : Fine g k) : 1 ≤ bandwidth k := by money only [h.big]
+lemma Fine.bandwidth (h : Fine g k) : 1 ≤ bandwidth k := by
+  change 1 ≤ 2 * Real.log k
+  lcash only [h.big]
 
 namespace Layout
 
@@ -195,7 +197,7 @@ lemma gain_through {t} (le : t ≤ k) :
 lemma gain_lower (t : ℕ) (le : t ≤ k) :
     t * p.density c x - 8*W ≤ p.gain c i x t := by
   refine le_trans ?_ (h.gain_through i x le)
-  have bound : 4*η k*W*(t+1:ℝ) ≤ 8*W := by money only [le, h.big]
+  have bound : 4*η k*W*(t+1:ℝ) ≤ 8*W := by lcash only [le, h.big] unfold [η, δ, bandwidth]
   linear_combination h.density_nonneg x + bound
 
 lemma gain_zero : p.gain c i x 0 ≤ 4*W := by
@@ -319,7 +321,15 @@ theorem high_yield : Step.full.diff c - δ k 0.1 ≤ p.book.yield p.j c := by
   refine le_trans ?_ (sub_le_sub (mul_le_mul_of_nonneg_right h.credit_full h.root_mem.1) le_rfl)
   rw [sub_mul, one_mul, sub_sub]
   refine sub_le_sub le_rfl ?_
-  money only [h.big, h.axes, h.fact, h.root_mem.2]
+  have a : bandwidth k ≤ 2 * (k:ℝ) ^ (0.001:ℝ) := by
+    exact mul_le_mul_of_nonneg_left (growth h.big).2 (by norm_num)
+  have b := h.fact.trans (growth h.big).2
+  have d : ((g+1:ℕ):ℝ) ≤ 2*(k:ℝ)^(0.001:ℝ) := by push_cast; exact h.axis_bound
+  apply add_le_halves
+  · lcash only [h.big, h.root_mem.2.trans a] unfold [δ]
+  · have e : 12 * bandwidth k * η k ≤ (k:ℝ)^(-0.99:ℝ) := by
+      lcash only [a, h.big] unfold [η]
+    lcash only [h.big, b, d, e] unfold [δ]
 
 end Layout.Rich
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

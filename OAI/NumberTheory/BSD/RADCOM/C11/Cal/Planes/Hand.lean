@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Pair
@@ -16,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
 
 open Frames FrameBridge
 
-structure Hand (C : Sheet) [C.Tensor] [C.Linear KB] [C.Length] [C.Complete]
-    (_β : Beta) where
+structure Hand (C : Sheet) [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] (_β : Beta) where
   a : StageA C
   m : Mixed a
   W : Col a.r 2
@@ -50,8 +50,8 @@ def desk : Desk C where
 
 def z (i : Bool) : Axis →ₗ[ℝ] Twin H.a.r where
   toFun x := eval H.W (arg i x)
-  map_add' x y := by cases i <;> simp [eval,arg,add_smul,Finset.sum_add_distrib]
-  map_smul' r x := by cases i <;> simp [eval,arg,smul_smul]
+  map_add' x y := by cases i <;> simp [eval, arg, add_smul, Finset.sum_add_distrib]
+  map_smul' r x := by cases i <;> simp [eval, arg, smul_smul]
 
 def p (k : Bool) : Ticket H.desk where
   atlas := H.m.p.atlas
@@ -128,7 +128,7 @@ lemma valid (k) : (H.p k).Valid where
     simp only [map_sum,map_smul]
     simp [hz,hq]
 
-variable [SectionBasic] [C.Ab]
+variable [C11EC.CodeFacts] [C.Ab]
 
 lemma top (y) : (H.m.p.test (H.z true y)).dot (H.m.d.deg ⊤) = 0 :=
   (h.valid false).d_top y

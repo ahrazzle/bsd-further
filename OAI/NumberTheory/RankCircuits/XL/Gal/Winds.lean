@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Motion
@@ -6,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Gal.Motion
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
-
-open North
 
 namespace Still
 
@@ -24,7 +23,7 @@ lemma Scalar.mul {A B : Mat K} (ha : Scalar A) (hb : Scalar B) : Scalar (A*B) :=
   obtain ⟨b,rfl⟩ := hb
   exact ⟨a*b, by rw [smul_mul_assoc, one_mul, smul_smul]⟩
 
-def cut (A : Mat K) : Mat K := A - (A.trace/2) • 1
+def cut (A : Mat K) : Mat K := A - (A.trace / 2) • 1
 
 lemma trace_cut (h : (2 : K) ≠ 0) (A : Mat K) : (cut A).trace = 0 := by
   rw [cut, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin,
@@ -60,7 +59,8 @@ lemma triple {X Y : Mat K} (hx : X.trace = 0) (hy : Y.trace = 0) (A : Mat K) :
 
 end
 
-variable {p : Nat.Primes} {G : Type} [Group G] [TopologicalSpace G]
+variable
+  {p : Nat.Primes} {G : Type} [Group G] [TopologicalSpace G]
   {χ : G →* ℤ_[p]ˣ} {r : Resid χ} {d : G → Mat (ZMod p)}
 
 /-- A jet with vanishing trace at an element with nonscalar image

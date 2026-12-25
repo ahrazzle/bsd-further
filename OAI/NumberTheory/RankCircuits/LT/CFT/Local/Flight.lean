@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Apply
@@ -11,11 +12,11 @@ open scoped Classical
 
 namespace Local
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
-    {p : Nat.Primes} {v : Spot K (some p)} {w : Spot L (some p)}
-    (h : w.under t.i = v)
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  (t : Flight K L)
+  {p : Nat.Primes} {v : Spot K (some p)} {w : Spot L (some p)} (h : w.under t.i = v)
 
 lemma index : (t.NSpotU h).range.index = t.stretch v := by
   by_cases hs : t.Split v

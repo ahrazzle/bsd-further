@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Integral
@@ -10,26 +11,28 @@ namespace OAI.NumberTheory.RankCircuits.LT
 open Filter Topology
 open XL.Auto GL2
 
-structure Display (R : Type) [CommRing R] [TopologicalSpace R]
+structure Display
+    (R : Type) [CommRing R] [TopologicalSpace R]
     {ι : Type} (S : ι → Type) [∀ i, CommRing (S i)] [∀ i, TopologicalSpace (S i)] where
   get (i : ι) : R →+* S i
   int (i : ι) : Subring (S i)
   ext {x y} : (∀ i, get i x = get i y) → x = y
   fill (x : ∀ i, S i) : (∀ᶠ i in cofinite, x i ∈ int i) → ∃ g, ∀ i, get i g = x i
-  tendsto {α : Type} {l : Filter α} {f : α → R} {g : R} : Tendsto f l (𝓝 g) ↔
-    (∀ i, Tendsto (fun a => get i (f a)) l (𝓝 (get i g))) ∧
-    ∀ᶠ p in l ×ˢ cofinite, get p.2 (f p.1) ∈ int p.2
+  tendsto {α : Type} {l : Filter α} {f : α → R} {g : R}
+    : Tendsto f l (𝓝 g)
+      ↔ (∀ i, Tendsto (fun a => get i (f a)) l (𝓝 (get i g)))
+        ∧ ∀ᶠ p in l ×ˢ cofinite, get p.2 (f p.1) ∈ int p.2
 
 namespace Display
 
-variable {R : Type} [CommRing R] [TopologicalSpace R]
-    {ι : Type} {S : ι → Type} [∀ i, CommRing (S i)] [∀ i, TopologicalSpace (S i)]
-    (d : Display R S)
+variable
+  {R : Type} [CommRing R] [TopologicalSpace R]
+  {ι : Type} {S : ι → Type} [∀ i, CommRing (S i)] [∀ i, TopologicalSpace (S i)]
+  (d : Display R S)
 
 section
 
-variable {U : ∀ i, Subgroup (GL2 (S i))}
-  (e : ∀ᶠ i in cofinite, U i = GL.integral (d.int i))
+variable {U : ∀ i, Subgroup (GL2 (S i))} (e : ∀ᶠ i in cofinite, U i = GL.integral (d.int i))
 include e
 
 lemma fillG (x : ∀ i, GL2 (S i)) (h : ∀ᶠ i in cofinite, x i ∈ U i) :
@@ -62,7 +65,8 @@ end
 
 open Multiplicative
 
-variable {U : ∀ i, Subgroup (Multiplicative (S i))}
+variable
+  {U : ∀ i, Subgroup (Multiplicative (S i))}
   (e : ∀ᶠ i in cofinite, U i = AddSubgroup.toSubgroup (d.int i).toAddSubgroup)
 
 abbrev getA (i) := AddMonoidHom.toMultiplicative (d.get i).toAddMonoidHom

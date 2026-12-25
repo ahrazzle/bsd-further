@@ -1,11 +1,77 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI.Late
-public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI.Escape
+public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI.Lower
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Interval
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.KD
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Plus
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Service
+
+/-!
+# Escape of positive tail means positive degree on small cuts
+-/
+
+@[expose] public noncomputable section
+
+namespace OAI.NumberTheory.BSD.RADCOM.Coh
+open Sheet Filter Topology
+
+open OAI.NumberTheory.HeckeWeil.AR
+
+theorem Adm.of_no_escape
+    {ι : Type*} {U : Ultrafilter ι} [FreeUl U]
+    {W : ι → Coh} [∀ i, (W i).Metric]
+    {B : ∀ i, (W i).C.Ob} (bun : ∀ᶠ i in U, (W i).Bundle (B i))
+    {r d : ℝ} (rank : Tendsto (fun i => (W i).r (B i)) U (𝓝 r))
+    (deg : Tendsto (fun i => (W i).d (B i)) U (𝓝 d))
+    (ui : ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in U, ((W i).slope (B i)).put (-t) ≤ ε)
+    (no : ∀ (Y : ∀ i, (W i).G.Cut),
+      (∀ᶠ i in U, (W i).Reg (B i) (Y i)) → Tendsto (fun i => len (Y i)) U (𝓝 0)
+        → ∀ δ, (∀ᶠ i in U, δ ≤ (W i).deg (B i) (Y i)) → δ ≤ 0)
+    : Adm U W B := by
+  refine ⟨bun, SLaw.UI.mk' ?_ ?call ?put⟩
+  · refine ⟨r + 1, ?_⟩
+    filter_upwards [bun,rank.eventually (ge_mem_nhds (lt_add_one _))] with i b h
+    rwa [b.slope_mass]
+  case put =>
+    intro ε e
+    obtain ⟨t, h⟩ := ui ε e
+    exact ⟨_, h⟩
+  case call =>
+    intro ε e
+    by_contra fail
+    obtain ⟨t, ht⟩ := ui ε e
+    obtain ⟨n, hn, h⟩ :=
+      FreeUl.diagonal (U := U)
+        (P := fun m i => ε < ((W i).slope (B i)).call (m - t))
+        (fun m => by
+          have := (not_exists.mp fail) (m - t)
+          rw [not_eventually, Ultrafilter.frequently_iff_eventually] at this
+          exact this.mono fun _ k => lt_of_not_ge k)
+    have N : Tendsto (fun i => (n i : ℝ)) U atTop := tendsto_natCast_atTop_atTop.comp hn
+    let Y i := (W i).hi (B i) (n i - t)
+    have reg : ∀ᶠ i in U, (W i).Reg (B i) (Y i) := bun.mono fun _ b => b.good.hi_reg _
+    have o : ∀ᶠ i in U, ε ≤ (W i).deg (B i) (Y i) - (n i - t) * len (Y i) := by
+      filter_upwards [bun,h] with i b h
+      rw [b.slope_call, ← (b.good.hi_opt _).2] at h
+      exact h.le
+    refine e.not_ge (no Y reg ?_ ε ?_)
+    · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+        ((deg.add (rank.const_mul t)).div_atTop N) (.of_forall fun _ => Cut.len_nonneg _) ?_
+      filter_upwards [reg,ht,o,N.eventually (eventually_gt_atTop 0)] with i g p q pos
+      apply (le_div_iff₀' pos).mpr
+      rw [g.bundle.slope_put, ← g.bundle.slope_call] at p
+      linarith [g.call_bound (-t)]
+    · filter_upwards [o,N.eventually (eventually_ge_atTop t)] with i q l
+      exact q.trans (sub_le_self _ (mul_nonneg (sub_nonneg.mpr l) (Cut.len_nonneg _)))
+
+end OAI.NumberTheory.BSD.RADCOM.Coh
+end
 
 /-!
 # Rigidity forces both-sided UI
@@ -21,21 +87,22 @@ open OAI.NumberTheory.HeckeWeil.AR
 section
 variable {W : Coh} [W.Here] {P : GoodSet} [W.KD P] {F R : W.C.RF} {c : ℝ}
 
-theorem scale_ker (f : F.WeakRF P) (r : R.WeakRF P) (e : F.ρ = c * R.ρ) (B : Box) (w : ℝ) :
-    W.deg (F.T w) (F.evalKer B w) = c * W.deg (R.T w) (R.evalKer B w) := by
+theorem scale_ker (f : F.WeakRF P) (r : R.WeakRF P) (e : F.ρ = c * R.ρ) (B : Box) (w : ℝ)
+    : W.deg (F.T w) (F.evalKer B w) = c * W.deg (R.T w) (R.evalKer B w) := by
   by_cases z : R.ρ = 0
   · have k := Table.defect_zero (W := W) B w
-    rw [Table.defect, show W.d ((0 : W.C.RF).S B w) = 0 from W.d_zero,zero_add] at k
-    rw [z,mul_zero] at e
-    rw [r.ρ_eq_zero_iff.mp z,f.ρ_eq_zero_iff.mp e,k,mul_zero]
+    rw [Table.defect, show W.d ((0 : W.C.RF).S B w) = 0 from W.d_zero, zero_add] at k
+    rw [z, mul_zero] at e
+    rw [r.ρ_eq_zero_iff.mp z, f.ρ_eq_zero_iff.mp e, k, mul_zero]
   apply mul_right_cancel₀ z
-  rw [deg_evalKer_prop f r,e]
+  rw [deg_evalKer_prop f r, e]
   ring
 
 end
 
-variable {ι : Type*} {U : Ultrafilter ι}
-  {W : ι → Coh} [∀ i, (W i).Here] {V : Coh} [V.Here]
+variable
+  {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Here]
+  {V : Coh} [V.Here]
   {P : GoodSet} {X : ∀ i, (W i).C.RF} {R : V.C.RF} {c : ℝ}
 
 variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
@@ -45,20 +112,20 @@ variable (h : TestRF U P X R c)
 variable {T : V.C.Radial} (a : L.Cover (fun i => (X i).tape) T)
 variable (lines : ∀ p : Nat.Primes, L.Lines (fun i => (W i).place p) (V.place p))
 
-variable [V.KD P] [SlotCompletion]
+variable [V.KD P] [SlotTheory]
 include h a lines
 
-theorem no_escape (B : Box) (w : ℝ) (Y : ∀ i, (W i).G.Cut)
-    (hy : ∀ᶠ i in U, (W i).Reg ((X i).S B w) (Y i))
-    (small : Tendsto (fun i => len (Y i)) U (𝓝 0))
-    (δ : ℝ) (large : ∀ᶠ i in U, δ ≤ (W i).deg ((X i).S B w) (Y i)) :
-    δ ≤ 0 := by
+theorem no_escape
+    (B : Box) (w : ℝ) (Y : ∀ i, (W i).G.Cut)
+    (hy : ∀ᶠ i in U, (W i).Reg ((X i).S B w) (Y i)) (small : Tendsto (fun i => len (Y i)) U (𝓝 0))
+    (δ : ℝ) (large : ∀ᶠ i in U, δ ≤ (W i).deg ((X i).S B w) (Y i))
+    : δ ≤ 0 := by
   have := L.formComplete
   have := L.torComplete
-  obtain ⟨b,hb⟩ := h.refRF.bound
-  obtain ⟨F,f,e,_,ker⟩ := SlotCompletion.exists_rf (h.late a lines hb)
+  obtain ⟨b, hb⟩ := h.refRF.bound
+  obtain ⟨F, f, e, _, ker⟩ := (h.late a lines hb).exists_rf
   subst T
-  obtain ⟨p,hp⟩ := P.exists_mem
+  obtain ⟨p, hp⟩ := P.exists_mem
   have t := (h.refRF.full B).const_mul c
   rw [mul_zero] at t
   apply ge_of_tendsto t
@@ -66,11 +133,12 @@ theorem no_escape (B : Box) (w : ℝ) (Y : ∀ i, (W i).G.Cut)
     with u k wu hu
   let Z i := ((W i).η.arr (((X i).slot B).rad p w u)).map (Y i)
   have s := h.sharp B hp wu
-  have l := (h.bound'_K a hp hu (Y := Z)
-    ((s.and hy).mono fun _ g => g.1.reg_map g.2)
-    (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds small
-      (fun _ => Cut.len_nonneg _) (fun _ => Arr.len_map_le ..))
-    (((s.and hy).and large).mono fun _ g => g.2.trans (g.1.1.le_deg_map g.1.2))).2
+  have l :=
+    (h.bound'_K a hp hu (Y := Z) ((s.and hy).mono fun _ g => g.1.reg_map g.2)
+      (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds small
+        (fun _ => Cut.len_nonneg _)
+        (fun _ => Arr.len_map_le ..))
+      (((s.and hy).and large).mono fun _ g => g.2.trans (g.1.1.le_deg_map g.1.2))).2
   change V.qdeg (F.T u) _ ≤ _ at l
   have d : V.d (F.T u) = 0 := (f.tape.neutral u).eq
   rw [← k, qdeg, d, scale_ker f.toWeakRF h.refRF.toWeakRF (h.tape_mult a)] at l
@@ -80,7 +148,7 @@ theorem no_escape (B : Box) (w : ℝ) (Y : ∀ i, (W i).G.Cut)
 
 omit a in
 theorem adm [FreeUl U] (j : SlotV) : Adm U W (fun i => (X i).obj j) := by
-  obtain ⟨T,⟨a⟩⟩ := h.exists_tape L
+  obtain ⟨T, ⟨a⟩⟩ := h.exists_tape L
   cases j with
   | tape w => exact h.adm_T w
   | slot B w =>

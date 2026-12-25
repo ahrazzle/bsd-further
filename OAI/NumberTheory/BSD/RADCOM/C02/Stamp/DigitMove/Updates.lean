@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pi
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Center
@@ -14,10 +15,10 @@ section
 
 variable {K : Type} [Field K] {C : Tariff K} {Z Ω : Type}
 
-@[expose] public def Moves (C : Tariff K) (t : Z → ℝ) (cost : ℝ)
-    (T T' : Ω → Z → K) : Prop :=
-  ∃ M : Matrix Z Z K, (∀ z z', C.scalar (M z z') ≤ ↑(cost - t z + t z' : ℝ)) ∧
-    ∀ ω z, ∑ᶠ z', M z z' * T ω z' = T' ω z
+@[expose]
+public def Moves (C : Tariff K) (t : Z → ℝ) (cost : ℝ) (T T' : Ω → Z → K) : Prop :=
+  ∃ M : Matrix Z Z K,
+    (∀ z z', C.scalar (M z z') ≤ ↑(cost - t z + t z' : ℝ)) ∧ ∀ ω z, ∑ᶠ z', M z z' * T ω z' = T' ω z
 
 public lemma Moves.mono {t : Z → ℝ} {T T' : Ω → Z → K} {u v : ℝ}
     (h : Moves C t u T T') (huv : u ≤ v) : Moves C t v T T' := by
@@ -78,7 +79,9 @@ lemma localTest {R : Type} [Finite R] (y : Gen K R) {b : ℝ}
       · simp
     · simp [Matrix.one_apply]
 
-variable {ι : Type} [Fintype ι] {R : ι → Type} [∀ i, Finite (R i)]
+variable
+  {ι : Type} [Fintype ι]
+  {R : ι → Type} [∀ i, Finite (R i)]
   {y : ∀ i, Gen K (R i)} {b : ι → ℝ} {k k' : Ω → ∀ i, R i} {B : Finset ι}
 
 public structure Update (B : Finset ι) (k k' : Ω → ∀ i, R i) : Prop where
@@ -148,12 +151,13 @@ end
 
 open Layout
 
-variable {τ ι : Type} [Fintype ι] {L : ι → Layout τ}
-  {R : ι → Type} {D : Decor τ}
+variable {τ ι : Type} [Fintype ι] {L : ι → Layout τ} {R : ι → Type} {D : Decor τ}
 
-@[expose] public def readRow (p : Hom (Layout.join L) (Layout.join L))
-    (ω : D.Let (Layout.join L) × (∀ i, R i)) (i : ι) : R i × D.Let (L i) :=
-  (ω.2 i, fun j => (p.relabel D.alpha).symm ω.1 ⟨i,j⟩)
+@[expose]
+public def readRow
+    (p : Hom (Layout.join L) (Layout.join L)) (ω : D.Let (Layout.join L) × (∀ i, R i)) (i : ι)
+    : R i × D.Let (L i) :=
+  (ω.2 i, fun j => (p.relabel D.alpha).symm ω.1 ⟨i, j⟩)
 
 variable {p p' : Hom (Layout.join L) (Layout.join L)}
 

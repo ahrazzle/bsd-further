@@ -13,15 +13,13 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Nat (Primes)
 open North Gal Auto Module Filter
-open scoped Topology
 
 open scoped Matrix
 namespace Bay
 
 variable {p : Primes} (b : Bay p)
 
-def current : GQ →* End ℤ_[p] b.H :=
-  DistribMulAction.toModuleEnd _ _
+def current : GQ →* End ℤ_[p] b.H := DistribMulAction.toModuleEnd _ _
 
 @[simp] lemma current_apply (g : GQ) (x : b.H) : b.current g x = g • x := rfl
 
@@ -36,8 +34,7 @@ lemma tr_ga (g : GQ) (a : GA) (x : b.H) :
 
 abbrev sea := Tide p b.H
 
-def lap (g : GQ) : End (QL p) b.sea :=
-  Wave.act _ (b.tr g)
+def lap (g : GQ) : End (QL p) b.sea := Wave.act _ (b.tr g)
 
 @[simp] lemma lap_sample (g : GQ) (x : b.sea) (z) :
     b.lap g x z = b.tr g (x z) := rfl

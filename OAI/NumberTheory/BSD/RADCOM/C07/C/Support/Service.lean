@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Task
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Select
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
@@ -75,18 +75,18 @@ theorem cancel_path (xc : Box.Cross p d B A) (b : Path F ω d w B C y)
   rw [comp_assoc, comp_assoc]
   exact hc.trans ((b.congr (shift_meas hm z)).symm.comp_left _)
 
-theorem enlarge [LocalTheory] (hab : A ≤ B) : Path F ω d w A B 1 := by
+theorem enlarge (hab : A ≤ B) : Path F ω d w A B 1 := by
   refine ⟨.of_le hab, ?_⟩
   intro m hm
   rw [shift_one, mask_cross_of_le hF hp hd hab w hm]
 
-theorem enlarge_end [LocalTheory] (a : Path F ω d w A B z) (hbc : B ≤ C) :
+theorem enlarge_end (a : Path F ω d w A B z) (hbc : B ≤ C) :
     Path F ω d w A C z := by
   simpa only [mul_one] using join hF hp hd a (enlarge hF hp hd hbc)
 
 end
 
-variable [LocalTheory] {R : Rotation (W.evalBase P) G}
+variable {R : Rotation (W.evalBase P) G}
   (cr : Carries F R) (ω : (W.place p).Ev) (w : ℝ)
 include cr
 
@@ -171,9 +171,11 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF.Support
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
-public theorem support_service [EvalTheory] [LocalTheory] : SupportTheory where
-  rotations t := by
-    obtain ⟨R,h,b⟩ := Support.select t
-    exact ⟨R,h,fun f ↦ Support.transport (t.valid f) (b f)⟩
+/-- One rotation transports every phase in a tested family. -/
+public theorem Tested.exists_rotation [EvalTheory] {W : Coh} [W.Here] {P : GoodSet}
+    {tr : Nat.Primes → ℤ} {c : ℕ → PhaseRF W P ⊤ → Prop} (t : Tested tr c)
+    : ∃ R : Rotation (W.evalBase P) ⊤, R.Trace tr ∧ ∀ {i F}, c i F → F.Transport R := by
+  obtain ⟨R, h, b⟩ := Support.select t
+  exact ⟨R, h, fun f ↦ Support.transport (t.valid f) (b f)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

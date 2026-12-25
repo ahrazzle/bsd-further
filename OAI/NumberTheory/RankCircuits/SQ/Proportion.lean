@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Canvas
-public import OAI.NumberTheory.RankCircuits.Tally.Foam
 
 @[expose] public section
 noncomputable section
@@ -10,11 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
-open scoped Square.CastFees HX.Sizes Foam
+open scoped Square.CastFees HX.Sizes
 
 variable {z : Station} (k : Setup z) {s : Slot}
 
@@ -26,6 +23,11 @@ theorem weftOK (hs : s.Good k.f) : z.WeftOK s := z.weftOK (by trop only [hs])
 theorem unit_slot (hs : s.Good k.f) : (z.X s).volumeUnit = z.G.res s.mu := by
   rw [(k.weftOK hs).unit_X]
   exact z.dim_X (k.weftOK hs).1
+
+/-- Division by the global length gives the same representative up to the scale `z.G`. -/
+theorem div_len_val (x : z.G.R) :
+    (x / z.G.res k.len).val =ₐ[z.G.v] x.val / k.len := by
+  xrtrop only
 
 variable (hs : s.Good k.f)
 include hs
@@ -58,7 +60,7 @@ theorem weaver_leak_ratio (U V : (z.X s).Sub) :
   rw [z.weaver_leak (k.weftOK hs).1, Scale.R.val_div] at n
   xrtrop only [hs, n]
 
-variable {k} [Soundness]
+variable {k}
 
 namespace Depicts
 
@@ -67,29 +69,40 @@ variable {X Y : k.space.Sub} {U V : (z.X s).Sub}
 theorem unit_dim (h : k.Depicts s X U) :
     U.dim / (z.X s).volumeUnit =ₐ[z.G.res k.f.v] X.dim / k.space.volumeUnit := by
   rw [k.unit_slot hs, k.unit_space]
-  foam only [hs]
-  exact h.dim hs
+  have slot : (U.dim / z.G.res s.mu).val =ₐ[z.G.v] U.dim.val / s.mu := by xrtrop only [hs]
+  rtrop only [slot, k.div_len_val X.dim, h.dim hs]
 
 theorem unit_weaver (h : k.Depicts s X U) :
     (z.weaver s U).dim / (z.weft s).volumeUnit =ₐ[z.G.res k.f.v] X.dim / k.space.volumeUnit := by
   rw [k.unit_space]
-  foam only [((z.weft s).volumeUnit⁻¹).mod]
-  trop -triggers only [h.hl hs, k.weaver_ratio hs U]
+  rtrop only [k.div_len_val X.dim, h.hl hs, k.weaver_ratio hs U]
 
 theorem unit_leak (h : k.Depicts s X U) (g : k.Depicts s Y V) :
     (z.weaver s U).leak (z.weaver s V) / (z.weft s).volumeUnit
       ≤ₐ[z.G.res k.f.v] X.leak Y / k.space.volumeUnit := by
   rw [k.unit_space]
-  foam only [((z.weft s).volumeUnit⁻¹).mod]
-  trop -triggers only [h.hl_leak hs g, k.weaver_leak_ratio hs U V]
+  rtrop only [k.div_len_val (X.leak Y), h.hl_leak hs g, k.weaver_leak_ratio hs U V]
 
 theorem unit_leak_back (h : k.Depicts s X U) (g : k.Depicts s Y V) :
     X.leak Y / k.space.volumeUnit ≤ₐ[z.G.res k.f.v]
       (z.weaver s U).leak (z.weaver s V) / (z.weft s).volumeUnit +
       (-k.globalSec.d X / z.G.res k.len + -k.globalSec.d Y / z.G.res k.len) / z.G.res s.nu := by
   rw [k.unit_space]
-  foam only [hs, ((z.weft s).volumeUnit⁻¹).mod]
-  xtrop only [hs, h.hl_leak_back hs g, k.weaver_leak_ratio hs U V]
+  have charges (x y : z.G.R) :
+      ((-x / z.G.res k.len + -y / z.G.res k.len) / z.G.res s.nu).val =ₐ[z.G.v]
+        (-x.val / k.len + -y.val / k.len) / s.nu := by
+    have scale (u : z.G.R) (v : ℝˢ) (e : u.val =ₐ[z.G.v] v) :
+        (u / z.G.res s.nu).val =ₐ[z.G.v] v / s.nu := by
+      xrtrop only [hs, e]
+    exact scale _ _ ((k.div_len_val (-x)).add (k.div_len_val (-y)))
+  have back := h.hl_leak_back hs g
+  have leak := k.weaver_leak_ratio hs U V
+  have bound : (X.leak Y).val / k.len ≤ₐ[k.f.v]
+      ((z.weaver s U).leak (z.weaver s V) / (z.weft s).volumeUnit).val +
+      (-(k.globalSec.d X).val / k.len + -(k.globalSec.d Y).val / k.len) / s.nu := by
+    rw [Scale.R.val_div]
+    xtrop only [hs, back, leak]
+  rtrop only [bound, k.div_len_val (X.leak Y), charges (k.globalSec.d X) (k.globalSec.d Y)]
 
 end Depicts
 

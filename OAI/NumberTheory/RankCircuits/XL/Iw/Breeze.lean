@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Ladder
@@ -14,15 +15,14 @@ open Nat (Primes)
 open Module (End)
 open Auto
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
-  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
-  {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
+  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ} {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
 
 variable {u : List ι}
 
-def tack (u : List ι) : List (Fin 3 ⊕ ι) :=
-  .inl 0 :: .inl 1 :: .inl 2 :: u.map .inr
+def tack (u : List ι) : List (Fin 3 ⊕ ι) := .inl 0 :: .inl 1 :: .inl 2 :: u.map .inr
 
 lemma tack_nodup (hu : u.Nodup) : (tack u).Nodup := by
   have : (u.map (Sum.inr : ι → Fin 3 ⊕ ι)).Nodup := hu.map (fun _ _ h => Sum.inr.inj h)

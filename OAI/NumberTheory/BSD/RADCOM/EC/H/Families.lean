@@ -10,7 +10,6 @@ public import Mathlib.Basic.Finite.Sum
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG.Cech
 open CategoryTheory Function Space
@@ -18,14 +17,11 @@ variable {A B : Type} [CommRing A] [CommRing B]
 variable {X Y : Space A} {Y' : Space B} {φ : A →+* B}
 variable {ι κ ρ : Type} {T : ι → X.Sub} {S : κ → X.Sub}
 
-def pre (T : ι → X.Sub) (f : Y' ⟶ X.base φ) : ι → Y'.Sub :=
-  fun i => ((T i).base φ).pull f
+def pre (T : ι → X.Sub) (f : Y' ⟶ X.base φ) : ι → Y'.Sub := fun i => ((T i).base φ).pull f
 
-def pull (T : ι → X.Sub) (f : Y ⟶ X) : ι → Y.Sub :=
-  fun i => (T i).pull f
+def pull (T : ι → X.Sub) (f : Y ⟶ X) : ι → Y.Sub := fun i => (T i).pull f
 
-def base (T : ι → X.Sub) (φ : A →+* B) : ι → (X.base φ).Sub :=
-  fun i => (T i).base φ
+def base (T : ι → X.Sub) (φ : A →+* B) : ι → (X.base φ).Sub := fun i => (T i).base φ
 
 lemma basic_pull (h : BasicCover T) (f : Y ⟶ X) : BasicCover (pull T f) :=
   h.pull f
@@ -39,8 +35,7 @@ lemma atlas_pre (h : Atlas T) {f : Y' ⟶ X.base φ} (hf : ChartAffine f) :
 lemma atlas_pull (h : Atlas T) {f : Y ⟶ X} (hf : ChartAffine' f) :
     Atlas (pull T f) := h.pull hf
 
-def Refines (S : κ → X.Sub) (T : ι → X.Sub) (g : κ → ι) : Prop :=
-  ∀ j, S j ≤ T (g j)
+def Refines (S : κ → X.Sub) (T : ι → X.Sub) (g : κ → ι) : Prop := ∀ j, S j ≤ T (g j)
 
 namespace Refines
 

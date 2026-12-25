@@ -12,10 +12,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
-open OAI.NumberTheory.Transcendence.Tensor
 open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice (Raw Obj)
-open OAI.NumberTheory.RankCircuits
-open scoped Classical
 
 open Filter Topology
 
@@ -138,20 +135,20 @@ end Bench
 
 section Flat
 
-variable {E J : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [Fintype J] [Nonempty J]
+variable {E J : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype J] [Nonempty J]
 
-abbrev Parent.flat (H : Frost (Duet S E) K) (h : Lists (dist 0) H.ice)
-    (u : J → E) (hu : ∀ j, ‖u j‖ = 1) : Parent S K where
+abbrev Parent.flat
+    (H : Frost (Duet S E) K) (h : Lists (dist 0) H.ice) (u : J → E) (hu : ∀ j, ‖u j‖ = 1)
+    : Parent S K where
   Y := Duet S E
   J := J
   H := H
   lists := h
-  base x := WithLp.toLp _ (x,0)
+  base x := WithLp.toLp _ (x, 0)
   fold j x := WithLp.toLp _ (x.fst, x.snd • u j)
   common := by simp
   cone j := by
-    have i : ConeMap (id : S → S) := ⟨isometry_id,rfl,fun _ _ _ => rfl⟩
+    have i : ConeMap (id : S → S) := ⟨isometry_id, rfl, fun _ _ _ => rfl⟩
     exact i.prod (.lin (LinearIsometry.toSpanSingleton ℝ _ (hu j)))
 
 end Flat

@@ -6,35 +6,27 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 /-! # Entropic error term for adapted jets -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-def jetErr (a x : ℝ) : ℝ := x * (1 + Real.log (a/x))
+def jetErr (a x : ℝ) : ℝ := x * (1 + Real.log (a / x))
 
 variable {a b x y : ℝ}
 
 @[simp] lemma jetErr_zero (a : ℝ) : jetErr a 0 = 0 := by simp [jetErr]
 @[simp] lemma jetErr_self (a : ℝ) : jetErr a a = a := by
-  by_cases ha : a = 0
-  · simp [ha]
-  · simp [jetErr, ha]
+  by_cases ha : a = 0 <;> simp [jetErr, ha]
 
 lemma jetErr_scale (t a x : ℝ) :
     jetErr (t * a) (t * x) = t * jetErr a x := by
-  by_cases ht : t = 0
-  · simp [ht]
-  unfold jetErr
-  rw [mul_div_mul_left _ _ ht, mul_assoc]
+  by_cases ht : t = 0 <;> simp [jetErr, ht, mul_div_mul_left, mul_assoc]
 
 lemma jetErr_lower (hx : 0 ≤ x) (ha : x ≤ a) : x ≤ jetErr a x := by
   obtain rfl|h := hx.eq_or_lt
   · simp
   unfold jetErr
-  have := Real.log_nonneg ((one_le_div h).mpr ha)
-  rw [mul_add, mul_one]
-  exact le_add_of_nonneg_right (mul_nonneg hx this)
+  linarith [mul_nonneg hx (Real.log_nonneg ((one_le_div h).mpr ha))]
 
 lemma jetErr_nonneg (hx : 0 ≤ x) (ha : x ≤ a) : 0 ≤ jetErr a x :=
   hx.trans (jetErr_lower hx ha)
@@ -61,11 +53,8 @@ lemma jetErr_mono (hx : 0 ≤ x) (hxy : x ≤ y) (ha : y ≤ a) :
   have hy := hx.trans_lt h
   have ha' := hy.trans_le ha
   have hl := Real.log_nonneg ((one_le_div hy).mpr ha)
-  calc jetErr a x
-    _ = jetErr y x + x * Real.log (a/y) := by linarith [jetErr_diff hy ha' x]
-    _ ≤ y + y * Real.log (a/y) :=
-      add_le_add (jetErr_upper hx hy) (mul_le_mul_of_nonneg_right hxy hl)
-    _ = jetErr a y := by unfold jetErr; ring
+  have e : jetErr a y = y + y * Real.log (a/y) := by unfold jetErr; ring
+  linarith [jetErr_diff hy ha' x, jetErr_upper hx hy, mul_le_mul_of_nonneg_right hxy hl]
 
 lemma jetErr_add_left_le (hx : 0 ≤ x) (ha : x ≤ a) (hb : 0 ≤ b) :
     jetErr (a+b) x ≤ jetErr a x + b := by

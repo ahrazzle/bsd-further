@@ -6,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Rig
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Butterfly.Rig
 open NSA Growth HX HX.Obj HX.Swatch Dice
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {X : C.Obj} {n : ℕˢ}
 
@@ -87,10 +85,6 @@ theorem develop {I : NSA.Obj} [Testable I] {w : I → ℕˢ → Row}
 
 namespace Impression
 variable {A B : Swatch (Dice n) X} {U V : X.Sub}
-
-theorem dim (h : r.Impression A U) : U.dim = A.vol := by
-  obtain ⟨a,w,rfl,l⟩ := h.path
-  rw [← flat_vol (I:=Dice n),← l.vol,fixup_vol,w.volume]
 
 theorem leak (h : r.Impression A U) (g : r.Impression B V) : U.leak V = A.loss B := by
   obtain ⟨a,p,rfl,l⟩ := h.path

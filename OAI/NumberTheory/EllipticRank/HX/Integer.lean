@@ -7,11 +7,9 @@ public import Mathlib.Algebra.Ring.Subring.Defs
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA.Scale
 
-set_option synthInstance.maxSize 4096
 variable {G H : Scale}
 
 def intRing (G : Scale) : Subring ℤˢ where
@@ -36,11 +34,6 @@ theorem mod : G.Mod (a : ℤˢ) := a.property
     (⟨a.val + b.val, (a+b).property⟩ : G.Integer))
   legal
 
-@[legal] theorem legal_sub : Legal (fun a b : G.Integer => a-b) := by
-  change Legal (fun a b : G.Integer =>
-    (⟨a.val - b.val, (a-b).property⟩ : G.Integer))
-  legal
-
 @[legal] theorem legal_mul : Legal (fun a b : G.Integer => a*b) := by
   change Legal (fun a b : G.Integer =>
     (⟨a.val * b.val, (a*b).property⟩ : G.Integer))
@@ -54,7 +47,6 @@ theorem mod : G.Mod (a : ℤˢ) := a.property
 /-- Scalar inclusion into a larger growth bound. -/
 def widen (h : G ≤ H) (a : G.Integer) : H.Integer := ⟨a.val,a.mod.mono h⟩
 @[legal] theorem legal_widen : Legal (@widen G H) := by unfold widen; legal
-@[simp] theorem coe_widen (h : G ≤ H) : (widen h a : ℤˢ) = (a : ℤˢ) := rfl
 
 universe u
 variable {I : Obj.{u}} [G.Small I]

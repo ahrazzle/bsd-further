@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Low
 public import OAI.NumberTheory.BSD.RADCOM.ST.ExcessDefs
@@ -12,33 +13,43 @@ open Profile
 
 variable {E : EvalBase} {G : QGroup}
 
-/-- Quantitative crossing estimate at width w.
+/--
+Quantitative crossing estimate at width w.
 `P` is the source profile, `Q` a profile on a target box (usually a separator).
 `k` allows the log of a fixed radix prime.
-Rank and costs normalized by multiplier. -/
-@[expose] def CrossingBound (R : Rotation E G) (w k : ℝ) (i : Intensity G)
-    (reg : Profile G → Prop) (charge : Box → Profile G → EReal)
-    (cost : Profile G → EReal) (r : Profile G → ℝ) : Prop :=
-  ∀ (P : Profile G) (a : ℝ), reg P → cost P ≤ ↑a →
-    ∀ (B : Box), B.mass ≤ w →
-    ∀ U : Set G, MeasurableSet U →
-    ∀ (Q : Profile G) (b : ℝ), reg Q → Q ≤ B.sector U → charge B Q ≤ ↑b →
-    ∀ (f : Profile G) (n : ℝ),
-    (∀ y : Z G, 0 < f y → ∀ z ∈ B.strip, z.g ∈ U →
-      f y + B.h ≤ P (z * (Z.tau n)⁻¹ / y)) →
-      (r P - r (P ⊔ Q)) *
-        (B.nuLo * (∫ y, f y ∂(R.window n)) - B.nuHi * (w + B.h * k))
-        ≤ a + b + B.mass * i.M Q
+Rank and costs normalized by multiplier.
+-/
+@[expose]
+def CrossingBound
+    (R : Rotation E G) (w k : ℝ) (i : Intensity G) (reg : Profile G → Prop)
+    (charge : Box → Profile G → EReal) (cost : Profile G → EReal) (r : Profile G → ℝ)
+    : Prop :=
+  ∀ (P : Profile G) (a : ℝ),
+    reg P → cost P ≤ ↑a
+      → ∀ (B : Box),
+        B.mass ≤ w
+          → ∀ U : Set G,
+            MeasurableSet U
+              → ∀ (Q : Profile G) (b : ℝ),
+                reg Q → Q ≤ B.sector U → charge B Q ≤ ↑b
+                  → ∀ (f : Profile G) (n : ℝ),
+                    (∀ y : Z G,
+                        0 < f y → ∀ z ∈ B.strip, z.g ∈ U → f y + B.h ≤ P (z * (Z.tau n)⁻¹ / y))
+                      → (r P - r (P ⊔ Q))
+                          * (B.nuLo * (∫ y, f y ∂(R.window n)) - B.nuHi * (w + B.h * k))
+                        ≤ a + b + B.mass * i.M Q
 
-variable {R : Rotation E G} {w k : ℝ} {i : Intensity G} {reg : Profile G → Prop}
-  {charge : Box → Profile G → EReal} {cost : Profile G → EReal}
-  {r : Profile G → ℝ} {u : Ultrafilter ℝ}
+variable
+  {R : Rotation E G} {w k : ℝ} {i : Intensity G} {reg : Profile G → Prop}
+  {charge : Box → Profile G → EReal} {cost : Profile G → EReal} {r : Profile G → ℝ}
+  {u : Ultrafilter ℝ}
 
-private def CheapOn (u : Ultrafilter ℝ) (r : Profile G → ℝ) (P : Profile G)
-    (S : Set (Z G)) : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ᶠ n in u.toFilter,
-    ∃ Q : Profile G, (∀ z ∈ S, h ≤ Q (z * Z.tau n)) ∧ r P - r (P ⊔ Q) ≤ ε*h
+private def CheapOn (u : Ultrafilter ℝ) (r : Profile G → ℝ) (P : Profile G) (S : Set (Z G))
+    : Prop :=
+  ∀ ε : ℝ,
+    0 < ε
+      → ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ᶠ n in u.toFilter,
+        ∃ Q : Profile G, (∀ z ∈ S, h ≤ Q (z * Z.tau n)) ∧ r P - r (P ⊔ Q) ≤ ε*h
 
 private lemma cheap_compact
     (anti : Antitone r)
@@ -158,13 +169,11 @@ private lemma budget_eventually
 
 /-- Cheap enlargement in a separated system obeying the crossing bound. -/
 theorem cheap
-    (T : SepTheory w i reg charge cost)
-    (anti : Antitone r)
+    (T : SepTheory w i reg charge cost) (anti : Antitone r)
     (subadd : ∀ P Q S, P ≤ Q → P ≤ S → r P - r (Q ⊔ S) ≤ (r P - r Q) + (r P - r S))
-    (cross : CrossingBound R w k i reg charge cost r)
-    (hu : u.toFilter ≤ atTop)
-    (vague : VagueTendsto R.window u (R.σ u)) :
-    R.Cheap u w r := by
+    (cross : CrossingBound R w k i reg charge cost r) (hu : u.toFilter ≤ atTop)
+    (vague : VagueTendsto R.window u (R.σ u))
+    : R.Cheap u w r := by
   apply cheap_compact anti subadd
   intro P hP z₀ hx
   obtain ⟨f, P', a, d, hd, hf, hfw, hQP, hreg, hcost, hpull⟩ := source T hP hx
@@ -197,25 +206,26 @@ theorem cheap
   have strip (z : Z G) : z ∈ B.strip ↔ z * (Z.tau n)⁻¹ ∈ p.I.strip :=
     p.I.mem_strip_translate (Z.tau n)
   refine ⟨Q, fun z hz => le_trans ?_ (hF _), ?_⟩
-  · have : z * Z.tau n ∈ B.strip ∩ Z.g ⁻¹' p.F :=
-      ⟨(strip _).mpr (by simpa using hz.1), show (z * Z.tau n).g ∈ p.F from
-        by simpa using interior_subset (show z.g ∈ interior p.F from hz.2)⟩
+  · have : z * Z.tau n ∈ B.strip ∩ Z.g ⁻¹' p.F := ⟨
+      (strip _).mpr (by simpa using hz.1),
+      show (z * Z.tau n).g ∈ p.F from by
+        simpa using interior_subset (show z.g ∈ interior p.F from hz.2)
+    ⟩
     rw [B.sector_apply p.compact.measurableSet, indicator_of_mem this]
 
   have hsub := subadd P' P (P' ⊔ Q) hQP le_sup_left
   rw [← sup_assoc, sup_eq_left.mpr hQP] at hsub
   have hdrop : r P - r (P ⊔ Q) ≤ r P' - r (P' ⊔ Q) := by linarith only [hsub]
   refine hdrop.trans (hbud B rfl rfl _ ?_)
-  have hpull' : ∀ y, 0 < f y → ∀ z ∈ B.strip, z.g ∈ p.U →
-      f y + B.h ≤ P' (z * (Z.tau n)⁻¹ / y) := by
+  have hpull' : ∀ y, 0 < f y → ∀ z ∈ B.strip, z.g ∈ p.U → f y + B.h ≤ P' (z * (Z.tau n)⁻¹ / y) := by
     intro y hy z hz hu
     have hz' : z * (Z.tau n)⁻¹ ∈ p.area :=
       ⟨(strip z).mp hz, show (z * (Z.tau n)⁻¹).g ∈ p.U from by simpa using hu⟩
     exact (add_le_add le_rfl hd').trans (ha hz' y hy)
   have hcr := cross P' a hreg hcost B hmB p.U p.isOpen.measurableSet Q _ hr hU hC f n hpull'
   refine le_trans ?_ (hcr.trans ?_)
-  · refine mul_le_mul_of_nonneg_left (sub_le_sub
-      (mul_le_mul_of_nonneg_left hn.le B.nuLo_pos.le) le_rfl)
+  · refine mul_le_mul_of_nonneg_left
+      (sub_le_sub (mul_le_mul_of_nonneg_left hn.le B.nuLo_pos.le) le_rfl)
       (sub_nonneg.mpr (anti le_sup_left))
   · exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (M_bound i hQ) B.mass_nonneg)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Fare
@@ -35,7 +36,8 @@ structure Panel (E : Type) where
 
 variable {E : Type} (p : Panel E)
 
-@[instance_reducible] def Panel.Q : QBox p.i E := p.P.perm p.S
+@[instance_reducible]
+def Panel.Q : QBox p.i E := p.P.perm p.S
 
 lemma Panel.good' : p.Q.Good := p.good.perm _
 
@@ -50,8 +52,7 @@ structure Scene (H : Hall) (E : Type) where
   pt (i : Slots) : QBox i E → H.Pt i
   tax : ℝ
 
-def Scene.val {H : Hall} (s : Scene H E) (i : Slots) (x : QBox i E) : ℝ :=
-  len (s.pt i x) + s.tax
+def Scene.val {H : Hall} (s : Scene H E) (i : Slots) (x : QBox i E) : ℝ := len (s.pt i x) + s.tax
 
 structure Scene.Renders {H : Hall} (s : Scene H E) (f : Fare) (p : Panel E) : Prop
     extends H.Realizes s.pt where
@@ -65,8 +66,10 @@ structure Panel.Works (q : Request) (f : Fare) (p : Panel E) : Prop where
 
 /-- Uniform existence of panels. -/
 class PanelAPI : Prop where
-  panels : ∃ N : ℕ → ℕ, ∀ q : Request, N q.p ≤ q.D →
-    ∀ (E : Type) [Fintype E], Fintype.card E = q.D →
-    ∃ p : Panel E, ∀ f : Fare, f.h = height q.D → p.Works q f
+  panels
+    : ∃ N : ℕ → ℕ, ∀ q : Request,
+      N q.p ≤ q.D
+        → ∀ (E : Type) [Fintype E],
+          Fintype.card E = q.D → ∃ p : Panel E, ∀ f : Fare, f.h = height q.D → p.Works q f
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

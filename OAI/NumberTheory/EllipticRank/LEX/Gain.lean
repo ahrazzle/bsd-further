@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Enlarge
@@ -17,25 +18,25 @@ open scoped Topology NumberField
 namespace Env
 variable {E : Env}
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 
 lemma manifest_fee (E : Env) {F : Type} [Finite F] [Nonempty F] (X : Exact F) :
-    E.C.fees.total (manifest E.S E.K X) = 0 := by
+    E.C.fees.total (manifestX E.S E.K X) = 0 := by
   induction X using Test.plain_induction with
-  | zero => rw [map_zero]; rfl
-  | exact => rw [manifest_exact]; rfl
-  | add _ _ i j => rw [map_add,fees_add,i,j,add_zero]
+  | zero => simp [XCfg.Fees.total]
+  | exact => rw [manifest_exactX]; simp [XCfg.Fees.total, sendX]
+  | add _ _ i j => rw [map_add,fees_addX,i,j,add_zero]
 
 namespace Chart
 
 variable (c : E.Chart)
 
-abbrev reel := Kit.rig c.ctx 0
+abbrev reel := XKit.rig c.ctx 0
 
-lemma reel_ready : c.reel.Ready := Kit.rig_ready _
+lemma reel_ready : c.reel.Ready := XKit.rig_ready _
 
 def manifestAt (u) (X : Exact E.Ω) :=
-  manifest E.S E.K (((X.dil E.D).pull c.emb).shift (-(E.D * u)))
+  manifestX E.S E.K (((X.dil E.D).pull c.emb).shift (-(E.D * u)))
 
 lemma up (v : E.Mode) (u) (X : Exact E.Ω) :
     c.q v u (widen X) =
@@ -43,7 +44,7 @@ lemma up (v : E.Mode) (u) (X : Exact E.Ω) :
   rw [q,Test.widen_dil,Test.widen_pull,
     ← c.ctx.Q_shift _ _ _ (-(E.D * u)),
     show (fun _ : c.ctx.I => E.D*u + -(E.D*u)) = 0 from funext fun _ => add_neg_cancel _,
-    Test.widen_shift,Kit.Q_widen]
+    Test.widen_shift,XKit.Q_widen]
   rfl
 
 lemma cold (u) (X : Exact E.Ω) :
@@ -53,12 +54,12 @@ lemma cold (u) (X : Exact E.Ω) :
 lemma bounded (v : E.Mode) : ∃ b, ∀ u X, c.q none u X - c.q v u (widen X) ≤ b := by
   refine ⟨(Fintype.card (Arch E.K) * E.C.fees.total (c.reel.shot 0).cfg +
     c.reel.price (flavor v) 0) / E.Z, fun u X => ?_⟩
-  have g : (c.manifestAt u X).Good := good_manifest _ _ _
+  have g : (c.manifestAt u X).Good := good_manifestX _ _ _
   have i := c.reel_ready.roll.lower (flavor v) g
-  have no : E.C.fees.total (Config.pull c.reel.port (c.manifestAt u X)) = 0 := by
-    rw [manifestAt, ← manifest_pull, manifest_fee]
-  rw [Reel.trial_cfg, fees_add, no, add_zero] at i
-  rw [cold,up,← sub_div,Reel.up]
+  have no : E.C.fees.total (XCfg.pull c.reel.port (c.manifestAt u X)) = 0 := by
+    rw [manifestAt, ← manifest_pullX, manifest_fee]
+  rw [XReel.trial_cfg, fees_addX, no, add_zero] at i
+  rw [cold,up,← sub_div,XReel.up]
   exact div_le_div_of_nonneg_right (by linarith only [i]) E.Z_pos.le
 
 end Chart

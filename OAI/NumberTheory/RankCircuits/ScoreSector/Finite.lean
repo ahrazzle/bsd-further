@@ -8,9 +8,11 @@ public import OAI.NumberTheory.RankCircuits.ScoreSector.Mono
 @[expose] public section
 noncomputable section
 open scoped Classical
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits.ScoreSector
-variable {S S' I K X Y : Type} {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y}
-  {w w' : X → ℝ} {T : X → K}
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.RankCircuits.ScoreSector
+variable
+  {S S' I K X Y : Type}
+  {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y} {w w' : X → ℝ} {T : X → K}
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 
@@ -51,8 +53,7 @@ end OAI.NumberTheory.Transcendence.Tensor.Layout
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 open Trial
-variable [Field K] {v : AbsoluteValue K ℝ} (P : Price W v) {U : Y → K} {u : Y → ℝ}
-  {z : EReal}
+variable [Field K] {v : AbsoluteValue K ℝ} (P : Price W v) {U : Y → K} {u : Y → ℝ} {z : EReal}
 
 lemma sector_le_of_finite_match
     (h : ∀ s : Set X, s.Finite → s.Nonempty →

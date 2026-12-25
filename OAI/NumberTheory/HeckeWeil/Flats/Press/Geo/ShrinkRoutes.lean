@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Shrink
 
 /-! # Verify paths and routing for shrink -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -19,9 +18,11 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 
 namespace Shrink
 
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Nonempty D] [Fintype B] [Fintype Y] [AddCommGroup Y]
-  (u : ℕ) (f : Fabric D B (Y × Vec k)) (good : f.Good) (m : Bool)
+variable
+  {k : ℕ} {D B Y : Type} [Fintype D] [Nonempty D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+  (u : ℕ)
+  (f : Fabric D B (Y × Vec k)) (good : f.Good)
+  (m : Bool)
 
 -- Both boxes and cells indexed by position (forget packet slot).
 abbrev Position (B Y : Type) := (B × Unit) × Y
@@ -94,8 +95,7 @@ lemma dart e t z : ((pat).plan m).graph.send (e, t) z =
   rfl
 
 /-- Cell location of a box site. -/
-def host (z : Box (shape D k) B Y) (a : Site D) :=
-  go f (place m a) z
+def host (z : Box (shape D k) B Y) (a : Site D) := go f (place m a) z
 
 lemma pull z a : ((pat).plan m).pullNode (z, a) =
     (go f (undo (place m a)) z, a) := by
@@ -142,8 +142,7 @@ lemma old z d :
     rw [good.1]
 
 /-- Recover source: walk back using outgoing site, determined by tag. -/
-def decode (x : At (shape D k) (Edge D) B Y) :
-    ((B × Y × Vec k) × D) ⊕ (Position B Y × Edge D) :=
+def decode (x : At (shape D k) (Edge D) B Y) : ((B × Y × Vec k) × D) ⊕ (Position B Y × Edge D) :=
   Sum.elim
     (fun (l : Site D × Vec k) =>
       let z := go f (undo (place m l.1)) x.1

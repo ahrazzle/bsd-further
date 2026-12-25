@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
@@ -8,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.AG.Koszul
 /-! Lifting sections through a short exact sequence. Pencil application. -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 

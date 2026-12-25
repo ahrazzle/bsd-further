@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param St ScaleSeq Filter
@@ -47,7 +46,6 @@ structure Postmarked (k : Steps z) (ε : ℝˢ) (w : ℝ) : Prop where
   phases (i) : phase 1 (k i)^2 ≤ std w * ε^2
 
 section
-omit [PlaceAPI]
 variable (h : Postmarked k ε w)
 include h
 
@@ -80,7 +78,7 @@ lemma rent_eq (A : (V).Flag) :
   unfold rentBoot Setup.hEnergy
   rw [div_eq_mul_inv]
 
-lemma Ladder.recover [Passage] [PassagePlus] (l : Ladder F p ε)
+lemma Ladder.recover (l : Ladder F p ε)
     (h : Postmarked k ε w) :
     AnchorRecovery z.torque m ε boot (F.spine p k) (postage z p k).val := by
   let f := F.binderFolio h.load (lowGrid z) (by trop only) p

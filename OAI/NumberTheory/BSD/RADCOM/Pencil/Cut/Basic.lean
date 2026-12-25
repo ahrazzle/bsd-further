@@ -15,8 +15,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet Arr
 
-variable {T : Tower} {C : Sheet} {F G : Pen T C} {X Y : HMat ℕ → C.Cut}
-  {D : Set (HMat ℕ)} {u v d : HMat ℕ} {s t : T.A}
+variable
+  {T : Tower} {C : Sheet}
+  {F G : Pen T C} {X Y : HMat ℕ → C.Cut} {D : Set (HMat ℕ)} {u v d : HMat ℕ} {s t : T.A}
 
 lemma Stable.maps (h : F.Stable X) (hu : u ∈ F.dom) (hv : v ∈ F.dom)
     (hs : s ∈ T.H (v-u)) {x} (hx : x ∈ X u) : F.map u v s x ∈ X v :=
@@ -248,11 +249,8 @@ lemma Lex.toSeparated (h : F.Lex) : F.Separated where
   map_comp := h.map_comp
   mono hu ho hd hp := (h.lexAt hu ho hd hp).mono
 
-lemma RawFlatCut.toRawLexCut (h : F.RawFlatCut X) : F.RawLexCut X where
-  toStable := h.toStable
-  axes hi := by
-    obtain ⟨q,s,t,hq,hp,hx⟩ := h.axes hi
-    exact ⟨q,s,t,hq,hp,fun u hu => (hx u hu).1⟩
+lemma RawFlatCut.toRawLexCut (h : F.RawFlatCut X) : F.RawLexCut X :=
+  { h with axes := h.axes.imp fun _ => And.left }
 
 section Slice
 

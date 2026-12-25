@@ -35,19 +35,18 @@ def targetSlot (r : Frame g) (m N copies : ℕ) : Slot (Fin g) where
   aux := r.b * copies
 
 /-- Query match allowing also a negative row. -/
-def Query.Attached {P : Type} [AddCommGroup P] (r : Frame g) (q : Query g P) (a : Mask g P) :
-    Prop :=
+def Query.Attached {P : Type} [AddCommGroup P] (r : Frame g) (q : Query g P) (a : Mask g P)
+    : Prop :=
   q.Match r a ∨ (∃ i v p, q = .ray v p ∧ r.row i = -v ∧ a = Mask.single i (-p))
 
 variable {E : Curve}
 
 /-- Shape for adapted bases. -/
-abbrev AdjRows (E : Curve) :=
-  (n : ℕ) → E.Point KB → Matrix (Fin n) (Fin n) KB
+abbrev AdjRows (E : Curve) := (n : ℕ) → E.Point KB → Matrix (Fin n) (Fin n) KB
 
 /-- Mask row test. -/
-def Mask.rows (a : Mask g (E.Point KB)) (J : AdjRows E) (s : Slot (Fin g)) (t : ℝ) :
-    Submodule KB (s.idx → KB) :=
+def Mask.rows (a : Mask g (E.Point KB)) (J : AdjRows E) (s : Slot (Fin g)) (t : ℝ)
+    : Submodule KB (s.idx → KB) :=
   s.row (fun i => J _ (a.label i)) {y | a.score y < t}
 
 /-- Grid data for testing a ray. -/
@@ -70,57 +69,64 @@ def emit : Query g (E.Point KB) → Finset (Mask g (E.Point KB))
   | .ray v p => sp.ray v p
 
 /-- Source row test. -/
-def rows (J : AdjRows E) (s : Slot (Fin g)) (q : Query g (E.Point KB)) (t : ℝ) :
-    Submodule KB (s.idx → KB) :=
+def rows (J : AdjRows E) (s : Slot (Fin g)) (q : Query g (E.Point KB)) (t : ℝ)
+    : Submodule KB (s.idx → KB) :=
   ⨆ a ∈ sp.emit q, Mask.rows a J s t
 
 /-- Labels of emitted masks stay in subgroups containing dyadic torsion. -/
 def Closed : Prop :=
-  ∀ H : AddSubgroup (E.Point KB), (∀ k : ℕ, E.grid (2 ^ k) ≤ H) →
-    ∀ q : Query g (E.Point KB), q.Valid → q.All (· ∈ H) →
-      ∀ a ∈ sp.emit q, a.All (· ∈ H)
+  ∀ H : AddSubgroup (E.Point KB),
+    (∀ k : ℕ, E.grid (2 ^ k) ≤ H)
+      → ∀ q : Query g (E.Point KB), q.Valid → q.All (· ∈ H) → ∀ a ∈ sp.emit q, a.All (· ∈ H)
 
 /-- Comparing the two-axis test to ray of signed sum. -/
 structure Pair (J : AdjRows E) (s : Slot (Fin g)) (L : ℕ) : Prop where
-  add_le {i j : Fin g} (h : i < j) (p p' : E.Point KB) (t : ℝ) :
-    sp.rows J s (.axis (.pair i j p p')) t ≤
-      sp.rows J s (.ray (unitRow i.val + unitRow j.val) (p + p')) (t + slack L)
-  sub_le {i j : Fin g} (h : i < j) (p p' : E.Point KB) (t : ℝ) :
-    sp.rows J s (.axis (.pair i j p p')) t ≤
-      sp.rows J s (.ray (unitRow i.val - unitRow j.val) (p - p')) (t + slack L)
+  add_le {i j : Fin g} (h : i < j) (p p' : E.Point KB) (t : ℝ)
+    : sp.rows J s (.axis (.pair i j p p')) t
+      ≤ sp.rows J s (.ray (unitRow i.val + unitRow j.val) (p + p')) (t + slack L)
+  sub_le {i j : Fin g} (h : i < j) (p p' : E.Point KB) (t : ℝ)
+    : sp.rows J s (.axis (.pair i j p p')) t
+      ≤ sp.rows J s (.ray (unitRow i.val - unitRow j.val) (p - p')) (t + slack L)
 
 /-- Sandwich (and matrix properties). -/
-structure Stable (J : AdjRows E) (s s' : Slot (Fin g)) (L : ℕ)
-    (b : QRow ℕ × ℤ → E.Point KB) (w : WI) (r : Frame g)
-    (budget : ℝ) (M : Matrix s.idx s'.idx KB) : Prop where
+structure Stable
+    (J : AdjRows E)
+    (s s' : Slot (Fin g))
+    (L : ℕ) (b : QRow ℕ × ℤ → E.Point KB) (w : WI) (r : Frame g) (budget : ℝ)
+    (M : Matrix s.idx s'.idx KB)
+    : Prop where
   full : Submodule.span KB (Set.range M.row) = ⊤
   integral (i j) : IsIntegral ℤ (M i j)
   over_field (K : NF) (h : ∀ l, b l ∈ E.rational K) (i j) : M i j ∈ K
   arch (σ : KB →+* ℂ) (i j) : ‖σ (M i j)‖ ≤ Real.exp budget
-  kill (q : Query g (E.Point KB)) (hq : q.Valid) (t : ℝ)
-      (h : t ≤ offset L b w q - slack L) :
-    (sp.rows J s q t).map M.vecMulLinear = ⊥
-  lower (q : Query g (E.Point KB)) (hq : q.Valid) (t : ℝ)
-      (a : Mask g (E.Point KB)) (h : q.Attached r a) :
-    a.rows J s' (t - offset L b w q - slack L) ≤ (sp.rows J s q t).map M.vecMulLinear
-  upper (q : Query g (E.Point KB)) (hq : q.Valid) (t : ℝ)
-      (a : Mask g (E.Point KB)) (h : q.Attached r a) :
-    (sp.rows J s q t).map M.vecMulLinear ≤ a.rows J s' (t - offset L b w q + slack L)
+  kill (q : Query g (E.Point KB)) (hq : q.Valid) (t : ℝ) (h : t ≤ offset L b w q - slack L)
+    : (sp.rows J s q t).map M.vecMulLinear = ⊥
+  lower
+    (q : Query g (E.Point KB)) (hq : q.Valid) (t : ℝ) (a : Mask g (E.Point KB)) (h : q.Attached r a)
+    : a.rows J s' (t - offset L b w q - slack L) ≤ (sp.rows J s q t).map M.vecMulLinear
+  upper
+    (q : Query g (E.Point KB)) (hq : q.Valid) (t : ℝ) (a : Mask g (E.Point KB)) (h : q.Attached r a)
+    : (sp.rows J s q t).map M.vecMulLinear ≤ a.rows J s' (t - offset L b w q + slack L)
 
 end Spray
 
 /-- Promises for grids, uniformly across wall lists. Spread `2 ^ k`, positive k. -/
 structure SprayPlan (J : AdjRows E) (R : ℕ) (sp : ℕ → Spray E g) : Prop where
   closed (k : ℕ) (hk : 0 < k) : (sp k).Closed
-  pair (k : ℕ) (hk : 0 < k) : ∀ᶠ i : ℕ in atTop, ∀ copies,
-    (sp k).Pair J (sourceSlot g R (i + 1).factorial copies) (2 ^ k)
-  matrix (w : WI) (r : Frame g) (hr : Ready R w r) :
-    ∃ (m : ℕ) (C : ℝ), 0 < C ∧
-      ∀ k : ℕ, 0 < k → ∀ (b : QRow ℕ × ℤ → E.Point KB), (∀ l, b l ∈ E.grid (2 ^ k)) →
-        ∀ᶠ i : ℕ in atTop, ∀ copies,
-          ∃ M, (sp k).Stable J (sourceSlot g R (i + 1).factorial copies)
-            (targetSlot r m (i + 1).factorial copies) (2 ^ k) b w r
-            ((i + 1).factorial * (C / ((2 ^ k : ℕ) : ℝ) ^ 2)) M
+  pair (k : ℕ) (hk : 0 < k)
+    : ∀ᶠ i : ℕ in atTop, ∀ copies,
+      (sp k).Pair J (sourceSlot g R (i + 1).factorial copies) (2 ^ k)
+  matrix (w : WI) (r : Frame g) (hr : Ready R w r)
+    : ∃ (m : ℕ) (C : ℝ),
+      0 < C
+        ∧ ∀ k : ℕ,
+          0 < k
+            → ∀ (b : QRow ℕ × ℤ → E.Point KB),
+              (∀ l, b l ∈ E.grid (2 ^ k))
+                → ∀ᶠ i : ℕ in atTop, ∀ copies,
+                    ∃ M, (sp k).Stable J (sourceSlot g R (i + 1).factorial copies)
+                      (targetSlot r m (i + 1).factorial copies) (2 ^ k) b w r
+                      ((i + 1).factorial * (C / ((2 ^ k : ℕ) : ℝ) ^ 2)) M
 
 /-- Geometric sandwich specification. -/
 def SandwichSpec (J : AdjRows E) : Prop :=

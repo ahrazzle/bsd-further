@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Rank
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.API
@@ -23,9 +24,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired.Stage
 
 open SF HMat Cones Sheet OAI.NumberTheory.HeckeWeil.AR Filter
 
-variable {T : Tower} {h : Color} {W : Coh} {P : GoodSet}
-  [W.Coords] [W.RRegular P] {v : VMark T h W P} {K : ℝ}
-  {p q : Finset Pos} {k : Chamber} {A C : HMat ℕ}
+variable
+  {T : Tower} {h : Color} {W : Coh} {P : GoodSet} [W.Coords] [W.RRegular P]
+  {v : VMark T h W P} {K : ℝ} {p q : Finset Pos} {k : Chamber} {A C : HMat ℕ}
 
 variable {x : Pos} {α β : ℝ}
 
@@ -33,12 +34,12 @@ abbrev fr (v : VMark T h W P) (k : Chamber) (p : Finset Pos) (A C : HMat ℕ) (x
   (net v k A C).frame (pairing p) x.b
 
 /-- Rectangle at a site. -/
-abbrev rect (v : VMark T h W P) (k : Chamber) (p : Finset Pos) (A C : HMat ℕ)
-    (x : Pos) (α β : ℝ) (t : (h.curve T.E).dyadic) :=
+abbrev rect
+    (v : VMark T h W P) (k : Chamber) (p : Finset Pos) (A C : HMat ℕ) (x : Pos) (α β : ℝ)
+    (t : (h.curve T.E).dyadic) :=
   (fr v k p A C x).rect t (k.s * α) (k.c * β) k.B
 
-private abbrev coneIdx (v : VMark T h W P) (k : Chamber) (p : Finset Pos)
-    (A C : HMat ℕ) (i : ℕ) :=
+private abbrev coneIdx (v : VMark T h W P) (k : Chamber) (p : Finset Pos) (A C : HMat ℕ) (i : ℕ) :=
   (net v k A C).cone k.B (pairing p) (k.test i)
 
 private lemma coneIdx_eq (v : VMark T h W P) (k p A C x) :
@@ -96,7 +97,6 @@ private lemma pack_rank {I : Finset (h.curve T.E).dyadic} (hne : I.Nonempty)
   · obtain ⟨i, hi⟩ := hne
     exact (Finset.inf'_le _ hi).trans (r.nested_rect.bound le_rfl).2
 
-variable [PairedThm.{0,1}]
 
 private lemma cone_bound :
     (obj v k A C).codim (coneIdx v k p A C x.b) / k.unit p ≤
@@ -138,7 +138,7 @@ private lemma comap_sup {D : Sheet} {f : D.Arr} (iso : f.Iso) {ι : Type*}
   | empty => simpa using iso.mono.ker
   | @insert i s hi ih => rw [Finset.sup_insert, Finset.sup_insert, iso.epi.comap_sup, ih]
 
-variable [Coh.HorizontalAPI] [PairedThm.{0,1}]
+variable [Coh.HorizontalAPI]
 
 /-- Approximate clearance from through-box rectangles. -/
 lemma almostCheap (S : Session v p K) (f : Split p A C)

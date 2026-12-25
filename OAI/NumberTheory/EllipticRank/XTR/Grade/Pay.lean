@@ -6,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Grade.Moment
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
@@ -17,7 +15,6 @@ namespace Flag
 variable (X Y Z W : V.Flag)
 
 def bend := (X.mid Y).pair Z - (X.pair Z + Y.pair Z) / 2
-@[legal] theorem legal_bend : Legal (@bend G κ C) := by unfold bend; legal
 
 theorem cat_mid :
     (X.mid Y).d Z ^ 2 + 2 * X.bend Y Z =

@@ -12,10 +12,12 @@ section
 variable {I X : Type} [TopologicalSpace X] {Y : I → Type} [∀ i, TopologicalSpace (Y i)]
 
 /-- A topology criterion for restricted products. -/
-@[expose] def Rip (r : ∀ i, X → Y i) (C : ∀ i, Set (Y i)) : Prop :=
-  ∀ {α : Type} {l : Filter α} {f : α → X} {x : X}, Tendsto f l (𝓝 x) ↔
-    (∀ i, Tendsto (fun a => r i (f a)) l (𝓝 (r i x))) ∧
-    ∀ᶠ ai : α × I in l ×ˢ cofinite, r ai.2 (f ai.1) ∈ C ai.2
+@[expose]
+def Rip (r : ∀ i, X → Y i) (C : ∀ i, Set (Y i)) : Prop :=
+  ∀ {α : Type} {l : Filter α} {f : α → X} {x : X},
+    Tendsto f l (𝓝 x)
+      ↔ (∀ i, Tendsto (fun a => r i (f a)) l (𝓝 (r i x)))
+        ∧ ∀ᶠ ai : α × I in l ×ˢ cofinite, r ai.2 (f ai.1) ∈ C ai.2
 
 namespace Rip
 
@@ -74,7 +76,6 @@ lemma refine_box {x : X} (hc : ∀ᶠ i in cofinite, IsOpen (C i)) {s : Set X} (
       intro i hi
       exact interior_subset (by simpa only [ite_eq_left hi] using (hy i).1)
     · exact fun i hi => by simpa only [ite_eq_left hi] using (hy i).2
-
 
 end Rip
 end

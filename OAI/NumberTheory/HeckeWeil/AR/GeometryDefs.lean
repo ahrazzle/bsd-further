@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
@@ -15,8 +16,7 @@ export OAI.NumberTheory.Transcendence.Schanuel.CAT (chord)
 def size {X : Type*} [Dist X] [Zero X] (x : X) : ℝ := dist x 0
 
 /-- Polarization. -/
-def pair {X : Type*} [Dist X] [Zero X] (x y : X) : ℝ :=
-  (size x ^ 2 + size y ^ 2 - dist x y ^ 2) / 2
+def pair {X : Type*} [Dist X] [Zero X] (x y : X) : ℝ := (size x ^ 2 + size y ^ 2 - dist x y ^ 2) / 2
 
 /-- Complete pointed CAT(0) space. -/
 class Cat (X : Type*) extends MetricSpace X, Zero X where
@@ -38,8 +38,8 @@ class Cone (X : Type*) extends Cat X, Dil X where
   dil_one (x : X) : dil 1 x = x
   dil_mul {t s} (ht : 0 ≤ t) (hs : 0 ≤ s) (x : X) : dil (t * s) x = dil t (dil s x)
   dist_dil {t} (ht : 0 ≤ t) (x y : X) : dist (dil t x) (dil t y) = t * dist x y
-  dist_dil_self {t s} (ht : 0 ≤ t) (hs : 0 ≤ s) (x : X) :
-    dist (dil t x) (dil s x) = |t - s| * size x
+  dist_dil_self {t s} (ht : 0 ≤ t) (hs : 0 ≤ s) (x : X)
+    : dist (dil t x) (dil s x) = |t - s| * size x
 
 namespace Cone
 export Dil (dil)
@@ -51,16 +51,15 @@ def cadd {X : Type*} [Cone X] (x y : X) : X := dil 2 (halfChord x y)
 
 /-- With a designated axis, possibly degenerate (zero rate). -/
 class Axial (X : Type*) extends Cat X, Axis X where
-  dist_sq_shift (x y : X) (s : ℝ) :
-    dist (shift x s) y ^ 2 = dist x y ^ 2 + 2 * s * (len x - len y) + rate * s ^ 2
+  dist_sq_shift (x y : X) (s : ℝ)
+    : dist (shift x s) y ^ 2 = dist x y ^ 2 + 2 * s * (len x - len y) + rate * s ^ 2
 export Axial (dist_sq_shift)
 
 class AxialCone (X : Type*) extends Cone X, Axial X
 
 class WBT (X : Type*) extends Axial X, ShiftLat X where
-  dist_sq_sort (x y z w : X) :
-    dist (x ⊓ y) (z ⊓ w) ^ 2 + dist (x ⊔ y) (z ⊔ w) ^ 2 ≤
-    dist x z ^ 2 + dist y w ^ 2
+  dist_sq_sort (x y z w : X)
+    : dist (x ⊓ y) (z ⊓ w) ^ 2 + dist (x ⊔ y) (z ⊔ w) ^ 2 ≤ dist x z ^ 2 + dist y w ^ 2
 export WBT (dist_sq_sort)
 
 /-- Tight part, closure of points lying between anchors. -/

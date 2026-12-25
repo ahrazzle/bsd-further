@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Cylinder
 public import OAI.NumberTheory.HeckeWeil.G.GaussLaw
@@ -27,8 +28,9 @@ lemma displ_scalePt [StrikeAPI] [DisplAPI.{1}] (c : ℝ) (x : W A) :
     rw [strike_scale (Rescale.factor_pos _), displ_call]
     exact Rescale.call_eq (rescale c (0 : W A)) (rescale c x) _
 
-variable [Conic W] [AllTight W] [TrivialCenter W]
-  [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
+variable
+  [Conic W] [AllTight W] [TrivialCenter W] [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}]
+  [StrikeAPI] [DisplAPI.{1}]
 
 lemma charFun_powPt (x : W A) (n : ℕ) (t : ℝ) :
     charFun (displ 0 (powPt x n)) t = charFun (displ 0 x) t ^ n := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Diag.Clauses
@@ -69,8 +70,8 @@ def widen (p : c.Outer ↪ V × c.Slice) (e : V ↪ W) : c.Outer ↪ W × c.Slic
   p.trans (e.prodMap (.refl _))
 
 /-- Exterior input presented (pad unused slots with false). -/
-def pick (p : c.Outer ↪ V × c.Slice) (u : c.Unlane) (x : c.Exterior) (v : V) (l : c.Lane) :
-    Bool := Function.extend p x (fun _ _ => false) (v, (u l).1) (u l).2
+def pick (p : c.Outer ↪ V × c.Slice) (u : c.Unlane) (x : c.Exterior) (v : V) (l : c.Lane) : Bool :=
+  Function.extend p x (fun _ _ => false) (v, (u l).1) (u l).2
 
 lemma pick_widen (p : c.Outer ↪ V × c.Slice) (e : V ↪ W)
     (u : c.Unlane) (x : c.Exterior) (v : V) (l : c.Lane) :
@@ -80,9 +81,11 @@ lemma pick_widen (p : c.Outer ↪ V × c.Slice) (e : V ↪ W)
   rw [p.injective.extend_comp f.injective, f.injective.extend_apply]
   rfl
 
-/-- Net contraction: sum over variables (SIMD rows), product of local
+/--
+Net contraction: sum over variables (SIMD rows), product of local
 factors. Each variable carries a rule querying at most two other variables
-at possibly shifted lanes; the answer (rhs) is available in the factor. -/
+at possibly shifted lanes; the answer (rhs) is available in the factor.
+-/
 structure Net (c : Scale) (V : Type) where
   small : 3 * Nat.card V ≤ c.graphSize
   pin : c.Outer ↪ V × c.Slice
@@ -97,8 +100,9 @@ namespace Net
 variable (g : Net c V)
 
 /-- One sign. -/
-def factor (u : c.Unlane) (x : c.Exterior) (j : c.GraphIndex)
-    (b : V → c.Lane → Bool) (v : V) (l : c.Lane) : SignType :=
+def factor
+    (u : c.Unlane) (x : c.Exterior) (j : c.GraphIndex) (b : V → c.Lane → Bool) (v : V) (l : c.Lane)
+    : SignType :=
   g.sign v (b v l) ((g.q v).rhs b l) (pick g.pin u x v l) (l (g.coord v)) (g.flag v j)
 
 variable [Fintype V]

@@ -26,8 +26,8 @@ variable (hh : v.q.toWallRep.WallPencil m y v.V)
 variable (hm : v.q.Marked y m)
 include hh
 
-private theorem map_wall (ha : A.WallPD y) (had : (A+D).WallPD y) {s} (hs : s ∈ T.H D) :
-    v.V.map A (A+D) s = m D A s := by
+private theorem map_wall (ha : A.WallPD y) (had : (A + D).WallPD y) {s} (hs : s ∈ T.H D)
+    : v.V.map A (A + D) s = m D A s := by
   simpa using hh.map ha had (x := s) (by simpa using hs)
 
 include hm
@@ -40,14 +40,13 @@ private theorem wide : v.Wide y where
     rw [hh.map ha ha' hs]
     simpa using hm.map_cut ha.valid (ha'.valid.sub ha.valid) hs hx trivial B w g b
 
-private theorem upgrade [T.BasicLaws] [PacketRF.Shortening]
-    (hq : v.q.Full y c K) : v.Strong y c K where
+private theorem upgrade [T.BasicLaws] [PacketRF.Shortening] (hq : v.q.Full y c K)
+    : v.Strong y c K where
   full := hq
   pd := hh.toPD
   toWide := wide hh hm
   obj ha := hh.obj ha.wallPD
-  map_packet ha ha' hs hi :=
-    (wide hh hm).map_packet_wall ha.wallPD ha'.wallPD hs (.axis hi)
+  map_packet ha ha' hs hi := (wide hh hm).map_packet_wall ha.wallPD ha'.wallPD hs (.axis hi)
   detect_packet := by
     intro A i r s t b ha hi hr hp _ B w g
     have h := ha.wallPD
@@ -73,8 +72,9 @@ public theorem vMarkSeed [Pen.Laws] [WallDetTheory] [Shortening] : VMarkSeed whe
   strong hq hm := by
     refine VMark.upgrade ?_ hm hq
     exact hm.laws.wallPencil hm.linear hm.cover
-      (hq.wall.markLex (WallDom.markClosed_rat _ (Finset.Subset.refl _))
-        (WallDom.markSteps_axes ..) hm.laws hm.cover) hq.wall
+      (hq.wall.markLex (WallDom.markClosed_rat _ (Finset.Subset.refl _)) (WallDom.markSteps_axes ..)
+        hm.laws hm.cover)
+      hq.wall
 
 end PacketRF
 end OAI.NumberTheory.BSD.RADCOM

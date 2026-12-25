@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Alto
 public import OAI.NumberTheory.EllipticRank.Arrow.Hall
@@ -8,11 +9,9 @@ public import OAI.NumberTheory.EllipticRank.Arrow.Broadcast
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Casting.Performance
 open OAI.NumberTheory.RankCircuits NSA Growth
 open Gate Gems Arrow
-set_option synthInstance.maxSize 4096
 
 open HX Obj
 set_option allowUnsafeReducibility true

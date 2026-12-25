@@ -81,8 +81,6 @@ theorem price_emit {r} (h : Watch r u) : z.main.price (T.emit u) ≤ₐ[z.main.G
   have f := (plain_signal h).price_st T
   rwa [T.branch_plain,z.main.priceB_vert] at f
 
-variable [PlaceAPI]
-
 theorem thin_price (h : Thin u) : z.main.price (T.emit u) ≼ breeze := by
   induction h with
   | watch p b => trop [T.price_emit p]
@@ -102,9 +100,6 @@ theorem plain_ready (h : Buoy u) : z.main.ReadyPilot (T.branch (plain z u)) := b
   · rw [z.main.priceB_vert]; trop [T.thin_price h.thin]
   · rw [z.main.vert_apply]
     exact T.emit_full h.lit
-
-open HX
-set_option synthInstance.maxSize 4096
 
 variable {s : Slot}
 

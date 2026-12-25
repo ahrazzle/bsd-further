@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Current
 public import OAI.NumberTheory.RankCircuits.Crystal.Stars
@@ -19,8 +20,7 @@ local notation "G" => Grid J.d
 
 abbrev sparse (a : r.page.Pole) (n : ℕ) : Series r.p G ℕ := (center a).soft n
 
-abbrev spray (a : r.page.Pole) (g : G) (n : ℕ) : Series r.p G ℕ :=
-  (linear {a,a.shift g}).soft n
+abbrev spray (a : r.page.Pole) (g : G) (n : ℕ) : Series r.p G ℕ := (linear {a, a.shift g}).soft n
 
 variable {r} {a : r.page.Pole} {g : Grid J.d} {d n : ℕ} {f : Grid J.d → ℂ}
 
@@ -49,13 +49,13 @@ lemma sparse_fr (h : (r.sparse a n).At d f) : (r.soft n).Fr (d+2) f :=
   (sparse_iff.mp h).crystal (by simp)
 
 /-- Sparse differences integrate with loss ε. -/
-theorem collect (a : r.page.Pole) (pos : 0 < d) (lim : 4*d < J.d ^ 2)
-    (bd : ∀ t, r.p.B 0 (f t))
-    (delta : ∀ g : G, g ≠ 0 → (r.spray a g n).At d (fun t => f (t+g)-f t)) :
-    (r.soft n).Fr (d+6) (fun t => r.s * f t) := by
-  have ha : a ∈ replicate d a := by exact mem_replicate.mpr ⟨pos.ne',rfl⟩
-  refine (primitive_pair (n:=n) (r.p.teq.mpr r.unitM) ha
-    (by simpa) ?_ bd ?_).elim ?_
+theorem collect
+    (a : r.page.Pole)
+    (pos : 0 < d) (lim : 4 * d < J.d ^ 2) (bd : ∀ t, r.p.B 0 (f t))
+    (delta : ∀ g : G, g ≠ 0 → (r.spray a g n).At d (fun t => f (t + g) - f t))
+    : (r.soft n).Fr (d + 6) (fun t => r.s * f t) := by
+  have ha : a ∈ replicate d a := by exact mem_replicate.mpr ⟨pos.ne', rfl⟩
+  refine (primitive_pair (n := n) (r.p.teq.mpr r.unitM) ha (by simpa) ?_ bd ?_).elim ?_
   · intro g hg
     rw [shift_one]
     refine disjoint_left.mpr fun hx hy => hg (Subtype.ext ?_)
@@ -63,13 +63,13 @@ theorem collect (a : r.page.Pole) (pos : 0 < d) (lim : 4*d < J.d ^ 2)
     simpa using h
   · intro g
     rw [shift_one]
-    rcases eq_or_ne g 0 with rfl|hne
+    rcases eq_or_ne g 0 with rfl | hne
     · rw [diff_zero]; exact mild_zero.approx
     · exact spray_iff.mp (delta g hne)
-  · rintro c ⟨hc,h⟩
+  · rintro c ⟨hc, h⟩
     have k := (sparse_fr (sparse_iff.mpr h)).smul (r.page.p.ts.down.mono (by decide))
     exact (k.add ((bead_fr a r.pin).soft.smul hc)).congr fun t => by
-      change _ = r.s * (f t - c*r.page.η a t) + c * (r.s*r.page.η a t)
+      change _ = r.s * (f t - c * r.page.η a t) + c * (r.s * r.page.η a t)
       ring
 
 lemma spray_div {i : ℕ} (h : (r.spray a g (n+i)).At d f)
@@ -80,15 +80,18 @@ lemma spray_div {i : ℕ} (h : (r.spray a g (n+i)).At d f)
   exact fun t => ((r.p.ts.pow i).inv.down.mul (bd t)).mono (by omega)
 
 /-- Integrate tiny sparse differences with no ε loss on the function. -/
-theorem collect_small (a : r.page.Pole) (pos : 0 < d) (lim : 4*d < J.d ^ 2)
-    (bd : ∀ t, r.p.B 1 (f t))
-    (delta : ∀ g : G, g ≠ 0 → (r.spray a g (n+1)).At d (fun t => f (t+g)-f t)) :
-    (r.soft n).Fr (d+6) f := by
+theorem collect_small
+    (a : r.page.Pole)
+    (pos : 0 < d) (lim : 4 * d < J.d ^ 2) (bd : ∀ t, r.p.B 1 (f t))
+    (delta : ∀ g : G, g ≠ 0 → (r.spray a g (n + 1)).At d (fun t => f (t + g) - f t))
+    : (r.soft n).Fr (d + 6) f := by
   have hs : r.s ≠ 0 := r.p.ts.ne
   have h (t) : r.p.B 0 (f t / r.s) := (bd t).div r.p.ts
-  simpa [← mul_div_assoc, hs] using collect (n:=n) a pos lim (f:=fun t => f t / r.s) h
-    (fun g hg => by
-      simpa [sub_div] using spray_div (delta g hg) (fun _ => (bd _).sub (bd _)))
+  simpa [← mul_div_assoc, hs] using
+    collect (n := n) a pos lim
+      (f := fun t => f t / r.s)
+      h
+      (fun g hg => by simpa [sub_div] using spray_div (delta g hg) (fun _ => (bd _).sub (bd _)))
 
 end Rain
 end OAI.NumberTheory.RankCircuits.Crystal

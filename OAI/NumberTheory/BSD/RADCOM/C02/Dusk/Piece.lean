@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Reading
 
@@ -10,15 +11,13 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
 variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
-
 
 lemma Away.measure_split {U : Set F.M} (h : Away U) (f : Fence F.M) :
     (Λ _).real (U ∩ f.side) + (Λ _).real (U ∩ f.flip.side) ≤ (Λ _).real U := by
@@ -31,10 +30,9 @@ lemma Away.measure_split {U : Set F.M} (h : Away U) (f : Fence F.M) :
 namespace Sat
 variable {s : Sat u} {v : View F x r}
 
-
 /-- Guarded representative of a projection. -/
-structure Piece (s : Sat u) (v : View F x r) (a : (v.model s).A)
-    (U : Set F.M) (z : s.R) : Prop where
+structure Piece (s : Sat u) (v : View F x r) (a : (v.model s).A) (U : Set F.M) (z : s.R)
+    : Prop where
   guards : ∃ t, Plan U t ∧ s.Guards F.site t z
   reads : s.Reads v.place z ((v.model s).act.e v.base U a)
 
@@ -53,11 +51,12 @@ lemma cell (h : s.Piece v a U z) : IsCell U :=
 lemma eval (h : s.Piece v a U z) : s.Eval (F.site x) z := by rw [v.here]; exact h.reads.eval
 
 lemma norm (h : s.Piece v a U z) :
-    ‖s.den (F.site x) z‖ = ‖(v.model s).act.e v.base U a‖ := by rw [v.here]; exact h.reads.norm
+    ‖(s.yard (F.site x)).value z‖ = ‖(v.model s).act.e v.base U a‖ := by
+  rw [v.here]
+  exact h.reads.norm
 
-lemma le (h : s.Piece v a U z) : ‖s.den (F.site x) z‖ ≤ ‖a‖ := by
+lemma le (h : s.Piece v a U z) : ‖(s.yard (F.site x)).value z‖ ≤ ‖a‖ := by
   rw [h.norm]; exact (v.model s).contraction v.base h.cell a
-
 
 private lemma part (h : s.Piece v a U z) {t} (plan : Plan V t) (sub : V ⊆ U)
     {W l} (plan' : Plan W l) (dis : Disjoint W V)
@@ -71,7 +70,6 @@ private lemma part (h : s.Piece v a U z) {t} (plan : Plan V t) (sub : V ⊆ U)
       simpa using (show s.Eval r w ∧ _ from ⟨ew,_,_,plan',dis,gw⟩)))
   rw [Action.inter _ v.base plan.cell h.cell, Set.inter_eq_left.mpr sub] at e
   exact ⟨⟨_,plan,gy⟩,e⟩
-
 
 lemma cut (h : s.Piece v a U z) (f : Fence F.M) (ok : 0 ∈ U → f.b ≠ 0)
     {P} (cp : s.Captures F.site z P) :
@@ -90,7 +88,6 @@ lemma cut (h : s.Piece v a U z) (f : Fence F.M) (ok : 0 ∈ U → f.b ≠ 0)
     (plan.cut f.flip c.flip) d.symm eq ey gy' ew gw',
     h.part (plan.cut f.flip c.flip) Set.inter_subset_left (plan.cut f c) d
       (eq.trans (add_comm ..)) ew gw' ey gy',py,pw,ky,kw⟩
-
 
 variable {b : ℝ} {y : F.M}
 
@@ -140,7 +137,6 @@ private lemma spend_away
     rw [← add_mul]
     exact mul_le_mul_of_nonneg_right (hU.measure_split f) he.le
 
-
 /-- Pay a displaced tap for free, when subcell values meet the line. -/
 lemma spend (h : s.Piece v a U z) (gap : 0 ∈ U → b < 0)
     (hy : s.Eval (F.site y) z) (hne : y ≠ x)
@@ -168,7 +164,6 @@ lemma spend (h : s.Piece v a U z) (gap : 0 ∈ U → b < 0)
   simpa only [zero_add] using left.spends.tapAdd right
 
 end Piece
-
 
 /-! ## Two-sided splits -/
 
@@ -199,7 +194,6 @@ lemma Eval.both {l w : s.R}
   rw [eq] at hx
   have el : s.Eval (F.site o) l := by simpa using hx.add ey
   exact ⟨el, by simpa using h.sub el⟩
-
 
 lemma Reads.tap_proj (v : View F x r)
     {a} (h : s.Reads v.place z a) (hU : IsCell U)

@@ -8,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Echo.Backlight
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Station.Radix
@@ -31,9 +29,6 @@ theorem cutSurj :
 /-- Contact image of section cut. -/
 def contact : CutMap (z.V x) (fieldOf z p w h) :=
   (r.cutSurj h).cutMap.comp ((z.sec x).barDye r.has (barLength z h))
-
-@[legal] theorem legal_contact : Legal (fun p w y x (r : z.Radix p w y x) => r.contact) := by
-  unfold contact; legal
 
 theorem contact_apply (U) :
     r.contact h U = ((z.cut p x w).bar (barLength z h)).image

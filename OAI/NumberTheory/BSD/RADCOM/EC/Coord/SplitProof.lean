@@ -1,15 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
-public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Multiply
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Repair
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.BandFrame
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Theta
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandBasis
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 /-! # Unary scalar splitting
 
@@ -22,7 +21,6 @@ the rounding lemma.
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
-set_option autoImplicit false
 
 open Real Filter Matrix AG
 
@@ -35,7 +33,7 @@ private def shortSecs (F : NF) (P : E.Point KB) (N k n : ℕ) : Set (E.X KB).Fn 
 private def SpanOK (F : NF) (P : E.Point KB) (N k n : ℕ) : Prop :=
   E.VanSub P.toProj k n ≤ Submodule.span KB (shortSecs F P N k n)
 
-private lemma span_mul [Unary] [CubeLaw] [JetDivision] {i j : ℕ} (hj : j+2 < n)
+private lemma span_mul {i j : ℕ} (hj : j+2 < n)
     (h1 : SpanOK F P N i (i+2)) (h2 : SpanOK F P N j n) :
     SpanOK F P N (i+j) (i+2+n) := by
   unfold SpanOK at *
@@ -57,7 +55,7 @@ private lemma short_fixed (hn : 0 < n) {s : (E.X KB).Fn}
     ((kCost_mono r l.factorial_pos (Nat.dvd_factorial hN hl)).trans ?_)⟩
   exact le_self_pow₀ (one_le_kCost r l.factorial_pos) hn.ne'
 
-private lemma span_fixed [JetRowThm] [BandBasis] (hp : P ∈ E.rational F) (hk : k < n) :
+private lemma span_fixed (hp : P ∈ E.rational F) (hk : k < n) :
     ∀ᶠ l : ℕ in atTop, SpanOK F P l.factorial k n := by
   have hn : 0 < n := by omega
   let J := E.adapt n P
@@ -77,7 +75,7 @@ private lemma span_fixed [JetRowThm] [BandBasis] (hp : P ∈ E.rational F) (hk :
   filter_upwards [eventually_all.mpr short] with l hl
   intro s hs
   obtain ⟨hs,hv⟩ := mem_VanSub.mp hs
-  obtain ⟨x,rfl⟩ := BandBasis.surj E KB hn hs
+  obtain ⟨x,rfl⟩ := E.exists_bandSec KB hn hs
   have zero := (cutRows_mulVec_zero_iff J x).mp ((E.adapt_van _ P hk _).mpr hv)
   have e : ∑ i, (J *ᵥ x) i • g i = x := by
     unfold g
@@ -124,8 +122,7 @@ private lemma peel (ht : t < 1) {m : ℕ} (hm : 4 < (1 - t) * m)
     push_cast at hk
     linarith only [hk, ht, hm]
 
-private lemma span_uniform [JetRowThm] [BandBasis] [Unary] [CubeLaw] [JetDivision]
-    (hp : P ∈ E.rational F) (ht : t < 1) :
+private lemma span_uniform (hp : P ∈ E.rational F) (ht : t < 1) :
     ∃ N, 0 < N ∧ ∀ n : ℕ, 0 < n → ∀ k : ℕ, k ≤ t * (n : ℝ) → SpanOK F P N k n := by
   obtain ⟨m,hm⟩ := exists_nat_gt (4 / (1 - t))
   rw [div_lt_iff₀' (sub_pos.mpr ht)] at hm
@@ -147,9 +144,9 @@ private lemma span_uniform [JetRowThm] [BandBasis] [Unary] [CubeLaw] [JetDivisio
 private lemma sqrt_le_n (hn : 0 < n) : √n ≤ n :=
   (sqrt_le_iff).mpr ⟨by positivity, le_self_pow₀ (by exact_mod_cast hn) (by decide)⟩
 
-private lemma band_cost [BandAPI] (E : Curve) :
+private lemma band_cost (E : Curve) :
     ∃ M, 0 < M ∧ ∀ n : ℕ, 0 < n → ∀ r (v : Abs r), E.BandBound n v ((kCost r M)^n) := by
-  obtain ⟨C,hC,h⟩ := BandAPI.bound E
+  obtain ⟨C,hC,h⟩ := E.exists_bandBound
   obtain ⟨M,hM,e⟩ := E.clip_le_kCost (exp C)
   refine ⟨M,hM,fun n hn r v => (h n r v).mono ?_⟩
   calc
@@ -174,8 +171,7 @@ private lemma clear_tiny {x : KB} (hx : x ∈ F) (hN : 0 < N)
   | some p =>
     rw [v.kCost_eq, mul_inv_cancel₀ (v.abs.pos (Nat.cast_ne_zero.mpr hN.ne')).ne', one_pow, archLoss_some]
 
-private lemma tiny_cols [JetRowThm] [BandBasis] [BandAPI] [Unary] [CubeLaw] [JetDivision]
-    (hp : P ∈ E.rational F) (ht : t < 1) :
+private lemma tiny_cols (hp : P ∈ E.rational F) (ht : t < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 0 < n → ∀ k : ℕ, k ≤ t * (n : ℝ) →
       TinyGen F (exp (C*n)) (LinearMap.ker (cutRows k (E.adapt n P)).mulVecLin) := by
   obtain ⟨N,hN,h⟩ := span_uniform hp ht
@@ -194,7 +190,7 @@ private lemma tiny_cols [JetRowThm] [BandBasis] [BandAPI] [Unary] [CubeLaw] [Jet
   refine (h n hn k hk).trans (Submodule.span_le.mpr ?_)
   rintro s ⟨hs,os,bs⟩
   obtain ⟨hs,hv⟩ := mem_VanSub.mp hs
-  obtain ⟨x,rfl⟩ := BandBasis.surj E KB hn hs
+  obtain ⟨x,rfl⟩ := E.exists_bandSec KB hn hs
   rw [SetLike.mem_coe, Submodule.mem_comap, bandFrame_coord_bandSec]
   have ne : (((M*N : ℕ) : KB)^n) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (mul_pos hM hN).ne')
   apply (U.smul_mem_iff ne).mp
@@ -203,7 +199,7 @@ private lemma tiny_cols [JetRowThm] [BandBasis] [BandAPI] [Unary] [CubeLaw] [Jet
       rw [kCost_mul, mul_pow]
       exact (b n hn r v).lower (bs r v) i)⟩
 
-private lemma tiny_rows [JetRowThm] (hp : P ∈ E.rational F) :
+private lemma tiny_rows (hp : P ∈ E.rational F) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) i j, Tiny F (exp (C*n)) (E.adapt n P i j) := by
   have h1 := E.jetC_nonneg
   have h2 := E.jetD_nonneg (E.pointField P) ∅
@@ -227,27 +223,40 @@ private lemma cut_surj (hk : k ≤ n) (P : E.Point KB) :
     one_mulVec]
   exact dite_eq_left i.isLt
 
-public theorem rowSplit_service [JetRowThm] [BandBasis] [BandAPI] [Unary] [CubeLaw] [JetDivision] :
-    RowSplitThm := by
-  constructor
-  intro E F P hp t ht
-  obtain ⟨B,hB,cols⟩ := tiny_cols hp ht
-  obtain ⟨C,hC,rows⟩ := tiny_rows hp
+/-- Splitting through any prefix of length at most a fixed fraction below one. -/
+public theorem exists_prefixSplit (E : Curve) {F : NF} {P : E.Point KB} (hp : P ∈ E.rational F)
+    {t : ℝ} (ht : t < 1) : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ {n k : ℕ},
+          k ≤ t * (n : ℝ)
+            → ∀ {z : KB},
+              z ∈ F → IsIntegral ℤ z
+                → ∃ M : Matrix (Fin n) (Fin n) KB,
+                  PrefixSplit (E.adapt n P) k z M ∧ (∀ i j, M i j ∈ F)
+                    ∧ (∀ i j, IsIntegral ℤ (M i j))
+                    ∧ (∀ (v : Abs none) i j, v.abs (M i j) ≤ v.abs z + Real.exp (C * n)) := by
+  obtain ⟨B, hB, cols⟩ := tiny_cols hp ht
+  obtain ⟨C, hC, rows⟩ := tiny_rows hp
   have hfee := fee_nonneg F ∅
   refine ⟨1 + ((1 + (fee F ∅ + B)) + C), by positivity, ?_⟩
   intro n k hk z hz iz
-  rcases Nat.eq_zero_or_pos n with rfl|hn
-  · exact ⟨0, ⟨fun _ => Subsingleton.elim .., Subsingleton.elim ..⟩,
-      fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun _ i => Fin.elim0 i⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨
+      0,
+      ⟨fun _ => Subsingleton.elim .., Subsingleton.elim ..⟩,
+      fun i => Fin.elim0 i,
+      fun i => Fin.elim0 i,
+      fun _ i => Fin.elim0 i
+    ⟩
   have h := slope_lt ht hn hk
   let A := cutRows k (E.adapt n P)
-  have ha (i j) : Tiny F (exp (C*n)) (A i j) := by
+  have ha (i j) : Tiny F (exp (C * n)) (A i j) := by
     unfold A
     rw [cutRows_apply_le _ h.le]
     exact rows ..
-  obtain ⟨Y,e,o,int,b⟩ := repair_pivot (cut_surj h.le P) (exp_nonneg _) (exp_nonneg _)
-    (cols n hn k hk) ha hz iz
-  refine ⟨Y * A, ⟨?_,?_⟩,o,int,fun v i j => (b v i j).trans (add_le_add le_rfl ?_)⟩
+  obtain ⟨Y, e, o, int, b⟩ :=
+    repair_pivot (cut_surj h.le P) (exp_nonneg _) (exp_nonneg _) (cols n hn k hk) ha hz iz
+  refine ⟨Y * A, ⟨?_, ?_⟩, o, int, fun v i j => (b v i j).trans (add_le_add le_rfl ?_)⟩
   · intro x hx
     rw [← mulVec_mulVec, show A *ᵥ x = 0 from hx, mulVec_zero]
   · rw [← Matrix.mul_assoc, e, Matrix.smul_mul, Matrix.one_mul]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Probe
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Twist
@@ -20,14 +21,14 @@ lemma Cuts.pair (c : Cuts V K R) (h : Noeth R R) (hn : 0 < n)
   refine ⟨x,c.box,hn,by silk,r.ne,le_antisymm ?_ ?_⟩
   · intro b hb
     have w : b/f ∈ R := g _ (by silk [c.le,c.safe]) (fun v ⟨hv,p⟩ => by
-      mist only [p,c.bound hv (by silk : b ∈ R),c.bound hv (by silk : b*x^n ∈ R)])
+      constructor <;> cash only [p,c.bound hv (by silk : b ∈ R),c.bound hv (by silk : b*x^n ∈ R)])
     silk [r.ne]
   · rw [Span.le_div]
     intro a ha
     refine c.mem.mpr ⟨by silk [c.le,c.safe],fun v hv => (c.mem_disk hv).mp ?_⟩
     have split : x ∈ disk v ∨ x⁻¹ ∈ disk v := by
       rw [c.mem_disk hv,c.mem_disk hv]
-      mist only
+      xtrop +cash only
     silk [c.le_disk hv,local_disk (c.ultra v hv),
       mul_pow (disk v) ⌜x⌝ n]
 

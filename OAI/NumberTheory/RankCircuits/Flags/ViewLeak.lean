@@ -13,11 +13,9 @@ public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 open HX.Obj

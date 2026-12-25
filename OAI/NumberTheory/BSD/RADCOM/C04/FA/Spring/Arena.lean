@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Ripe
@@ -18,7 +19,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 open Lift OAI.NumberTheory.HeckeWeil.AR
 open scoped ENNReal
 
-variable [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
+variable
+  [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
 
 /-- Transfer input. -/
 structure Bridge (M : Bay) (p : Triple) (T : Tariff E) where
@@ -44,8 +46,7 @@ namespace Bridge
 variable (G : Bridge M p T)
 
 open Classical in
-def mate (x : G.L) : M.L :=
-  if h : ∃ y, G.P.Cuts x y then h.choose else ⊥
+def mate (x : G.L) : M.L := if h : ∃ y, G.P.Cuts x y then h.choose else ⊥
 
 lemma cuts {x} (h : Tagged G.Z x) : G.P.Cuts x (G.mate x) := by
   suffices h : ∃ y, G.P.Cuts x y by
@@ -71,9 +72,10 @@ lemma cuts_iSup {ι : Sort*} [Finite ι] {x : ι → G.L} {y : ι → M.L}
 def out : Diagram E M.L where
   stem x := G.mate (G.D.stem x)
   root x := ⟨G.mate ∘ (G.D.root x).bare, fun k c => G.mate ∘ (G.D.root x).bareC k c⟩
-  shoot x v :=
-    ⟨fun P β => G.mate ∘ (G.D.shoot x v).cone P β,
-     fun k c P β => G.mate ∘ (G.D.shoot x v).coneC k c P β⟩
+  shoot x v := ⟨
+    fun P β => G.mate ∘ (G.D.shoot x v).cone P β,
+    fun k c P β => G.mate ∘ (G.D.shoot x v).coneC k c P β
+  ⟩
 
 variable {x y : TI}
 
@@ -241,8 +243,7 @@ end Station
 
 namespace Bridge
 
-variable (G : Bridge M p T) {x y : TI} {B : Box} {v : QRow ℕ}
-  {P : E.Point KB} {β : ℝ}
+variable (G : Bridge M p T) {x y : TI} {B : Box} {v : QRow ℕ} {P : E.Point KB} {β : ℝ}
 
 def atTape (hx : p.Live E x) : Station G := ⟨x, hx⟩
 

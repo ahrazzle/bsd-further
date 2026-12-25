@@ -12,8 +12,6 @@ Calculations with transports, isomorphisms and biproducts.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Studio
 
-open Builder
-
 variable (S : Studio) {A B C D : S.Obj}
 
 @[simp] lemma transport_refl (h : A = A) : S.transport h = S.id A := rfl
@@ -163,8 +161,7 @@ lemma braid_one_right (A) :
   simp
 
 /-- Maps exhibiting a biproduct. -/
-structure Double (i : S.Hom A C) (j : S.Hom B C)
-    (p : S.Hom C A) (q : S.Hom C B) : Prop where
+structure Double (i : S.Hom A C) (j : S.Hom B C) (p : S.Hom C A) (q : S.Hom C B) : Prop where
   pi : S.comp p i = S.id A
   pj : S.comp p j = 0
   qi : S.comp q i = 0

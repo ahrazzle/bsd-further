@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Torus
 public import Mathlib.Data.ZMod.ValMinAbs
@@ -11,8 +12,8 @@ variable {m : ℕ} [NeZero m]
 
 /-- Boundary sites for blocks of length b. -/
 def strip (m b r : ℕ) : Finset (ZMod m) :=
-  (Finset.range (m/b+2)).biUnion fun i =>
-    (Finset.Icc (-(r : ℤ)) r).image fun t : ℤ => ((i*b:ℕ) : ZMod m) + t
+  (Finset.range (m / b + 2)).biUnion fun i =>
+    (Finset.Icc (-(r : ℤ)) r).image fun t : ℤ => ((i * b : ℕ) : ZMod m) + t
 
 omit [NeZero m] in
 lemma strip_count (b r : ℕ) :
@@ -101,15 +102,15 @@ lemma close_iff (x y : Grid m) (r : ℕ) :
 
 variable (a : ℕ) (s : Grid m ≃ Grid m)
 
-abbrev Bin (m a : ℕ) := Fin (m/a+1) × Fin (m/a+1)
+abbrev Bin (m a : ℕ) := Fin (m / a + 1) × Fin (m / a + 1)
 
-def segment (x : ZMod m) : Fin (m/a+1) :=
-  ⟨x.val/a, Nat.lt_succ_of_le (Nat.div_le_div_right x.val_lt.le)⟩
+def segment (x : ZMod m) : Fin (m / a + 1) :=
+  ⟨x.val / a, Nat.lt_succ_of_le (Nat.div_le_div_right x.val_lt.le)⟩
 
 def bin (x : Grid m) : Bin m a :=
   (segment a (Grid.ofPair.symm (s x)).1, segment a (Grid.ofPair.symm (s x)).2)
 
-def face {m a} (j : Bin m a) : ℕ × ℕ := (j.1.val/a,j.2.val/a)
+def face {m a} (j : Bin m a) : ℕ × ℕ := (j.1.val / a, j.2.val / a)
 
 @[simp] lemma faced (x : Grid m) :
     face (bin a s x) =
@@ -130,7 +131,7 @@ lemma span_face (ap : 0 < a) {x y : Grid m} (h : face (bin a s x) = face (bin a 
 open Finset Classical
 
 def rim (r : ℕ) : Finset (Grid m) :=
-  ((strip m (a*a) r ×ˢ univ) ∪ (univ ×ˢ strip m (a*a) r)).map
+  ((strip m (a * a) r ×ˢ univ) ∪ (univ ×ˢ strip m (a * a) r)).map
     (Grid.ofPair.toEquiv.trans s.symm).toEmbedding
 
 lemma rim_count (r : ℕ) :

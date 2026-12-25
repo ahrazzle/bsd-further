@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Relay
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Slice.Copy
 
 noncomputable section
@@ -14,8 +15,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open scoped Topology Classical
 
-variable {K : Type} [Field K] {I : Type 1}
-  {τ : Type} {D : Decor τ} {L : Layout τ}
+variable {K : Type} [Field K] {I : Type 1} {τ : Type} {D : Decor τ} {L : Layout τ}
 
 structure Stage (K : Type) (D : Decor τ) (L : Layout τ) where
   g : Card K D L
@@ -30,8 +30,7 @@ structure Good : Prop where
   zero : 0 ∈ s.sites
   split : s.g.Split s.sites (s.part true) (s.part false)
 
-def label (x : s.g.X) : Bool :=
-  decide (∃ r y, s.part true r y ≠ 0 ∧ s.g.view.rel 0 y x)
+def label (x : s.g.X) : Bool := decide (∃ r y, s.part true r y ≠ 0 ∧ s.g.view.rel 0 y x)
 
 def wt (x : s.g.X) := (s.label x).toNat
 
@@ -79,15 +78,13 @@ variable (s) {n : ℕ}
 
 abbrev rep (L : Layout τ) (n : ℕ) := Layout.join (fun _ : Fin n => L)
 
-abbrev many (n : ℕ) : Card K D (rep L n) :=
-  D.pi (fun _ => s.g)
+abbrev many (n : ℕ) : Card K D (rep L n) := D.pi (fun _ => s.g)
 
 def weight (x : Fin n → s.g.X) := ∑ j, s.wt (x j)
 
-abbrev layer (n k : ℕ) : Card K D (rep L n) :=
-  (s.many n).slice s.weight k
+abbrev layer (n k : ℕ) : Card K D (rep L n) := (s.many n).slice s.weight k
 
-lemma cut [ScoreAPI] {C : Tariff K} (na : ¬C.arch) (n k : ℕ) :
+lemma cut {C : Tariff K} (na : ¬C.arch) (n k : ℕ) :
     Gen.Cheaper C (s.layer n k) (s.many n) 0 := by
   apply cheaper_slice na
   intro x y h
@@ -99,28 +96,27 @@ lemma high (n k : ℕ) (h : n < k) : (s.layer n k).T = 0 := by
   exact ite_eq_right (ne_of_lt ((Nat.le_of_lt_succ c.isLt).trans_lt h))
 
 abbrev branch (b : Bool) := s.g.set (s.part b)
-abbrev base (k : Fin (n+1)) := D.pi (fun j => s.branch ((model k).val j))
-abbrev sign (k : Fin (n+1)) := Gen.banner K (Words k) s.sites
-abbrev sorted (k : Fin (n+1)) := (s.sign k).attach (s.base k)
+abbrev base (k : Fin (n + 1)) := D.pi (fun j => s.branch ((model k).val j))
+abbrev sign (k : Fin (n + 1)) := Gen.banner K (Words k) s.sites
+abbrev sorted (k : Fin (n + 1)) := (s.sign k).attach (s.base k)
 
-def unsort (L : Layout τ) {k : Fin (n+1)} (b : Words k) :
-    Hom (rep L n) (rep L n) where
+def unsort (L : Layout τ) {k : Fin (n + 1)} (b : Words k) : Hom (rep L n) (rep L n) where
   e := {
-    toFun := fun p => ⟨(sort b).symm p.1,p.2⟩
-    invFun := fun p => ⟨sort b p.1,p.2⟩
+    toFun := fun p => ⟨(sort b).symm p.1, p.2⟩
+    invFun := fun p => ⟨sort b p.1, p.2⟩
     left_inv := by intro p; simp
-    right_inv := by intro p; simp }
+    right_inv := by intro p; simp
+  }
   tag_map _ := rfl
 
-def turn (k : Fin (n+1)) (x : (s.sorted k).X) := unsort L x.1
-abbrev back (k : Fin (n+1)) := D.twirl (s.sorted k) (s.turn k)
+def turn (k : Fin (n + 1)) (x : (s.sorted k).X) := unsort L x.1
+abbrev back (k : Fin (n + 1)) := D.twirl (s.sorted k) (s.turn k)
 
 lemma tag (k : Fin (n+1)) {p} (hp : p ∈ s.sites) :
     (s.sorted k).view.Has p (s.turn k) :=
   fun _ _ rel => congrArg (unsort L) (rel.1 (Finset.mem_insert_of_mem hp))
 
-abbrev row (r : D.Let (rep L n)) (j : Fin n) : D.Let L :=
-  fun t => r ⟨j,t⟩
+abbrev row (r : D.Let (rep L n)) (j : Fin n) : D.Let L := fun t => r ⟨j, t⟩
 
 lemma back_T {k : Fin (n+1)} (r : D.Let (rep L n))
     (b : Words k) (x : Fin n → s.g.X) :
@@ -136,15 +132,14 @@ lemma back_T {k : Fin (n+1)} (r : D.Let (rep L n))
 
 /-! ## Recoding -/
 
-structure Frame (k : Fin (n+1)) where
+structure Frame (k : Fin (n + 1)) where
   b : Words k
   x : Fin n → s.g.X
   live : ∀ j, ∃ r, s.part (b.val j) r (x j) ≠ 0
 
-variable {s} {k : Fin (n+1)}
+variable {s} {k : Fin (n + 1)}
 
-def Frame.y (i : s.Frame k) : Fin n → s.g.X :=
-  fun j => i.x ((sort i.b).symm j)
+def Frame.y (i : s.Frame k) : Fin n → s.g.X := fun j => i.x ((sort i.b).symm j)
 
 lemma Frame.y_sort (i : s.Frame k) (j) : i.y (sort i.b j) = i.x j := by
   simp [Frame.y]
@@ -172,7 +167,7 @@ lemma Good.rel (h : s.Good) (p : Plane) (i i' : s.Frame k) :
   · have triv := s.g.view.rel_of_notMem (fun he => hp (h.split.supp he))
     simp [hp, triv]
 
-lemma Good.same [ScoreAPI] (h : s.Good) (k : Fin (n+1)) :
+lemma Good.same (h : s.Good) (k : Fin (n+1)) :
     Same (s.layer n k) (s.back k) := by
   refine recode (fun i : s.Frame k => i.x) (fun i => (i.b,i.y))
     ?_ ?_ (fun p i i' => h.rel p i i') ?_ ?_
@@ -208,7 +203,6 @@ end Stage
 /-! ## Direct sum price -/
 
 variable [CharZero K] {S : Setup K I} {s : Spec S} {F : Hand s D} {J w : ℝ}
-variable [ScoreAPI] [WidthAPI]
 
 lemma direct_stage (relay : F.Relay J) (picker : F.Picker) (t : I → Stage K D L)
     (cg : Caged S.u (fun i => (t i).g))
@@ -270,12 +264,12 @@ lemma direct_stage (relay : F.Relay J) (picker : F.Picker) (t : I → Stage K D 
       rw [← layer]
       exact hk
 
-theorem direct {a : ℝ} (ha : 0 < a) (h : a ≤ J)
-    (relay : F.Relay a) (picker : F.Picker) : F.Direct J := by
+theorem direct {a : ℝ} (ha : 0 < a) (h : a ≤ J) (relay : F.Relay a) (picker : F.Picker)
+    : F.Direct J := by
   intro L g A B sites w cg good wid
   let t (i) : Stage K D L := ⟨g i, sites i, fun b => if b then A i else B i⟩
   refine (direct_stage (relay_up F ha h relay) picker t cg
-    (good.mono fun i hi => ⟨⟨hi.1,hi.2.2⟩,hi.2.1⟩) wid).trans ?_
+    (good.mono fun i hi => ⟨⟨hi.1, hi.2.2⟩, hi.2.1⟩) wid).trans ?_
   congr 1
   funext b
   cases b <;> rfl
@@ -284,7 +278,8 @@ end OAI.NumberTheory.BSD.RADCOM.Stamp.Slice
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-public theorem sliceAPI [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [OAI.NumberTheory.HeckeWeil.T.WidthAPI] : SliceAPI where
+public theorem sliceAPI
+    : SliceAPI where
   direct := fun ha h relay picker => Slice.direct ha h relay picker
   picker := fun raw => Slice.picker raw
 

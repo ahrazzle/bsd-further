@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
@@ -15,16 +16,13 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 /-- Near each point, slopes on blocks concentrate at point value. -/
 structure Profile (μ : Set X → SLaw) (f : X → ℝ) : Prop where
   continuous : Continuous f
-  add {J K} : MeasurableSet J → MeasurableSet K → Disjoint J K →
-    μ (J ∪ K) = μ J + μ K
-  concentrated (x : X) {ε : ℝ} (hε : 0 < ε) :
-    ∃ U ∈ 𝓝 x, ∀ J ⊆ U, MeasurableSet J → 0 < (μ J).mass →
-      (μ J).dev (f x) ≤ (μ J).mass * ε
+  add {J K} : MeasurableSet J → MeasurableSet K → Disjoint J K → μ (J ∪ K) = μ J + μ K
+  concentrated (x : X) {ε : ℝ} (hε : 0 < ε)
+    : ∃ U ∈ 𝓝 x, ∀ J ⊆ U, MeasurableSet J → 0 < (μ J).mass → (μ J).dev (f x) ≤ (μ J).mass * ε
 
 namespace Profile
 
-variable {μ : Set X → SLaw} {f : X → ℝ}
-  (h : Profile μ f)
+variable {μ : Set X → SLaw} {f : X → ℝ} (h : Profile μ f)
 include h
 
 lemma empty : μ ∅ = 0 := by

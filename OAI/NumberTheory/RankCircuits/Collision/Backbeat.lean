@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Keyhole
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Square Square.Prism ScaleSeq Por Assembly Window Igneous Collision
@@ -93,8 +92,6 @@ lemma echo_span [Fintype I] (ε) :
   rw [e,← Real.exp_add,Real.exp_lt_exp]
   linarith only [(k i).2]
 
-variable [PlaceAPI]
-
 end Legal
 end Layout
 end Assembly
@@ -102,7 +99,6 @@ end Assembly
 
 namespace Collision.Compass
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 include R
 

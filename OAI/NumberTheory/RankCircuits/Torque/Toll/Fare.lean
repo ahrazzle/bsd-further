@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Freeze.PassageFare
@@ -14,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open scoped Square.CastFees
-set_option synthInstance.maxSize 4096
 open Pas Igneous Igneous.Freeze
 namespace Prism.Rotor
 
@@ -49,7 +49,7 @@ lemma plain_lower :
   unfold plain
   xtrop -triggers only [q,h.sorted_lower k hs (natural _)]
 
-variable [PlaceAPI] [Keeps z]
+variable [Keeps z]
 
 lemma gate_lower (T : Torch z) :
     -(39*k.tax s + 32*D.bill*s.nu) ≤ₐ[z.main.u.v] (k.bank s).dg (D.gate T s) := by

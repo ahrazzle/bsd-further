@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Movie
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Offset
@@ -65,7 +66,6 @@ variable [C.Length] {M : Meter W} {cash : Cash E M.Q}
 
 /-- Propagation hypotheses. -/
 structure Origin (x : Movie d E) (M : Meter W) (cash : Cash E M.Q) : Prop where
-  good : ∀ p : Nat.Primes, p ∈ P → E.Good p
   extreme : Optimization.Extreme (attainable W P E M) cash
   ranks : d.Ranks
   gen : Generates (x.Star M cash)

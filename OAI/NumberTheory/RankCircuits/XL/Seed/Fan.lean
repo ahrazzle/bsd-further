@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Shutter
@@ -131,8 +132,7 @@ lemma borel (hs : F.Sun r) (h : Pale p A) (a : r.Airy F.Q) :
       change f (r F.q y.val - y.val) = 0
       rw [y.2 _ (F.tq F.q.2),sub_self,map_zero]
 
-def roll (r : Dance G A) : A →+ A :=
-  AddMonoidHom.id _ + (r.sweep F.Q).comp (r F.w)
+def roll (r : Dance G A) : A →+ A := AddMonoidHom.id _ + (r.sweep F.Q).comp (r F.w)
 
 lemma roll_apply (x : A) : F.roll r x = x + r.sweep F.Q (r F.w x) := rfl
 
@@ -203,8 +203,7 @@ lemma stein_lift (h : Pale p A) (hs : F.Sun r)
     rw [map_sub,F.roll_still h rr,sub_self]
   · rw [map_sub,F.roll_map u,ex,ky,sub_zero]
 
-def readCost (r : Dance G A) :=
-  logSize (F.tor r).still - logSize A / p - logSize (F.stein r)
+def readCost (r : Dance G A) := logSize (F.tor r).still - logSize A / p - logSize (F.stein r)
 
 lemma cost_eq (hs : F.Sun r) (h : Pale p A) (a : r.Airy F.Q) :
     F.readCost r = logSize r.still := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Cell
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Compare
@@ -126,8 +127,9 @@ end Good
 /-- A good sight measuring all interval laws up to scale. -/
 structure Exact (L : Sight B) (D : W.C.Ob) (u : ℕ → W.G.Cut) (p : Scale) : Prop
     extends L.Good D u where
-  law {P : W.C.Ob} {x y : W.G.Cut} : L.Window P x y → ∀ n,
-    cellLaw (P*D) (L.view P x n) (L.view P y n) = p.mass n • cellLaw (P*B) x y
+  law {P : W.C.Ob} {x y : W.G.Cut}
+    : L.Window P x y
+      → ∀ n, cellLaw (P * D) (L.view P x n) (L.view P y n) = p.mass n • cellLaw (P * B) x y
 
 namespace Exact
 

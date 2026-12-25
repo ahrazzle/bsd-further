@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
@@ -62,20 +63,17 @@ lemma gap_triangle (x y z : L) : v.gap x z ≤ v.gap x y + v.gap y z := by
   calc
     _ ≤ v.gap x (x ⊓ y ⊓ z) := v.gap_anti_right _ inf_le_right
     _ = v.gap x y + v.gap (x ⊓ y) z := by
-      rw [gap_of_ge _ (inf_le_left.trans inf_le_left), gap_eq, gap_eq]
-      ring
+      simp only [gap_eq, ← inf_assoc, inf_idem, sub_add_sub_cancel]
     _ ≤ _ := add_le_add le_rfl (v.gap_mono_left inf_le_right _)
 
 lemma gap_sort (x y z w : L) :
-    v.gap (x ⊓ y) (z ⊓ w) + v.gap (x ⊔ y) (z ⊔ w) ≤ v.gap x z + v.gap y w := by
-  calc
-    _ ≤ v.gap (x ⊓ y) ((x ⊓ z) ⊓ (y ⊓ w)) + v.gap (x ⊔ y) ((x ⊓ z) ⊔ (y ⊓ w)) :=
-      add_le_add (v.gap_anti_right _ (inf_le_inf inf_le_right inf_le_right))
-        (v.gap_anti_right _ (sup_le_sup inf_le_right inf_le_right))
-    _ = _ := by
-      rw [gap_of_ge _ (inf_le_inf inf_le_left inf_le_left),
-        gap_of_ge _ (sup_le_sup inf_le_left inf_le_left), gap_eq, gap_eq]
-      linarith [v.add x y, v.add (x ⊓ z) (y ⊓ w)]
+    v.gap (x ⊓ y) (z ⊓ w) + v.gap (x ⊔ y) (z ⊔ w) ≤ v.gap x z + v.gap y w :=
+  le_trans (b := v.gap _ ((x ⊓ z) ⊓ (y ⊓ w)) + v.gap _ ((x ⊓ z) ⊔ (y ⊓ w)))
+    (add_le_add (v.gap_anti_right _ (inf_le_inf inf_le_right inf_le_right))
+      (v.gap_anti_right _ (sup_le_sup inf_le_right inf_le_right))) <| by
+    rw [gap_of_ge _ (inf_le_inf inf_le_left inf_le_left),
+      gap_of_ge _ (sup_le_sup inf_le_left inf_le_left), gap_eq, gap_eq]
+    linarith only [v.add x y, v.add (x ⊓ z) (y ⊓ w)]
 
 lemma gap_inf_le (x y z w : L) :
     v.gap (x ⊓ y) (z ⊓ w) ≤ v.gap x z + v.gap y w :=
@@ -327,13 +325,10 @@ instance (priority := low) : IsModularLattice L where
   sup_inf_le_assoc_of_le {x} y {z} h := by
     refine (eq_of_len (sup_le (le_inf le_sup_left h)
       (inf_le_inf_right _ le_sup_right)) ?_).ge
-    have : gap (x ⊓ z) (y ⊓ z) = gap x y := by
-      rw [inf_eq_left.mpr h, gap_eq, gap_eq,
-        ← inf_assoc, inf_eq_left.mpr (inf_le_left.trans h)]
-    have hgap : gap ((x ⊔ y) ⊓ z) (y ⊓ z) ≤ gap x (y ⊓ z) := calc
-      _ ≤ gap (x ⊔ y) y := gap_inf_right_le ..
-      _ = _ := by rw [gap_sup, ← this, inf_eq_left.mpr h]
-    rw [gap_of_ge (inf_le_inf_right _ le_sup_right), gap_eq_sup] at hgap
-    exact sub_le_sub_iff_right _ |>.mp hgap
+    have hgap : gap ((x ⊔ y) ⊓ z) (y ⊓ z) ≤ gap (x ⊔ y) y :=
+      gap_inf_right_le ..
+    rwa [gap_of_ge (inf_le_inf_right _ le_sup_right), gap_sup, gap_eq,
+      ← inf_eq_left.mpr (inf_le_left.trans h), inf_assoc, ← gap_eq,
+      gap_eq_sup, sub_le_sub_iff_right] at hgap
 
 end OAI.NumberTheory.HeckeWeil.AR

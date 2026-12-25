@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.GammaDefs
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Paid
@@ -15,8 +16,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Kernel
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {W : Coh} {G : QGroup}
-  {R : Rotor W G} {T : Kernel W G} {A : W.C.Ob} {X U V : W.G.Cut}
+variable {W : Coh} {G : QGroup} {R : Rotor W G} {T : Kernel W G} {A : W.C.Ob} {X U V : W.G.Cut}
 
 local notation "e[" A "]" => Ob.full (W.η.ob A)
 local notation "move" => R.action.tr
@@ -45,9 +45,9 @@ lemma amplify [W.Strict] (h : T.Pass R A X U) (B : W.C.Ob) :
     exact (Cut.gap_mul_left_le ..).trans (mul_le_mul_of_nonneg_left (k t) (W.r_nonneg B))
 
 section
-variable [W.Strict] [R.KernelRules] [R.action.Basic]
-  (h : T.Pass R A X U) (hT : T.Input R)
-  (hX : R.action.Core A X) (hU : R.action.Core (T.obj * A) U)
+variable
+  [W.Core] [R.Law]
+  (h : T.Pass R A X U) (hT : T.Input R) (hX : R.action.Core A X) (hU : R.action.Core (T.obj * A) U)
 include h hT hX hU
 
 lemma leak_tr (ε : ℝ) (hε : 0 < ε) :
@@ -68,8 +68,8 @@ lemma tr (z : Z G) : T.Pass R A X (move (T.obj * A) U z) where
 
 end
 
-variable [TensorPressureTheory] [W.Core] [R.GainRules]
-  {z : Z G} {F : Profile G} {M : W.G.Cut} {ε N η : ℝ}
+variable
+  [TensorPressureTheory] [W.Core] [R.Law] {z : Z G} {F : Profile G} {M : W.G.Cut} {ε N η : ℝ}
 
 private lemma point (f : T.GoodFocus F z M ε) (hT : T.Normal R)
     (hA : W.Neutral A) (hB : W.Neutral (T.obj * A)) (hx : X ≤ e[A])
@@ -110,8 +110,6 @@ private lemma trim {x y : ℝ} (c : ℝ) (h : ∀ᶠ ε in 𝓝[>] 0, x ≤ y + 
       ((tendsto_id.const_mul c).const_add y))
   exact ge_of_tendsto t h
 
-variable [R.KernelRules] [R.action.Basic]
-
 local notation "early[" n "]" => Z.tau (-n)
 
 private lemma bound (h : T.Pass R A X U) (hT : T.Normal R)
@@ -149,8 +147,8 @@ private lemma bound (h : T.Pass R A X U) (hT : T.Normal R)
   exact b
 
 section
-variable (h : T.Pass R A X U) (hT : T.Normal R)
-  (hX : R.action.Core A X) (hU : R.action.Core (T.obj * A) U)
+variable
+  (h : T.Pass R A X U) (hT : T.Normal R) (hX : R.action.Core A X) (hU : R.action.Core (T.obj * A) U)
 include h hT hX hU
 
 private lemma bound' (hM : R.action.Core T.obj M) (l : U ≤ M * e[A])
@@ -164,8 +162,6 @@ private lemma bound' (hM : R.action.Core T.obj M) (l : U ≤ M * e[A])
     exact div_nonneg (hX.bundle.cap_nonneg _ _) z.R_pos.le
   have k := h.bound hT hX hU hM l (focus w0)
   rwa [lenM, max_eq_left w0.le] at k
-
-variable [R.FocusRules]
 
 private lemma upper_normal (z : Z G) :
     len U ≤ W.cap A (move A X z) (z.R * T.width) / z.R := by
@@ -195,9 +191,9 @@ private lemma upper_mask_normal [R.action.Scaling] (Q : Profile G) (z : Z G) :
     (hT.exists_focus_mask (sub_pos.mp w) p r z ε hε).imp (fun _ => And.right)
 end
 
-variable [W.Scaled] [R.FocusRules]
-  (h : T.Pass R A X U) (hT : T.Input R)
-  (hX : R.action.Core A X) (hU : R.action.Core (T.obj * A) U)
+variable
+  [W.Scaled]
+  (h : T.Pass R A X U) (hT : T.Input R) (hX : R.action.Core A X) (hU : R.action.Core (T.obj * A) U)
 include h hT hX hU
 
 lemma upper (z : Z G) :

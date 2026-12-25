@@ -10,7 +10,8 @@ public import OAI.NumberTheory.RankCircuits.XL.Gal.Twist
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Concert
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Reverie
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
-public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import OAI.NumberTheory.RankCircuits.XL.North.Prime
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Flower
@@ -95,7 +96,7 @@ variable [Seed.Octagon] [Sys.Jump]
 /-- Jumping from an Artin seed. -/
 theorem ready3 : Ready p3 := by
   intro E _ _ V s
-  obtain ⟨W,N,he,pos,-,bud,away⟩ := Seed.Octagon.bloom p3 rfl V.bar s.adequate
+  obtain ⟨W,N,he,pos,bud,away⟩ := Seed.Octagon.bloom p3 rfl V.bar s.adequate
   refine Sys.Jump.signal ?_ bud
   exact
     { prime := .inl rfl
@@ -104,11 +105,10 @@ theorem ready3 : Ready p3 := by
       mild := s.mild
       good := s.often
       level := pos
-      good_bound := fun q h u => Nat.factorization_eq_zero_of_not_dvd
-        ((away q h).2.2.1 (he ▸ u.bar))
+      good_bound := fun q h u => (away q h).2.1 (he ▸ u.bar)
       inv_bound := fun e => absurd e (by decide)
       finite := fun _ q h => (away q h).1
-      tame_bound := fun _ q h t => (away q h).2.2.2 (he ▸ t.bar) }
+      tame_bound := fun _ q h t => (away q h).2.2 (he ▸ t.bar) }
 
 variable [Ledge] [Twist] [Concert] [Reverie] [Spinnaker]
 

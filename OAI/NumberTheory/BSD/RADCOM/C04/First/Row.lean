@@ -209,8 +209,8 @@ lemma image (hP : Portrait K h P) (hA : A.Small K a) :
   ⟨fun hu => (hP.good hu).image hA, fun hu huv hv => Row.image_mono (hP.anti hu huv hv) A⟩
 
 /-- Extend the dimension function to the left end. -/
-@[expose] def graph (P : ℝ → Row d) (u : ℝ) : ℝ :=
-  if 0 < u then (P u).ratio else d.ratio
+@[expose]
+def graph (P : ℝ → Row d) (u : ℝ) : ℝ := if 0 < u then (P u).ratio else d.ratio
 
 lemma antitoneOn_graph (hP : Portrait K h P) : AntitoneOn (graph P) (Set.Icc 0 h) := by
   intro u hu v hv huv

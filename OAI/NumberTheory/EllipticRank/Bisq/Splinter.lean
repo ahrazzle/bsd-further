@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Bisq.Shims
 public import OAI.NumberTheory.RankCircuits.Tunnel.Kiln
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 open NSA Growth HX HX.Obj.Shim
-set_option synthInstance.maxSize 4096
 
 namespace Splinter
 

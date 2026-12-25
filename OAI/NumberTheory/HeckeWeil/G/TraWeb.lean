@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Tra
 public import OAI.NumberTheory.HeckeWeil.G.Mix
@@ -207,8 +208,6 @@ instance : Lat H.web where
     ((a.lim_rep.gact H g).shift s) fun _ => Lat.act_shift ..
   inf_ten a b c := ((a.lim_rep.inf b.lim_rep).gten H c.lim_rep).eq
     ((a.lim_rep.gten H c.lim_rep).inf (b.lim_rep.gten H c.lim_rep)) fun _ => Lat.inf_ten ..
-  sup_ten a b c := ((a.lim_rep.sup b.lim_rep).gten H c.lim_rep).eq
-    ((a.lim_rep.gten H c.lim_rep).sup (b.lim_rep.gten H c.lim_rep)) fun _ => Lat.sup_ten ..
   shift_ten a s b := ((a.lim_rep.shift s).gten H b.lim_rep).eq
     ((a.lim_rep.gten H b.lim_rep).shift s) fun _ => Lat.shift_ten ..
 

@@ -23,8 +23,7 @@ abbrev testKB : LR KB := LR.self KB
 abbrev theta : Line M := Curve.aux.theta KB
 
 /-- Kummer coordinate sections. -/
-def kum : Fin 2 → M.Fn :=
-  ![Curve.aux.sx KB, Curve.aux.sz KB ^ 2]
+def kum : Fin 2 → M.Fn := ![Curve.aux.sx KB, Curve.aux.sz KB ^ 2]
 
 lemma kum_mem (i : Fin 2) : kum i ∈ (2 • theta).sects := by
   fin_cases i
@@ -58,8 +57,7 @@ def renameIso (e : I ≃ J) : mp J ≅ mp I where
   hom_inv_id := by rw [← rename_comp, Equiv.self_comp_symm, rename_id]
   inv_hom_id := by rw [← rename_comp, Equiv.symm_comp_self, rename_id]
 
-instance (e : I ≃ J) : IsIso (rename e) :=
-  inferInstanceAs (IsIso (renameIso e).hom)
+instance (e : I ≃ J) : IsIso (rename e) := inferInstanceAs (IsIso (renameIso e).hom)
 
 lemma additive_axis (i : I) : (axis i).Additive := Hom.Additive.proj
 lemma additive_axes [Space.Group X] {x : I → (X ⟶ M)} (h : ∀ i, (x i).Additive) :
@@ -106,14 +104,12 @@ lemma tors_rename (a : J → Γ) (f : I → J) :
   exact congrArg (fun L => Line.pull L X.toPt) (Curve.theta_pt (Curve.aux.points KB x.val))
 
 def torAddHom (X : Space KB) : Γ →+ (X ⟶ M) :=
-  (precompAddHom M X.toPt).comp
-    ((Curve.aux.points KB).toAddMonoidHom.comp Curve.aux.tors.subtype)
+  (precompAddHom M X.toPt).comp ((Curve.aux.points KB).toAddMonoidHom.comp Curve.aux.tors.subtype)
 
 def torsAddHom (X : Space KB) (I : Type) : (I → Γ) →+ (X ⟶ mp I) :=
   .mk' tors fun a b => axes_ext fun i => map_add (torAddHom X) (a i) (b i)
 
-def torptAddHom : Γ →+ M testKB :=
-  (Curve.aux.project KB).toAddMonoidHom.comp Curve.aux.tors.subtype
+def torptAddHom : Γ →+ M testKB := (Curve.aux.project KB).toAddMonoidHom.comp Curve.aux.tors.subtype
 
 def torsptAddHom (I : Type) : (I → Γ) →+ mp I testKB :=
   .mk' torspt fun a b => funext fun i => map_add torptAddHom (a i) (b i)
@@ -177,16 +173,13 @@ section Aff
 
 def stepM (b : Γ) (n : ℤ) : M ⟶ M := tor b + n • 𝟙 _
 def path (a : I → Γ) (w : I → ℤ) : M ⟶ mp I := axes fun i => stepM (a i) (w i)
-def row [Fintype I] (b : Γ) (v : I → ℤ) : mp I ⟶ M :=
-  tor b + ∑ i, v i • axis i
-def aff [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) : mp J ⟶ mp I :=
-  axes fun i => row (a i) (A i)
+def row [Fintype I] (b : Γ) (v : I → ℤ) : mp I ⟶ M := tor b + ∑ i, v i • axis i
+def aff [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) : mp J ⟶ mp I := axes fun i => row (a i) (A i)
 
 def pathT (a : I → Γ) (w : I → ℤ) (x : Γ) : I → Γ := fun i => a i + w i • x
-def rowT [Fintype I] (b : Γ) (v : I → ℤ) (x : I → Γ) : Γ :=
-  b + ∑ i, v i • x i
-def affT [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) (x : J → Γ) : I → Γ :=
-  fun i => rowT (a i) (A i) x
+def rowT [Fintype I] (b : Γ) (v : I → ℤ) (x : I → Γ) : Γ := b + ∑ i, v i • x i
+def affT [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) (x : J → Γ) : I → Γ := fun i =>
+  rowT (a i) (A i) x
 
 /-! Coordinates. -/
 

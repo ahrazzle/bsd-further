@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Request
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Walls
@@ -14,18 +15,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sand
 open C04 C04.Raster Curve Jet AG
 open scoped Matrix
 
-variable {E : Curve} {g : ℕ} {budget : ℝ}
-  {b : WallId → Site E} {s t : Slot (Fin g)}
+variable {E : Curve} {g : ℕ} {budget : ℝ} {b : WallId → Site E} {s t : Slot (Fin g)}
 
-structure Financed (b : WallId → Site E) (budget : ℝ) {ι κ : Type}
-    (M : Matrix ι κ KB) : Prop where
+structure Financed (b : WallId → Site E) (budget : ℝ) {ι κ : Type} (M : Matrix ι κ KB) : Prop where
   integral (i j) : IsIntegral ℤ (M i j)
   field (K) (h : ok b K) (i j) : M i j ∈ K
   arch (σ : KB →+* ℂ) (i j) : ‖σ (M i j)‖ ≤ Real.exp budget
 
-private lemma weave [BandBasis] [BandAPI] [WidthRank] {cost : ℝ}
-    (hs : ∀ i, 0 < s.deg i)
-    (pay : Funds E (price E s.deg + cost) budget)
+private lemma weave {cost : ℝ} (hs : ∀ i, 0 < s.deg i) (pay : Funds E (price E s.deg + cost) budget)
     {ι : Type} [Fintype ι] (pair : ι × Fin s.aux ≃ Fin t.aux)
     (f : ι → (Box E (Fin g)).Fn →ₗ[KB] (Box E (Fin g)).Fn)
     (hf : ∀ j k, Paid E (ok b) (sheet E s.deg)
@@ -78,18 +75,19 @@ private lemma weave [BandBasis] [BandAPI] [WidthRank] {cost : ℝ}
 
 variable {L N : ℕ} {r : Chart g} {w : WI}
 
-abbrev Pairing (r : Chart g) (s t : Slot (Fin g)) :=
-  Fin r.b × Fin s.aux ≃ Fin t.aux
+abbrev Pairing (r : Chart g) (s t : Slot (Fin g)) := Fin r.b × Fin s.aux ≃ Fin t.aux
 
-def quote [BandAPI] (H : Header E r) (w : WI) (L N : ℕ) (s t : Slot (Fin g)) : ℝ :=
-  price E s.deg +
-    (N * ((total w * szRate E) / L^2) + (H.cost + price E t.deg))
+def quote (H : Header E r) (w : WI) (L N : ℕ) (s t : Slot (Fin g)) : ℝ :=
+  price E s.deg + (N * ((total w * szRate E) / L ^ 2) + (H.cost + price E t.deg))
 
-def Projects (H : Header E r) (W : Mortar g L N b w)
-    (pair : Pairing r s t) (M : Matrix s.idx t.idx KB) : Prop :=
-  ∀ v c x, Associated (rd x (part E s (M *ᵥ v) c))
-    (rd x W.sec * ∑ j, rd x (H.sec j) *
-      rd (act r.φ x) (part E t v (pair (j,c))))
+def Projects
+    (H : Header E r) (W : Mortar g L N b w) (pair : Pairing r s t) (M : Matrix s.idx t.idx KB)
+    : Prop :=
+  ∀ v c x,
+    Associated (rd x (part E s (M *ᵥ v) c))
+      (rd x W.sec
+        * ∑ j, rd x (H.sec j) *
+          rd (act r.φ x) (part E t v (pair (j,c))))
 
 structure Fit (H : Header E r) (w : WI) (N : ℕ) (s t : Slot (Fin g)) : Prop where
   valid : r.Valid
@@ -97,11 +95,9 @@ structure Fit (H : Header E r) (w : WI) (N : ℕ) (s t : Slot (Fin g)) : Prop wh
   tpos (i) : 0 < t.deg i
   seven (i) : Even (s.deg i)
   teven (i) : Even (t.deg i)
-  balance :
-    N • wallWidth g w + ((8*H.m) • r.φ.sq + (board t.deg).pull r.φ) = board s.deg
+  balance : N • wallWidth g w + ((8 * H.m) • r.φ.sq + (board t.deg).pull r.φ) = board s.deg
 
-lemma projection [BandBasis] [BandAPI] [WidthRank] [CubeLaw]
-    (H : Header E r) (W : Mortar g L N b w) (pair : Pairing r s t)
+lemma projection (H : Header E r) (W : Mortar g L N b w) (pair : Pairing r s t)
     (fit : Fit H w N s t) (pay : Funds E (quote H w L N s t) budget) :
     ∃ M : Matrix s.idx t.idx KB, Financed b budget M ∧ Projects H W pair M := by
   let φ := beam E r.φ

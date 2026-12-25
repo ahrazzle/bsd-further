@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Contract
@@ -13,8 +14,10 @@ open scoped Classical
 
 variable (P)
 
-/-- Port annotation: rate with error allowance; optional key indicating toll;
-hero flag (for ports holding execution results); id for freshness. -/
+/--
+Port annotation: rate with error allowance; optional key indicating toll;
+hero flag (for ports holding execution results); id for freshness.
+-/
 structure Stamp where
   id : ℕ
   source : Option P.C.Key
@@ -49,8 +52,7 @@ def tag (k : P.C.Key) : P.Stamp where
     unfold Scale.dust Scale.H
     exact inv_nonneg_of_nonneg (pow_nonneg (Nat.cast_nonneg _) _)
 
-abbrev supplier (k : P.C.Key) : P.Port :=
-  ⟨P.C.shape k, P.tag k⟩
+abbrev supplier (k : P.C.Key) : P.Port := ⟨P.C.shape k, P.tag k⟩
 
 def supply : Rename P.C.Sym P.W.Sym where
   slot
@@ -85,8 +87,8 @@ def wr (x : Bundle P.W α) : ℝ := x.slots.total wrate
 def we (x : Bundle P.W α) : ℝ := x.slots.total werr
 
 /-- The one-key bundle associated to a stamp. -/
-@[implicit_reducible] def Stamp.one (s : P.Stamp) (α : Shape P.g) : Bundle P.W α :=
-  Bundle.single P.W ⟨α,s⟩
+@[implicit_reducible]
+def Stamp.one (s : P.Stamp) (α : Shape P.g) : Bundle P.W α := Bundle.single P.W ⟨α, s⟩
 
 variable (P) in
 /-- Assign a wallet port for each token; for seeds use the supplier port. -/
@@ -102,12 +104,15 @@ def Mask.play (m : P.Mask) : Rename P.C.tokens.Sym P.W.Sym where
     | .aux a => .aux a
   alphabet s := by cases s <;> exact .refl _
 
-@[implicit_reducible] def Mask.portfolio (m : P.Mask) (x : Bundle P.C.tokens α) : Bundle P.W α :=
+@[implicit_reducible]
+def Mask.portfolio (m : P.Mask) (x : Bundle P.C.tokens α) : Bundle P.W α :=
   ⟨x.l.map m.port, x.coords⟩
 
 variable (P) in
-/-- Wallet state. Shelf counts, ink and net spend for accounting;
-`q` price table; `wire` auxiliary price used in comparisons. -/
+/--
+Wallet state. Shelf counts, ink and net spend for accounting;
+`q` price table; `wire` auxiliary price used in comparisons.
+-/
 structure Wallet where
   shelf : P.Port → ℕ
   ink : ℝ
@@ -115,8 +120,10 @@ structure Wallet where
   q : Db P.W.Sym P.K
   wire {K I : Shape P.g} (b : Bundle P.W (K.prod I)) (i : Bundle P.W I) : ℝ
 
-/-- Requested cash redemption on a target portfolio. List of approved coupons,
-applied *jointly* on components of the wired portfolio; see bank laws for conditions. -/
+/--
+Requested cash redemption on a target portfolio. List of approved coupons,
+applied *jointly* on components of the wired portfolio; see bank laws for conditions.
+-/
 structure Bill (P : Palette) where
   coupons : SlotList (Coupon P.C P.roll)
   accept : coupons.All P.accept
@@ -129,12 +136,10 @@ def Bill.fee (b : P.Bill) := b.coupons.total fun d => P.s.fee d.src.vol
 namespace Wallet
 
 /-- Number of copies needed. -/
-def needs (l : P.Lot) (k : P.Port) : ℕ :=
-  l.total fun s => if s = .key k then 1 else 0
+def needs (l : P.Lot) (k : P.Port) : ℕ := l.total fun s => if s = .key k then 1 else 0
 
 /-- A list can be drawn, counting occurrences of each port not supplied fresh. -/
-def Has (w : P.Wallet) (l : P.Lot) : Prop :=
-  ∀ k : P.Port, ¬ k.Native → needs l k ≤ w.shelf k
+def Has (w : P.Wallet) (l : P.Lot) : Prop := ∀ k : P.Port, ¬k.Native → needs l k ≤ w.shelf k
 
 /-- A cold query. -/
 abbrev Cold (P : Palette) := Block P.W.Sym Clock.dry
@@ -142,13 +147,14 @@ abbrev Cold (P : Palette) := Block P.W.Sym Clock.dry
 def cold (w : P.Wallet) (A : Cold P) := w.q.cost none A
 
 structure Move (w : P.Wallet) (l : P.Lot) (w' : P.Wallet) : Prop where
-
   shelf (k) : w.shelf k ≤ w'.shelf k + needs l k
   ink : w'.ink ≤ w.ink + l.size
   spent : w'.spent ≤ w.spent + l.bill
   cold (A : Cold P) (h : w.Has (l.prod A.slots)) : w'.cold A ≤ w.cold A
-  wire {K I : Shape P.g} (b : Bundle P.W (K.prod I)) (i : Bundle P.W I)
-      (h : w.Has (l.prod (b.slots.prod i.slots))) : w'.wire b i ≤ w.wire b i
+  wire
+    {K I : Shape P.g}
+    (b : Bundle P.W (K.prod I)) (i : Bundle P.W I) (h : w.Has (l.prod (b.slots.prod i.slots)))
+    : w'.wire b i ≤ w.wire b i
 
 /-- Mint copies on a previously unstocked port with no toll. -/
 structure Mint (w w' : P.Wallet) (t : P.Port) (hero : Bool) (n : ℕ) : Prop where
@@ -160,13 +166,16 @@ structure Mint (w w' : P.Wallet) (t : P.Port) (hero : Bool) (n : ℕ) : Prop whe
 /-- Warm-up block per hot place. -/
 abbrev Warm (P : Palette) := ∀ v : P.K.V, Block P.W.Sym (P.K.ports (some v))
 
-@[implicit_reducible] def back (ws : Warm P) : (v : Option P.K.V) → Block P.W.Sym (P.K.ports v)
+@[implicit_reducible]
+def back (ws : Warm P) : (v : Option P.K.V) → Block P.W.Sym (P.K.ports v)
   | none => .nil
   | some v => ws v
 
 /-- Block price after masking, as marginal in presence of warm-up. -/
-def quotes (w : P.Wallet) (ws : Warm P) (m : P.Mask) (v : Option P.K.V)
-    (A : Block P.C.tokens.Sym (P.K.ports v)) : ℝ :=
+def quotes
+    (w : P.Wallet) (ws : Warm P) (m : P.Mask)
+    (v : Option P.K.V) (A : Block P.C.tokens.Sym (P.K.ports v))
+    : ℝ :=
   w.q.cost v ((back ws v).prod (A.map m.play)) - w.q.cost v (back ws v)
 
 end Wallet

@@ -6,13 +6,11 @@ public import OAI.NumberTheory.EllipticRank.Dense.Shrink
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : Sig G} {C : HX G κ} {s : Obs G}
 variable {X Y Z : C.Obj} {I J : NSA.Obj.{0}} [G.Small I] [G.Small J]
 
 namespace Dense.Runner
-open Growth
 variable {k d m n l : ℕˢ} {R : Runner X Y}
 
 def points (m : ℕˢ) (hm : G.Mod m) (hn : G.Mod n) (i : HFin n) : G.Integer :=

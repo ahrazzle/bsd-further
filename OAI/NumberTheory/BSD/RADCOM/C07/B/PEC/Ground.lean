@@ -8,8 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Det
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SplitDP
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
@@ -56,13 +56,6 @@ def area := splitDP y z fun A C => (v.loom A C).locNet B w p d
 
 end
 
--- As in Trials.volume_product
-private theorem volume {s : Finset ℕ} (ha : A.DP s) :
-    (A.restr s).det = ∏ i ∈ s, A.diagonal i := by
-  rw [ha.diag.restr_eq, det_diag]
-  exact (Finset.prod_congr rfl fun i _ => abs_of_pos (ha.pos i.property)).trans
-    (Finset.prod_attach ..)
-
 namespace Setup
 
 variable [JointTheory] [Coh.MarkerAPI] [LoomTheory]
@@ -88,8 +81,8 @@ theorem loom (ha : A.DP y) (hc : C.DP z) : (v.loom A C).Law P (.diag y z A C) m 
 theorem mult (ha : A.DP y) (hc : C.DP z) :
     (v.loom A C).mult = (c * ∏ i ∈ y, A.diagonal i) * ∏ i ∈ z, C.diagonal i := by
   change (W.rf (v.q.X A)).ρ * W.r (W.horiz T.E C) = _
-  rw [W.rho_rf, h₀.valid.full.wall.rk ha.wallPD.valid, ha.pd.restr.detP_eq, volume ha,
-    W.r_horiz _ hc.toPD, volume hc]
+  rw [W.rho_rf, h₀.valid.full.wall.rk ha.wallPD.valid, ha.detP_restr,
+    W.r_horiz _ hc.toPD, ← hc.pd.restr.detP_eq, hc.detP_restr]
 
 theorem rf (ha : A.DP y) (hc : C.DP z) :
     W.rf ((v.joint z).obj (A+C)) = (v.q.rf A).right (W.horiz T.E C) := by

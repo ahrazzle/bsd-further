@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
 
@@ -20,7 +21,6 @@ structure Endpoints (l : F.UPLink) (x : ∀ i, (C i).Ob) (X : D.Ob) : Prop where
   src : ∀ᶠ i in (U : Filter ι), l.src i = x i
   tgt : l.tgt = X
 
-theorem endpoints (l : F.UPLink) : l.Endpoints l.src l.tgt :=
-  ⟨.of_forall fun _ => rfl, rfl⟩
+theorem endpoints (l : F.UPLink) : l.Endpoints l.src l.tgt := ⟨.of_forall fun _ => rfl, rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

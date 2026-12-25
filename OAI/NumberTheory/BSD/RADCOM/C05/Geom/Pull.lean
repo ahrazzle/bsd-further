@@ -15,8 +15,7 @@ with flags having all cuts in its range.
 namespace OAI.NumberTheory.ShaFiniteness
 open OAI.NumberTheory.HeckeWeil.AR Set Filter Topology MeasureTheory
 
-variable {L M : Type*} [RankLat L] [RankLat M]
-  {c : ℝ} {f : L → M}
+variable {L M : Type*} [RankLat L] [RankLat M] {c : ℝ} {f : L → M}
 
 namespace Embed
 variable (p : Embed c f) (hc : 0 < c)

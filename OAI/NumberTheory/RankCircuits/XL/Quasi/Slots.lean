@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Price
@@ -14,7 +15,6 @@ on approximants then integer rigidity. Pigeonhole combinations.
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
-
 
 open PowerSeries CongruenceSubgroup
 
@@ -44,13 +44,11 @@ lemma rigid {m : ℕ} (h : (z:ℂ) ∈ g.ball m) (hz : |z| < 2^m) : z = 0 := by
       ((mul_le_mul_of_nonneg_right (by exact_mod_cast g.p.property.two_le) (abs_nonneg w)).trans_lt
         hz)), mul_zero]
 
-def seats (g : Gauge) (d m : ℕ) :=
-  (indexCost Γ(g.N) + 1) * (g.C * (d+m) + 1)^3
+def seats (g : Gauge) (d m : ℕ) := (indexCost Γ(g.N) + 1) * (g.C * (d + m) + 1) ^ 3
 
-abbrev Page (b n : ℕ) := Fin (b+1) × Fin n
+abbrev Page (b n : ℕ) := Fin (b + 1) × Fin n
 
-def read (g : Gauge) {b n : ℕ} (i : Page b n) : Tube →ₗ[ℂ] ℂ :=
-  g.probe i.1 i.2
+def read (g : Gauge) {b n : ℕ} (i : Page b n) : Tube →ₗ[ℂ] ℂ := g.probe i.1 i.2
 
 lemma slots_ball (g : Gauge) (d m b n : ℕ) :
     ∃ s : Finset (Page b n), s.card ≤ g.seats d m ∧

@@ -52,7 +52,7 @@ lemma exists_reduce :
       (∀ P, f P ≠ 0 ↔ d P = 1) ∧
       (∀ P, d P = 1 →
         Red e (E.T.x P) (h.fiber.x (f P)) ∧ Red e (E.T.y P) (h.fiber.y (f P))) := by
-  have ne {P} (hp : d P = 1) : P ≠ 0 := by mist only [hp]
+  have ne {P} (hp : d P = 1) : P ≠ 0 := by xtrop +cash only [hp]
   have ex (P) :
       ∃ R, (R ≠ 0 ↔ d P = 1) ∧ (d P = 1 →
         Red e (E.T.x P) (h.fiber.x R) ∧ Red e (E.T.y P) (h.fiber.y R)) := by
@@ -67,14 +67,14 @@ lemma exists_reduce :
 
   have close {P Q} (c : d (P-Q) ≠ 1) : f P = f Q := by
     by_cases hp : d P = 1
-    · have hq : d Q = 1 := by mist only [c,hp]
-      have ct : d (P-Q) < 1 := by mist only [c]
+    · have hq : d Q = 1 := by cash only [c,hp]
+      have ct : d (P-Q) < 1 := by cash only [c]
       obtain ⟨xp,yp⟩ := red P hp
       obtain ⟨xq,yq⟩ := red Q hq
       obtain ⟨dx,dy⟩ := E.xy_dist _ hp hq
       exact h.fiber.inj (nn hp) (nn hq)
         ((xp.eq_iff xq).mpr (dx.trans_lt ct)) ((yp.eq_iff yq).mpr (dy.trans_lt ct))
-    · rw [z hp,z (by mist only [c,hp])]
+    · rw [z hp,z (by cash only [c,hp])]
   have neg {P} (hp : d P = 1) : f (-P) = -f P := by
     have hq : d (-P) = 1 := by simpa
     obtain ⟨xp,yp⟩ := red P hp
@@ -96,7 +96,7 @@ lemma exists_reduce :
   rcases ne_or_eq (d (P+Q)) 1 with hr|hr
   · rw [z hr,close (P := P) (Q := -Q) (by simpa),neg hq,neg_add_cancel]
   obtain ⟨m,hm⟩ := Red.of_int e (x := E.T.slope P Q)
-    (by mist only [hr,E.slope_exact _ hp hq (ne hr)])
+    (by cash only [hr,E.slope_exact _ hp hq (ne hr)])
   obtain ⟨xp,yp⟩ := red P hp
   obtain ⟨xq,yq⟩ := red Q hq
   obtain ⟨xr,yr⟩ := red _ hr
@@ -110,7 +110,7 @@ lemma reduce_ne (P) : h.reduce e P ≠ 0 ↔ d P = 1 :=
   (h.exists_reduce e).choose_spec.1 P
 
 lemma reduce_zero (P) : h.reduce e P = 0 ↔ d P < 1 :=
-  not_iff_not.mp ((h.reduce_ne e P).trans (by mist only))
+  not_iff_not.mp ((h.reduce_ne e P).trans (by xtrop +cash only))
 
 lemma red_x {P} (hp : d P = 1) :
     Red e (E.T.x P) (h.fiber.x (h.reduce e P)) := ((h.exists_reduce e).choose_spec.2 P hp).1

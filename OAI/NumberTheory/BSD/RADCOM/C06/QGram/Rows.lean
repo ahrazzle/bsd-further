@@ -21,8 +21,7 @@ namespace HMat
 variable {ι κ : Type}
 
 /-- Hermitian pairing on row vectors. -/
-def rowPair (A : HMat ι) (x y : QRow ι) : ℍ :=
-  (x * A.mat * y.adj) () ()
+def rowPair (A : HMat ι) (x y : QRow ι) : ℍ := (x * A.mat * y.adj) () ()
 
 variable (A : HMat ι) (x y z : QRow ι)
 
@@ -73,8 +72,6 @@ def rowPairLin : QRow ι →ₗ[ℝ] QRow ι →ₗ[ℝ] ℍ where
   }
   map_add' _ _ := LinearMap.ext fun _ => rowPair_add_left ..
   map_smul' _ _ := LinearMap.ext fun _ => rowPair_smul_left ..
-
-@[simp] lemma rowPairLin_apply : A.rowPairLin x y = A.rowPair x y := rfl
 
 @[simp] lemma rowPair_zero_left : A.rowPair 0 x = 0 := map_zero (A.rowPairLin.flip x)
 @[simp] lemma rowPair_zero_right : A.rowPair x 0 = 0 := map_zero (A.rowPairLin x)

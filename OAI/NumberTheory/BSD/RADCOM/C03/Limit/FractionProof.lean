@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EpiKernel
@@ -64,7 +64,7 @@ private theorem red {v w} (p : L.Lines v w) {h : ℝ} (hh : 0 ≤ h) (a : L.BLin
       rw [Place.ker_reduce, Place.power, (v i).incoming_eq_incl hh b]; rfl
     · rw [Place.ker_reduce, Place.power, w.incoming_eq_incl hh a.bundle_tgt]; rfl
 
-private theorem fracs : L.FractionLaws where
+public theorem fractionLaws : L.FractionLaws where
   zero := {
     host := .of_forall fun i => ⟨(W i).tor_zero, ⟨rfl, rfl⟩, Ob.epi_id _⟩
     tor := V.tor_zero
@@ -113,24 +113,8 @@ private theorem fracs : L.FractionLaws where
       (x.frac.epi.ker_mul_id_rect _).symm
   }
   sub := Ultra.sub
-  quot {x F G} h := {
-    host := x.frac.host.mono fun _ ⟨a, h, e⟩ =>
-      ⟨a.quot _, Arr.On.comp (by wt) h, (Ob.epi_proj ..).comp e (by wt)⟩
-    tor := x.tor_tgt.quot _
-    on := Arr.On.comp (by wt) x.frac.on
-    epi := (Ob.epi_proj ..).comp x.frac.epi (by rw [x.frac.on.tgt]; wt)
-    ker := by
-      refine h.lift.congr₂ ?_ ?_
-      · filter_upwards [x.frac.host, h.host] with i hi l
-        rw [Arr.ker_comp (by rw [hi.2.1.tgt]; wt), Ob.ker_proj l]
-      · rw [Arr.ker_comp (by rw [x.frac.on.tgt]; wt), Ob.ker_proj h.le]
-  }
   red := Ultra.red
 
 end
-
-public theorem fractionTheory : FractionTheory := by
-  intro _ _ _ _ _ _ _ _ _ _ _
-  exact fracs
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

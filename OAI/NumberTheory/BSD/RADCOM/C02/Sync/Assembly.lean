@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Core
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Soundcheck
@@ -96,8 +97,7 @@ public theorem core [ResetAPI] : Core where
       intro A z m
       refine ⟨slope r z m, fun t ht => ?_⟩
       let b : Check S := ⟨A, z, m, t, ht⟩
-      obtain ⟨nn, cost⟩ := hp b (fun v => (L v).pairing z m t - t * slope r z m)
-        (fun v => lim v b)
+      obtain ⟨nn, cost⟩ := hp b (fun v => (L v).pairing z m t - t * slope r z m) (fun v => lim v b)
       exact ⟨h b, fun v => sub_nonneg.mp (nn v), cost⟩
     obtain ⟨g⟩ := hc.gala R.wt_pos vocal hv ha
     exact ⟨⟨L, g, fun v => (wire v).some⟩⟩

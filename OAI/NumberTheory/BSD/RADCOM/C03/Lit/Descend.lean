@@ -31,9 +31,6 @@ variable (P : Press F)
 lemma mul (D : ℕ) {x : KB} (hx : x ∈ F) (y : KB) : P.r D (x*y) = x * P.r D y :=
   (P.r D).map_smul (⟨x,hx⟩ : F) y
 
-lemma mul' (D : ℕ) (x : KB) {y : KB} (hy : y ∈ F) : P.r D (x*y) = P.r D x * y := by
-  rw [mul_comm, P.mul D hy, mul_comm]
-
 lemma eq (D : ℕ) {x : KB} (hx : x ∈ F) : P.r D x = x := by
   simpa [P.one] using P.mul D hx 1
 
@@ -59,13 +56,6 @@ lemma left {A : X.Mat Y} (ha : Based F (entries A)) (B : Z.Mat X) :
   ext i j
   simp only [run_apply, Mat.comp_apply, Matrix.mul_apply, map_sum]
   exact Finset.sum_congr rfl fun k _ => P.mul D (h (entry_mem A i k)) _
-
-lemma right (A : X.Mat Y) {B : Z.Mat X} (hb : Based F (entries B)) :
-    P.run (A ⊚ₘ B) ≈ₘ P.run A ⊚ₘ B := by
-  filter_upwards [hb.eventually_mem] with D h
-  ext i j
-  simp only [run_apply, Mat.comp_apply, Matrix.mul_apply, map_sum]
-  exact Finset.sum_congr rfl fun k _ => P.mul' D _ (h (entry_mem B k j))
 
 variable {p : Nat.Primes} {v w : Abs (some p)}
 

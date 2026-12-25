@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Arch
@@ -18,16 +19,17 @@ open scoped Classical
 
 open Config
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  {D : Deck E} {K : Type} [Field K] {t : ℕ+}
-  {J X : Type} [Finite X] {N : Layout J X} {w : X → ℝ}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {D : Deck E} {K : Type} [Field K]
+  {t : ℕ+} {J X : Type} [Finite X]
+  {N : Layout J X} {w : X → ℝ}
 
-variable {P : Primer D K} {σ : Arch K} (p : Panel P (.arch σ) t)
-  {l r m : J → D.S.Site} {τ : ℝ}
-  {T : X → ℂ} {z : X → ℝ}
+variable
+  {P : Primer D K} {σ : Arch K} (p : Panel P (.arch σ) t)
+  {l r m : J → D.S.Site} {τ : ℝ} {T : X → ℂ} {z : X → ℝ}
 
-def mix (τ : ℝ) (w z : X → ℝ) (x : X) : ℝ :=
-  (1-τ)*w x + τ*z x
+def mix (τ : ℝ) (w z : X → ℝ) (x : X) : ℝ := (1 - τ) * w x + τ * z x
 
 /-- On a piece with small oscillations, convexity for ordinary price lifts. -/
 lemma local_convex {δ η : ℝ} (hτ : τ ∈ Set.Icc 0 1) (hT : T ≠ 0)

@@ -77,7 +77,7 @@ theorem telescope_interval {f : ℝˢ → ℝˢ → G.R} (hG : g ≤ G) (hab : a
   · have en : y - (y - δ) ≤ δ := by cash only
     have ax : a ≤ y - δ := by cash only [near]
     have xy : y - δ ≤ y := by cash only [d0]
-    trop +ring [maxe (y - δ) (step z near),hsmall _ _ ax xy yb en,add _ _ ax xy yb]
+    trop [maxe (y - δ) (step z near),hsmall _ _ ax xy yb en,add _ _ ax xy yb]
 
 
 theorem telescope_quadratic {f : ℝˢ → ℝˢ → G.R} (hG : g ≤ G) (hab : a ≤ b) (hb : g.Mod (b-a))

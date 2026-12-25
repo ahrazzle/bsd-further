@@ -8,8 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
-open North
-
 /-- Trace-zero matrices over the residue field. -/
 def sl (p : Nat.Primes) : Submodule (ZMod p) (Mat (ZMod p)) :=
   LinearMap.ker (Matrix.traceLinearMap _ _ _)
@@ -32,14 +30,18 @@ lemma finrank_sl (p : Nat.Primes) : Module.finrank (ZMod p) (sl p) = 3 := by
 
 /-- Adjoint action on trace-zero matrices. -/
 def slAdj (p : Nat.Primes) : (Mat (ZMod p))ˣ →* Module.End (ZMod p) (sl p) where
-  toFun g :=
-    { toFun x := ⟨g.val * x.val * (g⁻¹).val, (mem_sl _).mpr ((Matrix.trace_units_conj g x.val).trans (sl_trace x))⟩
-      map_add' x y := by
-        apply Subtype.ext
-        simp only [Submodule.coe_add, mul_add, add_mul]
-      map_smul' a x := by
-        apply Subtype.ext
-        simp only [Submodule.coe_smul_of_tower, mul_smul_comm, smul_mul_assoc, RingHom.id_apply] }
+  toFun g := {
+    toFun x := ⟨
+      g.val * x.val * (g⁻¹).val,
+      (mem_sl _).mpr ((Matrix.trace_units_conj g x.val).trans (sl_trace x))
+    ⟩
+    map_add' x y := by
+      apply Subtype.ext
+      simp only [Submodule.coe_add, mul_add, add_mul]
+    map_smul' a x := by
+      apply Subtype.ext
+      simp only [Submodule.coe_smul_of_tower, mul_smul_comm, smul_mul_assoc, RingHom.id_apply]
+  }
   map_one' := by
     apply LinearMap.ext
     intro x
@@ -50,7 +52,7 @@ def slAdj (p : Nat.Primes) : (Mat (ZMod p))ˣ →* Module.End (ZMod p) (sl p) wh
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    change (g*h).val * x.val * ((g*h)⁻¹).val = g.val * (h.val * x.val * (h⁻¹).val) * (g⁻¹).val
+    change (g * h).val * x.val * ((g * h)⁻¹).val = g.val * (h.val * x.val * (h⁻¹).val) * (g⁻¹).val
     simp only [mul_inv_rev, Units.val_mul, mul_assoc]
 
 lemma slAdj_val (g : (Mat (ZMod p))ˣ) (x : sl p) :
@@ -91,8 +93,7 @@ lemma mem_fixSl_comm {x : sl p} :
 
 def h0 : ℕ := Module.finrank (ZMod p) r.fixSl
 
-def IsCocycle (c : G → sl p) : Prop :=
-  Continuous c ∧ ∀ g h, c (g*h) = c g + r.adj g (c h)
+def IsCocycle (c : G → sl p) : Prop := Continuous c ∧ ∀ g h, c (g * h) = c g + r.adj g (c h)
 
 def cocycles : Submodule (ZMod p) (G → sl p) where
   carrier := {c | r.IsCocycle c}

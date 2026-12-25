@@ -13,8 +13,6 @@ import Mathlib.NumberTheory.Real.Irrational
 
 noncomputable section
 
-set_option autoImplicit false
-
 open Filter Set Topology MeasureTheory
 open scoped Quaternion
 
@@ -29,75 +27,91 @@ public theorem infinite (haar : R.Haar) (tr : R.Trace a) : Infinite G := by
   intro h
   let U := Z.g ⁻¹' ({1} : Set G)
   have hop : IsOpen U := (isOpen_discrete _).preimage Z.continuous_g
-  obtain ⟨c,hc,h⟩ := VagueTendsto.near_support haar (x := (1 : Z G))
-    (by rw [Measure.support_eq_univ]; trivial) (hop.mem_nhds (by simp [U]))
-  obtain ⟨n,hn⟩ := h.exists
+  obtain ⟨c, hc, h⟩ :=
+    VagueTendsto.near_support haar (x := (1 : Z G)) (by rw [Measure.support_eq_univ]; trivial)
+      (hop.mem_nhds (by simp [U]))
+  obtain ⟨n, hn⟩ := h.exists
   rw [Rotation.window, Measure.map_apply (R.measurable_θ n) hop.measurableSet] at hn
-  obtain ⟨⟨p,ω⟩,he⟩ := nonempty_of_measure_ne_zero ((ENNReal.ofReal_pos.mpr hc).trans_le hn).ne'
+  obtain ⟨⟨p, ω⟩, he⟩ := nonempty_of_measure_ne_zero ((ENNReal.ofReal_pos.mpr hc).trans_le hn).ne'
   have et := tr p ω
   rw [show R.h p ω = 1 from he] at et
   simp only [OneMemClass.coe_one, Quaternion.re_one, mul_one] at et
   apply p.val.property.irrational_sqrt
-  exact ⟨(a p : ℚ)/2, by push_cast; linarith⟩
+  exact ⟨(a p : ℚ) / 2, by push_cast; linarith⟩
 
-private lemma taper {a : ℝ} (ha : a < 1) :
-    ∃ f : ℝ → ℝ, Continuous f ∧ (∀ t, f t ≤ 1) ∧ (∀ t, t ∉ Ioo 0 1 → f t = 0) ∧
-      a < ∫ t, f t := by
-  let δ := (1-a)/3
-  have hδ : 0 < δ := by unfold δ; linarith
-  obtain ⟨f,hzero,hone,hbound⟩ := exists_continuous_zero_one_of_isClosed
-    (isOpen_Ioo (a := (0 : ℝ)) (b := 1)).isClosed_compl
-    (isClosed_Icc (a := δ) (b := 1-δ))
-    (Set.disjoint_left.mpr fun _ h ht => h ⟨lt_of_lt_of_le hδ ht.1, by linarith [ht.2]⟩)
-  have hc : HasCompactSupport f :=
-    .of_support_subset_isCompact (isCompact_Icc (a := 0) (b := 1)) fun t ht =>
-      Ioo_subset_Icc_self (by_contra fun hn => ht (hzero hn))
-  refine ⟨f, f.continuous, fun t => (hbound t).2, fun _ h => hzero h, ?_⟩
-  apply lt_of_lt_of_le _ (setIntegral_le_integral (s := Icc δ (1-δ))
-    (f.continuous.integrable_of_hasCompactSupport hc) (.of_forall fun t => (hbound t).1))
-  rw [setIntegral_congr_fun measurableSet_Icc hone]
-  simp only [Pi.one_apply, setIntegral_const, Real.volume_real_Icc, smul_eq_mul, mul_one]
-  exact lt_of_lt_of_le (by unfold δ; linarith) (le_max_left _ _)
+private def band (G : QGroup) : Set (Z G) := Z.t ⁻¹' Ioo 0 1
 
-private def test (f : ℝ → ℝ) (z : Z G) : ℝ := f z.t * 4 * (z.g : ℍ).re ^ 2
+private def test (z : Z G) : ℝ := 4 * (z.g : ℍ).re ^ 2
 
-private lemma at_prime (tr : R.Trace a) (p : B.good) (n : ℝ) (f : ℝ → ℝ) :
-    pWeight p * (∫ ω, test f (R.θ n ⟨p,ω⟩) ∂(B.μ p)) =
-    f (logPrime p - n) * (logPrime p * ((a p : ℝ) / p.val.val) ^ 2) := by
+private lemma test_continuous : Continuous (test (G := G)) := by
+  unfold test
+  fun_prop
+
+private lemma band_bounded : Bornology.IsBounded (band G) := by
+  have hc : IsCompact ((Z.t : Z G → ℝ) ⁻¹' Icc 0 1) := Z.isCompact_t isCompact_Icc
+  exact hc.isBounded.subset (preimage_mono Ioo_subset_Icc_self)
+
+/-- The time marginal gives the endpoints zero measure. The open unit window therefore
+captures four times the Haar second moment of the real part. -/
+private lemma moment_limit (haar : R.Haar) :
+    Tendsto (fun n => ∫ z in band G, test z ∂R.window n) atTop (𝓝 (4 * G.moment)) := by
+  have hm : MeasurableSet (band G) := Z.measurable_t measurableSet_Ioo
+  have h0 : kappa G (frontier (band G)) = 0 := by
+    refine measure_mono_null (Z.continuous_t.frontier_preimage_subset (Ioo 0 1)) ?_
+    rw [kappa_time.measure_preimage isClosed_frontier.measurableSet.nullMeasurableSet,
+      frontier_Ioo zero_lt_one]
+    exact ((finite_singleton (1 : ℝ)).insert 0).measure_zero _
+  have he : (∫ z in band G, test z ∂kappa G) = 4 * G.moment := by
+    rw [kappa, setIntegral_map hm test_continuous.aestronglyMeasurable
+      Z.equivProd.symm.continuous.measurable.aemeasurable]
+    change (∫ z in Prod.fst ⁻¹' Ioo 0 1, 4 * (z.2 : ℍ).re ^ 2 ∂volume.prod G.haar) = _
+    rw [← prod_univ, setIntegral_prod_mul (fun _ : ℝ => (4 : ℝ)) (fun g : G => (g : ℍ).re ^ 2),
+      setIntegral_const, setIntegral_univ]
+    simp [QGroup.moment]
+  rw [← he]
+  exact VagueTendsto.setIntegral haar hm band_bounded h0 test_continuous
+
+private lemma at_prime (tr : R.Trace a) (p : B.good) (n : ℝ) :
+    pWeight p * (∫ ω, test (R.θ n ⟨p, ω⟩) ∂B.μ p) =
+      logPrime p * ((a p : ℝ) / p.val.val) ^ 2 := by
   have hpos : 0 < (p.val.val : ℝ) := by exact_mod_cast p.val.property.pos
   rw [← integral_const_mul]
   have e (ω : B.Ω p) :
-      pWeight p * test f (R.θ n ⟨p,ω⟩) =
-      f (logPrime p - n) * (logPrime p * ((a p : ℝ) / p.val.val) ^ 2) := by
+      pWeight p * test (R.θ n ⟨p, ω⟩) = logPrime p * ((a p : ℝ) / p.val.val) ^ 2 := by
     rw [← tr p ω]
-    simp only [pWeight, test, Rotation.θ_t, Rotation.θ_g, div_pow, mul_pow, Real.sq_sqrt hpos.le]
+    simp only [pWeight, test, Rotation.θ_g, div_pow, mul_pow, Real.sq_sqrt hpos.le]
     field_simp
     ring
   simp_rw [e]
   simp
 
-private lemma window_le (tr : R.Trace a) (n : ℝ)
-    {f : ℝ → ℝ} (hb : ∀ t, f t ≤ 1) (hz : ∀ t, t ∉ Ioo 0 1 → f t = 0)
-    (hi : Integrable (test f) (R.window n)) :
-    ∃ s : Finset Nat.Primes, (∀ p ∈ s, logPrime p ∈ Ioo n (n+1)) ∧
-      (∫ z, test f z ∂(R.window n)) ≤ ∑ p ∈ s, logPrime p * ((a p : ℝ)/p.val)^2 := by
+private lemma window_eq (tr : R.Trace a) (n : ℝ) :
+    ∃ s : Finset Nat.Primes, (∀ p ∈ s, logPrime p ∈ Ioo n (n + 1)) ∧
+      (∫ z in band G, test z ∂R.window n) = ∑ p ∈ s, logPrime p * ((a p : ℝ) / p.val) ^ 2 := by
   classical
   let s := (B.bandPrimes n 0 1).filter (fun p : B.good => logPrime p - n ∈ Ioo 0 1)
+  have mem (p : B.good) : p ∈ s ↔ logPrime p - n ∈ Ioo 0 1 := by
+    rw [Finset.mem_filter, B.mem_bandPrimes]
+    exact and_iff_right_of_imp fun h => Ioo_subset_Icc_self h
   refine ⟨s.map (Function.Embedding.subtype _), ?_, ?_⟩
-  · intro _ hp0
-    obtain ⟨p,hp,rfl⟩ := Finset.mem_map.mp hp0
-    obtain ⟨hl,hu⟩ := (Finset.mem_filter.mp hp).2
-    change logPrime p ∈ Ioo _ _
-    constructor <;> linarith
-  rw [Finset.sum_map, R.integral_window hi]
-  simp_rw [at_prime tr]
-  rw [tsum_eq_sum (s := s)]
-  · exact Finset.sum_le_sum fun p _ => mul_le_of_le_one_left
-      (mul_nonneg (logPrime_pos p).le (sq_nonneg _)) (hb _)
+  · intro _ hs
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hs
+    obtain ⟨hl, hu⟩ := (mem p).mp hp
+    change logPrime p ∈ Ioo n (n + 1)
+    exact ⟨sub_pos.mp hl, (sub_lt_iff_lt_add.mp hu).trans_eq (add_comm _ _)⟩
+  have hm : MeasurableSet (band G) := Z.measurable_t measurableSet_Ioo
+  have hi : IntegrableOn test (band G) (R.window n) :=
+    (test_continuous.continuousOn.integrableOn_compact band_bounded.isCompact_closure).mono_set
+      subset_closure
+  rw [Finset.sum_map, ← integral_indicator hm,
+    R.integral_window ((integrable_indicator_iff hm).mpr hi),
+    tsum_eq_sum (s := s)]
+  · refine Finset.sum_congr rfl fun p hp => ?_
+    simp only [band, indicator, mem_preimage, Rotation.θ_t, ite_eq_left ((mem p).mp hp)]
+    exact at_prime tr p n
   · intro p hp
-    rw [hz, zero_mul]
-    intro h
-    exact hp (Finset.mem_filter.mpr ⟨(B.mem_bandPrimes).mpr (Ioo_subset_Icc_self h), h⟩)
+    have hout := mt (mem p).mpr hp
+    simp only [band, indicator, mem_preimage, Rotation.θ_t, ite_eq_right hout, integral_zero, mul_zero]
 
 end Shape
 open Shape
@@ -107,26 +121,11 @@ public theorem shape.{u} : Shape.{u} := by
   have := infinite haar tr
   apply QGroup.full_of_moment
   by_contra! h
-  obtain ⟨f, hf, hb, hz, ht⟩ := taper (a := 1 / (4 * G.moment))
-    ((div_lt_iff₀ (by linarith)).mpr (by linarith))
-  have cont : Continuous (test (G := G) f) := by unfold test; fun_prop
-  have hc : HasCompactSupport (test (G := G) f) := by
-    apply HasCompactSupport.of_support_subset_isCompact
-      (Z.isCompact_t (isCompact_Icc (a := 0) (b := 1)))
-    intro z h
-    apply Ioo_subset_Icc_self
-    by_contra hn
-    exact h (by simp [test, hz z.t hn])
-  have hlim : 1 < ∫ z, test f z ∂(kappa G) := by
-    rw [integral_kappa (cont.integrable_of_hasCompactSupport hc)]
-    simp only [test, integral_const_mul]
-    rw [integral_mul_const, integral_mul_const, mul_assoc]
-    exact (div_lt_iff₀ (by linarith : 0 < 4*G.moment)).mp ht
-  obtain ⟨c,hc₁,hc₂⟩ := exists_between hlim
-  apply rankin c hc₁
-  filter_upwards [((haar _ cont hc).comp tendsto_natCast_atTop_atTop).eventually
-    (lt_mem_nhds hc₂)] with n hn
-  obtain ⟨s,hs,hle⟩ := window_le tr n hb hz (cont.integrable_of_hasCompactSupport hc)
-  exact ⟨s,hs,le_trans (le_of_lt hn) hle⟩
+  obtain ⟨c, hc, hc'⟩ := exists_between (show 1 < 4 * G.moment by linarith)
+  apply rankin c hc
+  have ht := (moment_limit haar).comp tendsto_natCast_atTop_atTop
+  filter_upwards [ht.eventually (lt_mem_nhds hc')] with n hn
+  obtain ⟨s, hs, he⟩ := window_eq tr n
+  exact ⟨s, hs, hn.le.trans_eq he⟩
 
 end OAI.NumberTheory.BSD.RADCOM.ST

@@ -6,9 +6,8 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Principal
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 open scoped Pointwise
 
@@ -116,8 +115,7 @@ lemma gap_shift (u : P.Fˣ) (X Y : P.Lattice) :
 end
 
 /-- This unit acts within the commensurability class and a step costs t. -/
-def StepCost (u : P.Fˣ) (L : P.Lattice) (t : ℝ) : Prop :=
-  Linked (u ◉ L) L ∧ P.gap (u ◉ L) L = t
+def StepCost (u : P.Fˣ) (L : P.Lattice) (t : ℝ) : Prop := Linked (u ◉ L) L ∧ P.gap (u ◉ L) L = t
 
 namespace StepCost
 variable {u v' : P.Fˣ} {t s : ℝ}
@@ -156,7 +154,6 @@ lemma zpow (h : StepCost u L t) (n : ℤ) : StepCost (u^n) L (n*t) := by
     exact (h.pow (n+1)).inv
 
 end StepCost
-
 
 variable (P)
 

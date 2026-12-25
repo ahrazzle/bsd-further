@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Forge
 public import OAI.NumberTheory.RankCircuits.LT.Match.Deep
@@ -10,18 +11,16 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT.Match
 
-open XL.Auto Amp Filter Topology
-open scoped Classical
-
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
   {S : Set Nat.Primes} {t : Flight F E}
 
 namespace Setup
-variable {a : Tones E} {p : Setup t S}
-  {A : Parcel E} {B : Parcel F} {r : ℂ} {N : ℕ}
+variable
+  {a : Tones E} {p : Setup t S} {A : Parcel E} {B : Parcel F} {r : ℂ} {N : ℕ}
   (u : Recorder p.up A r N) (d : Recorder p.down B r N)
 
-lemma compare [Arch.Law] [FiniteLaw] [Geo.Law]
+lemma compare [Arch.Law] [Geo.Law]
     (safe : p.desk.Safe ∅ A B) :
     d.feed.atom p.score.target = t.d * u.feed.atom p.score.target := by
   apply Tape.compare d.feed p.score.shape p.score.out
@@ -62,10 +61,10 @@ lemma count_of_size (size : Nat.card d.Hit = t.d) : Count p := by
     fun x y e => Subtype.ext (by rw [← hg, ← hg, e])
   simpa [size] using Nat.card_le_card_of_injective g inj
 
-theorem count [Arch.Law] [FiniteLaw] [Geo.Law] [Lyric] [Kernel.Playback]
-    (h : Peak p a) : Count p := by
-  obtain ⟨A,B,r,eu,ed,k⟩ := p.forge h
-  obtain ⟨n,⟨v⟩,⟨w⟩⟩ := (eu.record.and ed.record).exists
+theorem count [Arch.Law] [Geo.Law] [Lyric] (h : Peak p a)
+    : Count p := by
+  obtain ⟨A, B, r, eu, ed, k⟩ := p.forge h
+  obtain ⟨n, ⟨v⟩, ⟨w⟩⟩ := (eu.record.and ed.record).exists
   apply count_of_size w
   have e := compare v w k
   rw [down_atom, up_atom v h] at e

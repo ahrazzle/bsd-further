@@ -13,10 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 section
 
-open NumberField
 variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
   {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
@@ -25,7 +23,6 @@ variable {P} (X : Cabin P)
 
 lemma crate_cover {k d : ℕ} (h : (P.e X.j : ℤ) * k + d ≤ (P.e X.j : ℤ) * X.m) :
     X.ghost ⊓ P.O ≤ P.crate k d := by
-  have u : P.e X.j * k + d ≤ P.e X.j * X.m := by exact_mod_cast h
   have l : k ≤ X.m := le_of_mul_le_mul_left (by omega) (P.e_pos X.j)
   have e : d ≤ P.e X.j * (X.m-k) := by rw [Nat.mul_sub]; omega
   intro a ha

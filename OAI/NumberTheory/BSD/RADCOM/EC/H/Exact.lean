@@ -22,7 +22,6 @@ less dependencies), see also `OAI.NumberTheory.BSD.RADCOM.EC.AG.Divide`.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -30,26 +29,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
-
-lemma exact_transfer {M N P M' N' P' : Type*} [Zero P] [Zero P']
-    {f : M → N} {g : N → P} {f' : M' → N'} {g' : N' → P'} (h : Exact f' g')
-    {a : M → M'} {b : N → N'} {c : P → P'}
-    (ha : Surjective a) (hb : Injective b) (hc : Injective c)
-    (hf : ∀ x, f' (a x) = b (f x)) (hg : ∀ y, g' (b y) = c (g y))
-    (hz : c 0 = 0) : Exact f g := by
-  intro y
-  rw [←hc.eq_iff,←hg,hz,h]
-  constructor
-  · rintro ⟨x',hx⟩
-    obtain ⟨x,rfl⟩ := ha x'
-    rw [hf] at hx
-    exact ⟨x,hb hx⟩
-  · rintro ⟨x,rfl⟩
-    exact ⟨a x,hf x⟩
 
 namespace Bundle
 
@@ -167,12 +149,18 @@ lemma lesFamily [X.Admissible] (hs : s ∈ (M-L).sects)
 
 variable [X.Admissible]
 
+/--
+Exactness on sections, read off from the degree-zero part of the long exact sequence
+through the identifications `H⁰ ≃ sections`.
+-/
 lemma exact_divisor (hs : s ∈ (M-L).sects) {u : Y ⟶ X} (h : Divisor s u) :
-    Exact (Γmap hs) (M.Γpull u) :=
+    Exact (Γmap hs) (M.Γpull u) := by
   have := (h.chartAffine hs).admissible
-  exact_transfer ((les hs h).exact_b 0)
-    L.toH0_bijective.2 M.toH0_bijective.1 (M.pull u).toH0_bijective.1
-    (Hmap_toH0 hs) (M.Hpull_toH0 u) (map_zero _)
+  refine (Exact.iff_of_ladder_linearEquiv
+    (e₁ := L.equivH0) (e₂ := M.equivH0) (e₃ := (M.pull u).equivH0) ?_ ?_).mp
+    ((les hs h).exact_b 0)
+  · exact LinearMap.ext (Hmap_toH0 hs)
+  · exact LinearMap.ext (M.Hpull_toH0 u)
 
 lemma Γpull_surjective_of_divisor (hs : s ∈ (M-L).sects) {u : Y ⟶ X}
     (h : Divisor s u) (k : Subsingleton (L.H 1)) : Surjective (M.Γpull u) := by

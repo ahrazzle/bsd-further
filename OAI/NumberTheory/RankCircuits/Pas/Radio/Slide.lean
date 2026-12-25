@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Block.Interpolate
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 lemma Square.Station.MatchDepth.ok {z : Station} {p} {A B : z.localMat p} {e}
     (h : z.MatchDepth e A B) (k : z.OkLocal B) : z.OkLocal A := by
@@ -42,7 +41,7 @@ private lemma floor_bundle {E} {J : EC.Job E} {S L : Type} [Finite L] (A : Keys.
     exact Keys.floor_mat _ hp _ (fun q => h _ q) ..
   · simpa
 
-lemma groove_matches [PlaceAPI] (hp : TestPrime z.E p) (e t k) :
+lemma groove_matches (hp : TestPrime z.E p) (e t k) :
     z.main.MatchDepth e (groove T p e t k) (tuner T (playback T p t k)) := by
   have y := T.y_good
   have c := T.c_dvd
@@ -90,8 +89,7 @@ end Pas
 
 
 namespace Assembly.Cab.Boiler
-open scoped Radio
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 local notation "T" => F.torch
 local notation "δ" => z.main.G.res (Q 1600)

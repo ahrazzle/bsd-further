@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.LimitDefs
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.VRelax
+public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 
 /-!
 # Matrix EI limits
@@ -26,16 +27,18 @@ variable {L : ι → Type*} [∀ i, RankLat (L i)]
 variable {M : Type*} [RankLat M]
 
 /-- Uniform growth for a net of EI systems, and convergence of Euler forms. -/
-structure EINet (l : Filter ι) (d : ∀ i, Deg (L i) (Form v))
-    (e : ι → Euler v) (E : Euler v) : Prop where
+structure EINet (l : Filter ι) (d : ∀ i, Deg (L i) (Form v)) (e : ι → Euler v) (E : Euler v)
+    : Prop where
   net : ENet l d
   ei : ∀ᶠ i in l, (d i).EI (e i)
   tendsto : Tendsto e l (𝓝 E)
 
 /-- Limit of EI systems. -/
-structure EILimit {l : Filter ι} (C : RankCone l L M)
-    (d : ∀ i, Deg (L i) (Form v)) (D : Deg M (Form v))
-    (e : ι → Euler v) (E : Euler v) : Prop extends EINet l d e E where
+structure EILimit
+    {l : Filter ι} (C : RankCone l L M)
+    (d : ∀ i, Deg (L i) (Form v)) (D : Deg M (Form v)) (e : ι → Euler v) (E : Euler v)
+    : Prop
+    extends EINet l d e E where
   relax : VRelax l C.Rep d D
 
 /-- Tightness at fixed probes. -/

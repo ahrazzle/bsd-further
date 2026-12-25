@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Channel
@@ -22,8 +23,7 @@ abbrev ThetaWord (ι : Type*) := FreeAbelianGroup (PairChannel ι)
 
 variable {ι : Type*}
 
-def zipChannel (z : Fin 2 → ℤ) (c : PairChannel ι) : Channel ι :=
-  z 0 • c.1 + z 1 • c.2
+def zipChannel (z : Fin 2 → ℤ) (c : PairChannel ι) : Channel ι := z 0 • c.1 + z 1 • c.2
 
 def Channel.ofInt (a : ι → ℤ) : Channel ι := fun i => ↑(a i)
 

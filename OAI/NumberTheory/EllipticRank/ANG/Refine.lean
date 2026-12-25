@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Algebra
@@ -25,8 +26,7 @@ lemma side_strict {f : Face ι} (ne : f ≠ 0) (low : k.carrier ⊆ side f)
   exact t
 
 /-- Cellwise comparison. -/
-def Facing (k l : Sector ι) : Prop :=
-  k ≤ l ∨ Disjoint (interior k.cone) l.cone
+def Facing (k l : Sector ι) : Prop := k ≤ l ∨ Disjoint (interior k.cone) l.cone
 
 private def Fixed (k : Sector ι) (f : Face ι) : Prop :=
   k.carrier ⊆ side f ∨ (f ≠ 0 ∧ k.carrier ⊆ side (-f))

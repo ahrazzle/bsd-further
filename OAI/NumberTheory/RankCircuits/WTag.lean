@@ -20,10 +20,8 @@ namespace W
 variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
 /-- Evaluation by a given color and ghost. -/
-def branchEval (v : FinEmb K p) (j : ℤ) :
-    Over K (W p A) →+* A :=
-  Over.lift (ghost j)
-    ((algebraMap (Cp p) A).comp (v.comp (algebraMap (𝓞 K) K)))
+def branchEval (v : FinEmb K p) (j : ℤ) : Over K (W p A) →+* A :=
+  Over.lift (ghost j) ((algebraMap (Cp p) A).comp (v.comp (algebraMap (𝓞 K) K)))
 
 @[simp] lemma branchEval_tmul (v : FinEmb K p) (j : ℤ) (x : W p A) (y : 𝓞 K) :
     branchEval v j (x ⊗ₜ y) =
@@ -31,14 +29,13 @@ def branchEval (v : FinEmb K p) (j : ℤ) :
   simp [branchEval]
 
 /-- Branch ideal. -/
-@[expose] def branch (v : FinEmb K p) (j : ℤ) : Ideal (Over K (W p A)) :=
-  RingHom.ker (branchEval v j)
+@[expose]
+def branch (v : FinEmb K p) (j : ℤ) : Ideal (Over K (W p A)) := RingHom.ker (branchEval v j)
 
 lemma mem_branch (v : FinEmb K p) (j : ℤ) (x : Over K (W p A)) :
     x ∈ branch v j ↔ branchEval v j x = 0 := Iff.rfl
 
 end W
-
 
 namespace Spectrum
 
@@ -46,8 +43,7 @@ namespace Model
 
 variable (M : Model S (Cp p))
 
-def oe (F : Frame S) (U : Set F.M) :
-    Over K (W p M.A) →+ Over K (W p M.A) :=
+def oe (F : Frame S) (U : Set F.M) : Over K (W p M.A) →+ Over K (W p M.A) :=
   Over.lmap (M.wact.e F U).toAddMonoidHom
 
 lemma coord_oe (b : Basis ι ℤ (𝓞 K)) (i : ι) (F : Frame S) (U : Set F.M)
@@ -66,7 +62,6 @@ lemma branchEval_oe (v : FinEmb K p) (F : Frame S) {U : Set F.M}
   | _ => simp_all
 
 end Model
-
 
 namespace World
 
@@ -106,8 +101,8 @@ lemma branchEval_signal (v : FinEmb K p) (j : ℤ) (f : α → 𝓞 K) :
   simp [signal,branchEval_overVal,Over.ofR_apply]
 
 /-- Tag of order n on a particular cell. Demand on subcells/bands where indicated. -/
-@[expose] def Tag (F : Frame S) (U : Set F.M) (v : FinEmb K p) (n : ℕ)
-    (f : α → 𝓞 K) : Prop :=
+@[expose]
+def Tag (F : Frame S) (U : Set F.M) (v : FinEmb K p) (n : ℕ) (f : α → 𝓞 K) : Prop :=
   w.M.oe F U (w.signal f) ∈ (W.branch v 0) ^ n
 
 lemma tag_one (F : Frame S) {U : Set F.M} (h : IsCell U) (v : FinEmb K p) (f : α → 𝓞 K) :

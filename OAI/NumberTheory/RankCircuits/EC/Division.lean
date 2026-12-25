@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Sigma
 
@@ -17,19 +18,31 @@ namespace Theta
 variable {T : Theta} {d e : ℤ} {z w : Z} {f g : Z → ℂ}
 
 /-- First derivative in local trivialization. -/
-def diff (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) : ℂ :=
-  deriv (T.trace d z f x) 0
+def diff (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) : ℂ := deriv (T.trace d z f x) 0
 
 lemma diff_period (hp : Period d f) (z) : Period d (T.diff d z f) := by
   intro l hl x
   rw [diff, T.trace_period hp hl, diff, deriv_const_mul_field]
 
-lemma ana_dslope {f : ℂ → ℂ} {x} (h : AnalyticAt ℂ f x) : AnalyticAt ℂ (dslope f x) x := by
-  let s := {y | AnalyticAt ℂ f y}
-  have hs : s ∈ 𝓝 x := h.eventually_analyticAt
-  have a : DifferentiableOn ℂ f s :=
-    fun y hy ↦ (show AnalyticAt ℂ f y from hy).differentiableAt.differentiableWithinAt
-  exact ((Complex.differentiableOn_dslope hs).mpr a).analyticAt hs
+lemma Sec.diff_mul (hf : T.Sec d z f) {e w} (hg : T.Sec e w g) (x) :
+    T.diff (d + e) (z + w) (fun u ↦ f u * g u) x =
+      T.diff d z f x * g x + f x * T.diff e w g x := by
+  unfold diff
+  rw [trace_mul, deriv_fun_mul (hf.hol x).ana.differentiableAt
+    (hg.hol x).ana.differentiableAt, trace_zero, trace_zero]
+
+lemma Sec.diff_pull (hf : T.Sec d z f) (n : ℕ) (x) :
+    T.diff ((n : ℤ) ^ 2 * d) (n • z) (fun u ↦ f (n • u)) x =
+      T.diff d z f (n • x) * n := by
+  have e := T.trace_pull d z f n x
+  simp only [natCast_zsmul, nsmul_eq_mul] at e
+  rw [diff, e]
+  have a := (hf.hol (n • x)).ana.differentiableAt.hasDerivAt.comp_of_eq 0
+    ((hasDerivAt_id' (0 : ℂ)).const_mul (n : ℂ)) (by simp)
+  simpa [Function.comp_def, diff] using! a.deriv
+
+lemma ana_dslope {f : ℂ → ℂ} {x} (h : AnalyticAt ℂ f x) : AnalyticAt ℂ (dslope f x) x :=
+  OAI.NumberTheory.Transcendence.MixedTate.Elliptic.ana_dslope h
 
 lemma Sec.divide (hf : T.Sec d z f) (hg : T.Sec e w g)
     (h : ∀ x, g x = 0 → f x = 0 ∧ T.diff e w g x ≠ 0) :

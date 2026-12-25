@@ -22,7 +22,8 @@ def rowMap (A : QMat ι κ) : QRow ι →ₗ[ℝ] QRow κ where
   map_add' _ _ := add_mul _ _ _
   map_smul' _ _ := smul_mul _ _ _
 
-@[simp] theorem rowMap_apply (A : QMat ι κ) (x : QRow ι) : A.rowMap x = x * A := rfl
+@[simp]
+theorem rowMap_apply (A : QMat ι κ) (x : QRow ι) : A.rowMap x = x * A := rfl
 
 /-- Multiplication on the left sends column vectors to column vectors. -/
 def colMap (A : QMat ι κ) : QCol κ →ₗ[ℝ] QCol ι where
@@ -30,7 +31,8 @@ def colMap (A : QMat ι κ) : QCol κ →ₗ[ℝ] QCol ι where
   map_add' _ _ := mul_add _ _ _
   map_smul' _ _ := mul_smul _ _ _
 
-@[simp] theorem colMap_apply (A : QMat ι κ) (x : QCol κ) : A.colMap x = A * x := rfl
+@[simp]
+theorem colMap_apply (A : QMat ι κ) (x : QCol κ) : A.colMap x = A * x := rfl
 
 /-- Row space (left quaternion span of the rows), as a real subspace. -/
 def rowSpace (A : QMat ι κ) : Submodule ℝ (QRow κ) := LinearMap.range A.rowMap
@@ -96,7 +98,7 @@ theorem IsFullCol.adj (h : A.IsFullCol) : A.adj.IsFullRow := by
   rw [adj_mul, adj_adj, adj_zero] at ha
   exact adj_eq_iff.mp ((h _ ha).trans adj_zero.symm)
 
-@[simp] theorem isFullCol_adj : A.adj.IsFullCol ↔ A.IsFullRow :=
-  ⟨fun h => adj_adj A ▸ h.adj, IsFullRow.adj⟩
+@[simp]
+theorem isFullCol_adj : A.adj.IsFullCol ↔ A.IsFullRow := ⟨fun h => adj_adj A ▸ h.adj, IsFullRow.adj⟩
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

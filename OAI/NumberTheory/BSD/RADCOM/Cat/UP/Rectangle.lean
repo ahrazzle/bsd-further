@@ -10,8 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 @[expose] public section
 noncomputable section
-open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
 variable {ι : Type*} {U : Ultrafilter ι}
@@ -22,8 +20,7 @@ variable {f g : ∀ i, (C i).Arr}
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 open Ob Arr Cut
 
-theorem FitsCut.mul (ha : FitsCut U A) (hb : FitsCut U B) :
-    FitsCut U (fun i => A i * B i) := by
+theorem FitsCut.mul (ha : FitsCut U A) (hb : FitsCut U B) : FitsCut U (fun i => A i * B i) := by
   induction ha using FitsCut.induction_sup with
   | sup _ _ _ _ h k =>
     simp only [sup_mul_cut]
@@ -33,17 +30,16 @@ theorem FitsCut.mul (ha : FitsCut U A) (hb : FitsCut U B) :
     | sup _ _ _ _ h k =>
       simp only [mul_sup_cut]
       exact h.sup k
-    | single Y B hy b =>
-      exact (hx.mul hy).cut ((a.and b).mono fun _ h => mul_le_full h.1 h.2)
+    | single Y B hy b => exact (hx.mul hy).cut ((a.and b).mono fun _ h => mul_le_full h.1 h.2)
 
 variable [Small.{1} ι] [UPTheory]
 variable [∀ i, (C i).Reg]
 
-@[instance_reducible, no_expose, instance] def instRectangle : (UP U C).Rectangle :=
-  regRectangle _
+@[instance_reducible, no_expose, instance]
+def instRectangle : (UP U C).Rectangle := regRectangle _
 
-theorem cut_mul (ha : FitsCut U A) (hb : FitsCut U B) :
-    cut U (fun i => A i * B i) = cut U A * cut U B := by
+theorem cut_mul (ha : FitsCut U A) (hb : FitsCut U B)
+    : cut U (fun i => A i * B i) = cut U A * cut U B := by
   induction ha using FitsCut.induction_sup with
   | sup _ _ a b h k =>
     simp only [sup_mul_cut]

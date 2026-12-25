@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Whirl
 public import OAI.NumberTheory.RankCircuits.Harp.Register
@@ -8,7 +9,6 @@ namespace OAI.NumberTheory.RankCircuits.Crystal.Deck
 open NSA
 
 open Growth ScaleSeq Igneous Harp Stencil
-set_option synthInstance.maxSize 4096
 
 abbrev Piles := Legs ×ᵢ Col
 abbrev Weft := Legs → ℤˢ

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Hold
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Setlist
@@ -11,7 +12,6 @@ Assembly of the calibrated crossing calculations with the ray palette
 and anchor and model laws.
 -/
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open CT C02 Enlarge
 open OAI.NumberTheory.HeckeWeil.AR

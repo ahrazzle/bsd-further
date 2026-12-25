@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Base
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Factor
@@ -30,7 +31,7 @@ theorem test [W.Trimmed] (F : Strong W V) (s : WeakReturn F) :
   spans := spans s.covers
 
 section
-variable [ComparisonTheory] [Strictifier] [Base] [Spectators]
+variable [ComparisonTheory] [Base] [Spectators]
   [W.Trimmed] [V.Trimmed] [W.Dense] [V.Dense]
 
 theorem roundtrip (F : Strong W V) (H : Strong V W) (spec : H.Spect)
@@ -85,7 +86,7 @@ theorem returns (F : Strong W V) (s : WeakReturn F) : Returns F := by
 
 end
 
-theorem provideAliasTheory [ComparisonTheory] [Strictifier] [Base]
+theorem provideAliasTheory [ComparisonTheory] [Base]
     [Reflection] [Spectators] : AliasTheory where
   returns := returns
   trims w := {

@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Defs
 import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Grid
 import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Sparse
-
-set_option autoImplicit false
 
 noncomputable section
 
@@ -15,9 +14,10 @@ open scoped Classical
 open Config (Flavor)
 open Filter Topology
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {D : Deck E}
-  {K : Type} [Field K] {σ : Arch K}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {D : Deck E} {K : Type} [Field K]
+  {σ : Arch K}
 
 private lemma one_le_temp (t : ℕ+) : 1 ≤ (t:ℝ) := by
   exact_mod_cast t.pos
@@ -79,7 +79,6 @@ private lemma catalyst_loss (t : ℕ+) {w cap x y : ℝ}
       (div_mul_cancel₀ _ ht'.ne').le
   · exact (mul_nonpos_of_nonpos_of_nonneg h hy0).trans (by norm_num)
 
-
 private lemma splice (site : Knot → D.S.Site) {τ d cap : ℝ} (hτ : τ ∈ Set.Icc 0 1)
     (hex : ExactSegment P.cold site τ d)
     (hw : P.cold.dist (site R) (site L) - p.price.dist (site R) (site L) ≤ √(1 / (t:ℝ)))
@@ -135,7 +134,6 @@ private lemma steps (hm : Scene.Mix τ x y z) : ∃ d : ℝ, ∀ i j,
       ← dist_eq_norm_sub]
     exact Scene.Step.apt a _ _
 
-
 private lemma zero_mix (hm : Scene.Mix 0 x y z) : z = x := by
   cases hm; simp
 
@@ -146,8 +144,7 @@ end Geometry
 
 section Bounds
 
-variable [NumberField K] {B : Board D K} {u : Ultrafilter ℕ+}
-    (s : Sample B u (.arch σ))
+variable [NumberField K] {B : Board D K} {u : Ultrafilter ℕ+} (s : Sample B u (.arch σ))
 
 private lemma distBound {I : Type} [Finite I] (g : I → D.S.Site) :
     ∃ H : ℝ, ∀ᶠ i in s.f.toFilter, ∀ a b, i.2.price.dist (g a) (g b) ≤ H := by
@@ -226,7 +223,6 @@ private lemma params (C H J cost : ℝ) {ε : ℝ} (hε : 0 < ε) :
 
 private lemma capBound {t : ℕ+} {m C v : ℝ} (hm : 0 ≤ m) (h : m*C ≤ log t / 2)
     (hv : v ≤ C * (1 + log t)) : m*v ≤ 2*t := by
-  have hL := log_nonneg (one_le_temp t)
   have h1 := add_one_le_exp (log t / 2)
   calc
     m*v ≤ m*(C*(1+log t)) := mul_le_mul_of_nonneg_left hv hm
@@ -237,9 +233,15 @@ private lemma capBound {t : ℕ+} {m C v : ℝ} (hm : 0 ≤ m) (h : m*C ≤ log 
     _ = _ := by rw [mul_left_comm, ← exp_add, add_halves, exp_log (by positivity)]
 
 /-- Quantitative asymptotic archimedean convexity. -/
-public theorem arch_motion : ArchMotion := by
-  constructor
-  intro E _ _ _ D K _ _ B u hu σ s J _ τ hτ l r m hm C ε hC hε
+public theorem arch_motion [NumberField K]
+    {B : Board D K} {u : Ultrafilter ℕ+} (hu : u.toFilter ≤ atTop) (s : Sample B u (.arch σ))
+    {J : Type} [Finite J] {τ : ℝ} (hτ : τ ∈ Set.Icc 0 1)
+    {l r m : J → D.S.Site} (hm : ∀ j, Scene.Mix τ (l j) (r j) (m j))
+    {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) :
+    ∀ᶠ i in s.f.toFilter, ∀ {A : Type} [Finite A] (N : Layout J A),
+      Mobile (D := D) C i.1 l r N → ∀ T : A → ℂ,
+      i.2.price.real (N.map m) T ≤ (1-τ) * i.2.price.real (N.map l) T +
+        τ * i.2.price.real (N.map r) T + ε := by
   rcases hτ.1.eq_or_lt with he | ht
   · subst τ
     have : m = l := funext fun j => zero_mix (hm j)
@@ -254,22 +256,21 @@ public theorem arch_motion : ArchMotion := by
   let := Fintype.ofFinite J
   let site (j : J) := knot (l j) (r j) (m j)
   choose d hd using fun j => steps (hm j)
-  have hex (j : J) : ExactSegment B.cold (site j) τ (d j) :=
-    fun a b => B.step (hd j a b)
-  have hw : ∀ᶠ i in s.f.toFilter, ∀ j,
-      B.cold.dist (site j R) (site j L) -
-      i.2.price.dist (site j R) (site j L) ≤ √(1 / (i.1:ℝ)) := by
+  have hex (j : J) : ExactSegment B.cold (site j) τ (d j) := fun a b => B.step (hd j a b)
+  have hw
+      : ∀ᶠ i in s.f.toFilter, ∀ j,
+        B.cold.dist (site j R) (site j L) -
+        i.2.price.dist (site j R) (site j L) ≤ √(1 / (i.1:ℝ)) := by
     rw [eventually_all]
     intro j
     filter_upwards [s.step (hd j R L)] with i hi
     rw [hex j]
     exact le_of_abs_le (by rw [abs_sub_comm]; exact hi)
-  obtain ⟨H,hH⟩ := distBound s (fun x : Option (J × Knot) =>
-    x.elim 0 (fun z => site z.1 z.2))
+  obtain ⟨H, hH⟩ := distBound s (fun x : Option (J × Knot) => x.elim 0 (fun z => site z.1 z.2))
 
   filter_upwards [hw, hH, (logLimit s hu).eventually
     (params C H (Fintype.card J) (6 + tollCap J H) hε)] with i hwire hdist hp
-  obtain ⟨n,hn,hnC,hnL,herr⟩ := hp
+  obtain ⟨n, hn, hnC, hnL, herr⟩ := hp
   intro A _ N hN T
   by_cases hzero : T = 0
   · subst T
@@ -279,17 +280,18 @@ public theorem arch_motion : ArchMotion := by
     · exact h.trans (le_mul_of_one_le_right hC
         (le_add_of_nonneg_right (log_nonneg (one_le_temp _))))
     · exact h.2.2
-  have hs (j : J) : CanSplit i.2.price (site j) τ ((n:ℝ)^2 * vol (N.Leg j)) 6 := by
+  have hs (j : J) : CanSplit i.2.price (site j) τ ((n : ℝ) ^ 2 * vol (N.Leg j)) 6 := by
     refine splice i.2 _ hτ (hex j) (hwire j) (capBound (sq_nonneg _) hnC (hv j)) ?_
     rcases hN j with h | h
     · exact Or.inl ((mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans hnC)
-    · exact Or.inr ⟨h.1,h.2.1⟩
-  have hg := grid i.2.price site ⟨ht,ht'⟩ 0 (hdist none none)
-    (fun j a => hdist none (some (j,a)))
-    (fun j a b => hdist (some (j,a)) (some (j,b)))
-    (show 0 ≤ C * (9 * (n:ℝ)^3) by positivity) hn N
-    (fun j => (hv j).trans (mul_le_mul_of_nonneg_left hnL hC))
-    hs T hzero
+    · exact Or.inr ⟨h.1, h.2.1⟩
+  have hg :=
+    grid i.2.price site ⟨ht, ht'⟩ 0 (hdist none none)
+      (fun j a => hdist none (some (j, a)))
+      (fun j a b => hdist (some (j, a)) (some (j, b)))
+      (show 0 ≤ C * (9 * (n : ℝ) ^ 3) by positivity) hn N
+      (fun j => (hv j).trans (mul_le_mul_of_nonneg_left hnL hC))
+      hs T hzero
   exact hg.trans (add_le_add le_rfl herr)
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Motion

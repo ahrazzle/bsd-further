@@ -30,52 +30,56 @@ structure Chart (X : Shape c) (a : c.g.G) (I : Slots) where
 namespace Chart
 
 def spot (a : c.g.G) : Chart (Shape.dot a) a Uno where
-  lab :=
-    { toFun := fun _ => Shape.spot _
-      invFun := fun _ => ()
-      left_inv := fun _ => rfl
-      right_inv := fun _ => Shape.spot_eq _ }
+  lab := {
+    toFun := fun _ => Shape.spot _
+    invFun := fun _ => ()
+    left_inv := fun _ => rfl
+    right_inv := fun _ => Shape.spot_eq _
+  }
   only := Shape.slot_dot
 
 /-- A shape at grade `a` with `I` slots. -/
 def column (a : c.g.G) (I : Slots) : Shape c where
-  keys := Set.range (fun i : I => ([(Fintype.equivFin I i).val],a))
+  keys := Set.range (fun i : I => ([(Fintype.equivFin I i).val], a))
   fin := Set.finite_range _
   parse := by
-    rintro _ ⟨i,rfl⟩ _ ⟨j,rfl⟩ l m h
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ l m h
     exact Prod.ext (congrArg (fun n => [n]) (List.cons.inj h).1) rfl
 
 def spread (a : c.g.G) (I : Slots) : Chart (column a I) a I where
-  lab := Equiv.ofBijective (fun i => ⟨_,⟨i,rfl⟩⟩) (by
-    constructor
-    · intro i j h
-      exact (Fintype.equivFin I).injective
-        (Fin.ext (List.cons.inj (congrArg Shape.Slot.val h)).1)
-    · intro j
-      obtain ⟨i,h⟩ := j.mem
-      exact ⟨i,Shape.Slot.ext (congrArg Prod.fst h)⟩)
+  lab :=
+    Equiv.ofBijective (fun i => ⟨_, ⟨i, rfl⟩⟩) (by
+      constructor
+      · intro i j h
+        exact (Fintype.equivFin I).injective (Fin.ext (List.cons.inj (congrArg Shape.Slot.val h)).1)
+      · intro j
+        obtain ⟨i, h⟩ := j.mem
+        exact ⟨i, Shape.Slot.ext (congrArg Prod.fst h)⟩)
   only j := by
-    obtain ⟨i,h⟩ := j.mem
+    obtain ⟨i, h⟩ := j.mem
     exact congrArg Prod.snd h.symm
 
 lemma off (C : Chart X a I) (h : b ≠ a) : IsEmpty (X.Slot b) :=
   ⟨fun i => h (C.only i)⟩
 
-def prod (C : Chart X a I) (D : Chart Y b J) (h : a*b=d) :
-    Chart (X*Y) d (I.prod J) where
-  lab := (C.lab.prodCongr D.lab).trans <|
-    Equiv.ofBijective (X.cat Y h) ⟨X.cat_inj Y h,by
-      intro k
-      obtain ⟨a',b',_,i,j,rfl⟩ := X.cat_cover Y k
-      obtain rfl := C.only i
-      obtain rfl := D.only j
-      exact ⟨(i,j),rfl⟩⟩
+def prod (C : Chart X a I) (D : Chart Y b J) (h : a * b = d) : Chart (X * Y) d (I.prod J) where
+  lab :=
+    (C.lab.prodCongr D.lab).trans <| Equiv.ofBijective (X.cat Y h) ⟨
+      X.cat_inj Y h,
+      by
+        intro k
+        obtain ⟨a', b', _, i, j, rfl⟩ := X.cat_cover Y k
+        obtain rfl := C.only i
+        obtain rfl := D.only j
+        exact ⟨(i, j), rfl⟩
+    ⟩
   only k := by
-    obtain ⟨a',b',p,i,j,_⟩ := X.cat_cover Y k
-    rw [← p,C.only i,D.only j,h]
+    obtain ⟨a', b', p, i, j, _⟩ := X.cat_cover Y k
+    rw [← p, C.only i, D.only j, h]
 
 def atGrade {M : c.g.G → Type*} (z : ∀ b, M b) (a) (x : M a) (b) : M b :=
-  open Classical in if h : a = b then h ▸ x else z b
+  open Classical in
+  if h : a = b then h ▸ x else z b
 
 @[simp] lemma atGrade_self {M : c.g.G → Type*} (z : ∀ b, M b) (a) (x : M a) :
     atGrade z a x a = x := by simp [atGrade]
@@ -83,8 +87,7 @@ def atGrade {M : c.g.G → Type*} (z : ∀ b, M b) (a) (x : M a) (b) : M b :=
 open Wire
 variable (C : Chart X a I) (D : Chart Y a J)
 
-def Shows (m : Wire (c.g.R a) I J) (f : Ribbon X Y) :=
-  Section C.lab D.lab m (f a)
+def Shows (m : Wire (c.g.R a) I J) (f : Ribbon X Y) := Section C.lab D.lab m (f a)
 
 def wire (m : Wire (c.g.R a) I J) : Ribbon X Y :=
   .mk (atGrade (fun _ => 0) a (Matrix.of (fun j i => m (D.lab.symm j) (C.lab.symm i))))
@@ -173,8 +176,7 @@ lemma part_fwd [Cell.ExactTheory] {A : c.S.F}
 
 abbrev Core (a : c.g.G) (I : Slots) := Chip c.S (c.g.R a) I
 
-def Contains (x : Core a I) (u : Ledger X) :=
-  Chip.Part C.lab x (u a)
+def Contains (x : Core a I) (u : Ledger X) := Chip.Part C.lab x (u a)
 
 lemma contains_bot : C.Contains ⊥ ⊥ :=
   Tile.part_zero _ C.lab.injective

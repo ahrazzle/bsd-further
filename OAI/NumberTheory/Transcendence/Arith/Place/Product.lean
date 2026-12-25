@@ -12,7 +12,6 @@ import Mathlib.NumberTheory.NumberField.ProductFormula
 @[expose] public section
 noncomputable section
 
-
 open NumberField
 open scoped Classical BigOperators
 

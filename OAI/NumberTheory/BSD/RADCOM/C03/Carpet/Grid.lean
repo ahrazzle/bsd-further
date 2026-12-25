@@ -20,8 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Carpet
 open OAI.NumberTheory.HeckeWeil.AR
 variable {S : Studio} (P : Carpet S) {A B C D : S.Obj}
 
-def strip (x x' : P.Cut A) (y : P.Cut B) :=
-  P.right x B ⊔ P.box x' y
+def strip (x x' : P.Cut A) (y : P.Cut B) := P.right x B ⊔ P.box x' y
 
 @[simp] lemma bot_strip (x : P.Cut A) (y : P.Cut B) : P.strip ⊥ x y = P.box x y := by
   simp [strip]

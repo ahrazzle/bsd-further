@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Harvest
@@ -5,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Max
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Scale
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Deck
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Uniform
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 /-!
 # Balancing at a strike
@@ -119,10 +121,10 @@ lemma center (t n) : ∃ H Y, g.Center A x F a t n H Y := by
     ((mass a - t) * vol n + 4) _ _ (amp_pos n) (wave_pos n)
   exact ⟨H,Y,l, by rwa [slack, ← add_assoc], by rw [fee, vol_eq]; exact b⟩
 
-lemma le_RL [Clamp] (ha : ∀ j, 0 ≤ a j) {t n} {H : Twist}
+lemma le_RL (ha : ∀ j, 0 ≤ a j) {t n} {H : Twist}
     (lo : (mass a - t) * vol n ≤ H.deg) :
     (D).H t ≤ g.RL A x F a n H := by
-  apply (Clamp.addCuts (g.delta_fullOn A x) F ha).H_le_iff.mpr
+  apply (Deg.FullOn.addCuts (g.delta_fullOn A x) F ha).H_le_iff.mpr
   intro Z hz
   have l := (g.lower_nsmul A x (amp n) ..).mpr
     (deg_lower (show (g.delta A x).Reg Z from hz))

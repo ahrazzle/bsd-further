@@ -9,8 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
-
 
 /-- Shape of a vertical lens model, hot side only. Error θ is the
 vertical window correction (0 in ratio mode). -/
@@ -42,13 +40,6 @@ namespace VLShape
 @[trop_trigger VLShape] theorem bounds (h : VLShape z s p θ E f) :
     s.Warm z.d z.G ∧ z.d.Mod p.log ∧ 0 ≤ θ ∧ θ ≤ s.t * p.log := by
   exact ⟨h.live.warm,by trop [h.has],h.error⟩
-
-theorem weaken (h : VLShape z s p θ E f) {θ'}
-    (ge : θ ≤ θ') (bound : θ' ≤ s.t * p.log) :
-    VLShape z s p θ' E f :=
-  { h with
-    error := ⟨by trop,bound⟩
-    window := fun m => (h.window m).weaken h.live.inRange (by rtrop) (by rtrop) }
 
 theorem roll_le (h : VLShape z s p θ E f) (hot : E.On s.a s.b)
     {i : ℕˢ} (m : z.d.Mod (z.fare p i)) :

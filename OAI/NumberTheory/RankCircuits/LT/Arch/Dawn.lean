@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.LT.Arch.Zenith
+public import OAI.NumberTheory.RankCircuits.LT.Arch.Hall
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
 import OAI.NumberTheory.RankCircuits.LT.Arch.Sky
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.GroundFloor
 
@@ -12,7 +15,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open MeasureTheory Set Filter Topology
 open scoped ContDiff ComplexConjugate
 open XL.Auto GL2
 
@@ -24,8 +26,7 @@ variable (v : Spot ℚ none)
 
 private def iso : ℝ →+* v.F := (v.real v.deg_rat).symm
 
-private def send : GL2 ℝ →* GL2 (Ade ℚ) :=
-  v.place.postG.comp (GL2.map (iso v))
+private def send : GL2 ℝ →* GL2 (Ade ℚ) := v.place.postG.comp (GL2.map (iso v))
 
 private def embed : ℝˣ →* v.Fˣ := Units.map (iso v).toMonoidHom
 
@@ -56,18 +57,33 @@ private lemma send_scalar (u : ℝˣ) :
   rw [send,MonoidHom.comp_apply, map_scalar, Place.postG_scalar]
   rfl
 
-public theorem zenith [GroundFloor] : Zenith := by
-  constructor
-  intro v f cf bd left odd center fixed a
-  obtain ⟨C,b⟩ := bd
+open scoped Manifold in
+open UpperHalfPlane in
+/-- The convolution equations imply holomorphicity at weight one. -/
+public theorem zenith
+    (v : Spot ℚ none) (f : GL2 (Ade ℚ) → ℂ)
+    (cf : Continuous f) (bd : ∃ C, ∀ g, ‖f g‖ ≤ C) (left : ∀ γ g, f (Ade.diagG γ * g) = f g)
+    (odd : ∀ g, f (g * scalar (v.place.postU (-1))) = - f g)
+    (center : ∀ z : v.Fˣ, 0 < v.real v.deg_rat z → ∀ g, f (g * scalar (v.place.postU z)) = f g)
+    (fixed : ∀ h : Knob, (h.ade v).act f = f)
+    (a : GL2 (Ade ℚ))
+    : ∃ F : ℍ → ℂ,
+      MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F
+        ∧ ∀ g : GL2 ℝ,
+          0 < (det g : ℝ)
+            → f (a * v.place.postG (GL2.map (algebraMap ℝ v.F) g))
+              = (Real.sqrt (det g : ℝ) : ℂ) / (g.c * Complex.I + g.d)
+                * F (g.toGL • UpperHalfPlane.I) := by
+  have : GroundFloor := groundFloor
+  obtain ⟨C, b⟩ := bd
   let F x g := f (x * send v g)
   have cs : Continuous (send v) :=
     v.place.continuous_postG.comp (map_continuous (v.realG v.deg_rat).symm)
   have c : Continuous (Function.uncurry F) := cf.comp (continuous_fst.mul (cs.comp continuous_snd))
   have cx (x) : Continuous (F x) := c.comp (continuous_const.prodMk continuous_id)
-  have p : Periodic 1 f := periodic_of left (fun x => by
-    rw [dial_eq v, (scalar_commute x _).eq, center _ (embed_pos _ _)])
-  have fodd x g : F x (g * scalar (-1)) = -F x g := by
+  have p : Periodic 1 f :=
+    periodic_of left (fun x => by rw [dial_eq v, (scalar_commute x _).eq, center _ (embed_pos _ _)])
+  have fodd x g : F x (g * scalar (-1)) = - F x g := by
     have e : embed v (-1) = -1 := Units.ext (by simp [embed])
     unfold F
     rw [map_mul, send_scalar, e, ← mul_assoc, odd]
@@ -85,12 +101,17 @@ public theorem zenith [GroundFloor] : Zenith := by
   refine rise (room ℚ 1) F c (fun _ _ => b _) ?_ ?_ ?_ ?_ a
   · intro g h
     let A x := conj (F x g) * F x h
-    have shift := fl.right (f := A) (by unfold A F; fun_prop)
-      (fun γ x => by simp only [A, F, mul_assoc, p γ])
-      ⟨C*C, fun x => by
-        unfold A; rw [norm_mul, RCLike.norm_conj]
-        exact mul_le_mul (b _) (b _) (norm_nonneg _) ((norm_nonneg _).trans (b 1))⟩
-      (send v g)⁻¹
+    have shift :=
+      fl.right (f := A) (by unfold A F; fun_prop)
+        (fun γ x => by simp only [A, F, mul_assoc, p γ])
+        ⟨
+          C * C,
+          fun x => by
+            unfold A
+            rw [norm_mul, RCLike.norm_conj]
+            exact mul_le_mul (b _) (b _) (norm_nonneg _) ((norm_nonneg _).trans (b 1))
+        ⟩
+        (send v g)⁻¹
     simpa [A, F, mul_assoc] using shift.symm
   · intro x z g
     rw [(scalar_commute g _).eq]
@@ -99,7 +120,7 @@ public theorem zenith [GroundFloor] : Zenith := by
   · obtain ⟨h⟩ := knobs_exist
     intro x g k
     have act (g) : F x g = (night.out h).act (F x) g := by
-      rw [Amp.act, show (fun y => F x (g*y)) = F (x * send v g) by ext; simp [F,mul_assoc]]
+      rw [Amp.act, show (fun y => F x (g * y)) = F (x * send v g) by ext; simp [F, mul_assoc]]
       exact (eval _ _).symm
     rw [act, night.act_rotate h k (cx x), ← act]
   · intro h x

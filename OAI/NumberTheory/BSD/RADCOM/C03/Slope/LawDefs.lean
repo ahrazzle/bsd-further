@@ -32,20 +32,21 @@ lemma ext {a b : SLaw} (h : a.μ = b.μ) : a = b := by
   cases a; cases b; cases h; rfl
 
 instance : Zero SLaw := ⟨⟨0, by simp⟩⟩
-instance : Add SLaw :=
-  ⟨fun a b ↦ ⟨a.μ + b.μ, a.integrable.add_measure b.integrable⟩⟩
+instance : Add SLaw := ⟨fun a b ↦ ⟨a.μ + b.μ, a.integrable.add_measure b.integrable⟩⟩
 
 def dirac (t : ℝ) : SLaw := ⟨Measure.dirac t, integrable_dirac (by simp)⟩
 
 instance : One SLaw := ⟨dirac 0⟩
 instance : Mul SLaw :=
-  ⟨fun a b ↦ ⟨a.μ.conv b.μ, by
-    unfold Measure.conv
-    rw [integrable_map_measure (by fun_prop) (by fun_prop)]
-    exact (a.integrable.comp_fst _).add (b.integrable.comp_snd _)⟩⟩
+  ⟨fun a b ↦ ⟨
+    a.μ.conv b.μ,
+    by
+      unfold Measure.conv
+      rw [integrable_map_measure (by fun_prop) (by fun_prop)]
+      exact (a.integrable.comp_fst _).add (b.integrable.comp_snd _)
+  ⟩⟩
 
-instance : SMul ℝ≥0 SLaw :=
-  ⟨fun c a ↦ ⟨c • a.μ, a.integrable.smul_measure ENNReal.coe_ne_top⟩⟩
+instance : SMul ℝ≥0 SLaw := ⟨fun c a ↦ ⟨c • a.μ, a.integrable.smul_measure ENNReal.coe_ne_top⟩⟩
 
 @[simp] lemma μ_zero : (0 : SLaw).μ = 0 := rfl
 @[simp] lemma μ_add (a b : SLaw) : (a + b).μ = a.μ + b.μ := rfl
@@ -83,17 +84,20 @@ def call (a : SLaw) (t : ℝ) : ℝ := ∫ x, max (x - t) 0 ∂a.μ
 def put (a : SLaw) (t : ℝ) : ℝ := ∫ x, max (t - x) 0 ∂a.μ
 def dev (a : SLaw) (t : ℝ) : ℝ := ∫ x, |x - t| ∂a.μ
 
-/-- Decreasing quantile, defined on the open interval from zero to mass.
+/--
+Decreasing quantile, defined on the open interval from zero to mass.
 At jumps take the left-continuous choice; equivalently
-`t ≤ a.quant r` iff `r ≤ a.μ.real (Ici t)`. -/
+`t ≤ a.quant r` iff `r ≤ a.μ.real (Ici t)`.
+-/
 def quant (a : SLaw) (r : ℝ) : ℝ :=
   if 0 < r ∧ r < a.mass then sSup {t | r ≤ a.μ.real (Ici t)} else 0
 
-instance : TopologicalSpace SLaw :=
-  TopologicalSpace.induced (fun a ↦ (a.call, a.put)) inferInstance
+instance : TopologicalSpace SLaw := TopologicalSpace.induced (fun a ↦ (a.call, a.put)) inferInstance
 
 /-- Scale mass by a real (negative sends to zero). -/
 def scale (a : SLaw) (c : ℝ) : SLaw := c.toNNReal • a
+/-- Normalize mass to one unless zero. -/
+def normalize (a : SLaw) : SLaw := a.scale a.mass⁻¹
 def restrict (a : SLaw) (s : Set ℝ) : SLaw := ⟨a.μ.restrict s, a.integrable.restrict⟩
 
 def map (a : SLaw) (f : ℝ → ℝ) (hf : Integrable f a.μ) : SLaw :=
@@ -101,11 +105,10 @@ def map (a : SLaw) (f : ℝ → ℝ) (hf : Integrable f a.μ) : SLaw :=
 
 def shift (a : SLaw) (t : ℝ) : SLaw := a * dirac t
 def dilate (a : SLaw) (c : ℝ) : SLaw := a.map (c * ·) (a.integrable.const_mul c)
-def reflect (a : SLaw) : SLaw := a.map (- ·) a.integrable.neg
+def reflect (a : SLaw) : SLaw := a.map (-·) a.integrable.neg
 
 /-- Stochastic comparison. No mass hypothesis. -/
-def TailLE (a b : SLaw) : Prop :=
-  ∀ t : ℝ, a.μ.real (Ici t) ≤ b.μ.real (Ici t)
+def TailLE (a b : SLaw) : Prop := ∀ t : ℝ, a.μ.real (Ici t) ≤ b.μ.real (Ici t)
 
 def CallLE (a b : SLaw) : Prop := ∀ t, a.call t ≤ b.call t
 def PutLE (a b : SLaw) : Prop := ∀ t, a.put t ≤ b.put t
@@ -115,11 +118,13 @@ def Lower (a : SLaw) (l : ℝ) : Prop := ∀ᵐ x ∂a.μ, l ≤ x
 /-- Upper bound on support. -/
 def Upper (a : SLaw) (u : ℝ) : Prop := ∀ᵐ x ∂a.μ, x ≤ u
 
-/-- Family has bounded mass and uniformly integrable tails along a filter.
-Call bounds at large positive thresholds and put bounds at large negative thresholds. -/
+/--
+Family has bounded mass and uniformly integrable tails along a filter.
+Call bounds at large positive thresholds and put bounds at large negative thresholds.
+-/
 def UI {ι : Type*} (a : ι → SLaw) (l : Filter ι) : Prop :=
-  (∃ C, ∀ᶠ i in l, (a i).mass ≤ C) ∧
-  ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in l, (a i).call t ≤ ε ∧ (a i).put (-t) ≤ ε
+  (∃ C, ∀ᶠ i in l, (a i).mass ≤ C)
+    ∧ ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in l, (a i).call t ≤ ε ∧ (a i).put (-t) ≤ ε
 
 end SLaw
 end OAI.NumberTheory.BSD.RADCOM

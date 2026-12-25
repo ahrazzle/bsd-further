@@ -1,6 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Iw.Beam
+public import OAI.NumberTheory.RankCircuits.XL.Iw.Wind
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Divs
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Algebra.MvPolynomial.Eval
 
 @[expose] public section
 noncomputable section
@@ -24,8 +28,7 @@ def colors (u : G) (i : Fin 4) : ℚ_[p] := (entries u.val i : O)
 
 /-- Integral-valued; exactly polynomial. -/
 def Day (d : ℕ) (f : G → O) : Prop :=
-  ∃ P : MvPolynomial (Fin 4) ℚ_[p], P.totalDegree ≤ d ∧
-    ∀ u, eval (colors u) P = (f u : ℚ_[p])
+  ∃ P : MvPolynomial (Fin 4) ℚ_[p], P.totalDegree ≤ d ∧ ∀ u, eval (colors u) P = (f u : ℚ_[p])
 
 lemma Day.mono (hf : Day d f) (h : d ≤ e) : Day e f :=
   hf.imp fun _ ⟨h₁,h₂⟩ => ⟨h₁.trans h, h₂⟩
@@ -51,8 +54,7 @@ lemma Day.scale (hf : Day d f) (a : O) : Day d (fun u => a * f u) :=
 /-- Digit expansion with degree step 3. -/
 def Pale : ℕ → ℕ → (G → O) → Prop
   | 0, _, _ => True
-  | m+1, d, f =>
-    ∃ a b, Day d a ∧ Pale m (d+3) b ∧ (∀ u, f u = a u + p.val * b u)
+  | m + 1, d, f => ∃ a b, Day d a ∧ Pale m (d + 3) b ∧ (∀ u, f u = a u + p.val * b u)
 
 lemma pale_coarse : Pale 0 d f := by rw [Pale]; trivial
 

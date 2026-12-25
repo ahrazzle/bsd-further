@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Control
 
@@ -96,7 +97,6 @@ def face₂ (v : g.Vertex) (x : g.Input f)
   wire [fun C => (g.sound₂ f C).test]
   oom
 
-variable [PairAPI]
 variable (v : g.Vertex) (x : g.Input f) (π : Perm f)
 variable (K : g.Book₁ f) (H : g.Book₂ f) (Y Z : g.Rolls f)
 

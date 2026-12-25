@@ -56,6 +56,10 @@ theorem IsHom.add (hf : X.IsHom Y f) (hg : X.IsHom Y g) :
   on i := ⟨(hf.on i).src, (hf.on i).tgt⟩
   comm e := by rw [add_comp (hf.par hg _), comp_add _ (hf.par hg _), hf.comm, hg.comm]
 
+theorem IsHom.sub (hf : X.IsHom Y f) (hg : X.IsHom Y g) :
+    X.IsHom Y fun i => f i - g i :=
+  hf.add hg.neg
+
 theorem Valid.plus (hx : X.Valid) (hy : Y.Valid) : (X ⊞ Y).Valid :=
   fun e => (hx e).plus (hy e)
 
@@ -87,15 +91,6 @@ theorem IsHom.cancel_mono (hg : Y.IsHom Z g) (hy : Y.Valid) (m : ∀ i, (g i).Mo
     have := hg.on
     refine (m (N.tgt e)).cancel (by wt) (by wt) ?_
     rw [← comp_assoc, h.comm, ← comp_assoc, ← hg.comm, comp_assoc]
-
-theorem IsHom.cancel_epi (hf : X.IsHom Y f) (hy : Y.Valid) (m : ∀ i, (f i).Epi)
-    (t : ∀ i, g i :ₒ Y.obj i ⟶ Z.obj i) (h : X.IsHom Z fun i => g i ⊚ f i) :
-    Y.IsHom Z g where
-  on := t
-  comm e := by
-    have := hf.on
-    refine (m (N.src e)).cancel (by wt) (by wt) ?_
-    rw [comp_assoc, ← hf.comm, ← comp_assoc, h.comm, comp_assoc]
 
 theorem IsHom.inv (hf : X.IsHom Y f) (hx : X.Valid) (hy : Y.Valid) (m : ∀ i, (f i).Iso) :
     Y.IsHom X fun i => (f i).inv := by
@@ -182,14 +177,6 @@ theorem IsCut.isHom_proj (hu : X.IsCut U) (hx : X.Valid) :
     X.IsHom (X.quot U) (X.proj U) where
   on i := by rw [proj_apply, obj_quot]; wt
   comm e := ((hx e).quotMap_proj (hu.stable e)).symm
-
-theorem IsHom.quotMap (hf : X.IsHom Y f) (hx : X.Valid) (hy : Y.Valid)
-    (hu : X.IsCut U) (hv : Y.IsCut V) (h : ∀ i, (f i).map (U i) ≤ V i) :
-    (X.quot U).IsHom (Y.quot V) fun i => (f i).quotMap (U i) (V i) := by
-  refine (hu.isHom_proj hx).cancel_epi (hx.quot _) (fun _ => epi_proj ..)
-    (fun i => (hf.on i).quotMap _ _) ?_
-  simp only [proj_apply, fun i => (hf.on i).quotMap_proj (h i)]
-  exact (hv.isHom_proj hy).comp hf
 
 end
 

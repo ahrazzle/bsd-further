@@ -23,37 +23,36 @@ namespace Valid
 variable (hf : f.Valid) (q : C.Charge)
 include hf
 
-theorem charge_pull (i : γ) (V : C.Cut) :
-    q (f.pull i V) - q (f.lo i) = q ((f.stack.pr i).map V) :=
+theorem charge_pull (i : γ) (V : C.Cut) : q (f.pull i V) - q (f.lo i) = q ((f.stack.pr i).map V) :=
   sub_eq_iff_eq_add.mpr ((hf.cell i).charge_pull q (hf.proj_le V i))
 
-theorem charge_split [Fintype γ] (hv : f.stack.Split V) :
-    q V = ∑ i, (q (f.pull i V) - q (f.lo i)) := by
+theorem charge_split [Fintype γ] (hv : f.stack.Split V)
+    : q V = ∑ i, (q (f.pull i V) - q (f.lo i)) := by
   simp only [hf.charge_pull]
   exact (congrArg q hv.box_eq.symm).trans (f.stack.charge_box q (f.proj_le V))
 
-theorem charge_push (i : γ) (U : C.Cut) :
-    q ((f.cell i).push U) = q (U ⊓ f.hi i) - q (U ⊓ f.lo i) := by
-  rw [← (hf.cell i).push_inf_hi U, (hf.cell i).charge_push q inf_le_right,
-      Charge.gap, inf_assoc, inf_eq_right.mpr (f.lo_le_hi i)]
+theorem charge_push (i : γ) (U : C.Cut)
+    : q ((f.cell i).push U) = q (U ⊓ f.hi i) - q (U ⊓ f.lo i) := by
+  rw [← (hf.cell i).push_inf_hi U, (hf.cell i).charge_push q inf_le_right, Charge.gap, inf_assoc,
+    inf_eq_right.mpr (f.lo_le_hi i)]
 
-theorem charge_cut_sum [Fintype γ] (U : C.Cut) :
-    q (f.cut U) = ∑ i, (q (U ⊓ f.hi i) - q (U ⊓ f.lo i)) := by
+theorem charge_cut_sum [Fintype γ] (U : C.Cut)
+    : q (f.cut U) = ∑ i, (q (U ⊓ f.hi i) - q (U ⊓ f.lo i)) := by
   rw [cut, Stack.charge_box _ q (hf.push_le U)]
   simp only [hf.charge_push]
 
 variable [C.Length]
 
-theorem len_pull (i : γ) (V : C.Cut) :
-    len (f.pull i V) - len (f.lo i) = len ((f.stack.pr i).map V) :=
+theorem len_pull (i : γ) (V : C.Cut)
+    : len (f.pull i V) - len (f.lo i) = len ((f.stack.pr i).map V) :=
   hf.charge_pull (Length.charge C) i V
 
-theorem len_split [Fintype γ] (hv : f.stack.Split V) :
-    len V = ∑ i, (len (f.pull i V) - len (f.lo i)) :=
+theorem len_split [Fintype γ] (hv : f.stack.Split V)
+    : len V = ∑ i, (len (f.pull i V) - len (f.lo i)) :=
   hf.charge_split (Length.charge C) hv
 
-theorem len_split_sub [Fintype γ] (hu : f.stack.Split U) (hv : f.stack.Split V) :
-    len V - len U = ∑ i, (len (f.pull i V) - len (f.pull i U)) := by
+theorem len_split_sub [Fintype γ] (hu : f.stack.Split U) (hv : f.stack.Split V)
+    : len V - len U = ∑ i, (len (f.pull i V) - len (f.pull i U)) := by
   rw [hf.len_split hu, hf.len_split hv, ← Finset.sum_sub_distrib]
   simp only [sub_sub_sub_cancel_right]
 
@@ -76,8 +75,7 @@ theorem charge_gr : q.obj f.gr = q.obj f.base := by
 
 variable [C.Length]
 
-theorem len_cut (hu : U ≤ f.base.full) : len (f.cut U) = len U :=
-  hf.charge_cut (Length.charge C) hu
+theorem len_cut (hu : U ≤ f.base.full) : len (f.cut U) = len U := hf.charge_cut (Length.charge C) hu
 
 theorem len_gr : len f.gr.full = len f.base.full := hf.charge_gr (Length.charge C)
 

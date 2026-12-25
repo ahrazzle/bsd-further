@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 import Mathlib.MeasureTheory.Integral.Layercake
@@ -25,8 +26,7 @@ open scoped ENNReal
 section
 variable {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
 
-def BelowTail (μ ν : Measure ℝ) : Prop :=
-  ∀ s t, s < t → μ (Ici t) ≤ ν (Ioi s)
+def BelowTail (μ ν : Measure ℝ) : Prop := ∀ s t, s < t → μ (Ici t) ≤ ν (Ioi s)
 
 lemma BelowTail.upper (h : BelowTail μ ν) {U : Set ℝ}
     (hu : MeasurableSet U) (up : IsUpperSet U) : μ U ≤ ν U := by
@@ -81,19 +81,20 @@ end
 
 variable {X : Type*} [WBT X] [LawTheory X] [StrikeAPI] {x y z : X}
 
-public theorem displ_integral_mono (h : y ≤ z) {f : ℝ → ℝ} (mono : Monotone f)
-    (hm : Integrable f (displ x y)) (hn : Integrable f (displ x z)) :
-    (∫ t, f t ∂(displ x y)) ≤ ∫ t, f t ∂(displ x z) := by
+public theorem displ_integral_mono
+    (h : y ≤ z)
+    {f : ℝ → ℝ} (mono : Monotone f) (hm : Integrable f (displ x y)) (hn : Integrable f (displ x z))
+    : (∫ t, f t ∂(displ x y)) ≤ ∫ t, f t ∂(displ x z) := by
   refine BelowTail.integral ?_ ?_ mono hm hn
   · intro s t hst
     rw [← ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)]
-    refine (strike_secant (displ_int ..) hst).1.trans
-      (le_trans ?_ (strike_secant (displ_int ..) hst).2)
+    refine (strike_secant (displ_int ..) hst).1.trans (le_trans ?_
+      (strike_secant (displ_int ..) hst).2)
     simp_rw [displ_call]
     refine div_le_div_of_nonneg_right ?_ (sub_pos.mpr hst).le
     have g := gap_sort y z (shift x t) (shift x s)
     have p := monotone_shift x hst.le
-    rw [inf_eq_left.mpr h,sup_eq_right.mpr h,inf_eq_right.mpr p,sup_eq_left.mpr p] at g
+    rw [inf_eq_left.mpr h, sup_eq_right.mpr h, inf_eq_right.mpr p, sup_eq_left.mpr p] at g
     unfold call
     linarith only [g]
   · rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)]
@@ -122,18 +123,19 @@ lemma displ_integral_res {H : ℝ} (hx : Tight x) (hy : Tight y)
   rw [integral_sub h ((displ_sq ..).div_const _), integral_sub h₁ h₂,
     integral_const_mul,integral_const_mul,displ_mean,integral_div,displ_second hx hy]
 
-public theorem displ_exp_increment {H : ℝ} (hH : 0 < H) (h : y ≤ z)
-    (hx : Tight x) (hy : Tight y) (hz : Tight z)
-    (hm : Integrable (fun t => Real.exp (t/H)) (displ x y))
-    (hn : Integrable (fun t => Real.exp (t/H)) (displ x z)) :
-    (dist x z ^ 2 - dist x y ^ 2)/2 ≤
-       H^2 * ((∫ t, Real.exp (t/H) ∂(displ x z)) - (∫ t, Real.exp (t/H) ∂(displ x y))) -
-       H * (len z - len y) := by
-  have p (v : X) (hv : Integrable (fun t => Real.exp (t/H)) (displ x v)) :
-      Integrable (fun t => H^2 * Real.exp (t/H) - H*t - t^2/2) (displ x v) :=
+public theorem displ_exp_increment
+    {H : ℝ} (hH : 0 < H)
+    (h : y ≤ z) (hx : Tight x) (hy : Tight y) (hz : Tight z)
+    (hm : Integrable (fun t => Real.exp (t / H)) (displ x y))
+    (hn : Integrable (fun t => Real.exp (t / H)) (displ x z))
+    : (dist x z ^ 2 - dist x y ^ 2) / 2
+      ≤ H ^ 2 * ((∫ t, Real.exp (t/H) ∂(displ x z)) - (∫ t, Real.exp (t/H) ∂(displ x y)))
+        - H * (len z - len y) := by
+  have p (v : X) (hv : Integrable (fun t => Real.exp (t / H)) (displ x v))
+      : Integrable (fun t => H ^ 2 * Real.exp (t / H) - H * t - t ^ 2 / 2) (displ x v) :=
     ((hv.const_mul _).sub ((displ_int ..).const_mul _)).sub ((displ_sq ..).div_const _)
   have e := displ_integral_mono h (exp_res_monotone hH) (p _ hm) (p _ hn)
-  rw [displ_integral_res hx hy hm,displ_integral_res hx hz hn] at e
+  rw [displ_integral_res hx hy hm, displ_integral_res hx hz hn] at e
   linarith
 
 end OAI.NumberTheory.HeckeWeil.AR

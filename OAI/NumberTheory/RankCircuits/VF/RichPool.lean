@@ -7,14 +7,10 @@ public import OAI.NumberTheory.RankCircuits.Rich.Paint
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 
 open NSA Growth HX HX.Obj
-
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 
 variable (z : Station) {I : NSA.Obj.{3}} {L H : I → Slot}
 

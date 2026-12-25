@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Radix
 public import OAI.NumberTheory.HeckeWeil.EN.Value
@@ -60,26 +61,26 @@ def scalar (a : ℕ → ℕ) : Op F d F d := fun i => a i • id F d i
 
 variable {F K d e}
 
-def comp (B : Op K e G r) (A : Op F d K e) : Op F d G r :=
-  fun i => (B i).comp (A i)
+def comp (B : Op K e G r) (A : Op F d K e) : Op F d G r := fun i => (B i).comp (A i)
 
-def ofMatrix (C : Mat F d e) : Op F d F e :=
-  fun i => {
-    toFun := (C i).mulVec
-    map_zero' := Matrix.mulVec_zero _
-    map_add' := Matrix.mulVec_add _
-  }
+def ofMatrix (C : Mat F d e) : Op F d F e := fun i => {
+  toFun := (C i).mulVec
+  map_zero' := Matrix.mulVec_zero _
+  map_add' := Matrix.mulVec_add _
+}
 
 variable (A : Op F d K e)
 
 /-- Action bounded by `exp (n * (a + o(1)))`. -/
 def Bound (a : ℝ) :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ i in limFilter, ∀ x,
-    mag (A i x) ≤ Real.exp (n i * (a + ε)) * mag x
+  ∀ ε : ℝ,
+    0 < ε
+      → ∀ᶠ i in limFilter, ∀ x,
+        mag (A i x) ≤ Real.exp (n i * (a + ε)) * mag x
 
 /-- Read literals, then apply and reduce to target modulus. -/
-def eval (N N' : Modulus) : Value (label F d N) (label K e N') :=
-  fun i x => encode K e N' i (A i (read x))
+def eval (N N' : Modulus) : Value (label F d N) (label K e N') := fun i x =>
+  encode K e N' i (A i (read x))
 
 lemma eval_add (B : Op F d K e) (N N' : Modulus) :
     eval (A + B) N N' = eval A N N' + eval B N N' :=
@@ -99,15 +100,17 @@ lemma eval_encode {N N' : Modulus} {i : ℕ} (h : N'.val i ∣ N.val i) (x : Vec
 
 /-- Reduction as a group hom; junk value zero if target modulus does not divide source. -/
 def reduce (N N' : Modulus) (i : ℕ) : Cell F d N i →+ Cell K e N' i :=
-  if h : N'.val i ∣ N.val i then
-    { toFun := A.eval N N' i
-      map_zero' := by simpa only [map_zero] using A.eval_encode h 0
-      map_add' := by
-        rintro x y
-        obtain ⟨x, rfl⟩ := encode_surjective N x
-        obtain ⟨y, rfl⟩ := encode_surjective N y
-        rw [← map_add, eval_encode A h, eval_encode A h, eval_encode A h, map_add, map_add] }
-  else 0
+  if h : N'.val i ∣ N.val i then {
+    toFun := A.eval N N' i
+    map_zero' := by simpa only [map_zero] using A.eval_encode h 0
+    map_add' := by
+      rintro x y
+      obtain ⟨x, rfl⟩ := encode_surjective N x
+      obtain ⟨y, rfl⟩ := encode_surjective N y
+      rw [← map_add, eval_encode A h, eval_encode A h, eval_encode A h, map_add, map_add]
+  }
+  else
+    0
 
 lemma reduce_apply {N N' : Modulus} {i : ℕ} (h : N'.val i ∣ N.val i)
     (x : Cell F d N i) :
@@ -126,14 +129,15 @@ lemma reduce_scalar (a : ℕ → ℕ) (N : Modulus) (i : ℕ) (x : Cell F d N i)
 end Op
 
 /-- Digit map from tape. -/
-def digit (N : Modulus) (p : Nat.Primes) (b : ℝ) :=
-  (Op.id F d).eval N (radix p b)
+def digit (N : Modulus) (p : Nat.Primes) (b : ℝ) := (Op.id F d).eval N (radix p b)
 
 variable {F d e}
 
 /-- Entrywise archimedean bound. -/
 def Mat.Bound (C : Mat F d e) (a : ℝ) :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ i in limFilter, ∀ (σ : F →+* ℂ) j k,
-    ‖σ (C i j k)‖ ≤ Real.exp (n i * (a + ε))
+  ∀ ε : ℝ,
+    0 < ε
+      → ∀ᶠ i in limFilter, ∀ (σ : F →+* ℂ) j k,
+        ‖σ (C i j k)‖ ≤ Real.exp (n i * (a + ε))
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

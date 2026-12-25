@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Tone
@@ -7,7 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.DetCalculus
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
@@ -30,7 +31,13 @@ variable {C : Type} [Fintype C]
 theorem one_le {S : HMat C} (h : S ∈ region C) : 1 ≤ S := by
   change (P C).Legal (X S) at h
   have e : S = 1 + ((X S).pull (P C).mat).push (R C) := by
-    hmat [P_pull S, R_mul C, Radj_mul C]
+    have h1 := congrArg (fun M => M.push (R C)) (P_pull S)
+    have h2 : (S.pull (R C)).push (R C) = S := by
+      apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (R_mul C), R_mul C]
+    have h3 : (1 + (X S).pull (P C).mat).push (R C) = 1 + ((X S).pull (P C).mat).push (R C) := by
+      apply HMat.ext; simp only [qmat_simp, R_mul C]
+    rw [h2, h3] at h1
+    exact h1.symm
   exact le_trans (le_add_of_nonneg_right (HMat.push_nonneg
     (HMat.pull_nonneg h.pos.nonneg _) _)) e.ge
 
@@ -74,7 +81,8 @@ private theorem derivDrift (a : ℕ) (h : f t ∈ region Bool) {Y : Mat}
   by_cases ha : (a : ℝ) = 0
   · simp [ha]
   rw [drift]
-  hmat [inv_mul_cancel₀ ha]
+  apply HMat.ext
+  simp only [qmat_simp, inv_mul_cancel_left₀ ha]
 
 theorem derivFirstGoal (a : ℕ) (h : f t ∈ region Bool) (i j : Bool)
     (hf : HasDerivAt f (axis i) t) :

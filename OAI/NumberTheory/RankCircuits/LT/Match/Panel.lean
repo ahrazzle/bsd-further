@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Shot
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Gate
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
-  {S : Set Nat.Primes}
+variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E] {S : Set Nat.Primes}
 
 inductive Kind
   | ball
@@ -90,8 +90,7 @@ def panel (K : Type) [Field K] [NumberField K] (S : Set Nat.Primes) : Set (Parce
 
 variable {A B : Parcel K}
 
-def Quiet (S : Set Nat.Primes) (A : Parcel K) : Prop :=
-  ∀ ⦃X⦄, Gen S X → Commute A X
+def Quiet (S : Set Nat.Primes) (A : Parcel K) : Prop := ∀ ⦃X⦄, Gen S X → Commute A X
 
 namespace Quiet
 

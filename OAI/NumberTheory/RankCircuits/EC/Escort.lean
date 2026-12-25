@@ -31,7 +31,7 @@ private lemma lamp_lower {u : Z} (h : pr u ∈ J.main) (x : Grid J.d) (w : World
     rw [map_neg,pr_up,pr_up]
     exact (grid _).add_mem (grid_mono (J.d_dvd.trans J.main_dvd) x.prop)
       ((grid _).neg_mem J.b_full_grid))
-  mist +canonProp only [m,J.psi_guard_zero hx]
+  lcash only [m,w.v.pos (J.psi_guard_zero hx),w.loss_pos (exp_pos (E.height (pr u)))]
 
 lemma ratio_lamp_div {x y} (hx : pr x ∈ J.main) (hy : pr y ∈ J.main) :
     J.Ratio 1 (x-y) fun p ↦ J.lamp x p.val / J.lamp y p.val := by
@@ -87,14 +87,29 @@ theorem escort' (z) (hz : pr z ∈ E.level (16*J.d^3)) :
   refine ⟨Quote.stamp (n := 3+3) (by rw [map_mul]; exact qu.mul qu),
     Quote.stamp (n := 3+3) (by rwa [map_mul]),?_⟩
   intro v
-  let h := E.height (pr u)
-  let w := J.world v
-  have lt := J.lamp_lower tm x w
-  have ls := J.lamp_lower sm x w
+  have lt := J.lamp_lower tm x (J.world v)
+  have ls := J.lamp_lower sm x (J.world v)
   rw [ht] at lt
   rw [sh,hs,show x.val + (pr u + P - J.b) = x.val + (pr u - J.b) + P by abel] at lt ls
   rw [← J.world_v, ← J.world_v, map_mul J.incl,map_mul J.incl]
-  mist +canonProp only [lt,ls,J.lamp_lower hu x w, J.postage_coin (-(h+h)) v,
-    J.rho_grid w (grid_mono J.main_dvd pm) pn]
+  have lu := J.lamp_lower hu x (J.world v)
+  have far := J.rho_grid (J.world v) (grid_mono J.main_dvd pm) pn
+  have post := J.postage_coin (-(E.height (pr u) + E.height (pr u))) v
+  generalize J.world v = w at lt ls lu far post ⊢
+  generalize E.height (pr u) = h at lt ls lu post ⊢
+  generalize x.val + (pr u - J.b) = y at lt ls lu
+  have loss : w.loss (exp (-(h+h))) * w.loss (exp h) ^ 2 = 1 := by
+    rw [sq,← World.loss_mul,← World.loss_mul,← exp_add,← exp_add,neg_add_cancel,exp_zero,
+      World.loss_one]
+  have pos := w.loss_pos (exp_pos h)
+  -- `P` is far from zero, so `y` and `y + P` cannot both be close to zero.
+  have split : 1 ≤ J.coin w ^ 2 * max (E.rho w y) (E.rho w (y + P)) := by
+    lcash only [far,(E.rho_add_rules w y P).2.2]
+  rw [map_mul,map_mul]
+  rcases le_total (E.rho w (y + P)) (E.rho w y) with o|o
+  · rw [max_eq_left o] at split
+    exact le_max_of_le_left (by lcash only [split,lu,post,loss,pos])
+  · rw [max_eq_right o] at split
+    exact le_max_of_le_right (by lcash only [split,ls,lt,post,loss,pos])
 
 end OAI.NumberTheory.RankCircuits.EC.Job

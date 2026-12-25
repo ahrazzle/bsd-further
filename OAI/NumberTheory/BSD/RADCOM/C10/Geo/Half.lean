@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Word
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Geo
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cat
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Half-unit pins
@@ -61,7 +61,8 @@ theorem «repeat» (C : Type) [Fintype C] :
 
 private theorem mul : P.base.mat * (1 + (1/3 : ℝ) • (QMat.select f).sq).mat = 1 := by
   rw [base, h.mat]
-  hmat [QMat.select_mul_adj f.injective]
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (QMat.select_mul_adj f.injective)]
+  module
 
 theorem floor_eq : P.floor = 1 + (1/3 : ℝ) • (QMat.select f).sq :=
   HMat.ext (QMat.inv_eq_of_mul_eq_one h.mul)
@@ -104,7 +105,7 @@ theorem base_pos : P.base.PosDef := by
     apply HMat.ext
     apply QMat.inv_eq_of_mul_eq_one
     rw [h.floor_eq]
-    hmat [h.mul]
+    simpa [qmat_simp] using congrArg QMat.adj h.mul
   exact eq ▸ hf.inv
 
 theorem legal_iff (X : HMat I) : P.Legal X ↔ (X - P.floor).PosDef := by

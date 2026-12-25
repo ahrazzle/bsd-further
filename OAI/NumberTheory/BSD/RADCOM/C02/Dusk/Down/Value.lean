@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Heights
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.March
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Laws
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Saturate
 
 /-!
@@ -14,7 +17,6 @@ height increment. This proves insertion bounds; the quote is then exact
 by a saturation argument.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
@@ -25,9 +27,11 @@ open NumberField OAI.NumberTheory.HeckeWeil
 
 section Geometry
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E]
-  {p : Nat.Primes} (Ω : Set E)
+variable
+  {E : Type}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  {p : Nat.Primes}
+  (Ω : Set E)
 
 structure Sky where
   h : E → ℝ
@@ -47,14 +51,12 @@ def extend : Sky Ω where
   ih := a.ih.sup b.ih
   ij := a.ij.sup b.ij
 
-def dueAt (G q : ℝ) (u : E) :=
-  G * (b.h u - a.h u)⁺ + q * (b.j u - a.j u)⁺
+def dueAt (G q : ℝ) (u : E) := G * (b.h u - a.h u)⁺ + q * (b.j u - a.j u)⁺
 
 def due (G q : ℝ) := ∫ u in Ω, a.dueAt b G q u ∂Λ _
 
 lemma int (G q : ℝ) : IntegrableOn (a.dueAt b G q) Ω (Λ _) :=
   ((b.ih.sub a.ih).pos_part.const_mul _).add ((b.ij.sub a.ij).pos_part.const_mul _)
-
 
 lemma roll_due (c : Sky Ω) (G q : ℝ) :
     a.due (b.extend c) G q = a.due b G q + (a.extend b).due c G q := by
@@ -68,8 +70,7 @@ lemma roll_due (c : Sky Ω) (G q : ℝ) :
   rw [e,e (a.j u)]
   ring
 
-def rel (Ω : Set E) (l : E → ℝ) (x : E) :=
-  Ω.indicator fun u => l u - ⟪x,u⟫
+def rel (Ω : Set E) (l : E → ℝ) (x : E) := Ω.indicator fun u => l u - ⟪x,u⟫
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] in
 lemma rel_max (Ω : Set E) (l r : E → ℝ) (x : E) :
@@ -89,13 +90,11 @@ def spike (x : E) {f : E → ℝ} (i : Licit f) : Sky Ω where
   ih := sh.inner_int _
   ij := (sh.inner_int _).add (Integrable.integrableOn i)
 
-
 include sh
 
 lemma rel_ok {l : E → ℝ} (i : IntegrableOn l Ω (Λ _)) (x : E) :
     Licit (rel Ω l x) :=
   .of_int ((integrable_indicator_iff sh.meas).mpr (i.sub (sh.inner_int _)))
-
 
 lemma bill_eq (K : Type) [Field K] [NumberField K] (M q : ℕ)
     {x : E} (hx : ∀ u, ⟪x,u⟫ ≤ a.h u) (y : E) :
@@ -136,23 +135,23 @@ end Geometry
 
 open Sky
 
-variable {S : Scene} (F : Frame S) {p : Nat.Primes}
-  {K : Type} [Field K] [NumberField K]
-  (σ : K →+* Cp p) {M : ℕ} (q : ℕ)
+variable
+  {S : Scene} (F : Frame S)
+  {p : Nat.Primes} {K : Type} [Field K] [NumberField K]
+  (σ : K →+* Cp p)
+  {M : ℕ}
+  (q : ℕ)
   {Ω : Set F.M} (sh : Shell p Ω)
 
 section
 variable {α : Type} (z : α → 𝓞 K)
 
 structure Holds (l : Ledger S p α) (a : Sky Ω) : Prop where
-  ax (x : F.M) (k : ℕ) :
-    axes F p x z k (rel Ω a.h x) ≤ l + stamp S p (F.site x) z
-  br (x : F.M) :
-    branch F σ x z q (rel Ω a.j x) ≤ l + stamp S p (F.site x) z
+  ax (x : F.M) (k : ℕ) : axes F p x z k (rel Ω a.h x) ≤ l + stamp S p (F.site x) z
+  br (x : F.M) : branch F σ x z q (rel Ω a.j x) ≤ l + stamp S p (F.site x) z
   anchor : ∃ x : F.M, (∀ u, ⟪x,u⟫ ≤ a.h u) ∧ stamp S p (F.site x) z ≤ l
 
 variable [IsGalois ℚ K] [Finite α] [Nonempty α]
-  [DigitAPI] [BranchAPI]
 
 lemma holds_spike (y : F.M) {f} (i : Licit f) :
     Holds F σ q z (branch F σ y z q f) (spike sh y i) := by
@@ -197,10 +196,9 @@ lemma union (hl : Holds F σ q z l a) (hm : Holds F σ q z m b) :
     refine (add_le_add (hl.br x) (hm.br x)).trans ?_
     rw [add_add_add_comm,token_sq]
 
-variable [BoxCopyAPI] [Token l] (dvd : p.val ^ q ∣ M) (fit : Fits M z)
+variable [Token l] (dvd : p.val ^ q ∣ M) (fit : Fits M z)
 include dvd fit
 
-omit [DigitAPI] [BranchAPI] in
 lemma postStamp (hl : Holds F σ q z l a) (y : F.M) :
     Deal l (stamp S p (F.site y) z) (a.due (spike sh y .zero) (gamma p K M q) q) := by
   obtain ⟨x,e,t⟩ := hl.anchor
@@ -212,7 +210,6 @@ lemma postStamp (hl : Holds F σ q z l a) (y : F.M) :
   have cheap := add_le_token (hl.ax x k) (hl.br x)
   exact add_le_add_left (cheap.trans (add_le_token le_rfl t)) _
 
-omit [DigitAPI] in
 lemma addSpike (hl : Holds F σ q z l a) (y : F.M) {f} (i : Licit f) (w : Within Ω f) :
     Deal l (l + branch F σ y z q f)
       (a.due (spike sh y i) (gamma p K M q) q) := by
@@ -222,8 +219,7 @@ lemma addSpike (hl : Holds F σ q z l a) (y : F.M) {f} (i : Licit f) (w : Within
   exact Deal.after ((branchLaw F σ).pay y z q (rel_ok sh a.ij y) i)
     (le_add_of_nonneg_left (token_nn _))
 
-def skyOf {s : Span F.M} (hs : s.OK Ω) : Sky Ω :=
-  (spike sh s.x hs.1).extend (spike sh s.y hs.2.1)
+def skyOf {s : Span F.M} (hs : s.OK Ω) : Sky Ω := (spike sh s.x hs.1).extend (spike sh s.y hs.2.1)
 
 lemma addSky (hl : Holds F σ q z l a) {s : Span F.M} (hs : s.OK Ω) :
     Deal l (l + s.tag F σ q z)
@@ -236,17 +232,18 @@ lemma addSky (hl : Holds F σ q z l a) {s : Span F.M} (hs : s.OK Ω) :
 end Holds
 end
 
-variable [DigitAPI] [BranchAPI] [BoxCopyAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 include sh in
-lemma insertion (dvd : p.val ^ q ∣ M)
+/-- Insertion bill -/
+public theorem insertion (dvd : p.val ^ q ∣ M)
     {α : Type} [Finite α] [Nonempty α] {z : α → 𝓞 K} (fit : Fits M z)
     {a b : Span F.M} (ha : a.OK Ω) (hb : b.OK Ω) :
-    Deal (a.tag F σ q z) (a.tag F σ q z + b.tag F σ q z) (a.extra b p K M q Ω) :=
+    a.tag F σ q z + b.tag F σ q z ≤ a.tag F σ q z + cash (a.extra b p K M q Ω) :=
   ((holds_spike F σ q sh z a.x ha.1).union sh
     (holds_spike F σ q sh z a.y ha.2.1)).addSky sh dvd fit hb
 
-omit [DigitAPI] [BranchAPI] [BoxCopyAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 lemma launch {a : Span F.M} (ha : a.OK Ω) :
     (spike sh a.x .zero).due (Holds.skyOf sh ha) (gamma p K M q) q =
       a.quote p K M q Ω := by
@@ -269,11 +266,10 @@ lemma launch {a : Span F.M} (ha : a.OK Ω) :
         ((sh.inner_int _).const_mul _), integral_const_mul, sh.inner_zero,mul_zero,sub_zero]
       rfl
 
-
 variable [NeZero M]
 local notation "readBox" => (Tile.read : Tile.Box K M → _)
 
-omit [DigitAPI] [BranchAPI] [BoxCopyAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 lemma markBox (s : S.Site) : stamp S p s readBox = stamp S p s id :=
   stamp_congr _ _ _ fun _ _ => Tile.read_inj.eq_iff
 
@@ -285,7 +281,6 @@ lemma upper (d : Day S p) (dvd : p.val ^ q ∣ M) {a : Span F.M} (ha : a.OK Ω) 
   have g := cost_mono d ((le_add_of_nonneg_left (token_nn _)).trans h)
   rwa [cost_cash, cost_stamp_id, zero_add] at g
 
-omit [DigitAPI] [BranchAPI] [BoxCopyAPI] in
 lemma fee_dom (G q r h j : ℝ) (hr : 0 ≤ r) :
     |(G + q) * r - (G * (r - h)⁺ + q * (r - j)⁺)| ≤ |G| * |h| + |q| * |j| := by
   have s (t : ℝ) : |r - (r - t)⁺| ≤ |t| := by
@@ -336,10 +331,9 @@ lemma lower (d : Day S p) (dvd : p.val ^ q ∣ M) {a : Span F.M} (ha : a.OK Ω) 
     unfold G
     ring
 
-public theorem boxPriceService : BoxPriceAPI where
-  cost_tag F _ _ _ _ _ σ d _ q _ dvd _ sh _ ha :=
-    le_antisymm (upper F σ q sh d dvd ha) (lower F σ q sh d dvd ha)
-  tag_extra F _ _ _ _ _ σ _ q dvd _ _ _ _ fit _ sh _ _ ha hb :=
-    insertion F σ q sh dvd fit ha hb
+include sh in
+public theorem cost_tag (d : Day S p) (dvd : p.val ^ q ∣ M) {a : Span F.M} (ha : a.OK Ω) :
+    cost d (a.tag F σ q readBox) = a.quote p K M q Ω :=
+  le_antisymm (upper F σ q sh d dvd ha) (lower F σ q sh d dvd ha)
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Down

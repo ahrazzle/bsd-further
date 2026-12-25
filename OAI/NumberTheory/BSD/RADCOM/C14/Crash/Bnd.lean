@@ -1,50 +1,24 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Defs
 import OAI.NumberTheory.ShaFiniteness.Flags.Push
 import OAI.NumberTheory.ShaFiniteness.Tensor.BlockIndep
-import OAI.NumberTheory.ShaFiniteness.Edge.Tiny
+import all OAI.NumberTheory.ShaFiniteness.Edge.Tiny
 
 /-!
 # Push, add and interpolate thermal bounds
 
-We use the exponential-bound formalism of `OAI.NumberTheory.ShaFiniteness.Edge`;
-some proofs here are variants of its `Stars` and `Tiny`.
+We use the exponential moment bound from `OAI.NumberTheory.ShaFiniteness.Edge.Tiny`.
 -/
 
 noncomputable section
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory ProbabilityTheory Real Filter Topology
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory ProbabilityTheory
+  Real Filter Topology
 open scoped unitInterval
 
 namespace OAI.NumberTheory.ShaFiniteness.Edge.Bnd
-
-/- Gaussian bound for small weights. This part adapts
-`OAI.NumberTheory.ShaFiniteness.Edge.Tiny` to allow independent cost coefficient. -/
-private lemma tiny {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (h : 0 ∈ _root_.interior (integrableExpSet id μ)) (hz : ∫ x, x ∂μ = 0)
-    {c : ℝ} (hc : ∫ x, x^2 ∂μ < 2*c) :
-    ∀ᶠ t in 𝓝 (0:ℝ), Moment μ t (c * t^2) := by
-  let f := mgf id μ - fun t => c * t^2
-  have hd (n : ℕ) : iteratedDeriv n f 0 =
-      (∫ x, x^n ∂μ) - c * ((2:ℕ).descFactorial n * (0:ℝ)^(2-n)) := by
-    rw [iteratedDeriv_sub (analyticAt_mgf h).contDiffAt (by fun_prop),
-      iteratedDeriv_const_mul _ (by fun_prop), iteratedDeriv_pow, iteratedDeriv_mgf_zero h]
-    rfl
-  have hl : IsLocalMax f 0 := by
-    apply isLocalMax_of_deriv_deriv_neg
-    · rw [← iteratedDeriv_one (f := f), ← iteratedDeriv_succ, hd]
-      norm_num [Nat.descFactorial]
-      linarith
-    · rw [← iteratedDeriv_one, hd]
-      simp [hz]
-    · exact (analyticAt_mgf h).continuousAt.sub (by fun_prop)
-  filter_upwards [hl, mem_interior_iff_mem_nhds.mp h] with t ht hi
-  refine ⟨hi, le_trans ?_ (add_one_le_exp _)⟩
-  simp only [f, Pi.sub_apply, mgf_zero] at ht
-  change mgf id μ t ≤ _
-  linarith
-
 
 public section
 

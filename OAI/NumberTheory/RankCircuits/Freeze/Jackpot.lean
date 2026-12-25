@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.FineBooth.ChildOptimum
@@ -9,17 +10,13 @@ public import OAI.NumberTheory.RankCircuits.Freeze.LagBond
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
 
@@ -87,7 +84,7 @@ theorem Admit.horz (m : I.Admit i C) : C.row = I.row := by
 theorem Admit.fresh (m : I.Admit i C) : (I.page (i+1)).Fresh C.row := by
   rw [m.horz]; exact I.fresh m.next_le
 
-theorem Admit.limit [z.Weld] [z.RichHarp] (m : I.Admit i C) (good : a.Good)
+theorem Admit.limit [z.Weld] (m : I.Admit i C) (good : a.Good)
     (ld : z.Pursuit) (ph : z.harp.Physics z.seed) :
     Limit (I.points l i C) :=
   Course.bond ld ph m.2.2 (by trop only [clock_coast m.1]) l ((I.has m.next_le).1.ok good) m.fresh

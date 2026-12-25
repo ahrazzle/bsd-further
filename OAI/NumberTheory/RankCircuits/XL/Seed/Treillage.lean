@@ -8,7 +8,6 @@ import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 open UpperHalfPlane hiding I
 open OAI.NumberTheory.Transcendence.MixedTate.Modular ModularForm SlashAction
@@ -153,10 +152,9 @@ theorem realizes [Might] [Chebot] : w.Realized := by
       with p sums m d ur
     exact w.law s (w.common (w.split s) ur) m d sums
   have : NeZero w.lvl := ⟨w.lvl_pos.ne'⟩
-  have inv (γ : SL(2,ℤ)) (h : γ ∈ Gamma1 w.lvl) :
-      w.E.spray ∣[(1:ℤ)] γ = w.E.spray := by
+  have inv (γ : SL(2,ℤ)) (h : γ ∈ Gamma1 w.lvl) : w.E.spray ∣[(1:ℤ)] γ = w.E.spray := by
     have g := gamma1_le w.lvl_dvd h
     rw [Gamma1_mem] at g
-    rw [doff γ (by rw [Gamma0_mem]; rw [Gamma1_mem] at h; tauto),g.2.1,map_one,one_smul]
-  obtain ⟨f,e,a⟩ := w.E.send w.lvl inv
-  exact ⟨f,e.symm ▸ doff,a⟩
+    rw [doff γ (by rw [Gamma0_mem]; rw [Gamma1_mem] at h; tauto), g.2.1, map_one, one_smul]
+  obtain ⟨f, e, a⟩ := w.E.send w.lvl inv
+  exact ⟨f, e.symm ▸ doff, a⟩

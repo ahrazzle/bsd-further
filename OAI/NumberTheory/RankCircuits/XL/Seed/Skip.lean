@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Salvo
@@ -34,13 +35,13 @@ def fold : zone (K := K) (S := S) p T →+ s.Book T := QuotientAddGroup.mk' _
 lemma fold_sync : (zoned p T).Sync (s.flip T) (s.fold T) := (zoned p T).sync_quot _
 
 def shelf : s.old.Registry 1 →+ s.Book T :=
-  QuotientAddGroup.map _ _ (stack p T) (by rintro _ ⟨x,rfl⟩; exact ⟨x,rfl⟩)
+  QuotientAddGroup.map _ _ (stack p T) (by rintro _ ⟨x, rfl⟩; exact ⟨x, rfl⟩)
 
 lemma shelf_eq (x) :
     s.shelf T (s.old.record 1 x) = s.fold T (stack p T x) := rfl
 
 def leaf : s.Book T →+ Tagline K p T :=
-  QuotientAddGroup.lift _ (coat p T) (by rintro _ ⟨x,rfl⟩; exact coat_stack ..)
+  QuotientAddGroup.lift _ (coat p T) (by rintro _ ⟨x, rfl⟩; exact coat_stack ..)
 
 lemma fold_surj : Surjective (s.fold T) := QuotientAddGroup.mk'_surjective _
 
@@ -78,7 +79,7 @@ lemma shelf_short (dis : Disjoint T S) :
 
 def skip : s.Book T →+ s.new.Registry 1 :=
   QuotientAddGroup.lift _ ((s.new.record 1).comp (zone p T).subtype)
-    (by rintro _ ⟨x,rfl⟩; exact s.pay_p x)
+    (by rintro _ ⟨x, rfl⟩; exact s.pay_p x)
 
 lemma skip_eq (x) : s.skip T (s.fold T x) = s.new.record 1 x.val := rfl
 
@@ -106,8 +107,7 @@ abbrev twirl := (s.skip_sync T).ker
 abbrev fade := (s.skip_sync T).cok
 
 def Sign (x : Token K) (y : s.Circle T) :=
-  ∃ h : x ∈ s.new.U, ∃ t,
-    s.fold T t = y.val ∧ s.new.print 1 (⟨x,h⟩,0) = t.val
+  ∃ h : x ∈ s.new.U, ∃ t, s.fold T t = y.val ∧ s.new.print 1 (⟨x, h⟩, 0) = t.val
 
 lemma sign_make (x : Token K) (h : x ∈ s.new.U)
     (val : ∀ v : V K, v.p ∉ T → v.p ∉ S → (divAdd x v : k) = 0) :
@@ -168,8 +168,7 @@ lemma rub_zone {x : Cardboard K S} (hx : x ∈ zone p T) :
 lemma rub_bind (w) : s.rub T (s.new.bind 1 w) = 0 :=
   s.rub_zone T (x := (0,w)) (fun _ _ ↦ Int.cast_zero)
 
-def erase : Track K S →+ s.Void T :=
-  (s.rub T).comp (s.new.file 1)
+def erase : Track K S →+ s.Void T := (s.rub T).comp (s.new.file 1)
 
 lemma erase_sync : tracks.Sync (s.fade T) (s.erase T) := fun g J ↦ by
   rw [erase,AddMonoidHom.comp_apply,s.new.file_sync]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Flats
@@ -68,11 +69,12 @@ private theorem finish
   suffices ρ r p q ≤ D p q by cash [ρ_nonneg r p q]
   apply le_of_forall_pos_le_add
   intro e he
-  obtain ⟨k,hk,hke⟩ : ∃ k ≠ 0, 2 * exp (q.v-q.h) * k^2 < e^2 := by
-    have hc : Continuous (fun k => 2 * exp (q.v-q.h) * k^2) := by fun_prop
-    have hu : ∀ᶠ k in 𝓝[≠] (0:ℝ), 2 * exp (q.v-q.h) * k^2 < e^2 :=
-      hc.continuousWithinAt.eventually (gt_mem_nhds (by dsimp; cash))
-    exact (eventually_mem_nhdsWithin.and hu).exists
+  -- Choose the squared shear directly from the quadratic distance bound.
+  obtain ⟨t, ht, hsmall⟩ := exists_pos_mul_lt (sq_pos_of_pos he) (2 * exp (q.v - q.h))
+  let k := √t
+  have hk : k ≠ 0 := (sqrt_pos.mpr ht).ne'
+  have hke : 2 * exp (q.v - q.h) * k ^ 2 < e ^ 2 := by
+    rwa [show k ^ 2 = t from sq_sqrt ht.le]
   have hl : (ρ r p q)^2 ≤ D p (q.shear k)^2 := by
     rw [h _ _ (by simpa [shear,hp] using hk), sq_ρ s.hr, dsq_theta _ _ _ hp, dsq]
     exact add_le_add_left (SPD.coord_le_dsq_hv ..) _

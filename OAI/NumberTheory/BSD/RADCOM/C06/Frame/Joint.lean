@@ -9,16 +9,15 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 
 noncomputable section
 
-
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 open Sheet OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter Topology
-variable {T : Tower} {C : Sheet} {F G : Frame T C} {Ω : Set Pos}
-  {X : HMat ℕ → C.Cut} {u : HMat ℕ} {U V : C.Cut} {f : C.Arr}
+variable
+  {T : Tower} {C : Sheet}
+  {F G : Frame T C} {Ω : Set Pos} {X : HMat ℕ → C.Cut} {u : HMat ℕ} {U V : C.Cut} {f : C.Arr}
 
 variable {c : Set ℕ} {v w : HMat ℕ} {p q : Finset Pos} {n : ℕ} {t : ℝ}
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
-  [C.Length] [C.Complete] [Laws T C]
+variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
 
 open Label Set
 open scoped Classical
@@ -28,8 +27,10 @@ private def reading (F : Frame T C) (c : Set ℕ) (u : HMat ℕ) : Label (F.obj 
   if hf : F.Ready (cloud c) then
     if hu : Good (cloud c) u then
       .ofTail (fun s => ⟨_, (hf.ent_splitter hu s).on⟩)
-    else .const _ 0
-  else .const _ 0
+    else
+      .const _ 0
+  else
+    .const _ 0
 
 namespace Ready
 
@@ -355,5 +356,6 @@ private theorem build : JointTheory where
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
-public theorem OAI.NumberTheory.BSD.RADCOM.SF.jointTheory [OAI.NumberTheory.BSD.RADCOM.Pen.Laws] : OAI.NumberTheory.BSD.RADCOM.SF.JointTheory :=
+public theorem OAI.NumberTheory.BSD.RADCOM.SF.jointTheory [OAI.NumberTheory.BSD.RADCOM.Pen.Laws]
+    : OAI.NumberTheory.BSD.RADCOM.SF.JointTheory :=
   OAI.NumberTheory.BSD.RADCOM.SF.Frame.build

@@ -12,7 +12,6 @@ It specializes under grid maps as expected.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -26,10 +25,12 @@ variable {ι κ : Type}
 
 /-- Like `LR.induction_self`, for a family of LR. -/
 @[elab_as_elim]
-theorem LR.induction_familySelf {motive : (ι → LR A) → Prop}
-    (step : ∀ (R : ι → Type) [∀ i, CommRing (R i)] [∀ i, IsLocalRing (R i)]
-      (φ : ∀ i, A →+* R i), motive (fun i => (LR.self (R i)).restrict (φ i)))
-    (R : ι → LR A) : motive R := by
+theorem LR.induction_familySelf
+    {motive : (ι → LR A) → Prop}
+    (step : ∀ (R : ι → Type) [∀ i, CommRing (R i)] [∀ i, IsLocalRing (R i)] (φ : ∀ i, A →+* R i),
+      motive (fun i => (LR.self (R i)).restrict (φ i)))
+    (R : ι → LR A)
+    : motive R := by
   have h := step (fun i => R i) (fun i => algebraMap A (R i))
   simp_rw [LR.self_restrict_eq] at h
   exact h
@@ -37,8 +38,7 @@ theorem LR.induction_familySelf {motive : (ι → LR A) → Prop}
 namespace Grid
 
 /-- Canonical grid map into a test ring over the product. -/
-def up (R : ι → LR A) (S : LR (∀ i, R i)) :
-    Grid R (S.restrict (algebraMap A (∀ i, R i))) :=
+def up (R : ι → LR A) (S : LR (∀ i, R i)) : Grid R (S.restrict (algebraMap A (∀ i, R i))) :=
   ⟨algebraMap _ S, fun _ => rfl⟩
 
 /-- Grid map with induced structure on the target. -/
@@ -47,16 +47,18 @@ abbrev ofRingHom (R : ι → LR A) [IsLocalRing S] (f : (∀ i, R i) →+* S) :=
 
 /-- Reduce to target `self`, restricted along the underlying ring map. -/
 @[elab_as_elim]
-theorem induction_ringHom {R : ι → LR A} {motive : ∀ S, Grid R S → Prop}
-    (step : ∀ (S : Type) [CommRing S] [IsLocalRing S] (f : (∀ i, R i) →+* S),
-      motive _ (ofRingHom R f))
-    (S : LR A) (f : Grid R S) : motive S f := by
+theorem induction_ringHom
+    {R : ι → LR A} {motive : ∀ S, Grid R S → Prop}
+    (step
+      : ∀ (S : Type) [CommRing S] [IsLocalRing S] (f : (∀ i, R i) →+* S), motive _ (ofRingHom R f))
+    (S : LR A) (f : Grid R S)
+    : motive S f := by
   induction S using LR.induction_self with
   | step S φ =>
-    suffices aux : ∀ (g : (∀ i, R i) →+* S) (h : ∀ a, g (algebraMap A _ a) = φ a),
-        motive _ (show Grid R ((LR.self S).restrict φ) from ⟨g, h⟩) from
+    suffices aux
+        : ∀ (g : (∀ i, R i) →+* S) (h : ∀ a, g (algebraMap A _ a) = φ a),
+          motive _ (show Grid R ((LR.self S).restrict φ) from ⟨g, h⟩) from
       aux f.toRingHom f.commutes
-    clear f
     intro g h
     have e : φ = g.comp (algebraMap A _) := RingHom.ext fun a => (h a).symm
     subst φ
@@ -73,16 +75,14 @@ end Grid
 namespace FiberPt
 
 /-- Test at a local algebra. -/
-def test (q : FiberPt Y R) (S : LR R) : Y (S.restrict q.φ) :=
-  q.y.app (R := S) ()
+def test (q : FiberPt Y R) (S : LR R) : Y (S.restrict q.φ) := q.y.app (R := S) ()
 
 lemma map_test (q : FiberPt Y R) {S : ι → LR R} {T} (g : Grid S T) :
     Y.map (g.restrict q.φ) (fun i => q.test (S i)) = q.test T :=
   (q.y.natural g (fun _ => ())).symm
 
 /-- A single LR-point spread out. -/
-def of {R} (x : Y R) : FiberPt Y R :=
-  ⟨algebraMap A R, around x⟩
+def of {R} (x : Y R) : FiberPt Y R := ⟨algebraMap A R, around x⟩
 
 lemma of_value [IsLocalRing R] (q : FiberPt Y R) :
     of (q.test (LR.self R)) = q :=
@@ -110,8 +110,7 @@ section
 
 variable {R : ι → Type} [∀ i, CommRing (R i)] [∀ i, IsLocalRing (R i)]
 
-def pi (q : ∀ i, FiberPt Y (R i)) : FiberPt Y (∀ i, R i) :=
-  grid fun i => (q i).test (LR.self _)
+def pi (q : ∀ i, FiberPt Y (R i)) : FiberPt Y (∀ i, R i) := grid fun i => (q i).test (LR.self _)
 
 lemma pi_proj (q : FiberPt Y (∀ i, R i)) :
     pi (fun i => q.map (Pi.evalRingHom R i)) = q :=

@@ -54,9 +54,6 @@ def narrow (F : Pen T C) (P : C.Ob → Prop) [Wide P] : Pen T (C.narrow P) where
   map u v s := Narrow.arr P (F.map u v s)
   map_on u v s := Narrow.on P (F.map_on u v s)
 
-@[simp] theorem narrow_supp (F : Pen T C) : (F.narrow P).supp = F.supp := rfl
-@[simp] theorem narrow_dom (F : Pen T C) : (F.narrow P).dom = F.dom := rfl
-
 variable {P} {F : Pen T C} {u v : HMat ℕ}
 
 theorem All.widen_narrow_obj (h : F.All P) (hu : u ∈ F.dom) :

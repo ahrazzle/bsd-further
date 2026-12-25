@@ -10,13 +10,10 @@ public import OAI.NumberTheory.RankCircuits.Torque.Ballet.Seams
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth HX HX.Obj Square Igneous Freeze VF ScaleSeq Pas Prism Assembly Collision
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} (F : Cab z)
 
 namespace Collision.Stage
 
-omit [PlaceAPI] in
 abbrev actor {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (s : Stage V) : Ballet.Spin V :=
   ⟨s.y,s.run⟩
 

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR Function
@@ -85,6 +84,8 @@ lemma tray_ker_sum
 
 variable [s.PPLaw]
 
+/-- Exit to heads for an identity residual. The residual already implies that
+the effective widths are at least one. -/
 lemma unit_tray (B : Solo I K)
     {P : Pins I} {c : Ctx P} {X : HMat I}
     (w : c.Weighs X)
@@ -121,8 +122,7 @@ lemma prod_lengths {D : Type} [Fintype D] {n : ℕ} (hn : 0 < n)
       rw [Fintype.prod_prod_type]
       simp [Sweep.prod_length a hn (hp.trans_le (le_max_right 1 p))]
 
-variable [Sweep.Service]
-
+/-- Section rank for the individual expansion of a positive-definite matrix. -/
 lemma eventually_len_tray {D : Type} [Fintype D] {C : HMat D} (hC : C.PosDef)
     {ε : ℝ} (hε : 0 < ε) :
   ∀ᶠ (n : ℕ) in atTop, ∀ {I : Type} [Fintype I] (B : Solo I (D × Fin n))
@@ -137,6 +137,8 @@ lemma eventually_len_tray {D : Type} [Fintype D] {C : HMat D} (hC : C.PosDef)
   rw [Real.dist_eq] at hn
   exact mul_le_mul_of_nonneg_left hn.le (Cut.len_nonneg _)
 
+/-- Individual exit for a positive-definite collapsed residual when the common
+parameter bounds the diagonal entries. -/
 lemma eventually_ker_tray {D : Type} [Fintype D] {C : HMat D} (hC : C.PosDef)
     {p : ℝ} (hp : 0 < p) (hd : ∀ i, C.diagonal i ≤ p)
     {ε : ℝ} (hε : 0 < ε) :

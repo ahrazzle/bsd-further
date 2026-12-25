@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Frame
 public import OAI.NumberTheory.HeckeWeil.AR.Present
+import OAI.NumberTheory.HeckeWeil.AR.WBT
+import Mathlib.Algebra.Order.BigOperators.Expect
 
 @[expose] public section
 noncomputable section
@@ -8,6 +11,68 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.G
 
 open OAI.NumberTheory.HeckeWeil.AR
+
+open scoped BigOperators
+
+private lemma eq_shift_of_dist_sq {X : Type*} [Axial X] {x y : X} {s : ℝ}
+    (hd : dist y x ^ 2 = rate X * s ^ 2) (hl : len y = len x + rate X * s) :
+    y = shift x s := by
+  apply dist_eq_zero.mp
+  apply sq_eq_zero_iff.mp
+  rw [dist_sq_shift_right, hd, hl]
+  ring
+
+lemma map_shift_of_average {ι X Y : Type*} [Fintype ι] [Nonempty ι] [Axial X] [Axial Y]
+    (f : (ι → X) → Y) (hRate : rate X = rate Y)
+    (hZero : f (fun _ => 0) = 0) (hOne : f (fun _ => anchor 1) = anchor 1)
+    (hDist : ∀ a b, dist (f a) (f b) ^ 2 = (∑ i, dist (a i) (b i) ^ 2) / Fintype.card ι)
+    (x : ι → X) (s : ℝ) : f (fun i => shift (x i) s) = shift (f x) s := by
+  have havg (a b : ι → X) :
+      dist (f a) (f b) ^ 2 = 𝔼 i, dist (a i) (b i) ^ 2 := by
+    rw [hDist, Fintype.expect_eq_sum_div_card]
+  have hp (a b : ι → X) : pair (f a) (f b) = 𝔼 i, pair (a i) (b i) := by
+    simp only [pair, size, ← hZero, havg, ← Finset.expect_div,
+      Finset.expect_sub_distrib, Finset.expect_add_distrib]
+  have hlen (a : ι → X) : len (f a) = 𝔼 i, len (a i) := by
+    simpa [hOne] using hp a (fun _ => anchor 1)
+  apply eq_shift_of_dist_sq
+  · rw [havg]
+    simp [dist_sq_shift, hRate]
+  · rw [hlen, hlen]
+    simp [len_shift, hRate, Finset.expect_add_distrib]
+
+lemma map_shift_of_isometry {X Y : Type*} [Axial X] [Axial Y]
+    (f : X → Y) (hf : Isometry f) (hRate : rate X = rate Y)
+    (hZero : f 0 = 0) (hOne : f (anchor 1) = anchor 1) (x : X) (s : ℝ) :
+    f (shift x s) = shift (f x) s := by
+  simpa using map_shift_of_average (ι := Unit) (fun z => f (z ()))
+    hRate hZero hOne (fun a b => by simp [hf.dist_eq]) (fun _ => x) s
+
+/-- In a WBT lattice, the rectangle diagonal determines the join once the meet is preserved. -/
+lemma map_sup_of_map_inf_of_dist_sq {X Y : Type*} [Lattice X] [WBT Y]
+    (f : X → Y) (hInf : ∀ x y, f (x ⊓ y) = f x ⊓ f y)
+    (hDiag : ∀ x y, dist (f (x ⊓ y)) (f (x ⊔ y)) ^ 2 = dist (f x) (f y) ^ 2)
+    (x y : X) : f (x ⊔ y) = f x ⊔ f y := by
+  have hf : Monotone f := fun a b hab => inf_eq_left.mp (by rw [← hInf, inf_eq_left.mpr hab])
+  have h := dist_sq_chain (inf_le_sup : f x ⊓ f y ≤ f x ⊔ f y)
+    (sup_le (hf (le_sup_left : x ≤ x ⊔ y)) (hf (le_sup_right : y ≤ x ⊔ y)))
+  rw [dist_inf_sup, ← hInf, hDiag] at h
+  have he : dist (f x ⊔ f y) (f (x ⊔ y)) ^ 2 = 0 := le_antisymm (by linarith) (sq_nonneg _)
+  exact (dist_eq_zero.mp (sq_eq_zero_iff.mp he)).symm
+
+lemma map_sup_of_map_inf_of_isometry {X Y : Type*} [WBT X] [WBT Y]
+    (f : X → Y) (hInf : ∀ x y, f (x ⊓ y) = f x ⊓ f y) (hIso : Isometry f)
+    (x y : X) : f (x ⊔ y) = f x ⊔ f y :=
+  map_sup_of_map_inf_of_dist_sq f hInf (fun a b => by
+    rw [hIso.dist_eq, hIso.dist_eq, dist_inf_sup]) x y
+
+lemma map_sup_of_map_inf_of_average {ι X Y : Type*} [Fintype ι] [WBT X] [WBT Y]
+    (f : (ι → X) → Y) (hInf : ∀ x y, f (fun i => x i ⊓ y i) = f x ⊓ f y)
+    (hDist : ∀ x y, dist (f x) (f y) ^ 2 = (∑ i, dist (x i) (y i) ^ 2) / Fintype.card ι)
+    (x y : ι → X) : f (fun i => x i ⊔ y i) = f x ⊔ f y :=
+  map_sup_of_map_inf_of_dist_sq f hInf (fun a b => by
+    rw [hDist, hDist]
+    simp only [Pi.inf_apply, Pi.sup_apply, dist_inf_sup]) x y
 
 /-- A system of pointed metric spaces with separately isometric tensor.
 The unit space need not be trivial! -/
@@ -92,7 +157,9 @@ class Lat (W : Web F) extends LatData W where
   act_shift {A B : F} (g : A ⟶ᵍ B) (x : W A) (s) :
     g ▷ᵍ shift x s = shift (g ▷ᵍ x) s
   inf_ten {A B : F} (x y : W A) (z : W B) : (x ⊓ y) ⊗ᵍ z = x ⊗ᵍ z ⊓ y ⊗ᵍ z
-  sup_ten {A B : F} (x y : W A) (z : W B) : (x ⊔ y) ⊗ᵍ z = x ⊗ᵍ z ⊔ y ⊗ᵍ z
+  sup_ten {A B : F} (x y : W A) (z : W B) : (x ⊔ y) ⊗ᵍ z = x ⊗ᵍ z ⊔ y ⊗ᵍ z :=
+    map_sup_of_map_inf_of_isometry (fun t => t ⊗ᵍ z) (fun a b => inf_ten a b z)
+      (Isometry.of_dist_eq (fun a b => W.dist_ten_r a b z)) x y
   shift_ten {A B : F} (x : W A) (s) (y : W B) :
     shift x s ⊗ᵍ y = shift (x ⊗ᵍ y) s
 
@@ -175,10 +242,23 @@ theorem Lat.act_sup [Lat W] (g : A ⟶ᵍ B) (x y : W A) :
     g ▷ᵍ (x ⊔ y) = g ▷ᵍ x ⊔ g ▷ᵍ y :=
   map_sup (Web.ord g) x y
 
-variable {E : Frame} (W) (r : Recode E F)
+section
+variable [Lat W]
 
-instance [Curved W] : Curved (W.pull r) where
-  ambient A := Curved.ambient (W := W) (r A)
+lemma ten_shift (x : W A) (y : W B) (s : ℝ) :
+    x ⊗ᵍ shift y s = shift (x ⊗ᵍ y) s := by
+  apply (Isometry.of_dist_eq (W.dist_act (F.swap A B))).injective
+  simp [Lat.act_shift, Lat.shift_ten]
+
+@[simp] lemma act_anchor (g : A ⟶ᵍ B) (s : ℝ) :
+    g ▷ᵍ (anchor s : W A) = anchor s := by simp [anchor, Lat.act_shift]
+
+lemma zero_ten_anchor (s : ℝ) :
+    (0 : W A) ⊗ᵍ (anchor s : W B) = anchor s := by simp [anchor, ten_shift]
+
+end
+
+variable {E : Frame} (W) (r : Recode E F)
 
 instance [CompleteCat W] : CompleteCat (W.pull r) where
   comparison A := CompleteCat.comparison (W := W) (r A)
@@ -192,15 +272,9 @@ instance [Lat W] : Lat (W.pull r) where
   inf_ten := by
     intro A B x y z
     exact (congrArg (W.act _) (Lat.inf_ten (W := W) x y z)).trans (Lat.act_inf ..)
-  sup_ten := by
-    intro A B x y z
-    exact (congrArg (W.act _) (Lat.sup_ten (W := W) x y z)).trans (Lat.act_sup ..)
   shift_ten := by
     intro A B x y z
     exact (congrArg (W.act _) (Lat.shift_ten (W := W) x y z)).trans (Lat.act_shift ..)
-
-instance [Lat W] [Conic W] : Conic (W.pull r) where
-  cone A := ConeKit.of (W (r A))
 
 instance [Lat W] [AllTight W] : AllTight (W.pull r) where
   tight x := AllTight.tight (W := W) x

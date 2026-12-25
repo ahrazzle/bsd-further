@@ -78,7 +78,6 @@ lemma cost (hd : d.EFin) {A T H : F L}
       (1+t) * ((d.charge A 1).s - size A ^ 2 / 2) :=
   (compare_iff hd).mp q a b g ht ht'
 
-
 lemma visible_bound (hd : d.EFin) {A T : F L}
     (a : d.FinReg A) (b : SimpleOn vis T) (g : h.FinReg T) :
     h.fd T - dist T A ^ 2 / 2 ≤ (d.charge A 1).s - size A ^ 2 / 2 := by
@@ -144,9 +143,9 @@ end Compare
 
 section Limit
 
-variable {ι : Type*} {M : ι → Type*} [∀ i, RankLat (M i)]
-    {D K : ∀ i, Deg (M i) ℝ} {V : ∀ i, Set (M i)} {C : ι → ℝ}
-    {l : Filter ι} [l.NeBot]
+variable
+  {ι : Type*} {M : ι → Type*} [∀ i, RankLat (M i)]
+  {D K : ∀ i, Deg (M i) ℝ} {V : ∀ i, Set (M i)} {C : ι → ℝ} {l : Filter ι} [l.NeBot]
 
 lemma compare_limit
     (R : (∀ i, F (M i)) → F L → Prop)

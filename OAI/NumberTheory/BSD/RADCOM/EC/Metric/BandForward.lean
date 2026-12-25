@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Theta
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
@@ -18,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.Lattes
 variable {E : Curve} {r : RP} {v : Abs r} {M : ℝ} {h : ℕ} {P : E.Point KB}
 
 /-- Level h grid. -/
-abbrev net (E : Curve) (h : ℕ) := E.grid (2^(h+2))
+abbrev net (E : Curve) (h : ℕ) := E.grid (2 ^ (h + 2))
 
 /-- Allowance M works at level h. -/
 structure Ready (E : Curve) (v : Abs r) (M : ℝ) (h : ℕ) : Prop where
@@ -103,7 +104,7 @@ variable (t : Ready E v M h)
 
 /-- Weighted homogeneous estimate, cost at most M^k. -/
 def Bound (_ : Ready E v M h) (P : E.Point KB) (d : ℕ) (x : KB) (k : ℕ) : Prop :=
-  E.greenV v P ^ d * v.abs x ≤ M^k
+  E.greenV v P ^ d * v.abs x ≤ M ^ k
 
 section
 variable {x y : KB} {a b d l : ℕ}

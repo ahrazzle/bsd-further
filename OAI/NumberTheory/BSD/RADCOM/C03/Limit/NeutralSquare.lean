@@ -80,10 +80,6 @@ def ofNeutral (l : L.neutral.UPLink) : L.BLink where
 
 variable {L}
 
-@[simp] theorem src_ofNeutral : (L.ofNeutral l).src = fun i => (l.src i).widen := rfl
-@[simp] theorem tgt_ofNeutral : (L.ofNeutral l).tgt = l.tgt.widen := rfl
-@[simp] theorem g_ofNeutral : (L.ofNeutral l).g = L.nSquare.send l := rfl
-
 theorem ofNeutral_arr {f g} : l.Arr m f g ↔
     (L.ofNeutral l).Arr (L.ofNeutral m) (fun i => (f i).widen) g.widen := by
   refine ⟨fun h => ⟨h.host.mono (fun i hi => (W i).NIncl.arr_on hi),

@@ -10,7 +10,7 @@ Diagonal actions in bundled form.
 
 * `s.diagHom t f`: bundled diagonal.
 * `s.diagEnd`, `s.diagAlg K`: ring and algebra homs from endomorphisms of parts to total.
-* `X.endCols ι`, `X.endColsAlg ι K`: diagonal action on columns.
+* `X.endCols ι`: diagonal action on columns.
 -/
 
 @[expose] public section
@@ -109,8 +109,6 @@ def endCols (X : C.Ob) (ι : Type*) [Finite ι] : X.End →+* (X.cols ι).End wh
   map_one' := Hom.cols_one ι
   map_add' := Hom.cols_add ι
   map_mul' := Hom.cols_mul ι
-
-variable (X)
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Mono
 
@@ -11,8 +12,6 @@ namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
-open scoped Classical
 
 variable {K R D X : Type} [Field K] [Finite R] [Finite D] [Finite X]
 
@@ -23,13 +22,11 @@ variable {C : Tariff K} {r : ℝ} {s : Finset Plane} {g h : Gen K R} {c d : ℝ}
 namespace Ctx
 
 /-- Context matrix reducing test of product to test of right factor. -/
-def tensorIn (g : Gen K R) (A : Matrix X (R × D) K) :
-    Matrix (X × Option g.X) D K :=
+def tensorIn (g : Gen K R) (A : Matrix X (R × D) K) : Matrix (X × Option g.X) D K :=
   Matrix.of fun i j => i.2.elim 0 fun x => ∑ᶠ k, A i.1 (k, j) * g.T k x
 
 /-- Context bypass tensor. -/
-def tensorElse (g : Gen K R) (B : X → K) (i : X × Option g.X) :=
-  if i.2 = none then B i.1 else 0
+def tensorElse (g : Gen K R) (B : X → K) (i : X × Option g.X) := if i.2 = none then B i.1 else 0
 
 lemma test_prod (P : Price Site C) (r : ℝ) (s : Finset Plane)
     (V : View Site X) u A B (g : Gen K R) (j : Gen K D) c :
@@ -87,50 +84,6 @@ lemma k_prod (p : Gets C r s c g h) {j k : Gen K D} (q : Gets C r s d j k) :
   (p.k_prodL q.outIn).k_trans (k_prodR p.inIn q)
 
 end Gets
-
-variable {I : Type} [Fintype I] {B : I → Type}
-
-namespace Ctx
-
-/-- Many-factor product. -/
-def kpi (g : ∀ i, Gen K (B i)) : Gen K (∀ i, B i) where
-  X := ∀ i, (g i).X
-  view := View.pi fun i => (g i).view
-  sep := fun _ _ h => funext fun i => (g i).sep fun a => h a i
-  s x := ∑ i, (g i).s (x i)
-  hs := View.Score.pi fun i => (g i).hs
-  T := Matrix.of fun y x => ∏ i, (g i).T (y i) (x i)
-
-lemma kpi_in {g : ∀ i, Gen K (B i)} (hg : ∀ i, (g i).In s) : (kpi g).In s := by
-  rintro a ⟨x, y, h⟩; obtain ⟨i, h⟩ := not_forall.mp h
-  exact hg i ⟨_, _, h⟩
-
-lemma kpi_split (g : ∀ i, Gen K (B i)) (i) :
-    Iso (kpi g)
-      (((g i).prod (kpi fun j : {j // j ≠ i} => g j)).rows (Equiv.piSplitAt i B))
-      (Equiv.piSplitAt i (fun j => (g j).X)) where
-  s _ := Fintype.sum_eq_add_sum_subtype_ne _ i
-  tensor _ _ := Fintype.prod_eq_mul_prod_subtype_ne _ i
-  rel _ _ _ := by
-    refine ⟨fun r => ⟨r i, fun j => r j⟩, fun r j => ?_⟩
-    by_cases e : j = i
-    · subst j; exact r.1
-    · exact r.2 ⟨j, e⟩
-
-end Ctx
-
-lemma Gets.k_pi {I : Type} [Fintype I] {B : I → Type} [∀ i, Finite (B i)]
-    {g h : ∀ i, Gen K (B i)} {c : I → ℝ}
-    (p : ∀ i, Gets C r s (c i) (g i) (h i)) :
-    Gets C r s (∑ i, c i) (kpi g) (kpi h) := by
-  rcases isEmpty_or_nonempty I with hem | ⟨⟨i⟩⟩
-  · rw [show h = g by ext i; exact isEmptyElim i, Fintype.sum_empty]
-    exact Gets.k_refl (kpi_in fun i => isEmptyElim i)
-  rw [Fintype.sum_eq_add_sum_subtype_ne c i]
-  exact (((p i).k_prod (Gets.k_pi (fun j : {j // j ≠ i} => p j))).k_rows _).k_recog
-    _ _ (kpi_split g i) (kpi_split h i)
-termination_by Fintype.card I
-decreasing_by exact Fintype.card_subtype_lt (x := i) (· rfl)
 
 end Gen
 

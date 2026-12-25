@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Cell
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Transfer
@@ -25,22 +26,19 @@ def concrete : Cell (fun I => Submodule ℚ (I → V)) where
 variable {V}
 
 /-- Repeat a subspace on all copies. -/
-def boxed (I : Slots) (M : Submodule ℚ V) : Submodule ℚ (I → V) :=
-  Submodule.pi Set.univ fun _ => M
+def boxed (I : Slots) (M : Submodule ℚ V) : Submodule ℚ (I → V) := Submodule.pi Set.univ fun _ => M
 
 @[simp]
-theorem mem_boxed {I : Slots} {M : Submodule ℚ V} {x : I → V} :
-    x ∈ boxed I M ↔ ∀ i, x i ∈ M := by simp [boxed, Submodule.mem_pi]
+theorem mem_boxed {I : Slots} {M : Submodule ℚ V} {x : I → V} : x ∈ boxed I M ↔ ∀ i, x i ∈ M := by
+  simp [boxed, Submodule.mem_pi]
 
 end
 
 variable {V}
-variable {M N : Submodule ℚ V}
-  {W : Type*} [AddCommGroup W] [Module ℚ W]
+variable {M N : Submodule ℚ V} {W : Type*} [AddCommGroup W] [Module ℚ W]
 
-private theorem preimage_sup (f : V →ₗ[ℚ] W) (hf : Function.Surjective f)
-    (x y : Submodule ℚ W) :
-    (x ⊔ y).comap f = x.comap f ⊔ y.comap f := by
+private theorem preimage_sup (f : V →ₗ[ℚ] W) (hf : Function.Surjective f) (x y : Submodule ℚ W)
+    : (x ⊔ y).comap f = x.comap f ⊔ y.comap f := by
   ext v
   simp only [Submodule.mem_comap, Submodule.mem_sup]
   constructor
@@ -56,9 +54,8 @@ private def cols (I : Slots) (f : V →ₗ[ℚ] W) : (I → V) →ₗ[ℚ] (I �
   map_add' _ _ := funext fun _ => map_add ..
   map_smul' _ _ := funext fun _ => map_smul ..
 
-private theorem cols_expand (I J : Slots) (f : V →ₗ[ℚ] W)
-    (g : (I → ℚ) →ₗ[ℚ] J → ℚ) (x : I → V) :
-    cols J f (expand V g x) = expand W g (cols I f x) :=
+private theorem cols_expand (I J : Slots) (f : V →ₗ[ℚ] W) (g : (I → ℚ) →ₗ[ℚ] J → ℚ) (x : I → V)
+    : cols J f (expand V g x) = expand W g (cols I f x) :=
   funext fun j => map_expand f g x j
 
 variable (q : N →ₗ[ℚ] W)
@@ -66,13 +63,13 @@ variable (q : N →ₗ[ℚ] W)
 private def window (I : Slots) (x : Submodule ℚ (I → W)) : Submodule ℚ (I → V) :=
   (x.comap (cols I q)).map (cols I N.subtype)
 
-private theorem mem_window (I : Slots) (x : Submodule ℚ (I → W)) (v : I → V) :
-    v ∈ window q I x ↔ ∃ y, cols I q y ∈ x ∧ cols I N.subtype y = v := by
+private theorem mem_window (I : Slots) (x : Submodule ℚ (I → W)) (v : I → V)
+    : v ∈ window q I x ↔ ∃ y, cols I q y ∈ x ∧ cols I N.subtype y = v := by
   rw [window, Submodule.mem_map]
   simp only [Submodule.mem_comap]
 
-private theorem window_stack (K I : Slots) (x : K → Submodule ℚ (I → W)) :
-    striped _ (fun k => window q I (x k)) = window q (K.prod I) (striped _ x) := by
+private theorem window_stack (K I : Slots) (x : K → Submodule ℚ (I → W))
+    : striped _ (fun k => window q I (x k)) = window q (K.prod I) (striped _ x) := by
   ext v
   rw [mem_window]
   simp only [mem_striped, mem_window]
@@ -83,12 +80,11 @@ private theorem window_stack (K I : Slots) (x : K → Submodule ℚ (I → W)) :
     funext p
     exact congrFun (hv p.1) p.2
   · rintro ⟨y, hy, rfl⟩ k
-    exact ⟨fun i => y (k,i), hy k, rfl⟩
+    exact ⟨fun i => y (k, i), hy k, rfl⟩
 
-private theorem window_map (I J : Slots) (g : (I → ℚ) ≃ₗ[ℚ] J → ℚ)
-    (x : Submodule ℚ (I → W)) :
-    (window q I x).map (expand V g.toLinearMap) =
-      window q J (x.map (expand W g.toLinearMap)) := by
+private theorem window_map (I J : Slots) (g : (I → ℚ) ≃ₗ[ℚ] J → ℚ) (x : Submodule ℚ (I → W))
+    : (window q I x).map (expand V g.toLinearMap)
+      = window q J (x.map (expand W g.toLinearMap)) := by
   ext v
   simp only [Submodule.mem_map, mem_window]
   constructor
@@ -101,11 +97,10 @@ private theorem window_map (I J : Slots) (g : (I → ℚ) ≃ₗ[ℚ] J → ℚ)
     subst z
     exact ⟨_, ⟨_, hz, rfl⟩, (cols_expand ..).symm⟩
 
-private theorem concrete_via [Small.{1} W] (mn : M ≤ N)
-    (hq : Function.Surjective q) (ker : ∀ v, q v = 0 ↔ (v : V) ∈ M) :
-    (concrete V).Win (boxed · M) (boxed · N) := by
-  have test (I : Slots) (y : I → N) :
-      cols I q y = 0 ↔ cols I N.subtype y ∈ boxed I M := by
+private theorem concrete_via
+    [Small.{1} W] (mn : M ≤ N) (hq : Function.Surjective q) (ker : ∀ v, q v = 0 ↔ (v : V) ∈ M)
+    : (concrete V).Win (boxed · M) (boxed · N) := by
+  have test (I : Slots) (y : I → N) : cols I q y = 0 ↔ cols I N.subtype y ∈ boxed I M := by
     rw [funext_iff, mem_boxed]
     exact forall_congr' fun i => ker (y i)
   refine Cover.win (W := W) {
@@ -167,8 +162,8 @@ private theorem concrete_via [Small.{1} W] (mn : M ≤ N)
     exact window_map ..
 
 /-- Literal subspace windows have the weak window property. -/
-public theorem concrete_win [Small.{1} V] (mn : M ≤ N) :
-    (concrete V).Win (boxed · M) (boxed · N) := by
+public theorem concrete_win [Small.{1} V] (mn : M ≤ N)
+    : (concrete V).Win (boxed · M) (boxed · N) := by
   let K := M.comap N.subtype
   have : Small.{1} (N ⧸ K) := small_of_surjective K.mkQ_surjective
   exact concrete_via _ mn K.mkQ_surjective fun _ => Submodule.Quotient.mk_eq_zero K

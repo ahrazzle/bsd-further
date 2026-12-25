@@ -15,13 +15,13 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Compare
 
 /-- Surrogate cone depth threshold, relative to low width. -/
-def τ : ℝ := 1 / 10^100
+def τ : ℝ := 1 / 10 ^ 100
 
 /-- Depth fraction on vertical packets in grids. -/
-def δ : ℝ := τ^2 / 10
+def δ : ℝ := τ ^ 2 / 10
 
 /-- Depth fraction in surrogate. -/
-def σ : ℝ := τ - τ^2
+def σ : ℝ := τ - τ ^ 2
 
 /-- Depth fraction per placement in a pack of twenty. -/
 def pack : ℝ := (1 - σ) / 20
@@ -36,6 +36,6 @@ lemma pack_small : pack < 1 / 20 := by norm_num [pack, σ, τ]
 lemma pack_eq : 20 * pack + σ = 1 := by norm_num [pack, σ, τ]
 
 /-- Error tolerance after surrogate replacement. -/
-def tol : ℝ := 1 / 10^90
+def tol : ℝ := 1 / 10 ^ 90
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

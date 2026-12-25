@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.ReturnTickets
 
@@ -5,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Blues.ReturnTickets
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 open NSA HX Growth ScaleSeq
-open scoped Performance
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 namespace Run
 variable (z : Run)
@@ -43,5 +42,5 @@ lemma colored_jazz (sec : SectionPage (z.plates p)) :
 end
 
 theorem blues : z.Guard := by
-  rintro ⟨stars,_,p,sec⟩ sale
-  exact ⟨z.jazz p,z.colored_jazz sale p sec⟩
+  rintro ⟨stars, _, p, sec⟩ sale
+  exact ⟨z.jazz p, z.colored_jazz sale p sec⟩

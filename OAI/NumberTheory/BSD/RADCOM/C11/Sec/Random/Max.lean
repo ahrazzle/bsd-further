@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Clamp
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Trial
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 /-! Calls of charged trial scores decrease to actual calls. -/
 
@@ -52,9 +54,8 @@ private lemma hypocompact (d : ℕ → Deg C.Cut ℝ) {U} (hd : ∀ n, (d n).Ful
 
 namespace Trial
 
-variable [C.Linear KB] {V : C.Ob}
-  {I Λ : Type} [Fintype I] (g : Grid V I Λ)
-  {A : Atlas I Λ} {x : I → ℤ}
+variable
+  [C.Linear KB] {V : C.Ob} {I Λ : Type} [Fintype I] (g : Grid V I Λ) {A : Atlas I Λ} {x : I → ℤ}
 
 def degree (T : Trial A x) : Deg C.Cut ℝ where
   Reg Y := Y ≤ V.full
@@ -91,10 +92,10 @@ lemma score_lower (T : Trial A x) (t) {Y} (hy : (d).Reg Y) :
 
 variable {g}
 
-lemma Seq.eventually_call [Clamp] (ha : ∀ j, 0 ≤ a j)
+lemma Seq.eventually_call (ha : ∀ j, 0 ≤ a j)
     {T} (h : Seq g A x T) (t) {b} (hb : (d).H t < b) :
     ∀ᶠ n in atTop, (d₀ (T n)).H t < b := by
-  have hd n := Clamp.addCuts ((T n).degree_full g) F ha
+  have hd n := Deg.FullOn.addCuts ((T n).degree_full g) F ha
   have anti {n m} (hnm : n ≤ m) (Y) :
       (d₀ (T m)).score t Y ≤ (d₀ (T n)).score t Y :=
     sub_le_sub (add_le_add (h.anti hnm Y) le_rfl) le_rfl
@@ -109,7 +110,7 @@ lemma Seq.eventually_call [Clamp] (ha : ∀ j, 0 ≤ a j)
     h.lower.mpr fun n ↦ sub_le_iff_le_add.mpr (le_sub_iff_add_le.mp (hY n).2)
   exact hb.not_ge (le_trans
     (le_sub_iff_add_le.mpr (sub_le_iff_le_add.mp l.le))
-    ((Clamp.addCuts (g.delta_fullOn A x) F ha).score_le_H t (l.reg hy)))
+    ((Deg.FullOn.addCuts (g.delta_fullOn A x) F ha).score_le_H t (l.reg hy)))
 
 end Trial
 end OAI.NumberTheory.BSD.RADCOM.C11.Grid

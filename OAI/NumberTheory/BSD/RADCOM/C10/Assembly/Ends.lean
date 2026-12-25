@@ -13,7 +13,8 @@ independent axes; not associative for dependent factors.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
-@[ext] structure Ends (L : Type*) where
+@[ext]
+structure Ends (L : Type*) where
   lo : L
   hi : L
 
@@ -24,10 +25,10 @@ variable {L M N : Type*}
 
 def map (e : Ends L) (f : L → M) : Ends M := ⟨f e.lo, f e.hi⟩
 
-@[simp] theorem map_lo (e : Ends L) (f : L → M) : (e.map f).lo = f e.lo := rfl
-@[simp] theorem map_hi (e : Ends L) (f : L → M) : (e.map f).hi = f e.hi := rfl
-
-@[simp] theorem map_id (e : Ends L) : e.map id = e := rfl
+@[simp]
+theorem map_lo (e : Ends L) (f : L → M) : (e.map f).lo = f e.lo := rfl
+@[simp]
+theorem map_hi (e : Ends L) (f : L → M) : (e.map f).hi = f e.hi := rfl
 
 structure Valid [LE L] (e : Ends L) (a : L) : Prop where
   le : e.lo ≤ e.hi
@@ -39,14 +40,17 @@ def box [Max N] (e : Ends L) (f : Ends M) (g : L → M → N) : Ends N :=
 
 instance [Max L] [Mul L] : Mul (Ends L) := ⟨fun e f => e.box f (· * ·)⟩
 
-@[simp] theorem box_lo [Max N] (e : Ends L) (f : Ends M) (g : L → M → N) :
-    (e.box f g).lo = g e.lo f.hi ⊔ g e.hi f.lo := rfl
-@[simp] theorem box_hi [Max N] (e : Ends L) (f : Ends M) (g : L → M → N) :
-    (e.box f g).hi = g e.hi f.hi := rfl
-@[simp] theorem mul_lo [Max L] [Mul L] (e f : Ends L) :
-    (e * f).lo = e.lo * f.hi ⊔ e.hi * f.lo := rfl
-@[simp] theorem mul_hi [Max L] [Mul L] (e f : Ends L) :
-    (e * f).hi = e.hi * f.hi := rfl
+@[simp]
+theorem box_lo [Max N] (e : Ends L) (f : Ends M) (g : L → M → N)
+    : (e.box f g).lo = g e.lo f.hi ⊔ g e.hi f.lo :=
+  rfl
+@[simp]
+theorem box_hi [Max N] (e : Ends L) (f : Ends M) (g : L → M → N) : (e.box f g).hi = g e.hi f.hi :=
+  rfl
+@[simp]
+theorem mul_lo [Max L] [Mul L] (e f : Ends L) : (e * f).lo = e.lo * f.hi ⊔ e.hi * f.lo := rfl
+@[simp]
+theorem mul_hi [Max L] [Mul L] (e f : Ends L) : (e * f).hi = e.hi * f.hi := rfl
 
 variable [Lattice L] [OrderBot L]
 
@@ -54,11 +58,12 @@ def collect (a : L) (s : Finset (Ends L)) : Ends L :=
   let H := (insert a (s.image hi)).inf' (Finset.insert_nonempty ..) id
   ⟨s.sup fun i => H ⊓ i.lo, H⟩
 
-theorem collect_lo (a : L) (s : Finset (Ends L)) :
-    (collect a s).lo = s.sup fun i => (collect a s).hi ⊓ i.lo := rfl
+theorem collect_lo (a : L) (s : Finset (Ends L))
+    : (collect a s).lo = s.sup fun i => (collect a s).hi ⊓ i.lo :=
+  rfl
 
-theorem le_collect_hi {a b : L} {s : Finset (Ends L)} :
-    b ≤ (collect a s).hi ↔ b ≤ a ∧ ∀ e ∈ s, b ≤ e.hi := by
+theorem le_collect_hi {a b : L} {s : Finset (Ends L)}
+    : b ≤ (collect a s).hi ↔ b ≤ a ∧ ∀ e ∈ s, b ≤ e.hi := by
   simp [collect, Finset.le_inf'_iff]
 
 theorem collect_valid (a : L) (s : Finset (Ends L)) : (collect a s).Valid a where

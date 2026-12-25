@@ -13,8 +13,7 @@ open OAI.NumberTheory.RankCircuits.Momentum
 open scoped ENNReal RealInnerProductSpace
 
 /-- Axial marginal of Λ. -/
-def dR : Measure ℝ :=
-  volume.withDensity (fun r => ENNReal.ofReal ((r^2)⁻¹))
+def dR : Measure ℝ := volume.withDensity (fun r => ENNReal.ofReal ((r ^ 2)⁻¹))
 
 instance : NullSingletonClass dR := by unfold dR; infer_instance
 
@@ -47,12 +46,10 @@ lemma dR_Ico_lt_top {a b : ℝ} (ha : 0 < a) : dR (Ico a b) < ∞ :=
   (measure_mono Ico_subset_Icc_self).trans_lt (dR_Icc_lt_top ha)
 
 /-- Spread of angular ratios. -/
-def speed (y : ℝ) : ℝ := (Real.sqrt (1 + y^2) ^ 3)⁻¹
+def speed (y : ℝ) : ℝ := (Real.sqrt (1 + y ^ 2) ^ 3)⁻¹
 
-def slope : Measure ℝ :=
-  volume.withDensity (fun y => ENNReal.ofReal (speed y / 2))
+def slope : Measure ℝ := volume.withDensity (fun y => ENNReal.ofReal (speed y / 2))
 
-instance : NullSingletonClass slope := by unfold slope; infer_instance
 instance : SFinite slope := by unfold slope; infer_instance
 
 lemma speed_pos (y : ℝ) : 0 < speed y := by unfold speed; positivity
@@ -64,8 +61,7 @@ lemma speed_le (y : ℝ) : speed y ≤ 1 :=
   unfold speed
   fun_prop (disch := intro; positivity)
 
-def ang (ι : Tilt) (q : Base) : ℝ × ℝ :=
-  (⟪r ι, q⟫, ⟪z ι, q⟫ / |⟪r ι, q⟫|)
+def ang (ι : Tilt) (q : Base) : ℝ × ℝ := (⟪r ι, q⟫, ⟪z ι, q⟫ / |⟪r ι, q⟫|)
 
 lemma Ap.wedge_iff (A : Ap) (ι : Tilt) (q : Base) :
     q ∈ A.wedge ι ↔ 0 < (ang ι q).1 ∧ (ang ι q).2 ∈ Ioo A.left A.right := by
@@ -78,7 +74,7 @@ lemma Ap.wedge_iff (A : Ap) (ι : Tilt) (q : Base) :
 class Density : Prop where
   mp (ι : Tilt) : MeasurePreserving (ang ι) (Λ Base) (dR.prod slope)
   slope_prob : IsProbabilityMeasure slope
-  slope_Ioo {a b : ℝ} (h : a ≤ b) : slope.real (Ioo a b) ≤ (b-a)/2
+  slope_Ioo {a b : ℝ} (h : a ≤ b) : slope.real (Ioo a b) ≤ (b - a) / 2
 
 attribute [instance] Density.slope_prob
 

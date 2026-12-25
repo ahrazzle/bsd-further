@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.PetalFan
@@ -18,8 +19,7 @@ variable (D : Deck W E) (Ps : GoodSet) (v : I → QRow ℕ) (a : I → ℝ) (k :
 
 /-- Grid term at pitch depths, using outer ribs. -/
 def plot (β w : ℝ) : Term I (grid E k) → W.G.Cut :=
-  Term.evalK ⊥ (D.slot B w).full
-    (fun i g => D.rib Ps (v i) g β (B.h + β * pitch k (a i)) B w)
+  Term.evalK ⊥ (D.slot B w).full (fun i g => D.rib Ps (v i) g β (B.h + β * pitch k (a i)) B w)
 
 /-- Budget slope. -/
 def grade (β : ℝ) (t : Term I (grid E k)) : ℝ :=
@@ -27,21 +27,19 @@ def grade (β : ℝ) (t : Term I (grid E k)) : ℝ :=
 
 /-- True-packet slot kernel at critical width. -/
 def garden : Term I (grid E k) → W.G.Cut :=
-  Term.evalK ⊥ (D.slot B B.mass).full
-    (fun i g => D.petal Ps (v i) g (pitch k (a i)) B B.mass)
+  Term.evalK ⊥ (D.slot B B.mass).full (fun i g => D.petal Ps (v i) g (pitch k (a i)) B B.mass)
 end
 
 /-- Array input. RF specified separately in case of empty array. -/
-structure Nursery (D : Deck W E) (Ps : GoodSet) (C : ℝ) (v : I → QRow ℕ) (a : I → ℝ) :
-    Prop where
+structure Nursery (D : Deck W E) (Ps : GoodSet) (C : ℝ) (v : I → QRow ℕ) (a : I → ℝ) : Prop where
   rf : D.fam.IsRF Ps
   ord (i : I) : D.Ordinary Ps C (v i) (a i)
   budget : D.Grid C v a
 
 namespace Nursery
 
-variable {D : Deck W E} {Ps : GoodSet} {v : I → QRow ℕ} {a : I → ℝ} {C : ℝ}
-  {k : ℕ} {B : Box} {β : ℝ}
+variable
+  {D : Deck W E} {Ps : GoodSet} {v : I → QRow ℕ} {a : I → ℝ} {C : ℝ} {k : ℕ} {B : Box} {β : ℝ}
 
 private lemma label (g : grid E k) : g.val ∈ E.labels :=
   E.dyadic_labels (E.grid_le_dyadic k g.2)
@@ -213,27 +211,32 @@ lemma harvest (hk : 0 < k) (hh : 0 < B.h) :
     fun t => (cap t).2,
     fun t => (h.rf.qdeg_S_nonneg epi (cap t).1).trans (cap t).2⟩
 
-/-- Bound the cost of a Boolean event, provided the event determines
-a kernel (the same evaluation for all term representatives). -/
-theorem event (hk : 0 < k) (cells : Set (I → grid E k)) {x : W.G.Cut}
-    (same : ∀ t : T, t.event = cells → D.garden Ps v a k B t = x) :
-    W.qdeg (D.fam.S B B.mass) x ≤
-      D.rank B * (boxRate C k B B.mass + 2 * ∑ i, margin C k B (a i)) := by
+/--
+Bound the cost of a Boolean event, provided the event determines
+a kernel (the same evaluation for all term representatives).
+-/
+theorem event
+    (hk : 0 < k)
+    (cells : Set (I → grid E k))
+    {x : W.G.Cut} (same : ∀ t : T, t.event = cells → D.garden Ps v a k B t = x)
+    : W.qdeg (D.fam.S B B.mass) x
+      ≤ D.rank B * (boxRate C k B B.mass + 2 * ∑ i, margin C k B (a i)) := by
   rcases B.h_nonneg.eq_or_lt with hz | hh
   · have zero : D.rank B = 0 := by simp [rank, Box.mass, ← hz]
     obtain ⟨t, ht⟩ := Term.exists_event cells
     have le : x ≤ (D.slot B B.mass).full := by
       rw [← same t ht]
       exact (t.evalK_mem bot_le (fun _ _ => ⟨bot_le, petal_le⟩)).2
-    have eq := OAI.NumberTheory.HeckeWeil.AR.eq_of_len le (((h.rf.rank_S ..).trans zero).le.trans
-      (x.len_nonneg))
+    have eq :=
+      OAI.NumberTheory.HeckeWeil.AR.eq_of_len le
+        (((h.rf.rank_S ..).trans zero).le.trans (x.len_nonneg))
     rw [zero, zero_mul, eq]
     exact (W.qdeg_full _).le
   obtain ⟨b, law, top, mar, cap, low⟩ := h.harvest hk hh
   apply (law.grid low (fun t eq => same t eq ▸ cap t)).trans
   rw [mul_add, mul_left_comm _ 2, Finset.mul_sum _ _ (D.rank B)]
-  exact add_le_add top (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => mar i)
-    (by norm_num))
+  exact add_le_add top
+    (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => mar i) (by norm_num))
 
 end Nursery
 end OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck

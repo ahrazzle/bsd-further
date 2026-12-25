@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Matrix
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
@@ -15,7 +16,8 @@ data below. See further files in this directory for classes of laws.
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
-open Tape OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil OAI.NumberTheory.HeckeWeil.AR First
+open Tape OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil OAI.NumberTheory.HeckeWeil.AR
+  First
 
 /-- Place weights for the entropy system. -/
 abbrev First.tapeWeight (F : NF) : FinPlace F → ℝ := fun _ => (absDeg F)⁻¹
@@ -37,11 +39,11 @@ structure First where
   /-- Packet. -/
   slot (d : Dim M) (w : ℝ) (B : Box) (g : Gal(K/ℚ)) : (arith d w).L
   /-- Local restriction on a packet at a place and duration. -/
-  beta (d : Dim M) (w : ℝ) (B : Box) (g : Gal(K/ℚ))
-      (v : FinPlace big) (t : ℝ) : Win ((arith d w).Y v) t
+  beta (d : Dim M) (w : ℝ) (B : Box) (g : Gal(K/ℚ)) (v : FinPlace big) (t : ℝ)
+    : Win ((arith d w).Y v) t
   /-- Local action on digit coordinates for p. -/
-  radial {d e : Dim M} (A : IMat d e) (w : ℝ) (v : FinPlace big) (t : ℝ) :
-    Pull (Win ((arith d w).Y v) t) (Win ((arith e w).Y v) t)
+  radial {d e : Dim M} (A : IMat d e) (w : ℝ) (v : FinPlace big) (t : ℝ)
+    : Pull (Win ((arith d w).Y v) t) (Win ((arith e w).Y v) t)
 
 attribute [instance] First.galois
 
@@ -76,8 +78,7 @@ def cyl (S : Row d) : T.L d w :=
     (T.mat A W w).map (T.slot e W B g)
 
 /-- Represent a portrait, varying good row spaces by age. -/
-def paint (S : ℝ → Row d) : T.L d w :=
-  ⨆ u ∈ Set.Ioc 0 B.h, T.cyl w (B.band.box u) g (S u)
+def paint (S : ℝ → Row d) : T.L d w := ⨆ u ∈ Set.Ioc 0 B.h, T.cyl w (B.band.box u) g (S u)
 
 end First
 end OAI.NumberTheory.BSD.RADCOM

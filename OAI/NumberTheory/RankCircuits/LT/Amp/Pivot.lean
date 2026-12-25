@@ -21,8 +21,8 @@ lemma clear_iff (g : GL2 R) (x y : R) :
 instance fieldPivot (F : Type*) [Field F] : Pivot F where
   clear g := by
     by_cases h : g.d = 0
-    · exact ⟨1,-1, by rw [clear_iff, h]; ring⟩
-    exact ⟨0,-g.c/g.d, by rw [clear_iff, mul_zero, zero_add, mul_div_cancel₀ _ h]; ring⟩
+    · exact ⟨1, -1, by rw [clear_iff, h]; ring⟩
+    exact ⟨0, -g.c / g.d, by rw [clear_iff, mul_zero, zero_add, mul_div_cancel₀ _ h]; ring⟩
 
 lemma triangular {g : GL2 R} (h : g.c = 0) :
     ∃ t u z, g = scalar z * upper t * diagA u := by

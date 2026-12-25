@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.LinearMapCompletion
@@ -18,8 +19,9 @@ variable {S : Scene} {L : Type} [NormedField L]
 universe u
 
 /-- Action model without completeness or separatedness. -/
-structure Room (S : Scene) (L : Type) (A : Type u) [NormedField L]
-    [SeminormedCommRing A] [NormedAlgebra L A] where
+structure Room
+    (S : Scene)
+    (L : Type) (A : Type u) [NormedField L] [SeminormedCommRing A] [NormedAlgebra L A] where
   act : Action S L A
   contraction (F : Frame S) {U : Set F.M} (h : IsCell U) (a : A) : ‖act.e F U a‖ ≤ ‖a‖
   unit : ‖(1 : A)‖ ≤ 1
@@ -30,13 +32,16 @@ namespace Room
 
 open UniformSpace Completion
 
-variable {A : Type u} [SeminormedCommRing A] [NormedAlgebra L A]
-  (P : Room S L A) {F : Frame S} {U : Set F.M}
+variable
+  {A : Type u} [SeminormedCommRing A] [NormedAlgebra L A]
+  (P : Room S L A)
+  {F : Frame S} {U : Set F.M}
 
 def cut (F : Frame S) (U : Set F.M) : Completion A →L[L] Completion A :=
   if h : IsCell U then
     ((P.act.e F U).mkContinuous 1 (fun a => by rw [one_mul]; exact P.contraction F h a)).completion
-  else 0
+  else
+    0
 
 lemma cut_coe (h : IsCell U) (a : A) :
     P.cut F U a = ↑(P.act.e F U a) := by
@@ -108,11 +113,12 @@ lemma norm_cut (h : IsCell U) (a : Completion A) : ‖P.cut F U a‖ ≤ ‖a‖
 
 def model : Model S L where
   A := Completion A
-  ultra := ⟨by
-    intro a b c
-    rw [dist_eq_norm,dist_eq_norm,dist_eq_norm]
-    simpa using P.ultra_complete (a-b) (b-c)⟩
-  unit := by rw [← coe_one,norm_coe]; exact P.unit
+  ultra :=
+    ⟨by
+      intro a b c
+      rw [dist_eq_norm, dist_eq_norm, dist_eq_norm]
+      simpa using P.ultra_complete (a - b) (b - c)⟩
+  unit := by rw [← coe_one, norm_coe]; exact P.unit
   power := P.power_complete
   act := P.action
   contraction _ _ h a := P.norm_cut h a
@@ -120,25 +126,25 @@ def model : Model S L where
 variable {α : Type} (x : (α → L) →ₐ[L] A)
 
 def eval : Word S L α → A
-| .leaf f => x f
-| .add v w => eval v + eval w
-| .mul v w => eval v * eval w
-| .cut F U _ w => P.act.e F U (eval w)
+  | .leaf f => x f
+  | .add v w => eval v + eval w
+  | .mul v w => eval v * eval w
+  | .cut F U _ w => P.act.e F U (eval w)
 
-theorem realizes
-    (hx : ∀ f c, 0 ≤ c → (∀ i, ‖f i‖ ≤ c) → ‖x f‖ ≤ c) :
-    Realizable.{u} (fun w => ‖P.eval x w‖) := by
-  let i : A →ₐ[L] Completion A :=
-    { coeRingHom with commutes' := fun r => (algebraMap_def _ _ r).symm }
-  let y : P.model.Symbol α :=
-    ⟨i.comp x, fun f c hc hf => (norm_coe (x f)).le.trans (hx f c hc hf)⟩
-  have h (w : Word S L α) : y.eval w = ((P.eval x w): Completion A) := by
+theorem realizes (hx : ∀ f c, 0 ≤ c → (∀ i, ‖f i‖ ≤ c) → ‖x f‖ ≤ c)
+    : Realizable.{u} (fun w => ‖P.eval x w‖) := by
+  let i : A →ₐ[L] Completion A := {
+    coeRingHom with
+    commutes' := fun r => (algebraMap_def _ _ r).symm
+  }
+  let y : P.model.Symbol α := ⟨i.comp x, fun f c hc hf => (norm_coe (x f)).le.trans (hx f c hc hf)⟩
+  have h (w : Word S L α) : y.eval w = ((P.eval x w) : Completion A) := by
     induction w with
     | leaf => rfl
-    | add _ _ hv hw => rw [Model.Symbol.eval,hv,hw,eval,coe_add]; rfl
-    | mul _ _ hv hw => rw [Model.Symbol.eval,hv,hw,eval,coe_mul]; rfl
-    | cut _ _ hU _ hw => rw [Model.Symbol.eval,hw,eval]; exact P.cut_coe hU _
-  exact ⟨_,y,fun w => by rw [h]; exact norm_coe _⟩
+    | add _ _ hv hw => rw [Model.Symbol.eval, hv, hw, eval, coe_add]; rfl
+    | mul _ _ hv hw => rw [Model.Symbol.eval, hv, hw, eval, coe_mul]; rfl
+    | cut _ _ hU _ hw => rw [Model.Symbol.eval, hw, eval]; exact P.cut_coe hU _
+  exact ⟨_, y, fun w => by rw [h]; exact norm_coe _⟩
 
 end Room
 end OAI.NumberTheory.RankCircuits.Virtual

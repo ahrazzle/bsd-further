@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Metronome
@@ -51,8 +52,7 @@ lemma globalize (H : Subgroup (Ade E)ˣ) (hc : IsClosed (H : Set (Ade E)ˣ))
     · exact hy p v
   · rw [map_one]; exact H.one_mem
 
-variable {S : Set Nat.Primes} {P : ∀ p : Nat.Primes, Spot E (some p) → Prop}
-    {t : Flight F E}
+variable {S : Set Nat.Primes} {P : ∀ p : Nat.Primes, Spot E (some p) → Prop} {t : Flight F E}
 
 lemma bridge_aux (aux : t.Aux S P)
     (H : Subgroup (Ade E)ˣ) (hc : IsClosed (H : Set (Ade E)ˣ))

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Horizontal
-import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Match
+public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Match
 public import OAI.NumberTheory.BSD.RADCOM.C15.Court
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 
@@ -14,9 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Compare
 open Sheet Coh Mix LitMult Filter
 
 section
-variable {T : Tower} {W : Coh} [W.Zonal] {a : ℕ}
-  {M : Mix T W a} [M.Action] [M.Alignment]
-  [BackAPI] [Arithmetic]
+variable
+  {T : Tower} {W : Coh} [W.Zonal]
+  {a : ℕ} {M : Mix T W a} [M.Action] [M.Alignment] [BackAPI] [Arithmetic]
   (s : Session M) (c : ℚ) (d : Coord)
   {x y z : Post a} {n : ℚ}
 
@@ -29,7 +29,7 @@ private lemma column_dies (hn : 0 < n) (x : Post a) (g : T.E.dyadic)
   have h := Post.OK.room d he (by linarith : 3 * _ < n)
   have ok := x.ok_ray c hn
   refine s.dies_bar (ok.allows_ell he h _) ?_
-  refine le_trans (M.dualPacket_mono _ _ _ _ ?_) (M.bpacket_le_test ok he h)
+  refine le_trans (M.dualPacket_mono _ _ _ _ ?_) (Alignment.bpacket_le_test (M := M) ok he h)
   push_cast
   exact mul_le_mul_of_nonneg_right ht (by positivity)
 
@@ -118,20 +118,30 @@ private lemma lit_test (xy : x.Apart y) (zx : z.Apart x) (zy : z.Apart y)
       (xl.le.trans (s.ker_le ..)) (.cons xl (.single xh))
   exact (le_inf (hit false) (hit true)).trans (twins.erase good gab).le
 
-private lemma horizontal : Horizontal M := by
-  intro c x y z xy zx zy n hn ρ pos le
-  filter_upwards [T.E.eventually_good, pairing T.E] with q good h
-  obtain ⟨R,hR,high,low⟩ := h
+omit [BackAPI] [Arithmetic] [BackLocal] in
+/-- The same prime and pairing work for every admissible choice of
+posts, scale, and width. The exceptional set only uses the curve. -/
+public theorem commonPairing (E : Curve) :
+    ∀ᶠ q in cofinite, E.Good q ∧ ∃ R : Pairing E.dyadic q,
+      R.Correct ∧ R.Match q.val ∧ (Pairing.plain q R.labels).Match 1 :=
+  E.eventually_good.and (pairing E)
+
+public theorem horizontalAt {q : Nat.Primes} (good : T.E.Good q)
+    {R : Pairing T.E.dyadic q} (high : R.Match q.val)
+    (low : (Pairing.plain q R.labels).Match 1)
+    (c : ℚ) {x y z : Post a} (xy : x.Apart y) (zx : z.Apart x) (zy : z.Apart y)
+    {n : ℚ} (hn : 1 ≤ n) {ρ : ℝ} (pos : 0 < ρ) (le : ρ ≤ 0.0001) :
+    ∀ d, LitTest M c x y z n q (ρ * logPrime q) R d := by
   let s : Session M := ⟨q, _, good, mul_pos pos (logPrime_pos _),
     mul_le_mul_of_nonneg_right le (logPrime_pos _).le⟩
-  exact ⟨R,hR,fun d => lit_test s c d xy zx zy hn high low⟩
+  exact fun d => lit_test s c d xy zx zy hn high low
+
+public theorem horizontal : Horizontal M := by
+  intro c x y z xy zx zy n hn ρ pos le
+  filter_upwards [commonPairing T.E] with q h
+  obtain ⟨good, R, hR, high, low⟩ := h
+  exact ⟨R, hR, horizontalAt good high low c xy zx zy hn pos le⟩
 
 end
-
-public theorem provideHorizontal [BackAPI] [BackLocal] [AlignAPI] [Arithmetic] :
-    HorizontalThm where
-  horizontal := by
-    intro _ _ _ _ _ _ _ _ _ _ _ M _ _ _ _ _
-    exact horizontal
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

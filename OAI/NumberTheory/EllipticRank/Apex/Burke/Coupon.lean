@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Flag
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -14,8 +14,8 @@ structure Fuel (A : Type) [CommRing A] where
   zero a : ok a 0
   one : ok 0 1
   neg {a x} : ok a x → ok a (-x)
-  add {a x y} : ok a x → ok a y → ok a (x+y)
-  mul {a b x y} : ok a x → ok b y → ok (a+b) (x*y)
+  add {a x y} : ok a x → ok a y → ok a (x + y)
+  mul {a b x y} : ok a x → ok b y → ok (a + b) (x * y)
 
 namespace Fuel
 
@@ -57,10 +57,10 @@ variable {K : Type} [CommRing K]
 def linear (s : σ → ℝ) : (σ →₀ ℕ) →+ ℝ where
   toFun a := ∑ i, s i * a i
   map_zero' := by simp
-  map_add' := by intros; simp [mul_add,Finset.sum_add_distrib]
+  map_add' := by intros; simp [mul_add, Finset.sum_add_distrib]
 
 theorem linear_one (s : σ → ℝ) (i : σ) : linear s (Finsupp.single i 1) = s i := by
-  simp [linear,Finsupp.single_apply]
+  simp [linear, Finsupp.single_apply]
 
 open MvPolynomial
 
@@ -125,38 +125,36 @@ lemma path_out (k' : F.I) (ne : k ≠ k') (s : (F.c k').Slot) :
   rw [Finsupp.add_apply,xw,yw]
   split <;> simp [Fleet.x,Fleet.y,ne]
 
-theorem marks :
-    r.marks = ∑ i, if r.Mark i then 1 else 0 := by
+theorem marks : r.marks = ∑ i, if r.Mark i then 1 else 0 := by
   unfold Route.marks
-  have sub :
-      (∑ i : r.Node, ∑ j, if r.x i j then 1 else 0) =
-        ∑ i, ∑ j, if r.x i j then 1 else 0 := by
+  have sub
+      : (∑ i : r.Node, ∑ j, if r.x i j then 1 else 0) = ∑ i, ∑ j, if r.x i j then 1 else 0 := by
     refine (Finset.sum_subtype (Finset.univ.filter fun i => ∃ j, r.y i j)
       (fun _ => by simp)
       (fun i => ∑ j, if r.x i j then 1 else 0)).symm.trans ?_
     exact Finset.sum_subset (Finset.filter_subset _ _) (fun i hi hn =>
-      Finset.sum_eq_zero fun _ _ => ite_eq_right fun hx =>
-        hn (Finset.mem_filter.mpr ⟨hi,r.link hx⟩))
-  rw [←sub]
+      Finset.sum_eq_zero fun _ _ =>
+        ite_eq_right fun hx => hn (Finset.mem_filter.mpr ⟨hi, r.link hx⟩))
+  rw [← sub]
   refine Finset.sum_congr rfl fun i _ => ?_
   split
   · rename_i h
     simp [lane_eq h]
   · rename_i h
-    exact Finset.sum_eq_zero fun j _ => ite_eq_right fun e => h ⟨j,e⟩
+    exact Finset.sum_eq_zero fun j _ => ite_eq_right fun e => h ⟨j, e⟩
 
 /-- Score route determinant: linear plus bonus e per mark. -/
-theorem coupon (f : Fuel (MvPolynomial F.Slot K)) (s : ℝ) (e : F.I → ℝ)
-    (var : ∀ i, f.ok s (X i))
-    (out : ∀ j, f.ok (2*s+e j.1) (F.quad K j)) :
-    f.ok (linear (fun _ => s) (path k r) + e k * r.marks) (mat k r K).det := by
-  rw [path,tracks,map_sum,marks,Nat.cast_sum,Finset.mul_sum,←Finset.sum_add_distrib]
+theorem coupon
+    (f : Fuel (MvPolynomial F.Slot K)) (s : ℝ) (e : F.I → ℝ)
+    (var : ∀ i, f.ok s (X i)) (out : ∀ j, f.ok (2 * s + e j.1) (F.quad K j))
+    : f.ok (linear (fun _ => s) (path k r) + e k * r.marks) (mat k r K).det := by
+  rw [path, tracks, map_sum, marks, Nat.cast_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   apply f.det
   intro j i
-  simp only [mat,Matrix.of_apply,map_add,yw,linear_one,xw]
+  simp only [mat, Matrix.of_apply, map_add, yw, linear_one, xw]
   by_cases h : r.Mark i
-  · rw [dite_eq_left h,ite_eq_left h,dite_eq_left h,linear_one,Nat.cast_one,mul_one,←two_mul]
-    exact out ⟨k,_⟩
+  · rw [dite_eq_left h, ite_eq_left h, dite_eq_left h, linear_one, Nat.cast_one, mul_one, ← two_mul]
+    exact out ⟨k, _⟩
   · simpa [h] using var (F.y k (r.row j) i)
 
 end Flag

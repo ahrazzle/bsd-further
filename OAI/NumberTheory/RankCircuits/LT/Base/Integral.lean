@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import OAI.NumberTheory.RankCircuits.LT.Base.Degree
@@ -12,14 +13,16 @@ open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 variable {p : Nat.Primes}
 
-private def closedUnitBall (X : Type) [NormedCommRing X] [NormOneClass X] [IsUltrametricDist X] :
-    Subring X where
+private def closedUnitBall (X : Type) [NormedCommRing X] [NormOneClass X] [IsUltrametricDist X]
+    : Subring X where
   carrier := {x | ‖x‖ ≤ 1}
   zero_mem' := by simp
   one_mem' := by simp
   neg_mem' := by intro; simp
   add_mem' hx hy := (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hx hy)
-  mul_mem' hx hy := (norm_mul_le _ _).trans (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (norm_nonneg _) hy)
+  mul_mem' hx hy :=
+    (norm_mul_le _ _).trans
+      (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (norm_nonneg _) hy)
 
 def Spot.int (v : Spot K r) : Subring v.F :=
   match r, v with

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
@@ -85,29 +86,27 @@ theorem surfPath (P : GaugeOp W (Fin 2))
     exact Arr.im_comp_le_im ..
   · exact fun hb => P.im_gaugedArr_mul (P.frame_spec _) (P.frame_spec _) hf hs (hm hb)
 
-public theorem secService : SecService where
-  sec P := {
-    mono_secArr := by
-      classical
-      intro L q h hq a w S hS
-      exact P.mono_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
-        (PathFacts.pathRows_left h hq a w hS)
-    sec_full := by
-      classical
-      intro L q h hq a w S hS
-      exact (P.epi_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
-        (PathFacts.pathRows_right h hq a w hS)).im
-    mul_sec := mulSec P
-    col_sec := colSec P
-  }
-  surf P := {
-    mono_surfSecArr := by
-      classical
-      intro L B h hp S S₁ S₂ h₁ h₂ hS
-      exact P.mono_gaugedArr (P.frame_spec _)
-        (Bundle.mem_lines_right.mpr (fun x => PathFacts.surfRow_mem h hp x))
-        (PathFacts.surfRows_left h hp h₁ h₂ hS)
-    surf_path := surfPath P
-  }
+public theorem secLaw (P : GaugeOp W I) : P.SecLaw where
+  mono_secArr := by
+    classical
+    intro L q h hq a w S hS
+    exact P.mono_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
+      (PathFacts.pathRows_left h hq a w hS)
+  sec_full := by
+    classical
+    intro L q h hq a w S hS
+    exact (P.epi_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
+      (PathFacts.pathRows_right h hq a w hS)).im
+  mul_sec := mulSec P
+  col_sec := colSec P
+
+public theorem surfLaw (P : GaugeOp W (Fin 2)) : P.SurfLaw where
+  mono_surfSecArr := by
+    classical
+    intro L B h hp S S₁ S₂ h₁ h₂ hS
+    exact P.mono_gaugedArr (P.frame_spec _)
+      (Bundle.mem_lines_right.mpr (fun x => PathFacts.surfRow_mem h hp x))
+      (PathFacts.surfRows_left h hp h₁ h₂ hS)
+  surf_path := surfPath P
 
 end OAI.NumberTheory.BSD.RADCOM.C11.GaugeOp

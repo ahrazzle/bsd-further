@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Test
@@ -11,7 +12,6 @@ Compatibility of direct sums.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -27,10 +27,11 @@ namespace LinFam
 
 def pi (M : ι → LinFam Y) : LinFam Y where
   obj q := ∀ i, M i q
-  map q f :=
-    { toFun := fun x i => (M i).map q f (x i)
-      map_add' := fun _ _ => funext fun _ => map_add _ _ _
-      map_smul' := fun _ _ => funext fun _ => map_smulₛₗ _ _ _ }
+  map q f := {
+    toFun := fun x i => (M i).map q f (x i)
+    map_add' := fun _ _ => funext fun _ => map_add _ _ _
+    map_smul' := fun _ _ => funext fun _ => map_smulₛₗ _ _ _
+  }
   map_id q x := funext fun i => (M i).map_id q (x i)
   map_comp q f g x := funext fun i => (M i).map_comp q f g (x i)
 
@@ -53,15 +54,16 @@ def piIso (u : ∀ i, Iso (M i) (N i)) : Iso (pi M) (pi N) where
   app q := LinearEquiv.piCongrRight fun i => (u i).app q
   natural q f x := funext fun i => (u i).natural q f (x i)
 
-def curryIso {n : ι → Type} (M : (Σ i, n i) → LinFam Y) :
-    Iso (pi M) (pi (fun i => pi (fun j => M ⟨i,j⟩))) where
-  app _ :=
-    { toFun := fun x i j => x ⟨i,j⟩
-      invFun := fun x i => x i.1 i.2
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+def curryIso {n : ι → Type} (M : (Σ i, n i) → LinFam Y)
+    : Iso (pi M) (pi (fun i => pi (fun j => M ⟨i, j⟩))) where
+  app _ := {
+    toFun := fun x i j => x ⟨i, j⟩
+    invFun := fun x i => x i.1 i.2
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl
+    map_add' := fun _ _ => rfl
+    map_smul' := fun _ _ => rfl
+  }
   natural _ _ _ := rfl
 
 end LinFam
@@ -73,14 +75,12 @@ section
 variable [Fintype ι] [DecidableEq ι]
 variable {n : ι → Type} [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)]
 
-def sigmaFam (V : ∀ i, Bundle Y (n i)) :
-    (sigma V).fam.Iso (LinFam.pi (fun i => (V i).fam)) where
-  app {R} _ q := (sigmaRightEquiv (fun i => q.vb (V i))
-    (free (pt R) Unit)).restrictScalars R
+def sigmaFam (V : ∀ i, Bundle Y (n i)) : (sigma V).fam.Iso (LinFam.pi (fun i => (V i).fam)) where
+  app {R} _ q := (sigmaRightEquiv (fun i => q.vb (V i)) (free (pt R) Unit)).restrictScalars R
   natural _ _ _ := rfl
 
-def linesFam (L : ι → Line ((pt A).prod Y)) :
-    (lines (fun i => (L i).pull (Y.toPt.pair (𝟙 _)))).fam.Iso
+def linesFam (L : ι → Line ((pt A).prod Y))
+    : (lines (fun i => (L i).pull (Y.toPt.pair (𝟙 _)))).fam.Iso
       (LinFam.pi (fun i => (L i).sectionFam)) where
   app {R} _ q := (sectsLinesEquiv (fun i => q.fiber (L i))).restrictScalars R
   natural _ _ _ := rfl
@@ -122,8 +122,7 @@ lemma famMap_mul {p : Type} [Fintype p] [DecidableEq p] {U : Bundle Y p}
 variable {M N : LinFam Y} (e : V.fam.Iso M) (d : W.fam.Iso N) (u : M.Hom N)
 
 /-- Matrix representing a morphism of families, via the given presentations. -/
-def rep : Matrix n m Y.Fn :=
-  (famMap_surj (d.inv.comp (u.comp e.hom))).choose
+def rep : Matrix n m Y.Fn := (famMap_surj (d.inv.comp (u.comp e.hom))).choose
 
 lemma rep_mem : rep e d u ∈ V.hom W :=
   (famMap_surj (d.inv.comp (u.comp e.hom))).choose_spec.choose

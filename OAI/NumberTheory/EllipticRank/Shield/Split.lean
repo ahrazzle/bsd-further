@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Balance
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.EllipticRank.Down.SoundScan
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Split
 variable {z : Plates true} [Rooted z] [HIdx z.L] {r : Rolling z} {b : Span z}

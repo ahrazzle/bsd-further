@@ -1,11 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Press
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Director
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.UsePress
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.LiftScalars
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.Palette
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Linear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.ActionLength
+import OAI.NumberTheory.BSD.RADCOM.C06.PP.Coherence
 
 /-!
 # Obtaining the strict synthetic category
@@ -85,24 +92,30 @@ theorem edge_play (str : q.Strict M.coeff) (hd : d.Valid 1)
 
 end
 
-public theorem supplier [TensorTheory] [Studio] [UsePress] : Supplier where
-  supply := by
-    intro W _ _ _ _ _ _ P _ E D₀ b good sep
-    obtain ⟨M,mon,q,base,str,ids,sc,protect⟩ := meter_choice b sep
-    refine ⟨M, fun d hd ext => ?_⟩
-    have coh : (M.braid q).Coherent (d.play M) :=
-      coherent_both _ hd.dia.on.wallRep M.valid hd.dia.wall_coherent
-        (coherent_of_strict M.valid str)
-    obtain ⟨C,ab,len,ranked,ten,rec',bi,pl,r,free,strict⟩ :=
-      TensorTheory.tensor (M.braid q) (hd.play M) hd.play_zero (hd.play_one str.one) coh
-        (fun fr => (Studio.make good hd ext ids fr).grid str)
-    obtain ⟨F,t,p,h,ev⟩ := realization free (hd.play M)
-    have := F.reflects_of_length
-    obtain ⟨l,c,fl⟩ := lift_scalars free strict (edge_play str hd sc) F ev
-    have press : Press b d q r F :=
-      ⟨base,str,ids,hd,free,strict,Studio.make good hd ext ids free,ev⟩
-    obtain ⟨Y,z,s⟩ := UsePress.use press
-    exact ⟨C,ab,len,ranked,ten,rec',pl,bi,l,c,Y,F,t,p,h,fl,z,
-      sep_play protect hd free.valid ev,s⟩
+public theorem exists_supply
+    [Builder.Whiskering.Available] [JetLaw] [PacketRF.Pricing] [WallTheory]
+    {W : Coh} [W.Coords] [W.Scaled]
+    {P : GoodSet} [W.RRegular P]
+    {E : Curve} {D₀ : ℕ → ℕ}
+    (b : Blocks) (sep : Sep.CatSep D₀ W.N) :
+    ∃ M, ∀ (d : State W P E),
+      d.Valid 1 → Optimization.Extreme (attainable W P E M) (d.cash M)
+        → HasSupply D₀ b (d.window b.s) := by
+  obtain ⟨M,mon,q,base,str,ids,sc,protect⟩ := meter_choice b sep
+  refine ⟨M, fun d hd ext => ?_⟩
+  have coh : (M.braid q).Coherent (d.play M) :=
+    coherent_both _ hd.dia.on.wallRep M.valid hd.dia.wall_coherent
+      (coherent_of_strict M.valid str)
+  obtain ⟨C,ab,len,ranked,ten,rec',bi,pl,r,free,strict⟩ :=
+    exists_tensor (M.braid q) (hd.play M) hd.play_zero (hd.play_one str.one) coh
+      (fun fr => (studio hd fr ext ids).grid str)
+  obtain ⟨F,t,p,h,ev⟩ := realization free (hd.play M)
+  have := F.reflects_of_length
+  obtain ⟨l,c,fl⟩ := lift_scalars free strict (edge_play str hd sc) F ev
+  have press : Press b d q r F :=
+    ⟨base, str, ids, hd, free, strict, studio hd free ext ids, ev⟩
+  obtain ⟨Y, z, s⟩ := press.supplied
+  exact ⟨C,ab,len,ranked,ten,rec',pl,bi,l,c,Y,F,t,p,h,fl,z,
+    sep_play protect hd free.valid ev,s⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

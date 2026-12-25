@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Ribbon
 
@@ -8,12 +9,10 @@ and injectivity at valid leaves (`Point`), using `W` reduced to `target`; realiz
 assignment as independent tape `payload`.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 open Finset
 

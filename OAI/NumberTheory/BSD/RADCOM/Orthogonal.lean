@@ -43,29 +43,30 @@ instance : CompactSpace (V ≃ₗᵢ[ℝ] V) where
       have : range (op (V := V)) = { f | ∀ x, ‖f x‖ = ‖x‖ } := by
         ext f
         constructor
-        · rintro ⟨g,rfl⟩ x; exact g.norm_map x
+        · rintro ⟨g, rfl⟩ x; exact g.norm_map x
         · intro hf
-          exact ⟨(show V →ₗᵢ[ℝ] V from ⟨f.toLinearMap,hf⟩).toLinearIsometryEquiv rfl, rfl⟩
+          exact ⟨(show V →ₗᵢ[ℝ] V from ⟨f.toLinearMap, hf⟩).toLinearIsometryEquiv rfl, rfl⟩
       rw [this, ofPred_forall]
       exact isClosed_iInter fun x =>
         isClosed_eq (continuous_id.clm_apply continuous_const).norm continuous_const
     rw [op_embedding.isCompact_iff, image_univ]
     have := FiniteDimensional.proper ℝ (V →L[ℝ] V)
     apply (isCompact_closedBall 0 1).of_isClosed_subset closed
-    rintro _ ⟨g,rfl⟩
+    rintro _ ⟨g, rfl⟩
     rw [Metric.mem_closedBall, dist_zero_right]
     exact g.toLinearIsometry.norm_toContinuousLinearMap_le
 
-theorem continuous_graph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    [CompactSpace Y] {f : X → Y} (h : IsClosed {p : X × Y | p.2 = f p.1}) :
-    Continuous f := by
+theorem continuous_graph
+    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [CompactSpace Y]
+    {f : X → Y} (h : IsClosed {p : X × Y | p.2 = f p.1})
+    : Continuous f := by
   refine continuous_of_isClosed_graph ?_
   convert h using 1
   ext ⟨x, y⟩
   exact eq_comm
 
-theorem continuous_iff {X : Type*} [TopologicalSpace X] {f : X → V ≃ₗᵢ[ℝ] V} :
-    Continuous f ↔ ∀ x : V, Continuous fun z => f z x := by
+theorem continuous_iff {X : Type*} [TopologicalSpace X] {f : X → V ≃ₗᵢ[ℝ] V}
+    : Continuous f ↔ ∀ x : V, Continuous fun z => f z x := by
   refine ⟨fun h x => h.eval continuous_const, fun h => continuous_graph ?_⟩
   simp only [LinearIsometryEquiv.ext_iff, ofPred_forall]
   exact isClosed_iInter fun x =>

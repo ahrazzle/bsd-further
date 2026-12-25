@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Foundation
 
@@ -16,9 +17,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 open QMat
@@ -63,8 +64,7 @@ lemma transform_copies (f : F.Based) (p : Copy F.supp s P) (q : Copy F.supp t Q)
     q.cols.mul_diagId, HMat.zero_pull, add_zero] at h
 
 /-- Cross block, disjoint case. -/
-def raw (F K : Pen T W.C) : QMat ℕ ℕ :=
-  diagId F.supp * (y.hg (F.prod K)).mat * diagId K.supp
+def raw (F K : Pen T W.C) : QMat ℕ ℕ := diagId F.supp * (y.hg (F.prod K)).mat * diagId K.supp
 
 lemma raw_symm (f : F.Based) (k : K.Based) (d : Disjoint F.supp K.supp) :
     (y.raw F K).adj = y.raw K F := by
@@ -89,8 +89,10 @@ lemma Transform.raw_right {y : Desk T W} (m : y.Transform F G P)
   rw [← y.raw_symm m.right k kg.symm, m.raw_left k kf.symm kg.symm, adj_mul,
     y.raw_symm m.left k kf.symm]
 
-/-- Cross Gram for arbitrary based families. Characterized by moving the
-second support out of the way (any fresh copy). -/
+/--
+Cross Gram for arbitrary based families. Characterized by moving the
+second support out of the way (any fresh copy).
+-/
 def M (F K : Pen T W.C) : QMat ℕ ℕ :=
   Classical.epsilon fun A =>
     ∀ s P, Copy K.supp s P → Disjoint F.supp s → A = y.raw F (K.pull s P 0) * P

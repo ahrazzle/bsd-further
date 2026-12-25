@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Space
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Atlas
@@ -15,13 +16,13 @@ variable (E : Curve) (A : Type) [CommRing A]
 theorem ampleCover : (E.theta A).AmpleCover := by
   refine .mk (fun b : Bool => if b then E.finiteSub A else E.secondSub A) ?_ ?_ ?_
   · intro R P
-    rcases P.x_or_z with h|h
+    rcases P.x_or_z with h | h
     · exact ⟨false, h⟩
     · exact ⟨true, h⟩
-  · rintro (_|_)
+  · rintro (_ | _)
     · exact E.secondSub_isAffine A
     · exact E.finiteSub_isAffine A
-  · rintro (_|_)
+  · rintro (_ | _)
     · exact ⟨2, by decide, _, E.sx_mem A, rfl⟩
     · exact Line.opens_D _ (E.sz_mem A)
 

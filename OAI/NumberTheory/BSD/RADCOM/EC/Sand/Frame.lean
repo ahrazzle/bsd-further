@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
+public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Extend
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Tracks
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
@@ -40,17 +41,15 @@ lemma allowance_sum (r : RP) {α : Type*} (s : Finset α) (c : α → ℝ) :
     allowance E r (∑ i ∈ s, c i) = ∏ i ∈ s, allowance E r (c i) := by
   simp [allowance, Real.exp_sum, clip_prod]
 
-variable [WidthRank]
-
 lemma sheet_finite : Module.Finite KB (sheet E d).sects := by
-  have h := WidthRank.finite E (.none (A := KB)) pureE (board d)
+  have h := E.finite_width (.none (A := KB)) pureE (board d)
   rw [sheet_line] at h
   exact h
 
 lemma sheet_dim (hd : ∀ i, 0 < d i) :
     Module.finrank KB (sheet E d).sects = ∏ i, d i := by
   have hp : (board d).PosDef := HMat.posDef_diag.mpr (fun i => Nat.cast_pos.mpr (hd i))
-  have h := WidthRank.finrank E (.none (A := KB)) (board_std d)
+  have h := E.finrank_width (.none (A := KB)) (board_std d)
     (board d).on_univ (hp.posDefOn _)
   have ed : ((board d).restr Finset.univ).det = (board d).det :=
     (board d).det_select (Equiv.subtypeUnivEquiv Finset.mem_univ)
@@ -58,14 +57,11 @@ lemma sheet_dim (hd : ∀ i, 0 < d i) :
   apply (Nat.cast_injective (R := ℝ))
   exact h.trans (by simp)
 
-variable [BandBasis] [BandAPI]
-
-def rate : ℝ := (BandAPI.bound E).choose
+def rate : ℝ := E.exists_bandBound.choose
 
 def price := ∑ i, rate E * Real.sqrt (d i)
 
-omit [BandBasis] [WidthRank] in
-lemma rate_pos : 0 < rate E := (BandAPI.bound E).choose_spec.1
+lemma rate_pos : 0 < rate E := E.exists_bandBound.choose_spec.1
 
 variable [DecidableEq ι]
 
@@ -73,8 +69,7 @@ structure Equipped : Prop where
   basis : (boxFrame E d).Basis
   spans : (boxFrame E d).For (sheet E d)
   field {F} : (boxFrame E d).Over F
-  loss {r} (v : Abs r) :
-    (boxFrame E d).Loss v (sheet E d) (allowance E r (price E d))
+  loss {r} (v : Abs r) : (boxFrame E d).Loss v (sheet E d) (allowance E r (price E d))
 
 lemma equipped (hd : ∀ i, 0 < d i) : Equipped E d := by
   have := sheet_finite E d
@@ -83,7 +78,7 @@ lemma equipped (hd : ∀ i, 0 < d i) : Equipped E d := by
     (L := fun i => d i • E.theta KB) rfl (fun i => E.theta_canonical.nsmul _)
     (fun i => E.bandFrame_for (hd i)) (fun i => E.bandFrame_basis (d i))
     (by simp [sheet_dim E d hd])
-    (fun i => ((BandAPI.bound E).choose_spec.2 (d i) r v).loss
+    (fun i => (E.exists_bandBound.choose_spec.2 (d i) r v).loss
       (allowance_pos E r _).le)
   obtain ⟨hb,hf,_⟩ := h (Classical.ofNonempty : Abs none)
   refine ⟨hb,hf, Frame.external_over (fun _ => bandFrame_over ..) hb, fun v => ?_⟩
@@ -103,10 +98,7 @@ lemma make_surj (hd : ∀ i, 0 < d i) (hs : s ∈ (sheet E d).sects) :
 lemma make_inj (hd : ∀ i, 0 < d i) : Function.Injective (make E d) :=
   Function.LeftInverse.injective (equipped E d hd).basis
 
-variable [CubeLaw] [Unary] [JetDivision]
-
-lemma Spins.low_any [JetRowThm]
-    {x : ι → Path E} {S : Finset ι} {p : ι → Site E} {D}
+lemma Spins.low_any {x : ι → Path E} {S : Finset ι} {p : ι → Site E} {D}
     (h : Spins x S p D) (hd : ∀ i, 0 < d i) (hD : ∀ i, d i ≤ D)
     (hs : s ∈ (sheet E d).sects) (hne : s ≠ 0) :
     Low (rd x s) (∑ i, (d i : ℝ)) := by
@@ -117,7 +109,7 @@ lemma Spins.low_any [JetRowThm]
   exact_mod_cast (Finset.sum_le_sum (fun i _ => skip_le_degree (p i) (j i))).trans
     (Finset.sum_le_sum_of_subset (Finset.subset_univ S))
 
-omit [DecidableEq ι] [BandBasis] [BandAPI] [WidthRank] in
+omit [DecidableEq ι] in
 lemma sheet_unit (hd : ∀ i, 1 < d i) (x : ι → Path E) :
     ∃ s ∈ (sheet E d).sects, IsUnit (rd x s) := by
   have pick (i) : ∃ s ∈ (d i • E.theta KB).sects, IsUnit (readPath (x i) s) := by
@@ -133,7 +125,7 @@ lemma sheet_unit (hd : ∀ i, 1 < d i) (x : ι → Path E) :
 abbrev spot (x : ι → Site E) : (Box E ι).Fn →ₐ[KB] KB :=
   Space.Fn.eval (R := LR.self KB) (fun i => (x i).toProj)
 
-omit [DecidableEq ι] [BandBasis] [BandAPI] [WidthRank] in
+omit [DecidableEq ι] in
 lemma sheet_singleton {I : Type} [Fintype I] [DecidableEq I]
     (hd : ∀ i, Fintype.card I < d i)
     (p : I → ι → Site E) (hp : Function.Injective p) (j : I) :

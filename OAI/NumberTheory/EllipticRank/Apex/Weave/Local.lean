@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Miss
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -17,7 +16,7 @@ variable {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
 variable (p : Action S K A)
 variable (u : IsCell U) (v : IsCell V) (w : IsCell W)
 variable {a : ℝ} (ha : 0 < a) (high : W ⊆ F.above a)
-variable (ux : U ⊆ F.above (-(a/4))) (vy : V ⊆ F.above (-(a/4)))
+variable (ux : U ⊆ F.above (-(a / 4))) (vy : V ⊆ F.above (-(a / 4)))
 
 include u v w ha high ux vy
 local notation "e" => p.e F

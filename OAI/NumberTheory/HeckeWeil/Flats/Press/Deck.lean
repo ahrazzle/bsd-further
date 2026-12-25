@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Greedy
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-! Short mixer deck by repeated greedy and exponential potentials. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -69,18 +69,24 @@ private lemma short (he : n = h + k) (N : ℕ) :
         rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc, exp_add (_ + ↑N * _)]
         exact mul_le_mul hd (add_one_le_exp _) (by positivity) (exp_pos _).le
 
-/-- Short deck with low average total penalty for each nonzero frequency (bound individual
-weight by total). -/
-theorem short_deck (he : n = h + k) :
-    ∃ d : Fin (rounds n k l) → Mix n h k l, ∀ w ≠ 0,
+/--
+Short deck with low average total penalty for each nonzero frequency (bound individual
+weight by total).
+-/
+theorem short_deck (he : n = h + k)
+    : ∃ d : Fin (rounds n k l) → Mix n h k l, ∀ w ≠ 0,
       ∑ i, (d i).total w ≤ rounds n k l * (4 * (k + 1 : ℝ)) := by
   obtain ⟨d, hd⟩ := short (l := l) he (rounds n k l)
   refine ⟨d, fun w hw => ?_⟩
-  have h := exp_le_exp.mp ((single_le_sum (fun _ _ => (exp_pos _).le) (show w ∈ freqs n l by
-    simp [freqs, hw])).trans hd)
+  have h :=
+    exp_le_exp.mp
+      ((single_le_sum (fun _ _ => (exp_pos _).le) (show w ∈ freqs n l by simp [freqs, hw])).trans
+        hd)
   apply le_of_mul_le_mul_left _ (show 0 < rate k by unfold rate; positivity)
   apply h.trans
   unfold rate rounds
-  push_cast; field_simp; linarith
+  push_cast
+  field_simp
+  linarith
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press.Mix

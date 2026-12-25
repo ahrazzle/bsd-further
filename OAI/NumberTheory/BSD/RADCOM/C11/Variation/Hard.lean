@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Cell
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellPressure
@@ -19,18 +20,15 @@ open scoped RealInnerProductSpace Topology
 
 variable {L : Type*} [RankLat L] {D : Type}
 
-
 namespace Cell
 variable (c : Cell L D)
 
-def anchor (A : L) (x : QCol D) (t : ℝ) :=
-  (c.d.deg A).quad x + t * len A
+def anchor (A : L) (x : QCol D) (t : ℝ) := (c.d.deg A).quad x + t * len A
 
 def hard (A B : L) (x : QCol D) (t : ℝ) :=
   ((c.h x).restrict (· ∈ Set.Icc A B)).P .empty t - c.anchor A x t
 
-def soft (A B : L) (x : QCol D) (t R : ℝ) :=
-  (c.h x).clamped .empty t A B R - c.anchor A x t
+def soft (A B : L) (x : QCol D) (t R : ℝ) := (c.h x).clamped .empty t A B R - c.anchor A x t
 
 lemma continuous_anchor (A : L) :
     Continuous (Function.uncurry (c.anchor A)) := by
@@ -169,8 +167,7 @@ lemma scale_hard (x t) {s : ℝ} (hs : 0 < s) :
 end Base
 
 def barrier (A B : L) (x : QCol D) (t r s : ℝ) :=
-  (c.h x).P ((Pens.single r A).push s B) (t+r) -
-    c.anchor A x (t+r)
+  (c.h x).P ((Pens.single r A).push s B) (t + r) - c.anchor A x (t + r)
 
 namespace Base
 variable {c} (h : c.Base)

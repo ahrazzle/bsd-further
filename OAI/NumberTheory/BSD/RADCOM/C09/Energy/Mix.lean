@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Diagonal
+import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 
 /-!
 # Mixing translates
@@ -26,11 +28,9 @@ namespace Mix
 variable {f : Z G → Profile G} {K : Set (Z G)}
 
 /-- Pointwise integral. -/
-def avg (f : Z G → Profile G) (K : Set (Z G)) (z : Z G) : ℝ :=
-  ∫ y in K, f y z ∂kappa G
+def avg (f : Z G → Profile G) (K : Set (Z G)) (z : Z G) : ℝ := ∫ y in K, f y z ∂kappa G
 
-variable (hc : Continuous f) (hm : Measurable (fun x : Z G × Z G => f x.1 x.2))
-    (hK : IsCompact K)
+variable (hc : Continuous f) (hm : Measurable (fun x : Z G × Z G => f x.1 x.2)) (hK : IsCompact K)
 include hc hm hK
 
 lemma integrable {s : Set (Z G)} (hs : s ⊆ K) :
@@ -94,41 +94,20 @@ include hf
 lemma approx {e : ℝ} (he : 0 < e) :
     ∃ P : Profile G, m.Can I P ((kappa G).real K * c) ∧
       ∫ z, |P z - avg f K z| ∂kappa G ≤ (kappa G).real K * e := by
-  classical
-  let U (x : K) := {y | dist (f x) (f y) < e}
-  have ho (x) : IsOpen (U x) := isOpen_lt (continuous_const.dist hc) continuous_const
-  obtain ⟨t,ht⟩ := hK.elim_finite_subcover U ho fun y hy =>
-    mem_iUnion.mpr ⟨⟨y,hy⟩, by simpa [U] using he⟩
-  suffices ∀ (a : Finset K) (s : Set (Z G)), MeasurableSet s → s ⊆ K →
-      s ⊆ ⋃ x ∈ a, U x →
-      ∃ P : Profile G, m.Can I P ((kappa G).real s * c) ∧
-        ∫ z, |P z - avg f s z| ∂kappa G ≤ (kappa G).real s * e from
-    this t K hK.measurableSet (Subset.refl _) ht
-  intro a
-  induction a using Finset.induction_on with
-  | empty =>
-    intro s _ _ h
-    simp only [Finset.notMem_empty, iUnion_false, iUnion_empty, subset_empty_iff] at h
-    subst s
-    refine ⟨0, by simpa using Model.Can.zero, by simp [avg]⟩
-  | @insert x a _ ih =>
-    intro s hms hs h
-    rw [Finset.set_biUnion_insert] at h
-    have hU := (ho x).measurableSet
-    have hs₁ : s ∩ U x ⊆ K := inter_subset_left.trans hs
-    have hs₂ : s \ U x ⊆ K := sdiff_subset.trans hs
-    obtain ⟨Q,hQ,h₂⟩ := ih (s \ U x) (hms.diff hU) hs₂ fun y hy =>
-      (h hy.1).resolve_left hy.2
-    rw [← measureReal_inter_add_sdiff hU ((measure_mono hs).trans_lt hK.measure_lt_top).ne,
-      add_mul, add_mul]
-    let P := (f x).scale ((kappa G).real (s ∩ U x))
-    refine ⟨P+Q, ((hf _ x.property).scale measureReal_nonneg).add hQ, ?_⟩
-    have h₁ := one_piece hc hm hK hs₁ (hms.inter hU) (P := f x) (e := e)
-      (fun _ hy => le_of_lt hy.2)
-    have hu := union hc hm hK hs₁ hs₂ (hms.diff hU)
-      (disjoint_left.mpr fun _ hy hz => hz.2 hy.2) P Q
-    rw [inter_union_sdiff] at hu
-    exact hu.trans (add_le_add h₁ h₂)
+  refine C12.of_local_preimage measurable_id hK hK.measurableSet Subset.rfl
+    (fun s => ∃ P : Profile G, m.Can I P ((kappa G).real s * c) ∧
+      ∫ z, |P z - avg f s z| ∂kappa G ≤ (kappa G).real s * e) ?_ ?_ ?_
+  · exact ⟨0, by simpa using Model.Can.zero, by simp [avg]⟩
+  · rintro s t _ hmt hs ht hd ⟨P, hP, h₁⟩ ⟨Q, hQ, h₂⟩
+    rw [measureReal_union hd hmt ((measure_mono hs).trans_lt hK.measure_lt_top).ne
+      ((measure_mono ht).trans_lt hK.measure_lt_top).ne, add_mul, add_mul]
+    exact ⟨P + Q, hP.add hQ, (union hc hm hK hs ht hmt hd P Q).trans (add_le_add h₁ h₂)⟩
+  · intro y hy
+    refine ⟨{x | dist (f y) (f x) < e},
+      (isOpen_lt (continuous_const.dist hc) continuous_const).mem_nhds (by simpa using he),
+      fun s hms hs near => ?_⟩
+    exact ⟨(f y).scale ((kappa G).real s), (hf y hy).scale measureReal_nonneg,
+      one_piece hc hm hK hs hms fun _ hx => le_of_lt (near hx)⟩
 
 lemma clipped {P Q : Profile G} {b : ℝ} (hp : m.Can I P b) (hq : Local I Q)
     (heq : ∀ z, Q z = min (P z) (avg f K z)) :

@@ -118,6 +118,7 @@ theorem add (hf : Mat W s c d f) (hg : Mat W s c d g) :
   have test := h.split k hd
   rwₒ [add_comp, hf.comm_mul h k hd, hg.comm_mul h k hd, add_mul_arr, comp_add]
 
+
 variable [C.Linear KB] [C.Length] [hW : W.Good]
 include hW
 

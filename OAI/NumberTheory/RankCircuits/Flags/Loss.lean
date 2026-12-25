@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA
-set_option synthInstance.maxSize 1024
 
 variable {g : Scale} {A : Arena g} {V : A.Obj}
 
@@ -54,10 +53,8 @@ theorem plot {I : Probe} {v : I → A.Obj} {l : ∀ i, Loss (v i)}
 @[rich] theorem penalty_toFun {I : NSA.Obj.{3}} {v : I → A.Obj} {l : ∀ i, Loss (v i)}
     (hv : Petit v) (hl : Petit l)
     {x : ∀ i, (v i).Pt} (hx : Richly x) : Penalty (fun i => l i (x i)) := by
-  revert x hx
-  small_hoist v l with P r u
-  intro x
-  exact (show Plot (fun p => l (r p)) by rich).2 I u (by is_internal) x
+  obtain ⟨_,u,v,l,_,ll,_,rfl,rfl⟩ := hv.factor₂ hl
+  exact (plot_iff_legal.mpr ll).2 I u (by is_internal) x hx
 
 @[legal] theorem legal_toFun : Legal (@toFun _ A) := by
   legal_intro I v _hv f hf
@@ -118,10 +115,6 @@ instance : AddCommMonoid (Loss V) where
   add_comm _ _ := by ext; simp [add_comm]
   nsmul := nsmulRec
 
-@[legal] theorem legal_zero : Legal (fun v : A.Obj => (0 : Loss v)) := by
-  change Legal (@nil _ A)
-  legal_intro I v hv
-  apply plot <;> dsimp only [nil] <;> rich
 @[legal] theorem legal_add : Legal (fun (v : A.Obj) (l m : Loss v) => l + m) := by
   change Legal (@plus _ A)
   legal_intro I v hv l hl m hm
@@ -142,13 +135,6 @@ def pull (i : U.Iso V) : Loss U where
   sort _ _ := by rw [i.map_inf,i.map_sup]; exact L.sort ..
   nonneg _ := L.nonneg _
   zero := by simp
-
-@[simp] theorem pull_apply (i : U.Iso V) (X) : L.pull i X = L (i X) := rfl
-
-@[legal] theorem legal_pull :
-    Legal (fun (v : A.Obj) (l : Loss v) (u : B.Obj) (i : u.Iso v) => l.pull i) := by
-  legal_intro I v hv l hl u hu i hi
-  apply plot <;> dsimp only [pull] <;> rich
 
 /-- Positive-part displacement charge. Offset is clamped to ≤0. -/
 def owe (i : V.Aut) (a : g.R) : Loss V where

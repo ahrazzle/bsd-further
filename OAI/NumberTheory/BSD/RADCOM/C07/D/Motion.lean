@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Fold
@@ -75,15 +76,12 @@ theorem Motion.win (h : r.Motion B B' u v R) (hb : r.Built)
     f.map ((r.cell j A B u).win ⟨n,e,l⟩ i s) ≤ (r.cell j A' B' v).win ⟨n,e,l⟩ i s := by
   induction n using Nat.strong_induction_on generalizing j A A' f with | h n ih =>
   obtain ⟨g, hg, hg', sq⟩ := h.advance ha ha' hf
-  have ft := (h.compatible ha ha' hf).on
   have da := r.dp_grow ha
   have da' := r.dp_grow ha'
   have c := h.compatible da da' hg
   have gt := c.on
   have carry {U V} (hu : (g * (r.gx j).id).map U ≤ V) :
       f.map ((r.gfold j A B u).map U) ≤ (r.gfold j A' B' v).map V := by
-    have := r.gfold_on ha B u
-    have := r.gfold_on ha' B' v
     rwₒ [← map_comp, ← sq, map_comp]
     exact map_mono _ hu
   cases n with
@@ -104,7 +102,6 @@ theorem Motion.win (h : r.Motion B B' u v R) (hb : r.Built)
     · rw [gt.src]
       exact hb.win_le da ..
 
-variable [Decoder]
 
 theorem Motion.proj (h : r.Motion B B' u v R) (hb : r.Built)
     (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j)) (hf : R j A A' f)
@@ -133,7 +130,6 @@ lemma proj_gfold (hb : r.Built) (ha : A.DP (r.y j)) (B u) {M} (hm : MeasurableSe
     wins := fun _ _ _ _ _ _ _ => le_rfl
   }
 
-omit [Decoder] in
 lemma good_extra (hb : r.Built) {t} (ht : r.Extra A t) (B u) :
     (r.extra A B u t).Good :=
   r.furnished.good (hb.extra ht ..)

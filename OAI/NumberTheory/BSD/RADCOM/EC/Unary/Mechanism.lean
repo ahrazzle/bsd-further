@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Const
@@ -17,9 +18,8 @@ open CategoryTheory AG AG.Space Function
 variable {F : Type} [Field F]
 
 def Detect (X : Space F) : Prop :=
-  ∀ {m : Type} [Fintype m] [DecidableEq m]
-    (V : Bundle X m) {s t}, s ∈ V.sects → t ∈ V.sects →
-      (∀ x : X (.self F), s.map (Fn.eval x) = t.map (Fn.eval x)) → s = t
+  ∀ {m : Type} [Fintype m] [DecidableEq m] (V : Bundle X m) {s t},
+    s ∈ V.sects → t ∈ V.sects → (∀ x : X (.self F), s.map (Fn.eval x) = t.map (Fn.eval x)) → s = t
 
 variable {X : Space F} {m : Type} [Fintype m] [DecidableEq m]
 
@@ -34,7 +34,7 @@ variable [X.Group]
 
 /-- Well-behaved multiplication fibers. -/
 def Fibers (X : Space F) [X.Group] (r : ℕ) (n : ℤ) : Prop :=
-  ∀ y : X (.self F), (Nat.card {x // n • x = y} : ℤ) = (n^2)^r
+  ∀ y : X (.self F), (Nat.card {x // n • x = y} : ℤ) = (n ^ 2) ^ r
 
 variable {n : ℤ} {r : ℕ}
 
@@ -58,14 +58,15 @@ lemma Fibers.surjective (h : Fibers X r n) (hn : (n:F) ≠ 0) :
   exact ⟨x.val,x.property⟩
 
 def Descends (n : ℤ) (L : Line X) : Prop :=
-  ∀ {s : X.Fn}, s ∈ (L.pull (n • 𝟙 _)).sects →
-  (∀ x y : X (.self F), n • x = n • y → s x = s y) →
-  ∃ t ∈ L.sects, (n • 𝟙 X).comap t = s
+  ∀ {s : X.Fn},
+    s ∈ (L.pull (n • 𝟙 _)).sects → (∀ x y : X (.self F), n • x = n • y → s x = s y)
+      → ∃ t ∈ L.sects, (n • 𝟙 X).comap t = s
 
 def BDescends (n : ℤ) (V : Bundle X m) : Prop :=
-  ∀ {s}, s ∈ (V.pull (n • 𝟙 _)).sects →
-  (∀ x y : X (.self F), n • x = n • y → s.map (Fn.eval x) = s.map (Fn.eval y)) →
-  ∃ t ∈ V.sects, t.map (n • 𝟙 X).comap = s
+  ∀ {s},
+    s ∈ (V.pull (n • 𝟙 _)).sects
+      → (∀ x y : X (.self F), n • x = n • y → s.map (Fn.eval x) = s.map (Fn.eval y))
+      → ∃ t ∈ V.sects, t.map (n • 𝟙 X).comap = s
 
 lemma BDescends.line {L : Line X} (h : BDescends n L.bundle) : Descends n L := by
   intro s hs hi

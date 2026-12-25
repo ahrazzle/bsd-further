@@ -30,16 +30,11 @@ instance : CoeFun (HP S A) (fun _ => S → A) :=
 @[internal] def hpPair (x : HP S A) (y : HP S B) (h : hpOrth x y) :
     HP S (A ×ᵢ B) := ★(x.pair y h)
 
-@[internal] def hpFull (e : HEquiv S A) : HP S A := ★(Port.full e)
-
 @[internal] def hpFst : HP (A ×ᵢ B) A := ★(Port.fst)
 
 @[internal] def hpSnd : HP (A ×ᵢ B) B := ★(Port.snd)
 
 abbrev zMat (S : Obj.{0}) : Obj := HMatrix S S ℤ
-
-@[internal] def hpVary (x : HP S A) (M : S ⟶ᵢ zMat A) : zMat S :=
-  ★(x.vary M)
 
 @[internal] def hpInf (x : HP S A) (M : zMat A) : zMat S :=
   ★(x.infM M)

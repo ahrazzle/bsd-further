@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (q : Sweep k I)
-
 
 namespace SumPlus
 
@@ -36,7 +34,6 @@ variable {J K : Type*} [Field K] [LinearOrder K]
 
 variable [IsStrictOrderedRing K] (s : Finset J) (k : K)
 scoped instance : Ascend s.sum (PlusBound k) := cone (PlusBound.cone k) s
-scoped instance : Ascend s.sum (TotLittle k) := cone (TotLittle.cone k) s
 
 end SumPlus
 
@@ -92,13 +89,13 @@ theorem objective_eq (T P Y) :
   unfold costTerm
   xrtrop only [q.α_ok i,q.ν_ok i]
 
-variable [Soundness] {q}
+variable {q}
 
 namespace Run
 
 variable (u : q.Run) (d : I → q.game.D)
 
-theorem wins [Tight] (pd : u.Paid) {P Y} (comp : q.Team P Y)
+theorem wins (pd : u.Paid) {P Y} (comp : q.Team P Y)
     (x : z.G.R) (lo : 0 ≤ x) (hi : x ≤ 1) :
     q.totalCost u.x.T u.Z (u.roster d) +
       q.kappa * x.val * (P.nowe u.Z (-x)).val ≤ₐ[k.g.v] q.totalCost u.x.T P Y := by
@@ -162,13 +159,12 @@ private theorem summer_eq : r.south u d =ₐ[z.G.v] r.summer u d := by
   focus_sum; intro b; focus_sum; intro i
   exact u.twine_eq d _ _
 
-omit [Soundness] in
 private theorem purse_eq : r.win P =ₐ[z.G.v] r.purse P := by
   simp only [win,purse,val_sum]
   focus_sum; intro a; focus_sum; intro b
   xrtrop only [q.rate_ok (r.hi a) (r.lo b)]
 
-theorem cashout [Tight] (pd : u.Paid) (sel : u.Select d)
+theorem cashout (pd : u.Paid) (sel : u.Select d)
     (stop : Finset HPrime) (good : ∀ p ∈ stop, p ∈ k.roof.pays ∧ p.num ≼ 1) :
     u.spend d + r.purse P + (r.stash u stop).val ≤ₐ[k.g.v]
       (∑ i, q.stipend i) + r.winter u d + r.summer u d + (r.loss u d P).val := by
@@ -202,7 +198,7 @@ end Ridge
 
 namespace Run
 
-variable (u : q.Run) (d : I → q.game.D) [Tight] (pd : u.Paid)
+variable (u : q.Run) (d : I → q.game.D) (pd : u.Paid)
   {i j : I} (l : q.Link i j)
 include pd l
 

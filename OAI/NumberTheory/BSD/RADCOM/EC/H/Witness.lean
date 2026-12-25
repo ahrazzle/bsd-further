@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.BoundaryLES
 
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.H.BoundaryLES
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -17,21 +17,19 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Bundle
 
 open Cech
 variable {V : Bundle X m} {P : Bundle X p} {a : Matrix p m X.Fn}
 variable {W : ι → Space A} {Q : ∀ i, Bundle (W i) q} {b : ∀ i, Matrix q p (W i).Fn}
-variable {ha : a ∈ V.hom P} {u : ∀ i, W i ⟶ X}
-  {hb : ∀ i, b i ∈ (P.pull (u i)).hom (Q i)}
+variable {ha : a ∈ V.hom P} {u : ∀ i, W i ⟶ X} {hb : ∀ i, b i ∈ (P.pull (u i)).hom (Q i)}
 variable {T : κ → X.Sub} {n : ℕ}
 
-variable {x : ∀ i, (Q i).H n} {y : V.H (n+1)}
+variable {x : ∀ i, (Q i).H n} {y : V.H (n + 1)}
 
 section
 
@@ -67,8 +65,9 @@ lemma BoundaryFamily.base [X.Admissible] [∀ i, (W i).Admissible]
 
 end
 
-variable {m' p' q' : Type} [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p']
-  [Fintype q'] [DecidableEq q']
+variable
+  {m' p' q' : Type}
+  [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p'] [Fintype q'] [DecidableEq q']
 variable {V' : Bundle Y m'} {P' : Bundle Y p'}
 variable {c : Matrix m' m Y.Fn} {d : Matrix p' p Y.Fn}
 

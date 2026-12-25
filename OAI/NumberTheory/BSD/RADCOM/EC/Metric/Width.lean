@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Canon
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Theta
@@ -16,9 +17,9 @@ open CategoryTheory AG AG.Space
 
 variable (E : Curve) {ι : Type}
 
-theorem poincare_canonical {Y : Space KB} [Y.Group] {x y : Y ⟶ E.X KB}
-    (hx : x.Additive) (hy : y.Additive) :
-    (E.poincare x y).Canonical :=
+theorem poincare_canonical
+    {Y : Space KB} [Y.Group] {x y : Y ⟶ E.X KB} (hx : x.Additive) (hy : y.Additive)
+    : (E.poincare x y).Canonical :=
   (E.theta_canonical.pull (hx.add hy)).sub
     ((E.theta_canonical.pull hx).add (E.theta_canonical.pull hy))
 

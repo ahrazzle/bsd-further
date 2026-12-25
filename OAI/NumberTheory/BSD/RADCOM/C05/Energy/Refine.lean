@@ -1,11 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Window
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.RefineScore
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferScalar
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferDefs
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferScalar
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 
 /-!
 # Refinement and charged windows
@@ -87,10 +88,10 @@ lemma transfer_rows_charges
 namespace EBase
 
 section
-variable {r : b.Refine c} {a : c.ι → ℝ}
-    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    [PartialOrder V] {d : Deg L V}
-    (h : d.EBase) (hc : d.ChainReg c)
+variable
+  {r : b.Refine c} {a : c.ι → ℝ} {V : Type*}
+  [NormedAddCommGroup V] [NormedSpace ℝ V] [PartialOrder V]
+  {d : Deg L V} (h : d.EBase) (hc : d.ChainReg c)
 include h hc
 
 lemma finReg_scoreFlag (ha : r.Anti a) :
@@ -114,8 +115,7 @@ lemma fd_scoreFlag_center (ha : r.Anti a) :
 end
 
 section
-variable {r : b.Refine c} {a : c.ι → ℝ} {d : Deg L ℝ}
-    (h : d.EBase) (hc : d.ChainReg c)
+variable {r : b.Refine c} {a : c.ι → ℝ} {d : Deg L ℝ} (h : d.EBase) (hc : d.ChainReg c)
 include h hc
 
 lemma obj_scoreFlag_center (ha : r.Anti a) :
@@ -174,8 +174,7 @@ lemma row_windows {k : ∀ i, Deg (b.Layer i) ℝ} (h : ∀ i, (k i).EGood) {ε 
     exact hd i
 
 namespace EBase
-variable {d : Deg L ℝ} (h : d.EBase) (hb : d.ChainReg b)
-    (k : (d.grade b).EGood)
+variable {d : Deg L ℝ} (h : d.EBase) (hb : d.ChainReg b) (k : (d.grade b).EGood)
 include h hb k
 
 /-- Window refinement. -/
@@ -239,13 +238,14 @@ end EBase
 section EI
 open Energy
 universe u
-variable {B : Blocks} {v : Dims B} {L : Type u} [RankLat L] [GradedEI.{u}]
-    {d : Deg L (Form v)} {e : Euler v} {c : FChain L} {X : Form v}
+variable
+  {B : Blocks} {v : Dims B} {L : Type u} [RankLat L]
+  {d : Deg L (Form v)} {e : Euler v} {c : FChain L} {X : Form v}
 
 lemma EI.ei_grade (h : d.EI e) (hc : d.ChainReg c) (hX : X.PD)
     (hs : ((d.grade c).test X).Small) :
     (d.grade c).EI e :=
-  Ineq.ei (GradedEI.grade h.toEBase h.ineq hc) (h.eBase_grade hc) h.symm hX hs
+  Ineq.ei (ineq_grade h.toEBase hc h.ineq) (h.eBase_grade hc) h.symm hX hs
 
 lemma EIGood.good_grade (h : d.EIGood e) (hc : d.ChainReg c) (hX : X.PD)
     (hs : ((d.grade c).test X).Small) :

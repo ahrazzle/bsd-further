@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Template
@@ -15,8 +16,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
   {N I J : Type} [Fintype N] [Fintype I] [Fintype J]
 
 variable {α : Type*} {l : Filter α}
@@ -55,7 +57,6 @@ private lemma mul (c : ℝ) {f : α → X → ℝ} {g : X → ℝ} (h : TendstoU
 
 end
 
-
 variable {H : QCol D → Deg G.Cut ℝ} (h : ∀ x, (H x).Feasible)
 include h
 omit [Finite D]
@@ -75,8 +76,7 @@ lemma pressure {p : Pens N G.Cut} {q : α → Pens N G.Cut}
   simpa [hw, Real.dist_eq, DistRank.eq] using
     (h x.1).abs_P_sub_P_le (fun _ hu => len_mono (hR hu)) p (q n) x.2 x.2
 
-variable {B : N → G.Cut} {b : α → N → G.Cut}
-  (hb : ∀ k, Tendsto (b · k) l (𝓝 (B k)))
+variable {B : N → G.Cut} {b : α → N → G.Cut} (hb : ∀ k, Tendsto (b · k) l (𝓝 (B k)))
 include hb
 
 lemma deltaAt_limit (m : Move N) {x : α → G.Cut} {X} (hx : Tendsto x l (𝓝 X)) :
@@ -106,7 +106,6 @@ lemma gain_limit (m : Move N)
   exact (mul _ hd).sub (sum fun j => mul _ (hd.sub
     (deltaAt_limit h hb m ((hb m.lo).sup_nhds ((hb m.hi).inf_nhds (ht j))))))
 
-
 lemma limit [l.NeBot] {r t : ℝ} {Y} {m : I → Move N}
     {o : I → Offer D G.Cut J} {u : α → I → Offer D G.Cut J}
     (hr : ∀ i n, (u n i).rate = (o i).rate) (hw : ∀ i n, (u n i).pen.w = (o i).pen.w)
@@ -126,7 +125,6 @@ lemma limit [l.NeBot] {r t : ℝ} {Y} {m : I → Move N}
       (val (hf i)).sub (gain_limit h hb _ (hr i) (hw i) (ht i))).sub (const _)
 
 end Bound
-
 
 namespace World
 
@@ -156,10 +154,9 @@ lemma tendsto_fee (m : Move N)
     ((hl.tendsto _).comp (hp.prodMk_nhds hb))).sub
     (tendsto_const_nhds.mul ((continuous_len.tendsto _).comp hb))).sub hd)
 
-
-variable [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw]
-  [Finite C] [Nonempty D] {U : Ultrafilter (HMat D)} {k : w.r.Idx}
-  [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
+variable
+  [s.Law] [Finite C] [Nonempty D]
+  {U : Ultrafilter (HMat D)} {k : w.r.Idx} [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
 
 /-- Ambient vertical pressure and interval horizontal pressure,
 for the actual visible targets. -/

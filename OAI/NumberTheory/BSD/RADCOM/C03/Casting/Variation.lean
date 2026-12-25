@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Ledger
 
@@ -27,8 +28,8 @@ lemma rare (p : Palette X) : ∀ᶠ v in cofinite, p.layer v = 0 := by
   · exact h ⟨a,(X.mem_live a).mpr e⟩
 
 def Near (p q : Palette X) (t : c.P → ℝ) :=
-  (∀ v a, q.layer v a ≤ (p.layer v a).slide (t v)) ∧
-  (∀ v a, p.layer v a ≤ (q.layer v a).slide (t v))
+  (∀ v a, q.layer v a ≤ (p.layer v a).slide (t v))
+    ∧ (∀ v a, p.layer v a ≤ (q.layer v a).slide (t v))
 
 lemma near (p q : Palette X) :
     ∃ t, Near p q t ∧ Set.Finite {v | t v ≠ 0} ∧ ∀ v, 0 ≤ t v := by
@@ -68,18 +69,19 @@ lemma Near.bound {p q : Palette X} {t} (h : Near p q t)
   · linarith only [deg_inc_le ht h.1 a,deg_inc_le ht h.2 b]
 
 open Ledger in
-theorem uniform (p q : Palette X) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ Y (r : Palette Y) (x y : Ledger (Y*X)),
-      |(deg (tensor r q) x - deg (tensor r p) x) -
-        (deg (tensor r q) y - deg (tensor r p) y)| ≤ C * d1 x y := by
-  obtain ⟨t,h,f,u⟩ := near p q
-  exact ⟨_,finsum_nonneg fun v => mul_nonneg (c.S.pos v).le (u v),
-    fun _ r => (h.tensor r).bound f⟩
+theorem uniform (p q : Palette X)
+    : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ Y (r : Palette Y) (x y : Ledger (Y * X)),
+          |(deg (tensor r q) x - deg (tensor r p) x) -
+            (deg (tensor r q) y - deg (tensor r p) y)|
+            ≤ C * d1 x y := by
+  obtain ⟨t, h, f, u⟩ := near p q
+  exact ⟨_, finsum_nonneg fun v => mul_nonneg (c.S.pos v).le (u v), fun _ r => (h.tensor r).bound f⟩
 
 /-! ## Lines -/
 
-def single (v : c.P) (z : Tiling (c.S.Y v) X) : Palette X :=
-  fun a => Dye.single v (z a)
+def single (v : c.P) (z : Tiling (c.S.Y v) X) : Palette X := fun a => Dye.single v (z a)
 
 @[simp] lemma single_zero (v : c.P) : single v 0 = (0 : Palette X) :=
   funext fun _ => Dye.single_zero _
@@ -94,8 +96,7 @@ lemma single_mono {v : c.P} {z w : Tiling (c.S.Y v) X} (h : z ≤ w) :
 lemma layer_single_ne {v w : c.P} (h : w ≠ v) (z : Tiling (c.S.Y v) X) :
     (single v z).layer w = 0 := funext fun _ => Dye.hue_single_ne h _
 
-def line (X : Shape c) (v : c.P) (s : ℝ) : Palette X :=
-  single v fun _ => Tile.flat s
+def line (X : Shape c) (v : c.P) (s : ℝ) : Palette X := single v fun _ => Tile.flat s
 
 @[simp] lemma line_zero (X : Shape c) (v) : line X v 0 = 0 := by
   unfold line

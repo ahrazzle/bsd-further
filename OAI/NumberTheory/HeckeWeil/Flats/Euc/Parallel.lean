@@ -3,7 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Affine.AddTorsor
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Cube
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -152,8 +151,7 @@ lemma displacement (short : ¬ Flat (k + 1)) :
 end Strip
 
 /-- Signed coordinate displacement by `l` (`true` for negative direction). -/
-def lamp (l : ℝ) (a : Axis k) : Space k :=
-  (if a.1 then -l else l) • unit a.2
+def lamp (l : ℝ) (a : Axis k) : Space k := (if a.1 then -l else l) • unit a.2
 
 /-- Picking probe according to a largest coordinate of the displacement. -/
 lemma Strip.lit [Laws] {p : Price ℚ S} {f g : Space k → S}
@@ -177,7 +175,6 @@ lemma Strip.lit [Laws] {p : Price ℚ S} {f g : Space k → S}
   refine mul_le_mul_of_nonneg_left (le_trans ?_ (PiLp.dist_apply_le _ _ i)) (by positivity)
   rw [lamp, smul_unit]
   simp only [decide_eq_true_eq, PiLp.single_eq_same, Real.dist_eq]
-  clear h b mx
   split_ifs <;> grind
 
 end OAI.NumberTheory.HeckeWeil.Flats.Euc

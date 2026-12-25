@@ -8,7 +8,6 @@ Used e.g. for Euler characteristic recursion in width RR.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG.Space
@@ -41,8 +40,10 @@ variable {Y : Space A}
 def piLift (f : Y ⟶ X j) (g : Y ⟶ piRest X j) : Y ⟶ pi X := by
   classical
   exact Hom.pi fun i =>
-    if h : i = j then Eq.ndrec (motive := fun i => Y ⟶ X i) f h.symm
-    else g ≫ proj (fun k : {i // i ≠ j} => X k.val) ⟨i,h⟩
+    if h : i = j then
+      Eq.ndrec (motive := fun i => Y ⟶ X i) f h.symm
+    else
+      g ≫ proj (fun k : {i // i ≠ j} => X k.val) ⟨i, h⟩
 
 @[simp] lemma piLift_same (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R) :
     piLift X j f g y j = f y := by simp [piLift]
@@ -53,6 +54,16 @@ lemma piLift_ne (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R)
 @[simp] lemma piDrop_piLift (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R) :
     piDrop X j (piLift X j f g y) = g y :=
   funext fun i => piLift_ne _ _ _ _ _ i.property
+
+/-- Split off one axis of a product. -/
+def piSplit : pi X ≅ (X j).prod (piRest X j) where
+  hom := (proj X j).pair (piDrop X j)
+  inv := piLift X j (fst ..) (snd ..)
+  hom_inv_id := Hom.ext _ _ fun _ => pi_ext X j (piLift_same ..) (piDrop_piLift ..)
+  inv_hom_id := Hom.ext _ _ fun _ => Prod.ext (piLift_same ..) (piDrop_piLift ..)
+
+@[simp] lemma piSplit_apply (x : pi X R) :
+    (piSplit X j).hom x = (x j,piDrop X j x) := rfl
 
 variable (f : piRest X j ⟶ X j)
 

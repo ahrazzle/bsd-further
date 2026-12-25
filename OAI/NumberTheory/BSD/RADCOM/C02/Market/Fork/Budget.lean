@@ -2,17 +2,58 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Behind
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Budget
+public import OAI.NumberTheory.RankCircuits.DeskTheory.API
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+/-- Weighted sum of hot-cold discrepancies over archimedean places and
+the indicated finite places. -/
+def flux (P : Flavor K → ℝ) (s : Finset (FinPlace K)) :=
+  wt K * ((∑ σ, (P (.arch σ) - P .cold)) + ∑ v ∈ s, (P (.fin v) - P .cold))
+
+lemma weight_nonneg : 0 ≤ wt K := by unfold wt; positivity
+
+lemma flux_add (P Q : Flavor K → ℝ) (s : Finset (FinPlace K)) :
+    flux (P+Q) s = flux P s + flux Q s := by
+  simp only [flux, Pi.add_apply, add_sub_add_comm, Finset.sum_add_distrib]
+  ring
+
+lemma flux_sub_const (P : Flavor K → ℝ) (b : ℝ) (s : Finset (FinPlace K)) :
+    flux (fun v => P v - b) s = flux P s := by simp [flux]
+
+lemma tendsto_flux {I : Type*} {l : Filter I} {P : I → Flavor K → ℝ} {Q : Flavor K → ℝ}
+    (h : ∀ v, Tendsto (fun i => P i v) l (𝓝 (Q v))) (s : Finset (FinPlace K)) :
+    Tendsto (fun i => flux (P i) s) l (𝓝 (flux Q s)) := by
+  unfold flux
+  exact tendsto_const_nhds.mul
+    ((tendsto_finsetSum _ fun _ _ => (h _).sub (h _)).add
+      (tendsto_finsetSum _ fun _ _ => (h _).sub (h _)))
+
+namespace Reel
+
+lemma flux_mono {P Q : Flavor K → ℝ}
+    (h : ∀ v, P v - P .cold ≤ Q v - Q .cold) (s) : flux P s ≤ flux Q s :=
+  mul_le_mul_of_nonneg_left (add_le_add (Finset.sum_le_sum fun _ _ => h _)
+    (Finset.sum_le_sum fun _ _ => h _)) weight_nonneg
+
+end Reel
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Chase -/
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -143,6 +184,17 @@ lemma Stock.send_price (hx : x.Stock) (f : α → β) (hd : 0 ≤ d) :
 
 variable [Finite Ω'] [Nonempty Ω']
 
+lemma Roll.H_prod (hx : x.Roll) {y : XReel C Ω' β} (hy : y.Roll)
+    {A B : Type} (f : α → A) (g : β → B) :
+    (x.prod y).H (Prod.map f g) = x.H f + y.H g := by
+  rw [H,H,H,← hx.price_prod hy .cold good_sendX good_sendX]
+  exact (hx.prod hy).price_match .cold good_sendX
+    (by simp [XCfg.prod,sendX]) (match_prodX ..).symm
+
+lemma Roll.e_prod (hx : x.Roll) {y : XReel C Ω' β} (hy : y.Roll) :
+    (x.prod y).e = x.e + y.e :=
+  hx.H_prod hy id id
+
 lemma Iso.H {y : XReel C Ω' β} {e E} (i : x.Iso y e E) (hy : y.Roll)
     {A : Type} (f : β → A) :
     x.H (f ∘ e) = y.H f := by
@@ -229,7 +281,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}

@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Value
-public import OAI.NumberTheory.RankCircuits.Virtual.Bit
-public import OAI.NumberTheory.RankCircuits.Virtual.Block
+public import OAI.NumberTheory.RankCircuits.Virtual.Probe
 
 @[expose] public section
 noncomputable section
@@ -35,7 +35,7 @@ lemma holds_read (hr : W.c.Holds (S.core x) m.read) :
     W.c.Holds (S.core x) (readVal v m) := hr.comp (fun i => v i)
 
 lemma value_read (hr : W.c.Holds (S.core x) m.read) :
-    W.value x (readWord S v m) = W.val x (reading v m) :=
+    W.value x (readWord S v m) = (W.yard x).value (reading v m) :=
   W.value_leaf (holds_read hr)
 
 /-- Signal supported on a half, representing there the sensor reading. -/
@@ -44,12 +44,12 @@ structure Piece (W : XWorld S v α) (m : Sensor K α) (x : ℝ) {F : Frame S} (f
   tap : W.Tap z (rod (S.core x) 0)
   steep : W.Steep z x f
   ne : f.b ≠ 0
-  eq : W.e x F f.side (W.value x (readWord S v m)) = W.val x z
+  eq : W.e x F f.side (W.value x (readWord S v m)) = (W.yard x).value z
 
 variable {F : Frame S} {f : Fence F} {z w : Sig S L α}
 
 lemma Steep.fixed (h : W.Steep z x f) (ne : f.b ≠ 0) {y} (e : W.Eval y z) :
-    W.e y F f.side (W.val y z) = W.val y z :=
+    W.e y F f.side ((W.yard y).value z) = (W.yard y).value z :=
   (e_fixed (Path.single f ne).cell).mpr ((keeps_singleton.mpr h).band (Path.single f ne) e)
 
 lemma piece (ne : f.b ≠ 0) (hr : W.c.Holds (S.core x) m.read)
@@ -59,7 +59,7 @@ lemma piece (ne : f.b ≠ 0) (hr : W.c.Holds (S.core x) m.read)
     W.Piece m x f z := by
   refine ⟨tz,sz,ne,?_⟩
   have nr : f.flip.b ≠ 0 := neg_ne_zero.mpr ne
-  have zero : W.e x F f.side (W.val x w) = 0 :=
+  have zero : W.e x F f.side ((W.yard x).value w) = 0 :=
     (W.action x).disjoint_range F (Path.single _ ne).cell (Path.single _ nr).cell
       (fence_disjoint f) (sw.fixed nr tw.eval)
   rw [value_read hr, add, tz.eval.val_add tw.eval, map_add, zero, add_zero, sz.fixed ne tz.eval]
@@ -117,7 +117,7 @@ lemma sensor (I : Integral v) (mem : m ∈ W.c.sensors) (hx : Interior m x)
   have er : W.Eval x r := by simpa using ev.add a.tap.eval
   have el : W.Eval x l := by simpa [dif] using b.tap.eval.sub ev
   rw [profile, W.value_cut, value_read hr, rl, er.val_add el, map_add]
-  refine (W.ultra x ..).trans (max_le ?_ ?_)
+  refine ((W.yard x).fiber_ultra ..).trans (max_le ?_ ?_)
   · rw [← site_core F] at tr
     refine tr.lower_bound (F.slab_cell i) er t fun k hk => ?_
     rw [real_inner_smul_left,F.inner_H]
@@ -139,7 +139,6 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
@@ -168,7 +167,7 @@ lemma Piece.endpoint (p : W.Piece m x f z) (h : Interior m x)
   apply e.weak
   rw [← p.steep.fixed p.ne e]
   have cell := (Path.single _ p.ne).cell
-  refine across F h.lo h.hi (glue (W.action y) F (W.val y z) _) cell ?_ ?_
+  refine across F h.lo h.hi (glue (W.action y) F ((W.yard y).value z) _) cell ?_ ?_
   · intro V v sub out
     refine transport_bound p.tap.eval e v ((W.contraction x F v _).trans p.tap.norm_le)
       (fun k hk => ?_)
@@ -273,7 +272,6 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
@@ -463,7 +461,7 @@ lemma compile [Finite α] (B : XBlock J) (w : Word S L α)
     (held : ∀ x : XTrial J, (w.map x.f).All (x.W.c.Holds (S.core c))) :
     ∃ C, B ≤ C ∧ ∃ z, C.Owns z ∧ ∃ h : ℝ, ∀ x : XTrial J, x.Has C →
       x.W.Tap (signalPull x.f z) (rod (S.core c) h) ∧
-      x.W.val c (signalPull x.f z) = x.W.value c (w.map x.f) := by
+      (x.W.yard c).value (signalPull x.f z) = x.W.value c (w.map x.f) := by
   induction w generalizing B with
   | leaf f =>
     obtain ⟨b,-,hb⟩ := leaf_bound f

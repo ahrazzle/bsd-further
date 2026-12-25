@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pin
 # Basic operations with cards and hands
 
 In particular:
-* `Setup.full` instance
 * `Caged`, `Live` API
 * `Hand`: respecting `Iso`, tax
 -/
@@ -23,8 +22,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 lemma exists_ne_T {g : Gen K R} (h : g.T ≠ 0) : ∃ r x, g.T r x ≠ 0 := by
   contrapose! h
@@ -101,9 +99,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} {I : Type 1} {u : Ultrafilter I}
-  {R A : I → Type} {g : ∀ i, Gen K (R i)} {h : ∀ i, Gen K (A i)}
-  {τ : Type} {D : Decor τ} {L M : Layout τ}
+variable
+  {K : Type} {I : Type 1} {u : Ultrafilter I} {R A : I → Type} {g : ∀ i, Gen K (R i)}
+  {h : ∀ i, Gen K (A i)} {τ : Type} {D : Decor τ} {L M : Layout τ}
 
 lemma Caged.translate (hg : Caged u g) (v : Plane) :
     Caged u (fun i => (g i).move (· - v)) := by
@@ -147,10 +145,6 @@ lemma Caged.prod (hg : Caged u g) (hh : Caged u h) :
   · exact le_max_of_le_left (hi.1 p hg)
   · exact le_max_of_le_right (hi.2 p hh)
 
-omit [Field K] in
-lemma Caged.rows (hg : Caged u g) (f : ∀ i, A i → R i) :
-    Caged u (fun i => (g i).rows (f i)) := hg
-
 lemma Caged.joint [∀ i, Fintype (R i)] {y : ∀ i, Gen K (R i × D.Let L)}
     (hg : Caged u g) (hy : Caged u y) (J : ℝ) :
     Caged u (D.joint J g y) :=
@@ -185,8 +179,6 @@ lemma live_rename_iff (e : Hom L M) :
 
 variable [CharZero K] {S : Setup K I} {s : Spec S}
 
-instance Setup.full (S : Setup K I) (i : I) : (S.C i).Full := ⟨fun h => (S.na i h).elim⟩
-
 lemma Spec.eventually_fst (s : Spec S) {p : I → Prop} :
     (∀ᶠ x : S.Pair in s.u, p (Sigma.fst x)) ↔ ∀ᶠ i in S.u, p i := by rw [← s.map]; rfl
 
@@ -220,7 +212,7 @@ lemma val_congr (ha : Caged S.u a) (ha' : Caged S.u a')
     (F.cheaper_zero ha ha' (eq.mono fun _ h => by rw [h]; exact .refl _))
     (F.cheaper_zero ha' ha (eq.mono fun _ h => by rw [h]; exact .refl _))
 
-lemma val_iso [ScoreAPI] (ha : Caged S.u a) (ha' : Caged S.u a')
+lemma val_iso (ha : Caged S.u a) (ha' : Caged S.u a')
     (he : ∀ᶠ i in S.u, ∃ e, Gen.Iso (a i) (a' i) e) : F.val a = F.val a' :=
   le_antisymm
     (F.cheaper_zero ha ha' (he.mono fun _ e => e.choose_spec.cheaper))
@@ -238,7 +230,7 @@ lemma Decor.iso_idCard (D : Decor τ) (K : Type) [Field K] (L M) :
 
 namespace Hand
 
-variable [ScoreAPI] (F : Hand s D)
+variable (F : Hand s D)
 
 lemma tax_append (L M : Layout τ) :
     F.tax (L ++ₗ M) = F.tax L + F.tax M := by

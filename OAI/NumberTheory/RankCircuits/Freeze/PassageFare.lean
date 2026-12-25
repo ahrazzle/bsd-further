@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 
@@ -10,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open EC Crystal.Deck Harp Square
-
-set_option synthInstance.maxSize 4096
 
 variable {E : Env} {z : Archive}
 
@@ -82,8 +81,6 @@ theorem returner_clearance (hs : Low s) (hj : SmallStep s j) :
   ((T.small_signal hs hj).safe (by trop)).clearance _
 
 end Torch
-
-variable [PlaceAPI]
 
 
 theorem ash_small (z : Archive) : (QS 200).Mod z.main.ash := by

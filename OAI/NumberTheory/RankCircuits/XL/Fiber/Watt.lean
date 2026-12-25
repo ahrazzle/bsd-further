@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Joule
 
@@ -70,7 +71,7 @@ lemma Ripe.cycl {ζ : ℂ} (h : IsPrimitiveRoot ζ (q.val ^ A.n)) :
     v q (ζ-1) = v q A.π ^ (d * (q.val+1)) := by
   have e := v_pow_primitive q (by rw [r.depth]; decide) h
   rw [r.depth,pow_one,Nat.totient_prime q.2] at e
-  apply (pow_left_inj₀ (by mist only) (by mist only) (Nat.sub_ne_zero_of_lt q.2.one_lt)).mp
+  apply (pow_left_inj₀ (by cash only) (by cash only) (Nat.sub_ne_zero_of_lt q.2.one_lt)).mp
   rw [e,pow_mul,← pow_mul _ (q.val+1),mul_comm (q.val+1),← fac,← map_pow,r.value]
 
 lemma Ripe.wall {s : Reel q} {g : Kq q} (e : line A.n s.1 = line A.n g) :
@@ -93,7 +94,7 @@ lemma circuit :
   · intro s j
     have seat (g : Kq q) : s.w (A.rib g) = 1 := by
       obtain ⟨_,_,e⟩ := k.seen g
-      have n : A.rib g ≠ 0 := by mist only [r.wall e,A.nz]
+      have n : A.rib g ≠ 0 := by xtrop +cash only [r.wall e,A.nz]
       exact A.peg_place n s (k.clear s j)
     rw [map_prod,map_pow,s.z,one_pow]
     exact Finset.prod_eq_one (fun _ _ => seat _)

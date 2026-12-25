@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Panel
 
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 variable {f : GL2 (Ade K) → ℂ} {l : Line K S}

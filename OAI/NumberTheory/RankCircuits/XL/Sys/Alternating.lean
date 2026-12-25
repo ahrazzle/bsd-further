@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sonar
@@ -42,7 +43,7 @@ lemma in_alt (ne : q ≠ l) {x : b.H} (hx : Inert q x) :
     simp [transfer_det, z, sq]
   · simp [h]
 
-variable [Sea] [Chebot] [Width] [Cofree]
+variable [Sea] [Chebot] [Width]
 
 lemma unroll (lp : l ≠ p) (a : ℤ_[p]) (ha : IsUnit (b.seed.trFr l - a))
     {x : b.H} (hx : Inert q x) (sx : Sph l x) :

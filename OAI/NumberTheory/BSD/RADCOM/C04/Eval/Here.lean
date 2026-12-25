@@ -17,16 +17,14 @@ namespace Map
 variable (F : W.Map V) [F.Here] (r : RP)
 
 /-- Restriction of evaluations at rational places. -/
-abbrev eval : (V.place r).Ev → (W.place r).Ev :=
-  (F.place r).toPlaces.eval
+abbrev eval : (V.place r).Ev → (W.place r).Ev := (F.place r).toPlaces.eval
 
 theorem measurable_eval : Measurable (F.eval r) := (F.place r).toPlaces.measurable_eval
 
-theorem map_eval : (V.place r).law.map (F.eval r) = (W.place r).law :=
-  (F.place r).toPlaces.map_eval
+theorem map_eval : (V.place r).law.map (F.eval r) = (W.place r).law := (F.place r).toPlaces.map_eval
 
-theorem len_eval (ω : (V.place r).Ev) {X U} (hx : (W.place r).Local X) (hu : U ≤ X.full) :
-    (F.eval r ω).len U = ω.len (F.c.cut U) :=
+theorem len_eval (ω : (V.place r).Ev) {X U} (hx : (W.place r).Local X) (hu : U ≤ X.full)
+    : (F.eval r ω).len U = ω.len (F.c.cut U) :=
   (F.place r).toPlaces.len_eval ω hx hu
 
 end Map

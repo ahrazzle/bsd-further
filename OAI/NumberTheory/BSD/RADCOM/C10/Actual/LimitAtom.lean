@@ -1,38 +1,39 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomLaws
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomRep
 
 /-! # Atom law at the limit -/
 
-open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.BSD.RADCOM.Sheet OAI.NumberTheory.HeckeWeil.AR Filter
+open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.BSD.RADCOM.Sheet OAI.NumberTheory.HeckeWeil.AR
+  Filter
 
-private theorem grille_const {ι : Type} [UPTheory] {U : Ultrafilter ι}
-    {C : Sheet} [C.Reg] [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLength]
-    {x y : C.Ob} {a : C.Cut} {X Y : (UP U (fun _ => C)).Ob} {A}
-    (hx : UP.RepOb (fun _ => x) X)
-    (hy : UP.RepOb (fun _ => y) Y)
-    (ha : UP.RepCut (U := U) (fun _ => a) A)
-    (h : x.Grille y a) : X.Grille Y A := by
+private theorem grille_const
+    {ι : Type} [UPTheory]
+    {U : Ultrafilter ι} {C : Sheet} [C.Reg] [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLength]
+    {x y : C.Ob} {a : C.Cut} {X Y : (UP U (fun _ => C)).Ob} {A} (hx : UP.RepOb (fun _ => x) X)
+    (hy : UP.RepOb (fun _ => y) Y) (ha : UP.RepCut (U := U) (fun _ => a) A) (h : x.Grille y a)
+    : X.Grille Y A := by
   refine ⟨ha.le (hx.full.mul hy.full) (.of_forall fun _ => h.le), ?_⟩
   intro ε hε
   obtain ⟨v, hv, le, lt⟩ := h.approx ε hε
-  have step (b) (hb : x.Grid y b) :
-      ∃ B, X.Grid Y B ∧ UP.RepCut (fun _ => b) B := by
+  have step (b) (hb : x.Grid y b) : ∃ B, X.Grid Y B ∧ UP.RepCut (fun _ => b) B := by
     induction hb with
     | cross hc hd =>
       have rc := (hx.fits.cut (.of_forall fun _ => hc)).rep
       have rd := (hy.fits.cut (.of_forall fun _ => hd)).rep
-      exact ⟨_, .cross (rc.le hx.full (.of_forall fun _ => hc))
-        (rd.le hy.full (.of_forall fun _ => hd)),
-        (rc.mul hy.full).sup (hx.full.mul rd)⟩
+      exact ⟨
+        _,
+        .cross (rc.le hx.full (.of_forall fun _ => hc)) (rd.le hy.full (.of_forall fun _ => hd)),
+        (rc.mul hy.full).sup (hx.full.mul rd)
+      ⟩
     | inf _ _ ih ij =>
       obtain ⟨_, hs, rs⟩ := ih
       obtain ⟨_, ht, rt⟩ := ij
       exact ⟨_, .inf hs ht, rs.inf rt⟩
   obtain ⟨B, hb, rb⟩ := step v hv
   refine ⟨B, hb, ha.le rb (.of_forall fun _ => le), ?_⟩
-  rw [tendsto_nhds_unique rb.len tendsto_const_nhds,
-    tendsto_nhds_unique ha.len tendsto_const_nhds]
+  rw [tendsto_nhds_unique rb.len tendsto_const_nhds, tendsto_nhds_unique ha.len tendsto_const_nhds]
   exact lt
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
@@ -88,19 +89,18 @@ private lemma limit_plug : r.limit.PlugLaw where
   rk_plug_ind c _ _ _ hl hw :=
     rk_plug r _ _ _ fun x => (r.kit x).rk_plug_ind c hl hw
 
-/-- Transfer atom law to limit. Passive diagonals (and slots)
+/--
+Transfer atom law to limit. Passive diagonals (and slots)
 are themselves stable on the nose, not just approximable in each
-finite system, ensuring uniformity for grid approximation. -/
+finite system, ensuring uniformity for grid approximation.
+-/
 public theorem limit_atomLaw
-    (stable : ∀ x y k b,
-      (r.kit x).passiveWindow k b = (r.kit y).passiveWindow k b)
-    (diag : ∀ x y k l b b' p,
-      (r.kit x).passive k l b b' p = (r.kit y).passive k l b b' p) :
-    r.limit.AtomLaw where
+    (stable : ∀ x y k b, (r.kit x).passiveWindow k b = (r.kit y).passiveWindow k b)
+    (diag : ∀ x y k l b b' p, (r.kit x).passive k l b b' p = (r.kit y).passive k l b b' p)
+    : r.limit.AtomLaw where
   toPlugLaw := limit_plug r
   atom_le t A :=
-    (r.rep_atom t A).le (r.rep_board t A).full
-      (.of_forall fun x => (r.kit x).atom_le ..)
+    (r.rep_atom t A).le (r.rep_board t A).full (.of_forall fun x => (r.kit x).atom_le ..)
   atom_free t A hm hi hb :=
     (r.rep_atom t A).eq_of_eq (r.rep_board t A).full
       (.of_forall fun x => (r.kit x).atom_free t A hm hi hb)
@@ -114,8 +114,7 @@ public theorem limit_atomLaw
     (r.rep_atom ..).eq_of_eq ((r.rep_atom ..).mul (r.rep_atom ..))
       (.of_forall fun x => (r.kit x).atom_split t h h₁ h₂)
   passive_grille k l b b' p :=
-    grille_const
-      ((r.rep_passiveWindow k b).congr (.of_forall fun x => stable x 0 k b))
+    grille_const ((r.rep_passiveWindow k b).congr (.of_forall fun x => stable x 0 k b))
       ((r.rep_passiveWindow l b').congr (.of_forall fun x => stable x 0 l b'))
       ((r.rep_passive k l b b' p).congr (.of_forall fun x => diag x 0 k l b b' p))
       ((r.kit 0).passive_grille ..)

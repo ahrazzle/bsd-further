@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Oct
@@ -12,7 +13,7 @@ open XL Gal North Seed Filter
 
 structure Spell (t : GQ → ℂ) : Prop where
   one : t 1 = 2
-  product (x y : GQ) : t x * t y = t (x*y) + sign y * t (x*y⁻¹)
+  product (x y : GQ) : t x * t y = t (x * y) + sign y * t (x * y⁻¹)
 
 namespace Spell
 
@@ -145,20 +146,20 @@ private lemma unique {t : GQ → ℂ} (ht : Spell t)
   dsimp [d] at s i
   linear_combination (-p+q-s+i)/2
 
-theorem rigid {t : GQ → ℂ} (ht : Spell t)
-    (agr : ∀ g ∈ o.quats, t g = o.tr g) :
-    (∀ g, t g = o.tr g) ∨ (∀ g, t g = sign g * o.tr g) := by
-  obtain ⟨u,hu,qu⟩ := o.outside_exists
+theorem rigid {t : GQ → ℂ} (ht : Spell t) (agr : ∀ g ∈ o.quats, t g = o.tr g)
+    : (∀ g, t g = o.tr g) ∨ (∀ g, t g = sign g * o.tr g) := by
+  obtain ⟨u, hu, qu⟩ := o.outside_exists
   have s := ht.square u
   rw [agr _ (o.quarter_mem qu), ← o.spell.square] at s
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp s with e|e
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp s with e | e
   · exact Or.inl (o.unique ht agr hu qu e)
   have k : ∀ g, sign g * t g = o.tr g := by
     refine o.unique ht.twist ?_ hu qu ?_
-    · intro g hg; rw [agr _ hg,sign_in (o.quats_inside hg),one_mul]
-    · rw [e,sign_out hu,neg_mul_neg,one_mul]
-  right; intro g
-  rw [← k,← mul_assoc, ← pow_two,sign_sq,one_mul]
+    · intro g hg; rw [agr _ hg, sign_in (o.quats_inside hg), one_mul]
+    · rw [e, sign_out hu, neg_mul_neg, one_mul]
+  right
+  intro g
+  rw [← k, ← mul_assoc, ← pow_two, sign_sq, one_mul]
 
 end Oct
 end OAI.NumberTheory.RankCircuits.LT.Outer

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Solve
 import Mathlib.Tactic.DeriveFintype
@@ -26,13 +27,13 @@ lemma Colors.merge {s t : Set ℕ} (hs : s.Finite) (ht : t.Finite) (d : Disjoint
 abbrev Vertex := Fin 3
 
 inductive Wing
-| here : Vertex → Wing
-| aux : Bool → Bool → Wing
+  | here : Vertex → Wing
+  | aux : Bool → Bool → Wing
 deriving DecidableEq, Fintype
 
 inductive Tile
-| core : Vertex → Tile
-| wing : Wing → Tile
+  | core : Vertex → Tile
+  | wing : Wing → Tile
 deriving DecidableEq, Fintype
 
 open Tile

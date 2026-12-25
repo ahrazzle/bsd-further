@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Frond
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Lantern
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Sew
@@ -31,8 +32,7 @@ private lemma norm_spool (x) : ‖ι x‖ = ‖x‖ := by
   rw [IsScalarTower.algebraMap_apply _ ℚ_[trio],norm_algebraMap,norm_one,mul_one]
   rfl
 
-private def lift (j : ZMod (trio.val ^ r)) :=
-  toZModPow r (uh j.val)
+private def lift (j : ZMod (trio.val ^ r)) := toZModPow r (uh j.val)
 
 private lemma close {x y : ℤ_[trio]} :
     toZModPow r x = toZModPow r y ↔ dist x y ≤ rad ^ r := by
@@ -173,15 +173,16 @@ private lemma fresh (ha : GoodDoff a t) (tw : ∀ᶠ q in cofinite, t' q = uh q 
 
 end Raise
 
-theorem cottage [Analytic.Lantern] : Cottage where
-  raise {N m} hn hm dv f hf {_ _} coeff twist r := by
-    obtain ⟨e,dv⟩ := dv
-    change m ∣ N * trio.val ^ e at dv
-    have : NeZero N := ⟨hn.ne'⟩
-    have : NeZero m := ⟨ne_zero_of_dvd_ne_zero (NeZero.ne _) dv⟩
-    obtain ⟨F,hF⟩ := Raise.dolls hm
-      (L := N * trio.val ^ (e + r*2))
-      (by rw [pow_add,← mul_assoc]; exact dvd_mul_of_dvd_left dv _)
-      (r := r) (by rw [pow_add,pow_mul,← mul_assoc]; apply dvd_mul_left)
-      f hf coeff.2.1
-    exact ⟨_,F,Raise.fresh coeff twist hF⟩
+/-- Weight raising only changes the power of three in the level. -/
+theorem raiseWeight
+    [Analytic.Lantern]
+    {m : ℕ} (hn : 0 < m) (hm : 3 ∣ m) (f : ModularForm (Gamma1 m) 1) (hf : Doffs f m)
+    {t t' : Nat.Primes → ℤ_[trio]} (coeff : GoodDoff (fun n ↦ (qExpansion 1 f).coeff n) t)
+    (twist : ∀ᶠ q : Nat.Primes in cofinite, t' q = uh q * t q)
+    : Bud trio m t' := by
+  have : NeZero m := ⟨hn.ne'⟩
+  intro r
+  obtain ⟨F, hF⟩ :=
+    Raise.dolls hm (L := m * trio.val ^ (r * 2)) (dvd_mul_right ..) (r := r)
+      (by rw [pow_mul]; apply dvd_mul_left) f hf coeff.2.1
+  exact ⟨_, F, Raise.fresh coeff twist hF⟩

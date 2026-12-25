@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
@@ -9,8 +10,10 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 open Sheet SectCode C11EC OAI.NumberTheory.HeckeWeil.AR Filter
 
-variable {C : Sheet} [C.Linear KB] [C.Length] {V : C.Ob}
-  {I Λ : Type} [Fintype I] (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
+variable
+  {C : Sheet} [C.Linear KB] [C.Length]
+  {V : C.Ob} {I Λ : Type} [Fintype I]
+  (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 
 /-- Finite test, high degree, detecting. -/
 structure Trial where
@@ -23,8 +26,7 @@ structure Trial where
 
 namespace Trial
 
-def score {A : Atlas I Λ} {x} (T : Trial A x) : C.Cut → ℝ :=
-  g.pay A x T.H T.J
+def score {A : Atlas I Λ} {x} (T : Trial A x) : C.Cut → ℝ := g.pay A x T.H T.J
 
 variable [Fintype Λ] [C.Reg] [C.Complete] [CodeFacts]
 

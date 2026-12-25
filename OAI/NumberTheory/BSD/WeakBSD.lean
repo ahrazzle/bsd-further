@@ -20,7 +20,7 @@ module
 
 public import Mathlib
 import OAI.NumberTheory.BSD.RADCOM.Join.Part24
-import OAI.NumberTheory.BSD.RADCOM.HasOrder
+import OAI.NumberTheory.BSD.RADCOM.ShortRank
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Analytic
 import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
 import OAI.NumberTheory.RankCircuits.LT.Coda
@@ -58,25 +58,31 @@ private theorem atlas_tune (E : WeierstrassCurve ℚ) [E.IsElliptic] (A : Atlas)
   rw [localEulerFactor, localPowerSeries, EC.localPolynomial_eq, hc, ← ht,
     ← EC.localPolynomial_eq, hp]
 
-/-- Apply the short-model lower bound at the actual order of vanishing, then
-transport the rank across the change of variables. -/
-private theorem rank_lower (lower : RADCOM.LowerShort) (E : WeierstrassCurve ℚ) [hE : E.IsElliptic]
-    (L : ℂ → ℂ) (hL : RankCircuits.HW.IsLFunction E L)
-    (a : ℕ) (ha : analyticOrderAt L 1 = (a : ℕ∞)) :
-    (a : Cardinal) ≤ RankCircuits.HW.pointRank E := by
-  rcases Nat.eq_zero_or_pos a with rfl | pos
-  · simp
-  obtain ⟨W, ⟨h₁,h₂,h₃,hd⟩, c, hc⟩ := RankCircuits.HW.exists_short E
-  have : W.IsShortNF := ⟨h₁,h₂,h₃⟩
-  rw [Δ_of_isShortNF] at hd
-  let C : RADCOM.Curve := ⟨W.a₄, W.a₆, right_ne_zero_of_mul hd⟩
-  have h : W = C.integral := by ext <;> first | assumption | rfl
-  replace hc : c • E = C.weier ℚ := by rw [hc, h]; rfl
-  obtain ⟨P, hP⟩ := lower C a pos ⟨E, hE, c, hc, L, hL, ha⟩
-  rw [RankCircuits.HW.pointRank, ← (RankCircuits.HW.VC.equiv E c).toIntLinearEquiv.rank_eq,
-    hc, ← (C.pointEquiv ℚ).toIntLinearEquiv.rank_eq]
-  exact Module.le_rank_iff.mpr
-    ⟨P, Fintype.linearIndependent_iff.mpr fun v hv => congrFun (hP v hv)⟩
+open Polynomial in
+private theorem eventually_trace {E : WeierstrassCurve ℚ} {W : RADCOM.Curve}
+    (u : WeierstrassCurve.VariableChange ℚ) (heq : u • E = W.weier ℚ)
+    {A : Atlas} (hA : ∀ p : Nat.Primes,
+      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
+    ∀ᶠ p in Filter.cofinite, W.tr p = A.trace p := by
+  filter_upwards [RankCircuits.HW.eventually_lp u heq] with p hp
+  have hp' : A.poly p =
+      1 - C (W.tr p) * X + C (p.val : ℤ) * X^2 :=
+    (hA p).symm.trans hp
+  have := congrArg (fun r => r.coeff 1) hp'.symm
+  simpa [Atlas.poly, coeff_X_pow] using this
+
+/-- Transport the rank once and test both inequalities on the same equation. -/
+private theorem rank_eq (rank : RADCOM.ShortRank)
+    (E : WeierstrassCurve ℚ) [hE : E.IsElliptic]
+    (A : Atlas) (hp : ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q)
+    (a : ℕ) (est : ∀ tr, tr =ᶠ[Filter.cofinite] A.trace → RADCOM.PrimeEstimates tr a) :
+    Module.rank ℤ E.toAffine.Point = (a : Cardinal) := by
+  obtain ⟨C, c, hc⟩ := RankCircuits.HW.exists_short E
+  -- The local polynomials identify the traces outside finitely many primes.
+  -- Use this one instance of the analytic estimates for both inequalities.
+  have hC := est C.tr (eventually_trace c hc hp)
+  rw [← (RankCircuits.HW.VC.equiv E c).toIntLinearEquiv.rank_eq, hc]
+  exact rank C a hC
 
 end OAI.NumberTheory.BSD
 
@@ -117,14 +123,12 @@ open OAI.NumberTheory in
 /-- The **weak Birch and Swinnerton-Dyer conjecture** over `ℚ`, a Clay Millennium Prize Problem. -/
 theorem weakBSD : NumberField.WeakBSD E := by
   obtain ⟨A, hA, hp⟩ := RankCircuits.LT.modularity E inferInstance
-  obtain ⟨L, hL, hseries, _⟩ := BSD.RADCOM.C09.Energy.Elliptic.continuation hA hp
-  obtain ⟨a, ha, hr⟩ := (BSD.RADCOM.Join.arithmetic E inferInstance L hL).2
-  refine ⟨L, ⟨fun z => (hL.1.analyticAt z).meromorphicAt, ?_⟩, ?_⟩
+  obtain ⟨L, hL, hseries, a, ha, est⟩ := BSD.RADCOM.C09.Energy.Elliptic.continuation hA
+  refine ⟨L, ⟨fun z => (hL.analyticAt z).meromorphicAt, ?_⟩, ?_⟩
   · intro s hs
     rw [hseries s hs, WeierstrassCurve.LSeries, BSD.atlas_tune E A hp]
-  · have h : Module.rank ℤ E.Point = (a : Cardinal) :=
-      le_antisymm hr (BSD.rank_lower BSD.RADCOM.Join.LowerShort E L hL a ha)
-    rw [(hL.1.analyticAt 1).meromorphicOrderAt_eq, ha, ENat.map_natCast,
+  · have h := BSD.rank_eq BSD.RADCOM.Join.ShortRank E A hp a est
+    rw [(hL.analyticAt 1).meromorphicOrderAt_eq, ha, ENat.map_natCast,
       Module.finrank_eq_of_rank_eq h]
     rfl
 

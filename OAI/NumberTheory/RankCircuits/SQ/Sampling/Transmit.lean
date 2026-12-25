@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Sampling.Walk
@@ -8,11 +9,7 @@ public import OAI.NumberTheory.RankCircuits.SQ.Correction.Wheel
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.SQ.Sampling
-
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 open NSA Growth HX HX.Obj
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {X : C.Obj}

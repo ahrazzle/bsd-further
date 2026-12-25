@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Venue
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
 
 /-! # Masks at finite mesh
 
@@ -99,7 +100,7 @@ lemma slab_le (z i) : a.slab z i ≤ host a.obj := by
   rw [a.peel i, host_mul]
   exact mul_le_mul' ((a.normal i).ker_le _) le_rfl
 
-lemma edge_le [C08.AlgebraTheory] (i) : a.edge i ≤ host a.thick.obj := by
+lemma edge_le (i) : a.edge i ≤ host a.thick.obj := by
   rw [a.thick_obj, a.peel i, ← mul_assoc, host_mul]
   exact mul_le_mul' ((a.center.diag (a.normal i).toBasic).diag_le _) le_rfl
 
@@ -116,7 +117,7 @@ lemma mask_anti {l r l' r'} (h : Set.Ico l' r' ⊆ Set.Ico l r) :
   exact meets_le (host a.thick.obj)
     (fun j : {j : Spot n // pos j ∈ Set.Ico l r} => a.edge j) ⟨i.val, h i.2⟩
 
-lemma clear_mask [C08.RectangleTheory] [W.Scaled] [R.Law] [R.HasTapes] (l r) :
+lemma clear_mask [W.Scaled] [R.Law] [R.HasTapes] (l r) :
     W.Clear T.obj (a.mask l r) := by
   refine Coh.Clear.map ?_ a.iso.integral a.center.neutral
   refine a.thick_basic.neutral.clear_full.meets fun i => ?_
@@ -124,7 +125,7 @@ lemma clear_mask [C08.RectangleTheory] [W.Scaled] [R.Law] [R.HasTapes] (l r) :
   exact (a.center.clear_diag (a.normal i).toInput _).mul
     (a.neutral_rest i).clear_full
 
-variable [C08.AlgebraTheory] {B : W.C.Ob}
+variable {B : W.C.Ob}
 
 lemma cyl_piece {C : W.G.Cut} (hc : C ≤ host B) (l r) :
     W.cyl a.thick.obj B (a.piece l r) C =

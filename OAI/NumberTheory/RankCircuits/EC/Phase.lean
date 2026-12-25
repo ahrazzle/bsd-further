@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Bichar
-public import OAI.NumberTheory.RankCircuits.EC.Monomial
 public import OAI.NumberTheory.RankCircuits.EC.Torus
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
@@ -15,8 +14,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.EC
 
-attribute [scoped expand_bichar] Bichar.zero_left Bichar.zero_right Bichar.add_left Bichar.add_right
-  Bichar.sub_left Bichar.sub_right Bichar.neg_left Bichar.neg_right Bichar.nsmul_left Bichar.nsmul_right
+attribute [scoped expand_bichar]
+  Bichar.zero_left Bichar.zero_right Bichar.add_left Bichar.add_right Bichar.sub_left
+  Bichar.sub_right Bichar.neg_left Bichar.neg_right Bichar.nsmul_left Bichar.nsmul_right
   Bichar.zsmul_left Bichar.zsmul_right Bichar.sum_left Bichar.sum_right
 
 /-- A Hamel projection onto rational vectors. -/
@@ -95,10 +95,14 @@ def phase : Bichar Z ℂ where
   nz _ _ := turn_ne _
   left x y z := by
     rw [← AddChar.map_add_eq_mul]
-    congr 1; simp only [map_add, Z.area]; ring
+    congr 1
+    simp only [map_add, Z.area]
+    ring
   right x y z := by
     rw [← AddChar.map_add_eq_mul]
-    congr 1; simp only [map_add, Z.area]; ring
+    congr 1
+    simp only [map_add, Z.area]
+    ring
 
 lemma phase_def (x y) : phase x y = turn (Z.area (bar x) (bar y)) := rfl
 
@@ -160,7 +164,7 @@ lemma up_mem (x : Grid n) : pr x.up ∈ grid n := by rw [pr_up]; exact x.propert
 
 /-- Fourier pairing, argument 1 spectral, argument 2 spatial. -/
 def chi (n : ℕ) : Bichar (Grid n) ℂ where
-  toFun x t := phase t.up x.up ^ (n*2)
+  toFun x t := phase t.up x.up ^ (n * 2)
   nz _ _ := pow_ne_zero _ (phase.ne_zero _ _)
   left x y z := by
     rw [← mul_pow, ← phase.add_right]

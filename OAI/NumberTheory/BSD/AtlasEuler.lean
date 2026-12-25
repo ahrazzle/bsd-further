@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Notes
 public import Mathlib.NumberTheory.ArithmeticFunction.LFunction
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Classic.Atlas
 
 open Filter PowerSeries ArithmeticFunction
-open scoped Classical
 
 variable (A : Atlas)
 
@@ -57,31 +57,24 @@ private lemma euler_pp (p : Nat.Primes) (k : ℕ) :
   obtain ⟨s, hs, hp⟩ := (H.and (eventually_finset_mem_atTop p)).exists
   refine hs.symm.trans ?_
   change (∏ q ∈ s, f q) _ = _
-  clear hs H
   rw [← Finset.prod_erase_mul _ _ hp]
-  suffices ∀ u : Finset Nat.Primes, p ∉ u →
-      ((∏ q ∈ u, f q) * f p) (p.val ^ k) = A.pp p k from
-    this _ (by simp)
-  intro u
-  induction u using Finset.induction with
-  | empty =>
-    rw [Finset.prod_empty, one_mul]
-    intro _
-    exact (ofPowerSeries_apply_pow p.prop.one_lt ..).trans (coeff_mk ..)
-  | @insert q u h ih =>
-    intro hp
-    rw [Finset.mem_insert, not_or] at hp
-    obtain ⟨hne, hpu⟩ := hp
-    rw [Finset.prod_insert h, mul_assoc, peel (Ne.symm hne)]
-    exact ih hpu
+  -- Away from p, each factor acts trivially at p^k against any right factor.
+  -- This property is closed under products by associativity.
+  have away := Finset.prod_induction (s := s.erase p) f
+    (fun a => ∀ g : ArithmeticFunction ℤ, (a * g) (p.val ^ k) = g (p.val ^ k))
+    (fun a b ha hb g => by rw [mul_assoc, ha, hb])
+    (fun g => by rw [one_mul])
+    (fun q hq => peel (Finset.mem_erase.mp hq).1)
+  rw [away]
+  exact (ofPowerSeries_apply_pow p.prop.one_lt ..).trans (coeff_mk ..)
 
-public theorem coeff_euler {ι : Type*} (e : ι ≃ Nat.Primes) :
-    (⟨A.coeff, A.coeff_zero⟩ : ArithmeticFunction ℤ) =
-      eulerProduct fun i => ofPowerSeries (e i) ((A.poly (e i) : PowerSeries ℤ).invOfUnit 1) := by
+public theorem coeff_euler {ι : Type*} (e : ι ≃ Nat.Primes)
+    : (⟨A.coeff, A.coeff_zero⟩ : ArithmeticFunction ℤ)
+      = eulerProduct fun i => ofPowerSeries (e i) ((A.poly (e i) : PowerSeries ℤ).invOfUnit 1) := by
   let : UniformSpace (ArithmeticFunction ℤ) := ArithmeticFunction.uniformSpace
   simp_rw [← A.mk_pp]
-  refine Eq.trans ?_ (e.tprod_eq
-    (fun q : Nat.Primes => ofPowerSeries q (PowerSeries.mk (A.pp q)))).symm
+  refine Eq.trans ?_
+    (e.tprod_eq (fun q : Nat.Primes => ofPowerSeries q (PowerSeries.mk (A.pp q)))).symm
   apply (IsMultiplicative.eq_iff_eq_on_prime_powers _ ⟨A.coeff_one, fun h => A.coeff_mul h⟩ _
     (isMultiplicative_eulerProduct _ fun q =>
       isMultiplicative_ofPowerSeries_of_isPrimePow _ q.prop.isPrimePow _ (by simp))).mpr

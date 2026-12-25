@@ -27,13 +27,12 @@ structure Shade (𝕜 : Type) [RCLike 𝕜] [MeasureSpace 𝕜] where
   ne : ∀ {g}, g ∈ pos 𝕜 → α g ≠ 0
   χ : rots 𝕜 → ℂ
   conj_χ : ∀ k, conj (χ k) = (χ k)⁻¹
-  left : ∀ (k : rots 𝕜) g, α ((k:GL2 𝕜)⁻¹ * g) = χ k * α g
+  left : ∀ (k : rots 𝕜) g, α ((k : GL2 𝕜)⁻¹ * g) = χ k * α g
   inv : ∀ g, α g⁻¹ = conj (α g)
   twist : ∀ g, α (snap g) = α g
   val : ℝ → ℝ
   pair : ∀ z t u, (α (tri z t u) + α (tri z t (-u))) / 2 = val t
-  abel : ∀ h t,
-    val t * shell 𝕜 (profile h) (2 * Real.cosh (t / dim 𝕜)) = h.curve t
+  abel : ∀ h t, val t * shell 𝕜 (profile h) (2 * Real.cosh (t / dim 𝕜)) = h.curve t
 
 namespace Shade
 
@@ -180,7 +179,7 @@ def night : Shade ℝ where
   left k _ := onPos_left (inv_mem k.2.2) (by rw [spin_left _ (inv_mem k.2), letter_inv k.2])
   inv _ := onPos_inv spin_inv
   twist _ := by simp [onPos, det_snap, spin_snap]
-  val t := 2 * Real.cosh (t/2)
+  val t := 2 * Real.cosh (t / 2)
   pair _ _ _ := by
     rw [onPos_eq (tri_pos ..), onPos_eq (tri_pos ..), spin_tri_pair]
     push_cast

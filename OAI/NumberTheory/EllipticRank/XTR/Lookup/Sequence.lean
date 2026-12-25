@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Factors
 import Mathlib.Algebra.BigOperators.Fin
@@ -72,9 +73,8 @@ with cheap uncomputation.
 -/
 def Mask (A S : Type) (m n : ℕ) :=
   ∃ (read : Fin n → S → A → B) (move : Fin n → A → Perm S),
-    (∀ i, Steps Click m (move i)) ∧
-    (∀ i, Steps Click m (fun a => (move i a)⁻¹)) ∧
-    ∀ a s, (∑ i, read i (move i a s)) = single a
+    (∀ i, Steps Click m (move i)) ∧ (∀ i, Steps Click m (fun a => (move i a)⁻¹))
+      ∧ ∀ a s, (∑ i, read i (move i a s)) = single a
 
 lemma Mask.frame {T : Type} (e : S ≃ T) (h : Mask A S m n) : Mask A T m n := by
   obtain ⟨r,p,c,d,f⟩ := h

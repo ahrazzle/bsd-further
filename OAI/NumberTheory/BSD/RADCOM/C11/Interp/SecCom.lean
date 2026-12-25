@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
 public import OAI.NumberTheory.BSD.RADCOM.Selector.StackDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
@@ -51,13 +51,13 @@ theorem stable_sec {Λ : Type*} {sel : Selector W.End Λ}
     (sel.cols S).Stable (P.sec a w L q S) :=
   ⟨P.sec_le_full .., fun s => (h s).map_sec ..⟩
 
-variable [C.Length] [SecService]
+variable [C.Length] [C11EC.PathFacts]
 
 theorem Comm.len_map_sec (h : P.Comm p) {L q} (hL : IsTwist L q) (hq : 0 < q)
     (a w) {S : Finset Γ} (hS : q < S.card) :
     len ((p.cols S).arr.map (P.sec a w L q S)) = q * len p.arr := by
   rw [sec, ← Arr.im_comp, h.secArr_comm, Arr.im_comp]
-  have m := (SecService.sec P).mono_secArr hL hq a w hS
+  have m := P.secLaw.mono_secArr hL hq a w hS
   rw [m.len_map ((p.cols (Fin q.toNat)).arr.im_le_full),
     Ob.Hom.arr_cols, Ob.colsMap_eq _ p.on]
   change len (p.arr.cols _) = _
@@ -67,7 +67,7 @@ theorem len_sec (P : GaugeOp W I) {L q} (hL : IsTwist L q) (hq : 0 < q)
     (a w) {S : Finset Γ} (hS : q < S.card) :
     len (P.sec a w L q S) = q * W.rk := by
   change len (P.secArr a w L q S) = _
-  rw [((SecService.sec P).mono_secArr hL hq a w hS).len_eq, src_secArr, Ob.rk_cols]
+  rw [(P.secLaw.mono_secArr hL hq a w hS).len_eq, src_secArr, Ob.rk_cols]
   rw [card_degree hq.le]
 
 end Comm
@@ -92,13 +92,13 @@ theorem res_surfSec (L B) {S T : Finset Tor2} (h : T ⊆ S) :
     (W.colsRes h).map (P.surfSec L B S) = P.surfSec L B T := by
   rw [surfSec, ← Arr.im_comp, res_surfSecArr, surfSec]
 
-theorem len_surfSec [C.Length] [SecService] {L B} (h : IsMat L B) (hp : BinPos B)
+theorem len_surfSec [C.Length] [C11EC.PathFacts] {L B} (h : IsMat L B) (hp : BinPos B)
     {S : Finset Tor2} {S₁ S₂ : Finset Γ}
     (h₁ : B 0 0 < S₁.card) (h₂ : B 1 1 < S₂.card)
     (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, ![x,y] ∈ S) :
     len (P.surfSec L B S) = B.det * W.rk := by
   change len (P.surfSecArr L B S) = _
-  rw [((SecService.surf P).mono_surfSecArr h hp h₁ h₂ hS).len_eq,
+  rw [(P.surfLaw.mono_surfSecArr h hp h₁ h₂ hS).len_eq,
     (P.surfSecArr_on ..).src, Ob.rk_cols, card_degree hp.det_pos.le]
 
 end OAI.NumberTheory.BSD.RADCOM.C11.GaugeOp

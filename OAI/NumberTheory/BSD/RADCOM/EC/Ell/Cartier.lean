@@ -16,37 +16,40 @@ variable (E : Curve) (A : Type) [CommRing A]
 
 theorem cartier_sz : (E.X A).Cartier (E.sz A) := by
   intro R P
-  obtain ⟨S,_,g,Q,hg,_,h,hz⟩ := reg_lift P
-  exact ⟨S,Q,g,hg,h,isRegular_iff_mem_nonZeroDivisors.mpr hz⟩
+  obtain ⟨S, _, g, Q, hg, _, h, hz⟩ := reg_lift P
+  exact ⟨S, Q, g, hg, h, isRegular_iff_mem_nonZeroDivisors.mpr hz⟩
 
 theorem divisor_origin : Divisor (E.sz A) (E.origin A) where
   cartier := E.cartier_sz A
   injective _ _ _ _ := rfl
-  image P := P.z_eq_zero.trans
-    ⟨fun h => ⟨(),h.symm⟩, fun ⟨_,e⟩ => e.symm⟩
+  image P := P.z_eq_zero.trans ⟨fun h => ⟨(), h.symm⟩, fun ⟨_, e⟩ => e.symm⟩
 
-theorem cartier_sz_fst (Y : Space A) :
-    ((E.X A).prod Y).Cartier ((fst _ _).comap (E.sz A)) := by
-  rintro R ⟨P,y⟩
-  obtain ⟨S,i,g,Q,hg,he,h,hz⟩ := reg_lift P
-  exact ⟨S,(Q,Y.mapOne i y),g,hg, Prod.ext h (show Y.mapOne g (Y.mapOne i y) = y by
-    rw [← mapOne_comp, he, mapOne_id]), isRegular_iff_mem_nonZeroDivisors.mpr hz⟩
+theorem cartier_sz_fst (Y : Space A) : ((E.X A).prod Y).Cartier ((fst _ _).comap (E.sz A)) := by
+  rintro R ⟨P, y⟩
+  obtain ⟨S, i, g, Q, hg, he, h, hz⟩ := reg_lift P
+  exact ⟨
+    S,
+    (Q, Y.mapOne i y),
+    g,
+    hg,
+    Prod.ext h (show Y.mapOne g (Y.mapOne i y) = y by rw [← mapOne_comp, he, mapOne_id]),
+    isRegular_iff_mem_nonZeroDivisors.mpr hz
+  ⟩
 
 variable {E A} [E.Smooth A]
 
-theorem divisor_point (p : pt A ⟶ E.X A) :
-    Divisor ((𝟙 _ - (E.X A).toPt ≫ p).comap (E.sz A)) p where
+theorem divisor_point (p : pt A ⟶ E.X A) : Divisor ((𝟙 _ - (E.X A).toPt ≫ p).comap (E.sz A)) p where
   cartier := by
-    let e : E.X A ≅ E.X A :=
-      { hom := 𝟙 _ - (E.X A).toPt ≫ p
-        inv := 𝟙 _ + (E.X A).toPt ≫ p
-        hom_inv_id := Hom.ext _ _ fun z => sub_add_cancel z (p ())
-        inv_hom_id := Hom.ext _ _ fun z => add_sub_cancel_right z (p ()) }
+    let e : E.X A ≅ E.X A := {
+      hom := 𝟙 _ - (E.X A).toPt ≫ p
+      inv := 𝟙 _ + (E.X A).toPt ≫ p
+      hom_inv_id := Hom.ext _ _ fun z => sub_add_cancel z (p ())
+      inv_hom_id := Hom.ext _ _ fun z => add_sub_cancel_right z (p ())
+    }
     exact (E.cartier_sz A).iso e
   injective _ _ _ _ := rfl
   image x := by
     have iff : (x - p ()).z = 0 ↔ x - p () = 0 := Proj.z_eq_zero _
-    exact iff.trans (sub_eq_zero.trans
-      ⟨fun h => ⟨_,h.symm⟩, fun ⟨_,h⟩ => h.symm⟩)
+    exact iff.trans (sub_eq_zero.trans ⟨fun h => ⟨_, h.symm⟩, fun ⟨_, h⟩ => h.symm⟩)
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

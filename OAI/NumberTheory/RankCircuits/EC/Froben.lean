@@ -1,5 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
+import OAI.NumberTheory.RankCircuits.Place.Uniformizer
 public import OAI.NumberTheory.RankCircuits.EC.KPoly
 public import OAI.NumberTheory.RankCircuits.EC.Coin
 public import OAI.NumberTheory.RankCircuits.EC.Overhead
@@ -22,13 +24,11 @@ local notation "v" => World.v w
 local notation "F" => Model.auto E.toModel (Job.act J g)
 local notation "good" => Base.clean_good E.toBase p clean
 
-variable [PlaceAPI]
-
 include clean
 
 lemma clean_upgrade {x} (hx : x ∈ J.S) (lt : v x < 1) : v x ≤ (p.val : ℝ)⁻¹ := by
   rw [World.v_fin,←J.fin_read V hx] at *
-  exact PlaceAPI.unram_norm (J.clean_unram clean) V lt
+  exact Unram.le_inv_p (J.clean_unram clean) V lt
 
 lemma rho_clean_upgrade {P} (hp : P ∈ J.full) (lt : E.rho w P < 1) :
     E.rho w P ≤ (p.val : ℝ)⁻¹ := by
@@ -38,7 +38,7 @@ lemma rho_clean_upgrade {P} (hp : P ∈ J.full) (lt : E.rho w P < 1) :
 variable (hg : IsFrobenius V g)
 include hg
 
-omit clean [PlaceAPI] in
+omit clean in
 lemma froben_lt {x} (hx : x ∈ J.S) (le : v x ≤ 1) : v (J.act g x - x^p.val) < 1 := by
   rw [World.v_fin, ←J.fin_read V hx] at le
   rw [World.v_fin,map_sub,map_pow,←J.act_read g hx,J.fin_incl,←J.fin_read V hx]
@@ -51,8 +51,8 @@ lemma froben_le {x} (hx : x ∈ J.S) (le : v x ≤ 1) :
 
 lemma froben_isometry {x} (hx : x ∈ J.S) : v (J.act g x) = v x := by
   rw [World.v_fin,World.v_fin,←J.act_read g hx,J.fin_incl,←J.fin_read V hx,
-    PlaceAPI.eq_frobeniusAt (J.clean_unram clean) hg]
-  exact PlaceAPI.frobeniusAt_norm V _
+    pad_frob_unique (J.clean_unram clean) hg]
+  exact pad_frob_norm V _
 
 lemma rho_froben {P} (hp : P ∈ J.full) : E.rho w (F P) = E.rho w P := by
   rcases eq_or_ne P 0 with rfl|pn
@@ -61,7 +61,7 @@ lemma rho_froben {P} (hp : P ∈ J.full) : E.rho w (F P) = E.rho w P := by
   have hx : v (E.T.x (F P)) = v (E.T.x P) := by
     rw [E.auto_x]
     exact J.froben_isometry clean hg (J.x_mem hp)
-  mist only [hx, E.rho_x w pn,E.rho_x w fn]
+  lcash only [hx, E.rho_x w pn,E.rho_x w fn]
 
 lemma reduce_froben {P} (hp : P ∈ J.full) :
     (good).reduce (J.fin V) (F P) = (good).frob ((good).reduce (J.fin V) P) := by
@@ -91,13 +91,13 @@ lemma froben_char {P} (hp : P ∈ J.full) :
     J.reduce_froben clean hg hf, J.reduce_froben clean hg hp]
   exact (good).frob_char _
 
-omit clean hg [PlaceAPI] in
+omit clean hg in
 lemma v_coeff_map (V : FinEmb J.K p) (A : ℤ[X]) (n : ℕ) :
     (World.fin (J.fin V)).v ((A.map (Int.castRingHom ℂ)).coeff n) ≤ 1 := by
   rw [coeff_map,Int.coe_castRingHom]
-  mist only
+  cash only
 
-omit clean hg [PlaceAPI] in
+omit clean hg in
 lemma eval_mem_int {x} (hx : x ∈ J.S) (A : ℤ[X]) :
     (A.map (Int.castRingHom ℂ)).eval x ∈ J.S := by
   induction A using Polynomial.induction_on' with

@@ -71,7 +71,7 @@ lemma album_coord (b : (z.Duo r).Label) (a v i) :
 abbrev Demo (r : Shard) := z.theater.Reg r (z.Duo r)
 
 lemma hue_album {p : z.Demo r} (h : z.theater.Tone r _ p) (a v) :
-    Hue z.chart (Kit.st p.desk.2) (z.aperture v) (fun u => z.album (p.signal u) a v) := by
+    Hue z.chart (XKit.st p.desk.2) (z.aperture v) (fun u => z.album (p.signal u) a v) := by
   refine Hue.by_pi (fun i u => z.encode (z.album (p.signal u) a v) i)
     (fun i => ?_) (fun _ _ e => z.encode.injective (funext e))
   simp_rw [album_coord]

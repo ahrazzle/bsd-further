@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Swing
@@ -16,15 +17,15 @@ local notation "G" => GL2 (Ade K)
 open scoped Pointwise
 
 /-- The nth rung. -/
-@[expose] def rung (K : Type) [Field K] [NumberField K] (s : ℝ) (n : ℕ) :
-    GL2 (Ade K) := diagA (Ade.dial K s ^ n)
+@[expose]
+def rung (K : Type) [Field K] [NumberField K] (s : ℝ) (n : ℕ) : GL2 (Ade K) :=
+  diagA (Ade.dial K s ^ n)
 
 /-- Growth rate of a sheet up the tower, tested on every compact. -/
 structure Tempo (s : ℝ) (A : Amp G) (r : ℝ) : Prop where
   pos : 0 < r
-  bound (C : Set G) (hC : IsCompact C) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ n, ∀ x ∈ C, ∀ y,
-      ‖sheet s A (rung K s n * x) y‖ ≤ M * r ^ n
+  bound (C : Set G) (hC : IsCompact C)
+    : ∃ M : ℝ, 0 ≤ M ∧ ∀ n, ∀ x ∈ C, ∀ y, ‖sheet s A (rung K s n * x) y‖ ≤ M * r ^ n
 
 /-- A set contains at most N points of each orbit. -/
 private def Thin (s : ℝ) (C : Set G) (N : ℕ) : Prop :=

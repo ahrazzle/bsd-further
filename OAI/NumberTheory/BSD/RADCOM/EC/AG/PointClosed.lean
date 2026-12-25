@@ -13,16 +13,13 @@ membership is given by equations in the ring. Useful for density arguments.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
-open CategoryTheory Space
-
 variable {A B : Type} [CommRing A] [CommRing B] {X Y : Space A} {R S : LR A}
 
 namespace Space.Sub
 
 /-- Membership is given by equations on local-ring charts. -/
 def PointClosed (Z : X.Sub) : Prop :=
-  ∀ ⦃R⦄ (x : X R), ∃ s : Set R, ∀ {S : LR A} (f : R →ₐ[A] S),
-    Z (X.mapOne f x) ↔ ∀ r ∈ s, f r = 0
+  ∀ ⦃R⦄ (x : X R), ∃ s : Set R, ∀ {S : LR A} (f : R →ₐ[A] S), Z (X.mapOne f x) ↔ ∀ r ∈ s, f r = 0
 
 namespace PointClosed
 
@@ -40,16 +37,19 @@ theorem base (h : Z.PointClosed) (φ : A →+* B) : (Z.base φ).PointClosed := b
   exact hs (S := S.restrict φ) ⟨f.toRingHom, fun a => f.commutes (φ a)⟩
 
 /-- Reflect membership by a collectively detecting family. -/
-theorem detect (h : Z.PointClosed) (x : X R)
-    (hd : ∀ r : R, (∀ (S : LR A) (f : R →ₐ[A] S), Z (X.mapOne f x) → f r = 0) → r = 0) :
-    Z x := by
+theorem detect
+    (h : Z.PointClosed)
+    (x : X R) (hd : ∀ r : R, (∀ (S : LR A) (f : R →ₐ[A] S), Z (X.mapOne f x) → f r = 0) → r = 0)
+    : Z x := by
   obtain ⟨s, hs⟩ := h x
   rw [← mapOne_id x, hs]
   intro r hr
   exact hd r (fun S f hf => (hs f).mp hf r hr)
 
-theorem of_mapOne (h : Z.PointClosed) {x : X R} {f : R →ₐ[A] S}
-    (hf : Function.Injective f) (hx : Z (X.mapOne f x)) : Z x :=
+theorem of_mapOne
+    (h : Z.PointClosed)
+    {x : X R} {f : R →ₐ[A] S} (hf : Function.Injective f) (hx : Z (X.mapOne f x))
+    : Z x :=
   h.detect x fun _ hr => hf ((hr S f hx).trans (map_zero f).symm)
 
 end PointClosed

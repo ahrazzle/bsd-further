@@ -158,28 +158,34 @@ lemma tendsto_gap_clear {x z : NW → W.N.Cut} {X Z}
   (hx.len.sub (hx.inf hz).len).congr' ((h.and j).mono fun _ hi =>
     (W.νη.gap_cut (W.νη.dom_all _) hi.1 hi.2).symm)
 
-variable [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
-    [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
+variable
+  [W.Core]
+  {G : QGroup} {a : ℕ} (r : Room W G a) [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
-theorem profile_result {I ι : Type} [Fintype I] [Fintype ι] {P : Pins I} {Y : r.limit.N.Ob}
-      {X} (hx : P.Legal X) (q) {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg) (t) :
-    (∃ (g : GapProfile (fun U : Term r.limit P Y => U.rk X)) (d : ℝ), d ≤ 0 ∧
-      r.limit.R X q p t = d + g.payoff p t ∧
-      ∀ {κ : Type} [Fintype κ] {p' : Pens κ (Term r.limit P Y)}, p'.Nonneg →
-        ∀ u : ℝ, d + g.payoff p' u ≤ r.limit.R X q p' u) ∧
-    t * Y.rk - ∑ i, p.w i * (Y.rk - (p.tgt i).rk X) ≤ r.limit.R X q p t := by
-  obtain ⟨c,hc,σ,hσ,rfl⟩ := exists_ctx_signal r.limit hx q
-  obtain ⟨y,hy⟩ := UP.RepOb.exists_rep Y
+theorem profile_result
+    {I ι : Type} [Fintype I] [Fintype ι]
+    {P : Pins I} {Y : r.limit.N.Ob} {X} (hx : P.Legal X)
+    (q)
+    {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg)
+    (t)
+    : (∃ (g : GapProfile (fun U : Term r.limit P Y => U.rk X)) (d : ℝ),
+        d ≤ 0 ∧ r.limit.R X q p t = d + g.payoff p t
+          ∧ ∀ {κ : Type} [Fintype κ] {p' : Pens κ (Term r.limit P Y)},
+            p'.Nonneg → ∀ u : ℝ, d + g.payoff p' u ≤ r.limit.R X q p' u)
+      ∧ t * Y.rk - ∑ i, p.w i * (Y.rk - (p.tgt i).rk X) ≤ r.limit.R X q p t := by
+  obtain ⟨c, hc, σ, hσ, rfl⟩ := exists_ctx_signal r.limit hx q
+  obtain ⟨y, hy⟩ := UP.RepOb.exists_rep Y
   have ur := r.repTerm_rep c hy
   have hu U := (ur U).up hy.fits
-  refine profile_abstract NW.ul (hc.pos_core r.limit) (Term.rk · X)
-    (Term.rk_top hx) (Term.rk_bot hx)
+  refine profile_abstract NW.ul (hc.pos_core r.limit) (Term.rk · X) (Term.rk_top hx)
+    (Term.rk_bot hx)
     (fun i => r.testD_full c.toDesk i (ask σ i) (y i))
     (Moments.testD_dev c.toDesk hc.pos σ hy.fits)
-    (fun i => r.domain_le ..) (r.tendsto_len_domain c.toDesk σ hy) ?_
+    (fun i => r.domain_le ..)
+    (r.tendsto_len_domain c.toDesk σ hy) ?_
     (fun i U => W.νη.cut (r.repTerm c y U i))
-    (fun i U => W.νη.cut_mono (r.repTerm_le c hy U i)) ?_ ?_
-    (r.limit.R X (σ ∘ c.incl.anc)) ?_ hp t
+    (fun i U => W.νη.cut_mono (r.repTerm_le c hy U i))
+    ?_ ?_ (r.limit.R X (σ ∘ c.incl.anc)) ?_ hp t
   · have h := (r.rep_core c.toDesk).mul hy.full
     rw [← Term.rk_top (s := r.limit) (Y := Y) hx, ← hc.len_eval hx, Term.eval_top]
     refine tendsto_len_clear h (y := fun i => c.board (r.kit i) * y i) (.of_forall fun i => ?_)

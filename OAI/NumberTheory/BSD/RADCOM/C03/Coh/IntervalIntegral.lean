@@ -65,9 +65,6 @@ theorem Isom.deg_map (h : W.Isom A B f) (hx : W.Reg A X) :
   (congrArg (fun g : W.G.Arr => W.deg B (g.map X)) h.eta_lift.symm).trans
     (hx.deg_map_of_iso (W.lift_on ..) h.iso_lift)
 
-theorem Below.host_iff (h : W.Below A B) : W.Host A X ↔ W.Host B X :=
-  ⟨fun hx => ⟨h.right, h.eta ▸ hx.le⟩, fun hx => ⟨h.left, h.eta.symm ▸ hx.le⟩⟩
-
 theorem Below.reg_iff (h : W.Below A B) : W.Reg A X ↔ W.Reg B X := by
   constructor
   · intro hx
@@ -160,13 +157,6 @@ theorem eta_postMap_incl :
 theorem post : W.Below (W.post A X) (W.post B X) :=
   W.below hx.bundle_post (h.reg_iff.mp hx).bundle_post
     (by wt) (h.eta_postMap_incl hx)
-
-theorem deg_diff_le :
-    W.deg B X - W.deg A X ≤ W.d B - W.d A := by
-  have := (h.post hx).d_le
-  rw [hx.d_post, (h.reg_iff.mp hx).d_post] at this
-  rw [sub_le_sub_iff, add_comm]
-  exact sub_le_sub_iff.mp this
 
 end Below
 end OAI.NumberTheory.BSD.RADCOM.Coh

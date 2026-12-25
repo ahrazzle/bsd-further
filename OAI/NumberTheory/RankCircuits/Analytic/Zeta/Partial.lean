@@ -11,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Zeta
 
-
 open Complex Metric Filter Set
 open scoped Topology
 
@@ -19,8 +18,7 @@ open OAI.NumberTheory.HeckeWeil.E1
 
 variable {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
 
-def Spectrum.fraction (w : Spectrum K) (s : ℂ) :=
-  (1/(s-w.z) - 1/(1-s-w.z))/2
+def Spectrum.fraction (w : Spectrum K) (s : ℂ) := (1 / (s - w.z) - 1 / (1 - s - w.z)) / 2
 
 variable (K)
 

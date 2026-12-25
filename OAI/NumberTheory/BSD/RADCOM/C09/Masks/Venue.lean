@@ -16,7 +16,6 @@ Also: transporting trials along isomorphisms of center tapes.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Masks
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
-open scoped Classical
 
 variable {W : Coh} {G : QGroup} {L : Weaver W G} {I J : Type}
 
@@ -110,8 +109,6 @@ lemma domain_meets (hM : M ≤ host v.obj) (z) :
     rw [ray, rem, host_mul, ← mul_assoc]
     rfl
   exact fun _ => v.c.kAt_le ..
-
-variable [C08.AlgebraTheory]
 
 lemma beam_le (hT : T.Basic) (i) : v.beam T i ≤ host T.obj * host v.obj := by
   rw [v.peel i, host_mul, ← mul_assoc, ← host_mul]

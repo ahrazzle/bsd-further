@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Tune
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -20,7 +19,7 @@ variable {J : Stencil C F G} {L : Desk C I G}
 open Virtual Chip Filter Theater Sheet
 
 variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v : K →+* P}
-variable {W : World S v α} {T : Theater S v α}
+variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
 
@@ -51,12 +50,12 @@ lemma play_old
   rw [word,Word.all_map,center,readout_all _ _ (by intro _ _ _; rfl)] at h
   exact h i
 
-abbrev base (R : T.Rehearsal) (B : Block R.J) : Log S P α := ⟨_,B.physical⟩
+abbrev base (R : T.Rehearsal) (B : XBlock R.J) : Log S P α := ⟨_,B.physical⟩
 
 /-- Equip the midpoint argument with its semantic budgets and dials.
 Get a suitable common starting tape from eventuality in the `stage` filter. -/
 lemma exist_rig (e : Hydro T.E)
-    {ts} (g : Valid T.c ts) (finite : ⊥ < T.cost 0)
+    {ts} (g : XValid T.c ts) (finite : ⊥ < T.cost 0)
     {f : I → α → P} (held : ∀ i, T.c.Holds (S.core 0) (f i))
     (unit : ∀ i k, ‖f i k‖ ≤ 1)
     (q p : ℝ) (eq : T.endpoint ts (Ask J L f) = q) (ep : T.endpoint ts (Full L f) = p)

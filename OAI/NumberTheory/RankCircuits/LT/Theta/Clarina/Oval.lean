@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Group
@@ -11,13 +12,12 @@ open MeasureTheory Filter Topology XL.Auto GL2
 open scoped Real ComplexConjugate ComplexOrder
 namespace Theta.Clarina
 
-
 def e : AddChar ℂ ℂ where
   toFun z := Complex.exp (z.re * (4 * π * Complex.I))
   map_zero_eq_one' := by simp
   map_add_eq_mul' := by
     intro x y
-    simp [add_mul,Complex.exp_add]
+    simp [add_mul, Complex.exp_add]
 
 lemma e_def (z : ℂ) : e z = Complex.exp (z.re * (4 * π * Complex.I)) := rfl
 

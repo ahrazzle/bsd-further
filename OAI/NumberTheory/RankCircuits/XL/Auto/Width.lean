@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
@@ -13,11 +14,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 namespace Symb
 
@@ -27,8 +26,7 @@ section
 
 variable {W : Type*} [AddCommGroup W]
 
-def edge (k : KA) : Symb W →+ W :=
-  (Paths.eval ((0 : ℚ) : P) ∞).comp (Sect.eval (ig k))
+def edge (k : KA) : Symb W →+ W := (Paths.eval ((0 : ℚ) : P) ∞).comp (Sect.eval (ig k))
 
 lemma edge_apply (s : Symb W) (k : KA) :
     edge k s = s (ig k) ((0 : ℚ) : P) ∞ := rfl

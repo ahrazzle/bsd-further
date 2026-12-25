@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Leads
@@ -45,7 +46,7 @@ private lemma stack_iso (x : I → QBox A E) (n : I → Slots) :
   · simp [QBox.stack, Equiv.sigmaAssoc, pile, h]
     exact fun he => (h he).elim
 
-lemma w_bias [Price.ScoreRules] [WidthRules] [VolAPI]
+lemma w_bias
     [Nonempty I] [Finite A] [Nonempty A] [Finite E]
     {x : I → QBox A E} (hx : ∀ i, (x i).Full) (n : I → Slots) :
     rcard (Σ i, n i) * f.w (stack (Σ i, n i) (fun p => x p.1)) ≤
@@ -132,7 +133,7 @@ private lemma log_cost (L N : ℝ) (hl : 0 < L) (hn : 0 ≤ N) :
   rw [log_div (by positivity) hl.ne'] at h
   linear_combination L*h + div_mul_cancel₀ (L+N) hl.ne'
 
-lemma w_stack [Price.ScoreRules] [WidthRules] [VolAPI]
+lemma w_stack
     {A E : Type} [Finite A] [Nonempty A] [Finite E]
     {x : r.Label → QBox A E} (hx : ∀ i, (x i).Full)
     {f : Fare} (hf : f.h = r.h) :

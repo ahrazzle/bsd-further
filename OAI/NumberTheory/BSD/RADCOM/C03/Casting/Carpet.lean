@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.LedgerMap
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.LedgerRank
@@ -13,17 +14,13 @@ variable {c : Loom} {X Y Z : Shape c} {a b d : c.g.G}
 namespace Ribbon
 variable (X Y : Shape c)
 
-def inl : Ribbon X (X.plus Y) :=
-  mk fun a => Wire.fwd _ (X.inl Y a)
+def inl : Ribbon X (X.plus Y) := mk fun a => Wire.fwd _ (X.inl Y a)
 
-def inr : Ribbon Y (X.plus Y) :=
-  mk fun a => Wire.fwd _ (X.inr Y a)
+def inr : Ribbon Y (X.plus Y) := mk fun a => Wire.fwd _ (X.inr Y a)
 
-def fst : Ribbon (X.plus Y) X :=
-  mk fun a => Wire.back _ (X.inl Y a)
+def fst : Ribbon (X.plus Y) X := mk fun a => Wire.back _ (X.inl Y a)
 
-def snd : Ribbon (X.plus Y) Y :=
-  mk fun a => Wire.back _ (X.inr Y a)
+def snd : Ribbon (X.plus Y) Y := mk fun a => Wire.back _ (X.inr Y a)
 
 lemma unit_zero : unit (0 : Shape c) = 0 :=
   ext fun _ => Matrix.ext fun i => isEmptyElim i
@@ -32,8 +29,7 @@ end Ribbon
 
 namespace Loom
 
-def preadd (c : Loom) :
-    Builder.Preadd (Symbol c) (fun A B => Ribbon A.shape B.shape) where
+def preadd (c : Loom) : Builder.Preadd (Symbol c) (fun A B => Ribbon A.shape B.shape) where
   id A := .unit A.shape
   comp := Ribbon.comp
   plus := Symbol.plus
@@ -113,7 +109,7 @@ lemma isPure (c : Loom) : c.carpet.Pure where
     rw [Carpet.box,left]
     exact len_grid x y
 
-lemma grid (c : Loom) [Stage.GridTheory] : c.carpet.Grid where
+lemma grid (c : Loom) : c.carpet.Grid where
   reg_box {A B} _ _ hx hy := by
     rw [Carpet.box,left]
     exact (Ledger.grid A.pal B.pal hx hy).1

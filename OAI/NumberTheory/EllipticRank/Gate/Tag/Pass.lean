@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Ink
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Competition
@@ -8,16 +9,12 @@ public import OAI.NumberTheory.EllipticRank.Gate.Ord.Double
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
-open Theater Frame
 variable {t : Theater} {r : Shard}
 
 open OAI.NumberTheory.RankCircuits.Spectrum
@@ -53,7 +50,7 @@ variable (h : Hinge p.x)
 
 lemma fog_nn (t : Theater) (r) : 0 ≤ t.fog r := (t.mist_nn r).trans (t.mist_le r)
 
-variable [WAPI] [PrismAPI] (est : Estate t.kit)
+variable [WAPI] [PrismAPI] (est : XEstate t.kit)
 include est
 
 /-- Shade the pair: the row schedule has room for translator

@@ -30,8 +30,7 @@ end Zone
 
 namespace Bill
 
-def restrict (a : Bill) (S : Zone r) : Bill :=
-  zip (· * ·) (by simp) a S.bill
+def restrict (a : Bill) (S : Zone r) : Bill := zip (· * ·) (by simp) a S.bill
 
 lemma restrict_mul (a : Bill) (S : Zone r) (v : Abs q) :
     a.restrict S v = a v * S.bill v := rfl

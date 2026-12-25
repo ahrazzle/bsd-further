@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Ascent
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 /-!
 Completed functional equations, using pairs of entire functions.
@@ -16,7 +15,6 @@ Closed under virtual products.
 
 open DirSeries Filter
 open scoped Topology ComplexConjugate
-
 
 def scale (N : ℚ) := wave (Real.log N / 2)
 
@@ -32,8 +30,7 @@ lemma scale_mul {N M : ℚ} (n : 0 < N) (m : 0 < M) (s : ℂ) :
   unfold scale
   rw [Rat.cast_mul,Real.log_mul (by positivity) (by positivity),add_div, wave_add]
 
-def completed (E : Echo) (d : ℤ) (N : ℚ) (s : ℂ) :=
-  scale N s * diskGamma s ^ d * E.L s
+def completed (E : Echo) (d : ℤ) (N : ℚ) (s : ℂ) := scale N s * diskGamma s ^ d * E.L s
 
 lemma completed_ne (E : Echo) (d : ℤ) (N : ℚ) {s : ℂ} (hs : 0 < s.re) :
     completed E d N s ≠ 0 :=
@@ -51,7 +48,7 @@ lemma anchor_completed (E : Echo) (d : ℕ) (N : ℚ) :
   exact ((anchor_scale _).mul (diskGamma_anchor.pow d)).mul (echo_anchor E)
 
 /-- Conjugated reflection. -/
-def flip (A : ℂ → ℂ) (s : ℂ) := conj (A (1-conj s))
+def flip (A : ℂ → ℂ) (s : ℂ) := conj (A (1 - conj s))
 
 lemma diff_bar {A : ℂ → ℂ} (h : Differentiable ℂ A) :
     Differentiable ℂ (fun s ↦ conj (A (conj s))) :=
@@ -75,8 +72,7 @@ structure Reflect (E : Echo) (d : ℤ) (N : ℚ) (μ : ℂ) (A B : ℂ → ℂ) 
   ne : ∀ s : ℂ, 1 < s.re → B s ≠ 0
   fe : ∀ s, A s * flip B s = μ * flip A s * B s
 
-def Mirror (E : Echo) (d : ℤ) (N : ℚ) (μ : ℂ) :=
-  ∃ A B, Reflect E d N μ A B
+def Mirror (E : Echo) (d : ℤ) (N : ℚ) (μ : ℂ) := ∃ A B, Reflect E d N μ A B
 
 variable {E F : Echo} {d e : ℤ} {N M : ℚ} {μ ν : ℂ} {A B : ℂ → ℂ}
 

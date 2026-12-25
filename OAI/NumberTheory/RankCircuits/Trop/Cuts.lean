@@ -4,7 +4,7 @@ module
 public meta import OAI.NumberTheory.RankCircuits.Trop.Problem
 
 /-!
-Certificate construction shared by the two multiscale solvers.
+Certificates for contradictions between size comparisons at several scales.
 -/
 
 public meta section
@@ -21,7 +21,7 @@ def Piece.hyps (p : Piece) : List Lit :=
   match p.row with
   | .eq m => m.prem?.toList
   | .cost .. => []
-  | .cmp _ x y c => if p.flip then [c.flip,y.nz] else [c,x.nz]
+  | .cmp _ x y c => if p.flip then [c.flip, y.nz] else [c, x.nz]
 
 /-- Requires previously marked bound on this scale. -/
 private def Piece.dep? (p : Piece) : Option Scale :=
@@ -36,8 +36,7 @@ structure Force where
   rest : Array (Piece × Nat)
 deriving Inhabited
 
-def Force.deps (f : Force) : List Nat :=
-  f.rest.toList.filterMap fun (p,_) => p.dep?.map (·.idx)
+def Force.deps (f : Force) : List Nat := f.rest.toList.filterMap fun (p, _) => p.dep?.map (·.idx)
 
 structure Conflict where
   marks : Array Force
@@ -48,57 +47,59 @@ private def unitCert (hy : Lit → Expr) (m : Monomial) : Builder Cert := do
   match m with
   | .one x =>
     let a ← locate x.e
-    return ⟨a.code,a.toCert.args (c.withBasis ``Mag.ofOne)⟩
+    return ⟨a.code, a.toCert.args (c.withBasis ``Mag.ofOne)⟩
   | .mul x y z pr =>
     let a ← locate x.e
     let b ← locate y.e
     let d ← locate z.e
     let th := c.withBasis ``Mag.ofMul |> a.useAt |> b.useAt |> d.useAt
-    return ⟨(a.code.plus b.code).plus d.code.swap,mkApp2 th pr (hy z.nz)⟩
+    return ⟨(a.code.plus b.code).plus d.code.swap, mkApp2 th pr (hy z.nz)⟩
   | .inv x y pr =>
     let a ← locate x.e
     let b ← locate y.e
     let th := c.withBasis ``Mag.ofInv |> a.useAt |> b.useAt
-    return ⟨a.code.plus b.code,mkApp2 th pr (hy x.nz)⟩
+    return ⟨a.code.plus b.code, mkApp2 th pr (hy x.nz)⟩
   | .pow x y n pr =>
     let a ← locate x.e
     let b ← locate y.e
     let th := c.withBasis ``Mag.ofPow |> a.useAt |> b.useAt
-    return ⟨(a.code.times n).plus b.code.swap,mkApp3 th (mkRawNatLit n) pr (hy x.nz)⟩
+    return ⟨(a.code.times n).plus b.code.swap, mkApp3 th (mkRawNatLit n) pr (hy x.nz)⟩
 
-private def pieceCert (p : Piece) (thm : Name → Expr) (hy : Lit → Expr)
-    (marks : Std.HashMap Nat Expr) (target : Bool) : Builder Cert := do
+private def pieceCert
+    (p : Piece) (thm : Name → Expr) (hy : Lit → Expr) (marks : Std.HashMap Nat Expr) (target : Bool)
+    : Builder Cert := do
   match p.row with
   | .eq m =>
     let u ← unitCert hy m
     let c ← read
     let u := if p.flip then u.neg (c.withBasis ``Mag.negUnit) else u
-    return ⟨u.code,u.args (thm ``Mag.ofUnit)⟩
+    return ⟨u.code, u.args (thm ``Mag.ofUnit)⟩
   | .cost g x =>
     let a ← locate x.e
     let ap n := a.toCert.args (mkApp (thm n) g.g)
     if p.flip then
-      return ⟨a.code.swap,mkApp (ap ``Mag.marked) marks[g.idx]!⟩
-    else return ⟨a.code,ap (if target then ``Mag.forceMark else ``Mag.scaleLB)⟩
+      return ⟨a.code.swap, mkApp (ap ``Mag.marked) marks[g.idx]!⟩
+    else
+      return ⟨a.code, ap (if target then ``Mag.forceMark else ``Mag.scaleLB)⟩
   | .cmp g x y c =>
-    let (x,y,c) := if p.flip then (y,x,c.flip) else (x,y,c)
+    let (x, y, c) := if p.flip then (y, x, c.flip) else (x, y, c)
     let a ← locate x.e
     let b ← locate y.e
-    let ap n :=
-      mkApp2 (mkApp (thm n) g.g |> a.useAt |> b.useAt) (hy c) (hy x.nz)
+    let ap n := mkApp2 (mkApp (thm n) g.g |> a.useAt |> b.useAt) (hy c) (hy x.nz)
     let code := b.code.plus a.code.swap
     if p.flip then
-      return ⟨code,ap (if target then ``Mag.forceOut else ``Mag.strong)⟩
-    else return ⟨code,mkApp (ap ``Mag.weak) marks[g.idx]!⟩
+      return ⟨code, ap (if target then ``Mag.forceOut else ``Mag.strong)⟩
+    else
+      return ⟨code, mkApp (ap ``Mag.weak) marks[g.idx]!⟩
 
-private def forceProof (f : Force) (g : Expr) (hy : Lit → Expr)
-    (marks : Std.HashMap Nat Expr) : Builder Expr := do
+private def forceProof (f : Force) (g : Expr) (hy : Lit → Expr) (marks : Std.HashMap Nat Expr)
+    : Builder Expr := do
   let c ← read
   let thm n := mkApp (c.withBasis n) g
   let t ← pieceCert f.target thm hy marks true
-  let rest ← f.rest.mapM fun (p,n) => do
-    return (← pieceCert p thm hy marks false).times (thm ``Mag.times) n
-  let r := (Cert.fold? (thm ``Mag.plus) rest).getD ⟨.zero,thm ``Mag.zero⟩
+  let rest ←
+    f.rest.mapM fun (p, n) => do return (← pieceCert p thm hy marks false).times (thm ``Mag.times) n
+  let r := (Cert.fold? (thm ``Mag.plus) rest).getD ⟨.zero, thm ``Mag.zero⟩
   return mkApp (r.args t.proof) (← (t.code.plus r.code).check)
 
 private def conflictProof (c : Conflict) (hy : Lit → Expr) : Builder Expr := do
@@ -113,9 +114,9 @@ private def conflictProof (c : Conflict) (hy : Lit → Expr) : Builder Expr := d
   let mut marks : Std.HashMap Nat Expr := (∅ : Std.HashMap Nat Expr).insert 0 (thm ``Mag.twoMark)
   let mut m := thm ``Mag.rootMark
   for j in [1:c.roots.size] do
-    let i := c.roots.size-j
+    let i := c.roots.size - j
     let r := c.roots[i]!
-    let ap n := mkApp3 (thm n) joins[i-1]! r.g.g m
+    let ap n := mkApp3 (thm n) joins[i - 1]! r.g.g m
     marks := marks.insert r.g.idx (ap ``Mag.rightMark)
     m := ap ``Mag.leftMark
   marks := marks.insert first.g.idx m
@@ -124,7 +125,7 @@ private def conflictProof (c : Conflict) (hy : Lit → Expr) : Builder Expr := d
   let mut p ← forceProof first g hy marks
   for i in [1:c.roots.size] do
     let r := c.roots[i]!
-    p := mkApp4 (thm ``Mag.joinOut) joins[i-1]! r.g.g p (← forceProof r g hy marks)
+    p := mkApp4 (thm ``Mag.joinOut) joins[i - 1]! r.g.g p (← forceProof r g hy marks)
   return mkApp (thm ``Mag.finish) p
 
 def makeClause (p : Problem) (c : Conflict) : Cdcl.Clause := Id.run do
@@ -133,7 +134,7 @@ def makeClause (p : Problem) (c : Conflict) : Cdcl.Clause := Id.run do
   for f in c.marks ++ c.roots do
     for piece in f.target :: (f.rest.toList.map Prod.fst) do
       for l in piece.hyps do
-        if !idx.contains l then
+        if ! idx.contains l then
           idx := idx.insert l prem.size
           prem := prem.push l
   return p.clause prem (fun args => conflictProof c (fun l => args[idx[l]!]!))

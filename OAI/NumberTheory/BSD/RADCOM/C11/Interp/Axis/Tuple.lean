@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Selector.StackDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
@@ -12,9 +13,7 @@ open scoped Classical
 
 variable {I J Λ : Type} {D : Sheet} {W : D.Ob}
 
-
-def pack (W : D.Ob) (S : Finset I) (f : I → D.El) : D.El :=
-  (W.colsStack S).pack fun i => f i
+def pack (W : D.Ob) (S : Finset I) (f : I → D.El) : D.El := (W.colsStack S).pack fun i => f i
 
 lemma sel_pack (W : D.Ob) (f : I → D.El) (g : J → I) {T : Finset J}
     {S : Finset I} (h : ∀ i ∈ T, g i ∈ S) :
@@ -29,7 +28,6 @@ lemma res_pack (W : D.Ob) (f : I → D.El) {S T : Finset I} (h : S ⊆ T) :
 lemma cols_pack (p : W.End) (f : I → D.El) (S : Finset I) :
     (p.cols S).arr (pack W S f) = pack W S (fun i => p.arr (f i)) :=
   (W.colsStack S).diag_pack _ (fun _ => p.on) _
-
 
 section
 variable (W : D.Ob) (S : Finset I) (f g : I → D.El)
@@ -76,11 +74,9 @@ structure Here (S : Finset I) (f : I → D.El) : Prop where
 def Tuple (f : I → D.El) : Prop := ∀ S, Here sel K t S f
 
 /-- Global tuple valued in endomorphisms. -/
-def OpTuple (x : I → W.End) : Prop :=
-  ∀ z : D.El, Tuple sel K t (fun i => (x i).arr z)
+def OpTuple (x : I → W.End) : Prop := ∀ z : D.El, Tuple sel K t (fun i => (x i).arr z)
 
-def piece (S : Finset I) : D.Cut :=
-  K S ⊓ (sel.cols S).cut {t}
+def piece (S : Finset I) : D.Cut := K S ⊓ (sel.cols S).cut {t}
 
 lemma piece_le (S : Finset I) : piece sel K t S ≤ (W.cols S).full :=
   inf_le_right.trans ((sel.cols S).cut_le_full _)
@@ -152,15 +148,13 @@ lemma Tuple.sub (hf : Tuple sel K t f) (hg : Tuple sel K t g) :
     Tuple sel K t (f - g) :=
   fun S => (hf S).sub (hg S)
 
-def Separates (sel : Selector W.End Λ) (K : Finset I → D.Cut) (t : Λ)
-    (S : Finset I) : Prop :=
+def Separates (sel : Selector W.End Λ) (K : Finset I → D.Cut) (t : Λ) (S : Finset I) : Prop :=
   ∀ ⦃f⦄, Tuple sel K t f → (∀ i ∈ S, f i = 0) → ∀ i, f i = 0
 
 lemma Separates.ext (h : Separates sel K t S)
     (hf : Tuple sel K t f) (hg : Tuple sel K t g) (he : ∀ i ∈ S, f i = g i) (i) :
     f i = g i :=
   sub_eq_zero.mp (h (hf.sub hg) (fun j hj => sub_eq_zero.mpr (he j hj)) i)
-
 
 lemma end_ext {p q : W.End} (h : ∀ z, p.arr z = q.arr z) : p = q :=
   Ob.Hom.ext <| Arr.ext (p.on.src.trans q.on.src.symm)

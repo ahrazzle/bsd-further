@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Instances.Complex
@@ -7,19 +8,15 @@ public import Mathlib.Topology.ContinuousMap.Basic
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open Filter Topology
-
 namespace Amp
 variable {X : Type*} [TopologicalSpace X] {s t : Set X} {f g : X → ℂ}
 
 structure Estimate (T : (X → ℂ) → ℂ) (C : ℝ) (s : Set X) : Prop where
   nonneg : 0 ≤ C
-  le : ∀ {f : X → ℂ}, Continuous f → ∀ {r : ℝ}, 0 ≤ r →
-    (∀ x ∈ s, ‖f x‖ ≤ r) → ‖T f‖ ≤ C*r
+  le : ∀ {f : X → ℂ}, Continuous f → ∀ {r : ℝ}, 0 ≤ r → (∀ x ∈ s, ‖f x‖ ≤ r) → ‖T f‖ ≤ C * r
 
 structure Admissible (T : (X → ℂ) → ℂ) : Prop where
-  add : ∀ {f g : X → ℂ}, Continuous f → Continuous g →
-    T (fun x => f x + g x) = T f + T g
+  add : ∀ {f g : X → ℂ}, Continuous f → Continuous g → T (fun x => f x + g x) = T f + T g
   left : ∀ (c : ℂ) {f : X → ℂ}, Continuous f → T (fun x => c * f x) = c * T f
   bounded : ∃ C s, IsCompact s ∧ Estimate T C s
 
@@ -44,35 +41,47 @@ lemma Estimate.smul (h : Estimate T C s) (c : ℂ) : Estimate (c • T) (‖c‖
 
 def space (X : Type*) [TopologicalSpace X] : Submodule ℂ ((X → ℂ) → ℂ) where
   carrier := {T | Admissible T ∧ ∀ f, ¬Continuous f → T f = 0}
-  zero_mem' := by
-    refine ⟨⟨?_, ?_, 0, ∅, isCompact_empty, le_rfl, ?_⟩, fun _ _ => rfl⟩ <;> simp
+  zero_mem' := by refine ⟨⟨?_, ?_, 0, ∅, isCompact_empty, le_rfl, ?_⟩, fun _ _ => rfl⟩ <;> simp
   add_mem' := by
-    rintro T U ⟨h,h0⟩ ⟨h',h0'⟩
-    obtain ⟨C,s,hs,H⟩ := h.bounded
-    obtain ⟨C',t,ht,H'⟩ := h'.bounded
-    refine ⟨⟨?_, ?_, _, _, hs.union ht,
-      (H.mono le_rfl Set.subset_union_left).add (H'.mono le_rfl Set.subset_union_right)⟩, ?_⟩
+    rintro T U ⟨h, h0⟩ ⟨h', h0'⟩
+    obtain ⟨C, s, hs, H⟩ := h.bounded
+    obtain ⟨C', t, ht, H'⟩ := h'.bounded
+    refine ⟨
+      ⟨
+        ?_,
+        ?_,
+        _,
+        _,
+        hs.union ht,
+        (H.mono le_rfl Set.subset_union_left).add (H'.mono le_rfl Set.subset_union_right)
+      ⟩,
+      ?_
+    ⟩
     · intro f g hf hg
-      rw [Pi.add_apply,h.add hf hg,h'.add hf hg,Pi.add_apply,Pi.add_apply,add_add_add_comm]
+      rw [Pi.add_apply, h.add hf hg, h'.add hf hg, Pi.add_apply, Pi.add_apply, add_add_add_comm]
     · intro c f hf
-      rw [Pi.add_apply,h.left c hf,h'.left c hf,Pi.add_apply,mul_add]
+      rw [Pi.add_apply, h.left c hf, h'.left c hf, Pi.add_apply, mul_add]
     · intro f hf
-      rw [Pi.add_apply,h0 f hf,h0' f hf,add_zero]
+      rw [Pi.add_apply, h0 f hf, h0' f hf, add_zero]
   smul_mem' := by
-    rintro c T ⟨h,h0⟩
-    obtain ⟨C,s,hs,H⟩ := h.bounded
+    rintro c T ⟨h, h0⟩
+    obtain ⟨C, s, hs, H⟩ := h.bounded
     refine ⟨⟨?_, ?_, _, _, hs, H.smul c⟩, ?_⟩
     · intro f g hf hg
-      rw [Pi.smul_apply,h.add hf hg,smul_add]; rfl
+      rw [Pi.smul_apply, h.add hf hg, smul_add]
+      rfl
     · intro d f hf
-      rw [Pi.smul_apply,h.left d hf,smul_eq_mul,mul_left_comm]; rfl
+      rw [Pi.smul_apply, h.left d hf, smul_eq_mul, mul_left_comm]
+      rfl
     · intro f hf
-      rw [Pi.smul_apply,h0 f hf,smul_zero]
+      rw [Pi.smul_apply, h0 f hf, smul_zero]
 
 end Amp
 
-/-- Complex-linear functionals on continuous functions subject to a uniform
-bound on some compact. Evaluated as zero on discontinuous functions. -/
+/--
+Complex-linear functionals on continuous functions subject to a uniform
+bound on some compact. Evaluated as zero on discontinuous functions.
+-/
 def Amp (X : Type*) [TopologicalSpace X] : Type _ := Amp.space X
 
 namespace Amp
@@ -90,12 +99,9 @@ lemma admissible (A : Amp X) : Admissible A := A.2.1
 lemma apply_of_not_continuous (A : Amp X) (hf : ¬Continuous f) : A f = 0 := A.2.2 _ hf
 
 @[ext] lemma ext (h : ∀ f : X → ℂ, Continuous f → A f = B f) : A = B := by
-  apply Subtype.ext
-  funext f
-  change A f = B f
+  refine Subtype.ext (funext fun f => ?_)
   by_cases hf : Continuous f
-  · exact h f hf
-  rw [A.apply_of_not_continuous hf,B.apply_of_not_continuous hf]
+  exacts [h f hf, (A.apply_of_not_continuous hf).trans (B.apply_of_not_continuous hf).symm]
 
 @[simp] lemma zero_apply (f : X → ℂ) : (0 : Amp X) f = 0 := rfl
 @[simp] lemma add_apply (A B : Amp X) (f : X → ℂ) : (A+B) f = A f+B f := rfl
@@ -153,8 +159,7 @@ end
 def Within (A : Amp X) (s : Set X) : Prop :=
   ∀ ⦃f g : X → ℂ⦄, Continuous f → Continuous g → Set.EqOn f g s → A f = A g
 
-def Bound (A : Amp X) (C : ℝ) (s : Set X) : Prop :=
-  Estimate A C s
+def Bound (A : Amp X) (C : ℝ) (s : Set X) : Prop := Estimate A C s
 
 lemma bounded (A : Amp X) : ∃ C s, IsCompact s ∧ A.Bound C s := A.admissible.bounded
 
@@ -171,10 +176,7 @@ lemma Bound.neg (h : A.Bound C s) : (-A).Bound C s := by simpa using h.smul (-1)
 lemma Bound.sub (h : A.Bound C s) (h' : B.Bound C' s) : (A-B).Bound (C+C') s := by
   simpa only [sub_eq_add_neg] using h.add h'.neg
 
-lemma bound_zero (s : Set X) : (0 : Amp X).Bound 0 s := by
-  constructor
-  · exact le_rfl
-  simp
+lemma bound_zero (s : Set X) : (0 : Amp X).Bound 0 s := ⟨le_rfl, by simp⟩
 
 lemma Bound.dist (h : A.Bound C s) (hf : Continuous f) (hg : Continuous g)
     {r : ℝ} (hr : 0 ≤ r) (hfg : ∀ x ∈ s, dist (f x) (g x) ≤ r) :
@@ -220,33 +222,36 @@ variable {T : (X → ℂ) → ℂ}
 
 open Classical in
 def build (T : (X → ℂ) → ℂ) (h : Admissible T) : Amp X := by
-  refine ⟨fun f => if Continuous f then T f else 0, ⟨?_,?_,?_⟩, fun _ h => ite_eq_right h⟩
+  refine ⟨fun f => if Continuous f then T f else 0, ⟨?_, ?_, ?_⟩, fun _ h => ite_eq_right h⟩
   · intro f g hf hg
-    rw [ite_eq_left (by fun_prop),ite_eq_left hf,ite_eq_left hg,h.add hf hg]
+    rw [ite_eq_left (by fun_prop), ite_eq_left hf, ite_eq_left hg, h.add hf hg]
   · intro c f hf
-    rw [ite_eq_left (by fun_prop),ite_eq_left hf,h.left c hf]
-  · obtain ⟨C,s,h,H⟩ := h.bounded
-    refine ⟨C,s,h,H.nonneg,?_⟩
+    rw [ite_eq_left (by fun_prop), ite_eq_left hf, h.left c hf]
+  · obtain ⟨C, s, h, H⟩ := h.bounded
+    refine ⟨C, s, h, H.nonneg, ?_⟩
     intro f hf r hr he
-    rw [ite_eq_left hf]; exact H.le hf hr he
+    rw [ite_eq_left hf]
+    exact H.le hf hr he
 
 lemma build_apply (h : Admissible T) (hf : Continuous f) : build T h f = T f := by
-  classical
-  exact ite_eq_left hf
+  classical exact ite_eq_left hf
 
 def point (x : X) : Amp X :=
-  build (fun f => f x) (by
-    refine ⟨?_, ?_, 1, {x}, isCompact_singleton, zero_le_one, ?_⟩
-    · intros; rfl
-    · intros; rfl
-    intro f _ _ _ b; simpa using b x rfl)
+  build (fun f => f x) ⟨
+    by intros; rfl,
+    by intros; rfl,
+    1,
+    {x},
+    isCompact_singleton,
+    zero_le_one,
+    fun _ _ _ b => by simpa using b x rfl
+  ⟩
 
 lemma point_apply (x : X) (hf : Continuous f) : point x f = f x := by
   rw [point,build_apply _ hf]
 
-lemma bound_point (x : X) : (point x).Bound 1 {x} := by
-  refine ⟨zero_le_one,?_⟩
-  intro f hf _ _ b; rw [point_apply _ hf, one_mul]; exact b x rfl
+lemma bound_point (x : X) : (point x).Bound 1 {x} :=
+  ⟨zero_le_one, fun hf _ _ b => by rw [point_apply _ hf, one_mul]; exact b x rfl⟩
 
 lemma within_point (x : X) : (point x).Within {x} := (bound_point x).within
 

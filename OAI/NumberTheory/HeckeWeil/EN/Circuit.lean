@@ -13,7 +13,6 @@ by extensionality + simp. Examples in EN.Shear.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -49,14 +48,10 @@ lemma left (t : Trip x g y r) (z : G C) :
 lemma right (t : Trip x g y r) (z : G C) :
     Trip (z ⊗ₑ x) ((Gate.refl _).prod g) (z ⊗ₑ y) r := by simpa [Trip] using t
 
-lemma id (x : G A) : Trip x (.refl _) x 0 := exact (Gate.act_refl x)
-
 lemma pay (x : G A) (y : G A) : Trip x (.refl _) y (dist x y) := by
   rw [Trip, Gate.act_refl, dist_comm]
 
 lemma act (g : Gate A B) (x : G A) : Trip x g (g.act x) 0 := exact rfl
-
-lemma zero (g : Gate A B) : Trip (0 : G A) g (0 : G B) 0 := exact g.act_zero
 
 lemma anchor (g : Gate A B) (t : ℝ) : Trip (anch G A t) g (anch G B t) 0 :=
   exact (g.act_anchor _)
@@ -76,13 +71,6 @@ lemma swap : Trip (x ⊗ₑ y) (.swap _ _) (y ⊗ₑ x) 0 := exact (Gate.act_swa
 
 lemma last : Trip ((x ⊗ₑ y) ⊗ₑ z) (.last _ _ _) ((x ⊗ₑ z) ⊗ₑ y) 0 :=
   exact (Gate.act_last ..)
-
-lemma first : Trip (x ⊗ₑ y ⊗ₑ z) (.first _ _ _) (y ⊗ₑ x ⊗ₑ z) 0 :=
-  exact (Gate.act_first ..)
-
-lemma ctrl (p : ∀ i, A i → (B i ≃ B i)) {u t : ℝ} (h : u ≤ t) :
-    Trip (anch G A t ⊗ₑ anch G B u) (.ctrl p) (anch G A t ⊗ₑ anch G B u) 0 :=
-  exact (G.control p h)
 
 /-- Change total gate and bound. Can also close displacement inequalities directly. -/
 lemma finish {h : Gate A B} (t : Trip x h y r) (cost : r ≤ s') (gate : h = g) :

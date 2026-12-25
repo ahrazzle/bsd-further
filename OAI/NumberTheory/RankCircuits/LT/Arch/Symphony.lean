@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
@@ -13,7 +14,6 @@ import OAI.NumberTheory.RankCircuits.LT.Arch.Synchrony
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
-
 
 namespace Arch
 

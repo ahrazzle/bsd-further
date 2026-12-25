@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Fraction
 
@@ -6,11 +7,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
-def atX (x : P.T) : P.F →+* P.F ⧸ Ideal.span {P.ι x} :=
-  Ideal.Quotient.mk _
+def atX (x : P.T) : P.F →+* P.F ⧸ Ideal.span {P.ι x} := Ideal.Quotient.mk _
 
 variable {x y : P.T} {a b : P.F}
 
@@ -32,14 +32,10 @@ lemma atX_mono_zero (d : x ∣ y) (h : P.atX y a = 0) :
 
 lemma atX_one (a : P.F) : P.atX 1 a = 0 := by simp [atX_zero]
 
-
 /-- Saturated profile -/
 def Clean (x : P.T) := Bi P.pivot x
 
 lemma clean_one : P.Clean 1 := bi_one P.pivot_reg
-
-lemma Clean.mul {P : WPrism v J} {x y : P.T} (h : P.Clean x) (k : P.Clean y) :
-    P.Clean (x*y) := Bi.mul h k
 
 lemma Clean.pow {P : WPrism v J} {x : P.T} (h : P.Clean x) (n : ℕ) :
     P.Clean (x^n) := Bi.pow h n

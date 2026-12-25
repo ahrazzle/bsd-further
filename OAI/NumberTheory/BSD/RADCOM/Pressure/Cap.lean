@@ -47,10 +47,6 @@ lemma cap_inf (D : Deg L ℝ) (hy : ∀ z, D.Reg z → z ≤ y) (x : L) :
     ext (fun z => and_iff_left_of_imp (hy z)) (fun _ => rfl)
   rw [← cap_restrict, e]
 
-lemma Same.cap {E : Deg L ℝ} (h : D.Same E) (x : L) (t : ℝ) :
-    D.cap x t = E.cap x t := by
-  rw [cap_eq_H, cap_eq_H, (h.restrict _).H]
-
 variable [OrderBot L] [LenZero L]
 
 section Basic

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Berth
@@ -8,9 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Motion.Skid
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI] {z : Archive} {s : Slot}
+variable {z : Archive} {s : Slot}
 
 
 local notation "δ" => z.main.G.res (Q 1600)
@@ -27,7 +27,6 @@ lemma spray_mist (hs : z.main.Live s) {Y : (z.main.X s).Flag} (hy : Loft Y)
   rw [Reef.d₁_eq]
   rtrop only [h]
 
-omit [PlaceAPI] in
 lemma mast_const (s : Slot) (k : ℤˢ) :
     T.mast s (iconst _ k) = T.cold s (plain z (T.badge k)) := by
   change T.cold s (uniform (T.flag _)) = _

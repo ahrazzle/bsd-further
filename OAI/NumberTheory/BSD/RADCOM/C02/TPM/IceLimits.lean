@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ice
@@ -77,7 +78,11 @@ lemma limit (u : Ultrafilter ι) (q : ι → Ice S K) (o : S)
 
 variable [MetricSpace S] [Zero S] [SMul ℝ S]
 
-lemma homogenize (h : Charts S) (hd : ∀ x y, p.dist x y = dist x y) :
+/-- Homogenization only uses distances and radial comparisons at small positive scales. -/
+lemma homogenize_local (h : Charts S)
+    (hd : ∀ x y, ∀ᶠ t : ℝ in 𝓝[>] 0, p.dist (t • x) (t • y) = dist (t • x) (t • y))
+    (mono : ∀ {X : Type} [Finite X] (L : Layout S X) (T : X → K),
+      ∃ b : ℝ, 0 < b ∧ MonotoneOn (fun r : ℝ => p.real (L.map (r • ·)) T / r) (Set.Ioo 0 b)) :
     ∃ F : Frost S K, ∀ {X : Type} [Finite X] (L : Layout S X) (T),
       Tendsto (fun r : ℝ => p.real (L.map (r • ·)) T / r)
         (𝓝[>] 0) (𝓝 (F.ice.real L T)) := by
@@ -87,15 +92,17 @@ lemma homogenize (h : Charts S) (hd : ∀ x y, p.dist x y = dist x y) :
     filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
     simp only [q, QPrice.pull_real, rescale_real, abs_of_pos (inv_pos.mpr hr), inv_mul_eq_div]
   have lim : ∃ p', QPrice.Converges (𝓝[>] 0) q p' := by
-    refine QPrice.limit_of_pointwise fun L T =>
-      ⟨_, ((p.radial_mono hd h L T).tendsto_nhdsGT ?_).congr' (e L T).symm⟩
-    exact ⟨0, by rintro _ ⟨r,(hr : 0 < r),rfl⟩; exact div_nonneg (p.nonneg ..) hr.le⟩
+    apply QPrice.limit_of_pointwise
+    intro X _ L T
+    obtain ⟨b, hb, m⟩ := mono L T
+    refine ⟨_, (m.tendsto_nhdsWithin_Ioo_right (Set.nonempty_Ioo.mpr hb) ?_).congr' (e L T).symm⟩
+    exact ⟨0, by rintro _ ⟨r, hr, rfl⟩; exact div_nonneg (p.nonneg ..) hr.1.le⟩
   obtain ⟨p', hp⟩ := lim
   refine ⟨⟨p', ?_, ?_⟩, fun L T => (hp L T).congr' (e L T)⟩
   · intro x y
     refine tendsto_nhds_unique_of_eventuallyEq (hp.dist x y) tendsto_const_nhds ?_
-    filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
-    simp only [q, QPrice.pull_dist, rescale_dist, hd, h.dist hr.le,
+    filter_upwards [self_mem_nhdsWithin, hd x y] with r (hr : 0 < r) d
+    simp only [q, QPrice.pull_dist, rescale_dist, d, h.dist hr.le,
       abs_of_pos (inv_pos.mpr hr), inv_mul_cancel_left₀ hr.ne']
   · intro X _ L T s hs
     have g : Tendsto (fun r => r * s) (𝓝[>] 0) (𝓝[>] 0) := by
@@ -111,12 +118,18 @@ lemma homogenize (h : Charts S) (hd : ∀ x y, p.dist x y = dist x y) :
     simp only [← Layout.map_comp, eq, Function.comp_apply]
     field_simp
 
+lemma homogenize (h : Charts S) (hd : ∀ x y, p.dist x y = dist x y) :
+    ∃ F : Frost S K, ∀ {X : Type} [Finite X] (L : Layout S X) (T),
+      Tendsto (fun r : ℝ => p.real (L.map (r • ·)) T / r)
+        (𝓝[>] 0) (𝓝 (F.ice.real L T)) := by
+  exact p.homogenize_local h (fun _ _ => .of_forall fun _ => hd ..)
+    (fun L T => ⟨1, zero_lt_one, (p.radial_mono hd h L T).mono (fun _ x => x.1)⟩)
+
 end Ice
 
 variable [MetricSpace S]
 
-def Quote.ice {t : ℕ+} (q : Quote S (.cold : Flavor K) t) : Ice S ℂ :=
-  q.price.reset (zero_div _)
+def Quote.ice {t : ℕ+} (q : Quote S (.cold : Flavor K) t) : Ice S ℂ := q.price.reset (zero_div _)
 
 lemma Quote.ice_real {t : ℕ+} (q : Quote S (.cold : Flavor K) t) (L : Layout S X) (T) :
     q.ice.real L T = q.price.real L T := rfl
@@ -134,7 +147,7 @@ def Frost.quote [SMul ℝ S] (F : Frost S ℂ) (t : ℕ+) : Quote S (.cold : Fla
     change F.ice.real M U ≤ F.ice.real L T
     rw [← WithBot.coe_le_coe, ← F.ice.val_eq_real _ hU, ← eq i]
     exact (F.ice.val_pull_le T (hf i) (fun x y g =>
-      Prod.mk.inj (inj (a₁ := (i,x)) (a₂ := (i,y)) g) |>.2)).trans (F.ice.val_le_real ..)
+      Prod.mk.inj (inj (a₁ := (i, x)) (a₂ := (i, y)) g) |>.2)).trans (F.ice.val_le_real ..)
 
 lemma Frost.quote_real [SMul ℝ S] (F : Frost S ℂ) (t : ℕ+) (L : Layout S X) (T) :
     (F.quote (K := K) t).price.real L T = F.ice.real L T := rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Letters
 
@@ -28,7 +29,6 @@ variable {c : Scale} (f : Focus c)
 @[oom_inline] abbrev Map := Address f → Address f
 @[oom_inline] abbrev Words := Address f → Bits f.w
 
-variable [PairAPI]
 
 /-- The witness map `a` sends a receiving chunk to its desired sending chunk.
 Gather them by sender batch. Within each batch emit a reversed Tag

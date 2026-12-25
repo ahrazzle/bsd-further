@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Depth
 public import OAI.NumberTheory.RankCircuits.EC.Guard
@@ -78,9 +79,9 @@ private lemma avoid_meter (bk : (J.k:ℝ) ≤ B)
       have h : E.height (X p) ≤ B ^ 24 := cost ..
       have p0 : (J.postage 0).deg ≤ (J.k:ℝ)^7 := by simpa using J.postage_deg 0
       apply (bulk ..).trans
-      mist only [bk,J.k_large,p0,h]
+      lcash only [bk,J.k_large,p0,h]
     · rw [nsmul_eq_mul,Finset.card_univ]
-      mist only [bk,J.k_large,J.haze_card]
+      lcash only [bk,J.k_large,J.haze_card]
   intro v vbad
   obtain ⟨p,hp⟩ := J.meter_covers vbad
   have lo := hmin p a
@@ -89,7 +90,7 @@ private lemma avoid_meter (bk : (J.k:ℝ) ≤ B)
     (Finset.single_le_sum (fun p _ ↦ pos p) (Finset.mem_univ p) v)))
   apply (J.depth_lower (m p) (n p) v).trans
   unfold X
-  mist only [lo]
+  cash only [lo]
 
 variable {I : Type*} [Fintype I]
 
@@ -100,7 +101,7 @@ lemma temper (bk : (J.k:ℝ) ≤ B) (bi : (card I:ℝ) ≤ B)
       ∀ i j, i ≠ j → J.Tempered (B^32) (z i + s i - (z j + s j)) := by
   obtain ⟨R,r,pos,cost⟩ := E.small_seed
   let N := card I * card I * card (Haze E)
-  have Nle : (N:ℝ) ≤ B^4 := by mist only [J.haze_card,bk,bi,J.k_large]
+  have Nle : (N:ℝ) ≤ B^4 := by cash only [J.haze_card,bk,bi,J.k_large]
   let k (i : I) := (equivFin I i).val
   let s (a : Fin (N+1)) (i) := (a.val * k i) • R
   have sm a i : s a i ∈ E.seed := E.seed.nsmul_mem r _
@@ -108,7 +109,7 @@ lemma temper (bk : (J.k:ℝ) ≤ B) (bi : (card I:ℝ) ≤ B)
     unfold s
     rw [E.height_nsmul]
 
-    mist only [cost,(equivFin I i).isLt, Nat.lt_succ_iff.mp a.isLt, J.large,Nle,J.k_large,bk,bi]
+    lcash only [cost,(equivFin I i).isLt, Nat.lt_succ_iff.mp a.isLt, J.large,Nle,J.k_large,bk,bi]
   have c2 a b i : E.height (s a i - s b i) ≤ 2 * (B^18 + B^18) :=
     (E.height_sub_le ..).trans (by gcongr; exact cheap ..; exact cheap ..)
   let f i j a := z i + s a i - (z j + s a j)
@@ -140,7 +141,7 @@ lemma temper (bk : (J.k:ℝ) ≤ B) (bi : (card I:ℝ) ≤ B)
   · intro b d
     rw [show f i j b - f i j d = (s b i - s d i) - (s b j - s d j) by unfold f; abel]
     apply (E.height_sub_le ..).trans
-    have cmp : 16 * B^18 ≤ B^24 := by mist only [J.k_large,bk]
+    have cmp : 16 * B^18 ≤ B^24 := by lcash only [J.k_large,bk]
     linarith only [c2 b d i,c2 b d j,cmp]
 
 end OAI.NumberTheory.RankCircuits.EC.Job

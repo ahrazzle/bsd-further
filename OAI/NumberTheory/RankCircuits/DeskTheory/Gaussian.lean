@@ -1,24 +1,27 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.GWidth
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import OAI.NumberTheory.Transcendence.Shared.GaussianAbsolute
 
-/- This code adapts `OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry`.
+/-
+This code adapts `OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry`.
 Credit goes to its authors and the Euclidean tensor references cited there,
-particularly Spectral Books. -/
+particularly Spectral Books.
+-/
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Gaussian
 
-
 open MeasureTheory ProbabilityTheory Filter Topology OAI.NumberTheory.Transcendence
 open scoped RealInnerProductSpace Classical
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 local notation "μE" => (stdGaussian E)
 
 def perim3 (a b c : E) := (dist a b + dist b c + dist c a) / 2
@@ -54,8 +57,7 @@ lemma projection_ae {x : E} (hx : x ≠ 0) : ∀ᵐ g ∂μE, ⟪x, g⟫ ≠ 0 :
 
 variable {s : Finset E}
 
-def support (s : Finset E) (g : E) :=
-  if h : s.Nonempty then s.sup' h (fun x => ⟪x, g⟫) else 0
+def support (s : Finset E) (g : E) := if h : s.Nonempty then s.sup' h (fun x => ⟪x, g⟫) else 0
 
 omit [BorelSpace E] in
 lemma width_eq (s : Finset E) :
@@ -131,7 +133,6 @@ lemma width_triangle [DecidableEq E] (a b c : E) :
 
 lemma width_pair [DecidableEq E] (a b : E) : gwidth {a, b} = dist a b := by
   simpa [perim3, dist_comm b a] using width_triangle a b b
-
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 

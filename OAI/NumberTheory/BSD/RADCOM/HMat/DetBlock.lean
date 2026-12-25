@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Update
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Determinant in blocks and rank-one updates
@@ -32,7 +32,7 @@ theorem gdet_block_diag (A : QMat ι ι) (D : QMat κ κ) :
     apply LinearMap.ext
     intro X
     change (A.block 0 0 D) * X = (A * X.top).vcat (D * X.bot)
-    hmat
+    hblock
   rw [gdet, h, LinearMap.det_conj, LinearMap.det_prodMap, abs_mul,
     Real.sqrt_mul (abs_nonneg _), Real.sqrt_mul (Real.sqrt_nonneg _)]
   rfl
@@ -43,9 +43,9 @@ theorem gdet_block_upper (A : QMat ι ι) (B : QMat ι κ) (D : QMat κ κ) :
   let t := block (1 : QMat ι ι) B 0 (-1 : QMat κ κ)
   have e : A.block B 0 D =
       block (1 : QMat ι ι) 0 0 D * s * t * A.block 0 0 (1 : QMat κ κ) := by
-    unfold s t; hmat
-  have hs : s.gdet = 1 := gdet_eq_one_of_involution (by unfold s; hmat)
-  have ht : t.gdet = 1 := gdet_eq_one_of_involution (by unfold t; hmat)
+    unfold s t; hblock; simp only [qmat_simp]
+  have hs : s.gdet = 1 := gdet_eq_one_of_involution (by unfold s; hblock; simp only [qmat_simp])
+  have ht : t.gdet = 1 := gdet_eq_one_of_involution (by unfold t; hblock; simp only [qmat_simp])
   rw [e, gdet_mul, gdet_mul, gdet_mul, hs, ht, gdet_block_diag, gdet_block_diag]
   simp [mul_comm]
 
@@ -58,7 +58,8 @@ theorem gdet_block {A : QMat ι ι} (ha : IsUnit A) (B : QMat ι κ) (C : QMat �
     (A.block B C D).gdet = A.gdet * (D - C * A⁻¹ * B).gdet := by
   have e : A.block B C D =
       block (1 : QMat ι ι) 0 (C * A⁻¹) (1 : QMat κ κ) *
-        A.block B 0 (D - C * A⁻¹ * B) := by hmat [inv_mul ha]
+        A.block B 0 (D - C * A⁻¹ * B) := by
+    hblock; simp only [qmat_simp, QMat.mul_assoc, inv_mul ha]; abel
   rw [e, gdet_mul, gdet_block_lower, gdet_block_upper, gdet_one, gdet_one]
   ring
 
@@ -67,7 +68,8 @@ theorem gdet_block' (A : QMat ι ι) (B : QMat ι κ) (C : QMat κ ι)
     (A.block B C D).gdet = D.gdet * (A - B * D⁻¹ * C).gdet := by
   have e : A.block B C D =
       block (1 : QMat ι ι) (B * D⁻¹) 0 (1 : QMat κ κ) *
-        block (A - B * D⁻¹ * C) 0 C D := by hmat [inv_mul hd]
+        block (A - B * D⁻¹ * C) 0 C D := by
+    hblock; simp only [qmat_simp, QMat.mul_assoc, inv_mul hd]; abel
   rw [e, gdet_mul, gdet_block_upper, gdet_block_lower, gdet_one, gdet_one]
   ring
 

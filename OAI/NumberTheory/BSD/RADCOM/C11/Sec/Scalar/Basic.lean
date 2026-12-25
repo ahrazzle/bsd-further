@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Defs
@@ -9,20 +10,20 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open C11EC Sheet SectCode OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {C : Sheet} [C.Linear KB] [C.Length] {V : C.Ob}
-  {I Λ : Type} [Fintype I] (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
+variable
+  {C : Sheet} [C.Linear KB] [C.Length]
+  {V : C.Ob} {I Λ : Type} [Fintype I]
+  (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 
 namespace Grid
 
 local notation "S" => g.sec A x
 
 /-- A score. -/
-def pay (H : Twist) (J : Set Γ) (Y : C.Cut) : ℝ :=
-  len ((S H).via J Y) - H.deg * len Y
+def pay (H : Twist) (J : Set Γ) (Y : C.Cut) : ℝ := len ((S H).via J Y) - H.deg * len Y
 
 /-- The all-tests score. -/
-def rate (H : Twist) (Y : C.Cut) : ℝ :=
-  g.pay A x H Set.univ Y
+def rate (H : Twist) (Y : C.Cut) : ℝ := g.pay A x H Set.univ Y
 
 local notation "p" => g.pay A x
 local notation "r" => g.rate A x

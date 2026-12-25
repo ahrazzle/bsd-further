@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # When a scalar specializes to the first axis
 
@@ -35,7 +34,9 @@ lemma le_of_down_lt {A} {U V : W.C.Cut} (a : W.Bundle A) (ht : 0 ≤ t)
   filter_upwards [Ioo_mem_nhdsLT p] with s ⟨ps,st⟩
   have f := q.down_on ps.le st.le A
   have k : (q.down t s A).ker ≤ (q.red t A).full := by wt
-  refine (c.gap_mono_left (sup_le v k) (by chase [h s ps st]) V).trans ?_
+  have sub := (map_le_iff_le_comap (by rwa [f.src] : U ≤ (q.down t s A).src.full)).mp (h s ps st)
+  rw [Arr.comap_map, f.src, inf_eq_left.mpr v, sup_comm] at sub
+  refine (c.gap_mono_left (sup_le v k) sub V).trans ?_
   have g := c.gap_sup_left_le v k ⊥
   rw [sup_bot_eq, Charge.gap_bot] at g
   apply g.trans
@@ -73,6 +74,27 @@ lemma specializes_axis {f : W.G.Arr} (r : W.Rational 1 1 f) (ht : 0 ≤ t)
   have := r.integral
   have l : Ob.fst 1 1 :ₒ (1 : W.C.Ob) ⊞ 1 ⟶ 1 := by wt
   have r' : Ob.snd 1 1 :ₒ (1 : W.C.Ob) ⊞ 1 ⟶ 1 := by wt
-  chase +typing [q.redArr_reduce t l, q.redArr_reduce t r']
+  have l₁ := q.redArr_reduce t l
+  have l₂ := q.redArr_reduce t r'
+  rw [← im_comp, ← im_comp] at h
+  -- Project the reduced graph onto each coordinate before pulling back.
+  have x := congrArg (fun U => (q.redArr t (Ob.fst 1 1)).map U) h
+  have y := congrArg (fun U => (q.redArr t (Ob.snd 1 1)).map U) h
+  rw [← im_comp, ← im_comp, ← Arr.comp_assoc, ← Arr.comp_assoc, l₁, Arr.comp_assoc, Arr.comp_assoc,
+    fst_comp_pair (by wt) (by wt), fst_inl, im_comp, im_comp, im_id] at x
+  rw [← im_comp, ← im_comp, ← Arr.comp_assoc, ← Arr.comp_assoc, l₂, Arr.comp_assoc, Arr.comp_assoc,
+    snd_comp_pair (by wt) (by wt) (by wt), snd_inl, im_comp, im_comp, im_zero, Arr.map_bot] at y
+  rw [← k]
+  constructor
+  · intro z hz
+    refine mem_ker.mpr ⟨by apply Cut.mem_of_le _ hz; wt, ?_⟩
+    have hz' := (q.reduce t 1).mem_map_of_mem hz
+    rwa [y, Cut.mem_bot] at hz'
+  · have eq := congrArg (q.reduce t 1).comap x
+    rw [Arr.comap_map, Arr.comap_map] at eq
+    have s : (q.reduce t 1).src = 1 := by wt
+    have u : (W.incl (W.domain 1 1 f) 1).im ≤ full 1 := by wt
+    have v : (q.reduce t 1).ker ≤ full 1 := by wt
+    rwa [s, inf_eq_left.mpr u, inf_idem, sup_eq_right.mpr v, sup_comm] at eq
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

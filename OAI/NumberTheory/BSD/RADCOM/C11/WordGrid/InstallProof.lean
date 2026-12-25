@@ -1,5 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Install
+public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Spectates
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Law
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Integral
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Post
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Decorate
@@ -143,17 +147,29 @@ private theorem result [C.Rectangle] [C.Length]
 
 omit hg
 
-public theorem install_service : InstallService where
-  install l g hg s d law spec lane := by
-    have v := hg.post (ofLink l)
-    refine result s v d law lane ((v.post _).integral ?_)
-    intro I _ _ _ x
-    constructor
-    · intro f
-      simp only [post, Grid.post_B, whisker_word, ofLink_word]
-      exact spec x ((g.word I).B f).on
-    · intro a
-      simp only [post, Grid.post_σ, whisker_word, ofLink_word]
-      exact spec x ((g.word I).σ a).on
+/-- Install the grid on a word object presented as a stack times a link target. -/
+public theorem install_of_eq [C.Rectangle] [C.Length] [C.Ab] [C.Biexact]
+    [C.Complete] [C.ProductLength] {N : Sheet} [N.Tensor] [N.Linear KB]
+    {Φ : N.Map C} [Φ.Sym] [Φ.Linear KB] {W : C.Ob}
+    (l : Φ.Link) (g : WordGrid l.src α Unit) (hg : g.Valid)
+    (s : C.Stack Λ) (e : W = s.total * l.tgt)
+    (d : Words W U) (law : d.Law) (spec : d.Spectates s.total l)
+    (lane : ∀ (i : Λ) (x : U), (d.letter x).Integral W.oneCol W.oneCol
+      ((s.inc i ⊚ s.pr i) * l.tgt.id)) :
+    ∃ g : WordGrid W α Λ, g.Valid ∧ g.Integral d ∧
+      (∀ i, (g.letter.lane {i}).arr = (s.inc i ⊚ s.pr i) * l.tgt.id) ∧
+      (∀ f, ∃ a : l.tgt.End, (g.letter.zone f).arr = s.total.id * a.arr) ∧
+      (∀ v, ∃ a : l.tgt.End, (g.letter.σ v).arr = s.total.id * a.arr) := by
+  subst W
+  have v := hg.post (ofLink l)
+  refine result s v d law lane ((v.post _).integral ?_)
+  intro I _ _ _ x
+  constructor
+  · intro f
+    simp only [post, Grid.post_B, whisker_word, ofLink_word]
+    exact spec x ((g.word I).B f).on
+  · intro a
+    simp only [post, Grid.post_σ, whisker_word, ofLink_word]
+    exact spec x ((g.word I).σ a).on
 
 end OAI.NumberTheory.BSD.RADCOM.C11.WordGrid

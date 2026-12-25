@@ -20,11 +20,10 @@ noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
 
 open OAI.NumberTheory.Transcendence Tensor Filter
-open OAI.NumberTheory.HeckeWeil.T (normOut normOut_nonneg normOut_add normOut_soft
-  normOut_strictMono normOut_zero Book Shape Minor)
+open OAI.NumberTheory.HeckeWeil.T
+  (normOut normOut_nonneg normOut_add normOut_soft normOut_strictMono normOut_zero Book Shape Minor)
 
-variable {K S X Y : Type} [Field K] {v : AbsoluteValue K ℝ}
-  (p : FlexPrice S v)
+variable {K S X Y : Type} [Field K] {v : AbsoluteValue K ℝ} (p : FlexPrice S v)
 
 /-! ## Envelope -/
 
@@ -74,7 +73,7 @@ private lemma rate_smul (L : Layout S X) (c : K) (T : X → K) :
   have h (d : K) (U : X → K) :
       rate p w L (d • U) ≤ normOut w (logBot (v d)) * rate p w L U :=
     rate_map_mul p hw ⟨⟨(d • ·), smul_zero _⟩, smul_add _⟩
-      (fun U => (p.val_smul L d U).le) U
+      (fun U => (by simpa using p.val_smul L d U : p.val L (d • U) = _).le) U
   by_cases hc : c = 0
   · simp [hc, rate_zero, show normOut w ⊥ = 0 from rfl]
   apply le_antisymm (h ..)
@@ -85,8 +84,7 @@ private lemma rate_smul (L : Layout S X) (c : K) (T : X → K) :
 end
 
 omit hw in
-private def book (w : ℝ) : Book S K :=
-  ⟨fun L T => scaleBot w (logBot (rate p w L T))⟩
+private def book (w : ℝ) : Book S K := ⟨fun L T => scaleBot w (logBot (rate p w L T))⟩
 
 private lemma book_val [Finite X] (L : Layout S X) (T) :
     normOut w ((book p w).val L T) = rate p w L T := by
@@ -110,9 +108,10 @@ private lemma unit_rate : rate p w (Layout.subsingle S Unit) 1 = 1 := by
     (fun i => U i ()) Finset.univ_nonempty
   rw [he, show T () = 1 from rfl, map_one] at hi
   refine le_trans ?_ (Finset.single_le_sum (fun _ _ => normOut_nonneg ..) (Finset.mem_univ i))
-  rw [← normOut_zero w]
-  exact (normOut_strictMono hw).monotone
-    ((logBot_one.symm.trans_le (logBot_mono zero_le_one hi)).trans (p.entry_le_val ..))
+  calc (1 : ℝ) = normOut w 0 := (normOut_zero w).symm
+    _ ≤ normOut w (p.val L (U i)) :=
+      (normOut_strictMono hw).monotone
+        ((logBot_one.symm.trans_le (logBot_mono zero_le_one hi)).trans (p.entry_le_val ..))
 
 private lemma shape : Shape (book p w) w where
   pos := hw
@@ -196,24 +195,28 @@ private def minorant (hw : 0 < w) (hq : Minor (book p w) w q) : FlexPrice S v wh
   ultra := p.ultra
   val_eq_bot := q_eq_bot hw hq _ _
   val_tmul := hq.mul
-  val_smul := q_smul hw hq
-  mono_kernel := q_mono hw hq
+  val_smul L c T := by simpa using q_smul hw hq L c T
+  mono_kernel hf hi h := q_mono hw hq hf (fun ⟨x, y⟩ => ColumnBound.true_iff.mp (hi x) y) h
 
 end
 
-/-- For a given target tensor, there is a flexible price minorizing
+/--
+For a given target tensor, there is a flexible price minorizing
 the original price throughout, satisfying the soft sum inequality at
 the given `w > 0` (with no condition on placement). The resulting
 price of the target can be realized asymptotically via the original
-prices on summands, with any strict loss. -/
-public theorem exists_minorant [Finite X] (L : Layout S X) (T : X → K) :
-    ∃ m : FlexPrice S v,
-      (∀ {Y : Type} [Finite Y] (M : Layout S Y) (U), m.val M U ≤ p.val M U) ∧
-      (∀ {Y I : Type} [Finite Y] [Fintype I] (M : Layout S Y) (U : I → Y → K),
-        m.val M (∑ i, U i) ≤ soft w (fun i => m.val M (U i))) ∧
-      ∀ b : WithBot ℝ, m.val L T < b → ∀ᶠ n : ℕ in atTop,
-        ∃ (I : Type) (_ : Fintype I) (U : I → (Fin n → X) → K),
-          ∑ i, U i = tpow T n ∧ soft w (fun i => p.val (L.pow n) (U i)) < n • b := by
+prices on summands, with any strict loss.
+-/
+public theorem exists_minorant [Finite X] (L : Layout S X) (T : X → K)
+    : ∃ m : FlexPrice S v,
+      (∀ {Y : Type} [Finite Y] (M : Layout S Y) (U), m.val M U ≤ p.val M U)
+        ∧ (∀ {Y I : Type} [Finite Y] [Fintype I] (M : Layout S Y) (U : I → Y → K),
+          m.val M (∑ i, U i) ≤ soft w (fun i => m.val M (U i)))
+        ∧ ∀ b : WithBot ℝ,
+          m.val L T < b
+            → ∀ᶠ n : ℕ in atTop,
+              ∃ (I : Type) (_ : Fintype I) (U : I → (Fin n → X) → K),
+                ∑ i, U i = tpow T n ∧ soft w (fun i => p.val (L.pow n) (U i)) < n • b := by
   obtain ⟨q, hq, hpin⟩ := (shape p hw).exists_minor L T
   refine ⟨minorant hw hq, fun M U => (hq.le M U).trans ?_, hq.soft, fun b hb => ?_⟩
   · rw [← (normOut_strictMono hw).le_iff_le, book_val p hw]

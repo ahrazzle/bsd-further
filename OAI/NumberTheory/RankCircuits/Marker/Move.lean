@@ -11,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous
 open EC NSA Growth ScaleSeq
-open Matrix
 
 structure PaintedPerm (T G : Type*) where
   perm : Equiv.Perm T
@@ -96,11 +95,5 @@ end
 
 @[internal] def movePacket : HPerm (Packet E) :=
   ★[u := job E](Rack.paintPacket u (s.paint b))
-
-variable {E}
-
-/-- Register pullback (contravariant). -/
-@[internal] def moveTug (ρ : Registry E) : Registry E :=
-  ★(Rack.tug (s.paint b) ρ)
 
 end OAI.NumberTheory.RankCircuits.Igneous

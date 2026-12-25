@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.RingTheory.Norm.Transitivity
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
@@ -35,13 +36,19 @@ lemma normMap_emb (a : Emb K) (x : L) : a (normMap f x) = ∏ b ∈ lifts f a, b
 namespace B
 
 def normMap (r : Row) (f : K →+* L) : B L r →* B K r where
-  toFun x := mk (fun a => ∏ b ∈ lifts f a, x b) (by
-    intro g a
-    rw [map_prod]
-    symm
-    refine Finset.prod_bij' (fun b _ => airLoc r g • b) (fun b _ => (airLoc r g)⁻¹ • b)
-      ?_ ?_ (fun _ _ => by simp) (fun _ _ => by simp) (fun b _ => (x.equiv g b).symm)
-    all_goals simp only [mem_lifts, Emb.smul_comp]; intro b e; simp [e])
+  toFun x :=
+    mk (fun a => ∏ b ∈ lifts f a, x b) (by
+      intro g a
+      rw [map_prod]
+      symm
+      refine Finset.prod_bij'
+        (fun b _ => airLoc r g • b)
+        (fun b _ => (airLoc r g)⁻¹ • b)
+        ?_ ?_
+        (fun _ _ => by simp)
+        (fun _ _ => by simp)
+        (fun b _ => (x.equiv g b).symm)
+      all_goals simp only [mem_lifts, Emb.smul_comp]; intro b e; simp [e])
   map_one' := by ext; simp
   map_mul' x y := by ext; simp [Finset.prod_mul_distrib]
 
@@ -102,7 +109,6 @@ lemma normMap_mass (x : (Ade L)ˣ) : mass (Units.map (normMap f) x) = mass x := 
   simp [mass, B.normMap_mass]
 
 end Ade
-
 
 lemma B.mass_spots (x : B K r) : x.mass = ∏ v : Spot K r, v.mass (v.read x) := by
   unfold mass

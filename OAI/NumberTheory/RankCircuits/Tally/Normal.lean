@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Tally.Core
@@ -46,35 +47,42 @@ open Lean Meta
 
 /-! ## Combining rewrites -/
 
-def Scalars.trans (s : Scalars) (a b : Rewrite) : Rewrite :=
-  ⟨a.start, b.stop,
-    match a.pf?, b.pf? with
-    | none, v | v, none => v
-    | some h, some h' =>
-      some (mkAppN (mkConst ``Eq.trans [s.u.succ]) #[s.K,a.start,a.stop,b.stop,h,h'])⟩
+def Scalars.trans (s : Scalars) (a b : Rewrite) : Rewrite := ⟨
+  a.start,
+  b.stop,
+  match a.pf?, b.pf? with
+  | none, v
+  | v, none =>
+    v
+  | some h, some h' =>
+    some (mkAppN (mkConst ``Eq.trans [s.u.succ]) #[s.K, a.start, a.stop, b.stop, h, h'])
+⟩
 
-def Scalars.unary (s : Scalars) (f : Expr) (a : Rewrite) : Rewrite :=
-  ⟨mkApp f a.start, mkApp f a.stop,
-    a.pf?.map fun h =>
-      mkAppN (mkConst ``congrArg [s.u.succ,s.u.succ]) #[s.K,s.K,a.start,a.stop,f,h]⟩
+def Scalars.unary (s : Scalars) (f : Expr) (a : Rewrite) : Rewrite := ⟨
+  mkApp f a.start,
+  mkApp f a.stop,
+  a.pf?.map fun h =>
+    mkAppN (mkConst ``congrArg [s.u.succ, s.u.succ]) #[s.K, s.K, a.start, a.stop, f, h]
+⟩
 
 /-- Also for binary relations: `D` at sort level `v`. -/
-def Scalars.map₂ (s : Scalars) (D : Expr) (v : Level) (f : Expr) (a b : Rewrite) :
-    Rewrite :=
-  ⟨mkApp2 f a.start b.start, mkApp2 f a.stop b.stop,
-    if a.pf?.isNone && b.pf?.isNone then none
-    else some <|
-      mkAppN (mkConst ``congrArg₂ [s.u.succ,s.u.succ,v])
-        #[s.K,s.K,D,f,a.start,a.stop,b.start,b.stop,a.proof s,b.proof s]⟩
+def Scalars.map₂ (s : Scalars) (D : Expr) (v : Level) (f : Expr) (a b : Rewrite) : Rewrite := ⟨
+  mkApp2 f a.start b.start,
+  mkApp2 f a.stop b.stop,
+  if a.pf?.isNone && b.pf?.isNone then
+    none
+  else
+    some <| mkAppN (mkConst ``congrArg₂ [s.u.succ, s.u.succ, v])
+      #[s.K, s.K, D, f, a.start, a.stop, b.start, b.stop, a.proof s, b.proof s]
+⟩
 
-def Scalars.binary (s : Scalars) (f : Expr) (a b : Rewrite) : Rewrite :=
-  s.map₂ s.K s.u.succ f a b
+def Scalars.binary (s : Scalars) (f : Expr) (a b : Rewrite) : Rewrite := s.map₂ s.K s.u.succ f a b
 
 /-- Prepend to a rewrite one of the rules instantiated from `Rule`. -/
-def Scalars.after (s : Scalars) (e : Expr) (rule : Name) (args : Array Expr) (a : Rewrite) :
-    Rewrite :=
+def Scalars.after (s : Scalars) (e : Expr) (rule : Name) (args : Array Expr) (a : Rewrite)
+    : Rewrite :=
   let pf := mkAppN (mkApp2 (mkConst rule [s.u]) s.K s.inst) args
-  s.trans ⟨e,a.start,some pf⟩ a
+  s.trans ⟨e, a.start, some pf⟩ a
 
 /-! ## Factor order -/
 
@@ -85,7 +93,8 @@ structure Label where
   n : Name := .anonymous
   children : Array Expr := #[]
 
-/-- Application: emphasize head, then later arguments first (typically has
+/--
+Application: emphasize head, then later arguments first (typically has
 the effect of emphasizing the comparison of visible data).
 As in Lean's `acLt`, use local-context order on free variables for stability.
 We don't need a simplification order, aiming just to be consistent for
@@ -95,22 +104,20 @@ def label (e : Expr) : MetaM Label := do
   let e := e.consumeMData
   let z : Label := { tag := e.ctorWeight }
   match e with
-  | .app .. =>
-    return e.withAppRev fun f args =>
-      { z with k := args.size, children := #[f] ++ args }
+  | .app .. => return e.withAppRev fun f args => { z with k := args.size, children := #[f] ++ args }
   | .const n _ => return { z with n }
   | .fvar x => return { z with k := (← x.getDecl).index }
   | .bvar k => return { z with k }
   | .proj n k v => return { z with n, k, children := #[v] }
-  | .lam _ d b _ | .forallE _ d b _ => return { z with children := #[b,d] }
-  | .letE _ d v b _ => return { z with children := #[b,v,d] }
+  | .lam _ d b _ | .forallE _ d b _ => return { z with children := #[b, d] }
+  | .letE _ d v b _ => return { z with children := #[b, v, d] }
   | .lit (.natVal k) => return { z with k }
   | .lit (.strVal s) => return { z with n := Name.mkSimple s }
   | _ => return z
 
 partial def order (a b : Expr) : M Ordering := do
   if a == b then return .eq
-  memo State.compare (fun st v => { st with compare := v }) (a,b) do
+  memo State.compare (fun st v => { st with compare := v }) (a, b) do
     let x ← label a
     let y ← label b
     if x.tag != y.tag then return compare x.tag y.tag
@@ -139,22 +146,23 @@ inductive Form
 
 /-- Index variable is the current (most recent) engine-introduced fvar. -/
 def index : M FVarId := do
-  let some i := (← read).key | throwError "missing tally index"
+  let some i := (← read).key
+    | throwError "missing tally index"
   return i
 
 def form (e : Expr) : M Form := do
   let i ← index
-  if !e.containsFVar i then return .const
+  if ! e.containsFVar i then return .const
   match ← arith e with
   | .neg x => return .scalar .neg x
   | .bin .add x y => return .plus false x y
   | .bin .sub x y => return .plus true x y
   | .bin .mul x y =>
-    if !x.containsFVar i then return .scalar (.left x) y
-    if !y.containsFVar i then return .scalar (.right y) x
+    if ! x.containsFVar i then return .scalar (.left x) y
+    if ! y.containsFVar i then return .scalar (.right y) x
     return .product x y
   | .bin .div x y =>
-    if !y.containsFVar i then return .scalar (.div y) x
+    if ! y.containsFVar i then return .scalar (.div y) x
     return .atom
   | _ => return .atom
 
@@ -170,60 +178,58 @@ Normal forms are built from
 Constants, atoms and so on are determined syntactically per index binder.
 -/
 
-/-- Pull out a scalar through a product. Suppose `e` is
+/--
+Pull out a scalar through a product. Suppose `e` is
 `(op x) * z` (`left` true) or `z * (op x)` (`left` false). Given
 a rewrite of `x * z` (resp. `z * x`), compose the rewrite.
 -/
-def Scale.step (s : Scalars) (e : Expr) (left : Bool) (op : Scale) (x z : Expr)
-    (a : Rewrite) : Rewrite :=
+def Scale.step (s : Scalars) (e : Expr) (left : Bool) (op : Scale) (x z : Expr) (a : Rewrite)
+    : Rewrite :=
   match op with
   | .left c =>
-    s.after e (if left then ``Rule.leftL else ``Rule.leftR) #[c,x,z]
-      (s.binary s.mul (.rfl c) a)
+    s.after e (if left then ``Rule.leftL else ``Rule.leftR) #[c, x, z] (s.binary s.mul (.rfl c) a)
   | .right c =>
-    s.after e (if left then ``Rule.rightL else ``Rule.rightR) #[c,x,z]
-      (s.binary s.mul a (.rfl c))
+    s.after e (if left then ``Rule.rightL else ``Rule.rightR) #[c, x, z] (s.binary s.mul a (.rfl c))
   | .div c =>
-    s.after e (if left then ``Rule.divL else ``Rule.divR) #[c,x,z]
-      (s.binary s.div a (.rfl c))
-  | .neg =>
-    s.after e (if left then ``Rule.negL else ``Rule.negR) #[x,z]
-      (s.unary s.neg a)
+    s.after e (if left then ``Rule.divL else ``Rule.divR) #[c, x, z] (s.binary s.div a (.rfl c))
+  | .neg => s.after e (if left then ``Rule.negL else ``Rule.negR) #[x, z] (s.unary s.neg a)
 
-def Scalars.distribute (s : Scalars) (e : Expr) (left sub : Bool) (x y z : Expr)
-    (a b : Rewrite) : Rewrite :=
+def Scalars.distribute (s : Scalars) (e : Expr) (left sub : Bool) (x y z : Expr) (a b : Rewrite)
+    : Rewrite :=
   if sub then
-    s.after e (if left then ``Rule.subL else ``Rule.subR) #[x,y,z]
-      (s.binary s.sub a b)
+    s.after e (if left then ``Rule.subL else ``Rule.subR) #[x, y, z] (s.binary s.sub a b)
   else
-    s.after e (if left then ``Rule.addL else ``Rule.addR) #[x,y,z]
-      (s.binary s.add a b)
+    s.after e (if left then ``Rule.addL else ``Rule.addR) #[x, y, z] (s.binary s.add a b)
 
 def Form.first : Form → Expr → Expr
   | .product x _, _ => x
   | _, x => x
 
 partial def product (x y : Expr) : M Rewrite :=
-  memo State.product (fun st v => { st with product := v }) (x,y) do
+  memo State.product (fun st v => { st with product := v }) (x, y) do
     let s ← scalars
     let e := mkApp2 s.mul x y
     let fx ← form x
     let fy ← form y
-    match fx,fy with
-    | .const,_ | _,.const => return .rfl e
-    | .scalar op a, _ => return op.step s e true a y (← product a y)
-    | _, .scalar op b => return op.step s e false b x (← product x b)
+    match fx, fy with
+    | .const, _
+    | _, .const =>
+      return .rfl e
+    | .scalar op a, _ =>
+      return op.step s e true a y (← product a y)
+    | _, .scalar op b =>
+      return op.step s e false b x (← product x b)
     | .plus sub a b, _ =>
       return s.distribute e true sub a b y (← product a y) (← product b y)
     | _, .plus sub a b =>
       return s.distribute e false sub a b x (← product x a) (← product x b)
-    | _,_ =>
+    | _, _ =>
       -- Both monomials. Merge.
-      let cmp ← if (← cfg).sort then order (fy.first y) (fx.first x) else pure .eq
+      let cmp ← order (fy.first y) (fx.first x)
       if cmp == .lt then
         if let .product a b := fy then
           return (Scale.left a).step s e false b x (← product x b)
-        return s.after e ``Rule.comm #[x,y] (.rfl (mkApp2 s.mul y x))
+        return s.after e ``Rule.comm #[x, y] (.rfl (mkApp2 s.mul y x))
       else
         if let .product a b := fx then
           return (Scale.left a).step s e true b y (← product b y)
@@ -241,17 +247,18 @@ partial def normalize (e : Expr) : M Rewrite :=
     let s ← scalars
     let i ← index
     let e ← head e
-    if !e.containsFVar i then return .rfl e
+    if ! e.containsFVar i then return .rfl e
     match ← arith e with
     | .bin .mul x y => productStep (← normalize x) (← normalize y)
     | .bin .div x y =>
       let a ← normalize x
       let y ← head y
-      if !y.containsFVar i then return s.binary s.div a (.rfl y)
-      return s.after e ``Rule.inverse #[x,y]
-        (← productStep a (.rfl (mkApp s.inv y)))
-    | .bin k x y => return s.binary (s.bin k) (← normalize x) (← normalize y)
-    | .neg x => return s.unary s.neg (← normalize x)
+      if ! y.containsFVar i then return s.binary s.div a (.rfl y)
+      return s.after e ``Rule.inverse #[x, y] (← productStep a (.rfl (mkApp s.inv y)))
+    | .bin k x y =>
+      return s.binary (s.bin k) (← normalize x) (← normalize y)
+    | .neg x =>
+      return s.unary s.neg (← normalize x)
     | .square x =>
       let a ← normalize x
       return s.after e ``Rule.square #[x] (← productStep a a)

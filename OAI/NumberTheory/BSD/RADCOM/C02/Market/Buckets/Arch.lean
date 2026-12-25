@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Slices
@@ -15,20 +16,17 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Filter
-open scoped Classical
 
-open Config
-
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  {D : Deck E} {K : Type} [Field K] {t : ℕ+}
-  {J X : Type} [Finite X] {N : Layout J X} {w : X → ℝ}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {D : Deck E} {K : Type} [Field K]
+  {t : ℕ+} {J X : Type} [Finite X]
+  {N : Layout J X} {w : X → ℝ}
 
 /-- Exponential scaling built into archNet. -/
-def warm (t : ℕ+) (w : X → ℝ) (T : X → ℂ) : X → ℂ :=
-  fun x => (Real.exp (t * w x) : ℂ) * T x
+def warm (t : ℕ+) (w : X → ℝ) (T : X → ℂ) : X → ℂ := fun x => (Real.exp (t * w x) : ℂ) * T x
 
-variable {P : Primer D K} {σ : Arch K} (p : Panel P (.arch σ) t)
-  (l : J → D.S.Site) {T : X → ℂ}
+variable {P : Primer D K} {σ : Arch K} (p : Panel P (.arch σ) t) (l : J → D.S.Site) {T : X → ℂ}
 
 omit [Finite X] in
 lemma warm_ne : warm t w T ≠ 0 ↔ T ≠ 0 := by

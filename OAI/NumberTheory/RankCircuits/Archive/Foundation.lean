@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open Igneous NSA Growth ScaleSeq Square
 
-
 /-- Fixed archive foundations. -/
 structure Filing where
   E : EC.Env
@@ -33,7 +32,6 @@ attribute [trop_trigger hlog] spect_mod
 variable (z : Filing)
 
 abbrev k := field z.E
-abbrev job := Igneous.job z.E
 abbrev ambient : Ambient where
   k := z.k
   kit := z.staff.kit
@@ -60,13 +58,10 @@ abbrev paramsAt (s : Camp) (L : Obj.{0}) [HFinite L] [Nonempty L] : Params where
     ram := fun p h => s.bad_mem z.E p (z.staff.ram _ h)
   }
 
-set_option synthInstance.maxSize 4096
-
 /-- Lane layout of the final archive. -/
 abbrev lanes := z.Spect ×ᵢ (Active z.E ×ᵢ Pack z.E)
 
 abbrev params := z.paramsAt .main z.lanes
-
 
 theorem spect_card :
     1 ≤ (hcard z.Spect : ℝˢ) ∧ (hcard z.Spect : ℝˢ) ≤ Cloud 680000000 :=

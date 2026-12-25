@@ -3,8 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowLength
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -21,8 +19,7 @@ namespace Cyclic
 variable (c : Cyclic p D)
 
 /-- Standard generator. -/
-def basis (i : Fin c.d) : D :=
-  c.toAddEquiv.symm (Pi.single i 1)
+def basis (i : Fin c.d) : D := c.toAddEquiv.symm (Pi.single i 1)
 
 lemma coord_basis (i : Fin c.d) :
     c.toAddEquiv (c.basis i) = Pi.single i 1 :=
@@ -45,8 +42,7 @@ lemma sum_basis (x : D) : ∑ i, (c.toAddEquiv x i).val • c.basis i = x := by
   have : NeZero (p.val ^ c.k i) := ⟨pow_ne_zero _ p.property.ne_zero⟩
   rw [← Pi.single_smul, nsmul_eq_mul, mul_one, ZMod.natCast_zmod_val]
 
-def gen (i : Fin c.d) : Amb p D :=
-  (1 : Ainf p) ⊗ₜ[ℤ] c.basis i
+def gen (i : Fin c.d) : Amb p D := (1 : Ainf p) ⊗ₜ[ℤ] c.basis i
 
 lemma kill_gen (i : Fin c.d) :
     (p.val : Ainf p) ^ c.k i • c.gen i = 0 := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,9 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 open ScaleSeq St SQ
 
@@ -60,8 +59,6 @@ lemma ski_cost : deskScale.Mod ((raw).dg (o.K s.mu)).val := by
   rtrop only [m,md,u,v]
 
 
-variable [Passage] [PassagePlus]
-
 lemma ski_eq :
     (body).dg (o.K s.mu) =ₐ[D] (raw).dg (o.K s.mu) := by
   have m := (ski_cost hs h).mono (show deskScale ≤ z.torque.f by trop only)
@@ -83,7 +80,6 @@ lemma ski_le (A : (z.main.X s).Flag) (b : A.Fits deskScale)
   rtrop -triggers only [a,show deskScale ≤ z.torque.f by trop only,
     edge_v (show deskScale ≤ z.main.G by trop only)]
 
-omit [PassagePlus] in
 lemma ski_upper (A : (z.main.X s).Flag) (b : A.Fits deskScale) :
     deskScale.Mod (max ((body).dg A) 0).val :=
   (z.torque.ceiling_body (by trop only) (by trop only [hs]) deskScale.mod_zero).mod_lift_pos b

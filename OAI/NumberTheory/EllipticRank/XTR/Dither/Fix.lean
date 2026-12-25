@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Dither.Send
 
@@ -5,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Dither.Send
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XTR.Dither
 open NSA Growth Tally HX HX.Obj Classical
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
@@ -115,11 +114,6 @@ theorem copies_add_invert (y : t.Key Ω) :
   have e : src (invert y i) ↔ ¬ src (y i) := by unfold src; standardize; simp
   rw [if_congr e rfl rfl]
   split_ifs <;> ring
-
-theorem copies_bound (y : t.Key Ω) : copies y ≤ 2*t.M := by
-  rw [← t.count]
-  unfold copies
-  focus_sum; intro; split_ifs <;> simp
 
 private theorem below {I : NSA.Obj.{0}} [Testable I] [HFinite I] [Nonempty I] {f : I → G.R}
     (l : Legal f) {x} (h : ravg f ≤ x) : ∃ i, f i ≤ x := by

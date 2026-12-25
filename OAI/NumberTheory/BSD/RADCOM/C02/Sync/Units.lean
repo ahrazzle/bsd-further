@@ -11,7 +11,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Zoom
 namespace OAI.NumberTheory.BSD.RADCOM.C02.Sync
 
 open OAI.NumberTheory.HeckeWeil AR G Filter
-open scoped Topology
 
 variable {F : Frame} [Copies F] {S : Signals F} {A : F}
 variable {σ : Type*} {r : σ → Room S}
@@ -39,7 +38,6 @@ lemma zoom_anchor (t : ℝ) : (anchor t : (L.zoom s).W A).val = anchor (s*t) := 
 lemma zoom_clip (x : (L.zoom s).W A) (a b : ℝ) :
     (clip x a b).val = clip x.val (s*a) (s*b) := by
   rw [clip, clip, ← zoom_anchor L hs, ← zoom_anchor L hs]; rfl
-
 
 lemma zoom_cue (m : Cue A) (t : ℝ) :
     (m.run (L.zoom s).W t).val = m.run L.W (s*t) := by

@@ -6,12 +6,8 @@ public import OAI.NumberTheory.RankCircuits.Lens.SlotReading
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace HitSide
@@ -26,9 +22,6 @@ theorem depthFactor_lo (L H : Slot) :
 
 theorem depthFactor_hi (L H : Slot) :
     hi.depthFactor L H = (1 + H.t/L.t) / (H.a * H.nu) := rfl
-
-@[legal] theorem legal_depthFactor (n : HitSide) : Legal n.depthFactor := by
-  unfold depthFactor; legal
 
 @[trop_trigger depthFactor] theorem depthFactor_pos (n : HitSide) (L H : Slot) :
     0 < n.depthFactor L H := by
@@ -94,8 +87,6 @@ theorem depth_eq {p : HPrime} (hp : p ∈ S) :
   exact Scale.res_mul (lc.reads.depthFactor_mod.mono dG) ((lc.dim_mod hp).1.mono dG)
 
 variable [z.G.Light S]
-
-open Tally
 
 end Station.LensCross
 end OAI.NumberTheory.RankCircuits.Square

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Base
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Focus
 
@@ -12,7 +13,7 @@ frozen.
 We separate out a single-box interaction ("port") supplied by
 calibration. It is phrased without any crossings.
 
-The `VerticalTheory` then links two horizontal rails via a shuttle,
+`Setup.HasShuttle` then links two horizontal rails via a shuttle,
 using a witness for the two-box phase condition.
 -/
 
@@ -133,23 +134,5 @@ structure HasShuttle : Prop where
 end
 end Setup
 end
-
-class PriceTheory [EvalTheory] : Prop where
-  setup {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
-    {P : GoodSet} [W.RRegular P] (Γ : Setup T W P) :
-    Γ.HasPorts
-
-class VerticalTheory [EvalTheory] : Prop where
-  setup {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
-    {P : GoodSet} [W.RRegular P] (Γ : Setup T W P) :
-    Γ.HasPorts → Γ.HasShuttle
-
-class MotorTheory [EvalTheory] : Prop where
-  setup {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
-    {P : GoodSet} [W.RRegular P] (Γ : Setup T W P) :
-    Γ.Valid → Γ.Run
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

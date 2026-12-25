@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Support
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Support
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 /-- Limits for using source tags, sensors and coefficients. -/
 structure Budget (G : Scale) (s : AlphabetH) where

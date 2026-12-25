@@ -12,14 +12,12 @@ public import Mathlib.Analysis.Complex.AbsMax
 noncomputable section
 
 open Set Filter Topology
-open scoped Classical
 namespace OAI.NumberTheory.HeckeWeil.E1
 
 open Complex Metric
 
 /-- Little-oh of quadratic exponential, global form. -/
-def SmallGrowth (f : ℂ → ℂ) :=
-  ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ z, ‖f z‖ ≤ Real.exp (C + ε * ‖z‖ ^ 2)
+def SmallGrowth (f : ℂ → ℂ) := ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ z, ‖f z‖ ≤ Real.exp (C + ε * ‖z‖ ^ 2)
 
 variable {f : ℂ → ℂ}
 
@@ -96,12 +94,5 @@ lemma approx (hf : Entire f) (hs : SmallGrowth f) {a b : ℂ} (ha : f a ≠ 0) (
   · apply le_of_eq; congr 1; abel
 
 end Entire
-
-open scoped ComplexConjugate
-
-namespace splitKernel
-variable {s ρ : ℂ}
-
-end splitKernel
 
 end OAI.NumberTheory.HeckeWeil.E1

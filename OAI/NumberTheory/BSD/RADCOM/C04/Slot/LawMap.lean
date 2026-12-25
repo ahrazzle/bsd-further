@@ -22,8 +22,7 @@ namespace RadialLaws
 variable {X Y : C.Radial}
 
 theorem plus (hx : X.RadialLaws P) (hy : Y.RadialLaws P) : (X ⊞ Y).RadialLaws P :=
-  .of_models (hx.valid.plus hy.valid) fun _ h ↦
-    (hx.models h).plus (hy.models h) hx.valid hy.valid
+  .of_models (hx.valid.plus hy.valid) fun _ h ↦ (hx.models h).plus (hy.models h) hx.valid hy.valid
 
 theorem zero (P : GoodSet) : (0 : C.Radial).RadialLaws P :=
   .of_models valid_zero fun _ _ ↦ models_zero _
@@ -31,15 +30,9 @@ theorem zero (P : GoodSet) : (0 : C.Radial).RadialLaws P :=
 theorem map (φ : C.Map D) [φ.Total] (hx : X.RadialLaws P) : (φ.table X).RadialLaws P :=
   .of_models (hx.valid.map φ) fun _ h ↦ (hx.models h).map φ hx.valid
 
-theorem of_map (φ : C.Map D) [φ.Total] [φ.Faithful] (hx : X.Valid)
-    (h : (φ.table X).RadialLaws P) : X.RadialLaws P :=
+theorem of_map (φ : C.Map D) [φ.Total] [φ.Faithful] (hx : X.Valid) (h : (φ.table X).RadialLaws P)
+    : X.RadialLaws P :=
   .of_models hx fun _ hr ↦ (h.models hr).of_map φ hx
-
-theorem right [C.Tensor] (hx : X.RadialLaws P) (Z : C.Ob) : (X.right Z).RadialLaws P :=
-  hx.map Z.tensorRight
-
-theorem left [C.Tensor] (hx : X.RadialLaws P) (Z : C.Ob) : (X.left Z).RadialLaws P :=
-  hx.map Z.tensorLeft
 
 end RadialLaws
 
@@ -48,24 +41,16 @@ namespace RFLaws
 variable {X Y : C.RF}
 
 theorem plus (hx : X.RFLaws P) (hy : Y.RFLaws P) : (X ⊞ Y).RFLaws P :=
-  .of_models (hx.valid.plus hy.valid) fun _ h ↦
-    (hx.models h).plus (hy.models h) hx.valid hy.valid
+  .of_models (hx.valid.plus hy.valid) fun _ h ↦ (hx.models h).plus (hy.models h) hx.valid hy.valid
 
-theorem zero (P : GoodSet) : (0 : C.RF).RFLaws P :=
-  .of_models valid_zero fun _ _ ↦ models_zero _
+theorem zero (P : GoodSet) : (0 : C.RF).RFLaws P := .of_models valid_zero fun _ _ ↦ models_zero _
 
 theorem map (φ : C.Map D) [φ.Total] (hx : X.RFLaws P) : (φ.table X).RFLaws P :=
   .of_models (hx.valid.map φ) fun _ h ↦ (hx.models h).map φ hx.valid
 
-theorem of_map (φ : C.Map D) [φ.Total] [φ.Faithful] (hx : X.Valid)
-    (h : (φ.table X).RFLaws P) : X.RFLaws P :=
+theorem of_map (φ : C.Map D) [φ.Total] [φ.Faithful] (hx : X.Valid) (h : (φ.table X).RFLaws P)
+    : X.RFLaws P :=
   .of_models hx fun _ hr ↦ (h.models hr).of_map φ hx
-
-theorem right [C.Tensor] (hx : X.RFLaws P) (Z : C.Ob) : (X.right Z).RFLaws P :=
-  hx.map Z.tensorRight
-
-theorem left [C.Tensor] (hx : X.RFLaws P) (Z : C.Ob) : (X.left Z).RFLaws P :=
-  hx.map Z.tensorLeft
 
 end RFLaws
 
@@ -118,8 +103,6 @@ end
 
 section
 variable [C.Tensor] (Z : C.Ob) (X : C.Radial) (F : C.RF)
-
-theorem rad_left (p u v) : (X.left Z).rad p u v = Z.id * X.rad p u v := rfl
 
 end
 

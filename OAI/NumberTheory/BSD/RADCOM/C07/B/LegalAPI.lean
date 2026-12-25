@@ -55,10 +55,6 @@ lemma Valid.pdOpen_legal (hq : q.Valid B p.s) (hp : p.Valid s s) :
     exact scale_level (ha.pos (hp.left (hq.sub hi))) (ha.pos (hp.right _ (hq.sub hi))) hq.price
       (h i hi)
 
-lemma Legal.level (h : q.Legal B p A) {i} (hi : i ∈ q.s) {t} (ht : t ∈ B.cc) :
-    q.price.level t < cap (A.diagonal i) (A.diagonal (p.j i)) t :=
-  h i hi t ht
-
 end Test
 
 lemma Atom.Valid.pdOpen_legal {v : Atom} (hv : v.Valid B p.s) (hp : p.Valid s s) :
@@ -78,10 +74,6 @@ lemma Valid.pdOpen_legal (he : e.Valid B p.s) (hp : p.Valid s s) :
 lemma Valid.domain (he : e.Valid B p.s) (hp : p.Valid Y Z) :
     Pen.Domain (Y ∪ Z) (e.tail (Y ∪ Z) B p) :=
   (he.pdOpen_legal hp.union).domain
-
-lemma Valid.legal (he : e.Valid B p.s) (hp : p.Valid Y Z)
-    (ha : A ∈ e.tail (Y ∪ Z) B p) : e.Legal B p A :=
-  (he.pdOpen_legal hp.union).holds ha
 
 lemma Legal.mem_tail (h : e.Legal B p A) (ha : A.DP s) : A ∈ e.tail s B p :=
   ha.mem_dpHull h

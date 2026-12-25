@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Present
@@ -14,9 +15,6 @@ Their squared distances are `d1`.
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
-
-open Set Filter MeasureTheory
-open scoped ENNReal Topology
 
 variable {X : Type*} [BTCone X] {x y : X}
 
@@ -68,8 +66,10 @@ end IsInd
 
 namespace IndicatorObj
 
-/- We expose the intrinsic structure the proof will use;
-not a global instance (RecognitionAPI supplies abstract instances). -/
+/-
+We expose the intrinsic structure the proof will use;
+not a global instance (RecognitionAPI supplies abstract instances).
+-/
 
 lemma val_injective : Function.Injective (val : IndicatorObj X → X) :=
   fun _ _ h => IndicatorObj.ext h

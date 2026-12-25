@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Adeles
@@ -14,11 +15,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 lemma mem_iff_of_semiconj {G : Type*} [Group G] (H : Subgroup G)
     {a x y : G} (h : SemiconjBy a x y) (ha : a ∈ H) :

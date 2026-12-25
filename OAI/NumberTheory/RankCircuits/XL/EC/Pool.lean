@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Ore
@@ -14,10 +15,6 @@ def Bank (x : K) : Prop :=
 
 def Isle (x : K) : Prop :=
   ∃ d : K, d ^ 2 = 5 ∧ (x = -10+6*d ∨ x = 50+30*d)
-
-class LowTide : Prop where
-  pool {K : Type} [Field K] [CharZero K] (G : Gold K) (x y : K)
-    (e : y ^ 2 = x*(x+16)*(x+25)) : Bank x ∨ Isle x
 
 variable [CharZero K] (G : Gold K)
 include G

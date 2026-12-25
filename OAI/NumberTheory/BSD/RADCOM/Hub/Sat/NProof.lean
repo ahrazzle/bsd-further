@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagNeutral
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Neutral
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Ret
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Saturation on the neutral category
@@ -18,9 +20,8 @@ roundtrip on constants.
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Map Filter
 
-public theorem nSatTheory
-    [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}] :
-    NSatTheory where
+public theorem nSatTheory [Limit.Theory.{0}] [ReturnTheory.{0}]
+    : NSatTheory where
   sat W := by
     intro _ _
     constructor
@@ -28,12 +29,11 @@ public theorem nSatTheory
     obtain ⟨V, _, L⟩ := Limit.Theory.exists_limit U (fun _ => W)
     obtain ⟨L⟩ := L
     let D := L.const
-    have pin : ∀ᶠ F in W.near, ∀ a : Z, F.n.arr a = a.val :=
-      W.near_forall (fun a => W.near_n_arr a)
+    have pin : ∀ᶠ F in W.near, ∀ a : Z, F.n.arr a = a.val := W.near_forall (fun a => W.near_n_arr a)
     obtain ⟨T, _, _, _, r, fix⟩ := ReturnTheory.returns L D pin
     let η : ((r.n.comp L.neutral).comp (UP.diag U W.N)).MonIso r.roundtrip.n :=
       ((MonIso.assoc _ _ _).trans (D.nConstIso.post r.n)).trans r.nRoundtrip
-    obtain ⟨ret,hret⟩ := ret_of_iso _ _ _ η.toTrans η.isIso η.monoidal
+    obtain ⟨ret, hret⟩ := ret_of_iso _ _ _ η.toTrans η.isIso η.monoidal
     exact ⟨ret, fun a ha => hret a (fix ⟨a, ha⟩)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

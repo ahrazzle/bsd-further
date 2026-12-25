@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: use Ukulele
 public import OAI.NumberTheory.RankCircuits.Marker.Orbit
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.DrivePerm
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 open NSA Igneous Square

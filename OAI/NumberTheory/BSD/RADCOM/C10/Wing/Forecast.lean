@@ -1,12 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Orbit
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Gate
+import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Tray
+import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Plate
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Transit
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
@@ -46,7 +49,8 @@ theorem Tune.eventually_forecast (a : Tune s p) {r : ℝ} (hr : 0 < r) :
   have hd : ∀ i, (r • (1 : HMat D)).diagonal i ≤ r := by
     intro i; rw [HMat.diagonal_smul,HMat.diagonal_one,mul_one]
   have he := mul_pos a.η_pos (factor_pos s D hr)
-  filter_upwards [s.eventually_len_tray hc he, s.eventually_ker_tray hc hr hd he]
+  filter_upwards [Kernel.eventually_len_tray s hc he,
+    Kernel.eventually_ker_tray s hc hr hd he]
     with n h₁ h₂ I _ B P X hx hb
   obtain ⟨c,w⟩ := hx.exists_ctx s
   constructor
@@ -115,7 +119,9 @@ private theorem joint {r l : ℝ} (a : Tune s p) (hr : 1 ≤ r) (hl : 0 < l) :
     unfold C G A
     rw [HMat.schur, scalar_inv rp]
     unfold Tune.w
-    hmat [rp]
+    apply HMat.ext
+    simp only [qmat_simp]
+    rw [← sub_smul]; congr 1; field_simp [rp.ne']; ring
   have z := mul_pos (pow_pos hl 2) a.θ_pos
   constructor
   · have h : (C.block G.adj A).PosDef := by
@@ -140,7 +146,7 @@ theorem eventually_safe (f : Frame D) (a : Tune s p)
   have he := mul_pos (factor_pos s D (mul_pos (pow_pos hl.1 2) (a.w_pos hr)))
     (mul_pos a.η_pos (factor_pos s D a.θ_pos))
   obtain ⟨hp,diag⟩ := joint a hr hl.1
-  filter_upwards [s.eventually_ker_pin hp (param_mem a hl) diag he] with n hn d tall
+  filter_upwards [Kernel.eventually_ker_pin s hp (param_mem a hl) diag he] with n hn d tall
   let o : Rig f a := ⟨l,hl,n,d⟩
   change o.Safe r
   intro X hx

@@ -14,8 +14,6 @@ noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Dynamo
 open NSA Growth Tally
 
@@ -88,8 +86,6 @@ variable (w : Weights) {g : Scale}
 /-- Mean in the internal reals. -/
 def avg (f : Pin → ℝˢ) := w.avg3 (f .a) (f .b) (f .c)
 
-@[legal] theorem legal_avg : Legal avg := by unfold avg; legal
-
 /-- Mean in the residue. -/
 def E (f : Pin → g.R) :=
   (g.res w.a)*f .a + (g.res w.b)*f .b + (g.res w.c)*f .c
@@ -122,9 +118,6 @@ instance : Summator w.avg where
 instance : Ascend w.avg (· ≤ ·) where
   lift _ {_ _} _ _ h := by cash [w.spec, h .a, h .b, h .c] unfold [avg, avg3]
 
-instance : Ascend w.avg (· < ·) where
-  lift _ {_ _} _ _ h := by cash [w.spec, h .a, h .b, h .c] unfold [avg, avg3]
-
 instance : Summator (w.E (g:=g)) where
   Valid _ := True
   valid_const _ := trivial
@@ -141,32 +134,10 @@ instance : Ascend (w.E (g:=g)) (· ≤ ·) where
 instance : Ascend (w.E (g:=g)) (· < ·) where
   lift _ {_ _} _ _ h := by cash [w.res_spec g, h .a, h .b, h .c] unfold [E]
 
-instance (k : ℝˢ) : Ascend w.avg (AlmostLE k) where
-  lift _ {_ _} _ _ h :=
-    .add (.add ((h .a).mul_left_nonneg (by trop) (by trop))
-      ((h .b).mul_left_nonneg (by trop) (by trop))) ((h .c).mul_left_nonneg (by trop) (by trop))
-
-instance (k : ℝˢ) : Ascend w.avg (AlmostEq k) where
-  lift _ {_ _} _ _ h :=
-    .add (.add ((h .a).mul_left (by trop)) ((h .b).mul_left (by trop)))
-      ((h .c).mul_left (by trop))
-
-theorem E_approx (f : Pin → g.R) :
-    (w.E f).val =ₐ[g.v] w.avg (fun p => (f p).val) := by
-  unfold E avg avg3
-  push_cast
-  apply AlmostEq.add
-  · apply AlmostEq.add
-    · exact AlmostEq.mul_right (by rtrop) (by rtrop)
-    · exact AlmostEq.mul_right (by rtrop) (by rtrop)
-  · exact AlmostEq.mul_right (by rtrop) (by rtrop)
-
 theorem res_avg {f : Pin → ℝˢ} (m : ∀ p, g.Mod (f p)) :
     g.res (w.avg f) = w.E (fun p => g.res (f p)) := by
-  apply Scale.res_eq
-  apply AlmostEq.trans _ (E_approx w _).symm
-  focus_sum
-  exact fun p => Scale.res_approx (m p)
+  unfold avg avg3 E
+  simp (disch := trop [m .a, m .b, m .c]) only [Scale.res_add, Scale.res_mul]
 
 /-- Two-point distribution (zero on c); weight t on b. -/
 @[internal] def two (t : ℝˢ) (ht : 0 ≤ t ∧ t ≤ 1) : Weights :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Pocket
@@ -9,11 +10,8 @@ namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {pair : Pair} {X : Wind z} {Y : Flurries z pair}
 variable {Z : Core z} {R : Wind z} {T : Flurries z pair}
@@ -45,8 +43,6 @@ theorem glint_pair (hl : z.main.Live L) (hh : z.main.Live H)
     z.main.lensOn_ey pairing hl ls hh ht z.vf.exp_width,
     ← Hom.comp_assoc,g,Hom.comp_assoc]
 
-variable [SQ.Tight]
-
 theorem glint_fee (U : z.vf.space.Sub) (hs : s.Good pin)
     (hp : z.main.Has p) (big : 1 ≺ p.num) (m : pin.Mod p.num) :
     let A := (glint z s p).image (gleam p U)
@@ -69,14 +65,13 @@ theorem glint_fee (U : z.vf.space.Sub) (hs : s.Good pin)
   rw [z.main.slot_red ls hp 0 (by rw [coat]; exact z.main.valid_canon),coat] at a
   exact a
 
-omit [SQ.Tight] [PlaceAPI] in
 theorem glint_bot (hs : s.Good pin) (hp : z.main.Has p) :
     z.main.paint s p .canon ⊥ = ⊥ := by
   have e := (z.main.slot s 0 .canon).red_bot hp
   rw [z.main.slot_red (M:=.canon) (s:=s) (by xtrop only [hs]) hp 0 z.main.valid_canon] at e
   exact e
 
-theorem Kindled.junction [SQ.Soundness] (h : Kindled X Z) :
+theorem Kindled.junction (h : Kindled X Z) :
     Junction (extract Z) (purse Z) where
   legal := by legal
   nonneg _ p _ := purse_nonneg _ _ p

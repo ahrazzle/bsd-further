@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,9 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -45,8 +43,6 @@ theorem tiny_tol : m.Tiny (q.tolerance i j) := by
 
 theorem huge : m.Tiny ((q.pool i j).volumeUnit.val)⁻¹ := by
   xrtrop only [l.link.volume,l.link.tolerance_ok,q.μ_ok i,q.ν_ok j,l.le,l.deep,l.regular]
-
-variable [Soundness]
 
 theorem length {U} (p : k.Paid (q.s i) U) :
     ((q.poolH i j U).dim / (q.pool i j).volumeUnit).val =ₐ[m.v]
@@ -95,7 +91,6 @@ private theorem cut {U V} (p : k.Paid (q.s i) U) (s : k.Paid (q.s i) V) :
 
 variable {X Y : q.Card i}
 
-omit [Soundness] in
 private theorem bill_mod (p : q.Affordable m i X) :
     m.Mod ((k.body (q.s i) 0).dg X) := by
   xrtrop only [p.energy,l.le,l.regular,k.energy_degree (q.good_f i) X]

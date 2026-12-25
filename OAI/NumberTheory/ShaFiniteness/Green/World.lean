@@ -88,8 +88,7 @@ lemma cofinite_place_iff [NumberField K] {P : Place K → Prop} :
   rw [← hv]
   exact h e
 
-def liftWorld [NumberField K] (v : Place K) : World :=
-  (place_surjective K v).choose
+def liftWorld [NumberField K] (v : Place K) : World := (place_surjective K v).choose
 
 @[simp] lemma place_liftWorld [NumberField K] (v : Place K) :
     place K (liftWorld v) = v := (place_surjective K v).choose_spec
@@ -132,12 +131,6 @@ lemma add (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w + g w) :=
 
 lemma sub (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w - g w) :=
   hf.map₂ hg (· - ·) (by simp)
-
-lemma max (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w ⊔ g w) :=
-  hf.map₂ hg (· ⊔ ·) (by simp)
-
-lemma mul (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w * g w) :=
-  hf.map₂ hg (· * ·) (by simp)
 
 lemma const_mul (hf : WFinite f) (a : ℝ) : WFinite (fun w => a * f w) :=
   hf.map₂ hf (fun x _ => a*x) (by simp)

@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth ScaleSeq
-open scoped Igneous.Rack
 
 namespace Igneous
 open Ramp
@@ -26,7 +25,6 @@ variable (b : Budget) (i : ℕ)
 @[brief] theorem brief_Q : Brief b (Q i) := by unfold Q; brief
 @[brief] theorem brief_Slackbits : Brief b (Slackbits i) := by unfold Slackbits; brief
 @[brief] theorem brief_SlackN : Brief b (SlackN i) := by unfold SlackN; brief
-@[brief] theorem brief_Slack : Brief b (Slack i) := by unfold Slack; brief
 
 @[brief] theorem brief_powerN (e : ℕ) : Brief b (powerN i e) := by unfold powerN; brief
 
@@ -35,6 +33,15 @@ variable (b : Budget) (i : ℕ)
 @[brief] theorem brief_radioCfg : Brief b radioCfg := by unfold radioCfg; brief
 
 @[brief] theorem brief_rack : Brief b rack := by unfold rack; brief
+
+@[brief] theorem brief_Marker : Brief b Marker := by brief
+@[brief] theorem brief_Bit : Brief b Bit := by brief
+@[brief] theorem brief_Marks (E : EC.Env) : Brief b (Marks E) := by brief
+@[brief] theorem brief_Bits (E : EC.Env) : Brief b (Bits E) := by brief
+@[brief] theorem brief_Letters (E : EC.Env) : Brief b (Letters E) := by brief
+@[brief] theorem brief_Packet (E : EC.Env) : Brief b (Packet E) := by brief
+@[brief] theorem brief_Feed (E : EC.Env) : Brief b (Radio.Feed E) := by brief
+@[brief] theorem brief_Blob (E : EC.Env) : Brief b (Radio.Blob E) := by brief
 
 end Any
 
@@ -61,23 +68,14 @@ private theorem terse_fin {n : ℕˢ} (h : Terse n)
 @[brief] theorem terse_Level : ∀ i : Level, Terse i :=
   terse_fin (by brief) (by trop)
 
-@[brief] theorem terse_Copy : ∀ i : Copy, Terse i :=
-  terse_fin (by brief) (by trop)
-
 @[brief] theorem terse_Marker : ∀ i : Marker, Terse i :=
   terse_fin (by brief) (by trop)
 
 @[brief] theorem terse_Mask : ∀ i : Mask, Terse i :=
   terse_fin (by brief) (by trop)
 
-@[brief] theorem terse_Batch : ∀ i : Batch, Terse i :=
-  terse_fin (by brief) (by trop)
-
 @[brief] theorem terse_BitSlot : ∀ i : BitSlot, Terse i :=
   terse_fin (by brief) (by trop)
-
-@[brief] theorem terse_Col : ∀ i : Col, Terse i :=
-  terse_card (by brief) (by trop [col_card_bound])
 
 @[brief] theorem terse_Row : ∀ i : Row, Terse i :=
   terse_card (by brief) (by trop [row_card_bound])
@@ -87,15 +85,6 @@ theorem bit_card_bound : (hcard Bit : ℝˢ) ≤ Q 501 := by
     standardize; simp only [Rack.Col, Nat.card_sum, Nat.cast_add]
     exact le_add_of_nonneg_left (by positivity)
   exact this.trans col_card_bound.le
-
-@[brief] theorem terse_Bit : ∀ i : Bit, Terse i :=
-  terse_card (by brief) (by trop [bit_card_bound])
-
-@[brief] theorem terse_Axis : ∀ i : Axis, Terse i := by
-  apply terse_card (by brief)
-  have : (hcard Axis : ℝˢ) = (hcard Row : ℝˢ) * hcard Col := by standardize; simp
-  have : 0 ≤ (hcard Col : ℝˢ) := by standardize; positivity
-  trop [row_card_bound,col_card_bound]
 
 @[brief] theorem terse_Tile : ∀ i : Tile, Terse i := by
   apply terse_info (by brief)
@@ -112,15 +101,11 @@ theorem bit_card_bound : (hcard Bit : ℝˢ) ≤ Q 501 := by
   apply terse_info (by brief)
   rw [info_array]
   have : info (fixed Prop) = hlog 2 := by standardize; simp
-  have : 0 ≤ (hcard Bit : ℝˢ) := by standardize; positivity
   trop [bit_card_bound,hlog_two]
 
 variable {E : EC.Env}
 
 @[brief] theorem terse_Registry : ∀ i : Registry E, Terse i :=
   terse_info (by brief) (by trop [info_registry E])
-
-@[brief] theorem terse_Packet : ∀ i : Packet E, Terse i :=
-  terse_info (by brief) (by trop [info_packet_bound E])
 
 end Igneous

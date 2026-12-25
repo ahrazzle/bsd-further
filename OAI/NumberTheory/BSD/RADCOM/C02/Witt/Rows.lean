@@ -6,8 +6,6 @@ public import OAI.NumberTheory.RankCircuits.W.Depth
 import Mathlib.Algebra.Module.PID
 import Mathlib.Data.ZMod.QuotientRing
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 
@@ -80,12 +78,10 @@ namespace Rows
 variable (rs : Rows p D)
 
 /-- Pullback. -/
-def comp (f : E →+ D) : Rows p E :=
-  rs.map fun r => (r.1.comp f, r.2)
+def comp (f : E →+ D) : Rows p E := rs.map fun r => (r.1.comp f, r.2)
 
 /-- Increase all depths by t (may be negative). Does not include a record. -/
-def plus (t : ℝ) : Rows p D :=
-  rs.map fun r => (r.1, r.2 + t)
+def plus (t : ℝ) : Rows p D := rs.map fun r => (r.1, r.2 + t)
 
 /-- Simultaneous scalar kernel. -/
 def ker : Lat p D := ⨅ r ∈ rs, r.1.ker r.2
@@ -133,9 +129,10 @@ def row (i : Fin c.d) : Row p D where
   k := c.k i
   val x := (c.toAddEquiv x i).val
   add x y := by
-    have h :
-        ((p.val ^ c.k i : ℕ) : ℤ) ∣ (c.toAddEquiv (x+y) i).val -
-          ((c.toAddEquiv x i).val + ((c.toAddEquiv y i).val : ℤ)) := by
+    have h
+        : ((p.val ^ c.k i : ℕ) : ℤ)
+          ∣ (c.toAddEquiv (x + y) i).val
+            - ((c.toAddEquiv x i).val + ((c.toAddEquiv y i).val : ℤ)) := by
       have : NeZero (p.val ^ c.k i) := ⟨pow_ne_zero _ p.property.ne_zero⟩
       rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
       simp
@@ -157,13 +154,13 @@ end Cyclic
 namespace Rows
 
 /-- Uniform depth. -/
-def uniform (rs : List (Row p D)) (a : ℝ) : Rows p D :=
-  rs.map (fun r => (r,a))
+def uniform (rs : List (Row p D)) (a : ℝ) : Rows p D := rs.map (fun r => (r, a))
 
 variable (p D)
 
 /-- Fixed choice of cyclic coordinate rows (for primary finite D). -/
-@[no_expose] def coords : List (Row p D) := by
+@[no_expose]
+def coords : List (Row p D) := by
   classical
   exact if h : Nonempty (Cyclic p D) then h.some.rows else []
 
@@ -179,8 +176,7 @@ lemma exists_coords [Finite D] (h : Primary p D) :
   exact ⟨_, rfl⟩
 
 /-- Shift the rows, including the full record. -/
-def shift (rs : Rows p D) (t : ℝ) : Rows p D :=
-  rs.plus t ++ full p D t
+def shift (rs : Rows p D) (t : ℝ) : Rows p D := rs.plus t ++ full p D t
 
 end Rows
 

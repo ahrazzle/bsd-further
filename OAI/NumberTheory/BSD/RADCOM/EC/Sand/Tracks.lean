@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Maps
@@ -16,13 +17,11 @@ open AG AG.Space QMat CategoryTheory Curve
 variable {E : Curve} {ι κ : Type}
 variable {L M : Line (Box E ι)} {w u : HMat ι}
 
-def model (E : Curve) (w : HMat ι) : Line (Box E ι) :=
-  E.width .none pureE w
+def model (E : Curve) (w : HMat ι) : Line (Box E ι) := E.width .none pureE w
 
 /-- Line of doubled width, defined over Q. -/
 structure Tracks (L : Line (Box E ι)) (w : HMat ι) : Prop where
   field {F : NF} : L.Over F
-  canonical : L.Canonical
   even : w.Doubled (OptI.none (A := KB)).isSome pureE
   toModel : (model E w - L).Ready 0
 
@@ -33,7 +32,6 @@ lemma ready (h : Tracks L w) (k : Tracks M w) : (M - L).Ready 0 :=
 
 lemma zero : Tracks (0 : Line (Box E ι)) 0 where
   field := .zero
-  canonical := .zero
   even := .zero
   toModel := by
     rw [sub_zero, show model E (0 : HMat ι) = 0 from E.width_zero ..]
@@ -41,7 +39,6 @@ lemma zero : Tracks (0 : Line (Box E ι)) 0 where
 
 lemma add (h : Tracks L w) (k : Tracks M u) : Tracks (L+M) (w+u) where
   field := h.field.add k.field
-  canonical := h.canonical.add k.canonical
   even := h.even.add k.even
   toModel := by
     have e : model E (w+u) = model E w + model E u :=
@@ -64,10 +61,9 @@ lemma nsmul (h : Tracks L w) (n : ℕ) : Tracks (n • L) (n • w) := by
   | zero => rw [zero_smul, zero_smul]; exact zero
   | succ n ih => rw [succ_nsmul, succ_nsmul]; exact ih.add h
 
-lemma pull [Fintype κ] [CubeLaw] (h : Tracks L w) {A : QMat ι κ} (ha : A.EntriesIn qInt) :
+lemma pull [Fintype κ] (h : Tracks L w) {A : QMat ι κ} (ha : A.EntriesIn qInt) :
     Tracks (L.pull (beam E A)) (w.pull A) where
   field := h.field.pull (over_beam E A)
-  canonical := h.canonical.pull (beam_add E A)
   even := h.even.pull (int_mat ha)
   toModel := by
     have ht := h.toModel.pull (beam E A) (beam_add E A).zero_comp
@@ -78,10 +74,9 @@ end Tracks
 
 variable [Fintype ι] {n : ℕ}
 
-lemma tracks_scan [CubeLaw] {v : QRow ι} (hv : v.EntriesIn qInt) (hn : Even n) :
+lemma tracks_scan {v : QRow ι} (hv : v.EntriesIn qInt) (hn : Even n) :
     Tracks ((n • E.theta KB).pull (scan E v)) (n • v.sq) where
   field := (E.over_theta.nsmul n).pull (over_scan E v)
-  canonical := (E.theta_canonical.nsmul n).pull (scan_add E v)
   even := by
     obtain ⟨m,rfl⟩ := hn
     rw [←two_mul, SemigroupAction.mul_smul]
@@ -116,7 +111,6 @@ lemma board_add (e : ι → ℕ) : board d + board e = board (d + e) := by
 lemma tracks_sheet (h : ∀ i, Even (d i)) :
     Tracks (sheet E d) (board d) where
   field := sheet_over E d
-  canonical := sheet_canon ..
   even := by
     choose e he using h
     rw [show d = e+e from funext he, ←board_add, ←two_nsmul]
@@ -131,8 +125,7 @@ lemma tracks_flat (h : Even n) :
   rw [←board_const]
   exact tracks_sheet E _ (fun _ => h)
 
-lemma tracks_flat_pull [CubeLaw] [Fintype κ] (h : Even n) {A : QMat ι κ}
-    (ha : A.EntriesIn qInt) :
+lemma tracks_flat_pull [Fintype κ] (h : Even n) {A : QMat ι κ} (ha : A.EntriesIn qInt) :
     Tracks ((sheet E (fun _ => n)).pull (beam E A)) (n • A.sq) := by
   simpa only [width_nsmul_pull, HMat.one_pull] using (tracks_flat E h).pull ha
 

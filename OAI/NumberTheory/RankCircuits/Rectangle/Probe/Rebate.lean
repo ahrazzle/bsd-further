@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Contact
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Stack
@@ -13,16 +14,16 @@ open Flow (Ctx Ports Read Test)
 
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 open Module Analytic Sharp
 
-variable {L : Type} [Fintype L] {A : L → Band} {B : Band}
-  {m : L → ℕ} {n k : ℕ} {s : ℝ} {x : Desk G α}
-  {ι : L → K →+* F} {κ : K →+* F} {f y : α → 𝓞 K} {Q : L → Finset ℕ}
+variable
+  {L : Type} [Fintype L]
+  {A : L → Band} {B : Band} {m : L → ℕ} {n k : ℕ} {s : ℝ} {x : Desk G α} {ι : L → K →+* F}
+  {κ : K →+* F} {f y : α → 𝓞 K} {Q : L → Finset ℕ}
 
 lemma active_multi
     (ui : Unram K p)
@@ -81,7 +82,6 @@ lemma active_multi
     rw [mul_comm]
     exact_mod_cast (le_of_mul_le_mul_right mul P.μ_pos)
 
-
 variable [PrismAPI] [Flow.Laws G.flow] [Probing G]
 
 lemma multi_rebate (slim : ∀ j, Slim p (A j)) (slim' : Slim p B)
@@ -110,13 +110,13 @@ lemma multi_rebate (slim : ∀ j, Slim p (A j)) (slim' : Slim p B)
   rw [Mesh.dropWeight]
   ring
 
-
 /-- The finite rebates needed to calibrate Sharp. -/
 theorem rebates : Rebates G where
-  rebate _ _ _ _ _ ui v :=
-    { tag := fun x _ slim _ _ _ tag _ h small =>
-        tag_rebate v x (slim_two _ slim) tag h.le small.le
-      multi := fun _ _ _ slim sl sep _ _ _ _ _ _ _ low high _ hk _ h big _ pos hit =>
-        multi_rebate (fun j => slim_two _ (slim j)) (slim_two _ sl)
-          ui sep low high hk h.le big.le pos hit }
+  rebate _ _ _ _ _ ui v := {
+    tag := fun x _ slim _ _ _ tag _ h small => tag_rebate v x (slim_two _ slim) tag h.le small.le
+    multi := fun _ _ _ slim sl sep _ _ _ _ _ _ _ low high _ hk _ h big _ pos hit =>
+      multi_rebate
+        (fun j => slim_two _ (slim j))
+        (slim_two _ sl) ui sep low high hk h.le big.le pos hit
+  }
 end OAI.NumberTheory.RankCircuits.WPrism

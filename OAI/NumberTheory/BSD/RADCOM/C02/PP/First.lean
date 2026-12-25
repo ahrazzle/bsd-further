@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Weight
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Regular
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! # First valuation -/
 
@@ -10,7 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PP
 
 open Obj
 
-
 open Layout Filter
 open scoped Topology
 
@@ -18,12 +19,10 @@ variable {ι : Type 1} [Nonempty ι] {τ : Type} {X : Tile ι τ}
 variable {A B C D S T Z Z' : Rows ι} {L M N : Layout τ}
 variable {E : Env X} [E.Laws]
 
-
 variable {p : Mat S A} {i : Mat B S} {J : ℝ}
 
 /-- First-order weight excess, in absolute row units. -/
-def score (P : Obj E A L) (J : ℝ) :=
-  J * (w (E.rank J) P.val - mass A)
+def score (P : Obj E A L) (J : ℝ) := J * (w (E.rank J) P.val - mass A)
 
 lemma score_mono (hJ : 0 < J) {P Q : Obj E A L} (h : P ≤ Q) :
     score P J ≤ score Q J :=
@@ -120,8 +119,7 @@ lemma score_lim_exists (P : Obj E A L) : ∃ c : ℝ, Tendsto (score P) atTop (�
   rw [score_grade hJ (.std b) Y, add_sub_cancel_left]
 
 /-- First valuation (V₀). -/
-def firstVal (E : Env X) : Value E :=
-  fun A _ P => limUnder atTop (score P) / mass A
+def firstVal (E : Env X) : Value E := fun A _ P => limUnder atTop (score P) / mass A
 
 lemma score_lim (P : Obj E A L) :
     Tendsto (score P) atTop (𝓝 (mass A * firstVal E P)) := by
@@ -205,18 +203,7 @@ private lemma exp_lim (t : ℝ) : Tendsto (fun J => Real.exp (t / J)) atTop (�
 
 private lemma lift_lim (t : ℝ) :
     Tendsto (fun J => J * (Real.exp (t / J) - 1)) atTop (𝓝 t) := by
-  have lim := (exp_lim t).const_mul t
-  rw [mul_one] at lim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds lim ?_ ?_
-  · filter_upwards [eventually_gt_atTop 0] with J hJ
-    rw [mul_comm J, ← div_le_iff₀ hJ]
-    exact le_sub_iff_add_le.mpr (Real.add_one_le_exp _)
-  · filter_upwards [eventually_gt_atTop 0] with J hJ
-    rw [mul_comm J, ← le_div_iff₀ hJ, mul_div_right_comm]
-    have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-(t / J))) (Real.exp_pos (t / J)).le
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
-    rw [add_mul, neg_mul, one_mul] at h
-    linarith only [h]
+  simpa [div_eq_inv_mul] using (Real.hasDerivAt_exp 0).hasFDerivAt.lim_real t
 
 lemma regular_first (E : Env X) [E.Laws] : Regular (firstVal E) where
   mono h := (mul_le_mul_iff_right₀ (mass_pos _)).mp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Audition
 
@@ -5,17 +6,12 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Audition
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
-
-open DeskTheory
 
 namespace Production.Panel
-variable {P : Production} {S : P.Shape} (F : P.Panel S)
-  {B : P.Shape} (x : P.Ore B)
+variable {P : Production} {S : P.Shape} (F : P.Panel S) {B : P.Shape} (x : P.Ore B)
 
 /-- Line at a listening map on a physical floor. -/
-abbrev voiced (f : B.Hom S) : (P.floor x).Ω → F.Line :=
-  F.replay ∘ P.hear x f
+abbrev voiced (f : B.Hom S) : (P.floor x).Ω → F.Line := F.replay ∘ P.hear x f
 
 lemma voiced_record (f : B.Hom S) (a) :
     F.record (F.voiced x f a) = P.hear x f a :=
@@ -41,8 +37,7 @@ lemma active {k g} {l : Flyer P.toScenery}
 end Production.Panel
 
 namespace Flyer
-variable {z : Scenery} {r : Shard} {l : Flyer z}
-    {p : z.Demo r}
+variable {z : Scenery} {r : Shard} {l : Flyer z} {p : z.Demo r}
 
 lemma Released.linear (h : l.Released p) (i)
     (span : ∀ j ≠ i, l.span (.inl j) = 0) (u) :

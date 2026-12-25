@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntQuad
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Rectangle
 
 /-! Basic section-degree properties from scalar degree and quadraticity. -/
 
@@ -12,9 +13,9 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open C11EC Sheet Energy OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-  [CodeFacts] [DeltaQuad]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ] [CodeFacts]
 
 namespace Grid
 
@@ -23,12 +24,10 @@ local notation "δ" => g.delta A
 local notation "D" => g.d A
 local notation "β" => (1 : Beta)
 
-omit [CodeFacts] in
 private lemma dot {Y} (h : (D).Reg Y) (x : I → ℤ) :
     ((β).sq (fun i ↦ x i)).dot ((D).deg Y) = (δ x).deg Y := by
-  rw [Beta.sq_dot, DeltaQuad.quad h]
+  rw [Beta.sq_dot, deg_quad h]
 
-omit [CodeFacts] in
 private lemma cert {Y F}
     (h : ∀ x : I → ℤ, (δ x).Reg Y ∧
       (δ x).deg Y = ((β).sq (fun i ↦ x i)).dot F) :
@@ -129,7 +128,7 @@ private lemma full :
       (D).deg V.full = ∑ i, len (g.lane.cut {i}) • A.cost i := by
   simpa using lanes g A Finset.univ
 
-private lemma basic : g.DFacts A where
+public theorem dFacts : g.DFacts A where
   law := law g A
   reg_full := (full g A).1
   deg_full := (full g A).2
@@ -141,8 +140,6 @@ private lemma basic : g.DFacts A where
       (fun i ↦ len (g.lane.cut {i}) • A.cost i))
     simpa using (lanes g A s.toFinset).2
   deg_singleton i := by simpa using (lanes g A {i}).2
-  projector := projector g A
-  le_lane := le_lane g A
   bound {Y} hy {X} hX {r} hr := by
     simpa [fun i ↦ max_eq_right (sub_nonpos.mpr (hr i))] using bound g A hX r hy
   bound' {Y} hy {X} hX {r} hr := by
@@ -152,9 +149,6 @@ private lemma basic : g.DFacts A where
     rw [← Finset.sum_mul, Selector.sum_len_cut] at h
     simp only [(full g A).2, map_sum, map_smul, smul_eq_mul]
     linarith
-  invariant hc hp _ hy := cert g A fun x ↦ by
-    rw [g.dot A hy]
-    exact g.delta_invariant A x hc hp (hy x)
   shift B {Y} hy {s} hs hz hL F hF := by
     rcases s.eq_empty_or_nonempty with rfl|⟨i,hi⟩
     · rw [show Y = ⊥ by simpa using hs, (law g A).deg_bot, Cut.len_bot, zero_smul, add_zero]
@@ -164,12 +158,12 @@ private lemma basic : g.DFacts A where
         Beta.sq_dot, Beta.sq_dot, Atlas.cost_quad, Atlas.cost_quad]
       exact g.delta_shift A B x (hy x) hs hz i (fun j hj ↦ hL j hj i hi)
 
-end Grid
-
-public theorem sectionBasic : SectionBasic where
-  main := Grid.basic
-  zero g _ hy hs := Grid.cert g 0 fun x ↦ by
+public theorem d_zero {Y} (hY : Y ≤ V.full) (hs : ∀ a, (g.σ a).arr.map Y ≤ Y)
+    : (g.d 0).Reg Y ∧ (g.d 0).deg Y = 0 :=
+  cert g 0 fun x ↦ by
     rw [map_zero]
-    exact g.delta_zero x hy hs
+    exact g.delta_zero x hY hs
+
+end Grid
 
 end OAI.NumberTheory.BSD.RADCOM.C11

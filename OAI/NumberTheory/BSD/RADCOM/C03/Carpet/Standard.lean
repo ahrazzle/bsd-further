@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Defs
 
@@ -16,13 +17,10 @@ namespace OAI.NumberTheory.BSD.RADCOM
 namespace Studio
 variable (S : Studio)
 
-def flip (A B) : S.Hom (S.plus A B) (S.plus B A) :=
-  S.copair (S.inr B A) (S.inl B A)
+def flip (A B) : S.Hom (S.plus A B) (S.plus B A) := S.copair (S.inr B A) (S.inl B A)
 
 def plusAssoc (A B C) : S.Hom (S.plus (S.plus A B) C) (S.plus A (S.plus B C)) :=
-  S.copair
-    (S.copair (S.inl _ _) (S.comp (S.inr _ _) (S.inl _ _)))
-    (S.comp (S.inr _ _) (S.inr _ _))
+  S.copair (S.copair (S.inl _ _) (S.comp (S.inr _ _) (S.inl _ _))) (S.comp (S.inr _ _) (S.inr _ _))
 
 def tailFlip (A B C) : S.Hom (S.plus A (S.plus B C)) (S.plus A (S.plus C B)) :=
   S.plusMap (S.id A) (S.flip B C)
@@ -53,8 +51,10 @@ structure Standard : Prop where
   disLeft (A B C) : P.Integral (S.disLeft A B C)
   disRight (A B C) : P.Integral (S.disRight A B C)
 
-/-- Input for realization by bundles. For obtaining full Core (tilted
-tensor compatibility), also have `P.Upper`. -/
+/--
+Input for realization by bundles. For obtaining full Core (tilted
+tensor compatibility), also have `P.Upper`.
+-/
 structure Ready : Prop extends P.Pure, P.Grid, P.Standard where
   split (A B) : P.Split (S.inl A B) (S.inr A B)
   dense (A) : Dense {x : P.Cut A | P.Reg x}

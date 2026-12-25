@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
+import OAI.NumberTheory.RankCircuits.Place.Complete
 public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
 public import OAI.NumberTheory.RankCircuits.Place.API
 
@@ -15,7 +17,7 @@ open NSA
 lemma adelicCost_nonneg (K : Type) [Field K] [NumberField K] :
     0 ≤ adelicCost K := add_nonneg (by positivity) (rdLog_nonneg K)
 
-lemma rowPrice_scalar_le [PlaceAPI]
+lemma rowPrice_scalar_le
     (I : Type) [Finite I] [DecidableEq I]
     {K : Type} [Field K] [NumberField K] (x : K) :
     rowPrice (x • (1 : Matrix I I K)) ≤ ht x + adelicCost K := by
@@ -68,7 +70,7 @@ end NF
 open Growth
 namespace Params
 
-variable [PlaceAPI] (z : Params) (x : z.k.K)
+variable (z : Params) (x : z.k.K)
 
 lemma price_scalar_le_weil_add :
     z.price (z.scalar x) ≤ (NF.weil x + z.k.adelic) / z.n := by

@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Analysis.Complex.ExponentialBounds
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Backend
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
@@ -17,7 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Bureau
 
 open OAI.NumberTheory.RankCircuits DeskTheory Spectrum Sharp Real NumberField Fan
 open Filter Topology
-open scoped RealInnerProductSpace
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -84,7 +85,7 @@ private lemma tendsto_mu : Tendsto (fun i => (band (a i) B).mu) limFilter (𝓝 
   ring
 
 private def surcharge (F : Type) [Field F] [NumberField F] (C : ℝ) (B : Box) : ℝ :=
-  2*rdLog F + C * log (2/B.ell)
+  2 * rdLog F + C * log (2 / B.ell)
 
 variable (F) in
 private lemma tendsto_overhead (C t : ℝ) :
@@ -117,7 +118,7 @@ private lemma tendsto_loss :
 
 end
 
-private def coeff (C : ℝ) := 4*(3+C)
+private def coeff (C : ℝ) := 4 * (3 + C)
 
 variable (F) in
 private lemma surcharge_le (B : Box) {C : ℝ} (hC : 1 ≤ C) :
@@ -195,23 +196,25 @@ private lemma errors (B : Box) {C G : ℝ} (hC : 1 ≤ C) (hG : 1 ≤ G)
     ring
 
 public theorem panorama
-    [PrismAPI] [WAPI] [DigitAPI] [BranchAPI] [BoxCopyAPI] [Density]
-    (supply : Supplied) : Panorama := by
-  obtain ⟨C,hC,hs⟩ := supply
+    [PrismAPI] [WAPI] [DigitAPI] [BranchAPI] [Density] (supply : Supplied)
+    : Panorama := by
+  obtain ⟨C, hC, hs⟩ := supply
   refine ⟨coeff C, by unfold coeff; linarith, ?_⟩
   intro K _ _ _ D μ A P law o F _ _ _ _ σ B M a g G hG fit hg ha hd
-  obtain ⟨harvest,s⟩ := hs D.tripods A law
-  obtain ⟨t,ht⟩ := axial s σ
-  let E i := loss F (log (N i)) (band (a i) B) (m B i) + OAI.NumberTheory.HeckeWeil.absDeg F * fee (g i)
+  obtain ⟨harvest, s⟩ := hs D.tripods A law
+  obtain ⟨t, ht⟩ := axial s σ
+  let E i :=
+    loss F (log (N i)) (band (a i) B) (m B i) + OAI.NumberTheory.HeckeWeil.absDeg F * fee (g i)
   have he : Tendsto (fun i => E i / N i) limFilter (𝓝 (B.h * B.ell)) := by
-    have h := (tendsto_loss F B ha).add ((tendsto_fee hg).const_mul (OAI.NumberTheory.HeckeWeil.absDeg F))
-    rw [mul_zero,add_zero] at h
+    have h :=
+      (tendsto_loss F B ha).add ((tendsto_fee hg).const_mul (OAI.NumberTheory.HeckeWeil.absDeg F))
+    rw [mul_zero, add_zero] at h
     simpa only [E, add_div, mul_div_assoc] using h
-  obtain ⟨δ,h0,hδ,h⟩ := errors F B hC hG ha hg M he (tendsto_overhead F B ha C t)
-  refine ⟨δ,h0,hδ,?_⟩
+  obtain ⟨δ, h0, hδ, h⟩ := errors F B hC hG ha hg M he (tendsto_overhead F B ha C t)
+  refine ⟨δ, h0, hδ, ?_⟩
   filter_upwards [fit, hd, narrow B ha,
     (Real.tendsto_log_atTop.comp tendsto_n_real).eventually (eventually_ge_atTop 1)] with i hf hd hb hl
-  obtain ⟨y,hy,tag,ye,yh⟩ := ht _ hb (m B i) _ (M.pos i) (log (N i)) hl
+  obtain ⟨y, hy, tag, ye, yh⟩ := ht _ hb (m B i) _ (M.pos i) (log (N i)) hl
   apply finite_terms o hG hf rfl hb (M.pos i) hd hy tag _ yh (h i).1 (h i).2
   unfold E
   rw [← sub_sub]

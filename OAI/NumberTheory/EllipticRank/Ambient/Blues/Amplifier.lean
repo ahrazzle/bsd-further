@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Headset
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Dyestuff
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Dyestuff
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 open NSA HX Growth ScaleSeq
 open scoped Performance

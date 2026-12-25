@@ -43,11 +43,6 @@ end
 
 variable [Finite α] [Nonempty α]
 
-lemma raw_move (i : d.State S) (x : Config S K α) {B : Type} (f : α → B) (p q : S.Site) :
-    d.raw i (x + record q f) ≤ d.raw i (x + record p f) + coin (i.price.dist p q * rangeLog f) := by
-  rw [map_add,map_add,raw_record,raw_record,add_assoc,← d.dist_market]
-  exact add_le_add le_rfl (stamp_move ..)
-
 lemma raw_copy (i : d.State S) {x : Config S K α} {I : Type} (a : I → S.Site)
     {s r : Finset I} (hs : s.Nonempty) (hr : s ⊆ r)
     {B : Type} {f : α → B} (h : ∀ j ∈ s, x.Holds (a j) f) :

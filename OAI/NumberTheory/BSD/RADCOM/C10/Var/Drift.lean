@@ -27,15 +27,12 @@ variable {D : Type}
 abbrev Pair (D : Type) := QCol D × ℝ
 abbrev Space (D : Type) := HMat D × Pair D
 
-def raw (g : HMat D) (q : Space D) : Space D :=
-  (q.1, q.2.1, q.2.2 - g.quad q.2.1)
+def raw (g : HMat D) (q : Space D) : Space D := (q.1, q.2.1, q.2.2 - g.quad q.2.1)
 
-def centered (g : HMat D) (q : Space D) : Space D :=
-  (q.1, q.2.1, q.2.2 + g.quad q.2.1)
+def centered (g : HMat D) (q : Space D) : Space D := (q.1, q.2.1, q.2.2 + g.quad q.2.1)
 
 def wind (a : ℝ) (g Y : HMat D) (p : Pair D) : Pair D :=
   (a⁻¹ • (Y.mat * (g.mat * p.1)), a⁻¹ * Y.quad (g.mat * p.1))
-
 
 lemma centered_raw (g : HMat D) (q : Space D) : centered g (raw g q) = q := by
   simp [raw, centered]
@@ -71,9 +68,7 @@ lemma hasDerivAt_ray {a : ℝ} (ha : a ≠ 0) (g Y : HMat D) (v : QCol D) (q : S
   simpa [d, sq] using! (((hasDerivAt_id' (0 : ℝ)).smul_const d).const_add q).add
     (((hasDerivAt_id' (0 : ℝ)).mul (hasDerivAt_id' _)).smul_const u)
 
-
-def rays (a : ℝ) : Set (Space D) :=
-  {d | 0 ≤ d.1 ∧ ∃ w, d.2 = dir a d.1 w}
+def rays (a : ℝ) : Set (Space D) := {d | 0 ≤ d.1 ∧ ∃ w, d.2 = dir a d.1 w}
 
 variable [Finite D]
 
@@ -104,23 +99,19 @@ lemma spans_rays [Nonempty D] {a : ℝ} (ha : a ≠ 0) : Spans (rays (D := D) a)
   convert S.add_mem (hZ Y) (S.add_mem (ht' (t - (-a * ‖x‖ ^ 2))) (hx x)) using 1
   simp
 
-
 def phi (m : HMat D → ℝ) (g : HMat D) (q : Space D) : ℝ :=
   fderiv ℝ m q.1 q.2.1.cov + m q.1 * (q.2.2 - ⟪g, q.2.1.cov⟫)
 
-def psiAux (a : ℝ) (g Y : HMat D)
-    (m : ℝ) (F : HMat D →L[ℝ] ℝ) (H : QEuler D) (p : Pair D) : ℝ :=
+def psiAux (a : ℝ) (g Y : HMat D) (m : ℝ) (F : HMat D →L[ℝ] ℝ) (H : QEuler D) (p : Pair D) : ℝ :=
   let X := p.1.cov
   let X' := fderiv ℝ QMat.cov p.1 (wind a g Y p).1
-  F X' + H Y X +
-    (m * ((wind a g Y p).2 - ⟪g, X'⟫) + (p.2 - ⟪g, X⟫) * F Y) -
-    ⟪g, Y⟫ * (F X + m * (p.2 - ⟪g, X⟫))
+  F X' + H Y X + (m * ((wind a g Y p).2 - ⟪g, X'⟫) + (p.2 - ⟪g, X⟫) * F Y)
+    - ⟪g, Y⟫ * (F X + m * (p.2 - ⟪g, X⟫))
 
 def psi (m : HMat D → ℝ) (a : ℝ) (g Y : HMat D) (q : Space D) : ℝ :=
   psiAux a g Y (m q.1) (fderiv ℝ m q.1) (fderiv ℝ (fderiv ℝ m) q.1) q.2
 
-def correction (m : HMat D → ℝ) (a : ℝ) (g : HMat D) (U : Ultrafilter (HMat D)) :
-    QEuler D :=
+def correction (m : HMat D → ℝ) (a : ℝ) (g : HMat D) (U : Ultrafilter (HMat D)) : QEuler D :=
   Hess.along m U - m 0 • QEuler.corr a⁻¹ g
 
 variable {m : HMat D → ℝ} {U : Ultrafilter (HMat D)}
@@ -135,7 +126,6 @@ lemma lipAt_phi (hm : LipAt m 0) (hr : Hess.Reg m) (g : HMat D) :
       (LipAt.id.snd.snd.sub ((innerSL ℝ g).lipAt.comp hc)))
 
 local notation "𝕌" => (U : Filter (HMat D))
-
 
 lemma phi_drift (hU : Hess.Generic U) (hr : Hess.Reg m) (a : ℝ) (g Y : HMat D) :
     ∀ᶠ Z in 𝕌, ∀ p, fderiv ℝ (phi m g) (Z,p) (Y, wind a g Y p) -

@@ -221,9 +221,4 @@ attribute [local simp] id_total swap_total assoc_total unitor_total
 
 end
 
-/-- Constant embedding. -/
-abbrev diag (U : Ultrafilter ι) (G : Frame) :
-    Recode G (frame U fun _ => G) :=
-  into U (fun _ => Recode.refl G)
-
 end OAI.NumberTheory.HeckeWeil.G.Ultra

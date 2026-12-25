@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Goal
@@ -9,21 +10,16 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 # Congruence, and proof of modularity criterion
 -/
 
-
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
-
-
 
 namespace Flow
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
-
 
 open ModularGroup
 
@@ -139,10 +135,14 @@ open Flow
 public theorem criterion : Criterion := by
   constructor
   intro _ _ _ _ hv hp h ha
-  obtain ⟨f,hf,m,o⟩ := finite_orbit hv hp h ha
-  obtain ⟨n,F⟩ := family o m (hf.holomorphic one_pos)
-  exact ⟨n,F.pos,m.hol_of_slash hf F.pos (fun γ hg => invariant h hf F γ
-    ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp
-      (CongruenceSubgroup.Gamma_mem.mp hg).2.2.1))⟩
+  obtain ⟨f, hf, m, o⟩ := finite_orbit hv hp h ha
+  obtain ⟨n, F⟩ := family o m (hf.holomorphic one_pos)
+  exact ⟨
+    n,
+    F.pos,
+    m.hol_of_slash hf F.pos (fun γ hg =>
+      invariant h hf F γ
+        ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp (CongruenceSubgroup.Gamma_mem.mp hg).2.2.1))
+  ⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Quasi

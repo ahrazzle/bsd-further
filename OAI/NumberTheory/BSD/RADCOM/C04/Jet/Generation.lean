@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Generation
 import OAI.NumberTheory.HeckeWeil.AR.Ind
@@ -89,7 +90,6 @@ lemma specialize_le (m : Monotone R) (s : IsSpec (specialize R))
       exact s.nonneg ..
   exact sup_le (aux f hf (fun b hab hb => cmp a b ha' hab hb))
     (aux g hg (fun _ hab _ => s.mono (antitone_cut g hab.le) _))
-
 
 /-! ## Generation as a closed additive cone -/
 

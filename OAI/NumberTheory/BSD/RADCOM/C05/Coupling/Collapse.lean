@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Outer
-import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Extend
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Extend
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairData
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Scales
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Ultra
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.CellProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.AverageMark
@@ -12,8 +14,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Complete
 
 /-!
 # Completing the collapse in the averaging limit
-
-Provides `PairCollapse`.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05
@@ -148,7 +148,8 @@ private theorem extend_folded [FreeUl U] (sc : Scales C) (hy : Y.IsStd a.pad tru
   exact extend_seq U b fun H h => by
     simpa only [hb] using (hw' H h).mono_left (FreeUl.le_atTop U)
 
-private theorem collapse [Iteration] (sc : Scales C)
+omit [C.Ranked] in
+public theorem collapse (sc : Scales C)
     (hy : Y.IsStd a.pad true)
     {U : Ultrafilter ℕ} [FreeUl U] {W : ℕ → Padded T C} {r c}
     (h : Padded.CoupledLimit W a.k a.p a.b Y U r c) :
@@ -159,9 +160,5 @@ private theorem collapse [Iteration] (sc : Scales C)
     (hy.map _ (UP.injective_diag_ob V)) hz
 
 end PairData
-
-public theorem collapseProof [Iteration] : PairCollapse where
-  collapse sc _ _ _ _ _ hp hc _ hy _ _ _ _ _ h :=
-    PairData.collapse ⟨_, _, _, _, hp, _, hc⟩ sc hy h
 
 end OAI.NumberTheory.BSD.RADCOM.C05

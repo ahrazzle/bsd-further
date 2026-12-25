@@ -1,163 +1,94 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Brief.Match
+public import OAI.NumberTheory.EllipticRank.Brief.Star
+public meta import Lean.LabelAttribute
 
 public meta section
+
 namespace OAI.NumberTheory.RankCircuits.NSA
-open Lean Meta Elab Tactic
-namespace BriefMeta
+open Lean Meta Elab Tactic Transfer.Prog
 
-abbrev Solve := Value → M Expr
+/-- Rules for the `brief` tactic: theorems concluding `Brief b x`, or `b ≤ c` on budgets. -/
+initialize briefRules : LabelExtension ← registerLabelAttr `brief "rule for the brief tactic"
 
-def solveEnv (solve : Solve) (b : Expr) (u : Level) (Γ e : Expr) : M Expr :=
-  solve ⟨u, b, TransferMeta.fixedObj (mkApp (mkConst ``Option [u]) Γ) u, e⟩
-
-def rebuild (solve : Solve) (g : Value) : M Expr := do
-  -- opack-headed only. Transfer captures.
-  let run : TransferMeta.ParseM _ := do
-    return (← TransferMeta.parse .data g.a, ← TransferMeta.parse .data g.x)
-  let ((a,x),st) ← run #[] {}
-  if x.term.isFVar && st.captures.any (·.s == x.term) then
-    throwError "no opack transfer:{indentExpr g.x}"
-  let p ← TransferMeta.packFor st.captures #[x.term,a.term]
+/-- One step into the datum `x` of a goal `Brief b x`. If `x` is an `opack`, transfer turns the
+goal into one about the data its function captures. Otherwise reduce `x` at instances
+transparency, or else unfold an `@[internal]` definition at its head. -/
+def briefOpen (goal : MVarId) : MetaM (List MVarId) := goal.withContext do
+  let t ← withReducible <| whnf (← instantiateMVars (← goal.getType))
+  let_expr Brief b a x := t | throwError "expected a goal Brief b x"
+  let u := t.getAppFn.constLevels!.head!
+  unless x.isAppOf `OAI.NumberTheory.RankCircuits.NSA.opack ||
+      x.isAppOf `OAI.NumberTheory.RankCircuits.NSA.opackOn do
+    let mut y ← TransferMeta.weak x
+    if y == x then
+      let some z ← TransferMeta.unfolded? x | throwError "no Brief rule for{indentExpr x}"
+      y := z
+    return [← goal.replaceTargetDefEq (mkApp t.appFn! y)]
+  let parse : TransferMeta.ParseM _ :=
+    return (← TransferMeta.parse .data a, ← TransferMeta.parse .data x)
+  let ((A, X), st) ← parse #[] {}
+  let p ← TransferMeta.packFor st.captures #[X.term, A.term]
   TransferMeta.validate p.e
-  let he ← solveEnv solve g.b p.u p.g p.e
-  let h := mkAppN (TransferMeta.staged ``Brief.rebuild [g.u,p.u])
-    #[g.b,g.a,g.x,p.g,p.e,he,p.abstract a.term,p.abstract x.term,p.s.seq,p.s.pf,x.pf]
-  TransferMeta.close st.captures g.type h
+  let env := TransferMeta.fixedObj (mkApp (mkConst ``Option [p.u]) p.g) p.u
+  let h ← mkFreshExprSyntheticOpaqueMVar (mkApp3 (mkConst ``Brief [p.u]) b env p.e)
+  let pf := mkAppN (TransferMeta.staged ``Brief.rebuild [u, p.u])
+    #[b, a, x, p.g, p.e, h, p.abstract A.term, p.abstract X.term, p.s.seq, p.s.pf, X.pf]
+  goal.assign (← TransferMeta.close st.captures t pf)
+  return [h.mvarId!]
 
-/-- Try an internal_eq transfer rule. Use similar matching to Shadow. -/
-def rewrite? (e : Expr) : MetaM (Option (Expr × Expr)) :=
-  withReducibleAndInstances do
-    let some key := e.getAppFn.constName? | return none
-    let env ← getEnv
-    let some rs := (TransferMeta.rewriteExt.getState env).find? key | return none
-    for n in rs do
-      if env.contains n then
-        let f ← mkConstWithFreshMVarLevels n
-        let (ps,bis,t) ← forallMetaTelescope (← inferType f)
-        if let some (_,l,r) := t.eq? then
-          if l.getAppNumArgs == e.getAppNumArgs then
-            let eqs := #[(l.getAppFn,e.getAppFn)] ++ l.getAppArgs.zip e.getAppArgs
-            if ← tryMatch eqs ps bis then
-              if let some p ← observing? (freeze (mkAppN f ps)) then
-                return some (← freeze r,p)
-    return none
+@[inherit_doc briefOpen] scoped elab "brief_open" : tactic => liftMetaTactic briefOpen
 
-open Transfer.Prog in
-def solveCore (solve : Solve) (g : Value) : M Expr := do
-  if let some p ← tryRules solve g then return p
-  if let some (x,p) ← rewrite? g.x then
-    return mkApp6 (mkConst ``Brief.rewrite [g.u]) g.b g.a g.x x p (← solve {g with x})
-  let weak ← TransferMeta.weak g.x
-  if weak != g.x then return ← solve {g with x := weak}
-  if let .const name us := g.x.getAppFn then
-    let as := g.x.getAppArgs
-    let rule n := mkAppN (mkApp (mkConst n us) g.b) as
-    let env (Γ e) := solveEnv solve g.b us.head! Γ e
-    match name, as with
-    | ``empty, #[] => return rule ``brief_empty
-    | ``GermKit.U.standard, #[_,_] => return rule ``Brief.standard₀
-    | ``push, #[Γ,_,a,e,x] =>
-      return mkApp2 (rule ``brief_push) (← env Γ e) (← solve ⟨us[1]!,g.b,a,x⟩)
-    | ``assumeProof, #[Γ,_,_,e,_] =>
-      return mkApp (rule ``brief_assumeProof) (← env Γ e)
-    | ``Transfer.Prog.read, #[Γ,_,_,e,_,_] =>
-      return mkApp (rule ``brief_read) (← env Γ e)
-    | ``readType, #[Γ,_,e] =>
-      return mkApp (rule ``brief_readType) (← env Γ e)
-    | `OAI.NumberTheory.RankCircuits.NSA.opack, _ | `OAI.NumberTheory.RankCircuits.NSA.opackOn, _ =>
-      return ← rebuild solve g
-    | _, _ => pure ()
-  if let some x ← TransferMeta.unfolded? g.x then return ← solve {g with x}
-  throwError "no Brief rule:{indentExpr g.type}"
+/-- Split a goal `Brief b x` where `x` is one of the operations that `★` terms are built from. -/
+def briefStar (goal : MVarId) : MetaM (List MVarId) := do
+  let t ← withReducible <| whnf (← instantiateMVars (← goal.getType))
+  let_expr Brief _ _ x := t | throwError "expected a goal Brief b x"
+  let rules := [(``empty, ``brief_empty), (``GermKit.U.standard, ``Brief.standard₀),
+    (``Transfer.Prog.read, ``brief_read), (``push, ``brief_push), (``readType, ``brief_readType),
+    (``assumeProof, ``brief_assumeProof), (``ite, ``brief_ite)]
+  let some (_, rule) := rules.find? (x.isAppOf ·.1) | throwError "no ★ operation{indentExpr x}"
+  goal.applyConst rule
 
-partial def solve (g : Value) : M Expr :=
-  withIncRecDepth <| withTraceNode `NSA.brief (fun _ => return m!"{g.type}") do
-    Core.checkSystem "brief"
-    if let some opt := (← get).cache[g.type]? then
-      let some pf := opt | throwError "cycle in brief rules:{indentExpr g.type}"
-      return pf
-    modify (fun s => {s with cache := s.cache.insert g.type none})
-    let pf ← solveCore solve g
-    modify (fun s => {s with cache := s.cache.insert g.type (some pf)})
-    return pf
+@[inherit_doc briefStar] scoped elab "brief_star" : tactic => liftMetaTactic briefStar
 
-def prove (t : Expr) (hints : Array Expr := #[]) : MetaM Expr := withNewMCtxDepth do
-  let go : M Expr := do
-    if let some a ← arrow? t then
-      let mut f := mkAppN (mkConst ``BriefArrow.mk a.getAppFn.constLevels!) a.getAppArgs
-      for _ in [:3] do
-        let some (.value g) ← goal? (← inferType f).bindingDomain! |
-          throwError "expected Brief field"
-        f := mkApp f (← solve g)
-      return f
-    match ← goal? t with
-    | some (.value g) => solve g
-    | some (.edge a b) =>
-      let some pf ← le? a b | throwError "no budget edge:{indentExpr t}"
-      return pf
-    | none => throwError "expected Brief or ≤ on budgets:{indentExpr t}"
-  let pf ← freeze (← (go (← roster hints)).run' {})
-  TransferMeta.validate pf
-  unless ← isDefEq (← inferType pf) t do throwError "type mismatch in brief"
-  return pf
+/-- Close the goal by hypotheses and `@[brief]` rules, at its own budget or a lower one. -/
+scoped syntax "brief_rules" : tactic
+macro_rules
+  | `(tactic| brief_rules) => do
+    let rules := mkIdent `brief
+    let search ← `(tactic| solve_by_elim (maxDepth := 9) (transparency := .instances)
+      -exfalso -symm -intro -constructor only [*] using $rules)
+    `(tactic| first | $search:tactic | (apply Brief.mono; (focus $search:tactic); brief_rules))
 
-end BriefMeta
+/--
+Prove `Brief b x`, or `BriefArrow b f` field by field, by repeating these steps:
 
-/-- Prove a goal `Brief b x` or `a ≤ b` on budgets.
+* use a hypothesis or an `@[brief]` rule, at budget `b` or a lower one;
+* split a `★` term into the data it captures;
+* open the head of `x`, see `briefOpen`.
 
-* `brief`; `brief [terms, ...]` for additional hints (later ones prioritized).
-* Committed-choice recursive application. If no rule matches, try an
-  `internal_eq` transfer rewrite, WHNF (instances transparency including abbrevs),
-  `★` primitives (recursive subgoals for Brief captures), opack/opackOn
-  by transfer (only if transfers to standard lambda), unfolding
-  `@[internal]`.
-* Rules: hypotheses and hints first (also add type brief if no binders),
-  then `@[brief]` rules, attribute priority. Ties prioritize value-indexed
-  (by head before and after WHNF), then object-indexed (rule on bare bound
-  variable; Obj must have fixed head). A rule `Brief b x` implicitly applies
-  at any larger budget (auto-promoted). Tries at goal's budget first, then
-  lower ones. Scalar side conditions: direct assumption (including hints).
-  Budget edges: auto (below). Brief sides: recursive.
-* Budget edges: also from hypotheses, hints and `@[brief]`. Discover lower
-  budgets recursively by matching the upper budget. Edge rule must resolve
-  fully after matching and instance synthesis. E.g.
-  `@[brief] theorem ... : short ≤ long E`. Syntax of edge uses ≤ literally.
-* `set_option trace.NSA.brief true` to diagnose.
-* Also treats `BriefArrow` targets and hypotheses (not as rules
-  or with extra binders), breaking into all three `Brief` fields.
+`brief [h, ...]` adds the terms `h, ...` as hypotheses. When lowering the budget,
+the search follows the first edge it finds. Supply the proof at the desired budget
+explicitly if several edges are available.
 
-Caveat: `★`/opack transfer can expand expressions for which brief assumptions
-exist and require more basic brief inputs. E.g. `x : A ⟶ᵢ B` in a star term:
-supply also Brief A, Brief B in case of type captures. And if `A` itself
-expands, `transfer` can capture its data. Workaround: use generic lemma with
-A kept variable; distinguish with non-internal wrappers (beware
-transfer-type diamond); generalize to fresh variables rather than let aliases.
+Transfer of `★` terms and `opack` can expand a term past an available `Brief` hypothesis.
+For a captured arrow `A ⟶ᵢ B`, supply proofs for `A` and `B` too, or prove a lemma with
+the objects as variables. Tag a definition's `Brief` theorem with `@[brief]` if goals
+keep unfolding that definition.
 -/
 scoped syntax (name := briefTac) &"brief" (" [" term,* "]")? : tactic
-
-@[tactic briefTac] def evalBrief : Tactic := fun stx => withMainContext do
-  let `(tactic| brief $[[$hints,*]]?) := stx | throwUnsupportedSyntax
-  let hs ← match hints with
-  | none => pure #[]
-  | some ts => ts.getElems.mapM fun t => do
-    let e ← instantiateMVars (← elabTermEnsuringType t none)
-    if e.hasExprMVar then throwError "unresolved metavariables: {e}"
-    return e
-  liftMetaTactic fun g => g.withContext do
-    let pf ← BriefMeta.prove (← instantiateMVars (← g.getType)) hs
-    unless ← occursCheck g pf do throwError "cycle in brief result"
-    g.checkNotAssigned `brief
-    g.assign pf
-    return []
+macro_rules
+  | `(tactic| brief [$hs,*]) => do
+    let hs ← hs.getElems.mapM fun h => `(tactic| have := $h)
+    `(tactic| (($[$hs];*); brief))
+  | `(tactic| brief) => `(tactic| next => first
+      | with_reducible assumption
+      | (try refine BriefArrow.mk ?_ ?_ ?_) <;>
+        repeat' first
+          | with_reducible assumption
+          | brief_star
+          | brief_rules
+          | brief_open
+          | assumption)
 
 end OAI.NumberTheory.RankCircuits.NSA
-end
-
-public section
-namespace OAI.NumberTheory.RankCircuits.NSA
-
-attribute [brief] Brief.idx Budget.brief_seed
-
-@[brief] theorem brief_truthData (b : Budget) (p : Prop) : Brief b (truthData p) :=
-  Brief.standard b _

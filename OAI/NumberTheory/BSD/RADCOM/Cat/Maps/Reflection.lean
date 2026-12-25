@@ -100,7 +100,6 @@ instance (priority := 100) : F.Faithful where
   inj {f g} p d e h := by
     have gs : g.src = f.src := p.src.symm
     have gt : g.tgt = f.tgt := p.tgt.symm
-    clear p
     rwₒ [← graph_inj, ← (F.link f.src ⊞ F.link f.tgt).cut_inj, Link.cut_graph,
       Link.cut_graph, link_arr, link_arr, h]
 
@@ -266,9 +265,6 @@ def liftLink (Z : D.Ob) : F.Link := Classical.epsilon fun l => l.tgt = Z
 
 theorem tgt_liftLink_of_exists {Z : D.Ob} (h : ∃ l : F.Link, l.tgt = Z) :
     (F.liftLink Z).tgt = Z := Classical.epsilon_spec h
-
-@[simp, wt] theorem tgt_liftLink [F.EssSurj] (Z : D.Ob) : (F.liftLink Z).tgt = Z :=
-  F.tgt_liftLink_of_exists (EssSurj.ess_surj Z)
 
 /-! ## Instances -/
 

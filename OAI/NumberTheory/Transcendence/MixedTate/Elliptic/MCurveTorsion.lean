@@ -24,7 +24,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 
-open UpperHalfPlane ModularForm CongruenceSubgroup MatrixGroups _root_.OAI.NumberTheory.Transcendence.MixedTate.Modular
+open UpperHalfPlane ModularForm CongruenceSubgroup MatrixGroups
+  _root_.OAI.NumberTheory.Transcendence.MixedTate.Modular
 open scoped Matrix Manifold
 
 variable {N k : ℕ}
@@ -37,8 +38,7 @@ variable {v w : Row N}
 def arg (v : Row N) (z : ℍ) : ℂ := ((v 0).val * (z : ℂ) + (v 1).val) / N
 
 /-- Coordinate modular form. -/
-def torsion (k : ℕ) (v : Row N) (z : ℍ) : ℂ :=
-  coord k (weierX z (arg v z)) (weierY z (arg v z))
+def torsion (k : ℕ) (v : Row N) (z : ℍ) : ℂ := coord k (weierX z (arg v z)) (weierY z (arg v z))
 
 lemma row_ext (h : v 0 = w 0) (h' : v 1 = w 1) : v = w := by
   funext i; fin_cases i <;> assumption
@@ -187,14 +187,15 @@ lemma ex_arg (v : Row N) (z : ℍ) :
   rw [arg, add_div, ex_add, h₁, mul_div_assoc, ex_nat, h₂, mul_comm]
 
 def LambertFormula (N : ℕ) [NeZero N] (L : LambertData) : Prop :=
-  ∀ v : Row N, v ≠ 0 → ∀ z : ℍ,
-    let m := (v 0).val
-    let A := stdAddChar (v 1)
-    let t := q N z
-    let u := A * t^m
-    let u' := A^(N-1) * t^(N-m)
-    LambertDomain (t^N) u ∧ ∀ k,
-      torsion k v z = coord k (L.X (t^N) u u') (L.Y (t^N) u u')
+  ∀ v : Row N,
+    v ≠ 0
+      → ∀ z : ℍ,
+        let m := (v 0).val
+        let A := stdAddChar (v 1)
+        let t := q N z
+        let u := A * t ^ m
+        let u' := A ^ (N - 1) * t ^ (N - m)
+        LambertDomain (t ^ N) u ∧ ∀ k, torsion k v z = coord k (L.X (t ^ N) u u') (L.Y (t ^ N) u u')
 
 lemma lambert_formula (N : ℕ) [NeZero N] [Weighted] : ∃ L, LambertFormula N L := by
   obtain ⟨L, h⟩ := Weighted.lambert
@@ -228,8 +229,6 @@ lemma lambert_formula (N : ℕ) [NeZero N] [Weighted] : ∃ L, LambertFormula N 
   obtain ⟨-, hx, hy⟩ := h z _ _ _ _ he (ex_arg v z) e hu hu'
   rw [torsion, hx, hy]
 
-open Filter Topology
-
 lemma LambertFormula.pad {L : LambertData} (h : LambertFormula N L)
     (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) (z : ℍ) :
     padDisk L N k (v 0).val (stdAddChar (v 1)) (q N z) =
@@ -259,17 +258,18 @@ variable [Weighted]
 open Polynomial LaurentSeries
 
 /-- Padded coefficient theorem including dependence on the second coordinate. -/
-theorem torsion_coeff (hk : k = 2 ∨ k = 3) (a : ZMod N) (n : ℤ) :
-    ∃ p : Polynomial ℤ,
-      (a = 0 → aeval (1:ℂ) p = if n = 0 then (if k = 2 then 12 else 24) else 0) ∧
-      ∀ v : Row N, v ≠ 0 → v 0 = a →
-        aeval (stdAddChar (v 1)) p = padFactor k a.val (stdAddChar (v 1)) *
-          (expansion N (torsion k v)).coeff n := by
+theorem torsion_coeff (hk : k = 2 ∨ k = 3) (a : ZMod N) (n : ℤ)
+    : ∃ p : Polynomial ℤ,
+      (a = 0 → aeval (1 : ℂ) p = if n = 0 then (if k = 2 then 12 else 24) else 0)
+        ∧ ∀ v : Row N,
+          v ≠ 0 → v 0 = a
+            → aeval (stdAddChar (v 1)) p
+              = padFactor k a.val (stdAddChar (v 1)) * (expansion N (torsion k v)).coeff n := by
   obtain ⟨L, h⟩ := lambert_formula N
-  have hp :
-      ∃ p : Polynomial ℤ,
-        (a = 0 → aeval (1:ℂ) p = if n = 0 then (if k = 2 then 12 else 24) else 0) ∧
-        ∀ A, aeval A p = (taylorSeries 0 (padDisk L N k a.val A) : ℂ⸨X⸩).coeff n := by
+  have hp
+      : ∃ p : Polynomial ℤ,
+        (a = 0 → aeval (1 : ℂ) p = if n = 0 then (if k = 2 then 12 else 24) else 0)
+          ∧ ∀ A, aeval A p = (taylorSeries 0 (padDisk L N k a.val A) : ℂ⸨X⸩).coeff n := by
     rcases lt_or_ge n 0 with hn | hn
     · exact ⟨0, by simp [hn.ne], fun A => by rw [map_zero, (hasOrder_coe _).coeff_eq_zero hn]⟩
     lift n to ℕ using hn
@@ -280,20 +280,23 @@ theorem torsion_coeff (hk : k = 2 ∨ k = 3) (a : ZMod N) (n : ℤ) :
   obtain ⟨p, hone, hp⟩ := hp
   refine ⟨p, hone, ?_⟩
   rintro v hv rfl
-  have series := HasExpansion.ofDisk_taylor (N := N)
-    ((pad_integral L (ZMod.val_lt (v 0)) k).analytic (stdAddChar (v 1)))
-  have eq : padDisk L N k (v 0).val (stdAddChar (v 1)) ∘ q N =
-      padFactor k (v 0).val (stdAddChar (v 1)) • torsion k v :=
+  have series :=
+    HasExpansion.ofDisk_taylor (N := N)
+      ((pad_integral L (ZMod.val_lt (v 0)) k).analytic (stdAddChar (v 1)))
+  have eq
+      : padDisk L N k (v 0).val (stdAddChar (v 1)) ∘ q N
+        = padFactor k (v 0).val (stdAddChar (v 1)) • torsion k v :=
     funext (h.pad hk hv)
   rw [eq] at series
   rw [hp, series.unique ((weak_torsion hk hv).has.smul _), HahnSeries.coeff_smul, smul_eq_mul]
 
 /-- Generation at principal level by torsion and integral level-one weak forms. -/
-theorem Closed.generate_torsion {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed P)
-    (base : ∀ k f, Weak 1 k f → Over ⊥ (expansion 1 f) → P k f)
+theorem Closed.generate_torsion
+    {P : ℤ → (ℍ → ℂ) → Prop}
+    (h : Closed P) (base : ∀ k f, Weak 1 k f → Over ⊥ (expansion 1 f) → P k f)
     (tor : ∀ k : ℕ, k = 2 ∨ k = 3 → ∀ v : Row N, v ≠ 0 → P k (torsion k v))
-    {k : ℤ} {f : ℍ → ℂ} (hf : Weak N k f) :
-    P k f := by
+    {k : ℤ} {f : ℍ → ℂ} (hf : Weak N k f)
+    : P k f := by
   refine h.generate (h.base_int base) ?_ hf
   intro α hα
   obtain ⟨v, hne⟩ : ∃ v, v ≠ v ᵥ* α.val := by
@@ -311,7 +314,8 @@ theorem Closed.generate_torsion {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed
     rw [act_torsion (.inr rfl)]
     exact fun hy => hne (torsion_ext hv hw ((torsionX_eq hv hw z).mpr (.inr hm)) hy)
   · refine ⟨_, _, weak_torsion (.inl rfl) hv, tor _ (.inl rfl) _ hv, fun z => ?_⟩
-    rw [act_torsion (.inl rfl), Ne, torsionX_eq hv hw]; exact not_or.mpr ⟨hne, hm⟩
+    rw [act_torsion (.inl rfl), Ne, torsionX_eq hv hw]
+    exact not_or.mpr ⟨hne, hm⟩
 
 /-! ## Bounded denominators -/
 
@@ -320,7 +324,8 @@ def Small (s : ℂ⸨X⸩) : Prop := ∃ L : Submodule ℤ ℂ, L.FG ∧ ∀ n, 
 
 variable {s t : ℂ⸨X⸩}
 
-omit [Weighted] in section
+omit [Weighted] in
+section
 
 lemma Over.small (hs : Over ⊥ s) : Small s := by
   refine ⟨ℤ ∙ (1 : ℂ), Submodule.fg_span_singleton _, fun n => ?_⟩

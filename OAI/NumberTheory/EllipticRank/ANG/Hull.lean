@@ -13,8 +13,7 @@ open scoped Topology
 
 variable {ι : Type} [Fintype ι]
 
-def hullSet (k l : Sector ι) : Set (Slope ι) :=
-  {x | ∃ p ∈ k.cone, dir x - p ∈ l.cone}
+def hullSet (k l : Sector ι) : Set (Slope ι) := {x | ∃ p ∈ k.cone, dir x - p ∈ l.cone}
 
 lemma hullSet_left (k l : Sector ι) : k.carrier ⊆ hullSet k l :=
   fun x m => ⟨dir x,(Sector.dir_mem_cone x).mpr m,by simp⟩
@@ -37,8 +36,12 @@ lemma hullSet_compact (k l : Sector ι) : IsCompact (hullSet k l) := by
   · ext; simp [g]
 
 /-- Hull of two sectors. -/
-def hull (k l : Sector ι) : Sector ι :=
-  ⟨hullSet k l, hullSet_poly k l, hullSet_compact k l, k.solid.mono (interior_mono (hullSet_left k l))⟩
+def hull (k l : Sector ι) : Sector ι := ⟨
+  hullSet k l,
+  hullSet_poly k l,
+  hullSet_compact k l,
+  k.solid.mono (interior_mono (hullSet_left k l))
+⟩
 
 lemma hull_left (k l : Sector ι) : k ≤ hull k l := hullSet_left k l
 lemma hull_right (k l : Sector ι) : l ≤ hull k l := fun x m =>

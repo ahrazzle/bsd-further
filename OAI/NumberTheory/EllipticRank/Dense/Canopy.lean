@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Grid
 
@@ -6,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 @[internal] def logUnit (n : ℕˢ) : ℕˢ := ★(⌊n / Real.log 2⌋₊)
 

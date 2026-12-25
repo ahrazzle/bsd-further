@@ -109,8 +109,6 @@ theorem EntriesIn.rat_smul (hA : A.EntriesIn s) (r : ℚ) :
   rw [rat_smul_apply, Rat.smul_def]
   exact mul_mem (SubfieldClass.ratCast_mem s r) (hA i j)
 
-variable [StarMemClass S ℍ]
-
 end Subfield
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

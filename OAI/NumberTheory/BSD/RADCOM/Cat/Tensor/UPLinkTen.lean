@@ -16,20 +16,23 @@ variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLen
 variable {D : Sheet} [D.Tensor] {F : (UP U C).Map D} [F.Sym]
 variable {ι κ ν : Type*}
 
-@[simp, wt] theorem src_list_ten (l : List ι) (x : ι → F.UPLink) :
-    (l.ten x).src = fun i => l.ten fun j => (x j).src i := by
+@[simp, wt]
+theorem src_list_ten (l : List ι) (x : ι → F.UPLink)
+    : (l.ten x).src = fun i => l.ten fun j => (x j).src i := by
   induction l <;> simp [*]
 
-@[simp, wt] theorem src_ten (s : Finset ι) (x : ι → F.UPLink) :
-    (s.ten x).src = fun i => s.ten fun j => (x j).src i :=
+@[simp, wt]
+theorem src_ten (s : Finset ι) (x : ι → F.UPLink)
+    : (s.ten x).src = fun i => s.ten fun j => (x j).src i :=
   src_list_ten ..
 
-@[simp, wt] theorem tgt_list_ten (l : List ι) (x : ι → F.UPLink) :
-    (l.ten x).tgt = l.ten fun j => (x j).tgt := by
+@[simp, wt]
+theorem tgt_list_ten (l : List ι) (x : ι → F.UPLink)
+    : (l.ten x).tgt = l.ten fun j => (x j).tgt := by
   induction l <;> simp [*]
 
-@[simp, wt] theorem tgt_ten (s : Finset ι) (x : ι → F.UPLink) :
-    (s.ten x).tgt = s.ten fun j => (x j).tgt :=
+@[simp, wt]
+theorem tgt_ten (s : Finset ι) (x : ι → F.UPLink) : (s.ten x).tgt = s.ten fun j => (x j).tgt :=
   tgt_list_ten ..
 
 variable {l k : List ι} {s : Finset ι} {x y : ι → F.UPLink}
@@ -42,9 +45,8 @@ end
 
 variable (x y)
 
-theorem exists_arr_route {b : D.Arr} (r : Route (fun j => (x j).tgt) l k b) :
-    ∃ f, (l.ten x).Arr (k.ten x) f b ∧
-      ∀ i, Route (fun j => (x j).src i) l k (f i) := by
+theorem exists_arr_route {b : D.Arr} (r : Route (fun j => (x j).tgt) l k b)
+    : ∃ f, (l.ten x).Arr (k.ten x) f b ∧ ∀ i, Route (fun j => (x j).src i) l k (f i) := by
   induction r with
   | id l =>
     have h := Arr.id (l.ten x)
@@ -65,31 +67,31 @@ theorem exists_arr_route {b : D.Arr} (r : Route (fun j => (x j).tgt) l k b) :
     obtain ⟨g, hg, rg⟩ := ik
     exact ⟨_, hf.comp hg, fun i => (rf i).comp (rg i)⟩
 
-theorem Arr.weave (p : l.Perm k) (nd : l.Nodup) :
-    (l.ten x).Arr (k.ten x) (fun i => weave (fun j => (x j).src i) l k)
+theorem Arr.weave (p : l.Perm k) (nd : l.Nodup)
+    : (l.ten x).Arr (k.ten x)
+      (fun i => weave (fun j => (x j).src i) l k)
       (weave (fun j => (x j).tgt) l k) := by
   obtain ⟨f, hf, rf⟩ := exists_arr_route x (route_weave _ p nd)
   rw [funext (fun i => (rf i).weave_eq nd)]
   exact hf
 
-theorem Arr.interchange (a b c d : F.UPLink) :
-    (a*b*(c*d)).Arr (a*c*(b*d))
+theorem Arr.interchange (a b c d : F.UPLink)
+    : (a * b * (c * d)).Arr (a * c * (b * d))
       (fun i => interchange (a.src i) (b.src i) (c.src i) (d.src i))
       (interchange a.tgt b.tgt c.tgt d.tgt) := by
-  rw [← mul_assoc, mul_assoc a, ← mul_assoc (a*c), mul_assoc a c]
+  rw [← mul_assoc, mul_assoc a, ← mul_assoc (a * c), mul_assoc a c]
   exact ((Arr.id a).mul (Arr.swap b c)).mul (Arr.id d)
 
 variable [Fintype ι] [Fintype κ] [Fintype ν] {τ : κ → Type*} [∀ k, Fintype (τ k)]
 
-theorem Arr.reTen (e : κ ≃ ι) :
-    (univ.ten x).Arr (univ.ten fun k => x (e k))
+theorem Arr.reTen (e : κ ≃ ι)
+    : (univ.ten x).Arr (univ.ten fun k => x (e k))
       (fun i => reTen (fun j => (x j).src i) e)
       (reTen (fun j => (x j).tgt) e) := by
   simpa [Ob.reTen] using Arr.weave x (perm_reTen e) (nodup_toList _)
 
-theorem Arr.splitTen (e : κ ⊕ ν ≃ ι) :
-    (univ.ten x).Arr
-      (univ.ten (fun k => x (e (.inl k))) * univ.ten (fun i => x (e (.inr i))))
+theorem Arr.splitTen (e : κ ⊕ ν ≃ ι)
+    : (univ.ten x).Arr (univ.ten (fun k => x (e (.inl k))) * univ.ten (fun i => x (e (.inr i))))
       (fun i => splitTen (fun j => (x j).src i) e)
       (splitTen (fun j => (x j).tgt) e) := by
   simpa [Ob.splitTen] using Arr.weave x (perm_splitTen e) (nodup_toList _)

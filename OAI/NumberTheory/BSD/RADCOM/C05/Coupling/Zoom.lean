@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairData
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
@@ -21,33 +22,28 @@ variable {T : Tower} {C : Sheet}
 abbrev Laws [C.Tensor] [C.Linear KB] (W : Padded T C) (Y : TensorWalls C) : Prop :=
   W.LexLaws a.pad a.D a.E a.G Y
 
-def ratio (v : QRow ℕ) : ℝ := if a.k.rayKind v then ((t:ℝ)^2)^2 else 1
+def ratio (v : QRow ℕ) : ℝ := if a.k.rayKind v then ((t : ℝ) ^ 2) ^ 2 else 1
 
 def narrow (p : Wall ℤ) := a.ratio t p.v • p
 
-def lens : QMat ℕ ℕ := t^2 • QMat.diagId a.R
+def lens : QMat ℕ ℕ := t ^ 2 • QMat.diagId a.R
 
 def focused (W : Padded T C) : Padded T C where
-  wall s := {
-    X A := W.X s (a.zoom t c A)
-    d p A := W.d s (a.narrow t p) (a.zoom t c A)
-  }
+  wall s := { X A := W.X s (a.zoom t c A), d p A := W.d s (a.narrow t p) (a.zoom t c A) }
   mul s u A B := W.mul s u (a.zoom t c A) B
   mark s H A x := W.mark s (H.pull (a.lens t)) (a.zoom t c A) (T.pull (a.lens t) x)
 
 variable {s : Finset ℕ} {A B : HMat ℕ} {p q : Wall ℤ}
 
-
 theorem valid_zoom (h : (a.D s).Valid A) : (a.D s).Valid (a.zoom t c A) := by
   have r := RatReal.cast t
-  have b (j) : a.k.Valid (a.input s) false (a.half A j) :=
-    (h.part j).mono (a.k.part_subset ..)
+  have b (j) : a.k.Valid (a.input s) false (a.half A j) := (h.part j).mono (a.k.part_subset ..)
   exact ((b false).add ((b true).smul ((r.pow 2).pow 2))).add
     ((((Kinds.Valid.diagId.mono a.L_sub).smul (rw := false) (r.inv.pow 2)).add
       ((Kinds.Valid.diagId.mono a.R_sub).smul (rw := false) (r.pow 2))).smul (RatReal.cast c))
 
-private theorem zoom_add : a.zoom t c (A + B) =
-    a.zoom t c A + (a.half B false + ((t:ℝ)^2)^2 • a.half B true) := by
+private theorem zoom_add
+    : a.zoom t c (A + B) = a.zoom t c A + (a.half B false + ((t : ℝ) ^ 2) ^ 2 • a.half B true) := by
   simp only [zoom, half, HMat.onSet_add, smul_add]
   abel
 
@@ -56,8 +52,8 @@ private theorem step (h : (a.D s).Step p) : (a.D s).Step (a.narrow t p) := by
   have n : 0 ≤ a.ratio t p.v := by unfold ratio; split <;> positivity
   exact ⟨h.ray, r.mul h.scalar, mul_nonneg n h.nonneg⟩
 
-private theorem zoom_wt (h : (a.D s).Step p) :
-    a.zoom t c (A + p.wt) = a.zoom t c A + (a.narrow t p).wt := by
+private theorem zoom_wt (h : (a.D s).Step p)
+    : a.zoom t c (A + p.wt) = a.zoom t c A + (a.narrow t p).wt := by
   have f := Kinds.wt_onSet_eq h
   have g := Kinds.wt_onSet_eq_zero h (Bool.not_ne_self _)
   rw [a.zoom_add, narrow, Wall.wt_smul]
@@ -65,56 +61,53 @@ private theorem zoom_wt (h : (a.D s).Step p) :
   revert f g
   cases a.k.rayKind p.v <;> intro f g <;> simp_all
 
-private theorem narrow_add (e : p.Same q) :
-    a.narrow t (p+q) = a.narrow t p + a.narrow t q := by
+private theorem narrow_add (e : p.Same q) : a.narrow t (p + q) = a.narrow t p + a.narrow t q := by
   apply Wall.ext
   · rfl
   · rfl
   · simp [narrow, e.1, mul_add]
 
-private theorem zoom_pad (hs : s ⊆ a.pad) (h : (a.E s).Valid B) :
-    a.zoom t c (A+B) = a.zoom t c A + B := by
+private theorem zoom_pad (hs : s ⊆ a.pad) (h : (a.E s).Valid B)
+    : a.zoom t c (A + B) = a.zoom t c A + B := by
   rw [a.zoom_add, half, half, (a.mono_pad hs).onSet_eq_self (Kinds.Valid.on h),
     (a.mono_pad hs).onSet_eq_zero (by decide) (Kinds.Valid.on h), smul_zero, add_zero]
 
-private theorem narrow_pad (hs : s ⊆ a.pad) (h : (a.E s).Step p) :
-    a.narrow t p = p := by
+private theorem narrow_pad (hs : s ⊆ a.pad) (h : (a.E s).Step p) : a.narrow t p = p := by
   apply Wall.ext
   · rfl
   · rfl
   · simp [narrow, ratio, (a.mono_pad hs).rayKind_eq h.ray]
 
-private theorem allowed : (a.lens t).Allowed :=
-  (QMat.Graded.diagId _).rat_smul _
+private theorem allowed : (a.lens t).Allowed := (QMat.Graded.diagId _).rat_smul _
 
-private theorem pull_lens (hs : s ⊆ a.pad) (h : a.G s B) :
-    B.pull (a.lens t) = ((t:ℝ)^2)^2 • B := by
+private theorem pull_lens (hs : s ⊆ a.pad) (h : a.G s B)
+    : B.pull (a.lens t) = ((t : ℝ) ^ 2) ^ 2 • B := by
   have o := h.part.on
   rw [a.part_R hs] at o
-  calc B.pull (a.lens t)
-    _ = ((t:ℝ)^2)^2 • B.pull (.diagId a.R) := HMat.ext (by
-      rw [lens, ← Rat.cast_smul_eq_qsmul ℝ, Rat.cast_pow]
-      simp [pow_two, smul_smul])
+  calc
+    B.pull (a.lens t)
+    _ = ((t : ℝ) ^ 2) ^ 2 • B.pull (.diagId a.R) :=
+      HMat.ext (by
+        rw [lens, ← Rat.cast_smul_eq_qsmul ℝ, Rat.cast_pow]
+        simp [pow_two, smul_smul])
     _ = _ := by rw [o.pull_diagId]
 
-private theorem grade_lens (hs : s ⊆ a.pad) (h : a.G s B) :
-    a.G s (B.pull (a.lens t)) := by
+private theorem grade_lens (hs : s ⊆ a.pad) (h : a.G s B) : a.G s (B.pull (a.lens t)) := by
   rw [a.pull_lens t hs h, ← Rat.cast_pow, ← Rat.cast_pow, Rat.cast_smul_eq_qsmul]
   exact h.rat_smul _
 
-private theorem zoom_mark (hs : s ⊆ a.pad) (h : a.G s B) :
-    a.zoom t c (A+B) = a.zoom t c A + B.pull (a.lens t) := by
+private theorem zoom_mark (hs : s ⊆ a.pad) (h : a.G s B)
+    : a.zoom t c (A + B) = a.zoom t c A + B.pull (a.lens t) := by
   rw [a.zoom_add, half, half, h.onSet_false, h.onSet_true, zero_add, a.pull_lens t hs h]
 
 variable {W : Padded T C}
 
-theorem focused_X (s A) :
-    (a.focused t c W).X s A = W.X s (a.zoom t c A) := rfl
+theorem focused_X (s A) : (a.focused t c W).X s A = W.X s (a.zoom t c A) := rfl
 
 variable [C.Tensor] [C.Linear KB] {Y : TensorWalls C}
 
-private theorem action (h : a.Laws W Y) :
-    (a.focused t c W).toTensorWalls.RightAction a.pad a.D a.E Y where
+private theorem action (h : a.Laws W Y)
+    : (a.focused t c W).toTensorWalls.RightAction a.pad a.D a.E Y where
   on hs hu e v w := by
     rw [focused_X, focused_X, a.zoom_pad t c hu w]
     exact h.action.on hs hu e (a.valid_zoom t c v) w
@@ -137,8 +130,7 @@ theorem focused_laws (h : a.Laws W Y) : a.Laws (a.focused t c W) Y where
   compat := by
     intro s u A B H x hs hu e v w g i
     simp only [focused, a.zoom_mark t c hs g, a.zoom_pad t c hu w]
-    exact h.compat hs hu e (a.valid_zoom t c v) w (a.grade_lens t hs g)
-      (T.pull_mem (a.allowed t) i)
+    exact h.compat hs hu e (a.valid_zoom t c v) w (a.grade_lens t hs g) (T.pull_mem (a.allowed t) i)
   laws hs := {
     on v p := by
       simp only [focused, a.zoom_wt t c p]
@@ -154,7 +146,8 @@ theorem focused_laws (h : a.Laws W Y) : a.Laws (a.focused t c W) Y where
   markLaws hs := {
     on v g x := by
       simp only [focused, a.zoom_mark t c hs g]
-      exact (h.markLaws hs).on (a.valid_zoom t c v) (a.grade_lens t hs g) (T.pull_mem (a.allowed t) x)
+      exact (h.markLaws hs).on (a.valid_zoom t c v) (a.grade_lens t hs g)
+        (T.pull_mem (a.allowed t) x)
     one v := by
       simp only [focused, HMat.zero_pull, map_one]
       exact (h.markLaws hs).one (a.valid_zoom t c v)
@@ -164,8 +157,8 @@ theorem focused_laws (h : a.Laws W Y) : a.Laws (a.focused t c W) Y where
         (T.pull_mem (a.allowed t) x) (T.pull_mem (a.allowed t) y)
     mul v g j x y := by
       simp only [focused, map_mul, HMat.add_pull, a.zoom_mark t c hs g]
-      exact (h.markLaws hs).mul (a.valid_zoom t c v) (a.grade_lens t hs g)
-        (a.grade_lens t hs j) (T.pull_mem (a.allowed t) x) (T.pull_mem (a.allowed t) y)
+      exact (h.markLaws hs).mul (a.valid_zoom t c v) (a.grade_lens t hs g) (a.grade_lens t hs j)
+        (T.pull_mem (a.allowed t) x) (T.pull_mem (a.allowed t) y)
     comm v g x p := by
       simp only [focused, a.zoom_mark t c hs g, a.zoom_wt t c p]
       exact (h.markLaws hs).comm (a.valid_zoom t c v) (a.grade_lens t hs g)
@@ -182,7 +175,7 @@ theorem focused_laws (h : a.Laws W Y) : a.Laws (a.focused t c W) Y where
   markLex hs := by
     intro A H x y v g e j
     simp only [focused, a.zoom_mark t c hs g]
-    exact h.markLex hs (a.valid_zoom t c v) (a.grade_lens t hs g)
-      (e.pull (a.allowed t)) (j.pull (a.allowed t))
+    exact h.markLex hs (a.valid_zoom t c v) (a.grade_lens t hs g) (e.pull (a.allowed t))
+      (j.pull (a.allowed t))
 
 end OAI.NumberTheory.BSD.RADCOM.C05.PairData

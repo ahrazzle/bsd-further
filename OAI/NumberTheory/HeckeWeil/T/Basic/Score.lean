@@ -83,8 +83,26 @@ lemma extend_layout [Finite X] (hf : V.Score f) :
     ∃ u, V.layout.view.Score u ∧ u ∘ V.encode = f :=
   hf.extend _ (fun _ _ _ e => Quotient.exact e)
 
+lemma split (hf : V.Score f) {s : Finset S} (hs : s.Nonempty) (h : V.supp ⊆ (s : Set S)) :
+    ∃ u : S → X → ℝ, (∀ a, V.Has a (u a)) ∧ ∀ x, ∑ a ∈ s, u a x = f x := by
+  have one (f : X → ℝ) (a : S) (ha : a ∈ s) (hf : V.Has a f) :
+      ∃ u : S → X → ℝ, (∀ a, V.Has a (u a)) ∧ ∀ x, ∑ a ∈ s, u a x = f x := by
+    refine ⟨fun b x => if b = a then f x else 0, ?_, by simp [ha]⟩
+    intro b x y e
+    by_cases he : b = a
+    · subst b; simp [hf e]
+    · simp [he]
+  obtain ⟨a, ha⟩ := hs
+  induction hf with
+  | const c => exact one _ _ ha (fun _ _ _ => rfl)
+  | site b hb =>
+      by_cases hs : b ∈ s
+      · exact one _ _ hs hb
+      · exact one _ _ ha (fun x y _ => hb (V.rel_of_notMem (mt (@h b) hs) x y))
+  | add _ _ i j =>
+      obtain ⟨u, hu, eu⟩ := i; obtain ⟨v, hv, ev⟩ := j
+      exact ⟨fun a x => u a x + v a x,
+        fun a _ _ e => congrArg₂ (· + ·) (hu a e) (hv a e),
+        fun x => by rw [Finset.sum_add_distrib, eu, ev]⟩
+
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View.Score
-
-namespace OAI.NumberTheory.HeckeWeil.T
-
-end OAI.NumberTheory.HeckeWeil.T

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Inspection
@@ -8,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 lemma image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (U : X.Sub) :
     (Hom.id X).image U = U := by ext; simp [Hom.mem_image]
@@ -22,11 +21,8 @@ abbrev Output.reel (o : Output z) (p : HPrime) (x u : ℝˢ) :=
 abbrev Output.photo (o : Output z) (p : HPrime) (s : Slot) (u : ℝˢ) :=
   z.main.paint s p .canon ((o.Y s).cut u)
 
-@[legal] theorem legal_reel : Legal (@Output.reel z) := by unfold Output.reel; legal
-@[legal] theorem legal_photo : Legal (@Output.photo z) := by unfold Output.photo; legal
-
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o) (i : Inspection z p h)
+variable {o : Output z} (d : Dawn o) (i : Inspection z p h)
 include d i
 
 theorem reel_mass (rx : Regular x) (u) :

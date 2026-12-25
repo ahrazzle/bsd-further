@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Mesh
 import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Diagonal
@@ -35,8 +36,7 @@ lemma pack_capped (k i : Slots) {x : k → H.Pt i} (hx : ∀ a, Capped (x a)) :
     (Finset.inf'_le l (Finset.mem_univ a)) (Finset.le_sup' u (Finset.mem_univ a)))⟩
 
 /-- Swap active indices on selected blocks after repetition. -/
-abbrev twist (k d i : Slots) (on : k → Bool) :
-    Equiv.Perm (d.prod (k.prod (d.prod i))) where
+abbrev twist (k d i : Slots) (on : k → Bool) : Equiv.Perm (d.prod (k.prod (d.prod i))) where
   toFun p := if on p.2.1 then (p.2.2.1, p.2.1, p.1, p.2.2.2) else p
   invFun p := if on p.2.1 then (p.2.2.1, p.2.1, p.1, p.2.2.2) else p
   left_inv := by intro p; by_cases h : on p.2.1 <;> simp [h]
@@ -86,13 +86,12 @@ abbrev inner := (s.blocks G).prod ((dQ).prod s.i)
 
 def base : s.blocks G → H.Pt ((dQ).prod s.i)
   | (true, _) => s.a
-  | (false, j) => shift s.b (-G.u j)
+  | (false, j) => shift s.b (- G.u j)
 
-def liftBase (t : ℝ) (c : s.blocks G) :=
-  shift (s.base G c) (t * if c.1 then 0 else 40)
+def liftBase (t : ℝ) (c : s.blocks G) := shift (s.base G c) (t * if c.1 then 0 else 40)
 
 def target (t : ℝ) (c : s.blocks G) :=
-  if c.1 then s.interpolant G t else shift (s.liftBase G t c) (t*(-20))
+  if c.1 then s.interpolant G t else shift (s.liftBase G t c) (t * (-20))
 
 lemma base_capped (c) : Capped (s.base G c) := by
   rcases c with ⟨_ | _, j⟩
@@ -102,8 +101,7 @@ lemma base_capped (c) : Capped (s.base G c) := by
 def line : (s.ids G) → ℝ → H.Pt (s.inner G)
   | none => fun t => H.pack _ _ (s.liftBase G t)
   | some (j, l) =>
-    diagonal (k := s.blocks G) (a := (true, j)) (b := (false, l))
-      (by simp) (s.base G) (G.u l + 20)
+    diagonal (k := s.blocks G) (a := (true, j)) (b := (false, l)) (by simp) (s.base G) (G.u l + 20)
 
 lemma line_literal (w) : H.Literal _ (s.line G w) := by
   rcases w with _ | ⟨j, l⟩
@@ -129,9 +127,9 @@ lemma line_bounds (w) {t : ℝ} (ht : 0 ≤ t) :
 abbrev down (w) (t) := shift (s.line G w t) (t * (-20))
 
 def part (t : ℝ) : s.ids G → s.blocks G → H.Pt ((dQ).prod s.i)
-  | none, c => shift (s.liftBase G t c) (t*(-20))
+  | none, c => shift (s.liftBase G t c) (t * (-20))
   | some (j, l), c =>
-    let v := shift (s.liftBase G t c) (t*(-20))
+    let v := shift (s.liftBase G t c) (t * (-20))
     if c = (true, j) then v ⊔ Mesh.term s.a s.b t (G.u l) else v
 
 lemma part_eq (w) {t : ℝ} (ht : 0 ≤ t) :
@@ -152,8 +150,7 @@ lemma part_eq (w) {t : ℝ} (ht : 0 ≤ t) :
   · refine (shift_mono _ inf_le_right).trans (monotone_shift _ ?_)
     exact mul_le_mul_of_nonneg_left (by simp; linarith [(G.limits l).2]) ht
 
-abbrev unite (t) (c) :=
-  Finset.univ.sup' Finset.univ_nonempty (fun w => s.part G t w c)
+abbrev unite (t) (c) := Finset.univ.sup' Finset.univ_nonempty (fun w => s.part G t w c)
 
 lemma unite_eq (t) (c) : s.unite G t c = s.target G t c := by
   rcases c with ⟨_ | _, j⟩
@@ -196,8 +193,7 @@ lemma line_sup {t} (ht : 0 ≤ t) :
   · have h (w) := Finset.le_sup' (fun x => s.down G x t) (Finset.mem_univ w)
     exact Finset.sup'_le _ _ (fun w _ => sup_le (h w) (h none))
 
-abbrev up : H.Pt (s.inner G) → H.Pt ((dQ).prod (s.inner G)) :=
-  H.blow _ _ _ Prod.fst
+abbrev up : H.Pt (s.inner G) → H.Pt ((dQ).prod (s.inner G)) := H.blow _ _ _ Prod.fst
 
 lemma up_start : s.up G (s.y G) = H.rep dQ (s.y G) := by
   rw [up, y, blow_pack, rep_pack]

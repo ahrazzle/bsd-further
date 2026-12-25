@@ -67,9 +67,7 @@ lemma Pick.turn_row {p : Pick} {e : Face} (h : p.col e.shape = .M)
 variable {κ : Type*}
 
 /-- Add phase at output (used if output M and unphased). -/
-def Move.lit (x : Move κ) : Move κ := ⟨x.edge,x.pin,x.pout.lit⟩
-
-@[simp] lemma Move.lit_mk (k : κ) (i o) : (mk k i o).lit = mk k i o.lit := rfl
+def Move.lit (x : Move κ) : Move κ := ⟨x.edge, x.pin, x.pout.lit⟩
 
 variable [Deck κ]
 

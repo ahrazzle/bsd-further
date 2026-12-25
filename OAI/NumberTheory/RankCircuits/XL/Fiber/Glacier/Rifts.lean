@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Falls
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Canyons
@@ -15,16 +16,14 @@ open scoped Topology
 namespace Model
 open Auto.GL2
 
-variable {q : Primes} {M : Type} [AddCommGroup M] [DistribMulAction GA M]
-  [DistribMulAction GQ M]
+variable {q : Primes} {M : Type} [AddCommGroup M] [DistribMulAction GA M] [DistribMulAction GQ M]
 variable (a : Model q M)
 variable {x : M}
 
 open Finset
 
 variable (q) in
-def Low (x : M) : Prop :=
-  ∀ k, downstream q (hereK q k • x) = 0
+def Low (x : M) : Prop := ∀ k, downstream q (hereK q k • x) = 0
 
 variable (q M) in
 def low : AddSubgroup M where

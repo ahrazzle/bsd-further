@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Offers.Boxcar
@@ -9,8 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
-open scoped Performance
-set_option synthInstance.maxSize 4096
 
 namespace Advert
 variable {z : Playhouse} (f : Advert z)
@@ -57,7 +56,6 @@ variable (z : Playhouse) [PrismAPI] [z.OffBook]
 
 @[legal] theorem legal_cubeKey : Legal z.cubeKey := by legal
 @[legal] theorem legal_cardKey : Legal z.cardKey := by legal
-@[legal] theorem legal_cartKey : Legal z.cartKey := by legal
 
 theorem cube_keeps (v : View) {x} (hx : z.Size x) :
     (z.cube x).Keeps v (z.cubeKey x) x 0 :=

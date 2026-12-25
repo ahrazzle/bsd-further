@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.Polynomial.RationalRoot
@@ -87,19 +88,20 @@ lemma positive : 0 < N := by simpa using high 0
 
 def shore : ValuationSubring H where
   carrier := {x | ∃ m : ℕ, |x| ≤ m}
-  zero_mem' := ⟨0,by simp⟩
-  one_mem' := ⟨1,by simp⟩
+  zero_mem' := ⟨0, by simp⟩
+  one_mem' := ⟨1, by simp⟩
   neg_mem' := by
-    rintro x ⟨m,h⟩
+    rintro x ⟨m, h⟩
     exact ⟨m, by rwa [abs_neg]⟩
   mul_mem' := by
-    rintro x y ⟨m,h⟩ ⟨n,l⟩
-    exact ⟨m*n,by rw [abs_mul,Nat.cast_mul]; exact mul_le_mul h l (by positivity) (by positivity)⟩
+    rintro x y ⟨m, h⟩ ⟨n, l⟩
+    exact
+      ⟨m * n, by rw [abs_mul, Nat.cast_mul]; exact mul_le_mul h l (by positivity) (by positivity)⟩
   add_mem' := by
-    rintro x y ⟨m,h⟩ ⟨n,l⟩
-    exact ⟨m+n,by rw [Nat.cast_add]; exact (abs_add_le ..).trans (add_le_add h l)⟩
+    rintro x y ⟨m, h⟩ ⟨n, l⟩
+    exact ⟨m + n, by rw [Nat.cast_add]; exact (abs_add_le ..).trans (add_le_add h l)⟩
   mem_or_inv_mem' x := by
-    rcases le_total |x| 1 with h|h
+    rcases le_total |x| 1 with h | h
     · exact Or.inl ⟨1, by simpa⟩
     · exact Or.inr ⟨1, by simpa using inv_le_one_of_one_le₀ h⟩
 
@@ -109,15 +111,18 @@ lemma fenced (x : shore) : |(x:H)| < N := by
 
 local instance : Algebra ℚ shore :=
   ((Rat.castHom H).codRestrict shore fun q => by
-    obtain ⟨m,h⟩ := exists_nat_gt |q|
+    obtain ⟨m, h⟩ := exists_nat_gt |q|
     refine ⟨m, ?_⟩
     change |(q:H)| ≤ _
     exact_mod_cast h.le).toAlgebra
 
-def τ : shore :=
-  ⟨N⁻¹, 1, by
+def τ : shore := ⟨
+  N⁻¹,
+  1,
+  by
     rw [abs_of_pos (inv_pos.mpr positive)]
-    simpa using inv_le_one_of_one_le₀ (show 1 ≤ N by simpa using (high 1).le)⟩
+    simpa using inv_le_one_of_one_le₀ (show 1 ≤ N by simpa using (high 1).le)
+⟩
 
 def inc := algebraMap shore H
 lemma small : residue shore τ = 0 := by
@@ -132,13 +137,13 @@ lemma small : residue shore τ = 0 := by
 
 def ballast : AddSubgroup H where
   carrier := {x | ∃ f, push f = x ∧ ∀ᶠ n in U, f n ∈ grid}
-  zero_mem' := ⟨0,map_zero _,Eventually.of_forall fun _ => grid.zero_mem⟩
+  zero_mem' := ⟨0, map_zero _, Eventually.of_forall fun _ => grid.zero_mem⟩
   neg_mem' := by
-    rintro _ ⟨f,rfl,h⟩
-    exact ⟨-f,map_neg .., h.mono fun _ hx => grid.neg_mem hx⟩
+    rintro _ ⟨f, rfl, h⟩
+    exact ⟨-f, map_neg .., h.mono fun _ hx => grid.neg_mem hx⟩
   add_mem' := by
-    rintro _ _ ⟨f,rfl,hf⟩ ⟨g,rfl,hg⟩
-    exact ⟨f+g,map_add ..,(hf.and hg).mono fun _ hl => grid.add_mem hl.1 hl.2⟩
+    rintro _ _ ⟨f, rfl, hf⟩ ⟨g, rfl, hg⟩
+    exact ⟨f + g, map_add .., (hf.and hg).mono fun _ hl => grid.add_mem hl.1 hl.2⟩
 
 lemma discrete {x : H} (hx : x ∈ ballast) (h : |x| < 1) : x = 0 := by
   obtain ⟨f,rfl,hf⟩ := hx
@@ -157,23 +162,23 @@ lemma discrete {x : H} (hx : x ∈ ballast) (h : |x| < 1) : x = 0 := by
 
 def slow (d : ℕ) : Submodule ℚ shore where
   carrier := {x | ∃ c : ℕ, c ≠ 0 ∧ c * N^d * inc x ∈ ballast}
-  zero_mem' := ⟨1,one_ne_zero,by simp⟩
+  zero_mem' := ⟨1, one_ne_zero, by simp⟩
   add_mem' := by
-    rintro x y ⟨a,ha,hx⟩ ⟨b,hb,hy⟩
-    refine ⟨a*b,mul_ne_zero ha hb,?_⟩
+    rintro x y ⟨a, ha, hx⟩ ⟨b, hb, hy⟩
+    refine ⟨a * b, mul_ne_zero ha hb, ?_⟩
     have l := ballast.add_mem (ballast.nsmul_mem hx b) (ballast.nsmul_mem hy a)
-    rw [nsmul_eq_mul,nsmul_eq_mul] at l
-    rw [Nat.cast_mul,map_add]
+    rw [nsmul_eq_mul, nsmul_eq_mul] at l
+    rw [Nat.cast_mul, map_add]
     convert l using 1
     ring
   smul_mem' := by
-    rintro q x ⟨a,ha,hx⟩
-    refine ⟨a*q.den,mul_ne_zero ha q.den_ne_zero,?_⟩
+    rintro q x ⟨a, ha, hx⟩
+    refine ⟨a * q.den, mul_ne_zero ha q.den_ne_zero, ?_⟩
     have l := ballast.zsmul_mem hx q.num
-    have hq : (q.den:H) * (q:H) = q.num := by exact_mod_cast q.den_mul_eq_num
-    rw [zsmul_eq_mul,←hq] at l
-    rw [Nat.cast_mul,Algebra.smul_def,map_mul]
-    change _ * ((q:H) * _) ∈ _
+    have hq : (q.den : H) * (q : H) = q.num := by exact_mod_cast q.den_mul_eq_num
+    rw [zsmul_eq_mul, ← hq] at l
+    rw [Nat.cast_mul, Algebra.smul_def, map_mul]
+    change _ * ((q : H) * _) ∈ _
     convert l using 1
     ring
 
@@ -222,31 +227,30 @@ lemma pulls (h : Forecast g) (t : shore) (x : H)
   exact Subtype.ext ((follow g inc t y).trans hx)
 
 /-- A Hilbert specialization lemma. -/
-theorem halcyon (h : Forecast g) :
-    ∀ᶠ j : ℕ in cofinite, ∀ᶠ n : ℕ in U, ¬ ∃ y : ℚ, (sail g ((n:ℚ)⁻¹*j)).eval y = 0 := by
-  obtain ⟨d,c,hc,hgrid⟩ := clear h.monic
+theorem halcyon (h : Forecast g)
+    : ∀ᶠ j : ℕ in cofinite, ∀ᶠ n : ℕ in U, ¬ ∃ y : ℚ, (sail g ((n:ℚ)⁻¹*j)).eval y = 0 := by
+  obtain ⟨d, c, hc, hgrid⟩ := clear h.monic
   refine (no_slow h d).mono fun j hj => ?_
-  rcases (hyperfilter ℕ).em
-    (fun n : ℕ => ∃ y : ℚ, (sail g ((n:ℚ)⁻¹*j)).eval y = 0) with ev | ev
-  swap; · exact ev
-  obtain ⟨x,hx⟩ := ev.choice
-  let r : ℕ → ℚ := fun n => (n:ℚ)⁻¹*j
-  have hx' : (sail g (inc (τ*j))).eval (push x) = 0 := by
-    rw [map_mul,map_natCast]
+  rcases (hyperfilter ℕ).em (fun n : ℕ => ∃ y : ℚ, (sail g ((n : ℚ)⁻¹ * j)).eval y = 0) with ev | ev
+  swap
+  · exact ev
+  obtain ⟨x, hx⟩ := ev.choice
+  let r : ℕ → ℚ := fun n => (n : ℚ)⁻¹ * j
+  have hx' : (sail g (inc (τ * j))).eval (push x) = 0 := by
+    rw [map_mul, map_natCast]
     change (sail g (push r)).eval (push x) = push 0
     rw [← follow]
-    refine Germ.coe_eq.mpr (hx.mono fun n hn =>
-      (follow g (Pi.evalRingHom _ n) r x).trans hn)
-  obtain ⟨y,hy,e⟩ := pulls h _ _ hx'
-  refine (hj y ⟨c,hc,?_⟩ e).elim
+    refine Germ.coe_eq.mpr (hx.mono fun n hn => (follow g (Pi.evalRingHom _ n) r x).trans hn)
+  obtain ⟨y, hy, e⟩ := pulls h _ _ hx'
+  refine (hj y ⟨c, hc, ?_⟩ e).elim
   rw [hy]
-  refine ⟨fun n => c*(n:ℚ)^d*x n,rfl, ?_⟩
+  refine ⟨fun n => c * (n : ℚ) ^ d * x n, rfl, ?_⟩
 
   have nz : ∀ᶠ n : ℕ in U, n ≠ 0 := hyperfilter_le_cofinite (eventually_cofinite_ne 0)
   exact (nz.and hx).mono fun n hn => hgrid j n hn.1 _ hn.2
 
-theorem two {f : ℚ[X][X]} (hf : Forecast f) (hg : Forecast g) :
-    ∃ t : ℚ, (∀ y, (sail f t).eval y ≠ 0) ∧ (∀ y, (sail g t).eval y ≠ 0) := by
-  obtain ⟨j,hj,kj⟩ := ((halcyon hf).and (halcyon hg)).exists
-  obtain ⟨n,h,k⟩ := (hj.and kj).exists
+theorem two {f : ℚ[X][X]} (hf : Forecast f) (hg : Forecast g)
+    : ∃ t : ℚ, (∀ y, (sail f t).eval y ≠ 0) ∧ (∀ y, (sail g t).eval y ≠ 0) := by
+  obtain ⟨j, hj, kj⟩ := ((halcyon hf).and (halcyon hg)).exists
+  obtain ⟨n, h, k⟩ := (hj.and kj).exists
   exact ⟨_, not_exists.mp h, not_exists.mp k⟩

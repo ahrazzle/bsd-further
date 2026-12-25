@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Stock
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B C K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B C K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 namespace Device
 

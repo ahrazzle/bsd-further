@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Rebate
@@ -7,19 +8,14 @@ public import OAI.NumberTheory.RankCircuits.SQ.Net
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF.Region
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
-omit [PlaceAPI] in
 theorem cap_brisk (z : Archive) : brisk.Mod (z.main.G.res amplitude).val := by rtrop
 
 variable {a : Flank} (r : Region z a)
@@ -57,8 +53,6 @@ theorem charge_sort {X Y} (x : z.vf.PaidFlag r.slot X) (y : z.vf.PaidFlag r.slot
     rtrop -triggers only [r.base_tiny,cap_brisk z,edge_v (brisk_G z)]
   have q := (r.send.map (X ⊔ Y)).over_nonneg (r.send.map X ⊔ r.send.map Y)
   cash only [b,r.base_pos,q]
-
-variable [SQ.Passage]
 
 theorem forge_expense (t) :
     r.expense ((0 : (z.main.X r.slot).Flag).cut t) =ₐ[z.main.G.res brisk.v] 0 := by

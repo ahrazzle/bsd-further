@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Reduction
 
@@ -10,8 +11,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.EC
 
-def RF.modMap (p : Nat.Primes) : ZMod p.val →+* RF p :=
-  ZMod.castHom dvd_rfl _
+def RF.modMap (p : Nat.Primes) : ZMod p.val →+* RF p := ZMod.castHom dvd_rfl _
 
 variable {p : Nat.Primes}
 
@@ -36,8 +36,7 @@ lemma Curve.card_bound {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G]
 
 namespace Model
 
-abbrev Small (E : Model) (p : Nat.Primes) :=
-  Points E.a E.b (ZMod p.val)
+abbrev Small (E : Model) (p : Nat.Primes) := Points E.a E.b (ZMod p.val)
 
 def count (E : Model) (p : Nat.Primes) := Nat.card (E.Small p)
 
@@ -47,8 +46,7 @@ namespace Good
 
 variable {E : Model} (h : E.Good p)
 
-def frob : E.Fiber p →+ E.Fiber p :=
-  h.fiber.map h.fiber (frobenius _ p.val)
+def frob : E.Fiber p →+ E.Fiber p := h.fiber.map h.fiber (frobenius _ p.val)
 
 lemma frob_x (P) : h.fiber.x (h.frob P) = h.fiber.x P ^ p.val :=
   h.fiber.x_map ..
@@ -63,11 +61,9 @@ lemma frob_fixed (P) : h.frob P = P ↔
   rw [←frob_x, ←frob_y]
   exact ⟨fun e ↦ by simp [e], fun ⟨x,y⟩ ↦ h.fiber.ext (h.frob_zero P) x y⟩
 
-def small : Curve E.a E.b (ZMod p.val) (E.Small p) :=
-  standard.curve (h.smooth _)
+def small : Curve E.a E.b (ZMod p.val) (E.Small p) := standard.curve (h.smooth _)
 
-def smallMap : E.Small p →+ E.Fiber p :=
-  h.small.map h.fiber (RF.modMap p)
+def smallMap : E.Small p →+ E.Fiber p := h.small.map h.fiber (RF.modMap p)
 
 lemma smallMap_injective : Function.Injective h.smallMap :=
   h.small.map_injective ..

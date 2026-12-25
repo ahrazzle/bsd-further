@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Record
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Approx
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
@@ -11,9 +14,10 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 /-!
@@ -31,7 +35,7 @@ section
 namespace Spectator
 
 /-- Inclusion of the active word into the greater active word. -/
-structure Face (C R J D E : Type) where
+public structure Face (C R J D E : Type) where
   e : C ⊕ R ≃ J
   a : D ↪ C
   b : E ↪ J
@@ -246,9 +250,6 @@ def extend (σ : R → Ω) : (p.stage i.a Y).Ext (i.freeze p Y hz σ) where
         ← Nat.card_congr i.e, Nat.card_sum]
   }
 
-theorem lift_eq (σ : R → Ω) (T : p.Tpl C Y) :
-    (i.extend p Y hz σ).lift T = p.peel i.e Z T := rfl
-
 theorem spread_ρ [s.PPLL] (U : p.Tpl J (Y * Z)) :
     Spread (Ω.power R) Z.rk⁻¹ ((p.stage i.b (Y * Z)).ρ 0 U)
       (fun σ => (i.freeze p Y hz σ).ρ 0 U) := by
@@ -260,7 +261,7 @@ theorem spread_ρ [s.PPLL] (U : p.Tpl J (Y * Z)) :
     funext (i.freeze_cov p.geo σ)
   rw [Stage.ρ, Stage.avg, e]
 
-theorem spread_h [s.CostLimit] (x : QCol D) (U : p.Tpl J (Y * Z)) :
+theorem spread_h [s.Law] (x : QCol D) (U : p.Tpl J (Y * Z)) :
     Spread (Ω.power R) Z.rk⁻¹ ((p.stage i.b (Y * Z)).h 0 ((QMat.select i.j).adj * x) U)
       (fun σ => (i.freeze p Y hz σ).h 0 x U) := by
   apply i.spread (p.wt_pos J)
@@ -298,32 +299,32 @@ def Stage.vObj (S : Stage s Ω a) (x : F → QCol D) (p : Pens ι S.Tpl) (t : �
 namespace Run.Law
 open scoped RealInnerProductSpace
 
-variable [s.Recovery] [Finite D] [Finite C] [Nonempty D]
-  {G : Sheet} [G.Length] [G.Complete]
+variable [s.Law] [Finite D] [Finite C] [Nonempty D]
+  {G : Sheet} [G.Length]
   {r : Run s Ω a G.Cut} {R : Reading D G.Cut} {host : G.Cut}
   (hr : r.Law R host)
   (x : F → QCol D)
 include hr
 
 theorem vsector : (R.v (∑ k, (x k).cov)).Weak :=
-  (Kit.Recovery.out hr).weak_v_sum Finset.univ x
+  hr.recovery.weak_v_sum Finset.univ x
 
 theorem pObj_eval_le (p : Pens ι G.Cut) (t : ℝ) (i) (U) :
     (R.v (∑ k, (x k).cov)).pObj p t (r.eval i U) ≤
       (R.v (∑ k, (x k).cov)).P p t :=
-  (hr.vsector x).feasible.pObj_le_P _ _ ((Kit.Recovery.out hr).ok i U)
+  (hr.vsector x).feasible.pObj_le_P _ _ (hr.recovery.ok i U)
 
 theorem P_le_of_eval {p : Pens ι G.Cut} {t c : ℝ}
     (h : ∀ i U, (R.v (∑ k, (x k).cov)).pObj p t (r.eval i U) ≤ c) :
     (R.v (∑ k, (x k).cov)).P p t ≤ c := by
   refine (hr.vsector x).feasible.P_le_iff.mpr fun A ha => ?_
-  obtain ⟨i, U, _, -, hl, -, hq⟩ := (Kit.Recovery.out hr).recover ha
+  obtain ⟨i, U, _, -, hl, -, hq⟩ := hr.recovery.recover ha
   have hc : Continuous p.loss := Pens.continuous_loss continuous_const continuous_id
   exact le_of_tendsto
     (((hq.inner tendsto_const_nhds).add (hl.len.const_mul t)).sub
       ((hc.tendsto A).comp hl)) (Eventually.of_forall fun _ => h _ _)
 
-variable [s.Law] [s.CostLimit] {S : Stage s Ω a}
+variable {S : Stage s Ω a}
 
 theorem vObj {f : S.Tpl → G.Cut} (hf : r.Contains S f)
     (p : Pens ι S.Tpl) (t : ℝ) (U : S.Tpl) :
@@ -331,7 +332,7 @@ theorem vObj {f : S.Tpl → G.Cut} (hf : r.Contains S f)
     (R.v (∑ k, (x k).cov)).pObj (p.map f) t (f U) := by
   have de : (R.v (∑ k, (x k).cov)).deg (f U) = ∑ k, S.h 0 (x k) U := by
     obtain ⟨i,e,he⟩ := hf
-    have hr' := Kit.Recovery.out hr
+    have hr' := hr.recovery
     rw [← he, hr'.vdeg_sum _ _ (hr'.ok ..)]
     exact Finset.sum_congr rfl fun k _ =>
       (hr'.deg ..).trans (e.h_lift (Geo.zero_mem_dom _) _ _)
@@ -379,7 +380,7 @@ section
 
 open Sheet Spectator
 
-variable {s : Kit} [s.Law] [s.CostLimit] {Ω : Samples}
+variable {s : Kit} [s.Law] {Ω : Samples}
   {C R J D E : Type} [Fintype C] [Fintype R] [Fintype J] [Fintype D] [Fintype E]
   [Nonempty C] {F ι : Type} [Fintype F] [Fintype ι]
 
@@ -396,7 +397,7 @@ theorem Spectator.Face.spread_vObj (f : Face C R J D E) (g : Prog s Ω)
     (Spread.sum _ fun i _ => ((hρ U).sub (hρ (U ⊓ p.tgt i))).const_mul (p.w i))
 
 namespace Portfolio.Record.StageLaw
-variable [s.Recovery]
+variable
   {I : Type 1} [Preorder I]
   {G : Sheet} [G.Length] [G.Complete] [G.Tensor] [G.Rectangle]
   {Φ : s.N.Map G} [Φ.Sym] [Φ.PP]
@@ -491,14 +492,15 @@ theorem pstep (hz : 0 < z.src.rk) {i : I}
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-omit [s.CostLimit] [s.Recovery] [IsDirectedOrder I] [G.Complete] in
+omit [IsDirectedOrder I] [G.Complete] in
 theorem host_rank :
     (S.host C y).rk = y.src.rk := by
   let a := Function.Embedding.refl C
   have h := hr.law a y
   obtain ⟨i⟩ := h.nonempty
   change len (S.host C y).full = _
-  rw [← h.top i, h.rank, Stage.ρ_top _ (Geo.zero_mem_dom _)]
+  have htop : (r.run a y).eval i ⊤ = (S.host C y).full := (hr.natural i).top C y
+  rw [← htop, h.rank, Stage.ρ_top _ (Geo.zero_mem_dom _)]
   change (((d.prog i).Cf.letter C y.src).rk / (d.prog i).wt C) = _
   rw [Prog.rk_letterCf, mul_div_cancel_left₀ _ ((d.prog i).wt_pos C).ne']
 
@@ -506,7 +508,7 @@ variable [G.ProductLength] [Nonempty R]
 
 open Filter
 
-theorem stable {p : Pens ι G.Cut} (hp : ∀ i, S.Vis C y (p.tgt i)) (t : ℝ) :
+public theorem stable {p : Pens ι G.Cut} (hp : ∀ i, S.Vis C y (p.tgt i)) (t : ℝ) :
     (Q).P (p.map cyl) t = (L).P p t * (S.host R z).rk := by
   rw [hr.host_rank]
   have hL := hr.law f.a y
@@ -531,13 +533,6 @@ theorem stable {p : Pens ι G.Cut} (hp : ∀ i, S.Vis C y (p.tgt i)) (t : ℝ) :
       (.of_forall fun n => hr.pstep f y z x hz (u n) t)
 
 end Portfolio.Record.StageLaw
-
-public theorem Spectator.service : SpectatorService where
-  stable := fun hr => fun z e a b j => fun compat h _ hp t => by
-    obtain ⟨x, rfl⟩ := HMat.exists_sum_cov_fintype h
-    rw [HMat.sum_push]
-    simp only [← QMat.cov_mul]
-    exact hr.stable ⟨e,a,b,j,compat⟩ _ z x hp t
 
 end
 

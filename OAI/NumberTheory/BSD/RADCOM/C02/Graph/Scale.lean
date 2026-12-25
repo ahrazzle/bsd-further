@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Laws
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stable
@@ -16,10 +17,13 @@ open OAI.NumberTheory.HeckeWeil AR G Filter
 
 namespace General
 
-variable {K : Type} [Field K] {F : Frame} [Copies F] {W : Web F}
-  [Lat W] [Blocks W] {A : Powers F} {g : Plots K W A} {t : ℝ}
+variable
+  {K : Type} [Field K]
+  {F : Frame} [Copies F]
+  {W : Web F} [Lat W] [Blocks W]
+  {A : Powers F} {g : Plots K W A} {t : ℝ}
 
-lemma Laws.scaled [RescaleAPI.{1}] (h : Laws t g) (c : ℝ) :
+lemma Laws.scaled (h : Laws t g) (c : ℝ) :
     Laws (Rescale.factor c * t) (fun a => scalePt c (g a)) where
   range a := by
     obtain ⟨l,u⟩ := h.range a
@@ -69,16 +73,16 @@ lemma Laws.dilated [Conic W] (h : Laws t g) {s : ℝ} (hs : 0 ≤ s) :
 
 end General
 
-variable {P : Type} {ν : P → ℝ} {K : Type} [Field K]
+variable
+  {P : Type} {ν : P → ℝ} {K : Type} [Field K]
   {v : P → K → ℝ} {active : P → Prop} {S : Stage ν} {r : ℝ}
 
 variable [RescaleAPI.{1}] {A : Powers S.F}
 
 namespace General
 
-def Witness.scaled (c : ℝ)
-    (w : Witness K v active S (Rescale.factor c * r) A) :
-    Witness K v active (S.scaled c) r A := by
+def Witness.scaled (c : ℝ) (w : Witness K v active S (Rescale.factor c * r) A)
+    : Witness K v active (S.scaled c) r A := by
   have hf := Rescale.factor_pos c
   have hx := inv_nonneg.mpr hf.le
   exact {
@@ -91,24 +95,23 @@ def Witness.scaled (c : ℝ)
         mul_inv_cancel_left₀ hf.ne']
       exact w.rank a b
     bound a := by
-      rw [Scaled.height, val_scalePt, S.h_dil hx, ← mul_assoc, ← WithTop.coe_mul,
-        sq, mul_inv_cancel_right₀ hf.ne']
+      rw [Scaled.height, val_scalePt, S.h_dil hx, ← mul_assoc, ← WithTop.coe_mul, sq,
+        mul_inv_cancel_right₀ hf.ne']
       refine (WT.mul_le hf.le (w.bound a)).trans_eq ?_
       rw [← WithTop.coe_mul]
       congr 1
       rw [Code.price, Code.price, div_mul_eq_div_div_swap, mul_left_comm, mul_div_cancel₀ _ hf.ne']
     spec p _ _ a b d t hp h ht hr := by
       apply Rescale.ext
-      rw [Scaled.val_R, Scaled.val_R, Scaled.val_dil, Scaled.val_dil,
-        val_scalePt, val_scalePt, dil_dil ht.le hx, dil_dil ht.le hx]
+      rw [Scaled.val_R, Scaled.val_R, Scaled.val_dil, Scaled.val_dil, val_scalePt, val_scalePt,
+        dil_dil ht.le hx, dil_dil ht.le hx]
       apply w.spec _ _ _ _ _ hp h (mul_pos ht (inv_pos.mpr hf))
       rwa [mul_comm t, ← mul_assoc, mul_comm _ r, mul_inv_cancel_right₀ hf.ne']
   }
 
 end General
 
-theorem Has.scaled (h : Has K v active S) (c : ℝ) :
-    Has K v active (S.scaled c) :=
-  fun _ hr => ⟨((h _ (mul_pos (Rescale.factor_pos c) hr)).some.general.scaled c).witness⟩
+theorem Has.scaled (h : Has K v active S) (c : ℝ) : Has K v active (S.scaled c) := fun _ hr =>
+  ⟨((h _ (mul_pos (Rescale.factor_pos c) hr)).some.general.scaled c).witness⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Graph

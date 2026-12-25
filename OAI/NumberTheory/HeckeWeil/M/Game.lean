@@ -12,7 +12,6 @@ separately on each side. This allows adaptive score tests even on *differences*
 of scores, although our lattice operations only branch directly on
 one-sided thresholds of single coordinates. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -59,11 +58,12 @@ lemma History.meas {h : History ι} {Q : Set ι} (hq : h.uses Q) :
 structure Game (ι : Type*) where
   budget : History ι → ℝ
   nonneg (h) : 0 ≤ budget h
-  branch (h) (i : ι) (t : ℝ) :
-    budget (⟨i, t, true⟩ :: h) + budget (⟨i, t, false⟩ :: h) ≤ budget h
+  branch (h) (i : ι) (t : ℝ) : budget (⟨i, t, true⟩ :: h) + budget (⟨i, t, false⟩ :: h) ≤ budget h
 
-/-- Finite signed measure in a form convenient for combinations of `Measure.real`: values on
-all sets with additivity splitting on measurable events, and continuity from below. -/
+/--
+Finite signed measure in a form convenient for combinations of `Measure.real`: values on
+all sets with additivity splitting on measurable events, and continuity from below.
+-/
 structure Charge {α : Type*} [MeasurableSpace α] (p : Set α → ℝ) : Prop where
   split (s) {t} : MeasurableSet t → p (s ∩ t) + p (s \ t) = p s
   cont {f : ℕ → Set α} : Monotone f → Tendsto (fun n => p (f n)) atTop (nhds (p (⋃ n, f n)))
@@ -82,6 +82,10 @@ lemma add (hp : Charge p) (hq : Charge q) : Charge (fun s => p s + q s) where
 lemma sub (hp : Charge p) (hq : Charge q) : Charge (fun s => p s - q s) where
   split s _ mt := by linarith [hp.split s mt, hq.split s mt]
   cont hf := (hp.cont hf).sub (hq.cont hf)
+
+lemma mul (hp : Charge p) (a : ℝ) : Charge (fun s => p s * a) where
+  split s _ mt := by rw [← add_mul, hp.split s mt]
+  cont hf := (hp.cont hf).mul_const _
 
 lemma restrict (hp : Charge p) (a : Set α) : Charge (fun s => p (s ∩ a)) where
   split s t mt := by
@@ -122,12 +126,15 @@ variable {g : Game ι} {Q R : Set ι} {p q : Set (Sample ι) → ℝ} {a b : Set
 lemma Gets.mono (h : g.Gets Q p) (s : R ⊆ Q) : g.Gets R p :=
   fun _ u => h _ (fun i hi => s (u i hi))
 
-/-- Event permits pasting two achievable payoffs. Such events form a σ-algebra by nested
-pasting and increasing limits. -/
+/--
+Event permits pasting two achievable payoffs. Such events form a σ-algebra by nested
+pasting and increasing limits.
+-/
 private structure CanSplit (g : Game ι) (Q : Set ι) (a : Set (Sample ι)) : Prop where
   meas : MeasurableSet a
-  gets {p q : Set (Sample ι) → ℝ} (cp : Charge p) (cq : Charge q)
-      (hp : g.Gets Q p) (hq : g.Gets Q q) : g.Gets Q (fun s => p (s ∩ a) + q (s \ a))
+  gets
+    {p q : Set (Sample ι) → ℝ} (cp : Charge p) (cq : Charge q) (hp : g.Gets Q p) (hq : g.Gets Q q)
+    : g.Gets Q (fun s => p (s ∩ a) + q (s \ a))
 
 private lemma CanSplit.empty : CanSplit g Q ∅ where
   meas := MeasurableSet.empty

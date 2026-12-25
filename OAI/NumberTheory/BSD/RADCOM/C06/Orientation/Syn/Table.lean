@@ -37,20 +37,14 @@ instance : Deck K where
   face _ s := s.val
   shape_face _ s := s.property
   fresh k s :=
-    let ⟨f,hf,d⟩ := Face.fresh s k.face.shape
-    ⟨⟨f,hf⟩, d⟩
+    let ⟨f, hf, d⟩ := Face.fresh s k.face.shape
+    ⟨⟨f, hf⟩, d⟩
 
-def Kind.atFace (k : K) {f : Face} (s : f.shape = shape k) : TK :=
-  ⟨k,⟨f,s⟩⟩
+def Kind.atFace (k : K) {f : Face} (s : f.shape = shape k) : TK := ⟨k, ⟨f, s⟩⟩
 
-def Kind.home (k : K) : TK := k.atFace (f:=k.face) rfl
+def Kind.home (k : K) : TK := k.atFace (f := k.face) rfl
 
-@[simp] lemma Kind.kind_atFace (k : K) {f : Face} (s : f.shape = shape k) :
-    (k.atFace s).kind = k := rfl
-@[simp] lemma Kind.face_atFace (k : K) {f : Face} (s : f.shape = shape k) :
-    (k.atFace s).face = f := rfl
 @[simp] lemma Kind.kind_home (k : K) : k.home.kind = k := rfl
-@[simp] lemma Kind.face_home (k : K) : k.home.face = k.face := rfl
 
 def ink (x : TK) : Pen T C := place x.kind.pen x.kind.face x.face
 
@@ -195,7 +189,7 @@ lemma live_page (h : Anchors T C) : ∃ a : Compass K, LivePage page a := by
 
 /-- Synthesize an arrow of the requested shape and quaternionic label. -/
 def Has (a : Compass K) (src tgt : Color) (q : ℍ) : Prop :=
-  ∃ k : K, shape k = ⟨src,tgt⟩ ∧ label a k = q
+  ∃ k : K, shape k = ⟨src, tgt⟩ ∧ label a k = q
 
 omit [C.Rectangle] [C.ProductLength] in
 lemma has_rev {a : Compass K} (live : LivePage page a)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Lift
@@ -12,8 +13,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 structure Tandem (t : Flight K L) (C : Carpet K s) (D : Carpet L s) where
   rod : Rod t
@@ -27,11 +27,10 @@ structure Tandem (t : Flight K L) (C : Carpet K s) (D : Carpet L s) where
 namespace Tandem
 open Bin
 
-variable {t : Flight K L} {C : Carpet K s} {D : Carpet L s}
-    (P : Tandem t C D)
+variable {t : Flight K L} {C : Carpet K s} {D : Carpet L s} (P : Tandem t C D)
 
-@[no_expose] def mapM (s : Finset Nat.Primes) (f : K →+* L) : Mat K s →+* Mat L s :=
-  (Bin.map s f).mapMatrix
+@[no_expose]
+def mapM (s : Finset Nat.Primes) (f : K →+* L) : Mat K s →+* Mat L s := (Bin.map s f).mapMatrix
 
 lemma mat_map (f : K →+* L) (g : GL2 (Bin K s)) :
     GL2.mat (GL2.map (Bin.map s f) g) = mapM s f (GL2.mat g) :=
@@ -53,7 +52,8 @@ lemma links (i j) : Links P.rod (C.cell i j) (D.cell i j) := by
   · exact P.weft
   · exact P.warp
 
-@[no_expose] def spin (y : D.grid) : D.grid :=
+@[no_expose]
+def spin (y : D.grid) : D.grid :=
   ⟨mapM s t.job y.val, (D.mem_grid _).mpr fun i j => (P.links i j).job_mem (D.entry y i j)⟩
 
 lemma val_spin (y : D.grid) : (P.spin y).val = mapM s t.job y.val := by rfl
@@ -64,9 +64,11 @@ lemma spin_add (y z : D.grid) : P.spin (y+z) = P.spin y + P.spin z :=
 @[fun_prop] lemma continuous_spin : Continuous P.spin :=
   ((continuous_mapM s t.job).comp continuous_subtype_val).subtype_mk _
 
-@[no_expose] def stitch (x : C.grid) : D.grid :=
-  ⟨diag s P.rod.e • mapM s t.i x.val,
-    (D.mem_grid _).mpr fun i j => (P.links i j).lift_mem (C.entry x i j)⟩
+@[no_expose]
+def stitch (x : C.grid) : D.grid := ⟨
+  diag s P.rod.e • mapM s t.i x.val,
+  (D.mem_grid _).mpr fun i j => (P.links i j).lift_mem (C.entry x i j)
+⟩
 
 lemma val_stitch (x : C.grid) :
     (P.stitch x).val = diag s P.rod.e • mapM s t.i x.val := by rfl

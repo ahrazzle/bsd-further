@@ -43,6 +43,18 @@ theorem Laws.im_le (h : W.Laws D) (hA : D.Valid A) (hp : D.Step p) :
     W.im p A ≤ (W.X A).full :=
   h.typed.im_le dc hA hp
 
+omit dc in
+theorem Laws.into_zero (h : W.Laws D) (hA : D.Valid A) (hp : D.Step p) (ht : p.t = 0) :
+    W.into p A = (W.X A).id := by
+  rw [WallRep.into, p.wt_zero ht, sub_zero]
+  exact h.zero hA hp ht
+
+omit dc in
+theorem Laws.im_zero (h : W.Laws D) (hA : D.Valid A) (hp : D.Step p) (ht : p.t = 0) :
+    W.im p A = (W.X A).full := by
+  rw [im, h.into_zero hA hp ht]
+  simp
+
 theorem Laws.into_add (h : W.Laws D) (hA : D.Valid A) (hp : D.Step p) (hq : D.Step q)
     (ha : p.Same q) :
     W.into (p + q) A = W.into q A ⊚ W.into p (A - q.wt) := by
@@ -111,6 +123,15 @@ theorem Hom.trans (h : W.Hom D W' f) (k : W'.Hom D W'' g) :
   comm hA hp := by
     rw [comp_assoc, h.comm hA hp, ← comp_assoc, k.comm hA hp, comp_assoc]
 
+theorem Iso.refl (h : W.Typed D) : W.Iso D W (fun A => (W.X A).id) where
+  toHom := .id h
+  iso _ := by wt
+
+theorem Iso.trans (h : W.Iso D W' f) (k : W'.Iso D W'' g) :
+    W.Iso D W'' (fun A => g A ⊚ f A) where
+  toHom := h.toHom.trans k.toHom
+  iso hA := (k.iso hA).comp (h.iso hA) ((h.on hA).tgt.trans (k.on hA).src.symm)
+
 theorem inv_square {u v a b : C.Arr} (iu : u.Iso) (iv : v.Iso)
     (sq : v ⊚ a = b ⊚ u) (ta : a.tgt = v.src) (sb : b.src = u.tgt) :
     v.inv ⊚ b = a ⊚ u.inv := by
@@ -133,9 +154,17 @@ theorem Hom.congr (h : W.Hom D W' f) (dc : D.Closed)
   on hA := e hA ▸ h.on hA
   comm hA hp := by rw [← e (dc.step hA hp), h.comm hA hp, e hA]
 
+theorem Iso.congr (h : W.Iso D W' f) (dc : D.Closed)
+    (e : ∀ ⦃A⦄, D.Valid A → f A = g A) : W.Iso D W' g where
+  toHom := h.toHom.congr dc e
+  iso hA := e hA ▸ h.iso hA
+
 end Hom
 
 namespace Agree
+
+theorem symm (h : W.Agree D W') : W'.Agree D W :=
+  ⟨fun hA => (h.X hA).symm, fun hA hp => (h.d hA hp).symm⟩
 
 theorem trans (h : W.Agree D W') (g : W'.Agree D W'') : W.Agree D W'' :=
   ⟨fun hA => (h.X hA).trans (g.X hA), fun hA hp => (h.d hA hp).trans (g.d hA hp)⟩

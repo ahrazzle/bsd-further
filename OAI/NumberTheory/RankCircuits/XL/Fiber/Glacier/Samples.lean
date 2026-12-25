@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.High
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Fricke
@@ -7,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto Auto.GL2
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable {q : Primes} {n : ℕ}
 variable {M : Type*} [AddCommGroup M] [DistribMulAction GA M] {x : M}
@@ -37,8 +36,7 @@ lemma new_top (hx : New q n x) (hn : 2 ≤ n) :
 variable {A : Type*} [AddCommGroup A]
 
 variable (q) in
-def sample (f : M →+ A) (x : M) (g : Gq q) :=
-  f (hereG q g • x)
+def sample (f : M →+ A) (x : M) (g : Gq q) := f (hereG q g • x)
 
 lemma sample_one (f : M →+ A) (x : M) : sample q f x 1 = f x := by simp [sample]
 

@@ -17,13 +17,14 @@ def Diagonal (A : HMat ι) : Prop := ∀ ⦃i j⦄, i ≠ j → A i j = 0
 
 open scoped Classical in
 def diagPart (A : HMat ι) : HMat ι where
-  mat := QMat.of (fun i j => if i = j then A i j else 0) (by
-    obtain ⟨s,t,h⟩ := A.mat.isFinite
-    refine ⟨s,t,?_⟩
-    intro i j
-    split
-    · exact fun hz => h hz
-    · simp)
+  mat :=
+    QMat.of (fun i j => if i = j then A i j else 0) (by
+      obtain ⟨s, t, h⟩ := A.mat.isFinite
+      refine ⟨s, t, ?_⟩
+      intro i j
+      split
+      · exact fun hz => h hz
+      · simp)
   adj_mat := by
     apply QMat.ext
     intro i j

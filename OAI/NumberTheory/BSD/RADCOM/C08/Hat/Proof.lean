@@ -1,12 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.HatTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableTask
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.SectionTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Section
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Cross
@@ -64,8 +65,8 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 set_option linter.unusedSectionVars false
 
 variable [EvalTheory] [ST.UpgradeService]
-  [KernelTheory] [PrSlotTheory] [InputThm] [C08.CoreTheory] [C08.SectionTheory]
-  [C08.PhasePriceTheory] [C08.SectionDiagTheory] [TensorPressureTheory]
+  [KernelTheory] [PrSlotTheory] [InputThm]
+  [C08.PhasePriceTheory] [TensorPressureTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
@@ -290,8 +291,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open PhaseRF Coh
 
 public theorem hatTheory [EvalTheory] [ST.UpgradeService]
-    [KernelTheory] [PrSlotTheory] [InputThm] [C08.CoreTheory] [C08.SectionTheory]
-    [C08.PhasePriceTheory] [C08.SectionDiagTheory] [TensorPressureTheory]
+    [KernelTheory] [PrSlotTheory] [InputThm]
+    [C08.PhasePriceTheory] [TensorPressureTheory]
     [StableRankTheory] :
     HatTheory where
   law h := by

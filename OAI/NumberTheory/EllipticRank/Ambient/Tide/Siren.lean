@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Klaxon
@@ -14,8 +15,12 @@ open NumberField WPrism DeskTheory Gate Gems FQ
 open Flow (Test)
 
 namespace Scenery
-variable (z : Scenery) {p : Nat.Primes} (A : z.Port p)
-  {I T : Type} [Finite I] [Finite T] (X : A.Land I) {α : Type}
+variable
+  (z : Scenery)
+  {p : Nat.Primes} (A : z.Port p)
+  {I T : Type} [Finite I] [Finite T]
+  (X : A.Land I)
+  {α : Type}
 
 lemma klaxon_retime (v h) (x : α → T → z.Tape I) (f : ℝ → ℝ) :
     (z.klaxon A X v h x).retime f = z.klaxon A X v (f h) x := by
@@ -24,8 +29,11 @@ lemma klaxon_retime (v h) (x : α → T → z.Tape I) (f : ℝ → ℝ) :
 
 end Scenery
 namespace Production
-variable (P : Production) {p : Nat.Primes} (A : P.Port p)
-  {I T : Type} [Finite I] [Finite T] {R : P.Shape} {r : Voice R}
+variable
+  (P : Production)
+  {p : Nat.Primes} (A : P.Port p)
+  {I T : Type} [Finite I] [Finite T]
+  {R : P.Shape} {r : Voice R}
 
 /-- Tapes linearly drawn from a horn. -/
 abbrev BandRead (T I : Type) (r : Voice R) := r.Band →+ (T → P.Tape I)
@@ -34,10 +42,11 @@ variable (f : P.BandRead T I r) (X : A.Land I)
 
 /-- Group-specific alarm command. -/
 def siren : P.frame.Cmd r
-  | ⟨⟨q,v⟩,_⟩ =>
+  | ⟨⟨q, v⟩, _⟩ =>
     if e : p = q then
       (e ▸ (fun w => P.klaxon A X w 0 f) : FinEmb P.K q → Sheet P.scene q r.Band) v
-    else 0
+    else
+      0
 
 lemma valid_siren (h : P.Inked) : P.frame.Valid (P.siren A f X) := by
   rintro ⟨⟨q,v⟩,hv⟩
@@ -51,8 +60,7 @@ lemma valid_siren (h : P.Inked) : P.frame.Valid (P.siren A f X) := by
   · simp [siren,e]
 
 /-- Physical tapes on the production floor. -/
-abbrev broadcast (x : P.Ore R) (f : P.BandRead T I r) :=
-  f ∘ (r.code ∘ P.call x)
+abbrev broadcast (x : P.Ore R) (f : P.BandRead T I r) := f ∘ (r.code ∘ P.call x)
 
 lemma siren_emb (hp : p ∈ P.primes) (v : FinEmb P.K p) :
     P.siren A f X (P.emb hp v) = P.klaxon A X v 0 f := by

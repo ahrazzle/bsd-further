@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Cross
 
@@ -11,9 +12,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 open QMat
@@ -90,8 +91,8 @@ structure Realization where
   L : QSpace
   v : Pen T W.C → QRow ℕ → L
   bound : ∀ w : L, ∃ F x, y.Diagonal F ∧ w = v F x
-  pair {F G : Pen T W.C} (f : y.Diagonal F) (g : y.Diagonal G) (x z : QRow ℕ) :
-    L.H (v F x) (v G z) = (x * y.M F G * z.adj) () ()
+  pair {F G : Pen T W.C} (f : y.Diagonal F) (g : y.Diagonal G) (x z : QRow ℕ)
+    : L.H (v F x) (v G z) = (x * y.M F G * z.adj) () ()
 
 private lemma sum_closure (f : y.Diagonal F) (g : y.Diagonal G) (x z : QRow ℕ) :
     ∃ H, ∃ w : QRow ℕ, y.Diagonal H ∧
@@ -209,6 +210,16 @@ end
 lemma clip (m : y.Transform F G (diagId s)) (f : y.Diagonal F)
     (hi : i ∈ s) : R.vec G i = R.vec F i :=
   R.row m f (cols_unitRow hi).mul_diagId
+
+lemma prod_left (f : y.Diagonal F) (g : y.Diagonal G)
+    (h : Disjoint F.supp G.supp) (hi : i ∈ F.supp) :
+    R.vec (F.prod G) i = R.vec F i :=
+  (R.clip (y.transform_left f.based g.based h) (f.prod g h) hi).symm
+
+lemma prod_right (f : y.Diagonal F) (g : y.Diagonal G)
+    (h : Disjoint F.supp G.supp) (hi : i ∈ G.supp) :
+    R.vec (F.prod G) i = R.vec G i :=
+  (R.clip (y.transform_right f.based g.based h) (f.prod g h) hi).symm
 
 lemma clip_all (m : y.Transform F G (diagId F.supp)) (f : y.Diagonal F)
     (e : G.supp = F.supp) : R.vec G = R.vec F := by

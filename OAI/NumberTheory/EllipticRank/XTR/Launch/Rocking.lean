@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Launch.Bounce
 
@@ -5,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Launch.Bounce
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 open HX.Obj Tally
 
 open Dither
@@ -115,8 +114,6 @@ theorem step_cancel (s) :
   intros; rcases signs s with rfl|rfl <;> simp [offset] <;> ring
 
 def launch (r : Reads) (s : Bit) := z.cast r + z.stepRay s
-
-@[legal] theorem legal_launch : Legal z.launch := by unfold launch; legal
 
 theorem launch_mild (r s) : (z.launch r s).Mild (pearl G) :=
   Ray.Mild.add (by rtrop only [z.cast_mild r]) (z.step_mild s)

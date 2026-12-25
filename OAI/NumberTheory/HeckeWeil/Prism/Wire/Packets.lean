@@ -10,6 +10,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
+open SaleProof
 open T OAI.NumberTheory.Transcendence.Tensor
 
 variable {R : Type} [Fintype R]
@@ -82,25 +83,27 @@ lemma play_surj : Function.Surjective (play (R := R)) := by
   · exact ⟨.inl ⟨n, e⟩, rfl⟩
 
 /-- Occupation packet (`t` per occupation). -/
-@[reducible] def tape (x : Plane) (J t : ℝ) : Feat ℚ where
+@[reducible]
+def tape (x : Plane) (J t : ℝ) : Feat ℚ where
   X := Notes R
   v := View.copy (hub J) row ⊔ View.pi (fun i => View.atom (posn x i) (R → ℕ))
   sep := fun _ _ h => funext fun i => (h (posn x i)).2 i rfl
   s n := load n * t
-  hs := .site (hub J) fun n m h => by
-    rw [← deg_row, ← deg_row, h.1 rfl]
+  hs := .site (hub J) fun n m h => by rw [← deg_row, ← deg_row, h.1 rfl]
   val _ := 1
 
 /-- Tape as packet on duplex words. -/
-@[reducible] def reels (x : Plane) (J t : ℝ) : Feat ℚ :=
+@[reducible]
+def reels (x : Plane) (J t : ℝ) : Feat ℚ :=
   (tape (R := R) x J t).comap (play (R := R)) (play_inj (R := R))
 
 /-- Occupation packet at zero setting, outside degree one. -/
-@[reducible] def rest (J t : ℝ) : Feat ℚ :=
-  (tape (R := R) 0 J t).cut {n | load n ≠ 1}
+@[reducible]
+def rest (J t : ℝ) : Feat ℚ := (tape (R := R) 0 J t).cut {n | load n ≠ 1}
 
 /-- Direct sum of rest and shifted flash at chosen setting. -/
-@[reducible] def duplex (x : Plane) (J t k : ℝ) : Feat ℚ :=
+@[reducible]
+def duplex (x : Plane) (J t k : ℝ) : Feat ℚ :=
   (rest (R := R) J t).mux ((flash (R := R) x J).shift (t + k)) (v.grid J)
 
 variable {x : Plane} {a : Site} {J t u k : ℝ}
@@ -231,8 +234,7 @@ lemma duplex_val (p : Band R) : (v.duplex x J t k).val p = 1 := by
   · exact flash_val ..
 
 /-- Message code score. -/
-def bill (B b : ℝ) (l : Option Bool × Notes R) : ℝ :=
-  l.1.elim 0 (fun _ => -b) + load l.2 * (-B)
+def bill (B b : ℝ) (l : Option Bool × Notes R) : ℝ := l.1.elim 0 (fun _ => -b) + load l.2 * (-B)
 
 lemma account (B b t) (p : Band R) :
     (reels x J (t + B)).s p + bill B b (msg p) =
@@ -254,9 +256,10 @@ omit [Fintype R] in
 lemma Cne : v.C.Nonempty := ⟨_, v.zero⟩
 
 /-- Message GHZ. -/
-@[reducible] def postage (B b) := ghz ℚ v.Cne (bill (R := R) B b)
+@[reducible]
+def postage (B b) := ghz ℚ v.Cne (bill (R := R) B b)
 
-variable [SaleAPI] (P : Price Site (Tariff.cold ℚ))
+variable (P : Price Site (Tariff.cold ℚ))
 
 lemma reels_sale : sale P (reels (R := R) x J t) = sale P (tape (R := R) x J t) :=
   sale_congr P play play_surj (fun _ _ _ => Iff.rfl) (fun _ => rfl) (fun _ => rfl)
@@ -280,7 +283,7 @@ lemma tape_le (hx : v.Covers x) (B b) :
   · exact fun _ _ h => let ⟨_, e, f⟩ := h 0 v.zero; (v.duplex_msg e).trans f
   · rw [← v.account, bill_neg, neg_add_cancel_right]; exact le_rfl
 
-variable [Nonempty R] [Price.ScoreRules]
+variable [Nonempty R]
 
 lemma duplex_mass (hx : v.Covers x) (pos : 0 < v.w J) :
     mass (v.w J) (sale P (v.duplex x J t k)) =

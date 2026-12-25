@@ -18,10 +18,11 @@ class AngleAPI : Prop where
   isSpec {ι : Type v} {ν : ι → ℝ} (A : Arith.{u} ν) (i) : IsSpec (A.spec i)
   ht_bot {ι : Type v} {ν : ι → ℝ} (A : Arith.{u} ν) : A.ht ⊥ = 0
   ht_top {ι : Type v} {ν : ι → ℝ} (A : Arith.{u} ν) : A.ht ⊤ = 0
-  angle {ι : Type v} {ν : ι → ℝ} (A : Arith.{u} ν)
-      (x y : A.L) (s : Finset ι) (t : ι → ℝ) (ht₀ : ∀ i ∈ s, 0 ≤ t i) :
-    A.ht (x ⊓ y) + A.ht (x ⊔ y) + (↑(∑ i ∈ s, ν i * defect (A.spec i) x y (t i) : ℝ) : WithTop ℝ) ≤
-      A.ht x + A.ht y
+  angle
+    {ι : Type v} {ν : ι → ℝ}
+    (A : Arith.{u} ν) (x y : A.L) (s : Finset ι) (t : ι → ℝ) (ht₀ : ∀ i ∈ s, 0 ≤ t i)
+    : A.ht (x ⊓ y) + A.ht (x ⊔ y) + (↑(∑ i ∈ s, ν i * defect (A.spec i) x y (t i) : ℝ) : WithTop ℝ)
+      ≤ A.ht x + A.ht y
 
 namespace IsSpec
 
@@ -39,15 +40,13 @@ theorem mono_time (x : L) : Monotone (S x) := by
   · exact (h.inf_anchor x hp hst).ge.trans inf_le_left
   · exact (h.nonpos x hn).le.trans (h.nonneg x t)
 
-theorem defect_gap (x y : L) (ht : 0 ≤ t) :
-    defect S x y t = t * gap x y - gap (S x t) (S y t) := by
+theorem defect_gap (x y : L) (ht : 0 ≤ t) : defect S x y t = t * gap x y - gap (S x t) (S y t) := by
   rw [defect, gap, gap, h.len x ht]
   ring
 
-theorem defect_inf (x y : L) (ht : 0 ≤ t) :
-    defect S x y t = gap (S x t ⊓ S y t) (S (x ⊓ y) t) := by
-  rw [defect, gap, ← h.len _ ht, inf_eq_right.mpr
-    (le_inf (h.mono inf_le_left _) (h.mono inf_le_right _))]
+theorem defect_inf (x y : L) (ht : 0 ≤ t) : defect S x y t = gap (S x t ⊓ S y t) (S (x ⊓ y) t) := by
+  rw [defect, gap, ← h.len _ ht,
+    inf_eq_right.mpr (le_inf (h.mono inf_le_left _) (h.mono inf_le_right _))]
 
 theorem defect_nonneg (x y : L) (ht : 0 ≤ t) : 0 ≤ defect S x y t := by
   rw [h.defect_inf _ _ ht]
@@ -82,15 +81,14 @@ theorem ht_inf_le (x y : A.L) : A.ht (x ⊓ y) ≤ A.ht x + A.ht y :=
 theorem ht_sup_le (x y : A.L) : A.ht (x ⊔ y) ≤ A.ht x + A.ht y :=
   (le_add_of_nonneg_left (A.ht_nonneg _)).trans (A.ht_submod x y)
 
-theorem defect_le (x y : A.L) (s : Finset ι) (t : ι → ℝ) (ht : ∀ i ∈ s, 0 ≤ t i) :
-    (↑(∑ i ∈ s, ν i * defect (A.spec i) x y (t i) : ℝ) : WithTop ℝ) ≤ A.ht x + A.ht y :=
+theorem defect_le (x y : A.L) (s : Finset ι) (t : ι → ℝ) (ht : ∀ i ∈ s, 0 ≤ t i)
+    : (↑(∑ i ∈ s, ν i * defect (A.spec i) x y (t i) : ℝ) : WithTop ℝ) ≤ A.ht x + A.ht y :=
   (le_add_of_nonneg_left (add_nonneg (A.ht_nonneg _) (A.ht_nonneg _))).trans (A.angle x y s t ht)
 
 variable {x y : A.L} {a b t : ℝ}
 
-theorem gap_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b)
-    (i : ι) (hi : 0 < ν i) (ht : 0 ≤ t) :
-    t * gap x y ≤ gap (A.spec i x t) (A.spec i y t) + (a + b) / ν i := by
+theorem gap_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b) (i : ι) (hi : 0 < ν i) (ht : 0 ≤ t)
+    : t * gap x y ≤ gap (A.spec i x t) (A.spec i y t) + (a + b) / ν i := by
   rw [add_comm, ← sub_le_iff_le_add, ← (A.isSpec i).defect_gap _ _ ht, le_div_iff₀' hi]
   have := (A.defect_le x y {i} (fun _ => t) (fun _ _ => ht)).trans (add_le_add hx hy)
   rwa [Finset.sum_singleton, ← WithTop.coe_add, WithTop.coe_le_coe] at this

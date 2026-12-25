@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TraSun
@@ -73,7 +74,6 @@ lemma slide_size (a : Tra D) (s : ℝ) :
   simpa only [dist_origin, longitude_origin, sub_zero] using slide_distance a 0 s
 
 lemma longitudeTheory (D : Tits X) : LongitudeTheory D where
-  longitude_lim := Lim.longitude_limit
   longitude_proj x := by
     apply tendsto_nhds_unique (lim_proj D x).longitude_limit
     refine tendsto_const_nhds.congr' ?_
@@ -108,19 +108,6 @@ lemma rebase [Cat X] {D : Tits X} (B : Tits X) (E : Tits (Tra D))
 variable [Cone X] {D : Tits X}
 
 attribute [local instance] longitudeTheory
-
-lemma slide_cone (a : Tra D) (s : ℝ) :
-    slide a s = cadd a (slide 0 s) := by
-  let z : Tra D := slide 0 s
-  have h (b : Tra D) : pair (slide a s) b = pair a b + pair z b := by
-    simp only [z, pair_slide, pair_zero_left, zero_add]
-  have e : size (slide a s) ^ 2 = size (cadd a z) ^ 2 := by
-    simp only [z, slide_size, size_sq_cadd, pair_comm a, pair_slide, pair_zero_left,
-      size_zero, longitude_origin]
-    ring
-  have k := pair_cadd a z (slide a s)
-  rw [← h, pair_self, pair_comm] at k
-  exact eq_of_pair k (e.ge.trans k)
 
 lemma tendsto_pair_proj {d : X} {p : ℝ → X} {a : Tra (rad d)}
     (hp : Lim p a) (x : X) :

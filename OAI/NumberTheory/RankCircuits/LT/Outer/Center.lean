@@ -86,14 +86,16 @@ private lemma split_density : ∃ d : ℝ, 0 < d ∧
   have e : r (fr p) = 1 ↔ o.ρ (fr p) = 1 := Subtype.ext_iff
   simp only [e]
 
-
-/-- A trivial central character forces a second moment larger than one.
+/--
+A trivial central character forces a second moment larger than one.
 The primes outside the index-two subgroup already contribute one, and
-the completely split primes make a positive additional contribution. -/
-theorem center {t : Primes → ℂ} {S : Set Primes}
-    (cof : S ∈ cofinite) (band : Band t S)
-    (ev : ∀ᶠ q in cofinite, o.Reply (fr q) 1 (t q)) : False := by
-  obtain ⟨d,hd,id⟩ := o.split_density
+the completely split primes make a positive additional contribution.
+-/
+theorem center
+    {t : Primes → ℂ} {S : Set Primes}
+    (cof : S ∈ cofinite) (band : Band t S) (ev : ∀ᶠ q in cofinite, o.Reply (fr q) 1 (t q))
+    : False := by
+  obtain ⟨d, hd, id⟩ := o.split_density
   have h := outside.add id
   simp_rw [← add_mul] at h
   refine forbidden (t := t) (by linarith) h cof band ?_

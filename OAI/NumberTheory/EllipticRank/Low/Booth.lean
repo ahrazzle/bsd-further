@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Minted
-public import OAI.NumberTheory.EllipticRank.Low.Spins
+public import OAI.NumberTheory.EllipticRank.Low.Turn
 public import OAI.NumberTheory.EllipticRank.QBar.Flat
 public import OAI.NumberTheory.RankCircuits.HX.BarProduct
 public import OAI.NumberTheory.RankCircuits.HX.BarExact
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open Obj Cable
 

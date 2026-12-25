@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Register
 public import Mathlib.Algebra.MvPolynomial.CommRing
@@ -5,7 +6,6 @@ public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -43,8 +43,7 @@ lemma range_expo {a : (I × σ) →₀ ℕ} (h : grade a = D) :
 variable [CommSemiring K]
 
 /-- Register monomial. -/
-def mon (m : Reg I D) : MvPolynomial (I × σ) K :=
-  monomial m.expo 1
+def mon (m : Reg I D) : MvPolynomial (I × σ) K := monomial m.expo 1
 
 lemma coeff_mon (m n : Reg I D) :
     (m.mon (K := K)).coeff n.expo = if n = m then 1 else 0 := by
@@ -82,8 +81,10 @@ lemma exp_induction {P : (σ →₀ ℕ) → Prop} (a)
       rw [Finsupp.single_add, ← add_assoc]
       exact step _ _ h
 
-/-- Two integral involutions, each preserving slots. `pos` records whether we
-want the second ("expanding") one. -/
+/--
+Two integral involutions, each preserving slots. `pos` records whether we
+want the second ("expanding") one.
+-/
 structure Tilt (I : Type) where
   o : I
   pos : Bool
@@ -96,9 +97,11 @@ local notation "R" => MvPolynomial (I × σ) K
 
 def rule (i : I) (s : σ) : R :=
   if t.pos then
-    if i = t.o then ∑ j, X (j,s) else -X (i,s)
+    if i = t.o then ∑ j, X (j,s) else - X (i, s)
+  else if i = t.o then
+    X (t.o, s)
   else
-    if i = t.o then X (t.o,s) else X (t.o,s) + -X (i,s)
+    X (t.o, s) + - X (i, s)
 
 /-- Polynomial substitution. -/
 def act : R →ₐ[K] R := MvPolynomial.aeval fun a => t.rule a.1 a.2

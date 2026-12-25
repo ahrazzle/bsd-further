@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Semitone
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 variable {I A B : NSA.Obj.{0}} {g : Scale}
@@ -82,12 +81,12 @@ theorem Resonates.expands (r : z.Resonates g P X) :
     exact r.plays (r.ready.collapse_clear c).toValid⟩
 
 /-- Gram law including virtual queries (nonnegative portfolios). -/
-theorem Resonates.compare [z.PitchEngine] (r : z.Resonates g P X)
+theorem Resonates.compare (r : z.Resonates g P X)
     [topS.Small A] [topS.Small B] [HFinite A] [HFinite B]
     (ca : P.Combo g a c) (cd : P.Combo g d e)
     (same : ∀ b i j, P.gram a c b i j =ₐ[g.v] P.gram d e b i j) :
     z.yieldSum P X a c =ₐ[g.v] z.yieldSum P X d e := by
-  have law : z.ConcertLaw g P.expanded X := r.expands.law
+  have law : z.ConcertLaw g P.expanded X := r.expands.concert
   refine (law.gallery r.ready ca).trans (AlmostEq.trans ?_ (law.gallery r.ready cd).symm)
   apply law (r.ready.gallery_bright ca) (r.ready.gallery_bright cd)
   intro b i j

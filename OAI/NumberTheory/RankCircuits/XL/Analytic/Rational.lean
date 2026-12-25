@@ -200,8 +200,7 @@ lemma ratAct_fixed {x : X} (hx : x ∈ full N) {g : QG} (hg : g ∈ GammaQ N) :
   · intro _ h; rw [map_inv₀, h]
 
 /-- Has q-expansion s at width N. -/
-def Reads (N : ℕ) [NeZero N] (x : X) (s : ℂ⸨X⸩) : Prop :=
-  qxp x = widen N s
+def Reads (N : ℕ) [NeZero N] (x : X) (s : ℂ⸨X⸩) : Prop := qxp x = widen N s
 
 namespace Reads
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Track
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Thrust
@@ -32,8 +33,7 @@ namespace Gear
 variable (g : F.Gear)
 
 /-- Translator on tracks. -/
-def go (x : F.Track a) : F.Track a :=
-  ⟨_,x.tune.pass _,pass_live g.motor x.tune x.live g.live⟩
+def go (x : F.Track a) : F.Track a := ⟨_, x.tune.pass _, pass_live g.motor x.tune x.live g.live⟩
 
 lemma listen (x : F.Track a) : (g.go x).Listen (t.s^8*a.vol) x := by
   have i := (pass_unit _ x.tune F.τ).trans ((May.le Test.snd_le).add ((g.live.at_depth 0).up Test.fst_le))

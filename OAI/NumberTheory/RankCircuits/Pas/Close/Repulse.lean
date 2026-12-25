@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Close.Charge
@@ -8,9 +9,7 @@ public import OAI.NumberTheory.RankCircuits.Glissando.Relative
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 namespace Assembly.Cab
-variable [PlaceAPI]
 open Shore
 variable {z : Archive} {s : Slot} {p : HPrime} {q r : HParam}
 variable {m e : ℕˢ} {t : ℤˢ}
@@ -31,7 +30,6 @@ private def issue (F : Cab z) (hs : s.Good gS) (hq : NS q) (hr : NS r)
   cost := b
 
 
-variable [SQ.Passage]
 variable (hn : s.ell ≺ 1) (hm : Range m)
 variable {S : HFinset hPrimes}
 include hs hn hm

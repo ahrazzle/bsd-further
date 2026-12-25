@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Basic
@@ -126,16 +127,10 @@ lemma mass_sum [Fintype X] [Finite Y] (f : X → Y → v.L) :
   exact soft_mono (v.tariff t).c_nonneg fun y => by
     simpa only [Tariff.mass_eq] using v.scalar_sum t (fun x => f x y)
 
-lemma fee_le_iff [Finite X] [Finite Y] (A : Matrix Y X v.L) (b) :
-    (v.tariff t).feeOp A ≤ b ↔ ∀ x, (v.tariff t).mass (fun y => A y x) ≤ b := by
-  classical
+lemma mass_mv [Finite X] [Finite Y] (A : Matrix Y X v.L) (T) :
+    (v.tariff t).mass (mv A T) ≤ (v.tariff t).mass T + (v.tariff t).columnFee A := by
   let := Fintype.ofFinite X
-  rw [Tariff.feeOp_le]
-  constructor
-  · intro h x
-    have e : mv A (Pi.single x 1) = fun y => A y x := funext fun _ => by simp
-    simpa [e, Tariff.mass_single] using h (Pi.single x 1)
-  intro h T
+  have h := ((v.tariff t).feeOp_le A _).mp le_rfl
   have e : mv A T = ∑ x, T x • (fun y => A y x) := by
     ext; simp [mv_apply, mul_comm]
   rw [e, (v.tariff t).mass_eq T, ← soft_add_const]
@@ -144,36 +139,38 @@ lemma fee_le_iff [Finite X] [Finite Y] (A : Matrix Y X v.L) (b) :
   exact add_le_add le_rfl (h x)
 
 lemma exists_fee [Finite X] [Finite Y] (A : Matrix Y X v.L) :
-    ∃ a, (v.tariff t).feeOp A = (v.tariff t).scalar a := by
+    ∃ a, (v.tariff t).columnFee A = (v.tariff t).scalar a := by
   rcases isEmpty_or_nonempty X with hem|hne
-  · exact ⟨0, by rw [Tariff.scalar_zero]; exact bot_unique ((v.fee_le_iff ..).mpr isEmptyElim)⟩
+  · refine ⟨0, ?_⟩
+    rw [Tariff.scalar_zero]
+    exact bot_unique (((v.tariff t).feeOp_le ..).mpr isEmptyElim)
   let := Fintype.ofFinite X
   obtain ⟨x,-,h⟩ := Finset.exists_max_image Finset.univ
     (fun x => (v.tariff t).mass fun y => A y x) Finset.univ_nonempty
   obtain ⟨a,ha⟩ := v.rep_av fun y => A y x
-  exact ⟨a,(le_antisymm ((v.fee_le_iff ..).mpr (fun z => h z (Finset.mem_univ _)))
-    ((v.fee_le_iff ..).mp le_rfl x)).trans (v.mass_rep t ha)⟩
+  exact ⟨a, (le_antisymm (((v.tariff t).feeOp_le ..).mpr (fun z => h z (Finset.mem_univ _)))
+    (((v.tariff t).feeOp_le ..).mp le_rfl x)).trans (v.mass_rep t ha)⟩
 
 lemma local_fee [Finite X] [Finite Y] (p : QPrice S v.av v.na (v.k / (t : ℝ)))
     {L : Layout S X} {M : Layout S Y} {A : Matrix Y X v.L} (h : IsLocal L M A) (T) :
-    p.val M (mv A T) ≤ p.val L T + (v.tariff t).feeOp A := by
+    p.val M (mv A T) ≤ p.val L T + (v.tariff t).columnFee A := by
   let := Fintype.ofFinite X
   let := Fintype.ofFinite Y
   obtain ⟨a,ha⟩ := v.exists_fee t A
   rw [ha, scalar, add_comm]
   have hs : (L.prod M).Local (M.prod L) Prod.swap := fun _ _ _ g => ⟨g.2, g.1⟩
   refine p.bounded_kernel (f := fun i => A i.2 i.1) a (Layout.Pure.pull h hs)
-    (fun x => (v.column_iff t ..).mpr ((v.fee_le_iff ..).mp ha.le x)) ?_
+    (fun x => (v.column_iff t ..).mpr (((v.tariff t).feeOp_le ..).mp ha.le x)) ?_
   intro y; simp [mv_apply, mul_comm]
 
 lemma kernel [Fintype X] [Fintype Y] {L : Layout S X} {M : Layout S Y}
     {T : X → v.L} {U : Y → v.L} {f : X × Y → v.L}
     (hf : (L.prod M).Pure f) (hi : ∀ x, ColumnBound v.av v.na 1 (fun y => f (x,y)))
     (h : ∀ y, U y = ∑ x, T x * f (x,y)) :
-    ∃ A, IsLocal L M A ∧ (v.tariff t).feeOp A ≤ 0 ∧ mv A T = U := by
+    ∃ A, IsLocal L M A ∧ (v.tariff t).columnFee A ≤ 0 ∧ mv A T = U := by
   have hs : (M.prod L).Local (L.prod M) Prod.swap := fun _ _ _ g => ⟨g.2, g.1⟩
   refine ⟨Matrix.of fun y x => f (x,y), hf.pull hs,
-    (v.fee_le_iff ..).mpr fun x => ?_, ?_⟩
+    ((v.tariff t).feeOp_le ..).mpr fun x => ?_, ?_⟩
   · rw [← Tariff.scalar_one (v.tariff t), ← v.column_iff, map_one]
     exact hi x
   · ext; simp [mv_apply, h, mul_comm]

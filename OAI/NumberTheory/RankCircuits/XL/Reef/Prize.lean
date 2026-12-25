@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Token
 
@@ -15,8 +16,7 @@ variable {E : WeierstrassCurve ℚ} [E.IsElliptic] {W : GRep p}
 variable {L : Type} [Field L] [CharZero L] [IsAlgClosed L]
 variable [Geometry] (i : QB →+* L) (r : Realization E W)
 
-abbrev Harbor (E : WeierstrassCurve ℚ) (L : Type) [Field L] [CharZero L] :=
-  Pt (spread E L)
+abbrev Harbor (E : WeierstrassCurve ℚ) (L : Type) [Field L] [CharZero L] := Pt (spread E L)
 
 def lines : Mesh p (Harbor E L) :=
   r.toMesh.push (Geometry.fibrous _) (Geometry.fibrous _) (Pt.act i) (Pt.act_injective i)
@@ -32,7 +32,7 @@ lemma lines_fixed (σ : L →+* L) (hσ : ∀ x, σ (i x) = i x) (k w) :
   simpa using lines_map i r 1 σ hσ k w
 
 variable {P : Harbor E L}
-abbrev Fleet (p : Nat.Primes) (k : ℕ) (P : Harbor E L) := Pull (p.val^k) P
+abbrev Fleet (p : Nat.Primes) (k : ℕ) (P : Harbor E L) := Pull (p.val ^ k) P
 
 lemma fleet_nonempty (p : Nat.Primes) (k : ℕ) (P : Harbor E L) :
     Nonempty (Fleet p k P) := by
@@ -55,8 +55,8 @@ lemma shift_ex (k : ℕ) (σ : L →+* L) (h : Pt.act σ P = P) :
 /-- An eigen-radical attached to the p^k-division torsor of P. -/
 structure Prize (P : Harbor E L) (k : ℕ) (v : Lane p) (U : L) : Prop where
   ne : U ≠ 0
-  rule (σ : L →+* L) (hσ : ∀ x, σ (i x) = i x) (hp : Pt.act σ P = P)
-    (w) (hw : Shift i r P k σ w) : σ U = i (token k v w) * U
+  rule (σ : L →+* L) (hσ : ∀ x, σ (i x) = i x) (hp : Pt.act σ P = P) (w) (hw : Shift i r P k σ w)
+    : σ U = i (token k v w) * U
 
 variable {i r} {σ : L →+* L} {v v' w : Lane p} {U V : L}
 

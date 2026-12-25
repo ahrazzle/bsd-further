@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Sampling
 public import OAI.NumberTheory.EllipticRank.Oscillator.Layer
@@ -7,9 +8,7 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Pier
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Butterfly
 open Square Station.Scope NSA Growth HX HX.Obj HX.Swatch Dice
-set_option synthInstance.maxSize 4096
 
-open scoped Classical
 variable {z : Station} {p : z.Scope} {n : ℕˢ}
 
 abbrev Inkpot (p : z.Scope) (A : NSA.Obj.{0}) :=
@@ -45,11 +44,6 @@ theorem pave_flat (U) (h : p.Tight U) :
 
 section
 variable [Nonempty A] [Testable A]
-
-theorem pave_dim (F : Inkpot p A) : (r.pave P F).dim = F.val.vol := by
-  rw [pave,Rig.Impression.dim (P.win _)]
-  simp only [vol,castOff]
-  exact ravg_sample r.send r.send_inj r.dense (f:=fun x => (F.val.val x).dim) (by legal)
 
 theorem pave_leak (F H : Inkpot p A) :
     (r.pave P F).leak (r.pave P H) = F.val.loss H.val := by

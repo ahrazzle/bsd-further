@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.LEX.Deploy
 public import OAI.NumberTheory.EllipticRank.LEX.Skim
@@ -33,7 +34,7 @@ lemma H_pair_eq {s : Finset E.Root}
     Test.add_stamp, add_add_add_comm]
   exact (h.read l 1).enlarge_p (j.read m 1) d
 
-variable {p : Station E.C G} (w : E.Seat p)
+variable {p : XStation E.C G} (w : E.Seat p)
 
 lemma H_self : (start {w.root}).H (tap w.sym) w.sym = E.rate p :=
   ((w.good 0).read .refl 1).p_congr

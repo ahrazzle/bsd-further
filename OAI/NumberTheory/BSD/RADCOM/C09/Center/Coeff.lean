@@ -12,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.Block
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-open Filter
 open scoped Quaternion Topology Classical
 
 variable {ι κ : Type} {a : ℕ}
@@ -93,12 +92,15 @@ lemma wdiag_vaug (a : ℕ) (k : ι → ℝ) (t : ℝ) :
 
 namespace Edges
 
-/-- Matrix of a packet addition and effective widths. Off-diagonal mixed
-degree `q` on orientation `i → j` is placed in entry `(j,i)`. -/
+/--
+Matrix of a packet addition and effective widths. Off-diagonal mixed
+degree `q` on orientation `i → j` is placed in entry `(j,i)`.
+-/
 def coeff (A : Edges ι Packet) (a : ℕ) (k : ι → ℝ) : HMat ι where
   mat := .ofMatrix (Matrix.of fun i j => wdiag a k i j + (A j i).q)
   adj_mat := by
-    apply QMat.ext; intro i j
+    apply QMat.ext
+    intro i j
     simp [HMat.star_apply, ← Packet.q_star, flip]
 
 lemma coeff_apply (A : Edges ι Packet) (a : ℕ) (k : ι → ℝ) (i j : ι) :

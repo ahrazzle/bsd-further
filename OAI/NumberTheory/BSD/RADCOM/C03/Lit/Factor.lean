@@ -13,44 +13,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Mold.Mat
 open Filter Budget
 
 variable {p : Nat.Primes} {S : Zone (some p)} {h : ℝ}
-variable {ι κ : Type*} {s : Finset ι} {t : Finset κ}
+variable {ι : Type*} {s : Finset ι}
 
-/-- Solve simultaneously a finite family of local matrix constraints.
-The error terms must commute with descent (e.g. affine) and respect Low. -/
-lemma solve_many {X Y : ι → Mold} {Z T : κ → Mold} {c : ι → ℝ} {d : κ → ℝ} {F : NF}
-    {err : ∀ j, (∀ i, (X i).Mat (Y i)) → (Z j).Mat (T j)}
-    (hs : S.Over F) (hh : 0 ≤ h)
-    (shape : ∀ i ∈ s, (X i).Good F ∧ (Y i).Good F ∧ (X i).grade = (Y i).grade)
-    (target : ∀ j ∈ t, (Z j).Good F ∧ (T j).Good F ∧ (Z j).grade = (T j).grade)
-    (aff : ∀ j ∈ t, ∀ (P : Press F) A, P.down (err j A) ≈ₘ err j (fun i => P.down (A i)))
-    (bound : ∀ v ∈ S, ∀ A B, (∀ i ∈ s, Low v (c i - h) (entries (B i - A i))) →
-      ∀ j ∈ t, Low v (d j) (entries (err j A - err j B)))
-    (exists_sol : ∀ v ∈ S, ∃ A, (∀ i ∈ s, Low v (c i) (entries (A i))) ∧
-      ∀ j ∈ t, Low v (d j) (entries (err j A))) :
-    ∃ A, (∀ i ∈ s, (A i).Local S (c i)) ∧
-      ∀ v ∈ S, ∀ j ∈ t, Low v (d j) (entries (err j A)) := by
-  refine glue_forall (P := fun v A => ∀ j ∈ t, Low v (d j) (entries (err j A))) hs hh
-    (fun i hi => (shape i hi).1.mono le_top) (fun i hi => (shape i hi).2.1.mono le_top)
-    (fun i hi => (shape i hi).2.2) ?_ ?_
-  · intro v hv
-    obtain ⟨A,low,ok⟩ := exists_sol v hv
-    have low' : ∀ᶠ P in Press.system F v,
-        ∀ i ∈ s, (P.down (A i)).Local (v.restr F).zone (c i) := by
-      rw [eventually_all_finset]
-      intro i hi
-      obtain ⟨hx,hy,e⟩ := shape i hi
-      exact Press.down_local hx hy e (low i hi)
-    have ok' : ∀ᶠ P in Press.system F v,
-        ∀ j ∈ t, (P.down (err j A)).Local (v.restr F).zone (d j) := by
-      rw [eventually_all_finset]
-      intro j hj
-      obtain ⟨hz,ht,e⟩ := target j hj
-      exact Press.down_local hz ht e (ok j hj)
-    obtain ⟨P,l,o⟩ := (low'.and ok').exists
-    exact ⟨_,l,fun w hw j hj => ((o j hj).congr (aff j hj P A)).low w hw⟩
-  · intro v hv A B ok dist j hj
-    simpa using ent_sub (ok j hj) (bound v hv A B dist j hj)
-
+/-- Glue local matrix solutions when the error commutes with descent. -/
 lemma solve {X Y : ι → Mold} {Z T : Mold} {c : ι → ℝ} {d : ℝ} {F : NF}
     {err : (∀ i, (X i).Mat (Y i)) → Z.Mat T}
     (hs : S.Over F) (hh : 0 ≤ h)
@@ -63,8 +28,21 @@ lemma solve {X Y : ι → Mold} {Z T : Mold} {c : ι → ℝ} {d : ℝ} {F : NF}
       Low v d (entries (err A))) :
     ∃ A, (∀ i ∈ s, (A i).Local S (c i)) ∧
       ∀ v ∈ S, Low v d (entries (err A)) := by
-  simpa using solve_many (t := {()}) (err := fun _ => err) (d := fun _ => d) (c := c)
-    hs hh shape (fun _ _ => target) (fun _ _ => aff) (by simpa) (by simpa)
+  refine glue_forall (P := fun v A => Low v d (entries (err A))) hs hh
+    (fun i hi => (shape i hi).1.mono le_top) (fun i hi => (shape i hi).2.1.mono le_top)
+    (fun i hi => (shape i hi).2.2) ?_ ?_
+  · intro v hv
+    obtain ⟨A,low,ok⟩ := exists_sol v hv
+    have low' : ∀ᶠ P in Press.system F v,
+        ∀ i ∈ s, (P.down (A i)).Local (v.restr F).zone (c i) := by
+      rw [eventually_all_finset]
+      intro i hi
+      obtain ⟨hx,hy,e⟩ := shape i hi
+      exact Press.down_local hx hy e (low i hi)
+    obtain ⟨P,l,o⟩ := (low'.and (Press.down_local target.1 target.2.1 target.2.2 ok)).exists
+    exact ⟨_,l,fun w hw => (o.congr (aff P A)).low w hw⟩
+  · intro v hv A B ok dist
+    simpa using ent_sub ok (bound v hv A B dist)
 
 variable {X Y : Mold} {Z : ι → Mold} {B : X.Mat Y} {c : ℝ}
 

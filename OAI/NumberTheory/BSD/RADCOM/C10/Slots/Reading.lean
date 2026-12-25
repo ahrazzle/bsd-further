@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
@@ -21,19 +22,16 @@ structure OK (A : L) : Prop where
   reg (x) : (R.h x).Reg A
 
 /-- Vertical degree form on regular cuts. -/
-def q (A : L) : HMat D :=
-  Classical.epsilon fun Q => ∀ x, Q.quad x = (R.h x).deg A
+def q (A : L) : HMat D := Classical.epsilon fun Q => ∀ x, Q.quad x = (R.h x).deg A
 
 def vertical : Deg L (HMat D) where
   Reg := R.OK
   deg := R.q
 
 /-- Positive-test scalarization (`Y` will be nonnegative). -/
-def v (Y : HMat D) : Deg L ℝ :=
-  R.vertical.map (fun Q => ⟪Q, Y⟫)
+def v (Y : HMat D) : Deg L ℝ := R.vertical.map (fun Q => ⟪Q, Y⟫)
 
-def Quadratic : Prop :=
-  ∀ ⦃A⦄, R.OK A → ∀ x, (R.q A).quad x = (R.h x).deg A
+def Quadratic : Prop := ∀ ⦃A⦄, R.OK A → ∀ x, (R.q A).quad x = (R.h x).deg A
 
 variable [Lattice L] [OrderBot L] [TopologicalSpace L]
 
@@ -46,11 +44,6 @@ structure Input (host : L) : Prop where
   visible_closed : IsClosed {A | R.Visible A}
   full (x) : (R.h x).FullOn host
   deg_nonpos {x A} : (R.h x).Reg A → (R.h x).deg A ≤ 0
-  deg_host (x) : (R.h x).deg host = 0
-  reg_smul {A} {c : ℝ} : R.Visible A → 0 < c →
-    ∀ x, ((R.h (c • x)).Reg A ↔ (R.h x).Reg A)
-  deg_smul {x A} {c : ℝ} : R.Visible A → (R.h x).Reg A → 0 < c →
-    (R.h (c • x)).deg A = c ^ 2 * (R.h x).deg A
 
 structure Law (host : L) : Prop extends R.Input host where
   quadratic : R.Quadratic

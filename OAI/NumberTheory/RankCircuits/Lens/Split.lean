@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Radial
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {g h G : Scale} {kx : Sig G} {C : HX G kx}
 
@@ -37,18 +37,9 @@ theorem weaken (s : P.Split g U) (e : h ≤ g) : P.Split h U :=
 theorem congr (s : P.Split g U) (e : U ≡ₐ[g] V) : P.Split g V := by
   exact mk fun x _ hz => e.1 (s.dot x (e.2 hz))
 
-theorem bot : P.Split g ⊥ := by
-  intro x
-  rw [Hom.image_bot]
-
 theorem top : P.Split g ⊤ := by
   intro x
   exact .of_le le_top
-
-theorem inf (s : P.Split g U) (t : P.Split g V) : P.Split g (U ⊓ V) := by
-  refine mk ?_; intro x z
-  rw [Obj.Sub.mem_inf, Obj.Sub.mem_inf]
-  exact fun h => ⟨s.dot x h.1,t.dot x h.2⟩
 
 theorem sup (s : P.Split g U) (t : P.Split g V) : P.Split g (U ⊔ V) := by
   refine mk ?_; intro x z
@@ -63,22 +54,6 @@ theorem image (s : P.Split g U) {f : X ⟶ₕ Y}
   rw [Hom.mem_image,Hom.mem_image]
   rintro ⟨u,hu,rfl⟩
   exact ⟨_,s.dot x hu,by simpa using Hom.congr (comm x).symm u⟩
-
-theorem preimage (s : P.Split g U) {f : Y ⟶ₕ X}
-    (comm : ∀ x, (P x).comp f = f.comp (Q x)) :
-    Q.Split g (f.preimage U) := by
-  refine mk ?_; intro x z
-  rw [Hom.mem_preimage,Hom.mem_preimage,← Hom.comp_apply,← comm,Hom.comp_apply]
-  exact s.dot x
-
-theorem prod (s : P.Split g U) {T : Y.Sub} (t : Q.Split g T) :
-    (P.prod Q).Split g (U.prod T) := by
-  refine mk ?_; intro x z
-  simp [RadialView.prod]
-  exact fun hu hv => ⟨s.dot x hu,t.dot x hv⟩
-
-theorem cut (s : P.Split g U) (on : P.On a b) (x : ℝˢ) : P.Split g ((P x).image U) :=
-  s.image fun _ => on.comm _ _
 
 theorem slice_le (s : P.Split g U) (l r : ℝˢ) : (P.slice l r).image U ⊆ₐ[g] U := by
   intro z hz; obtain ⟨u,hu,rfl⟩ := Hom.mem_image.mp hz

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Coordinates
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Const
@@ -26,20 +27,20 @@ abbrev yWidth (a : Fin d → ℚ) := diagWidth y a
 abbrev zWidth (w : Fin d → ℚ) := diagWidth (marks p).Z w
 
 /-- Marker-only tail. -/
-abbrev tail (ta tw : ℚ) :=
-  mixedDom (marks p).markers ∅ ((marks p).tail ta tw)
+abbrev tail (ta tw : ℚ) := mixedDom (marks p).markers ∅ ((marks p).tail ta tw)
 
 /-- The pairing of the markers, at given offset. -/
-abbrev offset {Λ : Type*} [Add Λ] (τ : ℕ → Λ) :=
-  Pairing.offset (Y d) (mate p) τ
+abbrev offset {Λ : Type*} [Add Λ] (τ : ℕ → Λ) := Pairing.offset (Y d) (mate p) τ
 
-/-- Cone parameters for use throughout a tail.
-We keep a quarter-cap bound, when some steps would only need full cap. -/
+/--
+Cone parameters for use throughout a tail.
+We keep a quarter-cap bound, when some steps would only need full cap.
+-/
 structure Safe (B : Box) (ta tw : ℚ) (e L : ℝ) : Prop where
   ta_pos : 0 < ta
   tw_pos : 0 < tw
   slope : B.nuHi ≤ L
   pos : 0 < e
-  small : 4*e < cap ta tw B.lo
+  small : 4 * e < cap ta tw B.lo
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Cube

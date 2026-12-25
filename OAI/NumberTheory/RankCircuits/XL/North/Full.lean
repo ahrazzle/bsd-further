@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
 public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
@@ -15,10 +16,12 @@ variable (p : Nat.Primes)
 variable {L : Type*} [Field L] (u : AbsoluteValue L ℝ)
 
 /-- Geometric-series completeness. -/
-@[expose] def Total (K : Subfield L) : Prop :=
-  ∀ b : ℝ, 0 < b → b < 1 → ∀ s : ℕ → L,
-  (∀ n, s n ∈ K ∧ u (s (n+1) - s n) ≤ b ^ n) →
-    ∃ x ∈ K, ∀ n : ℕ, u (x - s n) ≤ b ^ n
+@[expose]
+def Total (K : Subfield L) : Prop :=
+  ∀ b : ℝ,
+    0 < b → b < 1
+      → ∀ s : ℕ → L,
+        (∀ n, s n ∈ K ∧ u (s (n + 1) - s n) ≤ b ^ n) → ∃ x ∈ K, ∀ n : ℕ, u (x - s n) ≤ b ^ n
 
 section
 variable {A : Type*} [NormedField A] [IsUltrametricDist A]
@@ -61,10 +64,10 @@ lemma total_iff (K : Subfield A) :
 
 end
 
-theorem total_transfer {K : Subfield L} (hu : IsNonarchimedean u)
-    (ht : Total u K) (hn : ∃ x ∈ K, 1 < u x) :
-    (∀ [Algebra.IsAlgebraic K L] (g : Gal(L/K)) (x : L), u (g x) = u x) ∧
-    (∀ (F : IntermediateField K L) [FiniteDimensional K F], Total u F.toSubfield) := by
+theorem total_transfer
+    {K : Subfield L} (hu : IsNonarchimedean u) (ht : Total u K) (hn : ∃ x ∈ K, 1 < u x)
+    : (∀ [Algebra.IsAlgebraic K L] (g : Gal(L/K)) (x : L), u (g x) = u x)
+      ∧ (∀ (F : IntermediateField K L) [FiniteDimensional K F], Total u F.toSubfield) := by
   let := u.toNormedField
   have : IsUltrametricDist L := by
     constructor
@@ -72,11 +75,12 @@ theorem total_transfer {K : Subfield L} (hu : IsNonarchimedean u)
     rw [dist_eq_norm, dist_eq_norm, dist_eq_norm, ← sub_add_sub_cancel x y z]
     exact hu _ _
   have : CompleteSpace K := (total_iff K).mp ht
-  obtain ⟨x,hx,h⟩ := hn
-  let : NontriviallyNormedField K := ⟨⟨⟨x,hx⟩,h⟩⟩
-  let : NormedAlgebra K L :=
-    { (inferInstance : Algebra K L) with
-      norm_smul_le := fun _ _ => (norm_mul _ _).le }
+  obtain ⟨x, hx, h⟩ := hn
+  let : NontriviallyNormedField K := ⟨⟨⟨x, hx⟩, h⟩⟩
+  let : NormedAlgebra K L := {
+    (inferInstance : Algebra K L) with
+    norm_smul_le := fun _ _ => (norm_mul _ _).le
+  }
   constructor
   · intro _ g y
     change ‖g y‖ = ‖y‖

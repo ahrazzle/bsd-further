@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Transport
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Primary
@@ -17,7 +18,6 @@ variable {p q : Primes}
 variable {M : Type} [AddCommGroup M] [DistribMulAction GA M] [DistribMulAction GQ M]
 variable {N : Type} [AddCommGroup N] [DistribMulAction GA N] [DistribMulAction GQ N]
 variable {x y : M}
-
 
 lemma Shallow.hec [SMulCommClass GA GQ M]
     (hx : Shallow q x) {l} (ne : q ≠ l) :
@@ -74,7 +74,6 @@ variable {F : Type*} [FunLike F M N] [AddMonoidHomClass F M N]
 variable (j : F)
 variable (aj : ∀ (g : GA) (x : M), j (g • x) = g • j x)
 variable (gj : ∀ (s : GQ) (x : M), j (s • x) = s • j x)
-
 
 include aj gj in
 lemma Case.submodule

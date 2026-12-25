@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Defect
@@ -6,14 +7,11 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Defect
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 
-open scoped Classical
-
 namespace Dance
 
 /-! Two counting devices for finite-group defects. -/
 
-variable {G A B C : Type*} [Group G] [Finite G]
-  [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
+variable {G A B C : Type*} [Group G] [Finite G] [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
 variable {r : Dance G A} {s : Dance G B} {t : Dance G C} {i : A →+ B} {p : B →+ C}
 
 lemma Short.clasp (ses : Short r s t i p)
@@ -79,10 +77,11 @@ lemma sandwich {d : ℕ} {F : Type*} [AddCommGroup F]
 
 def Sync.up (h : r.Sync s i) (Q : Subgroup G) : r.Plus Q →+ s.Plus Q :=
   QuotientAddGroup.lift _
-    ((s.plus Q).comp ((i.comp (r.fixed Q).subtype).codRestrict (s.fixed Q)
-      (fun x ↦ h.map_fixed x.prop))) (by
-        rintro x ⟨y,e⟩
-        exact (s.plus_zero ..).mpr ⟨_,(h.map_sweep Q y).symm.trans (congrArg i e)⟩)
+    ((s.plus Q).comp
+      ((i.comp (r.fixed Q).subtype).codRestrict (s.fixed Q) (fun x ↦ h.map_fixed x.prop)))
+    (by
+      rintro x ⟨y, e⟩
+      exact (s.plus_zero ..).mpr ⟨_, (h.map_sweep Q y).symm.trans (congrArg i e)⟩)
 
 lemma Sync.up_plus (h : r.Sync s i) (Q : Subgroup G) (x) :
     h.up Q (r.plus Q x) = s.plus Q ⟨i x.val,h.map_fixed x.prop⟩ := rfl

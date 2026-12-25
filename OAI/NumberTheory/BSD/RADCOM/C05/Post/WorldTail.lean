@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Tail
@@ -37,15 +38,14 @@ theorem dom_coord_le : (W.k.coord s).dom rw ≤ W.dom s where
   allows := (W.all_coord_le rw).allows
   node h := (W.all_coord_le rw).node h.face
 
-theorem coord_at (hs : W.Has s) {F : Face} {A}
-    (hf : (W.k.coord s).IsFace F) (ha : (W.k.coord s).Valid rw A) :
-    W.At s F A :=
+theorem coord_at
+    (hs : W.Has s) {F : Face} {A} (hf : (W.k.coord s).IsFace F) (ha : (W.k.coord s).Valid rw A)
+    : W.At s F A :=
   ⟨hs, (W.all_coord_le rw).node hf, (W.all_coord_le rw).valid ha⟩
 
 variable [C.Tensor] [C.Linear KB] [C.Length] [W.Good]
 
-theorem isGrid (hs : W.Has s) :
-    (W.grid s).IsGrid (W.k.coord s) rw 1 where
+theorem isGrid (hs : W.Has s) : (W.grid s).IsGrid (W.k.coord s) rw 1 where
   toRegular := (W.regular hs).restrict (W.dom_coord_le rw)
   cuts := (W.cuts hs).restrict (W.dom_coord_le rw)
   rk hf ha := (W.rk (W.coord_at rw hs hf.face ha)).trans (one_mul _).symm
@@ -68,7 +68,7 @@ theorem tail (hs : W.Has s) : W.toPadGrid.Tail W.k rw s where
       rw [zero_add]
       intro hf hg hh hA hB hD
       exact W.action.assoc (W.coord_at rw (hs.subset ha) hf.face hA)
-        (W.coord_at rw (hs.subset hb) hg.face hB)
-        (W.coord_at rw (hs.subset hc) hh.face hD) hab hac hbc
+        (W.coord_at rw (hs.subset hb) hg.face hB) (W.coord_at rw (hs.subset hc) hh.face hD) hab hac
+        hbc
 
 end OAI.NumberTheory.BSD.RADCOM.C05.World

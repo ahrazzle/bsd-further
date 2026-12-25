@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Cash.Field
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
@@ -100,10 +101,6 @@ theorem CodeRel.kernel (h : CodeRel R) : OnKernel R := by
   have := h.testable
   exact (OnKernel.test (f:=fun i => c i) (by is_internal)).mp m
 
-theorem Code.pet {β : Type*} {T : Space} [Law β T] {f : I → β}
-    (h : Code f) (l : Legal f) : Petit f :=
-  ⟨l,(CodeRel.kernel h).mp (fun _ _ => heq_of_eq)⟩
-
 theorem code_pi [topS.Small J] {f : I → J → α}
     (h : Code (fun i : I ×ᵢ J => f (ifst i) (isnd i))) : Code f := by
   obtain ⟨K,h,c,m⟩ := h
@@ -114,7 +111,6 @@ theorem code_pi [topS.Small J] {f : I → J → α}
     unfold e at t; standardize with t; exact congrFun t x
   simpa using m _ _ this
 
-open Classical in
 theorem encodeTest (p : I → Prop)
     (h : IsPredicate p := by unfold IsPredicate; standardize; exact ⟨_, fun _ => Iff.rfl⟩) :
     Code p := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
@@ -84,6 +85,5 @@ lemma le_of_triple {A B C T : L}
   have hv := len_val (A ⊔ B) C
   rw [transverse] at hv
   linarith [len_mono (sup_le (sup_le hA hB) hC)]
-
 
 end OAI.NumberTheory.BSD.RADCOM.ST.Coset

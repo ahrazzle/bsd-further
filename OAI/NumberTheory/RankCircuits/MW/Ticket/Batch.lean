@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Ticket.Diamond
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 namespace Book
@@ -61,8 +60,11 @@ theorem Batch.step
     s.d D - s.d (f.stop D U) ≤ₐ[B.r]
       a.d (f.pass D U) - a.d U -
       Scale.sum (fun i => a.pen (b i) (V i) (f.pass D U) - a.pen (b i) (V i) U) := by
-  trop only [summed[Scale.sum] (fun i => charge_inc (f.le_pass D U) (test i)),
-    batch pay (s.send D f ⊔ a.cut U), h.defect D U]
+  have charges : Scale.sum (fun i => a.pen (b i) (V i) (f.pass D U) - a.pen (b i) (V i) U) ≤ₐ[B.r]
+      Scale.sum (fun i => (a.cut (f.pass D U)).m (s.send D f ⊔ a.cut U ⊔ (b i).cut ⊤)) := by
+    focus_sum
+    exact fun i => charge_inc (f.le_pass D U) (test i)
+  trop only [charges, batch pay (s.send D f ⊔ a.cut U), h.defect D U]
 
 
 theorem Batch.discounts
@@ -74,8 +76,11 @@ theorem Batch.discounts
     (lb : Legal b := by legal) (lp : Legal p := by legal) :
     Scale.sum (fun i => p i * B.leak U V - a.pen (b i) V U) ≤ₐ[B.r]
       a.d (U ⊓ V) + a.d (U ⊔ V) - (a.d U + a.d V) := by
-  trop only [summed[Scale.sum] (fun i => (drop i).defect v u),
-    batch (sa.sup u v) (a.cut U ⊔ a.cut V), a.join_defect U V]
+  have defects : Scale.sum (fun i => p i * B.leak U V - a.pen (b i) V U) =ₐ[B.r]
+      Scale.sum (fun i => (a.cut (U ⊔ V)).m (a.cut U ⊔ a.cut V ⊔ (b i).cut ⊤)) := by
+    focus_sum
+    exact fun i => (drop i).defect v u
+  trop only [defects, batch (sa.sup u v) (a.cut U ⊔ a.cut V), a.join_defect U V]
 
 end Label
 end Book

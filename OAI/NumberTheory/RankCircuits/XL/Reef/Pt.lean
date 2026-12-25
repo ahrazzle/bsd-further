@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 
@@ -35,22 +36,17 @@ def y : Pt E → F
 variable {u v : F} {P Q : Pt E}
 
 /-- Constructor on a general Weierstrass curve. -/
-def ofNS (h : E.toAffine.Nonsingular u v) : Pt E :=
-  Point.some u v h
+def ofNS (h : E.toAffine.Nonsingular u v) : Pt E := Point.some u v h
 
 @[simp] lemma x_ofNS (h : E.toAffine.Nonsingular u v) : (ofNS h).x = u := rfl
 @[simp] lemma y_ofNS (h : E.toAffine.Nonsingular u v) : (ofNS h).y = v := rfl
 @[simp] lemma ofNS_ne (h : E.toAffine.Nonsingular u v) : ofNS h ≠ 0 := Point.some_ne_zero h
 
 lemma ns (hp : P ≠ 0) : E.toAffine.Nonsingular P.x P.y := by
-  rcases P with _ | ⟨_,_,h⟩
-  · exact (hp rfl).elim
-  · exact h
+  rcases P with _ | ⟨_,_,h⟩ <;> first | exact (hp rfl).elim | exact h
 
 lemma ofNS_ns (hp : P ≠ 0) : ofNS (ns hp) = P := by
-  cases P
-  · exact (hp rfl).elim
-  · rfl
+  cases P <;> first | exact (hp rfl).elim | rfl
 
 lemma eqn (hp : P ≠ 0) :
     P.y^2 + E.a₁*P.x*P.y + E.a₃*P.y = P.x^3 + E.a₂*P.x^2 + E.a₄*P.x + E.a₆ :=
@@ -59,11 +55,11 @@ lemma eqn (hp : P ≠ 0) :
 section
 variable (E) [E.IsElliptic]
 
-def mk (u v : F)
-    (h : v^2 + E.a₁*u*v + E.a₃*v = u^3 + E.a₂*u^2 + E.a₄*u + E.a₆) : Pt E :=
+def mk (u v : F) (h : v ^ 2 + E.a₁ * u * v + E.a₃ * v = u ^ 3 + E.a₂ * u ^ 2 + E.a₄ * u + E.a₆)
+    : Pt E :=
   ofNS (equation_iff_nonsingular.mp ((equation_iff ..).mpr h))
 
-variable (u v) (h : v^2 + E.a₁*u*v + E.a₃*v = u^3 + E.a₂*u^2 + E.a₄*u + E.a₆)
+variable (u v) (h : v ^ 2 + E.a₁ * u * v + E.a₃ * v = u ^ 3 + E.a₂ * u ^ 2 + E.a₄ * u + E.a₆)
 @[simp] lemma mk_ne : mk E u v h ≠ 0 := ofNS_ne _
 @[simp] lemma x_mk : (mk E u v h).x = u := rfl
 @[simp] lemma y_mk : (mk E u v h).y = v := rfl
@@ -76,9 +72,8 @@ lemma eq_of_xy (hp : P ≠ 0) (hq : Q ≠ 0) (hx : P.x = Q.x) (hy : P.y = Q.y) :
   exact ⟨hx, hy⟩
 
 lemma ext (hz : P = 0 ↔ Q = 0) (hx : P.x = Q.x) (hy : P.y = Q.y) : P = Q := by
-  by_cases hp : P = 0
-  · exact hp.trans (hz.mp hp).symm
-  exact eq_of_xy hp (hz.not.mp hp) hx hy
+  rcases eq_or_ne P 0 with hp | hp
+  exacts [hp.trans (hz.mp hp).symm, eq_of_xy hp (hz.not.mp hp) hx hy]
 
 lemma x_eq_iff (hp : P ≠ 0) (hq : Q ≠ 0) : P.x = Q.x ↔ P = Q ∨ P = -Q := by
   rw [← ofNS_ns hp, ← ofNS_ns hq]
@@ -95,8 +90,8 @@ lemma add_eq_zero_iff (hp : P ≠ 0) (hq : Q ≠ 0) :
   exact ⟨fun h => ⟨congrArg x h, congrArg y h⟩,
     fun h => eq_of_xy hp (neg_ne_zero.mpr hq) h.1 h.2⟩
 
-def dx (P : Pt E) : F := 3*P.x^2 + 2*E.a₂*P.x + E.a₄ - E.a₁*P.y
-def dy (P : Pt E) : F := 2*P.y + E.a₁*P.x + E.a₃
+def dx (P : Pt E) : F := 3 * P.x ^ 2 + 2 * E.a₂ * P.x + E.a₄ - E.a₁ * P.y
+def dy (P : Pt E) : F := 2 * P.y + E.a₁ * P.x + E.a₃
 
 lemma gradient (hp : P ≠ 0) : P.dx ≠ 0 ∨ P.dy ≠ 0 := by
   rcases ((nonsingular_iff' ..).mp (ns hp)).2 with h | h
@@ -115,8 +110,9 @@ structure Chord (P Q : Pt E) (m : F) : Prop where
   left : P ≠ 0
   right : Q ≠ 0
   through : m * (P.x - Q.x) = P.y - Q.y
-  cross : m * (P.y + Q.y + E.a₁*P.x + E.a₃) =
-    P.x^2 + P.x*Q.x + Q.x^2 + E.a₂*(P.x + Q.x) + E.a₄ - E.a₁*Q.y
+  cross
+    : m * (P.y + Q.y + E.a₁ * P.x + E.a₃)
+      = P.x ^ 2 + P.x * Q.x + Q.x ^ 2 + E.a₂ * (P.x + Q.x) + E.a₄ - E.a₁ * Q.y
 
 namespace Chord
 variable {m n : F}

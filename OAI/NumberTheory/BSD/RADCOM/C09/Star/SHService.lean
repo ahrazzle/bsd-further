@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
@@ -20,9 +21,10 @@ universe u
 
 namespace Setup
 variable {W : Coh} [W.Core]
-variable {ι : Type u} [Fintype ι] {B : W.C.Ob} {p : Pens ι W.G.Cut}
-  {T : ι → W.C.Ob} {J : ι → W.G.Cut} {q h R K : ℝ}
-  {Y X : W.G.Cut} {i : ι} {f : Finset ι}
+variable
+  {ι : Type u} [Fintype ι]
+  {B : W.C.Ob} {p : Pens ι W.G.Cut} {T : ι → W.C.Ob} {J : ι → W.G.Cut} {q h R K : ℝ} {Y X : W.G.Cut}
+  {i : ι} {f : Finset ι}
 
 /-- Interim stage's ambient object. -/
 def room (_s : Setup B p T J q h R K) (f) := B * Finset.ten f T
@@ -37,12 +39,10 @@ def wall (_s : Setup B p T J q h R K) (f : Finset ι) (i) :=
 variable (s : Setup B p T J q h R K)
 
 /-- Interim hard domain. -/
-def stage (f : Finset ι) (Y) :=
-  meets (Y * topCut (f.ten T)) fun i : f => s.wall f i
+def stage (f : Finset ι) (Y) := meets (Y * topCut (f.ten T)) fun i : f => s.wall f i
 
 /-- Interim penalties; hard slots `f`, soft slots off `g`. -/
-def pens (f g : Finset ι) : Pens ι W.G.Cut :=
-  ⟨fun i => if i ∈ g then 0 else q * p.w i, s.target f⟩
+def pens (f g : Finset ι) : Pens ι W.G.Cut := ⟨fun i => if i ∈ g then 0 else q * p.w i, s.target f⟩
 
 include s
 -- Internal lemmas: keep uniform category/finite hypotheses
@@ -157,12 +157,10 @@ lemma step [TensorPressureTheory] (f g i) :
   cell := s.cell i
 
 /-- Interim objective. -/
-def obj (f : Finset ι) (t : ℝ) (X) :=
-  (W.D (s.room f)).pObj (s.pens f f) (q*t) (s.stage f X)
+def obj (f : Finset ι) (t : ℝ) (X) := (W.D (s.room f)).pObj (s.pens f f) (q * t) (s.stage f X)
 
 /-- Interim pressure. -/
-def press (f : Finset ι) (Y) (t : ℝ) :=
-  pp (s.room f) (s.stage f Y) (s.pens f f) (q*t)
+def press (f : Finset ι) (Y) (t : ℝ) := pp (s.room f) (s.stage f Y) (s.pens f f) (q * t)
 
 lemma obj_empty (t X) : s.obj ∅ t X = (W.D B).pObj (p.scale q) (q*t) X := by
   rw [obj, s.room_empty, s.stage_empty, s.pens_empty]

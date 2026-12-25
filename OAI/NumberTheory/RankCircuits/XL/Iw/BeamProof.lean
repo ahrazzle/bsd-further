@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Bin
@@ -18,8 +19,7 @@ local notation "O" => ℤ_[p]
 local notation "G" => (ball p 2)
 variable {n m d e : ℕ}
 
-variable {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {x : H}
-  {W : Kq p →* End ℤ_[p] H}
+variable {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {x : H} {W : Kq p →* End ℤ_[p] H}
 
 lemma Cool.ray (hx : Cool (kPieces W) d x) (i) (n : ℕ) :
     W (gen p i ^ n) x = ∑ k ∈ Finset.range d,
@@ -76,9 +76,18 @@ lemma see_all (hp : 3 ≤ p.val) (hs : ∃ n, FixedBall W n x)
   simp only [e]
   exact see_genpow ℓ w wp hx
 
-theorem beam : Beam where
-  lift hp hs hc hx ℓ := by
-    obtain ⟨P,deg,e⟩ := (see_all hp hs hc hx ℓ).lift
-    exact ⟨P, deg.trans (by omega), fun u hu => e ⟨u,hu⟩⟩
+/-- Polynomial approximation of matrix coefficients. -/
+theorem beam
+    : ∀ {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {W : Kq p →* End ℤ_[p] H} {x : H}
+        {d : ℕ},
+      3 ≤ p.val → (∃ n, FixedBall W n x) → (∀ u, W (GL2.scalar u) x = x) → Cool (kPieces W) d x
+        → ∀ ℓ : H →ₗ[ℤ_[p]] Divs p, ∃ P : MvPolynomial (Fin 4) ℚ_[p],
+          P.totalDegree ≤ 10 * d
+            ∧ ∀ g ∈ ball p 2,
+              Divs.reduce p (MvPolynomial.eval (fun i => ((entries g i : ℤ_[p]) : ℚ_[p])) P)
+                = ℓ (W g x) := by
+  intro p H _ _ W x d hp hs hc hx ℓ
+  obtain ⟨P, deg, e⟩ := (see_all hp hs hc hx ℓ).lift
+  exact ⟨P, deg.trans (by omega), fun u hu => e ⟨u, hu⟩⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Iw

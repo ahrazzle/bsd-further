@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Room
@@ -24,7 +25,7 @@ structure Pallet (A : t.Item) (Z : Sec t) (r : Shard) (w trim : ℝ) where
   desk : Desk t.P Ω
   x : Ω → r.label → t.Lane → ℤ
   costume (i) : Costume t.frame Z A.sku w trim desk (fun u => x u i)
-  hue (i) (j) : Hue t.frame (Kit.st desk) Z (fun u => (x u i j : t.R))
+  hue (i) (j) : Hue t.frame (XKit.st desk) Z (fun u => (x u i j : t.R))
   inj : Function.Injective (fun u i j => (x u i j : t.R))
 
 def slack (t : Theater) := (t.N : ℝ)⁻¹ / 4

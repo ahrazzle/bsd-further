@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Tread
 
@@ -66,9 +67,8 @@ lemma split (p o) (v : OreV b) (i) :
     · rw [Y, ite_eq_right (front_rear o).symm, puff]
       standardize; rw [one_smul, add_sub_cancel]
   rw [e, α, β]
-  generalize X p o i = x; generalize Y o i = y
-  generalize pin o v = a; generalize puff p o v = c
-  standardize; simp
+  standardize
+  simp only [star_add, star_zsmul]
 
 structure Pairing (P : ℝˢ) (p o : Dir) : Prop where
   orth : o 0 ^ 2 + o 1 ^ 2 = 1
@@ -207,7 +207,7 @@ lemma bulk_α (t : Tinsel ξ) (n : Grazes p o ξ v) :
   have z : hnorm x =ₐ[chink] 1 := by
     trop +zetaDelta [h.near_pin t n, Foggy.diff x ξ]
   change hnorm x ^ 2 =ₐ[chink] 1
-  trop +ring [(hnorm x - 1)*(hnorm x + 1)]
+  trop [(hnorm x - 1)*(hnorm x + 1)]
 
 lemma bulk_β (t : Tinsel ξ) (n : Grazes p o ξ v) :
     (bulk (β p o v) : ℝˢ) / walk p o ^ 2 ≺ₐ[chink] 1 := by

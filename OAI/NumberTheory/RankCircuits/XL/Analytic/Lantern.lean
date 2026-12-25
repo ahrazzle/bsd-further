@@ -8,14 +8,14 @@ public import Mathlib.NumberTheory.ModularForms.QExpansion
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Analytic
 
-
 open UpperHalfPlane ModularForm CongruenceSubgroup MatrixGroups
 
 /-- Summand defining `torch`. -/
 def torchTerm (N : ℕ) (r s : ZMod N) (i j n : ℕ) (a : ℤ × ℤ) : ℂ :=
   if 0 < n ∧ a.1 * a.2 = n ∧ (a.1 : ZMod N) = r ∧ (a.2 : ZMod N) = s then
     (Int.sign a.1 : ℂ) * (a.1 : ℂ) ^ i * (a.2 : ℂ) ^ j
-  else 0
+  else
+    0
 
 /-- Two-index signed Lambert series. -/
 def torch (N : ℕ) (r s : ZMod N) (i j : ℕ) : PowerSeries ℂ :=
@@ -23,14 +23,14 @@ def torch (N : ℕ) (r s : ZMod N) (i j : ℕ) : PowerSeries ℂ :=
 
 /-- Analytic interface (proof obligation). -/
 class Lantern : Prop where
-  form (N : ℕ) [NeZero N] (r s : ZMod N) (hr : r ≠ 0) (hs : s ≠ 0) (i : ℕ) :
-    ∃ f : ModularForm (Gamma1 (N^2)) ((i : ℤ)+1), qExpansion 1 f = torch N r s i 0
-  seed (N : ℕ) [NeZero N] :
-    ∃ H : ZMod N → ModularForm (Gamma1 N) 1,
-      (∀ (a : ZMod N) (γ : SL(2, ℤ)), γ ∈ Gamma0 N →
-        ((H a : ℍ → ℂ) ∣[(1 : ℤ)] γ) = (H ((γ.1 0 0 : ZMod N) * a) : ℍ → ℂ)) ∧
-      ∀ (a : ZMod N) (n : ℕ), ∃ z : ℤ,
-        2 * ((qExpansion 1 (H a)).coeff n - if n = 0 then (a.val : ℂ) else 0) = (N : ℂ) * z
+  form (N : ℕ) [NeZero N] (r s : ZMod N) (hr : r ≠ 0) (hs : s ≠ 0) (i : ℕ)
+    : ∃ f : ModularForm (Gamma1 (N ^ 2)) ((i : ℤ) + 1), qExpansion 1 f = torch N r s i 0
+  seed (N : ℕ) [NeZero N]
+    : ∃ H : ZMod N → ModularForm (Gamma1 N) 1,
+      (∀ (a : ZMod N) (γ : SL(2, ℤ)),
+          γ ∈ Gamma0 N → ((H a : ℍ → ℂ) ∣[(1 : ℤ)] γ) = (H ((γ.1 0 0 : ZMod N) * a) : ℍ → ℂ))
+        ∧ ∀ (a : ZMod N) (n : ℕ), ∃ z : ℤ,
+          2 * ((qExpansion 1 (H a)).coeff n - if n = 0 then (a.val : ℂ) else 0) = (N : ℂ) * z
 
 variable (N : ℕ) (r s : ZMod N) (i j n : ℕ)
 

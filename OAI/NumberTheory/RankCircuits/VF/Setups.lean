@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Wild
 public import OAI.NumberTheory.RankCircuits.Archive.Lane
 public import OAI.NumberTheory.RankCircuits.SQ.Setup
 public import OAI.NumberTheory.RankCircuits.Rectangle.Diff
@@ -12,12 +13,10 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 
 open NSA Growth ScaleSeq Square Igneous
 
-set_option synthInstance.maxSize 4096
-
-private theorem diffJob [PlaceAPI] {E : EC.Env} (j : EC.Job E)
+private theorem diffJob {E : EC.Env} (j : EC.Job E)
     (p : Nat.Primes) (ne : p ≠ E.ell) :
     diffLog j.K p ≤ Real.log p.val - Real.log ‖(E.C : Cp p)‖ := by
-  apply (PlaceAPI.diffLog_le j.K p).trans
+  apply (PadTrace.diff_bound (K := j.K) (p := p)).trans
   have eu : ‖(E.ℓ : Cp p)‖ = 1 :=
     cp_norm_nat_unit.mpr fun h =>
       ne (Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.prop E.ell.prop).mp h))
@@ -33,7 +32,7 @@ private theorem diffJob [PlaceAPI] {E : EC.Env} (j : EC.Job E)
   rw [cp_norm_nat]
   simpa using Padic.norm_int_le_one (p:=p.val) k
 
-theorem diffStaff [PlaceAPI] (z : Archive) (p : HPrime) (ne : p ≠ z.main.q) :
+theorem diffStaff (z : Archive) (p : HPrime) (ne : p ≠ z.main.q) :
     z.k.diff p ≼ 1 := by
   by_cases h : z.k.Ram p
   · let d := fun q : Nat.Primes => Real.log q.val - Real.log ‖(z.E.C : Cp q)‖
@@ -59,7 +58,7 @@ theorem neMainQ (z : Archive) (p : Nat.Primes) (h : p.val < 11) :
 theorem sepStd (p q : Nat.Primes) (h : p.val ≠ q.val) : std p ≠ std q := by
   standardize; exact ne_of_apply_ne Subtype.val h
 
-variable [PlaceAPI] (z : Archive)
+variable (z : Archive)
 
 /-- Common fixture on the main station. -/
 def fixture : SQ.Fixture z.main where
@@ -78,7 +77,6 @@ def fixture : SQ.Fixture z.main where
   ne₀₁ := sepStd _ _ (by decide)
   ne₀₂ := sepStd _ _ (by decide)
   ne₁₂ := sepStd _ _ (by decide)
-  small := numStd _
   ram p h := by
     have hp := z.staff.ram p h
     have b : p.num ≤ std (z.E.C : ℝ) := by
@@ -88,7 +86,7 @@ def fixture : SQ.Fixture z.main where
   diff := diffStaff z
   effective := z.effective
 
-omit [PlaceAPI] in theorem logBound {x : Scale} (h : x.v ≤ Q 100000000) :
+theorem logBound {x : Scale} (h : x.v ≤ Q 100000000) :
     0 ≤ hlog x.v ∧ hlog x.v ≤ hlog (Q 100000000) := by
   have h1 : 1 ≤ x.v := by trop
   standardize with h h1

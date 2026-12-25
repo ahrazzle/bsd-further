@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grading
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Sharp
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TestFacts
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.GridMap
@@ -11,10 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
 
 /-!
-# Quantitative grading and conclusion
-
-Here we prove the price inequalities and finish
-`OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grading`.
+# Quantitative grading
 -/
 
 noncomputable section
@@ -185,7 +182,7 @@ theorem gridPrice (r : GridTest E) (h : r.Valid s) :
   exact ⟨D.M.gridCut_le s r, inclusion.comap_grid_of_mono row.seq.mono _ _,
     projection.map_grid_of_epi row.seq.epi _ _⟩
 
-theorem price [JetLaw] (r : PRTest E) (h : r.Valid s) :
+public theorem price [JetLaw] (r : PRTest E) (h : r.Valid s) :
     D.L.price s r + D.R.price s r ≤ D.M.price s r := by
   cases r with
   | grid r => exact D.gridPrice r h
@@ -194,14 +191,5 @@ theorem price [JetLaw] (r : PRTest E) (h : r.Valid s) :
       (fun c g z => (W.reg_jet E 0 c g z).le) r h
 
 end Setup
-
-/-- Across a short exact sequence of projection packets, qualitative
-axioms pass to outer terms and total prices can only decrease. -/
-public theorem service [WallTheory] [JetLaw] : Grading where
-  grade {W} _ _ _ _ _ {P} _ {E s L M R πL πM πR cL cR i p} _
-      hi hp seq left right sharp := by
-    let D : Setup W P E s :=
-      { L, M, R, πL, πM, πR, i, p, cL, cR, hi, hp, seq, left, right, sharp }
-    exact ⟨D.sharpL, D.sharpR, D.price⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grading

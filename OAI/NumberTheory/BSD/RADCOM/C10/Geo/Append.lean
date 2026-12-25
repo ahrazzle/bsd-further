@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cat
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Extending a geometry by a block
@@ -39,20 +39,20 @@ theorem free_addEmb (P : Pins I) [Finite J] (a : I ↪ J) (R : Pins J)
     (P.addEmb a R).Free := by
   refine ⟨QMat.vcat 0 Y, ?_, ?_⟩
   · change (QMat.vcat 0 Y : QMat (P.J ⊕ R.J) J) * (QMat.select a).adj = 0
-    hmat [ho]
+    hblock; simp only [qmat_simp, ho]
   · change (QMat.vcat 0 Y : QMat (P.J ⊕ R.J) J) *
       (((QMat.select a).adj * P.mat).hcat R.mat) =
         (1 : QMat (P.J ⊕ R.J) (P.J ⊕ R.J)) -
           (QMat.select (Sum.inl : P.J → P.J ⊕ R.J)).adj * QMat.select (Sum.inl : P.J → P.J ⊕ R.J)
-    hmat [ho, hi]
+    hblock; simp only [qmat_simp, ← QMat.mul_assoc, ho, hi]
 
 theorem free_addEmb_inl (P : Pins I) [Finite J] (R : Pins (I ⊕ J))
     (Y : QMat R.J J) (hi : Y * R.mat.bot = 1) :
     (P.addEmb .inl R).Free := by
   refine P.free_addEmb _ R (QMat.hcat 0 Y) ?_ ?_
   · change QMat.hcat 0 Y * (QMat.select (Sum.inl : I → I ⊕ J)).adj = 0
-    hmat
-  · hmat [hi]
+    hblock
+  · hblock; simp only [qmat_simp, hi]
 
 /-- Add a half-unit pin per new row. -/
 abbrev dock (P : Pins I) (J : Type) [Fintype J] : Pins (I ⊕ J) :=
@@ -67,7 +67,7 @@ theorem half_inr_mat (I J : Type) [Finite I] [Fintype J] :
       QMat.vcat 0 ((1/2 : ℝ) • (1 : QMat J J)) := by
   change ((1/2 : ℝ) • (QMat.select (Sum.inr : J → I ⊕ J)).adj) =
     QMat.vcat 0 ((1/2 : ℝ) • (1 : QMat J J))
-  hmat
+  hblock
 
 section
 variable (P : Pins I) (J : Type) [Fintype J]
@@ -75,7 +75,7 @@ variable (P : Pins I) (J : Type) [Fintype J]
 theorem free_dockEmb : (P.dockEmb J).Free := by
   apply free_addEmb_inl P _ ((2 : ℝ) • (1 : QMat J J))
   rw [half_inr_mat]
-  hmat
+  hblock; simp only [qmat_simp]; norm_num
 
 end
 
@@ -104,7 +104,7 @@ theorem Legal.enlarge (hx : P.Legal X) (C : QMat I J) (Y : HMat J) :
   have f : (P.enlarge J).floor = P.floor.block 0 1 := by
     rw [Pins.enlarge, P.floor_map_formula _ hp]
     change 1 + (P.floor - 1).pull (QMat.select Sum.inl) = _
-    hmat
+    hblock; abel
   rw [legal_iff, and_iff_right (P.base_map_pos _ hp), f, HMat.sub_block, sub_zero]
 
 theorem Legal.eventually_enlarge (hx : P.Legal X) (C : QMat I J) (Y : HMat J) :
@@ -166,6 +166,9 @@ structure AddPins (J : Type) where
 abbrev noPins (J : Type) : AddPins G J :=
   ⟨G.P.enlarge J, G.P.mapEmb .inl, _, G.half.map .inl, rfl, G.P.free_mapEmb _⟩
 
+abbrev dockPins (J : Type) [Fintype J] : AddPins G J :=
+  ⟨G.P.dock J, G.P.dockEmb J, _, G.half.dock J, rfl, G.P.free_dockEmb J⟩
+
 variable [Fintype J]
 
 /-- Block append with specified pins. -/
@@ -180,6 +183,10 @@ structure Addon (b : J → C) (p : AddPins G J) where
 
 /-- Append with no new pins. -/
 abbrev Append (b : J → C) := Addon G b (noPins G J)
+
+/-- Append with pins on all new anchors. -/
+abbrev Dock (b : J → C) := Addon G b (dockPins G J)
+
 
 namespace Addon
 
@@ -199,7 +206,7 @@ abbrev geo : Geo Ω a where
   B_color := colored_vcat G.B_color A.B_color
   noise_nonneg ω := by
     rw [show ((G.noise ω).block 0 0 : HMat (G.I ⊕ J)) =
-      (G.noise ω).pull (QMat.select Sum.inl) by hmat]
+      (G.noise ω).pull (QMat.select Sum.inl) by hblock]
     exact HMat.pull_nonneg (G.noise_nonneg ω) _
   noise_cont := by
     rintro (i|i) (j|j)
@@ -215,7 +222,7 @@ theorem geo_cov (Z : HMat D) (ω : Ω) : A.geo.cov Z ω =
     (G.cov Z ω).block (A.cross + G.B * Z.mat * A.B.adj) (A.bot + Z.push A.B) := by
   change (G.X.block A.cross A.bot + Z.push (G.B.vcat A.B)
     + (G.noise ω).block 0 0) = (G.X + Z.push G.B + G.noise ω).block _ _
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]
 
 def extension : Ext G A.geo where
   pe := p.pe
@@ -224,16 +231,16 @@ def extension : Ext G A.geo where
   X_eq := by
     rw [p.anc]
     change (G.X.block A.cross A.bot).select Sum.inl = _
-    hmat
+    hblock
   B_eq := by
     rw [p.anc]
     change QMat.select Sum.inl * (G.B.vcat A.B) = _
-    hmat
+    hblock
   noise_eq ω := by
     rw [p.anc]
     change ((G.noise ω).block 0 0 : HMat (G.I ⊕ J)) =
       (G.noise ω).pull (QMat.select Sum.inl)
-    hmat
+    hblock
 
 end Addon
 
@@ -263,7 +270,8 @@ theorem Append.of_large {b : J → C}
   refine ⟨⟨c, Y + t • 1, B, hc, hy, hB, h⟩, rfl, rfl, rfl, ?_⟩
   change (G.P.enlarge J).Legal (G.X.block c (Y + t • 1) + Z.push (G.B.vcat B))
   rw [show _ + _ = (G.X + Z.push G.B).block (c + G.B * Z.mat * B.adj)
-    (Y + Z.push B + t • 1) by hmat]
+    (Y + Z.push B + t • 1) by
+      hblock; simp only [qmat_simp, QMat.mul_assoc]; repeat (first | apply And.intro | trivial | abel)]
   exact ht
 
 end Geo

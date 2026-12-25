@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Amplify
 
@@ -25,8 +26,7 @@ variable {P : Slots → Type 1} [∀ I, Lattice (P I)] [∀ I, BoundedOrder (P I
 
 namespace Port
 
-def Apart (p : Port I K) (q : Port J K) : Prop :=
-  ∀ i j, p.idx i ≠ q.idx j
+def Apart (p : Port I K) (q : Port J K) : Prop := ∀ i j, p.idx i ≠ q.idx j
 
 lemma Apart.symm {p : Port I K} {q : Port J K} (h : p.Apart q) : q.Apart p :=
   fun _ _ => Ne.symm (h _ _)
@@ -76,8 +76,7 @@ namespace Apart
 variable (h : p.Apart q) (f : Route I J)
 
 def shear (h : p.Apart q) (f : Route I J) : K.GLQ :=
-  LinearEquiv.ofLinearMap
-    (LinearMap.id + (q.inc ℚ).comp (f.comp (p.project ℚ)))
+  LinearEquiv.ofLinearMap (LinearMap.id + (q.inc ℚ).comp (f.comp (p.project ℚ)))
     (LinearMap.id - (q.inc ℚ).comp (f.comp (p.project ℚ)))
     (LinearMap.ext fun x => by simp [h.project_inc])
     (LinearMap.ext fun x => by simp [h.project_inc])
@@ -187,17 +186,16 @@ namespace Model
 /-- Every model gives in particular the Cover relation. -/
 def exactCover (m : Model c) : c.Cover ⊥ ⊤ m.V where
   rel x B := m.read x = B
-  total _ _ _ := ⟨_,rfl⟩
+  total _ _ _ := ⟨_, rfl⟩
   uniq hx hy :=
-    ((m.read_le _ _).mp (hx.trans hy.symm).le).antisymm
-      ((m.read_le _ _).mp (hy.trans hx.symm).le)
+    ((m.read_le _ _).mp (hx.trans hy.symm).le).antisymm ((m.read_le _ _).mp (hy.trans hx.symm).le)
   top := m.read_top
   bot := m.read_bot
-  inf hx hy := by rw [m.read_inf,hx,hy]
-  sup hx hy := by rw [m.read_sup,hx,hy]
-  stack _ _ _ _ h := by rw [m.read_stack,funext h]
-  perm _ _ _ _ _ h := by rw [m.read_perm,h]
-  mix _ _ _ _ h := by rw [m.read_mix,h]
+  inf hx hy := by rw [m.read_inf, hx, hy]
+  sup hx hy := by rw [m.read_sup, hx, hy]
+  stack _ _ _ _ h := by rw [m.read_stack, funext h]
+  perm _ _ _ _ _ h := by rw [m.read_perm, h]
+  mix _ _ _ _ h := by rw [m.read_mix, h]
 
 variable (m : Model c)
 variable {p : Port I K} {q : Port J K} (h : p.Apart q) (f : Route I J)
@@ -235,14 +233,14 @@ lemma of_put (m : Model c) (n : Model d) (p : Port I K) {x y}
 
 theorem routes (m : Model c) (n : Model d) : SyncRoutes c d r m n where
   map {I J} f _ _ h := by
-    obtain ⟨_,p,q,a⟩ := Port.exists_apart I J
+    obtain ⟨_, p, q, a⟩ := Port.exists_apart I J
     apply s.of_put m n q
-    rw [m.put_map a,n.put_map a]
+    rw [m.put_map a, n.put_map a]
     exact s.inf (s.sup (s.mix _ _ (s.put p h)) (s.put p (s.top _))) (s.put q (s.top _))
   comap {I J} f _ _ h := by
-    obtain ⟨_,p,q,a⟩ := Port.exists_apart I J
+    obtain ⟨_, p, q, a⟩ := Port.exists_apart I J
     apply s.of_put m n p
-    rw [m.put_comap a,n.put_comap a]
+    rw [m.put_comap a, n.put_comap a]
     exact s.inf (s.mix _ _ (s.sup (s.put p (s.top _)) (s.put q h))) (s.put p (s.top _))
 
 end Sync

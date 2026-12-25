@@ -39,7 +39,6 @@ lemma injective : Function.Injective (α := Divisor K) val := by
 @[ext] lemma ext {a b : Divisor K} (h : ∀ v, a v = b v) : a = b :=
   injective (funext h)
 
-
 instance : Zero (Divisor K) := ⟨{
   val := fun _ => 0
   cofinite := by simp
@@ -47,26 +46,28 @@ instance : Zero (Divisor K) := ⟨{
   realized := fun _ => ⟨1, by simp⟩
 }⟩
 
-instance : Add (Divisor K) := ⟨fun a b => {
-  val := fun v => a v + b v
-  cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
-  consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
-  realized := by
-    intro v
-    obtain ⟨x,hx⟩ := a.realized v
-    obtain ⟨y,hy⟩ := b.realized v
-    exact ⟨x*y, by rw [map_mul, norm_mul, hx, hy, exp_add]⟩
-}⟩
+instance : Add (Divisor K) :=
+  ⟨fun a b => {
+    val := fun v => a v + b v
+    cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
+    consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
+    realized := by
+      intro v
+      obtain ⟨x, hx⟩ := a.realized v
+      obtain ⟨y, hy⟩ := b.realized v
+      exact ⟨x * y, by rw [map_mul, norm_mul, hx, hy, exp_add]⟩
+  }⟩
 
-instance : Neg (Divisor K) := ⟨fun a => {
-  val := fun v => -a v
-  cofinite := by simpa using a.cofinite
-  consistent := by intro _ _ h; rw [a.consistent h]
-  realized := by
-    intro v
-    obtain ⟨x,hx⟩ := a.realized v
-    exact ⟨x⁻¹, by rw [map_inv₀, norm_inv, hx, exp_neg]⟩
-}⟩
+instance : Neg (Divisor K) :=
+  ⟨fun a => {
+    val := fun v => - a v
+    cofinite := by simpa using a.cofinite
+    consistent := by intro _ _ h; rw [a.consistent h]
+    realized := by
+      intro v
+      obtain ⟨x, hx⟩ := a.realized v
+      exact ⟨x⁻¹, by rw [map_inv₀, norm_inv, hx, exp_neg]⟩
+  }⟩
 
 variable (a b : Divisor K) (v : Place K)
 @[simp] lemma zero_apply : (0 : Divisor K) v = 0 := rfl
@@ -78,16 +79,14 @@ instance : AddCommGroup (Divisor K) where
   zsmul := zsmulRec
   zero_add := by intros; ext; simp
   add_zero := by intros; ext; simp
-  add_assoc := by intros; ext; simp [add_assoc]
-  add_comm := by intros; ext; simp [add_comm]
+  add_assoc := by intros; ext; apply add_assoc
+  add_comm := by intros; ext; apply add_comm
   neg_add_cancel := by intros; ext; simp
 
 def eval (v : Place K) : Divisor K →+ ℝ where
   toFun a := a v
   map_zero' := rfl
   map_add' _ _ := rfl
-
-@[simp] lemma eval_apply : eval v a = a v := rfl
 
 @[simp] lemma sub_apply : (a-b) v = a v - b v := map_sub (eval v) a b
 @[simp] lemma nsmul_apply (n : ℕ) : (n • a) v = n • a v := map_nsmul (eval v) n a
@@ -97,30 +96,27 @@ def eval (v : Place K) : Divisor K →+ ℝ where
 instance : LE (Divisor K) := ⟨fun a b => a.val ≤ b.val⟩
 instance : LT (Divisor K) := ⟨fun a b => a.val < b.val⟩
 
-instance : Max (Divisor K) := ⟨fun a b => {
-  val := fun v => max (a v) (b v)
-  cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
-  consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
-  realized := by
-    intro v
-    rcases max_choice (a (.fin v)) (b (.fin v)) with h|h
-    · rw [h]; exact a.realized v
-    · rw [h]; exact b.realized v
-}⟩
+instance : Max (Divisor K) :=
+  ⟨fun a b => {
+    val := fun v => max (a v) (b v)
+    cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
+    consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
+    realized := by
+      intro v
+      exact max_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)
+  }⟩
 
-instance : Min (Divisor K) := ⟨fun a b => {
-  val := fun v => min (a v) (b v)
-  cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
-  consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
-  realized := by
-    intro v
-    rcases min_choice (a (.fin v)) (b (.fin v)) with h|h
-    · rw [h]; exact a.realized v
-    · rw [h]; exact b.realized v
-}⟩
+instance : Min (Divisor K) :=
+  ⟨fun a b => {
+    val := fun v => min (a v) (b v)
+    cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
+    consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
+    realized := by
+      intro v
+      exact min_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)
+  }⟩
 
-instance : Lattice (Divisor K) :=
-  injective.lattice _ .rfl .rfl (fun _ _ => rfl) (fun _ _ => rfl)
+instance : Lattice (Divisor K) := injective.lattice _ .rfl .rfl (fun _ _ => rfl) (fun _ _ => rfl)
 
 instance : IsOrderedAddMonoid (Divisor K) :=
   Function.Injective.isOrderedAddMonoid val (fun _ _ => rfl) .rfl
@@ -144,7 +140,6 @@ def Cost (a : Divisor K) (x : K) := ∀ v : Place K, v.abs x ≤ exp (a v)
 
 lemma Cost.mono {a b : Divisor K} {x : K} (h : a.Cost x) (hle : a ≤ b) :
     b.Cost x := fun v => (h v).trans (exp_le_exp.mpr (hle v))
-
 
 lemma Cost.mul {a b : Divisor K} {x y : K} (hx : a.Cost x) (hy : b.Cost y) :
     (a+b).Cost (x*y) := by
@@ -175,7 +170,6 @@ lemma deg_def (a : Divisor K) : a.deg = psum a := rfl
 lemma deg_mono : Monotone (deg (K := K)) :=
   fun a b h => psum_mono a.cofinite b.cofinite h
 
-
 /-- Log absolute value. Sends zero to zero. -/
 def prin (x : K) : Divisor K where
   val v := log (v.abs x)
@@ -201,7 +195,6 @@ lemma cost_prin (x : K) : (prin x).Cost x := by
   classical
   exact if hx : x = 0 then by simp [hx] else (cost_iff hx).mpr le_rfl
 
-
 @[simp] lemma deg_prin (x : K) : (prin x).deg = 0 := psum_log x
 
 lemma Cost.deg_nonneg {a : Divisor K} {x : K} (h : a.Cost x) (hx : x ≠ 0) : 0 ≤ a.deg := by
@@ -213,7 +206,7 @@ def arch' (r : ℝ) : Divisor K where
     | .fin _ => 0
   cofinite := (cofinite_place _).mpr (Eventually.of_forall fun _ => rfl)
   consistent := by
-    rintro (σ|v) (τ|w) h
+    rintro (σ | v) (τ | w) h
     · rfl
     · exact (arch_fin_ne _ _ h).elim
     · exact (arch_fin_ne _ _ h.symm).elim
@@ -237,7 +230,6 @@ lemma arch_mono : Monotone (arch (K := K)) := by
   rw [deg_def, psum_finite ∅ (by simp)]
   simp [Arch, Embeddings.card, Module.finrank_pos.ne']
 
-
 lemma cost_arch {r : ℝ} {x : K} :
     (arch r).Cost x ↔ IsIntegral ℤ x ∧ ∀ σ : Arch K, ‖σ x‖ ≤ exp r := by
   constructor
@@ -250,13 +242,11 @@ lemma cost_arch {r : ℝ} {x : K} :
 lemma cost_sum {a : Divisor K} {ι : Type*} (s : Finset ι) (x : ι → K)
     (hx : ∀ i ∈ s, a.Cost (x i)) :
     (a + arch (log s.card)).Cost (∑ i ∈ s, x i) := by
-  rcases Finset.eq_empty_or_nonempty s with rfl|hne
-  · simp
   rintro (σ|v)
-  · rw [add_apply, arch_arch, Place.arch_abs, map_sum, exp_add, exp_log (by exact_mod_cast hne.card_pos)]
-    refine (norm_sum_le ..).trans ?_
-    rw [mul_comm, ← nsmul_eq_mul, ← Finset.sum_const]
-    exact Finset.sum_le_sum fun i hi => hx i hi (.arch σ)
+  · rw [add_apply, arch_arch, Place.arch_abs, map_sum, exp_add, mul_comm]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_exp_log _) (exp_pos _).le)
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    exact norm_sum_le_of_le s fun i hi => hx i hi (.arch σ)
   · rw [add_apply, arch_fin, add_zero, Place.fin_abs, map_sum]
     exact IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (exp_pos _).le fun i hi =>
       (Place.fin_abs v _).ge.trans (hx i hi (.fin v))
@@ -264,7 +254,6 @@ lemma cost_sum {a : Divisor K} {ι : Type*} (s : Finset ι) (x : ι → K)
 lemma Cost.add {a : Divisor K} {x y : K} (hx : a.Cost x) (hy : a.Cost y) :
     (a + arch (log 2)).Cost (x+y) := by
   simpa using cost_sum Finset.univ ![x,y] (by intro i _; fin_cases i <;> assumption)
-
 
 /-- Smallest nonnegative divisor covering x. -/
 def bill (x : K) : Divisor K := prin x ⊔ 0
@@ -299,7 +288,6 @@ lemma bill_mul_le (x y : K) : bill (x*y) ≤ bill x + bill y :=
 lemma bill_apply (x : K) (v : Place K) : bill x v = posLog (v.abs x) := by
   simp [bill, prin_apply, posLog, max_comm]
 
-
 lemma ht_eq (x : K) : ht x = (bill x).deg := by simp only [ht, ← bill_apply, deg_def]
 
 lemma Cost.ht_le {a : Divisor K} {x : K} (h : a.Cost x) (ha : 0 ≤ a) :
@@ -330,7 +318,6 @@ lemma Divisor.log_nat_nonneg (n : ℕ) : 0 ≤ log n := by
   rcases n with _|n
   · simp
   · exact log_nonneg (by exact_mod_cast Nat.succ_pos n)
-
 
 lemma ht_sum_le {ι : Type*} (s : Finset ι) (x : ι → K) :
     ht (∑ i ∈ s, x i) ≤ ∑ i ∈ s, ht (x i) + log s.card := by

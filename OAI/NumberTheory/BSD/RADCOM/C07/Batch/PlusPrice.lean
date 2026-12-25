@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rig
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
@@ -17,7 +17,6 @@ cannot increase quotient cost. This reduces win prices to cone prices.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Pen Cones Eul
@@ -89,7 +88,7 @@ theorem cone_fee (a : Ask)
     mul_zero, mul_zero, zero_add, zero_add, ← sub_mul, W.r_mul, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right x.le (W.r_nonneg _)
 
-theorem price_transfer [FusionLaw]
+theorem price_transfer [Coh.HJetAPI] [LoomTheory]
     (hw : L.w = L.B.mass) (t : Draw) (ht : t ∈ D)
     (M C : ℝ)
     (estimate : t.w.Sized L.B M →
@@ -103,7 +102,7 @@ theorem price_transfer [FusionLaw]
   refine ⟨e,he,fun i s => ?_⟩
   let a : Ask := ⟨t,e,2 * L.B.nuLo⟩
   have f := h.fire_fee hw a ht (h.cone_fee a hc) i s
-  rw [← (FusionLaw.get k).hit h ht i s] at f
+  rw [← h.hit ht i s] at f
   have rk : W.r (k.host L D) = k.engine.mult L D * L.B.mass := by
     rw [host, Engine.host, W.r_mul, L.slot_rank, Engine.mult]
     exact mul_right_comm _ _ _

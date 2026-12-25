@@ -33,7 +33,7 @@ variable (T : Theta)
 
 lemma q_quad_add (x y) :
     T.q (x+y) (x+y) = T.q x x * T.q y y * T.lin x y * T.frame x y := by
-  simp only [frame_def,expand_bichar]; mon_eq
+  simp only [frame_def,expand_bichar]; field_simp
 
 lemma lin_def (x y) :
     T.lin x y = Complex.exp (2 * Real.pi * Complex.I * Z.v x * T.coord y) := rfl
@@ -84,7 +84,7 @@ lemma trace_sigma (x) :
       Complex.exp (2 * Real.pi * Complex.I * Z.v x * (t/T.s)) := by
   funext t
   rw [trace,sigma,q_quad_add,lin_def,map_add,coord_chart_symm,changeAt]
-  simp only [Bichar.zero_left,zpow_one]; mon_eq
+  simp only [Bichar.zero_left,zpow_one]; field_simp
 
 lemma sec_sigma : T.Sec 1 0 T.sigma where
   per _ hl x := by rw [sigma_period _ hl, zpow_one]
@@ -118,7 +118,7 @@ lemma deriv_trace_psi_period {z x} (h : pr (x+z) = 0) :
 
 lemma psi_swap (z x) : T.psi z x = T.psi x z * phase z x ^ 2 := by
   rw [psi, psi, phase_swap x z, add_comm x z]
-  mon_eq
+  field_simp
 
 lemma psi_add (z x y) :
     T.psi z (x+y) * phase y x = T.psi (z+y) x * phase z y := by

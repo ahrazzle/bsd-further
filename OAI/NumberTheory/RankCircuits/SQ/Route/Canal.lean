@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -102,7 +100,7 @@ def right : q.Carriage j c.p c.node where
 theorem sync (a) : (c.left.state a).feed = (c.right.state a).feed :=
   (c.entry a).sync
 
-variable [Soundness] (u : q.Run) (d : I → q.game.D)
+variable (u : q.Run) (d : I → q.game.D)
 variable (A : q.Template i) (B : q.Template j)
 
 def value (r) :=
@@ -112,7 +110,7 @@ def rent :=
   q.α i * q.α j * (2 * (q.r i + q.r j)) *
     (c.depth * u.loss d A + c.depth * u.loss d B)
 
-theorem ship [Tight] (pd : u.Paid) (ne : q.group i ≠ q.group j)
+theorem ship (pd : u.Paid) (ne : q.group i ≠ q.group j)
     {r} (hi : q.r i ≤ r) (hj : q.r j ≤ r) :
     c.value A B r ≤ₐ[k.g.v]
       (q.α i * u.take c.left + q.α j * u.take c.right + c.rent u d A B).val :=

@@ -18,8 +18,7 @@ section
 variable {K m n p : Type*} [Field K]
 
 /-- Span of selected rows. -/
-def rs (A : Matrix m n K) (S : Set m) : Submodule K (n → K) :=
-  Submodule.span K (A.row '' S)
+def rs (A : Matrix m n K) (S : Set m) : Submodule K (n → K) := Submodule.span K (A.row '' S)
 
 lemma rs_mono (A : Matrix m n K) : Monotone (rs A) :=
   fun _ _ h => Submodule.span_mono (image_mono h)
@@ -39,7 +38,6 @@ lemma rs_empty (A : Matrix m n K) : rs A ∅ = ⊥ := by simp [rs]
 
 lemma rs_univ (A : Matrix m n K) :
     rs A univ = Submodule.span K (range A.row) := by simp [rs]
-
 
 lemma rs_map [Fintype n] (A : Matrix m n K) (B : Matrix n p K) (S) :
     (rs A S).map B.vecMulLinear = rs (A * B) S := by
@@ -92,7 +90,6 @@ variable [Fintype n] [DecidableEq n]
 
 variable {B : Matrix n n K}
 
-
 lemma mem_rs_iff (h : IsUnit B) {x : n → K} {U} :
     x ∈ rs B U ↔ ∀ i ∉ U, (x ᵥ* B⁻¹) i = 0 := by
   have hh := (Matrix.isUnit_iff_isUnit_det _).mp h
@@ -127,7 +124,6 @@ lemma rs_inter (h : IsUnit B) (S R) : rs B (S ∩ R) = rs B S ⊓ rs B R := by
   · exact hv _ fun v => hi ⟨u,v⟩
   exact hu _ u
 
-
 lemma finrank_rs (h : IsUnit B) (S) : Module.finrank K (rs B S) = Nat.card S := by
   classical
   have hr := (Matrix.linearIndependent_rows_of_isUnit h).comp (Subtype.val : S → n) Subtype.val_injective
@@ -140,7 +136,6 @@ lemma rs_le_rs (h : IsUnit B) {A : Matrix m n K} {U V} :
   simp only [rs_le, mem_rs_iff h]; rfl
 
 end
-
 
 namespace Slot
 
@@ -197,7 +192,6 @@ lemma row_congr_inactive {I} (hA : ∀ i, IsUnit (A i)) (hB : ∀ i, IsUnit (B i
     rw [he i hi, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (hb i)),
       Matrix.one_apply_ne hne]
   exact le_antisymm (aux hB h) (aux hA fun i hi => (h i hi).symm)
-
 
 lemma row_le_of_triangular (hB : ∀ i, IsUnit (B i)) (hs : ∀ i, 0 < s.span i)
     (hu : ∀ y z, y ∈ U → z ≤ y → z ∈ U)

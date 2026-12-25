@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Clef
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
@@ -14,7 +15,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
   {S : Set Nat.Primes} {t : Flight F E}
 
 variable {a : Tones E} {ω χ : (Ade F)ˣ →* ℂ} {b : Tones F}
@@ -71,32 +73,32 @@ private lemma crowd (B : Bundle t S a) (hd : t.d = 3)
     · exact y (congrArg Line.center e)
     · exact y (congrArg Line.center e)
 
-theorem Bundle.cubic [Lyric] [CFT.Post] [CFT.Global] (B : Bundle t S a)
-    (h : t.Summit S a) (hd : t.d = 3) :
-    ∃ b, t.Down S a 1 b ∧
-      ∀ b', t.Down S a 1 b' → ∀ p ∈ S, ∀ v, b' p v = b p v := by
-  obtain ⟨ω,g,d⟩ := B.descend
+theorem Bundle.cubic
+    [Lyric] [CFT.Post] [CFT.Global] (B : Bundle t S a) (h : t.Summit S a) (hd : t.d = 3)
+    : ∃ b, t.Down S a 1 b ∧ ∀ b', t.Down S a 1 b' → ∀ p ∈ S, ∀ v, b' p v = b p v := by
+  obtain ⟨ω, g, d⟩ := B.descend
   have f := twist h d d.occurs.continuous d.occurs.principal d.norm
-  rw [← pow_succ', show 2+1=t.d from hd.symm, exponent d.norm] at f
-  refine ⟨_,f, ?_⟩
+  rw [← pow_succ', show 2 + 1 = t.d from hd.symm, exponent d.norm] at f
+  refine ⟨_, f, ?_⟩
   intro b db p hp v
-  obtain ⟨χ,c,r,n,-,x,hx⟩ := CFT.Global.normCharacter t
+  obtain ⟨χ, c, r, n, -, x, hx⟩ := CFT.Global.normCharacter t
   have u := twist h f c r n
   rw [one_mul] at u
   have w := twist h u c r n
-  have k : χ^2 * χ = 1 := by rw [← pow_succ, show 2+1=t.d from hd.symm, exponent n]
-  have kk : χ^2 * χ^2 = χ := by
+  have k : χ ^ 2 * χ = 1 := by rw [← pow_succ, show 2 + 1 = t.d from hd.symm, exponent n]
+  have kk : χ ^ 2 * χ ^ 2 = χ := by
     nth_rw 2 [sq]
     rw [← mul_assoc, k, one_mul]
   rw [kk] at w
   have ne : χ ≠ 1 := fun e => hx (DFunLike.congr_fun e x)
-  have sqne : χ^2 ≠ 1 := by
+  have sqne : χ ^ 2 ≠ 1 := by
     intro e
-    rw [e,one_mul] at k
+    rw [e, one_mul] at k
     exact ne k
-  have eq := crowd B hd db f u w sqne ne (by
-    intro e
-    exact sqne (by rw [sq]; exact (congrArg (·*χ) e).trans k))
-  exact congrArg (fun l => Line.tone l ⟨p,hp,v⟩) eq
+  have eq :=
+    crowd B hd db f u w sqne ne (by
+      intro e
+      exact sqne (by rw [sq]; exact (congrArg (· * χ) e).trans k))
+  exact congrArg (fun l => Line.tone l ⟨p, hp, v⟩) eq
 
 end OAI.NumberTheory.RankCircuits.LT.Match

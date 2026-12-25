@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Margin
 
@@ -13,8 +14,8 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 
@@ -125,17 +126,6 @@ lemma sc_congr {W : View E X} {t}
     P.score V s T = P.score W t T :=
   P.sc_match id id (fun _ _ => Iff.rfl) r e (fun _ => rfl)
     (fun x _ => ⟨x, rfl⟩) (fun x _ => ⟨x, rfl⟩)
-
-lemma sc_push (ht : W.Score t) (f : X → Y)
-    (r : ∀ x, T x ≠ 0 → ∀ y, T y ≠ 0 → ∀ a, V.rel a x y ↔ W.rel a (f x) (f y))
-    (e : ∀ x, T x ≠ 0 → s x = t (f x)) :
-    P.score V s T = P.score W t (View.push f T) := by
-  rw [← P.sc_comap ht]
-  exact P.sc_congr r e
-
-lemma sc_expand {s} (hs : V.layout.view.Score s) (T : X → K) :
-    P.score V.layout.view s (V.expand T) = P.score V (s ∘ V.encode) T :=
-  (P.sc_push hs V.encode (by simp) (fun _ _ => rfl)).symm
 
 end Price
 

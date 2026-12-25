@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bracket
 import OAI.NumberTheory.RankCircuits.Place.Uniformizer
@@ -27,18 +28,19 @@ def column : Option KB → Bool → KB
 @[simp] lemma column_some_false (x) : column (some x) false = 1 := rfl
 @[simp] lemma column_some_true (x) : column (some x) true = x := rfl
 
-theorem Coord.form_column (d : Coord) (E : Curve) (i : ℕ) (a : Option KB) :
-    d.form E i a = (denom a : KB) • brkt
-      (fun b => algebraMap _ _ (column a b)) (d.pencil E i) := by
+theorem Coord.form_column (d : Coord) (E : Curve) (i : ℕ) (a : Option KB)
+    : d.form E i a
+      = (denom a : KB) • brkt (fun b => algebraMap _ _ (column a b)) (d.pencil E i) := by
   cases a <;> simp [brkt, Algebra.smul_def, Coord.form_none, Coord.form_some]
 
 variable {p : Nat.Primes}
 
-def UnitDen (v : Abs (some p)) (a : Option KB) : Prop :=
-  v.abs (denom a) = 1
+def UnitDen (v : Abs (some p)) (a : Option KB) : Prop := v.abs (denom a) = 1
 
-/-- q-th power matches with another coordinate, modulo p in the integer ring.
-Use q = 1 or p. -/
+/--
+q-th power matches with another coordinate, modulo p in the integer ring.
+Use q = 1 or p.
+-/
 structure Matches (v : Abs (some p)) (q : ℕ) (a b : Option KB) : Prop where
   low : UnitDen v a
   high : UnitDen v b

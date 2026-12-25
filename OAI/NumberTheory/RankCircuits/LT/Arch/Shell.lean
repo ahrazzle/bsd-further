@@ -38,8 +38,7 @@ def diff : Profile where
   tail := by
     obtain ⟨x, hx⟩ := eventually_atTop.1 p.tail
     filter_upwards [eventually_gt_atTop x] with t ht
-    have h : p.val =ᶠ[𝓝 t] fun _ ↦ 0 :=
-      (eventually_ge_nhds ht).mono fun y hy ↦ hx y hy
+    have h : p.val =ᶠ[𝓝 t] fun _ ↦ 0 := (eventually_ge_nhds ht).mono fun y hy ↦ hx y hy
     rw [h.deriv.eq_of_nhds]
     simp
 
@@ -120,7 +119,7 @@ def wrap : Profile where
         funext (fun x ↦ (p.hasDerivAt_shell _ x).deriv)]
       exact ih p.diff
   tail := by
-    obtain ⟨a,h⟩ := eventually_atTop.1 p.tail
+    obtain ⟨a, h⟩ := eventually_atTop.1 p.tail
     filter_upwards [eventually_ge_atTop a] with x hx
     unfold shell
     exact integral_eq_zero_of_ae (.of_forall fun u ↦ h _ (le_add_of_le_of_nonneg hx (sq_nonneg _)))

@@ -10,8 +10,7 @@ open scoped Quaternion
 variable {G : QGroup}
 
 /-- Translate on the right. Scales mixed degree on the right, shifts wave offset. -/
-def rt (p : Pulse) (z : Z G) : Pulse :=
-  .make (p.q * z.s) (p.offset + z.t)
+def rt (p : Pulse) (z : Z G) : Pulse := .make (p.q * z.s) (p.offset + z.t)
 
 @[simp] lemma q_rt (p : Pulse) (z : Z G) : (p.rt z).q = p.q * z.s := rfl
 

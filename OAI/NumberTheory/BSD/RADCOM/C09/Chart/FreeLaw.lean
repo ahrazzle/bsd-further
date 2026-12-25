@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
@@ -12,7 +13,7 @@ This gives the structural matches and also shows integral maps
 descend (apply to shears).
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory
 open Sheet Sheet.Ob Sheet.Arr
 
 variable {G : Sheet}
@@ -248,7 +249,13 @@ public lemma embed {D : S.F} (d : S.Ok D) : OK c (S.embed D) where
   lo := by simp only [Shell.embed,lo_whole]; exact hc.bot d
   hi := by simp only [Shell.embed,hi_whole]; exact hc.full d
 
-public lemma embed_same (D : S.F) : (c.free.D (S.embed D)).Same (c.D D) where
+public theorem ok_iff (A) : (S.free c.Reg).Ok A ↔ c.SliceOK A.base A.slice :=
+  ⟨ok hc, OK.frame⟩
+
+public theorem embed_ok {A : S.F} : S.Ok A ↔ (S.free c.Reg).Ok (S.embed A) :=
+  ⟨fun a => (embed hc a).frame, fun a => (ok hc a).base hc⟩
+
+public theorem embed_same (D : S.F) : (c.free.D (S.embed D)).Same (c.D D) where
   iff X := by
     change c.free.Reg (S.embed D) X ↔ c.Reg D X
     rw [free_reg,Shell.obj_embed]
@@ -265,4 +272,4 @@ public lemma embed_same (D : S.F) : (c.free.D (S.embed D)).Same (c.D D) where
     have d : S.Ok D := (ok hc h.1).base hc
     simp only [free_deg,Shell.embed,pull_whole,inf_eq_left.mpr hx,lo_whole,hc.deg_bot d,sub_zero]
 
-end OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+end OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory

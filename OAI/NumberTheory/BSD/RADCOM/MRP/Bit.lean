@@ -35,9 +35,7 @@ theorem fork_eq : P.fork i j = (P.l i).twice.mulRight (P.r j) := Fork.relabel_eq
 @[wt] theorem in0_eq : P.in0 i = (P.l i).twice.i0 := rfl
 @[wt] theorem i0_eq : P.i0 i j = (P.fork i j).i0 := rfl
 @[wt] theorem out0_eq : P.out0 i = (P.l i).twice.p0 := rfl
-@[wt] theorem p0_eq : P.p0 i j = (P.fork i j).p0 := rfl
 @[wt] theorem in1_eq : P.in1 i = (P.l i).twice.i1 := rfl
-@[wt] theorem i1_eq : P.i1 i j = (P.fork i j).i1 := rfl
 @[wt] theorem out1_eq : P.out1 i = (P.l i).twice.p1 := rfl
 @[wt] theorem p1_eq : P.p1 i j = (P.fork i j).p1 := rfl
 
@@ -69,7 +67,6 @@ theorem grow_bit {P R : Pack C I J} {i : I} {j : J} {f : C.Arr}
   rwₒ [grow_link bit hf, link_bit, obj_bit, ← twice_diag hf, link_bit,
     Fork.diag_comp, Fork.diag_comp, comp_id, id_comp]
 
-
 end
 
 /-! Changing the order of doubling and amplification. -/
@@ -88,9 +85,7 @@ def pass : C.Arr := P.passL Q i * P.passR Q j
 @[wt] theorem tgt_passR : (P.passR Q j).tgt = (P*Q*bit).r j := by unfold passR; wt
 @[wt] theorem iso_passR : (P.passR Q j).Iso := by unfold passR; wt
 
-@[wt] theorem src_pass : (P.pass Q i j).src = (P*bit*Q).obj i j := by unfold pass; wt
 @[wt] theorem tgt_pass : (P.pass Q i j).tgt = (P*Q*bit).obj i j := by unfold pass; wt
-@[wt] theorem iso_pass : (P.pass Q i j).Iso := by unfold pass; wt
 
 private theorem pass_P {f : C.Arr} (h : f :ₒ 1 ⊞ 1 ⟶ 1) :
     ((P*Q).l i).id * f * ((P*Q).r j).id ⊚ P.pass Q i j =

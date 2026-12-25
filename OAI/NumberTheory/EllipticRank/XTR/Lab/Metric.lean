@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lab.Ray
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Lab
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
@@ -129,8 +128,6 @@ variable {X Y Z W : E.Ray} {p q : G.R}
 theorem Near.trans (h : X ≈ᵣ[p] Y) (k : Y ≈ᵣ[p] Z) : X ≈ᵣ[p] Z := by
   trop only [X.triangle Y Z,h,k]
 
-instance : Trans (Near (E := E) p) (Near p) (Near p) := ⟨Near.trans⟩
-
 theorem Near.mono (h : X ≈ᵣ[p] Y) (g : q ≼ₐ[p] 1) : X ≈ᵣ[q] Y := by trop
 
 theorem Near.add (h : X ≈ᵣ[p] Y) (k : Z ≈ᵣ[p] W) : X + Z ≈ᵣ[p] Y + W := by
@@ -159,11 +156,6 @@ theorem Near.energy (h : X ≈ᵣ[p] Y) (a : X.Mild p) : X.energy =ₐ[p] Y.ener
   h.pair h a a
 
 theorem Near.tr (h : X ≈ᵣ[p] Y) : X.tr =ₐ[p] Y.tr := by trop only [h,X.tr_diff Y]
-
-theorem Near.d2 (h : X ≈ᵣ[p] Y) (k : Z ≈ᵣ[p] W) (a : X.Mild p) (b : Z.Mild p) :
-    X.d2 Z =ₐ[p] Y.d2 W := by
-  rw [d2_formula,d2_formula]
-  trop only [h.energy a,k.energy b,h.pair k a b]
 
 variable (X Y) (a : ℝˢ) (m : G.Mod a)
 

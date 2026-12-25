@@ -90,21 +90,21 @@ def denom (K : QSubring) (D : Submonoid ℕ) : QSubring where
   zero_mem' := ⟨1, one_mem _, by simp⟩
   one_mem' := ⟨1, one_mem _, by simp⟩
   add_mem' := by
-    rintro x y ⟨m,hm,hx⟩ ⟨n,hn,hy⟩
-    refine ⟨m*n, mul_mem hm hn, ?_⟩
+    rintro x y ⟨m, hm, hx⟩ ⟨n, hn, hy⟩
+    refine ⟨m * n, mul_mem hm hn, ?_⟩
     rw [smul_add]
     refine add_mem ?_ ?_
     · rw [mul_comm, mul_smul]; exact nsmul_mem hx _
     · rw [mul_smul]; exact nsmul_mem hy _
   neg_mem' := by
-    rintro x ⟨n,hn,hx⟩
-    exact ⟨n,hn,by rw [smul_neg]; exact neg_mem hx⟩
+    rintro x ⟨n, hn, hx⟩
+    exact ⟨n, hn, by rw [smul_neg]; exact neg_mem hx⟩
   star_mem' := by
-    rintro x ⟨n,hn,hx⟩
-    exact ⟨n,hn,by rw [← star_nsmul]; exact star_mem hx⟩
+    rintro x ⟨n, hn, hx⟩
+    exact ⟨n, hn, by rw [← star_nsmul]; exact star_mem hx⟩
   mul_mem' := by
-    rintro x y ⟨m,hm,hx⟩ ⟨n,hn,hy⟩
-    refine ⟨m*n, mul_mem hm hn, ?_⟩
+    rintro x y ⟨m, hm, hx⟩ ⟨n, hn, hy⟩
+    refine ⟨m * n, mul_mem hm hn, ?_⟩
     rw [mul_smul, ← mul_smul_comm, ← smul_mul_assoc]
     exact mul_mem hx hy
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Send
@@ -11,9 +12,7 @@ namespace OAI.NumberTheory.RankCircuits
 
 open Square Igneous NSA Growth HX VF Tunnel ScaleSeq Backpost
 
-set_option synthInstance.maxSize 4096
-
-variable [PlaceAPI] [Rails]
+variable [Rails]
   {z : Archive} {o : Output z} {s t : Slot}
 
 namespace Archive
@@ -26,7 +25,7 @@ def post (z : Archive) (gt : t.Good gS) (l : Low s) :
 variable (z) {A : ActorMat z.E} (h : Varnish z.E A)
 include h
 
-omit [PlaceAPI] [Rails] in
+omit [Rails] in
 theorem main_couples (gt : t.Good gS) :
     ((Wrap.main gt).tube z).Couples (z.stageOp hiSlot A) (z.stageOp t A) :=
   (Wrap.main gt).couples_ver z (by trop [z.varnish_price h])
@@ -48,7 +47,7 @@ end Archive
 
 namespace VF.Dawn
 
-variable [SQ.Passage] (d : Dawn o)
+variable (d : Dawn o)
 include d
 
 theorem roof (l : Low s) :

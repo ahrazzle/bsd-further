@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Pattern
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Grading
@@ -5,9 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Glass
 public import OAI.NumberTheory.BSD.RADCOM.C03.StageRef.Typed
 
 /-!
-# Assembly task
+# Material for the assembly
 
-Construct symbolic carpet on grades using exact models.
+Grading and exact window models of a stage.
 -/
 
 @[expose] public section
@@ -31,15 +32,5 @@ lemma materialExists [Cell.ExactTheory] (S : Stage ν) (h : S.Refined) :
    fun A d => (has_glass h.windows.gen h.corner A d).some,
    fun v A d => (has_glass (h.windows.loc v) (h.corner_loc v) A d).some,
    h.robust, h.trimmed⟩
-
-class Assembly : Prop where
-  produce [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory] [Stage.GridTheory]
-    {We : Type} {ν : We → ℝ}
-    {S : Stage ν} (m : Material S) :
-    ∃ (U : Studio) (P : Carpet U) (D : Drawing P ν), Pattern S D
-
-theorem patternTheory [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
-    [Stage.GridTheory] [Assembly] : PatternTheory where
-  produce S h := Assembly.produce (materialExists S h).some
 
 end OAI.NumberTheory.BSD.RADCOM.C03.Casting

@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
 open NSA Growth
-open scoped Topology
-
 
 open Square Window
 
@@ -104,10 +102,6 @@ end Strip
 namespace Return.Pair
 variable {q q' : Strip} {e : Return} (h : e.Pair q q') (D : Dial)
 include h
-
-lemma width : (q'.mesh D).ℓ = (q.mesh D).ℓ := by
-  change std q'.ℓ / _ = _
-  rw [h.ℓ]; rfl
 
 end Return.Pair
 

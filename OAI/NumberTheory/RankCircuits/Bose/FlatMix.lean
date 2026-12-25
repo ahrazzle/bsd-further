@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Flat
@@ -17,9 +18,8 @@ open Chip
 variable {ι : Type*} {E S K : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Field K]
 
 namespace Heat
-variable (L : Heat ι E K S) [Price.Geometry]
+variable (L : Heat ι E K S)
 
-omit [Price.Geometry] in
 private lemma err_tendsto {t : ℝ} (ht : t ∈ Set.Icc 0 1)
     (x y z : E) (h : z = (1-t) • x + t • y) :
     Tendsto (fun i =>

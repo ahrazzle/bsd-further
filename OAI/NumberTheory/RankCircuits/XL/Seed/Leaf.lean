@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.EchoCoeff
@@ -29,8 +30,7 @@ def n : ℕ := a.p.val ^ a.f
 lemma n_one : 1 < a.n := one_lt_pow₀ a.p.prop.one_lt a.pos.ne'
 lemma n_pos : 0 < a.n := lt_trans zero_lt_one a.n_one
 
-def wtAt (q : PP) :=
-  if q.p = a.p ∧ a.f ∣ q.k then a.f * a.u ^ (q.k / a.f) else 0
+def wtAt (q : PP) := if q.p = a.p ∧ a.f ∣ q.k then a.f * a.u ^ (q.k / a.f) else 0
 
 lemma wtAt_bound (q : PP) : ‖a.wtAt q‖ ≤ a.f := by
   unfold wtAt
@@ -39,7 +39,7 @@ lemma wtAt_bound (q : PP) : ‖a.wtAt q‖ ≤ a.f := by
     exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) a.bound)
   · simp
 
-def echo : Echo := ⟨a.wtAt,_,Nat.cast_nonneg _,a.wtAt_bound⟩
+def echo : Echo := ⟨a.wtAt, _, Nat.cast_nonneg _, a.wtAt_bound⟩
 
 lemma echo_apply (q : PP) : a.echo q =
     if q.p = a.p ∧ a.f ∣ q.k then a.f * a.u ^ (q.k / a.f) else 0 := rfl
@@ -113,11 +113,13 @@ lemma echo_bar : a.bar.echo = a.echo.bar := by
   simp only [Echo.bar_apply,echo_apply,bar]
   split <;> simp
 
-def twisted (χ : MultWt) : Leaf :=
-  { a with
-    u := χ a.n * a.u
-    bound := by
-      rw [norm_mul]; exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (χ.le_one _) (norm_nonneg _) a.bound }
+def twisted (χ : MultWt) : Leaf := {
+  a with
+  u := χ a.n * a.u
+  bound := by
+    rw [norm_mul]
+    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (χ.le_one _) (norm_nonneg _) a.bound
+}
 
 lemma echo_twisted (χ : MultWt) : (a.twisted χ).echo = Echo.twist χ a.echo := by
   apply Echo.ext
@@ -132,7 +134,7 @@ lemma echo_twisted (χ : MultWt) : (a.twisted χ).echo = Echo.twist χ a.echo :=
 
 end Leaf
 
-def Spark (z : ℂ) : Prop := ∃ n : ℕ, 0 < n ∧ z^n = 1
+def Spark (z : ℂ) : Prop := ∃ n : ℕ, 0 < n ∧ z ^ n = 1
 
 lemma Spark.norm {z : ℂ} (h : Spark z) : ‖z‖ = 1 :=
   let ⟨_,hn,e⟩ := h
@@ -145,8 +147,7 @@ lemma Spark.conj {z : ℂ} (h : Spark z) : Spark (conj z) :=
 namespace Echo
 
 /-- Finite integer combinations of root-of-unity leaves. -/
-def finitePart : AddSubgroup Echo :=
-  AddSubgroup.closure {E | ∃ a : Leaf, Spark a.u ∧ E = a.echo}
+def finitePart : AddSubgroup Echo := AddSubgroup.closure {E | ∃ a : Leaf, Spark a.u ∧ E = a.echo}
 
 lemma leaf_finite (a : Leaf) (h : Spark a.u) : a.echo ∈ finitePart :=
   AddSubgroup.subset_closure ⟨a,h,rfl⟩
@@ -160,8 +161,7 @@ lemma finite_ind {P : Echo → Prop} {E : Echo} (h : E ∈ finitePart)
   AddSubgroup.closure_induction (p := fun E _ ↦ P E)
     (by rintro _ ⟨a,h,rfl⟩; exact leaf _ h) zero add neg h
 
-def part (p : Nat.Primes) : Echo →+ Echo :=
-  AddMonoidHom.id _ - twist (MultWt.skip p)
+def part (p : Nat.Primes) : Echo →+ Echo := AddMonoidHom.id _ - twist (MultWt.skip p)
 
 lemma part_apply (p : Nat.Primes) (E : Echo) (q : PP) :
     part p E q = if q.p = p then E q else 0 := by

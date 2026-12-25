@@ -1,15 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
 
 /-!
 # Embedding into the free chart
 
-Using the `FreeTheory` service.
-
-Also `Columns.isom_columnBox`, `Columns.free_isom_columnBox`:
+`Columns.isom_columnBox`, `Columns.free_isom_columnBox`:
 the global arrow defining the column box is an isometry between
 the base frame and the box base.
 -/
@@ -22,7 +20,7 @@ variable {G : Sheet}
 
 namespace Law
 
-variable [G.Ab] [FreeTheory] {S : Shell G}
+variable {S : Shell G}
   {c : Chart S ℝ} (hc : c.Law)
   {A B : S.F} {X : G.Cut} {f : G.Arr}
 include hc
@@ -115,7 +113,7 @@ theorem isom_columnBox :
     Arr.comp_id] at p
   exact i.isom hc hi (p.d_le hc hi.inv)
 
-theorem free_isom_columnBox [G.Ab] [FreeTheory] :
+theorem free_isom_columnBox :
     c.free.Isom (Z.columnShell.embed Z.oneCol)
       ((columnBox hf hi).freeBox
         (X.columnShell.embed X.oneCol) (Y.columnShell.embed Y.oneCol)) f := by

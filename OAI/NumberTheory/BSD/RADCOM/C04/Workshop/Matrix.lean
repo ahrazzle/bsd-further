@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Matrix
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
@@ -14,12 +15,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 
-open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.RankCircuits NumberField Filter Function
+open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.RankCircuits NumberField Filter
+  Function
 open scoped Classical
 variable {K : NF} {M : WeightPlan} {d e f : Dim M} {p : Nat.Primes}
 
-def inc (K : NF) : 𝓞 K →+* KB :=
-  (algebraMap K KB).comp (algebraMap (𝓞 K) K)
+def inc (K : NF) : 𝓞 K →+* KB := (algebraMap K KB).comp (algebraMap (𝓞 K) K)
 
 private lemma inc_inj : Injective (inc K) :=
   fun _ _ h => Subtype.ext (Subtype.ext h)
@@ -30,11 +31,9 @@ private lemma ext_emb {C : Type} [Field C] [IsAlgClosed C] (σ : K →+* C) :
   let τ : KB →ₐ[K] C := IsAlgClosed.lift
   exact ⟨τ.toRingHom, τ.commutes⟩
 
-def gm (K : NF) (A : IMat d e) : Mat K e d :=
-  fun i => (A i).map (invFun (inc K))
+def gm (K : NF) (A : IMat d e) : Mat K e d := fun i => (A i).map (invFun (inc K))
 
-def op (K : NF) (A : IMat d e) : Op K e K d :=
-  Op.ofMatrix (gm K A)
+def op (K : NF) (A : IMat d e) : Op K e K d := Op.ofMatrix (gm K A)
 
 lemma op_congr {A B : IMat d e} (h : ∀ᶠ i in limFilter, A i = B i) :
     ∀ᶠ i in limFilter, op K A i = op K B i := by
@@ -135,8 +134,12 @@ def Good (p : Nat.Primes) (r : ℝ) (x : KB) (y : 𝓞 K) : Prop :=
   ∀ τ : FinEmb KB p, ‖τ (inc K y) - τ x‖ ≤ r ∧ ‖τ (inc K y)‖ = ‖τ x‖
 
 def select (K : NF) (p : Nat.Primes) (r : ℝ) (x : KB) : 𝓞 K :=
-  if Good p r x (invFun (inc K) x) then invFun (inc K) x else
-  if h : ∃ y : 𝓞 K, Good p r x y then h.choose else 0
+  if Good p r x (invFun (inc K) x) then
+    invFun (inc K) x
+  else if h : ∃ y : 𝓞 K, Good p r x y then
+    h.choose
+  else
+    0
 
 private lemma select_good {r : ℝ} (hr : 0 < r) {x : KB}
     (hx : x ∈ K) (hint : ∀ τ : FinEmb KB p, ‖τ x‖ ≤ 1) :
@@ -168,17 +171,15 @@ private lemma select_good {r : ℝ} (hr : 0 < r) {x : KB}
   · assumption
   · exact ex.choose_spec
 
-def prec (p : Nat.Primes) (w : ℝ) (i : ℕ) :=
-  ‖((radix p w).val i : Cp p)‖
+def prec (p : Nat.Primes) (w : ℝ) (i : ℕ) := ‖((radix p w).val i : Cp p)‖
 
 lemma prec_pos (p : Nat.Primes) (w : ℝ) (i : ℕ) : 0 < prec p w i :=
   norm_pos_iff.mpr (Nat.cast_ne_zero.mpr ((radix p w).pos i).ne')
 
-def pm (K : NF) (p : Nat.Primes) (w : ℝ) (A : IMat d e) : Mat K e d :=
-  fun i => (A i).map (select K p (prec p w i))
+def pm (K : NF) (p : Nat.Primes) (w : ℝ) (A : IMat d e) : Mat K e d := fun i =>
+  (A i).map (select K p (prec p w i))
 
-def pop (K : NF) (p : Nat.Primes) (w : ℝ) (A : IMat d e) : Op K e K d :=
-  Op.ofMatrix (pm K p w A)
+def pop (K : NF) (p : Nat.Primes) (w : ℝ) (A : IMat d e) : Op K e K d := Op.ofMatrix (pm K p w A)
 
 lemma pop_congr {A B : IMat d e} (h : ∀ᶠ i in limFilter, A i = B i) (w : ℝ) :
     ∀ᶠ i in limFilter, pop K p w A i = pop K p w B i := by
@@ -257,8 +258,7 @@ private lemma rel_dvd {w : ℝ} {i : ℕ} (x : 𝓞 K)
   change (x : K) = m • ((x : K) / m)
   rw [nsmul_eq_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hm.ne')]
 
-abbrev deval (p : Nat.Primes) (w : ℝ) (A : Op K e K d) :=
-  A.eval (radix p w) (radix p w)
+abbrev deval (p : Nat.Primes) (w : ℝ) (A : Op K e K d) := A.eval (radix p w) (radix p w)
 
 private lemma rel_eval {A : IMat d e} (hA : A.IntegralAt K p) {w : ℝ} (B : Mat K e d)
     (h : ∀ᶠ i in limFilter, ∀ j k (τ : FinEmb KB p),

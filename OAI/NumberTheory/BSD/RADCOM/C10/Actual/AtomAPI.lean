@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.BoardProducts
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Kit
-open Sheet Ob Arr
 open scoped Classical
 
 variable (s : Kit) {I I' : Type} [Fintype I] [Fintype I']
@@ -28,8 +27,6 @@ lemma tray_two [s.PlugLaw] (A : Atom I) {i j : A.K} (h : i ≠ j) :
 variable [s.AtomLaw]
 
 /-! ## Recoloring -/
-
-variable {A : Atom I} {B : Atom I'} {f : I ↪ I'} {e : AtomEmb f A B}
 
 /-! ## Unused anchors -/
 

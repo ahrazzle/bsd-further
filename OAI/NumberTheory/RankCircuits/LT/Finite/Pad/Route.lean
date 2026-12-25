@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Bin
@@ -12,13 +13,12 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Bin
 
-@[expose] def Out (s : Finset Nat.Primes) (r : Row) : Prop :=
-  ∀ p : s, r ≠ some p.1
+@[expose]
+def Out (s : Finset Nat.Primes) (r : Row) : Prop := ∀ p : s, r ≠ some p.1
 
 lemma extAde (s : Finset Nat.Primes) {x y : Ade K}
     (h : ∀ p : s, x (some p.1) = y (some p.1))
@@ -28,8 +28,7 @@ lemma extAde (s : Finset Nat.Primes) {x y : Ade K}
   · obtain ⟨p, rfl⟩ := e; exact h p
   · exact h' r (by simpa [Out] using e)
 
-def fill (x : Bin K s) : Ade K :=
-  ∑ p : s, Ade.send _ (atRow p x)
+def fill (x : Bin K s) : Ade K := ∑ p : s, Ade.send _ (atRow p x)
 
 lemma fill_some (x : Bin K s) (p : s) : fill x (some p.1) = atRow p x := by
   rw [fill, Ade.sum_apply, Fintype.sum_eq_single p, Ade.send_apply]
@@ -65,8 +64,9 @@ lemma mul_send (x : Ade K) (y : Bin K s) : x * send y = send (read s x * y) :=
 def post : Bin K s →* Ade K where
   toFun x := send x + 1 - send (1 : Bin K s)
   map_one' := by simp
-  map_mul' x y := extAde s (by simp) (fun _ h => by simp only
-    [Ade.sub_apply, Ade.add_apply, Ade.mul_apply, send_out _ h, Ade.one_apply]; simp)
+  map_mul' x y :=
+    extAde s (by simp) (fun _ h => by
+      simp only [Ade.sub_apply, Ade.add_apply, Ade.mul_apply, send_out _ h, Ade.one_apply]; simp)
 
 lemma post_eq (x : Bin K s) : post x = send x + 1 - send (1 : Bin K s) := by rfl
 
@@ -78,8 +78,7 @@ lemma post_out (x : Bin K s) {r} (h : Out s r) : post x r = 1 := by
 
 open GL2
 
-def postG : GL2 (Bin K s) →* GL2 (Ade K) :=
-  GL.slot send post post_eq
+def postG : GL2 (Bin K s) →* GL2 (Ade K) := GL.slot send post post_eq
 
 @[fun_prop] lemma continuous_postG : Continuous (postG (K := K) (s := s)) :=
   GL.continuous_slot _ _ post_eq continuous_send

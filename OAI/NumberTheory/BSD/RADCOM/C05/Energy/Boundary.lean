@@ -37,7 +37,7 @@ variable {e : ι → Euler v} {E : Euler v}
 variable {J : Type*} [Fintype J]
 variable {X : ι → Form v} {Y : Form v}
 
-private def loss (c k tr cross : ℝ) := √(2 * (k * (c * tr) + (c * tr)^2 / 2 - cross))
+private def loss (c k tr cross : ℝ) := √(2 * (k * (c * tr) + (c * tr) ^ 2 / 2 - cross))
 
 private lemma tendsto_loss (c k : ℝ) {tr cr : ι → ℝ} {t r}
     (ht : Tendsto tr l (𝓝 t)) (hr : Tendsto cr l (𝓝 r)) :
@@ -85,17 +85,18 @@ private lemma dist_test_add
 
 theorem tendsto_dist_test
     (hx : Tendsto X l (𝓝 Y)) (hn : ∀ᶠ i in l, 0 ≤ X i)
-    {W : ι → Form v} (hw : Tendsto W l (𝓝 Y)) (hp : ∀ᶠ i in l, 0 ≤ W i) :
-    Tendsto (fun i => dist ((d i).test (X i)).opt ((d i).test (W i)).opt) l (𝓝 0) := by
+    {W : ι → Form v} (hw : Tendsto W l (𝓝 Y)) (hp : ∀ᶠ i in l, 0 ≤ W i)
+    : Tendsto (fun i => dist ((d i).test (X i)).opt ((d i).test (W i)).opt) l (𝓝 0) := by
   let Z i := ‖W i - X i‖ • (1 : Form v)
   have hsub : Tendsto (fun i => W i - X i) l (𝓝 0) := by simpa using hw.sub hx
   have hz : Tendsto Z l (𝓝 0) := by simpa using hsub.norm.smul_const (1 : Form v)
   have hz' := hz.sub hsub
   rw [sub_zero] at hz'
-  have ht := (h.dist_test_add hx hn hz
-    (Eventually.of_forall fun _ => smul_nonneg (norm_nonneg _) zero_le_one)).add
-    (h.dist_test_add hw hp hz'
-      (Eventually.of_forall fun _ => sub_nonneg.mpr (Form.le_norm_one _)))
+  have ht :=
+    (h.dist_test_add hx hn hz
+        (Eventually.of_forall fun _ => smul_nonneg (norm_nonneg _) zero_le_one)).add
+      (h.dist_test_add hw hp hz'
+        (Eventually.of_forall fun _ => sub_nonneg.mpr (Form.le_norm_one _)))
   rw [add_zero] at ht
   refine squeeze_zero (fun _ => dist_nonneg) (fun i => ?_) ht
   rw [show W i + (Z i - (W i - X i)) = X i + Z i by abel]
@@ -105,14 +106,14 @@ end EINet
 
 /-- Tightness persists under o(1) changes of optimal flags. -/
 theorem ETight.of_dist_opt
-    {d d' : ∀ i, Deg (L i) ℝ} (h : ETight l d)
-    (hd : ∀ᶠ i in l, (d i).EFin) (hd' : ∀ᶠ i in l, (d' i).EFin)
-    (ht : Tendsto (fun i => dist (d' i).opt (d i).opt) l (𝓝 0)) : ETight l d' := by
-  obtain ⟨c,hc⟩ := h.total hd
+    {d d' : ∀ i, Deg (L i) ℝ} (h : ETight l d) (hd : ∀ᶠ i in l, (d i).EFin)
+    (hd' : ∀ᶠ i in l, (d' i).EFin) (ht : Tendsto (fun i => dist (d' i).opt (d i).opt) l (𝓝 0))
+    : ETight l d' := by
+  obtain ⟨c, hc⟩ := h.total hd
   refine SLaw.UI2.mk ⟨c, (hd'.and hc).mono fun _ hi => hi.1.slope_mass.trans_le hi.2⟩
     (hd'.mono fun _ hi => hi.slope_square) fun ε hε => ?_
-  obtain ⟨r,hr,he⟩ := h.ui2.tails (show 0 < ε/3 by positivity)
-  refine ⟨r,hr,?_⟩
+  obtain ⟨r, hr, he⟩ := h.ui2.tails (show 0 < ε / 3 by positivity)
+  refine ⟨r, hr, ?_⟩
   filter_upwards [hd,hd',he,(ht.pow 2).eventually
     (ge_mem_nhds (show (0 : ℝ)^2 < ε/3 by linarith))] with i hd hd' he ht
   rw [hd'.slope_eq]
@@ -124,31 +125,32 @@ namespace EITight
 variable (h : EITight l d)
 include h
 
-theorem fixed (hd : ∀ᶠ i in l, (d i).EGrowth) (hy : 0 ≤ Y) :
-    ETight l (fun i => (d i).test Y) := by
-  obtain ⟨p,rfl⟩ := Form.exists_sum_probe hy
-  refine (Finset.sum_induction (fun j => (p j).sq)
-    (fun A => 0 ≤ A ∧ ETight l (fun i => (d i).test A)) ?_ ?_
-      (fun j _ => ⟨(p j).sq_nonneg,h (p j)⟩)).2
-  · rintro a b ⟨ha,ha'⟩ ⟨hb,hb'⟩
+theorem fixed (hd : ∀ᶠ i in l, (d i).EGrowth) (hy : 0 ≤ Y) : ETight l (fun i => (d i).test Y) := by
+  obtain ⟨p, rfl⟩ := Form.exists_sum_probe hy
+  refine (Finset.sum_induction
+    (fun j => (p j).sq)
+    (fun A => 0 ≤ A ∧ ETight l (fun i => (d i).test A))
+    ?_ ?_
+    (fun j _ => ⟨(p j).sq_nonneg, h (p j)⟩)).2
+  · rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     simp only [test_add]
-    exact ⟨add_nonneg ha hb, ha'.add hb' (hd.mono fun _ hi => hi.test ha)
-      (hd.mono fun _ hi => hi.test hb)⟩
-  · obtain ⟨p,hp⟩ := Form.exists_sq_probe_zero v
+    exact ⟨
+      add_nonneg ha hb,
+      ha'.add hb' (hd.mono fun _ hi => hi.test ha) (hd.mono fun _ hi => hi.test hb)
+    ⟩
+  · obtain ⟨p, hp⟩ := Form.exists_sq_probe_zero v
     rw [← hp]
-    exact ⟨le_rfl,h p⟩
+    exact ⟨le_rfl, h p⟩
 
-theorem eiNet (hd : ∀ᶠ i in l, (d i).EI (e i)) (he : Tendsto e l (𝓝 E)) :
-    EINet l d e E := by
+theorem eiNet (hd : ∀ᶠ i in l, (d i).EI (e i)) (he : Tendsto e l (𝓝 E)) : EINet l d e E := by
   have ht := h.fixed (hd.mono fun _ hi => hi.toEGrowth) zero_le_one
-  obtain ⟨b,hb⟩ := eNet_iff.mp (ht.net (hd.mono fun _ hi => hi.test zero_le_one))
+  obtain ⟨b, hb⟩ := eNet_iff.mp (ht.net (hd.mono fun _ hi => hi.test zero_le_one))
   exact EINet.of_pd hd he tendsto_const_nhds Form.pd_one (hb.mono fun _ => And.right)
 
 variable [l.NeBot]
 
-theorem test (hd : EINet l d e E)
-    (hx : Tendsto X l (𝓝 Y)) (hn : ∀ᶠ i in l, 0 ≤ X i) :
-    ETight l (fun i => (d i).test (X i)) := by
+theorem test (hd : EINet l d e E) (hx : Tendsto X l (𝓝 Y)) (hn : ∀ᶠ i in l, 0 ≤ X i)
+    : ETight l (fun i => (d i).test (X i)) := by
   have hy := ge_of_tendsto hx hn
   exact (h.fixed (hd.ei.mono fun _ hi => hi.toEGrowth) hy).of_dist_opt
     (hd.ei.mono fun _ hi => hi.test hy) (hd.net.test hx hn).fin
@@ -191,8 +193,8 @@ lemma ENet.side [l.NeBot] {C : RankCone l L M} (h : ENet l d)
   (h.test ha.fst_nhds (hn.mono fun _ hi => hi.1)).charges_real
     hf ha.snd_nhds (hn.mono fun _ hi => hi.2)
 
-lemma VRecover.side [l.NeBot] {C : RankCone l L M} {xs x}
-    (hx : VRecover l C.Rep d D xs x)
+lemma Recover.side [l.NeBot] {C : RankCone l L M} {xs x}
+    (hx : Recover l C.Rep d D xs x)
     (hf : ∀ j, C.BRep (fun i => f i j) (g j))
     (ha : Tendsto a l (𝓝 A)) :
     Recover l C.Rep (fun i => (d i).side (f i) (a i)) (D.side g A) xs x :=
@@ -203,103 +205,110 @@ variable {C : RankCone u L M} (h : EILimit C d D e E)
 include h
 
 theorem sidePD
-    (hf : ∀ j, C.BRep (fun i => f i j) (g j))
-    (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) (hp : A.1.PD) :
-    ELimit C (fun i => (d i).side (f i) (a i)) (D.side g A) :=
+    (hf : ∀ j, C.BRep (fun i => f i j) (g j)) (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i)
+    (hp : A.1.PD)
+    : ELimit C (fun i => (d i).side (f i) (a i)) (D.side g A) :=
   (h.testPD ha.fst_nhds hp).charges hf ha.snd_nhds (hn.mono fun _ hi => hi.2)
 
-/-- Charged boundary call convergence via interior approximation.
+/--
+Charged boundary call convergence via interior approximation.
 The EI inequality supplies uniform control of moving interior to
 boundary in the approximating systems. In the limit itself EI is
-not assumed: one-sided ray continuity suffices. -/
+not assumed: one-sided ray continuity suffices.
+-/
 theorem side_flow
-    (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j))
-    (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) :
-    Flow u (fun i => (d i).side (f i) (a i)) (D.side g A) := by
+    (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j)) (ha : Tendsto a u (𝓝 A))
+    (hn : ∀ᶠ i in u, 0 ≤ a i)
+    : Flow u (fun i => (d i).side (f i) (a i)) (D.side g A) := by
   have hu := h.net.side (fun j => (hf j).rep) ha hn
   have hA := ge_of_tendsto ha hn
-  refine Flow.of_H hu (h.growth.side g hA) ?_
-    (h.top.side (fun j => (hf j).rep) ha).lim (fun s => ?_)
+  refine Flow.of_H hu (h.growth.side g hA) ?_ (h.top.side (fun j => (hf j).rep) ha).lim
+    (fun s => ?_)
   · exact C.tendsto_total'
-  obtain ⟨c,hc⟩ := h.net
-  obtain ⟨k,hk⟩ := hu
+  obtain ⟨c, hc⟩ := h.net
+  obtain ⟨k, hk⟩ := hu
   let Y (t : ℝ) := t • (1 : Form v)
   let P (t : ℝ) : Side v J := (Y t, 0)
-  have hp (t) (ht : 0 < t) : 0 ≤ P t := ⟨smul_nonneg ht.le zero_le_one,le_rfl⟩
+  have hp (t) (ht : 0 < t) : 0 ≤ P t := ⟨smul_nonneg ht.le zero_le_one, le_rfl⟩
   let R := (D.side g A).H s
   let b (t : ℝ) :=
-    √(total M) * loss c k ((Y t).dot 1) (D.cross E g A (P t)) +
-    dist ((D.side g (A+P t)).H s) R
+    √(total M) * loss c k ((Y t).dot 1) (D.cross E g A (P t)) + dist ((D.side g (A + P t)).H s) R
   refine squeeze (b := b) ?_ ?_
   · have ht : Tendsto id (𝓝[>] (0 : ℝ)) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
     have hY : Tendsto Y (𝓝[>] 0) (𝓝 0) := by simpa using ht.smul_const (1 : Form v)
     have hP : Tendsto P (𝓝[>] 0) (𝓝 0) := hY.prodMk_nhds tendsto_const_nhds
-    have ho := h.growth.tendsto_opt_side_above g hA
-      (l := 𝓝[>] 0) (a' := fun t => A + P t)
-      (eventually_mem_nhdsWithin.mono fun t ht => le_add_of_nonneg_right (hp _ ht))
-      (by simpa using hP.const_add A)
-    have hd : Tendsto (fun t => dist ((D.side g (A+P t)).H s) R) (𝓝[>] 0) (𝓝 0) := by
+    have ho :=
+      h.growth.tendsto_opt_side_above g hA (l := 𝓝[>] 0)
+        (a' := fun t => A + P t)
+        (eventually_mem_nhdsWithin.mono fun t ht => le_add_of_nonneg_right (hp _ ht))
+        (by simpa using hP.const_add A)
+    have hd : Tendsto (fun t => dist ((D.side g (A + P t)).H s) R) (𝓝[>] 0) (𝓝 0) := by
       have hd := (ho.dist (tendsto_const_nhds (x := (D.side g A).opt))).const_mul (√(total M))
-      rw [dist_self,mul_zero] at hd
+      rw [dist_self, mul_zero] at hd
       refine squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_ hd
       filter_upwards [eventually_mem_nhdsWithin] with t ht
       exact (h.growth.side g (add_nonneg hA (hp _ ht))).H_dist (h.growth.side g hA) s
     have hx := ((D.cross E g A).continuous_of_finiteDimensional.tendsto 0).comp hP
-    have hb := ((tendsto_loss c k (Form.tendsto_dot hY (tendsto_const_nhds (x := 1)))
-      hx).const_mul (√(total M))).add hd
+    have hb :=
+      ((tendsto_loss c k (Form.tendsto_dot hY (tendsto_const_nhds (x := 1))) hx).const_mul
+        (√(total M))).add hd
     simpa using hb
   · intro t ht
     have han := hn.mono fun _ hi => add_nonneg hi (hp t ht)
-    have hp' : (A+P t).1.PD :=
-      Form.pd_iff.mpr ⟨t,ht, le_add_of_nonneg_left hA.1⟩
+    have hp' : (A + P t).1.PD := Form.pd_iff.mpr ⟨t, ht, le_add_of_nonneg_left hA.1⟩
     have hl := h.sidePD (fun j => (hf j).rep) (ha.add_const (P t)) han hp'
     have hx := FlagRec.tendsto_cross hf h.tendsto ha (tendsto_const_nhds (x := P t))
-    refine ⟨_, (C.tendsto_total'.sqrt.mul
-      (tendsto_loss c k (tendsto_const_nhds (x := (Y t).dot 1)) hx)).add
-        ((hl.flow.tendsto_H (tendsto_const_nhds (x := s))).dist (tendsto_const_nhds (x := R))),?_⟩
+    refine ⟨
+      _,
+      (C.tendsto_total'.sqrt.mul (tendsto_loss c k (tendsto_const_nhds (x := (Y t).dot 1)) hx)).add
+        ((hl.flow.tendsto_H (tendsto_const_nhds (x := s))).dist (tendsto_const_nhds (x := R))),
+      ?_
+    ⟩
     filter_upwards [h.ei,hc,hk,hn,hl.net.fin,eventually_all.mpr fun j => (hf j).ev]
       with i hi hc hk ha hfin hf
-    exact (dist_triangle_left ..).trans (add_le_add
-      ((hfin.H_dist hk.eFin _).trans
-        (mul_le_mul_of_nonneg_left (dist_side hi hc hk (fun j => hi.adm (hf j)) ha (hp t ht).1)
-          (Real.sqrt_nonneg _))) le_rfl)
+    exact (dist_triangle_left ..).trans
+      (add_le_add
+        ((hfin.H_dist hk.eFin _).trans
+          (mul_le_mul_of_nonneg_left (dist_side hi hc hk (fun j => hi.adm (hf j)) ha (hp t ht).1)
+            (Real.sqrt_nonneg _)))
+        le_rfl)
 
-theorem test_flow (hx : Tendsto X u (𝓝 Y)) (hn : ∀ᶠ i in u, 0 ≤ X i) :
-    Flow u (fun i => (d i).test (X i)) (D.test Y) := by
-  simpa only [side_empty] using h.side_flow (f := fun _ (_ : Empty) => 0) (g := fun _ => 0)
-    (fun i => nomatch i) (hx.prodMk_nhds (tendsto_const_nhds (x := 0)))
-    (hn.mono fun _ hi => ⟨hi,le_rfl⟩)
+theorem test_flow (hx : Tendsto X u (𝓝 Y)) (hn : ∀ᶠ i in u, 0 ≤ X i)
+    : Flow u (fun i => (d i).test (X i)) (D.test Y) := by
+  simpa only [side_empty] using
+    h.side_flow
+      (f := fun _ (_ : Empty) => 0)
+      (g := fun _ => 0)
+      (fun i => nomatch i)
+      (hx.prodMk_nhds (tendsto_const_nhds (x := 0))) (hn.mono fun _ hi => ⟨hi, le_rfl⟩)
 
 /-- Charged energies converge with the uncharged escape. -/
 theorem tendsto_s_side_escape
-    (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j))
-    (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) :
-    Tendsto (fun i => ((d i).side (f i) (a i)).s) u
-      (𝓝 ((D.side g A).s +
-        escape u (fun i => (d i).test (a i).1) (D.test A.1))) := by
+    (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j)) (ha : Tendsto a u (𝓝 A))
+    (hn : ∀ᶠ i in u, 0 ≤ a i)
+    : Tendsto
+      (fun i => ((d i).side (f i) (a i)).s)
+      u (𝓝 ((D.side g A).s + escape u (fun i => (d i).test (a i).1) (D.test A.1))) := by
   have ht := h.test_flow ha.fst_nhds (hn.mono fun _ hi => hi.1)
   have hs := h.side_flow hf ha hn
-  rw [← ht.escape_charges hs (fun j => (hf j).rep.uniform)
+  rw [← ht.escape_charges hs
+    (fun j => (hf j).rep.uniform)
     (hn.mono fun _ hi => hi.2) ha.snd_nhds.isBoundedUnder_le]
   exact hs.tendsto_s_escape
 
 theorem tendsto_s_side
-    (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j))
-    (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i)
-    (ht : ETight u (fun i => (d i).test (a i).1)) :
-    Tendsto (fun i => ((d i).side (f i) (a i)).s) u (𝓝 ((D.side g A).s)) := by
+    (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j)) (ha : Tendsto a u (𝓝 A))
+    (hn : ∀ᶠ i in u, 0 ≤ a i) (ht : ETight u (fun i => (d i).test (a i).1))
+    : Tendsto (fun i => ((d i).side (f i) (a i)).s) u (𝓝 ((D.side g A).s)) := by
   have hz := (h.test_flow ha.fst_nhds (hn.mono fun _ hi => hi.1)).tight_iff_escape.mp ht
   simpa only [hz, add_zero] using h.tendsto_s_side_escape hf ha hn
 
-theorem ineq_escape {P : Side v J} {k : ℝ}
-    (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k) :
-    (D.side g A).s + escape u (fun i => (d i).test A.1) (D.test A.1) +
-      D.adjust E g A Z P k ≤
-    (D.side g (A+Z)).s + escape u (fun i => (d i).test (A+Z).1) (D.test (A+Z).1) := by
+theorem ineq_escape {P : Side v J} {k : ℝ} (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k)
+    : (D.side g A).s + escape u (fun i => (d i).test A.1) (D.test A.1) + D.adjust E g A Z P k
+      ≤ (D.side g (A + Z)).s + escape u (fun i => (d i).test (A + Z).1) (D.test (A + Z).1) := by
   choose ff hf using fun j => h.flagRec (hg j)
   let f i j := ff j i
-  have hadj : Tendsto (fun i => (d i).adjust (e i) (f i) A Z P k) u
-      (𝓝 (D.adjust E g A Z P k)) :=
+  have hadj : Tendsto (fun i => (d i).adjust (e i) (f i) A Z P k) u (𝓝 (D.adjust E g A Z P k)) :=
     (FlagRec.tendsto_cross (f := f) hf h.tendsto tendsto_const_nhds tendsto_const_nhds).sub
       ((FlagRec.tendsto_cross (f := f) hf tendsto_const_nhds tendsto_const_nhds
         tendsto_const_nhds).const_mul k)
@@ -307,34 +316,37 @@ theorem ineq_escape {P : Side v J} {k : ℝ}
     ((h.tendsto_s_side_escape (f := f) hf tendsto_const_nhds
       (Eventually.of_forall fun _ => hc.left)).add hadj)
     (h.tendsto_s_side_escape (f := f) hf tendsto_const_nhds
-      (Eventually.of_forall fun _ => add_nonneg hc.left hc.right)) ?_
+      (Eventually.of_forall fun _ => add_nonneg hc.left hc.right))
+    ?_
   filter_upwards [h.ei, eventually_all.mpr fun j => (hf j).ev] with i hi hf
   exact hi.ineq_s (fun j => hi.adm (hf j)) hc
 
-theorem ineq_s {P : Side v J} {k : ℝ}
+theorem ineq_s
+    {P : Side v J} {k : ℝ}
     (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k)
-    (ht : ETight u (fun i => (d i).test (A+Z).1)) :
-    (D.side g A).s + D.adjust E g A Z P k ≤ (D.side g (A+Z)).s := by
-  have ha := (h.test_flow tendsto_const_nhds
-    (Eventually.of_forall fun _ => hc.left.1)).escape_nonneg
-  have hz := (h.test_flow (Y := (A+Z).1) tendsto_const_nhds
-    (Eventually.of_forall fun _ => (add_nonneg hc.left hc.right).1)).tight_iff_escape.mp ht
+    (ht : ETight u (fun i => (d i).test (A + Z).1))
+    : (D.side g A).s + D.adjust E g A Z P k ≤ (D.side g (A + Z)).s := by
+  have ha :=
+    (h.test_flow tendsto_const_nhds (Eventually.of_forall fun _ => hc.left.1)).escape_nonneg
+  have hz :=
+    (h.test_flow (Y := (A + Z).1) tendsto_const_nhds
+      (Eventually.of_forall fun _ => (add_nonneg hc.left hc.right).1)).tight_iff_escape.mp ht
   linarith [h.ineq_escape hg hc]
 
-theorem ineq {P : Side v J} {k : ℝ}
+theorem ineq
+    {P : Side v J} {k : ℝ}
     (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k)
-    (ht : ETight u (fun i => (d i).test (A+Z).1)) :
-    (D.side g A).energy + (D.adjust E g A Z P k : EReal) ≤ (D.side g (A+Z)).energy := by
-  rw [← (h.growth.side _ hc.left).coe_s,
-    ← (h.growth.side _ (add_nonneg hc.left hc.right)).coe_s, ← EReal.coe_add, EReal.coe_le_coe_iff]
+    (ht : ETight u (fun i => (d i).test (A + Z).1))
+    : (D.side g A).energy + (D.adjust E g A Z P k : EReal) ≤ (D.side g (A + Z)).energy := by
+  rw [← (h.growth.side _ hc.left).coe_s, ← (h.growth.side _ (add_nonneg hc.left hc.right)).coe_s,
+    ← EReal.coe_add, EReal.coe_le_coe_iff]
   exact h.ineq_s hg hc ht
 
 end EILimit
 end side
 
-theorem EINet.symm [l.NeBot] (h : EINet l d e E) : E.IsSymm :=
-  fun _ _ => tendsto_nhds_unique
-    (Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds)
+theorem EINet.symm [l.NeBot] (h : EINet l d e E) : E.IsSymm := fun _ _ =>
+  tendsto_nhds_unique (Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds)
     ((Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds).congr'
       (h.ei.mono fun _ hi => hi.symm _ _))
 
@@ -345,11 +357,10 @@ include h
 theorem ei_limit (ht : EITight u d) : D.EI E where
   toEGrowth := h.growth
   symm := h.toEINet.symm
-  ineq hf _ _ _ _ hc := h.ineq hf hc (ht.fixed (h.ei.mono fun _ hi => hi.toEGrowth)
-    (add_nonneg hc.left hc.right).1)
+  ineq hf _ _ _ _ hc :=
+    h.ineq hf hc (ht.fixed (h.ei.mono fun _ hi => hi.toEGrowth) (add_nonneg hc.left hc.right).1)
 
-theorem good [FreeUl u] (ht : EITight u d) : D.EIGood E :=
-  ⟨h.ei_limit ht, h.system.closed⟩
+theorem good [FreeUl u] (ht : EITight u d) : D.EIGood E := ⟨h.ei_limit ht, h.system.closed⟩
 
 end EILimit
 

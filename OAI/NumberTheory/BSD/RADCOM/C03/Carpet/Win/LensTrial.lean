@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.LensAction
 
@@ -150,7 +151,8 @@ structure Allowed (δ : ℝ) : Prop where
   le : δ ≤ 1
   band {A : S.Obj} : σ.N A → L.Q.Band A δ
 
-@[instance_reducible] def trial {δ} (ok : L.Allowed δ) : Trial σ where
+@[instance_reducible]
+def trial {δ} (ok : L.Allowed δ) : Trial σ where
   Q := L.Q
   e := L.e
   tol := δ
@@ -169,7 +171,8 @@ section Vote
 
 variable {W : Ballot σ} (M : Lens W.toTrial H) {δ} (ok : M.Allowed δ)
 
-@[instance_reducible] def ballot : Ballot σ where
+@[instance_reducible]
+def ballot : Ballot σ where
   toTrial := M.trial ok
   vote r := M.dot (W.vote r)
   reg_vote r := M.reg_dot (W.reg_vote r)

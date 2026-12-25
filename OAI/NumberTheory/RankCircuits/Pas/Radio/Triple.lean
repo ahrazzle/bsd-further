@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.Pas.Radio.Basic
 public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Song
 public import OAI.NumberTheory.RankCircuits.EC.Froben
@@ -9,18 +10,17 @@ public import OAI.NumberTheory.RankCircuits.EC.Froben
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 open scoped Radio
 open EC
 
-lemma cycle [PlaceAPI] {E : Env} {J : Job E} {p} (h : J.Test p) : Cycle J p where
+lemma cycle {E : Env} {J : Job E} {p} (h : J.Test p) : Cycle J p where
   test := h
   clean := J.clean_unram h.1
   small w _ hp := by
     dsimp only
-    have g := J.froben_char h.1 (PlaceAPI.frobeniusAt_spec w) (J.main_full hp)
+    have g := J.froben_char h.1 (pad_frob_spec w) (J.main_full hp)
     rw [J.auto_act_mul _ _ (J.main_full hp), neg_smul, natCast_zsmul]
     convert g using 2; abel
 
@@ -42,7 +42,6 @@ local notation "a" => traceP z.E p
 variable {p}
 
 section
-variable [PlaceAPI]
 private lemma triple_yaw (h : TestPrime z.E p) (j k) :
     broadcast p j (T.pivot ((p.nat:ℤˢ) • k)) *
     broadcast p (j+1) (T.pivot ((-a) • k)) *

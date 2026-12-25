@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Chime
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Arrow.Chime
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Arrow
 open OAI.NumberTheory.RankCircuits NSA HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : HX.Sig G} {C : HX G kx} {V : C.Obj}
 

@@ -27,17 +27,19 @@ private theorem card_sq_le (s : State) : s.card ^ 2 ≤ weight s := by
 
 private abbrev box (n : ℕ) := states (n ^ 2 : ℕ)
 
-/-- Put the modes of the j-th state in residue class j modulo k. Each
-occupied mode costs at most k times its former weight plus k. -/
-private theorem interleave (n k : ℕ) :
-    (box n).card ^ k ≤ (box (k * (n + 1))).card := by
+/--
+Put the modes of the j-th state in residue class j modulo k. Each
+occupied mode costs at most k times its former weight plus k.
+-/
+private theorem interleave (n k : ℕ) : (box n).card ^ k ≤ (box (k * (n + 1))).card := by
   let enc (p : (i : Fin k) × ℕ) := k * p.2 + p.1.val
   have inj : Function.Injective enc := by
-    rintro ⟨i,x⟩ ⟨j,y⟩ h
-    change k*x+i.val = k*y+j.val at h
-    have rij : i = j := Fin.ext (by
-      simpa only [Nat.mul_add_mod, Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt j.isLt] using
-        congrArg (· % k) h)
+    rintro ⟨i, x⟩ ⟨j, y⟩ h
+    change k * x + i.val = k * y + j.val at h
+    have rij : i = j :=
+      Fin.ext (by
+        simpa only [Nat.mul_add_mod, Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt j.isLt] using
+          congrArg (· % k) h)
     subst j
     have := Nat.eq_of_mul_eq_mul_left (by omega : 0 < k) (Nat.add_right_cancel h)
     subst y
@@ -51,7 +53,7 @@ private theorem interleave (n k : ℕ) :
     calc
       _ ≤ ∑ _ : Fin k, k * (n ^ 2 + n) := by
         refine sum_le_sum fun i _ => ?_
-        have hw : weight (s i).val ≤ n^2 := by exact_mod_cast mem_states.mp (s i).property
+        have hw : weight (s i).val ≤ n ^ 2 := by exact_mod_cast mem_states.mp (s i).property
         have hcard : (s i).val.card ≤ n := by nlinarith [card_sq_le (s i).val]
         refine le_trans ?_ (Nat.mul_le_mul_left k (Nat.add_le_add hw hcard))
         have hcnt : (s i).val.card = ∑ _ ∈ (s i).val, (1 : ℕ) := by simp
@@ -68,7 +70,8 @@ private theorem interleave (n k : ℕ) :
     have := congrArg (fun u => Sigma.mk i x ∈ u) he
     simpa [data] using this
   simpa only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
-    Fintype.card_le_of_injective (fun s => (⟨pack s, valid s⟩ : ↥(box (k * (n + 1)))))
+    Fintype.card_le_of_injective
+      (fun s => (⟨pack s, valid s⟩ : ↥(box (k * (n + 1)))))
       (fun _ _ h => hpack (congrArg Subtype.val h))
 
 private def growth (x : ℝ) := log ((states ⌊x ^ 2⌋).card)
@@ -96,7 +99,7 @@ private theorem growth_bound (n : ℕ) : growth n / (n + 1) ≤ 3 := by
     unfold q
     rw [exp_neg]
     have h : (n : ℝ) + 2 ≤ (n + 1 : ℝ) * exp a := by
-      have hh := mul_le_mul_of_nonneg_left (add_one_le_exp a) (show 0 ≤ (n : ℝ)+1 by positivity)
+      have hh := mul_le_mul_of_nonneg_left (add_one_le_exp a) (show 0 ≤ (n : ℝ) + 1 by positivity)
       rw [mul_add, show ((n : ℝ) + 1) * a = 1 by unfold a; field_simp] at hh
       linarith
     field_simp
@@ -107,27 +110,29 @@ private theorem growth_bound (n : ℕ) : growth n / (n + 1) ≤ 3 := by
     exact filter_subset _ _
   have lower (s : State) (hs : s ∈ box n) : exp (-(n : ℝ)) ≤ ∏ i ∈ s, q ^ i := by
     have hw : weight s ≤ n ^ 2 := by exact_mod_cast mem_states.mp hs
-    have hs' : ∑ i ∈ s, (i : ℝ) ≤ (n : ℝ)^2 := by
+    have hs' : ∑ i ∈ s, (i : ℝ) ≤ (n : ℝ) ^ 2 := by
       rw [← Nat.cast_sum, ← Nat.cast_pow, Nat.cast_le]
-      exact le_trans (sum_le_sum (fun i _ => by omega : ∀ i ∈ s, i ≤ 2*i+1)) hw
+      exact le_trans (sum_le_sum (fun i _ => by omega : ∀ i ∈ s, i ≤ 2 * i + 1)) hw
     simp_rw [q, ← exp_nat_mul, ← Real.exp_sum, ← sum_mul]
     apply exp_le_exp.mpr
     unfold a
     field_simp
     nlinarith
-  have bound : ((box n).card : ℝ) * exp (-(n : ℝ)) ≤ exp ((n : ℝ) + 2) := calc
-    _ = ∑ _ ∈ box n, exp (-(n : ℝ)) := by simp
-    _ ≤ ∑ s ∈ box n, ∏ i ∈ s, q^i := sum_le_sum lower
-    _ ≤ ∑ s ∈ (range (n ^ 2)).powerset, ∏ i ∈ s, q^i :=
-      sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
-    _ = ∏ i ∈ range (n ^ 2), (1 + q^i) := (prod_one_add _).symm
-    _ ≤ _ := by
-      rw [← log_le_iff_le_exp (by positivity), log_prod (fun _ _ => by positivity)]
-      refine le_trans (sum_le_sum (g := fun i => q^i) (fun i _ => ?_)) ?_
-      · linarith [log_le_sub_one_of_pos (show 0 < 1 + q ^ i by positivity)]
-      · rw [← tsum_geometric_of_lt_one hq.le hq1] at hgeom
-        exact le_trans ((summable_geometric_of_lt_one hq.le hq1).sum_le_tsum _
-          (fun i _ => by positivity)) hgeom
+  have bound : ((box n).card : ℝ) * exp (-(n : ℝ)) ≤ exp ((n : ℝ) + 2) :=
+    calc
+      _ = ∑ _ ∈ box n, exp (-(n : ℝ)) := by simp
+      _ ≤ ∑ s ∈ box n, ∏ i ∈ s, q^i := sum_le_sum lower
+      _ ≤ ∑ s ∈ (range (n ^ 2)).powerset, ∏ i ∈ s, q^i :=
+        sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
+      _ = ∏ i ∈ range (n ^ 2), (1 + q^i) := (prod_one_add _).symm
+      _ ≤ _ := by
+        rw [← log_le_iff_le_exp (by positivity), log_prod (fun _ _ => by positivity)]
+        refine le_trans (sum_le_sum (g := fun i => q ^ i) (fun i _ => ?_)) ?_
+        · linarith [log_le_sub_one_of_pos (show 0 < 1 + q ^ i by positivity)]
+        · rw [← tsum_geometric_of_lt_one hq.le hq1] at hgeom
+          exact le_trans
+            ((summable_geometric_of_lt_one hq.le hq1).sum_le_tsum _ (fun i _ => by positivity))
+            hgeom
   have hc : 0 < ((box n).card : ℝ) := by
     exact_mod_cast card_pos.mpr (show (box n).Nonempty from ⟨∅, by simp [box, weight]⟩)
   rw [← log_le_iff_le_exp (by positivity), log_mul hc.ne' (exp_pos _).ne', log_exp] at bound
@@ -145,16 +150,16 @@ private theorem rate_pos : 0 < rate := by
   rw [growth_nat, show (box 1).card = 2 by decide]
   exact div_pos (log_pos (by norm_num)) (by positivity)
 
-private theorem interleave_log (n k : ℕ) :
-    k * growth n ≤ growth ((k * (n + 1) : ℕ) : ℝ) := by
+private theorem interleave_log (n k : ℕ) : k * growth n ≤ growth ((k * (n + 1) : ℕ) : ℝ) := by
   have hc : 0 < (box n).card := card_pos.mpr ⟨∅, by simp [box, weight]⟩
   rw [growth_nat, growth_nat, ← log_pow]
   exact log_le_log (by positivity) (by exact_mod_cast interleave n k)
 
-/-- Packing k independent states costs at most one extra unit of radius per state.
-Thus the supremum of the discounted rates is also the limiting rate. -/
-private theorem tendsto_growth :
-    Tendsto (fun x : ℝ => growth x / x) atTop (𝓝 rate) := by
+/--
+Packing k independent states costs at most one extra unit of radius per state.
+Thus the supremum of the discounted rates is also the limiting rate.
+-/
+private theorem tendsto_growth : Tendsto (fun x : ℝ => growth x / x) atTop (𝓝 rate) := by
   apply tendsto_order.mpr
   constructor
   · intro b hb
@@ -171,13 +176,13 @@ private theorem tendsto_growth :
       exact Nat.floor_le (mul_nonneg ha hx'.le)
     refine lt_of_lt_of_le hx ?_
     rw [div_mul_eq_mul_div]
-    exact div_le_div_of_nonneg_right ((interleave_log n k).trans
-      (growth_mono (by positivity) hk)) hx'.le
+    exact div_le_div_of_nonneg_right ((interleave_log n k).trans (growth_mono (by positivity) hk))
+      hx'.le
   · intro b hb
-    have ht : Tendsto (fun x : ℝ => rate + 2 * rate / x) atTop
-        (𝓝 rate) := by
-      simpa using (tendsto_const_nhds (x := rate)).add
-        ((tendsto_const_nhds (x := 2 * rate)).div_atTop (tendsto_id (α := ℝ)))
+    have ht : Tendsto (fun x : ℝ => rate + 2 * rate / x) atTop (𝓝 rate) := by
+      simpa using
+        (tendsto_const_nhds (x := rate)).add
+          ((tendsto_const_nhds (x := 2 * rate)).div_atTop (tendsto_id (α := ℝ)))
     filter_upwards [ht.eventually_lt_const hb, eventually_gt_atTop 0] with x hx hx'
     have h := (div_le_iff₀ (by positivity)).mp (rate_le ⌈x⌉₊)
     refine lt_of_le_of_lt ((div_le_iff₀ hx').mpr ?_) hx
@@ -185,23 +190,24 @@ private theorem tendsto_growth :
     rw [add_mul, div_mul_cancel₀ _ hx'.ne']
     nlinarith [Nat.ceil_lt_add_one hx'.le, rate_pos]
 
-private theorem squares :
-    Tendsto (fun n : ℕ ↦ (n : ℝ) ^ 2) atTop atTop :=
+private theorem squares : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ 2) atTop atTop :=
   (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop
 
 /-- Removing the empty state changes the logarithm by at most log 2. -/
-private theorem label_rate {H : ℕ → ℕ} {t : ℝ} (ht : 0 < t)
-    (h : Tendsto (fun n : ℕ ↦ log ((states (H n)).card) / n) atTop (𝓝 t)) :
-    Tendsto (fun n : ℕ ↦ log (Fintype.card (Label (H n))) / n) atTop (𝓝 t) := by
-  have bounds : ∀ᶠ n in atTop,
-      let x : ℝ := (states (H n)).card
-      let y : ℝ := Fintype.card (Label (H n))
-      log x - log 2 ≤ log y ∧ log y ≤ log x := by
+private theorem label_rate
+    {H : ℕ → ℕ} {t : ℝ}
+    (ht : 0 < t) (h : Tendsto (fun n : ℕ ↦ log ((states (H n)).card) / n) atTop (𝓝 t))
+    : Tendsto (fun n : ℕ ↦ log (Fintype.card (Label (H n))) / n) atTop (𝓝 t) := by
+  have bounds
+      : ∀ᶠ n in atTop,
+        let x : ℝ := (states (H n)).card
+        let y : ℝ := Fintype.card (Label (H n))
+        log x - log 2 ≤ log y ∧ log y ≤ log x := by
     filter_upwards [h.eventually_const_lt ht] with n hn
     have hn' : 2 ≤ (states (H n)).card := by
       by_contra! hsmall
       have : (states (H n)).card = 0 ∨ (states (H n)).card = 1 := by omega
-      rcases this with h0|h1
+      rcases this with h0 | h1
       · simp [h0] at hn
       · simp [h1] at hn
     have hx : (2 : ℝ) ≤ (states (H n)).card := by exact_mod_cast hn'
@@ -216,13 +222,14 @@ private theorem label_rate {H : ℕ → ℕ} {t : ℝ} (ht : 0 < t)
   · exact bounds.mono fun n hn ↦ div_le_div_of_nonneg_right hn.2 (Nat.cast_nonneg n)
 
 /-- A cubic factor in a quadratically growing cutoff contributes zero to the rate. -/
-private theorem tag_rate {H : ℕ → ℕ} {c : ℝ} (hc : 0 < c)
-    (hH : Tendsto (fun n : ℕ ↦ (H n : ℝ) / (n:ℝ)^2) atTop (𝓝 c)) :
-    Tendsto (fun n : ℕ ↦ log ((H n + 1 : ℕ) ^ 3) / n) atTop (𝓝 0) := by
+private theorem tag_rate
+    {H : ℕ → ℕ} {c : ℝ}
+    (hc : 0 < c) (hH : Tendsto (fun n : ℕ ↦ (H n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 c))
+    : Tendsto (fun n : ℕ ↦ log ((H n + 1 : ℕ) ^ 3) / n) atTop (𝓝 0) := by
   have hl : Tendsto (fun n : ℕ ↦ log (n : ℝ) / n) atTop (𝓝 0) := by
     simpa [Function.comp_def] using
       (tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp tendsto_natCast_atTop_atTop
-  have h := (hH.add (tendsto_const_nhds.div_atTop (a := (1:ℝ)) squares)).log (by positivity)
+  have h := (hH.add (tendsto_const_nhds.div_atTop (a := (1 : ℝ)) squares)).log (by positivity)
   have g := ((h.div_atTop tendsto_natCast_atTop_atTop).add (hl.const_mul 2)).const_mul 3
   simp only [mul_zero, add_zero] at g
   refine g.congr' ?_
@@ -233,13 +240,15 @@ private theorem tag_rate {H : ℕ → ℕ} {c : ℝ} (hc : 0 < c)
   push_cast
   ring
 
-/-- A positive quadratic energy rate determines the normalized logarithmic
-state count, including for signed integer cutoffs which are eventually positive. -/
-private theorem state_rate {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
-    (h : Tendsto (fun n : ℕ ↦ (B n : ℝ) / 2 / (n : ℝ)^2) atTop
-      (𝓝 (w / (2 * rate^2)))) :
-    Tendsto (fun n : ℕ ↦ log ((states (B n)).card) / n) atTop (𝓝 (√w)) := by
-  have hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / (n : ℝ)^2) atTop (𝓝 (w / rate^2)) := by
+/--
+A positive quadratic energy rate determines the normalized logarithmic
+state count, including for signed integer cutoffs which are eventually positive.
+-/
+private theorem state_rate
+    {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
+    (h : Tendsto (fun n : ℕ ↦ (B n : ℝ) / 2 / (n : ℝ) ^ 2) atTop (𝓝 (w / (2 * rate ^ 2))))
+    : Tendsto (fun n : ℕ ↦ log ((states (B n)).card) / n) atTop (𝓝 (√w)) := by
+  have hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 (w / rate ^ 2)) := by
     convert h.const_mul 2 using 1
     · funext n
       ring
@@ -254,7 +263,8 @@ private theorem state_rate {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
     exact div_mul_cancel₀ _ (by positivity)
   have hs : Tendsto (fun n : ℕ ↦ √(X n) / n) atTop (𝓝 (√w / rate)) := by
     simpa only [Real.sqrt_div (show 0 ≤ w from hw.le), Real.sqrt_sq hc.le,
-      Real.sqrt_div' _ (sq_nonneg (_ : ℝ)), Real.sqrt_sq (Nat.cast_nonneg _)] using hB.sqrt
+        Real.sqrt_div' _ (sq_nonneg (_ : ℝ)), Real.sqrt_sq (Nat.cast_nonneg _)]
+      using hB.sqrt
   have ha := (tendsto_growth.comp (Real.tendsto_sqrt_atTop.comp hX)).mul hs
   change Tendsto _ _ (𝓝 (rate * (√w / rate))) at ha
   rw [show rate * (√w / rate) = √w by rw [mul_comm, div_mul_cancel₀ _ hc.ne']] at ha
@@ -264,37 +274,44 @@ private theorem state_rate {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
   rw [← mul_div_assoc, div_mul_cancel₀ _ (sqrt_pos.mpr hn).ne', growth, sq_sqrt hn.le]
   simp only [X, Int.floor_intCast]
 
-/-- Choose even input cutoffs. Rounding the upper channel first determines
-an integral shift, and the lower channel is its reflection about the sum. -/
-theorem exists_scaled_dimensions (t u δ : ℝ) (ht : 0 < t) (hu : 0 < u)
-    (hlo : -(t^2 + u^2) < δ) (hhi : δ < t^2 + u^2) :
-    ∃ (H E : ℕ → ℕ) (s : ℕ → ℤ),
-      Tendsto (fun n : ℕ ↦ log (Fintype.card (Label (H n))) / n) atTop (𝓝 t) ∧
-      Tendsto (fun n : ℕ ↦ log ((states (E n)).card) / n) atTop (𝓝 u) ∧
-      Tendsto (fun n : ℕ ↦ log (((H n+1)^3 * (states ((E n : ℤ) + H n + 2*s n)).card : ℕ)) / n)
-        atTop (𝓝 (√(t^2 + u^2 + δ))) ∧
-      Tendsto (fun n : ℕ ↦ log (((H n+1)^3 * (states ((E n : ℤ) + H n - 2*s n)).card : ℕ)) / n)
-        atTop (𝓝 (√(t^2 + u^2 - δ))) := by
+/--
+Choose even input cutoffs. Rounding the upper channel first determines
+an integral shift, and the lower channel is its reflection about the sum.
+-/
+theorem exists_scaled_dimensions
+    (t u δ : ℝ) (ht : 0 < t) (hu : 0 < u) (hlo : -(t ^ 2 + u ^ 2) < δ) (hhi : δ < t ^ 2 + u ^ 2)
+    : ∃ (H E : ℕ → ℕ) (s : ℕ → ℤ),
+      Tendsto (fun n : ℕ ↦ log (Fintype.card (Label (H n))) / n) atTop (𝓝 t)
+        ∧ Tendsto (fun n : ℕ ↦ log ((states (E n)).card) / n) atTop (𝓝 u)
+        ∧ Tendsto
+          (fun n : ℕ ↦ log (((H n + 1) ^ 3 * (states ((E n : ℤ) + H n + 2 * s n)).card : ℕ)) / n)
+          atTop (𝓝 (√(t ^ 2 + u ^ 2 + δ)))
+        ∧ Tendsto
+          (fun n : ℕ ↦ log (((H n + 1) ^ 3 * (states ((E n : ℤ) + H n - 2 * s n)).card : ℕ)) / n)
+          atTop (𝓝 (√(t ^ 2 + u ^ 2 - δ))) := by
   let a (x : ℝ) (n : ℕ) := ⌊(x / (2 * rate^2)) * (n : ℝ)^2⌋₊
-  have ha (x : ℝ) (hx : 0 ≤ x) :
-      Tendsto (fun n : ℕ ↦ (a x n : ℝ) / (n : ℝ)^2) atTop (𝓝 (x / (2 * rate^2))) :=
-    (tendsto_nat_floor_mul_div_atTop (by positivity : 0 ≤ x / (2 * rate^2))).comp squares
-  let H (n) := 2 * a (t^2) n
-  let E (n) := 2 * a (u^2) n
-  let s (n) : ℤ := (a (t^2 + u^2 + δ) n : ℤ) - a (u^2) n - a (t^2) n
-  have input (x : ℝ) (hx : 0 < x) :
-      Tendsto (fun n : ℕ ↦ log ((states (2 * a (x^2) n : ℕ)).card) / n) atTop (𝓝 x) := by
-    have h := state_rate (B := fun n ↦ (2 * a (x^2) n : ℕ)) (sq_pos_of_pos hx)
-      (by simpa [mul_div_cancel_left₀] using ha _ (sq_nonneg x))
+  have ha (x : ℝ) (hx : 0 ≤ x)
+      : Tendsto (fun n : ℕ ↦ (a x n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 (x / (2 * rate ^ 2))) :=
+    (tendsto_nat_floor_mul_div_atTop (by positivity : 0 ≤ x / (2 * rate ^ 2))).comp squares
+  let H (n) := 2 * a (t ^ 2) n
+  let E (n) := 2 * a (u ^ 2) n
+  let s (n) : ℤ := (a (t ^ 2 + u ^ 2 + δ) n : ℤ) - a (u ^ 2) n - a (t ^ 2) n
+  have input (x : ℝ) (hx : 0 < x)
+      : Tendsto (fun n : ℕ ↦ log ((states (2 * a (x ^ 2) n : ℕ)).card) / n) atTop (𝓝 x) := by
+    have h :=
+      state_rate (B := fun n ↦ (2 * a (x ^ 2) n : ℕ)) (sq_pos_of_pos hx) (by
+        simpa [mul_div_cancel_left₀] using ha _ (sq_nonneg x))
     simpa only [sqrt_sq hx.le] using h
   have hc := rate_pos
-  have htag : Tendsto (fun n : ℕ ↦ log ((H n+1 : ℕ)^3) / n) atTop (𝓝 0) :=
-    tag_rate (c := 2 * (t^2 / (2 * rate^2))) (by positivity) (by
-      simpa only [H,Nat.cast_mul,Nat.cast_ofNat,mul_div_assoc] using
+  have htag : Tendsto (fun n : ℕ ↦ log ((H n + 1 : ℕ) ^ 3) / n) atTop (𝓝 0) :=
+    tag_rate (c := 2 * (t ^ 2 / (2 * rate ^ 2))) (by positivity) (by
+      simpa only [H, Nat.cast_mul, Nat.cast_ofNat, mul_div_assoc] using
         (ha _ (sq_nonneg t)).const_mul 2)
-  have tagged {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
-      (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / 2 / (n : ℝ)^2) atTop (𝓝 (w / (2 * rate^2)))) :
-      Tendsto (fun n : ℕ ↦ log (((H n+1)^3 * (states (B n)).card : ℕ)) / n)
+  have tagged
+      {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
+      (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / 2 / (n : ℝ) ^ 2) atTop (𝓝 (w / (2 * rate ^ 2))))
+      : Tendsto
+        (fun n : ℕ ↦ log (((H n + 1) ^ 3 * (states (B n)).card : ℕ)) / n)
         atTop (𝓝 (√w)) := by
     have h := state_rate hw hB
     refine (by simpa only [zero_add] using htag.add h : Tendsto _ _ (𝓝 (√w))).congr' ?_
@@ -302,16 +319,24 @@ theorem exists_scaled_dimensions (t u δ : ℝ) (ht : 0 < t) (hu : 0 < u)
     have hn' : (states (B n)).card ≠ 0 := by intro hz; simp [hz] at hn
     rw [Nat.cast_mul, log_mul (by positivity) (by positivity), add_div]
     rw [Nat.cast_pow]
-  have plus := ha (t^2 + u^2 + δ) (by linarith)
-  refine ⟨H,E,s,label_rate ht (input t ht),input u hu,tagged (by linarith) ?_,tagged (by linarith) ?_⟩
+  have plus := ha (t ^ 2 + u ^ 2 + δ) (by linarith)
+  refine ⟨
+    H,
+    E,
+    s,
+    label_rate ht (input t ht),
+    input u hu,
+    tagged (by linarith) ?_,
+    tagged (by linarith) ?_
+  ⟩
   · convert plus using 1
     funext n
-    dsimp [E,H,s]
+    dsimp [E, H, s]
     push_cast
     ring
   · convert (((ha _ (sq_nonneg t)).add (ha _ (sq_nonneg u))).const_mul 2).sub plus using 1
     · funext n
-      dsimp [E,H,s]
+      dsimp [E, H, s]
       push_cast
       ring
     · congr 1

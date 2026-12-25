@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Disjoint
 public import OAI.NumberTheory.RankCircuits.LT.Base.Fixed
@@ -13,8 +14,7 @@ open XL.Auto Amp
 
 variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
 
-def bell : Amp (Ade E)ˣ →⋆ₐ[ℂ] Amp (GL2 (Ade E)) :=
-  pushHom GL2.scalar GL2.continuous_scalar
+def bell : Amp (Ade E)ˣ →⋆ₐ[ℂ] Amp (GL2 (Ade E)) := pushHom GL2.scalar GL2.continuous_scalar
 
 lemma scalar_commute (z : (Ade E)ˣ) (A : Amp (GL2 (Ade E))) :
     Commute (point (GL2.scalar z)) A :=
@@ -29,8 +29,7 @@ variable (t : Flight F E)
 lemma continuous_send : Continuous t.NAU :=
   Units.continuous_map (by exact Ade.continuous_normMap _)
 
-def carry : Amp (Ade E)ˣ →⋆ₐ[ℂ] Amp (Ade F)ˣ :=
-  pushHom t.NAU (continuous_send t)
+def carry : Amp (Ade E)ˣ →⋆ₐ[ℂ] Amp (Ade F)ˣ := pushHom t.NAU (continuous_send t)
 
 lemma norm_fold (z : (Ade E)ˣ) :
     ↑(bfold (Ade.mapU t.job) t.d z : (Ade E)ˣ) = Ade.map t.i (t.NAU z) := by

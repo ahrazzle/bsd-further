@@ -16,8 +16,6 @@ namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous
 open Leaf
-open scoped Rack
-set_option synthInstance.maxSize 4096
 
 variable {P A B D : Obj.{0}}
 open HChannel
@@ -53,9 +51,6 @@ theorem boil_equiv [Testable P] [Testable A] [Testable B] {g : Scale}
   refine ⟨e, fun p => ?_⟩
   change ((gibbs (x p)).map e).tv (gibbs (y p)) ≤ 0
   rw [map_gibbs, show (fun b => x p (e.symm b)) = y p by funext b; simp [h], Prob.tv_self]
-
-@[internal] def rperm {E : EC.Env} (o : ReadPerm E) : Packet E ⟶ᵢ Packet E :=
-  opack fun p => o p
 
 theorem pull_precomp {C : Obj.{0}} (K : HChannel B) (f : A ⟶ᵢ B) (x : C ⟶ᵢ A)
     (y : C ⟶ᵢ B) (h : ∀ p, f (x p) = y p) :

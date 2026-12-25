@@ -73,7 +73,7 @@ theorem caps_close (b : g.book.Enc α) {t : α → β}
   apply caps_error p (by rw [b.host_read, W.rk_H]; exact b.register.pos)
     (b.law_read ht)
   rw [Real.coe_toNNReal']
-  exact max_le hn (by money)
+  exact max_le hn (mul_nonneg (by norm_num) p.L_pos.le)
 
 theorem read_rk (b : g.book.Enc α) (t : α → β) : 0 < (b.read t).host.rk := by
   rw [b.host_read, W.rk_H]
@@ -81,7 +81,8 @@ theorem read_rk (b : g.book.Enc α) (t : α → β) : 0 < (b.read t).host.rk := 
 
 theorem gen_close (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
     (g.z.read id).d₂ g.gen ≤ 1 / p.P ^ 50000 :=
-  caps_close (g := g) g.z (uniform_id _) (by rw [logFresh]; money)
+  caps_close (g := g) g.z (uniform_id _) (by
+    rw [logFresh]; exact mul_le_mul_of_nonneg_right (by norm_num) p.L_pos.le)
 
 theorem gen_size (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
     g.gen.size ∈ Set.Icc 1 p.L := by
@@ -96,12 +97,21 @@ theorem gen_size (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
       (z := (W.H g.z.box).anchor 0) (by wt)
     rw [d₂_zero u, d₂_zero v, w] at h
     have := g.gen_close
-    money
+    -- `1 + 1 / P ^ 50000 ≤ 2 ≤ √(4 * L)`, as `L ≥ 50`.
+    have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
+      rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
+    have h₂ : 2 ≤ √(4 * p.L) := (Real.le_sqrt' (by norm_num)).mpr (by linarith [fifty_le_L p])
+    linarith
   · have h := d₂_triangle (v.trans u.symm)
       (z := (W.H g.z.box).anchor 0) (by wt)
     rw [d₂_zero u, d₂_zero v, w, d₂_comm (v.trans u.symm)] at h
     have := g.gen_close
-    money
+    -- `1 / P ^ 50000 + √(4 * L) ≤ 1 + (L - 1)`, as `4 * L ≤ (L - 1) ^ 2` for `L ≥ 50`.
+    have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
+      rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
+    have hL := fifty_le_L p
+    have h₂ : √(4 * p.L) ≤ p.L - 1 := (Real.sqrt_le_left (by linarith)).mpr (by nlinarith)
+    linarith
 
 end
 
@@ -115,7 +125,11 @@ theorem Good.caps_motion (hτ : 1/p.L ≤ τ)
     (b : g.book.Enc α) {t : α → G} (ht : Uniform t) (f : G → G) :
     g.motion b ((p.L/2) • (b.read t).rnd (caps p)) (f ∘ t) ≤ 1.5 * τ :=
   h.motion_le hτ h.stable b ht f (by wt)
-    ((caps_close (g := g) b ht h.logCard.le).trans (by money))
+    ((caps_close (g := g) b ht h.logCard.le).trans
+      -- `L ^ 3 ≤ P ^ 3 ≤ P ^ 50000`, as `L ≤ P`.
+      (one_div_le_one_div_of_le (pow_pos p.L_pos 3)
+        ((pow_le_pow_left₀ p.L_pos.le (L_le_P p) 3).trans
+          (pow_le_pow_right₀ p.one_lt_P.le (by norm_num)))))
 
 theorem Good.mark_tag (r : p.Labels G) : g.Mark g.pkt (g.tag r) :=
   (h.mark _ (uniform_snd _ _) _).add (h.mark _ (uniform_label r) _)
@@ -170,7 +184,6 @@ private theorem hits [Nonempty G] {t : Word p G → β} (ht : Uniform t)
   have hm : Uniform m := (uniform_snd _ _).comp (uniform_fst _ _)
   have h : m ∘ i = m ∘ j := funext hy
   let x := g.word.read m + g.word.read t
-  have hx : x.host = W.H g.word.box := by unfold x; wt
   have iso (k) : (W.Harr (g.word.arrow g.word k)).Iso := by wt
   have hp : prob (fun a => t (i a) ≠ e (t (j a))) ≤ 1 / p.P ^ 59000 :=
     prob_edge_le ((uniform_fst _ _).comp (uniform_fst _ _))
@@ -179,7 +192,13 @@ private theorem hits [Nonempty G] {t : Word p G → β} (ht : Uniform t)
   refine (add_le_add le_rfl
     (d₂_triangle (y := (W.Harr (g.word.arrow g.word j)).act x) (by wt) (by wt))).trans ?_
   rwₒ [(iso i).push.d₂, (iso j).push.d₂, d₂_comm]
-  refine (add_le_add near (add_le_add (show _ ≤ 1 / p.P^13000 from ?_) near)).trans (by money)
+  -- `2 / P ^ 49000 + 1 / P ^ 13000 ≤ 3 / P ^ 13000 ≤ 1 / P ^ 12000`.
+  have sum : 1 / p.P ^ 49000 + (1 / p.P ^ 13000 + 1 / p.P ^ 49000) ≤ 1 / p.P ^ 12000 := by
+    have a : 1 / p.P ^ 49000 ≤ 1 / p.P ^ 13000 :=
+      one_div_le_one_div_of_le (pow_pos p.P_pos _) (pow_le_pow_right₀ p.one_lt_P.le (by norm_num))
+    have b : 3 / p.P ^ 13000 ≤ 1 / p.P ^ 12000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    linear_combination 2 * a + b
+  refine (add_le_add near (add_le_add (show _ ≤ 1 / p.P^13000 from ?_) near)).trans sum
   unfold x
   rwₒ [(iso i).push.add, (iso j).push.add,
     g.word.act_read _ _ hm, g.word.act_read _ _ ht,
@@ -189,8 +208,26 @@ private theorem hits [Nonempty G] {t : Word p G → β} (ht : Uniform t)
   have tj : Uniform (t ∘ j) := ht.comp (uniform_equiv j)
   rw [d₂_self, zero_add, ← g.word.read_map tj e]
   refine (g.word.d₂_le ti ((uniform_equiv e).comp tj)).trans ?_
+  have hL := p.L_pos
   refine (mul_le_mul (mul_le_mul_of_nonneg_left (add_le_add hc le_rfl) (by norm_num))
-    (Real.sqrt_le_sqrt (Real.sqrt_le_sqrt hp)) (Real.sqrt_nonneg _) (by money)).trans (by money)
+    (Real.sqrt_le_sqrt (Real.sqrt_le_sqrt hp)) (Real.sqrt_nonneg _) (by positivity)).trans ?_
+  -- `√√(1 / P ^ 59000) = 1 / P ^ 14750` and `1000 * (1e9 * L + 1) ≤ 2 ^ 40 * P ≤ P ^ 2`,
+  -- using `L ≤ P` and `1 ≤ P`.
+  have hP : 0 ≤ 1 / p.P ^ 14750 := (one_div_pos.mpr (pow_pos p.P_pos _)).le
+  have hs : √√(1 / p.P ^ 59000) = 1 / p.P ^ 14750 := by
+    rw [show (1 : ℝ) / p.P ^ 59000 = ((1 / p.P ^ 14750) ^ 2) ^ 2 by ring,
+      Real.sqrt_sq (sq_nonneg _), Real.sqrt_sq hP]
+  have hc : 1000 * (1e9 * p.L + 1) ≤ p.P ^ 2 := by
+    have h40 := p.two_pow_le_P (k := 40) (by norm_num)
+    calc 1000 * (1e9 * p.L + 1) ≤ 2 ^ 40 * p.P := by linarith [L_le_P p, p.one_lt_P]
+      _ ≤ p.P * p.P := mul_le_mul_of_nonneg_right h40 p.P_pos.le
+      _ = p.P ^ 2 := by ring
+  rw [hs]
+  calc 1000 * (1e9 * p.L + 1) * (1 / p.P ^ 14750) ≤ p.P ^ 2 * (1 / p.P ^ 14750) :=
+        mul_le_mul_of_nonneg_right hc hP
+    _ = 1 / p.P ^ 14748 := by field_simp
+    _ ≤ 1 / p.P ^ 13000 :=
+        one_div_le_one_div_of_le (pow_pos p.P_pos _) (pow_le_pow_right₀ p.one_lt_P.le (by norm_num))
 
 theorem Good.near (h : g.Good τ) (r : p.Labels G)
     {t : Word p G → β} {x z : W.G.Back.NFlag}
@@ -206,8 +243,10 @@ theorem Good.near (h : g.Good τ) (r : p.Labels G)
   rwₒ [eq, g.pkt.read_fst g.z (uniform_snd _ _), ← hx, rr_add_mul]
   refine (d₂_triangle (y := g.tag r * x) (by wt) (by wt)).trans ?_
   rwₒ [d₂_mul_right _ hr, d₂_mul_left hs, tag]
-  refine (add_le_add ((d₂_add (by wt) (by wt) (by wt)).trans (add_le_add a b)) d).trans
-    (by money)
+  refine (add_le_add ((d₂_add (by wt) (by wt) (by wt)).trans (add_le_add a b)) d).trans ?_
+  -- `3 / P ^ 50000 ≤ 1 / P ^ 49000`.
+  have := p.div_P_pow_le (c := 3) (a := 49000) (b := 50000) (by norm_num) (by norm_num)
+  linear_combination this
 
 variable [W.Strict]
 
@@ -218,7 +257,7 @@ theorem Good.coherence (h : g.Good τ) (r : p.Labels G) (i j : Index p)
   dsimp only
   rw [rr_eq]
   refine hits (g := g) ((uniform_label r).comp (uniform_fst _ (Fresh p)))
-    (by rw [h.logCard]; money)
+    (by rw [h.logCard]; exact mul_le_mul_of_nonneg_right (by norm_num) p.L_pos.le)
     (kick G (bits i)) (kick G (bits j)) (Equiv.refl G) (fun _ => rfl) ?_
     (by unfold tag; wt) ?_
   · intro a ha
@@ -227,7 +266,7 @@ theorem Good.coherence (h : g.Good τ) (r : p.Labels G) (i j : Index p)
   · refine h.near r ((g.pkt.read_fst g.z (uniform_label r)).trans (rr_eq ..))
       (by wt) (by wt) ?_
     rw [d₂_self]
-    money
+    exact (one_div_pos.mpr (pow_pos p.P_pos _)).le
 
 theorem Good.kick_motion (h : g.Good τ) (r : p.Labels G) (i : Index p) :
     let y := g.tag r * g.gen
@@ -236,7 +275,7 @@ theorem Good.kick_motion (h : g.Good τ) (r : p.Labels G) (i : Index p) :
   have v : Uniform (@id (Fresh p)) := uniform_id _
   have k : Real.log (Nat.card (G × Fresh p)) ≤ 1e9 * p.L := by
     rw [Nat.card_prod, Nat.cast_mul, Real.log_mul, h.logCard, logFresh]
-    · money
+    · linarith [p.L_pos]
     · exact_mod_cast Nat.card_pos.ne'
     · exact_mod_cast Nat.card_pos.ne'
   have hz : (g.tag r * g.gen).host = W.H g.word.box := by unfold tag gen; wt
@@ -260,7 +299,14 @@ theorem Good.torch_good [W.Strict] [W.TensorCompat] [Fintype G]
   on _ := g.word.arrow_on _ _
   iso _ := g.word.arrow_iso _ _
   card := logIndex p
-  codes := by rw [← Nat.card_eq_fintype_card, h.logCard]; money
+  codes := by
+    rw [← Nat.card_eq_fintype_card, h.logCard]
+    -- `L ≤ 100 X` and `2 ^ 37 ≤ X`, so `400e6 * L ≤ 4e10 * X ≤ X ^ 2 / 2 ≤ P / 2`.
+    have hX := two_pow_le_X p (k := 37) (by norm_num)
+    calc 400e6 * p.L ≤ 2 ^ 37 * p.X / 2 := by linarith [L_le_hundred_mul_X p, p.X_pos]
+      _ ≤ p.X * p.X / 2 := by gcongr
+      _ = p.X ^ 2 / 2 := by ring
+      _ ≤ p.X ^ 100 / 2 := by gcongr; exacts [p.one_lt_X.le, by norm_num]
   motion r := h.kick_motion (rep r)
   coh r := h.coherence (rep r)
 

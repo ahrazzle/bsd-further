@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 
@@ -112,15 +113,6 @@ lemma gap_cross (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
   gap_of_codim (φ := (v.red h A).cross (v.red h B) (v.spec h A X))
     (fun _ u => a.codim_cross p b u) (fun _ _ => Ob.cross_sup_right ..) u u'
 
-lemma gap_cross' (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
-    (u : U ≤ (v.red h B).full) (u' : U' ≤ (v.red h B).full) :
-    W.charge.gap
-        ((v.red h B).cross (v.red h A) U (v.spec h A X))
-        ((v.red h B).cross (v.red h A) U' (v.spec h A X)) =
-      (W.η.ob A).codim X * W.charge.gap U U' :=
-  gap_of_codim (φ := (fun U => (v.red h B).cross (v.red h A) U (v.spec h A X)))
-    (fun _ u => (a.codim_cross' p b u).trans (mul_comm ..)) (fun _ _ => Ob.cross_sup_left ..) u u'
-
 lemma cross_inf (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
     (u : U ≤ (v.red h B).full) (u' : U' ≤ (v.red h B).full) :
     (v.red h A).cross (v.red h B) (v.spec h A X) (U ⊓ U') =
@@ -137,20 +129,14 @@ lemma cross_inf' (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
     (v.red h B).cross (v.red h A) (U ⊓ U') (v.spec h A X) =
       (v.red h B).cross (v.red h A) U (v.spec h A X) ⊓
       (v.red h B).cross (v.red h A) U' (v.spec h A X) :=
-  inf_of_codim (φ := (fun U => (v.red h B).cross (v.red h A) U (v.spec h A X)))
-    ((v.tor_red p _).mul_right _) (fun _ u => (a.codim_cross' p b u).trans (mul_comm ..))
-    (fun _ u => Ob.cross_le_full u (a.spec_le p))
-    (fun _ _ h => Ob.cross_mono _ _ h le_rfl)
-    (fun _ _ => Ob.cross_sup_left ..) u u'
+by
+  have e := congrArg ((v.red h A).swap (v.red h B)).map (a.cross_inf p b u u')
+  rwa [Ob.map_swap_cross (a.spec_le p) (inf_le_left.trans u), (Ob.mono_swap ..).map_inf,
+    Ob.map_swap_cross (a.spec_le p) u, Ob.map_swap_cross (a.spec_le p) u'] at e
 
 private lemma sup_insert_left {L : Type*} [SemilatticeSup L] (x y z : L) :
     x ⊔ (y ⊔ z) = (y ⊔ x) ⊔ (y ⊔ z) := by
   rw [sup_comm y x, sup_assoc x, ← sup_assoc y y, sup_idem]
-
-private lemma sup_insert_right {L : Type*} [SemilatticeSup L] (x y z : L) :
-    x ⊔ (z ⊔ y) = (x ⊔ y) ⊔ (z ⊔ y) := by
-  rw [sup_comm z y, sup_comm x y]
-  exact sup_insert_left x y z
 
 lemma comap_cross (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B) (d : W.Bundle D)
     {f} (hf : f :ₒ v.red h B ⟶ v.red h D) (u : U ≤ (v.red h D).full) :
@@ -181,24 +167,11 @@ lemma comap_cross' (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B) (d : W.Bundle 
     (f * (v.red h A).id).comap
       ((v.red h D).cross (v.red h A) U (v.spec h A X)) =
       (v.red h B).cross (v.red h A) (f.comap U) (v.spec h A X) := by
-  have src : (f * (v.red h A).id).src = (v.red h B) * (v.red h A) := by
-    rw [Arr.src_mul, hf.src, Ob.src_id]
-  have hu : f.comap U ≤ (v.red h B).full := hf.src ▸ f.comap_le_full U
-  have hi : f.im ≤ (v.red h D).full := hf.tgt ▸ f.im_le_full
-  apply eq_of_codim ((v.tor_red p _).mul_right _)
-  · rw [← src]
-    exact Arr.comap_le_full ..
-  · simpa only [hf.src, hf.tgt, Ob.src_id, Ob.tgt_id, Ob.comap_id,
-      inf_of_le_left (a.spec_le p)] using
-      Arr.cross_le_comap_mul f (v.red h A).id U (v.spec h A X)
-  rw [a.codim_cross' p b hu, mul_comm,
-    show W.charge.codim (v.red h B) (f.comap U) = W.charge.gap f.im U by
-      rw [← hf.src, Charge.codim_comap],
-    ← src, Charge.codim_comap, Arr.im_mul, Ob.im_id,
-    ← a.gap_cross' p d hi u, Charge.gap_eq_sup, Charge.gap_eq_sup,
-    Ob.cross, Ob.cross]
-  congr 2
-  exact sup_insert_right ..
+  have e := Arr.swap_map_comap_mul (v.red h A).id f
+    ((v.red h A).cross (v.red h D) (v.spec h A X) U)
+  rw [Ob.src_id, Ob.tgt_id, hf.src, hf.tgt, Ob.map_swap_cross (a.spec_le p) u,
+    a.comap_cross p b d hf u, Ob.map_swap_cross (a.spec_le p) (hf.src ▸ f.comap_le_full U)] at e
+  exact e.symm
 
 end Dom
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

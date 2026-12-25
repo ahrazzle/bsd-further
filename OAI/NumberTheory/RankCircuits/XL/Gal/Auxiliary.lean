@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Loom
@@ -12,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
-
 
 variable {p : Nat.Primes}
 
@@ -54,11 +54,9 @@ namespace Auxiliary
 
 variable {a : Anchor p} {S Q : Finset Nat.Primes}
 
-abbrev Charts (a : Anchor p) (S : Finset Nat.Primes) :=
-  (q : S) → Gauge (a.bar.here q.val)
+abbrev Charts (a : Anchor p) (S : Finset Nat.Primes) := (q : S) → Gauge (a.bar.here q.val)
 
-def room (a : Anchor p) (S Q : Finset Nat.Primes) : Set (Packet a) :=
-  {V | ∀ q ∉ S ∪ Q, V.Ur q}
+def room (a : Anchor p) (S Q : Finset Nat.Primes) : Set (Packet a) := {V | ∀ q ∉ S ∪ Q, V.Ur q}
 
 def localVals (b : Charts a S) : Set (Packet a → QL p) :=
   {f | ∃ q : S, ∃ g i j, f = fun V => ((b q).slice (V.here q.val)).rho g i j}
@@ -150,11 +148,9 @@ lemma coc_framed (hur : ∀ q ∉ S, a.bar.Ur q) (t : jets b Q × sl p) :
     rw [coc_val, Resid.Jet.coc_val, hx, map_add]
     rfl
 
-abbrev Still (a : Anchor p) (S : Finset Nat.Primes) :=
-  (q : S) → (a.bar.here q.val).fixSl
+abbrev Still (a : Anchor p) (S : Finset Nat.Primes) := (q : S) → (a.bar.here q.val).fixSl
 
-def still (a : Anchor p) (S : Finset Nat.Primes) :=
-  ∑ q : S, (a.bar.here q.val).h0
+def still (a : Anchor p) (S : Finset Nat.Primes) := ∑ q : S, (a.bar.here q.val).h0
 
 set_option maxHeartbeats 1000000 in
 lemma extra_size (a : Anchor p) (S) :
@@ -166,7 +162,8 @@ lemma extra_size (a : Anchor p) (S) :
   intro x _
   simpa only [Resid.h0] using Thin.card_module p (a.bar.here x.val).fixSl
 
-def framedSet (a : Anchor p) (S Q : Finset Nat.Primes) : Set ((GQ → sl p) × ({q // q ∈ S} → sl p)) :=
+def framedSet (a : Anchor p) (S Q : Finset Nat.Primes)
+    : Set ((GQ → sl p) × ({q // q ∈ S} → sl p)) :=
   {z | a.bar.Framed S Q z.1 z.2}
 
 lemma inject (hur : ∀ q ∉ S, a.bar.Ur q) (b : Charts a S) (Q) :
@@ -230,25 +227,28 @@ lemma power {e : ℕ} (h : Thin p e (jets b Q)) :
   exact congrArg Subtype.val (hg ⟨_,hm⟩ fun j =>
     (T.jet_trace (gs j)).zero_d (hk ⟨(T.jet_trace _).mem, ht j⟩))
 
-theorem auxiliary [TW] (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5)
+theorem auxiliary
+    [TW]
+    (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5)
     (a : Anchor p) (had : a.bar.Adequate)
-    (S : Finset Nat.Primes) (hm : p ∈ S) (hur : ∀ q ∉ S, a.bar.Ur q)
-    (b : Charts a S) :
-    ∃ e h : ℕ, e + (∑ q : S, (a.bar.here q.val).h0) + 1 = h ∧
-      ∀ n : ℕ, 1 ≤ n →
-      ∃ Q : Finset Nat.Primes, Q.card = h ∧ a.Aux S n Q ∧
-      ∃ gs : Fin e → GQ, Anchor.Power b Q gs := by
+    (S : Finset Nat.Primes) (hm : p ∈ S) (hur : ∀ q ∉ S, a.bar.Ur q) (b : Charts a S)
+    : ∃ e h : ℕ,
+      e + (∑ q : S, (a.bar.here q.val).h0) + 1 = h
+        ∧ ∀ n : ℕ,
+          1 ≤ n
+            → ∃ Q : Finset Nat.Primes,
+              Q.card = h ∧ a.Aux S n Q ∧ ∃ gs : Fin e → GQ, Anchor.Power b Q gs := by
   obtain ⟨h, he⟩ := TW.primes hp a had S hm hur
-  have one (n) (hn : 1 ≤ n) :
-      ∃ Q : Finset Nat.Primes, Q.card = h ∧ a.Aux S n Q ∧
-        still a S + 1 ≤ h ∧ Thin p (h - (still a S + 1)) (jets b Q) := by
-    obtain ⟨Q,hc,hq,hf⟩ := he n hn
-    exact ⟨Q,hc,hq,jets_thin hur b (thin_finset (fun t ht => hf t (fun _ hz => ht hz)))⟩
-  obtain ⟨_,_,_,hl,_⟩ := one 1 le_rfl
+  have one (n) (hn : 1 ≤ n)
+      : ∃ Q : Finset Nat.Primes,
+        Q.card = h ∧ a.Aux S n Q ∧ still a S + 1 ≤ h ∧ Thin p (h - (still a S + 1)) (jets b Q) := by
+    obtain ⟨Q, hc, hq, hf⟩ := he n hn
+    exact ⟨Q, hc, hq, jets_thin hur b (thin_finset (fun t ht => hf t (fun _ hz => ht hz)))⟩
+  obtain ⟨_, _, _, hl, _⟩ := one 1 le_rfl
   refine ⟨h - (still a S + 1), h, ?_, fun n hn => ?_⟩
   · rw [add_assoc]; exact Nat.sub_add_cancel hl
-  · obtain ⟨Q,hc,hq,_,ht⟩ := one n hn
-    exact ⟨Q,hc,hq,power ht⟩
+  · obtain ⟨Q, hc, hq, _, ht⟩ := one n hn
+    exact ⟨Q, hc, hq, power ht⟩
 
 end Auxiliary
 

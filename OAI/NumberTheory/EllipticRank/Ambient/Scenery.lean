@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Square.Station
@@ -34,8 +35,8 @@ structure Scenery extends StationField where
   prime_fit : primes.card ≤ dial.I.l
   depth_fit : 0 ≤ bar ∧ 2 * bar ≤ dial.I.B
   scene : Scene
-  costs : Config.Costs scene K
-  desk : DeskTheory.Proof.Kit costs
+  costs : XCfg.Costs scene K
+  desk : DeskTheory.Proof.XKit costs
   chart : Wind.Chart scene (Housing.Axis dial.d)
 
 attribute [instance] Scenery.finite Scenery.nonempty Scenery.pad_pos

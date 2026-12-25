@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Bunch
 public import OAI.NumberTheory.RankCircuits.Crystal.Descent
@@ -87,8 +88,6 @@ lemma rows_mem {d e k} {I : Type*} {x : I → ℂ} (hx : ∀ i, x i ∈ J.S)
     (i : Cluster d e k → I) (t) :
     rows (J:=J) i t x ∈ J.S := J.S.sum_mem fun _ _ => J.S.mul_mem (Stave.mem ..) (hx _)
 
-open scoped SumMist
-
 lemma crease {d e j n : ℕ} (hn : 0 < n)
     (hd : d+2 < J.d^2) (he : e+2 < J.d^2) (hj : j+16*n ≤ J.d^2)
     {f : G×G → ℂ} (mem : ∀ t, f t ∈ J.S) (val : ∀ t, r.p.B 0 (f t))
@@ -105,7 +104,7 @@ lemma crease {d e j n : ℕ} (hn : 0 < n)
   have card : Fintype.card O < J.d^100 := by
     unfold O I
     rw [Fintype.card_sum, Fintype.card_sum, Fintype.card_sum, @Fintype.card_prod G G,Grid.card]
-    mist only [Stave.count J hd.le he.le hj,
+    lcash +allPairs only [Stave.count J hd.le he.le hj,
       Stave.count J hd.le he.le (show 16*n ≤ J.d^2 by omega),J.d_large]
   let Q (k : ℕ) : ℂ := r.q.val^k
   let L : O → (I → ℂ) →ₗ[ℂ] ℂ := Sum.elim

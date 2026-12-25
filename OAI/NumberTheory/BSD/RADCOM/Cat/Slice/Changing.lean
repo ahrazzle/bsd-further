@@ -44,7 +44,6 @@ variable (s : C.Slice) (f : C.Arr)
 @[simp] theorem p_preMid : (s.preMid f).p = s.p ⊚ f := rfl
 end
 
-
 section
 variable (s : C.Slice) (f g : C.Arr)
 
@@ -73,6 +72,9 @@ theorem postHost_id : s.postHost s.host.id = s :=
 
 theorem postObj_id : s.postObj s.obj.id = s :=
   Slice.ext rfl rfl rfl rfl (Arr.id_comp h.p.tgt)
+
+theorem preMid_id : s.preMid s.mid.id = s :=
+  Slice.ext rfl rfl rfl (Arr.comp_id h.i.src) (Arr.comp_id h.p.src)
 
 section host
 variable (a : f.src = s.host)
@@ -157,5 +159,11 @@ include h d
 theorem slice_postHost (a : f.src = s.host) (df : F.Dom f.tgt) :
     F.slice (s.postHost f) = (F.slice s).postHost (F.arr f) :=
   Slice.ext (by simp) rfl rfl (by rwₒ [i_slice,i_postHost,i_postHost,i_slice,arr_comp]) rfl
+
+theorem slice_preMid (a : f.tgt = s.mid) (df : F.Dom f.src) :
+    F.slice (s.preMid f) = (F.slice s).preMid (F.arr f) :=
+  Slice.ext rfl (by simp) rfl
+    (by rwₒ [i_slice,i_preMid,i_preMid,i_slice,arr_comp])
+    (by rwₒ [p_slice,p_preMid,p_preMid,p_slice,arr_comp])
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

@@ -20,11 +20,9 @@ variable {ι κ : Type} {I J C D W Z : HMat ι}
 
 /-! ## Cost combinators -/
 
-theorem isCost_zero (hi : 0 ≤ I) : I.IsCost 0 :=
-  ⟨hi, le_rfl, QMat.zero_rowLE _⟩
+theorem isCost_zero (hi : 0 ≤ I) : I.IsCost 0 := ⟨hi, le_rfl, QMat.zero_rowLE _⟩
 
-theorem isCost_self (hi : 0 ≤ I) : I.IsCost I :=
-  ⟨hi, hi, QMat.RowLE.refl _⟩
+theorem isCost_self (hi : 0 ≤ I) : I.IsCost I := ⟨hi, hi, QMat.RowLE.refl _⟩
 
 theorem IsCost.trans (h : I.IsCost J) (k : J.IsCost C) : I.IsCost C :=
   ⟨h.ref_nonneg, k.nonneg, k.rowLE.trans h.rowLE⟩
@@ -47,8 +45,8 @@ theorem IsCost.smul (h : I.IsCost C) {s : ℝ} (hs : 0 ≤ s) : I.IsCost (s • 
 theorem isCost_sq (hi : 0 ≤ I) {v : QMat κ ι} (hv : v.RowLE I.mat) : I.IsCost v.sq :=
   ⟨hi, v.sq_nonneg, hv.mul_left _⟩
 
-theorem pull_region_rowLE (hi : 0 ≤ I) (hw : W.mat.RowLE I.mat) (X : QMat ι κ) :
-    (W.pull X).mat.RowLE (I.pull X).mat := by
+theorem pull_region_rowLE (hi : 0 ≤ I) (hw : W.mat.RowLE I.mat) (X : QMat ι κ)
+    : (W.pull X).mat.RowLE (I.pull X).mat := by
   refine QMat.rowLE_iff_kernel.mpr fun x hx => ?_
   have h0 := (quad_eq_zero (pull_nonneg hi X)).mpr hx
   rw [pull_quad] at h0
@@ -60,38 +58,23 @@ theorem IsCost.pull (h : I.IsCost C) (X : QMat ι κ) : (I.pull X).IsCost (C.pul
 
 /-! ## Restricted orders and congruences -/
 
-theorem TLe.pull_le (h : C.TLe W Z) {X : QMat ι κ} (hx : C.mat * X = 0) :
-    W.pull X ≤ Z.pull X :=
+theorem TLe.pull_le (h : C.TLe W Z) {X : QMat ι κ} (hx : C.mat * X = 0) : W.pull X ≤ Z.pull X :=
   le_iff.mpr fun _ => by
     rw [pull_quad, pull_quad]
     exact h (by rw [← QMat.mul_assoc, hx, QMat.zero_mul])
 
-theorem TEq.pull_eq (h : C.TEq W Z) {X : QMat ι κ} (hx : C.mat * X = 0) :
-    W.pull X = Z.pull X :=
+theorem TEq.pull_eq (h : C.TEq W Z) {X : QMat ι κ} (hx : C.mat * X = 0) : W.pull X = Z.pull X :=
   le_antisymm (h.tle.pull_le hx) (h.symm.tle.pull_le hx)
 
-theorem TLe.pull (h : C.TLe W Z) (hc : 0 ≤ C) (X : QMat ι κ) :
-    (C.pull X).TLe (W.pull X) (Z.pull X) := by
-  intro x hx
-  rw [pull_quad, pull_quad]
-  apply h
-  apply (quad_eq_zero hc).mp
-  rw [← pull_quad]
-  exact (quad_eq_zero (pull_nonneg hc X)).mpr hx
-
-theorem TEq.pull (h : C.TEq W Z) (hc : 0 ≤ C) (X : QMat ι κ) :
-    (C.pull X).TEq (W.pull X) (Z.pull X) :=
-  (h.tle.pull hc X).antisymm (h.symm.tle.pull hc X)
-
-theorem pull_eq_support (hw : W.mat.RowLE I.mat) {X Y : QMat ι κ}
-    (he : I.mat * X = I.mat * Y) : W.pull X = W.pull Y := by
+theorem pull_eq_support (hw : W.mat.RowLE I.mat) {X Y : QMat ι κ} (he : I.mat * X = I.mat * Y)
+    : W.pull X = W.pull Y := by
   have h := hw.mul_eq he
   have h' := congrArg QMat.adj h
   rw [QMat.adj_mul, QMat.adj_mul, adj_mat] at h'
   exact ext (by rw [mat_pull, mat_pull, h', QMat.mul_assoc, h, ← QMat.mul_assoc])
 
-theorem quad_eq_support (hw : W.mat.RowLE I.mat) {x y : QCol ι}
-    (he : I.mat * x = I.mat * y) : W.quad x = W.quad y :=
+theorem quad_eq_support (hw : W.mat.RowLE I.mat) {x y : QCol ι} (he : I.mat * x = I.mat * y)
+    : W.quad x = W.quad y :=
   congrArg (fun A : HMat Unit => A.mat.tr) (pull_eq_support hw he)
 
 /-! ## Tangent projection -/
@@ -112,18 +95,17 @@ theorem IsCost.tproj_orthogonal (h : I.IsCost C) : I.tproj C * C.mat = 0 := by
   simpa only [QMat.adj_mul, adj_tproj, adj_mat, QMat.adj_zero] using
     congrArg QMat.adj h.tproj_tangent
 
-theorem tproj_mul_tangent (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0) :
-    I.tproj C * X = I.mat.colProj * X := by
+theorem tproj_mul_tangent (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0)
+    : I.tproj C * X = I.mat.colProj * X := by
   have hir := I.mat.rowProj_adj
   rw [adj_mat] at hir
   rw [tproj, QMat.sub_mul, hir, QMat.rowProj, QMat.mul_assoc, ht, QMat.mul_zero, sub_zero]
 
-theorem tproj_mul {X : QMat ι κ} (hs : X.ColLE I.mat) (ht : C.mat * X = 0) :
-    I.tproj C * X = X := by
+theorem tproj_mul {X : QMat ι κ} (hs : X.ColLE I.mat) (ht : C.mat * X = 0) : I.tproj C * X = X := by
   rw [tproj_mul_tangent _ ht, hs.colProj_mul]
 
-theorem tproj_mul_same (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0) :
-    I.mat * (I.tproj C * X) = I.mat * X := by
+theorem tproj_mul_same (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0)
+    : I.mat * (I.tproj C * X) = I.mat * X := by
   have hir := I.mat.rowProj_adj
   rw [adj_mat] at hir
   rw [tproj_mul_tangent _ ht, ← hir, ← QMat.mul_assoc, QMat.mul_rowProj]
@@ -131,13 +113,13 @@ theorem tproj_mul_same (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0) :
 theorem IsCost.tproj_idem (h : I.IsCost C) : I.tproj C * I.tproj C = I.tproj C :=
   tproj_mul h.tproj_colLE h.tproj_tangent
 
-theorem IsCost.colLE_tproj (h : I.IsCost C) {X : QMat ι κ} :
-    X.ColLE (I.tproj C) ↔ X.ColLE I.mat ∧ C.mat * X = 0 :=
-  ⟨fun hx => ⟨hx.trans h.tproj_colLE, hx.mul_eq_zero h.tproj_tangent⟩,
-   fun ⟨hs, ht⟩ => ⟨X, (tproj_mul hs ht).symm⟩⟩
+theorem IsCost.colLE_tproj (h : I.IsCost C) {X : QMat ι κ}
+    : X.ColLE (I.tproj C) ↔ X.ColLE I.mat ∧ C.mat * X = 0 := ⟨
+  fun hx => ⟨hx.trans h.tproj_colLE, hx.mul_eq_zero h.tproj_tangent⟩,
+  fun ⟨hs, ht⟩ => ⟨X, (tproj_mul hs ht).symm⟩
+⟩
 
-theorem IsCost.disjoint_tproj (h : I.IsCost C) :
-    Disjoint C.mat.rowSpace (I.tproj C).rowSpace := by
+theorem IsCost.disjoint_tproj (h : I.IsCost C) : Disjoint C.mat.rowSpace (I.tproj C).rowSpace := by
   rw [Submodule.disjoint_def]
   intro x hx hy
   have hx' := QMat.rowLE_iff_mem.mpr hx
@@ -154,24 +136,21 @@ theorem IsCost.tproj_rowProj (h : I.IsCost C) : (I.tproj C).rowProj = I.tproj C 
 
 /-! ## Compression -/
 
-theorem tcompress_rowLE_tproj (I C W : HMat ι) :
-    (I.tcompress C W).mat.RowLE (I.tproj C) :=
+theorem tcompress_rowLE_tproj (I C W : HMat ι) : (I.tcompress C W).mat.RowLE (I.tproj C) :=
   QMat.mul_rowLE _ _
 
-theorem IsCost.tcompress_rowLE (h : I.IsCost C) (W : HMat ι) :
-    (I.tcompress C W).mat.RowLE I.mat :=
+theorem IsCost.tcompress_rowLE (h : I.IsCost C) (W : HMat ι) : (I.tcompress C W).mat.RowLE I.mat :=
   (tcompress_rowLE_tproj ..).trans h.tproj_rowLE
 
-theorem IsCost.disjoint_tcompress (h : I.IsCost C) (W : HMat ι) :
-    Disjoint C.mat.rowSpace (I.tcompress C W).mat.rowSpace :=
+theorem IsCost.disjoint_tcompress (h : I.IsCost C) (W : HMat ι)
+    : Disjoint C.mat.rowSpace (I.tcompress C W).mat.rowSpace :=
   h.disjoint_tproj.mono_right (tcompress_rowLE_tproj ..).space_le
 
-theorem IsCost.tcompress_idem (h : I.IsCost C) (W : HMat ι) :
-    I.tcompress C (I.tcompress C W) = I.tcompress C W := by
+theorem IsCost.tcompress_idem (h : I.IsCost C) (W : HMat ι)
+    : I.tcompress C (I.tcompress C W) = I.tcompress C W := by
   rw [tcompress, tcompress, ← pull_mul, h.tproj_idem]
 
-theorem teq_tcompress (C : HMat ι) (hw : W.mat.RowLE I.mat) :
-    C.TEq (I.tcompress C W) W := by
+theorem teq_tcompress (C : HMat ι) (hw : W.mat.RowLE I.mat) : C.TEq (I.tcompress C W) W := by
   intro x hx
   rw [tcompress, pull_quad]
   exact quad_eq_support hw (tproj_mul_same I hx)
@@ -179,8 +158,7 @@ theorem teq_tcompress (C : HMat ι) (hw : W.mat.RowLE I.mat) :
 theorem teq_zero_cost : (0 : HMat ι).TEq W Z ↔ W = Z := by
   constructor
   · intro h
-    exact le_antisymm (le_iff.mpr fun _ => (h (by simp)).le)
-      (le_iff.mpr fun _ => (h (by simp)).ge)
+    exact le_antisymm (le_iff.mpr fun _ => (h (by simp)).le) (le_iff.mpr fun _ => (h (by simp)).ge)
   · rintro rfl
     exact TEq.refl ..
 
@@ -189,64 +167,53 @@ theorem tcompress_zero_cost (hw : W.mat.RowLE I.mat) : I.tcompress 0 W = W :=
 
 /-! ## Tangent inverse -/
 
-theorem mat_tinv (I C W : HMat ι) :
-    (I.tinv C W).mat = (I.tcompress C W).mat.pinv := by
-  rw [tinv, mat_herm, ← QMat.pinv_adj, adj_mat,
-    ← two_smul ℝ, inv_smul_smul₀ (by norm_num : (2 : ℝ) ≠ 0)]
+theorem mat_tinv (I C W : HMat ι) : (I.tinv C W).mat = (I.tcompress C W).mat.pinv := by
+  rw [tinv, mat_herm, ← QMat.pinv_adj, adj_mat, ← two_smul ℝ,
+    inv_smul_smul₀ (by norm_num : (2 : ℝ) ≠ 0)]
 
-theorem tinv_rowSpace (I C W : HMat ι) :
-    (I.tinv C W).mat.rowSpace = (I.tcompress C W).mat.rowSpace := by
+theorem tinv_rowSpace (I C W : HMat ι)
+    : (I.tinv C W).mat.rowSpace = (I.tcompress C W).mat.rowSpace := by
   rw [mat_tinv, QMat.rowSpace_pinv, adj_mat]
 
-theorem tinv_rowLE_tproj (I C W : HMat ι) :
-    (I.tinv C W).mat.RowLE (I.tproj C) := by
+theorem tinv_rowLE_tproj (I C W : HMat ι) : (I.tinv C W).mat.RowLE (I.tproj C) := by
   rw [QMat.rowLE_iff_space_le, tinv_rowSpace]
   exact (tcompress_rowLE_tproj ..).space_le
 
-theorem tinv_colLE_tproj (I C W : HMat ι) :
-    (I.tinv C W).mat.ColLE (I.tproj C) := by
+theorem tinv_colLE_tproj (I C W : HMat ι) : (I.tinv C W).mat.ColLE (I.tproj C) := by
   simpa only [adj_mat, adj_tproj] using (tinv_rowLE_tproj I C W).adj
 
-theorem IsCost.tinv_rowLE (h : I.IsCost C) (W : HMat ι) :
-    (I.tinv C W).mat.RowLE I.mat :=
+theorem IsCost.tinv_rowLE (h : I.IsCost C) (W : HMat ι) : (I.tinv C W).mat.RowLE I.mat :=
   (tinv_rowLE_tproj ..).trans h.tproj_rowLE
 
-theorem IsCost.tinv_colLE (h : I.IsCost C) (W : HMat ι) :
-    (I.tinv C W).mat.ColLE I.mat :=
+theorem IsCost.tinv_colLE (h : I.IsCost C) (W : HMat ι) : (I.tinv C W).mat.ColLE I.mat :=
   (tinv_colLE_tproj ..).trans h.tproj_colLE
 
-theorem IsCost.tinv_tangent (h : I.IsCost C) (W : HMat ι) :
-    C.mat * (I.tinv C W).mat = 0 :=
+theorem IsCost.tinv_tangent (h : I.IsCost C) (W : HMat ι) : C.mat * (I.tinv C W).mat = 0 :=
   (tinv_colLE_tproj ..).mul_eq_zero h.tproj_tangent
 
-theorem IsCost.tinv_orthogonal (h : I.IsCost C) (W : HMat ι) :
-    (I.tinv C W).mat * C.mat = 0 :=
+theorem IsCost.tinv_orthogonal (h : I.IsCost C) (W : HMat ι) : (I.tinv C W).mat * C.mat = 0 :=
   (tinv_rowLE_tproj ..).mul_eq_zero h.tproj_orthogonal
 
-theorem IsCost.tproj_mul_tinv (h : I.IsCost C) (W : HMat ι) :
-    I.tproj C * (I.tinv C W).mat = (I.tinv C W).mat :=
+theorem IsCost.tproj_mul_tinv (h : I.IsCost C) (W : HMat ι)
+    : I.tproj C * (I.tinv C W).mat = (I.tinv C W).mat :=
   tproj_mul (h.tinv_colLE W) (h.tinv_tangent W)
 
-theorem IsCost.tinv_mul_tproj (h : I.IsCost C) (W : HMat ι) :
-    (I.tinv C W).mat * I.tproj C = (I.tinv C W).mat := by
+theorem IsCost.tinv_mul_tproj (h : I.IsCost C) (W : HMat ι)
+    : (I.tinv C W).mat * I.tproj C = (I.tinv C W).mat := by
   simpa only [QMat.adj_mul, adj_mat, adj_tproj] using congrArg QMat.adj (h.tproj_mul_tinv W)
 
-theorem IsCost.tcompress_tinv (h : I.IsCost C) (W : HMat ι) :
-    I.tcompress C (I.tinv C W) = I.tinv C W :=
+theorem IsCost.tcompress_tinv (h : I.IsCost C) (W : HMat ι)
+    : I.tcompress C (I.tinv C W) = I.tinv C W :=
   ext (by rw [tcompress, mat_pull, adj_tproj, h.tproj_mul_tinv, h.tinv_mul_tproj])
 
-theorem IsCost.tinv_tinv (h : I.IsCost C) (W : HMat ι) :
-    I.tinv C (I.tinv C W) = I.tcompress C W :=
+theorem IsCost.tinv_tinv (h : I.IsCost C) (W : HMat ι) : I.tinv C (I.tinv C W) = I.tcompress C W :=
   ext (by rw [mat_tinv, h.tcompress_tinv, mat_tinv, QMat.pinv_pinv])
 
-theorem tinv_smul (I C W : HMat ι) (s : ℝ) :
-    I.tinv C (s • W) = s⁻¹ • I.tinv C W := by
+theorem tinv_smul (I C W : HMat ι) (s : ℝ) : I.tinv C (s • W) = s⁻¹ • I.tinv C W := by
   apply ext
-  rw [mat_tinv, mat_smul, mat_tinv, tcompress, tcompress, smul_pull,
-    mat_smul, QMat.pinv_smul]
+  rw [mat_tinv, mat_smul, mat_tinv, tcompress, tcompress, smul_pull, mat_smul, QMat.pinv_smul]
 
-theorem tinv_zero_cost (hw : W.mat.RowLE I.mat) :
-    (I.tinv 0 W).mat = W.mat.pinv := by
+theorem tinv_zero_cost (hw : W.mat.RowLE I.mat) : (I.tinv 0 W).mat = W.mat.pinv := by
   rw [mat_tinv, tcompress_zero_cost hw]
 
 /-! ## Dependence on region and cost support only -/
@@ -258,20 +225,18 @@ section
 variable {S : Type} [SetLike S ℍ] [SubringClass S ℍ] [StarMemClass S ℍ] [InvMemClass S ℍ]
 variable {R : S} {α : Type} {K : α → S} {c : ι → α}
 
-theorem EntriesIn.tproj (hi : I.EntriesIn R) (hc : C.EntriesIn R) :
-    (I.tproj C).EntriesIn R :=
+theorem EntriesIn.tproj (hi : I.EntriesIn R) (hc : C.EntriesIn R) : (I.tproj C).EntriesIn R :=
   hi.mat.rowProj.sub hc.mat.rowProj
 
-theorem Graded.tproj (hi : I.Graded K c) (hc : C.Graded K c) :
-    (I.tproj C).Graded K c c :=
+theorem Graded.tproj (hi : I.Graded K c) (hc : C.Graded K c) : (I.tproj C).Graded K c c :=
   hi.mat.rowProj.sub hc.mat.rowProj
 
-theorem Graded.tcompress (hi : I.Graded K c) (hc : C.Graded K c) (hw : W.Graded K c) :
-    (I.tcompress C W).Graded K c :=
+theorem Graded.tcompress (hi : I.Graded K c) (hc : C.Graded K c) (hw : W.Graded K c)
+    : (I.tcompress C W).Graded K c :=
   hw.pull (hi.tproj hc)
 
-theorem Graded.tinv (hi : I.Graded K c) (hc : C.Graded K c) (hw : W.Graded K c) :
-    (I.tinv C W).Graded K c := by
+theorem Graded.tinv (hi : I.Graded K c) (hc : C.Graded K c) (hw : W.Graded K c)
+    : (I.tinv C W).Graded K c := by
   rw [Graded, mat_tinv]
   exact (hi.tcompress hc hw).mat.pinv
 

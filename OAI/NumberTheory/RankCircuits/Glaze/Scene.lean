@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: station.
 public import OAI.NumberTheory.RankCircuits.Glaze.Plate
@@ -11,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Glaze
-set_option synthInstance.maxSize 4096
 variable (z : Archive)
 
 /-- Pull back arch-coordinate assembly to integral basis. -/

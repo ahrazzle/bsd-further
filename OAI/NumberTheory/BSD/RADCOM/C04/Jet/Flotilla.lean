@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rig
 
@@ -15,7 +16,6 @@ open scoped ENNReal
 namespace Bargain
 
 variable {κ : Type} [Fintype κ]
-
 
 private lemma fleet {L : Type*} [RankLat L] (b : L) (s o : κ → L)
     (ho : iSupIndep o)
@@ -59,11 +59,10 @@ private lemma lim_indep {Ω : Type} {l : Filter Ω} [l.NeBot] {L : Ω → Type*}
     ((tendsto_finsetSum _ fun j _ => c.tendsto_len' (x j)).congr' ?_)
   exact h.mono fun _ hi => (by dsimp only; rwa [iSup_apply, eq_comm])
 
-
 namespace Stage
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
-variable [JetRowThm] [GeometryAPI]
+variable [GeometryAPI]
 variable (G : Stage C D a c w) (R : Rig a) (hw : R.outer.mass ≤ w)
 include hw
 
@@ -90,7 +89,6 @@ lemma brim_restrict (P : Label E k) :
   filter_upwards [G.base] with n ⟨_,h⟩
   rw [G.cut_bare n (R.narrow hw)]
   exact h.page.event_restrict hw R.le Subset.rfl (named h.sub P) ((brim R.outer P R.d).desc _)
-
 
 lemma flotilla (P : κ → Label E k) (inj : Function.Injective P)
     (card : Fintype.card κ * R.d = a) :

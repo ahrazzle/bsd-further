@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Bias
@@ -56,21 +57,17 @@ abbrev rows (A : Slots) := A.prod (r.E.prod r.E)
 
 def bare (A : Slots) : QBox (r.rows A) r.E := (band r.E r.E).repeatOn A
 
-def turn (A : Slots) : r.rows A ≃ r.rows A :=
-  (Equiv.refl _).prodCongr (.prodComm ..)
+def turn (A : Slots) : r.rows A ≃ r.rows A := (Equiv.refl _).prodCongr (.prodComm ..)
 
 abbrev std := r.rows r.pad
 
 def mapping (i : r.Label) : (r.extra i × (r.test i).row) ≃ r.std :=
-  (Equiv.prodAssoc ..).symm.trans
-    (((r.fit i).equiv.prodCongr (.refl _)).trans (.prodAssoc ..))
+  (Equiv.prodAssoc ..).symm.trans (((r.fit i).equiv.prodCongr (.refl _)).trans (.prodAssoc ..))
 
-def bits (i : r.Label) : QBox r.std r.E :=
-  ((r.test i).tail.repeatOn (r.extra i)).perm (r.mapping i)
+def bits (i : r.Label) : QBox r.std r.E := ((r.test i).tail.repeatOn (r.extra i)).perm (r.mapping i)
 
 /-- Individual slab, on its trajectory. -/
-def slab (i : r.Label) (q : ℝ) : QBox r.std r.E :=
-  trail (r.bare r.pad) (r.bits i) q
+def slab (i : r.Label) (q : ℝ) : QBox r.std r.E := trail (r.bare r.pad) (r.bits i) q
 
 lemma bits_dull (i : r.Label) : (r.bits i).Dull :=
   (r.test i).dull.repeatOn (r.extra i)
@@ -98,8 +95,7 @@ abbrev front := r.rows r.padding
 
 def gather : (r.sheets × r.std) ≃ r.front := (Equiv.prodAssoc ..).symm
 
-def bitsAll : QBox r.front r.E :=
-  (QBox.stack r.sheets (fun p => r.bits p.1)).perm r.gather
+def bitsAll : QBox r.front r.E := (QBox.stack r.sheets (fun p => r.bits p.1)).perm r.gather
 
 def pack (q : ℝ) : QBox r.front r.E := trail (r.bare r.padding) r.bitsAll q
 
@@ -131,16 +127,16 @@ lemma pack_iso_turn :
   rw [stack_perm_inside]
   exact (r.pack_iso 0).perm _ (r.turn _) (fun _ => rfl)
 
-lemma w_slab [Law.VolRules] (f : Fare) (i : r.Label) (q : ℝ) :
+lemma w_slab (f : Fare) (i : r.Label) (q : ℝ) :
     f.w (r.slab i q) = f.w ((r.test i).T q) := by
   rw [← f.w_iso (r.slab_iso i q), f.w_repeat ((r.test i).good q).full]
 
 lemma bare_lit (A : Slots) : (r.bare A).Lit := (lit_band _ _).repeatOn A
 
-lemma w_bare [Law.VolRules] (f : Fare) (A : Slots) : f.w (r.bare A) = 0 := by
+lemma w_bare (f : Fare) (A : Slots) : f.w (r.bare A) = 0 := by
   rw [bare, f.w_repeat (full_band _ _), w_band]
 
-variable [Price.ScoreRules] [WidthAPI] [VolAPI] {f : Fare}
+variable {f : Fare}
 
 lemma w_pack (hf : f.h = r.h) (q : ℝ) :
     (r.L + r.N) * f.w (r.pack q) ≤ r.tally (fun i => f.w ((r.test i).T q)) + r.ρ := by
@@ -157,8 +153,6 @@ private lemma w_late (hf : f.h = r.h) (q : ℝ) :
     exact (add_le_of_nonpos_left (r.bitsAll_dull c))
   · rw [r.w_bare, zero_add, charge, hf, card_E]
 
-variable [StripAPI]
-
 private lemma pack_decay (hf : f.h = r.h) : Decay (fun q => f.w (r.pack q)) := by
   intro q hq
   rw [show (10:ℝ)^(-8:ℤ) = 1e-8 by norm_num]
@@ -170,7 +164,7 @@ private lemma pack_decay (hf : f.h = r.h) : Decay (fun q => f.w (r.pack q)) := b
       exact (t.bound hf q).crude t.k_pos t.le t.nn hq
     · exact (r.star.bound hf q).swap hq
 
-lemma panel_gain [Prism.WireAPI] [Gen.GetsRules] (hf : f.h = r.h) : r.panel.Gain f := by
+lemma panel_gain (hf : f.h = r.h) : r.panel.Gain f := by
   have := r.padding.ne
   have he := f.power_pay (E := r.E) (R := r.padding) r.bitsAll
     (by rw [card_E, hf, h_sqrt])

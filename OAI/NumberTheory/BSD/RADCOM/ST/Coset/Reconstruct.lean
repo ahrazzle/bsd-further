@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
@@ -23,9 +24,11 @@ private lemma frame_exists {w : ℝ} (hw : 0 < w) : ∃ B : Box, B.mass = w :=
   ⟨⟨I, w / I.ell, (div_pos hw I.ell_pos).le⟩, div_mul_cancel₀ _ I.ell_pos.ne'⟩
 
 section Lat
-variable {L : Type*} [ValLat L] [OrderBot L]
+variable
+  {L : Type*} [ValLat L] [OrderBot L]
   {w ρ : ℝ} {i : Intensity G} {K : Profile G → L} (laws : TapeLaws w ρ i K)
-  {m : Set (Z G)} (hm : MeasurableSet m) {B : Box} (hB : B.mass = w)
+  {m : Set (Z G)} (hm : MeasurableSet m)
+  {B : Box} (hB : B.mass = w)
 include laws hm
 
 private lemma blind_lat (eq : ∀ (D : Box), D.mass = w →
@@ -73,8 +76,7 @@ private lemma pair_lat :
   linear_combination v - ρ * a
 end Lat
 
-variable {W : Coh} [W.Here] {S : GoodSet} {F : PhaseRF W S G}
-  [KernelTheory]
+variable {W : Coh} [W.Here] {S : GoodSet} {F : PhaseRF W S G} [KernelTheory]
 
 private lemma clear_approx (h : F.Valid) (w) (P)
     (approx : ∀ {ε : ℝ}, 0 < ε → ∃ Q,
@@ -93,34 +95,35 @@ private lemma clear_approx (h : F.Valid) (w) (P)
     div_le_iff₀ h.ρ_pos, zero_mul, neg_nonpos] at cheap
   exact reg.clear_of_nonneg (h.rf.neutral_T w) cheap
 
-variable [EvalTheory] [CheapService]
-  {R : Rotation (W.evalBase S) G}
-  (h : F.Seeded R)
+variable
+  [EvalTheory] [CheapService]
+  {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
   {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop)
 
 include h hU
 
-public theorem split (full : F.fam.IsRF S)
-    {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X]
-    [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
-    {c : Z G → X} (hc : Continuous c)
-    (inv : ∀ y ∈ (R.σ U).support, ∀ z, c (z/y) = c z)
-    {A : Set X} (hA : MeasurableSet A) :
-    Integral F (c ⁻¹' A) := by
+public theorem split
+    (full : F.fam.IsRF S)
+    {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] [BorelSpace X]
+    {c : Z G → X} (hc : Continuous c) (inv : ∀ y ∈ (R.σ U).support, ∀ z, c (z / y) = c z)
+    {A : Set X} (hA : MeasurableSet A)
+    : Integral F (c ⁻¹' A) := by
   refine integral_of_tomography h.toValid full (hc.measurable hA) fun w => ?_
   rcases le_or_gt w 0 with hw | hw
   · exact tomography_nonpos h.toValid hw
-  obtain ⟨B,hB⟩ := frame_exists hw
+  obtain ⟨B, hB⟩ := frame_exists hw
   have laws := h.tapeLaws hw
-  have kill := tripleKill_of_cheap laws hU (fun _ => R.isOpen_excess U w)
-    (CheapService.cheap h hU hw)
+  have kill :=
+    tripleKill_of_cheap laws hU (fun _ => R.isOpen_excess U w) (CheapService.cheap h hU hw)
   have mt := R.σ_time hU
   have sep := CheapService.negativeSep h hw
-  have blind {D} (hd : MeasurableSet D) :
-      Blind F w (c ⁻¹' D) (F.ker w (B.profile.piece (c ⁻¹' D))) := {
+  have blind {D} (hd : MeasurableSet D)
+      : Blind F w (c ⁻¹' D) (F.ker w (B.profile.piece (c ⁻¹' D))) := {
     clear := clear_approx h.toValid w _ (cheap_approx mt laws kill hc inv sep hd hB)
     le := blind_lat laws (hc.measurable hd) (fun _ => frame_eq mt laws kill hc inv hd hB)
-    eq := ⟨B,rfl⟩ }
+    eq := ⟨B, rfl⟩
+  }
   refine ⟨_, _, blind hA, blind hA.compl, ?_⟩
   rw [← h.k.ker_zero]
   exact pair_lat laws (hc.measurable hA) hB

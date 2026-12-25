@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Petit
 import Mathlib.Basic.Finite.Sum
@@ -12,6 +13,29 @@ universe u v w
 @[internal] def otherSide {I : Obj} (p : IPred I) : IPred I := ★(fun i => ¬p i)
 
 theorem mem_other {I : Obj} {p : IPred I} {i : I} : i ∈ otherSide p ↔ i ∉ p := by standardize; rfl
+
+/-- The generic pullbacks after a split: pulling a split `p` of `I` back
+along an internal `f : J → I` gives the split `q = p ∘ f` of `J`, and
+each half of `q` maps into the corresponding half of `p`. So a property
+`M` known for every internal map into either half of `p` holds for `f`
+restricted to either half of `q`. -/
+theorem split_after {I J : Obj.{3}} (p : IPred I) {M : ∀ {K : Obj.{3}}, (K → I) → Prop}
+    (l : ∀ {K : Obj.{3}} (r : K → ISub p), IsInternal r → M (fun k => ival (r k)))
+    (r : ∀ {K : Obj.{3}} (r : K → ISub (otherSide p)), IsInternal r → M (fun k => ival (r k)))
+    {f : J → I} (hf : IsInternal f) :
+    ∃ q : IPred J, M (fun k : ISub q => f (ival k)) ∧
+                    M (fun k : ISub (otherSide q) => f (ival k)) := by
+  obtain ⟨f,rfl⟩ := hf
+  refine ⟨icomp p f,?_,?_⟩
+  · obtain ⟨v,e⟩ : ∃ v : ISub (icomp p f) ⟶ᵢ ISub p, ∀ j, ival (v j) = f (ival j) := by
+      standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
+    rw [←funext e]
+    exact l _ (by is_internal)
+  · obtain ⟨v,e⟩ : ∃ v : ISub (otherSide (icomp p f)) ⟶ᵢ ISub (otherSide p),
+        ∀ j, ival (v j) = f (ival j) := by
+      standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
+    rw [←funext e]
+    exact r _ (by is_internal)
 
 /-- Splitting a legality problem along two branches. -/
 theorem Legal.split {I : Obj} {α : I → Type u} {S : Space} [∀ i, Law (α i) S]

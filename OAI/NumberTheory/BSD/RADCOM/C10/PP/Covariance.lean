@@ -1,8 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Observable
-public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ranks
+import OAI.NumberTheory.BSD.RADCOM.C10.PP.Diamond
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Representation
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
@@ -16,6 +18,37 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.PP
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
+
+/-! ## Descent -/
+
+namespace Geometry
+variable {I : Type} [Finite I] {P : Pins I} {F : Ctx P → ℝ} {f : HMat I → ℝ}
+
+theorem anti (hi : Invariant F) (hr : Reads F f) : AntitoneOn f {X | P.Legal X} := by
+  intro X hx Y hy h
+  obtain ⟨_, _, w, v, e⟩ := nested hx h
+  rw [← hr w hx, ← hr v hy]
+  exact hi.anti e
+
+theorem ll (hi : Invariant F) (hc : Controlled F) (hr : Reads F f)
+    : LocallyLipschitzOn {X | P.Legal X} f := by
+  obtain ⟨_, hl, hb⟩ := hc
+  refine locallyLipschitz_control (anti hi hr) hl fun X Y hx h => ?_
+  obtain ⟨_, _, w, v, e⟩ := nested hx h
+  simpa only [hr w hx, hr v (hx.mono h), w.seen, v.seen] using hb _ _ e
+
+/-- Controlled observables on naked contexts descend. -/
+theorem descent {F : Ctx (Pins.empty I) → ℝ} (hi : Invariant F) (hc : Controlled F)
+    : ∃ f, Reads F f ∧ LocallyLipschitzOn {X | (Pins.empty I).Legal X} f := by
+  classical
+  let f (X : HMat I) := if h : (Pins.empty I).Legal X then F (weighs_legal h).choose else 0
+  have hr : Reads F f := by
+    intro c X w h
+    rw [show f X = _ from dite_eq_left h]
+    exact Diamond.unique hi hc w (weighs_legal h).choose_spec
+  exact ⟨f, hr, ll hi hc hr⟩
+
+end Geometry
 
 variable {s : Kit} {I : Type} [Fintype I] {P : Pins I} {Y Z : s.N.Ob}
 
@@ -88,17 +121,17 @@ theorem controlled_map (hu : Form s Y u) (hc : Controlled (value u))
     inf_eq_left.mpr (hu.well.bound c), len_map_add]
 
 theorem controlled (hu : Form s Y u) : Controlled (value u) := by
-  induction hu using Form.induction with
+  induction hu with
   | sectionCut B hb => exact controlled_sectionCut s hb
   | inf hu hv ihu ihv =>
     exact (ihu.add ihv).summand (value_modular _ _) (hu.sup hv).invariant
   | sup hu hv ihu ihv =>
     exact (ihu.add ihv).summand
       (fun c => (add_comm ..).trans (value_modular _ _ c)) (hu.inf hv).invariant
-  | amp Z hu ih =>
+  | amp hu Z ih =>
     refine ih.mul Z.rk_nonneg fun c => ?_
     rw [value, value, Cut.len_mul (hu.well.bound_full c) le_rfl, len_full, mul_div_right_comm]
-  | map hf hu ih => exact hu.controlled_map ih hf
+  | map hu hf ih => exact hu.controlled_map ih hf
 
 end Form
 end
@@ -123,15 +156,14 @@ theorem ll_uninstall (P : Pins I) (a : ℕ) {f : HMat I → ℝ}
   simpa only [div_eq_mul_inv] using (hl.comp hb.lipAt).mul hm.lipAt
 
 section
-variable [s.AtomLaw] [s.RankLaw] (g : Geometry)
-include g
+variable [s.AtomLaw] [s.RankLaw]
 
 theorem Represented.descent {u : Ctx P → s.N.Cut}
     (hu : Represented s Y u) :
     ∃ f, Reads (value u) f ∧ LocallyLipschitzOn {X | P.Legal X} f := by
   let α : P.J ↪ ℕ := (Fintype.equivFin _).toEmbedding.trans Fin.valEmbedding
   obtain ⟨v, hv, ev⟩ := hu.formula α
-  obtain ⟨f, hf, hl⟩ := g.descent hv.invariant hv.controlled
+  obtain ⟨f, hf, hl⟩ := Geometry.descent hv.invariant hv.controlled
   refine ⟨_, ?_, ll_uninstall P s.a hl⟩
   intro d X w h
   obtain ⟨d', ⟨e⟩, hc⟩ := d.exists_iso_colors α
@@ -141,42 +173,39 @@ theorem Represented.descent {u : Ctx P → s.N.Cut}
   rw [← hu.invariant.iso e, ← hf w₀ ((PinSplit.all P).legal_before h),
     value, value, ev _ _ j, j.len_core s w₀ (P.res_before_pos h.pos), div_div]
 
-theorem rank (U : Term s P Y) {c : Ctx P} {X}
-    (w : c.Weighs X) (h : P.Legal X) :
-    len (U.eval c) = len (c.core s) * U.rk X := by
-  obtain ⟨f, hf, _⟩ := (Represented.of_term U).descent g
-  have : ∃ r, ∀ d : Ctx P,
-      d.Weighs X → len (U.eval d) = len (d.core s) * r := by
-    refine ⟨f X, fun d wd => ?_⟩
-    rw [mul_comm]
-    exact (div_eq_iff (Desk.len_core_pos s wd.pos).ne').mp (hf wd h)
-  exact Classical.epsilon_spec this c w
-
-theorem reads_rk (U : Term s P Y) : Reads (value U.eval) U.rk := by
-  intro c X w h
-  rw [value, div_eq_iff (Desk.len_core_pos s w.pos).ne', mul_comm]
-  exact rank g U w h
-
-theorem ll (U : Term s P Y) : LocallyLipschitzOn {X | P.Legal X} U.rk := by
-  obtain ⟨f, hf, hl⟩ := (Represented.of_term U).descent g
-  refine LipAt.locallyLipschitzOn fun X (hx : P.Legal X) =>
-    (hl.lipAt ((P.isOpen_legal).mem_nhds hx)).congr ?_
+/-- The same function of covariance gives the rank in every weighing context
+and is locally Lipschitz on the legal domain. -/
+theorem reads_rk (U : Term s P Y) :
+    Reads (value U.eval) U.rk ∧ LocallyLipschitzOn {X | P.Legal X} U.rk := by
+  obtain ⟨f, hf, hl⟩ := (Represented.of_term U).descent
+  have hr : Reads (value U.eval) U.rk := by
+    intro c X w h
+    have eq : ∃ r, ∀ d : Ctx P, d.Weighs X → len (U.eval d) = len (d.core s) * r := by
+      refine ⟨f X, fun d wd => ?_⟩
+      rw [mul_comm]
+      exact (div_eq_iff (Desk.len_core_pos s wd.pos).ne').mp (hf wd h)
+    rw [value, div_eq_iff (Desk.len_core_pos s w.pos).ne', mul_comm]
+    exact Classical.epsilon_spec eq c w
+  refine ⟨hr, LipAt.locallyLipschitzOn fun X (hx : P.Legal X) =>
+    (hl.lipAt ((P.isOpen_legal).mem_nhds hx)).congr ?_⟩
   filter_upwards [hx.eventually] with _ h
-  obtain ⟨_, w⟩ := g.exists_ctx h
-  rw [← hf w h, reads_rk g U w h]
+  obtain ⟨_, w⟩ := weighs_legal h
+  rw [← hf w h, hr w h]
 
-variable (s I) in
-theorem rankLaws : RankLaws s I where
-  exists_ctx := g.exists_ctx
+variable (s) in
+theorem rankLaws : s.PPRank where
+  exists_ctx h := weighs_legal h
   core_pos w := Desk.len_core_pos s w.pos
-  rank := rank g
-  anti U := g.anti (Represented.of_term U).invariant (reads_rk g U)
+  len_eval w h U := by
+    have hr := (reads_rk U).1 w h
+    rwa [value, div_eq_iff (Desk.len_core_pos s w.pos).ne', mul_comm] at hr
+  antitoneOn_rk U := Geometry.anti (Represented.of_term U).invariant (reads_rk U).1
 
 end
 
-public theorem theory_of_geometry (g : Geometry) : PPTheory where
-  law s _ := law s
-  rank s _ _ := ⟨fun I _ => rankLaws s I g⟩
-  ll _ _ _ := ⟨ll g⟩
+/-- PP transport and rank laws for a kit with calibrated atoms and ranks. -/
+public theorem laws (s : Kit) [s.AtomLaw] [s.RankLaw] :
+    s.PPLaw ∧ s.PPRank ∧ s.PPLL :=
+  ⟨law s, rankLaws s, ⟨fun U => (reads_rk U).2⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.PP

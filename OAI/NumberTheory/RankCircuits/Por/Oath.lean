@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -14,9 +15,8 @@ open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 /-- Conditions used together to derive motion tables. -/
@@ -53,7 +53,7 @@ def play (r : Grove) (j : HFin horizonN) : Slot :=
   let w := pitches r.p.num (hval j)
   voice (r.a*w) (r.b*w) (r.a*r.ell*w)
 
-omit o [PlaceAPI] in
+omit o in
 lemma voice_slot (s : Slot) : voice s.a s.b s.t = s := by
   unfold voice; standardize
   apply Function.leftInverse_invFun

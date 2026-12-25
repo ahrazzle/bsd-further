@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.QSpace
+public import OAI.NumberTheory.BSD.RADCOM.C12.Coker
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Degree
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Basic
@@ -23,9 +24,22 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable {T : Tower} {W : Coh}
+
+namespace Pen
+variable [W.C.Linear KB]
+
+/-- Elliptic family, rank one, neutral at zero. -/
+structure Based (F : Pen T W.C) : Prop extends F.Family where
+  rk : F.rk = 1
+  neutral : W.Neutral (F.obj 0)
+
+lemma Based.family {F : Pen T W.C} (h : F.Based) : F.Family := h.toFamily
+
+end Pen
+
+variable
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 
@@ -71,8 +85,7 @@ lemma has_one (T : Tower) (W : Coh) [T.Laws] [W.Linear KB] :
     ∃ F : Pen T W.C, F.IsOne :=
   ⟨_, Pen.constant_isOne⟩
 
-structure Desk (T : Tower) (W : Coh)
-    [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] where
+structure Desk (T : Tower) (W : Coh) [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] where
   Y : Tests T W.N
   good : Y.Good
 
@@ -80,8 +93,7 @@ namespace Desk
 variable (y : Desk T W)
 
 /-- Gram (of a based family). -/
-def hg (F : Pen T W.C) : HMat ℕ :=
-  F.gram y.Y.c W.d 0
+def hg (F : Pen T W.C) : HMat ℕ := F.gram y.Y.c W.d 0
 
 lemma hg_on (F : Pen T W.C) : (y.hg F).On F.supp := F.gram_on ..
 
@@ -167,9 +179,9 @@ structure Transform (F G : Pen T W.C) (P : QMat ℕ ℕ) : Prop where
   right : G.Based
   rows : P.Rows G.supp
   cols : P.Cols F.supp
-  spect {K : Pen T W.C} : K.Based →
-    Disjoint F.supp K.supp → Disjoint G.supp K.supp →
-    y.hg (G.prod K) = (y.hg (F.prod K)).push (P + diagId K.supp)
+  spect {K : Pen T W.C}
+    : K.Based → Disjoint F.supp K.supp → Disjoint G.supp K.supp
+      → y.hg (G.prod K) = (y.hg (F.prod K)).push (P + diagId K.supp)
 
 lemma Transform.self {y : Desk T W} (m : y.Transform F G P) :
     y.hg G = (y.hg F).push P := by

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
@@ -22,7 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.Prefull
 open C09.Energy MeasureTheory
 
 variable {G : QGroup}
-
 
 lemma overlap_pair (I : Band) (x : Z G) {A : Box}
     (high : A.band = I.translate (2 * x.t))
@@ -53,8 +52,9 @@ lemma overlap_pair (I : Band) (x : Z G) {A : Box}
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable [EvalTheory] [KernelTheory]
-variable {W : Coh} [W.Here] {S : GoodSet}
-  {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
+variable
+  {W : Coh} [W.Here]
+  {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
   {P Q : Profile G} {A : Box} {w : ℝ}
 
 include h
@@ -113,7 +113,7 @@ lemma integral_stain (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
     weight, div_one, div_one]
   rfl
 
-variable [LocalTheory] [SlotTheory] [W.TorComplete]
+variable [SlotTheory] [W.TorComplete]
 
 lemma exists_savings_le (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
     (hw : P.mass + Q.mass ≤ w)
@@ -141,11 +141,9 @@ lemma exists_savings_le (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
   exact h.integral_le_stain ω w I high P hq hD (le_max_right ..)
 
 /-- Collision bound. No fullness or lsc needed. -/
-public theorem collision_le (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
-    (hw : P.mass + Q.mass ≤ w)
-    (s : Finset S) :
-    F.h w (P ⊔ Q) ≤
-      F.h w P + F.charge A w Q - ↑(∑ p ∈ s, savings R P Q p) := by
+public theorem collision_le
+    (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0) (hw : P.mass + Q.mass ≤ w) (s : Finset S)
+    : F.h w (P ⊔ Q) ≤ F.h w P + F.charge A w Q - ↑(∑ p ∈ s, savings R P Q p) := by
   by_cases t : F.h w P = ⊤
   · rw [t, EReal.top_add_of_ne_bot (F.charge_ne_bot _ _ _), EReal.top_sub_coe]
     exact le_top
@@ -160,18 +158,22 @@ public theorem collision_le (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
     rw [k.ker_sup, k.ker_of_le_box hq]
     exact hp.inf (hq'.comap hp.bundle hf)
   choose D hD le using h.exists_savings_le hq hd hw
-  have loss : F.fam.ρ * ∑ p ∈ s, savings R P Q p ≤
-      W.cutLoss (F.fam.eval A w) (F.ker w P) (F.slotKer A w Q) := by
+  have loss
+      : F.fam.ρ * ∑ p ∈ s, savings R P Q p
+        ≤ W.cutLoss (F.fam.eval A w) (F.ker w P) (F.slotKer A w Q) := by
     rw [Finset.mul_sum]
-    apply le_trans _ (Coh.sum_cutDefect_le s (fun p => W.place p.val) D
-      (fun _ _ _ _ hn => W.coprime (fun e => hn (Subtype.ext (Option.some.inj e))))
-      (fun p _ => hD p) hf hp hq')
+    apply le_trans _
+      (Coh.sum_cutDefect_le s
+        (fun p => W.place p.val)
+        D
+        (fun _ _ _ _ hn => W.coprime (fun e => hn (Subtype.ext (Option.some.inj e))))
+        (fun p _ => hD p)
+        hf hp hq')
     exact Finset.sum_le_sum fun p _ => le p
 
   rw [W.cutLoss_eq hf, h.span hq hd hw, W.deg_full, ← k.ker_of_le_box hq, ← k.ker_sup] at loss
-  rw [k.h_eq hr, k.h_eq hp, F.charge_of_reg hq', ← EReal.coe_add,
-    ← EReal.coe_sub, EReal.coe_le_coe_iff, ← add_div, le_sub_comm, ← sub_div,
-    le_div_iff₀' h.ρ_pos]
+  rw [k.h_eq hr, k.h_eq hp, F.charge_of_reg hq', ← EReal.coe_add, ← EReal.coe_sub,
+    EReal.coe_le_coe_iff, ← add_div, le_sub_comm, ← sub_div, le_div_iff₀' h.ρ_pos]
   linear_combination loss
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF.Prefull
@@ -180,8 +182,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
 open Filter Topology C09.Energy
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
-  {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
+variable
+  [EvalTheory]
+  {W : Coh} [W.Here]
+  {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
 lemma Seeded.bump (h : F.Seeded R) {U : Set (Z G)} (hU : U ∈ 𝓝 (1 : Z G)) :
     ∃ P : Profile G, P.Lsc ∧ P.support ⊆ U ∧ 0 < P 1 ∧
@@ -205,7 +209,7 @@ lemma Seeded.bump (h : F.Seeded R) {U : Set (Z G)} (hU : U ∈ 𝓝 (1 : Z G)) :
     exact zero_lt_one
 
 lemma Ready.collision_aux [W.TorComplete]
-    [KernelTheory] [PrSlotTheory] [LocalTheory] [SlotTheory] (h : F.Ready R) :
+    [KernelTheory] [PrSlotTheory] [SlotTheory] (h : F.Ready R) :
     CollisionLaw R F.h (fun B => F.charge B 0) where
   ae {P Q} heq {w} _ := by
     have e : F.intensity.δ P Q = 0 := by
@@ -238,8 +242,8 @@ lemma Ready.collision_aux [W.TorComplete]
     rw [pq, add_assoc, add_comm _ (F.charge A 0 Q), ← c]
     exact h.toPrefull.collision_le ha hd hw.le s
 
-public theorem collisionThm [KernelTheory] [PrSlotTheory] [LocalTheory] [SlotTheory] :
-    CollisionThm where
+public theorem collisionThm [KernelTheory] [PrSlotTheory] [SlotTheory]
+    : CollisionThm where
   collision := Ready.collision_aux
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

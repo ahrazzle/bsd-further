@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Panel
@@ -22,12 +23,14 @@ variable {G : QGroup} {B : EvalBase}
 
 namespace Mesh
 
-def tiny (w : Wave) : Tiny :=
-  ⟨w.b⁻¹ • w.q, by
-    rcases w.b_nonneg.eq_or_lt with hb|hb
+def tiny (w : Wave) : Tiny := ⟨
+  w.b⁻¹ • w.q,
+  by
+    rcases w.b_nonneg.eq_or_lt with hb | hb
     · simp [← hb]
     · rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ hb]
-      linarith [w.amp]⟩
+      linarith [w.amp]
+⟩
 
 lemma harmonic_eq (w : Wave) (g : G) :
     w.harmonic g = w.b * Deconvolve.lin (tiny w) (Deconvolve.point g) := by
@@ -41,7 +44,8 @@ lemma harmonic_eq (w : Wave) (g : G) :
   ring
 
 def coeff (I : Band) (w : Wave) : ℝ :=
-  open scoped Classical in if (w.I ∩ I.carrier).Nonempty then w.b / w.L else 0
+  open scoped Classical in
+  if (w.I ∩ I.carrier).Nonempty then w.b / w.L else 0
 
 lemma coeff_nonneg (I : Band) (w : Wave) : 0 ≤ coeff I w := by
   rw [coeff]
@@ -50,8 +54,7 @@ lemma coeff_nonneg (I : Band) (w : Wave) : 0 ≤ coeff I w := by
   · exact le_rfl
 
 /-- Cell load of a packet. -/
-def load (I : Band) (p : Packet) : ℝ :=
-  p.fold (coeff I)
+def load (I : Band) (p : Packet) : ℝ := p.fold (coeff I)
 
 @[simp] lemma load_zero (I : Band) : load I 0 = 0 := Packet.fold_zero _
 
@@ -74,8 +77,9 @@ lemma common_band {w v : Wave} {I : Band} (h : (I.carrier ∩ w.I ∩ v.I).Nonem
   exact ⟨⟨l, r, nonempty_Ioo.mp h, hd.trans I.ell_le⟩, ⟨hl,hr⟩, hd, he.symm⟩
 
 section
-variable {m : Model B G} {I : Band} {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ J : Band, J.ell ≤ I.ell → ∀ q r, m.Can J (Panel.panel J q r) c)
+variable
+  {m : Model B G} {I : Band} {c : ℝ}
+  (hc : 0 ≤ c) (h : ∀ J : Band, J.ell ≤ I.ell → ∀ q r, m.Can J (Panel.panel J q r) c)
 include hc h
 
 lemma wave_pair (w v : Wave) :
@@ -172,36 +176,27 @@ lemma cell_hi (n : ℕ) : (cell a n).hi = edge a (n+1) := by
 
 lemma cell_ell (n : ℕ) : (cell a n).ell = step := by simp [cell]
 
-lemma cell_disjoint {i j : ℕ} (h : i < j) :
-    Disjoint (cell a i).carrier (cell a j).carrier := by
-  rw [Band.carrier, Band.carrier, cell_hi a i, cell_lo a j]
-  exact disjoint_left.mpr fun _ hi hj =>
-    (edge_strictMono a).monotone (show i+1 ≤ j from h) |>.not_gt (hj.1.trans hi.2)
-
-lemma cell_measure (i : ℕ) : volume.real (cell a i).carrier = step := by
-  rw [Band.carrier, Real.volume_real_Ioo, ← Band.ell, cell_ell, max_eq_left step_pos.le]
-
+/-- The first and last cells that meet the wave bound the entire index range.
+At most two extra cells straddle its endpoints. -/
 lemma count (w : Wave) (s : Finset ℕ)
     (h : ∀ i ∈ s, (w.I ∩ (cell a i).carrier).Nonempty) :
     (s.card : ℝ) ≤ 25 * w.L := by
-  have hd : (s : Set ℕ).PairwiseDisjoint (fun i => (cell a i).carrier) := by
-    intro i _ j _ hij
-    rcases lt_or_gt_of_ne hij with h|h
-    · exact cell_disjoint a h
-    · exact (cell_disjoint a h).symm
-  have hs : ⋃ i ∈ s, (cell a i).carrier ⊆ Ioo (w.left-step) (w.right+step) := by
-    refine iUnion_subset fun i => iUnion_subset fun hi x hx => ?_
-    obtain ⟨_,⟨hl,hr⟩,hl',hr'⟩ := h i hi
-    have he := cell_ell a i
-    unfold Band.ell at he
-    constructor <;> linarith [hx.1,hx.2]
-  have hm := measureReal_mono (μ := volume) hs (by simp)
-  rw [measureReal_biUnion_finset hd (fun _ _ => measurableSet_Ioo)
-    (fun _ _ => by simp [Band.carrier]), Real.volume_real_Ioo,
-    show w.right + step - (w.left-step) = w.L + 2 * step by unfold Wave.L; ring,
-    max_eq_left (by linarith [w.one_lt_L,step_pos])] at hm
-  simp only [cell_measure, Finset.sum_const, nsmul_eq_mul, step] at hm
-  linarith [w.one_lt_L]
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · simpa using (mul_nonneg (show (0 : ℝ) ≤ 25 by norm_num) w.L_pos.le)
+  have inside : s ⊆ Finset.Icc (s.min' hs) (s.max' hs) := fun i hi =>
+    Finset.mem_Icc.mpr ⟨s.min'_le i hi, s.le_max' i hi⟩
+  have span := Finset.card_le_card inside
+  rw [Nat.card_Icc, Nat.le_sub_iff_add_le (Nat.le_succ_of_le (s.min'_le_max' hs))] at span
+  have width : (s.card : ℝ) + s.min' hs ≤ (s.max' hs : ℝ) + 1 := by exact_mod_cast span
+  obtain ⟨_, ⟨hl, _⟩, _, hi⟩ := h _ (s.min'_mem hs)
+  obtain ⟨_, ⟨_, hr⟩, lo, _⟩ := h _ (s.max'_mem hs)
+  rw [cell_hi, edge, step, Nat.cast_add, Nat.cast_one] at hi
+  rw [cell_lo, edge, step] at lo
+  calc
+    _ ≤ 10 * w.L + 2 := by
+      unfold Wave.L
+      linarith only [width, hl.trans hi, lo.trans hr]
+    _ ≤ 25 * w.L := by linarith only [w.one_lt_L]
 
 lemma sum_coeff_sq (w : Wave) (s : Finset ℕ) :
     ∑ i ∈ s, coeff (cell a i) w ^ 2 ≤ (5 * w.δ)^2 := by
@@ -221,25 +216,32 @@ lemma sum_coeff_sq (w : Wave) (s : Finset ℕ) :
       field_simp [w.L_pos.ne']
       ring
 
+/-- The loads add cell by cell. Apply the Euclidean triangle inequality
+to the load vectors before squaring. -/
 lemma sum_load_sq (p : Packet) (s : Finset ℕ) :
-    ∑ i ∈ s, load (cell a i) p ^ 2 ≤ (5 * p.δ)^2 := by
+    ∑ i ∈ s, load (cell a i) p ^ 2 ≤ (5 * p.δ) ^ 2 := by
+  let loads (p : Packet) : EuclideanSpace ℝ s :=
+    WithLp.toLp 2 fun i => load (cell a i) p
+  have norm_sq (q : Packet) :
+      ‖loads q‖ ^ 2 = ∑ i ∈ s, load (cell a i) q ^ 2 :=
+    (EuclideanSpace.real_norm_sq_eq (loads q)).trans
+      (s.sum_attach fun i => load (cell a i) q ^ 2)
+  rw [← norm_sq]
+  apply pow_le_pow_left₀ (norm_nonneg _)
   induction p with
-  | zero => simp
-  | wave w => simpa using sum_coeff_sq a w s
+  | zero => simp [loads, ← Pi.zero_def]
+  | wave w =>
+    refine le_of_sq_le_sq ?_ (mul_nonneg (by norm_num) w.packet.δ_nonneg)
+    rw [norm_sq]
+    simpa using sum_coeff_sq a w s
   | add p q hp hq =>
-    have h := Finset.sum_mul_sq_le_sq_mul_sq s
-      (fun i => load (cell a i) p) (fun i => load (cell a i) q)
-    have hm : ∑ i ∈ s, load (cell a i) p * load (cell a i) q ≤ 5*p.δ * (5*q.δ) := by
-      have := p.δ_nonneg
-      have := q.δ_nonneg
-      apply le_of_sq_le_sq _ (by positivity)
-      rw [mul_pow]
-      exact h.trans (mul_le_mul hp hq (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (sq_nonneg _))
-    simp only [load_add, add_sq, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum, Packet.δ_add]
-    linarith
+    have add : loads (p + q) = loads p + loads q := by
+      ext i
+      simp [loads]
+    rw [add, Packet.δ_add, mul_add]
+    exact (norm_add_le _ _).trans (add_le_add hp hq)
 
-def partialSum (Q : Profile G) (n : ℕ) : Profile G :=
-  ∑ i ∈ Finset.range n, Q.piece (cell a i).strip
+def partialSum (Q : Profile G) (n : ℕ) : Profile G := ∑ i ∈ Finset.range n, Q.piece (cell a i).strip
 
 lemma partial_succ (Q : Profile G) (n : ℕ) :
     partialSum a Q (n+1) = partialSum a Q n + Q.piece (cell a n).strip :=

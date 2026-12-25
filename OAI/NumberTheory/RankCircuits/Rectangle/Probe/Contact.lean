@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Value
 public import OAI.NumberTheory.RankCircuits.Place.Inertia
@@ -11,9 +12,8 @@ open Flow (Ctx Ports Read Test)
 
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
-
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 
 lemma hasColor (ν : FinEmb K p) : Function.Surjective (PrismRaw.changeColor ν) := by
   apply ((Fintype.bijective_iff_injective_and_card _).mpr ?_).2

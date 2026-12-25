@@ -14,11 +14,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 open AG Filter
 open scoped TensorProduct
 
-variable {T : Tower} [T.CoreBridge] [T.Levels]
-  {W V : HMat ℕ} {D : ℕ} {I J : Finset ℕ}
+variable {T : Tower} [T.CoreBridge] [T.Levels] {W V : HMat ℕ} {D : ℕ} {I J : Finset ℕ}
 
-private def incl (T : Tower) [T.CoreBridge] [T.Levels] (h : Valid D W) :
-    (T.levelLine D W).sects →ₗ[KB] T.H W :=
+private def incl (T : Tower) [T.CoreBridge] [T.Levels] (h : Valid D W)
+    : (T.levelLine D W).sects →ₗ[KB] T.H W :=
   ((T.ofLevel D W).comp ((T.levelLine D W).sects.restrictScalars KB).subtype).codRestrict _
     (fun _ => T.level_le D W (T.ofLevel_mem h.1 h.2 _))
 
@@ -50,8 +49,6 @@ private lemma diagram (h : Valid D W) (k : Valid D V)
     rw [TensorProduct.map_tmul, tensorMul_tmul, TensorProduct.lift.tmul]
     exact (T.ofSection_mul h.1 (T.levelLine_strict h.2) (T.levelLine_strict k.2)
       s.property t.property).symm
-
-variable [Curve.WidthRank]
 
 private lemma injective (hW : W.Width I) (hV : V.Width J) (hd : Disjoint I J) :
     Function.Injective (T.tensorMul W V) := by
@@ -90,7 +87,7 @@ private lemma range_eq (hW : W.Width I) (hV : V.Width J) (hd : Disjoint I J) :
       (fun v => T.ofSection D (T.levelLine D W + T.levelLine D V) (Subtype.val v))
       hx).trans he)⟩
 
-public lemma basic [CubeLaw] : T.BasicLaws where
+public lemma basic : T.BasicLaws where
   pts_ext := Seeds.pts_ext
   H_zero := h_zero
   mul_mem := mul_mem
@@ -100,12 +97,8 @@ public lemma basic [CubeLaw] : T.BasicLaws where
   pull_pull := Seeds.pull_pull
   pull_diagId := pull_diag
   sx_mem i := T.level_le _ _ (sx_one T i).1
-  sy_mem i := T.level_le _ _ (sy_one T i).1
   sz_mem i := T.level_le _ _ (sz_one T i).1
   sx_bpf i := sx_bpf T i
-  sy_bpf i := sy_bpf T i
-  s_equation i := equation T i
-  pull_coords := pull_coords
   tensorMul_range := range_eq
   tensorMul_injective := injective
 

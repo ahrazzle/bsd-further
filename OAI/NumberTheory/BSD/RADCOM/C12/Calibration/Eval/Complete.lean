@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Filling
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Filling
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.API
 import OAI.NumberTheory.BSD.RADCOM.C12.Line.HN
@@ -15,9 +15,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Coh Sheet CategoryTheory Filter
 open scoped Quaternion
 
-variable {W D : Coh} {a : ℕ} {I : Type} [Fintype I] {Z Z' : Type*}
-  {c : CalBase W a I Z} {κ : Type*} {p : c.Germ κ}
-  {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
+variable
+  {W D : Coh} {a : ℕ} {I : Type} [Fintype I]
+  {Z Z' : Type*} {c : CalBase W a I Z} {κ : Type*}
+  {p : c.Germ κ} {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
   (T : Tower)
 
 open Pen Topology
@@ -31,7 +32,7 @@ private lemma width : sumWidth.Width {1,3} :=
 
 namespace Good
 
-variable [CubeLaw] [T.Bridge] [W.Linear KB] (h : p.Good r H s)
+variable [T.Bridge] [W.Linear KB] (h : p.Good r H s)
 include h
 
 private lemma unary_d (i ρ) :
@@ -49,11 +50,11 @@ private lemma pair_d (i j ρ τ) :
   filter_upwards [h.pair_pic T i j] with k e
   exact ((h.ex_pair ..).d_congr e).symm
 
-variable [Pen.Laws] [FamilyService] [UPTheory] [Small.{1} κ]
-  [T.Laws] [T.Levels] [W.Core] [D.Core] [D.Linear KB]
+variable
+  [Pen.Laws] [UPTheory] [Small.{1} κ] [T.Laws] [T.Levels] [W.Core] [D.Core] [D.Linear KB]
   (M : Limit H (fun _ => W) D) [M.Linear KB]
 
-lemma stage : (p.stage r (p.unaryE T) M).Good s := by
+public lemma stage : (p.stage r (p.unaryE T) M).Good s := by
   have pass (i ρ) :=
     (h.sandwich T i ρ).admissible.bPass M.toUltra {1}
   have fam (i ρ) := (h.sandwich T i ρ).family M
@@ -86,11 +87,5 @@ lemma stage : (p.stage r (p.unaryE T) M).Good s := by
 
 end Good
 end Germ
-
-public theorem evaluation [CubeLaw] [Pen.Laws] [FamilyService] : EvalThm where
-  eval := by
-    intros
-    rename_i h
-    exact ⟨_, h.usable _, h.stage _ _⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

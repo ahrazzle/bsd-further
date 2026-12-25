@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnSide
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet
 universe u
 
-variable [UPTheory] [Theory.{u}]
+variable [UPTheory]
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.GL2Topology
@@ -12,10 +13,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable (q : Primes)
 
@@ -39,8 +37,7 @@ lemma continuous_kin : Continuous (kin q) :=
   GL2.continuous_map PadicInt.isOpenEmbedding_coe.continuous
 
 /-- Embedding on units. -/
-def kinUnit : ℤ_[q]ˣ →* ℚ_[q]ˣ :=
-  Units.map (algebraMap ℤ_[q] ℚ_[q])
+def kinUnit : ℤ_[q]ˣ →* ℚ_[q]ˣ := Units.map (algebraMap ℤ_[q] ℚ_[q])
 
 @[simp] lemma val_kinUnit (u : ℤ_[q]ˣ) :
     (kinUnit q u : ℚ_[q]) = (u : ℤ_[q]) := rfl
@@ -53,7 +50,6 @@ lemma kinUnit_injective : Function.Injective (kinUnit q) :=
 
 @[simp] lemma det_kin (k : Kq q) :
     (kin q k).det = kinUnit q k.det := GL2.det_map _ _
-
 
 /-- Integrality criterion. -/
 lemma mem_kin_range (g : Gq q) :
@@ -98,8 +94,7 @@ lemma isOpenEmbedding_kin : Topology.IsOpenEmbedding (kin q) := by
     kin q (GL2.scalar u) = GL2.scalar (kinUnit q u) := GL2.map_scalar _ _
 
 /-- Uniformizer as field unit. -/
-def uniformizer : ℚ_[q]ˣ :=
-  Units.mk0 q.val (by exact_mod_cast q.property.ne_zero)
+def uniformizer : ℚ_[q]ˣ := Units.mk0 q.val (by exact_mod_cast q.property.ne_zero)
 
 @[simp] lemma val_uniformizer : (uniformizer q : ℚ_[q]) = q.val := rfl
 

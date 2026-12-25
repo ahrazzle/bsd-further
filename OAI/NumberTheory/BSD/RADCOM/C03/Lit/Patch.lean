@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Glue
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.ZoneShadow
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Patch via global models
 
@@ -65,8 +64,11 @@ lemma patch_of_model {g : W.C.Arr} (m : Models S h c A B)
   dsimp only at k
   rw [d.shadow] at k
   unfold patch
-  chase only [k, t.on', s.on', W.project_on S
-    ((W.place r).red h ((W.place r).shift c (W.lit.obj Y)))]
+  apply Arr.ext (by wt) (by wt)
+  intro x
+  have e := (Arr.mem_ker.mp (k (Arr.apply_mem_im _ x))).2
+  rw [Arr.sub_apply (t.on'.par s.on'), map_sub, sub_eq_zero] at e
+  exact e
 
 lemma specializes_patch (p : 0 ≤ h) (m : Masked S h c A B) :
     (W.place r).Specializes h (W.lit.obj X) ((W.place r).shift c (W.lit.obj Y))

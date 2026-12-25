@@ -54,7 +54,7 @@ private lemma isom {X Y : Mold} {M : X.Mat Y} (h : M.Global ⊤) (hp : Cost M 0)
   W.lit.isom_zero h.toGood (by simpa using hp.pays) <|
     hepi.iso_of_le (by simpa using hr.le)
 
-variable [FrameAPI] [Kit]
+variable [Kit]
 
 lemma neutral (ha : A.PD s) : W.Neutral (raw W E A) :=
   W.lit.neutral (good E ha)
@@ -75,8 +75,6 @@ private lemma iso_unit :
 
 lemma eta_unit : W.η.arr (blocks W E).unit = W.lit.map (unit E) :=
   (iso_unit W E).eta_lift
-
-variable [Curve.WidthRank]
 
 lemma iso_join (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
     W.Isom (raw W E A * raw W E B) (raw W E (A+B))
@@ -207,11 +205,9 @@ lemma g_join (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
 
 variable {W} {V : Coh} [V.Coords] (F : W.Map V) [F.Coords]
 
-omit [Curve.WidthRank] in
 private lemma ob_raw (ha : A.PD s) : F.c.ob (raw W E A) = raw V E A :=
   F.lit_obj (good E ha)
 
-omit [Curve.WidthRank] in
 private lemma arr_unit : F.c.arr (blocks W E).unit = (blocks V E).unit := by
   dsimp only [blocks]
   rw [F.arr_lift (iso_unit W E).toIntegral, F.c.ob_one, ob_raw E F emp, F.lit_map (global_unit E)]

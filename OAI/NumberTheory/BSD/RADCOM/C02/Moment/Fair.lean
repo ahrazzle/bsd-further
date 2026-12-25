@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Moment.Desk
 
 open Filter
-open scoped Topology
 
 variable {X Y : Plate} {D : Desk X Y}
 variable {x x' a : X} {y y' : Y} {J J' K K' : ℝ}
@@ -206,8 +205,8 @@ end OAI.NumberTheory.BSD.RADCOM.Moment.Desk
 namespace OAI.NumberTheory.BSD.RADCOM.Moment
 
 /-- The path adjoining a shifted token. -/
-@[expose] def Plate.path (X : Plate) (x a : X) (t : ℝ) : X :=
-  x ⊔ X.lift a (-t)
+@[expose]
+def Plate.path (X : Plate) (x a : X) (t : ℝ) : X := x ⊔ X.lift a (-t)
 
 lemma Plate.le_path (X : Plate) (x a : X) (t : ℝ) : x ≤ X.path x a t := le_sup_left
 

@@ -36,7 +36,6 @@ def spray (u v : Wave E) := (R.act u X).owe (R.act v X) 0
 def splash (u : Wave E) := R.spray X u 1
 
 @[legal] theorem legal_spray : Legal R.spray := by unfold spray; legal
-@[legal] theorem legal_splash : Legal R.splash := by unfold splash; legal
 
 variable (u v w : Wave E)
 

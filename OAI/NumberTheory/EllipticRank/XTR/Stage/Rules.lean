@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Stage.Core
 
@@ -5,11 +6,9 @@ public import OAI.NumberTheory.EllipticRank.XTR.Stage.Core
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 namespace Stage
@@ -95,15 +94,6 @@ variable {A B : V.Flag} {f g : Fn} {a b : V.Sub} {p q : Pred}
   rw [← e]
   rfl
 
-@[xderive] theorem Eval.combine (h : s.Eval A f) (k : s.Eval B g) (r ok) :
-    s.Eval (A.combine B r ok) (fun x y => r (f x y) (g x y)) := by
-  obtain ⟨u,e⟩ := h
-  obtain ⟨v,d⟩ := k
-  refine ⟨u.combine v r ok,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e,← d]
-  rfl
-
 @[xderive] theorem Eval.cut (h : s.Eval A f) (t) : s.Mark (A.cut t) (fun x y => t ≤ f x y) := by
   obtain ⟨u,e⟩ := h
   exact (u.marks t).congr (fun i => by rw [e]; rfl)
@@ -164,19 +154,6 @@ def Two (s : Stage X Y) (a : Prop) (p : Pred) := a ↔ s.AE p
   unfold Two
   obtain ⟨z,e⟩ := h
   simp only [z.within_iff,e]; rfl
-
-@[xderive] theorem Eval.box_iff (h : s.Eval A f) (v) :
-    s.Two (A.box v) (fun x y => |f x y| ≤ v) := by
-  unfold Two
-  obtain ⟨z,e⟩ := h
-  simp only [z.box_iff,e]; rfl
-
-@[xderive] theorem Eval.le_iff (h : s.Eval A f) (k : s.Eval B g) :
-    s.Two (A ≤ B) (fun x y => f x y ≤ g x y) := by
-  unfold Two
-  obtain ⟨z,e⟩ := h
-  obtain ⟨w,d⟩ := k
-  simp only [z.le_iff w,e,d]; rfl
 
 @[xderive] theorem Eval.eq_iff (h : s.Eval A f) (k : s.Eval B g) :
     s.Two (A=B) (fun x y => f x y = g x y) := by

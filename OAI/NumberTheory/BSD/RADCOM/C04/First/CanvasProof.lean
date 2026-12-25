@@ -1,11 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Bracket
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Paint
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Supplement
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Complement
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ECost
+import OAI.NumberTheory.BSD.RADCOM.C04.First.LowerProof
 
 /-!
 # Complementary portraits with uniform prices
@@ -20,15 +22,13 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Tape OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-
 section Closure
 
 variable {L : Type*} [RankLat L]
 
 private structure ExtProp (P : L → Prop) : Prop where
   bot : P ⊥
-  join : ∀ {x y a b}, x ≤ a → y ≤ b → Disjoint a b → IsComplemented (a ⊔ b) →
-    P x → P y → P (x ⊔ y)
+  join : ∀ {x y a b}, x ≤ a → y ≤ b → Disjoint a b → IsComplemented (a ⊔ b) → P x → P y → P (x ⊔ y)
   limit : ∀ {f : ℕ → L}, Monotone f → (∀ n, P (f n)) → P (⨆ n, f n)
 
 private lemma pass {P : L → Prop} (hP : ExtProp P)
@@ -72,7 +72,7 @@ private lemma compExt : ExtProp (L := L) IsComplemented where
 
 end Closure
 
-variable (T : First) [T.Seed] [T.Slots] [AngleAPI.{1,0}]
+variable (T : First) [T.Seed] [T.Slots] [AngleAPI.{1, 0}]
 variable {d : Dim T.M} {B : Box} {w : ℝ}
 
 private def joint (G : Set T.Color) (w : ℝ) (B : Box) (S : Row d) : T.L d w :=
@@ -101,7 +101,7 @@ private lemma joint_mono {B' : Box} (hb : B' ≤ B) (hw : B.mass ≤ w) (hS : S.
     T.joint G w B' S ≤ T.joint G w B S :=
   iSup_mono fun _ => T.raw_mono hb hw _ hS hS (.of_forall fun _ => le_rfl)
 
-omit [T.Seed] [T.Slots] [AngleAPI.{1,0}] in
+omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
 private lemma joint_congr (w B) (h : ∀ᶠ i in limFilter, S i = S' i) :
     T.joint G w B S = T.joint G w B S' :=
   iSup_congr fun _ => T.cyl_congr w B _ h
@@ -255,10 +255,9 @@ private lemma via_joint_top {f : Dim T.M} {R : IMat f d} {W c : ℝ}
   rw [hlen, ← hmap]
   exact (Paid.cost_map_le _ (Arith.eht_bot _) _).trans h
 
-private lemma priced [LowerStage] {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) :
+public theorem price_of_seed {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) :
     T.Price C where
-  nonneg := hc.le
-  lower p hp hw _ hhom y := LowerStage.lower T p hp hw hhom y
+  lower p hp hw _ hhom y := T.lower_of_seed p hp hw hhom y
   paint := by
     intro F _ hF hK g d B w s hw hs S hS hb
     let G : Set T.Color := {σ | NF.restrictGal hK σ = g}
@@ -285,10 +284,8 @@ private lemma priced [LowerStage] {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) :
       (add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
         (Box.band_box_le hu.2).2 hc.le) hL)) B.avgNu_pos.le
 
-public theorem canvasStage [LowerStage] : CanvasStage where
-  canvas T _ _ _ := {
-    toDrawing := inferInstance
-    complemented_paint := fun hw g _ h => T.complemented hw g h }
-  price T _ _ _ := T.priced
+omit [CutAPI.{1}] in
+public theorem canvas_of_seed [T.Drawing] : T.Canvas where
+  complemented_paint := fun hw g _ h => T.complemented hw g h
 
 end OAI.NumberTheory.BSD.RADCOM.First

@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
 public import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Calculus.Monotone
+import Mathlib.Topology.Algebra.Group.Order
 
 /-!
 # Greatest and least optimizers
@@ -24,33 +25,6 @@ lemma hasDerivAt_of_sides {f : ℝ → ℝ} {t v : ℝ}
   rw [hasDerivAt_iff_tendsto_slope]
   rwa [Iio_union_Ioi, sdiff_eq, inter_self] at this
 
-lemma countable_not_diff {f : ℝ → ℝ} (h : ConvexOn ℝ univ f) :
-    {x | ¬ DifferentiableAt ℝ f x}.Countable := by
-  let a x := derivWithin f (Iio x) x
-  let b x := derivWithin f (Ioi x) x
-  have hi (x : ℝ) : x ∈ interior (univ : Set ℝ) := by simp
-  have disj {x y} (hxy : x < y) : Disjoint (Ioo (a x) (b x)) (Ioo (a y) (b y)) := by
-    refine disjoint_left.mpr fun z hz hz' ↦ hz.2.not_ge ?_
-    exact (h.rightDeriv_le_slope_of_mem_interior (hi x) trivial hxy).trans
-      ((h.slope_le_leftDeriv_of_mem_interior trivial (hi y) hxy).trans hz'.1.le)
-  apply PairwiseDisjoint.countable_of_isOpen (s := fun x ↦ Ioo (a x) (b x))
-  · intro x _ y _ ne
-    rcases ne.lt_or_gt with l | g
-    · exact disj l
-    · exact (disj g).symm
-  · exact fun _ _ ↦ isOpen_Ioo
-  · intro x hx
-    refine nonempty_Ioo.mpr ((h.leftDeriv_le_rightDeriv_of_mem_interior (hi x)).lt_of_ne fun he ↦ ?_)
-    have hl := h.hasDerivWithinAt_leftDeriv_of_mem_interior (hi x)
-    rw [he] at hl
-    exact hx (hasDerivAt_of_sides hl
-      (h.hasDerivWithinAt_rightDeriv_of_mem_interior (hi x))).differentiableAt
-
-open MeasureTheory in
-lemma dense_diff {f : ℝ → ℝ} (h : ConvexOn ℝ univ f) :
-    Dense {x | DifferentiableAt ℝ f x} :=
-  Measure.dense_of_ae (μ := volume) (ae_iff.mpr ((countable_not_diff h).measure_zero volume))
-
 lemma tendsto_second_diff {f : ℝ → ℝ} {t : ℝ} (hd : DifferentiableAt ℝ f t) :
     Tendsto (fun a ↦ (f (t+a) + f (t-a) - 2*f t) / a) (𝓝[>] 0) (𝓝 0) := by
   have hs := hd.hasDerivAt.tendsto_slope_zero
@@ -71,6 +45,17 @@ namespace Deg
 
 variable {L : Type*} [ValLat L] [OrderBot L] [LenZero L]
 variable {D : Deg L ℝ} {x y : L} {s t : ℝ}
+
+open MeasureTheory in
+/-- The transform decreases with the strike, so it is differentiable at almost every strike. -/
+lemma Feasible.ae_differentiableAt_H (h : D.Feasible) : ∀ᵐ t, DifferentiableAt ℝ D.H t := by
+  filter_upwards [h.antitone_H.neg.ae_differentiableAt] with t ht
+  simpa using ht.neg
+
+open MeasureTheory in
+lemma Feasible.dense_differentiableAt_H (h : D.Feasible) :
+    Dense {t | DifferentiableAt ℝ D.H t} :=
+  Measure.dense_of_ae h.ae_differentiableAt_H
 
 lemma Feasible.exists_seq_score_tendsto (h : D.Feasible) (t : ℝ) :
     ∃ u : ℕ → L, (∀ n, D.Reg (u n)) ∧ Tendsto (fun n ↦ D.score t (u n)) atTop (𝓝 (D.H t)) := by
@@ -123,7 +108,7 @@ private lemma hi_spec (t : ℝ) :
     D.Opt t (D.hi t) ∧
     (∀ y, D.Opt t y → y ≤ D.hi t) ∧
     (∀ ε : ℝ, 0 < ε → ∀ᶠ s in 𝓝[<] t, ∀ y, D.Opt s y → dist y (D.hi t) < ε) := by
-  obtain ⟨s, hs, hsd, ts⟩ := (dense_diff h.convexOn_H).exists_seq_strictMono_tendsto t
+  obtain ⟨s, hs, hsd, ts⟩ := h.dense_differentiableAt_H.exists_seq_strictMono_tendsto t
   choose u hu using fun n ↦ h.exists_opt_diff (hsd n).2
   have mono : Antitone u := antitone_iff_forall_lt.mpr fun _ _ l ↦
     h.opt_le (hu _) (hu _) (hs l)
@@ -149,7 +134,7 @@ private lemma lo_spec (t : ℝ) :
     D.Opt t (D.lo t) ∧
     (∀ y, D.Opt t y → D.lo t ≤ y) ∧
     (∀ ε : ℝ, 0 < ε → ∀ᶠ s in 𝓝[>] t, ∀ y, D.Opt s y → dist y (D.lo t) < ε) := by
-  obtain ⟨s, hs, hsd, ts⟩ := (dense_diff h.convexOn_H).exists_seq_strictAnti_tendsto t
+  obtain ⟨s, hs, hsd, ts⟩ := h.dense_differentiableAt_H.exists_seq_strictAnti_tendsto t
   choose u hu using fun n ↦ h.exists_opt_diff (hsd n).2
   have mono : Monotone u := monotone_iff_forall_lt.mpr fun _ _ l ↦
     h.opt_le (hu _) (hu _) (hs l)
@@ -280,8 +265,6 @@ lemma antitone_hi : Antitone D.hi :=
 
 lemma antitone_lo : Antitone D.lo :=
   h.closedLaw.antitone_lo
-
-variable {ι : Type*} {l : Filter ι} {z : ι → ℝ} {p : ι → L}
 
 lemma hi_left (t : ℝ) : Tendsto D.hi (𝓝[<] t) (𝓝 (D.hi t)) :=
   h.closedLaw.hi_left t

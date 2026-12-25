@@ -128,7 +128,7 @@ lemma rho (h : J.Buoy P) (hp : J.Test p) (e : ℂ ≃+* Cp p) :
   exact z
 
 lemma delta (h : J.Buoy P) (hp : J.Test p) (e : ℂ ≃+* Cp p) :
-    E.delta (.fin e) P = 1 := by mist only [h.rho hp e,E.slack_good e hp.good]
+    E.delta (.fin e) P = 1 := by cash only [h.rho hp e,E.slack_good e hp.good]
 
 end Buoy
 
@@ -137,7 +137,7 @@ lemma nsmul_buoy (J : Job E) (n : ℕ) (hn : 0 < n) (hn' : 2*n ≤ J.d) :
   refine ⟨_,(grid _).nsmul_mem J.b_full_grid n,by simp,?_⟩
   intro c a b
   rw [←mul_smul, mul_assoc,Ne,←addOrderOf_dvd_iff_nsmul_eq_zero]
-  exact J.b_not_divides (mul_pos a hn) (by mist only [b,hn'])
+  exact J.b_not_divides (mul_pos a hn) (by cash only [b,hn'])
 
 lemma b_buoy (J : Job E) : J.Buoy J.b := by
   simpa using J.nsmul_buoy 1 (by decide) ((by decide : 2*1 ≤ 100).trans J.d_large)

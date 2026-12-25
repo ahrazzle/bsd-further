@@ -10,7 +10,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] snapshot
 
@@ -30,10 +29,6 @@ variable {z : Playhouse} (f : Advert z)
 @[internal] def mk (s : Slot) (x : z.Pod ⟶ᵢ ★(ℝ)) (y : ℝˢ) (A : z.Pod ⟶ᵢ z.Col) :
     Advert z :=
   ℙᵖ(⟨x,y,s,A⟩)
-
-section
-variable (s : Slot) (x : z.Pod ⟶ᵢ ★(ℝ)) (y : ℝˢ) (A : z.Pod ⟶ᵢ z.Col)
-end
 
 @[internal,trop_unfold] def Fit :=
   (∀ j, 0 ≤ f.x j ∧ f.x j ≤ z.master) ∧

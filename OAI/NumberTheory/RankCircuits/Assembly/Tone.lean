@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Chirp
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
@@ -14,16 +14,13 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param ScaleSeq Filter
 open scoped Whisk
 
 section
-omit [PlaceAPI]
 
 /-- Region over which tangent-scale precision is needed. -/
 @[trop_unfold] def Treble (ξ : ℝˢ) (s : Slot) :=
@@ -62,7 +59,7 @@ structure Tone (ξ ε : ℝˢ) : Prop where
     ((F.dart s x).ntail (F.dart s y) (Camp.main.G.res u)).val =ₐ[ε⁻¹]
       bell (hsqrt (turnD (std z.rankR) x y)) u
 
-variable {F} [SQ.Passage] [SQ.PassagePlus]
+variable {F}
 
 private lemma Lit.score (r : F.Lit) {ξ} (hξ : ξ ≺ 1) {s} (h : Score ξ 2 s) :
     LeanBand s ∧ Sheet z.rankR (F.sky s) := by

@@ -119,9 +119,7 @@ lemma tensorial : Tensorial J F.supp (F.extSys Y ν) where
     rw [← h.ext_bind hf hs ha]
     exact h.ext_split (h.prod_sound hf hs) (h.prod_supp hs ▸ ha) (h.prod_supp hs ▸ hw) hu
 
-
-variable (hg : G.Sound P) (he : F.supp = G.supp)
-  {a : HMat ℕ → C.Arr} (hi : F.Iso G a)
+variable (hg : G.Sound P) (he : F.supp = G.supp) {a : HMat ℕ → C.Arr} (hi : F.Iso G a)
 include hg he hi
 
 lemma ext_iso (hs : Fresh F.supp S) :
@@ -166,9 +164,9 @@ end Pen.Sound
 namespace Tests.Tuned
 variable [T.Laws] [Pen.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable {Y : Tests T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} {J : PSys} {S : Finset Edge}
-variable (h : Y.Tuned J P ν)
-  (hf : F.Sound P) (hg : G.Sound P) (hh : H.Sound P)
-  (ef : F.supp = G.supp) (eh : H.supp = G.supp)
+variable
+  (h : Y.Tuned J P ν) (hf : F.Sound P) (hg : G.Sound P) (hh : H.Sound P) (ef : F.supp = G.supp)
+  (eh : H.supp = G.supp)
   {a b : HMat ℕ → C.Arr} (ha : F.Hom G a) (hb : G.Hom H b)
   (se : ∀ ⦃w⦄, w ∈ F.dom → w ∈ G.dom → w ∈ H.dom → ShortExact (a w) (b w))
 include h hf hg hh ef eh ha hb se

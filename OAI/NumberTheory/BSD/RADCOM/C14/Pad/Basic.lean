@@ -58,6 +58,10 @@ omit [BackAPI] in
   unfold move
   wt
 
+@[simp] theorem slide_zero : S.slide 0 = S.sep.back.id := by
+  rw [slide, show Equiv.addRight (0 : G) = Equiv.refl G by ext; simp,
+    S.u.arrow_refl, sep, Ob.back_mul, Ob.id_mul]
+
 @[simp] theorem move_zero : S.move b (fun _ => 0) = (b.box * S.sep).back.id := by
   have h : shear (fun _ : α => (0 : G)) = Equiv.refl _ := by ext <;> simp
   rw [move, h, (b.prod S.u).arrow_refl, sep, ← mul_assoc, Ob.back_mul (_ * _), Ob.id_mul]

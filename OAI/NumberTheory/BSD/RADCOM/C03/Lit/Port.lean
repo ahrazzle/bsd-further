@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CTwist
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
+import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
@@ -17,11 +18,15 @@ public lemma Integral.split_idem {A f} (h : W.Integral A A f) (e : f ⊚ f = f) 
   rw [e] at k
   obtain ⟨u,v,uv,ep,m,fact⟩ := exists_epi_mono_fact (W.lift A A f)
   have l := W.lift_on A A f
-  have i : v :ₒ v.src ⟶ A := by chase
-  have p : u :ₒ A ⟶ v.src := by chase
+  have i : v :ₒ v.src ⟶ A := ⟨rfl, (congrArg Arr.tgt fact).trans l.tgt⟩
+  have p : u :ₒ A ⟶ v.src := ⟨(congrArg Arr.src fact).trans l.src, uv⟩
+  have split : u ⊚ v = v.src.id := by
+    refine m.cancel uv rfl ?_
+    refine ep.cancel uv uv ?_
+    rw [Arr.comp_id rfl, Arr.comp_assoc, Arr.comp_assoc, fact, ← Arr.comp_assoc, fact, ← k]
   have b := h.left.of_mono i m
   exact ⟨_,_,_, W.integral_eta b h.left i, W.integral_eta h.left b p,
-    by rwₒ [← W.η.arr_compT, show u ⊚ v = v.src.id by chase, W.η.arr_idT],
+    by rwₒ [← W.η.arr_compT, split, W.η.arr_idT],
     by rwₒ [← W.η.arr_compT, fact, h.eta_lift]⟩
 
 public lemma Neutral.of_split {A B i p} (n : W.Neutral A)
@@ -29,7 +34,12 @@ public lemma Neutral.of_split {A B i p} (n : W.Neutral A)
   have t : i ⊚ p :ₒ A ⟶ A := by wt
   have u := (Cut.narrow_im (P := W.Neutral) (i ⊚ p)
     (by rwa [t.src]) (by rwa [t.tgt])).sub n
-  exact u.of_iso (f := p ⊚ A.incl (i ⊚ p).im) (by wt) (by chase)
+  have ep : p.Epi := epi_of_right_inv (g := i) (by rw [e, hp.tgt])
+  have m : i.Mono := mono_of_left_inv (g := p) (by rw [e, hi.src])
+  have sub : (i ⊚ p).im ≤ A.full := by wt
+  have iso := iso_into m (A.mono_incl (i ⊚ p).im) (by wt)
+    (by rw [Ob.im_incl sub, ep.im_comp (by wt)])
+  exact u.of_iso (by wt) iso.inv
 
 public lemma Neutral.of_integral_split {A B i p} (n : W.Neutral A)
     (hi : W.Integral B A i) (hp : W.Integral A B p)

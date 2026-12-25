@@ -18,8 +18,7 @@ open scoped NNReal Real
 /-- Gaussian measure with spread (std. dev.) |s|. -/
 def gauss (s : ℝ) : Measure ℝ := gaussianReal 0 (s ^ 2).toNNReal
 
-instance (s : ℝ) : IsProbabilityMeasure (gauss s) := by
-  unfold gauss; infer_instance
+instance (s : ℝ) : IsProbabilityMeasure (gauss s) := by unfold gauss; infer_instance
 
 lemma gauss_zero : gauss 0 = Measure.dirac 0 := by simp [gauss]
 
@@ -60,8 +59,8 @@ private def stop (s t : ℝ) : ℝ →ᵇ ℝ where
     intro x y
     rw [Real.dist_eq]
     have h (z : ℝ) : |max (z - s) 0 - max (z - t) 0| ≤ |t - s| := by
-      exact (abs_max_sub_max_le_max _ _ _ _).trans (max_le
-        (by rw [show (z - s) - (z - t) = t - s by ring]) (by simp))
+      exact (abs_max_sub_max_le_max _ _ _ _).trans
+        (max_le (by rw [show (z - s) - (z - t) = t - s by ring]) (by simp))
     exact (abs_sub _ _).trans (by rw [two_mul]; exact add_le_add (h x) (h y))
 
 private lemma strike_stop (μ : Measure ℝ) [IsProbabilityMeasure μ]

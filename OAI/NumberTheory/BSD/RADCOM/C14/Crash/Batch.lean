@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Good
@@ -22,8 +23,27 @@ variable {ι : Type} {L : Type u} [RankLat L] {T : Arena ι L}
 variable {π : Equiv.Perm ℕ} {e : RIso L L} {A B : Set ℕ}
 variable {c d : Load} {x y : F L} {p : Param} {η t : ℝ}
 
-lemma tol_pos (p : Param) : 0 < tol p := by money
-lemma temp_pos (p : Param) : 0 < temp p := by money
+lemma tol_pos (p : Param) : 0 < tol p := one_div_pos.mpr (pow_pos p.P_pos _)
+
+/-- `temp p = 1 - 2 / P^3000` is at least `1/2`, since `4 / P^3000 ≤ 1`. -/
+lemma temp_half (p : Param) : 1 / 2 ≤ temp p := by
+  have h : 4 / p.P ^ 3000 ≤ 1 / p.P ^ 0 := p.div_P_pow_le (by norm_num) (by norm_num)
+  unfold temp
+  linear_combination (1 / 2 : ℝ) * h
+
+lemma temp_le (p : Param) : temp p ≤ 1 := by
+  unfold temp
+  linarith [one_div_pos.mpr (pow_pos p.P_pos 3000)]
+
+lemma temp_pos (p : Param) : 0 < temp p := lt_of_lt_of_le (by norm_num) (temp_half p)
+
+/-- For `k ≤ 10 ^ 40`, `dust p = exp (-P^5000)` is at most `1 / P^k` because
+`exp (-P^5000) ≤ exp (-P) = 1 / exp P ≤ 1 / P^k`. -/
+lemma dust_le (p : Param) {k : ℕ} (hk : k ≤ 10 ^ 40) : dust p ≤ 1 / p.P ^ k := by
+  have hP : p.P ≤ p.P ^ 5000 := le_self_pow₀ p.one_lt_P.le (by norm_num)
+  calc dust p ≤ Real.exp (-p.P) := Real.exp_le_exp.mpr (neg_le_neg hP)
+    _ = 1 / Real.exp p.P := by rw [Real.exp_neg, one_div]
+    _ ≤ 1 / p.P ^ k := one_div_le_one_div_of_le (pow_pos p.P_pos _) (p.P_pow_le_exp hk)
 
 /-- Array of root and endpoints. -/
 @[expose] noncomputable def row (T : Arena ι L) (c : Load) (x : F L) :
@@ -244,7 +264,12 @@ lemma radius (hx : g.Batch A c x) (hv : c.v = 1) (k) :
   rw [dist_endpoint]
   refine (add_le_add ((dist_triangle _ (T.root c y) _).trans (add_le_add
     ((T.dist_root_le ..).trans hd) (le_of_sq_le_sq hm (tol_pos p).le))) hd).trans ?_
-  have : 6 * dust p ≤ tol p := by money
+  -- `6 · dust ≤ 6 / P^12001 ≤ 1 / P^12000 = tol`
+  have : 6 * dust p ≤ tol p := by
+    have h₁ := dust_le p (k := 12001) (by norm_num)
+    have h₂ : 6 / p.P ^ 12001 ≤ 1 / p.P ^ 12000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    unfold tol
+    linear_combination 6 * h₁ + h₂
   linarith only [this]
 
 lemma small (hx : g.Batch A c x) (hv : c.v = 1) (l) :
@@ -263,8 +288,19 @@ lemma small (hx : g.Batch A c x) (hv : c.v = 1) (l) :
     (dist_triangle x (g.K c) 0).trans (add_le_add hz hk)
   have sy : size (T.row c x l) ≤ p.X^20 := by
     refine h.trans ((add_le_add sx le_rfl).trans ?_)
-    money
-  exact (pow_le_pow_left₀ (size_nonneg _) sy _).trans_lt (by money)
+    -- `dust ≤ 1` and `4 ≤ X^10`, so `2·dust + X^10 + 1 ≤ 4·X^10 ≤ X^10 · X^10`
+    have hd : dust p ≤ 1 := by simpa using dust_le p (k := 0) (by norm_num)
+    have hX : 4 ≤ p.X ^ 10 :=
+      calc (4 : ℝ) = 2 ^ 2 := by norm_num
+        _ ≤ 2 ^ p.t := pow_le_pow_right₀ (by norm_num) ((by norm_num : 2 ≤ 10 ^ 100).trans p.t_ge)
+        _ = p.X := p.X_eq.symm
+        _ ≤ p.X ^ 10 := le_self_pow₀ p.one_lt_X.le (by norm_num)
+    nlinarith [hd, hX, mul_le_mul_of_nonneg_left hX (by positivity : (0 : ℝ) ≤ p.X ^ 10)]
+  -- `(X^20)^2 = X^40 < X^100 = P`
+  refine (pow_le_pow_left₀ (size_nonneg _) sy _).trans_lt ?_
+  show (p.X ^ 20) ^ 2 < p.X ^ 100
+  rw [← pow_mul]
+  exact pow_lt_pow_right₀ p.one_lt_X (by norm_num)
 
 end Batch
 end Context

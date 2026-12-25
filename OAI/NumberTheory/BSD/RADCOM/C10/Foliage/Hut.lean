@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Plug
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Peel
-public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.LeafService
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Rounded
 
 @[expose] public noncomputable section
 
@@ -57,8 +59,8 @@ def c : h.L.Cloth (A.Leaf x.n) where
       | .inl (.inr j, k) => Foliage.color (.spr (A.tint j)) k
       | .inr k => Foliage.color (.ind (A.ink k)) 0
     inj' := by
-      rintro (⟨(_|_),_⟩|_) (⟨(_|_),_⟩|_) e <;>
-        simpa [Fin.ext_iff] using Foliage.color_inj e
+      rintro (⟨(_ | _), _⟩ | _) (⟨(_ | _), _⟩ | _) e
+        <;> simpa [Fin.ext_iff] using Foliage.color_inj e
   }
   width
     | .inl (.inl _, _) => 1
@@ -73,8 +75,7 @@ def front {I : Type} (x : NW) (A : Atom I) : A.Leaf x.n → Portion
 def q (p : I → Pulse) :=
   (h.c x t A).qsec (front x A) ((A.leafEdges x).profile G) (fins G (A.probe x p))
 
-def germ :=
-  W.nCut ((h.c x t A).canopy (front x A)).widen (h.q x t A 0)
+def germ := W.nCut ((h.c x t A).canopy (front x A)).widen (h.q x t A 0)
 
 def ochre (k : ℕ) := Foliage.color (.ind k) 0
 
@@ -83,7 +84,8 @@ def passive (k l : ℕ) (b b' : ℝ) (p : Packet) :=
   let v := h.L.tape (ochre l) b'
   W.nCut (u.obj * v.obj) (u.diag v (p.profile G))
 
-@[instance_reducible] def room : Room W G a where
+@[instance_reducible]
+def room : Room W G a where
   Φ := h.R.action
   sky := h.S
   pos := h.S.pos
@@ -147,7 +149,7 @@ lemma width_net :
 
 def stem {I : Type} (x : NW) (A : Atom I) : I × Fin x.n ↪ A.Leaf x.n where
   toFun z := .inl (.inl z.1, z.2)
-  inj' := by rintro ⟨_,_⟩ ⟨_,_⟩ e; cases e; rfl
+  inj' := by rintro ⟨_, _⟩ ⟨_, _⟩ e; cases e; rfl
 
 lemma covers : (h.c x t A).Covers (front x A) (A.leafEdges x) (stem x A) where
   wide _ := by simp [c, front, stem, size_initial zero_le_one]
@@ -166,8 +168,7 @@ lemma loss : (h.c x t A).loss (front x A) (A.leafEdges x) = 0 :=
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-def asked (p : I → Pulse) :=
-  (h.c x t A).fieldCut ((A.leafEdges x).profile G) (fins G (A.probe x p))
+def asked (p : I → Pulse) := (h.c x t A).fieldCut ((A.leafEdges x).profile G) (fins G (A.probe x p))
 
 lemma asked_zero : h.asked x t A 0 = (h.c x t A).sec ((A.leafEdges x).profile G) := by
   simp [asked]
@@ -201,7 +202,7 @@ lemma len_q (p) : len (h.q x t A p) = len (h.asked x t A p) := by
   rw [((h.c x t A).out_on ..).src]
   exact (h.c x t A).field_le ..
 
-lemma cap_asked [W.Scaled] [C08.StarTheory.{0}] (p) (u : ℝ) :
+lemma cap_asked [W.Scaled] (p) (u : ℝ) :
     W.cap (h.c x t A).obj (h.asked x t A p) (u + h.room.due x p) =
       h.S.v ((A.leafEdges x).aug (A.probe x p)) (vaug (A.leafWidths x p) u) := by
   rw [asked, (h.c x t A).cap_field h.link ((A.leafEdges x).profile_lsc G),

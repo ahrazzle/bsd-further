@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Display
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
@@ -10,13 +11,11 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 
 /-!
-# Fusion and vertical naturality laws
-
+# Vertical naturality laws
 -/
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Pen Cones Eul
@@ -31,37 +30,6 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   [FrameLaw] [Coh.MarkerAPI]
   [Coh.HJetAPI] [LoomTheory]
 open Arr
-
-namespace Active
-
-variable {a : Ask}
-
-private theorem fire_union {S} (hs : k.Active L S) (hd : Compatible D)
-    (h : k.Active L (S ∪ D)) (sep : Separate S D) (ha : a.t ∈ S) (i s) :
-    k.fire L (S ∪ D) a i s = k.fire L S a i s * (k.engine.gext D).full := by
-  by_cases hl : a.t.w.Legal L.B a.e a.l
-  · rw [k.fire_live _ _ ⟨Finset.mem_union_left _ ha,hl⟩, k.fire_live _ _ ⟨ha,hl⟩,
-      hs.cone_union hd h sep ha,
-      hs.plus_union hd h sep (Draw.yProbe_mem ha i s),
-      hs.plus_union hd h sep (Draw.zProbe_mem ha i),
-      Cut.sup_mul_cut, Cut.sup_mul_cut]
-  · rw [k.fire_dead _ _ (fun l => hl l.legal), k.fire_dead _ _ (fun l => hl l.legal)]
-    change (W.η.ob (L.slot * k.ext _)).full = _
-    rw [k.ext_union hs.compat hd sep, ← mul_assoc, W.η.ob_mulT, Ob.full_mul]
-    rfl
-
-private theorem hit (h : k.Active L D) (ha : a.t ∈ D) (i s) :
-    k.engine.hit L D a i s = k.fire L D a i s := by
-  have eq : {a.t} ∪ D.erase a.t = D := by simp [ha]
-  have u := fire_union (h.one ha) (h.compat.erase a.t) (eq.symm ▸ h)
-    (h.compat.sep_erase ha) (a := a) (Finset.mem_singleton_self _) i s
-  rw [eq] at u
-  exact u.symm
-
-end Active
-
-theorem fusionLaw : FusionLaw where
-  get _ := ⟨fun h => Active.hit h⟩
 
 namespace Active
 
@@ -82,7 +50,7 @@ private theorem gen_carry
     (i s) :
     (f * (W.η.ob (k.ext D)).id).map (k.fire L D ⟨t,e,l⟩ i s * U.full) ≤
       k.fire L' D ⟨t,e',l⟩ i s * U'.full := by
-  rw [k.fire_live _ _ ⟨ht,hs.left⟩, k.fire_live _ _ ⟨ht,hs.right⟩]
+  rw [k.fire_live _ _ ⟨ht, hs.left⟩, k.fire_live _ _ ⟨ht, hs.right⟩]
   simp only [Cut.sup_mul_cut, map_sup]
 
   refine sup_le_sup (sup_le_sup ?_
@@ -94,7 +62,7 @@ private theorem gen_carry
 
 variable {p : Nat.Primes} {d : ℝ}
 
-private theorem spec_carry [DisplayLaw] (hp : p ∈ P) (hd : 0 ≤ d)
+private theorem spec_carry [Pen.Laws] [VMark.PECTheory] (hp : p ∈ P) (hd : 0 ≤ d)
     (h : k.Active L D) (h' : k.Active L' D) (ht : t ∈ D)
     (hs : t.Shift L.B L'.B e e' l g)
     {f f' : W.C.Arr}
@@ -113,8 +81,8 @@ private theorem spec_carry [DisplayLaw] (hp : p ∈ P) (hd : 0 ≤ d)
     (f * (k.ext D).id).map
         ((W.place p).spec d (k.host L D) (k.fire L D ⟨t,e,l⟩ i s)) ≤
       (W.place p).spec d (k.host L' D) (k.fire L' D ⟨t,e',l⟩ i s) := by
-  rw [(DisplayLaw.get k).spec h ⟨ht,hs.left⟩ hp hd,
-    (DisplayLaw.get k).spec h' ⟨ht,hs.right⟩ hp hd, map_sup, map_sup]
+  rw [h.spec ⟨ht, hs.left⟩ hp hd,
+    h'.spec ⟨ht, hs.right⟩ hp hd, map_sup, map_sup]
   refine sup_le_sup (sup_le_sup ?_
     (h.plusAt_carry h' (Draw.yProbe_mem ht i s) on on' square))
     (h.plusAt_carry h' (Draw.zProbe_mem ht i) on on' square)
@@ -132,7 +100,8 @@ private theorem one_full (k : Kit T W P) (L : Arena T W P) (t) :
 
 end Active
 
-private theorem natural [DisplayLaw] (k : Kit T W P) : k.Natural where
+theorem natural [Pen.Laws] [VMark.PECTheory] (k : Kit T W P) :
+    k.engine.Natural k.ready where
   le h e l i s := by
     rw [Active.one_full]
     exact Active.fire_le (Engine.active_one h) _ i s
@@ -151,9 +120,6 @@ private theorem natural [DisplayLaw] (k : Kit T W P) : k.Natural where
   spec_carries {p d} hp hd {L L' t e e' l g f f'} h h' hs hf packet clk hg sq i s :=
     Active.spec_carry hp hd (Engine.active_one h) (Engine.active_one h')
       (Finset.mem_singleton_self _) hs hf packet clk hg sq i s
-
-theorem naturalLaw [DisplayLaw] : NaturalLaw where
-  get := natural
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

@@ -68,8 +68,7 @@ variable {E' : WeierstrassCurve F} (c : VariableChange F) (h : c • E = E')
 
 open scoped Classical in
 /-- Transport points along a variable change. -/
-def change (c : VariableChange F) (h : c • E = E') : Pt E ≃+ Pt E' :=
-  h ▸ (HW.VC.equiv E c).symm
+def change (c : VariableChange F) (h : c • E = E') : Pt E ≃+ Pt E' := h ▸ (HW.VC.equiv E c).symm
 
 lemma x_change_symm {P : Pt E'} (hp : P ≠ 0) :
     ((change c h).symm P).x = (c.u:F)^2 * P.x + c.r := by
@@ -118,8 +117,7 @@ end Pt
 variable [CharZero F] [CharZero K] [CharZero L]
 
 /-- Extend a rational curve. Uses Rat.castHom to avoid algebra diamonds. -/
-abbrev spread (A : WeierstrassCurve ℚ) (F : Type*) [Field F] [CharZero F] :=
-  A.map (Rat.castHom F)
+abbrev spread (A : WeierstrassCurve ℚ) (F : Type*) [Field F] [CharZero F] := A.map (Rat.castHom F)
 
 lemma spread_map (A : WeierstrassCurve ℚ) (f : F →+* K) :
     (spread A F).map f = spread A K := by
@@ -130,8 +128,7 @@ namespace Pt
 variable {A : WeierstrassCurve ℚ} (f : F →+* K)
 
 /-- Functoriality on a rational curve. -/
-def act : Pt (spread A F) →+ Pt (spread A K) :=
-  map f (spread_map A f)
+def act : Pt (spread A F) →+ Pt (spread A K) := map f (spread_map A f)
 
 variable (P : Pt (spread A F))
 
@@ -150,8 +147,7 @@ section
 variable [A.IsElliptic] {A' : WeierstrassCurve ℚ}
 
 /-- Transport along the extension of a rational variable change. -/
-abbrev spreadChange (c : VariableChange ℚ) (h : c • A = A') :
-    Pt (spread A F) ≃+ Pt (spread A' F) :=
+abbrev spreadChange (c : VariableChange ℚ) (h : c • A = A') : Pt (spread A F) ≃+ Pt (spread A' F) :=
   change (c.map (Rat.castHom F)) (by rw [spread, spread, map_variableChange, h])
 
 lemma spreadChange_act (c : VariableChange ℚ) (h : c • A = A') :

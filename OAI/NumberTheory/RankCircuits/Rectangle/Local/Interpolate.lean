@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Principal
 
@@ -6,8 +7,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 /-- Zero collision means coprime factors, even over T. -/
 lemma cop_beta {i k} (ne : i ≠ k) (h : P.c i k = 0) :
@@ -22,9 +23,7 @@ lemma cop_beta_unit {i x} (h : ‖P.eval i x‖ = 1) :
   obtain ⟨y,z,e⟩ := P.beta_unit _ _ h
   exact ⟨-z,y,by linear_combination e⟩
 
-
-abbrev IntegralNode (v : FinEmb K p) (i : Node K J) (x : K) :=
-  ‖v (i.2 x)‖ ≤ 1
+abbrev IntegralNode (v : FinEmb K p) (i : Node K J) (x : K) := ‖v (i.2 x)‖ ≤ 1
 
 lemma node_den [PrismAPI] {i : Node K J} {x : K} (h : IntegralNode v i x) :
     ∃ a b : P.T, IsCoprime (P.β i) a ∧ P.ι a * P.κ x = P.ι b := by

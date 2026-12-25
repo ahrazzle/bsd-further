@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Realize
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Radial
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Radial
 # Pulse envelope construction
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

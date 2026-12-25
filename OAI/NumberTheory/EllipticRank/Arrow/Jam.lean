@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Legato
 public import OAI.NumberTheory.EllipticRank.Dense.GridOps
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Rebase.Raw
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Obj
-set_option synthInstance.maxSize 4096
 
 /-- A one-ended commuting symmetry (not necessarily invertible!).
 Clean on all widths and intertwining the required arithmetic operations.

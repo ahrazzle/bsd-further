@@ -16,7 +16,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
@@ -141,7 +140,6 @@ def swap (X Y : C.Obj) : X ×ₕ Y ⟶ₕ Y ×ₕ X := (snd ..).pair (fst ..)
 @[legal] theorem legal_snd : Legal (@snd G kx C) := by unfold snd; legal
 @[legal] theorem legal_inl : Legal (@inl G kx C) := by unfold inl; legal
 @[legal] theorem legal_inr : Legal (@inr G kx C) := by unfold inr; legal
-@[legal] theorem legal_swap : Legal (@swap G kx C) := by unfold swap; legal
 
 variable (x : X.El s) (y : Y.El s) (z : (X ×ₕ Y).El s)
 

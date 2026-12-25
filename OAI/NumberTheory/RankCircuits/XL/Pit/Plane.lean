@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Bias
 
@@ -17,12 +18,12 @@ variable (E : Face p)
 def α : G p →* F p where
   toFun g := E.r.rho g 0 0
   map_one' := by rw [map_one]; rfl
-  map_mul' g h := by rw [map_mul,mm,E.upper,mul_zero,add_zero]
+  map_mul' g h := by rw [map_mul, mm, E.upper, mul_zero, add_zero]
 
 def β : G p →* F p where
   toFun g := E.r.rho g 1 1
   map_one' := by rw [map_one]; rfl
-  map_mul' g h := by rw [map_mul,mm,E.upper,zero_mul,zero_add]
+  map_mul' g h := by rw [map_mul, mm, E.upper, zero_mul, zero_add]
 
 lemma ctα : Continuous E.α := E.r.continuous.matrix_elem 0 0
 lemma ctβ : Continuous E.β := E.r.continuous.matrix_elem 1 1

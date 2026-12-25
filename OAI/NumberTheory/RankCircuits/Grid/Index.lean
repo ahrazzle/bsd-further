@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Algebra
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -54,11 +53,6 @@ and note the usual caution about composing data instances (non-defeq diamonds). 
 @[implicit_reducible] def HIdx.classical (I : Obj) [i : HFinite I] : HIdx I :=
   ⟨★(letI := i; Fintype.ofFinite I), ★(Classical.typeDecidableEq I)⟩
 
-instance (I : Obj) : Subsingleton (HIdx I) := by
-  constructor
-  rintro ⟨f,d⟩ ⟨f',d'⟩
-  congr 1 <;> standardize <;> exact Subsingleton.elim ..
-
 instance (I : Obj.{u}) :
     Law (HIdx I) ((internalSpace Dyn.{u}).prod (internalSpace Dyn.{u})) :=
   Law.pull fun i => (@idxFin I i, @idxDec I i)
@@ -75,10 +69,5 @@ theorem legal_idxFin : Legal (@idxFin) := by
 theorem legal_idxDec : Legal (@idxDec) := by
   legal_intro P I hI i h
   exact h.2
-
-@[legal]
-theorem legal_idxMk : Legal (@HIdx.mk) := by
-  legal_intro P I hI f hf d hd
-  exact ⟨hf,hd⟩
 
 end OAI.NumberTheory.RankCircuits.NSA

@@ -1,10 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Morphism
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Balanced
-import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Pack
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
+import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
+import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Pull
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Degree
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Wide
@@ -17,9 +19,38 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Sheet.Table OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} [W.Here] {P : GoodSet} [W.KD P]
-  [SlotTheory] [SlotAffine]
-  {F G : W.C.RF} {m : SlotV → W.C.Arr}
+variable {W : Coh} [W.Here] {P : GoodSet}
+
+namespace RRack
+variable (r : W.RRack P)
+
+abbrev generic (i : SlotV) := W.η.comp (r.pt i)
+
+local instance length : r.cat.Length := (generic r (.tape 1)).pullLength
+
+local instance lp : (generic r (.tape 1)).LengthPreserving :=
+  (generic r (.tape 1)).pullLength_lengthPreserving
+
+lemma rho (X : r.cat.Ob) : (r.table X).ρ = X.rk :=
+  (generic r (.tape 1)).rk_ob (Sheet.Map.Total.all X)
+
+local instance ranked : r.cat.Ranked :=
+  Ranked.ofPos fun X h => by
+    rw [← rho]
+    refine lt_of_le_of_ne (ρ_nonneg _) (Ne.symm fun e => ?_)
+    have : X = 0 :=
+      r.table_injective (by
+        rw [r.table_zero]
+        exact (r.property X).ρ_eq_zero_iff.mp e)
+    exact h (by simp [this])
+
+def pack : W.RPack P where
+  rack := r
+  rho := r.rho
+
+end RRack
+
+variable [W.KD P] [SlotTheory] {F G : W.C.RF} {m : SlotV → W.C.Arr}
 
 lemma image_balanced (f : F.IsRF P) (g : G.IsRF P) (h : F.IsHom G m) :
     W.Balanced G (fun i => (m i).im) := by
@@ -37,10 +68,14 @@ lemma image_balanced (f : F.IsRF P) (g : G.IsRF P) (h : F.IsHom G m) :
       (by rw [W.η.src_arr, (h.on i).src]; rfl)).symm
 
   have rho : (F.quot K).ρ = (G.sub U).ρ := eq (.tape 1)
-  have sd : W.SD P := sd_of_kd
   suffices U = (fun i => (m i).im) by rw [← this]; exact u
   funext i
-  have d := sd.deg_eq coim sat rho i
+  have d : W.d ((F.quot K).obj i) = W.d ((G.sub U).obj i) := by
+    by_cases hz : (G.sub U).ρ = 0
+    · rw [coim.ρ_eq_zero_iff.mp (rho.trans hz), sat.ρ_eq_zero_iff.mp hz]
+    have hdeg := sd_of_kd coim sat i
+    rw [rho] at hdeg
+    exact mul_right_cancel₀ hz hdeg
   rw [obj_quot, obj_sub, W.d_quot (k.le i), W.d_sub (u.le i)] at d
   apply W.sat_eq_of_le (h.isCut_im.le i) rfl
   change W.charge _ ≤ _
@@ -63,6 +98,6 @@ public lemma regular_of_ops
         plus := @plus
         kernel := fun f g h => (f.split (h.kernel_balanced f.toWeakRF g.toWeakRF)).1
         cokernel := fun f g h => (g.split (image_balanced f g h)).2 }
-    ⟨RRack.pack wide.rack sd_of_kd fun f h => (f.split h).1⟩
+    ⟨RRack.pack wide.rack⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

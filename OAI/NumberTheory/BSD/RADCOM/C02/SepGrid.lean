@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCat
 public import OAI.NumberTheory.ShaFiniteness.Flags.LevelsApprox
@@ -24,8 +25,7 @@ lemma eps_le_one (p : ℕ) : eps p ≤ 1 := by
 lemma mesh_pos (p : ℕ) : 0 < mesh p := div_pos (eps_pos _) (by norm_num)
 
 /-- Score grid [−20,20] of spacing `mesh p`. -/
-def grid (p : ℕ) : Levels :=
-  Levels.uniform (steps p) (-20) (mesh p) (mesh_pos _)
+def grid (p : ℕ) : Levels := Levels.uniform (steps p) (-20) (mesh p) (mesh_pos _)
 
 lemma grid_jump (p : ℕ) (i) : (grid p).jump i = mesh p :=
   Levels.uniform_jump ..
@@ -38,8 +38,7 @@ lemma grid_hi (p : ℕ) : (grid p).hi = 20 := by
   field_simp
   ring
 
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
-  {g : Levels} {x y : X} {δ : ℝ}
+variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X] {g : Levels} {x y : X} {δ : ℝ}
 
 private lemma pair_exp (step : ∀ i, g.jump i = δ)
     (hx : g.Supports x) (hy : g.Supports y) :

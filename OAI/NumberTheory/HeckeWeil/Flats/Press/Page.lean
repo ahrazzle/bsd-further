@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Facts
 
 /-! Bounded wire assignments. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -51,8 +51,10 @@ lemma prod_sum_grid {T : I → Type} {R : Type} [CommSemiring R]
     (s : ∀ i, Finset (T i)) (f : ∀ i, T i → R) :
     ∏ i, ∑ x ∈ s i, f i x = ∑ x ∈ grid s, ∏ i, f i (x i) := prod_univ_sum ..
 
-/-- Set of assignments to a family of wires with bit-widths `w`. Unrelated to pages in the
-task model. -/
+/--
+Set of assignments to a family of wires with bit-widths `w`. Unrelated to pages in the
+task model.
+-/
 def page (w : I → ℕ) : Finset (I → ℕ) := grid fun i => range (2 ^ w i)
 
 lemma mem_page {w : I → ℕ} {x} : x ∈ page w ↔ ∀ i, x i < 2 ^ w i := by simp [page]
@@ -65,8 +67,7 @@ def shelf (w : I → ℕ) : Fin (2 ^ (∑ i, w i)) ≃ ↥(page w) :=
   Fintype.equivOfCardEq (by rw [Fintype.card_fin, Fintype.card_coe, card_page])
 
 /-- Decode a short word to assignments of a bundle, zero on overflow. -/
-def read (w : I → ℕ) (z : ℕ) : I → ℕ :=
-  if h : _ then (shelf w ⟨z, h⟩).1 else fun _ => 0
+def read (w : I → ℕ) (z : ℕ) : I → ℕ := if h : _ then (shelf w ⟨z, h⟩).1 else fun _ => 0
 
 lemma read_ok (w : I → ℕ) (z : ℕ) : read w z ∈ page w := by
   unfold read; split

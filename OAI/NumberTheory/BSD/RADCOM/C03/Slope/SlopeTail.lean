@@ -17,8 +17,7 @@ variable (h : D.FullOn u)
 include h
 
 theorem Ici (t) : D.slope.μ.real (Ici t) = len (D.hi t) :=
-  tendsto_nhds_unique (D.slope.call_secant_left t)
-    (by simp only [h.call]; exact h.H_secant_left t)
+  tendsto_nhds_unique (D.slope.call_secant_left t) (by simp only [h.call]; exact h.H_secant_left t)
 
 theorem Ioi (t) : D.slope.μ.real (Ioi t) = len (D.lo t) :=
   tendsto_nhds_unique (D.slope.call_secant_right t)

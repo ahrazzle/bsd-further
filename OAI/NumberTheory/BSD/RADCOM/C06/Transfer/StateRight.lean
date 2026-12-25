@@ -36,7 +36,7 @@ def right (d : State W P E) (Y : W.N.Ob) : State W P E where
 
 namespace Valid
 
-variable [PacketRF.Transport] {d : State W P E} {c : ℝ}
+variable {d : State W P E} {c : ℝ}
   (h : d.Valid c) (Y : W.N.Ob)
 include h
 
@@ -105,13 +105,12 @@ theorem play_right (M : Meter W) (t) :
     (a₀).iso_star (Ob.iso_id _) (Ob.iso_swap ..))]
   exact v.cost_map F _ (fun _ => ((a₀).rk_star ..).trans (mul_comm ..)) _
 
-theorem cash_right (M : Meter W) :
+theorem cash_right [JetLaw] (M : Meter W) :
     (d.right Y).cash M = Y.rk • d.cash M := by
   funext j
   cases j with
   | price s r v => exact ((h.basic s).price_right Y v).trans (mul_comm ..)
   | pp t => exact h.play_right Y M t
-  | dummy => exact (mul_zero _).symm
 
 end Valid
 end State

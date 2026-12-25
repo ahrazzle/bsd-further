@@ -19,13 +19,13 @@ variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 /-- Small in tilt residue through k digits. -/
 def hush (k : ℕ) : Ideal (W p A) where
   carrier := {x | ∃ h > 0, Deep k h x}
-  zero_mem' := ⟨1,one_pos,deep_zero⟩
+  zero_mem' := ⟨1, one_pos, deep_zero⟩
   add_mem' := by
-    rintro x y ⟨a,ha,hx⟩ ⟨b,hb,hy⟩
-    exact ⟨min a b,lt_min ha hb,(hx.mono (min_le_left ..)).add (hy.mono (min_le_right ..))⟩
+    rintro x y ⟨a, ha, hx⟩ ⟨b, hb, hy⟩
+    exact ⟨min a b, lt_min ha hb, (hx.mono (min_le_left ..)).add (hy.mono (min_le_right ..))⟩
   smul_mem' := by
-    rintro x y ⟨b,hb,hy⟩
-    exact ⟨b,hb,hy.mul_left x⟩
+    rintro x y ⟨b, hb, hy⟩
+    exact ⟨b, hb, hy.mul_left x⟩
 
 lemma mem_hush {k : ℕ} {x : W p A} : x ∈ hush k ↔ ∃ h > 0, Deep k h x := Iff.rfl
 
@@ -70,7 +70,6 @@ lemma quiet_iff_hush :
       ∀ (F : Frame S) (U : Set F.M), IsCell U → PosBand U →
         w.proj F U f ∈ hush k := by
   simp only [QuietThrough,mem_hush]
-
 
 lemma quiet_iff_slab (F : Frame S) :
     w.QuietThrough f k ↔ ∀ b : Band, w.proj F (F.slab b) f ∈ hush k := by
@@ -120,14 +119,13 @@ def quietRing (hw : w.Forward) (k : ℕ) : Subring (α → Ainf p) where
   one_mem' := quiet_const 1
   mul_mem' := quiet_mul hw
   add_mem' := by
-    simp only [mem_ofPred_eq,quiet_iff_hush,map_add]
+    simp only [mem_ofPred_eq, quiet_iff_hush, map_add]
     intro _ _ hf hg F U hu hb
     exact Ideal.add_mem _ (hf F U hu hb) (hg F U hu hb)
   neg_mem' := by
-    simp only [mem_ofPred_eq,quiet_iff_hush,map_neg]
+    simp only [mem_ofPred_eq, quiet_iff_hush, map_neg]
     intro _ hf F U hu hb
     exact Submodule.neg_mem _ (hf F U hu hb)
-
 
 lemma quiet_integer (hw : w.Forward) (x : α → ℤ) (hx : w.QuietThrough (fun i => x i) k)
     (f : α → Ainf p) (hf : ∀ i j, x i ≡ x j [ZMOD (p.val:ℤ)^k] → f i = f j)

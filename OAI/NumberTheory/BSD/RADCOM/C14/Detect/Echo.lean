@@ -270,11 +270,12 @@ theorem project (n : v.Normal) (hh : 0 < h)
 
 end Echo
 
-public theorem echoTheory [Sheet.BackAPI] [Coh.BackLocal] : EchoTheory where
-  rules n hh :=
-    { map := Echo.map n.toExtended hh.le
-      adjoin := Echo.adjoin n.toExtended hh.le
-      cancel := Echo.cancel n.toExtended hh.le
-      project := Echo.project n hh }
+public theorem EchoRules.of_normal [Sheet.BackAPI] [Coh.BackLocal]
+    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] {v : W.Place} {h : ℝ}
+    (n : v.Normal) (hh : 0 < h) : EchoRules v h where
+  map := Echo.map n.toExtended hh.le
+  adjoin := Echo.adjoin n.toExtended hh.le
+  cancel := Echo.cancel n.toExtended hh.le
+  project := Echo.project n hh
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Coin
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Fold
@@ -59,7 +60,20 @@ private lemma prob_bad [Nonempty I] (a b : I → Prop) :
       rw [pop_prod, Nat.card_prod]
       unfold sparse at he
       rw [shield_eq]
-      money [Nat.card_pos (α := I)]
+      -- Both masks have more than `Nat.card I / 2 ^ 256` elements.
+      have ha := (Nat.div_lt_iff_lt_mul (by positivity)).mp he.1
+      have hb := (Nat.div_lt_iff_lt_mul (by positivity)).mp he.2
+      have key : (8 * Nat.card I * Nat.card I : ℝ) ≤ 2 ^ 520 * (pop a * pop b) := by
+        have := Nat.mul_le_mul ha.le hb.le
+        have : 8 * Nat.card I * Nat.card I ≤ 2 ^ 520 * (pop a * pop b) := by nlinarith
+        exact_mod_cast this
+      have hN : (0 : ℝ) < Nat.card I := by exact_mod_cast Nat.card_pos
+      have : 8 * (Nat.card I : ℝ) ≤
+          2 ^ 520 * Nat.card I * (pop a * pop b / (Nat.card I * Nat.card I)) := by
+        rw [mul_div_assoc', le_div_iff₀ (by positivity)]
+        nlinarith [mul_le_mul_of_nonneg_left key hN.le]
+      push_cast
+      linarith
 
 lemma rich_exists : ∃ edges, @Rich I edges := by
   cases isEmpty_or_nonempty I
@@ -76,7 +90,17 @@ lemma rich_exists : ∃ edges, @Rich I edges := by
     refine lt_of_le_of_lt (prob_ex_le bad (fun p => prob_bad p.1 p.2)) ?_
     rw [Nat.card_prod, Nat.card_fun,
         show Nat.card Prop = 2 by rw [Nat.card_eq_fintype_card, Fintype.card_prop]]
-    money [Nat.card_pos (α := I)]
+    -- `4 ^ n * exp (-8 * n) = (4 * exp (-8)) ^ n` and `4 < 9 ≤ exp 8`.
+    have h4 : 4 * exp (-8 : ℝ) < 1 := by
+      rw [exp_neg, ← div_eq_mul_inv, div_lt_one (exp_pos _)]
+      linarith [add_one_le_exp (8 : ℝ)]
+    calc ((2 ^ Nat.card I * 2 ^ Nat.card I : ℕ) : ℝ) * exp (-8 * Nat.card I)
+        = (4 * exp (-8)) ^ Nat.card I := by
+          rw [mul_pow, ← exp_nat_mul, mul_comm _ (-8 : ℝ)]
+          push_cast
+          rw [← mul_pow]
+          norm_num
+      _ < 1 := pow_lt_one₀ (by positivity) h4 Nat.card_pos.ne'
   obtain ⟨f, hf⟩ := prob_lt this
   refine ⟨f, fun a b ha hb => ?_⟩
   by_contra h
@@ -105,7 +129,26 @@ private lemma sparse_rate (n m k : ℕ) (hm : m = n / 2 ^ 100)
       ((13 * k : ℝ) / m) ^ (k * 16) ≤ (1 / 2) ^ k := by
   rw [mul_comm k 16, pow_mul, pow_mul, ← mul_pow, ← mul_pow]
   apply pow_le_pow_left₀ (by positivity)
-  money
+  -- `k ≤ m / 2 ^ 156` and `n < 2 ^ 101 * m`; the left side is `4^14 * 13^3 * (n/m) * (k/m)^2`.
+  have hkm : k * 2 ^ 156 ≤ m := by
+    rw [← Nat.le_div_iff_mul_le (by positivity), hm, Nat.div_div_eq_div_mul]
+    exact le
+  have hnm : n < 2 ^ 100 * (m + 1) := hm ▸ Nat.lt_mul_div_succ n (by positivity)
+  have hm0 : (0 : ℝ) < m := by
+    have : 0 < m := by nlinarith
+    exact_mod_cast this
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have h1 : (n : ℝ) / m ≤ 2 ^ 101 := by
+    rw [div_le_iff₀ hm0]
+    have : n ≤ 2 ^ 101 * m := by nlinarith
+    exact_mod_cast this
+  have h2 : (k : ℝ) / m ≤ 1 / 2 ^ 156 := by
+    rw [div_le_div_iff₀ hm0 (by positivity)]
+    exact_mod_cast (by linarith : k * 2 ^ 156 ≤ 1 * m)
+  calc 4 * (n : ℝ) / k * (4 * m / (13 * k)) ^ 13 * (13 * k / m) ^ 16
+      = 4 ^ 14 * 13 ^ 3 * (n / m) * (k / m) ^ 2 := by field_simp
+    _ ≤ 4 ^ 14 * 13 ^ 3 * 2 ^ 101 * (1 / 2 ^ 156) ^ 2 := by gcongr
+    _ ≤ 1 / 2 := by norm_num
 
 private lemma dimBad_prob [Finite I] [Finite J] [Nonempty J] (hm : Nat.card J = children I)
     (s : Fin (sparse I)) :
@@ -136,7 +179,9 @@ lemma fan_exists [Finite I] [Finite J] [Nonempty J] (hm : Nat.card J = children 
     rw [Fin.sum_univ_eq_sum_range (f := fun k => (1 / 2 : ℝ) ^ (k + 1))]
     simp_rw [pow_succ]
     rw [← Finset.sum_mul, geom_sum_eq (by norm_num : (1 / 2 : ℝ) ≠ 1)]
-    money
+    rw [show (1 / 2 - 1 : ℝ) = -(1 / 2) by norm_num]
+    field_simp
+    linarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) (sparse I)]
   obtain ⟨f, hf⟩ := prob_lt h
   refine ⟨f, fun a ha => ?_⟩
   by_contra! bad

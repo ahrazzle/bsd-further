@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Point
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Patch
@@ -48,7 +49,7 @@ local notation "H" => axis q
 lemma overlaps : A.B H ≤ adj (A.B H⁻¹) H := by
   intro f hf
   have := A.overlap_adj (inverse_axis q) (A.B_le _ hf)
-    (fun _ w u => (A.mem_B.mp hf).2 _ ⟨w,by mist only [u]⟩)
+    (fun _ w u => (A.mem_B.mp hf).2 _ ⟨w,by cash only [u]⟩)
   simpa only [inv_inv] using this
 
 lemma overlap_exists : ∃ d : ℕ, ∀ k ≥ d,
@@ -85,7 +86,7 @@ lemma weight_one {w : AV X} (h : w H ≤ 1) (d) : weight q w d = 1 := by
   rw [weight,max_eq_left h,one_pow]
 
 lemma weight_inv {w : AV X} (h : w H⁻¹ ≤ 1) (d) : weight q w d = w (H ^ d) := by
-  rw [weight,max_eq_right (by mist only [h,(axis_param q).ne]),map_pow]
+  rw [weight,max_eq_right (by xtrop +cash only [h,(axis_param q).ne]),map_pow]
 
 omit [FiberAPI] in
 lemma weight_add (q w d k) : weight q w (d+k) = weight q w d * weight q w k :=
@@ -111,15 +112,15 @@ lemma mem_L :
     by_cases h : w H ≤ 1
     · rw [weight_one h]
       exact b w ⟨hw,h⟩
-    have k : w H⁻¹ ≤ 1 := by mist only [h]
+    have k : w H⁻¹ ≤ 1 := by cash only [h]
     rw [weight_inv k]
     obtain ⟨g,m,rfl⟩ := mem_mul_atom.mp c
-    mist only [(A.mem_B.mp m).2 w ⟨hw,k⟩]
+    cash only [(A.mem_B.mp m).2 w ⟨hw,k⟩]
   rintro ⟨ff,h⟩
   refine ⟨⟨ff,fun w b => (h w b.1).trans (weight_one b.2 d).le⟩, ?_⟩
   have : f / H ^ d ∈ A.B H⁻¹ :=
     A.mem_B.mpr ⟨by silk [A.axis_power d,A.safe],
-      fun w b => by mist only [h w b.1,weight_inv b.2 d]⟩
+      fun w b => by cash only [h w b.1,weight_inv b.2 d]⟩
   silk [(axis_param q).ne]
 
 lemma mono_L : Monotone A.L := by
@@ -170,7 +171,7 @@ lemma joint {e k} (high : A.gap ≤ k) {D} (sec : D ∈ A.L e) (nz : D ≠ 0)
     have : Mist.Ultra w := ⟨sky_na hw⟩
     obtain ⟨a,j⟩ := has w hw
     rw [← sub_sub_sub_cancel_right x y a]
-    mist only [h,xw w ⟨hw,h.le⟩ a j,yw w ⟨hw,by mist only [h]⟩ a j]
+    lcash only [h,xw w ⟨hw,h.le⟩ a j,yw w ⟨hw,by cash only [h]⟩ a j]
   obtain ⟨u,m,c,hc,eq⟩ := Span.mem_add.mp splitmem
   obtain ⟨z,hz,rfl⟩ := mem_atom_mul.mp hc
   have glue : x - u*D = y + z * (D * H ^ k) := by
@@ -181,14 +182,14 @@ lemma joint {e k} (high : A.gap ≤ k) {D} (sec : D ∈ A.L e) (nz : D ≠ 0)
     have : Mist.Ultra w := ⟨sky_na hw⟩
     by_cases h : w H ≤ 1
     · rw [sub_right_comm,weight_one h]
-      mist only [xw w ⟨hw,h⟩ a j,(A.mem_B.mp m).2 w ⟨hw,h⟩]
-    · have i : w ∈ roof q H⁻¹ := ⟨hw,by mist only [h]⟩
+      cash only [xw w ⟨hw,h⟩ a j,(A.mem_B.mp m).2 w ⟨hw,h⟩]
+    · have i : w ∈ roof q H⁻¹ := ⟨hw,by cash only [h]⟩
       rw [glue,add_sub_right_comm,weight_inv i.2]
-      mist only [yw w i a j,(A.mem_B.mp hz).2 w i]
+      cash only [yw w i a j,(A.mem_B.mp hz).2 w i]
   refine ⟨_, A.mem_L.mpr ⟨by silk [A.safe,A.B_le H],fun w hw => ?_⟩,good⟩
   have : Mist.Ultra w := ⟨sky_na hw⟩
   obtain ⟨a,j⟩ := has w hw
-  mist only [good w hw a j,bound w hw a j,dw w hw,weight_add q w e k,nz]
+  cash only [good w hw a j,bound w hw a j,dw w hw,weight_add q w e k,nz]
 
 end Page
 end OAI.NumberTheory.RankCircuits.XL.Fiber

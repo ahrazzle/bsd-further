@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Lift
 public import OAI.NumberTheory.RankCircuits.Flow.Pi
@@ -9,8 +10,9 @@ namespace OAI.NumberTheory.EllipticRank.Gate
 open Gems OAI.NumberTheory.RankCircuits Flow
 open scoped Classical
 
-abbrev along {A B : Type} [AddCommGroup A] [AddCommGroup B]
-    (f : A →+ B) {I : Type} : (I → A) →+ (I → B) := Deck.rows f I
+abbrev along {A B : Type} [AddCommGroup A] [AddCommGroup B] (f : A →+ B) {I : Type}
+    : (I → A) →+ (I → B) :=
+  Deck.rows f I
 
 namespace Shard.Lift
 variable {t : Stage} {r s : Shard} (u : Lift r s)
@@ -90,7 +92,7 @@ lemma copy_along (f : a.Sig →+ b.Sig) (x : Deck F a.Label) :
 abbrev copier : Deck F a.Label →+ Deck F (t.adjust s a).Label where
   toFun := u.copy a
   map_zero' := by simp [copy_sum]
-  map_add' x y := by simp [copy_sum,Finset.sum_add_distrib]
+  map_add' x y := by simp [copy_sum, Finset.sum_add_distrib]
 
 lemma copy_add (x y : Deck F a.Label) :
     u.copy a (x+y) = u.copy a x + u.copy a y :=

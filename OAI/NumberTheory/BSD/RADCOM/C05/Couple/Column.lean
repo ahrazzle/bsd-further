@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Paths
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Kernel
@@ -180,7 +181,7 @@ variable {W L Q c}
 
 local notation "t" => W.column L Q c
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 variable {p : Wall ℤ}
 
@@ -193,7 +194,7 @@ theorem IsGrid.d_res_node (g : W.IsGrid L.shape false m) (hf : L.shape.IsFace F)
 
 namespace Barred
 
-variable [HMat.RegionTheory] (g : W.Barred L)
+variable (g : W.Barred L)
 include g
 
 theorem d_trip (r : L.Ride F P Q A) (s : L.Ride F P Q (A+p.wt)) (hs : L.shape.Step false p) :
@@ -207,7 +208,7 @@ theorem d_trip (r : L.Ride F P Q A) (s : L.Ride F P Q (A+p.wt)) (hs : L.shape.St
 variable (q : (L.shape.part (!c)).Point Q)
 include q
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem bar_ride (ha : (D).Valid false A) (hf : (D).Point F) :
     L.Ride F (F ∪ Y₀) (F ∪ Q) (A+I₁) :=
   ⟨g.ind.bar_port hf ha, hf.parts q, .of_subset Finset.subset_union_left⟩

@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockAlgebra
+import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
 
 /-!
 # Finite rotor test implies the slope upper bound
@@ -21,19 +22,20 @@ open Filter Topology Set
 
 variable {s : Kit} {D : Type}
 
-@[expose] public def Frame.stay (f : Frame D) : Ext f f 0 where
+@[expose]
+public def Frame.stay (f : Frame D) : Ext f f 0 where
   pe := .refl _
   free := PinEmb.free_refl _
   X_eq := by change f.X.select id = _; simp [HMat.select, QMat.select_id]
   B_eq := by change QMat.select id * f.B = _; simp [QMat.select_id]
 
-variable {Y : s.N.Ob} [s.RotorLaw]
+variable {Y : s.N.Ob} [s.Law]
 
 section
 variable [Fintype D]
 public lemma Frame.exists_good (f : Frame D) (p : Params D) (U : Term s f.P Y) :
     ∃ T > p.t, ∃ r : Rotor s f p.z, Good p T f.stay r (le_refl 0) U := by
-  obtain ⟨T,hT,h⟩ := Kit.RotorLaw.exists_rotor (s := s) f p
+  obtain ⟨T,hT,h⟩ := f.exists_rotor (s := s) p
   obtain ⟨r,hr⟩ := h f.stay
   exact ⟨T,hT,r,hr le_rfl U⟩
 
@@ -57,9 +59,8 @@ public lemma small (D : Type) [Fintype D] {c : ℝ} (hc : 0 < c) (t : ℝ) :
 end
 
 section
-variable {I : Type} [Fintype I] {P : Pins I} [s.Law]
+variable {I : Type} [Fintype I] {P : Pins I}
 
-omit [s.RotorLaw] in
 public lemma rk_secant_bound (U : Term s P Y) {K : Set (HMat I)} (hK : IsCompact K)
     (h : ∀ X ∈ K, P.Legal X) {Z : HMat I} (hz : 0 ≤ Z) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X ∈ K, ∀ t ∈ Icc (0 : ℝ) 1,
@@ -92,7 +93,9 @@ public lemma F_bound (U : Term s P Y) {K : Set (HMat I)} (hK : IsCompact K)
   apply le_of_mul_le_mul_left _ hd.1
   linarith [b.trans ((le_abs_self _).trans (hC X hx δ ⟨hd.1.le,hd.2⟩))]
 
-public lemma F_limit (U : Term s P Y) {X : HMat I} (h : P.Legal X) (z : QCol I) :
+/-- Term degrees are genuine (finite penalty limit). -/
+public lemma _root_.OAI.NumberTheory.BSD.RADCOM.C10.Term.tendsto_F_term
+    (U : Term s P Y) {X : HMat I} (h : P.Legal X) (z : QCol I) :
     Tendsto (fun t => U.F X z t t) atTop (𝓝 (-U.h X z)) := by
   rw [Term.h, neg_neg]
   obtain ⟨C,hC⟩ := F_bound U (K := {X}) isCompact_singleton (by simpa) z
@@ -111,23 +114,23 @@ public lemma F_limit (U : Term s P Y) {X : HMat I} (h : P.Legal X) (z : QCol I) 
 end
 
 namespace Frame
-variable [Fintype D] [s.Law] (f : Frame D) (U : Term s f.P Y)
+variable [Fintype D] (f : Frame D) (U : Term s f.P Y)
 
 /-- Total cost for all the frame probes. -/
-@[expose] public def total : ℝ :=
-  -∑ i : D, U.h f.X (f.B * QMat.unitCol i)
+@[expose]
+public def total : ℝ := - ∑ i : D, U.h f.X (f.B * QMat.unitCol i)
 
 public lemma cost_limit : Tendsto (fun t => f.cost f.X t U) atTop (𝓝 (f.total U)) := by
   rw [total, ← Finset.sum_neg_distrib]
-  exact tendsto_finsetSum _ fun i _ => F_limit U f.legal _
+  exact tendsto_finsetSum _ fun i _ => U.tendsto_F_term f.legal _
 
 public lemma cost_le {t : ℝ} (ht : 0 ≤ t) : f.cost f.X t U ≤ f.total U := by
   refine ge_of_tendsto (f.cost_limit U) ?_
   filter_upwards [eventually_ge_atTop t] with r hr
   exact Finset.sum_le_sum fun i _ => U.F_mono f.legal _ ht ht hr hr
 
-@[expose] public def drop (δ : ℝ) : ℝ :=
-  (U.rk f.X - U.rk (f.X + δ • f.B.cov)) / δ
+@[expose]
+public def drop (δ : ℝ) : ℝ := (U.rk f.X - U.rk (f.X + δ • f.B.cov)) / δ
 
 /-- Slope upper bound (lower bound on rank drop). -/
 public lemma le_drop {b : ℝ} (hb : b < f.total U) :

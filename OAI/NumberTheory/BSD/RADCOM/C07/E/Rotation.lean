@@ -28,8 +28,6 @@ def push : Rotation (V.evalBase P) G where
   h p ω := R.h p (f.eval (some p.val) ω)
   measurable p := (R.measurable p).comp (f.measurable_eval _)
 
-@[simp] lemma push_h (p ω) : (R.push f).h p ω = R.h p (f.eval (some p.val) ω) := rfl
-
 lemma Trace.push {R : Rotation (W.evalBase P) G} {a} (h : R.Trace a)
     (f : W.Strong V) [f.Here] : (R.push f).Trace a :=
   fun p ω => h p (f.eval _ ω)
@@ -40,8 +38,7 @@ namespace Coh.Map
 variable (F : W.Map V) [F.Here]
 
 /-- Restrict site (prime, evaluation). -/
-def site (i : (V.evalBase P).Site) : (W.evalBase P).Site :=
-  ⟨i.1, F.eval _ i.2⟩
+def site (i : (V.evalBase P).Site) : (W.evalBase P).Site := ⟨i.1, F.eval _ i.2⟩
 
 theorem measurable_site : Measurable (F.site (P := P)) :=
   (V.evalBase P).measurable_iff.mpr fun p =>
@@ -56,8 +53,7 @@ theorem map_site : (V.evalBase P).β.map F.site = (W.evalBase P).β := by
   exact (Measure.map_apply (F.measurable_eval (some p.val)) ht).symm.trans
     (congrArg (fun μ => μ t) (F.map_eval _))
 
-theorem measurePreserving_site :
-    MeasurePreserving F.site (V.evalBase P).β (W.evalBase P).β :=
+theorem measurePreserving_site : MeasurePreserving F.site (V.evalBase P).β (W.evalBase P).β :=
   ⟨F.measurable_site, F.map_site⟩
 
 end Coh.Map

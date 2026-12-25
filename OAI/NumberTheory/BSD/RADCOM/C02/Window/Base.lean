@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Defs
 
@@ -49,16 +50,6 @@ theorem rect_sup (I : Slots) (B D : I → Submodule ℚ V) :
 
 /-- Singleton slots. -/
 abbrev singleSlot : Slots := .of Unit
-
-theorem exists_rect_singleSlot (x : Submodule ℚ (singleSlot → V)) :
-    ∃ B : Submodule ℚ V, rect singleSlot (fun _ => B) = x := by
-  let f : V →ₗ[ℚ] (singleSlot → V) := LinearMap.pi (fun _ => LinearMap.id)
-  refine ⟨x.comap f, ?_⟩
-  ext y
-  rw [mem_rect]
-  simp only [Submodule.mem_comap]
-  have e (i) : f (y i) = y := funext fun j => congrArg y (Subsingleton.elim _ _)
-  simp only [e, forall_const]
 
 theorem rect_relabel (I J : Slots) (e : I ≃ J) (B : I → Submodule ℚ V) :
     (rect I B).map (relabel V e).toLinearMap = rect J (fun j => B (e.symm j)) := by
@@ -121,44 +112,6 @@ lemma rel_pack (h : c.Based pack)
 
 end Cover
 
-variable [Lattice X]
-
-/-- The singleton stack preserves meets and joins. -/
-structure BasedLat (pack : ∀ I : Slots, (I → X) → Pt I) : Prop where
-  inf (x y) :
-    pack singleSlot (fun _ => x ⊓ y) =
-      pack singleSlot (fun _ => x) ⊓ pack singleSlot (fun _ => y)
-  sup (x y) :
-    pack singleSlot (fun _ => x ⊔ y) =
-      pack singleSlot (fun _ => x) ⊔ pack singleSlot (fun _ => y)
-
-namespace Cover
-variable {V : Type*} [AddCommGroup V] [Module ℚ V]
-  {lo hi : X}
-  (d : c.Cover (basedEnd pack lo) (basedEnd pack hi) V)
-
-lemma under_inf (h : BasedLat pack) {x y : X} {B D}
-    (hx : d.Under x B) (hy : d.Under y D) : d.Under (x ⊓ y) (B ⊓ D) := by
-  rw [Under, h.inf, rect_inf]
-  exact d.inf hx hy
-
-lemma under_sup (h : BasedLat pack) {x y : X} {B D}
-    (hx : d.Under x B) (hy : d.Under y D) : d.Under (x ⊔ y) (B ⊔ D) := by
-  rw [Under, h.sup, rect_sup]
-  exact d.sup hx hy
-
-lemma exists_under (h : BasedLat pack) (x : X) (hx : lo ≤ x) (h'x : x ≤ hi) :
-    ∃ B, d.Under x B := by
-  have hm : Monotone (fun y => pack singleSlot fun _ => y) := by
-    intro y z hy
-    have t := h.inf y z
-    rw [inf_eq_left.mpr hy] at t
-    exact inf_eq_left.mp t.symm
-  obtain ⟨y, h⟩ := d.total (pack singleSlot fun _ => x) (hm hx) (hm h'x)
-  obtain ⟨B, rfl⟩ := exists_rect_singleSlot y
-  exact ⟨B, h⟩
-
-end Cover
 end Cell
 end OAI.NumberTheory.BSD.RADCOM.C02
 
@@ -171,34 +124,24 @@ variable {F : Frame} [Copies F] (W : Web F)
 abbrev pack [BlockData W] (A : F) (I : Slots) :
     (I → W A) → W (F.copy I ▣ A) := stack I
 
-variable [Lat W]
-
 /-- Weak stack laws sufficient to relate base points in window covers. -/
 structure BaseData [BlockData W] : Prop where
   based (A : F) : (W.cell A).Based (W.pack A)
-  lat (A : F) : Cell.BasedLat (W.pack A)
 
 theorem baseData_of [BlockData W]
     (perm_stack : ∀ (I J : Slots) {A : F} (e : I ≃ J) (x : I → W A),
       (F.perm I J e ⊠ᵍ F.id A) ▷ᵍ stack I x = stack J (fun j => x (e.symm j)))
     (fuse_stack : ∀ (I J : Slots) {A : F} (x : I → J → W A),
       ((F.assoc _ _ _)⁻¹ᵍ ≫ᵍ F.fuse I J ⊠ᵍ F.id A) ▷ᵍ stack I (fun i => stack J (x i)) =
-        stack (I.prod J) (fun ij => x ij.1 ij.2))
-    (stack_inf : ∀ (I : Slots) {A : F} (x y : I → W A),
-      stack I (fun i => x i ⊓ y i) = stack I x ⊓ stack I y)
-    (stack_sup : ∀ (I : Slots) {A : F} (x y : I → W A),
-      stack I (fun i => x i ⊔ y i) = stack I x ⊔ stack I y) :
-    W.BaseData where
+        stack (I.prod J) (fun ij => x ij.1 ij.2)) : W.BaseData where
   based A I x := by
     simp only [cell, pack, Frame.rowsPerm, Frame.rowsFuse]
     rw [fuse_stack I SlotsLA.singleSlot (fun i _ => x i), perm_stack]
     rfl
-  lat A := {
-    inf _ _ := stack_inf _ _ _
-    sup _ _ := stack_sup _ _ _
-  }
+
+variable [Lat W]
 
 theorem baseData [Blocks W] : W.BaseData :=
-  W.baseData_of Blocks.perm_stack Blocks.fuse_stack Blocks.stack_inf Blocks.stack_sup
+  W.baseData_of Blocks.perm_stack Blocks.fuse_stack
 
 end OAI.NumberTheory.HeckeWeil.G.Web

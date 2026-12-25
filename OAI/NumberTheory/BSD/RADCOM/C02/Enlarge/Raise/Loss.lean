@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Echo
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Raise.Atom
@@ -93,7 +94,7 @@ lemma ray_move (g : X ⟶ᵍ Y) (q : f.Test X) (a s) :
   simp only [move, Cue.run]
   rw [← pad_act _ g.2, ← paste_act_right, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [bendIn, wire, M]
+  apply equal; simp [mark_simp, bendIn, wire, M]
 
 lemma loss_move (g : X ⟶ᵍ Y) (x : Family r X) (q : f.Test X) :
     f.loss (fun a => g ▷ᵍ x a) (f.move g q) = f.loss x q := by
@@ -124,8 +125,9 @@ lemma target_right (x : Family r X) (y : Family r Y) (a) :
       f.joinRight X Y ▷ᵍ (f.target x a ⊗ᵍ y a) := by
   unfold target
   symm
-  route_paste
-  mark_via ((Mark.frame F τ).assoc ..) using [joinRight,wire]
+  simp only [paste_eq]
+  refine Route.start ?_
+  refine Route.changeGate ((Mark.frame F τ).assoc ..) (by apply equal; simp [mark_simp, joinRight,wire]) ?_
   exact act_assoc ..
 
 lemma ray_right (Y : Mark.frame F τ) (q : f.Test X) (a s) :
@@ -135,8 +137,8 @@ lemma ray_right (Y : Mark.frame F τ) (q : f.Test X) (a s) :
   erw [← pad_act _ (.refl (X.2.append Y.2)), pad_ten, pad_zero]
   simp only [paste_eq]
   symm
-  route
-  mark_via ((Mark.frame F τ).assoc ..) using [joinRight,bendIn,wire,M]
+  refine Route.start ?_
+  refine Route.changeGate ((Mark.frame F τ).assoc ..) (by apply equal; simp [mark_simp, joinRight,bendIn,wire,M]) ?_
   exact act_assoc ..
 
 lemma loss_first [Nonempty σ] (x : Family r X) (y : Family r Y)
@@ -180,7 +182,7 @@ lemma ray_stack (I : Slots) (qs : I → f.Test X) (a s) :
   rw [← pad_act _ (.refl _), ← paste_act_right, pad_stack, ← act_lstk,
     ← paste_stack, ← act_seq, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [spread,bendIn,behind,wire,cross,M]
+  apply equal; simp [mark_simp, spread,bendIn,behind,wire,cross,M]
 
 def liftBy (q : f.Test X) (k : ℝ) : f.Test X :=
   ⟨.act (F.unitor _) (.ten q.cue (.anchor _ k))⟩

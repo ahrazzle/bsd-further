@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Transfer
@@ -15,8 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 namespace Rescale
-
-open Filter
 
 section
 variable (c : ℝ) {X Y : Type*}
@@ -41,18 +40,6 @@ lemma coneCost [Cone X] (hg : ConeCost g) : ConeCost (cost c g) where
   convex := convex_cost c hg.convex
   lsc := (hg.mul (sq_nonneg _)).lsc.comp continuous_val
   homog _ ht x := hg.homog.mul _ ht x.val
-
-lemma objective_cost [Cat X] :
-    objective (cost c g) = cost c (objective g) := by
-  funext x
-  simp only [objective, cost, WT.mul_add, ← WithTop.coe_mul, size_eq, mul_pow, mul_div_assoc]
-
-lemma hn_cost [Cone X] (hg : ConeCost g) :
-    hn (cost c g) = rescale c (hn g) := by
-  apply (coneCost c hg).unique
-  intro y
-  rw [objective_cost]
-  exact WT.mul_le (sq_nonneg _) (hg.isHN y.val)
 
 end
 
@@ -99,12 +86,7 @@ lemma arithmetic_cost [BTCone X] [∀ v, WBT (Y v)] (H : Arithmetic ν R h) :
 
 end Rescale
 
-theorem rescaleAPI : RescaleAPI where
-  charge_map := Rescale.charge_map_eq
-  good_height := fun c => fun H => Rescale.good c H
+instance rescaleAPI : RescaleAPI where
   arithmetic := fun c => fun H => Rescale.arithmetic_cost c H
-  hn_aug := fun c => fun H _ _ _ => by
-    rw [Rescale.aug_eq c H.isSolar]
-    exact Rescale.hn_cost c (H.aug_cost ..)
 
 end OAI.NumberTheory.HeckeWeil.AR

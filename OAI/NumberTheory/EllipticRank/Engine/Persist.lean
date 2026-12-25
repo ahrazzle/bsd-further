@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Validity
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Validity
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX
 variable {s : AlphabetH} {G : Scale} {B : Budget G s}

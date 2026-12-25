@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Theatre
@@ -23,14 +24,13 @@ open Amp
 variable {𝕜 : Type} [RCLike 𝕜] [MeasureSpace 𝕜]
 variable {ι : Type} [Fintype ι]
 
-def prismValue (r : ℝ → ℝ → ℂ) (h : Knob) : ℂ :=
-  ∫ z, (h.curve z : ℂ) * ∫ t, braid h t * r z t
+def prismValue (r : ℝ → ℝ → ℂ) (h : Knob) : ℂ := ∫ z, (h.curve z : ℂ) * ∫ t, braid h t * r z t
 
-def rayWeight (m n : ℕ) (z t : ℝ) : ℂ :=
-  (Real.exp (2*z) : ℂ)^m * (Real.exp (z-t/2) : ℂ)^n
+def rayWeight (m n : ℕ) (z t : ℝ) : ℂ := (Real.exp (2 * z) : ℂ) ^ m * (Real.exp (z - t / 2) : ℂ) ^ n
 
-variable [Components 𝕜] [(Measure.haar (G := GL2 𝕜)).IsMulRightInvariant]
-  [BorelSpace 𝕜] [Measure.IsAddHaarMeasure (volume (α := 𝕜))]
+variable
+  [Components 𝕜] [(Measure.haar (G := GL2 𝕜)).IsMulRightInvariant] [BorelSpace 𝕜]
+  [Measure.IsAddHaarMeasure (volume (α := 𝕜))]
 
 /-- Matrix coefficient tests on a finite-dimensional module, with
 triangular weight and explicit compact-subgroup type vector.

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Slope
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.PointedLimit
@@ -105,7 +106,7 @@ lemma included (b : Check S) : ∀ᶠ k in (station S : Filter (Dial S)), b ∈ 
 open OAI.NumberTheory.Transcendence.Schanuel.CAT UL in
 instance : Free (station S) := ⟨_, depth⟩
 
-def tol (k : Dial S) : ℝ := 1 / ((k.1:ℝ) + 1)
+def tol (k : Dial S) : ℝ := 1 / ((k.1 : ℝ) + 1)
 
 lemma tol_pos (k : Dial S) : 0 < tol k := by unfold tol; positivity
 
@@ -114,8 +115,7 @@ lemma tol_small : Tendsto tol (station S : Filter (Dial S)) (𝓝 0) :=
 
 variable {P : Type} {ν : P → ℝ} {R : Rhythm ν}
 
-abbrev error (r : R.Beat → Room S) (s : ℕ → ℝ) (b : Check S) :=
-  excess r s b.z b.m b.t
+abbrev error (r : R.Beat → Room S) (s : ℕ → ℝ) (b : Check S) := excess r s b.z b.m b.t
 
 /-- Finite sample list at each place at each dial setting. -/
 structure SampleTable (R : Rhythm ν) (S : Signals F) where
@@ -125,8 +125,8 @@ structure SampleTable (R : Rhythm ν) (S : Signals F) where
 abbrev SampleTable.beat (p : SampleTable R S) (v : P) (k : Dial S) (j : p.J v k) : R.Beat :=
   ⟨k.1, v, p.j v k j⟩
 
-def SampleTable.err (p : SampleTable R S) (r : R.Beat → Room S)
-    (b : Check S) (v : P) (k : Dial S) : ℝ :=
+def SampleTable.err (p : SampleTable R S) (r : R.Beat → Room S) (b : Check S) (v : P) (k : Dial S)
+    : ℝ :=
   𝔼 j, error r R.rate b (p.beat v k j)
 
 variable [Fintype P]
@@ -134,8 +134,8 @@ abbrev net (S : Signals F) : Filter (Dial S) := station S
 
 /-- Correct slope and budget estimates on the limit of the sample list. -/
 def SampleTable.Good (p : SampleTable R S) (r : R.Beat → Room S) : Prop :=
-  ∀ (b : Check S) (c : P → ℝ), (∀ v, Tendsto (p.err r b v) (net S) (𝓝 (c v))) →
-    (∀ v, 0 ≤ c v) ∧ (∑ v, ν v * c v) ≤ b.z.cost
+  ∀ (b : Check S) (c : P → ℝ),
+    (∀ v, Tendsto (p.err r b v) (net S) (𝓝 (c v))) → (∀ v, 0 ≤ c v) ∧ (∑ v, ν v * c v) ≤ b.z.cost
 
 variable [Nonempty P] {r : R.Beat → Room S}
 variable (hr : Clear r) (tr : R.Transfers r)

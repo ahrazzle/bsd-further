@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Decode
 
@@ -7,7 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Decode
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.M.Gauss Set MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.M.Gauss
+  Set MeasureTheory
 
 universe u
 
@@ -34,25 +36,19 @@ structure OnTape (p : ι → Finset (Step L)) : Prop where
   mem (i) : s.slot i ∈ p (s.factor i)
   apart {i j} : i ≠ j → s.factor i = s.factor j → (s.slot i).Apart (s.slot j)
 
-def Apart (t : Sensor L ι) : Prop :=
-  ∀ i j, s.factor i = t.factor j → (s.slot i).Apart (t.slot j)
+def Apart (t : Sensor L ι) : Prop := ∀ i j, s.factor i = t.factor j → (s.slot i).Apart (t.slot j)
 
 variable [FlagTheory.{u}]
 
-def Solid (f : F L) : Prop :=
-  ∀ i, (s.slot i).Solid f (s.wt i)
+def Solid (f : F L) : Prop := ∀ i, (s.slot i).Solid f (s.wt i)
 
-def Dark (f : F L) : Prop :=
-  ∀ i, (s.slot i).Dark f
+def Dark (f : F L) : Prop := ∀ i, (s.slot i).Dark f
 
-def Same (f g : F L) : Prop :=
-  ∀ i, (s.slot i).Same f g
+def Same (f g : F L) : Prop := ∀ i, (s.slot i).Same f g
 
-def value : RV (Keys L ι) :=
-  ∑ i, s.wt i • incr (s.factor i) (s.slot i)
+def value : RV (Keys L ι) := ∑ i, s.wt i • incr (s.factor i) (s.slot i)
 
-def Marked (q : Set (Keys L ι)) : Prop :=
-  ∀ i, (s.slot i).Marked (s.factor i) q
+def Marked (q : Set (Keys L ι)) : Prop := ∀ i, (s.slot i).Marked (s.factor i) q
 
 variable {s}
 

@@ -58,8 +58,17 @@ lemma chart_mono (h : c ⊆ d) : π.chart c ⊆ π.chart d := by
   exact π.mem_chart.mpr (h (π.mem_chart.mp m))
 
 def rename (c : E.Chart) : c.ctx.Rename (π.chart c).ctx where
-  key := Equiv.subtypeEquiv π.spot (fun _ => π.mem_chart.symm)
-  agrees i := (π.spot_bundle i.val).symm
+  key := c.enum.trans ((Equiv.subtypeEquiv π.spot (fun _ => π.mem_chart.symm)).trans
+    (π.chart c).enum.symm)
+  agrees i := by
+    change (c.enum i).val.bundle = ((π.chart c).enum _).val.bundle
+    erw [Equiv.trans_apply, Equiv.trans_apply, Equiv.apply_symm_apply]
+    exact (π.spot_bundle _).symm
+
+lemma rename_spot (c : E.Chart) (i) :
+    ((π.chart c).enum ((π.rename c).key i)).val = π.spot (c.enum i).val := by
+  exact congrArg Subtype.val ((π.chart c).enum.apply_symm_apply
+    ⟨π.spot (c.enum i).val, π.mem_chart.mpr (c.enum i).2⟩)
 
 lemma act_emb (c : E.Chart) :
     π.act ∘ (π.chart c).emb = c.emb ∘ (π.rename c).send.symm := by
@@ -67,8 +76,14 @@ lemma act_emb (c : E.Chart) :
   change p.sym (π.act _) = p.sym (c.emb _)
   rw [π.act_at]
   by_cases m : p ∈ c
-  · rw [c.emb_at m, Chart.emb_at (π.mem_chart.mpr m)]
-    exact ((π.rename c).symm_apply ⟨p,m⟩ x).symm
+  · obtain ⟨i, hi⟩ := c.enum.surjective ⟨p,m⟩
+    rw [← show (c.enum i).val = p from congrArg Subtype.val hi, Chart.emb_enum]
+    apply eq_of_heq
+    refine (cast_heq ..).trans ?_
+    refine HEq.trans (b := ((π.chart c).enum ((π.rename c).key i)).val.sym ((π.chart c).emb x)) ?_ ?_
+    · erw [π.rename_spot c i]
+    · erw [Chart.emb_enum]
+      exact (cast_heq ..).symm.trans (heq_of_eq ((π.rename c).symm_apply i x).symm)
   · simp only [Spot.sym, Chart.emb, π.mem_chart, m, dite_false]
     cases p <;> rfl
 

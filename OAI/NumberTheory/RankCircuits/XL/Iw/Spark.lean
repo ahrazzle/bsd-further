@@ -11,7 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
@@ -26,10 +27,12 @@ lemma palette_finite [Finite ι] (d : ℕ) : {s : Multiset ι | s.card = d}.Fini
   · intro s t e
     exact Subtype.ext (Multiset.ext' (fun i => congrArg Fin.val (congrFun e i)))
 
-/-- A spark for a means: cool to degree |a| + 1 and only
-the symbol at a can be nonzero in degree |a|. -/
+/--
+A spark for a means: cool to degree |a| + 1 and only
+the symbol at a can be nonzero in degree |a|.
+-/
 structure Spark (D : ι → End ℤ_[p] H) (a : Multiset (Option ι)) (x : H) : Prop where
-  cool : Cool D (a.card+1) x
+  cool : Cool D (a.card + 1) x
   other : ∀ ⦃b : Multiset (Option ι)⦄, b.card = a.card → b ≠ a → ink D b x = 0
 
 lemma Spark.lower (hx : Spark D (a+b) x) (gr : Grade D) :
@@ -65,7 +68,6 @@ lemma spark_interp [Finite ι] (f : Multiset (Option ι) → H)
 
 /-- Full leading jets in degrees < n. -/
 def Fire (D : ι → End ℤ_[p] H) (n : ℕ) (M : Submodule ℤ_[p] H) : Prop :=
-  ∀ a : Multiset (Option ι), a.card < n →
-    ∀ x ∈ M, Cool D 1 x → ∃ y ∈ M, Spark D a y ∧ ink D a y = x
+  ∀ a : Multiset (Option ι), a.card < n → ∀ x ∈ M, Cool D 1 x → ∃ y ∈ M, Spark D a y ∧ ink D a y = x
 
 end OAI.NumberTheory.RankCircuits.XL.Iw

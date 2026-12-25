@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 /-- General division rule to move from a fine error bound on values
@@ -24,7 +23,6 @@ structure Denom (g : Scale) {G : Scale} (n : G.R) : Prop where
   regular : g.Mod (n:ℝˢ)⁻¹
 
 namespace Denom
-omit [PlaceAPI]
 variable {G g : Scale} {n x y : G.R} {u : ℝˢ}
 
 lemma down (d : Denom g n) (e : x ≤ₐ[g.v] u) (v : u ≺ n.val) :
@@ -98,8 +96,6 @@ private lemma err {b} (m : deskScale.Mod b) :
 lemma massPos : 0 < Camp.main.G.res s.mu :=
   (Denom.res (g:=z.torque.f) (by trop only) s.mu_pos
     (by trop only [h.good]) (by trop only [h.good])).1.pos
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 lemma floor {b} (p : 0 < b) (m : deskScale.Mod b) : (voucher z s N b).Floor :=
   fun _ hx => h.denom.down (z.torque.body_floor h.good p (by trop only [m]) hx)

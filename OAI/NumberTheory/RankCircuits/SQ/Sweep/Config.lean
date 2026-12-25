@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -12,9 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -164,21 +162,15 @@ def speeds : q.game.Speeds where
   κ := q.κ
   pos := by xrtrop only [q.κ_ok]
   small := by xrtrop only [q.κ_ok]
-  live := by xrtrop only [q.κ_ok]
   α := q.α
   move i := by xrtrop only [q.α_ok i]
 
 @[legal] theorem legal_s : Legal q.s := legal_all _
-@[legal] theorem legal_group : Legal q.group := legal_all _
-@[legal] theorem legal_wall : Legal q.wall := legal_all _
 @[legal] theorem legal_radius : Legal q.radius := legal_all _
-@[legal] theorem legal_alpha : Legal q.alpha := legal_all _
-@[legal] theorem legal_bias : Legal q.bias := legal_all _
 @[legal] theorem legal_α : Legal q.α := legal_all _
 @[legal] theorem legal_r : Legal q.r := legal_all _
 @[legal] theorem legal_p : Legal q.p := legal_all _
 @[legal] theorem legal_μ : Legal q.μ := legal_all _
-@[legal] theorem legal_ν : Legal q.ν := legal_all _
 
 /-- Center tilt. -/
 def H := q.game.total / 2
@@ -237,7 +229,7 @@ def cap := (2 * q.κ * z.G.res q.A + 3*q.H).val
 theorem cap_ok : 0 ≤ q.cap ∧ k.f.Mod q.cap := by
   unfold cap; xrtrop only [q.span_ok,q.κ_ok,q.H_ok]
 
-theorem regular [Soundness]
+theorem regular
     {g t Z} (w : q.game.Win g (q.tilt t) Z) : k.Regular q.cap Z := by
   refine (w.regular (q.tilt_f t)).mono ?_ q.cap_ok.2
   unfold cap; xrtrop only [q.tilt_width t,q.H_ok,show q.H = q.game.total/2 from rfl]

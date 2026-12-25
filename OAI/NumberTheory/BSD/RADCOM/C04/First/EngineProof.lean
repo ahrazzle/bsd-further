@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineThm
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Engine
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxPartition
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
@@ -11,14 +12,13 @@ open Filter Topology Real
 
 universe u v
 
-variable {V : Type v} {Color : Type} [Fintype Color] [Nonempty Color]
-  {pl : Places V Color}
-  {ι : Type} [Fintype ι]
+variable
+  {V : Type v} {Color : Type} [Fintype Color] [Nonempty Color]
+  {pl : Places V Color} {ι : Type} [Fintype ι]
 
 local notation "d" => (Fintype.card Color : ℝ)
 
-def score (B : Box) (h : ℝ) : ℝ :=
-  max (B.h - h) 0 * max (B.ell - 2 * h) 0
+def score (B : Box) (h : ℝ) : ℝ := max (B.h - h) 0 * max (B.ell - 2 * h) 0
 
 lemma score_zero (B : Box) : score B 0 = B.mass := by
   simp [score, Box.mass, B.ell_pos.le]
@@ -82,8 +82,7 @@ lemma total_score_bound (hw : Windows pl)
     exact Finset.sum_le_sum fun i _ => (hs' i).trans_eq
       (Finset.sum_congr rfl fun v hv => by rw [hH hv])
 
-def err (C h : ℝ) : ℝ :=
-  h + |C| * (h + h * log (4 / h))
+def err (C h : ℝ) : ℝ := h + |C| * (h + h * log (4 / h))
 
 lemma err_zero (C : ℝ) : err C 0 = 0 := by simp [err]
 
@@ -108,8 +107,8 @@ lemma err_bound (C : ℝ) (T : Box) (hh : 0 < T.h)
   · exact le_abs_self _
   · exact (div_le_div_iff₀ el hh).mpr (by linarith)
 
-variable {L : Type u} [SemilatticeSup L] [OrderBot L]
-  {ρ w : ℝ} {len : L → ℝ} {packet : Box → Color → L}
+variable
+  {L : Type u} [SemilatticeSup L] [OrderBot L] {ρ w : ℝ} {len : L → ℝ} {packet : Box → Color → L}
 
 lemma Paid.gain_bound (hp : Paid pl ρ w len packet)
     (hw : Windows pl) (hdis : Pairwise (fun i j => b i = b j → (B i).band.Disj (B j).band)) :
@@ -207,7 +206,8 @@ lemma filler (B : ι → Box) {m : ℝ} (hm : 0 ≤ m) :
   exact ⟨⟨I, m / I.ell, by positivity⟩,
     fun i => .inl (hx ⟨i, rfl⟩), div_mul_cancel₀ _ I.ell_pos.ne'⟩
 
-lemma Paid.full (hp : Paid pl ρ w len packet) (hw : Windows pl) :
+/-- Maximal rank engine. -/
+public theorem Paid.full (hp : Paid pl ρ w len packet) (hw : Windows pl) :
     Full ρ w len packet := by
   intro ι _ B b hdis
   let m := ∑ i, (B i).mass
@@ -253,8 +253,5 @@ lemma Paid.full (hp : Paid pl ρ w len packet) (hw : Windows pl) :
   rw [massT] at gain
   change ρ * (m - e) ≤ len X
   linear_combination gain + fill
-
-public theorem engineThm : EngineThm.{u,v} where
-  full hw hp := hp.full hw
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Engine

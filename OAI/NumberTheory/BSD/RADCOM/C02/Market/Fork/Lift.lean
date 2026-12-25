@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Translator
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Watch
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Vanish
 
 @[expose] public section
 noncomputable section
@@ -41,7 +42,7 @@ lemma atWord (hx : XSees R x h a w) (z) :
 lemma exists_world [Finite α] (R : XArena C v.2) (light : Light x)
     (exp : ∀ᶠ s in horizon, (x s).Open h a) :
     ∃ w : World S v.1 α, XSees R x h a w := by
-  obtain ⟨N,r,g⟩ := (light.map (fun z => z.signal R h a)).compact (R.compact α)
+  obtain ⟨N,r,g⟩ := (light.map (fun z => z.signal R h a)).compact (Virtual.compact S (Cp v.1) α)
     (exp.mono fun _ t => t.realizable R)
   obtain ⟨M,z,e⟩ := r
   let w : World S v.1 α := ⟨M,z⟩
@@ -118,7 +119,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -149,7 +149,7 @@ lemma XSees.wall (hx : XSees R x h a w) (i : IsCell U) (d : XFar x h (f ∘ a) F
   apply le_of_tendsto (hx.atWord _)
   filter_upwards [hx.exposed,d B] with s o t
   obtain ⟨z,hz,e⟩ := t
-  exact R.wall o.valid h F z _ (o.held.comp (g ∘ f)) (hz.comp g) (fun _ => hg _) i B e
+  exact (R.theory o.valid).wall h F z _ (o.held.comp (g ∘ f)) (hz.comp g) (fun _ => hg _) i B e
 
 lemma XSees.proj_zero (hx : XSees R x h a w) (i : IsCell U) (d : XFar x h (f ∘ a) F U)
     (g : β → Ainf v.1) :
@@ -236,7 +236,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -244,6 +243,9 @@ variable {Ω Ω' α β : Type}
 open Spectrum
 
 variable {v : FinPlace K}
+
+lemma Clock.eventually_now (t : ℝ) : ∀ᶠ s in horizon, t ≤ s.now :=
+  (eventually_ge (cons t 0)).mono fun _ h => h 0
 
 namespace XReel
 
@@ -348,7 +350,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -413,7 +414,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}

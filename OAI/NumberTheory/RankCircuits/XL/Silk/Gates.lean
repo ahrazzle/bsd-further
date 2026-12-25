@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Packages
 
@@ -30,47 +31,45 @@ end
 meta section
 open Lean
 
-def truth : Asm Wire :=
-  prop (mkConst ``True) fun w => assert w (mkConst ``True.intro)
+def truth : Asm Wire := prop (mkConst ``True) fun w => assert w (mkConst ``True.intro)
 
-def falsity : Asm Wire :=
-  prop (mkConst ``False) fun w => refute #[w] (mkConst ``ff)
+def falsity : Asm Wire := prop (mkConst ``False) fun w => refute #[w] (mkConst ``ff)
 
 def both (a b : Wire) : Asm Wire :=
   prop (mkAnd a.type b.type) fun w =>
-    fields w ``And #[a,b] (mkApp2 (mkConst ``And.intro) a.type b.type)
+    fields w ``And #[a, b] (mkApp2 (mkConst ``And.intro) a.type b.type)
 
 def either (a b : Wire) : Asm Wire :=
   prop (mkOr a.type b.type) fun w => do
     infer #[a] w (inst ``Or.inl)
     infer #[b] w (inst ``Or.inr)
-    infer #[w,b.neg] a (inst ``select)
-where inst n := mkApp2 (mkConst n) a.type b.type
+    infer #[w, b.neg] a (inst ``select)
+where
+  inst n := mkApp2 (mkConst n) a.type b.type
 
 def arrow (a b : Wire) : Asm Wire :=
   prop (mkForall `_ .default a.type b.type) fun w => do
     infer #[a.neg] w (inst ``imp1)
     infer #[b] w (inst ``imp2)
-    infer #[w,a] b (inst ``mp)
-where inst n := mkApp2 (mkConst n) a.type b.type
+    infer #[w, a] b (inst ``mp)
+where
+  inst n := mkApp2 (mkConst n) a.type b.type
 
 def iffGate (a b : Wire) : Asm Wire :=
   prop (mkApp2 (mkConst ``Iff) a.type b.type) fun w => do
-    fields w ``Iff #[← arrow a b, ← arrow b a]
-      (mkApp2 (mkConst ``Iff.intro) a.type b.type)
+    fields w ``Iff #[← arrow a b, ← arrow b a] (mkApp2 (mkConst ``Iff.intro) a.type b.type)
 
 def Fiber.span (f : Fiber) : Expr := f.atF ``Span
 
-def Fiber.eq (f : Fiber) (ty x y : Expr) : Expr :=
-  mkApp3 (mkConst ``Eq [f.level.succ]) ty x y
+def Fiber.eq (f : Fiber) (ty x y : Expr) : Expr := mkApp3 (mkConst ``Eq [f.level.succ]) ty x y
 
 def sEq (a b : Node) : Asm Wire := do
   let f ← read
-  let p := #[a.val,b.val]
+  let p := #[a.val, b.val]
   prop (f.eq f.span a.val b.val) fun w => do
     let x ← le a b
     let y ← le b a
-    infer #[x,y] w (← app ``eqSpan p)
+    infer #[x, y] w (← app ``eqSpan p)
     infer #[w] x (← app ``eqL p)
     infer #[w] y (← app ``eqR p)
 
@@ -78,8 +77,7 @@ def eEq (x y : El) : Asm Wire := do
   if y.val.isAppOf ``cz then return ← vanishes x
   let f ← read
   let d ← eSub x y
-  return (← vanishes d).convert (f.eq f.F x.val y.val)
-    (← app ``eqEl #[x.val,y.val])
+  return (← vanishes d).convert (f.eq f.F x.val y.val) (← app ``eqEl #[x.val, y.val])
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Silk.Weave

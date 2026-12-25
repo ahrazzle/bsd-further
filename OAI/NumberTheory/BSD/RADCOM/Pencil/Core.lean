@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Defs
 
@@ -6,54 +7,60 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
-open Sheet
-
-/-- A covering column of sections in the sense used for lex
+/--
+A covering column of sections in the sense used for lex
 modules. Universally on such modules, the column is jointly
-monic, and has image given by the Koszul equations `cᵢ yⱼ = cⱼ yᵢ`. -/
-structure Cover (T : Tower) (S : Finset ℕ) (d : HMat ℕ)
-    {ι : Type} (c : ι → T.A) : Prop where
+monic, and has image given by the Koszul equations `cᵢ yⱼ = cⱼ yᵢ`.
+-/
+structure Cover (T : Tower) (S : Finset ℕ) (d : HMat ℕ) {ι : Type} (c : ι → T.A) : Prop where
   width : d.Width S
   nonneg : 0 ≤ d
   mem (i) : c i ∈ T.H d
-  inj {C : Sheet} {F : Pen T C} {u v} :
-    F.Lex → S ⊆ F.supp → u ∈ F.dom → v - u = d →
-    ∀ x, x ∈ (F.obj u).full → (∀ i, F.map u v (c i) x = 0) → x = 0
-  lift {C : Sheet} {F : Pen T C} {u v} :
-    F.Lex → S ⊆ F.supp → u ∈ F.dom → v - u = d →
-    ∀ y : ι → C.El, (∀ i, y i ∈ (F.obj v).full) →
-    (∀ i j, F.map v (v+d) (c i) (y j) = F.map v (v+d) (c j) (y i)) →
-    ∃ x ∈ (F.obj u).full, ∀ i, F.map u v (c i) x = y i
+  inj {C : Sheet} {F : Pen T C} {u v}
+    : F.Lex → S ⊆ F.supp → u ∈ F.dom → v - u = d
+      → ∀ x, x ∈ (F.obj u).full → (∀ i, F.map u v (c i) x = 0) → x = 0
+  lift {C : Sheet} {F : Pen T C} {u v}
+    : F.Lex → S ⊆ F.supp → u ∈ F.dom → v - u = d
+      → ∀ y : ι → C.El,
+        (∀ i, y i ∈ (F.obj v).full)
+          → (∀ i j, F.map v (v + d) (c i) (y j) = F.map v (v + d) (c j) (y i))
+          → ∃ x ∈ (F.obj u).full, ∀ i, F.map u v (c i) x = y i
 
-/-- Width-order ingredients for pencil extension.
-PSD increments are sums of small rank-one steps. -/
+/--
+Width-order ingredients for pencil extension.
+PSD increments are sums of small rank-one steps.
+-/
 class Steps : Prop where
   /-- Induction between comparable widths by small steps. -/
-  walk {S : Finset ℕ} {a b : HMat ℕ} (ha : a.Width S) (hb : b.Width S)
-      (h : a ≤ b) {q : ℚ} (hq : 0 < q) {P : HMat ℕ → Prop} (base : P a)
-      (step : ∀ u d : HMat ℕ, u.Width S → d.On S → d.Step →
-        d ≤ q • HMat.diagId S → a ≤ u → u+d ≤ b → P u → P (u+d)) : P b
+  walk
+    {S : Finset ℕ} {a b : HMat ℕ} (ha : a.Width S) (hb : b.Width S) (h : a ≤ b)
+    {q : ℚ} (hq : 0 < q)
+    {P : HMat ℕ → Prop} (base : P a)
+    (step : ∀ u d : HMat ℕ,
+      u.Width S → d.On S → d.Step → d ≤ q • HMat.diagId S → a ≤ u → u + d ≤ b → P u → P (u + d))
+    : P b
   /-- Archimedean bound. -/
-  bound {S : Finset ℕ} {a : HMat ℕ} (ha : a.On S) :
-    ∃ q : ℚ, 0 < q ∧ a ≤ q • HMat.diagId S
+  bound {S : Finset ℕ} {a : HMat ℕ} (ha : a.On S) : ∃ q : ℚ, 0 < q ∧ a ≤ q • HMat.diagId S
 
-/-- Core theorem assumptions for consumers, discharged separately.
+/--
+Core theorem assumptions for consumers, discharged separately.
 These hold universally in Sheets, not postulates on the arithmetic
-system. -/
+system.
+-/
 class Laws : Prop extends Steps where
   /-- A covering column exists with uniform size. -/
-  cover {T : Tower} [T.Laws] {S : Finset ℕ} {d : HMat ℕ}
-      (hd : d.Width S) (h : 0 ≤ d) :
-    ∃ c : Fin (2 ^ S.card) → T.A, Cover T S d c
+  cover {T : Tower} [T.Laws] {S : Finset ℕ} {d : HMat ℕ} (hd : d.Width S) (h : 0 ≤ d)
+    : ∃ c : Fin (2 ^ S.card) → T.A, Cover T S d c
   /-- Fill to a lex module; upper closure retains exactness. -/
-  extension {T : Tower} [T.Laws] {C : Sheet} [C.Reg] {F : Pen T C} :
-    F.RawLex →
-    ∃ G : Pen T C, G.supp = F.supp ∧ G.dom = all F.supp ∧ G.EqOn F F.dom ∧
-      G.Lex ∧ (F.RawEx → (G.over (hull F.supp F.dom)).Ex)
+  extension {T : Tower} [T.Laws] {C : Sheet} [C.Reg] {F : Pen T C}
+    : F.RawLex
+      → ∃ G : Pen T C,
+        G.supp = F.supp ∧ G.dom = all F.supp ∧ G.EqOn F F.dom ∧ G.Lex
+          ∧ (F.RawEx → (G.over (hull F.supp F.dom)).Ex)
   /-- Extend transformations from a cofinal domain, into a lex module. -/
-  hom {T : Tower} [T.Laws] {C : Sheet} {F G : Pen T C} {a D} :
-    F.Act → G.Lex → F.HomOn G a D → D ⊆ F.dom ∩ G.dom → Cofinal G.supp D →
-    ∃ b, F.Hom G b ∧ Set.EqOn b a D
+  hom {T : Tower} [T.Laws] {C : Sheet} {F G : Pen T C} {a D}
+    : F.Act → G.Lex → F.HomOn G a D → D ⊆ F.dom ∩ G.dom → Cofinal G.supp D
+      → ∃ b, F.Hom G b ∧ Set.EqOn b a D
 
 /-! Chosen operations. Use API rather than unfolding. -/
 
@@ -74,10 +81,10 @@ def fill (F : Pen T C) : Pen T C :=
 /-- Completion to upper closure. Preferred if starting with a `RawEx`. -/
 def up (F : Pen T C) : Pen T C := F.fill.over (hull F.supp F.dom)
 
-@[simp] theorem fill_supp (F : Pen T C) : F.fill.supp = F.supp := rfl
-@[simp] theorem fill_dom (F : Pen T C) : F.fill.dom = all F.supp := rfl
-@[simp] theorem up_supp (F : Pen T C) : F.up.supp = F.supp := rfl
-@[simp] theorem up_dom (F : Pen T C) : F.up.dom = hull F.supp F.dom := rfl
+@[simp]
+theorem fill_supp (F : Pen T C) : F.fill.supp = F.supp := rfl
+@[simp]
+theorem fill_dom (F : Pen T C) : F.fill.dom = all F.supp := rfl
 
 variable [Laws] [T.Laws]
 
@@ -94,8 +101,7 @@ lemma RawLex.fills [C.Reg] {F : Pen T C} (h : F.RawLex) : F.fill.Fills F := by
 
 open scoped Classical in
 /-- A chosen homomorphism extending `a` on `D` if possible. -/
-def extend (F G : Pen T C) (a : HMat ℕ → C.Arr) (D : Set (HMat ℕ)) :
-    HMat ℕ → C.Arr :=
+def extend (F G : Pen T C) (a : HMat ℕ → C.Arr) (D : Set (HMat ℕ)) : HMat ℕ → C.Arr :=
   if h : ∃ b, F.Hom G b ∧ Set.EqOn b a D then h.choose else a
 
 lemma HomOn.extend {F G : Pen T C} {a : HMat ℕ → C.Arr} {D : Set (HMat ℕ)}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Wash
 
@@ -7,7 +8,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open Obj Cable
 namespace Booth
@@ -47,7 +47,7 @@ theorem free_red {p} (hp : p ∈ b.labels) (u : b.C.Zone a) :
   obtain ⟨U,e⟩ := Screens.exists_rep u
   obtain ⟨X,w⟩ := b.t.lift_fix x
   have h := (b.money.sub (w.max b.t.fix0)).max b.t.fix0
-  apply ((b.red_screen p e).roll w).dim.eq (h.times e.dim)
+  apply (turns (b.red_screen p e) w).dim.eq (h.times e.dim)
   erw [Film.montage_roll (b.dye p U)]
   exact (b.dye_free hp U).dim_roll X
 

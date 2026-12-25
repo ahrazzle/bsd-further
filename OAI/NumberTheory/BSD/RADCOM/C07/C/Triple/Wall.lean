@@ -362,12 +362,15 @@ lemma Bar.kernel {P : Stage T W p} (R : Bar P s) {b c g f} (hb : R.Wide b)
   exact (W.actAt_wall_matched T.E P.hp P.nn hd (R.back (hb hc)) m).trans
     (Finset.sup_le (fun z hz => h.le hz (m.axes z hz)))
 
-lemma Stage.triple
+/-- Three horizontal rails joined by a wall, for a relation between their sites. -/
+public theorem exists_triple {d : ℝ} {ω : (W.place p).Ev} {Y : Tests T W.C}
+    (hp : T.E.Good p) (e : Motor d ω Y)
     {x y z : ℕ} (nd : [x,y,z].Nodup) (col : ∀ i ∈ ({x,y,z} : Finset ℕ), color i = .E)
     {a b : ℤ} {i j k : T.E.dyadic → T.E.dyadic}
     (rel : ∀ g, i g - a • j g + b • k g = 0) :
-    ∃ A B C : Rail T W.C T.E.dyadic, A.Horizontal P.d P.ω x i ∧ B.Horizontal P.d P.ω y j ∧
-      C.Horizontal P.d P.ω z k ∧ Triple P.d P.ω P.Y a b x y z A B C := by
+    ∃ A B C : Rail T W.C T.E.dyadic, A.Horizontal d ω x i ∧ B.Horizontal d ω y j ∧
+      C.Horizontal d ω z k ∧ Triple d ω Y a b x y z A B C := by
+  let P : Stage T W p := ⟨d, ω, Y, hp, e⟩
   let S : Finset ℕ := {x,y,z}
   have mx : x ∈ S := by simp [S]
   have my : y ∈ S := by simp [S]
@@ -421,9 +424,6 @@ lemma Stage.triple
     · rw [U]
       exact ((P.unit_reader hx _ (gx n) hc').mul (P.unit_reader hy _ (gy n) hc') d₁ hc₀).mul
         (P.unit_reader hz _ (gz n) hc') d₂ hc₀
-
-public theorem horizontalTheory : HorizontalTheory where
-  triple hp e := (Stage.mk _ _ _ hp e).triple
 
 end HTriple
 end OAI.NumberTheory.BSD.RADCOM.Braid

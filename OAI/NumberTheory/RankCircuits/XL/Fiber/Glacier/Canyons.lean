@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Model
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Runoff
@@ -9,14 +10,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 namespace Model
 open Auto.GL2
 
-variable {q : Primes} {M : Type} [AddCommGroup M] [DistribMulAction GA M]
-  [DistribMulAction GQ M]
+variable {q : Primes} {M : Type} [AddCommGroup M] [DistribMulAction GA M] [DistribMulAction GQ M]
 variable (a : Model q M)
 variable {x : M}
 

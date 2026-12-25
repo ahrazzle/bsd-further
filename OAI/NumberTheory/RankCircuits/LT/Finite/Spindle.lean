@@ -8,16 +8,14 @@ import Mathlib.Tactic.Group
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
-open XL Auto
-open Filter Topology
 
 namespace Threader
 
 variable {H : Type*} [Group H]
 
-private theorem count_flip [Finite H] (f g : H →* H)
-    (exact_f : f.ker ≤ g.range) (complex : f.range ≤ g.ker) :
-    g.ker ≤ f.range := by
+private theorem count_flip
+    [Finite H] (f g : H →* H) (exact_f : f.ker ≤ g.range) (complex : f.range ≤ g.ker)
+    : g.ker ≤ f.range := by
   have size (h : H →* H) : Nat.card H = Nat.card h.range * Nat.card h.ker := by
     rw [← h.ker.card_mul_index, Subgroup.index_ker, mul_comm]
   refine (Subgroup.eq_of_le_of_card_ge complex ?_).ge
@@ -43,8 +41,8 @@ theorem Natural.shift (h : Natural X) (hs : Function.Bijective s) : Natural (s �
   have key (z : spool s) : s z = z := z.property
   simpa only [map_mul, key] using hw.eq
 
-theorem Natural.fold (h : Natural X) (hs : Function.Bijective s) (n : ℕ) :
-    Natural (fun x => bfold s n (X x)) := by
+theorem Natural.fold (h : Natural X) (hs : Function.Bijective s) (n : ℕ)
+    : Natural (fun x => bfold s n (X x)) := by
   induction n with
   | zero => intro x y w hw; simp [bfold_zero]
   | succ n ih =>
@@ -56,47 +54,50 @@ variable (s)
 
 /-- Hypothesis: norm-one assignments are coboundaries. -/
 def Shuttle (d : ℕ) : Prop :=
-  ∀ X : spool s → H, Natural X → (∀ x, bfold s d (X x) = 1) →
-    ∃ Y : spool s → H, Natural Y ∧ ∀ x, X x * s (Y x) = Y x
+  ∀ X : spool s → H,
+    Natural X → (∀ x, bfold s d (X x) = 1) → ∃ Y : spool s → H, Natural Y ∧ ∀ x, X x * s (Y x) = Y x
 
 variable [Finite H] {d : ℕ}
 
-private theorem pick (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x)
-    (h : Shuttle s d) :
-    ∃ X : spool s → H, Natural X ∧ ∀ x, bfold s d (X x) = x := by
-  let K : Subgroup (spool s → H) :=
-    { carrier := Set.ofPred Natural
-      one_mem' := fun _ _ _ _ => SemiconjBy.one_right _
-      mul_mem' := fun hx hy a b w hw => (hx a b w hw).mul_right (hy a b w hw)
-      inv_mem' := fun hx a b w hw => (hx a b w hw).inv_right }
-  let diff : K →* K :=
-    { toFun := fun x =>
-        ⟨x.val * (s ∘ x.val)⁻¹, K.mul_mem x.property (K.inv_mem (Natural.shift x.property hs))⟩
-      map_one' := Subtype.ext (funext fun a =>
-        show 1 * (s 1)⁻¹ = 1 from by simp)
-      map_mul' := fun x y => Subtype.ext (funext fun a => by
-        change (x.val a * y.val a) * (s (x.val a * y.val a))⁻¹ =
-          x.val a * (s (x.val a))⁻¹ * (y.val a * (s (y.val a))⁻¹)
+private theorem pick (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x) (h : Shuttle s d)
+    : ∃ X : spool s → H, Natural X ∧ ∀ x, bfold s d (X x) = x := by
+  let K : Subgroup (spool s → H) := {
+    carrier := Set.ofPred Natural
+    one_mem' := fun _ _ _ _ => SemiconjBy.one_right _
+    mul_mem' := fun hx hy a b w hw => (hx a b w hw).mul_right (hy a b w hw)
+    inv_mem' := fun hx a b w hw => (hx a b w hw).inv_right
+  }
+  let diff : K →* K := {
+    toFun := fun x =>
+      ⟨x.val * (s ∘ x.val)⁻¹, K.mul_mem x.property (K.inv_mem (Natural.shift x.property hs))⟩
+    map_one' := Subtype.ext (funext fun a => show 1 * (s 1)⁻¹ = 1 from by simp)
+    map_mul' := fun x y =>
+      Subtype.ext (funext fun a => by
+        change (x.val a * y.val a) * (s (x.val a * y.val a))⁻¹
+          = x.val a * (s (x.val a))⁻¹ * (y.val a * (s (y.val a))⁻¹)
         rw [map_mul, ((commutes x.property y.property a).map s).eq, mul_inv_rev]
-        exact (commutes y.property (Natural.shift x.property hs) a).inv_right.mul_mul_mul_comm _ _) }
-  let norm : K →* K :=
-    { toFun := fun x => ⟨_, Natural.fold x.property hs d⟩
-      map_one' := Subtype.ext (funext fun a =>
+        exact (commutes y.property (Natural.shift x.property hs) a).inv_right.mul_mul_mul_comm _ _)
+  }
+  let norm : K →* K := {
+    toFun := fun x => ⟨_, Natural.fold x.property hs d⟩
+    map_one' :=
+      Subtype.ext (funext fun a =>
         show bfold s d 1 = 1 from (bfold_fixed (map_one s) d).trans (one_pow _))
-      map_mul' := fun x y => Subtype.ext (funext fun a => by
+    map_mul' := fun x y =>
+      Subtype.ext (funext fun a => by
         have nat (z : K) (i : ℕ) : Natural (s^[i] ∘ z.val) := by
           induction i with
           | zero => exact z.property
           | succ i ih => rw [Function.iterate_succ']; exact ih.shift hs
-        exact bfold_mul s (x.val a) (y.val a)
-          (fun i j => commutes (nat _ i) (nat _ j) a) d) }
+        exact bfold_mul s (x.val a) (y.val a) (fun i j => commutes (nat _ i) (nat _ j) a) d)
+  }
 
   have lap : diff.ker ≤ norm.range := by
     refine count_flip norm diff ?_ ?_
     · intro x hx
-      obtain ⟨Y, hY, e⟩ := h x x.property (fun a =>
-        congrArg (fun z : K => z.val a) (show norm x = 1 from hx))
-      exact ⟨⟨Y,hY⟩, Subtype.ext (funext fun a => (eq_mul_inv_iff_mul_eq.mpr (e a)).symm)⟩
+      obtain ⟨Y, hY, e⟩ :=
+        h x x.property (fun a => congrArg (fun z : K => z.val a) (show norm x = 1 from hx))
+      exact ⟨⟨Y, hY⟩, Subtype.ext (funext fun a => (eq_mul_inv_iff_mul_eq.mpr (e a)).symm)⟩
     · rintro _ ⟨x, rfl⟩
       change diff (norm x) = 1
       refine Subtype.ext (funext fun a => ?_)
@@ -107,14 +108,12 @@ private theorem pick (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x)
 
   let target : K := ⟨Subtype.val, fun _ _ _ => id⟩
   have yes : diff target = 1 := Subtype.ext (funext fun a => mul_inv_eq_one.mpr a.property.symm)
-  obtain ⟨x,hx⟩ := lap yes
+  obtain ⟨x, hx⟩ := lap yes
   exact ⟨x, x.property, fun a => congrArg (fun z : K => z.val a) hx⟩
 
 /-- A uniform coupling of cyclic norm with ordinary conjugacy. -/
-theorem spindle (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x)
-    (h : Shuttle s d) :
-    ∃ π : Equiv.Perm (spool s × H), ∀ a,
-      bfold s d (π a).2 = a.2⁻¹ * a.1.val * a.2 := by
+theorem spindle (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x) (h : Shuttle s d)
+    : ∃ π : Equiv.Perm (spool s × H), ∀ a, bfold s d (π a).2 = a.2⁻¹ * a.1.val * a.2 := by
   obtain ⟨X, nat, norm⟩ := pick s hs cycle h
   let f (a : spool s × H) := a.2⁻¹ * X a.1 * s a.2
   have result (a : spool s × H) : bfold s d (f a) = a.2⁻¹ * a.1.val * a.2 := by
@@ -122,8 +121,7 @@ theorem spindle (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x)
     rw [bfold_action, norm, cycle]
 
   -- Coinciding outputs force a fixed intertwiner.
-  have collide (a b : spool s × H) (hab : f a = f b) :
-      b.2 * a.2⁻¹ ∈ spool s := by
+  have collide (a b : spool s × H) (hab : f a = f b) : b.2 * a.2⁻¹ ∈ spool s := by
     have inter : SemiconjBy (b.2 * a.2⁻¹) a.1.val b.1.val := by
       unfold SemiconjBy
       calc

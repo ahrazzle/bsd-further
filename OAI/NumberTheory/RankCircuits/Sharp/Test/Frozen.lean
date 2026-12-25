@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Decoder
@@ -58,7 +59,7 @@ lemma Frozen.comp {β γ : Type*} {u} {h} {x : α → β}
   fun _ _ g => congrArg f (hx g)
 
 lemma frozen_tune (x : α → K) : u.Frozen h x ↔ h.ink.On (u.tune x) := by
-  refine ⟨fun hx => DeskTheory.Proof.mem_of_sep (u.still h) x ?_,
+  refine ⟨fun hx => mem_of_sep (u.still h) x ?_,
     fun hx _ _ g => g x hx⟩
   intro a b e
   by_contra! hn

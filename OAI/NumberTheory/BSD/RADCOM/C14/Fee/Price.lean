@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Formula
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Local
@@ -65,23 +66,16 @@ theorem delta_le_price (U) : W.delta T A U ≤ Z.price v T A U :=
 theorem price_nonneg (u : ∀ i, W.Regular A (U i)) : 0 ≤ Z.price v T A U :=
   (p.register.delta_nonneg p.rate.tpos u).trans (p.delta_le_price U)
 
-theorem price_const_eq (x : W.BHost A X) :
-    Z.price v T A (fun _ => X) =
-      v.liftPrice T A (v.bar T A X) + W.fee T A X := by
-  have := p.even.nonempty
-  rw [price, delta_const, p.even.sum_const,
-      p.rate.extd.bar_mul p.rate.tnonneg x ⟨p.even.bundle,le_rfl⟩,
-      v.bar_full p.rate.tnonneg p.even.bundle,
-      p.rate.liftPrice_rr (v.bar_le ..) p.even.register]
-
 theorem price_const (x : W.Regular A X) :
     Z.price v T A (fun _ => X) ≤ 2 * W.fee T A X := by
-  rw [p.price_const_eq x.toBHost, two_mul]
-  gcongr
-  exact p.rate.liftPrice_le_fee x
+  have := p.even.nonempty
+  rw [price, delta_const, p.even.sum_const, two_mul]
+  exact add_le_add ((p.combined.liftPrice_le_fee
+    (x.mul p.even.bundle.regular_full)).trans_eq (x.fee_mul_full p.even.register T)) le_rfl
 
 theorem price_free (x : W.Free A X) : Z.price v T A (fun _ => X) = 0 := by
-  rw [p.price_const_eq x.toBHost, p.rate.liftPrice_free x, x.fee, zero_add]
+  exact le_antisymm (by simpa [x.fee] using p.price_const x.toRegular)
+    (p.price_nonneg fun _ => x.toRegular)
 
 theorem price_bot : Z.price v T A (fun _ => ⊥) = 0 :=
   p.price_free p.register.neutral.free_bot

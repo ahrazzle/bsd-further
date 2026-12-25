@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Panorama.Split
 
@@ -11,8 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Bureau
 
 open OAI.NumberTheory.RankCircuits DeskTheory Spectrum Sharp Real NumberField Fan
-open Filter Topology
-open scoped RealInnerProductSpace
 
 variable {K F : Type} [Field K] [NumberField K] [Field F] [NumberField F]
 variable {D : Deck} {A : Setup K D.S} {μ : Means D.S K} {P : Prizes D K μ}
@@ -98,7 +97,7 @@ private lemma offer (o : Office A P)
     rw [o.h]
     exact hy.h
 
-variable {J : Type} [Fintype J] {N : J → Finset Base} [BoxCopyAPI]
+variable {J : Type} [Fintype J] {N : J → Finset Base}
 
 omit [DigitAPI] [BranchAPI] [WAPI] [Nonempty I] in
 private lemma sum_price (o : Office A P) (σ : F →+* K)

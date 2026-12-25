@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Symmetry
@@ -17,7 +18,7 @@ open Trace
 namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
-def Ticket.sound (p : D.Ticket) : (s : P.W.Slot) × (E.Ω → P.W.Sym s) := ⟨p.slot,p.sig⟩
+def Ticket.sound (p : D.Ticket) : (s : P.W.Slot) × (E.Ω → P.W.Sym s) := ⟨p.slot, p.sig⟩
 
 namespace Stage
 

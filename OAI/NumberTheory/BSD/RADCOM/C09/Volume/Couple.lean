@@ -12,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Pair
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 namespace Coupling
 
 open OAI.NumberTheory.HeckeWeil.AR Finset Filter
@@ -51,11 +50,13 @@ lemma loss_mono {X Y : L} (hx : A.good X) (hy : A.good Y) (h : X ≤ Y) :
     A.loss X ≤ A.loss Y :=
   le_of_tendsto_of_tendsto' (A.tends hx) (A.tends hy) (fun _ => gap_mono_left h _)
 
-/-- Recursive budget: slots, successively placed sufficiently early,
-will exhaust the family. -/
+/--
+Recursive budget: slots, successively placed sufficiently early,
+will exhaust the family.
+-/
 def Budget : ℕ → (ℕ → L) → Prop
   | 0, X => ∀ i, len (X i) = 0
-  | n+1, X => ∀ᶠ v in A.early, Budget n (fun i => X i ⊓ A.slot v)
+  | n + 1, X => ∀ᶠ v in A.early, Budget n (fun i => X i ⊓ A.slot v)
 
 lemma budget_loss (n : ℕ) (X : ℕ → L) (hx : ∀ i, A.good (X i)) (hb : A.Budget n X)
     (i : ℕ) : len (X i) ≤ n * A.loss (X i) := by
@@ -76,19 +77,26 @@ lemma budget_loss (n : ℕ) (X : ℕ → L) (hx : ∀ i, A.good (X i)) (hb : A.B
 
 end Flank
 
-/-- Descending refinements on one side, with incidence implications to
-right slots that are nearly maximizing image for any prescribed test family. -/
+/--
+Descending refinements on one side, with incidence implications to
+right slots that are nearly maximizing image for any prescribed test family.
+-/
 def Refinable (A B : Flank L) (D : L) : Prop :=
-  ∀ d : ℕ, ∀ Y : ℕ → L, (∀ i, B.good (Y i)) → ∀ ε : ℝ, 0 < ε →
-    ∀ᶠ v in A.early, ∃ n, ∃ f : ℕ → L,
-      f 0 = A.host ∧ f n = A.slot v ∧
-      ∀ j < n, f (j+1) ≤ f j ∧
-        ∃ T ≤ B.host, D ⊓ A.cyl (f j) ≤ A.cyl (f (j+1)) ⊔ B.cyl T ∧
-          (∀ i < d, B.loss (Y i) - ε ≤ gap (Y i) T)
+  ∀ d : ℕ, ∀ Y : ℕ → L,
+    (∀ i, B.good (Y i))
+      → ∀ ε : ℝ,
+        0 < ε
+          → ∀ᶠ v in A.early, ∃ n, ∃ f : ℕ → L,
+              f 0 = A.host ∧ f n = A.slot v ∧
+              ∀ j < n, f (j+1) ≤ f j ∧
+                ∃ T ≤ B.host, D ⊓ A.cyl (f j) ≤ A.cyl (f (j+1)) ⊔ B.cyl T ∧
+                  (∀ i < d, B.loss (Y i) - ε ≤ gap (Y i) T)
 
 structure Coupled (A B : Flank L) (D : L) : Prop where
-  rect : ∀ ⦃X Y S T⦄, X ≤ A.host → Y ≤ B.host → S ≤ A.host → T ≤ B.host →
-      gap (A.cyl X ⊓ B.cyl Y) (A.cyl S ⊔ B.cyl T) = gap X S * gap Y T
+  rect
+    : ∀ ⦃X Y S T⦄,
+      X ≤ A.host → Y ≤ B.host → S ≤ A.host → T ≤ B.host
+        → gap (A.cyl X ⊓ B.cyl Y) (A.cyl S ⊔ B.cyl T) = gap X S * gap Y T
   left : Refinable A B D
   right : Refinable B A D
 
@@ -160,12 +168,12 @@ private lemma chain (h : Coupled A B D)
 
 /-- Main recursion assertion. -/
 private def Claim (L : Type*) [ValLat L] (d n m : ℕ) : Prop :=
-  ∀ {A B : Flank L} {D : L}, Coupled A B D →
-    ∀ X Y W : ℕ → L,
-    (∀ i, A.good (X i)) → (∀ i, B.good (Y i)) →
-    (∀ i j, A.cyl (X i) ⊓ B.cyl (Y j) ≤ W (i+j)) →
-    A.Budget n X → B.Budget m Y →
-    ((n:ℝ) + m - 1) * pair d (len ∘ X) (len ∘ Y) ≤ n*m*phi d D W
+  ∀ {A B : Flank L} {D : L},
+    Coupled A B D
+      → ∀ X Y W : ℕ → L,
+        (∀ i, A.good (X i)) → (∀ i, B.good (Y i)) → (∀ i j, A.cyl (X i) ⊓ B.cyl (Y j) ≤ W (i + j))
+          → A.Budget n X → B.Budget m Y
+          → ((n : ℝ) + m - 1) * pair d (len ∘ X) (len ∘ Y) ≤ n * m * phi d D W
 
 private lemma recurse (h : Coupled A B D) (d n m : ℕ) (ih : Claim L d n m)
     (X Y W : ℕ → L)

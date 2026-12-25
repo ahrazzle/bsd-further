@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Live
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
@@ -21,7 +22,6 @@ set_option linter.unusedSectionVars false
 
 variable [UPTheory]
 namespace Engine
-variable [Pack.Theory.{1}] [Coh.ChartTheory]
 variable {C C' J A : Type} [Fintype C] [Fintype C'] [Fintype J] [Fintype A]
 variable {E : Engine}
 open Cfg

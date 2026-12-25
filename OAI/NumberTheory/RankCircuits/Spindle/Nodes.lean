@@ -13,8 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.Spindle
 
 open Surface NumberField WPrism Real
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
 
 local notation "R" => Surface p (period K p)
 local notation "T" => Over K R
@@ -25,7 +25,8 @@ namespace Loom
 variable (P : Loom v J)
 local notation "U" => (Over.ofL K u : T)
 
-def eval (i : Node K J) : T →+* Cp p := Over.lift (P.ζ i.1) ((PrismRaw.changeColor v i.2).comp (algebraMap _ _))
+def eval (i : Node K J) : T →+* Cp p :=
+  Over.lift (P.ζ i.1) ((PrismRaw.changeColor v i.2).comp (algebraMap _ _))
 
 @[simp] lemma eval_ofL (i) (x) : P.eval i (Over.ofL K x) = P.ζ i.1 x :=
   Over.lift_ofL ..
@@ -53,7 +54,6 @@ lemma beta_dvd (i) (x) : P.β i ∣ x ↔ P.eval i x = 0 := by
     (fun σ => P.β (i.1,σ)) (P.prod_beta _)
     (fun σ => (P.at_eval (i.1,σ) _).trans (P.eval_zero _)) i.2 x
 
-
 lemma beta_factor (i) : P.β i ∣ Over.ofL K (P.Xi i.1) := by
   rw [← P.prod_beta]
   exact Finset.dvd_prod_of_mem (fun σ => P.β (i.1,σ)) (Finset.mem_univ i.2)
@@ -77,6 +77,12 @@ lemma eval_range (i) (x) : P.eval i x ∈ (P.ζ i.1).range := by
     rw [← Over.ofL_mul_ofR,map_mul,eval_ofL,eval_ofR]
     exact mul_mem ⟨_,rfl⟩ (P.ζ_lifts _ _ (finEmb_norm_le_one (padTwist v i.2) b))
 
+/-- Division by a branch factor leaves a remainder in the coefficient ring. -/
+lemma div_beta (i) (x : T) : ∃ (a : R) (y : T), x = Over.ofL K a + P.β i * y := by
+  obtain ⟨a, e⟩ := P.eval_range i x
+  obtain ⟨y, hy⟩ : P.β i ∣ x - Over.ofL K a :=
+    (P.beta_dvd ..).mpr (by simp [e])
+  exact ⟨a, y, sub_eq_iff_eq_add'.mp hy⟩
 
 lemma eval_bound (i) (x) : ‖P.eval i x‖ ≤ 1 := by
   obtain ⟨a,e⟩ := P.eval_range i x
@@ -89,7 +95,6 @@ lemma beta_unit (i) (x) (h : ‖P.eval i x‖ = 1) : ∃ y, P.β i ∣ x*y - 1 :
   exact ⟨Over.ofL K b,(P.beta_dvd ..).mpr (by
     rw [map_sub,map_one,map_mul,eval_ofL,← e,← map_mul,eq,map_one,sub_self])⟩
 
-
 lemma pair (i) (x y) :
     x ∈ Ideal.span {P.β i,y} ↔ ‖P.eval i x‖ ≤ ‖P.eval i y‖ := by
   rw [Ideal.mem_span_pair]
@@ -100,12 +105,9 @@ lemma pair (i) (x y) :
   intro h
   obtain ⟨a,ea⟩ := P.eval_range i x
   obtain ⟨b,eb⟩ := P.eval_range i y
-  obtain ⟨c,ec⟩ := (P.strand _).quotient a b (by rwa [ea,eb])
-  obtain ⟨d,e⟩ : P.β i ∣ x - Over.ofL K c * y := by
-    rw [P.beta_dvd,map_sub,map_mul,eval_ofL,ec,ea,eb,sub_eq_zero]
-    by_cases hy : P.eval i y = 0
-    · simp [hy] at h; simp [hy,h]
-    · rw [div_mul_cancel₀ _ hy]
+  obtain ⟨c, ec⟩ := (P.strand _).mul_of_norm_le a b (by rwa [ea, eb])
+  obtain ⟨d, e⟩ : P.β i ∣ x - Over.ofL K c * y := by
+    rw [P.beta_dvd, map_sub, map_mul, eval_ofL, ← ea, ← eb, ec, sub_self]
   exact ⟨d,Over.ofL K c, by rw [mul_comm d,← e,sub_add_cancel]⟩
 
 open IsLocalRing
@@ -150,14 +152,14 @@ lemma eval_ne {i k} (hne : i ≠ k) : P.eval i (P.β k) ≠ 0 := by
   rw [← eval_ofL P i,ez,map_mul,h,zero_mul,norm_zero] at hp
   exact (pow_pos (P.ρ_pos _) _).ne hp
 
-
 private lemma has_overlap {i k} (hne : i ≠ k) :
     ∃ (n : ℕ) (a : R), IsUnit a ∧ P.β i ∣ P.β k - U ^ n * Over.ofL K a := by
   obtain ⟨b,e⟩ := P.eval_range i (P.β k)
   obtain ⟨n,a,ha,h⟩ := (P.strand _).normalized b (e ▸ P.eval_ne hne)
   exact ⟨n,a,ha,(P.beta_dvd ..).mpr (by simp [← e,h])⟩
 
-@[no_expose] def overlap (i k : Node K J) : ℕ := by
+@[no_expose]
+def overlap (i k : Node K J) : ℕ := by
   classical
   exact if h : i = k then 0 else (P.has_overlap h).choose
 
@@ -177,7 +179,6 @@ lemma overlap_norm {i k} (hne : i ≠ k) :
 
 lemma anti_ρ (j) : StrictAnti (fun n : ℕ => P.ρ j ^ n) :=
   pow_right_strictAnti₀ (P.ρ_pos _) (P.ρ_lt _)
-
 
 lemma overlap_pair {i k} (hne : i ≠ k) (n : ℕ) :
     U ^ n ∈ Ideal.span {P.β i,P.β k} ↔ P.overlap i k ≤ n := by
@@ -204,23 +205,21 @@ lemma clash {i k} (h : 0 < P.overlap i k) : ‖P.eval i (P.β k)‖ < 1 := by
   rw [P.overlap_norm hne]
   exact pow_lt_one₀ (P.ρ_pos _).le (P.ρ_lt _) h.ne'
 
-
 lemma clash_eval {i k} (h : 0 < P.overlap i k) (m : ℕ)
     (hm : k.1.val = i.1.val + m) (x : T) :
     ‖P.eval k x - P.eval i x ^ (p.val ^ m)‖ < 1 := by
-  obtain ⟨a,e⟩ := P.eval_range i x
-  obtain ⟨y,g⟩ : P.β i ∣ x - Over.ofL K a :=
-    (P.beta_dvd ..).mpr (by simp [e])
-  rw [← sub_add_sub_cancel _ (P.ζ k.1 a)]
+  obtain ⟨a, y, rfl⟩ := P.div_beta i x
+  rw [map_add, map_add, map_mul, map_mul, eval_ofL, eval_ofL, eval_zero, zero_mul,
+    add_zero, add_sub_right_comm]
   refine (IsUltrametricDist.norm_add_le_max ..).trans_lt (max_lt ?_ ?_)
-  · rw [← P.eval_ofL k,← map_sub,g,map_mul,norm_mul]
+  · obtain ⟨t, ht⟩ := residue_pow (P.map a) m
+    rw [norm_sub_rev]
+    simp only [ζ, RingHom.comp_apply, hm]
+    rw [← W.ghost_phi, ← map_pow, ← map_sub, ht, map_mul, map_natCast, norm_mul]
+    exact (mul_le_of_le_one_right (norm_nonneg _) (W.norm_ghost_le ..)).trans_lt (cp_p_lt p)
+  · rw [norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg _) (P.eval_bound ..)).trans_lt
       (P.clash (by rwa [P.overlap_symm]))
-  · obtain ⟨t,ht⟩ := residue_pow (P.map a) m
-    rw [norm_sub_rev,← e]
-    simp only [ζ,RingHom.comp_apply,hm]
-    rw [← W.ghost_phi,← map_pow,← map_sub,ht,map_mul,map_natCast,norm_mul]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (W.norm_ghost_le ..)).trans_lt (cp_p_lt p)
 
 lemma overlap_residue {i k} (h : 0 < P.overlap i k) (m : ℕ)
     (hm : k.1.val = i.1.val + m)
@@ -228,7 +227,6 @@ lemma overlap_residue {i k} (h : 0 < P.overlap i k) (m : ℕ)
     ‖v (k.2 x) - v (i.2 x) ^ (p.val ^ m)‖ < 1 :=
   padCongr_ext (v := padTwist v i.2) (w := padTwist v k.2) (pow_ne_zero _ p.prop.ne_zero)
     (fun a => by simpa using P.clash_eval h m hm (Over.ofR R a)) x hx
-
 
 lemma overlap_same_norm {i k} (h : 0 < P.overlap i k) (x : K) :
     ‖v (k.2 x)‖ = ‖v (i.2 x)‖ := by

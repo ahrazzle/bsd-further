@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.DescPi
 
@@ -5,12 +6,10 @@ public import OAI.NumberTheory.RankCircuits.HX.DescPi
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}}
 
@@ -89,8 +88,6 @@ def codiag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) : Spell (Hom.codiag I X) :=
 
 @[legal] theorem legal_id : Legal (@id G kx C) := by unfold id; legal
 
-@[legal] theorem legal_zero : Legal (@zero G kx C) := by unfold zero; legal
-
 @[legal] theorem legal_fst : Legal (@fst G kx C) := by unfold fst; legal
 
 @[legal] theorem legal_snd : Legal (@snd G kx C) := by unfold snd; legal
@@ -107,10 +104,6 @@ def codiag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) : Spell (Hom.codiag I X) :=
 
 @[legal] theorem legal_pi : Legal (@pi G kx C) := by unfold pi; legal
 
-@[legal] theorem legal_block : Legal (@block G kx C) := by unfold block; legal
-
 @[legal] theorem legal_eval : Legal (@eval G kx C) := by unfold eval; legal
-
-@[legal] theorem legal_single : Legal (@single G kx C) := by unfold single; legal
 
 @[legal] theorem legal_codiag : Legal (@codiag G kx C) := by unfold codiag; legal

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Strike
@@ -22,10 +23,11 @@ open scoped ENNReal Topology
 
 open Strike
 
-/-- Increment formula for the price `C`, via spread payoffs (thus not needing
-prior integrability of the coordinate). -/
-def Tracks (μ : Measure ℝ) (C : ℝ → ℝ) : Prop :=
-  ∀ s t : ℝ, s < t → C s - C t = ∫ x, spread s t x ∂μ
+/--
+Increment formula for the price `C`, via spread payoffs (thus not needing
+prior integrability of the coordinate).
+-/
+def Tracks (μ : Measure ℝ) (C : ℝ → ℝ) : Prop := ∀ s t : ℝ, s < t → C s - C t = ∫ x, spread s t x ∂μ
 
 namespace Tracks
 
@@ -117,8 +119,10 @@ lemma of_bounds (h : ∀ s t, s < t → (C s - C t) / (t - s) ∈
 
 end Tracks
 
-/-- Sufficient conditions for the existence of a law of mass `R`, first moment `m`,
-with `strike` equal to `C`, and for its reflection equal to `D`. -/
+/--
+Sufficient conditions for the existence of a law of mass `R`, first moment `m`,
+with `strike` equal to `C`, and for its reflection equal to `D`.
+-/
 structure PricePair (C D : ℝ → ℝ) (R m : ℝ) : Prop where
   rate : 0 ≤ R
   call_nonneg : 0 ≤ C
@@ -134,14 +138,12 @@ structure PricePair (C D : ℝ → ℝ) (R m : ℝ) : Prop where
 namespace PricePair
 
 /-- Minimizer at tilt `r`, for use on the open interval from 0 to `R`. -/
-def quant (C : ℝ → ℝ) (r : ℝ) : ℝ :=
-  Classical.epsilon fun x => ∀ y, C x + r * x ≤ C y + r * y
+def quant (C : ℝ → ℝ) (r : ℝ) : ℝ := Classical.epsilon fun x => ∀ y, C x + r * x ≤ C y + r * y
 
 def secant (C : ℝ → ℝ) (s t : ℝ) := (C s - C t) / (t - s)
 
 /-- Distribution of minimizers. -/
-def law (C : ℝ → ℝ) (R : ℝ) : Measure ℝ :=
-  (volume.restrict (Ioo 0 R)).map (quant C)
+def law (C : ℝ → ℝ) (R : ℝ) : Measure ℝ := (volume.restrict (Ioo 0 R)).map (quant C)
 
 variable {C D : ℝ → ℝ} {R m r s t : ℝ}
 

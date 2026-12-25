@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Talus
@@ -6,14 +7,11 @@ public import OAI.NumberTheory.RankCircuits.VF.Talus
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} {s t : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 open Square.Curve
 
@@ -22,12 +20,10 @@ section
 theorem Post.fG {k : SQ.Setup z.main} (p : Post z k) : k.f ≤ z.main.G :=
   p.f_gS.trans (gS_G z)
 
-omit [PlaceAPI] in
 theorem edge_res {G g : Scale} (h : g ≤ G) {x} (m : g.Mod x) :
     g.Mod (G.res x).val :=
   by trop -triggers only [Scale.res_approx (m.mono h),h,m]
 
-omit [PlaceAPI] in
 theorem edge_pos {G g : Scale} (h : g ≤ G) : 0 < G.res g.v := by rtrop only [h]
 
 theorem mu_edge {k : SQ.Setup z.main} (p : Post z k) (hs : s.Good k.f) :
@@ -61,8 +57,6 @@ private lemma sprout (p : Post z k) (c0 : 0 ≤ c) (cm : k.f.Mod c.val)
   exact ⟨w,r,U,⟨d,p,c0,cm,(by rtrop -triggers only [vm,e,ef]),r0,
     (by unfold r; rw [inv_inv]; trop -triggers only [ej]),h⟩,e⟩
 
-variable [SQ.Soundness] [SQ.Tight]
-
 theorem stable_peak (p : Post z k) (hs : s.Good k.f)
     (c0 : 0 ≤ c) (cm : k.f.Mod c.val) {v : z.main.G.R} (vm : k.f.Mod v.val) :
     ∃ U, z.main.Stable s k.f U ∧
@@ -84,7 +78,6 @@ theorem stable_peak (p : Post z k) (hs : s.Good k.f)
     (z.main.sec s.mu).pressure_le (o.K s.mu) c v U,
     (z.main.sec s.mu).pressure_le (o.K s.mu) c w V]
 
-omit [SQ.Soundness] [SQ.Tight] in
 theorem sec_affordable (p : Post z k) (hs : s.Good k.f)
     (cm : k.f.Mod c.val) {v : z.main.G.R} (vm : k.f.Mod v.val) {U}
     (opt : (0 : z.main.G.R) ≤ₐ[z.main.G.res k.f.v]
@@ -98,7 +91,6 @@ theorem sec_affordable (p : Post z k) (hs : s.Good k.f)
   rtrop -triggers only [edge_v p.fG,mu_edge p hs,opt,m,l,U.dim_nonneg,edge_res p.fG p.amp,
     cm,vm,z.main.sec_upper U]
 
-omit [SQ.Soundness] [SQ.Tight] in
 theorem critical_moment (hs : s.Good gS) (U) :
     (o.K s.mu).moment U =ₐ[z.main.G.res gS.v] (o.Y s).moment U := by
   unfold Obj.Flag.moment

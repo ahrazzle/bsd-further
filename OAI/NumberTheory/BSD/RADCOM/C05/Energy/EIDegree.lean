@@ -15,15 +15,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
 
 open Energy
 
-variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
-  {d : Deg L (Form v)} {e : Euler v}
-  {ι : Type*} [Fintype ι]
-  {f : ι → F L} {a b c z : Side v ι} {k : ℝ}
-  {X Y : Form v} {x y : F L}
+variable
+  {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
+  {d : Deg L (Form v)} {e : Euler v} {ι : Type*} [Fintype ι]
+  {f : ι → F L} {a b c z : Side v ι} {k : ℝ} {X Y : Form v} {x y : F L}
 
 namespace EIGood
 variable (h : d.EIGood e)

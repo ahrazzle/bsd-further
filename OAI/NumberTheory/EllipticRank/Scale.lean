@@ -68,16 +68,6 @@ theorem ln_Slack_bound (i : ℕ) :
 
 attribute [trop_trigger hlog] ln_Slack_bound
 
-@[trop_trigger hnatCast]
-theorem Slackbits_growth (i : ℕ) :
-    hlog (Slack i) ≤ (Slackbits i : ℝˢ) ∧
-    (Slackbits i : ℝˢ) ≤ 2*hlog (Slack i) := by
-  rw [hlog_Slack]
-  constructor
-  · exact mul_le_of_le_one_right (by trop) hlog_two.2
-  · rw [mul_left_comm]
-    exact le_mul_of_one_le_right (by trop) (by trop [hlog_two])
-
 theorem exp_ln_Slack (i : ℕ) : hexp (hlog (Slack i)) = Slack i := by
   rw [hlog_Slack,Slack_exp]
 

@@ -1,110 +1,80 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RAvg
 public import OAI.NumberTheory.RankCircuits.NSA.Analytic
 public import OAI.NumberTheory.RankCircuits.Cash
+import Mathlib.Probability.Moments.SubGaussian
+import Mathlib.Probability.ProbabilityMassFunction.Integrals
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
 namespace FProb
-open Finset Real
+open Finset Real MeasureTheory ProbabilityTheory
 
 variable {I J : Type*}
 
-private theorem exists_good (P : FProb J) {f : J → ℝ} {a : ℝ}
-    (hf : P.eval f ≤ a) : ∃ j ∈ P.supp, f j ≤ a := by
-  by_contra! h
-  obtain ⟨j,hj⟩ := P.supp_nonempty
-  exact (P.mono_on_strict (f:=fun _ => a) (fun j m => (h j m).le)
-    ⟨j,hj,h j hj⟩).not_ge (by simpa)
-
-private theorem greedy [Fintype I] (P : FProb J) (g : I → J → ℝ)
-    (mgf : ∀ i, P.eval (fun j => exp (g i j)) ≤ 1) (n : ℕ) :
-    ∃ x : Fin n → J, (∀ k, x k ∈ P.supp) ∧
-      ∑ i, exp (∑ k, g i (x k)) ≤ Nat.card I := by
-  induction n with
-  | zero =>
-    exact ⟨Fin.elim0, fun k => k.elim0, by simp [Nat.card_eq_fintype_card]⟩
-  | succ n ih =>
-    obtain ⟨x,m,h⟩ := ih
-    let e i := exp (∑ k, g i (x k))
-    have next : P.eval (fun j => ∑ i, e i * exp (g i j)) ≤ Nat.card I := by
-      rw [FMeasure.eval_sum]
-      refine le_trans (sum_le_sum fun i _ => ?_) h
-      rw [FMeasure.eval_mul]
-      exact mul_le_of_le_one_right (exp_pos _).le (mgf i)
-    obtain ⟨j,mj,t⟩ := P.exists_good next
-    exact ⟨Fin.snoc x j, fun k => by cases k using Fin.lastCases <;> simp [m,mj],
-      by simpa [e,Fin.sum_univ_castSucc,exp_add] using t⟩
-
-private theorem shift (P : FProb J) (f : J → ℝ) (z : P.eval f = 0)
-    {b : ℝ} (hb : 10 ≤ b) (u : ∀ j ∈ P.supp, |f j| ≤ 2*b) :
-    P.eval (fun j => exp ((b^5)⁻¹ * (f j - 1/(2*b)))) ≤ 1 := by
-  have bp : 0 < b := by linarith
-  have next j (m : j ∈ P.supp) :
-      exp ((b^5)⁻¹ * (f j - 1/(2*b))) ≤ 1 + (b^5)⁻¹ * f j := by
-    have sm : |(b^5)⁻¹ * (f j - 1/(2*b))| ≤ 3/b^4 := by
-      rw [abs_le]
-      constructor <;> field_simp <;> cash [u j m]
-    have a := (abs_le.mp (abs_exp_sub_one_sub_id_le (sm.trans (by
-      field_simp
-      exact (by linarith : 3 ≤ b).trans (le_self_pow₀ (by linarith) (by decide)))))).2
-    have c := a.trans (sq_le_sq.mpr (sm.trans (le_abs_self _)))
-    have e := c.trans (show (3/b^4)^2 ≤ (b^5)⁻¹ * (1/(2*b)) by field_simp; cash)
-    linarith only [e]
-  exact (P.mono_on next).trans (by rw [FMeasure.eval_add,eval_const,FMeasure.eval_mul,z]; simp)
-
-/-- Empirical approximation via the exponential potential. -/
+/-- Empirical approximation: Hoeffding's inequality for each signed function, and a union bound. -/
 theorem empirical [Finite I] (P : FProb J) (f : I → J → ℝ)
     {b : ℝ} (hb : 10 ≤ b) (u : ∀ i j, j ∈ P.supp → |f i j| ≤ b)
     (hc : log (Nat.card I) ≤ b) {n : ℕ} (hn : b^8 ≤ n) :
     ∃ x : Fin n → J, (∀ k, x k ∈ P.supp) ∧
       ∀ i, |(∑ k, f i (x k)) / n - P.eval (f i)| ≤ 1/b := by
   let := Fintype.ofFinite I
+  let : MeasurableSpace P.supp := ⊤
   have bp : 0 < b := by linarith
   have np : 0 < (n:ℝ) := (pow_pos bp _).trans_le hn
-  let f' (p : I × Bool) (j : J) := if p.2 then f p.1 j else -f p.1 j
-  have ub p j (m : j ∈ P.supp) : |f' p j| ≤ b := by
-    unfold f'; split <;> simpa using u p.1 j m
-  let g p j := (b^5)⁻¹ * (f' p j - P.eval (f' p) - 1/(2*b))
-  have sh p : P.eval (fun j => exp (g p j)) ≤ 1 := by
-    apply shift P (fun j => f' p j - P.eval (f' p)) _ hb
-    · have l : -b ≤ P.eval (f' p) := by
-        rw [← P.eval_const (-b)]
-        exact P.mono_on (fun j m => (abs_le.mp (ub p j m)).1)
-      have r : P.eval (f' p) ≤ b :=
-        (P.mono_on (fun j m => (abs_le.mp (ub p j m)).2)).trans (P.eval_const _).le
-      intro j m; cash [ub p j m]
-    · simp [FMeasure.eval_sub]
-  obtain ⟨x,m,t⟩ := P.greedy g sh n
-  refine ⟨x,m,fun i => ?_⟩
-  have step p : (∑ k, f' p (x k)) / n - P.eval (f' p) ≤ 1/b := by
-    let : Nonempty I := ⟨i⟩
-    have cp : 0 < (Nat.card I : ℝ) := Nat.cast_pos.mpr Nat.card_pos
-    have h : ∑ k, g p (x k) ≤ 2*b := by
-      have w := (single_le_sum (f := fun p => exp (∑ k, g p (x k))) (fun _ _ => (exp_pos _).le)
-        (mem_univ p)).trans t
-      rw [Nat.card_prod,show Nat.card Bool = 2 by simp,Nat.cast_mul,Nat.cast_ofNat,
-        ← le_log_iff_exp_le (by positivity),log_mul cp.ne' (by norm_num)] at w
-      linarith [log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
-    unfold g at h
-    rw [← Finset.mul_sum, sum_sub_distrib, sum_sub_distrib, sum_const, sum_const, card_univ,
-      Fintype.card_fin,nsmul_eq_mul,nsmul_eq_mul] at h
-    field_simp at h ⊢
-    have : 4*b^7 ≤ n := le_trans (by
-      rw [pow_succ' b 7]
-      gcongr; linarith) hn
-    linarith only [h,this]
-  refine abs_le.mpr ⟨?_,step (i,true)⟩
-  have l := step (i,false)
-  simp [f',FMeasure.eval_neg,neg_div] at l
-  rw [one_div]
-  linarith
+  have total : ∑ j : P.supp, P.weight j = 1 := by
+    rw [sum_coe_sort P.supp P.weight]
+    simpa using (P.eval_eq fun _ => 1).symm
+  let μ := (PMF.ofFintype (fun j : P.supp => ENNReal.ofReal (P.weight j)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (f := fun j : P.supp => P.weight j)
+      fun j _ => P.weight_nonneg j, total, ENNReal.ofReal_one])).toMeasure
+  have mean (g : J → ℝ) : ∫ j, g j ∂μ = P.eval g := by
+    rw [PMF.integral_eq_sum, P.eval_eq, ← sum_coe_sort P.supp fun j => P.weight j * g j]
+    simp [ENNReal.toReal_ofReal (P.weight_nonneg _)]
+  let F (p : I × Bool) (j : J) := if p.2 then f p.1 j else -f p.1 j
+  let bad p := {x : Fin n → P.supp | n / b ≤ ∑ k, (F p (x k) - P.eval (F p))}
+  have tail p : (Measure.pi fun _ : Fin n => μ).real (bad p) ≤ exp (-(b + 1)) := by
+    have sub := hasSubgaussianMGF_of_mem_Icc (μ := μ) (X := fun j => F p j) (a := -b) (b := b)
+      measurable_from_top.aemeasurable (.of_forall fun j => abs_le.mp (by
+        unfold F; split <;> simpa using u p.1 j j.2))
+    rw [mean] at sub
+    refine (HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun
+      (iIndepFun_pi fun _ => sub.aemeasurable) (fun k _ =>
+        .of_map (measurable_pi_apply k).aemeasurable (by
+          rwa [(measurePreserving_eval (fun _ => μ) k).map_eq]))
+      (by positivity)).trans ?_
+    have : b + 1 ≤ b ^ 4 / 2 := by nlinarith [pow_le_pow_left₀ (by norm_num) hb 3]
+    rw [exp_le_exp, neg_div, neg_le_neg_iff]
+    simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, NNReal.coe_pow, NNReal.coe_div,
+      NNReal.coe_mul, NNReal.coe_natCast, coe_nnnorm, NNReal.coe_ofNat, sub_neg_eq_add,
+      norm_of_nonneg (add_pos bp bp).le]
+    refine this.trans ?_
+    field_simp
+    linarith
+  obtain ⟨x, hx⟩ : ∃ x, ∀ p, x ∉ bad p := by
+    by_contra! h
+    have le := (measureReal_iUnion_fintype_le (μ := .pi fun _ : Fin n => μ) bad).trans
+      (sum_le_sum fun p _ => tail p)
+    rw [Set.iUnion_eq_univ_iff.mpr h, probReal_univ, sum_const, card_univ, nsmul_eq_mul,
+      ← Nat.card_eq_fintype_card, Nat.card_prod, show Nat.card Bool = 2 by simp, Nat.cast_mul,
+      Nat.cast_ofNat] at le
+    have ci := (le_exp_log (Nat.card I : ℝ)).trans (exp_le_exp.mpr hc)
+    have := mul_le_mul_of_nonneg_right ci (exp_pos (-(b + 1))).le
+    rw [← exp_add, show b + -(b + 1) = -1 by ring] at this
+    linarith [exp_neg_one_lt_d9]
+  refine ⟨fun k => x k, fun k => (x k).2, fun i => abs_le.mpr ?_⟩
+  have h₁ := hx (i, true)
+  have h₂ := hx (i, false)
+  simp [bad, F, FMeasure.eval_neg] at h₁ h₂
+  field_simp at h₁ h₂ ⊢
+  constructor <;> linarith
 
 end FProb
 

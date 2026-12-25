@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.HX.ActZ
 public import OAI.NumberTheory.EllipticRank.HX.Spell
@@ -6,12 +7,10 @@ public import OAI.NumberTheory.EllipticRank.HX.Spell
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}}
 
@@ -51,8 +50,6 @@ def copies (X : C.Obj) (n : ℕˢ) [G.Small (HFin n)] : Spell (Hom.copies X n) :
 def scalar (X : C.Obj) (a : G.Integer) : Spell (Hom.scalar X a) :=
   (copies X a.pos).sub (copies X (Scale.Integer.pos (-a)))
 
-@[legal] theorem legal_matrix : Legal (@matrix G kx C) := by unfold matrix; legal
-
 @[legal] theorem legal_copies : Legal (@copies G kx C) := by unfold copies; legal
 
 @[legal] theorem legal_scalar : Legal (@scalar G kx C) := by unfold scalar; legal
@@ -61,6 +58,3 @@ def scalar (X : C.Obj) (a : G.Integer) : Spell (Hom.scalar X a) :=
 def actZ {D : Scale} (h : D ≤ G) (X : C.Obj) [D.Small I] [D.Small J]
     (F : D.MatZ I J) : Spell (Hom.actZ h X F) :=
   matrix (fun i j => scalar X ((F i j).widen h))
-
-@[legal] theorem legal_actZ {D : Scale} :
-    Legal (fun I J i j => @actZ G kx C I J i j D) := by unfold actZ; legal

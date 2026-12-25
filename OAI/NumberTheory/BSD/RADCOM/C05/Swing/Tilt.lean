@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Sandwich
@@ -64,8 +65,7 @@ section
 variable (p : Pulse v b) (D : Form v) (X : ℝ → H.L)
 
 /-- Error: z vs target probe degree. -/
-def err (k : Params v b) (t : ℝ) :=
-  p.z k t - (quad k).dot (H.degree (X t))
+def err (k : Params v b) (t : ℝ) := p.z k t - (quad k).dot (H.degree (X t))
 
 /-- Transient bonus including finite step correction. -/
 def extra (k : Params v b) (w : v b → ℝ) (t : ℝ) :=
@@ -85,8 +85,7 @@ namespace Laws
 
 variable {p : Pulse v b} {k : Params v b}
 
-def level (p : Pulse v b) (k : Params v b) (l t : ℝ) :=
-  p.q k t + ∫ r in l..t, p.a k r
+def level (p : Pulse v b) (k : Params v b) (l t : ℝ) := p.q k t + ∫ r in l..t, p.a k r
 
 lemma step (hp : p.Laws Q D l h ε) (X : ℝ → H.L)
     (hk : Valid D k) (w : v b → ℝ) (hw : Valid D (tilt D p.s k w))
@@ -146,13 +145,11 @@ lemma tendsto_extra (X : ℝ → H.L) (k : Params v b) (w : v b → ℝ)
   simpa only [zero_mul, sub_zero] using! ((hb.tendsto _).comp hz).sub (hs.mul_const a)
 
 /-- Suitable thresholds, their optimizer cuts, and target integral. -/
-structure Output (Q : H.Prize) (D : Form v) (Z : Grid I l h) (X : ℝ → H.L) (M : Form v) :
-    Prop where
+structure Output (Q : H.Prize) (D : Form v) (Z : Grid I l h) (X : ℝ → H.L) (M : Form v) : Prop where
   ae : ∀ᵐ t ∂volume, Stable Q D t (X t)
   lo (i) : Stable Q D (Z.lo i) (X (Z.lo i))
   hi (i) : Stable Q D (Z.hi i) (X (Z.hi i))
-  integral (A : Form v) :
-    (∫ t in l..h, A.dot (H.degree (X t))) = A.dot M - l * A.dot (P.d ⊤)
+  integral (A : Form v) : (∫ t in l..h, A.dot (H.degree (X t))) = A.dot M - l * A.dot (P.d ⊤)
 
 variable {Z : Grid I l h} {X : ℝ → H.L} {M : Form v}
 
@@ -161,15 +158,15 @@ def gain (D : Form v) (Z : Grid I l h) (X : ℝ → H.L) (w : I → v b → ℝ)
     (H.degree (X (Z.lo i)) - H.degree (X (Z.hi i)))
     (len (X (Z.lo i)) - len (X (Z.hi i)))
 
-def defect (Q : H.Prize) (D : Form v) (Z : Grid I l h) (X : ℝ → H.L) (M : Form v)
-    (w : I → v b → ℝ) (y : v b → ℝ) :=
-  O.euler D (Form.sq v b y) + (Form.sq v b y).dot Q.degree -
-    (Form.sq v b y).dot M + gain D Z X w y
+def defect
+    (Q : H.Prize) (D : Form v) (Z : Grid I l h) (X : ℝ → H.L) (M : Form v) (w : I → v b → ℝ)
+    (y : v b → ℝ) :=
+  O.euler D (Form.sq v b y) + (Form.sq v b y).dot Q.degree - (Form.sq v b y).dot M + gain D Z X w y
 
 def testFun (Z : Grid I l h) (X : ℝ → H.L) (w : I → v b → ℝ) (n : ℝ × Params v b) :=
-  (base Q D l n.2 - n.1 - (∫ r in l..h, (S.p n.1).a n.2 r)) +
-    (∑ i, ((S.p n.1).extra D X n.2 (w i) (Z.lo i) -
-      (S.p n.1).extra D X n.2 (w i) (Z.hi i) - n.1))
+  (base Q D l n.2 - n.1 - (∫ r in l..h, (S.p n.1).a n.2 r))
+    + (∑ i, ((S.p n.1).extra D X n.2 (w i) (Z.lo i) -
+        (S.p n.1).extra D X n.2 (w i) (Z.hi i) - n.1))
 
 lemma tendsto_test (hx : Output Q D Z X M) (w : I → v b → ℝ)
     (k : Params v b) (hk : ∀ᶠ y in 𝓝 k, Valid D y) :
@@ -192,8 +189,7 @@ lemma tendsto_test (hx : Output Q D Z X M) (w : I → v b → ℝ)
       ((S.tendsto_extra X k (w i) (Z.lo_mem i) (hx.lo i)).sub
         (S.tendsto_extra X k (w i) (Z.hi_mem i) (hx.hi i))).sub ht
 
-def dir (w : v b → ℝ) (ε : ℝ) : Params v b :=
-  (-((D b).mat.mulVec w), (S.p ε).s * D.ev b w w)
+def dir (w : v b → ℝ) (ε : ℝ) : Params v b := (-((D b).mat.mulVec w), (S.p ε).s * D.ev b w w)
 
 lemma tendsto_dir (w : v b → ℝ) :
     Tendsto (S.dir w) (𝓝[>] 0) (𝓝 (-((D b).mat.mulVec w), 0)) := by
@@ -243,10 +239,10 @@ lemma defect_scale (w : I → v b → ℝ) (y : v b → ℝ) (c : ℝ) :
     ← Finset.mul_sum]
   ring
 
-theorem chain (hx : Output Q D Z X M) (w : I → v b → ℝ) (y : v b → ℝ) :
-    (Form.sq v b y).dot Q.degree + O.euler D (Form.sq v b y) + gain D Z X w y ≤
-      (Form.sq v b y).dot M := by
-  have ht : Tendsto (fun c : ℝ => (c • y, (1:ℝ)/3)) (𝓝[>] 0) (𝓝 (0, 1/3)) := by
+theorem chain (hx : Output Q D Z X M) (w : I → v b → ℝ) (y : v b → ℝ)
+    : (Form.sq v b y).dot Q.degree + O.euler D (Form.sq v b y) + gain D Z X w y
+      ≤ (Form.sq v b y).dot M := by
+  have ht : Tendsto (fun c : ℝ => (c • y, (1 : ℝ) / 3)) (𝓝[>] 0) (𝓝 (0, 1 / 3)) := by
     apply Tendsto.prodMk_nhds _ tendsto_const_nhds
     have h : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_id'.mpr nhdsWithin_le_nhds
     simpa using h.smul_const y
@@ -255,7 +251,7 @@ theorem chain (hx : Output Q D Z X M) (w : I → v b → ℝ) (y : v b → ℝ) 
   have hd : defect Q D Z X M w y ≤ 0 := by
     apply le_of_mul_le_mul_left _ (sq_pos_of_pos hc)
     rw [mul_zero, ← defect_scale]
-    exact S.defect_nonpos hx _ (c • y, 1/3) h
+    exact S.defect_nonpos hx _ (c • y, 1 / 3) h
   unfold defect at hd
   linear_combination hd
 

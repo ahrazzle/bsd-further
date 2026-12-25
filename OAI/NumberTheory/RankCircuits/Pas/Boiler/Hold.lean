@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Base
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.PacketLane
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} {s : Slot} {p : HPrime} {e : ℕˢ}
 
@@ -39,8 +39,6 @@ lemma vaulted : z.main.Vaulted pin s p e := by
   have hm : pin.Mod (z.main.fare p e) := by trop only [h.packet,h.2.2.1]
   exact ⟨⟨by trop only, by trop only [h.good], h.packet.has _, by trop only [h.packet], hm, by rw [z.main_n]; trop⟩,
     by trop only [h.good], by trop only [h.2.2.2]⟩
-
-variable [PlaceAPI]
 
 abbrev deck := h.landing.vaultDeck e
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Zero
 public import Mathlib.SetTheory.Cardinal.Finite
@@ -16,7 +17,6 @@ vanishing condition on all their intersections.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -24,10 +24,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 lemma bijective_of_duplicated {α β γ δ : Sort*} {f : α → β} {g : β → γ} {h : γ → δ}
     (h₁ : Bijective (g ∘ f)) (h₂ : Bijective (h ∘ g)) : Bijective f :=
@@ -45,8 +44,7 @@ lemma Space.Sub.pull_ι_of_le {U V : X.Sub} (h : U ≤ V) : V.pull U.ι = ⊤ :=
   eq_top_iff.mpr fun _ x _ => h x.1 x.2
 
 /-- If `U ≤ V`, the restriction of `U` to `V` maps isomorphically onto `U`. -/
-def Space.Sub.pullIsoOfLe {U V : X.Sub} (h : U ≤ V) :
-    (U.pull V.ι).space ≅ U.space where
+def Space.Sub.pullIsoOfLe {U V : X.Sub} (h : U ≤ V) : (U.pull V.ι).space ≅ U.space where
   hom := U.pullHom V.ι
   inv := (U.pull V.ι).lift (U.incl V h) (fun x => x.2)
   hom_inv_id := rfl
@@ -57,8 +55,7 @@ namespace Cech
 variable (V : Bundle X m)
 
 /-- The positive Čech cohomology of the given family vanishes. -/
-def ExactCover (V : Bundle X m) (T : ι → X.Sub) : Prop :=
-  ∀ n, n ≠ 0 → Subsingleton (HC V T n)
+def ExactCover (V : Bundle X m) (T : ι → X.Sub) : Prop := ∀ n, n ≠ 0 → Subsingleton (HC V T n)
 
 /-- Exactness on restriction. -/
 def ExactOn (V : Bundle X m) (T : ι → X.Sub) (U : X.Sub) : Prop :=
@@ -214,67 +211,65 @@ lemma exactCover_of_ref (r : Refines S T g) (h : ∀ n, Bijective (cRef V r n))
   have := k n hn
   (h n).1.subsingleton
 
-theorem ref_bijective_deletion (h : BasicCover T) (hg : Injective g)
-    (k : BasicCover (T ∘ g))
-    (he : ∀ {n} (w : Word ι (n+1)), (∀ j, w j ∉ Set.range g) →
-      ExactOn V (T ∘ g) (meet T w)) :
-    ∀ n, Bijective (cRef V (.sub T g) n) := by
+theorem ref_bijective_deletion
+    (h : BasicCover T) (hg : Injective g) (k : BasicCover (T ∘ g))
+    (he : ∀ {n} (w : Word ι (n + 1)), (∀ j, w j ∉ Set.range g) → ExactOn V (T ∘ g) (meet T w))
+    : ∀ n, Bijective (cRef V (.sub T g) n) := by
   induction hc : Nat.card ι using Nat.strong_induction_on generalizing X ι with
   | h c ih =>
     by_cases sur : Surjective g
-    · exact ref_bijective_sub V T ⟨hg,sur⟩
-    obtain ⟨i,hi⟩ := not_forall.mp sur
+    · exact ref_bijective_sub V T ⟨hg, sur⟩
+    obtain ⟨i, hi⟩ := not_forall.mp sur
     have := h.finite
-    let f : κ → Off i := fun j => ⟨g j,fun e => hi ⟨j,e⟩⟩
+    let f : κ → Off i := fun j => ⟨g j, fun e => hi ⟨j, e⟩⟩
     have hf : Injective f := fun _ _ eq => hg (congrArg Subtype.val eq)
     have hf' (j : Off i) (hj : j ∉ Set.range f) : skip i j ∉ Set.range g := by
-      rintro ⟨x,hx⟩
-      exact hj ⟨x,Subtype.ext hx⟩
-    have k' : BasicCover (T ∘ skip i) := ⟨inferInstance,fun _ => h.basic _,
-      (Refines.sub (T ∘ skip i) f).covers k.covers⟩
+      rintro ⟨x, hx⟩
+      exact hj ⟨x, Subtype.ext hx⟩
+    have k' : BasicCover (T ∘ skip i) :=
+      ⟨inferInstance, fun _ => h.basic _, (Refines.sub (T ∘ skip i) f).covers k.covers⟩
     have lt := (card_off_lt i).trans_eq hc
     intro n
     refine ref_bijective_trans V T (skip i) f (ref_bijective_single V h i k' ?_ n)
-      (ih _ lt V k' hf k
-        (fun w hw => he (skip i ∘ w) (fun j => hf' _ (hw j))) rfl n)
+      (ih _ lt V k' hf k (fun w hw => he (skip i ∘ w) (fun j => hf' _ (hw j))) rfl n)
     have hi0 : ExactOn V (T ∘ g) (T i) := by
       simpa only [meet_one] using he (n := 0) (fun _ => i) (fun _ => hi)
     refine exactCover_of_ref (V.pull (T i).ι) (.sub (pull (T ∘ skip i) (T i).ι) f)
       (ih _ lt _ (basic_pull k' (T i).ι) hf (basic_pull k (T i).ι) ?_ rfl) hi0
     intro n' w hw
     have : ExactOn V (T ∘ g) (T i ⊓ meet T (skip i ∘ w)) := by
-      rw [←meet_cons]
+      rw [← meet_cons]
       apply he
       intro j
       cases j using Fin.cases with
-      | zero => rw [cons,Fin.cons_zero]; exact hi
-      | succ j => rw [cons,Fin.cons_succ]; exact hf' _ (hw j)
+      | zero => rw [cons, Fin.cons_zero]; exact hi
+      | succ j => rw [cons, Fin.cons_succ]; exact hf' _ (hw j)
     exact this.inf
 
-theorem ref_bijective_inl (h : BasicCover T) (k : BasicCover S)
-    (e : ∀ {n} (w : Word κ (n+1)), ExactOn V T (meet S w)) :
-    ∀ n, Bijective (cRef V (.inl T S) n) := by
+theorem ref_bijective_inl
+    (h : BasicCover T) (k : BasicCover S) (e : ∀ {n} (w : Word κ (n + 1)), ExactOn V T (meet S w))
+    : ∀ n, Bijective (cRef V (.inl T S) n) := by
   refine ref_bijective_deletion V (basic_sum h k) Sum.inl_injective h ?_
   intro n w hw
   have this (j) : ∃ i, Sum.inr i = w j := by
     cases eq : w j with
-    | inl i => exact (hw j ⟨i,eq.symm⟩).elim
-    | inr i => exact ⟨i,rfl⟩
+    | inl i => exact (hw j ⟨i, eq.symm⟩).elim
+    | inr i => exact ⟨i, rfl⟩
   choose v hv using this
-  rw [←show Sum.inr ∘ v = w from funext hv]
+  rw [← show Sum.inr ∘ v = w from funext hv]
   exact e v
 
-theorem ref_bijective_inr (h : BasicCover T) (k : BasicCover S)
-    (e : ∀ {n} (w : Word ι (n+1)), ExactOn V S (meet T w)) :
-    ∀ n, Bijective (cRef V (.inr T S) n) := by
+theorem ref_bijective_inr
+    (h : BasicCover T) (k : BasicCover S) (e : ∀ {n} (w : Word ι (n + 1)), ExactOn V S (meet T w))
+    : ∀ n, Bijective (cRef V (.inr T S) n) := by
   refine ref_bijective_deletion V (basic_sum h k) Sum.inr_injective k ?_
   intro n w hw
   have this (j) : ∃ i, Sum.inl i = w j := by
     cases eq : w j with
-    | inr i => exact (hw j ⟨i,eq.symm⟩).elim
-    | inl i => exact ⟨i,rfl⟩
+    | inr i => exact (hw j ⟨i, eq.symm⟩).elim
+    | inl i => exact ⟨i, rfl⟩
   choose v hv using this
-  rw [←show Sum.inl ∘ v = w from funext hv]
+  rw [← show Sum.inl ∘ v = w from funext hv]
   exact e v
 
 end Cech

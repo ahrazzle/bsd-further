@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Probe
 public import OAI.NumberTheory.RankCircuits.XL.Reef.ChordSum
@@ -74,36 +75,38 @@ private lemma regular (h : Probe q A)
 open Filter
 open Island
 
-variable {D : WeierstrassCurve (ZMod q.val)} [D.IsElliptic]
+variable
+  {D : WeierstrassCurve (ZMod q.val)} [D.IsElliptic]
   {K : Type} [Field K] [CharP K q.val] [IsAlgClosed K]
   {G : Type} [AddCommGroup G]
 
-theorem good_trace (h : Probe q A) (m : Mesh p G) (f : G →+ Pt (island D K))
-    (hf : ∀ k v, f (m.node k v) = 0 → m.node k v = 0)
-    (act : ∀ k v, f (m.node k (A *ᵥ v)) = fr D K (f (m.node k v))) :
-    A.trace = echo D := by
+theorem good_trace
+    (h : Probe q A)
+    (m : Mesh p G) (f : G →+ Pt (island D K)) (hf : ∀ k v, f (m.node k v) = 0 → m.node k v = 0)
+    (act : ∀ k v, f (m.node k (A *ᵥ v)) = fr D K (f (m.node k v)))
+    : A.trace = echo D := by
   let u k := f.comp (m.node k)
   change ∀ k v, u k (A *ᵥ v) = fr D K (u k v) at act
   have sep {v} (hv : v ≠ 0) : ∀ᶠ k in atTop, u k v ≠ 0 := by
     filter_upwards [m.eventually_ne hv] with k hk e
     exact hk (hf k v e)
   have crash (v) (hv : (Set.range (fun k => u k v)).Finite) : v = 0 :=
-    m.zero_of_frequently (Eventually.of_forall
-      (fun k => hf k v (m.finite_thread_zero f v hv k))).frequently
+    m.zero_of_frequently (Eventually.of_forall (fun k =>
+      hf k v (m.finite_thread_zero f v hv k))).frequently
   have hp (v) (e : A *ᵥ v = v) : v = 0 := by
     refine crash v ((plus_finite D K).subset ?_)
-    rintro _ ⟨k,rfl⟩
+    rintro _ ⟨k, rfl⟩
     change fr D K (u k v) = u k v
-    rw [← act,e]
+    rw [← act, e]
   have hn (v) (e : A *ᵥ v = -v) : v = 0 := by
     refine crash v ((minus_finite D K).subset ?_)
-    rintro _ ⟨k,rfl⟩
-    change fr D K (u k v) = -u k v
-    rw [← act,e,map_neg]
-  obtain ⟨v,t,hv,ht,ha,hb,hc⟩ := h.regular hp hn
+    rintro _ ⟨k, rfl⟩
+    change fr D K (u k v) = - u k v
+    rw [← act, e, map_neg]
+  obtain ⟨v, t, hv, ht, ha, hb, hc⟩ := h.regular hp hn
   apply h.trace hv
-  rw [Int.cast_smul_eq_zsmul,Nat.cast_smul_eq_nsmul]
-  apply smul_right_injective _ (by decide : (2:ℕ) ≠ 0)
+  rw [Int.cast_smul_eq_zsmul, Nat.cast_smul_eq_nsmul]
+  apply smul_right_injective _ (by decide : (2 : ℕ) ≠ 0)
   dsimp only
   rw [smul_zero]
   apply m.zero_of_frequently
@@ -111,12 +114,12 @@ theorem good_trace (h : Probe q A) (m : Mesh p G) (f : G →+ Pt (island D K))
   filter_upwards [sep ha,sep hb,sep hc] with k a b c
   apply hf
   change u k _ = 0
-  rw [map_nsmul,map_add,map_sub,map_zsmul,map_nsmul,act,act]
+  rw [map_nsmul, map_add, map_sub, map_zsmul, map_nsmul, act, act]
   apply characteristic (T := u k t)
-  · rw [ht,map_add, act k (A *ᵥ v),act]
-  · rwa [map_sub,act,Ne,sub_eq_zero] at a
-  · rwa [map_add,map_add,act] at b
-  · rwa [map_add,map_add,act] at c
+  · rw [ht, map_add, act k (A *ᵥ v), act]
+  · rwa [map_sub, act, Ne, sub_eq_zero] at a
+  · rwa [map_add, map_add, act] at b
+  · rwa [map_add, map_add, act] at c
 
 end Probe
 end OAI.NumberTheory.RankCircuits.XL.Reef

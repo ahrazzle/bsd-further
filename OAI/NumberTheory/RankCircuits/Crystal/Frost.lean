@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Meander
 
@@ -14,8 +15,6 @@ local notation "ε" => r.w.v r.s
 
 open Series Sheet
 local notation "G" => Grid J.d
-
-open scoped SumMist
 
 def Frost (σ : ℂ ≃+* ℂ) :=
   ∀ x ∈ J.S, v x ≤ 1 → r.p.Same 16 (σ x) (x^r.q.val)
@@ -110,7 +109,11 @@ theorem Frost.effect (h : r.Frost σ) (s : r.Span U) {n : ℕ} (hn : n ≤ U^2) 
   obtain ⟨x,y,b⟩ := R.reduced
   simp_rw [e] at x y b
   exact effect_of_coord (r.frostPin σ r.pin) (x.haze hn)
-    (y.haze hn) (b.haze hn) h.sharp (by spade [s,hn])
+    (y.haze hn) (b.haze hn) h.sharp (by
+      have hq : r.q.val ≤ U := s.2.1
+      calc
+        _ ≤ U^2 * (U^50 + (U + U)) + U^50 + U^2 * U^50 := by gcongr
+        _ ≤ U^60 := by spade [s,s.absorb 59])
 
 end Rain
 end OAI.NumberTheory.RankCircuits.Crystal

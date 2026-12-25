@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Sounding
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Doppler
@@ -17,8 +18,7 @@ variable {z : Scenery} {T I : Type}
 
 open Earshot
 variable [Fintype T] [Fintype I] [Laws z.theater.P]
-variable {p : Nat.Primes} {A : z.Port p} {X : A.Land I}
-  {v : FinEmb z.K p} {c : z.StageDoor}
+variable {p : Nat.Primes} {A : z.Port p} {X : A.Land I} {v : FinEmb z.K p} {c : z.StageDoor}
 
 lemma quayside {s : z.Stops T} {x : c.Ω → T → z.Tape I}
     (h : A.sea I ≤ X)

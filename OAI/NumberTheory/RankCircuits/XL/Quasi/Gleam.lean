@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Glint
@@ -19,17 +20,15 @@ namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 open OAI.NumberTheory.Transcendence OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 open UpperHalfPlane Filter Topology
 local notation "ω" => tatePeriod
-open scoped MatrixGroups
 
 open Poch
 
 def streak (q u : ℂ) (i : ℕ) := iteratedDeriv i (fun z => H q (u * Complex.exp z)) 0
 
-private def bead (q u : ℂ) (i : ℕ) (p : ℕ × ℕ) : ℂ :=
-  (p.2 + 1 : ℂ)^i * (u*q^p.1)^(p.2+1)
+private def bead (q u : ℂ) (i : ℕ) (p : ℕ × ℕ) : ℂ := (p.2 + 1 : ℂ) ^ i * (u * q ^ p.1) ^ (p.2 + 1)
 
 private def cap (q : ℂ) (R : ℝ) (i : ℕ) (p : ℕ × ℕ) : ℝ :=
-  ‖q‖^p.1 * ((p.2 + 1 : ℝ)^i * R^(p.2+1))
+  ‖q‖ ^ p.1 * ((p.2 + 1 : ℝ) ^ i * R ^ (p.2 + 1))
 
 variable {q u : ℂ}
 
@@ -48,7 +47,6 @@ private lemma bead_le (hq : ‖q‖ < 1) {R : ℝ} (r : ‖u‖ ≤ R) (i : ℕ)
     ‖bead q u i p‖ ≤ cap q R i p := by
   rw [bead, cap, norm_mul, norm_pow, norm_pow, norm_mul, norm_pow, mul_pow,
     mul_comm (‖u‖^_), mul_left_comm]
-  have h := (norm_nonneg u).trans r
   gcongr
   · exact pow_le_of_le_one (by positivity) (pow_le_one₀ (norm_nonneg _) hq.le) (by omega)
   · exact (norm_add_le ..).trans (by simp)
@@ -100,7 +98,7 @@ variable {N : ℕ} [NeZero N] {s : ZMod N}
 
 local notation "ζ" => ZMod.stdAddChar
 
-def ray (s b : ZMod N) (q : ℂ) := ζ b * q^s.val
+def ray (s b : ZMod N) (q : ℂ) := ζ b * q ^ s.val
 
 private lemma ray_lt (hs : s ≠ 0) (b) (hq : ‖q‖ < 1) : ‖ray s b q‖ < 1 := by
   rw [ray, norm_mul, AddChar.norm_apply, one_mul, norm_pow]
@@ -124,8 +122,7 @@ private lemma ray_pair (hs : s ≠ 0) (b) (q : ℂ) :
     AddChar.map_zero_eq_one, one_mul, ← pow_add, ZMod.val_neg_of_ne_zero,
     Nat.add_sub_of_le (ZMod.val_lt s).le]
 
-def floorGlow (s : ZMod N) (i : ℕ) :=
-  if i=0 then 1/2 - s.val/(N:ℂ) else 0
+def floorGlow (s : ZMod N) (i : ℕ) := if i = 0 then 1 / 2 - s.val / (N : ℂ) else 0
 
 lemma gleam_Lambert (hs : s ≠ 0) (b) (i) (τ : ℍ) :
     gleam s b i τ = floorGlow s i +
@@ -167,8 +164,9 @@ lemma gleam_Lambert (hs : s ≠ 0) (b) (i) (τ : ℍ) :
 
 def spark (s b : ZMod N) (i : ℕ) (p : ℤ × ℤ) : ℂ :=
   if 0 < p.1 * p.2 ∧ (p.2 : ZMod N) = s then
-    Int.sign p.1 * (p.1 : ℂ)^i * ζ ((p.1 : ZMod N)*b)
-  else 0
+    Int.sign p.1 * (p.1 : ℂ) ^ i * ζ ((p.1 : ZMod N) * b)
+  else
+    0
 
 def degreeSpark (p : ℤ × ℤ) := (p.1 * p.2).toNat
 

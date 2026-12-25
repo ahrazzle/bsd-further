@@ -3,7 +3,10 @@ module
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Pad
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Display
-public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Seeds
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
+import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Range
+import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Lift
@@ -90,14 +93,28 @@ structure Shoot (f : Profile s.G) (X : HMat ℕ → s.D.G.Cut) : Prop where
 
 variable {s} {f : Profile s.G} {X : HMat ℕ → s.D.G.Cut}
 
-theorem Seed.shoot [PhaseRF.KernelTheory] (h : s.Seed f X) (hf : s.Test f) :
-    ∃ l, s.fromP l X ∧ s.Shoot f l := by
-  obtain ⟨l,hl,hl'⟩ := s.relay.lift h.flat
-  refine ⟨l,hl',hf,hl,?_⟩
+/-- Lift the profile prefix and evaluate it along the free vertical axis. -/
+theorem shoot [PhaseRF.KernelTheory] [VMark.JointTheory] [PhaseV.ProfileTheory] (hf : s.Test f) :
+    ∃ l, s.fromP l (s.profilePrefix f) ∧ s.Shoot f l := by
+  have law := PhaseV.ProfileTheory.law (fun _ => s.axis.good)
+    s.axis.finalStage.toValid s.axis.finalStage.toMasks
+  have pre := law.prefixes (room s.p) s.B s.B.mass hf.le
+  have flat : s.P.FlatCut (s.profilePrefix f) := by
+    apply pre.flat.over
+    have slot := (s.axis.finalStage.toActions.jointLaw (room s.p).disjoint).slot_pd s.B s.B.mass
+    change _ ⊆ (s.s.slot (zs s.p) s.B s.B.mass).dom
+    rw [slot.dom, show Y s.d ∪ zs s.p = s.m.markers from (marks_markers s.p).symm]
+    exact tail_subset _ s.ta_pos.le s.tw_pos.le
+  obtain ⟨l, hl, hl'⟩ := s.relay.lift flat
+  refine ⟨l, hl', hf, hl, ?_⟩
   intro p u hu
+  have diag : s.profilePrefix f p.b = p.mark f * (s.D.η.ob p.z).full := by
+    unfold Pad.z zObj
+    rw [s.M.obj_marker s.z_valid rfl]
+    exact pre.dp p.y_dp (zWidth_dp s.ok.spread (fun i => s.tw_pos.trans (p.hw i)))
   have h1 := hl' p.ha p.hw hu
   dsimp only at h1
-  rw [p.g hu, h.diag p.ha p.hw] at h1
+  rw [p.g hu, diag] at h1
   apply Pad.braid (p.le f) _ h1
   rw [← p.obj hu]
   exact hl.le (p.memA hu)
@@ -136,8 +153,6 @@ theorem regular : Flat s.A X := by
     (p.memA .zero) ((h.display p).reg p.famA.bun p.famA.zero_mem), h.flat⟩
 
 theorem lift : ∃ X', s.lifts X X' := ⟨_, s.base.lift h.regular⟩
-
-variable [Pen.FamilyService]
 
 theorem displayLift {X'} (k : s.lifts X X') :
     p.F.Display (fun u => X' (u+p.b)) (p.zLR f) := by

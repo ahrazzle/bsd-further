@@ -35,8 +35,9 @@ open Filter Topology
 
 /-- Roots descend to the level if horizontal. -/
 class ReturnLaw : Prop extends OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted where
-  descent (p : Primes) {k N : ℕ} (hN : 3 ≤ N) {z : X}
-    (hz : Horiz (full N) (p.val ^ k) (z ^ (p.val ^ k))) : z ∈ full N
+  descent
+    (p : Primes) {k N : ℕ} (hN : 3 ≤ N) {z : X} (hz : Horiz (full N) (p.val ^ k) (z ^ (p.val ^ k)))
+    : z ∈ full N
 
 /-- Coupled action and descent targets. -/
 class Globe : Prop extends ReturnLaw where
@@ -55,20 +56,6 @@ lemma Rep.smul (h : Rep n w x) (a : CX) :
 lemma Rep.rat (h : Rep n w x) (g : QG) :
     Rep n (g • w) (Duo.rat cyclC g • x) := by
   simpa only [cxCV_rat, rat_smul] using h.smul (Duo.rat cyclC g)
-
-lemma At.move (h : At N w) {a : CV} (ha : a.ga ∈ Set.range ig) :
-    At N (a • w) := by
-  obtain ⟨b,rfl⟩ := surjective_cxCV a
-  obtain ⟨k,x,hx,hx'⟩ := h
-  exact ⟨k,b • x,hx.smul b,hx'.smul_full ha⟩
-
-lemma At.fixed [NeZero N] (h : At N w) {a : CV}
-    (ha : a.ga ∈ (Level.full N).ga) (hb : a.base = 1) : a • w = w := by
-  obtain ⟨g,rfl⟩ := Duo.exists_incl hb
-  obtain ⟨k,x,hx,hx'⟩ := h
-  have h' := hx.smul (Duo.incl cyclC g)
-  rw [cxCV_incl, full_fixed hx'.mem ha rfl] at h'
-  exact h'.unique hx (pow_ne_zero k p.property.ne_zero)
 
 lemma scalar_V (u : ℚˣ) (w : V p) : QG.scalar u • w = w := by
   obtain ⟨N,_,k,x,hx,_⟩ := at_cover w
@@ -147,7 +134,6 @@ lemma shine_mem {K : Subfield ℂ} (hx : x ∈ based K) : shine x ∈ K := by
 section
 
 variable [OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted]
-variable {K : Subfield ℂ}
 
 lemma shine_diag (σ) (x) : shine (diagAct σ x) = σ (shine x) := by
   by_cases hx : x = 0

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Passive
@@ -12,13 +13,11 @@ namespace FieldChart
 open Nat (Primes)
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
-
 open OAI.NumberTheory.Transcendence UpperHalfPlane Filter Topology
 open ZMod (stdAddChar)
 
 /-- Theta stripped of its initial exponential, rescaled. -/
-private def strip (τ : ℍ) (z : ℂ) :=
-  -tatePeriod * ex (z/2) * theta τ z
+private def strip (τ : ℍ) (z : ℂ) := -tatePeriod * ex (z / 2) * theta τ z
 
 private lemma strip_eq (τ : ℍ) (z : ℂ) :
     strip τ z = Poch.P (ex τ) (ex z) * Poch.P (ex τ) (ex (τ-z)) /
@@ -128,8 +127,7 @@ lemma v_dewdrop_neg (P : Col N) : v (dewdrop (-P)) = v (dewdrop P) := by
 
 /-- Value of leading coefficient. -/
 def bead (P Q : Col N) : ℝ :=
-  v (dewdrop (P+Q)) * v (dewdrop (P-Q)) /
-    (v (dewdrop P) * v (dewdrop Q))^2
+  v (dewdrop (P + Q)) * v (dewdrop (P - Q)) / (v (dewdrop P) * v (dewdrop Q)) ^ 2
 
 lemma bead_symm (P Q : Col N) : bead v Q P = bead v P Q := by
   rw [bead, bead, add_comm Q, ← neg_sub P Q, v_dewdrop_neg, mul_comm (v (dewdrop Q))]
@@ -216,9 +214,9 @@ lemma Apart.bead_pos (h : Apart P Q) : 0 < bead v P Q :=
 
 /-- Asymptotic formula. -/
 def Cord (P Q : Col N) : Prop :=
-  ∃ a, v a = bead v P Q ∧
-    Tendsto (fun τ : ℍ => (tx P - tx Q) τ / q N τ ^ min (spanZ P.2) (spanZ Q.2))
-      atImInfty (𝓝 a)
+  ∃ a,
+    v a = bead v P Q
+      ∧ Tendsto (fun τ : ℍ => (tx P - tx Q) τ / q N τ ^ min (spanZ P.2) (spanZ Q.2)) atImInfty (𝓝 a)
 
 private lemma cord_base (h : Apart P Q)
     (hp : (-P.2).val = spanZ P.2) (hq : (-Q.2).val = spanZ Q.2)
@@ -261,8 +259,8 @@ private lemma cord_orient (P : Col N) :
     exact id
 
 theorem Apart.cord (h : Apart P Q) : Cord v P Q := by
-  obtain ⟨R,hR,f⟩ := cord_orient v P
-  obtain ⟨S,hS,g⟩ := cord_orient v Q
+  obtain ⟨R, hR, f⟩ := cord_orient v P
+  obtain ⟨S, hS, g⟩ := cord_orient v Q
   have e := g (f h).1.symm
   apply (f h).2
   apply Cord.symm

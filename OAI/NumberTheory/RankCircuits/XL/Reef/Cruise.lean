@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Voyage
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Gale
@@ -55,8 +56,10 @@ lemma cruise [Globe] (P : Harbor E Xcyc) (hx : Transcendental ℚ P.x) :
 
 namespace Cruise
 
-variable {p : Nat.Primes} [Globe] [E.IsElliptic] [Geometry]
-  (c : Cruise E) {W : GRep p} (r : Realization E W)
+variable
+  {p : Nat.Primes} [Globe] [E.IsElliptic] [Geometry]
+  (c : Cruise E)
+  {W : GRep p} (r : Realization E W)
 
 lemma tied (a : CX) (g : GA) (k v) :
     cxCV a • strand r (c.go g) k v =
@@ -97,13 +100,17 @@ def braid : Tack.Braid W (Sect (V p)) where
   compat k v := Sect.ext fun g => strand_compat r (c.go g) k v
   action σ := c.send_action_base r (Duo.diag cyclHat σ)
   level := by
-    obtain ⟨n,hn,h⟩ := Level.full_basis_ga.eventually_iff.mp c.smooth
-    exact ⟨n,hn,fun _ _ => (Sect.fixed_iff ..).mpr
-      (fun _ hu g => by rw [send_apply,send_apply,h hu g])⟩
+    obtain ⟨n, hn, h⟩ := Level.full_basis_ga.eventually_iff.mp c.smooth
+    exact ⟨
+      n,
+      hn,
+      fun _ _ => (Sect.fixed_iff ..).mpr (fun _ hu g => by rw [send_apply, send_apply, h hu g])
+    ⟩
   nonvanish := by
-    obtain ⟨n,hn,h⟩ := home_exists (c.go 1)
-    have := strand_nonzero r c.fresh h (by omega) (by
-      rintro k _ hh ⟨z,rfl⟩
-      exact ⟨z,ReturnLaw.descent p hn hh,rfl⟩)
-    obtain ⟨k,v,hv⟩ := this
-    exact ⟨k,v,fun he => hv (DFunLike.congr_fun he 1)⟩
+    obtain ⟨n, hn, h⟩ := home_exists (c.go 1)
+    have :=
+      strand_nonzero r c.fresh h (by omega) (by
+        rintro k _ hh ⟨z, rfl⟩
+        exact ⟨z, ReturnLaw.descent p hn hh, rfl⟩)
+    obtain ⟨k, v, hv⟩ := this
+    exact ⟨k, v, fun he => hv (DFunLike.congr_fun he 1)⟩

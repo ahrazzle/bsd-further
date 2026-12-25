@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Input
 public import OAI.NumberTheory.RankCircuits.HX.Signature
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.HX.Signature
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.FQ
 open Gems OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-set_option synthInstance.maxSize 4096
 
 namespace Input
 
@@ -110,8 +109,6 @@ theorem many_base [z.G.Small I] (w : I → z.Reg) (hw : Legal w := by legal) :
   legal
 
 @[legal] theorem legal_map : Legal z.Map := by legal
-@[legal] theorem legal_vol : Legal z.vol := by legal
-@[legal] theorem legal_sz : Legal z.sz := by legal
 @[legal] theorem legal_pair : Legal z.pair := by unfold pair; legal
 @[legal] theorem legal_add :
     Legal (fun a b (f g : z.Map a b) => f + g) := by legal

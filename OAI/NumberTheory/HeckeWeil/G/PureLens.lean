@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Lens
 public import OAI.NumberTheory.HeckeWeil.G.Probe
 public import Mathlib.Analysis.Convex.Extreme
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Encore.Stage
 
@@ -12,13 +13,11 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
 open Theater Frame
 
 open OAI.NumberTheory.RankCircuits.Spectrum
 
-open IPC
 namespace Script.Play
 variable {t : Script} {r : Shard} (q : Play t r)
 
@@ -30,7 +29,7 @@ variable {q} {p : t.Price r} {F : t.Frame r} (k : q.Chorus p F)
 open Mark
 
 abbrev Lot (q : Play t r) (c : Ctx (Names t r)) :=
-  (t.lab r).Batch (fun i : c.I => Kit.st (q.cast.packet (.key (.mark (c.slot i)))).desk.2)
+  (t.lab r).Batch (fun i : c.I => XKit.st (q.cast.packet (.key (.mark (c.slot i)))).desk.2)
 
 section
 open Lyric (Col ctx)

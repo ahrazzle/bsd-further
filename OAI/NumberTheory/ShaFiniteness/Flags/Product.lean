@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
@@ -16,8 +17,10 @@ open OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 variable {ι : Type*}
 
-/-- Product with specified positive weights (need not sum to 1).
-Type synonym; metric d1, not the sup metric. -/
+/--
+Product with specified positive weights (need not sum to 1).
+Type synonym; metric d1, not the sup metric.
+-/
 def WProd (L : ι → Type*) (_w : ι → {r : ℝ // 0 < r}) : Type _ := ∀ i, L i
 
 namespace WProd
@@ -33,13 +36,11 @@ def mk (f : ∀ i, L i) : WProd L w := f
 
 variable [∀ i, RankLat (L i)]
 
-instance : CompleteLattice (WProd L w) :=
-  inferInstanceAs (CompleteLattice (∀ i, L i))
+instance : CompleteLattice (WProd L w) := inferInstanceAs (CompleteLattice (∀ i, L i))
 
 lemma le_iff (x y : WProd L w) : x ≤ y ↔ ∀ i, x i ≤ y i := Iff.rfl
 
 @[simp] lemma bot_apply (i : ι) : (⊥ : WProd L w) i = ⊥ := rfl
-@[simp] lemma top_apply (i : ι) : (⊤ : WProd L w) i = ⊤ := rfl
 
 @[simp] lemma inf_apply (x y : WProd L w) (i : ι) : (x ⊓ y) i = x i ⊓ y i := rfl
 @[simp] lemma sup_apply (x y : WProd L w) (i : ι) : (x ⊔ y) i = x i ⊔ y i := rfl
@@ -48,10 +49,9 @@ variable [Fintype ι]
 
 instance : ValLat (WProd L w) where
   len x := ∑ i, (w i).1 * len (x i)
-  len_mono _ _ h := Finset.sum_le_sum fun i _ =>
-    mul_le_mul_of_nonneg_left (len_mono (h i)) (w i).2.le
-  len_val x y := by
-    simp only [inf_apply, sup_apply, ← Finset.sum_add_distrib, ← mul_add, len_val]
+  len_mono _ _ h :=
+    Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (len_mono (h i)) (w i).2.le
+  len_val x y := by simp only [inf_apply, sup_apply, ← Finset.sum_add_distrib, ← mul_add, len_val]
 
 lemma len_eq (x : WProd L w) : len x = ∑ i, (w i).1 * len (x i) := rfl
 
@@ -64,11 +64,12 @@ instance : Strict (WProd L w) where
     intro x y h
     rw [len_eq, len_eq]
     have : ∃ i, ¬ y i ≤ x i := not_forall.mp h.not_ge
-    obtain ⟨i,hi⟩ := this
-    exact Finset.sum_lt_sum (fun j _ =>
-      mul_le_mul_of_nonneg_left (len_mono (h.le j)) (w j).2.le)
-      ⟨i, Finset.mem_univ _, mul_lt_mul_of_pos_left
-        (strictMono_len (lt_of_le_not_ge (h.le i) hi)) (w i).2⟩
+    obtain ⟨i, hi⟩ := this
+    exact Finset.sum_lt_sum (fun j _ => mul_le_mul_of_nonneg_left (len_mono (h.le j)) (w j).2.le) ⟨
+      i,
+      Finset.mem_univ _,
+      mul_lt_mul_of_pos_left (strictMono_len (lt_of_le_not_ge (h.le i) hi)) (w i).2
+    ⟩
 
 instance : MetricSpace (WProd L w) := rankMetric _
 
@@ -98,7 +99,6 @@ lemma tendsto_iff {α : Type*} {f : α → WProd L w} {p : Filter α} {x : WProd
 instance : RankLat (WProd L w) where
   len_bot := by simp [len_eq]
   dist_eq_d1 _ _ := rfl
-  strict := inferInstance
   complete := by
     constructor
     intro p hp

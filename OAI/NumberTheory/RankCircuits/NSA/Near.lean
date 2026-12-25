@@ -118,6 +118,9 @@ theorem Near.pair (h : Near x a) (k : Near y b) : Near (hpair x y) (a,b) := by
   have hy := k.mem hV
   standardize with hx hy; exact le ⟨hx,hy⟩
 
+theorem NS.pair (h : NS x) (k : NS y) : NS (hpair x y) :=
+  (h.choose_spec.pair k.choose_spec).ns
+
 theorem Near.map' (h : Near x a) (f : A → B) (hf : ContinuousAt f a)
     (e : y = hmap f x) : Near y (f a) := e.symm ▸ h.map hf
 
@@ -206,6 +209,9 @@ section
 variable [PseudoMetricSpace A]
 
 @[simp] theorem hdist_self (x : Hy A) : hdist x x = 0 := by standardize; simp
+
+@[simp] theorem hdist_std (x y : A) : hdist (std x) (std y) = std (dist x y) := by
+  standardize; rfl
 
 @[trop_trigger hdist] theorem hdist_nonneg (x y : Hy A) : 0 ≤ hdist x y := by
   standardize; exact dist_nonneg

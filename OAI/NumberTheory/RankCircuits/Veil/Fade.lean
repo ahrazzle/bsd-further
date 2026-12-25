@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Veil.Run
@@ -70,7 +71,7 @@ namespace Archive
 open NSA Igneous Growth ScaleSeq Square
 open Harp Arena Dynamo
 
-variable {z : Archive} [z.Ukulele] [z.RichHarp]
+variable {z : Archive} [z.Ukulele]
 variable {X : z.Z.Pt} {r : Row} {t : ℝˢ}
 
 theorem near_veil {ρ : Registry z.E} {c} (d : c ∣ masterN z.E)

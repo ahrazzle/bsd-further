@@ -14,7 +14,6 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
 /-- A good trace/foot pair for entropy estimates. -/
 structure Frame (t : Theater) (r : Shard) where
@@ -22,17 +21,18 @@ structure Frame (t : Theater) (r : Shard) where
   deck : Exact (t.Ω r)
   good : τ.Good deck
 
-@[reducible] local instance stringMod {t : Stage} {r : Shard} (a : Shape (t.g r)) :
-    Module (t.g r).𝕜 a.Sig := a.mod
+@[reducible]
+local instance stringMod {t : Stage} {r : Shard} (a : Shape (t.g r)) : Module (t.g r).𝕜 a.Sig :=
+  a.mod
 
 namespace Frame
 variable {t : Theater} {r : Shard} (F : t.Frame r)
 
 def strings (a : Shape (t.g r)) : AddSubgroup (t.Ω r → a.Label) where
   carrier := {f | t.Tune a f ∧ F.τ.Live F.deck f}
-  add_mem' h g := ⟨h.1.add g.1,h.2.map₂ g.2 (·+·)⟩
-  neg_mem' h := ⟨h.1.neg,h.2.map (- ·)⟩
-  zero_mem' := ⟨.zero,live_zero⟩
+  add_mem' h g := ⟨h.1.add g.1, h.2.map₂ g.2 (· + ·)⟩
+  neg_mem' h := ⟨h.1.neg, h.2.map (-·)⟩
+  zero_mem' := ⟨.zero, live_zero⟩
 
 /-- A live and tuned signal. -/
 def Track (a : Shape (t.g r)) := ↥(F.strings a)
@@ -68,9 +68,6 @@ lemma triangle (x y : F.Track a) : (x+y).H ≤ x.H + y.H :=
 lemma change_le {x y : F.Track a} (h : Agree x.sig y.sig) : x.H ≤ y.H := by
   simpa using F.good.H_compare x.live y.live ((agreed_at h.symm 1 F.τ).up Test.snd_le)
 
-lemma change {x y : F.Track a} (h : Agree x.sig y.sig) : x.H = y.H :=
-  (change_le h).antisymm (change_le h.symm)
-
 lemma zero : (0 : F.Track a).H = 0 :=
   F.good.H_zero fun _ _ => rfl
 
@@ -85,14 +82,12 @@ lemma ext {x y : F.Track a} (h : ∀ u i, x.sig u i = y.sig u i) : x = y :=
   Subtype.ext (funext fun u => funext (h u))
 
 def map (x : F.Track a) (e : a.Hom b) : F.Track b :=
-  ⟨_,x.tune.map e, x.live.map (fun (z : a.Label) i => e (z i))⟩
+  ⟨_, x.tune.map e, x.live.map (fun (z : a.Label) i => e (z i))⟩
 
 lemma map_cap (x : F.Track a) (e : a.Hom b) : (x.map e).H ≤ x.H :=
   mono fun _ _ => congrArg (fun (z : a.Label) i => e (z i))
 
 @[simp] lemma map_zero (x : F.Track a) : x.map (0 : a.Hom b) = 0 := rfl
-
-@[simp] lemma map_id (x : F.Track a) : x.map LinearMap.id = x := rfl
 
 @[simp] lemma map_neg (x : F.Track a) (e : a.Hom b) : x.map (-e) = -x.map e := rfl
 
@@ -106,7 +101,7 @@ lemma sub_map (x y : F.Track a) (e : a.Hom b) : (x-y).map e = x.map e - y.map e 
   ext fun _ _ => map_sub e _ _
 
 def pair (x : F.Track a) (y : F.Track b) : F.Track (a.prod b) :=
-  ⟨_,x.tune.prod y.tune,x.live.map₂ y.live (fun (p : a.Label) (q : b.Label) i => (p i,q i))⟩
+  ⟨_, x.tune.prod y.tune, x.live.map₂ y.live (fun (p : a.Label) (q : b.Label) i => (p i, q i))⟩
 
 abbrev fst (x : F.Track (a.prod b)) := x.map (b := a) (LinearMap.fst _ _ _)
 abbrev snd (x : F.Track (a.prod b)) := x.map (b := b) (LinearMap.snd _ _ _)

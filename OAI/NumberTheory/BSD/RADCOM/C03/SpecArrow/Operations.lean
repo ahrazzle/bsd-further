@@ -240,13 +240,4 @@ theorem Place.Specializes.push {f'} (s : v.Specializes h A B f f')
   · rw [← F.c.ob_plusT, ← F.g.cut_graphT, ← F.c.cut_graphT,
       ← m.spec s.nonneg (m.left.dom_graph s.left s.right s.on).toHost, s.graph]
 
-theorem SpecIso.push (s : W.SpecIso vs A B f)
-    {ws : ι → V.Place} (m : ∀ i, F.SpecPlaces (vs i) (ws i)) :
-    V.SpecIso ws (F.c.ob A) (F.c.ob B) (F.g.arr f) := by
-  apply of_specializes (F.bundle s.left) (F.bundle s.right) _ (F.g.iso_arrT s.iso)
-  · exact fun i _ p => ⟨_, (s.specializes i p).push (m i),
-      F.c.iso_arrT (s.shadow_iso i p)⟩
-  · rw [F.eta_ob, F.eta_ob]
-    wt
-
 end OAI.NumberTheory.BSD.RADCOM.Coh

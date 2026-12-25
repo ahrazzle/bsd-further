@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Refine
@@ -33,7 +34,7 @@ open Sheet Coh Diag
 open scoped Quaternion
 
 variable [UPTheory] {ι : Type 1} {U : Ultrafilter ι}
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {W V D : Coh} [W.Here] [V.Here]
   {F : W.Strong V} {L : Joint U V D}
   {G : QGroup} {Φ : CoreAction W G} {R : Rig F L Φ}
   {a : ℕ} {I : Type} [Fintype I]

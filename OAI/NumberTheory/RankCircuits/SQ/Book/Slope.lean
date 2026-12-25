@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.SQ.Book.Valley
@@ -8,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Book.Flash
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Bank
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -35,8 +33,6 @@ attribute [local rich_unfold] charge scan
   unfold flash; rich
 
 end
-
-variable [Soundness]
 
 variable {M : b.Masks} {S : Finset I} {Z : k.space.Sub} {C : ℝˢ}
 
@@ -84,7 +80,6 @@ theorem regular (fixed : k.Fixed Z) (nn : 0 ≤ C) (sm : k.f.Mod C)
   rw [e,e] at h
   xrtrop only [h,k.sky_d U,k.sky_d Z,sm,k.dim_space]
 
-omit [Soundness] in
 theorem sky_slope (r : k.Regular C Z) (P) :
     k.sky.d P ≤ₐ[k.T.v] (k.sky.d Z + z.G.res C * Z.delta P).val := by
   xrtrop only [r.bound P,r.small,k.sky_d P,k.sky_d Z,k.dim_space]
@@ -92,7 +87,6 @@ theorem sky_slope (r : k.Regular C Z) (P) :
 variable (b)
 def slope (S : Finset I) (C : ℝˢ) := z.G.res C + ∑ i ∈ S, b.ν i
 
-omit [Soundness] in
 theorem slope_ok (p : 0 ≤ C) (m : k.f.Mod C) (S : Finset I) :
     0 ≤ b.slope S C ∧ k.f.Mod (b.slope S C) := by
   unfold slope
@@ -104,7 +98,6 @@ theorem slope_ok (p : 0 ≤ C) (m : k.f.Mod C) (S : Finset I) :
 
 variable {b}
 
-omit [Soundness] in
 theorem charge_sum (h : b.Support S M) (P) :
     (∑ i, b.charge M P i) = ∑ i ∈ S, b.charge M P i :=
   (Finset.sum_subset (Finset.subset_univ S) (by

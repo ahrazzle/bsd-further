@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Helm
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Pivot
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Pair leaves and their deterministic track
@@ -14,7 +14,6 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Isle.Dial
 open C09
-open scoped RealInnerProductSpace
 
 variable (d : Dial) (s : Kit)
 
@@ -58,7 +57,7 @@ private theorem pair_indD : (d.pair s).atom.indD s.a = board s.a := by
 private theorem pair_res (S : Mat) :
     (d.pair s).res s.a (X S) = installed s.a := by
   rw [Individuals.res, pair_indD, pair_asks, HMat.pull_mul, E_pull, installed]
-  hmat
+  apply HMat.ext; simp only [qmat_simp]
 
 theorem raw_steady [s.Law] : (d.raw s).steady := by
   intro U V hu hv
@@ -69,7 +68,13 @@ private theorem pair_early {S} (h : S ∈ region Bool) :
   have hx : (X S).PosDef := Pins.Legal.pos h
   rw [early, ← pair_res d s S, Individuals.res, Individuals.res, pair_asks,
     Pins.before_eq _ hx, P_inv h]
-  hmat [EP S, R_mul Bool]
+  have hep := EP S
+  have hepa : (P Bool).mat.adj * (X S).mat * E Bool = (R Bool).adj := by
+    simpa [qmat_simp, ← QMat.mul_assoc] using congrArg QMat.adj hep
+  apply HMat.ext
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq hep,
+    QMat.mul_assoc_of_eq (R_mul Bool), QMat.mul_assoc3_of_eq hepa]
+  abel
 
 private theorem pre {S} (h : S ∈ region Bool) :
     (P Bool).res ((P Bool).before (X S)) = S⁻¹.pull (R Bool) := by
@@ -94,7 +99,8 @@ private theorem edge : d.meter s d.corner * d.weight s = volStart s d.n := by
       apply HMat.ext; rw [HMat.mat_inv]; apply QMat.inv_eq_of_mul_eq_one
       simp [corner, smul_smul, d.pos.ne']
     rw [pre h, hi]
-    hmat [Radj_mul Bool]
+    apply HMat.ext
+    simp only [qmat_simp, Radj_mul Bool]
   have hx := Pins.Legal.pos h
   have hz := (d.raw s).rk_ker_critical (.all _) (P Bool).key
     ((PinSplit.all _).legal_before h) ((P Bool).res_before_pos hx)
@@ -123,19 +129,20 @@ theorem bound {S} (h : S ∈ region Bool)
     let F := ((d.raw s).erode d.η).F (X S) (B Bool * x) t
     F u - F ((drift s.a S).quad x) ≤ volErr s d.n S x * d.factor s := by
   have hz : (d.pair s).asks.adj * (B Bool * x) = 0 := by
-    hmat [pair_asks d s, E_B Bool]
+    rw [pair_asks d s]; simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (E_B Bool)]
   have hr := HMat.nonneg_iff.mp (drift_nonneg (region_pd h) s.a) x
   refine ((d.pair s).F_erode_border d.pos d.le_one h ht hr hu hz).trans_eq ?_
   have hc : (d.pair s).asks.adj * (P Bool).recoil (X S) (B Bool * x) =
       (mask s.a).adj * S⁻¹.mat * x := by
     rw [Pins.recoil, P_inv h, pair_asks]
-    hmat [P_B Bool, EP S, R_mul Bool]
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (EP S),
+      QMat.mul_assoc_of_eq (R_mul Bool), QMat.mul_assoc_of_eq (P_B Bool)]
   rw [toll _ _ h, pair_early _ _ h, hc, P_drop h, volErr, factor,
     mul_comm (d.weight s) (scale _), ← mul_assoc (_ / _),
     div_mul_cancel₀ _ (scale_pos s.a).ne', mul_comm _ (d.weight s), mul_assoc]
   rfl
 
-theorem track [s.FirstVar] : d.Track s (d.meter s) where
+theorem track : d.Track s (d.meter s) where
   regular := by
     refine LipAt.locallyLipschitzOn fun S h => ?_
     unfold meter; simp only [div_eq_mul_inv]

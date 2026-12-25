@@ -16,8 +16,6 @@ open scoped Classical Function
 variable {W : Coh} [W.Strict] {G : QGroup} {L : Weaver W G}
 variable {ι J K : Type} {f : J ↪ ι} {g : K ↪ ι}
 
-
-
 section Retag
 variable (L) (r s t w : ℝ)
 
@@ -82,11 +80,6 @@ end Retag
 
 namespace Cloth
 variable (c : L.Cloth ι) (d : ι ↪ ℝ)
-
-omit [W.Strict] in
-@[simp] theorem recolor_width : (c.recolor d).width = c.width := rfl
-omit [W.Strict] in
-@[simp] theorem recolor_color : (c.recolor d).color = d := rfl
 
 /-- Change color in one slot. -/
 def dye (i : ι) : W.C.Arr := L.retag (c.color i) (d i) (c.width i)

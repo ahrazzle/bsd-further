@@ -1,11 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Core
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Extend
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Laws
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Sensor
 import OAI.NumberTheory.RankCircuits.WCompiler
 
-set_option autoImplicit false
+/-!
+# Recognition of digit demand payment from spectral Worlds
+
+This bridge (#42) need use only the original RankCircuits sensor
+syntax. In the enriched backend with shows, its hypothesis will
+apply to the legacy restriction of each packet; show holdings are
+additional ledgers which don't affect these inequalities.
+-/
 
 @[expose] public section
 noncomputable section
@@ -16,7 +25,6 @@ open scoped RealInnerProductSpace Pointwise
 
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
-
 
 open Real (exp)
 open Topology
@@ -60,7 +68,7 @@ lemma cell_persist {U} (h : Away U) {f : β → Ainf p} {k b}
   rw [World.proj_map] at g
   exact g
 
-lemma packet_digit [CellAPI] (F : Frame S) (f : β → Ainf p) (k : ℕ)
+lemma packet_digit (F : Frame S) (f : β → Ainf p) (k : ℕ)
     {h : F.M → ℝ} (legal : Licit h) (b : ℝ)
     (deep : ∀ᵐ q ∂Λ F.M, 0 < h q → h q ≤ b ∧
       ∃ V ∈ 𝓝 q, ∀ U ⊆ V, IsCell U → 0 ∉ U → W.Deep k b (w.proj F U f)) :
@@ -87,9 +95,5 @@ lemma packet_digit [CellAPI] (F : Frame S) (f : β → Ainf p) (k : ℕ)
     rw [simple_cons]
     obtain ⟨g,h⟩ := List.forall_mem_cons.mp hx
     exact g.add (ih h)
-
-omit see
-theorem legacy [CellAPI] : LegacyAPI where
-  digit see := packet_digit see
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Inner

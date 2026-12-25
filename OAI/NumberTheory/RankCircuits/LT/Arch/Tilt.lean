@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.MeasureRest
@@ -13,8 +14,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open MeasureTheory Set Filter Topology
-open scoped ContDiff ComplexConjugate
 open XL.Auto GL2
 
 namespace Arch
@@ -37,8 +36,8 @@ lemma logSize_zpow (x : (Ade K)ˣ) (n : ℤ) : logSize (x^n) = n * logSize x := 
       exact congrArg _ (map_pow f x _)
   rw [logSize,pow, Real.log_zpow]; rfl
 
-def tilt (x : (Ade K)ˣ) (f : GL2 (Ade K) → ℂ) : GL2 (Ade K) → ℂ :=
-  fun g => fee (logSize x) * f (diagA x * g)
+def tilt (x : (Ade K)ˣ) (f : GL2 (Ade K) → ℂ) : GL2 (Ade K) → ℂ := fun g =>
+  fee (logSize x) * f (diagA x * g)
 
 lemma tilt_one (f : GL2 (Ade K) → ℂ) : tilt 1 f = f :=
   funext fun g => by simp [tilt,logSize,fee_zero]

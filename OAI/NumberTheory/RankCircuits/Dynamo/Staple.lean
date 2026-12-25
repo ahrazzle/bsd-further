@@ -7,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo.RP
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -25,10 +24,6 @@ include h
 
 theorem sum : a+b = 1 :=
   let ⟨_,_,⟨_,_,_,g,_⟩,_⟩ := h; g.sum
-
-theorem left : X.d L ≼ₐ[report] 1 := by
-  obtain ⟨_,_,⟨l,x,r,g,c,d,_⟩,_⟩ := h
-  trop [c.d d,g.left.symm.bound,l.2.d_comm x.1]
 
 theorem joint [A.BoxCompact] (m : Y.d X ≼ₐ[report] 1) :
     (F+G) X ≤ₐ[report] (F+G) Y + a*work X Y L + b*work X Y R := by

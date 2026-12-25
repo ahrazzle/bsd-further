@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,9 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -104,7 +102,7 @@ private theorem margin {a : I} (R : CutMap (z.X (q.s a)) (q.pool i j))
 theorem marginal_low : Marginal (q.poolL i j) (q.tolerance i j) :=
   l.margin _ (fun _ => l.cross.low_length_err _)
 
-theorem marginal_high [Soundness] : Marginal (q.poolH i j) (q.tolerance i j) :=
+theorem marginal_high : Marginal (q.poolH i j) (q.tolerance i j) :=
   l.margin _ (fun pd =>
     l.cross.high_length_err (by xtrop only) reads logs (pd.stable (q.good_f i)))
 end Link

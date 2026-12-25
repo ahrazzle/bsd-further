@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Code
@@ -15,10 +16,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.XY
 
 variable {T k R : Type*} [Zero T] [Field k]
 
-/-- Scalar tuple convention on the curve:
+/--
+Scalar tuple convention on the curve:
 `x` and `y` denote the usual rational functions away from the origin;
 as sections of weights 2 and 3 we set their values at the origin to 1.
-`s` is the basic degree-one section. -/
+`s` is the basic degree-one section.
+-/
 structure Base (T k : Type*) [Zero T] [Field k] where
   s : T → k
   x : T → k
@@ -29,18 +32,19 @@ structure Base (T k : Type*) [Zero T] [Field k] where
   y0 : y 0 = 1
   cubic : ∀ t, t ≠ 0 → y t ^ 2 = x t ^ 3 - x t
   /-- Either a branch point, or another point over this x. -/
-  branches : ∀ t, t ≠ 0 →
-    (y t = 0 ∧ 3 * x t ^ 2 - 1 ≠ 0) ∨ ∃ u, u ≠ 0 ∧ x t = x u ∧ y t ≠ y u
-  rich : ∃ t u v, t ≠ 0 ∧ u ≠ 0 ∧ v ≠ 0 ∧
-    x t = x u ∧ y t ≠ y u ∧ x t ≠ x v
+  branches : ∀ t, t ≠ 0 → (y t = 0 ∧ 3 * x t ^ 2 - 1 ≠ 0) ∨ ∃ u, u ≠ 0 ∧ x t = x u ∧ y t ≠ y u
+  rich : ∃ t u v, t ≠ 0 ∧ u ≠ 0 ∧ v ≠ 0 ∧ x t = x u ∧ y t ≠ y u ∧ x t ≠ x v
   H : ℕ → Set (T → k)
   one_mem : 1 ∈ H 0
   s_mem : s ∈ H 1
   x_mem : x ∈ H 2
   y_mem : y ∈ H 3
   mul_mem {m n} {g h} : g ∈ H m → h ∈ H n → g * h ∈ H (m + n)
-  boost : ∀ n, 2 ≤ n → ∀ S : Finset T, ∃ D : Finset T,
-    D.card = n ∧ Disjoint D S ∧ ∃ g ∈ H n, ∀ t, g t = 0 ↔ t ∈ D
+  boost
+    : ∀ n,
+      2 ≤ n
+        → ∀ S : Finset T, ∃ D : Finset T,
+          D.card = n ∧ Disjoint D S ∧ ∃ g ∈ H n, ∀ t, g t = 0 ↔ t ∈ D
 
 variable [Ring R] [Algebra k R]
 
@@ -71,8 +75,10 @@ lemma High.stripped (P : High B b U) (p : T → Rˣ) :
   code hd := (P.code hd).stripped p
   mult hd hf hg := by rw [mem_strip, sm_act]; exact P.mult hd hf hg
 
-/-- Recover degree d by imposing membership after all scalar boosts into
-the range of given degrees. -/
+/--
+Recover degree d by imposing membership after all scalar boosts into
+the range of given degrees.
+-/
 def low (B : Base T k) (b : ℕ) (U : ℕ → Set (T → R)) (d : ℕ) : Set (T → R) :=
   {f | ∀ n, b ≤ d + n → ∀ g ∈ B.H n, sm g f ∈ U (d + n)}
 
@@ -89,10 +95,12 @@ lemma scancel {a : k} (ha : a ≠ 0) {x y : R} : a • x = a • y ↔ x = y :=
 
 namespace LowAux
 
-/-- To interpolate in degree d at S from data a:
-boost by g with zero set D, and interpolate at S ∪ D. -/
-structure PartialTuple (B : Base T k) (b : ℕ) (U : ℕ → Set (T → R)) (d : ℕ)
-    (S : Finset T) (a : T → R) where
+/--
+To interpolate in degree d at S from data a:
+boost by g with zero set D, and interpolate at S ∪ D.
+-/
+structure PartialTuple
+    (B : Base T k) (b : ℕ) (U : ℕ → Set (T → R)) (d : ℕ) (S : Finset T) (a : T → R) where
   D : Finset T
   disj : Disjoint D S
   high : b ≤ d + D.card

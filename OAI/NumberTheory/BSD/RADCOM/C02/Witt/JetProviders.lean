@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Prism
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Equations
 
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -252,7 +251,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Witt
 open OAI.NumberTheory.RankCircuits NumberField
 open scoped TensorProduct
 
-public theorem jetRowAPI [PrismAPI] : JetRowAPI where
+public instance jetRowAPI [PrismAPI] : JetRowAPI where
   length := jet_length
   increment σ q rs hrs _ _ := jet_increment σ q rs hrs
   conversion := conversion
@@ -276,8 +275,7 @@ lemma scalar (k : ℕ) (a : ℝ) :
   rw [W.scalar_self]
   exact map_mul (W.scalar B) r y
 
-def scalarMap (k : ℕ) (a : ℝ) :
-    (Ainf p ⧸ rect p k a) →+* (W p B ⧸ window p B k a) :=
+def scalarMap (k : ℕ) (a : ℝ) : (Ainf p ⧸ rect p k a) →+* (W p B ⧸ window p B k a) :=
   Ideal.quotientMap _ (W.scalar B) (scalar p B k a)
 
 variable {p} {F : Type} [Field F] (r : Row p (𝓞 F)) (a : ℝ)

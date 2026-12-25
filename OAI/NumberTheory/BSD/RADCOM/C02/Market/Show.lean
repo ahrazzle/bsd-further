@@ -18,8 +18,7 @@ structure Note (α : Type) where
   read : α → Y
 
 /-- Disjoint outputs for two given fresh symbols. -/
-def Note.Apart (n : Note (α × ξ)) (a b : ξ) : Prop :=
-  ∀ x y : α, n.read (x,a) ≠ n.read (y,b)
+def Note.Apart (n : Note (α × ξ)) (a b : ξ) : Prop := ∀ x y : α, n.read (x, a) ≠ n.read (y, b)
 
 /-- One matrix observation over an alphabet. -/
 structure Hit (K : Type) [Field K] (α : Type) where
@@ -30,8 +29,10 @@ structure Hit (K : Type) [Field K] (α : Type) where
   row : Fan.Base
   width : dist col row = card.H
 
-/-- A submission under packet(s) with joint alphabet `α`.
-`ξ` is the fresh alphabet. Use finite nonempty `α`, `ξ`. -/
+/--
+A submission under packet(s) with joint alphabet `α`.
+`ξ` is the fresh alphabet. Use finite nonempty `α`, `ξ`.
+-/
 structure Show (K : Type) [Field K] (α ξ : Type) where
   I : Type
   J : Type
@@ -44,7 +45,6 @@ structure Show (K : Type) [Field K] (α ξ : Type) where
 attribute [instance] Show.manyI Show.manyJ
 
 /-- Total budget for archimedean height excess at scale 1. -/
-def Show.charge (q : Show K α ξ) : ℝ :=
-  ∑ i, (q.hit i).card.budget
+def Show.charge (q : Show K α ξ) : ℝ := ∑ i, (q.hit i).card.budget
 
 end OAI.NumberTheory.BSD.RADCOM.Rostrum

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.PeakAdd
@@ -11,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} {s t : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 open Square.Curve
 
@@ -20,14 +19,14 @@ namespace Dawn
 variable (d : Dawn o)
 include d
 
-omit d [PlaceAPI] in
+omit d in
 theorem sec_unit (z : Archive) (rx : Regular x) :
     (z.main.V x).volumeUnit = z.main.G.res x := by
   have e := z.main.dim_V (rx.width z)
   rw [volumeUnit,e]
   exact max_eq_left (by rtrop)
 
-omit d [PlaceAPI] in
+omit d in
 theorem slot_unit (z : Archive) (hs : s.Good gS) :
     (z.main.X s).volumeUnit = z.main.G.res s.mu :=
   sec_unit z (by trop)

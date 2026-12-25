@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Solo
@@ -8,10 +9,8 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits
-open Config DeskTheory DeskTheory.Proof
+open XCfg DeskTheory DeskTheory.Proof
 open Flow (Test)
-open Filter
-open scoped Topology
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B D : Type}
@@ -20,11 +19,11 @@ open Wind
 variable {ι : Type} [Fintype ι]
 
 variable {a : Chart S ι} {p q : Face ι} {f : α → A} {g : α → B}
-variable {b : Booth C α} {u v w : Config S K α} {c d : ℝ}
+variable {b : Booth C α} {u v w : XCfg S K α} {c d : ℝ}
 
 /-- Recovering an auxiliary test from the background. If charging c,
 may use the entire test arbitrarily often in subsequent steps. -/
-structure Offer (b : Booth C α) (u v : Config S K α) (c : ℝ) : Prop where
+structure Offer (b : Booth C α) (u v : XCfg S K α) (c : ℝ) : Prop where
   good : v.Good
   le {z} : (u + z).Good → b.q (u + z + v) ≤ b.q (u + z) + c
 
@@ -55,7 +54,7 @@ lemma then_offer (h : Offer b u v c) (g : Offer b (u+v) w d) : Offer b u w (c+d)
   rw [add_comm v w, ← add_assoc]
   exact b.mono (hz.add g.good) h.good
 
-lemma sum {i : Type*} (s : Finset i) (v : i → Config S K α) (c : i → ℝ)
+lemma sum {i : Type*} (s : Finset i) (v : i → XCfg S K α) (c : i → ℝ)
     (h : ∀ j ∈ s, Offer b u (v j) (c j)) : Offer b u (∑ j ∈ s, v j) (∑ j ∈ s, c j) := by
   classical
   induction s using Finset.induction with
@@ -103,7 +102,7 @@ lemma copy (h : Offer b u (tap a f p) c) (q) :
 
 end Offer
 
-abbrev Knows (b : Booth C α) (u : Config S K α) (a : Chart S ι) (f : α → A) (p : Face ι) :=
+abbrev Knows (b : Booth C α) (u : XCfg S K α) (a : Chart S ι) (f : α → A) (p : Face ι) :=
   Offer b u (tap a f p) 0
 
 end OAI.NumberTheory.EllipticRank.ANG

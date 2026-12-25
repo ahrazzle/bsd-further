@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Contest
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Chart
@@ -15,11 +16,11 @@ open Split Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
 
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle]
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 open Chart Word Set
 
-omit [C.FlatRects] [Ready C] in
+omit [Ready C] in
 private lemma chart_exists {v : Word C} {p : Cyl C} (pv : p ∈ v.has)
     (id : IsIdempotentElem p) :
     ∃ X : C.Ob, ∃ x : Chart X, x.word = v ∧ x.e = p := by
@@ -116,7 +117,7 @@ structure Template (M : Contest C t) {W : Arena M.input G} (S : Solution W η) w
   plays : (a ⋈ₒ (M.point S.y ⋈ₒ f)).Plays d S.d
 
 section
-omit [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+omit [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 omit [C.Rectangle] in
 lemma Contest.point_set (M : Contest C t) (y) :

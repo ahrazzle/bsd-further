@@ -172,7 +172,7 @@ lemma pair_z (q : Pair z) (hq : color q.i = h)
     q.map_mark_pair W T hq hb hr hn hc hle ht g (d := d)
       (by rwa [di]) (by rwa [dj]) (by rwa [di, dj])
 
-variable [W.TorComplete] [LoomTheory] [PairedThm.{0,1}] [JetLaw] [PacketRF.Pricing] [Pen.Steps]
+variable [W.TorComplete] [LoomTheory] [JetLaw] [PacketRF.Pricing] [Pen.Steps]
 
 lemma growth
     (hv : v.Strong y c K)

@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Chart
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Faces
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
 public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
 public import Mathlib.MeasureTheory.Group.Convolution
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

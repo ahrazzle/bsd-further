@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Table
@@ -52,7 +53,6 @@ lemma concat_prod_iso [Finite I] (x : I → Gen K R)
   · suffices (a ∉ Gen.tags s x → z.view.rel a u w) by simpa [ja] using this
     exact fun h => Classical.byContradiction fun k => h (pour ⟨_, _, k⟩)
 
-
 end
 
 lemma prod_wire_iso (K R S : Type) [Field K] [Finite R] [Finite S] (a) :
@@ -70,58 +70,55 @@ lemma prod_wire_iso (K R S : Type) [Field K] [Finite R] [Finite S] (a) :
     simp [Gen.wire, Matrix.one_apply, ite_and]
     split_ifs <;> rfl
 
-
 variable {I : Type 1} {K : Type} [Field K] [CharZero K] {S : Setup K I}
 
 namespace Table
 variable (T : Table S) {A B C D : Rows I}
 
-theorem prod_o :
-    T.prod (T.X A).o (T.X B).o = (T.X (A.prod B)).o := by
+theorem prod_o : T.prod (T.X A).o (T.X B).o = (T.X (A.prod B)).o := by
   rw [← T.deck_wire, ← T.deck_wire, ← T.deck_prod .wire .wire, ← T.deck_wire]
   exact T.deck_iso (.prod .wire .wire) (.of_forall fun _ => ⟨_, prod_wire_iso ..⟩)
 
-theorem prod_perm (g : A.Gate C) (h : B.Gate D) (x : T.X A) (y : T.X B) :
-    T.prod (T.perm g x) (T.perm h y) = T.perm (g.prod h) (T.prod x y) := by
+theorem prod_perm (g : A.Gate C) (h : B.Gate D) (x : T.X A) (y : T.X B)
+    : T.prod (T.perm g x) (T.perm h y) = T.perm (g.prod h) (T.prod x y) := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   obtain ⟨y, hy, rfl⟩ := T.repr y
   rw [← T.deck_perm g hx, ← T.deck_perm h hy, ← T.deck_prod (hx.rows _) (hy.rows _),
     ← T.deck_prod hx hy, ← T.deck_perm _ (hx.prod hy)]
   rfl
 
-theorem prod_swap (x : T.X A) (y : T.X B) :
-    T.perm (.swap A B) (T.prod x y) = T.prod y x := by
+theorem prod_swap (x : T.X A) (y : T.X B) : T.perm (.swap A B) (T.prod x y) = T.prod y x := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   obtain ⟨y, hy, rfl⟩ := T.repr y
   rw [← T.deck_prod hx hy, ← T.deck_prod hy hx, ← T.deck_perm _ (hx.prod hy)]
-  exact T.deck_iso ((hx.prod hy).rows _) (.of_forall fun _ =>
-    ⟨Equiv.prodComm .., fun _ _ _ => and_comm, fun _ => add_comm .., fun _ _ => mul_comm ..⟩)
+  exact T.deck_iso ((hx.prod hy).rows _)
+    (.of_forall fun _ =>
+      ⟨Equiv.prodComm .., fun _ _ _ => and_comm, fun _ => add_comm .., fun _ _ => mul_comm ..⟩)
 
-
-theorem prod_assoc (x : T.X A) (y : T.X B) (z : T.X C) :
-    T.perm (.assoc A B C) (T.prod (T.prod x y) z) = T.prod x (T.prod y z) := by
+theorem prod_assoc (x : T.X A) (y : T.X B) (z : T.X C)
+    : T.perm (.assoc A B C) (T.prod (T.prod x y) z) = T.prod x (T.prod y z) := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   obtain ⟨y, hy, rfl⟩ := T.repr y
   obtain ⟨z, hz, rfl⟩ := T.repr z
   rw [← T.deck_prod hx hy, ← T.deck_prod (hx.prod hy) hz, ← T.deck_prod hy hz,
     ← T.deck_prod hx (hy.prod hz), ← T.deck_perm _ ((hx.prod hy).prod hz)]
-  exact T.deck_iso (((hx.prod hy).prod hz).rows _) (.of_forall fun _ =>
-    ⟨Equiv.prodAssoc .., fun _ _ _ => and_assoc, fun _ => add_assoc .., fun _ _ => mul_assoc ..⟩)
+  exact T.deck_iso (((hx.prod hy).prod hz).rows _)
+    (.of_forall fun _ =>
+      ⟨Equiv.prodAssoc .., fun _ _ _ => and_assoc, fun _ => add_assoc .., fun _ _ => mul_assoc ..⟩)
 
 theorem prod_runit (x : T.X A) : T.perm (.runit A) (T.prod x (T.X _).o) = x := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   rw [← T.deck_wire, ← T.deck_prod hx .wire, ← T.deck_perm _ (hx.prod .wire)]
-  refine T.deck_iso ((hx.prod .wire).rows _) (.of_forall fun i =>
-    ⟨Equiv.prodPUnit _, ?_, fun _ => add_zero _, ?_⟩)
+  refine T.deck_iso ((hx.prod .wire).rows _)
+    (.of_forall fun i => ⟨Equiv.prodPUnit _, ?_, fun _ => add_zero _, ?_⟩)
   · exact fun _ _ _ => and_iff_left (fun _ => rfl)
   · intro r a
     change (x i).T r a.1 * (Gen.wire K Unit 0).T () () = (x i).T r a.1
     simp [Gen.wire]
 
-
-theorem prod_exchange (x : T.X A) (y : T.X B) (z : T.X C) (w : T.X D) :
-    T.perm (fun _ => Equiv.prodProdProdComm ..) (T.prod (T.prod x y) (T.prod z w)) =
-      T.prod (T.prod x z) (T.prod y w) := by
+theorem prod_exchange (x : T.X A) (y : T.X B) (z : T.X C) (w : T.X D)
+    : T.perm (fun _ => Equiv.prodProdProdComm ..) (T.prod (T.prod x y) (T.prod z w))
+      = T.prod (T.prod x z) (T.prod y w) := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   obtain ⟨y, hy, rfl⟩ := T.repr y
   obtain ⟨z, hz, rfl⟩ := T.repr z
@@ -129,55 +126,59 @@ theorem prod_exchange (x : T.X A) (y : T.X B) (z : T.X C) (w : T.X D) :
   rw [← T.deck_prod hx hy, ← T.deck_prod hz hw, ← T.deck_prod hx hz, ← T.deck_prod hy hw,
     ← T.deck_prod (hx.prod hy) (hz.prod hw), ← T.deck_prod (hx.prod hz) (hy.prod hw),
     ← T.deck_perm _ ((hx.prod hy).prod (hz.prod hw))]
-  exact T.deck_iso (((hx.prod hy).prod (hz.prod hw)).rows _) (.of_forall fun _ =>
-    ⟨Equiv.prodProdProdComm .., fun _ _ _ => and_and_and_comm,
-      fun _ => add_add_add_comm .., fun _ _ => mul_mul_mul_comm ..⟩)
+  exact T.deck_iso (((hx.prod hy).prod (hz.prod hw)).rows _)
+    (.of_forall fun _ => ⟨
+      Equiv.prodProdProdComm ..,
+      fun _ _ _ => and_and_and_comm,
+      fun _ => add_add_add_comm ..,
+      fun _ _ => mul_mul_mul_comm ..
+    ⟩)
 
-
-theorem lift_prod (x : T.X A) (y : T.X B) (r : ℝ) :
-    T.prod ((T.X A).lift x r) y = (T.X _).lift (T.prod x y) r := by
+theorem lift_prod (x : T.X A) (y : T.X B) (r : ℝ)
+    : T.prod ((T.X A).lift x r) y = (T.X _).lift (T.prod x y) r := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   obtain ⟨y, hy, rfl⟩ := T.repr y
-  rw [← T.deck_shift hx, ← T.deck_prod (hx.shift _) hy,
-    ← T.deck_prod hx hy, ← T.deck_shift (hx.prod hy)]
-  exact T.deck_iso ((hx.shift _).prod hy) (.of_forall fun _ =>
-    ⟨Equiv.refl _, fun _ _ _ => .rfl, fun _ => add_right_comm .., fun _ _ => rfl⟩)
+  rw [← T.deck_shift hx, ← T.deck_prod (hx.shift _) hy, ← T.deck_prod hx hy,
+    ← T.deck_shift (hx.prod hy)]
+  exact T.deck_iso ((hx.shift _).prod hy)
+    (.of_forall fun _ =>
+      ⟨Equiv.refl _, fun _ _ _ => .rfl, fun _ => add_right_comm .., fun _ _ => rfl⟩)
 
-theorem prod_lift (x : T.X A) (y : T.X B) (r : ℝ) :
-    T.prod x ((T.X B).lift y r) = (T.X _).lift (T.prod x y) r := by
+theorem prod_lift (x : T.X A) (y : T.X B) (r : ℝ)
+    : T.prod x ((T.X B).lift y r) = (T.X _).lift (T.prod x y) r := by
   apply T.perm_injective (.swap A B)
   rw [T.prod_swap, T.perm_lift, T.prod_swap, T.lift_prod]
 
-theorem sup_prod (x x' : T.X A) (y : T.X B) :
-    T.prod (x ⊔ x') y = T.prod x y ⊔ T.prod x' y := by
+theorem sup_prod (x x' : T.X A) (y : T.X B) : T.prod (x ⊔ x') y = T.prod x y ⊔ T.prod x' y := by
   obtain ⟨x, hx, rfl, rfl⟩ := T.repr_two x x'
   obtain ⟨y, hy, rfl⟩ := T.repr y
-  rw [← T.deck_concat_bool x hx hy.uses_close,
-    ← T.deck_prod (.concat hx hy.uses_close) hy,
+  rw [← T.deck_concat_bool x hx hy.uses_close, ← T.deck_prod (.concat hx hy.uses_close) hy,
     ← T.deck_prod (hx _) hy, ← T.deck_prod (hx _) hy,
-    ← T.deck_concat_bool (A := A.prod B) (fun j i => (x j i).prod (y i))
-      (fun j => (hx j).prod hy) hy.uses_close]
+    ← T.deck_concat_bool (A := A.prod B)
+      (fun j i => (x j i).prod (y i))
+      (fun j => (hx j).prod hy)
+      hy.uses_close]
   exact T.deck_iso ((Near.concat hx hy.uses_close).prod hy)
     (.of_forall fun _ => ⟨_, concat_prod_iso _ (in_uses _)⟩)
 
-theorem prod_sup (x : T.X A) (y y' : T.X B) :
-    T.prod x (y ⊔ y') = T.prod x y ⊔ T.prod x y' := by
+theorem prod_sup (x : T.X A) (y y' : T.X B) : T.prod x (y ⊔ y') = T.prod x y ⊔ T.prod x y' := by
   apply T.perm_injective (.swap A B)
   rw [T.prod_swap, T.perm_sup, T.prod_swap, T.prod_swap, T.sup_prod]
 
-theorem prod_mono {x x' : T.X A} {y y' : T.X B} (hx : x ≤ x') (hy : y ≤ y') :
-    T.prod x y ≤ T.prod x' y' := by
+theorem prod_mono {x x' : T.X A} {y y' : T.X B} (hx : x ≤ x') (hy : y ≤ y')
+    : T.prod x y ≤ T.prod x' y' := by
   refine le_trans (b := T.prod x y') ?_ ?_
   · rw [← sup_eq_right, ← T.prod_sup, sup_eq_right.mpr hy]
   · rw [← sup_eq_right, ← T.sup_prod, sup_eq_right.mpr hx]
 
 open scoped Kronecker
 
-def _root_.OAI.NumberTheory.BSD.RADCOM.Print.RowsMat.prod (m : RowsMat K A C) (n : RowsMat K B D) :
-    RowsMat K (A.prod B) (C.prod D) := fun i => m i ⊗ₖ n i
+def _root_.OAI.NumberTheory.BSD.RADCOM.Print.RowsMat.prod (m : RowsMat K A C) (n : RowsMat K B D)
+    : RowsMat K (A.prod B) (C.prod D) := fun i =>
+  m i ⊗ₖ n i
 
-theorem prod_push (m : RowsMat K A C) (n : RowsMat K B D) (x : T.X A) (y : T.X B) :
-    T.prod (T.push m x) (T.push n y) = T.push (m.prod n) (T.prod x y) := by
+theorem prod_push (m : RowsMat K A C) (n : RowsMat K B D) (x : T.X A) (y : T.X B)
+    : T.prod (T.push m x) (T.push n y) = T.push (m.prod n) (T.prod x y) := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   obtain ⟨y, hy, rfl⟩ := T.repr y
   rw [T.push_deck m hx, T.push_deck n hy, ← T.deck_prod hx hy,
@@ -186,9 +187,8 @@ theorem prod_push (m : RowsMat K A C) (n : RowsMat K B D) (x : T.X A) (y : T.X B
   funext i
   simp [Gen.prod, Gen.left, RowsMat.prod, Matrix.mul_kronecker_mul]
 
-
-theorem push_prod (m : RowsMat K A C) (x : T.X A) (y : T.X B) :
-    T.prod (T.push m x) y = T.push (m.prod (fun _ => 1)) (T.prod x y) := by
+theorem push_prod (m : RowsMat K A C) (x : T.X A) (y : T.X B)
+    : T.prod (T.push m x) y = T.push (m.prod (fun _ => 1)) (T.prod x y) := by
   rw [← T.prod_push, T.push_id]
 
 end Table

@@ -29,16 +29,15 @@ open scoped Topology
 -- Open this namespace to use UL notation and API.
 open OAI.NumberTheory.Transcendence.Schanuel.CAT
 
-abbrev Ultra {ι : Type*} (U : Ultrafilter ι) (X : ι → Type*)
-    [∀ i, MetricSpace (X i)] [∀ i, Zero (X i)] :=
+abbrev Ultra
+    {ι : Type*} (U : Ultrafilter ι) (X : ι → Type*) [∀ i, MetricSpace (X i)] [∀ i, Zero (X i)] :=
   UL U (0 : ∀ i, X i)
 
 /-- Bounded scalar rates, so that translations survive a limit. -/
 class RateBound {ι : Type*} (U : Ultrafilter ι) (X : ι → Type*) [∀ i, Shift (X i)] : Prop where
   lim : ∃ r, Tendsto (fun i => rate (X i)) U (𝓝 r)
 
-instance {ι : Type*} (U : Ultrafilter ι) (X : Type*) [Shift X] :
-    RateBound U (fun _ => X) :=
+instance {ι : Type*} (U : Ultrafilter ι) (X : Type*) [Shift X] : RateBound U (fun _ => X) :=
   ⟨⟨_, tendsto_const_nhds⟩⟩
 
 end OAI.NumberTheory.HeckeWeil.AR
@@ -48,10 +47,9 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.CAT.UL
 open OAI.NumberTheory.HeckeWeil.AR Filter
 open scoped Topology
 
-variable {ι : Type*} {U : Ultrafilter ι}
-  {X Y Z : ι → Type*}
-  {x y : ∀ i, X i}
-  {o : ∀ i, X i} {p : ∀ i, Y i} {q : ∀ i, Z i}
+variable
+  {ι : Type*} {U : Ultrafilter ι} {X Y Z : ι → Type*}
+  {x y : ∀ i, X i} {o : ∀ i, X i} {p : ∀ i, Y i} {q : ∀ i, Z i}
 
 section
 variable [∀ i, MetricSpace (X i)]
@@ -170,13 +168,14 @@ lemma Lim.dilConst (hx : Lim x a) (t : ℝ) :
 instance [Free U] : Cone (Ultra U X) where
   dil_nonpos ht a := (a.lim_rep.dilConst _).eq lim_zero fun _ => dil_nonpos ht _
   dil_one a := (a.lim_rep.dilConst _).eq a.lim_rep fun _ => dil_one _
-  dil_mul ht hs a := (a.lim_rep.dilConst _).eq ((a.lim_rep.dilConst _).dilConst _)
-    fun _ => dil_mul ht hs _
-
-  dist_dil ht a b := unique_real ((a.lim_rep.dilConst _).dist (b.lim_rep.dilConst _))
-    ((a.lim_rep.dist b.lim_rep).const_mul _) fun _ => dist_dil ht ..
-  dist_dil_self ht hs a := unique_real ((a.lim_rep.dilConst _).dist (a.lim_rep.dilConst _))
-    (a.lim_rep.size.const_mul _) fun _ => dist_dil_self ht hs ..
+  dil_mul ht hs a :=
+    (a.lim_rep.dilConst _).eq ((a.lim_rep.dilConst _).dilConst _) fun _ => dil_mul ht hs _
+  dist_dil ht a b :=
+    unique_real ((a.lim_rep.dilConst _).dist (b.lim_rep.dilConst _))
+      ((a.lim_rep.dist b.lim_rep).const_mul _) fun _ => dist_dil ht ..
+  dist_dil_self ht hs a :=
+    unique_real ((a.lim_rep.dilConst _).dist (a.lim_rep.dilConst _)) (a.lim_rep.size.const_mul _)
+      fun _ => dist_dil_self ht hs ..
 
 end
 
@@ -224,17 +223,19 @@ lemma Lim.len {a : Ultra U X} (hx : Lim x a) :
 instance : Axis (UL U o) where
   rate_nonneg := ge_of_tendsto' tendsto_rate fun _ => rate_nonneg
   shift_zero a := (a.lim_rep.shiftConst _).eq a.lim_rep fun _ => shift_zero _
-  shift_shift a _ _ := ((a.lim_rep.shiftConst _).shiftConst _).eq
-    (a.lim_rep.shiftConst _) fun _ => shift_shift ..
+  shift_shift a _ _ :=
+    ((a.lim_rep.shiftConst _).shiftConst _).eq (a.lim_rep.shiftConst _) fun _ => shift_shift ..
   len_zero := unique_real lim_zero.len_sub tendsto_const_nhds fun _ => sub_self _
-  len_shift a s := unique_real (a.lim_rep.shiftConst s).len_sub
-    (a.lim_rep.len_sub.add (tendsto_rate.mul_const _)) fun _ => by rw [len_shift]; ring
+  len_shift a s :=
+    unique_real (a.lim_rep.shiftConst s).len_sub (a.lim_rep.len_sub.add (tendsto_rate.mul_const _))
+      fun _ => by rw [len_shift]; ring
 
 instance [Free U] : Axial (UL U o) where
-  dist_sq_shift a b _ := unique_real (((a.lim_rep.shiftConst _).dist b.lim_rep).pow 2)
-    ((((a.lim_rep.dist b.lim_rep).pow 2).add
-      ((a.lim_rep.len_diff b.lim_rep).const_mul _)).add (tendsto_rate.mul_const _))
-    fun _ => dist_sq_shift ..
+  dist_sq_shift a b _ :=
+    unique_real (((a.lim_rep.shiftConst _).dist b.lim_rep).pow 2)
+      ((((a.lim_rep.dist b.lim_rep).pow 2).add ((a.lim_rep.len_diff b.lim_rep).const_mul _)).add
+        (tendsto_rate.mul_const _))
+      fun _ => dist_sq_shift ..
 
 lemma lim_anchor {s : ι → ℝ} {t} (hs : Tendsto s U (𝓝 t)) :
     Lim (fun i => anchor (s i)) (anchor t : Ultra U X) :=
@@ -246,8 +247,7 @@ lemma rate_eq {r : ℝ} (hr : ∀ i, rate (X i) = r) :
 
 end
 
-instance [∀ i, AxialCone (X i)] [Free U] [RateBound U X] :
-    AxialCone (Ultra U X) where
+instance [∀ i, AxialCone (X i)] [Free U] [RateBound U X] : AxialCone (Ultra U X) where
 
 section
 variable [∀ i, WBT (X i)] {a b : UL U o}
@@ -266,17 +266,18 @@ lemma Lim.inf (hx : Lim x a) (hy : Lim y b) :
   hx.map₂ hy _ (by simpa using Near.refl (U := U) o)
     (.of_forall fun _ _ _ _ _ => dist_inf_le ..)
 
-instance : Lattice (UL U o) := Lattice.mk'
-  (fun a b => (a.lim_rep.sup b.lim_rep).eq (b.lim_rep.sup a.lim_rep)
-    fun _ => sup_comm ..)
-  (fun a b c => ((a.lim_rep.sup b.lim_rep).sup c.lim_rep).eq
-    (a.lim_rep.sup (b.lim_rep.sup c.lim_rep)) fun _ => sup_assoc ..)
-  (fun a b => (a.lim_rep.inf b.lim_rep).eq (b.lim_rep.inf a.lim_rep)
-    fun _ => inf_comm ..)
-  (fun a b c => ((a.lim_rep.inf b.lim_rep).inf c.lim_rep).eq
-    (a.lim_rep.inf (b.lim_rep.inf c.lim_rep)) fun _ => inf_assoc ..)
-  (fun a b => (a.lim_rep.sup (a.lim_rep.inf b.lim_rep)).eq a.lim_rep fun _ => by simp)
-  (fun a b => (a.lim_rep.inf (a.lim_rep.sup b.lim_rep)).eq a.lim_rep fun _ => by simp)
+instance : Lattice (UL U o) :=
+  Lattice.mk'
+    (fun a b => (a.lim_rep.sup b.lim_rep).eq (b.lim_rep.sup a.lim_rep) fun _ => sup_comm ..)
+    (fun a b c =>
+      ((a.lim_rep.sup b.lim_rep).sup c.lim_rep).eq (a.lim_rep.sup (b.lim_rep.sup c.lim_rep))
+        fun _ => sup_assoc ..)
+    (fun a b => (a.lim_rep.inf b.lim_rep).eq (b.lim_rep.inf a.lim_rep) fun _ => inf_comm ..)
+    (fun a b c =>
+      ((a.lim_rep.inf b.lim_rep).inf c.lim_rep).eq (a.lim_rep.inf (b.lim_rep.inf c.lim_rep))
+        fun _ => inf_assoc ..)
+    (fun a b => (a.lim_rep.sup (a.lim_rep.inf b.lim_rep)).eq a.lim_rep fun _ => by simp)
+    (fun a b => (a.lim_rep.inf (a.lim_rep.sup b.lim_rep)).eq a.lim_rep fun _ => by simp)
 
 lemma Lim.le (hx : Lim x a) (hy : Lim y b)
     (h : ∀ᶠ i in (U : Filter ι), x i ≤ y i) : a ≤ b :=
@@ -297,22 +298,23 @@ instance : ShiftLat (UL U o) where
     exact le_of_tendsto_of_tendsto' hx.len_sub hy.len_sub fun i =>
       sub_le_sub (len_mono (hxy i)) le_rfl
   len_val a b := by
-    apply unique_real ((a.lim_rep.inf b.lim_rep).len_sub.add
-      (a.lim_rep.sup b.lim_rep).len_sub) (a.lim_rep.len_sub.add b.lim_rep.len_sub)
+    apply unique_real ((a.lim_rep.inf b.lim_rep).len_sub.add (a.lim_rep.sup b.lim_rep).len_sub)
+      (a.lim_rep.len_sub.add b.lim_rep.len_sub)
     intro i
     linarith [len_val (a.rep i) (b.rep i)]
   shift_mono t _ _ h := by
     obtain ⟨x, y, hx, hy, hxy⟩ := exists_lim_le h
     exact (hx.shiftConst t).le' (hy.shiftConst t) fun i => shift_mono _ (hxy i)
-  monotone_shift a _ _ h := (a.lim_rep.shiftConst _).le' (a.lim_rep.shiftConst _)
-    fun _ => monotone_shift _ h
+  monotone_shift a _ _ h :=
+    (a.lim_rep.shiftConst _).le' (a.lim_rep.shiftConst _) fun _ => monotone_shift _ h
 
 instance [Free U] : WBT (UL U o) where
-  dist_sq_sort a b c d := le_of_tendsto_of_tendsto'
-    ((((a.lim_rep.inf b.lim_rep).dist (c.lim_rep.inf d.lim_rep)).pow 2).add
-      (((a.lim_rep.sup b.lim_rep).dist (c.lim_rep.sup d.lim_rep)).pow 2))
-    (((a.lim_rep.dist c.lim_rep).pow 2).add ((b.lim_rep.dist d.lim_rep).pow 2))
-    fun _ => dist_sq_sort ..
+  dist_sq_sort a b c d :=
+    le_of_tendsto_of_tendsto'
+      ((((a.lim_rep.inf b.lim_rep).dist (c.lim_rep.inf d.lim_rep)).pow 2).add
+        (((a.lim_rep.sup b.lim_rep).dist (c.lim_rep.sup d.lim_rep)).pow 2))
+      (((a.lim_rep.dist c.lim_rep).pow 2).add ((b.lim_rep.dist d.lim_rep).pow 2))
+      fun _ => dist_sq_sort ..
 
 lemma Lim.gap (hx : Lim x a) (hy : Lim y b) :
     Tendsto (fun i => gap (x i) (y i)) U (𝓝 (gap a b)) :=
@@ -325,8 +327,7 @@ lemma Lim.call (hx : Lim x a) (hy : Lim y b)
 
 end
 
-instance [∀ i, WBTCone (X i)] [RateBound U X] [Free U] :
-    WBTCone (Ultra U X) where
+instance [∀ i, WBTCone (X i)] [RateBound U X] [Free U] : WBTCone (Ultra U X) where
   dil_mono t _ _ h := by
     obtain ⟨x, y, hx, hy, hxy⟩ := exists_lim_le h
     exact (hx.dilConst t).le' (hy.dilConst t) fun i => dil_mono _ (hxy i)

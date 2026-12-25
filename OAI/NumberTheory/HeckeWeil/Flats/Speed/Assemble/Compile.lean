@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Tickets
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Finish
@@ -22,7 +23,6 @@ variable {c : Scale} {π : c.Partition} {s : Stage c} {r : Rep s.src}
 
 lemma size_guess : width (Guess g) ≤ s.dst.mass := by oom
 
-variable [PairAPI]
 
 /-- Run the constituent grids, combine, and squeeze to new slot capacity -/
 def execute (p : Frame s.dst (key s r) × Guess g) :

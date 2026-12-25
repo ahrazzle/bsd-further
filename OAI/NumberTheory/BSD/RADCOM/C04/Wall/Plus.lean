@@ -64,6 +64,20 @@ theorem MarkTyped.snd (h : W.MarkTyped D P m) (h' : W'.MarkTyped D P m') :
   rw [MarkMap.plus, snd_plus (h.on hA hH hx).tgt (h'.on hA hH hx).tgt,
     (h.on hA hH hx).src, (h'.on hA hH hx).src]
 
+theorem Typed.inl (h : W.Typed D) (h' : W'.Typed D) :
+    W.Hom D (W.plus W') (fun A => (W.X A).inl (W'.X A)) where
+  on _ := by simp
+  comm hA hp := by
+    rw [plus_d, plus_inl (h.on hA hp).src (h'.on hA hp).src,
+      (h.on hA hp).tgt, (h'.on hA hp).tgt]
+
+theorem Typed.inr (h : W.Typed D) (h' : W'.Typed D) :
+    W'.Hom D (W.plus W') (fun A => (W.X A).inr (W'.X A)) where
+  on _ := by simp
+  comm hA hp := by
+    rw [plus_d, plus_inr (h.on hA hp).src (h'.on hA hp).src,
+      (h.on hA hp).tgt, (h'.on hA hp).tgt]
+
 end Projections
 
 theorem Laws.plus (h : W.Laws D) (h' : W'.Laws D) (dc : D.Closed) :

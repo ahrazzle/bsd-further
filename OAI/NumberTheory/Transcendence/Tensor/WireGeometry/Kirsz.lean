@@ -27,28 +27,29 @@ variable {F : Family}
 variable {I J : Type} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-theorem dist_move (x y z : E) {t : ℝ} (ht : 0 ≤ t) :
-    dist (lineMap x y t) z ^ 2 =
-      (1-t) * dist x z ^ 2 + t * dist y z ^ 2 - t * (1-t) * dist x y ^ 2 := by
+theorem dist_move (x y z : E) {t : ℝ} (ht : 0 ≤ t)
+    : dist (lineMap x y t) z ^ 2
+      = (1 - t) * dist x z ^ 2 + t * dist y z ^ 2 - t * (1 - t) * dist x y ^ 2 := by
   rw [dist_comm, dist_comm x z, dist_comm y z, dist_comm x y]
   simp only [dist_eq_norm]
-  rw [show z - lineMap x y t = z - x - t • (y - x) by
-        simp [lineMap_apply]; abel, norm_sub_sq_real, real_inner_smul_right,
-    norm_smul, Real.norm_of_nonneg ht, show z - y = z - x - (y - x) by abel]
+  rw [show z - lineMap x y t = z - x - t • (y - x) by simp [lineMap_apply]; abel, norm_sub_sq_real,
+    real_inner_smul_right, norm_smul, Real.norm_of_nonneg ht, show z - y = z - x - (y - x) by abel]
   rw [norm_sub_sq_real (x := z - x)]
   ring
 
-theorem min_flip (x y z : E)
-    (h : ∀ t ∈ Icc (0:ℝ) 1, dist x z ≤ dist (lineMap x y t) z)
-    {t : ℝ} (ht : 0 ≤ t) : dist x y ≤ dist (lineMap x z t) y := by
+theorem min_flip
+    (x y z : E) (h : ∀ t ∈ Icc (0 : ℝ) 1, dist x z ≤ dist (lineMap x y t) z) {t : ℝ} (ht : 0 ≤ t)
+    : dist x y ≤ dist (lineMap x z t) y := by
   have he : dist x y ^ 2 ≤ dist y z ^ 2 - dist x z ^ 2 := by
-    have ha : Continuous (fun t : ℝ => (1-t) * dist x y ^ 2) := by fun_prop
-    simpa using le_of_tendsto (ha.continuousWithinAt (x := 0) (s := Ioi 0)) (b := dist y z ^ 2 - dist x z ^ 2) (by
-      filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with s hs
-      apply le_of_mul_le_mul_left _ hs.1
-      have := pow_le_pow_left₀ dist_nonneg (h s ⟨hs.1.le, hs.2⟩) 2
-      rw [dist_move _ _ _ hs.1.le] at this
-      linarith only [this])
+    have ha : Continuous (fun t : ℝ => (1 - t) * dist x y ^ 2) := by fun_prop
+    simpa using
+      le_of_tendsto (ha.continuousWithinAt (x := 0) (s := Ioi 0)) (b := dist y z ^ 2 - dist x z ^ 2)
+        (by
+          filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with s hs
+          apply le_of_mul_le_mul_left _ hs.1
+          have := pow_le_pow_left₀ dist_nonneg (h s ⟨hs.1.le, hs.2⟩) 2
+          rw [dist_move _ _ _ hs.1.le] at this
+          linarith only [this])
   apply le_of_sq_le_sq _ dist_nonneg
   rw [dist_move _ _ _ ht, dist_comm z y]
   linarith only [mul_le_mul_of_nonneg_left he ht, mul_nonneg (sq_nonneg t) (sq_nonneg (dist x z))]
@@ -56,27 +57,23 @@ theorem min_flip (x y z : E)
 section Insert
 
 -- just a predicate on positions and metrics
-def feasible (F : Family) (d : Distance I) (p : I → E)
-    (x : E) (e : Distance (Option I)) : Prop :=
-  F.good e ∧ e.pull some = d ∧
-  ∀ a, e none (some a) ≤ dist x (p a)
+def feasible (F : Family) (d : Distance I) (p : I → E) (x : E) (e : Distance (Option I)) : Prop :=
+  F.good e ∧ e.pull some = d ∧ ∀ a, e none (some a) ≤ dist x (p a)
 
 variable {d : Distance I} {p : I → E}
 
-theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
-    IsCompact {P : E × Distance (Option I) | dist P.1 z ≤ R ∧ feasible F d p P.1 P.2} := by
+theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ)
+    : IsCompact {P : E × Distance (Option I) | dist P.1 z ≤ R ∧ feasible F d p P.1 P.2} := by
   let b : Distance (Option I)
     | none, none => 0
     | some a, none => R + dist z (p a)
     | none, some a => R + dist z (p a)
     | some a, some b => d a b
   let := FiniteDimensional.proper_real E
-  apply ((isCompact_closedBall z R).prod
-    (isCompact_Icc (a := 0) (b := b))).of_isClosed_subset
+  apply ((isCompact_closedBall z R).prod (isCompact_Icc (a := 0) (b := b))).of_isClosed_subset
   · refine (isClosed_le (by fun_prop) continuous_const).and
       (((F.closed _).preimage continuous_snd).and
-      ((isClosed_eq ((Distance.continuous_pull _).comp continuous_snd) continuous_const).and
-        ?_))
+        ((isClosed_eq ((Distance.continuous_pull _).comp continuous_snd) continuous_const).and ?_))
     rw [Set.ofPred_forall]
     exact isClosed_iInter fun a => isClosed_le (by fun_prop) (by fun_prop)
   · rintro ⟨x, e⟩ ⟨hx, he, hed, hr⟩
@@ -86,7 +83,7 @@ theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
     change e ≤ b
     have hub (a : I) : e none (some a) ≤ R + dist z (p a) :=
       (hr a).trans ((dist_triangle _ z _).trans (by gcongr))
-    rintro (_|a) (_|c)
+    rintro (_ | a) (_ | c)
     · exact (hl.self _).le
     · exact hub _
     · rw [hl.comm]
@@ -94,11 +91,12 @@ theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
     · exact (Distance.of_pull_eq hed _ _).le
 
 /-- We can move towards any active site. -/
-theorem feasible.move (hd : ∀ a b, d a b ≤ dist (p a) (p b))
+theorem feasible.move
+    (hd : ∀ a b, d a b ≤ dist (p a) (p b))
     {x : E} {e : Distance (Option I)} (h : feasible F d p x e)
     {a : I} (ha : e none (some a) = dist x (p a))
-    {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
-    ∃ e', feasible F d p (lineMap x (p a) t) e' := by
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
+    : ∃ e', feasible F d p (lineMap x (p a) t) e' := by
   obtain ⟨e', he', he, hb⟩ := F.insert h.1 none (some a) _ ht
   let g : Option I → Option (Option I) := Option.map some
   refine ⟨e'.pull g, F.pull he' g, ?_, ?_⟩
@@ -120,18 +118,19 @@ theorem feasible.move (hd : ∀ a b, d a b ≤ dist (p a) (p b))
     · rw [Distance.of_pull_eq h.2.1]
       exact hd _ _
 
-theorem insert [FiniteDimensional ℝ E] (hc : F.good d)
-    (hd : ∀ a b, d a b ≤ dist (p a) (p b)) (z : E) :
-    ∃ e, feasible F d p z e := by
+theorem insert
+    [FiniteDimensional ℝ E] (hc : F.good d) (hd : ∀ a b, d a b ≤ dist (p a) (p b)) (z : E)
+    : ∃ e, feasible F d p z e := by
   let a₀ : I := Classical.ofNonempty
   let g : Option I → I := (·.getD a₀)
   have hf : feasible F d p (p a₀) (d.pull g) := ⟨F.pull hc g, rfl, hd _⟩
-  obtain ⟨⟨x,e⟩, ⟨hx, h⟩, hmin⟩ := (feasible.compact z (dist (p a₀) z)).exists_isMinOn
-    ⟨(p a₀, _), le_rfl, hf⟩ (continuous_fst.dist (continuous_const (y := z))).continuousOn
+  obtain ⟨⟨x, e⟩, ⟨hx, h⟩, hmin⟩ :=
+    (feasible.compact z (dist (p a₀) z)).exists_isMinOn ⟨(p a₀, _), le_rfl, hf⟩
+      (continuous_fst.dist (continuous_const (y := z))).continuousOn
   change feasible F d p x e at h
   have hm {y e'} (hy : feasible F d p y e') : dist x z ≤ dist y z := by
     rcases le_total (dist y z) (dist (p a₀) z) with hy' | hy'
-    · exact @hmin (y,e') ⟨hy',hy⟩
+    · exact @hmin (y, e') ⟨hy', hy⟩
     · exact hx.trans hy'
   have hr : ∀ᶠ t : ℝ in 𝓝[>] 0, ∀ a, e none (some a) ≤ dist (lineMap x z t) (p a) := by
     rw [eventually_all]
@@ -159,12 +158,13 @@ end Insert
 variable [FiniteDimensional ℝ E]
 open Function
 
-public theorem extend (F : Family) (p : J → E) {I : Type} [Fintype I] [Nonempty I]
+public theorem extend
+    (F : Family)
+    (p : J → E)
+    {I : Type} [Fintype I] [Nonempty I]
     {d : Distance I} (hc : F.good d)
-    (f : I → J) (hf : Injective f)
-    (hd : ∀ a b, d a b ≤ dist (p (f a)) (p (f b))) :
-    ∃ e : Distance J, F.good e ∧ e.pull f = d ∧
-      ∀ a b, e a b ≤ dist (p a) (p b) := by
+    (f : I → J) (hf : Injective f) (hd : ∀ a b, d a b ≤ dist (p (f a)) (p (f b)))
+    : ∃ e : Distance J, F.good e ∧ e.pull f = d ∧ ∀ a b, e a b ≤ dist (p a) (p b) := by
   by_cases hs : Surjective f
   · obtain ⟨g, hg⟩ := hs.hasRightInverse
     have hl := hg.leftInverse_of_injective hf
@@ -175,7 +175,7 @@ public theorem extend (F : Family) (p : J → E) {I : Type} [Fintype I] [Nonempt
   obtain ⟨y, hy⟩ := hs
   let g : Option I → J := Option.elim' y f
   have hg : Injective g := by
-    rintro (_|a) (_|b) h
+    rintro (_ | a) (_ | b) h
     · rfl
     · exact (hy _ h.symm).elim
     · exact (hy _ h).elim
@@ -183,7 +183,7 @@ public theorem extend (F : Family) (p : J → E) {I : Type} [Fintype I] [Nonempt
   obtain ⟨e, he, heq, hr⟩ := insert hc (p := p ∘ f) hd (p y)
   have hl := F.laws he
   have hd' : ∀ a b, e a b ≤ dist (p (g a)) (p (g b)) := by
-    rintro (_|a) (_|b)
+    rintro (_ | a) (_ | b)
     · rw [hl.self]; exact dist_nonneg
     · exact hr _
     · rw [hl.comm, dist_comm]; exact hr _

@@ -34,19 +34,10 @@ theorem postHost_iso (a : f.src = s.host) (i : f.Iso) : W.Sat (s.postHost f) := 
   · exact h.host.of_iso ⟨a,rfl⟩ i
   · rw [i.epi.im]; wt
 
-@[wt] theorem preMid (a : f.tgt = s.mid) (i : f.Iso) : W.Sat (s.preMid f) :=
-  h.same (h.valid.same_preMid a i).symm
-
 theorem eta_postHost (a : f.src = s.host) :
     W.η.slice (s.postHost f) = (W.η.slice s).postHost (W.η.arr f) :=
   W.η.slice_postHost h.valid (by wt) a (by wt)
 
-variable [W.Strict]
-
-variable {z : W.G.Slice}
-
 end Sat
-
-variable {z : W.G.Slice} {A : W.C.Ob} [W.Strict]
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

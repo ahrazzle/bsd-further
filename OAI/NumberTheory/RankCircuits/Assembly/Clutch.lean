@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -16,9 +17,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 namespace Cab
 open ScaleSeq St Filter SQ Eng Collision
@@ -50,8 +49,8 @@ lemma launch
   obtain ⟨x,u⟩ := (Set.finite_singleton K).insert (fuel G) |>.insert G.charge |>.insert
     (1000 * overhead z) |>.insert 3200 |>.bddAbove
   refine ⟨x,p,fr,h,t,?_,u (by simp),u (by simp),u (by simp),u (by simp)⟩
-  intro d q χ R r
-  obtain ⟨T,a,b,c⟩ := s d q χ R r
+  intro d q R r
+  obtain ⟨T,a,b,c⟩ := s d q R r
   exact ⟨T,a,b,c.mono (mul_le_mul_of_nonneg_right (u (by simp)) (q.loss_pos d).le)⟩
 
 variable (c : F.Clutch G ε K) [Fintype I]
@@ -60,7 +59,7 @@ local notation "Y" => Param.y 0
 local notation "stampFor" q:max j:max => F.seal L.d q j c.pace.eps
 
 /-- Launch Award at every sufficiently slow stabilization. -/
-theorem prize [Soundness] [Engine] (q : Strip) (j : L.d.Reg)
+theorem prize [Engine] (q : Strip) (j : L.d.Reg)
     (legality : L.Legal (airspace z)) :
     let m := stampFor q j
     ∀ᶠ b in Swell,
@@ -91,7 +90,6 @@ def Tap (j : d.Reg) (R B : (V).Flag) :=
 
 variable {d q}
 
-omit [PlaceAPI] in
 lemma Tap.eased {j} {R B : (V).Flag} (t : Tap d q j R B) (p : Pace ε) :
     B.Nudged R (ε * std (d.radius q j) / 3) := by
   have k := mul_pos p.1 (std_strictMono (d.radius_pos q j))

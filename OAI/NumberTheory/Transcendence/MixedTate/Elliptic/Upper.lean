@@ -268,7 +268,6 @@ lemma surj_j : Function.Surjective j := by
     slash_action_eq' := by rintro _ ⟨γ,rfl⟩; exact hs γ
     zero_at_cusps' := by
       intro c' hc
-      rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
       rw [OnePoint.isZeroAt_iff_forall_SL2Z hc]
       intro γ _
       change IsZeroAtImInfty (f ∣[(0:ℤ)] γ)
@@ -284,7 +283,7 @@ lemma surj_j : Function.Surjective j := by
 
 /-! ### Exponential notation -/
 
-def ex (z : ℂ) : ℂ := Complex.exp (ω*z)
+def ex (z : ℂ) : ℂ := Complex.exp (ω * z)
 
 lemma ex_add (z t : ℂ) : ex (z+t) = ex z * ex t := by
   rw [ex, mul_add, Complex.exp_add]; rfl

@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj
 
-set_option synthInstance.maxSize 4096
-
 namespace HX
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} [C.Rolls]
@@ -67,8 +65,6 @@ def barDesc (h : X.rollIm a ≤ f.ker) : X.bar a ⟶ₕ Y := f.desc _ h
 def bar (a : G.R) : X.bar a ⟶ₕ Y.bar a :=
   f.quoMap _ _ (by rw [image_rollIm]; exact Sub.roll_le_rollIm ..)
 
-@[legal] theorem legal_bar : Legal (@bar G _ C _) := by unfold bar; legal
-
 @[simp] theorem bar_toBar (a : G.R) (x : X.El s) :
     f.bar a (X.toBar a x) = Y.toBar a (f x) := f.quoMap_proj ..
 
@@ -103,8 +99,6 @@ def bar (f : X ≃ₕ Y) (a : G.R) : X.bar a ≃ₕ Y.bar a :=
     (by intro x; obtain ⟨x,rfl⟩ := X.toBar_surjective a x; simp)
     (by intro y; obtain ⟨y,rfl⟩ := Y.toBar_surjective a y; simp)⟩
 
-@[legal] theorem legal_bar : Legal (@bar G _ C _) := by unfold bar; legal
-
 theorem bar_hom (f : X ≃ₕ Y) (a : G.R) : (f.bar a).hom = f.hom.bar a := rfl
 
 end Obj.Iso
@@ -113,8 +107,6 @@ namespace Obj
 
 def barCut (X : C.Obj) (h : a ≤ b) : X.bar b ⟶ₕ X.bar a :=
   (X.toBar a).barDesc (by rw [toBar_ker]; exact X.rollIm_anti h)
-
-@[legal] theorem legal_barCut : Legal (@barCut G _ C _) := by unfold barCut; legal
 
 variable (X) (h : a ≤ b)
 

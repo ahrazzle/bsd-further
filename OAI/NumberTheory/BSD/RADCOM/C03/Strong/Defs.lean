@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
@@ -49,14 +50,6 @@ structure Builder (g : W.G.Map V.G) [g.Total] [g.PP] [g.Sym] [g.Strict]
   P_fin {A A'} (h : R A A') {n : ℕ} (p : Pens (Fin n) W.G.Cut) (t : ℝ) :
     p.Nonneg → (∀ i, p.tgt i ≤ (W.η.ob A).full) →
     (V.D A').P (p.map g.cut) t = (W.D A).P p t
-
-/-- Strong builder theorem (assuming this decouples the abelian-envelope
-proof dependency). -/
-class BuildTheory : Prop where
-  build {W V : Coh} [W.Strict] [V.Strict] [W.Metric] [V.Metric]
-    {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict] {R} :
-    Builder W V g R → ∃ F : Strong W V, F.toMap.Over g ∧
-      ∀ ⦃A A'⦄, R A A' → F.c.ob A = A'
 
 end Strong
 end OAI.NumberTheory.BSD.RADCOM.Coh

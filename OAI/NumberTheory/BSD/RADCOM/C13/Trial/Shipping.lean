@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Run
-import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Center
+public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Boxing
+public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Receiving
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Fees
+import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Context
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -42,16 +44,18 @@ lemma center {F : Pen r.T r.D.C}
   rw [cons (fun u => r.D.d (F.obj u)) deg, cons (F.cutDeg X) cut, rank]
   exact le
 
-lemma single [Boxing] [Receiving] {τ}
+public lemma single
+    [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] [PacketAPI] [Match.Service]
+    {τ}
     (h : CostLE (r.token B r.w r.A) (r.bid B e L r.w r.A τ) f) :
     CostLE (r.aim.obj B B.mass) (cone r.p r.aim B e L τ) f := by
-  obtain ⟨X,hx⟩ := Boxing.pack x x.v x.z h.reg
+  obtain ⟨X, hx⟩ := x.pack x.v x.z h.reg
   have pin : CostLE (x.F₀.obj r.pin) (X r.pin) f := by
     rw [Route.pin, x.diag_obj x.v x.z, hx.eq x.v x.z]
     exact cost_pad h r.neutral r.rank
   have ctr := x.center (F := x.F₀) x.panel.ambient.conserved x.rank_ctr
     hx.conserved (hx.reg x.ctr_mem) pin.le
-  exact cost_map ctr x.ender_on x.ender_iso (Receiving.move x hx)
+  exact cost_map ctr x.ender_on x.ender_iso (x.move hx)
 
 /-- F with spectator. -/
 abbrev withSp (S) := x.F₀.tensR S
@@ -83,10 +87,7 @@ lemma compare {N}
   refine x.center bg.conserved ?_ cons ?_ ?_
   · change r.D.r (x.F₀.obj _ * S) = r.D.r (x.F₀.obj _ * S)
     rw [r.D.r_mul, r.D.r_mul, x.rank_ctr]
-  · have m : r.ctr ∈ (x.withSp S).dom := x.ctr_mem
-    obtain ⟨ι, _, Y, prim, eq⟩ := h
-    rw [eq _ m]
-    exact pred_meets_finite (bg.bun m).reg_full (fun i _ hu => hu.inf ((prim i).reg m))
+  · exact h.reg bg.bun x.ctr_mem
   · have pos {a c : ℚ} (ha : ta < a) (hc : tw < c) :
         0 < r.D.r ((x.withSp S).obj (r.diag a c)) := by
       rw [Route.diag, Marks.tail, bg.rank (fun _ => ha) (fun _ => hc)]
@@ -100,25 +101,33 @@ variable {ι : Type}
 
 include hn hr size choice ha hc
 
-lemma compound [Boxing] [Receiving] [Finite ι]
+lemma compound [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] [PacketAPI] [Match.Service]
+    [Finite ι]
     (hk : ∀ i, r.D.Reg S (K i))
     (reg : ∀ i, r.D.Reg (r.token B a c) (r.bid B e L a c (τ i)))
     (cost : CostLE (r.token B a c * S) (lot (r.token B a c) S (r.bid B e L a c ∘ τ) K) f) :
     CostLE (r.aim.obj B B.mass * S)
       (lot (r.aim.obj B B.mass) S (cone r.p r.aim B e L ∘ τ) K) (2*f) := by
-  choose X hx using fun i => Boxing.pack x ha hc (reg i)
+  choose X hx using fun i => x.pack (τ := τ i) ha hc (reg i)
   let N u := lot (x.F₀.obj u) S (fun i => X i u) K
   have joint : Amp.Joint r.mkrs (x.withSp S) ta tw N := by
-    refine ⟨ι, inferInstance, _, fun i =>
-      x.stable.ready.primary hn (hk i) (hx i).toPrimary, ?_⟩
-    intro u _
-    have eq : (x.withSp S).gen.full u = (r.D.η.ob (x.F₀.obj u) * r.D.η.ob S).full := by
-      rwₒ [← Map.ob_mul]
+    let Y i u := X i u * (r.D.η.ob S).full ⊔ x.F₀.gen.full u * K i
+    have prim (i) : Amp.Primary r.mkrs (x.withSp S) ta tw (Y i) :=
+      x.stable.ready.primary hn (hk i) (hx i).toPrimary
+    have eq : meets (x.withSp S).gen.full Y = N := by
+      funext u
+      refine (map_meets_finite (x := (x.withSp S).gen.full) (f := Y)
+        (fun V => V u) (fun _ _ _ => rfl)).trans ?_
+      have full : (x.withSp S).gen.full u = (r.D.η.ob (x.F₀.obj u) * r.D.η.ob S).full := by
+        rwₒ [← Map.ob_mul]
+        rfl
+      rw [full]
       rfl
-    rw [eq]
-    rfl
+    rw [← eq]
+    exact pred_meets_finite (P := Amp.Joint r.mkrs (x.withSp S) ta tw)
+      .full (fun i _ h => .step h (prim i))
   refine lot_map (fun i => ((hx i).reg x.ctr_mem).le) (fun i => (hk i).le)
-    x.ender_on x.ender_iso (fun i => Receiving.move x (hx i))
+    x.ender_on x.ender_iso (fun i => x.move (hx i))
     (x.compare hn hr size choice ha hc joint ?_)
   change CostLE (x.F₀.obj _ * S) (lot (x.F₀.obj _) ..) f
   rw [x.diag_obj ha hc]
@@ -138,7 +147,8 @@ lemma join_eq_lot {A} {l : Loom r.D r.T.E.dyadic}
   rw [le_fmeet_iff, Subtype.forall]
   rfl
 
-lemma amplify [Boxing] [Receiving]
+public lemma amplify
+    [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] [PacketAPI] [Match.Service]
     (hk : ∀ i ∈ u, r.D.Reg S (K i))
     (reg : ∀ i ∈ u, r.D.Reg (r.token B a c) (r.bid B e L a c (τ i)))
     (cost : CostLE (r.token B a c * S) (join (Λ := r.T.E.dyadic) r.p (r.src a c) B e L S u τ K) f) :
@@ -148,17 +158,5 @@ lemma amplify [Boxing] [Receiving]
   exact x.compound hn hr size choice ha hc (fun i => hk _ i.2) (fun i => reg _ i.2) cost
 
 end Run
-
-public theorem shipping [Deal] [Grade] [RFTransport] [Boxing] [Receiving] :
-    Shipping := by
-  constructor
-  intro _ r
-  constructor
-  · intro B ta tw e L ht safe v z τ f
-    obtain ⟨x⟩ := Run.start (r := r) safe ht v z
-    exact x.single
-  · intro B ta tw e L ht safe v z size a c choice ha hc S ι u τ K f hn hr
-    obtain ⟨x⟩ := Run.start (r := r) safe ht v z
-    exact x.amplify hn hr size choice ha hc
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Trial

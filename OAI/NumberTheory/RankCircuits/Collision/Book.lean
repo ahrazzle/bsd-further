@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Pack.Parcel
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 open Pas
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V W U : C.Obj}
@@ -36,10 +35,6 @@ namespace Book
 
 variable {X Y : (S ⟶ᵢ S) → V.Flag} (h : Book g b X)
 include h
-
-lemma reindex (u : S ⟶ᵢ S) : Book g b (fun d => X (icomp u d)) :=
-  have lx : Legal X := h.reg
-  ⟨by legal, fun _ => h.fits _, fun _ _ _ hp hf => h.hears hp (hf.map _)⟩
 
 lemma shift {a ma} (ha : g.Mod a) : Book g b (fun d => (X d).shift a ma) :=
   have lx : Legal X := h.reg
@@ -72,8 +67,6 @@ lemma sup (k : Book g b Y) : Book g b (fun d => X d ⊔ Y d) :=
   have : Legal Y := k.reg
   ⟨by legal, fun d => (h.fits d).sup (k.fits d),
     fun _ _ _ hp hf => (h.hears hp hf).sup (k.hears hp hf)⟩
-
-
 
 lemma smul {u : (S ⟶ᵢ S) → V.Aut} (lu : Legal u)
     (hu : ∀ ⦃d e P⦄, zHt P = 0 → Fits P d e →

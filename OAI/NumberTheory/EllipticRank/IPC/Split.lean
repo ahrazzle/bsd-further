@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Mist
@@ -20,8 +21,7 @@ variable {E : Env} {P : Palette} {D : Expedition E P}
 section
 variable {g : Grid} {J : Type} [Finite J] {α : J → Shape g}
 
-abbrev cell (x : E.Ω → (Shape.pi α).Label) (i : J) : E.Ω → (α i).Label :=
-  fun w r => x w r i
+abbrev cell (x : E.Ω → (Shape.pi α).Label) (i : J) : E.Ω → (α i).Label := fun w r => x w r i
 
 lemma live_cell {x : E.Ω → (Shape.pi α).Label} (i : J) {τ : E.Trace} {G}
     (l : τ.Live G x) : τ.Live G (cell x i) := Live.map l (fun v r => v r i)

@@ -22,8 +22,7 @@ variable {C : Sheet} {S : Shell C}
 section
 variable {ι V : Type*} (c : Chart S (ι → V)) (i : ι)
 
-def phase : Chart S V :=
-  c.map (fun g => g i)
+def phase : Chart S V := c.map (fun g => g i)
 
 theorem deg_phase (A X) : (c.phase i).deg A X = c.deg A X i := rfl
 
@@ -31,11 +30,9 @@ end
 
 variable {B : Blocks} {v : Dims B} (c : Chart S (Form v)) (X : Form v) (p : Probe v)
 
-def test : Chart S ℝ :=
-  c.map X.dot
+def test : Chart S ℝ := c.map X.dot
 
-def probe : Chart S ℝ :=
-  c.map (fun g => g.ev p.idx p.vec p.vec)
+def probe : Chart S ℝ := c.map (fun g => g.ev p.idx p.vec p.vec)
 
 theorem test_sq : c.test p.sq = c.probe p :=
   congrArg c.map (funext fun g => Form.sq_dot p.idx p.vec g)

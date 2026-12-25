@@ -1,11 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Hydro
-public import OAI.NumberTheory.RankCircuits.Aero.Board
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Chipped
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Winder
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Yield
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -81,22 +81,26 @@ lemma pot_eq :
 /-- Gross gas price including center taps. -/
 def gross := (c.gas d n i).gross (d.price i) (a/i.t) (fun j => h j/i.t)
 
+open OAI.NumberTheory.BSD.RADCOM.Rostrum Winery
 variable [Finite α]
 
 /-- Installing slots and flash increases board price by at least any
 lower bound on gross minus fee; splice gas onto old board. -/
-lemma board_est (x : Config S K α) (t : Tape S L α)
+lemma board_est {A : Deck} {C : Frame A.S} {D : F.Slot → Set C.M}
+    (c : Cage D) (d : Aero.Inner K L) (n : ℕ) (i : d.State A.S)
+    (f : F.Slot → Row A.S L) (a : ℝ) (h : F.I → ℝ) (x : XCfg A.S K α) (t : Tape A.S L α)
     (inj : Function.Injective f) (fresh : ∀ s, f s ∉ used t)
     {e : ℝ} (le : ↑(c.fee d n i - e) ≤ c.gross d n i a h) :
-    play (d.board i n x t) ≤
-      play (d.board i n x (t+c.ignite f+flash f a h)) + e := by
-  have est : play (d.board i n x t) + c.gross d n i a h + ↑(-c.fee d n i) ≤
-      play (d.board i n x (t+c.ignite f+flash f a h)) := by
-    rw [gross,Gas.gross,←Gas.splice f inj _ _ fresh (d.board_wound _ _ _ Subset.rfl),
+    play (EngineCell.board d i n x t) ≤
+      play (EngineCell.board d i n x (t+c.ignite f+flash f a h)) + e := by
+  have est : play (EngineCell.board d i n x t) + c.gross d n i a h + ↑(-c.fee d n i) ≤
+      play (EngineCell.board d i n x (t+c.ignite f+flash f a h)) := by
+    rw [gross,Gas.gross,←Gas.splice f inj _ _ fresh (EngineCell.board_wound d i n x Subset.rfl),
       ←play_coin]
     apply play_mono
     rw [map_add,pot_eq,←add_assoc ((c.gas d n i).readerPorts (α := α) f (d.price i)), add_assoc,
-      add_right_comm _ (d.solders i n (flash f a h)) (coin _),Inner.board,Inner.board,map_add,map_add,
+      add_right_comm _ (d.solders i n (flash f a h)) (coin _),
+      EngineCell.board,EngineCell.board,map_add,map_add,
       add_assoc (d.solders i n t),←add_assoc _ (d.solders i n t)]
     exact add_le_add le_rfl (add_le_add (c.ignition d n i f) le_rfl)
   simpa only [add_assoc,←EReal.coe_add,

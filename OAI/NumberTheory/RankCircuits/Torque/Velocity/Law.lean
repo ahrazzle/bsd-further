@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Labels
@@ -20,8 +21,7 @@ lemma PL.cont (h : PL f) : Continuous f := by
   | sup _ _ i j => exact i.max j
   | inf _ _ i j => exact i.min j
 
-structure HasMean {X : Type*} [MeasurableSpace X]
-    (μ : Measure X) (f : X → ℝ) (a : ℝ) : Prop where
+structure HasMean {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (a : ℝ) : Prop where
   integrable : Integrable f μ
   val : ∫ x, f x ∂μ = a
 
@@ -112,8 +112,8 @@ private lemma exists_functional :
       exact ⟨⟨G,h⟩,k⟩)
   exact ⟨.mk₀ Λ pos, fun F h => eqn ⟨F,h⟩⟩
 
-@[no_expose] def law : Measure Phase :=
-  RealRMK.rieszMeasure A.exists_functional.choose
+@[no_expose]
+def law : Measure Phase := RealRMK.rieszMeasure A.exists_functional.choose
 
 lemma mean_compact (h : PL f) (k : HasCompactSupport f) :
     HasMean A.law f (tr (A.render f)) := by
@@ -168,15 +168,14 @@ lemma mean_nonneg (h : PL f) (nn : ∀ z, 0 ≤ f z) :
 
 theorem mean (h : PL f) : HasMean A.law f (tr (A.render f)) := by
   have nn z := abs_nonneg (f z)
-  have g := A.mean_nonneg (h.add h.absolute)
-    (fun z => neg_le_iff_add_nonneg'.mp (neg_le_abs (f z)))
+  have g := A.mean_nonneg (h.add h.absolute) (fun z => neg_le_iff_add_nonneg'.mp (neg_le_abs (f z)))
   rw [A.tr_add h h.absolute] at g
   simpa using g.sub (A.mean_nonneg h.absolute nn)
 
 instance : IsProbabilityMeasure A.law := by
   have m := A.mean (PL.const 1)
   have w := ofReal_integral_eq_lintegral_ofReal m.1 (.of_forall fun _ => zero_le_one)
-  rw [m.val,A.render_const,tr_shift] at w
+  rw [m.val, A.render_const, tr_shift] at w
   exact ⟨by simpa using w.symm⟩
 
 end Plane

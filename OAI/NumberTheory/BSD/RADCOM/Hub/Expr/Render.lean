@@ -32,20 +32,17 @@ private lemma box_eq {x y : Expr I} {l : R.Link x} {m : R.Link y} (h : x = y)
   subst y
   rw [R.ext_link k]
 
-private instance : Zero R.BoxLink := ⟨⟨0,R.zero⟩⟩
-private instance : HasPlus R.BoxLink :=
-  ⟨fun l m => ⟨l.fst ⊞ m.fst, R.plus l.snd m.snd⟩⟩
-private instance : One R.BoxLink := ⟨⟨1,R.one⟩⟩
-private instance : Mul R.BoxLink :=
-  ⟨fun l m => ⟨l.fst * m.fst, R.mul l.snd m.snd⟩⟩
+private instance : Zero R.BoxLink := ⟨⟨0, R.zero⟩⟩
+private instance : HasPlus R.BoxLink := ⟨fun l m => ⟨l.fst ⊞ m.fst, R.plus l.snd m.snd⟩⟩
+private instance : One R.BoxLink := ⟨⟨1, R.one⟩⟩
+private instance : Mul R.BoxLink := ⟨fun l m => ⟨l.fst * m.fst, R.mul l.snd m.snd⟩⟩
 
 private instance : Monoid R.BoxLink where
   mul_assoc l m n := R.box_eq (mul_assoc ..) (by erw [R.coherence_mul_assoc, R.ob_mul, R.ob_mul])
   one_mul l := R.box_eq (one_mul _) (by erw [R.coherence_one_mul, R.ob_mul, R.ob_one, one_mul])
   mul_one l := R.box_eq (mul_one _) (by erw [R.coherence_mul_one, R.ob_mul, R.ob_one, mul_one])
 
-private def boxes (x : Expr I) : R.BoxLink :=
-  x.eval fun i => ⟨.atom i,R.pick _⟩
+private def boxes (x : Expr I) : R.BoxLink := x.eval fun i => ⟨.atom i, R.pick _⟩
 
 private lemma has_mark (x : Expr I) : ∃ l : R.Link x, R.boxes x = ⟨x,l⟩ := by
   unfold boxes
@@ -59,8 +56,7 @@ private lemma has_mark (x : Expr I) : ∃ l : R.Link x, R.boxes x = ⟨x,l⟩ :=
     exact ⟨_,rfl⟩
 
 /-- Specified expression link, respecting operations strictly. -/
-public def mark (x : Expr I) : R.Link x :=
-  (R.has_mark x).choose
+public def mark (x : Expr I) : R.Link x := (R.has_mark x).choose
 
 private lemma boxes_eq (x : Expr I) : R.boxes x = ⟨x,R.mark x⟩ :=
   (R.has_mark x).choose_spec
@@ -88,7 +84,8 @@ public lemma mark_mul (x y : Expr I) :
   rfl
 
 /-- Interpretation of the generators induced by the marking. -/
-@[expose] public def hosts (i : I) : G.Ob := R.ob (R.mark (.atom i))
+@[expose]
+public def hosts (i : I) : G.Ob := R.ob (R.mark (.atom i))
 
 @[simp] public lemma ob_mark (x : Expr I) :
     R.ob (R.mark x) = x.eval R.hosts := by
@@ -153,7 +150,8 @@ namespace Realization
 variable {W : Coh} (R : P.Realization W)
 
 /-- Bundle interpretation of the generators induced by the marking. -/
-@[expose] public def colors (i : I) : W.C.Ob := R.bun (R.mark (.atom i))
+@[expose]
+public def colors (i : I) : W.C.Ob := R.bun (R.mark (.atom i))
 
 @[simp] public lemma bun_mark (x : Expr I) :
     R.bun (R.mark x) = x.eval R.colors := by

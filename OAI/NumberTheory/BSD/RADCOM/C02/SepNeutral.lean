@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCasting
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCast
@@ -16,8 +17,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep
 
 open OAI.NumberTheory.HeckeWeil AR G Sheet
 
-theorem ClearHas.has {W : Coh} [W.Strict] [W.C.Linear ℚ] [W.G.Linear ℚ]
-    {r : Request} (h : ClearHas r W) : Has r W.N := by
+theorem ClearHas.has
+    {W : Coh} [W.Strict] [W.C.Linear ℚ] [W.G.Linear ℚ] {r : Request} (h : ClearHas r W)
+    : Has r W.N := by
   let : W.νη.StrictAdd := inferInstanceAs (W.η.comp W.NIncl).StrictAdd
   obtain ⟨B, x, hb, h, hx⟩ := h
   let A := B.narrow hb
@@ -27,7 +29,7 @@ theorem ClearHas.has {W : Coh} [W.Strict] [W.C.Linear ℚ] [W.G.Linear ℚ]
   · rw [W.νη.tgt_link (W.νη.dom_all _)]
     exact hx
   · intro i
-    obtain ⟨U,hu,e⟩ := (W.clear_iff_νη R (x i)).mp (hr.symm ▸ h i)
+    obtain ⟨U, hu, e⟩ := (W.clear_iff_νη R (x i)).mp (hr.symm ▸ h i)
     have hlink : W.νη.link R = rowLink (W.νη.link A) r.D :=
       W.νη.link_stack _ (fun _ => W.νη.dom_all _)
     refine ⟨U, ?_⟩

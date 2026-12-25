@@ -115,4 +115,7 @@ theorem Global.reward (hf : Global f) : Reward f := by
 theorem Reward.const (x : G.R) : Reward (fun _ : I => x) :=
   (Global.const x).reward
 
+theorem Legal.reward [Testable I] (hf : Legal f) : Reward f :=
+  hf.global.reward
+
 end OAI.NumberTheory.RankCircuits.NSA

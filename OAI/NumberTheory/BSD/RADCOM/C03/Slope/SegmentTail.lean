@@ -84,9 +84,4 @@ lemma Segment.split_hi (h : D.Segment a b) (t) :
   · rw [← l.add r o, ← compl_Ici, SLaw.restrict_add_compl _ measurableSet_Ici]
   · rw [l.mass, SLaw.mass_restrict, h.Ici]
 
-namespace FullOn
-variable (h : D.FullOn u)
-include h
-
-end FullOn
 end OAI.NumberTheory.BSD.RADCOM.Deg

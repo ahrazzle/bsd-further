@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shutter
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Focus
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Album
@@ -35,7 +37,7 @@ As in C03 Stack Unzip, with packs.
 -/
 
 section
-variable {κ : Type} [UPTheory] {U : Ultrafilter κ} [FreeUl U] [Pack.Theory.{0}]
+variable {κ : Type} [UPTheory] {U : Ultrafilter κ} [FreeUl U]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
 
 theorem id_pack {P : Pack F L} {X} (h : P.base = X) : P.Isom P X.id :=
@@ -180,7 +182,7 @@ theorem eval [Nonempty C]
 
 end Album
 
-variable [FreeUl U] [Pack.Theory.{0}]
+variable [FreeUl U]
 
 theorem extTen (he : ExtLaw ext) (x : C → Φ.Link) :
     (ext (Finset.univ.ten x)).Same (Finset.univ.ten (ext ∘ x)) := by
@@ -237,17 +239,16 @@ end Album
 end
 
 public theorem Lens.camera
-    [BareTheory.{0}] [Inking] [HasCollages]
     [s.RankLaw] [s.AtomLaw] [s.PPLaw] [s.PPRank]
     [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
     [Φ.Total] [Φ.LengthPreserving]
     (lens : Lens ext N) (g : Prog s Ω) :
     Nonempty (Camera lens g) := by
   obtain ⟨t⟩ := Telescope.nonempty g.geo
-  choose a hm ha col hp using lens.album g t
+  choose a hm ha hp using lens.album g t
   let j := Φ.link g.Cf
   have hj : j.src = g.Cf := Φ.src_link (Φ.dom_all _)
-  refine ⟨⟨fun k => (a k).row ext j (col k), hm,
+  refine ⟨⟨fun k => (a k).row ext j (a k).islands.canvas, hm,
     fun k => (ha k).letter lens.exterior j hj (hp k).nat, t, ?_⟩⟩
   intro C _ _ y
   obtain ⟨z,hz⟩ := magazine g C j y hj

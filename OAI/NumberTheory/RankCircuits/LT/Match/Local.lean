@@ -13,8 +13,7 @@ open XL.Auto
 
 variable {K : Type} [Field K] [NumberField K] {S T : Set (Place K)}
 
-def Rooted (S : Set (Place K)) (g : GL2 (Ade K)) : Prop :=
-  ∀ v ∉ S, GL2.map v.read g = 1
+def Rooted (S : Set (Place K)) (g : GL2 (Ade K)) : Prop := ∀ v ∉ S, GL2.map v.read g = 1
 
 namespace Rooted
 variable {x y : GL2 (Ade K)}
@@ -51,8 +50,7 @@ end Rooted
 
 namespace Amp
 
-def Local (A : Amp (GL2 (Ade K))) (S : Set (Place K)) : Prop :=
-  A.Within {x | Rooted S x}
+def Local (A : Amp (GL2 (Ade K))) (S : Set (Place K)) : Prop := A.Within {x | Rooted S x}
 
 namespace Local
 variable {A B : Amp (GL2 (Ade K))}

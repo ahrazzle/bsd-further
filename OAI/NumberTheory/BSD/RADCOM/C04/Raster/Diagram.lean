@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Reading
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Cone
@@ -42,16 +43,11 @@ namespace Study
 variable (s : Study)
 
 /-- First diagram. -/
-@[expose] def D : Diagram s.E s.L where
+@[expose]
+def D : Diagram s.E s.L where
   stem := s.stem
-  root x := {
-    bare := s.swatch x (.axis .empty) 1
-    bareC _ c := s.swatchC x c (.axis .empty) 1
-  }
-  shoot x v := {
-    cone P := s.swatch x (.column v P)
-    coneC _ c P := s.swatchC x c (.column v P)
-  }
+  root x := { bare := s.swatch x (.axis .empty) 1, bareC _ c := s.swatchC x c (.axis .empty) 1 }
+  shoot x v := { cone P := s.swatch x (.column v P), coneC _ c P := s.swatchC x c (.column v P) }
 
 abbrev arena := s.D.arena s.p s.X.cost s.X.delta
 
@@ -72,12 +68,11 @@ structure Focus (j : s.Ax) (v : QRow ℕ) : Prop where
   row : h.r.row j = v
 
 /-- Residual packets. -/
-abbrev packet (B : Box) : h.Batch :=
-  fun i => (h.page i).packet (s.p.w x) B Set.univ
+abbrev packet (B : Box) : h.Batch := fun i => (h.page i).packet (s.p.w x) B Set.univ
 
 /-- Residual cones. -/
-abbrev cone (j : s.Ax) (P : s.Pt) (β : ℝ) (B : Box) : h.Batch :=
-  fun i => (h.page i).cone (s.p.w x) j Set.univ P β B
+abbrev cone (j : s.Ax) (P : s.Pt) (β : ℝ) (B : Box) : h.Batch := fun i =>
+  (h.page i).cone (s.p.w x) j Set.univ P β B
 
 section
 variable [GeometryAPI]
@@ -89,8 +84,6 @@ private lemma dye_empty (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E) :
   refine .of_forall fun i => ?_
   rw [Mask.coef_empty]
   exact (h.valid i).geo.level_zero_self hw _ (named_horiz (fun _ => (s.E.rational _).zero_mem))
-
-variable [ProjectionAPI]
 
 lemma digit_read (q : Nat.Primes) {t : ℝ} (ht : 0 ≤ t) :
     (s.arena x).digit q t =
@@ -144,7 +137,7 @@ lemma span : s.p.span x v = h.r.a j := by rw [← hf.row, h.span_row]
 
 lemma span_page (i) : (h.page i).span j = s.p.span x v := by rw [h.span, hf.span]
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
 lemma shoot (hw : B.mass ≤ s.p.w x) (hp : P ∈ s.E.labels) (hb : 0 < β) :
     (s.D.shoot x v).cone P β B = h.take (h.cone j P β B) :=
@@ -183,7 +176,7 @@ lemma focus (hx : s.p.Live s.E x) (hv : Probe s.p.axes v) :
 
 open QMat
 
-variable [GeometryAPI] [ProjectionAPI] {P Q : s.Pt}
+variable [GeometryAPI] {P Q : s.Pt}
 
 lemma pair_swatch (hx : s.p.Live s.E x) (hw : B.mass ≤ s.p.w x) (c : FA.Color s.E k)
     {i j : s.Ax} (hij : i ≠ j) (hp : P ∈ fieldLabels s.E k) (hq : Q ∈ fieldLabels s.E k)

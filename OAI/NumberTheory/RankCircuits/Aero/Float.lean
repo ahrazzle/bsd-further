@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Dart
@@ -8,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Dart
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
@@ -16,29 +18,24 @@ open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
 
-
 namespace Warm
 
 variable (p : Rep S) (i : State S)
-
 
 abbrev Socket (α : Type) := α → ℕ → ℕ → ℂ
 
 /-- Endpoint matrix. -/
 def endcap (u : α → β) (a s r t : ℝ) (F : Socket β) (x : α) (j p : Seat r t) :=
-  if p.val ≤ j.val then F (u x) j.val p.val * glow (-s*a*j.val) else 0
+  if p.val ≤ j.val then F (u x) j.val p.val * glow (-s * a * j.val) else 0
 
 def socket (u : α → β) (y a s r : ℝ) (F : Socket β) :=
   beam (mk i) (S.core y) 0 (endcap u a s r i.t F)
 
 def wraps (u : α → β) (a d : ℝ) (g : ℝ → ℝ) (r t ε : ℝ) (F : Socket β) : Prop :=
-  ∀ x (j p : ℕ), p ≤ j → (j:ℝ) ≤ r*t →
-    ‖F (u x) j p‖ ≤ Real.exp (d*a*((j:ℝ)-p) + t*(g (j/t) + ε))
+  ∀ x (j p : ℕ),
+    p ≤ j → (j : ℝ) ≤ r * t → ‖F (u x) j p‖ ≤ Real.exp (d * a * ((j : ℝ) - p) + t * (g (j / t) + ε))
 
-
-def spoolFee (a : ℝ) (g : ℝ → ℝ) (s r t : ℝ) :=
-  if r = 0 then g 0 else s * span a t + expAvg a g
-
+def spoolFee (a : ℝ) (g : ℝ → ℝ) (s r t : ℝ) := if r = 0 then g 0 else s * span a t + expAvg a g
 
 variable {a d ε : ℝ} {g : ℝ → ℝ}
 
@@ -84,12 +81,11 @@ lemma socketPay [Finite α] [Nonempty α] (u : α → β)
       linarith
     · linarith
 
-def Meld (u : α → β) (f : α → ℂ) (C : Socket α)
-    (L : Socket β) (R : Socket α) : Prop :=
-  ∀ x j k, cell (f x) j k =
-    ∑ p ∈ Finset.range (j+1), ∑ q ∈ Finset.range (k+1),
-      C x p q * L (u x) j p * R x k q
-
+def Meld (u : α → β) (f : α → ℂ) (C : Socket α) (L : Socket β) (R : Socket α) : Prop :=
+  ∀ x j k,
+    cell (f x) j k
+      = ∑ p ∈ Finset.range (j+1), ∑ q ∈ Finset.range (k+1),
+          C x p q * L (u x) j p * R x k q
 
 lemma capSum {n : ℕ} (j : Fin n) (f : ℕ → ℂ) :
     (∑ p : Fin n, if p.val ≤ j.val then f p.val else 0) =
@@ -99,7 +95,6 @@ lemma capSum {n : ℕ} (j : Fin n) (f : ℕ → ℂ) :
   congr 1
   ext
   simp; omega
-
 
 lemma Meld.cell {u : α → β} {f C L R} (h : Meld u f C L R)
     (x : α) (b : Band) (s : ℝ) {r t : ℝ} (j k : Seat r t) :
@@ -120,12 +115,9 @@ lemma Meld.cell {u : α → β} {f C L R} (h : Meld u f C L R)
     ring_nf
   · ring
 
-def center (C : Socket α) (r : ℝ) :=
-  kiosk (mk i) 0 (fun x (z : Row r i.t) => C x z.1.val z.2.val)
+def center (C : Socket α) (r : ℝ) := kiosk (mk i) 0 (fun x (z : Row r i.t) => C x z.1.val z.2.val)
 
-abbrev point (b : Band) (z : α → 𝓞 K) (s : ℝ) : Sensor K α :=
-  ⟨b,z,0,s⟩
-
+abbrev point (b : Band) (z : α → 𝓞 K) (s : ℝ) : Sensor K α := ⟨b, z, 0, s⟩
 
 lemma Meld.dart {σ : Arch K} {z : α → 𝓞 K} {u : α → β} {C L R}
     (h : Meld u (fun x => σ (z x)) C L R) (b : Band) (s r : ℝ) :
@@ -147,17 +139,13 @@ lemma Meld.dart {σ : Arch K} {z : α → 𝓞 K} {u : α → β} {C L R}
   funext x j k
   exact h.cell x b s j k
 
-
-def tariff (b : Band) (g h : ℝ → ℝ) (s : ℝ) :=
-  s * b.rate + (expAvg b.a g + expAvg b.b h)
-
+def tariff (b : Band) (g h : ℝ → ℝ) (s : ℝ) := s * b.rate + (expAvg b.a g + expAvg b.b h)
 
 lemma rate_pos (b : Band) : 0 < b.rate := by
   have := b.pos
   have := b.pos'
   refine Real.log_pos ((lt_div_iff₀ (by positivity)).mpr ?_)
   nlinarith [pow_pos (sub_pos.mpr b.lt) 2]
-
 
 lemma rate_eq (b : Band) :
     b.rate = -Real.log b.a - Real.log b.b - 2*Real.log (reach b) := by
@@ -168,7 +156,6 @@ lemma rate_eq (b : Band) :
     Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
     show (4:ℝ) = 2^2 by norm_num, Real.log_pow]
   push_cast; ring
-
 
 lemma covers (b : Band) (g h : ℝ → ℝ) (z : α → 𝓞 K) :
     ∀ᶠ s in atTop, ∀ r t, spoolFee b.a g s r t + spoolFee b.b h s r t -
@@ -182,9 +169,7 @@ lemma covers (b : Band) (g h : ℝ → ℝ) (z : α → 𝓞 K) :
     dsimp [span, ideal,point]
     exact le_of_eq (by ring)
 
-
-def marks (d e : ℝ) (u : α → β) :=
-  stamp (mk i) (S.core d) u + stamp (mk i) (S.core (-e)) id
+def marks (d e : ℝ) (u : α → β) := stamp (mk i) (S.core d) u + stamp (mk i) (S.core (-e)) id
 
 lemma dispatch [Finite α] [Nonempty α] (σ : Arch K) (b : Band)
     (z : α → 𝓞 K) (u : α → β) {e : ℝ} (hd : 0 < d) (he : 0 < e) {h : ℝ → ℝ}

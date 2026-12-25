@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Stamp
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Stamp
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pairShape
@@ -44,21 +44,6 @@ variable [sm : z.G.Small I] {w : I → z.sig.Wire}
   gather (opack fun i => (x i).wrap) (pad _)
 
 attribute [local legal] plot_push_index
-
-@[legal] theorem legal_gather :
-    Legal (fun (I : Obj.{0}) (a : z.Reg) (v : I ⟶ᵢ vault z) (x : Batch a) => gather v x) := by
-  legal_intro P I hI a ha v hv x hx
-  have hI' : Plot (fun p => (I p : (fixed (Type 0)).El)) :=
-    (plot_internal _).mpr (Plot.internal (A := fixed (Type 0)) hI)
-  legal
-
-@[legal] theorem legal_many : Legal (fun (I : Obj.{0}) [z.G.Small I] => @many z I) := by
-  legal_intro P I hI sm hsm w hw x hx
-  have hp := Plot.app (Plot.app z.legal_many.plot hI) hsm
-  have hp := Plot.app hp hw
-  have hpad := Plot.app (@legal_pad z).plot hp
-  have hv : Plot (fun p => opack fun i => (x p i).wrap) := by legal
-  exact Plot.app (Plot.app (Plot.app (Plot.app legal_gather.plot hI) hp) hv) hpad
 
 variable {x : ∀ i, Batch (w i)} (hw : Legal w) (hx : Legal x)
 include hw hx

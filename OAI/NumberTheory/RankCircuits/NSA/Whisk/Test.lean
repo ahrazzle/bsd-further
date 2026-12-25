@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
@@ -9,7 +10,6 @@ register_simp_attr whisk_ops
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -197,14 +197,3 @@ end
   beta_reduce
   rw [valley_tiny]
   exact exists_congr (b i)
-
-@[legal] theorem legal_some_prop : Legal (fun J : Prop => @some J) := by
-  classical
-  have eq (p : Prop) (f : p → Test) :
-      some f = if h : p then f h else const False := by
-    ext q; split
-    · exact ⟨fun ⟨_,k⟩ => k, fun e => ⟨by assumption,e⟩⟩
-    · exact ⟨fun ⟨w,_⟩ => (by assumption : ¬p) w, fun n => False.elim n⟩
-  simp_rw [show (fun J : Prop => @some J) = fun J f => _ from
-    funext fun _ => funext (eq _)]
-  legal

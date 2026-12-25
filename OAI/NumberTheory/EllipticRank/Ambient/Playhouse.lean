@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Snapshot
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.EllipticRank.Arrow.Screen
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square NSA Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 @[internal] def sceneOf (p : Hy Production) : Hy Scenery := ★(p.toScenery)
 

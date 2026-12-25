@@ -2,14 +2,11 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.VolAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Volume
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Response
-import OAI.NumberTheory.HeckeWeil.Prism.Wire.Conclusion
-import OAI.NumberTheory.HeckeWeil.Prism.Sale.Proof
-
 
 /-!
 # Panel theorem
@@ -40,8 +37,7 @@ private def back (s : Scene H F) (e : E ≃ F) : Scene H E where
   pt i x := s.pt i (x.relabel e)
   tax := s.tax
 
-variable [Fintype E] [Fintype F] [Law.VolRules]
-  {p : Panel E} {e : E ≃ F} {f : Fare}
+variable [Fintype E] [Fintype F] {p : Panel E} {e : E ≃ F} {f : Fare}
 
 private lemma scene {s : Scene H F} (h : s.Renders f (rename p e)) :
     (back s e).Renders f p where
@@ -69,12 +65,11 @@ private lemma works_rename {q : Request} (h : p.Works q f) (e : E ≃ F) :
 
 end Panel
 
-public theorem panelAPI
-    [GetsAPI] [WidthAPI] [ScoreAPI] [VolAPI] [StripAPI] : PanelAPI where
+public theorem panelAPI : PanelAPI where
   panels := by
     obtain ⟨A, h⟩ := plans
     refine ⟨A, fun q hq E _ he => ?_⟩
-    obtain ⟨r,rfl⟩ := h q hq
+    obtain ⟨r, rfl⟩ := h q hq
     let e := Fintype.equivOfCardEq (r.card_E.trans he.symm)
     exact ⟨_, fun _ hf => Panel.works_rename (r.works hf) e⟩
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.MomentOrder
 
@@ -15,7 +16,6 @@ expansion.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -54,8 +54,7 @@ lemma exp_error' (a : ℝ) :
       nlinarith [mul_le_mul_of_nonneg_left hz (norm_nonneg z)]
 
 /-- Quadratic Taylor polynomial for exp applied to i·t·x. -/
-def pol (t x : ℝ) : ℂ :=
-  1 + (t * Complex.I) * x - ((t : ℂ) ^ 2 / 2) * ↑(x ^ 2 : ℝ)
+def pol (t x : ℝ) : ℂ := 1 + (t * Complex.I) * x - ((t : ℂ) ^ 2 / 2) * ↑(x ^ 2 : ℝ)
 
 lemma exp_error (t x : ℝ) :
     ‖Complex.exp (t * x * Complex.I) - pol t x‖ ≤ 4 * |t| ^ 3 * |x| ^ 3 := by
@@ -67,8 +66,10 @@ lemma exp_error (t x : ℝ) :
   rw [e, mul_assoc (4 : ℝ)]
   simpa [mul_pow] using exp_error' (t * x)
 
-/-- A convolution root via characteristic functions, with symmetric
-call domination and variance bookkeeping. -/
+/--
+A convolution root via characteristic functions, with symmetric
+call domination and variance bookkeeping.
+-/
 structure Root (ρ : Measure ℝ) (n : ℕ) (σ C : ℝ) where
   /-- Increment law. -/
   μ : Measure ℝ
@@ -125,26 +126,27 @@ lemma Root.error (g : Root ρ n σ C) (t : ℝ) :
   conv_rhs => rw [← p]
   ring
 
-theorem of_roots [IsFiniteMeasure ρ]
-    (h : ∀ n, 0 < n → Nonempty (Root ρ n σ C)) : ρ = gauss σ := by
+theorem of_roots [IsFiniteMeasure ρ] (h : ∀ n, 0 < n → Nonempty (Root ρ n σ C)) : ρ = gauss σ := by
   apply Measure.ext_of_charFun
   funext t
   let g (n : ℕ) := if p : 0 < n then charFun (h n p).some.μ t - 1 else 0
-  have hg : Tendsto (fun n : ℕ => n * g n) atTop (𝓝 (-((σ : ℂ) * t) ^ 2 / 2)) := by
+  have hg : Tendsto (fun n : ℕ => n * g n) atTop (𝓝 (- ((σ : ℂ) * t) ^ 2 / 2)) := by
     rw [tendsto_iff_dist_tendsto_zero]
-    have H := (tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp
-      tendsto_natCast_atTop_atTop)).const_mul (4 * |t| ^ 3 * (∫ x, |x| ^ 3 ∂(gauss C)))
+    have H :=
+      (tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp
+        tendsto_natCast_atTop_atTop)).const_mul (4 * |t| ^ 3 * (∫ x, |x| ^ 3 ∂(gauss C)))
     rw [mul_zero] at H
     refine squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_ H
     filter_upwards [eventually_gt_atTop 0] with n hn
-    unfold g; rw [dite_eq_left hn]
+    unfold g
+    rw [dite_eq_left hn]
     exact Root.error ..
   rw [charFun_gauss]
-  refine tendsto_nhds_unique
-    ((tendsto_const_nhds (x := charFun ρ t)).congr' ?_)
+  refine tendsto_nhds_unique ((tendsto_const_nhds (x := charFun ρ t)).congr' ?_)
     (Complex.tendsto_one_add_pow_exp_of_tendsto hg)
   filter_upwards [eventually_gt_atTop 0] with n hn
-  unfold g; rw [dite_eq_left hn, add_comm 1, sub_add_cancel]
+  unfold g
+  rw [dite_eq_left hn, add_comm 1, sub_add_cancel]
   exact Root.pow ..
 
 end OAI.NumberTheory.HeckeWeil.G.Third

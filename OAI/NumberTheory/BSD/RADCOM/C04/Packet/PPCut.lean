@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
@@ -29,10 +30,6 @@ lemma pp_map_le (hf : f :ₒ X ⟶ Y) (hu : u ≤ X.full) (h : f.map u ≤ v) :
   rw [← F.cut_mapT (hf.src.symm ▸ hu)]
   exact F.cut_mono h
 
-lemma pp_map_eq (hf : f :ₒ X ⟶ Y) (hu : u ≤ X.full) (h : f.map u = v) :
-    (F.arr f).map (F.cut u) = F.cut v := by
-  rw [← F.cut_mapT (hf.src.symm ▸ hu), h]
-
 lemma pp_inf (hf : f :ₒ X ⟶ Y) (hu : u ≤ Y.full) (h : u ⊓ f.im = ⊥) :
     F.cut u ⊓ (F.arr f).im = ⊥ := by
   rw [← F.cut_imT, ← F.cut_infT hu (hf.tgt ▸ f.im_le_full), h, F.cut_bot]
@@ -47,11 +44,6 @@ lemma pp_map_le_iff (hf : f :ₒ X ⟶ Y) (hu : u ≤ X.full) (hv : v ≤ Y.full
     (F.arr f).map (F.cut u) ≤ F.cut v ↔ f.map u ≤ v := by
   rw [← F.cut_mapT (hf.src.symm ▸ hu)]
   exact F.cut_le_cutT (hf.tgt ▸ f.map_le_full _) hv
-
-lemma pp_map_eq_iff (hf : f :ₒ X ⟶ Y) (hu : u ≤ X.full) (hv : v ≤ Y.full) :
-    (F.arr f).map (F.cut u) = F.cut v ↔ f.map u = v := by
-  rw [← F.cut_mapT (hf.src.symm ▸ hu)]
-  exact F.cut_injT (hf.tgt ▸ f.map_le_full _) hv
 
 lemma pp_inf_iff (hf : f :ₒ X ⟶ Y) (hu : u ≤ Y.full) :
     F.cut u ⊓ (F.arr f).im = ⊥ ↔ u ⊓ f.im = ⊥ := by

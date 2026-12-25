@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Parameters
@@ -11,11 +12,9 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 def jump (W : ℝ) (j : ℕ) : ℝ := exp (W - j * log 2) / 4
 
-def step (W : ℝ) (j : ℕ) (b : Bool) :=
-  if b then jump W j else -jump W j
+def step (W : ℝ) (j : ℕ) (b : Bool) := if b then jump W j else - jump W j
 
 lemma jump_pos (W : ℝ) (j : ℕ) : 0 < jump W j := by unfold jump; positivity
 
@@ -30,11 +29,9 @@ lemma step_succ (W : ℝ) (j : ℕ) (b : Bool) :
 
 variable {n : ℕ} {W x : ℝ}
 
-def axis (W : ℝ) (a : Fin n → Bool) :=
-  ∑ i, step W i.val (a i)
+def axis (W : ℝ) (a : Fin n → Bool) := ∑ i, step W i.val (a i)
 
-def Inside (W : ℝ) (a : Fin n → Bool) (x : ℝ) : Prop :=
-  |x - axis W a| < exp (W - n * log 2) / 2
+def Inside (W : ℝ) (a : Fin n → Bool) (x : ℝ) : Prop := |x - axis W a| < exp (W - n * log 2) / 2
 
 lemma Inside.tail {a : Fin (n+1) → Bool} (h : Inside W a x) :
     Inside (W-log 2) (fun i => a i.succ) (x - step W 0 (a 0)) := by

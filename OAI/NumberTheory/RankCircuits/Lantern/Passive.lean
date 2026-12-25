@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Lantern.Silent
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Igneous
 open NSA Leaf
@@ -54,7 +53,7 @@ open Harp Leaf
 theorem cost_parallel {p : Permit} {d} (h : p.Allows d) {f : HPerm (Actor z.E)}
     (m : ∀ r, r ∈ p.rows → Parallel r f) (Y : z.Z.Pt) :
     z.harp.cost d (z.permActor f Y) = z.harp.cost d Y :=
-  z.range_silent _ ((Tag.score_uses z.E d 0).mono (by
+  z.range_silent (topAudible 0) ((Tag.score_uses z.E d 0).mono (by
     rintro i ⟨r,h',k⟩; exact z.sound_comm_parallel k (m r (h.rows h')))) _
 
 variable {z}
@@ -77,7 +76,7 @@ theorem Shelves.smul (h : z.Shelves r Z) (a : topS.R) : z.Shelves r (a • Z) :=
 
 theorem cost_shelved (k : ∀ r, r ∈ p.rows → z.Shelves r Z)
     {d} (h : p.Allows d) : z.harp.cost d Z = 0 :=
-  z.range_zero _ ((Tag.score_uses z.E d 0).mono (by
+  z.range_zero (topAudible 0) ((Tag.score_uses z.E d 0).mono (by
     rintro i ⟨r,h',m⟩; exact k r (h.rows h') i m))
 
 theorem Node.pair_shelved (h : z.Node p Y) (k : ∀ r, r ∈ p.rows → z.Shelves r Z) :

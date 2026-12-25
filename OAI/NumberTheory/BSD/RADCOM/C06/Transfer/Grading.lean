@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Full
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ProjectorDefs
@@ -57,7 +58,6 @@ variable [W.Zonal] [W.RRegular P] (q : PacketRF W P E)
 
 /-- Minimal conditions to grade onto outer pieces. -/
 structure Rough : Prop where
-  nonneg : 0 ≤ c
   wall : q.toWallRep.Typed (.rat s)
   typed : π.Typed q s
   rk {A} : (WallDom.rat s).Valid A → (q.X A).rk = c * (A.restr s).detP
@@ -69,22 +69,5 @@ structure Sharp : Prop where
   correct : π.Correct q s
 
 end
-
-/-- In a short exact sequence sharp in the middle and rough on the
-outer terms, these are sharp too; grading can only decrease total prices. -/
-class Grading : Prop where
-  grade {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed]
-    {P : GoodSet} [W.RRegular P] {E : Curve} {s : Finset ℕ}
-    {q₁ q q₂ : PacketRF W P E} {π₁ π π₂ : Projections W E} {c₁ c₂ : ℝ}
-    {f g : HMat ℕ → (W.R P).Arr} :
-    (∀ p : Nat.Primes, p ∈ P → E.Good p) →
-    π₁.Hom q₁ s π q f →
-    π.Hom q s π₂ q₂ g →
-    (∀ A, (WallDom.rat s).Valid A → ShortExact (f A) (g A)) →
-    Rough q₁ π₁ s c₁ →
-    Rough q₂ π₂ s c₂ →
-    Sharp q π s (c₁ + c₂) →
-    Sharp q₁ π₁ s c₁ ∧ Sharp q₂ π₂ s c₂ ∧
-    ∀ r : PRTest E, r.Valid s → q₁.price s r + q₂.price s r ≤ q.price s r
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Clamped
@@ -8,15 +9,13 @@ open OAI.NumberTheory.HeckeWeil.AR Set Filter
 open scoped Topology DistRank
 noncomputable section
 
-variable {L : Type*} [ValLat L] [OrderBot L] [LenZero L]
-  {H V : Deg L ℝ} {vis : L → Prop}
-
+variable {L : Type*} [ValLat L] [OrderBot L] [LenZero L] {H V : Deg L ℝ} {vis : L → Prop}
 
 section
 variable {ι : Type} [Fintype ι] {p : Pens ι L}
 
 def defect (H : Deg L ℝ) (p : Pens ι L) (s m : ℝ) (x : L) : ℝ :=
-  H.P p (s+m) + H.P p (s-m) - 2 * H.pObj p s x
+  H.P p (s + m) + H.P p (s - m) - 2 * H.pObj p s x
 
 lemma clamped_lower (h : H.Feasible) (p : Pens ι L) (s m : ℝ) (c : L)
     {x : L} (hx : H.Reg x) :
@@ -50,8 +49,7 @@ end
 
 variable [MetricSpace L] [DistRank L] [IicComplete L] {a b : L}
 
-def pens (a b : L) (R : ℝ) : Pens ((Empty ⊕ Unit) ⊕ Unit) L :=
-  (Pens.empty.push R a).push R b
+def pens (a b : L) (R : ℝ) : Pens ((Empty ⊕ Unit) ⊕ Unit) L := (Pens.empty.push R a).push R b
 
 def cut (H : Deg L ℝ) (a b : L) := H.restrict (· ∈ Icc a b)
 
@@ -141,11 +139,11 @@ lemma prefix_distance {out : L → Prop} (rep : Replay vis out H V)
 
 end
 
-public theorem Replays.inside {G : Sheet} [G.Ab] [G.Length] [G.Complete]
-    {X : G.Ob} {h v vis out} (r : Replays X h v vis out) :
-    ReplayInside h v vis out := by
+public theorem Replays.inside
+    {G : Sheet} [G.Ab] [G.Length] [G.Complete] {X : G.Ob} {h v vis out} (r : Replays X h v vis out)
+    : ReplayInside h v vis out := by
   intro a b hab ha hb ha' hb' ha'' hb''
-  exact prefix_distance r.replay r.full_h.closedLaw ha' hb'
-    r.full_v.closedLaw ha'' hb'' hab ha hb fun _ hd => r.inf (r.sup hd ha) hb
+  exact prefix_distance r.replay r.full_h.closedLaw ha' hb' r.full_v.closedLaw ha'' hb'' hab ha hb
+    fun _ hd => r.inf (r.sup hd ha) hb
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Transfer

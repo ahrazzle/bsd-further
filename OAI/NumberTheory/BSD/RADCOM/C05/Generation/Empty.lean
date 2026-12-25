@@ -23,6 +23,4 @@ def base : Padded T C where
   toTensorWalls := Y.empty
   mark s := (Y.grid s).mark ∅
 
-@[simp] theorem toTensorWalls_base : Y.base.toTensorWalls = Y.empty := rfl
-
 end OAI.NumberTheory.BSD.RADCOM.C05.PadGrid

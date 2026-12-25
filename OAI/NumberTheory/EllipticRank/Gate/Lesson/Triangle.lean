@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.DPI
 
@@ -10,8 +11,7 @@ open LEX LEX.Env LEX.Env.Trace
 open scoped Classical
 variable {E : Env}
 
-variable {A : Type} [AddCommGroup A] {s t : Finset E.Root}
-  {x y z : E.Ω → A}
+variable {A : Type} [AddCommGroup A] {s t : Finset E.Root} {x y z : E.Ω → A}
 
 lemma Over.triangle (h : Over s z) (d : Disjoint s t) (l : L₀ t x) (m : L₀ t y) :
     H₀ t (x+y) ≤ H₀ (s ∪ t) (z+x) + H₀ (s ∪ t) (z+ -y) - H₀ s z := by

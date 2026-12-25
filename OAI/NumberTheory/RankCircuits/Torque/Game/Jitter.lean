@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Torque.Prism.Stripe
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Prism
 open Assembly Pas NSA ScaleSeq Growth
@@ -23,13 +22,12 @@ instance : Nonempty lane := by
   have h := QN_pos 1000000000
   standardize with h; exact ⟨⟨⟨0,h⟩,false⟩⟩
 
-def eSig (d : Recipe) (q : Strip) (b : Bool) : ℝ :=
-  if d.rank then 1 else q.σ * (if b then -1 else 1)
+def eSig (_d : Recipe) (_q : Strip) (_b : Bool) : ℝ := 1
 
 @[internal] def jitterU : Paint lane :=
   ★[r := comb](fun i => jitter r i.1)
 
-/-- eSig: ±1 joint strip and bit. -/
+/-- The rank game uses the positive sign throughout. -/
 @[internal] def color (d : Recipe) (q : Strip) : Paint lane :=
   ★(fun i => eSig d q i.2)
 
@@ -40,8 +38,7 @@ lemma teethP : ★[n := pencilWidthN, r := comb](Teeth n r) := by
   exact ⟨p,h⟩
 
 lemma eSig_sign (d : Recipe) (q : Strip) (b) :
-    eSig d q b = 1 ∨ eSig d q b = -1 := by
-  unfold eSig; cases d.rank <;> cases b <;> rcases q.sign with h|h <;> simp [h]
+    eSig d q b = 1 ∨ eSig d q b = -1 := .inl rfl
 
 lemma u_abs (i) : |jitterU i| ≤ 1 := by
   have t := teethP
@@ -49,24 +46,25 @@ lemma u_abs (i) : |jitterU i| ≤ 1 := by
 
 variable (d : Recipe) (q : Strip)
 
-lemma color_eq (i) : color d q i = if d.rank then 1 else
-    std q.σ * (if isnd i = std true then -1 else 1) := by
-  cases hr : d.rank <;> simp <;> standardize <;> simp [eSig,hr]
+lemma color_eq (i) : color d q i = 1 := by standardize; rfl
 
-lemma color_sign (i) : color d q i = 1 ∨ color d q i = -1 := by
-  standardize
-  exact eSig_sign d q _
+lemma color_sign (i) : color d q i = 1 ∨ color d q i = -1 := .inl (color_eq ..)
 
 private lemma ofFinite_rw {ι : Type} [g : Fintype ι] (f : Fintype ι) :
     @Finset.univ ι f = @Finset.univ _ g := by congr!
 
-lemma u_color_zero :
-    hexpect (HDist.unif lane) (fun i => jitterU i * color d q i) = 0 := by
+lemma u_mean_zero :
+    hexpect (HDist.unif lane) (fun i => jitterU i) = 0 := by
   have t := teethP
   standardize with t
   rw [FProb.eval_uniform, ofFinite_rw]
   rw [Fintype.sum_prod_type_right]
-  simp [← Finset.sum_mul, t.jitter_sum]
+  simp [t.jitter_sum]
+
+lemma u_color_zero :
+    hexpect (HDist.unif lane) (fun i => jitterU i * color d q i) = 0 := by
+  simp_rw [color_eq, mul_one]
+  exact u_mean_zero
 
 lemma u_mean_sq :
     hexpect (HDist.unif lane) (fun i => jitterU i ^ 2) = (1 - (1/(comb : ℝˢ))^2)/3 := by

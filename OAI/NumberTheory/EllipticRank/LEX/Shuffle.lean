@@ -10,10 +10,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
-open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -37,9 +34,7 @@ abbrev root : Equiv.Perm E.Root where
   left_inv _ := Root.ext rfl (Equiv.symm_apply_apply ..)
   right_inv _ := Root.ext rfl (Equiv.apply_symm_apply ..)
 
-@[simp] lemma color (r) : (π.root r).color = r.color := rfl
 @[simp] lemma root_mk (c n) : π.root ⟨c,n⟩ = ⟨c,π.index c n⟩ := rfl
-@[simp] lemma e (r) : (π.root r).e = r.e := rfl
 @[simp] lemma ht (r) : (π.root r).ht = r.ht := rfl
 @[simp] lemma root_mul (r) : (π * ρ).root r = π.root (ρ.root r) := rfl
 @[simp] lemma root_one (r) : (1 : E.Perm).root r = r := rfl
@@ -75,8 +70,7 @@ lemma name_mul (n k a) : (π * ρ).name n k a = π.name n k (ρ.name n k a) := b
     simp only [fun (i : Fin n) j b => ih i i.isLt j b]
     rfl
 
-abbrev key (a : E.Key) : E.Key :=
-  ⟨a.n, a.kind, π.name _ _ a.name⟩
+abbrev key (a : E.Key) : E.Key := ⟨a.n, a.kind, π.name _ _ a.name⟩
 
 def mapSpot : E.Spot → E.Spot
   | .root r => .root (π.root r)
@@ -99,9 +93,6 @@ def spot : Equiv.Perm E.Spot where
 
 lemma spot_mul (p) : (π * ρ).spot p = π.spot (ρ.spot p) := mapSpot_mul ..
 
-@[simp] lemma spot_root (r) : π.spot (.root r) = .root (π.root r) := rfl
-@[simp] lemma spot_key (a) : π.spot (.key a) = .key (π.key a) := rfl
-
 lemma spot_one (p) : (1 : E.Perm).spot p = p := mapSpot_one ..
 
 @[simp] lemma spot_bundle (p) : (π.spot p).bundle = p.bundle := by cases p <;> rfl
@@ -114,8 +105,6 @@ def act (ω : E.Ω) : E.Ω
 
 lemma act_at (ω : E.Ω) (p : E.Spot) :
     p.sym (π.act ω) = cast (π.spot_sym p) ((π.spot p).sym ω) := by cases p <;> rfl
-
-@[simp] lemma root_sym (r : E.Root) : r.sym ∘ π.act = (π.root r).sym := rfl
 
 @[simp] lemma pad (a : E.Key) : a.pad ∘ π.act = (π.key a).pad := rfl
 
@@ -199,8 +188,7 @@ lemma act_congr {c : E.Chart} (hc : c.Sound)
 
 end Perm
 
-variable {A : Type} {f : E.Ω → A} {s : Set E.Root} {π ρ : E.Perm}
-  {P : Flow.Ports} {T : Test P E.Ω}
+variable {A : Type} {f : E.Ω → A} {s : Set E.Root} {π ρ : E.Perm} {P : Flow.Ports} {T : Test P E.Ω}
 
 lemma On.congr (h : On s f) (agree : Set.EqOn π.root ρ.root s) :
     f ∘ π.act = f ∘ ρ.act := by

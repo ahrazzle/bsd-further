@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Fold
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zonal
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sum
 
 @[expose] public section
 noncomputable section
@@ -15,9 +17,25 @@ open Sheet
 structure Resolves {C : Sheet} (A : C.Ob) {ι : Type} [Fintype ι]
     (e : ι → C.Arr) : Prop where
   typed (j) : e j :ₒ A ⟶ A
-  idem (j) : e j ⊚ e j = e j
   orth {j k} : j ≠ k → e j ⊚ e k = A.zero A
   sum : A.sumAll A e = A.id
+
+lemma Resolves.idem {C : Sheet} {A : C.Ob} {ι : Type} [Fintype ι] {e : ι → C.Arr}
+    (r : Resolves A e) (i : ι) : e i ⊚ e i = e i := by
+  have hi := r.typed i
+  calc
+    _ = A.sumAll A e ⊚ e i := by
+      rw [Ob.sumAll_comp _ hi, Ob.sumAll_eq_single i (hi.comp hi) (fun _ h => r.orth h)]
+    _ = e i := by rw [r.sum, Arr.id_comp hi.tgt]
+
+open Ob in
+lemma Resolves.sum_prod {ι κ : Type} [Fintype ι] [Fintype κ]
+    {C : Sheet} (A : C.Ob) (f : ι × κ → C.Arr) :
+    A.sumAll A f = A.sumAll A (fun i => A.sumAll A (fun j => f (i, j))) := by
+  refine Arr.ext rfl rfl fun x => ?_
+  rw [sumAll_apply', Fintype.sum_prod_type, sumAll_apply]
+  · simp_rw [sumAll_apply']
+  · exact fun _ => ⟨rfl, rfl⟩
 
 variable {W : Coh} [W.Zonal] {σ : Type}
 
@@ -46,12 +64,5 @@ structure Fold.For (P : Fold W σ) (Z : σ → Zone none) : Prop
         f :ₒ T.back ⟶ L.back →
         (∀ j, x (D.parent j) ≤ y j ∨ D.op j ⊚ redArr W f = (red W T).zero (red W L)) →
         ∀ s, (P A x).cut s * (W.Harr f).im ≤ F.cut (s - t)
-
-class Arch : Prop where
-  fold {W : Coh} [W.Zonal] {σ : Type} [Fintype σ] [Nonempty σ]
-    (Z : σ → Zone none)
-    (orth : Pairwise (Function.onFun Disjoint Z))
-    (sup : Finset.univ.sup Z = ⊤) :
-    ∃ P : Fold W σ, P.For Z
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon

@@ -29,15 +29,26 @@ namespace Iso
 
 variable {h : Gen K R} {e : g.X ≃ h.X}
 
+lemma refl (g : Gen K R) : Iso g g (.refl _) := ⟨by intros; rfl, fun _ => rfl, fun _ _ => rfl⟩
+
 lemma symm (he : Iso g h e) : Iso h g e.symm where
   rel a x y := by rw [he.rel]; simp
   s x := by rw [he.s]; simp
   tensor i x := by rw [he.tensor]; simp
 
+lemma trans (he : Iso g h e) {j : Gen K R} {f} (hf : Iso h j f) :
+    Iso g j (e.trans f) where
+  rel a x y := (he.rel a x y).trans (hf.rel ..)
+  s x := (he.s x).trans (hf.s _)
+  tensor i x := (he.tensor i x).trans (hf.tensor ..)
+
 lemma supp_subset (he : Iso g h e) : g.supp ⊆ h.supp := by
   rintro a ⟨x, y, h⟩
   rw [he.rel] at h
   exact ⟨_, _, h⟩
+
+lemma supp (he : Iso g h e) : g.supp = h.supp :=
+  Set.Subset.antisymm he.supp_subset he.symm.supp_subset
 
 end Iso
 
@@ -96,20 +107,19 @@ lemma Full.prod [Finite R] [Finite D] (h : g.Full) {j : Gen K D} (k : j.Full) :
   unfold Matrix.kronecker
   rw [← Matrix.mul_kronecker_mul, hA, hB, Matrix.one_kronecker_one]
 
-variable {I : Type} [Finite I] {B : I → Type}
-
-lemma full_sum [∀ i, Finite (B i)] {g : ∀ i, Gen K (B i)} (hg : ∀ i, (g i).Full)
-    (s : Finset Plane) : (sum s g).Full := by
-  let := Fintype.ofFinite I
-  let : ∀ i, Fintype (g i).X := fun _ => Fintype.ofFinite _
-  let : Fintype (sum s g).X := inferInstanceAs (Fintype (Σ i, (g i).X))
-  choose A hA using (fun i => full_iff_exists_mul.mp (hg i))
+lemma Full.map [Finite R] {L : Type} [Field L] (h : g.Full) (f : K →+* L) :
+    (g.map f).Full := by
+  let := Fintype.ofFinite g.X
+  let : Fintype (g.map f).X := inferInstanceAs (Fintype g.X)
+  obtain ⟨A, hA⟩ := full_iff_exists_mul.mp h
   apply full_iff_exists_mul.mpr
-  refine ⟨Matrix.blockDiagonal' A, ?_⟩
-  change Matrix.blockDiagonal' (fun i => (g i).T) * Matrix.blockDiagonal' A = _
-  rw [← Matrix.blockDiagonal'_mul]
-  simp only [hA]
-  exact Matrix.blockDiagonal'_one
+  refine ⟨A.map f, ?_⟩
+  change g.T.map f * A.map f = _
+  ext i j
+  rw [← RingHom.map_matrix_mul, hA]
+  simp [Matrix.one_apply]
+
+variable {I : Type} [Finite I] {B : I → Type}
 
 lemma full_of_columns [Finite R] {h : Gen K R} (hg : g.Full) (f : g.X → h.X)
     (eqn : ∀ i x, h.T i (f x) = g.T i x) : h.Full := by

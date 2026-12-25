@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Tint
 public import OAI.NumberTheory.RankCircuits.Pas.Block.Interpolate
@@ -22,7 +23,6 @@ lemma tinMat_bundle {w : FinEmb K p} {A : S → Matrix I I K}
 lemma clipMat_bundle (w : FinEmb K p) (e : ℕ) (A : S → Matrix I I K) :
     clipMat w e (bundle A) = bundle (fun s => clipMat w e (A s)) :=
   (bundle_map A (clip w e) (clip_zero ..)).symm
-
 
 /-- Spectator-integer matrix insertion. -/
 def strandZ (I R : Type*) [Ring R] (A : Matrix S S ℤ) : Matrix (S × I) (S × I) R :=

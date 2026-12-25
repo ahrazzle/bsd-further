@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Zone
@@ -18,13 +19,15 @@ private lemma clip_spec (s : Set ι) (g : G) :
     ∃ y, ∀ i, b.get i y = if i ∈ s then b.get i g else 1 :=
   b.fill _ ((b.late g).mono fun i h => by split; exact h; exact one_mem _)
 
-@[no_expose] def clip (s : Set ι) : G →* G where
+@[no_expose]
+def clip (s : Set ι) : G →* G where
   toFun g := (b.clip_spec s g).choose
   map_one' := b.ext fun i => by rw [(b.clip_spec ..).choose_spec]; simp
-  map_mul' x y := b.ext fun i => by
-    rw [(b.clip_spec ..).choose_spec, map_mul, map_mul, (b.clip_spec ..).choose_spec,
-      (b.clip_spec ..).choose_spec]
-    split <;> simp
+  map_mul' x y :=
+    b.ext fun i => by
+      rw [(b.clip_spec ..).choose_spec, map_mul, map_mul, (b.clip_spec ..).choose_spec,
+        (b.clip_spec ..).choose_spec]
+      split <;> simp
 
 lemma get_clip (s : Set ι) (i) (g) :
     b.get i (b.clip s g) = if i ∈ s then b.get i g else 1 := (b.clip_spec ..).choose_spec i

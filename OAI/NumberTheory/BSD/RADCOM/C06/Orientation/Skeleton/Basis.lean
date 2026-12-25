@@ -22,15 +22,12 @@ structure LivePage (P : Page κ) (a : Compass κ) : Prop extends Skeleton P wher
 
 namespace Compass
 
-def val (a : Compass κ) (P : Page κ) : Move κ → ℍ :=
-  a.token.val (trace P)
+def val (a : Compass κ) (P : Page κ) : Move κ → ℍ := a.token.val (trace P)
 
-abbrev pins (a : Compass κ) (i j : Pick) : Move κ :=
-  ⟨a.pick .M,i,j⟩
+abbrev pins (a : Compass κ) (i j : Pick) : Move κ := ⟨a.pick .M, i, j⟩
 
 /-- Four quaternions giving a basis. -/
-def vector (a : Compass κ) (P : Page κ) (i : Pick) : ℍ :=
-  a.val P (a.pins .a i)
+def vector (a : Compass κ) (P : Page κ) (i : Pick) : ℍ := a.val P (a.pins .a i)
 
 lemma pins_src (a : Compass κ) (i j) : src (a.pins i j) = .M := by
   simp [pins]

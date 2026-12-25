@@ -46,10 +46,6 @@ variable (u : Line)
     u.g (fun n => -(f n)) = -(u.g f) :=
   map_neg u.pkg.g f
 
-@[g_pull] theorem c_neg (x : ℝ) :
-    u.c (-x) = -(u.c x) :=
-  u.g_neg (fun _ => x)
-
 @[g_pull] theorem g_inv (f : ℕ → ℝ) :
     u.g (fun n => (f n)⁻¹) = (u.g f)⁻¹ :=
   u.pkg.inv f
@@ -128,9 +124,6 @@ def sqrt (x : u.K) : u.K :=
     u.g (fun n => √(f n)) = u.sqrt (u.g f) :=
   u.eq_iff.mpr ((u.eq_iff.mp (u.surj (u.g f)).choose_spec.symm).mono
     fun _ => congrArg Real.sqrt)
-
-@[g_pull] theorem c_sqrt (x : ℝ) : u.c (√x) = u.sqrt (u.c x) :=
-  u.g_sqrt (fun _ => x)
 
 @[trop_trigger sqrt]
 theorem sqrt_nonneg (x : u.K) : 0 ≤ u.sqrt x := by

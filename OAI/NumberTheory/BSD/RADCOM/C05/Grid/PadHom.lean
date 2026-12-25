@@ -253,7 +253,6 @@ theorem Stable.comap_eq (u : W.Stable s rw p Y U) (w : W.Split s rw p Y)
   have := w.on j
   rwₒ [← u.match_eq j, (w.iso j).mono.comap_map]
 
-
 theorem Hom.comap [C.FlatRects] (h : W.Hom s rw p Y Z f)
     (w : W.SoundSplit s rw p Y) (z : Z.Split s rw p Y) (u : Z.Stable s rw p Y U) :
     W.Stable s rw p Y (fun a F A => (f a F A).comap (U a F A)) where
@@ -287,10 +286,6 @@ omit [C.Rectangle] in
 @[simp] theorem sub_grid (W Y : PadGrid T C) (U) (a) :
     (W.sub Y U).grid a = (W.grid a).sub (U a) := rfl
 
-omit [C.Rectangle] in
-@[simp] theorem quot_grid (W Y : PadGrid T C) (U) (a) :
-    (W.quot Y U).grid a = (W.grid a).quot (U a) := rfl
-
 variable (w : W.SoundSplit s rw p Y) (u : W.Stable s rw p Y U)
 
 namespace Stable
@@ -312,7 +307,6 @@ theorem incl : (W.sub Y U).Hom s rw p Y W (fun a => (W.grid a).incl (U a)) where
 private theorem ready_sub [C.Biexact] : (W.sub Y U).Ready s rw p Y where
   typed ha := (w.typed ha).sub _
   on j := by
-    have := w.on j
     simp only [PadGrid.sub, Grid.sub_X, Grid.incl]
     wt
   iso j := by
@@ -341,7 +335,6 @@ theorem proj : W.Hom s rw p Y (W.quot Y U) (fun a => (W.grid a).proj (U a)) wher
 private theorem ready_quot : (W.quot Y U).Ready s rw p Y where
   typed ha := (w.typed ha).quot _
   on j := by
-    have := w.on j
     simp only [PadGrid.quot, Grid.quot_X, Grid.proj]
     wt
   iso j := by

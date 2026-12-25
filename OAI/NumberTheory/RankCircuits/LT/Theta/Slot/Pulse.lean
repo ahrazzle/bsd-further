@@ -8,7 +8,6 @@ namespace OAI.NumberTheory.RankCircuits.LT
 
 namespace Theta
 
-open Filter Topology XL Seed North
 open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Nat.Primes}
@@ -30,15 +29,15 @@ lemma i_NA₂ (x : Ade L) :
 
 variable (v : Spot K r)
 
-def twin (w : t.Over v) : t.Over v :=
-  ⟨w.val.under t.job, (t.under_job_i _).trans w.property⟩
+def twin (w : t.Over v) : t.Over v := ⟨w.val.under t.job, (t.under_job_i _).trans w.property⟩
 
 lemma twin_twin (w : t.Over v) : t.twin v (t.twin v w) = w := by
   have h := t.under_job_d w.val
   rw [t.two] at h
   exact Subtype.ext h
 
-@[no_expose] def bar : t.J v →+* t.J v :=
+@[no_expose]
+def bar : t.J v →+* t.J v :=
   RingHom.pi fun w =>
     (Spot.map t.job (show w.val.under _ = (t.twin v w).val by rfl)).comp
       (Pi.evalRingHom _ (t.twin v w))
@@ -68,8 +67,8 @@ lemma norm_bar (x : t.J v) : ‖t.bar v x‖ = ‖x‖ := by
 lemma bar_ι (x : v.F) : t.bar v (t.ι v x) = t.ι v x := by
   rw [← v.place.read_post x,ι_ear,bar_ear,flip,Flight.jobA_i]
 
-@[no_expose] def q : t.J v →* v.F :=
-  v.place.read.toMonoidHom.comp (t.NA.comp (t.post v))
+@[no_expose]
+def q : t.J v →* v.F := v.place.read.toMonoidHom.comp (t.NA.comp (t.post v))
 
 lemma q_def (x : t.J v) : t.q v x = v.place.read (t.NA (t.post v x)) := by rfl
 
@@ -117,8 +116,8 @@ lemma NAU_postU (x : (t.J v)ˣ) :
     t.NAU (t.postU v x) = v.place.postU (t.qU v x) :=
   Units.ext (t.NA_post ..)
 
-@[no_expose] def cross (x y : t.J v) :=
-  t.q v (x+y) - t.q v x - t.q v y
+@[no_expose]
+def cross (x y : t.J v) := t.q v (x + y) - t.q v x - t.q v y
 
 lemma q_add (x y : t.J v) :
     t.q v (x+y) = t.q v x + t.q v y + t.cross v x y := by

@@ -34,8 +34,7 @@ variable [TopologicalSpace Y]
 
 structure Dominated (μ : Measure Y) (F : X → Y → ℂ) : Prop where
   cont : Continuous (fun z : X × Y => F z.1 z.2)
-  dom : ∀ s, IsCompact s → ∃ b : Y → ℝ, Integrable b μ ∧
-    ∀ᵐ y ∂μ, ∀ x ∈ s, ‖F x y‖ ≤ b y
+  dom : ∀ s, IsCompact s → ∃ b : Y → ℝ, Integrable b μ ∧ ∀ᵐ y ∂μ, ∀ x ∈ s, ‖F x y‖ ≤ b y
 
 lemma Dominated.slice (h : Dominated μ F) (y : Y) : Continuous (fun x => F x y) :=
   h.cont.comp (continuous_id.prodMk continuous_const)

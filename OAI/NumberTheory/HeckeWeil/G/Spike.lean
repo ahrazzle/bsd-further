@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.TailSupport
 public import OAI.NumberTheory.HeckeWeil.AR.Calibrate
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -14,12 +14,10 @@ open Filter Topology AR M.Gauss
 variable {X : Type*} [Flags X] {h : X → WithTop ℝ} {x : X} {t : ℝ}
 
 /-- Proximal cost in HN form (before adding quadratic norm term). -/
-def cost (h : X → WithTop ℝ) (x : X) (t : ℝ) (z : X) :=
-  ↑t * h z + ↑(-pair z x : ℝ)
+def cost (h : X → WithTop ℝ) (x : X) (t : ℝ) (z : X) := ↑t * h z + ↑(- pair z x : ℝ)
 
 /-- Proximal point via HN. -/
-abbrev prox (h : X → WithTop ℝ) (x : X) (t : ℝ) :=
-  hn (cost h x t)
+abbrev prox (h : X → WithTop ℝ) (x : X) (t : ℝ) := hn (cost h x t)
 
 variable (hh : BTCost h)
 include hh
@@ -69,11 +67,11 @@ structure Marker (h : X → WithTop ℝ) (x : X) (U : X → X) (d : X → ℝ) :
   continuous_U : ContinuousAt U x
   continuous_d : ContinuousAt d x
   pos : 0 < d x
-  test (p q : X) (hp : Normal p) (hq : Normal q) (hp' : 0 < size p) :
-    d p * (size p - size q) ≤ pair (U p) p - pair (U p) q
-  cal (t : ℝ) (ht : 0 < t) :
-    let y := prox h x t
-    cost h x t (U y) = ↑(-pair (U y) y : ℝ)
+  test (p q : X) (hp : Normal p) (hq : Normal q) (hp' : 0 < size p)
+    : d p * (size p - size q) ≤ pair (U p) p - pair (U p) q
+  cal (t : ℝ) (ht : 0 < t)
+    : let y := prox h x t
+      cost h x t (U y) = ↑(- pair (U y) y : ℝ)
 
 variable (hx : Normal x) (hy : ∀ t, 0 < t → Normal (prox h x t))
 variable (hp : 0 < size x)
@@ -143,22 +141,18 @@ lemma marker_cut (z : ℝ) :
   cal t ht := (good hh x ht).cut_value _
 
 /-- Gaussian threshold height, including infinity. -/
-theorem spike (z : ℝ) :
-    h (ind (cut x (z * size x))) = ↑(dens z / size x : ℝ) * h x := by
+theorem spike (z : ℝ) : h (ind (cut x (z * size x))) = ↑(dens z / size x : ℝ) * h x := by
   have hz := dens_pos z
-  have key (a : ℝ) :
-      h (ind (cut x (z * size x))) ≤ ↑a ↔ ↑(dens z / size x : ℝ) * h x ≤ ↑a := by
+  have key (a : ℝ) : h (ind (cut x (z * size x))) ≤ ↑a ↔ ↑(dens z / size x : ℝ) * h x ≤ ↑a := by
     let w := a / dens z
-    have e : h (ind (cut x (z * size x))) ≤ ↑(dens z * w : ℝ) ↔
-        h x ≤ ↑(size x * w : ℝ) :=
+    have e : h (ind (cut x (z * size x))) ≤ ↑(dens z * w : ℝ) ↔ h x ≤ ↑(size x * w : ℝ) :=
       (cap hh nn hx hy hp (marker_cut hh hx hp z) w).trans
         (cap hh nn hx hy hp (marker_self hh hp) w).symm
     rw [← WT.mul_le_iff (x := h x) (div_pos hz hp), ← WithTop.coe_mul,
-      show dens z / size x * (size x * w) = a by unfold w; field_simp,
-      show dens z * w = a by unfold w; field_simp] at e
+        show dens z / size x * (size x * w) = a by unfold w; field_simp,
+        show dens z * w = a by unfold w; field_simp]
+      at e
     exact e
-  exact le_antisymm
-    (WT.upper fun a h => (key a).mpr h.le)
-    (WT.upper fun a h => (key a).mp h.le)
+  exact le_antisymm (WT.upper fun a h => (key a).mpr h.le) (WT.upper fun a h => (key a).mp h.le)
 
 end OAI.NumberTheory.HeckeWeil.G.Spike

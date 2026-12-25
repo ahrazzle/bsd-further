@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.State
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Natural
@@ -64,17 +65,5 @@ end Movie
 def Deck.Ranks [C.Length] (d : Deck C W P) : Prop :=
   ∀ S s, ∀ ⦃A⦄, (WallDom.rat s).Valid A →
     ((d.pad (-HMat.diagId s + A)).ob S).rk = S.rk * (A.restr s).detP
-
-class Propagation : Prop where
-  all
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed]
-    {P : GoodSet} [W.RRegular P] {E : Curve}
-    {C : Sheet} [C.Ab] [C.Length] [C.Ranked]
-    {d : Deck C W P} {x : Movie d E}
-    {M : Meter W} {cash : Cash E M.Q} {base : C.Ob → Prop} :
-    (∀ p : Nat.Primes, p ∈ P → E.Good p) →
-    Optimization.Extreme (attainable W P E M) cash →
-    d.Ranks → Generates base →
-    (∀ S, base S → x.Star M cash S) → ∀ S, x.Star M cash S
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

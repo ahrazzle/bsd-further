@@ -73,6 +73,7 @@ lemma cut (h : X.UITail Y) {r : g.R} (p : 0 < r) (m : 1 ≼ r) :
   obtain ⟨c,pc,hc⟩ := Y.exists_box
   exact ⟨b+c,add_nonneg pb pc,(hb.tail_zero hc (by trop)).le⟩
 
+
 lemma bdd (h : X.UITail Y) (m : V.mass ≼ 1) : X.tail Y 0 ≼ 1 := by
   obtain ⟨a,ap,am,at'⟩ := h.cut (r:=1) zero_lt_one (by trop)
   have q := X.tail_triangle Y Y (-a) a

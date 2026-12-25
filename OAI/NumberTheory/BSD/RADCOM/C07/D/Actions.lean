@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Motion
@@ -110,7 +111,7 @@ private lemma motion_res (h : B' ≤ B) (u) :
     exact ⟨_, ⟨rfl,rfl⟩, r.fresh_res (r.draw_at ha) .., (r.gfold_res ha ..).eq⟩
 
 variable {r} in
-lemma Built.proj_res [Decoder] (hb : r.Built) (ha : A.DP (r.y j))
+lemma Built.proj_res (hb : r.Built) (ha : A.DP (r.y j))
     (B B' u) {M} (hm : MeasurableSet M) :
     r.proj j A B' u M ⊚ r.gres j A B B' u = r.gres j A B B' u ⊚ r.proj j A B u M := by
   by_cases h : B' ≤ B
@@ -143,7 +144,7 @@ private lemma motion_rad (B p u v) :
     exact ⟨_, ⟨rfl,rfl⟩, r.fresh_rad (r.draw_at ha) .., (r.gfold_rad ha ..).eq⟩
 
 variable {r} in
-lemma Built.proj_rad [Decoder] (hb : r.Built) (ha : A.DP (r.y j))
+lemma Built.proj_rad (hb : r.Built) (ha : A.DP (r.y j))
     (B p u v) {M} (hm : MeasurableSet M) :
     r.proj j A B v M ⊚ r.grad j A B p u v = r.grad j A B p u v ⊚ r.proj j A B u M :=
   (r.motion_rad B p u v).proj hb ha ha ⟨rfl,rfl⟩ hm
@@ -194,7 +195,7 @@ private lemma motion_mark (B u s) :
       r.gfold_mark ha ha' hs B u⟩
 
 variable {r} in
-lemma Built.proj_mark [Decoder] (hb : r.Built) (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j))
+lemma Built.proj_mark (hb : r.Built) (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j))
     (hs : s ∈ T.H (A'-A)) (B u) {M} (hm : MeasurableSet M) :
     r.proj j A' B u M ⊚ r.gmark j A A' B u s =
       r.gmark j A A' B u s ⊚ r.proj j A B u M :=
@@ -237,7 +238,7 @@ private lemma motion_wall (B u p) :
     exact r.fresh_wall hp' (r.draw_at ha) d ..
 
 variable {r} in
-lemma Built.proj_wall [Decoder] (hb : r.Built) (ha : A.DP (r.y j))
+lemma Built.proj_wall (hb : r.Built) (ha : A.DP (r.y j))
     (hp : (WallDom.rat (r.y j)).Step p) (ha' : (A+p.wt).DP (r.y j))
     (B u) {M} (hm : MeasurableSet M) :
     r.proj j (A+p.wt) B u M ⊚ r.gwall j A B u p =

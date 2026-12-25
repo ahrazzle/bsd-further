@@ -10,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 
 open Growth NSA Arena
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
@@ -41,7 +38,6 @@ namespace Flag
 variable {V} (X Y : V.Flag)
 variable {a : ℝˢ}
 
-
 abbrev finePt := V.fine.project X X.fits_same
 
 @[legal] theorem legal_finePt : Legal (@finePt G κ C) := by unfold finePt; legal
@@ -59,7 +55,6 @@ abbrev finePt := V.fine.project X X.fits_same
 @[legal] theorem legal_tail : Legal (@tail G κ C) := by unfold tail; legal
 
 @[trop_unfold] abbrev norm := X.finePt.norm
-@[cash_rule] theorem norm_def : X.norm = X.finePt.norm := rfl
 @[legal] theorem legal_norm : Legal (@norm G κ C) := by unfold norm; legal
 
 @[simp] theorem finePt_zero : (0 : V.Flag).finePt = 0 := V.fine.project_zero
@@ -69,7 +64,6 @@ theorem finePt_sup : (X ⊔ Y).finePt = X.finePt ⊔ Y.finePt :=
 
 theorem finePt_add : (X + Y).finePt = X.finePt + Y.finePt :=
   V.fine.project_add X.fits_same Y.fits_same
-
 
 theorem finePt_scale (m : G.Mod a) :
     (X.scale a m).finePt = G.res a • X.finePt :=
@@ -103,7 +97,6 @@ abbrev unitPt := V.unitView.project X X.fits_same
 @[legal] theorem legal_npair : Legal (@npair G κ C) := by unfold npair; legal
 
 @[trop_unfold] abbrev nowe := X.unitPt.owe Y.unitPt
-@[cash_rule] theorem nowe_def (a) : X.nowe Y a = X.unitPt.owe Y.unitPt a := rfl
 @[legal] theorem legal_nowe : Legal (@nowe G κ C) := by unfold nowe; legal
 
 @[trop_unfold] abbrev ntail := X.unitPt.tail Y.unitPt
@@ -112,7 +105,6 @@ abbrev unitPt := V.unitView.project X X.fits_same
 
 @[trop_unfold] abbrev nnorm := X.unitPt.norm
 @[cash_rule] theorem nnorm_def : X.nnorm = X.unitPt.norm := rfl
-@[legal] theorem legal_nnorm : Legal (@nnorm G κ C) := by unfold nnorm; legal
 
 @[trop_unfold] abbrev ntr := X.unitPt.tr
 @[cash_rule] theorem ntr_def : X.ntr = X.unitPt.tr := rfl
@@ -131,7 +123,6 @@ theorem unitPt_sup : (X ⊔ Y).unitPt = X.unitPt ⊔ Y.unitPt :=
 
 theorem unitPt_add : (X + Y).unitPt = X.unitPt + Y.unitPt :=
   V.unitView.project_add X.fits_same Y.fits_same
-
 
 theorem unitPt_scale (m : G.Mod a) :
     (X.scale a m).unitPt = G.res a • X.unitPt :=

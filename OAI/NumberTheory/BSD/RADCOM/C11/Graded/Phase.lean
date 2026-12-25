@@ -22,21 +22,20 @@ open scoped Topology
 variable {P ι : Type*} {L : ι → Type*} {M : Type*}
 
 @[expose]
-def phase {V : Type*} (d : Deg M (P → V)) (p : P) : Deg M V :=
-  d.map fun g => g p
+def phase {V : Type*} (d : Deg M (P → V)) (p : P) : Deg M V := d.map fun g => g p
 
 variable {u : Ultrafilter ι} {B : Blocks} {v : Dims B}
-variable {rep : (∀ i, L i) → M → Prop} {xs : ∀ i, L i} {x : M}
-  {d : ∀ i, Deg (L i) (P → Form v)} {D : Deg M (P → Form v)}
+variable
+  {rep : (∀ i, L i) → M → Prop} {xs : ∀ i, L i} {x : M} {d : ∀ i, Deg (L i) (P → Form v)}
+  {D : Deg M (P → Form v)}
 
 local notation "tr" => Form.dot 1
 
-structure PhaseBound (u : Ultrafilter ι)
-    (d : ∀ i, Deg (L i) (P → Form v)) : Prop where
-  bdd (p : P) : VRelaxBdd u (fun i => (d i).phase p)
-  trace (p q : P) : ∀ᶠ i in u, ∀ ⦃x⦄, (d i).Reg x →
-    tr ((d i).deg x p) = tr ((d i).deg x q)
-
+structure PhaseBound (u : Ultrafilter ι) (d : ∀ i, Deg (L i) (P → Form v)) : Prop where
+  bdd (p : P) : RelaxBdd u (fun i => (d i).phase p)
+  trace (p q : P)
+    : ∀ᶠ i in u, ∀ ⦃x⦄, (d i).Reg x →
+      tr ((d i).deg x p) = tr ((d i).deg x q)
 
 lemma PhaseBound.trace_ev (h : PhaseBound u d) (p q : P)
     (ev : ∀ᶠ i in u, (d i).Reg (xs i)) :
@@ -61,7 +60,6 @@ lemma PhaseBound.finite_limit (h : PhaseBound u d) (p : P)
     ⟨_,(hc.and (h.trace_ev p q ev)).mono fun _ hi => hi.1.trans_eq hi.2⟩
   exact ⟨_,tendsto_pi_nhds.mpr ht⟩
 
-
 lemma PhaseBound.finite_limit_of_phase (h : PhaseBound u d) (p : P)
     (ev : ∀ᶠ i in u, (d i).Reg (xs i))
     {s} (hp : Tendsto (fun i => (d i).deg (xs i) p) u (𝓝 s)) :
@@ -71,8 +69,8 @@ lemma PhaseBound.finite_limit_of_phase (h : PhaseBound u d) (p : P)
         (le_mem_nhds (sub_one_lt _))⟩
   exact ⟨_,ht,tendsto_nhds_unique (tendsto_pi_nhds.mp ht p) hp⟩
 
-lemma VRecover.phase (h : VRecover u rep d D xs x) (p : P) :
-    VRecover u rep (fun i => (d i).phase p) (D.phase p) xs x :=
+lemma Recover.phase (h : Recover u rep d D xs x) (p : P) :
+    Recover u rep (fun i => (d i).phase p) (D.phase p) xs x :=
   ⟨h.rep,h.reg,h.ev,tendsto_pi_nhds.mp h.lim p⟩
 
 lemma VRelax.phase (h : VRelax u rep d D) (hb : PhaseBound u d) (p : P) :
@@ -82,12 +80,6 @@ lemma VRelax.phase (h : VRelax u rep d D) (hb : PhaseBound u d) (p : P) :
     obtain ⟨t,ht,rfl⟩ := hb.finite_limit_of_phase p ev lim
     obtain ⟨hx,le⟩ := h.lower hr ev ht
     exact ⟨hx,le p⟩
-
-lemma VRelax.trace (h : VRelax u rep d D) (hb : PhaseBound u d)
-    (p q : P) (hx : D.Reg x) :
-    tr (D.deg x p) = tr (D.deg x q) := by
-  obtain ⟨_,hr⟩ := h.upper hx
-  exact hb.trace_lim p q hr.ev hr.lim
 
 lemma PhaseBound.exists_vRelax [Nonempty P] (hb : PhaseBound u d)
     (h : ∀ p, ∃ D, VRelax u rep (fun i => (d i).phase p) D) :

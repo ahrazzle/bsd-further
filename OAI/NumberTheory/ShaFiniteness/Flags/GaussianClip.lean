@@ -3,6 +3,8 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # A crude clipping-error estimate
@@ -41,72 +43,53 @@ lemma dist_sq_clip (x : X) (a b : ℝ) : dist x (clip x a b) ^ 2 =
 omit [FlagTheory.{u}] in
 private lemma clip_point {a : ℝ} (ha : 0 < a) (t : ℝ) :
     (max (min t a) (-a) - t) ^ 2 ≤ t ^ 8 / a ^ 6 := by
-  rcases le_total t (-a) with ht|ht
-  · rw [max_eq_right (le_trans (min_le_left ..) ht)]
-    rw [le_div_iff₀ (by positivity)]
-    calc
-      _ ≤ (-t)^2 * (-t)^6 := by gcongr <;> linarith
-      _ = _ := by ring
-  rw [max_eq_left (le_min ht (by linarith))]
-  rcases le_total t a with h|h
-  · rw [min_eq_left h, sub_self]
-    norm_num
+  rcases le_total |t| a with h|h
+  · obtain ⟨hl, hr⟩ := abs_le.mp h
+    rw [min_eq_left hr, max_eq_left hl, sub_self, zero_pow two_ne_zero]
     positivity
-  · rw [min_eq_right h, show (a-t)^2 = (t-a)^2 by ring, le_div_iff₀ (by positivity)]
+  · rw [le_div_iff₀ (by positivity)]
     calc
-      _ ≤ t^2 * t^6 := by gcongr; linarith
-      _ = _ := by ring
+      _ ≤ t^2 * |t|^6 := mul_le_mul (sq_le_sq.mpr (by grind))
+        (pow_le_pow_left₀ ha.le h 6) (by positivity) (sq_nonneg t)
+      _ = t^8 := by rw [Even.pow_abs (by decide)]; ring
 
 omit [FlagTheory.{u}] in
-private lemma tail_point (x : ℝ) :
-    x ^ 8 ≤ 40320 * (Real.exp x + Real.exp (-x)) := by
-  have h (x : ℝ) (hx : 0 ≤ x) : x ^ 8 ≤ 40320 * Real.exp x := by
-    have h := Real.pow_div_factorial_le_exp x hx 8
-    norm_num [Nat.factorial] at h
-    linarith
-  rcases le_total 0 x with hx|hx
-  · linarith [h x hx, Real.exp_pos (-x)]
-  · linarith [h (-x) (by linarith), Real.exp_pos x]
-
-omit [FlagTheory.{u}] in
+/-- Rescale to the standard normal law, where `t ^ 8 ≤ 8! * cosh t` has a finite mean. -/
 private lemma clip_bound (v : ℝ≥0) {a : ℝ} (ha : 0 < a) :
     ∫ t, (max (min t a) (-a) - t)^2 ∂gaussianReal 0 v ≤
       1e6 * (v : ℝ)^4 / a^6 := by
-  rcases eq_or_ne v 0 with rfl|hv
-  · simp [min_eq_left ha.le, max_eq_left (neg_nonpos.mpr ha.le)]
-  have hv' : 0 < (v : ℝ) := by exact_mod_cast pos_iff_ne_zero.mpr hv
-  let r := (Real.sqrt v)⁻¹
-  have hr : (v : ℝ) * r^2 = 1 := by rw [inv_pow, Real.sq_sqrt hv'.le, mul_inv_cancel₀ hv'.ne']
-  have hm (x : ℝ) : (∫ t, Real.exp (x*t) ∂gaussianReal 0 v) =
-      Real.exp (0*x + v*x^2/2) := congrFun mgf_fun_id_gaussianReal x
-  refine le_trans (b := ∫ t, (v : ℝ)^4 *
-      (40320 * (Real.exp (r*t) + Real.exp (-r*t))) / a^6 ∂gaussianReal 0 v) ?_ ?_
-  · refine integral_mono_of_nonneg (.of_forall fun _ ↦ sq_nonneg _) ?_ ?_
-    · exact ((((integrable_exp_mul_gaussianReal r).add
-        (integrable_exp_mul_gaussianReal (-r))).const_mul _).const_mul _).div_const _
-    · exact .of_forall fun t ↦ (clip_point ha t).trans
-        (div_le_div_of_nonneg_right (by
-          rw [neg_mul]
-          refine le_trans (b := (v : ℝ)^4 * (r*t)^8) ?_
-            (mul_le_mul_of_nonneg_left (tail_point _) (by positivity))
-          rw [mul_pow, ← mul_assoc, show 8 = 2*4 from rfl, pow_mul r, ← mul_pow,
-            hr, one_pow, one_mul]) (by positivity))
-  · rw [integral_div, integral_const_mul, integral_const_mul,
-      integral_add (integrable_exp_mul_gaussianReal r) (integrable_exp_mul_gaussianReal (-r)),
-      hm, hm, neg_sq, hr, zero_mul, zero_mul, zero_add]
-    have h : Real.exp (1/2) ≤ 2 := by
-      rw [← Real.le_log_iff_exp_le (by norm_num)]
-      simpa [show (1 : ℝ)-2⁻¹ = 1/2 by norm_num] using
-        Real.one_sub_inv_le_log_of_pos (by norm_num : (0:ℝ)<2)
-    rw [mul_comm (1e6:ℝ)]
-    gcongr
+  have law : gaussianReal 0 v = (gaussianReal 0 1).map (√v * ·) := by
+    simp [gaussianReal_map_const_mul]
+  have hi (r : ℝ) := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) r
+  have hm (r : ℝ) : ∫ t, Real.exp (r * t) ∂gaussianReal 0 1 = Real.exp (r ^ 2 / 2) := by
+    simpa [mgf] using congrFun (mgf_fun_id_gaussianReal (μ := 0) (v := 1)) r
+  have tail (t : ℝ) : t ^ 8 ≤ 20160 * (Real.exp (1 * t) + Real.exp (-1 * t)) := by
+    have h := le_hasSum (Real.hasSum_cosh t) 4 fun n _ ↦ by rw [pow_mul]; positivity
+    norm_num [Real.cosh_eq, Nat.factorial] at h ⊢
     linarith
+  rw [law, integral_map (by fun_prop) (by fun_prop)]
+  calc
+    _ ≤ ∫ t, (v : ℝ)^4 / a^6 * (20160 * (Real.exp (1 * t) + Real.exp (-1 * t)))
+          ∂gaussianReal 0 1 := by
+      refine integral_mono_of_nonneg (.of_forall fun _ ↦ sq_nonneg _)
+        ((((hi _).add (hi _)).const_mul _).const_mul _) (.of_forall fun t ↦ ?_)
+      refine (clip_point ha _).trans ?_
+      rw [mul_pow, show 8 = 2 * 4 from rfl, pow_mul √(v : ℝ), Real.sq_sqrt v.coe_nonneg,
+        mul_div_right_comm]
+      exact mul_le_mul_of_nonneg_left (tail t) (by positivity)
+    _ = (v : ℝ)^4 / a^6 * (40320 * Real.exp (1 / 2)) := by
+      rw [integral_const_mul, integral_const_mul, integral_add (hi _) (hi _), hm, hm,
+        one_pow, neg_one_sq]
+      ring
+    _ ≤ (v : ℝ)^4 / a^6 * 1e6 := by
+      gcongr
+      linarith [Real.exp_one_lt_three, Real.exp_le_exp.mpr (show (1 / 2 : ℝ) ≤ 1 by norm_num)]
+    _ = _ := by ring
 
 lemma gaussian_clip {x : X} {a : ℝ} {v : ℝ≥0}
     (h : displ 0 x = gaussianReal 0 v) (ha : 0 < a) :
     dist x (clip x (-a) a) ^ 2 ≤ 1e6 * (v : ℝ)^4 / a^6 := by
   rw [dist_sq_clip, h]
   exact clip_bound _ ha
-
 
 end OAI.NumberTheory.ShaFiniteness

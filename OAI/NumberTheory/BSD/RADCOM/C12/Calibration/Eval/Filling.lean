@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Sandwich
@@ -17,9 +18,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Coh Sheet CategoryTheory Filter
 open scoped Quaternion
 
-variable {W D : Coh} {a : ℕ} {I : Type} [Fintype I] {Z Z' : Type*}
-  {c : CalBase W a I Z} {κ : Type*} {p : c.Germ κ}
-  {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
+variable
+  {W D : Coh} {a : ℕ} {I : Type} [Fintype I]
+  {Z Z' : Type*} {c : CalBase W a I Z} {κ : Type*}
+  {p : c.Germ κ} {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
   (T : Tower)
 
 namespace Germ
@@ -47,7 +49,7 @@ lemma pair_slope (i j ρ τ) {u v : HMat ℕ} (hu : u.Width {1}) (hv : v.Width {
   rw [e]
   exact (h.product k _ _).choose_spec.slope (h.ex ..) (h.ex ..) _ _
 
-variable [CubeLaw] [T.Levels]
+variable [T.Levels]
 
 lemma sandwich (i ρ) : Sandwich W H (p.unaryPen T r i ρ) {1} where
   toEvEx := Stencil.evEx _ h.tendsto (fun k => h.ex k _)

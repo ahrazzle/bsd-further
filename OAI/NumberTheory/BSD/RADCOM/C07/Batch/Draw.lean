@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Cell
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Edge
@@ -5,13 +6,14 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Defs
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Eul Filter
 
-/-- One trial. Vertical axis `y`, horizontal literal `z`, four pairs of test
-markers (`edge i`). All ten axes distinct and colored E. -/
+/--
+One trial. Vertical axis `y`, horizontal literal `z`, four pairs of test
+markers (`edge i`). All ten axes distinct and colored E.
+-/
 @[ext]
 structure Draw where
   w : Width
@@ -92,8 +94,7 @@ lemma batch : Batch t.tests := t.fresh_tests.batch
 end Draw
 
 /-- Valid draw batch, independent of where run. -/
-def Compatible (S : Finset Draw) : Prop :=
-  (S : Set Draw).PairwiseDisjoint Draw.supp
+def Compatible (S : Finset Draw) : Prop := (S : Set Draw).PairwiseDisjoint Draw.supp
 
 /-- The trial axes and widths are admissible at the given width on the given axes. -/
 structure Plays (S : Finset Draw) (s : Finset ℕ) (A : HMat ℕ) : Prop where
@@ -126,15 +127,16 @@ lemma Plays.singleton (h : t.At s A) : Plays {t} s A :=
 
 /-! ## Supply of draws -/
 
-private theorem buildDraw (w : Width) {y z N r : ℕ} (hy : color y = .E)
-    (hz : color z = .E) (hne : y ≠ z) (hy' : y < 8*N) (hz' : z < 8*N)
-    (hr : r < 8) (hr' : r % 2 = 0) :
-    ∃ t : Draw, t.w = w ∧ t.y = y ∧ t.z = z ∧
-      ∀ k ∈ footprint t.tests, 8*N ≤ k ∧ k < 8*(N+8) ∧ k % 8 = r := by
+private theorem buildDraw
+    (w : Width)
+    {y z N r : ℕ} (hy : color y = .E) (hz : color z = .E) (hne : y ≠ z) (hy' : y < 8 * N)
+    (hz' : z < 8 * N) (hr : r < 8) (hr' : r % 2 = 0)
+    : ∃ t : Draw,
+      t.w = w ∧ t.y = y ∧ t.z = z
+        ∧ ∀ k ∈ footprint t.tests, 8 * N ≤ k ∧ k < 8 * (N + 8) ∧ k % 8 = r := by
   let e (i : Fin 4) : Edge :=
-    ⟨8*(N+i.val)+r, 8*(N+4+i.val)+r, qb i, by omega, qb.norm_eq_one i⟩
-  have h (i : Fin 4) :
-      color (e i).a = .E ∧ color (e i).b = .E := by
+    ⟨8 * (N + i.val) + r, 8 * (N + 4 + i.val) + r, qb i, by omega, qb.norm_eq_one i⟩
+  have h (i : Fin 4) : color (e i).a = .E ∧ color (e i).b = .E := by
     simp [color, e, Nat.add_mod, hr']
     omega
   have hf : FreshFamily {y,z} e := by
@@ -145,28 +147,26 @@ private theorem buildDraw (w : Width) {y z N r : ℕ} (hy : color y = .E)
     · intro i j hij
       simp [Finset.disjoint_left, Edge.supp, e]
       omega
-  let t : Draw := ⟨w, y, z, e, hne, hy, hz, fun i => (h i).1, fun i => (h i).2,
-    fun _ => rfl, hf⟩
+  let t : Draw := ⟨w, y, z, e, hne, hy, hz, fun i => (h i).1, fun i => (h i).2, fun _ => rfl, hf⟩
   refine ⟨t, rfl, rfl, rfl, fun k hk => ?_⟩
   simp [footprint, Draw.tests, Edge.supp, t, e] at hk
   obtain ⟨i, hi⟩ := hk
   omega
 
 /-- Choose an extra trial, fresh test axes in class 4 mod 8. -/
-theorem exists_extra_draw {y z : ℕ} (hy : y ∈ s) (hz : z ∉ s) (ey : color y = .E)
-    (ez : color z = .E) (w : Width) :
-    ∃ t : Draw, t.Fits s ∧ t.y = y ∧ t.z = z ∧ t.w = w ∧
-      ∀ k ∈ footprint t.tests, k % 8 = 4 := by
+theorem exists_extra_draw
+    {y z : ℕ} (hy : y ∈ s) (hz : z ∉ s) (ey : color y = .E) (ez : color z = .E) (w : Width)
+    : ∃ t : Draw, t.Fits s ∧ t.y = y ∧ t.z = z ∧ t.w = w ∧ ∀ k ∈ footprint t.tests, k % 8 = 4 := by
   let N := (s.sup id) + z + 1
-  have bound k (hk : k ∈ s) : k < 8*N := by
+  have bound k (hk : k ∈ s) : k < 8 * N := by
     have : k ≤ s.sup id := Finset.le_sup (f := id) hk
     unfold N
     omega
   obtain ⟨t, hw, rfl, rfl, h⟩ :=
-    buildDraw (r := 4) w ey ez (by rintro rfl; contradiction)
-      (bound _ hy) (by unfold N; omega) (by decide) (by decide)
-  refine ⟨t, ⟨hy, Finset.disjoint_left.mpr fun k hk hke => ?_⟩,
-    rfl, rfl, hw, fun k hk => (h k hk).2.2⟩
+    buildDraw (r := 4) w ey ez (by rintro rfl; contradiction) (bound _ hy) (by unfold N; omega)
+      (by decide) (by decide)
+  refine
+    ⟨t, ⟨hy, Finset.disjoint_left.mpr fun k hk hke => ?_⟩, rfl, rfl, hw, fun k hk => (h k hk).2.2⟩
   rcases Finset.mem_insert.mp hke with rfl | hke
   · contradiction
   · exact not_le.mpr (bound _ hk) (h k hke).1
@@ -178,11 +178,10 @@ structure Run (s : Finset ℕ) (d : ℕ → Draw) : Prop where
   resid (n k) : k ∈ (d n).supp → k % 8 = 2
   repeat_width (w : Width) : ∃ᶠ n in atTop, (d n).w = w
 
-private theorem drawBlock (w : Width) (M : ℕ) :
-    ∃ t : Draw, t.w = w ∧
-      ∀ k ∈ t.supp, M*8 ≤ k ∧ k < (M+10)*8 ∧ k % 8 = 2 := by
+private theorem drawBlock (w : Width) (M : ℕ)
+    : ∃ t : Draw, t.w = w ∧ ∀ k ∈ t.supp, M * 8 ≤ k ∧ k < (M + 10) * 8 ∧ k % 8 = 2 := by
   obtain ⟨t, hw, hy, hz, h⟩ :=
-    buildDraw (y := M*8+2) (z := M*8+10) (r := 2) (N := M+2) w
+    buildDraw (y := M * 8 + 2) (z := M * 8 + 10) (r := 2) (N := M + 2) w
       (by unfold color; rw [ite_eq_left (by omega)]) (by unfold color; rw [ite_eq_left (by omega)])
       (by omega) (by omega) (by omega) (by decide) (by decide)
   refine ⟨t, hw, fun k hk => ?_⟩
@@ -203,7 +202,7 @@ private lemma repeat_exists : ∃ f : ℕ → Width, ∀ w : Width, ∃ᶠ n in 
   exact ⟨Nat.pair n N, Nat.right_le_pair n N, by simp⟩
 
 theorem exists_run (s : Finset ℕ) : ∃ d, Run s d := by
-  obtain ⟨f,hf⟩ := repeat_exists
+  obtain ⟨f, hf⟩ := repeat_exists
   choose d hd h using fun n => drawBlock (f n) (s.sup id + 1 + 10*n)
   refine ⟨d, ?_, ?_, fun n k hk => (h n k hk).2.2, ?_⟩
   · intro i j hij

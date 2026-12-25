@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.Cone
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Pas
 
@@ -152,17 +151,15 @@ namespace Striped
 variable (h : b.Striped f Y)
 include hb h
 
+lemma mono (k : b.Striped g Z) (hl : ∀ i, f i ≤ g i) : Y ≤ Z := by
+  intro t; rw [h t, k t]; exact hb.patch_le (fun i l => l.trans (hl i))
+
 lemma within {l r} (hl : ∀ i, l ≤ f i) (hr : ∀ i, f i ≤ r) : Y.Within l r where
   low k := (h _).trans (hb.patch_top fun i => k.trans (hl i))
   high k := (h _).trans (hb.patch_bot fun i => lt_of_le_of_lt (hr i) k)
 
 lemma box {r} (hr : ∀ i, |f i| ≤ r) : Y.box r :=
   h.within hb (fun i => (abs_le.mp (hr i)).1) (fun i => (abs_le.mp (hr i)).2)
-
-lemma on {s : Grain G} (hs : ∀ i, f i ∈ s) : Y.On s where
-  le k := by rw [h _, h _]; exact hb.patch_le (fun i => k _ (hs i))
-  full k := (h _).trans (hb.patch_top fun i => k _ (hs i))
-  empty k := (h _).trans (hb.patch_bot fun i => k _ (hs i))
 
 lemma image {P} (k : b.Striped g Z) (okP : ok P) (fit : Fits P f g) (t) :
     (b.seat P).image (Y.cut t) ≤ Z.cut t := by

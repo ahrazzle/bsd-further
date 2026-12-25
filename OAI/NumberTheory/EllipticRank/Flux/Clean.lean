@@ -7,7 +7,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
@@ -78,4 +77,3 @@ theorem add {g : X ⟶ₕ Y} (hf : Clean f) (hg : Clean g)
   have hp : Clean (Hom.plus Y) :=
     spell (Spell.ofDesc ((Descends.fst Y Y).add (Descends.snd Y Y))) (hy.prod hy) hy
   hp.comp (hf.pair hg hx hy hy) hx hy
-

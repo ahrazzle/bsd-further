@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
+public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
+public import OAI.NumberTheory.RankCircuits.Place.Frobenius
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
-
-set_option autoImplicit false
 
 noncomputable section
 @[expose] public section
@@ -265,8 +265,7 @@ open scoped TensorProduct
 
 variable {ι κ D E : Type} [AddCommGroup D] [AddCommGroup E]
 
-abbrev proj (i : ι) : Amb p (ι → D) →ₗ[Ainf p] Amb p D :=
-  ambMap p (Pi.evalAddMonoidHom _ i)
+abbrev proj (i : ι) : Amb p (ι → D) →ₗ[Ainf p] Amb p D := ambMap p (Pi.evalAddMonoidHom _ i)
 
 lemma proj_tmul (i : ι) (r : Ainf p) (x : ι → D) :
     proj i (r ⊗ₜ[ℤ] x) = r ⊗ₜ x i :=
@@ -279,9 +278,6 @@ lemma mem_product {L : ι → Lat p D} {x} :
 lemma product_mono {L K : ι → Lat p D} (h : ∀ i, L i ≤ K i) :
     product L ≤ product K :=
   iInf_mono fun i => Submodule.comap_mono (h i)
-
-lemma product_top : product (fun _ : ι => (⊤ : Lat p D)) = ⊤ :=
-  eq_top_iff.mpr fun _ _ => mem_product.mpr fun _ => trivial
 
 lemma product_shift_le {L : ι → Lat p D} {a}
     (h : ∀ i, shift ⊤ a ≤ L i) : shift ⊤ a ≤ product L := by
@@ -383,16 +379,12 @@ variable {d e : Dim M} {N N' : Modulus} {i : ℕ}
 open scoped Classical
 
 /-- Product of the single-coordinate kernel reduced to a code. -/
-abbrev packed (d : Dim M) (N : Modulus) (i : ℕ) (L : Lat p (𝓞 F)) :
-    Lat p (Tape.Cell F d N i) :=
+abbrev packed (d : Dim M) (N : Modulus) (i : ℕ) (L : Lat p (𝓞 F)) : Lat p (Tape.Cell F d N i) :=
   product fun _ => L.map (codeMap p F (N.val i))
 
 lemma packed_mono {L K : Lat p (𝓞 F)} (h : L ≤ K) :
     packed d N i L ≤ packed d N i K :=
   product_mono fun _ => Submodule.map_mono h
-
-lemma packed_top : packed d N i (⊤ : Lat p (𝓞 F)) = ⊤ := by
-  simp only [packed, amb_map_top _ code_surj, product_top]
 
 lemma packed_tight {L : Lat p (𝓞 F)} (h : Tight L ⊤) : Tight (packed d N i L) ⊤ :=
   (h.code _).product
@@ -408,8 +400,8 @@ lemma packed_suffix {L K : Lat p (𝓞 F)} {a} (h : ∀ x, theta p a • x ∈ L
     packed d N i L ⊓ shift ⊤ a = shift (packed d N i K) a :=
   product_suffix fun _ => map_smul_iff _ code_surj h hk
 
-abbrev packMap (p : Nat.Primes) (F : Type) [Field F] [NumberField F]
-    (d : Dim M) (N : Modulus) (i : ℕ) :=
+abbrev packMap
+    (p : Nat.Primes) (F : Type) [Field F] [NumberField F] (d : Dim M) (N : Modulus) (i : ℕ) :=
   ambMap p (encode F d N i)
 
 lemma pack_surj : Function.Surjective (packMap p F d N i) :=

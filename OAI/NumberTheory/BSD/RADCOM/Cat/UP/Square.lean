@@ -20,13 +20,13 @@ variable {C : ι → Sheet} {C' : κ → Sheet}
 variable [∀ i, (C i).Length] [∀ i, (C' i).Length]
 variable {D D' : Sheet}
 
-structure Square (φ : κ → ι)
-    (F : (UP U C).Map D) (G : (UP V C').Map D')
-    (S : ∀ i, (C (φ i)).Map (C' i)) (T : D.Map D') where
+structure Square
+    (φ : κ → ι)
+    (F : (UP U C).Map D) (G : (UP V C').Map D') (S : ∀ i, (C (φ i)).Map (C' i)) (T : D.Map D') where
   tendsto : Filter.Tendsto φ V U
   bind (l : F.UPLink) : G.Bind (fun i => (S i).ob (l.src (φ i))) (T.ob l.tgt)
-  natural {l m : F.UPLink} {f g} : l.Arr m f g →
-    (bind l).link.Arr (bind m).link (fun i => (S i).arr (f (φ i))) (T.arr g)
+  natural {l m : F.UPLink} {f g}
+    : l.Arr m f g → (bind l).link.Arr (bind m).link (fun i => (S i).arr (f (φ i))) (T.arr g)
 
 namespace Square
 variable {φ : κ → ι}

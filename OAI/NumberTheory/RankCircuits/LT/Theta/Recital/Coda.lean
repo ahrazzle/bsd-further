@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Balance
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Hall
@@ -17,7 +18,6 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
-
 
 private lemma dampen
     {X : Type} [TopologicalSpace X] [WeaklyLocallyCompactSpace X]

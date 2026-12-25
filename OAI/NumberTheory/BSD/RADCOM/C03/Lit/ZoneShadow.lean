@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.LitShadow
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.ZoneInstall
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Zoned vanishing of a global matrix on reduction -/
 
@@ -52,7 +51,7 @@ lemma shadow_killed (S : Zone r) {A B : W.C.Ob} (b : W.Bundle B) {f : W.G.Arr}
   have p := s.nonneg
   rw [(s.specializes.enlarge (W.mask_below p Sᶜ b) (W.extended r)).shadow,
     W.ker_project S ((W.place r).killed_red p B).isLocal, ← W.red_mask p Sᶜ b]
-  chase
+  exact Arr.im_comp_le_im ..
 
 open Mold Budget
 variable {X Y : Mold} {A : X.Mat Y} {c : ℝ}

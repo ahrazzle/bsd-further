@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Fund
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 
 open Square NSA Growth
 open scoped Igneous
-
-set_option synthInstance.maxSize 4096
 
 variable (C : Cabinet)
 
@@ -33,7 +32,7 @@ structure Rest (s : Slot) (X : (C.z.X s).Flag) (r g : Scale) : Prop where
   gap : r ≤ g ∧ g ≤ C.u
   scalar (a : C.k.K) : g.Mod (logHt a / C.n) → C.fee s X (C.const a) ≤ₐ[C.G.res r.v] 0
 
-variable {C} [PlaceAPI] {s : Slot} (l : C.z.Live s) {X : (C.z.X s).Flag} {x y : C.Line}
+variable {C} {s : Slot} (l : C.z.Live s) {X : (C.z.X s).Flag} {x y : C.Line}
 include l
 
 theorem fee_one : C.fee s X 1 = 0 := by

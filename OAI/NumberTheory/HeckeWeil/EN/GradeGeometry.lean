@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.GradeLimit
 public import OAI.NumberTheory.HeckeWeil.EN.HeatAction
 public import OAI.NumberTheory.HeckeWeil.AR.Busemann
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -18,48 +18,6 @@ lemma grade_tensor (x : G A) (y : G B) : grade (x ⊗ₑ y) = (x, y) := by
   apply tendsto_nhds_unique_of_eventuallyEq (tendsto_grade _) tendsto_const_nhds
   filter_upwards [eventually_ge_atTop 0] with t ht
   simp [gradeApprox, heat_tensor _ _ ht, shift_shift]
-
-lemma grade_shift (x : G (A ×ₑ B)) (t : ℝ) :
-    grade (shift x t) = (shift (grade x).1 t, shift (grade x).2 t) := by
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_grade _)
-    (((tendsto_grade x).fst_nhds.shift tendsto_const_nhds).prodMk_nhds
-      ((tendsto_grade x).snd_nhds.shift tendsto_const_nhds))
-  filter_upwards with u
-  simp only [gradeApprox, heat_shift, split_shift, shift_shift]
-  rw [add_comm t]
-
-lemma grade_pair (g : Gate A B) (h : Gate C D) (x : G (A ×ₑ C)) :
-    grade ((g.prod h).act x) = (g.act (grade x).1, h.act (grade x).2) := by
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_grade _)
-    (((g.continuous_act.tendsto _).comp (tendsto_grade x).fst_nhds).prodMk_nhds
-      ((h.continuous_act.tendsto _).comp (tendsto_grade x).snd_nhds))
-  filter_upwards with u
-  simp [gradeApprox, heat_act_prod, split_act_prod, Gate.act_shift]
-
-lemma grade_spectator [ProjLaw G] (x : G (A ×ₑ B)) (y : G C) :
-    grade ((Gate.assoc _ _ _).act (x ⊗ₑ y)) =
-      ((grade x).1, (grade x).2 ⊗ₑ y) := by
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_grade _)
-    ((tendsto_grade x).fst_nhds.prodMk_nhds
-      (tendsto_tensor (tendsto_grade x).snd_nhds tendsto_const_nhds))
-  filter_upwards with u
-  simp [gradeApprox, heat_assoc, spectator]
-
-lemma grade_inter_of (x : G (A ×ₑ B)) (y : G (C ×ₑ D))
-    (h : ∀ᶠ t in atTop, InterSplit (heat x t) (heat y t)) :
-    grade ((Gate.inter _ _ _ _).act (x ⊗ₑ y)) =
-      ((grade x).1 ⊗ₑ (grade y).1, (grade x).2 ⊗ₑ (grade y).2) := by
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_grade _)
-    ((tendsto_tensor (tendsto_grade x).fst_nhds (tendsto_grade y).fst_nhds).prodMk_nhds
-      (tendsto_tensor (tendsto_grade x).snd_nhds (tendsto_grade y).snd_nhds))
-  filter_upwards [h] with t ht
-  unfold InterSplit at ht
-  simp [gradeApprox, heat_inter, ht, shift_tensor]
-
-lemma grade_inter [GroupLaw G] (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) :
-    grade ((Gate.inter _ _ _ _).act (x ⊗ₑ y)) =
-      ((grade x).1 ⊗ₑ (grade y).1, (grade x).2 ⊗ₑ (grade y).2) :=
-  grade_inter_of x y (Eventually.of_forall (fun _ => interSplit ..))
 
 section
 variable (x y : G (A ×ₑ B))
@@ -84,12 +42,6 @@ lemma lipschitz_grade : LipschitzWith 1 (grade : G (A ×ₑ B) → _) := by
 
 @[fun_prop] lemma continuous_grade : Continuous (grade : G (A ×ₑ B) → _) :=
   lipschitz_grade.continuous
-
-lemma grade_size :
-    size (grade x).1 ^ 2 + size (grade x).2 ^ 2 ≤ size x ^ 2 := by
-  have h := grade_dist x (0 ⊗ₑ 0)
-  rw [grade_tensor, tensor_zero] at h
-  exact h
 
 lemma grade_len :
     len (grade x).1 + len (grade x).2 = len x := by
@@ -118,11 +70,6 @@ lemma tendsto_entropy (x : G (A ×ₑ B)) :
 
 @[simp] lemma entropy_zero : entropy (0 : G (A ×ₑ B)) = 0 := by
   rw [entropy_eq, rayPair_origin, neg_zero]
-
-lemma entropy_abs (x y : G (A ×ₑ B)) :
-    |entropy x - entropy y| ≤ Real.sqrt A.rate * dist x y := by
-  rw [entropy_eq, entropy_eq, neg_sub_neg, abs_sub_comm]
-  simpa only [read_size] using abs_rayPair_sub (readDir G A B) x y
 
 lemma heat_inequality (x y : G (A ×ₑ B)) {t : ℝ} (ht : 0 ≤ t) :
     dist (heat x t) y ^ 2 ≤

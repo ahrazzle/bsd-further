@@ -1,5 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Stage
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
+import OAI.NumberTheory.BSD.RADCOM.C04.First.KoszulProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
 
 /-!
 # Uniform width increments
@@ -21,40 +25,31 @@ private lemma width_estimate {v : ℝ} (f : ℝ → ℝ)
     {L H : ℝ} (range : ∀ x ≥ v, f x ∈ Icc L H)
     (n : ℕ) (x s : ℝ) (hs : 0 ≤ s) (hx : v + 2^n*s ≤ x) :
     0 ≤ f (x+s) - f x ∧ 2^n * (f (x+s) - f x) ≤ H - L := by
-  have stretch (a t : ℝ) (m : ℕ) (ha : v ≤ a) (ht : v ≤ a + 2^m*t) :
-      f (a + 2^m*t) - f a ≤ 2^m * (f (a+t) - f a) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [pow_succ] at ht ⊢
-      have h := ih (by linarith)
-      rcases le_total 0 (2^m*t) with hs|hs
-      · have := conc a ha _ hs
-        rw [show a + _ + _ = a + 2^m * 2 * t by ring] at this
-        linarith
-      · have := conc _ ht _ (neg_nonneg.mpr hs)
-        rw [show a + 2^m*2*t + -(2^m*t) = a + 2^m*t by ring,
-          add_neg_cancel_right] at this
-        linarith
-
   have ha : v ≤ x := (le_add_of_nonneg_right (by positivity)).trans hx
-  have hb : v ≤ x+s := ha.trans (le_add_of_nonneg_right hs)
   constructor
-  · by_contra! hn
-    obtain ⟨m,hm⟩ := pow_unbounded_of_one_lt ((H-L) / (f x - f (x+s))) (by norm_num : (1 : ℝ) < 2)
-    rw [div_lt_iff₀ (by linarith)] at hm
-    have hv : v ≤ x + 2^m*s := ha.trans (le_add_of_nonneg_right (by positivity))
-    linarith [(range _ hv).1, (range _ ha).2, stretch x s m ha hv]
-  · have hv : v ≤ x+s + 2^n * -s := by linarith
-    have := stretch _ _ n hb hv
-    rw [add_neg_cancel_right] at this
-    linarith [(range _ hv).1, (range _ hb).2]
+  · refine sub_nonneg.mpr (sub_nonpos.mp (le_of_double (P := fun u : ℝ => 0 ≤ u)
+      (f := fun u => f x - f (x + u)) (B := f x - L) ?_ ?_ hs))
+    · exact fun u hu => sub_le_sub_left (range _ (ha.trans (le_add_of_nonneg_right hu))).1 _
+    · intro u hu
+      exact ⟨u + u, add_nonneg hu hu, by rw [← add_assoc]; linarith only [conc x ha u hu]⟩
+  · rcases hs.eq_or_lt with h | h
+    · simpa [← h] using (sub_nonneg.mpr ((range _ ha).1.trans (range _ ha).2))
+    have hl := le_sub_iff_add_le.mpr hx
+    have m := secant_of_midpoint (f := fun x => -f x)
+      (sub_le_self x (by positivity : 0 ≤ 2^n*s)) (le_add_of_nonneg_right hs)
+      (fun _ ht _ => neg_le_neg (range _ (hl.trans ht)).1)
+      (by
+        intro t u ht hu _
+        rw [add_comm t u, add_comm t (u + t)]
+        linarith only [conc u (hl.trans hu) t ht])
+    apply le_of_mul_le_mul_left _ h
+    linarith only [m, mul_le_mul_of_nonneg_left (sub_le_sub (range _ ha).2 (range _ hl).1) hs]
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) {v : ℝ}
+variable (G : Stage C D a c w) {v : ℝ}
 
 lemma lower_bound (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v)
     {q} (hq : E.PGood q) (hqv : 2 * M.B.h * lg q < v) :
@@ -78,21 +73,20 @@ lemma step (M) (p q) (hv : M.B.mass ≤ v) {s : ℝ} (hs : 0 ≤ s) :
   constructor <;> apply h.page.step_desc _ _ (fun _ => rational h.sub M.P) (M.desc _) hs
     <;> linarith
 
-
-variable [Koszul]
+variable [AngleAPI.{1, 0}]
 
 lemma concave (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v)
     {s} (hs : 0 ≤ s) : G.amt v M + G.amt (v+s+s) M ≤ 2 * G.amt (v+s) M := by
   obtain ⟨p,q,hpq⟩ := exists_pair_ne Nat.Primes
   have hb : G.bill v M + G.bill (v+s+s) M ≤ 2 * G.bill (v+s) M :=
-    Koszul.concave G.setup.valid hpq hs (M.B.mass_nonneg.trans hv) rfl rfl (G.step M p q hv hs)
+    fee_concave G.setup.valid hpq hs (M.B.mass_nonneg.trans hv) rfl rfl (G.step M p q hv hs)
   have h := ENNReal.toReal_mono
     (ENNReal.mul_ne_top (by simp) (G.bill_finite _ hw (by linarith))) hb
   rw [ENNReal.toReal_add (G.bill_finite _ hw hv) (G.bill_finite _ hw (by linarith)),
     ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
   exact h
 
-lemma increment [Curve.PacketFields]
+lemma increment
     (M : Motif E k) {s ε : ℝ} (hs : 0 ≤ s) (he : 0 < ε) :
     ∀ᶠ w in atTop, ∀ (G : Stage C D a c w) (v : ℝ), w ≤ v →
       let f := len (G.run M) * (M.B.avgNu * s)

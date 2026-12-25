@@ -8,7 +8,6 @@ Measurability, integrability, sum formulas, basic germ limits.
 -/
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
 open scoped ENNReal
 
@@ -32,7 +31,6 @@ lemma measurableEmbedding_mk (p) : MeasurableEmbedding (Sigma.mk p : B.Ω p → 
       eq_empty_iff_forall_notMem.mpr fun _ ⟨_, _, h⟩ ↦ hpq (Sigma.mk.inj h).1
     rw [this]
     exact .empty
-
 
 lemma measurable_iff {X : Type*} [MeasurableSpace X] {f : B.Site → X} :
     Measurable f ↔ ∀ p, Measurable fun ω ↦ f ⟨p, ω⟩ :=
@@ -64,7 +62,7 @@ lemma integrable {f : B.Site → ℝ}
 /-- Finite set of good primes in a log window. -/
 def bandPrimes (n a b : ℝ) : Finset B.good :=
   have h : {p : B.good | logPrime p - n ∈ Icc a b}.Finite :=
-    ((finite_logPrime_le (b+n)).preimage Subtype.val_injective.injOn).subset
+    ((finite_logPrime_le (b + n)).preimage Subtype.val_injective.injOn).subset
       (fun _ hp ↦ sub_le_iff_le_add.mp hp.2)
   h.toFinset
 
@@ -72,8 +70,7 @@ def bandPrimes (n a b : ℝ) : Finset B.good :=
     p ∈ B.bandPrimes n a b ↔ logPrime p - n ∈ Icc a b := Set.Finite.mem_toFinset _
 
 /-- Sites in a log window. -/
-def band (n a b : ℝ) : Set B.Site :=
-  {x | logPrime x.1 - n ∈ Icc a b}
+def band (n a b : ℝ) : Set B.Site := {x | logPrime x.1 - n ∈ Icc a b}
 
 lemma mem_band {n a b : ℝ} {x} :
     x ∈ B.band n a b ↔ logPrime x.1 - n ∈ Icc a b := Iff.rfl
@@ -95,9 +92,6 @@ lemma β_band (n a b : ℝ) :
 lemma β_band_lt_top (n a b : ℝ) : B.β (B.band n a b) < ∞ := by
   rw [B.β_band]
   exact ENNReal.sum_lt_top.mpr fun _ _ ↦ ENNReal.ofReal_lt_top
-
-instance (n a b : ℝ) : IsFiniteMeasure (B.β.restrict (B.band n a b)) :=
-  by constructor; rw [Measure.restrict_apply_univ]; apply β_band_lt_top
 
 lemma integral_band {n a b : ℝ} {f : B.Site → ℝ} (hf : IntegrableOn f (B.band n a b) B.β) :
     ∫ x in B.band n a b, f x ∂B.β =

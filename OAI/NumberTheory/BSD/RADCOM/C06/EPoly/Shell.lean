@@ -22,8 +22,7 @@ structure Shell (p : Poly (HMat ℕ)) (s : Finset ℕ) : Prop extends p.Pins s w
   along {x : QRow ℕ} {c} : x.TintRay c → p.Along x.sq
 
 /-- Nonnegative on the future PSD cone from W. -/
-def Sunny (p : Poly (HMat ℕ)) (W : HMat ℕ) : Prop :=
-  ∀ ⦃V⦄, W ≤ V → 0 ≤ p V
+def Sunny (p : Poly (HMat ℕ)) (W : HMat ℕ) : Prop := ∀ ⦃V⦄, W ≤ V → 0 ≤ p V
 
 variable {p q : Poly (HMat ℕ)} {s t : Finset ℕ}
 
@@ -81,9 +80,6 @@ lemma add (hp : p.Shell s) (hq : q.Shell s) : (p+q).Shell s :=
 lemma smul (hp : p.Shell s) (r : ℝ) : (r • p).Shell s :=
   ⟨hp.pins.smul _, fun h => (hp.along h).smul _⟩
 
-lemma shift (hp : p.Shell s) (W : HMat ℕ) : (shift W p).Shell s :=
-  ⟨hp.pins.shift W, fun h => (hp.along h).shift W⟩
-
 lemma op (hp : p.Shell s) (A : DiffOp (HMat ℕ)) : (A • p).Shell s :=
   ⟨hp.pins.op A, fun h => (hp.along h).op A⟩
 
@@ -97,8 +93,6 @@ lemma here (hp : p.Sunny W) : 0 ≤ p W := hp le_rfl
 
 lemma mono (hp : p.Sunny W) (h : W ≤ V) : p.Sunny V := fun _ h' => hp (h.trans h')
 
-lemma one : (1 : Poly (HMat ℕ)).Sunny W := fun _ _ => by simp
-
 lemma smul (hp : p.Sunny W) {r : ℝ} (hr : 0 ≤ r) : (r • p).Sunny W :=
   fun _ h => by rw [smul_apply]; exact mul_nonneg hr (hp h)
 
@@ -111,8 +105,6 @@ def subspace (s : Finset ℕ) : Submodule ℝ (Poly (HMat ℕ)) where
   zero_mem' := Poly.Shell.zero
   add_mem' := Poly.Shell.add
   smul_mem' r _ h := Poly.Shell.smul h r
-
-@[simp] lemma mem_subspace {s p} : p ∈ subspace s ↔ p.Shell s := Iff.rfl
 
 /-- Shell polynomial fitting prescribed values, when possible. -/
 def fit (s : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Poly (HMat ℕ) :=
@@ -158,7 +150,7 @@ end DiffOp
 def ux (x : QRow ℕ) : DiffOp (HMat ℕ) := d x.sq
 
 /-- Bracket on rows: negative mixed-cross derivative. -/
-def bra (x y : QRow ℕ) : DiffOp (HMat ℕ) := ux (x-y) - ux x - ux y
+def bra (x y : QRow ℕ) : DiffOp (HMat ℕ) := ux (x - y) - ux x - ux y
 
 /-- Bracket on coordinates. -/
 abbrev br (i j : ℕ) : DiffOp (HMat ℕ) := bra (.unitRow i) (.unitRow j)

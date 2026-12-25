@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Label
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 
@@ -35,7 +33,7 @@ namespace Costs
 
 open Classical IPred
 
-variable [z.PitchEngine] [g.Small A] [HFinite A]
+variable [g.Small A] [HFinite A]
 
 /-- Small legal sums of portfolios. -/
 theorem sum [topS.Small A] {u : A → topS.R} {F : A → Tile → I → I → ℝˢ}

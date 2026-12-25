@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rate
@@ -36,12 +37,12 @@ lemma event_paint_congr (p : Page T E ι) (w) (B : Box) (C P) {U V}
 
 namespace Valid
 
-variable [JetRowThm] {p : Page T E ι} (hp : p.Valid)
+variable {p : Page T E ι} (hp : p.Valid)
 variable {P : Labels T E ι} {U V : Event ι}
 
 include hp
 
-omit [T.Valid] [JetRowThm] in
+omit [T.Valid] in
 lemma event_eq (w) (B : Box) (C P) {U V}
     (h : ∀ u ∈ Ioc 0 B.h, ∀ y, indoor p.span y → ((u,y) ∈ U ↔ (u,y) ∈ V)) :
     p.event w B C P U = p.event w B C P V :=
@@ -149,8 +150,6 @@ lemma level_sweep (hw : B.mass ≤ w) (C) (hP : Named T P) (hb : 0 ≤ b) (t : �
 
 end Valid
 
-open Filter Topology
-
 private lemma score {X : Type*} [Flags X] [CutTheory X]
     (g : ℝ → Obj X) (hg : Antitone g)
     (hc : Continuous fun t => len (g t))
@@ -189,16 +188,16 @@ private lemma score {X : Type*} [Flags X] [CutTheory X]
   · simp
   · simp [h t (by exact not_le.mp (by assumption))]
 
-theorem Valid.cut_simplex [CutAPI.{1}] [JetRowThm]
-    {p : Page T E ι} (hp : p.Valid) (hw : B.mass ≤ w)
-    (C) {P b} (hP : Named T P) (hb : 0 ≤ b) {t} (ht : 0 < t) :
-    cut (p.simplex w B C P b) t = p.level w B C P b (B.h - t) := by
+theorem Valid.cut_simplex
+    [CutAPI.{1}] {p : Page T E ι} (hp : p.Valid) (hw : B.mass ≤ w) (C)
+    {P b} (hP : Named T P) (hb : 0 ≤ b)
+    {t} (ht : 0 < t)
+    : cut (p.simplex w B C P b) t = p.level w B C P b (B.h - t) := by
   have low := lower_levelTest hb
-  refine score (X := p.X w) (fun t => p.level w B C P b (B.h - t))
-    ?_ ?_ _ B.h_nonneg ?_ ht
+  refine score (X := p.X w) (fun t => p.level w B C P b (B.h - t)) ?_ ?_ _ B.h_nonneg ?_ ht
   · intro x y h
-    exact hp.event_le hw le_rfl _ hP (desc (low _)) (desc (low _))
-      fun _ _ _ _ m => monotone_levelTest b (sub_le_sub_left h _) m
+    exact hp.event_le hw le_rfl _ hP (desc (low _)) (desc (low _)) fun _ _ _ _ m =>
+      monotone_levelTest b (sub_le_sub_left h _) m
   · simp_rw [level, hp.len_event hw C hP (low _)]
     exact continuous_const.mul ((lipschitz_fiber_levelTest B.h hp.pos b).continuous.comp
       (continuous_const.sub continuous_id))
@@ -206,8 +205,7 @@ theorem Valid.cut_simplex [CutAPI.{1}] [JetRowThm]
     rw [level, ← p.event_empty' hw C P]
     refine hp.event_eq _ _ _ _ fun u hu y hy => ?_
     simp only [mem_levelTest, notMem_empty, iff_false, not_lt]
-    exact (sub_nonpos.mpr ht.le).trans
-      (add_nonneg hu.1.le (bill_nonneg hb (fun i => (hy i).1.le)))
+    exact (sub_nonpos.mpr ht.le).trans (add_nonneg hu.1.le (bill_nonneg hb (fun i => (hy i).1.le)))
 
 end Page
 

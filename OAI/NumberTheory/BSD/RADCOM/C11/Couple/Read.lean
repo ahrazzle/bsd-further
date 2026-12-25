@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Match
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
-public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Reading
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.XY.ReadProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Law
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Perfect
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Curve
@@ -19,11 +20,10 @@ on a neutral transverse column system, we derive:
 * Degree zero also for actual target gauged sections of high twists
   (recombine projected cuts, adjusting the input twist by bin).
 * The perfect-interpolation matrix has integral coefficients.
-* Hence coordinate and transport integrality by ReadingService.
+* Hence coordinate and transport integrality by `XY.reading`.
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -158,7 +158,7 @@ private theorem neutral {B d} (ht : IsTwist B d)
   rw [← eq]
   exact h.map (h.cols.integral_colsMap h.law V (proj _)) (zero _ _ _ j (hV t))
 
-theorem reading [D.Ranked] [GaugeOp.SecService] [XY.ReadingService]
+theorem reading [D.Ranked] [C11EC.PathFacts] [C11EC.CodeFacts]
     (detect : gr.Detect P sel T) (refl : Q.Reflects)
     (hv : IsCoprime (v 0) (v 1)) :
     XY.Reading Q a v h.algebra := by
@@ -167,7 +167,7 @@ theorem reading [D.Ranked] [GaugeOp.SecService] [XY.ReadingService]
     eventually_all.mpr (fun _ => XY.positive_eventually ..)
   obtain ⟨d,hd,p⟩ := ((eventually_ge_atTop (max b 4)).and ev).exists
   have ht : IsTwist (d • theta) d := by simpa using isTwist_theta.zsmul d
-  refine XY.ReadingService.read Q a v _ refl d (max_le_iff.mp hd).2 ?_
+  refine XY.reading Q a v _ refl d (max_le_iff.mp hd).2 ?_
   dsimp only
   intro R hR
   apply h.matrix

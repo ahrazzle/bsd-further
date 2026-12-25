@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Roadstead
@@ -19,8 +20,10 @@ lemma gem_order (q : Primes) : orderOf (gem q) = q.val - 1 := by
 
 variable {p : Primes} {Q S : Finset Primes} {n : ℕ}
 
-/-- The properties needed on top of grid readiness:
-away from p (already), and excluding special packets. -/
+/--
+The properties needed on top of grid readiness:
+away from p (already), and excluding special packets.
+-/
 structure Dry (b : Bay p) (n : ℕ) (Q : Finset Primes) : Prop extends GridOK p n Q where
   harsh (q : Primes) (hq : q ∈ Q) (V : b.packets) : ¬ V.St q
 

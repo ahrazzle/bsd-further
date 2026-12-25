@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.SmallPolynomial
 
@@ -25,13 +26,12 @@ def block (n L : ℕ) (q : Nat.Primes) : ℕ := n * q.val * L
 /-- There is no degree chain obeying all charge constraints. -/
 def NoChain (σ ρ C R M : ℝ) (S : Finset Nat.Primes) (n L l : ℕ) : Prop :=
   ∀ (rank : ℝ) (m : ℕ) (deg : ℕ → ℝ) (cost : ℕ → Nat.Primes → ℝ),
-    0 < rank → m ≤ 4*l →
-    -R * m * rank ≤ deg 0 →
-    deg l ≤ M * m * rank →
-    (∀ j < l, deg j + ∑ q ∈ S, cost j q ≤ deg (j+1) + C*rank) →
-    (∀ q ∈ S, ∀ j, j + block n L q ≤ l →
-        σ * (rank * (ρ * Real.log q.val)) ≤ ∑ k ∈ range (block n L q), cost (j+k) q) →
-    False
+    0 < rank → m ≤ 4 * l → -R * m * rank ≤ deg 0 → deg l ≤ M * m * rank
+      → (∀ j < l, deg j + ∑ q ∈ S, cost j q ≤ deg (j + 1) + C * rank)
+      → (∀ q ∈ S, ∀ j,
+        j + block n L q ≤ l
+          → σ * (rank * (ρ * Real.log q.val)) ≤ ∑ k ∈ range (block n L q), cost (j+k) q)
+      → False
 
 end
 
@@ -71,28 +71,32 @@ private lemma noChain {σ ρ C R M : ℝ} (hσ : 0 < σ) (hρ : 0 < ρ)
       exact_mod_cast hm
     _ = _ := by ring
 
-/-- Fix comparison fraction `σ`, duration parameter `ρ`, cost `C` per step,
+/--
+Fix comparison fraction `σ`, duration parameter `ρ`, cost `C` per step,
 initial lower slope bound `-R*m`, final upper slope bound `M*m`, and comparison
 low width `n`. We can choose the prime set and forcing polynomial, with the
-simultaneous charging contradiction available for arbitrarily large step counts. -/
-public theorem exists_noChain {σ ρ R M : ℝ} (C : ℝ) (hσ : 0 < σ) (hρ : 0 < ρ)
-    (hR : 0 ≤ R) (hM : 0 ≤ M)
+simultaneous charging contradiction available for arbitrarily large step counts.
+-/
+public theorem exists_noChain
+    {σ ρ R M : ℝ}
+    (C : ℝ) (hσ : 0 < σ) (hρ : 0 < ρ) (hR : 0 ≤ R) (hM : 0 ≤ M)
     {n : ℕ} (hn : 0 < n)
-    {P : Nat.Primes → Prop} (hp : ∀ᶠ q in cofinite, P q) :
-    ∃ L > 0, ∃ S : Finset Nat.Primes, (∀ q ∈ S, P q) ∧
-      (∃ h f, SmallPolynomial S L h f) ∧
-      ∃ᶠ l in atTop, NoChain σ ρ C R M S n L l := by
-  obtain ⟨L,hL⟩ := exists_nat_gt (max 3 ((4*(R+M)+C)*n/(σ*ρ)))
-  rcases max_lt_iff.mp hL with ⟨hL₀,hprice⟩
-  have L4 : 3 < L := by exact_mod_cast hL₀
-  obtain ⟨S,hS,hmass,hPoly⟩ := SmallPolynomial.exists_many hp L4
-  refine ⟨L, by omega, S, hS, hPoly, frequently_atTop'.mpr fun i => ?_⟩
-  have hb : 0 < ∏ q ∈ S, block n L q := prod_pos fun q _ => by
-    have := q.property.pos; unfold block; positivity
-  refine ⟨(i+1) * ∏ q ∈ S, block n L q,
+    {P : Nat.Primes → Prop} (hp : ∀ᶠ q in cofinite, P q)
+    : ∃ L > 0, ∃ S : Finset Nat.Primes,
+      (∀ q ∈ S, P q) ∧ (∃ h f, SmallPolynomial S L h f)
+        ∧ ∃ᶠ l in atTop, NoChain σ ρ C R M S n L l := by
+  obtain ⟨L, hL⟩ := exists_nat_gt (max 0 ((4 * (R + M) + C) * n / (σ * ρ)))
+  rcases max_lt_iff.mp hL with ⟨hL₀, hprice⟩
+  have hpos : 0 < L := by exact_mod_cast hL₀
+  obtain ⟨S, hS, hmass, h, f, hf, _⟩ := SmallPolynomial.exists_many_tight hp hpos
+  refine ⟨L, hpos, S, hS, ⟨h, f, hf⟩, frequently_atTop'.mpr fun i => ?_⟩
+  have hb : 0 < ∏ q ∈ S, block n L q :=
+    prod_pos fun q _ => by have := q.property.pos; unfold block; positivity
+  refine ⟨
+    (i + 1) * ∏ q ∈ S, block n L q,
     Nat.lt_of_succ_le (Nat.le_mul_of_pos_right _ hb),
-    noChain hσ hρ hR hM hn (by omega) (by positivity)
-      ((div_lt_iff₀ (by positivity)).mp hprice) hmass
-      (fun q hq => dvd_mul_of_dvd_right (dvd_prod_of_mem _ hq) _)⟩
+    noChain hσ hρ hR hM hn hpos (by positivity) ((div_lt_iff₀ (by positivity)).mp hprice)
+      hmass (fun q hq => dvd_mul_of_dvd_right (dvd_prod_of_mem _ hq) _)
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C15

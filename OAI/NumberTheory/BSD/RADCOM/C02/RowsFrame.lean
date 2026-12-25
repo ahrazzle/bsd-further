@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rows
 public import OAI.NumberTheory.HeckeWeil.G.Copies
@@ -15,15 +16,16 @@ variable {ι : Type*}
 abbrev copy (ι : Type*) (I : Slots) : Rows ι := const ι I
 
 /-- Apply different gates on different slots. -/
-def Gate.ctrl (I : Slots) {A B : Rows ι} (g : I → A.Gate B) :
-    ((copy ι I).prod A).Gate ((copy ι I).prod B) :=
-  fun i =>
-    { toFun := fun (j, a) => (j, g j i a)
-      invFun := fun (j, b) => (j, (g j i).symm b)
-      left_inv := fun (j, a) => Prod.ext rfl ((g j i).symm_apply_apply a)
-      right_inv := fun (j, b) => Prod.ext rfl ((g j i).apply_symm_apply b) }
+def Gate.ctrl (I : Slots) {A B : Rows ι} (g : I → A.Gate B)
+    : ((copy ι I).prod A).Gate ((copy ι I).prod B) := fun i => {
+  toFun := fun (j, a) => (j, g j i a)
+  invFun := fun (j, b) => (j, (g j i).symm b)
+  left_inv := fun (j, a) => Prod.ext rfl ((g j i).symm_apply_apply a)
+  right_inv := fun (j, b) => Prod.ext rfl ((g j i).apply_symm_apply b)
+}
 
-@[instance_reducible] def frame (ι : Type 1) [Nonempty ι] : Frame where
+@[instance_reducible]
+def frame (ι : Type 1) [Nonempty ι] : Frame where
   Reg := Rows ι
   box := prod
   unit := unit ι

@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.Grade
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Terms under shifts
@@ -53,10 +54,8 @@ public theorem setup : (G.orchard W).Setup where
   weight_sum := F.sumWeight
   kappa _ := rfl
 
-variable [T.Laws] [C.Ranked] [C.Ab]
+variable [T.Laws] [C.Ranked]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [HMat.RegionTheory]
-variable [Appending]
 
 theorem ranks (hx : X ∈ F.shift.dom) :
     (G.orchard W).Ranks (F.shift.r X) (F.shift.w X) where
@@ -93,9 +92,8 @@ theorem sum_grade [LinearOrder G.carrier.idx] (X : Form v) (i : G.Tree W) (U : G
   rw [← Finset.mul_sum, Carrier.sum_len_grade _ _ (U.property ..)]
 
 variable [C.Linear KB] [W.Good]
-variable [T.Laws] [C.Ranked] [C.Ab]
+variable [T.Laws] [C.Ranked]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Variation]
 
 theorem fraction_aux {l : Lane C} {s u} (hu : Term W s l.single u)
     {b c : Border} (hb : W.Valid s b.A) (hc : W.Valid s c.A)
@@ -104,9 +102,6 @@ theorem fraction_aux {l : Lane C} {s u} (hu : Term W s l.single u)
   simp only [Border.mass, Lane.full_apply, Sheet.Ob.len_full]
   rw [mul_mul_mul_comm, mul_mul_mul_comm b.μ, mul_comm b.μ c.μ]
   exact mul_le_mul_of_nonneg_left (hu.fraction hc hb le) (mul_pos hc' hb').le
-
-variable [HMat.RegionTheory]
-variable [Appending]
 
 theorem fraction [LinearOrder G.carrier.idx] {X Y} (hx : X ∈ F.shift.dom)
     (hy : Y ∈ F.shift.dom) (le : X ≤ Y)
@@ -129,11 +124,9 @@ end Farm
 open Filter Topology
 
 section
-variable [HMat.RegionTheory]
 variable [C.Linear KB] [W.Good]
-variable [T.Laws] [C.Ranked] [C.Ab]
+variable [T.Laws] [C.Ranked]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Variation]
 
 theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
     {p} {B : Border} (hb : B.Valid W.k s p) (hf : B.Flowable p)
@@ -154,7 +147,8 @@ theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
 
   let q (a) := (B.C * (Z a).mat * (b a).C.adj).herm
   have hq : Tendsto q l (𝓝 (D.push B.C)) := by
-    rw [show D.push B.C = (B.C * D.mat * B.C.adj).herm by hmat]
+    rw [show D.push B.C = (B.C * D.mat * B.C.adj).herm by
+      apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]; module]
     exact (QMat.continuous_herm.tendsto _).comp
       ((tendsto_const_nhds.qmat_mul hz.hmat_mat).qmat_mul hc.qmat_adj)
   have hqv : ∀ᶠ a in l, W.Valid s (q a) := hv.mono fun a ha =>
@@ -168,12 +162,21 @@ theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
     have e := hf.A_res (Input.zero p) ha.2.input
     rw [hf.flow_zero] at e
     dsimp only [q, b]
-    hmat [e]
+    apply HMat.ext
+    have ea' : (B.A.mat - (B.flow p (t a • Z a)).A.mat).adj = B.A.mat - (B.flow p (t a • Z a)).A.mat := by
+      simp [qmat_simp]
+    have e' : t a • (B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj) =
+        B.A.mat - (B.flow p (t a • Z a)).A.mat := by
+      simpa [qmat_simp, QMat.mul_assoc] using e.symm
+    have hsm : t a • ((B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj).herm).mat =
+        (2 : ℝ)⁻¹ • (t a • (B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj) +
+          (t a • (B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj)).adj) := by
+      simp only [qmat_simp, smul_comm (t a) (2 : ℝ)⁻¹]
+    rw [HMat.mat_sub, HMat.mat_smul, hsm, e', ea']
+    module
   rw [ea, Border.mass]
   dsimp only [b]
   ring
-
-variable [Appending]
 
 public theorem Farm.terms (F : Farm W G) : F.shift.Terms where
   radius_pos := F.radius_pos

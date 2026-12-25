@@ -87,6 +87,7 @@ omit [NumberField K]
 theorem comp (h : Cubic w X) (f : β → α) : Cubic w (X ∘ f) :=
   fun _ => h _
 
+
 theorem neg (h : Cubic w X) : Cubic w (-X) := by
   intro a i σ
   simpa using h a i σ

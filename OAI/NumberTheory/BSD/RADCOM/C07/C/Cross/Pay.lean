@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 
@@ -31,7 +32,7 @@ lemma BoxIx.idx_injective : Function.Injective (BoxIx.idx (k := k)) := by
 
 def incident (i : BoxIx k) : Option (Fin 4) ↪ Edge k where
   toFun := Option.map (fun j => (j, i.idx j))
-  inj' := by rintro (_|_) (_|_) <;> simp; tauto
+  inj' := by rintro (_ | _) (_ | _) <;> simp; tauto
 
 def starEdges (i : BoxIx k) : Finset (Edge k) := Finset.univ.map (incident i)
 
@@ -57,20 +58,18 @@ namespace Axes
 
 variable (x : Axes)
 
-def beam (j : Fin 4) (q : ℍ) : QRow ℕ :=
-  pairRow (head j x.y x.w) (tail j x.z0 x.z1 x.z2) q
+def beam (j : Fin 4) (q : ℍ) : QRow ℕ := pairRow (head j x.y x.w) (tail j x.z0 x.z1 x.z2) q
 
 def bar (a p : ℤ) : QRow ℕ := tripleRow a p x.z0 x.z1 x.z2
 
 def row (a p : ℤ) (q : Fin 4 → Fin k → ℍ) : Edge k → QRow ℕ
-| none => x.bar a p
-| some (j,l) => x.beam j (q j l)
+  | none => x.bar a p
+  | some (j, l) => x.beam j (q j l)
 
 variable {q : Fin 4 → Fin k → ℍ}
 
-theorem label (hq : ∀ j l, q j l ∈ qRatH) (e : Edge k) :
-    Label x.supp (x.row a p q e) := by
-  rcases e with _|⟨j,l⟩
+theorem label (hq : ∀ j l, q j l ∈ qRatH) (e : Edge k) : Label x.supp (x.row a p q e) := by
+  rcases e with _ | ⟨j, l⟩
   · exact tripleLabel (by simp [supp]) (by simp [supp]) (by simp [supp])
   · apply pairLabel _ _ (hq j l) <;> fin_cases j <;> simp [head, tail, supp]
 
@@ -86,10 +85,9 @@ private lemma row_apply (i : BoxIx k) (j : Option (Fin 4)) (n : ℕ) :
       beam, pairRow, QMat.sub_apply, QMat.scalar_mul_apply, forms]
     fin_cases j <;> rfl
 
-theorem pays {i : BoxIx k} {b}
-    (hf : Fits a p (fun j => q j (i.idx j)) b) :
-    QPays (QMat.unitRow x.y) (x.row a p q) (starEdges i) b := by
-  obtain ⟨c,hc,h⟩ := hf
+theorem pays {i : BoxIx k} {b} (hf : Fits a p (fun j => q j (i.idx j)) b)
+    : QPays (QMat.unitRow x.y) (x.row a p q) (starEdges i) b := by
+  obtain ⟨c, hc, h⟩ := hf
   let C : Edge k → ℍ := c ∘ Option.map Prod.fst
   have hC (j) : C (incident i j) = c j := by cases j <;> rfl
   refine ⟨C, ?_, by simpa only [starEdges, Finset.sum_map, hC] using hc⟩

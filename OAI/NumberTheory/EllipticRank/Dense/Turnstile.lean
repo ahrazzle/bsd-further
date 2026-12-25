@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Polar
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Dense.Polar
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX.Dense
 open NSA Growth Obj Runner
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : Sig G} {C : HX G κ} {s : Obs G}
 variable {X Y Z : C.Obj} {I J : NSA.Obj.{0}} [G.Small I] [G.Small J]

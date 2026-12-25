@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Reef
 open WeierstrassCurve
 variable {F : Type*} [Field F] {E : WeierstrassCurve F}
 
-def shrink (u : Fˣ) : VariableChange F := ⟨u,0,0,0⟩
+def shrink (u : Fˣ) : VariableChange F := ⟨u, 0, 0, 0⟩
 
 lemma shrink_eq (u : Fˣ) (E : WeierstrassCurve F) :
     shrink u • E = ⟨(u:F)⁻¹*E.a₁,(u:F)⁻¹^2*E.a₂,(u:F)⁻¹^3*E.a₃,

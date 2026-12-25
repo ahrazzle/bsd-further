@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 open Module
 variable {p : Nat.Primes}
 
@@ -50,19 +49,19 @@ open IsUltrametricDist
 variable {ι : Type*}
 
 /-- Sample ring with values in prescribed local fields. -/
-def mint (E : ι → IntermediateField ℚ_[p] (QL p)) :
-    Subalgebra ℤ_[p] (ι → QL p) where
+def mint (E : ι → IntermediateField ℚ_[p] (QL p)) : Subalgebra ℤ_[p] (ι → QL p) where
   carrier := {x | ∀ i, x i ∈ E i ∧ ‖x i‖ ≤ 1}
   algebraMap_mem' a i := by
     change ink p a ∈ E i ∧ ‖ink p a‖ ≤ 1
     rw [ink_norm, ink, IsScalarTower.algebraMap_apply _ ℚ_[p]]
     exact ⟨(E i).algebraMap_mem _, PadicInt.norm_le_one _⟩
   add_mem' {x y} hx hy i :=
-    ⟨(E i).add_mem (hx i).1 (hy i).1,
-      (norm_add_le_max ..).trans (max_le (hx i).2 (hy i).2)⟩
-  mul_mem' {x y} hx hy i :=
-    ⟨(E i).mul_mem (hx i).1 (hy i).1,
-      (norm_mul_le ..).trans (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx i).2 (norm_nonneg _) (hy i).2)⟩
+    ⟨(E i).add_mem (hx i).1 (hy i).1, (norm_add_le_max ..).trans (max_le (hx i).2 (hy i).2)⟩
+  mul_mem' {x y} hx hy i := ⟨
+    (E i).mul_mem (hx i).1 (hy i).1,
+    (norm_mul_le ..).trans
+      (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx i).2 (norm_nonneg _) (hy i).2)
+  ⟩
 
 lemma mem_mint {E : ι → IntermediateField ℚ_[p] (QL p)} {x : ι → QL p} :
     x ∈ mint E ↔ ∀ i, x i ∈ E i ∧ ‖x i‖ ≤ 1 := Iff.rfl

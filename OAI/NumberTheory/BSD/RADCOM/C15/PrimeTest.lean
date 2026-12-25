@@ -19,16 +19,16 @@ variable {T : Tower} {W : Coh} [W.Zonal] {a : ℕ} {M : Mix T W a}
 namespace Session
 variable (s : Session M)
 
-abbrev phi (d : Coord) (n : ℚ) (z : Post a) :=
-  d.brKey T.E z.z z.z s.q.val (n/20)
+abbrev phi (d : Coord) (n : ℚ) (z : Post a) := d.brKey T.E z.z z.z s.q.val (n / 20)
 
 abbrev bar (C : Court a) := s.v.bar s.h (M.obj C.fr C.shape)
 
-/-- A positive fraction of this cut is killed locally by the
-prime-field test. -/
+/--
+A positive fraction of this cut is killed locally by the
+prime-field test.
+-/
 def Catch (d : Coord) (n : ℚ) (z : Post a) (P : HMat ℕ) (U : W.G.Back.Cut) : Prop :=
-  0.0001 * (len U * s.h) ≤
-    W.bmass (s.bar (z.court P) U ⊓ s.ker (z.court P) (s.phi d n z))
+  0.0001 * (len U * s.h) ≤ W.bmass (s.bar (z.court P) U ⊓ s.ker (z.court P) (s.phi d n z))
 
 lemma normal : s.v.Normal := ⟨W.extended _, W.place_weight _⟩
 
@@ -90,7 +90,8 @@ private lemma dies_align {z x : Post a} {P Q : HMat ℕ} {w n : ℚ} {U X}
   change s.Dies _ (s.v.bar s.h (M.obj z.fr P) U ⊛ s.v.bar s.h (M.obj x.fr Q) X) _
   rw [← s.normal.toExtended.bar_mul s.pos.le zu xx,
     ← M.obj_add a.apart.fr hz.ok hx.ok]
-  exact s.dies_bar (hz.allows_br hx a.apart he ez (by simpa)) (a.bracket hz hx he ez ex)
+  exact s.dies_bar (hz.allows_br hx a.apart he ez (by simpa))
+    (Alignment.align_bracket a hz hx he ez ex)
 
 omit [W.Zonal] [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] [Arithmetic] in
 lemma scale {n : ℚ} (h : 0 ≤ n) : n ≤ s.q.val * n :=

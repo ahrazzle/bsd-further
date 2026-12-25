@@ -11,7 +11,8 @@ open QMat
 variable {g : ℕ} {P P' : Type}
 
 /-- Active axes, and labels (we include labels even on inactive axes). -/
-@[ext] structure Mask (g : ℕ) (P : Type) where
+@[ext]
+structure Mask (g : ℕ) (P : Type) where
   active : Finset (Fin g)
   label : Fin g → P
 
@@ -41,11 +42,18 @@ variable [Zero P] [Zero P']
 
 def empty : Mask g P := ⟨∅, fun _ => 0⟩
 
-def single (i : Fin g) (p : P) : Mask g P :=
-  ⟨{i}, fun j => if j = i then p else 0⟩
+def single (i : Fin g) (p : P) : Mask g P := ⟨{i}, fun j => if j = i then p else 0⟩
 
-def pair (i j : Fin g) (p q : P) : Mask g P :=
-  ⟨{i, j}, fun k => if k = i then p else if k = j then q else 0⟩
+def pair (i j : Fin g) (p q : P) : Mask g P := ⟨
+  {i, j},
+  fun k =>
+    if k = i then
+      p
+    else if k = j then
+      q
+    else
+      0
+⟩
 
 @[simp] lemma active_empty : (empty : Mask g P).active = ∅ := rfl
 @[simp] lemma label_empty (i : Fin g) : (empty : Mask g P).label i = 0 := rfl
@@ -118,8 +126,10 @@ def All (good : P → Prop) : Query g P → Prop
   | axis m => m.All good
   | ray _ p => good p
 
-/-- Frame match condition. Only need axis-case when diagonal, except
-for bare boxes. -/
+/--
+Frame match condition. Only need axis-case when diagonal, except
+for bare boxes.
+-/
 def Match [Zero P] (r : Frame g) (q : Query g P) (m : Mask g P) : Prop :=
   match q with
   | axis m' => m = m' ∧ (m'.active = ∅ ∨ r.φ = 1)
@@ -179,13 +189,16 @@ end Query
 
 variable [AddCommGroup P]
 
-/-- Does a wall pass through the address? Used for spread factor `L` and
-anchor labels `b` killed by `L`. Only queried on valid wall rows. -/
+/--
+Does a wall pass through the address? Used for spread factor `L` and
+anchor labels `b` killed by `L`. Only queried on valid wall rows.
+-/
 def Hit (L : ℕ) (b : QRow ℕ × ℤ → P) (q : Query g P) (l : QRow ℕ × ℤ) : Prop :=
   match q with
-  | .axis m => ∃ z : Fin g → ℤ, (∀ i, z i ≠ 0 → i ∈ m.active) ∧
-      prj g l.1 = ∑ i, z i • unitRow i ∧
-      L • (∑ i, z i • m.label i) = b l
+  | .axis m =>
+    ∃ z : Fin g → ℤ,
+      (∀ i, z i ≠ 0 → i ∈ m.active) ∧ prj g l.1 = ∑ i, z i • unitRow i
+        ∧ L • (∑ i, z i • m.label i) = b l
   | .ray v p => v = l.1 ∧ L • p = b l
 
 open scoped Classical

@@ -51,7 +51,7 @@ def wt := (weights g.n g.pos univ).choose
 
 abbrev Tuple := Key → Fin g.n
 
-theorem inhabited_tuple : Nonempty g.Tuple := ⟨fun _ => ⟨0,g.pos⟩⟩
+theorem inhabited_tuple : Nonempty g.Tuple := ⟨fun _ => ⟨0, g.pos⟩⟩
 
 def code : g.Tuple ↪ ℕ where
   toFun a := ∑ i, g.wt i * (a i).val
@@ -61,8 +61,8 @@ lemma size_tuple : size g.Tuple = (g.n : ℝ)^5 := by
   simp [size, Tuple, card_pin]
 
 def value [Group K] (a : g.Tuple) : K :=
-  (g.v (a (some .x)))⁻¹ *
-    (g.v (a (some .y)) * g.v (a none) * (g.v (a (some .s)))⁻¹) * g.v (a (some .r))
+  (g.v (a (some .x)))⁻¹ * (g.v (a (some .y)) * g.v (a none) * (g.v (a (some .s)))⁻¹)
+    * g.v (a (some .r))
 
 def encode {R : Type*} [Ring R] (f : Key → R) : R := ∑ i, ↑(g.wt i) * f i
 
@@ -141,8 +141,7 @@ def digit (a : Layout) : Key → R
 
 def test (a) := g.encode (P.digit a)
 
-private def pairZone (c : Bool) :=
-  P.zone (wing (aux c false)) ∪ P.zone (wing (aux c true))
+private def pairZone (c : Bool) := P.zone (wing (aux c false)) ∪ P.zone (wing (aux c true))
 
 private lemma connector_on (c) : On (P.pairZone c) (P.connector c) :=
   E.digit_on (Or.inl (P.pin_in _)) (Or.inr (P.pin_in _)) _

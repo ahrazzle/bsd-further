@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Period
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.First
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.RankCircuits Tape
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 section
 
@@ -176,11 +177,7 @@ private lemma deficit (x : T.L d w)
 
 lemma local_of_seed [T.Slots] : T.Local := by
   obtain ⟨C, -, hc⟩ := Seed.charged (T := T)
-  refine ⟨?_, ?_⟩
-  · intro d w B hw g
-    rw [← T.len_slot d hw g]
-    exact deficit T d _ _ _ fun s hs t ht => T.charged_charge d hc
-      (B.mass_nonneg.trans hw) _ _ (T.len_slot d hw g) hs ht
+  refine ⟨?_⟩
   · intro d w B hw
     rw [← T.len_iSup_slot d hw]
     exact deficit T d _ _ _ fun s hs t ht => Charge.iSup ht fun g =>
@@ -197,7 +194,7 @@ lemma ht_sup_slot_ne_top (hw : 0 ≤ w) {ι : Type*} (s : Finset ι) (B : ι →
     exact ne_top_of_le_ne_top
       (WithTop.add_ne_top.mpr ⟨Seed.ht_slot_ne_top d hw _ _, ih⟩) ((T.arith d w).ht_sup_le ..)
 
-omit [AngleAPI.{1,0}] in
+omit [AngleAPI.{1, 0}] in
 lemma eht_slot_ne_top (hw : 0 ≤ w) (B g) : (T.arith d w).eht (T.slot d w B g) ≠ ⊤ :=
   (Arith.eht_ne_top ..).mpr (Seed.ht_slot_ne_top d hw B g)
 

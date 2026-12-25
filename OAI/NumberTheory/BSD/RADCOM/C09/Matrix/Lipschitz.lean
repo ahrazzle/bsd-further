@@ -1,12 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
 
 /-!
 # Lipschitz estimates on center and spread volumes
 
 Consequences of the monotonicity and ordered secant bounds of
-`Sky.CenterLaw`. For any two arguments we only need to pay the budget
+`Sky.center_mono` and `Sky.center_sub_le`. For any two arguments we only need to pay the budget
 at the endpoint of higher volume. For spread volume we use the exact
 repeat law — no need to analyze singular loci or differentiate
 the formula with inverses.
@@ -18,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09
 
 namespace Sky
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.CenterLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 variable {ι : Type} [Finite ι]
 
 lemma center_sub_le_norm (B : Edges ι Packet) (D D' : HMat ι) :
@@ -59,7 +61,7 @@ end Sky
 
 namespace Sky
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 variable {J K : Type} [Finite J] [Finite K]
 
 lemma locallyLipschitz_spreadVol (B : Edges K Packet) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Root
 
@@ -26,7 +27,8 @@ structure Prog (s : Kit) (Ω : Samples) where
 
 variable {s : Kit} {Ω : Samples}
 
-@[instance_reducible] def Root.prog (r : Root s) : Prog s r.Ω where
+@[instance_reducible]
+def Root.prog (r : Root s) : Prog s r.Ω where
   geo := r.geo
   Cf := r.Cf
   pos := by rw [r.rk_Cf]; exact zero_lt_one
@@ -38,11 +40,9 @@ variable (g : Prog s Ω)
 
 theorem wt_pos (C : Type) : 0 < g.wt C := g.wt_eq C ▸ pow_pos g.pos _
 
-abbrev scale (C : Type) [Fintype C] (Y : s.N.Ob) : Scale s :=
-  ⟨g.Cf.letter C Y, g.wt C, g.wt_pos C⟩
+abbrev scale (C : Type) [Fintype C] (Y : s.N.Ob) : Scale s := ⟨g.Cf.letter C Y, g.wt C, g.wt_pos C⟩
 
-abbrev Tpl (C : Type) [Fintype C] (Y : s.N.Ob) :=
-  Term s (g.geo.P.repeat C) (g.Cf.letter C Y)
+abbrev Tpl (C : Type) [Fintype C] (Y : s.N.Ob) := Term s (g.geo.P.repeat C) (g.Cf.letter C Y)
 
 def exterior (C : Type) [Fintype C] (Y : s.N.Ob) (U : s.N.Cut) : g.Tpl C Y :=
   Term.extCut s _ _ ((Finset.univ.ten fun _ : C => g.Cf).full * U)
@@ -50,12 +50,10 @@ def exterior (C : Type) [Fintype C] (Y : s.N.Ob) (U : s.N.Cut) : g.Tpl C Y :=
 variable {C D C' J : Type} [Fintype C] [Fintype D] [Fintype C'] [Fintype J]
 variable {Y : s.N.Ob}
 
-abbrev stage (a : D ↪ C) (Y : s.N.Ob) :
-    Stage s (Ω.power C) (a : D → C) :=
+abbrev stage (a : D ↪ C) (Y : s.N.Ob) : Stage s (Ω.power C) (a : D → C) :=
   ⟨g.geo.word a, g.scale C Y⟩
 
-def image (Z : s.N.Ob) (f : s.N.Arr) (T : g.Tpl C Y) : g.Tpl C Z :=
-  T.map _ (g.Cf.withCoeff C f)
+def image (Z : s.N.Ob) (f : s.N.Arr) (T : g.Tpl C Y) : g.Tpl C Z := T.map _ (g.Cf.withCoeff C f)
 
 def preimage (Z : s.N.Ob) (f : s.N.Arr) (T : g.Tpl C Y) : g.Tpl C Z :=
   T.comap _ (g.Cf.withCoeff C f)

@@ -18,15 +18,9 @@ variable {K L : Amb}
 
 instance : NumberField (⊥ : Amb) := NumberField.of_module_finite ℚ _
 
-instance [NumberField K] [NumberField L] : NumberField ↥(K ⊔ L) :=
-  NumberField.of_module_finite ℚ _
+instance [NumberField K] [NumberField L] : NumberField ↥(K ⊔ L) := NumberField.of_module_finite ℚ _
 
-instance [NumberField K] (f : ℂ →ₐ[ℚ] ℂ) : NumberField (K.map f) :=
-  NumberField.of_module_finite ℚ _
-
-instance {ι : Type*} [Finite ι] (K : ι → Amb) [∀ i, NumberField (K i)] :
-    NumberField ↥(⨆ i, K i) :=
-  NumberField.of_module_finite ℚ _
+instance [NumberField K] (f : ℂ →ₐ[ℚ] ℂ) : NumberField (K.map f) := NumberField.of_module_finite ℚ _
 
 lemma numberField_adjoin {s : Set ℂ} (hs : s.Finite) (h : ∀ x ∈ s, x ∈ alg) :
     NumberField (adjoin ℚ s) :=

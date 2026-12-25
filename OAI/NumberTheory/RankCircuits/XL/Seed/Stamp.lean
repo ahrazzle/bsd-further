@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
@@ -34,7 +35,6 @@ variable {K}
 
 def Token.raw (x : Token K) : K := x.toMul
 
-
 namespace Token
 omit [NumberField K]
 
@@ -61,7 +61,7 @@ def tokens : Dance (Deck K) (Token K) where
     Token.raw (tokens g x) = g x.raw := rfl
 
 def scrolls := tokens.prod (Dance.trivial (Deck K) ℤ)
-def rims : Move (Deck K) (Rim K) := ⟨(· • ·), one_smul _,mul_smul⟩
+def rims : Move (Deck K) (Rim K) := ⟨(· • ·), one_smul _, mul_smul⟩
 lemma rims_apply (g : Deck K) (w : Rim K) (x : K) :
     rims g w x = w (g⁻¹ x) := rfl
 def faces := (rims (K := K)).row ℤ
@@ -91,10 +91,12 @@ lemma stamp_cover (x : Token K) (h : x ∈ stamps K) :
   exact ⟨.ofMul ⟨a,b,eq,(mul_comm ..).trans eq⟩,Token.ext e⟩
 
 def mintEquiv : Additive (𝓞 K)ˣ ≃+ stamps K :=
-  AddEquiv.ofBijective (mintStamp.codRestrict _ mint_stamp)
-    ⟨fun _ _ e ↦ Additive.toMul.injective (Units.ext
-      (Subtype.ext (congrArg (fun x : stamps K ↦ x.val.raw) e))),
-      fun x ↦ let ⟨a,e⟩ := stamp_cover x.val x.2; ⟨a,Subtype.ext e⟩⟩
+  AddEquiv.ofBijective (mintStamp.codRestrict _ mint_stamp) ⟨
+    fun _ _ e ↦
+      Additive.toMul.injective (Units.ext (Subtype.ext
+        (congrArg (fun x : stamps K ↦ x.val.raw) e))),
+    fun x ↦ let ⟨a, e⟩ := stamp_cover x.val x.2; ⟨a, Subtype.ext e⟩
+  ⟩
 
 lemma token_stable : tokens.Stable (stamps K) := by
   intro g x h
@@ -107,7 +109,7 @@ def slant (w : Rim K) : Token K →+ ℝ where
   toFun x := w.mult * Real.log (w x.raw)
   map_zero' := by simp
   map_add' x y := by
-    rw [Token.add,map_mul, Real.log_mul, mul_add]
+    rw [Token.add, map_mul, Real.log_mul, mul_add]
     · exact (w.val.pos x.ne).ne'
     · exact (w.val.pos y.ne).ne'
 
@@ -180,8 +182,7 @@ private lemma slant_indep {a : Rim K → Token K} (ha : ∀ w, a w ∈ stamps K)
 
 abbrev Blank (K : Type) [Field K] [NumberField K] := stamps K × ℤ
 
-def clean : Dance (Deck K) (Blank K) :=
-  (tokens.sub token_stable).prod (Dance.trivial _ _)
+def clean : Dance (Deck K) (Blank K) := (tokens.sub token_stable).prod (Dance.trivial _ _)
 
 lemma inscribe : ∃ f : Face K →+ Blank K, faces.Sync clean f ∧ Function.Injective f := by
   obtain ⟨a,ha,e,n⟩ := flags (K := K)

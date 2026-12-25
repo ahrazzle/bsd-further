@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Iterate
 
 /-! Smooth box prices by Kirszbraun extension. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -22,16 +22,11 @@ lemma two_cells {ι : Type} [Fintype ι] [DecidableEq ι] (a : ℝ) (x y : ι) :
       = if x ≠ y then 2 * a ^ 2 else 0 := by
   by_cases e : x = y
   · simp [e]
-  rw [ite_eq_left e, two_mul]
-  calc
-    _ = ∑ i : ι, ((if i = x then a ^ 2 else 0) + if i = y then a ^ 2 else 0) := by
-      refine sum_congr rfl (fun i _ => ?_)
-      split_ifs with h t t
-      · exact (e (h.symm.trans t)).elim
-      · simp
-      · simp
-      · simp
-    _ = _ := by simp [sum_add_distrib]
+  rw [← sum_subset (subset_univ {x, y})]
+  · simp [e, Ne.symm e, two_mul]
+  · intro i _ hi
+    simp only [mem_insert, mem_singleton, not_or] at hi
+    simp [hi.1, hi.2]
 
 /-- Coordinates for one-hot symbols and word spikes. -/
 abbrev Pins (n b : ℕ) := (Fin n × Symbol b) ⊕ Word n b
@@ -41,9 +36,10 @@ abbrev Wheel (n b : ℕ) := EuclideanSpace ℝ (Pins n b)
 
 /-- Placement by concatenated one-hot symbols plus orthogonal spike per word. -/
 def loc (c t : ℝ) (x : Word n b) : Wheel n b :=
-  WithLp.toLp 2 (Sum.elim
-    (fun ij => if ij.2 = x ij.1 then Real.sqrt (c / 2) else 0)
-    (fun i => if i = x then t else 0))
+  WithLp.toLp 2
+    (Sum.elim
+      (fun ij => if ij.2 = x ij.1 then Real.sqrt (c / 2) else 0)
+      (fun i => if i = x then t else 0))
 
 lemma loc_sq {c : ℝ} (c0 : 0 ≤ c) (t : ℝ) (x y : Word n b) :
     dist (loc c t x) (loc c t y) ^ 2 = c * H x y + if x ≠ y then 2 * t ^ 2 else 0 := by
@@ -91,17 +87,14 @@ lemma walk (r m : ℕ) (cover : n ≤ r * m) {x : Word n b}
     {P : ℕ → Word n b → Prop} (base : P 0 x)
     (step : ∀ i y, P i y → ∀ a : Ports n b m, P (i + 1) (y + a.val)) (y : Word n b) :
     P r y := by
-  have h i z (w : wt z ≤ i * m) : P i (x + z) := by
-    induction i generalizing z with
-    | zero =>
-      have : z = 0 := by simpa [wt_eq, H] using w
-      simpa [this]
-    | succ i ih =>
-      rw [Nat.succ_mul] at w
-      obtain ⟨u, v, uw, vw, rfl⟩ := cut z w
-      rw [← add_assoc]
-      exact step _ _ (ih _ uw) ⟨_, vw⟩
-  exact add_neg_cancel_left x y ▸ h r (-x + y) ((max_wt _).trans cover)
+  obtain ⟨a, small, sum⟩ := partition (-x + y) r m ((max_wt _).trans cover)
+  have path (s : Finset (Fin r)) : P s.card (x + ∑ i ∈ s, a i) := by
+    induction s using Finset.induction_on with
+    | empty => simpa
+    | @insert i s hi ih =>
+      rw [card_insert_of_notMem hi, sum_insert hi, add_comm (a i), ← add_assoc]
+      exact step _ _ ih ⟨_, small i⟩
+  simpa [sum] using path univ
 
 /-- Initial rough bound, within adjacency by edge cap and otherwise by diameter. -/
 lemma prepay (p : Price ℚ (Word n b)) (r m : ℕ) (rp : 0 < r)

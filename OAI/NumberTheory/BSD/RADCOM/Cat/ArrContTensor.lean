@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ArrCont
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open Filter OAI.NumberTheory.HeckeWeil.AR Set Topology
 
 variable {C : Sheet} [C.Length] {X Y Z : C.Ob} {U V : C.Cut} {f g f' g' : C.Arr}
-
 
 variable [C.Tensor] [C.Rectangle] [C.ProductLength]
 
@@ -37,7 +37,8 @@ instance : ContinuousMul C.Arr where
   continuous_mul := by
     refine continuous_of_dist_bound
       (fun x y ↦ dist y.1 x.1 * len y.2 + len x.1 * dist y.2 x.2)
-      (by fun_prop) (by simp) (fun x ↦ ?_)
+      (by fun_prop) (by simp)
+      (fun x ↦ ?_)
     filter_upwards [(continuous_fst.tendsto x).eventually (eventually_par _),
       (continuous_snd.tendsto x).eventually (eventually_par _)] with _ p q using dist_mul_le p q
 

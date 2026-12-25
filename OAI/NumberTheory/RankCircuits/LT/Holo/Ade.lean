@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Halo
 public import OAI.NumberTheory.RankCircuits.LT.Base.Ade
@@ -10,14 +11,13 @@ open XL.Auto
 
 variable {K : Type} [Field K] [NumberField K]
 
-def HoloPeriodic (f : Ade K → ℂ) : Prop :=
-  ∀ (a : K) x, f (Ade.diag a + x) = f x
+def HoloPeriodic (f : Ade K → ℂ) : Prop := ∀ (a : K) x, f (Ade.diag a + x) = f x
 
-@[no_expose] def holoMean (K : Type) [Field K] [NumberField K] : Amp (Ade K) :=
+@[no_expose]
+def holoMean (K : Type) [Field K] [NumberField K] : Amp (Ade K) :=
   Classical.epsilon fun A => A.Holo HoloPeriodic
 
-def Cuspidal (f : GL2 (Ade K) → ℂ) : Prop :=
-  ∀ g, holoMean K (fun x => f (GL2.upper x * g)) = 0
+def Cuspidal (f : GL2 (Ade K) → ℂ) : Prop := ∀ g, holoMean K (fun x => f (GL2.upper x * g)) = 0
 
 lemma holoMean_of_compact
     (hc : ∃ s : Set (Ade K), IsCompact s ∧ ∀ x, ∃ a, x + Ade.diag a ∈ s) :

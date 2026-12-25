@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
 import OAI.NumberTheory.BSD.RADCOM.C04.First.WorldProjection
@@ -12,7 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Filter Tape OAI.NumberTheory.HeckeWeil.AR C04
 
-variable [AngleAPI.{1,0}] {F : NF} {p : Nat.Primes} (v : Sector F (some p)) {t : ℝ}
+variable [AngleAPI.{1, 0}] {F : NF} {p : Nat.Primes} (v : Sector F (some p)) {t : ℝ}
 
 private lemma delta_comap_unit {K : NF} {A B : Arith.{1} (tapeWeight K)}
     (hF : F ≤ K) (ht : 0 ≤ t) (r : Arrow A B) (y z : B.L) :
@@ -25,31 +26,32 @@ private lemma delta_comap_unit {K : NF} {A B : Arith.{1} (tapeWeight K)}
     (Finset.expect_le (v.fiber_nonempty hF) fun i _ => ?_)
   exact r.intersection_comap i (inv_pos.mpr (OAI.NumberTheory.HeckeWeil.absDeg_pos _)) ht y z
 
-public theorem projectionAPI : ProjectionAPI where
-  projection := by
-    intro _ _ _ _ _ _ _ X Y _ _ _ hu hx hw hT hs hn hA hf
-    exact World.projection X Y hT hu hx hw hs hn hA hf
-  delta_comap := by
-    intro _ _ T d e w u X Y A he F hF p v t ht y z
-    obtain ⟨y,rfl⟩ := Y.surj y
-    obtain ⟨z,rfl⟩ := Y.surj z
-    let r := fun i => (T i).mat (A i) w u
-    have hker : (X.mat Y A).ker = X.cone.lim (fun i => (r i).ker) := by
-      rw [Pull.ker, ← Y.cone.lim_bot, X.comap_lim]; rfl
-    rw [X.comap_lim, X.comap_lim, hker]
-    have htop : Y.cone.lim (fun i => (r i).map ⊤) = ⊤ := by
-      simpa only [← X.cone.lim_top, X.map_lim] using he.top
-    have hgap := Y.cone.tendsto_gap' (fun _ => ⊤) (fun i => (r i).map ⊤)
-    rw [htop, Y.cone.lim_top, gap_self] at hgap
-    have hr := (hgap.const_mul t).const_mul 2
-    rw [mul_zero, mul_zero] at hr
-    apply sub_eq_zero.mp
-    apply abs_nonpos_iff.mp
-    refine le_of_tendsto_of_tendsto
-      (((X.cone.tendsto_delta_arith' v hF ht _ _).sub
-        (((X.cone.tendsto_len' _).const_mul t).add (Y.cone.tendsto_delta_arith' v hF ht y z))).abs)
-      hr ?_
-    filter_upwards [hF] with i hi
-    exact delta_comap_unit v hi ht (r i) (y i) (z i)
+/-- Local preservation under projection by any epic matrix. -/
+public theorem World.delta_comap {ι : Type} {U : Ultrafilter ι} {T : ι → First} {d e} {w u}
+    (X : World U T d w) (Y : World U T e u) {A : ∀ i, IMat (d i) (e i)} (he : (X.mat Y A).Epi)
+    {F : NF} (hF : ∀ᶠ i in U, F ≤ (T i).big) {p} (v : Sector F (some p)) {t} (ht : 0 ≤ t)
+    (y z : Y.L) :
+    X.delta p F v t ((X.mat Y A).comap y) ((X.mat Y A).comap z)
+      = t * len (X.mat Y A).ker + Y.delta p F v t y z := by
+  obtain ⟨y, rfl⟩ := Y.surj y
+  obtain ⟨z, rfl⟩ := Y.surj z
+  let r := fun i => (T i).mat (A i) w u
+  have hker : (X.mat Y A).ker = X.cone.lim (fun i => (r i).ker) := by
+    rw [Pull.ker, ← Y.cone.lim_bot, X.comap_lim]; rfl
+  rw [X.comap_lim, X.comap_lim, hker]
+  have htop : Y.cone.lim (fun i => (r i).map ⊤) = ⊤ := by
+    simpa only [← X.cone.lim_top, X.map_lim] using he.top
+  have hgap := Y.cone.tendsto_gap' (fun _ => ⊤) (fun i => (r i).map ⊤)
+  rw [htop, Y.cone.lim_top, gap_self] at hgap
+  have hr := (hgap.const_mul t).const_mul 2
+  rw [mul_zero, mul_zero] at hr
+  apply sub_eq_zero.mp
+  apply abs_nonpos_iff.mp
+  refine le_of_tendsto_of_tendsto
+    (((X.cone.tendsto_delta_arith' v hF ht _ _).sub
+      (((X.cone.tendsto_len' _).const_mul t).add (Y.cone.tendsto_delta_arith' v hF ht y z))).abs)
+    hr ?_
+  filter_upwards [hF] with i hi
+  exact delta_comap_unit v hi ht (r i) (y i) (z i)
 
 end OAI.NumberTheory.BSD.RADCOM.First

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Rig
@@ -27,31 +28,37 @@ lemma afloat {p : K[X]} {t : K} (n : p.eval t ≠ 0) : float p ≠ 0 :=
   (map_ne_zero_iff _ float_inj).mpr (by rintro rfl; simp at n)
 
 def port (t : K) : Lagoon (RatFunc K) K where
-  Res x a := ∃ p q : K[X], q.eval t ≠ 0 ∧
-    x = float p/float q ∧ a = p.eval t / q.eval t
+  Res x a := ∃ p q : K[X], q.eval t ≠ 0 ∧ x = float p / float q ∧ a = p.eval t / q.eval t
   unique' := by
-    rintro x a b ⟨p,q,n,rfl,rfl⟩ ⟨r,s,m,h,rfl⟩
-    rw [div_eq_div_iff (afloat n) (afloat m),← map_mul,← map_mul,float_inj.eq_iff] at h
-    rw [div_eq_div_iff n m,← eval_mul,h,eval_mul]
-  one := ⟨1,1,by simp,by simp,by simp⟩
+    rintro x a b ⟨p, q, n, rfl, rfl⟩ ⟨r, s, m, h, rfl⟩
+    rw [div_eq_div_iff (afloat n) (afloat m), ← map_mul, ← map_mul, float_inj.eq_iff] at h
+    rw [div_eq_div_iff n m, ← eval_mul, h, eval_mul]
+  one := ⟨1, 1, by simp, by simp, by simp⟩
   sub' := by
-    rintro x y a b ⟨p,q,n,rfl,rfl⟩ ⟨r,s,m,rfl,rfl⟩
-    exact ⟨p*s-q*r,q*s,by rw [eval_mul]; exact mul_ne_zero n m,
-      by rw [map_sub,map_mul,map_mul,map_mul,div_sub_div _ _ (afloat n) (afloat m)],
-      by rw [eval_sub,eval_mul,eval_mul,eval_mul,div_sub_div _ _ n m]⟩
+    rintro x y a b ⟨p, q, n, rfl, rfl⟩ ⟨r, s, m, rfl, rfl⟩
+    exact ⟨
+      p * s - q * r,
+      q * s,
+      by rw [eval_mul]; exact mul_ne_zero n m,
+      by rw [map_sub, map_mul, map_mul, map_mul, div_sub_div _ _ (afloat n) (afloat m)],
+      by rw [eval_sub, eval_mul, eval_mul, eval_mul, div_sub_div _ _ n m]
+    ⟩
   mul' := by
-    rintro x y a b ⟨p,q,n,rfl,rfl⟩ ⟨r,s,m,rfl,rfl⟩
-    exact ⟨p*r,q*s,by rw [eval_mul]; exact mul_ne_zero n m,
-      by rw [map_mul,map_mul,div_mul_div_comm],
-      by rw [eval_mul,eval_mul,div_mul_div_comm]⟩
+    rintro x y a b ⟨p, q, n, rfl, rfl⟩ ⟨r, s, m, rfl, rfl⟩
+    exact ⟨
+      p * r,
+      q * s,
+      by rw [eval_mul]; exact mul_ne_zero n m,
+      by rw [map_mul, map_mul, div_mul_div_comm],
+      by rw [eval_mul, eval_mul, div_mul_div_comm]
+    ⟩
   huge_inv := by
     intro x n
-    have d : x.denom.eval t = 0 := by
-      by_contra m; exact n ⟨_,_,_,m,(x.num_div_denom).symm,rfl⟩
-    obtain ⟨a,b,h⟩ := x.isCoprime_num_denom
-    refine ⟨x.denom,x.num,?_,?_,by simp [d]⟩
+    have d : x.denom.eval t = 0 := by by_contra m; exact n ⟨_, _, _, m, (x.num_div_denom).symm, rfl⟩
+    obtain ⟨a, b, h⟩ := x.isCoprime_num_denom
+    refine ⟨x.denom, x.num, ?_, ?_, by simp [d]⟩
     · intro k
-      simpa [d,k] using congrArg (eval t) h
+      simpa [d, k] using congrArg (eval t) h
     · exact (congrArg Inv.inv x.num_div_denom.symm).trans (inv_div _ _)
 
 lemma dock (t : K) (p : K[X]) : (port t).Res (float p) (p.eval t) :=
@@ -82,9 +89,9 @@ variable {A B : ℚ[X]}
 
 def breeze (g : QB →+* QB) : Pt (Fiber A B) →+ Pt (Fiber A B) :=
   Pt.map (drift g) (by
-    apply short_ext <;>
-      simp only [Fiber,WeierstrassCurve.map_a₄,WeierstrassCurve.map_a₆,short_a,short_b,
-        drift_float,map_map,show g.comp (Rat.castHom _) = Rat.castHom QB from Subsingleton.elim ..])
+    apply short_ext <;> simp only [Fiber, WeierstrassCurve.map_a₄, WeierstrassCurve.map_a₆, short_a,
+      short_b, drift_float, map_map,
+      show g.comp (Rat.castHom _) = Rat.castHom QB from Subsingleton.elim ..])
 
 variable {s : ℚ} {E : WeierstrassCurve ℚ} [E.IsElliptic]
 
@@ -131,25 +138,30 @@ lemma aboard [Geometry] (m : Meridian A B) (c : Pier A B s E)
   exact ⟨_,k x,hx⟩
 
 open scoped Matrix in
-theorem ferry [Geometry] [Ledge] (m : Meridian A B) (c : Pier A B s E)
+theorem ferry
+    [Geometry] [Ledge]
+    (m : Meridian A B) (c : Pier A B s E)
     {V : GRep p5} (h : Realizes E V)
-    {D : WeierstrassCurve ℚ} [D.IsElliptic] {t : ℚ} (d : Pier A B t D) :
-    ∃ W : GRep p5, Realizes D W ∧ W.bar = V.bar := by
+    {D : WeierstrassCurve ℚ} [D.IsElliptic]
+    {t : ℚ} (d : Pier A B t D)
+    : ∃ W : GRep p5, Realizes D W ∧ W.bar = V.bar := by
   obtain ⟨r⟩ := h
   choose f tor spec using fun x => aboard m c _ (r.residue_kill x)
-  have n : ((5:ℕ) : QB) ≠ 0 := by norm_num
-  let j : Leaf p5 →+ Pt (Fiber A B) :=
-    { toFun := f
-      map_zero' := c.reduce_inj n (tor 0) (smul_zero _) (by rw [spec,map_zero,map_zero])
-      map_add' := fun x y => c.reduce_inj n (tor _) (by rw [smul_add,tor,tor,add_zero])
-        (by rw [spec,map_add,map_add,spec,spec]) }
+  have n : ((5 : ℕ) : QB) ≠ 0 := by norm_num
+  let j : Leaf p5 →+ Pt (Fiber A B) := {
+    toFun := f
+    map_zero' := c.reduce_inj n (tor 0) (smul_zero _) (by rw [spec, map_zero, map_zero])
+    map_add' := fun x y =>
+      c.reduce_inj n (tor _) (by rw [smul_add, tor, tor, add_zero])
+        (by rw [spec, map_add, map_add, spec, spec])
+  }
   apply hoist V.bar (d.reduce.comp j)
   · intro x y e
     have u := d.reduce_inj n (tor x) (tor y) e
-    exact r.residue_injective (by rw [← spec,← spec,u])
+    exact r.residue_injective (by rw [← spec, ← spec, u])
   · intro g x
     have u : breeze g (f x) = f (V.bar.rho g *ᵥ x) :=
-      c.reduce_inj n (by rw [← map_nsmul,tor,map_zero]) (tor _)
-        (by rw [holds,spec,spec,r.residue_action])
+      c.reduce_inj n (by rw [← map_nsmul, tor, map_zero]) (tor _)
+        (by rw [holds, spec, spec, r.residue_action])
     change Pt.act _ (d.reduce (f x)) = d.reduce (f _)
-    rw [← holds,u]
+    rw [← holds, u]

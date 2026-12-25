@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Pallet
@@ -9,10 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof Spectrum
-open scoped Classical
 open Gate Wind
 open Housing (Axis)
-open Apex
 
 namespace Mask
 
@@ -28,10 +27,10 @@ def unit (p : Port t) (r : Shard) :=
 lemma total (t : Theater) (r) :
     (∑ᶠ p : Port t, unit p r) = t.E r := by
   unfold unit site
-  rw [←mul_finsum,←mul_finsum,FSum.prod]
+  rw [←mul_finsum,←mul_finsum,Housing.FS.prod]
   simp_rw [t.rows_mass]
-  rw [←mul_finsum,Stage.E,t.sizeLab,Theater.base, Stage.W, FSum.prod]
-  simp_rw [FSum.const]
+  rw [←mul_finsum,Stage.E,t.sizeLab,Theater.base, Stage.W, Housing.FS.prod]
+  simp_rw [Housing.FS.const]
   rw [←mul_finsum]
   ring
 
@@ -51,7 +50,7 @@ abbrev I := Σ p, (B.link p).I
 local instance : Fintype (Port t) := Fintype.ofFinite _
 
 abbrev Ω := ∀ i : B.I, (B.P i.1).Ω
-abbrev tray (i : B.I) := Kit.st (B.P i.1).desk
+abbrev tray (i : B.I) := XKit.st (B.P i.1).desk
 abbrev desk : Desk t.P B.Ω := t.kit.box (piSt B.tray)
 
 lemma weight :
@@ -65,16 +64,16 @@ lemma weight :
   ring
 
 lemma cost_total : B.desk.ht ≤ A.h * t.Z B.w := by
-  rw [Stage.Z,mul_comm _ (t.n:ℝ),←mul_assoc,←B.weight,Finset.mul_sum,Kit.ht_eq]
-  apply (Reel.ht_pi (fun i => (B.tray i).ready)).trans
+  rw [Stage.Z,mul_comm _ (t.n:ℝ),←mul_assoc,←B.weight,Finset.mul_sum,XKit.ht_eq]
+  apply (XReel.ht_pi (fun i => (B.tray i).ready)).trans
   exact Finset.sum_le_sum fun i _ =>
-    (Kit.ht_eq (B.P i.1).desk).ge.trans (B.cost _)
+    (XKit.ht_eq (B.P i.1).desk).ge.trans (B.cost _)
 
 lemma rate_total : (A.e - slack t) * t.E B.w ≤ B.desk.e := by
-  rw [←B.weight,Finset.mul_sum,Kit.e_eq]
-  have eq := Reel.H_tuple (fun i => (B.tray i).ready.roll) (fun _ => id)
+  rw [←B.weight,Finset.mul_sum,XKit.e_eq]
+  have eq := XReel.H_tuple (fun i => (B.tray i).ready.roll) (fun _ => id)
   apply le_trans _ eq.ge
-  exact Finset.sum_le_sum fun i _ => (B.rate i.1).trans (Kit.e_eq _).le
+  exact Finset.sum_le_sum fun i _ => (B.rate i.1).trans (XKit.e_eq _).le
 
 def letter (u : B.Ω) (p : Port t) (j : B.w.label) : t.Lane → ℤ :=
   (B.P p).x (u ⟨p,((B.link p).coord j).1⟩) ((B.link p).coord j).2
@@ -104,13 +103,13 @@ lemma inj : Function.Injective B.signal := by
   exact eq
 
 lemma tone_letter (p j a) :
-    Hue t.frame (Kit.st B.desk) (site p) (fun u => (B.letter u p j a : t.R)) := by
+    Hue t.frame (XKit.st B.desk) (site p) (fun u => (B.letter u p j a : t.R)) := by
   let v := (B.link p).coord j
   exact (hue_pi t.frame B.tray ⟨p,v.1⟩ (fun u => ((B.P p).x u v.2 a : t.R))).mpr
     ((B.P p).hue v.2 a)
 
 lemma tone (i l a) :
-    Hue t.frame (Kit.st B.desk)
+    Hue t.frame (XKit.st B.desk)
       (t.site i.2 ((t.Pair B.w).cell (t.line B.w l a)))
       (t.pitch B.w (a := t.Pair B.w) i (t.line B.w l a) ∘ B.signal) := by
   let p : Port t := (l,i.2)

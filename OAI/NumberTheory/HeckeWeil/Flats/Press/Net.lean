@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Lane
 public import Mathlib.Analysis.Real.Sqrt
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -25,15 +25,19 @@ instance : CoeSort Alphabet Type := ⟨Alphabet.ty⟩
 abbrev alphabet (α : Type) [Fintype α] : Alphabet := ⟨α⟩
 
 /-- Signed direction at a position: `false` outgoing. -/
-@[oom_inline] abbrev Port (D : Type) := D × Bool
+@[oom_inline]
+abbrev Port (D : Type) := D × Bool
 
 /-- Opposite port. -/
 def rev {D : Type} (p : Port D) : Port D := (p.1, !p.2)
 
-@[simp] theorem rev_rev {D : Type} (p : Port D) : rev (rev p) = p := by simp [rev]
+@[simp]
+theorem rev_rev {D : Type} (p : Port D) : rev (rev p) = p := by simp [rev]
 
-/-- Raw public graph. Image base plus **left** translation of lane.
- Type parameter order directions, bases, lanes. -/
+/--
+Raw public graph. Image base plus **left** translation of lane.
+Type parameter order directions, bases, lanes.
+-/
 structure Frame (D B X : Type) where
   dart : B → Port D → B × X
 
@@ -49,8 +53,7 @@ namespace Frame
 variable (g : Frame D B X) [AddCommGroup X]
 
 /-- Position at far end of cable. -/
-def send (p : Port D) (z : B × X) : B × X :=
-  ((g.dart z.1 p).1, (g.dart z.1 p).2 + z.2)
+def send (p : Port D) (z : B × X) : B × X := ((g.dart z.1 p).1, (g.dart z.1 p).2 + z.2)
 
 /-- Opposite ports lead back. -/
 def Good : Prop := ∀ p z, g.send (rev p) (g.send p z) = z
@@ -74,8 +77,7 @@ namespace Fabric
 variable (f : Fabric D B X)
 
 /-- Consistency of marked cable ends. -/
-def Good [AddCommGroup X] : Prop :=
-  f.graph.Good ∧ ∀ z p, f.w z p = f.w (f.graph.send p z) (rev p)
+def Good [AddCommGroup X] : Prop := f.graph.Good ∧ ∀ z p, f.w z p = f.w (f.graph.send p z) (rev p)
 
 variable [Fintype D] [Fintype B] [Fintype X]
 
@@ -95,7 +97,7 @@ def mean (b : B) (p : Port D) : ℝ := f.total b p / Fintype.card X
 def live (b : B) := 0 < ∑ p, f.total b p
 
 /-- Position count over live bases. -/
-def n : ℕ := #{b | f.live b} * Fintype.card X
+def n : ℕ := # {b | f.live b} * Fintype.card X
 
 /-- Global flag rounding up the mean live load. -/
 def level : ℕ := (∑ b, ∑ p, f.total b p) / f.n + 1
@@ -126,8 +128,7 @@ def err (b : B) (p : Option (Port D)) (u : ℕ) (y : Y) (r : Vec k) : ℝ :=
   ∑ i ∈ packet u r, ((s.vol (b, y, i) p : ℝ) - s.rate b p)
 
 /-- Total squared packet error. -/
-def loss : ℝ :=
-  ∑ b, ∑ p, ∑ u ∈ range (k + 1), ∑ y, ∑ r ∈ heads k u, (s.err b p u y r) ^ 2
+def loss : ℝ := ∑ b, ∑ p, ∑ u ∈ range (k + 1), ∑ y, ∑ r ∈ heads k u, (s.err b p u y r) ^ 2
 
 /-- Mixer target: total forecast square error controlled by energy. -/
 def Mixed : Prop := s.loss ≤ 8 * (k + 1) * s.energy

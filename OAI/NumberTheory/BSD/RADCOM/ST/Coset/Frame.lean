@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Approx
@@ -17,19 +18,22 @@ variable {L : Type*} [ValLat L] [OrderBot L]
 
 /-- Triple annihilation criterion from excess on the unit band. -/
 def TripleKill (σ : Measure (Z G)) (w : ℝ) (K : Profile G → L) : Prop :=
-  ∀ (P Q R : Profile G), Continuous P → Continuous Q → Continuous R →
-    TripleCover σ w P Q R (Z.t ⁻¹' Icc 0 1) → (K P ⊔ K Q) ⊓ K R = ⊥
+  ∀ (P Q R : Profile G),
+    Continuous P → Continuous Q → Continuous R → TripleCover σ w P Q R (Z.t ⁻¹' Icc 0 1)
+      → (K P ⊔ K Q) ⊓ K R = ⊥
 
 variable [Strict L]
 section Factor
 
-variable {X : Type*} [TopologicalSpace X] [T2Space X]
-  [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
-variable {σ : Measure (Z G)} [IsFiniteMeasureOnCompacts σ]
+variable
+  {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] [SecondCountableTopology X]
+  [MeasurableSpace X] [BorelSpace X]
+variable
+  {σ : Measure (Z G)} [IsFiniteMeasureOnCompacts σ]
   (marginal : MeasurePreserving Z.t σ volume)
-  {w ρ : ℝ} {i : Intensity G} {K : Profile G → L} (laws : TapeLaws w ρ i K)
-  (kill : TripleKill σ w K)
-  {c : Z G → X} (hc : Continuous c) (inv : ∀ y ∈ σ.support, ∀ z, c (z/y) = c z)
+  {w ρ : ℝ} {i : Intensity G} {K : Profile G → L}
+  (laws : TapeLaws w ρ i K) (kill : TripleKill σ w K)
+  {c : Z G → X} (hc : Continuous c) (inv : ∀ y ∈ σ.support, ∀ z, c (z / y) = c z)
 
 include marginal laws kill hc inv
 
@@ -128,8 +132,7 @@ lemma cheap_approx {cost : Profile G → EReal} (sep : NegativeSep w cost)
 
 end Factor
 
-variable {w ρ : ℝ} {i : Intensity G} {K : Profile G → L}
-  (laws : TapeLaws w ρ i K)
+variable {w ρ : ℝ} {i : Intensity G} {K : Profile G → L} (laws : TapeLaws w ρ i K)
 
 include laws
 

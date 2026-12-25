@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Tint
@@ -20,8 +21,7 @@ variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 local notation "T" => Over K (W p A)
 local notation "R" => (Over.map reduce (K:=K) (R:=W p A))
 
-def layer (ϖ : 𝓞 K) (n : ℕ) : Ideal T :=
-  (Ideal.span {Over.ofR _ ϖ ^ n}).comap R
+def layer (ϖ : 𝓞 K) (n : ℕ) : Ideal T := (Ideal.span {Over.ofR _ ϖ ^ n}).comap R
 
 variable {ϖ : 𝓞 K}
 
@@ -38,7 +38,6 @@ lemma surj_over : Function.Surjective R := by
   choose a ha using fun i => reduce_surj (Over.coord b i y)
   obtain ⟨x,e⟩ := Over.surj b a
   exact ⟨x,Over.ext b fun i => by rw [Over.coord_map,e,ha]⟩
-
 
 lemma zero_coords (x : T) :
     R x = 0 ↔ ∀ i k, Over.coord (RingOfIntegers.basis K) i x ∈ hush k := by
@@ -75,7 +74,6 @@ lemma all_layer (x : T) : (∀ n, x ∈ layer ϖ n) ↔ R x = 0 := by
   · intro g; exact (zero_coords x).mpr fun i k => (h.level x k).mp (g _) i
   · intro g; simp [mem_layer,g]
 
-
 lemma saturated (x : T) (n : ℕ) (hn : 0 < n) :
     (∀ i, (n:T)*x ∈ layer ϖ i) → ∀ i, x ∈ layer ϖ i := by
   rw [h.all_layer,h.all_layer,map_mul,map_natCast]
@@ -107,16 +105,7 @@ lemma stable (M : Model S (Cp p)) (n) (F : Frame S) (U)
 
 variable [Finite α]
 
-
 variable {w : World S p α}
-
-lemma quiet_pi (hw : w.Forward) {I : Type} {σ : I → Type} (f : α → ∀ i, σ i)
-    (h : ∀ i, w.Quiet (fun a => f a i)) : w.Quiet f := by
-  classical
-  apply World.quiet_of_separation hw
-  intro a b hne
-  obtain ⟨i,e⟩ := Function.ne_iff.mp hne
-  exact ⟨_,h i (fun x => if x = f a i then 1 else 0) 1,by simp [Ne.symm e]⟩
 
 namespace Uniform
 
@@ -143,7 +132,6 @@ lemma decode (h : Uniform p ϖ) (hw : w.Forward) (k : ℕ) (f : α → 𝓞 K)
     apply dvd_mul_of_dvd_left
     rw [map_sub,Finsupp.sub_apply]
     simpa using map_dvd (Int.castRingHom (𝓞 K)) (Int.modEq_iff_dvd.mp (he i))
-
 
 lemma silence (h : Uniform p ϖ) (hw : w.Forward) (f : α → 𝓞 K) :
     (∀ n F U, IsCell U → PosBand U → w.M.oe F U (w.signal f) ∈ layer ϖ n) ↔
@@ -172,7 +160,6 @@ lemma silence (h : Uniform p ϖ) (hw : w.Forward) (f : α → 𝓞 K) :
 
 end Uniform
 
-
 open Set
 open scoped Pointwise
 
@@ -200,7 +187,6 @@ lemma hush_shell (g : α → Ainf p) (hg : ∀ i a, phi i (g a) = g a)
   obtain ⟨d,hd,e⟩ := mem_hush.mp (h F)
   change Deep k d (w.M.wact.e F _ (w.x.wval g)) at e
   exact mem_hush.mpr ⟨_,mul_pos t hd,by simpa [w.M.phi_e F (F.slab_cell b),w.x.phi_wval,hg] using (deep_phi j).mpr e⟩
-
 
 lemma Uniform.pad (h : Uniform p ϖ) (hw : w.Forward) (f bit : α → 𝓞 K)
     (hf : ∀ a, ϖ ∣ f a ∨ (p.val:𝓞 K) ∣ f a)
@@ -239,32 +225,29 @@ lemma Uniform.pad (h : Uniform p ϖ) (hw : w.Forward) (f bit : α → 𝓞 K)
 
 open Sharp.Encoder
 
-@[no_expose] def layers (w : World S two α) (hw : w.Forward) (h : Uniform two ϖ) :
-    Layers ϖ (padE K two) w where
+@[no_expose]
+def layers (w : World S two α) (hw : w.Forward) (h : Uniform two ϖ) : Layers ϖ (padE K two) w where
   layer := layer ϖ
   top := top_unique (by intro x _; simp [mem_layer])
   anti _ _ le _ hx := (mem_layer ..).mpr ((pow_dvd_pow _ le).trans ((mem_layer ..).mp hx))
   mul := layer_mul
   stable n F U _ := stable w.M n F U
-  step n x := by
-    rw [mem_layer,map_mul,Over.map_ofR,mem_layer,h.step]
+  step n x := by rw [mem_layer, map_mul, Over.map_ofR, mem_layer, h.step]
   two_mem := by
-    rw [mem_layer,map_ofNat]
-    simpa [two] using h.pow_dvd_p (A:=w.M.A)
+    rw [mem_layer, map_ofNat]
+    simpa [two] using h.pow_dvd_p (A := w.M.A)
   strict n x := by
-    rw [mem_layer,mem_layer,mem_layer,map_pow]
+    rw [mem_layer, mem_layer, mem_layer, map_pow]
     exact h.strict n _
   saturated := h.saturated
   silence := h.silence hw
-  quiet_const _ _ := World.quiet_of_separation hw _ (by simp)
-  quiet_pi := quiet_pi hw
-
   decode k f := by simpa [two] using h.decode hw k f
-  pad f bit hf binary v b hb := h.pad hw f bit (by simpa [two]) binary v b (by simpa [two] using hb.le)
+  pad f bit hf binary v b hb :=
+    h.pad hw f bit (by simpa [two]) binary v b (by simpa [two] using hb.le)
 
 theorem encoderLocal : Local := by
   intro K _ _ _
-  obtain ⟨ϖ,h⟩ := exists_uniform_all K two
-  exact ⟨ϖ,padE K two,padE_pos,fun w hw => ⟨layers w hw h⟩⟩
+  obtain ⟨ϖ, h⟩ := exists_uniform_all K two
+  exact ⟨ϖ, padE K two, padE_pos, fun w hw => ⟨layers w hw h⟩⟩
 
 end OAI.NumberTheory.RankCircuits.Tint

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Defs
@@ -43,12 +44,11 @@ private lemma linear_limit {K V ι : Type*} [Field K] [AddCommGroup V] [Module K
   rw [LinearMap.comp_apply, LinearMap.comp_apply, he,
     ← LinearMap.comp_apply, hg, LinearMap.id_apply]
 
-@[expose] public def fixColor (f : ℕ → ℕ) (i : ℕ) : ℕ :=
-  if color (f i) = color i then f i else i
+@[expose]
+public def fixColor (f : ℕ → ℕ) (i : ℕ) : ℕ := if color (f i) = color i then f i else i
 
 public noncomputable def ren (T : Tower) (f : ℕ → ℕ) : T.A →ₗ[KB] T.A :=
-  (linear_limit atTop (fun I =>
-    (T.pull (.selectOn I (fixColor f))).toLinearMap)).choose
+  (linear_limit atTop (fun I => (T.pull (.selectOn I (fixColor f))).toLinearMap)).choose
 
 public lemma ren_eq_of_eventually {T : Tower} {f : ℕ → ℕ} {a b : T.A}
     (h : ∀ᶠ I in atTop, T.pull (.selectOn I (fixColor f)) a = b) :

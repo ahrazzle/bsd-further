@@ -28,20 +28,20 @@ lemma depth_deg (P) : (J.depth P).deg = E.height P + (J.postage 0).deg := by
 
 lemma depth_exp (hp : P ∈ J.full) (ne : P ≠ 0) (v : Place J.K) :
     E.delta (J.world v) P * exp (J.depth P v) = exp (J.postage 0 v) := by
-  have pos : 0 < E.delta (J.world v) P := by mist only [ne]
+  have pos : 0 < E.delta (J.world v) P := by xtrop +cash only [ne]
   rw [depth,Divisor.sub_apply,Divisor.prin_apply,←J.world_v,J.incl_read (J.sigma_mem (by simpa)),
     E.metric,pr_up,E.logN_level _ hp,J.loss_arch,
     exp_sub,exp_log (by positivity),postage,postage,map_zero,zero_add,Divisor.add_apply,exp_add]
-  mist only [pos]
+  lcash only [pos]
 
 lemma depth_lower (hp : P ∈ J.full) (ne : P ≠ 0) (v : Place J.K) :
     exp (-J.depth P v) ≤ E.rho (J.world v) P := by
-  mist only [J.depth_exp hp ne v,J.postage_coin 0 v]
+  lcash only [J.depth_exp hp ne v,J.postage_coin 0 v]
 
 lemma depth_nonneg (hp : P ∈ J.full) (ne : P ≠ 0) : 0 ≤ J.depth P := by
   intro v
   rw [Divisor.zero_apply]
-  mist only [J.depth_lower hp ne v]
+  lcash only [J.depth_lower hp ne v]
 
 def pool (P : Pt) : Divisor J.K where
   val v := if J.postage 0 v = 0 then J.depth P v else 0
@@ -93,13 +93,13 @@ lemma fair_of_pool {v} (h : 0 < J.pool P v) : J.Fair v := by
   exact by_contra fun e ↦ by simp [pool,e] at h
 
 lemma Fair.coin {J : Job E} {v} (f : J.Fair v) : J.coin (J.world v) = 1 := by
-  mist only [(J.fair_iff v).mp f,J.postage_coin 0 v]
+  lcash only [(J.fair_iff v).mp f,J.postage_coin 0 v]
 
 lemma pool_exp (hp : P ∈ J.full) (ne : P ≠ 0) {v} (f : J.Fair v) :
     E.rho (J.world v) P = exp (-J.pool P v) := by
   have h := (J.fair_iff v).mp f
   simp only [pool,h,ite_true]
-  mist only [h,J.depth_exp hp ne v,f.coin]
+  lcash only [h,J.depth_exp hp ne v,f.coin]
 
 def Tempered (A : ℝ) (P : Pt) : Prop :=
   ∃ d : Divisor J.K, 0 ≤ d ∧ d.deg ≤ A ∧
@@ -111,7 +111,9 @@ variable {J} {A : ℝ}
 lemma Tempered.ne (h : J.Tempered A P) : P ≠ 0 := by
   obtain ⟨_,_,_,e⟩ := h
   specialize e (.arch J.incl) (by rintro ⟨_,_,_,eq⟩; cases eq)
-  mist only [e]
+  rintro rfl
+  rw [E.rho_zero,zero_mul] at e
+  exact (exp_pos _).not_ge e
 
 lemma pool_lower {n : ℕ} (hn : n ≤ J.fullN) (h : J.Tempered A (n • P))
     (hp : P ∈ J.full) :
@@ -129,8 +131,13 @@ lemma pool_lower {n : ℕ} (hn : n ≤ J.fullN) (h : J.Tempered A (n • P))
     · rename_i hv
       rw [← J.fair_iff] at hv
       rw [zero_add,←exp_le_exp,exp_add,exp_add]
-      mist only [J.depth_exp hp ne v,J.postage_coin 0 v, r v hv,
-        hn,J.loss_full (J.world v)]
+      have loss : (J.world v).loss n ≤ J.coin (J.world v) :=
+        (World.loss_mono _ (by exact_mod_cast hn)).trans (J.loss_full _)
+      have near : exp (-d v) ≤ J.coin (J.world v) ^ 3 * E.delta (J.world v) P := by
+        lcash only [r v hv,E.rho_nsmul (J.world v) n P,loss]
+      have post := J.postage_coin 0 v
+      rw [exp_zero,World.loss_one,one_mul] at post
+      lcash only [J.depth_exp hp ne v,post,near,E.delta_pos (J.world v) ne]
   have := Divisor.deg_mono cmp
   simp only [depth_deg,Divisor.deg_add] at this
   exact ⟨ne,by linarith only [this,deg,J.postage_deg 0]⟩

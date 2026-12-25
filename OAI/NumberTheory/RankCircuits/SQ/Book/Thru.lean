@@ -12,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Bank
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (b : Bank k I)
-variable [Soundness]
 
 abbrev Gate (i : I) :=
   (z.X (b.s i)).Sub × (k.screen (b.s i)).Sub
@@ -44,7 +41,6 @@ def pot (L : b.State) (c : z.G.R) (Z : k.space.Sub) :=
   b.income (b.mask L) c (b.run L Z) - k.corr.c * b.pay (b.mask L) c Z
 
 section
-omit [Soundness]
 
 @[legal] theorem legal_mask : Legal b.mask := by unfold mask; legal
 
@@ -135,7 +131,6 @@ structure Change (i : I) (L H : b.State) : Prop where
   same {j} : j ≠ i → L j = H j
 
 section
-omit [Soundness]
 
 @[simp] theorem put_here (i g L) : b.put i g L i = g := Function.update_self ..
 
@@ -253,7 +248,6 @@ theorem Tuned.size (l : b.Tuned L) (Z) :
 
 def total (b : Bank k I) := ∑ i, b.μ i
 
-omit [Soundness] in
 theorem mod_total (b : Bank k I) : k.f.Mod (b.total) := by
   unfold total
   vfocus_sum

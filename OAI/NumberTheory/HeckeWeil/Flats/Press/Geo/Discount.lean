@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Shrink
 import OAI.NumberTheory.HeckeWeil.Flats.Euc.Tools
 
 /-! # CAT midpoint discount -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -51,15 +50,15 @@ lemma waist {S : Type} [Fintype S] (p : Price ℚ S) (a b c y : S)
 variable {D : Type} [Fintype D]
 
 /-- Every price within cap provides discounts as needed for `Cost`. -/
-theorem discount (p : Price ℚ (Site D))
-    (hp : ∀ x y, p.d x y ≤ cap (x, y)) :
-    ∃ C : Cost D, C.c = (fun d x y => p.d (none, x) (some d, y)) := by
+theorem discount (p : Price ℚ (Site D)) (hp : ∀ x y, p.d x y ≤ cap (x, y))
+    : ∃ C : Cost D, C.c = (fun d x y => p.d (none, x) (some d, y)) := by
   let far (d : D) := 999 / 1000 ≤ p.d center (some d, none)
   let w (x : Option D) : ℝ := x.elim 0 (fun d => if far d then 1 / 100 else 0)
   have bd x y : p.d x y ≤ 1 := (hp x y).trans (by unfold cap; split <;> norm_num)
-  have cheap m x y (h : place m x = place m y) : p.d x y ≤ 1 / 2 := (hp x y).trans (by
-    rw [cap, ite_eq_left ⟨m, h⟩]
-    norm_num)
+  have cheap m x y (h : place m x = place m y) : p.d x y ≤ 1 / 2 :=
+    (hp x y).trans (by
+      rw [cap, ite_eq_left ⟨m, h⟩]
+      norm_num)
   refine ⟨⟨_, w, fun d x y => ⟨d_nn .., bd ..⟩, ?_, rfl, ?_, ?_⟩, rfl⟩
   · rintro (_ | d)
     · exact le_rfl
@@ -72,8 +71,9 @@ theorem discount (p : Price ℚ (Site D))
         -- `(none, some e)` shares a placement path with the center in one mode,
         -- with `(some e, none)` in the other mode; thus an approximate midpoint
         -- when these two are far.
-        have := waist p center (some e, none) (none, some e) (some d, y)
-          bd h (cheap false _ _ rfl) (cheap true _ _ rfl)
+        have :=
+          waist p center (some e, none) (none, some e) (some d, y) bd h (cheap false _ _ rfl)
+            (cheap true _ _ rfl)
         linarith
       · rw [add_zero]
         exact bd ..

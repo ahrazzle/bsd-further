@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C08.Approx
 
 open Split Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR
-open scoped Classical
 
 variable {C : Sheet} [C.Tensor] [C.Length]
 
@@ -175,7 +174,7 @@ lemma realize (ha : a ∈ x.word.has) (h : x.cut.map a ≤ x.cut) :
   change x.inc ⊚ (x.pr ⊚ z.arr ⊚ x.inc) ⊚ x.pr = _
   simp only [comp_assoc]
 
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 lemma join_cut (d : x #⊥ y) : (x ⋈ₒ y).cut = x.cut ⊓ y.cut := by
   have e : Commute x.e y.e := Word.commute_cyl d _ _

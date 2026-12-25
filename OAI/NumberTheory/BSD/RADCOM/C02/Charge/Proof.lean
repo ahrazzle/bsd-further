@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Theory
 
@@ -21,8 +22,8 @@ namespace Card
 variable {K S α : Type} [Field K] {C : Card K} {t : ℕ+} {b e s : ℝ}
 
 def dust (C : Card K) (t : ℕ+) (e : ℝ) : ℝ :=
-  e / t + 2 * (log (Fintype.card (C.col t)) / t)
-    + log (Fintype.card (C.row t)) / t + log (Fintype.card C.X) / t
+  e / t + 2 * (log (Fintype.card (C.col t)) / t) + log (Fintype.card (C.row t)) / t
+    + log (Fintype.card C.X) / t
 
 lemma dust_lim (c : C.Cert) {f : ℕ+ → ℝ} (hf : Tendsto (fun t => f t / t) atTop (𝓝 0)) :
     Tendsto (fun t => dust C t (f t)) atTop (𝓝 0) := by
@@ -198,7 +199,6 @@ lemma Cert.good [NumberField K] (c : C.Cert) : C.Good where
 
 end Card
 
-public theorem charge : Theory :=
-  theory_of_cert Card.Cert.good
+public theorem charge : Theory := theory_of_cert Card.Cert.good
 
 end OAI.NumberTheory.BSD.RADCOM.Charge

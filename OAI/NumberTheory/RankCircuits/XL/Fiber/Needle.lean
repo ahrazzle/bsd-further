@@ -61,7 +61,7 @@ lemma shine : Shine q f := by
   obtain ⟨c,_,b,e⟩ := h.form
   rw [e]
   refine le_antisymm ?_ ((h.param.crisp s).lower c)
-  mist only [h.param.one s,b,s.const c]
+  cash only [h.param.one s,b,s.const c]
 
 lemma quiet : Quiet (deck (plinth q)) f := by
   obtain ⟨c,_,_,e⟩ := h.form

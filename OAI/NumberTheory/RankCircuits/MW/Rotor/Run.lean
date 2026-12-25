@@ -12,11 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Rotor
 open NSA Growth HX HX.Obj Square Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} (R : Rotor C S)
 
 namespace Pack
@@ -145,7 +143,6 @@ def mill : Mill S.D.book S.V where
   pair i k := R.charge (z i - z k)
   edge i s := S.label (0 - u.δ (core I) i s)
   turn := P.turn
-  legal_label := by legal
   legal_f := by legal
   legal_g := by legal
   legal_A := by legal

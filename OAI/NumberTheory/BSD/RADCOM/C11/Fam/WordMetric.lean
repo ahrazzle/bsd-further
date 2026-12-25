@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Fine
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMake
@@ -17,7 +18,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.GoodSplit
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -59,7 +59,6 @@ open C11EC
 
 variable {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
 variable {X Y Z : C.Ob}
-variable [Chart.FreeTheory]
 
 omit [C.Tensor] [C.Rectangle] [C.Length] in
 theorem Reindex.fine {P : GaugeOp X I} {Q : GaugeOp Y J}
@@ -80,7 +79,7 @@ theorem Reindex.fine {P : GaugeOp X I} {Q : GaugeOp Y J}
   rw [show Q.arrow a = P.arrow b from i.symm]
   exact (p.gauged b).change_src p.good.law u
 
-variable [C.Biexact] [C.ProductLength] [C.Ranked]
+variable [C.Biexact]
 
 theorem Product.fine {P : GaugeOp X I} {Q : GaugeOp Y J} {R : GaugeOp Z K}
     {c : Chart X.columnShell ℝ} {d : Chart Y.columnShell ℝ} {g : Chart Z.columnShell ℝ}
@@ -109,7 +108,7 @@ theorem Product.fine {P : GaugeOp X I} {Q : GaugeOp Y J} {R : GaugeOp Z K}
 
 end GaugeOp
 
-theorem WordOps.Extends.valid [Chart.FreeTheory] [C.Biexact] [C.ProductLength] [C.Ranked]
+theorem WordOps.Extends.valid [C.Biexact]
     {P : GaugeOp W (Fin 2)} {Q : WordOps W}
     (h : Q.Extends P) (hw : w.Law) (hp : ∀ p, P.Fine (w.letter p))
     (hq : ∀ {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (p : I → U),

@@ -1,17 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Local
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Repair
-import OAI.Logic.Equiv.ApplyEq
+import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix
-
-open scoped Classical
 
 @[oom_inline] abbrev Slots (B b : ℕ) := Fin B × Fin b
 
@@ -130,7 +128,7 @@ lemma child_iff (ok : f.buck z) :
   · intro good
     refine Same.row (fun i => ⟨Equiv.ofBijective (d i) (good i).1, fun j => Prod.ext ?_ ?_⟩)
     · change (z (i, j)).1 = f.split.symm (i, d i j)
-      exact f.split.apply_eq_iff_eq_symm.mp (Prod.ext (ok _) rfl)
+      exact f.split.eq_symm_apply.mpr (Prod.ext (ok _) rfl)
     · exact ((good i).2 j).symm
   · rintro ⟨e, r⟩
     intro i

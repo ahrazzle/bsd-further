@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Defs
@@ -315,59 +316,19 @@ theorem flag_cut (hx : x.host = X) : X.flag x.cut = x :=
 
 open Topology Filter
 
-/-- Finite-level closed-cut recipe. -/
-structure Step (X : C.Ob) (g : ℝ → C.Cut) : Prop where
-  le : ∀ t, g t ≤ X.full
-  anti : Antitone g
-  left : ∀ t, ∀ᶠ s in 𝓝[≤] t, g s = g t
-  top : ∃ t, g t = X.full
-  bot : ∃ t, g t = ⊥
-  finite : (Set.range g).Finite
-
-variable {g : ℝ → C.Cut}
-
-theorem Step.cut_flag (h : Step X g) : (X.flag g).cut = g := by
-  let f : ℝ → NC X := fun t => ⟨g t, h.le t⟩
-  have hf : IsFil f := by
-    obtain ⟨a,ha⟩ := h.top
-    obtain ⟨b,hb⟩ := h.bot
-    apply isFil_bounded (X := F (NC X)) f h.anti _ a b
-    · exact fun t ht => top_unique (show X.full ≤ g t from ha ▸ h.anti ht)
-    · exact fun t ht => bot_unique (show g t ≤ ⊥ from (h.anti ht.le).trans hb.le)
-    · intro t
-      exact continuousWithinAt_const.congr_of_eventuallyEq
-        ((h.left t).mono fun s hs => NC.ext hs) rfl
-  apply NFlag.cut_flag
-  refine ⟨⟨X, assemble _ f⟩, rfl, ?_⟩
-  ext1 t
-  flag_at X
-  rw [cut_assemble hf]
-
-theorem Step.simple (h : Step X g) : (X.flag g).Simple := by
-  rw [simple_iff_finite, h.cut_flag]
-  exact h.finite
-
-theorem Simple.step (h : x.Simple) : Step x.host x.cut where
-  le := x.cut_le
-  anti := x.anti
-  finite := simple_iff_finite.mp h
-  top := by
-    obtain ⟨t,ht⟩ := OAI.NumberTheory.ShaFiniteness.Simple.top_mem h
-    exact ⟨t, congrArg NC.val ht⟩
-  bot := by
-    obtain ⟨t,ht⟩ := OAI.NumberTheory.ShaFiniteness.Simple.bot_mem h
-    exact ⟨t, congrArg NC.val ht⟩
-  left t := by
-    let f : ℝ → NC x.host := OAI.NumberTheory.HeckeWeil.AR.cut x.val
-    have ho : (Set.range f \ {f t})ᶜ ∈ 𝓝 (f t) :=
-      (OAI.NumberTheory.ShaFiniteness.Simple.finite h).sdiff.isClosed.isOpen_compl.mem_nhds (by simp)
-    have hl : Tendsto f (𝓝[≤] t) (𝓝 (f t)) := (isFil_cut x.val).left t
-    have he : ∀ᶠ s in 𝓝[≤] t, f s ∈ (Set.range f \ {f t})ᶜ := hl ho
-    filter_upwards [he] with s hs
-    have : f s = f t := by
-      by_contra hn
-      exact hs ⟨Set.mem_range_self _, hn⟩
-    exact congrArg NC.val this
+/-- The levels of a simple flag are locally constant from the left: they are
+left-continuous and take only finitely many values. -/
+theorem Simple.cut_left (h : x.Simple) (t : ℝ) : ∀ᶠ s in 𝓝[≤] t, x.cut s = x.cut t := by
+  let f : ℝ → NC x.host := OAI.NumberTheory.HeckeWeil.AR.cut x.val
+  have ho : (Set.range f \ {f t})ᶜ ∈ 𝓝 (f t) :=
+    (OAI.NumberTheory.ShaFiniteness.Simple.finite h).sdiff.isClosed.isOpen_compl.mem_nhds (by simp)
+  have hl : Tendsto f (𝓝[≤] t) (𝓝 (f t)) := (isFil_cut x.val).left t
+  have he : ∀ᶠ s in 𝓝[≤] t, f s ∈ (Set.range f \ {f t})ᶜ := hl ho
+  filter_upwards [he] with s hs
+  have : f s = f t := by
+    by_contra hn
+    exact hs ⟨Set.mem_range_self _, hn⟩
+  exact congrArg NC.val this
 
 section
 variable {ι : Type*} {s : Finset ι} {f : ι → C.NFlag}

@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open EC Crystal.Deck Harp Square
 
-set_option synthInstance.maxSize 4096
-
 variable {E : Env} {z : Archive}
 
 /-- Pilot cheap through all requested slots, a unit at test primes. -/
@@ -112,7 +110,6 @@ theorem clearance : Clearance U where
       (pm_integral f) (pm_integral f⁻¹)
 
 open HX
-variable [PlaceAPI]
 
 theorem freight {s : Slot} (hs : s.Mod z.main.u) :
     z.main.Freight s (z.main.pilot s U).hom (z.main.frostFee s) := by

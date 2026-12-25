@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Trop
 public import OAI.NumberTheory.RankCircuits.XTrop.Tactic
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 theorem log_close {g : Scale} {x y : ℝˢ} (xp : 0 < x) (yp : 0 < y)
     (i : g.Mod x⁻¹) (e : x =ₐ[g.v] y) :

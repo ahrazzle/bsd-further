@@ -49,9 +49,9 @@ lemma sum_le_full (z : Z.Good) (h : ∀ i, U i ≤ X.full) :
   exact Z.sum_mono h
 
 omit [Fintype ι] in
-private theorem below (Z : Sector W ι) (h : ∀ i, U i ≤ X.full) :
-    ∀ i, U i * Z.part i ≤ X.full * Z.part i :=
-  fun i => mul_le_mul' (h i) le_rfl
+private theorem below (Z : Sector W ι) (h : ∀ i, U i ≤ X.full)
+    : ∀ i, U i * Z.part i ≤ X.full * Z.part i := fun i =>
+  mul_le_mul' (h i) le_rfl
 
 lemma sum_inf (z : Z.Good) (h : ∀ i, U i ≤ X.full) (k : ∀ i, V i ≤ X.full) :
     Z.sum (fun i => U i ⊓ V i) = Z.sum U ⊓ Z.sum V := by

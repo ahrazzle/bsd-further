@@ -10,13 +10,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Window
 
 open Filter MeasureTheory Real
-open scoped Topology
-
 
 abbrev RailPoint := ℝ × ℝ × ℝ
 
-def rot (θ : ℝ) (v : ℝ × ℝ) : ℝ × ℝ :=
-  (cos θ * v.1 + sin θ * v.2, -sin θ * v.1 + cos θ * v.2)
+def rot (θ : ℝ) (v : ℝ × ℝ) : ℝ × ℝ := (cos θ * v.1 + sin θ * v.2, - sin θ * v.1 + cos θ * v.2)
 
 @[fun_prop] lemma continuous_rot : Continuous (Function.uncurry rot) := by
   unfold Function.uncurry rot; fun_prop
@@ -27,8 +24,7 @@ lemma rot_rot (θ φ : ℝ) (v : ℝ × ℝ) : rot θ (rot φ v) = rot (θ + φ)
 
 lemma rot_zero (v : ℝ × ℝ) : rot 0 v = v := by simp [rot]
 
-def railShift (d θ : ℝ) (z : RailPoint) : RailPoint :=
-  (z.1 + d, rot θ z.2)
+def railShift (d θ : ℝ) (z : RailPoint) : RailPoint := (z.1 + d, rot θ z.2)
 
 @[fun_prop] lemma continuous_railShift (d θ : ℝ) : Continuous (railShift d θ) := by
   unfold railShift; fun_prop
@@ -38,7 +34,7 @@ def railShift (d θ : ℝ) (z : RailPoint) : RailPoint :=
 
 structure Rail (d θ : ℝ) where
   μ : Measure RailPoint
-  marginal : MeasurePreserving (fun z => (z.1,z.2.1)) μ (volume.prod gauss)
+  marginal : MeasurePreserving (fun z => (z.1, z.2.1)) μ (volume.prod gauss)
   invariant : MeasurePreserving (railShift d θ) μ μ
 
 namespace Rail
@@ -48,8 +44,6 @@ variable {d θ : ℝ} (R : Rail d θ)
 lemma fst : MeasurePreserving Prod.fst R.μ volume := by
   have h := measurePreserving_fst.comp R.marginal
   exact h
-
-instance : SigmaFinite R.μ := R.fst.sigmaFinite
 
 lemma step (n : ℕ) : MeasurePreserving (railShift (n*d) (n*θ)) R.μ R.μ := by
   induction n with

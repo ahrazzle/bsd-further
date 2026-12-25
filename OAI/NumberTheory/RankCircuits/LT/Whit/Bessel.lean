@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Voice
 
@@ -41,8 +42,7 @@ lemma mode_mean (a : K) : holoMean K (mode a) = if a = 0 then 1 else 0 := by
   funext y
   simp [mode, mul_add, AddChar.map_add_eq_mul]
 
-def coeff (a : K) (f : Ade K → ℂ) : ℂ :=
-  holoMean K fun x => star (mode a x) * f x
+def coeff (a : K) (f : Ade K → ℂ) : ℂ := holoMean K fun x => star (mode a x) * f x
 
 lemma star_mode (a : K) (x) : star (mode a x) = Ade.ψ (-(Ade.diag a*x)) := by
   rw [AddChar.map_neg_eq_inv, Complex.inv_eq_conj (Ade.norm_ψ _)]
@@ -57,8 +57,7 @@ lemma coeff_mode (a b : K) :
   rw [eq_comm (a := a)]
 
 variable {I : Type*}
-def wave (r : I → K) (c : I → ℂ) (s : Finset I) (x) :=
-  ∑ i ∈ s, c i * mode (r i) x
+def wave (r : I → K) (c : I → ℂ) (s : Finset I) (x) := ∑ i ∈ s, c i * mode (r i) x
 
 @[fun_prop] lemma continuous_wave (r : I → K) (c) (s) : Continuous (wave r c s) := by
   unfold wave; fun_prop

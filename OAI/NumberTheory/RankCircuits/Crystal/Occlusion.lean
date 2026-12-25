@@ -79,14 +79,14 @@ lemma Flashes.ray_size (h : Flashes b u) (r) :
 @[trop_unfold] def Tinsel (x : ℂˢ) : Prop := hnorm x =ₐ[chink] 1
 
 lemma Tinsel.of_sq {x} (h : Tinsel (x*x)) : Tinsel x := by
-  trop +ring [(hnorm x - 1)*(hnorm x + 1)]
+  trop [(hnorm x - 1)*(hnorm x + 1)]
 
 lemma Tinsel.inv {x} (h : Tinsel x) : Tinsel x⁻¹ := by
   have : (hnorm x)⁻¹ * hnorm x = 1 := inv_mul_cancel₀ (by trop)
-  trop +ring [(hnorm x)⁻¹ * (hnorm x - 1)]
+  trop [(hnorm x)⁻¹ * (hnorm x - 1)]
 
 lemma Tinsel.mul {x y} (h : Tinsel x) (k : Tinsel y) : Tinsel (x*y) := by
-  trop +ring [hnorm x * (hnorm y - 1)]
+  trop [hnorm x * (hnorm y - 1)]
 
 lemma Flashes.ratio (h : Flashes b u) (r) : Tinsel (strandRatio b u r) := by
   by_cases e : r = std true

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -31,7 +31,6 @@ lemma Floor.pair (h : Floor t V ε) : Floor t (V ×ₕ V) ε :=
    inv := h.inv
    large := h.large
    dim_pos := by rw [Obj.dim_prod]; trop [h.dim_pos]
-   dim := by rw [Obj.dim_prod]; trop [h.dim]
    inv_dim := by rw [Obj.dim_prod]; trop [h.inv_dim] }
 
 lemma Wide.vol (h : Wide V) : V.volumeUnit = V.dim := V.volumeUnit_eq h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Offer
@@ -8,10 +9,8 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits
-open Config DeskTheory DeskTheory.Proof
+open XCfg DeskTheory DeskTheory.Proof
 open Flow (Test)
-open Filter
-open scoped Topology
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B D : Type}
@@ -20,17 +19,17 @@ open Wind
 variable {ι : Type} [Fintype ι]
 
 variable {a : Chart S ι} {p q : Face ι} {f : α → A} {g : α → B}
-variable {x : Station C α} {b : Booth C α} {u : Config S K α}
+variable {x : XStation C α} {b : Booth C α} {u : XCfg S K α}
 variable {k l : Sector ι}
 
 /-- Ordinary station typing. -/
-def Hue (a : Chart S ι) (x : Station C α) (k : Sector ι) (f : α → A) : Prop :=
+def Hue (a : Chart S ι) (x : XStation C α) (k : Sector ι) (f : α → A) : Prop :=
   ∀ p : Face ι, (∀ s ∈ k, p (dir s) ≤ 0) → solo x a f p = 0
 
-def cold (x : Station C α) : Booth C α :=
-  ⟨x,none,simpleLab C _,0⟩
+def cold (x : XStation C α) : Booth C α :=
+  ⟨x,none,simpleLabX C _,0⟩
 
-lemma cold_q (x : Station C α) (h : u.Good) :
+lemma cold_q (x : XStation C α) (h : u.Good) :
     (cold x).q u = x.reel.price .cold u := by
   have e := (cold x).plain h (map_zero _)
   rw [show (cold x).t = 0 from rfl, map_zero, add_zero] at e

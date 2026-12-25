@@ -35,14 +35,12 @@ lemma dist_sq_cut (x y z : X) :
 
 instance : SortMetric X where
   dist_sq_chain {x y z} hx hy := by
-    simpa only [inf_of_le_left hx, sup_of_le_right hx, inf_of_le_right hy, sup_of_le_left hy]
-      using dist_sq_cut x z y
+    simpa only [inf_of_le_left hx, sup_of_le_right hx, inf_of_le_right hy, sup_of_le_left hy] using
+      dist_sq_cut x z y
   dist_inf_right_le x y z :=
-    le_of_sq_le_sq
-      ((le_add_of_nonneg_right (sq_nonneg _)).trans (dist_sq_cut x y z)) dist_nonneg
+    le_of_sq_le_sq ((le_add_of_nonneg_right (sq_nonneg _)).trans (dist_sq_cut x y z)) dist_nonneg
   dist_sup_right_le x y z :=
-    le_of_sq_le_sq
-      ((le_add_of_nonneg_left (sq_nonneg _)).trans (dist_sq_cut x y z)) dist_nonneg
+    le_of_sq_le_sq ((le_add_of_nonneg_left (sq_nonneg _)).trans (dist_sq_cut x y z)) dist_nonneg
 
 instance : TopologicalLattice X := SortMetric.topo
 instance : OrderClosedTopology X := SortMetric.closed
@@ -129,13 +127,13 @@ instance : IsModularLattice X where
     let a := x ⊔ u
     let b := (x ⊔ y) ⊓ z
     have hu : u ≤ a := le_sup_right
-    have ha : a ≤ b :=
-      sup_le (le_inf le_sup_left hx) (inf_le_inf le_sup_right le_rfl)
+    have ha : a ≤ b := sup_le (le_inf le_sup_left hx) (inf_le_inf le_sup_right le_rfl)
     have ay : a ⊔ y = x ⊔ y := by simp [a, u, sup_assoc]
-    have h : dist u b ≤ dist u a := calc
-      _ ≤ dist y (x ⊔ y) := dist_inf_right_le ..
-      _ = dist (u ⊔ y) (a ⊔ y) := by rw [ay, sup_eq_right.mpr (show u ≤ y from inf_le_left)]
-      _ ≤ _ := dist_sup_right_le ..
+    have h : dist u b ≤ dist u a :=
+      calc
+        _ ≤ dist y (x ⊔ y) := dist_inf_right_le ..
+        _ = dist (u ⊔ y) (a ⊔ y) := by rw [ay, sup_eq_right.mpr (show u ≤ y from inf_le_left)]
+        _ ≤ _ := dist_sup_right_le ..
     have e : a = b := by
       refine dist_le_zero.mp (le_of_sq_le_sq ?_ le_rfl)
       linarith [dist_sq_chain hu ha, pow_le_pow_left₀ dist_nonneg h 2]
@@ -315,8 +313,7 @@ def dilIso (hs : 0 < s) : X ≃o X where
   right_inv := dil_inv_dil hs
   map_rel_iff' := by
     intro x y
-    exact ⟨fun h => by simpa [inv_dil_dil hs] using dil_mono s⁻¹ h,
-      fun h => dil_mono s h⟩
+    exact ⟨fun h => by simpa [inv_dil_dil hs] using dil_mono s⁻¹ h, fun h => dil_mono s h⟩
 
 lemma dil_le_dil_iff (hs : 0 < s) : dil s x ≤ dil s y ↔ x ≤ y :=
   (dilIso hs).le_iff_le

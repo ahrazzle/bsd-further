@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Sweep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.MixWrap
@@ -32,19 +33,19 @@ open OAI.NumberTheory.BSD.RADCOM.C02
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 def rawTax (c : Cold D) (L : Layout τ) : ℝ := (Quest.ident D L).raw c
 
 def Session.diary {c : Cold D} {k : Contact D} (z : Session c k) : Book D where
   tax := z.tax
-  v r := z.quote ⟨r,z.a,z.pos⟩ - z.tax r.L
+  v r := z.quote ⟨r, z.a, z.pos⟩ - z.tax r.L
 
 def Session.cap (c : Cold D) (k : Contact D) (L : Layout τ) : ℝ :=
   ∑ i, (|rawTax c (.one (L.tag i))| + 2 * (k.box (L.tag i)).radius)
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
 variable {c : Cold D}
 
 lemma Spec.Common.raw (h : s.Common c) (r : QRC D) {J} (hJ : 0 < J) :
@@ -56,7 +57,7 @@ lemma Spec.Common.raw (h : s.Common c) (r : QRC D) {J} (hJ : 0 < J) :
   rw [← Money.cast_inj (U := s.u), map_add, ←tax]
   exact (Quest.total_raw ⟨r,J,hJ⟩ h).symm
 
-lemma Spec.Common.tendsto_raw [Shear.Estimate] (h : s.Common c) (r : QRC D) :
+lemma Spec.Common.tendsto_raw (h : s.Common c) (r : QRC D) :
     Tendsto (r.raw c) atTop (𝓝 (r.rawVol c)) := by
   have p := (((r.reed S).tendsto (s.raw D)).add_const (rawTax c r.L)).congr'
     ((eventually_gt_atTop 0).mono (fun _ hx => (h.raw r hx).symm))
@@ -107,9 +108,9 @@ lemma tax_bound (h : z.Holds F) (L : Layout τ) :
 
 end Session.Holds
 
-variable {P : Type} [Fintype P] {ν : P → ℝ} {R : Rhythm ν}
-  {V : Venue R I D} {k : Contact D}
-  {A E : Type 1} {T : Tour V A E}
+variable
+  {P : Type} [Fintype P]
+  {ν : P → ℝ} {R : Rhythm ν} {V : Venue R I D} {k : Contact D} {A E : Type 1} {T : Tour V A E}
 
 structure Rise (T : Tour V A E) (k : Contact D) where
   sweep : ℕ → Sweep T k
@@ -127,7 +128,7 @@ def book : Book D where
 
 variable [Nonempty P]
 
-lemma make [SliceAPI] [FanBound] (hc : V.Common) (h : T.Ready) (k : Contact D) :
+lemma make [SliceAPI] (hc : V.Common) (h : T.Ready) (k : Contact D) :
     Nonempty (Rise T k) := by
   choose f e using fun n : ℕ => Sweep.make hc h k (show 0 < (n:ℝ)+1 by positivity)
   refine ⟨⟨f,?_⟩⟩
@@ -139,7 +140,6 @@ noncomputable def here (R : Rhythm ν) : R.Beat :=
   let v := Classical.arbitrary P
   ⟨0, v, (R.mean 0 v).nonempty.some⟩
 
-omit [WidthAPI] [GetsAPI] in
 lemma holds (n) :
     (g.sweep n).z.Holds (((g.sweep n).band (here R).i).hand (here R).v (here R).j) :=
   ((g.sweep n).band _).holds _ (here R).j
@@ -158,7 +158,7 @@ lemma tendsto_v (r : QRC D) :
     (Eventually.of_forall fun n => abs_le.mp ((g.holds n).v_bound r))
   simpa only [book,p.limUnder_eq]
 
-lemma sharp [Shear.Estimate] : g.book.Sharp V.cold k := by
+lemma sharp : g.book.Sharp V.cold k := by
   have raw := Spec.Common.tendsto_raw (g.holds 0).common
   have lim (r : QRC D) :
       Tendsto (fun n => (g.stage n).vol r) far (𝓝 (g.book.vol r)) :=
@@ -175,15 +175,14 @@ namespace Rise
 
 variable (g : Rise T k)
 
-abbrev hands (i : ℕ) (v : P) (p : ℕ × R.Sample i v) :=
-  ((g.sweep p.1).band i).hand v p.2
+abbrev hands (i : ℕ) (v : P) (p : ℕ × R.Sample i v) := ((g.sweep p.1).band i).hand v p.2
 
 structure Post (i : ℕ) (v : P) (j : R.outer.Sample i v) where
   hand : Hand (V.outer i v j) D
   mixes : Hand.Mixes (g.hands i v) hand
   wrap : Wrap hand
 
-lemma post [DigitMove] [FanBound] [SliceAPI] (i v j) : Nonempty (g.Post i v j) := by
+lemma post [SliceAPI] (i v j) : Nonempty (g.Post i v j) := by
   have b : Hand.TaxBounded (g.hands i v) := by
     intro L
     use Session.cap V.cold k L
@@ -196,7 +195,7 @@ lemma post [DigitMove] [FanBound] [SliceAPI] (i v j) : Nonempty (g.Post i v j) :
 
 variable {g} {i : ℕ} {v : P} {j : R.outer.Sample i v}
 
-omit [ScoreAPI] [WidthAPI] [GetsAPI] [Fintype P] in
+omit [Fintype P] in
 lemma fst_tendsto (j : R.outer.Sample i v) : Tendsto (Prod.fst : ℕ × R.Sample i v → ℕ) j.1 far := by
   exact (congrArg (fun u : Ultrafilter ℕ => (u : Filter ℕ)) j.2).le
 
@@ -209,8 +208,6 @@ lemma tax (L : Layout τ) : p.hand.tax L = Money.cast (V.outer i v j).u (g.book.
   exact (Hand.Mixes.tax p.mixes L).eq (flow_cast ((g.tendsto_tax L).comp (fst_tendsto j)))
     (Eventually.of_forall fun a => WithBot.coe_eq_coe.mpr
       (((g.sweep a.1).band i).holds v a.2 |>.tax L))
-
-variable [Shear.Estimate]
 
 lemma adj (r : QRC D) {J : ℝ} (hJ : 0 < J) :
     g.book.v r ≤ (r.reed _).adj p.hand J ∧

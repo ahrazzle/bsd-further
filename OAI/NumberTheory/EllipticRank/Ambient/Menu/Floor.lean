@@ -8,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Gate.Script
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
-open OAI.NumberTheory.RankCircuits Square
 
 namespace Scenery
 variable (z : Scenery)
@@ -28,20 +27,22 @@ abbrev Line := z.Lane → ℤ
 abbrev Path := z.Pad ⊕ z.Pad
 
 def walk : z.Path → z.Rows → z.Lane
-  | .inl j => fun i => .inl (j,i)
-  | .inr j => fun i => .inr (j,i)
+  | .inl j => fun i => .inl (j, i)
+  | .inr j => fun i => .inr (j, i)
 
 def spread {α : Type*} (f : z.Path → z.Rows → α) : z.Lane → α
-  | .inl (j,i) => f (.inl j) i
-  | .inr (j,i) => f (.inr j) i
+  | .inl (j, i) => f (.inl j) i
+  | .inr (j, i) => f (.inr j) i
 
-@[simp] theorem spread_walk {α : Type*} (f : z.Path → z.Rows → α) (i j) :
-    z.spread f (z.walk i j) = f i j := by cases i <;> rfl
+@[simp]
+theorem spread_walk {α : Type*} (f : z.Path → z.Rows → α) (i j)
+    : z.spread f (z.walk i j) = f i j := by
+  cases i <;> rfl
 
 theorem lane (a : z.Lane) : ∃ i j, a = z.walk i j := by
   cases a
-  · exact ⟨.inl _,_,rfl⟩
-  · exact ⟨.inr _,_,rfl⟩
+  · exact ⟨.inl _, _, rfl⟩
+  · exact ⟨.inr _, _, rfl⟩
 
 def format {α : Type*} [Zero α] (x : z.Pad → α) (y : α) : z.Path → α
   | .inl j => x j
@@ -55,15 +56,15 @@ def unpack (p : z.Path) : z.Line →+ z.Rod where
   map_zero' := map_zero z.decode
   map_add' _ _ := map_add z.decode _ _
 
-def place (m : z.Letter) : z.Line :=
-  z.spread (fun p => z.encode (z.format m.1 m.2 p))
+def place (m : z.Letter) : z.Line := z.spread (fun p => z.encode (z.format m.1 m.2 p))
 
-@[simp] theorem place_walk (m : z.Letter) (p i) :
-    z.place m (z.walk p i) = z.encode (z.format m.1 m.2 p) i :=
+@[simp]
+theorem place_walk (m : z.Letter) (p i)
+    : z.place m (z.walk p i) = z.encode (z.format m.1 m.2 p) i :=
   z.spread_walk ..
 
-@[simp] theorem unpack_place (m : z.Letter) (p) :
-    z.unpack p (z.place m) = z.format m.1 m.2 p := by
+@[simp]
+theorem unpack_place (m : z.Letter) (p) : z.unpack p (z.place m) = z.format m.1 m.2 p := by
   change z.decode _ = _
   simp_rw [place_walk]
   exact z.encode.symm_apply_apply _
@@ -73,11 +74,10 @@ def read : z.Line →+ z.Letter where
   map_zero' := Prod.ext (funext fun _ => map_zero _) (map_zero _)
   map_add' _ _ := Prod.ext (funext fun _ => map_add _ _ _) (map_add _ _ _)
 
-@[simp] theorem read_place (m : z.Letter) : z.read (z.place m) = m := by
-  simp [read,format]
+@[simp]
+theorem read_place (m : z.Letter) : z.read (z.place m) = m := by simp [read, format]
 
-theorem place_injective : Function.Injective z.place :=
-  Function.LeftInverse.injective z.read_place
+theorem place_injective : Function.Injective z.place := Function.LeftInverse.injective z.read_place
 
 end Scenery
 end OAI.NumberTheory.EllipticRank.Casting

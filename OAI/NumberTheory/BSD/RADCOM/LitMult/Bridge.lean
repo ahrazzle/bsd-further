@@ -21,8 +21,7 @@ section
 variable [T.CoreBridge]
 
 /-- Represent a tower multiplier literally. -/
-def baseMult (d : HMat ℕ) : T.A →ₗ[KB] LitMult T.E :=
-  LinearMap.pi fun D => T.levelSection D d
+def baseMult (d : HMat ℕ) : T.A →ₗ[KB] LitMult T.E := LinearMap.pi fun D => T.levelSection D d
 
 lemma baseMult_one : T.baseMult 0 1 =ᶠ[divFilter] 1 :=
   divFilter.eventually_pos.mono fun _ h => T.levelSection_one h
@@ -42,11 +41,10 @@ lemma baseMult_pull [T.Levels] [T.Bridge]
     with D hD hd hs
   exact T.levelSection_pull hD hd hP rfl hs
 
-
 /-- Stationary multipliers have zero cost. -/
 class BaseMultAPI : Prop where
-  good_baseMult (T : Tower) [T.Levels] [T.Bridge] {d s} :
-    HMat.Allowed d → s ∈ T.H d → Good d (T.baseMult d s) 0
+  good_baseMult (T : Tower) [T.Levels] [T.Bridge] {d s}
+    : HMat.Allowed d → s ∈ T.H d → Good d (T.baseMult d s) 0
 
 export BaseMultAPI (good_baseMult)
 

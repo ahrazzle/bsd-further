@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Particle.Joint
 
@@ -15,7 +16,7 @@ structure Budget (e M : ℝ) (n R : ℕ) : Prop where
   one : 1 ≤ M
   two : 2 ≤ R
   many : n ≤ R
-  detail : 16*n*M ≤ e*R
+  detail : 16 * n * M ≤ e * R
 
 structure Game where
   I : Type
@@ -63,15 +64,12 @@ def incur (w : g.Cost) (a : g.Row) := ∑ i, g.hit i a * w i (a i)
 /-- Rival cost. -/
 def rival (w : g.Cost) (a : g.Row) := ∑ i, (g.challenge a i).eval (w i)
 
-def Claim (w : g.Cost) (a : g.Row) :=
-  (1+g.e) * g.rival w a ≤ g.incur w a
+def Claim (w : g.Cost) (a : g.Row) := (1 + g.e) * g.rival w a ≤ g.incur w a
 
 /-- Conditional probability. -/
-def Q (y : g.Lots) (i : g.I) (c : g.C) :=
-  (joint y).eval fun a => g.hit i (Function.update a i c)
+def Q (y : g.Lots) (i : g.I) (c : g.C) := (joint y).eval fun a => g.hit i (Function.update a i c)
 
-theorem Q_nonneg y i c : 0 ≤ g.Q y i c :=
-  (joint y).nonneg (fun _ => g.hit_nonneg _ _)
+theorem Q_nonneg y i c : 0 ≤ g.Q y i c := (joint y).nonneg (fun _ => g.hit_nonneg _ _)
 
 theorem Q_le y i c : g.Q y i c ≤ 1 := eval_le _ fun _ => g.hit_le _ _
 
@@ -84,8 +82,8 @@ theorem eq_Q (x y : g.Lots) (i) (h : ∀ j, j ≠ i → x j = y j) : g.Q x i = g
   rw [resample x y i h]
   simp
 
-theorem incur_joint (y : g.Lots) (w : g.Cost) :
-    (joint y).eval (g.incur w) = ∑ i, (y i).eval (fun c => g.Q y i c * w i c) := by
+theorem incur_joint (y : g.Lots) (w : g.Cost)
+    : (joint y).eval (g.incur w) = ∑ i, (y i).eval (fun c => g.Q y i c * w i c) := by
   unfold incur
   rw [FMeasure.eval_sum]
   refine sum_congr rfl fun i _ => ?_

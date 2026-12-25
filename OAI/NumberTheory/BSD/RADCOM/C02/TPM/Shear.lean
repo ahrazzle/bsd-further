@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Bench
@@ -18,8 +19,7 @@ section
 variable [Fintype D] {M : Type} [Finite M]
 
 /-- Differences tensor. -/
-def delta (f : M → D → D → K) (z : (M × D) × (M × D)) :=
-  f z.1.1 z.1.2 z.2.2 - f z.2.1 z.1.2 z.2.2
+def delta (f : M → D → D → K) (z : (M × D) × (M × D)) := f z.1.1 z.1.2 z.2.2 - f z.2.1 z.1.2 z.2.2
 
 lemma delta_res (f : M → D → D → K) (a b : S)
     {d : ℕ} (hd : Nat.card D = 2 ^ d) :
@@ -51,8 +51,8 @@ end
 abbrev Symbol (C : Type) := Slot → C
 abbrev Mask (C : Type) := Ray → Symbol C → Bool
 
-def flip (r : Ray) (u : Symbol C) (M : Mask C) : Mask C :=
-  fun s t => if r = s ∧ t = u then !(M s t) else M s t
+def flip (r : Ray) (u : Symbol C) (M : Mask C) : Mask C := fun s t =>
+  if r = s ∧ t = u then !(M s t) else M s t
 
 lemma flip_flip (r : Ray) (u : Symbol C) (M : Mask C) :
     flip r u (flip r u M) = M := by
@@ -92,16 +92,14 @@ abbrev Load (C D : Type) := Edge → Head C D × Head C D
 abbrev rack (S C D : Type) [Zero S] : Layout (Pages S) (Load C D) :=
   .pi fun e => .wire (tip e.1.1) (tip e.1.2) _
 
-def pack (v : C → D → K) : Load C D → K :=
-  tpi fun e => delta (shear v e)
+def pack (v : C → D → K) : Load C D → K := tpi fun e => delta (shear v e)
 
 lemma pack_res [Fintype D] {d : ℕ} (hd : Nat.card D = 2 ^ d) (v : C → D → K) :
     Obj.Res (target K S ^ (d+1)) (entry (rack S C D) (pack v)) := by
   rw [target,← Finset.prod_pow,rack,pack,entry_pi]
   exact Obj.Res.prod fun e _ => delta_res _ _ _ hd
 
-def fill (M : Mask C) (z : Slot → D) : Load C D :=
-  fun e => ((M,z (e,false)),(M,z (e,true)))
+def fill (M : Mask C) (z : Slot → D) : Load C D := fun e => ((M, z (e, false)), (M, z (e, true)))
 
 variable {B : Type} [Fintype B]
 
@@ -140,7 +138,7 @@ variable [MetricSpace S] [SMul ℝ S] (P : Parent S K)
 @[expose] public section
 
 /-- Where rack contents end up in parent. -/
-def leaf (j : P.J) := P.fold j (WithLp.toLp _ (0,1))
+def leaf (j : P.J) := P.fold j (WithLp.toLp _ (0, 1))
 
 abbrev tray (p : A → Ray → Equiv.Perm B) : Bench P where
   D := P.J
@@ -159,20 +157,25 @@ lemma fill_local {X : Type} {L : Layout P.Y X} {j : P.J} {z : X → Slot → D}
   subst i
   constructor <;> rintro rfl <;> simp only [hz x y h]
 
-/-- A twist supplies the specified vectors per slot, controlled by
+/--
+A twist supplies the specified vectors per slot, controlled by
 output symbols. The two combinatorial conditions are the mask flip
-and output symbol match, for letter-dependent permutations. -/
-public theorem route {d : ℕ} (hd : Nat.card D = 2 ^ d)
+and output symbol match, for letter-dependent permutations.
+-/
+public theorem route
+    {d : ℕ} (hd : Nat.card D = 2 ^ d)
     (v : P.J → C → D → K)
     (m : B → Mask C) (u : B → Symbol C) (p : A → Ray → Equiv.Perm B)
-    {X : Type} [Finite X] (L : Layout P.Y X) (g : X → K)
-    (a : X → A) (w : X → B → Symbol C) (z : X → P.J → B → Slot → D)
+    {X : Type} [Finite X]
+    (L : Layout P.Y X)
+    (g : X → K)
+    (a : X → A)
+    (w : X → B → Symbol C) (z : X → P.J → B → Slot → D)
     (ha : L.At 0 a) (hz : ∀ j b, L.At (leaf P j) (fun x => z x j b)) (hg : L.Pure g)
     (hm : ∀ α r b, m (p α r b) = flip r (u b) (m b))
     (hw : ∀ x, g x ≠ 0 → ∀ r b, w x (p (a x) r b) = u b)
-    {T : X → K}
-    (hT : ∀ x, T x = g x * ∏ j, ∏ b, ∏ s, v j (w x b s) (z x j b s)) :
-    P.H.ice.real L T ≤ (tray P p).ω (fun _ => target K S ^ (d+1)) := by
+    {T : X → K} (hT : ∀ x, T x = g x * ∏ j, ∏ b, ∏ s, v j (w x b s) (z x j b s))
+    : P.H.ice.real L T ≤ (tray P p).ω (fun _ => target K S ^ (d + 1)) := by
   let t := tray P p
   refine le_trans ?_ (t.mono (fun j => pack_res hd (v j)))
   rw [Bench.ω_entry]
@@ -182,11 +185,12 @@ public theorem route {d : ℕ} (hd : Nat.card D = 2 ^ d)
   let f x := (a x, fun j b => fill (m b) (z x j b))
   have hf : L.Local (t.lay R) f := by
     intro i x y h
-    refine ⟨?_,fun j b => fill_local P _ (hz j b) _ h⟩
-    rintro rfl; exact ha _ _ h
+    refine ⟨?_, fun j b => fill_local P _ (hz j b) _ h⟩
+    rintro rfl
+    exact ha _ _ h
   let c := ∏ b, ∏ e, sign K (m b) (u b) e
   let k := ∏ _ : P.J, c
-  have hk : k ≠ 0 := by simp [k,c,Finset.prod_ne_zero_iff,sign_ne]
+  have hk : k ≠ 0 := by simp [k, c, Finset.prod_ne_zero_iff, sign_ne]
   suffices T = fun x => W (f x) * (g x * k⁻¹) by
     rw [this]
     exact Layout.res_pull_mul W hf (hg.mul (L.pure_const _))
@@ -197,8 +201,7 @@ public theorem route {d : ℕ} (hd : Nat.card D = 2 ^ d)
   have e : W (f x) = k * ∏ j, ∏ b, ∏ s, v j (w x b s) (z x j b s) := by
     unfold k
     rw [← Finset.prod_mul_distrib]
-    exact Finset.prod_congr rfl fun j _ =>
-      play_pack S m u (w x) _ (hm (a x)) (hw x hx) _ (v j)
+    exact Finset.prod_congr rfl fun j _ => play_pack S m u (w x) _ (hm (a x)) (hw x hx) _ (v j)
   rw [e]
   field_simp
 

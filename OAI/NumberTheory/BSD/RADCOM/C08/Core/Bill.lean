@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -29,8 +30,8 @@ variable {T : Kernel W G} {F P Q : Profile G} {z : Z G}
 variable {M Y : W.G.Cut} {ε : ℝ}
 
 /-- Mask sequence. -/
-@[expose] public def curtain (T : Kernel W G) (P : Profile G) (n : ℝ) : W.G.Cut :=
-  T.ker (P.rt (Z.tau (-n)))
+@[expose]
+public def curtain (T : Kernel W G) (P : Profile G) (n : ℝ) : W.G.Cut := T.ker (P.rt (Z.tau (-n)))
 
 namespace Normal
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Tracks
@@ -14,12 +15,11 @@ open scoped Topology
 open Patch
 
 variable {p : Primes} {b : Bay p} {goal N}
-variable (H : Type) [AddCommGroup H] [Module ℤ_[p] H]
-  [DistribMulAction GA H] [SMulCommClass GA ℤ_[p] H]
+variable
+  (H : Type) [AddCommGroup H] [Module ℤ_[p] H] [DistribMulAction GA H] [SMulCommClass GA ℤ_[p] H]
 
 /-- Base levels, blank at p. -/
-abbrev Harbor (L : Level) (U : Finset Primes) :=
-  fixedSpace ℤ_[p] H (blank p (rim U L))
+abbrev Harbor (L : Level) (U : Finset Primes) := fixedSpace ℤ_[p] H (blank p (rim U L))
 
 variable {H}
 
@@ -32,19 +32,16 @@ lemma visible_mono {tr : GQ → End ℤ_[p] H} {M P : Submodule ℤ_[p] H}
   exact ⟨s,fun _ m => le (sub _ m),test⟩
 
 /-- Interface used by navigation. -/
-structure Sounding (b : Bay p) (tr : GQ → End ℤ_[p] H)
-    (heard : Level → b.packets → Prop) : Prop where
+structure Sounding (b : Bay p) (tr : GQ → End ℤ_[p] H) (heard : Level → b.packets → Prop)
+    : Prop where
   centered (x : H) : Centered x
-  spring {S R L} : Shore p S R L →
-    Spring b.anchor S R (reel p H) tr (Harbor H L)
-  visible {L} : Calm p L → ∀ {W}, heard L W →
-    Visible tr (fixedSpace ℤ_[p] H L) W
-
-  spectral {L} : Calm p L → ∀ x : H, Fixed L x →
-    ∃ s : Finset b.packets, (∀ W ∈ s, heard L W) ∧ Supported tr s x
+  spring {S R L} : Shore p S R L → Spring b.anchor S R (reel p H) tr (Harbor H L)
+  visible {L} : Calm p L → ∀ {W}, heard L W → Visible tr (fixedSpace ℤ_[p] H L) W
+  spectral {L}
+    : Calm p L
+      → ∀ x : H, Fixed L x → ∃ s : Finset b.packets, (∀ W ∈ s, heard L W) ∧ Supported tr s x
   good {L} : Calm p L → ∀ {W}, heard L W → ∀ q ≠ p, L q = ⊤ → W.Ur q
-  typhoon {T L f k} {V : b.packets} :
-    Typhoon T L f k V → heard L V → ∃ W, heard L W ∧ After T f k W
+  typhoon {T L f k} {V : b.packets} : Typhoon T L f k V → heard L V → ∃ W, heard L W ∧ After T f k W
 
 variable {tr : GQ → End ℤ_[p] H} {heard : Level → b.packets → Prop}
 
@@ -63,7 +60,7 @@ lemma Sounding.extract [AdSmooth H] (s : Sounding b tr heard)
 
 namespace Voyage
 
-variable [Inertia] [AdSmooth H] (v : Voyage b goal N)
+variable [AdSmooth H] (v : Voyage b goal N)
 
 lemma embark (s : Sounding b tr heard)
     (vis : Visible tr (Harbor H v.L v.sourceU) v.Z) :
@@ -86,23 +83,25 @@ lemma embark (s : Sounding b tr heard)
       exact Fixed.mono hx (blank_le_plug _ _ _)
   · exact ⟨v.Z,v.source_end,vis,v.five hp⟩
 
-theorem navigate [Standard] (s : Sounding b tr heard)
-    (vis : Visible tr (Harbor H v.L v.sourceU) v.Z) :
-    Sun (reel p H) tr (Harbor H v.L v.targetU) v.Y := by
-  obtain ⟨W,e,d,t⟩ := v.embark s vis
+theorem navigate
+    [Standard] (s : Sounding b tr heard) (vis : Visible tr (Harbor H v.L v.sourceU) v.Z)
+    : Sun (reel p H) tr (Harbor H v.L v.targetU) v.Y := by
+  obtain ⟨W, e, d, t⟩ := v.embark s vis
   exact Standard.lift v.zone (s.spring v.shore) e d v.target_end v.target.solid v.good
-    (fun q hs hr qp => t q (v.mem_locked.mpr ⟨hs,hr,qp⟩))
+    (fun q hs hr qp => t q (v.mem_locked.mpr ⟨hs, hr, qp⟩))
 
 /-- Reformat output at an away principal level. -/
-theorem sunshine [Standard] (s : Sounding b tr heard)
-    (vis : Visible tr (Harbor H v.L v.sourceU) v.Z) :
-    ∃ M : ℕ, M ≠ 0 ∧ ∃ C : ℕ, ∀ m : ℕ, ∃ x : H,
-      Fixed (blank p (Level.full M)) x ∧ addOrderOf x = p.val ^ m ∧
-      Iw.Cool (Iw.kPieces (reel p H)) (C*m) x ∧ Eigen tr goal.tr x := by
-  obtain ⟨C,sun⟩ := v.navigate s vis
+theorem sunshine
+    [Standard] (s : Sounding b tr heard) (vis : Visible tr (Harbor H v.L v.sourceU) v.Z)
+    : ∃ M : ℕ,
+      M ≠ 0
+        ∧ ∃ C : ℕ, ∀ m : ℕ, ∃ x : H,
+          Fixed (blank p (Level.full M)) x ∧ addOrderOf x = p.val ^ m
+            ∧ Iw.Cool (Iw.kPieces (reel p H)) (C * m) x ∧ Eigen tr goal.tr x := by
+  obtain ⟨C, sun⟩ := v.navigate s vis
   have g : Stock (rim v.targetU v.L) := dress_stock v.stock
-  obtain ⟨M,nz,le⟩ := g.good.exists_full
-  refine ⟨M,nz,C,fun m => ?_⟩
-  obtain ⟨x,hx,e,c,h⟩ := sun m
-  refine ⟨x,Fixed.mono hx (blank_mono _ le),e,c,fun t => ?_⟩
+  obtain ⟨M, nz, le⟩ := g.good.exists_full
+  refine ⟨M, nz, C, fun m => ?_⟩
+  obtain ⟨x, hx, e, c, h⟩ := sun m
+  refine ⟨x, Fixed.mono hx (blank_mono _ le), e, c, fun t => ?_⟩
   rw [h t, ownTr, v.target.tr, unink_ink]

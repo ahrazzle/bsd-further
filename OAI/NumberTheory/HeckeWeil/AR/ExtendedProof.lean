@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.AreaCat
@@ -101,8 +102,8 @@ local instance metric : MetricSpace (Part o) where
     exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨(near ..).ne, (near ..).ne⟩) (triangle ..)
   edist x y := eD x.val y.val
   edist_dist x y := (ENNReal.ofReal_toReal (near ..).ne).symm
-  eq_of_dist_eq_zero h := val_inj (zero_iff.mp ((ENNReal.toReal_eq_zero_iff ..).mp h
-    |>.resolve_right (near ..).ne))
+  eq_of_dist_eq_zero h :=
+    val_inj (zero_iff.mp ((ENNReal.toReal_eq_zero_iff ..).mp h |>.resolve_right (near ..).ne))
 
 lemma ed (x y : Part o) : ENNReal.ofReal (dist x y) = eD x.val y.val :=
   ENNReal.ofReal_toReal (near ..).ne
@@ -112,12 +113,20 @@ local instance : Zero (Part o) := ⟨⟨o, by simp⟩⟩
 local instance : LE (Part o) := ⟨fun x y => x.val ≤ y.val⟩
 local instance : LT (Part o) := ⟨fun x y => x.val < y.val⟩
 
-local instance : Min (Part o) := ⟨fun x y => ⟨x.val ⊓ y.val, by
-  refine trans ?_ y.near
-  simpa using (inf_le x.val y.val y.val).trans_lt (near ..)⟩⟩
-local instance : Max (Part o) := ⟨fun x y => ⟨x.val ⊔ y.val, by
-  refine trans ?_ y.near
-  simpa using (sup_le' x.val y.val y.val).trans_lt (near ..)⟩⟩
+local instance : Min (Part o) :=
+  ⟨fun x y => ⟨
+    x.val ⊓ y.val,
+    by
+      refine trans ?_ y.near
+      simpa using (inf_le x.val y.val y.val).trans_lt (near ..)
+  ⟩⟩
+local instance : Max (Part o) :=
+  ⟨fun x y => ⟨
+    x.val ⊔ y.val,
+    by
+      refine trans ?_ y.near
+      simpa using (sup_le' x.val y.val y.val).trans_lt (near ..)
+  ⟩⟩
 
 local instance : Lattice (Part o) :=
   Function.Injective.lattice Part.val val_inj Iff.rfl Iff.rfl (fun _ _ => rfl) (fun _ _ => rfl)
@@ -254,14 +263,11 @@ lemma geometry [Full X] (o : X) : ∃ _ : BT (Part o), PartSpec o :=
 lemma theory (X : Type*) [ELat X] : Theory X where
   eD_triangle := triangle
   eD_zero := zero_iff
-  eD1_le := linear_bound
   eD_inf_right_le := inf_le
-  eD_sup_right_le := sup_le'
   eD_move := move_both
   eD_move_self := move_self
   continuous_eCall := eCall_cont
   eD_le_of_calls := compare
-  eD_le_liminf := liminf_bound
   full_of_full1 := full1
 
 end ELat.Raw

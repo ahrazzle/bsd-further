@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -22,11 +23,10 @@ open Metric
 open Matrix
 open scoped MatrixGroups
 
-def skew (N : ℕ) : SL(2, ℤ) :=
-  ⟨!![1, 0; -(N:ℤ), 1], by simp [det_fin_two_of]⟩
+def skew (N : ℕ) : SL(2, ℤ) := ⟨!![1, 0; -(N:ℤ), 1], by simp [det_fin_two_of]⟩
 
 /-- Radius for q-expansion variable. -/
-def circleR (N : ℕ) : ℝ := Real.exp (-(2*pi / N^6))
+def circleR (N : ℕ) : ℝ := Real.exp (-(2 * pi / N ^ 6))
 
 variable {N : ℕ}
 lemma sphere_arc {z : ℂ} (hz : z ∈ sphere 0 (circleR N)) : ‖z‖ = circleR N := by
@@ -157,7 +157,6 @@ lemma around {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (ball 0 1))
   apply le_of_pow_le_pow_left₀ (NeZero.ne J) (Real.exp_pos _).le
   rw [← Real.exp_nat_mul,mul_sub,mul_div_cancel₀ _ (level_pos J).ne']
   simpa [G,card] using h0
-
 
 lemma high_q (hn : (10:ℝ) ≤ N) (τ : ℍ) (ht : (N:ℝ)^3/2 ≤ τ.im) :
     ‖q N τ‖ ≤ Real.exp (-(2*N^2)) * circleR N := by

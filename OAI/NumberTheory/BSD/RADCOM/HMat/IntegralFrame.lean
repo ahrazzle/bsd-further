@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.RatReal
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDLDet
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Inv
 import OAI.NumberTheory.BSD.RADCOM.HMat.Complex
+import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 public noncomputable section
 
@@ -109,93 +110,63 @@ end HMat
 For the grid and for interpolation it is useful to express any
 integral sum of squares as part of an integral decomposition
 of a scalar polarization.
+The complement is explicit: Lagrange's identity for the rows, the rows
+themselves once more, and the unit rows.
 -/
 
 namespace QMat
 
+/-- Lagrange's identity, summed over the rows of `M`. -/
+private lemma lagrange [Fintype ι] [Fintype κ] [DecidableEq κ] (M : Matrix ι κ ℤ) :
+    ∃ (c : ℕ) (W : Matrix (ι × κ × κ) κ ℤ),
+      M.transpose * M + M.transpose * M + W.transpose * W = c • (1 : Matrix κ κ ℤ) := by
+  let e (i j : κ) : ℤ := if i = j then 1 else 0
+  refine ⟨2 * ∑ k, ∑ i, (M k i).natAbs ^ 2,
+    .of fun r l => M r.1 r.2.1 * e r.2.2 l - M r.1 r.2.2 * e r.2.1 l, ?_⟩
+  ext a b
+  have row (k : ι) : ∑ i, ∑ j, (M k i * e j a - M k j * e i a) * (M k i * e j b - M k j * e i b) =
+      2 * (∑ i, M k i ^ 2) * e a b - 2 * (M k a * M k b) := by
+    have h (i j) : (M k i * e j a - M k j * e i a) * (M k i * e j b - M k j * e i b) =
+        M k i ^ 2 * (e j a * e j b) - M k i * e i b * (M k j * e j a) -
+          M k i * e i a * (M k j * e j b) + e i a * e i b * M k j ^ 2 := by ring
+    simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      ← Finset.sum_mul]
+    rcases eq_or_ne a b with rfl | hab
+    · simp [e]; ring
+    · simp [e, hab, hab.symm]; ring
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
+    Matrix.of_apply, Fintype.sum_prod_type, row, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    ← Finset.sum_mul]
+  simp [e, Matrix.one_apply]
+  ring
+
 variable [Finite κ]
-
--- The monoid of integral squares modulo subtracting scalars.
-private def stable : AddSubmonoid (HMat κ) where
-  carrier := {A | ∃ (c : ℕ) (T : Type), Finite T ∧ ∃ X : QMat T κ,
-    X.EntriesIn qInt ∧ A + c • (1 : HMat κ) = X.sq}
-  zero_mem' := ⟨0, Unit, inferInstance, 0, entriesIn_zero _, by simp⟩
-  add_mem' := by
-    rintro A B ⟨c, T, hT, X, hx, e⟩ ⟨d, S, hS, Y, hy, f⟩
-    refine ⟨c+d, T ⊕ S, inferInstance, X.vcat Y, entriesIn_vcat.mpr ⟨hx, hy⟩, ?_⟩
-    rw [add_smul, add_add_add_comm, e, f]
-    exact HMat.ext (by rw [HMat.mat_sq, adj_vcat, hcat_mul_vcat]; rfl)
-
-private lemma row_stable {v : QRow κ} (hv : v.EntriesIn qInt) :
-    v.sq ∈ stable :=
-  ⟨0, Unit, inferInstance, v, hv, by simp⟩
-
-private lemma neg_one_stable : (-1 : HMat κ) ∈ stable :=
-  ⟨1, Unit, inferInstance, 0, entriesIn_zero _, by simp⟩
-
--- Rows admitting a complement form an additive group, by the parallelogram law.
-private def fits : AddSubgroup (QRow κ) where
-  carrier := {v | v.EntriesIn qInt ∧ -v.sq ∈ stable}
-  zero_mem' := ⟨entriesIn_zero _, by simp⟩
-  neg_mem' := by rintro v ⟨h1, h2⟩; exact ⟨h1.neg, by rwa [sq_neg]⟩
-  add_mem' := by
-    rintro u v ⟨hu, hu'⟩ ⟨hv, hv'⟩
-    refine ⟨hu.add hv, ?_⟩
-    have e : -(u + v).sq = (-u.sq + -u.sq) + (-v.sq + -v.sq) + (u - v).sq := by
-      apply HMat.ext
-      simp only [HMat.mat_neg, HMat.mat_sq, HMat.mat_add, adj_add, adj_sub,
-        add_mul, sub_mul, mul_add, mul_sub]
-      abel
-    rw [e]
-    exact add_mem (add_mem (add_mem hu' hu') (add_mem hv' hv')) (row_stable (hu.sub hv))
-
-private lemma unit_fits (j : κ) : unitRow j ∈ fits := by
-  classical
-  cases nonempty_fintype κ
-  refine ⟨entriesIn_unitRow _ _, ?_⟩
-  have e : ∑ i : κ, (unitRow i).sq = 1 := by
-    rw [show (1 : HMat κ) = (1 : QMat κ κ).sq from HMat.ext (by simp)]
-    simpa using (rows_univ (1 : QMat κ κ)).sum_sq
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j)] at e
-  have e' : -(unitRow j).sq = -1 + ∑ i ∈ Finset.univ.erase j, (unitRow i).sq := by
-    rw [← e]
-    abel
-  rw [e']
-  exact add_mem neg_one_stable (sum_mem fun i _ => row_stable (entriesIn_unitRow _ i))
-
-private lemma integral_fits {v : QRow κ} (hv : v.EntriesIn qInt) : v ∈ fits := by
-  classical
-  cases nonempty_fintype κ
-  choose z hz using (fun i => mem_qInt.mp (hv () i))
-  have e : ∑ i, z i • unitRow i = v := by
-    apply QMat.ext
-    rintro ⟨⟩ j
-    simp [unitRow_apply, zsmul_eq_mul, hz]
-  rw [← e]
-  exact sum_mem fun i _ => zsmul_mem (unit_fits i) _
 
 /-- A given integral square plus some integral square is a scalar. -/
 lemma EntriesIn.exists_complement [Finite ι] {X : QMat ι κ} (hx : X.EntriesIn qInt) :
     ∃ (c n : ℕ) (U : QMat (Fin n) κ), U.EntriesIn qInt ∧ 0 < c ∧
       X.sq + U.sq = c • (1 : HMat κ) := by
+  classical
   cases nonempty_fintype ι
-  have hm : -X.sq ∈ stable := by
-    rw [← (rows_univ X).sum_sq, ← Finset.sum_neg_distrib]
-    exact sum_mem fun i _ => (integral_fits ((entriesIn_unitRow _ i).mul hx)).2
-  have hone : (1 : HMat κ) ∈ stable :=
-    ⟨0, κ, inferInstance, 1, entriesIn_one _, HMat.ext (by simp)⟩
-  obtain ⟨c, T, hT, Y, hy, e⟩ := add_mem hm hone
-  cases nonempty_fintype T
-  let f := (Fintype.equivFin T).symm
-  have he : (select f).adj * select f = 1 := by
-    rw [adj_mul_select (t := Finset.univ) f.injective (by simp), diagId_univ]
-  have hs : (select f * Y).sq = Y.sq :=
-    HMat.ext (by
-      rw [HMat.mat_sq, adj_mul, mul_assoc, ← mul_assoc (select f).adj, he, one_mul]
-      rfl)
-  refine ⟨1+c, Fintype.card T, select f * Y, (entriesIn_select _ _).mul hy, by omega, ?_⟩
-  rw [hs, ← e, add_smul, one_smul]
-  abel
+  cases nonempty_fintype κ
+  obtain ⟨M, rfl⟩ := (exists_ofInt_iff X).mpr (fun i j => mem_qInt.mp (hx i j))
+  obtain ⟨c, W, hW⟩ := lagrange M
+  let U := Matrix.fromRows M (Matrix.fromRows (1 : Matrix κ κ ℤ) W)
+  let f := (Fintype.equivFin (ι ⊕ κ ⊕ ι × κ × κ)).symm
+  refine ⟨c + 1, _, ofInt (U.submatrix f id),
+    fun i j => mem_qInt.mpr ⟨_, rfl⟩, by omega, HMat.ext ?_⟩
+  have h : M.transpose * M + (U.submatrix f id).transpose * U.submatrix f id =
+      (c + 1) • 1 := by
+    rw [Matrix.transpose_submatrix, Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id,
+      Matrix.transpose_fromRows, Matrix.transpose_fromRows, Matrix.fromCols_mul_fromRows,
+      Matrix.fromCols_mul_fromRows, Matrix.transpose_one, Matrix.one_mul, add_smul, one_smul, ← hW]
+    abel
+  rw [HMat.mat_add, HMat.mat_sq, HMat.mat_sq, adj_ofInt, adj_ofInt, ← ofInt_mul, ← ofInt_mul,
+    ← ofInt_add, h]
+  refine ext fun i j => ?_
+  rw [ofInt_apply, Matrix.smul_apply, Matrix.one_apply, HMat.mat_nat_smul, HMat.mat_one,
+    nsmul_apply, one_apply]
+  split <;> simp
 
 end QMat
 end OAI.NumberTheory.BSD.RADCOM

@@ -6,14 +6,11 @@ public import OAI.NumberTheory.EllipticRank.Engine.Live
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX
 variable {s : AlphabetH} {G : Scale} {B : Budget G s}
   {a : Target s} {M : Market B} {g h k : Guard s}
 variable {o : Obs G}
-variable {i j : Owner s} {D E : Board s}
-variable {x y : Expr a} {r : Sensor a} {d : ℝˢ}
 
 @[internal] def blank (g : Guard s) : Message s := ★(⟨∅,g,none⟩)
 @[internal] def seed (g : Guard s) : Owner s := (blank g).birth 0
@@ -49,4 +46,3 @@ theorem exists_ready : ∃ f, M.Ready o f := ⟨_,M.ready_sample o B.ok_bot⟩
 
 theorem silent_sample (hg : B.Ok g) : M.Silent o (plug (sample g) ▷ g) :=
   ⟨_,M.valid_seed o hg,.of_le (M.valid_seed o hg).ok (by rw [Board.jobs_only,seed_job])⟩
-

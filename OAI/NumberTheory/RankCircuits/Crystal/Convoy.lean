@@ -9,18 +9,15 @@ public import OAI.NumberTheory.RankCircuits.Pool.Flags
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 
 namespace Station
 open Params Chassis Sheets Plates Trial Factory
 open HX.Obj
-variable [PlaceAPI]
 variable (z : Station)
 variable {s t : Slot} {p : HPrime} {w w' : z.Cabs}
 
@@ -39,7 +36,6 @@ def convoy (s t : Slot) (w : z.Cabs) : (z.pool s t).Aut :=
 variable (r : ∀ p ∈ z.hits s t, ¬ z.k.Ram p)
 include r
 
-omit [PlaceAPI] in
 lemma road_hit (hp : p ∈ z.hits s t) :
     z.Road (HitSide.lo.low s t p) (HitSide.lo.high s t p) p :=
   ⟨z.hits_pairing hp,r _ hp⟩

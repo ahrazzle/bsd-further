@@ -104,17 +104,15 @@ lemma rankSortMetric (h : ∀ x y : L, dist x y = d1 x y) : SortMetric L where
   dist_sup_right_le x y z := by simpa only [h] using d1_sup_right_le x y z
 
 /-- Constructor. -/
-abbrev RankLat.of [BoundedOrder L] [CompleteSpace L] (bot : len (⊥ : L) = 0)
-    (h : ∀ x y : L, dist x y = d1 x y) : RankLat L where
+abbrev RankLat.of
+    [BoundedOrder L] [CompleteSpace L] (bot : len (⊥ : L) = 0) (h : ∀ x y : L, dist x y = d1 x y)
+    : RankLat L where
   toCompleteLattice := letI := rankSortMetric L h; SortMetric.complete
   len_mono := AR.len_mono
   len_val := AR.len_val
   toMetricSpace := inferInstance
   len_bot := bot
   dist_eq_d1 := h
-  strict := ⟨fun {x y} hxy => by
-    rw [← sub_pos, ← d1_of_le hxy.le, ← h]
-    exact dist_pos.mpr hxy.ne⟩
   complete := inferInstance
 
 end

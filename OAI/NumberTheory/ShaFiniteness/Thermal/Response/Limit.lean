@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Raw
@@ -19,15 +20,18 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
-  (r : Frame D) (n : ℕ) (l : Option ι) {c : ℝ} {T T' : F L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  {D : Input p ι L} (r : Frame D)
+  (n : ℕ) (l : Option ι)
+  {c : ℝ} {T T' : F L}
 
 lemma lim_scale (c : ℝ) : Tendsto (fun b => b.t*c) r.u (𝓝 0) := by simpa using r.lim.mul_const c
 
 /-- Before imposing finite charge. -/
 def response (c : ℝ) (T : F L) (x : Bin D → L) :=
-  limUnder r.u (fun b => b.reply n l (b.t*c) T (x b))
+  limUnder r.u (fun b => b.reply n l (b.t * c) T (x b))
 
 lemma lim_anchor (hc : 0 < c) (z) {x} (hx : ∀ b, x b ∈ b.I) :
     Tendsto (fun b => b.reply n l (b.t*c) (anchor z) (x b)) r.u (𝓝 (z * r.weight l x)) :=

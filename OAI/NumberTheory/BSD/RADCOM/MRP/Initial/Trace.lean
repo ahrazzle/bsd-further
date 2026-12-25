@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
+import OAI.NumberTheory.BSD.RADCOM.C05.Post.PP
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
@@ -27,8 +27,10 @@ namespace Plot.Valid
 
 open Finset
 
-variable [C.Tensor] [C.Rectangle] [C.Length] {M : Plot C R} {W : World T C}
-  (h : M.Valid W) (σ : Equiv.Perm (Fin R))
+variable
+  [C.Tensor] [C.Rectangle] [C.Length]
+  {M : Plot C R} {W : World T C} (h : M.Valid W)
+  (σ : Equiv.Perm (Fin R))
 include h
 
 theorem size_pos : 0 < (M.test 4).Z.rk := h.size atFour ▸ pow_pos (by norm_num) _
@@ -41,9 +43,8 @@ theorem mass_pos {r} (hr : keeps r σ) : 0 < (M.test 4).mass (matchOf σ) r := b
 
 local notation "m" => Test.mass (Plot.test M 4) (matchOf σ)
 
-private theorem factor (F : Pos R → Fin 3 → ℝ) :
-    ∑ r, m r * ∏ i, F i (r.l i) =
-      ∏ i, ∑ b, (if b = 0 then 0 else 8) * F i b := by
+private theorem factor (F : Pos R → Fin 3 → ℝ)
+    : ∑ r, m r * ∏ i, F i (r.l i) = ∏ i, ∑ b, (if b = 0 then 0 else 8) * F i b := by
   simp only [Test.mass, h.weight, ite_mul, zero_mul, ← prod_mul_distrib, ← sum_filter]
   rw [Fintype.prod_sum]
   refine sum_bij' (fun r _ => r.l) (fun l _ => .fit (matchOf σ) l) ?_ ?_ ?_ ?_ ?_
@@ -51,8 +52,8 @@ private theorem factor (F : Pos R → Fin 3 → ℝ) :
   · intro l _
     exact mem_filter.mpr ⟨mem_univ _, fun i => by simp [Record.fit]⟩
   · intro r hr
-    exact Record.ext rfl (funext fun j => by
-      simpa [Record.fit] using (mem_filter.mp hr).2 ((matchOf σ).symm j))
+    exact Record.ext rfl
+      (funext fun j => by simpa [Record.fit] using (mem_filter.mp hr).2 ((matchOf σ).symm j))
   · intros; rfl
   · intros; rfl
 
@@ -65,35 +66,32 @@ private theorem mass_all : ∑ r, m r = (M.test 4).Z.rk := by
   rw [pow_mul, pow_mul]
   norm_num
 
-private theorem centered (i : Pos R) (F : Pos R → Fin 3 → ℝ)
-    (hi : ∀ b, F i b = sign b) :
-    ∑ r, m r * ∏ k, F k (r.l k) = 0 := by
+private theorem centered (i : Pos R) (F : Pos R → Fin 3 → ℝ) (hi : ∀ b, F i b = sign b)
+    : ∑ r, m r * ∏ k, F k (r.l k) = 0 := by
   rw [h.factor]
   apply prod_eq_zero (mem_univ i)
   norm_num [Fin.sum_univ_succ, hi, sign, show (2 : Fin 3) ≠ 1 by decide]
 
-private theorem row (i : Pos R) :
-    ∑ r, m r * sign (r.l i) = 0 := by
+private theorem row (i : Pos R) : ∑ r, m r * sign (r.l i) = 0 := by
   simpa using h.centered σ i (fun k b => if k = i then sign b else 1) (by simp)
 
-private theorem pair (i j : Pos R) :
-    ∑ r, m r * (sign (r.l i) * sign (r.l j)) =
-      if j = i then (M.test 4).Z.rk else 0 := by
+private theorem pair (i j : Pos R)
+    : ∑ r, m r * (sign (r.l i) * sign (r.l j)) = if j = i then (M.test 4).Z.rk else 0 := by
   split
   · next he =>
       have hs (b) : sign b * sign b = 1 := by unfold sign; split <;> norm_num
       simp_rw [he, hs, mul_one]
       exact h.mass_all σ
   · next hne =>
-      have hg := h.centered σ i
-        (fun k b => (if k = i then sign b else 1) * (if k = j then sign b else 1))
-        (by simp [Ne.symm hne])
+      have hg :=
+        h.centered σ i
+          (fun k b => (if k = i then sign b else 1) * (if k = j then sign b else 1))
+          (by simp [Ne.symm hne])
       simp only [prod_mul_distrib] at hg
       simpa using hg
 
 omit h [C.Rectangle] in
-private theorem correction_sum {r} (hr : m r ≠ 0) :
-    correction r = scale R * ∑ i, sign (r.l i) := by
+private theorem correction_sum {r} (hr : m r ≠ 0) : correction r = scale R * ∑ i, sign (r.l i) := by
   have hf : r.Fits (matchOf σ) := by
     by_contra g
     exact hr (by rw [Test.mass, ite_eq_right g])
@@ -102,8 +100,7 @@ private theorem correction_sum {r} (hr : m r ≠ 0) :
   simp_rw [← hf _]
   ring
 
-theorem mean :
-    ∑ r, m r * correction r = 0 := by
+theorem mean : ∑ r, m r * correction r = 0 := by
   calc
     _ = scale R * ∑ r, m r * ∑ i, sign (r.l i) := by
       rw [mul_sum]
@@ -116,8 +113,7 @@ theorem mean :
       rw [sum_comm]
       simp [h.row]
 
-theorem second :
-    ∑ r, m r * correction r ^ 2 = 2 * (M.test 4).Z.rk := by
+theorem second : ∑ r, m r * correction r ^ 2 = 2 * (M.test 4).Z.rk := by
   calc
     _ = scale R ^ 2 * ∑ r, m r * (∑ i, sign (r.l i)) ^ 2 := by
       rw [mul_sum]
@@ -135,15 +131,14 @@ theorem second :
     _ = _ := by
       have hp : (0 : ℝ) < R := Nat.cast_pos.mpr ((by decide : 0 < 2).trans_le h.lower)
       rw [scale, inv_pow, Real.sq_sqrt hp.le]
-      simp only [sum_const, card_univ, Pos, Fintype.card_prod, Fintype.card_bool,
-        Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul, Nat.cast_ofNat]
+      simp only [sum_const, card_univ, Pos, Fintype.card_prod, Fintype.card_bool, Fintype.card_fin,
+        nsmul_eq_mul, Nat.cast_mul, Nat.cast_ofNat]
       field_simp
 end Plot.Valid
 
 section TraceFree
 
-variable {O : Orchard (launchDims R)} {π : O.Lane → Equiv.Perm (Fin R)}
-  (hs : O.PermSlope π)
+variable {O : Orchard (launchDims R)} {π : O.Lane → Equiv.Perm (Fin R)} (hs : O.PermSlope π)
 
 include hs
 
@@ -153,47 +148,42 @@ private theorem trace_free (a : O.Lane) : Form.dot 1 (O.g a) = 0 := by
   rw [SymMat.dot_eq, Form.one_apply, SymMat.mat_one, Matrix.one_mul, Matrix.trace]
   refine Finset.sum_eq_zero fun k _ => ?_
   let z : (launchDims R).dim i → ℝ := Pi.single k 1
-  have he : z = Sum.elim (z ∘ Sum.inl) (z ∘ Sum.inr) := by
-    funext j; cases j <;> rfl
+  have he : z = Sum.elim (z ∘ Sum.inl) (z ∘ Sum.inr) := by funext j; cases j <;> rfl
   rw [Matrix.diag_apply, ← SymMat.ev_single, ← Form.ev_eq, ← Form.sq_dot]
   change Form.dot (Form.sq _ i z) _ = 0
   rw [he, hs]
-  rcases k with k|k <;> simp [PermCharge.slope, z]
+  rcases k with k | k <;> simp [PermCharge.slope, z]
 
-private theorem trace_top (h : O.Basic) (i) :
-    Form.dot 1 (O.d i ⊤) = 0 := by
+private theorem trace_top (h : O.Basic) (i) : Form.dot 1 (O.d i ⊤) = 0 := by
   rw [h.d_top]
   simp only [map_sum, map_smul, trace_free hs, smul_zero, Finset.sum_const_zero]
 
-private theorem trace_le (h : O.Basic) {i U} (hu : O.Fresh i U) :
-    Form.dot 1 (O.d i U) ≤ 0 := by
+private theorem trace_le (h : O.Basic) {i U} (hu : O.Fresh i U) : Form.dot 1 (O.d i U) ≤ 0 := by
   let := WellOrderingRel.isWellOrder.linearOrder (α := O.Lane)
   apply (Form.monotone_dot zero_le_one (h.d_le hu)).trans
   simp only [map_sum, map_smul, trace_free hs, smul_zero, Finset.sum_const_zero, le_refl]
 
 end TraceFree
 
-theorem Plot.valid_center (M : Plot C R) (W : World T C) (w : ℝ) :
-    W.Valid M.axes (M.center w) :=
+theorem Plot.valid_center (M : Plot C R) (W : World T C) (w : ℝ) : W.Valid M.axes (M.center w) :=
   Kinds.Valid.diagId.real_smul w
 
 theorem Plot.center_nonneg (M : Plot C R) {w : ℝ} (hw : 0 ≤ w) : 0 ≤ M.center w :=
   smul_nonneg hw (HMat.diagId_nonneg _)
 
-theorem Plot.center_sub_mul (M : Plot C R) (x t y : ℝ) :
-    M.center (x - t * y) = M.center x - t • M.center y := by
+theorem Plot.center_sub_mul (M : Plot C R) (x t y : ℝ)
+    : M.center (x - t * y) = M.center x - t • M.center y := by
   simp only [center, sub_smul, mul_smul]
 
 namespace Tape
 
-variable [C.Tensor] [C.Length] {Λ : Type} [Fintype Λ]
-  {W : World T C} {M : Plot C R}
-  {X : C.Stack Λ} {π : Λ → Equiv.Perm (Fin R)}
-  (a : Tape M W X π)
+variable
+  [C.Tensor] [C.Length]
+  {Λ : Type} [Fintype Λ]
+  {W : World T C} {M : Plot C R} {X : C.Stack Λ} {π : Λ → Equiv.Perm (Fin R)} (a : Tape M W X π)
 
 /-- Unscaled grade rank. -/
-def weight (r : Record (Pos R)) : ℝ :=
-  ((a.display 4).Y r).total.rk
+def weight (r : Record (Pos R)) : ℝ := ((a.display 4).Y r).total.rk
 
 def grove (r : Record (Pos R)) : Grove C (launchDims R) where
   work := M.work
@@ -204,11 +194,9 @@ def grove (r : Record (Pos R)) : Grove C (launchDims R) where
 variable [C.Rectangle]
 
 /-- Terms of the resulting orchard. -/
-def term (r : Record (Pos R)) (U : C.Cut) : (a.grove r).Terms W :=
-  ⟨a.lift r U, a.lift_le _ _⟩
+def term (r : Record (Pos R)) (U : C.Cut) : (a.grove r).Terms W := ⟨a.lift r U, a.lift_le _ _⟩
 
-def length (r : Record (Pos R)) (U : C.Cut) (w : ℝ) : ℝ :=
-  len (M.sample w (a.lift r U))
+def length (r : Record (Pos R)) (U : C.Cut) (w : ℝ) : ℝ := len (M.sample w (a.lift r U))
 
 def changeRate (r : Record (Pos R)) (U : C.Cut) : ℝ :=
   dec (a.lift r U) M.axes (M.center 4) (M.center (4 * scale R))
@@ -229,17 +217,16 @@ variable {a} (h : a.Ready)
 include h
 
 set_option maxHeartbeats 800000 in
-theorem slope (r : Record (Pos R)) :
-    ((a.grove r).orchard W).PermSlope (fun s : {s // lanes π r s} => π s) :=
-  fun s => h.plot.slope r (π s.val) s.prop (X.part s.val) (a.weight r)⁻¹
+theorem slope (r : Record (Pos R))
+    : ((a.grove r).orchard W).PermSlope (fun s : {s // lanes π r s} => π s) := fun s =>
+  h.plot.slope r (π s.val) s.prop (X.part s.val) (a.weight r)⁻¹
 
 variable [C.Ab] [C.Biexact]
 
-theorem display {w} (hw : 2 < w) : (a.display w).Valid :=
-  (h.tape.backdrop hw).display
+theorem display {w} (hw : 2 < w) : (a.display w).Valid := (h.tape.backdrop hw).display
 
-theorem lift_eq (r) {U} (hu : U ≤ X.total.full) {w} (hw : 2 < w) :
-    M.sample w (a.lift r U) = (a.display w).gradeCut r U := by
+theorem lift_eq (r) {U} (hu : U ≤ X.total.full) {w} (hw : 2 < w)
+    : M.sample w (a.lift r U) = (a.display w).gradeCut r U := by
   have hv := (h.tape.backdrop hw).v r
   unfold Tape.display
   rw [(h.tape.backdrop hw).gradeCut r hu, h.plot.host hw]
@@ -252,16 +239,14 @@ section Records
 
 variable [RecordLaws]
 
-theorem laws {w} (hw : 2 < w) : (a.display w).Laws :=
-  RecordLaws.laws (h.display hw)
+theorem laws {w} (hw : 2 < w) : (a.display w).Laws := RecordLaws.laws (h.display hw)
 
-theorem total_length {w} (hw : 2 < w) {U} (hu : U ≤ X.total.full) :
-    ∑ r, a.length r U w = w ^ count R * len U := by
+theorem total_length {w} (hw : 2 < w) {U} (hu : U ≤ X.total.full)
+    : ∑ r, a.length r U w = w ^ count R * len U := by
   simp_rw [length, h.lift_eq _ hu hw]
   rw [(h.laws hw).sum_len_gradeCut hu, h.plot.size hw]
 
-theorem correction_weight :
-    ∑ r, correction r * a.weight r = 0 := by
+theorem correction_weight : ∑ r, correction r * a.weight r = 0 := by
   simp only [weight, Stack.rk_total, (h.laws atFour).rank_part, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_eq_zero fun s _ => ?_
@@ -288,42 +273,51 @@ end Records
 
 variable [T.Laws] [C.Linear KB] [C.Compatible KB] [W.Good]
 
-theorem top_trace [RecordLaws] [Cultivation] {r} (hr : 0 < a.weight r) :
-    Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) ⊤) = 0 :=
+theorem top_trace [RecordLaws] {r} (hr : 0 < a.weight r)
+    : Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) ⊤) = 0 :=
   trace_top (h.slope r) (h.ok hr).good.basic _
 
-variable [TapeTerms]
+section
+omit [C.Biexact] [C.Complete] [C.ProductLength] [T.Laws] [C.Compatible KB]
 
-theorem pp (r) {U} (hu : U ≤ X.total.full) :
-    Term W M.axes (M.carrier X π r) (a.lift r U) :=
-  TapeTerms.fresh h.tape r hu
+theorem pp (r) {U} (hu : U ≤ X.total.full) : Term W M.axes (M.carrier X π r) (a.lift r U) := by
+  have base := (h.tape.u r).tgt
+  have prev :=
+    Term.sup_finset (a := Finset.univ.filter fun q => q < r) base (fun q _ => (h.tape.u q).im)
+  have coeff : Term W M.axes (plain X.total).single (fun t F A => U * (W.X t F A).full) := by
+    have pt : W.At M.axes ∅ 0 := (Carrier.valid_single.mp base).point
+    refine (Mat.coeff pt (X.total.incl_on U)).im.congr ?_
+    intro t F A _
+    rw [Arr.im_mul, Ob.im_incl hu, Ob.im_id, Finset.empty_union, zero_add]
+  exact (((prev.sup coeff).comap (h.tape.u r)).map (h.tape.v r)).clamp
 
-theorem fresh (r) {U} (hu : U ≤ X.total.full) :
-    ((a.grove r).orchard W).Fresh ((a.grove r).first W) (a.term r U) :=
+theorem fresh (r) {U} (hu : U ≤ X.total.full)
+    : ((a.grove r).orchard W).Fresh ((a.grove r).first W) (a.term r U) :=
   h.pp r hu
 
-theorem degree [Appending] (r) {U} (hu : U ≤ X.total.full) :
-    Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) (a.term r U)) =
-      (a.weight r)⁻¹ * a.trace r U := by
+end
+
+theorem degree (r) {U} (hu : U ≤ X.total.full)
+    : Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) (a.term r U))
+      = (a.weight r)⁻¹ * a.trace r U := by
   refine ((h.pp r hu).dot_deg h.plot.fits (h.plot.valid r (a.weight r)⁻¹)
     (show (0 : Form (launchDims R)) ≤ 1 from zero_le_one)).trans ?_
-  simp only [Border.degree, Border.mass, Plot.border, h.plot.trace, h.plot.push,
-    Tape.trace, length, Plot.sample, changeRate]
+  simp only [Border.degree, Border.mass, Plot.border, h.plot.trace, h.plot.push, Tape.trace, length,
+    Plot.sample, changeRate]
   ring
 
-variable [Variation]
 open Filter Topology
 
-theorem tendsto_rate (r) {U} (hu : U ≤ X.total.full) :
-    Tendsto (fun t : ℝ =>
-      (a.length r U (4 - t * (4 * scale R)) - a.length r U 4) / t)
+theorem tendsto_rate (r) {U} (hu : U ≤ X.total.full)
+    : Tendsto
+      (fun t : ℝ => (a.length r U (4 - t * (4 * scale R)) - a.length r U 4) / t)
       (𝓝[>] 0) (𝓝 (a.changeRate r U)) := by
   simp only [length, Plot.sample, Plot.center_sub_mul]
   exact (h.pp r hu).tendsto_dec (M.valid_center W 4) (M.valid_center W _)
     (M.center_nonneg (mul_nonneg (by norm_num) (scale_nonneg _)))
 
-theorem trace_nonpos [RecordLaws] [Appending] [Cultivation]
-    (r) {U} (hu : U ≤ X.total.full) : a.trace r U ≤ 0 := by
+theorem trace_nonpos [RecordLaws] (r) {U} (hu : U ≤ X.total.full)
+    : a.trace r U ≤ 0 := by
   by_cases hp : 0 < a.weight r
   · have hn := trace_le (h.slope r) (h.ok hp).good.basic (h.fresh r hu)
     rw [h.degree _ hu] at hn
@@ -338,13 +332,12 @@ theorem trace_nonpos [RecordLaws] [Appending] [Cultivation]
   apply sub_nonpos.mpr
   apply (h.pp r hu).len_mono (M.valid_center W _) (M.valid_center W _)
   rw [Plot.center_sub_mul]
-  exact sub_le_self _ (smul_nonneg (le_of_lt ht) (M.center_nonneg
-    (mul_nonneg (by norm_num) (scale_nonneg _))))
+  exact sub_le_self _
+    (smul_nonneg (le_of_lt ht) (M.center_nonneg (mul_nonneg (by norm_num) (scale_nonneg _))))
 
-omit h [TapeTerms] [Variation] in
-private theorem scalar_deriv (d : ℕ) (c b : ℝ) :
-    HasDerivAt (fun t : ℝ => (4 - t * (4 * c)) ^ d * b)
-      (-(c * d) * (4 ^ d * b)) 0 := by
+omit h in
+private theorem scalar_deriv (d : ℕ) (c b : ℝ)
+    : HasDerivAt (fun t : ℝ => (4 - t * (4 * c)) ^ d * b) (-(c * d) * (4 ^ d * b)) 0 := by
   have g := ((((hasDerivAt_id' (0 : ℝ)).mul_const (4 * c)).const_sub 4).pow d).mul_const b
   convert! g using 1
   simp only [zero_mul, sub_zero, one_mul]
@@ -353,12 +346,12 @@ private theorem scalar_deriv (d : ℕ) (c b : ℝ) :
 
 variable [RecordLaws]
 
-theorem sum_rate {U} (hu : U ≤ X.total.full) :
-    ∑ r, a.changeRate r U =
-      -(scale R * count R) * (4 ^ count R * len U) := by
+theorem sum_rate {U} (hu : U ≤ X.total.full)
+    : ∑ r, a.changeRate r U = -(scale R * count R) * (4 ^ count R * len U) := by
   apply tendsto_nhds_unique (tendsto_finsetSum _ fun r _ => h.tendsto_rate r hu)
-  refine ((hasDerivAt_iff_tendsto_slope_zero.mp
-    (scalar_deriv (count R) (scale R) (len U))).mono_left (nhdsGT_le_nhdsNE _)).congr' ?_
+  refine
+    ((hasDerivAt_iff_tendsto_slope_zero.mp (scalar_deriv (count R) (scale R) (len U))).mono_left
+      (nhdsGT_le_nhdsNE _)).congr' ?_
   have hev : ∀ᶠ t : ℝ in 𝓝[>] 0, 2 < 4 - t * (4 * scale R) :=
     (show ContinuousAt (fun t : ℝ => 4 - t * (4 * scale R)) 0 by fun_prop).continuousWithinAt
       |>.eventually (lt_mem_nhds (by norm_num))
@@ -366,11 +359,11 @@ theorem sum_rate {U} (hu : U ≤ X.total.full) :
   rw [← Finset.sum_div, Finset.sum_sub_distrib, h.total_length ht hu, h.total_length atFour hu,
     zero_add, zero_mul, sub_zero, smul_eq_mul, div_eq_inv_mul]
 
-theorem sum_trace {U} (hu : U ≤ X.total.full) :
-    ∑ r, a.trace r U = -∑ r, correction r * len ((a.display 4).gradeCut r U) := by
+theorem sum_trace {U} (hu : U ≤ X.total.full)
+    : ∑ r, a.trace r U = - ∑ r, correction r * len ((a.display 4).gradeCut r U) := by
   simp_rw [Tape.trace, sub_mul]
-  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    h.sum_rate hu, h.total_length atFour hu]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, h.sum_rate hu,
+    h.total_length atFour hu]
   simp_rw [length, h.lift_eq _ hu atFour]
   ring
 

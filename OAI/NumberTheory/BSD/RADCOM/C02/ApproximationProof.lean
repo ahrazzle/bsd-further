@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Approximation
-public import OAI.NumberTheory.BSD.RADCOM.C02.ProductiveService
+public import OAI.NumberTheory.BSD.RADCOM.C02.Produce
 public import OAI.NumberTheory.BSD.RADCOM.C02.Festival
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 import OAI.NumberTheory.BSD.RADCOM.C02.PadRaw
@@ -72,13 +72,13 @@ lemma harvest (hA : two ∈ A) (hq : q ∉ A) {T : Stage (weight F)} {a : Anchor
   exact scale_exact hX (recognize_exact c quote (req u (Finset.mem_insert_of_mem huA)) tok)
     (away u huA) spos e.le usable
 
-lemma camp [ProductiveService] (festival : Festival C D F M (insert q A))
+lemma camp [LiftAPI] (festival : Festival C D F M (insert q A))
     (hA : two ∈ A) (hq : q ∉ A) :
     ∃ (S : System F M) (_ : S.FullEA), Hosts F D (insert q A) S ∧ Harvest C A S := by
   obtain ⟨T,ht,a,raw⟩ := festival
   have hp := Padding.productive (active := Active (insert q A)) (weight_pos F) (placeNorm F) ht
   obtain ⟨S,U,ok,ea,g,hg,⟨c⟩⟩ :=
-    ProductiveService.builder M.scale F _ _ D hp (Padding.anchors (weight_pos F) a)
+    Productive.builder F _ _ D M.scale hp (Padding.anchors (weight_pos F) a)
   exact ⟨S,ea,⟨U,ok.1,g,hg⟩, harvest hA hq (Padding.raw raw) c⟩
 
 lemma global_station {A : ℕ → Finset Nat.Primes}
@@ -115,7 +115,7 @@ lemma exhaust : ∃ A : ℕ → Finset Nat.Primes, (∀ i, two ∈ A i) ∧
   exact (eventually_gt_atTop n).mono fun i hi => Finset.mem_insert_of_mem
     (Finset.mem_image_of_mem _ (Finset.mem_range.mpr hi))
 
-lemma assemble [ProductiveService] [FestivalTheorem] : Approximation := by
+lemma assemble [LiftAPI] [FestivalTheorem] : Approximation := by
   constructor
   obtain ⟨C,hC,D,fest⟩ := FestivalTheorem.exists_festival
   refine ⟨C,hC,D,?_⟩
@@ -126,9 +126,9 @@ lemma assemble [ProductiveService] [FestivalTheorem] : Approximation := by
   choose S full host field using fun i =>
     camp (fest F hF M (B i) (Finset.insert_nonempty ..)) (ha i) (hq i)
   obtain ⟨T,ok,a,⟨r⟩⟩ :=
-    ProductiveService.cycle M.scale F (placeNorm F) (fun i => Active (B i)) D
+    Productive.cycle F (placeNorm F) D M.scale (fun i => Active (B i))
       (fun v => (hA v.1).mono fun _ hv => Finset.mem_insert_of_mem hv) S host
-  obtain ⟨G,U,ok',ea,g,_,⟨c⟩⟩ := ProductiveService.builder M.scale F _ _ D ok a
+  obtain ⟨G,U,ok',ea,g,_,⟨c⟩⟩ := Productive.builder F _ _ D M.scale ok a
   obtain ⟨s⟩ := global_station hA S field r c
   exact ⟨G,U,ea,ok'.2,ok'.1,⟨g⟩,⟨s.transmitter⟩⟩
 
@@ -136,10 +136,10 @@ end
 end Width
 
 public theorem approximation
-    [IntegralAPI] [RecognitionAPI.{1}] [DisplAPI.{1}]
-    [DigitAPI] [BoxAPI] [ProductiveService] [FestivalTheorem] :
+    [RecognitionAPI.{1}] [DisplAPI.{1}]
+    [DigitAPI] [LiftAPI] [FestivalTheorem] :
     Approximation := by
-  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩
+  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance⟩
   exact Width.assemble
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

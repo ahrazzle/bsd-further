@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Arena.Pt
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ} {V : (C.views g).Obj}
 
 variable {J : NSA.Obj.{0}}

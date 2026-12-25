@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Minimum
 
@@ -24,8 +25,7 @@ structure Allow (k z : ℕ) (u : ℝ) (q : M.A → ℕ) : Prop where
   charge : M.charge q ≤ u
 
 /-- All acceptable supplies, viewed as TensorPrice objects. -/
-def tray (k z : ℕ) (u : ℝ) :=
-  bundle M.edge '' {q | M.Allow k z u q}
+def tray (k z : ℕ) (u : ℝ) := bundle M.edge '' {q | M.Allow k z u q}
 
 variable {M} {k z n : ℕ} {u : ℝ}
 
@@ -88,8 +88,7 @@ lemma cushion_exists (M : Market) [Laws] : ∃ k, M.Cushion k := by
   have ha' : 0 < (M.cost a : ℝ) := by exact_mod_cast (show 0 < M.cost a from ha)
   exact (div_le_iff₀ ha').mp (le_sub_iff_add_le.mpr (h1 a))
 
-variable {D : Type} [Fintype D]
-    {r : Request M.S D}
+variable {D : Type} [Fintype D] {r : Request M.S D}
 
 lemma Cushion.nn (h : M.Cushion k) (r : Request M.S D) :
     0 ≤ M.minimum r :=

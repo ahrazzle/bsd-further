@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Diffuse
@@ -8,8 +9,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Diffuse
 Subpack defines a box. Each role subdivides it into bundles.
 Each bundle gets its own mesh port in the box.
 -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -22,8 +21,7 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 
 namespace Refresh
 
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 
 /-- Heads inside a box. -/
 def headsIn (t u : ℕ) (l : Vec k) := {j ∈ heads k u | top t j = l}
@@ -67,8 +65,7 @@ structure Sizes (D : Type) where
 
 namespace Sizes
 
-def slotsOf (s : Sizes D) (l : Vec k) (r : Role D) :=
-  headsIn s.t (s.u r) l
+def slotsOf (s : Sizes D) (l : Vec k) (r : Role D) := headsIn s.t (s.u r) l
 
 /-- Bundle IDs in box at subpack head `l`. -/
 def reservations (s : Sizes D) (l : Vec k) := univ.sigma (s.slotsOf l)
@@ -125,8 +122,7 @@ lemma spot_eq {s : Sizes D} (h : SoundSizes a s k) (r r' : Role D) (i j : Vec k)
 
 def localSizes (w : View k D (k + 1)) : Sizes D where
   t := spanWin (child w none)
-  u r := min (min (spanWin (child w none)) (spanWin (child w r)))
-    (cut k (a.M * forecast w r / 16))
+  u r := min (min (spanWin (child w none)) (spanWin (child w r))) (cut k (a.M * forecast w r / 16))
 
 variable (f : Fabric D B (Y × Vec k)) (good : f.Good)
 

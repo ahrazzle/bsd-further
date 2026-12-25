@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
@@ -17,8 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 variable {L M V : Type*} [RankLat L] [RankLat M] [SMul ℝ V]
 
-structure Transfer (d : Deg L V) (e : Deg M V) (c : ℝ) (f : L → M) : Prop extends
-    Embed c f where
+structure Transfer (d : Deg L V) (e : Deg M V) (c : ℝ) (f : L → M) : Prop extends Embed c f where
   pos : 0 < c
   iff (x : L) : e.Reg (f x) ↔ d.Reg x
   deg {x : L} : d.Reg x → e.deg (f x) = c • d.deg x

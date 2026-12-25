@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Represent
@@ -11,8 +12,8 @@ public theorem laws [Steps] : Laws where
   toSteps := ‹Steps›
   cover := Proof.cover
   extension hf := by
-    obtain ⟨G,hs,hd,e,hg⟩ := Proof.extension_lex hf
-    exact ⟨G,hs,hd,e,hg,fun h => Proof.extension_ex h hs hd e hg⟩
+    obtain ⟨G, hs, hd, e, hg⟩ := Proof.extension_lex hf
+    exact ⟨G, hs, hd, e, hg, fun h => Proof.extension_ex h hs hd e hg⟩
   hom := Proof.hom
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

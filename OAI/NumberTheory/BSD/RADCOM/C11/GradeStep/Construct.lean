@@ -21,7 +21,6 @@ We get genuine link convergence on events and internal lifts.
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet Energy MeasureTheory Filter
-open scoped Topology
 
 namespace Sample
 variable {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete]
@@ -53,16 +52,17 @@ lemma spots_power [C.Rectangle] [C.ProductLength] (I : Type) [Fintype I] :
 
 end Sample
 
-variable [UPTheory] {u : Ultrafilter ℕ} {C D : Sheet}
-  [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength]
-  [D.Tensor] [D.Rectangle] [D.Length] [D.Complete]
-  [C.Linear KB] [D.Linear KB] [D.Linear ℂ]
+variable
+  [UPTheory]
+  {u : Ultrafilter ℕ} {C D : Sheet}
+  [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength] [D.Tensor] [D.Rectangle]
+  [D.Length] [D.Complete] [C.Linear KB] [D.Linear KB] [D.Linear ℂ]
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]
-  {β : Beta} {S : Finset TBin} {s : ℕ → Sample C β}
-  {w : Step F β}
+  {β : Beta} {S : Finset TBin} {s : ℕ → Sample C β} {w : Step F β}
 
-structure GradeData (S : Finset TBin) (s : ℕ → Sample C β) (w : Step F β)
-    (L : Label w.l.tgt.End GVal) : Prop where
+structure GradeData
+    (S : Finset TBin) (s : ℕ → Sample C β) (w : Step F β) (L : Label w.l.tgt.End GVal)
+    : Prop where
   step : w.Valid s
   bounds : GSeq u β S (fun i => (s i).spots.law)
   lim : w.l.Lim (fun i => (s i).spots) L

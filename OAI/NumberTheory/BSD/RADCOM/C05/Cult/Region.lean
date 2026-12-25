@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Border
 import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldBasic
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -21,8 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat
 variable {ι : Type} {I C W : HMat ι} {x : QCol ι}
 
 namespace IsCost
-
-variable [RegionTheory]
 
 /-- Rank-one update of capacity in terms of tangent inverse.
 No independence hypothesis needed. -/
@@ -58,14 +57,29 @@ theorem capacity_cov_of_pos (h : I.IsCost C) (hp : 0 < I.capacity C W)
       I.capacity C W * (1 + t * (I.tinv C W).quad x) := by
   rw [h.capacity_cov hp hx, max_eq_left ((h.capacity_cov_pos_iff hp hx).mp hp').le]
 
-omit [RegionTheory] in
 private theorem invUpdate {A B : HMat ι} {t : ℝ}
     (h : A.mat - B.mat = A.mat * (t • x.cov).mat * B.mat)
     (hp : 0 < 1 + t * A.quad x) :
     B = A - (t / (1 + t * A.quad x)) • (A.mat * x).cov := by
+  have hq : x.adj * (A.mat * x) = A.quad x • 1 := by rw [← QMat.mul_assoc, A.quad_mat x]
   have e : A.mat * x = (1 + t * A.quad x) • (B.mat * x) := by
-    hmat [h, A.pull_col x]
-  hmat [h, e, hp]
+    have h1 := congrArg (· * x) (congrArg QMat.adj h)
+    have h1' : (A.mat - B.mat) * x = (B.mat * (t • x.cov).mat * A.mat) * x := by
+      simpa [qmat_simp, QMat.mul_assoc] using h1
+    simp only [qmat_simp, QMat.mul_assoc, hq] at h1'
+    rw [add_smul, one_smul, ← sub_eq_zero,
+      show A.mat * x - (B.mat * x + (t * A.quad x) • (B.mat * x)) =
+        (A.mat * x - B.mat * x) - (t * A.quad x) • (B.mat * x) by abel, h1', sub_self]
+  apply HMat.ext
+  have eb : x.adj * B.mat = (1 + t * A.quad x)⁻¹ • (x.adj * A.mat) := by
+    have h2 : B.mat * x = (1 + t * A.quad x)⁻¹ • (A.mat * x) := by
+      rw [e, inv_smul_smul₀ hp.ne']
+    simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj h2
+  have hB : B.mat = A.mat - t • ((A.mat * x) * (x.adj * B.mat)) := by
+    have h1 := eq_sub_of_add_eq' (sub_eq_iff_eq_add.mp h).symm
+    simpa [qmat_simp, QMat.mul_assoc] using h1
+  rw [hB, eb]
+  simp only [qmat_simp, QMat.mul_assoc, div_eq_mul_inv]
 
 /-- Rank-one update of tangent inverse. -/
 theorem tinv_cov (h : I.IsCost C) (hp : 0 < I.capacity C W)
@@ -83,7 +97,8 @@ theorem tstrict_tinv (h : I.IsCost C) (hp : 0 < I.capacity C W) :
   intro hz
   have ek := (quad_eq_zero (h.tinv_nonneg hp)).mp hz.symm
   have ep : I.tproj C * x = 0 := by
-    qmat [ek, h.tinv_mul hp, I.adj_tproj C]
+    have h1 := congrArg (· * x) (congrArg QMat.adj (h.tinv_mul hp))
+    simpa [qmat_simp, QMat.mul_assoc, I.adj_tproj C, ek] using h1.symm
   have ei := tproj_mul_same I hx
   rw [ep, QMat.mul_zero] at ei
   exact hi.ne' ((quad_eq_zero h.ref_nonneg).mpr ei.symm)

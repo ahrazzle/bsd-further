@@ -193,11 +193,6 @@ lemma inf_ten (x y : Point p X) (z : Point p Y) :
   ext <| (congrArg (weave X Y).run (Lat.inf_ten x.showAt y.showAt z.showAt)).trans
     (Wire.run_inf ..)
 
-lemma sup_ten (x y : Point p X) (z : Point p Y) :
-    ten (x ⊔ y) z = ten x z ⊔ ten y z :=
-  ext <| (congrArg (weave X Y).run (Lat.sup_ten x.showAt y.showAt z.showAt)).trans
-    (Wire.run_sup ..)
-
 lemma shift_ten (x : Point p X) (s : ℝ) (z : Point p Y) :
     ten (shift x s) z = shift (ten x z) s :=
   ext <| (congrArg (weave X Y).run (Lat.shift_ten x.showAt s z.showAt)).trans
@@ -209,7 +204,6 @@ instance : Lat p.web where
   act_inf g x y := ext <| Lat.act_inf (mirror g (pick g)) (display x) (display y)
   act_shift g x s := ext <| Lat.act_shift (mirror g (pick g)) (display x) s
   inf_ten := inf_ten
-  sup_ten := sup_ten
   shift_ten := shift_ten
 
 omit [Copies F] [Full F] in

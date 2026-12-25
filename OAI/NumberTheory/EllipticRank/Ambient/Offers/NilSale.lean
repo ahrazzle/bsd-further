@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Supply.Supply
@@ -11,7 +12,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 
 namespace Playhouse
 variable (z : Playhouse)

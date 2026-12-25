@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Kindled
@@ -9,11 +10,8 @@ namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -30,7 +28,6 @@ def extract (Z : Core z) : Output z where
 theorem fine (z : Archive) {s : Slot} (hs : s.Good pin) : s.Good z.vf.f := by xtrop
 
 section
-omit [PlaceAPI]
 
 private theorem neg_ampl : -amplitude ∈ dial := dial_mesh.lo ▸ dial.lo_mem
 private theorem pos_ampl : amplitude ∈ dial := dial_mesh.hi ▸ dial.hi_mem
@@ -80,15 +77,11 @@ theorem vx (hx : Sized x) (hy : Sized y) (c) (m : z.main.Pass x y (z.main.scalar
   exact (z.vf.source_scalar (h.clean.cut u).fixed m
     (by xtrop only [hx,hy,z.main.price_le m.ok,m.covers])).weaken_eye (by xtrop)
 
-variable [SQ.Tight]
-
 theorem portrait (hs : s.Good pin) :
     z.vf.Portrait s Z ((extract Z).Y s) :=
   ⟨h.clean.fits,⟨_,by xtrop, dial_box (h.onY _)⟩,fun u => by
     rw [h.cutY hs]
     exact SQ.Tight.loose (fine z hs) (h.clean.cut u)⟩
-
-variable [SQ.Soundness]
 
 theorem stable31 (hs : s.Good pin) (u) :
     z.main.Stable s (QS 31000000) (((extract Z).Y s).cut u) :=

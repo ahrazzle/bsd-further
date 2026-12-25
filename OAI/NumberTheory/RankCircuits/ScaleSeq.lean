@@ -26,8 +26,8 @@ private theorem Qbits_def (i : ℕ) : Qbits i = 2 ^ (idx ^ (i+1)) :=
 @[expose] def QN (i : ℕ) : ℕˢ := 2 ^ Qbits i
 @[expose] def Q (i : ℕ) : ℝˢ := QN i
 
-
-private theorem much_of_pow {x y : ℝˢ} (hx : 2 ≤ x)
+/-- A number above every standard power of `x` is large relative to `x`. -/
+theorem much_of_pow {x y : ℝˢ} (hx : 2 ≤ x)
     (h : ∀ n : ℕ, x ^ n < y) : 1 ≺ₐ[x] y := by
   rintro ⟨n,hn⟩
   rw [abs_one, mul_one, abs_of_pos (show 0 < x by trop), max_eq_right hx] at hn
@@ -175,11 +175,6 @@ theorem QN_pos (i : ℕ) : 0 < QN i := by
 
 theorem Q_strictMono : StrictMono Q := by intro _ _ h; trop [Q_gap h]
 
-theorem QN_strictMono : StrictMono QN := by
-  intro i j h
-  exact_mod_cast (show (QN i : ℝˢ) < QN j from Q_strictMono h)
-
-
 /-- log of the (real, pre-rounding) horizon. -/
 @[expose] def logHorizonCore : ℝˢ :=
   hexp ((57/100000) * hlog (Q 510000000))
@@ -243,7 +238,6 @@ theorem QS_strictMono : StrictMono QS := by
   trop [Q_gap h]
 
 -- examples
-
 theorem QN_pow_two (i : ℕ) : QN i = 2 ^ Qbits i := rfl
 theorem Q_pow_two (i : ℕ) : Q i = 2 ^ Qbits i := by
   unfold Q QN
@@ -256,13 +250,6 @@ theorem Qbits_pos (i : ℕ) : 0 < Qbits i := by
 theorem Qbits_strictMono : StrictMono Qbits := by
   intro i j h
   exact_mod_cast (show (Qbits i : ℝˢ) < Qbits j by trop [bits_gap h])
-
-theorem QN_dvd {i j : ℕ} (h : i ≤ j) : QN i ∣ QN j := by
-  have hh := Qbits_strictMono.monotone h
-  unfold QN
-  standardize with hh
-  exact pow_dvd_pow _ hh
-
 
 -- Compare Q and log Q at closed numeric indices in trop.
 @[expose] def chainLog (i : ℕ) := hlog (Q i)

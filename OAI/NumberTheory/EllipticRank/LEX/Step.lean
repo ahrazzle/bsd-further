@@ -23,7 +23,7 @@ namespace Trace
 variable {τ : E.Trace} {A B : Exact E.Ω} {v : E.Mode}
 
 /-- Ready to freeze A, keeping B. -/
-def Ready (τ : E.Trace) (A B : Exact E.Ω) : Prop := τ.Good (A+B)
+def Ready (τ : E.Trace) (A B : Exact E.Ω) : Prop := τ.Good (A + B)
 
 def order (A B : Exact E.Ω) := A + B.stamp 0
 

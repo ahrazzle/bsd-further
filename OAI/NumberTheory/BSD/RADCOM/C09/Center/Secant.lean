@@ -1,7 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Moving
-public import OAI.NumberTheory.BSD.RADCOM.ALE
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Finish
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LiftProbe
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
@@ -14,15 +19,6 @@ open Set Filter
 open scoped Topology
 
 variable {G : QGroup} {a : ℕ}
-
-/-- The local signed slope estimate. -/
-@[expose] public def LocalSlope (S : Sky G a) : Prop :=
-  ∀ ⦃ι : Type⦄ [Finite ι] (B : Edges ι Packet) (D : HMat ι)
-    (x : QCol ι) (σ c : ℝ), S.Signed B D x σ c →
-    (fun _ => c) ≤ᵃ[𝓝[≠] (0:ℝ)] fun t =>
-      (S.center B (D + t • (σ • x.cov)) - S.center B D) / t
-
-namespace LocalSlope
 
 lemma segment {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} (hf : Continuous f) (D H : E) (c : ℝ)
@@ -84,16 +80,14 @@ omit [Finite ι] in
 lemma aug_add_base' (D E : HMat ι) (x : QCol ι) (s : ℝ) :
     D.aug x s + E.aug 0 0 = (D+E).aug x s := by rw [← aug_add, add_zero, add_zero]
 
-variable {S : Sky G a} (hS : S.LocalSlope) (B : Edges ι Packet)
+variable (S : Sky G a) [S.Laws] (B : Edges ι Packet)
     (D : HMat ι) (x y : QCol ι)
-include hS
-
-lemma lo :
+lemma local_lower :
     (fun _ => S.rate B D x) ≤ᵃ[𝓝[≠] (0:ℝ)] fun t =>
       (S.center B (D + t • x.cov) - S.center B D) / t := by
-  simpa only [one_smul] using hS B D x 1 _ (.inl ⟨rfl,rfl⟩)
+  simpa only [one_smul] using S.localSlope B D x 1 _ (.inl ⟨rfl,rfl⟩)
 
-lemma hi {δ : ℝ} (hδ : 0 < δ) :
+lemma local_upper {δ : ℝ} (hδ : 0 < δ) :
     (fun t => (S.center B (D + t • x.cov) - S.center B D) / t)
       ≤ᵃ[𝓝[≠] (0:ℝ)] fun _ => S.rate B (D + bump x δ) x := by
   have ht : Tendsto (fun t : ℝ => -t) (𝓝[≠] 0) (𝓝[≠] 0) :=
@@ -102,11 +96,8 @@ lemma hi {δ : ℝ} (hδ : 0 < δ) :
               (nhdsWithin_le_nhds (s := {0}ᶜ)),
        by simpa using (eventually_mem_nhdsWithin (a := (0:ℝ)) (s := {0}ᶜ))⟩
   simpa [bump, div_neg, Function.comp_def] using
-    ((hS B D x (-1) _ (.inr ⟨rfl,δ,hδ,rfl⟩)).comp_tendsto ht).neg
+    ((S.localSlope B D x (-1) _ (.inr ⟨rfl,δ,hδ,rfl⟩)).comp_tendsto ht).neg
 
-variable [S.LossLaw]
-
-omit hS in
 lemma rate_aug {t : ℝ} (ht : 0 ≤ t) :
     S.rate (B.aug 0) (D.aug x (t/a)) (y.vcat 0) ≤ t * S.rate B D y :=
   le_of_tendsto_of_tendsto (S.tendsto_loss _ _ _) ((S.tendsto_loss _ _ _).const_mul t)
@@ -126,10 +117,10 @@ lemma loss_step {t δ : ℝ} (ht : 0 ≤ t) (hδ : 0 < δ) :
   refine segment hf D _ 0 zero_le_one ?_
   intro u _
   generalize D + u • y.cov = D'
-  have h₁ := (hS.lo B (D' + bump y δ) y).const_mul ht
-  have h₂ := hS.hi (B.aug 0) (D'.aug x (t/a)) (y.vcat 0) hδ
+  have h₁ := (S.local_lower B (D' + bump y δ) y).const_mul ht
+  have h₂ := S.local_upper (B.aug 0) (D'.aug x (t/a)) (y.vcat 0) hδ
   simp only [bump_vcat, cov_vcat, aug_add_base'] at h₂
-  have hr := rate_aug (S := S) B (D'+bump y δ) x y ht
+  have hr := S.rate_aug B (D'+bump y δ) x y ht
   refine (ALE.const (sub_nonneg.mpr hr)).trans ((h₁.sub h₂).trans ?_)
   refine ALE.of_forall fun s => ?_
   dsimp only [f]
@@ -147,18 +138,18 @@ lemma loss_mono {t : ℝ} (ht : 0 ≤ t) :
   apply le_of_tendsto_of_tendsto (((ht' D).const_mul t).sub_const _)
     (((ht' (D+y.cov)).const_mul t).sub_const _)
   filter_upwards [self_mem_nhdsWithin] with _ hδ
-  exact hS.loss_step B D x y ht hδ
+  exact S.loss_step B D x y ht hδ
 
-lemma rate_mono : Monotone (fun D => S.rate B D x) := by
-  intro D D' h
+public lemma rate_mono {D D' : HMat ι} (h : D ≤ D') (x : QCol ι) :
+    S.rate B D x ≤ S.rate B D' x := by
   exact le_of_tendsto_of_tendsto (S.tendsto_loss B D x) (S.tendsto_loss B D' x)
-    ((eventually_ge_atTop 0).mono fun _ ht => hS.loss_mono B x ht h)
+    ((eventually_ge_atTop 0).mono fun _ ht => S.loss_mono B x ht h)
 
 lemma sec_down {s : ℝ} (hs : 0 ≤ s) :
     s * S.rate B D x ≤ S.center B (D + s • x.cov) - S.center B D :=
   segment (S.continuous_center B) D _ _ hs fun _ hu =>
-    (ALE.const (hS.rate_mono B x (le_add_of_nonneg_right
-      (smul_nonneg hu.1 x.cov_nonneg)))).trans (hS.lo _ _ _)
+    (ALE.const (S.rate_mono B (le_add_of_nonneg_right
+      (smul_nonneg hu.1 x.cov_nonneg)) x)).trans (S.local_lower _ _ _)
 
 lemma sec_backward {s : ℝ} (hs : 0 ≤ s) :
     S.center B D - S.center B (D - s • x.cov) ≤ s * S.rate B D x := by
@@ -177,31 +168,36 @@ lemma sec_backward {s : ℝ} (hs : 0 ≤ s) :
     unfold E
     rw [add_right_comm, sub_add_cancel]
     simp [ smul_nonneg hu.1 x.cov_nonneg]
-  exact (ALE.const (neg_le_neg (hS.rate_mono B x hle))).trans
-    (hS B E x (-1) _ (.inr ⟨rfl,δ,hδ,rfl⟩))
+  exact (ALE.const (neg_le_neg (S.rate_mono B hle x))).trans
+    (S.localSlope B E x (-1) _ (.inr ⟨rfl,δ,hδ,rfl⟩))
 
 lemma sec_up {s : ℝ} (hs : 0 ≤ s) :
     S.center B (D + s • x.cov) - S.center B D ≤ s * S.rate B (D + s • x.cov) x := by
-  simpa using hS.sec_backward B (D + s • x.cov) x hs
+  simpa using S.sec_backward B (D + s • x.cov) x hs
 
-lemma center_mono : Monotone (S.center B) := by
+public lemma secant_cov {s : ℝ} (hs : 0 ≤ s) :
+    S.center B (D + s • x.cov) - S.center B D
+      ∈ Set.Icc (s * S.rate B D x) (s * S.rate B (D + s • x.cov) x) :=
+  ⟨S.sec_down B D x hs, S.sec_up B D x hs⟩
+
+public lemma center_mono : Monotone (S.center B) := by
   apply mono_cov
   intro D x
-  have h := hS.sec_down B D x zero_le_one
+  have h := S.sec_down B D x zero_le_one
   rw [one_mul,one_smul] at h
   exact sub_nonneg.mp ((S.rate_nonneg ..).trans h)
 
 lemma left_lim :
     Tendsto (fun s => (S.center B (D + s • x.cov) - S.center B D) / s)
       (𝓝[<] 0) (𝓝 (S.rate B D x)) := by
-  refine ((hS.lo B D x).filter_mono (nhdsLT_le_nhdsNE _)).tendsto (ALE.of_eventually ?_)
+  refine ((S.local_lower B D x).filter_mono (nhdsLT_le_nhdsNE _)).tendsto (ALE.of_eventually ?_)
   filter_upwards [self_mem_nhdsWithin] with s hs
   rw [div_le_iff_of_neg hs]
-  have h := hS.sec_backward B D x (neg_nonneg.mpr (show s < 0 from hs).le)
+  have h := S.sec_backward B D x (neg_nonneg.mpr (show s < 0 from hs).le)
   rw [neg_smul, sub_neg_eq_add] at h
   linarith only [h]
 
-lemma deriv (t : ℝ) :
+public lemma deriv_center (t : ℝ) :
     HasDerivWithinAt (fun s => S.center B (D + s • x.cov))
       (S.rate B (D + t • x.cov) x) (Set.Iic t) t := by
   rw [hasDerivWithinAt_iff_tendsto_slope, Iic_sdiff_right]
@@ -210,27 +206,26 @@ lemma deriv (t : ℝ) :
     exact ⟨by simpa using (tendsto_nhdsWithin_of_tendsto_nhds
         (tendsto_id.sub_const t) (s := Iio t) (a := t)),
       (eventually_mem_nhdsWithin).mono fun s h => show s-t < 0 from sub_neg.mpr h⟩
-  refine ((hS.left_lim B (D + t • x.cov) x).comp ht).congr (fun s => ?_)
+  refine ((S.left_lim B (D + t • x.cov) x).comp ht).congr (fun s => ?_)
   rw [slope_def_field, Function.comp_apply, add_assoc, ← add_smul, add_sub_cancel]
 
-omit hS in
 lemma budget_more (E : HMat ι) :
     budget (widths a (D+E)) = budget (widths a D) * Real.exp (a * E.tr) := by
   let := Fintype.ofFinite ι
   rw [widths_add, budget_add]
   simp [widths,HMat.tr,QMat.tr,HMat.diagonal, finsum_eq_sum_of_fintype, Finset.mul_sum]
 
-lemma rate_le :
+public lemma rate_le :
     S.rate B D x ≤ Real.exp 1 * a * ‖x‖ ^ 2 * budget (widths a D) := by
   by_cases hx : x = 0
-  · subst x; simpa using hS.sec_down B D 0 zero_le_one
+  · subst x; simpa using S.sec_down B D 0 zero_le_one
   have ha : 0 < (a : ℝ) := by exact_mod_cast S.pos
   let t := (a * ‖x‖ ^ 2 : ℝ)⁻¹
   have ht : 0 < t := by unfold t; positivity
   apply le_of_mul_le_mul_right _ ht
   calc
     _ = t * S.rate B D x := by ring
-    _ ≤ _ := hS.sec_down B D x ht.le
+    _ ≤ _ := S.sec_down B D x ht.le
     _ ≤ budget (widths a (D + t • x.cov)) :=
       (sub_le_self _ (S.center_nonneg B D)).trans (S.center_le_budget ..)
     _ = _ := by
@@ -240,9 +235,13 @@ lemma rate_le :
       rw [budget_more,h]
       unfold t; field_simp
 
-lemma sub_le {E : HMat ι} (h : 0 ≤ E) :
-    S.center B (D+E) - S.center B D ≤
-      Real.exp 1 * a * E.tr * budget (widths a (D+E)) := by
+public lemma center_sub_le {D D' : HMat ι} (h : D ≤ D') :
+    S.center B D' - S.center B D ≤
+      Real.exp 1 * a * (D' - D).tr * budget (widths a D') := by
+  suffices ∀ E : HMat ι, 0 ≤ E → S.center B (D+E) - S.center B D ≤
+      Real.exp 1 * a * E.tr * budget (widths a (D+E)) by
+    simpa using this _ (sub_nonneg.mpr h)
+  intro E h
   refine HMat.nonneg_cov_induction (fun E =>
     S.center B (D+E) - S.center B D ≤
       Real.exp 1 * a * E.tr * budget (widths a (D+E))) (by simp) ?_ h
@@ -253,14 +252,14 @@ lemma sub_le {E : HMat ι} (h : 0 ≤ E) :
       exact le_mul_of_one_le_right (budget_nonneg _) (Real.one_le_exp
         (mul_nonneg (by positivity) (HMat.tr_nonneg x.cov_nonneg)))
     rw [← add_assoc, ← sub_add_sub_cancel _ (S.center B (D+E)) (S.center B D)]
-    have hsec := hS.sec_up B (D+E) x zero_le_one
+    have hsec := S.sec_up B (D+E) x zero_le_one
     rw [one_smul,one_mul] at hsec
     have := HMat.tr_nonneg h
-    refine (add_le_add (hsec.trans (hS.rate_le B _ _)) (ih.trans
+    refine (add_le_add (hsec.trans (S.rate_le B _ _)) (ih.trans
       (mul_le_mul_of_nonneg_left hb (by positivity)))).trans ?_
     apply le_of_eq; simp; ring
 
-lemma eventual_bound {α : Type} {l : Filter α} {r A k} {D : HMat ι}
+public lemma eventually_probeLoss_le {α : Type} {l : Filter α} {r A k} {D : HMat ι}
     {p : α → ι → Packet} (h : Centering a l r A k D)
     (hq : ∀ i, Tendsto (fun n => star (p n i).q) l (𝓝 (x i ())))
     (hδ : ∀ i, Tendsto (fun n => (p n i).δ) l (𝓝 0))
@@ -276,20 +275,8 @@ lemma eventual_bound {α : Type} {l : Filter α} {r A k} {D : HMat ι}
   obtain ⟨d,hd,hfd⟩ := (eventually_mem_nhdsWithin.and
     (((hf.tendsto D).comp ht).eventually_lt_const (show f D < f D + ε from by linarith))).exists
   have hr : S.rate B (D + bump x d) x ≤ f (D + bump x d) :=
-    (le_div_iff₀' hs).mpr (hS.sec_down _ _ _ hs.le)
+    (le_div_iff₀' hs).mpr (S.sec_down _ _ _ hs.le)
   filter_upwards [S.moving_upper B h x hq hδ hd (lt_of_le_of_lt hr hfd)] with n hn t ht
   exact (hn t ht).le
 
-public theorem solve : S.CenterLaw where
-  center_mono B := fun h => hS.center_mono B h
-  loss_mono B _ _ h x _ ht := hS.loss_mono B x ht h
-  rate_mono B _ _ h x := hS.rate_mono B x h
-  secant_cov B D x _ hs := ⟨hS.sec_down B D x hs,hS.sec_up B D x hs⟩
-  deriv_center B D x := hS.deriv B D x
-  rate_le B D x := hS.rate_le B D x
-  center_sub_le B D D' h := by
-    simpa using hS.sub_le B D (sub_nonneg.mpr h)
-  eventually_probeLoss_le B _ _ _ _ _ x := hS.eventual_bound B x
-
-end LocalSlope
 end OAI.NumberTheory.BSD.RADCOM.C09.Sky

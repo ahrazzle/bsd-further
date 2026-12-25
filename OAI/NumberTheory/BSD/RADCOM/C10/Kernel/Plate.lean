@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Loss
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR Function
@@ -61,7 +61,9 @@ lemma pin_ker_le {I : Type} [Fintype I]
   apply (pin_loss_le s f B R t hd hs hk (fun _ => p) hp hpeel).trans
   rw [one_pow, mul_one]
 
-lemma eventually_ker_pin [s.PPLaw] [Sweep.Service]
+/-- Spread exit with a positive-definite mixed residual. After eliminating the
+individual queries, the common exit parameter bounds each Schur diagonal. -/
+lemma eventually_ker_pin [s.PPLaw]
     {J D : Type} [Fintype J] [Fintype D]
     {A : HMat J} {G : QMat J D} {C : HMat D} (h : (HMat.block A G C).PosDef)
     {p : ℝ} (hp : p ∈ Set.Ioc (0 : ℝ) 1)

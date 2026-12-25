@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Hem
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Crochet
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 open HX NSA Growth
 open Square.Params
@@ -53,9 +53,6 @@ def vy₂ (p : HPrime) (x y : ℝˢ) (A : z.mat) : z.V₂ x p ⟶ₕ z.V₂ y p 
 /-- Crop the latter. -/
 def vy (p : HPrime) (x y : ℝˢ) (A : z.mat) : z.Vy x p ⟶ₕ z.Vy y p :=
   (vy₂ z p x y A).crop (z.B/2) z.B
-
-@[legal] theorem legal_vy₂ : Legal (vy₂ z) := by unfold vy₂; legal
-@[legal] theorem legal_vy : Legal (vy z) := by unfold vy; legal
 
 lemma vy₂_map {p} (hp : z.Has p) (h : z.Pass x y A) :
     vy₂ z p x y A =

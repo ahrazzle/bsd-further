@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.REval
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.REval
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -163,14 +163,13 @@ theorem sumOn_res {g : I → ℝˢ} (hg : Legal g) (h : ∀ i ∈ s, G.Mod (g i)
 
 theorem sumOn_insert {i : I} (hi : i ∉ s) (hf : Legal f) :
     sumOn (insert i s) f = f i + sumOn s f := by
-  obtain ⟨a,h⟩ := hf.approxRes_on (count (insert i s))
+  obtain ⟨a, h⟩ := hf.approxRes_on (count (insert i s))
   rw [supp_count] at h
   have e : hsumOn (insert i s) a = a i + hsumOn s a := by
     standardize with hi
-    classical
-    simpa only [FMeasure.eval_count] using Finset.sum_insert (f:=a) hi
-  rtrop only [e,h i (by simp),sumOn_approx s (by legal) (fun j hj => h j (by simp [hj])),
-    sumOn_approx (insert i s) (by legal) h]
+    simp [hi]
+  rtrop only [e, h i (by simp), sumOn_approx s (legal_ieval_const a)
+    (fun j => h j ∘ HFinset.mem_insert.mpr ∘ Or.inr), sumOn_approx _ (legal_ieval_const a) h]
 
 
 theorem sumOn_empty (hf : Legal f) : sumOn ∅ f = 0 := by
@@ -184,11 +183,11 @@ theorem sumOn_spike {i : I} (hi : i ∈ s) (c : G.R) :
   have h := sumOn_approx s
     (g:=fun j => if i = j then c.val else 0) (by legal)
     (f:=fun j => if i = j then c else 0) (fun j _ => by
-      by_cases hij : i = j <;> simp only [hij,ite_true,ite_false] <;> rtrop)
+      split <;> rtrop)
   have e : hsumOn s (fun j => if i = j then c.val else 0) = c.val := by
-    standardize with hi; simp [hi]
-  rw [e] at h
-  rtrop only [h]
+    standardize with hi
+    simp [hi]
+  rtrop only [e, h]
 
 theorem single_le_sumOn (hf : Legal f) (h : ∀ i ∈ s, 0 ≤ f i) {i : I} (hi : i ∈ s) :
     f i ≤ sumOn s f := by

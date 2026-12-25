@@ -18,11 +18,10 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set Filter
-open scoped Topology
 
-variable {W : Coh} {G : QGroup} {Φ : CoreAction W G}
-  {A : W.C.Ob} {a b x : W.G.Cut}
-  {ι κ : Type*} {p : Pens ι W.G.Cut}
+variable
+  {W : Coh} {G : QGroup}
+  {Φ : CoreAction W G} {A : W.C.Ob} {a b x : W.G.Cut} {ι κ : Type*} {p : Pens ι W.G.Cut}
 
 namespace CoreAction
 
@@ -37,7 +36,6 @@ lemma tgt_trPens (p : Pens ι W.G.Cut) (z : Z G) (i : ι) :
 
 lemma trPens_reindex (p : Pens ι W.G.Cut) (f : κ → ι) (z : Z G) :
     Φ.trPens A (p.reindex f) z = (Φ.trPens A p z).reindex f := rfl
-
 
 lemma trPens_empty (z : Z G) : Φ.trPens A .empty z = .empty := by
   rw [trPens, Pens.map_empty, Pens.scale_empty]
@@ -60,20 +58,7 @@ lemma trPens_one (hc : ∀ i, Φ.Core A (p.tgt i)) : Φ.trPens A p 1 = p :=
   Pens.ext (funext fun _ => by rw [w_trPens,Z.R_one,one_mul])
     (funext fun i => (hc i).tr_one)
 
-
-variable [Φ.Basic]
-
-lemma trPens_trPens (hc : ∀ i, Φ.Core A (p.tgt i)) (z y : Z G) :
-    Φ.trPens A (Φ.trPens A p z) y = Φ.trPens A p (z * y) :=
-  Pens.ext
-    (funext fun _ => by rw [w_trPens,w_trPens,w_trPens,Z.R_mul]; ring)
-    (funext fun i => (hc i).tr_tr z y)
-
-lemma trPens_trPens_inv (hc : ∀ i, Φ.Core A (p.tgt i)) (z : Z G) :
-    Φ.trPens A (Φ.trPens A p z) z⁻¹ = p := by
-  rw [Φ.trPens_trPens hc, mul_inv_cancel, Φ.trPens_one hc]
-
-variable {Φ} [Fintype ι]
+variable {Φ} [Φ.Basic] [Fintype ι]
 
 lemma Core.loss_tr (hx : Φ.Core A x) (hc : ∀ i, Φ.Core A (p.tgt i)) (z : Z G) :
     (Φ.trPens A p z).loss (Φ.tr A x z) = z.R * p.loss x := by
@@ -121,7 +106,6 @@ lemma Coh.Neutral.P_tr (Φ : CoreAction W G) [Φ.PScaling] (h : W.Neutral A)
 
 namespace CoreAction.Code
 variable [Φ.PScaling]
-
 
 lemma clamped_tr (ha : Φ.Code A a) (hb : Φ.Code A b)
     (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))

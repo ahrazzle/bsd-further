@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.FW.Board
@@ -86,8 +87,6 @@ def r : Rise p :=
 /-- Context-independent step ID (block and count). -/
 def id : PortID := ⟨f.a,f.r.bit⟩
 
-@[simp] theorem src : f.r.src = f.s.toShape := rfl
-@[simp] theorem dst : f.r.dst = f.t.toShape := rfl
 @[simp] theorem hue : f.r.hue = f.i := rfl
 
 def encode (p : Stage) : Step p ↪ Board p × Hue :=

@@ -11,17 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Velo
 variable {P : Type*} [Lattice P] [Zero P] [Kit P] {Q : Type*} [Lattice Q] [Zero Q] [Kit Q]
 variable {f g : Label} {x y : P}
 
-lemma D_seg_left (x y : P) {t} (ht : UnitSeg t) :
-    D (seg x y t) x ≤ t^2 * D x y := by
-  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
-  rw [D_self,D_sym y x]
-  ring
-lemma D_seg_right (x y : P) {t} (ht : UnitSeg t) :
-    D (seg x y t) y ≤ (1-t)^2 * D x y := by
-  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
-  rw [D_self]
-  ring
-
 lemma D_chain {z : P} (h : x ≤ y) (k : y ≤ z) :
     D x y + D y z ≤ D x z := by
   have m := sorting x y z y
@@ -55,16 +44,25 @@ lemma map_inf (e : D (T x) (T y) = D x y) : T (x ⊓ y) = T x ⊓ T y := by
   rw [D_sym _ (T x), D_sym _ x] at l
   linear_combination (l+r+D_bot x y-D_bot (T x) (T y)-e)/2
 
+lemma map_seg (e : D (T x) (T y) = D x y) {t} (ht : UnitSeg t) :
+    T (seg x y t) = seg (T x) (T y) t := by
+  symm
+  apply eq_of_D
+  refine le_trans (cat _ _ _ ht) ?_
+  rw [D_sym (T x), D_sym (T y), e]
+  have l := mul_le_mul_of_nonneg_left ((h.bound ..).trans (D_seg_left x y ht)) ht.compl.1
+  have r := mul_le_mul_of_nonneg_left ((h.bound ..).trans (D_seg_right x y ht)) ht.1
+  linear_combination l+r
+
 end Shrinks
 
 /-- Pushes tangent points with fixed displacement governed by a tilt. -/
 structure Push (b : P → ℝ) (T : P → P) (K : ℝ) : Prop extends Shrinks T where
   fixed (x : P) : D (T x) x = K
-  upper (x y : P) : D (T x) y ≤ D x y + K + 2*(b x - b y)
+  upper (x y : P) : D (T x) y ≤ D x y + K + 2 * (b x - b y)
 
 namespace Push
-variable {A : Plane P} {b : P → ℝ} {T : P → P} {K : ℝ}
-  (h : Push b T K) (k : A.Active b)
+variable {A : Plane P} {b : P → ℝ} {T : P → P} {K : ℝ} (h : Push b T K) (k : A.Active b)
 include h k
 
 omit k in
@@ -102,6 +100,11 @@ lemma sup (p : PL f) (q : PL g) :
 lemma inf (p : PL f) (q : PL g) :
     T (A.render (fun z => min (f z) (g z))) = T (A.render f) ⊓ T (A.render g) := by
   rw [A.render_inf p q,h.toShrinks.map_inf (h.sharp k p q)]
+
+lemma chord (p : PL f) (q : PL g) {t} (ht : UnitSeg t) :
+    T (A.render (fun z => (1-t)*f z + t*g z)) =
+      seg (T (A.render f)) (T (A.render g)) t := by
+  rw [A.render_seg p q ht,h.toShrinks.map_seg (h.sharp k p q) ht]
 
 end Push
 end OAI.NumberTheory.RankCircuits.Velo

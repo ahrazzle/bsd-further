@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Flat
 
@@ -73,8 +74,7 @@ private lemma do_pivot (x y : Flat K R) (M : Matrix R R K) (e : M = x.trans y)
     simp [a,b,pivot,h₁,h₂] <;> field_simp <;> ring
 
 private def iso (M : Matrix R R K) : Finset (R × R) :=
-  Finset.univ.filter fun (i,j) =>
-    M i j ≠ 0 ∧ (∀ r, r ≠ i → M r j = 0) ∧ (∀ s, s ≠ j → M i s = 0)
+  Finset.univ.filter fun (i, j) => M i j ≠ 0 ∧ (∀ r, r ≠ i → M r j = 0) ∧ (∀ s, s ≠ j → M i s = 0)
 
 private lemma mem_iso {M : Matrix R R K} {i j : R} :
     (i,j) ∈ iso M ↔ M i j ≠ 0 ∧ (∀ r, r ≠ i → M r j = 0) ∧ (∀ s, s ≠ j → M i s = 0) := by
@@ -209,9 +209,10 @@ structure Chart (C : Cost K) (x y : Flat K R) where
   second : C.Same y (z.set b)
   wt : z.wt = x.wt
 
-def chart (C : Cost K) (x y : Flat K R) : C.Chart x y := Classical.choice (by
-  obtain ⟨z,b,h,g,w⟩ := C.common x y
-  exact ⟨z,b,h,g,w⟩)
+def chart (C : Cost K) (x y : Flat K R) : C.Chart x y :=
+  Classical.choice (by
+    obtain ⟨z, b, h, g, w⟩ := C.common x y
+    exact ⟨z, b, h, g, w⟩)
 
 namespace Chart
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Close.Sleep
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Close.Sleep
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 
 namespace Assembly.Cab
-variable [PlaceAPI] [SQ.Passage]
 open Shore
 variable {z : Archive} {s t : Slot} {F : Cab z} {p : HPrime}
 variable {q r : HParam} {a b : Param}
@@ -19,7 +18,6 @@ local notation "Ω" => z.main.G
 
 
 section
-omit [PlaceAPI] [SQ.Passage]
 
 lemma compact_turn (hs : s.Good gS) (hx : x ≼ hsqrt s.a) : Turn (-ticks x) := by
   unfold Pas.Turn; push_cast; trop
@@ -57,7 +55,6 @@ lemma compact_fade (hs : s.Good gS) (h : j / shearBase - x ≺ hsqrt s.a) :
 end
 
 
-omit [SQ.Passage] in
 lemma glide_furl (F : Cab z) (s) (x) :
     F.glide s x = F.furl s F.air.home (-ticks x) := by
   rw [glide,Torch.swing_eq,furl,

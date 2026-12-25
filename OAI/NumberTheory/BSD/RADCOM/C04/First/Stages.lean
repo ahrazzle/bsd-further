@@ -1,53 +1,30 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
+public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
+public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+import OAI.NumberTheory.BSD.RADCOM.C04.First.CanvasProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
+import OAI.NumberTheory.BSD.RADCOM.C04.First.DigitProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.DrawingProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.SlotProof
 
 /-!
-# Stages building a valid first system
+# Building a valid first system in stages
 -/
 
-@[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.First
-open Tape OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.RankCircuits
+open OAI.NumberTheory.HeckeWeil.AR
 
-class SlotStage : Prop where
-  slots (T : First) [T.Seed] : T.Slots
-  localData (T : First) [T.Seed] [T.Slots] : T.Local
+variable [LogChebot] [AngleAPI.{1, 0}] [CutAPI.{1}] (T : First) [T.Seed]
 
-class LowerStage : Prop where
-  lower (T : First) [T.Seed] [T.Slots]
-      {d : Dim T.M} {B : Box} {w : ℝ}
-      (p : Nat.Primes) (hp : Unram T.K p)
-      (hw : 2 * B.h * lg p < w)
-      {x : T.L d w}
-      (hhom : ∀ I ≤ B.band,
-        I.ell / B.ell * len x ≤ len (x ⊓ T.slots d w (B.withBand I)))
-      (y : T.L d w) :
-    ENNReal.ofReal ((w - 2 * B.h * lg p) * B.avgNu * len x) ≤
-      (T.arith d w).eht y + ENNReal.ofReal (2 * w * B.nuHi * dist x y)
-
-class DrawingStage : Prop where
-  drawing (T : First) [T.Seed] [T.Slots] : T.Drawing
-
-/-- May use lower stage for the lower price bound. -/
-class CanvasStage : Prop where
-  canvas (T : First) [T.Seed] [T.Slots] [T.Drawing] : T.Canvas
-  price (T : First) [T.Seed] [T.Slots] [T.Drawing]
-    {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) : T.Price C
-
-class DigitStage : Prop where
-  digit (T : First) [T.Seed] [T.Slots] [T.Drawing] : T.Radices
-
-theorem seed_thm [SlotStage] [DrawingStage] [CanvasStage] [DigitStage] :
-    SeedThm where
-  valid T _ :=
-    have := SlotStage.slots T
-    have := DrawingStage.drawing T
-    { CanvasStage.canvas T, SlotStage.localData T, DigitStage.digit T with
-      toSlots := inferInstance
-      toAct := inferInstance }
-  price T _ _ hc hf :=
-    have := SlotStage.slots T
-    have := DrawingStage.drawing T
-    CanvasStage.price T hc hf
+/-- Maximal rank and other component laws. -/
+public theorem valid_of_seed : T.Valid :=
+  have := T.slots_of_seed
+  have := T.drawing_of_seed
+  { T.canvas_of_seed, T.local_of_seed, T.radices_of_seed with
+    toSlots := inferInstance
+    toAct := inferInstance }
 
 end OAI.NumberTheory.BSD.RADCOM.First

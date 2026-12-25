@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Clarina.Frame
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Note
@@ -50,24 +51,26 @@ private lemma frame_whirl {c : ℝ≥0} (hc : (t.breath v).map (t.frame v h) = c
     whirl_def]
   simp only [ping_def, frame_ψ v h,map_div₀,map_neg,frame_cross,project_det]
 
-@[no_expose] def clarina : t.Note v where
+@[no_expose]
+def clarina : t.Note v where
   play g x := tone (project v h g) (t.frame v h x)
-  cont := continuous_tone ((continuous_project v h).comp continuous_fst)
-    ((t.continuous_frame v h).comp continuous_snd)
+  cont :=
+    continuous_tone ((continuous_project v h).comp continuous_fst)
+      ((t.continuous_frame v h).comp continuous_snd)
   integrable g := by
-    obtain ⟨c,hc⟩ := t.frame_vol v h
+    obtain ⟨c, hc⟩ := t.frame_vol v h
     change Integrable (tone (project v h g) ∘ t.frame v h) _
     refine (t.frame_emb v h).measurableEmbedding.integrable_map_iff.mp ?_
     rw [hc]
     exact (integrable_tone _).smul_measure_nnreal
-  play_diagA u g x := by rw [project,map_mul,map_diagA,tone_diagA]
+  play_diagA u g x := by rw [project, map_mul, map_diagA, tone_diagA]
   play_upper u g x := by
-    rw [t.frame_sign v h,project,map_mul,map_upper,tone_upper]
+    rw [t.frame_sign v h, project, map_mul, map_upper, tone_upper]
     rfl
   play_lower u g y := by
-    obtain ⟨c,hc⟩ := t.frame_vol v h
-    rw [frame_whirl t v h hc, frame_whirl t v h hc,t.frame_sign v h,map_neg,
-        project,map_mul,map_lower,tone_lower,mul_smul_comm]
+    obtain ⟨c, hc⟩ := t.frame_vol v h
+    rw [frame_whirl t v h hc, frame_whirl t v h hc, t.frame_sign v h, map_neg, project, map_mul,
+      map_lower, tone_lower, mul_smul_comm]
     rfl
   nonneg x := by rw [map_one]; exact (tone_one _).le
   pos := by rw [map_one]; exact tone_one _

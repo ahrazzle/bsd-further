@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Reverb
 public import OAI.NumberTheory.EllipticRank.SAM.Transfer
@@ -7,10 +8,8 @@ public import OAI.NumberTheory.EllipticRank.SAM.Bits
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.SAM
 open OAI.NumberTheory.RankCircuits NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : HX.Sig G} {C : HX G kx} {V : C.Obj}
 
@@ -38,7 +37,6 @@ def effort (R : Draw c (Ray I)) (F : X.Flag) :=
   ravg fun i => r.work (R.read i) F
 
 @[legal] theorem legal_mark (T p) : Legal (r.mark T p) := by unfold mark; legal
-@[legal] theorem legal_effort (R) : Legal (r.effort R) := by unfold effort; legal
 
 open Flag
 

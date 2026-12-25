@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.UWeb
 public import OAI.NumberTheory.HeckeWeil.G.UCopies
@@ -15,8 +16,6 @@ open OAI.NumberTheory.HeckeWeil.AR Filter
 open scoped Topology BigOperators
 
 namespace Ultra
-
-open Aux
 
 variable {ι : Type 1} {U : Ultrafilter ι} {F : ι → Frame}
 variable [∀ i, Copies (F i)] {W : ∀ i, Web (F i)}
@@ -71,17 +70,6 @@ private lemma lo (hx : Lim x a) (hy : Lim y b) (I : Slots) (j : I) :
   · simpa [h] using hx
   · simpa [h] using hy
 
-private lemma lp (hx : Lim x a) (hy : Lim y b) :
-    Lim (fun i => x i ⊕ᵍ y i) (a ⊕ᵍ b) := by
-  apply lim_stack
-  intro k
-  cases k
-  · exact hx
-  · exact hy
-
-private lemma ls (hx : Lim x a) (hy : Lim y b) :
-    Lim (fun i => shear (x i) (y i)) (shear a b) :=
-  (lp hx hy).gmix _ _
 end
 
 lemma ctrl_web (I : Slots) (g : I → (A ⟶ᵍ B)) (a : I → web U W A) :
@@ -97,34 +85,9 @@ lemma ctrl_web (I : Slots) (g : I → (A ⟶ᵍ B)) (a : I → web U W A) :
 
 variable [Free U]
 
-lemma elim_web (a b u v : web U W A)
-    (h₁ : u ≤ a) (h₂ : u ≤ b) (h₃ : a ≤ v) (h₄ : b ≤ v) :
-    shear a b ⊓ (v ⊕ᵍ u) = ((a ⊓ b) ⊕ᵍ u) ∧
-    shear a b ⊔ (v ⊕ᵍ u) = (v ⊕ᵍ (a ⊔ b)) := by
-  let x := fun i => u.rep i ⊓ (a.rep i ⊓ b.rep i)
-  let y := fun i => v.rep i ⊔ (a.rep i ⊔ b.rep i)
-  have hx : Lim x u := by
-    have e := u.lim_rep.inf (a.lim_rep.inf b.lim_rep)
-    exact (inf_eq_left.mpr (le_inf h₁ h₂)) ▸ e
-  have hy : Lim y v := by
-    have e := v.lim_rep.sup (a.lim_rep.sup b.lim_rep)
-    exact (sup_eq_left.mpr (sup_le h₃ h₄)) ▸ e
-  have h := fun i => Blocks.shear_elim (a.rep i) (b.rep i) (x i) (y i)
-    (inf_le_right.trans inf_le_left) (inf_le_right.trans inf_le_right)
-    (le_sup_left.trans le_sup_right) (le_sup_right.trans le_sup_right)
-  constructor
-  · exact ((ls a.lim_rep b.lim_rep).inf (lp hy hx)).eq
-      (lp (a.lim_rep.inf b.lim_rep) hx) fun i => (h i).1
-  · exact ((ls a.lim_rep b.lim_rep).sup (lp hy hx)).eq
-      (lp hy (a.lim_rep.sup b.lim_rep)) fun i => (h i).2
-
 instance : Blocks (web U W) where
   stack_inf I _ a b := (lim_stack I fun j => (a j).lim_rep.inf (b j).lim_rep).eq
     ((st I a).inf (st I b)) fun _ => Blocks.stack_inf ..
-  stack_sup I _ a b := (lim_stack I fun j => (a j).lim_rep.sup (b j).lim_rep).eq
-    ((st I a).sup (st I b)) fun _ => Blocks.stack_sup ..
-  stack_shift I _ a s := (lim_stack I fun j => (a j).lim_rep.shiftConst s).eq
-    ((st I a).shiftConst s) fun _ => Blocks.stack_shift ..
   dist_stack I _ a b := by
     rw [← Fintype.expect_eq_sum_div_card]
     refine unique_real (((st I a).dist (st I b)).pow 2)
@@ -150,8 +113,6 @@ instance : Blocks (web U W) where
     ((a.lim_rep.gmix I g).gmix I h) fun _ => Blocks.mix_trans ..
   mix_inf I _ g a b := ((a.lim_rep.inf b.lim_rep).gmix I g).eq
     ((a.lim_rep.gmix I g).inf (b.lim_rep.gmix I g)) fun _ => Blocks.mix_inf ..
-  mix_shift I _ g a s := ((a.lim_rep.shiftConst s).gmix I g).eq
-    ((a.lim_rep.gmix I g).shiftConst s) fun _ => Blocks.mix_shift ..
   dist_mix I _ g a b := unique_real
     ((a.lim_rep.gmix I g).dist (b.lim_rep.gmix I g))
     (a.lim_rep.dist b.lim_rep) fun _ => Blocks.dist_mix ..
@@ -173,6 +134,5 @@ instance : Blocks (web U W) where
     obtain ⟨x, y, hx, hy, h⟩ := UL.exists_lim_le h
     exact ((lo hy hx I j).gmix I g).eq (lo hy hx I k) fun i =>
       Blocks.mix_only I g j k hg _ _ (h i)
-  shear_elim := elim_web
 
 end OAI.NumberTheory.HeckeWeil.G.Ultra.Aux

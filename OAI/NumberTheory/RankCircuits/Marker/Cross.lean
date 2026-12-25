@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Marker.Orbit
@@ -84,7 +85,7 @@ theorem regular (r : Reference P k R) (a : Echo P k R X) (b : Echo P k R Y) :
     rw [len_aut] at g
     have f : dsq R (s R) ≼ₐ[Q 466] 1 + voice x := r.bound x hx
     change (dsq X Y + dsq R (s R) - dsq X (s Y))^2 ≼ₐ[Q 466] 1 + voice x
-    trop +ring only [t,g,a.near,b.near,f,
+    trop only [t,g,a.near,b.near,f,
       (len X (s Y) - len R (s R)) * (len X (s Y) + len R (s R))]
 
 theorem residual_quad (r : Reference P k R) (a : Echo P k R X) (b : Echo P k R Y)

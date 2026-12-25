@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Lab
 
@@ -16,25 +17,23 @@ with probe q on a tree stage.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 namespace Patch
 
 variable (P : Patch W) (s : Finset ℕ) (M : Border)
 
-def profile (q : QCol ℕ) (t : ℝ) : ℝ :=
-  M.μ * (M.ratio s P.hi q t - M.ratio s P.lo q t)
+def profile (q : QCol ℕ) (t : ℝ) : ℝ := M.μ * (M.ratio s P.hi q t - M.ratio s P.lo q t)
 
-def slope : ℝ :=
-  M.mass s P.hi - M.mass s P.lo
+def slope : ℝ := M.mass s P.hi - M.mass s P.lo
 
 def asym (q : QCol ℕ) (t : ℝ) : ℝ :=
   t * P.slope s M + (M.degree s P.hi q.cov - M.degree s P.lo q.cov)
 
-def survey (A : HMat ℕ) : ℝ :=
-  len (P.hi s ∅ A) - len (P.lo s ∅ A)
+def survey (A : HMat ℕ) : ℝ := len (P.hi s ∅ A) - len (P.lo s ∅ A)
 
 section
 omit [C.Tensor]
@@ -64,8 +63,9 @@ lemma asym_add (q t b) :
 end
 
 variable {P s M} {r : Finset ℕ} {b} {q : QCol ℕ}
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma Valid.profile_inf (h : P.Valid s) (m : M.Valid W.k s r)
@@ -94,7 +94,7 @@ lemma Valid.asym_clear (h : P.Valid s) (m : M.Valid W.k s r)
   rw [profile_clear _ _ _ e, max_eq_left (by linarith)]
   ring
 
-lemma asym_bound_term [Variation] {c u} (h : Term W s c u)
+lemma asym_bound_term {c u} (h : Term W s c u)
     (m : M.Valid W.k s r) (pos : 0 < M.μ)
     (x : W.k.Pin r b q) (a) :
     (term W c u).asym s M q a ≤ (a + M.D.quad q) * (term W c u).slope s M := by
@@ -109,8 +109,7 @@ lemma asym_bound_term [Variation] {c u} (h : Term W s c u)
         (sub_le_self _ (smul_nonneg (inv_nonneg.mpr ok) (QMat.cov_nonneg _)))) pos.le)
     ok
 
-omit [Appending] in
-lemma Valid.continuous_survey [Variation] (p : P.Valid s) :
+lemma Valid.continuous_survey (p : P.Valid s) :
     ContinuousOn (P.survey s) {A | W.Valid s A} :=
   p.upper.continuous_len.sub p.lower.continuous_len
 
@@ -124,8 +123,7 @@ def q := E.Z * E.x
 
 lemma pin_q : W.k.Pin G.coords.axes E.color E.q := E.cross.mul_pin E.pin
 
-def price (i : G.Tree W) (P : Patch W) (A : HMat ℕ) : ℝ :=
-  P.asym i.axes i.border E.q (A.quad E.x)
+def price (i : G.Tree W) (P : Patch W) (A : HMat ℕ) : ℝ := P.asym i.axes i.border E.q (A.quad E.x)
 
 lemma price_add (i : G.Tree W) (P : Patch W) (A B : HMat ℕ) :
     E.price i P (B + A) = B.quad E.x * mass i P + E.price i P A := by
@@ -144,9 +142,9 @@ lemma intercept (p : P.Valid i.axes) (a : W.Valid E.r A) {r t : ℝ}
   rw [Function.comp_apply, E.grow_double, E.eu_eq p a]
   ring
 
-
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 /-- Profile from appending to an arbitrary border on stage axes. -/

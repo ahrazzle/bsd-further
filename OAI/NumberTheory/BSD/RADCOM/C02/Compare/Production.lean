@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Act
 
@@ -152,12 +153,14 @@ lemma sum {x : N → Play c ξ} {R : N → ξ → ξ → Prop}
 
 end Wins
 
-/-- `P` reserves `Q`: amid P, one can use all packet availability from Q.
-A projection on readings is specified. -/
+/--
+`P` reserves `Q`: amid P, one can use all packet availability from Q.
+A projection on readings is specified.
+-/
 inductive Reserves (P : Package D F α) (Q : Package D F β) (f : α → β) : Prop
-  | byProjection (g : P.Ω → Q.Ω)
-    (read : Q.read ∘ g = f ∘ P.read)
-    (extra : ∀ v j, ∃ z, P.state v j = pre g (Q.state v j) + z)
+  | byProjection
+    (g : P.Ω → Q.Ω)
+    (read : Q.read ∘ g = f ∘ P.read) (extra : ∀ v j, ∃ z, P.state v j = pre g (Q.state v j) + z)
 
 lemma Reserves.refl (P : Package D F α) : Reserves P P id := by
   refine .byProjection id rfl fun v j => ⟨0, ?_⟩
@@ -193,14 +196,17 @@ structure Reservation (G : Gala c) where
 
 attribute [instance] Reservation.fin Reservation.inh
 
-/-- Protocol feasible. Reserve a package; win on any package with that
+/--
+Protocol feasible. Reserve a package; win on any package with that
 reservation. The required coverage and priced package fee are just
-for the reservation. -/
+for the reservation.
+-/
 def Feasible [Finite ξ] (G : Gala c) (s r : ℝ) (x : Play c ξ) (R : ξ → ξ → Prop) (b : ℝ) : Prop :=
   ∃ Q : Reservation G, ∀ {α : Type} (P : Package c.deck F α) (f : α → Q.β),
-    Reserves P Q.pkg f →
-    Wins P G s r x R (fun i j => f (P.read i) = f (P.read j))
-      (b - packageFee Q.pkg c.rhythm.mass r)
+    Reserves P Q.pkg f
+      → Wins P G s r x R
+        (fun i j => f (P.read i) = f (P.read j))
+        (b - packageFee Q.pkg c.rhythm.mass r)
 
 namespace Feasible
 variable [Finite ξ]
@@ -249,11 +255,10 @@ end Feasible
 
 /-- Repeatable feasibility for any pulled assembly. -/
 def Rehearsed (G : Gala c) (s r : ℝ) (x : Play c α) (R : α → α → Prop) (b : ℝ) : Prop :=
-  ∃ m : ℕ, 0 < m ∧
-    ∀ (k : ℕ) (_ : 0 < k) (_ : m ∣ k)
-      {ξ : Type} [Finite ξ] [Nonempty ξ] (f : Fin k → ξ → α),
-      Feasible G s r (∑ i, Play.pull (f i) x)
-        (fun j l => ∀ i, R (f i j) (f i l)) (k*b)
+  ∃ m : ℕ,
+    0 < m
+      ∧ ∀ (k : ℕ) (_ : 0 < k) (_ : m ∣ k) {ξ : Type} [Finite ξ] [Nonempty ξ] (f : Fin k → ξ → α),
+        Feasible G s r (∑ i, Play.pull (f i) x) (fun j l => ∀ i, R (f i j) (f i l)) (k * b)
 
 namespace Rehearsed
 variable {x : Play c α} {R : α → α → Prop} {b : ℝ}

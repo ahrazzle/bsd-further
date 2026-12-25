@@ -7,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 open Gate Gems DeskTheory Real
 
@@ -15,12 +14,10 @@ namespace Production.Panel
 variable {z : Production} {S : z.Shape} (p : z.Panel S)
 
 /-- Integer-coordinate log bound `w` (raw, not divided by n). -/
-def Box (w : ℝ) (x : p.Line) :=
-  ∀ j, z.Range w (x j)
+def Box (w : ℝ) (x : p.Line) := ∀ j, z.Range w (x j)
 
 /-- A timbrous line. -/
-def Timbre (c : z.StageDoor) (x : c.Ω → p.Line) :=
-  ∀ j, z.Timbre c (fun a => x a j)
+def Timbre (c : z.StageDoor) (x : c.Ω → p.Line) := ∀ j, z.Timbre c (fun a => x a j)
 
 /-- Range and timbre for all voices. -/
 structure Blend (c : z.StageDoor) (w : ℝ) (x : c.Ω → p.Line) : Prop where
@@ -71,21 +68,13 @@ lemma Blend.add (hx : p.Blend c u x) (hy : p.Blend c w y) :
     p.Blend c (max u w + 1) (x + y) :=
   ⟨fun a => (hx.range a).add (hy.range a),fun j => (hx.timbre j).add (hy.timbre j)⟩
 
-lemma Blend.left (h : p.Blend c u x) :
-    p.Blend (c.prod d) u (x ∘ Prod.fst) :=
-  ⟨fun a => h.range a.1,fun j => (h.timbre j).left⟩
-
-lemma Blend.right (h : p.Blend c u x) :
-    p.Blend (d.prod c) u (x ∘ Prod.snd) :=
-  ⟨fun a => h.range a.2,fun j => (h.timbre j).right⟩
-
 variable [Laws z.theater.P]
 
 /-- Line entropy cap via individual timbre caps and subadditivity. -/
 lemma Blend.cap (h : p.Blend c w x) (pos : 0 ≤ w) :
     c.ent x / z.stage.E z.shard ≤ Nat.card p.T * ((w + 2) / z.n) := by
-  rw [div_le_iff₀ (z.stage.E_pos _),mul_assoc,← Gate.FSum.const]
-  exact (subadd c x).trans (Gate.FSum.le fun j =>
+  rw [div_le_iff₀ (z.stage.E_pos _),mul_assoc,← Housing.FS.const]
+  exact (subadd c x).trans (Housing.FS.le fun j =>
     (div_le_iff₀ (z.stage.E_pos _)).mp ((h.timbre j).cap pos (fun a => h.range a j)))
 
 lemma Blend.record_cap (h : p.Blend c w x) (pos : 0 ≤ w) :

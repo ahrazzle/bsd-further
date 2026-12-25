@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Series
@@ -13,11 +14,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open Module
 
-variable {M N : Type} [AddCommGroup M] [Module ℂ M]
-  [AddCommGroup N] [Module ℂ N] {d e : ℕ}
+variable {M N : Type} [AddCommGroup M] [Module ℂ M] [AddCommGroup N] [Module ℂ N] {d e : ℕ}
 
 structure Thin (M : Type) [AddCommGroup M] [Module ℂ M] (d : ℕ) : Prop where
   finite : FiniteDimensional ℂ M
@@ -122,7 +121,6 @@ by the level-one norm trick; keep track of the number of points. -/
 
 open UpperHalfPlane CongruenceSubgroup ModularForm MatrixGroups
 
-
 lemma thin_one (k : ℕ) : Thin (ModularForm 𝒮ℒ k) (k+1) := by
   refine ⟨inferInstance,?_⟩
   rcases Nat.even_or_odd k with h|h
@@ -134,11 +132,10 @@ lemma thin_one (k : ℕ) : Thin (ModularForm 𝒮ℒ k) (k+1) := by
     rw [finrank_eq_of_rank_eq e]
     exact Nat.zero_le _
 
-def indexCost (G : Subgroup (GL (Fin 2) ℝ)) : ℕ :=
-  Nat.card (𝒮ℒ ⧸ G.subgroupOf 𝒮ℒ)
+def indexCost (G : Subgroup (GL (Fin 2) ℝ)) : ℕ := Nat.card (𝒮ℒ ⧸ G.subgroupOf 𝒮ℒ)
 
-def mEval (G : Subgroup (GL (Fin 2) ℝ)) [G.HasDetOne] (k : ℤ) (z : ℍ) :
-    ModularForm G k →ₗ[ℂ] ℂ where
+def mEval (G : Subgroup (GL (Fin 2) ℝ)) [G.HasDetOne] (k : ℤ) (z : ℍ)
+    : ModularForm G k →ₗ[ℂ] ℂ where
   toFun f := f z
   map_add' _ _ := rfl
   map_smul' _ _ := rfl

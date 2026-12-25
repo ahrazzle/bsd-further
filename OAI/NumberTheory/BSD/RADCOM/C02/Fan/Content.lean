@@ -19,7 +19,6 @@ open scoped RealInnerProductSpace
 
 local notation "γ" => stdGaussian Base
 
-
 lemma integral_dR_id {a b : ℝ} (ha : 0 < a) (hb : a ≤ b) :
     IntegrableOn (fun x => x) (Ioo a b) dR ∧
     (∫ x in Ioo a b, x ∂dR) = Real.log (b/a) := by

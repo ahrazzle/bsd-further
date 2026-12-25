@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Input
@@ -50,7 +51,6 @@ lemma overlap_add_right :
     overlap P (Q+Q') x = overlap P Q x + overlap P Q' x := by
   simp only [overlap, Profile.add_apply, mul_add]
   exact integral_add (overlap_integrable ..) (overlap_integrable ..)
-
 
 lemma overlap_congr {P P' Q Q' : Profile G} (hP : P =ᵐ[kappa G] P')
     (hQ : Q =ᵐ[kappa G] Q') : overlap P Q x = overlap P' Q' x := by
@@ -114,7 +114,7 @@ lemma integrable_overlap (j : ℕ) :
   overlap_integrable_comp P Q (measurable_site R p j)
 
 /-- Angular conjugation by x. -/
-def twist (x : G) (z : Z G) : Z G := ⟨0,x⟩ * z * (⟨0,x⟩ : Z G)⁻¹
+def twist (x : G) (z : Z G) : Z G := ⟨0, x⟩ * z * (⟨0, x⟩ : Z G)⁻¹
 
 @[simp] lemma t_twist (x : G) (z : Z G) : (twist x z).t = z.t := by simp [twist]
 
@@ -134,9 +134,9 @@ lemma integrable_twist (j : ℕ) :
 
 /-- Single-prime savings averaged over simultaneous right rotations. -/
 def avgSave (S : Rotation B G) (D E : Profile G) (s : B.good) : ℝ :=
-  logPrime s * ∑ j ∈ Finset.Icc 1 2,
-    ∫ x, overlap D E (twist x.1 ((S.α ⟨s,x.2⟩)^(j : ℕ))) ∂G.haar.prod (B.μ s)
-
+  logPrime s
+    * ∑ j ∈ Finset.Icc 1 2,
+      ∫ x, overlap D E (twist x.1 ((S.α ⟨s,x.2⟩)^(j : ℕ))) ∂G.haar.prod (B.μ s)
 
 lemma avgSave_add_left (P' : Profile G) :
     avgSave R (P+P') Q p = avgSave R P Q p + avgSave R P' Q p := by
@@ -174,8 +174,7 @@ lemma integral_savings :
   · exact fun j _ => (integrable_twist R P Q p j).integral_prod_left
 
 /-- Twirled directed correlation. -/
-def saved (S : Rotation B G) (T : Finset B.good) (P Q : Profile G) : ℝ :=
-  ∑ p ∈ T, avgSave S P Q p
+def saved (S : Rotation B G) (T : Finset B.good) (P Q : Profile G) : ℝ := ∑ p ∈ T, avgSave S P Q p
 
 variable (T : Finset B.good)
 

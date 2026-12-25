@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,20 +12,15 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Bank
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (b : Bank k I)
-variable [Soundness]
 
 variable {S : Finset I} {a x : ℝˢ}
 
-omit [Soundness] in
 theorem income_bot (M : b.Masks) (c) : b.income (x := x) M c ⊥ = 0 := by
   simp [income,toll,project,Correction.Port.read_bot]
 
-omit [Soundness] in
 theorem lay_income (h : b.Apart S) (d : k.Duo a x) {U} (u : z.r.Mod ((z.sec x).d U))
     {P} (p : k.Safe P) (le : P ≤ k.ledge a) :
     (b.income (b.shut S) 0 U + b.pay (b.shut S) 0 P).val ≤ₐ[k.J.v]
@@ -40,7 +36,6 @@ theorem lay_income (h : b.Apart S) (d : k.Duo a x) {U} (u : z.r.Mod ((z.sec x).d
 def high (S : Finset I) (C : ℝˢ) (Z P : k.space.Sub) :=
   b.pay (b.shut S) 0 P - b.slope S C * Z.delta P
 
-omit [Soundness] in
 @[legal] theorem legal_high (S C) : Legal (b.high S C) := by unfold high; legal
 
 def gain (S : Finset I) (C : ℝˢ) (Z) (U : (z.V x).Sub) :=
@@ -51,12 +46,10 @@ def cap (S : Finset I) (C : ℝˢ) (Z) :=
 
 variable {C : ℝˢ} {Z : k.space.Sub}
 
-omit [Soundness] in
 theorem high_bot : b.high S C Z ⊥ = -(b.slope S C * Z.dim) := by rw [high,pay_bot]; simp [Sub.delta_eq]
 
 variable {b}
 
-omit [Soundness] in
 theorem high_step (r : k.Regular C Z) (h : b.Apart S) (d : k.Duo a x)
     {U} (u : z.r.Mod ((z.sec x).d U)) {P} (p : k.Safe P) (le : P ≤ k.ledge a) :
     (b.high S C Z P + b.gain S C Z U).val ≤ₐ[k.T.v]
@@ -83,7 +76,6 @@ theorem cap_mod (r : k.Regular C Z) (h : b.Apart S) :
   unfold cap
   xrtrop only [lo,hi,k.sky_upper Z,k.dim_space,b.slope_ok r.nonneg r.small S]
 
-omit [Soundness] in
 theorem high_safe (r : k.Regular C Z) {P} (le : b.high S C Z ⊥ ≤ b.high S C Z P) :
     k.Safe P := by
   rw [high_bot, high] at le

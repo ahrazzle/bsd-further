@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Maps
@@ -22,7 +23,6 @@ structure IsRect (r : L → M → N) : Prop where
   len (u : L) (v : M) : len (r u v) = len u * len v
 
 /-- Tensor two flags along a rectangle map. -/
-def rectF (r : L → M → N) (x : F L) (y : F M) : F N :=
-  cadd (pushF (r · ⊤) x) (pushF (r ⊤) y)
+def rectF (r : L → M → N) (x : F L) (y : F M) : F N := cadd (pushF (r · ⊤) x) (pushF (r ⊤) y)
 
 end OAI.NumberTheory.BSD.RADCOM

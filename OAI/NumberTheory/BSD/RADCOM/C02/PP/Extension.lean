@@ -210,15 +210,6 @@ lemma motion_inf (e : Iso A B) (r : L.Hom M) :
   · intro P Q
     rw [← put_inf, motion_put, motion_put, motion_put, move_inf, put_inf]
 
-lemma motion_sup (e : Iso A B) (r : L.Hom M) :
-    ∀ x y : Space E A L, motion e r (x ⊔ y) = motion e r x ⊔ motion e r y := by
-  refine extend₂ densePut densePut (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_motion ..).comp (continuous_fst.sup continuous_snd)
-  · exact ((continuous_motion ..).comp continuous_fst).sup
-      ((continuous_motion ..).comp continuous_snd)
-  · intro P Q
-    rw [← put_sup, motion_put, motion_put, motion_put, move_sup, put_sup]
-
 lemma motion_shift (e : Iso A B) (r : L.Hom M) (x : Space E A L) (t) :
     motion e r (shift x t) = shift (motion e r x) t := by
   revert x
@@ -320,23 +311,6 @@ lemma act_inf (g : A.Gate B) (r : L.Hom M) (x y : Space E A L) :
 lemma inf_tensor (x x' : Space E A L) (y : Space E B M) :
     tensor (x ⊓ x') y = tensor x y ⊓ tensor x' y := by
   rw [← tensor_swap y, tensor_inf, act_inf, tensor_swap, tensor_swap]
-
-lemma tensor_sup :
-    ∀ (x : Space E A L) (y y' : Space E B M),
-      tensor x (y ⊔ y') = tensor x y ⊔ tensor x y' := by
-  refine extend₃ densePut densePut densePut (isClosed_eq
-    (continuous_tensor continuous_fst (continuous_snd.fst.sup continuous_snd.snd))
-    ((continuous_tensor continuous_fst continuous_snd.fst).sup
-      (continuous_tensor continuous_fst continuous_snd.snd))) ?_
-  intro P Q Q'
-  rw [← put_sup, tensor_put, tensor_put, tensor_put, ten_sup, put_sup]
-
-lemma act_sup (g : A.Gate B) (r : L.Hom M) (x y : Space E A L) :
-    act g r (x ⊔ y) = act g r x ⊔ act g r y := motion_sup ..
-
-lemma sup_tensor (x x' : Space E A L) (y : Space E B M) :
-    tensor (x ⊔ x') y = tensor x y ⊔ tensor x' y := by
-  rw [← tensor_swap y, tensor_sup, act_sup, tensor_swap, tensor_swap]
 
 /-! ## Plus -/
 

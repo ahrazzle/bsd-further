@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -12,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 open EC ScaleSeq Stencil MatTrop
@@ -72,8 +72,6 @@ theorem responsive (s : MostlySpans z.E g r t v q) (p : Priced T) :
   obtain ⟨_,l,b⟩ := s.mod
   rw [z.rowQuery_mend l p]
   exact a.response (mend_spans a.zone s.fine b) p
-
-variable [z.PitchEngine]
 
 theorem same_query (s : Spans z.E g r t v q) (s' : Spans z.E g r t v' q')
     (p : Priced T) (p' : Priced T')

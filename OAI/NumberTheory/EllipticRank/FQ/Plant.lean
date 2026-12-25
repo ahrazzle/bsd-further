@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Voice
 public import OAI.NumberTheory.EllipticRank.FQ.Mill
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Mill
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open Gems OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 attribute [local implicit_reducible] HX.Knobs.prod
 

@@ -95,7 +95,8 @@ lemma pos : 0 < m.width := sub_pos.mpr m.lt
 
 variable (hw : W.Winner)
 
-@[instance_reducible] def lens : Lens W.toTrial H where
+@[instance_reducible]
+def lens : Lens W.toTrial H where
   s := s
   a := m.p.x
   b := m.q.x
@@ -107,7 +108,8 @@ variable (hw : W.Winner)
 lemma allowed : (m.lens hw).Allowed m.mesh :=
   (m.lens hw).allowed_of_opt m.p.opt m.q.opt hw m.small
 
-@[instance_reducible] def ballot := (m.lens hw).ballot (m.allowed hw)
+@[instance_reducible]
+def ballot := (m.lens hw).ballot (m.allowed hw)
 
 lemma lower : m.q.t ≤ (m.lens hw).price :=
   (m.lens hw).price_lower m.q.opt

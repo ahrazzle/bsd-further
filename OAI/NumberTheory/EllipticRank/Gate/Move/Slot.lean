@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gems.Shape
 
@@ -9,8 +10,7 @@ open Gems
 open scoped Classical
 variable {g : Grid} {a b : Shape g} (f : a.Hom b)
 
-def basis (a : Shape g) (x : a.slot) : a.Sig :=
-  a.coord.symm fun z => if x = z then 1 else 0
+def basis (a : Shape g) (x : a.slot) : a.Sig := a.coord.symm fun z => if x = z then 1 else 0
 
 lemma basis_same {r : g.𝕜} {x : a.slot} (h : r (a.cell x) = 1) :
     r • basis a x = basis a x := by

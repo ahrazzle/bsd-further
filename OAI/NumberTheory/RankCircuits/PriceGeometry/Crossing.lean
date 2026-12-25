@@ -47,39 +47,48 @@ lemma finite_cross (X Y R R' : Type) [Fintype X] [Fintype Y] [Fintype R] [Fintyp
     all_goals refine (Layout.supp_prod ..).trans (Set.union_subset ?_ ?_)
     all_goals exact (Layout.supp_atom ..).trans (by simp)
 
-public theorem crossing (int : ∀ n : ℤ, v n ≤ 1)
-    (x y z w : S) (t u δ : ℝ) (ht : 0 < t) (hu : 0 < u)
-    (hl : -(t^2 + u^2) < δ) (hr : δ < t^2 + u^2)
-    (a b c d : S) :
-    t * p.dist x y + u * p.dist z w ≤
-      max (charge p.dist x y z w a b t u √(t^2+u^2+δ))
-          (charge p.dist x y w z c d t u √(t^2+u^2-δ)) := by
-  obtain ⟨H,E,s,hx,hy,hp,hm⟩ := exists_scaled_dimensions t u δ ht hu hl hr
-  have hN := tendsto_natCast_atTop_atTop (R:=ℝ)
+public theorem crossing
+    (int : ∀ n : ℤ, v n ≤ 1) (x y z w : S)
+    (t u δ : ℝ) (ht : 0 < t) (hu : 0 < u) (hl : -(t ^ 2 + u ^ 2) < δ) (hr : δ < t ^ 2 + u ^ 2)
+    (a b c d : S)
+    : t * p.dist x y + u * p.dist z w
+      ≤ max (charge p.dist x y z w a b t u √(t ^ 2 + u ^ 2 + δ))
+        (charge p.dist x y w z c d t u √(t ^ 2 + u ^ 2 - δ)) := by
+  obtain ⟨H, E, s, hx, hy, hp, hm⟩ := exists_scaled_dimensions t u δ ht hu hl hr
+  have hN := tendsto_natCast_atTop_atTop (R := ℝ)
   rw [mul_comm t, mul_comm u, ← add_zero (max _ _)]
   unfold charge
   apply le_of_tendsto_of_tendsto ((hx.const_mul _).add (hy.const_mul _))
     (((((hx.mul_const _).add (hy.mul_const _)).add (hp.mul_const _)).max
-      (((hx.mul_const _).add (hy.mul_const _)).add (hm.mul_const _))).add
-        (tendsto_const_nhds.div_atTop (a:=p.width {x,y,z,w} * log 2) hN))
+        (((hx.mul_const _).add (hy.mul_const _)).add (hm.mul_const _))).add
+      (tendsto_const_nhds.div_atTop (a := p.width {x,y,z,w} * log 2) hN))
   filter_upwards [hx.eventually_const_lt ht, hy.eventually_const_lt hu,
     hp.eventually_const_lt (sqrt_pos.mpr (by linarith only [hl])),
     hm.eventually_const_lt (sqrt_pos.mpr (by linarith only [hr])),
     hN.eventually (eventually_gt_atTop 0)] with n hx hy hp hm hn
-  obtain ⟨B,hB⟩ := pairing_left_inverse (H n)
-  have h := coefficientIdentity_of_truncated
-    (truncatedIdentity_of_laurent laurentCrossingIdentity)
-  obtain ⟨F,hF⟩ := exists_integral_factors h
-    (fun i j hij => by simp [pairing, stateMinor, Ne.symm hij]) (H n) (E n) (s n) B hB
+  obtain ⟨B, hB⟩ := pairing_left_inverse (H n)
+  have h := coefficientIdentity
+  obtain ⟨F, hF⟩ :=
+    exists_integral_factors h
+      (fun i j hij => by simp [pairing, stateMinor, Ne.symm hij])
+      (H n) (E n) (s n) B hB
   refine finite_cross p _ _ _ _
-    ⟨fun i a k => F.plusLeft i a k, fun j b k => F.plusRight j b k,
-      fun _ _ _ => int _, fun _ _ _ => int _⟩
-    ⟨fun i a k => F.minusLeft i a k, fun j b k => F.minusRight j b k,
-      fun _ _ _ => int _, fun _ _ _ => int _⟩ ?_
-    x y z w a b c d hn hx hy hp hm ?_ ?_ ?_ ?_
-  · funext ⟨⟨i,j⟩,r,s⟩
-    by_cases he : r = s <;> by_cases he' : i = j <;>
-      simpa [wire, Cut.eval, flipY, Factors.entry, he, he'] using
+    ⟨
+      fun i a k => F.plusLeft i a k,
+      fun j b k => F.plusRight j b k,
+      fun _ _ _ => int _,
+      fun _ _ _ => int _
+    ⟩
+    ⟨
+      fun i a k => F.minusLeft i a k,
+      fun j b k => F.minusRight j b k,
+      fun _ _ _ => int _,
+      fun _ _ _ => int _
+    ⟩
+    ?_ x y z w a b c d hn hx hy hp hm ?_ ?_ ?_ ?_
+  · funext ⟨⟨i, j⟩, r, s⟩
+    by_cases he : r = s <;> by_cases he' : i = j
+      <;> simpa [wire, Cut.eval, flipY, Factors.entry, he, he'] using
         congrArg (Int.cast : ℤ → K) (hF i j r s)
   all_goals rw [vol, Nat.card_eq_fintype_card]
   · rw [Fintype.card_coe]

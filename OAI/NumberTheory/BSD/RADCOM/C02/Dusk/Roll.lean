@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Wind
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Twin
@@ -11,8 +12,7 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
@@ -24,7 +24,6 @@ open scoped Pointwise
 open Coil
 
 variable {s : Sat u} {v : View F x r}
-
 
 namespace Sat
 
@@ -48,7 +47,6 @@ lemma move_prec {r' y} (v : View F x r) (v' : View F y r')
       rw [real_inner_smul_right, ← mul_add]
       exact mul_le_mul_of_nonneg_left (dom z hz) (W.q_pos p).le
 
-
 lemma Reads.prec_tick {v : View F x r}
     {z m} (h : s.Reads v.place z m)
     {y : F.M} {c} (hy : s.Tapped (flat (F.site y) c) z)
@@ -56,7 +54,7 @@ lemma Reads.prec_tick {v : View F x r}
     (k : ℕ) :
     Prec p Height k d (seg (v.model s) v.base U (tick p m)) := by
   let w : View F y (F.site y) := Classical.ofNonempty
-  let n := s.dense w.place (s.den _ z)
+  let n := s.dense w.place ((s.yard _).value z)
   have hn : s.Reads w.place z n := ⟨hy.eval,rfl⟩
   have j : s.Joint w.place v.place n m := ⟨_,hn,h⟩
   refine move_prec w v hU (fun i => ?_) (seg_sube _ v.base hU hU le_rfl _)
@@ -66,7 +64,6 @@ lemma Reads.prec_tick {v : View F x r}
   · rw [← neg_sub y x,inner_neg_left]; linarith [dom q hq]
 
 end Sat
-
 
 lemma Sat.layers_tapped (s : Sat u) (r : S.Site) :
     Layers (fun c => s.Tapped (flat r c)) where
@@ -87,29 +84,30 @@ namespace Apex
 variable (t : Apex F)
 
 def duo (x : F.M) : Duo S.Site where
-  lo := ⟨F.site (x+t.w),-t.a⟩
-  hi := ⟨F.site (x-t.w),t.b⟩
+  lo := ⟨F.site (x + t.w), -t.a⟩
+  hi := ⟨F.site (x - t.w), t.b⟩
   ok := by
     change -t.a < t.b ∨ _
-    rcases t.valid with ⟨w,a,b⟩|⟨w,a,b⟩
-    · right; simp [w,a,b]
+    rcases t.valid with ⟨w, a, b⟩ | ⟨w, a, b⟩
+    · right; simp [w, a, b]
     · left; linarith
 
 def raise (p : Nat.Primes) : Apex F where
   w := t.w
   a := p.val * t.a
   b := p.val * t.b
-  valid := t.valid.imp
-    (fun ⟨w,a,b⟩ => by simp [w,a,b])
-    (fun ⟨w,a,b⟩ => ⟨w,mul_pos (W.q_pos p) a,mul_le_mul_of_nonneg_left b (W.q_pos p).le⟩)
-
+  valid :=
+    t.valid.imp
+      (fun ⟨w, a, b⟩ => by simp [w, a, b])
+      (fun ⟨w, a, b⟩ => ⟨w, mul_pos (W.q_pos p) a, mul_le_mul_of_nonneg_left b (W.q_pos p).le⟩)
 
 /-- Semantic condition tying a desired assertion P to the sequence test. -/
 def Records (x : F.M) (s : Sat u) (k : ℕ) (g : ℕ → s.R) (P : Prop) :=
-  (t.w = 0 ∧ P ∧ Prec p (fun c => s.Tapped (flat (F.site x) c)) k 0 g) ∨
-  (t.w ≠ 0 ∧ ∃ (v : View F x (F.site x)) (h : ℕ → (v.model s).A),
-    (∀ n, s.Reads v.place (g n) (h n)) ∧ Prec p Height k 0 h ∧
-    (Crest (v.model s) v.base k t.w t.a t.b h ↔ P))
+  (t.w = 0 ∧ P ∧ Prec p (fun c => s.Tapped (flat (F.site x) c)) k 0 g)
+    ∨ (t.w ≠ 0
+      ∧ ∃ (v : View F x (F.site x)) (h : ℕ → (v.model s).A),
+        (∀ n, s.Reads v.place (g n) (h n)) ∧ Prec p Height k 0 h
+          ∧ (Crest (v.model s) v.base k t.w t.a t.b h ↔ P))
 
 namespace Records
 variable {t} {k : ℕ} {g : ℕ → s.R} {P : Prop}
@@ -168,31 +166,28 @@ lemma advance (h : t.Records x s (k+1) g P)
 
 end Records
 
-
-
 open Polynomial
 
 /-- Residual sequence after opening a mask. -/
-def after (p : Nat.Primes) {A : Type} [CommRing A] [Algebra (Cp p) A]
-    (g : ℕ → A) : ℕ → A[X] :=
+def after (p : Nat.Primes) {A : Type} [CommRing A] [Algebra (Cp p) A] (g : ℕ → A) : ℕ → A[X] :=
   nextSeq p ((CAlgHom : A →ₐ[Cp p] A[X]) ∘ g) (-X) (C (g 0) + X)
 
 /-- Program for splitting the sequence in k steps. -/
-def run (p : Nat.Primes) (x : F.M) (k : ℕ) (t : Apex F)
-    {A : Type} [CommRing A] [Algebra (Cp p) A] (g : ℕ → A) :
-    Asset S p A :=
+def run
+    (p : Nat.Primes)
+    (x : F.M) (k : ℕ) (t : Apex F)
+    {A : Type} [CommRing A] [Algebra (Cp p) A]
+    (g : ℕ → A)
+    : Asset S p A :=
   match k with
   | 0 => 0
-  | k+1 => close (t.duo x).tool
-      (expose p (t.duo x).tool (g 0) + run p x k (t.raise p) (after p g))
-  termination_by structural k
-
+  | k + 1 =>
+    close (t.duo x).tool (expose p (t.duo x).tool (g 0) + run p x k (t.raise p) (after p g))
+termination_by structural k
 
 /-- The semantic assertion throughout all extensions. -/
-def Validates (x : F.M) (k : ℕ) (u : Store S p A)
-    (g : ℕ → u.B) (z : Asset S p A) :=
-  ∀ ⦃u' : Store S p A⦄ ⦃φ⦄, u.Extends u' φ → ∀ s : Sat u',
-    t.Records x s k (s.of ∘ φ ∘ g) (u'.Has z)
+def Validates (x : F.M) (k : ℕ) (u : Store S p A) (g : ℕ → u.B) (z : Asset S p A) :=
+  ∀ ⦃u' : Store S p A⦄ ⦃φ⦄, u.Extends u' φ → ∀ s : Sat u', t.Records x s k (s.of ∘ φ ∘ g) (u'.Has z)
 
 namespace Validates
 
@@ -211,7 +206,6 @@ lemma advance (h : t.Validates x (k+1) u g z) :
       (paid.weaken (le_add_of_nonneg_right (token_nn _)))
   · exact (s.tapped_of_iff ..).mpr
       (paid.weaken (le_add_of_nonneg_left (token_nn _)))
-
 
 variable [Token z]
 

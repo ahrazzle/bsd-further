@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Defs
 
@@ -21,7 +22,6 @@ structure CokerOf (X Y : Pen T C) (d : HMat ℕ) (s : T.A) : Prop where
   mem : s ∈ T.H d
   dom : Y.dom ⊆ X.dom
   shift {u} : u ∈ Y.dom → u + d ∈ Y.dom
-  sequence : ∃ p, (Y.shift d).HomOn X p Y.dom ∧
-    ∀ u ∈ Y.dom, ShortExact (Y.map u (u+d) s) (p u)
+  sequence : ∃ p, (Y.shift d).HomOn X p Y.dom ∧ ∀ u ∈ Y.dom, ShortExact (Y.map u (u + d) s) (p u)
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

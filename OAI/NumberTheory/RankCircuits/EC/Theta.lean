@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Phase
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Fay
@@ -61,19 +62,22 @@ lemma coord_lat (x) : T.coord x ∈ lat T.tau ↔ pr x = 0 := by
     exact ⟨b,a,by simp [coord_def]⟩
 
 def q : Bichar Z ℂ where
-  toFun x y := Complex.exp (((Z.v x : ℂ) * T.coord y - Z.area (bar x) y) * (Real.pi * Complex.I)) *
-    T.gauge (pr x) (pr y)
+  toFun x y :=
+    Complex.exp (((Z.v x : ℂ) * T.coord y - Z.area (bar x) y) * (Real.pi * Complex.I))
+      * T.gauge (pr x) (pr y)
   nz := by simp
   left x y z := by
     rw [map_add pr, T.gauge.add_left, mul_mul_mul_comm (Complex.exp _) (T.gauge (pr x) _) _ _,
       ← Complex.exp_add]
     congr 2
-    simp [Z.area]; ring
+    simp [Z.area]
+    ring
   right x y z := by
     rw [map_add pr, T.gauge.add_right, mul_mul_mul_comm (Complex.exp _) (T.gauge _ (pr y)) _ _,
       ← Complex.exp_add]
     congr 2
-    simp [Z.area]; ring
+    simp [Z.area]
+    ring
 
 /-- The holomorphic periodic correction. -/
 def lin : Bichar Z ℂ where
@@ -98,38 +102,30 @@ lemma frame_period {x} (hx : pr x = 0) (y) : T.frame x y = phase x y := by
     ← Complex.exp_add, ← Complex.exp_add]
   congr 1; simp [coord_def,Z.area]; ring
 
-def sigma (x : Z) : ℂ :=
-  T.s * theta T.tau (T.coord x) * T.q x x
+def sigma (x : Z) : ℂ := T.s * theta T.tau (T.coord x) * T.q x x
 
-def psi (z x : Z) : ℂ :=
-  T.sigma (x + z) * phase z x
+def psi (z x : Z) : ℂ := T.sigma (x + z) * phase z x
 
 open PeriodPair
 
 /-- x-coordinate ℘ (junk at origin). -/
-def x (p : Pt) : ℂ :=
-  ℘[stdPair T.tau] (T.coord p.up) / T.s ^ 2
+def x (p : Pt) : ℂ := ℘[stdPair T.tau] (T.coord p.up) / T.s ^ 2
 
 /-- y-coordinate ℘'/2 (junk at origin). -/
-def y (p : Pt) : ℂ :=
-  ℘'[stdPair T.tau] (T.coord p.up) / (2 * T.s ^ 3)
+def y (p : Pt) : ℂ := ℘'[stdPair T.tau] (T.coord p.up) / (2 * T.s ^ 3)
 
 /-- Unitary/gauge-corrected logarithmic derivative (junk at origin). -/
-def zeta (p : Pt) : ℂ :=
-  (L T.tau (T.coord p.up) + 2 * Real.pi * Complex.I * Z.v p.up) / T.s
+def zeta (p : Pt) : ℂ := (L T.tau (T.coord p.up) + 2 * Real.pi * Complex.I * Z.v p.up) / T.s
 
 end Theta
 
 /-- A sign on the period lattice. -/
-def eps (x : Z) : ℂ :=
-  turn (Z.u x ^ 2 + Z.u x * Z.v x + Z.v x ^ 2)
+def eps (x : Z) : ℂ := turn (Z.u x ^ 2 + Z.u x * Z.v x + Z.v x ^ 2)
 
-def mult (l x : Z) : ℂ :=
-  eps l * phase l x
+def mult (l x : Z) : ℂ := eps l * phase l x
 
 /-- Standard period multiplier in degree d. -/
-def Period (d : ℤ) (f : Z → ℂ) : Prop :=
-  ∀ ⦃l⦄, pr l = 0 → ∀ x, f (l + x) = mult l x ^ d * f x
+def Period (d : ℤ) (f : Z → ℂ) : Prop := ∀ ⦃l⦄, pr l = 0 → ∀ x, f (l + x) = mult l x ^ d * f x
 
 namespace Theta
 
@@ -137,33 +133,33 @@ variable (T : Theta)
 
 open Classical in
 /-- Leading coefficient of sigma, always nonzero. -/
-def lead (x : Z) : ℂ :=
-  if pr x = 0 then eps x else T.sigma x
+def lead (x : Z) : ℂ := if pr x = 0 then eps x else T.sigma x
 
-/-- Local change of trivialization at x with increment y.
+/--
+Local change of trivialization at x with increment y.
 
-Bilinear in (d,z); simple exact translation rules. -/
-def changeAt (d : ℤ) (z x y : Z) : ℂ :=
-  (T.q y y * T.frame x y) ^ d * (T.frame z y * phase z y)
+Bilinear in (d,z); simple exact translation rules.
+-/
+def changeAt (d : ℤ) (z x y : Z) : ℂ := (T.q y y * T.frame x y) ^ d * (T.frame z y * phase z y)
 
 /-- Local trace, based at x. -/
 def trace (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) (t : ℂ) : ℂ :=
   f (x + T.chart.symm t) / T.changeAt d z x (T.chart.symm t)
 
-def Hol (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) : Prop :=
-  AnalyticAt ℂ (T.trace d z f x) 0
+def Hol (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) : Prop := AnalyticAt ℂ (T.trace d z f x) 0
 
-/-- Theta section: holomorphic with given period multiplier.
+/--
+Theta section: holomorphic with given period multiplier.
 d = degree, z = label on cover; meromorphic ratios of two such
-sections with same d,z descend to the elliptic curve. -/
+sections with same d,z descend to the elliptic curve.
+-/
 structure Sec (d : ℤ) (z : Z) (f : Z → ℂ) : Prop where
   per : Period d f
   hol : ∀ x, T.Hol d z f x
 
 /-- Meromorphic section, regular on S. -/
 def Regular (d : ℤ) (z : Z) (S : Set Z) (f : Z → ℂ) : Prop :=
-  ∃ k w g h, T.Sec (d+k) (z+w) g ∧ T.Sec k w h ∧
-    ∀ x ∈ S, h x ≠ 0 ∧ g x = f x * h x
+  ∃ k w g h, T.Sec (d + k) (z + w) g ∧ T.Sec k w h ∧ ∀ x ∈ S, h x ≠ 0 ∧ g x = f x * h x
 
 end Theta
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Annex
 
@@ -6,8 +7,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 namespace Pane
 variable {P} (D : P.Pane) {ι : Type}
@@ -55,7 +56,6 @@ lemma socle (Y : Submodule P.R P.R)
   · rw [I]; exact box_of_dvd _ (dvd_mul_right ..)
   · rw [mul_comm]
     exact Submodule.mem_span_singleton.mpr ⟨s,rfl⟩
-
 
 variable [Fintype ι] {X Y : Subspace P ι}
 
@@ -107,7 +107,6 @@ lemma dual_step {x} (h : Step X x) : rix (D.dual (annex X x)) (D.dual X) ≤ P.q
     rw [dotProduct_add, dotProduct_smul]
     exact add_mem (hs _ ha) (D.ideal.smul_mem _ k)
 
-
 lemma dual_le (h : D.floor ι ≤ X) (k : X ≤ Y) :
     rix (D.dual Y) (D.dual X) ≤ rix X Y := by
   refine D.induct (fun A B => rix (D.dual B) (D.dual A) ≤ rix A B)
@@ -139,7 +138,6 @@ lemma rix_dual (h : D.floor ι ≤ X) (k : X ≤ Y) :
   apply mul_right_cancel₀ (D.finite (D.floor_dual X) ⊤)
   rw [rix_mul (D.dual_anti k) le_top, D.rix_dual_top (h.trans k), D.rix_dual_top h,
     mul_comm, rix_mul h k]
-
 
 lemma dual_dual (h : D.floor ι ≤ X) : D.dual (D.dual X) = X := by
   have a : X ≤ D.dual (D.dual X) := D.dual_flip.mpr le_rfl

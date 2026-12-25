@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.Red
@@ -11,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj
 open scoped HX.Sizes
-
-set_option synthInstance.maxSize 4096
 
 namespace Roof
 
@@ -41,10 +40,6 @@ instance : Law t.Speed (Space.witness (internalSpace Dyn.{0})) := Law.pull rate
 instance : AllLegal t.Speed := ⟨fun k => legal_all k.rate⟩
 
 @[legal] theorem legal_rate : Legal (@rate G t) := legal_fun (fun _ _ h => h)
-
-@[legal] theorem legal_mk : Legal (@mk G t) := by
-  legal_intro I r hr a ha b hb
-  exact hr
 
 end Speed
 end Roof
@@ -149,8 +144,8 @@ variable {I : NSA.Obj.{3}} {A : I → C.Obj} {B : I → HPrime → H.Obj}
 
 theorem minted_sub_petit (h : Petit A) :
     Minted (fun i => (A i).Sub) := by
-  small_hoist A with P r f
-  exact (minted_sub (fun p => A (r p)) (by rich)).pull f
+  obtain ⟨_,f,A,lA,rfl⟩ := h.factor
+  exact (minted_sub A lA).pull f
 
 @[rich] theorem reward_clip (h : Petit A) (b : Petit B) (l : Petit x)
     (u : Richly U) (s : Petit k) :
@@ -237,9 +232,6 @@ theorem clip_le_cap (U : X.Sub) (k : t.Speed) : a.clip U k ≤ a.cap := by
 
 theorem d_le_cap (U : X.Sub) (k : t.Speed := t.fast) : a.d U k ≤ a.cap :=
   (sub_le_self _ (a.clip_bot_nonneg k)).trans (a.clip_le_cap U k)
-
-omit [W.Sound] in
-@[legal] theorem legal_cap : Legal (@cap G _ C _ H t W) := by unfold cap; legal
 
 namespace Best
 variable {a} {U V : X.Sub} {k : t.Speed}

@@ -9,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Tally.Cone
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 open Tally
 open HMeasure

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Spine
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Theory
@@ -15,8 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet
 universe u
 
-public theorem spine [UPTheory] [Theory.{u}] [SplittingTheory] [Coh.NSatTheory] :
-    Spine.{u} where
+public theorem spine [UPTheory] [Theory.{u}] [SplittingTheory] [Coh.NSatTheory] : Spine.{u} where
   splitting := by
     intro W _ _ _ _ _ _ _ _ U _
     have := SplittingTheory.splitting W

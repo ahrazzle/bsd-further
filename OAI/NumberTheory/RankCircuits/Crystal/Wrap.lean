@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Beacon
 
@@ -18,8 +19,10 @@ local notation "G" => Grid J.d
 /-- Unit-valued section quotient of twist y on the grid. -/
 structure Wrap (d : ℕ) (y : Pt) (f : G → ℂ) : Prop where
   unit : ∀ t, r.p.Tight 0 (f t)
-  witness : ∃ u z D N, pr u = y ∧ E.T.Sec d z D ∧ E.T.Sec d (J.d • u + z) N ∧
-    ∀ t : G, ∀ x, pr x = t.val → r.p.Tight 0 (D x) ∧ N x = D x * f t
+  witness
+    : ∃ u z D N,
+      pr u = y ∧ E.T.Sec d z D ∧ E.T.Sec d (J.d • u + z) N
+        ∧ ∀ t : G, ∀ x, pr x = t.val → r.p.Tight 0 (D x) ∧ N x = D x * f t
 
 variable {r} {f g : Grid J.d → ℂ} {d e i : ℕ} {y w : Pt}
 
@@ -96,39 +99,35 @@ lemma wrap_chi (r : Rain J) (c : G) :
     fun t x hx => ⟨r.p.t1,?_⟩⟩
   rw [Grid.chi_eq hx (pr_up c.val), phase.nsmul_left,pow_mul,one_mul]
 
-theorem split {m n : ℤ} {i j k : ℕ} {u : G → ℂ} (a b : r.page.Pole)
-    (hf : r.Wrap d y f)
-    (hg : r.Wrap e (m • y) g) (hu : r.Wrap k (n • y) u)
-    (hi : 2*m^2*d+e+2 ≤ i) (hj : 2*n^2*d+k+2 ≤ j) :
-    (stone a b).Fr (i,j)
-      (fun t => f (m • t.1 + n • t.2) / (g t.1 * u t.2)) := by
-  obtain ⟨l,z,D,N,rfl,dD,dN,h⟩ := hf.witness
-  obtain ⟨s,D₁,N₁,d₁,n₁,h₁⟩ := hg.align (map_zsmul pr m l)
-  obtain ⟨w',D₂,N₂,d₂,n₂,h₂⟩ := hu.align (map_zsmul pr n l)
-  have bot := (quad_line (s:=r.page) dD m n).mul ((quad_left n₁).mul (quad_right n₂))
-  have top := (quad_line (s:=r.page) dN m n).mul ((quad_left d₁).mul (quad_right d₂))
-  have bf (t) := h _ _ (pr_lin (s:=r.page) m n t)
+theorem split
+    {m n : ℤ} {i j k : ℕ} {u : G → ℂ}
+    (a b : r.page.Pole) (hf : r.Wrap d y f) (hg : r.Wrap e (m • y) g) (hu : r.Wrap k (n • y) u)
+    (hi : 2 * m ^ 2 * d + e + 2 ≤ i) (hj : 2 * n ^ 2 * d + k + 2 ≤ j)
+    : (stone a b).Fr (i, j) (fun t => f (m • t.1 + n • t.2) / (g t.1 * u t.2)) := by
+  obtain ⟨l, z, D, N, rfl, dD, dN, h⟩ := hf.witness
+  obtain ⟨s, D₁, N₁, d₁, n₁, h₁⟩ := hg.align (map_zsmul pr m l)
+  obtain ⟨w', D₂, N₂, d₂, n₂, h₂⟩ := hu.align (map_zsmul pr n l)
+  have bot := (quad_line (s := r.page) dD m n).mul ((quad_left n₁).mul (quad_right n₂))
+  have top := (quad_line (s := r.page) dN m n).mul ((quad_left d₁).mul (quad_right d₂))
+  have bf (t) := h _ _ (pr_lin (s := r.page) m n t)
   have bg (t) := h₁ t _ (pr_up _)
   have bu (t) := h₂ t _ (pr_up _)
-  suffices ((center a).tensor (center b)).Fr (i,j)
+  suffices ((center a).tensor (center b)).Fr (i, j)
       (fun t => f (m • t.1 + n • t.2) / (g t.1 * u t.2)) from
     this.pull (stone_pull ..)
 
-  have bd (t : r.page.GG) : r.p.Tight 0
-      (D (r.page.lin m n t) * (N₁ t.1.val.up * N₂ t.2.val.up)) := by
-    rw [(bg _).2,(bu _).2]
-    exact (bf t).1.mul₀ (((bg _).1.mul₀ (hg.unit _)).mul₀
-      ((bu _).1.mul₀ (hu.unit _)))
-  refine quad_ratio bot bd ?_ (fun t => ((bd t).mul₀
-      ((hf.unit (m • t.1 + n • t.2)).div ((hg.unit _).mul₀ (hu.unit _)))).down)
+  have bd (t : r.page.GG)
+      : r.p.Tight 0 (D (r.page.lin m n t) * (N₁ t.1.val.up * N₂ t.2.val.up)) := by
+    rw [(bg _).2, (bu _).2]
+    exact (bf t).1.mul₀ (((bg _).1.mul₀ (hg.unit _)).mul₀ ((bu _).1.mul₀ (hu.unit _)))
+  refine quad_ratio bot bd ?_
+    (fun t => ((bd t).mul₀ ((hf.unit (m • t.1 + n • t.2)).div ((hg.unit _).mul₀ (hu.unit _)))).down)
     (-m) n d (by ring) (by linarith only [hi]) (by linarith only [hj])
-  refine (top.adjust rfl rfl rfl (by rw [smul_add,smul_comm m J.d]; abel)
-    (by rw [smul_add,smul_comm n J.d]; abel)).congr (fun t => ?_)
-  simp only [Pi.mul_apply,Function.comp_apply]
-  rw [(bg _).2,(bu _).2,(bf _).2, mul_mul_mul_comm (D₁ _) (g _),
-    mul_assoc (D _),mul_assoc (D _), mul_assoc (_*_),
-    mul_div_cancel₀ _ (mul_ne_zero (hg.ne _) (hu.ne _)),
-    mul_comm (f _)]
+  refine (top.adjust rfl rfl rfl (by rw [smul_add, smul_comm m J.d]; abel)
+    (by rw [smul_add, smul_comm n J.d]; abel)).congr (fun t => ?_)
+  simp only [Pi.mul_apply, Function.comp_apply]
+  rw [(bg _).2, (bu _).2, (bf _).2, mul_mul_mul_comm (D₁ _) (g _), mul_assoc (D _), mul_assoc (D _),
+    mul_assoc (_ * _), mul_div_cancel₀ _ (mul_ne_zero (hg.ne _) (hu.ne _)), mul_comm (f _)]
   rfl
 
 end Wrap

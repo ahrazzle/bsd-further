@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
@@ -13,13 +14,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
 variable {ι : Type}
 
-/-- Span of a column (represented by a row here): for `A` positive definite on
+/--
+Span of a column (represented by a row here): for `A` positive definite on
 `s` and `v` nonzero supported there, how much can be subtracted in that
-direction until positive definiteness fails. -/
-@[irreducible] def span (A : HMat ι) (s : Finset ι) (v : QRow ι) : ℝ :=
+direction until positive definiteness fails.
+-/
+@[irreducible]
+def span (A : HMat ι) (s : Finset ι) (v : QRow ι) : ℝ :=
   ((A.restr s)⁻¹.quad (QMat.pick s * v.adj))⁻¹
 
-@[simp] theorem span_zero (A : HMat ι) (s : Finset ι) : A.span s 0 = 0 := by
-  simp [span]
+@[simp]
+theorem span_zero (A : HMat ι) (s : Finset ι) : A.span s 0 = 0 := by simp [span]
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

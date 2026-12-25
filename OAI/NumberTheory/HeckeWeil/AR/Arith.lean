@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Flags
@@ -13,14 +14,12 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 /-- Specialization of an object to a local window of length parameter t. -/
-def specialize {X : Type*} [Flags X] {Y : Type*}
-    (R : X → Y) (U : Obj X) (t : ℝ) : Y :=
+def specialize {X : Type*} [Flags X] {Y : Type*} (R : X → Y) (U : Obj X) (t : ℝ) : Y :=
   R (dil t (ind U))
 
 universe u v
 
-/-- Arithmetic data with flag presentation of generic. See `ArithReg`
-for passage to `Register`. -/
+/-- Arithmetic data with a flag presentation of the generic space. -/
 structure Arith {ι : Type v} (ν : ι → ℝ) where
   X : Type u
   Y : ι → Type u

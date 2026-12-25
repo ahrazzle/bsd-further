@@ -16,12 +16,11 @@ Use the spectrum bound from the analytic input directly in the integrated explic
 noncomputable section
 
 open Filter Set
-open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy.Scalar
 
-open OAI.NumberTheory.HeckeWeil.E1
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.HW OAI.NumberTheory.RankCircuits.Window
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.HW
+  OAI.NumberTheory.RankCircuits.Window
 open OAI.NumberTheory.RankCircuits.HW.Scalar
 
 attribute [local instance] OAI.NumberTheory.RankCircuits.Zeta.ratGal
@@ -59,9 +58,9 @@ lemma completion (rh : Zeta.RH ℚ) : Completion one 1 0 := by
   simp
   ring
 
-public theorem bound (rh : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ) (S : Set Nat.Primes) (h : Sᶜ.Finite) :
-    Coarse (fun x => ramps S (fun _ _ => 1) x -
-      4 * (Real.exp (x/2) + Real.exp (-x/2))) := by
+public theorem bound
+    (rh : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ) (S : Set Nat.Primes) (h : Sᶜ.Finite)
+    : Coarse (fun x => ramps S (fun _ _ => 1) x - 4 * (Real.exp (x / 2) + Real.exp (-x / 2))) := by
   have ha : Agrees one (fun _ _ => 1) := Eventually.of_forall fun _ _ _ => rfl
   simpa only [one_mul, Nat.cast_zero, zero_mul, zero_div, add_zero, Energy.polar] using
     coarse_ramps (completion rh) ha h

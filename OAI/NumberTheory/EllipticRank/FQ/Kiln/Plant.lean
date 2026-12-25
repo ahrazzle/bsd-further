@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.GradeRed
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Mute
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Plant
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 abbrev mill (z : Input) : Mill z where
   toQGauge := gauge z
@@ -52,7 +52,6 @@ def chute {z : Input} (r : Zoom z) : Chute r (mill z) (mill r.high) where
   ht_drop := ht_drop r
   onto := onto r
   drop_image := drop_image r
-  drop_ker := drop_ker r
   drop_prod := drop_prod r
   drop_ingot := drop_ingot r
   drop_bot := drop_bot r

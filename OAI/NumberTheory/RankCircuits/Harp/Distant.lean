@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Laminate
 -- OAI.NumberTheory.EllipticRank changes: Masking proof at exact resolution.
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 theorem Igneous.Rack.play_column {E : EC.Env} {r : Rack} {j : EC.Job E}
     {u v : r.Line j} (k : r.Actor j) (e : ∀ p, p.1 = k.1 → u p = v p) (i : r.Actor j) :

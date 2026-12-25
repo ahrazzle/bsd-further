@@ -19,8 +19,7 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 variable {C : Sheet} {W : C.Ob} (A : W.Col)
 
-def rep (x : W.Lat) : A.total.Lat :=
-  ⟨A.stack.box (fun _ => x.val), A.stack.box_le_full _⟩
+def rep (x : W.Lat) : A.total.Lat := ⟨A.stack.box (fun _ => x.val), A.stack.box_le_full _⟩
 
 lemma rep_top : A.rep ⊤ = ⊤ := Subtype.ext (by
   change A.stack.box (fun _ => W.full) = A.stack.total.full

@@ -100,7 +100,7 @@ private lemma integral (i : Fin n → α) (j k) :
 private lemma bound (t : ℕ+) (o : Pick n)
     (j : Batch n (cutP (M.span b f) o * t))
     (k) (σ : Arch U) (i : Fin n → α) :
-    ‖σ (brick (fun s => κ (f (i s))) j k)‖ ≤ Real.exp (t * (n * M.fees.fee b f)) := by
+    ‖σ (brick (fun s => κ (f (i s))) j k)‖ ≤ Real.exp (t * (n * M.fee b f)) := by
   have hg := (M.span_pos b f).le
   rw [map_brick]
   apply ((wind_gust f (σ.comp κ)).brick_le i
@@ -112,7 +112,7 @@ private lemma bound (t : ℕ+) (o : Pick n)
   exact le_of_eq (by ring)
 
 lemma trace_sensor {c s} (hc : affine θ c) (hs : affine θ s) (H : Prop) :
-    Trace θ H (n * M.fees.fee b f) (D:=D) (U:=U) (α:=Fin n → α)
+    Trace θ H (n * M.fee b f) (D:=D) (U:=U) (α:=Fin n → α)
       (fun t g d => Set.range (packet g.P (g.ρ.comp κ) M t
         ⟨b,f,d.s*c d.k,d.s*s d.k⟩)) := by
   have hp : affine θ (fun k => c k + s k) := by simp only [affine]; rw [hc,hs]; ring

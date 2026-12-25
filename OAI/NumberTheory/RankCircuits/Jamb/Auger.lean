@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Cipher.Fold
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Splice
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Cipher.Auger
 open EC Crystal.Deck

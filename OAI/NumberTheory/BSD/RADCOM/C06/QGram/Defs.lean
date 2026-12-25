@@ -12,33 +12,28 @@ open scoped Quaternion
 /-- Polynomial system with extension by quaternionic tests. -/
 abbrev PSys := Finset Edge → Poly (HMat ℕ)
 
-/-- Tensorial with respect to a test system `J`, with base support `s`.
-All extensions here are indexed by fresh batches of edges. -/
+/--
+Tensorial with respect to a test system `J`, with base support `s`.
+All extensions here are indexed by fresh batches of edges.
+-/
 structure Tensorial (J : PSys) (s : Finset ℕ) (P : PSys) : Prop where
   shell {S} (h : Fresh s S) : (P S).Shell (s ∪ footprint S)
-  split {S T} {W U : HMat ℕ} :
-    Fresh s S → Fresh (s ∪ footprint S) T →
-    W.On (s ∪ footprint S) → U.On (footprint T) →
-    P (S ∪ T) (W+U) = P S W * J T U
+  split {S T} {W U : HMat ℕ}
+    : Fresh s S → Fresh (s ∪ footprint S) T → W.On (s ∪ footprint S) → U.On (footprint T)
+      → P (S ∪ T) (W + U) = P S W * J T U
 
 /-- Numerics of a quaternionic test system, not yet assuming tensoriality. -/
 structure Moments (J : PSys) : Prop where
-  diag (e : Edge) (r t : ℝ) :
-    J {e} (r • HMat.diagId {e.a} + t • HMat.diagId {e.b}) = r+t
-  one {e E : Edge} :
-    e.Reads E → color E.b = color E.a →
-    (br E.b E.a • J {e}) 0 = -2 * E.q.re
-  two {e f E F : Edge} :
-    Disjoint e.supp f.supp →
-    e.Reads E → f.Reads F →
-    color E.b = color F.a → color F.b = color E.a →
-    ((br E.b F.a * br F.b E.a) • J {e,f}) 0 = -2 * (F.q * E.q).re
-  three {e f g E F G : Edge} :
-    Disjoint e.supp f.supp → Disjoint e.supp g.supp → Disjoint f.supp g.supp →
-    e.Reads E → f.Reads F → g.Reads G →
-    color E.b = color F.a → color F.b = color G.a → color G.b = color E.a →
-    ((br E.b F.a * br F.b G.a * br G.b E.a) • J {e,f,g}) 0 =
-      -2 * (G.q * F.q * E.q).re
+  diag (e : Edge) (r t : ℝ) : J {e} (r • HMat.diagId {e.a} + t • HMat.diagId {e.b}) = r + t
+  one {e E : Edge} : e.Reads E → color E.b = color E.a → (br E.b E.a • J {e}) 0 = -2 * E.q.re
+  two {e f E F : Edge}
+    : Disjoint e.supp f.supp → e.Reads E → f.Reads F → color E.b = color F.a → color F.b = color E.a
+      → ((br E.b F.a * br F.b E.a) • J {e,f}) 0 = -2 * (F.q * E.q).re
+  three {e f g E F G : Edge}
+    : Disjoint e.supp f.supp → Disjoint e.supp g.supp → Disjoint f.supp g.supp → e.Reads E
+      → f.Reads F → g.Reads G → color E.b = color F.a → color F.b = color G.a
+      → color G.b = color E.a
+      → ((br E.b F.a * br F.b G.a * br G.b E.a) • J {e,f,g}) 0 = -2 * (G.q * F.q * E.q).re
 
 /-- Quaternionic test system. -/
 structure Test (J : PSys) : Prop extends Tensorial J ∅ J, Moments J where
@@ -64,9 +59,10 @@ def raw (s : Finset ℕ) (P : PSys) (W : HMat ℕ) : QMat ℕ ℕ :=
 
 end GramAux
 
-/-- Quaternionic Gram of a polynomial system on base support s,
-at width W. Use at W supported on s. -/
-def gram (s : Finset ℕ) (P : PSys) (W : HMat ℕ) : HMat ℕ :=
-  (GramAux.raw s P W).herm
+/--
+Quaternionic Gram of a polynomial system on base support s,
+at width W. Use at W supported on s.
+-/
+def gram (s : Finset ℕ) (P : PSys) (W : HMat ℕ) : HMat ℕ := (GramAux.raw s P W).herm
 
 end OAI.NumberTheory.BSD.RADCOM.Eul

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPlus
 
@@ -7,25 +8,25 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPlus
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder
 
 namespace Seed
 universe u v w
-variable {O : Type u} {Hom : O → O → Type v} [∀ A B, AddCommGroup (Hom A B)]
-  {P : Preadd O Hom} {Cut : O → Type w}
-  [∀ A, Lattice (Cut A)] [∀ A, BoundedOrder (Cut A)]
+variable
+  {O : Type u} {Hom : O → O → Type v} [∀ A B, AddCommGroup (Hom A B)]
+  {P : Preadd O Hom} {Cut : O → Type w} [∀ A, Lattice (Cut A)] [∀ A, BoundedOrder (Cut A)]
   (s : Seed P Cut)
 variable {A B C : O}
 
-/-- Kernel excision criterion. If the image of one wire on the
-kernel of a second already exhausts the image, the converse holds. -/
+/--
+Kernel excision criterion. If the image of one wire on the
+kernel of a second already exhausts the image, the converse holds.
+-/
 def Excision : Prop :=
   ∀ ⦃A B C⦄ (f : Hom A B) (g : Hom A C) (u : Cut A),
-    s.map f (u ⊓ s.comap g ⊥) = s.map f u →
-      s.map g (u ⊓ s.comap f ⊥) = s.map g u
+    s.map f (u ⊓ s.comap g ⊥) = s.map f u → s.map g (u ⊓ s.comap f ⊥) = s.map g u
 
 theorem Excision.weakPB {s : Seed P Cut} (h : s.Excision) : s.WeakPB := by
   intro A B C f g u v huv
@@ -41,13 +42,15 @@ theorem Excision.weakPB {s : Seed P Cut} (h : s.Excision) : s.WeakPB := by
     rw [e, ← le_bot_iff, s.gc]
     exact inf_le_right
 
-/-- A faithful dimension with rank-nullity implies kernel excision:
-compute the dimension by peeling off the two images in either order. -/
-theorem excision_of_rank {M : Type*} [AddCancelCommMonoid M]
-    (dim : ∀ {A}, Cut A → M)
-    (strict : ∀ {A} {u v : Cut A}, u ≤ v → dim u = dim v → u = v)
-    (rn : ∀ {A B} (f : Hom A B) (u),
-      dim (s.map f u) + dim (u ⊓ s.comap f ⊥) = dim u) : s.Excision := by
+/--
+A faithful dimension with rank-nullity implies kernel excision:
+compute the dimension by peeling off the two images in either order.
+-/
+theorem excision_of_rank
+    {M : Type*} [AddCancelCommMonoid M]
+    (dim : ∀ {A}, Cut A → M) (strict : ∀ {A} {u v : Cut A}, u ≤ v → dim u = dim v → u = v)
+    (rn : ∀ {A B} (f : Hom A B) (u), dim (s.map f u) + dim (u ⊓ s.comap f ⊥) = dim u)
+    : s.Excision := by
   intro A B C f g u h
   apply strict (s.monotone_map g inf_le_left)
   let tail := dim (s.map f u) + dim (u ⊓ s.comap f ⊥ ⊓ s.comap g ⊥)
@@ -60,11 +63,11 @@ theorem excision_of_rank {M : Type*} [AddCancelCommMonoid M]
       unfold tail
       rw [← h, inf_right_comm, rn, rn]
 
-theorem weakPB_of_rank {M : Type*} [AddCancelCommMonoid M] [Preorder M]
-    (dim : ∀ {A}, Cut A → M)
-    (strict : ∀ A, StrictMono (@dim A))
-    (rn : ∀ {A B} (f : Hom A B) (u),
-      dim (s.map f u) + dim (u ⊓ s.comap f ⊥) = dim u) : s.WeakPB :=
+theorem weakPB_of_rank
+    {M : Type*} [AddCancelCommMonoid M] [Preorder M]
+    (dim : ∀ {A}, Cut A → M) (strict : ∀ A, StrictMono (@dim A))
+    (rn : ∀ {A B} (f : Hom A B) (u), dim (s.map f u) + dim (u ⊓ s.comap f ⊥) = dim u)
+    : s.WeakPB :=
   (s.excision_of_rank dim
     (fun h e => h.eq_or_lt.resolve_right (fun l => (strict _ l).ne e))
     rn).weakPB

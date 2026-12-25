@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Vintage
 public import OAI.NumberTheory.RankCircuits.Spectral.Color
@@ -18,8 +19,7 @@ open Sheet Spectral
 variable {C X : Type*} (r : Rain J)
 variable {d e j k n : ℕ}
 
-def paper (s : X → G) (d : ℕ) := series E.T d (label (r.bunch d))
-  (fun x => (s x).val.up)
+def paper (s : X → G) (d : ℕ) := series E.T d (label (r.bunch d)) (fun x => (s x).val.up)
 
 def ribbon (s : X → G) (d : ℕ) (x : X) := den (r.bunch d) (s x).val.up
 
@@ -45,8 +45,7 @@ lemma vine_pow (v w : X → ℂ) {i j : ℕ} (low : i+j ≤ k) :
 
 variable (c : X → C) (s t : X → Grid J.d)
 
-def serve (z : C → Cluster d e k → J.K) (x : X) :=
-  press J (z (c x)) (s x,t x)
+def serve (z : C → Cluster d e k → J.K) (x : X) := press J (z (c x)) (s x, t x)
 
 lemma stamp_press (z : C → Cluster d e k → J.K) :
     ribbon r s d * ribbon r t e * (J.incl ∘ serve c s t z) ∈
@@ -78,26 +77,27 @@ lemma baseDraw (x : C → Cluster d e k → J.K) (y : C → Cluster d e n → J.
     · ext i
       simp [mul_assoc,mul_div_cancel₀ _ ((map_ne_zero J.incl).mpr (nz i))]
 
-structure Vessel (q : Nat.Primes) (N j n d e : ℕ)
-    (f : FinEmb J.K q → X → J.K) where
+structure Vessel (q : Nat.Primes) (N j n d e : ℕ) (f : FinEmb J.K q → X → J.K) where
   bot : X → J.K
   top : X → J.K
-  bot_cost : ∀ i, Paged q N n (j+16*n) (bot i)
-  top_cost : ∀ i, Paged q N n (j+16*n) (top i)
+  bot_cost : ∀ i, Paged q N n (j + 16 * n) (bot i)
+  top_cost : ∀ i, Paged q N n (j + 16 * n) (top i)
   near : ∀ (v : FinEmb J.K q) i, ‖v (bot i * f v i - top i)‖ ≤ Recess.err q n
-  draw : ColoredDraw J c s t (d+2) (e+2) (16*n) (j+16*n) (top / bot)
+  draw : ColoredDraw J c s t (d + 2) (e + 2) (16 * n) (j + 16 * n) (top / bot)
 
 lemma Paged.ne {x : J.K} {N a b} (h : Paged q N a b x) : x ≠ 0 := by
   rintro rfl
   simpa using h.2.1 (Classical.ofNonempty)
 
-theorem bottle [PlaceAPI] (N : ℕ) (test : J.Test q)
-    (hn : 0 < n) (hd : d+2 < J.d^2) (he : e+2 < J.d^2) (hj : j+16*n ≤ J.d^2)
+theorem bottle
+    (N : ℕ)
+    (test : J.Test q)
+    (hn : 0 < n) (hd : d + 2 < J.d ^ 2) (he : e + 2 < J.d ^ 2) (hj : j + 16 * n ≤ J.d ^ 2)
     {f : FinEmb J.K q → X → J.K}
-    (prep : ∀ a, ∃ F : FinEmb J.K q → G×G → J.K, Steady F ∧
-      (∀ v, Prepared (site test v) j n d e (F v)) ∧
-      (∀ v i, c i = a → F v (s i,t i) = f v i)) :
-    Nonempty (Vessel c s t q N j n d e f) := by
+    (prep : ∀ a, ∃ F : FinEmb J.K q → G × G → J.K,
+      Steady F ∧ (∀ v, Prepared (site test v) j n d e (F v))
+        ∧ (∀ v i, c i = a → F v (s i, t i) = f v i))
+    : Nonempty (Vessel c s t q N j n d e f) := by
   choose F steady pre eq using prep
   choose x y xc yc near using fun a => global_pair N test hn hd he hj (steady a) (pre a)
   exact ⟨{
@@ -105,7 +105,7 @@ theorem bottle [PlaceAPI] (N : ℕ) (test : J.Test q)
     top := serve c s t y
     bot_cost i := xc _ _
     top_cost i := yc _ _
-    near v i := by rw [←eq (c i) v i rfl];exact near _ v _
+    near v i := by rw [← eq (c i) v i rfl]; exact near _ v _
     draw := baseDraw (site test Classical.ofNonempty) c s t x y fun _ => (xc _ _).ne
   }⟩
 

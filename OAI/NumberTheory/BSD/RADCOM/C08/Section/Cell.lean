@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
@@ -12,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
 Input for mesh scaling: at any nonnegative weight w, find a kernel on
 a given width-one tape that works as the cell at w, simultaneously at
-all translates. Uses degree scaling from SectionTheory.
+all translates. Uses degree scaling of the action.
 
 Here the profile can depend on the tape; in particular we do not use
 the price comparison across tapes.
@@ -21,11 +22,11 @@ the price comparison across tapes.
 namespace OAI.NumberTheory.BSD.RADCOM.Kernel.Normal
 open Sheet OAI.NumberTheory.HeckeWeil.AR C09.SoftHard
 
-variable {W : Coh} [W.Core] {G : QGroup} {R : Rotor W G} {T : Kernel W G}
-  [R.KernelRules] [R.FocusRules] [R.GainRules]
-  [R.action.Basic] [R.action.Scaling]
+variable
+  {W : Coh} [W.Core]
+  {G : QGroup} {R : Rotor W G} {T : Kernel W G}
+  [R.Law] [R.action.Scaling]
 
-omit [R.GainRules] in
 /-- A profile realizing a weight to a quadratic precision in rank and cost. -/
 public lemma realizes_weight (h : T.Normal R) (t : T.width = 1) {w : ℝ} (hw : 0 ≤ w) :
     ∃ P : Profile G, P.Lsc ∧ P.comass = w ∧ P.mass ≤ w ^ 2 ∧
@@ -60,7 +61,6 @@ public lemma realizes_weight (h : T.Normal R) (t : T.width = 1) {w : ℝ} (hw : 
   have zp := z.R_pos
   linear_combination z.R * d + (1+w) * ze
 
-omit [R.FocusRules] in
 public lemma cell_rt (h : T.Normal R) (t : T.width = 1) {w : ℝ} {P : Profile G}
     (lsc : P.Lsc) (e : P.comass = w) (m : P.mass ≤ w ^ 2)
     (r : W.Reg T.obj (T.ker P)) (d : -W.deg T.obj (T.ker P) ≤ w + w ^ 2) (z : Z G) :

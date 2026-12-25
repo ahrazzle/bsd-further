@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Wind
@@ -12,10 +13,10 @@ open Nat (Primes)
 open Module (End)
 open Auto
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
-  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
-  {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
+  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ} {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
 
 lemma tangent_mul {u v : Kq p} (hu : u ∈ ball p m) (hv : v ∈ ball p n) (i) :
     (p.val : ℤ_[p]) ^ (m+n) ∣ entries (u*v) i - (entries u i + entries v i - entries 1 i) := by

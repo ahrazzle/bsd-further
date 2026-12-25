@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Road
 public import OAI.NumberTheory.BSD.RADCOM.ST.SectorChebot
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.RankCircuits.Place.API
 
 /-!
@@ -217,7 +217,7 @@ public lemma send_road {f : Sim E g} (vf : f.Valid s.W s.k)
         s.S.sim (f.translate t σ⁻¹) ∈ target) →
       s.Sends (exp x * s.W) fee (s.S.sim f) target := by
   have low : -f.box.ell ∈ lowerBounds (Set.Ioc (2*s.radius - f.box.ell) 0) :=
-    fun _ hm => (le_add_of_nonneg_left (by pmoney h only)).trans hm.1.le
+    fun _ hm => (le_add_of_nonneg_left (by exact mul_nonneg (by norm_num) h.radp.le)).trans hm.1.le
   apply (h.send_window vf measurableSet_Ioc (Metric.isBounded_Ioc ..)
     (LogDensity.null_frontier_interval Set.Ioo_subset_Ioc_self Set.Ioc_subset_Icc_self)
     low _).mono
@@ -230,12 +230,14 @@ public lemma send_road {f : Sim E g} (vf : f.Valid s.W s.k)
     change _ ≤ f.box.hi + t
     rw [Band.ell] at ht
     linarith only [ht]
-  · rw [volume_real_Ioc, zero_sub, neg_sub, max_eq_left (by pmoney h only [wide]),
+  · rw [volume_real_Ioc, zero_sub, neg_sub, max_eq_left (by lcash only [h.huge,
+      h.g_le, h.rad.1, h.rad.2, h.N_lo, wide]),
       mul_sub, sub_div, mul_assoc, mul_div_assoc]
     apply pay.trans_lt
     rw [Sim.prob, Box.mass, sub_lt_sub_iff_left]
-    pmoney h only [wide, show f.box.h * f.box.ell ≤ s.W from vf.mass,
-      vf.pos, f.color.one_le_degree]
+    lcash only [h.huge, h.g_le, h.rad.1, h.rad.2, h.Wbox.1, h.Wbox.2,
+        h.dBox.1, h.dBox.2, h.N_lo, wide, show f.box.h * f.box.ell ≤ s.W from vf.mass,
+      vf.pos, f.color.one_le_degree] unfold [slack, Window]
 
 end Play.Ready
 end OAI.NumberTheory.BSD.RADCOM.Find

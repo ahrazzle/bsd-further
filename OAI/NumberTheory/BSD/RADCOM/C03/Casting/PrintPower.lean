@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Power
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.PrintDeck
@@ -48,8 +49,7 @@ structure Film (s : Series S D Z) where
   X : W.C.Ob
   rank : W.r X = 1
   L (n) : p.Layout (s.panel n) (X ^ n)
-  bead_mul (n m k) : n + m = k →
-    Bead.mk _ (L n).l * Bead.mk _ (L m).l = Bead.mk _ (L k).l
+  bead_mul (n m k) : n + m = k → Bead.mk _ (L n).l * Bead.mk _ (L m).l = Bead.mk _ (L k).l
 
 lemma filmExists [W.Strict] (s : Series S D Z) : Nonempty (Film p s) := by
   let b : Bead p := ⟨_, p.R.pick (s.B 1)⟩
@@ -157,10 +157,9 @@ def power : Power S p.shift Z f.X where
     · rw [eta_act, W.η.arr_swapT, ← (f.L n).ob, ← (f.L m).ob, ← p.R.arr_braid]
       exact f.intertwine _ _ _ _ _ e e' _ _ (s.act_swap n m k e)
   raw_right n m k e _ hx := by
-    rw [raw_cut, raw_cut, s.raw_right n m k e hx,
-      p.showCut_map (p.R.mul (f.L n).l (f.L m).l), f.glue_arr n m k e, Ob.map_id,
-      ← f.glue_eq n m k e, inf_eq_left.mpr ?_,
-      p.showCut_right, Layout.ob]
+    rw [raw_cut, raw_cut, s.raw_right n m k e hx, p.showCut_map (p.R.mul (f.L n).l (f.L m).l),
+      f.glue_arr n m k e, Ob.map_id, ← f.glue_eq n m k e, inf_eq_left.mpr ?_, p.showCut_right,
+      Layout.ob]
     exact p.R.cut_le ..
   cut_right I n m k e _ hx := by
     obtain ⟨w, hw, cmp⟩ := s.cut_right I n m k e
@@ -170,8 +169,7 @@ def power : Power S p.shift Z f.X where
 end Film
 
 /-- Supply after extension and realization. -/
-public theorem supply [W.Strict] [W.G.Linear ℚ] (h : Pattern S D) :
-    Supply S p.shift where
+public theorem supply [W.Strict] [W.G.Linear ℚ] (h : Pattern S D) : Supply S p.shift where
   deck := p.deck_exists h
   power Z := by
     obtain ⟨s⟩ := h.series Z

@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Word
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 public import OAI.NumberTheory.BSD.RADCOM.KB
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -23,13 +23,9 @@ namespace PowerData
 variable {W : C.Ob} {Ω : Type} (d : PowerData W Ω)
 
 structure Functorial : Prop where
-  unary (a : Ω → KB) : (d.acts Unit (fun w => a (w ()))).arr = (d.act a).arr
-  rename {I J : Type}
-    [Fintype I] [DecidableEq I] [Nonempty I]
-    [Fintype J] [DecidableEq J] [Nonempty J]
-    (e : I ≃ J) (a : (I → Ω) → KB) :
-    W.wordRename e ⊚ (d.acts J (fun w => a (w ∘ e))).arr =
-      (d.acts I a).arr ⊚ W.wordRename e
+  /-- On a one-letter word the action is the letter action. -/
+  unary {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Subsingleton I]
+    (i : I) (a : Ω → KB) : (d.acts I (fun w => a (w i))).arr = (d.act a).arr
   left {I J K : Type}
     [Fintype I] [DecidableEq I] [Nonempty I]
     [Fintype J] [DecidableEq J] [Nonempty J]

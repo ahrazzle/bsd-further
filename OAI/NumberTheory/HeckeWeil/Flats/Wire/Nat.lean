@@ -21,7 +21,7 @@ variable {σ : Type} {D : Deck σ} {n k l : ℕ}
 
 lemma high_fin (x : Fin n) (i : ℕ) (h : Nat.clog 2 n ≤ i) :
     x.val.testBit i = false :=
-  Nat.testBit_lt_two_pow (by oom)
+  Nat.testBit_lt_two_pow (x.isLt.trans_le ((Nat.clog_le_iff_le_pow (by decide)).mp h))
 
 lemma ext_low_fin (x y : Fin n) (b : ℕ) (hb : Nat.clog 2 n ≤ b)
     (h : ∀ i : Fin b, x.val.testBit i = y.val.testBit i) : x = y := by
@@ -62,7 +62,7 @@ lemma Cost.fin_val {x : σ → Fin n} (h : Cost D x k) :
 @[oom_hint] def span (x : σ → ℕ) : ℕ := Nat.clog 2 (peak x + 1)
 
 lemma span_lt [Finite σ] (x : σ → ℕ) (s : σ) : x s < 2 ^ span x := by
-  exact (le_peak x s).trans_lt (Nat.lt_of_succ_le (show peak x + 1 ≤ _ from by oom))
+  exact (le_peak x s).trans_lt (Nat.lt_of_succ_le (Nat.le_pow_clog (by decide) _))
 
 @[wire_rule] lemma Gates.bit : Gates (fun p : Bool × ℕ => Nat.bit p.1 p.2) 0 := by
   apply Makes.free
@@ -96,10 +96,6 @@ lemma span_lt [Finite σ] (x : σ → ℕ) (s : σ) : x s < 2 ^ span x := by
     exact .inl ⟨i - n, rfl⟩
   · exact .inr ⟨false, funext (fun _ => by simp [Nat.testBit_two_pow_mul, h])⟩
 
-@[wire_rule 10000] lemma Gates.mulTwo (n : ℕ) :
-    Gates (fun x : ℕ => x * 2 ^ n) 0 :=
-  (Gates.twoMul n).congr (fun _ => mul_comm ..)
-
 @[wire_rule 10000] lemma Gates.half : Gates (fun x : ℕ => x / 2) 0 :=
   divTwo 1
 
@@ -117,45 +113,39 @@ def maj (a b c : Bool) := a && b || (a || b) && c
 
 attribute [local wire_rule] maj
 
-def add (x y : ℕ) (b : Bool) : ℕ := x + y + b.toNat
-
--- Subtract y+b from x; borrow out is also returned so we can zero out
--- the low bit at each step in case the result is clipped.
-def sub (x y : ℕ) (b : Bool) : Bool × ℕ :=
-  (decide (x < y + b.toNat), x - (y + b.toNat))
+/-- Addition with carry or truncated subtraction with borrow.
+The first output is the final borrow, always false for addition. -/
+def eval (subtract : Bool) (x y : ℕ) (b : Bool) : Bool × ℕ :=
+  if subtract then (decide (x < y + b.toNat), x - (y + b.toNat))
+  else (false, x + y + b.toNat)
 
 lemma recLow (x : ℕ) : x = Nat.bit (low x) (x / 2) := by
   simp [low, Nat.bit]
   by_cases h : x % 2 = 1 <;> simp [h] <;> omega
 
-lemma add_rec (x y : ℕ) (b : Bool) :
-    Nat.bit (xor b (xor (low x) (low y)))
-      (add (x / 2) (y / 2) (maj (low x) (low y) b)) = add x y b := by
+lemma eval_rec (d : Bool) (x y : ℕ) (b : Bool) :
+    (let z := eval d (x / 2) (y / 2) (maj (xor d (low x)) (low y) b)
+     (z.1, Nat.bit (xor b (xor (low x) (low y)) && !z.1) z.2)) = eval d x y b := by
   conv => rhs; rw [recLow x, recLow y]
   generalize x / 2 = a; generalize y / 2 = c
-  cases low x <;> cases low y <;> cases b <;>
-    simp [Nat.bit, add, maj] <;> omega
-
-lemma sub_rec (x y : ℕ) (b : Bool) :
-    (let z := sub (x / 2) (y / 2) (maj (!low x) (low y) b)
-     (z.1, Nat.bit (xor b (xor (low x) (low y)) && !z.1) z.2)) = sub x y b := by
-  conv => rhs; rw [recLow x, recLow y]
-  generalize x / 2 = a; generalize y / 2 = c
-  cases low x <;> cases low y <;> cases b <;>
-    simp [Nat.bit, sub, maj, Bool.cond_eq_ite] <;> try split
+  cases d <;> cases low x <;> cases low y <;> cases b <;>
+    simp [Nat.bit, eval, maj, Bool.cond_eq_ite] <;> try split
   all_goals omega
 
-lemma add_cost (n) {x y : σ → ℕ} {b : σ → Bool}
+lemma eval_cost (d : Bool) (n) {x y : σ → ℕ} {b : σ → Bool}
     (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hx : Cost D x 0) (hy : Cost D y 0) (hb : Cost D b 0) :
-    Cost D (fun s => add (x s) (y s) (b s)) (16 * n) := by
+    Cost D (fun s => eval d (x s) (y s) (b s)) (16 * n) := by
   induction n generalizing D x y b with
   | zero =>
     simp only [pow_zero, Nat.lt_one_iff] at fx fy
-    have h : Cost D (fun s => (b s).toNat) 0 := by wire [hb]; oom
-    exact h.congr (by intro s; rw [fx, fy]; cases b s <;> rfl)
+    cases d
+    · have h : Cost D (fun s => (false, (b s).toNat)) 0 := by wire [hb]; oom
+      exact h.congr (by intro s; rw [fx, fy]; cases b s <;> rfl)
+    · have h : Cost D (fun s => (b s, (0 : ℕ))) 0 := by wire [hb]; oom
+      exact h.congr (by intro s; rw [fx, fy]; cases b s <;> rfl)
   | succ n ih =>
-    have hc : Cost D (fun s => maj (low (x s)) (low (y s)) (b s)) 8 := by
+    have hc : Cost D (fun s => maj (xor d (low (x s))) (low (y s)) (b s)) 8 := by
       wire [hx, hy, hb]; oom
     rw [show 16 * (n + 1) = 8 + (16 * n + 8) by omega]
     apply hc.bind
@@ -163,30 +153,8 @@ lemma add_cost (n) {x y : σ → ℕ} {b : σ → Bool}
       (fun s => Nat.div_lt_of_lt_mul (by simpa [pow_succ, mul_comm] using fx s))
       (fun s => Nat.div_lt_of_lt_mul (by simpa [pow_succ, mul_comm] using fy s))
       ((hx.map Gates.half).weaken _) ((hy.map Gates.half).weaken _)
-      (Cost.last _ (fun s => maj (low (x s)) (low (y s)) (b s)))
-    refine Cost.congr ?_ (fun s => add_rec ..)
-    wire [hr, hx, hy, hb]; oom
-
-lemma sub_cost (n) {x y : σ → ℕ} {b : σ → Bool}
-    (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
-    (hx : Cost D x 0) (hy : Cost D y 0) (hb : Cost D b 0) :
-    Cost D (fun s => sub (x s) (y s) (b s)) (16 * n) := by
-  induction n generalizing D x y b with
-  | zero =>
-    simp only [pow_zero, Nat.lt_one_iff] at fx fy
-    have h : Cost D (fun s => (b s, (0 : ℕ))) 0 := by wire [hb]; oom
-    exact h.congr (by intro s; rw [fx, fy]; cases b s <;> rfl)
-  | succ n ih =>
-    have hc : Cost D (fun s => maj (!low (x s)) (low (y s)) (b s)) 8 := by
-      wire [hx, hy, hb]; oom
-    rw [show 16 * (n + 1) = 8 + (16 * n + 8) by omega]
-    apply hc.bind
-    have hr := ih (x := fun s => x s / 2) (y := fun s => y s / 2)
-      (fun s => Nat.div_lt_of_lt_mul (by simpa [pow_succ, mul_comm] using fx s))
-      (fun s => Nat.div_lt_of_lt_mul (by simpa [pow_succ, mul_comm] using fy s))
-      ((hx.map Gates.half).weaken _) ((hy.map Gates.half).weaken _)
-      (Cost.last _ (fun s => maj (!low (x s)) (low (y s)) (b s)))
-    refine Cost.congr ?_ (fun s => sub_rec ..)
+      (Cost.last _ (fun s => maj (xor d (low (x s))) (low (y s)) (b s)))
+    refine Cost.congr ?_ (fun s => eval_rec ..)
     wire [hr, hx, hy, hb]; oom
 
 end ALU
@@ -195,41 +163,42 @@ namespace Cost
 
 variable {x y : σ → ℕ}
 
+private lemma evalN (d : Bool) (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
+    (hx : Cost D x k) (hy : Cost D y l) :
+    Cost D (fun s => ALU.eval d (x s) (y s) false) (k + l + 16 * n) := by
+  apply (hx.pair hy).bind
+  have h := Cost.last D (fun s => (x s, y s))
+  exact ALU.eval_cost d n fx fy h.fst h.snd (Cost.const _ false)
+
+private lemma below [Finite σ] {x : σ → ℕ} (h : span x ≤ n) (s : σ) : x s < 2 ^ n :=
+  (span_lt x s).trans_le (Nat.pow_le_pow_right (by decide) h)
+
 lemma addN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s + y s) (k + l + 16 * n) := by
-  apply (hx.pair hy).bind
-  have h := Cost.last D (fun s => (x s, y s))
-  have g := (ALU.add_cost n fx fy h.fst h.snd (Cost.const _ false))
-  simpa [ALU.add] using g
+  simpa [ALU.eval] using (evalN false n fx fy hx hy).snd
 
 @[wire_rule] lemma addNat [Finite σ] (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s + y s) (k + l + 16 * max (span x) (span y)) :=
-  addN _ (fun s => by oom [span_lt x s]) (fun s => by oom [span_lt y s]) hx hy
+  addN _ (below (le_max_left ..)) (below (le_max_right ..)) hx hy
 
 lemma ltN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s < y s) (k + l + 16 * n) := by
-  apply (hx.pair hy).bind
-  have h := Cost.last D (fun s => (x s, y s))
-  have g := (ALU.sub_cost n fx fy h.fst h.snd (Cost.const _ false)).fst
-  exact (g.map Gates.true_eq).congr (by simp [ALU.sub])
+  exact ((evalN true n fx fy hx hy).fst.map Gates.true_eq).congr (by simp [ALU.eval])
 
 @[wire_rule] lemma ltNat [Finite σ] (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s < y s) (k + l + 16 * max (span x) (span y)) :=
-  ltN _ (fun s => by oom [span_lt x s]) (fun s => by oom [span_lt y s]) hx hy
+  ltN _ (below (le_max_left ..)) (below (le_max_right ..)) hx hy
 
 lemma subN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s - y s) (k + l + 16 * n) := by
-  apply (hx.pair hy).bind
-  have h := Cost.last D (fun s => (x s, y s))
-  have g := (ALU.sub_cost n fx fy h.fst h.snd (Cost.const _ false)).snd
-  simpa [ALU.sub] using g
+  simpa [ALU.eval] using (evalN true n fx fy hx hy).snd
 
 @[wire_rule] lemma subNat [Finite σ] (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s - y s) (k + l + 16 * max (span x) (span y)) :=
-  subN _ (fun s => by oom [span_lt x s]) (fun s => by oom [span_lt y s]) hx hy
+  subN _ (below (le_max_left ..)) (below (le_max_right ..)) hx hy
 
 lemma bind₂ {α β γ : Type} [Bus α] [Bus β] [Bus γ] {a : σ → α} {b : σ → β}
     {c : σ → γ} (ha : Cost D a k) (hb : Cost D b l)
@@ -243,12 +212,12 @@ lemma iteN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hp : Cost D p k) (hx : Cost D x l) (hy : Cost D y m) :
     Cost D (fun s => if p s then x s else y s) (k + (l + m) + 4 * n) := by
   have h := (itePin hp (fin fx hx) (fin fy hy)).fin_val
-  rw [width_fin, show Nat.clog 2 (2 ^ n) = n by oom] at h
+  rw [width_fin, Nat.clog_pow _ _ (by decide)] at h
   exact h.congr (by intro s; split <;> rfl)
 
 @[wire_rule] lemma iteNat [Finite σ] (hp : Cost D p k) (hx : Cost D x l) (hy : Cost D y m) :
     Cost D (fun s => if p s then x s else y s) (k + (l + m) + 4 * max (span x) (span y)) :=
-  iteN _ (fun s => by oom [span_lt x s]) (fun s => by oom [span_lt y s]) hp hx hy
+  iteN _ (below (le_max_left ..)) (below (le_max_right ..)) hp hx hy
 
 @[wire_rule] lemma diteNat [Finite σ]
     (a : (s : σ) → p s → ℕ) (b : (s : σ) → ¬p s → ℕ)
@@ -261,13 +230,13 @@ lemma iteN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
   let f := fun t : {s // p s} => a t.1 t.2
   let g := fun t : {s // ¬p s} => b t.1 t.2
   let n := max (span f) (span g)
-  have hf : ∀ t, f t < 2 ^ n := fun t => by oom [span_lt f t]
-  have hg : ∀ t, g t < 2 ^ n := fun t => by oom [span_lt g t]
+  have hf : ∀ t, f t < 2 ^ n := below (le_max_left ..)
+  have hg : ∀ t, g t < 2 ^ n := below (le_max_right ..)
   have h := (ditePin
     (fun s e => (⟨a s e, hf ⟨s, e⟩⟩ : Fin (2 ^ n)))
     (fun s e => (⟨b s e, hg ⟨s, e⟩⟩ : Fin (2 ^ n))) hp
     (fin hf ha) (fin hg hb)).fin_val
-  rw [width_fin, show Nat.clog 2 (2 ^ n) = n by oom] at h
+  rw [width_fin, Nat.clog_pow _ _ (by decide)] at h
   exact h.congr (by intro s; split <;> rfl)
 
 end
@@ -295,19 +264,7 @@ variable [Finite σ]
   · wire; oom
   · intro; split <;> omega
 
-@[wire_rule] lemma maxNat (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => max (x s) (y s)) (k + l + 32 * max (span x) (span y)) := by
-  apply hx.bind₂ hy
-  refine Cost.congr (x := fun s => if x s < y s then y s else x s) ?_ ?_
-  · wire; oom
-  · intro; split <;> omega
-
 attribute [wire_rule] GE.ge GT.gt
-
-@[wire_rule] lemma succNat (hx : Cost D x k) :
-    Cost D (fun s => Nat.succ (x s)) (k + 16 * max (span x) 1) := by
-  apply addN (x := x) (y := fun _ => 1) _ (fun s => by oom [span_lt x s])
-    (fun s => by oom) hx (const _ _)
 
 end Cost
 
@@ -325,7 +282,7 @@ def bitsEquiv (n : ℕ) : Fin (2 ^ n) ≃ Bits n :=
     have hc : Nat.card (Fin (2 ^ n)) = Nat.card (Bits n) := by oom
     refine (Nat.bijective_iff_injective_and_card _).mpr ⟨?_, hc⟩
     intro x y h
-    exact ext_low_fin x y n (by oom) (congrFun h))
+    exact ext_low_fin x y n (Nat.clog_pow _ _ (by decide)).le (congrFun h))
 
 /-- Decode natural number. -/
 def ofBits (b : Bits n) : ℕ := ((bitsEquiv n).symm b).val
@@ -348,7 +305,8 @@ lemma ofBits_bits (x : ℕ) (h : x < 2 ^ n) : ofBits (bits n x) = x :=
   rcases lt_or_ge i n with hl | hg
   · let j : Fin n := ⟨i, hl⟩
     exact .inl ⟨⟨j, ()⟩, funext (fun b => (congrFun (bits_ofBits b) j).symm)⟩
-  · exact .inr ⟨false, funext (fun b => (Nat.testBit_lt_two_pow (by oom)).symm)⟩
+  · exact .inr ⟨false, funext (fun b =>
+      (Nat.testBit_lt_two_pow ((ofBits_lt b).trans_le (Nat.pow_le_pow_right (by decide) hg))).symm)⟩
 
 instance : Ready (Fin n) := by
   by_cases he : Nat.clog 2 n = 0

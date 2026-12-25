@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Might
@@ -7,31 +8,36 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 /-! Twisting utilities for mirrors. -/
 open North Filter
-open scoped ComplexConjugate
 
 variable {p : Nat.Primes}
 
 private def polished (p : Nat.Primes) : ℚ_[p] →* ℤ_[p] where
-  toFun x := ⟨x * p ^ (-x.valuation),by
-    rcases eq_or_ne x 0 with rfl|h
-    · simp
-    rw [norm_mul,Padic.norm_p_zpow,Padic.norm_eq_zpow_neg_valuation h,
-      ← zpow_add₀ (Nat.cast_ne_zero.mpr p.prop.ne_zero)]
-    simp⟩
-  map_one' := PadicInt.ext (by change _* _ = (1:ℚ_[p]); simp)
-  map_mul' x y := PadicInt.ext (by
-    change x*y* _ = (x * _) * (y * _)
-    rcases eq_or_ne x 0 with rfl|a; simp
-    rcases eq_or_ne y 0 with rfl|b; simp
-    rw [Padic.valuation_mul a b,neg_add,zpow_add₀ (Nat.cast_ne_zero.mpr p.prop.ne_zero)]
-    ring)
+  toFun x := ⟨
+    x * p ^ (-x.valuation),
+    by
+      rcases eq_or_ne x 0 with rfl | h
+      · simp
+      rw [norm_mul, Padic.norm_p_zpow, Padic.norm_eq_zpow_neg_valuation h,
+        ← zpow_add₀ (Nat.cast_ne_zero.mpr p.prop.ne_zero)]
+      simp
+  ⟩
+  map_one' := PadicInt.ext (by change _ * _ = (1 : ℚ_[p]); simp)
+  map_mul' x y :=
+    PadicInt.ext (by
+      change x * y * _ = (x * _) * (y * _)
+      rcases eq_or_ne x 0 with rfl | a
+      simp
+      rcases eq_or_ne y 0 with rfl | b
+      simp
+      rw [Padic.valuation_mul a b, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr p.prop.ne_zero)]
+      ring)
 
 /-- Rational polish: evaluate the leading residue. -/
-@[no_expose] def lacquer (p : Nat.Primes) : ℚ →* ZMod p :=
+@[no_expose]
+def lacquer (p : Nat.Primes) : ℚ →* ZMod p :=
   PadicInt.toZMod.toMonoidHom.comp ((polished p).comp (algebraMap _ _).toMonoidHom)
 
 lemma lacquer_ne {x : ℚ} (hx : x ≠ 0) : lacquer p x ≠ 0 :=

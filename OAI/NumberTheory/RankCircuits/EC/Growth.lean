@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Tune
 
@@ -67,8 +68,7 @@ lemma point_step {H : Subgroup G} (hle : H ≤ E.Fix n)
   refine ⟨K,hK,D,fun g hg => T.fixes_level (fun i => sub_eq_zero.mp ?_)⟩
   exact congrArg (fun y => (Multiplicative.toAdd y i).val) (F g hg)
 
-def rate (ι : Type) : ℕ :=
-  2 * Nat.card ι + 2 * Nat.card (Option (ι ⊕ ι × ι))
+def rate (ι : Type) : ℕ := 2 * Nat.card ι + 2 * Nat.card (Option (ι ⊕ ι × ι))
 
 lemma step {H : Subgroup G} (hle : H ≤ E.Fix n)
     (h : ∀ g ∈ H, ∀ P ∈ grid m, E.auto g P = P)
@@ -92,7 +92,7 @@ lemma step {H : Subgroup G} (hle : H ≤ E.Fix n)
     · exact lead (z:=b i + b j) (by rw [map_add]; exact add_mem (T.gens_mem i) (T.gens_mem j)))
   have sub : L ≤ E.Fix (n*m) := by
     intro g hg
-    refine E.mem_Fix (E.of_Fix (hle (hK (hL hg))) .root) ?_ (hp _ (hL hg)) ?_
+    refine E.mem_Fix ?_ (hp _ (hL hg)) ?_
     · intro z hz
       have he : g ζ = ζ := F g hg none
       obtain ⟨i,_,rfl⟩ := hζ.eq_pow_of_pow_eq_one hz
@@ -113,20 +113,16 @@ lemma step_dvd (hm : m ∣ n) :
     (dvd_mul_of_dvd_left (pow_dvd_pow_of_dvd hm 2) 2))))
 
 lemma finite_index (m : ℕ) [NeZero m] : (E.Fix m).index ≠ 0 := by
-  let s : Set ℂ := {E.root, -E.root} ∪ {z | z ^ (m^2) = 1} ∪
+  let s : Set ℂ := {z | z ^ (m^2) = 1} ∪
     (E.T.x '' grid m) ∪ (E.T.y '' grid m)
   have hs : s.Finite := by
     have hf : (grid m : Set Pt).Finite := inferInstanceAs (Finite (Grid m))
-    refine ((((Set.finite_singleton _).insert _).union ?_).union (hf.image _)).union
-      (hf.image _)
+    refine Set.Finite.union (Set.Finite.union ?_ (hf.image _)) (hf.image _)
     exact (Set.finite_range (fun z : rootsOfUnity (m^2) ℂ => z.val.val)).subset
       (fun z hz => ⟨rootsOfUnity.mkOfPowEq _ hz,rfl⟩)
   obtain ⟨H,hH,F⟩ := fixes_finite hs (by
-    rintro g z ((((rfl|rfl)|hz)|⟨P,hp,rfl⟩)|⟨P,hp,rfl⟩)
-    · exact .inl (.inl (.inl (E.root_pm g)))
-    · refine .inl (.inl (.inl ?_))
-      rcases E.root_pm g with h|h <;> simp [h]
-    · refine .inl (.inl (.inr ?_))
+    rintro g z ((hz|⟨P,hp,rfl⟩)|⟨P,hp,rfl⟩)
+    · refine .inl (.inl ?_)
       change _ ^ _ = 1 at hz ⊢
       rw [← map_pow,hz,map_one]
     · exact .inl (.inr ⟨_, (E.auto_grid g).mpr hp,E.auto_x _ _⟩)
@@ -134,7 +130,7 @@ lemma finite_index (m : ℕ) [NeZero m] : (E.Fix m).index ≠ 0 := by
   have h1 : H ≤ E.Fix 1 := by
     have one {P} (hp : P ∈ E.level 1) : P ∈ E.seed := by simpa [E.mem_level] using hp
     intro g hg
-    refine E.mem_Fix (F g hg _ (.inl (.inl (.inl (.inl rfl))))) ?_
+    refine E.mem_Fix ?_
       (fun P hp => E.seed_fixed g P (one hp)) (fun z hz => T.fixed g z (one hz))
     intro z hz
     change z^2 = 1 at hz
@@ -145,7 +141,7 @@ lemma finite_index (m : ℕ) [NeZero m] : (E.Fix m).index ≠ 0 := by
   · intro g hg P hp
     exact (E.auto_congr (h:=1) (F g hg _ (.inl (.inr ⟨_,hp,rfl⟩)))
       (F g hg _ (.inr ⟨_,hp,rfl⟩))).trans (E.auto_one _)
-  · exact fun g hg z hz => F g hg z (.inl (.inl (.inr hz)))
+  · exact fun g hg z hz => F g hg z (.inl (.inl hz))
 
 lemma arithmetic (n : ℕ) [NeZero n] :
     NumberField (E.field n) ∧ IsGalois ℚ (E.field n) ∧

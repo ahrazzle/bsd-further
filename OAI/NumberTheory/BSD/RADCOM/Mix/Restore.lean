@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Action
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Back
@@ -39,10 +40,5 @@ lemma reaches [M.Restores] {b : Frame a} {Q P D : HMat ℕ} :
     b.OK Q → b.OK P → D.Step → D.On b.aux → ⟪D, b.gram⟫ = 0 →
     P - D ≤ Q → ∃ s, M.Reaches b Q P s :=
   Restores.reaches (M := M)
-
-class RestorationThm : Prop where
-  restores {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [W.Here]
-    (M : Mix T W a) [M.Laws] [M.Action] [M.Energy] :
-    Nonempty (W.Linear ℂ) → M.Restores
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

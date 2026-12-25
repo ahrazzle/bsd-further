@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Algebra.BigOperators.Finprod
@@ -17,7 +18,7 @@ structure Atlas where
   trace : Nat.Primes → ℤ
   often : ∀ᶠ q in cofinite, good q
   hasse (q) : trace q ^ 2 ≤ 4 * (q : ℤ)
-  bad (q) : ¬good q → |trace q| ≤ 1
+  bad (q) : ¬ good q → |trace q| ≤ 1
 
 /-- No small prime divisor. -/
 def Rough (B n : ℕ) : Prop := ∀ q : Nat.Primes, q.val ∣ n → B < q.val
@@ -37,10 +38,9 @@ def poly (q : Nat.Primes) : ℤ[X] := 1 - C (A.trace q) * X + C (A.det q) * X ^ 
 def pp (q : Nat.Primes) : ℕ → ℤ
   | 0 => 1
   | 1 => A.trace q
-  | k+2 => A.trace q * pp q (k+1) - A.det q * pp q k
+  | k + 2 => A.trace q * pp q (k + 1) - A.det q * pp q k
 
-def coeff (n : ℕ) : ℤ :=
-  if n = 0 then 0 else ∏ᶠ q : Nat.Primes, A.pp q (n.factorization q)
+def coeff (n : ℕ) : ℤ := if n = 0 then 0 else ∏ᶠ q : Nat.Primes, A.pp q (n.factorization q)
 
 def cut (B n : ℕ) : ℤ := if Rough B n then A.coeff n else 0
 

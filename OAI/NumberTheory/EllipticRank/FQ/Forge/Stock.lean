@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Letters
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Mirror
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Market
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 @[internal] def abc (z : Input) : AlphabetH := ★[F := z.f](letters F)
 

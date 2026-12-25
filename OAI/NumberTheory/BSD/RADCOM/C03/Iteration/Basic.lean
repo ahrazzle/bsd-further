@@ -21,13 +21,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit.Flatten
 open Sheet Filter Topology
 universe u v w
 
-variable {ι : Type u} {κ : ι → Type v} {Ω : Type w}
+variable
+  {ι : Type u} {κ : ι → Type v} {Ω : Type w}
   [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω] [UPTheory]
   {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)}
-  (z : ∀ i, κ i → Ω)
-  (W : Ω → Coh) {X : ι → Coh} {Y : Coh}
-  (K : ∀ i, Limit (V i) (fun j => W (z i j)) (X i))
-  (L : Limit U X Y) (M : Limit (fubiniOn U V z) W Y)
+  (z : ∀ i, κ i → Ω) (W : Ω → Coh)
+  {X : ι → Coh} {Y : Coh} (K : ∀ i, Limit (V i) (fun j => W (z i j)) (X i)) (L : Limit U X Y)
+  (M : Limit (fubiniOn U V z) W Y)
 
 variable {z W K L M} {ν : Flatten z W K L M}
 variable {l l' : ∀ i, (K i).g.UPLink} {m m' : L.g.UPLink} {n n' : M.g.UPLink}
@@ -44,52 +44,33 @@ theorem src : ∀ᶠ i in U, ∀ᶠ j in V i, n.src (z i j) = (l i).src j := ν.
 
 theorem tgt : n.tgt = m.tgt := ν.glue_tgt h
 
-theorem mul (h' : ν.Glue l' m' n') : ν.Glue (l * l') (m * m') (n * n') :=
-  ν.glue_mul h h'
+theorem mul (h' : ν.Glue l' m' n') : ν.Glue (l * l') (m * m') (n * n') := ν.glue_mul h h'
 
-theorem plus (h' : ν.Glue l' m' n') :
-    ν.Glue (fun i => (l i).plus (l' i)) (m.plus m') (n.plus n') :=
+theorem plus (h' : ν.Glue l' m' n') : ν.Glue (fun i => (l i).plus (l' i)) (m.plus m') (n.plus n') :=
   ν.glue_plus h h'
 
-theorem cut_iff {d : ∀ ω, (W ω).G.Cut} {e : ∀ i, (X i).G.Cut} {f}
-    (hde : ∀ᶠ i in U, (l i).Cut (fun j => d (z i j)) (e i)) :
-    n.Cut d f ↔ m.Cut e f :=
+theorem cut_iff
+    {d : ∀ ω, (W ω).G.Cut} {e : ∀ i, (X i).G.Cut} {f}
+    (hde : ∀ᶠ i in U, (l i).Cut (fun j => d (z i j)) (e i))
+    : n.Cut d f ↔ m.Cut e f :=
   ν.glue_cut h hde
 
-theorem arr_iff (h' : ν.Glue l' m' n')
+theorem arr_iff
+    (h' : ν.Glue l' m' n')
     {d : ∀ ω, (W ω).G.Arr} {e : ∀ i, (X i).G.Arr} {f}
-    (hde : ∀ᶠ i in U, (l i).Arr (l' i) (fun j => d (z i j)) (e i)) :
-    n.Arr n' d f ↔ m.Arr m' e f :=
+    (hde : ∀ᶠ i in U, (l i).Arr (l' i) (fun j => d (z i j)) (e i))
+    : n.Arr n' d f ↔ m.Arr m' e f :=
   ν.glue_arr h h' hde
-
-theorem pass_iff {A : ∀ ω, (W ω).C.Ob} {B : ∀ i, (X i).C.Ob} {C}
-    (hab : ∀ᶠ i in U, (K i).Pass (fun j => A (z i j)) (l i) (B i)) :
-    M.Pass A n C ↔ L.Pass B m C :=
-  ν.glue_pass h hab
-
-theorem cut (d : ∀ ω, (W ω).G.Cut) :
-    n.cut d = m.cut (fun i => (l i).cut (fun j => d (z i j))) := by
-  let e i := (l i).cut (fun j => d (z i j))
-  have hde : ∀ᶠ i in U, (l i).Cut
-      (fun j => d (z i j) ⊓ (n.src (z i j)).full) (e i) := by
-    filter_upwards [h.src] with i hi
-    refine ((l i).cut_restrict (fun j => d (z i j))).congr ?_
-    filter_upwards [hi] with j hj
-    rw [hj]
-  exact ((h.cut_iff (d := fun ω => d ω ⊓ (n.src ω).full) hde).mp
-    (n.cut_restrict d)).eq.symm
 
 end Glue
 
 section
 variable (ν l m n)
 
-theorem exists_flat (hm : ∀ᶠ i in U, (l i).tgt = m.src i) :
-    ∃ n, ν.Glue l m n := by
-  obtain ⟨A,hA⟩ := ν.inj.extend (X := fun ω => (W ω).G.Ob) (fun i => (l i).src)
-  obtain ⟨n,h,-⟩ := ν.exists_flat_of l m hm (A := A)
-    (.of_forall fun i => .of_forall (hA i))
-  exact ⟨n,h⟩
+theorem exists_flat (hm : ∀ᶠ i in U, (l i).tgt = m.src i) : ∃ n, ν.Glue l m n := by
+  obtain ⟨A, hA⟩ := ν.inj.extend (X := fun ω => (W ω).G.Ob) (fun i => (l i).src)
+  obtain ⟨n, h, -⟩ := ν.exists_flat_of l m hm (A := A) (.of_forall fun i => .of_forall (hA i))
+  exact ⟨n, h⟩
 
 end
 
@@ -109,14 +90,12 @@ namespace BGlue
 variable (h : ν.BGlue a b c)
 include h
 
-theorem pass :
-    ∀ᶠ i in U, (K i).Pass (fun j => c.src (z i j)) (a i).g (b.src i) := by
+theorem pass : ∀ᶠ i in U, (K i).Pass (fun j => c.src (z i j)) (a i).g (b.src i) := by
   filter_upwards [h.mid,h.src] with i hm hs
   rw [← hm]
   exact (a i).pass.congr (hs.mono fun _ e => e.symm)
 
-theorem bm : ν.BMGlue (fun i => (a i).g) b c :=
-  ν.bm_of_ui h.glue h.pass
+theorem bm : ν.BMGlue (fun i => (a i).g) b c := ν.bm_of_ui h.glue h.pass
 
 theorem tgt : c.tgt = b.tgt := h.bm.tgt
 
@@ -130,40 +109,36 @@ section BundleExistence
 
 variable (a b c)
 
-/-- Compose inner bundle links and an outer bundle link.
-Variant prescribing both the flat generic link and flat bundle source. -/
+/--
+Compose inner bundle links and an outer bundle link.
+Variant prescribing both the flat generic link and flat bundle source.
+-/
 theorem exists_bflat_given_of
-    (h : ν.Glue (fun i => (a i).g) b.g n)
-    (hm : ∀ᶠ i in U, (a i).tgt = b.src i)
-    {A : ∀ ω, (W ω).C.Ob}
-    (hs : ∀ᶠ i in U, ∀ᶠ j in V i, A (z i j) = (a i).src j) :
-    ∃ c, ν.BGlue a b c ∧ c.g = n ∧ c.src = A := by
+    (h : ν.Glue (fun i => (a i).g) b.g n) (hm : ∀ᶠ i in U, (a i).tgt = b.src i)
+    {A : ∀ ω, (W ω).C.Ob} (hs : ∀ᶠ i in U, ∀ᶠ j in V i, A (z i j) = (a i).src j)
+    : ∃ c, ν.BGlue a b c ∧ c.g = n ∧ c.src = A := by
   have hp : M.Pass A n b.tgt := by
-    refine (h.pass_iff ?_).mpr b.pass
+    refine (ν.glue_pass h ?_).mpr b.pass
     filter_upwards [hs,hm] with i hi him
     rw [← him]
     exact (a i).pass.congr (hi.mono fun _ e => e.symm)
-  exact ⟨⟨_,_,_,hp⟩,⟨h,hm,hs⟩,rfl,rfl⟩
+  exact ⟨⟨_, _, _, hp⟩, ⟨h, hm, hs⟩, rfl, rfl⟩
 
 theorem exists_bflat_of
     (hm : ∀ᶠ i in U, (a i).tgt = b.src i)
-    {A : ∀ ω, (W ω).C.Ob}
-    (hs : ∀ᶠ i in U, ∀ᶠ j in V i, A (z i j) = (a i).src j) :
-    ∃ c, ν.BGlue a b c ∧ c.src = A := by
+    {A : ∀ ω, (W ω).C.Ob} (hs : ∀ᶠ i in U, ∀ᶠ j in V i, A (z i j) = (a i).src j)
+    : ∃ c, ν.BGlue a b c ∧ c.src = A := by
   have hm' : ∀ᶠ i in U, (a i).g.tgt = b.g.src i := by
     filter_upwards [hm,b.eta_src] with i hi he
     rw [← (a i).eta_tgt, hi, he]
-  obtain ⟨_,h⟩ := ν.exists_flat _ _ hm'
-  obtain ⟨c,g,-,e⟩ := ν.exists_bflat_given_of a b h hm hs
-  exact ⟨c,g,e⟩
+  obtain ⟨_, h⟩ := ν.exists_flat _ _ hm'
+  obtain ⟨c, g, -, e⟩ := ν.exists_bflat_given_of a b h hm hs
+  exact ⟨c, g, e⟩
 
-theorem exists_bflat
-    (hm : ∀ᶠ i in U, (a i).tgt = b.src i) :
-    ∃ c, ν.BGlue a b c := by
-  obtain ⟨A,hA⟩ := ν.inj.extend (X := fun ω => (W ω).C.Ob) (fun i => (a i).src)
-  obtain ⟨c,g,-⟩ := ν.exists_bflat_of a b hm (A := A)
-    (.of_forall fun i => .of_forall (hA i))
-  exact ⟨c,g⟩
+theorem exists_bflat (hm : ∀ᶠ i in U, (a i).tgt = b.src i) : ∃ c, ν.BGlue a b c := by
+  obtain ⟨A, hA⟩ := ν.inj.extend (X := fun ω => (W ω).C.Ob) (fun i => (a i).src)
+  obtain ⟨c, g, -⟩ := ν.exists_bflat_of a b hm (A := A) (.of_forall fun i => .of_forall (hA i))
+  exact ⟨c, g⟩
 
 end BundleExistence
 
@@ -172,17 +147,16 @@ section Lines
 variable {p : ∀ ω, (W ω).Place} {q : ∀ i, (X i).Place} {r : Y.Place}
 
 include ν in
-theorem lines_iff_ae
-    (h : ∀ᶠ i in U, (K i).Lines (fun j => p (z i j)) (q i)) :
-    M.Lines p r ↔ L.Lines q r := by
+theorem lines_iff_ae (h : ∀ᶠ i in U, (K i).Lines (fun j => p (z i j)) (q i))
+    : M.Lines p r ↔ L.Lines q r := by
   constructor
   · intro hp
     constructor
     · filter_upwards [h,fubiniOn.eventually.mp hp.weight] with i hi hi'
-      obtain ⟨j,hq,hr⟩ := (hi.weight.and hi').exists
+      obtain ⟨j, hq, hr⟩ := (hi.weight.and hi').exists
       exact hq.symm.trans hr
     · intro t
-      refine (ν.glue_one.pass_iff ?_).mp (hp.pass t)
+      refine (ν.glue_pass ν.glue_one ?_).mp (hp.pass t)
       exact h.mono fun _ hi => hi.pass t
   · intro hq
     constructor
@@ -190,13 +164,11 @@ theorem lines_iff_ae
       filter_upwards [h,hq.weight] with i hi hi'
       exact hi.weight.mono fun _ hj => hj.trans hi'
     · intro t
-      refine (ν.glue_one.pass_iff ?_).mpr (hq.pass t)
+      refine (ν.glue_pass ν.glue_one ?_).mpr (hq.pass t)
       exact h.mono fun _ hi => hi.pass t
 
 include ν in
-theorem lines_iff
-    (h : ∀ i, (K i).Lines (fun j => p (z i j)) (q i)) :
-    M.Lines p r ↔ L.Lines q r :=
+theorem lines_iff (h : ∀ i, (K i).Lines (fun j => p (z i j)) (q i)) : M.Lines p r ↔ L.Lines q r :=
   ν.lines_iff_ae (.of_forall h)
 
 end Lines

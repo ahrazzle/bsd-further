@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Coupling
@@ -12,8 +13,10 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Deck
 open Filter Topology
 
-/-- An allocation gives each subset of atoms of D a share in each E-atom,
-preserving total weight, but just monotonically rather than additively. -/
+/--
+An allocation gives each subset of atoms of D a share in each E-atom,
+preserving total weight, but just monotonically rather than additively.
+-/
 structure Allocation (D E : Deck) where
   w : Finset D.α → E.α → ℝ
   mono : Monotone w
@@ -31,25 +34,23 @@ structure Bound (f : D.α → ℝ) (g : E.α → ℝ) (ε : ℝ) : Prop where
 
 variable {r} {f : D.α → ℝ} {g : E.α → ℝ} {ε : ℝ}
 
-theorem Bound.nonneg (h : r.Bound f g ε) : 0 ≤ ε := by
-  simpa [r.empty] using h.le ∅
+theorem Bound.nonneg (h : r.Bound f g ε) : 0 ≤ ε := by simpa [r.empty] using h.le ∅
 
 theorem bound_zero (r : Allocation D E) : r.Bound (fun _ => 0) (fun _ => 0) 0 := by
   constructor <;> simp
 
-theorem Bound.add {f' : D.α → ℝ} {g' : E.α → ℝ} {ε' : ℝ}
-    (h : r.Bound f g ε) (h' : r.Bound f' g' ε') :
-    r.Bound (fun a => f a + f' a) (fun b => g b + g' b) (ε + ε') where
+theorem Bound.add {f' : D.α → ℝ} {g' : E.α → ℝ} {ε' : ℝ} (h : r.Bound f g ε) (h' : r.Bound f' g' ε')
+    : r.Bound (fun a => f a + f' a) (fun b => g b + g' b) (ε + ε') where
   mean := by rw [avg_add, avg_add, h.mean, h'.mean]
   le := by
     intro s
     simp only [mul_add, Finset.sum_add_distrib]
     linarith only [h.le s, h'.le s]
 
-theorem bound_sum {ι : Type*} {s : Finset ι} {f : ι → D.α → ℝ}
-    {g : ι → E.α → ℝ} {ε : ι → ℝ}
-    (h : ∀ i ∈ s, r.Bound (f i) (g i) (ε i)) :
-    r.Bound (fun a => ∑ i ∈ s, f i a) (fun b => ∑ i ∈ s, g i b) (∑ i ∈ s, ε i) := by
+theorem bound_sum
+    {ι : Type*} {s : Finset ι} {f : ι → D.α → ℝ} {g : ι → E.α → ℝ} {ε : ι → ℝ}
+    (h : ∀ i ∈ s, r.Bound (f i) (g i) (ε i))
+    : r.Bound (fun a => ∑ i ∈ s, f i a) (fun b => ∑ i ∈ s, g i b) (∑ i ∈ s, ε i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa only [Finset.sum_empty] using bound_zero r
@@ -63,13 +64,12 @@ theorem bound_sum {ι : Type*} {s : Finset ι} {f : ι → D.α → ℝ}
 -- monotonicity. To control coupling error times clip(f)-c for a baseline
 -- c ≤ min clip(f), raise baseline to clip(f x), charging the baseline
 -- increase times ε for S. Element x drops out; continue recursively.
-private theorem peel (h : r.Bound f g ε) (s : Finset D.α) :
-    ∃ w : D.α → E.α → ℝ, (∀ a b, 0 ≤ w a b) ∧
-      (∀ a ∈ s, ∑ b, w a b = D.w a) ∧
-      (∀ b, ∑ a ∈ s, w a b = r.w s b) ∧
-      (∀ T c, c ≤ T → (∀ a ∈ s, c ≤ clip T (f a)) →
-        ∑ a ∈ s, (clip T (f a) - c) * (D.w a * f a - ∑ b, w a b * g b)
-          ≤ (T - c) * ε) := by
+private theorem peel (h : r.Bound f g ε) (s : Finset D.α)
+    : ∃ w : D.α → E.α → ℝ,
+      (∀ a b, 0 ≤ w a b) ∧ (∀ a ∈ s, ∑ b, w a b = D.w a) ∧ (∀ b, ∑ a ∈ s, w a b = r.w s b)
+        ∧ (∀ T c,
+          c ≤ T → (∀ a ∈ s, c ≤ clip T (f a))
+            → ∑ a ∈ s, (clip T (f a) - c) * (D.w a * f a - ∑ b, w a b * g b) ≤ (T - c) * ε) := by
   classical
   refine Finset.strongInductionOn s ?_
   clear s
@@ -81,11 +81,9 @@ private theorem peel (h : r.Bound f g ε) (s : Finset D.α) :
     exact mul_nonneg (sub_nonneg.mpr hc) h.nonneg
   obtain ⟨x, hx, xmin⟩ := s.exists_min_image f hs
   obtain ⟨w, wn, wl, wr, wb⟩ := ih (s.erase x) (Finset.erase_ssubset hx)
-  let v (a : D.α) (b : E.α) :=
-    if a = x then r.w s b - r.w (s.erase x) b else w a b
+  let v (a : D.α) (b : E.α) := if a = x then r.w s b - r.w (s.erase x) b else w a b
   have vx (b) : v x b = r.w s b - r.w (s.erase x) b := ite_eq_left rfl
-  have ve (a) (ha : a ∈ s.erase x) (b) : v a b = w a b :=
-    ite_eq_right (Finset.mem_erase.mp ha).1
+  have ve (a) (ha : a ∈ s.erase x) (b) : v a b = w a b := ite_eq_right (Finset.mem_erase.mp ha).1
   have vr (b) : ∑ a ∈ s, v a b = r.w s b := by
     rw [← Finset.add_sum_erase _ _ hx, vx, Finset.sum_congr rfl (fun a ha => ve a ha b), wr,
       sub_add_cancel]
@@ -123,20 +121,20 @@ private theorem peel (h : r.Bound f g ε) (s : Finset D.α) :
       add_le_add prev (mul_le_mul_of_nonneg_left sm (sub_nonneg.mpr (hc' x hx)))
     _ = _ := by ring
 
-theorem Bound.clip (h : r.Bound f g ε) :
-    ∃ c : Coupling D E, ∀ T, 0 < T →
-      (c.joint.avg fun p => clip T (f p.1) * (f p.1 - g p.2)) ≤ 2*T * ε := by
+theorem Bound.clip (h : r.Bound f g ε)
+    : ∃ c : Coupling D E, ∀ T,
+      0 < T → (c.joint.avg fun p => clip T (f p.1) * (f p.1 - g p.2)) ≤ 2 * T * ε := by
   obtain ⟨w, wn, wl, wr, wb⟩ := peel h Finset.univ
   let c : Coupling D E :=
     ⟨w, wn, fun a => wl a (Finset.mem_univ _), fun b => (wr b).trans (r.univ b)⟩
   refine ⟨c, fun T hT => ?_⟩
   have low : -T ≤ T := by linarith only [hT]
   have bnd := wb T (-T) low (fun _ _ => le_min low (le_max_left ..))
-  rw [show T - -T = 2*T by ring] at bnd
+  rw [show T - -T = 2 * T by ring] at bnd
   calc
     _ = c.joint.avg (fun p => (Deck.clip T (f p.1) - -T) * (f p.1 - g p.2)) := by
-      simp only [sub_mul (_ : ℝ) (-T), avg_sub, avg_const_mul, c.avg_left, c.avg_right,
-        h.mean, sub_self, mul_zero, sub_zero]
+      simp only [sub_mul (_ : ℝ) (-T), avg_sub, avg_const_mul, c.avg_left, c.avg_right, h.mean,
+        sub_self, mul_zero, sub_zero]
     _ ≤ _ := by
       rw [c.avg_joint]
       refine le_trans (le_of_eq ?_) bnd
@@ -146,16 +144,14 @@ theorem Bound.clip (h : r.Bound f g ε) :
 
 end Allocation
 
-theorem match_of_allocation {ι : Type*}
-    {l : Filter ι} {D E : ι → Deck} {f : ∀ i, (D i).α → ℝ}
-    {g : ∀ i, (E i).α → ℝ}
+theorem match_of_allocation
+    {ι : Type*} {l : Filter ι} {D E : ι → Deck} {f : ∀ i, (D i).α → ℝ} {g : ∀ i, (E i).α → ℝ}
     (mom : Moments l D f)
-    (diag : Tendsto (fun i => (E i).avg (fun b => g i b ^ 2) -
-      (D i).avg (fun a => f i a ^ 2)) l (𝓝 0))
+    (diag
+      : Tendsto (fun i => (E i).avg (fun b => g i b ^ 2) - (D i).avg (fun a => f i a ^ 2)) l (𝓝 0))
     {r : ∀ i, Allocation (D i) (E i)} {err : ι → ℝ}
-    (herr : Tendsto err l (𝓝 0))
-    (bound : ∀ i, (r i).Bound (f i) (g i) (err i)) :
-    Match l D E f g := by
+    (herr : Tendsto err l (𝓝 0)) (bound : ∀ i, (r i).Bound (f i) (g i) (err i))
+    : Match l D E f g := by
   choose c hc using fun i => (bound i).clip
   exact match_of_clip mom diag c herr hc
 

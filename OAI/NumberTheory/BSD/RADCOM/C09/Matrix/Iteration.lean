@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Leaves
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Simultaneous spread limit
@@ -37,7 +40,7 @@ def transfer (K : Type) [Finite K] (f : L → J) :
 theorem expand_sub (f : L → J) (D D' : HMat (J ⊕ K)) :
     expandMat a f D - expandMat a f D' = (D - D').push (transfer K f) := by
   unfold expandMat sprBlock transfer
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]; abel
 
 theorem expand_mono (f : L → J) :
     Monotone (expandMat (K := K) a f) := by
@@ -103,7 +106,7 @@ theorem cap_expand (ha : a ≠ 0) (f : L → J) (D : HMat (J ⊕ K)) :
     cap a (expandMat a f D) ≤ allowance a D := by
   have h : cap a (expandMat a f (1 : HMat (J ⊕ K))) = cap a (1 : HMat K) := by
     rw [expandMat, cap_block,
-      show (1 : HMat (J ⊕ K)) = (1 : HMat J).block 0 1 by hmat]
+      show (1 : HMat (J ⊕ K)) = (1 : HMat J).block 0 1 by hblock]
     simp [sprBlock, cap, mul_inv_cancel_left₀ (show (a:ℝ) ≠ 0 by exact_mod_cast ha)]
   rw [allowance, ← h, cap, cap]
   have ht := tr_expand_diff (a := a) f D 1
@@ -163,7 +166,7 @@ theorem rest_idle (D : HMat (J ⊕ K)) (j : J) (i : {i // i ≠ j})
 
 theorem transfer_mul (f : L → J) (x : QCol (J ⊕ K)) :
     transfer K f * x = (sprMap f * x.top).vcat x.bot := by
-  unfold transfer; hmat
+  unfold transfer; hblock
 
 omit [Finite J] [Finite L] in
 theorem amp_cut (f : L → J) (j : J) (i) :
@@ -224,7 +227,7 @@ namespace Sky
 
 open Foam
 
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 
 private theorem spread_rest (B : Edges K Packet) (D : HMat (J ⊕ K)) (j : J) :
     S.spreadVol B D =
@@ -272,7 +275,7 @@ private theorem pointwise_expand (D : HMat (J ⊕ K)) {ε : ℝ} (he : 0 < ε) :
     refine ⟨0, ?_⟩
     intro B L _ f _
     have : IsEmpty L := Function.isEmpty f
-    rwa [S.center_split_empty, lr_expandMat, S.spreadVol_empty, dist_self]
+    rwa [S.center_split_empty, lr_expandMat, S.spreadVol_no_spread, dist_self]
   | succ n ih =>
     obtain ⟨j⟩ : Nonempty J := Finite.card_pos_iff.mp (by omega)
     have hc : Nat.card {i // i ≠ j} = n := by have := card_cut j; omega
@@ -316,7 +319,12 @@ private theorem diff_expand (D D' : HMat (J ⊕ K))
         Real.exp (allowance a D) := by gcongr; exact norm_sq_transfer f
     _ = _ := by unfold expandCost; ring
 
-theorem locally_expand (D : HMat (J ⊕ K)) {ε : ℝ} (he : 0 < ε) :
+/--
+Spread by any number of leaves at each index.
+The limit requires large fibers, except that an index isolated and unit
+in the limiting matrix incurs no such requirement.
+-/
+theorem center_expand (D : HMat (J ⊕ K)) {ε : ℝ} (he : 0 < ε) :
     ∃ m, ∀ᶠ D' in 𝓝 D, ∀ (B : Edges K Packet) {L : Type} [Finite L] (f : L → J),
       (∀ j, (∀ i, (D-1) (.inl j) i = 0) ∨ m ≤ fiberSize f j) →
       dist (S.center (Edges.block 0 B 0) (expandMat a f D')) (S.spreadVol B D) < ε := by
@@ -334,6 +342,34 @@ theorem locally_expand (D : HMat (J ⊕ K)) {ε : ℝ} (he : 0 < ε) :
   refine add_lt_add ?_ (hm B f hf)
   rw [Real.dist_eq, abs_sub_lt_iff]
   exact ⟨(S.diff_expand D' D f _).trans_lt h, (S.diff_expand D D' f _).trans_lt h'⟩
+
+theorem tendsto_center_expand
+    {α : Type*} {l : Filter α} {D : α → HMat (J ⊕ K)} {D₀ : HMat (J ⊕ K)}
+    (B : Edges K Packet) (hD : Tendsto D l (𝓝 D₀))
+    {L : α → Type} [∀ n, Finite (L n)]
+    (f : ∀ n, L n → J)
+    (hf : ∀ j, (∀ i, (D₀ - 1) (.inl j) i = 0) ∨ Tendsto (fun n => fiberSize (f n) j) l atTop)
+    : Tendsto
+      (fun n => S.center (Edges.block 0 B 0) (expandMat a (f n) (D n)))
+      l (𝓝 (S.spreadVol B D₀)) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  obtain ⟨m, hm⟩ := S.center_expand D₀ hε
+  have h : ∀ᶠ n in l, ∀ j, (∀ i, (D₀-1) (.inl j) i = 0) ∨ m ≤ fiberSize (f n) j := by
+    refine eventually_all.mpr fun j => ?_
+    rcases hf j with h | h
+    · exact Eventually.of_forall (fun _ => .inl h)
+    · exact (h.eventually (eventually_ge_atTop m)).mono (fun _ => Or.inr)
+  filter_upwards [hD.eventually hm, h] with n hn hn' using hn B (f n) hn'
+
+theorem tendsto_center_expand_fst
+    {α : Type*} {l : Filter α} {D : α → HMat (J ⊕ K)} {D₀ : HMat (J ⊕ K)}
+    (B : Edges K Packet) (hD : Tendsto D l (𝓝 D₀))
+    {m : α → ℕ} (hm : Tendsto m l atTop)
+    : Tendsto
+      (fun n => S.center (Edges.block 0 B 0) (expandMat a (Prod.fst : J × Fin (m n) → J) (D n)))
+      l (𝓝 (S.spreadVol B D₀)) :=
+  S.tendsto_center_expand B hD (fun _ => Prod.fst) (fun _ => .inr (by simpa))
 
 end Sky
 

@@ -2,7 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Box
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -23,14 +23,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet
 
-variable {T : Tower} {W : Coh} {F G H Q R : Pen T W.C}
-    {X X' : HMat ℕ → W.G.Cut}
+variable {T : Tower} {W : Coh} {F G H Q R : Pen T W.C} {X X' : HMat ℕ → W.G.Cut}
 
 structure Display (F : Pen T W.C) (X : HMat ℕ → W.G.Cut) (Q : Pen T W.C) : Prop where
   supp : F.supp = Q.supp
   dom : F.dom = Q.dom
-  arrow : ∃ a, F.HomOn Q a F.dom ∧
-    ∀ ⦃u⦄, u ∈ F.dom → (a u).Epi ∧ (W.η.arr (a u)).ker = X u
+  arrow : ∃ a, F.HomOn Q a F.dom ∧ ∀ ⦃u⦄, u ∈ F.dom → (a u).Epi ∧ (W.η.arr (a u)).ker = X u
 
 namespace Display
 
@@ -38,48 +36,48 @@ variable (d : F.Display X Q)
 include d
 
 theorem reg (hf : F.Bun) : F.RegCut X := by
-  obtain ⟨a,ha,he⟩ := d.arrow
+  obtain ⟨a, ha, he⟩ := d.arrow
   intro u hu
   rw [← (he hu).2]
   exact (hf hu).reg_ker (ha.src hu)
 
-theorem iso {g} (hg : Q.IsoOn R g Q.dom) (hs : Q.supp = R.supp) (hd : Q.dom = R.dom) :
-    F.Display X R := by
-  obtain ⟨a,ha,he⟩ := d.arrow
+theorem iso {g} (hg : Q.IsoOn R g Q.dom) (hs : Q.supp = R.supp) (hd : Q.dom = R.dom)
+    : F.Display X R := by
+  obtain ⟨a, ha, he⟩ := d.arrow
   rw [← d.dom] at hg
   refine ⟨d.supp.trans hs, d.dom.trans hd, _, hg.toHomOn.comp ha, ?_⟩
   intro u hu
   have mid := (ha.tgt hu).trans (hg.src hu).symm
   refine ⟨(hg.isIso hu).epi.comp (he hu).1 mid, ?_⟩
-  rw [W.η.arr_compT mid, (W.η.iso_arrT (hg.isIso hu)).mono.ker_comp _,
-    (he hu).2]
+  rw [W.η.arr_compT mid, (W.η.iso_arrT (hg.isIso hu)).mono.ker_comp _, (he hu).2]
   rw [W.η.tgt_arr, W.η.src_arr, mid]
 
-theorem rank {u} (hu : u ∈ F.dom) :
-    OAI.NumberTheory.HeckeWeil.AR.len (X u) = W.r (F.obj u) - W.r (Q.obj u) := by
-  obtain ⟨a,ha,he⟩ := d.arrow
+theorem rank {u} (hu : u ∈ F.dom)
+    : OAI.NumberTheory.HeckeWeil.AR.len (X u) = W.r (F.obj u) - W.r (Q.obj u) := by
+  obtain ⟨a, ha, he⟩ := d.arrow
   have h := (W.η.arr (a u)).len_add_ker
-  rw [← Arr.len_im, (W.η.epi_arrT (he hu).1).im, (he hu).2,
-    W.η.src_arr, W.η.tgt_arr, ha.src hu, ha.tgt hu, add_comm] at h
+  rw [← Arr.len_im, (W.η.epi_arrT (he hu).1).im, (he hu).2, W.η.src_arr, W.η.tgt_arr, ha.src hu,
+      ha.tgt hu, add_comm]
+    at h
   exact eq_sub_of_add_eq h
 
-theorem degree (hq : Q.Bun) {u} (hu : u ∈ F.dom) :
-    W.deg (F.obj u) (X u) = W.d (F.obj u) - W.d (Q.obj u) := by
-  obtain ⟨a,ha,he⟩ := d.arrow
+theorem degree (hq : Q.Bun) {u} (hu : u ∈ F.dom)
+    : W.deg (F.obj u) (X u) = W.d (F.obj u) - W.d (Q.obj u) := by
+  obtain ⟨a, ha, he⟩ := d.arrow
   rw [← (he hu).2, Coh.deg, (hq (d.dom.subset hu)).sat_ker (ha.on hu),
     W.d_epi_eq (ha.on hu) (he hu).1, add_sub_cancel_left]
 
 end Display
 
-variable [W.Linear KB] [T.Laws] [W.Strict] [W.Metric] [FamilyService]
+variable [W.Linear KB] [T.Laws] [W.Strict] [W.Metric]
 
-lemma Family.product_of_joint
+omit [W.Strict] in
+lemma Family.product_of_joint [Laws]
     (hh : H.Family) (hf : F.Family) (hg : G.Family) (j : H.Joint F G) :
     H.Product F G := by
   refine ⟨j, ?_⟩
   rw [hh.dom, j.supp]
   exact ((hf.prod hg j.disjoint).dom).symm
-
 
 lemma Display.product [Laws]
     (d : F.Display X Q)

@@ -62,27 +62,6 @@ theorem strict (hf : Legal f) (hn : g.Mod n)
   · exact h 0 (by cash)
   · exact ((hs i lt).not_ge (h _ (by standardize with lt; omega))).elim
 
-/-- Telescope bounded changes along hyperfinite interval. -/
-theorem step (hf : Legal f) (hn : g.Mod n) (c : g.R)
-    (hs : ∀ i < n, f (i+1) ≤ f i + c) :
-    f n ≤ f 0 + g.res n * c := by
-  by_contra! h
-  by_cases h0 : n = 0
-  · subst n
-    cash [idx_zero (g:=g) (n:=0), idx_self (g:=g) (n:=0)]
-
-  have := res_big hn (by standardize with h0; omega)
-  obtain ⟨d, cd, hd⟩ : ∃ d > c, f 0 + g.res n * d < f n := by
-    refine ⟨c + (f n - (f 0 + g.res n * c)) / (2*g.res n), ?_, ?_⟩ <;> cash
-  have := idx_legal hn
-  have z : idx g n 0 * d - f 0 ≤ idx g n n * d - f n := by
-    apply strict (f := fun i => idx g n i * d - f i) (by legal) hn
-    intro i hi
-    rw [idx_succ hn hi]
-    cash only [hs i hi, cd]
-  rw [idx_self,idx_zero] at z
-  cash only [hd,z]
-
 /-- Discrete maximum principle. -/
 theorem barrier (hf : Legal f) (hn : g.Mod n) (ε : g.R)
     (hz : f 0 ≤ 0) (he : f n ≤ 0)

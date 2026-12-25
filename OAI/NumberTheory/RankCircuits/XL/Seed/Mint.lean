@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Registry
@@ -6,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Clasp
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
-open scoped Classical
 
 open Dance
 namespace Breath
@@ -15,8 +14,7 @@ namespace Breath
 variable {K : Type} [Field K] [NumberField K] {S : Finset Nat.Primes}
 variable (b : Breath K S) (d : ℕ+) (Q : Subgroup (Deck K))
 
-def high : b.action.Plus Q →+ (tracks (S := S)).Plus Q :=
-  b.ink_sync.up Q
+def high : b.action.Plus Q →+ (tracks (S := S)).Plus Q := b.ink_sync.up Q
 
 lemma high_plus (x) :
     b.high Q (b.action.plus Q x) = tracks.plus Q ⟨b.ink x.val,b.ink_sync.map_fixed x.prop⟩ :=
@@ -84,9 +82,11 @@ lemma span (z : (b.turn d).Plus Q) :
 
 variable (σ : b.action.Plus Q →+ faces.Plus Q)
 
-/-- The signed ray group modulo sweeps. The sign takes values in
+/--
+The signed ray group modulo sweeps. The sign takes values in
 positive defects of faces, which are zero in our totally complex
-application. -/
+application.
+-/
 abbrev Mint := (tracks (S := S)).Plus Q ⧸ σ.ker.map (b.high Q)
 
 def coin : (tracks (S := S)).Plus Q →+ b.Mint Q σ := QuotientAddGroup.mk' _

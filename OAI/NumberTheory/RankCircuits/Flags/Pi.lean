@@ -13,11 +13,9 @@ public import OAI.NumberTheory.RankCircuits.HX.DimPi
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 namespace NSA.Grain
 variable {G : Scale} {κ : HX.Sig G} {I : Obj.{0}} [G.Small I]

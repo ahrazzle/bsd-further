@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Phase
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Ops
@@ -12,12 +13,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-open Sheet
-
-variable {T : Tower} {h : Color} {P : GoodSet} {G : QGroup}
-  {W : Coh} [W.Here] [W.RRegular P]
+variable
+  {T : Tower} {h : Color} {P : GoodSet} {G : QGroup} {W : Coh} [W.Here] [W.RRegular P]
   {U : Coh} [U.Here] [U.RRegular P]
-
 
 namespace VMark
 

@@ -29,13 +29,13 @@ theorem inner_def (A B : QMat ι κ) : ⟪A, B⟫ = (A * B.adj).tr := rfl
 
 variable {A : QMat ι κ} {s : Finset ι} {t : Finset κ}
 
-theorem inner_eq_sum (hs : A.Rows s) (ht : A.Cols t) (B : QMat ι κ) :
-    ⟪A, B⟫ = ∑ i ∈ s, ∑ j ∈ t, ⟪A i j, B i j⟫ := by
+theorem inner_eq_sum (hs : A.Rows s) (ht : A.Cols t) (B : QMat ι κ)
+    : ⟪A, B⟫ = ∑ i ∈ s, ∑ j ∈ t, ⟪A i j, B i j⟫ := by
   rw [inner_def, tr_of_rows (hs.mul _)]
   simp only [mul_apply_of_cols ht, adj_apply, re_sum, Quaternion.inner_def]
 
-theorem inner_self_eq_sum (hs : A.Rows s) (ht : A.Cols t) :
-    ⟪A, A⟫ = ∑ i ∈ s, ∑ j ∈ t, ‖A i j‖ ^ 2 := by
+theorem inner_self_eq_sum (hs : A.Rows s) (ht : A.Cols t)
+    : ⟪A, A⟫ = ∑ i ∈ s, ∑ j ∈ t, ‖A i j‖ ^ 2 := by
   rw [inner_eq_sum hs ht]
   simp only [real_inner_self_eq_norm_sq]
 
@@ -55,11 +55,14 @@ theorem entry_le' (A : QMat ι κ) (i j) : ‖A i j‖ ^ 2 ≤ ⟪A, A⟫ := by
     _ ≤ ∑ j ∈ t, ‖A i j‖ ^ 2 :=
       Finset.single_le_sum (f := fun j => ‖A i j‖ ^ 2) (fun _ _ => sq_nonneg _) (ht hp)
     _ ≤ _ := by
-      exact Finset.single_le_sum (f := fun i => ∑ j ∈ t, ‖A i j‖ ^ 2)
-        (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (hs hp)
+      exact Finset.single_le_sum
+        (f := fun i => ∑ j ∈ t, ‖A i j‖ ^ 2)
+        (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+        (hs hp)
 
 /-- Frobenius geometry data. -/
-@[instance_reducible] def innerCore : InnerProductSpace.Core ℝ (QMat ι κ) where
+@[instance_reducible]
+def innerCore : InnerProductSpace.Core ℝ (QMat ι κ) where
   conj_inner_symm A B := by
     change ⟪B, A⟫ = ⟪A, B⟫
     rw [inner_def, inner_def, ← tr_adj, adj_mul, adj_adj]
@@ -72,14 +75,12 @@ theorem entry_le' (A : QMat ι κ) (i j) : ‖A i j‖ ^ 2 ≤ ⟪A, A⟫ := by
     have : ‖A i j‖ ^ 2 = 0 := hs.antisymm (sq_nonneg _)
     simpa using this
 
-instance : NormedAddCommGroup (QMat ι κ) :=
-  innerCore.toNormedAddCommGroup
+instance : NormedAddCommGroup (QMat ι κ) := innerCore.toNormedAddCommGroup
 
-instance : InnerProductSpace ℝ (QMat ι κ) :=
-  .ofCore innerCore.toCore
+instance : InnerProductSpace ℝ (QMat ι κ) := .ofCore innerCore.toCore
 
-theorem norm_sq_eq_sum (hs : A.Rows s) (ht : A.Cols t) :
-    ‖A‖ ^ 2 = ∑ i ∈ s, ∑ j ∈ t, ‖A i j‖ ^ 2 := by
+theorem norm_sq_eq_sum (hs : A.Rows s) (ht : A.Cols t)
+    : ‖A‖ ^ 2 = ∑ i ∈ s, ∑ j ∈ t, ‖A i j‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_self_eq_sum hs ht]
 
 theorem norm_entry_le (A : QMat ι κ) (i j) : ‖A i j‖ ≤ ‖A‖ := by
@@ -94,59 +95,63 @@ section Norm
 theorem inner_eq_tr (A B : QMat ι κ) : ⟪A, B⟫ = (A.adj * B).tr := by
   rw [real_inner_comm, inner_def, tr_mul_comm]
 
-@[simp] theorem tr_mul_self_adj (A : QMat ι κ) :
-    (A * A.adj).tr = ‖A‖ ^ 2 :=
-  real_inner_self_eq_norm_sq A
+@[simp]
+theorem tr_mul_self_adj (A : QMat ι κ) : (A * A.adj).tr = ‖A‖ ^ 2 := real_inner_self_eq_norm_sq A
 
-@[simp] theorem tr_adj_mul_self (A : QMat ι κ) :
-    (A.adj * A).tr = ‖A‖ ^ 2 := by
+@[simp]
+theorem tr_adj_mul_self (A : QMat ι κ) : (A.adj * A).tr = ‖A‖ ^ 2 := by
   rw [tr_mul_comm, tr_mul_self_adj]
 
-theorem inner_mul_left (A : QMat ι κ) (B : QMat κ γ) (C : QMat ι γ) :
-    ⟪A * B, C⟫ = ⟪B, A.adj * C⟫ := by
+theorem inner_mul_left (A : QMat ι κ) (B : QMat κ γ) (C : QMat ι γ)
+    : ⟪A * B, C⟫ = ⟪B, A.adj * C⟫ := by
   rw [inner_eq_tr, inner_eq_tr, adj_mul, mul_assoc]
 
-theorem inner_mul_right (A : QMat ι κ) (B : QMat κ γ) (C : QMat ι γ) :
-    ⟪A * B, C⟫ = ⟪A, C * B.adj⟫ := by
+theorem inner_mul_right (A : QMat ι κ) (B : QMat κ γ) (C : QMat ι γ)
+    : ⟪A * B, C⟫ = ⟪A, C * B.adj⟫ := by
   rw [inner_def, inner_def, adj_mul, adj_adj, mul_assoc]
 
-@[simp] theorem inner_adj_adj (A B : QMat ι κ) : ⟪A.adj, B.adj⟫ = ⟪A, B⟫ := by
+@[simp]
+theorem inner_adj_adj (A B : QMat ι κ) : ⟪A.adj, B.adj⟫ = ⟪A, B⟫ := by
   rw [inner_def, inner_eq_tr A, adj_adj]
 
-@[simp] theorem norm_adj (A : QMat ι κ) : ‖A.adj‖ = ‖A‖ := by
+@[simp]
+theorem norm_adj (A : QMat ι κ) : ‖A.adj‖ = ‖A‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [← real_inner_self_eq_norm_sq, inner_adj_adj, real_inner_self_eq_norm_sq]
 
-@[simp] theorem adj_mul_self_eq_zero (A : QMat ι κ) :
-    A.adj * A = 0 ↔ A = 0 := by
+@[simp]
+theorem adj_mul_self_eq_zero (A : QMat ι κ) : A.adj * A = 0 ↔ A = 0 := by
   constructor
   · intro h
     simpa using congrArg tr h
   · rintro rfl; simp
 
-@[simp] theorem mul_self_adj_eq_zero (A : QMat ι κ) :
-    A * A.adj = 0 ↔ A = 0 := by
+@[simp]
+theorem mul_self_adj_eq_zero (A : QMat ι κ) : A * A.adj = 0 ↔ A = 0 := by
   constructor
   · intro h
     simpa using congrArg tr h
   · rintro rfl; simp
 
-theorem abs_tr_mul_le (A : QMat ι κ) (B : QMat κ ι) :
-    |(A * B).tr| ≤ ‖A‖ * ‖B‖ := by
+theorem abs_tr_mul_le (A : QMat ι κ) (B : QMat κ ι) : |(A * B).tr| ≤ ‖A‖ * ‖B‖ := by
   simpa only [inner_def, adj_adj, norm_adj] using abs_real_inner_le_norm A B.adj
 
-@[simp] theorem norm_single (i : ι) (j : κ) (q : ℍ) : ‖single i j q‖ = ‖q‖ := by
+@[simp]
+theorem norm_single (i : ι) (j : κ) (q : ℍ) : ‖single i j q‖ = ‖q‖ := by
   classical
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [norm_sq_eq_sum (rows_single (Finset.mem_singleton_self i) _ _)
     (cols_single _ (Finset.mem_singleton_self j) _)]
   simp [single_apply]
 
-@[simp] theorem norm_unitRow (i : ι) : ‖unitRow i‖ = 1 := by simp [unitRow]
+@[simp]
+theorem norm_unitRow (i : ι) : ‖unitRow i‖ = 1 := by simp [unitRow]
 
-@[simp] theorem norm_unitCol (i : ι) : ‖unitCol i‖ = 1 := by simp [unitCol]
+@[simp]
+theorem norm_unitCol (i : ι) : ‖unitCol i‖ = 1 := by simp [unitCol]
 
-@[simp] theorem norm_scalar (q : ℍ) : ‖scalar q‖ = ‖q‖ := by
+@[simp]
+theorem norm_scalar (q : ℍ) : ‖scalar q‖ = ‖q‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [norm_sq_eq_sum (rows_univ _) (cols_univ _)]
   simp
@@ -157,46 +162,43 @@ theorem norm_sq_one [Finite ι] : ‖(1 : QMat ι ι)‖ ^ 2 = Nat.card ι := by
 theorem norm_one [Finite ι] : ‖(1 : QMat ι ι)‖ = Real.sqrt (Nat.card ι) := by
   rw [← norm_sq_one, Real.sqrt_sq (norm_nonneg _)]
 
-theorem abs_tr_le [Finite ι] (A : QMat ι ι) :
-    |A.tr| ≤ Real.sqrt (Nat.card ι) * ‖A‖ := by
+theorem abs_tr_le [Finite ι] (A : QMat ι ι) : |A.tr| ≤ Real.sqrt (Nat.card ι) * ‖A‖ := by
   simpa only [one_mul, norm_one] using abs_tr_mul_le (1 : QMat ι ι) A
 
-theorem hermitian_unit {A : QMat Unit Unit} (h : A.adj = A) :
-    A = A.tr • 1 := by
+theorem hermitian_unit {A : QMat Unit Unit} (h : A.adj = A) : A = A.tr • 1 := by
   have h₂ := self_add_adj_unit A
   rw [h, two_mul, add_smul] at h₂
-  have he : (2 : ℝ) • A = (2 : ℝ) • A.tr • (1 : QMat Unit Unit) := by
-    simpa only [two_smul] using h₂
+  have he : (2 : ℝ) • A = (2 : ℝ) • A.tr • (1 : QMat Unit Unit) := by simpa only [two_smul] using h₂
   exact smul_right_injective _ (by norm_num : (2 : ℝ) ≠ 0) he
 
 theorem adj_mul_col (v : QCol ι) : v.adj * v = ‖v‖ ^ 2 • 1 := by
   rw [← tr_adj_mul_self]
   exact hermitian_unit (by simp)
 
-theorem norm_col_mul_row (v : QCol ι) (w : QRow κ) :
-    ‖v * w‖ = ‖v‖ * ‖w‖ := by
+theorem norm_col_mul_row (v : QCol ι) (w : QRow κ) : ‖v * w‖ = ‖v‖ * ‖w‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp
-  rw [← tr_adj_mul_self, adj_mul, mul_assoc, ← mul_assoc v.adj, adj_mul_col,
-    smul_mul, one_mul, mul_smul, tr_smul, tr_adj_mul_self, mul_pow]
+  rw [← tr_adj_mul_self, adj_mul, mul_assoc, ← mul_assoc v.adj, adj_mul_col, smul_mul, one_mul,
+    mul_smul, tr_smul, tr_adj_mul_self, mul_pow]
 
-@[simp] theorem norm_mul_scalar (v : QCol ι) (q : ℍ) :
-    ‖v * scalar q‖ = ‖v‖ * ‖q‖ := by rw [norm_col_mul_row, norm_scalar]
+@[simp]
+theorem norm_mul_scalar (v : QCol ι) (q : ℍ) : ‖v * scalar q‖ = ‖v‖ * ‖q‖ := by
+  rw [norm_col_mul_row, norm_scalar]
 
-theorem norm_sq_eq_sum_row {A : QMat ι κ} {s} (h : A.Rows s) :
-    ‖A‖ ^ 2 = ∑ i ∈ s, ‖unitRow i * A‖ ^ 2 := by
+theorem norm_sq_eq_sum_row {A : QMat ι κ} {s} (h : A.Rows s)
+    : ‖A‖ ^ 2 = ∑ i ∈ s, ‖unitRow i * A‖ ^ 2 := by
   obtain ⟨t, ht⟩ := A.exists_cols
   rw [norm_sq_eq_sum h ht]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [norm_sq_eq_sum (rows_univ _) (ht.mul _)]
   simp only [unitRow_mul_apply, Fintype.sum_unique]
 
-private theorem norm_row_mul_le (v : QRow ι) (B : QMat ι κ) :
-    ‖v * B‖ ≤ ‖v‖ * ‖B‖ := by
-  rcases (norm_nonneg (v * B)).eq_or_lt with h|h
+private theorem norm_row_mul_le (v : QRow ι) (B : QMat ι κ) : ‖v * B‖ ≤ ‖v‖ * ‖B‖ := by
+  rcases (norm_nonneg (v * B)).eq_or_lt with h | h
   · rw [← h]; exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
   apply le_of_mul_le_mul_right _ h
   calc
-    ‖v * B‖ * ‖v * B‖ = ⟪v * B, v * B⟫ := by rw [real_inner_self_eq_norm_sq, sq]
+    ‖v * B‖ * ‖v * B‖
+      = ⟪v * B, v * B⟫ := by rw [real_inner_self_eq_norm_sq, sq]
     _ = ⟪B, v.adj * (v * B)⟫ := inner_mul_left ..
     _ ≤ _ := by
       apply (le_abs_self _).trans
@@ -232,35 +234,17 @@ section Continuity
 
 /-- Matrix multiplication is a bounded bilinear map. -/
 def mulL : QMat ι κ →L[ℝ] QMat κ γ →L[ℝ] QMat ι γ :=
-  mulLinear.mkContinuous₂ 1 fun A B => by
-    rw [_root_.one_mul]; exact norm_mul_le A B
-
-@[simp] theorem mulL_apply (A : QMat ι κ) (B : QMat κ γ) :
-    mulL A B = A * B := rfl
+  mulLinear.mkContinuous₂ 1 fun A B => by rw [_root_.one_mul]; exact norm_mul_le A B
 
 /-- Entry as continuous linear map. -/
 def entryL (i : ι) (j : κ) : QMat ι κ →L[ℝ] ℍ :=
-  (entry i j).mkContinuous 1 fun A => by
-    rw [_root_.one_mul]; exact norm_entry_le A i j
-
-@[simp] theorem entryL_apply (i : ι) (j : κ) (A : QMat ι κ) :
-    entryL i j A = A i j := rfl
+  (entry i j).mkContinuous 1 fun A => by rw [_root_.one_mul]; exact norm_entry_le A i j
 
 /-- Trace on a finite-dimensional block. -/
-def trL [Finite ι] : QMat ι ι →L[ℝ] ℝ :=
-  trLinear.mkContinuous _ abs_tr_le
-
-@[simp] theorem trL_apply [Finite ι] (A : QMat ι ι) :
-    trL A = A.tr := rfl
+def trL [Finite ι] : QMat ι ι →L[ℝ] ℝ := trLinear.mkContinuous _ abs_tr_le
 
 /-- Adjoint as linear isometry. -/
-def adjₗᵢ : QMat ι κ ≃ₗᵢ[ℝ] QMat κ ι :=
-  ⟨adjLinearEquiv, norm_adj⟩
-
-@[simp] theorem adjₗᵢ_apply (A : QMat ι κ) : adjₗᵢ A = A.adj := rfl
-
-@[simp] theorem adjₗᵢ_symm :
-    (adjₗᵢ : QMat ι κ ≃ₗᵢ[ℝ] QMat κ ι).symm = adjₗᵢ := rfl
+def adjₗᵢ : QMat ι κ ≃ₗᵢ[ℝ] QMat κ ι := ⟨adjLinearEquiv, norm_adj⟩
 
 /-- Scalars as a linear isometry onto one-by-one matrices. -/
 def scalarₗᵢ : ℍ ≃ₗᵢ[ℝ] QMat Unit Unit where
@@ -272,46 +256,43 @@ def scalarₗᵢ : ℍ ≃ₗᵢ[ℝ] QMat Unit Unit where
   map_smul' := scalar_smul
   norm_map' := norm_scalar
 
-@[simp] theorem scalarₗᵢ_apply (q : ℍ) : scalarₗᵢ q = scalar q := rfl
+@[simp]
+theorem scalarₗᵢ_apply (q : ℍ) : scalarₗᵢ q = scalar q := rfl
 
-@[simp] theorem scalarₗᵢ_symm_apply (A : QMat Unit Unit) :
-    scalarₗᵢ.symm A = A () () := rfl
+theorem continuous_mul : Continuous (fun p : QMat ι κ × QMat κ γ => p.1 * p.2) := mulL.continuous₂
 
-theorem continuous_mul :
-    Continuous (fun p : QMat ι κ × QMat κ γ => p.1 * p.2) :=
-  mulL.continuous₂
-
-@[fun_prop] theorem continuous_entry (i : ι) (j : κ) :
-    Continuous (fun A : QMat ι κ => A i j) :=
+@[fun_prop]
+theorem continuous_entry (i : ι) (j : κ) : Continuous (fun A : QMat ι κ => A i j) :=
   (entryL i j).continuous
 
-@[fun_prop] theorem continuous_adj : Continuous (fun A : QMat ι κ => A.adj) :=
-  adjₗᵢ.continuous
+@[fun_prop]
+theorem continuous_adj : Continuous (fun A : QMat ι κ => A.adj) := adjₗᵢ.continuous
 
-@[fun_prop] theorem continuous_tr [Finite ι] : Continuous (fun A : QMat ι ι => A.tr) :=
-  trL.continuous
+@[fun_prop]
+theorem continuous_tr [Finite ι] : Continuous (fun A : QMat ι ι => A.tr) := trL.continuous
 
-@[fun_prop] theorem continuous_scalar : Continuous scalar :=
-  scalarₗᵢ.continuous
+@[fun_prop]
+theorem continuous_scalar : Continuous scalar := scalarₗᵢ.continuous
 
 open scoped Topology
 
 section
 variable {X : Type*} {l : Filter X}
 
-theorem _root_.Filter.Tendsto.qmat_entry {f : X → QMat ι κ} {f₀ : QMat ι κ}
-    (hf : Filter.Tendsto f l (𝓝 f₀)) (i : ι) (j : κ) :
-    Filter.Tendsto (fun x => f x i j) l (𝓝 (f₀ i j)) :=
+theorem _root_.Filter.Tendsto.qmat_entry
+    {f : X → QMat ι κ} {f₀ : QMat ι κ} (hf : Filter.Tendsto f l (𝓝 f₀)) (i : ι) (j : κ)
+    : Filter.Tendsto (fun x => f x i j) l (𝓝 (f₀ i j)) :=
   ((continuous_entry i j).continuousAt.tendsto.comp hf :)
 
-theorem _root_.Filter.Tendsto.qmat_adj {f : X → QMat ι κ} {f₀ : QMat ι κ}
-    (hf : Filter.Tendsto f l (𝓝 f₀)) :
-    Filter.Tendsto (fun x => (f x).adj) l (𝓝 ((f₀).adj)) :=
+theorem _root_.Filter.Tendsto.qmat_adj
+    {f : X → QMat ι κ} {f₀ : QMat ι κ} (hf : Filter.Tendsto f l (𝓝 f₀))
+    : Filter.Tendsto (fun x => (f x).adj) l (𝓝 ((f₀).adj)) :=
   (continuous_adj.continuousAt.tendsto.comp hf :)
 
-theorem _root_.Filter.Tendsto.qmat_mul {f : X → QMat ι κ} {f₀ : QMat ι κ} {g : X → QMat κ γ} {g₀ : QMat κ γ}
-    (hf : Filter.Tendsto f l (𝓝 f₀)) (hg : Filter.Tendsto g l (𝓝 g₀)) :
-    Filter.Tendsto (fun x => f x * g x) l (𝓝 (f₀ * g₀)) :=
+theorem _root_.Filter.Tendsto.qmat_mul
+    {f : X → QMat ι κ} {f₀ : QMat ι κ} {g : X → QMat κ γ} {g₀ : QMat κ γ}
+    (hf : Filter.Tendsto f l (𝓝 f₀)) (hg : Filter.Tendsto g l (𝓝 g₀))
+    : Filter.Tendsto (fun x => f x * g x) l (𝓝 (f₀ * g₀)) :=
   (continuous_mul.continuousAt.tendsto.comp (hf.prodMk_nhds hg) :)
 
 end
@@ -320,9 +301,9 @@ section
 variable {X : Type*} [TopologicalSpace X]
 
 @[fun_prop]
-theorem _root_.Continuous.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
-    (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x => f x * g x) :=
+theorem _root_.Continuous.qmat_mul
+    {f : X → QMat ι κ} {g : X → QMat κ γ} (hf : Continuous f) (hg : Continuous g)
+    : Continuous (fun x => f x * g x) :=
   (continuous_mul.comp (hf.prodMk hg) :)
 
 end
@@ -331,25 +312,15 @@ section
 variable {X : Type*} [TopologicalSpace X] {x₀ : X}
 
 @[fun_prop]
-theorem _root_.ContinuousAt.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
-    (hf : ContinuousAt f x₀) (hg : ContinuousAt g x₀) :
-    ContinuousAt (fun x => f x * g x) x₀ :=
+theorem _root_.ContinuousAt.qmat_mul
+    {f : X → QMat ι κ} {g : X → QMat κ γ} (hf : ContinuousAt f x₀) (hg : ContinuousAt g x₀)
+    : ContinuousAt (fun x => f x * g x) x₀ :=
   (continuous_mul.continuousAt.comp (hf.prodMk hg) :)
 
 end
 
-section
-variable {X : Type*} [TopologicalSpace X] {s : Set X} {x₀ : X}
-
-end
-
-section
-variable {X : Type*} [TopologicalSpace X] {s : Set X}
-
-end
-
-@[fun_prop] theorem continuous_single (i : ι) (j : κ) :
-    Continuous (single i j) := by
+@[fun_prop]
+theorem continuous_single (i : ι) (j : κ) : Continuous (single i j) := by
   simp_rw [show single i j = _ from funext (single_eq i j)]
   fun_prop
 
@@ -376,14 +347,12 @@ end Finite
 
 section Supported
 
-theorem norm_adj_pick_mul (s : Finset ι) (A : QMat (↑s) κ) :
-    ‖(pick s).adj * A‖ = ‖A‖ := by
+theorem norm_adj_pick_mul (s : Finset ι) (A : QMat (↑s) κ) : ‖(pick s).adj * A‖ = ‖A‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-  rw [← tr_adj_mul_self, adj_mul, adj_adj, mul_assoc, ← mul_assoc (pick s),
-    pick_mul_adj, one_mul, tr_adj_mul_self]
+  rw [← tr_adj_mul_self, adj_mul, adj_adj, mul_assoc, ← mul_assoc (pick s), pick_mul_adj, one_mul,
+    tr_adj_mul_self]
 
-theorem norm_mul_pick (t : Finset κ) (A : QMat ι (↑t)) :
-    ‖A * pick t‖ = ‖A‖ := by
+theorem norm_mul_pick (t : Finset κ) (A : QMat ι (↑t)) : ‖A * pick t‖ = ‖A‖ := by
   rw [← norm_adj, adj_mul, norm_adj_pick_mul, norm_adj]
 
 /-- Finite-dimensional coordinate subspace. -/
@@ -393,30 +362,31 @@ def supported (s : Finset ι) (t : Finset κ) : Submodule ℝ (QMat ι κ) where
   add_mem' h k := ⟨h.1.add k.1, h.2.add k.2⟩
   smul_mem' _ _ h := ⟨h.1.smul _, h.2.smul _⟩
 
-@[simp] theorem mem_supported {A : QMat ι κ} {s t} :
-    A ∈ supported s t ↔ A.Rows s ∧ A.Cols t := Iff.rfl
+@[simp]
+theorem mem_supported {A : QMat ι κ} {s t} : A ∈ supported s t ↔ A.Rows s ∧ A.Cols t := Iff.rfl
 
 variable (s : Finset ι) (t : Finset κ)
 
-/-- Extending by zero identifies the finite rectangular matrix space
-with the corresponding coordinate subspace. -/
+/--
+Extending by zero identifies the finite rectangular matrix space
+with the corresponding coordinate subspace.
+-/
 def supportedEquiv : QMat (↑s) (↑t) ≃ₗᵢ[ℝ] supported s t where
-  toFun A := ⟨(pick s).adj * A * pick t,
-    ((cols_pick s).adj.mul _).mul _, (cols_pick t).mul _⟩
+  toFun A := ⟨(pick s).adj * A * pick t, ((cols_pick s).adj.mul _).mul _, (cols_pick t).mul _⟩
   invFun A := pick s * A.val * (pick t).adj
   left_inv A := by
     change pick s * ((pick s).adj * A * pick t) * (pick t).adj = A
-    rw [← mul_assoc (pick s), ← mul_assoc (pick s), pick_mul_adj, one_mul,
-      mul_assoc, pick_mul_adj, mul_one]
+    rw [← mul_assoc (pick s), ← mul_assoc (pick s), pick_mul_adj, one_mul, mul_assoc, pick_mul_adj,
+      mul_one]
   right_inv A := by
     apply Subtype.ext
     change (pick s).adj * (pick s * A.val * (pick t).adj) * pick t = A.val
     obtain ⟨h, k⟩ := mem_supported.mp A.prop
-    rw [← mul_assoc (pick s).adj, ← mul_assoc (pick s).adj, adj_mul_pick, h.diagId_mul,
-      mul_assoc, adj_mul_pick, k.mul_diagId]
+    rw [← mul_assoc (pick s).adj, ← mul_assoc (pick s).adj, adj_mul_pick, h.diagId_mul, mul_assoc,
+      adj_mul_pick, k.mul_diagId]
   map_add' A B := by
     apply Subtype.ext
-    change (pick s).adj * (A+B) * pick t = (pick s).adj * A * pick t + (pick s).adj * B * pick t
+    change (pick s).adj * (A + B) * pick t = (pick s).adj * A * pick t + (pick s).adj * B * pick t
     rw [mul_add, add_mul]
   map_smul' r A := by
     apply Subtype.ext
@@ -425,12 +395,6 @@ def supportedEquiv : QMat (↑s) (↑t) ≃ₗᵢ[ℝ] supported s t where
   norm_map' A := by
     change ‖(pick s).adj * A * pick t‖ = ‖A‖
     rw [norm_mul_pick, norm_adj_pick_mul]
-
-@[simp] theorem supportedEquiv_apply_val (A : QMat (↑s) (↑t)) :
-    (supportedEquiv s t A).val = (pick s).adj * A * pick t := rfl
-
-@[simp] theorem supportedEquiv_symm_apply (A : supported s t) :
-    (supportedEquiv s t).symm A = pick s * A.val * (pick t).adj := rfl
 
 instance : FiniteDimensional ℝ (supported s t) :=
   (supportedEquiv s t).toLinearEquiv.finiteDimensional

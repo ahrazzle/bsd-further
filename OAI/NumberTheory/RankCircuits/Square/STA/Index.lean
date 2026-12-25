@@ -9,13 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Square.Budget
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj
-
-set_option synthInstance.maxSize 4096
 
 namespace Station
 open Params Chassis Sheets Plates Trial Factory
@@ -25,12 +22,8 @@ open Params Chassis Sheets Plates Trial Factory
 def index (z : Station) (s : Slot) (M : Swatch) : z.G.R :=
   Scale.sumOn z.primes (fun p => z.cost s p (M p))
 
-@[legal] theorem legal_index (z : Station) : Legal z.index := by unfold index; legal
-
 abbrev change (z : Station) (s : Slot) (M N : Swatch) (p : HPrime) :=
   z.changeY s p (M p) (N p)
-
-@[legal] theorem legal_change (z : Station) : Legal z.change := by unfold change; legal
 
 variable (z : Station) {s : Slot} {M N : Swatch}
 

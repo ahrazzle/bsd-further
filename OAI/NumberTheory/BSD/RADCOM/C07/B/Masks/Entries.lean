@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracCone
@@ -26,12 +27,14 @@ open Cones Sheet MeasureTheory Eul
 open HMat (diagId)
 
 namespace CalPair
-variable {y : Finset ℕ} {B : Box} {i j k : ℕ} {e l : ℝ} {A : HMat ℕ}
-  {G : QGroup} {U : Set (Z G)} (h : CalPair y B i j e l A)
+variable
+  {y : Finset ℕ} {B : Box} {i j k : ℕ} {e l : ℝ} {A : HMat ℕ} {G : QGroup} {U : Set (Z G)}
+  (h : CalPair y B i j e l A)
 include h
 
 lemma i_mem : i ∈ y ∪ ({j} : Finset ℕ) := Finset.mem_union_left _ h.mem
-omit h in lemma j_mem (_ : CalPair y B i j e l A) : j ∈ y ∪ ({j} : Finset ℕ) := by simp
+omit h in
+lemma j_mem (_ : CalPair y B i j e l A) : j ∈ y ∪ ({j} : Finset ℕ) := by simp
 
 lemma pos_i : 0 < A.diagonal i := h.dp.pos h.i_mem
 lemma pos_j : 0 < A.diagonal j := h.dp.pos h.j_mem
@@ -118,11 +121,11 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseV
 namespace OAI.NumberTheory.BSD.RADCOM.Tests.Good
 open Sheet Eul
 
-variable {T : Tower} [T.Laws] [Pen.Laws] [GramTheory]
-  {C : Sheet} [C.Tensor] [C.Length] [C.Biexact] [C.Rectangle] [C.ProductLength]
-    [C.Reg] [C.Linear KB] [C.Compatible KB]
-  {F : Pen T C} {A : HMat ℕ} {Y : Tests T C}
-  (hy : Y.Good) (hf : F.Fine)
+variable
+  {T : Tower} [T.Laws] [Pen.Laws] [GramTheory]
+  {C : Sheet} [C.Tensor] [C.Length] [C.Biexact] [C.Rectangle] [C.ProductLength] [C.Reg]
+  [C.Linear KB] [C.Compatible KB]
+  {F : Pen T C} {A : HMat ℕ} {Y : Tests T C} (hy : Y.Good) (hf : F.Fine)
 include hy hf
 
 lemma diagonal_forward {k} (hk : k ∈ F.supp) (ha : A ∈ F.dom)
@@ -147,13 +150,14 @@ end OAI.NumberTheory.BSD.RADCOM.Tests.Good
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 open Sheet MeasureTheory Eul
 
-variable [MaskTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-  {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]
-  {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N}
-  {B i j e l A U}
-  (pair : CalPair y B i j e l A)
-  (hv : v.Valid y c K) (hm : v.Masks y) (good : ∀ p ∈ P, T.E.Good p)
-  (hy : Y.Good) (hU : MeasurableSet (U : Set (Z G))) (w : ℝ)
+variable
+  [MaskTheory]
+  {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+  {W : Coh} [W.Coords] [W.TorComplete]
+  {P : GoodSet} [W.RRegular P]
+  {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N} {B i j e l A U}
+  (pair : CalPair y B i j e l A) (hv : v.Valid y c K) (hm : v.Masks y)
+  (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good) (hU : MeasurableSet (U : Set (Z G))) (w : ℝ)
 
 include hv
 
@@ -205,16 +209,16 @@ theorem CalPair.entries : v.PureEntries Y y c B w i j e l U A := by
     ring
 
 open CalPair in
-theorem TrialCalibration.extend (cal : v.TrialCalibration Y y c) :
-    v.Calibration Y y c := by
+theorem TrialCalibration.extend (cal : v.TrialCalibration Y y c) : v.Calibration Y y c := by
   constructor
   intro B i j e l A U pair hU w
-  obtain ⟨a,b,q,ha,hb,hq,hi,hj⟩ := pair.exists_trial
+  obtain ⟨a, b, q, ha, hb, hq, hi, hj⟩ := pair.exists_trial
   have first := pair.step pair.i_mem ha
   have both := first.step first.j_mem hb
-  have big := cal.cross both q hq
-    (by rw [diag_step,diag_step,ite_eq_right pair.ne,ite_eq_left rfl,add_zero,hi])
-    (by rw [diag_step,diag_step,ite_eq_right pair.ne.symm,ite_eq_left rfl,add_zero,hj]) hU w
+  have big :=
+    cal.cross both q hq
+      (by rw [diag_step, diag_step, ite_eq_right pair.ne, ite_eq_left rfl, add_zero, hi])
+      (by rw [diag_step, diag_step, ite_eq_right pair.ne.symm, ite_eq_left rfl, add_zero, hj]) hU w
   rw [first.step_prod (.inr rfl), pair.step_prod (.inl rfl)] at big
   have hy' := hy.good_g
   have hf := pair.fine hv hm good hU w
@@ -263,31 +267,35 @@ private lemma mean_sq (I : Intensity G) (P : Profile G) (e l : ℝ) (s : ℍ) :
     ring
   all_goals exact I.integrableOn_hypo _ (by fun_prop)
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
-  {v : PhaseV T W P G} {y c} {Y : Tests T W.N}
-  {B i j e l A U} (pair : CalPair y B i j e l A) {w : ℝ}
-  (cal : v.Calibration Y y c) (entries : v.PureEntries Y y c B w i j e l U A)
-  (hU : MeasurableSet U)
+variable
+  {T : Tower} [T.CoreBridge]
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {v : PhaseV T W P G} {y c} {Y : Tests T W.N} {B i j e l A U} (pair : CalPair y B i j e l A)
+  {w : ℝ}
+  (cal : v.Calibration Y y c) (entries : v.PureEntries Y y c B w i j e l U A) (hU : MeasurableSet U)
 include pair cal entries hU
 
-theorem CalPair.charge (s : ℍ) :
-    (v.calGram Y B w i j e l U A).quad (unitRow i - scalar s * unitRow j).adj =
-      (c * ∏ k ∈ y.erase i, A.diagonal k) * ∫ x in (B.profile.piece U).hypo,
-        Trials.D e l (x.1.t,x.2) * dist x.1.s s ^ 2 ∂v.intensity.μ := by
+theorem CalPair.charge (s : ℍ)
+    : (v.calGram Y B w i j e l U A).quad (unitRow i - scalar s * unitRow j).adj
+      = (c * ∏ k ∈ y.erase i, A.diagonal k)
+        * ∫ x in (B.profile.piece U).hypo,
+          Trials.D e l (x.1.t,x.2) * dist x.1.s s ^ 2 ∂v.intensity.μ := by
   rw [pair_form, entries.left, entries.right, cal.cross pair hU, real_inner_smul_right, mean_sq]
   ring
 
-theorem CalPair.charge_le (hc : 0 ≤ c) {d : ℝ} (hd : 0 ≤ d) (s : ℍ) (ε : ℝ)
-    (h : ∀ z ∈ B.strip, z ∈ U → dist z.s s ≤ ε) :
-    (d • v.calGram Y B w i j e l U A).quad (unitRow i - scalar s * unitRow j).adj ≤
-      (d * (c * ∏ k ∈ y.erase i, A.diagonal k) * (e / B.nuLo)) *
-        ε ^ 2 * v.intensity.m (B.profile.piece U) := by
-  have hprod := Finset.prod_nonneg (s := y.erase i)
-    fun k hk => (pair.dp.pos (Finset.mem_union_left _ (Finset.mem_of_mem_erase hk))).le
+theorem CalPair.charge_le
+    (hc : 0 ≤ c) {d : ℝ} (hd : 0 ≤ d) (s : ℍ) (ε : ℝ) (h : ∀ z ∈ B.strip, z ∈ U → dist z.s s ≤ ε)
+    : (d • v.calGram Y B w i j e l U A).quad (unitRow i - scalar s * unitRow j).adj
+      ≤ (d * (c * ∏ k ∈ y.erase i, A.diagonal k) * (e / B.nuLo)) * ε ^ 2
+        * v.intensity.m (B.profile.piece U) := by
+  have hprod :=
+    Finset.prod_nonneg (s := y.erase i) fun k hk =>
+      (pair.dp.pos (Finset.mem_union_left _ (Finset.mem_of_mem_erase hk))).le
   rw [HMat.smul_quad, pair.charge cal entries hU, ← mul_assoc]
   calc
-    _ ≤ (d * (c * ∏ k ∈ y.erase i, A.diagonal k)) *
-        ∫ _x in (B.profile.piece U).hypo, e / B.nuLo * ε ^ 2 ∂v.intensity.μ := by
+    _ ≤ (d * (c * ∏ k ∈ y.erase i, A.diagonal k))
+        * ∫ _x in (B.profile.piece U).hypo, e / B.nuLo * ε ^ 2 ∂v.intensity.μ := by
       apply mul_le_mul_of_nonneg_left _ (mul_nonneg hd (mul_nonneg hc hprod))
       refine setIntegral_mono_on (v.intensity.integrableOn_hypo _ (by fun_prop))
         (v.intensity.integrableOn_hypo _ continuous_const) (Profile.measurableSet_hypo _) ?_

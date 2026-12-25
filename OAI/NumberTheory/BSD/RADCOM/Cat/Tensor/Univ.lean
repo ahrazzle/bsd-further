@@ -118,12 +118,6 @@ theorem route_groupTen :
 
 end
 
-section
-
-variable (X : ι → C.Ob) (e : (Σ i : κ, τ i) ≃ ι)
-
-end
-
 variable (X Y : ι → C.Ob)
 
 theorem unzipTen_reTen (e : κ ≃ ι) :

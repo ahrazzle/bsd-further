@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Rows
 import Mathlib.Tactic.Linarith
@@ -22,7 +23,7 @@ def condition (s : I → ℕ) (F : Finset (I × I)) (l : I × I → L) : Cut R :
   F.inf fun e ↦ im (E.p (s e.1) (s e.2) (l e))
 
 def score (s : I → ℕ) (F : Finset (I × I)) (l : I × I → L) :=
-  (2 * size L)^#F * mass (E.condition s F l)
+  (2 * size L) ^ #F * mass (E.condition s F l)
 
 variable [LinearOrder I] [Fintype I]
 
@@ -190,7 +191,7 @@ lemma complete : G.edges ⊆ P.F := by
     (le_of_mul_le_mul_left hmax (pow_pos hb _)))
 
 def arena : Arena E G where
-  label i j := if i = j then 1 else E.k (P.l (i,j))
+  label i j := if i = j then 1 else E.k (P.l (i, j))
   self _ := ite_eq_left rfl
 
 variable {x y : ℕ}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Hess
@@ -21,11 +22,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Hess
 open Set Topology Filter MeasureTheory
 open scoped NNReal
 
-variable {D E : Type} [Finite D] [Finite E] {U : Ultrafilter (HMat D)}
-  {f g : HMat D → ℝ}
+variable {D E : Type} [Finite D] [Finite E] {U : Ultrafilter (HMat D)} {f g : HMat D → ℝ}
 
 local notation "𝕌" => (U : Filter (HMat D))
-
 
 lemma choice_generic : Generic (choice D) := by
   suffices h : ∃ U : Ultrafilter (HMat D), Generic U by
@@ -53,7 +52,6 @@ lemma choice_generic : Generic (choice D) := by
   exact (Ultrafilter.of_le l).trans (inf_le_right.trans
     (Measure.absolutelyContinuous_isAddHaarMeasure μ ν).ae_le)
 
-
 lemma Generic.select (h : Generic U) (e : E ≃ D) :
     Generic (U.map fun Z => Z.select e) := by
   let L : HMat D ≃L[ℝ] HMat E :=
@@ -78,10 +76,9 @@ lemma Generic.select (h : Generic U) (e : E ≃ D) :
 lemma reindex_generic (n : ℕ) (e : D ≃ Fin n) : Generic (reindex n e) :=
   choice_generic.select e
 
-
 section
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  {p : HMat D → F}
+variable
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {p : HMat D → F}
 
 lemma Generic.rademacher (h : Generic U) (hp : ∃ s ∈ 𝓝 0, ∃ C, LipschitzOnWith C p s) :
     ∀ᶠ Z in 𝕌, DifferentiableAt ℝ p Z := by
@@ -104,7 +101,6 @@ lemma Generic.tendsto_fderiv (h : Generic U) (hp : ∃ s ∈ 𝓝 0, ∃ C, Lips
 
 end
 
-
 namespace Reg
 
 lemma tendsto_along (hf : Reg f) (h : Generic U) :
@@ -125,7 +121,6 @@ lemma along_symm (hf : Reg f) (h : Generic U) (X Y : HMat D) :
   exact second_derivative_symmetric_of_eventually (h1.mono fun _ hz => hz.hasFDerivAt)
     h2.hasFDerivAt X Y
 
-
 set_option linter.unusedSectionVars false
 lemma lipAt (hf : Reg f) : LipAt (fderiv ℝ f) 0 := hf.lip
 
@@ -145,7 +140,6 @@ private lemma fd_add (hf : Reg f) (hg : Reg g) :
 lemma add (hf : Reg f) (hg : Reg g) : Reg (f + g) :=
   ⟨(hf.diff.and hg.diff).mono fun _ h => h.1.add h.2,
    (hf.lipAt.add hg.lipAt).congr (hf.fd_add hg).symm⟩
-
 
 lemma along_add (hf : Reg f) (hg : Reg g) (h : Generic U) :
     along (f+g) U = along f U + along g U := by
@@ -171,7 +165,6 @@ lemma zero : Reg (0 : HMat D → ℝ) := by
   refine ⟨Eventually.of_forall fun _ => differentiableAt_const _, ?_⟩
   rw [fderiv_zero]
   exact LipAt.const _
-
 
 section
 variable (L : HMat E →L[ℝ] HMat D)
@@ -210,7 +203,6 @@ lemma along_comp {V : Ultrafilter (HMat E)} (hf : Reg f)
 
 end
 
-
 end Reg
 
 lemma mean_apply (f : HMat D → ℝ) (n : ℕ) [Fintype (D ≃ Fin n)] (X Y : HMat D) :
@@ -242,7 +234,6 @@ lemma atZero_smul (hf : Reg f) (c : ℝ) : atZero (c • f) = c • atZero f := 
     ← Finset.smul_sum]
   rw [smul_comm]
 
-
 lemma atZero_zero : atZero (0 : HMat D → ℝ) = 0 := by
   have h := (zero (D := D)).atZero_smul 0
   rw [zero_smul] at h
@@ -269,7 +260,6 @@ lemma atZero_sum {ι : Type*} (s : Finset ι) {f : ι → HMat D → ℝ}
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       (h a (by simp)).atZero_add (sum s hs), ih hs]
 
-
 lemma select (hf : Reg f) (e : D ≃ E) : Reg (fun Z => f (Z.select e)) :=
   hf.comp (HMat.selectL e)
 
@@ -291,7 +281,6 @@ lemma atZero_select (hf : Reg f) (e : D ≃ E) (X Y : HMat E) :
     exact HMat.select_select Z i e
   rw [← he]
   exact hf.along_comp (HMat.selectL e) (reindex_generic _ _) (he.symm ▸ reindex_generic _ _) X Y
-
 
 /-- Agreement with continuous mixed second partials, one component at a time. -/
 lemma atZero_eq_mixed (hf : Reg f) {X Y : HMat D} {d : HMat D → ℝ}

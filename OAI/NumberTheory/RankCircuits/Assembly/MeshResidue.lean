@@ -35,5 +35,3 @@ lemma span_le_r (F : P.I → ℝ) (hb : HSpan.Bdd F) (f : P.I → G.R) (hf : Leg
   obtain ⟨g,hg⟩ := hf.approxRes
   have k i : std (F i) ≤ₐ[2] g i := by rtrop only [hg i,h i]
   rtrop only [P.extends_span _ hb _ (by legal) k, reval_approx P.measure (by legal) hg]
-
-

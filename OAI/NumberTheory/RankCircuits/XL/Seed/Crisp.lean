@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Pulse
@@ -20,7 +21,7 @@ variable (S : Spy p G)
 /-- Regular elements used for prime selection. -/
 structure Crisp (S : Spy p G) (g : G) : Prop where
   det : dm (S.R g) = 1
-  reg : (S.R g).val.trace^2 ≠ 4
+  reg : (S.R g).val.trace ^ 2 ≠ 4
   cop : Nat.Coprime (orderOf g) p
 
 lemma Crisp.conj {S : Spy p G} {g} (h : S.Crisp g) (t : G) :

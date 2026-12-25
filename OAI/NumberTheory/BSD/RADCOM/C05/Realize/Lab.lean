@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Pencil
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.AppendingProof
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
@@ -16,12 +17,12 @@ An Experiment adds a curve there, and a direction of raise.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
-def mass (i : G.Tree W) (P : Patch W) : ℝ :=
-  i.border.mass i.axes P.hi - i.border.mass i.axes P.lo
+def mass (i : G.Tree W) (P : Patch W) : ℝ := i.border.mass i.axes P.hi - i.border.mass i.axes P.lo
 
 /-- Data for appending. -/
 structure Lab (W : World T C) (G : Grove C v) where
@@ -40,8 +41,7 @@ abbrev axes (i : G.Tree W) : Finset ℕ := i.axes ∪ L.r
 def center (i : G.Tree W) : HMat ℕ := i.border.appendWidth L.Z 0
 
 /-- Location on appended axes. -/
-def loc (i : G.Tree W) (F : Face) (A : HMat ℕ) : Loc :=
-  ⟨L.axes i, F, L.center i + A⟩
+def loc (i : G.Tree W) (F : Face) (A : HMat ℕ) : Loc := ⟨L.axes i, F, L.center i + A⟩
 
 def factor (F : Face) : ℝ := L.shape.cap F L.shape.I
 
@@ -97,14 +97,15 @@ lemma valid (i : G.Tree W) (f : L.shape.IsFace F) (a : W.Valid L.r A) :
     (L.loc i F A).Valid W i.axes :=
   L.test i f ((L.center_valid i).add (a.mono Finset.subset_union_right))
 
-lemma fac_pos [HMat.RegionTheory] (f : L.shape.IsFace F) : 0 < L.factor F :=
+lemma fac_pos (f : L.shape.IsFace F) : 0 < L.factor F :=
   f.cap_self_pos
 
-lemma pos [HMat.RegionTheory] (i : G.Tree W) (f : L.shape.IsFace F) :
+lemma pos (i : G.Tree W) (f : L.shape.IsFace F) :
     0 < L.scale i F := div_pos (L.positive i) (L.fac_pos f)
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma point (f : L.shape.Point F) (a : W.Valid L.r A) (p : P.Valid i.axes) :
@@ -169,12 +170,11 @@ def start (i : G.Tree W) (A : HMat ℕ) : Loc := E.loc i E.F A
 
 lemma jump (B) : (E.start i A).jump B = E.start i (B+A) := E.toLab.jump B
 
-def lift (t : ℝ) : Drum := ⟨E.dir,t⟩
+def lift (t : ℝ) : Drum := ⟨E.dir, t⟩
 
 def drum (n : ℕ) : Drum := E.lift n
 
-def spin (i : G.Tree W) (A : HMat ℕ) (n : ℕ) : Vertical W :=
-  ((E.drum n).pencil W (E.start i A)).snd
+def spin (i : G.Tree W) (A : HMat ℕ) (n : ℕ) : Vertical W := ((E.drum n).pencil W (E.start i A)).snd
 
 def bump (A : HMat ℕ) (n : ℕ) : HMat ℕ := (E.drum n).w + A
 
@@ -189,12 +189,10 @@ def raw (A : HMat ℕ) : ℝ := E.norm i * P.wt (.single (E.start i A))
 def h (A : HMat ℕ) (n : ℕ) : ℝ := E.norm i * P.h (E.spin i A n)
 def co (A : HMat ℕ) (n : ℕ) : ℝ := E.norm i * P.co (E.spin i A n)
 def eu (A : HMat ℕ) (n : ℕ) : ℝ := E.norm i * P.euler (E.spin i A n)
-def miss (u : Ev C.Cut) (A : HMat ℕ) (n : ℕ) : ℝ :=
-  E.norm i * P.miss (E.spin i A n) u
+def miss (u : Ev C.Cut) (A : HMat ℕ) (n : ℕ) : ℝ := E.norm i * P.miss (E.spin i A n) u
 
 /-- Error term in comparison. -/
-def err (A : HMat ℕ) (n : ℕ) : ℝ :=
-  E.norm i * (P.wt (E.spin i A n).src + P.wt (E.spin i A n).tgt)
+def err (A : HMat ℕ) (n : ℕ) : ℝ := E.norm i * (P.wt (E.spin i A n).src + P.wt (E.spin i A n).tgt)
 end
 
 lemma miss_eq {u n} :
@@ -235,7 +233,7 @@ lemma valid_drum (n) : (E.drum n).Valid W.k E.r :=
 lemma valid_bump (a : W.Valid E.r A) (n) : W.Valid E.r (E.bump A n) :=
   (E.valid_drum n).w.add a
 
-lemma pos_norm [HMat.RegionTheory] (i : G.Tree W) : 0 < E.norm i :=
+lemma pos_norm (i : G.Tree W) : 0 < E.norm i :=
   E.pos i E.curve.face
 
 lemma eu_eq (p : P.Valid i.axes) (a : W.Valid E.r A) (n : ℕ) :
@@ -273,13 +271,13 @@ lemma kernel {c u} (k : Kernel W i.axes c u) (a : W.Valid E.r A) (n : ℕ) :
     E.h i (Patch.term W c u) A n = E.raw i (Patch.term W c u) A :=
   congrArg _ ((E.pencil i a n).kernel k)
 
-lemma miss_nonneg [HMat.RegionTheory] (p : P.Valid i.axes) (a : W.Valid E.r A)
+lemma miss_nonneg (p : P.Valid i.axes) (a : W.Valid E.r A)
     {u} (s : P.Sub i.axes u) (n) : 0 ≤ E.miss i P u A n :=
   mul_nonneg (E.pos_norm i).le (p.miss_nonneg (E.valid_spin i a n) s)
 
 end
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [Appending]
+variable [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength]
 
 lemma stable_raw (hop : i ≤ j) (p : P.Valid i.axes) (a : W.Valid E.r A) :
     E.raw j P A = E.raw i P A :=

@@ -19,10 +19,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open AG AG.Space CategoryTheory
 open scoped Quaternion
 
-variable (E : Curve) {A : Type} [CommRing A] [E.Smooth A]
-  (I : OptI A) {A' : Type} [CommRing A'] [E.Smooth A']
-  {ι κ μ : Type} (a : Color) (c : ι → Color) (d : κ → Color) {e : μ → Color}
-  {B B' : QMat ι κ} {g : Prop}
+variable
+  (E : Curve)
+  {A : Type} [CommRing A] [E.Smooth A]
+  (I : OptI A)
+  {A' : Type} [CommRing A'] [E.Smooth A']
+  {ι κ μ : Type}
+  (a : Color) (c : ι → Color) (d : κ → Color)
+  {e : μ → Color} {B B' : QMat ι κ} {g : Prop}
 
 /-! ## Axes -/
 
@@ -36,32 +40,28 @@ theorem axes_additive (f : κ → ι) : (E.axes A c f).Additive := .pi fun _ => 
 theorem axisAt_additive (i : ι) : (E.axisAt A a c i).Additive :=
   (E.axis_additive A c i).comp (E.colorId_additive ..)
 
-@[simp] theorem axisAt_self (i : ι) : E.axisAt A (c i) c i = E.axis A c i := by
-  simp [axisAt]
+@[simp]
+theorem axisAt_self (i : ι) : E.axisAt A (c i) c i = E.axis A c i := by simp [axisAt]
 
 end
 
-theorem base_axisAt (i : ι) (f : A →+* A') :
-    (E.axisAt A a c i).base f = E.axisAt A' a c i := by
+theorem base_axisAt (i : ι) (f : A →+* A') : (E.axisAt A a c i).base f = E.axisAt A' a c i := by
   rw [axisAt, axisAt, ← E.base_colorId A _ _ f]; rfl
 
 /-! ## Linear maps -/
 
-theorem lin_axis_of_cols {s : Finset κ} (h : B.Cols s) (i : ι) :
-    E.lin I c d B ≫ E.axis A c i =
-      ∑ j ∈ s, E.axis A d j ≫ E.scalar I (c i) (d j) (B i j) := by
+theorem lin_axis_of_cols {s : Finset κ} (h : B.Cols s) (i : ι)
+    : E.lin I c d B ≫ E.axis A c i = ∑ j ∈ s, E.axis A d j ≫ E.scalar I (c i) (d j) (B i j) := by
   rw [lin_axis]
   refine finsum_eq_sum_of_support_subset _ fun j hj => h (i := i) fun hz => hj ?_
   simp [hz]
 
-theorem lin_axis_fintype [Fintype κ] (B : QMat ι κ) (i : ι) :
-    E.lin I c d B ≫ E.axis A c i =
-      ∑ j, E.axis A d j ≫ E.scalar I (c i) (d j) (B i j) :=
+theorem lin_axis_fintype [Fintype κ] (B : QMat ι κ) (i : ι)
+    : E.lin I c d B ≫ E.axis A c i = ∑ j, E.axis A d j ≫ E.scalar I (c i) (d j) (B i j) :=
   E.lin_axis_of_cols I c d (B.cols_univ) i
 
-theorem additive_axes_iff {c : ι → Color} {Y : Space A} [Space.Group Y]
-    {f : Y ⟶ E.powX A c} :
-    f.Additive ↔ ∀ i, (f ≫ E.axis A c i).Additive :=
+theorem additive_axes_iff {c : ι → Color} {Y : Space A} [Space.Group Y] {f : Y ⟶ E.powX A c}
+    : f.Additive ↔ ∀ i, (f ≫ E.axis A c i).Additive :=
   ⟨fun h i => h.comp (E.axis_additive A c i), fun h _ x y => funext fun i => h i x y⟩
 
 theorem lin_additive (B : QMat ι κ) : (E.lin I c d B).Additive := by
@@ -70,69 +70,71 @@ theorem lin_additive (B : QMat ι κ) : (E.lin I c d B).Additive := by
   rw [lin_axis_of_cols _ _ _ _ hs]
   exact .sum fun j _ => (E.axis_additive ..).comp (E.scalar_additive ..)
 
-@[simp] theorem lin_zero : E.lin I c d 0 = 0 := by
-  apply axes_ext; intro i
+@[simp]
+theorem lin_zero : E.lin I c d 0 = 0 := by
+  apply axes_ext
+  intro i
   rw [lin_axis, (E.axis_additive ..).zero_comp]
   simp
 
-theorem lin_axis_of_notMem {s : Finset ι} (h : B.Rows s) {i : ι} (hi : i ∉ s) :
-    E.lin I c d B ≫ E.axis A c i = 0 := by
+theorem lin_axis_of_notMem {s : Finset ι} (h : B.Rows s) {i : ι} (hi : i ∉ s)
+    : E.lin I c d B ≫ E.axis A c i = 0 := by
   simp [lin_axis, h.eq_zero hi]
 
-theorem base_lin (B : QMat ι κ) (f : A →+* A') :
-    (E.lin I c d B).base f = E.lin (I.map f) c d B := by
+theorem base_lin (B : QMat ι κ) (f : A →+* A')
+    : (E.lin I c d B).base f = E.lin (I.map f) c d B := by
   obtain ⟨s, hs⟩ := B.exists_cols
   change (show E.powX A' d ⟶ E.powX A' c from (E.lin I c d B).base f) = _
-  apply axes_ext; intro i
+  apply axes_ext
+  intro i
   rw [lin_axis_of_cols _ _ _ _ hs]
   change ((E.lin I c d B ≫ E.axis A c i).base f) = _
   rw [lin_axis_of_cols _ _ _ _ hs, Hom.base_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← E.base_scalar I _ _ _ f]; rfl
+  rw [← E.base_scalar I _ _ _ f]
+  rfl
 
 section
 variable {c d}
 
 /-- Additivity in the matrix. Even just the second addend integral suffices. -/
-theorem lin_add (h : B'.Integral g c d) :
-    E.lin I c d (B+B') = E.lin I c d B + E.lin I c d B' := by
+theorem lin_add (h : B'.Integral g c d)
+    : E.lin I c d (B + B') = E.lin I c d B + E.lin I c d B' := by
   classical
   obtain ⟨s, hs⟩ := B.exists_cols
   obtain ⟨t, ht⟩ := B'.exists_cols
   have hs' := hs.mono (Finset.subset_union_left (s₂ := t))
   have ht' := ht.mono (Finset.subset_union_right (s₁ := s))
-  apply axes_ext; intro i
+  apply axes_ext
+  intro i
   rw [(E.axis_additive ..).add_comp, lin_axis_of_cols _ _ _ _ (hs'.add ht'),
     lin_axis_of_cols _ _ _ _ hs', lin_axis_of_cols _ _ _ _ ht', ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [QMat.add_apply, scalar_add _ _ _ _ (Color.intCoeff_le _ (h.mem i j)), Hom.comp_add]
 
-theorem lin_neg (h : B.Integral g c d) :
-    E.lin I c d (-B) = - E.lin I c d B := by
+theorem lin_neg (h : B.Integral g c d) : E.lin I c d (-B) = - E.lin I c d B := by
   rw [eq_neg_iff_add_eq_zero, ← E.lin_add I h, neg_add_cancel, lin_zero]
 
-theorem lin_sub (h : B'.Integral g c d) :
-    E.lin I c d (B-B') = E.lin I c d B - E.lin I c d B' := by
+theorem lin_sub (h : B'.Integral g c d)
+    : E.lin I c d (B - B') = E.lin I c d B - E.lin I c d B' := by
   rw [sub_eq_add_neg, sub_eq_add_neg, E.lin_add I h.neg, E.lin_neg I h]
 
-theorem lin_nsmul (h : B.Integral g c d) (n : ℕ) :
-    E.lin I c d (n • B) = n • E.lin I c d B := by
+theorem lin_nsmul (h : B.Integral g c d) (n : ℕ) : E.lin I c d (n • B) = n • E.lin I c d B := by
   induction n with
   | zero => rw [zero_smul, lin_zero, zero_smul]
   | succ n ih => rw [succ_nsmul, succ_nsmul, E.lin_add I h, ih]
 
-theorem lin_zsmul (h : B.Integral g c d) (n : ℤ) :
-    E.lin I c d (n • B) = n • E.lin I c d B := by
+theorem lin_zsmul (h : B.Integral g c d) (n : ℤ) : E.lin I c d (n • B) = n • E.lin I c d B := by
   cases n with
   | ofNat n => simpa using E.lin_nsmul I h n
-  | negSucc n =>
-    simp only [negSucc_zsmul, E.lin_neg I (h.nsmul _), E.lin_nsmul I h]
+  | negSucc n => simp only [negSucc_zsmul, E.lin_neg I (h.nsmul _), E.lin_nsmul I h]
 
-theorem lin_mul {C : QMat κ μ} (h : B.Integral I.isSome c d) (k : C.Integral I.isSome d e) :
-    E.lin I c e (B * C) = E.lin I d e C ≫ E.lin I c d B := by
+theorem lin_mul {C : QMat κ μ} (h : B.Integral I.isSome c d) (k : C.Integral I.isSome d e)
+    : E.lin I c e (B * C) = E.lin I d e C ≫ E.lin I c d B := by
   obtain ⟨s, hs⟩ := B.exists_cols
   obtain ⟨t, ht⟩ := C.exists_cols
-  apply axes_ext; intro i
+  apply axes_ext
+  intro i
   rw [lin_axis_of_cols _ _ _ _ (ht.mul B), Category.assoc, lin_axis_of_cols _ _ _ _ hs,
     Hom.comp_sum]
   calc
@@ -154,35 +156,34 @@ end
 
 /-! ## Projections -/
 
-theorem lin_axis_of_zero {i} (hz : ∀ j, B i j = 0) :
-    E.lin I c d B ≫ E.axis A c i = 0 := by simp [lin_axis, hz]
+theorem lin_axis_of_zero {i} (hz : ∀ j, B i j = 0) : E.lin I c d B ≫ E.axis A c i = 0 := by
+  simp [lin_axis, hz]
 
-theorem lin_axis_of_unique {i} (j : κ) (hz : ∀ k ≠ j, B i k = 0) :
-    E.lin I c d B ≫ E.axis A c i =
-      E.axis A d j ≫ E.scalar I (c i) (d j) (B i j) := by
+theorem lin_axis_of_unique {i} (j : κ) (hz : ∀ k ≠ j, B i k = 0)
+    : E.lin I c d B ≫ E.axis A c i = E.axis A d j ≫ E.scalar I (c i) (d j) (B i j) := by
   rw [lin_axis, finsum_eq_single _ j]
-  intro k hk; simp [hz k hk]
+  intro k hk
+  simp [hz k hk]
 
-theorem lin_axis_proj {i j} (h : B i j = 1) (hz : ∀ k ≠ j, B i k = 0) :
-    E.lin I c d B ≫ E.axis A c i = E.axisAt A (c i) d j := by
+theorem lin_axis_proj {i j} (h : B i j = 1) (hz : ∀ k ≠ j, B i k = 0)
+    : E.lin I c d B ≫ E.axis A c i = E.axisAt A (c i) d j := by
   rw [lin_axis_of_unique _ _ _ _ j hz, h, scalar_one, axisAt]
 
-theorem lin_axis_select [Finite ι] (f : ι → κ) (i : ι) :
-    E.lin I c d (QMat.select f) ≫ E.axis A c i = E.axisAt A (c i) d (f i) := by
+theorem lin_axis_select [Finite ι] (f : ι → κ) (i : ι)
+    : E.lin I c d (QMat.select f) ≫ E.axis A c i = E.axisAt A (c i) d (f i) := by
   classical
   apply lin_axis_proj
   · simp [QMat.select_apply]
   · intro j hj; simp [QMat.select_apply, Ne.symm hj]
 
-theorem lin_select [Finite κ] (f : κ → ι) :
-    E.lin I (c ∘ f) c (QMat.select f) = E.axes A c f :=
+theorem lin_select [Finite κ] (f : κ → ι) : E.lin I (c ∘ f) c (QMat.select f) = E.axes A c f :=
   axes_ext fun j => E.lin_axis_select I _ _ f j |>.trans (E.axisAt_self A c _)
 
-@[simp] theorem lin_one [Finite ι] : E.lin I c c 1 = 𝟙 _ := E.lin_select I c id
+@[simp]
+theorem lin_one [Finite ι] : E.lin I c c 1 = 𝟙 _ := E.lin_select I c id
 
-theorem lin_axis_diagId [DecidableEq ι] (s : Finset ι) (i : ι) :
-    E.lin I c c (QMat.diagId s) ≫ E.axis A c i =
-      if i ∈ s then E.axis A c i else 0 := by
+theorem lin_axis_diagId [DecidableEq ι] (s : Finset ι) (i : ι)
+    : E.lin I c c (QMat.diagId s) ≫ E.axis A c i = if i ∈ s then E.axis A c i else 0 := by
   split
   · next hi =>
       rw [E.lin_axis_proj I c c (j := i), axisAt_self]
@@ -193,68 +194,66 @@ theorem lin_axis_diagId [DecidableEq ι] (s : Finset ι) (i : ι) :
 /-! ## Rows -/
 
 section
-theorem row_of_cols {v : QRow ι} {s : Finset ι} (h : v.Cols s) :
-    E.row I a c v = ∑ i ∈ s, E.axis A c i ≫ E.scalar I a (c i) (v () i) :=
+theorem row_of_cols {v : QRow ι} {s : Finset ι} (h : v.Cols s)
+    : E.row I a c v = ∑ i ∈ s, E.axis A c i ≫ E.scalar I a (c i) (v () i) :=
   E.lin_axis_of_cols I (fun _ => a) _ h ()
 
 theorem row_additive (v : QRow ι) : (E.row I a c v).Additive :=
   (E.lin_additive ..).comp (E.axis_additive ..)
 
-@[simp] theorem row_zero : E.row I a c 0 = 0 := by simp [row_eq]
+@[simp]
+theorem row_zero : E.row I a c 0 = 0 := by simp [row_eq]
 
-theorem base_row (v : QRow ι) (f : A →+* A') :
-    (E.row I a c v).base f = E.row (I.map f) a c v := by
+theorem base_row (v : QRow ι) (f : A →+* A') : (E.row I a c v).base f = E.row (I.map f) a c v := by
   rw [row, row, ← E.base_lin I ..]; rfl
 
-theorem row_unitRow_any (i : ι) :
-    E.row I a c (QMat.unitRow i) = E.axisAt A a c i := by
+theorem row_unitRow_any (i : ι) : E.row I a c (QMat.unitRow i) = E.axisAt A a c i := by
   classical
   unfold row
   apply lin_axis_proj
   · simp [QMat.unitRow_apply]
   · intro j hj; simp [QMat.unitRow_apply, hj]
 
-@[simp] theorem row_unitRow (i : ι) : E.row I (c i) c (QMat.unitRow i) = E.axis A c i := by
+@[simp]
+theorem row_unitRow (i : ι) : E.row I (c i) c (QMat.unitRow i) = E.axis A c i := by
   simp [row_unitRow_any]
 
-theorem lin_axis_row (B : QMat ι κ) (i : ι) :
-    E.lin I c d B ≫ E.axis A c i = E.row I (c i) d (QMat.unitRow i * B) := by
+theorem lin_axis_row (B : QMat ι κ) (i : ι)
+    : E.lin I c d B ≫ E.axis A c i = E.row I (c i) d (QMat.unitRow i * B) := by
   simp [row_eq, lin_axis]
 
 variable {a c d} {u v : QRow ι}
 
-theorem row_add (h : v.Integral g (fun _ => a) c) :
-    E.row I a c (u+v) = E.row I a c u + E.row I a c v := by
+theorem row_add (h : v.Integral g (fun _ => a) c)
+    : E.row I a c (u + v) = E.row I a c u + E.row I a c v := by
   unfold row
   rw [E.lin_add I h, (E.axis_additive ..).add_comp]
 
-theorem row_neg (h : v.Integral g (fun _ => a) c) :
-    E.row I a c (-v) = - E.row I a c v := by
+theorem row_neg (h : v.Integral g (fun _ => a) c) : E.row I a c (-v) = - E.row I a c v := by
   unfold row
   rw [E.lin_neg I h, (E.axis_additive ..).neg_comp]
 
-theorem row_sub (h : v.Integral g (fun _ => a) c) :
-    E.row I a c (u-v) = E.row I a c u - E.row I a c v := by
+theorem row_sub (h : v.Integral g (fun _ => a) c)
+    : E.row I a c (u - v) = E.row I a c u - E.row I a c v := by
   unfold row
   rw [E.lin_sub I h, (E.axis_additive ..).sub_comp]
 
-theorem row_zsmul (h : v.Integral g (fun _ => a) c) (n : ℤ) :
-    E.row I a c (n • v) = n • E.row I a c v := by
+theorem row_zsmul (h : v.Integral g (fun _ => a) c) (n : ℤ)
+    : E.row I a c (n • v) = n • E.row I a c v := by
   unfold row
   rw [E.lin_zsmul I h, (E.axis_additive ..).zsmul_comp]
 
-theorem row_mul (hv : v.Integral I.isSome (fun _ => a) c) (h : B.Integral I.isSome c d) :
-    E.row I a d (v * B) = E.lin I c d B ≫ E.row I a c v := by
+theorem row_mul (hv : v.Integral I.isSome (fun _ => a) c) (h : B.Integral I.isSome c d)
+    : E.row I a d (v * B) = E.lin I c d B ≫ E.row I a c v := by
   rw [row, E.lin_mul I hv h, row, Category.assoc]
 
-theorem row_scalar (a b : Color) (q : ℍ) :
-    E.row I a (fun _ => b) (QMat.scalar q) =
-      E.axis A (fun _ => b) () ≫ E.scalar I a b q := by
+theorem row_scalar (a b : Color) (q : ℍ)
+    : E.row I a (fun _ => b) (QMat.scalar q) = E.axis A (fun _ => b) () ≫ E.scalar I a b q := by
   rw [row, lin_axis_fintype, Fintype.sum_unique]; rfl
 
-theorem row_scalar_mul {q : ℍ} (hq : q ∈ a.intCoeff I.isSome)
-    (hv : v.Integral I.isSome (fun _ => a) c) :
-    E.row I a c (QMat.scalar q * v) = E.row I a c v ≫ E.scalar I a a q := by
+theorem row_scalar_mul
+    {q : ℍ} (hq : q ∈ a.intCoeff I.isSome) (hv : v.Integral I.isSome (fun _ => a) c)
+    : E.row I a c (QMat.scalar q * v) = E.row I a c v ≫ E.scalar I a a q := by
   rw [E.row_mul I (.scalar hq) hv, row_scalar, row, Category.assoc]
 
 end

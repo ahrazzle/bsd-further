@@ -8,7 +8,6 @@ import Mathlib.Algebra.Group.Pi.Units
 /-! # Raw and regular functions -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -88,6 +87,9 @@ def extend (X : Space A) (φ : A →+* B) : X.Fn →+* (X.base φ).Fn where
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
 
+lemma extend_apply (φ : A →+* B) (s : X.Fn) {R} (x : X.base φ R) :
+    X.extend φ s x = @s (R.restrict φ) x := rfl
+
 lemma extend_smul (φ : A →+* B) (s : X.Fn) (a : A) :
     X.extend φ (a • s) = φ a • X.extend φ s := rfl
 
@@ -101,14 +103,11 @@ structure Test (X : Space A) (S : LR A) where
 namespace Test
 variable {S : LR A}
 
-def src (t : Test X S) : X.Fn →ₐ[A] S :=
-  t.grid.comp (AlgHom.pi fun i => Fn.eval (t.x i))
+def src (t : Test X S) : X.Fn →ₐ[A] S := t.grid.comp (AlgHom.pi fun i => Fn.eval (t.x i))
 
-def tgt (t : Test X S) : X.Fn →ₐ[A] S :=
-  Fn.eval (X.map t.grid t.x)
+def tgt (t : Test X S) : X.Fn →ₐ[A] S := Fn.eval (X.map t.grid t.x)
 
-abbrev post (t : Test X S) (f : X ⟶ Y) : Test Y S :=
-  ⟨t.grid, fun i => f (t.x i)⟩
+abbrev post (t : Test X S) (f : X ⟶ Y) : Test Y S := ⟨t.grid, fun i => f (t.x i)⟩
 
 lemma src_post (t : Test X S) (f : X ⟶ Y) (s : Y.Fn) :
     (t.post f).src s = t.src (f.comap s) := rfl

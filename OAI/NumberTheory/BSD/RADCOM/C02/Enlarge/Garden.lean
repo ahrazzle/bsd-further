@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plant
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Paste
@@ -171,7 +172,7 @@ lemma witness {q : Sep.Request} {α : τ → Type} [∀ t, Fintype (α t)]
     rw [ev (hx.perm e), (b a).perm _ _ _ e x hx, ev hx]
     rw [← act_seq, ← act_seq]
     congr 1
-    mark_chase [cancel]
+    apply equal; simp [mark_simp, cancel]
   · intro I g x hx
     refine Pt.ext (funext fun a => ?_)
     change _ = lmix I g ((p I x).ev a)
@@ -183,7 +184,7 @@ lemma witness {q : Sep.Request} {α : τ → Type} [∀ t, Fintype (α t)]
       funext (fun i => ev (hx i) a), ← act_lstk]
     rw [← act_seq, ← act_seq]
     congr 1
-    mark_chase [cancel]
+    apply equal; simp [mark_simp, cancel]
   · intro I s x hx
     refine Pt.ext (funext fun a => ?_)
     change _ = shift ((p I x).ev a) s
@@ -200,27 +201,42 @@ lemma peel_iso (a : σ) : Isometry (fun x : Pt d (I.prod J) => peel x a) :=
 lemma peel_fixed (x : Pt d (I.prod J)) : d.k.has (peel x) :=
   d.k.act _ x.fixed
 
+lemma pattern_cue {x : ℝ → Pt d I} (h : (hall d).Pattern I x) :
+    ∃ m : Cue (I ▤ root d).1, ∀ t a,
+      pad d.L (m.run (base (r a).W) t) = (x t).ev a := by
+  refine @Sep.Hall.Pattern.rec (hall d) (fun i z _ =>
+    ∃ m : Cue (i ▤ root d).1, ∀ t a,
+      pad d.L (m.run (base (r a).W) t) = (show Pt d i from z t).ev a)
+    ?_ ?_ ?_ ?_ I x h
+  · intro i u
+    refine ⟨.anchor _ u, fun t a => ?_⟩
+    rw [Cue.run, anchor, pad_shift, pad_zero]
+    rfl
+  · intro k i _ _ ih
+    choose m hm using ih
+    refine ⟨.act (arrayFuse k i (root d)).1 (.stack k m), fun t a => ?_⟩
+    simp only [Cue.run, ← pad_act _ (.refl _), pad_stack, hm]
+    rfl
+  · intro i j _ e _ ih
+    obtain ⟨m, hm⟩ := ih
+    refine ⟨.act (arrayPerm i j (root d) e).1 m, fun t a => ?_⟩
+    rw [Cue.run, ← pad_act _ (.refl _), hm]
+    rfl
+  · intro i _ g _ ih
+    obtain ⟨m, hm⟩ := ih
+    refine ⟨.mix i g m, fun t a => ?_⟩
+    rw [Cue.run, pad_mix, hm]
+    rfl
+
 lemma peel_literal {z : ℝ → Pt d (I.prod J)} (h : (hall d).Literal _ z) :
     Literal d.k (fun t => peel (z t)) := by
-  let P := I.prod J
-  let U := Slots.of Unit
-  let fuse := arrayFuse P U (root d)
-  let perm := arrayPerm (P.prod U) P (root d) (Equiv.prodPUnit P)
-  let inv := (arrayFuse I J (root d))⁻¹ᵍ
-  obtain ⟨-,u,g,C,h⟩ := h
-  let x (t : ℝ) : Pt d P :=
-    (rows d).mix P g ((hall d).diag P fun j => t * u j)
-  let m := Cue.act inv.1 (.mix P g
-    (.act perm.1 (.act fuse.1 (.stack P fun j => .anchor _ (u j)))))
-  have run (t) (a) : pad d.L (m.run (base (r a).W) t) = peel (x t) a := by
-    simp only [m, Cue.run]
-    rw [← pad_act _ (.refl _), pad_mix, ← pad_act _ (.refl _), ← pad_act _ (.refl _), pad_stack]
-    simp only [anchor, pad_shift, pad_zero]
-    rfl
-  refine ⟨m, fun t _ => ?_, fun a => ⟨C, fun t ht => ?_⟩⟩
-  · rw [funext (run t)]
-    exact peel_fixed _
-  · rw [run]
+  obtain ⟨-,x,hx,C,h⟩ := h
+  obtain ⟨m, hm⟩ := pattern_cue hx
+  refine ⟨.act ((arrayFuse I J (root d))⁻¹ᵍ).1 m, ?_, fun a => ⟨C, fun t ht => ?_⟩⟩
+  · intro t _
+    simp only [Cue.run, ← pad_act _ (.refl _), hm]
+    exact peel_fixed (x t)
+  · rw [Cue.run, ← pad_act _ (.refl _), hm]
     exact ((peel_iso a).dist_eq ..).trans_le (h t ht)
 
 lemma peel_perm (K : Slots) (x : Pt d (I.prod J)) (a : σ) :
@@ -235,7 +251,7 @@ lemma peel_perm (K : Slots) (x : Pt d (I.prod J)) (a : σ) :
   unfold peel
   rw [← act_lstk K _ (fun _ => x.ev a), ← act_seq, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [e]
+  apply equal; simp [mark_simp, e]
   intro ω k i j
   rw [Frame.eval_inv F (F.fuse I J)]
   conv_lhs => rw [← Copies.eval_fuse I J, Equiv.symm_apply_apply]

@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 
@@ -21,7 +23,7 @@ variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {R S : Pack F L}
-variable [ChartTheory] [Pack.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
+variable [Pack.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
 variable [Same.Laws F L] [Sat.Laws F L]
 variable {s t : D.G.Slice} {x : D.G.Cut}
 
@@ -31,8 +33,8 @@ private theorem obj (hs : P.Sliced s Q) : s.obj = Q.base :=
 private theorem pull_iff (hs : P.Sliced s Q) (hx : x ≤ s.obj.full) :
     P.Wit (s.pull x) ↔ Q.Wit x := by
   obtain ⟨M,i,p⟩ := hs.tight
-  rw [Slice.pull,i.wit_map_iff hs.valid.mono (by rw [← p.on.src]; exact s.p.comap_le_full x)]
-  exact p.wit_comap_iff hs.valid.epi (obj hs ▸ hx)
+  rw [Slice.pull,tight_wit_map_iff i hs.valid.mono (by rw [← p.on.src]; exact s.p.comap_le_full x)]
+  exact tight_wit_comap_iff p hs.valid.epi (obj hs ▸ hx)
 
 private theorem pull (hs : P.Sliced s Q) (w : Q.Wit x) : P.Wit (s.pull x) :=
   (pull_iff hs (by rw [obj hs]; exact w.le)).mpr w
@@ -75,7 +77,7 @@ private theorem exists_tight (h : P.SliceOK s) :
   have e : s.p.src = M.base :=
     h.valid.p.src.trans (h.valid.i.src.symm.trans i.on.src)
   have k : M.Wit s.p.ker :=
-    (i.wit_map_iff h.valid.mono (by rw [← e]; exact s.p.ker_le_full)).mp h.lo
+    (tight_wit_map_iff i h.valid.mono (by rw [← e]; exact s.p.ker_le_full)).mp h.lo
   obtain ⟨Q,p,q⟩ := k.range e h.valid.epi
   exact ⟨Q,M,i,p,fun n => ⟨q (m n),m n⟩⟩
 
@@ -96,12 +98,6 @@ public theorem lawsSliced : Sliced.Laws F L where
     apply D.chart_isom_eq
     rw [← show s.obj = D.η.ob Q.tgt from obj hs]
     exact hs.sliced.unique D.chart_law (D.chart_full.slice D.chart_law (ok hs).ok)
-  price_pull_iff {P Q s x t} hs hx := by
-    obtain ⟨M,i,p⟩ := hs.tight
-    have e : D.deg P.tgt s.lo = D.deg M.tgt s.p.ker :=
-      i.tight.deg_map_mono D.chart_law hs.valid.mono p.ker.reg
-    rw [Slice.pull,i.price_map_iff hs.valid.mono (by rw [← p.on.src]; exact s.p.comap_le_full x), e]
-    exact p.price_comap_iff hs.valid.epi (obj hs ▸ hx)
   pull := pull
   pull_iff := pull_iff
   push hs a b w := (pull_iff hs (hs.valid.push_le _)).mp (by rwa [hs.valid.pull_push a b])

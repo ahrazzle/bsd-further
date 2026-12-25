@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Public
 
@@ -29,8 +30,7 @@ lemma Request.rel (r : Request S D) (s : S) (x y : Pins r.width) :
 structure Term (M : Market) (r : Request M.S D) where
   width : M.A → ℕ
   sign : M.S → Pins r.width → Stock width → SignType
-  local_sign (s) {x x' y y'} : r.layout.rel s x x' → M.Sees s y y' →
-    sign s x y = sign s x' y'
+  local_sign (s) {x x' y y'} : r.layout.rel s x x' → M.Sees s y y' → sign s x y = sign s x' y'
 
 namespace Term
 
@@ -65,15 +65,13 @@ def index (r : Request S D) : Bits (2 * qty r.width) ≃ Pins r.width :=
 def fallback (M : Market) (r : Request M.S D) (f : Pins r.width → SignType) : Term M r where
   width := M.publicLen (2 * qty r.width)
   sign s x y :=
-    keep (audible s y)
-      (let z := index r (hear s y); keep (r.layout.rel s x z) (M.here (f z) s))
+    keep (audible s y) (let z := index r (hear s y); keep (r.layout.rel s x z) (M.here (f z) s))
   local_sign s _ _ _ _ h g := by
     rw [g.audible_eq, g.hear_eq]
     congr 1
     dsimp only
     congr 1
-    exact propext ⟨fun j => r.layout.trans (r.layout.symm h) j,
-      fun j => r.layout.trans h j⟩
+    exact propext ⟨fun j => r.layout.trans (r.layout.symm h) j, fun j => r.layout.trans h j⟩
 
 lemma core_fallback (f : Pins r.width → SignType) (x) :
     (fallback M r f).core x = (f x : ℚ) := by

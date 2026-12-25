@@ -155,15 +155,6 @@ theorem inf (hu : Kernel W s c u) (hv : Kernel W s c v) :
   rwₒ [ker_pair, a h, b h]
 
 
-theorem box (hu : Kernel W s c u) (hv : Kernel W s d v) :
-    Kernel W s (c ⊞ d) (fun t F A =>
-      (c.X W t F A).box (d.X W t F A) (u t F A) (v t F A)) := by
-  obtain ⟨_, _, hf, a⟩ := hu
-  obtain ⟨_, _, hg, b⟩ := hv
-  refine (hf.plus hg).kernel.congr ?_
-  intro _ _ _ h
-  rw [ker_plus, (hf.on h).src, (hg.on h).src, a h, b h]
-
 end Kernel
 
 namespace Term

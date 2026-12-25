@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Needle
 public import OAI.NumberTheory.HeckeWeil.G.CrossGrid
 public import OAI.NumberTheory.HeckeWeil.G.Replicate
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Ringlet
 public import OAI.NumberTheory.RankCircuits.Crystal.Pulley
@@ -60,7 +61,7 @@ lemma vane_color (w : Cols) (i : Iris E) (B : OreM (gust E i.p)) (j : Legs)
   standardize
   exact Wire.vane_congr _ _ _ _ _ rfl (fun k _ => (ite_eq_left (by exact ⟨k,rfl⟩)).symm)
 
-variable [PlaceAPI] (w : Cols) (i : Iris E) (test : TestPrime E i.p)
+variable (w : Cols) (i : Iris E) (test : TestPrime E i.p)
 include test
 
 lemma vane_split (A : OreM (gust E i.p)) (X Y : Weft) (α β j)

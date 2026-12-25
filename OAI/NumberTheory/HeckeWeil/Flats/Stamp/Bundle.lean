@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Term
 
@@ -15,16 +16,13 @@ open scoped Classical
 variable {S D : Type} [Fintype D]
 
 /-- Pin product tensor (edge equalities), as a TensorPrice representative. -/
-def kit (e : D → Bool → S) (q : D → ℕ) : Raw ℚ S :=
-  Raw.of (rim e q) ask
+def kit (e : D → Bool → S) (q : D → ℕ) : Raw ℚ S := Raw.of (rim e q) ask
 
 /-- Single-bit wire. -/
-def edge (e : Bool → S) : Obj ℚ S :=
-  (Raw.edge ℚ (e false) (e true) (Fin 2)).obj
+def edge (e : Bool → S) : Obj ℚ S := (Raw.edge ℚ (e false) (e true) (Fin 2)).obj
 
 /-- Full wire stock as TensorPrice object. -/
-def bundle (e : D → Bool → S) (q : D → ℕ) :=
-  ∏ i, edge (e i) ^ q i
+def bundle (e : D → Bool → S) (q : D → ℕ) := ∏ i, edge (e i) ^ q i
 
 lemma edge_pow (e : Bool → S) (n : ℕ) :
     edge e ^ n = (Raw.edge ℚ (e false) (e true) (Bits n)).obj := by
@@ -63,8 +61,7 @@ lemma bundle_ne : bundle e q ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _ _ => pow_ne_zero _ (Raw.edge_ne _ _ _ _)
 
 /-- Price of bundle expressed via wire distance. -/
-def tariff (p : Price ℚ S) (e : D → Bool → S) (q : D → ℕ) :=
-  ∑ i, q i * distOn p (e i)
+def tariff (p : Price ℚ S) (e : D → Bool → S) (q : D → ℕ) := ∑ i, q i * distOn p (e i)
 
 variable (p : Price ℚ S)
 

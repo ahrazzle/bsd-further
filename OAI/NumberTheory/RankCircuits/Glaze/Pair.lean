@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Lantern
 public import OAI.NumberTheory.RankCircuits.Analytic.Hartley
@@ -11,8 +12,12 @@ variable {I : Type*}
 
 /-- False is re+im; true is re−im. -/
 def splitCoeff (s t : Bool) : ℂ →+ ℝ :=
-  if s = t then Complex.reAddGroupHom
-  else if s then -Complex.imAddGroupHom else Complex.imAddGroupHom
+  if s = t then
+    Complex.reAddGroupHom
+  else if s then
+    -Complex.imAddGroupHom
+  else
+    Complex.imAddGroupHom
 
 def splitMat (A : Matrix I I ℂ) : Matrix (I × Bool) (I × Bool) ℝ :=
   Matrix.of fun i j => splitCoeff i.2 j.2 (A i.1 j.1)
@@ -70,9 +75,10 @@ variable {K : Type*} [Field K]
 
 /-- Real actor on embedding axes, in Hartley coordinates. -/
 def render (A : Matrix I I K) : Matrix (I × Arch K) (I × Arch K) ℝ :=
-  open Classical in Matrix.of fun i j =>
-    (if j.2 = i.2 then (i.2 (A i.1 j.1)).re else 0) +
-    (if j.2 = star i.2 then (i.2 (A i.1 j.1)).im else 0)
+  open Classical in
+  Matrix.of fun i j =>
+    (if j.2 = i.2 then (i.2 (A i.1 j.1)).re else 0)
+      + (if j.2 = star i.2 then (i.2 (A i.1 j.1)).im else 0)
 
 lemma render_hart [NumberField K] [Fintype I] (A : Matrix I I K) (x : I → K)
     (i : I) (g : Arch K) :
@@ -106,20 +112,20 @@ lemma star_ne (g : Arch K) : star g ≠ g :=
 def hueChart : InfinitePlace K × (I × Bool) ≃ I × Arch K :=
   Equiv.ofBijective (fun x => (x.2.1, side x.1 x.2.2)) (by
     constructor
-    · rintro ⟨v,i,b⟩ ⟨w,j,c⟩ e
+    · rintro ⟨v, i, b⟩ ⟨w, j, c⟩ e
       dsimp at e
-      obtain ⟨rfl,eq⟩ := Prod.mk.inj e
-      have ev : v = w := by rw [←mk_side v b,eq,mk_side]
+      obtain ⟨rfl, eq⟩ := Prod.mk.inj e
+      have ev : v = w := by rw [← mk_side v b, eq, mk_side]
       subst w
       cases b <;> cases c
       · rfl
       · exact (star_ne _ eq.symm).elim
       · exact (star_ne _ eq).elim
       · rfl
-    · rintro ⟨i,g⟩
-      rcases mk_eq_iff.mp (mk_embedding (InfinitePlace.mk g)) with h|h
-      · exact ⟨(_,i,false),Prod.ext rfl h⟩
-      · exact ⟨(_,i,true),Prod.ext rfl h⟩)
+    · rintro ⟨i, g⟩
+      rcases mk_eq_iff.mp (mk_embedding (InfinitePlace.mk g)) with h | h
+      · exact ⟨(_, i, false), Prod.ext rfl h⟩
+      · exact ⟨(_, i, true), Prod.ext rfl h⟩)
 
 lemma lantern_render [NumberField K] [Finite I] {A : Matrix I I K} {h δ ε : ℝ}
     {P : InfinitePlace K × I → InfinitePlace K × I → Prop}

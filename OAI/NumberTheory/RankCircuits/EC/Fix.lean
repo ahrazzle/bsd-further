@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import OAI.NumberTheory.RankCircuits.EC.Extend
@@ -23,20 +24,20 @@ def fixes (S : Subfield ℂ) : Subgroup G where
 
 variable {S : Subfield ℂ}
 
-def Stable (S : Subfield ℂ) : Prop :=
-  ∀ (g : G) x, x ∈ S → g x ∈ S
+def Stable (S : Subfield ℂ) : Prop := ∀ (g : G) x, x ∈ S → g x ∈ S
 
 namespace Stable
 
 def restrict (h : Stable S) : G →* Gal(S/ℚ) where
   toFun g := {
-    toFun x := ⟨g x,h g x x.property⟩
-    invFun x := ⟨g.symm x,h g.symm x x.property⟩
+    toFun x := ⟨g x, h g x x.property⟩
+    invFun x := ⟨g.symm x, h g.symm x x.property⟩
     left_inv _ := Subtype.ext (g.symm_apply_apply _)
     right_inv _ := Subtype.ext (g.apply_symm_apply _)
     map_mul' _ _ := Subtype.ext (map_mul g _ _)
     map_add' _ _ := Subtype.ext (map_add g _ _)
-    commutes' q := Subtype.ext (map_ratCast g q) }
+    commutes' q := Subtype.ext (map_ratCast g q)
+  }
   map_one' := AlgEquiv.ext fun _ => rfl
   map_mul' _ _ := AlgEquiv.ext fun _ => rfl
 

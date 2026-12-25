@@ -66,8 +66,8 @@ variable (U) (S : ι → Stage ν)
 local notation "B" => bare U (fun i => Stage.toBare (S i))
 
 /-- Templates with eventually bounded height (and tight ultralimit). -/
-def quotes : Quotes B :=
-  fun {A} a c => ∃ x : ∀ i, (S i).X (A i), Lim x a.val ∧ ∀ᶠ i in U, (S i).h (x i) ≤ ↑c
+def quotes : Quotes B := fun {A} a c =>
+  ∃ x : ∀ i, (S i).X (A i), Lim x a.val ∧ ∀ᶠ i in U, (S i).h (x i) ≤ ↑c
 
 lemma quote_testable {A : (B).F} {m : (B).X A} (hm : (B).Testable m) :
     quotes U S m 0 := by
@@ -90,13 +90,12 @@ lemma feasible : Feasible (B).tests (quotes U S) where
 variable [ResetAPI]
 
 /-- Ultralimit stage (tight generic, full locals, reset height). -/
-@[implicit_reducible] def stage : Stage ν :=
-  (feasible U S).reset
+@[implicit_reducible]
+def stage : Stage ν := (feasible U S).reset
 
 lemma robust : Robust (stage U S) := (feasible U S).robust
 
-variable {U S} {A : (stage U S).F} {x : ∀ i, (S i).X (A i)}
-    {a : (stage U S).X A} {c : WithTop ℝ}
+variable {U S} {A : (stage U S).F} {x : ∀ i, (S i).X (A i)} {a : (stage U S).X A} {c : WithTop ℝ}
 
 lemma stage_le (hx : Lim x a.val) (h : ∀ᶠ i in U, (S i).h (x i) ≤ c) :
     (stage U S).h a ≤ c :=

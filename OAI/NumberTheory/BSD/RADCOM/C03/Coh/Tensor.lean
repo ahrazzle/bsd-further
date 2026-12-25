@@ -93,11 +93,6 @@ end Saturated
 
 variable {U' V' : W.C.Cut}
 
-namespace Saturated
-variable {W}
-
-end Saturated
-
 /-! ## Rational cuts -/
 
 variable [W.Strict]

@@ -68,7 +68,6 @@ theorem reTen_reTen (e : J ≃ I) (a : K ≃ J) :
     (route_reTen ..) (by simp)
 
 attribute [local simp] Function.comp_def List.map_flatMap List.flatMap_map List.flatMap_assoc
-
 theorem groupTen_reTen (e : J ≃ I) (a : K × L ≃ J) :
     groupTen (fun j => X (e j)) a ⊚ reTen X e = groupTen X (a.trans e) :=
   ((relabel X e (route_groupTen _ a)).comp (route_reTen X e)).eq_univ

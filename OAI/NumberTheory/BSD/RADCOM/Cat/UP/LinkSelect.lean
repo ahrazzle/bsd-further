@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
 
@@ -23,10 +24,12 @@ variable {a b : D.Arr} {u v : D.Cut}
 
 variable {x : D.Ob} {P : F.UPLink → Prop}
 
-@[no_expose] def pick (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) : F.UPLink := h.choose
+@[no_expose]
+def pick (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) : F.UPLink := h.choose
 
-theorem pick_spec (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) :
-    (pick h).src = X ∧ (pick h).tgt = x ∧ P (pick h) := h.choose_spec
+theorem pick_spec (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l)
+    : (pick h).src = X ∧ (pick h).tgt = x ∧ P (pick h) :=
+  h.choose_spec
 
 /-- Source and target are definitional. -/
 def select (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) : F.UPLink where
@@ -41,8 +44,7 @@ def select (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) : F.UPLink wh
     exact t
   isIso := (pick h).isIso
 
-theorem select_spec (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) :
-    P (select h) := by
+theorem select_spec (h : ∃ l : F.UPLink, l.src = X ∧ l.tgt = x ∧ P l) : P (select h) := by
   have e : pick h = select h := ext (pick_spec h).1 rfl
   rw [← e]
   exact (pick_spec h).2.2

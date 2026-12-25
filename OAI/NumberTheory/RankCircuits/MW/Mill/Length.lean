@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Mill.Run
@@ -6,13 +7,10 @@ public import OAI.NumberTheory.RankCircuits.MW.Mill.Run
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 open Tally Book Book.Label IPred
@@ -110,8 +108,11 @@ theorem pass_full (i) :
     avg (fun α => 1 - B.len (z.pass ⊤ i α)) =ₐ[z.b] 0 := by
   have t := z.delta_lower z.base.top i
   rw [focus_top, pass_avg, leak_inf, Good.len z, top_inf_eq] at t
-  tally_trop only [t, z.Q_top_size, z.len_A i,
-    summed[avg] (fun α => (z.len_bounds (z.pass ⊤ i α)).2)]
+  have upper : avg (fun α => B.len (z.pass ⊤ i α)) ≤ 1 := by
+    focus_sum
+    exact fun α => (z.len_bounds (z.pass ⊤ i α)).2
+  atom_sum
+  trop only [atomized% t, z.Q_top_size, z.len_A i, upper]
 
 
 /-- Payoff to integrate: interaction less energy. -/
@@ -128,7 +129,7 @@ theorem Q_sale {U} (u : z.a.Cheap U) :
     trop only [z.delta_lower u i, z.delta_up ⊤ i, z.Q_top_size, z.len_A i,
       B.leak_sup U (z.refCut i)]
   unfold sale
-  trop +ring only [k, z.Q_energy U, z.Q_top,
+  trop only [k, z.Q_energy U, z.Q_top,
     z.M * ((z.Q U - z.Q ⊤)/z.p - avg (fun i => B.kol U (z.refCut i)) -
       (avg (z.delta B.len (z.focus U)) - avg (z.delta B.len ⊤)))]
 

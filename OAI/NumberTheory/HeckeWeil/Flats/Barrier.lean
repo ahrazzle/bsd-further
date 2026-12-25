@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Obstruction
-public import OAI.NumberTheory.HeckeWeil.Flats.Goal
+public import OAI.NumberTheory.HeckeWeil.Flats.TripSpec
+public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 public import OAI.NumberTheory.HeckeWeil.T.Exact.Exists
 
 /-!
@@ -15,8 +16,6 @@ The obstruction uses only the height inequality over ℚ.
 namespace OAI.NumberTheory.HeckeWeil.Flats.Barrier
 
 open OAI.NumberTheory.Transcendence Arith OAI.NumberTheory.HeckeWeil.T
-open Filter
-open scoped Classical
 
 private lemma save {k n E d m s : ℕ} (h : E ≤ n + d) (pos : 0 < E)
     (l : E * (2 * k * d + 3 * (4 * k + 2)) + (m + k * n) ≤ E * s) :
@@ -37,20 +36,15 @@ private lemma acc {k n E z : ℕ} (pos : 0 < E)
 /-- In a dimension with flatness, no cheap trip (already at each scale). -/
 theorem no_trip (c : Scale) (flat : Euc.Flat c.k) : ¬c.Trip := by
   have : NeZero c.k := ⟨(Nat.zero_lt_of_lt c.k_lower).ne'⟩
-  obtain ⟨H, h⟩ := anchor_exists (E := Point c.k) (K := ℚ) flat
+  obtain ⟨p, hd, hp, h⟩ := anchor_exists (E := Point c.k) (K := ℚ) flat
   have pos : 0 < c.E := by oom
   have ht : 0 < (c.E : ℝ)⁻¹ := by positivity
   rintro ⟨n, le, hE, A, _, hn, f, hnear, hf, ha⟩
-  apply obstruction hn h T.Coeff.completed ht f hnear hf ha
+  apply obstruction hn h ht f hnear hf ha
   · exact inv_le_one_of_one_le₀ (by exact_mod_cast pos)
   · rw [inv_mul_eq_div, div_le_one (by positivity)]
     exact_mod_cast le
   · exact save hE pos (by oom)
   · exact acc pos (by oom)
-
-instance : BarrierAPI where
-  barrier _ _ flat := by
-    iterate 4 refine Eventually.of_forall (fun _ => ?_)
-    exact fun c e _ _ _ _ => no_trip c (e.symm ▸ flat)
 
 end OAI.NumberTheory.HeckeWeil.Flats.Barrier

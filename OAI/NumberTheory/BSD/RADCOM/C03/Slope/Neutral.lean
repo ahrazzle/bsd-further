@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowMap
@@ -32,34 +33,33 @@ instance : W.N.Length := W.νη.pullLength
 
 instance : W.νη.LengthPreserving := W.νη.pullLength_lengthPreserving
 
-@[simp] theorem r_widen (A : W.N.Ob) : W.r A.widen = A.rk :=
-  W.νη.rk_ob (W.νη.dom_all A)
+@[simp]
+theorem r_widen (A : W.N.Ob) : W.r A.widen = A.rk := W.νη.rk_ob (W.νη.dom_all A)
 
 theorem neutral_widen (A : W.N.Ob) : W.Neutral A.widen := A.widen_property
 theorem bundle_widen (A : W.N.Ob) : W.Bundle A.widen := A.widen_property.bundle
 
-instance : W.N.Ranked := Ranked.ofPos fun A h => by
-  rw [← W.r_widen A]
-  exact (W.bundle_widen A).r_pos' fun e => h (Cut.widen_inj.mp e)
+instance : W.N.Ranked :=
+  Ranked.ofPos fun A h => by
+    rw [← W.r_widen A]
+    exact (W.bundle_widen A).r_pos' fun e => h (Cut.widen_inj.mp e)
 
 instance : W.νη.Reflects := W.νη.reflects_of_length
 
-theorem saturated_widen {A : W.N.Ob} {U} (hu : U ≤ A.full) :
-    W.Saturated A.widen U.widen :=
+theorem saturated_widen {A : W.N.Ob} {U} (hu : U ≤ A.full) : W.Saturated A.widen U.widen :=
   ⟨hu, W.bundle_widen (A.quot U)⟩
 
-theorem sat_νη {A : W.N.Ob} {U} (hu : U ≤ A.full) :
-    W.sat A.widen (W.νη.cut U) = U.widen :=
+theorem sat_νη {A : W.N.Ob} {U} (hu : U ≤ A.full) : W.sat A.widen (W.νη.cut U) = U.widen :=
   (W.saturated_widen hu).sat_eq rfl
 
-theorem charge_widen {A : W.N.Ob} {U} (hu : U ≤ A.full) :
-    W.charge U.widen = 0 :=
+theorem charge_widen {A : W.N.Ob} {U} (hu : U ≤ A.full) : W.charge U.widen = 0 :=
   ((W.neutral_widen A).sub_iff hu).mp (W.neutral_widen (A.sub U))
 
-theorem clear_νη {A : W.N.Ob} {U} (hu : U ≤ A.full) :
-    W.Clear A.widen (W.νη.cut U) :=
-  ⟨⟨⟨W.bundle_widen A, W.νη.cut_le_fullT hu⟩, U.widen, hu, rfl⟩, W.neutral_widen A,
-    ((W.saturated_widen hu).deg_eq rfl).trans (W.charge_widen hu)⟩
+theorem clear_νη {A : W.N.Ob} {U} (hu : U ≤ A.full) : W.Clear A.widen (W.νη.cut U) := ⟨
+  ⟨⟨W.bundle_widen A, W.νη.cut_le_fullT hu⟩, U.widen, hu, rfl⟩,
+  W.neutral_widen A,
+  ((W.saturated_widen hu).deg_eq rfl).trans (W.charge_widen hu)
+⟩
 
 variable {W} {A : W.C.Ob} {X : W.G.Cut}
 
@@ -77,30 +77,27 @@ theorem Clear.widen_nCut (h : W.Clear A X) : (W.nCut A X).widen = W.sat A X := b
 theorem Clear.νη_nCut (h : W.Clear A X) : W.νη.cut (W.nCut A X) = X := by
   rw [νη_cut, h.widen_nCut, h.reg.eta_sat]
 
-theorem Clear.nCut_le (h : W.Clear A X) :
-    W.nCut A X ≤ (A.narrow h.neutral).full := by
+theorem Clear.nCut_le (h : W.Clear A X) : W.nCut A X ≤ (A.narrow h.neutral).full := by
   rw [← Cut.widen_le_widen, h.widen_nCut]
   exact h.reg.sat_le
 
 variable (W)
 
-theorem nCut_νη {A : W.N.Ob} {U} (hu : U ≤ A.full) :
-    W.nCut A.widen (W.νη.cut U) = U := by
+theorem nCut_νη {A : W.N.Ob} {U} (hu : U ≤ A.full) : W.nCut A.widen (W.νη.cut U) = U := by
   rw [← Cut.widen_inj, (W.clear_νη hu).widen_nCut, W.sat_νη hu]
 
-theorem clear_iff_νη (A : W.N.Ob) (X) :
-    W.Clear A.widen X ↔ ∃ U ≤ A.full, W.νη.cut U = X :=
-  ⟨fun h => ⟨_, h.nCut_le, h.νη_nCut⟩, by rintro ⟨U,hu,rfl⟩; exact W.clear_νη hu⟩
+theorem clear_iff_νη (A : W.N.Ob) (X) : W.Clear A.widen X ↔ ∃ U ≤ A.full, W.νη.cut U = X :=
+  ⟨fun h => ⟨_, h.nCut_le, h.νη_nCut⟩, by rintro ⟨U, hu, rfl⟩; exact W.clear_νη hu⟩
 
 instance [W.Metric] : W.N.Complete := by
   refine Complete.ofFiber fun A => ?_
   let f : Set.Iic A.full → W.G.Cut := fun U => W.νη.cut U
-  have hf : Isometry f := Isometry.of_dist_eq fun U V =>
-    W.νη.dist_cut (W.νη.dom_all A) U.property V.property
+  have hf : Isometry f :=
+    Isometry.of_dist_eq fun U V => W.νη.dist_cut (W.νη.dom_all A) U.property V.property
   have ran : Set.range f = {X | W.Clear A.widen X} := by
     ext X
-    simp only [Set.mem_range, Set.mem_ofPred_eq, clear_iff_νη, f,
-      Subtype.exists, Set.mem_Iic, exists_prop]
+    simp only [Set.mem_range, Set.mem_ofPred_eq, clear_iff_νη, f, Subtype.exists, Set.mem_Iic,
+      exists_prop]
   rw [← completeSpace_coe_iff_isComplete, completeSpace_iff_isComplete_range hf.isUniformInducing,
     ran]
   exact Cut.isComplete ⟨_, fun _ h => h.le⟩ (W.isClosed_clear A.widen)

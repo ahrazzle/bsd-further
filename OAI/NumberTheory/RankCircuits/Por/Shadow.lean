@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Por.Car
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Por
 
 open Growth NSA St MeasureTheory Velo
-
 
 variable {P : Type*} [Lattice P] [Zero P] [Kit P]
 variable {Q : Type*} [Lattice Q] [Zero Q] [Kit Q]
@@ -53,7 +53,6 @@ lemma half_contraction (z x y : P) :
   have b := cat z y x half
   rw [D_sym y x] at b
   linarith
-
 
 lemma flat_of_segment {V : Type} [AddCommGroup V] [Module ℝ V] {F : V → P}
     (z : F 0 = 0)

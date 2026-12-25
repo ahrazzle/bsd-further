@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Pins
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Slim
@@ -9,10 +10,10 @@ open North Gal Function
 
 variable {p : Nat.Primes}
 
-open Module
-
-/-- A tame module, presented with a tame level through which inertia acts.
-Continuity on the rest not needed here. -/
+/--
+A tame module, presented with a tame level through which inertia acts.
+Continuity on the rest not needed here.
+-/
 structure Dust (p : Nat.Primes) (M : Type) [AddCommGroup M] [Module (F p) M] where
   act : G p →* Module.End (F p) M
   L : Loop p
@@ -24,7 +25,7 @@ variable (D : Dust p M)
 
 structure Fleck (x : G p → M) : Prop where
   locally : IsLocallyConstant x
-  law (g h) : x (g*h) = x g + D.act g (x h)
+  law (g h) : x (g * h) = x g + D.act g (x h)
 
 def Top (v : M) : Prop := ∀ g, D.act g v = ω p g • v
 
@@ -74,8 +75,7 @@ lemma carried (hx : D.Fleck x) (g b) :
   rw [ray,wind_val,e, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,map_one]
   rfl
 
-def Layer (P : (D.L.H → F p) → Prop) (x : G p → M) : Prop :=
-  D.Fleck x ∧ ∀ b, P (D.ray x b)
+def Layer (P : (D.L.H → F p) → Prop) (x : G p → M) : Prop := D.Fleck x ∧ ∀ b, P (D.ray x b)
 
 lemma layer_start (hx : D.Fleck x) : D.Layer D.L.Start x := by
   refine ⟨hx, fun b => finds_glow

@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth Square
 
-set_option synthInstance.maxSize 4096
-
 
 theorem Strip.sector_I (q : Strip) (D : Dial) (ε : ℝˢ) (a : D.Arc) :
     ((q.slot ε).sector a).I = q.arc D a := by
@@ -21,4 +19,3 @@ theorem Strip.sector_I (q : Strip) (D : Dial) (ε : ℝˢ) (a : D.Arc) :
     show hlog (std q.s) = std q.x by standardize; exact Real.log_exp _,
     add_comm]
   rfl
-

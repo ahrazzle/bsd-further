@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackFlag
@@ -16,14 +17,12 @@ open scoped Classical
 variable {C : Sheet} {ι : Type*} [Finite ι] (s : C.Stack ι)
 
 /-- Direct sum over a subset. -/
-def mask (A : Set ι) : C.Cut :=
-  s.box fun i => if i ∈ A then (s.part i).full else ⊥
+def mask (A : Set ι) : C.Cut := s.box fun i => if i ∈ A then (s.part i).full else ⊥
 
 variable [LinearOrder ι]
 
 /-- Graded pieces on summands. -/
-def gradeCut (U : C.Cut) (i : ι) : C.Cut :=
-  (s.pr i).map (U ⊓ s.mask (Set.Iic i))
+def gradeCut (U : C.Cut) (i : ι) : C.Cut := (s.pr i).map (U ⊓ s.mask (Set.Iic i))
 
 def gradedCut (U : C.Cut) : C.Cut := s.box (s.gradeCut U)
 

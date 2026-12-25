@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.SpectralSplit.Growth
 public import OAI.NumberTheory.BSD.RADCOM.C11.SpectralSplit.Support
@@ -108,8 +109,7 @@ private lemma winner_prod_charge {K z : M} {c : ℝ}
   rw [score_prod, score_prod]
   exact Finset.sum_le_sum fun i _ => (hw i).2 _ (hy i)
 
-private def single (i : Index) (x : L) : M :=
-  WProd.mk fun j => if j = i then x else ⊥
+private def single (i : Index) (x : L) : M := WProd.mk fun j => if j = i then x else ⊥
 
 private lemma single_len (i : Index) (x : L) : len (single i x) = len x := by
   rw [len_prod, Fintype.sum_eq_single i]
@@ -124,8 +124,7 @@ private lemma single_meet (i : Index) (x : L) (z : M) :
   · subst j; simp [single]
   · simp [single, h]
 
-private def row (b : Deg L ℝ) (t : ℝ) : M :=
-  WProd.mk fun i => (twist b i.1).hi t
+private def row (b : Deg L ℝ) (t : ℝ) : M := WProd.mk fun i => (twist b i.1).hi t
 
 variable (q : Quartet b D X Y) (h : Regular b)
 include q

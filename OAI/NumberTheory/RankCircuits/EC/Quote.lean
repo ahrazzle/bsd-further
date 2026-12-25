@@ -31,8 +31,8 @@ variable {J : Job E} {n m : ℕ} {s t : ℝ} {x y : ℂ}
 lemma Quote.mono (h : J.Quote n s x) (a : n ≤ m) (b : s ≤ t) :
     J.Quote m t x := by
   refine { h with bound := fun w ↦ (h.bound w).trans ?_ }
-  exact mul_le_mul (by mist only [b]) (pow_le_pow_right₀ (J.one_le_coin w) a)
-    (pow_nonneg ((J.one_le_coin w).trans' zero_le_one) _) (by mist only)
+  exact mul_le_mul (w.loss_mono (Real.exp_le_exp.mpr b)) (pow_le_pow_right₀ (J.one_le_coin w) a)
+    (pow_nonneg ((J.one_le_coin w).trans' zero_le_one) _) (by lcash only)
 
 lemma Quote.mul (h : J.Quote n s x) (g : J.Quote m t y) :
     J.Quote (n+m) (s+t) (x*y) where
@@ -40,8 +40,8 @@ lemma Quote.mul (h : J.Quote n s x) (g : J.Quote m t y) :
   ne := mul_ne_zero h.ne g.ne
   unit hp e := by rw [map_mul,h.unit hp,g.unit hp,one_mul]
   bound w := by
-    rw [pow_add]
-    mist only [h.bound w,g.bound w]
+    rw [pow_add,Real.exp_add,World.loss_mul,map_mul,mul_mul_mul_comm]
+    exact mul_le_mul (h.bound w) (g.bound w) (w.v.nonneg _) ((w.v.nonneg _).trans (h.bound w))
 
 lemma Quote.div (h : J.Quote n s x) (g : J.Quote m 0 y⁻¹) :
     J.Quote (n+m) s (x/y) := by simpa [div_eq_mul_inv] using h.mul g
@@ -55,10 +55,13 @@ lemma Quote.mul_right (h : J.Quote n s x) (g : J.Quote 0 0 y) :
 lemma Quote.stamp {x : J.K} (h : J.Quote n s (J.incl x)) (a : n ≤ 100 := by decide) :
     J.Stamp s x := J.stamp h.ne (h.mono a le_rfl).bound h.unit
 
+lemma Quote.read (h : J.Quote n s x) (a : n ≤ 100 := by decide) :
+    J.Stamp s (J.read x) := Quote.stamp (by rwa [J.incl_read h.mem]) a
+
 lemma quote_unit (J : Job E) (m : x ∈ J.S) (u : ∀ w : World, w.v x = 1) :
     J.Quote 0 0 x :=
   ⟨m,by intro e; simpa [e] using u (.inf 1),
-   fun _ _ ↦ u _,fun w ↦ by rw [u]; mist only⟩
+   fun _ _ ↦ u _,fun w ↦ by rw [u]; lcash only⟩
 
 variable {z u : Z}
 
@@ -70,7 +73,7 @@ lemma Buoy.quote_sigma (h : J.Buoy (pr z)) :
   mem := J.sigma_mem h.full
   ne := (E.T.sigma_eq_zero _).not.mpr h.ne
   unit hp e := by rw [E.metric,h.delta hp,E.logN_fin e h.full,exp_zero,mul_one]
-  bound w := by rw [E.metric,E.logN_level w h.full]; mist only
+  bound w := by rw [E.metric,E.logN_level w h.full]; lcash only
 
 lemma Buoy.quote_psi (h : J.Buoy (pr u + pr z)) (hu : pr u ∈ J.full) :
     J.Quote 1 (E.height (pr u + pr z)) (E.T.psi z u) := by
@@ -84,8 +87,8 @@ lemma Buoy.quote_inv (h : J.Buoy (pr z)) (t : IsOfFinAddOrder (pr z)) :
   ne := inv_ne_zero h.quote_sigma.ne
   unit hp e := by rw [map_inv₀,h.quote_sigma.unit hp,inv_one]
   bound w := by
-    rw [map_inv₀,E.metric,E.logN_tors w t]
-    mist only [J.delta_grid w (E.grid_of_level h.full t) h.ne]
+    rw [map_inv₀,E.metric,E.logN_tors w t,Real.exp_zero,World.loss_one]
+    cash only [J.delta_grid w (E.grid_of_level h.full t) h.ne]
 
 lemma Buoy.quote_psi_inv (h : J.Buoy (pr u + pr z)) (hu : pr u ∈ J.full)
     (t : IsOfFinAddOrder (pr u + pr z)) :

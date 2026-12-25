@@ -9,13 +9,10 @@ public import OAI.NumberTheory.RankCircuits.HX.Join
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj
-
-set_option synthInstance.maxSize 4096
 
 namespace Curve
 
@@ -80,11 +77,6 @@ def copow (a : W.Bundle X X') :
     W.Bundle (Πₕ _ : I, X) (fun p => Πₕ _ : I, X' p) := by
   have : Legal X' := a.legal_hot
   exact pi (fun _ => a)
-
-omit [W.Sound] in
-@[legal] theorem legal_copow :
-    Legal (fun I [G.Small I] [t.r.Small I] X X' (a : W.Bundle X X') => a.copow I) := by
-  unfold copow; legal
 
 variable {I}
 

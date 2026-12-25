@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 open Square.Curve Bundle
 open scoped Square.CastFees
@@ -37,7 +37,6 @@ end SQ.Fixture.Voucher
 
 namespace Ink
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot}
 
 lemma height_send (r : s.Good z.main.u) (l : z.main.Live s) (p : Bit z.Spect)
@@ -69,8 +68,6 @@ lemma toll : Toll z s (f.packet T) := by
   unfold packet
   xrtrop only [f.ready,(voucher_paid v f.ready f.light).cheap.low,
     f.wire.dg_send D.plug (raw_leg D.plug f.ready.mod) v.box]
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 lemma duty_free (l : s.self ≺ s.mu) (c : D.bill ≺ s.a) :
     (z.torque.body s 0 ×ᵥ z.torque.body s 0).height (f.packet T) ≺ 1 := by

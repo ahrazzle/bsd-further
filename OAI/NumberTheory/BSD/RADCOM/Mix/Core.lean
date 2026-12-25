@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Action
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Marker
@@ -20,14 +21,12 @@ variable [T.CoreBridge] [W.Coords]
 
 /-- Core laws for mixed systems (before Energy and Transfer). -/
 class Core : Prop extends M.Laws, M.Linear, M.Action where
-  pen_marker {b} :
-    Frame.Valid b → b.slots = ∅ → M.pen b = W.marker T b.mark
-  mult_marker {b Q d m} :
-    Frame.Fits b Q d → b.slots = ∅ → Adm d m →
-    M.mult b Q d m = W.act T.E (Q-d) Q m
-  mult_baseMult {b Q d x} :
-    Frame.Fits b Q d → x ∈ T.H d →
-    M.mult b Q d (T.baseMult d x) = W.η.arr ((M.pen b).map (Q-d) Q x)
+  pen_marker {b} : Frame.Valid b → b.slots = ∅ → M.pen b = W.marker T b.mark
+  mult_marker {b Q d m}
+    : Frame.Fits b Q d → b.slots = ∅ → Adm d m → M.mult b Q d m = W.act T.E (Q - d) Q m
+  mult_baseMult {b Q d x}
+    : Frame.Fits b Q d → x ∈ T.H d
+      → M.mult b Q d (T.baseMult d x) = W.η.arr ((M.pen b).map (Q - d) Q x)
 
 variable [M.Core]
 
@@ -49,12 +48,13 @@ lemma mult_marker {b Q d m} :
     M.mult b Q d m = W.act T.E (Q-d) Q m :=
   Core.mult_marker (M := M)
 
-
-/-- Construction service: extend a seed to a core mixed system,
-unchanged on auxiliary singletons. -/
+/--
+Construction service: extend a seed to a core mixed system,
+unchanged on auxiliary singletons.
+-/
 class Construction : Prop where
-  extend {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-      {W : Coh} [W.Coords] {a : ℕ} (A : Lane a → Pen T W.C) :
-    Seed A → ∃ M : Mix T W a, M.Core ∧ ∀ l, M.pen ⟨∅,{l}⟩ = A l
+  extend
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge] {W : Coh} [W.Coords] {a : ℕ} (A : Lane a → Pen T W.C)
+    : Seed A → ∃ M : Mix T W a, M.Core ∧ ∀ l, M.pen ⟨∅, {l}⟩ = A l
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

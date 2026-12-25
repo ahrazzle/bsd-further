@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Rent
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Payoff
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Decode
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Fixed-stage parameters for the search. -/
 
@@ -79,8 +79,6 @@ lemma pays : Rent S.rent (S.b - S.a) :=
 lemma width : S.b - S.a ≤ 2 * log k := by
   linarith only [S.hi, S.lo]
 
-lemma root_nonneg : 0 ≤ S.root := S.pays.diff_nonneg Step.full_valid
-
 lemma root_le : S.root ≤ S.b - S.a := by
   apply (S.pays.cap Step.full_valid).trans
   rw [Step.full_rank, S.one, mul_one]
@@ -94,7 +92,7 @@ lemma price_le : S.price ≤ S.W := by
   unfold W weight
   apply le_trans (le_mul_of_one_le_left S.price_nonneg (show 1 ≤ (n : ℝ) by exact_mod_cast (S.pos : 1 ≤ n)))
   apply le_mul_of_one_le_right (mul_nonneg (by positivity) S.price_nonneg)
-  exact Finset.one_le_prod₀ (fun i _ => by money only [S.env.K_lo i, S.env.T_huge])
+  exact Finset.one_le_prod₀ (fun i _ => by lcash only [S.env.K_lo i, S.env.T_huge] unfold [η, δ])
 
 lemma W_nonneg : 0 ≤ S.W := S.price_nonneg.trans S.price_le
 
@@ -129,7 +127,26 @@ lemma all_bound :
         (fun i (_ : i ∈ Finset.univ) => S.env.cnt_hi i))
   unfold All
   rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
-  money only [count, S.env.bank, S.env.grids_hi]
+  have h := S.env
+  have a : (n:ℝ)^10000 ≤ T g n := power h.huge h.bank.2.2.1
+  have b : (g:ℝ)+1 ≤ n := by
+    apply le_trans (h.log_succ h.g_le)
+    lcash only [(growth h.huge).1]
+  have c : (T g n ^ 3) ^ (g+1) ≤ exp (T g n ^ (0.2:ℝ) / 2) := by
+    have p := T_pos g n
+    rw [← log_le_log_iff (by positivity) (exp_pos _),log_exp,log_pow,log_pow]
+    push_cast
+    lcash only [a, b, (growth h.T_huge).2, h.T_huge]
+  push_cast
+  have d : (n:ℝ)*grids g n ≤ exp (T g n ^ (0.2:ℝ) / 2) := by
+    apply le_trans (b := T g n ^ 4)
+    · lcash only [a, h.grids_hi, h.T_huge]
+    have p := T_pos g n
+    rw [← log_le_log_iff (by positivity) (exp_pos _),log_exp,log_pow]
+    push_cast
+    lcash only [h.T_huge, (growth h.T_huge).2]
+  exact (mul_le_mul (count.trans c) d (by positivity) (exp_pos _).le).trans_eq
+    (by rw [← exp_add,add_halves])
 
 lemma exception_cost :
     (S.b - S.a) *
@@ -147,11 +164,23 @@ lemma exception_cost :
   rw [err, expid, exp_add]
   have saving : exp (log k ^ 2 / 2 - S.z - lam n j * η k) * Fintype.card (All g n) ≤
       T g n ^ (-4 : ℝ) := by
-    money only [S.z_le, S.env.lam_lo, S.env.rich, S.all_bound]
+    apply le_trans (mul_le_mul_of_nonneg_left S.all_bound (exp_pos _).le)
+    rw [← exp_add]
+    have h := S.env
+    have a : 10 * T g n ^ (0.2:ℝ) ≤ lam n j * η k := by
+      lcash only [h.big, h.reserve, h.lam_lo] unfold [η]
+    have b : log k ^ 2 ≤ T g n ^ (0.2:ℝ) := by
+      lcash only [h.big, h.reserve, (growth h.big).2]
+    have c : 1 ≤ log k := by lcash only [h.big]
+    have d : T g n ^ (0.01:ℝ) ≤ T g n ^ (0.2:ℝ) := by lcash only [h.T_huge]
+    apply le_trans _ (show T g n ^ (-100:ℝ) ≤ T g n ^ (-4:ℝ) by lcash only [h.T_huge])
+    rw [← neg_neg (log k ^ 2 / 2 - S.z - lam n j * η k + _)]
+    apply exp_decay h.T_huge
+    nlinarith only [a,b,c,d,(abs_le.mp S.z_le).1]
   rw [mul_assoc (exp _) (exp _)]
   refine (mul_le_mul S.width (mul_le_mul_of_nonneg_left saving (exp_pos _).le)
-    (by positivity) (by money only [S.env.big])).trans ?_
-  money only [S.env.rich, S.input.lower.trans S.price_le]
+    (by positivity) (by lcash only [S.env.big] unfold [η, δ])).trans ?_
+  lcash only [S.env.rich, S.input.lower.trans S.price_le] unfold [η, δ]
 
 end Stage
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

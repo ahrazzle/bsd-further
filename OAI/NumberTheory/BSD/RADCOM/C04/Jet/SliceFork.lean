@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rig
-import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Bounds
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Blade
+import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.First.RadBasic
+import OAI.NumberTheory.BSD.RADCOM.EC.Coord.SplitProof
 
 /-!
 # Integral slicer uniform in pages
@@ -22,8 +24,8 @@ variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 open OAI.NumberTheory.RankCircuits
 open scoped Matrix
 
-private def tuft {ι : Type} [Fintype ι] (s : Slot ι) (i : ι) (M : Motif E k) (u : ℝ) :
-    Submodule KB (s.idx → KB) :=
+private def tuft {ι : Type} [Fintype ι] (s : Slot ι) (i : ι) (M : Motif E k) (u : ℝ)
+    : Submodule KB (s.idx → KB) :=
   s.row (fun _ => E.adapt _ M.P) {y | M.test u (y i)}
 
 private lemma slicer {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -82,20 +84,18 @@ private lemma slicer {ι : Type} [Fintype ι] [DecidableEq ι]
     rw [he x hx, sub_self]
     exact zero_mem _
 
-
 private def Ready (P : Label E k) (t u : ℝ) : Prop :=
-  ∀ {n b : ℕ}, b ≤ t * (n : ℝ) → ∀ z : ℕ,
-    ∃ L : Matrix (Fin n) (Fin n) KB,
-      PrefixSplit (E.adapt _ P) b z L ∧
-      (∀ x y, L x y ∈ E.packetField k) ∧
-      (∀ x y, IsIntegral ℤ (L x y)) ∧
-      ∀ (σ : Arch KB) x y, ‖σ (L x y)‖ ≤ z + Real.exp (u*n)
+  ∀ {n b : ℕ},
+    b ≤ t * (n : ℝ)
+      → ∀ z : ℕ, ∃ L : Matrix (Fin n) (Fin n) KB,
+        PrefixSplit (E.adapt _ P) b z L ∧ (∀ x y, L x y ∈ E.packetField k)
+          ∧ (∀ x y, IsIntegral ℤ (L x y)) ∧ ∀ (σ : Arch KB) x y, ‖σ (L x y)‖ ≤ z + Real.exp (u * n)
 
-private lemma ready_exists [RowSplitThm] (R : Rig a) (P : Label E k) :
+private lemma ready_exists (R : Rig a) (P : Label E k) :
     ∃ t u, R.d < t*a ∧ 0 ≤ u ∧ Ready P t u := by
   have ha := R.pos.trans R.lt
   obtain ⟨t,hlo,hhi⟩ := exists_between ((div_lt_one ha).mpr R.lt)
-  obtain ⟨u,hu,h⟩ := RowSplitThm.splits E P.2 hhi
+  obtain ⟨u,hu,h⟩ := Curve.RowAux.exists_prefixSplit E P.2 hhi
   refine ⟨t,u,(div_lt_iff₀ ha).mp hlo,hu,?_⟩
   intro n b hb z
   obtain ⟨L,hs,hf,hi,hv⟩ := h hb (z := (z : KB)) (natCast_mem ..) (isIntegral_natCast _)
@@ -103,7 +103,6 @@ private lemma ready_exists [RowSplitThm] (R : Rig a) (P : Label E k) :
   have hr := hv (Emb.av (r := none) σ) x y
   change ‖σ (L x y)‖ ≤ ‖σ z‖ + _ at hr
   rwa [map_natCast, Complex.norm_natCast] at hr
-
 
 variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} {i : ι}
 
@@ -151,8 +150,6 @@ private lemma blade_sequence (R : Rig a) (P : Label E k)
     · exact ((hL m hm).2.2.2 _ _ _).trans hx'
     · simp [Real.exp_nonneg]
 
-variable [JetRowThm]
-
 private lemma map_motif [T.Valid] (hp : p.Valid)
     (sub : E.packetField k ≤ T.K)
     (M N : Motif E k) (hb : N.B = M.B)
@@ -169,12 +166,11 @@ private lemma map_motif [T.Valid] (hp : p.Valid)
     (hp.portrait (fun _ => rational sub N.P) (N.desc i) _)
     fun v _ => h.mono fun _ hm => hm v
 
-omit [JetRowThm] in
 private lemma unify {M : WeightPlan} (d : Dim M) (m) [DecidableEq (d.idx m)] :
     IMat.one d m = 1 := by
   unfold IMat.one; congr!
 
-lemma fork [GeometryAPI] [RowSplitThm] (R : Rig a) (P : Label E k) :
+lemma fork [GeometryAPI] (R : Rig a) (P : Label E k) :
     ∃ s ≥ 0, ∀ {w : ℝ} (G : Stage C D a c w) (_ : R.outer.mass ≤ w) (q),
       ∀ᶠ n in G.U, (G.T n).Fork q s
         (G.cut w (R.sail P) n) (G.cut w (bare R.B) n) (G.cut (w+s) (R.joint P) n) := by

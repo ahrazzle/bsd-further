@@ -9,12 +9,12 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits DeskTheory Proof.Fieldwork
 
 open NumberField Spectrum Real Filter
-open scoped Topology
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
   {S : Scene} {α I J : Type} [Fintype I] [Fintype J]
-  {P : Setup K S}
-  {e : I → Entry K} (d : Pitch)
+  {P : Setup K S} {e : I → Entry K}
+  (d : Pitch)
   [PrismAPI] [WAPI] [Laws P]
 
 /-- Strict room. Use a collecting rate tuned to the self-band
@@ -49,19 +49,17 @@ lemma low_strict_sep {x : Desk P α} {f : J → α → 𝓞 K}
   change _ ≤ _ * (100 * exp (-w)) + exp (-t) * x.ht
   linarith only [z, mul_le_mul_of_nonneg_left pay (exp_pos (-t)).le]
 
-theorem low_strict {x : Desk P α} {f : α → J → 𝓞 K}
-    (pnt : PNT.Basic) (sep : Separate e)
-    (vine : Vineyard e x (Function.swap f))
+theorem low_strict
+    {x : Desk P α} {f : α → J → 𝓞 K}
+    (pnt : PNT.Basic) (sep : Separate e) (vine : Vineyard e x (Function.swap f))
     {B : ℝ} (hB : 0 ≤ B) (width : ∀ j, Width (fun a => f a j) B)
     (be : breadth e * d.η ≤ 1) (ee : ell e * d.η ≤ 1)
-    {w} (hw : 1 ≤ w) (room : B + 7 + w ≤ ell e) :
-    d.η^2 / (1+d.η^2) * wt K * x.H f ≤
-      Fintype.card J * (100 * exp (-w)) := by
-  obtain ⟨y,im⟩ := Grading.image x f
+    {w} (hw : 1 ≤ w) (room : B + 7 + w ≤ ell e)
+    : d.η ^ 2 / (1 + d.η ^ 2) * wt K * x.H f ≤ Fintype.card J * (100 * exp (-w)) := by
+  obtain ⟨y, im⟩ := Grading.image x f
   rw [← im.e]
-  refine low_strict_sep d pnt sep (image_vine vine im)
-    Subtype.val_injective hB ?_ be ee hw room
-  rintro j σ ⟨_,a,rfl⟩
+  refine low_strict_sep d pnt sep (image_vine vine im) Subtype.val_injective hB ?_ be ee hw room
+  rintro j σ ⟨_, a, rfl⟩
   exact width j σ a
 
 end OAI.NumberTheory.EllipticRank.Casting

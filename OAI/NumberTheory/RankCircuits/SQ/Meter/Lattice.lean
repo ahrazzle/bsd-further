@@ -3,7 +3,10 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Flags.Mesh
-public import OAI.NumberTheory.RankCircuits.Tally.X
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.L.NSA
+public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section
@@ -11,9 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Meter
 
 open Growth NSA Tally HX HX.Obj
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 

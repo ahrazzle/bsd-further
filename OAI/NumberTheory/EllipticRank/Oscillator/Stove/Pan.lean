@@ -8,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 namespace Stove
 open Arena.Pt
@@ -82,4 +79,3 @@ theorem warp_le : warp a b c d ≤ 4*dip a b c d := by
   linarith only [x,y,z]
 
 theorem dip_nonneg : 0 ≤ dip a b c d := by cash [warp_le a b c d,warp_nonneg a b c d]
-

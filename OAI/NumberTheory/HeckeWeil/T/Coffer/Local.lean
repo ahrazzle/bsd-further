@@ -28,9 +28,6 @@ lemma of_int (h : IsIntegral ℤ x) : Small t 0 x := by
   rw [Small, Real.rpow_zero]
   exact t.val.abv_le_one ⟨x, h⟩
 
-lemma neg (hx : Small t a x) : Small t a (-x) := by
-  simpa [Small] using hx
-
 lemma mul (hx : Small t a x) (hy : Small t b y) : Small t (a + b) (x * y) := by
   rw [Small, map_mul, two_add]
   exact mul_le_mul hx hy (t.val.abv.nonneg _) (by positivity)
@@ -59,12 +56,12 @@ def Fits (t : Till K) (v : X → K) (a : ℝ) : Prop :=
 
 namespace Fits
 
-variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v w : X → K}
+variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v : X → K}
 
-theorem neg (h : Fits t v a) : Fits t (-v) a := by
+theorem zero : Fits t (0 : X → K) a := by
   cases t with
-  | inl => exact fun x => (h x).neg
-  | inr => simpa [Fits] using h
+  | inl => exact fun x => Small.zero
+  | inr => simp [Fits, sq_nonneg]
 
 theorem mono (h : Fits t v a) (e : a ≤ b) : Fits t v b := by
   cases t with
@@ -80,15 +77,15 @@ theorem comap (h : Fits t v a) (e : Y ≃ X) : Fits t (v ∘ e) a := by
     simp only [Fits, Function.comp_apply] at h ⊢
     simpa only [← e.sum_comp] using h
 
-theorem entry (h : Fits (.inr σ) v a) (x) :
-    ‖σ.embedding (v x)‖ ≤ (2 : ℝ) ^ a :=
-  le_of_sq_le_sq ((Finset.single_le_sum
-    (f := fun y => ‖σ.embedding (v y)‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ x)).trans
-      (show (∑ y, ‖σ.embedding (v y)‖ ^ 2) ≤ ((2 : ℝ) ^ a) ^ 2 from h))
+theorem entry (h : Fits (.inr σ) v a) (x) : ‖σ.embedding (v x)‖ ≤ (2 : ℝ) ^ a :=
+  le_of_sq_le_sq
+    ((Finset.single_le_sum
+      (f := fun y => ‖σ.embedding (v y)‖ ^ 2)
+      (fun _ _ => sq_nonneg _)
+      (Finset.mem_univ x)).trans (show (∑ y, ‖σ.embedding (v y)‖ ^ 2) ≤ ((2 : ℝ) ^ a) ^ 2 from h))
     (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) _)
 
-theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) :
-    Fits t (tmul v u) (a + b) := by
+theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) : Fits t (tmul v u) (a + b) := by
   cases t with
   | inl => exact fun _ => (h _).mul (k _)
   | inr =>
@@ -98,23 +95,9 @@ theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) :
     rw [two_add, mul_pow]
     exact mul_le_mul h k (Finset.sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _)
 
-theorem add (h : Fits t v a) (k : Fits t w a) :
-    Fits t (v + w) (a + 1) := by
-  cases t with
-  | inl => exact fun x => ((h x).add (k x)).mono (by linarith)
-  | inr σ =>
-    simp only [Fits, Pi.add_apply, map_add] at h k ⊢
-    have p (z u : ℂ) : ‖z + u‖ ^ 2 ≤ 2 * (‖z‖ ^ 2 + ‖u‖ ^ 2) :=
-      (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le ..) _).trans
-        (by nlinarith only [sq_nonneg (‖z‖ - ‖u‖)])
-    refine (Finset.sum_le_sum fun _ _ => p ..).trans ?_
-    rw [← Finset.mul_sum, Finset.sum_add_distrib, two_add, Real.rpow_one]
-    linarith only [h, k]
-
 end Fits
 
-theorem solid_fits {v : X → K} (h : IntegralEntries v) :
-    ∃ a : ℝ, ∀ t, Fits t v a := by
+theorem solid_fits {v : X → K} (h : IntegralEntries v) : ∃ a : ℝ, ∀ t, Fits t v a := by
   obtain ⟨c, hc⟩ :=
     (Set.finite_range (fun σ : NumberField.InfinitePlace K =>
       ∑ x, ‖σ.embedding (v x)‖ ^ 2)).bddAbove
@@ -132,9 +115,8 @@ theorem Fits.unit [Unique X] (t : Till K) : Fits t (fun _ : X => 1) 0 := by
   | inl => exact fun _ => Small.of_int isIntegral_one
   | inr => simp [Fits]
 
-theorem Fits.pow {t : Till K} {v : X → K} {a}
-    (h : Fits t v a) (n : ℕ) :
-    Fits t (tpow v n) (n * a) := by
+theorem Fits.pow {t : Till K} {v : X → K} {a} (h : Fits t v a) (n : ℕ)
+    : Fits t (tpow v n) (n * a) := by
   induction n with
   | zero =>
     rw [show tpow v 0 = (fun _ => 1) by funext; simp, Nat.cast_zero, zero_mul]

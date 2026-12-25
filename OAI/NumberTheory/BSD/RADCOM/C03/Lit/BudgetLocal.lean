@@ -120,21 +120,6 @@ lemma Pays.zero_of_neg (h : Pays a s) (neg : a.deg < 0) :
   rw [Bill.deg_smul, Bill.deg_add, mul_nonneg_iff_of_pos_left hd] at q
   linarith only [q,p,le]
 
-lemma Pays.sc_inv {x : ℕ → KB} (h : Pays a (scalar x)) (deg : a.deg ≤ 0) :
-    Pays (-a) (scalar x⁻¹) := by
-  apply pays_iff_raw.mpr
-  intro ε he
-  filter_upwards [pays_iff_raw.mp h ε he] with D h
-  obtain ⟨e,he0,p,k⟩ := h
-  simp only [mem_scalar, forall_eq, Pi.inv_apply] at k ⊢
-  by_cases hz : x D = 0
-  · exact ⟨e,he0,p,by simp [hz]⟩
-  refine ⟨_, sub_nonneg.mpr ((covers_iff hz).mp k), ?_, covers_principal.mono ?_⟩
-
-  · simpa using add_le_add (mul_nonpos_of_nonneg_of_nonpos (dsq_nonneg D) deg) p
-  · rw [Bill.principal_inv, smul_neg, sub_eq_add_neg, add_assoc (dsq D • a), neg_add_cancel_left]
-    simpa
-
 lemma Paid.exists_over (h : Paid s) (g : Ground) :
     ∃ d : Bill, d.Over g ∧ 0 ≤ d ∧ Pays d s := by
   obtain ⟨a,h⟩ := h
@@ -211,9 +196,11 @@ lemma Whole.clean (h : Whole s) : Clean s := by
 
 /-- Tail bounds (no integrality necessary). -/
 def Tailed (s : ℕ → Set KB) : Prop :=
-  ∃ S : Finset RP, ∀ ε : ℝ, 0 < ε → ∀ᶠ D in divFilter,
-    ∃ e : Bill, 0 ≤ e ∧ e.deg ≤ ε ∧ ∀ r ∉ S, ∀ v : Abs r,
-      ∀ x ∈ s D, v.abs x ≤ exp (dsq D * e v)
+  ∃ S : Finset RP, ∀ ε : ℝ,
+    0 < ε
+      → ∀ᶠ D in divFilter,
+        ∃ e : Bill, 0 ≤ e ∧ e.deg ≤ ε ∧ ∀ r ∉ S, ∀ v : Abs r,
+          ∀ x ∈ s D, v.abs x ≤ exp (dsq D * e v)
 
 lemma Clean.tailed (h : Clean s) : Tailed s := by
   obtain ⟨S,h⟩ := h

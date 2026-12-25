@@ -17,7 +17,6 @@ in a telescoping shape.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Variation
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C10 C10.DualVar Filter
-open scoped RealInnerProductSpace Topology
 
 variable {L : Type*} [RankLat L] {D : Type}
 
@@ -95,8 +94,7 @@ end
 
 open MeasureTheory
 
-def gapSlice (f g : F L) (U : L) (r : ℝ) :=
-  gap (cut f r ⊓ U) (cut g r)
+def gapSlice (f g : F L) (U : L) (r : ℝ) := gap (cut f r ⊓ U) (cut g r)
 
 lemma integrable_gapSlice (f g : F L) (U : L) :
     Integrable (gapSlice f g U) := by
@@ -112,8 +110,7 @@ lemma integrable_gapSlice (f g : F L) (U : L) :
     simp only [gapSlice, Real.norm_eq_abs, abs_of_nonneg (gap_nonneg ..)]
     exact gap_mono_left inf_le_left _
 
-def toll (f g : F L) (d : ℝ) (U : L) :=
-  ∫ r, gapSlice (shift f (-d)) g U r
+def toll (f g : F L) (d : ℝ) (U : L) := ∫ r, gapSlice (shift f (-d)) g U r
 
 lemma toll_call (f g : F L) (d) :
     toll f g d ⊤ - toll f g d ⊥ = call g f d := by
@@ -122,8 +119,8 @@ lemma toll_call (f g : F L) (d) :
 variable [LinearOrder I]
 
 /-- Change in pressure for a partial move up to the target (clamped within the step). -/
-def part (h : QCol D → Deg L ℝ) (B : I → L) (m : Move I) (p : QCol D × ℝ)
-    (W : L) := deltaAt h B m (m.clamp B W) p
+def part (h : QCol D → Deg L ℝ) (B : I → L) (m : Move I) (p : QCol D × ℝ) (W : L) :=
+  deltaAt h B m (m.clamp B W) p
 
 omit [LinearOrder I] in
 lemma loss_add_w (w w' : I → ℝ) (B : I → L) (x : L) :
@@ -155,7 +152,7 @@ lemma delta_nonneg (hh : (h p.1).Good) (hb : Monotone B) (hm : m.Ok) :
 
 /-- Spread restricted pressure at a state. -/
 def account (h : QCol D → Deg L ℝ) (B : I → L) (p : QCol D × ℝ) (f : F L) (w : I → ℝ) :=
-  spread (phi (h p.1) ⟨w,B⟩ p.2) f
+  spread (phi (h p.1) ⟨w, B⟩ p.2) f
 
 /-- (F3), here in layer-spread form and with any M majorizing the move mass. -/
 lemma layer_move (hh : (h p.1).Good) (hb : Monotone B) (hm : m.Ok)

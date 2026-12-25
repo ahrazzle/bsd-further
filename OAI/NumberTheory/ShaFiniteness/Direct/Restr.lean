@@ -20,8 +20,6 @@ variable {L : Type u} [RankLat L]
 /-- Restrict a cut to a subobject. -/
 def meetSub (a x : L) : Iic a := ⟨a ⊓ x, inf_le_left⟩
 
-@[simp] lemma val_meetSub (a x : L) : (meetSub a x : L) = a ⊓ x := rfl
-
 lemma push_meetSub (a : L) : Push 1 (meetSub a) where
   nonneg := zero_le_one
   bot := Subtype.ext (inf_bot_eq _)

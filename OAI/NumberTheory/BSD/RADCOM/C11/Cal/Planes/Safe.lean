@@ -19,16 +19,14 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness FrameBridge
 
 namespace Safe
 
-variable {L : Type*} [RankLat L] {I : Type} [Fintype I] [LinearOrder I]
-  (b : Blocks L I)
+variable {L : Type*} [RankLat L] {I : Type} [Fintype I] [LinearOrder I] (b : Blocks L I)
 
 def chain : FChain L where
   ι := I
   lo i := b.mask (Set.Iio i)
   hi i := b.mask (Set.Iic i)
   le _ := b.mono_mask Set.Iio_subset_Iic_self
-  disjoint h := b.mono_mask (show (Set.Iic _) ⊆ Set.Iio _ from
-    fun _ hi => lt_of_le_of_lt hi h)
+  disjoint h := b.mono_mask (show (Set.Iic _) ⊆ Set.Iio _ from fun _ hi => lt_of_le_of_lt hi h)
   telesc f := by simpa using Blocks.sum_prefix_diff (fun s => f (b.mask s))
 
 local notation "c" => chain b

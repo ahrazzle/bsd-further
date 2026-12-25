@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Ray
 
@@ -11,8 +12,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Module Pane
-variable {K : Type} [Field K] {L ι : Type} [Fintype ι]
-  (b : Basis ι ℤ (𝓞 K))
+variable {K : Type} [Field K] {L ι : Type} [Fintype ι] (b : Basis ι ℤ (𝓞 K))
 
 /-- Horizontal coordinates on an integral signal -/
 def stave : (L → 𝓞 K) →+ (L × ι → ℤ) where
@@ -25,12 +25,12 @@ variable {R : Type*} [CommRing R]
 
 def xray : (L → Over K R) ≃ₗ[R] (L × ι → R) where
   toFun x j := Over.coord b j.2 (x j.1)
-  invFun y i := (Over.surj b (fun t => y (i,t))).choose
+  invFun y i := (Over.surj b (fun t => y (i, t))).choose
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
-  left_inv x := funext fun i =>
-    Over.ext b ((Over.surj b (fun t => Over.coord b t (x i))).choose_spec)
-  right_inv y := funext fun j => (Over.surj b (fun t => y (j.1,t))).choose_spec j.2
+  left_inv x :=
+    funext fun i => Over.ext b ((Over.surj b (fun t => Over.coord b t (x i))).choose_spec)
+  right_inv y := funext fun j => (Over.surj b (fun t => y (j.1, t))).choose_spec j.2
 
 lemma xray_apply (x : L → Over K R) (j) :
     xray b x j = Over.coord b j.2 (x j.1) := rfl
@@ -41,9 +41,7 @@ variable [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 
 abbrev Plane (P : WPrism ν J) (L : Type) := Submodule P.T (L → P.T)
 
-
-def flat (X : Plane P L) : Subspace P (L × ι) :=
-  (X.restrictScalars P.R).map (xray b).toLinearMap
+def flat (X : Plane P L) : Subspace P (L × ι) := (X.restrictScalars P.R).map (xray b).toLinearMap
 
 lemma xray_flat {X : Plane P L} {x} : xray b x ∈ flat b X ↔ x ∈ X :=
   ⟨fun ⟨_,m,e⟩ => ((xray b).injective e) ▸ m, fun m => ⟨_,m,rfl⟩⟩
@@ -73,7 +71,6 @@ lemma len_flat (X Y : Plane P L) : P.len (flat b X) (flat b Y) = P.len X Y := by
 
 lemma colength_flat (X : Plane P L) : P.len (flat b X) ⊤ = P.len X ⊤ := by
   rw [← flat_top b, len_flat]
-
 
 namespace Pane
 variable (D : P.Pane)

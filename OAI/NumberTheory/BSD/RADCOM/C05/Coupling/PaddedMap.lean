@@ -37,9 +37,6 @@ variable (W : TensorWalls C)
 
 /-! ## Data -/
 
-@[simp] theorem map_wall (s) :
-    (W.map F).wall s = (W.wall s).map F := rfl
-
 theorem map_X (s A) : (W.map F).X s A = F.ob (W.X s A) := rfl
 
 @[simp] theorem map_mul (s t A B) : (W.map F).mul s t A B = F.arr (W.mul s t A B) := rfl
@@ -131,20 +128,12 @@ end WallRep
 
 namespace C05
 
-theorem TensorTriangles.map [F.Total] [F.PP]
-    {Y : TensorWalls C} {k pool} (h : TensorTriangles Y k pool) :
-    TensorTriangles (Y.map F) k pool :=
-  fun c => (h c).map F
-
 namespace Padded
 
 variable {T : Tower} (W : Padded T C)
 
 @[simp]
 theorem map_toTensorWalls : (W.map F).toTensorWalls = W.toTensorWalls.map F := rfl
-
-@[simp]
-theorem map_mark (s) : (W.map F).mark s = (W.mark s).map F := rfl
 
 variable {W} {pool : Set ℕ} {D E : Finset ℕ → WallDom}
 variable {P : Finset ℕ → HMat ℕ → Prop} {Y : TensorWalls C}
@@ -175,33 +164,12 @@ theorem CoverLaws.map (h : W.CoverLaws pool D E P Y) (hi : Function.Injective F.
   cover hs := (h.cover hs).map F
   markCover hs := (h.markCover hs).map F
 
-theorem LexLaws.map (h : W.LexLaws pool D E P Y) (hi : Function.Injective F.ob) :
-    (W.map F).LexLaws pool D E P (Y.map F) where
-  toLaws := h.toLaws.map F hi
-  lex hs := (h.lex hs).map F
-  markLex hs := (h.markLex hs).map F
-
 variable [C.Length] [C'.Length] [F.LengthPreserving]
 
 theorem IsExtension.map {z p} (h : W.IsExtension z p Y) (hi : Function.Injective F.ob) :
     (W.map F).IsExtension z p (Y.map F) where
   toCoverLaws := h.toCoverLaws.map F hi
   rk hs ha := (F.rk_ob (F.dom_all _)).trans (h.rk hs ha)
-
-theorem IsTwo.map {k rw} (h : W.IsTwo k pool rw) (hi : Function.Injective F.ob) :
-    (W.map F).IsTwo k pool rw where
-  toCoverLaws := h.toCoverLaws.map F hi
-  coherent := h.coherent.map F hi
-  rk hs ha := (F.rk_ob (F.dom_all _)).trans (h.rk hs ha)
-
-theorem CoupledLimit.map {Ws : ℕ → Padded T C} {k p b U r c}
-    (h : CoupledLimit Ws k p b Y U r c) (hi : Function.Injective F.ob) :
-    CoupledLimit (fun n => (Ws n).map F) k p b (Y.map F) U r c where
-  laws n := (h.laws n).map F hi
-  pos := h.pos
-  scale := h.scale
-  tendsto hs ha := by
-    simpa only [map_toTensorWalls, TensorWalls.map_X, F.rk_ob (F.dom_all _)] using h.tendsto hs ha
 
 end Padded
 end C05

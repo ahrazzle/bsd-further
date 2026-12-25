@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Context
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
@@ -30,14 +31,11 @@ namespace Row
 variable (r : Row B) (N : HMat ℕ → W.G.Cut)
 
 def span (v : HMat ℕ) : W.G.Cut :=
-  (B.gen.map (v-r.y) v r.s).map (N (v-r.y)) ⊔
-  (B.gen.map (v-r.y) v r.t).map (N (v-r.y))
+  (B.gen.map (v - r.y) v r.s).map (N (v - r.y)) ⊔ (B.gen.map (v - r.y) v r.t).map (N (v - r.y))
 
-def lift (u v : HMat ℕ) (g : T.A) : W.G.Cut :=
-  N u ⊓ (B.gen.map u v g).comap (r.span N v)
+def lift (u v : HMat ℕ) (g : T.A) : W.G.Cut := N u ⊓ (B.gen.map u v g).comap (r.span N v)
 
-def miss (u v : HMat ℕ) (g : T.A) : ℝ :=
-  len (N u) - len (r.lift N u v g)
+def miss (u v : HMat ℕ) (g : T.A) : ℝ := len (N u) - len (r.lift N u v g)
 
 end Row
 
@@ -50,8 +48,6 @@ include h
 lemma nextY (hu : u ∈ B.dom) : u+r.y ∈ B.dom := h.add_step hu r.on_ r.step
 
 lemma of_mid (hv : v-r.y ∈ B.dom) : v ∈ B.dom := by simpa using h.nextY r hv
-
-variable [W.Metric]
 
 lemma span_reg (hv : v-r.y ∈ B.dom) : W.Reg (B.obj v) (r.span N v) := by
   have b := h.bun (h.of_mid r hv)

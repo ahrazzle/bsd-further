@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.UStage
 public import OAI.NumberTheory.HeckeWeil.G.Pin
@@ -24,12 +25,10 @@ variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
 
 structure Stable (ok : Stage ν → Prop) : Prop where
   trim {T} : ok T → ok T.trim
-  focus {T} (h : ok T) (ht : T.Trimmed) :
-    ok (T.universal.stage ht.pinned)
+  focus {T} (h : ok T) (ht : T.Trimmed) : ok (T.universal.stage ht.pinned)
   scaled {T} (h : ok T) (c : ℝ) (hc : 0 < c) : ok (T.scaled c)
-  ultra {ι : Type 1} (u : Ultrafilter ι) [Free u]
-      (T : ι → Stage ν) (h : ∀ i, ok (T i)) :
-    ok (Ultra.stage u T)
+  ultra {ι : Type 1} (u : Ultrafilter ι) [Free u] (T : ι → Stage ν) (h : ∀ i, ok (T i))
+    : ok (Ultra.stage u T)
   dup {T} (h : ok T) [Dup.Rich T.F] : ok (Dup.stage T)
   reset {T} (h : ok T) : ok T.reset
 

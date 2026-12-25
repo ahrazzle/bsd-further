@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterBuild
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
@@ -14,13 +15,13 @@ open Sheet Coh Filter
 
 variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
-  {F : W.Strong V} {L : Joint U V D} [FreeUl U] [Pack.Theory.{u}]
+  {F : W.Strong V} {L : Joint U V D} [FreeUl U]
 
 namespace OuterData
 
 variable (o : OuterData F L) {P Q : Pack F L}
 
-omit [D.Here] [FreeUl U] [Pack.Theory] in
+omit [D.Here] [FreeUl U] in
 private theorem lift_price {y t} (h : P.Price y t) :
     ∃ x, x ≤ (o.link P).src.full ∧ (o.link P).cut x = y := by
   obtain ⟨X,hX,hx⟩ := UP.ob_lift (o.link P).src
@@ -51,7 +52,7 @@ private theorem wit_iff (h : P.NL) {y} :
   rw [hi]
   exact W.clear_νη (hz i)
 
-omit [D.Here] [FreeUl U] [Pack.Theory] in
+omit [D.Here] [FreeUl U] in
 private theorem lift_graph {f} (h : P.Graph Q f) :
     ∃ e, (e :ₒ (o.link P).src ⟶ (o.link Q).src) ∧ (o.link P).arr (o.link Q) e = f := by
   obtain ⟨x,hx,e⟩ := o.lift_price h.wit.price
@@ -89,37 +90,19 @@ private theorem exists_outer : Nonempty (Outer F L) := by
     obtain ⟨P,h,hp,-⟩ := o.surj l hX e
     exact ⟨_,hp,h⟩
   choose R hR h using ex
-  have unique {P : Pack F L} (p : P.NL) {l} (e : o.link P = l) :
-      (R l).tgt = P.tgt :=
-    (o.same (hR l) p ((h l).trans e.symm)).eq
   exact ⟨{
     toOuterData := o
-    lift_price := o.lift_price
     lift_graph := o.lift_graph
     wit_iff := o.wit_iff
     graph_iff := o.graph_iff
     realize := R
     nl_realize := hR
     link_realize := h
-    same := o.same
-    obj := fun l => (R l).tgt
-    neutral_obj l := (hR l).neutral
-    eta_obj l := by
-      change (R l).base = _
-      rw [← o.tgt_link, h]
-    obj_link p := unique p rfl
-    obj_zero := unique Pack.NL.zero o.link_zero
-    obj_one := unique Pack.NL.one o.link_one
-    obj_plus l m := unique ((hR l).plus (hR m)) (by rw [o.link_plus, h, h])
-    obj_mul l m := unique ((hR l).mul (hR m)) (by rw [o.link_mul, h, h]) }⟩
+    same := o.same }⟩
 
 end OuterData
-end OAI.NumberTheory.BSD.RADCOM.Diag
 
-namespace OAI.NumberTheory.BSD.RADCOM.Diag
-
-public theorem outerTheorem [Pack.Theory.{u}] : OuterTheorem.{u} where
-  exists_outer F L :=
-    (OuterBuild.exists_data F L).elim OuterData.exists_outer
+public theorem exists_outer (F : W.Strong V) (L : Joint U V D) : Nonempty (Outer F L) :=
+  (OuterBuild.exists_data F L).elim OuterData.exists_outer
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

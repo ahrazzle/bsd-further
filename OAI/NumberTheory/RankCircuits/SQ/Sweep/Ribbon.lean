@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,23 +10,14 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (q : Sweep k I)
-variable [Soundness]
 
 open Rail
 
 def web (i) (X : q.Card i) := z.weave (q.s i) X
-
-omit [Soundness] in
-@[legal] theorem legal_web : Legal q.web := by unfold web; legal
-
-open scoped Foam
 
 theorem fee (i) {P V} (d : k.Depicts (q.s i) P V) (U : q.game.b.Gate i)
     (s : Sound (q.good_f i) U.1 U.2) :
@@ -41,10 +33,15 @@ theorem fee (i) {P V} (d : k.Depicts (q.s i) P V) (U : q.game.b.Gate i)
       (k.read s₀ V) (k.read s₀ U.1),s.close,d.gap_len]
   change (((k.scan s₀ P).leak U.2)/_).val =ₐ[k.g.v]
     (z.G.res s₀.nu * (w / _)).val
-  defoam z.G only
-  foam +zetaDelta only [q.good_f i,((z.weft (q.s i)).volumeUnit⁻¹).mod]
-  xtrop +zetaDelta only [h,d.paid.read_leak (q.good_f i) s.paid,
-    k.weaver_leak_ratio (q.good_f i) V U.1,q.good_f i]
+  have scaled (x : z.G.R) :
+      (z.G.res s₀.nu * x).val =ₐ[z.G.v] s₀.nu * x.val := by
+    exact (Scale.res_approx (by trop +zetaDelta only [q.good_f i])).symm.mul_right x.mod
+  have bound : ((k.scan s₀ P).leak U.2).val / k.len =ₐ[k.g.v]
+      s₀.nu * (w.val / (z.weft s₀).volumeUnit.val) := by
+    xtrop +zetaDelta only [h, d.paid.read_leak (q.good_f i) s.paid,
+      k.weaver_leak_ratio (q.good_f i) V U.1, q.good_f i]
+  rtrop +zetaDelta only [bound, k.div_len_val ((k.scan s₀ P).leak U.2),
+    scaled (w / (z.weft s₀).volumeUnit)]
 
 namespace Sheet
 variable {q} (x : q.Sheet) (i : I) (P : k.space.Flag)
@@ -82,7 +79,6 @@ theorem ribbon_eq (paid : x.Paid) {V : q.Card i}
 
 end Sheet
 
-omit [Soundness] in
 theorem owe_lip {G : Scale} {A : Arena G} {V : A.Obj} (X Y : V.Pt) (a b : G.R) :
     |X.owe Y a - X.owe Y b| ≤ |a-b| * V.mass := by
   rw [abs_le]

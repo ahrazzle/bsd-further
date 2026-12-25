@@ -1,4 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
+import OAI.NumberTheory.BSD.RADCOM.AffineRate
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Bounds
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Residual
 
@@ -11,34 +14,13 @@ variable {I : Type}
 
 /-! ### Polarization of rank-one tests -/
 
-def polar : QCol I →ₗ[ℝ] QCol I →ₗ[ℝ] HMat I where
-  toFun x :=
-    { toFun := fun y => (x * y.adj).herm
-      map_add' := by
-        intro y z
-        apply HMat.ext
-        simp only [QMat.adj_add, QMat.mul_add, HMat.mat_add, HMat.mat_herm, smul_add]
-        exact add_add_add_comm ..
-      map_smul' := by
-        intro r y
-        apply HMat.ext
-        simp only [QMat.adj_smul, QMat.mul_smul, HMat.mat_herm, HMat.mat_smul,
-          RingHom.id_apply, ← smul_add]
-        exact smul_comm .. }
-  map_add' x y := by
-    refine LinearMap.ext fun z => HMat.ext ?_
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, QMat.add_mul, HMat.mat_herm, QMat.adj_add,
-      LinearMap.add_apply, HMat.mat_add, smul_add]
-    exact add_add_add_comm ..
-  map_smul' r x := by
-    refine LinearMap.ext fun z => HMat.ext ?_
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, QMat.smul_mul, HMat.mat_herm, QMat.adj_smul,
-      LinearMap.smul_apply, HMat.mat_smul, RingHom.id_apply, ← smul_add]
-    exact smul_comm ..
+def polar : QCol I →ₗ[ℝ] QCol I →ₗ[ℝ] HMat I :=
+  (2⁻¹ : ℝ)
+    • QMat.crossLinear.compl₁₂ QMat.adjLinearEquiv.toLinearMap QMat.adjLinearEquiv.toLinearMap
 
 lemma polar_mat (x y : QCol I) :
     (polar x y).mat = (2⁻¹ : ℝ) • (x * y.adj + y * x.adj) := by
-  change (x * y.adj).herm.mat = _
+  change ((2⁻¹ : ℝ) • x.adj.cross y.adj).mat = _
   simp
 
 lemma polar_symm (x y : QCol I) : polar x y = polar y x :=
@@ -69,15 +51,15 @@ lemma polar_zero (e : QEuler I) (x z y : QCol I)
     (h : e z.cov y.cov = 0) (hb : ∃ C, ∀ t : ℝ, e (x + t • z).cov y.cov ≤ C) :
     e (polar x z) y.cov = 0 := by
   obtain ⟨C,hC⟩ := hb
-  by_contra hn
-  let t := (C - e x.cov y.cov + 1) / (2 * e (polar x z) y.cov)
-  have ht : t * (2 * e (polar x z) y.cov) = _ :=
-    div_mul_cancel₀ _ (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hn)
-  specialize hC t
-  rw [cov_add, map_smul, ← polar_self (t • z), map_smul, map_smul, LinearMap.smul_apply,
-    polar_self] at hC
-  simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h] at hC
-  linarith only [ht, hC]
+  -- Along x + t z the test is affine in t, since `h` kills the quadratic term.
+  -- An affine function bounded above on the whole line has slope zero.
+  have line (t : ℝ) : e x.cov y.cov + t * (2 * e (polar x z) y.cov) ≤ C + t * 0 := by
+    have hCt := hC t
+    rw [cov_add, map_smul, ← polar_self (t • z), map_smul, map_smul, LinearMap.smul_apply,
+      polar_self] at hCt
+    simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h] at hCt
+    linarith only [hCt]
+  linarith only [HasRate.slope_eq line]
 
 lemma polar_abs_aux {e : QEuler I} {X Y A B : HMat I} {ε : ℝ} (hε : 0 ≤ ε)
     (hd : -(4 * ε) ≤ e X Y)
@@ -95,8 +77,7 @@ lemma polar_abs_aux {e : QEuler I} {X Y A B : HMat I} {ε : ℝ} (hε : 0 ≤ ε
 
 /-! ### Coordinate probes -/
 
-def z (i : I) (a : Side) : QCol (I × Bool) :=
-  QMat.single (i, a.1) () (qb a.2)
+def z (i : I) (a : Side) : QCol (I × Bool) := QMat.single (i, a.1) () (qb a.2)
 
 lemma norm_z (i : I) (a : Side) : ‖z i a‖ = 1 := by rw [z, QMat.norm_single, qb.norm_eq_one]
 
@@ -245,7 +226,6 @@ lemma support (a b c d : Side) (i j k l : I)
   have h' := support_pair hp hc h
   rw [symm_diff hp] at h
   have h'' := support_pair hp hc h
-  clear h
   grind
 
 /-! ### Reindexing -/
@@ -256,12 +236,8 @@ variable {J : Type} [Fintype J]
 omit hp [Nonempty I] in
 lemma select_eq_adj (e : I ≃ J) : QMat.select e = (QMat.select e.symm).adj := by
   classical
-  apply QMat.ext
-  intro i j
-  simp only [QMat.adj_apply, QMat.select_apply, Equiv.symm_apply_eq]
-  split
-  · next h => simp [h]
-  · next h => simp [Ne.symm h]
+  refine QMat.ext fun i j => ?_
+  simp [QMat.select_apply, Equiv.eq_symm_apply, eq_comm, apply_ite]
 
 omit hp [Nonempty I] in
 lemma diag_reindex (e : I ≃ J) :
@@ -286,8 +262,8 @@ lemma coeff_reindex (a b c d : Side) (e : Equiv.Perm I) (i j k l : I) :
 include hc
 
 /-- Tensor estimate (A2). -/
-public theorem diff_bound (x y : QCol (I × Bool)) :
-    |P.diff I x.cov y.cov| ≤ 2^18 * P.err * (mass x y + charge x y) := by
+public theorem diff_bound (x y : QCol (I × Bool))
+    : |P.diff I x.cov y.cov| ≤ 2 ^ 18 * P.err * (mass x y + charge x y) := by
   rw [expansion]
   exact tensor_bound _ _ hp.err_nonneg _ (coeff_upper hp hc) (support hp hc) (coeff_reindex hp)
 

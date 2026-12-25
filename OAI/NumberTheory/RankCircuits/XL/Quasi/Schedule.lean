@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Slots
@@ -23,13 +24,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 namespace Gauge
 
 open Filter
 
-private def Deg (f : ℕ → ℕ) (d : ℕ) : Prop :=
-  ∃ C : ℕ, ∀ᶠ n in atTop, f n ≤ C * n^d
+private def Deg (f : ℕ → ℕ) (d : ℕ) : Prop := ∃ C : ℕ, ∀ᶠ n in atTop, f n ≤ C * n^d
 
 namespace Deg
 
@@ -77,23 +76,25 @@ private lemma exp (h : Deg f d) : ∀ᶠ n in atTop, f n ≤ 2^n := by
 
 end Deg
 
-def side (h : ℕ) := h^20
+def side (h : ℕ) := h ^ 20
 
-def tab (h : ℕ) := 4 * ((h+1)*side h + 1)
+def tab (h : ℕ) := 4 * ((h + 1) * side h + 1)
 
-def cutoff (h : ℕ) := h^100
+def cutoff (h : ℕ) := h ^ 100
 
-def boost (h : ℕ) := h^24
+def boost (h : ℕ) := h ^ 24
 
 def testTo (h : ℕ) := cutoff (boost h)
 
 structure Fits (g : Gauge) (h : ℕ) : Prop where
-  small : (side h)^4 * (2^(side h) * (testTo h+2)^(tab h) * g.u (tab h) ^ (tab h)) < 2^(h^23)
-  many : (h^23+1) * g.seats (tab h) (h^23) < side h * (side h)^4
-  bits : (side h)^4 ≤ 2^h
+  small
+    : (side h) ^ 4 * (2 ^ (side h) * (testTo h + 2) ^ (tab h) * g.u (tab h) ^ (tab h))
+      < 2 ^ (h ^ 23)
+  many : (h ^ 23 + 1) * g.seats (tab h) (h ^ 23) < side h * (side h) ^ 4
+  bits : (side h) ^ 4 ≤ 2 ^ h
   cost : tab h + side h + h < boost h
-  mult : (tab h + 1)^2 < cutoff h
-  room : (tab h + 1)^2 + side h * cutoff (h+1) < testTo h
+  mult : (tab h + 1) ^ 2 < cutoff h
+  room : (tab h + 1) ^ 2 + side h * cutoff (h + 1) < testTo h
 
 open Deg CongruenceSubgroup
 

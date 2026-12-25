@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.Darboux
 public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Entropy
 
 @[expose] public section
@@ -11,35 +13,13 @@ open scoped Topology
 section Real
 /-! Real estimates.
 
-For integral comparisons we use a Darboux argument on nets of
-antitone profiles, allowing one net over Finset of tests on a
-fixed tape and then another net over tape lengths.
+Both steps in the survival estimate use the same convergence theorem.
+First increase the set of tests at fixed width. Then let the width grow.
 -/
 
-variable {a b d : ℝ}
+export Darboux (march march_trans upper lower telescope)
 
-/-- Induct by positive steps. -/
-lemma march (hd : 0 < d) {P : ℝ → Prop} (hab : a ≤ b)
-    (start : ∀ x, a ≤ x → x < a+d → P x)
-    (step : ∀ x, a ≤ x → P x → P (x+d)) :
-    P b := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b-a)/d)
-  rw [div_lt_iff₀ hd] at hn
-  induction n generalizing b with
-  | zero => exfalso; simp at hn; linarith
-  | succ n ih =>
-    push_cast at hn
-    by_cases h : a ≤ b-d
-    · simpa using step (b-d) h (ih h (by linarith))
-    · exact start b hab (by linarith)
-
-lemma march_trans (hd : 0 < d) {P : ℝ → ℝ → Prop} (hab : a ≤ b)
-    (short : ∀ x y, a ≤ x → x ≤ y → y-x ≤ d → P x y)
-    (join : ∀ x y, a ≤ x → x ≤ y → P a x → P x y → P a y) :
-    P a b :=
-  march hd hab (fun x hx h => short a x le_rfl hx (by linarith)) fun x hx hp =>
-    have hxy : x ≤ x+d := le_add_of_nonneg_right hd.le
-    join x (x+d) hx hxy hp (short _ _ hx hxy (by linarith))
+variable {a b : ℝ}
 
 lemma remove_error {x y : ℝ} (C : ℝ) (h : ∀ d : ℝ, 0 < d → x ≤ y+d*C) : x ≤ y := by
   have t : Tendsto (fun d => y + d*C) (𝓝[>] 0) (𝓝 (y + 0*C)) :=
@@ -48,59 +28,11 @@ lemma remove_error {x y : ℝ} (C : ℝ) (h : ∀ d : ℝ, 0 < d → x ≤ y+d*C
 
 variable {f : ℝ → ℝ}
 
-lemma upper (hf : Antitone f) (hab : a ≤ b) :
-    (∫ u in a..b, f u) ≤ (b-a)*f a := by
-  simpa using intervalIntegral.integral_mono_on (μ := volume)
-    hab hf.intervalIntegrable intervalIntegrable_const fun u hu => hf hu.1
-
-lemma lower (hf : Antitone f) (hab : a ≤ b) :
-    (b-a)*f b ≤ ∫ u in a..b, f u := by
-  simpa using intervalIntegral.integral_mono_on (μ := volume)
-    hab intervalIntegrable_const hf.intervalIntegrable fun u hu => hf hu.2
-
-lemma telescope (hf : Antitone f) (a b c : ℝ) :
-    (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
-  intervalIntegral.integral_add_adjacent_intervals hf.intervalIntegrable hf.intervalIntegrable
-
-/-- A lower integral bound passes to net limits of antitone profiles,
-or even upper envelopes (using only eventual upper comparisons). -/
-lemma pass_integral {ι : Type*} {L : Filter ι} [L.NeBot] (fᵢ : ι → ℝ → ℝ)
-    (hfᵢ : ∀ᶠ i in L, Antitone (fᵢ i))
-    (hf : Antitone f)
-    (point : ∀ x z, f x < z → ∀ᶠ i in L, fᵢ i x ≤ z)
-    (hab : a ≤ b) {v : ℝ}
-    (bound : ∀ᶠ i in L, v ≤ ∫ u in a..b, fᵢ i u) :
-    v ≤ ∫ u in a..b, f u := by
-  apply remove_error (f a-f b + (b-a))
-  intro d hd
-  let P (x y : ℝ) := ∀ᶠ i in L, (∫ u in x..y, fᵢ i u) ≤
-    (∫ u in x..y, f u) + d*(f x-f y + (y-x))
-  suffices P a b by
-    obtain ⟨_, h₁, h₂⟩ := (bound.and this).exists
-    exact h₁.trans h₂
-  refine march_trans hd hab ?_ ?_
-  · intro x y _ hxy h
-    filter_upwards [hfᵢ, point x (f x + d) (by linarith)] with i hi hb
-    linarith [upper hi hxy, lower hf hxy,
-      mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr hxy),
-      mul_le_mul_of_nonneg_right h (sub_nonneg.mpr (hf hxy))]
-  · intro x y _ _ h₁ h₂
-    filter_upwards [hfᵢ, h₁, h₂] with i hi hi₁ hi₂
-    linarith only [hi₁, hi₂, telescope hi a x y, telescope hf a x y]
-
 lemma integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ)
-    (h : ∀ x y, 0 ≤ x → x ≤ y → (y-x)*f y ≤ ℓ y - ℓ x)
+    (h : ∀ x y, 0 ≤ x → x ≤ y → (y - x) * f y ≤ ℓ y - ℓ x)
     (ha : 0 ≤ a) (hab : a ≤ b) :
-    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
-  apply remove_error (f a-f b)
-  intro d hd
-  refine march_trans (P := fun x y => (∫ u in x..y, f u) ≤ ℓ y - ℓ x + d*(f x-f y))
-    hd hab ?_ ?_
-  · intro x y hx hxy hy
-    linarith only [upper hf hxy, h x y (ha.trans hx) hxy,
-      mul_le_mul_of_nonneg_right hy (sub_nonneg.mpr (hf hxy))]
-  · intro x y _ _ h₁ h₂
-    linarith only [h₁, h₂, telescope hf a x y]
+    (∫ u in a..b, f u) ≤ ℓ b - ℓ a :=
+  Darboux.integral_le_increment hf ℓ hab fun x y hx hxy _ => h x y (ha.trans hx) hxy
 
 end Real
 
@@ -171,12 +103,17 @@ lemma freedom (hc : R.Calibrated) (h : R.Book X)
   obtain ⟨v, h₁, h₂⟩ := ((eventually_last hc h hd hdw hz).and (eventually_gt_atTop 0)).exists
   exact h₁.not_ge (density_le _ h₂)
 
-lemma eventually_density (hc : R.Calibrated) (h : R.Book X)
-    {z : ℝ} (hz : density X < z) :
-    ∀ᶠ v in atTop, len (X v) / v < z := by
-  obtain ⟨w, hw, hz'⟩ := density_witness hz
-  refine eventually_last hc h hw le_rfl ?_
-  rwa [hc.last_self hw.le (h.bound hw.le)]
+/-- The infimum of the densities at positive widths is also their limit.
+A single width near the infimum bounds all sufficiently long tapes. -/
+lemma tendsto_density (hc : R.Calibrated) (h : R.Book X) :
+    Tendsto (fun v => len (X v) / v) atTop (𝓝 (density X)) := by
+  refine tendsto_order.mpr ⟨?_, ?_⟩
+  · intro z hz
+    exact (eventually_gt_atTop 0).mono fun _ hv => hz.trans_le (density_le X hv)
+  · intro z hz
+    obtain ⟨w, hw, hz'⟩ := density_witness hz
+    refine eventually_last hc h hw le_rfl ?_
+    rwa [hc.last_self hw.le (h.bound hw.le)]
 
 end Density
 
@@ -290,10 +227,7 @@ lemma η_left {t z : ℝ} (hz : A.η t < z) : ∃ s, s < t ∧ A.η s < z := by
   obtain ⟨s, hs⟩ := (lim.eventually (gt_mem_nhds hwz)).exists
   exact ⟨s, s.property, (density_le (A.K s) hw).trans_lt hs⟩
 
-/-! Survival integral. Finite test sets first tend to the cut for
-all tests (passing the integral by 'pass_integral'); then pass again
-with w → ∞ by the asymptotic density bound. -/
-
+/-- At fixed width the surviving cut decreases to the intersection over all tests. -/
 lemma survival_K (hw : A.c ≤ w) :
     A.R.ρ * w * A.mean ≤ ∫ t in (0:ℝ)..A.c, len (A.K t w) := by
   classical
@@ -309,22 +243,20 @@ lemma survival_K (hw : A.c ≤ w) :
     have h (s) := le_alive_iff.mp (hu (Set.mem_range_self s))
     refine le_alive_iff.mpr ⟨(h ∅).1, fun τ hτ => (h {τ}).2 τ ?_⟩
     exact Finset.mem_filter.mpr ⟨by simp, hτ⟩
-  refine pass_integral (L := atTop) (fun s t => len (F s t))
-    (.of_forall fun _ => A.R.len_alive_anti ..)
-    (fun _ _ h => len_mono (A.K_anti h w)) ?_ A.hc.le ?_
-  · intro t z hz
-    exact ((continuous_len.tendsto _).comp (lim t)).eventually (ge_mem_nhds hz)
+  refine ge_of_tendsto (Darboux.tendsto_integral (f := fun s t => len (F s t))
+    (g := fun t => len (A.K t w)) (l := atTop) A.hc.le ?_ ?_) ?_
+  · exact .of_forall fun _ => (A.R.len_alive_anti ..).antitoneOn _
+  · exact fun t _ => (continuous_len.tendsto _).comp (lim t)
   · exact .of_forall fun s =>
       A.survives w hw (s.filter valid) fun _ h => (Finset.mem_filter.mp h).2
 
+/-- Divide the survival inequality by the width and let the width tend to infinity. -/
 lemma survival_η :
     A.R.ρ * A.mean ≤ ∫ t in (0:ℝ)..A.c, A.η t := by
-  refine pass_integral (L := atTop) (fun w t => len (A.K t w) / w)
-    ?_ A.η_anti ?_ A.hc.le ?_
+  refine ge_of_tendsto (Darboux.tendsto_integral (f := fun w t => len (A.K t w) / w)
+    (g := A.η) (l := atTop) A.hc.le ?_ (fun t _ => tendsto_density A.hR (A.K_book t))) ?_
   · filter_upwards [eventually_ge_atTop 0] with w hw
-    exact fun _ _ h => div_le_div_of_nonneg_right (len_mono (A.K_anti h w)) hw
-  · intro t z hz
-    exact (eventually_density A.hR (A.K_book t) hz).mono fun _ h => h.le
+    exact fun _ _ _ _ h => div_le_div_of_nonneg_right (len_mono (A.K_anti h w)) hw
   · filter_upwards [eventually_ge_atTop A.c] with w hw
     rw [intervalIntegral.integral_div, le_div_iff₀ (A.hc.trans_le hw), mul_right_comm]
     exact A.survival_K hw

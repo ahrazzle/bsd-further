@@ -34,7 +34,7 @@ lemma carry [Match.Service] {ι : Type} {U V : ι → r.D.G.Cut}
   choose X lex pin ctr using h
   let p : r.D.IsoSatParams :=
     { gc := Set.range (fun i => X i r.pin) ∪ Set.range (fun i => X i r.ctr) }
-  obtain ⟨M, hm⟩ := Match.Service.compare r.frame r.D.extended r.stock.sat p
+  obtain ⟨M, hm⟩ := Match.Service.compare r.frame r.stock.sat p
     (fun _ : Unit => x.F) (fun _ => x.deck.input)
   have eq : r.pin + (r.ctr - r.pin) = r.ctr := by abel
   have iso := hm.specIso () (x.subset x.pin_mem)
@@ -101,7 +101,7 @@ lemma hori {k} (hk : k ∈ zs r.p) (g t) :
       (r.D.η.iso_arrT x.opens.iso).epi.im,on.tgt]
     rfl
 
-lemma move [Match.Service] [LoomTheory] {τ X} (cargo : x.Cargo τ X) :
+public lemma move [Match.Service] [LoomTheory] {τ X} (cargo : x.Cargo τ X) :
     (r.D.η.arr x.ender).map (X r.ctr) = cone r.p r.aim B e L τ := by
   let ι := Option (Box ⊕ (↥(Y r.d) × r.T.E.dyadic × ℝ) ⊕ (↥(zs r.p) × r.T.E.dyadic × ℝ))
   let tag (l : Loom r.D r.T.E.dyadic) (U : r.D.G.Cut) : ι → r.D.G.Cut
@@ -127,11 +127,5 @@ lemma move [Match.Service] [LoomTheory] {τ X} (cargo : x.Cargo τ X) :
       (t := .const (Y _) e L) (Finset.Subset.refl _))
 
 end Run
-
-public theorem receiving [Pen.Laws] [MarkerAPI] [PacketAPI]
-    [Match.Service] [LoomTheory] : Receiving := by
-  constructor
-  intro _ _ _ _ _ _ _ x _ _
-  exact x.move
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Trial

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.World
@@ -22,8 +23,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk.World
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
   {N J : Type} [Fintype N] [Fintype J]
   (w : World s Ω a G)
 
@@ -33,9 +35,7 @@ def submit {i} (o : Offer D (w.r.stage i).Tpl J) : Offer D G.Cut J where
   twist := o.twist
 
 /-- Offered ambient pressure plus loss at the base cut. -/
-def pay (A : G.Cut) (o : Offer D G.Cut J) :=
-  w.vertical.P o.pen o.rate + o.pen.loss A
-
+def pay (A : G.Cut) (o : Offer D G.Cut J) := w.vertical.P o.pen o.rate + o.pen.loss A
 
 lemma competitor {U : G.Cut} {o : Offer D G.Cut J} (A : G.Cut) (X : J → G.Cut)
     (hu : w.v.Reg U) (ho : o.pen.Nonneg)
@@ -62,8 +62,7 @@ lemma competitor {U : G.Cut} {o : Offer D G.Cut J} (A : G.Cut) (X : J → G.Cut)
   rw [mul_add, Finset.mul_sum]
   exact congrArg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun _ _ => by ring)
 
-variable [s.Law] [s.FirstVar] [s.PosReturn] [Finite C]
-  {i : w.r.Idx}
+variable [s.Law] [Finite C] {i : w.r.Idx}
 
 lemma decay_of_rank {T : Stage s Ω a} (e : (w.r.stage i).Ext T)
     {o : Offer D (w.r.stage i).Tpl J} (ho : o.pen.Nonneg)
@@ -107,14 +106,15 @@ lemma decay_of_rank {T : Stage s Ω a} (e : (w.r.stage i).Ext T)
 
 /-- Finite jump along a raw-coordinate line, with width shift r. -/
 def onLine
-    (p : Pens N (w.r.stage i).Tpl) (l : ℝ) (A : (w.r.stage i).Tpl)
-    (q : Space D) (x : QCol D) (r : ℝ) (U : (w.r.stage i).Tpl)
-    (t : ℝ) : ℝ :=
+    (p : Pens N (w.r.stage i).Tpl) (l : ℝ) (A : (w.r.stage i).Tpl) (q : Space D) (x : QCol D)
+    (r : ℝ) (U : (w.r.stage i).Tpl) (t : ℝ)
+    : ℝ :=
   let z := q + t • (w.Y, dir s.a w.Y x)
   (w.r.stage i).jump p l A U z.1 z.2.1 (z.2.2 + r)
 
-variable [Nonempty D] {p : Pens N (w.r.stage i).Tpl} {l : ℝ}
-    {A U : (w.r.stage i).Tpl} {o : Offer D (w.r.stage i).Tpl J}
+variable
+  [Nonempty D]
+  {p : Pens N (w.r.stage i).Tpl} {l : ℝ} {A U : (w.r.stage i).Tpl} {o : Offer D (w.r.stage i).Tpl J}
 
 lemma decay (hp : p.Nonneg) (hl : 0 < l) (hle : A ≤ U) (ho : o.pen.Nonneg)
     (q : Space D) (hz : q.1.PosDef) (x : QCol D) (r : ℝ) :
@@ -134,7 +134,6 @@ lemma decay (hp : p.Nonneg) (hl : 0 < l) (hle : A ≤ U) (ho : o.pen.Nonneg)
   · exact fun _ => hm (sup_le hle inf_le_left)
   · intro j
     exact (hm (sup_le_sup_left inf_le_right A)).trans (hv _ le_sup_left)
-
 
 /-- Upper derivative estimate for the limiting jump along a ray. -/
 lemma derivative

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Carillon.Tally
 public import OAI.NumberTheory.RankCircuits.Marker.Reflection
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Marker.Reflection
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Instrument
 open NSA Igneous Sync Hearth Growth ScaleSeq Arena

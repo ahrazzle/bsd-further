@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Dynamo.Bay
@@ -10,8 +11,6 @@ open NSA Growth ScaleSeq
 open Dynamo Hearth Crystal.Deck
 
 
-set_option synthInstance.maxSize 4096
-
 /-- Last scored stage (>W²). -/
 abbrev spanLast := powerN 0 3072
 
@@ -19,19 +18,15 @@ private theorem walk {A : Type} {P : ℕ → A → Prop} {f : ℕ → A → A �
     (start : ∃ a, P 0 a)
     (step : ∀ i, i < N → ∀ a, P i a → ∃ b, P (i+1) b ∧ f i a b) :
     ∃ w : ℕ → A, (∀ i ≤ N, P i (w i)) ∧ ∀ i < N, f i (w i) (w (i+1)) := by
-  obtain ⟨x,h⟩ := start
-  classical
-  let s (i) (a) := if k : i < N ∧ P i a then (step i k.1 a k.2).choose else x
-  have law i a (hi : i < N) (p : P i a) : P (i+1) (s i a) ∧ f i a (s i a) := by
-    unfold s
-    rw [dite_eq_left ⟨hi,p⟩]
-    exact (step i hi a p).choose_spec
-  let w := Nat.rec (motive:=fun _ => A) x s
+  obtain ⟨x, h⟩ := start
+  have : Nonempty A := ⟨x⟩
+  choose! s next using step
+  let w : ℕ → A := Nat.rec x s
   have ok i (hi : i ≤ N) : P i (w i) := by
     induction i with
     | zero => exact h
-    | succ i ih => exact (law i (w i) hi (ih (by omega))).1
-  exact ⟨w,ok,fun i hi => (law i _ hi (ok i hi.le)).2⟩
+    | succ i ih => exact (next i hi _ (ih (by omega))).1
+  exact ⟨w, ok, fun i hi => (next i hi _ (ok i hi.le)).2⟩
 
 abbrev Stopover := HistObj ×ᵢ Duet
 

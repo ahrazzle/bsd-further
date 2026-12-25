@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zonal
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.ZoneOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Zonal structure from a system of cuts on tapes
 
@@ -176,7 +176,9 @@ lemma proj_mul_eq (a : (W.place r).Killed h A) (le : h ≤ k) (S : Zone r) :
   have oh := C.proj_on S h
   have eq := congrArg (· * A.id) (C.down_proj a.nonneg le S)
   rwₒ [Arr.comp_mul_id,Arr.comp_mul_id,d] at eq
-  chase only [eq,C.proj_mul_on a S,C.proj_mul_on (a.of_le le) S]
+  rw [Arr.comp_id (C.proj_mul_on a S).src,
+    Arr.id_comp (C.proj_mul_on (a.of_le le) S).tgt] at eq
+  exact eq
 
 open Classical in
 def action (S : Zone r) (A : W.C.Ob) : W.C.Arr :=

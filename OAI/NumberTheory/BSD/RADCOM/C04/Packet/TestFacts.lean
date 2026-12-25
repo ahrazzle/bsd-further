@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Full
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
@@ -152,8 +153,7 @@ end PacketRF
 /-! ## Single-site grid -/
 
 /-- A singleton grid test. -/
-def GridTest.point (A : HMat ℕ) (v : QRow ℕ) (B : Box)
-    {n : ℕ} (g : E.grid (2 ^ n)) : GridTest E :=
+def GridTest.point (A : HMat ℕ) (v : QRow ℕ) (B : Box) {n : ℕ} (g : E.grid (2 ^ n)) : GridTest E :=
   ⟨A, B, {0}, fun _ => v, n, {fun _ => g}⟩
 
 variable {n : ℕ} {A : HMat ℕ} {v : QRow ℕ}

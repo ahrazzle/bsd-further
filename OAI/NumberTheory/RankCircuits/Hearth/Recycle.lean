@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Hearth.Play
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 open Igneous NSA
 
@@ -65,10 +64,6 @@ def Recyclable : Prop := ∀ g, Keeps g → ∃ i, D.Recycles S g i
 variable {D S} {g : Row ⟶ᵢ Row} {i : V.Aut}
 
 namespace Recycles
-
-theorem fire (h : D.Recycles S g i) (f : Fuel) (X) :
-    D.fire (f.rename g) (i X) = D.fire f X := by
-  simpa using h.cost (.burn f 1) X
 
 variable [A.BoxCompact]
 

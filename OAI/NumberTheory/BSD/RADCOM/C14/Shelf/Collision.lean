@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Defs
@@ -16,24 +17,23 @@ namespace Shelf.Board
 open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 open Addr
 
-variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
-  [Fintype ι] [Fintype κ]
+variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
 variable [W.Strict] [BackAPI]
-variable {M : Type 1} [RankLat M] {p : Param} {L : Lodge W R}
-  {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
+variable
+  {M : Type 1} [RankLat M]
+  {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
   (b : Board M p L v t ρ err)
-
 
 open Finset OAI.NumberTheory.ShaFiniteness.Edge
 
 variable [W.TensorCompat] [Nonempty ι] [Nonempty κ] {b} {η : ℝ}
 
-theorem pass (pos : 0 < η) (sm : b.Small η) {c d : Load} {y : F M}
-    (q : (b.broker c).Quote (b.tag c) y) (sub : d.Sub c) :
-    b.arena.Pass p η d y := by
+theorem pass
+    (pos : 0 < η) (sm : b.Small η)
+    {c d : Load} {y : F M} (q : (b.broker c).Quote (b.tag c) y) (sub : d.Sub c)
+    : b.arena.Pass p η d y := by
   have Q := (b.broker c).tariff
-  have qr : (b.broker c).Quote (b.root c d) (b.arena.root d y) :=
-    b.quote_root q _
+  have qr : (b.broker c).Quote (b.root c d) (b.arena.root d y) := b.quote_root q _
   constructor
   · intro i
     refine (Q.dist_sq_le qr (b.quote_hit qr d.s i)).trans ?_
@@ -51,16 +51,20 @@ theorem seed (pos : 0 < η) (sm : b.Small η) : b.arena.Seed p η := by
   intro c _
   obtain ⟨y, q, m, cap, supp⟩ := b.exists_play c
   obtain ⟨z, qz, away⟩ := b.exists_baseline c
-  refine ⟨y, z, ⟨m, cap, supp, b.play_ok q, fun _ sub _ => pass pos sm q sub⟩,
-    away, ((b.broker c).tariff.dist_sq_le q qz).trans ?_⟩
+  refine ⟨
+    y,
+    z,
+    ⟨m, cap, supp, b.play_ok q, fun _ sub _ => pass pos sm q sub⟩,
+    away,
+    ((b.broker c).tariff.dist_sq_le q qz).trans ?_
+  ⟩
   exact expect_le univ_nonempty (fun r _ => b.tag_dist r c)
 
 end Shelf.Board
 
 open Sheet
 
-public theorem shelf_collision [BackAPI] [Coh.BackLocal] [Crash.Impact.{1}] :
-    Shelf where
+public theorem shelf_collision [BackAPI] [Coh.BackLocal] [Crash.Impact.{1}] : Shelf where
   collision n l win torch := by
     obtain ⟨_, _, ⟨b⟩⟩ := Shelf.exists_board n l win torch
     obtain ⟨_, pos, sm⟩ := b.exists_small

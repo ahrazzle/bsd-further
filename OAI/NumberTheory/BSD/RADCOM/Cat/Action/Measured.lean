@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
@@ -28,29 +29,22 @@ def Measured (F : C.Map D) [F.PP] (q : D.Charge) (c : ℝ) : Prop :=
 namespace Measured
 variable {F : C.Map D} [F.PP] {q : D.Charge} {c : ℝ} (h : F.Measured q c)
 
-theorem of_obj [C.Reg] [F.ClosedSub]
-    (h : ∀ X, F.Dom X → q.obj (F.ob X) = X.rk * c) :
-    F.Measured q c := Preserves.of_obj h
+theorem of_obj [C.Reg] [F.ClosedSub] (h : ∀ X, F.Dom X → q.obj (F.ob X) = X.rk * c)
+    : F.Measured q c :=
+  Preserves.of_obj h
 
 include h
 
-theorem obj {X} (d : F.Dom X) : q.obj (F.ob X) = X.rk * c :=
-  Preserves.obj h d
+theorem obj {X} (d : F.Dom X) : q.obj (F.ob X) = X.rk * c := Preserves.obj h d
 
-theorem arr {f : C.Arr} (d : F.Dom f.src) (e : F.Dom f.tgt) :
-    q.arr (F.arr f) = len f * c :=
+theorem arr {f : C.Arr} (d : F.Dom f.src) (e : F.Dom f.tgt) : q.arr (F.arr f) = len f * c :=
   Preserves.arr h d e
 
-theorem cut {X U} (d : F.Dom X) (u : U ≤ X.full) :
-    q (F.cut U) = len U * c := h d u
+theorem cut {X U} (d : F.Dom X) (u : U ≤ X.full) : q (F.cut U) = len U * c := h d u
 
-theorem gap {X U V} (d : F.Dom X) (u : U ≤ X.full) (v : V ≤ X.full) :
-    q.gap (F.cut U) (F.cut V) = OAI.NumberTheory.HeckeWeil.AR.gap U V * c :=
+theorem gap {X U V} (d : F.Dom X) (u : U ≤ X.full) (v : V ≤ X.full)
+    : q.gap (F.cut U) (F.cut V) = OAI.NumberTheory.HeckeWeil.AR.gap U V * c :=
   (Preserves.gap h d u v).trans (sub_mul _ _ _).symm
-
-theorem d1 {X U V} (d : F.Dom X) (u : U ≤ X.full) (v : V ≤ X.full) :
-    q.d1 (F.cut U) (F.cut V) = dist U V * c := by
-  rw [Charge.d1, h.gap d u v, h.gap d v u, ← add_mul, Cut.dist_eq, d1_eq]
 
 theorem reflects [C.Ranked] (hc : c ≠ 0) : F.Reflects where
   le_of d U V u v e := by

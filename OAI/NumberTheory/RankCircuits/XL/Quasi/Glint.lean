@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
@@ -95,14 +96,11 @@ lemma L_covary (γ : SL(2,ℤ)) (hz : z ∉ lat (γ • τ)) :
 
 variable {N : ℕ} {s : ZMod N}
 
-def knot (s b : ZMod N) (τ : ℍ) : ℂ :=
-  (s.val*(τ:ℂ) + b.val)/N
+def knot (s b : ZMod N) (τ : ℍ) : ℂ := (s.val * (τ : ℂ) + b.val) / N
 
-def flick (s b : ZMod N) (τ : ℍ) (z : ℂ) : ℂ :=
-  -(L τ (knot s b τ + z/ω)/ω) - s.val/(N:ℂ)
+def flick (s b : ZMod N) (τ : ℍ) (z : ℂ) : ℂ := -(L τ (knot s b τ + z / ω) / ω) - s.val / (N : ℂ)
 
-def glint (s b : ZMod N) (τ : ℍ) : ℂ → ℂ :=
-  flick s b (times N τ)
+def glint (s b : ZMod N) (τ : ℍ) : ℂ → ℂ := flick s b (times N τ)
 
 variable [NeZero N]
 

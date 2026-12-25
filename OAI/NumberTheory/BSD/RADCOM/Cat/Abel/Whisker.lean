@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Core
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Mul
@@ -24,8 +25,7 @@ variable {I J K I' J' K' T S : Tile C}
 variable {a b c a' b' c' : C.Arr}
 
 /-- Clean for exactness. -/
-def Clean (K : Tile C) : Prop :=
-  K.lo = ⊥ ∨ C.PureRects
+def Clean (K : Tile C) : Prop := K.lo = ⊥ ∨ C.PureRects
 
 private lemma strip {U : C.Cut} (hu : U ≤ I.hi)
     (h : U = I.hi ∨ Clean K) :

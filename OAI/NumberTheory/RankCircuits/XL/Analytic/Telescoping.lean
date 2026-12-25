@@ -15,17 +15,18 @@ namespace FieldChart
 
 open Auto
 open Nat (Primes)
-open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
 variable {M N : ℕ}
 
 def down (d : N ∣ M) := ZMod.castHom d (ZMod N)
 
 def shuttle (d : N ∣ M) : ZMod N →+ ZMod M :=
-  ZMod.lift N ⟨(AddMonoidHom.mulLeft (↑(M/N) : ZMod M)).comp (Int.castAddHom _),
+  ZMod.lift N ⟨
+    (AddMonoidHom.mulLeft (↑(M / N) : ZMod M)).comp (Int.castAddHom _),
     by
-      change (↑(M/N) : ZMod M) * ((N:ℤ):ZMod M) = 0
-      rw [Int.cast_natCast, ← Nat.cast_mul, Nat.div_mul_cancel d, ZMod.natCast_self]⟩
+      change (↑(M / N) : ZMod M) * ((N : ℤ) : ZMod M) = 0
+      rw [Int.cast_natCast, ← Nat.cast_mul, Nat.div_mul_cancel d, ZMod.natCast_self]
+  ⟩
 
 lemma shuttle_int (d : N ∣ M) (x : ℤ) :
     shuttle d x = ↑(M/N) * (x : ZMod M) :=
@@ -43,8 +44,7 @@ lemma shuttle_val [NeZero N] (d : N ∣ M) (x : ZMod N) :
     shuttle d x = ↑(M/N) * (x.val : ZMod M) := by
   rw [← shuttle_nat, ZMod.natCast_zmod_val]
 
-def hoist (d : N ∣ M) : Col N →+ Col M :=
-  AddMonoidHom.prodMap (shuttle d) (shuttle d)
+def hoist (d : N ∣ M) : Col N →+ Col M := AddMonoidHom.prodMap (shuttle d) (shuttle d)
 
 def lower (d : N ∣ M) : Col M →+ Col N :=
   AddMonoidHom.prodMap (down d).toAddMonoidHom (down d).toAddMonoidHom

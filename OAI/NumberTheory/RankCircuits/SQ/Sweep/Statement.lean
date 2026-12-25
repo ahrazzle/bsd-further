@@ -17,7 +17,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run)
 
@@ -52,7 +51,6 @@ def tip (i d) := q.field.area (fun t => u.chip t i d)
 
 @[legal] theorem legal_target : Legal (target (q := q)) := by unfold target; legal
 @[legal] theorem legal_floor : Legal (floor (q := q)) := by unfold floor; legal
-@[legal] theorem legal_ceiling : Legal (ceiling (q := q)) := by unfold ceiling; legal
 @[legal] theorem legal_reply : Legal (reply (q := q)) := by unfold reply; legal
 @[legal] theorem legal_vertical : Legal (vertical (q := q)) := by unfold vertical; legal
 @[legal] theorem legal_expense : Legal (expense (q := q)) := by unfold expense; legal

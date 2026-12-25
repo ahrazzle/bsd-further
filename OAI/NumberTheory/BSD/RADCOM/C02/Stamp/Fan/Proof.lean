@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Fan
 import OAI.NumberTheory.HeckeWeil.T.Score.Joint
@@ -5,12 +6,12 @@ import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Fan
 
-open OAI.NumberTheory.BSD.RADCOM.Layout OAI.NumberTheory.HeckeWeil.T OAI.NumberTheory.Transcendence.Tensor
+open OAI.NumberTheory.BSD.RADCOM.Layout OAI.NumberTheory.HeckeWeil.T
+  OAI.NumberTheory.Transcendence.Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open scoped Classical
 
 variable {K : Type} [Field K] {C : Tariff K} (P : Price Site C)
-
 
 lemma extend {x y : Site} (h : 0 < dist x y) (m : Site) {ε : ℝ} (hε : 0 < ε) :
     ∃ p q : Site, 0 < dist p q ∧ (1/2:ℝ) • p + (1/2:ℝ) • q = m ∧
@@ -53,7 +54,6 @@ lemma copy_mid (na : ¬ C.arch) (hs : V.Score s) {f : X → B}
     show Prod.fst ∘ d = id from rfl, show Prod.snd ∘ d = id from rfl, View.map_id,
     Pi.add_apply, Pi.smul_apply, hm, sup_eq_left.mpr hp, sup_eq_left.mpr hq,
     ← add_smul, hab, one_smul, Price.mix_self hab] using h
-
 
 lemma fiber_copy (f : X → B) (T : X → K) (p : Site) (i : B) :
     P.score (V ⊔ View.copy p f) s ({x | f x = i}.indicator T) =
@@ -161,7 +161,7 @@ lemma relabel_rel (e : Hom L L) (p : Plane) (r s : D.Let L) :
   refine forall_congr' fun i => ?_
   rw [e.tag_map, Equiv.symm_apply_apply]
 
-lemma quote_bound (na : ¬C.arch) [Finite B] [Nonempty B]
+public theorem quote_bound (na : ¬C.arch) [Finite B] [Nonempty B]
     (σ : B → Hom L L) (g : Card K D L) {a : ℝ} (ha : 0 < a) :
     D.quote P g + ↑(a * Real.log (Nat.card B)) ≤ D.quote P (D.fan a σ g) := by
   let := Fintype.ofFinite B
@@ -198,19 +198,19 @@ lemma quote_bound (na : ¬C.arch) [Finite B] [Nonempty B]
     refine ⟨(((σ i).relabel D.alpha).symm r, x), ?_⟩
     simp
 
-public theorem bounds : FanBound where
-  quote na P _ _ _ _ _ _ σ g _ ha := quote_bound P na σ g ha
-  movement := by
-    intro K _ C _ τ D L B _ _ σ g a b h P z
-    let W (x : ℝ) : View Site (z.X × (g.X × B)) :=
-      (z.view.prod (g.view.prod (two 0 (D.spot x) B))).map (cloud 1)
-    have d : dist (cloud 1 (D.spot a)) (cloud 1 (D.spot b)) = b - a := by
-      rw [dist_cloud]
-      simp [dist_eq_norm, Decor.spot, neg_add_eq_sub, ← sub_smul,
-        norm_smul, D.unit, abs_of_nonneg (sub_nonneg.mpr h)]
-    have flux : Flux P (W a) (W b) ((b-a)*Real.log (Nat.card B)) := by
-      simp only [W, two, View.map_prod, View.map_sup, View.map_atom, ← d]
-      exact (((P.flux_atom _ _).sup_left _).prod_left _).prod_left _
-    exact flux.score ((z.hs.prod (D.fan a σ g).hs).map (cloud 1)) _
+public theorem movement [Finite B] [Nonempty B] (σ : B → Hom L L) (g : Card K D L)
+    {a b : ℝ} (h : a ≤ b) :
+    Gen.Cheaper C (D.fan b σ g) (D.fan a σ g) ((b - a) * Real.log (Nat.card B)) := by
+  intro P z
+  let W (x : ℝ) : View Site (z.X × (g.X × B)) :=
+    (z.view.prod (g.view.prod (two 0 (D.spot x) B))).map (cloud 1)
+  have d : dist (cloud 1 (D.spot a)) (cloud 1 (D.spot b)) = b - a := by
+    rw [dist_cloud]
+    simp [dist_eq_norm, Decor.spot, neg_add_eq_sub, ← sub_smul, norm_smul, D.unit,
+      abs_of_nonneg (sub_nonneg.mpr h)]
+  have flux : Flux P (W a) (W b) ((b - a) * Real.log (Nat.card B)) := by
+    simp only [W, two, View.map_prod, View.map_sup, View.map_atom, ← d]
+    exact (((P.flux_atom _ _).sup_left _).prod_left _).prod_left _
+  exact flux.score ((z.hs.prod (D.fan a σ g).hs).map (cloud 1)) _
 
 end OAI.NumberTheory.BSD.RADCOM.Stamp.Fan

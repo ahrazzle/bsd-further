@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Purity.Window
@@ -70,7 +71,19 @@ theorem collision [Nonempty ι] :
   apply (dist_sq_cap (D.probe_bound _) (D.probe_bound _)).trans
   rw [sub_neg_eq_add]
   apply (mul_le_mul_of_nonneg_left e (add_nonneg (M_pos p).le (M_pos p).le)).trans
-  money
+  -- `(M + M) * (6 / P ^ 19) = 12 / P ^ 17 ≤ 1 / P ^ 12`.
+  have hP := p.P_pos
+  have e : (M p + M p) * (6 * (1 / p.P ^ 19)) = 12 / p.P ^ 17 := by
+    unfold M; field_simp; ring
+  have h := p.div_P_pow_le (c := 12) (a := 12) (b := 17) (by norm_num) (by norm_num)
+  linear_combination e + h
 
 end Frame
+
+universe u
+
+/-- Thermal packing rigorously, as used by the edge argument. -/
+theorem packing : Packing.{u} where
+  collision D h := (D.frame h).some.collision
+
 end OAI.NumberTheory.ShaFiniteness.Thermal

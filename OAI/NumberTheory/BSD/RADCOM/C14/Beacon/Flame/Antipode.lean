@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Scaled
+import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Flags
 
 /-!
 # Finite antipode after rounding
@@ -21,7 +23,7 @@ variable {C : Sheet} [C.Length] [C.Complete] {X : C.Ob}
 
 theorem strict_score (simple : x.Simple) (t : ℝ) :
     ∃ m, t < m ∧ ∀ u, t < u → x.cut u ≤ x.cut m := by
-  have hf : (x.cut '' Ioi t).Finite := simple.step.finite.subset (image_subset_range ..)
+  have hf : (x.cut '' Ioi t).Finite := (simple_iff_finite.mp simple).subset (image_subset_range ..)
   obtain ⟨_,⟨m,hm,rfl⟩,max⟩ := hf.exists_maximal (nonempty_Ioi.image _)
   refine ⟨m,hm,fun u hu => ?_⟩
   rcases le_total u m with h | h
@@ -38,14 +40,13 @@ theorem antipode_eq (hx : x.host = X) (hy : y.host = X) (simple : x.Simple)
     -- Highest level not already accounted for
     let S : Set ℝ := {s | ¬ x.cut s ≤ (x+y).cut 0}
     have ne : S.Nonempty := by
-      obtain ⟨s,hs⟩ := simple.step.top
-      rw [hx] at hs
+      obtain ⟨s,hs⟩ := (simple.ladder hx).full.exists
       exact ⟨s,by simpa [S,hs]⟩
     have bd : BddAbove S := by
-      obtain ⟨t,ht⟩ := simple.step.bot
+      obtain ⟨t,ht⟩ := (simple.ladder hx).nil.exists
       exact ⟨t,fun s hs => le_of_not_ge fun h => hs ((x.anti h).trans (ht ▸ bot_le))⟩
     let s := sSup S
-    obtain ⟨a,ha,hleft⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp (simple.step.left s)
+    obtain ⟨a,ha,hleft⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp (simple.cut_left s)
     obtain ⟨r,hr,har⟩ := exists_lt_of_lt_csSup ne ha
     apply hr
     rw [show x.cut r = x.cut s from hleft ⟨har, le_csSup bd hr⟩]
@@ -70,37 +71,36 @@ theorem exists_antipode (hx : x.host = X) (simple : x.Simple) (P : C.Cut → Pro
     ∃ y : C.NFlag, y.host = X ∧ y.Simple ∧ (∀ t, P (y.cut t)) ∧ x + y = X.anchor 0 := by
   choose m hm max using strict_score simple
   let g (t : ℝ) := F (x.cut (m (-t)))
-  have step : Step X g := by
-    refine ⟨?_,?_,?_,?_,?_,?_⟩
-    · exact fun t => le_sup_right.trans (hF _).2.2.le
-    · exact fun s t h => anti (mem_range_self _) (mem_range_self _)
-        (max _ _ ((neg_le_neg h).trans_lt (hm _)))
+  have g_anti : Antitone g := fun s t h => anti (mem_range_self _) (mem_range_self _)
+    (max _ _ ((neg_le_neg h).trans_lt (hm _)))
+  have ladder : C14.Ladder X.full g := by
+    refine ⟨C14.Stepped.of_anti g_anti ?_ ?_, g_anti, ?_, ?_⟩
+    · exact ((simple_iff_finite.mp simple).image F).subset
+        (by rintro _ ⟨t,rfl⟩; exact ⟨_,mem_range_self _,rfl⟩)
     · intro t
       apply mem_nhdsLE_iff_exists_Ioc_subset.mpr
       refine ⟨-m (-t), neg_lt.mp (hm _), fun s hs => ?_⟩
       apply congrArg F
       exact le_antisymm (max _ _ ((neg_le_neg hs.2).trans_lt (hm _)))
         (max _ _ (neg_lt.mp hs.1))
-    · obtain ⟨a,ha⟩ := simple.step.bot
-      refine ⟨-a,?_⟩
-      rw [← (hF (m (- -a))).2.2]
-      have bot := bot_unique ((x.anti (hm a).le).trans ha.le)
+    · -- For `t ≤ -a`, the level `x.cut (m (-t))` is `⊥`, so `g t` is the complement of `⊥`.
+      obtain ⟨a,ha⟩ := (simple.ladder hx).nil.exists
+      filter_upwards [eventually_le_atBot (-a)] with t ht
+      rw [← (hF (m (-t))).2.2]
+      have bot := bot_unique ((x.anti ((le_neg.mp ht).trans (hm _).le)).trans ha.le)
       simp [g,bot]
-    · obtain ⟨a,ha⟩ := simple.step.top
-      rw [hx] at ha
-      obtain ⟨b,hb⟩ := exists_lt a
-      refine ⟨-b,?_⟩
-      simp only [g, neg_neg]
-      have le : F (x.cut (m b)) ≤ x.cut (m b) :=
-        le_sup_right.trans ((hF _).2.2.le.trans (ha.ge.trans (max b a hb)))
+    · -- For `t > -a`, the level `x.cut (m (-t))` is full, so `g t` is the complement of `X.full`.
+      obtain ⟨a,ha⟩ := (simple.ladder hx).full.exists
+      filter_upwards [eventually_gt_atTop (-a)] with t ht
+      show F (x.cut (m (-t))) = ⊥
+      have le : F (x.cut (m (-t))) ≤ x.cut (m (-t)) :=
+        le_sup_right.trans ((hF _).2.2.le.trans (ha.ge.trans (max _ a (neg_lt.mp ht))))
       exact ((hF _).2.1.mono_left le).eq_bot_of_self
-    · exact (simple.step.finite.image F).subset
-        (by rintro _ ⟨t,rfl⟩; exact ⟨_,mem_range_self _,rfl⟩)
-  refine ⟨X.flag g,rfl,step.simple,fun t => ?_,
+  refine ⟨X.flag g,rfl,ladder.simple,fun t => ?_,
     antipode_eq hx rfl simple (fun s t h => ?_) (fun s => ?_)⟩
-  · rw [step.cut_flag]; exact (hF _).1
-  · rw [step.cut_flag]; exact (hF _).2.1.mono_left (max _ _ (by linarith))
-  · simp only [step.cut_flag, g, neg_neg]
+  · rw [ladder.cut_flag]; exact (hF _).1
+  · rw [ladder.cut_flag]; exact (hF _).2.1.mono_left (max _ _ (by linarith))
+  · simp only [ladder.cut_flag, g, neg_neg]
     exact ⟨_,hm s,(hF _).2.2⟩
 
 end Sheet.NFlag

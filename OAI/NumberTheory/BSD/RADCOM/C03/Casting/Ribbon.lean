@@ -18,8 +18,7 @@ open OAI.NumberTheory.HeckeWeil AR G C02
 
 variable {c : Loom} {X Y Z : Shape c} {a b d : c.g.G}
 
-def Ribbon (X Y : Shape c) :=
-  (a : c.g.G) → Wire (c.g.R a) (X.Slot a) (Y.Slot a)
+def Ribbon (X Y : Shape c) := (a : c.g.G) → Wire (c.g.R a) (X.Slot a) (Y.Slot a)
 
 namespace Ribbon
 
@@ -31,15 +30,13 @@ def mk (u : (a : c.g.G) → Wire (c.g.R a) (X.Slot a) (Y.Slot a)) : Ribbon X Y :
 instance : AddCommGroup (Ribbon X Y) :=
   inferInstanceAs (AddCommGroup ((a : c.g.G) → Wire (c.g.R a) (X.Slot a) (Y.Slot a)))
 
-def comp (u : Ribbon Y Z) (v : Ribbon X Y) : Ribbon X Z :=
-  mk fun a => u a * v a
+def comp (u : Ribbon Y Z) (v : Ribbon X Y) : Ribbon X Z := mk fun a => u a * v a
 
 def unit (X : Shape c) : Ribbon X X := mk fun _ => 1
 
 def scal (X : Shape c) (q : ℚ) : Ribbon X X := mk fun _ => q • 1
 
-def cast (h : X = Y) : Ribbon X Y :=
-  mk fun a => Wire.fwd _ (Shape.castSlot h a)
+def cast (h : X = Y) : Ribbon X Y := mk fun a => Wire.fwd _ (Shape.castSlot h a)
 
 lemma cast_rfl : cast (rfl : X = X) = unit X := ext fun _ => Wire.fwd_id
 
@@ -56,9 +53,10 @@ variable {X' Y' Z' : Shape c}
 
 open Wire
 
-def tensor (u : Ribbon X X') (v : Ribbon Y Y') : Ribbon (X*Y) (X'*Y') :=
-  mk fun d => (exists_sections (X.divides Y d) (X'.divides Y' d)
-    (fun p => Wire.tensor (c.g.zip p.2) (u _) (v _))).choose
+def tensor (u : Ribbon X X') (v : Ribbon Y Y') : Ribbon (X * Y) (X' * Y') :=
+  mk fun d =>
+    (exists_sections (X.divides Y d) (X'.divides Y' d)
+      (fun p => Wire.tensor (c.g.zip p.2) (u _) (v _))).choose
 
 lemma sec (u : Ribbon X X') (v : Ribbon Y Y') (p : a*b=d) :
     Section (X.cat Y p) (X'.cat Y' p) (Wire.tensor (c.g.zip p) (u a) (v b)) (tensor u v d) :=

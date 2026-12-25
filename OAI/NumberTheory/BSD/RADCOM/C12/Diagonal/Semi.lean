@@ -17,9 +17,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 open QMat hiding mul_one one_mul

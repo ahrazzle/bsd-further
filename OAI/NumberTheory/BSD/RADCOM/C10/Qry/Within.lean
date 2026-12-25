@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Trial
@@ -38,13 +39,14 @@ namespace Room
 variable {G : QGroup} {I₀ I : Type}
 
 /-- Diagonal pulses of a configuration. -/
-@[expose] noncomputable def pulseSeq (q : Cfg G NW) (j : NW → ℕ) : Signal where
+@[expose]
+noncomputable def pulseSeq (q : Cfg G NW) (j : NW → ℕ) : Signal where
   val i := q.pulse i (j i)
   norm_bdd := by
     simp only [Cfg.q_pulse]
     exact q.actual_bdd
   offset_bdd := by
-    obtain ⟨c,h⟩ := q.pulse_offset_bdd 0
+    obtain ⟨c, h⟩ := q.pulse_offset_bdd 0
     exact ⟨c, fun _ => h _ _ (Nat.cast_nonneg _)⟩
 
 lemma pulseSeq_q (q : Cfg G NW) (j : NW → ℕ) :
@@ -85,79 +87,64 @@ lemma probe_support (hq : Cfg.probe NW.ul q = (QMat.select e).adj * x)
 
 end
 
-variable {W : Coh} [W.Core] {a : ℕ} (r : Room W G a)
-    [UPTheory] [r.Good]
+variable {W : Coh} [W.Core] {a : ℕ} (r : Room W G a) [UPTheory] [r.Good]
 
-theorem toLen (Uj : Ultrafilter ℕ) (d : Desk) (q : d.I → Cfg G NW) :
-    Tendsto (fun ij => len (r.zCut d q ij)) (NW.total Uj)
-      (𝓝 (len (d.core r.limit))) :=
+theorem toLen (Uj : Ultrafilter ℕ) (d : Desk) (q : d.I → Cfg G NW)
+    : Tendsto (fun ij => len (r.zCut d q ij)) (NW.total Uj) (𝓝 (len (d.core r.limit))) :=
   NW.tendsto_total_of_all Uj fun j => r.tendsto_len_zone d (fun k => pulseSeq (q k) j)
 
 omit [UPTheory] [r.Good] in
-theorem toDev [r.Moments] (Uj : Ultrafilter ℕ) (d : Desk) (hd : d.P.base.PosDef)
-      (q : d.I → Cfg G NW)
-      {y : NW → W.N.Ob} (hy : UP.Fits NW.ul y) :
-    Tendsto (fun ij => (r.zDeg d q ij (y ij.1)).slope.dev 0)
-      (NW.total Uj) (𝓝 0) :=
-  NW.tendsto_total_of_all Uj fun j =>
-    Moments.testD_dev (r := r) d hd (fun k => pulseSeq (q k) j) hy
+theorem toDev
+    [r.Moments]
+    (Uj : Ultrafilter ℕ)
+    (d : Desk) (hd : d.P.base.PosDef) (q : d.I → Cfg G NW)
+    {y : NW → W.N.Ob} (hy : UP.Fits NW.ul y)
+    : Tendsto (fun ij => (r.zDeg d q ij (y ij.1)).slope.dev 0) (NW.total Uj) (𝓝 0) :=
+  NW.tendsto_total_of_all Uj fun j => Moments.testD_dev (r := r) d hd (fun k => pulseSeq (q k) j) hy
 
 section
-variable (Uj : Ultrafilter ℕ) [FreeUl Uj] [Fintype I] {q : I → Cfg G NW}
-    (hq : ∀ k, (q k).IsH) (i : NW) (t : I ↪ ℕ) (A : Atom I)
+variable
+  (Uj : Ultrafilter ℕ) [FreeUl Uj] [Fintype I]
+  {q : I → Cfg G NW} (hq : ∀ k, (q k).IsH)
+  (i : NW) (t : I ↪ ℕ) (A : Atom I)
 include hq
 
 /-- An H query has negligible atom rank loss on the inner index. -/
 lemma tendsto_query_H :
     Tendsto (fun j : ℕ => len (r.query i t A (fun k => (q k).pulse i j))) Uj
       (𝓝 (len ((r.kit i).atom t A))) := by
-  refine tendsto_order.2 ⟨?_, fun b hb => .of_forall fun j => ?_⟩
-  · intro b hb
-    obtain ⟨C,hC⟩ := (Set.finite_range (fun k => ‖(q k).actual i‖)).bddAbove
-    obtain ⟨K,h⟩ := r.query_loss i t A C (sub_pos.mpr hb)
-    have hst : ∀ᶠ j in (Uj : Filter ℕ), K ≤ ((j : ℕ) : ℝ) :=
-      FreeUl.le_atTop Uj (tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop K))
-    filter_upwards [hst] with j hj
-    apply (sub_lt_sub_iff_left (len ((r.kit i).atom t A))).mp
-    apply h
-    · intro k
-      rw [Cfg.q_pulse]
-      exact hC ⟨k,rfl⟩
-    · intro k
-      rw [Cfg.pulse_eq_of_isH _ NW.ul (hq k)]
-      intro hk
-      rw [Pulse.offset_make (fun h => hk (by rw [h, Pulse.make_zero]))]
-      exact hj
-  · have he := W.νη.len_cut (W.νη.dom_all _) ((r.kit i).atom_le t A)
-    exact lt_of_le_of_lt ((len_mono (r.query_le ..)).trans_eq he) hb
+  simp_rw [fun k => Cfg.pulse_eq_of_isH _ NW.ul (hq k)]
+  exact (r.query_late i t A fun k => (q k).value NW.ul).comp
+    (tendsto_natCast_atTop_atTop.mono_left (FreeUl.le_atTop Uj))
 
 end
 
-theorem toLen_H (Uj : Ultrafilter ℕ) [FreeUl Uj] (d : Desk)
-      {q : d.I → Cfg G NW} (hq : ∀ k, (q k).IsH) (i : NW) :
-    Tendsto (fun j => len (r.zCut d q (i,j))) Uj
-      (𝓝 (len (d.core (r.kit i)))) := by
+theorem toLen_H
+    (Uj : Ultrafilter ℕ) [FreeUl Uj] (d : Desk) {q : d.I → Cfg G NW} (hq : ∀ k, (q k).IsH) (i : NW)
+    : Tendsto (fun j => len (r.zCut d q (i, j))) Uj (𝓝 (len (d.core (r.kit i)))) := by
   rw [d.core_eq]
   exact r.tendsto_query_H Uj hq i _ _
 
 variable [r.limit.PPLaw]
 
-theorem toPressure [r.Moments] [r.limit.PPRank] [r.limit.RawPress] [r.limit.PPLL]
-      (Uj : Ultrafilter ℕ)
-      {I₀ I : Type} [Fintype I₀] [Fintype I]
-      {P₀ : Pins I₀} {P : Pins I} {c : Ctx P} {X} (hx : P.Legal X) (hc : c.Weighs X)
-      {q : c.I → Cfg G NW} {x : QCol I}
-      (hq : Cfg.probe NW.ul q = (QMat.select c.incl.anc).adj * x)
-      {e : PinEmb P₀ P} (he : Function.Surjective e.pin) (hz : QMat.select e.anc * x = 0)
-      {Y : r.limit.N.Ob} {y : NW → W.N.Ob}
-      (hy : UP.Fits NW.ul y) (hY : UP.ob NW.ul y = Y)
-      {ι : Type} [Fintype ι] {p : Pens ι (Term r.limit P₀ Y)}
-      (hp : p.Nonneg) (t : ℝ)
-      {us : ι → NW → W.N.Cut}
-      (hu : ∀ k, r.RepCut c.toDesk y (us k) ((p.tgt k).eval (c.restrict e))) :
-    Tendsto (fun ij => (r.zDeg c.toDesk q ij (y ij.1)).P (realPens p.w us ij.1) t)
-      (NW.total Uj) (𝓝 (len (c.core r.limit) *
-        r.limit.W (X.select e.anc) (QMat.select e.anc * (X.mat * x)) p t)) := by
+theorem toPressure
+    [r.Moments] [r.limit.PPRank] [r.limit.RawPress] [r.limit.PPLL]
+    (Uj : Ultrafilter ℕ)
+    {I₀ I : Type} [Fintype I₀] [Fintype I]
+    {P₀ : Pins I₀} {P : Pins I} {c : Ctx P} {X} (hx : P.Legal X) (hc : c.Weighs X)
+    {q : c.I → Cfg G NW} {x : QCol I} (hq : Cfg.probe NW.ul q = (QMat.select c.incl.anc).adj * x)
+    {e : PinEmb P₀ P} (he : Function.Surjective e.pin) (hz : QMat.select e.anc * x = 0)
+    {Y : r.limit.N.Ob} {y : NW → W.N.Ob} (hy : UP.Fits NW.ul y) (hY : UP.ob NW.ul y = Y)
+    {ι : Type} [Fintype ι]
+    {p : Pens ι (Term r.limit P₀ Y)} (hp : p.Nonneg)
+    (t : ℝ)
+    {us : ι → NW → W.N.Cut} (hu : ∀ k, r.RepCut c.toDesk y (us k) ((p.tgt k).eval (c.restrict e)))
+    : Tendsto
+      (fun ij => (r.zDeg c.toDesk q ij (y ij.1)).P (realPens p.w us ij.1) t)
+      (NW.total Uj)
+      (𝓝
+        (len (c.core r.limit)
+          * r.limit.W (X.select e.anc) (QMat.select e.anc * (X.mat * x)) p t)) := by
   refine NW.tendsto_total_of_all Uj ?_
   intro j
   let σ k := pulseSeq (q k) j
@@ -165,17 +152,15 @@ theorem toPressure [r.Moments] [r.limit.PPRank] [r.limit.RawPress] [r.limit.PPLL
     refine ⟨he, fun k => pulseSeq_zero _ ?_ _⟩
     rw [probe_value hq, ← QMat.select_mul_apply, hz]
     rfl
-  have hs : sigCol (σ ∘ c.incl.anc) = x := by
-    rw [sigCol_comp, sigCol_pulseSeq, probe_pull hq]
+  have hs : sigCol (σ ∘ c.incl.anc) = x := by rw [sigCol_comp, sigCol_pulseSeq, probe_pull hq]
   rw [← hs, ← Kit.R_eq_W hx hf hp]
-  apply r.testD_pressure hx hc σ (probe_support hq j) ⟨hy,hY⟩ (p := p.map (·.lift e)) hp t
+  apply r.testD_pressure hx hc σ (probe_support hq j) ⟨hy, hY⟩ (p := p.map (·.lift e)) hp t
   intro k
   change r.RepCut _ _ _ (((p.tgt k).lift e).eval c)
   rw [Term.eval_lift]
   exact hu k
 
-variable [Fintype I] {ι : Type} [Fintype ι] {P : Pins I}
-    {c : Ctx P} {Y : r.limit.N.Ob}
+variable [Fintype I] {ι : Type} [Fintype ι] {P : Pins I} {c : Ctx P} {Y : r.limit.N.Ob}
 
 omit [r.limit.PPLaw] in
 private lemma trial_push (c : Ctx P) (v : Ind I) (p : Pens ι (Term r.limit P Y))
@@ -215,48 +200,61 @@ private lemma tendsto_push {X} (hc : c.Weighs X) {σ : c.I → Signal}
   congr 2
   exact Pens.ext rfl (funext (by rintro (_|_) <;> rfl))
 
-theorem toStar {I : Type} [Fintype I] {P : Pins I}
-      (x : QCol I) {Y : r.limit.N.Ob} {m : ℝ} (hm : 0 ≤ m)
-      {ι : Type} [Fintype ι] {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg)
-      {ℓ t : ℝ} (hℓ : 0 < ℓ) (ht : ℓ < t) :
-    ∃ (L : r.limit.N.Ob) (Z : Term r.limit P (Y * L)), L.rk = ℓ ∧
-      ∀ (Uj : Ultrafilter ℕ) [FreeUl Uj]
-        {c : Ctx P} {X}, P.Legal X → c.Weighs X → r.limit.M X x = m →
-        ∀ {q : c.I → Cfg G NW},
-        Cfg.probe NW.ul q = (QMat.select c.incl.anc).adj * x →
-        (∀ k i (j : ℕ), (q k).pulse i j = .make (Cfg.probe NW.ul q k ()) 0) →
-        ∀ {y : NW → W.N.Ob}, UP.Fits NW.ul y → UP.ob NW.ul y = Y →
-        ∀ {us : ι → NW → W.N.Cut},
-        (∀ k, r.RepCut c.toDesk y (us k) ((p.tgt k).eval c)) →
-        ∀ {v : NW → W.N.Cut} {V}, r.RepCut c.toDesk y v V →
-        Tendsto (fun ij =>
-          let D := r.zDeg c.toDesk q ij (y ij.1)
-          let p' := realPens p.w us ij.1
-          D.P (p'.push ℓ (W.νη.cut (v ij.1))) t - D.P (p'.push ℓ ⊥) t)
-          (NW.total Uj) (𝓝 (len (Z.eval c ⊓ V * L.full))) := by
-  let v : Ind I :=
-    ⟨fun k => Signal.const (.make (x k ()) 0), m+t, max _ (ℓ+p.mass),
-      add_nonneg hm (hℓ.trans ht).le, le_max_left _ _⟩
+theorem toStar
+    {I : Type} [Fintype I]
+    {P : Pins I}
+    (x : QCol I)
+    {Y : r.limit.N.Ob} {m : ℝ} (hm : 0 ≤ m)
+    {ι : Type} [Fintype ι]
+    {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg)
+    {ℓ t : ℝ} (hℓ : 0 < ℓ) (ht : ℓ < t)
+    : ∃ (L : r.limit.N.Ob) (Z : Term r.limit P (Y * L)),
+      L.rk = ℓ
+        ∧ ∀ (Uj : Ultrafilter ℕ) [FreeUl Uj] {c : Ctx P} {X},
+          P.Legal X → c.Weighs X → r.limit.M X x = m
+            → ∀ {q : c.I → Cfg G NW},
+              Cfg.probe NW.ul q = (QMat.select c.incl.anc).adj * x
+                → (∀ k i (j : ℕ), (q k).pulse i j = .make (Cfg.probe NW.ul q k ()) 0)
+                → ∀ {y : NW → W.N.Ob},
+                  UP.Fits NW.ul y → UP.ob NW.ul y = Y
+                    → ∀ {us : ι → NW → W.N.Cut},
+                      (∀ k, r.RepCut c.toDesk y (us k) ((p.tgt k).eval c))
+                        → ∀ {v : NW → W.N.Cut} {V},
+                          r.RepCut c.toDesk y v V
+                            → Tendsto
+                              (fun ij =>
+                                let D := r.zDeg c.toDesk q ij (y ij.1)
+                                let p' := realPens p.w us ij.1
+                                D.P (p'.push ℓ (W.νη.cut (v ij.1))) t - D.P (p'.push ℓ ⊥) t)
+                              (NW.total Uj) (𝓝 (len (Z.eval c ⊓ V * L.full))) := by
+  let v : Ind I := ⟨
+    fun k => Signal.const (.make (x k ()) 0),
+    m + t,
+    max _ (ℓ + p.mass),
+    add_nonneg hm (hℓ.trans ht).le,
+    le_max_left _ _
+  ⟩
   obtain ⟨lo, fit⟩ := Fits.pack_extra (h := v.h) hp hℓ.le (le_max_right _ _)
   refine ⟨_, r.limit.starImage v 0 p lo 0 ℓ, ?_, ?_⟩
   · rw [r.limit.rk_window v 0 hℓ.le, sub_zero]
-    change ℓ - 0 ≤ m+t
+    change ℓ - 0 ≤ m + t
     linarith
   intro Uj _ c X _ hc hx q hq hpulse y hy hY us hu w V hw
   refine NW.tendsto_total_of_all Uj fun j => ?_
   let σ k := pulseSeq (q k) j
   have hv : v.ask = σ ∘ c.incl.anc := by
-    apply funext; intro k
+    apply funext
+    intro k
     apply Signal.ext
-    apply funext; intro i
+    apply funext
+    intro i
     change Pulse.make (x k ()) 0 = (q (c.incl.anc k)).pulse i (j i)
     rw [hpulse, Cfg.probe_apply, probe_value hq]
   have hb : v.b = r.limit.M X v.col + t := by
     rw [Ind.col_eq, hv, sigCol_comp, sigCol_pulseSeq, probe_pull hq, hx]
-  have hbot : r.RepCut c.toDesk y (fun _ => ⊥) ⊥ :=
-    ⟨.of_forall fun _ => bot_le, UP.cut_bot ..⟩
-  have h₁ := r.tendsto_push hc (probe_support hq j) ⟨hy,hY⟩ hv hb fit hu hw
-  have h₂ := r.tendsto_push hc (probe_support hq j) ⟨hy,hY⟩ hv hb fit hu hbot
+  have hbot : r.RepCut c.toDesk y (fun _ => ⊥) ⊥ := ⟨.of_forall fun _ => bot_le, UP.cut_bot ..⟩
+  have h₁ := r.tendsto_push hc (probe_support hq j) ⟨hy, hY⟩ hv hb fit hu hw
+  have h₂ := r.tendsto_push hc (probe_support hq j) ⟨hy, hY⟩ hv hb fit hu hbot
   rw [W.νη.cut_bot, Rectangle.bot_mul] at h₂
   rw [Kit.len_starImage_inf _ _ _ _ _ _ _ (Kit.project_on ..)]
   exact h₁.sub h₂

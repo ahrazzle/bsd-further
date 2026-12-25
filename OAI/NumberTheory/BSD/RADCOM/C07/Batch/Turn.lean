@@ -14,7 +14,6 @@ flat cut X we compute both images exactly.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Pen
@@ -283,8 +282,6 @@ def push : Turn T D where
   s := p.s
   t := p.t
   g u := (p.g u).push η
-
-@[simp] theorem push_d : (p.push η).d = p.d := rfl
 
 variable {p F} [η.Total]
 

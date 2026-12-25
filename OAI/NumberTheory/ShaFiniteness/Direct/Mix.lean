@@ -26,8 +26,7 @@ variable [FTh L]
 def Fits (x : F L) : Prop := ∀ t, b.Split (cut x t)
 
 /-- Assemble a blockwise choice. The fit condition on inputs is not required. -/
-def mix (x : ι → F L) : F L :=
-  assemble (F L) (fun t => b.glue fun i => cut (x i) t)
+def mix (x : ι → F L) : F L := assemble (F L) (fun t => b.glue fun i => cut (x i) t)
 
 /-- Scalar scores per block. -/
 def flag (s : ι → ℝ) : F L := b.mix fun i => anchor (s i)
@@ -101,8 +100,5 @@ lemma cut_flag (s : ι → ℝ) (t : ℝ) : cut (b.flag s) t = b.mask {i | t ≤
 
 lemma Fits.mix_const {b : Blocks L ι} {x} (hx : b.Fits x) : b.mix (fun _ => x) = x :=
   cut_ext fun t => (cut_mix ..).trans (hx t)
-
-lemma Fits.shift {b : Blocks L ι} {x} (hx : b.Fits x) (s : ℝ) : b.Fits (shift x s) := by
-  intro t; rw [cut_shift]; apply hx
 
 end OAI.NumberTheory.ShaFiniteness.Blocks

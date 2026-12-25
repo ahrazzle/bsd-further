@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Kayak.Stable
 
@@ -5,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Kayak.Stable
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XTR.Kayak
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
@@ -18,7 +17,6 @@ abbrev Flip := Toss rounds
 open scoped Classical
 
 def choose (t) (p) (b : Bit) := if b = std false then left t p else rhs t p
-@[legal] theorem legal_choose : Legal choose := by unfold choose; legal
 
 theorem getRoad :
     ∃ R : fixed ℕ ⟶ᵢ Stream ⟶ᵢ Flip ⟶ᵢ Mask, ∀ t w b i,

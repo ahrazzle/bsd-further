@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Boundary
@@ -17,13 +18,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
-
-open scoped OnePoint
 
 /-- A choice of visible endpoints. -/
 structure Palette (ok : GA → P → Prop) : Prop where
@@ -32,8 +29,8 @@ structure Palette (ok : GA → P → Prop) : Prop where
   smooth : ∀ᶠ u in 𝓝 1, ∀ g x, ok (g * u) x ↔ ok g x
 
 /-- Laws for a partial symbol on the visible endpoints. -/
-structure Visible (ok : GA → P → Prop)
-    {W : Type*} [AddCommGroup W] (f : GA → P → P → W) : Prop where
+structure Visible (ok : GA → P → Prop) {W : Type*} [AddCommGroup W] (f : GA → P → P → W)
+    : Prop where
   chain : ∀ g x y z, ok g x → ok g y → ok g z → f g x y + f g y z = f g x z
   rat : ∀ γ g x y, ok g x → ok g y → f (irat γ * g) (γ • x) (γ • y) = f g x y
   smooth : ∀ᶠ u in 𝓝 1, ∀ g x y, ok g x → ok g y → f (g * u) x y = f g x y
@@ -97,42 +94,41 @@ private lemma paths (h : Visible ok f)
   rw [r x y hx hy, sub_eq_iff_eq_add']
   exact (h.chain _ _ _ _ ha hx hy).symm
 
-theorem extend (h : Visible ok f) :
-    ∃ s : Symb W, ∀ g x y, ok g x → ok g y → s g x y = f g x y := by
-  obtain ⟨N,hN,i⟩ := Level.full_basis_ga.eventually_iff.mp (c.smooth.and h.smooth)
-  obtain ⟨b,hb,bound⟩ := h.bound
-  let B := 3*b
-  let M := B*N
-  have big : 2 < B*N := by
-    have r : 0 < b*N := Nat.pos_of_ne_zero (mul_ne_zero hb hN)
+theorem extend (h : Visible ok f) : ∃ s : Symb W, ∀ g x y, ok g x → ok g y → s g x y = f g x y := by
+  obtain ⟨N, hN, i⟩ := Level.full_basis_ga.eventually_iff.mp (c.smooth.and h.smooth)
+  obtain ⟨b, hb, bound⟩ := h.bound
+  let B := 3 * b
+  let M := B * N
+  have big : 2 < B * N := by
+    have r : 0 < b * N := Nat.pos_of_ne_zero (mul_ne_zero hb hN)
     unfold B
     rw [mul_assoc]
     omega
   have pos : M ≠ 0 := by unfold M; omega
   have : NeZero M := ⟨pos⟩
-  have at_k (k : KA) : ∃ F : Paths W, (∀ γ ∈ GammaQ M, γ • F = F) ∧
-      ∀ x y, ok (ig k) x → ok (ig k) y → F x y = f (ig k) x y := by
-    have fix (γ) (m : γ ∈ GammaQ N) :=
-      i ((mem_GammaQ_iff_conj N k γ).mp m)
+  have at_k (k : KA)
+      : ∃ F : Paths W,
+        (∀ γ ∈ GammaQ M, γ • F = F) ∧ ∀ x y, ok (ig k) x → ok (ig k) y → F x y = f (ig k) x y := by
+    have fix (γ) (m : γ ∈ GammaQ N) := i ((mem_GammaQ_iff_conj N k γ).mp m)
     have inv (γ) (m : γ ∈ GammaQ N) (x) : ok (ig k) (γ • x) ↔ ok (ig k) x := by
       rw [← (fix γ m).1, ← mul_assoc, mul_inv_cancel_left, c.rat]
     apply c.paths h big _ inv
     · intro γ m x y hx hy
-      rw [← (fix γ m).2 _ _ _ ((inv γ m x).mpr hx) ((inv γ m y).mpr hy),
-        ← mul_assoc, mul_inv_cancel_left, h.rat _ _ _ _ hx hy]
+      rw [← (fix γ m).2 _ _ _ ((inv γ m x).mpr hx) ((inv γ m y).mpr hy), ← mul_assoc,
+        mul_inv_cancel_left, h.rat _ _ _ _ hx hy]
     · intro x y hx hy
-      rw [show B = 3*b from rfl,mul_smul,bound _ _ _ hx hy,smul_zero]
+      rw [show B = 3 * b from rfl, mul_smul, bound _ _ _ hx hy, smul_zero]
   choose F fix law using fun j => at_k (compRep M j)
-  obtain ⟨s,fs,hs⟩ := exists_sect_comp M F fix
-  refine ⟨s,fun g x y hx hy => ?_⟩
-  obtain ⟨j,γ,u,m,rfl⟩ := cover_comp M g
-  obtain ⟨x,rfl⟩ : ∃ w, γ • w = x := ⟨_,smul_inv_smul γ x⟩
-  obtain ⟨y,rfl⟩ : ∃ w, γ • w = y := ⟨_,smul_inv_smul γ y⟩
+  obtain ⟨s, fs, hs⟩ := exists_sect_comp M F fix
+  refine ⟨s, fun g x y hx hy => ?_⟩
+  obtain ⟨j, γ, u, m, rfl⟩ := cover_comp M g
+  obtain ⟨x, rfl⟩ : ∃ w, γ • w = x := ⟨_, smul_inv_smul γ x⟩
+  obtain ⟨y, rfl⟩ : ∃ w, γ • w = y := ⟨_, smul_inv_smul γ y⟩
   have z := i (Level.ga_mono (Level.full_anti pos (dvd_mul_left ..)) m)
   rw [z.1] at hx hy
-  rw [fs.sect m,Symb.eqv,z.2 _ _ _ hx hy,hs]
+  rw [fs.sect m, Symb.eqv, z.2 _ _ _ hx hy, hs]
   rw [c.rat] at hx hy
-  rw [law j x y hx hy,h.rat _ _ _ _ hx hy]
+  rw [law j x y hx hy, h.rat _ _ _ _ hx hy]
 
 end Palette
 

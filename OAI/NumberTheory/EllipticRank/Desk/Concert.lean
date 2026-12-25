@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Output
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Output
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA Growth ScaleSeq HX
-set_option synthInstance.maxSize 4096
 
 abbrev precision := QS 502900000
 
@@ -22,7 +22,6 @@ attribute [instance] Concert.finite
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 /-- The desired flagged certificate (part of an album). -/
-abbrev Concert.Book (p : Concert) (V : C.Obj) :=
-  Cert V precision certRadius lanes p.menu
+abbrev Concert.Book (p : Concert) (V : C.Obj) := Cert V precision certRadius lanes p.menu
 
 end OAI.NumberTheory.RankCircuits.XTR

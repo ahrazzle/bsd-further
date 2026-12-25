@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenWidth
 /-!
 # Transformations of Euler polynomials and tests
 
-* `Sound.ep_pull`, `ep_slice`, `ep_ren`, etc.
+* `Sound.ep_pull`
 * `Valid.pushT`, `Good.pushT`: push along strict maps
 * `Tests.J_pushT`, `Pen.ep_rank_pushT`
 -/
@@ -31,12 +31,6 @@ lemma ep_over {D' : Set (HMat ℕ)}
     (F.over D').ep ν = F.ep ν :=
   (h.over hs hd hne).ep_congr hν h rfl fun _ _ => rfl
 
-lemma ep_slice (hs : S ⊆ F.supp) (hne : (F.slice S b).dom.Nonempty) (hu : u.On S) :
-    (F.slice S b).ep ν u = F.ep ν (u+b) :=
-  let g := h.slice hs hne
-  g.cone.eq_on (g.ink_ep hν) ((h.ink_ep hν).shift b)
-    (fun _ hw => (g.ep_eq hν hw).trans (h.ep_eq hν hw.2).symm) u hu
-
 lemma ep_pull (hq : FitsPull S F.supp Q) (hne : (F.pull S Q b).dom.Nonempty)
     (hu : u.On S) : (F.pull S Q b).ep ν u = F.ep ν (u.pull Q + b) :=
   let g := h.pull hq hne
@@ -44,16 +38,6 @@ lemma ep_pull (hq : FitsPull S F.supp Q) (hne : (F.pull S Q b).dom.Nonempty)
     (fun _ hw => (g.ep_eq hν hw).trans (h.ep_eq hν hw.2).symm) u hu
 
 variable {f : ℕ → ℕ}
-
-lemma ep_renAdd (hf : ∀ i ∈ S, color (f i) = color i) (hm : Set.MapsTo f S F.supp)
-    (hne : (F.renAdd S f b).dom.Nonempty) (hu : u.On S) :
-    (F.renAdd S f b).ep ν u = F.ep ν (u.ren f + b) := by
-  have g := h.renAdd hf hm hne
-  rw [hu.ren_eq]
-  refine g.cone.eq_on (g.ink_ep hν) (((h.ink_ep hν).shift b).pull (.selectOn hf)) ?_ u hu
-  intro w hw
-  rw [← hw.1.on.ren_eq]
-  exact (g.ep_eq hν hw).trans (h.ep_eq hν hw.2).symm
 
 end Sound
 

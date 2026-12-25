@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,9 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees
 
@@ -96,7 +94,6 @@ structure Team (Z : k.space.Flag) (RH : q.High) (RL : ∀ i, q.Low i) : Prop whe
 structure Response (TH : q.High) (TL : ∀ i, q.Low i)
     (Z : k.space.Flag) (RH : q.High) (RL : ∀ i, q.Low i) : Prop extends q.Team Z RH RL where
   grid : Z.On q.grid
-  gridH : RH.On q.grid
   gridL (i) : (RL i).On q.grid
   clean : k.CleanFlag q.C Z
   optimal (P YH YL) (team : q.Team P YH YL) (x : z.G.R) (lo : 0 ≤ x) (hi : x ≤ 1) :

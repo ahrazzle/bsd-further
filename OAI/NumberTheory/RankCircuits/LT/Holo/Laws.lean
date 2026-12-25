@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Approx
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Ade
@@ -67,8 +68,7 @@ public lemma holoMean_map (hf : Continuous f) (pf : HoloPeriodic f)
     (fun b => ⟨_, Ade.map_diag ..⟩) ?_
   intro x; exact ⟨Ade.map e.symm.toRingHom x, by ext; simp; congr 1; ext; simp⟩
 
-def tube (f : Ade K → ℂ) : Prop :=
-  ∃ a, f = fun x => Ade.ψ (Ade.diag a * x)
+def tube (f : Ade K → ℂ) : Prop := ∃ a, f = fun x => Ade.ψ (Ade.diag a * x)
 
 lemma tube_tests : Tests (tube (K := K)) where
   cont := by rintro _ ⟨a, rfl⟩; fun_prop

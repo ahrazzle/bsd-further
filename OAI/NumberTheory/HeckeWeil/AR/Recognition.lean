@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Ramp
@@ -144,7 +145,14 @@ lemma bounded_exists (hf : IsFil f) (hab : a < b) :
 
 /-- `x` realizes the filtration clipped to `[-r,r]`. -/
 def Window (x : X) (f : ℝ → IndicatorObj X) (r : ℝ) : Prop :=
-  ∀ t, level x t = if t ≤ -r then ⊤ else if t ≤ r then f t else ⊥
+  ∀ t,
+    level x t
+      = if t ≤ -r then
+          ⊤
+        else if t ≤ r then
+          f t
+        else
+          ⊥
 
 /-- Norm bound by tail integration. -/
 lemma size_window (hf : IsFil f) {r : ℝ} (hr : 0 < r) (h : Window x f r) :

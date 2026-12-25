@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -36,7 +36,7 @@ lemma replace (a : Aligned X Y r W)
     (n : U.npair U ≤ₐ[2] W.npair W) : Aligned X Y r U := by
   have d' := d.mul_left (show G.ofReal r ≼ 1 by trop)
   have n' : G.ofReal r ^ 2 * (U.npair U - W.npair W) ≤ₐ[2] 0 := by xtrop only [n]
-  trop +ring only [a,d',n']
+  trop only [a,d',n']
 
 lemma span (a : Aligned X Y r W) (nn : 0 ≤ r) : Span (X + W.scale (std r)) Y 0 := by
   apply Span.of_tiny
@@ -47,7 +47,7 @@ lemma duet (p : Play d q ε V) (hv : Wide V) (j)
     Aligned (p.duet j F) (p.duet j J) r (p.duet j Q) := by
   rw [Aligned,p.duet_nd_sq _ _ _ hv]
   simp only [p.duet_pair _ _ _ hv]
-  trop +ring only [a .main,a .store]
+  trop only [a .main,a .store]
 
 
 open Arena

@@ -30,12 +30,6 @@ theorem pondSq_project :
 end Arena.Obj
 
 
-namespace HX.Chart
-open HX.Obj
-variable (V : C.Chart g) {X Y : V.carrier.Flag}
-
-end HX.Chart
-
 namespace HX.Obj.Flag
 open Piece.Layer
 variable {V W : C.Obj} {X : V.Flag} {Y : W.Flag}

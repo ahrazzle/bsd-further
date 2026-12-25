@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelDefs
@@ -15,7 +16,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Phase
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
-variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup} [EvalTheory]
+variable
+  {W : Coh} [W.Here]
+  {P : GoodSet} {G : QGroup} [EvalTheory]
   (F : PhaseRF W P G) (R : Rotation (W.evalBase P) G)
 
 structure Seeded : Prop extends F.Valid where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,18 +10,16 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
 open Ballet Sticky
 
 
-variable [PlaceAPI] {z : Archive} {F : Cab z} {ε : ℝˢ}
+variable {z : Archive} {F : Cab z} {ε : ℝˢ}
   {d : Recipe} {q : Strip} {j : ℕ} {m : ℕˢ} {D : Rotor z.Spect m}
 
 section
-omit [PlaceAPI]
 
 lemma Oval.oven (e : Oval ε) (q : Strip) : Oven ε (q.slot ε) := by
   xtrop only [e,q.slot_a ε,q.slot_t e.1,q.slot_ell ε,q.s_pos,q.amp_pos,q.pos]
@@ -73,7 +72,7 @@ lemma butter (k) :
     intro s i
     exact congrArg (_ * ·) (u s i)
   rw [h.stroke,steam,braid_eq,braid_eq,wrap,icomp_apply]
-  exact pitch d q h.oval h.lo h.hi _ _ _
+  exact pitch d q h.oval h.lo _ _ _
 
 lemma bill : hexp D.w ≼ₐ[ε⁻¹] 1 := by
   rw [h.w,show hexp (std (q.taxLog d)) = std (Real.exp (q.taxLog d)) by standardize; rfl]

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR Function
@@ -55,9 +54,8 @@ private lemma peel_prefix {P : HMat J} (hp : P.PosDef) (q : J)
   rw [← HMat.select_inl, HMat.select_select]
   exact det_step hp q
 
-variable [Sweep.Service] (s : Kit) [s.OfSky] [s.AtomLaw] [s.Calib]
-variable {I : Type} [Fintype I] {d : Desk} (f : I ↪ d.I)
-    (R : Pins I) (t : R.J ↪ Shade)
+variable (s : Kit) [s.OfSky] [s.AtomLaw] [s.Calib]
+variable {I : Type} [Fintype I] {d : Desk} (f : I ↪ d.I) (R : Pins I) (t : R.J ↪ Shade)
 
 private lemma critical_aux
     (hd : d.P.base.PosDef) (hs : Sep (pinTint d.paint) t)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Rise
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.EllipticRank.ANG.Raw.Rise
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
-open OAI.NumberTheory.RankCircuits Config DeskTheory DeskTheory.Proof Wind
+open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof Wind
 open Filter MeasureTheory
 open scoped Topology Classical
 
@@ -15,7 +16,7 @@ variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B : Type} {ι : Type} [Fintype ι]
 
 variable {a : Chart S ι} {p q : Face ι}
-variable {d : Station C α} {u : Config S K α} {k l : Sector ι}
+variable {d : XStation C α} {u : XCfg S K α} {k l : Sector ι}
 
 /-- Given full datum at some cost, transmit also its reduction at an
 apex for the mass cost minus a rise rebate. -/
@@ -60,7 +61,7 @@ lemma Hue.offer {f : α → A} (h : Hue a d k f) (p) {L} (lg : rangeLog f ≤ L)
 
 /-- Information cheap on one side, plus a main term; transmit a
 small increase in alphabet-size. -/
-structure Tilt (a : Chart S ι) (d : Station C α) (k : Sector ι)
+structure Tilt (a : Chart S ι) (d : XStation C α) (k : Sector ι)
     (r : α → A) (L H : ℝ) (q : Face ι) : Prop where
   via :
     ∃ (l : Sector ι), l.carrier ⊆ side q ∧
@@ -103,7 +104,7 @@ lemma short {f : α → B} (e : ∀ x y, r x = r y → f x = f y)
     (ne : q ≠ 0)
     (left : Tilt a d k r L H q) (right : Tilt a d k r L H (-q)) :
     ∃ z : ℝ, 0 ≤ z ∧
-      d.reel.price .cold (send 1 r + send z f) ≤
+      d.reel.price .cold (sendX 1 r + sendX z f) ≤
         spillage L H + z * (k.mass * L) := by
   let t := H / ‖dual ι q‖
   have pos : 0 < ‖dual ι q‖ := norm_pos_iff.mpr (by simpa)
@@ -125,8 +126,8 @@ lemma short {f : α → B} (e : ∀ x y, r x = r y → f x = f y)
   rw [cold_q _ (good_record.add good_record),cold_q _ (good_record.add good_record),
     cold_q _ (good_record.add good_record),
     show (1 - (1/2:ℝ)) • p + (1/2:ℝ) • s = (1:ℝ) • coord none by dsimp [p,s]; module] at v
-  rw [← show tap (K := K) a r ((1:ℝ) • coord none) = send 1 r by rw [tap,here_vertical],
-    ← show tap (K := K) a f (z • coord none) = send z f by rw [tap,here_vertical]]
+  rw [← show tap (K := K) a r ((1:ℝ) • coord none) = sendX 1 r by rw [tap,here_vertical],
+    ← show tap (K := K) a f (z • coord none) = sendX z f by rw [tap,here_vertical]]
   apply v.trans
   exact (add_le_add (mul_le_mul_of_nonneg_left i (by norm_num))
     (mul_le_mul_of_nonneg_left j (by norm_num))).trans (le_of_eq (by ring))

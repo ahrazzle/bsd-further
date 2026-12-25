@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Cadence
@@ -12,7 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
@@ -20,7 +22,7 @@ variable {a b : Multiset (Option ι)}
 
 /-- M', place for finite lifts. -/
 def dock (D : ι → End ℤ_[p] H) (n : ℕ) (M : Submodule ℤ_[p] H) : Submodule ℤ_[p] H :=
-  M ⊓ vault D (n+1) n
+  M ⊓ vault D (n + 1) n
 
 /-- Multiples from M'. -/
 def shelf (D : ι → End ℤ_[p] H) (n : ℕ) (M : Submodule ℤ_[p] H) (m : ℕ) : Submodule ℤ_[p] H :=
@@ -83,9 +85,11 @@ structure Loft (D : ι → End ℤ_[p] H) (n : ℕ) (M : Submodule ℤ_[p] H) : 
   grade : Grade D
   cadence : Cadence D
   holds : Holds D M
-  reach : ∀ x ∈ M, Cool D 1 x →
-    ∃ y ∈ shelf D n M n, ∃ l : List (Option ι),
-      (l : Multiset (Option ι)) = corner p ι n ∧ word D l y = x
+  reach
+    : ∀ x ∈ M,
+      Cool D 1 x
+        → ∃ y ∈ shelf D n M n, ∃ l : List (Option ι),
+          (l : Multiset (Option ι)) = corner p ι n ∧ word D l y = x
 
 namespace Loft
 

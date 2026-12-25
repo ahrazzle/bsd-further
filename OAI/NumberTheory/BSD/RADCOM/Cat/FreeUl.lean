@@ -30,8 +30,9 @@ export UL (diagonal)
 export UL.Free (of_nat exists_tendsto)
 
 /-- Countable incompleteness transfers against an ultrafilter map. -/
-theorem of_tendsto {U : Ultrafilter ι} {V : Ultrafilter κ} [FreeUl U] {f : κ → ι}
-    (h : Tendsto f V U) : FreeUl V := by
+theorem of_tendsto
+    {U : Ultrafilter ι} {V : Ultrafilter κ} [FreeUl U] {f : κ → ι} (h : Tendsto f V U)
+    : FreeUl V := by
   obtain ⟨g, hg⟩ := UL.Free.exists_tendsto (U := U)
   exact ⟨g ∘ f, hg.comp h⟩
 
@@ -71,10 +72,12 @@ lemma tendsto_fst : Tendsto (@Prod.fst ι κ) (fubiniUl U V) U := by
 instance [FreeUl U] : UL.Free (fubiniUl U V) := FreeUl.of_tendsto tendsto_fst
 
 /-- An iterated limit gives the limit along the composite ultrafilter. -/
-theorem tendsto {X : Type*} [TopologicalSpace X] {f : ι × κ → X} {g : ι → X} {x : X}
+theorem tendsto
+    {X : Type*} [TopologicalSpace X]
+    {f : ι × κ → X} {g : ι → X} {x : X}
     (h : ∀ᶠ i in (U : Filter _), Tendsto (fun j => f (i,j)) (V i) (𝓝 (g i)))
-    (hg : Tendsto g U (𝓝 x)) :
-    Tendsto f (fubiniUl U V) (𝓝 x) := by
+    (hg : Tendsto g U (𝓝 x))
+    : Tendsto f (fubiniUl U V) (𝓝 x) := by
   rw [tendsto_iff_forall_eventually_mem]
   intro s hs
   rw [eventually]

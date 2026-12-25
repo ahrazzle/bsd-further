@@ -15,12 +15,12 @@ variable {G : Type} [Group G] {π : GQ →* G} {H : Subgroup G}
 
 structure Cant (H : Subgroup G) where
   val : G → Phase
-  mul {g h : G} : g ∈ H → h ∈ H → val (g*h) = val g + val h
+  mul {g h : G} : g ∈ H → h ∈ H → val (g * h) = val g + val h
 
 namespace Cant
 variable (ν : Cant H)
 
-instance : Zero (Cant H) := ⟨⟨fun _ ↦ 0,fun _ _ ↦ (add_zero _).symm⟩⟩
+instance : Zero (Cant H) := ⟨⟨fun _ ↦ 0, fun _ _ ↦ (add_zero _).symm⟩⟩
 
 @[simp] lemma zero_val (g) : (0 : Cant H).val g = 0 := rfl
 
@@ -32,8 +32,7 @@ lemma inv {g} (hg : g ∈ H) : ν.val g⁻¹ = -ν.val g :=
 lemma conjugate {g h} (hg : g ∈ H) (hh : h ∈ H) : ν.val (h⁻¹*g*h) = ν.val g := by
   rw [ν.mul (H.mul_mem (H.inv_mem hh) hg) hh, ν.mul (H.inv_mem hh) hg,ν.inv hh]; abel
 
-def pulse {A : Type*} [Zero A] (u : Phase → A) (g : G) : A :=
-  if g ∈ H then u (ν.val g) else 0
+def pulse {A : Type*} [Zero A] (u : Phase → A) (g : G) : A := if g ∈ H then u (ν.val g) else 0
 
 lemma pulse_conj {A : Type*} [Zero A] (u : Phase → A) (g : G) {h} (hh : h ∈ H) :
     ν.pulse u (h⁻¹*g*h) = ν.pulse u g := by
@@ -45,8 +44,7 @@ end Cant
 
 variable {x : G}
 
-def Junior (π : GQ →* G) (H : Subgroup G) (x y : G) :=
-  ∃ (g : GQ) (h : H), y = π g * x * h.val
+def Junior (π : GQ →* G) (H : Subgroup G) (x y : G) := ∃ (g : GQ) (h : H), y = π g * x * h.val
 
 lemma Junior.refl : Junior π H x x := ⟨1,1,by simp⟩
 
@@ -58,8 +56,7 @@ lemma Junior.trans {y z} (a : Junior π H x y) (b : Junior π H y z) : Junior π
   let ⟨g,h,e⟩ := a; let ⟨u,v,f⟩ := b
   ⟨u*g,h*v,by rw [f,e,map_mul,Subgroup.coe_mul]; simp only [mul_assoc]⟩
 
-def block [Fintype G] (π : GQ →* G) (H : Subgroup G) (x : G) :=
-  Finset.univ.filter (Junior π H x)
+def block [Fintype G] (π : GQ →* G) (H : Subgroup G) (x : G) := Finset.univ.filter (Junior π H x)
 
 lemma block_all [Fintype G] (surj : Function.Surjective π) : block π H x = Finset.univ := by
   refine Finset.filter_true_of_mem (fun y _ ↦ ?_)
@@ -68,8 +65,7 @@ lemma block_all [Fintype G] (surj : Function.Surjective π) : block π H x = Fin
 
 variable {K : Type} [Field K]
 
-def Room (π : GQ →* G) (H : Subgroup G) (x : G) (a : Emb K) :=
-  ∀ g, g ∈ a.den ↔ x⁻¹ * π g * x ∈ H
+def Room (π : GQ →* G) (H : Subgroup G) (x : G) (a : Emb K) := ∀ g, g ∈ a.den ↔ x⁻¹ * π g * x ∈ H
 
 lemma room (π : GQ →* G) (lc : IsLocallyConstant π) (H : Subgroup G) (x : G) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (a : Emb K), Room π H x a := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Frost.Mark
@@ -19,23 +20,21 @@ open NumberField
 structure Shade (P : Setup K S) extends Mark P K where
   smul {α : Type} {x : Desk P α} {f} : check x f → ∀ c : K, check x (fun a => c * f a)
 
-/-- Mark on integer-valued signals invariant under multiplying by any nonzero
-algebraic integer of the field. -/
+/--
+Mark on integer-valued signals invariant under multiplying by any nonzero
+algebraic integer of the field.
+-/
 structure Dye (P : Setup K S) extends Mark P (𝓞 K) where
-  mul {α : Type} {x : Desk P α} {f} {c : 𝓞 K} (hc : c ≠ 0) :
-    check x (fun a => c * f a) ↔ check x f
+  mul {α : Type} {x : Desk P α} {f} {c : 𝓞 K} (hc : c ≠ 0) : check x (fun a => c * f a) ↔ check x f
 
 section
 variable {x : Desk P α}
 
 /-- Presenting a field signal by clearing denominators. -/
-def Clears (f : α → K) (d : 𝓞 K) (g : α → 𝓞 K) :=
-  d ≠ 0 ∧ ∀ i, g i = (d : K) * f i
-
+def Clears (f : α → K) (d : 𝓞 K) (g : α → 𝓞 K) := d ≠ 0 ∧ ∀ i, g i = (d : K) * f i
 
 open Classical in
-def recast (d : 𝓞 K) (v : K) : 𝓞 K :=
-  if h : ∃ u : 𝓞 K, (u : K) = (d : K)*v then h.choose else 0
+def recast (d : 𝓞 K) (v : K) : 𝓞 K := if h : ∃ u : 𝓞 K, (u : K) = (d : K) * v then h.choose else 0
 
 omit [NumberField K] in
 lemma recast_some {d : 𝓞 K} {v : K} (h : ∃ u : 𝓞 K, (u : K) = (d : K)*v) :
@@ -63,8 +62,7 @@ namespace Dye
 variable (m : Dye P)
 
 /-- The rationalized predicate. -/
-def Pass (x : Desk P α) (f : α → K) :=
-  ∃ d g, Clears f d g ∧ m.check x g
+def Pass (x : Desk P α) (f : α → K) := ∃ d g, Clears f d g ∧ m.check x g
 
 variable {x : Desk P α} {f g : α → K}
 
@@ -101,18 +99,20 @@ def shade : Shade P where
   zero := m.pass_zero
   sub {α} {x} {f} {g} p q := by
     have := x.finite
-    obtain ⟨d,c₁,c₂⟩ := exists_recast₂ f g
-    refine ⟨d,_,⟨c₁.1,?_⟩,m.sub ((m.pass_iff c₁).mp p) ((m.pass_iff c₂).mp q)⟩
+    obtain ⟨d, c₁, c₂⟩ := exists_recast₂ f g
+    refine ⟨d, _, ⟨c₁.1, ?_⟩, m.sub ((m.pass_iff c₁).mp p) ((m.pass_iff c₂).mp q)⟩
     intro i
-    rw [Pi.sub_apply, Pi.sub_apply, mul_sub, ← c₁.2 i, ← c₂.2 i]; rfl
+    rw [Pi.sub_apply, Pi.sub_apply, mul_sub, ← c₁.2 i, ← c₂.2 i]
+    rfl
   carry {α} {β} {x} {y} {f} {g} p h := by
-    have := x.finite; have := y.finite
-    obtain ⟨d,c₁,c₂⟩ := exists_recast₂ f g
-    exact ⟨_,_,c₂,m.carry ((m.pass_iff c₁).mp p) (h.comp _)⟩
+    have := x.finite
+    have := y.finite
+    obtain ⟨d, c₁, c₂⟩ := exists_recast₂ f g
+    exact ⟨_, _, c₂, m.carry ((m.pass_iff c₁).mp p) (h.comp _)⟩
   vanish {α} {x} {f} h := by
     have := x.finite
-    obtain ⟨_,c⟩ := exists_recast f
-    exact ⟨_,_,c,m.vanish (h.comp _)⟩
+    obtain ⟨_, c⟩ := exists_recast f
+    exact ⟨_, _, c, m.vanish (h.comp _)⟩
   smul := m.pass_mul
 
 lemma shade_iff (f : α → 𝓞 K) :

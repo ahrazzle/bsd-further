@@ -32,7 +32,6 @@ namespace Op
 
 variable {A : Op F d K e}
 
-
 lemma Bound.eventually_read_eval (h : A.Bound a) (hw : N.width + a < L.width) :
     ∀ᶠ i in limFilter, ∀ x, read (A.eval N L i x) = A i (read x) := by
   obtain ⟨c,hc,hg,hb⟩ := h.exists_growth
@@ -45,7 +44,6 @@ lemma Bound.eventually_read_eval (h : A.Bound a) (hw : N.width + a < L.width) :
   rw [mul_comm _ (c i)]
   exact mul_le_mul_of_nonneg_left (mag_read _) (hc i)
 
-
 lemma Bound.eventually_injective (h : A.Bound a)
     (hinj : ∀ᶠ i in limFilter, Injective (A i))
     (hw : N.width + a < L.width) :
@@ -55,9 +53,7 @@ lemma Bound.eventually_injective (h : A.Bound a)
   have h' : read x = read y := hi (by rw [← hr, ← hr, hxy])
   rw [← encode_read x, ← encode_read y, h']
 
-abbrev endHom (A : Op F d K e) (N : Modulus) :
-    RHom (label F d N) (label K e N) :=
-  A.reduce N N
+abbrev endHom (A : Op F d K e) (N : Modulus) : RHom (label F d N) (label K e N) := A.reduce N N
 
 lemma endHom_val (A : Op F d K e) (N : Modulus) :
     (A.endHom N).val = A.eval N N := by
@@ -74,10 +70,8 @@ lemma Bound.rate_le_image (h : A.Bound a)
     ⟨A.eval N L i x, encode _ _ _ _ (read x), A.reduce_encode dvd_rfl _⟩
   exact Nat.card_le_card_of_injective f (fun _ _ hxy => hi (congrArg Subtype.val hxy))
 
-
 /-- Kernel rate. -/
-def defect (A : Op F d K e) (N : Modulus) :=
-  (label F d N).rate - (imageReg (A.endHom N)).rate
+def defect (A : Op F d K e) (N : Modulus) := (label F d N).rate - (imageReg (A.endHom N)).rate
 
 lemma Bound.defect_le (h : A.Bound a)
     (hinj : ∀ᶠ i in limFilter, Injective (A i)) (N : Modulus) :
@@ -95,7 +89,6 @@ lemma Bound.defect_le (h : A.Bound a)
     simpa only [rate_label, hw] using h.rate_le_image hinj hb
   · exact (mul_nonpos_of_nonneg_of_nonpos (mul_nonneg d.ratio_nonneg (absDeg_pos F).le)
       (not_lt.mp hn)).trans (Reg.rate_nonneg _)
-
 
 lemma encode_mem_range (A : Op F d K e) (N : Modulus) {i} (x : Vec F d i) :
     encode K e N i (A i x) ∈ (A.endHom N i).range :=
@@ -124,7 +117,6 @@ lemma defect_times (A : Op F d K e)
   exact Prod.ext (congrArg Subtype.val (congrArg Prod.fst hyz)) (congrArg Subtype.val
     (congrArg Prod.snd hyz))
 
-
 private def Sparse (N : Modulus) :=
   ∀ᶠ p in (cofinite : Filter Nat.Primes), ∀ s i, (N.val i).Coprime ((radix p s).val i)
 
@@ -150,10 +142,9 @@ lemma Bound.eventually_defect (h : A.Bound a)
     le_csSup hb ⟨_, hN.times (sparse_radix p s), rfl⟩
   linarith
 
-
 /-- Eventual approximate length preservation on digit tapes under bounded
 injective endomorphisms. Uniform in widths, geometries and points in the cap. -/
-lemma Bound.eventually_loss [MapAPI] {A : Op F d F d} (h : A.Bound a)
+lemma Bound.eventually_loss {A : Op F d F d} (h : A.Bound a)
     (hinj : ∀ᶠ i in limFilter, Injective (A i)) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ p in (cofinite : Filter Nat.Primes), ∀ (s : ℝ)
       {G : Geo M.scale} [GroupLaw G] [EA G] {t : ℝ}, 0 ≤ t →

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Jet
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Reed.Plane
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Cones
 open Sheet Arr Ob
 
 section
-variable {W : Coh} [W.Here] {Ps : GoodSet} {s : CombStage W Ps}
-  {J : Type} {a c : ℝ}
+variable {W : Coh} [W.Here] {Ps : GoodSet} {s : CombStage W Ps} {J : Type} {a c : ℝ}
 
 private lemma axes_pull {u z z' : Weft s J}
     (hu : u.Good a) (hz : z.Good c) {f} (i : z.IsIso z' f)
@@ -37,9 +37,11 @@ namespace Reed
 open Coh
 
 section
-variable [HJetAPI] [HorizontalAPI]
-  {W : Coh} [W.Coords] {Ps : GoodSet}
-  (s : CombStage W Ps) (E : Curve)
+variable
+  [HJetAPI] [HorizontalAPI]
+  {W : Coh} [W.Coords]
+  {Ps : GoodSet} (s : CombStage W Ps)
+  (E : Curve)
   {a c : ℝ} (ha : Bulk a) (hc : Bulk c)
 include ha hc
 
@@ -85,9 +87,16 @@ private lemma axes_jet [W.TorComplete] [HWallsAPI] [JetShortenAPI]
     (jetWeft_good E good s hc.rat hc.pos _) i h
 end
 
-public theorem provide [HJetAPI] [HorizontalAPI] [HWallsAPI] [JetShortenAPI] :
-    JetAxesThm where
-  axes s E good _ _ ra ha rc hc := axes_jet s E ⟨ra,ha⟩ ⟨rc,hc⟩ good
-
 end Reed
+
+open Coh in
+/-- Ordinary (horizontal-horizontal) directness. -/
+public theorem jetWeft_axes
+    [HJetAPI] [HorizontalAPI] [HWallsAPI] [JetShortenAPI]
+    {W : Coh} [W.Coords] [W.TorComplete] {Ps : GoodSet} (s : CombStage W Ps)
+    (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
+    {a c : ℝ} (ra : RatReal a) (ha : 0 < a) (rc : RatReal c) (hc : 0 < c) :
+    (jetWeft s E 0 a).Axes (jetWeft s E 0 c) a c :=
+  Reed.axes_jet s E ⟨ra, ha⟩ ⟨rc, hc⟩ good
+
 end OAI.NumberTheory.BSD.RADCOM.Cones

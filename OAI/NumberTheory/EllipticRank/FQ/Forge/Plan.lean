@@ -7,12 +7,8 @@ public import OAI.NumberTheory.EllipticRank.Engine.Roll
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Forge
-open scoped OAI.NumberTheory.EllipticRank.FQ
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 open HX.Knobs
@@ -128,16 +124,9 @@ def planPi (E : ∀ i, Plan (w i)) (hw : Legal w) (he : Legal E) : Plan (pi w) :
 
 end
 
-@[legal] theorem legal_planPi : Legal (@planPi z) := (Lab.cold z).motor.legal_stack
-
 namespace Plan
 
-@[legal] theorem legal_nil : Legal (@nil z) := by unfold nil; legal
 @[legal] theorem legal_map : Legal (@map z) := by unfold map; legal
 @[legal] theorem legal_ker : Legal (@ker z) := by unfold ker; legal
 @[legal] theorem legal_pair : Legal (@pair z) := by unfold pair; legal
-@[legal] theorem legal_either : Legal (@either z) := by unfold either; legal
 @[legal] theorem legal_both : Legal (@both z) := by unfold both; legal
-@[legal] theorem legal_run : Legal (@run z) := by unfold run; legal
-@[legal] theorem legal_lost : Legal (@lost z) := by unfold lost; legal
-@[legal] theorem legal_pre : Legal (@pre z) := by unfold pre; legal

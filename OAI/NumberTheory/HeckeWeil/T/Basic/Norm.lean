@@ -1,12 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 /-!
 # Tariff basics
 
-Elementary properties of charges, entry-list norms, operator norm and toll.
+Elementary properties of charges, entry-list norms and weighted columns.
 -/
 
 @[expose] public noncomputable section
@@ -19,8 +19,6 @@ open scoped Classical
 namespace Tariff
 
 variable {K : Type} [Field K] (C : Tariff K)
-
-lemma full_of_nonarch (h : ¬ C.arch) : C.Full := ⟨fun hn => (h hn).elim⟩
 
 lemma c_nonneg : 0 ≤ C.c := by
   have := C.pos
@@ -54,10 +52,6 @@ lemma charge_le_charge {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 @[simp] lemma charge_exp_div (a : ℝ) : C.charge (Real.exp (a / C.lam)) = ↑a := by
   rw [charge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_exp, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, mul_div_cancel₀ a C.pos.ne']
-
-lemma charge_le_coe {a : ℝ} (ha : 0 ≤ a) (r : ℝ) :
-    C.charge a ≤ ↑r ↔ a ≤ Real.exp (r / C.lam) := by
-  rw [← C.charge_exp_div r, C.charge_le_charge ha (Real.exp_pos _).le]
 
 @[simp] lemma scalar_zero : C.scalar 0 = ⊥ := by simp [scalar]
 
@@ -131,47 +125,10 @@ lemma Fs_pos [Finite X] (s : X → ℝ) {T : X → K} (h : T ≠ 0) : 0 < C.Fs s
 lemma F_pos [Finite X] {T : X → K} (h : T ≠ 0) : 0 < C.F T := by
   rw [← Fs_zero_score]; exact C.Fs_pos 0 h
 
-lemma toll_le {a : ℝ} (ha : 0 ≤ a) (A : Matrix Y X K) (s : X → ℝ) (t : Y → ℝ)
-    (h : ∀ x, C.Fs t (mv A x) ≤ a * C.Fs s x) :
-    C.toll s t A ≤ C.charge a :=
-  C.charge_mono (Real.iSup_nonneg fun _ => div_nonneg (C.Fs_nonneg ..) (C.Fs_nonneg ..))
-    (Real.iSup_le (fun x => div_le_of_le_mul₀ (C.Fs_nonneg ..) ha (h x)) ha)
-
 @[simp] lemma toll_zero_score (A : Matrix Y X K) :
-    C.toll 0 0 A = C.charge (C.op A) := by simp [toll, op]
-
-lemma toll_le_of_nonarch [Finite X] (h : ¬ C.arch) (A : Matrix Y X K)
-    (s : X → ℝ) (t : Y → ℝ) {c : ℝ}
-    (he : ∀ y x, C.scalar (A y x) + ↑(t y) ≤ ↑(c + s x)) :
-    C.toll s t A ≤ ↑c := by
-  rw [← C.charge_exp_div c]
-  apply C.toll_le (Real.exp_pos _).le
-  intro v
-  rw [Fs, magnitude, ite_eq_right h]
-  have hz := mul_nonneg (Real.exp_pos (c / C.lam)).le (C.Fs_nonneg s v)
-  refine Real.iSup_le (fun y => ?_) hz
-  let := Fintype.ofFinite X
-  change Real.exp _ * C.abv (∑ᶠ x, A y x * v x) ≤ _
-  rw [finsum_eq_sum_of_fintype]
-  induction (Finset.univ : Finset X) using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty, map_zero, mul_zero]
-  | insert x u hx ih =>
-      rw [Finset.sum_insert hx]
-      apply le_trans (mul_le_mul_of_nonneg_left (C.ultra h _ _) (Real.exp_pos _).le)
-      rw [mul_max_of_nonneg _ _ (Real.exp_pos _).le]
-      refine max_le ?_ ih
-      rw [map_mul]
-      have e := he y x
-      rw [add_comm, ← C.charge_exp_div (t y), scalar, ← C.charge_mul,
-        C.charge_le_coe (mul_nonneg (Real.exp_pos _).le (C.abv.nonneg _)),
-        add_div, Real.exp_add] at e
-      rw [← mul_assoc]
-      apply le_trans (mul_le_mul_of_nonneg_right e (C.abv.nonneg _))
-      rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (C.le_Fs s v x) (Real.exp_pos _).le
+    C.columnToll 0 0 A = C.charge (C.columnNorm A) := by simp [columnToll, columnNorm]
 
 section
-variable [WidthAPI]
 
 lemma _root_.OAI.NumberTheory.HeckeWeil.T.tariffUnit_nonneg (r : ℝ) {t : ℝ} (ht : 0 ≤ t) (s : Finset Plane) :
     0 ≤ tariffUnit r t s := by

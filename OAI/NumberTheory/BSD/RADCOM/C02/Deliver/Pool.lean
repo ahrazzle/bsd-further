@@ -1,20 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Mark
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
 
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.RankCircuits Bose Filter Topology
-open scoped Classical
 namespace OAI.NumberTheory.BSD.RADCOM.CT.Deliver
-open Dusk
 open Fan Stamp
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
-variable {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes}
-         {c : Camp F M A}
-         {τ : Type} {D : Decor τ}
+variable
+  {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes} {c : Camp F M A} {τ : Type} {D : Decor τ}
 
 open Session
 variable {G : Gala c}
@@ -82,11 +80,10 @@ lemma inner_bound (c : Camp F M A) (h : Regular M i a xs) :
   obtain ⟨b,hb⟩ := h.bounded
   exact ⟨b,(from_ui hb).mono fun n hn d => (hn d).mono fun _ hp => hp _⟩
 
-lemma inner_settles [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (c : Camp F M A) (h : Regular M i a xs) :
+lemma inner_settles (c : Camp F M A) (h : Regular M i a xs) :
     ∀ᶠ n in Tape.limFilter, ∀ d : c.Sample v, Settles a xs i n d (settle a xs i n d) := by
   obtain ⟨b,hb⟩ := inner_bound c h
   filter_upwards [hb,from_ui (c := c) (v := v) h.live] with n hbound hlive
-  have : ∀ t, (tariff v.val.1 M i n t).Full := fun _ => ⟨fun h => False.elim h⟩
   exact fun d => ⟨(hlive d).mono (fun _ hp => (D.quote_ne_bot ..).mpr hp),
     TPM.lim_abs _ (hbound d)⟩
 
@@ -100,7 +97,7 @@ lemma spec_both (i : ℕ) (j : c.Watch v) :
       j.f.toFilter.bind (fun p => (both p.2).toFilter.map (pair · i p.1)) :=
   Filter.ext fun _ => Iff.rfl
 
-lemma outer_settles [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (h : Regular M i a xs) (j : c.Watch v) :
+lemma outer_settles (h : Regular M i a xs) (j : c.Watch v) :
     Tendsto (fun p => settle a xs i p.1 p.2) j.f.toFilter
       (𝓝 (Ticket.phi a xs (c.spec i v j))) := by
   have hg := (controlled c h).tendsto j
@@ -110,7 +107,7 @@ lemma outer_settles [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (h : Regular M i a x
   refine limit_two hg ((j.tendsto_u.eventually (inner_settles c h)).mono fun p hp => ?_)
   exact tendsto_map'_iff.mpr (hp p.2).tendsto
 
-lemma outer_mean [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (c : Camp F M A) (h : Regular M i a xs) :
+lemma outer_mean (c : Camp F M A) (h : Regular M i a xs) :
     Tendsto (fun n => (c.table.mean (.fin v.val)).avg (settle a xs i n)) Tape.limFilter
       (𝓝 ((c.rhythm.mean i v).avg (fun j => Ticket.phi a xs (c.spec i v j)))) := by
   have hg := c.disintegration i v _ (controlled c h)
@@ -120,45 +117,50 @@ lemma outer_mean [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (c : Camp F M A) (h : R
 
 end Inner
 
-variable [Fintype (Tape.Local F A)] [OAI.NumberTheory.HeckeWeil.T.ScoreAPI]
+variable
+  [Fintype (Tape.Local F A)]
   {xs : Run F A D} {a : ℝ} {i : ℕ}
 
 /-- Short-side averaged comparison cost. -/
 def target (c : Camp F M A) (xs : Run F A D) (a : ℝ) (i : ℕ) :=
   (∑ v, Tape.localWeight F A v *
-    (c.rhythm.mean i v).avg (fun j => Ticket.phi a (xs false v) (c.spec i v j))) / c.rhythm.mass
+    (c.rhythm.mean i v).avg (fun j => Ticket.phi a (xs false v) (c.spec i v j)))
+    / c.rhythm.mass
 
 lemma to_target (c : Camp F M A) (h : ∀ v, Regular M i a (xs false v)) :
     Tendsto (fun n => c.pool (fun v => settle a (xs false v) i n)) Tape.limFilter
       (𝓝 (target c xs a i)) :=
   (tendsto_finsetSum _ (fun v _ => (outer_mean c (h v)).const_mul _)).div_const _
 
-theorem compare [TradeAPI] (hA : A.Nonempty) {g : ℕ → Grid} {fee : ℝ}
-    (h : Fund G g i xs.many fee)
+theorem compare
+    [TradeAPI]
+    (hA : A.Nonempty)
+    {g : ℕ → Grid} {fee : ℝ} (h : Fund G g i xs.many fee)
     (hr : ∀ l v, Regular M (hop i l) a (xs l v))
-    (v : Tape.Local F A) (j : c.Watch v) :
-    Ticket.phi a (xs true v) (c.spec (i+1) v j) ≤ target c xs a i + fee := by
-  let z (n : ℕ) (l : Bool) (w : Tape.Local F A) :=
-    settle (c := c) a (xs l w) (hop i l) n
+    (v : Tape.Local F A) (j : c.Watch v)
+    : Ticket.phi a (xs true v) (c.spec (i + 1) v j) ≤ target c xs a i + fee := by
+  let z (n : ℕ) (l : Bool) (w : Tape.Local F A) := settle (c := c) a (xs l w) (hop i l) n
   have hb : ∀ᶠ n in Tape.limFilter, ∀ l w, Mean.Bounded (z n l w) :=
-    eventually_all.mpr fun l => eventually_all.mpr fun w =>
-      (controlled c (hr l w)).bounded
-  have hs : ∀ᶠ n in Tape.limFilter, ∀ l w d,
-      Settles a (xs l w) (hop i l) n d (z n l w d) :=
-    eventually_all.mpr fun l => eventually_all.mpr fun w =>
-      inner_settles c (hr l w)
+    eventually_all.mpr fun l => eventually_all.mpr fun w => (controlled c (hr l w)).bounded
+  have hs
+      : ∀ᶠ n in Tape.limFilter, ∀ l w d,
+        Settles a (xs l w) (hop i l) n d (z n l w d) :=
+    eventually_all.mpr fun l => eventually_all.mpr fun w => inner_settles c (hr l w)
 
   refine le_of_forall_pos_le_add fun ε hε => ?_
   rw [add_assoc, ← sub_nonpos, ← posPart_eq_zero]
   refine tendsto_nhds_unique
     (((outer_settles (hr true v) j).sub
-      (((to_target c (hr false)).comp j.tendsto_u).add_const (fee + ε))).max (tendsto_const_nhds (x := 0))) ?_
+        (((to_target c (hr false)).comp j.tendsto_u).add_const (fee + ε))).max
+      (tendsto_const_nhds (x := 0)))
+    ?_
   let obs (p : Σ _ : ℕ, c.Sample v) := (z p.1 true v p.2 - (c.pool (z p.1 false) + (fee + ε)))⁺
   refine j.tendsto_zero (g := obs)
-    (hb.mono fun n hn => positive_bounded ((hn true v).sub (.const (c.pool (z n false) + (fee + ε)))))
+    (hb.mono fun n hn =>
+      positive_bounded ((hn true v).sub (.const (c.pool (z n false) + (fee + ε)))))
     (.of_forall fun _ _ => posPart_nonneg _) (tendsto_const_nhds.congr' ?_)
   filter_upwards [hb, hs, h.finish hε] with n hb hs hn
-  obtain ⟨u,hu,ι,b,hle,compiles⟩ := hn
+  obtain ⟨u, hu, ι, b, hle, compiles⟩ := hn
   exact (Compiles.pooled compiles hA hu hle (z n) hb hs v).symm
 
 end OAI.NumberTheory.BSD.RADCOM.CT.Deliver

@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Sweep
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Tangency
@@ -27,31 +29,22 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single
 open Set
 
-open Filter Topology
-
 variable {d : ℝ}
 
 private lemma descend (hd : 0 ≤ d) (f : ℝ → ℝ) (C : ℝ)
-    (step : ∀ u v, 0 ≤ u → u ≤ v → v ≤ d → f v - f u ≤ (v-u)^2 * C) :
+    (step : ∀ u v, 0 ≤ u → u ≤ v → v ≤ d → f v - f u ≤ (v - u) ^ 2 * C) :
     f d ≤ f 0 := by
-  have better (n : ℕ) (u v : ℝ) (hu : 0 ≤ u) (uv : u ≤ v) (vd : v ≤ d) :
-      f v - f u ≤ (v-u)^2 * C * (1/2)^n := by
-    induction n generalizing u v with
-    | zero => simpa using step u v hu uv vd
-    | succ n ih =>
-      have um : u ≤ (u+v)/2 := by linarith
-      have mv : (u+v)/2 ≤ v := by linarith
-      rw [pow_succ _ n]
-      linarith only [ih _ _ hu um (mv.trans vd), ih _ _ (hu.trans um) mv vd]
-  have t : Tendsto (fun n : ℕ => (1/2 : ℝ)^n) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  simpa using ge_of_tendsto' (t.const_mul ((d-0)^2*C)) (fun n => better n 0 d le_rfl hd le_rfl)
+  -- The quadratic error is the length times the drop of a linear profile.
+  have h := le_of_drop_bound (fun t => -f t) (fun t => -C * t) hd (by
+    intro u v hu uv vd
+    linear_combination step u v hu uv vd)
+  exact neg_le_neg_iff.mp h
 
 variable {P : Price} {D : Cell} {s : Side} {m a c : ℝ}
 
 /-- Lipschitz coefficient for the rate as a function of bump. -/
 private def speed (s : Side) (D : Cell) (m a c : ℝ) :=
-  m * D.integral (fun x => (s.scale x.1)^2 / (Real.exp x.1 * a * c))
+  m * D.integral (fun x => (s.scale x.1) ^ 2 / (Real.exp x.1 * a * c))
 
 private lemma rate_lip (ha : 0 < a) (hc : 0 < c) (hm : 0 ≤ m)
     (hp : P.Valid D.band) (hd : 0 ≤ d) :
@@ -95,9 +88,10 @@ lemma Balance.back (h : Balance (bump P s d) D a c) (hd : 0 ≤ d) :
 
 namespace Frame.Steady
 
-variable {Λ L : Type*} [Lattice L] [IsModularLattice L] [SupSet L] [InfSet L]
-  [Infinite Λ] {F : Frame Λ L} {B : Box} {r : L → ℝ}
-  (h : F.Steady B r m a c) (hD : D.box ≤ B) (hp : P.Valid D.band)
+variable
+  {Λ L : Type*} [Lattice L] [IsModularLattice L] [SupSet L] [InfSet L] [Infinite Λ]
+  {F : Frame Λ L} {B : Box} {r : L → ℝ} (h : F.Steady B r m a c) (hD : D.box ≤ B)
+  (hp : P.Valid D.band)
 include h hD hp
 
 private lemma missed_strip (g) (hd : 0 ≤ d) (small : TangentSmall P s d D a c) :
@@ -168,26 +162,21 @@ private lemma squeeze {lo hi k w x y : L} (v : IsStrictOn lo hi r)
   exact ⟨by linarith only [a,b,c,earn,miss], le_sup_right.trans supEq.ge,
     (inf_le_inf le_rfl wx).trans (infEq.ge.trans inf_le_right)⟩
 
-theorem tangent (g) (hd : 0 ≤ d) (small : TangentSmall P s d D a c) :
-    F.TouchRank r m a c D P s g d ∧
-    F.onCell (F.strip (bump P s d) s g d) D ≤ F.touch P s g d D ∧
-    F.Discount D P s g d := by
+theorem tangent (g) (hd : 0 ≤ d) (small : TangentSmall P s d D a c)
+    : F.TouchRank r m a c D P s g d ∧ F.onCell (F.strip (bump P s d) s g d) D ≤ F.touch P s g d D
+      ∧ F.Discount D P s g d := by
   rw [touch_iff]
-  exact squeeze h.isRank.toIsStrictOn
-    (h.nested_cone.onCell_mem h.grid hD)
-    (h.nested_slab.onCell_mem h.grid hD)
-    (h.nested_strip.onCell_mem h.grid hD)
-    (h.nested_triangle.onCell_mem h.grid hD)
-    (Grid.onCell_mono (h.slab_le_strip hD))
-    (Grid.onCell_mono (h.triangle_le_strip hD))
-    _ _ (h.missed_strip hD hp g hd small)
-    (h.upper hD hp ((small.final_balance hd).back hd) g hd
-      (small.depth h.a_pos h.c_pos))
+  exact squeeze h.isRank.toIsStrictOn (h.nested_cone.onCell_mem h.grid hD)
+    (h.nested_slab.onCell_mem h.grid hD) (h.nested_strip.onCell_mem h.grid hD)
+    (h.nested_triangle.onCell_mem h.grid hD) (Grid.onCell_mono (h.slab_le_strip hD))
+    (Grid.onCell_mono (h.triangle_le_strip hD)) _ _ (h.missed_strip hD hp g hd small)
+    (h.upper hD hp ((small.final_balance hd).back hd) g hd (small.depth h.a_pos h.c_pos))
 
-theorem touchRank_of_discount (g) (hd : 0 ≤ d) (bal : Balance P D a c)
-    (hd' : d < s.width a c / 2)
-    (discount : ∀ u ∈ Icc 0 d, F.Discount D P s g u) :
-    F.TouchRank r m a c D P s g d := by
+theorem touchRank_of_discount
+    (g)
+    (hd : 0 ≤ d) (bal : Balance P D a c) (hd' : d < s.width a c / 2)
+    (discount : ∀ u ∈ Icc 0 d, F.Discount D P s g u)
+    : F.TouchRank r m a c D P s g d := by
   rw [touch_iff]
   refine (h.upper hD hp bal g hd hd').antisymm ?_
   let deficit u := u * rate P s D m a c - F.earn r P s g u D
@@ -199,17 +188,15 @@ theorem touchRank_of_discount (g) (hd : 0 ≤ d) (bal : Balance P D a c)
   apply sub_nonpos.mp
   refine (descend hd deficit (speed s D m a c) ?_).trans start
   intro u v hu uv vd
-  have width : v ≤ s.width a c :=
-    vd.trans (hd'.le.trans (half_le_self (h.fan s).pos.le))
-  let Q := bump P s (u-v)
+  have width : v ≤ s.width a c := vd.trans (hd'.le.trans (half_le_self (h.fan s).pos.le))
+  let Q := bump P s (u - v)
   have qval : Q.Valid D.band := bump_valid hp ..
-  have q : bump Q s (v-u) = P := by
-    unfold Q; rw [bump_twice,show u-v+(v-u)=0 by ring,bump_zero]
+  have q : bump Q s (v - u) = P := by
+    unfold Q; rw [bump_twice, show u - v + (v - u) = 0 by ring, bump_zero]
   have nonneg := sub_nonneg.mpr uv
   have qb : Balance Q D a c := Balance.back (by rw [q]; exact bal) nonneg
-  have eq : bump Q s v = bump P s u := by unfold Q; rw [bump_twice,sub_add_cancel]
-  have inc := h.earn_increment hD qval qb g hu uv width eq
-    (discount u ⟨hu,uv.trans vd⟩)
+  have eq : bump Q s v = bump P s u := by unfold Q; rw [bump_twice, sub_add_cancel]
+  have inc := h.earn_increment hD qval qb g hu uv width eq (discount u ⟨hu, uv.trans vd⟩)
   have lip := rate_lip (s := s) h.a_pos h.c_pos h.mass.nonneg qval nonneg
   rw [q] at lip
   unfold deficit

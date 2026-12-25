@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Adams
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Occurs
@@ -17,12 +18,13 @@ namespace Flight
 variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
 
 /-- A system descending `a`. -/
-structure Down (t : Flight F E) (S : Set Nat.Primes) (a : Tones E)
-    (ω : (Ade F)ˣ →* ℂ) (b : Tones F) : Prop where
+structure Down (t : Flight F E) (S : Set Nat.Primes) (a : Tones E) (ω : (Ade F)ˣ →* ℂ) (b : Tones F)
+    : Prop where
   occurs : Occurs S ω b
   norm : ∀ x, ω (t.NAU x) = 1
-  tone : ∀ p ∈ S, ∀ w : Spot E (some p),
-    a p w = adams (t.stretch (w.under t.i)) (b p (w.under t.i)) (ω (w.under t.i).P)
+  tone
+    : ∀ p ∈ S, ∀ w : Spot E (some p),
+      a p w = adams (t.stretch (w.under t.i)) (b p (w.under t.i)) (ω (w.under t.i).P)
 
 /-- Inputs to cyclic descent. -/
 structure Summit (t : Flight F E) (S : Set Nat.Primes) (a : Tones E) : Prop where
@@ -38,12 +40,13 @@ structure Summit (t : Flight F E) (S : Set Nat.Primes) (a : Tones E) : Prop wher
 end Flight
 
 class Descent : Prop where
-  descend {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-      {t : Flight F E} {S} {a} (h : t.Summit S a) :
-    ∃ ω b, t.Down S a ω b
-  cubic {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-      {t : Flight F E} {S} {a} (h : t.Summit S a) (hd : t.d = 3) :
-    ∃ b, t.Down S a 1 b ∧
-      ∀ b', t.Down S a 1 b' → ∀ p ∈ S, ∀ v, b' p v = b p v
+  descend
+    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+    {t : Flight F E} {S} {a} (h : t.Summit S a)
+    : ∃ ω b, t.Down S a ω b
+  cubic
+    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+    {t : Flight F E} {S} {a} (h : t.Summit S a) (hd : t.d = 3)
+    : ∃ b, t.Down S a 1 b ∧ ∀ b', t.Down S a 1 b' → ∀ p ∈ S, ∀ v, b' p v = b p v
 
 end OAI.NumberTheory.RankCircuits.LT

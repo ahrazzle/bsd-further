@@ -37,8 +37,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 variable {x : F} {f : ℂ → ℂ → ℂ} {q a : ℂ}
 
 /-- Jointly holomorphic near a given point. -/
-def Joint (f : ℂ → ℂ → ℂ) (q a : ℂ) : Prop :=
-  AnalyticAt ℂ (fun p => f p.1 p.2) (q,a)
+def Joint (f : ℂ → ℂ → ℂ) (q a : ℂ) : Prop := AnalyticAt ℂ (fun p => f p.1 p.2) (q, a)
 
 lemma Joint.comp {g h : F → ℂ} (hf : Joint f (g x) (h x))
     (hg : AnalyticAt ℂ g x) (hh : AnalyticAt ℂ h x) :
@@ -100,8 +99,8 @@ def H (q a : ℂ) : ℂ := -a * deriv (P q) a / P q a
 def R (q a : ℂ) : ℂ := a * deriv (H q) a
 def S (q a : ℂ) : ℂ := a * deriv (R q) a
 
-def r (a : ℂ) : ℂ := a / (1-a)^2
-def s (a : ℂ) : ℂ := a*(1+a) / (1-a)^3
+def r (a : ℂ) : ℂ := a / (1 - a) ^ 2
+def s (a : ℂ) : ℂ := a * (1 + a) / (1 - a) ^ 3
 
 lemma H_joint (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : Joint H q a :=
   (analyticAt_snd.neg.mul (P_joint hq _).deriv.ana).div (P_joint hq _).ana ha
@@ -163,7 +162,7 @@ attribute [local fun_prop] analyticAt_fst analyticAt_snd
 
 /-- Odd theta function, derivative one. -/
 def theta (t z : ℂ) :=
-  ex (-(z/2)) * P (ex t) (ex z) * P (ex t) (ex (t-z)) / (-ω * P (ex t) (ex t)^2)
+  ex (-(z / 2)) * P (ex t) (ex z) * P (ex t) (ex (t - z)) / (-ω * P (ex t) (ex t) ^ 2)
 
 variable {τ : ℍ} {z : ℂ}
 
@@ -235,8 +234,8 @@ lemma theta_zero_iff (τ : ℍ) (z) : theta τ z = 0 ↔ z ∈ lat τ := by
 
 /-- Theta divided by z, regularized. -/
 def thetaUnit (t z : ℂ) :=
-  ex (-(z/2)) * dslope ex 0 z * P (ex t) (ex (t+z)) * P (ex t) (ex (t-z)) /
-    (ω * P (ex t) (ex t)^2)
+  ex (-(z / 2)) * dslope ex 0 z * P (ex t) (ex (t + z)) * P (ex t) (ex (t - z))
+    / (ω * P (ex t) (ex t) ^ 2)
 
 lemma theta_factor (τ : ℍ) (z) : theta τ z = z * thetaUnit τ z := by
   rw [theta, thetaUnit, P_rec (ex_lt τ) (ex z), mul_comm (ex z), ← ex_add, neg_mul, div_neg]

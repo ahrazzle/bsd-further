@@ -1,8 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Local
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Sample
-public import OAI.NumberTheory.RankCircuits.Aero.Fare
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
+public import OAI.NumberTheory.RankCircuits.Aero.Spin
+public import OAI.NumberTheory.RankCircuits.Aero.Rise
+public import OAI.NumberTheory.RankCircuits.Aero.Gratis
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 /-!
 # Chip engine at a solid rep
@@ -387,11 +390,6 @@ def engine (solid : r.Solid) (hd : d.Nominal) (R : Type) : XEngine D.S R d.σ wh
   free _ _ _ _ _ h := fare_eq d r (.of_forall fun _ i => by
     rw [board,map_add (rawX d i),rawX_record,(rawX_hand d i h).eq,board])
   convex ha _ _ _ hb _ _ _ _ hu h h' _ _ := fare_convex d r solid hu ha hb h h'
-  move _ _ _ _ _ h _ f := transfer d r _ (r.context (r.record_trade h f) _)
-  copy _ _ F _ _ hs hr _ _ h := transfer d r _ (r.copy_trade F.apt hs hr h)
-  mask_zero _ _ b f c :=
-    le_antisymm (transfer_zero d r _ (r.context (r.zero_sensor_trade b f c).1 _))
-      (transfer_zero d r _ (r.context (r.zero_sensor_trade b f c).2 _))
   bit _ _ z := bit d r _ _ z
   sensor _ _ _ hm _ hr := fare_sensor d r _ hm hr
   free_sensor _ _ _ hm _ h := fare_eq d r (h.mono fun n hn i => by rw [board_free_sensor d i n _ hm hn.1 hn.2])
@@ -408,13 +406,13 @@ lemma engine_empty (solid : r.Solid) (hd : d.Nominal) (R : Type) [Finite α] [No
   rw [board_empty, play_plant]
   rfl
 
-theorem agree [NumberField K] (C : XCfg.Costs D.S K) {B : TPM.Board D K} {u : Ultrafilter ℕ+}
+def pool [NumberField K] (C : XCfg.Costs D.S K) {B : TPM.Board D K} {u : Ultrafilter ℕ+}
     (v : FinPlace K) (m : Mean (TPM.Sample B u (.fin v)))
     (h : ∀ {α} [Finite α] [Nonempty α] (x : XCfg D.S K α), x.Valid →
       C.cost (.fin v) x = m.avg fun s => (hotRep s).price x) :
-    XAgree C v.2 := by
+    Virtual.XPool C v.2 := by
   have hd : (fin v.2).Nominal := ⟨rfl,fun _ => rfl⟩
-  intro R _
+  let R := Virtual.Row D.S (Cp v.1)
   exact ⟨_, (fun s => engine _ _ (hotSolid s) hd R), m,
     fun x hx => ⟨_, fun s => engine_empty _ _ (hotSolid s) hd R hx,
       (Frost.bounded _ hx).comp hotRep, h x hx⟩⟩

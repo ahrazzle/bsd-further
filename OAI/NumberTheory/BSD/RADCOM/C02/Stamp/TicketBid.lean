@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Bid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Single
@@ -24,18 +25,16 @@ open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 open OAI.NumberTheory.BSD.RADCOM.Layout
 
-open scoped Topology
-
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 namespace Ticket
 
 /-- Unconditionally defined pile, with junk for the uncaged case. -/
-def pile (t : Ticket D K I) (S : Setup K I) : Pile S D :=
-  if h : Caged S.u t.card then h.pile else 1
+def pile (t : Ticket D K I) (S : Setup K I) : Pile S D := if h : Caged S.u t.card then h.pile else 1
 
 def bid (t : Ticket D K I) (s : Spec S) (r : ℝ) : Bid s D :=
   ⟨t.pile S, t.baseCash s + Money.cast s.u r⟩
@@ -49,7 +48,7 @@ lemma Valid.pile_live (h : t.Valid S b) : (t.pile S).Live := by
   rw [h.pile_eq]; exact h.card_live
 
 section
-variable [ScoreAPI] [GetsAPI] [WidthAPI] (E : Hand s D) (a : ℝ)
+variable (E : Hand s D) (a : ℝ)
 
 lemma Valid.price (h : t.Valid S b) :
     E.price (t.pile S) =
@@ -89,14 +88,12 @@ lemma Valid.fund (h : t.Valid S b) {r : ℝ} (full : E.Full a m) (mem : t.bid s 
 
 end
 
-def piles (l : List (Ticket D K I)) (S : Setup K I) : Pile S D :=
-  (l.map (fun t => t.pile S)).prod
+def piles (l : List (Ticket D K I)) (S : Setup K I) : Pile S D := (l.map (fun t => t.pile S)).prod
 
-def bases (l : List (Ticket D K I)) (s : Spec S) : Money s.u :=
-  (l.map (fun t => t.baseCash s)).sum
+def bases (l : List (Ticket D K I)) (s : Spec S) : Money s.u := (l.map (fun t => t.baseCash s)).sum
 
-def product (l : List (Ticket D K I)) : I → Card K D (layout l) :=
-  fun i => D.prodList Ticket.L (fun t => t.card i) l
+def product (l : List (Ticket D K I)) : I → Card K D (layout l) := fun i =>
+  D.prodList Ticket.L (fun t => t.card i) l
 
 variable {l : List (Ticket D K I)}
 
@@ -141,7 +138,7 @@ lemma bases_eq_mk (l : List (Ticket D K I)) (s : Spec S) :
     change t.baseCash s + bases l s = _
     rw [ih,baseCash,← Money.mk_add]; rfl
 
-lemma GoodList.swaps [ScoreAPI] [GetsAPI] [WidthAPI] (h : GoodList S l) :
+lemma GoodList.swaps (h : GoodList S l) :
     ∃ c, ∀ {s : Spec S} (E : Hand s D) a,
       E.Swap a (piles l S) (Pile.wire S D (layout l)) (bases l s + Money.cast s.u c) ∧
       E.Swap a (Pile.wire S D (layout l)) (piles l S) (-bases l s + Money.cast s.u c) := by
@@ -169,7 +166,7 @@ lemma GoodList.swaps [ScoreAPI] [GetsAPI] [WidthAPI] (h : GoodList S l) :
 def mixedCash (a : ℝ) (l : List (Ticket D K I)) (s : Spec S) : Money s.u :=
   Money.mk s.u (fun q => mixed a l q.1 q.2)
 
-lemma GoodList.floor_eq [ScoreAPI] (h : GoodList S l) (a : ℝ) (s : Spec S) :
+lemma GoodList.floor_eq (h : GoodList S l) (a : ℝ) (s : Spec S) :
     (s.raw D).floor a (piles l S) = ↑(mixedCash a l s + bases l s) := by
   let r := rent a (layout l)
   have pair : s.ordinary D (marked a l) =
@@ -188,7 +185,7 @@ end Ticket
 /-! ## Uniform raw bounds -/
 
 omit [CharZero K] in
-lemma ask_tiny_bound [ScoreAPI] [WidthAPI] (g : Gen K Unit)
+lemma ask_tiny_bound (g : Gen K Unit)
     (hs : g.s = 0) (bin : ∀ x, g.T () x = 0 ∨ g.T () x = 1) (live : g.T ≠ 0) :
     ∃ b : ℝ, ∀ {C : Tariff K}, ¬ C.arch → ∀ P : Price Site C,
       ↑(-b) ≤ Gen.ask P g ∧ Gen.ask P g ≤ ↑b := by
@@ -198,7 +195,6 @@ lemma ask_tiny_bound [ScoreAPI] [WidthAPI] (g : Gen K Unit)
     ∑ᶠ a, dist (p a) (q a) * Real.log (Nat.card (Quotient (g.view.setoid a)))
   use max (cost f z) (cost z f)
   intro C na P
-  let := C.full_of_nonarch na
   have zero : P.score (g.view.map z) g.s (g.T ()) = 0 := by
     have e : g.view.map z = View.copies {0} id := by
       refine View.ext fun p x y => ⟨?_,?_⟩
@@ -229,7 +225,7 @@ lemma ask_tiny_bound [ScoreAPI] [WidthAPI] (g : Gen K Unit)
     rw [zero, zero_add] at p
     exact p.trans (WithBot.coe_le_coe.mpr (le_max_right ..))
 
-lemma bound_wire [ScoreAPI] [WidthAPI] (S : Setup K I) (D : Decor τ) (a : ℝ) (L : Layout τ) :
+lemma bound_wire (S : Setup K I) (D : Decor τ) (a : ℝ) (L : Layout τ) :
     ∃ b c : ℝ, ∀ s : Spec S,
       ↑(Money.cast s.u b) ≤ (s.raw D).floor a (Pile.wire S D L) ∧
       (s.raw D).floor a (Pile.wire S D L) ≤ ↑(Money.cast s.u c) := by
@@ -259,7 +255,7 @@ lemma bound_wire [ScoreAPI] [WidthAPI] (S : Setup K I) (D : Decor τ) (a : ℝ) 
 
 namespace Ticket
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] {l : List (Ticket D K I)}
+variable {l : List (Ticket D K I)}
 
 lemma GoodList.uniform (h : GoodList S l) (a : ℝ) :
     ∃ c d : ℝ, ∀ s : Spec S,
@@ -301,8 +297,6 @@ lemma Spec.all (R : S.Pair → Prop) (h : ∀ s : Spec S, ∀ᶠ q in s.u, R q) 
   obtain ⟨j,hj,r⟩ := (e.and yes).exists
   exact hj.2 r
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
-
 lemma Ticket.GoodList.regular {l : List (Ticket D K I)} (h : GoodList S l) (a : ℝ) :
     Regular S a l := by
   obtain ⟨lo,hi,p⟩ := h.uniform a
@@ -319,9 +313,7 @@ lemma Ticket.GoodList.regular {l : List (Ticket D K I)} (h : GoodList S l) (a : 
     rw [phi,e.limUnder_eq]
     exact e
 
-theorem ticketRegularity :
-    TicketRegularity := by
-  intro _ _ _ _ _ _ _ a _ _ h; exact h.regular a
+theorem ticketRegularity : TicketRegularity := by intro _ _ _ _ _ _ _ a _ _ h; exact h.regular a
 
 lemma Ticket.admissible_iff {ι : Type*} (t : ι → Ticket D K I) (valid : ∀ i, ∃ b, (t i).Valid S b)
     (s : Spec S) (a : ℝ) (r : ι → ℝ) :

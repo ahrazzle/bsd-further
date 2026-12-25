@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
@@ -27,15 +28,16 @@ theorem wordClosed_true [C.Biexact] : WordClosed (fun _ : C.Ob => True) where
 
 variable [C.Tag]
 
-def Colors (F : Pen T C) (s : Set ℝ) : Prop :=
-  F.All fun X => X.Colors s
+def Colors (F : Pen T C) (s : Set ℝ) : Prop := F.All fun X => X.Colors s
 
 variable [C.Linear KB]
 variable {ι : Type} (P : Finset ι → Pen T C) (color : ι → Set ℝ)
 
-/-- Assumptions on one finite set of letters; these suffice for
+/--
+Assumptions on one finite set of letters; these suffice for
 constructing the product module at S. Only refer to P on empty
-and singleton sets. -/
+and singleton sets.
+-/
 structure WordInput (S : Finset ι) (V : C.Ob → Prop) : Prop where
   closed : WordClosed V
   unit : (P ∅).IsOne
@@ -56,8 +58,7 @@ structure StrictOn (S : Finset ι) : Prop where
   ex {a} : a ⊆ S → (P a).Ex
   linear {a} : a ⊆ S → (P a).Linear
   colors {a} : a ⊆ S → (P a).Colors (⋃ i ∈ a, color i)
-  product {a b} : a ⊆ S → b ⊆ S → Disjoint a b →
-    (P (a ∪ b)).Product (P a) (P b)
+  product {a b} : a ⊆ S → b ⊆ S → Disjoint a b → (P (a ∪ b)).Product (P a) (P b)
 
 structure WordOutput (Q : Finset ι → Pen T C) : Prop where
   empty : Q ∅ = P ∅
@@ -68,15 +69,16 @@ structure WordOutput (Q : Finset ι → Pen T C) : Prop where
   nonempty {S V} : WordInput P color S V → (Q S).dom.Nonempty
 
 /-- Simultaneous products of words, preserving any input that's already strict. -/
-def word : Finset ι → Pen T C :=
-  Classical.epsilon (WordOutput P color)
+def word : Finset ι → Pen T C := Classical.epsilon (WordOutput P color)
 
 /-- Existence service. -/
 class WordService : Prop where
-  build {T : Tower} [T.Laws] {C : Sheet} [C.Tensor] [C.Reg] [C.Tag]
-      [C.Linear KB] [C.Compatible KB] {ι : Type} [DecidableEq ι]
-      (P : Finset ι → Pen T C) (color : ι → Set ℝ) :
-    ∃ Q, WordOutput P color Q
+  build
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Tensor] [C.Reg] [C.Tag] [C.Linear KB] [C.Compatible KB]
+    {ι : Type} [DecidableEq ι]
+    (P : Finset ι → Pen T C) (color : ι → Set ℝ)
+    : ∃ Q, WordOutput P color Q
 
 variable [WordService] [T.Laws] [C.Reg] [C.Compatible KB]
 
@@ -89,18 +91,17 @@ theorem word_singleton (i) : word P color {i} = P {i} := (word_spec ..).singleto
 
 variable {P color} {S : Finset ι} {V : C.Ob → Prop}
 
-theorem WordInput.word_strict (h : WordInput P color S V) :
-    StrictOn (word P color) color S :=
+theorem WordInput.word_strict (h : WordInput P color S V) : StrictOn (word P color) color S :=
   (word_spec ..).strict h
 
-theorem WordInput.word_fixed (h : WordInput P color S V) :
-    StrictOn P color S → word P color S = P S :=
+theorem WordInput.word_fixed (h : WordInput P color S V)
+    : StrictOn P color S → word P color S = P S :=
   (word_spec ..).fixed h
 
-theorem WordInput.word_valued (h : WordInput P color S V) :
-    (word P color S).All V := (word_spec ..).valued h
+theorem WordInput.word_valued (h : WordInput P color S V) : (word P color S).All V :=
+  (word_spec ..).valued h
 
-theorem WordInput.word_nonempty (h : WordInput P color S V) :
-    (word P color S).dom.Nonempty := (word_spec ..).nonempty h
+theorem WordInput.word_nonempty (h : WordInput P color S V) : (word P color S).dom.Nonempty :=
+  (word_spec ..).nonempty h
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

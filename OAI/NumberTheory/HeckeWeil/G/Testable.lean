@@ -50,18 +50,7 @@ def tests : Tests S where
 
 variable {S} {A : S.F} {m : S.X A}
 
-lemma Testable.test (hm : S.Testable m) (T : Tests S) : T.test m (fun v => S.R v m) := by
-  induction hm with
-  | anchor => simp only [R_anchor]; exact T.anchor ..
-  | act g _ h => simp only [R_act]; exact T.act g h
-  | ten _ _ h k => simp only [R_ten]; exact T.ten h k
-  | stack I _ h => simp only [R_stack]; exact T.stack I _ _ h
-  | mix I g _ h => simp only [R_mix]; exact T.mix I g h
-
 lemma Testable.zero : S.Testable (S.X.o A) := (S.tests.zero A).1
-
-lemma Testable.shift (hm : S.Testable m) (t : ℝ) : S.Testable (shift m t) :=
-  (S.tests.shift (hm.test _) t).1
 
 lemma Testable.height {h : HeightFn S} (hm : S.Testable m) (hh : IsHeight S h) :
     h m = 0 := by

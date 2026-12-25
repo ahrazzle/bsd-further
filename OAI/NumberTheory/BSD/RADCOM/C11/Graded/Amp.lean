@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Bundle
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.StackDefs
@@ -38,39 +39,27 @@ def bundle (hb : ∀ i, b.part i = (f i).gr) : C.Fil γ where
     part := fun k => (threads f k).total
   }
 
-@[simp, wt] theorem bundle_base : (bundle f a b hb).base = a.total := rfl
-@[simp, wt] theorem bundle_stack_total :
-    (bundle f a b hb).stack.total = b.total := rfl
-@[simp] theorem bundle_gr : (bundle f a b hb).gr = b.total := rfl
-@[simp, wt] theorem bundle_stack_part (k : γ) :
-    (bundle f a b hb).stack.part k = (threads f k).total := rfl
+@[simp, wt]
+theorem bundle_base : (bundle f a b hb).base = a.total := rfl
+@[simp, wt]
+theorem bundle_stack_total : (bundle f a b hb).stack.total = b.total := rfl
 
-theorem bundle_stack :
-    (bundle f a b hb).stack =
-    b.transp (fun i => (f i).stack) (threads f) hb (fun _ _ => rfl) := rfl
+theorem bundle_stack
+    : (bundle f a b hb).stack = b.transp (fun i => (f i).stack) (threads f) hb (fun _ _ => rfl) :=
+  rfl
 
 end Bundle
 
 section Amp
 variable (f : C.Fil γ) (a b : C.Stack ι) (hb : ∀ i, b.part i = f.gr)
 
-def amp (hb : ∀ i, b.part i = f.gr) : C.Fil γ :=
-  bundle (fun _ => f) a b hb
-
-@[simp, wt] theorem amp_base : (f.amp a b hb).base = a.total := rfl
-@[simp, wt] theorem amp_stack_total : (f.amp a b hb).stack.total = b.total := rfl
-@[simp] theorem amp_gr : (f.amp a b hb).gr = b.total := rfl
-@[simp, wt] theorem amp_stack_part (k : γ) :
-    (f.amp a b hb).stack.part k = (f.stack.part k).cols ι := rfl
+def amp (hb : ∀ i, b.part i = f.gr) : C.Fil γ := bundle (fun _ => f) a b hb
 
 def cols (ι : Type*) [Finite ι] : C.Fil γ :=
   f.amp (f.base.colsStack ι) (f.gr.colsStack ι) (fun _ => rfl)
 
-@[simp, wt] theorem cols_base : (f.cols ι).base = f.base.cols ι := rfl
-@[simp, wt] theorem cols_stack_total : (f.cols ι).stack.total = f.gr.cols ι := rfl
-@[simp] theorem cols_gr : (f.cols ι).gr = f.gr.cols ι := rfl
-@[simp, wt] theorem cols_stack_part (k : γ) :
-    (f.cols ι).stack.part k = (f.stack.part k).cols ι := rfl
+@[simp, wt]
+theorem cols_base : (f.cols ι).base = f.base.cols ι := rfl
 
 end Amp
 
@@ -79,11 +68,12 @@ instance : HasPlus (C.Fil γ) where
 
 variable (f g : C.Fil γ)
 
-@[simp, wt] theorem plus_base : (f ⊞ g).base = f.base ⊞ g.base := rfl
-@[simp, wt] theorem plus_stack_total : (f ⊞ g).stack.total = f.gr ⊞ g.gr := rfl
-@[simp] theorem plus_gr : (f ⊞ g).gr = f.gr ⊞ g.gr := rfl
-@[simp, wt] theorem plus_stack_part (k : γ) :
-    (f ⊞ g).stack.part k = f.stack.part k ⊞ g.stack.part k := rfl
+@[simp, wt]
+theorem plus_base : (f ⊞ g).base = f.base ⊞ g.base := rfl
+@[simp, wt]
+theorem plus_stack_total : (f ⊞ g).stack.total = f.gr ⊞ g.gr := rfl
+@[simp, wt]
+theorem plus_stack_part (k : γ) : (f ⊞ g).stack.part k = f.stack.part k ⊞ g.stack.part k := rfl
 
 theorem plus_stack : (f ⊞ g).stack = f.stack.pointPlus g.stack := rfl
 theorem plus_cell (k : γ) : (f ⊞ g).cell k = f.cell k ⊞ g.cell k := rfl

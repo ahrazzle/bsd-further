@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sonar
 public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Spec
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
+import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 
 @[expose] public section
 noncomputable section
@@ -20,17 +22,14 @@ open Sys Analytic
 
 variable {p : Primes} {t : Primes → ℤ_[p]}
 
-abbrev move (t : Primes → ℤ_[p]) : GQ →* End ℤ_[p] (SymH p t) :=
-  SymH.transport p t Loop GQ
+abbrev move (t : Primes → ℤ_[p]) : GQ →* End ℤ_[p] (SymH p t) := SymH.transport p t Loop GQ
 
-abbrev bridge (t : Primes → ℤ_[p]) : SymH p t →ₗ[ℤ_[p]] Sect (V p) :=
-  SymH.bridge p t Loop
+abbrev bridge (t : Primes → ℤ_[p]) : SymH p t →ₗ[ℤ_[p]] Sect (V p) := SymH.bridge p t Loop
 
 lemma shift (g : GQ) (k : GA) (x : SymH p t) :
     move t g (k • x) = k • move t g x := SymH.transport_shift ..
 
-def drum (t : Primes → ℤ_[p]) : GQ → End ℤ_[p] (SymH p t) :=
-  pulse (move t) (chi p)
+def drum (t : Primes → ℤ_[p]) : GQ → End ℤ_[p] (SymH p t) := pulse (move t) (chi p)
 
 lemma sound (g) (x : SymH p t) :
     drum t g x = move t g x + chi p g • move t g⁻¹ x := pulse_apply ..
@@ -44,13 +43,13 @@ namespace Ready
 variable (r : Ready t)
 include r
 
-lemma divide [Cofree] {q} (h : q ≠ p) {x : SymH p t} (hx : Sph q x)
+lemma divide {q} (h : q ≠ p) {x : SymH p t} (hx : Sph q x)
     {n : ℕ} (hn : n ≠ 0) : ∃ y : SymH p t, Sph q y ∧ n • y = x := by
   obtain ⟨L,c,f⟩ := some_calm p x.centered
   have c' : Calm p (L.set q ⊤) := c.set h isOpen_univ le_top
   have spill : Spills (fixedSpace ℤ_[p] (SymH p t) (L.set q ⊤)) :=
     fun _ hz => by simpa only [pow_one] using!
-      (Cofree.laws r.odd r.diag).divisible c'.tame 1 hz
+      (Cross.cofree r.odd r.diag).divisible c'.tame 1 hz
   obtain ⟨y,fy,e⟩ := spill.by_nat hn (f.set hx)
   exact ⟨y,Fixed.sph fy (by simp),e⟩
 
@@ -79,11 +78,9 @@ lemma smooth [Width] (x : SymH p t) (g : GQ) :
       ((chi_continuous p).tendsto g).eventually (hx.smooth _)] with f h k e
   rw [sound,sound,h,k,e]
 
-variable [Cofree] [Fiber.Spec]
-
 lemma es {q} (h : q ≠ p) {x : SymH p t} (hx : Sph q x) :
     drum t (Fr q) x = Hec q x := by
-  obtain ⟨n,c⟩ := Fiber.Spec.holds p q h.symm
+  obtain ⟨n,c⟩ := Fiber.spec p q h.symm
   obtain ⟨y,hy,rfl⟩ := r.divide h hx c.pos.ne'
   rw [map_nsmul, Hec_smul, sound, chi_Fr h, Nat.cast_smul_eq_nsmul]
   have e := c.es _ (hy.map (bridge t) r.bridged.shift)

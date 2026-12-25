@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Defs
@@ -15,8 +16,8 @@ open Cones
 variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps]
 
 /-- Vertical packets tensored with horizontal system, at widths A,C. -/
-def loom (E : Curve) (h : Color) (q : PacketRF W Ps (h.curve E)) (A C : HMat ℕ) :
-    Loom W (h.curve E).dyadic where
+def loom (E : Curve) (h : Color) (q : PacketRF W Ps (h.curve E)) (A C : HMat ℕ)
+    : Loom W (h.curve E).dyadic where
   R := q.rf A
   packY := q.axes A
   Z := W.horiz E C

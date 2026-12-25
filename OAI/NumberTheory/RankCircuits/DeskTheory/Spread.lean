@@ -1,13 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Transmit
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Probing
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Probing
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Spectrum Filter
 open scoped Topology NumberField
@@ -15,7 +15,6 @@ open Flow (Test Read Ctx)
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene}
 variable {P : Setup K S} {v : FinPlace K} {α β : Type}
-
 
 namespace SpreadCap
 

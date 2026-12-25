@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Resonate
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 
@@ -150,7 +148,7 @@ theorem sub (h : r.Costs x F) (k : r.Costs y H) :
     r.Costs (x-y) (fun b i j => F b i j - H b i j) := by
   simpa only [sub_eq_add_neg] using h.add k.neg
 
-theorem null [z.PitchEngine] (h : r.Costs x F) (t : ∀ b i j, F b i j =ₐ[g.v] 0) :
+theorem null (h : r.Costs x F) (t : ∀ b i j, F b i j =ₐ[g.v] 0) :
     x =ₐ[g.v] 0 := by
   obtain ⟨A,s,_,_,a,c,v,m,e,f⟩ := h
   let p := opack fun i => max (c i) 0
@@ -171,7 +169,7 @@ theorem null [z.PitchEngine] (h : r.Costs x F) (t : ∀ b i j, F b i j =ₐ[g.v]
     congr 1; rtrop only [cp.mod i,cq.mod i,m i,split i,r.ready.scope]
   rtrop only [e,n,this]
 
-theorem eq [z.PitchEngine] (h : r.Costs x F) (k : r.Costs y H)
+theorem eq (h : r.Costs x F) (k : r.Costs y H)
     (t : ∀ b i j, F b i j =ₐ[g.v] H b i j) : x =ₐ[g.v] y := by
   trop only [(h.sub k).null (fun b i j => by trop only [t b i j])]
 

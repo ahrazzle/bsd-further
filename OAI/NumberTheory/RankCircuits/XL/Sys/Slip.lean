@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Nat (Primes)
 open North Gal Auto Module Filter
-open scoped Topology
 open Patch Iw
 
 def Tidy (p : Primes) (o : Option Primes) (L : Level) : Prop :=
@@ -75,7 +74,7 @@ lemma slip_here (far : ∀ r, o = some r → r ≠ q) (u : Kq q)
 lemma post_slip (g : L.Good) : b.Post (b.slip L o) :=
   ⟨⟨_,g,b.slip_le⟩,b.slip_tr⟩
 
-variable [Chebot] [Cofree]
+variable [Chebot]
 
 lemma spills_slip (c : Calm p L) (t : Tidy p o L) :
     Spills (b.slip L o) := by
@@ -131,7 +130,7 @@ lemma support_slip [Current] (st : Stock L) (t : Tidy p o L)
 
 end Bay
 
-lemma Dry.vanish [Chebot] [Cofree] [Current] [TyphoonLaw]
+lemma Dry.vanish [Chebot] [Current] [TyphoonLaw]
     {b : Bay p} {n Q} (d : Dry b n Q) (hq : q ∈ Q)
     {x : b.H} (hx : New q 1 x) : x = 0 := by
   obtain ⟨L,c,f⟩ := some_calm p x.centered

@@ -11,8 +11,7 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Fil
 
-variable {C : Sheet} {γ : Type} [Finite γ] {f g f' g' : C.Fil γ}
-    {x y x' y' : C.Arr}
+variable {C : Sheet} {γ : Type} [Finite γ] {f g f' g' : C.Fil γ} {x y x' y' : C.Arr}
 
 namespace Valid
 variable (hf : f.Valid) (hg : g.Valid)
@@ -23,49 +22,48 @@ theorem plus : (f ⊞ g).Valid where
   host i := by rw [plus_cell, Slice.host_plus, plus_base, hf.host, hg.host]
   obj i := by rw [plus_cell, Slice.obj_plus, plus_stack_part, hf.obj, hg.obj]
 
-theorem over_inl :
-    f.Over (f ⊞ g) (f.base.inl g.base) (f.gr.inl g.gr) := by
+theorem over_inl : f.Over (f ⊞ g) (f.base.inl g.base) (f.gr.inl g.gr) := by
   refine hf.over_of_inc (hf.plus hg) (by simp) (by simp)
-    (k := fun i => (f.stack.part i).inl (g.stack.part i)) ?_ ?_
+    (k := fun i => (f.stack.part i).inl (g.stack.part i))
+    ?_ ?_
   · intro i
     rw [← hf.obj, ← hg.obj, ← hf.host i, ← hg.host i]
     exact (hf.cell i).over_inl (hg.cell i)
   · intro i
     simp [plus_stack, gr]
 
-theorem over_inr :
-    g.Over (f ⊞ g) (f.base.inr g.base) (f.gr.inr g.gr) := by
+theorem over_inr : g.Over (f ⊞ g) (f.base.inr g.base) (f.gr.inr g.gr) := by
   refine hg.over_of_inc (hf.plus hg) (by simp) (by simp)
-    (k := fun i => (f.stack.part i).inr (g.stack.part i)) ?_ ?_
+    (k := fun i => (f.stack.part i).inr (g.stack.part i))
+    ?_ ?_
   · intro i
     rw [← hf.obj, ← hg.obj, ← hf.host i, ← hg.host i]
     exact (hf.cell i).over_inr (hg.cell i)
   · intro i
     simp [plus_stack, gr]
 
-theorem over_fst :
-    (f ⊞ g).Over f (f.base.fst g.base) (f.gr.fst g.gr) := by
+theorem over_fst : (f ⊞ g).Over f (f.base.fst g.base) (f.gr.fst g.gr) := by
   refine (hf.plus hg).over_of_pr hf (by simp) (by simp)
-    (k := fun i => (f.stack.part i).fst (g.stack.part i)) ?_ ?_
+    (k := fun i => (f.stack.part i).fst (g.stack.part i))
+    ?_ ?_
   · intro i
     rw [← hf.obj, ← hg.obj, ← hf.host i, ← hg.host i]
     exact (hf.cell i).over_fst (hg.cell i)
   · intro i
     simp [plus_stack, gr]
 
-theorem over_snd :
-    (f ⊞ g).Over g (f.base.snd g.base) (f.gr.snd g.gr) := by
+theorem over_snd : (f ⊞ g).Over g (f.base.snd g.base) (f.gr.snd g.gr) := by
   refine (hf.plus hg).over_of_pr hg (by simp) (by simp)
-    (k := fun i => (f.stack.part i).snd (g.stack.part i)) ?_ ?_
+    (k := fun i => (f.stack.part i).snd (g.stack.part i))
+    ?_ ?_
   · intro i
     rw [← hf.obj, ← hg.obj, ← hf.host i, ← hg.host i]
     exact (hf.cell i).over_snd (hg.cell i)
   · intro i
     simp [plus_stack, gr]
 
-theorem bundle_pair :
-    Bundle (fun b => cond b g f) (f ⊞ g)
-      (Stack.pair f.base g.base) (Stack.pair f.gr g.gr) where
+theorem bundle_pair
+    : Bundle (fun b => cond b g f) (f ⊞ g) (Stack.pair f.base g.base) (Stack.pair f.gr g.gr) where
   valid
     | false => hf
     | true => hg
@@ -81,18 +79,16 @@ theorem bundle_pair :
     | false => hf.over_fst hg
     | true => hf.over_snd hg
 
-theorem plus_lo (i : γ) :
-    (f ⊞ g).lo i = f.base.box g.base (f.lo i) (g.lo i) := by
+theorem plus_lo (i : γ) : (f ⊞ g).lo i = f.base.box g.base (f.lo i) (g.lo i) := by
   rw [(hf.bundle_pair hg).lo, Stack.pair_box]
   rfl
 
-theorem plus_hi (i : γ) :
-    (f ⊞ g).hi i = f.base.box g.base (f.hi i) (g.hi i) := by
+theorem plus_hi (i : γ) : (f ⊞ g).hi i = f.base.box g.base (f.hi i) (g.hi i) := by
   rw [(hf.bundle_pair hg).hi, Stack.pair_box]
   rfl
 
-theorem plus_pull (U V : C.Cut) (i : γ) :
-    (f ⊞ g).pull i (f.gr.box g.gr U V) = f.base.box g.base (f.pull i U) (g.pull i V) := by
+theorem plus_pull (U V : C.Cut) (i : γ)
+    : (f ⊞ g).pull i (f.gr.box g.gr U V) = f.base.box g.base (f.pull i U) (g.pull i V) := by
   have h := (hf.bundle_pair hg).pull_box (fun b => cond b V U) i
   rw [Stack.pair_box, Stack.pair_box] at h
   exact h
@@ -100,47 +96,54 @@ theorem plus_pull (U V : C.Cut) (i : γ) :
 end Valid
 
 theorem Chain.plus [LinearOrder γ] (hf : f.Chain) (hg : g.Chain) : (f ⊞ g).Chain :=
-  (hf.bundle_pair hg.toValid).chain (by rintro (_|_); exact hf; exact hg)
+  (hf.bundle_pair hg.toValid).chain (by rintro (_ | _); exact hf; exact hg)
 
 namespace Over
 
-theorem pair (h : f.Over g x y) (h' : f.Over g' x' y') :
-    f.Over (g ⊞ g') (x.pair x') (y.pair y') := by
-  have H := (h.tgt.bundle_pair h'.tgt).over_lift h.src
-    (x := fun b => cond b x' x) (y := fun b => cond b y' y)
-    (by rintro (_|_); exact h; exact h')
+theorem pair (h : f.Over g x y) (h' : f.Over g' x' y')
+    : f.Over (g ⊞ g') (x.pair x') (y.pair y') := by
+  have H :=
+    (h.tgt.bundle_pair h'.tgt).over_lift h.src
+      (x := fun b => cond b x' x)
+      (y := fun b => cond b y' y)
+      (by rintro (_ | _); exact h; exact h')
   rw [Stack.pair_lift, Stack.pair_lift] at H
   · exact H
-  · rintro (_|_); exact h.gr; exact h'.gr
-  · rintro (_|_); exact h.arr; exact h'.arr
+  · rintro (_ | _); exact h.gr; exact h'.gr
+  · rintro (_ | _); exact h.arr; exact h'.arr
 
-theorem copair (h : f.Over g x y) (h' : f'.Over g x' y') :
-    (f ⊞ f').Over g (x.copair x') (y.copair y') := by
-  have H := (h.src.bundle_pair h'.src).over_desc h.tgt
-    (x := fun b => cond b x' x) (y := fun b => cond b y' y)
-    (by rintro (_|_); exact h; exact h')
+theorem copair (h : f.Over g x y) (h' : f'.Over g x' y')
+    : (f ⊞ f').Over g (x.copair x') (y.copair y') := by
+  have H :=
+    (h.src.bundle_pair h'.src).over_desc h.tgt
+      (x := fun b => cond b x' x)
+      (y := fun b => cond b y' y)
+      (by rintro (_ | _); exact h; exact h')
   rw [Stack.pair_desc, Stack.pair_desc] at H
   · exact H
-  · rintro (_|_); exact h.gr; exact h'.gr
-  · rintro (_|_); exact h.arr; exact h'.arr
+  · rintro (_ | _); exact h.gr; exact h'.gr
+  · rintro (_ | _); exact h.arr; exact h'.arr
 
-theorem plus (h : f.Over g x y) (h' : f'.Over g' x' y') :
-    (f ⊞ f').Over (g ⊞ g') (x ⊞ x') (y ⊞ y') := by
-  have H := (h.src.bundle_pair h'.src).over_diag (h.tgt.bundle_pair h'.tgt)
-    (x := fun b => cond b x' x) (y := fun b => cond b y' y)
-    (by rintro (_|_); exact h; exact h')
+theorem plus (h : f.Over g x y) (h' : f'.Over g' x' y')
+    : (f ⊞ f').Over (g ⊞ g') (x ⊞ x') (y ⊞ y') := by
+  have H :=
+    (h.src.bundle_pair h'.src).over_diag (h.tgt.bundle_pair h'.tgt)
+      (x := fun b => cond b x' x)
+      (y := fun b => cond b y' y)
+      (by rintro (_ | _); exact h; exact h')
   rw [Stack.pair_diag, Stack.pair_diag] at H
   · exact H
-  · rintro (_|_); exact h.gr; exact h'.gr
-  · rintro (_|_); exact h.arr; exact h'.arr
+  · rintro (_ | _); exact h.gr; exact h'.gr
+  · rintro (_ | _); exact h.arr; exact h'.arr
 
 end Over
 
 variable {ι κ : Type*} [Finite ι] [Finite κ] {a b : C.Stack ι}
 
-theorem Bundle.plus {a' b' : C.Stack κ}
-    {m : ι → C.Fil γ} {n : κ → C.Fil γ} (h : Bundle m f a b) (h' : Bundle n g a' b') :
-    Bundle (Sum.elim m n) (f ⊞ g) (a.plus a') (b.plus b') where
+theorem Bundle.plus
+    {a' b' : C.Stack κ} {m : ι → C.Fil γ} {n : κ → C.Fil γ}
+    (h : Bundle m f a b) (h' : Bundle n g a' b')
+    : Bundle (Sum.elim m n) (f ⊞ g) (a.plus a') (b.plus b') where
   total := h.total.plus h'.total
   valid
     | .inl i => h.valid i
@@ -155,17 +158,17 @@ theorem Bundle.plus {a' b' : C.Stack κ}
     | .inr j => h'.gr_part j
   inc := by
     rw [Stack.plus_inc, Stack.plus_inc, h.base, h'.base, h.gr, h'.gr]
-    rintro (i|j)
+    rintro (i | j)
     · exact (h.total.over_inl h'.total).comp (h.inc i)
     · exact (h.total.over_inr h'.total).comp (h'.inc j)
   pr := by
     rw [Stack.plus_pr, Stack.plus_pr, h.base, h'.base, h.gr, h'.gr]
-    rintro (i|j)
+    rintro (i | j)
     · exact (h.pr i).comp (h.total.over_fst h'.total)
     · exact (h'.pr j).comp (h.total.over_snd h'.total)
 
-theorem Amp.plus {a' b' : C.Stack κ} (h : Amp f g a b) (h' : Amp f g' a' b') :
-    Amp f (g ⊞ g') (a.plus a') (b.plus b') := by
+theorem Amp.plus {a' b' : C.Stack κ} (h : Amp f g a b) (h' : Amp f g' a' b')
+    : Amp f (g ⊞ g') (a.plus a') (b.plus b') := by
   refine ⟨?_, h.src⟩
   simpa using h.toBundle.plus h'.toBundle
 

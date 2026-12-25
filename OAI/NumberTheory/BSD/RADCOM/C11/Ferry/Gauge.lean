@@ -125,7 +125,7 @@ theorem Direct.realize (h : Direct F c d) (l : F.Link)
   ⟨o, e, D.transport_isom (h.form o).bundle
     (by rw [(h.form o).eta, e, l.iso_on.src]) l.isIso⟩
 
-theorem tight_of_isom [Coh.ChartTheory] {f}
+theorem tight_of_isom {f}
     (h : D.Isom X Y f) : D.chart.Tight X Y f := by
   refine (D.chart_tight).2 ⟨h.toIntegral, ?_⟩
   rw [h.iso_lift.epi.im, D.tgt_lift]
@@ -147,7 +147,7 @@ theorem integral (y : Realized d B Y m)
     D.Integral X Y (l.arr m f) :=
   y.isom.toIntegral.comp ((h.integral hf).comp x.isom.inv.toIntegral)
 
-theorem tight [Coh.ChartTheory] (y : Realized d B Y m)
+theorem tight (y : Realized d B Y m)
     (h : Direct F c d) {f} (hf : c.Tight A B f) :
     D.chart.Tight X Y (l.arr m f) :=
   (tight_of_isom y.isom).comp_mono D.chart_law y.isom.iso.mono

@@ -19,8 +19,11 @@ namespace OAI.NumberTheory.ShaFiniteness.Thermal
 open OAI.NumberTheory.HeckeWeil.AR Real MeasureTheory
 
 universe u
-variable [FlagTheory.{u}] {L : Type u} [RankLat L]
-  (S : BlockSystem L) {A B : Set ℕ} {U V : L} {x y : F L} {a : ℝ}
+variable
+  [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  (S : BlockSystem L)
+  {A B : Set ℕ} {U V : L} {x y : F L} {a : ℝ}
 
 lemma mass_inf (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y)
     (hu : U ∈ S.lattice A) (hv : V ∈ S.lattice B)

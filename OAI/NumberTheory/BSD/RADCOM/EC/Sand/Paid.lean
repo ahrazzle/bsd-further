@@ -68,8 +68,7 @@ lemma shift_box {ι : Type}
     Paid E ok M ((M-L).canon 0 * s) a :=
   h.convert (hL.ready hM) (fun _ => hM.field.sub hL.field)
 
-lemma basic [BandBasis] [BandAPI] [WidthRank]
-    {ι : Type} [Fintype ι] [DecidableEq ι] {d : ι → ℕ} (hd : ∀ i, 0 < d i) (k) :
+lemma basic {ι : Type} [Fintype ι] [DecidableEq ι] {d : ι → ℕ} (hd : ∀ i, 0 < d i) (k) :
     Paid E ok (sheet E d) ((boxFrame E d).sec k) (price E d) :=
   ⟨(equipped E d hd).spans.sec_mem k, fun _ => (equipped E d hd).field.sec_over k,
    fun v x => ((equipped E d hd).loss v).sec k x⟩

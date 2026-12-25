@@ -10,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -31,7 +28,6 @@ theorem apart_cross {L H : Slot} (c : z.PoolCross L H) : L.Apart H ∧ H.Apart L
 namespace Sweep
 
 variable (q : k.Sweep I)
-variable [Soundness]
 
 /-- Family of runs, with arbitrary fallback targets when off-grid. -/
 theorem family {B : NSA.Obj.{0}} [Testable B] (T : B → q.Cards) (l : Legal T := by legal) :

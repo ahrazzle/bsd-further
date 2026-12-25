@@ -85,12 +85,9 @@ lemma weakJ : Weak 1 0 j := by
   rw [j_eq]
   exact (weakE4.pow 3).mul weakDinv
 
-lemma zeroD : IsZeroAtImInfty discriminant := by
-  simpa only [SlashAction.slash_one] using! decays CuspForm.discriminant 1
-
 lemma Weak.clear (hf : Weak 1 k f) : ∃ (n : ℕ) (g : ModularForm 𝒮ℒ (k + 12 * n)),
     ⇑g = f * discriminant ^ n := by
-  obtain ⟨n, hn⟩ := hf.expands.mul_pow weakD.expands zeroD
+  obtain ⟨n, hn⟩ := hf.expands.mul_pow weakD.expands discriminant_isZeroAtImInfty
   exact ⟨n, (hf.mul (weakD.pow n)).bundleOne hn, rfl⟩
 
 open OAI.NumberTheory.Transcendence.Exponential.ME.Modular
@@ -114,7 +111,7 @@ lemma overD : Over R (expansion 1 discriminant) :=
 lemma overDinv : Over R (expansion 1 discriminant⁻¹) := by
   rw [weakD.has.inv.eq]
   refine (overD R).inv_monic (n := 1) ?_ ?_
-  · have h := weakD.has.zero_iff.mp zeroD
+  · have h := weakD.has.zero_iff.mp discriminant_isZeroAtImInfty
     unfold HasOrder
     generalize (expansion 1 discriminant).orderTop = m at h ⊢
     induction m with
@@ -142,10 +139,11 @@ private lemma Weak.clear_level (hf : Weak 1 k f) (hr : Over R (expansion 1 f)) :
   rw [← over_iff_q, hg, (hf.has.mul (weakD.has.pow n)).eq]
   exact hr.mul ((overD R).pow n)
 
-theorem Closed.base {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed P)
-    (h4 : P 4 E₄) (h6 : P 6 E₆) (hd : P 12 discriminant) (hi : P (-12) discriminant⁻¹)
-    (k : ℤ) (f : ℍ → ℂ) (hf : Weak 1 k f) :
-    P k f := by
+theorem Closed.base
+    {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed P) (h4 : P 4 E₄) (h6 : P 6 E₆) (hd : P 12 discriminant)
+    (hi : P (-12) discriminant⁻¹)
+    (k : ℤ) (f : ℍ → ℂ) (hf : Weak 1 k f)
+    : P k f := by
   have key (k) (g : ℍ → ℂ) (p : LevelPoly ⊤ k g) : P k g := by
     induction p with
     | zero => exact h.zero
@@ -161,10 +159,10 @@ theorem Closed.base {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed P)
     rw [inv_pow, mul_assoc]
     simp [discriminant_ne_zero]
 
-theorem Closed.base_int {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed P)
-    (p : ∀ k f, Weak 1 k f → Over ⊥ (expansion 1 f) → P k f)
-    (k : ℤ) (f : ℍ → ℂ) (hf : Weak 1 k f) :
-    P k f :=
+theorem Closed.base_int
+    {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed P) (p : ∀ k f, Weak 1 k f → Over ⊥ (expansion 1 f) → P k f)
+    (k : ℤ) (f : ℍ → ℂ) (hf : Weak 1 k f)
+    : P k f :=
   h.base (p _ _ weakE4 (overE4 _)) (p _ _ weakE6 (overE6 _)) (p _ _ weakD (overD _))
     (p _ _ weakDinv (overDinv _)) k f hf
 

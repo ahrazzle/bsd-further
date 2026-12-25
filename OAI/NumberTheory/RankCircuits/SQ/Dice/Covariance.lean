@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.TupleMint
@@ -8,28 +9,21 @@ public import OAI.NumberTheory.RankCircuits.SQ.Dice.Stage
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Game
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
-variable [Soundness]
 
 abbrev Strategy := a.D → k.space.Sub
 
 /-- Covariance penalty. -/
 def penalty (P : a.Strategy) :=
   ∑ i, a.price i * a.avg (fun d => a.mean i fun o => (P d).leak (P (a.force i o d)))
-
-omit [Soundness] in
-@[legal] theorem legal_penalty : Legal a.penalty := by unfold penalty; legal
 
 variable (g : a.Profile) (c : z.G.R)
 
@@ -41,10 +35,7 @@ def adapt (P : a.Strategy) :=
 def hot (P : a.Strategy) :=
   a.avg (fun d => a.b.flash (a.masks g d) c (P d)) - a.penalty P
 
-@[legal] theorem legal_hot : Legal a.hot := by unfold hot; legal
-
 section
-omit [Soundness]
 
 theorem penalty_nonneg {P} (p : Legal P) : 0 ≤ a.penalty P := by
   apply Finset.sum_nonneg

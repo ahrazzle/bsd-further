@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Space
 public import OAI.NumberTheory.EllipticRank.Gate.Contract
@@ -13,7 +14,7 @@ variable [Spectrum.WAPI]
 
 /-- An estate/pressure Kit supporting sector activation. -/
 structure Theater.House (t : Theater) where
-  estate : Estate t.kit
+  estate : XEstate t.kit
   spirit {D Z : ℝ} (h : 0 < D) (k : 0 < Z) :
     Apex.Spirit (t.spaceAt h k)
 

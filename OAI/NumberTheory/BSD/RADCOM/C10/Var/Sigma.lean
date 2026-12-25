@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.World
@@ -25,16 +26,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
   {S T : Stage s Ω a} {g : HMat D} {U : Ultrafilter (HMat D)}
 
 local notation "𝕌" => (U : Filter (HMat D))
 
 namespace Frame
-variable [s.Law] [s.CostLimit] (F : Frame S g) (e : S.Ext T)
+variable [s.Law] (F : Frame S g) (e : S.Ext T)
 
-omit [s.CostLimit] in
 lemma lift_mass {Z} (hz : Z ∈ T.dom) : T.mass (e.lift F.K) (e.lift F.T) Z = F.mfun Z := by
   rw [Stage.mass, e.ρ_lift hz, e.ρ_lift hz]
   rfl
@@ -54,7 +55,6 @@ lemma lift_input : EndpointIn T (e.lift F.K) (e.lift F.T) F.M := by
     filter_upwards [self_mem_nhdsWithin] with t ht
     exact F.lift_mass e (T.mem_dom_of_le hz (le_add_of_nonneg_right (smul_nonneg ht hy)))
 
-omit [s.CostLimit] in
 lemma lift_center :
     F.M 0 = T.mass (e.lift F.K) (e.lift F.T) 0 • g := by
   rw [F.lift_mass e T.zero_mem_dom]
@@ -72,7 +72,7 @@ def lift : Frame T g where
 lemma mfun_lift : (F.lift e).mfun =ᶠ[𝓝 0] F.mfun :=
   (dom_nhds T).mono fun _ => F.lift_mass e
 
-variable [s.EndpointLaw] [Finite C]
+variable [Finite C]
 
 lemma correction_lift (hU : Hess.Generic U) :
     correction (F.lift e).mfun s.a g U = correction F.mfun s.a g U := by
@@ -88,7 +88,6 @@ lemma euler_lift :
   rw [hf, h0]
 
 end Frame
-
 
 namespace World
 
@@ -141,10 +140,9 @@ lemma sigma_strong {A : (w.r.stage i).Tpl} {Q} (h : (w.r.stage i).Strong 0 A Q) 
   filter_upwards [(h.lower w.hy c hc).filter_mono hU.near, hU.pd, w.diff_rank hU A]
     with Z hZ hz hd using (hZ (by simpa) hd).le
 
-
 variable [Finite C]
 
-lemma sigma_le [s.FirstVar] [s.PosReturn] (A : (w.r.stage i).Tpl) :
+lemma sigma_le (A : (w.r.stage i).Tpl) :
     w.sigma U A ≤ w.v.deg (w.r.eval i A) := by
   refine le_of_forall_gt_imp_ge_of_dense fun b hb => le_of_tendsto (w.tendsto_sigma hU A) ?_
   obtain ⟨ε, hε, h⟩ := Metric.mem_nhdsWithin_iff.mp
@@ -163,7 +161,6 @@ lemma sigma_le [s.FirstVar] [s.PosReturn] (A : (w.r.stage i).Tpl) :
     simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const w.Y).const_add Z
   exact ((hu A).le (hd.hasFDerivAt.comp_hasDerivAt_of_eq _ hline (by simp))).trans hv.le
 
-
 omit [Finite C] in
 lemma sigma_T (F : w.frame i) :
     w.sigma U F.T = w.v.deg (w.r.eval i F.T) := by
@@ -179,7 +176,7 @@ lemma sigma_T (F : w.frame i) :
   filter_upwards [(he.fderiv (𝕜 := ℝ)).filter_mono hU.near] with Z hZ
   simp [slopeAt, hZ]
 
-lemma sigma_K [s.EndpointLaw] (F : w.frame i) :
+lemma sigma_K (F : w.frame i) :
     w.sigma U F.K = w.v.deg (w.r.eval i F.K) := by
   have hq : w.R.q (w.r.eval i F.K) = -F.M 0 := Reading.q_eq fun x => by
     rw [w.recover.deg, F.input.near.self_of_nhds.hK, HMat.neg_quad]

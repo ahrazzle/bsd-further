@@ -7,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 open Tally Growth HMeasure Filter Classical
-set_option synthInstance.maxSize 1024
 
 universe u v
 variable {I : Obj.{u}} [Testable I]
@@ -42,7 +41,7 @@ theorem ae_interval {p : I → Prop} (hp : ∀ᶠ i in G.ae μ, p i)
   have fg : reval μ f ≤ reval μ g := by
     unfold g
     atom_sum
-    unfold n; trop +ring only [e,b c]
+    unfold n; trop only [e,b c]
   rcases Tally.interval μ (f := g) (by unfold g; legal) with k|⟨_,i,_,k⟩
   · exact (pos.ne' k.1).elim
   have lo : G.res (mass μ) * f c ≤ reval μ f := by focus_sum; simpa using d
@@ -69,8 +68,6 @@ theorem ae_neBot_iff : (G.ae μ).NeBot ↔ 0 < G.res (mass μ) := by
   rw [ae_iff_legal (by legal)]
   simp
 
-instance (P : HDist I) : (G.ae (HDist.measure P)).NeBot := by simp [ae_neBot_iff]
-
 /-! ## Detecting almost equality -/
 
 theorem ae_tiny_of_nonneg {f : I → ℝˢ} (lf : Legal f) (p : ∀ i, 0 ≤ f i)
@@ -79,7 +76,7 @@ theorem ae_tiny_of_nonneg {f : I → ℝˢ} (lf : Legal f) (p : ∀ i, 0 ≤ f i
   obtain ⟨ε,e,t⟩ := G.exists_tiny
   let b := hsqrt (heval μ f + ε)
   have n : 0 ≤ heval μ f := by focus_sum; exact p
-  have B : 0 < b ∧ b*b = heval μ f + ε ∧ G.Tiny b := by unfold b; trop +ring
+  have B : 0 < b ∧ b*b = heval μ f + ε ∧ G.Tiny b := by unfold b; trop
   let g (i) : ℝˢ := if f i ≤ b then 0 else 1
   have k : b * heval μ g ≤ heval μ f := by
     unfold g

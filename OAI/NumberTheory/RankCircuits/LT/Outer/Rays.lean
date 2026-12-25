@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
@@ -17,10 +18,11 @@ variable {K : Type} [Field K] [NumberField K]
 variable {L : Type} [Field L] [NumberField L]
 
 def Fan (x : (Ade K)ˣ) (P : ∀ p : Primes, Spot K (some p) → Prop) : Prop :=
-  ∀ U ∈ 𝓝 (1 : (Ade K)ˣ), ∃ᶠ p in cofinite,
-    ∃ v, P p v ∧ v.deg = 1 ∧
-      ∃ (a : Kˣ) (z : (B K none)ˣ), ∃ u ∈ U,
-        Ade.diagU a = v.P * x * Ade.postU none z * u
+  ∀ U ∈ 𝓝 (1 : (Ade K)ˣ),
+    ∃ᶠ p in cofinite,
+      ∃ v, P p v ∧ v.deg = 1 ∧
+        ∃ (a : Kˣ) (z : (B K none)ˣ), ∃ u ∈ U,
+          Ade.diagU a = v.P * x * Ade.postU none z * u
 
 lemma split_of_one (t : Flight K L) {p : Primes} (w : Spot L (some p))
     (d : w.deg = 1) :

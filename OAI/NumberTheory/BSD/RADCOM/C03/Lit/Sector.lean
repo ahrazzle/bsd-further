@@ -41,6 +41,15 @@ structure AV (K : Type*) [Field K] (r : RP) where
 abbrev Abs := AV KB
 abbrev Sector (F : NF) (r : RP) := AV F r
 
+/--
+Reduced pair intersection lengths at sectors over finite primes.
+On inputs `x,y` and duration `t ≥ 0`, returns length of intersection of
+reductions of x and y (not reduction of their intersection).
+Here length is local length, i.e. degree divided by place weight.
+-/
+abbrev C04.Lift.SectorData (L : Type*) :=
+  (p : Nat.Primes) → (F : NF) → Sector F (some p) → ℝ → L → L → ℝ
+
 variable {r : RP} {F G : NF} {K L : Type*} [Field K] [Field L]
 
 def Emb.av (σ : Emb K r) : AV K r where
@@ -61,7 +70,7 @@ lemma abs_injective : Function.Injective (abs (K := K) (r := r)) := by
 
 def comp (v : AV L r) (i : K →+* L) : AV K r where
   abs := v.abs.comp i.injective
-  isEmb := by obtain ⟨σ,h⟩ := v.isEmb; exact ⟨σ.comp i, fun _ => h _⟩
+  isEmb := by obtain ⟨σ, h⟩ := v.isEmb; exact ⟨σ.comp i, fun _ => h _⟩
 
 @[simp] lemma abs_comp (v : AV L r) (i : K →+* L) (x : K) : (v.comp i).abs x = v.abs (i x) := rfl
 
@@ -73,14 +82,12 @@ lemma Emb.av_surjective : Function.Surjective (av (K := K) (r := r)) := by
   exact ⟨σ, AV.ext fun x => (h x).symm⟩
 
 instance [NumberField K] : Fintype (AV K r) := by
-  classical exact Fintype.ofSurjective _ Emb.av_surjective
+  classical
+  exact Fintype.ofSurjective _ Emb.av_surjective
 
-instance [NumberField K] : Nonempty (AV K r) :=
-  (inferInstance : Nonempty (Emb K r)).map Emb.av
+instance [NumberField K] : Nonempty (AV K r) := (inferInstance : Nonempty (Emb K r)).map Emb.av
 
 def Emb.restr (σ : Emb KB r) (F : NF) : Emb F r := σ.comp (algebraMap _ _)
-
-@[simp] lemma Emb.restr_apply (σ : Emb KB r) (x : F) : σ.restr F x = σ x := rfl
 
 lemma Emb.restr_surjective (F : NF) : Function.Surjective (fun σ : Emb KB r => σ.restr F) := by
   intro τ
@@ -111,9 +118,6 @@ instance : Nonempty (Abs r) := (inferInstance : Nonempty (Sector ⊥ r)).map lif
   rw [← abs_restr, restr_lift]
 
 def down (s : Sector G r) (h : F ≤ G) : Sector F r := s.comp (NF.incl h).toRingHom
-
-@[simp] lemma abs_down (s : Sector G r) (h : F ≤ G) (x : F) :
-    (s.down h).abs x = s.abs (NF.incl h x) := rfl
 
 @[simp] lemma down_restr (v : Abs r) (h : F ≤ G) :
     (v.restr G).down h = v.restr F := rfl

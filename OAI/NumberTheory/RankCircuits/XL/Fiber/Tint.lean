@@ -142,13 +142,13 @@ lemma Cool.pos (c : Cool q n) : 0 < n := Nat.pos_of_ne_zero c.ne
 lemma Cool.nat (c : Cool q n) : v q n = 1 := by
   obtain ⟨a,b,e⟩ := (q.2.coprime_iff_not_dvd.mpr c).isCoprime
   have : (a : ℂ) * q.val + b * n = 1 := by exact_mod_cast e
-  mist only [congrArg (v q) this,v_p_lt_one q]
+  cash only [congrArg (v q) this,v_p_lt_one q]
 
 lemma Cool.snow (c : Cool q n) (h : n • u = 0) :
     (u.toMul : ℂ) ∈ snow q ∧ v q (u.toMul : ℂ) = 1 := by
   have e : (u.toMul : ℂ) ^ n = 1 := by
     simpa using congrArg (fun w : Hue => (w.toMul : ℂ)) h
-  exact ⟨roots_away c _ e, by mist only [congrArg (v q) e,c.pos]⟩
+  exact ⟨roots_away c _ e, by lcash only [congrArg (v q) e,c.pos]⟩
 
 lemma dye_tors (h : n • u = 0) : dye u ^ n = 1 := by
   rw [← dye_pow,h,dye_zero]
@@ -179,7 +179,7 @@ include t
 lemma snow_unit {c} (hc : c ∈ snow q) (e : v q c = 1) : UnitAt R (constX c) :=
   ⟨(map_ne_zero _).mpr ((v q).pos_iff.mp (e ▸ zero_lt_one)), t.snowO hc e.le, by
     rw [← map_inv₀]
-    exact t.snowO (inv_mem hc) (by mist only [e])⟩
+    exact t.snowO (inv_mem hc) (by cash only [e])⟩
 
 lemma nat_unit (c : Cool q n) : UnitAt R (n : X) := by
   rw [← map_natCast constX]

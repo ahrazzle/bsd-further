@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.EnergyAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Defs
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Slope
 import Mathlib.MeasureTheory.Function.L2Space
@@ -10,7 +12,8 @@ import Mathlib.MeasureTheory.Function.L2Space
 -/
 
 noncomputable section
-open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter Topology
+open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter
+  Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Label.Scored
 
@@ -51,23 +54,10 @@ private lemma energy' :
     div_eq_mul_inv]
   rw [lintegral_mul_const _ ((h.measurable.pow_const 2).ennreal_ofReal)]
 
-private lemma energy_of_memLp' (hs : MemLp s 2 L.law) :
+public lemma energy_of_memLp (hs : MemLp s 2 L.law) :
     (d).energy = ↑(∫ x, s x ^ 2 / 2 ∂L.law : ℝ) := by
   rw [h.energy' hd, ← ofReal_integral_eq_lintegral_ofReal (hs.integrable_sq.div_const 2)
     (.of_forall fun _ => by positivity), EReal.coe_ennreal_ofReal, max_eq_left]
   exact integral_nonneg (fun _ => div_nonneg (sq_nonneg _) (by norm_num))
-
-private lemma small' : (d).Small ↔ MemLp s 2 L.law := by
-  rw [Deg.small_iff_square_of_eq (h.energy_moment hd), SLaw.Square, h.μ_eq hd,
-    integrable_map_measure (by fun_prop) h.measurable.aemeasurable,
-    memLp_two_iff_integrable_sq h.measurable.aestronglyMeasurable]
-  rfl
-
-omit h hd
-
-public theorem energyService : EnergyAPI where
-  energy h := h.energy'
-  energy_of_memLp h := h.energy_of_memLp'
-  small h := h.small'
 
 end OAI.NumberTheory.BSD.RADCOM.Label.Scored

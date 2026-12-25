@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.CostDefs
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BundleDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.MonoBin
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Slope
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle

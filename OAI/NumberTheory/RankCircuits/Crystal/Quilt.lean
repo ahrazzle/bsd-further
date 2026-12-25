@@ -12,8 +12,8 @@ open EC Function Matrix
 abbrev Pair (G : Type*) := Two → G
 
 /-- Entrywise endomorphism action on a pair, as a ring homomorphism. -/
-def act {R G} [Ring R] [AddCommGroup G] (f : R →+* Module.End ℤ G) :
-    Square R →+* Module.End ℤ (Pair G) where
+def act {R G} [Ring R] [AddCommGroup G] (f : R →+* Module.End ℤ G)
+    : Square R →+* Module.End ℤ (Pair G) where
   toFun A := {
     toFun x i := ∑ j, f (A i j) (x j)
     map_smul' := by intros; ext; simp
@@ -30,9 +30,10 @@ lemma act_apply {R G} [Ring R] [AddCommGroup G] (f : R →+* Module.End ℤ G)
   Fin.sum_univ_two (fun j => f (A i j) (x j))
 
 /-- Restrict preimages over a subset, splitting off a kernel coordinate. -/
-def strip {G H} [AddCommGroup G] [AddCommGroup H]
-    (f : G →ₗ[ℤ] H) (P : H → Prop) (h : ∀ y, P y → ∃ x, f x = y) :
-    {x // P (f x)} ≃ {y // P y} × {x // f x = 0} := by
+def strip
+    {G H} [AddCommGroup G] [AddCommGroup H]
+    (f : G →ₗ[ℤ] H) (P : H → Prop) (h : ∀ y, P y → ∃ x, f x = y)
+    : {x // P (f x)} ≃ {y // P y} × {x // f x = 0} := by
   let g (y : {y // P y}) := (h y y.property).choose
   have hg (y) : f (g y) = y := (h y y.property).choose_spec
   exact {
@@ -41,8 +42,7 @@ def strip {G H} [AddCommGroup G] [AddCommGroup H]
       (y, ⟨x.val - g y, by rw [map_sub, hg]; exact sub_self _⟩)
     invFun p := ⟨p.2.val + g p.1, by rw [map_add, p.2.property, hg, zero_add]; exact p.1.property⟩
     left_inv _ := Subtype.ext (sub_add_cancel ..)
-    right_inv p := by
-      simp [hg, p.2.property]
+    right_inv p := by simp [hg, p.2.property]
   }
 
 lemma divide_grid {a b n : ℕ} [NeZero b] (dvd : a*b ∣ n) (x : Grid n)
@@ -72,7 +72,7 @@ lemma preim {A : Square R} {a : ℕ} (h : A.det = a) (x) :
 
 structure Nice (A : Square R) (a : ℕ) : Prop where
   det : A.det = a
-  card : a ∣ n → Nat.card {x // act f A x = 0} = a^2
+  card : a ∣ n → Nat.card {x // act f A x = 0} = a ^ 2
 
 variable {f} in
 lemma Nice.mul [NeZero n] {A B : Square R} {a b : ℕ}
@@ -194,8 +194,8 @@ lemma bucket [Finite G] [Finite H] {u v : ℕ}
     rw [w1, w1, e2, map_add, hr]
 end
 
-abbrev Header (p : ℕ) := Fin (p^12)
-abbrev Tail (p : ℕ) := Fin (p^36)
+abbrev Header (p : ℕ) := Fin (p ^ 12)
+abbrev Tail (p : ℕ) := Fin (p ^ 36)
 abbrev Resid (p) := Header p × Tail p
 
 lemma pair_card (n : ℕ) [NeZero n] :
@@ -204,7 +204,7 @@ lemma pair_card (n : ℕ) [NeZero n] :
   simp [Nat.card_eq_fintype_card, Grid.card]; ring
 
 /-- Divide visible level by step. -/
-def project {n : ℕ} (m s : ℕ) (h : n = m*s) : Grid n →ₗ[ℤ] Grid m where
+def project {n : ℕ} (m s : ℕ) (h : n = m * s) : Grid n →ₗ[ℤ] Grid m where
   toFun x := ⟨s • x.val, mem_grid.mpr (by rw [← mul_smul, ← h, x.val_killed])⟩
   map_add' x y := Subtype.ext (smul_add s x.val y.val)
   map_smul' k x := Subtype.ext (smul_comm s k x.val)
@@ -219,15 +219,14 @@ lemma project_surj {n m s : ℕ} [NeZero n] (h : n = m*s) :
   have e := congrArg Subtype.val hy
   exact ⟨y, Subtype.ext e⟩
 
-def pairMap {G H} [AddCommGroup G] [AddCommGroup H] (f : G →ₗ[ℤ] H) :
-    Pair G →ₗ[ℤ] Pair H := LinearMap.pi fun i => f.comp (LinearMap.proj i)
+def pairMap {G H} [AddCommGroup G] [AddCommGroup H] (f : G →ₗ[ℤ] H) : Pair G →ₗ[ℤ] Pair H :=
+  LinearMap.pi fun i => f.comp (LinearMap.proj i)
 
-structure Hand {n} (p m) (h : n = m*p^12)
-    (B : Module.End ℤ (Pair (Grid n))) where
+structure Hand {n} (p m) (h : n = m * p ^ 12) (B : Module.End ℤ (Pair (Grid n))) where
   split : Pair (Grid n) ≃ Resid p × Pair (Grid m)
-  read : ∀ x y, (split (x+B y)).1.1 = (split x).1.1
-  blur : ∀ x y, (split (x+p^12 • y)).1.1 = (split x).1.1
-  move : ∀ x y i, (split (x+B y)).2 i = (split x).2 i + project _ _ h (y i)
+  read : ∀ x y, (split (x + B y)).1.1 = (split x).1.1
+  blur : ∀ x y, (split (x + p ^ 12 • y)).1.1 = (split x).1.1
+  move : ∀ x y i, (split (x + B y)).2 i = (split x).2 i + project _ _ h (y i)
 
 lemma hand_exists [NeZero n] (W : Suede R) (p m) (h : n = m*p^12) :
     Nonempty (Hand p m h (act f (W.mat p))) := by

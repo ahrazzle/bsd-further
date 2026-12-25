@@ -12,8 +12,9 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 private lemma hit (s : Set ℝ) (f : ℕ → ℝ)
@@ -34,8 +35,7 @@ private lemma hit (s : Set ℝ) (f : ℕ → ℝ)
     filter_upwards [k] with n hn
     linarith only [le, hn]
 
-def frame (a b : G.Terms W) : Patch W :=
-  ⟨G.carrier, a.val, b.val⟩
+def frame (a b : G.Terms W) : Patch W := ⟨G.carrier, a.val, b.val⟩
 
 variable {a b c : G.Terms W}
 
@@ -75,11 +75,11 @@ lemma further (p : (G.orchard W).Interval i a b) (hop : i ≤ j) :
     (G.orchard W).Interval j a b :=
   ⟨p.le, (frame_valid p).lower.mono (E.above hop), (frame_valid p).upper.mono (E.above hop)⟩
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
-omit [HMat.RegionTheory] in
 lemma price_frame {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
     (p : (G.orchard W).Interval i a b) :
     E.price i (frame a b) A = (G.orchard W).pay i a b z (A.quad E.x) := by
@@ -90,36 +90,33 @@ lemma price_frame {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
   rw [Orchard.pay, map_sub, dot p.lower, dot p.upper, add_comm]
   rfl
 
-variable [Variation]
-
 /-- Calls computed by spinning kernels. -/
-theorem hit_call {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
-    (p : (G.orchard W).Interval i a b) (w : W.Valid E.r A) :
-    IsLUB ((G.orchard W).profits i a b z (A.quad E.x))
-      ((G.orchard W).call i a b z (A.quad E.x)) ∧
-    Tendsto (E.h i (frame a b) A) atTop (𝓝 ((G.orchard W).call i a b z (A.quad E.x))) := by
+theorem hit_call
+    {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
+    (p : (G.orchard W).Interval i a b) (w : W.Valid E.r A)
+    : IsLUB ((G.orchard W).profits i a b z (A.quad E.x)) ((G.orchard W).call i a b z (A.quad E.x))
+      ∧ Tendsto (E.h i (frame a b) A) atTop (𝓝 ((G.orchard W).call i a b z (A.quad E.x))) := by
   apply hit
-  · rintro x ⟨j,hop,c,hc,lo,hi,rfl⟩ y hy
+  · rintro x ⟨j, hop, c, hc, lo, hi, rfl⟩ y hy
     have q := E.further p hop
-    have r : (G.orchard W).Interval j a c := ⟨lo,q.lower,hc⟩
+    have r : (G.orchard W).Interval j a c := ⟨lo, q.lower, hc⟩
     rw [← E.price_frame hz r] at hy
     filter_upwards [(E.eu_inf (frame_valid r) w).eventually (lt_mem_nhds hy)] with n hn
     have k := E.miss_nonneg (frame_valid q) w (frame_sub hc lo hi) n
     rw [miss_eq, sub_nonneg, E.stable_h hop (frame_valid p) w] at k
     exact lt_of_lt_of_le hn k
   · intro ε pos
-    obtain ⟨j,hop,u,hu,h⟩ := E.sharp w (frame_valid p) (half_pos pos)
+    obtain ⟨j, hop, u, hu, h⟩ := E.sharp w (frame_valid p) (half_pos pos)
     have q := E.further p hop
-    obtain ⟨c,hc,lo,hi,e⟩ := frame_literal p.le hu
-    have r : (G.orchard W).Interval j a c := ⟨lo,q.lower,hc⟩
-    refine ⟨_, ⟨j,hop,c,hc,lo,hi,E.price_frame hz r⟩, ?_⟩
+    obtain ⟨c, hc, lo, hi, e⟩ := frame_literal p.le hu
+    have r : (G.orchard W).Interval j a c := ⟨lo, q.lower, hc⟩
+    refine ⟨_, ⟨j, hop, c, hc, lo, hi, E.price_frame hz r⟩, ?_⟩
     filter_upwards [(E.eu_inf (frame_valid r) w).eventually
       (gt_mem_nhds (lt_add_of_pos_right _ (half_pos pos))), h] with n hn h
-    have v : ((frame a b).upto u).Valid j.axes :=
-      ⟨q.lower,hu.term,fun k => hu.low k⟩
-    rw [miss_eq, E.eu_eq v w, E.agree e (E.valid_bump w _),
-      E.agree e (E.valid_bump w _), ← E.eu_eq (frame_valid r) w,
-      E.stable_h hop (frame_valid p) w] at h
+    have v : ((frame a b).upto u).Valid j.axes := ⟨q.lower, hu.term, fun k => hu.low k⟩
+    rw [miss_eq, E.eu_eq v w, E.agree e (E.valid_bump w _), E.agree e (E.valid_bump w _),
+        ← E.eu_eq (frame_valid r) w, E.stable_h hop (frame_valid p) w]
+      at h
     linarith only [hn, h]
 
 end Experiment
@@ -152,10 +149,10 @@ private lemma lone (ok : G.OK W)
   · change t = (t • L.shape.I).quad x
     rw [HMat.smul_quad, unit, mul_one]
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
-variable [Variation]
 
 lemma calls (ok : G.OK W)
     (room : ∀ c, ∃ i ∈ W.pool \ G.work, W.k i = c) :

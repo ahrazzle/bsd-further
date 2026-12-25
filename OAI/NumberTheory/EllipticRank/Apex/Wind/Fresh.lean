@@ -1,17 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Crown
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Crown
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Wind
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.DeskTheory OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-open Config Spectrum Aperture Filter MeasureTheory
-open scoped RealInnerProductSpace NumberField
+open XCfg Spectrum Aperture XAperture Filter MeasureTheory
 
 variable {S : Scene} {ι : Type} [Fintype ι]
   {F : Type} [Field F] [NumberField F]
@@ -39,38 +38,27 @@ section Fresh
 variable (C : Costs S F) (a : Chart S ι) (K : Sector ι)
   (α : Type) [Finite α] [Nonempty α]
 
-def sectorReel : Reel C α α :=
-  (reel α (frame a) C K.normals).promote
+def sectorReel : XReel C α α :=
+  (XAperture.reel α (frame a) C K.normals).promote
 
 lemma sectorReady : (sectorReel C a K α).Ready :=
-  (stock α (frame a) C _ K.zero_notMem_normals).promote
+  (XAperture.stock α (frame a) C _ K.zero_notMem_normals).promote
 
 /-- Fresh sector station, alphabet `α`. -/
-abbrev sectorStation : Station C α := (sectorReady C a K α).box
+abbrev sectorStation : XStation C α := (sectorReady C a K α).box
 
-variable {C} [WAPI] {k : Kit C}
+variable {C} [WAPI] {k : XKit C}
 
-lemma sectorChamber (E : Estate k) :
-    Chamber (k.desk (sectorReady C a K α)) (frame a) K.normals := by
-  let N : Finset (frame a).M := K.normals
-  have n0 : 0 ∉ N := K.zero_notMem_normals
-  have hx := stock α _ C N n0
-  change Chamber (k.desk hx.promote) (frame a) N
-  constructor
-  · rw [k.desk_ht,height _ _ _ _ n0]
-  · rw [k.desk_e,hx.promote_e]
-    exact Aperture.entropy _ _ _ _ n0
-  · exact fun _ hn => hx.promote_ray (Aperture.free _ _ _ _ n0 hn)
-  · intro n hn v U i pos clip g
-    apply (E.promote hx v).zero _ U i pos.hBd g
-    exact (hx.watches _).proj_zero (f := id) i (Aperture.wall _ _ _ _ v hn pos clip) g
+lemma sectorChamber (E : XEstate k) :
+    Chamber (k.desk (sectorReady C a K α)) (frame a) K.normals :=
+  E.chamberAt α (frame a) K.normals K.zero_notMem_normals
 
 open Clock in
-lemma sectorWall (E : Estate k) (n : (frame a).M) (hn : n ∈ K.normals) :
+lemma sectorWall (E : XEstate k) (n : (frame a).M) (hn : n ∈ K.normals) :
     (k.desk (sectorReady C a K α)).Wall (frame a) n id := by
   let N : Finset (frame a).M := K.normals
   have n0 : 0 ∉ N := K.zero_notMem_normals
-  have hx := stock α _ C N n0
+  have hx := XAperture.stock α _ C N n0
   change (k.desk hx.promote).Wall (frame a) n id
   rintro v U i bd ⟨b,hb,e⟩ g
   apply (E.promote hx v).zero _ U i bd g
@@ -80,7 +68,7 @@ lemma sectorWall (E : Estate k) (n : (frame a).M) (hn : n ∈ K.normals) :
     rest_tendsto.eventually (Clock.eventually_now (B/b))] with s s0 sb
   refine ⟨s.rest.now • n, ?_, ?_⟩
   · rw [Scene.shift_zero]
-    exact crown_low _ _ _ _ _ _ hn
+    exact XAperture.crown_low _ _ _ _ _ _ hn
   · intro q hq
     rw [real_inner_smul_left]
     exact ((div_le_iff₀ hb).mp sb).trans (mul_le_mul_of_nonneg_left (e _ hq) s0)

@@ -69,9 +69,6 @@ theorem tensor_f (X W : C.Ob) : (tensor X W).f = (X * W).id := rfl
 def Sim (u v : Fat X Y) : Prop :=
   ∃ i, (i :ₒ u.W ⟶ v.W) ∧ i.Iso ∧ v.f ⊚ X.id * i = u.f
 
-@[refl] theorem Sim.refl (u : Fat X Y) : u.Sim u :=
-  ⟨u.W.id, by wt, by wt, by rwₒ [← id_mul, comp_id]⟩
-
 @[symm] theorem Sim.symm {u v : Fat X Y} (h : u.Sim v) : v.Sim u := by
   rcases h with ⟨i, hi, ii, eq⟩
   refine ⟨i.inv, by wt, by wt, ?_⟩
@@ -81,8 +78,6 @@ theorem Sim.trans {u v w : Fat X Y} (h : u.Sim v) (k : v.Sim w) : u.Sim w := by
   rcases h with ⟨i, hi, ii, ei⟩
   rcases k with ⟨j, hj, ij, ej⟩
   exact ⟨j ⊚ i, by wt, by wt, by rwₒ [id_mul_comp, ← comp_assoc, ej, ei]⟩
-
-instance : Trans (Sim (X := X) (Y := Y)) Sim Sim := ⟨Sim.trans⟩
 
 end Fat
 end OAI.NumberTheory.BSD.RADCOM.Sheet

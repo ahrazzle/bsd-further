@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting.Playhouse
 open OAI.NumberTheory.RankCircuits NSA Growth
 open Performance Arrow Square
-set_option synthInstance.maxSize 4096
 
 open HX Obj
 attribute [local implicit_reducible] Knobs.prod Knobs.pi

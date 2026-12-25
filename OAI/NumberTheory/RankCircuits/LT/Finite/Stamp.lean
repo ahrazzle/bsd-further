@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Bfold
@@ -12,8 +13,8 @@ open Filter Topology
 
 namespace Amp
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {X : Type*} [TopologicalSpace X]
+variable
+  {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] {X : Type*} [TopologicalSpace X]
 
 lemma push_rotate {p : G → X} (hp : Continuous p) {σ : G → G} (c : Continuous σ)
     (rot : ∀ x y, p (x*y) = p (y * σ x)) (A B : Amp G) :

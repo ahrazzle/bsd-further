@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Gauges
@@ -15,8 +16,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Gauges
 open scoped Quaternion
 open Set Topology Filter
 
-variable {a : ℕ} {I : Type} [Fintype I] {Z : Type*} {s : Z → ℍ}
-  {S : FrameSet a I} {g : Gauges S Z} {R : ℝ}
+variable
+  {a : ℕ} {I : Type} [Fintype I] {Z : Type*} {s : Z → ℍ} {S : FrameSet a I} {g : Gauges S Z} {R : ℝ}
 
 lemma Score.local_unary {σ} (h : g.Score s R σ)
     (ρ : Setting Z) (x : I → ℝ) (p : S.Fine) (k : ℝ)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Transit
@@ -8,21 +9,16 @@ public import OAI.NumberTheory.RankCircuits.Tunnel.Turnstile
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck VF Tunnel
-
-set_option synthInstance.maxSize 4096
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
 private theorem cheap_two {a b n : ℝˢ} (p : 0 < n)
     (f : b ≤ wickRatio * n / Q 2000000) (g : a ≤ wickRatio^5) :
     a * n + b ≤ wickRatio * n / Q 1900000 := by trop
-
-variable [PlaceAPI]
 
 theorem free_expense {a} (r : Region z a) {c} {i : (z.main.X r.slot).Aut}
     (f : z.main.Freight r.slot i.hom c)

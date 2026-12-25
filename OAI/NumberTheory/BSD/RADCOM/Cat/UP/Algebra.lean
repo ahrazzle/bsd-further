@@ -10,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 @[expose] public section
 noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
 variable {ι : Type*} {U : Ultrafilter ι}
@@ -53,10 +52,6 @@ theorem Fits.inr (hx : Fits U X) (hy : Fits U Y) :
     FitsArr U (fun i => (X i).inr (Y i)) :=
   ⟨hy, hx.plus hy⟩
 
-theorem FitsArr.plus (hf : FitsArr U f) (hg : FitsArr U g) :
-    FitsArr U (fun i => f i ⊞ g i) :=
-  ⟨hf.src.plus hg.src, hf.tgt.plus hg.tgt⟩
-
 theorem FitsArr.pair (hf : FitsArr U f) (hg : FitsArr U g) :
     FitsArr U (fun i => (f i).pair (g i)) :=
   ⟨hf.src, hf.tgt.plus hg.tgt⟩
@@ -68,10 +63,6 @@ theorem FitsArr.copair (hf : FitsArr U f) (hg : FitsArr U g) :
 theorem FitsArr.graph (hf : FitsArr U f) :
     FitsCut U (fun i => (f i).graph) :=
   (hf.src.id.pair hf).im
-
-theorem Fits.box (hx : Fits U X) (hy : Fits U Y) :
-    FitsCut U (fun i => (X i).box (Y i) (A i) (B i)) :=
-  ((hx.inl hy).map (A := A)).sup ((hx.inr hy).map (A := B))
 
 theorem FitsArr.inv (hf : FitsArr U f) :
     FitsArr U (fun i => (f i).inv) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -17,7 +18,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
-variable [Soundness]
 
 /-- Reward retained in an event. -/
 def reward (g f : a.Profile) (H L : a.b.State) (Z) (i d) :=
@@ -34,7 +34,6 @@ def receipt (g f : a.Profile) (H L : a.b.State) (c Z) (i d) :=
     a.reward g f H L Z i d
 
 @[legal] theorem legal_reward : Legal a.reward := by unfold reward; legal
-omit [Soundness] in
 @[legal] theorem legal_color : Legal a.color := by unfold color; legal
 @[legal] theorem legal_receipt : Legal a.receipt := by unfold receipt; legal
 
@@ -68,7 +67,6 @@ structure Speeds (a : Game k I) where
   κ : z.G.R
   pos : 0 < κ
   small : k.f.Mod κ
-  live : k.f.Mod κ.val⁻¹
   α : I → z.G.R
   move (i : I) : 0 ≤ α i ∧ k.f.Mod (α i)
 
@@ -80,7 +78,6 @@ variable {a} (v : a.Speeds)
 def spread := v.κ + ∑ i, v.α i * a.b.ν i
 
 section
-omit [Soundness]
 
 @[legal] theorem legal_α : Legal v.α := legal_all _
 

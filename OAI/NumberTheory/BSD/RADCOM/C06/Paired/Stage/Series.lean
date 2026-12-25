@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Rank
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
@@ -24,16 +25,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired.Stage
 open SF HMat Cones Sheet Filter
 open scoped Topology Quaternion
 
-variable {T : Tower} {h : Color} {W : Coh} {P : GoodSet}
-  [W.Coords] [W.RRegular P] {v : VMark T h W P} {K : ℝ}
-  [T.Laws] [T.Levels] [T.Bridge]
-  {k : Chamber} {p q : Finset Pos} {A C D : HMat ℕ}
-  [W.TorComplete] [VMark.PECTheory]
+variable
+  {T : Tower} {h : Color} {W : Coh} {P : GoodSet} [W.Coords] [W.RRegular P]
+  {v : VMark T h W P} {K : ℝ} [T.Laws] [T.Levels] [T.Bridge]
+  {k : Chamber} {p q : Finset Pos} {A C D : HMat ℕ} [W.TorComplete] [VMark.PECTheory]
 
 section
 variable (v k p q)
-abbrev zone := (k.event q).tail (v.y ∪ zAxes p) k.B
-  (pairing (Λ := (h.curve T.E).dyadic) p)
+abbrev zone := (k.event q).tail (v.y ∪ zAxes p) k.B (pairing (Λ := (h.curve T.E).dyadic) p)
 
 abbrev slot := v.slot (zAxes p) k.B 1
 
@@ -150,8 +149,7 @@ lemma measure_split (g : k.Good) (sub : q ⊆ p) (f : Split p A C) :
   change (slot v k p).gen.obj _ = obj v k A C at e
   rw [measure_eq S g sub f.fit.mem, kernel_split S g sub f, e]
 
-variable [LoomTheory] [Coh.HorizontalAPI] [PairedThm.{0,1}]
-  {L : Filter ℕ} {k : ℕ → Chamber}
+variable [LoomTheory] [Coh.HorizontalAPI] {L : Filter ℕ} {k : ℕ → Chamber}
 
 lemma measure_limit (w : Chamber.Shrinks L k) (sub : q ⊆ p)
     (fit : Fit p D) (full : Full (p \ q) D) :

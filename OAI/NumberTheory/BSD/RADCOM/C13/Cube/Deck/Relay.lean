@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Deck.Construct
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
@@ -13,8 +14,6 @@ On generic fibers, reorder factors to split off the vertical
 renewal spectator on the right. This comparison is global and natural,
 so allows transporting flat cuts by external cylinder on **any** positive
 marker tail. No integral claim is needed here.
-
-Concludes Deal.
 -/
 
 noncomputable section
@@ -151,12 +150,13 @@ lemma restrict {A R P J : Pen T D.G} {m u : Finset ℕ}
     exact cyl.split hx hy
 end
 
-variable [T.Laws] [T.Levels] [T.Bridge] [Pen.Laws] [VMark.JointTheory]
-    {Ps : GoodSet} [D.RRegular Ps] {G : QGroup}
-    {n d : ℕ} {M : Mix T D n} [M.Core]
-    {p : Fin d → Post n} {s : PhaseV T D Ps G} {ta tw : ℚ}
+variable
+  [T.Laws] [T.Levels] [T.Bridge] [Pen.Laws] [VMark.JointTheory]
+  {Ps : GoodSet} [D.RRegular Ps]
+  {G : QGroup} {n d : ℕ} {M : Mix T D n} [M.Core]
+  {p : Fin d → Post n} {s : PhaseV T D Ps G} {ta tw : ℚ}
 
-lemma Full.relay {V J A F : Pen T D.C} (h : Full M p V A F)
+public lemma Full.relay {V J A F : Pen T D.C} (h : Full M p V A F)
     (act : s.Actions (Y d)) (ju : Renew.Unary va J) (B : Box)
     {f} (cmp : ((s.vertical B B.mass).gen.prod J.gen).Iso V.gen f)
     (id : ∀ ⦃x u : HMat ℕ⦄, x.DP (Y d) → u.Width {va} →
@@ -210,18 +210,5 @@ lemma Full.relay {V J A F : Pen T D.C} (h : Full M p V A F)
     rw [add_comm u]
     exact split (diag_mem_tail h.spread ha hw) (uj hu)
 end
-
-public theorem deal [Pen.Laws] [VMark.JointTheory] : Deal where
-  exists_deck := by
-    intro T _ _ _ W D _ _ _ _ _ _ Ps _ _ _ G i _ Q R K n M _ _ j o d v V Q' s p B ta tw
-      axis gen hp _ bal ta0 tw0
-    have vt := axis.vertical
-    obtain ⟨A,F,h⟩ := full M hp ⟨vt.mixed B B.mass, vt.bun ..⟩
-    have cmp : ((s.vertical B B.mass).gen.prod o.J.gen).Iso
-        (V.pen B B.mass).gen (V.cmp B B.mass) := by
-      rw [gen]; exact vt.cmp_iso ..
-    obtain ⟨g,relay⟩ := h.relay axis.finalStage.toActions axis.renewal.valid.neutral B
-      cmp (fun {_ _} => vt.cmp_id B B.mass) ta0 tw0
-    exact ⟨_,F,g,h.deck bal,h.panel bal axis.pos ta0 tw0,relay⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Cube.DeckBuild

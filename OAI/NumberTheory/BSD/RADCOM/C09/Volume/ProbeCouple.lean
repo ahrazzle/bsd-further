@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Iris
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CouplingTape
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 open Weaver Sheet Filter Topology OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
@@ -34,7 +34,7 @@ lemma obj_peel' {i} (d : Removes i f) :
 lemma spindle_obj (i) : (c.spindle i).obj = c.obj :=
   (c.obj_peel' (removesSubtype i)).symm
 
-lemma spindle_input [R.KernelRules] [L.Ready] (h : L.Normal R)
+lemma spindle_input [R.Law] [L.Ready] (h : L.Normal R)
     (hpos : 0 < W.r c.obj) (i) : (c.spindle i).Input R := by
   apply Kernel.Input.amplify (h.normal _ _).toInput (c.erase i).neutral
   rw [c.obj_peel (removesSubtype i), W.r_mul] at hpos
@@ -92,8 +92,9 @@ lemma field_aug_le [L.Ready] (b : L.Cloth (ι ⊕ Unit))
 
 end Weaver.Cloth
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}]
-  [C08.CoreTheory] [TensorPressureTheory] [C08.RectangleTheory]
+variable
+  [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
+  [TensorPressureTheory]
 
 namespace Weaver.Link
 
@@ -166,7 +167,7 @@ lemma couple (h : L.Link R S) {E : Edges ι (Profile G)} (hE : E.All S.regular)
     (P.mass_nonneg.trans hW.le) hF hn hm hb ?_
   rwa [Edges.cost_erase, sub_sub, sub_add_cancel]
 
-omit [S.Basic] [C08.CoreTheory] [TensorPressureTheory] [C08.RectangleTheory] in
+omit [S.Basic] [TensorPressureTheory] in
 lemma jensen_iris (h : L.Link R S) (hE : E.Lsc) (hq : ∀ i, (q i).Lsc)
     (w : ι → ℝ) {P} (pl : P.Lsc) (hP : S.regular P)
     {u : ℝ} (hW : P.mass < u) (s : ℝ) :
@@ -194,7 +195,7 @@ lemma jensen_iris (h : L.Link R S) (hE : E.Lsc) (hq : ∀ i, (q i).Lsc)
   apply r.mul_cap_le_right ⟨c.neutral.bundle, c.field_le E q⟩
   rw [add_sub_cancel_left, he, neg_mul, div_mul_cancel₀ _ ht.ne', p, neg_neg]
 
-omit [C08.CoreTheory] [TensorPressureTheory] [C08.RectangleTheory] in
+omit [TensorPressureTheory] in
 lemma jensen (h : L.Link R S) {E : Edges ι (Profile G)} (hE : E.All S.regular)
       (x : ι) (w : ι → ℝ) {P} (hP : S.regular P) {u : ℝ} (hW : P.mass < u) :
     let t := u - P.mass

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Enc
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Reading
@@ -57,21 +58,7 @@ lemma free_compl [BackAPI] {A : W.C.Ob} {x y : W.G.Back.NFlag}
   have := hy.free u
   rw [NFlag.cut_at _ hy.host] at this; exact this
 
-variable {B : W.Book} {α β γ : Type} (e : B.Enc α)
-
-lemma read_eq' {r : α → β} {s : α → γ} (hr : Uniform r) (hs : Uniform s)
-    (hrs : ∀ a b, r a = r b ↔ s a = s b) : e.read r = e.read s := by
-  have := e.finite
-  have := e.nonempty
-  obtain ⟨u,hu⟩ := hr.surjective.hasRightInverse
-  obtain ⟨v,hv⟩ := hs.surjective.hasRightInverse
-  let g : β ≃ γ := {
-    toFun := s ∘ u
-    invFun := r ∘ v
-    left_inv b := ((hrs _ _).mpr (hv (s (u b)))).trans (hu b)
-    right_inv c := ((hrs _ _).mp (hu (r (v c)))).trans (hv c) }
-  have eq : (fun a => g (r a)) = s := funext fun a => (hrs _ _).mp (hu (r a))
-  rw [← eq, read_map' _ hr g]
+variable {B : W.Book} {α β : Type} (e : B.Enc α)
 
 variable [BackAPI] [StrikeAPI]
 
@@ -123,9 +110,6 @@ lemma fourth {x p l : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (hl : 0 ≤ l)
       (by linarith only [hl, sq_nonneg l]) (Real.sqrt_nonneg _)
 
 lemma rare {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
-    (∀ {δ v : ℝ}, 0 < δ → Nat.card β ≤ v →
-      (e.read r).d₂ (e.read s) ^ 2 ≤
-        64 * (δ + prob (fun a => r a ≠ s a) * (Real.log v - Real.log δ))) ∧
     (e.read r).d₂ (e.read s) ≤
       1000 * (Real.log (Nat.card β) + 1) * √(√(prob (fun a => r a ≠ s a))) := by
   have := e.finite; have := e.nonempty; have := hr.finite; have := hr.nonempty
@@ -135,13 +119,9 @@ lemma rare {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
   have pair := pow_le_pow_left₀ (NFlag.d₂_nonneg ..) (d₂_le_info' e hr hs) 2
   rw [mul_pow, Real.sq_sqrt (info_nonneg _), show (8 : ℝ) ^ 2 = 64 by norm_num] at pair
   rw [show (fun a => r a ≠ s a) = (fun a => d a ≠ 0) by simp only [d, ne_eq, sub_eq_zero]]
-  constructor
-  · intro δ v hδ hv
-    exact pair.trans (mul_le_mul_of_nonneg_left
-      (info_le_sparse d 0 ((card_range_le_target _).trans hv) hδ) (by norm_num))
-  · have hl : 0 ≤ Real.log (Nat.card β) := Real.log_nonneg (by exact_mod_cast Nat.card_pos (α := β))
-    exact fourth (prob_nonneg _) (prob_le_one _) hl (pair.trans (mul_le_mul_of_nonneg_left
-      (info_le_sqrt d 0 (card_range_le_target d)) (by norm_num)))
+  have hl : 0 ≤ Real.log (Nat.card β) := Real.log_nonneg (by exact_mod_cast Nat.card_pos (α := β))
+  exact fourth (prob_nonneg _) (prob_le_one _) hl (pair.trans (mul_le_mul_of_nonneg_left
+    (info_le_sqrt d 0 (card_range_le_target d)) (by norm_num)))
 
 lemma laws [W.Strict] [W.TensorCompat] : Laws B where
   register e := register' e
@@ -154,13 +134,8 @@ lemma laws [W.Strict] [W.TensorCompat] : Laws B where
   arrow_prod e f := arrow_prod' e f
   arrow_prodComm e f := arrow_prodComm' e f
   arrow_prodAssoc e f := arrow_prodAssoc' e f
-  arrow_prodPUnit e := arrow_prodPUnit' e
-  arrow_punitProd e := arrow_punitProd' e
-  arrow_relabel e := arrow_relabel' e
-  arrow_move e := arrow_move' e
   act_read e f := act_read' e f
   host_read e := host_read' e
-  read_eq e := read_eq' e
   read_map e := read_map' e
   read_joint e := read_joint' e
   read_subsingleton e := read_subsingleton' e
@@ -171,14 +146,12 @@ lemma laws [W.Strict] [W.TensorCompat] : Laws B where
   law_read e := law_read' e
   mean_read e := mean_read' e
   size_read e := size_read' e
-  opp_read e := opp_read' e
   displ_read e := displ_read' e
   d₂_le_info e _ _ _ hr := d₂_le_info' e hr
   compl_read e _ hr := by
-    obtain ⟨_,hy,_,h⟩ := opp_read' e hr
+    obtain ⟨_,hy,h⟩ := opp_read' e hr
     exact free_compl (host_read' ..) hy h
-  d₂_sq_le e _ _ hr hs := (rare e hr hs).1
-  d₂_le e _ _ hr hs := (rare e hr hs).2
+  d₂_le e _ _ hr hs := rare e hr hs
 
 end Enc
 

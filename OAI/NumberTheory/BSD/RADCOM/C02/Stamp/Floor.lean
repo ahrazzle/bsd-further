@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PileTurn
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Fan.Proof
 
 @[expose] public noncomputable section
 
@@ -13,13 +14,14 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 /-! ## Fan adjunction -/
 
 omit [CharZero K] in
-lemma pin_fan [ScoreAPI] {C : Tariff K} [C.Full] (P : Price Site C)
+lemma pin_fan {C : Tariff K} (P : Price Site C)
     {B : Type} [Finite B] (a : ℝ) (σ : B → Hom L L) (z g : Card K D L) :
     Gen.pin P z (D.fan a σ g) = Gen.pin P (D.fan a (fun b => (σ b).symm) z) g := by
   rw [Gen.pin_eq, Gen.pin_eq]
@@ -35,13 +37,13 @@ lemma pin_fan [ScoreAPI] {C : Tariff K} [C.Full] (P : Price Site C)
   exact Fintype.sum_equiv ((σ b).relabel D.alpha).symm _ _ (by simp)
 
 omit [CharZero K] in
-lemma cheaper_fan [ScoreAPI] {C : Tariff K} [C.Full] {g h : Card K D L} {c : ℝ}
+lemma cheaper_fan {C : Tariff K} {g h : Card K D L} {c : ℝ}
     (p : Gen.Cheaper C g h c) {B : Type} [Finite B] (a : ℝ) (σ : B → Hom L L) :
     Gen.Cheaper C (D.fan a σ g) (D.fan a σ h) c := by
   intro P z; rw [pin_fan, pin_fan]; exact p ..
 
 omit [CharZero K] in
-lemma pin_mark [ScoreAPI] {C : Tariff K} [C.Full] (P : Price Site C)
+lemma pin_mark {C : Tariff K} (P : Price Site C)
     (a : ℝ) (z g : Card K D L) :
     Gen.pin P z (D.mark a g) = Gen.pin P z (D.fan a id g) := by
   rw [Gen.pin_eq, Gen.pin_eq]
@@ -68,7 +70,7 @@ lemma Caged.mark {u : Ultrafilter I} {g : I → Card K D L} (hg : Caged u g) (a 
     Caged u (fun i => D.mark a (g i)) :=
   hg.prod (caged_const ((Gen.wire K (Hom L L) 0).prod (Gen.wire K (Hom L L) (D.spot a))))
 
-lemma Hand.val_mark [ScoreAPI] (E : Hand s D) (a : ℝ) {g : I → Card K D L} (hg : Caged S.u g) :
+lemma Hand.val_mark (E : Hand s D) (a : ℝ) {g : I → Card K D L} (hg : Caged S.u g) :
     E.val (fun i => D.mark a (g i)) = E.val (fun i => D.fan a id (g i)) := by
   apply le_antisymm
   · exact E.cheaper_zero (hg.mark _) (hg.fan ..)
@@ -92,7 +94,7 @@ def Pile.Spectator (x : Pile S D) : Prop :=
 
 namespace Hand
 
-variable [ScoreAPI] (E : Hand s D) (a : ℝ)
+variable (E : Hand s D) (a : ℝ)
 
 def floor (x : Pile S D) : WithBot (Money s.u) :=
   E.price (x.tag a) + ↑(-(Money.cast s.u (x.rent a)))
@@ -132,8 +134,7 @@ lemma floor_turn {x y : Pile S D} (h : Pile.Turn a x y) :
   rw [floor, h.tag, h.rent]; rfl
 
 /-- Replacement inequality valid also inside a product. -/
-def Swap (x y : Pile S D) (c : Money s.u) : Prop :=
-  ∀ z, E.floor a (x*z) ≤ E.floor a (y*z) + ↑c
+def Swap (x y : Pile S D) (c : Money s.u) : Prop := ∀ z, E.floor a (x * z) ≤ E.floor a (y * z) + ↑c
 
 lemma swap_cheaper {g h : I → Card K D L} (hg : Caged S.u g) (hh : Caged S.u h)
     {c : I → ℝ} (p : ∀ᶠ i in S.u, Gen.Cheaper (S.C i) (g i) (h i) (c i)) :
@@ -200,7 +201,7 @@ lemma swap_drop {v : Money s.u} (hx : x.Spectator) (vx : E.price x = ↑v)
     add_comm (↑v : WithBot (Money s.u))]
   rw [add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero]
 
-lemma swap_tag [WidthAPI] (ha : 0 < a) (x : Pile S D) :
+lemma swap_tag (ha : 0 < a) (x : Pile S D) :
     E.Swap a (x.tag a) x (Money.cast s.u (x.rent a)) := by
   cases x using Pile.ind with
   | mk g =>
@@ -223,7 +224,7 @@ structure Stage : Prop where
 
 variable {E a}
 
-lemma Stage.superadd [WidthAPI] (h : Stage E a) (x y : Pile S D) :
+lemma Stage.superadd (h : Stage E a) (x y : Pile S D) :
     E.floor a x + E.floor a y ≤ E.floor a (x*y) := by
   have q := (h.le _).trans
     ((E.swap_tag a h.pos x).mul (E.swap_tag a h.pos y)).bound
@@ -232,13 +233,12 @@ lemma Stage.superadd [WidthAPI] (h : Stage E a) (x y : Pile S D) :
   refine (add_le_add q le_rfl).trans ?_
   rw [add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero]
 
-omit [ScoreAPI] in
 lemma fee_le_iff {A : Type*} [AddCommGroup A] [PartialOrder A] [IsOrderedAddMonoid A]
     (x y : WithBot A) (v : A) : x ≤ y + ↑v ↔ x + ↑(-v) ≤ y := by
   rw [← WithBot.add_le_add_iff_right (WithBot.coe_ne_bot (a := -v)),
     add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero]
 
-lemma stage_raw [SliceAPI] [FanBound] (s : Spec S) (D : Decor τ) (ha : 0 < a) :
+lemma stage_raw [SliceAPI] (s : Spec S) (D : Decor τ) (ha : 0 < a) :
     Stage (s.raw D) a := by
   refine ⟨ha, SliceAPI.picker (fun _ => rfl), ?_⟩
   rintro ⟨g⟩
@@ -246,9 +246,9 @@ lemma stage_raw [SliceAPI] [FanBound] (s : Spec S) (D : Decor τ) (ha : 0 < a) :
   change s.ordinary D g.card + ↑(s.mkMoney (fun _ => rent a g.lay)) ≤
     s.ordinary D (g.tag a).card
   rw [Spec.ordinary, Spec.ordinary, Spec.mkMoney, ← Money.bill_coe, ← Money.bill_add]
-  exact Money.bill_mono (Eventually.of_forall fun _ => FanBound.quote (S.na _) _ id _ ha)
+  exact Money.bill_mono (Eventually.of_forall fun _ => Fan.quote_bound _ (S.na _) id _ ha)
 
-lemma floor_anti [FanBound] (E : Hand s D) {b : ℝ} (h : a ≤ b) (x : Pile S D) :
+lemma floor_anti (E : Hand s D) {b : ℝ} (h : a ≤ b) (x : Pile S D) :
     E.floor b x ≤ E.floor a x := by
   have le : E.price (x.tag b) ≤ E.price (x.tag a) +
       ↑(Money.cast s.u (x.rent b - x.rent a)) := by
@@ -256,18 +256,18 @@ lemma floor_anti [FanBound] (E : Hand s D) {b : ℝ} (h : a ≤ b) (x : Pile S D
     refine E.cheaper (c := fun _ => rent b g.lay - rent a g.lay)
       (g.tag b).caged (g.tag a).caged (Eventually.of_forall fun i => ?_)
     rw [rent, rent, ← sub_mul]
-    exact FanBound.movement (S.na i) id _ h
+    exact Fan.movement id _ h
   rw [floor, floor]
   refine (add_le_add le le_rfl).trans ?_
   rw [add_assoc, ← WithBot.coe_add, map_sub,
     sub_eq_add_neg, add_right_comm, add_neg_cancel, zero_add]
 
-lemma floor_relay [WidthAPI] (ha : 0 < a) (r : E.Relay a) (x : Pile S D) :
+lemma floor_relay (ha : 0 < a) (r : E.Relay a) (x : Pile S D) :
     E.floor a x = E.price x := by
   rw [floor, price_tag ha r, add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero,
     add_zero]
 
-lemma stage_of_relay [FanBound] [WidthAPI] {b : ℝ} (ha : 0 < a) (h : a ≤ b)
+lemma stage_of_relay {b : ℝ} (ha : 0 < a) (h : a ≤ b)
     (r : E.Relay b) (p : E.Picker) : Stage E a :=
   ⟨ha, p, fun x => (floor_relay (ha.trans_le h) r x).ge.trans (E.floor_anti h x)⟩
 

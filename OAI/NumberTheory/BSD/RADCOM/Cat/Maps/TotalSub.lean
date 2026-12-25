@@ -37,18 +37,20 @@ theorem ob_quotT (u : U ≤ X.full) : F.ob (X.quot U) = (F.ob X).quot (F.cut U) 
 
 end
 
-theorem arr_subMapT [C.Reg] [D.Reg] [F.StrictSub] (h : f.map U ≤ V) (u : U ≤ f.src.full) (v : V ≤ f.tgt.full) :
-    F.arr (f.subMap U V) = (F.arr f).subMap (F.cut U) (F.cut V) :=
+theorem arr_subMapT
+    [C.Reg] [D.Reg] [F.StrictSub] (h : f.map U ≤ V) (u : U ≤ f.src.full) (v : V ≤ f.tgt.full)
+    : F.arr (f.subMap U V) = (F.arr f).subMap (F.cut U) (F.cut V) :=
   F.arr_subMap h (F.dom_all _) (F.dom_all _) (F.dom_all _) (F.dom_all _) u v
 
-theorem arr_quotMapT [C.Coker] [D.Coker] [F.StrictQuot] (h : f.map U ≤ V) (u : U ≤ f.src.full) (v : V ≤ f.tgt.full) :
-    F.arr (f.quotMap U V) = (F.arr f).quotMap (F.cut U) (F.cut V) :=
+theorem arr_quotMapT
+    [C.Coker] [D.Coker] [F.StrictQuot] (h : f.map U ≤ V) (u : U ≤ f.src.full) (v : V ≤ f.tgt.full)
+    : F.arr (f.quotMap U V) = (F.arr f).quotMap (F.cut U) (F.cut V) :=
   F.arr_quotMap h (F.dom_all _) (F.dom_all _) (F.dom_all _) (F.dom_all _) u v
 
 variable [C.Ab] [D.Ab] [F.StrictSub] [F.StrictQuot]
 
-theorem ob_cellT (u : U ≤ X.full) (v : V ≤ X.full) :
-    F.ob (X.cell U V) = (F.ob X).cell (F.cut U) (F.cut V) :=
+theorem ob_cellT (u : U ≤ X.full) (v : V ≤ X.full)
+    : F.ob (X.cell U V) = (F.ob X).cell (F.cut U) (F.cut V) :=
   F.ob_cell (F.dom_all _) (F.dom_all _) (F.dom_all _) u v
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

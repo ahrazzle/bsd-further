@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Node
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Cusp
@@ -46,12 +47,12 @@ end Buoy
 /-- Proof of Tate realization and local matches. -/
 theorem ledge : Ledge := by
   let := geometry
-  refine ⟨tate,based,?_⟩
+  refine ⟨tate, based, ?_⟩
   intro E hE
-  obtain ⟨A,hA,hpoly⟩ := Pier.exists_atlas E
-  refine ⟨A,?_,hpoly⟩
+  obtain ⟨A, hA, hpoly⟩ := Pier.exists_atlas E
+  refine ⟨A, ?_, hpoly⟩
   intro p hp V hv q hq
-  obtain ⟨W,hh,ht,hs⟩ := hA q
+  obtain ⟨W, hh, ht, hs⟩ := hA q
   have := hh.gulf_elliptic
   obtain ⟨b⟩ := hv.buoy hh hp hq
   exact b.matches_here ht A hs

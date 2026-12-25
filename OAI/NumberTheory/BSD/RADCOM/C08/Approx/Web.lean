@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Graph
 
@@ -38,7 +39,6 @@ lemma clash [Fintype I] {s : I → ℕ} (inj : Function.Injective s) (i : I) :
   rw [sq]
   exact (card_le_card sub).trans ((card_biUnion_le_card_mul _ _ d (fun j _ ↦ G.degree j)).trans
     (Nat.mul_le_mul_right _ (G.degree i)))
-
 
 variable [LinearOrder I]
 

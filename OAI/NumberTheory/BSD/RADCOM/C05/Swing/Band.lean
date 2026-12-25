@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Euler
@@ -43,8 +44,8 @@ structure Lanes : Prop where
   block_reg (a) : S.h.Reg (S.blocks.block a)
   block_deg (a) : S.h.deg (S.blocks.block a) = O.w a • O.g a
   top_deg : S.h.deg ⊤ = ∑ a, O.w a • O.g a
-  fd_nonpos {X : Form v} : 0 ≤ X → (∀ a, X.dot (O.g a) = 0) →
-    ∀ {F}, S.h.FinReg F → X.dot (S.h.fd F) ≤ 0
+  fd_nonpos {X : Form v}
+    : 0 ≤ X → (∀ a, X.dot (O.g a) = 0) → ∀ {F}, S.h.FinReg F → X.dot (S.h.fd F) ≤ 0
 
 /-- All properties required internally. -/
 structure Good : Prop extends S.Lanes where

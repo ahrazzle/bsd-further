@@ -41,12 +41,20 @@ lemma tower_restrictLinear :
 
 variable [C.Linear K] [C.Tower K L]
 
+theorem Tower.compatible [C.Tensor] [C.Compatible L] : C.Compatible K where
+  tensor X Y a := by
+    simpa only [Tower.sca] using Compatible.tensor X Y (algebraMap K L a)
+
 variable {C D}
 
 theorem Tower.smul (a : K) (f : C.Arr) : algebraMap K L a • f = a • f := by
   exact congrArg (fun u => u ⊚ f) (Tower.sca (L := L) f.tgt a)
 
 variable [D.Linear K] [D.Linear L] [D.Tower K L]
+
+theorem Tower.mapLinear (F : C.Map D) [F.Linear L] : F.Linear K where
+  sca X h a := by
+    simpa only [Tower.sca] using Map.Linear.sca (F := F) X h (algebraMap K L a)
 
 end Tower
 

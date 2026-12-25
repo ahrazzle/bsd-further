@@ -17,7 +17,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
-
 open Sheet
 
 variable {T : Tower} [T.Laws]
@@ -151,7 +150,7 @@ private theorem icall {A : W.C.Ob} {X Y} (x : W.Reg A X) (y : W.Reg A Y)
   rw [← x.slope_cell y l]
   rfl
 
-private theorem interval : IntervalRule W where
+public theorem intervalRule : IntervalRule W where
   sound {A X Y} x y l := by
     have sg := x.segment y l
     dsimp
@@ -204,7 +203,7 @@ private theorem call_bot (x : Lex F X) (u) {b} (hb : b ∈ F.dom) :
 
 variable [T.Laws] [W.Strict] [W.Linear KB] [Pen.Steps]
 
-private theorem mixed {m u t} (h : Mixed F m u t)
+private theorem ruleOfRank {m u t} (h : Mixed F m u t)
     (rk : ∀ ⦃X⦄, Lex F X →
       ∀ ⦃b⦄, b ∈ F.dom → ∀ ⦃b'⦄, b' ∈ F.dom → b.onSet m = b'.onSet m →
         len (X b) = len (X b')) :
@@ -267,10 +266,10 @@ end OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
-public theorem ruleService [Pen.Steps] : RuleService where
-  interval _ := interval
-  mixed {T _ W _ _ _ _ F m u t} h := by
-    have ex : F.gen.MixedEx m u t := ⟨h.ex.gen,h.supp,h.dom⟩
-    exact mixed h (fun _ x _ ha _ hb => ex.cut_eq F.gen.isLocal_loc x.lex ha hb)
+public theorem Mixed.rule [Pen.Steps] {T : Tower} [T.Laws]
+    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] {F : Pen T W.C} {m u t}
+    (h : Mixed F m u t) : MixedRule F m u :=
+  have ex : F.gen.MixedEx m u t := ⟨h.ex.gen, h.supp, h.dom⟩
+  ruleOfRank h (fun _ x _ ha _ hb => ex.cut_eq F.gen.isLocal_loc x.lex ha hb)
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

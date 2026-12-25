@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 
@@ -12,8 +13,7 @@ variable {C : Sheet} [C.Length] {r : C.Cut → ℝ → Prop}
 def Limit (r : C.Cut → ℝ → Prop) (x : C.Cut) (c : ℝ) : Prop :=
   (x, c) ∈ closure {t : C.Cut × ℝ | r t.1 t.2}
 
-structure Setup (top : C.Cut) (r : C.Cut → ℝ → Prop)
-    (Pass : C.Cut → Prop) (H : ℝ) : Prop where
+structure Setup (top : C.Cut) (r : C.Cut → ℝ → Prop) (Pass : C.Cut → Prop) (H : ℝ) : Prop where
   full {c} : 0 ≤ c → r top c
   meet {x y c d} : r x c → r y d → r (x ⊓ y) (c + d)
   le {x c} : r x c → x ≤ top
@@ -22,8 +22,8 @@ structure Setup (top : C.Cut) (r : C.Cut → ℝ → Prop)
   pass_bot : Pass ⊥
   pass_le {x} : Pass x → x ≤ top
   upper {x c} : Limit r x c → Pass x → len x ≤ H
-  pass {u y} (k : ℝ) : 0 < k → u ≤ top → Pass y →
-    (∀ ⦃x c⦄, r x c → gap u x ≤ k * (c + gap y x)) → Pass u
+  pass {u y} (k : ℝ)
+    : 0 < k → u ≤ top → Pass y → (∀ ⦃x c⦄, r x c → gap u x ≤ k * (c + gap y x)) → Pass u
 
 lemma closed : IsClosed {t : C.Cut × ℝ | Limit r t.1 t.2} := isClosed_closure
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Cover
 
@@ -105,9 +106,9 @@ lemma away_diff [MicAPI X] (g : Glacier.Bound q w)
 
 end Page
 
-theorem differences [FiberAPI] [MicAPI X] (g : Glacier.Bound q w)
-    (a : CV) (b : a.base = 1) (away : evG q a.ga = 1) :
-    a • w - w ∈ cart p q := by
+theorem differences
+    [FiberAPI] [MicAPI X] (g : Glacier.Bound q w) (a : CV) (b : a.base = 1) (away : evG q a.ga = 1)
+    : a • w - w ∈ cart p q := by
   have e : a.base = North.loc q 1 := by simp [b]
   rw [← gust_cv _ _ e]
   exact Page.away_diff g (map_one (rise q)) away

@@ -13,10 +13,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
 
 /-- A subgroup at each prime. -/
 abbrev Level := ∀ q : Primes, Subgroup (Kq q)
@@ -31,8 +29,7 @@ structure Good : Prop where
   eventually_top : ∀ᶠ q in cofinite, L q = ⊤
 
 /-- Contains all integral scalars. -/
-def Central : Prop :=
-  ∀ q, Subgroup.center (Kq q) ≤ L q
+def Central : Prop := ∀ q, Subgroup.center (Kq q) ≤ L q
 
 /-- As a subgroup of compact matrices. -/
 def ka : Subgroup KA := Subgroup.pi Set.univ L
@@ -63,7 +60,6 @@ lemma mem_ga (g : GA) :
 @[simp] lemma hereK_mem_ga (q : Primes) (x : Kq q) :
     hereK q x ∈ L.ga ↔ x ∈ L q := by
   rw [← ig_single, ig_mem_ga, single_mem_ka]
-
 
 lemma mem_ga_iff (g : GA) :
     g ∈ L.ga ↔ ∀ q, evG q g ∈ (L q).map (kin q) := by
@@ -112,8 +108,7 @@ lemma Central.inf (h : L.Central) (h' : M.Central) : Central (L ⊓ M) :=
   fun q => le_inf (h q) (h' q)
 
 /-- Add integral center. -/
-def plus (L : Level) : Level :=
-  fun q => L q ⊔ Subgroup.center _
+def plus (L : Level) : Level := fun q => L q ⊔ Subgroup.center _
 
 lemma le_plus (L : Level) : L ≤ L.plus :=
   fun _ => le_sup_left

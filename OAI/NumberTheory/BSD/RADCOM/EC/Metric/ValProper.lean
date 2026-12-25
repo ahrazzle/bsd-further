@@ -18,23 +18,23 @@ variable {X Y : Space A}
 
 /-- Every field-valued point extends uniquely to valuation subrings (over the base). -/
 class ValProper (X : Space A) : Prop where
-  bijective {K : Type} [Field K] (O : ValuationSubring K)
-    [Algebra A O] [Algebra A K] (f : O →ₐ[A] K) (hf : ∀ x, f x = x) :
-    Bijective (X.mapOne (R := LR.of A O) (S := LR.of A K) f)
+  bijective
+    {K : Type} [Field K]
+    (O : ValuationSubring K) [Algebra A O] [Algebra A K]
+    (f : O →ₐ[A] K) (hf : ∀ x, f x = x)
+    : Bijective (X.mapOne (R := LR.of A O) (S := LR.of A K) f)
 
 instance : (pt A).ValProper where
   bijective _ _ _ _ _ := ⟨fun _ _ _ => rfl, fun _ => ⟨(), rfl⟩⟩
 
 instance [X.ValProper] [Y.ValProper] : (X.prod Y).ValProper where
-  bijective O _ _ f hf := (ValProper.bijective (X := X) O f hf).prodMap
-    (ValProper.bijective (X := Y) O f hf)
+  bijective O _ _ f hf :=
+    (ValProper.bijective (X := X) O f hf).prodMap (ValProper.bijective (X := Y) O f hf)
 
-instance {ι : Type} {F : ι → Space A} [∀ i, (F i).ValProper] :
-    (pi F).ValProper where
+instance {ι : Type} {F : ι → Space A} [∀ i, (F i).ValProper] : (pi F).ValProper where
   bijective O _ _ f hf := .piMap fun i => ValProper.bijective (X := F i) O f hf
 
-instance [X.ValProper] {B : Type} [CommRing B] (φ : A →+* B) :
-    (X.base φ).ValProper where
+instance [X.ValProper] {B : Type} [CommRing B] (φ : A →+* B) : (X.base φ).ValProper where
   bijective {K} _ O _ _ f hf := by
     let : Algebra A O := ((LR.of B O).restrict φ).alg
     let : Algebra A K := ((LR.of B K).restrict φ).alg

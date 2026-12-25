@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Gala
 public import OAI.NumberTheory.BSD.RADCOM.C02.Zoom
@@ -28,12 +29,12 @@ structure Wire (r : R.Beat → Room S) (v : P) (L : Room S) where
   j (a : σ) : R.Sample (i a) v
   p : Passage (fun a => (R.zoom r ⟨i a, v, j a⟩).W) L.W (fun _ => 1)
   full : p.Full
-  rel {A : F} (x : S.Var A) {t : ℝ} (ht : 0 ≤ t) :
-    p.Rel (fun a => (R.zoom r ⟨i a, v, j a⟩).play x t) (L.play x t)
+  rel {A : F} (x : S.Var A) {t : ℝ} (ht : 0 ≤ t)
+    : p.Rel (fun a => (R.zoom r ⟨i a, v, j a⟩).play x t) (L.play x t)
   small : Tendsto (fun a => R.rate (i a)) p.filter (𝓝 0)
 
-abbrev Wire.beat {r : R.Beat → Room S} {v : P} {L : Room S}
-    (w : Wire r v L) (a : w.σ) : R.Beat := ⟨w.i a, v, w.j a⟩
+abbrev Wire.beat {r : R.Beat → Room S} {v : P} {L : Room S} (w : Wire r v L) (a : w.σ) : R.Beat :=
+  ⟨w.i a, v, w.j a⟩
 
 /-- Synchronized stage and representations. -/
 structure Console (r : R.Beat → Room S) where

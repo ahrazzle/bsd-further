@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -29,9 +30,8 @@ lemma span_mul {x y ε} (X : Size x ε) {t : ℝ} (z : HasSt y t) :
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 namespace Stage
@@ -100,9 +100,6 @@ lemma bar_const {d} (H : Size h ε) (D : Size d ε) {f} (p : PL f) (n : 0 ≤ f)
   simp only [Body.price,S.bar_mass] at e
   apply mul_left_cancel₀ ((S.width ha).span_pos S.e.1).ne'
   linarith
-
-open Filter
-open scoped Topology
 
 lemma bar_law (H : Size h ε) : (S.bar ha H).law = S.hall.law := by
   refine Body.same_law _ _ (q.bar ha H) q.hall (fun f p n => ?_)

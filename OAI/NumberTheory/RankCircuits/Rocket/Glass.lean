@@ -9,9 +9,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Arena Tunnel
-set_option synthInstance.maxSize 4096
 variable (z : Archive)
-variable [PlaceAPI] [Rails] {s : Slot}
+variable [Rails] {s : Slot}
 
 
 /-- Delivery from Sharp to the pool. Not necessarily surjective;
@@ -62,10 +61,6 @@ lemma d : Tracks (x.d y) ((z.onto l x).d (z.onto l y)) := by
 lemma pair : Tracks (x.pair y) ((z.onto l x).pair (z.onto l y)) := by
   rw [← p.link.pair q.link]
   exact z.forward.pair p.fits q.fits
-
-lemma d₁ : Tracks (x.d₁ y) ((z.onto l x).d₁ (z.onto l y)) := by
-  rw [← p.link.d₁ q.link]
-  exact z.forward.d₁ p.fits q.fits
 
 lemma tail (t : Tracks a b) : Tracks (x.tail y a) ((z.onto l x).tail (z.onto l y) b) := by
   rw [← p.link.tail q.link]

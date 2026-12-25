@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Pitch
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Engrave
@@ -25,15 +26,15 @@ theorem Flagged.hec (hf : Flagged N f) (hq : ¬ q.val ∣ N) : Flagged N (Hec q 
 
 variable [NeZero N]
 
-theorem Flagged.pitch (hf : Flagged N f) (q : Primes) (n : ℕ) :
-    note n (Hec q f) = note (q.val*n) f +
-      if q.val ∣ n then (q : ℂ) * note (n/q.val) f else 0 := by
+theorem Flagged.pitch (hf : Flagged N f) (q : Primes) (n : ℕ)
+    : note n (Hec q f)
+      = note (q.val * n) f + if q.val ∣ n then (q : ℂ) * note (n / q.val) f else 0 := by
   rw [hec_note hf.sheet, Flagged.center hf _ (Zq_mem_center _)]
 
 theorem ofRecords {a : ℕ → ℂ} (ha : Records N a) : ∃ f, Sheet N f ∧ notes f = a := by
-  obtain ⟨t,h,e⟩ := records_iff.mp ha
-  obtain ⟨f,hf,rfl⟩ := liftSheet h
-  exact ⟨f,hf,e⟩
+  obtain ⟨t, h, e⟩ := records_iff.mp ha
+  obtain ⟨f, hf, rfl⟩ := liftSheet h
+  exact ⟨f, hf, e⟩
 
 end Music
 end OAI.NumberTheory.RankCircuits.XL.Classic

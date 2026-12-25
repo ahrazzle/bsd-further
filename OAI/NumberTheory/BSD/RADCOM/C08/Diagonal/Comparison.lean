@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Estimates
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Net
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
@@ -56,7 +57,7 @@ end
 
 set_option linter.unusedSectionVars false
 
-variable [CoreTheory] [RectangleTheory] [W.Core] [W.Scaled] [W.StarEst]
+variable [W.Core] [W.Scaled] [W.StarEst]
 variable {T : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes] (ht : T.Normal R)
 variable {L : W.G.Cut} {P Q : ι → Profile G}
 

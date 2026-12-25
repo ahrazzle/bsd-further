@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Board
@@ -51,7 +52,7 @@ theorem exists_ready (c : Load) : ∃ P : Price W R, P.Good L.rel ∧ Ready p L 
     (cap p c) (Finset.sum_nonneg fun j _ => mul_nonneg (c.nonneg j) (sq_nonneg _))
   refine ⟨P, h, ?_⟩
   intro j hj A f bid
-  apply h.ok_tagged l n (by money) torch.tags bid.toOffer
+  apply h.ok_tagged l n p.T_pos torch.tags bid.toOffer
   rw [show beta p t * (c.w j)⁻¹ = p.P * p.alpha / (0.1 * scale j) by
     simp only [scale, beta, div_eq_mul_inv, mul_inv, inv_inv]; ring]
   exact hp _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hj)) _ _ bid

@@ -23,14 +23,13 @@ namespace Target
 
 variable {b : Bank} (x : Target b) (i j : ℕ)
 
-def area (a : HMat ℕ) : ℝ :=
-  ∏ k ∈ ((x.axes.erase i).erase j), a.diagonal k
+def area (a : HMat ℕ) : ℝ := ∏ k ∈ ((x.axes.erase i).erase j), a.diagonal k
 
 /-- Density at a pair. -/
 def dens (a : HMat ℕ) (z : b.Space) : ℝ :=
-  x.area i j a *
-    (b.rest z ^ x.p.s.card /
-     (z.1.R * x.p.s.card.factorial * ∏ k ∈ x.p.s.erase i, x.capAt a k z.1.t))
+  x.area i j a
+    * (b.rest z ^ x.p.s.card
+      / (z.1.R * x.p.s.card.factorial * ∏ k ∈ x.p.s.erase i, x.capAt a k z.1.t))
 
 variable {x i j} {a : HMat ℕ}
 
@@ -38,7 +37,6 @@ namespace Spot
 
 variable (ha : x.Spot a)
 include ha
-
 
 lemma area_pos : 0 < x.area i j a :=
   prod_pos fun _ hk => ha.dp.pos (mem_of_mem_erase (mem_of_mem_erase hk))
@@ -93,7 +91,6 @@ lemma density (p : x.Pair i j) {z : b.Space} (hz : z ∈ b.B.profile.hypo) :
 
 end Spot
 
-
 lemma Pair.dens_eq (p : x.Pair i j) {a' : HMat ℕ}
     (h : ∀ k, k ≠ i → k ≠ j → a.diagonal k = a'.diagonal k) :
     x.dens i j a = x.dens i j a' := by
@@ -117,7 +114,6 @@ lemma Pair.dens_step (p : x.Pair i j) {k : ℕ} (hk : k = i ∨ k = j) :
   rcases hk with rfl|rfl
   · simp [HMat.diagonal_diagId,hli]
   · simp [HMat.diagonal_diagId,hlj]
-
 
 lemma Pair.dens_one (p : x.Pair i j) (hz : x.z = {j}) (hs : x.p.s = {i})
     (w : b.Space) :

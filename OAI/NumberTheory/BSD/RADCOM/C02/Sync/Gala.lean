@@ -10,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Vocal
 namespace OAI.NumberTheory.BSD.RADCOM.C02.Sync
 
 open OAI.NumberTheory.HeckeWeil AR G Filter
-open scoped Topology
 
 variable {F : Frame} [Copies F] {S : Signals F}
 variable {P : Type} {ν : P → ℝ}
@@ -65,13 +64,14 @@ end Gala
 
 variable [Fintype P]
 
-/-- For each broadcast and cue, pairings have bounded nonnegative
-excess at local rooms (and controlled total), exact in auxiliary. -/
+/--
+For each broadcast and cue, pairings have bounded nonnegative
+excess at local rooms (and controlled total), exact in auxiliary.
+-/
 def Soundcheck (ν : P → ℝ) (r : P → Room S) (aux : Room S) : Prop :=
-  ∀ {A : F} (z : Broadcast S A) (m : Cue A),
-    ∃ c : ℝ, ∀ t : ℝ, 0 < t →
-      aux.pairing z m t = t*c ∧
-      (∀ v, t*c ≤ (r v).pairing z m t) ∧
-      (∑ v, ν v * ((r v).pairing z m t - t*c)) ≤ z.cost
+  ∀ {A : F} (z : Broadcast S A) (m : Cue A), ∃ c : ℝ, ∀ t : ℝ,
+    0 < t
+      → aux.pairing z m t = t * c ∧ (∀ v, t * c ≤ (r v).pairing z m t)
+        ∧ (∑ v, ν v * ((r v).pairing z m t - t*c)) ≤ z.cost
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Sync

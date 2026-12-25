@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Fan
@@ -11,7 +12,7 @@ open Filter
 open scoped Classical Topology
 
 variable {G : QGroup} {a : ℕ} {ι : Type} [Fintype ι]
-variable {S : Sky G a} [S.BaseLaw] {B : Edges ι Packet} {r : ι → ℕ}
+variable {S : Sky G a} [S.Laws] {B : Edges ι Packet} {r : ι → ℕ}
 variable (T : Tangent S B r)
 
 lemma chain {R : Profile G → Profile G → Prop}
@@ -48,7 +49,8 @@ lemma rect_all (G : QGroup) (p : ι → Packet) (m : ℕ) :
   obtain ⟨δ,hδ,h⟩ := (eventually_mem_nhdsWithin.and hu).exists
   exact ⟨δ,hδ,fun _ _ hf j => hr j _ _ (hf.mono (h j).le)⟩
 
-@[expose] public def profiles (G : QGroup) (p : ι → Packet) := fun j => (p j).profile G
+@[expose]
+public def profiles (G : QGroup) (p : ι → Packet) := fun j => (p j).profile G
 
 variable (i : ι) (p : ι → Packet) (b : ι → ℝ) {W : ℝ}
 
@@ -99,10 +101,11 @@ lemma jump_shrink (hr : r.Injective)
         (by intro j hj; simp [row,hj]) (by simpa [row]) hinc
         (W := W) (by simpa [row])
 
-@[expose] public def phiP (W : ℝ) (b : ι → ℝ) (p : ι → Packet) :=
-  T.phi W b (profiles G p)
+@[expose]
+public def phiP (W : ℝ) (b : ι → ℝ) (p : ι → Packet) := T.phi W b (profiles G p)
 
-@[expose] public def pr (S : Sky G a) (W : ℝ) (p : Packet) := S.price W (p.profile G)
+@[expose]
+public def pr (S : Sky G a) (W : ℝ) (p : Packet) := S.price W (p.profile G)
 
 /-- Effect of adding one packet. -/
 public lemma jump (hr : r.Injective)

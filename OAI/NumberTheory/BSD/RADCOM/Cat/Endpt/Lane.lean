@@ -71,14 +71,6 @@ theorem map (h : Close U A B) (f : ∀ i, (C i).Arr) :
     Close U (fun i => (f i).map (A i)) (fun i => (f i).map (B i)) :=
   of_dist_le h.tendsto (.of_forall fun _ => Arr.dist_map_le ..)
 
-theorem pull (h : Close U A B) (s : ∀ i, (C i).Slice) :
-    Close U (fun i => (s i).pull (A i)) (fun i => (s i).pull (B i)) :=
-  of_dist_le h.tendsto (.of_forall fun _ => Slice.dist_pull_le ..)
-
-theorem push (h : Close U A B) (s : ∀ i, (C i).Slice) :
-    Close U (fun i => (s i).push (A i)) (fun i => (s i).push (B i)) :=
-  of_dist_le h.tendsto (.of_forall fun _ => Slice.dist_push_le ..)
-
 theorem tendsto_sub_len (h : Close U A A') :
     Tendsto (fun i => len (A i) - len (A' i)) U (𝓝 0) := by
   apply tendsto_iff_dist_tendsto_zero.mpr

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Glow
@@ -92,14 +93,14 @@ lemma beam_holo (N : ℂ) (z : ℍ) :
   exact (differentiableAt_const _).mul ((differentiableAt_const _).div
     (t.sub_const _) (sky_ne z (ofComplex w)))
 
-
 lemma sky_cont : Continuous (fun g : pos ℝ => sky g) := by
   rw [isOpenEmbedding_coe.isInducing.continuous_iff]
   simp only [Function.comp_def, sky_eq (Subtype.prop _)]
   exact Continuous.div (by fun_prop) (by unfold letter; fun_prop) (fun _ => letter_ne _)
 
-variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
-  [OpensMeasurableSpace X] [SecondCountableTopology X]
+variable
+  {X : Type*}
+  [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X] [SecondCountableTopology X]
 
 /-- Holomorphic realization of a stationary family satisfying
 the convolution equations. -/

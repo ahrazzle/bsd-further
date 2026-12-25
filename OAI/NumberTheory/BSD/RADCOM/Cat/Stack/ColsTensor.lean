@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Compare
 /-! Tensoring columns. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
@@ -39,6 +38,13 @@ theorem pr_tensorJoinRight (i : ι) :
   rw [tensorJoinRight_eq, Stack.pr_compare]
   · rfl
   · rfl
+
+theorem tensorJoinLeft_eq :
+    X.tensorJoinLeft Y κ = ((Y.colsStack κ).tensorLeft X).compare ((X * Y).colsStack κ) := by
+  rw [Stack.compare_eq_lift]; rfl
+
+@[simp, wt] theorem iso_tensorJoinLeft : (X.tensorJoinLeft Y κ).Iso := by
+  rw [tensorJoinLeft_eq]; exact Stack.iso_compare _ _ rfl
 
 variable {X' Y' : C.Ob} {f g : C.Arr}
 

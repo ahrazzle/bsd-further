@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Raw
@@ -31,7 +32,7 @@ abbrev plain : Ports where
     }
 
 /-- Exact read tests. -/
-abbrev Exact := Test plain
+abbrev Exact (Ω : Type*) := Test plain Ω
 
 /-- Archimedean read tests for the coupon mechanism. -/
 abbrev Ticket (K α : Type) [Field K] := Arch K → Exact α
@@ -50,7 +51,6 @@ structure Setup (K : Type) [Field K] [NumberField K] (S : Scene) where
     (I : Type) [Fintype I] (α : I → Type) (x : ∀ i, carrier (α i))
     (Ω : Type) (e : Ω ≃ ∀ i, α i)
     (s : I → ℝ) (t : Test (ports S v) Ω) : ℝ
-  ray {α} : carrier α → S.Site → Prop
   world {α} : carrier α → (v : FinPlace K) → World S v.1 α
 
 def Desk (P : Setup K S) (α : Type) := P.carrier α
@@ -111,17 +111,17 @@ abbrev Dom (f : α → A) (y : Desk P β) (g : β → A) : Prop :=
 end Desk
 
 /-- Regard a plain read as a read in the possibly richer language. -/
-def widenRead {J : Ports} : Read plain α → Read J α
+def widenRead {α : Type*} {J : Ports} : Read plain α → Read J α
   | ⟨d, .exact _, f⟩ => .exact d f
   | ⟨_, .probe p, _⟩ => p.elim
 
-def widen {J : Ports} : Exact α →+ Test J α where
+def widen {α : Type*} {J : Ports} : Exact α →+ Test J α where
   toFun t := t.reads.map widenRead
   map_zero' := rfl
   map_add' _ _ := Multiset.map_add _ _ _
 
 @[simp]
-lemma widen_exact {J : Ports} (d : ℝ) (f : α → A) :
+lemma widen_exact {α : Type*} {J : Ports} (d : ℝ) (f : α → A) :
     widen (Test.exact d f) = (Test.exact d f : Test J α) := rfl
 
 /-! ## Probe soundness -/
@@ -274,9 +274,6 @@ def chamberWeight (F : Frame S) (N : Finset F.M) : ℝ :=
   Real.sqrt (2 * Real.pi) *
     ∫ q in chamber F N, q.fst ∂(ProbabilityTheory.stdGaussian F.M)
 
-/-- A certified ray. Only used for the common-wall entropy bound. -/
-def Desk.Ray (x : Desk P α) (p : S.Site) : Prop := P.ray x p
-
 /-- Stronger wall support off zero horizontal, even for cells coming
 arbitrarily close to the wall. -/
 def Desk.Confinement (x : Desk P α) (F : Frame S) (n : F.M) (f : α → A) : Prop :=
@@ -287,20 +284,14 @@ def Desk.Confinement (x : Desk P α) (F : Frame S) (n : F.M) (f : α → A) : Pr
 structure Chamber (x : Desk P α) (F : Frame S) (N : Finset F.M) : Prop where
   ht : x.ht = 0
   e : x.e = chamberWeight F N * Real.log (Nat.card α)
-  ray : ∀ n ∈ N, x.Ray (F.site n)
   wall : ∀ n ∈ N, x.Confinement F n id
 
 class Angular (P : Setup K S) : Prop where
   flank {α A : Type} (x : Desk P α) (F : Frame S) (n : F.M)
     (hn : n ≠ 0) (f : α → A) : ∃ y, Flank x F n f y
-  scale_ray {α : Type} (x : Desk P α) {p} {t : ℝ} (ht : 0 < t) :
-    x.Ray p → x.Ray (t • p)
   chamber (α : Type) [Nonempty α] [Finite α] (F : Frame S)
     (N : Finset F.M) (hn : 0 ∉ N) :
     ∃ x : Desk P α, Chamber x F N
-  common (c : Ctx P.flow) (F : Frame S) (N : Finset F.M) (hn : 0 ∉ N)
-    (h : ∀ i, ∀ n ∈ N, (c.desk i).2.Ray (F.site n)) {A : Type} (f : c.Ω → A) :
-    c.ent f ≤ chamberWeight F N * Config.rangeLog f
 
 /-! ## Sensor actions -/
 

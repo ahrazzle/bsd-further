@@ -8,19 +8,15 @@ public import OAI.NumberTheory.RankCircuits.SQ.Sweep.Run
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep.Run
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run)
 
@@ -36,7 +32,6 @@ private theorem first (p : u.Paid) (t) :
   q.speeds.floor (u.x.slide p _).lo (q.tilt_f _) _ _ _ _
 
 section
-variable [Tight]
 
 private theorem lower (p : u.Paid) (t) : k.f.Mod (min 0 (u.bill t)).val := by
   obtain ⟨b,m,h⟩ := u.first p t
@@ -110,7 +105,7 @@ theorem answer_box (i d) : (u.answer i d).box q.stop :=
 theorem answer_fits (i d) : (u.answer i d).Fits k.f :=
   ⟨q.stop,by xtrop only [q.stop_ok],u.answer_box i d⟩
 
-theorem portrait [Tight] (p : u.Paid) (i d) :
+theorem portrait (p : u.Paid) (i d) :
     k.Portrait (q.s i) u.Z (u.answer i d) :=
   ⟨u.fits,u.answer_fits i d,fun t => q.game.preview_depicts _ _ (u.x.tune p _) (u.x.tune p _)
     ((u.clean p).cut t) i d⟩

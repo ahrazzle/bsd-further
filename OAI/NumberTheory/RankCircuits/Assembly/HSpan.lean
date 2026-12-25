@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: omit unused section variable. -/
 module
 
@@ -55,7 +56,7 @@ def cone : PointedCone ℝ (Space I × ℝ) where
     rintro ⟨a,ha⟩ p ⟨f,hf,lf,h⟩
     shadow_part ℝˢ at ha
     have lift {x y : ℝˢ} (k : x ≤ₐ[2] y) : std a * x ≤ₐ[2] std a * y := by
-      trop +ring only [k,ha,std a*(x-y)]
+      trop only [k,ha,std a*(x-y)]
     refine ⟨fun i => std a * f i, by legal, fun i => ?_, ?_⟩
     · change std (a * p.1.val i) ≤ₐ[2] _
       rw [std_mul]

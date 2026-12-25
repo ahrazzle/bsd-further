@@ -23,9 +23,11 @@ theorem colors_ten (h : ∀ i ∈ t, (A i).Colors s) : (t.ten A).Colors s :=
 
 end Ob
 
-theorem Map.colors_ob [D.Tensor] [D.Tag] [D.Ab] [D.StrictZero]
+theorem Map.colors_ob
+    [D.Tensor] [D.Tag] [D.Ab] [D.StrictZero]
     (F : C.Map D) [F.Total] [F.Sym] [F.StrictTag] [F.StrictMul]
-    (h : X.Colors s) : (F.ob X).Colors s := by
+    (h : X.Colors s)
+    : (F.ob X).Colors s := by
   induction h with
   | one => rw [F.ob_one]; exact .one _
   | of_zero =>

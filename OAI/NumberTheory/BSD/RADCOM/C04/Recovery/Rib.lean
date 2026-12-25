@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Thread
@@ -17,13 +18,13 @@ comparison at a prefix. Compute their exact slopes.
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck
 open Sheet Sheet.Arr OAI.NumberTheory.HeckeWeil.AR Filter FA
 
-variable {W : Coh} {E : Curve} {D : Deck W E} {Ps : GoodSet}
-  {v : QRow ℕ} {P : E.Point KB} {B : Box}
-  {C a β γ t u : ℝ}
+variable
+  {W : Coh} {E : Curve}
+  {D : Deck W E} {Ps : GoodSet} {v : QRow ℕ} {P : E.Point KB} {B : Box} {C a β γ t u : ℝ}
 
 /-- A rib: slot version of a tooth (cone within a prefix, dually). -/
-def rib (D : Deck W E) (Ps : GoodSet) (v : QRow ℕ) (P : E.Point KB) (β t : ℝ) (B : Box) :
-    ℝ → W.G.Cut :=
+def rib (D : Deck W E) (Ps : GoodSet) (v : QRow ℕ) (P : E.Point KB) (β t : ℝ) (B : Box)
+    : ℝ → W.G.Cut :=
   D.fam.strand Ps B (D.tooth v P β B (B.band.box t))
 
 /-- Kernel for the prefix ending at s. -/

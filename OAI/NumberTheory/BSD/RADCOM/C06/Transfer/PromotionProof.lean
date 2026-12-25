@@ -1,14 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Rounds
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Moves
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Moves
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.MapTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
+import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.First
 
 /-!
 # Promotion: from synthetic wall supply to hybrid markers
@@ -155,20 +157,21 @@ theorem promoted [C.Biexact] (has : HasSpectator T b.l b.r Y) (fac : Facility W 
 
 end
 
-public theorem promotion
-    [Supplier] [UPTheory] [C05.Coupling] [First] [MachineTheory] : Promotion where
-  promote := by
-    intro T _ _ W _ _ _ _ _ _ P _ E D₀ b good sep
-    obtain ⟨_,fac⟩ := MachineTheory.facility W P E good
-    obtain ⟨M,s⟩ := Supplier.supply b good sep
-    refine ⟨M, fun d valid extreme => ?_⟩
-    obtain ⟨C, _,_,_, _,_,_,_, _,_, Y,F, _,_,_,_, z,hsep,hs⟩ := s d valid extreme
-    obtain ⟨_, -, _, ext⟩ := C05.Coupling.extension T hsep hs.std hs.triangle
-      b.z_sub b.sub b.z_disj b.two b.z_color (b.infinite.mono fun _ h => ⟨h,h⟩)
-    have p : Pairable b.z b.l :=
-      ⟨b.z_disj.mono_right b.left, b.z_card,
-        fun _ _ hi hj => (b.z_color _ hi).trans (b.color_eq _ (b.left hj)).symm⟩
-    exact promoted hs (First.transfer p (b.z_disj.mono_right b.right)
-      b.disj b.sub hs.std ext) fac
+/-- Promote an extreme state using its synthetic wall supply. -/
+public theorem promotion [UPTheory] [C05.Coupling] [WallFreezeTheory]
+    (T : Tower) [T.Laws] [T.CouplingInput]
+    {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
+    {ctrl : Controls E} {D₀ : ℕ → ℕ} {b : Blocks} {q : PacketRF W P E}
+    (fac : Facility W P ctrl) (s : HasSupply D₀ b q) :
+    ∃ (q' : PacketRF W P E) (m : MarkMap T (W.R P)), q'.Basic b.s 1 ∧ b.Hybrid q' m ∧
+      ∀ r : PRTest E, r.Valid b.s → q'.price b.s r ≤ q.price b.s r := by
+  obtain ⟨C, _, _, _, _, _, _, _, _, _, Y, F, _, _, _, _, z, hsep, hs⟩ := s
+  obtain ⟨_, -, _, ext⟩ := C05.Coupling.extension T hsep hs.std hs.triangle
+    b.z_sub b.sub b.z_disj b.two b.z_color (b.infinite.mono fun _ h => ⟨h, h⟩)
+  have p : Pairable b.z b.l :=
+    ⟨b.z_disj.mono_right b.left, b.z_card,
+      fun _ _ hi hj => (b.z_color _ hi).trans (b.color_eq _ (b.left hj)).symm⟩
+  exact promoted hs (hasSpectator p (b.z_disj.mono_right b.right)
+    b.disj b.sub hs.std ext) fac
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

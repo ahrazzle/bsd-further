@@ -14,7 +14,6 @@ The action is functorial with the line operations here.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -72,8 +71,7 @@ lemma Space.Fn.Over.cpull [Y.ProperConnected] {s : X.Fn}
 end AG
 
 /-- Gaussian field. -/
-def iField : NF :=
-  NF.adjoin (Set.finite_singleton kbRootI.val)
+def iField : NF := NF.adjoin (Set.finite_singleton kbRootI.val)
 
 lemma iField_le : iField ≤ F ↔ kbRootI.val ∈ F :=
   (NF.adjoin_le _).trans Set.singleton_subset_iff
@@ -92,12 +90,10 @@ namespace Curve
 
 variable (E : Curve) (σ : Gal(KB/ℚ))
 
-instance : (E.X KB).GalStable :=
-  ⟨fun _ => E.base_X _⟩
+instance : (E.X KB).GalStable := ⟨fun _ => E.base_X _⟩
 
 instance : (E.X KB).GalStableGroup where
-  twist_add τ _ _ f g :=
-    (Hom.castBase_add τ.toRingHom (GalStable.base_eq τ) f g : _)
+  twist_add τ _ _ f g := (Hom.castBase_add τ.toRingHom (GalStable.base_eq τ) f g : _)
 
 lemma twist_points (P : E.Point KB) :
     (E.points KB P).twist σ = E.points KB (E.map σ.toRingHom P) :=

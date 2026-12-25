@@ -10,7 +10,6 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
-open scoped Classical
 
 attribute [local instance] doneGust
 
@@ -25,14 +24,13 @@ private lemma hasse [Ells]
 
 theorem doneGlobal [Ells] : Global where
   isOpenMap := row_sum_open
-  hasseIdele := hasse
   hasse t := raw_bridge t (hasse t)
   normCharacter t := by
-    obtain ⟨_,_,_,_,_,h⟩ := ready (Pennon.flag t)
+    obtain ⟨_, _, _, _, _, h⟩ := ready (Pennon.flag t)
     exact h.character
   trivial χ c f := stop χ (cold χ c f)
   dirichlet := dirichlet
   artin tc a χ c f := by
-    obtain ⟨θ,c,m,h⟩ := law a χ c f tc
-    exact ⟨θ,c,f.subset m,h⟩
+    obtain ⟨θ, c, m, h⟩ := law a χ c f tc
+    exact ⟨θ, c, f.subset m, h⟩
   tri := tri

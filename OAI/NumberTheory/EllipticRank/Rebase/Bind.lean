@@ -11,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
-open ScaleSeq
 
 theorem image_identity {G : Scale} {kx : Sig G} {C : HX G kx} {X : C.Obj} (U : X.Sub) :
     (Hom.id X).image U = U := by
@@ -110,7 +108,6 @@ def bind₂ (U : z.C.Zone z.w) (p) (x) := z.onDouble p (z.restrict U x)
 def bind (U : z.C.Zone z.w) (p) (x) := z.onMiddle p (z.restrict U x)
 
 @[legal] theorem legal_bind₂ : Legal z.bind₂ := by unfold bind₂; legal
-@[legal] theorem legal_bind : Legal z.bind := by unfold bind; legal
 
 theorem bind₂_mono {U V} (h : U ≤ V) (p x) :
     z.bind₂ U p x ≤ z.bind₂ V p x :=

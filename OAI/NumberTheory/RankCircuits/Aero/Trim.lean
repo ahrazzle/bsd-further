@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Raw
@@ -8,13 +9,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Raw
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
-
 
 lemma space {z : Sensor K α} (h : 0 ≤ z.size) :
     dist z.plus z.minus = 2*z.size := by
@@ -22,14 +23,12 @@ lemma space {z : Sensor K α} (h : 0 ≤ z.size) :
     abs_of_nonneg (by positivity)]
 
 /-- Characteristic span per score gap. -/
-def reach (b : Band) : ℝ := 2/(b.a+b.b)
+def reach (b : Band) : ℝ := 2 / (b.a + b.b)
 
 lemma reach_pos (b) : 0 < reach b := div_pos zero_lt_two (add_pos b.pos b.pos')
 
 /-- Linear nominal trim. -/
-def ideal (t : ℝ) (z : Sensor K α) :=
-  2*z.size * (Real.log t + Real.log (reach z.band))
-
+def ideal (t : ℝ) (z : Sensor K α) := 2 * z.size * (Real.log t + Real.log (reach z.band))
 
 lemma hinge_limit {ι : Type*} {u : Filter ι} {t D : ι → ℝ} {a c : ℝ}
     (ht : Tendsto t u atTop) (hd : Tendsto D u (𝓝 a)) (ha : 0 < a) (hc : 0 < c) :
@@ -54,7 +53,6 @@ lemma hinge_limit {ι : Type*} {u : Filter ι} {t D : ι → ℝ} {a c : ℝ}
     Real.log_mul hn.ne' hi.ne']
   ring
 
-
 lemma high {v : AbsoluteValue L ℝ} {na k} (p : PF.Rep S v na k) :
     Tendsto (fun i => (i.t:ℝ)) p.f atTop := tendsto_natCast_atTop_atTop.comp p.good.temp
 
@@ -66,7 +64,6 @@ lemma hinge_core {v : AbsoluteValue L ℝ} {na k} (p : PF.Rep S v na k) {x y a c
   have f := (hinge_limit (high p) (p.good.step (.core x y)) ha hc).add (p.good.core_fast x y)
   rw [add_zero] at f
   exact f.congr (fun _ => by ring)
-
 
 lemma exact_core {v : AbsoluteValue L ℝ} {k} (p : PF.Rep S v true k) (x y : ℝ) :
     ∀ᶠ i in p.f, i.price.dist (S.core x) (S.core y) = dist x y := by

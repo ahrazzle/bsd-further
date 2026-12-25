@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Company
 
@@ -69,7 +70,7 @@ lemma physical_ent (c : Ctx (t.cat r).Sym) {A : Type} (f : c.Ω → A) :
     x.physical.ent c f = ((x.raw c).push f).ent / t.E r := by
   rw [raw,Deck.push_mk,Deck.ent_mk]
   simp only [Db.ent,physical,Pi.zero_apply,zero_mul,Finset.sum_const_zero,add_zero]
-  have e := Kit.cold_scale (x.cues c) 0 (Test.exact 1 (f ∘ x.messages c)) t.n_pos.le
+  have e := XKit.cold_scale (x.cues c) 0 (Test.exact 1 (f ∘ x.messages c)) t.n_pos.le
   calc
     _ = (t.n : ℝ) * (x.cues c).ent (f ∘ x.messages c) / t.Z r :=
       congrArg (· / t.Z r) e

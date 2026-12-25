@@ -24,7 +24,7 @@ variable [Spectrum.WAPI] {τ : E.lex.Trace} {X : Exact E.Ω}
 namespace Split
 variable (s : Split k f)
 
-private lemma crisp_pair (est : Estate E.kit)
+private lemma crisp_pair (est : XEstate E.kit)
     {x : E.Ω → ℤ} {n : ℕ} {name : E.lex.Name n (s.kind m)}
     (p : (s.key n name).pad = s.pad (modSignal m x))
     {c : E.lex.Chart} (j : Spot.key (s.key n name) ∈ c) :
@@ -37,12 +37,12 @@ private lemma crisp_pair (est : Estate E.kit)
     exact spot_carries est.traffic j
   let z := fun a : ZMod m => (a.val : ℤ)
   exact ⟨(crisp_fresh est E.a s.l z).carry
-      (((est.traffic.inlet l (l.prod r) Reel.inlet_left).trans (pair.comp Prod.fst)).comp z),
+      (((est.traffic.inlet l (l.prod r) XReel.inlet_left).trans (pair.comp Prod.fst)).comp z),
     (crisp_fresh est E.a s.r z).carry
       (((est.traffic.inlet r (l.prod r) (f := Prod.snd)
         ⟨Prod.snd, Prod.snd_surjective, rfl, fun _ => ⟨_,add_comm _ _⟩⟩).trans (pair.comp Prod.snd)).comp z)⟩
 
-private lemma one (est : Estate E.kit)
+private lemma one (est : XEstate E.kit)
     {x : E.Ω → ℤ} {w L H : ℝ}
     (hw : 0 ≤ w) (hl : 0 ≤ L) (hh : 2 ≤ H) (max : w * H^3 ≤ Real.exp L)
     (b : fits x w) (t : Typed k x)
@@ -90,7 +90,7 @@ private lemma one (est : Estate E.kit)
   unfold spillage
   gcongr
 
-lemma dress (est : Estate E.kit)
+lemma dress (est : XEstate E.kit)
     [Finite A] {T : SKU E.K A} {x : E.Ω → A → ℤ} {w L H : ℝ}
     (hw : 0 ≤ w) (hl : 0 ≤ L) (hh : 2 ≤ H)
     (max : ∀ i, w*H^3 * Real.exp (T.width i) ≤ Real.exp L)

@@ -42,9 +42,6 @@ def obstruction : C.Arr :=
 @[simp, wt] theorem src_obstruction :
     (F.obstruction v w c).src = (F.obj v).cols ι := rfl
 
-@[simp, wt] theorem tgt_obstruction :
-    (F.obstruction v w c).tgt = (F.obj w).cols (ι × ι) := rfl
-
 theorem pr_obstruction_apply (i j : ι) (y : C.El) :
     ((F.obj w).colsStack (ι × ι)).pr (i,j) (F.obstruction v w c y) =
       F.map v w (c i) (((F.obj v).colsStack ι).pr j y) -

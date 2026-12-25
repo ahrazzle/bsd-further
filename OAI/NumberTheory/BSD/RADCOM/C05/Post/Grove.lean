@@ -24,15 +24,14 @@ namespace Border
 variable (B : Border) (P : ProbeCoords v)
 
 /-- Lane slope in probe coordinates. -/
-def slopeForm (s : Finset ℕ) (l : Lane C) : Form v :=
-  P.drop (B.slope s l)
+def slopeForm (s : Finset ℕ) (l : Lane C) : Form v := P.drop (B.slope s l)
 
 variable [C.Length]
 
 /-- Degree in probe coordinates, representing the degree on PSD inputs. -/
-@[irreducible] def deg (s : Finset ℕ) (u : Ev C.Cut) : Form v :=
-  Classical.epsilon fun D => ∀ X : Form v, 0 ≤ X →
-    X.dot D = B.degree s u (P.lift X)
+@[irreducible]
+def deg (s : Finset ℕ) (u : Ev C.Cut) : Form v :=
+  Classical.epsilon fun D => ∀ X : Form v, 0 ≤ X → X.dot D = B.degree s u (P.lift X)
 
 end Border
 
@@ -63,27 +62,28 @@ theorem first_le (x : G.Tree W) : G.first W ≤ x := x.reach
 section
 variable {G W}
 
-theorem le_iff {x y : G.Tree W} :
-    x ≤ y ↔ x.toStage.To W.k G.work G.coords.axes y.toStage := Iff.rfl
+theorem le_iff {x y : G.Tree W} : x ≤ y ↔ x.toStage.To W.k G.work G.coords.axes y.toStage := Iff.rfl
 
-def Tree.advance (x : G.Tree W) {J : Stage}
-    (h : x.toStage.To W.k G.work G.coords.axes J) : G.Tree W :=
+def Tree.advance (x : G.Tree W) {J : Stage} (h : x.toStage.To W.k G.work G.coords.axes J)
+    : G.Tree W :=
   ⟨J, x.reach.trans h⟩
 
-theorem Tree.le_advance {x : G.Tree W} {J : Stage}
-    (h : x.toStage.To W.k G.work G.coords.axes J) :
-    x ≤ x.advance h := h
+theorem Tree.le_advance {x : G.Tree W} {J : Stage} (h : x.toStage.To W.k G.work G.coords.axes J)
+    : x ≤ x.advance h :=
+  h
 end
 
 variable [C.Tensor] [C.Length]
 
-/-- The term lattice of the orchard is all cuts below the carrier,
+/--
+The term lattice of the orchard is all cuts below the carrier,
 at all indices (including irrelevant ones). Freshness constrains
-only the indices relevant at the current stage and over it. -/
+only the indices relevant at the current stage and over it.
+-/
 abbrev Terms : Type 1 := Set.Iic (G.carrier.full W)
 
 /-- Orchard of a grove. -/
-abbrev orchard : Orchard.{0,1} v where
+abbrev orchard : Orchard.{0, 1} v where
   Stage := G.Tree W
   Term := G.Terms W
   Lane := G.carrier.idx
@@ -104,15 +104,17 @@ structure OK : Prop where
   pos (a) : 0 < G.root.border.mass G.root.axes ((G.carrier.lane a).full W)
   one : G.root.border.mass G.root.axes (G.carrier.full W) = 1
 
-theorem fresh_iff {i : G.Tree W} {u : G.Terms W} :
-    (G.orchard W).Fresh i u ↔ Term W i.axes G.carrier u.val := Iff.rfl
+theorem fresh_iff {i : G.Tree W} {u : G.Terms W}
+    : (G.orchard W).Fresh i u ↔ Term W i.axes G.carrier u.val :=
+  Iff.rfl
 
-theorem d_eq (i : G.Tree W) (u : G.Terms W) :
-    (G.orchard W).d i u = i.border.deg G.coords i.axes u.val := rfl
+theorem d_eq (i : G.Tree W) (u : G.Terms W)
+    : (G.orchard W).d i u = i.border.deg G.coords i.axes u.val :=
+  rfl
 
-theorem g_eq (a) :
-    (G.orchard W).g a =
-      G.root.border.slopeForm G.coords G.root.axes (G.carrier.lane a) := rfl
+theorem g_eq (a)
+    : (G.orchard W).g a = G.root.border.slopeForm G.coords G.root.axes (G.carrier.lane a) :=
+  rfl
 
 end Grove
 

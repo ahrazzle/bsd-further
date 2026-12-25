@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Pin
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -91,32 +91,16 @@ private theorem separates_iff (h : ∀ B w P, F'.charge B w P = F.charge B w P) 
   unfold Separates
   rw [funext fun B => funext (h B 0)]
 
-private theorem pushLaw [KernelTheory] [EvalTheory] [MoveTheory] [f.Here]
+private theorem pushLaw [KernelTheory] [EvalTheory] [f.Here]
     (v : F.Valid) : F.PushLaw f := by
   have c (B w P) : (F.push f).charge B w P = F.charge B w P := by
     unfold charge
     rw [push_slot f v]
     exact push_cost f (v.k.host_slotKer ..)
-  have seed {R} (s : F.Seeded R) : (F.push f).Seeded (R.push f) :=
-    ⟨v.push f, v.mobile.push_transport s.transport f, (separates_iff c).mpr s.separates⟩
-  have pre {R} (s : F.Prefull R) : (F.push f).Prefull (R.push f) := by
-    refine ⟨seed s.toSeeded, s.rotation_haar.push f, s.haar, fun w P => ?_⟩
-    rw [push_ker f v, f.len_cut (v.k.host_ker ..).le, s.interpolates, push_fam, f.rho_table]
-  exact {
-    slotKer := push_slot f v
-    ker := push_ker f v
-    charge := c
-    h w P := by
-      unfold PhaseRF.h
-      rw [push_ker f v]
-      exact push_cost f (v.k.host_ker ..)
-    regular := regular_iff c
-    test := test_iff c
-    separates := separates_iff c
-    seeded := seed
-    prefull := pre
-    ready s := ⟨pre s.toPrefull, s.isRF.map f⟩
-  }
+  refine ⟨push_slot f v, c, test_iff c, fun {R} s => ?_⟩
+  refine ⟨⟨⟨v.push f, v.push_transport f s.transport, (separates_iff c).mpr s.separates⟩,
+    s.rotation_haar.push f, s.haar, fun w P => ?_⟩, s.isRF.map f⟩
+  rw [push_ker f v, f.len_cut (v.k.host_ker ..).le, s.interpolates, push_fam, f.rho_table]
 
 end Strong
 
@@ -155,37 +139,21 @@ private theorem right_cost (a : W.Neutral A) (p : 0 < W.r A) {B X} (x : W.Host B
       ← sub_mul, mul_div_mul_right _ _ p.ne']
   · rw [ite_eq_right r, ite_eq_right (hr.not.mpr r)]
 
-private theorem rightLaw [KernelTheory] [EvalTheory] [MoveTheory]
+private theorem rightLaw [KernelTheory] [EvalTheory]
     (v : F.Valid) (a : W.Neutral A) (p : 0 < W.r A) : F.RightLaw A := by
   have c (B w P) : (F.right A).charge B w P = F.charge B w P := by
     unfold charge
     rw [right_slot A v]
     exact right_cost a p (v.k.host_slotKer ..)
-  have seed {R} (s : F.Seeded R) : (F.right A).Seeded R :=
-    ⟨v.right a p, v.mobile.right_transport s.transport a, (separates_iff c).mpr s.separates⟩
-  have pre {R} (s : F.Prefull R) : (F.right A).Prefull R := by
-    refine ⟨seed s.toSeeded, s.rotation_haar, s.haar, fun w P => ?_⟩
-    rw [right_ker A v, Cut.len_mul (v.k.host_ker ..).le le_rfl, s.interpolates,
-      Ob.len_full, W.rk_eta, right_fam, Table.ρ_right, mul_right_comm]
-  exact {
-    slotKer := right_slot A v
-    ker := right_ker A v
-    charge := c
-    h w P := by
-      unfold PhaseRF.h
-      rw [right_ker A v]
-      exact right_cost a p (v.k.host_ker ..)
-    regular := regular_iff c
-    test := test_iff c
-    separates := separates_iff c
-    seeded := seed
-    prefull := pre
-    ready s := ⟨pre s.toPrefull, s.isRF.right a⟩
-  }
+  refine ⟨right_slot A v, fun {R} s => ?_⟩
+  refine ⟨⟨⟨v.right a p, v.right_transport s.transport a, (separates_iff c).mpr s.separates⟩,
+    s.rotation_haar, s.haar, fun w P => ?_⟩, s.isRF.right a⟩
+  rw [right_ker A v, Cut.len_mul (v.k.host_ker ..).le le_rfl, s.interpolates,
+    Ob.len_full, W.rk_eta, right_fam, Table.ρ_right, mul_right_comm]
 
 end Right
 
-public theorem pushService [EvalTheory] [KernelTheory] [MoveTheory]
+public theorem pushService [EvalTheory] [KernelTheory]
     [TensorPressureTheory] : PushThm where
   push h f := pushLaw f h
   right h _ ha hp := rightLaw h ha hp

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Successive Schur reductions
@@ -86,7 +86,7 @@ theorem reduce_ul_select_sumAssoc (D : HMat (I ⊕ (J ⊕ K))) :
     (D.select (Equiv.sumAssoc ..)).ul.reduce = D.reduce.ul := by
   rw [ul_select_sumAssoc, reduce_block, reduce]
   unfold schur
-  hmat
+  hblock
 
 theorem detP_ul_select_sumAssoc (D : HMat (I ⊕ (J ⊕ K))) :
     (D.select (Equiv.sumAssoc ..)).ul.detP = D.ul.detP * D.reduce.ul.detP := by
@@ -103,7 +103,7 @@ theorem reduce_select_sumAssoc (h : (D.select (Equiv.sumAssoc ..)).ul.PosDef) :
   intro X
   rw [le_reduce_iff h, le_reduce_iff h₂, le_reduce_iff h₁]
   have e : (block 0 0 (block 0 0 X)).select (Equiv.sumAssoc I J K) = block 0 0 X := by
-    rw [select_sumAssoc_block]; hmat
+    rw [select_sumAssoc_block]; hblock
   rw [← e, select_equiv_le_iff, select_select, Equiv.self_comp_symm, select_id]
 
 end Assoc
@@ -117,7 +117,9 @@ variable [Finite I] [Finite K] {A : HMat I} {X : QMat I K} {Z : QMat K I}
 private theorem mul_inv_pull (h : IsUnit A.mat)
     (hx : X * Z = 1) (hz : Z * X = 1) :
     (A.pull X).mat * (A⁻¹.push Z).mat = 1 := by
-  hmat [hx, hz, show A.mat * A⁻¹.mat = 1 from QMat.mul_inv h]
+  have h1 : A.mat * A⁻¹.mat = 1 := QMat.mul_inv h
+  have hza : X.adj * Z.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hz
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hx, QMat.mul_assoc_of_eq h1, hza]
 
 theorem isUnit_pull (hx : X * Z = 1) (hz : Z * X = 1) :
     IsUnit (A.pull X).mat ↔ IsUnit A.mat := by
@@ -138,14 +140,18 @@ theorem inv_pull (A : HMat I) (hx : X * Z = 1) (hz : Z * X = 1) :
 
 omit [Finite I] [Finite K] in
 theorem ul_pull_block_upper (D : HMat (I ⊕ J)) (X : QMat I K) (W : QMat I L) (Y : QMat J L) :
-    (D.pull (.block X W 0 Y)).ul = D.ul.pull X := by hmat
+    (D.pull (.block X W 0 Y)).ul = D.ul.pull X := by hblock
 
 theorem reduce_pull_block_diag (D : HMat (I ⊕ J))
     (hx : X * Z = 1) (hz : Z * X = 1) (Y : QMat J L) :
     (D.pull (.block X 0 0 Y)).reduce = D.reduce.pull Y := by
   unfold reduce schur
   rw [ul_pull_block_upper, inv_pull _ hx hz]
-  hmat [hx]
+  have hxa : Z.adj * X.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hx
+  hblock
+  simp only [qmat_simp, ← QMat.mul_assoc]
+  rw [QMat.mul_assoc (Y.adj * D.ur.adj) X Z, hx, QMat.mul_one,
+    QMat.mul_assoc (Y.adj * D.ur.adj * D.ul⁻¹.mat) Z.adj X.adj, hxa, QMat.mul_one]
 
 omit [Finite I] in
 theorem _root_.OAI.NumberTheory.BSD.RADCOM.QMat.select_sum_map [Finite L] (f : K → I) (g : L → J) :
@@ -173,7 +179,7 @@ theorem select_sum_map_block [Finite L] (A : HMat I) (B : QMat I J) (C : HMat J)
     (A.block B C).select (Sum.map f g) =
       (A.select f).block (QMat.select f * B * (QMat.select g).adj) (C.select g) := by
   rw [select, QMat.select_sum_map]
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]
 
 end Congruence
 

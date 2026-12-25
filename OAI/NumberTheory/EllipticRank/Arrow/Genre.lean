@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Chime
 public import OAI.NumberTheory.EllipticRank.Arrow.Refrain
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ.Input
 open OAI.NumberTheory.RankCircuits NSA Growth
 open Gate Gems Arrow
-set_option synthInstance.maxSize 4096
 
 open HX Obj
 set_option allowUnsafeReducibility true

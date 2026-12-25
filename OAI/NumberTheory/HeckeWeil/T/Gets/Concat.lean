@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Mono
 
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Gets.Mono
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
@@ -44,10 +44,12 @@ def slot {Y : Type} (A : Matrix X R K) : Matrix (X × Option (Option Y)) R K :=
   Matrix.of fun i j => if i.2 = some none then A i.1 j else 0
 
 /-- Split test of binary concatenation at one summand. -/
-def splitTest (P : Price Site C) (r : ℝ) (s t : Finset Plane)
-    (V : View Site X) u A B (a : ℝ) (g h : Gen K R) (hh : h.In s) :=
-  test P r s (vw r t V (hole s h hh)) (wgt u (hole s h hh) a)
-    (slot A) (arr A B (hole s h hh)) g 0
+def splitTest
+    (P : Price Site C) (r : ℝ)
+    (s t : Finset Plane)
+    (V : View Site X) u A B (a : ℝ)
+    (g h : Gen K R) (hh : h.In s) :=
+  test P r s (vw r t V (hole s h hh)) (wgt u (hole s h hh) a) (slot A) (arr A B (hole s h hh)) g 0
 
 lemma split (P : Price Site C) (r : ℝ) (ht : s ⊆ t)
     (hv : V.Separates) (u : X → ℝ) (A : Matrix X R K) B (a : ℝ) {k : Gen K R}

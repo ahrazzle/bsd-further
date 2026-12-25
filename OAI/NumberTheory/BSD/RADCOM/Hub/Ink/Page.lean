@@ -14,23 +14,20 @@ variable {W : Coh} {X Y Z : Type 1}
 abbrev Rate := ℝ → ℕ
 
 def Sublinear (A : W.C.Ob) (u : W.G.Cut) (b : Rate) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ t : ℝ, 0 ≤ t →
-    (W.D A).pinCost u t t ≤ b ε + t * ε
+  ∀ ε : ℝ, 0 < ε → ∀ t : ℝ, 0 ≤ t → (W.D A).pinCost u t t ≤ b ε + t * ε
 
 abbrev Letter (X : Type 1) := X × SLaw
 abbrev Host (X : Type 1) := Expr (Letter X)
 
 def letter (f : X → Y) : Letter X → Letter Y
-  | (i,σ) => (f i,σ)
+  | (i, σ) => (f i, σ)
 
-def rename (f : X → Y) : Host X → Host Y :=
-  Expr.rename (letter f)
+def rename (f : X → Y) : Host X → Host Y := Expr.rename (letter f)
 
 inductive Label (X : Type 1)
   | top
   | bot
   | slot (i : X) (b : Rate)
-
 
 def label (f : X → Y) : Label X → Label Y
   | .top => .top
@@ -54,7 +51,7 @@ def label (f : X → Y) : Label X → Label Y
 
 structure Page (W : Coh) (X : Type 1) where
   A : Anchors W (Letter X)
-  law (i) : W.slope (A.val i) ∈ ({0,i.2} : Set SLaw)
+  law (i) : W.slope (A.val i) ∈ ({0, i.2} : Set SLaw)
   mark : Host X → Label X → W.G.Cut
   le (x a) : mark x a ≤ A.top x
   top (x) : mark x .top = A.top x
@@ -64,18 +61,18 @@ structure Page (W : Coh) (X : Type 1) where
 namespace Page
 attribute [simp] top bot
 
-theorem ext {R S : Page W X} (h : R.A.val = S.A.val) (k : R.mark = S.mark) :
-    R = S := by
-  obtain ⟨⟨_,_⟩,_⟩ := R
-  obtain ⟨⟨_,_⟩,_⟩ := S
-  cases h; cases k; rfl
+theorem ext {R S : Page W X} (h : R.A.val = S.A.val) (k : R.mark = S.mark) : R = S := by
+  obtain ⟨⟨_, _⟩, _⟩ := R
+  obtain ⟨⟨_, _⟩, _⟩ := S
+  cases h
+  cases k
+  rfl
 
 abbrev colors (R : Page W X) (x) := Set.range (R.mark x)
 
 variable (R : Page W Y) (f : X → Y)
 
-def pullA : Anchors W (Letter X) :=
-  ⟨R.A.val ∘ letter f, fun _ => R.A.ok _⟩
+def pullA : Anchors W (Letter X) := ⟨R.A.val ∘ letter f, fun _ => R.A.ok _⟩
 
 lemma pullA_bun (x) : (R.pullA f).bun x = R.A.bun (rename f x) :=
   (Expr.eval_rename (letter f) R.A.val x).symm
@@ -111,7 +108,7 @@ variable (c : Cord X)
 
 abbrev src := c.val.src
 abbrev tgt := c.val.tgt
-def hom : OAI.NumberTheory.BSD.RADCOM.Log.Hom c.src c.tgt := c.val.hom ⟨c.property,rfl,rfl⟩
+def hom : OAI.NumberTheory.BSD.RADCOM.Log.Hom c.src c.tgt := c.val.hom ⟨c.property, rfl, rfl⟩
 
 end Cord
 

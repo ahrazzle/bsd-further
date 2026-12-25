@@ -42,7 +42,7 @@ lemma period_eq (E : Curve) (z : Post a) (j : ℕ) :
 variable {M} [Arithmetic] {P : HMat ℕ} {w : ℚ} {z : Post a}
 
 lemma tick_good (z : Post a) (E : Curve) :
-    Good z.sq (tick F d z E) (Form.cost E) :=
+    Good z.sq (tick F d z E) (Form.cost E / d.deg) :=
   F.good (z.sound d _)
 
 lemma period_adm (z : Post a) (E : Curve) (j : ℕ) :

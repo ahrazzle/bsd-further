@@ -63,7 +63,6 @@ private lemma event_flat (h : Series Y p.r U l) (hb : b.DP p.passive)
   have hz : 0 ∈ c.Z.dom := rfl
   have hc : c.Valid (W.gv P (.slot B w)) (p.voter b) :=
     { fine := fine_one
-      card := by simp [c]
       axes := by simp [c]
       grid := by simpa [c, hv.supp]
       nonempty := hne
@@ -93,10 +92,10 @@ lemma mem_tail {i a} (hd : d.DP {p.x}) (hb : b.DP p.passive)
   ⟨hd,hd.width,(dp_add p.hx hd hb).width,d+b,⟨dp_add p.hx hd hb,ha⟩,le_rfl⟩
 
 def Tails : Prop :=
-  ∀ b i B w g a, HMat.DP b p.passive → i ∈ p.y → (p.tail b i a).Nonempty →
-    Grid {p.x} (p.tail b i a) ∧
-    ((p.leftG R b B w).over (p.tail b i a)).FlatCut
-      (fun d => (p.after R).yKer B w i g a (d+b))
+  ∀ b i B w g a,
+    HMat.DP b p.passive → i ∈ p.y → (p.tail b i a).Nonempty
+      → Grid {p.x} (p.tail b i a) ∧ ((p.leftG R b B w).over (p.tail b i a)).FlatCut
+        (fun d => (p.after R).yKer B w i g a (d + b))
 
 lemma tails (h : Series Y p.r U l) (hc : p.v.toVMark.PacketCuts p.y) :
     ∀ᶠ R in l, p.Tails R := by
@@ -116,7 +115,7 @@ lemma tails (h : Series Y p.r U l) (hc : p.v.toVMark.PacketCuts p.y) :
       (fun _ hd => hc.dp hi (dp_add p.hx hd.1 hb) ..)
   · exact fun _ _ _ hd => p.masks.proj_packet (dp_add p.hx hd.1 hb) B w (p.piece_meas ..) hi g a
 
-variable [PhaseV.OperationTheory]
+variable [JetLaw]
 
 namespace Action
 variable {p R} (h : p.Action R)

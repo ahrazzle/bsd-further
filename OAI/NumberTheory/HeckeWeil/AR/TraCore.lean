@@ -23,17 +23,11 @@ def sky : Ultrafilter ℝ := Ultrafilter.of atTop
 
 lemma sky_le : (sky : Filter ℝ) ≤ atTop := Ultrafilter.of_le _
 
-private lemma escapes : ∃ f : ℝ → ℕ, Tendsto f atTop atTop := by
-  choose f hf using (fun t : ℝ => exists_nat_gt t)
-  exact ⟨f, tendsto_atTop.2 fun n => (eventually_ge_atTop (n : ℝ)).mono fun t ht =>
-    Nat.cast_le (α := ℝ) |>.mp (ht.trans (hf t).le)⟩
-
-instance : UL.Free sky := ⟨escapes.imp fun _ h => h.mono_left sky_le⟩
+instance : UL.Free sky := ⟨_, tendsto_nat_floor_atTop.mono_left sky_le⟩
 
 abbrev Ambient (D : Tits X) := UL sky D.path
 
-def carrier (D : Tits X) : Set (Ambient D) :=
-  {x | ∃ p, Good D p ∧ UL.Lim p x}
+def carrier (D : Tits X) : Set (Ambient D) := {x | ∃ p, Good D p ∧ UL.Lim p x}
 
 lemma good_ray (D : Tits X) : Good D D := fun ε hε =>
   (eventually_ge_atTop 0).mono fun s hs t ht => by
@@ -89,69 +83,35 @@ lemma tendsto_final_dist (hp : Good D p) (hq : Good D q) {c : ℝ}
       (hc.eventually_lt_const (show c < b - (b - c) / 2 by linarith))).exists
     exact (eventually_ge_atTop s).mono fun t ht => (hs t ht).trans_lt (by linarith)
 
--- Adapted from CAT.UL.diagonal as noted above (here atTop, not ultrafilter).
-private lemma diag {P : ℕ → ℝ → Prop} (h : ∀ n, ∀ᶠ t in atTop, P n t) :
-    ∃ d : ℝ → ℕ, Tendsto d atTop atTop ∧ ∀ᶠ t in atTop, P (d t) t := by
-  classical
-  obtain ⟨n, hn⟩ := escapes
-  refine ⟨fun t => Nat.findGreatest (fun k => P k t) (n t), tendsto_atTop.2 fun j => ?_, ?_⟩
-  · filter_upwards [hn.eventually (eventually_ge_atTop j), h j] with _ hi hp
-    exact Nat.le_findGreatest hi hp
-  · filter_upwards [h 0] with i hi
-    exact Nat.findGreatest_spec (P := fun k => P k i) (Nat.zero_le (n i)) hi
-
-/-- For converging points represented by good paths, diagonalize slowly so
-the new path stays eventually close to all sufficiently late paths (use actual
-distance convergence, not just ultra). Thus it's good and represents the limit. -/
+/-- The carrier is complete because a diagonal of good paths is again good. -/
 lemma isClosed_carrier (D : Tits X) : IsClosed (carrier D) := by
-  rw [isClosed_iff_frequently]
-  intro x hx
-  obtain ⟨a, ha, ha'⟩ := exists_seq_forall_of_frequently hx
-  choose p hp hp' using (fun n => show ∃ p, Good D p ∧ UL.Lim p (a n) from ha' n)
-  obtain ⟨b, hb, hb'⟩ : ∃ b : ℕ → ℝ, Tendsto b atTop (𝓝 0) ∧ ∀ n, 0 < b n :=
-    ⟨_, tendsto_one_div_add_atTop_nhds_zero_nat, fun _ => by positivity⟩
-  have hd (n : ℕ) : ∀ᶠ t in atTop, ∀ m ∈ Finset.Iic n,
-      dist (p m t) (p n t) < dist (a m) (a n) + b n :=
-    (eventually_all_finset _).mpr fun m _ =>
-      (tendsto_final_dist (hp m) (hp n) ((hp' m).dist (hp' n))).eventually_lt_const
-        (lt_add_of_pos_right _ (hb' n))
-  obtain ⟨d, hd₁, hd₂⟩ := diag hd
-  let q t := p (d t) t
-  have hrel (m : ℕ) {r : ℝ} (hr : dist (a m) x < r) :
-      ∀ᶠ t in atTop, dist (p m t) (q t) < r := by
-    have h := (((tendsto_const_nhds (x := a m)).dist ha).add hb).comp hd₁
-    filter_upwards [hd₂, hd₁.eventually (eventually_ge_atTop m),
-      h.eventually_lt_const (show _ < r by simpa using hr)] with t ht hm hk
-    exact (ht m (Finset.mem_Iic.mpr hm)).trans hk
-  have hq : Good D q := .approx fun ε hε => by
-    obtain ⟨m, hm⟩ := (Metric.tendsto_nhds.mp ha ε hε).exists
-    exact ⟨_, hp m, hrel m hm⟩
-  obtain ⟨z, hz⟩ := hq.near.lim
-  have e : x = z := dist_le_zero.mp (le_of_tendsto_of_tendsto' (ha.dist tendsto_const_nhds)
-    ((dist_self x) ▸ ha.dist (tendsto_const_nhds (x := x))) fun m => by
-      apply le_of_forall_gt_imp_ge_of_dense
-      intro r hr
-      exact le_of_tendsto ((hp' m).dist hz)
-        (sky_le ((hrel m hr).mono fun _ => le_of_lt)))
-  exact ⟨_, hq, e.symm ▸ hz⟩
+  apply IsComplete.isClosed
+  rw [← completeSpace_coe_iff_isComplete]
+  apply Metric.complete_of_cauchySeq_tendsto
+  intro q hq
+  choose p hp hlim using fun j => (q j).property
+  have hq' : CauchySeq (fun j => (q j).val) :=
+    Metric.cauchySeq_iff.mpr ((Metric.cauchySeq_iff (u := q)).mp hq)
+  obtain ⟨d, _, _, hd⟩ := UL.cauchy_representatives ⟨_, tendsto_nat_floor_atTop (α := ℝ)⟩ hq'
+    (fun j k => tendsto_final_dist (hp j) (hp k) ((hlim j).dist (hlim k)))
+    (fun _ => Eventually.of_forall fun _ => trivial)
+  let p' := fun i => p (d i) i
+  have hP : Good D p' := Good.approx fun ε hε => by
+    obtain ⟨N, hN⟩ := hd ε hε
+    exact ⟨_, hp N, hN N le_rfl⟩
+  obtain ⟨a, ha⟩ := hP.near.lim
+  exact ⟨⟨a, p', hP, ha⟩, tendsto_subtype_rng.mpr <|
+    UL.tendsto_of_representative_approx (fun j => (hlim j).dist ha)
+      (fun ε hε => (hd ε hε).imp fun _ hN j hj => (hN j hj).filter_mono sky_le)⟩
 
-end Tra
-
-namespace Tra
 open scoped unitInterval
 
-variable {X : Type*} [Cat X] {D : Tits X} {p q : ℝ → X}
-
-/-- Tail pairs s ≤ t, s large. -/
+/-- For all sufficiently large s, take all later times t ≥ s. -/
 private def tail : Filter (ℝ × ℝ) :=
-  (atTop.comap Prod.fst) ⊓ 𝓟 {r | r.1 ≤ r.2}
+  atTop.bind fun s => (𝓟 (Set.Ici s)).map (Prod.mk s)
 
 private lemma event_tail {P : ℝ × ℝ → Prop} :
-    (∀ᶠ r in tail, P r) ↔ (∀ᶠ s in atTop, ∀ t ≥ s, P (s, t)) := by
-  rw [tail, eventually_inf_principal, eventually_comap]
-  apply eventually_congr
-  exact .of_forall fun s => ⟨fun h t => h (a := (s, t)) rfl, by
-    rintro h ⟨s, t⟩ rfl; exact h t⟩
+    (∀ᶠ r in tail, P r) ↔ (∀ᶠ s in atTop, ∀ t ≥ s, P (s, t)) := Iff.rfl
 
 private lemma fst_tail : Tendsto Prod.fst tail atTop := fun _ h =>
   event_tail.mpr (Eventually.mono h fun _ hs _ _ => hs)
@@ -177,47 +137,26 @@ lemma Good.combo (hp : Good D p) (hq : Good D q)
     Good D (fun t => f (p t) (q t)) := by
   obtain ⟨a, ha⟩ := hp.near.lim
   obtain ⟨b, hb⟩ := hq.near.lim
-  have k := tendsto_final_dist hp hq (ha.dist hb)
-  have k₁ := k.comp fst_tail
+  have hd := tendsto_final_dist hp hq (ha.dist hb)
   let g (r : ℝ × ℝ) x := flow D x (r.2 - r.1)
-  have E := (good_iff.mp hp).add (good_iff.mp hq)
-  rw [zero_add] at E
-  have k₂ : Tendsto (fun r : ℝ × ℝ => dist (g r (p r.1)) (g r (q r.1))) tail (𝓝 (dist a b)) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le
-      (sub_zero (dist a b) ▸ (k.comp snd_tail).sub E) k₁ ?_ (fun _ => dist_flow_le ..)
-    intro r
-    have l := dist_triangle4 (p r.2) (g r (p r.1)) (g r (q r.1)) (q r.2)
-    rw [dist_comm (p r.2) (g ..)] at l
-    simp only [Function.comp_apply]
-    linarith
-  have k₃ := (((k₁.pow 2).sub (k₂.pow 2)).sqrt).add E
-  rw [sub_self, Real.sqrt_zero, zero_add] at k₃
+  have err := (good_iff.mp hp).add (good_iff.mp hq)
+  rw [zero_add] at err
+  -- Moving both endpoints by vanishing errors preserves the limiting distance.
+  have moved : Tendsto (fun r => dist (g r (p r.1)) (g r (q r.1))) tail (𝓝 (dist a b)) := by
+    apply (hd.comp snd_tail).congr_dist
+    refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) err
+    rw [dist_comm]
+    exact dist_dist_dist_le ..
+  have bound := ((((hd.comp fst_tail).pow 2).sub (moved.pow 2)).sqrt).add err
+  rw [sub_self, Real.sqrt_zero, zero_add] at bound
   apply good_iff.mpr
-  refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) k₃
+  refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) bound
   exact (dist_triangle _ (f (g r (p r.1)) (g r (q r.1))) _).trans
     (add_le_add (Real.le_sqrt_of_sq_le (hh ..)) (h ..))
 
-lemma _root_.OAI.NumberTheory.HeckeWeil.AR.chord_map_slack {Y : Type*} [Cat Y] (f : X → Y)
-    (h : ∀ x y, dist (f x) (f y) ≤ dist x y) (x y : X) (u : I) :
-    dist (f (chord x y u)) (chord (f x) (f y) u) ^ 2 ≤
-      dist x y ^ 2 - dist (f x) (f y) ^ 2 := by
-  have hu := u.property.1
-  have hv := sub_nonneg.mpr u.property.2
-  apply (cn ..).trans
-  calc
-    _ ≤ (1 - (u : ℝ)) * dist (chord x y u) x ^ 2 + u * dist (chord x y u) y ^ 2 -
-        (1 - (u : ℝ)) * u * dist (f x) (f y) ^ 2 := by
-      gcongr <;> apply h
-    _ = (1 - (u : ℝ)) * u * (dist x y ^ 2 - dist (f x) (f y) ^ 2) := by
-      rw [dist_chord_left, dist_chord_right]; ring
-    _ ≤ _ := mul_le_of_le_one_left (sub_nonneg.mpr (by gcongr; apply h)) (by
-      nlinarith [u.property.2])
-
 lemma Good.chord (hp : Good D p) (hq : Good D q) (u : I) :
     Good D (fun t => chord (p t) (q t) u) :=
-  hp.combo hq (fun x y => AR.chord x y u) (fun _ _ _ _ => (dist_chord_le ..).trans
-      (add_le_add (mul_le_of_le_one_left dist_nonneg (sub_le_self _ u.property.1))
-        (mul_le_of_le_one_left dist_nonneg u.property.2)))
+  hp.combo hq (fun x y => AR.chord x y u) (fun x y z w => dist_chord_le_add u x z y w)
     fun x y t => chord_map_slack (fun z => flow D z t) (fun _ _ => dist_flow_le ..) x y u
 
 instance : Region.Geo (carrier D) where
@@ -229,8 +168,7 @@ instance : Region.Geo (carrier D) where
 end Tra
 
 /-- Transverse CAT space in direction D. -/
-def Tra {X : Type*} [Cat X] (D : Tits X) :=
-  Region (Tra.carrier D)
+def Tra {X : Type*} [Cat X] (D : Tits X) := Region (Tra.carrier D)
 
 namespace Tra
 
@@ -238,8 +176,7 @@ open scoped unitInterval
 
 variable {X : Type*} [Cat X] {D : Tits X} {a b : Tra D} {p q : ℝ → X}
 
-instance : Cat (Tra D) :=
-  inferInstanceAs (Cat (Region (carrier D)))
+instance : Cat (Tra D) := inferInstanceAs (Cat (Region (carrier D)))
 
 def ambient (a : Tra D) : Ambient D := Region.val a
 

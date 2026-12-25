@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FW.Board
 public import OAI.NumberTheory.EllipticRank.Geo.Tuning
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.HX.Image
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FW
 open OAI.NumberTheory.RankCircuits Growth NSA HX HX.Obj Geo Hue
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : HX.Sig G} {C : HX G kx} {V : C.Obj}
 

@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Net
 
 /-! Basic fabric identities. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -16,8 +16,8 @@ open scoped Classical
 variable {D B X : Type}
 
 /-- Permutation of positions following a signed direction. -/
-def Frame.Good.perm [AddCommGroup X] {g : Frame D B X} (h : g.Good) (p : Port D) :
-    Equiv.Perm (B × X) where
+def Frame.Good.perm [AddCommGroup X] {g : Frame D B X} (h : g.Good) (p : Port D)
+    : Equiv.Perm (B × X) where
   toFun := g.send p
   invFun := g.send (rev p)
   left_inv := h p

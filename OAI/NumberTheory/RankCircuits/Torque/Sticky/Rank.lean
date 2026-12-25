@@ -12,8 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.Sticky
 
 /-- Pair of batches: main, store. -/
 inductive Bin
-| main
-| store
+  | main
+  | store
 deriving DecidableEq, Repr
 
 open Bin
@@ -22,7 +22,7 @@ def IsSign (x : ℝ) := x = 1 ∨ x = -1
 
 lemma IsSign.abs {x} (h : IsSign x) : |x| = 1 := by rcases h with rfl | rfl <;> simp
 lemma IsSign.square {x} (h : IsSign x) : x^2 = 1 := by rcases h with rfl | rfl <;> norm_num
-
+lemma IsSign.le {x} (h : IsSign x) : x ≤ 1 := (le_abs_self _).trans h.abs.le
 /-- Labels depending on batch, velocity and jitter. -/
 abbrev Label := Bin → ℝ → ℝ → ℝ
 
@@ -32,11 +32,12 @@ structure Card where
   b : Bin → ℝ
   m : Bin → ℝ
 
-def Card.stripe (A : Card) (k : ℝ) : Label := fun i v z => k*v + A.b i + A.m i*z
+def Card.stripe (A : Card) (k : ℝ) : Label := fun i v z => k * v + A.b i + A.m i * z
 
-
-/-- Sort direction. Positive d means main above store;
-positive m means slope nonnegative. -/
+/--
+Sort direction. Positive d means main above store;
+positive m means slope nonnegative.
+-/
 structure Dir where
   d : ℝ
   m : Bin → ℝ
@@ -83,29 +84,25 @@ lemma Sorted.after {A : Card} {D h} (q : A.Sorted D h) (l : 0 ≤ h) :
   dsimp [rank, Dir.b]
   linear_combination q.gap + 2*h*D.sign.square
 
-def lift (A : Card) (c : ℝ) : Card :=
-  ⟨fun i => A.b i + c, A.m⟩
+def lift (A : Card) (c : ℝ) : Card := ⟨fun i => A.b i + c, A.m⟩
 
 end Card
 
 /-- Scalar for main pulse, sign s. -/
 def bump (s t h : ℝ) : Bin → ℝ
-  | main => s*(t+2*h)
+  | main => s * (t + 2 * h)
   | store => 0
 
 namespace Card
 
 /-- Apply pulse shifts. -/
-def pulse (A : Card) (s t h : ℝ) : Card :=
-  ⟨fun i => A.b i + bump s t h i, fun i => A.m i + s*h⟩
+def pulse (A : Card) (s t h : ℝ) : Card := ⟨fun i => A.b i + bump s t h i, fun i => A.m i + s * h⟩
 
 /-- Undo only the scalar shift. -/
-def revert (A : Card) (s t h : ℝ) : Card :=
-  ⟨fun i => A.b i - bump s t h i, A.m⟩
+def revert (A : Card) (s t h : ℝ) : Card := ⟨fun i => A.b i - bump s t h i, A.m⟩
 
 /-- Full branch of the machine step. -/
-def kick (A : Card) (s t h : ℝ) (D : Dir) :=
-  ((A.pulse s t h).rank D h).revert s t h
+def kick (A : Card) (s t h : ℝ) (D : Dir) := ((A.pulse s t h).rank D h).revert s t h
 
 lemma b_kick (A : Card) (s t h D i) :
     (A.kick s t h D).b i = A.b i - h*D.b i := by

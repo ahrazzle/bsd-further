@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Split
 import OAI.NumberTheory.BSD.RADCOM.C11.SpectralSplit.Quartet
@@ -127,7 +128,11 @@ lemma resolve [C.Ab] : ∃ J, Resolution b J := by
 
 end Sparkling
 
-public theorem solution : Theorem :=
-  ⟨fun h hf => (h.sparkling hf).resolve⟩
+public theorem exists_resolution
+    {C : Sheet} [C.Ab] [C.Length] [C.Complete] {W : C.Ob} {b : Deg W.Lat ℝ}
+    (h : Regular b)
+    (hf : ∀ {x y} [Fact (x ≤ y)], b.Reg x → b.Reg y → Four (b.interval x y))
+    : ∃ J, Resolution b J :=
+  (h.sparkling hf).resolve
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Split

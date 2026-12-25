@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -41,7 +41,7 @@ lemma tab_limp (z : Archive) (p : Param) {e : ℝ} (he : 0 < e) :
   cash
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {p : Param} {k l : Steps z} {v w e : ℝ}
 
 
@@ -81,7 +81,6 @@ lemma corrective (p : Param) (a : Rig F s k) (b : Rig F s l)
 abbrev pullX {S : NSA.Obj.{0}} (s : Slot) (x : ℝ) : Paint S :=
   iconst S (std x * hsqrt s.a)
 
-omit [PlaceAPI] in
 lemma pull_agree (x : ℝ) (h : faces s k (v-x)) :
     Agree s k (pullX s x) (pullX s v) := by
   intro i
@@ -96,7 +95,7 @@ lemma pull_agree (x : ℝ) (h : faces s k (v-x)) :
     ring]
   xtrop only [t]
 
-variable [Keeps z] [SQ.Passage] [SQ.PassagePlus]
+variable [Keeps z]
 
 lemma gauge (pas : F.PAS) (port : F.PortEnd) (h : taut s)
     (p : Param) (a : Rig F s k) (b : Rig F s l)

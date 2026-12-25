@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
@@ -133,7 +134,8 @@ public section
 section
 variable [Fintype ι]
 
-@[expose] def charge (x : QCol ι) (p : ι → Packet) : ℝ :=
+@[expose]
+def charge (x : QCol ι) (p : ι → Packet) : ℝ :=
   ∑ i, (Real.sqrt a * ‖star (p i).q - x i ()‖ + Real.sqrt S.C * (p i).δ)
 
 @[simp] lemma charge_zero (p : ι → Packet) : S.charge 0 p = ∑ i, S.p (p i) := by
@@ -163,7 +165,7 @@ lemma tendsto_p_add {l : Filter α} {p : α → ι → Packet} {r s} {x : QCol �
 
 end
 
-variable [S.BaseLaw]
+variable [S.Laws]
 
 lemma tendsto_probeLoss [Finite ι] (B : Edges ι Packet)
     {l : Filter α} {r A k} {D : HMat ι} (h : Centering a l r A k D)
@@ -194,11 +196,11 @@ lemma loss_bound [Fintype ι] {t : ℝ} (ht : 0 ≤ t) :
 section
 variable [Finite ι]
 
-lemma loss_nonneg' {t : ℝ} (ht : 0 ≤ t) : 0 ≤ S.loss B D x t := by
+public lemma loss_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ S.loss B D x t := by
   obtain ⟨_,_,_,_,h,hp⟩ := S.recoverProbe D x
   exact ge_of_tendsto' (S.tendsto_probeLoss B h hp t) fun _ => S.probeLoss_nonneg _ _ _ ht
 
-lemma loss_monotone : Monotone (S.loss B D x) := by
+public lemma loss_monotone : Monotone (S.loss B D x) := by
   obtain ⟨_,_,_,_,h,hp⟩ := S.recoverProbe D x
   exact fun _ _ hle => le_of_tendsto_of_tendsto' (S.tendsto_probeLoss B h hp _)
     (S.tendsto_probeLoss B h hp _) fun _ => S.probeLoss_mono _ _ _ hle
@@ -210,13 +212,16 @@ lemma loss_width {k l : ι → ℝ} (hkl : k ≤ l) {t : ℝ} (ht : 0 ≤ t) :
     (S.tendsto_probeLoss B (h.shift_const l) hp t) fun _ =>
       S.probeLoss_width _ (add_le_add_right hkl _) _ ht
 
-lemma loss_le' {t : ℝ} (ht : 0 ≤ t) : S.loss B D x t ≤ S.rate B D x := by
+public lemma loss_le_rate {t : ℝ} (ht : 0 ≤ t) : S.loss B D x t ≤ S.rate B D x := by
   let := Fintype.ofFinite ι
   have hb : BddAbove (Set.range (fun s : Set.Ici (0:ℝ) => S.loss B D x s)) :=
     ⟨_, by rintro _ ⟨s,rfl⟩; exact S.loss_bound _ _ _ s.2⟩
   exact le_ciSup hb ⟨t,ht⟩
 
-lemma loss_limit : Tendsto (S.loss B D x) atTop (𝓝 (S.rate B D x)) := by
+public lemma rate_nonneg : 0 ≤ S.rate B D x :=
+  (S.loss_nonneg B D x le_rfl).trans (S.loss_le_rate B D x le_rfl)
+
+public lemma tendsto_loss : Tendsto (S.loss B D x) atTop (𝓝 (S.rate B D x)) := by
   rw [tendsto_order]
   constructor
   · intro b hb
@@ -225,7 +230,7 @@ lemma loss_limit : Tendsto (S.loss B D x) atTop (𝓝 (S.rate B D x)) := by
     exact ht.trans_le (S.loss_monotone B D x hs)
   · intro b hb
     filter_upwards [eventually_ge_atTop 0] with _ hs
-    exact lt_of_le_of_lt (S.loss_le' B D x hs) hb
+    exact lt_of_le_of_lt (S.loss_le_rate B D x hs) hb
 
 end
 

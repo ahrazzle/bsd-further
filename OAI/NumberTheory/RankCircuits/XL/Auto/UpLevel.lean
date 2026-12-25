@@ -14,19 +14,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
-
 
 namespace Hecke
 
 variable (q : Primes)
 
 /-- Any lifts of residues. -/
-def Lifts {ι : Type*} (f : ι → ℤ_[q]) : Prop :=
-  Function.Bijective (fun i => PadicInt.toZMod (f i))
+def Lifts {ι : Type*} (f : ι → ℤ_[q]) : Prop := Function.Bijective (fun i => PadicInt.toZMod (f i))
 
 lemma lifts_fin : Lifts q (fun i : Fin q.val => (i.val : ℤ_[q])) := by
   unfold Lifts
@@ -54,11 +50,11 @@ def opposite (q : Primes) : Subgroup (Kq q) where
   mul_mem' := by
     simp only [Set.mem_ofPred_eq]
     intro x y hx hy
-    simp [hx,hy]
+    simp [hx, hy]
   inv_mem' := by
     simp only [Set.mem_ofPred_eq]
     intro x hx
-    simp [GL2.inv_b,hx]
+    simp [GL2.inv_b, hx]
 
 lemma mem_opposite (k : Kq q) : k ∈ opposite q ↔ PadicInt.toZMod k.b = 0 := Iff.rfl
 
@@ -121,7 +117,6 @@ lemma Up_lifts [Fintype ι] {f : ι → ℤ_[q]} (l : Lifts q f)
 
 end Hecke
 
-variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X] {x : X}
-  {q : Primes} {n : ℕ}
+variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X] {x : X} {q : Primes} {n : ℕ}
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

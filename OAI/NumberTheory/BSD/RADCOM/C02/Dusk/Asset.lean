@@ -11,22 +11,24 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
 open Filter Topology OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis Bose
 
-abbrev Tick (S : Scene) (p : Nat.Primes) :=
-  PF.State S (NormedField.toAbsoluteValue (Cp p)) true 1
+abbrev Tick (S : Scene) (p : Nat.Primes) := PF.State S (NormedField.toAbsoluteValue (Cp p)) true 1
 
 /-- Wire state with extra slowness index n. -/
 structure State (S : Scene) (p : Nat.Primes) where
   n : ℕ
   pf : Tick S p
 
-/-- The admissible dawn filters in the inner (temperature) coordinate.
+/--
+The admissible dawn filters in the inner (temperature) coordinate.
 We require the geometric limit and a convergence speed for each
-fixed finite width. -/
+fixed finite width.
+-/
 structure Fast {S : Scene} {p : Nat.Primes} (u : Ultrafilter (Tick S p)) : Prop
     extends PF.Good u.toFilter where
-  width (s : Finset S.Site) (hs : s.Nonempty) : ∃ d : ℝ,
-    Tendsto (fun i => i.price.width s) u.toFilter (𝓝 d) ∧
-    Tendsto (fun i => (i.price.width s - d) * Real.log i.t) u.toFilter (𝓝 0)
+  width (s : Finset S.Site) (hs : s.Nonempty)
+    : ∃ d : ℝ,
+      Tendsto (fun i => i.price.width s) u.toFilter (𝓝 d)
+        ∧ Tendsto (fun i => (i.price.width s - d) * Real.log i.t) u.toFilter (𝓝 0)
 
 abbrev self (p : Nat.Primes) := Aero.Inner.fin (RingHom.id (Cp p) : FinEmb (Cp p) p)
 
@@ -37,8 +39,7 @@ variable (i : State S p)
 
 abbrev t : ℕ := i.pf.t
 
-abbrev q : QPrice S.Site (NormedField.toAbsoluteValue (Cp p)) true (1 / i.t) :=
-  i.pf.price
+abbrev q : QPrice S.Site (NormedField.toAbsoluteValue (Cp p)) true (1 / i.t) := i.pf.price
 
 lemma pos : 0 < i.t := i.pf.pos
 
@@ -54,7 +55,6 @@ lemma log_w (x : Cp p) :
     Real.log (i.w x) = Real.log ‖x‖ / i.t :=
   ((self p).log_w i.pf x).trans (congrArg (· / _) (one_mul _))
 
-
 lemma market_dist (x y : S.Site) : i.market.q.dist x y = i.q.dist x y :=
   (self p).dist_market i.pf x y
 
@@ -62,14 +62,15 @@ end State
 
 variable (S p)
 
-/-- Dawn: auxiliary cuts may use slopes n etc. chosen *first*.
+/--
+Dawn: auxiliary cuts may use slopes n etc. chosen *first*.
 Require estimates eventually in n, along each admissible inner filter.
 In applications final observable devices can be chosen independent
 of n; then dawn estimates force the same estimates along each admissible
 filter without any dependence on the proof-only n.
 -/
-def dawn : Filter (State S p) := atTop.bind fun n =>
-  ⨆ (u : Ultrafilter (Tick S p)) (_ : Fast u), u.toFilter.map (State.mk n)
+def dawn : Filter (State S p) :=
+  atTop.bind fun n => ⨆ (u : Ultrafilter (Tick S p)) (_ : Fast u), u.toFilter.map (State.mk n)
 
 lemma eventually_dawn {P : State S p → Prop} :
     (∀ᶠ i in dawn S p, P i) ↔
@@ -107,7 +108,6 @@ structure Day where
 
 abbrev Day.f {S p} (d : Day S p) := d.u.toFilter
 
-
 lemma eadd_real {ι : Type*} {l : Filter ι} {f : ι → EReal} {a : EReal}
     (hf : Tendsto f l (𝓝 a)) {g : ι → ℝ} {b : ℝ} (hg : Tendsto g l (𝓝 b)) :
     Tendsto (fun i => f i + ↑(g i)) l (𝓝 (a + b)) :=
@@ -120,14 +120,14 @@ lemma eclose {x y : EReal} (h : ∀ ε : ℝ, 0 < ε → x ≤ y + ε) : x ≤ y
   simpa using ge_of_tendsto ht (mem_of_superset self_mem_nhdsWithin (fun ε => h ε))
 
 section
-variable {X K A : Type} [Field K] {P : Aero.Market X K}
-  [CommSemiring A] [Algebra K A]
+variable {X K A : Type} [Field K] {P : Aero.Market X K} [CommSemiring A] [Algebra K A]
 
 instance : Purse (Aero.Asset P A) where
   cash := Aero.coin
   mono := Aero.coin_mono
-  closed h := Aero.asset_le fun r => eclose fun ε hε => by
-    rw [← Aero.run_coin]; exact Aero.run_le_run _ (h _ hε)
+  closed h :=
+    Aero.asset_le fun r =>
+      eclose fun ε hε => by rw [← Aero.run_coin]; exact Aero.run_le_run _ (h _ hε)
 
 lemma token_stock {x : Aero.Asset P A} (h : Aero.Stock x) : Token x :=
   ⟨h.pos, le_antisymm h.clone (le_add_of_nonneg_right h.pos)⟩
@@ -142,8 +142,7 @@ abbrev Ledger (α : Type) := Asset S p (α → Cp p)
 
 variable {S p A}
 
-def pack (x : ∀ i : State S p, Aero.Asset i.market A) : Asset S p A :=
-  Fog.of _ x
+def pack (x : ∀ i : State S p, Aero.Asset i.market A) : Asset S p A := Fog.of _ x
 
 lemma pack_surj : Function.Surjective (pack (S:=S) (p:=p) (A:=A)) :=
   Fog.surj _
@@ -175,7 +174,6 @@ variable (x y)
 lemma pack_add : pack (fun i => x i + y i) = pack x + pack y :=
   Fog.of_add ..
 
-
 lemma pack_sum {ι : Type*} (s : Finset ι)
     (f : ι → ∀ i : State S p, Aero.Asset i.market A) :
     pack (fun i => ∑ j ∈ s, f j i) = ∑ j ∈ s, pack (f j) :=
@@ -186,8 +184,7 @@ variable {x y}
 lemma pack_token (h : ∀ᶠ i in dawn S p, Token (x i)) : Token (pack x) :=
   Fog.token_of h
 
-instance [∀ i, Token (x i)] : Token (pack x) :=
-  pack_token (.of_forall fun _ => inferInstance)
+instance [∀ i, Token (x i)] : Token (pack x) := pack_token (.of_forall fun _ => inferInstance)
 
 lemma pack_coin_lim {r : State S p → ℝ} {c : ℝ}
     (h : Tendsto r (dawn S p) (𝓝 c)) :
@@ -205,11 +202,10 @@ lemma pack_coin_lim {r : State S p → ℝ} {c : ℝ}
 
 end
 
-variable {B C : Type} [CommRing B] [Algebra (Cp p) B]
-  [CommRing C] [Algebra (Cp p) C]
+variable {B C : Type} [CommRing B] [Algebra (Cp p) B] [CommRing C] [Algebra (Cp p) C]
 
 def issue (g : A →ₐ[Cp p] B) : Asset S p A →+o Asset S p B :=
-  Fog.amap _ (fun i => Aero.issue (P:=i.market) g) (fun _ _ => Aero.issue_coin ..)
+  Fog.amap _ (fun i => Aero.issue (P := i.market) g) (fun _ _ => Aero.issue_coin ..)
 
 section
 variable (g : A →ₐ[Cp p] B)
@@ -239,11 +235,9 @@ instance (x : Asset S p A) [hx : Token x] : Token (issue g x) :=
 
 end
 
-
 variable {α β γ : Type}
 
-def pre (f : β → α) : Ledger S p α →+o Ledger S p β :=
-  issue (Aero.along f)
+def pre (f : β → α) : Ledger S p α →+o Ledger S p β := issue (Aero.along f)
 
 @[simp] lemma pre_pack (f : β → α) (x) :
     pre (S:=S) (p:=p) f (pack x) = pack (fun i => Aero.pre f (x i)) :=
@@ -263,11 +257,9 @@ lemma pre_pre (f : β → α) (g : γ → β) (x : Ledger S p α) :
     pre f x ≤ pre f y :=
   (pre f).monotone' h
 
-instance (f : β → α) (x : Ledger S p α) [Token x] : Token (pre f x) := by
-  unfold pre; infer_instance
+instance (f : β → α) (x : Ledger S p α) [Token x] : Token (pre f x) := by unfold pre; infer_instance
 
 variable [Finite α] (d : Day S p)
-
 
 def rawCost (x : ∀ i : State S p, Aero.Ledger i.market α) : EReal :=
   (d.u.map fun i => Aero.cost (x i)).lim
@@ -277,11 +269,11 @@ lemma rawCost_spec (x : ∀ i : State S p, Aero.Ledger i.market α) :
   (d.u.map _).le_nhds_lim
 
 def cost : Ledger S p α →o EReal :=
-  Fog.lift _ (rawCost d) fun x y h => eclose fun ε hε =>
-    le_of_tendsto_of_tendsto (rawCost_spec d x)
-      (eadd_real (rawCost_spec d y) tendsto_const_nhds)
-      (((pack_le.mp h) ε hε).filter_mono d.dawn |>.mono fun i hi => by
-        simpa only [Aero.cost_coin] using Aero.cost_mono hi)
+  Fog.lift _ (rawCost d) fun x y h =>
+    eclose fun ε hε =>
+      le_of_tendsto_of_tendsto (rawCost_spec d x) (eadd_real (rawCost_spec d y) tendsto_const_nhds)
+        (((pack_le.mp h) ε hε).filter_mono d.dawn
+          |>.mono fun i hi => by simpa only [Aero.cost_coin] using Aero.cost_mono hi)
 
 lemma cost_pack (x : ∀ i : State S p, Aero.Ledger i.market α) :
     cost d (pack x) = rawCost d x := by simp only [cost, pack, Fog.lift_of]
@@ -289,7 +281,6 @@ lemma cost_pack (x : ∀ i : State S p, Aero.Ledger i.market α) :
 lemma cost_spec (x : ∀ i : State S p, Aero.Ledger i.market α) :
     Tendsto (fun i => Aero.cost (x i)) d.f (𝓝 (cost d (pack x))) := by
   rw [cost_pack]; exact rawCost_spec ..
-
 
 @[gcongr] lemma cost_mono {x y : Ledger S p α} (h : x ≤ y) : cost d x ≤ cost d y :=
   (cost d).monotone h
@@ -324,16 +315,15 @@ lemma cost_prod (x : Ledger S p α) (y : Ledger S p β)
   exact (EReal.continuousAt_add (p:=(_, _)) h h').tendsto.comp
     ((cost_spec d x).prodMk_nhds (cost_spec d y))
 
-
 variable {u : Ultrafilter (Tick S p)} (hu : Fast u)
 
 def Fast.day (hu : Fast u) : Day S p where
-  u := (Ultrafilter.of (atTop (α:=ℕ))).bind fun n => u.map (State.mk n)
+  u := (Ultrafilter.of (atTop (α := ℕ))).bind fun n => u.map (State.mk n)
   dawn := by
     intro s hs
     change ∀ᶠ n in (Ultrafilter.of atTop).toFilter, ∀ᶠ i in u, State.mk n i ∈ s
-    exact Ultrafilter.of_le _ (((eventually_dawn S p).mp (eventually_mem_set.mpr hs)).mono
-      fun _ hn => hn _ hu)
+    exact Ultrafilter.of_le _
+      (((eventually_dawn S p).mp (eventually_mem_set.mpr hs)).mono fun _ hn => hn _ hu)
 
 lemma Fast.day_eventually (P : Tick S p → Prop) :
     (∀ᶠ i in hu.day.f, P i.pf) ↔ ∀ᶠ i in u, P i := by

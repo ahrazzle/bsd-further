@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Fence
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Print
@@ -21,10 +22,9 @@ variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
 /-- Compact support at finite places, rapid decay at infinity, uniformly on compacta. -/
 structure Feather (f : X → Ade L → ℂ) : Prop where
   cont : Continuous (Function.uncurry f)
-  fin (s : Set X) (ks : IsCompact s) :
-    ∃ b : Fence, ∀ t ∈ s, ∀ x, f t x ≠ 0 → b.pen x
-  decay (s : Set X) (ks : IsCompact s) (n : ℕ) :
-    ∃ C : ℝ, ∀ t ∈ s, ∀ x : Ade L, ‖x none‖ ^ n * ‖f t x‖ ≤ C
+  fin (s : Set X) (ks : IsCompact s) : ∃ b : Fence, ∀ t ∈ s, ∀ x, f t x ≠ 0 → b.pen x
+  decay (s : Set X) (ks : IsCompact s) (n : ℕ)
+    : ∃ C : ℝ, ∀ t ∈ s, ∀ x : Ade L, ‖x none‖ ^ n * ‖f t x‖ ≤ C
 
 namespace Feather
 
@@ -89,7 +89,6 @@ lemma slide {u : X → Ade L} (c : Continuous u) :
     grw [z]
     rw [mul_pow,mul_assoc]
     exact mul_le_mul_of_nonneg_left (e t ht _) (by positivity)
-
 
 /-- Summable bound allowing dilation in archimedean coordinate. -/
 lemma scaled (s : Set X) (k : IsCompact s) (n : ℕ) :

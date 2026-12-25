@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pair
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Piece
@@ -11,8 +12,7 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
@@ -20,12 +20,10 @@ variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
 
-
 namespace Sat
 variable (s : Sat u) (v : View F x r)
 
-def masks (d : Duo S.Site) (z : s.R) : s.Bills :=
-  fun i => mask p d.tool (s.get i z)
+def masks (d : Duo S.Site) (z : s.R) : s.Bills := fun i => mask p d.tool (s.get i z)
 
 variable {s} {z : s.R}
 variable {a b : ℝ} {w : F.M} {m : (v.model s).A}
@@ -79,7 +77,6 @@ lemma spend_tent (h : s.Reads v.place z m)
   rw [masks,taps,taps,e,map_add,add_comm (s.get i l), ← duo.pieces_taps]
   exact mask_le ..
 
-
 variable (s)
 
 /-- Pay a tent mask on a signal in the base store. -/
@@ -97,7 +94,6 @@ lemma free_tent {z : u.B} (h : s.Reads v.place (s.of z) m)
   simp only [s.get_of, ← issue_mask] at h
   simpa [Free] using h.descend
 
-
 variable {s}
 
 /-- In a witnessed split of an integral input, both pieces
@@ -113,7 +109,7 @@ lemma Reads.tent_int (h : s.Reads v.place z m)
   have et := (eval.both (d:=w) zero_lt_one zero_lt_one
     (by simpa using lo.eval) (by simpa [sub_eq_add_neg] using hi.eval)).2
   rw [v.here] at et
-  let n := s.dense v.place (s.den r t)
+  let n := s.dense v.place ((s.yard r).value t)
   have rt : s.Reads v.place t n := ⟨et,rfl⟩
   have rl : s.Reads v.place l (m-n) := by rw [← add_sub_cancel_left t l, ← e]; exact h.sub rt
   refine ⟨n,rt,rl,?_⟩

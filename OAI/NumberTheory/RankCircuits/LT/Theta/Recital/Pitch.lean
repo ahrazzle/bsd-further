@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Swap
 
@@ -12,11 +13,10 @@ open scoped Classical ComplexOrder
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Primes}
 
-
 namespace Theta
 
-@[no_expose] def pitch (f : Ade L → ℂ) (a : L) :=
-  holoMean L (fun x => Ade.ψ (Ade.diag a * x) * leaf f x)
+@[no_expose]
+def pitch (f : Ade L → ℂ) (a : L) := holoMean L (fun x => Ade.ψ (Ade.diag a * x) * leaf f x)
 
 lemma pitch_def (f : Ade L → ℂ) (a : L) :
     pitch f a = holoMean L (fun x => Ade.ψ (Ade.diag a * x) * leaf f x) := by rfl
@@ -48,10 +48,10 @@ lemma leaf_eq (hf : Print f) (hg : Print g) (e : ∀ a, pitch f a = pitch g a) :
   holo_eq_of_coeff hf.continuous (leaf_periodic _) hg.continuous (leaf_periodic _) e
 
 open MeasureTheory
-variable {Y : Type} [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-  [SecondCountableTopology Y] {μ : Measure Y} {j : Y → ℂ}
-  [AddCommGroup Y] [IsTopologicalAddGroup Y]
-  [LocallyCompactSpace Y] [T2Space Y] [Measure.IsAddHaarMeasure μ]
+variable
+  {Y : Type} [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y] [SecondCountableTopology Y]
+  {μ : Measure Y} {j : Y → ℂ} [AddCommGroup Y] [IsTopologicalAddGroup Y] [LocallyCompactSpace Y]
+  [T2Space Y] [Measure.IsAddHaarMeasure μ]
 
 lemma mute_pitch (hf : Print f) (a : L)
     (τ : Y →+ Ade L) (ct : Continuous τ) {z : Ade L → Y} (cz : Continuous z)

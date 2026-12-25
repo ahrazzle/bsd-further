@@ -14,8 +14,8 @@ namespace OAI.NumberTheory.HeckeWeil.G
 open OAI.NumberTheory.HeckeWeil.AR
 
 variable {P : Type} {F : Frame} [Copies F]
-variable {X : Web F} {Y : P → Web F}
-    [Lat X] [Blocks X] [Conic X] [∀ v, Lat (Y v)] [∀ v, Blocks (Y v)]
+variable
+  {X : Web F} {Y : P → Web F} [Lat X] [Blocks X] [Conic X] [∀ v, Lat (Y v)] [∀ v, Blocks (Y v)]
 
 namespace Beam
 

@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open Filter Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM

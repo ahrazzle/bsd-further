@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.Amb
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
@@ -19,7 +20,6 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.EC Filter
-
 
 variable (E : Geo)
 
@@ -45,27 +45,28 @@ def place (K : Amb) (w : World) : Place K :=
   | .fin e => .fin ⟨_, e.toRingHom.comp K.val.toRingHom⟩
 
 /-- A function of absolute places factors through embeddings of K. -/
-def Over (K : Amb) {α} (f : World → α) : Prop :=
-  ∀ ⦃w w'⦄, place K w = place K w' → f w = f w'
+def Over (K : Amb) {α} (f : World → α) : Prop := ∀ ⦃w w'⦄, place K w = place K w' → f w = f w'
 
 /-- Domain of absolute summation. -/
 structure WFinite (f : World → ℝ) : Prop where
   field : ∃ (K : Amb), NumberField K ∧ Over K f
   fin : ∀ᶠ p : Nat.Primes in cofinite, ∀ (w : ℂ ≃+* Cp p), f (.fin w) = 0
 
-/-- Sum over absolute places; meaningful on `WFinite` functions.
+/--
+Sum over absolute places; meaningful on `WFinite` functions.
 Uses classical choice for an arbitrary linear extension to *all* functions.
-This avoids side conditions for additivity. -/
-def asum : (World → ℝ) →ₗ[ℝ] ℝ := Classical.epsilon fun l =>
-  ∀ (K : Amb) [NumberField K] (f : Place K → ℝ), (∀ᶠ v in cofinite, f v = 0) →
-    l (fun w ↦ f (place K w)) = psum f
+This avoids side conditions for additivity.
+-/
+def asum : (World → ℝ) →ₗ[ℝ] ℝ :=
+  Classical.epsilon fun l =>
+    ∀ (K : Amb) [NumberField K] (f : Place K → ℝ),
+      (∀ᶠ v in cofinite, f v = 0) → l (fun w ↦ f (place K w)) = psum f
 
 open Classical in
 /-- Multiplicative Green function; patched to be one at zero. -/
-def green (w : World) (P : Pt) : ℝ :=
-  if P = 0 then 1 else E.delta w P
+def green (w : World) (P : Pt) : ℝ := if P = 0 then 1 else E.delta w P
 
 /-- Canonical height, meaningful on algebraic points. -/
-def height (P : Pt) : ℝ := -asum (fun w ↦ Real.log (green E w P))
+def height (P : Pt) : ℝ := - asum (fun w ↦ Real.log (green E w P))
 
 end OAI.NumberTheory.ShaFiniteness

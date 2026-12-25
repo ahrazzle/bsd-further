@@ -1,5 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Shale
+public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Climb
+public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C14.Packets.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Grid
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
 import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Split
 import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Mosaic
@@ -34,40 +38,42 @@ def ridge (P : Packets W p.d E) (w : ℝ) (m : ℕ) : Ridge W (Tags E p) where
   tier r s := (tiles p w m s).sup fun j => P.rect (E.stageSites p r) (face p w j)
   frac _ s := Mosaic.mass (vol p w) (tiles p w m s) (face p w)
 
-theorem tier_eq (P : Packets W p.d E) (w : ℝ) (m : ℕ) (r s B u) :
-    (ridge P w m).tier r s B u =
-      (tiles p w m s).sup fun j => P.rect (E.stageSites p r) (face p w j) B u := by
+theorem tier_eq (P : Packets W p.d E) (w : ℝ) (m : ℕ) (r s B u)
+    : (ridge P w m).tier r s B u
+      = (tiles p w m s).sup fun j => P.rect (E.stageSites p r) (face p w j) B u := by
   simp [ridge, Finset.sup_apply]
 
 variable [W.Zonal] {P : Packets W p.d E} {w : ℝ} {m : ℕ} (h : P.Good w)
 include h
 
-theorem sector_eq (hm : 0 < m) (r) :
-    (ridge P w m).sector r = P.rect (E.stageSites p r) (capD p w) := by
+theorem sector_eq (hm : 0 < m) (r)
+    : (ridge P w m).sector r = P.rect (E.stageSites p r) (capD p w) := by
   unfold Ridge.sector
   dsimp only [ridge]
   rw [tiles_floor h.pos le_rfl]
-  obtain ⟨j,hj⟩ := face_cap (p := p) (w := w) hm
+  obtain ⟨j, hj⟩ := face_cap (p := p) (w := w) hm
   refine le_antisymm (Finset.sup_le fun k _ => h.mono_rect _ (face_le h.pos k))
     (Finset.le_sup_of_le (Finset.mem_univ j) ?_)
   rw [hj]
 
-theorem constant (δ : ℝ) (hd : δ ∈ Set.Icc 0 w) (g B u) :
-    len (P.rect g (fun _ => δ) B u) = W.r (P.D.S B u) * (δ / w)^p.d := by
+theorem constant (δ : ℝ) (hd : δ ∈ Set.Icc 0 w) (g B u)
+    : len (P.rect g (fun _ => δ) B u) = W.r (P.D.S B u) * (δ / w) ^ p.d := by
   rw [h.len_rect g _ (fun _ => hd), Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-theorem len_tier (m r s B u) :
-    len ((ridge P w m).tier r s B u) = W.r (P.D.S B u) * (ridge P w m).frac r s := by
+theorem len_tier (m r s B u)
+    : len ((ridge P w m).tier r s B u) = W.r (P.D.S B u) * (ridge P w m).frac r s := by
   rw [tier_eq]
   exact Mosaic.join_mass (g := E.stageSites p r) (h.fam B u) len (by simp)
-    (fun U _ V _ => len_val U V) _ (vol p w)
-    (fun x hx => h.len_rect _ x hx ..) _ (face p w) (fun _ _ => face_bounds h.pos _)
+    (fun U _ V _ => len_val U V)
+    _ (vol p w)
+    (fun x hx => h.len_rect _ x hx ..)
+    _ (face p w)
+    (fun _ _ => face_bounds h.pos _)
 
-theorem frac_sector (hm : 0 < m) (r) :
-    (ridge P w m).frac r (-(ridge P w m).M) = 1 / Fintype.card (Tags E p) := by
+theorem frac_sector (hm : 0 < m) (r)
+    : (ridge P w m).frac r (-(ridge P w m).M) = 1 / Fintype.card (Tags E p) := by
   have hw := h.pos
-  have hz : grain p w ∈ Set.Icc 0 w :=
-    ⟨(grain_pos p hw).le, (grain_small p hw).trans (by linarith)⟩
+  have hz : grain p w ∈ Set.Icc 0 w := ⟨(grain_pos p hw).le, (grain_small p hw).trans (by linarith)⟩
   have pos : 0 < W.r (P.D.S (active p 1) 0) := by
     rw [h.drum.rank_S, active_mass p zero_le_one]
     exact mul_pos h.drum.pos (div_pos (by norm_num) p.P_pos)
@@ -80,10 +86,10 @@ theorem frac_sector (hm : 0 < m) (r) :
   simp [Tags, Param.Labels, E.card_grid]
 
 omit [W.Zonal] h in
-theorem grid {C : Sheet} {X : C.Ob} {w : ℝ}
-    {F : Ax p → E.dyadic → ℝ → C.Cut}
-    (hf : IsDFanFam X.full Set.univ (fun _ => w) F) :
-    Direct X (fun r : Tags E p =>
+theorem grid
+    {C : Sheet} {X : C.Ob} {w : ℝ} {F : Ax p → E.dyadic → ℝ → C.Cut}
+    (hf : IsDFanFam X.full Set.univ (fun _ => w) F)
+    : Direct X (fun r : Tags E p =>
       fmeet X.full Finset.univ (fun i => F i (E.stageSites p r i) (capD p w i))) := by
   have d := hf.direct_uniform (E.stageLabel p) (E.stageLabel_injective p)
   rw [E.card_grid, Nat.cast_pow] at d
@@ -96,8 +102,7 @@ theorem calm (m r s) : P.D.Calm ((ridge P w m).tier r s) :=
     (fun _ hx _ hy => hx.sup h.drum hy)
     (fun _ _ => ⟨(h.stitched_rect ..).stable, h.low_rect _ _⟩)
 
-theorem stitched (m r s) :
-    P.D.Stitched ((ridge P w m).tier r s) ((ridge P w m).frac r s) where
+theorem stitched (m r s) : P.D.Stitched ((ridge P w m).tier r s) ((ridge P w m).frac r s) where
   stable := (calm h m r s).stable
   up hab u := by
     rw [tier_eq, tier_eq, Arr.map_finset_sup]
@@ -105,8 +110,8 @@ theorem stitched (m r s) :
   len := len_tier h m r s
 
 omit [DrumAPI] in
-theorem clear {A B : Box} (hab : A ≤ B) (u g) :
-    Mosaic.Clear (W.H (P.D.S B u)).full (P.pkt B u) g w (P.D.up A B u).im := by
+theorem clear {A B : Box} (hab : A ≤ B) (u g)
+    : Mosaic.Clear (W.H (P.D.S B u)).full (P.pkt B u) g w (P.D.up A B u).im := by
   have hok : (P.D.up A B u).im ≤ (W.H (P.D.S B u)).full := by
     rw [← h.drum.tgt_up A B u]; exact im_le_full _
   refine ⟨hok, ?_⟩
@@ -114,9 +119,7 @@ theorem clear {A B : Box} (hab : A ≤ B) (u g) :
   have ca := ((h.fam A u).fan (Set.mem_univ i)).compl (Mosaic.test_pair hne ht)
   have cb := ((h.fam B u).fan (Set.mem_univ i)).compl (Mosaic.test_pair hne ht)
   refine cb.splits ⟨bot_le, hok⟩ ?_
-  have eq (g t) :
-      (P.D.up A B u).im ⊓ P.pkt B u i g t =
-        (P.D.up A B u).map (P.pkt A u i g t) := by
+  have eq (g t) : (P.D.up A B u).im ⊓ P.pkt B u i g t = (P.D.up A B u).map (P.pkt A u i g t) := by
     rw [← Arr.map_comap]
     exact congrArg _ (h.tight i g t hab u)
   rw [eq, eq, ← Arr.map_sup, ca.sup, ← h.drum.src_up A B u]
@@ -134,9 +137,9 @@ theorem tight (m r s) : P.D.Tight ((ridge P w m).tier r s) := by
 
 variable [BackLocal] {pr : Nat.Primes} {d : ℝ}
 
-theorem bar_tier (hp : pr ∈ P.D.primes) (hd : 0 ≤ d) (m r s B u) :
-    P.D.bar pr d B u ((ridge P w m).tier r s B u) =
-      (tiles p w m s).sup fun j =>
+theorem bar_tier (hp : pr ∈ P.D.primes) (hd : 0 ≤ d) (m r s B u)
+    : P.D.bar pr d B u ((ridge P w m).tier r s B u)
+      = (tiles p w m s).sup fun j =>
         P.D.bar pr d B u (P.rect (E.stageSites p r) (face p w j) B u) := by
   have hx := (((calm h m r s).stable B).regular u).le
   symm
@@ -146,16 +149,16 @@ theorem bar_tier (hp : pr ∈ P.D.primes) (hd : 0 ≤ d) (m r s B u) :
     exact Finset.le_sup_of_le hj le_rfl
   rw [h.drum.bmass_bar pr hd hx, len_tier h, ← mul_assoc]
   simp_rw [h.bar_rect hp hd]
-  refine Mosaic.join_mass (g := E.stageSites p r) (h.bar_fam hp hd B u)
-    _ W.bmass.zero (fun U _ V _ => W.bmass.val U V)
-    _ (vol p w) ?_ _ (face p w) (fun _ _ => face_bounds h.pos _)
+  refine Mosaic.join_mass (g := E.stageSites p r) (h.bar_fam hp hd B u) _ W.bmass.zero
+    (fun U _ V _ => W.bmass.val U V)
+    _ (vol p w) ?_ _ (face p w)
+    (fun _ _ => face_bounds h.pos _)
   intro x xw
   rw [Mosaic.rect, ← h.bar_rect hp hd, h.drum.bmass_bar pr hd, h.len_rect _ _ xw]
   · exact (mul_assoc ..).symm
   · exact ((((h.stitched_rect ..).stable B).regular u)).le
 
-theorem good (hm : 0 < m) :
-    (ridge P w m).Good P.D (orbitRel p (E.grid p.D)) where
+theorem good (hm : 0 < m) : (ridge P w m).Good P.D (orbitRel p (E.grid p.D)) where
   nonneg := (height_pos p h.pos).le
   anti _ _ _ h := Finset.sup_mono (tiles_anti h)
   floor r s hs := by
@@ -165,10 +168,10 @@ theorem good (hm : 0 < m) :
     dsimp only [ridge]
     rw [tiles_ceil h.pos hs, Finset.sup_empty]
   mesh r := by
-    obtain ⟨S,hS⟩ := tiles_mesh p w m
+    obtain ⟨S, hS⟩ := tiles_mesh p w m
     refine ⟨S, fun s hs => ?_⟩
-    obtain ⟨t,ht,hst,eq⟩ := hS s hs
-    exact ⟨t,ht,hst,by simp only [ridge, eq]⟩
+    obtain ⟨t, ht, hst, eq⟩ := hS s hs
+    exact ⟨t, ht, hst, by simp only [ridge, eq]⟩
   frac := frac_sector h hm
   stitched := stitched h m
   tight := tight h m
@@ -176,9 +179,10 @@ theorem good (hm : 0 < m) :
   direct B u := by
     simp_rw [sector_eq h hm]
     exact grid (h.fam B u)
-  here := Eventually.of_forall fun pr hp d hd B u => by
-    simp_rw [sector_eq h hm, h.bar_rect hp hd]
-    exact grid (h.bar_fam hp hd B u)
+  here :=
+    Eventually.of_forall fun pr hp d hd B u => by
+      simp_rw [sector_eq h hm, h.bar_rect hp hd]
+      exact grid (h.bar_fam hp hd B u)
   crossing := by
     filter_upwards [E.eventually_zones p.D (E.grid_stage_le p)]
       with pr ⟨S,cover,hS⟩ d A B down u r s
@@ -193,24 +197,22 @@ theorem good (hm : 0 < m) :
       rw [Drum.bar, ← W.bpjt_cover loc cover ((W.place pr).bar_le ..)]
     rw [Arr.map_finset_sup]
     refine Finset.sup_le fun z hz => ?_
-    obtain ⟨σ,sends⟩ := hS z hz
+    obtain ⟨σ, sends⟩ := hS z hz
     have ho : σ ∘ r ∈ Ridge.orbit (orbitRel p (E.grid p.D)) r := by
       classical
       unfold Ridge.orbit
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, σ, fun _ => rfl⟩
-    exact Finset.le_sup_of_le ho (Finset.le_sup_of_le hj
-      (h.cross_rect down (fun i => sends (r i)) u _))
+    exact Finset.le_sup_of_le ho
+      (Finset.le_sup_of_le hj (h.cross_rect down (fun i => sends (r i)) u _))
 
 end Build
 
-public theorem shale [BackAPI] [DrumAPI] [BackLocal] : Shale := by
-  constructor
-  intro W _ p E w P h
-  exact {
-    toGood := h.vert
-    prime := rfl
-    mass B u t δ hδ := Build.constant h δ hδ t B u
-    ridge m hm := ⟨Build.ridge P w m, Build.good h hm, rfl, Build.tier_eq P w m⟩
-  }
+public theorem shale [BackAPI] [DrumAPI] [BackLocal] {W : Coh} [W.Zonal] {p : Param}
+    {E : Curve} {w : ℝ} (P : Packets W p.d E) (h : P.Good w) :
+    Cliff P.vert (orbitRel p (E.grid p.D)) (E.stageSites p) P.D.p w where
+  toGood := h.vert
+  prime := rfl
+  mass B u t δ hδ := Build.constant h δ hδ t B u
+  ridge m hm := ⟨Build.ridge P w m, Build.good h hm, rfl, Build.tier_eq P w m⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Terrain

@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Limit
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
 ## Endpoint response decreases at dyadic scales
@@ -8,8 +10,8 @@ public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Limit
 Concavity of pairing; inside the bin we subtract pairing against
 the lower boundary, but this latter pairing is linear as we can
 work in a joint flat there. The scalar exponential transform costs a
-small shift in the midpoint inequality, disappearing on taking the
-tangent.
+shift in the midpoint inequality. By `cosh y ≤ exp (y ^ 2 / 2)` this shift is
+proportional to the scale, so it disappears on taking the tangent.
 -/
 
 @[expose] public section
@@ -38,25 +40,30 @@ lemma ultra_uniform {B X : Type*} [TopologicalSpace X] {u : Ultrafilter B}
     (le_principal_iff.mpr (show ∀ᶠ b in (u : Filter B), f b ∈ s from .of_forall hf))
   exact (h x hx f hf ht).mono e
 
-private def Mid (a s ε x : ℝ) :=
-  1 + exp (a * ((s*2)*x)) ≤ 2 * exp (a * (s*x + s*ε))
+/-- Shift paid for the midpoint inequality of the exponential at scale `s` on `[-M, M]`. -/
+private def drift (a s M : ℝ) := a * s * M ^ 2 / 2
 
-private lemma mid_event {B : Type*} {u : Ultrafilter B} {s : B → ℝ}
-    (hs : Tendsto s u (𝓝 0)) (hp : ∀ b, 0 < s b)
-    {a ε : ℝ} (ha : 0 < a) (he : 0 < ε) (M : ℝ) :
-    ∀ᶠ b in (u : Filter B), ∀ x ∈ Set.Icc (-M) M, Mid a (s b) ε x := by
-  refine ultra_uniform isCompact_Icc fun v _ f _ hf => ?_
-  filter_upwards [Tendsto.eventually_lt
-    (pulse_limit a hs (hf.const_mul 2))
-    ((pulse_limit a hs (hf.add_const ε)).const_mul 2) (by linarith)] with b hb
-  have g := mul_le_mul_of_nonneg_left hb.le (mul_pos ha (hp b)).le
-  rw [pulse_eq, mul_left_comm (a * s b), pulse_eq, ← mul_assoc (s b), mul_add (s b)] at g
-  unfold Mid
-  linarith
+/-- After division by `exp (a * s * x)` this is `cosh y ≤ exp (y ^ 2 / 2)` at `y = a * s * x`. -/
+private lemma mid_exp (a s : ℝ) {M x : ℝ} (hx : x ∈ Set.Icc (-M) M) :
+    1 + exp (a * ((s * 2) * x)) ≤ 2 * exp (a * (s * x + s * drift a s M)) := by
+  have sq : (a * s * x) ^ 2 ≤ (a * s * M) ^ 2 := by
+    rw [mul_pow, mul_pow _ M]
+    exact mul_le_mul_of_nonneg_left (sq_le_sq' hx.1 hx.2) (sq_nonneg _)
+  have h : cosh (a * s * x) ≤ exp ((a * s * M) ^ 2 / 2) :=
+    (cosh_le_exp_half_sq _).trans (exp_le_exp.mpr (div_le_div_of_nonneg_right sq zero_le_two))
+  calc
+    _ = 2 * (exp (a * s * x) * cosh (a * s * x)) := by
+      rw [cosh_eq, mul_div_assoc', mul_div_cancel₀ _ two_ne_zero, mul_add, ← exp_add, ← exp_add,
+        add_neg_cancel, exp_zero, add_comm]
+      ring_nf
+    _ ≤ 2 * (exp (a * s * x) * exp ((a * s * M) ^ 2 / 2)) := by gcongr
+    _ = _ := by
+      rw [← exp_add, drift]
+      ring_nf
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 omit [Fintype ι] in
 private lemma mid_pair {x y z : F L} {S} (hs : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S)
@@ -73,12 +80,12 @@ private lemma mid_pair {x y z : F L} {S} (hs : MaxFlat S) (hx : x ∈ S) (hy : y
   linear_combination g + pair_cadd x y (indic I.snd)
 
 omit [Fintype ι] in
-private lemma mid_pot {a s ε M : ℝ} (ha : 0 < a) (hp : 0 < s)
-    (h : ∀ v ∈ Set.Icc (-M) M, Mid a s ε v)
+private lemma mid_pot {a s M : ℝ} (ha : 0 < a) (hp : 0 < s)
     {S} (hs : MaxFlat S) {x y : F L} (hx : x ∈ S) (hy : y ∈ S)
     (cx : Capped x) (cy : InCap (-M) M y) (I : Seg L) (hi : indic I.fst ∈ S) :
     I.d (pot a x) + I.d (pot a (cadd x (dil (s*2) y))) ≤
-      2 * I.d (pot a (cadd x (dil s (shift y ε)))) := by
+      2 * I.d (pot a (cadd x (dil s (shift y (drift a s M))))) := by
+  let ε := drift a s M
   obtain ⟨μ,m⟩ := hs.scores
   have y₁ := hs.flat.dil_mem hy (s*2)
   have y₂ := hs.flat.dil_mem (hs.shift_mem hy ε) s
@@ -96,40 +103,33 @@ private lemma mid_pot {a s ε M : ℝ} (ha : 0 < a) (hp : 0 < s)
     m.ae_dil (hs.shift_mem hy ε) hp.le, m.ae_shift hy ε, m.ae_cap hs hy cy]
     with ω e d u v w b c l r t m
   rw [e,d,u,v,w,b,c,l,r,t, mul_add a, exp_add, mul_add a, exp_add, mul_add s]
-  have hm := h _ m
-  unfold Mid at hm
+  have hm := mid_exp a s m
   linear_combination (exp (a * ω x) / a) * hm
 
-private lemma Bin.mid_reply (b : Bin D) (n) (i : ι) {s ε : ℝ} (hp : 0 < s)
-    (h : ∀ v ∈ Set.Icc (-M p) (M p), Mid (α p (some i)) s ε v)
+private lemma Bin.mid_reply (b : Bin D) (n) (i : ι) {s : ℝ} (hp : 0 < s)
     {x} (hx : x ∈ b.I) :
     b.reply n (some i) (s*2) (D.probe (some i)) x ≤
-      b.reply n (some i) s (shift (D.probe (some i)) ε) x := by
+      b.reply n (some i) s (shift (D.probe (some i)) (drift (α p (some i)) s (M p))) x := by
   have hy := D.send_on (b.j n) (D.probe_lives (some i))
   obtain ⟨_,hs,mx,my,mi,-⟩ := D.S.flat_rect (b.disjoint n) (b.supp n (some i)) hy
     (D.S.on_indic.mpr (b.left n)) hy
   have d (s T) : b.reply n (some i) s T x =
       (b.I.left hx).d (b.reply n (some i) s T) := by simp [Seg.d]
   rw [d, d s, d_reply, d_reply, after, after, D.send_shift]
-  have e := mid_pot (α_pos p i) hp h hs mx my (b.X.cap _)
+  have e := mid_pot (α_pos p i) hp hs mx my (b.X.cap _)
     (D.send_bound _ (D.probe_bound _)) (b.I.left hx) mi
   linear_combination (1 / (s*2)) * e
 
 lemma Frame.P_double (r : Frame D) (n) (i : ι) {c : ℝ} (hc : 0 < c) (x) :
     r.P n (some i) (2*c) x ≤ r.P n (some i) c x := by
-  have h (ε : ℝ) (he : 0 < ε) :
-      r.P n (some i) (2*c) x ≤ r.P n (some i) c x + ε * r.ν (some i) x := by
-    rw [P, P, ← r.resp_shift n _ hc (D.probe_cap _)]
-    refine le_of_tendsto_of_tendsto (r.lim_resp n _ (by positivity) (D.probe_cap _) x)
-      (r.lim_resp n _ hc ((D.probe_cap _).shift _) x) ?_
-    filter_upwards [mid_event (r.lim_scale c) (fun b => mul_pos b.pos hc)
-      (α_pos p i) he (M p)] with b hb
-    rw [mul_comm 2, ← mul_assoc]
-    exact b.mid_reply n i (mul_pos b.pos hc) hb (x.mem b)
-  have ht := tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (0 : ℝ))
-    ((tendsto_id (α := ℝ) (x := 𝓝 0)).mul_const (r.ν (some i) x)
-      |>.const_add (r.P n (some i) c x))
-  rw [zero_mul, add_zero] at ht
-  exact ge_of_tendsto ht (eventually_mem_nhdsWithin.mono h)
+  have shrink : Tendsto (fun b : Bin D => drift (α p (some i)) (b.t * c) (M p)) r.u (𝓝 0) := by
+    simpa [drift] using
+      (((r.lim_scale c).const_mul (α p (some i))).mul_const (M p ^ 2)).div_const 2
+  have lim := r.lim_shift n (some i) hc (D.probe_cap (some i)) shrink x.mem
+  rw [zero_mul, add_zero] at lim
+  refine le_of_tendsto_of_tendsto' (r.lim_resp n _ (by positivity) (D.probe_cap _) x) lim
+    fun b => ?_
+  rw [mul_comm 2, ← mul_assoc]
+  exact b.mid_reply n i (mul_pos b.pos hc) (x.mem b)
 
 end OAI.NumberTheory.ShaFiniteness.Thermal

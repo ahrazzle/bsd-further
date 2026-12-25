@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Defs
@@ -25,7 +26,6 @@ structure VarLift (f : L → M) (d : Deg L ℝ) (D : Deg M ℝ) : Prop where
   sup : ∀ ⦃x y⦄, d.Reg x → d.Reg y → f (x ⊔ y) = f x ⊔ f y
   rank : ∀ ⦃x⦄, d.Reg x → len (f x) = len x + len (f ⊥)
   deg : ∀ ⦃x⦄, d.Reg x → D.deg (f x) = d.deg x + D.deg (f ⊥)
-
 
 namespace VarLift
 
@@ -76,10 +76,9 @@ lemma pressure [Fintype J] (h : VarLift f d D) {p : Pens J L}
 
 end VarLift
 
-variable {D : Type} {a : ℝ} {e : QCol D → HMat D → ℝ}
-  {v : HMat D → Deg L ℝ} {h : QCol D → Deg L ℝ}
-  {V : HMat D → Deg M ℝ} {H : QCol D → Deg M ℝ}
-  {bottom top : L}
+variable
+  {D : Type} {a : ℝ} {e : QCol D → HMat D → ℝ} {v : HMat D → Deg L ℝ} {h : QCol D → Deg L ℝ}
+  {V : HMat D → Deg M ℝ} {H : QCol D → Deg M ℝ} {bottom top : L}
 
 /-- Transfer the variational inequality along a frame lift. -/
 lemma of_lift (f : L → M)

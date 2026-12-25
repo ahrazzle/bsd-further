@@ -16,8 +16,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Band
 
-variable {a b c : ℝ} {ι κ : Type*} {f : ι → Band} {g : κ → Band}
-  {I : Band}
+variable {a b c : ℝ} {ι κ : Type*} {f : ι → Band} {g : κ → Band} {I : Band}
 
 namespace Partition
 
@@ -77,10 +76,24 @@ include p
 
 lemma le (i : ι) : f i ≤ I := ⟨p.lo_ge i, p.hi_le i⟩
 
-lemma translated (t : ℝ) :
-    (I.translate t).Subdivision (fun i ↦ (f i).translate t) := p.translate t
-
 end Subdivision
+
+/-- Extract subdivision on one band by any selection function. -/
+lemma Partition.extract (p : Partition a b f) (lo : a ≤ I.lo) (hi : I.hi ≤ b)
+    {s : ι → Prop} (sub : ∀ i, s i → f i ≤ I) (out : ∀ i, ¬ s i → (f i).Disj I) :
+    I.Subdivision (fun i : Subtype s ↦ f i) := by
+  refine ⟨fun _ _ h ↦ p.disj (Subtype.val_injective.ne h), Set.Subset.antisymm ?_ ?_⟩
+  · exact Set.iUnion_subset fun i ↦ oc_subset_oc.mpr (sub i i.property)
+  · intro x hx
+    obtain ⟨i,h⟩ := p.cover (Set.Ioc_subset_Ioc lo hi hx)
+    have hs : s i := by_contra fun g ↦ Set.disjoint_left.mp (out i g).oc h hx
+    exact Set.mem_iUnion.mpr ⟨⟨i,hs⟩,h⟩
+
+/-- Extract subdivision by band selectors compatible with the geometry. -/
+lemma Partition.restrict (p : Partition a b f) (lo : a ≤ I.lo) (hi : I.hi ≤ b)
+    (h : ∀ i, f i ≤ I ∨ (f i).Disj I) :
+    I.Subdivision (fun i : {i // f i ≤ I} ↦ f i) :=
+  p.extract lo hi (fun _ ↦ id) (fun i ↦ (h i).resolve_left)
 
 lemma Partition.exists_sub (p : Partition a b f) (lo : a ≤ I.lo) (hi : I.hi ≤ b)
     (h : ∀ i, I ≤ f i ∨ I.Disj (f i)) : ∃ i, I ≤ f i := by
@@ -272,6 +285,15 @@ lemma exists_partition_compatible (a b : ℝ) (d : 0 < δ) {s : Set Band} (hs : 
     exists_partition_cuts a b d ((hs.image lo).union (hs.image hi))
   exact ⟨_,inst,_,p,m, fun J h i ↦
     le_or_disj (o _ (.inl ⟨_,h,rfl⟩) i) (o _ (.inr ⟨_,h,rfl⟩) i)⟩
+
+lemma Partition.common [Finite ι] [Finite κ] (p : Partition a b f) (q : Partition a b g) :
+    ∃ (τ : Type) (_ : Fintype τ) (h : τ → Band), Partition a b h ∧
+      (∀ k, ∃ i, h k ≤ f i) ∧ ∀ k, ∃ j, h k ≤ g j := by
+  obtain ⟨_,inst,_,r,_,c⟩ :=
+    exists_partition_compatible a b zero_lt_one ((Set.finite_range f).union (Set.finite_range g))
+  exact ⟨_,inst,_,r,
+    fun k ↦ p.exists_sub (r.lo_ge k) (r.hi_le k) (fun i ↦ c (f i) (.inl ⟨_,rfl⟩) k),
+    fun k ↦ q.exists_sub (r.lo_ge k) (r.hi_le k) (fun j ↦ c (g j) (.inr ⟨_,rfl⟩) k)⟩
 
 /-- Extend a finite disjoint family to a partition. All added bands can be made small. -/
 lemma extend_fine [Finite ι] (disj : Pairwise fun i j ↦ (f i).Disj (f j))

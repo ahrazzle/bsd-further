@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.DupWeb
 public import OAI.NumberTheory.HeckeWeil.AR.Ultra
@@ -16,27 +17,6 @@ open scoped Topology
 variable {F : Frame} {A T : F} {W : Web F}
 
 open OAI.NumberTheory.Transcendence.Schanuel.CAT UL
-
--- Embed into an ultralimit over sufficiently big tapes.
-instance [Curved W] : Curved (web W) where
-  ambient A := by
-    let U := Ultrafilter.of (atTop ×ˢ atTop : Filter (F × ℕ))
-    have : Free U := ⟨⟨Prod.snd, tendsto_snd.mono_left (Ultrafilter.of_le _)⟩⟩
-    have g : Tendsto (Prod.fst : F × ℕ → F) U atTop := tendsto_fst.mono_left (Ultrafilter.of_le _)
-    choose X c f h using fun i : F × ℕ => Curved.ambient (W := W) (A ▣ i.1)
-    let o := fun i => f i 0
-    let l (a : web W A) := fun i => f i (view a i.1)
-    refine ⟨UL U o, inferInstance, fun a => point U o (l a), Isometry.of_dist_eq ?_⟩
-    have lim (a : web W A) : Lim (l a) (point U o (l a)) := by
-      apply Near.lim_point
-      refine ⟨size a, ?_⟩
-      filter_upwards [g.eventually (ev a)] with i hi
-      unfold l o
-      rw [(h i).dist_eq, hi.size]; exact le_rfl
-    intro a b
-    refine tendsto_nhds_unique_of_eventuallyEq ((lim a).dist (lim b)) tendsto_const_nhds ?_
-    filter_upwards [g.eventually (ev a), g.eventually (ev b)] with i ha hb
-    exact ((h i).dist_eq ..).trans (ha.dist hb).symm
 
 lemma Rep.tendsto_iff {x : W (A ▣ T)} {a : web W A} (hx : Rep x a)
     {ι : Type*} {l : Filter ι} {y : ι → W (A ▣ T)} {b : ι → web W A}

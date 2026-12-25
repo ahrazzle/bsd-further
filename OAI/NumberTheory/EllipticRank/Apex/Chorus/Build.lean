@@ -1,13 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Dial
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -28,27 +24,27 @@ variable (T : Theater S v α)
 structure Rehearsal where
   J : Job S v α
   held : J.word.All (T.c.Holds (S.core J.center))
-  first : Block J
+  first : XBlock J
 
 namespace Rehearsal
 variable {T} (R : T.Rehearsal)
 
-def atLog (u : Log S L α) : Trial R.J :=
+def atLog (u : Log S L α) : XTrial R.J :=
   ⟨α,id,Function.surjective_id,T.showAt u,by rw [Word.map_id]; exact R.held⟩
 
-lemma installed {u : Log S L α} {B : Block R.J} (l : B.tape ≤ u.1) :
+lemma installed {u : Log S L α} {B : XBlock R.J} (l : B.tape ≤ u.1) :
     (R.atLog u).Has B := by
   change copy id B.tape ≤ u.1
   rwa [copy_id]
 
 /-- A voice available on this block. -/
-structure Cue (B : Block R.J) (x : T.Voice) (z : Sig S L α) : Prop where
+structure Cue (B : XBlock R.J) (x : T.Voice) (z : Sig S L α) : Prop where
   own : B.Owns z
-  tap : ∃ a : ℝ, ∀ t : Trial R.J, t.Has B →
+  tap : ∃ a : ℝ, ∀ t : XTrial R.J, t.Has B →
     t.W.Tap (signalPull t.f z) (rod (S.core 0) a)
-  voicing (u : Log S L α) : B.tape ≤ u.1 → (T.showAt u).val 0 z = x u
+  voicing (u : Log S L α) : B.tape ≤ u.1 → ((T.showAt u).yard 0).value z = x u
 
-lemma Cue.eval {B : Block R.J} {x : T.Voice} {z} (h : R.Cue B x z)
+lemma Cue.eval {B : XBlock R.J} {x : T.Voice} {z} (h : R.Cue B x z)
     {u : Log S L α} (l : B.tape ≤ u.1) : (T.showAt u).Eval 0 z := by
   obtain ⟨a,tap⟩ := h.tap
   have t : (T.showAt u).Eval 0 (signalPull id z) :=
@@ -57,7 +53,7 @@ lemma Cue.eval {B : Block R.J} {x : T.Voice} {z} (h : R.Cue B x z)
 
 /-- Eventual if holds on a dense open above first block.
 Thus combine any finite number of compilation requests. -/
-def stage : Filter (Block R.J) where
+def stage : Filter (XBlock R.J) where
   sets := {s | ∀ B, R.first ≤ B → ∃ A, B ≤ A ∧ ∀ G, A ≤ G → G ∈ s}
   univ_sets B _ := ⟨B,le_rfl,by simp⟩
   sets_of_superset h f _ l :=
@@ -81,12 +77,13 @@ lemma began : ∀ᶠ B in R.stage, R.first ≤ B :=
 
 /-- Voice eventually available: there is a signal on block giving this
 voice, with tap control on all trials containing the block
-(so that we can apply `Block.project`). -/
+(so that we can apply `XBlock.project`). -/
 def Plays (x : T.Voice) := ∀ᶠ B in R.stage, ∃ z, R.Cue B x z
 
 lemma silence : R.Plays 0 :=
-  .of_forall fun _ => ⟨0,by simp [Block.Owns,Own,vars],
-    ⟨0,fun t _ => by rw [map_zero]; exact t.W.tap_zero _⟩,fun u _ => (T.showAt u).val_zero _⟩
+  .of_forall fun _ => ⟨0,by simp [XBlock.Owns,Own,vars],
+    ⟨0,fun t _ => by rw [map_zero]; exact t.W.tap_zero _⟩,
+    fun u _ => ((T.showAt u).yard 0).val_zero⟩
 
 variable {R} {x y : T.Voice}
 
@@ -128,7 +125,7 @@ lemma Plays.sum {f : I → T.Voice} (h : ∀ i, R.Plays (f i)) (s : Finset I) :
     exact (h i).add ih
 
 /-- Suitable spectral words available (`Block.compile`). -/
-lemma play_word (w : Word S L α) (held : ∀ t : Trial R.J,
+lemma play_word (w : Word S L α) (held : ∀ t : XTrial R.J,
     (w.map t.f).All (t.W.c.Holds (S.core 0))) :
     R.Plays (fun u => (T.showAt u).value 0 w) := by
   intro B _
@@ -150,8 +147,8 @@ lemma Plays.project (h : R.Plays x) (p : Virtual.Path U s) :
   obtain ⟨z,hz⟩ := e A le_rfl
   obtain ⟨a,ta⟩ := hz.tap
   have ax := Finset.mem_singleton_self (axis C 0 a)
-  obtain ⟨G,g,y,o,k⟩ := Block.project hz.own (fun t e =>
-    World.tapped_singleton.mpr (by rw [plot_axis]; exact ta t e)) ax p
+  obtain ⟨G,g,y,o,k⟩ := XBlock.project hz.own (fun t e =>
+    XWorld.tapped_singleton.mpr (by rw [plot_axis]; exact ta t e)) ax p
   refine ⟨G,d.trans g,fun _ j => ⟨y,⟨o.up j,⟨a,fun t e =>
     (k t (e.down j)).tapped.on_axis ax⟩,fun u l => ?_⟩,fun u l => ?_⟩⟩
   · rw [←hz.voicing u (show A.tape ≤ u.1 from le_trans (g.trans j) l)]

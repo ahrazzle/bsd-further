@@ -29,12 +29,12 @@ theorem rowLE_iff_colLE : A.mat.RowLE B.mat ↔ A.mat.ColLE B.mat := by
 theorem rowProj_eq_colProj (A : HMat ι) : A.mat.rowProj = A.mat.colProj := by
   rw [← rowProj_adj, adj_mat]
 
-theorem disjoint_rowSpace_iff_colSpace :
-    Disjoint A.mat.rowSpace B.mat.rowSpace ↔ Disjoint A.mat.colSpace B.mat.colSpace := by
+theorem disjoint_rowSpace_iff_colSpace
+    : Disjoint A.mat.rowSpace B.mat.rowSpace ↔ Disjoint A.mat.colSpace B.mat.colSpace := by
   rw [← disjoint_colSpace_adj_adj, adj_mat, adj_mat]
 
-theorem rank_add_eq :
-    (A+B).mat.rank = A.mat.rank + B.mat.rank ↔ Disjoint A.mat.rowSpace B.mat.rowSpace := by
+theorem rank_add_eq
+    : (A + B).mat.rank = A.mat.rank + B.mat.rank ↔ Disjoint A.mat.rowSpace B.mat.rowSpace := by
   rw [mat_add, QMat.rank_add_eq, ← disjoint_rowSpace_iff_colSpace, and_self]
 
 section Pull
@@ -47,8 +47,7 @@ theorem rank_pull_le (A : HMat ι) (Y : QMat ι κ) : (A.pull Y).mat.rank ≤ A.
   rw [mat_pull]
   exact (rank_mul_le_left ..).trans (rank_mul_le_right ..)
 
-theorem pull_eq_of_mul_eq {Y Z : QMat ι κ} (h : A.mat * Y = A.mat * Z) :
-    A.pull Y = A.pull Z := by
+theorem pull_eq_of_mul_eq {Y Z : QMat ι κ} (h : A.mat * Y = A.mat * Z) : A.pull Y = A.pull Z := by
   have h' := congrArg QMat.adj h
   simp only [adj_mul, adj_mat] at h'
   rw [← mat_inj, mat_pull, mat_pull, h', QMat.mul_assoc, h, QMat.mul_assoc]
@@ -67,8 +66,8 @@ theorem pull_rowProj_eq_self : A.pull X.rowProj = A ↔ A.mat.RowLE X :=
 theorem pull_pinv_pull (h : A.mat.RowLE X) : (A.pull X.pinv).pull X = A := by
   rw [← pull_mul, pinv_mul_self, pull_rowProj h]
 
-theorem pull_pinv_le_pull_pinv_iff (ha : A.mat.RowLE X) (hb : B.mat.RowLE X) :
-    A.pull X.pinv ≤ B.pull X.pinv ↔ A ≤ B := by
+theorem pull_pinv_le_pull_pinv_iff (ha : A.mat.RowLE X) (hb : B.mat.RowLE X)
+    : A.pull X.pinv ≤ B.pull X.pinv ↔ A ≤ B := by
   refine ⟨fun h => ?_, fun h => pull_mono _ h⟩
   rw [← pull_pinv_pull ha, ← pull_pinv_pull hb]
   exact pull_mono _ h
@@ -77,8 +76,6 @@ end Pull
 end HMat
 
 namespace QMat
-
-open HMat
 
 variable {X : QMat ι κ}
 
@@ -90,8 +87,8 @@ section PSD
 
 variable {X : QMat ι κ}
 
-theorem rowSpace_pull (ha : 0 ≤ A) (X : QMat ι κ) :
-    (A.pull X).mat.rowSpace = (A.mat * X).rowSpace := by
+theorem rowSpace_pull (ha : 0 ≤ A) (X : QMat ι κ)
+    : (A.pull X).mat.rowSpace = (A.mat * X).rowSpace := by
   rw [rowSpace_eq_iff]
   constructor
   · rw [mat_pull, QMat.mul_assoc]; exact mul_rowLE ..
@@ -102,17 +99,15 @@ theorem rowSpace_pull (ha : 0 ≤ A) (X : QMat ι κ) :
 theorem rank_pull (ha : 0 ≤ A) (X : QMat ι κ) : (A.pull X).mat.rank = (A.mat * X).rank :=
   rank_eq_of_rowSpace_eq (rowSpace_pull ha X)
 
-theorem pull_eq_zero_iff (ha : 0 ≤ A) :
-    A.pull X = 0 ↔ A.mat * X = 0 := by
+theorem pull_eq_zero_iff (ha : 0 ≤ A) : A.pull X = 0 ↔ A.mat * X = 0 := by
   rw [← mat_inj, mat_zero, ← rank_eq_zero, rank_pull ha, rank_eq_zero]
 
-theorem posDef_pull_iff (ha : 0 ≤ A) :
-    (A.pull X).PosDef ↔ (A.mat * X).IsFullCol := by
-  rw [posDef_iff_nonneg_and_isFullCol, and_iff_right (pull_nonneg ha X),
-    ← rowSpace_eq_top, rowSpace_pull ha, rowSpace_eq_top]
+theorem posDef_pull_iff (ha : 0 ≤ A) : (A.pull X).PosDef ↔ (A.mat * X).IsFullCol := by
+  rw [posDef_iff_nonneg_and_isFullCol, and_iff_right (pull_nonneg ha X), ← rowSpace_eq_top,
+    rowSpace_pull ha, rowSpace_eq_top]
 
-theorem posDef_select_iff (ha : 0 ≤ A) [Finite κ] (f : κ → ι) :
-    (A.select f).PosDef ↔ (QMat.select f * A.mat).IsFullRow := by
+theorem posDef_select_iff (ha : 0 ≤ A) [Finite κ] (f : κ → ι)
+    : (A.select f).PosDef ↔ (QMat.select f * A.mat).IsFullRow := by
   rw [← isFullCol_adj, adj_mul, adj_mat, ← posDef_pull_iff ha, pull_adj]
   rfl
 
@@ -120,10 +115,12 @@ end PSD
 
 variable {X : QMat κ ι}
 
-/-- Positive definite compression to any row basis. In fact it suffices that
-the independent rows lie in (rather than span) the row space. -/
-theorem posDef_pull_pinv (ha : 0 ≤ A) (hx : X.IsFullRow) (h : X.RowLE A.mat) :
-    (A.pull X.pinv).PosDef := by
+/--
+Positive definite compression to any row basis. In fact it suffices that
+the independent rows lie in (rather than span) the row space.
+-/
+theorem posDef_pull_pinv (ha : 0 ≤ A) (hx : X.IsFullRow) (h : X.RowLE A.mat)
+    : (A.pull X.pinv).PosDef := by
   have := hx.finite
   rw [posDef_pull_iff ha]
   exact (h.mul_right X.pinv).isFullCol (by rw [hx.mul_pinv_self]; simp)
@@ -140,52 +137,52 @@ theorem rowLE_of_le (ha : 0 ≤ A) (h : A ≤ B) : A.mat.RowLE B.mat := by
 theorem rowLE_of_le_smul (ha : 0 ≤ A) {c : ℝ} (h : A ≤ c • B) : A.mat.RowLE B.mat :=
   (rowLE_of_le ha h).trans ((RowLE.refl _).smul c)
 
-theorem exists_le_smul_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
-    ∃ c : ℝ, 0 < c ∧ A ≤ c • B := by
-  obtain ⟨s,hx,hbx⟩ := B.mat.exists_row_basis
+theorem exists_le_smul_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat)
+    : ∃ c : ℝ, 0 < c ∧ A ≤ c • B := by
+  obtain ⟨s, hx, hbx⟩ := B.mat.exists_row_basis
   let X := pick s * B.mat
   have hp : (B.pull X.pinv).PosDef := posDef_pull_pinv hb hx (mul_rowLE ..)
-  obtain ⟨c,hc,hle⟩ := hp.exists_le_smul (A.pull X.pinv)
-  refine ⟨c,hc,?_⟩
+  obtain ⟨c, hc, hle⟩ := hp.exists_le_smul (A.pull X.pinv)
+  refine ⟨c, hc, ?_⟩
   rw [← pull_pinv_le_pull_pinv_iff (h.trans hbx) (show (c • B).mat.RowLE X from hbx.smul c),
     smul_pull]
   exact hle
 
-theorem exists_le_rat_smul_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
-    ∃ c : ℚ, 0 < c ∧ A ≤ c • B := by
-  obtain ⟨c,hc,hc'⟩ := exists_le_smul_of_rowLE hb h
-  obtain ⟨q,hq⟩ := exists_rat_gt c
+theorem exists_le_rat_smul_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat)
+    : ∃ c : ℚ, 0 < c ∧ A ≤ c • B := by
+  obtain ⟨c, hc, hc'⟩ := exists_le_smul_of_rowLE hb h
+  obtain ⟨q, hq⟩ := exists_rat_gt c
   refine ⟨q, by exact_mod_cast hc.trans hq, hc'.trans ?_⟩
   simpa only [Rat.cast_smul_eq_qsmul] using smul_le_smul_of_nonneg_right hq.le hb
 
-theorem exists_smul_le_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
-    ∃ c : ℝ, 0 < c ∧ c • A ≤ B := by
-  obtain ⟨x,hx,hx'⟩ := exists_le_smul_of_rowLE hb h
+theorem exists_smul_le_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat)
+    : ∃ c : ℝ, 0 < c ∧ c • A ≤ B := by
+  obtain ⟨x, hx, hx'⟩ := exists_le_smul_of_rowLE hb h
   exact ⟨x⁻¹, inv_pos.mpr hx, (inv_smul_le_iff_of_pos hx).mpr hx'⟩
 
 end Order
 
 section Sum
 
-theorem rowLE_add_left (ha : 0 ≤ A) (hb : 0 ≤ B) : A.mat.RowLE (A+B).mat :=
+theorem rowLE_add_left (ha : 0 ≤ A) (hb : 0 ≤ B) : A.mat.RowLE (A + B).mat :=
   rowLE_of_le ha (le_add_of_nonneg_right hb)
 
-theorem rowLE_add_right (ha : 0 ≤ A) (hb : 0 ≤ B) : B.mat.RowLE (A+B).mat :=
+theorem rowLE_add_right (ha : 0 ≤ A) (hb : 0 ≤ B) : B.mat.RowLE (A + B).mat :=
   rowLE_of_le hb (le_add_of_nonneg_left ha)
 
-theorem rowSpace_add (ha : 0 ≤ A) (hb : 0 ≤ B) :
-    (A+B).mat.rowSpace = A.mat.rowSpace ⊔ B.mat.rowSpace :=
+theorem rowSpace_add (ha : 0 ≤ A) (hb : 0 ≤ B)
+    : (A + B).mat.rowSpace = A.mat.rowSpace ⊔ B.mat.rowSpace :=
   le_antisymm (QMat.rowSpace_add_le ..)
     (sup_le (rowLE_add_left ha hb).space_le (rowLE_add_right ha hb).space_le)
 
-theorem add_rowLE_iff (ha : 0 ≤ A) (hb : 0 ≤ B) :
-    (A+B).mat.RowLE X ↔ A.mat.RowLE X ∧ B.mat.RowLE X := by
+theorem add_rowLE_iff (ha : 0 ≤ A) (hb : 0 ≤ B)
+    : (A + B).mat.RowLE X ↔ A.mat.RowLE X ∧ B.mat.RowLE X := by
   simp only [rowLE_iff_space_le, rowSpace_add ha hb, sup_le_iff]
 
 variable {α : Type*} {s : Finset α} {f : α → HMat ι}
 
-theorem rowSpace_sum (h : ∀ i ∈ s, 0 ≤ f i) :
-    (∑ i ∈ s, f i).mat.rowSpace = ⨆ i ∈ s, (f i).mat.rowSpace := by
+theorem rowSpace_sum (h : ∀ i ∈ s, 0 ≤ f i)
+    : (∑ i ∈ s, f i).mat.rowSpace = ⨆ i ∈ s, (f i).mat.rowSpace := by
   classical
   induction s using Finset.induction_on with
   | empty => simp

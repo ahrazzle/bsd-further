@@ -1,20 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Complete
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Tariff
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.MW
 
-set_option autoImplicit false
-
 open Divisor Real
 
-private theorem splits [PlaceAPI] {K : Type} [Field K] [NumberField K]
+private theorem splits {K : Type} [Field K] [NumberField K]
     (X Y D : Divisor K) (top : 0 ≤ X ⊔ Y)
     (l : D ≤ X) (r : D ≤ Y) (deep : adelicCost K ≤ D.deg) :
     ∃ x, (X + arch (log 2)).Cost x ∧ (Y + arch (log 2)).Cost (1-x) := by
   let b (v : Place K) : K := if 0 ≤ Y v then 0 else 1
-  obtain ⟨x,_,h⟩ := PlaceAPI.approx D deep b
+  obtain ⟨x, _, h⟩ := AdFrame.approx D deep b
     (by filter_upwards [Y.cofinite] with v hv; simp [b,hv])
     (fun eq => by dsimp [b]; rw [Y.consistent eq])
   have add (Z : Divisor K) (v : Place K) (a b : K)
@@ -57,7 +57,7 @@ def toll : Tariff k := arch (std (log 2))
 theorem toll_nn : (0 : Tariff k) ≤ toll :=
   arch_nn (by standardize; positivity)
 
-theorem crt [PlaceAPI] {D E F : Tariff k}
+theorem crt {D E F : Tariff k}
     (d : 0 ≤ D) (e : 0 ≤ E) (f : 0 ≤ F) (apart : D.Apart E)
     (deep : hurdle k + D.deg + E.deg ≤ F.deg) :
     ∃ a, (F-D+toll).Cost a ∧ (F-E+toll).Cost (1-a) := by
@@ -76,7 +76,7 @@ theorem crt [PlaceAPI] {D E F : Tariff k}
 @[internal] def Covers (D : Tariff k) (a b : k.K) :=
   ★(D ≤ Divisor.prin a ⊔ Divisor.prin b)
 
-theorem koszul [PlaceAPI] {D T F : Tariff k}
+theorem koszul {D T F : Tariff k}
     (t : 0 ≤ T) (f : 0 ≤ F)
     (deep : hurdle k + 2 * D.deg ≤ F.deg)
     {a b : k.K} (an : a ≠ 0) (bn : b ≠ 0)

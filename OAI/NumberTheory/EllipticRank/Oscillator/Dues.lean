@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.HX.Fares
 public import OAI.NumberTheory.EllipticRank.Oscillator.Outrigger
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Weigh
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open Square Igneous NSA Growth HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 namespace Square.Station.Scope
 

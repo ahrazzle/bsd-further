@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Refit
@@ -20,25 +21,22 @@ private lemma allot [Chebot] (n) {C : Type} (P : C → Nat.Primes → Prop)
     ∃ T : Finset Nat.Primes, T.card = F.card ∧
       (∀ q ∈ T, d.Good n q) ∧
       ∀ c ∈ F, (∃ q, d.Good n q ∧ P c q) → ∃ q ∈ T, P c q := by
-  induction F using Finset.induction with
-  | empty => exact ⟨∅,by simp⟩
-  | @insert c F m ih =>
-    obtain ⟨T,h,g,w⟩ := ih
-    have : ∃ q ∉ T, d.Good n q ∧
-        ((∃ r, d.Good n r ∧ P c r) → ∃ r ∈ insert q T, P c r) := by
-      by_cases e : ∃ q ∉ T, d.Good n q ∧ P c q
-      · obtain ⟨q,z,g,p⟩ := e
-        exact ⟨q,z,g,fun _ ↦ ⟨q,Finset.mem_insert_self ..,p⟩⟩
-      · obtain ⟨q,z,g⟩ := d.another n T
-        exact ⟨q,z,g,fun ⟨r,h,p⟩ ↦
-          ⟨r,Finset.mem_insert_of_mem (by by_contra m; exact e ⟨r,m,h,p⟩),p⟩⟩
-    obtain ⟨q,z,hq,v⟩ := this
-    refine ⟨insert q T,by simp [m,z,h],?_,?_⟩
-    · intro r mr; rcases Finset.mem_insert.mp mr with rfl|m; exact hq; exact g _ m
-    intro c m e; rcases Finset.mem_insert.mp m with rfl|m
-    · exact v e
-    obtain ⟨r,h,p⟩ := w c m e
-    exact ⟨r,Finset.mem_insert_of_mem h,p⟩
+  let D := {q // d.Good n q}
+  have : Infinite D := by
+    refine ⟨fun h => ?_⟩
+    let _ := Fintype.ofFinite D
+    obtain ⟨q,m,g⟩ := d.another n (Finset.univ.image (Subtype.val : D → Nat.Primes))
+    exact m (Finset.mem_image.mpr ⟨⟨q,g⟩, Finset.mem_univ _, rfl⟩)
+  -- Choose a witness for each achievable request, then pad the image to the target size.
+  let r (c : C) : D := Classical.epsilon fun q : D => P c q.val
+  obtain ⟨T,sub,h⟩ := Infinite.exists_superset_card_eq (F.image r) F.card Finset.card_image_le
+  refine ⟨T.map (Function.Embedding.subtype (d.Good n)), by simpa using h, ?_, ?_⟩
+  · rintro _ m
+    obtain ⟨q,_,rfl⟩ := Finset.mem_map.mp m
+    exact q.property
+  · rintro c m ⟨q,g,w⟩
+    exact ⟨(r c).val, Finset.mem_map.mpr ⟨r c, sub (Finset.mem_image_of_mem r m), rfl⟩,
+      Classical.epsilon_spec (p := fun a : D => P c a.val) ⟨⟨q,g⟩,w⟩⟩
 
 variable (s : Salvo K S p)
 

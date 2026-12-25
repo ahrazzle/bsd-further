@@ -4,9 +4,10 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
-# Mesh induction and triangle areas
+# Triangle areas from endpoint estimates
 -/
 
 public section
@@ -16,78 +17,52 @@ open Set
 
 variable {a b : ℝ}
 
-/-- Induct through the interval `[a,b]`, using steps of size at most ε. -/
-theorem march {ε : ℝ} (he : 0 < ε) (hab : a ≤ b) (P : ℝ → Prop)
-    (ha : P a)
-    (step : ∀ x y, a ≤ x → x ≤ y → y ≤ b → y - x ≤ ε → P x → P y) : P b := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b - a) / ε)
-  rw [div_lt_iff₀ he] at hn
-  suffices h : ∀ n : ℕ, ∀ y, a ≤ y → y ≤ b → y - a ≤ n * ε → P y from
-    h n b hab le_rfl hn.le
-  intro n
-  induction n with
-  | zero =>
-    intro y hay _ h
-    rw [Nat.cast_zero, zero_mul, sub_nonpos] at h
-    exact (h.antisymm hay).symm ▸ ha
-  | succ n ih =>
-    intro y hay hyb h
-    rw [Nat.cast_succ, add_mul, one_mul] at h
-    by_cases h' : y - a ≤ ε
-    · exact step a y le_rfl hay hyb h' ha
-    push Not at h'
-    have hx : a ≤ y - ε := by linarith
-    have hxy := sub_le_self y he.le
-    exact step _ _ hx hxy hyb (by linarith) (ih _ hx (hxy.trans hyb) (by linarith))
-
-theorem le_of_mult_eps {x y : ℝ} (C : ℝ)
-    (h : ∀ ε : ℝ, 0 < ε → x ≤ y + C * ε) : x ≤ y := by
-  rcases le_or_gt C 0 with hC | hC
-  · exact (h 1 one_pos).trans (by linarith)
+theorem le_of_mult_eps {x y : ℝ} (C : ℝ) (h : ∀ ε : ℝ, 0 < ε → x ≤ y + C * ε) : x ≤ y := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  simpa only [mul_div_cancel₀ _ hC.ne'] using h (ε / C) (div_pos hε hC)
+  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε C
+  exact (h d hd).trans (add_le_add le_rfl small.le)
 
-theorem end_le_start {g : ℝ → ℝ} (hab : a ≤ b) (R : ℝ) (hR : 0 ≤ R)
-    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → g y - g x ≤ R * (y - x)^2) :
-    g b ≤ g a := by
-  apply le_of_mult_eps (R * (b - a))
-  intro ε he
-  apply march he hab (fun x => g x ≤ g a + R * (x - a) * ε) (by simp)
-  intro x y hax hxy hyb hstep hx
-  have h' := mul_le_mul_of_nonneg_left hstep (mul_nonneg hR (sub_nonneg.mpr hxy))
-  linear_combination hx + h x y hax hxy hyb + h'
-
-theorem triangle_lower (g : ℝ → ℝ) (hab : a ≤ b) (R t : ℝ) (hR : 0 ≤ R)
-    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b →
-      R * ((y - x) * (t - y)) ≤ g y - g x) :
-    R * (((t - a)^2 - (t - b)^2) / 2) ≤ g b - g a := by
-  have he := end_le_start (g := fun x => -(R * (t - x)^2 / 2) - g x)
-    hab (R / 2) (by linarith : 0 ≤ R / 2) (by
-      intro x y hax hxy hyb
-      linear_combination h x y hax hxy hyb)
+/-- Subtract the triangle area from g. The error in the right endpoint rule
+is the interval length times half the change in the affine profile. -/
+theorem triangle_lower (g : ℝ → ℝ) (hab : a ≤ b) (R t : ℝ)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → R * ((y - x) * (t - y)) ≤ g y - g x) :
+    R * (((t - a) ^ 2 - (t - b) ^ 2) / 2) ≤ g b - g a := by
+  have he := le_of_drop_bound (fun x => g x + R * (t - x) ^ 2 / 2)
+      (fun x => R * (t - x) / 2) hab (by
+    intro x y hx hxy hy
+    linear_combination h x y hx hxy hy)
   linear_combination he
 
-private theorem triangle_step (t x y : ℝ) (h : x ≤ y) :
-    (y - x) * max (t - x) 0 -
-      ((max (t - x) 0)^2 - (max (t - y) 0)^2) / 2 ≤ (y - x)^2 / 2 := by
-  rcases le_total (t - x) 0 with hx | hx
-  · rw [max_eq_right hx, max_eq_right (by linarith : t - y ≤ 0)]
-    linear_combination sq_nonneg (y - x) / 2
-  rw [max_eq_left hx]
-  rcases le_total (t - y) 0 with hy | hy
-  · rw [max_eq_right hy]
-    linear_combination sq_nonneg (t - y) / 2
-  rw [max_eq_left hy]
-  linear_combination
+/-- Reverse the interval to convert a left endpoint upper bound into
+a right endpoint lower bound. -/
+theorem triangle_left (g : ℝ → ℝ) (hab : a ≤ b) (R t : ℝ)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → g y - g x ≤ R * ((y - x) * (t - x))) :
+    g b - g a ≤ R * (((t - a) ^ 2 - (t - b) ^ 2) / 2) := by
+  have back := triangle_lower (fun x => g (-x)) (neg_le_neg hab) R (-t) (by
+    intro x y hx hxy hy
+    linear_combination h (-y) (-x) (le_neg.mp hy) (neg_le_neg hxy) (neg_le.mp hx))
+  simp only [neg_neg] at back
+  linear_combination back
 
-theorem triangle_upper (g : ℝ → ℝ) (hab : a ≤ b) (R t : ℝ) (hR : 0 ≤ R)
-    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b →
-      g y - g x ≤ R * ((y - x) * max (t - x) 0)) :
-    g b - g a ≤ R * (((max (t - a) 0)^2 - (max (t - b) 0)^2) / 2) := by
-  have he := end_le_start (g := fun x => g x + R * (max (t - x) 0)^2 / 2)
-    hab (R / 2) (by linarith : 0 ≤ R / 2) (by
-      intro x y hax hxy hyb
-      linear_combination h x y hax hxy hyb + R * triangle_step t x y hxy)
-  linear_combination he
+/-- The positive part agrees with the affine profile up to the cutoff.
+Past the cutoff the hypothesis already forbids any further increase. -/
+theorem triangle_upper (g : ℝ → ℝ) (hab : a ≤ b) (R t : ℝ)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → g y - g x ≤ R * ((y - x) * max (t - x) 0)) :
+    g b - g a ≤ R * (((max (t - a) 0) ^ 2 - (max (t - b) 0) ^ 2) / 2) := by
+  rcases le_total t a with hta | hat
+  · simpa [max_eq_right (sub_nonpos.mpr hta), max_eq_right (sub_nonpos.mpr (hta.trans hab))]
+      using h a b le_rfl hab le_rfl
+  have left := triangle_left g (le_min hab hat) R t (by
+    intro x y hx hxy hy
+    have hxt := hxy.trans (hy.trans (min_le_right ..))
+    simpa only [max_eq_left (sub_nonneg.mpr hxt)] using h x y hx hxy (hy.trans (min_le_left ..)))
+  rw [max_eq_left (sub_nonneg.mpr hat)]
+  rcases le_total b t with hbt | htb
+  · rw [max_eq_left (sub_nonneg.mpr hbt)]
+    rwa [min_eq_left hbt] at left
+  have right : g b - g t ≤ 0 := by simpa using h t b hat htb le_rfl
+  rw [min_eq_right htb] at left
+  rw [max_eq_right (sub_nonpos.mpr htb)]
+  linear_combination left + right
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

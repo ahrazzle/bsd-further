@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Hush
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
 open scoped Topology
 
@@ -18,7 +18,6 @@ variable {p : Nat.Primes}
 variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
-
 
 open Real
 variable {x : Desk P α} {e : I → Entry K} {f : J → α → 𝓞 K}
@@ -42,21 +41,15 @@ lemma tour {A : Type} [Fintype A]
     (vine : Vineyard e x f) (hB : 0 ≤ B) (width : ∀ j, Width (f j) B) :
     ∃ y h, Move x y d (Fintype.card A * ε) h ∧
       ∀ i j, y.Tag (b i) (hue σ ∘ f j) := by
-  classical
-  suffices ∀ s : Finset A, ∃ y h, Move x y d (s.card * ε) h ∧
-      ∀ i ∈ s, ∀ j, y.Tag (b i) (hue σ ∘ f j) by simpa using this Finset.univ
-  intro s
-  induction s using Finset.induction_on with
-  | empty => exact ⟨x,0,by simpa using Move.refl x d,by simp⟩
-  | @insert i s hi ih =>
-    obtain ⟨y,h,m,ty⟩ := ih
-    obtain ⟨z,n,tz⟩ := Offer.collection (q i) (m.keep vine) hB width le_rfl (rate i)
-    rw [Finset.card_insert_of_notMem hi,Nat.cast_add,Nat.cast_one,add_mul,one_mul]
-    refine ⟨z, _, m.trans (n.mono (err i) le_rfl),?_⟩
-    intro l hl j
-    rcases Finset.mem_insert.mp hl with rfl|hl
-    · exact tz j
-    · exact n.tag (ty l hl j)
+  -- Collect at the bands one at a time; every move keeps the vineyard and earlier tags.
+  have step (i : A) (y : Desk P α) (g h : ℝ) (m : Move x y d g h) :
+      ∃ z, Move y z d ε (Fintype.card J * (b i).ell) ∧ ∀ j, z.Tag (b i) (hue σ ∘ f j) := by
+    obtain ⟨z, n, tz⟩ := Offer.collection (q i) (m.keep vine) hB width le_rfl (rate i)
+    exact ⟨z, n.mono (err i) le_rfl, tz⟩
+  obtain ⟨y, m, t⟩ := Move.chain (fun i y => ∀ j, y.Tag (b i) (hue σ ∘ f j))
+    (fun _ => ε) (fun i => Fintype.card J * (b i).ell) (fun _ _ _ _ _ n t j => n.tag (t j)) step
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at m
+  exact ⟨y, _, m, t⟩
 
 variable [PrismAPI] [Fintype I]
 

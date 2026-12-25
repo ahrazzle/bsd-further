@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Bottom
@@ -130,7 +131,7 @@ theorem globe [Weighted] [Germs] : Globe where
   respects := companionV_respects
   smooth w := by
     filter_upwards [furl_smooth w] with b h
-    obtain ⟨a,rfl⟩ := surjective_cxCV b
-    rw [← furl_eq,h a rfl]
+    obtain ⟨a, rfl⟩ := surjective_cxCV b
+    rw [← furl_eq, h a rfl]
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

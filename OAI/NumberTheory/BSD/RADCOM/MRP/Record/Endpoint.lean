@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Statement
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Site
@@ -21,7 +22,6 @@ total slice); existence of displays.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Finset
-open scoped Classical
 variable {C : Sheet} {J : Type}
 
 namespace MRP
@@ -129,10 +129,6 @@ theorem sup_recHi :
 
 @[wt] theorem recHi_le (r) : t.recHi X π r ≤ (t.Z * X.total).full := by
   rw [ht.recHi_box]; exact Stack.box_le_full ..
-
-@[wt] theorem recLo_le (r) : t.recLo X π r ≤ t.recHi X π r := by
-  rw [ht.recHi_box, ht.recLo_box]
-  exact Stack.box_mono _ (fun _ => mul_le_mul' (ht.siteLo_le ..) le_rfl)
 
 @[wt] theorem prev_le (r) : t.prev X π r ≤ (t.Z * X.total).full :=
   Finset.sup_le fun _ _ => ht.recHi_le ..

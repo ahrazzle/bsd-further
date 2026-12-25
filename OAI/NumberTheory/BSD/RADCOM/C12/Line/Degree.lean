@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Line.Pencil
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Pic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
 
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 
@@ -23,18 +23,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
-open CategoryTheory
-
 variable {A : Type} [CommRing A] {X Y : Space A}
 variable {d e : Line X → ℝ} {D B : Line X}
 
 structure LinePencilDegree (d : Line X → ℝ) : Prop where
   iso {L M} : L.pic = M.pic → d L = d M
-  affine (L D) : D.HasPencil → d L + d (L+D+D) = 2 * d (L+D)
-  backward (L) : ∃ C, ∀ D : Line X, D.HasPencil → d (L-D) ≤ C
+  affine (L D) : D.HasPencil → d L + d (L + D + D) = 2 * d (L + D)
+  backward (L) : ∃ C, ∀ D : Line X, D.HasPencil → d (L - D) ≤ C
 
-def pencilSpan (X : Space A) : AddSubgroup (Line X) :=
-  AddSubgroup.closure {D | D.HasPencil}
+def pencilSpan (X : Space A) : AddSubgroup (Line X) := AddSubgroup.closure {D | D.HasPencil}
 
 lemma Line.HasPencil.mem (h : D.HasPencil) : D ∈ pencilSpan X :=
   AddSubgroup.subset_closure h
@@ -46,17 +43,9 @@ lemma theta_mem_pencilSpan {E : Curve} (f : X ⟶ E.X A) :
   rw [succ_nsmul] at three
   exact ((pencilSpan X).add_mem_cancel_left two).mp three
 
-def gain (d : Line X → ℝ) (L D : Line X) : ℝ := d (L+D) - d L
+def gain (d : Line X → ℝ) (L D : Line X) : ℝ := d (L + D) - d L
 
 namespace LinePencilDegree
-
-lemma pull (h : LinePencilDegree d) (f : X ⟶ Y) :
-    LinePencilDegree (fun L => d (L.pull f)) where
-  iso t := h.iso (congrArg f.pic t)
-  affine L B b := h.affine _ _ (b.pull f)
-  backward L := by
-    obtain ⟨c, hc⟩ := h.backward (L.pull f)
-    exact ⟨c, fun B p => hc _ (p.pull f)⟩
 
 lemma gain_iso (h : LinePencilDegree d) (L : Line X) (t : D.pic = B.pic) :
     gain d L D = gain d L B := by
@@ -66,24 +55,18 @@ lemma gain_iso (h : LinePencilDegree d) (L : Line X) (t : D.pic = B.pic) :
 private lemma step {G : Type*} [AddCommGroup G] (f : G → ℝ) (a : G)
     (h : ∀ x, f x + f (x+a+a) = 2 * f (x+a)) (x : G) (b : ℝ)
     (hb : ∀ n : ℕ, f (x - n • a) ≤ b) : f x ≤ f (x+a) := by
-  have it (n : ℕ) :
-      f (x - n • a) = f x + n * (f x - f (x+a)) ∧
-      f (x - n • a + a) - f (x - n • a) = f (x+a) - f x := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [succ_nsmul, ← sub_sub, sub_add_cancel, Nat.cast_succ]
-      have t := h (x - n • a - a)
-      rw [sub_add_cancel] at t
-      constructor
-      · linear_combination t + ih.1 - ih.2
-      · linear_combination -t + ih.2
-  by_contra! hlt
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b - f x) / (f x - f (x+a)))
-  have t := (div_lt_iff₀ (sub_pos.mpr hlt)).mp hn
-  have k := hb n
-  rw [(it n).1] at k
-  exact (not_lt.mpr k) (by linarith only [t])
+  -- Look backwards along the pencil. Convexity and the upper bound give
+  -- the first step, which the affine relation transports across x.
+  have first := nat_slope_nonpos (fun n => f (x - n • a)) (by
+    intro n
+    have step := h (x - n • a - a - a)
+    rw [sub_add_cancel, sub_add_cancel] at step
+    simp only [show n + 2 = n + 1 + 1 by rfl, succ_nsmul, ← sub_sub]
+    linarith only [step]) ⟨b, hb⟩
+  simp only [zero_smul, sub_zero, one_smul] at first
+  have step := h (x - a)
+  rw [sub_add_cancel] at step
+  linarith only [first, step]
 
 lemma gain_nonneg (h : LinePencilDegree d) (L) (p : D.HasPencil) :
     0 ≤ gain d L D := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Nat.Choose.Dvd
 public import Mathlib.Algebra.Group.ForwardDiff
@@ -61,8 +62,7 @@ lemma neg (hf : IsMahler m f) : IsMahler m (fun x => -f x) :=
   hf.post _ (fun _ _ => neg_add _ _)
 
 lemma sub (hf : IsMahler m f) (hg : IsMahler m g) : IsMahler m (fun x => f x - g x) := by
-  simp only [sub_eq_add_neg]
-  exact hf.add hg.neg
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
 
 lemma sum {ι : Type*} (s : Finset ι) {g : ι → ℤ → A}
     (h : ∀ i ∈ s, IsMahler m (g i)) : IsMahler m (fun x => ∑ i ∈ s, g i x) := by
@@ -192,10 +192,8 @@ lemma newton_nat (f : ℤ → A) (i : Fin m) :
   rw [zero_add, nsmul_one] at h
   simp only [h, Ring.choose_natCast, natCast_zsmul]
   rw [Fin.sum_univ_eq_sum_range (fun j => i.val.choose j • mcoeff f j)]
-  refine Finset.sum_subset (Finset.range_mono i.isLt) ?_
-  intro j _ hj
-  simp only [Finset.mem_range, not_lt] at hj
-  rw [Nat.choose_eq_zero_of_lt hj, zero_smul]
+  refine Finset.sum_subset (Finset.range_mono i.isLt) fun j _ hj => ?_
+  rw [Nat.choose_eq_zero_of_lt (by simpa using hj), zero_smul]
 
 lemma IsMahler.newton (hf : IsMahler m f) (x : ℤ) :
     f x = ∑ j : Fin m, Ring.choose x j • mcoeff f j :=
@@ -208,10 +206,8 @@ lemma mcoeff_eq_sum (f : ℤ → A) (i : Fin m) :
   simp_rw [zero_add, nsmul_one]
   show ∑ j ∈ Finset.range (i.val+1), g j = ∑ j : Fin m, g j
   rw [Fin.sum_univ_eq_sum_range]
-  refine Finset.sum_subset (Finset.range_mono i.isLt) ?_
-  intro j _ hj
-  simp only [Finset.mem_range, not_lt] at hj
-  simp [g, Nat.choose_eq_zero_of_lt hj]
+  refine Finset.sum_subset (Finset.range_mono i.isLt) fun j _ hj => ?_
+  simp [g, Nat.choose_eq_zero_of_lt (by simpa using hj)]
 
 lemma isMahler_periodic_one {p : ℕ} (hp : p.Prime)
     (h : ∀ x, f (x+p) = f x) (ht : p • f = 0) : IsMahler p f := by
@@ -231,9 +227,7 @@ lemma isMahler_periodic_one {p : ℕ} (hp : p.Prime)
 lemma isMahler_periodic {p e : ℕ} (hp : p.Prime)
     (h : ∀ x, f (x+p) = f x) (ht : p^e • f = 0) : IsMahler (p*e) f := by
   induction e generalizing f with
-  | zero =>
-    rw [pow_zero, one_smul] at ht
-    rw [ht]; exact .zero
+  | zero => exact isMahler_zero_iff.mpr (by simpa using ht)
   | succ e ih =>
     rw [Nat.mul_succ, add_comm, IsMahler, iterate_add_apply]
     apply isMahler_periodic_one hp

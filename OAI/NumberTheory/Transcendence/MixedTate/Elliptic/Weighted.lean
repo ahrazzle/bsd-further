@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Upper
@@ -36,14 +37,14 @@ lemma coe_times {M : ℕ} (hM : 0 < M) (τ : ℍ) :
 
 /-- Analytic input. -/
 class Weighted : Prop where
-  analytic_X {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ) :
-    AnalyticAt ℂ (fun p : ℂ × ℂ => weierX (ofComplex p.1) p.2) ((τ : ℂ), t)
-  analytic_Y {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ) :
-    AnalyticAt ℂ (fun p : ℂ × ℂ => weierY (ofComplex p.1) p.2) ((τ : ℂ), t)
-  lambert : ∃ L : LambertData,
-    ∀ (τ : ℍ) (t q u v : ℂ),
-      Complex.exp (ω * (τ : ℂ)) = q → Complex.exp (ω * t) = u → u * v = q →
-      LambertDomain q u → LambertDomain q v →
-      t ∉ lat τ ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v
+  analytic_X {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ)
+    : AnalyticAt ℂ (fun p : ℂ × ℂ => weierX (ofComplex p.1) p.2) ((τ : ℂ), t)
+  analytic_Y {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ)
+    : AnalyticAt ℂ (fun p : ℂ × ℂ => weierY (ofComplex p.1) p.2) ((τ : ℂ), t)
+  lambert
+    : ∃ L : LambertData, ∀ (τ : ℍ) (t q u v : ℂ),
+      Complex.exp (ω * (τ : ℂ)) = q → Complex.exp (ω * t) = u → u * v = q → LambertDomain q u
+        → LambertDomain q v
+        → t ∉ lat τ ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic

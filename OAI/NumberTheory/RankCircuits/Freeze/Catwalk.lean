@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Remit
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth
-
-set_option synthInstance.maxSize 4096
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
@@ -27,10 +26,9 @@ theorem small_shear (l : Low s) {u : ℝˢ} (h : NS u) :
     standardize; exact ⟨Int.floor_le r, Int.lt_floor_add_one r⟩
   trop [h.bounded, g (u * (shearBase * hsqrt s.a))]
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
-variable [z.Weld] [z.RichHarp]
+variable [z.Weld]
 
 set_option linter.unusedSectionVars false
 

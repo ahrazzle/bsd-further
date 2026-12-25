@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailDefs
@@ -41,9 +42,10 @@ def ENet [One V] [LE V] (l : Filter ι) (d : ∀ i, Deg (L i) V) : Prop :=
   ∃ c, ∀ᶠ i in l, (d i).EBound c
 
 /-- Bounded recovering flags, analogous to `Deg.Recover` for cuts. -/
-structure FlagRec {l : Filter ι} (C : RankCone l L M)
-    (d : ∀ i, Deg (L i) V) (D : Deg M V)
-    (xs : ∀ i, F (L i)) (x : F M) : Prop where
+structure FlagRec
+    {l : Filter ι} (C : RankCone l L M)
+    (d : ∀ i, Deg (L i) V) (D : Deg M V) (xs : ∀ i, F (L i)) (x : F M)
+    : Prop where
   rep : C.BRep xs x
   reg : D.FinReg x
   ev : ∀ᶠ i in l, (d i).FinReg (xs i)
@@ -51,8 +53,8 @@ structure FlagRec {l : Filter ι} (C : RankCone l L M)
 end
 
 /-- Scalar energy limit. -/
-structure ELimit {l : Filter ι} (C : RankCone l L M)
-    (d : ∀ i, Deg (L i) ℝ) (D : Deg M ℝ) : Prop where
+structure ELimit {l : Filter ι} (C : RankCone l L M) (d : ∀ i, Deg (L i) ℝ) (D : Deg M ℝ)
+    : Prop where
   net : ENet l d
   relax : Relax l C.Rep d D
 

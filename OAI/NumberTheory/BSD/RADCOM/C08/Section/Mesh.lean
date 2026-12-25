@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Cell
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.MeshAPI
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -17,24 +18,25 @@ variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {R : Rotor W G}
 namespace CoreAction
 variable {ι : Type} [Fintype ι]
 
-
-/-- Simultaneous approximation of pressure and lift of competitors
-at a finite set of widths. -/
-public structure MeshApprox (Φ : CoreAction W G) (A : W.C.Ob) (X : W.G.Cut)
-    (p : Pens ι W.G.Cut) (F : Finset ℝ) (ε : ℝ) (S : W.C.Ob) (D : W.G.Cut) : Prop where
+/--
+Simultaneous approximation of pressure and lift of competitors
+at a finite set of widths.
+-/
+public structure MeshApprox
+    (Φ : CoreAction W G) (A : W.C.Ob) (X : W.G.Cut) (p : Pens ι W.G.Cut) (F : Finset ℝ) (ε : ℝ)
+    (S : W.C.Ob) (D : W.G.Cut)
+    : Prop where
   neutral : W.Neutral S
   rank : W.r S = 1
   code : Φ.Code (A * S) D
-  approx (z : Z G) {t : ℝ} (ht : t ∈ F) :
-    |W.cap (A * S) (Φ.tr (A * S) D z) (z.R*t) -
-      ((W.D A).restrict (· ≤ Φ.tr A X z)).P (Φ.trPens A p z) (z.R*t)| ≤ z.R * ε
-  lift (z : Z G) {t : ℝ} (ht : t ∈ F) {Y : W.G.Cut}
-      (hy : W.Reg A Y) (hle : Y ≤ Φ.tr A X z) :
-    ∃ Y', W.Reg (A * S) Y' ∧ Y' ≤ Φ.tr (A * S) D z ∧
-      dist Y' (Y * (W.η.ob S).full) ≤ ε ∧
-      (W.D A).pObj (Φ.trPens A p z) (z.R*t) Y ≤
-        W.deg (A*S) Y' + z.R*t*len Y' + z.R*ε
-
+  approx (z : Z G) {t : ℝ} (ht : t ∈ F)
+    : |W.cap (A * S) (Φ.tr (A * S) D z) (z.R*t) -
+        ((W.D A).restrict (· ≤ Φ.tr A X z)).P (Φ.trPens A p z) (z.R*t)|
+      ≤ z.R * ε
+  lift (z : Z G) {t : ℝ} (ht : t ∈ F) {Y : W.G.Cut} (hy : W.Reg A Y) (hle : Y ≤ Φ.tr A X z)
+    : ∃ Y',
+      W.Reg (A * S) Y' ∧ Y' ≤ Φ.tr (A * S) D z ∧ dist Y' (Y * (W.η.ob S).full) ≤ ε
+        ∧ (W.D A).pObj (Φ.trPens A p z) (z.R * t) Y ≤ W.deg (A * S) Y' + z.R * t * len Y' + z.R * ε
 
 variable {A : W.C.Ob} {X : W.G.Cut} {p : Pens ι W.G.Cut} {F : Finset ℝ} {ε : ℝ}
 
@@ -112,8 +114,7 @@ private lemma MeshApprox.of_refine {n : ℕ} (hn : 0 < n) {S D}
     simpa only [trPens,Pens.map_refine,Pens.scale_refine,Deg.pObj_refine _ _ hn]
       using h.lift z ht hy l
 
-variable [C08.CoreTheory] [C08.SectionTheory]
-  [W.Core] [W.Scaled] [R.Law] [R.HasTapes]
+variable [W.Core] [W.Scaled] [R.Law] [R.HasTapes]
 
 private lemma exists_cells (hp : p.Nonneg) :
     ∃ (T : ι → W.C.Ob) (J : ι → W.G.Cut),

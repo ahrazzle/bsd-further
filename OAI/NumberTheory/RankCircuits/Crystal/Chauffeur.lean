@@ -21,7 +21,6 @@ end OAI.NumberTheory.RankCircuits.Igneous
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive) {A : ActorMat z.E}
 
@@ -52,7 +51,6 @@ lemma stagePilot_hom {s} (hs : z.main.Live s) (h : Varnish z.E A) :
   z.main.pilot_hom hs (z.ready_varnish h)
 
 end
-variable [PlaceAPI]
 
 lemma tether_stagePilot {s p} (hs : z.main.Live s) (hp : z.main.Has p)
     (hr : ¬ z.k.Ram p) (hb : Harbor z.E p) (h : Varnish z.E A) :

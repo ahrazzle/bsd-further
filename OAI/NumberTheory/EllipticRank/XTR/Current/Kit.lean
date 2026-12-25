@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Current.Air
 public import OAI.NumberTheory.EllipticRank.XTR.Current.Cycle
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Current.Cycle
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Current
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
@@ -16,7 +16,6 @@ open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
 @[trop_trigger Scale.v] theorem root_cmp :
     (root.v ≼ₐ[(base:ℝˢ)] 1) ∧ ((base:ℝˢ) ≼ₐ[root.v] 1) :=
   SlackS_cmp _
-
 
 def cols : ℕˢ := base^100
 @[trop_trigger hnatCast] theorem cols_cast : (cols:ℝˢ) = (base:ℝˢ)^100 := by
@@ -37,9 +36,6 @@ def height : ℕˢ := cols^5
   unfold height; push_cast; rfl
 
 abbrev Depth := HFin height
-instance : Nonempty Depth := by
-  have a : (0:ℝˢ) < height := by trop
-  unfold Depth; standardize with a; exact ⟨⟨0,by exact_mod_cast a⟩⟩
 
 instance : root.Small Depth := Scale.small_hFin (by trop)
 
@@ -65,14 +61,8 @@ def steps : ℕˢ := cols^11
   unfold steps; push_cast; rfl
 
 abbrev Iter := HFin steps
-instance : Nonempty Iter := by
-  have a : (0:ℝˢ) < steps := by trop
-  unfold Iter; standardize with a; exact ⟨⟨0,by exact_mod_cast a⟩⟩
 
 instance : root.Small Iter := Scale.small_hFin (by trop)
-
-@[trop_trigger hnatCast] theorem Iter_card : (hcard Iter:ℝˢ) = steps := by
-  unfold Iter; rw [hcard_hFin]
 
 abbrev Row := Piece ×ᵢ Depth
 /-- Bit matrix. Rows chunked into pieces. -/

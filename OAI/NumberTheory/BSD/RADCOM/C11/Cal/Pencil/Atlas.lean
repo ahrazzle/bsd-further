@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Select
@@ -43,8 +44,7 @@ lemma strip_dot (v : Λ → I → ℤ) (l : Λ) (x) :
   rw [Beta.sq_dot, Form.quad, Form.bilin_eq, strip_block]
   simp [SymMat.ev_sq, two_mul, pow_two]
 
-def axis (k : Λ → I) : Atlas I Λ :=
-  strip (fun l => Pi.single (k l) 1)
+def axis (k : Λ → I) : Atlas I Λ := strip (fun l => Pi.single (k l) 1)
 
 lemma axis_dot (k : Λ → I) (l) (x) :
     ((1 : Beta).sq x).dot ((axis k).cost l) = 2 * (x (k l))^2 := by
@@ -64,22 +64,20 @@ lemma axis_local {k k' : Λ → I} {l l'} (h : k l = k' l') :
 variable (π : Λ → Equiv.Perm I) (o : Bool)
 
 def root (i : I) (l : Λ) : I × Bool → ℤ :=
-  Pi.single (i,false) 1 + Pi.single (π l i,true) (direction o)
+  Pi.single (i, false) 1 + Pi.single (π l i, true) (direction o)
 
 lemma rowT_root (i l x) :
     rowT 0 (root π o i l) x = x (i,false) + direction o • x (π l i,true) := by
   simp [rowT, root, Pi.single_apply, add_smul, ite_smul, Finset.sum_add_distrib]
 
-def J (i : I) : Atlas (I × Bool) Λ :=
-  strip (root π o i)
+def J (i : I) : Atlas (I × Bool) Λ := strip (root π o i)
 
 lemma J_dot (i l x) :
     ((1 : Beta).sq x).dot ((J π o i).cost l) =
       2 * (x (i,false) + direction o * x (π l i,true))^2 := by
   simp [J, strip_dot, root, dotProduct, Pi.single_apply, add_mul, ite_mul, Finset.sum_add_distrib]
 
-def path (s : Finset I) (t : I → Bool) : Atlas (I × Bool) Λ :=
-  ∑ i ∈ sᶜ, sign (t i) • J π o i
+def path (s : Finset I) (t : I → Bool) : Atlas (I × Bool) Λ := ∑ i ∈ sᶜ, sign (t i) • J π o i
 
 lemma path_univ (t) : path π o Finset.univ t = 0 := by simp [path]
 
@@ -93,8 +91,7 @@ variable (t : I → Bool)
 def diagonal : Atlas (I × Bool) Λ :=
   ∑ i, sign (t i) • (axis (fun _ => (i,false)) + axis (fun l => (π l i,true)))
 
-def paint : Atlas (I × Bool) Λ :=
-  path π o ∅ t - diagonal π t
+def paint : Atlas (I × Bool) Λ := path π o ∅ t - diagonal π t
 
 lemma paint_dot (l x) :
     ((1 : Beta).sq x).dot ((paint π o t).cost l) =
@@ -151,10 +148,10 @@ lemma sigma_le : (Fintype.card I : ℝ) * sigma I ^ 2 ≤ 1 := by
 
 def vector : PairVec I →ₗ[ℝ] (I × Bool → ℝ) where
   toFun z
-    | (i,false) => scale I * (sign (t i) * z.1 i)
-    | (i,true) => scale I * (direction o * z.2 i)
-  map_add' _ _ := by ext ⟨_,_ | _⟩ <;> simp [mul_add]
-  map_smul' _ _ := by ext ⟨_,_ | _⟩ <;> simp <;> ring
+    | (i, false) => scale I * (sign (t i) * z.1 i)
+    | (i, true) => scale I * (direction o * z.2 i)
+  map_add' _ _ := by ext ⟨_, _ | _⟩ <;> simp [mul_add]
+  map_smul' _ _ := by ext ⟨_, _ | _⟩ <;> simp <;> ring
 
 def create : Scheme I Λ where
   atlas := paint π o t
@@ -192,8 +189,7 @@ lemma create_hits : (create π o t).Hits π where
     · exact ⟨0, by simp [create, vector]⟩
 
 variable (I) in
-def audit : DForm (I × Bool) :=
-  ∑ j : I × Bool, (sigma I / 4) • (1 : Beta).sq (Pi.single j 1)
+def audit : DForm (I × Bool) := ∑ j : I × Bool, (sigma I / 4) • (1 : Beta).sq (Pi.single j 1)
 
 lemma audit_nonneg : 0 ≤ audit I :=
   Finset.sum_nonneg fun _ _ => smul_nonneg

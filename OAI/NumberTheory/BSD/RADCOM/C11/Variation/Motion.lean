@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Splay
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Pad
@@ -31,16 +32,20 @@ def petition : Petition d.v N I J where
   o i := ⟨(P.o i).rate, (P.o i).pen.map d.f, d.A.adj * (P.o i).twist⟩
   psd := HMat.push_nonneg P.psd _
   path := P.path
-  label := ⟨fun n => d.cyl.reg (P.label.reg n), d.cyl.mono.comp P.label.mono,
+  label := ⟨
+    fun n => d.cyl.reg (P.label.reg n),
+    d.cyl.mono.comp P.label.mono,
     by rw [Function.comp_apply, P.label.bot, d.cyl.bot],
-    by rw [Function.comp_apply, P.label.top_eq, d.cyl.top]⟩
+    by rw [Function.comp_apply, P.label.top_eq, d.cyl.top]
+  ⟩
   offer i := ⟨(P.offer i).nonneg, fun j => d.cyl.reg ((P.offer i).reg j)⟩
 
 def tangent : Loc D →L[ℝ] Loc d.J :=
-  LinearMap.toContinuousLinearMap
-  { toFun := fun p => (d.T * p.1, p.2)
+  LinearMap.toContinuousLinearMap {
+    toFun := fun p => (d.T * p.1, p.2)
     map_add' := by intros; simp [QMat.mul_add]
-    map_smul' := by intros; simp [QMat.mul_smul] }
+    map_smul' := by intros; simp [QMat.mul_smul]
+  }
 
 lemma tangent_dirs (i) :
     d.tangent (P.dirs β i) = (d.petition P).dirs β i := by
@@ -53,7 +58,7 @@ lemma tangent_dirs (i) :
 
 variable (x : QCol D)
 
-def shift (p : Loc D) := d.δ^2 • p.1 - x
+def shift (p : Loc D) := d.δ ^ 2 • p.1 - x
 
 def step (p : Loc D) : Loc d.J := (d.mix p.1 (d.shift x p), p.2)
 
@@ -248,7 +253,7 @@ lemma basic :
 
 public theorem dual : c.Dual β e := by
   intro Y hy N I J _ _ _ _ _ _ _ a m B o hm hb ho
-  exact s.basic (⟨Y,a,m,B,o,hy,hm,hb,ho⟩ : Petition c N I J)
+  exact s.basic (⟨Y, a, m, B, o, hy, hm, hb, ho⟩ : Petition c N I J)
 
 end Splay
 end OAI.NumberTheory.BSD.RADCOM.Variation

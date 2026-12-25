@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Brew
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Extension
@@ -22,7 +23,6 @@ open OAI.NumberTheory.RankCircuits DeskTheory Proof XCfg Filter Topology Dusk
 variable {K : Type} [Field K] [NumberField K] {D : Deck}
 variable {B : TPM.Board D K} {u : Ultrafilter ℕ+} {T : TPM.Table B u} {l : Lift B u}
 variable {Ω α β : Type}
-
 
 def morning (j : Clock) : Clock := j ⊔ 0
 
@@ -248,8 +248,10 @@ lemma budget (q : Script K) (f : α → q.A)
 end Cellar
 open Cellar
 
-/-- A package is allowed if backed by a Ready reel, where port
-alphabet may be smaller and package height allowance may be larger. -/
+/--
+A package is allowed if backed by a Ready reel, where port
+alphabet may be smaller and package height allowance may be larger.
+-/
 structure Lien (b : Brew T l) (P : Package D K α) where
   A : Type
   x : XReel b.C P.Ω A
@@ -280,11 +282,12 @@ lemma ready : P.Ready where
   h := w.ok.ht_nonneg.trans w.h
 
 def send {g : α → β} (i : Function.Injective g) : Lien b (P.send g) :=
-  ⟨w.A,w.x,w.ok,g ∘ w.f,i.comp w.inj,congrArg (g ∘ ·) w.read,w.state,w.e,w.h⟩
+  ⟨w.A, w.x, w.ok, g ∘ w.f, i.comp w.inj, congrArg (g ∘ ·) w.read, w.state, w.e, w.h⟩
 
 omit w in
-private def composePi {I : Type} [Fintype I] {Y : I → Type} {g : ∀ i, Package D K (Y i)}
-    (z : ∀ i, Lien b (g i)) : Lien b (Package.pi g) where
+private def composePi
+    {I : Type} [Fintype I] {Y : I → Type} {g : ∀ i, Package D K (Y i)} (z : ∀ i, Lien b (g i))
+    : Lien b (Package.pi g) where
   A := ∀ i, (z i).A
   x := XReel.pi (fun i => (z i).x)
   ok := XReel.Ready.pi (fun i => (z i).ok)
@@ -297,8 +300,9 @@ private def composePi {I : Type} [Fintype I] {Y : I → Type} {g : ∀ i, Packag
     change _ = b.render v (α := ∀ i, (g i).Ω) (∑ i, pull _ _)
     rw [map_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [(z i).state, b.pull]
-  e := (Finset.sum_congr rfl (fun i _ => (z i).e)).trans
-    (XReel.H_tuple (fun i => (z i).ok.roll) (fun _ => id)).symm
+  e :=
+    (Finset.sum_congr rfl (fun i _ => (z i).e)).trans
+      (XReel.H_tuple (fun i => (z i).ok.roll) (fun _ => id)).symm
   h := (XReel.ht_pi (fun i => (z i).ok)).trans (Finset.sum_le_sum fun i _ => (z i).h)
 
 omit w in
@@ -364,7 +368,7 @@ def Brew.prizes (b : Brew T l) : Prizes D K (means T l) where
   pi h := Lien.pi (fun i => (h i).some)
   send h i := ⟨h.some.send i⟩
   revenue h := h.some.revenue
-  award h q := Lien.award ⟨_,_,q⟩ h.some
+  award h q := Lien.award ⟨_, _, q⟩ h.some
 
 def Brew.pkg (b : Brew T l) (x : XStation b.C α) : Package D K α :=
   ⟨x.Ω, x.reel.port, fun v j => b.render v (x.reel.shot (morning j)).cfg, x.reel.e, x.ready.ht⟩

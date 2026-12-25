@@ -7,7 +7,8 @@ import all OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Exterior
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Geo
-open Real OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
+open Real OAI.NumberTheory.Transcendence.Tensor
+  OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 
 public lemma vol_nonneg (X : Type) [Finite X] [Nonempty X] : 0 ≤ vol X :=
   log_nonneg (by exact_mod_cast Nat.card_pos (α:=X))
@@ -29,7 +30,7 @@ variable {Y : Type}
 /-- Integral sparsity of four-terminal tensors. -/
 public structure Sparse (V : Quad X Y → K) : Prop where
   sign : ∀ z, V z = 0 ∨ V z = 1 ∨ V z = -1
-  unique (x : X × X) (r t u : Y) : V (x,r,t) ≠ 0 → V (x,r,u) ≠ 0 → t = u
+  unique (x : X × X) (r t u : Y) : V (x, r, t) ≠ 0 → V (x, r, u) ≠ 0 → t = u
 
 private lemma sparseZero : Sparse (0 : Quad X Y → K) :=
   ⟨fun _ => Or.inl rfl, fun _ _ _ _ h => (h rfl).elim⟩
@@ -49,15 +50,19 @@ private lemma v_contract (j : Fin Q) (u : Level Q b) (s : Level Q (b+1)) :
   unfold contract
   split <;> simp [sign]
 
-private def plus : Cut v X (Level Q (b+1)) (Level Q (b+2)) :=
-  ⟨fun i r k => create K (e i) k r,
-    fun j t k => contract K (e j) t k,
-    fun _ _ _ => v_create .., fun _ _ _ => v_contract ..⟩
+private def plus : Cut v X (Level Q (b + 1)) (Level Q (b + 2)) := ⟨
+  fun i r k => create K (e i) k r,
+  fun j t k => contract K (e j) t k,
+  fun _ _ _ => v_create ..,
+  fun _ _ _ => v_contract ..
+⟩
 
-private def minus : Cut v X (Level Q (b+1)) (Level Q b) :=
-  ⟨fun i t k => create K (e i) t k,
-    fun j r k => contract K (e j) k r,
-    fun _ _ _ => v_create .., fun _ _ _ => v_contract ..⟩
+private def minus : Cut v X (Level Q (b + 1)) (Level Q b) := ⟨
+  fun i t k => create K (e i) t k,
+  fun j r k => contract K (e j) k r,
+  fun _ _ _ => v_create ..,
+  fun _ _ _ => v_contract ..
+⟩
 
 private lemma plus_entry (i j : X) (r t : Level Q (b+1)) :
     (plus v e).eval ((i,j),r,t) =

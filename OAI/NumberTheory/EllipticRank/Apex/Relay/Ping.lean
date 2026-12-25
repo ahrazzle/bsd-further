@@ -1,13 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Surface
 public import OAI.NumberTheory.EllipticRank.ANG.Crossing
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
@@ -41,8 +40,7 @@ def gate (f : A.Wire → E.Ω → ZMod 2) (u : E.Ω) := fun z => sum f z u
 variable [Fintype A.X] [Fintype A.Y]
 
 /-- Raw (no projection) output associated with a probe. -/
-def call (B : Beacon A E.a) (f : A.Wire → E.Ω → ZMod 2) (j) :=
-  chord (B.joins j) f
+def call (B : Beacon A E.a) (f : A.Wire → E.Ω → ZMod 2) (j) := chord (B.joins j) f
 
 lemma Typed.color (h : Typed f) (j) : Colorful (call B f j) :=
   .sum fun _ _ => (h _).color.mul (h _).color

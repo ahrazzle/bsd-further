@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Degree
 public import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Web
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.SectionTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Section
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
@@ -32,8 +32,8 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 set_option linter.unusedSectionVars false
 
 variable [EvalTheory] [ST.UpgradeService]
-  [KernelTheory] [PrSlotTheory] [InputThm] [C08.CoreTheory] [C08.SectionTheory]
-  [C08.PhasePriceTheory] [C08.SectionDiagTheory] [TensorPressureTheory]
+  [KernelTheory] [PrSlotTheory] [InputThm]
+  [C08.PhasePriceTheory] [TensorPressureTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]

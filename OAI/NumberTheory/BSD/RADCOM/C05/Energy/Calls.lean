@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.FlagLaw
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 import OAI.NumberTheory.HeckeWeil.AR.Layers
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 /-!
 # Energy, calls and puts
@@ -36,12 +37,8 @@ lemma tailLen_cost (x : F L) :
 
 private lemma integral_both {f : ℝ → ℝ} (hf : Integrable f) :
     ∫ t in Ioi 0, f t + f (-t) = ∫ t, f t := by
-  rw [integral_add hf.restrict hf.comp_neg.restrict, ← integral_add_compl
-    (s := Ioi 0) measurableSet_Ioi hf]
-  congr 1
-  rw [compl_Ioi, integral_Iic_eq_integral_Iio]
-  simpa using (Measure.measurePreserving_neg volume).setIntegral_preimage_emb
-    (MeasurableEquiv.neg ℝ).measurableEmbedding f (Iio 0)
+  rw [integral_add hf.restrict hf.comp_neg.restrict, integral_comp_neg_Ioi, neg_zero, add_comm,
+    intervalIntegral.integral_Iic_add_Ioi hf.integrableOn hf.integrableOn]
 
 lemma put_nonneg (hd : d.Feasible) (ht : d.Reg ⊤) (t) : 0 ≤ d.put t :=
   sub_nonneg.mpr (hd.score_le_H t ht)

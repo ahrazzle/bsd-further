@@ -202,14 +202,5 @@ lemma inj (h : U ≤ A.top x) (h' : U' ≤ A.top x) :
 
 variable [W.Strict] [V.Strict]
 
-lemma left (x) (h : U ≤ A.top y) :
-    P.cut (x*y) (A.top x * U) = B.top x * P.cut y U := by
-  have a := P.map (.swap y x) (A.mul_le h le_rfl)
-  have ea : A.arr (.swap y x) = (A.host y).swap (A.host x) := by
-    simp [A.arr_eq, A.host_eq]
-  have eb : B.arr (.swap y x) = (B.host y).swap (B.host x) := by
-    simp [B.arr_eq, B.host_eq]
-  rwa [P.right x h, ea, eb, Ob.map_swap_mul h le_rfl, Ob.map_swap_mul (P.le h) le_rfl] at a
-
 end Coh.Comparison
 end OAI.NumberTheory.BSD.RADCOM

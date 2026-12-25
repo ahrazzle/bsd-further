@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,18 +10,13 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Trio
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} (q : k.Trio)
-variable [Soundness]
 variable (u : q.game.Run) (d : pile → q.game.game.D)
 
 
-omit [Soundness] in
 def bundle (H : q.High) (L : ∀ i, q.Low i) : q.game.Cards :=
   fan H L
 
@@ -33,15 +29,12 @@ private theorem cost_eq (P : k.space.Flag) (Y : q.game.Cards) (b : ∀ i, (Y i).
   rw [← add_assoc]
   rfl
 
-omit [Soundness] in
 private theorem team_bundle {P H L} (t : q.Team P H L) :
     (∀ i, (q.bundle H L i).box q.A) ∧ q.game.Team P (q.bundle H L) := by
   have b : ∀ i, (q.bundle H L i).box q.A := fan t.boxH t.boxL
   have le : q.A ≤ q.game.A := le_trans (show q.A ≤ q.A+2 by cash) q.game.room
   exact ⟨b, .mk (t.box.mono le) t.portraitH.fixed
     (fun i => (b i).mono le) (fan t.portraitH t.portraitL)⟩
-
-variable [Tight]
 
 theorem response (pd : u.Paid) (sel : u.Select d) :
     q.Response (u.target high) (fun i => u.target (low i))
@@ -52,7 +45,6 @@ theorem response (pd : u.Paid) (sel : u.Select d) :
   portraitH := u.portrait pd high (d high)
   portraitL i := u.portrait pd (low i) (d (low i))
   grid := q.public_on u.grid u.box
-  gridH := q.public_on (u.answer_grid _ _) (u.answer_box _ _)
   gridL _ := q.public_on (u.answer_grid _ _) (u.answer_box _ _)
   clean := by
     refine ⟨u.fits, fun t => ?_⟩
@@ -76,12 +68,9 @@ end OAI.NumberTheory.RankCircuits.SQ.Setup.Trio
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Square Setup Setup.Trio NSA
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 /-- Seam discharged. -/
-theorem vfSweep [Soundness] [Tight] : VFSweep where
+theorem vfSweep : VFSweep where
   sweep := by
     intro z k q I hI H L lh ll
     let T := fun b => q.bundle (H b) (L b)

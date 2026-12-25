@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Root
@@ -30,8 +31,10 @@ lemma Transfers.at_deg {p} (h : Transfers b U V p)
     p t * coeff (U d) D s t = coeff (V d) D s t * p s := by
   subst d; exact h _ hd _ hs t
 
-/-- Reconstruction of a path. The high codes, after removing the `tau` gauges,
-are normalized with the displayed root coordinates. -/
+/--
+Reconstruction of a path. The high codes, after removing the `tau` gauges,
+are normalized with the displayed root coordinates.
+-/
 structure Trace (B : Base T k) (b : ℕ) (U : ℕ → Set (T → R)) where
   tau : T → Rˣ
   based : tau 0 = 1
@@ -89,15 +92,16 @@ lemma Trace.read (A : Trace B b U) (A' : Trace B b V)
     intro D hc s hs t
     simpa only [qc] using qlow.at_deg (by decide) hc hs t
 
-/-- Horizontal and vertical interpolation commute around rectangles.
+/--
+Horizontal and vertical interpolation commute around rectangles.
 `hor y d` is the degree d horizontal code at height y.
 `vert x d` is the vertical code at x.
 -/
 structure Grid (B : Base T k) (b : ℕ) (hor vert : T → ℕ → Set (T → R)) : Prop where
   row (y) : High B b (hor y)
   col (x) : High B b (vert x)
-  exchange (D : Finset T) (hd : b ≤ D.card) (s) (hs : s ∈ D) (t) :
-    Transfers b (vert s) (vert t) (fun y => coeff (hor y D.card) D s t)
+  exchange (D : Finset T) (hd : b ≤ D.card) (s) (hs : s ∈ D) (t)
+    : Transfers b (vert s) (vert t) (fun y => coeff (hor y D.card) D s t)
 
 variable {hor vert : T → ℕ → Set (T → R)}
 
@@ -150,8 +154,10 @@ lemma Grid.strip_row (G : Grid B b hor vert) (A : Trace B b (hor 0))
   change strip (p * A.tau) _ = _
   rw [strip_comp, e, A.eqn hd]
 
-/-- A simultaneous reconstruction. Coordinates commute and all outputs
-commute with any element that intertwines all the given codes. -/
+/--
+A simultaneous reconstruction. Coordinates commute and all outputs
+commute with any element that intertwines all the given codes.
+-/
 structure Recovery (B : Base T k) (b : ℕ) (hor vert : T → ℕ → Set (T → R)) where
   tau : T → T → Rˣ
   based : tau 0 0 = 1
@@ -162,11 +168,11 @@ structure Recovery (B : Base T k) (b : ℕ) (hor vert : T → ℕ → Set (T →
   row {d} (hd : b ≤ d) (y) : strip (fun x => tau x y) (hor y d) = H d
   col {d} (hd : b ≤ d) (x) : strip (tau x) (vert x d) = V d
   commute : Commute zh.X zv.X ∧ Commute zh.X zv.Y ∧ Commute zh.Y zv.X ∧ Commute zh.Y zv.Y
-  central (p : R)
-    (hr : ∀ y, Transfers b (hor y) (hor y) (fun _ => p))
-    (hc : ∀ x, Transfers b (vert x) (vert x) (fun _ => p)) :
-    (∀ x y, Commute p (tau x y : R)) ∧
-    (Commute p zh.X ∧ Commute p zh.Y) ∧ (Commute p zv.X ∧ Commute p zv.Y)
+  central
+    (p : R) (hr : ∀ y, Transfers b (hor y) (hor y) (fun _ => p))
+    (hc : ∀ x, Transfers b (vert x) (vert x) (fun _ => p))
+    : (∀ x y, Commute p (tau x y : R)) ∧ (Commute p zh.X ∧ Commute p zh.Y)
+      ∧ (Commute p zv.X ∧ Commute p zv.Y)
 
 lemma Grid.recover (G : Grid B b hor vert) : Nonempty (Recovery B b hor vert) := by
   let A := fun y => Classical.choice (G.row y).trace
@@ -181,7 +187,6 @@ lemma Grid.recover (G : Grid B b hor vert) : Nonempty (Recovery B b hor vert) :=
     have h := (A 0).read (A 0) (G.row 0) (G.row 0) (hr 0)
     have v (x) := (C x).read (C x) (G.col x) (G.col x) (hc x)
     exact ⟨fun x y => Commute.mul_right ((v x).1 y) (h.1 x), h.2, (v 0).2⟩
-
 
 omit [Infinite T] in
 /-- If the gauged interpolation arrows at just one degree are available

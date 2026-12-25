@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Link
 public import OAI.NumberTheory.EllipticRank.ANG.Inherit
@@ -13,16 +14,13 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
-open Theater Frame
 variable {t : Theater} {r : Shard} {a b : Shape (t.g r)}
 
 variable {F : t.Frame r} {A B : Type}
 
 /-- Pile cashing a track via the LEX coin relation. -/
-abbrev Matched (x : F.Track a) (p : Pile t r a) :=
-  Share F.τ F.deck x.sig p.packet
+abbrev Matched (x : F.Track a) (p : Pile t r a) := Share F.τ F.deck x.sig p.packet
 
 namespace Matched
 

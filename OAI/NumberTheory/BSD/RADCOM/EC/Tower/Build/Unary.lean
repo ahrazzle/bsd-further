@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
@@ -11,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 /-!
 # Unary cases of the tower laws
 
-By the WidthRank input, at positive unary width `q`, dimensions at
+By `Curve.finrank_width`, at positive unary width `q`, dimensions at
 sufficiently divisible levels `D` equal `D² q`. Thus pencil lifting
 holds by dimension count.
 
@@ -70,14 +71,14 @@ private lemma rank_le [T.Levels] (h : W.Step) (ha : a ∈ T.H (-W)) (hne : a ≠
 
 end Opposite
 
-variable [Curve.WidthRank] [T.CoreBridge]
+variable [T.CoreBridge]
 
 private lemma rank (T : Tower) [T.CoreBridge] (i : ℕ) (hq : 0 < q) :
     ∀ᶠ D in divFilter, (finrank KB (T.level D (q • diagId {i})) : ℝ) = D^2 * (q : ℝ) := by
   have h : (q • diagId {i}).Allowed := (Graded.diagId _).rat_smul _
   filter_upwards [divFilter.eventually_pos,h.eventually_doubled_sq] with D hD hd
   rw [(T.levelEquiv hD hd.standard).finrank_eq, levelLine,
-    Curve.WidthRank.finrank T.E kbI (s := {i}) hd.standard]
+    T.E.finrank_width kbI (s := {i}) hd.standard]
   all_goals
     rw [← Nat.cast_smul_eq_nsmul ℝ, ← Rat.cast_smul_eq_qsmul ℝ, smul_smul, Nat.cast_pow]
   · rw [smul_restr, restr_diagId, det_smul, abs_of_pos (by positivity)]

@@ -10,8 +10,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set
 
 /-- Equality in the basic concavity estimate. -/
-def Rotates {X : Type*} [Cone X] (x y z : X) : Prop :=
-  pair (cadd x y) z = pair x z + pair y z
+def Rotates {X : Type*} [Cone X] (x y z : X) : Prop := pair (cadd x y) z = pair x z + pair y z
 
 /-- Cone-flat, not necessarily closed. -/
 structure ConeFlat {X : Type*} [Cone X] (S : Set X) : Prop where
@@ -174,8 +173,9 @@ lemma exists_maxFlat_pair (x y : X) : ∃ S, MaxFlat S ∧ x ∈ S ∧ y ∈ S :
     h (mem_coneJoin (coneFlat_ray x).zero_mem y)⟩
 
 section
-variable {Y : Type*} [Cone Y] {f : X → Y} {c : ℝ}
-  (hz : f 0 = 0) (hd : ∀ x y, dist (f x) (f y) = c * dist x y)
+variable
+  {Y : Type*} [Cone Y]
+  {f : X → Y} {c : ℝ} (hz : f 0 = 0) (hd : ∀ x y, dist (f x) (f y) = c * dist x y)
 
 open scoped unitInterval
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.ViewLeak
@@ -6,11 +7,9 @@ public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Pt
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.View g} (x : V.Pt) (y : W.Pt)
 variable {f k : V.carrier ⟶ₕ W.carrier}
 

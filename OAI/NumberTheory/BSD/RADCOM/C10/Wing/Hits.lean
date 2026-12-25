@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Cloud
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Presentation
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Criterion for the rotor estimates
@@ -53,7 +53,7 @@ private theorem cloud_lift {X : HMat J} {B : QMat J D}
       a.sky n d (QMat.select e.anc * B) (X.select e.anc) := by
     rw [HMat.select, PinEmb.select_pad]
     unfold sky link
-    hmat
+    hblock; simp only [qmat_simp, QMat.mul_assoc]
   have h := loss_place hx (he.pad K) (U.lift (P.mapEmb .inl))
     (probes s d .inr) (a.long n)
   rw [place_probes, es] at h
@@ -77,8 +77,9 @@ private theorem ext_sel {z} (e : Ext f g z) (N : HMat f.I) (t : ℝ) :
       QMat.select_mul_adj e.pe.anc.injective, HMat.pull_one]
   unfold Frame.atZ
   rw [HMat.add_select, HMat.add_select, e.X_eq, eN]
-  rw [← e.B_eq]
-  hmat
+  have hBa : g.B.adj * (QMat.select e.pe.anc).adj = f.B.adj := by
+    simpa [qmat_simp] using congrArg QMat.adj e.B_eq
+  apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq e.B_eq, hBa]; abel
 
 private theorem cloud_ext (e : Ext f g 0)
     (hs : (g.P.enlarge (Leaves D n)).Legal (a.sky n d g.B (g.X + e.pad N)))

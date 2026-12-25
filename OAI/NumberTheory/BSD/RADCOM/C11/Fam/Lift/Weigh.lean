@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Weight
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
@@ -40,7 +41,6 @@ def arr (a : Stage P U) (b : Stage P V) (f : Matrix κ ι (mp I).Fn) :=
 variable (a : Stage P U) (b : Stage P V) (d : Stage P Z)
 
 @[simp] lemma src : (a.arr b f).src = a.ob := rfl
-@[simp] lemma tgt : (a.arr b f).tgt = b.ob := rfl
 
 lemma one : a.arr a 1 = a.ob.id := P.arr_one a.part a.frame
 
@@ -186,8 +186,6 @@ def weight (h : P.Liftable c q F) : Weight I where
   shear := h.shears
   compare A B := h.compare A B
   change := h.turn
-
-variable [AmpleFacts]
 
 theorem d_met :
     (c z).d (h.met a A) = (h.weight.val U).ev z z := by

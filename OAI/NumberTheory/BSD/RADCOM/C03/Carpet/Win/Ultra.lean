@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Trial
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeExist
@@ -98,8 +99,7 @@ lemma rk (A) : len (⊤ : L.Cut A) = P.rk A :=
 
 section Degree
 
-def D (A) : Deg (L.Cut A) ℝ :=
-  Deg.relax s.U L.R (fun i => (s.q i).D A)
+def D (A) : Deg (L.Cut A) ℝ := Deg.relax s.U L.R (fun i => (s.q i).D A)
 
 lemma relax (A) :
     Deg.Relax s.U L.R (fun i => (s.q i).D A) (L.D A) := by
@@ -148,8 +148,7 @@ end Degree
 
 section Operations
 
-def apply (f : ∀ i, (s.q i).Cut A → (s.q i).Cut B) (x : L.Cut A) :=
-  L.lim (fun i => f i (L.rep x i))
+def apply (f : ∀ i, (s.q i).Cut A → (s.q i).Cut B) (x : L.Cut A) := L.lim (fun i => f i (L.rep x i))
 
 variable {L}
 
@@ -203,25 +202,23 @@ def Q : Carpet S where
   rank_nullity := L.gap_map
   gc f x y := by rw [← gap_eq_zero, ← gap_eq_zero, L.gap_map]
   map_id x := ((L.r x).mp _).eq (L.r x) fun i => (s.q i).map_id _
-  map_comp f g x := ((L.r x).mp _).eq (((L.r x).mp g).mp f)
-    fun i => (s.q i).map_comp f g _
+  map_comp f g x := ((L.r x).mp _).eq (((L.r x).mp g).mp f) fun i => (s.q i).map_comp f g _
   map_zero A B x := ((L.r x).mp _).eq (L.bot B) fun i => (s.q i).map_zero A B _
-  map_sub f g x := ((L.r x).mp _).le (((L.r x).mp f).sup ((L.r x).mp g))
-    fun i => (s.q i).map_sub f g _
+  map_sub f g x :=
+    ((L.r x).mp _).le (((L.r x).mp f).sup ((L.r x).mp g)) fun i => (s.q i).map_sub f g _
   rk_one := (L.rk 1).trans P.rk_one
-  len_right x B := tendsto_nhds_unique_of_eventuallyEq
-    ((L.r x).rt B).length ((L.r x).length.mul (L.top B).length)
-    (.of_forall fun i => (s.q i).len_right _ B)
+  len_right x B :=
+    tendsto_nhds_unique_of_eventuallyEq ((L.r x).rt B).length ((L.r x).length.mul (L.top B).length)
+      (.of_forall fun i => (s.q i).len_right _ B)
   right_top A B := ((L.top A).rt B).eq (L.top _) fun i => (s.q i).right_top A B
-  right_sup x y B := (((L.r x).sup (L.r y)).rt B).eq
-    (((L.r x).rt B).sup ((L.r y).rt B)) fun i => (s.q i).right_sup _ _ B
+  right_sup x y B :=
+    (((L.r x).sup (L.r y)).rt B).eq (((L.r x).rt B).sup ((L.r y).rt B)) fun i =>
+      (s.q i).right_sup _ _ B
   right_one x := (((L.r x).rt 1).mp _).eq (L.r x) fun i => (s.q i).right_one _
-  right_mul x B C := ((((L.r x).rt B).rt C).mp _).eq ((L.r x).rt _)
-    fun i => (s.q i).right_mul _ B C
-  right_map f x C := (((L.r x).mp f).rt C).eq (((L.r x).rt C).mp _)
-    fun i => (s.q i).right_map f _ C
-  map_whisker_right_le x g := (((L.r x).rt _).mp _).le ((L.r x).rt _)
-    fun i => (s.q i).map_whisker_right_le _ g
+  right_mul x B C := ((((L.r x).rt B).rt C).mp _).eq ((L.r x).rt _) fun i => (s.q i).right_mul _ B C
+  right_map f x C := (((L.r x).mp f).rt C).eq (((L.r x).rt C).mp _) fun i => (s.q i).right_map f _ C
+  map_whisker_right_le x g :=
+    (((L.r x).rt _).mp _).le ((L.r x).rt _) fun i => (s.q i).map_whisker_right_le _ g
 
 lemma relaxed (A) :
     Deg.Relax s.U L.R (fun i => (s.q i).D A) (L.Q.D A) := L.relax A
@@ -285,8 +282,9 @@ def e : P.Emb L.Q where
   cut := L.cut
   top A := (L.r_cut _).eq (L.top A) fun i => (s.b i).e.top A
   sup x y := (L.r_cut _).eq ((L.r_cut x).sup (L.r_cut y)) fun i => (s.b i).e.sup x y
-  len_cut x := tendsto_nhds_unique_of_eventuallyEq (L.r_cut x).length tendsto_const_nhds
-    (.of_forall fun i => (s.b i).e.len_cut x)
+  len_cut x :=
+    tendsto_nhds_unique_of_eventuallyEq (L.r_cut x).length tendsto_const_nhds
+      (.of_forall fun i => (s.b i).e.len_cut x)
   map f x := (L.r_cut _).eq ((L.r_cut x).map f) fun i => (s.b i).e.map f x
   right x B := (L.r_cut _).eq ((L.r_cut x).right B) fun i => (s.b i).e.right x B
 

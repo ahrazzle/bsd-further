@@ -22,8 +22,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.AR
 
-variable {C D : Sheet} [C.Length] [C.Complete] [D.Length] [D.Complete]
-  {U : C.Cut} {V : D.Cut} {ι : Type*}
+variable
+  {C D : Sheet} [C.Length] [C.Complete] [D.Length] [D.Complete] {U : C.Cut} {V : D.Cut} {ι : Type*}
 
 /-- Penalties for flag tilt, on a common grid. -/
 def Pens.ofFlags (g : Levels) (x : ι → U.Flag) : Pens (ι × Fin g.n) C.Cut where
@@ -108,8 +108,8 @@ lemma FullOn.H_tilt_transport (hd : d.FullOn U) (he : e.FullOn V)
 end Deg
 
 namespace Coh.Strong
-variable {W V : Coh} [W.Strict] [V.Strict] [W.Metric] [V.Metric]
-    (F : W.Strong V) {A : W.C.Ob} {X : W.G.Ob}
+variable
+  {W V : Coh} [W.Strict] [V.Strict] [W.Metric] [V.Metric] (F : W.Strong V) {A : W.C.Ob} {X : W.G.Ob}
 
 lemma H_tilt (ha : W.Bundle A) (he : W.η.ob A = X) (x : ι → X.Flag) (t : ℝ) :
     ((V.D (F.c.ob A)).tilt (fun i => F.g.flag X (x i))).H t =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Bill
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Seal
@@ -136,7 +137,6 @@ variable (K : g.Book₁ f) (Y : g.Rolls f)
 /-- Key color transported by the payload permutation. -/
 def received (s : Slot f) := g.color f (K (π.symm s))
 
-variable [PairAPI]
 
 /-- Color-respecting successor for running chains. -/
 def step : Perm f :=

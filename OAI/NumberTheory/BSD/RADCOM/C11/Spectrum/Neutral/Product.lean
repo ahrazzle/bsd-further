@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
@@ -17,8 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Energy OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 variable {b : Blocks} {v : Dims b}
 
-public structure Seated {L : Type*} [RankLat L] (d : Deg L (Form v)) : Prop
-    extends d.EBase where
+public structure Seated {L : Type*} [RankLat L] (d : Deg L (Form v)) : Prop extends d.EBase where
   nonpos {x} : d.Reg x → d.deg x ≤ 0
   zero : d.deg ⊤ = 0
 
@@ -35,30 +35,27 @@ public theorem energy (hX : 0 ≤ X) : (d.test X).energy = 0 := by
   have he := Form.monotone_dot hX (h.nonpos (hx.reg t))
   simpa [slab, test, map, h.zero] using he
 
-public theorem small (hX : 0 ≤ X) : (d.test X).Small := by
-  simp [Small, h.energy hX]
+public theorem small (hX : 0 ≤ X) : (d.test X).Small := by simp [Small, h.energy hX]
 
 end
 
 open OAI.NumberTheory.ShaFiniteness.WProd
 
-variable {ι : Type*} [Fintype ι] {L : ι → Type*} [∀ i, RankLat (L i)]
-  {d : ∀ i, Deg (L i) (Form v)}
+variable {ι : Type*} [Fintype ι] {L : ι → Type*} [∀ i, RankLat (L i)] {d : ∀ i, Deg (L i) (Form v)}
 
-private theorem descend (h : ∀ i, (d i).Seated)
-    (hprod : (wprod (fun _ => ⟨1,one_pos⟩) d).Ineq 0) (i) :
-    (d i).Ineq 0 := by
+private theorem descend
+    (h : ∀ i, (d i).Seated) (hprod : (wprod (fun _ => ⟨1, one_pos⟩) d).Ineq 0) (i)
+    : (d i).Ineq 0 := by
   classical
-  let w : ι → {r : ℝ // 0 < r} := fun _ => ⟨1,one_pos⟩
+  let w : ι → {r : ℝ // 0 < r} := fun _ => ⟨1, one_pos⟩
   intro J fin f hf a b z k compat
   let g : J → F (RProd L) := fun j => WProd.join (Pi.single i (f j))
   have get_i j : get (g j) i = f j := by simp [g, get_join]
-  have get_o {i'} (ne : i' ≠ i) j : get (g j) i' = 0 := by
-    simp [g, get_join, ne]
+  have get_o {i'} (ne : i' ≠ i) j : get (g j) i' = 0 := by simp [g, get_join, ne]
   have hg j : (wprod w d).FinReg (g j) := by
     rw [finReg_wprod]
     intro i'
-    rcases eq_or_ne i' i with e|ne
+    rcases eq_or_ne i' i with e | ne
     · rw [e, get_i]; exact hf j
     · rw [get_o ne]; exact (h i').finReg_zero
   have hfd j : (wprod w d).fd (g j) = (d i).fd (f j) := by
@@ -72,8 +69,8 @@ private theorem descend (h : ∀ i, (d i).Seated)
     · simp [get_i]
     · intro i' _ ne
       simp [get_o ne]
-  have he {x : Side v J} (hx : 0 ≤ x) :
-      ((wprod w d).side g x).energy = ((d i).side f x).energy := by
+  have he {x : Side v J} (hx : 0 ≤ x)
+      : ((wprod w d).side g x).energy = ((d i).side f x).energy := by
     rw [wprod_side, energy_wprod _ (fun i => (h i).side _ hx),
       Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
     · simp [w, get_i]
@@ -82,16 +79,17 @@ private theorem descend (h : ∀ i, (d i).Seated)
   obtain ⟨ha, hb⟩ : 0 ≤ a ∧ 0 ≤ b := by
     cases compat with
     | pure ha hb => exact ⟨ha, hb⟩
-    | mixed p q hc => exact ⟨⟨p.sq_nonneg,hc.left⟩, ⟨q.sq_nonneg,hc.right⟩⟩
+    | mixed p q hc => exact ⟨⟨p.sq_nonneg, hc.left⟩, ⟨q.sq_nonneg, hc.right⟩⟩
   change (wprod w d).Ineq 0 at hprod
   simpa only [he ha, he (add_nonneg ha hb), adjust, cross, hfd, hp] using hprod hg compat
 
-public theorem of_prod (h : ∀ i, (d i).Seated)
-    (hprod : (wprod (fun _ => ⟨1,one_pos⟩) d).EIGood 0) (i) :
-    (d i).EIGood 0 :=
-  { eSystem_of_wprod (fun i => (h i).toEBase) hprod.toESystem i with
-    symm := hprod.symm
-    ineq := descend h hprod.ineq i }
+public theorem of_prod
+    (h : ∀ i, (d i).Seated) (hprod : (wprod (fun _ => ⟨1, one_pos⟩) d).EIGood 0) (i)
+    : (d i).EIGood 0 := {
+  eSystem_of_wprod (fun i => (h i).toEBase) hprod.toESystem i with
+  symm := hprod.symm
+  ineq := descend h hprod.ineq i
+}
 
 end Seated
 end OAI.NumberTheory.BSD.RADCOM.Deg

@@ -8,17 +8,13 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
 
-open ScaleSeq
 variable [Regime z] {m : Mill z}
 namespace Job
 variable {p : Job m} {I J : NSA.Obj.{0}} [z.G.Small I] [z.G.Small J]
-
-open IPred
 
 /-- One-coordinate splitting inequalities for the score,
   telescoped over coordinates. -/
@@ -84,11 +80,9 @@ theorem Score.pow {v : Form p} (h : Score v) (c : p.Seat)
   rw [HX.Obj.Sub.pow,h.pi c (fun _ => U),Scale.sum_const]
 
 theorem Packing.injective (k : Packing a b f) : f.Injective := by
-  have ha : Legal a := k.legal
   rw [Hom.injective_iff]
   intro x hx
   ext i
   obtain ⟨r, _, e⟩ := k.eval i
   simpa (disch := licit) [hx] using
     congrArg (fun g : _ ⟶ₕ _ => g x) e.symm
-

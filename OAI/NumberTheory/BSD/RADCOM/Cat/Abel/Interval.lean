@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Window
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Realize
@@ -207,12 +208,20 @@ end OAI.NumberTheory.BSD.RADCOM.Sheet.Abel.Realization
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
 
 /-- Interval model with a book of windows. -/
-public theorem exists_book (C : Sheet) :
-    ∃ (D : Sheet) (_ : D.Ab) (j : C.Map D) (_ : j.Total) (_ : j.PP),
+public theorem exists_book (C : Sheet)
+    : ∃ (D : Sheet) (_ : D.Ab) (j : C.Map D) (_ : j.Total) (_ : j.PP),
       j.Embeds ∧ j.StrictAdd ∧ Nonempty (Book j) := by
   obtain ⟨D, ⟨R⟩⟩ := exists_realization C
   obtain ⟨ab⟩ := R.ab
-  exact ⟨D, ab, R.copy.F, inferInstance, inferInstance,
-    R.embeds, R.copy.strictAdd R.zero (fun _ _ => rfl), R.book⟩
+  exact ⟨
+    D,
+    ab,
+    R.copy.F,
+    inferInstance,
+    inferInstance,
+    R.embeds,
+    R.copy.strictAdd R.zero (fun _ _ => rfl),
+    R.book
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Abel

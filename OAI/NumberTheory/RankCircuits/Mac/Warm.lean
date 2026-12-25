@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Mac.Takeoff
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Mac.Takeoff
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Instrument
 open NSA Igneous Growth ScaleSeq Hearth Arena Dynamo
@@ -24,10 +24,10 @@ variable {D} {S X : V.Pt}
 theorem warmLaunch_of_contracts (t : D.Trade S) (l : D.LiftOff S)
     (cool : D.Cooling) : D.WarmLaunch S := by
   intro p X h f fr ok
-  obtain ⟨Y,_,hy,_⟩ := h.liftOff l cool ok.swing (a:=0) (by rtrop)
+  have hy := h.spark_cheap l cool ok
   have lo := t.lower h fr (h.spark_full ok)
   have m : (2:topS.R) ≤ topS.res (U^1620) := by rtrop
-  cash [D.spark_gap f X Y, (D.fire f).nonneg (D.spark f X)]
+  cash [(D.fire f).nonneg (D.spark f X)]
     unfold [CheapSpark,debt,ignitionCost]
 
 open Ramp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Siren
@@ -13,8 +14,7 @@ open NumberField WPrism DeskTheory Gate Gems FQ
 open Flow (Test)
 
 namespace Scenery
-variable (z : Scenery) {p : Nat.Primes} (A : z.Port p)
-  {I : Type} (d : A.Chip → ℕ) {X : A.Land I}
+variable (z : Scenery) {p : Nat.Primes} (A : z.Port p) {I : Type} (d : A.Chip → ℕ) {X : A.Land I}
 
 open Atlas
 lemma quay_time (c : A.Chip) (y) :
@@ -58,12 +58,13 @@ lemma checks {v b} (fit : (z.horn A v).Fits b)
 end Scenery
 
 namespace Production
-variable (P : Production) {p : Nat.Primes} (A : P.Port p)
-  {R : P.Shape} {r : Voice R}
-  {I T : Type} [Finite I] [Finite T] (x : P.Ore R) (f : P.BandRead T I r)
+variable
+  (P : Production)
+  {p : Nat.Primes} (A : P.Port p)
+  {R : P.Shape} {r : Voice R} {I T : Type} [Finite I] [Finite T]
+  (x : P.Ore R) (f : P.BandRead T I r)
 
-abbrev delay (t : P.frame.Cmd r) (a : ℝ) : P.frame.Cmd r :=
-  fun v => (t v).shift (-a)
+abbrev delay (t : P.frame.Cmd r) (a : ℝ) : P.frame.Cmd r := fun v => (t v).shift (-a)
 
 lemma delayed (hp : p ∈ P.primes) (X : A.Land I) (a : ℝ) (v : FinEmb P.K p) :
     P.earshot x (P.delay (P.siren A f X) a) v =
@@ -74,8 +75,10 @@ lemma delayed (hp : p ∈ P.primes) (X : A.Land I) (a : ℝ) (v : FinEmb P.K p) 
     neg_add_eq_sub,mul_comm,sub_mul,Scenery.klaxon_pull]
   rfl
 
-variable [Laws P.theater.P] (hp : p ∈ P.primes)
-  (d : A.Chip → ℕ) {a : ℝ} {X : A.Land I} (h : A.sea I ≤ X) (ha : 0 ≤ a*P.n)
+variable
+  [Laws P.theater.P]
+  (hp : p ∈ P.primes) (d : A.Chip → ℕ)
+  {a : ℝ} {X : A.Land I} (h : A.sea I ≤ X) (ha : 0 ≤ a * P.n)
 include hp h ha
 
 lemma delay_lo (lo : ∀ c : A.Chip, a*P.n*c.cell.b ≤ d c * c.P.μ) :

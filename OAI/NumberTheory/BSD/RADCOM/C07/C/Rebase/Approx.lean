@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Step
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Relabel
@@ -19,7 +20,6 @@ open scoped Quaternion
 
 variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {G : QGroup}
 
-
 variable {H : QGroup}
 
 /-- Simple angles approximating any unit in the original group. -/
@@ -35,8 +35,8 @@ namespace Dial
 instance (G : QGroup) : Nonempty (Dial G) := by
   let f := SimpleFunc.approxOn (id : G → G) measurable_id univ 1 trivial
   let e := fun j => Fintype.equivFin (f j).range
-  refine ⟨fun j => _, fun j i => ((e j).symm i).val,
-    fun j u => e j ⟨_,(f j).mem_range_self u⟩, ?_, ?_⟩
+  refine
+    ⟨fun j => _, fun j i => ((e j).symm i).val, fun j u => e j ⟨_, (f j).mem_range_self u⟩, ?_, ?_⟩
   · intro j
     exact (measurable_of_finite (e j)).comp (f j).measurable.subtype_mk
   · intro u
@@ -110,8 +110,7 @@ namespace Panel
 variable {y : Finset ℕ} {x : ℕ} (g : Panel T y x)
 
 def density (z : Z G × ℝ) : ℍ :=
-  (1 * ∏ k ∈ y.erase x, g.A.diagonal k) •
-    Trials.D g.e g.l (z.1.t, z.2) • z.1.s
+  (1 * ∏ k ∈ y.erase x, g.A.diagonal k) • Trials.D g.e g.l (z.1.t, z.2) • z.1.s
 
 lemma continuous_density : Continuous (g.density (G := G)) := by
   unfold density Trials.D

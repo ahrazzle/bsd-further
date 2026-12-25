@@ -19,9 +19,9 @@ namespace Tape.Dim
 abbrev sum (d e : Dim M) : Dim M where
   idx i := d.idx i ⊕ e.idx i
   bd := by
-    obtain ⟨a,ha⟩ := d.bd
-    obtain ⟨b,hb⟩ := e.bd
-    refine ⟨a+b, ?_⟩
+    obtain ⟨a, ha⟩ := d.bd
+    obtain ⟨b, hb⟩ := e.bd
+    refine ⟨a + b, ?_⟩
     filter_upwards [ha,hb] with i ha' hb'
     rw [Fintype.card_sum, Nat.cast_add, add_div]
     exact add_le_add ha' hb'
@@ -32,11 +32,11 @@ namespace First.IMat
 
 variable {d e f g : Dim M}
 
-def fromRows (A : IMat d f) (B : IMat e f) : IMat (d.sum e) f :=
-  fun i => Matrix.fromRows (A i) (B i)
+def fromRows (A : IMat d f) (B : IMat e f) : IMat (d.sum e) f := fun i =>
+  Matrix.fromRows (A i) (B i)
 
-def fromCols (A : IMat f d) (B : IMat f e) : IMat f (d.sum e) :=
-  fun i => Matrix.fromCols (A i) (B i)
+def fromCols (A : IMat f d) (B : IMat f e) : IMat f (d.sum e) := fun i =>
+  Matrix.fromCols (A i) (B i)
 
 lemma fromCols_mul_fromRows (A : IMat f d) (B : IMat f e) (C : IMat d g) (D : IMat e g) :
     (A.fromCols B).mul (C.fromRows D) = A.mul C + B.mul D :=
@@ -122,7 +122,7 @@ open scoped Classical in
 abbrev sub (d : Dim M) (S : ∀ i, Set (d.idx i)) : Dim M where
   idx i := S i
   bd := by
-    obtain ⟨a,ha⟩ := d.bd
+    obtain ⟨a, ha⟩ := d.bd
     refine ⟨a, ?_⟩
     filter_upwards [ha] with i hi
     refine le_trans (div_le_div_of_nonneg_right ?_ (by positivity)) hi
@@ -134,9 +134,7 @@ namespace First.IMat
 
 variable {d e f : Dim M} {K : NF}
 
-open scoped Classical in
-def select (s : ∀ i, d.idx i → e.idx i) : IMat d e :=
-  fun i => (one e i).submatrix (s i) id
+def select (s : ∀ i, d.idx i → e.idx i) : IMat d e := fun i => (one e i).submatrix (s i) id
 
 lemma small_select (s : ∀ i, d.idx i → e.idx i) : (select s).Small K 0 := by
   classical
@@ -150,8 +148,7 @@ lemma select_mul (s : ∀ i, d.idx i → e.idx i) (A : IMat e f) (i j k) :
   change (one e i * A i) (s i j) k = _
   rw [one, Matrix.one_mul]
 
-def sub (d : Dim M) (S : ∀ i, Set (d.idx i)) : IMat (d.sub S) d :=
-  select (fun _ => Subtype.val)
+def sub (d : Dim M) (S : ∀ i, Set (d.idx i)) : IMat (d.sub S) d := select (fun _ => Subtype.val)
 
 end First.IMat
 end OAI.NumberTheory.BSD.RADCOM

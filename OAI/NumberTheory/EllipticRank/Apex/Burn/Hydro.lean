@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Cage
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -44,14 +44,14 @@ def flash (a : ℝ) (h : F.I → ℝ) : Tape S L α :=
 end Cage
 
 /-- An engine which delivers a return on the literal slot taps system. -/
-structure Hydro {v : K →+* L} (E : Engine S (Row S L) v) : Prop where
-  blank {α : Type} [Finite α] [Nonempty α] (x : Config S K α) (t : Tape S L α)
+structure Hydro {v : K →+* L} (E : XEngine S (Row S L) v) : Prop where
+  blank {α : Type} [Finite α] [Nonempty α] (x : XCfg S K α) (t : Tape S L α)
     {r : Row S L} (fresh : r ∉ used t) (s : Shape S.Site) :
     E.cost x (t + {.split r 0 s}) = E.cost x t
   earn {F : Fleet} {C : Frame S} {D : F.Slot → Set C.M}
     {R : F.Slot → ℝ} {q : ℝ} (wet : F.Wet R q) (rate : ∀ s, R s < C.mass (D s))
     {a : ℝ} (ha : 1 ≤ a) {h : F.I → ℝ} (hn : ∀ i, 0 ≤ h i)
-    {α : Type} [Finite α] [Nonempty α] (x : Config S K α) (t : Tape S L α)
+    {α : Type} [Finite α] [Nonempty α] (x : XCfg S K α) (t : Tape S L α)
     (c : Cage D) (f : F.Slot → Row S L) (inj : Function.Injective f)
     (fresh : ∀ s, f s ∉ used t) :
     E.cost x t + ↑((∑ s, a*C.mass (D s)) + F.payoff R q h) ≤

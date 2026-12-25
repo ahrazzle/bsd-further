@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Biprod
 /-! # Split pullback squares -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -29,8 +28,10 @@ namespace Mat
 
 set_option linter.unusedSectionVars false
 
-variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*}
-  [FunLike F R S] [RingHomClass F R S]
+variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*} [FunLike F R S] [RingHomClass F R S]
+
+lemma map_neg (φ : F) (a : Matrix m n R) :
+    (-a).map φ = -a.map φ := Matrix.ext fun _ _ => _root_.map_neg φ _
 
 lemma SplitEpi.fromCols {a : Matrix p m R} (ha : SplitEpi a) (b : Matrix p n R) :
     SplitEpi (a.fromCols b) :=
@@ -56,6 +57,10 @@ lemma comm (h : PB f g i j) : f*i=g*j := (iff.mp h).1
 lemma card [Nontrivial R] (h : PB f g i j) :
     Fintype.card m + Fintype.card n = Fintype.card q + Fintype.card p :=
   (iff.mp h).2.2.2 ‹_›
+
+lemma map (h : PB f g i j) (φ : F) : PB (f.map φ) (g.map φ) (i.map φ) (j.map φ) := by
+  have k := h.split.map φ
+  rwa [Matrix.fromRows_map, Matrix.fromCols_map, map_neg] at k
 
 lemma lift (h : PB f g i j) {a : Matrix m d R} {b : Matrix n d R} (e : f*a=g*b) :
     ∃ c : Matrix q d R, i*c=a ∧ j*c=b := by

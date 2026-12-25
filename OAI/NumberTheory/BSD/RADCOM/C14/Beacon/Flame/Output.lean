@@ -1,11 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Family
+import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Stabilize
+import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Proof
 
 /-!
 # Separator output
 
-Prove Flame assuming Seeds, Stabilize. Select a thin level using movement
+Start from stabilized seeds. Select a thin level using movement
 of the folded flag. Sensitivity survives; clipping gives stability;
 lights along all digit shifts give the lens bounds.
 -/
@@ -129,10 +132,13 @@ theorem output [Nonempty σ] (valid : P.P.Valid) (hx : S.Bright q P x 1e-19)
     rw [host_ll, hy, ← W.H_mul, W.rk_H, ll_len hy] at sensitive
     exact (le_div_iff₀' reg.pos).mp sensitive
 
-public theorem flame [Coh.Book.EncAPI] [Seeds] [Stabilize] : Flame where
-  kindle q p reach book _ hJ P ready := by
-    obtain ⟨_,_,hx,calm⟩ := Seeds.seed q reach book hJ P ready
-    obtain ⟨_,_,hx',calm'⟩ := Stabilize.calm ready.valid hx calm (tol_pos q p)
-    exact output ready.valid hx' calm'
+public theorem flame [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
+    {G : Type} [AddCommGroup G] [Fintype G] {σ : Type} [Fintype σ] [Nonempty σ]
+    (q p : Param) (reach : ∃ j, N q j = p.D) (book : W.Bookable)
+    {J : ℝ} (hJ : J ≤ q.t) (P : Polar W G p.D σ) (ready : P.Ready J) :
+    ∃ (g : Gadget W p G) (b : g.book.Enc (ZMod (B q))), g.Spark b ∧ Flare q P g := by
+  obtain ⟨_,_,hx,calm⟩ := seeds q reach book hJ P ready
+  obtain ⟨_,_,hx',calm'⟩ := stabilize ready.valid hx calm (tol_pos q p)
+  exact output ready.valid hx' calm'
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon

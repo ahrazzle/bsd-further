@@ -13,11 +13,10 @@ open Finset
 open scoped Classical BigOperators
 
 /-- Half-open grid. -/
-def grid (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) :=
-  Fintype.piFinset fun _ => range n
+def grid (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := Fintype.piFinset fun _ => range n
 
 /-- Closed grid. -/
-def box (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := grid ι (n+1)
+def box (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := grid ι (n + 1)
 
 /-- Unit direction, with arbitrary step length. -/
 def step {ι : Type} (i : ι) (k : ℕ) : ι → ℕ := fun j => if j = i then k else 0
@@ -74,10 +73,7 @@ lemma expect_reset (hn : 0 < n) (f : (ι → ℕ) → ℝ) (i : ι) :
   have mem : ∀ a ∈ t, σ a ∈ t := by
     simp only [σ, t, Prod.forall, mem_product, mem_grid, mem_range]
     rintro x k ⟨hx,hk⟩
-    refine ⟨fun j => ?_, hx _⟩
-    by_cases h : j = i
-    · simpa [h]
-    rw [update_of_ne h]; exact hx j
+    exact ⟨fun j => by by_cases h : j = i <;> simp [h, hk, hx], hx _⟩
   rw [← expect_product']
   refine (expect_nbij' (g := fun p => f p.1) σ σ mem mem inv inv (fun _ _ => rfl)).trans ?_
   simp [t, expect_product, expect_const (nonempty_range_iff.mpr hn.ne')]
@@ -85,24 +81,16 @@ lemma expect_reset (hn : 0 < n) (f : (ι → ℕ) → ℝ) (i : ι) :
 lemma expect_derivative_bound (hm : 0 < m) (hn : n ≤ 2*m) (i : ι)
     {f : (ι → ℕ) → ℝ} {C : ℝ} (hf : ∀ x ∈ box ι m, |f x| ≤ C) :
     |𝔼 x ∈ grid ι m, (n:ℝ) * (f x - f (x + step i 1))| ≤ 4*C := by
-  have hc := (abs_nonneg _).trans (hf 0 (zero_box _))
   rw [expect_reset hm _ i]
   refine (abs_expect_le ..).trans (expect_le (grid_nonempty hm) fun x hx => ?_)
   have e (k : ℕ) : update x i k + step i 1 = update x i (k+1) := by
     ext j
-    by_cases h : j = i
-    · simp [h]
-    simp [update_of_ne h, step_of_ne h]
+    by_cases h : j = i <;> simp [h, update_of_ne, step_of_ne]
   rw [← mul_expect, expect_eq_sum_div_card, card_range]
   simp_rw [e]
   rw [sum_range_sub' (fun k => f (update x i k))]
-  have hx' (k : ℕ) (hk : k ≤ m) : update x i k ∈ box ι m := by
-    apply mem_box.mpr
-    intro j
-    by_cases h : j = i
-    · simpa [h]
-    rw [update_of_ne h]
-    exact (mem_grid.mp hx _).le
+  have hx' (k : ℕ) (hk : k ≤ m) : update x i k ∈ box ι m :=
+    mem_box.mpr fun j => by by_cases h : j = i <;> simp [h, hk, (mem_grid.mp hx j).le]
   rw [← mul_div_assoc, abs_div, abs_mul, Nat.abs_cast, Nat.abs_cast, div_le_iff₀ (by positivity)]
   calc
     _ ≤ (2*m : ℝ) * (C+C) :=
@@ -149,16 +137,16 @@ end Cells
 /-- A dyadic length. -/
 structure Batch where
   n : ℕ
-  pow : ∃ k : ℕ, n = 2^k
+  pow : ∃ k : ℕ, n = 2 ^ k
   two_le : 2 ≤ n
 
 variable (r b : Batch)
 
 /-- Reciprocal length. -/
-def Batch.h : ℝ := (r.n:ℝ)⁻¹
+def Batch.h : ℝ := (r.n : ℝ)⁻¹
 
 /-- Side in cells for the anchor grid (we allow an extra cell). -/
-def Batch.side : ℕ := r.n*r.n
+def Batch.side : ℕ := r.n * r.n
 
 /-- Side in steps for the tile grid. A cell has `b.n` steps per side. -/
 def N : ℕ := r.side * b.n
@@ -227,8 +215,8 @@ lemma core_div_N : (core r b : ℝ)/(N r b) = 1-r.h := by
     div_self (by exact_mod_cast (N_pos r b).ne')]
 
 def Batch.of (k : ℕ) : Batch where
-  n := 2^(k+1)
-  pow := ⟨k+1, rfl⟩
+  n := 2 ^ (k + 1)
+  pow := ⟨k + 1, rfl⟩
   two_le := by rw [pow_succ]; exact Nat.le_mul_of_pos_left _ (by positivity)
 
 lemma Batch.exists_ge (k : ℕ) : ∃ b : Batch, k ≤ b.n :=
@@ -237,10 +225,9 @@ lemma Batch.exists_ge (k : ℕ) : ∃ b : Batch, k ≤ b.n :=
 open Filter Topology
 
 lemma Batch.tendsto_h : Tendsto (fun k => (of k).h) atTop (𝓝 0) := by
-  unfold h
-  apply Tendsto.inv_tendsto_atTop
-  exact tendsto_natCast_atTop_atTop.comp (tendsto_atTop_mono (f := id)
-    (fun k => le_trans (Nat.le_succ _) Nat.lt_two_pow_self.le) tendsto_id)
+  simpa [h, of, Nat.cast_pow, ← inv_pow, pow_succ, mul_comm] using
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2 : ℝ)⁻¹) (by norm_num)
+      (by norm_num)).mul_const (2 : ℝ)⁻¹
 
 /-! ### Sites
 
@@ -253,8 +240,7 @@ def boxZero : BP ι n := ⟨0, zero_box _⟩
 
 instance boxPointNonempty : Nonempty ↥(box ι n) := ⟨boxZero⟩
 
-def clip (n : ℕ) (x : ι → ℕ) : BP ι n :=
-  if h : x ∈ box ι n then ⟨x,h⟩ else boxZero
+def clip (n : ℕ) (x : ι → ℕ) : BP ι n := if h : x ∈ box ι n then ⟨x, h⟩ else boxZero
 
 lemma val_clip (hx : x ∈ box ι n) : (clip n x).val = x := by simp [clip, hx]
 
@@ -264,7 +250,7 @@ lemma val_clip (hx : x ∈ box ι n) : (clip n x).val = x := by simp [clip, hx]
 variable (ι)
 abbrev Cell (r : Batch) := BP ι r.side
 abbrev Corner := BP ι 1
-abbrev Boundary (r : Batch) := BP ι (r.side+1) ⊕ Option ι
+abbrev Boundary (r : Batch) := BP ι (r.side + 1) ⊕ Option ι
 abbrev Hidden (r b : Batch) := BP ι (N r b)
 abbrev Tile (r b : Batch) := ↥(grid ι (N r b))
 abbrev Sites (r b : Batch) := Boundary ι r ⊕ Hidden ι r b
@@ -277,8 +263,7 @@ def far (i : ι) : Boundary ι r := .inr (some i)
 variable {r b}
 
 /-- Legs of the corner label. -/
-def pins (c : Cell ι r) (z : Corner ι) : Boundary ι r :=
-  anchor r (c.val + z.val)
+def pins (c : Cell ι r) (z : Corner ι) : Boundary ι r := anchor r (c.val + z.val)
 
 lemma pins_zero (c : Cell ι r) : pins c boxZero = anchor r c.val := by
   simp [pins, boxZero]
@@ -289,8 +274,7 @@ lemma pins_mem (c : Cell ι r) (z : Corner ι) :
 lemma cell_plus (c : Cell ι r) : c.val ∈ box ι (r.side+1) :=
   mem_box.mpr fun i => Nat.le_succ_of_le (mem_box.mp c.property i)
 
-abbrev Posts (b : Batch) (c : Cell ι r) :=
-  Corner ι ⊕ {x : Hidden ι r b // cell b.n x.val = c.val}
+abbrev Posts (b : Batch) (c : Cell ι r) := Corner ι ⊕ {x : Hidden ι r b // cell b.n x.val = c.val}
 
 /-- Legs of a full scaffold label. -/
 def span (b) (c : Cell ι r) : Posts b c → Sites ι r b
@@ -298,7 +282,6 @@ def span (b) (c : Cell ι r) : Posts b c → Sites ι r b
   | .inr x => .inr x.val
 
 /-- The grid stencil. -/
-def place (x : Tile ι r b) (i : ι) : Hidden ι r b :=
-  ⟨x.val + step i 1, grid_unit_step x.property i⟩
+def place (x : Tile ι r b) (i : ι) : Hidden ι r b := ⟨x.val + step i 1, grid_unit_step x.property i⟩
 
 end OAI.NumberTheory.Transcendence.Schanuel.Cube

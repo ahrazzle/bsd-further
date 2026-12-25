@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.IntegralDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.LabelCuts
@@ -21,7 +22,8 @@ variable {α : Type*} [MeasurableSpace α]
 
 namespace Sheet.Map.Link
 
-variable {C D : Sheet} [C.Length] [D.Length] [C.Ranked] [D.Ranked]
+variable
+  {C D : Sheet} [C.Length] [D.Length] [C.Ranked] [D.Ranked]
   {F : C.Map D} [F.PP] [F.LengthPreserving]
 
 lemma liftLabel_of_cut (l : F.Link) {X : C.Ob} {Y : D.Ob} (hx : l.src = X) (hy : l.tgt = Y)
@@ -46,7 +48,6 @@ variable {W : Coh} {A : W.C.Ob} {X : W.G.Ob} {L : Label X.End α} {P : W.N.Ob}
 lemma Label.IntegralOn.clear (h : L.IntegralOn A) (ha : W.Neutral A) (s : Set α) :
     W.Clear A (L.cut s) :=
   (h.proj s).clear_im ha ha
-
 
 lemma Sheet.Map.Link.MapsLabel.integralOn_νη {K : Label P.End α}
     (h : (W.νη.link P).MapsLabel K L) : L.IntegralOn P.widen where

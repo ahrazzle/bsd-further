@@ -20,9 +20,10 @@ open scoped unitInterval Topology ENNReal
 
 open Energy
 
-variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
-  {d : Deg L (Form v)} {e : Euler v}
-  {ι : Type*} [Fintype ι] {a b : Side v ι} {t : ℝ}
+variable
+  {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
+  {d : Deg L (Form v)} {e : Euler v} {ι : Type*} [Fintype ι]
+  {a b : Side v ι} {t : ℝ}
 
 namespace EGrowth
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Basic
@@ -21,8 +22,7 @@ variable {ι κ ρ : Type} [FlagTheory.{1}]
 variable {l : Filter ι} {k : ι → κ} (T : Trial l k)
 
 /-- Iterate with outer filter `m`. -/
-def iterate (m : Filter ρ) :
-    Trial (m.curry l) (fun i => (i.1, k i.2)) where
+def iterate (m : Filter ρ) : Trial (m.curry l) (fun i => (i.1, k i.2)) where
   L z := T.L z.2
   R z := T.R z.2
   G z := T.G z.2
@@ -32,7 +32,7 @@ def iterate (m : Filter ρ) :
 variable {m : Filter ρ}
 
 /-- Slice a test at fixed outer index. -/
-def slice (f : (T.iterate m).Test) (r : ρ) : T.Test := fun n => f (r,n)
+def slice (f : (T.iterate m).Test) (r : ρ) : T.Test := fun n => f (r, n)
 
 lemma bounds_iterate (f : (T.iterate m).Test) (a b : ℝ) :
     (T.iterate m).bounds f a b ↔ ∀ᶠ r in m, T.bounds (T.slice f r) a b :=

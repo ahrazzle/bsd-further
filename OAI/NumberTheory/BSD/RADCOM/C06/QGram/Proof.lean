@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
@@ -192,11 +193,8 @@ private lemma pos (hp : PositiveAt s P W) : 0 ≤ gram s P W := by
 end QProof
 
 public theorem gramTheory : GramTheory where
-  casimir ht hj _ hw _ _ _ _ _ _ hx hx' hy hy' _ _ he hf hef hea heb hfa hfb ho hq :=
-    QProof.casimir ht hj hw hx hx' hy hy' he hf hef hea heb hfa hfb ho hq
   gram_single ht hj _ hw _ he _ _ hx hy := QProof.single ht hj hw he hx hy
-  gram_bra ht hj _ hw _ _ _ hx hy := QProof.empty_path ht hj hw hx hy
-  gram_pair ht hj _ hw _ _ he hf hd hc _ _ hx hy := QProof.pair ht hj hw he hf hd hc hx hy
+  gram_ux ht hj _ hw _ _ hx := QProof.square ht hj hw hx
   gram_nonneg ht hj _ hp := QProof.pos ht hj hp
   gram_link ht hj _ hp _ hw _ he _ hx := QProof.link ht hj hp hw he hx
 

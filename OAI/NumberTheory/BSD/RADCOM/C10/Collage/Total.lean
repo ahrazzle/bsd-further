@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Canvas
 public import OAI.NumberTheory.BSD.RADCOM.C10.Bank.Wires
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
@@ -280,7 +280,6 @@ theorem eval_rename (a : C ≃ E) (T : g.Tpl C Y) :
 theorem canvas_natural : A.canvas.Natural where
   built := A.built_canvas
   weighs := h.weighs_canvas
-  table := h.table_canvas
   eval_bot _ _ _ _ := by
     rw [Collage.eval_unzip, h.total_bot, comap_bot]
     exact (iso_unzipLetter ..).mono
@@ -298,9 +297,5 @@ theorem canvas_natural : A.canvas.Natural where
   eval_peel e _ Z T := h.eval_peel e Z T
 
 end Islands.Good
-
-/-- Slot collage construction. -/
-theorem hasCollages : HasCollages where
-  exists_collage {_} _ _ {_} {_} {_} _ {A} h := ⟨A.canvas, h.canvas_natural⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

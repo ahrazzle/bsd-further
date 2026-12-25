@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Core
@@ -31,7 +32,8 @@ instance : CoeFun (Track L) (fun _ => ℝ → L) := ⟨atZ⟩
 
 variable (X : Track L)
 
-@[simps] def pair (Y : Track L) : Track (L × L) where
+@[simps]
+def pair (Y : Track L) : Track (L × L) where
   atZ z := (X z, Y z)
   anti _ _ h := ⟨X.anti h, Y.anti h⟩
   finite := (X.finite.prod Y.finite).subset (by rintro _ ⟨z, rfl⟩; exact ⟨⟨z, rfl⟩, ⟨z, rfl⟩⟩)
@@ -73,17 +75,19 @@ lemma cross (Y : Track L) (f : L → L → ℝ) (low : f ⊤ ⊤ = 0) (high : f 
   (X.pair Y).integrable (F := fun _ xy => f xy.1 xy.2) (fun _ => continuous_const)
     (Eventually.of_forall fun _ => low) (Eventually.of_forall fun _ => high)
 
-@[simps] def later (t : ℝ) : Track L where
-  atZ z := X (z+t)
+@[simps]
+def later (t : ℝ) : Track L where
+  atZ z := X (z + t)
   anti _ _ h := X.anti (add_le_add_left h t)
-  finite := X.finite.subset (by rintro _ ⟨z,rfl⟩; exact ⟨z+t,rfl⟩)
+  finite := X.finite.subset (by rintro _ ⟨z, rfl⟩; exact ⟨z + t, rfl⟩)
   low := (tendsto_atBot_add_const_right _ _ tendsto_id).eventually X.low
   high := (tendsto_atTop_add_const_right _ _ tendsto_id).eventually X.high
 
-@[simps] private def origin (L : Type*) [Lattice L] [BoundedOrder L] : Track L where
+@[simps]
+private def origin (L : Type*) [Lattice L] [BoundedOrder L] : Track L where
   atZ z := if z ≤ 0 then ⊤ else ⊥
   anti _ _ h := by dsimp; split_ifs <;> simp_all; order
-  finite := (Set.toFinite {⊥,⊤}).subset (by rintro _ ⟨z,rfl⟩; dsimp; split <;> simp)
+  finite := (Set.toFinite {⊥, ⊤}).subset (by rintro _ ⟨z, rfl⟩; dsimp; split <;> simp)
   low := (eventually_le_atBot 0).mono fun _ h => ite_eq_left h
   high := (eventually_gt_atTop 0).mono fun _ h => ite_eq_right (not_le.mpr h)
 

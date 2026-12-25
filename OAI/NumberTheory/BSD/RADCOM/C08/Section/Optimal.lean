@@ -2,95 +2,43 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Reindex
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 
 /-!
-# Extremal optimizers under an optimal core action
+# Greatest optimizers under an optimal core action
 
-Includes `Optimal` ⇒ `PScaling`. Instances inferring `Basic`, `Scaling`
-have already been provided. All instances here are `Prop`-valued.
-
-Dot notation on the code endpoint(s):
-* `code_PHi_Icc`, `tr_PHi_Icc`.
-* `code_PHi_le`, `tr_PHi_le`.
-* `code_hi_Icc`, `tr_hi_Icc` etc without penalties.
-
-Similarly `PLo`, `lo`. Also on the whole, `Neutral.code_PHi` etc.
+Pressure scaling is part of `Optimal`. We use it to transport
+the greatest optimizer of a code interval under translation.
 -/
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {W : Coh} {G : QGroup} {A : W.C.Ob} {a b : W.G.Cut}
-  {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
+variable
+  {W : Coh} {G : QGroup} {A : W.C.Ob} {a b : W.G.Cut} {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
 
 namespace CoreAction.Code
-variable {Φ : CoreAction W G} [Φ.Optimal]
 
 section
-variable (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
+variable {Φ : CoreAction W G} [Φ.Optimal]
+  (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include ha hb hab hp hc
 
 lemma code_PHi_Icc (t : ℝ) :
     Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).PHi p t) := by
-  simpa using (Optimal.ends ha hb hab (hp.reindex (Fintype.equivFin ι).symm)
-    (fun _ => hc _) t).1
+  simpa using (Optimal.upper ha hb hab (hp.reindex (Fintype.equivFin ι).symm)
+    (fun _ => hc _) t)
 
 end
 
 section
-variable (hb : Φ.Code A b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-include hb hp hc
-
-lemma code_PHi_le (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ≤ b)).PHi p t) := by
-  simpa using (hb.neutral.code_bot Φ).code_PHi_Icc hb bot_le hp hc t
-
-end
-end CoreAction.Code
-
-namespace Coh.Neutral
-variable (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-include h hp hc
-
-lemma code_PHi (t : ℝ) : Φ.Code A ((W.D A).PHi p t) := by
-  simpa only [Coh.restrict_le_full] using (h.code_full Φ).code_PHi_le hp hc t
-
-end Coh.Neutral
-
-variable [W.Metric]
-
-namespace CoreAction
-
-private lemma P_le_tr (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A)
-    (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i)) (z : Z G) (t : ℝ) :
-    z.R * (W.D A).P p t ≤ (W.D A).P (Φ.trPens A p z) (z.R * t) := by
-  have hx := h.code_PHi Φ hp hc t
-  rw [← (h.bundle.good.closedLaw.PHi_opt hp t).eq,
-    ← hx.pObj_tr (fun i => (hc i).core)]
-  exact h.bundle.good.pObj_le_P _ _ (hx.tr z).reg
-
-instance (priority := low) (Φ : CoreAction W G) [Φ.Optimal] : Φ.PScaling where
-  P_tr h _ _ hp hc z t := by
-    refine le_antisymm ?_ (P_le_tr Φ h hp hc z t)
-    have e := P_le_tr Φ h (hp.tr Φ _ z) (fun i => (hc i).tr z) z⁻¹ (z.R * t)
-    rw [Z.R_inv,inv_mul_cancel_left₀ z.R_pos.ne',
-      Φ.trPens_trPens_inv (fun i => (hc i).core)] at e
-    exact (inv_mul_le_iff₀ z.R_pos).mp e
-
-namespace Code
-
-section
-variable {Φ : CoreAction W G} [Φ.Basic] [Φ.Scaling]
+variable
+  {Φ : CoreAction W G} [Φ.Basic] [Φ.Scaling]
   {x y : W.G.Cut} (hx : Φ.Code A x) (hy : Φ.Code A y)
   {P Q : W.G.Cut → Prop} {z : Z G}
 include hx hy
-omit [W.Metric]
 
 /-- Criterion for matching greatest optima. -/
 lemma tr_greatest (xp : P x) (yq : Q y) (gx : ∀ v, P v → v ≤ x) (gy : ∀ v, Q v → v ≤ y)
@@ -104,10 +52,9 @@ lemma tr_greatest (xp : P x) (yq : Q y) (gx : ∀ v, P v → v ≤ x) (gy : ∀ 
 
 end
 
-variable {Φ : CoreAction W G} [Φ.Optimal]
 section
-variable (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
+variable {Φ : CoreAction W G} [Φ.Optimal] [W.Metric]
+  (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include ha hb hab hp hc
 
 lemma tr_PHi_Icc (z : Z G) (t : ℝ) :
@@ -127,19 +74,6 @@ lemma tr_PHi_Icc (z : Z G) (t : ℝ) :
 
 end
 
-section
-variable (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
-include ha hb hab
+end CoreAction.Code
 
-end
-
-end Code
-end CoreAction
-
-namespace Coh.Neutral
-variable (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-include h hp hc
-
-end Coh.Neutral
 end OAI.NumberTheory.BSD.RADCOM

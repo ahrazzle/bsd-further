@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.QGroup
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -8,8 +9,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
-
 open scoped Quaternion
 open MeasureTheory
 
@@ -17,8 +16,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.QGroup
 
 open scoped RealInnerProductSpace
 
-/-- A phase group with full quaternionic span in the strong finite-sums sense; includes
-the Haar covariance and two elementary properties in frequent use. -/
+/--
+A phase group with full quaternionic span in the strong finite-sums sense; includes
+the Haar covariance and two elementary properties in frequent use.
+-/
 structure Full (G : QGroup) : Prop where
   neg_one_mem : (-1 : ℍ) ∈ G
   integral_coe : (∫ g : G, (g : ℍ) ∂G.haar) = 0

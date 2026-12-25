@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Smooth
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
-
 
 variable {p q : Nat.Primes} {ι : Type}
 variable {G : Type} [Group G] [TopologicalSpace G] {χ : G →* ℤ_[p]ˣ} {r : Resid χ}
@@ -33,8 +33,7 @@ namespace Transport
 variable (u : (Mat ℤ_[p])ˣ)
 
 /-- Conjugation on lifts. -/
-def twist : Mat (QL p) ≃ₐ[QL p] Mat (QL p) :=
-  turn (turnMap (ink p) u)
+def twist : Mat (QL p) ≃ₐ[QL p] Mat (QL p) := turn (turnMap (ink p) u)
 
 lemma twist_inv (X) : twist u⁻¹ (twist u X) = X := by
   rw [twist, twist, map_inv, turn_inv]
@@ -74,9 +73,7 @@ def pull : Gauge r where
   back_spin V := by rw [← map_mul, b.back_spin, map_one]
   spin_reduction _ := twist_one _ (b.spin_reduction _)
   back_reduction _ := twist_one _ (b.back_reduction _)
-  generate h :=
-    ⟨twist_mem _ (b.generate (tip_mem u h)).1,
-      twist_mem _ (b.generate (tip_mem u h)).2⟩
+  generate h := ⟨twist_mem _ (b.generate (tip_mem u h)).1, twist_mem _ (b.generate (tip_mem u h)).2⟩
 
 lemma pull_slice (V : Lifting r) (g : G) :
     ((pull u b).slice V).rho g = twist u⁻¹ ((b.slice (tip u V)).rho g) := by
@@ -93,21 +90,26 @@ lemma pull_mem (z : ι → Lifting r) (R : Subalgebra ℤ_[p] (ι → QL p)) :
 end Transport
 
 open Transport in
-theorem HasChart.of_tilt (r : LRes p p) (u : (Mat (ZMod p))ˣ)
-    (h : HasChart (r.tilt u)) : HasChart r := by
-  obtain ⟨w,rfl⟩ := baseRed_surjective p u
+theorem HasChart.of_tilt (r : LRes p p) (u : (Mat (ZMod p))ˣ) (h : HasChart (r.tilt u))
+    : HasChart r := by
+  obtain ⟨w, rfl⟩ := baseRed_surjective p u
   obtain ⟨b, ⟨ch⟩⟩ := h
-  refine ⟨pull w b, ⟨{ Index := ch.Index
-                       Labels := ch.Labels
-                       finiteIndex := ch.finiteIndex
-                       finiteLabels := ch.finiteLabels
-                       dim := ch.dim.trans (by rw [r.tilt_h0])
-                       tone := ch.tone
-                       clear := ch.clear
-                       coord := fun i => ch.coord i ∘ tip w
-                       small := fun _ i => ch.small (Set.mem_univ _) i
-                       generation := ?_
-                       ties := ?_ }⟩⟩
+  refine ⟨
+    pull w b,
+    ⟨{
+      Index := ch.Index
+      Labels := ch.Labels
+      finiteIndex := ch.finiteIndex
+      finiteLabels := ch.finiteLabels
+      dim := ch.dim.trans (by rw [r.tilt_h0])
+      tone := ch.tone
+      clear := ch.clear
+      coord := fun i => ch.coord i ∘ tip w
+      small := fun _ i => ch.small (Set.mem_univ _) i
+      generation := ?_
+      ties := ?_
+    }⟩
+  ⟩
   · intro ι _ z _ R
     rw [pull_mem, ch.generation (fun _ => Set.mem_univ _)]
     rfl

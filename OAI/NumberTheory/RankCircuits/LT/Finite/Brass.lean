@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Sprint
@@ -11,10 +12,11 @@ open Filter Topology
 
 namespace Amp
 
-variable {G H : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
-    {K : Subgroup G} {J : Subgroup H}
-    {A : Amp G} {B : Amp H} {X : Type*} [Mul X] [TopologicalSpace X] [ContinuousMul X]
+variable
+  {G H : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H] [TopologicalSpace H]
+  [IsTopologicalGroup H]
+  {K : Subgroup G} {J : Subgroup H} {A : Amp G} {B : Amp H} {X : Type*}
+  [Mul X] [TopologicalSpace X] [ContinuousMul X]
 
 lemma Avg.push_common (a : A.Avg K) (b : B.Avg J)
     {p : G → X} (cp : Continuous p) (mp : ∀ x ∈ K, ∀ y ∈ K, p (x*y) = p x * p y)
@@ -58,8 +60,7 @@ private lemma fold_lower {R : Type*} [CommRing R] (s : R →+* R) (n : ℕ) (x :
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 private def skins (x : GL2 v.F) : v.F := det x
 
@@ -86,17 +87,18 @@ private lemma toskins :
       ⟨v.iw.mul_mem (v.diagA_mem_iw.mpr (mem_ballG.mp hx).2.2.2.2)
         (v.diagD_mem_iw.mpr (mem_ballG.mp hy).2.2.2.2), by simp⟩, by simp [skins]⟩
 
-/-- Characteristic polynomial with the given two roots delayed by the
-positive exponents. -/
+/--
+Characteristic polynomial with the given two roots delayed by the
+positive exponents.
+-/
 def brass (m k : ℕ) (z : v.F × v.F) : v.F × v.F :=
   let a := (p.val : v.F) ^ k * (p.val : v.F) ^ m * z.1
   let b := (p.val : v.F) ^ k * z.2
-  (a+b, a*b)
+  (a + b, a * b)
 
 @[fun_prop] lemma brass_cont (m k : ℕ) : Continuous (v.brass m k) := by unfold brass; fun_prop
 
-def dye (s : v.F →+* v.F) (d : ℕ) : Amp v.F :=
-  (Amp.sub v.ballG).push (fun x => (stamp s d x).2)
+def dye (s : v.F →+* v.F) (d : ℕ) : Amp v.F := (Amp.sub v.ballG).push (fun x => (stamp s d x).2)
 
 private lemma fdet (s : v.F →+* v.F) (d : ℕ) (x : GL2 v.F) :
     bfold s d (v.skins x) = (stamp s d x).2 :=

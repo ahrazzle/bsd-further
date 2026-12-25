@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Pair
 public import OAI.NumberTheory.RankCircuits.Glaze.Trim
@@ -7,15 +8,12 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Lanes
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Glaze
 
-
 open Square NumberField Module Real
 
 variable {K L : Type} [Field K] [NumberField K] (k : Kit K)
 
-def forth : Matrix (L × Arch K) (L × Arch K) ℝ :=
-  tile (Equiv.refl _) (fun _ => k.fwd)
-def back : Matrix (L × Arch K) (L × Arch K) ℝ :=
-  tile (Equiv.refl _) (fun _ => k.inv)
+def forth : Matrix (L × Arch K) (L × Arch K) ℝ := tile (Equiv.refl _) (fun _ => k.fwd)
+def back : Matrix (L × Arch K) (L × Arch K) ℝ := tile (Equiv.refl _) (fun _ => k.inv)
 
 lemma forth_off (i j : L × Arch K) (h : i.1 ≠ j.1) :
     forth k i j = 0 := by simp [forth,tile,h]

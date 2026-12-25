@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Peel
 
@@ -141,18 +142,30 @@ private lemma transport
   rw [decide_eq_true_eq]
   exact pre_glue _ _ _ (h _ _) (fun i => send (p.2.2 i) t.2 = true) t.1
 
-/-- Color matching and transport. -/
-instance pairAPI : PairAPI where
-  pair := by
-    intro I C _ _ _
-    obtain ⟨f, u, ft, ug, fu⟩ := pair (I := I)
-    let r (a b : I → C) c := f.get (u ((fun i => a i = c), (fun j => b j = c)))
-    choose π hπ edge using fun a b => glue a b (r a b) (fun h c => fu (_, _) (h c))
-    refine ⟨π, hπ, ?_⟩
-    intro α _ _
-    refine ⟨transport f u ft ug π edge, transport f.flip u ft ug (fun a b => (π a b).symm) ?_⟩
-    intro a b i j
-    rw [Equiv.symm_apply_eq, eq_comm (a := i) (b := j)]
-    exact (edge a b j i).trans eq_comm
+/--
+Match equal colors by some permutation. Importantly, gating costs
+for routing payload include no log-cardinality multiplier on its width
+(with fixed color set). Deterministic, not witness-based.
+-/
+theorem color_pair (I C : Type) [Finite I] [Bus C] [Finite (Pin C)] :
+    ∃ π : (I → C) → (I → C) → Equiv.Perm I,
+      (∀ a b : I → C,
+          (∀ z, Nat.card {i // a i = z} = Nat.card {i // b i = z}) → ∀ i, b (π a b i) = a i)
+        ∧ ∀ (α : Type) [Bus α] [Finite (Pin α)],
+          Gates
+              (fun p : (I → C) × (I → C) × (I → α) => (fun i => p.2.2 (π p.1 p.2.1 i)))
+              (pairCost I C α)
+            ∧ Gates
+              (fun p : (I → C) × (I → C) × (I → α) => (fun i => p.2.2 ((π p.1 p.2.1).symm i)))
+              (pairCost I C α) := by
+  obtain ⟨f, u, ft, ug, fu⟩ := pair (I := I)
+  let r (a b : I → C) c := f.get (u ((fun i => a i = c), (fun j => b j = c)))
+  choose π hπ edge using fun a b => glue a b (r a b) (fun h c => fu (_, _) (h c))
+  refine ⟨π, hπ, ?_⟩
+  intro α _ _
+  refine ⟨transport f u ft ug π edge, transport f.flip u ft ug (fun a b => (π a b).symm) ?_⟩
+  intro a b i j
+  rw [Equiv.symm_apply_eq, eq_comm (a := i) (b := j)]
+  exact (edge a b j i).trans eq_comm
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix

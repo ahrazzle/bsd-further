@@ -157,20 +157,17 @@ lemma box_add {f g a b : C.Arr} (p : f.Par g) (q : a.Par b) :
 
 variable (F G : Fun C D)
 
-@[instance_reducible] def sumMap : C.Map D where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob X := F.ob X ⊞ G.ob X
-  arr f := F.arr f ⊞ G.arr f
-  src_arr _ := by simp
-  tgt_arr _ := by simp
-  arr_id' _ _ := by rw [F.arr_idT, G.arr_idT, Arr.id_plus_id]
-  arr_add' _ _ p _ _ := by
-    rw [F.arr_addT p, G.arr_addT p, box_add (F.arr_par p) (G.arr_par p)]
-  arr_comp' _ _ e _ _ _ := by
-    rw [F.arr_compT e, G.arr_compT e, Arr.plus_comp_plus] <;> simp [e]
+@[instance_reducible] def sumMap : C.Map D :=
+  Sheet.Map.ofTotal
+    (fun X => F.ob X ⊞ G.ob X)
+    (fun f => F.arr f ⊞ G.arr f)
+    (fun _ => by simp)
+    (fun _ => by simp)
+    (fun _ => by rw [F.arr_idT, G.arr_idT, Arr.id_plus_id])
+    (fun _ _ p => by
+      rw [F.arr_addT p, G.arr_addT p, box_add (F.arr_par p) (G.arr_par p)])
+    (fun _ _ e => by
+      rw [F.arr_compT e, G.arr_compT e, Arr.plus_comp_plus] <;> simp [e])
 
 def sumData : (sumMap F G).PPData where
   cut A U := (F.ob A).box (G.ob A) (F.cut U) (G.cut U)

@@ -32,14 +32,12 @@ scoped instance (priority := low) : ValLat (Icc a b) where
 
 lemma len_icc (x : Icc a b) : len x = len x.val - len a := rfl
 
-scoped instance (priority := low) [Fact (a ≤ b)] : LenZero (Icc a b) :=
-  ⟨sub_self _⟩
+scoped instance (priority := low) [Fact (a ≤ b)] : LenZero (Icc a b) := ⟨sub_self _⟩
 
 lemma gap_icc (x y : Icc a b) : gap x y = gap x.val y.val :=
   sub_sub_sub_cancel_right ..
 
-scoped instance (priority := low) [PseudoMetricSpace L] [DistRank L] :
-    DistRank (Icc a b) where
+scoped instance (priority := low) [PseudoMetricSpace L] [DistRank L] : DistRank (Icc a b) where
   eq x y := by rw [Subtype.dist_eq, DistRank.eq, d1, d1, gap_icc, gap_icc]
 
 end Deg.Segment
@@ -69,6 +67,27 @@ structure Segment [OrderBot L] [TopologicalSpace L] (D : Deg L ℝ) (a b : L) : 
 
 variable [OrderBot L]
 variable {D : Deg L ℝ} {c x u : L} {s t : ℝ}
+
+lemma Feasible.H_interval_score [LenZero L] (h : D.Feasible)
+    (ha : D.Reg a) (hab : a ≤ b) (t : ℝ) :
+    (D.interval a b).H t = (D.restrict (· ∈ Icc a b)).H t - D.score t a := by
+  let : Fact (a ≤ b) := ⟨hab⟩
+  obtain ⟨B,hB⟩ := h.bdd
+  have hi : (D.interval a b).Feasible :=
+    { nonempty := ⟨⊥,ha⟩
+      bdd := ⟨B - D.deg a, fun _ hx => sub_le_sub_right (hB hx) _⟩ }
+  have hr : (D.restrict (· ∈ Icc a b)).Feasible :=
+    ⟨⟨a,ha,le_rfl,hab⟩, ⟨B,fun _ hx => hB hx.1⟩, ⟨b,fun _ hx => hx.2.2⟩⟩
+  apply le_antisymm
+  · rw [hi.H_le_iff]
+    intro x hx
+    rw [score_interval]
+    exact sub_le_sub (hr.score_le_H t (x := x.val) ⟨hx,x.prop⟩) le_rfl
+  · rw [sub_le_iff_le_add, hr.H_le_iff]
+    intro x hx
+    change D.score t x ≤ _
+    rw [← sub_le_iff_le_add, ← score_interval D a b t ⟨x,hx.2⟩]
+    exact hi.score_le_H t hx.1
 
 section
 variable [TopologicalSpace L]
@@ -125,17 +144,8 @@ lemma H_le_iff {z} : (D.onSeg a b).H t ≤ z ↔
     ∀ x, (D.onSeg a b).Reg x → D.score t x ≤ z := h.feasible.H_le_iff
 
 lemma H_interval (t) :
-    (D.interval a b).H t = (D.onSeg a b).H t - D.score t a := by
-  have := h.fact
-  apply le_antisymm
-  · rw [h.full.H_le_iff]
-    intro x hx
-    rw [score_interval]
-    exact sub_le_sub (h.score_le ⟨hx, x.prop⟩ t) le_rfl
-  · rw [sub_le_iff_le_add, h.H_le_iff]
-    intro x hx
-    rw [← sub_le_iff_le_add, ← score_interval D a b t ⟨x,hx.2⟩]
-    exact h.full.score_le_H t hx.1
+    (D.interval a b).H t = (D.onSeg a b).H t - D.score t a :=
+  h.good.feasible.H_interval_score h.left h.le t
 
 lemma opt_interval (x : Icc a b) :
     (D.interval a b).Opt t x ↔ (D.onSeg a b).Opt t x := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Builder
 public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Separation
@@ -62,13 +63,11 @@ private lemma size_path {X : Type*} [BT X] [LawTheory X] (x : ℝ → X) (m : �
 
 /-- Bundle of inputs for internal use. -/
 class Inputs : Prop where
-  int : IntegralAPI
   recg : RecognitionAPI.{1}
   displ : DisplAPI.{1}
   digit : DigitAPI
-  box : BoxAPI
 
-attribute [scoped instance] Inputs.int Inputs.recg Inputs.displ Inputs.digit Inputs.box
+attribute [scoped instance] Inputs.recg Inputs.displ Inputs.digit
 
 def Usable (R : Request F M) (N : Modulus) (p : Nat.Primes) : Prop :=
   R.B.h * lg p ≤ N.width
@@ -151,7 +150,7 @@ private lemma pin (hx : Quoted C x) (h : Requested x m) {t} (ht : 0 < t) :
   intro z
   let y := β R N (m.continueWith c).model t
   let := R.ok.gal
-  have lo := (emits_beta c hx.1 h ht).fresh (Model.beta_nonneg ..)
+  have lo := ENProof.fresh (emits_beta c hx.1 h ht) (Model.beta_nonneg ..)
   rw [size_beta _ h.1 ht.le] at lo
   change _ + dist z y.val ^ 2 ≤ size z ^ 2 at lo
   have hi : size z ≤ t * size x := by

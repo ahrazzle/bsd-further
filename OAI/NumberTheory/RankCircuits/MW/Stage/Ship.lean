@@ -12,10 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.MW
 open NSA Growth HX HX.Obj Square Square.Curve
 open scoped Square.CastFees
 
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
-
 open Tariff
 
 variable {z : Station}
@@ -60,12 +56,11 @@ theorem price_of_clear {t : ℝˢ} {a : z.k.K} (n : a ≠ 0) (p : (arch t).Cost 
   have np := z.n_pos
   have c := e (k n)
   standardize with n w ok b f c np
-  let := f
   exact div_le_div_of_nonneg_right
     (Clear.rowPrice_le ⟨n,w,ok,c,(div_le_div_iff_of_pos_right (by positivity)).mp b⟩)
     (by positivity)
 
-theorem price [PlaceAPI] (h : Ship D M) (d : 0 ≤ D) :
+theorem price (h : Ship D M) (d : 0 ≤ D) :
     z.price M ≤ (D.deg + hurdle z.k) / z.n := by
   obtain ⟨a,n,p⟩ := small (arch (D.deg + hurdle z.k) - D) (by simp)
   have p' := p.mono (sub_le_self _ d)
@@ -179,8 +174,6 @@ theorem Lite.principal {a} (a₀ : S.Lite a) : S.Modest (prin a) := by
 
 theorem lite_one (S : Stage z) : S.Lite 1 := by unfold Lite; rw [logHt_one]; trop
 
-variable [PlaceAPI]
-
 theorem scalar_price (a : z.k.K) :
     z.price (z.scalar a) ≤ (logHt a + hurdle z.k) / z.n := by
   have h : (prin a).posD.deg = logHt a := by standardize; exact (Divisor.ht_eq a).symm
@@ -203,7 +196,7 @@ theorem Lite.cheap {a} (a₀ : S.Lite a) : z.Cheap (z.scalar a) :=
   a₀.principal.cheap (Ship.scalar (cost_prin a))
 
 /-- Clear a matrix whose shipment fits a width budget plus errors. -/
-theorem arc_ship [SQ.Passage]
+theorem arc_ship
     {x y : ℝˢ} {M} (hx : z.u.Mod x) (hy : z.u.Mod y)
     {t : ℝˢ} (e : S.u * (x + t/z.n - y) ≤ₐ[S.r.v] 0)
     (cheap : z.Cheap M) (d : S.Spare D) (h : Ship (arch t + D) M) :

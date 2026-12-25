@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.FlatMix
@@ -17,8 +18,7 @@ open Chip
 variable {ι : Type*} {E S K : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Field K]
 
 /-- Translate a pair by t times a displacement. -/
-def sweep (u : Pair E) (t : ℝ) (p : Pair E) : Pair E :=
-  ⟨p.site + t • u.site, p.score + t*u.score⟩
+def sweep (u : Pair E) (t : ℝ) (p : Pair E) : Pair E := ⟨p.site + t • u.site, p.score + t * u.score⟩
 
 @[simp] lemma sweep_zero (u p : Pair E) : sweep u 0 p = p := by simp [sweep]
 
@@ -42,12 +42,10 @@ namespace Heat
 variable (L : Heat ι E K S) {r : Pair E} {F H : Finset (Pair E)}
 
 /-- Hinge fee relative to row. -/
-def tariff (r p : Pair E) : ℝ :=
-  hingeCost (dist p.site r.site) ((r.score - p.score)/L.T)
+def tariff (r p : Pair E) : ℝ := hingeCost (dist p.site r.site) ((r.score - p.score) / L.T)
 
 /-- Fee for extruding. -/
-def rate (u : Pair E) : ℝ :=
-  hingeCost ‖u.site‖ (-u.score/L.T)
+def rate (u : Pair E) : ℝ := hingeCost ‖u.site‖ (-u.score / L.T)
 
 lemma tariff_shift (u : Pair E) (t : ℝ) (p q : Pair E) :
     L.tariff (sweep u t p) (sweep u t q) = L.tariff p q := by simp [tariff,sweep]
@@ -99,8 +97,6 @@ lemma U_sweep_ge (hr : r ∈ F) (hf : Good r F)
   have hr' := Finset.mem_image_of_mem (sweep u t) hr
   rw [← L.tariff_sweep u hst r, tariff, ← L.U_wire (h _ hr')]
   exact L.U_mono h (Finset.singleton_subset_iff.mpr hr')
-
-variable [Price.Geometry]
 
 lemma U_sweep_mix (hf : Good r F) {u : Pair E} (hu : u.score < 0)
     {s a b c t : ℝ} (ha : s ≤ a) (hb : s ≤ b) (ht : t ∈ Set.Icc 0 1)

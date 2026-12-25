@@ -11,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 /-- Rectangle aperture: prime, arc endpoints, width and depth. -/
@@ -67,7 +66,6 @@ def Aligned : Prop := align r.a r.b s.a s.b r.p.num
 
 def depth : z.G.R := z.G.res' (min z.bar (max 0 r.h)) (by trop)
 
-@[legal] theorem legal_mass : Legal mass := by unfold mass; legal
 @[legal] theorem legal_Aligned : Legal Aligned := by unfold Aligned; legal
 @[legal] theorem legal_OK : Legal (fun r => OK r z) := by unfold OK; legal
 @[legal] theorem legal_Fits : Legal (fun r => Fits r z) := by unfold Fits; legal

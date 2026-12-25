@@ -74,14 +74,6 @@ theorem IsoOn.push (h : F.IsoOn G a R) (hf : ∀ u ∈ R, L.Dom (F.obj u)) :
   have hg u (hu : u ∈ R) : L.Dom (G.obj u) := (h.tgt hu) ▸ L.dom_iso (h.isIso hu) (hs u hu)
   exact ⟨h.toHomOn.push L hf hg, fun hu => L.iso_arr (h.isIso hu) (hs _ hu)⟩
 
-theorem Hom.push (h : F.Hom G a) (hf : F.All L.Dom) (hg : G.All L.Dom) :
-    (F.push L).Hom (G.push L) (fun u => L.arr (a u)) :=
-  HomOn.push L h (fun _ hu => hf hu.1) (fun _ hu => hg hu.2)
-
-theorem Iso.push (h : F.Iso G a) (hf : F.All L.Dom) :
-    (F.push L).Iso (G.push L) (fun u => L.arr (a u)) :=
-  IsoOn.push L h (fun _ hu => hf hu.1)
-
 theorem Act.push (h : F.Act) (hf : F.All L.Dom) : (F.push L).Act := by
   unfold All at hf
   exact {
@@ -170,21 +162,10 @@ theorem Ex.push [L.ExactOn] (h : F.Ex) (hf : F.All L.Dom) : (F.push L).Ex := by
   have hv := h.add_step hu hon hs
   exact (h.exAt hu hon hs hp).push L (hf hu) (hf hv) (hf (h.add_step hv hon hs))
 
-theorem RawLex.push [L.MidExact] (h : F.RawLex) (hf : F.All L.Dom) : (F.push L).RawLex :=
-  { h.toGrid, h.toAct.push L hf with
-    exists_lex hi := by
-      obtain ⟨q,s,t,hq,hp,hj⟩ := h.exists_lex hi
-      refine ⟨q,s,t,hq,hp,fun u hu => ?_⟩
-      have hv := h.step hu hi hq.le
-      exact (hj u hu).push L (hf hu) (hf hv) (hf (h.step hv hi hq.le)) }
-
 theorem RawEx.push [L.ExactOn] (h : F.RawEx) (hf : F.All L.Dom) : (F.push L).RawEx :=
   { h.toGrid, h.toAct.push L hf with
-    exists_ex hi := by
-      obtain ⟨q,s,t,hq,hp,hj⟩ := h.exists_ex hi
-      refine ⟨q,s,t,hq,hp,fun u hu => ?_⟩
-      have hv := h.step hu hi hq.le
-      exact (hj u hu).push L (hf hu) (hf hv) (hf (h.step hv hi hq.le)) }
+    exists_ex := h.exists_ex.mono subset_rfl subset_rfl h.toGrid
+      fun hu hv hw _ _ _ hj => hj.push L (hf hu) (hf hv) (hf hw) }
 
 section
 
@@ -201,9 +182,6 @@ theorem Lex.pushT [L.MidExact] (h : F.Lex) : (F.push L).Lex :=
   h.push L (F.all_dom L)
 
 theorem Ex.pushT [L.ExactOn] (h : F.Ex) : (F.push L).Ex :=
-  h.push L (F.all_dom L)
-
-theorem RawLex.pushT [L.MidExact] (h : F.RawLex) : (F.push L).RawLex :=
   h.push L (F.all_dom L)
 
 theorem RawEx.pushT [L.ExactOn] (h : F.RawEx) : (F.push L).RawEx :=
@@ -226,11 +204,6 @@ theorem Iso.pushT (h : F.Iso G a) : (F.push L).Iso (G.push L) (fun u => L.arr (a
 end
 
 /-! ## Transformations of functors -/
-
-section
-variable {L} {K : C.Map D}
-
-end
 
 /-! ## Reflection -/
 
@@ -271,12 +244,8 @@ theorem push_ex (hf : F.All L.Dom) : (F.push L).Ex ↔ F.Ex := by
 theorem push_rawEx (hf : F.All L.Dom) : (F.push L).RawEx ↔ F.RawEx := by
   refine ⟨fun h => ?_, fun h => h.push L hf⟩
   exact { h.toGrid, (push_act L hf).mp h.toAct with
-    exists_ex hi := by
-      obtain ⟨q,s,t,hq,hp,hj⟩ := h.exists_ex hi
-      refine ⟨q,s,t,hq,hp,fun u hu => ?_⟩
-      have hv := h.step hu hi hq.le
-      rw [← push_exAt L (hf hu) (hf hv) (hf (h.step hv hi hq.le))]
-      exact hj u hu }
+    exists_ex := h.exists_ex.mono subset_rfl subset_rfl h.toGrid
+      fun hu hv hw _ _ _ hj => (push_exAt L (hf hu) (hf hv) (hf hw)).mp hj }
 
 end Pen
 end OAI.NumberTheory.BSD.RADCOM

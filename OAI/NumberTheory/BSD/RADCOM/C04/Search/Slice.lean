@@ -48,8 +48,7 @@ structure Slice (n : ℕ) (i : Axis g) where
   u : Seg
 
 /-- Transverse factor of amount. -/
-def transverse (i : Axis g) (x : Seg) : ℝ :=
-  if i = 0 then x.width else 1
+def transverse (i : Axis g) (x : Seg) : ℝ := if i = 0 then x.width else 1
 
 lemma transverse_nonneg {x : Seg} (h : i = 0 → x.Inside (xspan n)) :
     0 ≤ transverse i x := by
@@ -62,16 +61,13 @@ namespace Slice
 
 variable (s : Slice n i)
 
-def Ok : Prop :=
-  (i = 0 → s.x.Inside (xspan n)) ∧ s.u.Inside (uspan n i)
+def Ok : Prop := (i = 0 → s.x.Inside (xspan n)) ∧ s.u.Inside (uspan n i)
 
-def event : Set (Coord g n) :=
-  {c | (i = 0 → c.x ∈ s.x.set) ∧ c.u i ∈ s.u.set}
+def event : Set (Coord g n) := {c | (i = 0 → c.x ∈ s.x.set) ∧ c.u i ∈ s.u.set}
 
 def amount : ℝ := transverse i s.x * s.u.width
 
-def full (n : ℕ) (i : Axis g) : Slice n i :=
-  ⟨xspan n, uspan n i⟩
+def full (n : ℕ) (i : Axis g) : Slice n i := ⟨xspan n, uspan n i⟩
 
 lemma full_ok (n) (i : Axis g) : (full n i).Ok := by
   refine ⟨fun _ => ⟨le_rfl, ?_,le_rfl⟩, le_rfl, bound_nonneg .., le_rfl⟩
@@ -93,17 +89,15 @@ namespace Shape
 
 variable (s : Shape n i)
 
-def Ok : Prop :=
-  (i = 0 → s.x.Inside (xspan n)) ∧ s.top ∈ Icc 0 (bound n i)
+def Ok : Prop := (i = 0 → s.x.Inside (xspan n)) ∧ s.top ∈ Icc 0 (bound n i)
 
-def event : Set (Coord g n) :=
-  {c | (i = 0 → c.x ∈ s.x.set) ∧ c.u i ≤ s.top}
+def event : Set (Coord g n) := {c | (i = 0 → c.x ∈ s.x.set) ∧ c.u i ≤ s.top}
 
 def amount : ℝ := transverse i s.x * s.top
 
-def slice : Slice n i := ⟨s.x, ⟨0,s.top⟩⟩
+def slice : Slice n i := ⟨s.x, ⟨0, s.top⟩⟩
 
-def empty : Shape n i := ⟨⟨0,0⟩,0⟩
+def empty : Shape n i := ⟨⟨0, 0⟩, 0⟩
 
 instance : Inhabited (Shape n i) := ⟨empty⟩
 
@@ -166,13 +160,14 @@ variable {L : Type 1}
 namespace Atlas
 
 def put (A : Atlas g n L) (l : Labs g n) (s : Shape n i) : L :=
-  if i = 0 then A.west (l 0) s.x s.top
-  else A.front (l 0) i (l i) s.top
+  if i = 0 then
+    A.west (l 0) s.x s.top
+  else
+    A.front (l 0) i (l i) s.top
 
 end Atlas
 
-def Match (i : Axis g) (l m : Labs g n) : Prop :=
-  l 0 = m 0 ∧ l i = m i
+def Match (i : Axis g) (l m : Labs g n) : Prop := l 0 = m 0 ∧ l i = m i
 
 variable {A : Atlas g n L} {l m : Labs g n}
 
@@ -211,8 +206,7 @@ end Atlas.Ok
 /-- Box of slices on given axes, with product of amounts. -/
 def Box (I : Finset (Axis g)) (d : Set (Coord g n)) (v : ℝ) : Prop :=
   ∃ s : (i : Axis g) → Slice n i,
-    (∀ i ∈ I, (s i).Ok) ∧
-    d = {c | ∀ i ∈ I, c ∈ (s i).event} ∧ v = ∏ i ∈ I, (s i).amount
+    (∀ i ∈ I, (s i).Ok) ∧ d = {c | ∀ i ∈ I, c ∈ (s i).event} ∧ v = ∏ i ∈ I, (s i).amount
 
 variable {I J : Finset (Axis g)} {d e : Set (Coord g n)} {v w : ℝ}
 
@@ -291,8 +285,7 @@ lemma Descent.rank_box {Z W'} (h : Descent A l W Z W' c) (b : Box I c v)
 end
 
 /-- Axes in the first l places. -/
-def early (g l : ℕ) : Finset (Axis g) :=
-  Finset.univ.filter (·.val < l)
+def early (g l : ℕ) : Finset (Axis g) := Finset.univ.filter (·.val < l)
 
 lemma mem_early {l : ℕ} : i ∈ early g l ↔ i.val < l := by simp [early]
 

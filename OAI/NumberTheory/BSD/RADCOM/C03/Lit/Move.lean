@@ -106,10 +106,7 @@ def runit (X : Mold) : Move (X*1) X where
     change X.id D i j = X.id D i j * (1 : Mold).id D () ()
     simp [id_one]
 
-@[simp] lemma swap_mat : (swap X Y).mat = X.swap Y := rfl
-@[simp] lemma assoc_mat : (assoc X Y Z).mat = X.assoc Y Z := rfl
 @[simp] lemma lunit_mat : (lunit X).mat = X.lunit := rfl
-@[simp] lemma runit_mat : (runit X).mat = X.runit := rfl
 
 end Move
 

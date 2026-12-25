@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.Timbre
@@ -12,8 +13,8 @@ open Gate DeskTheory Real NumberField
 /-- Insets cover listing slack and mask tolerance. -/
 structure Scenery.Curtained (z : Scenery) : Prop where
   height : z.kit.surcharge ≤ z.N
-  fold : z.tix + (z.N : ℝ)^10 ≤ z.n * z.fold
-  trim : z.tix + z.dial.s^5 ≤ z.trim
+  fold : z.tix + (z.N : ℝ) ^ 10 ≤ z.n * z.fold
+  trim : z.tix + z.dial.s ^ 5 ≤ z.trim
 
 lemma Scenery.fold_pos (z : Scenery) : 0 < z.fold := by
   have : 0 < (z.N : ℝ) := lt_of_lt_of_le (by norm_num) z.dial.N_large
@@ -29,14 +30,19 @@ lemma letter_eq (b : (z.Duo r).Label) (v : z.Seat r) :
     letter b v = z.read (z.stage.lineLift r v.1 v.2 b) := by
   simp only [letter,Scenery.album_eq]; rfl
 
-/-- Album certified for release; this includes tags for all seats
-with a common denominator. -/
+/--
+Album certified for release; this includes tags for all seats
+with a common denominator.
+-/
 structure Released (p : z.Demo r) : Prop where
   tone : z.theater.Tone r _ p
   span a u : z.Range (z.n * (f.span a - z.fold)) (z.album (p.signal u) a)
-  tag : ∃ d, Usher.Coherent f.A d ∧
-    ∀ h v σ i, p.desk.2.Tagged (Frost.entry z.n (z.core f.s h) σ)
-      (fun u => Usher.form f.A d σ (letter (p.signal u) v) i)
+  tag
+    : ∃ d,
+      Usher.Coherent f.A d
+        ∧ ∀ h v σ i,
+          p.desk.2.Tagged (Frost.entry z.n (z.core f.s h) σ)
+            (fun u => Usher.form f.A d σ (letter (p.signal u) v) i)
 
 variable {f}
 
@@ -74,8 +80,7 @@ variable (f)
 
 /-- Color residual of an album. -/
 def flicker (b : (z.Duo r).Label) : z.Chord r :=
-  z.sing (z.album b (.inr 0)) -
-  ∑ j, z.play (f.A j) (z.sing (z.album b (.inl j)))
+  z.sing (z.album b (.inr 0)) - ∑ j, z.play (f.A j) (z.sing (z.album b (.inl j)))
 
 lemma flicker_value {d} (h : Usher.Coherent f.A d) (b : (z.Duo r).Label) (v σ i) :
     (Usher.form f.A d σ (letter b v) i : z.K) = d * f.flicker b v σ i := by

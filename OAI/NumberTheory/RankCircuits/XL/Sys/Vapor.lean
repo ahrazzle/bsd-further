@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
@@ -33,8 +34,7 @@ namespace Bay
 
 variable (b : Bay p)
 
-abbrev vapor : b.H →ₗ[ℤ_[p]] Sect (V p) :=
-  SymH.bridge p b.seed.trFr Loop
+abbrev vapor : b.H →ₗ[ℤ_[p]] Sect (V p) := SymH.bridge p b.seed.trFr Loop
 
 variable [Chebot] [Germs] [Sparks]
 

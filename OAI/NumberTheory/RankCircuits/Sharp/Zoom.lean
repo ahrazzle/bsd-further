@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Hartley
@@ -14,8 +15,7 @@ open NumberField Real
 variable {K : Type} [Field K]
 
 /-- Dyadic: in the ring of integers with 2 inverted. -/
-def Half (x : K) : Prop :=
-  ∃ n : ℕ, ∃ y : 𝓞 K, (2:K)^n * x = y
+def Half (x : K) : Prop := ∃ n : ℕ, ∃ y : 𝓞 K, (2 : K) ^ n * x = y
 
 /-- Range control dial: a readout mode over the archimedean embeddings. -/
 inductive Zoom (K : Type) [Field K] where
@@ -42,8 +42,8 @@ structure Bound (z : Zoom K) (w : ℝ) (x : K) : Prop where
 
 end Zoom
 
-
-/-- Finite-cost expansion into bits in this mode.
+/--
+Finite-cost expansion into bits in this mode.
 `cost` is the log inverse probability allotment per bit.
 The weighted sum estimate allows estimates of the form
 `‖call on bit i‖ ≤ exp(const + H * cost i)` per bit, when
@@ -68,15 +68,17 @@ structure Digits (z : Zoom K) (H D w : ℝ) (s : Finset K) where
 
 attribute [instance] Digits.finite
 
-def Digitizes (z : Zoom K) (H D : ℝ) : Prop :=
-  ∀ w s, Nonempty (Digits z H D w s)
+def Digitizes (z : Zoom K) (H D : ℝ) : Prop := ∀ w s, Nonempty (Digits z H D w s)
 
 /-- Interface: digitize in any mode. -/
 def DigitSupply : Prop :=
-  ∀ H : ℝ, 1 ≤ H → ∃ D : ℝ, 1 ≤ D ∧
-    ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] [IsTotallyComplex K],
-    (∀ σ : Arch K, Digitizes (.focus σ) H D) ∧
-    (∃ D' : ℝ, 1 ≤ D' ∧ Digitizes (.wide (K := K)) H D')
+  ∀ H : ℝ,
+    1 ≤ H
+      → ∃ D : ℝ,
+        1 ≤ D
+          ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] [IsTotallyComplex K],
+            (∀ σ : Arch K, Digitizes (.focus σ) H D)
+              ∧ (∃ D' : ℝ, 1 ≤ D' ∧ Digitizes (.wide (K := K)) H D')
 
 end Encoder
 end OAI.NumberTheory.RankCircuits.Sharp

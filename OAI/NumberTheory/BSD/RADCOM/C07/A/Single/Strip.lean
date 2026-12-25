@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Balance
 
@@ -27,9 +28,9 @@ def Side.flip : Side → Side
   | .horiz => .vert
 
 namespace Frame.Regular
-variable [SupSet L] [InfSet L] [Infinite Λ] [IsModularLattice L]
-  {F : Frame Λ L} {B : Box} {D : Cell} {r : L → ℝ} {m a c : ℝ}
-  {s : Side} {u v t : ℝ} {P : Price}
+variable
+  [SupSet L] [InfSet L] [Infinite Λ] [IsModularLattice L]
+  {F : Frame Λ L} {B : Box} {D : Cell} {r : L → ℝ} {m a c : ℝ} {s : Side} {u v t : ℝ} {P : Price}
   (f : F.Regular B r m a c) (hD : D.box ≤ B)
 
 include f hD
@@ -89,21 +90,24 @@ private lemma strip_test (g) (hv : 0 ≤ v) (ht : 0 ≤ t)
 
 open Filter
 
-theorem strip_lower (hp : P.Valid D.band) (bal : Balance P D a c)
-    (g) (hu : 0 ≤ u) (uv : u ≤ v) (vw : v ≤ s.width a c) :
-    (v-u) * rate P s D m a c ≤
-      F.miss r (F.slab s g u) (F.strip (bump P s v) s g v) D := by
+theorem strip_lower
+    (hp : P.Valid D.band) (bal : Balance P D a c) (g) (hu : 0 ≤ u) (uv : u ≤ v)
+    (vw : v ≤ s.width a c)
+    : (v - u) * rate P s D m a c ≤ F.miss r (F.slab s g u) (F.strip (bump P s v) s g v) D := by
   rw [← rate_mul, ← D.integral_const_mul]
-  refine Cell.integral_le_of_local
-    (f.miss_slab_super hD f.nested_strip ⟨hu,uv.trans vw⟩)
+  refine Cell.integral_le_of_local (f.miss_slab_super hD f.nested_strip ⟨hu, uv.trans vw⟩)
     ((continuous_touchDensity hp f.a_pos f.c_pos).const_mul _).continuousOn ?_
   intro x hx z hz
   rcases le_or_gt (P.surplus x) 0 with neg | pos
-  · have nonpos : z ≤ 0 := by
-      simpa [touchDensity, Price.q, max_eq_right neg] using hz.le
-    refine ⟨_,univ_mem, fun C le _ _ => (mul_nonpos_of_nonneg_of_nonpos C.area_nonneg nonpos).trans
-      (f.val.gap_nonneg (f.nested_slab.onCell_mem f.grid (le.1.trans hD))
-        (f.nested_strip.onCell_mem f.grid (le.1.trans hD)))⟩
+  · have nonpos : z ≤ 0 := by simpa [touchDensity, Price.q, max_eq_right neg] using hz.le
+    refine ⟨
+      _,
+      univ_mem,
+      fun C le _ _ =>
+        (mul_nonpos_of_nonneg_of_nonpos C.area_nonneg nonpos).trans
+          (f.val.gap_nonneg (f.nested_slab.onCell_mem f.grid (le.1.trans hD))
+            (f.nested_strip.onCell_mem f.grid (le.1.trans hD)))
+    ⟩
   let d := P.q x / s.flip.scale x.1
   have q : P.q x = P.surplus x := max_eq_left pos.le
   have dp : 0 < d := div_pos (q.symm ▸ pos) (s.flip.scale_pos _)
@@ -114,28 +118,25 @@ theorem strip_lower (hp : P.Valid D.band) (bal : Balance P D a c)
     · rw [Side.flip, Side.scale, one_mul]
       exact (cap_lt_horiz f.a_pos f.c_pos _).le
     · exact (cap_lt_vert f.a_pos f.c_pos _).le
-  let cost (t : ℝ) := m * ((v-u) / s.width a c) * (t / s.flip.width a c)
+  let cost (t : ℝ) := m * ((v - u) / s.width a c) * (t / s.flip.width a c)
   have value : z < cost d := by
     refine hz.trans_eq ?_
-    cases s <;>
-      simp only [touchDensity, cost,d,Side.scale,Side.flip,Side.width,Side.coord]
+    cases s <;> simp only [touchDensity, cost, d, Side.scale, Side.flip, Side.width, Side.coord]
     · field_simp
     · ring
-  have op : IsOpen {t | z < cost t} :=
-    isOpen_lt continuous_const (by unfold cost; fun_prop)
-  obtain ⟨l,w,⟨hl,hw⟩,inc⟩ := mem_nhds_iff_exists_Ioo_subset.mp
-    (op.mem_nhds (x := d) value)
-  obtain ⟨t,ht,td⟩ := exists_between (max_lt dp hl)
+  have op : IsOpen {t | z < cost t} := isOpen_lt continuous_const (by unfold cost; fun_prop)
+  obtain ⟨l, w, ⟨hl, hw⟩, inc⟩ := mem_nhds_iff_exists_Ioo_subset.mp (op.mem_nhds (x := d) value)
+  obtain ⟨t, ht, td⟩ := exists_between (max_lt dp hl)
   rw [max_lt_iff] at ht
   have n : IsOpen {x | s.flip.scale x.1 * t < P.surplus x} :=
     isOpen_lt ((s.flip.continuous_scale.comp continuous_fst).mul continuous_const) hp.surplus
-  refine ⟨_,n.mem_nhds (x := x) (((lt_div_iff₀' (s.flip.scale_pos _)).mp td).trans_eq q), ?_⟩
+  refine ⟨_, n.mem_nhds (x := x) (((lt_div_iff₀' (s.flip.scale_pos _)).mp td).trans_eq q), ?_⟩
   intro C le _ sub
   have cB := le.1.trans hD
-  refine le_trans (mul_le_mul_of_nonneg_left (le_of_lt (@inc t ⟨ht.2,td.trans hw⟩))
-    C.area_nonneg) ?_
+  refine le_trans (mul_le_mul_of_nonneg_left (le_of_lt (@inc t ⟨ht.2, td.trans hw⟩)) C.area_nonneg)
+    ?_
   unfold cost
-  rw [← f.pulse_gap cB g hu uv vw ⟨ht.1.le,td.le.trans dw⟩]
+  rw [← f.pulse_gap cB g hu uv vw ⟨ht.1.le, td.le.trans dw⟩]
   have mem (s : Side) (d : ℝ) : F.pulse C s g d ∈ Icc F.lo F.hi :=
     f.nested_slab.onCell_mem f.grid cB
   exact f.val.gap_mono (mem ..) (sup_mem_Icc (mem ..) (mem ..)) (mem ..)

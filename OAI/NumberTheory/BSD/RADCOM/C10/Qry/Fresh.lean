@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Star
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Existence of fresh query settings
@@ -26,7 +27,7 @@ theorem floor_map_inl [Finite J] (h : P.base.PosDef) :
     (P.map (.inl : I ↪ I ⊕ J)).floor = P.floor.block 0 1 := by
   rw [floor_map_formula P _ h]
   change 1 + (P.floor - 1).pull (QMat.select Sum.inl) = _
-  hmat
+  hblock; abel
 
 theorem Legal.aug (hx : P.Legal X) (z : QCol I) (d : ℝ) :
     (P.map .inl).Legal (X.aug z d) ↔ 1 + (X - P.floor)⁻¹.quad z < d := by
@@ -96,10 +97,10 @@ theorem exists_fresh {X} (hx : P.Legal X) (z : QCol I) (t h : ℝ) :
   refine ⟨I ⊕ Unit, inferInstance, _, P.mapEmb .inl, .probe I hb' h, _, Ind.fresh_probe .., hd,
     ?_, ?_, ?_, le_max_right _ _⟩
   · change (X.aug z d).select Sum.inl = X
-    hmat
+    hblock
   · rw [Ind.col_probe]
     change QMat.select Sum.inl * ((X.aug z d).mat * QMat.unitCol (Sum.inr ())) = z
-    hmat
+    hblock
   · rw [Ind.col_probe, M_aug]
     rfl
 

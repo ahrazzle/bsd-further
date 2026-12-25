@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Sway
@@ -42,7 +43,7 @@ private lemma shear {F : Type} [NormedField F] (h : GL2 F) (a x : F) :
 variable {D : Amp (GL2 (Ade K))}
 
 /-- The right shift corresponding to a left upper shift. -/
-private def slip (b : Ade K) (c : G) (t : Ade K) := c⁻¹ * upper (b*t) * c
+private def slip (b : Ade K) (c : G) (t : Ade K) := c⁻¹ * upper (b * t) * c
 
 private lemma slip_scale (s : ℝ) (v : Spot K none) (c : G) (t : Ade K) (n : ℕ) :
     fluct (v.place.readG (slip (Ade.dial K s ^ n)⁻¹.val c t)) =

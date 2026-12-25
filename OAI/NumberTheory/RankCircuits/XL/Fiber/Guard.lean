@@ -158,7 +158,7 @@ lemma descent {S : Span X}
   by_cases h : v q c ≤ 1
   · exact f c hc h
   rw [← inv_inj,← map_inv₀]
-  exact f _ (inv_mem hc) (by mist only [h])
+  exact f _ (inv_mem hc) (by cash only [h])
 
 end Terrace
 end OAI.NumberTheory.RankCircuits.XL.Fiber

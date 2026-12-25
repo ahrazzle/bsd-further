@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankCone
@@ -21,11 +22,14 @@ section
 variable [∀ i, ValLat (L i)] [∀ i, OrderBot (L i)]
 variable [ValLat M] [OrderBot M]
 
-/-- Interface for limits in upper-bounded regions of a lattice. The family of sources
+/--
+Interface for limits in upper-bounded regions of a lattice. The family of sources
 `s` may be an arbitrary varying host (e.g., `X.full` in untyped `Sheet`). The relation
-`R` need not be surjective onto the target region. -/
-structure ValCone (l : Filter ι) (s : ∀ i, L i) (t : M)
-    (R : (∀ i, L i) → M → Prop) (r : ι → ℝ := fun _ => 1) : Prop where
+`R` need not be surjective onto the target region.
+-/
+structure ValCone
+    (l : Filter ι) (s : ∀ i, L i) (t : M) (R : (∀ i, L i) → M → Prop) (r : ι → ℝ := fun _ => 1)
+    : Prop where
   bot : R ⊥ ⊥
   top : R s t
   src {xs x} : R xs x → ∀ᶠ i in l, xs i ≤ s i

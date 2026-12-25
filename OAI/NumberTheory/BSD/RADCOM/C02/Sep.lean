@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -45,8 +46,10 @@ def transpose (D : ℕ) : Mixer D D where
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- Numerical inequalities for the displacement of repeats of a flag
-in the separating property, in metric stages. -/
+/--
+Numerical inequalities for the displacement of repeats of a flag
+in the separating property, in metric stages.
+-/
 structure Meets (r : Request) (displ : ∀ k : ℕ, [NeZero k] → Mixer k r.D → ℝ) : Prop where
   upper (i) : displ (r.tests i).k (r.tests i).g ≤ eps r.p + fee r.D (r.tests i).k
   lower : 0.02 ≤ displ r.D (transpose r.D)

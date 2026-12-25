@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Octave
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Harp
 
@@ -69,10 +68,6 @@ abbrev sparse (s : Score E) (h : Sparse b) := s.atBand h.audible
 @[legal] theorem legal_atBand : Legal (fun (b : ℝˢ) (s : Score E) (a : Audible G b) => s.atBand a) := by
   unfold atBand; legal
 
-@[legal] theorem legal_dense : Legal (@dense E) := by legal
-
-@[legal] theorem legal_sparse : Legal (fun (b : ℝˢ) (s : Score E) (h : Sparse b) => s.sparse h) := by legal
-
 instance : Zero (Score E) :=
   ⟨⟨fun _ => 0, by legal, fun {G _} _ => ⟨(0 : Mix G (Note E)).modest⟩, fun _ => inferInstance⟩⟩
 
@@ -98,8 +93,6 @@ def atom (i : Note E) : Score E :=
 @[legal] theorem legal_pedal : Legal (@pedal E) := by unfold pedal; legal
 @[legal] theorem legal_scale : Legal (@scale E) := by unfold scale; legal
 @[legal] theorem legal_atom : Legal (@atom E) := by unfold atom; legal
-
-@[simp] theorem atBand_zero (a : Audible G b) : atBand (0 : Score E) a = 0 := rfl
 
 variable {I : Obj.{0}} [gS.Small I]
 

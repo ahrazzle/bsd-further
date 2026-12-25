@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
@@ -22,8 +23,7 @@ open scoped ENNReal Topology
 namespace Stone
 
 /-- Filters in L; allowing improper. -/
-def World (L : Type*) [RankLat L] :=
-  {f : L → Bool // f ⊤ = true ∧ ∀ x y, f (x ⊓ y) = (f x && f y)}
+def World (L : Type*) [RankLat L] := {f : L → Bool // f ⊤ = true ∧ ∀ x y, f (x ⊓ y) = (f x && f y)}
 
 variable {L : Type*} [RankLat L]
 

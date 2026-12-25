@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Residual
 public import OAI.NumberTheory.RankCircuits.Dynamo.Primitive
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo.Zoom
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -40,7 +40,7 @@ theorem Thick.pair (p : Thick i D P) (q : Thick i D Q)
   obtain ⟨G,k,q⟩ := q
   have lf : Legal F := h.legal_F
   have lg : Legal G := k.legal_F
-  obtain ⟨r,s,z⟩ := step_exists (F:=fun r => F (a+r) + G (b+r)) (by legal)
+  obtain ⟨r,s,z⟩ := Legal.nat_step (F:=fun r => F (a+r) + G (b+r)) (by legal)
     (show 0 < n by xrtrop +cash) (by xrtrop +cash)
   have ha : a+r < len i := by xrtrop +cash only [x,s]
   have hb : b+r < len i := by xrtrop +cash only [y,s]

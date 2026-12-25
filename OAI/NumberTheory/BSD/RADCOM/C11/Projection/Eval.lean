@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Service
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
@@ -16,9 +17,7 @@ section Unit
 variable {I Λ : Type} {g : Grid W I Λ} {act : (Ω → KB) →ₐ[KB] W.End}
 variable {n : ℕ} (s : Slots g act n)
 
-
-private def shift (p : Fin n → I → Γ) : W.End :=
-  ∑ i, s.μ.e i i * g.σ (p i)
+private def shift (p : Fin n → I → Γ) : W.End := ∑ i, s.μ.e i i * g.σ (p i)
 
 private lemma e_shift (p : Fin n → I → Γ) (l k : Fin n) :
     s.μ.e l k * shift s p = g.σ (p k) * s.μ.e l k := by
@@ -33,23 +32,26 @@ private lemma shift_inv (p q : Fin n → I → Γ) (h : ∀ i, p i + q i = 0) :
   rw [((s.commutes i i).σ _).eq, mul_assoc, e_shift, ← mul_assoc,
     ← g.σ_add, h, g.σ_zero, one_mul]
 
-private def shiftUnit (p : Fin n → I → Γ) : W.Endˣ :=
-  ⟨shift s p, shift s (fun i => -p i),
-    shift_inv s _ _ (fun _ => add_neg_cancel _),
-    shift_inv s _ _ (fun _ => neg_add_cancel _)⟩
+private def shiftUnit (p : Fin n → I → Γ) : W.Endˣ := ⟨
+  shift s p,
+  shift s (fun i => - p i),
+  shift_inv s _ _ (fun _ => add_neg_cancel _),
+  shift_inv s _ _ (fun _ => neg_add_cancel _)
+⟩
 
-private def actorMat :
-    Matrix (Fin n) (Fin n) (GridBase I Λ → KB) →ₐ[KB] W.End :=
+private def actorMat : Matrix (Fin n) (Fin n) (GridBase I Λ → KB) →ₐ[KB] W.End :=
   s.μ.act g.B (fun i j => (s.commutes i j).B)
 
 variable (p : Fin n → I → Γ) (F : GridBase I Λ → Matrix (Fin n) (Fin n) KB)
 variable (hF : ∀ u, IsUnit (F u))
 
-private def packMat (hF : ∀ u, IsUnit (F u)) :
-    (Matrix (Fin n) (Fin n) (GridBase I Λ → KB))ˣ :=
-  Units.map Matrix.piRingEquiv.symm.toRingHom.toMonoidHom
-    ⟨F, fun u => ((hF u).unit⁻¹).val,
-      funext (fun u => (hF u).unit.val_inv), funext (fun u => (hF u).unit.inv_val)⟩
+private def packMat (hF : ∀ u, IsUnit (F u)) : (Matrix (Fin n) (Fin n) (GridBase I Λ → KB))ˣ :=
+  Units.map Matrix.piRingEquiv.symm.toRingHom.toMonoidHom ⟨
+    F,
+    fun u => ((hF u).unit⁻¹).val,
+    funext (fun u => (hF u).unit.val_inv),
+    funext (fun u => (hF u).unit.inv_val)
+  ⟩
 
 /-- Apply a matrix of grid functions and then shift each slot. -/
 public def unit (hF : ∀ u, IsUnit (F u)) : W.Endˣ :=
@@ -96,11 +98,13 @@ variable (gauge : Tor2 → W.Endˣ)
 variable (a : Tor2) (w : BVec) (H : Line M) (d : ℤ)
 
 /-- Entries of the row evaluating sections at one point. -/
-@[expose] public def row (r : Γ) (i : Fin d.toNat) : W.End :=
+@[expose]
+public def row (r : Γ) (i : Fin d.toNat) : W.End :=
   (gauge (pathT a w r)).val * act (fun ω => pathRow a w H d r () i (torspt (y ω)))
 
 /-- Evaluation code, using scalar frames. -/
-@[expose] public def evalCode : SectCode W Γ where
+@[expose]
+public def evalCode : SectCode W Γ where
   obj := W.cols (Fin d.toNat)
   ev r := W.opRow (row y act gauge a w H d r)
   on_ev _ := W.opRow_on _

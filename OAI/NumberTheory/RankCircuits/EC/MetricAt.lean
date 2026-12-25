@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Disk
 public import OAI.NumberTheory.RankCircuits.EC.Quadratic
@@ -42,11 +43,11 @@ lemma MetricAt.mono {E : Model} {w} {C C'} {q d}
     E.MetricAt w C' q d :=
   {m with
     scale := m.scale.trans h
-    lower := fun P ↦ by mist only [m.scale,h,m.lower P]
-    upper := fun P ↦ by mist only [h,m.upper P]
+    lower := fun P ↦ by cash only [m.scale,h,m.lower P]
+    upper := fun P ↦ by cash only [h,m.upper P]
     x := fun P n ↦ by
       obtain ⟨l,u⟩ := m.x P n
-      exact ⟨by mist only [l,m.scale,h], u.trans h⟩}
+      exact ⟨by cash only [l,m.scale,h], u.trans h⟩}
 
 end Model
 end OAI.NumberTheory.RankCircuits.EC

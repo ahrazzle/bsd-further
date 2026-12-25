@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Hide
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.XCfg
@@ -56,11 +57,9 @@ namespace Casting
 variable (C : Casting K D P) (q : Script K)
 
 def openShow (c s : ℝ) : Ledger P (q.A × q.ξ) :=
-  (∑ i, C.fire q c s i) +
-  ∑ j, stamp P (put D c s (q.q.note j).p) (q.q.note j).read
+  (∑ i, C.fire q c s i) + ∑ j, stamp P (put D c s (q.q.note j).p) (q.q.note j).read
 
-def token (f : α → q.A) (c s : ℝ) : Ledger P α :=
-  pre f (hide (C.openShow q c s))
+def token (f : α → q.A) (c s : ℝ) : Ledger P α := pre f (hide (C.openShow q c s))
 
 lemma pre_token (f : α → q.A) (c s) (g : β → α) :
     pre g (C.token q f c s) = C.token q (f ∘ g) c s :=
@@ -95,8 +94,8 @@ lemma dummy_nonneg (f : α → q.A) (c s) :
 
 /-- Migration toll, linear in distances to center and singleton width. -/
 def toll (d : Fan.Base → ℝ) (w : ℝ) : ℝ :=
-  ((∑ i, d (q.q.hit i).row) + ∑ j, d (q.q.note j).p) *
-    Real.log (Nat.card (q.A × q.ξ)) + w * Real.log (Nat.card q.ξ)
+  ((∑ i, d (q.q.hit i).row) + ∑ j, d (q.q.note j).p) * Real.log (Nat.card (q.A × q.ξ))
+    + w * Real.log (Nat.card q.ξ)
 
 lemma toll_smul (d) (s) :
     toll q (fun p => s * d p) 0 = s * toll q d 0 := by
@@ -104,8 +103,7 @@ lemma toll_smul (d) (s) :
 
 lemma toll_zero : toll q (fun _ => 0) 0 = 0 := by simp [toll]
 
-def migrate (c s) :=
-  toll q (fun p => P.q.dist (D.S.core c) (put D c s p)) (P.q.width {D.S.core c})
+def migrate (c s) := toll q (fun p => P.q.dist (D.S.core c) (put D c s p)) (P.q.width {D.S.core c})
 
 variable {P}
 

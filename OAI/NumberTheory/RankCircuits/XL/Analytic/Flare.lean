@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Cascade
@@ -28,8 +29,7 @@ variable {p : Primes} {f : QG → Divs p} {N : ℕ}
 
 namespace Rain
 
-def ReadsRow (N : ℕ) (i : Row) (γ : SG) :=
-  sgQ γ ∈ GammaQ N ∧ pushRow i γ = south
+def ReadsRow (N : ℕ) (i : Row) (γ : SG) := sgQ γ ∈ GammaQ N ∧ pushRow i γ = south
 
 variable {i : Row} {γ δ : SG} (h : Par N f)
 
@@ -136,7 +136,7 @@ theorem sparks [Weighted] [Germs] : Sparks where
     shift := by have := globe; intro v f; exact Loop.shift
   }
   stage hN l h := by
-    obtain ⟨w,l',s⟩ := par_hit hN h
+    obtain ⟨w, l', s⟩ := par_hit hN h
     obtain rfl := (l.unique l').mpr .rfl
     exact s
 

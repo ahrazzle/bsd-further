@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
@@ -26,28 +27,30 @@ lemma axis_spot (D : Decor τ) (a : ℝ) : cloud 1 (D.spot a) = a • axis D := 
   apply WithLp.ofLp_injective
   simp [axis, Decor.spot, cloud]
 
-def group {ι : Type} {A B : ι → Type} {Z I J : Type} (σ : I ≃ J) :
-    (I × (Z × (∀ i, A i)) × I × (∀ i, B i)) ≃
-      (Z × (∀ i, A i × B i) × J × J) where
-  toFun := fun (d,(z,a),c,b) => (z,(fun i => (a i,b i)),σ c,σ d)
-  invFun := fun (z,w,p,q) => (σ.symm q,(z,fun i => (w i).1),σ.symm p,fun i => (w i).2)
+def group {ι : Type} {A B : ι → Type} {Z I J : Type} (σ : I ≃ J)
+    : (I × (Z × (∀ i, A i)) × I × (∀ i, B i)) ≃ (Z × (∀ i, A i × B i) × J × J) where
+  toFun := fun (d, (z, a), c, b) => (z, (fun i => (a i, b i)), σ c, σ d)
+  invFun := fun (z, w, p, q) => (σ.symm q, (z, fun i => (w i).1), σ.symm p, fun i => (w i).2)
   left_inv := by intro x; simp
   right_inv := by intro x; simp
 
-variable {K : Type} [Field K] {C : Tariff K} {D : Decor τ}
-  {ι : Type} [Fintype ι] {L : ι → Layout τ} {R : ι → Type} [∀ i, Fintype (R i)]
+variable
+  {K : Type} [Field K]
+  {C : Tariff K} {D : Decor τ} {ι : Type} [Fintype ι]
+  {L : ι → Layout τ} {R : ι → Type} [∀ i, Fintype (R i)]
 
-variable (H : ι → ℝ) (x : ∀ i, Gen K (R i)) (y : ∀ i, Gen K (R i × D.Let (L i)))
+variable
+  (H : ι → ℝ) (x : ∀ i, Gen K (R i)) (y : ∀ i, Gen K (R i × D.Let (L i)))
   (z : Gen K (D.Let (Layout.join L)))
 
-@[instance_reducible] def bundle : Card K D (Layout.join L) :=
-  D.pi (fun i => Gen.contract D.dir (H i) (x i) (y i))
+@[instance_reducible]
+def bundle : Card K D (Layout.join L) := D.pi (fun i => Gen.contract D.dir (H i) (x i) (y i))
 
-@[instance_reducible] def bg :=
-  z.prod (Gen.pi fun i => (x i).move (· - H i • D.dir))
+@[instance_reducible]
+def bg := z.prod (Gen.pi fun i => (x i).move (· - H i • D.dir))
 
-def coeff (p : Hom (Layout.join L) (Layout.join L))
-    (a : z.X × (∀ i, (x i).X)) (b : ∀ i, (y i).X) : K :=
+def coeff (p : Hom (Layout.join L) (Layout.join L)) (a : z.X × (∀ i, (x i).X)) (b : ∀ i, (y i).X)
+    : K :=
   ∑ ω : D.Let (Layout.join L) × (∀ i, R i),
     (z.T ω.1 a.1 * ∏ i, (x i).T (ω.2 i) (a.2 i)) *
       ∏ i, (y i).T (readRow p ω i) (b i)
@@ -77,8 +80,7 @@ lemma base_rel (hy : ∀ i, (y i).Centered) (t : Plane)
   refine and_congr_right' ?_
   exact ⟨fun h ht => funext fun i => h i ht, fun h i ht => congrFun (h ht) i⟩
 
-variable {E : (Layout.join L).idx → Type}
-  (σ : (∀ s, E s) ≃ Hom (Layout.join L) (Layout.join L))
+variable {E : (Layout.join L).idx → Type} (σ : (∀ s, E s) ≃ Hom (Layout.join L) (Layout.join L))
 
 lemma rel (hy : ∀ i, (y i).Centered) (J : ℝ) (t : Site)
     (r r' : z.X) (a a' : ∀ i, (x i).X) (b b' : ∀ i, (y i).X)
@@ -157,17 +159,25 @@ namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Digit
 open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 
-public theorem digitMove [Shear.Estimate] : DigitMove := by
-  constructor
-  intro K _ _ C na τ D ι _ L R _ _ H x y b nn close J A pos le
+public theorem bound {K : Type} [Field K] [CharZero K] {C : Tariff K} (na : ¬C.arch)
+    {τ : Type} {D : Decor τ} {ι : Type} [Fintype ι]
+    {L : ι → Layout τ} {R : ι → Type} [∀ i, Fintype (R i)] [∀ i, Nonempty (R i)]
+    (H : ι → ℝ) (x : ∀ i, Gen K (R i))
+    {y : ∀ i, Gen K (R i × D.Let (L i))} {b : ι → ℝ}
+    (nn : ∀ i, 0 ≤ b i) (close : ∀ i, Gen.Close C (y i) (Gen.wire K _ 0) (b i))
+    {J A : ℝ} (pos : 0 < J) (le : J ≤ A) :
+    let g := D.pi (fun i => Gen.contract D.dir (H i) (x i) (y i))
+    Gen.Cheaper C (D.mark J g) (D.mark A g)
+      (rent J (Layout.join L) - rent A (Layout.join L) + ∑ i, cutLoss (L i) (b i) J) := by
   change Gen.Cheaper C (D.mark J (bundle H x y)) (D.mark A (bundle H x y)) _
   intro P z
-  obtain ⟨E,σ,fin,ne,sm⟩ := code (L := Layout.join L) (fun s => b s.1)
+  obtain ⟨E, σ, fin, ne, sm⟩ := code (L := Layout.join L) (fun s => b s.1)
   have eq := pin_eq H x y z σ (fun i => (close i).fwd.left) P
   rw [eq, eq, rent, rent, ← sub_mul, ← Nat.card_congr σ, loss_sum]
   exact shift na P ((bg H x z).sep.map _) ((bg H x z).hs.map _) (axis_unit D)
     (T := fun d => coeff x y z (σ d))
-    (b := fun s : (Layout.join L).idx => b s.1) (fun s => nn s.1)
+    (b := fun s : (Layout.join L).idx => b s.1)
+    (fun s => nn s.1)
     (moves x y z σ na nn close sm) pos le
 
 end OAI.NumberTheory.BSD.RADCOM.Stamp.Digit

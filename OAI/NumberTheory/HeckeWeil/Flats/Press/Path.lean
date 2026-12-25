@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Maps
 
 /-! Packing and walking on frames. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

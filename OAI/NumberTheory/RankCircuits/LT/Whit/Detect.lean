@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Voice
 public import OAI.NumberTheory.RankCircuits.LT.Amp.GL
@@ -13,8 +14,7 @@ open Nat (Primes)
 
 variable {K : Type} [Field K] [NumberField K]
 
-def sky (K : Type) [Field K] [NumberField K] : Set (Place K) :=
-  {v | v.row = none}
+def sky (K : Type) [Field K] [NumberField K] : Set (Place K) := {v | v.row = none}
 
 lemma whit_conj_root {S : Set (Place K)} {g} (hg : Rooted S g) (x) :
     Rooted S (x⁻¹*g*x) := by
@@ -23,8 +23,7 @@ lemma whit_conj_root {S : Set (Place K)} {g} (hg : Rooted S g) (x) :
 
 namespace VoiceDetection
 
-def Zero (f : GL2 (Ade K) → ℂ) (g : GL2 (Ade K)) : Prop :=
-  ∀ a, Rooted (sky K) a → f (a*g) = 0
+def Zero (f : GL2 (Ade K) → ℂ) (g : GL2 (Ade K)) : Prop := ∀ a, Rooted (sky K) a → f (a * g) = 0
 
 variable {f : GL2 (Ade K) → ℂ} {g : GL2 (Ade K)}
 

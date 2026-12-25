@@ -9,14 +9,12 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Primary
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
 open scoped Classical
 
 /-! Prime paint: echo of an ideal ray character. -/
 
 open DirSeries Filter
 open scoped Topology ComplexConjugate
-
 
 abbrev Phase := Additive Circle
 
@@ -68,8 +66,7 @@ lemma val_atom (v : V K) :
 
 variable [NumberField K]
 
-def leaf (v : V K) : Leaf :=
-  ⟨v.p,v.f,v.f_pos,val t χ v.atom,norm_val_le ..⟩
+def leaf (v : V K) : Leaf := ⟨v.p, v.f, v.f_pos, val t χ v.atom, norm_val_le ..⟩
 
 lemma leaf_n (v : V K) : (leaf t χ v).n = v.q := v.q_eq.symm
 
@@ -87,7 +84,7 @@ lemma pulse_bound (q : PP) : ‖pulse t χ q‖ ≤ deg K :=
     (fun v _ ↦ (show ‖(leaf t χ v).echo q‖ ≤ (v.f : ℝ) from Leaf.wtAt_bound ..))).trans
       (by exact_mod_cast degree_bound K q.p))
 
-def echo : Echo := ⟨pulse t χ,_,Nat.cast_nonneg _,pulse_bound t χ⟩
+def echo : Echo := ⟨pulse t χ, _, Nat.cast_nonneg _, pulse_bound t χ⟩
 
 lemma echo_apply (q : PP) : echo t χ q = ∑ v ∈ above K q.p, (leaf t χ v).echo q := rfl
 

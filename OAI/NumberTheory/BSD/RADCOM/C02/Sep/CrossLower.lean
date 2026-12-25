@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Routes
-public import OAI.NumberTheory.HeckeWeil.Prism.Wire
+import OAI.NumberTheory.HeckeWeil.Prism.Wire.Conclusion
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
@@ -13,7 +13,7 @@ Interpolate a crossing pair with a change of orientation of one
 wire, so that at midpoint that wire is routed identically on the
 two branches. Up to bounded costs (tag bookkeeping), the midpoint
 thus reduces to the remaining wire, and the other endpoint to a
-wire of squared alphabet size. Wire API gives both values up to
+wire of squared alphabet size. The Gaussian estimate gives both values up to
 lower order.
 
 Here work with any routes with the prescribed views.
@@ -21,7 +21,6 @@ Here work with any routes with the prescribed views.
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 open OAI.NumberTheory.HeckeWeil T
-open Prism (WireAPI)
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open Real Filter Topology
@@ -33,50 +32,54 @@ noncomputable section
 variable (f : Fare)
 
 /-- First route transverse, second center. -/
-@[expose] public def dest (i : Bool) : Plane := if i then 0 else f.z
+@[expose]
+public def dest (i : Bool) : Plane := if i then 0 else f.z
 
 private def single (A : Type) [Finite A] : Gen ℚ A :=
   Gen.concat ∅ (fun i => Gen.wire ℚ A (f.dest i))
 
-private lemma halfGauss (a : ℝ) (ha : 0 ≤ a) :
-    (∫ z : ℝ, (a * z)⁺ ∂gaussianReal 0 1) = a * (√(2 * π))⁻¹ := by
+private lemma halfGauss : Prism.Wire.Studio.moment = (√(2 * π))⁻¹ := by
   have h : (∫ z in Set.Ioi (0 : ℝ), z * exp (-(2:ℝ)⁻¹ * z ^ 2)) = 1 := by
     apply Complex.ofReal_injective
     rw [← integral_complex_ofReal]
     push_cast
     rw [integral_mul_cexp_neg_mul_sq (by norm_num)]
     norm_num
-  rw [integral_gaussianReal_eq_integral_smul one_ne_zero]
+  rw [Prism.Wire.Studio.moment, integral_gaussianReal_eq_integral_smul one_ne_zero]
   calc
     _ = ∫ z : ℝ, (Set.Ioi (0:ℝ)).indicator
-        (fun z => a * (√(2 * π))⁻¹ * (z * exp (-(2:ℝ)⁻¹ * z ^ 2))) z := by
+        (fun z => (√(2 * π))⁻¹ * (z * exp (-(2:ℝ)⁻¹ * z ^ 2))) z := by
           congr 1
           funext z
           by_cases hz : z ∈ Set.Ioi (0 : ℝ)
-          · rw [Set.indicator_of_mem hz, posPart_of_nonneg (mul_nonneg ha (le_of_lt hz))]
+          · rw [Set.indicator_of_mem hz, posPart_of_nonneg (le_of_lt hz)]
             simp [gaussianPDFReal]
             ring_nf
           · rw [Set.indicator_of_notMem hz,
-              posPart_of_nonpos (mul_nonpos_of_nonneg_of_nonpos ha (le_of_not_gt hz)), smul_zero]
+              posPart_of_nonpos (le_of_not_gt hz), smul_zero]
     _ = _ := by rw [integral_indicator measurableSet_Ioi, integral_const_mul, h, mul_one]
 
-private lemma wire [WireAPI] :
+open Prism.Wire.Studio in
+private lemma wire :
     ∃ C : ℝ, ∀ (A : Type) [Finite A] [Nonempty A],
       |f.law.vol 1 (f.single A) -
         f.h * √(log (Nat.card A)) * (√(2 * π))⁻¹| ≤ C * log (2 + log (Nat.card A)) := by
-  obtain ⟨C,_,h⟩ := Prism.WireAPI.vol_sub_call
-  refine ⟨C * f.h, fun A _ _ => ?_⟩
-  specialize h A f.price f.z
-  dsimp only at h
-  rw [halfGauss _ (by positivity)] at h
-  exact h
+  refine ⟨2 * universal * f.h, fun A _ _ => ?_⟩
+  let := Fintype.ofFinite A
+  let v : Prism.Wire.Studio A := ⟨f.z⟩
+  have e := v.wire f.price
+  rw [V, quoteAt, gain_eq, halfGauss, ← mul_assoc, mul_comm (√v.L) ‖v.a‖] at e
+  refine e.trans_eq ?_
+  rw [b, D, L, d, v.W_eq]
+  change universal * (f.h * (2 * log (2 + log (Nat.card A)))) = _
+  ring
 
 variable (A : Type) [Finite A]
 
 private def one : Routes (f.single A) where
-  x i a := ⟨i,a⟩
+  x i a := ⟨i, a⟩
   col _ a b := by change (1 : Matrix A A ℚ) a b = _; exact Matrix.one_apply
-  cover := by rintro _ ⟨i,a⟩ _; exact ⟨_,_,rfl⟩
+  cover := by rintro _ ⟨i, a⟩ _; exact ⟨_, _, rfl⟩
   tag := ⟨0, fun _ _ _ _ h => (h (.inl rfl)).choose.symm⟩
 
 private lemma oneView (i : Bool) :
@@ -85,7 +88,7 @@ private lemma oneView (i : Bool) :
 
 private lemma oneFlat : (f.one A).Flat := fun _ _ => rfl
 
-private def half : Plane := (2:ℝ)⁻¹ • f.z
+private def half : Plane := (2 : ℝ)⁻¹ • f.z
 
 private def cloudSet : Finset Plane := {f.z, f.half}
 
@@ -96,8 +99,7 @@ private lemma oneIn : (f.single A).In f.cloudSet :=
   Gen.in_concat (fun i => Gen.in_wire (f.mem_dest i)) (Finset.empty_subset _)
 
 /-- Straight, crossed and midway routing as placements on one diagram. -/
-private def path (b : Bool → Plane) : (Bool ⊕ Bool) → Plane :=
-  Sum.elim f.dest b
+private def path (b : Bool → Plane) : (Bool ⊕ Bool) → Plane := Sum.elim f.dest b
 
 private def mapView (A : Type) (i : Bool) : View (Bool ⊕ Bool) (A × A) :=
   (View.atom (.inl i) A).prod (View.atom (.inr i) A)
@@ -115,7 +117,7 @@ private lemma pathIn (b : Bool → Plane) (h : ∀ i, b i ∈ insert 0 f.cloudSe
     (Sketch.draw (sepMV A) (f.path b)).In f.cloudSet :=
   Sketch.in_draw _ (Sum.rec f.mem_dest h)
 
-private lemma cross_compare [Law.VolRules] [Gen.GetsRules] [Nonempty A]
+private lemma cross_compare [Nonempty A]
     {g : Gen ℚ (A × A)} (hg : g.In {f.z})
     (r : Routes g) (hr : r.Flat)
     (he : ∀ i, r.view i = (View.atom (f.dest i) A).prod (View.atom (f.dest (!i)) A)) :
@@ -161,7 +163,7 @@ private lemma slope : 0.22 < (2 - √2) * (√(2 * π))⁻¹ := by
   linarith
 
 /-- Lower bound for large opposite wirings. -/
-public lemma cross_lower [Law.VolRules] [Gen.GetsRules] [WireAPI] :
+public lemma cross_lower :
     ∀ᶠ t : ℝ in atTop, ∀ {R : Type} [Finite R] [Nonempty R], log (Nat.card R) = t →
     ∀ {g : Gen ℚ (R × R)}, g.In {f.z} →
     ∀ r : Routes g, r.Flat →

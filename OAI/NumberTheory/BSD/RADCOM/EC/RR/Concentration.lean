@@ -1,9 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.WidthInput
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Complex
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.WidthFacts
 import OAI.NumberTheory.BSD.RADCOM.EC.RR.Characteristic
+import OAI.NumberTheory.BSD.RADCOM.EC.Width.Normal
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
+import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagonalPrime
 
 /-!
 # Concentration
@@ -13,10 +16,15 @@ is concentrated in one degree. Proof by diagonalizing with a good (p-safe)
 matrix B, pulling by B and applying the doubled calculation.
 -/
 
-set_option autoImplicit false
-
 namespace OAI.NumberTheory.BSD.RADCOM.RRAux
 open CategoryTheory AG AG.Space
+
+/-- Cases of concentration in degree q used here. -/
+public inductive _root_.OAI.NumberTheory.BSD.RADCOM.Curve.RRCase {ι : Type} [Finite ι]
+    (W : HMat ι) : ℕ → Prop
+  | pos (hp : W.PosDef) : RRCase W 0
+  | neg (hn : (-W).PosDef) : RRCase W (Nat.card ι)
+  | surface (h2 : Nat.card ι = 2) (hn : W.complexDet < 0) : RRCase W 1
 
 variable {F : Type} [Field F]
 
@@ -64,7 +72,6 @@ private lemma index_neg [Fintype ι] {V : HMat ι} {d : ι → ℤ}
     exact mul_neg_of_pos_of_neg (by norm_num) (by simpa using h.diagonal_pos j)
   simp [index,hz,Nat.card_eq_fintype_card]
 
-variable [EllInput] [Coh] [WidthInput] [DiagInput] [UnaryRR]
 variable [Finite ι] {E : Curve} [E.Smooth F] [IsAlgClosed F]
 variable {I : OptI F} {c : ι → Color} {L : Line (E.powX F c)} {W : HMat ι}
 
@@ -72,29 +79,25 @@ private lemma concentration (h : E.HasWidth I c L W) (hu : IsUnit W.mat) :
     ∃ q, q ≤ Nat.card ι ∧ L.Concentrated q ∧
       (W.PosDef → q = 0) ∧ ((-W).PosDef → q = Nat.card ι) := by
   let := Fintype.ofFinite ι
-  have w := WidthInput.get E I c
   obtain ⟨p,hp,h2,hp'⟩ := good_prime (Curve.Smooth.two (E := E) (R := F)).ne_zero
-  obtain ⟨B,C,n,hpn,hB,hC,he,hdiag⟩ := DiagInput.safe (w.integral h) hp h2
+  obtain ⟨B,C,n,_,hpn,hB,hC,he,_,hdiag⟩ := h.integral.exists_diag_p hp h2
   have hb := isUnit_safe he (fun hz => hpn (hz ▸ dvd_zero _))
   have hu' : IsUnit (W.pull B).mat := ((QMat.isUnit_adj.mpr hb).mul hu).mul hb
-  obtain ⟨d,hd,hm⟩ := w.model (w.linear h hB) hdiag
+  obtain ⟨d,hd,hm⟩ := exists_doubleModel (h.pull hB) hdiag
   have hne (j : ι) : d j ≠ 0 := by
     rw [← Int.cast_ne_zero (α := ℝ), hd]
     exact mul_ne_zero (by norm_num) (diagonal_ne hdiag hu' j)
   refine ⟨_,index_le d, ?_, fun hz => index_pos hd (hz.pull (QMat.isUnit_iff_isFullCol.mp hb)), ?_⟩
   · refine concentrated_pull L (E.lin I c c B) (E.lin I c c C) n
       (by rw [Int.cast_natCast]; exact hp' n hpn)
-      (by rw [natCast_zsmul]; exact w.comp hB hC n he)
-      (hm.concentrated hne)
+      (by rw [natCast_zsmul]; exact lin_comp hB hC n he) (hm.concentrated hne)
   · intro hz
     apply index_neg hd
     rw [← HMat.neg_pull]
     exact hz.pull (QMat.isUnit_iff_isFullCol.mp hb)
 
-variable [CubeLaw]
-
-omit [EllInput] [Coh] [WidthInput] [DiagInput] [UnaryRR] [Finite ι]
-  [E.Smooth F] [IsAlgClosed F] [CubeLaw] in
+omit [Finite ι] [E.Smooth F] [IsAlgClosed F]
+  in
 private lemma surface_eq_one (q : ℕ) (hle : q ≤ 2) (hc : L.Concentrated q)
     (he : L.euler < 0) : q = 1 := by
   rw [Line.euler, euler_concentrated _ _ q hc] at he
@@ -105,12 +108,12 @@ private lemma surface_eq_one (q : ℕ) (hle : q ≤ 2) (hc : L.Concentrated q)
   · rfl
   · norm_num at this
 
-public theorem geometric (h : E.HasWidth I c L W) {q : ℕ} (hc : Curve.RRCase W q) :
-    L.Concentrated q ∧ (Module.finrank F (L.H q) : ℝ) = W.det := by
+public theorem geometric (h : E.HasWidth I c L W) {q : ℕ} (hc : Curve.RRCase W q)
+    : L.Concentrated q ∧ (Module.finrank F (L.H q) : ℝ) = W.det := by
   let := Fintype.ofFinite ι
-  have hw := (WidthInput.get E I c).integral h
-  have ha := HMat.det_eq_abs_complexDet
-    (W := W) (hw.mat.coeff.tint.entriesIn Color.tintCoeff_le_qComplex)
+  have hw := h.integral
+  have ha :=
+    HMat.det_eq_abs_complexDet (W := W) (hw.mat.coeff.tint.entriesIn Color.tintCoeff_le_qComplex)
   have he := euler_eq h
   have hu : IsUnit W.mat := by
     cases hc with
@@ -118,15 +121,16 @@ public theorem geometric (h : E.HasWidth I c L W) {q : ℕ} (hc : Curve.RRCase W
     | neg hn => simpa using hn.isUnit
     | surface _ hn =>
       apply HMat.det_pos.mp
-      rw [ha]; exact abs_pos.mpr hn.ne
-  obtain ⟨j,hj,hL,hp,hn⟩ := concentration h hu
+      rw [ha]
+      exact abs_pos.mpr hn.ne
+  obtain ⟨j, hj, hL, hp, hn⟩ := concentration h hu
   have hq : j = q := by
     cases hc with
     | pos hz => exact hp hz
     | neg hz => exact hn hz
     | surface h2 hz => exact surface_eq_one j (h2 ▸ hj) hL (he.trans_lt hz)
   subst q
-  refine ⟨hL,?_⟩
+  refine ⟨hL, ?_⟩
   rw [ha, ← he]
   exact (abs_euler_concentrated _ _ j hL).symm
 

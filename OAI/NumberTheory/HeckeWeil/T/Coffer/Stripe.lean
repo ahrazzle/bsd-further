@@ -2,16 +2,15 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Cash
+public import OAI.NumberTheory.HeckeWeil.T.Core.Times
+import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
 
 /-!
 # Tile expansion
 
-A bond criterion by splitting per column with two weights.
-Products give an expansion indexed by words for each power; we
-compress by their histograms, as in `Tensor/Price/Sums` (compare
-also `splitPower` usage in `Tensor/Flat/Laws`).
-Price width and one bit of column bound per factor pay for the
-summation along each fiber; weights are consistent by histogram.
+Group products of columns by their histograms. Within each fiber, the
+column weights agree, so a single summation bound suffices. Only the
+infinite places pay for summing in the size estimate.
 -/
 
 @[expose] public noncomputable section
@@ -23,69 +22,36 @@ open scoped Classical
 
 variable {K S X Y : Type} [Field K] [Fintype X] [Fintype Y]
 
-section
-variable [NumberField K] [Ports K] {t : Till K}
+open OAI.NumberTheory.HeckeWeil.T (Tariff placeTariff)
 
-lemma Fits.sum {v : Y → X → K} {a : ℝ}
-    (h : ∀ y, Fits t (v y) a) :
-    Fits t (∑ y, v y) (a + bits Y) := by
-  cases t with
-  | inl =>
-    intro x
-    rw [Finset.sum_apply]
-    exact (Small.sum _ _ (fun y _ => h y x)).mono
-      (le_add_of_nonneg_right (bits_nonneg _))
-  | inr σ =>
-    have entry (x : X) :
-        ‖σ.embedding ((∑ y, v y) x)‖ ^ 2 ≤ 2 ^ bits Y * ∑ y, ‖σ.embedding (v y x)‖ ^ 2 := by
-      rw [Finset.sum_apply, map_sum]
-      refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2).trans ?_
-      have cs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ => (1 : ℝ))
-        (fun y => ‖σ.embedding (v y x)‖)
-      simp only [one_mul, one_pow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-        mul_one] at cs
-      exact cs.trans (mul_le_mul_of_nonneg_right (card_le_rpow_bits Y) (by positivity))
-    refine (Finset.sum_le_sum (fun x _ => entry x)).trans ?_
-    rw [← Finset.mul_sum, Finset.sum_comm]
-    refine (mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum (fun y _ => (show ∑ x, ‖σ.embedding (v y x)‖ ^ 2 ≤ _ from h y)))
-      (by positivity)).trans ?_
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, add_comm, two_add,
-      mul_pow, pow_two ((2 : ℝ) ^ bits Y), mul_assoc]
-    gcongr
-    exact card_le_rpow_bits _
+def ColumnBound [NumberField K] [Ports K] {r : ℝ} (hr : 0 < r) (t : Till K)
+    (v : X → K) (a : ℝ) (J : Type) : Prop :=
+  let C := placeTariff (listed t).val hr
+  C.mass v ≤ ↑((r * a - (C.c + C.c) * bits J) * Real.log 2)
 
-lemma Small.prod {w : FinPorts K} {I : Type*} (s : Finset I)
-    (a : I → ℝ) (v : I → K) (h : ∀ i, Small w (a i) (v i)) :
-    Small w (∑ i ∈ s, a i) (∏ i ∈ s, v i) := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.prod_empty]; exact .of_int isIntegral_one
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.prod_insert hi]
-    exact (h i).mul ih
-
-lemma Fits.pi [DecidableEq Y] {v : Y → X → K} {a : Y → ℝ}
-    (h : ∀ y, Fits t (v y) (a y)) :
-    Fits t (tpi v) (∑ y, a y) := by
-  cases t with
-  | inl => exact fun x => .prod _ _ _ (fun y => h y _)
-  | inr σ =>
-    simp only [Fits, tpi_apply, map_prod, norm_prod,
-      Real.rpow_sum_of_pos (by norm_num : (0 : ℝ) < 2), ← Finset.prod_pow]
-    rw [← Fintype.prod_sum (fun y x => ‖σ.embedding (v y x)‖ ^ 2)]
-    exact Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun y _ => h y)
-
-end
+private lemma fits [NumberField K] [Ports K]
+    {t : ℝ} (ht : 0 < t) (w : Till K) (D : X → K) (b : ℝ)
+    (h : (placeTariff (listed w).val ht).mass D ≤ ↑(t * b * Real.log 2)) :
+    Fits w D b := by
+  let C := placeTariff (listed w).val ht
+  rw [Tariff.mass, C.charge_le (C.F_nonneg _)] at h
+  change C.F D ≤ Real.exp (t⁻¹ * (t * b * Real.log 2)) at h
+  rw [← mul_assoc, inv_mul_cancel_left₀ ht.ne', mul_comm b, ← Real.rpow_def_of_pos (by norm_num)] at h
+  rcases w with v | σ
+  · intro x
+    exact (C.le_F D x).trans h
+  · rw [Tariff.F, Tariff.magnitude, ite_eq_left (show C.arch from rfl),
+      finsum_eq_sum_of_fintype] at h
+    change Real.sqrt (∑ x, σ (D x) ^ 2) ≤ _ at h
+    rw [Fits]
+    simp_rw [σ.norm_embedding_eq]
+    exact (Real.sqrt_le_iff.mp h).2
 
 /-- Price bound, required only on nonzero tensors. -/
-def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop :=
-  x ≠ 0 → p x ≤ b
+def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop := x ≠ 0 → p x ≤ b
 
-variable {p : Price K S} {x : Obj K S} {b b' : ℝ}
+variable {p : Price K S} {x : Obj K S} {b : ℝ}
   {I : Type} [Finite I] {L : Layout S X} {g : I → S}
-
-lemma AtMost.mono (h : AtMost p x b) (le : b ≤ b') : AtMost p x b' :=
-  fun hx => (h hx).trans le
 
 lemma AtMost.prod {x : Y → Obj K S} {b : Y → ℝ} (h : ∀ i, AtMost p (x i) (b i)) :
     AtMost p (∏ i, x i) (∑ i, b i) := by
@@ -127,55 +93,78 @@ private lemma tally {n : ℕ} (f : Fin n → Y) (j : Y → ℤ) :
     ← Finset.sum_const]
   exact Finset.sum_congr rfl fun i _ => congrArg j i.property
 
-omit [Laws] in
-private lemma fiber_le {n : ℕ} (a : Bool → Fin (n + 1)) :
-    bits {f // wordType f = a} ≤ n := by
-  rcases isEmpty_or_nonempty {f // wordType f = a} with he | ⟨⟨f, rfl⟩⟩
-  · simp [bits]
-  · simpa using bits_wordType_fiber f (fun _ => 1)
-      (by rw [Fintype.sum_bool, Real.rpow_neg_one]; norm_num)
-
-/-- Criterion for getting a bond from binary splittings. The hypothesis
-budgets for one bit of summation (width on the pricing side, one on the
-size side) per copy. -/
-theorem Bond.binary [NumberField K] [Ports K]
+/-- Families of columns at each place give a bond. Their alphabets need not agree. -/
+theorem Bond.columns [NumberField K] [Ports K]
     {D : Type*} {P : Policy K S D} {v : X → K} {u : Till K → ℝ}
-    {a : ℝ} {b : D → ℝ}
-    (hv : IntegralEntries v) (hg : L.supp ⊆ Set.range g) (hu : tax u ≤ a)
-    (split : ∀ t, ∃ (w : Bool → X → K) (j : Bool → ℤ),
+    {a r₀ : ℝ} {b : D → ℝ} {J : Till K → Type} [∀ t, Fintype (J t)]
+    (hr : 0 < r₀) (hv : IntegralEntries v) (hu : tax u ≤ a)
+    (split : ∀ t, ∃ (I : Type) (_ : Finite I) (g : I → S), L.supp ⊆ Set.range g ∧
+      ∃ (w : J t → X → K) (j : J t → ℤ),
       v = ∑ i, w i ∧
-      ∀ i, Fits t (w i) (u t - 1 + j i) ∧
+      ∀ i, ColumnBound hr t (w i) (u t + j i) (J t) ∧
         ∀ k, AtMost (P.price k) (Raw.of L (w i)).obj
-          (b k - (P.price k).width g - P.slope k * j i)) :
+          (b k - (P.price k).width g * bits (J t) - P.slope k * j i)) :
     Bond P (Raw.of L v).obj a b := by
   intro _
-  refine ⟨X, inferInstance, L, v, .refl _, Fintype.card Bool, fun n =>
+  let d := Finset.univ.sup fun t => Fintype.card (J t)
+  refine ⟨X, inferInstance, L, v, .refl _, d, fun n =>
     ⟨hv.pow n, (fun t => n * u t), by rw [tax_scale]; gcongr, fun t => ?_⟩⟩
-  obtain ⟨w, j, eq, e⟩ := split t
-  let T := Bool → Fin (n + 1)
+  obtain ⟨I, fI, g, hg, w, j, eq, e⟩ := split t
+  let T := J t → Fin (n + 1)
   let wt (r : T) : ℤ := ∑ i, ((r i).val : ℤ) * j i
-  let word (f : Fin n → Bool) := tpi (fun i => w (f i))
-  refine ⟨T, inferInstance, by rw [two_charge]; simp [T],
+  let word (f : Fin n → J t) := tpi (fun i => w (f i))
+  refine ⟨T, inferInstance, ?_,
     (fun r => ∑ f : {f // wordType f = r}, word f.val), wt, fun x => ?_, fun r => ?_⟩
+  · rw [two_charge, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
+    exact pow_le_pow_right₀ (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n))
+      (Finset.le_sup (f := fun t => Fintype.card (J t)) (Finset.mem_univ t))
   · simp only [tpow_apply, eq, Finset.sum_apply]
     exact (Fintype.prod_sum (fun i k => w k (x i))).trans
       (Fintype.sum_fiberwise wordType (fun f => word f x)).symm
   let F := {f // wordType f = r}
   have wt_eq (f : F) : ∑ i, (j (f.val i) : ℝ) = (wt r : ℝ) := by
     rw [← Int.cast_sum, tally, f.property]
-  have low : bits F ≤ _ := fiber_le r
+  have low : bits F ≤ n * bits (J t) := by
+    have eq := bits_fun (Fin n) (J t)
+    rw [Nat.card_fin] at eq
+    rw [← eq]
+    cases isEmpty_or_nonempty F with
+    | inl => rw [bits_subsingleton]; exact bits_nonneg _
+    | inr =>
+      rw [bits_le_iff]
+      exact (Nat.cast_le.mpr (Fintype.card_le_of_injective
+        (Subtype.val : F → Fin n → J t) Subtype.val_injective)).trans (card_le_rpow_bits _)
   constructor
-  · have each (f : F) : Fits t (word f.val) (n * (u t - 1) + wt r) := by
-      simpa only [Finset.sum_add_distrib, wt_eq f,
-        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-        using Fits.pi (fun i => (e (f.val i)).1)
-    exact (Fits.sum each).mono (by linarith only [low])
+  · let C := placeTariff (listed t).val hr
+    let rate := ((n : ℝ) * (r₀ * u t - (C.c + C.c) * bits (J t)) + r₀ * wt r) * Real.log 2
+    have each (f : F) : C.mass (word f.val) ≤ ↑rate := by
+      unfold word
+      rw [C.mass_pi]
+      have h i := (e (f.val i)).1
+      unfold ColumnBound at h
+      refine (Finset.sum_le_sum fun i _ => h i).trans_eq ?_
+      rw [← WithBot.coe_sum, ← Finset.sum_mul, Finset.sum_sub_distrib,
+        ← Finset.mul_sum, Finset.sum_add_distrib, wt_eq f]
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      unfold rate C
+      congr 1
+      ring
+    apply fits hr t
+    refine (C.mass_sum _).trans ((OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card
+      (add_nonneg C.c_nonneg C.c_nonneg) (x := ↑rate) each).trans ?_)
+    rw [← WithBot.coe_add, WithBot.coe_le_coe]
+    have l := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+    rw [show Real.log (Fintype.card F) = bits F * Real.log 2 by
+      rw [bits_eq, Real.logb, div_mul_cancel₀ _ l.ne']]
+    unfold rate
+    linarith only [mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left low (add_nonneg C.c_nonneg C.c_nonneg)) l.le]
   · intro hn k
     have each (f : F) : AtMost (P.price k) (Raw.of (L.pow n) (word f.val)).obj
-        (n * (b k - (P.price k).width g) - P.slope k * wt r) := by
+        (n * (b k - (P.price k).width g * bits (J t)) - P.slope k * wt r) := by
       simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum, wt_eq f,
         Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-        mul_sub] using AtMost.pi (fun i => (e (f.val i)).2 k)
+        mul_sub, mul_left_comm ((P.price k).width g) (n : ℝ)] using AtMost.pi (fun i => (e (f.val i)).2 k)
     have est := AtMost.sum ((L.supp_pow n).trans hg) each hn
     linarith only [est, mul_le_mul_of_nonneg_left low ((P.price k).width_nonneg g)]
 

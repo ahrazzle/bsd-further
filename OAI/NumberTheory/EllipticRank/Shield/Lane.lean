@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.API
@@ -8,10 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Pack.Density
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 structure Thin {plain : Bool} (z : Plates plain) : Prop where
   mod : z.G.Mod (hlog (hcard z.L))

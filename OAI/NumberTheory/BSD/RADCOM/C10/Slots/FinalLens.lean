@@ -1,9 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.MakeLens
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Lens
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Service
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Recovery
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Unary
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ShotReading
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Table
@@ -21,7 +25,7 @@ and shot readings.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -93,9 +97,9 @@ private theorem push_limit {q B S} (h : Shot ν o r c.toDesk q e f B S) (hy : UP
   simp_rw [p₁,p₂]
   exact h.limit hy ws va t
 
-variable [FreeUl U] [r.Seq]
+variable [FreeUl U] [r.Moments] [r.limit.Law] [r.limit.RawPress]
 
-private theorem lens [BareTheory.{0}] [δ.toStrong.Here] [Shifted L] [r.Φ.Optimal]
+public theorem lens [δ.toStrong.Here] [D.Here] [Shifted L] [r.Φ.Optimal]
     (N : Rig δ.toStrong L r.Φ)
     (ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K) :
     Nonempty (Lens (s := r.limit) (Φ := o.g) o.realize N) := by
@@ -108,15 +112,12 @@ private theorem lens [BareTheory.{0}] [δ.toStrong.Here] [Shifted L] [r.Φ.Optim
       graph := o.graph_realize
       zero := o.same (o.nl_realize _) .zero (by rw [o.link_realize, o.link_zero])
       one := o.same (o.nl_realize _) .one (by rw [o.link_realize, o.link_one])
-      plus := fun y z => o.same (o.nl_realize _) ((o.nl_realize y).plus (o.nl_realize z))
-        (by rw [o.link_realize, o.link_plus, o.link_realize, o.link_realize])
       mul := fun y z => o.same (o.nl_realize _) ((o.nl_realize y).mul (o.nl_realize z))
         (by rw [o.link_realize, o.link_mul, o.link_realize, o.link_realize]) }
     out := fun y X => by rw [o.wit_iff (o.nl_realize _), o.link_realize]; rfl
     table := Shot.table
     form := Shot.form
     neutral := Shot.neutral
-    pack_tgt := Shot.pack_tgt
     unary := unary ν o N
     retag := fun w _ _ _ _ _ a => Shot.retag w a
     mul := fun w _ _ _ _ _ _ _ _ _ a b => Shot.mul w a b
@@ -128,14 +129,14 @@ private theorem lens [BareTheory.{0}] [δ.toStrong.Here] [Shifted L] [r.Φ.Optim
     choose us hu using fun k => rep_term (c := c.restrict u) hy (p.tgt k)
     rw [← h.table.len_core]
     exact tendsto_nhds_unique (h.limit hy p.w hu t)
-      (r.zPressure U hx hc hq he hz hy.fits hy.eq hp t hu)
+      (r.toPressure U hx hc hq he hz hy.fits hy.eq hp t hu)
   · intro I I' _ _ P P' u X c q e f B S l x h hh hc hx hq he hz T g hg
     obtain ⟨y,hy⟩ := rep l
-    obtain ⟨_,_,hu,-,hv,cl,dd⟩ := r.zWitness U hx hc hq he hz hy.fits hy.eq hh hg
+    obtain ⟨_, _, hu, hv, cl, dd⟩ := r.toWitness U hx hc hq he hz hy.fits hy.eq hh hg
     rw [← h.table.len_core]
     exact h.lift hy hh hu cl hv dd
   · intro I _ P l ι _ x a p w t hp ha hw ht
-    obtain ⟨Y,Z,hY,k⟩ := r.zStar x ha hp hw ht
+    obtain ⟨Y, Z, hY, k⟩ := r.toStar x ha hp hw ht
     obtain ⟨m,rfl⟩ : ∃ m : o.g.Link, m.src = Y := ⟨o.g.link Y,by simp⟩
     refine ⟨m,Z,hY,?_⟩
     intro X c q e f B S h hc hx hq hs he T hT
@@ -154,17 +155,3 @@ private theorem lens [BareTheory.{0}] [δ.toStrong.Here] [Shifted L] [r.Φ.Optim
     rcases hs i with b|⟨z,b⟩ <;> simp [b]
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Exposure
-
-namespace OAI.NumberTheory.BSD.RADCOM.C10
-open Diag
-
-public theorem makeLens [QueryService] [Coh.Limit.FlattenTheory.{0,0,0}] [BareTheory.{0}] :
-    MakeLens where
-  make := by
-    intro _ W V D _ _ _ _ U _ J _ δ _ G hG a r _ _ _ L _ o N
-    have := QueryService.seq hG r
-    obtain ⟨K,⟨ν⟩⟩ := Coh.Limit.FlattenTheory.exists_flatten fubiniOn.inj_prod
-      (fun _ => W) (fun _ => J) L
-    exact Exposure.lens N ν
-
-end OAI.NumberTheory.BSD.RADCOM.C10

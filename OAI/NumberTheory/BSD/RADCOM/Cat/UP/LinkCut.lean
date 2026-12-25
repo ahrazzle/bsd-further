@@ -136,6 +136,9 @@ theorem Cut.mono (h : l.Cut A u) (k : l.Cut B v)
 theorem Cut.bot (l : F.UPLink) : l.Cut (fun _ => ⊥) ⊥ :=
   l.cut_of (.of_forall fun _ => bot_le) (by rw [UP.cut_bot, Link.cut_bot])
 
+@[simp] theorem cut_bot (l : F.UPLink) : l.cut (fun _ => ⊥) = ⊥ :=
+  (Cut.bot l).eq
+
 theorem Cut.full (l : F.UPLink) : l.Cut (fun i => (l.src i).full) l.tgt.full :=
   l.cut_of (.of_forall fun _ => le_rfl) (by
     rw [UP.cut_full l.fits]

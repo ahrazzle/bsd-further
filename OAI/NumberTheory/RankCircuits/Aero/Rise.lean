@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Rent
@@ -9,13 +10,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Trim
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Inner
 open Chip Spectrum Set Filter Topology
-variable {S : Scene} {K L : Type} [Field K] [Field L]
-  (d : Inner K L) (i : d.State S)
+variable {S : Scene} {K L : Type} [Field K] [Field L] (d : Inner K L) (i : d.State S)
 
 section
 variable {X : Type}
@@ -30,8 +31,7 @@ lemma sites_subset {A B : Book X} (h : A.Fits B) : A.sites ⊆ B.sites := by
 
 variable [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
-def glow (A : Book X) (p : Pair X) (k : X) :=
-  max 0 (p.profile k - A.profile k)
+def glow (A : Book X) (p : Pair X) (k : X) := max 0 (p.profile k - A.profile k)
 
 lemma glow_eq (A : Book X) (p : Pair X) :
     glow A p = gain A.row (A.pairs ∪ {p}) - gain A.row A.pairs := by
@@ -73,8 +73,7 @@ def rim (A : Book F.M) (p : Pair F.M) :=
   i.price.width ((insert p.site (pads A)).image F.site) - i.price.width ((pads A).image F.site)
 
 def up (A : Book F.M) (p : Pair F.M) (T : ℝ) :=
-  thermal (d.price i) F.site T A.row (A.pairs ∪ {p}) -
-    thermal (d.price i) F.site T A.row A.pairs
+  thermal (d.price i) F.site T A.row (A.pairs ∪ {p}) - thermal (d.price i) F.site T A.row A.pairs
 
 lemma rise_map (A : Book F.M) (p : Pair F.M) :
     d.rise i (A.map F.site) (p.map F.site) = d.up i F A p i.t := by
@@ -97,7 +96,6 @@ lemma rise_echo (hl : p.score < A.row.score) :
 lemma rim_eq_zero (h : p.site ∈ A.sites) : d.rim i F A p = 0 := by
   rw [← pads_sites] at h
   rw [rim, Finset.insert_eq_of_mem h, sub_self]
-
 
 lemma rise_limit (h : TapGood F A p) :
     Tendsto (fun i => d.rise i (A.map F.site) (p.map F.site)) r.f (𝓝 (tapBill F A p)) := by

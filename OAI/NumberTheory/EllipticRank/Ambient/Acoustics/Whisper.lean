@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Menu.Flyer
@@ -14,7 +15,7 @@ open Real NumberField DeskTheory
 
 variable (z : Scenery)
 
-def Rings (s : Stamp) : Prop := 2*z.trim < s.ell
+def Rings (s : Stamp) : Prop := 2 * z.trim < s.ell
 
 lemma trim_nn : 0 ≤ z.trim := by unfold trim; positivity
 
@@ -31,8 +32,9 @@ def core (s : Stamp) (h : z.Rings s) : Stamp where
   pos := mul_pos s.pos (exp_pos _)
   lt := by
     rw [← log_lt_log_iff (mul_pos s.pos (exp_pos _)) (div_pos s.pos' (exp_pos _)),
-      log_mul s.pos.ne' (exp_pos _).ne', log_div s.pos'.ne' (exp_pos _).ne',log_exp]
-    rw [Rings,Band.ell_eq] at h; linarith
+      log_mul s.pos.ne' (exp_pos _).ne', log_div s.pos'.ne' (exp_pos _).ne', log_exp]
+    rw [Rings, Band.ell_eq] at h
+    linarith
   t := s.t
   t_pos := s.t_pos
   b_le := by
@@ -63,8 +65,7 @@ def Hears {α : Type} (d : Desk z.theater.P α) (s : Stamp) (f : α → z.Rod) :
   ∀ h σ i, d.Tagged (Frost.entry z.n (z.core s h) σ) (fun a => f a i)
 
 /-- Strict coordinate size at nominal normalized width x. -/
-def Soft (x : ℝ) (r : z.Rod) : Prop :=
-  ∀ i, |(z.encode r i : ℝ)| ≤ exp (z.n * (x - z.fold))
+def Soft (x : ℝ) (r : z.Rod) : Prop := ∀ i, |(z.encode r i : ℝ)| ≤ exp (z.n * (x - z.fold))
 
 lemma soft_zero {x} (hx : x < z.fold) {r} (t : z.Soft x r) : r = 0 := by
   apply z.encode.injective

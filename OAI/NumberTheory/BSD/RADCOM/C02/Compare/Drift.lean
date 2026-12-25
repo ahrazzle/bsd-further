@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Weather
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ConvoyContext
@@ -32,8 +33,8 @@ lemma clear (G : Gala c) (v j) : ∀ᶠ i in (G.day v j).f, Clear i.pf := by
 
 variable {t : ℝ}
 
-abbrev box (ht : t ∈ Set.Ioo (0:ℝ) 1) (i : State D.S p) :=
-  (self p).window (show t ∈ Set.Icc (0:ℝ) 1 from ⟨ht.1.le,ht.2.le⟩) i.pf
+abbrev box (ht : t ∈ Set.Ioo (0 : ℝ) 1) (i : State D.S p) :=
+  (self p).window (show t ∈ Set.Icc (0 : ℝ) 1 from ⟨ht.1.le, ht.2.le⟩) i.pf
 
 open OAI.NumberTheory.Transcendence.Tensor in
 lemma path (ht : t ∈ Set.Ioo (0:ℝ) 1) {i : State D.S p} (hi : Clear i.pf)
@@ -44,10 +45,11 @@ lemma path (ht : t ∈ Set.Ioo (0:ℝ) 1) {i : State D.S p} (hi : Clear i.pf)
 
 /-- An interpolable path of ledgers on clear days by raw representatives. -/
 structure Moves (f : ℝ → Pouch D p ξ) : Prop where
-  drifts : ∃ r : ℝ → ∀ i : State D.S p, Aero.Ledger i.market ξ,
-    (∀ a, f a = stash (pack (r a))) ∧
-    (∀ a b (t : ℝ) (ht : t ∈ Set.Ioo (0:ℝ) 1) (i : State D.S p), Clear i.pf →
-      Aero.Convoy (box ht i) (r a i) (r b i) (r ((1-t)*a+t*b) i) 0)
+  drifts
+    : ∃ r : ℝ → ∀ i : State D.S p, Aero.Ledger i.market ξ,
+      (∀ a, f a = stash (pack (r a)))
+        ∧ (∀ a b (t : ℝ) (ht : t ∈ Set.Ioo (0 : ℝ) 1) (i : State D.S p),
+          Clear i.pf → Aero.Convoy (box ht i) (r a i) (r b i) (r ((1 - t) * a + t * b) i) 0)
 
 lemma Moves.convex [Finite ξ] {f : ℝ → Pouch D p ξ} (h : Moves f) {d : Day D.S p}
     (hd : ∀ᶠ i in d.f, Clear i.pf) (z : Pouch D p ξ) :

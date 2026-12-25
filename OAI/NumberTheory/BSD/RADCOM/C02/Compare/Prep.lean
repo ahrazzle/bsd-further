@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Camp
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
@@ -91,19 +92,21 @@ private lemma Camp.common [Stamp.ColdTransfer] (c : Camp F M A) (j : Site →ₗ
   filter_upwards [h.eventually (eventually_mem_set.mpr hr)] with p hp
   exact Eventually.of_forall fun _ => hp
 
-public theorem Camp.nonempty_common (tpm : TPM.Theorem) (land : LandingTheorem)
-    [Stamp.ColdTransfer] {F : NF} (hF : Tape.FieldOK F) (M : Tape.WeightPlan)
-    (A : Finset Nat.Primes) :
-    ∃ c : Camp F M A, ∀ {τ : Type} (D : Stamp.Decor τ), (c.venue D).Common := by
+public theorem Camp.nonempty_common
+    (tpm : TPM.Theorem) (land : LandingTheorem)
+    [Stamp.ColdTransfer]
+    {F : NF} (hF : Tape.FieldOK F)
+    (M : Tape.WeightPlan) (A : Finset Nat.Primes)
+    : ∃ c : Camp F M A, ∀ {τ : Type} (D : Stamp.Decor τ), (c.venue D).Common := by
   have := CT.FieldOK.imaginary hF
   obtain ⟨D, h⟩ := tpm.1 E
   obtain ⟨B⟩ := h F
   obtain ⟨t⟩ := tpm.2 B ut ut_le
   obtain ⟨j⟩ := exists_j
-  obtain ⟨kern,hk⟩ := exists_kern B j
+  obtain ⟨kern, hk⟩ := exists_kern B j
   choose price hp using fun (i : ℕ) (v : Tape.Local F A) (n : ℕ)
     (p : B.Packet (.fin v.val)) => land (by simp [E]) p.2 (roomUnit_pos M i n)
-  let c : Camp F M A := ⟨D,B,t,kern,price,hp⟩
+  let c : Camp F M A := ⟨D, B, t, kern, price, hp⟩
   exact ⟨c, c.common j hk⟩
 
 end CT

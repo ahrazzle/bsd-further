@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Grid
 
@@ -21,7 +22,7 @@ structure Lit where
   pos : Bool
 deriving Inhabited, BEq, Repr
 
-def Lit.neg (l : Lit) : Lit := ⟨l.i,!l.pos⟩
+def Lit.neg (l : Lit) : Lit := ⟨l.i, !l.pos⟩
 
 /-- nogood: given proofs for the list of literals, derive False -/
 structure Clause where
@@ -67,21 +68,22 @@ inductive Check where
   | conflict
 deriving Inhabited
 
-@[inline] def Clause.check (c : Clause) (fs : Facts) : Check := Id.run do
+@[inline]
+def Clause.check (c : Clause) (fs : Facts) : Check := Id.run do
   let mut missing := Check.conflict
   for l in c.body do
     match fs[l.i]! with
-    | .known b _ =>
-      if b != l.pos then return .sat
+    | .known b _ => if b != l.pos then return .sat
     | .undecided =>
       match missing with
-      | .unit k =>
-        if l != k then return .pending
+      | .unit k => if l != k then return .pending
       | _ => missing := .unit l
   return missing
 
-/-- Body true in partial solution (all undecided assigned false)? Return
-first undecided index to try setting true. -/
+/--
+Body true in partial solution (all undecided assigned false)? Return
+first undecided index to try setting true.
+-/
 def Clause.choice (c : Clause) (fs : Facts) : Option Nat := Id.run do
   let mut result := none
   for l in c.body do
@@ -94,8 +96,10 @@ def Clause.choice (c : Clause) (fs : Facts) : Option Nat := Id.run do
 
 structure Snapshot where
   rows : Array Nat
-  /-- if nonempty, these inserted (with symmetry) since previous snapshot;
-  otherwise a synchronous step (or initial) -/
+  /--
+  if nonempty, these inserted (with symmetry) since previous snapshot;
+  otherwise a synchronous step (or initial)
+  -/
   inserted : Watch := #[]
 deriving Inhabited
 
@@ -109,14 +113,17 @@ structure Stage where
 deriving Inhabited
 
 def Stage.initial (p : Problem) : Stage :=
-  let watch := p.vars.zipIdx.filterMap fun
-    | (.triple t, i) => some (i,t)
-    | _ => none
-  { facts := Array.replicate p.vars.size .undecided
+  let watch :=
+    p.vars.zipIdx.filterMap fun
+      | (.triple t, i) => some (i, t)
+      | _ => none
+  {
+    facts := Array.replicate p.vars.size .undecided
     pending := p.clauses
     trace := #[{ rows := p.g.initial }]
     watch
-    seen := Array.replicate p.g.n 0 }
+    seen := Array.replicate p.g.n 0
+  }
 
 inductive UnitResult where
   | ok (facts : Facts) (pending : Array Clause)
@@ -148,11 +155,10 @@ def unitRound (g : Grid) (dirty : Bool) (s : Stage) : Output := Id.run do
   let rows := s.trace.back!.rows
   let mut dirty := dirty
   let mut fs := s.facts
-  for (i,t) in s.watch do
+  for (i, t) in s.watch do
     if g.has rows t.a t.b t.c then
       match fs[i]! with
-      | .known b _ =>
-        if !b then return .conflict { s with facts := fs } (.theory t i)
+      | .known b _ => if !b then return .conflict { s with facts := fs } (.theory t i)
       | .undecided =>
         fs := fs.set! i (.known true (.theory t))
         dirty := true
@@ -165,7 +171,7 @@ def unitRound (g : Grid) (dirty : Bool) (s : Stage) : Output := Id.run do
     let mut watch := #[]
     let mut seeds := s.seeds
     for w in s.watch do
-      let (i,t) := w
+      let (i, t) := w
       match facts[i]! with
       | .known true _ =>
         if !(g.has rows t.a t.b t.c) then
@@ -190,11 +196,12 @@ partial def propagate (p : Problem) (s : Stage) (dirty := true) : CoreM Output :
     if trace.size == size then return .stable s
     propagate p s false
 
-def Stage.choice (s : Stage) : Option Nat :=
-  s.pending.findSome? fun c => c.choice s.facts
+def Stage.choice (s : Stage) : Option Nat := s.pending.findSome? fun c => c.choice s.facts
 
-def Stage.assign (s : Stage) (i : Nat) (b : Bool) (pr : Expr) : Stage :=
-  { s with facts := s.facts.set! i (.known b (.explicit pr)) }
+def Stage.assign (s : Stage) (i : Nat) (b : Bool) (pr : Expr) : Stage := {
+  s with
+  facts := s.facts.set! i (.known b (.explicit pr))
+}
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Silk.Weave

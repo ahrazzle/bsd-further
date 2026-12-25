@@ -12,36 +12,34 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
 
-open Config
+open XCfg
 variable {α β : Type}
 
 /-- Signal rate inside a station. -/
-def value (E : Env) (x : Station E.C α) (g : α → β) :=
+def value (E : Env) (x : XStation E.C α) (g : α → β) :=
   x.reel.H g * (E.D / E.Z)
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 
-lemma value_pair (E : Env) (x : Station E.C α) {γ : Type} (g : α → β) (k : α → γ)
+lemma value_pair (E : Env) (x : XStation E.C α) {γ : Type} (g : α → β) (k : α → γ)
     (j : Function.Injective (fun a => (g a,k a))) :
     E.rate x ≤ E.value x g + E.value x k := by
   rw [rate,value,value,← add_mul]
   apply mul_le_mul_of_nonneg_right _ (div_nonneg E.D_pos.le E.Z_pos.le)
   let b := E.kit.box x
   have t : b.H (fun a => (g a,k a)) ≤ b.H g + b.H k := b.ctx.ent_pair_le ..
-  rw [b.H_inj j,Kit.e_eq,Kit.H_eq,Kit.H_eq] at t
+  rw [b.H_inj j,XKit.e_eq,XKit.H_eq,XKit.H_eq] at t
   exact t
 
-variable {c : E.Chart} {x : Station E.C α} {f : E.Ω → α} {g : α → β}
-variable {y : Reel E.C x.Ω β}
+variable {c : E.Chart} {x : XStation E.C α} {f : E.Ω → α} {g : α → β}
+variable {y : XReel E.C x.Ω β}
 
 lemma scripted_price (ry : y.Ready) (s : x.reel.Scripted y g)
-    {T : Config E.S E.K β} (t : T.Good) :
+    {T : XCfg E.S E.K β} (t : T.Good) :
     y.price .cold T ≤ x.reel.price .cold (pull g T) := by
   obtain ⟨a,h⟩ := s.zero
   have p := h.price s.port x.ready.roll ry.roll .cold t

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Bin
@@ -10,13 +11,13 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
 /-- Fixed by the pⁿ-th powers. -/
-def Period (D : ι → End ℤ_[p] H) (n : ℕ) (x : H) : Prop :=
-  ∀ i, ((D i + 1) ^ (p.val ^ n)) x = x
+def Period (D : ι → End ℤ_[p] H) (n : ℕ) (x : H) : Prop := ∀ i, ((D i + 1) ^ (p.val ^ n)) x = x
 
 lemma Period.next (hx : Period D n x) : Period D (n+1) x := by
   intro i
@@ -42,10 +43,9 @@ lemma Cool.period_of (hx : Cool D d x) (z : p.val • x = 0) (hd : d ≤ p.val ^
 def vault (D : ι → End ℤ_[p] H) (m n : ℕ) : Submodule ℤ_[p] H where
   carrier := {x | p.val ^ m • x = 0 ∧ Period D n x}
   zero_mem' := ⟨smul_zero _, fun _ => map_zero _⟩
-  add_mem' hx hy := ⟨by rw [smul_add, hx.1, hy.1, add_zero],
-    fun i => by rw [map_add, hx.2 i, hy.2 i]⟩
-  smul_mem' _ _ hx := ⟨by rw [smul_comm, hx.1, smul_zero],
-    fun i => by rw [map_smul, hx.2 i]⟩
+  add_mem' hx hy :=
+    ⟨by rw [smul_add, hx.1, hy.1, add_zero], fun i => by rw [map_add, hx.2 i, hy.2 i]⟩
+  smul_mem' _ _ hx := ⟨by rw [smul_comm, hx.1, smul_zero], fun i => by rw [map_smul, hx.2 i]⟩
 
 lemma mem_vault : x ∈ vault D m n ↔ p.val ^ m • x = 0 ∧ Period D n x := Iff.rfl
 
@@ -54,8 +54,9 @@ lemma mem_vault_one : x ∈ vault D 1 n ↔ p.val • x = 0 ∧ Period D n x := 
 
 /-- Centrality one-period back. -/
 def Cadence (D : ι → End ℤ_[p] H) : Prop :=
-  ∀ ⦃n x⦄, Period D (n+1) x → ∀ i j,
-    ((D i + 1) ^ (p.val ^ n)) (D j x) = D j (((D i + 1) ^ (p.val ^ n)) x)
+  ∀ ⦃n x⦄,
+    Period D (n + 1) x
+      → ∀ i j, ((D i + 1) ^ (p.val ^ n)) (D j x) = D j (((D i + 1) ^ (p.val ^ n)) x)
 
 lemma Cadence.holds (c : Cadence D) : Holds D (vault D m n) := by
   intro j x hx

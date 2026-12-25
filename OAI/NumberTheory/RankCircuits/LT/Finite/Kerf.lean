@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
@@ -12,8 +13,11 @@ open XL Seed North Filter Topology
 namespace Flight
 
 open IsUltrametricDist
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L) {p : Nat.Primes} (good : Good L p) {v : Spot K (some p)}
+variable
+  {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
+  (t : Flight K L)
+  {p : Nat.Primes} (good : Good L p)
+  {v : Spot K (some p)}
 include good
 
 lemma lt_of_good : t.d < p.val :=

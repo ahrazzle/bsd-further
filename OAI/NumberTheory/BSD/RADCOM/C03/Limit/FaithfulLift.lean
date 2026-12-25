@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Sym
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
@@ -51,21 +52,14 @@ theorem sp_image (X Y) : J.arr (s.sp X Y) = F.split X Y :=
 
 variable [F.Total] [J.Total] [J.PP] [J.Reflects]
 
-public def lift : C.Map D where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := s.ob
-  arr := s.a
-  src_arr := s.a_src
-  tgt_arr := s.a_tgt
-  arr_id' X _ := by
-    rwₒ [← J.arr_injT, a_image, arr_idT, arr_idT, image]
-  arr_add' f g h _ _ := by
-    rwₒ [← J.arr_injT, a_image, J.arr_addT, a_image, a_image, F.arr_addT]
-  arr_comp' g f h _ _ _ := by
-    rwₒ [← J.arr_injT, a_image, J.arr_compT, a_image, a_image, F.arr_compT]
+public def lift : C.Map D :=
+  Sheet.Map.ofTotal s.ob s.a s.a_src s.a_tgt
+    (fun X => by
+      rwₒ [← J.arr_injT, a_image, arr_idT, arr_idT, image])
+    (fun f g h => by
+      rwₒ [← J.arr_injT, a_image, J.arr_addT, a_image, a_image, F.arr_addT])
+    (fun g f h => by
+      rwₒ [← J.arr_injT, a_image, J.arr_compT, a_image, a_image, F.arr_compT])
 
 public instance : s.lift.Total := ⟨fun _ => trivial⟩
 

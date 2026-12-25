@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Projection lifts (centered probe inequalities)
@@ -12,13 +14,12 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Classical
 
-namespace Sky.Lift
+namespace Sky
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.BaseLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 lemma center_proj {ι : Type} [Finite ι]
       (B : Edges ι Packet) (D : HMat ι) (x : QCol ι) (i : ι)
@@ -100,5 +101,5 @@ lemma center_three {ι : Type} [Finite ι]
       ((((h.shift_zero hm).erase i).probe (hp.erase i) t).vol0 S))
     (fun n => Laws.three _ _ hD i j hne hcov (p n) hs ht)
 
-end Sky.Lift
+end Sky
 end OAI.NumberTheory.BSD.RADCOM.C09

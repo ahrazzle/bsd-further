@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Box
@@ -14,8 +15,7 @@ section Balance
 variable {A G B : Type*} [AddCommGroup G] [AddCommGroup B]
 
 /-- Translation symmetry (of counts) on a readout. -/
-def Balanced (f : A → B) : Prop :=
-  ∀ b, ∃ e : Equiv.Perm A, ∀ x, f (e x) = f x + b
+def Balanced (f : A → B) : Prop := ∀ b, ∃ e : Equiv.Perm A, ∀ x, f (e x) = f x + b
 
 lemma Balanced.card {f : A → B} (hf : Balanced f) (a b : B) :
     Nat.card {x // f x = a} = Nat.card {x // f x = b} := by
@@ -94,15 +94,15 @@ private lemma wind_vol (a : Arch K → Set (L → ℝ)) :
     volume (wind a) = ∏ σ, volume (a σ) := by
   rw [wind, vol_flip, volume_pi, Measure.pi_pi]
 
-theorem rms_upper [Nonempty L] (s : Finset (L → 𝓞 K)) (hne : s.Nonempty)
+theorem rms_upper
+    [Nonempty L]
+    (s : Finset (L → 𝓞 K)) (hne : s.Nonempty)
     (r w : Arch K → ℝ)
-    (hr : ∀ x ∈ s, ∀ σ, RMS (fun i ↦ har σ (x i)) (r σ))
-    (hw : ∀ σ, r σ + rad K ≤ exp (w σ)) :
-    log s.card ≤ Fintype.card L * ∑ σ, (w σ + gaussianVol - rdLog K / 2) := by
-  rw [Finset.sum_sub_distrib, mul_sub, Finset.sum_const, Finset.card_univ,
-    Embeddings.card, nsmul_eq_mul, ← mul_div_assoc _ (rdLog K), le_sub_iff_add_le]
-  refine ((tiles K).power L).log_upper s hne
-    (wind (fun σ ↦ {z | RMS z (exp (w σ))})) ?_ _ ?_
+    (hr : ∀ x ∈ s, ∀ σ, RMS (fun i ↦ har σ (x i)) (r σ)) (hw : ∀ σ, r σ + rad K ≤ exp (w σ))
+    : log s.card ≤ Fintype.card L * ∑ σ, (w σ + gaussianVol - rdLog K / 2) := by
+  rw [Finset.sum_sub_distrib, mul_sub, Finset.sum_const, Finset.card_univ, Embeddings.card,
+    nsmul_eq_mul, ← mul_div_assoc _ (rdLog K), le_sub_iff_add_le]
+  refine ((tiles K).power L).log_upper s hne (wind (fun σ ↦ {z | RMS z (exp (w σ))})) ?_ _ ?_
   · intro x hx y hy σ _
     refine ((hr x hx σ).close (rad_pos K).le (fun i ↦ ?_)).mono (hw σ)
     exact (norm_le_pi_norm _ σ).trans ((norm_le_pi_norm (y - _) i).trans hy)
@@ -111,8 +111,7 @@ theorem rms_upper [Nonempty L] (s : Finset (L → 𝓞 K)) (hne : s.Nonempty)
     exact Finset.prod_le_prod fun σ _ ↦ by simpa using rms_volume_upper (I := L) (exp_pos (w σ))
 
 /-- RMS and pointwise bounds at a coordinate. -/
-def Cut (x : L → ℝ) (r g : ℝ) :=
-  RMS x r ∧ ∀ i, |x i| ≤ r * exp g
+def Cut (x : L → ℝ) (r g : ℝ) := RMS x r ∧ ∀ i, |x i| ≤ r * exp g
 
 lemma Cut.close {x y : L → ℝ} {r g R s : ℝ}
     (hx : Cut x r g) (hg : 0 ≤ g) (hs : 0 ≤ s) (hy : ∀ i, |y i - x i| ≤ s)
@@ -215,12 +214,13 @@ private lemma pay {w g r : ℝ} (hg : 0 ≤ g)
   rw [sub_eq_add_neg, exp_add] at hr
   nlinarith [mul_le_mul_of_nonneg_left h (exp_pos w).le]
 
-theorem exists_alphabet (ρ : 𝓞 K →+* ZMod q) (w : ℝ) (g : Arch K → ℝ)
-    (hg : ∀ σ, 10 ≤ g σ) (hd : ∀ σ, spanN (g σ) ∣ Fintype.card L)
-    (hw : ∀ σ, 2 * (rad K + q) ≤ exp (w - g σ)) :
-    ∃ s : Finset (L → 𝓞 K), Alphabet w g s ∧ Balanced (fun x : s ↦ reads ρ x.val) := by
+theorem exists_alphabet
+    (ρ : 𝓞 K →+* ZMod q)
+    (w : ℝ) (g : Arch K → ℝ) (hg : ∀ σ, 10 ≤ g σ) (hd : ∀ σ, spanN (g σ) ∣ Fintype.card L)
+    (hw : ∀ σ, 2 * (rad K + q) ≤ exp (w - g σ))
+    : ∃ s : Finset (L → 𝓞 K), Alphabet w g s ∧ Balanced (fun x : s ↦ reads ρ x.val) := by
   classical
-  obtain ⟨s, hn, hs, hc⟩ := raw (fun σ ↦ w - exp (-g σ)) g hg hd
+  obtain ⟨s, hn, hs, hc⟩ := raw (fun σ ↦ w - exp (- g σ)) g hg hd
   obtain ⟨t, ht, hb, ha⟩ := balance (reads ρ) digits (reads_digits ρ) s
   have hcut (x) (hx : x ∈ t) (σ) : Cut (fun i ↦ har σ (x i)) (exp w) (g σ) := by
     obtain ⟨y, hy, b, rfl⟩ := ha x hx
@@ -229,10 +229,18 @@ theorem exists_alphabet (ρ : 𝓞 K →+* ZMod q) (w : ℝ) (g : Arch K → ℝ
     · simpa using digits_bound b σ i
     · rw [add_assoc]
       exact pay h0 (hw σ)
-  refine ⟨t, ⟨Finset.card_pos.mp (hn.card_pos.trans_le ht), ?_,
-    fun hx σ ↦ (hcut _ hx σ).1,
-    fun hx σ i ↦ by rw [exp_add]; exact (hcut _ hx σ).2 i⟩, hb⟩
-  refine le_trans ?_ (hs.trans (Real.log_le_log (by exact_mod_cast hn.card_pos) (by exact_mod_cast ht)))
+  refine ⟨
+    t,
+    ⟨
+      Finset.card_pos.mp (hn.card_pos.trans_le ht),
+      ?_,
+      fun hx σ ↦ (hcut _ hx σ).1,
+      fun hx σ i ↦ by rw [exp_add]; exact (hcut _ hx σ).2 i
+    ⟩,
+    hb
+  ⟩
+  refine le_trans ?_
+    (hs.trans (Real.log_le_log (by exact_mod_cast hn.card_pos) (by exact_mod_cast ht)))
   simp only [vol, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Embeddings.card, nsmul_eq_mul, ← Finset.mul_sum]
   exact le_of_eq (by ring)

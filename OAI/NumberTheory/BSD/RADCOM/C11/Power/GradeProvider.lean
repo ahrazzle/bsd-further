@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeService
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Box
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Tight
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.PowerFacts
@@ -25,35 +26,36 @@ variable {C : Sheet}
 namespace C11.Words
 open Chart OAI.NumberTheory.HeckeWeil.AR
 
-variable [C.Tensor] [C.Rectangle] [C.Length]
-    [C.Ab] [C.Biexact] [C.PureRects] [C.Ranked] [C.ProductLength] [FreeTheory]
-    {γ : Type} [Finite γ] {U : Type} {W V : C.Ob}
-    {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
-    (h : w.ThinGrades f σ w') (hw : w.Law)
+variable
+  [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength]
+  {γ : Type} [Finite γ]
+  {U : Type} {W V : C.Ob} {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
+  (h : w.ThinGrades f σ w') (hw : w.Law)
 include h hw
 
 structure PairLaw (l r t : Deg C.Cut ℝ) (spec : Prop) : Prop where
   reg : ∀ {X Y}, l.Reg X → r.Reg Y → t.Reg (X * Y)
-  deg : ∀ {X Y}, l.Reg X → r.Reg Y →
-    t.deg (X * Y) = l.deg X * len Y + len X * r.deg Y
-  strips : ∀ {X X' Y Y'},
-    l.Reg X' → l.Reg X → X' ≤ X → r.Reg Y' → r.Reg Y → Y' ≤ Y →
-      t.deg (X' * Y') + t.deg (X' * Y ⊔ X * Y') =
-        t.deg (X' * Y) + t.deg (X * Y')
-  cyl : spec → ∀ {a a' b b'},
-    l.Reg a → l.Reg a' → a ≤ a' → r.Reg b → r.Reg b' → b ≤ b' → ∀ u,
-      (t.interval (a*b' ⊔ a'*b) (a'*b')).H u =
-        (l.interval a a').H u * (len b' - len b)
+  deg : ∀ {X Y}, l.Reg X → r.Reg Y → t.deg (X * Y) = l.deg X * len Y + len X * r.deg Y
+  strips
+    : ∀ {X X' Y Y'},
+      l.Reg X' → l.Reg X → X' ≤ X → r.Reg Y' → r.Reg Y → Y' ≤ Y
+        → t.deg (X' * Y') + t.deg (X' * Y ⊔ X * Y') = t.deg (X' * Y) + t.deg (X * Y')
+  cyl
+    : spec
+      → ∀ {a a' b b'},
+        l.Reg a → l.Reg a' → a ≤ a' → r.Reg b → r.Reg b' → b ≤ b'
+          → ∀ u,
+            (t.interval (a * b' ⊔ a' * b) (a' * b')).H u = (l.interval a a').H u * (len b' - len b)
 
-theorem ThinGrades.pair {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
-    [DecidableEq I] [DecidableEq J] [DecidableEq K] [Nonempty I] [Nonempty J] [Nonempty K]
-    (e : J ⊕ K ≃ I) (p : I → U) (A : (V.word J).Col) (B : (V.word K).Col) :
-    let l := p ∘ e ∘ Sum.inl
-    let r := p ∘ e ∘ Sum.inr
-    PairLaw ((w'.chart l).D A) ((w'.chart r).D B)
-      ((w'.chart p).D ((V.wordBox e).box A B))
-      ((w.chart l).Weak ∧ (w.chart p).Weak ∧ (∀ i, wordShift σ r i = 0) ∧
-        (w.chart l).Cyl (w.chart r) (w.chart p) (W.wordBox e)) := by
+theorem ThinGrades.pair
+    {I J K : Type} [Fintype I] [Fintype J] [Fintype K] [DecidableEq I] [DecidableEq J]
+    [DecidableEq K] [Nonempty I] [Nonempty J] [Nonempty K]
+    (e : J ⊕ K ≃ I) (p : I → U) (A : (V.word J).Col) (B : (V.word K).Col)
+    : let l := p ∘ e ∘ Sum.inl
+      let r := p ∘ e ∘ Sum.inr
+      PairLaw ((w'.chart l).D A) ((w'.chart r).D B) ((w'.chart p).D ((V.wordBox e).box A B))
+        ((w.chart l).Weak ∧ (w.chart p).Weak ∧ (∀ i, wordShift σ r i = 0)
+          ∧ (w.chart l).Cyl (w.chart r) (w.chart p) (W.wordBox e)) := by
   intro l r
   obtain ⟨g, a, ha⟩ := (h.thin l).scope.repr (B := A) trivial
   obtain ⟨k, b, hb⟩ := (h.thin r).scope.repr (B := B) trivial
@@ -67,8 +69,8 @@ theorem ThinGrades.pair {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
   have fg := h.frame_split e p ha hb (W.wordSplit_iso e) (V.wordSplit_iso e)
   have z := fg.shiftStack t
   let := Fintype.ofFinite γ
-  refine ⟨fun hx hy => x.reg_mul y (p := m) z hx hy,
-    fun hx hy => x.deg_mul y (p := m) z hx hy, ?_, ?_⟩
+  refine
+    ⟨fun hx hy => x.reg_mul y (p := m) z hx hy, fun hx hy => x.deg_mul y (p := m) z hx hy, ?_, ?_⟩
   · exact x.strips y (p := m) z
   · rintro ⟨w₁, w₂, zero, cyl⟩
     exact x.cyl y (p := m) z (w₁.free u) (w₂.free t) zero (cyl.free u v t box)
@@ -88,7 +90,6 @@ theorem ThinGrades.law : w'.Law where
       plusMul _ _ _ := hc.plusMul hl _ i _ _ _
       mulPlus _ _ _ := hc.mulPlus hl _ i _ _ _
     }
-
 
 theorem ThinGrades.gradeFacts : w.GradeFacts f σ w' where
   law := h.law hw
@@ -114,8 +115,13 @@ theorem ThinGrades.gradeFacts : w.GradeFacts f σ w' where
 
 end C11.Words
 
-public theorem C11.powerGradeService [Chart.FreeTheory] : C11.PowerGradeService where
-  powers hw := hw.powerFacts
-  grades hw h := (h.thinGrades hw).gradeFacts hw
+public theorem C11.Words.Grades.gradeFacts
+    [C.Tensor] [C.Length] [C.Rectangle] [C.Ab] [C.Biexact] [C.PureRects] [C.Complete]
+    [C.ProductLength]
+    {γ : Type} [Finite γ]
+    {U : Type} {W V : C.Ob} {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
+    (h : w.Grades f σ w') (hw : w.Law)
+    : w.GradeFacts f σ w' :=
+  (h.thinGrades hw).gradeFacts hw
 
 end OAI.NumberTheory.BSD.RADCOM

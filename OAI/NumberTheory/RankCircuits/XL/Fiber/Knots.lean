@@ -14,7 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 
 open Analytic North Silk Auto
-open North.Over
 open Nat (Primes)
 open Analytic.FieldChart (stopDelta stopDelta_eq)
 
@@ -109,7 +108,7 @@ lemma Knot.up_std (k : x.Knot) (h : A ≤ E) (le : x.m ≤ y.m)
   by_contra n
   have slim := c.slim (by have := k.pos; omega) n i
   have m := le (k.all e₂)
-  have nz : A.peg e₂ ≠ 0 := by mist only [A.peg_one (g := 1) (e₂_out k.pos)]
+  have nz : A.peg e₂ ≠ 0 := by xtrop +cash only [A.peg_one (g := 1) (e₂_out k.pos)]
   have b := y.le (y.ring.pocket.le m)
   obtain ⟨_,hw,l⟩ := y.small m
   have one := all_beams (fun w => w (A.peg e₂) = 1)

@@ -13,8 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube
 
 open Mix Translation Conservation
 
-variable {T : Tower} {D : Coh} [D.Coords] {n d : ℕ} (M : Mix T D n)
-    (p : Fin d → Post n)
+variable {T : Tower} {D : Coh} [D.Coords] {n d : ℕ} (M : Mix T D n) (p : Fin d → Post n)
 
 section
 variable [M.Laws] [M.Linear]
@@ -54,8 +53,9 @@ lemma refs_zero [M.Laws] : (0 : HMat ℕ) ∈ (refs M p).dom :=
 
 namespace Panel
 
-variable {M p} {V A F : Pen T D.C} {ta tw : ℚ} (h : Panel M V p ta tw A F)
-    {a w : Fin d → ℚ} (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i)
+variable
+  {M p} {V A F : Pen T D.C} {ta tw : ℚ} (h : Panel M V p ta tw A F)
+  {a w : Fin d → ℚ} (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i)
 
 include h
 

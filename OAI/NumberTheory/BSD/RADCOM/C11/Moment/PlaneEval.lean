@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Wire
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PosSum
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Energy Sheet C11EC
@@ -49,8 +49,9 @@ lemma EvalHyp.word (hw : w.Law) (hp : P.Valid w.words) (p : I → PProbe) :
     EvalHyp (P.point I) (w.words.chart p) :=
   ⟨hw.law.law _, hw.law.columns _, hw.scalars _, hp.good _, hp.rational _, hp.gauged _⟩
 
-variable [DecidableEq Γ] {A : Matrix (I × Fin 2) (Fin 2) ℤ} {p q}
-    {c : Incidence A p q} {B T} {r : Realization c B T}
+variable
+  [DecidableEq Γ]
+  {A : Matrix (I × Fin 2) (Fin 2) ℤ} {p q} {c : Incidence A p q} {B T} {r : Realization c B T}
 
 lemma Ribbon.Raw.probe_exact {R} (h : Ribbon.Raw R r (P.point I) (w.chart I).Reg)
     (hw : w.Law) (hp : P.Valid w.words) (hi : P.Integral w.words)

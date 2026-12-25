@@ -16,8 +16,10 @@ abbrev LitMult (E : Curve) := ℕ → E.world.Fn
 
 namespace LitMult
 
-/-- A nonnegative rational exponent times D², eventually; rounded
-nonnegative to a multiple of 8. -/
+/--
+A nonnegative rational exponent times D², eventually; rounded
+nonnegative to a multiple of 8.
+-/
 def k (r : ℚ) := usize r
 
 variable {r s : ℚ}

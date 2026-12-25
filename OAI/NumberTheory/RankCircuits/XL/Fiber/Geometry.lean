@@ -1,9 +1,19 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Geometry
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Shelf
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Case
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Actions
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Needle
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Basin
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Globe
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Detection
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Away
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Beacon
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Coil
+import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
+import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
+import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
+import OAI.NumberTheory.RankCircuits.XL.Silk.ReesSpin
 
 @[expose] public section
 noncomputable section
@@ -13,6 +23,17 @@ open Analytic North Silk Auto
 open North.Over
 open Nat (Primes)
 open Analytic.FieldChart (stopDelta stopDelta_eq)
+
+/- Following Taylor–Wiles et al. -/
+open Glacier
+
+variable [Analytic.Globe] in
+lemma Glacier.sound (p : Primes) : Sound (Analytic.V p) where
+  gal := Analytic.sect_action
+  rat a γ hg hb w := by
+    have h : a = Duo.rat cyclHat γ := Duo.ext hg hb
+    rw [h, Analytic.rat_smul]
+  center := Analytic.scalar_V
 
 variable {q : Primes}
 
@@ -58,7 +79,14 @@ theorem shelf : Glacier.Shelf q (asleep p q) (cart p q) (toll q) where
 
 omit pq
 
-theorem geometry : Geometry where
-  holds _ _ h := ⟨_,_,_,shelf h⟩
+omit [FiberAPI] [MicAPI X] in
+/-- The model at a distinct prime provides the local conditions on adelic Kummer classes. -/
+theorem spec (p q : Primes) (ne : p ≠ q) : ∃ b, Case q (Sect (Analytic.V p)) b := by
+  let := Auto.germs
+  let := Quasi.weighted
+  let := Analytic.fiberAPI
+  let := Silk.micAPI X
+  obtain ⟨m⟩ := (shelf ne).model (Glacier.sound p)
+  exact m.limits
 
 end OAI.NumberTheory.RankCircuits.XL.Fiber

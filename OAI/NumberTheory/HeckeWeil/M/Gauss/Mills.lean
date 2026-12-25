@@ -4,7 +4,6 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-! Mills and stop-loss bounds for standard normal. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -28,8 +27,7 @@ lemma dens_pos : 0 < dens t := gaussianPDFReal_pos _ _ _ one_ne_zero
 lemma dens_deriv : HasDerivAt dens (-t * dens t) t := by
   rw [show dens = _ from funext dens_eq]
   convert! ((((hasDerivAt_id' t).fun_pow 2).neg.div_const 2).exp.const_mul _) using 1
-  push_cast
-  simp only [Pi.neg_apply]
+  simp
   ring
 
 lemma moment_int : Integrable (fun x => (x - t) ^ n) (gaussianReal 0 1) := by
@@ -62,10 +60,7 @@ lemma excess_eq (hn : n ≠ 0) :
   rw [excess, ← integral_indicator measurableSet_Ici]
   apply integral_congr_ae
   filter_upwards with x
-  by_cases h : t ≤ x
-  · rw [indicator_of_mem (show x ∈ Ici t from h), max_eq_left (sub_nonneg.mpr h)]
-  · rw [indicator_of_notMem (show x ∉ Ici t from h),
-      max_eq_right (sub_nonpos.mpr (le_of_not_ge h)), zero_pow hn]
+  by_cases h : t ≤ x <;> simp [h, hn, le_of_not_ge]
 
 private lemma excess_int_eq : excess t n = ∫ x in Ioi t, md t n x := by
   rw [excess, gaussianReal_of_var_ne_zero _ one_ne_zero,

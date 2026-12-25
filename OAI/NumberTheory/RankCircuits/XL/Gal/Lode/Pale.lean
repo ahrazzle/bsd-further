@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Dusk
@@ -7,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Gal.Lode
 
 open North Filter
-open scoped Matrix
-
-open Topology
 
 variable {p q : Nat.Primes}
 
@@ -112,15 +110,14 @@ omit hq
 
 theorem twist_law : Twist where
   find hp V hu := by
-    obtain ⟨U,h₁,su⟩ := adjust_odd hp V hu
-    let q : Nat.Primes := ⟨2,Nat.prime_two⟩
-    obtain ⟨W,h₂,sw,m⟩ := adjust_two (q := q) rfl hp U su
-    obtain ⟨z,sp⟩ := h₁.trans h₂
-    obtain ⟨d,hd⟩ := sp.rat
-    have hn : d ≠ 0 := by
-      rintro rfl; rw [Rat.cast_zero] at hd; exact sp.ne (sq_eq_zero_iff.mp hd)
-    refine ⟨W,d,hn,?_,sp.adequate,fun y hy => sp.rule' (hy.trans hd.symm)⟩
+    obtain ⟨U, h₁, su⟩ := adjust_odd hp V hu
+    let q : Nat.Primes := ⟨2, Nat.prime_two⟩
+    obtain ⟨W, h₂, sw, m⟩ := adjust_two (q := q) rfl hp U su
+    obtain ⟨z, sp⟩ := h₁.trans h₂
+    obtain ⟨d, hd⟩ := sp.rat
+    have hn : d ≠ 0 := by rintro rfl; rw [Rat.cast_zero] at hd; exact sp.ne (sq_eq_zero_iff.mp hd)
+    refine ⟨W, d, hn, ?_, sp.adequate, fun y hy => sp.rule' (hy.trans hd.symm)⟩
     intro l hl
-    rcases l.2.two_le.eq_or_lt with e|e
+    rcases l.2.two_le.eq_or_lt with e | e
     · rwa [show l = q from Subtype.ext e.symm]
     · exact odd_mild e hl (sw _ e)

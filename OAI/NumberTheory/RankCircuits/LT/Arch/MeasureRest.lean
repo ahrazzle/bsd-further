@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
@@ -38,12 +39,14 @@ structure Level (f : GL2 (Ade K) → ℂ) : Prop where
 def rest : Subgroup (Ade K)ˣ where
   carrier := {x | Ade.mass x = 1 ∧ ∀ f, Level S w f → ∀ g, f (diagA x * g) = f g}
   one_mem' := by simp
-  mul_mem' {x y} hx hy :=
-    ⟨by rw [Ade.mass_mul,hx.1,hy.1,mul_one],
-      fun f L g => by rw [map_mul,mul_assoc,hx.2 _ L,hy.2 _ L]⟩
-  inv_mem' {x} hx :=
-    ⟨by rw [Ade.mass_inv,hx.1,inv_one],
-      fun f L g => by rw [← hx.2 _ L, map_inv, mul_inv_cancel_left]⟩
+  mul_mem' {x y} hx hy := ⟨
+    by rw [Ade.mass_mul, hx.1, hy.1, mul_one],
+    fun f L g => by rw [map_mul, mul_assoc, hx.2 _ L, hy.2 _ L]
+  ⟩
+  inv_mem' {x} hx := ⟨
+    by rw [Ade.mass_inv, hx.1, inv_one],
+    fun f L g => by rw [← hx.2 _ L, map_inv, mul_inv_cancel_left]
+  ⟩
 
 lemma rest_closed : IsClosed (rest S w : Set (Ade K)ˣ) := by
   change IsClosed {x | Ade.mass x = 1 ∧ ∀ f, Level S w f → ∀ g, f (diagA x * g) = f g}

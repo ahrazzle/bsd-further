@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Grid.Permute
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Grid.Permute
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.NF
 open NSA Classical
-set_option synthInstance.maxSize 4096
 
 variable (k : NF) {I : Obj.{0}}
 

@@ -1,14 +1,31 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Tax
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Real Filter
+
+open scoped Topology
+
+def span (b : Band) (t : ℝ) :=
+  max 0 (Real.log ((b.b / (1-t)) / (b.a / (1+t))))
+
+lemma span_zero (b : Band) : span b 0 = b.ell := by
+  simpa [span,Band.ell] using max_eq_right b.ell_pos.le
+
+lemma span_limit (b : Band) : Tendsto (span b) (𝓝[>] 0) (𝓝 b.ell) := by
+  rw [← span_zero]
+  apply tendsto_nhdsWithin_of_tendsto_nhds
+  change ContinuousAt (span b) 0
+  have := b.pos
+  have := b.pos'
+  unfold span
+  fun_prop (disch := positivity)
 
 namespace Eddy
 

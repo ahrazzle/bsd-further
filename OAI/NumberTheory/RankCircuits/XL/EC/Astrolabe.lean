@@ -106,9 +106,6 @@ lemma Pose.disc (p : Pose E a b) : E.Δ = (D a b)^5 := by
   rw [E.Δ_of_isShortNF]
   kron_ideal [syzygy a b,p.h,p.g]
 
-lemma Pose.ell (p : Pose E a b) (n : D a b ≠ 0) : E.IsElliptic :=
-  ⟨isUnit_iff_ne_zero.mpr (p.disc.trans_ne (pow_ne_zero _ n))⟩
-
 variable [E.IsElliptic]
 
 lemma Pose.d (p : Pose E a b) : D a b ≠ 0 := by

@@ -16,8 +16,9 @@ given by the stamp.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 open scoped Classical
@@ -51,11 +52,13 @@ variable [C.Ab]
 
 /-- Goal: a single balanced stamp controls this trial at every shift. -/
 def Stamped (i : G.Tree W) (P : Patch W) (F : Face) (z : Sat.Trial T) : Prop :=
-  ∃ t : Stamp, t.Balanced L.D F ∧
-    ∀ ⦃S⦄, L.D.Valid S → ∃ r : Triple W,
-      r.Valid i.axes ∧
-      (z.line ((L.canvas i P).shift S) F).defect = r.defect P ∧
-      ∀ ⦃Q : Patch W⦄, Q.Valid i.axes → r.chi Q = t.chi (L.sample i Q S) F
+  ∃ t : Stamp,
+    t.Balanced L.D F
+      ∧ ∀ ⦃S⦄,
+        L.D.Valid S
+          → ∃ r : Triple W,
+            r.Valid i.axes ∧ (z.line ((L.canvas i P).shift S) F).defect = r.defect P
+              ∧ ∀ ⦃Q : Patch W⦄, Q.Valid i.axes → r.chi Q = t.chi (L.sample i Q S) F
 
 variable [C.Linear KB] [hW : W.Good] [C.Biexact] [C.Compatible KB] [T.BasicLaws]
 include hW

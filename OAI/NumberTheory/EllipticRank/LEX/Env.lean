@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Kit
 
 @[expose] public section
 noncomputable section
@@ -9,8 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 /-- The price system and menu of splitting declarations. -/
 structure Env where
@@ -18,8 +17,8 @@ structure Env where
   [field : Field K]
   [num : NumberField K]
   S : Scene
-  C : Config.Costs S K
-  kit : Kit C
+  C : XCfg.Costs S K
+  kit : XKit C
   /-- Unit of depth. -/
   D : ℝ
   D_pos : 0 < D
@@ -29,7 +28,7 @@ structure Env where
   Kind : Type
   Arg : Kind → Type
   Pad : Kind → Type
-  pad (k : Kind) : Station C (Pad k)
+  pad (k : Kind) : XStation C (Pad k)
   Out : Kind → Type
   residual (k : Kind) : Arg k → Pad k → Out k
 
@@ -46,20 +45,19 @@ abbrev P := E.kit.setup
 abbrev flow := E.kit.flow
 
 instance (k : E.Kind) : Nonempty (E.Pad k) := (E.pad k).nonempty
-instance (k : E.Kind) : Finite (E.Pad k) := (E.pad k).finite
 
 /-- Palette of ordinary desks. -/
 structure Color where
   n : ℕ
   h : ℕ
-  reel : Reel E.C (Fin (h + 1)) (Fin (n + 1))
+  reel : XReel E.C (Fin (h + 1)) (Fin (n + 1))
   ready : reel.Ready
 
 variable {E}
 
 abbrev Color.Sym (c : E.Color) := Fin (c.n + 1)
 
-def Color.st (c : E.Color) : Station E.C c.Sym := c.ready.box
+def Color.st (c : E.Color) : XStation E.C c.Sym := c.ready.box
 
 variable (E)
 
@@ -73,7 +71,7 @@ variable {E}
 
 abbrev Root.Sym (r : E.Root) := r.color.Sym
 
-abbrev Root.st (r : E.Root) : Station E.C r.Sym := r.color.st
+abbrev Root.st (r : E.Root) : XStation E.C r.Sym := r.color.st
 
 /-! ## Universal product
 
@@ -84,7 +82,7 @@ or legal applicability.
 -/
 
 /-- Key names at level n, by their function arguments. -/
-def Name (E : Env) (n : ℕ) (k : E.Kind) : Type :=
+def Name (E : Env) (n : ℕ) (k : E.Kind) : Type 1 :=
   ((∀ r : E.Root, r.Sym) × (∀ (i : Fin n) (j : E.Kind), E.Name i j → E.Pad j)) → E.Arg k
 termination_by n
 decreasing_by exact Fin.isLt i
@@ -117,14 +115,13 @@ def level : E.Spot → ℕ
   | root r => r.Sym
   | key a => E.Pad a.kind
 
-def st : (p : E.Spot) → Station E.C p.Sym
+def st : (p : E.Spot) → XStation E.C p.Sym
   | root r => r.st
   | key a => E.pad a.kind
 
 abbrev bundle (p : E.Spot) : E.flow.Desk := ⟨p.Sym, E.kit.box p.st⟩
 
 instance (p : E.Spot) : Nonempty p.Sym := p.st.nonempty
-instance (p : E.Spot) : Finite p.Sym := p.st.finite
 
 end Spot
 

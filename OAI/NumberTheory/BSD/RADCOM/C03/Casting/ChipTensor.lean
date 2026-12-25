@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Mass
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Cylinder
 public import OAI.NumberTheory.BSD.RADCOM.C03.StageRef.Typed
 public import OAI.NumberTheory.HeckeWeil.G.CrossGrid
+import OAI.NumberTheory.BSD.RADCOM.C03.StageRef.Grid
 
 /-!
 # Tensor cylinders for chips
@@ -98,7 +100,7 @@ lemma ref_tensor (a : Dye S A ι) (b : Dye S B κ) (h) :
       Row.zip z (tray _ (h.map Prod.fst)) (tray _ (h.map Prod.snd)) ▷ᵍ
         (a.ref (h.map Prod.fst) v ⊗ᵍ b.ref (h.map Prod.snd) v) := rfl
 
-lemma deg_grid [Stage.GridTheory] (hr : Robust S)
+lemma deg_grid (hr : Robust S)
     (a : Dye S A ι) (b : Dye S B κ) {x y} (hx : Reg x) (hy : Reg y) :
     let d := deg (Dye.tensor z a b)
     let X := right z κ x
@@ -126,11 +128,6 @@ lemma pane_right (x : Chip S A ι) (h : Nonempty (ι × κ)) :
   Pane.ext (Row.cyl_val z (x.pane (h.map Prod.fst)) (tray _ (h.map Prod.snd))).symm
 
 variable [Polished S.X]
-
-lemma Part.right {e : ι → τ} {x : Chip S A ι} {y}
-    (p : Part e x y) (f : κ → υ) (hf : Function.Injective f) :
-    Part (Prod.map e f) (right z κ x) (right z υ y) :=
-  Tile.Part.tensor z p (Tile.part_zero _ hf)
 
 variable [Cell.ExactTheory]
 

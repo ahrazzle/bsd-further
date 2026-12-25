@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Tree
 
 /-! Assign named input ports in a job. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -16,7 +16,8 @@ open scoped Classical
 variable {c : Scale} {S : Type}
 
 /-- Chunk reference. -/
-@[oom_inline] abbrev Ref (c : Scale) := c.Page × c.Addr
+@[oom_inline]
+abbrev Ref (c : Scale) := c.Page × c.Addr
 
 /-- Reference exterior. -/
 def outer (a : c.Outer) : Ref c := (a.1, a.2.castAdd _)
@@ -77,9 +78,11 @@ lemma input (x u) {s} (h : s ∈ p.live) :
 def make (live : Finset S) (hne : live.Nonempty) (small : #live ≤ c.maxInputs) : Ports c S := by
   have pos := card_pos.mpr hne
   let n : c.Size := ⟨#live - 1, by omega⟩
-  let e : (Iic n) ≃ live := Fintype.equivOfCardEq (by
-    rw [Fintype.card_coe, Fintype.card_coe]
-    simp [n]; omega)
+  let e : (Iic n) ≃ live :=
+    Fintype.equivOfCardEq (by
+      rw [Fintype.card_coe, Fintype.card_coe]
+      simp [n]
+      omega)
   let name (i : c.Size) := if h : i ∈ Iic n then (e ⟨i, h⟩).val else hne.choose
   let number (s : S) := if h : s ∈ live then (e.symm ⟨s, h⟩).val else n
   refine ⟨n, live, name, number, fun i s => ?_⟩

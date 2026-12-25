@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Seat
 
@@ -83,11 +84,11 @@ lemma mem_rim (hu : U ⊆ sky q) :
 lemma rim_le (hu : U ⊆ sky q) : A.rim U ≤ A.F := fun _ h => ((A.mem_rim hu).mp h).1
 
 lemma box_rim (hu : U ⊆ sky q) : Box (A.rim U) :=
-  ⟨Span.one_le.mpr ((A.mem_rim hu).mpr ⟨A.safe.box.one_mem,fun _ _ => by mist only⟩),
+  ⟨Span.one_le.mpr ((A.mem_rim hu).mpr ⟨A.safe.box.one_mem,fun _ _ => by cash only⟩),
     Span.mul_le.mpr (by
       simp only [A.mem_rim hu]
       rintro x y ⟨xf,hx⟩ ⟨yf,hy⟩
-      exact ⟨A.safe.box.mul_mem xf yf,fun _ h => by mist only [hx _ h,hy _ h]⟩)⟩
+      exact ⟨A.safe.box.mul_mem xf yf,fun _ h => by cash only [hx _ h,hy _ h]⟩)⟩
 
 lemma bound_rim (hu : U ⊆ sky q) {w} (h : w ∈ U) (hx : x ∈ A.rim U) :
     w x ≤ 1 := ((A.mem_rim hu).mp hx).2 w h
@@ -115,11 +116,11 @@ lemma clear (hu : U ⊆ sky q) (hx : x ∈ A.F)
         induction n with
         | zero => simpa
         | succ n ih => rw [pow_succ]; exact mul ih py
-      obtain ⟨n,a⟩ := exists_pow_lt_of_lt_one (show 0 < (w x)⁻¹ by mist only [p]) s
+      obtain ⟨n,a⟩ := exists_pow_lt_of_lt_one (show 0 < (w x)⁻¹ by cash only [p]) s
       refine ⟨_,b.mul_mem (b.pow_mem hy n) hd,mul (pp n) pd, ?_⟩
       rw [Finset.forall_mem_insert]
-      exact ⟨by mist only [p,a,A.bound_rim hu u hd],fun _ m => by
-        mist only [e _ m,A.bound_rim hu (ht.2 _ m).1 (b.pow_mem hy n)]⟩
+      exact ⟨by cash only [p,a,A.bound_rim hu u hd],fun _ m => by
+        cash only [e _ m,A.bound_rim hu (ht.2 _ m).1 (b.pow_mem hy n)]⟩
   obtain ⟨t,m,g,_⟩ := samples (A.finite_poles hu x)
   obtain ⟨d,hd,pd,e⟩ := step t (fun _ h => m h)
   have f := A.safe.box.mul_mem (A.rim_le hu hd) hx
@@ -127,7 +128,7 @@ lemma clear (hu : U ⊆ sky q) (hx : x ∈ A.F)
   by_cases p : 1 < w x
   · obtain ⟨_,mt,k⟩ := g (mem_poles.mpr ⟨u,p⟩)
     exact (cutBall_le k f).mpr (e _ mt)
-  mist only [p,A.bound_rim hu u hd]
+  cash only [p,A.bound_rim hu u hd]
 
 lemma cuts_rim (hu : U ⊆ sky q)
     (live : ∀ w ∈ U, ∃ x ∈ A.rim U, x ≠ 0 ∧ w x < 1) :

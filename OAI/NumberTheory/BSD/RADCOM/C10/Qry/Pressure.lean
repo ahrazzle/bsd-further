@@ -21,13 +21,14 @@ namespace Signal
 variable {G : QGroup}
 
 /-- Translate a signal. -/
-@[expose] noncomputable def rt (s : Signal) (z : Z G) : Signal where
+@[expose]
+noncomputable def rt (s : Signal) (z : Z G) : Signal where
   val i := (s.val i).rt z
   norm_bdd := by
-    obtain ⟨C,hC⟩ := s.norm_bdd
+    obtain ⟨C, hC⟩ := s.norm_bdd
     exact ⟨C * ‖z.s‖, fun i => by rw [Pulse.q_rt, norm_mul]; gcongr; exact hC i⟩
   offset_bdd := by
-    obtain ⟨C,hC⟩ := s.offset_bdd
+    obtain ⟨C, hC⟩ := s.offset_bdd
     refine ⟨min (C + z.t) 0, fun i => ?_⟩
     by_cases h : s.val i = 0
     · simp [h]
@@ -43,8 +44,7 @@ lemma zero_rt (z : Z G) : (0 : Signal).rt z = 0 :=
 end Signal
 
 namespace Room
-variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
-    [r.Φ.Optimal]
+variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a) [r.Φ.Optimal]
 
 section
 variable [r.QueryLaw] (d : Desk) (i : NW)
@@ -75,25 +75,25 @@ end
 
 variable [UPTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
-theorem R_tr {I ι : Type} [Fintype I] [Fintype ι] {P : Pins I} {Y : r.limit.N.Ob}
-      {X} (hx : P.Legal X) (q : I → Signal) {p : Pens ι (Term r.limit P Y)}
-      (hp : p.Nonneg) (z : Z G) (t) :
-    r.limit.R X (fun k => (q k).rt z) (p.scale z.R) (z.R*t) =
-      z.R * r.limit.R X q p t := by
-  obtain ⟨c,hc,σ,hσ,rfl⟩ := exists_ctx_signal r.limit hx q
-  obtain ⟨y,hy⟩ := UP.RepOb.exists_rep Y
+theorem R_tr
+    {I ι : Type} [Fintype I] [Fintype ι]
+    {P : Pins I} {Y : r.limit.N.Ob} {X} (hx : P.Legal X)
+    (q : I → Signal)
+    {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg)
+    (z : Z G) (t)
+    : r.limit.R X (fun k => (q k).rt z) (p.scale z.R) (z.R * t) = z.R * r.limit.R X q p t := by
+  obtain ⟨c, hc, σ, hσ, rfl⟩ := exists_ctx_signal r.limit hx q
+  obtain ⟨y, hy⟩ := UP.RepOb.exists_rep Y
   have hu j := r.repTerm_rep c hy (p.tgt j)
   apply mul_left_cancel₀ (hc.pos_core r.limit).ne'
-  have hz k (hk : k ∉ Set.range c.incl.anc) : (σ k).rt z = 0 := by
-    rw [hσ k hk, Signal.zero_rt]
+  have hz k (hk : k ∉ Set.range c.incl.anc) : (σ k).rt z = 0 := by rw [hσ k hk, Signal.zero_rt]
   refine tendsto_nhds_unique
-    (r.testD_pressure hx hc (fun k => (σ k).rt z) hz hy (hp.scale z.R_pos.le) (z.R*t) hu) ?_
+    (r.testD_pressure hx hc (fun k => (σ k).rt z) hz hy (hp.scale z.R_pos.le) (z.R * t) hu) ?_
   rw [mul_left_comm _ z.R]
   refine ((r.testD_pressure hx hc σ hσ hy hp t hu).const_mul z.R).congr' ?_
   filter_upwards [eventually_all.mpr (fun j => (hu j).le)] with i hi
   let u := realPens p.w (fun j => r.repTerm c y (p.tgt j)) i
-  exact (r.testD_tr c.toDesk i (ask σ i) (y i) (u := u) hp
-    (fun j => W.clear_νη (hi j)) z t).symm
+  exact (r.testD_tr c.toDesk i (ask σ i) (y i) (u := u) hp (fun j => W.clear_νη (hi j)) z t).symm
 
 theorem rawPress [TensorPressureTheory] : r.limit.RawPress where
   star_raw hx _ p _ hb _ fit k := r.star_raw_result hx p hb fit k
@@ -105,10 +105,14 @@ theorem rawPress [TensorPressureTheory] : r.limit.RawPress where
     let z : Z G := Z.tau (Real.log c * 2)
     have hs : z.s = (c : ℍ) := by
       rw [Z.s_tau, mul_div_cancel_right₀ _ (by norm_num), Real.exp_log hc]
-    have hd : z.R = c^2 := by rw [← z.normSq_s, hs, Quaternion.normSq_coe, sq]
+    have hd : z.R = c ^ 2 := by rw [← z.normSq_s, hs, Quaternion.normSq_coe, sq]
     rw [← hd]
-    refine ⟨fun k => (q k).rt z, fun k h => by simp only [h, Signal.zero_rt],
-      QMat.ext (fun i j => ?_), r.R_tr hx q hp z t⟩
+    refine ⟨
+      fun k => (q k).rt z,
+      fun k h => by simp only [h, Signal.zero_rt],
+      QMat.ext (fun i j => ?_),
+      r.R_tr hx q hp z t
+    ⟩
     rw [sigCol_apply, Signal.q_rt, hs, Quaternion.mul_coe_eq_smul, QMat.smul_apply, sigCol_apply]
 
 end Room

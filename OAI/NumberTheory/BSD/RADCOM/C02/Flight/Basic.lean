@@ -68,8 +68,10 @@ end OAI.NumberTheory.Transcendence.Tensor.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-/-- A scored tensor with compatible finite trims. The type `A` holds
-the value at all rows for one column (e.g. `R → K`). -/
+/--
+A scored tensor with compatible finite trims. The type `A` holds
+the value at all rows for one column (e.g. `R → K`).
+-/
 structure Flight (S A : Type) where
   X : Type
   loc : Layout S X
@@ -92,13 +94,13 @@ variable {S S' A B C : Type} (D : Flight S A)
 def locY (k : ℕ) : Layout S (D.Y k) where
   rel s x y := D.loc.rel s (D.inc k x) (D.inc k y)
   equivalence := by
-    obtain ⟨L,e⟩ := D.good k
+    obtain ⟨L, e⟩ := D.good k
     simpa only [e] using @Layout.equivalence _ _ L
   separate := by
-    obtain ⟨L,e⟩ := D.good k
+    obtain ⟨L, e⟩ := D.good k
     simpa only [e] using @Layout.separate _ _ L
   glue := by
-    obtain ⟨L,e⟩ := D.good k
+    obtain ⟨L, e⟩ := D.good k
     simpa only [e] using @Layout.glue _ _ L
 
 lemma isScore_Y (k : ℕ) : (D.locY k).IsScore (fun y => D.w (D.inc k y)) :=
@@ -120,29 +122,33 @@ lemma gene_supp {R K : Type} (D : Flight Plane (R → K)) (k : ℕ) :
     (D.gene k).supp ⊆ D.loc.supp :=
   D.supp_locY k
 
-
 /-! ### Constructors -/
 
-abbrev map (f : A → B) : Flight S B :=
-  { D with val := fun x => f (D.val x) }
+abbrev map (f : A → B) : Flight S B := { D with val := fun x => f (D.val x) }
 
-abbrev bonus (c : ℝ) : Flight S A :=
-  { D with w := fun x => D.w x + c, isScore := D.isScore.add (.const _ _) }
+abbrev bonus (c : ℝ) : Flight S A := {
+  D with
+  w := fun x => D.w x + c
+  isScore := D.isScore.add (.const _ _)
+}
 
-abbrev scale (c : ℝ) : Flight S A :=
-  { D with w := fun x => c * D.w x, isScore := D.isScore.const_mul c }
+abbrev scale (c : ℝ) : Flight S A := {
+  D with
+  w := fun x => c * D.w x
+  isScore := D.isScore.const_mul c
+}
 
-abbrev move (f : S → S') : Flight S' A :=
-  { D with
-    loc := D.loc.map f
-    isScore := D.isScore.map f
-    good := fun k => ⟨(D.locY k).map f, rfl⟩ }
+abbrev move (f : S → S') : Flight S' A := {
+  D with
+  loc := D.loc.map f
+  isScore := D.isScore.map f
+  good := fun k => ⟨(D.locY k).map f, rfl⟩
+}
 
-abbrev push (f : S → S') (c : ℝ) : Flight S' A :=
-  (D.move f).scale c
+abbrev push (f : S → S') (c : ℝ) : Flight S' A := (D.move f).scale c
 
-abbrev finite {X : Type} [Finite X] (L : Layout S X) (w : X → ℝ) (hw : L.IsScore w)
-    (f : X → A) : Flight S A where
+abbrev finite {X : Type} [Finite X] (L : Layout S X) (w : X → ℝ) (hw : L.IsScore w) (f : X → A)
+    : Flight S A where
   X := X
   loc := L
   w := w
@@ -161,22 +167,20 @@ abbrev join (E : Flight S B) (f : A → B → C) : Flight S C where
   loc := D.loc.prod E.loc
   w x := D.w x.1 + E.w x.2
   isScore :=
-    (D.isScore.pull (M := D.loc.prod E.loc)
-        (f := Prod.fst) (fun _ _ _ h => h.1)).add
-      (E.isScore.pull (M := D.loc.prod E.loc)
-        (f := Prod.snd) (fun _ _ _ h => h.2))
+    (D.isScore.pull (M := D.loc.prod E.loc) (f := Prod.fst) (fun _ _ _ h => h.1)).add
+      (E.isScore.pull (M := D.loc.prod E.loc) (f := Prod.snd) (fun _ _ _ h => h.2))
   val x := f (D.val x.1) (E.val x.2)
   Y k := D.Y k × E.Y k
   inc k x := (D.inc k x.1, E.inc k x.2)
   good k := ⟨(D.locY k).prod (E.locY k), rfl⟩
   exhaust := by
-    rintro ⟨x,y⟩
+    rintro ⟨x, y⟩
     filter_upwards [D.exhaust x, E.exhaust y] with k hx hy
-    obtain ⟨x,rfl⟩ := hx; obtain ⟨y,rfl⟩ := hy
-    exact ⟨(x,y), rfl⟩
+    obtain ⟨x, rfl⟩ := hx
+    obtain ⟨y, rfl⟩ := hy
+    exact ⟨(x, y), rfl⟩
 
-abbrev prod [Mul A] (E : Flight S A) : Flight S A :=
-  D.join E (· * ·)
+abbrev prod [Mul A] (E : Flight S A) : Flight S A := D.join E (· * ·)
 
 variable {I : Type} [Fintype I]
 
@@ -184,9 +188,9 @@ abbrev family {T : I → Type} (D : ∀ i, Flight S (T i)) : Flight S (∀ i, T 
   X := ∀ i, (D i).X
   loc := .pi fun i => (D i).loc
   w x := ∑ i, (D i).w (x i)
-  isScore := Layout.IsScore.sum fun i _ =>
-    (D i).isScore.pull (M := .pi fun i => (D i).loc)
-      (f := (· i)) (fun _ _ _ h => h i)
+  isScore :=
+    Layout.IsScore.sum fun i _ =>
+      (D i).isScore.pull (M := .pi fun i => (D i).loc) (f := (· i)) (fun _ _ _ h => h i)
   val x i := (D i).val (x i)
   Y k := ∀ i, (D i).Y k
   inc k x i := (D i).inc k (x i)
@@ -196,25 +200,20 @@ abbrev family {T : I → Type} (D : ∀ i, Flight S (T i)) : Flight S (∀ i, T 
     choose y hy using h
     exact ⟨y, funext hy⟩
 
-abbrev pi [CommMonoid A] (D : I → Flight S A) : Flight S A :=
-  (family D).map (fun a => ∏ i, a i)
-
+abbrev pi [CommMonoid A] (D : I → Flight S A) : Flight S A := (family D).map (fun a => ∏ i, a i)
 
 variable {R T K : Type}
 
-abbrev rows (D : Flight S (R → K)) (f : T → R) : Flight S (T → K) :=
-  D.map (fun v t => v (f t))
+abbrev rows (D : Flight S (R → K)) (f : T → R) : Flight S (T → K) := D.map (fun v t => v (f t))
 
-abbrev tensor [Mul K] (D : Flight S (R → K)) (E : Flight S (T → K)) :
-    Flight S (R × T → K) :=
+abbrev tensor [Mul K] (D : Flight S (R → K)) (E : Flight S (T → K)) : Flight S (R × T → K) :=
   D.join E (fun x y p => x p.1 * y p.2)
 
-abbrev pack [CommMonoid K] {R : I → Type} (D : ∀ i, Flight S (R i → K)) :
-    Flight S ((∀ i, R i) → K) :=
+abbrev pack [CommMonoid K] {R : I → Type} (D : ∀ i, Flight S (R i → K))
+    : Flight S ((∀ i, R i) → K) :=
   (family D).map (fun x y => ∏ i, x i (y i))
 
-abbrev singleLeg {X : Type} [Finite X] (s : S) (w : X → ℝ) (M : Matrix R X K) :
-    Flight S (R → K) :=
+abbrev singleLeg {X : Type} [Finite X] (s : S) (w : X → ℝ) (M : Matrix R X K) : Flight S (R → K) :=
   atom s w (fun x r => M r x)
 
 abbrev wire (K R : Type) [Field K] [Finite R] (s : S) : Flight S (R → K) :=

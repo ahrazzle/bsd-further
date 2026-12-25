@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Representation
+import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Proof
 
 /-!
 # Exact radix expansion of one block
@@ -9,8 +11,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Representation
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble
-
-open scoped Classical
 
 variable {c : Scale}
 
@@ -26,11 +26,11 @@ structure Mid (s : Stage c) (r : Rep s.src) where
 attribute [oom_hint] Mid.small
 attribute [wire_rule] Mid.gates
 
-theorem mid [RadixAPI] (s : Stage c) (r : Rep s.src)
+theorem mid (s : Stage c) (r : Rep s.src)
     (large : radixFee (radixD c.M) ≤ c.r0) :
     Nonempty (Mid s r) := by
   obtain ⟨p, f, small, gates, spec⟩ :=
-    RadixAPI.radix s.src.d s.dst.d (radixD c.M) s.src.n s.dst.n s.src.w
+    Radix.radix s.src.d s.dst.d (radixD c.M) s.src.n s.dst.n s.src.w
       (by oom) (by oom) (by oom) (by oom) s.stride rfl rfl (by oom) (by oom) (by oom)
   change Call _ _ × p.α → SignType × (Fin s.radSlots → Call s.focus.b s.focus.v) at f
   change Gates f _ at gates

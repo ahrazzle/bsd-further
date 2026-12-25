@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Prefix
@@ -7,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Lattice
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 
 /-!
 # Pencil events with profile prefix
@@ -33,19 +35,22 @@ section
 
 variable {C : Sheet} [C.Length] {T : Tower}
 
-/-- A quotient functional with two properties:
+/--
+A quotient functional with two properties:
 additivity for a pair of quotient pieces whose kernels together span,
-and convergence as the kernels tend to a limit from above. -/
-structure QuotLaw {E : Type*} [Add E] [TopologicalSpace E]
-    (F : Pen T C) (q : (HMat ℕ → C.Cut) → E) : Prop where
-  add {X Y Z} (hx : F.FlatCut X) (hy : F.FlatCut Y)
-    (span : Set.EqOn (X ⊔ Y) F.full F.dom) (inf : Set.EqOn Z (X ⊓ Y) F.dom) :
-    q Z = q X + q Y
-  lim {X} {x : ℕ → HMat ℕ → C.Cut}
-    (h : F.FlatCut X) (hf : ∀ n, F.FlatCut (x n))
-    (hle : ∀ n A, A ∈ F.dom → X A ≤ x n A)
-    (ht : ∀ A ∈ F.dom, Tendsto (fun n => x n A) atTop (𝓝 (X A))) :
-    Tendsto (fun n => q (x n)) atTop (𝓝 (q X))
+and convergence as the kernels tend to a limit from above.
+-/
+structure QuotLaw {E : Type*} [Add E] [TopologicalSpace E] (F : Pen T C) (q : (HMat ℕ → C.Cut) → E)
+    : Prop where
+  add
+    {X Y Z} (hx : F.FlatCut X) (hy : F.FlatCut Y) (span : Set.EqOn (X ⊔ Y) F.full F.dom)
+    (inf : Set.EqOn Z (X ⊓ Y) F.dom)
+    : q Z = q X + q Y
+  lim
+    {X} {x : ℕ → HMat ℕ → C.Cut}
+    (h : F.FlatCut X) (hf : ∀ n, F.FlatCut (x n)) (hle : ∀ n A, A ∈ F.dom → X A ≤ x n A)
+    (ht : ∀ A ∈ F.dom, Tendsto (fun n => x n A) atTop (𝓝 (X A)))
+    : Tendsto (fun n => q (x n)) atTop (𝓝 (q X))
 
 private lemma quotLaw_rk [C.Ab] {F : Pen T C} {A} (ha : A ∈ F.dom) :
     QuotLaw F (fun X => ((F.quot X).obj A).rk) where
@@ -67,8 +72,7 @@ end
 section
 open Set
 
-variable {G : QGroup} {B S : Box} {U : Set (Z G)} (i : Intensity G)
-  {e : Event} {H : ℕ → ℝ → ℝ}
+variable {G : QGroup} {B S : Box} {U : Set (Z G)} (i : Intensity G) {e : Event} {H : ℕ → ℝ → ℝ}
 
 private lemma integrate_piece (hs : S ≤ B) (hu : MeasurableSet U) :
     ∫ x in (B.profile.piece U).hypo, Event.frac (.inf e (Event.box S)) H (x.1.t,x.2) ∂i.μ =
@@ -112,15 +116,16 @@ private lemma distrib {L : Type*} [Lattice L] [IsModularLattice L] {x y z u v : 
     inf_comm y (u ⊔ z), sup_inf_assoc_of_le _ hu, inf_comm z, ← sup_assoc,
     sup_of_le_left le_sup_left]
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {P : GoodSet}
-  [W.RRegular P] {G : QGroup} {v : PhaseV T W P G} {z : Finset ℕ} {c : ℝ}
-  {B S : Box} {w : ℝ} {p : Pairing T.E.dyadic} {e : Event}
-  {f g : Profile G} {U : Set (Z G)} {A : HMat ℕ}
+variable
+  {T : Tower} [T.CoreBridge]
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {G : QGroup} {v : PhaseV T W P G} {z : Finset ℕ} {c : ℝ} {B S : Box} {w : ℝ}
+  {p : Pairing T.E.dyadic} {e : Event} {f g : Profile G} {U : Set (Z G)} {A : HMat ℕ}
 
 variable (v z B w p e) in
 /-- Sum of event kernel and profile prefix. -/
-abbrev joinedKer (f : Profile G) : HMat ℕ → W.G.Cut :=
-  v.eventKer z B w p e ⊔ v.preKer z B w f
+abbrev joinedKer (f : Profile G) : HMat ℕ → W.G.Cut := v.eventKer z B w p e ⊔ v.preKer z B w f
 
 variable (v z c B p e) in
 structure JoinInputs : Prop extends v.PrefixInputs z c where
@@ -203,7 +208,7 @@ lemma flat (hf : f ≤ B.profile) : (F).FlatCut (K f) := by
     exact (ih.inf_of_sup jh h.fine.toLex
       (h.fine.toEx.flatCut_full.congr (h.join_span hf hg d).symm).toLexCut).congr
         (h.join_inf hf hg d).symm
-  · exact fun _ hm hg ht ih => flat_limit ih (fun {_} => h.join_lim hf hm hg ht)
+  · exact fun _ hm hg ht ih => Pen.flat_limit ih (fun {_} => h.join_lim hf hm hg ht)
 
 /-- Integral formula, assuming it for masked subboxes of the same band. -/
 lemma formula {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

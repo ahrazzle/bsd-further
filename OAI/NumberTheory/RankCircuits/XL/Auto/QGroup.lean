@@ -12,9 +12,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 /-- Rational matrices of positive determinant. -/
-@[ext] structure QG where
+@[ext]
+structure QG where
   m : GL2 ℚ
   pos : 0 < (m.det : ℚ)
 
@@ -22,11 +22,9 @@ namespace QG
 
 instance : One QG := ⟨⟨1, by simp⟩⟩
 
-instance : Mul QG :=
-  ⟨fun x y => ⟨x.m * y.m, by simpa using mul_pos x.pos y.pos⟩⟩
+instance : Mul QG := ⟨fun x y => ⟨x.m * y.m, by simpa using mul_pos x.pos y.pos⟩⟩
 
-instance : Inv QG :=
-  ⟨fun x => ⟨x.m⁻¹, by simpa using x.pos⟩⟩
+instance : Inv QG := ⟨fun x => ⟨x.m⁻¹, by simpa using x.pos⟩⟩
 
 @[simp] lemma one_m : (1 : QG).m = 1 := rfl
 @[simp] lemma mul_m (x y : QG) : (x * y).m = x.m * y.m := rfl
@@ -46,8 +44,7 @@ def toGL2 : QG →* GL2 ℚ where
 @[simp] lemma toGL2_apply (x : QG) : toGL2 x = x.m := rfl
 
 /-- From entries. -/
-def of (a b c d : ℚ) (h : 0 < a * d - b * c) : QG :=
-  ⟨⟨a,b,c,d,isUnit_iff_ne_zero.mpr h.ne'⟩, h⟩
+def of (a b c d : ℚ) (h : 0 < a * d - b * c) : QG := ⟨⟨a, b, c, d, isUnit_iff_ne_zero.mpr h.ne'⟩, h⟩
 
 @[simp] lemma of_a (a b c d : ℚ) (h) : (of a b c d h).m.a = a := rfl
 @[simp] lemma of_b (a b c d : ℚ) (h) : (of a b c d h).m.b = b := rfl
@@ -65,14 +62,12 @@ def lower (x : ℚ) : QG := ⟨GL2.lower x, by simp⟩
 def turn : QG := ⟨GL2.turn, by simp⟩
 @[simp] lemma turn_m : turn.m = GL2.turn := rfl
 
-def diagA (x : ℚ) (hx : 0 < x) : QG :=
-  ⟨GL2.diagA (Units.mk0 x hx.ne'), by simpa⟩
+def diagA (x : ℚ) (hx : 0 < x) : QG := ⟨GL2.diagA (Units.mk0 x hx.ne'), by simpa⟩
 
 @[simp] lemma diagA_m (x : ℚ) (hx) :
     (diagA x hx).m = GL2.diagA (Units.mk0 x hx.ne') := rfl
 
-def diagD (x : ℚ) (hx : 0 < x) : QG :=
-  ⟨GL2.diagD (Units.mk0 x hx.ne'), by simpa⟩
+def diagD (x : ℚ) (hx : 0 < x) : QG := ⟨GL2.diagD (Units.mk0 x hx.ne'), by simpa⟩
 
 @[simp] lemma diagD_m (x : ℚ) (hx) :
     (diagD x hx).m = GL2.diagD (Units.mk0 x hx.ne') := rfl
@@ -91,8 +86,7 @@ section
 variable (R : Type*) [CommRing R]
 
 /-- Integral special linear group in any GL₂. -/
-def sg : SG →* GL2 R :=
-  (GL2.map (Int.castRingHom R)).comp GL2.ofSL
+def sg : SG →* GL2 R := (GL2.map (Int.castRingHom R)).comp GL2.ofSL
 
 variable (γ : SG)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Plane
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Lock
@@ -18,8 +19,8 @@ structure Rotor (E : Face p) where
   down_ok : Probes E.σ' down
   up_long : E.NorthRow → up = gate.high
   down_long : E.SouthRow → down = gate.high
-  up_short : ¬ E.NorthRow → up 1 = 1
-  down_short : ¬ E.SouthRow → down 1 = 1
+  up_short : ¬E.NorthRow → up 1 = 1
+  down_short : ¬E.SouthRow → down 1 = 1
   dry : E.run (up 0) = 0 ∨ E.run (up 1) = 0
 
 lemma rotor (E : Face p) : Nonempty (Rotor E) := by

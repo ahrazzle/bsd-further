@@ -9,11 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Flags.VolView
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 section
 variable (z : Archive)
@@ -50,8 +47,6 @@ theorem pool_hits_num (l : Low s) (hp : p ∈ z.main.hits s hiSlot) :
 theorem pool_test (l : Low s) (hp : p ∈ z.main.hits s hiSlot) :
     TestPrime z.E p :=
   z.main_test p (z.main.hits_has hp) (by trop [z.pool_hits_num l hp])
-
-variable [PlaceAPI]
 
 theorem pool_pays (l : Low s) (hp : p ∈ z.main.hits s hiSlot) :
     p ∈ z.vf.roof.pays :=

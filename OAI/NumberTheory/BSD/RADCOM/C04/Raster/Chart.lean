@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Diagram
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -33,7 +34,7 @@ private lemma scale_color :
 private def event (B : Box) (M : s.Ax → s.Pt) (V : Jet.Event s.Ax) : s.L :=
   h.take (fun n => (h.page n).event (s.p.w x) B (colorsOver _ c) (horiz _ M) V)
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 include hw hm
 
 private def chart : Prechart s.L (Age.law B h.r.a) where
@@ -41,8 +42,7 @@ private def chart : Prechart s.L (Age.law B h.r.a) where
   hi := h.event c B M Set.univ
   scale := (s.arena x).portion s.E k
   scale_nonneg := div_nonneg h.live.ρ_pos.le (Nat.cast_nonneg _)
-  Has e y := MeasurableSet e ∧ ∃ V, IsLowerSet V ∧
-    e = Prod.snd ⁻¹' V ∧ y = h.event c B M V
+  Has e y := MeasurableSet e ∧ ∃ V, IsLowerSet V ∧ e = Prod.snd ⁻¹' V ∧ y = h.event c B M V
   empty := by
     refine ⟨.empty, _, isLowerSet_empty, rfl, h.take_bot.symm.trans ?_⟩
     exact h.take_congr (.of_forall fun n => ((h.valid n).geo.event_empty hw _ _).symm)

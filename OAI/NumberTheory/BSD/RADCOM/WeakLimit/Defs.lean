@@ -18,8 +18,10 @@ structure ContinuitySet (μ : Measure α) (s : Set α) : Prop where
   measurableSet : MeasurableSet s
   null : μ (frontier s) = 0
 
-/-- The measures μ converge (along l) to finite ν on all of its continuity sets.
-Equivalent to weak convergence on metrizable targets with Borel σ-algebra. -/
+/--
+The measures μ converge (along l) to finite ν on all of its continuity sets.
+Equivalent to weak convergence on metrizable targets with Borel σ-algebra.
+-/
 structure WeakLimit (l : Filter ι) (μ : ι → Measure α) (ν : Measure α) : Prop where
   finite : IsFiniteMeasure ν
   apply {s} : ContinuitySet ν s → Tendsto (fun i ↦ μ i s) l (𝓝 (ν s))

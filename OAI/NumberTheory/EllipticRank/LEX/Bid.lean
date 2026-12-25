@@ -21,13 +21,14 @@ variable {E : Env}
 
 namespace Trace
 
-/-- A trace price upper estimate. No validity, no support assumptions.
-Can be constructed by stitching and discounting. -/
+/--
+A trace price upper estimate. No validity, no support assumptions.
+Can be constructed by stitching and discounting.
+-/
 def Bid (τ : E.Trace) (v : E.Mode) (T : Test (E.port v) E.Ω) (x : ℝ) : Prop :=
   ∀ b, x < b → ∀ᶠ c in E.charts, ∀ᶠ κ in τ.far, τ.bill c v T κ ≤ b
 
-variable {τ : E.Trace} {v : E.Mode} {X Y Z T U : Test (E.port v) E.Ω} {x y : ℝ}
-  {A B C : Exact E.Ω}
+variable {τ : E.Trace} {v : E.Mode} {X Y Z T U : Test (E.port v) E.Ω} {x y : ℝ} {A B C : Exact E.Ω}
 
 lemma split_add {z : ℝ} (h : x+y < z) : ∃ a b, x < a ∧ y < b ∧ a+b ≤ z := by
   obtain ⟨a,x,lt⟩ := exists_between (lt_sub_iff_add_lt.mpr h)

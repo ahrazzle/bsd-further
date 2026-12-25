@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Sidelane
 public import OAI.NumberTheory.RankCircuits.Mac.Warm
@@ -8,12 +9,11 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Hearth Dynamo Harp
@@ -39,7 +39,7 @@ def Lap :=
 
 variable (l)
 
-omit [PlaceAPI] [Rails] [z.Ukulele] [z.Printer] in
+omit [Rails] [z.Ukulele] [z.Printer] in
 include l in
 lemma fChase_lag :
     -U ≤ hlog (s.a / anchorFreq) ∧ hlog (s.a / anchorFreq) ≤ 0 := by

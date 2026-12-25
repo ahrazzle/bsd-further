@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.CellFan
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.DB
@@ -16,12 +17,11 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single
 open Set
 
-def unitDepth {Λ L : Type*} (a : ℝ) (P : Λ → ℝ → L) (g : Λ) (u : ℝ) :=
-  P g (a*u)
+def unitDepth {Λ L : Type*} (a : ℝ) (P : Λ → ℝ → L) (g : Λ) (u : ℝ) := P g (a * u)
 
 structure Narrow (D : Cell) (a ε : ℝ) : Prop where
   freq : D.nuHi ≤ D.nuLo * (1 + ε)
-  thickness : D.h - D.u ≤ a * ε^2
+  thickness : D.h - D.u ≤ a * ε ^ 2
 
 /-! ### Elementary numerical estimates -/
 
@@ -39,8 +39,7 @@ private lemma area_le (D : Cell) {t : ℝ} (ht : 0 ≤ t) :
   linarith only [mul_le_mul_of_nonneg_left le ht, sq_nonneg (t-v)]
 
 private def price (D : Cell) (a c t : ℝ) (s : Finset Λ) (d : Λ → ℝ) :=
-  ((∑ i ∈ s, (t + d i) * d i) + t * (D.nuHi * a + c - ∑ i ∈ s, d i)) /
-    (D.nuLo * a * c)
+  ((∑ i ∈ s, (t + d i) * d i) + t * (D.nuHi * a + c - ∑ i ∈ s, d i)) / (D.nuLo * a * c)
 
 private lemma mass_frac_le {D : Cell} {a c t : ℝ} {s : Finset Λ} {d : Λ → ℝ}
     (ha : 0 < a) (hc : 0 < c)
@@ -56,7 +55,7 @@ private lemma mass_frac_le {D : Cell} {a c t : ℝ} {s : Finset Λ} {d : Λ → 
   unfold price
   exact le_of_eq (by ring)
 
-private def tau (ε : ℝ) := ε + 4 * ε^2
+private def tau (ε : ℝ) := ε + 4 * ε ^ 2
 
 private def weight (ε A u : ℝ) := A * max (u - tau ε) 0
 
@@ -142,8 +141,9 @@ private lemma err (hu : u ∈ Icc 0 (1/2)) :
 end PrismRange
 
 namespace Frame.Regular
-variable {L : Type*} [Lattice L] [IsModularLattice L] [SupSet L] [InfSet L]
-  [Infinite Λ] {F : Frame Λ L} {r : L → ℝ} {m a c ε : ℝ} {B : Box} {D : Cell}
+variable
+  {L : Type*} [Lattice L] [IsModularLattice L] [SupSet L] [InfSet L] [Infinite Λ]
+  {F : Frame Λ L} {r : L → ℝ} {m a c ε : ℝ} {B : Box} {D : Cell}
   (f : F.Regular B r m a c) (db : F.DB B r m a c) (hD : D.box ≤ B)
 
 include f db hD
@@ -169,21 +169,25 @@ private lemma cell_witness {t} {s : Finset Λ} {d}
     have ub := b.trans (mul_le_mul_of_nonneg_left (mass_frac_le f.a_pos f.c_pos v) f.mass.nonneg)
     linarith only [ub,f.mass.mass (D.floor_le.trans hD)]
 
-theorem budget (small : Prism.Small ε) (n : Narrow D a ε) (h : 0 < D.h)
-    (band : c ∈ Icc (D.nuLo * a) (D.nuHi * a)) :
-    Prism.Budget (F.box D.box) (F.box D.floor) r
-      (unitDepth a (F.pulse D .vert))
+theorem budget
+    (small : Prism.Small ε) (n : Narrow D a ε) (h : 0 < D.h)
+    (band : c ∈ Icc (D.nuLo * a) (D.nuHi * a))
+    : Prism.Budget (F.box D.box) (F.box D.floor) r (unitDepth a (F.pulse D .vert))
       (unitDepth c (F.pulse D .horiz)) ε := by
   classical
   let A := D.nuLo * a
-  have w : PrismRange ε A (D.nuHi * a) c :=
-    ⟨small,mul_pos D.nuLo_pos f.a_pos,band.1,band.2,
-      (mul_le_mul_of_nonneg_right n.freq f.a_pos.le).trans (mul_right_comm ..).le⟩
+  have w : PrismRange ε A (D.nuHi * a) c := ⟨
+    small,
+    mul_pos D.nuLo_pos f.a_pos,
+    band.1,
+    band.2,
+    (mul_le_mul_of_nonneg_right n.freq f.a_pos.le).trans (mul_right_comm ..).le
+  ⟩
   intro p q i hpq hp hq u hu
   let e := weight ε A (Prism.stub ε)
   let v := weight ε A u
   let d (g) := if g = i then v else e
-  have pq : p ∉ ({q,i} : Finset Λ) := by simp [hpq,hp]
+  have pq : p ∉ ({q,i} : Finset Λ) := by simp [hpq, hp]
   have qi : q ∉ ({i} : Finset Λ) := by simp [hq]
   have dp : d p = e := ite_eq_right hp
   have dq : d q = e := ite_eq_right hq
@@ -191,42 +195,38 @@ theorem budget (small : Prism.Small ε) (n : Narrow D a ε) (h : 0 < D.h)
   have good : Valid D.box a c D.u (A * tau ε) {p,q,i} d := by
     refine ⟨h, D.u_nonneg, D.u_le, (mul_pos w.pos w.tpos).le, ?_, ?_⟩
     · intro g _; unfold d; split <;> exact w.nonneg _
-    · rw [Finset.sum_insert pq,Finset.sum_insert qi,Finset.sum_singleton, dp,dq,di]
+    · rw [Finset.sum_insert pq, Finset.sum_insert qi, Finset.sum_singleton, dp, dq, di]
       unfold e v
       linarith only [w.half hu,w.half small.stub_mem,band.2,w.cpos]
-  obtain ⟨x,xl,test,b⟩ := f.cell_witness db hD good
-  refine ⟨e/c,w.depth small.stub_mem.1,v/c,w.depth hu.1,x,xl,?_,?_,?_⟩
+  obtain ⟨x, xl, test, b⟩ := f.cell_witness db hD good
+  refine ⟨e / c, w.depth small.stub_mem.1, v / c, w.depth hu.1, x, xl, ?_, ?_, ?_⟩
   · have ha := f.a_pos
     have hc := f.c_pos
     have he := small.pos
-    have cost : D.nuLo * (D.h - D.u) ≤ A * ε^2 := by
+    have cost : D.nuLo * (D.h - D.u) ≤ A * ε ^ 2 := by
       unfold A
       rw [mul_assoc]
       exact mul_le_mul_of_nonneg_left n.thickness D.nuLo_pos.le
-    rintro _ (⟨g,rfl⟩|⟨g,rfl⟩) <;>
-      unfold unitDepth <;>
-      refine test _ _ _ (by positivity) (by positivity) (Or.inl ?_) <;>
-      rw [mul_add, ← mul_assoc] <;>
-      refine le_trans (add_le_add (add_le_add cost le_rfl) le_rfl) ?_
+    rintro _ (⟨g, rfl⟩ | ⟨g, rfl⟩) <;> unfold unitDepth
+      <;> refine test _ _ _ (by positivity) (by positivity) (Or.inl ?_)
+      <;> rw [mul_add, ← mul_assoc]
+      <;> refine le_trans (add_le_add (add_le_add cost le_rfl) le_rfl) ?_
     · exact w.tiny1
     · exact w.tiny2
-  · have anchor (g) (mg : g ∈ ({p,q,i} : Finset Λ)) {b} (hb : 0 ≤ b)
-        (eq : d g = weight ε A b) :
-        x ≤ F.pulse D .vert g (a * b) ⊔
-          F.pulse D .horiz g (c * (weight ε A b / c)) := by
+  · have anchor (g) (mg : g ∈ ({p,q,i} : Finset Λ)) {b} (hb : 0 ≤ b) (eq : d g = weight ε A b)
+        : x ≤ F.pulse D .vert g (a * b) ⊔ F.pulse D .horiz g (c * (weight ε A b / c)) := by
       rw [mul_div_cancel₀ _ w.cpos.ne']
-      refine test _ _ _ (mul_nonneg f.a_pos.le hb) (w.nonneg _)
-        (Or.inr ⟨mg, ?_, eq.ge⟩)
+      refine test _ _ _ (mul_nonneg f.a_pos.le hb) (w.nonneg _) (Or.inr ⟨mg, ?_, eq.ge⟩)
       rw [eq, ← mul_assoc]
       exact w.charge _
-    exact le_inf (le_inf (anchor p (by simp) small.stub_mem.1 dp)
-      (anchor q (by simp) small.stub_mem.1 dq)) (anchor i (by simp) hu.1 di)
+    exact le_inf
+      (le_inf (anchor p (by simp) small.stub_mem.1 dp) (anchor q (by simp) small.stub_mem.1 dq))
+      (anchor i (by simp) hu.1 di)
   · rw [f.cell_mass hD]
-    refine b.trans (mul_le_mul_of_nonneg_left ?_
-      (mul_nonneg f.mass.nonneg D.area_nonneg))
+    refine b.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg f.mass.nonneg D.area_nonneg))
     rw [price, Finset.sum_insert pq, Finset.sum_insert qi, Finset.sum_singleton,
-      Finset.sum_insert pq, Finset.sum_insert qi, Finset.sum_singleton, dp,dq,di,
-      add_div,add_div,add_div]
+      Finset.sum_insert pq, Finset.sum_insert qi, Finset.sum_singleton, dp, dq, di, add_div,
+      add_div, add_div]
     unfold e v
     rw [w.charge_eq, w.charge_eq]
     linarith only [w.err hu]

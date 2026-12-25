@@ -7,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Hot
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 
@@ -88,8 +86,6 @@ variable {p : HPrime} {u w : Radio z p} {X : z.main.H.Obj} (K : Deck z p X)
 
 def play (u : Radio z p) : X.Aut := K.unit (tuner T u)
 
-@[legal] theorem legal_play : Legal (@play z T) := by unfold play; legal
-
 lemma play_one : K.play T 1 = 1 := by rw [play,tuner_one,K.unit_one]
 
 lemma play_mul (h : Ringing u) (g : Ringing w) : K.play T (u*w) = K.play T u * K.play T w := by
@@ -107,8 +103,6 @@ lemma play_emit (a) : K.play T (emit p a) = K.wind T (uniform a) := by
   unfold play wind
   congr 1; standardize; rfl
 
-
-variable [PlaceAPI]
 
 lemma play_broadcast {b} (h : Cooled p b) (j) :
     K.play T (broadcast p j b) = (K.retag j).wind T b := by

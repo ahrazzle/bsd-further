@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -26,8 +26,8 @@ lemma wind_one (d : Recipe) (q : Strip) {a : ℝ} (h : Sticky.IsSign a) (i) :
         have t := u_abs i <;>
           standardize with t <;> simpa
 
-variable [PlaceAPI] {z : Archive} {F : Cab z}
-variable [Keeps z] [SQ.Passage] [SQ.PassagePlus]
+variable {z : Archive} {F : Cab z}
+variable [Keeps z]
 
 lemma tickets {G : Gear z.rankR} {ε : ℝˢ} (e : Oval ε)
     (f : z.torque.f.Mod ε⁻¹)
@@ -51,8 +51,6 @@ lemma tickets {G : Gear z.rankR} {ε : ℝˢ} (e : Oval ε)
     have b := y.box (e.oven q).wire (r:=1) (fun i => by rw [wrap,icomp_apply]; exact wind_one d q h _)
     have v := z.fixture.voucher_striped (by xtrop only [e.oven q]) z.hawser b y
     exact sold2 e f v (.zero _ _ e) c
-
-open Filter
 
 theorem choreo (F : Cab z) (pas : F.PAS) (port : F.PortEnd) : F.Choreography := by
   intro G

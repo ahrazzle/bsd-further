@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Flag.Cover
@@ -13,8 +14,7 @@ namespace OAI.NumberTheory.ShaFiniteness.Thermal.Lab
 open OAI.NumberTheory.HeckeWeil.AR Real
 
 universe u
-variable {p : Param} {ι : Type} [FlagTheory.{u}] {L : Type u} [RankLat L]
-  (X : Lab p ι L)
+variable {p : Param} {ι : Type} [FlagTheory.{u}] {L : Type u} [RankLat L] (X : Lab p ι L)
 
 /-- Add a probe. -/
 def kick (t : ℝ) (P : Lab p ι L) : Lab p ι L where

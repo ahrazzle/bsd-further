@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.ModularForms.QExpansion
@@ -64,10 +65,8 @@ variable {N w w' : ℕ} {s t : PowerSeries ℂ}
 def hol (N w : ℕ) : Submodule ℂ (PowerSeries ℂ) where
   carrier := {s | ∃ f : ModularForm Γ(N) w, Shows 1 s f}
   zero_mem' := ⟨0, Shows.zero _⟩
-  add_mem' := by
-    rintro _ _ ⟨f, hf⟩ ⟨g, hg⟩; exact ⟨f + g, hf.add hg⟩
-  smul_mem' := by
-    rintro a _ ⟨f, hf⟩; exact ⟨a • f, hf.smul a⟩
+  add_mem' := by rintro _ _ ⟨f, hf⟩ ⟨g, hg⟩; exact ⟨f + g, hf.add hg⟩
+  smul_mem' := by rintro a _ ⟨f, hf⟩; exact ⟨a • f, hf.smul a⟩
 
 lemma mem_hol :
     s ∈ hol N w ↔ ∃ f : ModularForm Γ(N) w, Shows 1 s f := Iff.rfl

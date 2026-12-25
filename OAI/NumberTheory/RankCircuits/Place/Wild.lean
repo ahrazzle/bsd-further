@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Trace
@@ -26,7 +27,6 @@ lemma mem_stable (v : FinEmb K p) (σ : Gal(K/ℚ)) :
   by rw [DFunLike.ext_iff]; rfl
 
 variable [IsGalois ℚ K]
-
 
 lemma stable_target {y : K} (hy : IsDual p y) (hne : y ≠ 0) (v : FinEmb K p) (z : ℚ)
     (hz : ‖(z : Cp p)‖ ≤ ‖v y‖) :
@@ -65,7 +65,6 @@ lemma stable_target {y : K} (hy : IsDual p y) (hne : y ≠ 0) (v : FinEmb K p) (
   obtain ⟨n,hn⟩ := (stable v).card_subgroup_dvd_card
   rw [← IsGalois.card_aut_eq_finrank, hn, mul_comm _ n, Nat.cast_mul, mul_assoc, ← e]
   exact mul_mem (natCast_mem (cpInt p) _) hsum
-
 
 lemma dual_bound {y : K} (hy : IsDual p y) (v : FinEmb K p) :
     ‖v (((p.val : ℚ) * finrank ℚ K) • y)‖ ≤ 1 := by

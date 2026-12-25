@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.CenterLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Attain
@@ -14,16 +15,6 @@ open scoped Topology
 variable {ι α : Type} {G : QGroup} {a : ℕ}
 variable (S : Sky G a)
 
-public theorem solveLoss [S.MiddleLaw] : S.LossLaw where
-  tendsto_center_add B _ _ _ _ _ _ h hf := by simpa using S.iterCenter B h hf
-  loss_nonneg B D x := S.loss_nonneg' B D x
-  loss_mono_width B D x _ _ _ h := S.loss_monotone B D x h
-  rate_nonneg B D x :=
-    (S.loss_nonneg' B D x le_rfl).trans (S.loss_le' B D x le_rfl)
-  loss_le_rate B D x := S.loss_le' B D x
-  tendsto_loss B D x := S.loss_limit B D x
-  rate_le_loss_add b _ hη := S.attainment b hη hη
-
 public lemma aug_add (D D' : HMat ι) (x y : QCol ι) (s t : ℝ) :
     (D+D').aug (x+y) (s+t) = D.aug x s + D'.aug y t := by
   apply HMat.ext_apply
@@ -33,11 +24,11 @@ lemma aug_add_base (D D' : HMat ι) (x : QCol ι) (t : ℝ) :
     (D+D').aug x t = D'.aug x t + D.aug 0 0 := by
   rw [← aug_add, add_zero, add_zero, add_comm D D']
 
-variable [Finite ι] [S.LossLaw]
+variable [Finite ι] [S.Laws]
 
 section
-variable (B : Edges ι Packet) {l : Filter α} {r A k} {D : HMat ι}
-    (h : Centering a l r A k D) (x : QCol ι)
+variable
+  (B : Edges ι Packet) {l : Filter α} {r A k} {D : HMat ι} (h : Centering a l r A k D) (x : QCol ι)
 include h
 
 lemma iterLoss (E : HMat ι) (t : ℝ) :
@@ -104,19 +95,21 @@ end
 public section
 
 /-- Signed outer-square direction, with target secant lower bound `c`. -/
-@[expose] def Signed (B : Edges ι Packet) (D : HMat ι) (x : QCol ι) (σ c : ℝ) : Prop :=
-  (σ = 1 ∧ c = S.rate B D x) ∨
-  (σ = -1 ∧ ∃ δ > (0:ℝ), c = -S.rate B (D + δ • HMat.diag (fun i => ‖x i ()‖)) x)
+@[expose]
+def Signed (B : Edges ι Packet) (D : HMat ι) (x : QCol ι) (σ c : ℝ) : Prop :=
+  (σ = 1 ∧ c = S.rate B D x)
+    ∨ (σ = -1 ∧ ∃ δ > (0 : ℝ), c = - S.rate B (D + δ • HMat.diag (fun i => ‖x i ()‖)) x)
 
 variable {S} {B : Edges ι Packet} {D : HMat ι} {x : QCol ι} {σ c : ℝ}
 
 /-- Conditions on probe loss giving a lower estimate in the specified sign. -/
-@[expose] def FloorAt (S : Sky G a) (B : Edges ι Packet) (r : ι → ℕ)
-    (D : HMat ι) (x : QCol ι) (σ b α : ℝ) : Prop :=
+@[expose]
+def FloorAt (S : Sky G a) (B : Edges ι Packet) (r : ι → ℕ) (D : HMat ι) (x : QCol ι) (σ b α : ℝ)
+    : Prop :=
   ∀ (A : Edges ι Packet) (k : ι → ℝ) (p : ι → Packet) (t : ℝ),
-    dist (A.coeff a k) D < α → A.err r < α →
-    (∀ i, star (p i).q = x i ()) → (∀ i, (p i).δ < α) → (∀ i, (p i).comass < α) →
-    α⁻¹ < t → b ≤ σ * S.probeLoss (B + A) k p t
+    dist (A.coeff a k) D < α → A.err r < α → (∀ i, star (p i).q = x i ()) → (∀ i, (p i).δ < α)
+      → (∀ i, (p i).comass < α) → α⁻¹ < t
+      → b ≤ σ * S.probeLoss (B + A) k p t
 
 lemma Signed.floorAt (h : S.Signed B D x σ c) (r : ι → ℕ) {b : ℝ} (hb : b < c) :
     ∃ α > 0, S.FloorAt B r D x σ b α := by

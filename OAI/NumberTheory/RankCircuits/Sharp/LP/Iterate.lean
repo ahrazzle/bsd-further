@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP.Seed
@@ -21,10 +22,9 @@ variable {C p X K M y d G : ℝ} {R : Region}
 lemma softFee (h : Large C y) (hd : d ≤ C*(5*(y+1))) :
     exp (-(5*y))*(2+d) ≤ exp (-4*y) := by
   obtain ⟨ci,cy,ten,rate⟩ := h
-  have y1 : 1 ≤ y := by linarith
+  have y1 : 1 ≤ y := ci.trans cy
   have bd : 2+d ≤ exp y := by
     calc
-      _ ≤ 2 + y*(5*(y+1)) := add_le_add le_rfl (hd.trans (by gcongr))
       _ ≤ y^3 := by nlinarith [mul_nonneg (sq_nonneg y) (sub_nonneg.mpr ten)]
       _ ≤ y^20 := by gcongr; decide
       _ ≤ _ := rate
@@ -46,8 +46,7 @@ lemma down (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (
     (seed : Seed R X K) (law : Soft R p C) :
     Reach R (X+3*p) (C*(5*G)) := by
   let P (y : ℝ) := Reach R (X+p+2*exp (-y)) (C*(5*y))
-  have ci := (big G le_rfl).ci
-  have hG := (big G le_rfl).ten
+  obtain ⟨ci,cy⟩ := big G le_rfl
   have desc (n : ℕ) : P (G+n) → P G := by
     induction n with
     | zero => simp
@@ -58,7 +57,7 @@ lemma down (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (
   obtain ⟨n,hn⟩ := exists_nat_gt d
   have atG : P G := by
     apply desc n
-    exact r.mono (by simp; positivity) (by nlinarith)
+    exact r.mono (by bound) (by nlinarith only [ci,cy,hn])
   exact Reach.mono atG (by linarith) le_rfl
 
 /-- Minimize deficit subject to a sloping cost budget. A soft step at a
@@ -74,15 +73,14 @@ lemma clip (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (
   let S := {d | d ≤ C*(5*G) ∧ Reach R (cost d) d}
   have ne : S.Nonempty := ⟨_, le_rfl, by simpa [cost] using down big hp hx hk seed law⟩
   have bd : BddBelow S := ⟨-1, fun _ hd => hd.2.lower seed⟩
-  obtain ⟨d, hdS, near⟩ := exists_lt_of_csInf_lt ne (lt_add_of_pos_right _ (exp_pos (-3*G)))
-  have hd := hdS.1
+  obtain ⟨d, ⟨hd, reach⟩, near⟩ := exists_lt_of_csInf_lt ne (lt_add_of_pos_right _ (exp_pos (-3*G)))
   have hg : C ≤ 5*G := by linarith [h.cy]
-  rcases hdS.2.split (exp (-3*G) + exp (-(5*G))) law h.ci hg with r | r
+  rcases reach.split (exp (-3*G) + exp (-(5*G))) law h.ci hg with r | r
   · -- impossible reduction
     exfalso
     have hd' : d ≤ C*(5*(G+1)) := by linarith only [hd,h.ci]
     have better : d - exp (-3*G) ∈ S := by
-      refine ⟨(sub_le_self _ (exp_pos _).le).trans hd, r.mono ?_ (by linarith)⟩
+      refine ⟨(sub_le_self _ (exp_pos _).le).trans hd, r.mono ?_ (by linarith only)⟩
       have fee := softFee h hd'
       rw [show -4*G = -G + -3*G by ring, exp_add] at fee
       unfold cost
@@ -91,10 +89,10 @@ lemma clip (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (
   · -- good clip
     refine r.mono ?_ ?_
     · unfold cost
-      linear_combination p*(hdS.2.lower seed)
+      linear_combination p*(reach.lower seed)
     · have : exp (-(5*G)) ≤ exp (-3*G) := exp_le_exp.mpr (by linarith)
       calc
-        _ ≤ 3*exp (-3*G) := by linarith
+        _ ≤ 3*exp (-3*G) := by linarith only [this]
         _ ≤ exp G * exp (-3*G) := by gcongr; linarith [add_one_le_exp G]
         _ = _ := by rw [← exp_add]; congr 1; ring
 
@@ -115,7 +113,7 @@ lemma hardFactor (h : Large C y) :
     have pow : y^5 ≤ (y+1)^5 := by gcongr; linarith
     linear_combination (2*(y+1))^4*cy' + 16*y*pow
 
-def upCost (M X y : ℝ) := X - 2*exp (-y) + 16*y^6*M⁻¹
+def upCost (M X y : ℝ) := X - 2 * exp (-y) + 16 * y ^ 6 * M⁻¹
 
 lemma upStep (h : Large C y) (hm : 1 ≤ M) (law : Hard R M C (fun _ => 0))
     (r : Reach R (upCost M X y) (exp (-2*y))) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveWeak
@@ -30,18 +31,19 @@ lemma expn_strictMono (N : ℕ) [NeZero N] : StrictMono (expn N) := by
   exact div_lt_div_of_pos_right (by exact_mod_cast h) (Nat.cast_pos.mpr (NeZero.pos N))
 
 def widen (N : ℕ) [NeZero N] : ℂ⸨X⸩ →ₐ[ℂ] Series :=
-  HahnSeries.embDomainAlgHom (expn N)
-    (expn_strictMono N).injective (fun _ _ => (expn_strictMono N).le_iff_le)
+  HahnSeries.embDomainAlgHom (expn N) (expn_strictMono N).injective
+    (fun _ _ => (expn_strictMono N).le_iff_le)
 
-/-- Include generators from all widths dividing N;
-for N=0 this allows every width. -/
+/--
+Include generators from all widths dividing N;
+for N=0 this allows every width.
+-/
 def palette (N : ℕ) : Set Series :=
   {s | ∃ M : ℕ, ∃ _ : NeZero M, M ∣ N ∧
     ∃ f : ℍ → ℂ, Weak M 0 f ∧ widen M (expansion M f) = s}
 
 /-- Canonical model subfield at parameter N. -/
-def chart (N : ℕ) : IntermediateField ℂ Series :=
-  IntermediateField.adjoin ℂ (palette N)
+def chart (N : ℕ) : IntermediateField ℂ Series := IntermediateField.adjoin ℂ (palette N)
 
 lemma chart_mono {N M : ℕ} (h : N ∣ M) : chart N ≤ chart M := by
   apply IntermediateField.adjoin.mono
@@ -89,14 +91,15 @@ structure Charted where
   incl : sort →ₐ[ℂ] Series
   range_iff (s : Series) : s ∈ Set.range incl ↔ s ∈ chart 0
 
-opaque chosen : Charted :=
-  { sort := ↥(chart 0)
-    incl := (chart 0).val
-    range_iff := fun s => by
-      constructor
-      · rintro ⟨x, rfl⟩
-        exact x.prop
-      · exact fun h => ⟨⟨s, h⟩, rfl⟩ }
+opaque chosen : Charted := {
+  sort := ↥(chart 0)
+  incl := (chart 0).val
+  range_iff := fun s => by
+    constructor
+    · rintro ⟨x, rfl⟩
+      exact x.prop
+    · exact fun h => ⟨⟨s, h⟩, rfl⟩
+}
 
 end FieldChart
 
@@ -112,8 +115,8 @@ instance : Algebra ℂ X := chosen.alg
 abbrev constX : ℂ →+* X := algebraMap ℂ X
 
 instance : CharZero X where
-  cast_injective := fun m n h => Nat.cast_injective (R := ℂ) (constX.injective (by
-    simpa only [map_natCast] using h))
+  cast_injective := fun m n h =>
+    Nat.cast_injective (R := ℂ) (constX.injective (by simpa only [map_natCast] using h))
 
 /-- q-expansion. -/
 def qxp : X →ₐ[ℂ] Series := chosen.incl
@@ -125,8 +128,7 @@ lemma qxp_constX (c : ℂ) : qxp (constX c) = HahnSeries.C c :=
   qxp.commutes c
 
 /-- The principal level-N subfield (all of X if N=0). -/
-def full : ℕ → Subfield X :=
-  stopDelta (fun N => (chart N).toSubfield.comap qxp.toRingHom)
+def full : ℕ → Subfield X := stopDelta (fun N => (chart N).toSubfield.comap qxp.toRingHom)
 
 lemma mem_full {N : ℕ} {f : X} : f ∈ full N ↔ qxp f ∈ chart N := by
   rw [full, stopDelta_eq]; rfl
@@ -225,12 +227,14 @@ structure XPlace (v : AbsoluteValue X ℝ) : Prop where
   trivial (a : ℂ) (ha : a ≠ 0) : v (constX a) = 1
   nontriv : ∃ f : X, 1 < v f
 
-/-- A nonzero function in L whose divisor is geometrically a multiple of n:
-at every place we can divide by an nth power **in L** to get absolute value 1. -/
+/--
+A nonzero function in L whose divisor is geometrically a multiple of n:
+at every place we can divide by an nth power **in L** to get absolute value 1.
+-/
 structure Horiz (L : Subfield X) (n : ℕ) (f : X) : Prop where
   mem : f ∈ L
   ne : f ≠ 0
-  unit (v) (hv : XPlace v) : ∃ z ∈ L, v (f / z^n) = 1
+  unit (v) (hv : XPlace v) : ∃ z ∈ L, v (f / z ^ n) = 1
 
 namespace Horiz
 
@@ -241,14 +245,13 @@ theorem mono (hf : Horiz L n f) (h : L ≤ L') : Horiz L' n f := by
   obtain ⟨z, hz, h₁⟩ := hf.unit v hv
   exact ⟨z, h hz, h₁⟩
 
-theorem nth (hf : f ∈ L) (hf' : f ≠ 0) : Horiz L n (f^n) := by
+theorem nth (hf : f ∈ L) (hf' : f ≠ 0) : Horiz L n (f ^ n) := by
   refine ⟨pow_mem hf _, pow_ne_zero _ hf', fun v _ => ⟨_, hf, ?_⟩⟩
   rw [div_self (pow_ne_zero _ hf'), map_one]
 
-theorem one : Horiz L n 1 := by
-  simpa only [one_pow] using nth (n := n) (one_mem L) one_ne_zero
+theorem one : Horiz L n 1 := by simpa only [one_pow] using nth (n := n) (one_mem L) one_ne_zero
 
-theorem mul (hf : Horiz L n f) (hg : Horiz L n g) : Horiz L n (f*g) := by
+theorem mul (hf : Horiz L n f) (hg : Horiz L n g) : Horiz L n (f * g) := by
   refine ⟨mul_mem hf.mem hg.mem, mul_ne_zero hf.ne hg.ne, fun v hv => ?_⟩
   obtain ⟨z, hz, h₁⟩ := hf.unit v hv
   obtain ⟨w, hw, h₂⟩ := hg.unit v hv
@@ -261,10 +264,10 @@ theorem inv (hf : Horiz L n f) : Horiz L n f⁻¹ := by
   refine ⟨_, inv_mem hz, ?_⟩
   rw [inv_pow, ← inv_div', map_inv₀, h₁, inv_one]
 
-theorem div (hf : Horiz L n f) (hg : Horiz L n g) : Horiz L n (f/g) :=
+theorem div (hf : Horiz L n f) (hg : Horiz L n g) : Horiz L n (f / g) :=
   (div_eq_mul_inv f g).symm ▸ hf.mul hg.inv
 
-theorem raise (hf : Horiz L n f) (r : ℕ) : Horiz L (n*r) (f^r) := by
+theorem raise (hf : Horiz L n f) (r : ℕ) : Horiz L (n * r) (f ^ r) := by
   refine ⟨pow_mem hf.mem _, pow_ne_zero _ hf.ne, fun v hv => ?_⟩
   obtain ⟨z, hz, h₁⟩ := hf.unit v hv
   exact ⟨_, hz, by rw [pow_mul, ← div_pow, map_pow, h₁, one_pow]⟩

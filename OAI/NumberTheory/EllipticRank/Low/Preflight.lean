@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Auto
 
@@ -7,25 +8,19 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX OAI.NumberTheory.RankCircuits.Square
-set_option synthInstance.maxSize 4096
 
 section
 variable {G L : Scale} {kx : Sig G} {ky : Sig L} {C : HX G kx} {D : HX L ky}
 variable {X : C.Obj} {x : D.Obj}
 variable {t : Tune G L}
 
-@[relay] theorem sends_on (a : Portal t X x) {P : RadialView X} {p : RadialView x} {l r}
+@[aesop unsafe 70% apply (rule_sets := [relay])] theorem sends_on (a : Portal t X x)
+    {P : RadialView X} {p : RadialView x} {l r}
     (h : ∀ b, a.Maps a (P b) (p b)) (k : Legal p) :
     Sends t (P.On l r) (p.On l r) :=
   fun e => ⟨k,
     fun i j => ((h i).comp (h j)).eq (h _) (e.comp i j),
     (h l).eq (a.zero a) e.left, (h r).eq a.id e.right⟩
-
-open Classical in
-@[relay] theorem span_cond (A : Prop) [Decidable A]
-    {u v : G.R} {c d : L.R} (h : t.Span u c) (k : t.Span v d) :
-    t.Span (if A then u else v) (if A then c else d) := by
-  split <;> assumption
 
 end
 
@@ -46,7 +41,7 @@ variable {z : Plates false} {ρ : Scope z.toParams} {o : KitParts ρ.drop}
 variable (F : Render z ρ o)
 include F
 
-attribute [relay] red_pair
+attribute [aesop unsafe 90% apply (rule_sets := [relay])] red_pair
 
 theorem flies {s p m n A} :
     z.Flies s p m n A ↔ o.out.Flies s p m n A := by
@@ -54,7 +49,7 @@ theorem flies {s p m n A} :
   change pred z.permit ↔ pred o.out.permit
   rw [F.permit]
 
-@[relay] theorem sends_flies {s p m n A} :
+@[aesop unsafe 90% apply (rule_sets := [relay])] theorem sends_flies {s p m n A} :
     Sends F.tune (z.Flies s p m n A) (o.out.Flies s p m n A) := F.flies.mp
 
 set_option linter.unusedSectionVars false

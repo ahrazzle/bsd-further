@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
@@ -111,8 +112,6 @@ variable {A : Arena g} (V : A.Obj)
 def mass := A.weight V
 
 def const (a : g.R) : V.Pt := A.constant V a
-
-@[legal] theorem legal_mass : Legal (mass (A := A)) := A.legal_weight
 
 @[legal] theorem legal_const : Legal (const (A := A)) := A.legal_constant
 

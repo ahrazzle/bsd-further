@@ -12,7 +12,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Filter Tape OAI.NumberTheory.HeckeWeil.AR
 
-variable [AngleAPI.{1,0}] {ι : Type} (U : Ultrafilter ι) {T : ι → First}
+variable [AngleAPI.{1, 0}] {ι : Type} (U : Ultrafilter ι) {T : ι → First}
 variable {d e : ∀ i, Dim (T i).M} {w u : ℝ}
 
 lemma fee_bot :

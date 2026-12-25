@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Compression.Half
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.RebateSeam
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 
@@ -89,7 +89,6 @@ lemma hold_seep (z : Archive) (hm : Range m) (hp : InPacket p) (hs : s.Good gS) 
 end Pas
 
 namespace Assembly.Cab
-variable [PlaceAPI]
 open Shore
 variable {z : Archive} {F : Cab z} {s : Slot} {p : HPrime} {q r : HParam}
 variable {m e : ℕˢ} {t : ℤˢ}

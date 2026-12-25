@@ -9,7 +9,6 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11EC
 
@@ -24,6 +23,12 @@ lemma outer_apply (w : I → ℤ) (i j : I) : outer w i j = w i * w j := rfl
 
 lemma outer_symm (w : I → ℤ) : (outer w).IsSymm :=
   Matrix.IsSymm.ext fun _ _ => mul_comm _ _
+
+@[simp] lemma outer_zero : outer (0 : I → ℤ) = 0 := by
+  ext; simp [outer_apply]
+
+@[simp] lemma outer_neg (w : I → ℤ) : outer (-w) = outer w := by
+  ext; simp [outer_apply]
 
 section qval
 variable [Fintype I] [Fintype J]
@@ -89,6 +94,9 @@ def perp (w : BVec) : BVec := ![-w 1, w 0]
 
 @[simp] lemma perp_zero (w : BVec) : perp w 0 = -w 1 := rfl
 @[simp] lemma perp_one (w : BVec) : perp w 1 = w 0 := rfl
+
+@[simp] lemma perp_perp (w : BVec) : perp (perp w) = -w := by
+  funext i; fin_cases i <;> rfl
 
 lemma perp_dot (w v : BVec) :
     perp w ⬝ᵥ v = w 0 * v 1 - w 1 * v 0 := by
@@ -168,6 +176,9 @@ lemma add_psd (h : BinPos B) (hs : B.IsSymm) {C : BMat}
   of_qval_pos (hs.add hc) fun x hx => by
     rw [add_qval]
     exact add_pos_of_pos_of_nonneg (h.qval_pos hs hx) (h0 _)
+
+lemma add (h : BinPos B) (hs : B.IsSymm) {C : BMat} (g : BinPos C) (hc : C.IsSymm) :
+    BinPos (B+C) := h.add_psd hs hc (g.qval_nonneg hc)
 
 lemma of_diag_dom (hs : B.IsSymm)
     (h0 : |B 0 1| < B 0 0) (h1 : |B 0 1| < B 1 1) : BinPos B := by

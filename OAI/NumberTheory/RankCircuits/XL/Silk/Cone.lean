@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Rotation
 
@@ -7,16 +8,16 @@ public import OAI.NumberTheory.RankCircuits.XL.Silk.Rotation
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Silk
 
-
 open Polynomial
 universe u
 variable {k C₀ : Type u} [Field k] [CommRing C₀]
 variable {ι : k →+* C₀} {x y z : C₀} {ζ : k} {d r : ℕ}
 
 def Samples (ι : k →+* C₀) (x z : C₀) : Prop :=
-  ∀ a b : k, b ≠ 0 →
-    ∃ (D : Type u) (_ : CommRing D) (_ : Nontrivial D) (φ : C₀ →+* D),
-      φ x = φ (ι a) ∧ φ z = φ (ι b)
+  ∀ a b : k,
+    b ≠ 0
+      → ∃ (D : Type u) (_ : CommRing D) (_ : Nontrivial D) (φ : C₀ →+* D),
+        φ x = φ (ι a) ∧ φ z = φ (ι b)
 
 /-- Sample hypotheses serve instead of dimension theory. -/
 structure Cone (ι : k →+* C₀) (x y z : C₀) (d r : ℕ) (ζ : k) : Prop where
@@ -24,14 +25,11 @@ structure Cone (ι : k →+* C₀) (x y z : C₀) (d r : ℕ) (ζ : k) : Prop wh
   tame : (r : k) ≠ 0
   split : RootUnits k
   root : IsPrimitiveRoot ζ r
-  relation : ∃ a b : k, a ≠ 0 ∧ b ≠ 0 ∧
-    y ^ r = ι a * x ^ r + ι b * z ^ (d * r)
-  generates : ∀ S : Subring C₀, (∀ a, ι a ∈ S) →
-    x ∈ S → y ∈ S → z ∈ S → ∀ v, v ∈ S
+  relation : ∃ a b : k, a ≠ 0 ∧ b ≠ 0 ∧ y ^ r = ι a * x ^ r + ι b * z ^ (d * r)
+  generates : ∀ S : Subring C₀, (∀ a, ι a ∈ S) → x ∈ S → y ∈ S → z ∈ S → ∀ v, v ∈ S
   samples : Samples ι x z
 
-def plane (ι : k →+* C₀) (x z : C₀) : k[X][X] →+* C₀ :=
-  eval₂RingHom (eval₂RingHom ι z) x
+def plane (ι : k →+* C₀) (x z : C₀) : k[X][X] →+* C₀ := eval₂RingHom (eval₂RingHom ι z) x
 
 lemma RootUnits.infinite (u : RootUnits k) (big : 1 < r)
     (p : IsPrimitiveRoot ζ r) : Infinite k := by
@@ -121,24 +119,28 @@ lemma Cone.rotates (h : Cone ι x y z d r ζ) :
     good.1 good.2 ?_ h.split.poly.poly
   simp only [e,map_add,map_mul,map_pow,plane_X,plane_C,plane_Z]
 
-theorem Cone.realize (h : Cone ι x y z d r ζ)
-    {n : ℕ} {w : Twist} {η : C₀} (hn : 0 < n)
-    (hw : (η = 1 ∧ w = Twist.scalar n) ∨ (η = ι ζ ∧ w = Twist.norm r)) :
-    ∃ (L : Type u) (_ : Field L) (j : C₀ →+* L) (τ : L ≃+* L),
-      Function.Injective j ∧
-      (∀ a, τ (j (ι a)) = j (ι a)) ∧
-      τ (j x) = j x ∧ τ (j y) = j η * j y ∧ τ (j z) = j z ∧
-      Sealed (imageSpan j) ∧
-      (Noeth (imageSpan j) (imageSpan j) → Burns (imageSpan j) τ n w) := by
-  obtain ⟨L,_,j,τ,inj,base,turn,s,b⟩ := h.rotates
-  refine ⟨L,inferInstance,j,?_⟩
-  rcases hw with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact ⟨1,inj,fun _ => rfl,rfl,by simp,rfl,s,
-      fun _ => Twist.burns_scalar hn (fun _ _ => rfl)⟩
-  exact ⟨τ,inj,fun a => by simpa only [plane_C] using base (C (C a)),
+theorem Cone.realize
+    (h : Cone ι x y z d r ζ)
+    {n : ℕ} {w : Twist} {η : C₀}
+    (hn : 0 < n) (hw : (η = 1 ∧ w = Twist.scalar n) ∨ (η = ι ζ ∧ w = Twist.norm r))
+    : ∃ (L : Type u) (_ : Field L) (j : C₀ →+* L) (τ : L ≃+* L),
+      Function.Injective j ∧ (∀ a, τ (j (ι a)) = j (ι a)) ∧ τ (j x) = j x ∧ τ (j y) = j η * j y
+        ∧ τ (j z) = j z ∧ Sealed (imageSpan j)
+        ∧ (Noeth (imageSpan j) (imageSpan j) → Burns (imageSpan j) τ n w) := by
+  obtain ⟨L, _, j, τ, inj, base, turn, s, b⟩ := h.rotates
+  refine ⟨L, inferInstance, j, ?_⟩
+  rcases hw with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact
+      ⟨1, inj, fun _ => rfl, rfl, by simp, rfl, s, fun _ => Twist.burns_scalar hn (fun _ _ => rfl)⟩
+  exact ⟨
+    τ,
+    inj,
+    fun a => by simpa only [plane_C] using base (C (C a)),
     by simpa only [plane_X] using base X,
     by simpa only [plane_C] using turn,
     by simpa only [plane_Z] using base (C X),
-    s, fun noeth => b noeth n hn⟩
+    s,
+    fun noeth => b noeth n hn
+  ⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Silk

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Orbit
@@ -25,16 +26,20 @@ variable {S T : D.Stage} {l : P.Lot}
 def value (S : D.Stage) (w : D.Stage → D.Draw l → ℝ) : ℝ :=
   if _h : Enough S.box l then
     Classical.epsilon (fun p => ∃ T, ∃ x : D.Draw l, S.Opens T ∧ x.box ⊆ T.box ∧ w T x = p)
-  else 0
+  else
+    0
 
 lemma value_empty (w : D.Stage → D.Draw l → ℝ) (h : ¬ Enough S.box l) :
     S.value w = 0 := dite_eq_right h
 
 structure Coherent (w : D.Stage → D.Draw l → ℝ) : Prop where
-  stable {S T : D.Stage} (g : S.Safe) (o : S.Opens T) {x : D.Draw l}
-    (a : x.box ⊆ S.box) : w T x = w S x
-  equal {S : D.Stage} (g : S.Safe) {x y : D.Draw l} (a : x.box ⊆ S.box) (b : y.box ⊆ S.box)
-    {π} (t : S.Sends x y π) : w S x = w S y
+  stable {S T : D.Stage} (g : S.Safe) (o : S.Opens T) {x : D.Draw l} (a : x.box ⊆ S.box)
+    : w T x = w S x
+  equal
+    {S : D.Stage} (g : S.Safe)
+    {x y : D.Draw l} (a : x.box ⊆ S.box) (b : y.box ⊆ S.box)
+    {π} (t : S.Sends x y π)
+    : w S x = w S y
 
 lemma Coherent.join (R : D.Ready) {w : D.Stage → D.Draw l → ℝ} (c : Coherent w)
     (g : S.State) {T U : D.Stage} (o : S.Opens T) (p : S.Opens U)

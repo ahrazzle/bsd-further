@@ -9,27 +9,17 @@ public import OAI.NumberTheory.RankCircuits.Harp.DrivePerm
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Crystal.Deck
 
-section Sharp
-variable [z.Ukulele]
-
-end Sharp
-
 @[internal] def chaseR {E : EC.Env} (a : Duet) : Rally E := opack (chase a)
 @[internal] def latchR {E : EC.Env} (a : Duet) (k : ℤˢ) : Rally E := opack (latch a k)
-
-@[legal] theorem legal_chaseR (E) : Legal (@chaseR E) :=
-  (show IsInternal (@chaseR E) from by is_internal).legal
 
 @[legal] theorem legal_latchR (E) : Legal (@latchR E) := by
   legal_intro I a ha k hk
@@ -37,8 +27,6 @@ end Sharp
   obtain ⟨k,rfl⟩ := hk.internal
   exact plot_iff_legal.mpr
     (show IsInternal (fun i => @latchR E (a i) (k i)) from by is_internal).legal
-
-variable [PlaceAPI]
 
 /-- Push by inverse Froben on the horizontal row. -/
 def fChase (s : Slot) (a : Duet) := z.rally s (chaseR a)
@@ -53,7 +41,6 @@ def thrust (s : Slot) (a : Duet) (b : Hy Bool) (θ : ℝˢ) :=
   if b = std true then z.lunge s a (shearAmount s.a θ)
   else z.poolSlam s a (shearAmount anchorFreq θ)
 
-@[legal] theorem legal_fChase : Legal z.fChase := by unfold fChase; legal
 @[legal] theorem legal_poolSlam : Legal z.poolSlam := by unfold poolSlam; legal
 @[legal] theorem legal_lunge : Legal z.lunge := by unfold lunge; legal
 @[legal] theorem legal_thrust : Legal z.thrust := by unfold thrust; legal

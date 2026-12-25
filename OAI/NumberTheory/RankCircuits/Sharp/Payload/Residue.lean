@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Places
@@ -13,7 +14,6 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 variable [NumberField K]
 
 omit [NumberField K] in
@@ -23,11 +23,9 @@ lemma har_pow (σ : Arch K) (k : ℕ) (x : 𝓞 K) :
   | zero => simp
   | succ k ih => rw [pow_succ', mul_assoc, two_mul, map_add, ih, pow_succ]; ring
 
-def residues (K : Type) [Field K] [NumberField K] (k : ℕ) :=
-  Ideal.span ({2^k} : Set (𝓞 K))
+def residues (K : Type) [Field K] [NumberField K] (k : ℕ) := Ideal.span ({2 ^ k} : Set (𝓞 K))
 
-def Parcel (K : Type) [Field K] [NumberField K] (k : ℕ) :=
-  𝓞 K ⧸ residues K k
+def Parcel (K : Type) [Field K] [NumberField K] (k : ℕ) := 𝓞 K ⧸ residues K k
 
 namespace Parcel
 

@@ -91,8 +91,6 @@ end Valid
 section OfCuts
 variable [C.Ab] (X : C.Ob) (lo hi : γ → C.Cut)
 
-@[simp] theorem ofCuts_base : (ofCuts X lo hi).base = X := rfl
-
 theorem valid_ofCuts : (ofCuts X lo hi).Valid :=
   ⟨fun _ => X.valid_slice .., fun _ => rfl, fun _ => rfl⟩
 

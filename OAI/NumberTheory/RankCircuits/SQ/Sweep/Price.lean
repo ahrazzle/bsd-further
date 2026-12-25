@@ -12,9 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -41,8 +38,6 @@ def raw (t) (P : k.space.Sub) :=
   (-k.globalSec.d P + (q.κ * q.field.clock t - q.H) * P.dim) / k.space.volumeUnit
 
 @[legal] theorem legal_raw : Legal q.raw := by unfold raw; legal
-
-variable [Soundness]
 
 namespace Run
 variable {q} (u : q.Run)
@@ -88,7 +83,6 @@ theorem value (t : ℝˢ) (h : In q.A t) (P : k.space.Sub) :
     xrtrop only [m,e,q.κ_ok]
   xrtrop only [drop,d]
 
-omit [Soundness] in
 private theorem price_calc (k : Setup z) {a b l c d w p t : z.G.R}
     (pos : 1 ≤ w) (cross : (a+c*l).val ≤ₐ[k.T.v] b)
     (tilt : c =ₐ[k.g.v] (d.val)) (m : k.g.Mod (l/w).val)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.PulseBounds
@@ -86,8 +87,7 @@ lemma penalty {L : Type*} [RankLat L] (x y w : L) (hn : 0 ≤ N)
   linear_combination N*h + N*h₁ - N*h₂ + (t-N)*h₃ + hp + hq
 
 def LipTrace (H : P.Hull) (x : H.L) (d : Form v) (ε A : ℝ) : Prop :=
-  ∀ {w e}, H.Limits w e →
-    Form.dot 1 e ≤ Form.dot 1 d + ε + A * dist w x
+  ∀ {w e}, H.Limits w e → Form.dot 1 e ≤ Form.dot 1 d + ε + A * dist w x
 
 lemma lip_trace (hO : O.Basic) (hx : H.Optimal x d) {ε : ℝ} (he : 0 < ε) :
     ∃ A > 0, LipTrace H x d ε A := by
@@ -113,8 +113,8 @@ lemma score_penalty {ε A t : ℝ} (hlip : LipTrace H x d ε A)
   linear_combination penalty x y w hn ht + hlip hw + hnear
 
 noncomputable def edge (P : O.Path) (ε c A : ℝ) (d Q : Form v) : ℝ :=
-  2 * (A+c) * (Q.dot O.ceiling + ε) - 2 * A * (Q.dot d + 3 * ε) + 2 * ε -
-    (O.euler (residual Q) Q + c * Q.dot (P.d ⊤))
+  2 * (A + c) * (Q.dot O.ceiling + ε) - 2 * A * (Q.dot d + 3 * ε) + 2 * ε
+    - (O.euler (residual Q) Q + c * Q.dot (P.d ⊤))
 
 lemma big (P : O.Path) {ε : ℝ} (he : 0 < ε) (c A : ℝ) (d : Form v) :
     ∃ N > 0, 2*A ≤ N ∧ ∀ Q ∈ Set.Icc 0 1, edge P ε c A d Q ≤ N * ε := by
@@ -162,15 +162,12 @@ lemma covers {K : ℝ} (hK : 0 < K) (hc : K * Form.dot (1:Form v) 1 < c) (hk : N
   · rw [hz, zero_sub]; exact neg_lt_neg hc'
   · rw [hz, charge_size, zero_add]; exact add_lt_add_right hc' _
 
-open Filter
-open scoped Topology
-
 public theorem best (hO : O.Basic) (hp : Pulsates H) : H.Best where
   toBasic := hO
   near := by
     intro x hx δ hd
     obtain ⟨K, hK, make⟩ := hp
-    obtain ⟨c, hc⟩ := exists_gt (K * Form.dot (1:Form v) 1)
+    obtain ⟨c, hc⟩ := exists_gt (K * Form.dot (1 : Form v) 1)
     have hc0 : 0 < c :=
       lt_of_le_of_lt (mul_nonneg hK.le (Form.dot_nonneg zero_le_one zero_le_one)) hc
     have he : 0 < δ / 64 := by positivity
@@ -182,9 +179,10 @@ public theorem best (hO : O.Basic) (hp : Pulsates H) : H.Best where
     apply test_normal
     intro b k hk
     obtain ⟨p, hp⟩ := make _ _ hk.pd (covers hK hc hk hn.le hy) b _ he
-    have hn' : N * dist y x ≤ δ/64 := by rw [mul_comm]; exact ((lt_div_iff₀ hn).mp hnear).le
-    have h := apply_pulse hO (hx.limits hO) hc0 ha hlip hn hb hk
-      (hedge _ ⟨quad_nonneg k, hk.quad_one⟩) hy hn' hp
+    have hn' : N * dist y x ≤ δ / 64 := by rw [mul_comm]; exact ((lt_div_iff₀ hn).mp hnear).le
+    have h :=
+      apply_pulse hO (hx.limits hO) hc0 ha hlip hn hb hk (hedge _ ⟨quad_nonneg k, hk.quad_one⟩) hy
+        hn' hp
     rw [map_add, map_smul, smul_eq_mul, hk.tr]
     exact h.trans_eq (by ring)
 

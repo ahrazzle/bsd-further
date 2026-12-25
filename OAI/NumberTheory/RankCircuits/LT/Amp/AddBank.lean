@@ -17,6 +17,9 @@ open Multiplicative
 def Spot.ballA (v : Spot K r) : Subgroup (Multiplicative v.F) :=
   if r = none then ⊥ else AddSubgroup.toSubgroup v.int.toAddSubgroup
 
+def B.ballA (K : Type) [Field K] [NumberField K] (r : Row) : Subgroup (Multiplicative (B K r)) :=
+  if r = none then ⊥ else AddSubgroup.toSubgroup (int K r).toAddSubgroup
+
 abbrev Place.ballA (v : Place K) := v.spot.ballA
 
 /- Local helpers for less expensive defeq in kernel replay. -/
@@ -48,6 +51,10 @@ end Spot
 
 namespace B
 
+@[simp] lemma ballA_none : ballA K none = ⊥ := by simp [ballA]
+lemma ballA_some :
+    ballA K (some p) = AddSubgroup.toSubgroup (int K (some p)).toAddSubgroup := by simp [ballA]
+
 end B
 
 lemma Place.ballA_late : ∀ᶠ v : Place K in cofinite, v.ballA =
@@ -63,8 +70,8 @@ abbrev placeA : Bank (Multiplicative (Ade K)) (fun v : Place K => Multiplicative
   send v := AddMonoidHom.toMultiplicative v.send.toAddMonoidHom
   std v := v.ballA
   compact_std v := v.spot.ballA_compact
-  open_std := Place.cofinite_iff.mpr (cofinite_row.mpr
-    (Eventually.of_forall fun _ v => v.ballA_open))
+  open_std :=
+    Place.cofinite_iff.mpr (cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballA_open))
   get_send v x := v.read_send (toAdd x)
   get_send_of_ne h x := Place.read_send_of_ne h (toAdd x)
   ext := (placeDisplay K).extA

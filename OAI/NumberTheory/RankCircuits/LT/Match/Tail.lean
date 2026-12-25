@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Hush
 
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 local notation "bK" => Ade.placeG K
@@ -19,8 +21,7 @@ local notation "bK" => Ade.placeG K
 namespace Side
 variable (P : Side m K)
 
-def outer : Set (Place K) :=
-  Key.loc '' {j | j ≠ P.e}
+def outer : Set (Place K) := Key.loc '' {j | j ≠ P.e}
 
 lemma loc_outer {j} (h : j ≠ P.e) : j.loc ∈ P.outer := ⟨j,h,rfl⟩
 
@@ -86,13 +87,11 @@ lemma tail_note {f} {l : Line K S} (a : Plays f l) : Note f P.tail 1 := by
       (t _ (a.cont.comp (continuous_const.mul continuous_id)))
       tendsto_const_nhds (.of_forall fun i => congrFun (e i) g)
 
-
 abbrev Routes (m : Score E S) := {j : Key E S // j ≠ m.esc}
 
 def pick (j : Routes m) : Place K := (P.dest j.1).loc
 
-def clip (s : Finset (Routes m)) : Parcel K :=
-  (bK).pad (P.pick '' (s : Set _))
+def clip (s : Finset (Routes m)) : Parcel K := (bK).pad (P.pick '' (s : Set _))
 
 lemma clip_empty : P.clip ∅ = 1 := by simp [clip]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Trop.Defs
@@ -90,6 +91,16 @@ theorem nsmul (x : K) (n : ℕ) : n • x ≼ₐ[g] x := by
   induction n with
   | zero => simpa using (zero (g := g) x)
   | succ n ih => simpa only [succ_nsmul] using ih.add rfl
+
+/-- A natural number has at most the size of `1`, since it is a sum of copies of `1`. -/
+theorem natCast (n : ℕ) : (n : K) ≼ₐ[g] 1 := by
+  simpa using nsmul (g := g) (1 : K) n
+
+/-- Dividing by a number that is at least `1` does not increase the size. -/
+theorem div_of_one_le (h : 1 ≤ y) : x / y ≼ₐ[g] x := by
+  apply of_abs_le
+  rw [abs_div]
+  exact div_le_self (abs_nonneg x) (h.trans (le_abs_self y))
 
 end Grow
 

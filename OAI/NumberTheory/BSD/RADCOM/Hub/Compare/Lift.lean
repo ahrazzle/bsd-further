@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.GenericSpec
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
@@ -6,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Anchors
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.PressureIso
+import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Move
 
 /-!
 # Lifting comparisons
@@ -18,7 +20,7 @@ open Sheet OAI.NumberTheory.BSD.RADCOM.Log
 variable {I : Type 1} {W V : Coh} [W.Strict] [V.Strict]
     {A : W.Anchors I} {B : V.Anchors I}
 
-public theorem GenericVia.lift [Envelope.Transports]
+public theorem GenericVia.lift
     {P : Comparison A B}
     {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict]
     (v : P.GenericVia g)
@@ -49,7 +51,7 @@ public theorem GenericVia.lift [Envelope.Transports]
       obtain ⟨x,f,on,i⟩ := cover hX
       obtain ⟨Y,h⟩ := lift x
       exact ⟨_,_,⟨x,rfl,h⟩, f.inv, by wt, i.inv⟩
-  refine (Envelope.Transports.extend log rk ?_).elim ?_
+  refine (log.extend rk ?_).elim ?_
   · rintro X Y U ⟨x,rfl,h⟩ hu
     have le : g.cut U ≤ (v.iso x).src.full := by
       rw [(v.on x).src]
@@ -97,7 +99,7 @@ theorem Via.uniform {P : Comparison A B} {F : W.Map V}
     Pens.ext rfl (funext fun j => v.cut (le j))
   rw [← (F.bundle (A.bundle x)).P_iso (v.on x) (v.isIso x), eq, deep x _ _ hp le]
 
-public theorem theory [GenericViaTheory] [Envelope.Transports] :
+public theorem theory [GenericViaTheory] :
     ComparisonTheory where
   extend P cover := by
     obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := GenericViaTheory.generic P cover

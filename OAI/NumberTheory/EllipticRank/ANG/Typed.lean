@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Studio
@@ -107,9 +108,11 @@ lemma Typed.every {c : E.lex.Chart} (h : Typed k x) (m : Uses c x) :
 lemma hue_spot {F : LEX.Env} {c : F.Chart} {p : F.Spot}
     (a : Wind.Chart F.S ι) (m : p ∈ c) (f : p.Sym → A) :
     Hue a (gallery c) k ((f ∘ p.sym) ∘ c.emb) ↔ Hue a p.st k f := by
-  rw [show (f ∘ p.sym) ∘ c.emb = f ∘ c.ctx.sym ⟨p,m⟩ from
-    funext fun z => congrArg f (LEX.Env.Chart.emb_at m z)]
-  exact hue_sym a c.ctx ⟨p,m⟩ f
+  obtain ⟨i, hi⟩ := c.enum.surjective ⟨p,m⟩
+  obtain rfl : (c.enum i).val = p := congrArg Subtype.val hi
+  rw [show (f ∘ (c.enum i).val.sym) ∘ c.emb = f ∘ c.ctx.sym i from
+    funext fun z => congrArg f (LEX.Env.Chart.emb_enum c z i)]
+  exact hue_sym a c.ctx i f
 
 lemma Typed.spot {p : E.lex.Spot} (g : ∀ᶠ c in E.lex.charts, p ∈ c)
     {f : p.Sym → A} (h : Hue E.a p.st k f) :

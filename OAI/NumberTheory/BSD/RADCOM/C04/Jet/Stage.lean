@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Expense
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
@@ -56,7 +57,6 @@ lemma reads (i : ι) : ReadsOnly (M.film i) ↑({i} : Finset ι) := by
   intro u y z h
   exact show M.test u (y i) → M.test u (z i) by rw [h (show i ∈ _ by simp)]; exact id
 
-
 variable {T : First} [Fintype ι] [DecidableEq ι]
 
 def cut (p : Page T E ι) (i : ι) (c : C04.FA.Color E k) (v : ℝ) : p.L v :=
@@ -78,8 +78,7 @@ variable (G : Stage C D a c w)
 
 abbrev arena := G.X.arena G.ρ
 
-def cut (v : ℝ) (M : Motif E k) (n : G.Ω) : (G.p n).L v :=
-  M.cut (G.p n) G.i c v
+def cut (v : ℝ) (M : Motif E k) (n : G.Ω) : (G.p n).L v := M.cut (G.p n) G.i c v
 
 def run (M : Motif E k) : G.X.L := G.X.cone.lim (G.cut w M)
 
@@ -125,7 +124,6 @@ lemma run_len {M} {f : ℝ} (hf : ∀ᶠ n in G.U, len (G.cut w M n) = f) :
     len (G.run M) = f :=
   tendsto_nhds_unique (G.X.cone.tendsto_len' _) (tendsto_const_nhds.congr' (hf.mono fun _ => Eq.symm))
 
-
 variable {M : Motif E k} {v : ℝ} {B : Box}
 
 lemma cut_bare (n) [(G.T n).Valid] (hv : B.mass ≤ v) :
@@ -136,8 +134,6 @@ lemma len_bare (hw : B.mass ≤ w) : len (G.run (bare B)) = G.scale * B.mass := 
   apply G.run_len
   filter_upwards [G.base] with n ⟨_,h⟩
   rw [G.cut_bare n hw, (G.p n).packet_len hw, h.scale]
-
-variable [JetRowThm]
 
 lemma tendsto_len (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v) :
     Tendsto (fun n => len (G.cut v M n)) G.U (𝓝 (len (G.run M))) := by
@@ -153,14 +149,12 @@ lemma inside (M) (hw : M.B.mass ≤ w) : G.run M ≤ G.run (bare M.B) := by
   rw [G.cut_bare n hw]
   exact h.page.event_inside hw _ (named h.sub M.P) (M.desc _)
 
-
 lemma len_cap (M) (hw : M.B.mass ≤ w) : len (G.run M) ≤ G.scale * M.B.mass :=
   (len_mono (G.inside _ hw)).trans_eq (G.len_bare hw)
 
 end Stage
 
-def std (D a : ℝ) (B : Box) (P : Label E k) (v : ℝ) :=
-  boxRate D k B v + B.avgNu * Jet.rate E a P a
+def std (D a : ℝ) (B : Box) (P : Label E k) (v : ℝ) := boxRate D k B v + B.avgNu * Jet.rate E a P a
 
 lemma std_nonneg (hc : Ceiling E C D) (ha : 0 ≤ a)
     (B) (P : Label E k) {v} (hv : 0 ≤ v) :
@@ -170,7 +164,7 @@ lemma std_nonneg (hc : Ceiling E C D) (ha : 0 ≤ a)
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) {v : ℝ}
+variable (G : Stage C D a c w) {v : ℝ}
 
 lemma bill_std (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v) :
     G.bill v M ≤ ENNReal.ofReal (len (G.run M) * std D a M.B M.P v) := by
@@ -179,7 +173,6 @@ lemma bill_std (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v) :
   simpa only [cut, Motif.cut, std, Finset.sum_singleton, h.span] using
     h.page.expense_full G.ceil h.price h.sub c hv (fun _ => rational h.sub M.P)
       (M.desc _) (M.reads G.i)
-
 
 lemma bill_finite (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v) : G.bill v M ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (G.bill_std M hw hv)

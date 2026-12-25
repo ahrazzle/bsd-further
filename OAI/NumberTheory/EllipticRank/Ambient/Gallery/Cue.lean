@@ -14,21 +14,18 @@ namespace Production
 variable (z : Production)
 
 /-- Bundle made of plain keys (no size condition here). -/
-def Cue {S : z.Shape} (x : z.Ore S) :=
-  ∀ i, z.script.plain z.shard (.key (x.l.slot i))
+def Cue {S : z.Shape} (x : z.Ore S) := ∀ i, z.script.plain z.shard (.key (x.l.slot i))
 
-theorem cue_prod {S T : z.Shape} {x : z.Ore S} {y : z.Ore T} (h : z.Cue x) (g : z.Cue y) :
-    z.Cue (x.prod y) := by
-  rintro (i|j)
+theorem cue_prod {S T : z.Shape} {x : z.Ore S} {y : z.Ore T} (h : z.Cue x) (g : z.Cue y)
+    : z.Cue (x.prod y) := by
+  rintro (i | j)
   · exact h i
   · exact g j
 
 /-- The actual mask demo. -/
-abbrev sample (k : z.U) : z.Demo z.shard :=
-  z.cast.x.packet (.key (.mark (.mask (some k))))
+abbrev sample (k : z.U) : z.Demo z.shard := z.cast.x.packet (.key (.mark (.mask (some k))))
 
-abbrev masked (k : z.U) : z.Ore z.Satchel :=
-  Bundle.single z.frame.C (.mark (.mask (some k)))
+abbrev masked (k : z.U) : z.Ore z.Satchel := Bundle.single z.frame.C (.mark (.mask (some k)))
 
 lemma cue_masked (k : z.U) : z.Cue (z.masked k) := by
   intro _; trivial
@@ -36,7 +33,8 @@ lemma cue_masked (k : z.U) : z.Cue (z.masked k) := by
 /-- Repeating the mask primitive (one copy per strand). -/
 def Panel.lot {z} {S} (p : Panel z S) (k : z.U) : z.Ore p.Sock :=
   letI := Fintype.ofFinite p.T
-  (SlotList.ofFamily (fun _ : p.T => Script.Key.mark (t := z.script) (.mask (some k)))).wrap z.frame.C
+  (SlotList.ofFamily (fun _ : p.T => Script.Key.mark (t := z.script) (.mask (some k)))).wrap
+    z.frame.C
 
 lemma cue_lot {S} (p : Panel z S) (k) : z.Cue (p.lot k) := fun _ => z.cue_masked k ()
 
@@ -45,8 +43,7 @@ variable {S T : z.Shape}
 /-- Physical context. -/
 abbrev floor (x : z.Ore S) := z.cast.x.cues x.ctx
 abbrev call (x : z.Ore S) : (z.floor x).Ω → S.Label := z.cast.x.messages x.ctx
-abbrev hear (x : z.Ore S) (f : S.Hom T) (a : (z.floor x).Ω) : T.Label :=
-  fun i => f (z.call x a i)
+abbrev hear (x : z.Ore S) (f : S.Hom T) (a : (z.floor x).Ω) : T.Label := fun i => f (z.call x a i)
 
 lemma call_injective (x : z.Ore S) : Function.Injective (z.call x) := by
   intro a b e

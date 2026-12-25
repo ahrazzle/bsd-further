@@ -13,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B C K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B C K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 namespace Device
 variable [CommSemiring A] [Algebra K A]
@@ -48,7 +47,6 @@ lemma prod_prod (D E F G : Device S A) :
   · intro; exact mul_mul_mul_comm ..
   · intro; exact add_add_add_comm ..
 
-
 lemma Stock.prod (h : Stock P D) (i : Stock P E) : Stock P (D.prod E) :=
   ⟨h.base.trans (i.fst D), (prod_prod ..).le.trans (h.clone.prod i.clone)⟩
 
@@ -57,19 +55,11 @@ section Map
 variable [CommSemiring B] [Algebra K B]
 variable {H : Type*} [FunLike H A B] [AlgHomClass H K A B]
 
-lemma map_one_device (f : H) : Same P ((pure 1).map f) (pure 1) :=
-  same_equiv (.refl _) (fun _ _ _ h => h) (fun _ => map_one f) (fun _ => rfl)
-
 lemma map_prod_device (D E : Device S A) (f : H) :
     Same P ((D.prod E).map f) ((D.map f).prod (E.map f)) :=
   same_equiv (.refl _) (fun _ _ _ h => h) (fun _ => map_mul f ..) (fun _ => rfl)
 
-lemma Stock.map (h : Stock P D) (f : H) : Stock P (D.map f) :=
-  ⟨(map_one_device f).ge.trans (h.base.map f),
-   (map_prod_device ..).ge.trans (h.clone.map f)⟩
-
 end Map
-
 
 variable {I : Type} [Fintype I]
 
@@ -101,7 +91,6 @@ lemma pi_closed (M : Device S A → Prop)
     exact pi_closed M congr base mul (fun _ => h _)
 termination_by Fintype.card I
 decreasing_by exact Fintype.card_subtype_lt (x := i) (fun e => e rfl)
-
 
 lemma stock_pi {D : I → Device S A} (h : ∀ i, Stock P (D i)) : Stock P (pi D) :=
   pi_closed (Stock P) (P:=P) (fun _ _ e hh => hh.same e.symm) stock_one (fun _ _ => Stock.prod) h

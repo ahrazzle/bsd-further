@@ -29,8 +29,6 @@ def Echo (g : G) (R m : Span F) : Prop := ∀ ⦃a⦄, a ∈ R → g • a - a �
 
 variable {H : Subgroup G} {R m S : Span F} {x y : F} {g : G}
 
-lemma Echo.one : Echo (1 : G) R m := fun _ _ => by rw [one_smul]; silk
-
 lemma Sends.unit (h : Sends g R S) (hx : UnitAt R x) : UnitAt S (g • x) := by
   have he : (g • x)⁻¹ = g • x⁻¹ :=
     (map_inv₀ (MulSemiringAction.toRingHom G F g) x).symm

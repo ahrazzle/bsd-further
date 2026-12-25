@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 
@@ -14,10 +15,11 @@ variable {L M : Type*}
 section
 variable [Len L] [Len M]
 
-/-- `f` maps regular domain onto regular domain, with scores changing by
-a specified positive affine map. -/
-structure ScoreCover (D : Deg L ℝ) (E : Deg M ℝ)
-    (f : L → M) (t u a b : ℝ) : Prop where
+/--
+`f` maps regular domain onto regular domain, with scores changing by
+a specified positive affine map.
+-/
+structure ScoreCover (D : Deg L ℝ) (E : Deg M ℝ) (f : L → M) (t u a b : ℝ) : Prop where
   pos : 0 < a
   reg {x} : D.Reg x → E.Reg (f x)
   onto {y} : E.Reg y → ∃ x, D.Reg x ∧ f x = y

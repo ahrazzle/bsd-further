@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Act
 
@@ -35,8 +36,7 @@ lemma submit_sketch [Finite α] [Finite ξ] [Nonempty ξ] (q : Sketch F α ξ)
   simp only [add_eq, map_add, map_sum, Charge.Card.pre_dusk, pre_stamp]
   rfl
 
-def rent (P : Package D F α) (v : FinPlace F) (j) (d) :=
-  pay d (P.state v j)
+def rent (P : Package D F α) (v : FinPlace F) (j) (d) := pay d (P.state v j)
 
 lemma crate_price {P : Package D F α} (ready : P.Ready) (v j d) :
     tab d (crate P v j) = rent P v j d :=
@@ -72,15 +72,19 @@ variable {z : Bool → ∀ v, c.Sample v → ℝ}
 variable [Finite ξ]
 
 /-- Victory with chosen award. -/
-structure Settle (P : Package c.deck F α) (G : Gala c) (s r k : ℝ)
-    (x : Play c ξ) (b : ℝ) (z : Bool → ∀ v, c.Sample v → ℝ)
-    (a : Act F α P.Ω ξ) (q : Show F α ξ) (U : ℝ) : Prop where
+structure Settle
+    (P : Package c.deck F α)
+    (G : Gala c) (s r k : ℝ) (x : Play c ξ) (b : ℝ) (z : Bool → ∀ v, c.Sample v → ℝ)
+    (a : Act F α P.Ω ξ) (q : Show F α ξ) (U : ℝ)
+    : Prop where
   hs : 0 < s
   hr : 0 < r
   hk : 0 < k
   hA : A.Nonempty
-  valid : Act.Valid P G s r x Eq (fun i j => P.read i = P.read j)
-    (k*b - packageFee P c.rhythm.mass r) a
+  valid
+    : Act.Valid P G s r x Eq
+      (fun i j => P.read i = P.read j)
+      (k * b - packageFee P c.rhythm.mass r) a
   ready : P.Ready
   revenue : Revenue (means c.table G.lift) P
   award : Award (means c.table G.lift) P q U
@@ -252,11 +256,11 @@ lemma Settle.close [WardAPI] [SecantAPI] [Nonempty ξ] (H : Settle P G s r k x b
 public theorem economics [WardAPI] [SecantAPI] : EconomicsAPI := by
   constructor
   intro F M A _ hA c G ξ _ _ s r k b hs hr hk x win z hb hp v
-  obtain ⟨P,ok,a,ha⟩ := win
-  obtain ⟨q,hq,hsub⟩ := submit_sketch a.q (fun _ _ => ha.separate) P
-  obtain ⟨U,hU⟩ := G.prizes.award ok q
+  obtain ⟨P, ok, a, ha⟩ := win
+  obtain ⟨q, hq, hsub⟩ := submit_sketch a.q (fun _ _ => ha.separate) P
+  obtain ⟨U, hU⟩ := G.prizes.award ok q
   have H : Settle P G s r k x b z a q U :=
-    ⟨hs,hr,hk,hA,ha,G.prizes.ready ok,G.prizes.revenue ok,hU,hq,hsub,hb,hp⟩
+    ⟨hs, hr, hk, hA, ha, G.prizes.ready ok, G.prizes.revenue ok, hU, hq, hsub, hb, hp⟩
   exact H.close v
 
 end OAI.NumberTheory.BSD.RADCOM.CT

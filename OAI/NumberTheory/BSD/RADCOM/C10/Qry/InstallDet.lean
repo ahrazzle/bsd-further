@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Determinant update for installing pins
@@ -21,7 +21,10 @@ omit [Finite I] in
 private lemma swap_schur (A : HMat I) :
     (1 : HMat R.J).schur R.mat.adj A = A - R.mat.cov := by
   unfold HMat.schur
-  hmat [(HMat.posDef_one (ι := R.J)).mul_inv]
+  have h1 : (1 : HMat R.J)⁻¹.mat = 1 := by
+    have := (HMat.posDef_one (ι := R.J)).mul_inv
+    simp only [qmat_simp] at this; exact this
+  apply HMat.ext; simp only [qmat_simp, h1]
 
 lemma det_precision_sub (h : A.PosDef) :
     (A - R.mat.cov).det = A.det * (R.res A⁻¹).det := by

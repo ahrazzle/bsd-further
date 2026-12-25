@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Objects
 
@@ -55,22 +56,24 @@ end
 meta section
 open Lean
 
-def pos (n : Expr) : Asm Wire :=
-  prop (mkApp (mkConst ``positive) n)
+def pos (n : Expr) : Asm Wire := prop (mkApp (mkConst ``positive) n)
 
 /-- Partial splitting of a normalized exponent. -/
 def summands? (n : Expr) : Option (Expr × Expr) :=
-  if n.isAppOfArity ``Nat.add 2 then some (n.appFn!.appArg!, n.appArg!)
+  if n.isAppOfArity ``Nat.add 2 then
+    some (n.appFn!.appArg!, n.appArg!)
   else if let .lit (.natVal k) := n then
     if k >= 2 && k <= 32 then
-      let b := if k <= 6 then 1 else k/2
-      some (mkRawNatLit (k-b), mkRawNatLit b)
-    else none
-  else none
+      let b := if k <= 6 then 1 else k / 2
+      some (mkRawNatLit (k - b), mkRawNatLit b)
+    else
+      none
+  else
+    none
 
 def freePower (a b : Node) (n : Expr) : Asm Unit := do
-  let p := #[a.val,n]
-  modifyQueue fun q => { q with powers := q.powers.push (a,n,b) }
+  let p := #[a.val, n]
+  modifyQueue fun q => { q with powers := q.powers.push (a, n, b) }
   diagRule b a (← app ``powerDiag p)
   let z ← s0
   infer #[← le b z] (← le a z) (← app ``powZeroBack p)
@@ -84,26 +87,27 @@ def freePower (a b : Node) (n : Expr) : Asm Unit := do
   let hn ← pos n
   if let .lit (.natVal k) := n then
     if k > 0 then
-      «assert» hn (mkApp (mkConst ``positiveLit) (mkRawNatLit (k-1)))
+      «assert» hn (mkApp (mkConst ``positiveLit) (mkRawNatLit (k - 1)))
   infer #[hn] (← le b x) (← app ``splitLE p)
   infer #[hn] (← le x b) (← app ``splitGE p)
 
 partial def sPow (a : Node) (n : Expr) : Asm Node := do
-  node (← app ``s_pow #[a.val,n]) fun b => do
-    if let some (u,v) := summands? n then
-      asProd b (← sPow a u) (← sPow a v) (← app ``powAdd #[a.val,u,v])
+  node (← app ``s_pow #[a.val, n]) fun b => do
+    if let some (u, v) := summands? n then
+      asProd b (← sPow a u) (← sPow a v) (← app ``powAdd #[a.val, u, v])
     else if n == mkRawNatLit 0 then
       equate b (← s1) (← app ``powZeroEx #[a.val])
     else if n == mkRawNatLit 1 then
       equate b a (← app ``powOneEx #[a.val])
-    else freePower a b n
+    else
+      freePower a b n
 
 def finishPowers : Asm Unit := do
   let ps := (← get).layout.queue.powers
-  for (a,n,b) in ps do
-    for (x,m,y) in ps do
+  for (a, n, b) in ps do
+    for (x, m, y) in ps do
       if b.i != y.i && n == m then
-        infer #[← le a x] (← le b y) (← app ``powMono #[a.val,x.val,n])
+        infer #[← le a x] (← le b y) (← app ``powMono #[a.val, x.val, n])
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Silk.Weave

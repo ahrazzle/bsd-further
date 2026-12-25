@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Net
 
@@ -12,7 +13,8 @@ A rectangle on any axes, as opposed to a paired generator
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones
 
-@[ext] structure Rect (Λ : Type*) where
+@[ext]
+structure Rect (Λ : Type*) where
   b : Box
   axes : Finset (ℕ ⊕ ℕ)
   g : ℕ ⊕ ℕ → Λ
@@ -28,12 +30,10 @@ structure Rect.Valid (r : Rect Λ) (B : Box) (A : Finset (ℕ ⊕ ℕ)) : Prop w
 def Net.anyRect [Lattice L] (n : Net Λ L) (r : Rect Λ) : L :=
   packetRect (n.box r.b) n.packet r.axes r.g r.d
 
-def Pairing.axes (p : Pairing Λ) (s : Finset ℕ) : Finset (ℕ ⊕ ℕ) :=
-  s.disjSum (s.image p.j)
+def Pairing.axes (p : Pairing Λ) (s : Finset ℕ) : Finset (ℕ ⊕ ℕ) := s.disjSum (s.image p.j)
 
 /-- Inverse at used axes. -/
-def Pairing.inv (p : Pairing Λ) : ℕ → ℕ :=
-  Function.invFunOn p.j p.s
+def Pairing.inv (p : Pairing Λ) : ℕ → ℕ := Function.invFunOn p.j p.s
 
 def Grant.toRect (r : Grant Λ) (p : Pairing Λ) (s : Finset ℕ) : Rect Λ where
   b := r.b

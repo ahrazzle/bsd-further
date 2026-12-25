@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Realize
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Launch
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Extend
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Laws
 
 /-! # Flying a coil program -/
 
@@ -16,7 +18,6 @@ open Polynomial
 
 namespace Wing
 variable {B A : Type} {S : Scene}
-
 
 lemma congr_dev {X : Type} {l l' : Layout B X} {w w' : X → ℝ} {h h'} {f : X → A}
     (el : l = l') (ew : ∀ x, w x = w' x) :
@@ -36,7 +37,6 @@ lemma pure_supp (a : A) :
     (Device.pure (S:=ℝ) a).loc.supp = ∅ := by
   ext s; simp [Layout.supp]
 
-
 variable [CommRing A]
 
 /-- Add a mask row (one port redundant). -/
@@ -55,7 +55,6 @@ lemma fly_addMask (g : ℝ → B) (d : ℝ)
 
 open Spectrum Momentum
 
-
 variable {p : Nat.Primes}
 variable [Algebra (Cp p) A]
 
@@ -73,7 +72,7 @@ lemma mint_mask (i : State S p) (u : Duo S.Site) (c : ℝ) (x : A)
 
 variable {F : Frame S} {s a b d : ℝ} {v : F.M}
 
-def rebate (s a b T : ℝ) := -(2*s * Real.log T + 2*s * Real.log (2*s/(b+a)))
+def rebate (s a b T : ℝ) := -(2 * s * Real.log T + 2 * s * Real.log (2 * s / (b + a)))
 
 lemma rebate_lim (t : Apex F) (x : F.M)
     (hv : ‖v‖ = 1) (hd : 0 ≤ d) (hs : 0 < s) (ha : 0 < a) (hb : 0 < b)
@@ -97,7 +96,6 @@ lemma rebate_lim (t : Apex F) (x : F.M)
   rw [gap,mul_div_mul_left _ _ hd.ne'] at lim
   refine (tendsto_sub_nhds_zero_iff.mpr lim).congr (fun i => ?_)
   unfold rebate u; ring
-
 
 variable (p)
 
@@ -144,7 +142,6 @@ lemma compile (k : ℕ) (hs : 0 < s) (ha : 0 < a) (hb : 0 < b) (g : ℕ → A) :
     · change Pair.mk _ _ = ⟨F.site (x+t.w), -t.a/i.t⟩
       simp [w,e,←mul_neg,mul_div_assoc]
 
-
 lemma index (k : ℕ) (C : ℝ) :
     ∃ j : ℤ, ∀ i : ℕ, i < k → scale p (j+i) * C ≤ Real.log p.val := by
   suffices ∀ᶠ n : ℕ in atTop, ∀ i : Fin k, scale p (-n+i.val) * C ≤ Real.log p.val by
@@ -161,38 +158,50 @@ lemma index (k : ℕ) (C : ℝ) :
 
 end Wing
 
-
-open Spectrum Momentum
-
-theorem realize_provider [CellAPI] : RealizeAPI := by
-  constructor
-  intro p α _ _ f k a b s ha hb hs R
-  obtain ⟨j,hj⟩ := Wing.index p k (R * (s * (b-a)/2))
+theorem realize {p : Nat.Primes} {α : Type} [Finite α] [Nonempty α]
+    (f : α → Ainf p) (k : ℕ) {a b s : ℝ} (ha : 0 < a) (hb : a < b) (hs : 0 < s) (R : ℝ) :
+    ∃ D : ℕ → Device ℝ (α → Cp p),
+      (∀ t, Countable (D t).X) ∧ (∀ t, (D t).loc.supp ⊆ {0, s, -s}) ∧
+        ∀ {S : Scene} (F : Spectrum.Frame S) (x v : F.M), ‖v‖ = 1 → ∀ d ∈ Set.Icc 0 R,
+          stamp S p (F.site x) f + flown F D x v d
+            = digit F x f k (fun q => d * tent a b s ⟪v,q⟫) := by
+  obtain ⟨j, hj⟩ := Wing.index p k (R * (s * (b - a) / 2))
   have gj := scale_pos p j
-  obtain ⟨D,cnt,supp,eq⟩ := Wing.compile p k hs
-    (mul_pos gj (mul_pos hs ha)) (mul_pos gj (mul_pos hs (ha.trans hb))) (Apex.seed f j)
-  refine ⟨D,cnt,supp,?_⟩
+  obtain ⟨D, cnt, supp, eq⟩ :=
+    Wing.compile p k hs (mul_pos gj (mul_pos hs ha)) (mul_pos gj (mul_pos hs (ha.trans hb)))
+      (Apex.seed f j)
+  refine ⟨D, cnt, supp, ?_⟩
   intro S F x v hv d h
-  obtain ⟨hd,hd'⟩ := h
+  obtain ⟨hd, hd'⟩ := h
 
   have ds := mul_nonneg hd hs.le
-  let t : Apex F := ⟨(d*s) • v, d*s*a,d*s*b,by
-    rcases hd.eq_or_lt with rfl|hd
-    · left; simp
-    · right
-      exact ⟨smul_ne_zero (mul_pos hd hs).ne' (norm_ne_zero_iff.mp (by rw [hv]; simp)),
-        by positivity,mul_le_mul_of_nonneg_left hb.le ds⟩⟩
+  let t : Apex F := ⟨
+    (d * s) • v,
+    d * s * a,
+    d * s * b,
+    by
+      rcases hd.eq_or_lt with rfl | hd
+      · left; simp
+      · right
+        exact ⟨
+          smul_ne_zero (mul_pos hd hs).ne' (norm_ne_zero_iff.mp (by rw [hv]; simp)),
+          by positivity,
+          mul_le_mul_of_nonneg_left hb.le ds
+        ⟩
+  ⟩
   have prof : (fun q => d * tent a b s ⟪v,q⟫) = t.profile := by
     funext q
     unfold Apex.profile Apex.rawLine tent
-    simp only [t,real_inner_smul_left]
-    rw [← mul_assoc, posPart_def, mul_max_of_nonneg _ _ ds, mul_zero,
-      mul_min_of_nonneg _ _ ds,posPart_def]
+    simp only [t, real_inner_smul_left]
+    rw [← mul_assoc, posPart_def, mul_max_of_nonneg _ _ ds, mul_zero, mul_min_of_nonneg _ _ ds,
+      posPart_def]
     ring_nf
-  rw [flown,eq F x v hv d hd (t.rescore _ gj) rfl
-    (by dsimp [Apex.rescore,t]; ring) (by dsimp [Apex.rescore,t]; ring),prof]
+  rw [flown,
+    eq F x v hv d hd (t.rescore _ gj) rfl (by dsimp [Apex.rescore, t]; ring)
+      (by dsimp [Apex.rescore, t]; ring),
+    prof]
   refine t.run_seed j (fun i hi => le_trans ?_ (hj i hi))
   gcongr
   · exact (scale_pos ..).le
-  rw [show (t.b-t.a)/2 = d*(s*(b-a)/2) by dsimp [t]; ring]
+  rw [show (t.b - t.a) / 2 = d * (s * (b - a) / 2) by dsimp [t]; ring]
   exact mul_le_mul_of_nonneg_right hd' (by have := sub_pos.mpr hb; positivity)

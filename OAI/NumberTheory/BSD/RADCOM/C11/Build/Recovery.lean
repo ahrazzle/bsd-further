@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimit
@@ -19,7 +20,7 @@ variable {C : RankCone u L M}
 
 lemma EILimit.recover_pair (h : EILimit C d D e E)
     {x y} (hx : D.Reg x) (hy : D.Reg y) (le : x ≤ y) :
-    ∃ xs ys, xs ≤ ys ∧ VRecover u C.Rep d D xs x ∧ VRecover u C.Rep d D ys y := by
+    ∃ xs ys, xs ≤ ys ∧ Recover u C.Rep d D xs x ∧ Recover u C.Rep d D ys y := by
   obtain ⟨xs,hx⟩ := h.relax.upper hx
   obtain ⟨ys,hy⟩ := h.relax.upper hy
   exact ⟨_,_,inf_le_sup,h.recover_inf_sup hx hy le⟩

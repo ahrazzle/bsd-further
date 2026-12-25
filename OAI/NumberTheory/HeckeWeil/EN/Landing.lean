@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.Launch
+public import OAI.NumberTheory.HeckeWeil.EN.Anchors
+public import OAI.NumberTheory.HeckeWeil.EN.Host
 public import OAI.NumberTheory.HeckeWeil.EN.CorePith
 public import OAI.NumberTheory.HeckeWeil.AR.Height
 public import OAI.NumberTheory.HeckeWeil.G.Beam
@@ -15,7 +16,6 @@ We also check external optimizer closure.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -116,8 +116,6 @@ instance : Conical L.xx.geo where
   mul ht hr _ := L.xx.ext (dil_mul ht hr _)
   dist_scale ht x y := dist_dil ht (L.xx.val x) (L.xx.val y)
   radial ht hr x := dist_dil_self ht hr (L.xx.val x)
-
-@[simp] lemma val_dil (t : ℝ) (x : L.X A) : L.xx.val (dil t x) = dil t (L.xx.val x) := rfl
 
 /-- Solar map restricted to fitting core. -/
 def R (v) (x : L.X A) : L.Y v A :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Spur
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} {s t : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 open Square.Curve
 
@@ -19,7 +18,6 @@ namespace Dawn
 variable (d : Dawn o)
 include d
 
-variable [SQ.Soundness] [SQ.Tight]
 variable {k k' : SQ.Setup z.main} {c v : z.main.G.R}
 
 lemma stable_strong
@@ -34,7 +32,7 @@ lemma stable_strong
     (by trop -triggers only [hs,g]) c0 (cm.mono g) (vm.mono g)
   exact ⟨U,st.weaken gap,by rtrop -triggers only [mx,edge_v p.fG,edge_v p'.fG,g]⟩
 
-omit d [SQ.Tight] in
+omit d in
 lemma sec_degree
     (p : Post z k) (hs : s.Good k.f) {U}
     (st : z.main.Stable s k.Ω U)
@@ -49,7 +47,7 @@ lemma sec_degree
   have le := k.toFixture.vol_tax s
   have a : k.f.Mod ((z.main.slot s 0 k.base).d U).val := by
     trop -triggers only [e,i,paid,m,le,g]
-  rtrop -triggers only [e,le,g,p.fG,k.body_strong hs k.f.mod_zero st a,edge_v p.fG,
+  rtrop -triggers only [e, le, g, p.fG, k.body_strong hs st a, edge_v p.fG,
     Scale.res_approx (m.mono p.fG)]
 
 lemma slot_peak_ge
@@ -69,7 +67,7 @@ lemma slot_peak_ge
   have m' := m.mul_left (z:=2*c) (by rtrop -triggers only [cm,edge_v p.fG])
   trop -triggers only [e,l,mx,m']
 
-omit d [SQ.Soundness] [SQ.Tight] in
+omit d in
 lemma inv_mu (p : Post z k) (hs : s.Good k.f) :
     0 < z.main.G.res s.mu ∧
       (z.main.G.res s.mu)⁻¹ ≼ₐ[z.main.G.res k.f.v] 1 ∧

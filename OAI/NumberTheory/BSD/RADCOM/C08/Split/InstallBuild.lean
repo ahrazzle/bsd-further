@@ -1,7 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Install
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Lift
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Read
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Exact
+public import OAI.NumberTheory.BSD.RADCOM.C06.Label.LimDefs
+public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.LiftBuild
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.ReadBuild
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Placed
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.PatchLabel
@@ -211,7 +217,7 @@ def near (k : I → K) (j : Idx) (ε : ℝ) : Set I :=
   {i | ∃ y ∈ inner j, dist (k i) y ≤ ε}
 
 
-lemma eventual [LiftTask.{u}] [ReadTask] [VenueTask]
+lemma eventual [VenueTask]
     (char : ℚ →+* (1 : C.Ob).End) (epi : EpiLift C) (ac : ExactComm C)
     (bi : Bi K) (x : F.UPLink) (hx : 0 < x.tgt.rk)
     (L : Label (x.tgt * x.tgt).End K) (hL : L.IsCocycle)
@@ -223,10 +229,10 @@ lemma eventual [LiftTask.{u}] [ReadTask] [VenueTask]
   have lt : ε < 1 := by
     have : rad n ≤ 1 := div_le_self zero_le_one (by simp)
     dsimp [ε]; linarith
-  obtain ⟨δ,d,read⟩ := ReadTask.read C char ac K bi ε e lt
+  obtain ⟨δ,d,read⟩ := read C char ac K bi ε e lt
   obtain ⟨I,_,_,_,_,q,k,m,b⟩ := mesh (K := K) (lt_min e (show 0 < δ/3 by positivity))
   obtain ⟨α,a,read⟩ := read I
-  obtain ⟨s,hs,P,t⟩ := LiftTask.lift C U D F char epi x (L.map q)
+  obtain ⟨s,hs,P,t⟩ := lift C U D F char epi x (L.map q)
   rw [Slot.lab_map _ _ m] at t
   have ps : 0 < s.tgt.rk := by rw [rk_one s hs]; exact one_pos
   have px : 0 < (x*s).tgt.rk := by
@@ -283,33 +289,46 @@ end Install
 
 universe u
 open Install in
-public theorem installTask [UPTheory] [LiftTask.{u}] [ReadTask] [VenueTask] :
-    InstallTask.{u} where
-  install := by
-    intro C _ _ _ _ _ _ ι _ U _ D _ _ _ _ _ _ F _ _ _ _ _ char epi ac
-      K _ _ _ _ _ _ bi x hx L hL
-    choose R hR using fun j => (x*x).cut_surj (L.cut_le_full (outer j))
-    obtain ⟨d,hd,he⟩ := FreeUl.diagonal (eventual char epi ac bi x hx L hL (fun i j => R j i) hR)
-    let c := fun i => Classical.epsilon (fun c : Candidate K (x.src i) =>
-      Good c (fun j => R j i) (d i))
-    have ok := he.mono (fun i h => show Good (c i) _ _ from Classical.epsilon_spec h)
-    let s := F.upLink (X := fun i => (c i).S) ⟨1, .of_forall fun i => (c i).s.le⟩
-    let a := F.upLink (X := fun i => (c i).A) ⟨1, .of_forall fun i => (c i).a.le⟩
-    let h := F.upLink (X := fun i => (c i).H) ⟨1, .of_forall fun i => (c i).h.le⟩
-    refine ⟨s,a,h,by rw [rk_one s (fun i => (c i).s)]; exact one_pos,
-      by rw [rk_one a (fun i => (c i).a)]; exact one_pos,
-      by rw [rk_one h (fun i => (c i).h)]; exact one_pos,
-      fun i => (c i).T, fun i => (c i).t, of_cut ?_⟩
+public theorem install [UPTheory] [VenueTask]
+    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
+    {ι : Type u} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
+    (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]
+    (F : (UP U (fun _ => C)).Map D) [F.Total] [F.PP] [F.LengthPreserving] [F.Sym] [F.IsEquiv]
+    (char : ℚ →+* (1 : C.Ob).End)
+    (epi : EpiLift C)
+    (ac : ExactComm C)
+    (K : Type) [MetricSpace K] [Group K] [IsTopologicalGroup K] [CompactSpace K]
+    [MeasurableSpace K] [BorelSpace K] (bi : Bi K)
+    (x : F.UPLink) (hx : 0 < x.tgt.rk)
+    (L : Label (x.tgt * x.tgt).End K) (hL : L.IsCocycle) :
+    ∃ S A H : F.UPLink, 0 < S.tgt.rk ∧ 0 < A.tgt.rk ∧ 0 < H.tgt.rk ∧
+    let B := x * S * A
+    ∃ T : ∀ i, Label (B.src i * B.src i * H.src i).End K,
+      (∀ i, Test (T i)) ∧
+      (B * B * H).Lim T ((Slot.ampTest (x.tgt * S.tgt) A.tgt H.tgt).lab
+        ((Slot.amp x.tgt S.tgt).lab L)) := by
+  choose R hR using fun j => (x*x).cut_surj (L.cut_le_full (outer j))
+  obtain ⟨d,hd,he⟩ := FreeUl.diagonal (eventual char epi ac bi x hx L hL (fun i j => R j i) hR)
+  let c := fun i => Classical.epsilon (fun c : Candidate K (x.src i) =>
+    Good c (fun j => R j i) (d i))
+  have ok := he.mono (fun i h => show Good (c i) _ _ from Classical.epsilon_spec h)
+  let s := F.upLink (X := fun i => (c i).S) ⟨1, .of_forall fun i => (c i).s.le⟩
+  let a := F.upLink (X := fun i => (c i).A) ⟨1, .of_forall fun i => (c i).a.le⟩
+  let h := F.upLink (X := fun i => (c i).H) ⟨1, .of_forall fun i => (c i).h.le⟩
+  refine ⟨s,a,h,by rw [rk_one s (fun i => (c i).s)]; exact one_pos,
+    by rw [rk_one a (fun i => (c i).a)]; exact one_pos,
+    by rw [rk_one h (fun i => (c i).h)]; exact one_pos,
+    fun i => (c i).T, fun i => (c i).t, of_cut ?_⟩
 
-    intro j
-    let y := x*s*a*(x*s*a)*h
-    have ht := y.cut_self (.of_forall fun i => (c i).T.cut_le_full (inner j))
-    have hr := (Placed.ampTest (x*s) a h).cut ((Placed.amp x s).cut (hR j))
-    have bound := le_of_tendsto_of_tendsto (ht.gap hr) ((lim_rad.comp hd).mul (x*x).rk) (by
-      filter_upwards [ok, hd.eventually (eventually_ge_atTop j.1),
-        hd.eventually (eventually_ge_atTop j.2)] with i g p q using g j p q)
-    rw [zero_mul] at bound
-    erw [Slot.cut_lab, Slot.cut_lab]
-    exact gap_eq_zero.mp (le_antisymm bound (gap_nonneg _ _))
+  intro j
+  let y := x*s*a*(x*s*a)*h
+  have ht := y.cut_self (.of_forall fun i => (c i).T.cut_le_full (inner j))
+  have hr := (Placed.ampTest (x*s) a h).cut ((Placed.amp x s).cut (hR j))
+  have bound := le_of_tendsto_of_tendsto (ht.gap hr) ((lim_rad.comp hd).mul (x*x).rk) (by
+    filter_upwards [ok, hd.eventually (eventually_ge_atTop j.1),
+      hd.eventually (eventually_ge_atTop j.2)] with i g p q using g j p q)
+  rw [zero_mul] at bound
+  erw [Slot.cut_lab, Slot.cut_lab]
+  exact gap_eq_zero.mp (le_antisymm bound (gap_nonneg _ _))
 
 end OAI.NumberTheory.BSD.RADCOM.Split

@@ -70,8 +70,7 @@ lemma pair_ind_eq [ScoreTheory X] (h : g.Supports x) (a : Obj X) :
 end Supports
 
 /-- Index of last point not above `t`, after clipping. -/
-def index (t : ℝ) : Fin (g.n+1) :=
-  ({i | g i ≤ max g.lo t} : Finset _).max' ⟨0, by simp⟩
+def index (t : ℝ) : Fin (g.n + 1) := ({i | g i ≤ max g.lo t} : Finset _).max' ⟨0, by simp⟩
 
 lemma le_index {i} {t} : i ≤ g.index t ↔ g i ≤ max g.lo t :=
   ⟨fun h => (g.strictMono.monotone h).trans (Finset.mem_filter.mp

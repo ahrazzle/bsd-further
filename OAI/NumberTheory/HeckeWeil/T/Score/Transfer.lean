@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Direct
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Toll
 
 /-!
-# Sector transfer of operator cost bounds
+# Sector transfer of column bounds
 -/
 
 @[expose] public noncomputable section
@@ -44,28 +45,33 @@ lemma IsLocal.mask {S : Type} {L : Layout S X} {M : Layout S Y} {A : Matrix Y X 
 
 lemma Tariff.fee_mask (C : Tariff K) {s : X → ℝ} {t : Y → ℝ} {B D} {a b : ℝ}
     (hs : ∀ x ∈ B, s x = a) (ht : ∀ y ∈ D, t y = b) (A : Matrix Y X K) :
-    C.feeOp (maskMat B D A) ≤ ↑(a - b) + C.toll s t A := by
-  refine (C.feeOp_le ..).mpr fun T => ?_
-  rw [mv_maskMat]
-  have h := ((C.marks_project t D _).trans (C.marks_mv s t A (B.indicator T)))
-  rw [C.marks_level (mono_indicator.mpr fun y hy _ => ht y hy),
-    C.marks_level (mono_indicator.mpr fun x hx _ => hs x hx)] at h
-  replace h := add_le_add_left h (↑(-b) : WithBot ℝ)
-  rw [add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero,
-    add_right_comm, add_assoc _ (↑a : WithBot ℝ), ← WithBot.coe_add, add_assoc] at h
-  exact h.trans (add_le_add (C.mass_project ..) le_rfl)
+    C.columnFee (maskMat B D A) ≤ ↑(a - b) + C.columnToll s t A := by
+  refine (C.feeOp_le ..).mpr fun x => ?_
+  by_cases hx : x ∈ B
+  · have e : (fun y => maskMat B D A y x) = D.indicator (fun y => A y x) := by
+      ext y
+      simp [maskMat, hx, Set.indicator]
+    rw [e]
+    have h := (C.marks_project t D _).trans (C.column_le s t A x)
+    rw [C.marks_level (mono_indicator.mpr fun y hy _ => ht y hy), hs x hx] at h
+    replace h := add_le_add_left h (↑(-b) : WithBot ℝ)
+    rw [add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero,
+      add_right_comm, ← WithBot.coe_add, ← sub_eq_add_neg] at h
+    exact h
+  · simp [maskMat, hx, show (fun _ : Y => (0 : K)) = 0 from rfl]
 
 namespace Price
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {C : Tariff K}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {C : Tariff K}
 variable (P : Price E C)
 
-/-- Every box-to-box action charged at a fixed amount plus operator cost. -/
+/-- Every box-to-box action charged at a fixed amount plus the column charge. -/
 def pass (V : View E X) (W : View E Y) (A : Matrix Y X K) (j : WithBot ℝ) : Prop :=
-  ∀ {B D}, Box V B → Box W D → ∀ T,
-    P.book.vval W (mv (maskMat B D A) T) ≤
-      P.book.vval V T + j + C.feeOp (maskMat B D A)
+  ∀ {B D},
+    Box V B → Box W D
+      → ∀ T, P.book.vval W (mv (maskMat B D A) T) ≤
+        P.book.vval V T + j + C.columnFee (maskMat B D A)
 
 lemma pass_local {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A) :
     P.pass L.view M.view A 0 := by
@@ -77,7 +83,7 @@ lemma sc_pass {V : View E X} {W : View E Y} {s : X → ℝ} {t : Y → ℝ}
     (hs : V.Score s) (ht : W.Score t) {A : Matrix Y X K} {j}
     (h : ∀ n, 0 < n → P.pass (V.pow n) (W.pow n) (tpiMat (fun _ => A)) (n • j))
     (T : X → K) :
-    P.score W t (mv A T) ≤ P.score V s T + j + C.toll s t A := by
+    P.score W t (mv A T) ≤ P.score V s T + j + C.columnToll s t A := by
   obtain ⟨u, hu, hv⟩ := finite_cover W.fin
   have g := P.fold hu
   apply le_of_thin
@@ -85,10 +91,10 @@ lemma sc_pass {V : View E X} {W : View E Y} {s : X → ℝ} {t : Y → ℝ}
   filter_upwards [eventually_gt_atTop 0, marginal_light V g.nonneg (half_pos he),
     marginal_light W g.nonneg (half_pos he)] with n hn l k
   let F := tpiMat (fun _ : Fin n => A)
-  have toll : C.toll (tsumScore s n) (tsumScore t n) F = n • C.toll s t A := by
+  have powerToll : C.columnToll (tsumScore s n) (tsumScore t n) F = n • C.columnToll s t A := by
     simpa using! C.toll_pi (fun _ : Fin n => s) (fun _ => t) (fun _ => A)
   rw [show (n : ℝ) * ε = n * (ε / 2) + n * (ε / 2) by ring, WithBot.coe_add, ← add_assoc,
-    nsmul_add, nsmul_add, ← toll]
+    nsmul_add, nsmul_add, ← powerToll]
   refine (P.cut_soft g hv hn ht _).trans (k.bound g.nonneg fun m => ?_)
   have eq : tpow (mv A T) n = mv F (tpow T n) := (mv_pi _ _).symm
   rw [Marginal.cut, eq, ← sum_cut V T, mv_sum, ind_sum]
@@ -109,7 +115,7 @@ lemma sc_pass {V : View E X} {W : View E Y} {s : X → ℝ} {t : Y → ℝ}
 lemma sc_mv {L : Layout E X} {M : Layout E Y} {s : X → ℝ} {t : Y → ℝ}
     (hs : L.view.Score s) (ht : M.view.Score t) {A : Matrix Y X K}
     (h : IsLocal L M A) (T) :
-    P.score M.view t (mv A T) ≤ P.score L.view s T + C.toll s t A := by
+    P.score M.view t (mv A T) ≤ P.score L.view s T + C.columnToll s t A := by
   rw [← add_zero (P.score L.view s T)]
   refine P.sc_pass hs ht (fun n _ => ?_) T
   rw [smul_zero]

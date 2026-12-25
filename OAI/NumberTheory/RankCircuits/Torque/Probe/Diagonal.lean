@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Fourier
@@ -11,9 +12,11 @@ variable {G L B K : Type*} [AddCommGroup G] (s : Shift G L B)
 
 private def orbit : Setoid L where
   r i j := ∃ z, s.go z i = j
-  iseqv := ⟨fun i => ⟨0,s.zero _⟩,
-    by rintro _ _ ⟨z,rfl⟩; exact ⟨-z,s.undo ..⟩,
-    by rintro _ _ _ ⟨z,rfl⟩ ⟨w,rfl⟩; exact ⟨w+z,s.add ..⟩⟩
+  iseqv := ⟨
+    fun i => ⟨0, s.zero _⟩,
+    by rintro _ _ ⟨z, rfl⟩; exact ⟨-z, s.undo ..⟩,
+    by rintro _ _ _ ⟨z, rfl⟩ ⟨w, rfl⟩; exact ⟨w + z, s.add ..⟩
+  ⟩
 
 private def root (i : L) := (Quotient.mk s.orbit i).out
 
@@ -28,9 +31,6 @@ private lemma act (i : L) : s.go (s.addr i) (s.root i) = i :=
 private lemma root_go (i : L) (z) : s.root (s.go z i) = s.root i :=
   congrArg Quotient.out ((Quotient.sound (s:=s.orbit) (a:=i) ⟨z,rfl⟩).symm)
 
-
-
-
 private lemma fixed (i : L) : s.root (s.root i) = s.root i := by
   have h := s.root_go (s.root i) (s.addr i)
   rw [s.act] at h
@@ -38,13 +38,11 @@ private lemma fixed (i : L) : s.root (s.root i) = s.root i := by
 
 variable [Field K] [DecidableEq L] (χ : Bichar G K)
 
-private def rowFn (r : L) (p : G) (i : L) :=
-  if r = s.root i then χ p (s.addr i) else 0
+private def rowFn (r : L) (p : G) (i : L) := if r = s.root i then χ p (s.addr i) else 0
 
 variable [Fintype G]
 
-private def colFn (i r : L) (p : G) :=
-  ∑ z, if i = s.go z r then χ z p else 0
+private def colFn (i r : L) (p : G) := ∑ z, if i = s.go z r then χ z p else 0
 
 private lemma col_go (i r : L) (p z : G) :
     s.colFn χ (s.go z i) r p = χ z p * s.colFn χ i r p := by
@@ -56,9 +54,7 @@ private lemma col_go (i r : L) (p z : G) :
   simp only [s.eq z (s.go z i), s.undo]
   split <;> simp
 
-private def active (q : L × G) :=
-  s.root q.1 = q.1 ∧ s.colFn χ q.1 q.1 q.2 ≠ 0
-
+private def active (q : L × G) := s.root q.1 = q.1 ∧ s.colFn χ q.1 q.1 q.2 ≠ 0
 
 private lemma col_origin {i r : L} {p} (h : s.colFn χ i r p ≠ 0) :
     s.color i = s.color r ∧ s.colFn χ r r p ≠ 0 := by
@@ -104,7 +100,6 @@ private lemma ER (i j : L) :
         split <;> simp [hp.orthogonal,h]
       · simp
 
-
 omit [Fintype L] in
 private lemma row_value {r p} (h : s.active χ (r,p)) (r' : L) (f : s.root r' = r') (z : G) :
     s.rowFn χ r p (s.go z r') = if r = r' then χ p z else 0 := by
@@ -126,7 +121,6 @@ private lemma RE (q q' : s.Ix χ) :
   rw [sum_comm]
   have f : s.root r' = r' := h'.1
   simp [s.row_value hp h r' f,hp.orthogonal,ite_and]
-
 
 variable [CharZero K]
 
@@ -152,19 +146,26 @@ private lemma mult (u : B × G → K) (i : L) (q : s.Ix χ) :
   · rw [h,mul_zero,zero_mul]
   · rw [(s.col_origin χ h).1,mul_comm]
 
-
-/-- Non-free-action square diagonalization; no control asserted on
-the indexing by colors (index labels permuted freely). -/
-public theorem diagonalize :
-    ∃ d : L → B × G, ∃ M N : Matrix L L K,
-      (∀ u, s.mat χ u * M = M * Matrix.diagonal (u ∘ d)) ∧
-      M * N = (Fintype.card G : K) • (1 : Matrix L L K) ∧
-      N * M = (Fintype.card G : K) • (1 : Matrix L L K) ∧
-      ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v →
-        ∀ i j, v (M i j) ≤ 1 ∧ v (N i j) ≤ 1 := by
+/--
+Non-free-action square diagonalization; no control asserted on
+the indexing by colors (index labels permuted freely).
+-/
+public theorem diagonalize
+    : ∃ d : L → B × G, ∃ M N : Matrix L L K,
+      (∀ u, s.mat χ u * M = M * Matrix.diagonal (u ∘ d))
+        ∧ M * N = (Fintype.card G : K) • (1 : Matrix L L K)
+        ∧ N * M = (Fintype.card G : K) • (1 : Matrix L L K)
+        ∧ ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → ∀ i j, v (M i j) ≤ 1 ∧ v (N i j) ≤ 1 := by
   let e := Fintype.equivOfCardEq (s.card_eq hp)
-  refine ⟨fun i => (s.color (e i).1.1,(e i).1.2),
-    .of (fun i j => s.E χ i (e j)), .of (fun i j => s.R χ (e i) j), ?_, ?_, ?_, ?_⟩
+  refine ⟨
+    fun i => (s.color (e i).1.1, (e i).1.2),
+    .of (fun i j => s.E χ i (e j)),
+    .of (fun i j => s.R χ (e i) j),
+    ?_,
+    ?_,
+    ?_,
+    ?_
+  ⟩
   · intro u
     ext i j
     rw [Matrix.mul_diagonal]
@@ -172,7 +173,7 @@ public theorem diagonalize :
   · ext i j
     rw [Matrix.mul_apply]
     have h := e.sum_comp (fun q => s.E χ i q * s.R χ q j)
-    simp only [Matrix.of_apply,h, s.ER hp]
+    simp only [Matrix.of_apply, h, s.ER hp]
     simp [Matrix.one_apply]
   · ext i j
     simp [Matrix.mul_apply, s.RE hp, Matrix.one_apply]

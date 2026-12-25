@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Water
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Trellis
@@ -11,8 +12,7 @@ variable {p : Nat.Primes}
 
 namespace Water
 
-variable {R : Type} [CommRing R] [Algebra ℤ_[p] R] [TopologicalSpace R]
-    (I : Water p R)
+variable {R : Type} [CommRing R] [Algebra ℤ_[p] R] [TopologicalSpace R] (I : Water p R)
 
 structure Across (a : G p → R) : Prop where
   cont : Continuous a

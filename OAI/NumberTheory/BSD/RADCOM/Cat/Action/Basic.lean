@@ -56,6 +56,10 @@ theorem star_eq_comp (f : R.Arr) (g : N.Arr) :
     f ⋆[a] g = f ⋆[a] g.tgt.id ⊚ f.src.id ⋆[a] g := by
   rwₒ [← comp_star_comp, comp_id, id_comp]
 
+theorem star_eq_comp' (f : R.Arr) (g : N.Arr) :
+    f ⋆[a] g = f.tgt.id ⋆[a] g ⊚ f ⋆[a] g.src.id := by
+  rwₒ [← comp_star_comp, comp_id, id_comp]
+
 theorem add_star (p : f.Par f') (g : N.Arr) :
     (f + f') ⋆[a] g = f ⋆[a] g + f' ⋆[a] g := by
   refine a.ext_arr (by wt) ?_
@@ -75,18 +79,15 @@ theorem id_star_comp (X : R.Ob) (n : g.tgt = g'.src) :
   rwₒ [← comp_star_comp, comp_id]
 
 /-- Action with fixed right factor. -/
-def right (Y : N.Ob) : R.Map R where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob X := X ⋆[a] Y
-  arr f := f ⋆[a] Y.id
-  src_arr _ := by wt
-  tgt_arr _ := by wt
-  arr_id' _ _ := (a.id_star _ _).symm
-  arr_add' _ _ p _ _ := a.add_star p _
-  arr_comp' _ _ m _ _ _ := a.comp_star_id m _
+def right (Y : N.Ob) : R.Map R :=
+  Sheet.Map.ofTotal
+    (fun X => X ⋆[a] Y)
+    (fun f => f ⋆[a] Y.id)
+    (fun _ => by wt)
+    (fun _ => by wt)
+    (fun _ => (a.id_star _ _).symm)
+    (fun _ _ p => a.add_star p _)
+    (fun _ _ m => a.comp_star_id m _)
 
 instance (Y : N.Ob) : (a.right Y).Total := ⟨fun _ => trivial⟩
 
@@ -94,25 +95,40 @@ instance (Y : N.Ob) : (a.right Y).Total := ⟨fun _ => trivial⟩
 
 @[simp] theorem right_arr (Y : N.Ob) (f : R.Arr) : (a.right Y).arr f = f ⋆[a] Y.id := rfl
 
+def rightTrans (g : N.Arr) : (a.right g.src).Trans (a.right g.tgt) where
+  dom _ := trivial
+  app X := X.id ⋆[a] g
+  on X := by wt
+  natural' f _ _ := by rw [right_arr, right_arr, ← star_eq_comp, star_eq_comp']
+
+@[simp] theorem rightTrans_app (g : N.Arr) (X : R.Ob) :
+    (a.rightTrans g).app X = X.id ⋆[a] g := rfl
+
 /-- Action with fixed left factor. -/
-def left (X : R.Ob) : N.Map R where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob Y := X ⋆[a] Y
-  arr g := X.id ⋆[a] g
-  src_arr _ := by wt
-  tgt_arr _ := by wt
-  arr_id' _ _ := (a.id_star _ _).symm
-  arr_add' _ _ p _ _ := a.star_add _ p
-  arr_comp' _ _ m _ _ _ := a.id_star_comp _ m
+def left (X : R.Ob) : N.Map R :=
+  Sheet.Map.ofTotal
+    (fun Y => X ⋆[a] Y)
+    (fun g => X.id ⋆[a] g)
+    (fun _ => by wt)
+    (fun _ => by wt)
+    (fun _ => (a.id_star _ _).symm)
+    (fun _ _ p => a.star_add _ p)
+    (fun _ _ m => a.id_star_comp _ m)
 
 instance (X : R.Ob) : (a.left X).Total := ⟨fun _ => trivial⟩
 
 @[simp, wt] theorem left_ob (X : R.Ob) (Y : N.Ob) : (a.left X).ob Y = X ⋆[a] Y := rfl
 
 @[simp] theorem left_arr (X : R.Ob) (g : N.Arr) : (a.left X).arr g = X.id ⋆[a] g := rfl
+
+def leftTrans (f : R.Arr) : (a.left f.src).Trans (a.left f.tgt) where
+  dom _ := trivial
+  app Y := f ⋆[a] Y.id
+  on Y := by wt
+  natural' g _ _ := by rw [left_arr, left_arr, ← star_eq_comp', star_eq_comp]
+
+@[simp] theorem leftTrans_app (f : R.Arr) (Y : N.Ob) :
+    (a.leftTrans f).app Y = f ⋆[a] Y.id := rfl
 
 @[wt] theorem iso_star (hf : f.Iso) (hg : g.Iso) : (f ⋆[a] g).Iso := by
   rw [a.star_eq_comp]

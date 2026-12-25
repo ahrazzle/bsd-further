@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Offers
-public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Required
+public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Statement
+import OAI.NumberTheory.BSD.RADCOM.C04.Search.Proof
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-! # Saturating the rank -/
 
@@ -17,7 +20,7 @@ def wtAt (e : Expedition E g) (z : ℝ) (i : SeekIdx g) : ℝ :=
 
 namespace Ok
 
-variable {e : Expedition E g} (h : e.Ok) [Bins]
+variable {e : Expedition E g} (h : e.Ok)
 include h
 
 lemma wtAt_ratio (z : ℝ) :
@@ -33,15 +36,13 @@ lemma wtAt_ratio (z : ℝ) :
     change _ / (_ * _ * (∏ t, K i.2 i.1 t)) = _
     rw [mul_div_mul_right _ _ nz, mul_div_mul_left _ _ hp]
   rw [Real.norm_eq_abs, eq]
-  exact (Bins.bounds _ hi).ratio hz
+  exact hi.bins.ratio hz
 
 lemma wtAt_pos (z : ℝ) :
     ∀ᶠ i in seekFilter g, 0 < e.wtAt z i := by
   filter_upwards [(h.wtAt_ratio z).eventually (lt_mem_nhds (exp_pos _)), h.wt_pos]
     with i hi hp
   exact (div_pos_iff_of_pos_right hp).mp hi
-
-variable [Search.Required]
 
 lemma search (z : ℝ) (x y : (e.trial z).Test) {a t b : ℝ}
     (hx : (e.trial z).bounds x a b) (hy : (e.trial z).bounds y a b)
@@ -50,13 +51,13 @@ lemma search (z : ℝ) (x y : (e.trial z).Test) {a t b : ℝ}
       (fun i => Search.integrated ((e.trial z).G i.2) ((e.trial z).scale i)
         (e.U z i) (x i.2) (y i.2) a t b / e.wtAt z i) := by
   intro ε hε
-  have lower := Search.Required.holds (fun n => (e.plan n).atlas)
+  have lower := Search.search (fun n => (e.plan n).atlas)
     (fun n => canonLift (e.p n).G) z (fun i => (e.play i).price z) (e.U z)
     ((h.starts.and (win z)).mono fun _ hi => hi.1.search hi.2) x y ha hb hx hy ε hε
   filter_upwards [lower, h.wtAt_pos z] with i hi hp
   exact sub_le_iff_le_add.mp ((le_div_iff₀' hp).mpr hi)
 
-omit h [Bins] [Search.Required] in
+omit h in
 private lemma gap_le {L : Type 1} [RankLat L] (U : L) (f : F L) :
     (∫ t in 0..1, gap U (cut f t)) ≤ len U := by
   have m : Monotone (fun t => gap U (cut f t)) :=
@@ -91,7 +92,7 @@ lemma rank_lower (z : ℝ) :
   filter_upwards [h.wtAt_pos z] with i hp
   exact le_of_eq (by unfold rank; field_simp)
 
-variable [Navigate] [Advance]
+variable [AngleAPI.{1,0}] [LogChebot]
 
 lemma rank_limit (z : ℝ) :
     Tendsto (fun i => e.rank i z) (seekFilter g) (𝓝 (exp (-z))) := by
@@ -111,7 +112,7 @@ lemma wtAt_len (z : ℝ) :
   filter_upwards [h.wt_pos] with i hp
   exact div_div_div_cancel_right₀ hp.ne' _ _
 
-omit [Bins] [Search.Required] [Navigate] [Advance] in
+omit [AngleAPI.{1,0}] [LogChebot] in
 lemma mass (z : ℝ) :
     ∀ᶠ i in seekFilter g, total ((e.trial z).L i.2) = 1 :=
   h.ready.mono fun _ hi => hi.link.gauss.one

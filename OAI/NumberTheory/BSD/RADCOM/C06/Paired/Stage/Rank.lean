@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.API
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
 
@@ -30,23 +31,20 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired.Stage
 
 open HMat SF Cones OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : Tower} {h : Color} {W : Coh} {P : GoodSet}
-  [W.Coords] [W.RRegular P] {v : VMark T h W P} {K : ℝ}
-  {p q : Finset Pos} {k : Chamber} {A C : HMat ℕ}
+variable
+  {T : Tower} {h : Color} {W : Coh} {P : GoodSet} [W.Coords] [W.RRegular P]
+  {v : VMark T h W P} {K : ℝ} {p q : Finset Pos} {k : Chamber} {A C : HMat ℕ}
 
 /-- Loom at scaled diagonal widths. -/
-abbrev loom (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) :=
-  v.loom (k.s • A) (k.c • C)
+abbrev loom (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) := v.loom (k.s • A) (k.c • C)
 
-abbrev net (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) :=
-  (loom v k A C).net k.B 1
+abbrev net (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) := (loom v k A C).net k.B 1
 
 def shape (k : Chamber) (p : Finset Pos) (A C : HMat ℕ) : Shape :=
   .diag (yAxes p) (zAxes p) (k.s • A) (k.c • C)
 
 /-- Ambient net object. -/
-abbrev obj (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) :=
-  W.η.ob ((loom v k A C).obj k.B 1)
+abbrev obj (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) := W.η.ob ((loom v k A C).obj k.B 1)
 
 /-- Event cut. -/
 abbrev cut (v : VMark T h W P) (k : Chamber) (p q : Finset Pos) (A C : HMat ℕ) :=
@@ -106,8 +104,7 @@ end
 def occ (A C : HMat ℕ) (x : Pos) : ℝ :=
   (A.diagonal x.b + C.diagonal x.a) / (A.diagonal x.b * C.diagonal x.a)
 
-def target (p q : Finset Pos) (A C : HMat ℕ) : ℝ :=
-  volume p (A+C) * ∏ x ∈ q, occ A C x
+def target (p q : Finset Pos) (A C : HMat ℕ) : ℝ := volume p (A + C) * ∏ x ∈ q, occ A C x
 
 lemma occ_pos (f : Split p A C) {x} (hx : x ∈ p) : 0 < occ A C x :=
   div_pos (add_pos (f.balance hx).left (f.balance hx).right)
@@ -206,7 +203,7 @@ private lemma integral_bounds :
 
 end Prob
 
-variable [W.TorComplete] [LoomTheory] [Coh.HorizontalAPI] [PairedThm.{0,1}]
+variable [W.TorComplete] [LoomTheory] [Coh.HorizontalAPI]
 
 lemma estimates (S : Session v p K) (g : k.Good) (f : Split p A C) (sub : q ⊆ p) :
     (obj v k A C).codim (cut v k p q A C) / k.unit p ∈

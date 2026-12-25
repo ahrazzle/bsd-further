@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Polar
@@ -57,15 +58,6 @@ lemma geoConvex_coe {f : X → ℝ} : GeoConvex (fun x => ↑(f x)) ↔
     ∀ x y (t : I), f (chord x y t) ≤ (1 - (t : ℝ)) * f x + t * f y := by
   simp only [GeoConvex, ← WithTop.coe_mul, ← WithTop.coe_add, WithTop.coe_le_coe]
 
-lemma GeoConvex.level (hf : GeoConvex f) (a : WithTop ℝ) :
-    Geoconvex {x | f x ≤ a} := by
-  intro x hx y hy t
-  change f _ ≤ a
-  cases a with
-  | top => exact le_top
-  | coe a =>
-    exact (hf.bound hx hy t).trans (WithTop.coe_le_coe.mpr (by linarith))
-
 lemma GeoConvex.add (hf : GeoConvex f) (hg : GeoConvex g) :
     GeoConvex (fun x => f x + g x) := by
   intro x y t
@@ -80,8 +72,10 @@ lemma GeoConvex.mul (hf : GeoConvex f) {c : ℝ} (hc : 0 ≤ c) :
 
 /-- 1-strong convexity. -/
 def StrongCost (f : X → WithTop ℝ) : Prop :=
-  ∀ ⦃x y : X⦄ ⦃a b : ℝ⦄, f x ≤ a → f y ≤ b → ∀ t : I,
-    f (chord x y t) ≤ ↑((1 - (t : ℝ)) * a + t * b - (1 - (t : ℝ)) * t * dist x y ^ 2 / 2 : ℝ)
+  ∀ ⦃x y : X⦄ ⦃a b : ℝ⦄,
+    f x ≤ a → f y ≤ b
+      → ∀ t : I,
+        f (chord x y t) ≤ ↑((1 - (t : ℝ)) * a + t * b - (1 - (t : ℝ)) * t * dist x y ^ 2 / 2 : ℝ)
 
 lemma GeoConvex.strong_add_dist (hf : GeoConvex f) (z : X) :
     StrongCost (fun x => f x + ↑(dist x z ^ 2 / 2 : ℝ)) := by

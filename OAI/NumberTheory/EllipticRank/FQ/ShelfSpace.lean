@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Shelf
 public import Mathlib.Analysis.Real.Cardinality
@@ -6,7 +7,6 @@ public import Mathlib.Analysis.Real.Cardinality
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open OAI.NumberTheory.RankCircuits NSA ShelfModel Cardinal
-set_option synthInstance.maxSize 4096
 
 /-- Small enough for a fixed alphabet. -/
 def Space (n : ℕ) (α : Type) : Prop := #α ≤ #(Alphabet n)
@@ -22,21 +22,18 @@ theorem mono' : Monotone (fun n => #(Alphabet n)) := by
   rw [mk_set]
   exact (cantor _).le
 
-theorem infinite (n) : ℵ₀ ≤ #(Alphabet n) :=
-  mk_nat ▸ mono' (Nat.zero_le n)
+theorem infinite (n) : ℵ₀ ≤ #(Alphabet n) := mk_nat ▸ mono' (Nat.zero_le n)
 
-theorem mono (h : Space m α) (l : m ≤ n) : Space n α :=
-  le_trans h (mono' l)
+theorem mono (h : Space m α) (l : m ≤ n) : Space n α := le_trans h (mono' l)
 
-theorem countable [Countable α] : Space n α :=
-  mk_le_aleph0.trans (infinite _)
+theorem countable [Countable α] : Space n α := mk_le_aleph0.trans (infinite _)
 
 theorem real_one : Space 1 ℝ := by
   show #ℝ ≤ #(Set ℕ)
-  rw [mk_real,mk_set,mk_nat]
+  rw [mk_real, mk_set, mk_nat]
   exact le_rfl
 
-theorem real : Space (n+1) ℝ := real_one.mono (by omega)
+theorem real : Space (n + 1) ℝ := real_one.mono (by omega)
 
 theorem sum (a : Space n α) (b : Space n β) : Space n (α ⊕ β) := by
   unfold Space
@@ -52,7 +49,7 @@ theorem sigma (a : Space n α) {f : α → Type} (b : ∀ x, Space n (f x)) : Sp
   unfold Space at *
   rw [mk_sigma]
   refine (sum_le_sum _ _ b).trans ?_
-  rw [sum_const,lift_id,lift_id]
+  rw [sum_const, lift_id, lift_id]
   exact mul_le_of_le (infinite _) a le_rfl
 
 theorem surj (f : α → β) (a : Space n α) (s : Function.Surjective f) : Space n β :=
@@ -64,16 +61,14 @@ theorem inj (f : α → β) (b : Space n β) (i : Function.Injective f) : Space 
 theorem subtype (a : Space n α) {p : α → Prop} : Space n (Subtype p) :=
   inj _ a Subtype.val_injective
 
-theorem list (a : Space n α) : Space n (List α) :=
-  (mk_list_le_max _).trans (max_le (infinite _) a)
+theorem list (a : Space n α) : Space n (List α) := (mk_list_le_max _).trans (max_le (infinite _) a)
 
-theorem multiset (a : Space n α) : Space n (Multiset α) :=
-  surj (↑) a.list Quotient.mk_surjective
+theorem multiset (a : Space n α) : Space n (Multiset α) := surj (↑) a.list Quotient.mk_surjective
 
-theorem set (a : Space n α) : Space (n+1) (Set α) := by
+theorem set (a : Space n α) : Space (n + 1) (Set α) := by
   show #(Set α) ≤ #(Set (Alphabet n))
-  rw [mk_set,mk_set]
+  rw [mk_set, mk_set]
   exact power_le_power_left two_ne_zero a
 
-theorem arrow (a : Space n α) (b : Space n β) : Space (n+1) (α → β) :=
+theorem arrow (a : Space n α) (b : Space n β) : Space (n + 1) (α → β) :=
   inj _ (a.prod b).set Function.graph_injective

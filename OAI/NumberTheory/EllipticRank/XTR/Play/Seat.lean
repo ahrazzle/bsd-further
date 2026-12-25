@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.GroupTheory.Perm.ViaEmbedding
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Page
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Rep
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 variable {I U : NSA.Obj.{0}}
 

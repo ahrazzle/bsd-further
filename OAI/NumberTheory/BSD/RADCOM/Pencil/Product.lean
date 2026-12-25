@@ -216,10 +216,6 @@ theorem ex (hf : F.Ex) (hg : G.Ex) : (F.prod G).Ex :=
 theorem linear : (F.prod G).Linear :=
   h.box_rawLex.up_linear h.box_linear
 
-theorem obj (hu : u ∈ F.dom) (hv : v ∈ G.dom) :
-    (F.prod G).obj (u+v) = F.obj u * G.obj v :=
-  h.product.obj hu hv
-
 end Ready
 
 /-! ## Valuedness -/
@@ -264,7 +260,7 @@ theorem Ready.all_mul (h : F.Ready G) (hp : KClosed P) (hf : F.All Q) (hg : G.Al
 
 end
 
-/-! ## Reading exactness off a joint -/
+/-! ## The left slice of a joint -/
 
 namespace Joint
 
@@ -281,17 +277,5 @@ theorem slice_left (h : H.Joint F G) (hg : G.Act) (hv : v ∈ G.dom) :
   ⟨fun hu => h.obj hu hv, fun hu hu' hs => h.map_left hg hu hu' hv hs⟩
 
 end Joint
-
-section RightExact
-variable [C.RightExact]
-
-variable [T.Laws] [Laws] [C.Reg]
-
-end RightExact
-
-section
-variable [T.Laws] [Steps] [C.Linear KB] [C.Compatible KB]
-
-end
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

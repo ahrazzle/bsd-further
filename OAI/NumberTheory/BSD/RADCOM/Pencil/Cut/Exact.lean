@@ -15,10 +15,9 @@ public section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
-open Sheet
-
-variable {T : Tower} {C : Sheet} {F G : Pen T C}
-  {X Y : HMat ℕ → C.Cut} {u d : HMat ℕ} {s t : T.A} {a : HMat ℕ → C.Arr}
+variable
+  {T : Tower} {C : Sheet}
+  {F G : Pen T C} {X Y : HMat ℕ → C.Cut} {u d : HMat ℕ} {s t : T.A} {a : HMat ℕ → C.Arr}
 
 lemma Widths.on_step {S D} (h : Widths S D) (hu : u ∈ D) (hv : u+d ∈ D) : d.On S := by
   simpa using ((h.width hv).sub (h.width hu)).on

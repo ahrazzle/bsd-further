@@ -96,10 +96,6 @@ variable [C.Reg]
 section
 variable (F X)
 
-@[simp] lemma sub_supp : (F.sub X).supp = F.supp := rfl
-
-@[simp] lemma sub_dom : (F.sub X).dom = F.dom := rfl
-
 lemma sub_obj (u) : (F.sub X).obj u = (F.obj u).sub (X u) := rfl
 
 lemma sub_map (u v s) : (F.sub X).map u v s = (F.map u v s).subMap (X u) (X v) := rfl
@@ -130,12 +126,6 @@ lemma Linear.sub [T.BasicLaws] [C.Linear KB] (hF : F.Linear) (h : F.Stable X) :
     (F.sub X).Linear :=
   h.incl.linear_of_mono (fun _ _ => F.mono_incl ..) (fun _ h' => h') hF
 
-/-- Equality on a restricted domain. -/
-lemma EqOn.sub (h : F.EqOn G D) (h' : D.EqOn X Y) :
-    (F.sub X).EqOn (G.sub Y) D where
-  obj hu := by rw [sub_obj, sub_obj, h.obj hu, h' hu]
-  map hu hv hs := by rw [sub_map, sub_map, h.map hu hv hs, h' hu, h' hv]
-
 lemma HomOn.sub (ha : F.HomOn G a D)
     (hx : (F.over D).Stable X) (hy : (G.over D).Stable Y)
     (h : ∀ u ∈ D, (a u).map (X u) ≤ Y u) :
@@ -163,10 +153,6 @@ variable [C.Coker]
 section
 variable (F X)
 
-@[simp] lemma quot_supp : (F.quot X).supp = F.supp := rfl
-
-@[simp] lemma quot_dom : (F.quot X).dom = F.dom := rfl
-
 lemma quot_obj (u) : (F.quot X).obj u = (F.obj u).quot (X u) := rfl
 
 lemma quot_map (u v s) : (F.quot X).map u v s = (F.map u v s).quotMap (X u) (X v) := rfl
@@ -189,9 +175,6 @@ lemma Stable.proj (h : F.Stable X) :
     F.HomOn (F.quot X) (F.proj X) F.dom where
   on _ := F.proj_on ..
   natural hu hv hs := (F.map_on ..).quotMap_proj (h.action hu hv hs)
-
-lemma Act.quot [T.BasicLaws] (hF : F.Act) (h : F.Stable X) : (F.quot X).Act :=
-  h.proj.act_of_epi (fun _ _ => F.epi_proj ..) hF.toWidths (fun _ h' => h') hF
 
 lemma Linear.quot [T.BasicLaws] [C.Linear KB] (hF : F.Linear) (h : F.Stable X) :
     (F.quot X).Linear :=
@@ -250,10 +233,6 @@ variable [C.Ab]
 section
 variable (F X Y)
 
-@[simp] lemma cell_supp : (F.cell X Y).supp = F.supp := rfl
-
-@[simp] lemma cell_dom : (F.cell X Y).dom = F.dom := rfl
-
 lemma cls_on (u) : F.cls X Y u :ₒ (F.sub Y).obj u ⟶ (F.cell X Y).obj u :=
   ⟨Ob.src_cls .., Ob.tgt_cls ..⟩
 
@@ -269,18 +248,8 @@ lemma Stable.cls (h : F.Stable X) (hy : F.Stable Y) :
     (F.sub Y).HomOn (F.cell X Y) (F.cls X Y) F.dom :=
   (h.comap_incl hy).proj
 
-lemma Act.cell [T.BasicLaws] (hF : F.Act) (h : F.Stable X) (hy : F.Stable Y) :
-    (F.cell X Y).Act := (hF.sub hy).quot (h.comap_incl hy)
-
 lemma Linear.cell [T.BasicLaws] [C.Linear KB] (hF : F.Linear) (h : F.Stable X) (hy : F.Stable Y) :
     (F.cell X Y).Linear := (hF.sub hy).quot (h.comap_incl hy)
-
-lemma EqOn.cell {X' Y'} (h : F.EqOn G D) (hx : D.EqOn X X') (hy : D.EqOn Y Y') :
-    (F.cell X Y).EqOn (G.cell X' Y') D := by
-  apply (h.sub hy).quot
-  intro u hu
-  change (F.incl Y u).comap (X u) = (G.incl Y' u).comap (X' u)
-  rw [incl, incl, hx hu, hy hu, h.obj hu]
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Small
@@ -7,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Gal.Lode
 
 open North Filter
-open scoped Matrix
-
-open Topology
 
 variable {p q : Nat.Primes}
 
@@ -129,22 +127,21 @@ lemma ambiguity (hm : r.Mild) (ht : ¬r.Tame) (Y : Lifting r) (hy : Y.Solid) :
 
 omit hp hq
 
-theorem inertia_law : Inertia where
-  laws hp hq _ := {
-    wild_iff := wild_iff hq
-    wild_rigid := wild_rigid hq
-    eigen := eigen hq
-    tame_match := tame_match hq
-    tame_two := tame_two hq
-    two_inv := two_inv hq
-    two_st := two_st hq
-    st_column := st_column hq
-    interface := interface hq
-    selector := selector hq
-    solid_ur := solid_ur hp hq
-    scalar := scalar hq
-    dichotomy := dichotomy hq
-    match_five := fun h m s => five_match hq m s h
-    mismatch := fun h m s => mismatch hq m s h
-    ambiguity := fun h => ambiguity h hq
-  }
+theorem inertia_law {p q : Nat.Primes} (hp : 3 ≤ p.val) (hq : q ≠ p) (r : LRes p q) :
+    LodeLaw r where
+  wild_iff := wild_iff hq
+  wild_rigid := wild_rigid hq
+  eigen := eigen hq
+  tame_match := tame_match hq
+  tame_two := tame_two hq
+  two_inv := two_inv hq
+  two_st := two_st hq
+  st_column := st_column hq
+  interface := interface hq
+  selector := selector hq
+  solid_ur := solid_ur hp hq
+  scalar := scalar hq
+  dichotomy := dichotomy hq
+  match_five := fun h m s => five_match hq m s h
+  mismatch := fun h m s => mismatch hq m s h
+  ambiguity := fun h => ambiguity h hq

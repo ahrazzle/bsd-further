@@ -28,7 +28,6 @@ end OAI.NumberTheory.RankCircuits.NSA
 namespace OAI.NumberTheory.RankCircuits.HX.Chart
 
 open NSA Growth Obj
-set_option synthInstance.maxSize 4096
 
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ} {I : NSA.Obj.{3}}
     {v : I → C.Chart g} {p q : ∀ i, (v i).Point}
@@ -79,9 +78,9 @@ theorem rich_petit (hv : Petit v) (hp : Petit p) : Richly p := by
   by_cases w : C.Wealth
   swap
   · exact ⟨hp.legal,hv,fun h => (w h).elim,fun _ => hp⟩
-  small_hoist v p with P r f
-  have h : Richly (fun j => p (r j)) := by
-    obtain ⟨x,_,m,e⟩ := exists_showFlag (p := fun j => p (r j)) (by rich)
+  obtain ⟨_,f,v,p,_,_,_,rfl,rfl⟩ := hv.factor₂ hp
+  have h : Richly p := by
+    obtain ⟨x,_,m,e⟩ := exists_showFlag (p := p) (by rich)
     rw [e]; exact rich_showFlag (by rich) (by rich)
   exact h.pull f
 
@@ -150,10 +149,6 @@ variable {I : NSA.Obj} {v : I → C.Chart g} {x : I → G.R}
     Penalty (fun i => (v i).rel (x i)) := by
   simpa only [Penalty,rel,neg_div] using reward_rel hv hx.reward_neg
 
-@[rich] theorem twoway_rel (hv : Petit v) (hx : TwoWay x) :
-    TwoWay (fun i => (v i).rel (x i)) :=
-  ⟨reward_rel hv hx.1,penalty_rel hv hx.2⟩
-
 @[rich] theorem reward_read (hv : Petit v) (hx : Reward x)
     (m : ∀ i, (v i).Small (x i)) :
     Reward (fun i => (v i).read (x i)) := by
@@ -174,21 +169,6 @@ variable {I : NSA.Obj} {v : I → C.Chart g} {x : I → G.R}
     (m : ∀ i, (v i).Small (x i)) :
     TwoWay (fun i => (v i).read (x i)) :=
   ⟨reward_read hv hx.1 m,penalty_read hv hx.2 m⟩
-
-@[rich] theorem reward_read' (hv : Petit v) (hx : Reward x)
-    (m : ∀ i, (v i).Small (x i)) :
-    Reward (fun i => (v i).read' _ (m i)) :=
-  reward_read hv hx m
-
-@[rich] theorem penalty_read' (hv : Petit v) (hx : Penalty x)
-    (m : ∀ i, (v i).Small (x i)) :
-    Penalty (fun i => (v i).read' _ (m i)) :=
-  penalty_read hv hx m
-
-@[rich] theorem twoway_read' (hv : Petit v) (hx : TwoWay x)
-    (m : ∀ i, (v i).Small (x i)) :
-    TwoWay (fun i => (v i).read' _ (m i)) :=
-  twoway_read hv hx m
 
 end
 

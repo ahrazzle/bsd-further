@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck Tunnel
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
 
 
@@ -52,8 +50,6 @@ theorem pilot_congr (e : C.row = D.row)
     unfold cellActor; standardize; rfl
   rw [g] at h
   exact sky_col _ _ _ (fun _ => dock_col _ _ _ _ _ h _) _
-
-variable [PlaceAPI]
 
 theorem insert_pull (l : Low s) (m : Move)
     (e : C.row = D.row) (g : pull m C.gamma = D.gamma) :

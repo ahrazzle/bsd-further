@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Geometry
@@ -23,15 +24,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Isle
 
 open MeasureTheory Filter Topology
 
-@[expose] public def Air.Shift (n : Air) (h k : n.Ω → ℝ) : Prop :=
-  ∀ {g : ℝ → ℝ}, Continuous g →
-    HasDerivAt (fun t => ∫ ω, g (t + n.θ ω) * h ω ∂n.Ω.μ)
-      (∫ ω, g (n.θ ω) * k ω ∂n.Ω.μ) 0
+@[expose]
+public def Air.Shift (n : Air) (h k : n.Ω → ℝ) : Prop :=
+  ∀ {g : ℝ → ℝ},
+    Continuous g
+      → HasDerivAt (fun t => ∫ ω, g (t + n.θ ω) * h ω ∂n.Ω.μ) (∫ ω, g (n.θ ω) * k ω ∂n.Ω.μ) 0
 
 public structure Noise extends Air where
   ξ : Ω → ℝ
   ξ₂ : Ω → ℝ
-  measurable : Measurable ξ
   square : MemLp ξ 2 Ω.μ
   integrable : Integrable ξ₂ Ω.μ
   shift : toAir.Shift (fun _ => 1) ξ
@@ -49,7 +50,7 @@ def bell : ContDiffBump (-r.val / 2) where
 
 def Z : ℝ := ∫ x, (bell r x)^2
 
-def p (x : ℝ) : ℝ := (bell r x)^2 / Z r
+def p (x : ℝ) : ℝ := (bell r x) ^ 2 / Z r
 
 lemma Z_pos : 0 < Z r := by
   have hc := (bell r).continuous.pow 2
@@ -144,8 +145,7 @@ lemma q_sq : Integrable (fun x => p r x * (q r x)^2) := by
 
 abbrev Ω := Set.Icc (-r.val) 0
 
-def clip : ℝ → Ω r :=
-  Set.projIcc _ _ (neg_nonpos.mpr r.property.le)
+def clip : ℝ → Ω r := Set.projIcc _ _ (neg_nonpos.mpr r.property.le)
 
 lemma clip_meas : Measurable (clip r) := continuous_projIcc.measurable
 
@@ -174,8 +174,7 @@ instance : IsProbabilityMeasure (μ r) where
     rw [μ, Measure.map_apply (clip_meas r) MeasurableSet.univ, Set.preimage_univ,
       withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
     unfold density
-    rw [← ofReal_integral_eq_lintegral_ofReal (p_int r)
-      (Eventually.of_forall (p_nonneg r)), p_mass]
+    rw [← ofReal_integral_eq_lintegral_ofReal (p_int r) (Eventually.of_forall (p_nonneg r)), p_mass]
     simp
 
 lemma density_weight (f : ℝ → ℝ) :
@@ -205,7 +204,7 @@ lemma integral_eq {f : ℝ → ℝ} (hf : Measurable f) :
   simp only [density_weight]
 
 abbrev air : Air where
-  Ω := {carrier := Ω r, μ := μ r}
+  Ω := { carrier := Ω r, μ := μ r }
   θ x := -(x : ℝ)
   cont := continuous_subtype_val.neg
   nonneg x := neg_nonneg.mpr x.property.2
@@ -241,26 +240,27 @@ def noise : Noise where
   toAir := air r
   ξ x := q r x
   ξ₂ x := v r x
-  measurable := (q_meas r).comp measurable_subtype_coe
   square := by
-    refine (memLp_two_iff_integrable_sq
-      (((q_meas r).comp measurable_subtype_coe).aestronglyMeasurable)).mpr ?_
+    refine (memLp_two_iff_integrable_sq (((q_meas r).comp
+      measurable_subtype_coe).aestronglyMeasurable)).mpr ?_
     exact integrable r ((q_meas r).pow_const _) (q_sq r)
   integrable := by
     apply integrable r (v_meas r)
     simp only [p_v]
     exact ((p_deriv_diff r).continuous_deriv le_rfl).integrable_of_hasCompactSupport
       (p_compact r).deriv.deriv
-  shift := shift r (w := fun _ => 1) measurable_const (q_meas r)
-    ((p_diff r).of_le (by simp)) (p_compact r) (fun _ => mul_one _) (p_q r)
-  shift₂ := shift r (q_meas r) (v_meas r) (p_deriv_diff r) (p_compact r).deriv
-    (p_q r) (p_v r)
+  shift :=
+    shift r
+      (w := fun _ => 1)
+      measurable_const (q_meas r) ((p_diff r).of_le (by simp)) (p_compact r)
+      (fun _ => mul_one _)
+      (p_q r)
+  shift₂ := shift r (q_meas r) (v_meas r) (p_deriv_diff r) (p_compact r).deriv (p_q r) (p_v r)
 
 end Bell
 
-public theorem Noise.exists_small {r : ℝ} (hr : 0 < r) :
-    ∃ n : Noise, ∀ ω, n.θ ω ≤ r := by
-  refine ⟨Bell.noise ⟨r,hr⟩, fun x => ?_⟩
+public theorem Noise.exists_small {r : ℝ} (hr : 0 < r) : ∃ n : Noise, ∀ ω, n.θ ω ≤ r := by
+  refine ⟨Bell.noise ⟨r, hr⟩, fun x => ?_⟩
   exact neg_le.mp x.property.1
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Isle

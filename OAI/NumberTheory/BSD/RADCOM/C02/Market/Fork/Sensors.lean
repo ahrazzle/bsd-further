@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Probing
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Sensors
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Spread
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Rate
 
 @[expose] public section
 noncomputable section
@@ -42,7 +43,7 @@ lemma mask_tax_cost {y : XCfg S K Ω} (hy : y.Valid) (b : Band) (f : Ω → 𝓞
   have g (u : ℝ) : (mask (S := S) b f u r).Good := good_mask.mpr hr.le
   have h := A.add_shift_sensor (ts := 0) (z := z)
     ⟨hy.add (g 0),by simp⟩ (by simp [mask,z]) old (by simpa using hf.add) ht1.le
-  dsimp only at h
+  dsimp only [Virtual.slide] at h
   rw [show { z with center := z.center + r*t } = z' from by simp [z,z']] at h
   have hi : z'.hi 0 = b.b / (1-t) := by
     simp [z',z,Sensor.hi,Sensor.minus, show r - r*t = (1-t)*r by ring]
@@ -127,6 +128,11 @@ variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
 
 variable {T : XCfg S K α} {b : Band} {f : α → 𝓞 K} {t : ℝ}
 
+def Shutter (b : Band) (t : ℝ) (e : Band) : Prop :=
+  -1 < t ∧ t < 1 ∧ e.a = b.a/(1+t) ∧ e.b = b.b/(1-t)
+
+lemma shutter_zero (b : Band) : Shutter b 0 b := by simp [Shutter]
+
 lemma plantedX {A : XArena C v.2} {w : World S v.1 α} (h : (x.attach T).Watches A w)
     (mem : ⟨b,f,t,1⟩ ∈ T.sensors)
     {e : Band} (he : Shutter b t e) (F : Frame S) (j : Band) (hj : j.Inside e) :
@@ -151,9 +157,9 @@ lemma plantedX {A : XArena C v.2} {w : World S v.1 α} (h : (x.attach T).Watches
   let z : Sensor K Ω := ⟨b,f ∘ x.port,s.now*t,s.now⟩
   dsimp [XSession.signal, word]
   rw [Word.map,Word.map]
-  refine A.sensor hs.valid (z := z) ?_ ?_ (hs.held.comp f) F j (s.now * δ) ?_
+  refine (A.theory hs.valid).sensor (z := z) ?_ ?_ (hs.held.comp f) F j (s.now * δ) ?_
   · dsimp only [XReel.bare]
-    rw [XReel.attach_cfg,sensors_add]
+    rw [base_sensors,XReel.attach_cfg,sensors_add]
     apply Multiset.mem_add.mpr
     right
     rw [pull,sensors_map,scale,sensors_map]
@@ -197,6 +203,63 @@ variable {v : FinPlace K}
 open Flow (Test Read Ctx Request)
 
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
+
+lemma factor_pos (b : Band) {k : ℝ} (hk : 1 < k) : 0 < factor b k :=
+  add_pos b.pos' (div_pos (half_pos (sub_pos.mpr b.lt)) (sub_pos.mpr hk))
+
+omit [NumberField K] in
+lemma prize_shape (b : Band) (f : α → 𝓞 K) {k r : ℝ} (hk : 1 < k) (hr : 0 < r) :
+    ∃ s > 0,
+      let z : Sensor K α := ⟨b,f,r,s⟩
+      0 ∈ Set.Ioo z.minus z.plus ∧
+      (expand b k hk).a ≤ z.lo 0 ∧ z.hi 0 ≤ (expand b k hk).b ∧
+      ∀ t, z.tent 0 t ≤ factor b k * r := by
+  let u := r/(k-1)
+  have up := div_pos hr (sub_pos.mpr hk)
+  have kp := zero_lt_one.trans hk
+  let s := r+u
+  have sk : s = k*u := by
+    dsimp [s,u]
+    field_simp [(sub_pos.mpr hk).ne']
+    ring
+  have sp : 0 < s := add_pos hr up
+  have plus := add_pos hr sp
+  have minus : r-s = -u := by unfold s; ring
+  refine ⟨s,sp,?_⟩
+  dsimp [Sensor.minus,Sensor.plus, Sensor.lo,Sensor.hi,expand,Sensor.tent]
+  rw [minus]
+  simp only [sub_zero,zero_sub,neg_neg]
+  refine ⟨⟨neg_lt_zero.mpr up, plus⟩, (div_le_div_iff₀ kp plus).mpr ?_,
+    (div_le_iff₀ up).mpr ?_, ?_⟩
+  · rw [mul_assoc]
+    apply mul_le_mul_of_nonneg_left _ b.pos.le
+    linarith [mul_lt_mul_of_pos_left hk hr]
+  · rw [sk,mul_assoc]
+  · intro t
+    rw [show factor b k * r = b.b*r + (b.b-b.a)/2 * u by unfold factor u; ring]
+    rw [min_le_iff]
+    rcases le_total t ((b.a+b.b)/2) with h|h
+    · left
+      have := mul_le_mul_of_nonneg_left h plus.le
+      dsimp [s] at *
+      linarith
+    · right
+      have := mul_le_mul_of_nonneg_left h up.le
+      dsimp [s,u] at *
+      linarith
+
+def zone {L : Type} (w : Word S L α) (F : Frame S) (b : Band) :=
+  w.cut F (F.slab b) (F.slab_cell b)
+
+lemma zone_mono {L : Type} [NormedField L] {N : Word S L α → ℝ}
+    (h : Realizable.{1} N) (w : Word S L α) (F : Frame S)
+    {i j : Band} (sub : i ⊆ j) :
+    N (zone w F i) ≤ N (zone w F j) := by
+  obtain ⟨M,x,hx⟩ := h
+  have sub' : F.slab i ⊆ F.slab j := fun _ m => sub m
+  rw [← hx, ← hx,zone,zone,Model.Symbol.eval, Model.Symbol.eval]
+  simpa [M.act.inter F (F.slab_cell i) (F.slab_cell j), Set.inter_eq_left.mpr sub'] using
+    M.contraction F (F.slab_cell i) (M.act.e F (F.slab j) (x.eval w))
 
 namespace XReel
 
@@ -294,6 +357,22 @@ open Flow (Test Read Ctx Request)
 open XKit
 variable [WAPI] {k : XKit C}
 
+omit [WAPI] in
+lemma span_cases (b : Band) {t : ℝ} (ht : -1 < t) (ht' : t ≤ 0) :
+    span b t ≤ 0 ∨ ∃ e : Band, Shutter b t e ∧ span b t = e.ell ∧ e ⊆ b := by
+  have ht1 := ht'.trans_lt zero_lt_one
+  have ha := neg_lt_iff_pos_add'.mp ht
+  have hb := sub_pos.mpr ht1
+  have pa := div_pos b.pos ha
+  have pb := div_pos b.pos' hb
+  rcases le_or_gt (b.b/(1-t)) (b.a/(1+t)) with g|g
+  · exact .inl (max_le le_rfl (Real.log_nonpos (div_pos pb pa).le
+      ((div_le_one pa).mpr g)))
+  · let e : Band := ⟨_,_,pa,g⟩
+    refine .inr ⟨e, ⟨ht,ht1,rfl,rfl⟩, max_eq_right e.ell_pos.le, Band.subset_iff.mpr ⟨?_,?_⟩⟩
+    · exact (le_div_iff₀ ha).mpr (mul_le_of_le_one_right b.pos.le (by linarith))
+    · exact (div_le_iff₀ hb).mpr (le_mul_of_one_le_right b.pos'.le (by linarith))
+
 open XReel
 
 variable {I : Type} [Fintype I] {b : I → Band} {f : I → α → 𝓞 K}
@@ -370,6 +449,10 @@ variable {v : FinPlace K}
 open Flow (Test Read Ctx Request)
 open XKit
 variable [WAPI] {k : XKit C}
+
+omit [WAPI] in
+lemma arch_count : wt K * Fintype.card (Arch K) = 1 := by
+  simp [wt, Arch, NumberField.Embeddings.card, Module.finrank_pos.ne']
 
 namespace XEstate
 

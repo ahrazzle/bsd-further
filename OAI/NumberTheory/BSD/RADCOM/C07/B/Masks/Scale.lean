@@ -125,7 +125,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 open Eul
 variable [MaskTheory] [Pen.Laws] [GramTheory]
 
-lemma CalPair.localCalibration [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+public theorem CalPair.localCalibration [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]
     {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N}
     (hv : v.Local y c K) (hm : v.Masks y) (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good)
@@ -143,10 +143,5 @@ lemma CalPair.localCalibration [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.B
   refine ⟨r, scale, fun ω s ε h => ?_⟩
   rw [scale]
   exact pair.charge_le cal (pair.entries hv.toValid hm good hy hU w) hU hv.full.wall.nonneg hd s ε h
-
-public theorem provideCalibrationTheory : CalibrationTheory where
-  entries hv hm good hy := fun pair hU w => pair.entries hv hm good hy hU w
-  extend hv hm good hy cal := cal.extend hv hm good hy
-  loc hv hm good hy cal := CalPair.localCalibration hv hm good hy cal
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseV

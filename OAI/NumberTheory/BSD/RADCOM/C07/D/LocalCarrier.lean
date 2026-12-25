@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Carrier
@@ -102,16 +103,15 @@ lemma screen_sup {X Y} (hx : X ∈ closure (range c.kern)) (hy : Y ∈ closure (
     h.screen_eq (h.kern a), h.screen_eq (h.kern b)]
   exact h.expr_sup a b
 
-variable [Decoder]
 
 lemma proj {M} (hm : MeasurableSet M) : (c.proj M).Proj (W.η.ob Q) := by
   rw [← h.host]
-  exact ((Decoder.decoded h.good).proj_spec hm).toProj
+  exact (h.good.decoded.proj_spec hm).toProj
 
 lemma sup {M} (hm : MeasurableSet M) :
     (v).spec d Q (c.proj M).im ⊔ (v).spec d Q (c.proj M).ker =
       ((v).red d Q).full := by
-  have s := Decoder.decoded h.good
+  have s := h.good.decoded
   have hi := s.mask_limit hm.compl
   have hk := s.mask_limit hm
   rw [← (s.proj_spec hm).im] at hi
@@ -196,7 +196,7 @@ lemma endures (h : Exact c Q p d) (h' : Exact c' Q' p d)
     rw [sends, h.expr_inf, h'.expr_inf]
     exact le_inf ((f.map_mono inf_le_left).trans a) ((f.map_mono inf_le_right).trans b)
 
-public theorem Observes.mask [Decoder] {k g}
+public theorem Observes.mask {k g}
     (hg : Observes c c' k g (sends p d Q Q' f))
     (h : Exact c Q p d) (h' : Exact c' Q' p d)
     (hf : f :ₒ (v).red d Q ⟶ (v).red d Q')
@@ -214,9 +214,9 @@ public theorem Observes.mask [Decoder] {k g}
       (h'.continuous_screen.comp continuous_snd)
   have hh := closure_minimal (fun _ a => (equiv a.1 a.2.1).mpr a.2.2) closed hx
   apply (equiv _ _).mp hh
-  · rw [← (Decoder.decoded h.good).ker_proj hm]
+  · rw [← h.good.decoded.ker_proj hm]
     exact (c.proj_on M).src ▸ (c.proj M).ker_le_full
-  · rw [← (Decoder.decoded h'.good).ker_proj hm]
+  · rw [← h'.good.decoded.ker_proj hm]
     exact (c'.proj_on M).src ▸ (c'.proj M).ker_le_full
 
 end

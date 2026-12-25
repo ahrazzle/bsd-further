@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Pages
 
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)
@@ -45,9 +45,6 @@ def onMiddle {plain} (z : Plates plain) (p : HPrime) {x} (U : (z.V x).Sub) :
     (z.Vy x p).Sub := (z.slice x p).image
       ((z.film x p).inc.preimage (z.onDouble p U))
 
-@[legal] theorem legal_onMiddle {plain} (z : Plates plain) :
-    Legal (@onMiddle plain z) := by unfold onMiddle onDouble; legal
-
 end Plates
 
 structure Air (z : Plates true) where
@@ -79,10 +76,6 @@ structure AirPage {z : Plates true} (a : Air z) : Prop where
     z.Live s → z.Has p →
     z.Flies s p .canon .canon A → z.Flies s p .canon .canon B →
     a.fly₂ s p (A*B) = (a.fly₂ s p A).comp (a.fly₂ s p B)
-
-  fly₂_res {s t p A} :
-    z.Live s → z.Has p → t ≤ s → z.Flies s p .canon .canon A →
-    (z.res₂ s t p).comp (a.fly₂ s p A) = (a.fly₂ t p A).comp (z.res₂ s t p)
 
   fly₂_mask {s p} :
     z.Live s → z.Has p → ∀ U f, (a.fly₂ s p (z.mask f)).image U ≤ U

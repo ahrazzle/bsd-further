@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Atlas.Directed
@@ -12,11 +13,12 @@ open Filter OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 open scoped Topology
 
 universe u v
-variable {ι : Type u} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
-  {L : ι → Type v} [∀ i, RankLat (L i)] (D : RankDir L)
+variable
+  {ι : Type u} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
+  {L : ι → Type v} [∀ i, RankLat (L i)]
+  (D : RankDir L)
 
-theorem exists_scene :
-    ∃ (M : Type (max u v)) (_ : RankLat M), Nonempty (D.Scene M) := by
+theorem exists_scene : ∃ (M : Type (max u v)) (_ : RankLat M), Nonempty (D.Scene M) := by
   let l : Filter (ι × ℕ) := atTop ×ˢ atTop
   let U := Ultrafilter.of l
   have ult : (↑U : Filter _) ≤ l := Ultrafilter.of_le _
@@ -48,24 +50,27 @@ theorem exists_scene :
       exact c.congr ((late i).mono fun _ hk => (D.embed hk).inf x y)
   · exact fun {i j} h x => c.congr ((late j).mono fun _ hk => D.trans h hk x)
 
-public theorem exists_horizon :
-    ∃ (M : Type (max u v)) (_ : RankLat M), Nonempty (D.Horizon M) := by
+public theorem exists_horizon : ∃ (M : Type (max u v)) (_ : RankLat M), Nonempty (D.Horizon M) := by
   obtain ⟨M, _, H⟩ := D.exists_scene
   obtain ⟨H⟩ := H
   let K := H.closed Set.univ Set.univ_nonempty directedOn_univ
   let inc (i) (x) : K := ⟨H.inc i x, subset_closure ⟨i, Set.mem_univ _, x, rfl⟩⟩
-  refine ⟨K, inferInstance, ⟨{
-    inc := inc
-    embed := fun i => {
-      nonneg := zero_le_one
-      top := Subtype.ext (H.embed i).top
-      mono := (H.embed i).mono
-      len_eq := (H.embed i).len_eq
-      inf := fun x y => Subtype.ext ((H.embed i).inf x y)
-    }
-    up := fun h x => Subtype.ext (H.up h x)
-    dense := ?_
-  }⟩⟩
+  refine ⟨
+    K,
+    inferInstance,
+    ⟨{
+      inc := inc
+      embed := fun i => {
+        nonneg := zero_le_one
+        top := Subtype.ext (H.embed i).top
+        mono := (H.embed i).mono
+        len_eq := (H.embed i).len_eq
+        inf := fun x y => Subtype.ext ((H.embed i).inf x y)
+      }
+      up := fun h x => Subtype.ext (H.up h x)
+      dense := ?_
+    }⟩
+  ⟩
   intro x
   refine closure_subtype.mpr (closure_mono ?_ (show x.1 ∈ closure (H.region Set.univ) from x.2))
   rintro _ ⟨i, -, y, rfl⟩

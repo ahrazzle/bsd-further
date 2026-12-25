@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Value
@@ -22,8 +23,7 @@ namespace Draw
 variable {l : P.Lot} (c : Ctx P.W.Sym) {S : D.Stage}
 
 /-- Joint slot signal in context coordinates. -/
-def read (x : D.Draw c.toSlotList) : E.Ω → c.Ω :=
-  fun w => c.symbols.symm (fun i => x.sig i w)
+def read (x : D.Draw c.toSlotList) : E.Ω → c.Ω := fun w => c.symbols.symm (fun i => x.sig i w)
 
 @[simp] lemma sym_read (x : D.Draw c.toSlotList) (i) :
     c.sym i ∘ x.read c = x.sig i := by ext; simp [read,Ctx.sym]
@@ -56,8 +56,7 @@ def film {Q : Flow.Ports} (A : Block P.W.Sym Q) (x : D.Draw A.slots) : Test Q E.
   (A.c.reveals A.s + A.t).pull (x.read A.c)
 
 /-- Block in the arena mode. -/
-def showAt (v) (A : Block P.W.Sym (P.K.ports v)) (x : D.Draw A.slots) :=
-  D.test v (x.film A)
+def showAt (v) (A : Block P.W.Sym (P.K.ports v)) (x : D.Draw A.slots) := D.test v (x.film A)
 
 lemma show_pull (v) (A : Block P.W.Sym (P.K.ports v)) (x : D.Draw A.slots) :
     x.showAt v A = (D.test v (A.c.reveals A.s + A.t)).pull (x.read A.c) :=
@@ -86,8 +85,7 @@ def watch (v) (A : Block P.W.Sym (P.K.ports v)) (x : D.Draw A.slots) :=
 def price (v) (A : Block P.W.Sym (P.K.ports v)) (x : D.Draw A.slots) :=
   S.τ.q (D.mode v) (S.watch v A x)
 
-def block (A : Cold P) (x : D.Draw A.slots) : Exact E.Ω :=
-  S.base x.box + x.film A
+def block (A : Cold P) (x : D.Draw A.slots) : Exact E.Ω := S.base x.box + x.film A
 
 lemma watch_cold (A : Cold P) (x : D.Draw A.slots) :
     S.watch none A x = S.block A x := by

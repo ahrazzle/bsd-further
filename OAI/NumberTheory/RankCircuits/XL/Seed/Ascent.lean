@@ -7,16 +7,14 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 /-! Growth conditions on vertical strips, and the Archimedean factor. -/
 
-open DirSeries Filter
 open scoped Topology ComplexConjugate
 
 open scoped Real
 
-def ramp (B : ℝ) (s : ℂ) := Real.exp (B*(1+‖s‖))
+def ramp (B : ℝ) (s : ℂ) := Real.exp (B * (1 + ‖s‖))
 
 lemma ramp_add (B C : ℝ) (s : ℂ) : ramp (B+C) s = ramp B s * ramp C s := by
   simp [ramp,add_mul,Real.exp_add]
@@ -28,11 +26,9 @@ lemma le_ramp {B : ℝ} (h : 0 ≤ B) (s : ℂ) : B ≤ ramp B s := by
   exact ((lt_add_one B).le.trans (Real.add_one_le_exp _)).trans
     (Real.exp_le_exp.mpr (le_mul_of_one_le_right h (le_add_of_nonneg_right (norm_nonneg _))))
 
-def Rises (f : ℂ → ℂ) : Prop :=
-  ∀ a b : ℝ, ∃ B, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖f s‖ ≤ ramp B s
+def Rises (f : ℂ → ℂ) : Prop := ∀ a b : ℝ, ∃ B, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖f s‖ ≤ ramp B s
 
-def Anchor (f : ℂ → ℂ) : Prop :=
-  ∃ B, ∀ s : ℂ, s.re = 3/2 → ramp B s ≤ ‖f s‖
+def Anchor (f : ℂ → ℂ) : Prop := ∃ B, ∀ s : ℂ, s.re = 3 / 2 → ramp B s ≤ ‖f s‖
 
 variable {f g : ℂ → ℂ}
 
@@ -154,7 +150,7 @@ lemma gamma_anchor : Anchor Complex.Gamma := by
       apply le_trans _ (Complex.re_le_norm _)
       simp [hs]; norm_num
 
-def wave (r : ℝ) (s : ℂ) := Complex.exp (s*r)
+def wave (r : ℝ) (s : ℂ) := Complex.exp (s * r)
 
 lemma diff_wave (r : ℝ) : Differentiable ℂ (wave r) := by unfold wave; fun_prop
 
@@ -173,7 +169,7 @@ lemma anchor_wave (r : ℝ) : Anchor (wave r) :=
 lemma wave_conj (r : ℝ) (s : ℂ) : wave r (conj s) = conj (wave r s) := by
   rw [wave,wave,← Complex.exp_conj,map_mul,Complex.conj_ofReal]
 
-def diskGamma (s : ℂ) := wave (-Real.log (2*π)) s * Complex.Gamma s
+def diskGamma (s : ℂ) := wave (- Real.log (2 * π)) s * Complex.Gamma s
 
 lemma diskGamma_ne {s : ℂ} (hs : 0 < s.re) : diskGamma s ≠ 0 :=
   mul_ne_zero (wave_ne _ _) (Complex.Gamma_ne_zero_of_re_pos hs)

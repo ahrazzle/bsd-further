@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Coordinates
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.RankCircuits.W.Branch
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -20,12 +18,10 @@ local notation "T" => Over F (Ainf p)
 variable (σ : F →+* Cp p) (j : ℤ)
 
 /-- Cut the q-jet by z. -/
-def spray (q : ℕ) (z : T) : Ideal T :=
-  W.branch σ j ^ q ⊔ Ideal.span {z}
+def spray (q : ℕ) (z : T) : Ideal T := W.branch σ j ^ q ⊔ Ideal.span {z}
 
 /-- Its underlying module. -/
-abbrev sprayLat (q : ℕ) (z : T) : Lat p (𝓞 F) :=
-  (spray σ j q z).restrictScalars (Ainf p)
+abbrev sprayLat (q : ℕ) (z : T) : Lat p (𝓞 F) := (spray σ j q z).restrictScalars (Ainf p)
 
 lemma branch_pow_le_spray (q : ℕ) (z : T) :
     W.branch σ j ^ q ≤ spray σ j q z :=
@@ -111,8 +107,7 @@ lemma mem_sprayLat : x ∈ sprayLat σ j q z ↔ x ∈ spray σ j q z := .rfl
 variable (σ j)
 
 /-- Branch depth on the absolute scale, i.e. already divided by p^j. -/
-def Value (x : T) (a : ℝ) : Prop :=
-  ‖W.branchEval σ j x‖ = Real.exp (-((p.val : ℝ)^j * a))
+def Value (x : T) (a : ℝ) : Prop := ‖W.branchEval σ j x‖ = Real.exp (-((p.val : ℝ) ^ j * a))
 
 lemma value_theta (ha : Attain p a) : Value σ j (Over.ofL F (theta p a)) a := by
   rw [Value,ev_L]
@@ -253,16 +248,16 @@ lemma spray_step (hz : W.branchEval σ j z ≠ 0) :
 lemma mem_one : x ∈ spray σ j 1 z ↔ ∃ u, g ∣ x - z*u := by
   simp only [mem_spray, hg.pow_mem, pow_one]
 
-def step_link (hz : W.branchEval σ j z ≠ 0) (q : ℕ) :
-    Link (sprayLat σ j q z) ⊤ (sprayLat σ j (q+1) z) (sprayLat σ j 1 z) := by
+def step_link (hz : W.branchEval σ j z ≠ 0) (q : ℕ)
+    : Link (sprayLat σ j q z) ⊤ (sprayLat σ j (q + 1) z) (sprayLat σ j 1 z) := by
   refine Link.linear (LinearMap.mulLeft _ g) le_top (spray_anti _ _ _ (by omega)) ?_ ?_ ?_
   · intro x _
     exact hg.mem_one.mpr ⟨0, by simp⟩
   · intro x _
     exact (hg.spray_step hz).symm
   · intro y hy
-    obtain ⟨u,x,hx⟩ := hg.mem_one.mp hy
-    have : y - g*x = z*u := (sub_eq_iff_eq_add'.mpr (sub_eq_iff_eq_add.mp hx))
+    obtain ⟨u, x, hx⟩ := hg.mem_one.mp hy
+    have : y - g * x = z * u := (sub_eq_iff_eq_add'.mpr (sub_eq_iff_eq_add.mp hx))
     refine ⟨x, trivial, ?_⟩
     rw [LinearMap.mulLeft_apply, this, mem_sprayLat]
     exact Ideal.mul_mem_right _ _ (spray_last _ _ _ _)
@@ -427,8 +422,7 @@ lemma jet_pow_le (ha : Attain p a) {k n : ℕ} (h : q+n ≤ k+1) (hb : b ≤ a*n
   exact map_dvd _ (ha.assoc_pow n).dvd
 
 /-- Depth of p at a branch. -/
-def pitch (p : Nat.Primes) (j : ℤ) : ℝ :=
-  (p.val : ℝ)^(-j) * Real.log p.val
+def pitch (p : Nat.Primes) (j : ℤ) : ℝ := (p.val : ℝ) ^ (-j) * Real.log p.val
 
 lemma attain_pitch (p : Nat.Primes) (j : ℤ) : Attain p (pitch p j) :=
   (Attain.log p).phi _
@@ -522,8 +516,8 @@ lemma comap_map_eq (f : M →ₗ[Ainf p] N) (h : LinearMap.ker f ≤ L) :
     (L.map f).comap f = L := by
   rw [Submodule.comap_map_eq, sup_eq_left.mpr h]
 
-def Length.Link.mapSurj (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f)
-    (h : LinearMap.ker f ≤ L) : Link L ⊤ (L.map f) ⊤ := by
+def Length.Link.mapSurj (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f) (h : LinearMap.ker f ≤ L)
+    : Link L ⊤ (L.map f) ⊤ := by
   have r := Link.comap f hf (L.map f)
   rwa [comap_map_eq f h] at r
 
@@ -577,8 +571,7 @@ end
 open OAI.NumberTheory.HeckeWeil.Tile (code)
 variable [NumberField F] {n k : ℕ}
 
-abbrev codeMap (p : Nat.Primes) (F : Type) [Field F] [NumberField F] (n : ℕ) :=
-  ambMap p (code F n)
+abbrev codeMap (p : Nat.Primes) (F : Type) [Field F] [NumberField F] (n : ℕ) := ambMap p (code F n)
 
 lemma code_onto : Function.Surjective (code F n) :=
   fun y => ⟨_, OAI.NumberTheory.HeckeWeil.Tile.code_read y⟩

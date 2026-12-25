@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Almanac
@@ -29,7 +30,7 @@ namespace Sand
 
 variable (q : Sand S K)
 
-def dot (i : Ray) (x : S) (a : ℝ) : Pages S := (i,toLp _ (x,a))
+def dot (i : Ray) (x : S) (a : ℝ) : Pages S := (i, toLp _ (x, a))
 
 lemma horiz (i : Ray) (x y : S) (a : ℝ) :
     q.ice.dist (dot i x a) (dot i y a) = dist x y := by
@@ -188,6 +189,6 @@ public theorem grow (build : AlmanacThm) : Grow := by
   intro K _ _ _ S _ _ _ h ready
   obtain ⟨a⟩ := build K S h ready
   obtain ⟨q⟩ := a.sand
-  exact ⟨⟨q.sheet,q.geom h,q.hom h⟩,q.roster⟩
+  exact ⟨⟨q.sheet, q.geom h, q.hom h⟩, q.roster⟩
 
 end OAI.NumberTheory.BSD.RADCOM.TPM

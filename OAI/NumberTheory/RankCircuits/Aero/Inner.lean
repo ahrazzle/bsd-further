@@ -12,7 +12,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Sector
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology NumberField PF
@@ -29,9 +30,9 @@ namespace Inner
 variable {S : Scene} {K L : Type} [Field K] [Field L]
 variable (d : Inner K L)
 
-def cold (σ : Arch K) : Inner K ℂ := ⟨σ,trivAV ℂ,0,.cold σ⟩
+def cold (σ : Arch K) : Inner K ℂ := ⟨σ, trivAV ℂ, 0, .cold σ⟩
 def fin {p} (v : FinEmb K p) : Inner K (Cp p) :=
-  ⟨v,NormedField.toAbsoluteValue _,1,.fin v 1 zero_lt_one⟩
+  ⟨v, NormedField.toAbsoluteValue _, 1, .fin v 1 zero_lt_one⟩
 
 lemma k_nn : 0 ≤ d.k := by cases d with | mk _ _ _ h => cases h <;> first | exact le_rfl | exact le_of_lt ‹_›
 
@@ -67,7 +68,6 @@ lemma w_spec : IsNonarchimedean (d.w i) ∧
   (QPrice.exists_target d.ultra (d.kt i)).choose_spec
 
 def price := i.price.toPrice (w_spec d i).1 (w_spec d i).2
-
 
 lemma log_w (x : L) :
     Real.log (d.w i x) = d.k * Real.log (d.v x) / i.t := by

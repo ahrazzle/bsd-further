@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Round
@@ -6,19 +7,14 @@ public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Round
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
-open XL Auto
-open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Tandem
-open Bin
 
-variable {t : Flight K L} {C : Carpet K s} {D : Carpet L s}
-    (P : Tandem t C D)
+variable {t : Flight K L} {C : Carpet K s} {D : Carpet L s} (P : Tandem t C D)
 
 def mask (z : C.grid × D.grid × D.grid) : D.grid × D.grid :=
   (P.up.col z.2.2 z.2.1, P.up.col z.2.2 (P.up.col (P.stitch z.1) (P.spin z.2.1)))
@@ -64,9 +60,9 @@ lemma χ_mask (z : C.grid × D.grid × D.grid) :
 theorem matches_pair : t.Matches P.up.W P.down.W := by
   refine Flight.Matches.iff.mpr fun f hf => ?_
   rw [Surface.pair _ (by fun_prop), Surface.eval _ (by fun_prop),
-    ← P.tilt_mask.eval (D.contract.prod D.contract)
-      P.continuous_mask P.derivative_surjective (by fun_prop),
-    ← P.tilt_round.eval C.contract P.continuous_round (fun x => ⟨x,rfl⟩) (by fun_prop)]
+    ← P.tilt_mask.eval (D.contract.prod D.contract) P.continuous_mask P.derivative_surjective
+      (by fun_prop),
+    ← P.tilt_round.eval C.contract P.continuous_round (fun x => ⟨x, rfl⟩) (by fun_prop)]
   simp only [← mul_assoc, P.cast_mask, P.χ_mask]
   rw [flat_pair (by fun_prop)]
   simp_rw [flat_const]

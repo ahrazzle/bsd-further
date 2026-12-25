@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Spoke
@@ -14,11 +15,13 @@ def bin : Bool → Bin
   | false => .main
   | true => .store
 
-/-- Steering: chunk order for batches with the given direction,
-at jitter sign σ. -/
+/--
+Steering: chunk order for batches with the given direction,
+at jitter sign σ.
+-/
 def steer (D : Dir) (σ : ℝ) : Route where
   first := decide (D.d = 1)
-  rev b := decide (D.m (bin b)*σ ≠ 1)
+  rev b := decide (D.m (bin b) * σ ≠ 1)
 
 lemma high (D : Dir) (σ b) :
     D.b (bin b) = if b = (steer D σ).first then -1 else 1 := by
@@ -34,7 +37,6 @@ lemma spun {m r} (t : Teeth m r) (D : Dir) {σ} (h : IsSign σ) (b i) :
   cases (steer D σ).rev b
   · simp [orient]
   · simpa [orient] using t.jitter_rev i
-
 
 lemma spoke_steer {m r} (t : Teeth m r) (D : Dir) {σ} (h : IsSign σ) (b i) :
     2 * spoke (m := m) r 1 ((steer D σ).pos (b,i)) =
@@ -63,7 +65,6 @@ lemma range_order {A : Card} {D} (h : A.Sorted D 0) {i j}
   rcases D.sign with e|e <;> cases i <;> cases j <;>
     simp [Dir.b, e] at p q g <;> linarith
 
-
 namespace Rail
 
 variable {S : Type*} {m : ℕ} (R : Rail S m) {r : ℕ} {σ : S → ℝ}
@@ -87,7 +88,6 @@ lemma stripe_rank (p : ∀ s, IsSign (σ s)) (h : Teeth m r) (A : Card) (D w s) 
       2*w*spoke r 1 (R.pos (fun u => steer D (σ u)) s) := by
   dsimp [stripe, Card.rank]
   linear_combination -w * R.spoke_wind p h D s
-
 
 lemma stripe_ordered (p : ∀ s, IsSign (σ s)) (h : Teeth m r) {A : Card} {D}
     (d : A.Sorted D 0) :

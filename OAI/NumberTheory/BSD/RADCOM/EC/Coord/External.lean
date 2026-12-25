@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Condition
@@ -18,7 +19,6 @@ this avoids needing a Künneth theorem here.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frame
@@ -38,8 +38,7 @@ namespace External
 
 variable (F : ∀ i, Frame (X i) (κ i)) (a : (∀ i, κ i) → KB)
 
-private def tensorVal (f : ∀ i, (X i).Fn →ₗ[KB] KB) : KB :=
-  ∑ k, a k * ∏ i, f i ((F i).sec (k i))
+private def tensorVal (f : ∀ i, (X i).Fn →ₗ[KB] KB) : KB := ∑ k, a k * ∏ i, f i ((F i).sec (k i))
 
 private def fiber (f : ∀ i, (X i).Fn →ₗ[KB] KB) (i : ι) : (X i).Fn :=
   ∑ k, (a k * ∏ j ∈ Finset.univ.erase i, f j ((F j).sec (k j))) • (F i).sec (k i)
@@ -62,8 +61,7 @@ private lemma tensorVal_eval (x : pi X (LR.self KB)) :
   rw [Fn.smul_apply, external_sec, Fn.prod_apply]
   rfl
 
-private def δ (i : ι) (j : κ i) : (X i).Fn →ₗ[KB] KB :=
-  (LinearMap.proj j).comp (F i).coord
+private def δ (i : ι) (j : κ i) : (X i).Fn →ₗ[KB] KB := (LinearMap.proj j).comp (F i).coord
 
 private lemma tensorVal_δ (h : ∀ i, (F i).Basis) (k : ∀ i, κ i) :
     tensorVal F a (fun i => δ F i (k i)) = a k := by

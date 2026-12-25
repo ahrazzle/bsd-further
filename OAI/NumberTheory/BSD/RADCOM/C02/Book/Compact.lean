@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
@@ -15,11 +16,12 @@ universe u
 
 /-- Bookability survives limit. -/
 class Compact : Prop where
-  limit {ι : Type u} [Small.{1} ι] [UPTheory]
+  limit
+    {ι : Type u} [Small.{1} ι] [UPTheory]
     {U : Ultrafilter ι} [FreeUl U]
     {W : ι → Coh} [∀ i, (W i).Core]
     {V : Coh} [V.Core]
-    (L : Coh.Limit U W V) (h : ∀ᶠ i in U, (W i).Bookable) :
-    V.Bookable
+    (L : Coh.Limit U W V) (h : ∀ᶠ i in U, (W i).Bookable)
+    : V.Bookable
 
 end OAI.NumberTheory.BSD.RADCOM.BookData

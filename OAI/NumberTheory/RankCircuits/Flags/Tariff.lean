@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Dynamo Tally
-set_option synthInstance.maxSize 1024
 
 variable {g : Scale} {A : Arena g} {V : A.Obj}
 
@@ -183,9 +182,6 @@ theorem shift_var (a : Pin → g.R) :
   rw [h.shift_nn X (show ∀ i, 0 ≤ a i + b i from fun _ => by cash),
     show w.E (fun i => a i + b i) = w.E a + w.E b by atom_sum; rfl] at l
   simpa using congrArg (fun z => z.shift (-(w.E b))) l.symm
-
-theorem shift (a : g.R) : P (fun i => (X i).shift a) = (P X).shift a := by
-  rw [h.shift_var,Weights.E_const]
 
 theorem const_var (a : Pin → g.R) : P (fun i => V.const (a i)) = V.const (w.E a) := by
   simpa [h.zero] using h.shift_var (fun _ => 0) a

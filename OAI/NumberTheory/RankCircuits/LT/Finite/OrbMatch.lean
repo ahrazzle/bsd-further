@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Orb
@@ -14,10 +15,11 @@ open Filter Topology
 namespace Flight
 open GL2 Amp
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L) {p : Nat.Primes} (good : Good L p)
-    {v : Spot K (some p)} {w : Spot L (some p)}
-    (h : w.under t.i = v) (hs : ¬ t.Split v)
+variable
+  {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
+  (t : Flight K L)
+  {p : Nat.Primes} (good : Good L p)
+  {v : Spot K (some p)} {w : Spot L (some p)} (h : w.under t.i = v) (hs : ¬ t.Split v)
 
 private lemma gl_fix (x : GL2 w.F) :
     GL2.map (t.localJob h hs) x = x ↔ ∃ y, Spot.mapG t.i h y = x := by
@@ -48,8 +50,7 @@ lemma orb :
     by rintro ⟨hy,y,rfl⟩; exact ⟨y,(Spot.mapG_ballG t.i h).mp hy,rfl⟩⟩
 
 include h hs in
-theorem eK_inert : t.Matches w.eK v.eK :=
-  t.matches_nonsplit h hs (t.orb good h hs)
+theorem eK_inert : t.Matches w.eK v.eK := t.matches_nonsplit h hs (t.orb good h hs)
 
 end Flight
 

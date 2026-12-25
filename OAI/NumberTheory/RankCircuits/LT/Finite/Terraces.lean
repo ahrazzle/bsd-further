@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Gate
@@ -13,8 +14,7 @@ open Filter Topology
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 def rail : Option v.reps → GL2 v.F
   | none => 1
@@ -36,7 +36,6 @@ lemma rail_cover (g : GL2 v.F) (hg : g ∈ v.ballG) :
     rwa [div_sub' z, mul_comm g.c, norm_div, hc, div_one] at l
   rw [rail, mul_inv_rev, ← upper_neg, weft_inv]
   simpa [weft, sub_eq_add_neg]
-
 
 private lemma rail_sep (i j : Option v.reps) (h : (v.rail i)⁻¹ * v.rail j ∈ v.iw) :
     i = j := by

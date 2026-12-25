@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 
 /-!
 # Positive cone: trace, duality and compact intervals
@@ -12,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 namespace OAI.NumberTheory.BSD.RADCOM
 open scoped Quaternion
 
-
 namespace HMat
 
 open scoped RealInnerProductSpace
@@ -20,12 +18,10 @@ variable {ι κ : Type} {A B C : HMat ι} {s : Finset ι}
 
 section Trace
 
-theorem tr_pull (A : HMat ι) (X : QMat ι κ) :
-    (A.pull X).tr = ⟪A, X.cov⟫ := by
+theorem tr_pull (A : HMat ι) (X : QMat ι κ) : (A.pull X).tr = ⟪A, X.cov⟫ := by
   rw [tr, mat_pull, QMat.mul_assoc, QMat.tr_mul_comm, QMat.mul_assoc, inner_eq_tr, mat_cov]
 
-theorem tr_push (A : HMat ι) (X : QMat κ ι) :
-    (A.push X).tr = ⟪A, X.sq⟫ := by
+theorem tr_push (A : HMat ι) (X : QMat κ ι) : (A.push X).tr = ⟪A, X.sq⟫ := by
   rw [← pull_adj, tr_pull, QMat.cov_adj]
 
 theorem norm_le_tr (h : 0 ≤ A) : ‖A‖ ≤ A.tr := by
@@ -60,16 +56,15 @@ end Trace
 
 section Compact
 
-theorem On.of_between (ha : A.On s) (hc : C.On s) (hl : A ≤ B) (hu : B ≤ C) :
-    B.On s := by
+theorem On.of_between (ha : A.On s) (hc : C.On s) (hl : A ≤ B) (hu : B ≤ C) : B.On s := by
   have h := (hc.sub ha).of_le (sub_nonneg.mpr hl) (sub_le_sub_right hu A)
   simpa using h.add ha
 
-theorem isCompact_on_norm_le (s : Finset ι) (c : ℝ) :
-    IsCompact {A : HMat ι | A.On s ∧ ‖A‖ ≤ c} := by
+theorem isCompact_on_norm_le (s : Finset ι) (c : ℝ)
+    : IsCompact {A : HMat ι | A.On s ∧ ‖A‖ ≤ c} := by
   have h := (isCompact_closedBall (0 : HMat s) c).image (pullL (QMat.pick s)).continuous
-  refine h.of_isClosed_subset ((isClosed_on s).inter (isClosed_le continuous_norm
-    continuous_const)) ?_
+  refine h.of_isClosed_subset ((isClosed_on s).inter (isClosed_le continuous_norm continuous_const))
+    ?_
   rintro A ⟨ha, hc⟩
   exact ⟨A.restr s, by simpa [ha.norm_restr], ha.restr_pull_pick⟩
 

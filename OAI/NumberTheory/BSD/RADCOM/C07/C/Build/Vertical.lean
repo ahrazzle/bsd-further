@@ -110,7 +110,7 @@ lemma crossing {A B} (hx : Box.Cross Γ.p Γ.d A B) :
       have on := (s.phase c).fam.cross_on Γ.p Γ.d A B s.w
       exact (Arr.id_comp on.tgt).trans (Arr.comp_id on.src).symm
 
-lemma mask [PhaseRF.LocalTheory] (B) {m} (hm : MeasurableSet m) :
+lemma mask (B) {m} (hm : MeasurableSet m) :
     (s.cable B).Hom (s.cable B) 0 (s.loc B m) where
   on hc := by rw [h.obj_eq B hc]; exact PhaseRF.loc_on ..
   natural {c i q r} hc hq hr := by
@@ -194,7 +194,7 @@ lemma packet (B g) : ∃ Q : Cable T W.C,
     rw [cuts.dp h.memY (dp hc), h.vert_obj B (hc.mono zero_le_one)]
     rfl
 
-lemma strung [PhaseRF.LocalTheory] : s.Strung where
+lemma strung : s.Strung where
   valid := h
   obj := h.obj_eq
   sound := h.sound
@@ -207,9 +207,8 @@ lemma strung [PhaseRF.LocalTheory] : s.Strung where
 
 end Valid
 
-public theorem verticalTheory
-    [EvalFlatTheory] [VMark.VerticalTheory] [PhaseRF.BridgeTheory] [PhaseRF.LocalTheory] :
-    VerticalTheory where
-  setup _ := shuttle_of_strung (fun _ h => h.strung)
+public theorem hasShuttle [EvalFlatTheory] [VMark.VerticalTheory] [W.TorComplete]
+    (ports : Γ.HasPorts) : Γ.HasShuttle :=
+  shuttle_of_strung (fun _ h => h.strung) ports
 
 end OAI.NumberTheory.BSD.RADCOM.Braid.Setup.Pin

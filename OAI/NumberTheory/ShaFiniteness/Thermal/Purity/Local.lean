@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Path.Sort
@@ -30,8 +31,7 @@ lemma right_res (h : x ∈ I) (a) : (I.right h).res a = I.res a ⊔ x := by
 
 end Seg
 
-variable {L : Type*} [Lattice L] [BoundedOrder L]
-  (v : Val L) (X Y : Track L) (I : Seg L)
+variable {L : Type*} [Lattice L] [BoundedOrder L] (v : Val L) (X Y : Track L) (I : Seg L)
 
 /-- Prediction error in a subinterval. -/
 def localErr := ∫ z, v.d1 (I.res (X z)) (I.res (Y z))

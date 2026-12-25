@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Raw
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
@@ -26,12 +27,10 @@ def level : ℝ := (10 ^ 14 : ℝ)⁻¹
 lemma level_pos : 0 < level := by unfold level; positivity
 
 /-- The high domain (`>100 I`). -/
-def high (p : Finset Pos) : Set (HMat ℕ) :=
-  {A | (A - (100:ℚ) • HMat.diagId (marks p)).PD (marks p)}
+def high (p : Finset Pos) : Set (HMat ℕ) := {A | (A - (100:ℚ) • HMat.diagId (marks p)).PD (marks p)}
 
 /-- Rank polynomial on diagonals for a product of pairs. -/
-def weight (p : Finset Pos) (A : HMat ℕ) : ℝ :=
-  ∏ x ∈ p, (A.diagonal x.b + A.diagonal x.a)
+def weight (p : Finset Pos) (A : HMat ℕ) : ℝ := ∏ x ∈ p, (A.diagonal x.b + A.diagonal x.a)
 
 variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
 
@@ -51,16 +50,10 @@ def read (F : Pen T C) (p : Finset Pos) (n : ℕ) (W : HMat ℕ) : ℝ :=
 structure Test (F G : Pen T C) (p : Finset Pos) : Prop where
   left : High F p
   right : High G p
-  gaps : ∀ᶠ n in atTop,
-    Gaps (fun W => read F p n W + read G p n W)
-      p (level * (stretch n : ℝ) ^ p.card)
-
-/-- Last scaling and return. -/
-class Last : Prop where
-  raw [UPTheory] {T : Tower} [T.Laws]
-    {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB]
-    [C.Biexact] [C.Length] [C.ProductLength] [C.FullScale] [C.Sat]
-    {F G : Pen T C} {p} : Test F G p → ∃ P : Pen T C, Raw P p (level / 2)
+  gaps
+    : ∀ᶠ n in atTop,
+      Gaps (fun W => read F p n W + read G p n W)
+        p (level * (stretch n : ℝ) ^ p.card)
 
 lemma meter_one_le (n : ℕ) : 1 ≤ meter n := by
   exact le_add_of_nonneg_left (by positivity)

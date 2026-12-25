@@ -142,11 +142,6 @@ attribute [wt 500] Ob.Flat.mono_mul_id Ob.Flat.mono_id_mul
 
 namespace Ob
 
-@[simp, wt] theorem flat_one : (1 : C.Ob).Flat := by
-  intro f g p
-  rw [id_one, mul_one, mul_one]
-  exact p
-
 @[wt] theorem Flat.mul (h : X.Flat) (k : Y.Flat) : (X*Y).Flat := by
   intro f g p
   rw [id_mul, ← mul_assoc, ← mul_assoc]
@@ -192,12 +187,8 @@ theorem Flat.retract (h : Y.Flat)
 theorem Flat.iso (h : X.Flat) (hf : f :ₒ X ⟶ Y) (i : f.Iso) : Y.Flat :=
   h.retract (u := f.inv) (by wt) hf (by rw [i.comp_inv, hf.tgt])
 
-theorem flat_of_full_bot (h : X.full = ⊥) : X.Flat := by
-  refine flat_one.retract (u := X.zero 1) (v := (1 : C.Ob).zero X) (by wt) (by wt) ?_
-  rw [zero_comp, src_zero]
-  exact ((eq_zero_iff_im (by wt)).mpr (by rw [im_id,h])).symm
-
-@[simp, wt] theorem flat_zero : (0 : C.Ob).Flat := flat_of_full_bot full_zero
+theorem Flat.mul_flip (h : (X*Y).Flat) : (Y*X).Flat :=
+  h.iso (swap_on ..) (iso_swap ..)
 
 end Ob
 
@@ -235,22 +226,6 @@ class EnoughFlat (C : Sheet) [C.Tensor] : Prop where
 
 instance [C.Biexact] : C.EnoughFlat where
   cover X := ⟨X.id, rfl, epi_id _, X.flat⟩
-
-omit [C.Tensor] in
-theorem Arr.Mono.exists_epi_over (m : g.Mono) (t : f.tgt = g.tgt) (e : f.im = g.im) :
-    ∃ u : C.Arr, u.tgt = g.src ∧ u.Epi ∧ g ⊚ u = f := by
-  obtain ⟨u,h,rfl⟩ := (exists_comp_eq_iff m t).mpr e.le
-  refine ⟨u,h.tgt,?_,rfl⟩
-  rw [Epi,h.tgt]
-  apply (m.map_inj (by wt) le_rfl).mp
-  rw [map_full rfl, ← im_comp, e]
-
-omit [C.Tensor] in
-theorem Arr.exists_epi_mono_fact [C.Reg] (f : C.Arr) :
-    ∃ u v : C.Arr, u.tgt = v.src ∧ u.Epi ∧ v.Mono ∧ v ⊚ u = f := by
-  obtain ⟨u,tu,e,c⟩ := (mono_incl f.tgt f.im).exists_epi_over (f := f) (by wt)
-    (im_incl f.im_le_full).symm
-  exact ⟨u, _, tu, e, mono_incl .., c⟩
 
 /-- Also try splitting a cut-product typing problem further along
 the object factors. -/

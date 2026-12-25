@@ -47,8 +47,7 @@ structure Upper (s : Finset ℕ) (D : Set (HMat ℕ)) : Prop where
   width {A} : A ∈ D → A.Width s
   upper {A B} : A ∈ D → B.Width s → A ≤ B → B ∈ D
 
-structure Beam (s : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Prop
-    extends Upper s D where
+structure Beam (s : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Prop extends Upper s D where
   nonneg {A} : A ∈ D → 0 ≤ f A
   mid {A d} : A ∈ D → Ray s d → f A + f (A + d + d) = 2 * f (A + d)
 
@@ -63,12 +62,10 @@ lemma Upper.advance (h : Upper s D) (ha : A ∈ D) (hd : Ray s d) :
   h.add ha hd.width hd.nonneg
 
 /-- Forward difference. -/
-def delta (d : HMat ℕ) (f : HMat ℕ → ℝ) (A : HMat ℕ) : ℝ :=
-  f (A + d) - f A
+def delta (d : HMat ℕ) (f : HMat ℕ → ℝ) (A : HMat ℕ) : ℝ := f (A + d) - f A
 
 /-- Mixed second difference. -/
-def blend (d e : HMat ℕ) (f : HMat ℕ → ℝ) : HMat ℕ → ℝ :=
-  delta d (delta e f)
+def blend (d e : HMat ℕ) (f : HMat ℕ → ℝ) : HMat ℕ → ℝ := delta d (delta e f)
 
 lemma blend_apply (d e f A) :
     blend d e f A = f (A + d + e) + f A - f (A + d) - f (A + e) := by

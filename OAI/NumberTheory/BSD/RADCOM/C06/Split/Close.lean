@@ -2,14 +2,19 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Stages
-public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Signature
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Realization
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Integral
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Neutral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Game
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.Compact
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.Keep
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.GameFinish
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Assembly
 
 /-!
 # Closing splitting
@@ -80,7 +85,8 @@ variable [W.Here] [W.Scaled]
   [IsTopologicalGroup G] [CompactSpace G] [MetrizableSpace G] [BorelSpace G]
   {o : Root W G}
 
-private lemma base (r : o.Play) (lim : Compactness W) (ho : o.Valid) : ∃ d : Duel o, d.Base := by
+private lemma base (lim : Compactness W) (ho : o.Valid) : ∃ d : Duel o, d.Base := by
+  have r := ho.play
   have mass {d : Duel o} (h : d.Valid) : o.game.mass d = W.r d.l.B * W.r d.r.B :=
     (r.regular.mass h).trans (congrArg₂ _ h.left.bundle.slope_mass h.right.bundle.slope_mass)
   refine Exists.imp (fun d ⟨h, a, b, c⟩ => ⟨h, a, b, c⟩)
@@ -102,9 +108,6 @@ private lemma base (r : o.Play) (lim : Compactness W) (ho : o.Valid) : ∃ d : D
   choose d v a b e using get
   obtain ⟨x, y, lx, rx, f, z, sm, t⟩ := lim.duel d v (tendsto_thin hδ a) (tendsto_thin hδ b)
   exact ⟨x, y, lx, rx, f, z, sm, t.congr e⟩
-
-public theorem baseTheory [CompactTheory] [GameTheory] : BaseTheory where
-  base h := base (GameTheory.play h) (CompactTheory.compact _) h
 
 end OAI.NumberTheory.BSD.RADCOM.Split
 
@@ -207,18 +210,15 @@ lemma solved_of_kept (ret : ReturnsRetained W) {G : Type} [MeasurableSpace G] [G
       jm, cut_insertFactor, ← cyl_eq (s.U.cut_le_full _), cut_tensorRight, e E hE]
     exact cyl _ (u E)
 
-public theorem backTheory : BackTheory where
-  split ret _ _ _ _ _ _ _ _ _ _ := solved_of_kept ret
-
-public theorem genTheory [BackTheory] [CompactTheory] [BaseTheory] [KeepTheory]
-    [RetentionTheory] : GenTheory where
-  splitGen W _ _ _ _ _ :=
-    have ret : ReturnsRetained W := RetentionTheory.returnsRetained W
-    { descent := DescProof.quantDesc (CompactTheory.compact W).desc
-        (DescProof.exactDesc ret KeepTheory.copy)
-      split := fun ho => by
-        obtain ⟨d, h⟩ := BaseTheory.base ho
-        exact BackTheory.split ret h.left (KeepTheory.events h) }
+private theorem splitGen
+    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [ComparisonTheory] [Carpet.RealizationTheory]
+    (W : Coh) [W.Here] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster] : SplitGen W where
+  descent := DescProof.quantDesc (Round.compact W).desc
+    (DescProof.exactDesc (returnsRetained W) Keep.copy)
+  split ho := by
+    obtain ⟨d, h⟩ := base (Round.compact W) ho
+    exact solved_of_kept (returnsRetained W) h.left (Keep.events h)
 
 open TopologicalSpace
 
@@ -256,7 +256,9 @@ lemma SplitGen.splitting (h : SplitGen W) : Splitting W.N where
       W.νη.cut_mul, W.νη.cut_mul, W.νη.cut_fullT, W.νη.arr_mulT, W.νη.arr_swapT, W.νη.arr_idT]
     exact q
 
-public theorem splittingTheory [GenTheory] : SplittingTheory where
-  splitting W _ _ _ _ _ := (GenTheory.splitGen W).splitting
+public theorem splittingTheory
+    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [ComparisonTheory] [Carpet.RealizationTheory] : SplittingTheory where
+  splitting W _ _ _ _ _ := (splitGen W).splitting
 
 end OAI.NumberTheory.BSD.RADCOM.Split

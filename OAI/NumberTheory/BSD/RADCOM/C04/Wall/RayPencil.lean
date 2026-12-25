@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ray
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
@@ -214,19 +215,5 @@ theorem wallCover [ℓ.Strict] (r : W.Regular D ℓ)
   have e := euler dc r hp.ray (along hp) (along_alt hq ha) hA nz
   exact (K.sized_iff r.isLocal hA e).mp <|
     ((K.pb_iff r.isLocal hA).mp (lx hA hp hq ha)).2
-
-theorem markCover [ℓ.Strict] (r : W.Regular D ℓ) (dc : D.Closed)
-    (pc : D.MarkClosed P) (ps : D.MarkSteps P)
-    (ml : W.MarkLaws D P m) (lx : m.Lex D P) : W.MarkCover D P m := by
-  intro A H x y hA hH hS pen nz
-  have e : Euler W ℓ A H H := by
-    by_cases h : H = 0
-    · simp [Euler, h]
-    · obtain ⟨v,t,hv,ht,pos,he⟩ := ps hH hS h
-      have d : Along D v H := ⟨_, ht, pos.le, he⟩
-      exact euler dc r hv d d hA nz
-  let K := Pencil.mark pc ml hH pen
-  exact (K.sized_iff r.isLocal hA e).mp <|
-    ((K.pb_iff r.isLocal hA).mp (lx hA hH hS pen)).2
 
 end OAI.NumberTheory.BSD.RADCOM.WallRep.OneRay

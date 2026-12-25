@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Wash
@@ -17,8 +18,8 @@ def tone : Tone Index (Option Bool) where
   val _ := 1
   pos _ := by decide
   color
-    | (a,_,_), some b => if a = b then 1 else 0
-    | (_,i,j), none => (([i,j].count 1 : ℕ) : ℤ)
+    | (a, _, _), some b => if a = b then 1 else 0
+    | (_, i, j), none => (([i, j].count 1 : ℕ) : ℤ)
 
 abbrev Word := Line Index
 
@@ -27,7 +28,7 @@ def tags (l : Word) := l.map tag
 
 def ends : Option Index → List (Fin 2)
   | none => []
-  | some (_,i,j) => [i,j]
+  | some (_, i, j) => [i, j]
 def bits (l : Word) := l.flatMap ends
 
 lemma tail_tag (l : Word) (a : Bool) :
@@ -102,14 +103,13 @@ lemma bits_perm {l m : Word} (h : tone.tail l = tone.tail m) :
   intro x
   rcases (show x = 0 ∨ x = 1 by omega) with rfl|rfl <;> omega
 
-variable (p : Nat.Primes) {A : Type} [CommRing A] [Algebra ℤ_[p] A]
-  (f : Index → A)
+variable (p : Nat.Primes) {A : Type} [CommRing A] [Algebra ℤ_[p] A] (f : Index → A)
 
 /-- Moves on variable pairs. -/
 structure Moves : Prop where
-  turn (a i j) : Dye p tone.toWeight f [some (a,i,j)] [some (a,j,i)]
-  swap (a b i j r s) : Dye p tone.toWeight f
-    [some (a,i,j), some (b,r,s)] [some (a,r,j), some (b,i,s)]
+  turn (a i j) : Dye p tone.toWeight f [some (a, i, j)] [some (a, j, i)]
+  swap (a b i j r s)
+    : Dye p tone.toWeight f [some (a, i, j), some (b, r, s)] [some (a, r, j), some (b, i, s)]
 
 structure Link (l m : Word) : Prop where
   tags_perm : (tags l).Perm (tags m)
@@ -195,8 +195,7 @@ lemma dye (ht : (tags l).Perm (tags m)) (hb : (bits l).Perm (bits m)) :
     have hb' : (ends x ++ bits n).Perm (ends x ++ bits k) := g.bits_perm.symm.trans hb
     exact g.dye.trans ((ih ht'.cons_inv ((List.perm_append_left_iff _).mp hb')).cons _)
 
-theorem ties : Ties p tone f :=
-  fun _ _ hm ht => h.dye (tags_perm ht hm) (bits_perm ht)
+theorem ties : Ties p tone f := fun _ _ hm ht => h.dye (tags_perm ht hm) (bits_perm ht)
 
 end Moves
 

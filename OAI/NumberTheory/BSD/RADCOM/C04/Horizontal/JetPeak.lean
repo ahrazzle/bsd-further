@@ -1,12 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Jet
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLocal
-public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakProof
 import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Jet
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
-
-set_option maxHeartbeats 80000
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
@@ -21,7 +20,6 @@ private structure Frame (E : Curve) (R w : ℝ) (s : Sector F none)
     (σ : Emb KB none) [Fintype ι] (x : ι → Pt)
     (H : ι → (Mold.unary w).Mat (.unary w)) : Prop where
   loc (i) : (H i).Local s.zone 0
-  idem (i) : (H i).comp (H i) = H i
   orth {i j} : i ≠ j → (H i).comp (H j) = 0
   sum : ∑ i, H i = (Mold.unary w).id
   low {b : ℝ} {P : E.Point KB} (hp : P ∈ E.rational F)
@@ -45,12 +43,10 @@ private lemma mask_local (i : ι) :
   rw [mask, Matrix.diagonal_apply]
   split_ifs <;> simp
 
-private lemma mask_prod (i j : ι) (D : ℕ) :
-    mask f i D * mask f j D = if i = j then mask f i D else 0 := by
+private lemma mask_orth {i j : ι} (h : i ≠ j) (D : ℕ) :
+    mask f i D * mask f j D = 0 := by
   simp only [mask, Matrix.diagonal_mul_diagonal]
-  split
-  · next h => congr 1; ext; subst j; split <;> simp
-  · ext; simp only [Matrix.diagonal_apply, Matrix.zero_apply]; split_ifs <;> simp_all
+  ext; simp only [Matrix.diagonal_apply, Matrix.zero_apply]; split_ifs <;> simp_all
 
 private lemma mask_sum [Fintype ι] (D : ℕ) : ∑ i, mask f i D = 1 := by
   ext j k
@@ -67,8 +63,7 @@ private def peaked (E : Curve) (σ : Emb KB none) (c : ℝ) (A : Square)
 
 /-- Local budget after column masking. Beyond the cutoff, Gaussian improvement
 subtracts at least `c * usize w D * r²` from the log bound. -/
-private lemma low_mask [JetRowThm] [DecidableEq ι]
-    {A : Square} {a : ∀ D, (M).ix D → Pt}
+private lemma low_mask [DecidableEq ι] {A : Square} {a : ∀ D, (M).ix D → Pt}
     (hc : 0 < c) (hc' : c ≤ 1) (ha : peaked E σ c A a)
     {P : E.Point KB} (hp : P ∈ E.rational F) {b : ℝ} (hb : 0 < b) (hb' : b ≤ w)
     (f : ∀ D, (M).ix D → ι) (i : ι) {r : ℝ} (hr : 0 < r) (he : c * w * r^2 = 2)
@@ -114,7 +109,7 @@ private lemma peak_local (A : Square) (hσ : σ.av = s.lift)
   refine low_of_limit (ht.congr (fun _ => (mul_div_assoc ..).symm)) ?_
   exact Eventually.of_forall fun D => forall_mem_entries.mpr (h D)
 
-private lemma frames [PeakAPI] [JetRowThm] (E : Curve) :
+private lemma frames (E : Curve) :
     ∃ R : ℝ, 0 < R ∧ ∀ (w : ℝ), 0 < w →
       ∀ (F : NF) (s : Sector F none) (σ : Emb KB none),
         kbRootI.val ∈ F → σ.av = s.lift →
@@ -122,7 +117,7 @@ private lemma frames [PeakAPI] [JetRowThm] (E : Curve) :
           (∀ u, ∃ i, dist u (x i) ≤ R / √w) →
           ∃ H, Frame E R w s σ x H := by
   classical
-  obtain ⟨c,C,hc,hc',_,h⟩ := PeakAPI.exists_peak E
+  obtain ⟨c,C,hc,hc',_,h⟩ := E.exists_peaks
   refine ⟨√(2/c), by positivity, ?_⟩
   intro w hw F s σ hi hσ ι _ x hx
   let r := √(2/c) / √w
@@ -141,17 +136,15 @@ private lemma frames [PeakAPI] [JetRowThm] (E : Curve) :
   choose f hf using fun D j => hx (a D j)
   change ∀ D, Y.ix D → ι at f
   let H i := (A.comp (mask f i)).comp B
-  have mul (i j) : (H i).comp (H j) = if i = j then H i else 0 := by
+  refine ⟨H, fun _ => (hA₁.comp0 (mask_local _ _).2).comp0 hB₁, ?_, ?_, ?_⟩
+  · intro i j hij
     funext D
     simp only [H, Mat.comp_apply]
     rw [Matrix.mul_assoc, Matrix.mul_assoc (A D) (mask f j D),
       ← Matrix.mul_assoc (B D), hba, Matrix.one_mul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc (mask f i D), mask_prod]
-    split
-    · rw [Mat.comp_apply, Mat.comp_apply, Matrix.mul_assoc]
-    · rw [Matrix.zero_mul, Matrix.mul_zero]; rfl
-  refine ⟨H, ?_, fun i => by simpa using mul i i, fun hj => by rw [mul, ite_eq_right hj], ?_, ?_⟩
-  · exact fun _ => (hA₁.comp0 (mask_local _ _).2).comp0 hB₁
+      Matrix.mul_assoc, ← Matrix.mul_assoc (mask f i D), mask_orth f hij,
+      Matrix.zero_mul, Matrix.mul_zero]
+    rfl
   · funext D
     simp only [H, Finset.sum_apply, Mat.comp_apply]
     rw [← Matrix.sum_mul, ← Matrix.mul_sum, mask_sum, Matrix.mul_one, hab, id_unary]
@@ -182,15 +175,6 @@ private lemma project_sum (F : NF) {r : RP} {X : W.C.Ob} (h : (W.place r).Local 
   exact (Ob.sumAll_eq_single s (by wt) (fun u hu =>
     W.project_annihilate h (AV.zone_disjoint hu))).trans (W.project_idem h _)
 
-private lemma project_sum₂ {X : W.C.Ob} (h : (W.place none).Local X)
-    {f : Sector F none × ι → W.C.Arr} (hf : ∀ i, f i :ₒ X ⟶ X)
-    (he : ∀ s, X.sumAll X (fun i => f (s,i)) = W.project s.zone X) :
-    X.sumAll X f = X.id := by
-  rw [← project_sum W F h]
-  refine Arr.ext (by wt) (by wt) fun u => ?_
-  rw [Ob.sumAll_apply hf, Fintype.sum_prod_type, Ob.sumAll_apply (fun _ => W.project_on ..)]
-  exact Finset.sum_congr rfl fun s _ => by rw [← he s, Ob.sumAll_apply (fun _ => hf _)]
-
 variable {σs : Sector F none → Emb KB none} {x : ι → Pt}
   (t : ℝ) {b : ℝ} {P : E.Point KB}
 local notation "v" => W.place none
@@ -200,11 +184,8 @@ local notation "Y" => Place.red (W.place none) 2 (plane W w)
 local notation "u" => Place.redArr (W.place none) 2 (untag W t w)
 
 variable (E R w σs x) in
-private structure Prism (f : Sector F none × ι → W.C.Arr) : Prop where
-  on (j) : f j :ₒ X ⟶ X
-  idem (j) : f j ⊚ f j = f j
-  orth {j k} : j ≠ k → f j ⊚ f k = (X).zero X
-  sum : (X).sumAll X f = (X).id
+private structure Prism (f : Sector F none × ι → W.C.Arr) : Prop
+    extends C14.Beacon.Resolves X f where
   support (j) : f j ⊚ W.project j.1.zone X = f j
   evaluation {P : E.Point KB} (hp : P ∈ E.rational F)
     {b : ℝ} (hb : 0 < b) (hb' : b ≤ w) :
@@ -232,8 +213,6 @@ private lemma orth {s s' : Sector F none} {i i' : ι}
     comp_assoc, ← comp_assoc (W.project ..),
     W.project_annihilate ((v).local_red zero_le_two _) (AV.zone_disjoint hs),
     zero_comp, comp_zero, patch_src, patch_tgt, Place.shift_zero]
-
-variable [JetRowThm]
 
 local notation "J" => E.jetMat F ∅ w P b
 local notation "T" => Place.shift (W.place none) (E.jetCost w P b) (plane W b)
@@ -268,21 +247,14 @@ private lemma prism : ∃ f, Prism E w R W σs x t f := by
   have ext {a b : W.C.Arr} (ha : a :ₒ X ⟶ X) (hb : b :ₒ X ⟶ X)
       (he : u ⊚ a = u ⊚ b) : a = b :=
     iu.mono.cancel (by wt) (by wt) he
-  refine ⟨f, hf, ?_, ?_, ?_, ?_, ?_⟩
-  · intro j
-    have := hf j
-    apply ext (by wt) this
-    rwₒ [← comp_assoc, e, comp_assoc, e, ← comp_assoc,
-      ← W.patch_comp_zero zero_le_two ((h j.1).loc j.2) ((h j.1).loc j.2), (h j.1).idem]
+  refine ⟨f, ⟨hf, ?_, ?_⟩, ?_, ?_⟩
   · intro j k hne
-    have hj := hf j
-    have hk := hf k
     apply ext (by wt) (by wt)
     have hn : (j.1,j.2) ≠ (k.1,k.2) := hne
     rwₒ [← comp_assoc, e, comp_assoc, e, ← comp_assoc,
       orth W h hn, zero_comp, comp_zero, hu.src, hu.tgt]
-  · refine project_sum₂ W ((v).local_red zero_le_two _) hf ?_
-    intro s
+  · rw [C14.Beacon.Resolves.sum_prod, ← project_sum W F ((v).local_red zero_le_two _)]
+    refine Ob.sumAll_congr _ _ fun s => ?_
     apply ext (by wt) (by wt)
     rw [Ob.comp_sumAll _ hu, ← W.project_natural _ ((v).local_red zero_le_two _)
       ((v).local_red zero_le_two _) hu]
@@ -302,12 +274,11 @@ private lemma prism : ∃ f, Prism E w R W σs x t f := by
     refine ⟨_, g ⊚ untag W t w, semi_shift W none _ (plane_neutral W b), by wt, ?_, ?_⟩
     · rwₒ [W.η.arr_compT, eg, ← sprout, ker_sprout W t ∅ hp hb']
     · intro j hd
-      have := hf j
       rwₒ [Place.redArr_comp, comp_assoc, e, ← comp_assoc, hk _ _ hd, zero_comp,
         hu.src]
 
 omit h in
-private theorem prisms [PeakAPI] (E : Curve) :
+private theorem prisms (E : Curve) :
     ∃ R : ℝ, 0 < R ∧ ∀ (w : ℝ), 0 < w →
       ∀ (F : NF) (σs : Sector F none → Emb KB none),
         kbRootI.val ∈ F → (∀ s, (σs s).av = s.lift) →
@@ -384,10 +355,9 @@ private def Prism.blocks (p : Prism E w R W σs x t f) :
   parent := Prod.fst
   op j := (f j).back
   resolves := {
-    typed j := (p.on j).back
-    idem j := by rw [← back_comp, p.idem]
+    typed j := (p.typed j).back
     orth h := by rw [← back_comp, p.orth (Ne.symm h), Ob.back_zero_arr]; rfl
-    sum := (sum_back p.on).trans (by rw [p.sum, Ob.back_id]; rfl) }
+    sum := (sum_back p.typed).trans (by rw [p.sum, Ob.back_id]; rfl) }
   sub j := by rw [← back_comp, red, Place.bred, Ob.front_back, p.support]
 
 variable [Affordable.API] [JetLaw]
@@ -431,28 +401,31 @@ private lemma shines (p : Prism E w R W σs x t f) (hw : 1 ≤ w)
         rw [redArr, Place.bredArr, front_back, ← back_comp, hz j (not_lt.mp hj), Ob.back_zero_arr]
         rfl
 
-public theorem provideBeacon [JetRowThm] [PeakAPI] :
-    JetBeacon where
-  lamps W _ E := by
-    obtain ⟨R,hR,h⟩ := prisms W E
-    refine ⟨max 1 (max (4*R) E.jetCostC), le_max_left .., ?_⟩
-    intro D _ _
-    let F := NF.adjoin (Set.finite_singleton kbRootI.val) ⊔
-      Finset.univ.sup (fun g : E.grid D => E.pointField g.val)
-    have hi : kbRootI.val ∈ F :=
-      (NF.adjoin_le (F := F) _).mp le_sup_left rfl
-    have hF (g : E.grid D) : g.val ∈ E.rational F :=
-      E.rational_mono (le_sup_of_le_right (Finset.le_sup
-        (f := fun g : E.grid D => E.pointField g.val) (Finset.mem_univ g)))
-        (E.rational_pointField _)
-    choose σs hσ using fun s : Sector F none => Emb.av_surjective s.lift
-    refine ⟨Sector F none, inferInstance, inferInstance, AV.zone,
-      fun s => chart E D (σs s), fun _ _ ne => AV.zone_disjoint ne, AV.sup_zone,
-      fun t w hw => ?_⟩
-    have hw' := zero_lt_one.trans_le hw
-    obtain ⟨ι,_,x,hx⟩ := net (div_pos hR (Real.sqrt_pos.2 hw'))
-    obtain ⟨f,p⟩ := h w hw' F σs hi hσ x hx t
-    exact shines E W p hw ((le_max_left ..).trans (le_max_right ..))
-      ((le_max_right ..).trans (le_max_right ..)) hF
+public theorem provideBeacon (W : Coh) [W.Coords] (E : Curve) :
+    ∃ J : ℝ, 1 ≤ J ∧ ∀ D : ℕ, [NeZero D] → E.grid D ≤ E.dyadic →
+      ∃ (σ : Type) (_ : Fintype σ) (_ : Nonempty σ) (Z : σ → Zone none)
+        (c : σ → Chart (E.grid D) D),
+        Pairwise (Function.onFun Disjoint Z) ∧ Finset.univ.sup Z = ⊤ ∧
+          ∀ t w : ℝ, 1 ≤ w → Shines J Z c w (jetLamp W E D t w) := by
+  obtain ⟨R,hR,h⟩ := prisms W E
+  refine ⟨max 1 (max (4*R) E.jetCostC), le_max_left .., ?_⟩
+  intro D _ _
+  let F := NF.adjoin (Set.finite_singleton kbRootI.val) ⊔
+    Finset.univ.sup (fun g : E.grid D => E.pointField g.val)
+  have hi : kbRootI.val ∈ F :=
+    (NF.adjoin_le (F := F) _).mp le_sup_left rfl
+  have hF (g : E.grid D) : g.val ∈ E.rational F :=
+    E.rational_mono (le_sup_of_le_right (Finset.le_sup
+      (f := fun g : E.grid D => E.pointField g.val) (Finset.mem_univ g)))
+      (E.rational_pointField _)
+  choose σs hσ using fun s : Sector F none => Emb.av_surjective s.lift
+  refine ⟨Sector F none, inferInstance, inferInstance, AV.zone,
+    fun s => chart E D (σs s), fun _ _ ne => AV.zone_disjoint ne, AV.sup_zone,
+    fun t w hw => ?_⟩
+  have hw' := zero_lt_one.trans_le hw
+  obtain ⟨ι,_,x,hx⟩ := net (div_pos hR (Real.sqrt_pos.2 hw'))
+  obtain ⟨f,p⟩ := h w hw' F σs hi hσ x hx t
+  exact shines E W p hw ((le_max_left ..).trans (le_max_right ..))
+    ((le_max_right ..).trans (le_max_right ..)) hF
 
 end OAI.NumberTheory.BSD.RADCOM.JetProof

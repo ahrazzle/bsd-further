@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Tap
@@ -16,9 +17,9 @@ open scoped Classical
 /-- A translator machine on this shape grid in this LEX price system. -/
 structure Machine (E : Env) (g : Grid) where
   Typed (α : Shape g) (x : E.Ω → α.Label) : Prop
-  dummy (α : Shape g) : Station E.C α.Label
+  dummy (α : Shape g) : XStation E.C α.Label
   F : Type
-  fuel : Station E.C F
+  fuel : XStation E.C F
   delay : ℝ
   T (f : E.Seat fuel) (α : Shape g) (x : E.Ω → α.Label) : E.Ω → α.Label
 

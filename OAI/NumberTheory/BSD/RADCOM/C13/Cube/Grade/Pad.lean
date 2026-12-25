@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Base
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
@@ -31,16 +31,18 @@ structure Pad where
   hw : ∀ i, s.tw < w i
 
 instance : Nonempty s.Pad := by
-  obtain ⟨a,ha⟩ := exists_gt s.ta
-  obtain ⟨w,hw⟩ := exists_gt s.tw
+  obtain ⟨a, ha⟩ := exists_gt s.ta
+  obtain ⟨w, hw⟩ := exists_gt s.tw
   exact ⟨⟨fun _ => a, fun _ => w, fun _ => ha, fun _ => hw⟩⟩
 
-theorem suppH : s.H.supp = s.m.refs :=
-  s.reference.supp.trans (Finset.empty_union _)
+theorem suppH : s.H.supp = s.m.refs := s.reference.supp.trans (Finset.empty_union _)
 
-theorem famH : s.H.Family :=
-  ⟨s.reference.ex, s.reference.linear, s.reference.bun, by
-    rw [s.suppH, s.reference.dom, mixedDom.empty_left]⟩
+theorem famH : s.H.Family := ⟨
+  s.reference.ex,
+  s.reference.linear,
+  s.reference.bun,
+  by rw [s.suppH, s.reference.dom, mixedDom.empty_left]
+⟩
 
 namespace Pad
 
@@ -54,35 +56,30 @@ abbrev A := s.A.slice {va} p.b
 abbrev F := s.F.slice s.m.free p.b
 abbrev yy := (s.V.pen s.B s.B.mass).slice {va} p.y
 
-theorem y_dp : p.y.DP (Y s.d) :=
-  yWidth_dp fun i => s.ta_pos.trans (p.ha i)
+theorem y_dp : p.y.DP (Y s.d) := yWidth_dp fun i => s.ta_pos.trans (p.ha i)
 
-theorem ready : p.rf.Ready s.R :=
-  s.axis.before.ready p.y_dp
+theorem ready : p.rf.Ready s.R := s.axis.before.ready p.y_dp
 
-theorem bunZ : s.D.Bundle p.z :=
-  s.M.bundle (zWidth_ok s.ok.spread fun i => s.tw_pos.trans (p.hw i))
+theorem bunZ : s.D.Bundle p.z := s.M.bundle (zWidth_ok s.ok.spread fun i => s.tw_pos.trans (p.hw i))
 
-theorem mem (u) :
-    p.b ∈ mixedDom s.m.markers u (s.m.tail s.ta s.tw) :=
+theorem mem (u) : p.b ∈ mixedDom s.m.markers u (s.m.tail s.ta s.tw) :=
   diag_mem s.ok.spread p.ha p.hw u
 
 theorem va_sub : {va} ⊆ s.A.supp := by
   rw [s.panel.core.supp]
   exact Finset.subset_union_right
 
-private theorem slice_family {V : Pen s.T s.D.C} {m u t} (h : Mixed V m u t)
-    {b} (hb : b ∈ mixedDom m u t) : (V.slice u b).Family where
+private theorem slice_family
+    {V : Pen s.T s.D.C} {m u t} (h : Mixed V m u t) {b} (hb : b ∈ mixedDom m u t)
+    : (V.slice u b).Family where
   toEx := h.ex.slice (by rw [h.supp]; exact Finset.subset_union_right) b
   toLinear := h.linear.slice u b
   bun := h.bun.slice ..
   dom := mixedDom.slice_free h.dom h.disjoint hb
 
-theorem famA : p.A.Family :=
-  slice_family s.panel.core (p.mem _)
+theorem famA : p.A.Family := slice_family s.panel.core (p.mem _)
 
-theorem famF : p.F.Family :=
-  slice_family s.panel.ambient.both (p.mem _)
+theorem famF : p.F.Family := slice_family s.panel.ambient.both (p.mem _)
 
 theorem famYY : p.yy.Family := by
   have v := s.axis.vertical
@@ -108,40 +105,32 @@ variable {f : Profile s.G}
 
 theorem old (hf : s.Test f) : p.rf.Test f := hf.old p.y_dp
 
-theorem onLayer (hf : s.Test f) :
-    Renew.OnLayer s.i.toMap va s.o.J p.rf (fun u => s.o.renew u p.rf)
-      s.B f s.B.mass (p.L f) :=
+theorem onLayer (hf : s.Test f)
+    : Renew.OnLayer s.i.toMap va s.o.J p.rf (fun u => s.o.renew u p.rf) s.B f s.B.mass (p.L f) :=
   s.axis.renewal.valid.pen p.ready (p.old hf) hf.le _
 
-theorem unary (hf : s.Test f) : Renew.Unary va (p.L f) :=
-  (p.onLayer hf).unary
+theorem unary (hf : s.Test f) : Renew.Unary va (p.L f) := (p.onLayer hf).unary
 
-theorem suppL (hf : s.Test f) : (p.L f).supp = {va} :=
-  (p.unary hf).supp
+theorem suppL (hf : s.Test f) : (p.L f).supp = {va} := (p.unary hf).supp
 
-theorem famL (hf : s.Test f) : (p.L f).Family :=
-  (p.unary hf).family
+theorem famL (hf : s.Test f) : (p.L f).Family := (p.unary hf).family
 
 theorem disj (hf : s.Test f) : Disjoint (p.L f).supp s.H.supp := by
   rw [p.suppL hf]
   exact p.joint.disjoint
 
-variable [Pen.FamilyService]
+variable [Pen.Laws]
 
-theorem famLR (hf : s.Test f) : (p.LR f).Family :=
-  (p.famL hf).prod s.famH (p.disj hf)
+theorem famLR (hf : s.Test f) : (p.LR f).Family := (p.famL hf).prod s.famH (p.disj hf)
 
-theorem fam_zL (hf : s.Test f) : (p.zL f).Family :=
-  (p.famL hf).tensL p.bunZ
+theorem fam_zL (hf : s.Test f) : (p.zL f).Family := (p.famL hf).tensL p.bunZ
 
-theorem fam_zLR (hf : s.Test f) : (p.zLR f).Family :=
-  (p.famLR hf).tensL p.bunZ
+theorem fam_zLR (hf : s.Test f) : (p.zLR f).Family := (p.famLR hf).tensL p.bunZ
 
 theorem jointLR (hf : s.Test f) : (p.LR f).Joint (p.L f) s.H :=
   ((p.famL hf).product s.famH (p.disj hf)).toJoint
 
-theorem joint_zLR (hf : s.Test f) : (p.zLR f).Joint (p.zL f) s.H :=
-  (p.jointLR hf).tensL _
+theorem joint_zLR (hf : s.Test f) : (p.zLR f).Joint (p.zL f) s.H := (p.jointLR hf).tensL _
 
 end Pad
 end Scene

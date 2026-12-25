@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Adj
@@ -25,9 +26,8 @@ structure Spy (p : Nat.Primes) (G : Type) [Group G] where
   R : G →* Gl p
   mono : Injective R
   det : Surjective (dm.comp R)
-  wide : Submodule.span (ZMod p)
-    ((fun g ↦ (R g).val) '' {g | dm (R g) = 1}) = ⊤
-  hp : (p:ℕ) = 3 ∨ (p:ℕ) = 5
+  wide : Submodule.span (ZMod p) ((fun g ↦ (R g).val) '' {g | dm (R g) = 1}) = ⊤
+  hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5
 
 namespace Spy
 variable (S : Spy p G)
@@ -51,7 +51,6 @@ lemma up_val (x : k) : (up x).val = !![1,x;0,1] := rfl
 
 lemma dm_up (x : k) : dm (up x) = 1 :=
   Units.ext (by simp [dm_val,up_val,Matrix.det_fin_two])
-
 
 lemma up_zero : up (0:k) = 1 := Units.ext (by
   rw [up_val,Units.val_one]; exact Matrix.one_fin_two.symm)
@@ -190,8 +189,7 @@ structure Broad (p : Nat.Primes) (G : Type) [Group G] extends Spy p G where
 namespace Broad
 variable (F : Broad p G)
 
-def lift : Gl p →* G :=
-  (MulEquiv.ofBijective _ ⟨F.mono,F.onto⟩).symm.toMonoidHom
+def lift : Gl p →* G := (MulEquiv.ofBijective _ ⟨F.mono, F.onto⟩).symm.toMonoidHom
 
 lemma peek (x : Gl p) : F.R (F.lift x) = x :=
   (MulEquiv.ofBijective _ ⟨F.mono,F.onto⟩).apply_symm_apply x

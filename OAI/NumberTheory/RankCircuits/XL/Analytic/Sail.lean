@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Bright
@@ -62,8 +63,7 @@ lemma Apart.rotate (h : Apart P Q) (g) : Apart (spin g P) (spin g Q) where
   diff := by rw [← map_sub]; exact spin_ne g h.diff
 
 /-- Column matrix from coupled diagonal. -/
-abbrev spoke (N : ℕ) [NeZero N] (σ : Gal(ℂ/ℚ)) :=
-  GL2.diagA (cyc N σ.toRingEquiv)
+abbrev spoke (N : ℕ) [NeZero N] (σ : Gal(ℂ/ℚ)) := GL2.diagA (cyc N σ.toRingEquiv)
 
 lemma asRow_spoke [NeZero N] (σ) (P : Col N) :
     Matrix.vecMul (asRow P) (MCurve.diag (cyc N σ.toRingEquiv)) =

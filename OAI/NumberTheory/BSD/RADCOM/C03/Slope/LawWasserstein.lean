@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 
 /-!
@@ -157,8 +158,6 @@ lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l 
 instance : ContinuousMul SLaw where
   continuous_mul := continuous_iff_continuousAt.mpr fun _ ↦
     tendsto_mul (continuous_fst.tendsto _) (continuous_snd.tendsto _)
-
-instance : IsTopologicalSemiring SLaw where
 
 private lemma tendsto_dilate_pos (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} {c : ℝ}
     (hg : Tendsto g l (𝓝 c)) (hc : 0 < c) :

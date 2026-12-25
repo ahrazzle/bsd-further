@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Pmix
@@ -104,8 +105,8 @@ lemma Crisp.zero : Crisp a k d 0 :=
 
 open DeskTheory.Proof
 
-lemma crisp_fresh [WAPI] [Finite α] [Nonempty α] {C : Config.Costs S K} {L : Kit C}
-    (est : Estate L) (a : Chart S ι) (k : Sector ι) (x : α → ℤ) :
+lemma crisp_fresh [WAPI] [Finite α] [Nonempty α] {C : XCfg.Costs S K} {L : XKit C}
+    (est : XEstate L) (a : Chart S ι) (k : Sector ι) (x : α → ℤ) :
     Crisp a k (L.box (sectorStation C a k α)) x := by
   constructor
   · have n (f : Face ι) (m : f ∈ k.faces) : dual ι f ∈ k.normals :=

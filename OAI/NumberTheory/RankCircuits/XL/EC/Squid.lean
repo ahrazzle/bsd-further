@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Rig
@@ -48,8 +49,7 @@ lemma cross_half (tg : r.tr g ≠ 0) (ng : cycl₁ p g = -1)
   exact swim tg (into r (by simp [ng,e])) (into r (by simp [ng,e]))
 
 /-- A global fixed coordinate axis. -/
-def Axial (r : GRes p) :=
-  (∀ g, r.rho g 0 1 = 0) ∨ (∀ g, r.rho g 1 0 = 0)
+def Axial (r : GRes p) := (∀ g, r.rho g 0 1 = 0) ∨ (∀ g, r.rho g 1 0 = 0)
 
 lemma axial (hp : 3 ≤ p.val) (fr : Framed r) (i : ¬ r.Irred) : Axial r := by
   unfold Axial; by_contra! h
@@ -95,11 +95,11 @@ lemma side_rel (g : GQ) : r.rho g 0 1 = 0 ↔ r.rho g 1 0 = 0 := by
 
 theorem three (g : GQ) : Diag (r.rho g) ∨ Anti (r.rho g) := by
   by_cases h : r.rho g 1 1 = 0
-  · exact .inr ⟨by rw [diag_rel fr bad i,h,mul_zero],h⟩
+  · exact .inr ⟨by rw [diag_rel fr bad i, h, mul_zero], h⟩
   have d := r.det_rho g
-  rw [Matrix.det_fin_two,diag_rel fr bad i,mul_assoc,← pow_two,z3sq _ h] at d
+  rw [Matrix.det_fin_two, diag_rel fr bad i, mul_assoc, ← pow_two, z3sq _ h] at d
   simp [side_rel fr bad i] at d
-  exact .inl ⟨(side_rel fr bad i g).mpr d,d⟩
+  exact .inl ⟨(side_rel fr bad i g).mpr d, d⟩
 
 end Three
 
@@ -163,20 +163,20 @@ lemma pale (hg : amber g = -1) : r.tr g = 0 := by
 
 theorem fiveNeg (hg : amber g = -1) : Anti (r.rho g) := by
   have t := pale fr bad i hg
-  have v := pale fr bad i (g := conjInf*g) (by rw [map_mul,amber_conj,one_mul,hg])
-  rw [Resid.tr,Matrix.trace_fin_two] at t
+  have v := pale fr bad i (g := conjInf * g) (by rw [map_mul, amber_conj, one_mul, hg])
+  rw [Resid.tr, Matrix.trace_fin_two] at t
   rw [reflect fr] at v
   have e : r.rho g 0 0 = r.rho g 1 1 := sub_eq_zero.mp v
-  rw [e,← two_mul] at t
+  rw [e, ← two_mul] at t
   have z := (mul_eq_zero.mp t).resolve_left (by decide)
-  exact ⟨e.trans z,z⟩
+  exact ⟨e.trans z, z⟩
 
 theorem fivePos (hg : amber g = -1) (hh : amber h = 1) : Diag (r.rho h) := by
-  obtain ⟨a,d⟩ := fiveNeg fr bad i hg
-  have e := fiveNeg fr bad i (g := g*h) (by rw [map_mul, hg, hh, mul_one])
+  obtain ⟨a, d⟩ := fiveNeg fr bad i hg
+  have e := fiveNeg fr bad i (g := g * h) (by rw [map_mul, hg, hh, mul_one])
   have n := nd r g
-  simp [Matrix.det_fin_two,a] at n
-  simpa [map_mul,Diag,Matrix.mul_apply,Fin.sum_univ_two,a,d,n] using e.symm
+  simp [Matrix.det_fin_two, a] at n
+  simpa [map_mul, Diag, Matrix.mul_apply, Fin.sum_univ_two, a, d, n] using e.symm
 
 end Five
 end Squid

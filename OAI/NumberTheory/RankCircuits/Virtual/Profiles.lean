@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Yard
@@ -35,15 +36,15 @@ def yard : Yard L (∀ i, (M i).A) where
   weaken h g := h.mono fun _ hi => hi.trans (Real.exp_le_exp.mpr (neg_le_neg g))
   sub {z w} _ h g := by
     filter_upwards [h,g] with i hi gi
-    rw [Pi.sub_apply,sub_eq_add_neg]
+    rw [Pi.sub_apply, sub_eq_add_neg]
     exact (IsUltrametricDist.isNonarchimedean_norm ..).trans (max_le hi (by simpa using gi))
   mul h g := by
     filter_upwards [h,g] with i hi gi
-    rw [Pi.mul_apply,neg_add,Real.exp_add]
+    rw [Pi.mul_apply, neg_add, Real.exp_add]
     exact (norm_mul_le ..).trans (by gcongr)
   root n hn _ h := by
     filter_upwards [h] with i hi
-    rw [Pi.pow_apply,(M i).power _ n hn,← mul_neg,Real.exp_nat_mul] at hi
+    rw [Pi.pow_apply, (M i).power _ n hn, ← mul_neg, Real.exp_nat_mul] at hi
     exact le_of_pow_le_pow_left₀ hn.ne' (by positivity) hi
 
 abbrev A := (yard M l).Part
@@ -51,8 +52,7 @@ abbrev A := (yard M l).Part
 variable {M l}
 
 /-- Projection from bounded part to component. -/
-def component (i : I) : A M l →ₐ[L] (M i).A :=
-  (Pi.evalAlgHom _ _ i).comp (yard M l).out
+def component (i : I) : A M l →ₐ[L] (M i).A := (Pi.evalAlgHom _ _ i).comp (yard M l).out
 
 lemma component_ext {x y : A M l} (h : ∀ i, component i x = component i y) : x = y :=
   (yard M l).inj_out (funext h)
@@ -60,21 +60,32 @@ lemma component_ext {x y : A M l} (h : ∀ i, component i x = component i y) : x
 variable (M l)
 
 def cut (F : Frame S) (U : Set F.M) : A M l →ₗ[L] A M l :=
-  if h : IsCell U then
-    { toFun := fun x => ⟨fun i => (M i).act.e F U (component i x), by
-        obtain ⟨a,ha⟩ := (yard M l).bound x
-        exact ⟨a,Eventually.mono ha fun i hi => ((M i).contraction F h _).trans hi⟩⟩
-      map_add' := by
-        intro x y
-        apply component_ext; intro i; erw [map_add]
-        change (M i).act.e F U (component i (x+y)) = _
-        rw [map_add,map_add]; rfl
-      map_smul' := by
-        intro r x
-        apply component_ext; intro i; rw [map_smul]
-        change (M i).act.e F U (component i (r • x)) = _
-        rw [map_smul,map_smul]; rfl }
-  else 0
+  if h : IsCell U then {
+    toFun := fun x => ⟨
+      fun i => (M i).act.e F U (component i x),
+      by
+        obtain ⟨a, ha⟩ := (yard M l).bound x
+        exact ⟨a, Eventually.mono ha fun i hi => ((M i).contraction F h _).trans hi⟩
+    ⟩
+    map_add' := by
+      intro x y
+      apply component_ext
+      intro i
+      erw [map_add]
+      change (M i).act.e F U (component i (x + y)) = _
+      rw [map_add, map_add]
+      rfl
+    map_smul' := by
+      intro r x
+      apply component_ext
+      intro i
+      rw [map_smul]
+      change (M i).act.e F U (component i (r • x)) = _
+      rw [map_smul, map_smul]
+      rfl
+  }
+  else
+    0
 
 lemma component_cut {F : Frame S} {U : Set F.M} (h : IsCell U) (x) (i) :
     component i (cut M l F U x) = (M i).act.e F U (component i x) := by
@@ -87,20 +98,25 @@ lemma fixed {F : Frame S} {U : Set F.M} (h : IsCell U)
 
 def action : Action S L (A M l) where
   e := cut M l
-  univ _ _ := component_ext fun i => by rw [component_cut M l .univ,(M i).act.univ]
-  empty _ _ := component_ext fun i => by rw [component_cut M l .empty,(M i).act.empty,map_zero]
-  cut F _ _ _ h _ := component_ext fun i => by
-    rw [map_add,component_cut M l h.left,component_cut M l h.flip.left,
-      component_cut M l h.cell,(M i).act.cut F h]
-  inter F _ _ h g _ := component_ext fun i => by
-    rw [component_cut M l h,component_cut M l g,component_cut M l (h.inter g),(M i).act.inter F h g]
-  one F _ h g := component_ext fun i => by rw [component_cut M l h,map_one,(M i).act.one F h g]
-  one_zero F _ h g := component_ext fun i => by
-    rw [component_cut M l h,map_one,map_zero,(M i).act.one_zero F h g]
-  mul F _ _ _ h g j k _ _ hx hy := component_ext fun i => by
-    rw [component_cut M l j,map_mul,(M i).act.mul F h g j k (fixed h hx i) (fixed g hy i)]
-  cross h _ hx := component_ext fun i => by
-    rw [component_cut M l h.symm.cell,(M i).act.cross h (fixed h.cell hx i)]
+  univ _ _ := component_ext fun i => by rw [component_cut M l .univ, (M i).act.univ]
+  empty _ _ := component_ext fun i => by rw [component_cut M l .empty, (M i).act.empty, map_zero]
+  cut F _ _ _ h _ :=
+    component_ext fun i => by
+      rw [map_add, component_cut M l h.left, component_cut M l h.flip.left,
+        component_cut M l h.cell, (M i).act.cut F h]
+  inter F _ _ h g _ :=
+    component_ext fun i => by
+      rw [component_cut M l h, component_cut M l g, component_cut M l (h.inter g),
+        (M i).act.inter F h g]
+  one F _ h g := component_ext fun i => by rw [component_cut M l h, map_one, (M i).act.one F h g]
+  one_zero F _ h g :=
+    component_ext fun i => by rw [component_cut M l h, map_one, map_zero, (M i).act.one_zero F h g]
+  mul F _ _ _ h g j k _ _ hx hy :=
+    component_ext fun i => by
+      rw [component_cut M l j, map_mul, (M i).act.mul F h g j k (fixed h hx i) (fixed g hy i)]
+  cross h _ hx :=
+    component_ext fun i => by
+      rw [component_cut M l h.symm.cell, (M i).act.cross h (fixed h.cell hx i)]
 
 variable {M l}
 
@@ -138,9 +154,9 @@ variable {I : Type 1} {M : I → Model.{u} S L} (l : Filter I) (x : ∀ i, (M i)
 
 def symbol : (α → L) →ₐ[L] A M l :=
   (AlgHom.pi (fun i => (x i).val)).codRestrict (yard M l).bounded fun f => by
-    obtain ⟨c,hc,h⟩ := leaf_bound f
-    obtain ⟨a,ha⟩ := exp_bound c
-    exact ⟨a,Eventually.of_forall fun i => ((x i).bound f hc h).trans ha⟩
+    obtain ⟨c, hc, h⟩ := leaf_bound f
+    obtain ⟨a, ha⟩ := exp_bound c
+    exact ⟨a, Eventually.of_forall fun i => ((x i).bound f hc h).trans ha⟩
 
 lemma component_eval (w) (i) :
     component i ((room M l).eval (symbol l x) w) = (x i).eval w := by
@@ -176,7 +192,6 @@ lemma realize_filter {I : Type 1} {N : I → Word S L α → ℝ}
     simpa only [component_eval,hx] using norm_lower (hc.trans_lt hd)
   · exact exp_test hc fun a ha => norm_upper (by simpa only [component_eval,hx] using hd _ ha)
 
-
 lemma realize_sup {I : Type 1} {N : I → Word S L α → ℝ}
     (h : ∀ i, Realizable.{u} (N i)) :
     ∃ n, Realizable.{max 1 u} n ∧ (∀ i w, N i w ≤ n w) ∧
@@ -193,24 +208,23 @@ lemma realize_lift {N : Word S L α → ℝ} (h : Realizable.{0} N) : Realizable
   have : n = N := funext fun w => le_antisymm (b w _ (real_nn h w) fun _ => le_rfl) (a ⟨⟩ w)
   exact this ▸ r
 
-
 theorem compact (S : Scene) (L : Type) [NormedField L] : ModelCompact S L := by
   intro α inst
   let I := {N : Word S L α → ℝ | Realizable.{1} N}
   refine isCompact_iff_compactSpace.mpr ⟨isCompact_iff_ultrafilter_le_nhds'.mpr ?_⟩
   intro (f : Ultrafilter I) _
-  obtain ⟨n,r,h⟩ := realize_filter (show ∀ i : I, Realizable.{1} i.val from fun i => i.2) f
-  refine ⟨⟨n,r⟩,trivial,tendsto_id'.mp (tendsto_subtype_rng.mpr ?_)⟩
+  obtain ⟨n, r, h⟩ := realize_filter (show ∀ i : I, Realizable.{1} i.val from fun i => i.2) f
+  refine ⟨⟨n, r⟩, trivial, tendsto_id'.mp (tendsto_subtype_rng.mpr ?_)⟩
   apply tendsto_pi_nhds.mpr
   intro w
-  refine tendsto_order.2 ⟨fun c hc => ?_,fun c hc => ?_⟩
-  · rcases f.mem_or_compl_mem {i | c < i.val w} with hi|hi
+  refine tendsto_order.2 ⟨fun c hc => ?_, fun c hc => ?_⟩
+  · rcases f.mem_or_compl_mem {i | c < i.val w} with hi | hi
     · exact hi
     have hi : ∀ᶠ i in (f:Filter I), i.val w ≤ c := by simpa [Set.compl_ofPred] using! hi
-    obtain ⟨i,hi'⟩ := hi.exists
-    exact (hc.not_ge ((h w c).mpr ⟨(real_nn i.2 w).trans hi',
-      fun d hd => hi.mono fun _ h => h.trans hd.le⟩)).elim
-  · obtain ⟨d,hd,hd'⟩ := exists_between hc
+    obtain ⟨i, hi'⟩ := hi.exists
+    exact (hc.not_ge ((h w c).mpr
+      ⟨(real_nn i.2 w).trans hi', fun d hd => hi.mono fun _ h => h.trans hd.le⟩)).elim
+  · obtain ⟨d, hd, hd'⟩ := exists_between hc
     exact (((h w _).mp le_rfl).2 d hd).mono fun _ h => h.trans_lt hd'
 
 end OAI.NumberTheory.RankCircuits.Virtual

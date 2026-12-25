@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Cert
@@ -89,11 +90,14 @@ variable {H a r b budget u f c : ℝ}
 
 /-- Criterion for the budget, in terms of the bounds supplied by Peels. -/
 private def Fits (g : Spin A K) (n : ℕ) (H a r b budget u f c : ℝ) : Prop :=
-  ∀ t (w : A ⟨n, t⟩ → ℝ), (∀ i, |w i| ≤ c) → (∑ i, w i) = 0 →
-    (∑ i, g.score ⟨n, t⟩ i * w i) ≤ Fintype.card (A ⟨n, t⟩) * f →
-    (∀ i, u * w i = 0) ∨ ∃ v : ℝ, 1 ≤ v ∧
-      lse H (fun i => a * g.score ⟨n, t⟩ i + v * (u * w i)) -
-        lse H (fun i => a * g.score ⟨n, t⟩ i) + r * (2 * b) ≤ v * budget
+  ∀ t (w : A ⟨n, t⟩ → ℝ),
+    (∀ i, |w i| ≤ c) → (∑ i, w i) = 0 → (∑ i, g.score ⟨n, t⟩ i * w i) ≤ Fintype.card (A ⟨n, t⟩) * f
+      → (∀ i, u * w i = 0)
+        ∨ ∃ v : ℝ,
+          1 ≤ v
+            ∧ lse H (fun i => a * g.score ⟨n, t⟩ i + v * (u * w i))
+                - lse H (fun i => a * g.score ⟨n, t⟩ i) + r * (2 * b)
+              ≤ v * budget
 
 private lemma normal (fit : Fits g n H a r b budget u f c) (ha : 0 ≤ a) (hu : 0 ≤ u)
     (d : ℕ+) (vh : h.Valid) (σ : K →+* ℂ) (t : ℕ+) [DecidableEq X] [DecidableEq (A ⟨n, t⟩)]
@@ -188,8 +192,8 @@ private lemma criterion [CharZero K] (vg : g.Valid) (lh : h.Light)
 end
 
 public theorem theory_of_cert
-    (good : ∀ {K : Type} [Field K] [NumberField K] {C : Card K}, C.Cert → C.Good) :
-    Theory := by
+    (good : ∀ {K : Type} [Field K] [NumberField K] {C : Card K}, C.Cert → C.Good)
+    : Theory := by
   constructor
   · intro K _ _ A B g h lg lh
     obtain ⟨dg, cg⟩ := lg.clear
@@ -198,8 +202,7 @@ public theorem theory_of_cert
     intro n X _ _ E H a r b hh hr hb
     apply good
     -- Absorb the arbitrary (possibly negative) multiplier into g's scores.
-    rw [show g.card h n X E (dg * dh) H a r b 0 =
-          (g.dilate a).card h n X E (dg * dh) H 1 r b 0 by
+    rw [show g.card h n X E (dg * dh) H a r b 0 = (g.dilate a).card h n X E (dg * dh) H 1 r b 0 by
       simp [Spin.card, Spin.dilate]]
     have la := lg.dilate a
     refine criterion la.toValid lh cg ch (la.peels n 0) hb zero_le_one hr le_rfl hh le_rfl ?_
@@ -210,8 +213,9 @@ public theorem theory_of_cert
     obtain ⟨dh, ch⟩ := lh.clear
     obtain ⟨c, hc, pp⟩ := pg.peels
     obtain ⟨Z, hz⟩ := pg.valid.bound
-    have bc : 0 ≤ 2 * b := mul_nonneg (by norm_num) ((abs_nonneg _).trans
-      (hb (Classical.arbitrary _) (Classical.arbitrary _)))
+    have bc : 0 ≤ 2 * b :=
+      mul_nonneg (by norm_num)
+        ((abs_nonneg _).trans (hb (Classical.arbitrary _) (Classical.arbitrary _)))
     have nn := add_nonneg (Budget.loss_nonneg Z hc) bc
     refine ⟨dg * dh, _, nn, ?_⟩
     intro n X _ _ E s J L hs hs' hj hl
@@ -220,8 +224,8 @@ public theorem theory_of_cert
     have jp := zero_lt_one.trans_le hj
     have lp := (sq_pos_of_pos jp).trans_le hl
     have hf := pg.nonneg
-    refine good (criterion pg.valid lh cg ch (pp n) hb (by positivity) hu.le hU.le
-      (by positivity) (by positivity) ?_)
+    refine good (criterion pg.valid lh cg ch (pp n) hb (by positivity) hu.le hU.le (by positivity)
+      (by positivity) ?_)
     intro t w hw zero fee
     exact Or.inr (Budget.upper hU hs hs' hj hl bc hf (hz _) hw zero fee)
 

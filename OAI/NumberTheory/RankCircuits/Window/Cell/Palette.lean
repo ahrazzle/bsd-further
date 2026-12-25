@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Integral
@@ -12,97 +13,62 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Window
 
 open Filter MeasureTheory Real
-open scoped Topology
 
-
-abbrev Style := ℝ × ℝ
-
-/-- A palette of clip radii: an intended number of subtiles in each
-cell (giving a phase period), and bounded positive radii with a sampling law. -/
-structure Palette where
-  n : ℕ
-  np : 0 < n
-  c : ℝ → ℝ
-  meas : Measurable c
-  cap : ℝ
-  mem : ∀ x, c x ∈ Set.Ioc 0 cap
-  base : Measure ℝ
-  prob : IsProbabilityMeasure base
-
-attribute [fun_prop] Palette.meas
-attribute [instance] Palette.prob
+abbrev Style := ℝ
 
 namespace Palette
 
 open Set
-variable (P : Palette)
 
-lemma cap_pos : 0 < P.cap := (P.mem 0).1.trans_le (P.mem 0).2
+def wrap := toIocMod width_pos 0
 
-def period := width / (P.n : ℝ)
+lemma wrap_mem (x : ℝ) : wrap x ∈ Ioc 0 width := by
+  simpa [wrap] using toIocMod_mem_Ioc width_pos 0 x
 
-lemma n_real : 1 ≤ (P.n : ℝ) := by exact_mod_cast P.np
-
-lemma period_pos : 0 < P.period := div_pos width_pos (by exact_mod_cast P.np)
-
-lemma period_le : P.period ≤ width := div_le_self width_pos.le P.n_real
-
-def wrap := toIocMod P.period_pos 0
-
-lemma wrap_mem (x : ℝ) : P.wrap x ∈ Ioc 0 P.period := by
-  simpa [wrap] using toIocMod_mem_Ioc P.period_pos 0 x
-
-lemma wrap_self {x : ℝ} (h : x ∈ Ioc 0 P.period) : P.wrap x = x :=
+lemma wrap_self {x : ℝ} (h : x ∈ Ioc 0 width) : wrap x = x :=
   (toIocMod_eq_self _).mpr (by simpa)
 
-lemma wrap_wrap (x : ℝ) : P.wrap (P.wrap x) = P.wrap x := P.wrap_self (P.wrap_mem x)
+lemma wrap_wrap (x : ℝ) : wrap (wrap x) = wrap x := wrap_self (wrap_mem x)
 
-@[fun_prop] lemma measurable_wrap : Measurable P.wrap := by
+@[fun_prop] lemma measurable_wrap : Measurable wrap := by
   unfold wrap
-  simp_rw [show toIocMod P.period_pos 0 = (fun x => _) from
-    funext (toIocMod_eq_sub_fract_mul P.period_pos 0)]
+  simp_rw [show toIocMod width_pos 0 = (fun x => _) from
+    funext (toIocMod_eq_sub_fract_mul width_pos 0)]
   fun_prop
 
-def unif : Measure ℝ :=
-  (ENNReal.ofReal P.period)⁻¹ • volume.restrict (Ioc 0 P.period)
+def law : Measure ℝ := (ENNReal.ofReal width)⁻¹ • volume.restrict (Ioc 0 width)
 
-instance : IsProbabilityMeasure P.unif := by
+instance : IsProbabilityMeasure law := by
   constructor
-  simp [unif]
-  exact ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr P.period_pos).ne'
-    ENNReal.ofReal_ne_top
+  simp [law]
+  exact ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr width_pos).ne' ENNReal.ofReal_ne_top
 
-lemma int_unif (f : ℝ → ℝ) :
-    ∫ x, f x ∂P.unif = P.period⁻¹ * ∫ x in (0:ℝ)..P.period, f x := by
-  rw [unif, integral_smul_measure, ENNReal.toReal_inv,
-    ENNReal.toReal_ofReal P.period_pos.le, smul_eq_mul,
-    intervalIntegral.integral_of_le P.period_pos.le]
+lemma int_law (f : ℝ → ℝ) :
+    ∫ x, f x ∂law = width⁻¹ * ∫ x in (0:ℝ)..width, f x := by
+  rw [law, integral_smul_measure, ENNReal.toReal_inv,
+    ENNReal.toReal_ofReal width_pos.le, smul_eq_mul,
+    intervalIntegral.integral_of_le width_pos.le]
 
 lemma int_rotate (t : ℝ) (f : ℝ → ℝ) :
-    ∫ x, f (P.wrap (t+x)) ∂P.unif = ∫ x, f x ∂P.unif := by
-  have hp : Function.Periodic (fun x => f (P.wrap x)) P.period :=
-    fun x => congrArg f (toIocMod_periodic P.period_pos 0 x)
-  rw [int_unif, int_unif, intervalIntegral.integral_comp_add_left (fun x => f (P.wrap x)),
+    ∫ x, f (wrap (t+x)) ∂law = ∫ x, f x ∂law := by
+  have hp : Function.Periodic (fun x => f (wrap x)) width :=
+    fun x => congrArg f (toIocMod_periodic width_pos 0 x)
+  rw [int_law, int_law, intervalIntegral.integral_comp_add_left (fun x => f (wrap x)),
     add_zero, hp.intervalIntegral_add_eq _ 0, zero_add,
-    intervalIntegral.integral_of_le P.period_pos.le,
-    intervalIntegral.integral_of_le P.period_pos.le]
+    intervalIntegral.integral_of_le width_pos.le,
+    intervalIntegral.integral_of_le width_pos.le]
   exact congrArg (_ * ·) (setIntegral_congr_fun measurableSet_Ioc
-    (fun _ hx => congrArg f (P.wrap_self hx)))
-
-def law : Measure Style := P.unif.prod P.base
-
-instance : IsProbabilityMeasure P.law := by unfold law; infer_instance
+    (fun _ hx => congrArg f (wrap_self hx)))
 
 /-- The style at relative coordinate t. -/
-def atStyle (t : ℝ) (a : Style) : Style := (P.wrap (t+a.1),a.2)
+def atStyle (t : ℝ) (a : Style) : Style := wrap (t + a)
 
-@[fun_prop] lemma meas_atStyle : Measurable (Function.uncurry P.atStyle) := by
+@[fun_prop] lemma meas_atStyle : Measurable (Function.uncurry atStyle) := by
   unfold Function.uncurry atStyle; fun_prop
 
-lemma at_mp (t : ℝ) : MeasurePreserving (P.atStyle t) P.law P.law := by
-  suffices h : MeasurePreserving (fun x => P.wrap (t+x)) P.unif P.unif from
-    h.prod (MeasurePreserving.id _)
-  have hm : Measurable (fun x => P.wrap (t+x)) := by fun_prop
+lemma at_mp (t : ℝ) : MeasurePreserving (atStyle t) law law := by
+  change MeasurePreserving (fun x => wrap (t+x)) law law
+  have hm : Measurable (fun x => wrap (t+x)) := by fun_prop
   refine ⟨hm, ?_⟩
   ext s hs
   apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
@@ -110,70 +76,62 @@ lemma at_mp (t : ℝ) : MeasurePreserving (P.atStyle t) P.law P.law := by
     ← integral_indicator_one hs, integral_map hm.aemeasurable, int_rotate]
   exact aestronglyMeasurable_const.indicator hs
 
-def z (x : ℝ) : ℝ := exp (P.wrap x / 2)
-def C (a : Style) : ℝ := P.z a.1 * P.c a.2
-def norm : ℝ := ∫ x, exp (-P.wrap x) ∂P.unif
-def f (x : ℝ) : ℝ := exp (-P.wrap x) / P.norm
+def z (x : ℝ) : ℝ := exp (wrap x / 2)
+def C (X : ℝ) (a : Style) : ℝ := z a * (2 * X ^ 4)
+def norm : ℝ := ∫ x, exp (-wrap x) ∂law
+def f (x : ℝ) : ℝ := exp (- wrap x) / norm
 
-@[fun_prop] lemma meas_z : Measurable P.z := by unfold z; fun_prop
-@[fun_prop] lemma meas_C : Measurable P.C := by unfold C; fun_prop
-@[fun_prop] lemma meas_f : Measurable P.f := by unfold f; fun_prop
+@[fun_prop] lemma meas_z : Measurable z := by unfold z; fun_prop
+@[fun_prop] lemma meas_C (X : ℝ) : Measurable (C X) := by unfold C; fun_prop
+@[fun_prop] lemma meas_f : Measurable f := by unfold f; fun_prop
 
-lemma z_lower (x : ℝ) : 1 ≤ P.z x := one_le_exp (half_pos (P.wrap_mem x).1).le
+lemma z_lower (x : ℝ) : 1 ≤ z x := one_le_exp (half_pos (wrap_mem x).1).le
 
-lemma z_upper (x : ℝ) : P.z x ≤ 1 + P.period := by
+lemma z_upper (x : ℝ) : z x ≤ 1 + width := by
   unfold z
-  apply le_trans (b := exp (P.period / 2))
-  · gcongr; exact (P.wrap_mem x).2
-  have hp := P.period_pos
-  have hu := P.period_le.trans_lt width_lt_half
+  apply le_trans (b := exp (width / 2))
+  · gcongr; exact (wrap_mem x).2
+  have hp := width_pos
+  have hu := width_lt_half
   apply (exp_bound_div_one_sub_of_interval (by positivity) (by linarith)).trans
   rw [div_le_iff₀ (by linarith)]
   nlinarith
 
-lemma z_le (x : ℝ) : P.z x ≤ 2 :=
-  (P.z_upper _).trans (by linarith [P.period_le, width_lt_half])
+lemma z_le (x : ℝ) : z x ≤ 2 :=
+  (z_upper _).trans (by linarith [width_lt_half])
 
-lemma C_pos (a : Style) : 0 < P.C a :=
-  mul_pos (zero_lt_one.trans_le (P.z_lower _)) (P.mem _).1
+lemma C_nonneg (X : ℝ) (a : Style) : 0 ≤ C X a :=
+  mul_nonneg (zero_le_one.trans (z_lower _)) (by positivity)
 
-lemma C_le (a : Style) : P.C a ≤ 2*P.cap :=
-  mul_le_mul (P.z_le _) (P.mem _).2 (P.mem _).1.le (by norm_num)
+lemma C_le (X : ℝ) (a : Style) : C X a ≤ 2*(2*X^4) :=
+  mul_le_mul_of_nonneg_right (z_le _) (by positivity)
 
-lemma C_sub (a : Style) : |P.C a - P.c a.2| ≤ P.period * P.cap := by
-  rw [C, ← sub_one_mul, abs_mul,
-    abs_of_nonneg (sub_nonneg.mpr (P.z_lower _)), abs_of_pos (P.mem _).1]
-  exact mul_le_mul (by linarith [P.z_upper a.1]) (P.mem _).2 (P.mem _).1.le P.period_pos.le
+lemma expWrap_le (x : ℝ) : exp (-wrap x) ≤ 1 :=
+  exp_le_one_iff.mpr (neg_nonpos.mpr (wrap_mem _).1.le)
 
-lemma expWrap_le (x : ℝ) : exp (-P.wrap x) ≤ 1 :=
-  exp_le_one_iff.mpr (neg_nonpos.mpr (P.wrap_mem _).1.le)
-
-lemma norm_ge : 1/2 ≤ P.norm := calc
-  _ = ∫ _x, (1/2:ℝ) ∂P.unif := by simp
+lemma norm_ge : 1/2 ≤ norm := calc
+  _ = ∫ _x, (1/2:ℝ) ∂law := by simp
   _ ≤ _ := by
     unfold norm
     refine integral_mono (integrable_const _) (intable_c (by fun_prop) 1
-      (fun x => by rw [abs_of_pos (exp_pos _)]; exact P.expWrap_le x)) ?_
+      (fun x => by rw [abs_of_pos (exp_pos _)]; exact expWrap_le x)) ?_
     intro x
-    linarith [add_one_le_exp (-P.wrap x), (P.wrap_mem x).2, P.period_le, width_lt_half]
+    linarith [add_one_le_exp (-wrap x), (wrap_mem x).2, width_lt_half]
 
-lemma norm_pos : 0 < P.norm := (by norm_num : (0:ℝ) < 1/2).trans_le P.norm_ge
+lemma norm_pos : 0 < norm := (by norm_num : (0:ℝ) < 1/2).trans_le norm_ge
 
-lemma f_pos (x : ℝ) : 0 < P.f x := div_pos (exp_pos _) P.norm_pos
+lemma f_pos (x : ℝ) : 0 < f x := div_pos (exp_pos _) norm_pos
 
-lemma f_le (x : ℝ) : P.f x ≤ 2 :=
-  (div_le_iff₀ P.norm_pos).mpr (by linarith [P.expWrap_le x, P.norm_ge])
+lemma f_le (x : ℝ) : f x ≤ 2 :=
+  (div_le_iff₀ norm_pos).mpr (by linarith [expWrap_le x, norm_ge])
 
-lemma int_f : ∫ x, P.f x ∂P.unif = 1 := by
+lemma int_f : ∫ x, f x ∂law = 1 := by
   unfold f
   rw [integral_div]
-  exact div_self P.norm_pos.ne'
+  exact div_self norm_pos.ne'
 
-lemma intable_f : Integrable P.f P.unif :=
-  intable_c (by fun_prop) 2 (fun x => by rw [abs_of_pos (P.f_pos _)]; exact P.f_le x)
-
-lemma law_f : ∫ a, P.f a.1 ∂P.law = 1 :=
-  (int_map measurePreserving_fst P.f (by fun_prop)).trans P.int_f
+lemma intable_f : Integrable f law :=
+  intable_c (by fun_prop) 2 (fun x => by rw [abs_of_pos (f_pos _)]; exact f_le x)
 
 end Palette
 

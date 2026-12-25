@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Spy
@@ -16,8 +17,7 @@ local notation "k" => ZMod p
 
 namespace Spy
 
-def rob : kˣ →* Gl p :=
-  Units.map (algebraMap k (Mat k)).toMonoidHom
+def rob : kˣ →* Gl p := Units.map (algebraMap k (Mat k)).toMonoidHom
 
 lemma rob_val (u : kˣ) : (rob u).val = u.val • (1 : Mat k) :=
   Algebra.algebraMap_eq_smul_one _
@@ -25,8 +25,7 @@ lemma rob_val (u : kˣ) : (rob u).val = u.val • (1 : Mat k) :=
 lemma rob_comm (u : kˣ) (x : Gl p) : Commute (rob u) x :=
   Units.ext (Algebra.commutes _ _)
 
-def sw : Gl p :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero !![0,1;1,0] (by simp [Matrix.det_fin_two])
+def sw : Gl p := Matrix.GeneralLinearGroup.mkOfDetNeZero !![0,1;1,0] (by simp [Matrix.det_fin_two])
 
 lemma sw_val : (sw : Gl p).val = !![0,1;1,0] := rfl
 
@@ -40,7 +39,7 @@ lemma band_val (u : kˣ) : (band u).val = !![1,0;0,u.val] := rfl
 
 def drum : kˣ →* Gl p where
   toFun := band
-  map_one' := Units.ext (by simp [band_val,Matrix.one_fin_two])
+  map_one' := Units.ext (by simp [band_val, Matrix.one_fin_two])
   map_mul' u v := Units.ext (by simp [band_val])
 
 lemma drum_mul (u : kˣ) (x : k) :
@@ -54,20 +53,20 @@ variable (F : Broad p G)
 
 def pupil : Eye p G where
   z := F.lift (rob F.pair)
-  central g := F.mono (by rw [map_mul,map_mul,F.peek]; exact rob_comm ..)
-  order := by rw [← map_pow,← map_pow,F.pair_four,map_one,map_one]
+  central g := F.mono (by rw [map_mul, map_mul, F.peek]; exact rob_comm ..)
+  order := by rw [← map_pow, ← map_pow, F.pair_four, map_one, map_one]
   cop := F.cop
 
 def sky : Subgroup G where
   carrier := {g | (F.R g).val 1 0 = 0}
-  one_mem' := by rw [Set.mem_ofPred,map_one]; rfl
+  one_mem' := by rw [Set.mem_ofPred, map_one]; rfl
   mul_mem' := fun {g h} (x : _ = _) (y : _ = _) ↦ by
-    rw [Set.mem_ofPred,map_mul,Units.val_mul,Matrix.mul_apply,Fin.sum_univ_two,x,y]
+    rw [Set.mem_ofPred, map_mul, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two, x, y]
     simp
   inv_mem' := fun {g} (x : _ = _) ↦ by
-    rw [Set.mem_ofPred,map_inv]
+    rw [Set.mem_ofPred, map_inv]
     have eq : ((F.R g).val * ((F.R g)⁻¹).val) 1 0 = 0 := by rw [Units.mul_inv]; rfl
-    rw [Matrix.mul_apply,Fin.sum_univ_two,x,zero_mul,zero_add] at eq
+    rw [Matrix.mul_apply, Fin.sum_univ_two, x, zero_mul, zero_add] at eq
     exact (mul_eq_zero.mp eq).resolve_left (south_ne x).2
 
 def wing := (F.lift.comp (us p)).range
@@ -102,7 +101,7 @@ lemma sky_gen (H : Subgroup G) (q : F.wing ≤ H) (t : ∀ u, F.drumG u ∈ H)
     · simpa [d] using (mul_div_cancel₀ d.val a.ne_zero).symm
   exact eq.symm ▸ H.mul_mem (H.mul_mem hz (t _)) (q (F.wing_mem x))
 
-def branch (x : k) : F.wing := ⟨_,F.wing_mem x⟩
+def branch (x : k) : F.wing := ⟨_, F.wing_mem x⟩
 
 lemma branch_surj : Surjective F.branch := by
   intro q
@@ -151,30 +150,32 @@ def fan : Fan p G where
   eye := F.pupil
   Q := F.wing
   ord := by
-    rw [← Nat.card_congr (Equiv.ofBijective _ ⟨F.branch_inj,F.branch_surj⟩),
-        Nat.card_eq_fintype_card,ZMod.card]
+    rw [← Nat.card_congr (Equiv.ofBijective _ ⟨F.branch_inj, F.branch_surj⟩),
+      Nat.card_eq_fintype_card, ZMod.card]
   t := F.drumG
-  norm u g h := by
-    obtain ⟨x,rfl⟩ := F.wing_pre h; rw [F.swap_up]; exact F.wing_mem _
+  norm u g h := by obtain ⟨x, rfl⟩ := F.wing_pre h; rw [F.swap_up]; exact F.wing_mem _
   q := F.branch 1
   ne := by
     change F.lift (up 1) ≠ 1
-    rw [← F.lift.map_one,← up_zero]
+    rw [← F.lift.map_one, ← up_zero]
     exact F.inj.ne (up_inj.ne one_ne_zero)
   orbit g h ne := by
-    obtain ⟨x,rfl⟩ := F.wing_pre h
-    have x0 : x ≠ 0 := by rintro rfl; rw [up_zero,map_one] at ne; contradiction
+    obtain ⟨x, rfl⟩ := F.wing_pre h
+    have x0 : x ≠ 0 := by rintro rfl; rw [up_zero, map_one] at ne; contradiction
     change ∃! u, _ * F.lift (up 1) * _ = _
-    simp only [swap_up,one_mul,F.inj.eq_iff,up_inj.eq_iff]
-    exact ⟨Units.mk0 x x0,rfl,fun _ h ↦ Units.ext h⟩
+    simp only [swap_up, one_mul, F.inj.eq_iff, up_inj.eq_iff]
+    exact ⟨Units.mk0 x x0, rfl, fun _ h ↦ Units.ext h⟩
   B := F.sky
   tq := by
-    intro g h; obtain ⟨x,rfl⟩ := F.wing_pre h
+    intro g h
+    obtain ⟨x, rfl⟩ := F.wing_pre h
     change (F.R _).val 1 0 = _
-    rw [F.peek]; rfl
+    rw [F.peek]
+    rfl
   tt u := by
     change (F.R (F.lift _)).val 1 0 = _
-    rw [F.peek]; rfl
+    rw [F.peek]
+    rfl
   gen := F.sky_gen
   w := F.lift sw
   cell := F.cells

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Stage
@@ -46,8 +47,6 @@ theorem eps_exp : p.e.eps = Real.exp (-(p.L^30)) := rfl
 
 @[scoped lcash_rule lhs] theorem margin_rule : p.e.margin = p.e.s^100 := rfl
 @[scoped lcash_rule lhs] theorem dust_rule : p.e.dust = p.e.s^1000 := rfl
-@[scoped lcash_rule lhs] theorem guard_rule : p.e.guard = p.e.s^5 := rfl
-@[scoped lcash_rule lhs] theorem delta_rule : p.e.delta = p.e.eps * p.e.s^20 := rfl
 
 theorem valid : p.e.Valid := by constructor <;> grows
 

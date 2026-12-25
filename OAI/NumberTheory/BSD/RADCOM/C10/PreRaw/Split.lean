@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Clamped
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
@@ -17,20 +18,18 @@ structure Exact (D G : Deg L ℝ) (φ : L → L) (k : ℝ) : Prop where
   nonneg : 0 ≤ k
   reg {x} : D.Reg x → G.Reg (φ x)
   gap_eq {x y} : D.Reg x → D.Reg y → gap (φ x) (φ y) = gap x y * k
-  deg_eq {x y} : D.Reg x → D.Reg y →
-    G.deg (φ x) - G.deg (φ y) = (D.deg x - D.deg y) * k
+  deg_eq {x y} : D.Reg x → D.Reg y → G.deg (φ x) - G.deg (φ y) = (D.deg x - D.deg y) * k
 
-def slack {ι : Type} [Fintype ι] (D : Deg L ℝ)
-    (p : Pens ι L) (t : ℝ) (x : L) : ℝ :=
+def slack {ι : Type} [Fintype ι] (D : Deg L ℝ) (p : Pens ι L) (t : ℝ) (x : L) : ℝ :=
   D.P p t - D.pObj p t x
 
 structure Stable [TopologicalSpace L] (D G : Deg L ℝ) (φ : L → L) (k : ℝ) : Prop
     extends Exact D G φ k where
   source : D.RelativeLaw
   target : G.RelativeLaw
-  slack_eq {ι : Type} [Fintype ι] {p : Pens ι L} :
-    p.Nonneg → (∀ i, D.Reg (p.tgt i)) → ∀ t {x}, D.Reg x →
-    slack G (p.map φ) t (φ x) = slack D p t x * k
+  slack_eq {ι : Type} [Fintype ι] {p : Pens ι L}
+    : p.Nonneg → (∀ i, D.Reg (p.tgt i))
+      → ∀ t {x}, D.Reg x → slack G (p.map φ) t (φ x) = slack D p t x * k
 
 end
 

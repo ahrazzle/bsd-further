@@ -1,11 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Side
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapGrid
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapTools
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.TensorLoss
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
 
@@ -18,7 +19,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 namespace Coupling
 
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter
@@ -27,8 +27,7 @@ open scoped Topology
 variable {W : Coh} [W.Core] {G : QGroup}
 variable {R : Rotor W G} {T S : Kernel W G}
 
-
-variable [R.ActionRules] [R.KernelRules]
+variable [R.Law]
 
 lemma early_gap (hT : T.Input R) {X : W.G.Cut} (hX : W.Visible T.obj X)
     (P : Profile G) :
@@ -48,9 +47,8 @@ lemma early_gap (hT : T.Input R) {X : W.G.Cut} (hX : W.Visible T.obj X)
   rw [key _ _ bdd]
   exact h.const_sub _
 
-def tape (hT : T.Input R) (f : W.G.Cut → W.G.Cut)
-    (join : ∀ X Y, f (X ⊔ Y) = f X ⊔ f Y) :
-    Side W.G.Cut G where
+def tape (hT : T.Input R) (f : W.G.Cut → W.G.Cut) (join : ∀ X Y, f (X ⊔ Y) = f X ⊔ f Y)
+    : Side W.G.Cut G where
   host := (W.η.ob T.obj).full
   cyl := f
   join _ _ _ _ := join _ _
@@ -60,10 +58,13 @@ def tape (hT : T.Input R) (f : W.G.Cut → W.G.Cut)
   K := T.ker
   zero := hT.toBasic.ker_zero
   inter := hT.ker_sup
-  cost := ⟨T.ρ, fun P Q _ => by
-    refine le_trans ?_ (hT.toBasic.dist_ker_le P Q)
-    rw [Cut.dist_eq, d1_eq]
-    exact le_add_of_nonneg_right (gap_nonneg ..)⟩
+  cost := ⟨
+    T.ρ,
+    fun P Q _ => by
+      refine le_trans ?_ (hT.toBasic.dist_ker_le P Q)
+      rw [Cut.dist_eq, d1_eq]
+      exact le_add_of_nonneg_right (gap_nonneg ..)
+  ⟩
   good_inf _ h P := (show W.Visible _ _ from h).inf (hT.visible P)
   generic _ h P := early_gap hT h P
 
@@ -94,8 +95,8 @@ lemma tape_coupled (hR : R.RectangleSpec) (hT : T.Input R) (hS : S.Input R)
 
 /-- An exhaustion budget for additional slots of total mass `c`. -/
 def Exhausts (T : Kernel W G) (X : W.G.Cut) (c : ℝ) : Prop :=
-  ∃ (U : W.G.Cut) (F : Profile G), X ≤ U ⊓ T.ker F ∧
-    ∀ P : Profile G, F.mass + c ≤ P.mass → len (U ⊓ T.ker P) ≤ 0
+  ∃ (U : W.G.Cut) (F : Profile G),
+    X ≤ U ⊓ T.ker F ∧ ∀ P : Profile G, F.mass + c ≤ P.mass → len (U ⊓ T.ker P) ≤ 0
 
 omit [W.Core] in
 lemma exhausts_slot (hT : T.Basic) (F : Profile G) (c : ℝ)

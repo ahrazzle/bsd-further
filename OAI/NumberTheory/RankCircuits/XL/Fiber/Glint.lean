@@ -40,30 +40,30 @@ variable {A : Page q} {f g : X} {r s : kL q}
 lemma add (h : Glint A f r) (k : Glint A g s) : Glint A (f+g) (r+s) := by
   obtain ⟨_,c,x,rfl,rfl⟩ := h
   obtain ⟨_,d,y,rfl,rfl⟩ := k
-  exact ⟨_,add_mem c d,by mist only [x,y],(map_add ..).symm,rem_add q x y⟩
+  exact ⟨_,add_mem c d,by cash only [x,y],(map_add ..).symm,rem_add q x y⟩
 
 lemma sub (h : Glint A f r) (k : Glint A g s) : Glint A (f-g) (r-s) := by
   obtain ⟨_,c,x,rfl,rfl⟩ := h
   obtain ⟨_,d,y,rfl,rfl⟩ := k
-  exact ⟨_,sub_mem c d,by mist only [x,y],(map_sub ..).symm,rem_sub q x y⟩
+  exact ⟨_,sub_mem c d,by cash only [x,y],(map_sub ..).symm,rem_sub q x y⟩
 
 lemma mul (h : Glint A f r) (k : Glint A g s) : Glint A (f*g) (r*s) := by
   obtain ⟨_,c,x,rfl,rfl⟩ := h
   obtain ⟨_,d,y,rfl,rfl⟩ := k
-  exact ⟨_,mul_mem c d,by mist only [x,y],(map_mul ..).symm,rem_mul q x y⟩
+  exact ⟨_,mul_mem c d,by cash only [x,y],(map_mul ..).symm,rem_mul q x y⟩
 
 lemma div (h : Glint A f r) (k : Glint A g s) (n : s ≠ 0) : Glint A (f/g) (r/s) := by
   obtain ⟨_,c,x,rfl,rfl⟩ := h
   obtain ⟨_,d,_,rfl,rfl⟩ := k
   have y := (rem_ne_zero q).mp n
-  exact ⟨_,div_mem c d,by mist only [x,y],(map_div₀ ..).symm,rem_div_unit _ _ y⟩
+  exact ⟨_,div_mem c d,by cash only [x,y],(map_div₀ ..).symm,rem_div_unit _ _ y⟩
 
 lemma pow (h : Glint A f r) (i : ℕ) : Glint A (f^i) (r^i) := by
   obtain ⟨_,c,x,rfl,rfl⟩ := h
-  exact ⟨_,pow_mem c _,by mist only [x],(map_pow ..).symm,rem_pow ..⟩
+  exact ⟨_,pow_mem c _,by lcash only [x],(map_pow ..).symm,rem_pow ..⟩
 
 lemma nat (A : Page q) (i : ℕ) : Glint A i i :=
-  ⟨i, natCast_mem .., by mist only, (map_natCast ..).symm,rem_natCast ..⟩
+  ⟨i, natCast_mem .., by cash only, (map_natCast ..).symm,rem_natCast ..⟩
 
 lemma one (A : Page q) : Glint A 1 1 := by simpa using nat A 1
 
@@ -191,7 +191,7 @@ lemma to_ripe (e : A.n = 1) : ∃ B, A ≤ B ∧ ∃ d, Ripe B d := by
     rw [h,zero_pow (cool_full q).ne] at ew
     exact nq ew.symm
   have lt : v q w < 1 := by
-    mist only [congrArg (v q) ew,v_p_lt_one q]
+    cash only [congrArg (v q) ew,v_p_lt_one q]
   obtain ⟨d,ed⟩ := B.uniform.pow (Terrace.mono j t) wn lt.le
   refine ⟨B,⟨dvd_rfl,i⟩,d,e,?_,?_⟩
   · by_contra! h

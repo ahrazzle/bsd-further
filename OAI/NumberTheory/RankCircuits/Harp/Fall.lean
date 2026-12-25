@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Harp Arena
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 
@@ -24,8 +23,6 @@ theorem dyed_probe_zero (T : Pick E) {I : NSA.Obj.{0}} (c : ToneSpace E ⟶ᵢ I
 end Harp
 
 namespace Archive
-
-open ScaleSeq
 
 variable (z : Archive) [z.Ukulele]
 
@@ -69,23 +66,6 @@ def SharpErosion : Prop :=
 def SlantLeash : Prop :=
   ∀ {I : NSA.Obj.{0}} {P : Pool z.E I} {X : z.Z.Pt} {v : Slant I},
     z.Bass P X → BassMod v → gS.Tiny (z.leash (P.rod v) X).val
-
-/-- Interface: sharp voucher leakage, leash
-propagation, and literal resonance (`PitchEngine`, see `Console`). -/
-class RichHarp : Prop extends z.PitchEngine where
-  voucher : z.SharpErosion
-  trace_leash : z.SlantLeash
-
-variable [z.RichHarp]
-
-theorem sharp_erosion : z.SharpErosion := RichHarp.voucher
-
-variable {z}
-
-theorem Bass.leash {I : NSA.Obj.{0}} {P : Pool z.E I} {X : z.Z.Pt} {v : Slant I}
-    (h : z.Bass P X) (s : BassMod v) :
-    gS.Tiny (z.leash (P.rod v) X).val :=
-  RichHarp.trace_leash h s
 
 end Archive
 end OAI.NumberTheory.RankCircuits

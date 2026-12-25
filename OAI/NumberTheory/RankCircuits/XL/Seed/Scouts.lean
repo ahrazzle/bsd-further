@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
 import OAI.NumberTheory.RankCircuits.XL.Seed.Block
 import OAI.NumberTheory.RankCircuits.XL.Seed.Amplifier
 import OAI.NumberTheory.RankCircuits.XL.Seed.Split
-import OAI.NumberTheory.RankCircuits.XL.North.Eddy
+import OAI.NumberTheory.BSD.RADCOM.ST.CycloLift
 
 @[expose] public section
 noncomputable section
@@ -38,86 +39,67 @@ theorem fillScout [Ells] : Scout where
   score {G} _ _ _ π lc surj g dark := by
     let H := Subgroup.zpowers g
     have gm : g ∈ H := Subgroup.mem_zpowers _
-    obtain ⟨K,f,n,a,h⟩ := room π lc H 1
+    obtain ⟨K, f, n, a, h⟩ := room π lc H 1
     have := h.night dark
-    obtain ⟨ν,inj,-⟩ := Cant.spin g _ (twine_order (orderOf_pos g))
-    obtain ⟨χ,e⟩ := h.hum lc ν
+    obtain ⟨ν, inj, -⟩ := Cant.spin g _ (twine_order (orderOf_pos g))
+    obtain ⟨χ, e⟩ := h.hum lc ν
     have fix (x) : x ∈ a.den ↔ π x ∈ H := by simpa using h x
     have tone (x) (m : x ∈ H) : ν.val x ∈ χ.tones := by
-      obtain ⟨t,rfl⟩ := surj x
+      obtain ⟨t, rfl⟩ := surj x
       have d := (fix _).mpr m
       simpa [e t d] using χ.tone d
-    let P (x : H) : χ.tones := ⟨_,tone x.val x.prop⟩
+    let P (x : H) : χ.tones := ⟨_, tone x.val x.prop⟩
     have bij : Function.Bijective P := by
       refine ⟨fun x y t ↦ Subtype.ext (inj x.prop y.prop (congrArg Subtype.val t)), fun z ↦ ?_⟩
-      obtain ⟨x,m,r⟩ := χ.hits a z
-      refine ⟨⟨_,(fix x).mp m⟩, Subtype.ext ?_⟩
+      obtain ⟨x, m, r⟩ := χ.hits a z
+      refine ⟨⟨_, (fix x).mp m⟩, Subtype.ext ?_⟩
       change ν.val (π x) = z.val
       simpa [e x m] using r
     have ord : Nat.card H = χ.order := Nat.card_congr (Equiv.ofBijective P bij)
     refine (χ.signal (tone g gm)).congr (Eventually.of_forall (fun p ↦ ?_))
     let u (z) : ℂ := if z = ν.val g then 1 else 0
     have s := h.sum ν u e (fr p)
-    rw [block_all surj,ord,nsmul_eq_mul] at s
+    rw [block_all surj, ord, nsmul_eq_mul] at s
     have pulse (x) : ν.pulse u x = if x = g then 1 else 0 := by
       by_cases m : x ∈ H
-      · rw [Cant.pulse,ite_eq_left m]
-        exact if_congr ⟨inj m gm,congrArg _⟩ rfl rfl
-      · rw [Cant.pulse,ite_eq_right m,ite_eq_right (ne_of_mem_of_not_mem gm m).symm]
+      · rw [Cant.pulse, ite_eq_left m]
+        exact if_congr ⟨inj m gm, congrArg _⟩ rfl rfl
+      · rw [Cant.pulse, ite_eq_right m, ite_eq_right (ne_of_mem_of_not_mem gm m).symm]
     simp_rw [pulse] at s
     exact s.symm
-
-lemma Scout.locate [Scout] (H : Subgroup GQ) [H.Normal] (o : IsOpen (H : Set GQ))
-    (x : GQ) (dark : ∀ (u : GQ) (n : ℤ), (x^n)⁻¹ * (u⁻¹*conjInf*u) ∉ H) :
-    ∃ᶠ p in cofinite, ∃ u : GQ, x⁻¹ * (u⁻¹ * fr p * u) ∈ H := by
-  have := H.quotient_finite_of_isOpen o
-  let := Fintype.ofFinite (GQ ⧸ H)
-  let π := QuotientGroup.mk' H
-  have surj := QuotientGroup.mk'_surjective H
-  have iff (g h) : π g = π h ↔ g⁻¹ * h ∈ H := QuotientGroup.eq
-  have lc : IsLocallyConstant π := by
-    intro S
-    refine isOpen_iff_mem_nhds.mpr (fun g m ↦ ?_)
-    filter_upwards [((continuous_const (y := g⁻¹)).mul continuous_id).continuousAt
-      (o.mem_nhds (show g⁻¹*g ∈ H by simp))] with h mh
-    change π h ∈ S
-    exact (iff g h).mpr mh ▸ m
-  have sc := Scout.score π lc surj (π x) (fun y ↦ by
-    obtain ⟨u,rfl⟩ := surj y
-    rintro ⟨n, e⟩
-    exact dark u n ((iff ..).mp (by rw [map_mul,map_mul,map_inv,map_zpow]; exact e)))
-  refine (sc.freq (by simp)).mono fun p m ↦ ?_
-  by_contra! h
-  refine m (Finset.sum_eq_zero (fun y _ ↦ ite_eq_right (fun e ↦ ?_)))
-  obtain ⟨u,rfl⟩ := surj y
-  exact h u ((iff ..).mp (by rw [map_mul,map_mul,map_inv,e]))
 
 lemma prime_gt (n : ℕ) : ∀ᶠ p : Nat.Primes in cofinite, n < p.val :=
   (Set.finite_Iic n).preimage (f := fun p : Nat.Primes ↦ p.val) (fun _ _ _ _ ↦ Subtype.ext)
     |>.subset (fun p h ↦ show p.val ≤ n from not_lt.mp h)
 
-open Topology in
 theorem fillChebot [Scout] : Chebot where
   often g S hs n := by
-    obtain ⟨K,f,j,a,m,normal⟩ :=
-      Emb.surround {x | g*x ∈ S} ((continuous_const.mul continuous_id).continuousAt
-        (by simpa using hs))
-    obtain ⟨r,gl,gt⟩ := ((glassy K).and (prime_gt 2)).exists
-    obtain ⟨u,hu,eu⟩ := cycl₁_onto_inertia r (cycl₁ r g)⁻¹
-    let x := g*loc r u
-    have ex : cycl₁ r x = 1 := by unfold x; rw [map_mul,eu,mul_inv_cancel]
-    obtain ⟨p,⟨v,hv⟩,big⟩ := ((Scout.locate (a.den ⊓ (cycl₁ r).ker)
-      (a.den_open.inter ((isOpen_discrete ({1} : Set (ZMod r)ˣ)).preimage (continuous_cycl₁ r)))
-      x (fun z k h ↦ by
-        have e : cycl₁ r _ = 1 := h.2
-        rw [map_mul,map_mul,map_mul,map_inv,map_inv,map_zpow,
-          ex,one_zpow,inv_one,one_mul,mul_comm _ (cycl₁ r conjInf),mul_assoc,inv_mul_cancel,
-          mul_one,cycl₁_conjInf] at e
-        have u : (-1 : ZMod r) = 1 := by simpa using congrArg Units.val e
-        exact (Nat.not_dvd_of_pos_of_lt (by decide) gt)
-          ((CharP.cast_eq_zero_iff (ZMod r) r 2).mp (by push_cast; linear_combination -u)))).and_eventually
-          (prime_gt n)).exists
-    have t := m (a.den.mul_mem (gl u hu a) hv.1)
-    change g*_ ∈ S at t
-    rw [← mul_assoc, show g * loc r u = x from rfl, mul_inv_cancel_left] at t
-    exact ⟨p,big,v⁻¹,by rw [inv_inv]; exact t⟩
+    obtain ⟨K, f, j, a, m, normal⟩ :=
+      Emb.surround {x | g*x ∈ S}
+        ((continuous_const.mul continuous_id).continuousAt (by simpa using hs))
+    have := a.den.quotient_finite_of_isOpen a.den_open
+    have := QuotientGroup.discreteTopology a.den_open
+    let := Fintype.ofFinite (GQ ⧸ a.den)
+    let π := QuotientGroup.mk' a.den
+    have lc : IsLocallyConstant π :=
+      (IsLocallyConstant.iff_continuous _).mpr QuotientGroup.continuous_mk
+    obtain ⟨H, _, _, τ, r, bad, ht, hs, _, comm, size, unique, dark⟩ :=
+      BSD.RADCOM.cycloLift π lc (QuotientGroup.mk'_surjective _) 1
+    have : Nontrivial r.ker := Finite.one_lt_card_iff_nontrivial.mp size
+    obtain ⟨k, ne⟩ := exists_ne (1 : r.ker)
+    obtain ⟨h, eq, ok⟩ : ∃ h, r h = π g ∧ ¬ bad h := by
+      by_cases b : bad (τ g)
+      · have same : r (τ g * k) = r (τ g) := by rw [map_mul, show r k = 1 from k.prop, mul_one]
+        exact
+          ⟨_, same.trans (comm g), fun e => ne (Subtype.ext (mul_eq_left.mp (unique _ _ e b same)))⟩
+      exact ⟨_, comm g, b⟩
+    have sc := Scout.score τ ht hs h (dark _ ok)
+    obtain ⟨p, hp, big⟩ := ((sc.freq (by simp)).and_eventually (prime_gt n)).exists
+    refine ⟨p, big, ?_⟩
+    by_contra! hy
+    refine hp (Finset.sum_eq_zero fun y _ => ite_eq_right fun e => ?_)
+    obtain ⟨u, rfl⟩ := hs y
+    have he : π g = π (u⁻¹ * fr p * u) := by
+      rw [← comm (u⁻¹ * fr p * u), map_mul τ, map_mul τ, map_inv τ, e, eq]
+    have t : g * (g⁻¹ * (u⁻¹ * fr p * u)) ∈ S := m (QuotientGroup.eq.mp he)
+    exact hy u⁻¹ (by simpa [fr] using t)

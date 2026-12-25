@@ -5,6 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Norm.Op
 public import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 public import OAI.NumberTheory.RankCircuits.QPrice.Direct
+import OAI.NumberTheory.RankCircuits.QPrice.Movement
 import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
 import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 
@@ -29,8 +30,7 @@ variable (p : TensorPrice.Price K E)
 variable {X Y : Type} [Finite X] [Finite Y]
 
 /-- Log quote in nats. -/
-def v (L : Layout E X) (T : X → K) : WithBot ℝ :=
-  logBot (p.ρ (Raw.of L T).obj)
+def v (L : Layout E X) (T : X → K) : WithBot ℝ := logBot (p.ρ (Raw.of L T).obj)
 
 lemma bot {L : Layout E X} {T : X → K} : v p L T = ⊥ ↔ T = 0 := by
   rw [v, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_eq_bot]
@@ -64,10 +64,10 @@ lemma smul (L : Layout E X) (a : K) (T) :
   exact le_antisymm (g ..) (by simpa [ha] using g a⁻¹ (a • T))
 
 lemma linear {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A) (T) :
-    v p M (mv A T) ≤ v p L T + (Tariff.cold K).charge ((Tariff.cold K).op A) := by
+    v p M (mv A T) ≤ v p L T + (Tariff.cold K).charge ((Tariff.cold K).columnNorm A) := by
   by_cases ha : A = 0
   · simp [ha, (bot p).mpr rfl]
-  rw [← Tariff.feeOp, Tariff.cold_feeOp ha, add_zero]
+  rw [← Tariff.columnFee, Tariff.cold_feeOp ha, add_zero]
   apply res
   let := Fintype.ofFinite X
   unfold mv
@@ -75,31 +75,6 @@ lemma linear {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L
     (show (M.prod L).Local L Prod.snd from fun _ _ _ h => h.2) h
 
 variable [NormedAddCommGroup E]
-
--- Via wire, as in OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement.
-lemma move (hd : p.d = dist) (L : Layout E Y) (a b : E) (T) :
-    v p ((Layout.atom b X).prod L) T ≤
-      v p ((Layout.atom a X).prod L) T + ↑(dist a b * Real.log (Nat.card X)) := by
-  by_cases hX : Nonempty X
-  swap
-  · have := not_nonempty_iff.mp hX
-    rw [(bot p).mpr (Subsingleton.elim T _)]
-    exact bot_le
-  have nz : wire X K ≠ 0 := by
-    let x := Classical.choice hX
-    exact fun h => by simpa [wire] using congrFun h (x, x)
-  have w : v p (Layout.wire a b X) (wire X K) = ↑(dist a b * Real.log (Nat.card X)) := by
-    rw [v_eq p nz]
-    change (↑(p (Raw.edge K a b X).obj * Real.log 2) : WithBot ℝ) = _
-    rw [p.edge, hd, mul_assoc, bits, Real.logb, div_mul_cancel₀ _ (Real.log_pos (by norm_num)).ne']
-  rw [← w, ← prod]
-  apply res
-  let := Fintype.ofFinite X
-  let M := ((Layout.atom b X).prod L).prod (Layout.atom a X)
-  have hf : M.Local (((Layout.atom a X).prod L).prod (Layout.wire a b X))
-      (fun q => ((q.2, q.1.2), (q.2, q.1.1))) :=
-    fun _ _ _ h => ⟨⟨h.2, h.1.2⟩, h.2, h.1.1⟩
-  simpa [wire] using Layout.res_pull_contract (tmul T (wire X K)) hf (M.pure_const (1 : K))
 
 open OAI.NumberTheory.RankCircuits in
 def quote : QPrice E (Tariff.cold K).abv true 1 where
@@ -121,9 +96,9 @@ def quote : QPrice E (Tariff.cold K).abv true 1 where
       exact bot_le
     let x : Fin 2 → X → K := ![t,u]
     have e : ∑ i, x i = t + u := Fin.sum_univ_two x
-    obtain ⟨i,hi,b⟩ := p.sum_hit L x g (fun a ha => ⟨⟨a,hL ha⟩,rfl⟩)
-      (Raw.obj_ne.mpr (by rwa [e]))
-    rw [e,bits_two,mul_one] at b
+    obtain ⟨i, hi, b⟩ :=
+      p.sum_hit L x g (fun a ha => ⟨⟨a, hL ha⟩, rfl⟩) (Raw.obj_ne.mpr (by rwa [e]))
+    rw [e, bits_two, mul_one] at b
     have m : v p L (x i) ≤ max (v p L t) (v p L u) := by
       fin_cases i
       · exact le_max_left ..
@@ -143,9 +118,20 @@ lemma quote_width {s : Finset E} (hs : s.Nonempty) :
   change p (Raw.label K g Bool).obj = _
   rw [p.label, bits_bool, mul_one]
 
+omit [NormedAddCommGroup E] in
+lemma quote_dist : (quote p).dist = p.d := by
+  funext a b
+  rw [OAI.NumberTheory.RankCircuits.QPrice.dist_eq, quote_width _ (by simp), Price.d,
+    Raw.edge_label]
+  have h : Set.range (Subtype.val : ({a,b} : Finset E) → E) =
+      Set.range (fun i : Bool => if i then b else a) := by
+    ext x
+    simp [eq_comm]
+  exact le_antisymm (p.width_mono h.le) (p.width_mono h.ge)
+
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [Laws]
 
-lemma flat (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
+lemma flat (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = width s := by
   let := borel E
   let : BorelSpace E := ⟨rfl⟩
@@ -155,19 +141,29 @@ lemma flat (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
     have j := Cube.Geodesic.joint p f g h ht he (Raw.label K id (Fin 2)).obj
     simpa only [Price.pull_apply, ← Raw.map_obj, Raw.map_label, Function.comp_id] using! j
   rw [width_W]
-  exact WidthConvex.flat (LabelPrice.ofPrice p) jc convex_univ id (fun x _ y _ => congrFun (congrFun hd x) y) hs (Set.subset_univ _)
+  refine WidthConvex.flat (LabelPrice.ofPrice p) jc (fun x y => congrFun (congrFun hd x) y) ?_ hs
+  intro u _ t ht
+  have h := hp t ht.le (Raw.label K (Subtype.val : u → E) (Fin 2)).obj
+  rw [Price.pull_apply, ← Raw.map_obj, Raw.map_label] at h
+  exact h
 
 /-- Convert a flat price to `Price`. -/
-def price (hd : p.d = dist) : Price E (Tariff.cold K) where
+def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold K) where
   val := v p
   val_eq_bot := bot p
   val_tmul := prod p
   val_smul := smul p
   val_mv := linear p
-  move := move p hd
+  move := by
+    intro X Y _ _ L a b T
+    cases isEmpty_or_nonempty X with
+    | inl => exact ((bot p).mpr (Subsingleton.elim T _)).le.trans bot_le
+    | inr =>
+      have h := (quote p).via_wire L T a b
+      rwa [(quote p).val_wire, quote_dist, hd] at h
   direct := by
     intro X I _ _ s L T hs hL hT
-    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hs, ← quote_width p hs]
+    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hp hs, ← quote_width p hs]
     exact (quote p).direct hs hL hT
 
 omit [FiniteDimensional ℝ E] in
@@ -192,16 +188,16 @@ lemma subadd (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p)
   linarith only [j]
 
 /-- Convert a homogeneous flat price to `ExactPrice`. -/
-def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) :
-    ExactPrice E K where
-  toPrice := price p hd
+def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K where
+  toPrice := price p hd hp
   hom L T r hr := by
     change v p _ _ = scaleBot r (v p L T)
     by_cases h : T = 0
     · simp [h, (bot p).mpr rfl]
     rw [v_eq _ h, v_eq _ h, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe,
-      show p (Raw.of (L.map (r • ·)) T).obj = r * p (Raw.of L T).obj
-        from hp r hr.le (Raw.of L T).obj, mul_assoc]
+      show p (Raw.of (L.map (r • ·)) T).obj = r * p (Raw.of L T).obj from
+        hp r hr.le (Raw.of L T).obj,
+      mul_assoc]
   transl L T e := by
     change v p _ _ = v p L T
     by_cases h : T = 0

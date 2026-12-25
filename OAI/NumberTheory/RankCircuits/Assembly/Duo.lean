@@ -7,14 +7,12 @@ public import OAI.NumberTheory.RankCircuits.Flags.Via
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
@@ -82,12 +80,6 @@ def left := (leftMap V W).map Z
 /-- Grade by the left summand; second piece, the quotient part. -/
 def right := (rightMap V W).map Z
 
-@[legal] theorem legal_prod : Legal (@prod G _ C) := by unfold prod; legal
-@[legal] theorem legal_leftMap : Legal (@leftMap G _ C) := by unfold leftMap; legal
-@[legal] theorem legal_rightMap : Legal (@rightMap G _ C) := by unfold rightMap; legal
-@[legal] theorem legal_left : Legal (@left G _ C) := by unfold left; legal
-@[legal] theorem legal_right : Legal (@right G _ C) := by unfold right; legal
-
 @[simp] theorem cut_prod (t) : (X.prod Y).cut t = (X.cut t).prod (Y.cut t) := rfl
 
 @[simp] theorem cut_left (t) : Z.left.cut t = (Hom.inl V W).preimage (Z.cut t) := rfl
@@ -129,18 +121,10 @@ theorem left_mono (h : Z ≤ Z') : Z.left ≤ Z'.left := (leftMap V W).map_mono 
 
 theorem On.left (h : Z.On s) : Z.left.On s := h.map (leftMap ..)
 
-theorem Within.left (h : Z.Within a b) : Z.left.Within a b := h.map (leftMap ..)
-
-theorem box.left (h : Z.box b) : Z.left.box b := Within.left h
-
 
 theorem right_mono (h : Z ≤ Z') : Z.right ≤ Z'.right := (rightMap V W).map_mono h
 
 theorem On.right (h : Z.On s) : Z.right.On s := h.map (rightMap ..)
-
-theorem Within.right (h : Z.Within a b) : Z.right.Within a b := h.map (rightMap ..)
-
-theorem box.right (h : Z.box b) : Z.right.box b := Within.right h
 
 end
 

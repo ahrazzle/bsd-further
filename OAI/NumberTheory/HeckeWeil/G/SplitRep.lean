@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.DupLat
 
@@ -70,9 +71,6 @@ lemma inf : SplitRep (x ⊓ y) (a ⊓ b) :=
 include hy in
 lemma sup : SplitRep (x ⊔ y) (a ⊔ b) :=
   ⟨by rw [Lat.act_sup]; exact hx.rep.sup hy.rep⟩
-
-lemma shift (s) : SplitRep (shift x s) (shift a s) :=
-  ⟨by rw [Lat.act_shift]; exact hx.rep.shift s⟩
 
 end SplitRep
 

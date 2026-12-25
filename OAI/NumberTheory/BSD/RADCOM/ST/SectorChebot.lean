@@ -10,7 +10,6 @@ import OAI.NumberTheory.ShaFiniteness.Green.Embeddings
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open Function Filter Topology Set
 
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -24,8 +23,7 @@ variable [LogChebot]
 
 section General
 
-variable {K F : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  [Field F] [NumberField F]
+variable {K F : Type} [Field K] [NumberField K] [IsGalois ℚ K] [Field F] [NumberField F]
 
 lemma expect_emb_comp (i : K →+* F) (g : Gal(K/ℚ)) :
     LogDensity

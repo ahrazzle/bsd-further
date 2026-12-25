@@ -16,8 +16,6 @@ open scoped Classical Function
 variable {W : Coh} [W.Strict] {G : QGroup} {L : Weaver W G}
 variable {ι J K : Type} {f : J ↪ ι} {g : K ↪ ι}
 
-
-
 /-- Admissible family of kernels. -/
 class Mode (L : Weaver W G) (b : Bool) : Prop where
   shaded : b = true → L.Shaded
@@ -28,25 +26,23 @@ instance : L.Mode false where
 instance (priority := low) [L.Shaded] (b : Bool) : L.Mode b where
   shaded _ := inferInstance
 
-theorem batch_mono {M : Type*} [Monoid M] [Preorder M] [MulLeftMono M] [MulRightMono M]
-    [Finite ι] {u v : ι → M} (h : ∀ i, u i ≤ v i) : batch u ≤ batch v :=
+theorem batch_mono
+    {M : Type*} [Monoid M] [Preorder M] [MulLeftMono M] [MulRightMono M] [Finite ι]
+    {u v : ι → M} (h : ∀ i, u i ≤ v i)
+    : batch u ≤ batch v :=
   Finset.ten_le_ten (fun i _ => h i)
 
 namespace Cloth
 variable [Finite ι] (c : L.Cloth ι)
 
-def cyl (i : ι) (U : W.G.Cut) : W.G.Cut :=
-  U * (c.erase i).full
+def cyl (i : ι) (U : W.G.Cut) : W.G.Cut := U * (c.erase i).full
 
-theorem cyl_peel [Finite J] {i} (d : Removes i f) (U) :
-    c.cyl i U = U * (c.pull f).full := by
+theorem cyl_peel [Finite J] {i} (d : Removes i f) (U) : c.cyl i U = U * (c.pull f).full := by
   rw [cyl, c.full_rest d]
 
-theorem cyl_mono (i) : Monotone (c.cyl i) :=
-  fun _ _ h => mul_le_mul' h le_rfl
+theorem cyl_mono (i) : Monotone (c.cyl i) := fun _ _ h => mul_le_mul' h le_rfl
 
-theorem cyl_full (i) : c.cyl i (c.fiber i).full = c.full :=
-  (c.full_peel (removesSubtype i)).symm
+theorem cyl_full (i) : c.cyl i (c.fiber i).full = c.full := (c.full_peel (removesSubtype i)).symm
 
 section Cylinders
 variable {u v : ι → W.G.Cut} {X : W.G.Cut}
@@ -54,19 +50,18 @@ variable {u v : ι → W.G.Cut} {X : W.G.Cut}
 theorem cyl_le {i U} (h : U ≤ (c.fiber i).full) : c.cyl i U ≤ c.full :=
   (c.cyl_mono i h).trans_eq (c.cyl_full i)
 
-theorem cyl_inf {i U V} (h : U ≤ (c.fiber i).full) (hv : V ≤ (c.fiber i).full) :
-    c.cyl i (U ⊓ V) = c.cyl i U ⊓ c.cyl i V :=
+theorem cyl_inf {i U V} (h : U ≤ (c.fiber i).full) (hv : V ≤ (c.fiber i).full)
+    : c.cyl i (U ⊓ V) = c.cyl i U ⊓ c.cyl i V :=
   inf_mul_cut h hv (le_refl (c.erase i).baseOb.full)
 
-theorem batch_le_cyl (h : ∀ i, u i ≤ (c.fiber i).full) (i) :
-    batch u ≤ c.cyl i (u i) := by
+theorem batch_le_cyl (h : ∀ i, u i ≤ (c.fiber i).full) (i) : batch u ≤ c.cyl i (u i) := by
   rw [batch_peel (c.pairwise_cut h) (removesSubtype i)]
   exact mul_le_mul' le_rfl ((c.erase i).batch_le (fun j => h j))
 
-theorem le_batch (h : ∀ i, u i ≤ (c.fiber i).full) :
-    X ≤ batch u ↔ X ≤ c.full ∧ ∀ i, X ≤ c.cyl i (u i) := by
-  refine ⟨fun a => ⟨a.trans (c.batch_le h), fun i => a.trans (c.batch_le_cyl h i)⟩,?_⟩
-  rintro ⟨hall,hX⟩
+theorem le_batch (h : ∀ i, u i ≤ (c.fiber i).full)
+    : X ≤ batch u ↔ X ≤ c.full ∧ ∀ i, X ≤ c.cyl i (u i) := by
+  refine ⟨fun a => ⟨a.trans (c.batch_le h), fun i => a.trans (c.batch_le_cyl h i)⟩, ?_⟩
+  rintro ⟨hall, hX⟩
   let t (s : Finset ι) (i : ι) := if i ∈ s then u i else (c.fiber i).full
   have ht (s i) : t s i ≤ (c.fiber i).full := by unfold t; split; exact h i; exact le_rfl
   have claim (s : Finset ι) : X ≤ batch (t s) := by
@@ -76,20 +71,19 @@ theorem le_batch (h : ∀ i, u i ≤ (c.fiber i).full) :
       let r := Function.Embedding.subtype (· ≠ i)
       have eq : t (insert i s) ∘ r = t s ∘ r := by
         funext j
-        simp [t,r,j.2]
+        simp [t, r, j.2]
       have hi₁ : t (insert i s) i = u i := by simp [t]
-      have hi₂ : t s i = (c.fiber i).full := by simp [t,hi]
-      have hub : batch (t s ∘ r) ≤ (c.erase i).full :=
-        (c.erase i).batch_le fun j => ht s j
+      have hi₂ : t s i = (c.fiber i).full := by simp [t, hi]
+      have hub : batch (t s ∘ r) ≤ (c.erase i).full := (c.erase i).batch_le fun j => ht s j
       rw [batch_peel (c.pairwise_cut (ht _)) (removesSubtype i), eq, hi₁, ← exchange (h i) hub]
       rw [batch_peel (c.pairwise_cut (ht _)) (removesSubtype i), hi₂] at ih
       exact le_inf (hX i) ih
   simpa [t] using claim (indices ι)
 
-theorem batch_inf (h : ∀ i, u i ≤ (c.fiber i).full) (hv : ∀ i, v i ≤ (c.fiber i).full) :
-    batch (fun i => u i ⊓ v i) = batch u ⊓ batch v := by
+theorem batch_inf (h : ∀ i, u i ≤ (c.fiber i).full) (hv : ∀ i, v i ≤ (c.fiber i).full)
+    : batch (fun i => u i ⊓ v i) = batch u ⊓ batch v := by
   refine le_antisymm (le_inf (batch_mono fun _ => inf_le_left)
-    (batch_mono fun _ => inf_le_right)) <|
+      (batch_mono fun _ => inf_le_right)) <|
     (c.le_batch fun i => inf_le_left.trans (h i)).mpr
       ⟨inf_le_left.trans (c.batch_le h), fun i => ?_⟩
   rw [c.cyl_inf (h i) (hv i)]
@@ -102,10 +96,11 @@ theorem obj_two_diag (i) : (c.erase₂ i i).obj = (c.erase i).obj := by
   ext
   simp
 
-theorem cyl_split [Finite J] [Finite K] (d : Divides f g) (i U) :
-    c.cyl (f i) U = (c.pull f).cyl i U * (c.pull g).full := by
-  rw [cyl, full, ← c.obj_two_diag, c.obj_two_split d, (c.pull f).obj_two_diag,
-    W.η.ob_mulT, full_mul, ← mul_assoc]; rfl
+theorem cyl_split [Finite J] [Finite K] (d : Divides f g) (i U)
+    : c.cyl (f i) U = (c.pull f).cyl i U * (c.pull g).full := by
+  rw [cyl, full, ← c.obj_two_diag, c.obj_two_split d, (c.pull f).obj_two_diag, W.η.ob_mulT,
+    full_mul, ← mul_assoc]
+  rfl
 
 omit [Finite ι] in
 /-- Ordinary kernels or second-generation shades. -/
@@ -115,20 +110,15 @@ def needle (b : Bool) (i : ι) : Profile G → W.G.Cut :=
 def kAt (b : Bool) (i : ι) (P : Profile G) : W.G.Cut := c.cyl i (c.needle b i P)
 def kAll (b : Bool) (F : ι → Profile G) : W.G.Cut := batch fun i => c.needle b i (F i)
 
-omit [Finite ι] in
-@[simp] theorem needle_pull (b : Bool) (f : J ↪ ι) (i) :
-    (c.pull f).needle b i = c.needle b (f i) := rfl
-
 theorem kAll_false : c.kAll false = c.kernels := rfl
 theorem kAll_true : c.kAll true = c.shades := rfl
 
-theorem kAt_split [Finite J] [Finite K] (b : Bool) (d : Divides f g) (i P) :
-    c.kAt b (f i) P = (c.pull f).kAt b i P * (c.pull g).full :=
+theorem kAt_split [Finite J] [Finite K] (b : Bool) (d : Divides f g) (i P)
+    : c.kAt b (f i) P = (c.pull f).kAt b i P * (c.pull g).full :=
   c.cyl_split d i _
 
 omit [Finite ι] in
-def needleTape (b : Bool) (i : ι) : Kernel W G :=
-  { c.slot i with ker := c.needle b i }
+def needleTape (b : Bool) (i : ι) : Kernel W G := { c.slot i with ker := c.needle b i }
 
 variable [L.Ready] (b : Bool) [L.Mode b]
 
@@ -142,18 +132,15 @@ theorem basic_needle (i) : (c.needleTape b i).Basic := by
     have : L.Shaded := Mode.shaded (b := true) rfl
     exact Shaded.basic_shade ..
 
-theorem needle_le (i P) : c.needle b i P ≤ (c.fiber i).full :=
-  (c.basic_needle b i).ker_le _
+theorem needle_le (i P) : c.needle b i P ≤ (c.fiber i).full := (c.basic_needle b i).ker_le _
 
-theorem needle_zero (i) : c.needle b i 0 = (c.fiber i).full :=
-  (c.basic_needle b i).ker_zero
+theorem needle_zero (i) : c.needle b i 0 = (c.fiber i).full := (c.basic_needle b i).ker_zero
 
 theorem needle_sup (i P Q) : c.needle b i (P ⊔ Q) = c.needle b i P ⊓ c.needle b i Q :=
   (c.basic_needle b i).ker_sup ..
 
 theorem needle_anti (i) : Antitone (c.needle b i) := (c.basic_needle b i).ker_anti
-theorem continuous_needle (i) : Continuous (c.needle b i) :=
-  (c.basic_needle b i).continuous_ker
+theorem continuous_needle (i) : Continuous (c.needle b i) := (c.basic_needle b i).continuous_ker
 
 end
 
@@ -164,13 +151,11 @@ theorem kAt_zero (i) : c.kAt b i 0 = c.full := by rw [kAt, c.needle_zero, c.cyl_
 theorem continuous_kAt (i) : Continuous (c.kAt b i) :=
   (c.continuous_needle b i).mul continuous_const
 
-theorem kAll_le (F) : c.kAll b F ≤ c.full :=
-  c.batch_le fun _ => c.needle_le ..
+theorem kAll_le (F) : c.kAll b F ≤ c.full := c.batch_le fun _ => c.needle_le ..
 
 theorem kAll_zero : c.kAll b 0 = c.full := by simp [kAll, c.full_batch, c.needle_zero]
 
-theorem kAll_anti : Antitone (c.kAll b) :=
-  fun _ _ h => batch_mono fun i => c.needle_anti b i (h i)
+theorem kAll_anti : Antitone (c.kAll b) := fun _ _ h => batch_mono fun i => c.needle_anti b i (h i)
 
 theorem kAll_sup (F H) : c.kAll b (F ⊔ H) = c.kAll b F ⊓ c.kAll b H := by
   unfold kAll
@@ -183,24 +168,23 @@ theorem kAll_le_kAt (F i) : c.kAll b F ≤ c.kAt b i (F i) :=
 theorem le_kAll {F X} : X ≤ c.kAll b F ↔ X ≤ c.full ∧ ∀ i, X ≤ c.kAt b i (F i) :=
   c.le_batch fun _ => c.needle_le ..
 
-theorem kAll_meets [W.Metric] (F) :
-    c.kAll b F = meets c.full (fun i => c.kAt b i (F i)) :=
+theorem kAll_meets [W.Metric] (F) : c.kAll b F = meets c.full (fun i => c.kAt b i (F i)) :=
   eq_of_forall_le_iff fun _ => (c.le_kAll b).trans le_meets_iff.symm
 
 theorem continuous_kAll [W.Metric] : Continuous (c.kAll b) := by
   rw [show c.kAll b = _ from funext (c.kAll_meets b)]
   exact continuous_const.meets fun i => (c.continuous_kAt b i).comp (continuous_apply i)
 
-theorem kAll_reindex [Finite J] (h : Function.Surjective f) (F) :
-    c.kAll b F = (c.pull f).kAll b (F ∘ f) :=
+theorem kAll_reindex [Finite J] (h : Function.Surjective f) (F)
+    : c.kAll b F = (c.pull f).kAll b (F ∘ f) :=
   batch_reindex (c.pairwise_cut (fun _ => c.needle_le ..)) h
 
-theorem kAll_split [Finite J] [Finite K] (d : Divides f g) (F) :
-    c.kAll b F = (c.pull f).kAll b (F ∘ f) * (c.pull g).kAll b (F ∘ g) :=
+theorem kAll_split [Finite J] [Finite K] (d : Divides f g) (F)
+    : c.kAll b F = (c.pull f).kAll b (F ∘ f) * (c.pull g).kAll b (F ∘ g) :=
   batch_split (c.pairwise_cut (fun _ => c.needle_le ..)) d
 
-theorem kAll_peel [Finite J] {i} (d : Removes i f) (F) :
-    c.kAll b F = c.needle b i (F i) * (c.pull f).kAll b (F ∘ f) :=
+theorem kAll_peel [Finite J] {i} (d : Removes i f) (F)
+    : c.kAll b F = c.needle b i (F i) * (c.pull f).kAll b (F ∘ f) :=
   batch_peel (c.pairwise_cut (fun _ => c.needle_le ..)) d
 
 theorem kAll_atOne (i P) : c.kAll b (atOne i P) = c.kAt b i P := by
@@ -214,37 +198,38 @@ theorem kAll_atOne (i P) : c.kAll b (atOne i P) = c.kAt b i P := by
 
 theorem kernels_le (F) : c.kernels F ≤ c.full := c.kAll_le false F
 
-@[simp] theorem kernels_zero : c.kernels 0 = c.full := c.kAll_zero false
+@[simp]
+theorem kernels_zero : c.kernels 0 = c.full := c.kAll_zero false
 
 theorem kernels_anti : Antitone c.kernels := c.kAll_anti false
 
-theorem kernels_sup (F H) : c.kernels (F ⊔ H) = c.kernels F ⊓ c.kernels H :=
-  c.kAll_sup false F H
+theorem kernels_sup (F H) : c.kernels (F ⊔ H) = c.kernels F ⊓ c.kernels H := c.kAll_sup false F H
 
-theorem kernels_atOne (i P) : c.kernels (atOne i P) = c.kAt false i P :=
-  c.kAll_atOne false i P
+theorem kernels_atOne (i P) : c.kernels (atOne i P) = c.kAt false i P := c.kAll_atOne false i P
 
 theorem continuous_kernels [W.Metric] : Continuous c.kernels := c.continuous_kAll false
 
-theorem kernels_reindex [Finite J] (h : Function.Surjective f) (F) :
-    c.kernels F = (c.pull f).kernels (F ∘ f) := c.kAll_reindex false h F
+theorem kernels_reindex [Finite J] (h : Function.Surjective f) (F)
+    : c.kernels F = (c.pull f).kernels (F ∘ f) :=
+  c.kAll_reindex false h F
 
-theorem kernels_split [Finite J] [Finite K] (d : Divides f g) (F) :
-    c.kernels F = (c.pull f).kernels (F ∘ f) * (c.pull g).kernels (F ∘ g) :=
+theorem kernels_split [Finite J] [Finite K] (d : Divides f g) (F)
+    : c.kernels F = (c.pull f).kernels (F ∘ f) * (c.pull g).kernels (F ∘ g) :=
   c.kAll_split false d F
 
-theorem kernels_peel [Finite J] {i} (d : Removes i f) (F) :
-    c.kernels F = (c.slot i).ker (F i) * (c.pull f).kernels (F ∘ f) :=
+theorem kernels_peel [Finite J] {i} (d : Removes i f) (F)
+    : c.kernels F = (c.slot i).ker (F i) * (c.pull f).kernels (F ∘ f) :=
   c.kAll_peel false d F
 
 variable [L.Shaded]
 
 theorem shades_le (F) : c.shades F ≤ c.full := c.kAll_le true F
 
-@[simp] theorem shades_zero : c.shades 0 = c.full := c.kAll_zero true
+@[simp]
+theorem shades_zero : c.shades 0 = c.full := c.kAll_zero true
 
-theorem shades_split [Finite J] [Finite K] (d : Divides f g) (F) :
-    c.shades F = (c.pull f).shades (F ∘ f) * (c.pull g).shades (F ∘ g) :=
+theorem shades_split [Finite J] [Finite K] (d : Divides f g) (F)
+    : c.shades F = (c.pull f).shades (F ∘ f) * (c.pull g).shades (F ∘ g) :=
   c.kAll_split true d F
 
 end Cloth

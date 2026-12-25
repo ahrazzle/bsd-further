@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Sum
@@ -7,9 +8,11 @@ public import OAI.NumberTheory.RankCircuits.ScoreSector.Sum
 @[expose] public section
 noncomputable section
 open scoped Classical
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits.ScoreSector
-variable {S S' I K X Y : Type} {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y}
-  {w w' : X → ℝ} {T : X → K}
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.RankCircuits.ScoreSector
+variable
+  {S S' I K X Y : Type}
+  {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y} {w w' : X → ℝ} {T : X → K}
 
 open Filter
 
@@ -48,13 +51,12 @@ lemma soft_le_of_types [Fintype X] {d : ℝ} (hd : 0 ≤ d) (w : X → ℝ) {z :
 end OAI.NumberTheory.RankCircuits.ScoreSector
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
-variable [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
-  [DecidableEq S] (a b : S)
+variable [Field K] {v : AbsoluteValue K ℝ} (P : Price W v) [DecidableEq S] (a b : S)
 
 open Trial
 
-private abbrev wireTrial (a b : S) [Finite X] {n : ℕ} [NeZero n] (c : X → Fin (n+1)) :
-    Trial (Layout.wire a b X) where
+private abbrev wireTrial (a b : S) [Finite X] {n : ℕ} [NeZero n] (c : X → Fin (n + 1))
+    : Trial (Layout.wire a b X) where
   I := Fin n
   A := {x // wordType x = c} × {x // wordType x = c}
   M := Layout.wire a b _

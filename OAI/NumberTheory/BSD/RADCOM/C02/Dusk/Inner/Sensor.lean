@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Core
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pair
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Piece
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -15,7 +14,6 @@ open scoped RealInnerProductSpace Pointwise
 
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
-
 
 open Real (exp)
 
@@ -44,7 +42,7 @@ private lemma lens_free (hz : 0 < z.size) (mem : z ∈ c.sensors) :
     Free (mask p (lens S hz).tool (fun i => v (z.read i))) (raw v c) := by
   classical
   -- Isolate the sensor (as in RankCircuits.Virtual.Sensor).
-  let d : Config S K α := ⟨c.records,c.sensors.erase z⟩
+  let d : Config S K α := {c with sensors := c.sensors.erase z}
   have e : c = Config.sensor z + d := by
     ext1 <;> simp [d]
     rw [Multiset.cons_erase mem]
@@ -98,7 +96,7 @@ lemma earth_sensor (mem : z ∈ c.sensors)
   obtain ⟨el,er⟩ := bridge s F hx.2 hx.1 read.eval tl.eval tr.eval
   rw [← axis F] at tl tr
 
-  let val : s.R → (earth s x).M.A := fun a => s.dense (core S x) (s.den (S.core x) a)
+  let val : s.R → (earth s x).M.A := fun a => s.dense (core S x) ((s.yard (S.core x)).value a)
   have rl : s.Reads (core S x) l (val l) := ⟨el,rfl⟩
   have rr : s.Reads (core S x) r (val r) := ⟨er,rfl⟩
   have eq : (earth s x).x.val f = val l + val r := read.eq.symm.trans (rl.add rr).eq

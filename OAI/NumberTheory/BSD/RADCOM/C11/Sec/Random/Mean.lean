@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Tor
@@ -61,8 +62,9 @@ def law : Mean (Ω ι) where
   const c := by simp [grid]
   add f g := by simp [grid, Finset.expect_add_distrib]
   const_mul c f := by simp [grid, ← Finset.mul_expect]
-  mono hf hg h := tail_exists.choose.mono (grid_bdd hf) (grid_bdd hg)
-    (fun _ ↦ Finset.expect_le_expect fun _ _ ↦ h _)
+  mono hf hg h :=
+    tail_exists.choose.mono (grid_bdd hf) (grid_bdd hg)
+      (fun _ ↦ Finset.expect_le_expect fun _ _ ↦ h _)
 
 scoped notation "𝖤" => OAI.NumberTheory.BSD.RADCOM.C11.Rand.law.avg
 

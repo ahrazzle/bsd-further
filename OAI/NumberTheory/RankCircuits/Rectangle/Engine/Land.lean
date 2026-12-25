@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Atlas
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
 

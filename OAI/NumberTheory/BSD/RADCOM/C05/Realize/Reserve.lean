@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Canvas
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.PadHom
@@ -14,8 +15,9 @@ split grids with the desired level formulas.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 open scoped Classical
@@ -34,14 +36,12 @@ def reserve (i : G.Tree W) (R : PadGrid T C) : PadGrid T C where
   grid a := (R.grid (L.level i a)).shift (L.center i)
   mul a b F H A B := R.mul (L.level i a) b F H (L.center i + A) B
 
-def reserveLane (i : G.Tree W) (x : Lane C) : PadGrid T C :=
-  L.reserve i (x.pad W)
+def reserveLane (i : G.Tree W) (x : Lane C) : PadGrid T C := L.reserve i (x.pad W)
 
-def reserveCarrier (i : G.Tree W) (x : Carrier C) : PadGrid T C :=
-  L.reserve i (x.pad W)
+def reserveCarrier (i : G.Tree W) (x : Carrier C) : PadGrid T C := L.reserve i (x.pad W)
 
-def reserveCut (i : G.Tree W) (u : Ev C.Cut) : Ev C.Cut :=
-  fun a F A => u (L.level i a) F (L.center i + A)
+def reserveCut (i : G.Tree W) (u : Ev C.Cut) : Ev C.Cut := fun a F A =>
+  u (L.level i a) F (L.center i + A)
 
 def reserveCanvas [C.Ab] (i : G.Tree W) (P : Patch W) : PadGrid T C :=
   let c := L.reserveCarrier i P.c

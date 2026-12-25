@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.FeedbackSpec
@@ -21,8 +22,10 @@ variable {G V σ : Type} [AddMonoid G]
 def slideMoves (σ G : Type) [AddMonoid G] : Moves (σ × G) :=
   Set.range (fun d : G => fun p : σ × G => (p.1, p.2 + d))
 
-/-- Equation template; left side is a variable, right side uses ≤2.
-Shifts for SIMD. -/
+/--
+Equation template; left side is a variable, right side uses ≤2.
+Shifts for SIMD.
+-/
 structure Rule (G V : Type) where
   fst : V
   snd : V
@@ -31,22 +34,19 @@ structure Rule (G V : Type) where
   op : Bool → Bool → Bool
 
 /-- Result of evaluating one rule in all lanes. -/
-def Rule.rhs (q : Rule G V) (b : V → G → Bool) : G → Bool :=
-  fun l => q.op (b q.fst (l + q.d)) (b q.snd (l + q.e))
+def Rule.rhs (q : Rule G V) (b : V → G → Bool) : G → Bool := fun l =>
+  q.op (b q.fst (l + q.d)) (b q.snd (l + q.e))
 
 /-- One rule per variable, imposing equality with the specified result. -/
-def Obey (q : V → Rule G V) (b : V → G → Bool) : Prop :=
-  ∀ v, b v = (q v).rhs b
+def Obey (q : V → Rule G V) (b : V → G → Bool) : Prop := ∀ v, b v = (q v).rhs b
 
 /-- On variables in u the data match simulated signals x for scenario s. -/
-private def Fits (u : Set V) (x : V → σ × G → Bool)
-    (s : σ) (b : V → G → Bool) : Prop :=
+private def Fits (u : Set V) (x : V → σ × G → Bool) (s : σ) (b : V → G → Bool) : Prop :=
   ∀ v ∈ u, b v = fun l => x v (s, l)
 
 section
 
-variable {u : Set V} {x : V → σ × G → Bool}
-  {S T : Signals (σ × G)}
+variable {u : Set V} {x : V → σ × G → Bool} {S T : Signals (σ × G)}
 
 omit [AddMonoid G] in
 private lemma reader {z : σ × G → Bool} (hz : z ∈ Signals.free (x '' u))

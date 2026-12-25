@@ -11,14 +11,12 @@ namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 open Square NSA Growth
 open scoped Igneous
 
-set_option synthInstance.maxSize 4096
-
 variable (C : Cabinet)
 
 
 open HX HX.Obj
 
-variable {C} [PlaceAPI] {s : Slot} (l : C.z.Live s)
+variable {C} {s : Slot} (l : C.z.Live s)
   {X : (C.z.X s).Flag} {u v : C.Line}
 
 include l

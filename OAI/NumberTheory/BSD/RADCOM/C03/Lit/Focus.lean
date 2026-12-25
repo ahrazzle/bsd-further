@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zonal
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
@@ -17,7 +18,6 @@ variable [EvalTheory] {W : Coh} [W.Zonal] {r : RP}
 
 /-- The absolute value picked by this evaluation. -/
 def focus (ω : (W.place r).Ev) : Abs r :=
-  Classical.epsilon fun v => ∀ S : Zone r,
-    v ∈ S ↔ 0 < ω.len (W.project S ((W.place r).tape 1)).im
+  Classical.epsilon fun v => ∀ S : Zone r, v ∈ S ↔ 0 < ω.len (W.project S ((W.place r).tape 1)).im
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place.Ev

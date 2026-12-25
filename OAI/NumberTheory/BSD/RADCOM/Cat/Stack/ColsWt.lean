@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 /-! Typing for column operations. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
@@ -50,6 +49,9 @@ theorem col_on : X.col f :ₒ X ⟶ X.cols ι := ⟨rfl,rfl⟩
 @[simp, wt] theorem src_col : (X.col f).src = X := rfl
 @[simp, wt] theorem tgt_col : (X.col f).tgt = X.cols ι := rfl
 
+@[simp, wt] theorem src_row : (X.row f).src = X.cols ι := rfl
+@[simp, wt] theorem tgt_row : (X.row f).tgt = X := rfl
+
 end
 
 variable [C.Tensor]
@@ -59,6 +61,9 @@ variable [C.Tensor]
 
 @[simp, wt] theorem src_tensorJoinRight : (X.tensorJoinRight Y ι).src = X.cols ι * Y := rfl
 @[simp, wt] theorem tgt_tensorJoinRight : (X.tensorJoinRight Y ι).tgt = (X * Y).cols ι := rfl
+
+@[simp, wt] theorem src_tensorJoinLeft : (X.tensorJoinLeft Y κ).src = X * Y.cols κ := rfl
+@[simp, wt] theorem tgt_tensorJoinLeft : (X.tensorJoinLeft Y κ).tgt = (X * Y).cols κ := rfl
 
 @[wt] theorem rowsTensor_le_full [C.Rectangle] (U V : C.Cut) :
     X.rowsTensor Y ι κ U V ≤ ((X * Y).cols (ι × κ)).full :=

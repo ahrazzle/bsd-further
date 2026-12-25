@@ -33,7 +33,7 @@ structure Ticket (D : Expedition E P) where
   slot : P.W.Slot
   tag : D.Tag slot
 
-def Tag.ticket {s} (x : D.Tag s) : D.Ticket := ⟨s,x⟩
+def Tag.ticket {s} (x : D.Tag s) : D.Ticket := ⟨s, x⟩
 
 abbrev Ticket.sig (x : D.Ticket) := x.tag.sig
 abbrev Ticket.loc (x : D.Ticket) := x.tag.loc
@@ -41,27 +41,24 @@ abbrev Ticket.loc (x : D.Ticket) := x.tag.loc
 /-- Box of physical tickets. -/
 abbrev Box (D : Expedition E P) := Finset D.Ticket
 
-def tray (a : D.Box) (d : ℝ := 0) : Exact E.Ω :=
-  ∑ x ∈ a, tap x.sig d
+def tray (a : D.Box) (d : ℝ := 0) : Exact E.Ω := ∑ x ∈ a, tap x.sig d
 
 def sites (a : D.Box) : Finset E.Root := a.image Ticket.loc
 
 def owned : P.W.Slot → Prop
-  | .key t => ¬ t.Native
+  | .key t => ¬t.Native
   | .aux _ => False
 
 def typed : {s : P.W.Slot} → D.Tag s → Prop
   | .key k, x => D.machine.Typed k.shape x.sig
   | .aux _, _ => True
 
-def buy (D : Expedition E P) (s : P.C.Slot) (x : E.Seat (D.raw s)) :
-    D.Tag (P.supply.slot s) where
+def buy (D : Expedition E P) (s : P.C.Slot) (x : E.Seat (D.raw s)) : D.Tag (P.supply.slot s) where
   sig w := P.supply.alphabet s (D.issue s x w)
   loc := x.root
   num := 0
 
-def Ticket.Fresh (x : D.Ticket) : Prop :=
-  ∃ s z, x = (D.buy s z).ticket
+def Ticket.Fresh (x : D.Ticket) : Prop := ∃ s z, x = (D.buy s z).ticket
 
 structure Supply (r : Finset E.Root) (a : D.Box) : Prop where
   fresh : ∀ x ∈ a, x.Fresh
@@ -82,12 +79,10 @@ def base (a : D.Box) : Exact E.Ω := tap D.y.sym + tray (S.box \ a)
 
 def foot : Exact E.Ω := tap D.y.sym + tray S.box
 
-def plus (a : D.Box) : D.Stage :=
-  ⟨S.τ.enlarge (sites a), S.box ∪ a, S.ink + a.card⟩
+def plus (a : D.Box) : D.Stage := ⟨S.τ.enlarge (sites a), S.box ∪ a, S.ink + a.card⟩
 
 /-- Expansion with any supply. -/
-def Opens (T : D.Stage) : Prop :=
-  ∃ a, Supply S.τ.roots a ∧ T = S.plus a
+def Opens (T : D.Stage) : Prop := ∃ a, Supply S.τ.roots a ∧ T = S.plus a
 
 def shelf (t : P.Port) : ℕ := (S.box.filter fun x => x.slot = .key t).card
 
@@ -100,10 +95,11 @@ structure Safe : Prop where
 
 /-- Symmetry in equal-slot tickets. -/
 def Symmetric : Prop :=
-  ∀ s (x y : D.Tag s), x.ticket ∈ S.box → y.ticket ∈ S.box →
-    ∃ π : E.Perm, π.root D.y = D.y ∧ S.τ.perm π = S.τ ∧
-      x.sig ∘ π.act = y.sig ∧ y.sig ∘ π.act = x.sig ∧
-      ∀ z ∈ S.box, z ≠ x.ticket → z ≠ y.ticket → z.sig ∘ π.act = z.sig
+  ∀ s (x y : D.Tag s),
+    x.ticket ∈ S.box → y.ticket ∈ S.box
+      → ∃ π : E.Perm,
+        π.root D.y = D.y ∧ S.τ.perm π = S.τ ∧ x.sig ∘ π.act = y.sig ∧ y.sig ∘ π.act = x.sig
+          ∧ ∀ z ∈ S.box, z ≠ x.ticket → z ≠ y.ticket → z.sig ∘ π.act = z.sig
 
 def slide (x : D.Ticket) (t : ℝ) : Exact E.Ω := S.base {x} + tap x.sig t
 
@@ -113,17 +109,20 @@ def Linear (x : D.Ticket) : Prop :=
 def Fueled (f : E.Seat D.machine.fuel) := S.τ.enlarge {f.root}
 
 def Absorbs {t : P.Port} (x y : D.Tag (.key t)) : Prop :=
-  ∀ (f : E.Seat D.machine.fuel), f.root ∉ S.τ.roots →
-    (S.Fueled f).H (S.foot + tap f.sym)
-      (x.sig - D.machine.T f t.shape y.sig) ≤ t.stamp.rate + t.stamp.err
+  ∀ (f : E.Seat D.machine.fuel),
+    f.root ∉ S.τ.roots
+      → (S.Fueled f).H (S.foot + tap f.sym) (x.sig - D.machine.T f t.shape y.sig)
+        ≤ t.stamp.rate + t.stamp.err
 
 /-- Guarantees on a state, or its expansion. -/
 structure Sound : Prop extends S.Safe where
   symm : S.Symmetric
   linear : ∀ x ∈ S.box, S.Linear x
-  absorb {t : P.Port} (h : t.stamp.hero = false) {x y : D.Tag (.key t)}
-    (hx : x.ticket ∈ S.box) (hy : y.ticket ∈ S.box) (ne : x.ticket ≠ y.ticket) :
-    S.Absorbs x y
+  absorb
+    {t : P.Port} (h : t.stamp.hero = false)
+    {x y : D.Tag (.key t)}
+    (hx : x.ticket ∈ S.box) (hy : y.ticket ∈ S.box) (ne : x.ticket ≠ y.ticket)
+    : S.Absorbs x y
   ink : 0 ≤ S.ink
   earned (v) : 0 ≤ S.τ.earned v
   leak : S.τ.p (tap D.y.sym (-1) + tray S.box) ≤ -D.y.e + S.ink * D.leak

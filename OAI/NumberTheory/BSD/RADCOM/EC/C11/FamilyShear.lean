@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
@@ -22,7 +23,7 @@ variable [Fintype I]
 
 section Transpose
 
-variable [Fintype J] [CubeLaw]
+variable [Fintype J]
 
 lemma family_transpose (L : Line (mp I)) (A : Matrix J I ℤ) :
     (family (aff 0 A) L).pic =
@@ -41,11 +42,9 @@ end Transpose
 
 namespace IsMat
 
-def shiftCost (L : Line (mp I)) (y z : X ⟶ mp I) : Line X :=
-  -(L.pull z + Psum z y)
+def shiftCost (L : Line (mp I)) (y z : X ⟶ mp I) : Line X := -(L.pull z + Psum z y)
 
-def shiftVar (z : X ⟶ mp I) : (mp I).prod X ⟶ mp I :=
-  fst _ _ + (snd _ _ ≫ z)
+def shiftVar (z : X ⟶ mp I) : (mp I).prod X ⟶ mp I := fst _ _ + (snd _ _ ≫ z)
 
 omit [Fintype I] in
 lemma vary_shiftVar (z : X ⟶ mp I) {S : Type} [CommRing S] (q : FiberPt X S) :
@@ -53,7 +52,7 @@ lemma vary_shiftVar (z : X ⟶ mp I) {S : Type} [CommRing S] (q : FiberPt X S) :
 
 section
 
-variable [CubeLaw] {L : Line (mp I)} {B} (h : IsMat L B)
+variable {L : Line (mp I)} {B} (h : IsMat L B)
 variable (y z : X ⟶ mp I)
 include h
 
@@ -124,8 +123,7 @@ lemma qval_mulVec_adj (B : Matrix I I ℤ) (z : I → ℤ) :
     qval B (B.adjugate *ᵥ z) = B.det * qval B.adjugate z := by
   rw [qval, mulVec_adj, dotProduct_smul, dotProduct_comm, smul_eq_mul, qval]
 
-lemma IsMat.shear [CubeLaw] [surf.Admissible]
-    {L : Line surf} {B} (h : IsMat L B)
+lemma IsMat.shear [surf.Admissible] {L : Line surf} {B} (h : IsMat L B)
     {m : Type} [Fintype m] [DecidableEq m] {U : Bundle surf m} {i : ℕ}
     (hu : U.Realizes (family (𝟙 _) L) i) :
     Shear B U := by

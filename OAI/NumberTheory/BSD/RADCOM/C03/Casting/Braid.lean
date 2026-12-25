@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Ribbon
 
@@ -27,13 +28,12 @@ lemma Shape.revDiv (X Y : Shape c) (d) :
 
 namespace Ribbon
 
-def crossing (X Y : Shape c) (p : a*b=d) :
-    Wire (c.g.R d) (X.Slot a × Y.Slot b) (Y.Slot b × X.Slot a) :=
+def crossing (X Y : Shape c) (p : a * b = d)
+    : Wire (c.g.R d) (X.Slot a × Y.Slot b) (Y.Slot b × X.Slot a) :=
   line (Equiv.prodComm ..) (fun _ => c.g.twist p)
 
-def braid (X Y : Shape c) : Ribbon (X*Y) (Y*X) :=
-  mk fun d => (exists_sections (X.divides Y d) (X.revDiv Y d)
-    (fun p => crossing X Y p.2)).choose
+def braid (X Y : Shape c) : Ribbon (X * Y) (Y * X) :=
+  mk fun d => (exists_sections (X.divides Y d) (X.revDiv Y d) (fun p => crossing X Y p.2)).choose
 
 lemma braid_sec (X Y : Shape c) (p : a*b=d) :
     Section (X.cat Y p) (Y.cat X (rev p)) (crossing X Y p) (braid X Y d) :=

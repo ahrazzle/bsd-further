@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.LogPrime
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
 open scoped ENNReal
 
@@ -15,10 +14,10 @@ open Classical in
 def logWindow (n : ℝ) (s : Set ℝ) : Finset Nat.Primes :=
   if h : BddAbove s then
     have hf : {p | logPrime p - n ∈ s}.Finite :=
-      (finite_logPrime_le (h.choose + n)).subset fun _ hp ↦
-        sub_le_iff_le_add.mp (h.choose_spec hp)
+      (finite_logPrime_le (h.choose + n)).subset fun _ hp ↦ sub_le_iff_le_add.mp (h.choose_spec hp)
     hf.toFinset
-  else ∅
+  else
+    ∅
 
 lemma mem_logWindow {n : ℝ} {s : Set ℝ} {p : Nat.Primes} (hs : BddAbove s) :
     p ∈ logWindow n s ↔ logPrime p - n ∈ s := by
@@ -39,8 +38,9 @@ lemma eventually_logWindow {s : Set ℝ} (hs : BddBelow s)
 
 /-- Asymptotic of prime weights on log windows with null boundary. -/
 def LogDensity (w : Nat.Primes → ℝ) (d : ℝ) : Prop :=
-  ∀ ⦃s : Set ℝ⦄, MeasurableSet s → Bornology.IsBounded s → volume (frontier s) = 0 →
-    Tendsto (fun n ↦ ∑ p ∈ logWindow n s, w p) atTop (𝓝 (volume.real s * d))
+  ∀ ⦃s : Set ℝ⦄,
+    MeasurableSet s → Bornology.IsBounded s → volume (frontier s) = 0
+      → Tendsto (fun n ↦ ∑ p ∈ logWindow n s, w p) atTop (𝓝 (volume.real s * d))
 
 namespace LogDensity
 

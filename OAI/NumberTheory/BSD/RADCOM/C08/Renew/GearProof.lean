@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Gear
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Transfer
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Match
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
@@ -12,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 
 /-!
-# Gear proof: moving phases to the renewed family
+# Moving phases directly to the renewed family
 
 The matching of generic fibers and specializing isomorphisms
 gives masks on renewed slots. We check all the properties needed
@@ -29,6 +30,7 @@ for phase readiness.
 
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Arr Coh PhaseRF
+open Line (unshift)
 
 /-- Local conjugation, special case of specialization API. -/
 private theorem conjugate {D : Coh} [D.Here]
@@ -155,6 +157,21 @@ end Match
 
 open Filter Topology
 
+private theorem Protect.isHom {i : W.Map D} {J : D.C.Ob} {F F₂ : PhaseRF W S G}
+    {F' F₂' : PhaseRF D S G} (h : Protect i J t F F') (h₂ : Protect i J t F₂ F₂')
+    {f g} (hf : F.IsHom F₂ f) (hg : F'.fam.IsHom F₂'.fam g)
+    (e : ∀ B w, D.η.arr (g (.slot B (w+t))) =
+      i.g.arr (W.η.arr (f (.slot B w))) * (D.η.ob J).id) :
+    F'.IsHom F₂' g where
+  fam := hg
+  proj B v m hm := by
+    obtain ⟨w, rfl⟩ := unshift t v
+    have hm₁ := F.proj_on B w m
+    have hm₂ := F₂.proj_on B w m
+    have hon := hf.fam.on (.slot B w)
+    rwₒ [h₂.proj, e, h.proj, ← Arr.comp_mul_id, ← Arr.comp_mul_id,
+      ← i.g.arr_comp, ← i.g.arr_comp, hf.proj B w hm]
+
 variable [KernelTheory] [PrSlotTheory]
 
 omit [D.Here] in
@@ -178,7 +195,13 @@ private lemma separates {F : PhaseRF W S G} {F' : PhaseRF D S G}
   rw [F'.charge_of_reg r, h.ps.charge reg, EReal.coe_le_coe_iff, hr]
   exact div_le_div_of_nonneg_right d h.ρ_pos.le
 
-variable [EvalTheory] [D.Scaled] [D.TorComplete] [C08.PhasePriceTheory]
+universe u
+
+section
+variable [EvalTheory] [C08.PhasePriceTheory]
+
+section
+variable [D.Scaled] [D.TorComplete]
 
 private lemma priceLimit {F : PhaseRF D S G} {R} (h : F.Ready R) (B : Box) (w : ℝ)
     {P} (hp : P.Lsc) :
@@ -190,17 +213,34 @@ private lemma priceLimit {F : PhaseRF D S G} {R} (h : F.Ready R) (B : Box) (w : 
   simp only [fun v => h.h_eq_price v l, e, PhaseRF.charge, h.k.slotKer_clip] at lim
   exact lim
 
-variable [PushThm] [ST.UpgradeService]
+end
 
-public theorem gearTheory : GearTheory where
-  ready := by
-    intro W D _ _ _ _ S G R i _ J hn r t F h Y g
+/-! ### Simultaneous renewal -/
+
+variable [PushThm] [ST.UpgradeService] [HatTheory]
+  [RawTheory.{u}] [RFUITheory.{u}]
+
+variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+  [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
+  {L : Limit U (fun _ => W) D} [L.Here]
+  {C : Clock L S G} [C.i.Here]
+
+private theorem Line.renew (l : Line C) (F : PhaseRF W S G) :
+    ∃ F' : PhaseRF D S G, F.Ready C.R →
+      F'.Ready (C.R.push C.i.toStrong) ∧ Protect C.i.toMap l.j.tgt l.t F F' ∧
+      ∃ a : L.Cover (l.raw F) F'.fam, Line.Build a := by
+  by_cases h : F.Ready C.R
+  · obtain ⟨Y, a, b⟩ := l.build h
+    let i := C.i.toStrong
+    let J := l.j.tgt
+    let t := l.t
+    have r : D.r J = 1 := l.input.rank
     have push := h.pushLaw i
     have hp := push.ready h
-    have right := hp.rightLaw hn (by rw [r]; exact zero_lt_one)
+    have right := hp.rightLaw l.input.neutral (by rw [r]; exact zero_lt_one)
     let X := (F.push i).right J
-    have hx : X.Ready (R.push i) := right.ready hp
-    have m : Match S t X.fam Y := g.toMatch
+    have hx : X.Ready (C.R.push i) := right.ready hp
+    have m : Match S t X.fam Y := b.matching
     let F' := m.rephase
     have rho : X.fam.ρ = F.fam.ρ := by
       change D.r (i.c.ob (F.fam.T 1) * J) = W.r (F.fam.T 1)
@@ -208,30 +248,31 @@ public theorem gearTheory : GearTheory where
     have ker (B w P) : F'.slotKer B (w+t) P =
         i.g.cut (F.slotKer B w P) * (D.η.ob J).full := by
       rw [m.slotKer, right.slotKer, push.slotKer]
-    have hs : F'.Seeded (R.push i) := {
-      toValid := m.valid hx.toValid g.rf.toWeakRF (g.rho.trans rho.symm)
+    have hs : F'.Seeded (C.R.push i) := {
+      toValid := m.valid hx.toValid b.rf.toWeakRF (b.rho.trans rho.symm)
       transport := m.transport hx.toValid hx.transport
       separates := by
-        apply separates h.toValid h.separates g.rho
+        apply separates h.toValid h.separates b.rho
         intro B P ht hl
         obtain ⟨w,hw⟩ := unshift t 0
         rw [← hw, ker]
-        exact g.upper ht hl w
+        have up := b.recover ⟨ht, hl⟩ w
+        exact ⟨up.1, up.2.1⟩
     }
-    have h' : F'.Ready (R.push i) := ⟨ST.UpgradeService.prefull hs hp.rotation_haar, g.rf⟩
-    have rho' : F'.fam.ρ = F.fam.ρ := g.rho
+    have h' : F'.Ready (C.R.push i) := ⟨ST.UpgradeService.prefull hs hp.rotation_haar, b.rf⟩
+    have rho' : F'.fam.ρ = F.fam.ρ := b.rho
     have test P : F'.Test P ↔ F.Test P := by
       rw [h'.test_iff, ← hp.test_iff, push.test]
-    refine ⟨F', rfl, {
+    refine ⟨F', fun _ => ⟨h', {
       rho := rho'
-      matchesSlots := g.toMatch
+      matchesSlots := m
       obj := ?_
       proj B w E := m.proj B w E
       slotKer := ker
       test := test
       d_PS := ?_
-      transfer := g.transfer
-    }, h'⟩
+      transfer := fun ht {_ _} hx => b.transfer ht hx
+    }, a, b⟩⟩
     · intro B w
       apply (m.obj B w).trans
       change D.η.ob (i.c.ob (F.fam.S B w) * J) = _
@@ -241,5 +282,46 @@ public theorem gearTheory : GearTheory where
       rw [push.charge, h'.ps.charge ((test P).mpr ht).regular, h.ps.charge ht.regular,
         EReal.coe_eq_coe_iff, rho', div_left_inj' h.ρ_pos.ne'] at e
       exact e
+  · exact ⟨⟨0, fun _ _ _ => Ob.id _, F.intensity, fun _ _ _ => ⟨rfl, rfl⟩⟩,
+      fun hh => False.elim (h hh)⟩
+
+private theorem Line.result (l : Line C) :
+    ∃ renew, Event C.i.toMap (·.Ready C.R) (·.Ready (C.R.push C.i.toStrong))
+      l.j.tgt l.t renew ∧
+    ∀ F B P w, F.Ready C.R → P ≤ B.profile → F.Test P →
+      ∃ (x : L.BLink), Layer C.i.toMap l.j.tgt l.t F (renew F) B P w x.tgt ∧
+        ∃ u, (C.spool (F.prRack C.R B P) w).Thread l.s l.n l.j.g u x := by
+  choose renew r using Line.renew l
+  refine ⟨renew, ⟨l.input.neutral, l.input.rank,
+    fun h => (r _ h).1, fun h => (r _ h).2.1, ?_⟩, ?_⟩
+  · intro F₁ F₂ h₁ h₂ f hf
+    obtain ⟨_, p₁, _, b₁⟩ := r F₁ h₁
+    obtain ⟨_, p₂, _, b₂⟩ := r F₂ h₂
+    obtain ⟨g, hg, e⟩ := b₁.hom b₂ hf
+    exact ⟨g, p₁.isHom p₂ hf hg e, e⟩
+  · intro F B P w h le test
+    obtain ⟨_, p, _, b⟩ := r F h
+    exact b.layer p ⟨test, le⟩ w
+
+end
+
+public theorem abilityTheory [EvalTheory] [C08.PhasePriceTheory] [PushThm] [ST.UpgradeService]
+    [HatTheory] [RawTheory.{u}] [RFUITheory.{u}] : AbilityTheory.{u} where
+  ability := by
+    intro up ev ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
+    obtain ⟨n, hn⟩ := FreeUl.exists_tendsto (U := U)
+    let f := Infinite.natEmbedding S
+    have ht : Tendsto (fun k => (f (n k)).val) U cofinite :=
+      (Subtype.val_injective.comp f.injective).tendsto_cofinite.comp
+        (Nat.cofinite_eq_atTop.symm ▸ hn)
+    let C : Clock L S G :=
+      ⟨i, R, c, hc, _, fun k => (f (n k)).property,
+       fun q => (ht.eventually (eventually_cofinite_ne q)).mono fun _ => Ne.symm⟩
+    have : C.i.Here := inferInstanceAs i.Here
+    refine ⟨fun F B P => C.spool (F.prRack R B P), ?_, ?_⟩
+    · intro F B P w h le test
+      exact (PhaseRF.Ready.valid_spool C h ⟨test, le⟩ w : _)
+    · intro s m j t h
+      exact (Line.result (C := C) ⟨s, m, j, t, h⟩ : _)
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

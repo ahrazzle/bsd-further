@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Whirl
 public import OAI.NumberTheory.RankCircuits.Harp.Play
@@ -86,7 +87,7 @@ lemma masthead_shift (p : Perm (r.Cell u)) {x y : r.Stroke u}
   apply Equiv.ext; rintro ⟨d,i⟩
   exact Prod.ext rfl (DFunLike.congr_fun (h d) i)
 
-lemma chase_pull [PlaceAPI] (a : StdDuet r) (i : Square.Focus u.K) (hi : u.Test i.p)
+lemma chase_pull (a : StdDuet r) (i : Square.Focus u.K) (hi : u.Test i.p)
     (w : r.Cols) (f x y) :
     let p := masthead (spin a (plain (-Forecast.strain u i)))
     Rack.play (Rack.pluck (Forecast.bud u i ∘ Rack.oneRow (a.slot 0) w) f) x y =

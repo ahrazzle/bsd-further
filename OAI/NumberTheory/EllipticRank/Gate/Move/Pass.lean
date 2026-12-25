@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Tune
 public import OAI.NumberTheory.EllipticRank.Gate.Cert.Use
@@ -23,7 +24,7 @@ variable (t : Theater) (r : Shard)
 /-- Translate fuel. One digit per physical row. -/
 abbrev Oil := Unit → t.RowLabel r → Dig
 
-def refinery : Station t.C (t.Oil r) :=
+def refinery : XStation t.C (t.Oil r) :=
   fuel (t.space r) (t.hopAct (t.S r)) Unit
 
 lemma refinery_height : (t.lab r).ht (t.refinery r) = 0 := by

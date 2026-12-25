@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Expedition
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Watch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Smooth
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.AdvanceProof
 
 /-!
 # First upper prices on the full filter
@@ -17,23 +19,23 @@ open scoped Topology
 variable {E : Curve} {g : ℕ} {e : Expedition E g} (h : e.Ok)
 include h
 
-lemma wt_pos [Bins] :
+lemma wt_pos :
     ∀ᶠ i in seekFilter g, 0 < e.weight i :=
   h.ready.mono fun _ hi => Play.weight_pos hi _
 
-lemma rank_anti [Bins] :
+lemma rank_anti :
     ∀ᶠ i in seekFilter g, Antitone (e.rank i) := by
   filter_upwards [h.ready, h.wt_pos] with i hi hp
   exact fun _ _ hz => div_le_div_of_nonneg_right
     (len_mono (Play.peak_anti hi _ hz)) hp.le
 
-lemma watch_anti [Bins] (f : Target E g) (u : ℝ) :
+lemma watch_anti (f : Target E g) (u : ℝ) :
     ∀ᶠ i in seekFilter g, Antitone (e.watch f u i) :=
   h.ready.mono fun _ hi => Play.watch_anti hi _ u
 
-variable [Navigate] [Advance]
+variable [AngleAPI.{1,0}] [LogChebot]
 
-omit h [Navigate] [Advance] in
+omit h [AngleAPI.{1,0}] [LogChebot] in
 private lemma via_discount {r b : SeekIdx g → ℝ} {a : ℝ} (d : ℕ)
     (hb : Tendsto b (seekFilter g) (𝓝 a))
     (h : ∀ᶠ i in seekFilter g, discount i.2 ^ d * r i ≤ b i + 1 / i.2) :
@@ -58,7 +60,7 @@ private lemma watch_bound {f : Target E g} (hf : f.Allowed e.W)
   filter_upwards [h.ready, h.route hf,
     hz.eventually (eventually_ge_atTop |z|), hz.eventually (eventually_ge_atTop (b:ℝ))]
     with i hi hr hz hb' u hu
-  have hstep := Advance.bound _ hi _ hr.1 _ hr.2 b hb hb' z hz u hu
+  have hstep := hi.advance hr.1 hr.2 hb hb' hz hu
   have hcard : (e.panel f i).todo.card = g + 1 := by simp [Axis]
   rw [hcard] at hstep
   exact hstep

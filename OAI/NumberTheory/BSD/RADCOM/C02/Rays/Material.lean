@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Record
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Path
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open OAI.NumberTheory.RankCircuits Filter Topology

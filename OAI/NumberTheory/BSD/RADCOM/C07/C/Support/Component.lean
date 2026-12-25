@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Rect
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
@@ -47,7 +47,7 @@ public theorem continuous_rank (p : Nat.Primes) (d B w m n) :
 
 end
 
-variable [LocalTheory] {F : PhaseRF W P G} (hF : F.Valid) (hp : p ∈ P)
+variable {F : PhaseRF W P G} (hF : F.Valid) (hp : p ∈ P)
 include hF hp
 
 section Rectangle

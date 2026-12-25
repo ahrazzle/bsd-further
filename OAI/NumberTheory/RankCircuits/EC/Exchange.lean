@@ -38,14 +38,14 @@ lemma cancel (h : Close w κ (x*a) (y*a)) (ha : w.v a = 1) : Close w κ x y := b
 variable [Mist.Ultra w.v]
 
 lemma trans (h : Close w κ x y) (g : Close w κ y z) : Close w κ x z :=
-  ⟨h.left,g.right,by rw [show x-z = x-y+(y-z) by ring]; mist only [h.sub,g.sub]⟩
+  ⟨h.left,g.right,by rw [show x-z = x-y+(y-z) by ring]; cash only [h.sub,g.sub]⟩
 
 lemma mul (h : Close w κ x y) (g : Close w κ a b) : Close w κ (x*a) (y*b) where
-  left := by mist only [h.left,g.left]
-  right := by mist only [h.right,g.right]
+  left := by cash only [h.left,g.left]
+  right := by cash only [h.right,g.right]
   sub := by
     rw [show x*a - y*b = x*(a-b) + (x-y)*b by ring]
-    mist only [h.left,g.right,h.sub,g.sub]
+    cash only [h.left,g.right,h.sub,g.sub]
 
 lemma scale (h : Close w κ x y) (g : w.v a ≤ 1) : Close w κ (a*x) (a*y) :=
   (refl h.nonneg g).mul h
@@ -72,17 +72,17 @@ variable {J : Job E} {w : World} (c : J.Clean w) {P} {x y : Z}
 include c
 
 lemma coin : J.coin w = 1 := c
-lemma slack : E.slack w = 1 := by mist only [c.coin]
+lemma slack : E.slack w = 1 := by cash only [c.coin]
 
 lemma sep_grid (h : P ∈ grid J.fullN) (ne : P ≠ 0) : E.rho w P = 1 := by
-  mist only [J.rho_grid w h ne,c.coin]
+  cash only [J.rho_grid w h ne,c.coin]
 
 variable [Mist.Ultra w.v]
 
 lemma psi (hx : pr x ∈ J.full) (hy : pr y ∈ J.full) :
     w.v (E.T.psi x y) = E.rho w (pr y + pr x) := by
   rw [E.v_psi,E.logN_level w (J.full.add_mem hy hx)]
-  mist only [c.slack]
+  cash only [c.slack]
 
 private lemma escape (X Y : Pt) :
     ∃ r, pr r ∈ J.full ∧ E.rho w (pr r + X) = 1 ∧ E.rho w (pr r + Y) = 1 := by
@@ -96,7 +96,7 @@ private lemma escape (X Y : Pt) :
     have sep := c.sep_grid ((grid _).sub_mem t.prop s.prop) (sub_ne_zero.mpr
       (fun e ↦ ne (Subtype.ext e)))
     rw [show t.val + P = t.val - s.val + (s.val + P) by abel]
-    mist only [hs,sep]
+    cash only [hs,sep]
   obtain ⟨s,hs⟩ := select X
   obtain ⟨t,ht⟩ := select Y
   classical
@@ -126,11 +126,11 @@ lemma exchange {x' y'} (hx : pr x ∈ J.full) (hx' : pr x' ∈ J.full)
     rw [map_mul, c.psi hx hr, c.psi hy' hr,rx,ry,one_mul]
   have bd : w.v (J.incl d) ≤ 1 := by
     rw [dd,map_div₀,unit,map_mul,c.psi hx' hr,c.psi hy hr]
-    mist only
+    cash only
   obtain ⟨a,eq⟩ :=
     ((((E.T.sec_psi x').mul (E.T.sec_psi y)).adjust (show _ = 2 by rfl) e).sub
       (((E.T.sec_psi x).mul (E.T.sec_psi y')).const_mul (J.incl d))).factor_two (r := r) (by
-        rw [dd,div_mul_cancel₀ _ (by mist +canonProp only [unit]),sub_self])
+        rw [dd,div_mul_cancel₀ _ (by intro z; simp [z] at unit),sub_self])
 
   have hr' : pr (-r) ∈ J.full := by rw [map_neg]; exact J.full.neg_mem hr
   have hp : pr (x+y'+r) ∈ J.full := by
@@ -145,12 +145,12 @@ lemma exchange {x' y'} (hx : pr x ∈ J.full) (hx' : pr x' ∈ J.full)
       show pr (-x) + pr (-r) = -(pr r + pr x) by simp only [map_neg]; abel,
       show pr (-x) + pr (x+y'+r) = pr r + pr y' by simp only [map_neg,map_add]; abel,
       E.rho_neg,rx,ry] at q
-    mist only [q,short]
+    cash only [q,short]
   refine ⟨d,bd,fun u hu ↦ ⟨?_,?_,?_⟩⟩
-  · rw [map_mul, c.psi hx' hu,c.psi hy hu]; mist only
-  · rw [map_mul,map_mul,c.psi hx hu,c.psi hy' hu]; mist only [bd]
+  · rw [map_mul, c.psi hx' hu,c.psi hy hu]; cash only
+  · rw [map_mul,map_mul,c.psi hx hu,c.psi hy' hu]; cash only [bd]
   rw [eq,map_mul,map_mul,c.psi hr' hu,c.psi hp hu]
-  mist only [ba]
+  cash only [ba]
 
 omit [Mist.Ultra w.v] in
 lemma buoy {P} (hp : P ∈ grid J.mainN) :
@@ -167,7 +167,7 @@ lemma exchange_two {x' y' z} (hx : pr x ∈ J.full) (hx' : pr x' ∈ J.full)
         (J.incl d * J.incl (J.candle z u) * (E.T.psi x u * E.T.psi y u)) := by
   have sy : E.rho w (pr (y'-y)) ≤ κ := by
     rw [show y'-y = z-(x'-x) by rw [←add_sub_cancel_left (x+y) z,←e]; abel,map_sub]
-    mist only [sx,sz]
+    cash only [sx,sz]
   have hz : pr z ∈ J.full := by
     rw [←add_sub_cancel_left (x+y) z,←e,map_sub,map_add,map_add]
     exact J.full.sub_mem (J.full.add_mem hx' hy') (J.full.add_mem hx hy)
@@ -178,17 +178,18 @@ lemma exchange_two {x' y' z} (hx : pr x ∈ J.full) (hx' : pr x' ∈ J.full)
   have h : pr (z-J.b.up) ∈ J.full := by rw [map_sub,pr_up]; exact J.full.sub_mem hz J.b_full
   obtain ⟨a,ha,ax⟩ := c.exchange hx hx' f g (by abel) sx
   obtain ⟨b,hb,by'⟩ := c.exchange hy hy' g h (by rw [←add_sub_cancel_left (x+y) z,←e]; abel) sy
-  refine ⟨a*b,by rw [map_mul]; mist only [ha,hb],?_⟩
+  refine ⟨a*b,by rw [map_mul]; cash only [ha,hb],?_⟩
   intro u hu
   have hf := J.main_full (main_of_grid hu)
   refine Close.cancel (a := E.T.psi (-J.b.up) u * E.T.psi (x'-x-J.b.up) u) ?_ ?_
   · rw [map_mul,J.incl_candle hz hf]
     convert (ax u hf).mul (by' u hf) using 1
     · ring
-    mon_eq [J.psi_guard_zero (main_of_grid hu)]
+    have := J.psi_guard_zero (main_of_grid hu)
+    field_simp
   · rw [map_mul,c.psi f hf,c.psi g hf,map_neg,map_sub, pr_up, ←sub_eq_add_neg,
       show pr u + (pr (x'-x) - J.b) = (pr u - J.b) + pr (x'-x) by abel]
-    mist only [small,sx,c.buoy hu]
+    cash only [small,sx,c.buoy hu]
 
 end Clean
 end Job

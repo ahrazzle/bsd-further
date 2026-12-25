@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Theory
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
@@ -17,10 +18,12 @@ open scoped Topology
 
 /-! ## Excess rank in one variable -/
 
-/-- Excess over linear function. Midpoint convex and zero on positive axis
-implies antitone, thus nonnegative. -/
+/--
+Excess over linear function. Midpoint convex and zero on positive axis
+implies antitone, thus nonnegative.
+-/
 structure Slack (δ : ℚ → ℝ) : Prop where
-  mid (x : ℚ) {d : ℚ} : 0 < d → 2 * δ (x+d) ≤ δ x + δ (x+d+d)
+  mid (x : ℚ) {d : ℚ} : 0 < d → 2 * δ (x + d) ≤ δ x + δ (x + d + d)
   tail {x : ℚ} : 0 < x → δ x = 0
 
 namespace Slack
@@ -113,8 +116,7 @@ lemma d_step_b (e : Face) (x y q : ℚ) :
   rw [d, d, add_smul, add_assoc]
 
 /-- Grid extending PD domain to include positive-sum diagonals. -/
-def beyond (e : Face) : Set (HMat ℕ) :=
-  pdDom e.supp ∪ {W | ∃ x y : ℚ, 0 < x+y ∧ W = d e x y}
+def beyond (e : Face) : Set (HMat ℕ) := pdDom e.supp ∪ {W | ∃ x y : ℚ, 0 < x+y ∧ W = d e x y}
 
 lemma grid (e : Face) : Grid e.supp (beyond e) where
   width := by
@@ -139,8 +141,7 @@ lemma grid (e : Face) : Grid e.supp (beyond e) where
 
 /-! ## Rank lower bound -/
 
-variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
-  {F G : Pen T C} {e f : Face}
+variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length] {F G : Pen T C} {e f : Face}
 
 lemma fill_dom_of (h : Single e F) {W : HMat ℕ} (hw : W.Width e.supp) :
     W ∈ F.fill.dom := by
@@ -163,8 +164,7 @@ lemma rank_mid (h : Single e F) (x y : ℚ) {i : ℕ} (hi : i ∈ e.supp) {q : �
     (((HMat.on_diagId _).mono (by simpa [h.supp] using hi)).rat_smul q)
     ((HMat.Step.axis i).rat_smul hq)
 
-def slackFn (e : Face) (F : Pen T C) (x y : ℚ) : ℝ :=
-  (F.fill.obj (d e x y)).rk - ((x:ℝ)+y)
+def slackFn (e : Face) (F : Pen T C) (x y : ℚ) : ℝ := (F.fill.obj (d e x y)).rk - ((x : ℝ) + y)
 
 lemma slack_a (h : Single e F) (hy : 0 < y) :
     Slack (fun x => slackFn e F x y) where
@@ -310,25 +310,31 @@ lemma raw (h : Single e F)
 variable [C.Tensor] [C.Compatible KB] [C.Biexact] [C.Rectangle] [C.ProductLength]
 
 /-- Extend a single pen to positive-sum diagonals by spike vanishing. -/
-public theorem extend_diag (h : Single e F) (k : Single f G)
-    (sh : e.shape = f.shape) (dj : Disjoint e.supp f.supp)
-    (spike : ∀ r u : ℝ, (F.prod G).ep Ob.rk
-      (r • (unitRow f.a - unitRow e.a).sq +
-       u • (unitRow f.b - unitRow e.b).sq) = 0) :
-    ∃ H : Pen T C, H.Fine ∧ H.supp = e.supp ∧ F.dom ⊆ H.dom ∧ H.EqOn F F.dom ∧
-      ∀ a b : ℚ, 0 < a+b → e.diag a b ∈ H.dom := by
+public theorem extend_diag
+    (h : Single e F) (k : Single f G) (sh : e.shape = f.shape) (dj : Disjoint e.supp f.supp)
+    (spike : ∀ r u : ℝ,
+      (F.prod G).ep Ob.rk (r • (unitRow f.a - unitRow e.a).sq + u • (unitRow f.b - unitRow e.b).sq)
+        = 0)
+    : ∃ H : Pen T C,
+      H.Fine ∧ H.supp = e.supp ∧ F.dom ⊆ H.dom ∧ H.EqOn F F.dom
+        ∧ ∀ a b : ℚ, 0 < a + b → e.diag a b ∈ H.dom := by
   let R := F.fill.over (beyond e)
   have hr : R.RawEx := raw h (rank_formula h k sh dj spike)
   have lin : R.Linear :=
-    (h.lex.rawLex.fill_linear h.linear h.nonempty).over
-      fun _ hw => fill_dom_of h ((grid e).width hw)
+    (h.lex.rawLex.fill_linear h.linear h.nonempty).over fun _ hw =>
+      fill_dom_of h ((grid e).width hw)
   have sub : F.dom ⊆ R.dom := fun _ hw => Or.inl (h.pd hw)
-  have step : R.dom ⊆ R.up.dom := fun _ hw => ⟨hr.width hw,_,hw,le_rfl⟩
-  have eq : R.EqOn F F.dom :=
-    ⟨h.lex.rawLex.fill_eqOn.obj, h.lex.rawLex.fill_eqOn.map⟩
-  refine ⟨R.up, ⟨hr.up_ex, hr.rawLex.up_linear lin, h.nonempty.mono (sub.trans step)⟩,
-    h.supp, sub.trans step, (hr.rawLex.up_eqOn.mono sub).trans eq, ?_⟩
+  have step : R.dom ⊆ R.up.dom := fun _ hw => ⟨hr.width hw, _, hw, le_rfl⟩
+  have eq : R.EqOn F F.dom := ⟨h.lex.rawLex.fill_eqOn.obj, h.lex.rawLex.fill_eqOn.map⟩
+  refine ⟨
+    R.up,
+    ⟨hr.up_ex, hr.rawLex.up_linear lin, h.nonempty.mono (sub.trans step)⟩,
+    h.supp,
+    sub.trans step,
+    (hr.rawLex.up_eqOn.mono sub).trans eq,
+    ?_
+  ⟩
   intro a b hab
-  exact step (Or.inr ⟨a,b,hab,by simp only [Face.diag,d,Rat.cast_smul_eq_qsmul]⟩)
+  exact step (Or.inr ⟨a, b, hab, by simp only [Face.diag, d, Rat.cast_smul_eq_qsmul]⟩)
 
 end OAI.NumberTheory.BSD.RADCOM.Ori.Syn

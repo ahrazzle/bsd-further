@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Near
@@ -28,8 +29,7 @@ open scoped LaurentSeries
 
 open Polynomial hiding X map_ne_zero
 
-variable {Γ Δ : Type*} [LinearOrderedCommGroupWithZero Γ]
-    [LinearOrderedCommGroupWithZero Δ]
+variable {Γ Δ : Type*} [LinearOrderedCommGroupWithZero Γ] [LinearOrderedCommGroupWithZero Δ]
 variable {v : Valuation X Γ} {K : Subfield ℂ} {x : X}
 
 lemma val_le_of_root {p : Polynomial X} (hm : p.Monic) (hc : ∀ i, v (p.coeff i) ≤ 1)
@@ -45,8 +45,7 @@ lemma val_le_of_root {p : Polynomial X} (hm : p.Monic) (hc : ∀ i, v (p.coeff i
   exact Subring.isIntegrallyClosedIn_iff.mp inferInstance
     ⟨q, hg (hm.trans (map_one g).symm), hx⟩
 
-def Flat (K : Subfield ℂ) (v : Valuation X Γ) : Prop :=
-  ∀ c ∈ K, v (constX c) ≤ 1
+def Flat (K : Subfield ℂ) (v : Valuation X Γ) : Prop := ∀ c ∈ K, v (constX c) ≤ 1
 
 namespace Flat
 
@@ -169,16 +168,20 @@ variable (K Γ)
 
 /-- Away from finitely many pins. -/
 def pinFilter : Filter (Valuation X Γ) where
-  sets := {s | ∃ A : Set (Option ℂ), A.Finite ∧
-    ∀ v, Flat K v → (∀ a ∈ A, AlgPoint K a → 1 ≤ v (pin a)) → v ∈ s}
+  sets :=
+    {s | ∃ A : Set (Option ℂ), A.Finite ∧
+      ∀ v, Flat K v → (∀ a ∈ A, AlgPoint K a → 1 ≤ v (pin a)) → v ∈ s}
   univ_sets := ⟨∅, Set.finite_empty, fun _ _ _ => trivial⟩
   sets_of_superset := by
-    rintro _ _ ⟨A,hA,h⟩ hs
-    exact ⟨A,hA,fun v hv hp => hs (h v hv hp)⟩
+    rintro _ _ ⟨A, hA, h⟩ hs
+    exact ⟨A, hA, fun v hv hp => hs (h v hv hp)⟩
   inter_sets := by
-    rintro _ _ ⟨A,hA,h⟩ ⟨B,hB,h'⟩
-    exact ⟨A∪B,hA.union hB,fun v hv hp =>
-      ⟨h v hv (fun a ha => hp a (.inl ha)), h' v hv (fun a ha => hp a (.inr ha))⟩⟩
+    rintro _ _ ⟨A, hA, h⟩ ⟨B, hB, h'⟩
+    exact ⟨
+      A ∪ B,
+      hA.union hB,
+      fun v hv hp => ⟨h v hv (fun a ha => hp a (.inl ha)), h' v hv (fun a ha => hp a (.inr ha))⟩
+    ⟩
 
 variable {K}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Mist
 import OAI.NumberTheory.BSD.RADCOM.HMat.Complex
@@ -24,7 +25,7 @@ structure Twin (r : Chart g) where
   valid : r.Valid
   int : mat.EntriesIn qInt
   pos : 0 < d
-  sq : d^2 = r.b
+  sq : d ^ 2 = r.b
   left : mat * r.φ = d • 1
   right : r.φ * mat = d • 1
 

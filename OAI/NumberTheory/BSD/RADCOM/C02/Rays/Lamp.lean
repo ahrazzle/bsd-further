@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Path
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Pulse
@@ -15,7 +17,6 @@ the eventual packet shear, without requiring a rate of approximation to an
 ideal lattice at the scale of printer temperatures.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -109,8 +110,7 @@ lemma le_abs (n) (r) : L.ψ n r ≤ |r| := by
   · rw [(L.ψ n).zero h]
     exact abs_nonneg _
 
-def depth (t : ℝ) (n : ℕ) (r : ℝ) : ℝ :=
-  Tape.n n * t * L.ψ n r
+def depth (t : ℝ) (n : ℕ) (r : ℝ) : ℝ := Tape.n n * t * L.ψ n r
 
 abbrev slope (t : ℝ) (n : ℕ) : ℝ := Tape.n n * t * Tape.n n
 
@@ -180,8 +180,7 @@ lemma side_cutoff (ht : 0 ≤ t) (hu : 0 ≤ u) (n) (w) {v} (hv : t ≤ v) :
     exact mul_le_mul (by gcongr) (L.le_abs n r) ((L.ψ n).nonneg _) (by positivity)
   simp [side, posPart_eq_zero.mpr (h _)]
 
-private def amount (t u v : ℝ) (n : ℕ) : ℝ :=
-  ∫ r in beam I, ((t-u) * L.ψ n r - v * |r|)⁺ ∂dR
+private def amount (t u v : ℝ) (n : ℕ) : ℝ := ∫ r in beam I, ((t-u) * L.ψ n r - v * |r|)⁺ ∂dR
 
 private lemma pos_left_mul {a : ℝ} (ha : 0 ≤ a) (x : ℝ) :
     a * x⁺ = (a*x)⁺ := by
@@ -225,8 +224,7 @@ end Lamp
 
 variable {F : NF} {M : Tape.WeightPlan}
 
-abbrev candle (R : Tape.Request F M) (n : ℕ) : ℝ :=
-  Fintype.card (R.d.idx n) * (layers R.B n : ℝ)
+abbrev candle (R : Tape.Request F M) (n : ℕ) : ℝ := Fintype.card (R.d.idx n) * (layers R.B n : ℝ)
 
 lemma lamp_runs (R : Tape.Request F M) (L : Lamp R.B.band)
     {t u} (ht : 0 ≤ t) (hu : 0 ≤ u) :

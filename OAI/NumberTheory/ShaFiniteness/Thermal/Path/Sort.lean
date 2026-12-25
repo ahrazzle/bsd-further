@@ -17,8 +17,7 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness.Thermal
 
 open MeasureTheory Filter OAI.NumberTheory.HeckeWeil.AR
-variable {L : Type*} [Lattice L] [BoundedOrder L]
-  (v : Val L) (X Y : Track L)
+variable {L : Type*} [Lattice L] [BoundedOrder L] (v : Val L) (X Y : Track L)
 
 /-- Prediction error. -/
 def error := ∫ z, v.d1 (X z) (Y z)
@@ -66,7 +65,7 @@ structure Sorts (F : ℝ → L → ℝ) : Prop where
   nn z x : 0 ≤ F z x
   cont x : Continuous (fun z => F z x)
   sub z : Submod (F z)
-  slope z t x y : F (z+t) x - F (z+t) y = (F z x - F z y) + t * (v x - v y)
+  slope z t x y : F (z + t) x - F (z + t) y = (F z x - F z y) + t * (v x - v y)
   low : ∀ᶠ z in atBot, F z ⊤ = 0
   high : ∀ᶠ z in atTop, F z ⊥ = 0
 

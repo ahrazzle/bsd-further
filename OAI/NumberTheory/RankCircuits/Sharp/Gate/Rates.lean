@@ -74,6 +74,9 @@ lemma ge_prod : (R.Ge c).Product (R.Ge d) (R.Ge (c+d)) := by
   rw [neg_add]
   exact cap_prod
 
+lemma pos_prod : R.Pos.Product R.Pos R.Pos := by
+  simpa only [add_zero] using (ge_prod (R := R) (c := 0) (d := 0))
+
 lemma rate_one (R : Stage K) : R.Rate 0 1 := by
   refine ⟨?_, Ceiling.one⟩
   unfold Ge
@@ -163,26 +166,26 @@ lemma locate
     (hl : ∀ c, (∀ x, R.Le c (R.slice i x)) → a ≤ c)
     (hh : ∀ c, (∀ x, R.Ge c (R.slice i x)) → c ≤ b) :
     ∃ r, a ≤ r ∧ r ≤ b ∧ R.At i r := by
-  let S := {c | ∀ x, R.Le c (R.slice i x)}
-  have alt (c : ℝ) (hc : c ≠ 0) : c ∈ S ∨ ∀ x, R.Ge c (R.slice i x) := by
-    rcases R.decides i c hc with g|g
-    · exact Or.inl (fun x => (g x).closure)
-    · exact Or.inr (fun x => (g x).closure)
+  -- Take the infimum of the cuts that put the whole slice strictly below them.
+  let S := {c | ∀ x, Below (hdir R.S) R.p c (R.slice i x)}
   have hne : S.Nonempty := by
-    let c := |b|+1
-    have h : b < c := by dsimp [c]; cash
-    exact ⟨c, (alt c (by dsimp [c]; cash)).resolve_right (fun g => h.not_ge (hh c g))⟩
+    obtain ⟨c, hc⟩ := exists_gt (max b 0)
+    obtain ⟨hbc, hc0⟩ := max_lt_iff.mp hc
+    refine ⟨c, (R.decides i c hc0.ne').resolve_right ?_⟩
+    exact fun g => hbc.not_ge (hh c (fun x => (g x).closure))
   let r := sInf S
-  have hb : BddBelow S := ⟨a,fun c => hl c⟩
+  have hb : BddBelow S := ⟨a, fun c hc => hl c (fun x => (hc x).closure)⟩
   have le (x) : R.Le r (R.slice i x) := by
     intro d hd hd0
     obtain ⟨c,hc,hcd⟩ := exists_lt_of_csInf_lt hne hd
-    exact hc x hcd hd0
+    exact (hc x).mono hcd.le hd0
   have ge (x) : R.Ge r (R.slice i x) := by
     intro d hd hd0
-    obtain ⟨c,hc,hcr,hc0⟩ := nonzero_between (show -d < r by cash)
-    have := (alt c hc0).resolve_left (fun h => hcr.not_ge (csInf_le hb h))
-    exact this x (by cash : -c < d) hd0
+    -- The cut at -d lies below the infimum, so the slice must lie above it.
+    have h : -d < r := neg_lt.mp hd
+    have above := (R.decides i (-d) (neg_ne_zero.mpr hd0)).resolve_left
+      (fun hmem => h.not_ge (csInf_le hb hmem))
+    simpa only [neg_neg] using above x
   exact ⟨r,hl r le,hh r ge,fun x => ⟨ge x,le x⟩⟩
 
 lemma bounded_slice (hl : R.Ge a (R.slice i x)) (hh : R.Le b (R.slice i x))

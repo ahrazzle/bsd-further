@@ -32,7 +32,6 @@ def repart : X.Col where
     (fun i => (A.part i).symm ▸ hf) (fun _ => hi)
   part _ := rfl
 
-@[simp] lemma total_repart : (A.repart hf hi).total = A.total := rfl
 @[simp] lemma inc_repart (i : A.I) : (A.repart hf hi).inc i = A.inc i ⊚ f := rfl
 @[simp] lemma pr_repart (i : A.I) : (A.repart hf hi).pr i = f.inv ⊚ A.pr i := rfl
 
@@ -46,7 +45,6 @@ def tensor : (X * Y).Col where
   stack := A.stack.tensor B.stack
   part i := by rw [Stack.tensor_part, A.part, B.part]
 
-@[simp] lemma total_tensor : (A.tensor B).total = A.total * B.total := rfl
 @[simp] lemma inc_tensor (i : A.I × B.I) :
     (A.tensor B).inc i = A.inc i.1 * B.inc i.2 := rfl
 @[simp] lemma pr_tensor (i : A.I × B.I) :

@@ -1,4 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
+import OAI.NumberTheory.RankCircuits.Place.Wild
 public import OAI.NumberTheory.RankCircuits.EC.Job
 public import OAI.NumberTheory.RankCircuits.Igneous.Job
 public import OAI.NumberTheory.RankCircuits.Square.Station
@@ -46,9 +49,9 @@ private theorem deg_est (j : EC.Job E) :
   trop
 
 
-theorem job_unram [PlaceAPI] (j : EC.Job E) (p : Nat.Primes) (hp : p ∉ E.bad) :
+theorem job_unram (j : EC.Job E) (p : Nat.Primes) (hp : p ∉ E.bad) :
     Unram j.K p :=
-  (PlaceAPI.unram_iff (IsAlgClosed.lift (R := ℚ)).toRingHom).mpr (j.unr hp _)
+  (unram_iff_inertia (IsAlgClosed.lift (R := ℚ)).toRingHom).mpr (j.unr hp _)
 
 /-- Calibrated staff of the station field. -/
 structure Staff where
@@ -57,20 +60,20 @@ structure Staff where
   rd_mod : (QS 200).Mod (field E).rd
   ram (p : HPrime) : (field E).Ram p → ★(p ∈ E.bad)
 
-theorem field_rd [PlaceAPI] : (QS 200).Mod (field E).rd := by
+theorem field_rd : (QS 200).Mod (field E).rd := by
   have h : (field E).rd ≤
       hlog (field E).dg + std (∑ p ∈ E.bad, Real.log p.val) := by
     standardize
-    exact PlaceAPI.rdLog_le _ _ (job_unram E _)
+    exact PadTrace.rd_bound _ (job_unram E _)
   trop
 
-theorem field_ram [PlaceAPI] (p : HPrime) : (field E).Ram p → ★(p ∈ E.bad) := by
+theorem field_ram (p : HPrime) : (field E).Ram p → ★(p ∈ E.bad) := by
   standardize
   intro h
   by_contra hp
   exact job_unram E _ p hp h
 
-theorem staffed [PlaceAPI] (hc : Calibrates) : Nonempty (Staff E) := by
+theorem staffed (hc : Calibrates) : Nonempty (Staff E) := by
   obtain ⟨d,hd⟩ := hc
   have h : ∃ t : (field E).kits, (field E).kitCost t ≤
       (2 + hlog (field E).dg + (field E).rd)^d := by

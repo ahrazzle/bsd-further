@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Tune
 public import OAI.NumberTheory.HeckeWeil.M.Walk
@@ -25,17 +26,17 @@ def iid (ι : Type*) [Fintype ι] (v : ℝ) : Model ι where
       | coord i => exact ⟨fun j => if i = j then 1 else 0, by simp⟩
       | zero => exact ⟨0, by simp⟩
       | add x y i j =>
-        obtain ⟨a,h⟩ := i
-        obtain ⟨b,k⟩ := j
-        exact ⟨a+b, by simp [h,k, add_mul, Finset.sum_add_distrib]⟩
+        obtain ⟨a, h⟩ := i
+        obtain ⟨b, k⟩ := j
+        exact ⟨a + b, by simp [h, k, add_mul, Finset.sum_add_distrib]⟩
       | smul r x i =>
-        obtain ⟨a,h⟩ := i
+        obtain ⟨a, h⟩ := i
         exact ⟨fun j => r * a j, by simp [h, mul_assoc, Finset.mul_sum]⟩
-    refine .of_mgf X.measurable.aemeasurable (v := ∑ i, (v.toNNReal : ℝ) * a i ^ 2)
-      (by positivity) (fun t => ?_)
+    refine .of_mgf X.measurable.aemeasurable (v := ∑ i, (v.toNNReal : ℝ) * a i ^ 2) (by positivity)
+      (fun t => ?_)
     simp only [mgf, h, Finset.mul_sum, ← mul_assoc, Real.exp_sum]
-    rw [integral_fintype_prod_eq_prod (fun i x => Real.exp (t * a i * x)),
-      Finset.sum_mul, Finset.sum_div, Real.exp_sum]
+    rw [integral_fintype_prod_eq_prod (fun i x => Real.exp (t * a i * x)), Finset.sum_mul,
+      Finset.sum_div, Real.exp_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
     change mgf id _ (t * a i) = _
     rw [mgf_id_gaussianReal]
@@ -83,19 +84,16 @@ def time (q : ℕ) := q * dt g n r.info
 
 def S (q : ℕ) := ∑ t ∈ ticks q, r.step t
 
-def ok (k q : ℕ) : Set (Sample ι) :=
-  {ω | r.time q / 2 - η k ≤ r.S q ω}
+def ok (k q : ℕ) : Set (Sample ι) := {ω | r.time q / 2 - η k ≤ r.S q ω}
 
-def pass (k : ℕ) : Set (Sample ι) :=
-  {ω | ∀ q ∈ ticks (horizon g n), ω ∈ r.ok k q}
+def pass (k : ℕ) : Set (Sample ι) := {ω | ∀ q ∈ ticks (horizon g n), ω ∈ r.ok k q}
 
 def fail (k a : ℕ) : Set (Sample ι) :=
   {ω | r.S a ω < r.time a / 2 - η k ∧
     ∀ q ∈ ticks (horizon g n), q < a → ω ∈ r.ok k q}
 
 def Coins (M : Model ι) (a : ℕ) : Prop :=
-  ∀ i ∈ ticks a, ∀ j ∈ ticks a, M.c (r.step i) (r.step j) =
-    if i = j then dt g n r.info else 0
+  ∀ i ∈ ticks a, ∀ j ∈ ticks a, M.c (r.step i) (r.step j) = if i = j then dt g n r.info else 0
 
 def walk (t : Trial g n r.info) : Walk ι :=
   ⟨horizon g n, horizon_pos .., dt g n r.info, t.dt_pos, r.S⟩
@@ -185,7 +183,7 @@ section
 variable (g n)
 
 def nullRoute (I : ℝ) : Route g n (Duration g n) :=
-  ⟨I, fun q => if h : q ∈ ticks (horizon g n) then coord ⟨q,h⟩ else 0⟩
+  ⟨I, fun q => if h : q ∈ ticks (horizon g n) then coord ⟨q, h⟩ else 0⟩
 
 def nullModel (I : ℝ) : Model (Duration g n) := iid _ (dt g n I)
 

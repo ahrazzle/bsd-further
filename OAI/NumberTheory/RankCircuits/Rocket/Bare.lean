@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rocket.Dock
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Glaze.Chain
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Arena
-set_option synthInstance.maxSize 4096
 section
 variable (z : Archive)
 

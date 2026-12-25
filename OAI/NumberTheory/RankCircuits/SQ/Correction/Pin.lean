@@ -8,14 +8,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Correction.Wheel
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Correction
 
 open Growth NSA Tally HX
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open Square Square.Curve
 open HX.Obj
@@ -79,7 +76,7 @@ theorem best (hm : w.Pinned d A M) (hd : t.h.Mod d) : w.Best A M := by
   change w.price A = w.cost A N at e
   have p := hm N
   unfold obj at p
-  rtrop +ring only [hd,p,e,P.mod_total,hm.still.cost_eq A,w.price_le_cost A M,
+  rtrop only [hd,p,e,P.mod_total,hm.still.cost_eq A,w.price_le_cost A M,
     M.dim_le,N.dim_le,G.res G.v * (w.cost A M - w.cost A N)]
 
 end Pinned

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Wiring
@@ -8,8 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Geo
 
 open OAI.NumberTheory.RankCircuits NSA Growth HX HX.Obj
 open Housing
-open scoped Classical
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx}
 
@@ -22,7 +21,6 @@ def liftS (S : Ferries p) := a.chip ★(S.op)
 def backS (S : Ferries p) := a.chip ★(S.rev.op)
 
 @[legal] theorem legal_liftS : Legal a.liftS := by unfold liftS; legal
-@[legal] theorem legal_backS : Legal a.backS := by unfold backS; legal
 
 variable (S : Ferries p) {P Q : Window p}
 

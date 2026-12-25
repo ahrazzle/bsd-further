@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Octave
 
@@ -152,7 +153,7 @@ lemma dawn_dye (c : Cool q n) {u : Hue} (h : n • u = 0) :
     apply Tint.make (mast q).center_ring
     rw [div_sub_one (pow_ne_zero _ (dye_ne _)),(mast q).mem_dust]
     change glow q _ < 1
-    mist only [b,Dawn.power b.le]
+    cash only [b,Dawn.power b.le]
   rw [← smul_pow',pow_right_comm,dye_tors h,smul_one,one_pow]
 
 /-- Rectangle read. -/

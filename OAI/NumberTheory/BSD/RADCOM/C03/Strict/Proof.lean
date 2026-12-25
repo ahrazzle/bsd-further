@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Inverse
@@ -128,8 +129,20 @@ theorem adjust :
 
 end Adjustment
 
-public theorem strictifier : Strictifier where
-  present := New.present
-  adjust h := Adjustment.adjust ⟨_,_,_,h⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.SF
+
+namespace OAI.NumberTheory.BSD.RADCOM.Coh
+
+public theorem exists_replacement (W : Coh) : Nonempty (Replacement W) :=
+  SF.New.present W
+
+public theorem CanAdjust.exists_map
+    {W V : Coh} [W.Strict] [V.Strict]
+    {c : W.C.Map V.C} [c.Total] [c.PP] [c.Sym]
+    {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict]
+    {i : W.C.Ob → V.G.Arr} (h : CanAdjust c g i) :
+    ∃ (F : W.Map V) (τ : c.Trans F.c), F.Over g ∧ τ.IsIso ∧ τ.Monoidal ∧
+      ∀ A, V.η.arr (τ.app A) = i A :=
+  SF.Adjustment.adjust ⟨_,_,_,h⟩
+
+end OAI.NumberTheory.BSD.RADCOM.Coh

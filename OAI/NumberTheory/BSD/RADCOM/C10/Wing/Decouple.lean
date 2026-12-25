@@ -1,13 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Rotor
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Forecast
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Bound
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Hits
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Presentation
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.BoxAPI
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Wing
@@ -40,13 +42,13 @@ theorem exact_block (U : Term s P Y) (C : Solo J K)
   let hsum := PinEmb.sum_inl P J
   have hb : hsum.anc.block X A = X.block 0 A := by
     change X.pull (QMat.select Sum.inl) + A.pull (QMat.select Sum.inr) = _
-    hmat
+    hblock
   have hl : (X.block 0 A).select (P.mapEmb .inl).anc = X := by
     change (X.block 0 A).select Sum.inl = _
-    hmat
+    hblock
   have hxl : P.Legal X := hl ▸ hx.select _
   have hxr : (Pins.empty J).Legal A := by
-    rw [← show (X.block 0 A).select Sum.inr = A by hmat]
+    rw [← show (X.block 0 A).select Sum.inr = A by hblock]
     exact hx.select e
   change Exact _ _ ((C.place e.anc).room _ _)
   rw [C.room_place s e, Exact, rk_cast,
@@ -212,17 +214,17 @@ theorem prepare (f : Frame D) (a : Tune s p) :
 
 end Rig
 
-public theorem rotorService : RotorService where
-  out s _ := ⟨by
-    intro D _ f p
-    obtain ⟨a⟩ := exists_tune s p
-    obtain ⟨l,hl,n,hn,hd⟩ := Rig.prepare f a
-    obtain ⟨T,hT⟩ := a.exists_high hn
-    refine ⟨T,hT.gt,?_⟩
-    intro g e
-    obtain ⟨d,h,hf,hg⟩ := (hd.and
-      ((Tune.eventually_sky (a := a) (n := n) (B := f.B) f.legal).and
-       (Tune.eventually_sky (a := a) (n := n) (B := g.B) g.legal))).exists
-    exact ⟨Rig.rotor _ h, fun {_} hp {_} => (Rig.hits _ h hp).good hn h.tall hT e hf hg hp⟩⟩
+public theorem Frame.exists_rotor {D : Type} [Fintype D] (f : Frame D) (p : Params D) :
+    ∃ T > p.t, ∀ {g : Frame D} (e : Ext f g 0), ∃ r : Rotor s f p.z,
+      ∀ {N : HMat f.I} (h : 0 ≤ N) {Y} (U : Term s f.P Y), Good p T e r h U := by
+  obtain ⟨a⟩ := exists_tune s p
+  obtain ⟨l, hl, n, hn, hd⟩ := Rig.prepare f a
+  obtain ⟨T, hT⟩ := a.exists_high hn
+  refine ⟨T, hT.gt, ?_⟩
+  intro g e
+  obtain ⟨d, h, hf, hg⟩ := (hd.and
+    ((Tune.eventually_sky (a := a) (n := n) (B := f.B) f.legal).and
+     (Tune.eventually_sky (a := a) (n := n) (B := g.B) g.legal))).exists
+  exact ⟨Rig.rotor _ h, fun {_} hp {_} => (Rig.hits _ h hp).good hn h.tall hT e hf hg hp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Wing

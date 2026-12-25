@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Stamp
@@ -8,7 +9,7 @@ No native proof generation; builds ordinary Lean terms of applications. -/
 @[expose] public section
 
 namespace OAI.NumberTheory.RankCircuits.Flow.Test
-variable {P : Ports} {Ω A : Type} {T U : Test P Ω} {d : ℝ}
+variable {P : Ports} {Ω : Type*} {A : Type} {T U : Test P Ω} {d : ℝ}
 
 lemma on_floor (T : Test P Ω) : 0 ≤ T := nonneg
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Bench
 
@@ -7,7 +8,6 @@ Public circuit: use batch lookups on incident arcs; tabulate arbitrary conversio
 panels to job fields and port names.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Tag
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Legacy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Horizon
 import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
 import OAI.NumberTheory.RankCircuits.Virtual.Dominated
 
@@ -82,8 +83,7 @@ private lemma local_deep {S : Scene} (F : Frame S) (w : World S p α) (fw : w.Fo
       fun U sub cell _ => g U (sub.trans Set.inter_subset_left) cell
         ⟨_,_,ha,sub.trans Set.inter_subset_right⟩⟩
 
-variable {w : World D.S p α} {U : Set Fan.Base}
-  {F : Type} [Field F] [NumberField F] {f : α → 𝓞 F}
+variable {w : World D.S p α} {U : Set Fan.Base} {F : Type} [Field F] [NumberField F] {f : α → 𝓞 F}
 
 private lemma project_coord (hoff : w.M.oe D.frm U (w.signal f) = 0) (i : OAI.NumberTheory.HeckeWeil.Tile.I F) :
     w.proj D.frm U (entry p i f) = 0 := by
@@ -91,8 +91,7 @@ private lemma project_coord (hoff : w.M.oe D.frm U (w.signal f) = 0) (i : OAI.Nu
   rw [w.M.coord_oe, w.coord_signal, map_zero] at e
   exact e
 
-variable [Finite α] [IsGalois ℚ F]
-  {σ : F →+* Cp p} {m : ℕ}
+variable [Finite α] [IsGalois ℚ F] {σ : F →+* Cp p} {m : ℕ}
 
 private lemma project_row [Witt.JetForceAPI.{1}] (htag : w.Tag D.frm U σ m f)
     (r : Witt.Row p (𝓞 F)) (b : ℝ) (hr : Witt.jet σ 0 m b ≤ r.ker b) :
@@ -127,51 +126,52 @@ private lemma gets_uniform (x : Clock → Ledger D.S p Ω) (a : Ω → 𝓞 F)
     rw [Folio.uniform, List.map_cons, ask_cons]
     exact (paid r List.mem_cons_self).add (ih fun _ hr => paid _ (List.mem_cons_of_mem _ hr))
 
-public theorem paid_of_seesWorst [LegacyAPI] [DigitAPI] [BranchAPI]
-    [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
-    {K : Type} [Field K] [NumberField K] {v : K →+* Cp p}
-    {c : Clock → Config D.S K Ω} {x : Clock → Ledger D.S p Ω} {port : Ω → α}
+public theorem paid_of_seesWorst
+    [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
+    {K : Type} [Field K] [NumberField K]
+    {v : K →+* Cp p} {c : Clock → Config D.S K Ω} {x : Clock → Ledger D.S p Ω} {port : Ω → α}
     (see : SeesWorst v horizon c port w)
-    (fw : w.Forward)
-    (extra : ∀ᶠ j in horizon, ∃ z, x j = raw v (c j) + z)
+    (fw : w.Forward) (extra : ∀ᶠ j in horizon, ∃ z, x j = raw v (c j) + z)
     (hold : Gets horizon x (stamp D.S p 0 (f ∘ port)))
     {cone band : Set Fan.Base}
-    (off : ∀ᵐ q ∂Λ Fan.Base, 0 < q.fst → q ∉ cone →
-      ∃ V ∈ 𝓝 q, ∀ U ⊆ V, IsCell U → PosBand U →
-        w.M.oe D.frm U (w.signal f) = 0)
-    (onCone : ∀ᵐ q ∂Λ Fan.Base, 0 < q.fst → q ∈ cone → q ∈ band →
-      ∃ V ∈ 𝓝 q, ∀ U ⊆ V, IsCell U → PosBand U →
-        w.Tag D.frm U σ m f) :
-    Paid D σ m cone band x (f ∘ port) := by
+    (off
+      : ∀ᵐ q ∂Λ Fan.Base, 0 < q.fst → q ∉ cone →
+        ∃ V ∈ 𝓝 q, ∀ U ⊆ V, IsCell U → PosBand U →
+          w.M.oe D.frm U (w.signal f) = 0)
+    (onCone
+      : ∀ᵐ q ∂Λ Fan.Base, 0 < q.fst → q ∈ cone → q ∈ band →
+        ∃ V ∈ 𝓝 q, ∀ U ⊆ V, IsCell U → PosBand U →
+          w.Tag D.frm U σ m f)
+    : Paid D σ m cone band x (f ∘ port) := by
   constructor
   · intro k h i a
     refine Gets.sum fun j _ => ?_
     apply truncate (digitLaw D.frm).toDemandLaws i
     intro g ig hg b hb
-    refine (LegacyAPI.digit see D.frm (entry p j f) k ig b
-      (local_deep _ w fw _ _ _ _ hb ?_)).more extra
+    refine (Inner.packet_digit see D.frm (entry p j f) k ig b (local_deep _ w fw _ _ _ _ hb ?_)).more
+      extra
     filter_upwards [off,a] with q ho ha pos hq
-    obtain ⟨V,hV,h⟩ := ho pos (ha (hg q hq))
-    refine ⟨V,hV,fun U sub cell hp => ?_⟩
+    obtain ⟨V, hV, h⟩ := ho pos (ha (hg q hq))
+    refine ⟨V, hV, fun U sub cell hp => ?_⟩
     rw [project_coord (h U sub cell hp) j]
     exact W.deep_zero
   · intro h i a
     apply truncate (branchLaw D.frm σ).toDemandLaws i
     intro g ig hg b hb
-    obtain ⟨rs,hrs⟩ := Witt.exists_jet_rows σ m b
+    obtain ⟨rs, hrs⟩ := Witt.exists_jet_rows σ m b
     rw [(branchLaw D.frm σ).conversion _ _ _ ig rs (.of_forall fun q => hrs _ (hb q))]
     refine gets_uniform _ _ hold _ _ fun r hr => ?_
     have kernel : Witt.jet σ 0 m b ≤ r.ker b := by
       rw [← hrs b le_rfl]
-      exact fun y hy => (Witt.Rows.mem_ker _).mp hy (r,b) (List.mem_map.mpr ⟨r,hr,rfl⟩)
-    refine (LegacyAPI.digit see D.frm (r.val ∘ f) r.k ig b
-      (local_deep _ w fw _ _ _ _ hb ?_)).more extra
+      exact fun y hy => (Witt.Rows.mem_ker _).mp hy (r, b) (List.mem_map.mpr ⟨r, hr, rfl⟩)
+    refine (Inner.packet_digit see D.frm (r.val ∘ f) r.k ig b (local_deep _ w fw _ _ _ _ hb ?_)).more
+      extra
     filter_upwards [off,onCone,a] with q ho hn ha pos hq
     by_cases hin : q ∈ cone
-    · obtain ⟨V,hV,h⟩ := hn pos hin (ha (hg q hq) hin)
-      exact ⟨V,hV,fun U sub cell hp => project_row (h U sub cell hp) r b kernel⟩
-    · obtain ⟨V,hV,h⟩ := ho pos hin
-      refine ⟨V,hV,fun U sub cell hp => project_row ?_ r b kernel⟩
+    · obtain ⟨V, hV, h⟩ := hn pos hin (ha (hg q hq) hin)
+      exact ⟨V, hV, fun U sub cell hp => project_row (h U sub cell hp) r b kernel⟩
+    · obtain ⟨V, hV, h⟩ := ho pos hin
+      refine ⟨V, hV, fun U sub cell hp => project_row ?_ r b kernel⟩
       rw [World.Tag, h U sub cell hp]
       exact zero_mem _
 

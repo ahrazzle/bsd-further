@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Ledge
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Geometry
@@ -13,7 +14,7 @@ variable {p : Nat.Primes} {G H : Type} [AddCommGroup G] [AddCommGroup H]
 variable {E E' : WeierstrassCurve ℚ} {V W : GRep p}
 
 /-- Reduction of a lane modulo p^k. -/
-def mask (p : Nat.Primes) (k : ℕ) : Lane p →+ Vec (ZMod (p.val^k)) where
+def mask (p : Nat.Primes) (k : ℕ) : Lane p →+ Vec (ZMod (p.val ^ k)) where
   toFun v i := Auto.residue p k (v i)
   map_zero' := funext fun _ => map_zero _
   map_add' _ _ := funext fun _ => map_add _ _ _
@@ -157,16 +158,15 @@ lemma pull (hG : Fibrous G) (hH : Fibrous H) (f : G →+ H) (hf : Function.Injec
     exact ⟨v,hf ((hx k v).trans hv)⟩
   exact ⟨⟨nodes,hc,hk,hl⟩,hx⟩
 
-def push (hG : Fibrous G) (hH : Fibrous H) (f : G →+ H) (hf : Function.Injective f) :
-    Mesh p H where
+def push (hG : Fibrous G) (hH : Fibrous H) (f : G →+ H) (hf : Function.Injective f) : Mesh p H where
   node k := f.comp (m.node k)
   compat k v := (congrArg f (m.compat k v)).trans (map_nsmul ..)
   kernel k v := (map_eq_zero_iff f hf).trans (m.kernel k v)
   full k P hP := by
-    obtain ⟨Q,hQ,rfl⟩ := hG.reflect hH (pow_ne_zero k p.prop.ne_zero) f hf
-      (Q := 0) (P := P) (by rw [hP,map_zero])
-    obtain ⟨v,rfl⟩ := m.full k Q hQ
-    exact ⟨v,rfl⟩
+    obtain ⟨Q, hQ, rfl⟩ :=
+      hG.reflect hH (pow_ne_zero k p.prop.ne_zero) f hf (Q := 0) (P := P) (by rw [hP, map_zero])
+    obtain ⟨v, rfl⟩ := m.full k Q hQ
+    exact ⟨v, rfl⟩
 
 end Mesh
 end OAI.NumberTheory.RankCircuits.XL.Reef

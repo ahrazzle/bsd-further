@@ -12,11 +12,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Board.Tune
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth Square
-
-set_option synthInstance.maxSize 4096
 
 /-- Spectator integer strand. -/
 structure Strand (k : Square.NF) (S L : Obj.{0}) [HIdx S] [HFinite L] where

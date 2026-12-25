@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,9 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param ScaleSeq
@@ -25,7 +24,6 @@ open Param ScaleSeq
 @[internal] def turnD (r x y : ℝˢ) := (turnY x).dsq r (turnY y)
 
 section
-omit [PlaceAPI]
 
 theorem near_turn {x : ℝˢ} {a : ℝ} (hx : HasSt x a) :
     Near (turnY x) ((y 0).shear a) :=

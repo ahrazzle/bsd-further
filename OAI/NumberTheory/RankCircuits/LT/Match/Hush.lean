@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Panel
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ledger
@@ -14,13 +15,11 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
-  {S : Set Nat.Primes}
+variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E] {S : Set Nat.Primes}
 
 local notation "bank" => Ade.placeG K
 
-def Hush (s : Set (Place K)) (A : Parcel K) : Prop :=
-  ∀ᶠ g in 𝓝 1, point ((bank).clip s g) * A = A
+def Hush (s : Set (Place K)) (A : Parcel K) : Prop := ∀ᶠ g in 𝓝 1, point ((bank).clip s g) * A = A
 
 namespace Hush
 variable {A B : Parcel K} {s t : Set (Place K)}

@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.Crystal.Iris
 public import OAI.NumberTheory.RankCircuits.Crystal.BottleUses
 public import OAI.NumberTheory.RankCircuits.EC.Froben
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.EC.Froben
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Crystal.Forecast
-open NSA
 
 open EC Square Deck
 variable {E : Env} {J : Job E}
@@ -25,8 +25,10 @@ lemma hasse_strict (p : Nat.Primes) (h : p ∉ E.bad) :
 def gust (E : Env) (p : Nat.Primes) : Burst where
   q := p.val
   tr := if p ∈ E.bad then 0 else E.tr p
-  hasse := by split; · linarith [p.prop.one_lt]
-              exact hasse_strict p ‹_›
+  hasse := by
+    split
+    · linarith [p.prop.one_lt]
+    exact hasse_strict p ‹_›
 
 lemma trace_gust (r : Rain J) : (gust E r.q).tr = E.tr r.q := by simp [gust,r.clean]
 
@@ -36,17 +38,17 @@ def grow (J : Job E) (i : Focus J.K) (α : (gust E i.p).Order) : Grid J.d →+ G
 
 def bud (J : Job E) (i : Focus J.K) : Grid J.d →+ Grid J.d := grow J i (star (gust E i.p).gen)
 
-variable [PlaceAPI] (r : Rain J)
+variable (r : Rain J)
 
 abbrev eye := Focus.here r.emb
 
 lemma is_frob : IsFrobenius r.emb (eye r).frob := by
   intro x hx
-  have h := PlaceAPI.frobeniusAt_spec (focusEmb r.emb) x (by simpa [focusEmb_norm])
+  have h := pad_frob_spec (focusEmb r.emb) x (by simpa [focusEmb_norm])
   rw [←map_pow,←map_sub,focusEmb_norm,map_sub,map_pow] at h
   exact h
 
-omit [PlaceAPI] in lemma same {x y} (h : r.w.v (x-y) ≤ (r.q.val:ℝ)⁻¹) :
+lemma same {x y} (h : r.w.v (x-y) ≤ (r.q.val:ℝ)⁻¹) :
     r.p.Same 16 x y := by
   rw [←r.size] at h
   exact h
@@ -57,36 +59,34 @@ def freeze : r.Winter where
   hasse := (gust E r.q).hasse
   frost _ hx le := same r (J.froben_le r.clean (is_frob r) hx le)
   char P hp := by
-    rw [trace_gust,Rain.Deep,r.size,← E.rho_neg]
+    rw [trace_gust, Rain.Deep, r.size, ← E.rho_neg]
     convert J.froben_char r.clean (is_frob r) hp using 2
     abel
   kummer i j := by
     rw [trace_gust]
-    obtain ⟨A,B,a,b,c,d,h⟩ := J.froben_poly r.clean (is_frob r) i j
-    refine ⟨A,B,a,b,c,d, fun P hp ne Q eq nz => ?_⟩
+    obtain ⟨A, B, a, b, c, d, h⟩ := J.froben_poly r.clean (is_frob r) i j
+    refine ⟨A, B, a, b, c, d, fun P hp ne Q eq nz => ?_⟩
     rw [mul_comm]
     exact (h P hp Q eq ne nz).imp r.p.teq.mpr (same r)
-
 
 lemma grow_dual_here (α) (x y) :
     J.bow (grow J (eye r) α x) y = J.bow x (grow J (eye r) (star α) y) :=
   J.incl.injective ((freeze r).dual α x y)
 
-theorem viable (J : Job E) (i : Focus J.K) (h : J.Test i.p) :
-    (∃ ψ : (gust E i.p).Order →+* Module.End ℤ (Grid J.d),
-      ∀ α x, ψ α x = grow J i α x) ∧
-    (∀ α x y, J.bow (grow J i α x) y = J.bow x (grow J i (star α) y)) := by
-  obtain ⟨r,rfl⟩ : ∃ r : Rain J, i = eye r := by
-    refine ⟨⟨i.p,h,i.emb⟩, ?_⟩
-    rcases i with ⟨p,v,hv⟩; simp [eye,Focus.here,hv]
+theorem viable (J : Job E) (i : Focus J.K) (h : J.Test i.p)
+    : (∃ ψ : (gust E i.p).Order →+* Module.End ℤ (Grid J.d), ∀ α x, ψ α x = grow J i α x)
+      ∧ (∀ α x y, J.bow (grow J i α x) y = J.bow x (grow J i (star α) y)) := by
+  obtain ⟨r, rfl⟩ : ∃ r : Rain J, i = eye r := by
+    refine ⟨⟨i.p, h, i.emb⟩, ?_⟩
+    rcases i with ⟨p, v, hv⟩
+    simp [eye, Focus.here, hv]
   exact ⟨⟨(freeze r).action, fun _ _ => rfl⟩, grow_dual_here r⟩
 
-omit [PlaceAPI] in
 lemma grow_gen (J : Job E) (i : Focus J.K) (x) :
     grow J i (gust E i.p).gen x = strain J i x := by simp [grow,Burst.gen]
 
-theorem bud_dual (J : Job E) (i : Focus J.K) (h : J.Test i.p) (x y) :
-    J.bow (bud J i x) y = J.bow x (strain J i y) := by
-  rw [bud,(viable J i h).2,star_star,grow_gen]
+theorem bud_dual (J : Job E) (i : Focus J.K) (h : J.Test i.p) (x y)
+    : J.bow (bud J i x) y = J.bow x (strain J i y) := by
+  rw [bud, (viable J i h).2, star_star, grow_gen]
 
 end OAI.NumberTheory.RankCircuits.Crystal.Forecast

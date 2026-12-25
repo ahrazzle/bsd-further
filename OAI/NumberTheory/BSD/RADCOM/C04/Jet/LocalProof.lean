@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
@@ -17,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Set Tape First OAI.NumberTheory.RankCircuits Filter OAI.NumberTheory.HeckeWeil.AR C04.FA
 
 variable {κ : Type}
-
 
 private lemma independent_of_proj {L : Type*} [RankLat L] [DecidableEq κ]
     (x : κ → L)
@@ -67,8 +67,7 @@ private lemma separate_swap {P Q} (h : Separate E q P Q) :
 
 namespace Page
 
-variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι]
-  {p : Page T E ι} {v : T.Place}
+variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} {v : T.Place}
 
 lemma sticker_semi [DecidableEq κ] {i d k}
     (P : κ → E.Point KB) {B : p.RackBack i d k} (h : ∀ x y, B x y ∈ semi T.K q) (j x y) :
@@ -88,8 +87,7 @@ lemma sticker_semi [DecidableEq κ] {i d k}
 
 namespace Germ
 
-variable [RowLocal.{0}] (h : p.Germ v)
-    {A B : Box} {w z : ℝ} (i : ι)
+variable (h : p.Germ v) {A B : Box} {w z : ℝ} (i : ι)
 include h
 
 lemma thumb_sep [DecidableEq κ]
@@ -107,7 +105,7 @@ lemma thumb_sep [DecidableEq κ]
       ∃ B : p.RackBack i d k, p.pile i v.1 P d k * B = 1 ∧
         ∀ x y, B x y ∈ semi T.K v.1 :=
     semi.rightInverse fun σ =>
-      RowLocal.stack E hP h.good (Finset.mem_singleton_self _) σ inj
+      E.jetRows_stack hP h.good (Finset.mem_singleton_self _) σ inj
         (fun _ _ hne => (sep hne).2 σ) hk
   choose! B e f using aux
   refine ⟨fun k => p.sticker i v.1 P d (B k) l, integralAt ?_, fun j => ?_⟩
@@ -115,9 +113,8 @@ lemma thumb_sep [DecidableEq κ]
   filter_upwards [h.sum_sizes i d hd hs] with k hk
   exact (h.thumb_sticker i v.1 P d (e k hk) j l).trans (by split <;> rfl)
 
-variable [T.Valid] [AngleAPI.{1,0}] [JetRowThm]
+variable [T.Valid] [AngleAPI.{1, 0}]
 
-omit [RowLocal] in
 lemma finger_red (hw : Wide v.1 z w B) (g)
     {P} (hP : P ∈ E.rational T.K) (d) :
     (p.A w).red v z (T.cyl w B g (p.finger i P d)) =
@@ -151,7 +148,6 @@ lemma indep_finger (hw : Wide v.1 z w B) (g)
   · rfl
   · exact T.radial_zero ..
 
-omit [RowLocal] in
 lemma red_front (hw : B.h * logPrime v.1 ≤ w)
     {P : T.Color → E.Point KB} (hP : ∀ g, P g ∈ E.rational T.K) (d z) :
     (p.A w).red v z (p.front w B univ i P d) =
@@ -188,7 +184,7 @@ lemma indep_front (hw : B.h * logPrime v.1 ≤ w)
 
 end Germ
 
-variable [T.Valid] [JetRowThm] {A B : Box} {w β d : ℝ}
+variable [T.Valid] {A B : Box} {w β d : ℝ}
 
 public lemma Valid.cone_le_front (h : p.Valid) (i : ι) (hw : B.mass ≤ w) (hab : A ≤ B)
     (C) {P} (hP : P ∈ E.rational T.K) (hβ : 0 < β) (hd : A.h / β ≤ d) :
@@ -207,7 +203,7 @@ public lemma Valid.cone_le_front (h : p.Valid) (i : ι) (hw : B.mass ≤ w) (hab
 
 namespace Germ
 
-variable [AngleAPI.{1,0}] [RowLocal.{0}] (h : p.Germ v) (i : ι)
+variable [AngleAPI.{1, 0}] (h : p.Germ v) (i : ι)
 include h
 
 lemma free {P : κ → E.Point KB} {B : κ → Box} {I : Band}
@@ -260,7 +256,7 @@ lemma mixed {P} {Q : κ → E.Point KB}
     ((p.A w).red_mono v z ?_)
   exact iSup_le fun j => le_iSup₂_of_le (some j) (by simp) le_rfl
 
-lemma local_laws [RowContact] : p.Local w v i where
+lemma local_laws : p.Local w v i where
   cross := h.cone_cross i
   contact := h.cone_contact i
   free := h.free i
@@ -269,7 +265,10 @@ lemma local_laws [RowContact] : p.Local w v i where
 end Germ
 end Page
 
-public theorem localAPI [JetRowThm] [RowContact] [RowLocal.{0}] : LocalAPI where
-  laws hp _ _ hg hu i := Page.Germ.local_laws ⟨hp,hg.1,hu⟩ i
+public theorem Page.Valid.local_laws [AngleAPI.{1, 0}]
+    {T : First} [T.Valid] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
+    {p : Page T E ι} (hp : p.Valid) (w : ℝ)
+    (v : T.Place) (hg : E.PGood v.1) (hu : Unram T.K v.1) (i) : p.Local w v i :=
+  Page.Germ.local_laws ⟨hp, hg.1, hu⟩ i
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

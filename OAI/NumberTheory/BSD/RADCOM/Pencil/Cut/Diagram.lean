@@ -28,8 +28,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet Arr
 
-variable {T : Tower} {C : Sheet} {F G : Pen T C}
-  {X : HMat ℕ → C.Cut} {u d : HMat ℕ} {s t : T.A}
+variable {T : Tower} {C : Sheet} {F G : Pen T C} {X : HMat ℕ → C.Cut} {u d : HMat ℕ} {s t : T.A}
 
 private lemma exchange {b : C.Arr} {U : C.Cut} (hu : U ≤ b.src.full) (V : C.Cut) :
     b.ker ⊔ U = b.comap V ↔ b.map U = b.im ⊓ V := by
@@ -163,8 +162,7 @@ end HomOn
 /-! ## The diagram gap condition -/
 
 private def gapEq (F : Pen T C) (a : HMat ℕ → C.Arr) (u d : HMat ℕ) (s t : T.A) : Prop :=
-  (a (u+d) ⊞ a (u+d)).ker ⊔ (F.col u d s t).im =
-    (F.row u d s t).comap (a (u+d+d)).ker
+  (a (u+d) ⊞ a (u+d)).ker ⊔ (F.col u d s t).im = (F.row u d s t).comap (a (u + d + d)).ker
 
 private lemma exact_iff :
     Exact (F.col u d s t) (F.row u d s t) ↔ (F.col u d s t).im = (F.row u d s t).ker :=
@@ -176,7 +174,7 @@ private lemma gap_top (hv : (a (u+d)).Mono) (hw : (a (u+d+d)).Mono) :
 
 namespace HomOn
 
-variable (hu : u ∈ D) (hv : u+d ∈ D) (hw : u+d+d ∈ D) (hp : T.Pencil d s t)
+variable (hu : u ∈ D) (hv : u + d ∈ D) (hw : u + d + d ∈ D) (hp : T.Pencil d s t)
 
 include ha hu hv hw hp
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Bloom
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Turn
@@ -31,14 +32,17 @@ theorem lyric : Lyric where
   thin := by
     intro K _ _ S t W f g good ac pad hf wf hg wg ng
     have ne : voice g 1 ≠ 0 := fun e => ng (hg.taut good ac pad wg e)
-    refine ⟨voice f 1 / voice g 1, uniq good ac pad hf wf (hg.smul _)
-      (by rw [Amp.act_smul _ _ hg.continuous, wg]) ?_⟩
+    refine ⟨
+      voice f 1 / voice g 1,
+      uniq good ac pad hf wf (hg.smul _) (by rw [Amp.act_smul _ _ hg.continuous, wg]) ?_
+    ⟩
     rw [voice_smul _ hg.continuous, Pi.smul_apply, smul_eq_mul, div_mul_cancel₀ _ ne]
   fixed := by
     intro K _ _ S t W f good ac pad hf wf σ stable push
     change W.push (Ade.mapG σ) = W at push
-    have H := uniq good ac pad (hf.turn σ t (fun p hp v => (stable p hp v).symm))
-      (by rw [Singer.turn_act hf.continuous, push, wf]) hf wf (hf.turn_voice σ)
+    have H :=
+      uniq good ac pad (hf.turn σ t (fun p hp v => (stable p hp v).symm))
+        (by rw [Singer.turn_act hf.continuous, push, wf]) hf wf (hf.turn_voice σ)
     exact congrFun H
   conjugate := Singer.conjugate
   twist occ χ := bend_occurs χ occ

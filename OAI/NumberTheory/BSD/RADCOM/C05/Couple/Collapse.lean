@@ -1,6 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Final
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Runs
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Atom
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
@@ -111,15 +116,13 @@ omit [Y.Good] in
 theorem union : r.s (a∪b) = r.s a + t b := by
   rw [r.shape (Finset.union_subset ha hb), r.shape ha, Y.k.coord_union d, add_assoc]
 
-variable [HMat.RegionTheory]
-
 theorem factors :
     ∃ L R : Slot Y.k, r.s a = L.shape ∧ t b = R.shape ∧
       (r.W.grid (a∪b)).Factors (r.W.grid a) (Y.grid b) L R (r.W.mul a b) :=
   ⟨_,_,by simp [r.shape ha], (Slot.shape_bare _).symm,
     r.runs.factors ha hb d (allGrid (r.has.subset hb))⟩
 
-variable [T.Laws] [SectionsTheory] [VolumeTheory]
+variable [T.Laws]
 
 theorem acts : ∀ {A B}, (r.s a).Valid false A → (t b).Valid false B →
     (r.W.grid (a∪b)).Acts (r.W.grid a) (Y.grid b) (r.s a) (t b) (r.W.mul a b) A B
@@ -182,13 +185,11 @@ theorem mark_left (w : (r.s a).Allows H) {z} (hz : z ∈ T.H H) :
 
 end binary
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 omit [Y.Good] in
 theorem laws (ha : a ⊆ r.p) : (r.V a).Regular ((r.s a).all false) :=
   (r.grid ha).sections_regular
-
-variable [VolumeTheory] [HMat.RegionTheory]
 
 /-- Associativity on collapsed systems, detected at large points. -/
 theorem assoc (ha : a ⊆ r.p) (hb : b ⊆ r.p) (hc : c ⊆ r.p)
@@ -266,23 +267,25 @@ theorem lex :
 
 end Roof
 
-public theorem collapse [AtomAPI] [HMat.RegionTheory]
-    [SectionsTheory] [VolumeTheory] : Collapse where
-  trail hp := ⟨World.tail _ _ hp.pad_sub,hp.pad_kind⟩
-  padded {_} _ {_} _ {Y} _ {p} hp {n} {W} runs := by
-    let r : Roof Y := {
-      W := W
-      p := p.pad
-      has := hp.pad_sub
-      L := p.run Y.k 0 n
-      runs := runs
-      s := fun a => Y.k.coord (p.axes n ∪ a)
-      shape := fun ha => by
-        rw [hp.run_shape, Y.k.coord_union ((hp.disjoint_axes_pad _).mono_right ha)]
-    }
-    have aeq (a) : (Y.k.coord a).Allows = Y.k.Allows a :=
-      funext fun _ => propext Kinds.allows_coord
-    refine ⟨r.padded, ?_, fun _ _ => rfl⟩
-    simpa only [r, Padded.CoupledLaws, Kinds.wall_coord, aeq] using r.lex
+public theorem collapse [T.Laws]
+    {p : Pairs} (hp : p.Valid Y.k Y.pool) {n : ℕ} {W : PadGrid T C}
+    (runs : W.Runs p.pad Y.toPadGrid (p.run Y.k 0 n))
+    : ∃ V : Padded T C,
+      V.CoupledLaws Y.k p n ⟨fun s => (Y.grid s).wall ∅, fun s t => Y.mul s t ∅ ∅⟩
+        ∧ ∀ s A, (V.X s A).rk = (W.grid s).vol (Y.k.coord (p.axes n ∪ s)) ∅ A := by
+  let r : Roof Y := {
+    W := W
+    p := p.pad
+    has := hp.pad_sub
+    L := p.run Y.k 0 n
+    runs := runs
+    s := fun a => Y.k.coord (p.axes n ∪ a)
+    shape := fun ha => by
+      rw [hp.run_shape, Y.k.coord_union ((hp.disjoint_axes_pad _).mono_right ha)]
+  }
+  have aeq (a) : (Y.k.coord a).Allows = Y.k.Allows a :=
+    funext fun _ => propext Kinds.allows_coord
+  refine ⟨r.padded, ?_, fun _ _ => rfl⟩
+  simpa only [r, Padded.CoupledLaws, Kinds.wall_coord, aeq] using r.lex
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple

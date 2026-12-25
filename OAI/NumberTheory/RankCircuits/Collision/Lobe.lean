@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Backbeat
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Collision.Session
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Assembly Window Por Square Square.Prism

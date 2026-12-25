@@ -9,34 +9,30 @@ public import OAI.NumberTheory.RankCircuits.Aero.Float
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 
 open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
 
-
 namespace Warm
 
-variable (p : Rep S) (i : State S)
-    [Finite α] [Nonempty α] {I : Type} [Fintype I] {σ : Arch K}
-    {b : I → Band} {z : I → α → 𝓞 K} {u : α → β} {s d e ε : ℝ}
-    (c : Cert b z u σ d)
+variable
+  (p : Rep S) (i : State S)
+  [Finite α] [Nonempty α]
+  {I : Type} [Fintype I]
+  {σ : Arch K} {b : I → Band} {z : I → α → 𝓞 K} {u : α → β} {s d e ε : ℝ} (c : Cert b z u σ d)
 
-def root : Ledger (mk i) α :=
-  stamp (mk i) 0 id
+def root : Ledger (mk i) α := stamp (mk i) 0 id
 
-def ground (u : α → β) (d e s : ℝ) :=
-  root i + marks i d e u + stamp (mk i) (S.core (-s)) id
+def ground (u : α → β) (d e s : ℝ) := root i + marks i d e u + stamp (mk i) (S.core (-s)) id
 
-def pad (u : α → β) (d s : ℝ) :=
-  root i + stamp (mk i) (S.core d) u + stamp (mk i) (S.core (-s)) id
+def pad (u : α → β) (d s : ℝ) := root i + stamp (mk i) (S.core d) u + stamp (mk i) (S.core (-s)) id
 
 lemma pad_le : pad i u d s ≤ ground i u d e s :=
   add_le_add (add_le_add le_rfl (le_add_of_nonneg_right (stock_stamp ..).pos)) le_rfl
-
 
 lemma ground_price (u : α → β) (hd : 0 < d) (he : 0 < e)
     (hs : e ≤ s) (hε : 0 < ε) :
@@ -57,7 +53,6 @@ lemma ground_price (u : α → β) (hd : 0 < d) (he : 0 < e)
 lemma dominates (r : I → ℝ) : ∃ M : ℝ, 0 < M ∧ ∀ j, r j ≤ M := by
   obtain ⟨b,h⟩ := (Set.finite_range r).bddAbove
   exact ⟨max 1 b,lt_max_of_lt_left zero_lt_one,fun j => le_max_of_le_right (h ⟨j,rfl⟩)⟩
-
 
 lemma setup (he : ∀ j, c.reach ≤ e * (b j).b)
     {r : I → ℝ} (hr : ∀ j, 0 ≤ r j) (hε : 0 < ε) :
@@ -82,13 +77,10 @@ lemma setup (he : ∀ j, c.reach ≤ e * (b j).b)
     exact (right j x k l hl (hk.trans (g j))).trans (Real.exp_le_exp.mpr
       (add_le_add (mul_le_mul_of_nonneg_right (he j) (by exact sub_nonneg.mpr (by exact_mod_cast hl))) le_rfl))
 
-
-def flight (σ : Arch K) (b : I → Band) (z : I → α → 𝓞 K) (u : α → β)
-    (d s : ℝ) (r : I → ℝ) :=
+def flight (σ : Arch K) (b : I → Band) (z : I → α → 𝓞 K) (u : α → β) (d s : ℝ) (r : I → ℝ) :=
   pad i u d s + ∑ j, load i σ (point (b j) (z j) s) (r j)
 
 def ceiling (s : ℝ) := s * (mass α + ∑ j, (b j).rate) + d * rangeLog u + c.bound
-
 
 omit [Nonempty α] in
 lemma Pay.release {i : State S} {u v : Ledger (mk i) α} {c a b : ℝ}

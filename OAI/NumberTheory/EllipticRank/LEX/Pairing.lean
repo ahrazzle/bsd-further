@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Parquet
@@ -18,7 +19,7 @@ namespace Env
 variable {E : Env}
 
 namespace Trace
-open Config
+open XCfg
 variable {τ : E.Trace} {c d : E.Chart} {X : Exact E.Ω} {α : Type} {f : E.Ω → α}
 
 namespace Mount
@@ -32,7 +33,7 @@ lemma dis : Disjoint c r.chart :=
 
 lemma joint_le [DecidableEq E.Spot]
     (T : Exact (α × z.Ω)) {s} (hs : 0 ≤ s) :
-    E.tariff (h.basis.prod (Kit.rig z 0)) T ≤
+    E.tariff (h.basis.prod (XKit.rig z 0)) T ≤
       (τ.enlarge r.roots).bill (c ∪ r.chart) none
         ((X + tap f).stamp 0 + tap r.vec + T.pull (fun ω => (f ω, r.vec ω))) s := by
   let Y := τ.prolog c s + (X + tap f).stamp 0
@@ -49,13 +50,13 @@ lemma joint_le [DecidableEq E.Spot]
   refine le_trans ?_ (sub_le_sub (Chart.mono _ _ _ ineq) le_rfl)
   rw [Chart.right_price r (h.dis r l) _ b h.uses T, tariff,div_le_iff₀ E.Z_pos,sub_mul,
     div_mul_cancel₀ _ E.Z_pos.ne',fare_offset r l (h.dis r l)]
-  have g : (manifest E.S E.K (T.dil E.D)).Good := good_manifest _ _ _
-  have u := h.book.duet (Kit.rig_ready z) hs .cold g
-  rw [h.echo.joint (Kit.rig_ready z).roll (good_send.add ((h.book.playable hs).good_aug _ g))] at u
+  have g : (manifestX E.S E.K (T.dil E.D)).Good := good_manifestX _ _ _
+  have u := h.book.duet (XKit.rig_ready z) hs .cold g
+  rw [h.echo.joint (XKit.rig_ready z).roll (good_sendX.add ((h.book.playable hs).good_aug _ g))] at u
   exact u
 
 lemma basis_joint (T : Exact (α × z.Ω)) :
-    E.tariff (h.basis.prod (Kit.rig z 0)) T ≤
+    E.tariff (h.basis.prod (XKit.rig z 0)) T ≤
       (τ.enlarge r.roots).p (X.stamp 0 + tap r.vec + T.pull (fun ω => (f ω, r.vec ω))) := by
   classical
   let Y := T.pull (fun ω => (f ω, r.vec ω))
@@ -79,11 +80,11 @@ lemma basis_joint (T : Exact (α × z.Ω)) :
   exact (Clock.eventually_ge 0).mono (fun _ hs => h.joint_le r l T hs)
 
 lemma joint (T : Exact (α × z.Ω)) :
-    E.tariff (h.medal.reel.prod (Kit.rig z 0)) T ≤
+    E.tariff (h.medal.reel.prod (XKit.rig z 0)) T ≤
       (τ.enlarge r.roots).p (X.stamp 0 + tap r.vec + T.pull (fun ω => (f ω, r.vec ω))) := by
   refine le_trans (div_le_div_of_nonneg_right ?_ E.Z_pos.le) (h.basis_joint r l T)
-  have b := (Reel.flight_scripted h.basis id good_zero).cold h.stock
-    h.stock.promote.toStock (Kit.rig_ready z).toStock (good_manifest _ _ (T.dil E.D))
+  have b := (XReel.flight_scripted h.basis id good_zero).cold h.stock
+    h.stock.promote.toStock (XKit.rig_ready z).toStock (good_manifestX _ _ (T.dil E.D))
   rw [show Prod.map id id = @id (α × z.Ω) from rfl,pull_id] at b
   exact b
 

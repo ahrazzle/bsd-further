@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.BigOperators.Expect
@@ -22,19 +23,15 @@ abbrev Signs (I : Type*) := (I → ZMod 2) × (I → ZMod 2)
 variable {I : Type*} [Fintype I] (π : Equiv.Perm I)
 
 /-- Bit tested in the displacement estimate. -/
-def parity (z : Signs I) : ZMod 2 :=
-  ∑ i, z.1 i * z.2 (π i)
+def parity (z : Signs I) : ZMod 2 := ∑ i, z.1 i * z.2 (π i)
 
 /-- Slope of the permutation summand. -/
-def slope (x y : I → ℝ) : ℝ :=
-  (∑ i, x i * y (π i)) / Real.sqrt (Fintype.card I)
+def slope (x y : I → ℝ) : ℝ := (∑ i, x i * y (π i)) / Real.sqrt (Fintype.card I)
 
 /-- Test at one sign pair. -/
-def single (z : Signs I) : ℝ :=
-  slope π (fun i => signVal (z.1 i)) (fun i => signVal (z.2 i))
+def single (z : Signs I) : ℝ := slope π (fun i => signVal (z.1 i)) (fun i => signVal (z.2 i))
 
 /-- Pooled test at n sign pairs. -/
-def pooled {n : ℕ} (z : Fin n → Signs I) : ℝ :=
-  ∑ t, single π (z t)
+def pooled {n : ℕ} (z : Fin n → Signs I) : ℝ := ∑ t, single π (z t)
 
 end OAI.NumberTheory.BSD.RADCOM.PermCharge

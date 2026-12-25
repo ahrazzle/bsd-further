@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Marginal
@@ -16,14 +17,11 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-
 open Momentum MeasureTheory
 
-def charge (F : Frame S) (U : Set F.M) (a b : ℝ) :=
-  U.indicator (fun k => a + b*k.fst)
+def charge (F : Frame S) (U : Set F.M) (a b : ℝ) := U.indicator (fun k => a + b * k.fst)
 
-def fee (F : Frame S) (U : Set F.M) (a b : ℝ) :=
-  F.mass U * a + F.moment U * b
+def fee (F : Frame S) (U : Set F.M) (a b : ℝ) := F.mass U * a + F.moment U * b
 
 variable {F : Frame S} {U : Set F.M}
 

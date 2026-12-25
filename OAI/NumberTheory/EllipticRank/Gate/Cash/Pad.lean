@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Invoice
 
@@ -16,7 +17,7 @@ open scoped BigOperators
 open _root_.OAI.NumberTheory.EllipticRank.Inv
 
 namespace Supplier
-variable {C : Catalog.{0,0} (t.g r)}
+variable {C : Catalog.{0, 0} (t.g r)}
 variable (m : Supplier t r C) (R : Roll)
 variable (a : Shape (t.g r))
 

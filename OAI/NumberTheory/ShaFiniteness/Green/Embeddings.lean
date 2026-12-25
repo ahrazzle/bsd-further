@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place.Basic
 public import Mathlib.Algebra.BigOperators.Expect
@@ -19,7 +20,7 @@ variable {K L A : Type*} [Field K] [Field L]
 
 def restrictPlace (i : K →+* L) : Place L → Place K
   | .arch v => .arch (v.comp i)
-  | .fin v => .fin ⟨v.1,v.2.comp i⟩
+  | .fin v => .fin ⟨v.1, v.2.comp i⟩
 
 variable [NumberField K] [NumberField L] [Field A] [CharZero A] [IsAlgClosed A]
 

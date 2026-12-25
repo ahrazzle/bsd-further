@@ -28,7 +28,7 @@ universe u v
 variable {ι : Type v} {ν : ι → ℝ} {s t : ℝ}
 
 namespace OAI.NumberTheory.HeckeWeil.AR.Arith
-variable [AngleAPI.{u,v}] (A : Arith.{u} ν) (i : ι)
+variable [AngleAPI.{u, v}] (A : Arith.{u} ν) (i : ι)
 
 lemma red_val (t x) : (A.red i t x).val = A.spec i x t := rfl
 
@@ -91,7 +91,7 @@ lemma red_iSup {κ : Type*} [Finite κ] {x : κ → A.L}
   simp only [len_red', ← Finset.mul_sum]
   exact mul_le_mul_of_nonneg_left (len_iSup_le x) (le_max_right ..)
 
-omit [AngleAPI.{u,v}] in
+omit [AngleAPI.{u, v}] in
 private lemma le_of_mul_le_add {a b c : ℝ} (h : ∀ t : ℝ, 0 < t → t * a ≤ t * b + c) :
     a ≤ b := by
   by_contra! hn
@@ -132,7 +132,7 @@ lemma ext (r' : Arrow A B) (h : ∀ x, r.map x = r'.map x)
   rw [Arrow.mk.injEq]
   exact ⟨Paid.ext _ _ h, funext fun i => funext fun t => Pull.ext _ _ (hl i t)⟩
 
-variable [AngleAPI.{u,v}] (i : ι)
+variable [AngleAPI.{u, v}] (i : ι)
 
 lemma loc_red_le_endpoint {x y}
     (h : ∀ s, 0 < s → s < t → (r.loc i s).map (A.red i s x) ≤ B.red i s y) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Deck
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Room
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lab.Room
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} [Deep G] {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
@@ -54,7 +54,6 @@ theorem tame : (g.curve G).Tame (peak G) := by
   unfold curve; intro x m; dsimp; rtrop
 
 @[legal] theorem legal_curve : Legal (curve (G:=G)) := by unfold curve; legal
-@[legal] theorem legal_cash : Legal (cash (G:=G)) := by unfold cash; legal
 @[legal] theorem legal_on : Legal (on (E:=E)) := by unfold on; legal
 
 variable (X Y : E.Ray)

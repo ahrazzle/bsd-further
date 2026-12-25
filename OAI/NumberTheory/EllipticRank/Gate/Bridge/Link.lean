@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Share
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Virgin
@@ -24,16 +25,16 @@ variable {A : Type}
 
 /-- Seat playing a particular packet. -/
 abbrev Player (r : Shard) (p : t.Packet A) :=
-  (t.lab r).Seat (Kit.st p.desk.2)
+  (t.lab r).Seat (XKit.st p.desk.2)
 
 lemma packet_rate (r : Shard) (p : t.Packet A) :
-    (t.lab r).rate (Kit.st p.desk.2) = t.Pe r p := by
-  rw [Env.rate,← Kit.e_eq,t.DZ]
+    (t.lab r).rate (XKit.st p.desk.2) = t.Pe r p := by
+  rw [Env.rate,← XKit.e_eq,t.DZ]
   exact (div_eq_mul_inv ..).symm
 
 lemma packet_ht (r : Shard) (p : t.Packet A) :
-    (t.lab r).ht (Kit.st p.desk.2) = t.Ph r p := by
-  rw [Env.ht,← Kit.ht_eq]
+    (t.lab r).ht (XKit.st p.desk.2) = t.Ph r p := by
+  rw [Env.ht,← XKit.ht_eq]
 
 lemma Display.price {s} {f : t.Ω r → A} {x : Flow.Deck t.P.flow A}
     (h : Display s f x) : H₀ s f = x.ent / t.E r := by

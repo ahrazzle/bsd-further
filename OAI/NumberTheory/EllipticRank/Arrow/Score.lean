@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Stencil
 public import OAI.NumberTheory.EllipticRank.Arrow.Screen
@@ -9,11 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting.Performance
 open OAI.NumberTheory.RankCircuits NSA Growth
 open Gate Gems Arrow
-set_option synthInstance.maxSize 4096
 
 variable (z : Performance)
-
-open HX
 
 @[internal] def env : ★(Housing.Env) := ℙᵖ(P.dial.toEnv)
 @[internal] def stock : Housing.Stencil.Stocks z.env := ℙᵖ(P.stock)

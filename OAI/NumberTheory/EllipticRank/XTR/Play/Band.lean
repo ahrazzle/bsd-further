@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Find
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Slice
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lab.Slice
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} [Deep G] {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 open Gain Tally

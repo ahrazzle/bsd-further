@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Strings
@@ -11,14 +12,15 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
 /-- Cyclic cubic. -/
 def drum {R V : Type} [AddCommMonoid R] [AddCommGroup V] (F : R → V) (a b c : R) : V :=
-  F (a+a+a) + F (b+b+b) + F (c+c+c) -
-  (F (a+a+b) + F (b+b+c) + F (c+c+a)) + F (a+b+c)
+  F (a + a + a) + F (b + b + b) + F (c + c + c) - (F (a + a + b) + F (b + b + c) + F (c + c + a))
+    + F (a + b + c)
 
 lemma drum_cycle {R V : Type} [AddCommMonoid R] [AddCommGroup V] (F : R → V) (a b c : R) :
     drum F a b c = drum F b c a := by

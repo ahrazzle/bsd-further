@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rotate.Geo
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Link.Rank
@@ -19,8 +20,6 @@ a passive factor.
 namespace OAI.NumberTheory.BSD.RADCOM.Rot
 
 open Sheet Pen Filter LinkRay
-
-set_option maxHeartbeats 60000
 
 structure Slot where
   g : Geo
@@ -50,15 +49,13 @@ theorem hi_add (u d) : s.hi (u + d) = u + s.hi d := by
 theorem lo_add (u d) : s.lo (u + d) = u + s.lo d := by
   simp only [lo, point, base, old, Geo.old, add_assoc]
 
-theorem sep_add (u d) : s.sep (u + d) = u + s.sep d :=
-  add_assoc ..
+theorem sep_add (u d) : s.sep (u + d) = u + s.sep d := add_assoc ..
 
-def rho (T : Tower) : Fin s.count → T.A :=
-  Classical.epsilon (Dyadic T s.dir s.plan.depth)
+def rho (T : Tower) : Fin s.count → T.A := Classical.epsilon (Dyadic T s.dir s.plan.depth)
 
 def tau (T : Tower) : Fin s.count → T.A :=
-  Classical.epsilon fun f => (∀ i, f i ∈ T.H s.plan.delta) ∧
-    Pairwise (fun i j => T.Pencil s.plan.delta (f i) (f j))
+  Classical.epsilon fun f =>
+    (∀ i, f i ∈ T.H s.plan.delta) ∧ Pairwise (fun i j => T.Pencil s.plan.delta (f i) (f j))
 
 structure Good : Prop extends s.g.Plans s.c s.n s.plan where
   pos : 0 < s.c
@@ -66,8 +63,7 @@ structure Good : Prop extends s.g.Plans s.c s.n s.plan where
 theorem good (g : Geo) {c} (hc : 0 < c) : ∀ᶠ n in atTop, Good ⟨g,c,n⟩ :=
   (g.plans hc).mono fun _ hp => ⟨hp, hc⟩
 
-theorem count_tendsto (g : Geo) {c} (hc : 0 < c) :
-    Tendsto (fun n => count ⟨g,c,n⟩) atTop atTop :=
+theorem count_tendsto (g : Geo) {c} (hc : 0 < c) : Tendsto (fun n => count ⟨g, c, n⟩) atTop atTop :=
   tendsto_atTop_mono' _ ((good g hc).mono fun _ h => h.large) tendsto_id
 
 namespace Good
@@ -76,15 +72,13 @@ include hs
 
 theorem start_pos : 0 < s.start := s.plan.start_pos hs.pos _
 
-theorem hi_ray (d) : s.hi d = s.L.point (s.old d) (fee s.c s.n) :=
-  (s.g.atRay_fee hs.pos d _).symm
+theorem hi_ray (d) : s.hi d = s.L.point (s.old d) (fee s.c s.n) := (s.g.atRay_fee hs.pos d _).symm
 
-theorem hi_eq (d) : s.hi d = s.L.base (s.old d) + (2^s.plan.depth:ℚ) • s.dir := by
+theorem hi_eq (d) : s.hi d = s.L.base (s.old d) + (2 ^ s.plan.depth : ℚ) • s.dir := by
   rw [hs.hi_ray, point, Slot.dir, smul_smul, Slot.start, Plan.start,
     mul_div_cancel₀ _ (by positivity)]
 
-theorem sep_sub_lo (d) : s.sep d - s.lo d = s.plan.delta :=
-  sub_eq_of_eq_add' (hs.compare d).symm
+theorem sep_sub_lo (d) : s.sep d - s.lo d = s.plan.delta := sub_eq_of_eq_add' (hs.compare d).symm
 
 theorem sep_step (d) : (s.sep d - s.lo d).Step := by
   rw [hs.sep_sub_lo]
@@ -92,20 +86,22 @@ theorem sep_step (d) : (s.sep d - s.lo d).Step := by
 
 variable (T : Tower) [T.Laws]
 
-private theorem tau_spec :
-    (∀ i, s.tau T i ∈ T.H s.plan.delta) ∧
-    Pairwise (fun i j => T.Pencil s.plan.delta (s.tau T i) (s.tau T j)) := by
-  refine Classical.epsilon_spec (p := fun f : Fin s.count → T.A =>
-    (∀ i, f i ∈ T.H s.plan.delta) ∧ Pairwise (fun i j => T.Pencil s.plan.delta (f i) (f j))) ?_
-  obtain ⟨f,hf,hp⟩ := T.exists_pencil_seq hs.step
+private theorem tau_spec
+    : (∀ i, s.tau T i ∈ T.H s.plan.delta)
+      ∧ Pairwise (fun i j => T.Pencil s.plan.delta (s.tau T i) (s.tau T j)) := by
+  refine Classical.epsilon_spec
+    (p := fun f : Fin s.count → T.A =>
+      (∀ i, f i ∈ T.H s.plan.delta) ∧ Pairwise (fun i j => T.Pencil s.plan.delta (f i) (f j)))
+    ?_
+  obtain ⟨f, hf, hp⟩ := T.exists_pencil_seq hs.step
   exact ⟨fun i => f i, fun i => hf i, fun _ _ ne => hp (Fin.val_injective.ne ne)⟩
 
 theorem tau_mem (d i) : s.tau T i ∈ T.H (s.sep d - s.lo d) := by
   rw [hs.sep_sub_lo]
   exact (hs.tau_spec T).1 i
 
-theorem tau_pairwise (d) : Pairwise
-    (fun i j => T.Pencil (s.sep d - s.lo d) (s.tau T i) (s.tau T j)) := by
+theorem tau_pairwise (d)
+    : Pairwise (fun i j => T.Pencil (s.sep d - s.lo d) (s.tau T i) (s.tau T j)) := by
   rw [hs.sep_sub_lo]
   exact (hs.tau_spec T).2
 
@@ -118,7 +114,8 @@ theorem rho_mem (d i) : s.rho T i ∈ T.H (s.hi d - s.lo d) := by
   rw [hs.hi_eq, lo, point, add_sub_add_left_eq_sub]
   exact (hs.rho_spec T).mem i
 
-variable {T} {C : Sheet} {ℓ : C.LocLen} {F H : Pen T C} {d : HMat ℕ}
+variable
+  {T} {C : Sheet} {ℓ : C.LocLen} {F H : Pen T C} {d : HMat ℕ}
   (hp : s.L.Pair F H ℓ) (hd : s.old d ∈ F.dom)
 include hp hd
 
@@ -130,8 +127,9 @@ theorem hi_mem : s.hi d ∈ H.dom := by
 omit [T.Laws] [Steps] in
 theorem lo_mem : s.lo d ∈ H.dom := hp.mem hd hs.start_pos
 
-theorem rho_row [ℓ.Strict] : StackRow (H.obj (s.lo d)) (H.obj (s.hi d))
-    (fun i => H.map (s.lo d) (s.hi d) (s.rho T i)) := by
+theorem rho_row [ℓ.Strict]
+    : StackRow (H.obj (s.lo d)) (H.obj (s.hi d))
+      (fun i => H.map (s.lo d) (s.hi d) (s.rho T i)) := by
   rw [hs.hi_eq]
   exact (hs.rho_spec T).row ((hp.zeroRay hd).rescale hs.start_pos) hp.ex'.toLex hp.loc'
 

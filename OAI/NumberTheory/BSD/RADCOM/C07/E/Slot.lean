@@ -276,7 +276,6 @@ private theorem len_stairs (P : Profile G) (s) :
     rw [m]
     linear_combination e
 
-open Filter Topology in
 theorem len_slotKer (P : Profile G) :
     len (F.slotKer B w P) = F.fam.ρ * (B.mass - F.intensity.m (P ⊓ B.profile)) := by
   rw [← Valid.slotKer_clip]
@@ -387,9 +386,7 @@ theorem slotLaw : F.SlotLaw where
   dist_slotKer := h.dist_slotKer
   slotKer_congr := h.slotKer_congr
   slotKer_res := h.slotKer_res
-  map_slotKer_res := h.map_slotKer_res
   map_slotKer_rad := h.map_slotKer_rad
-  slotKer_hom := h.slotKer_hom
 
 end Basis
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

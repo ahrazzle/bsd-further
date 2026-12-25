@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Seq
@@ -6,7 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.PP.InstallJoint
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
 import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Weighs
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Pure query realizations on Desk frames
@@ -75,14 +76,21 @@ theorem shift_iso (e : Desk.Iso d₁ d₂) (h₁ : d₁.P.base.PosDef) (i p) :
       (by rw [e.anc_surj.range_eq, Finset.coe_univ]), QMat.diagId_univ]
   rw [shift, shift, Kit.M, Kit.M, ← h, pulseCol_comp,
     r.due_comp i p (f := e.anc) ⟨e.anc.injective, e.anc_surj⟩]
-  hmat [he]
+  simp only [HMat.quad, qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq he]
 
 omit [Fintype I] in
 private theorem quad_scalar (A : HMat I) (x : QCol I) (q : ℍ) :
     A.quad (x * QMat.scalar q) = Quaternion.normSq q * A.quad x := by
   have h : QMat.scalar q * (QMat.scalar q).adj = Quaternion.normSq q • 1 := by
     rw [QMat.adj_scalar, ← QMat.scalar_mul, Quaternion.self_mul_star, QMat.scalar_real]
-  hmat [h]
+  rw [HMat.quad, HMat.quad]
+  calc ((x * QMat.scalar q).adj * A.mat * (x * QMat.scalar q)).tr
+      = ((QMat.scalar q).adj * ((x.adj * A.mat * x) * QMat.scalar q)).tr := by
+        simp only [qmat_simp, QMat.mul_assoc]
+    _ = ((x.adj * A.mat * x) * (QMat.scalar q * (QMat.scalar q).adj)).tr := by
+        rw [QMat.tr_mul_comm, QMat.mul_assoc]
+    _ = Quaternion.normSq q * (x.adj * A.mat * x).tr := by
+        rw [h, QMat.mul_smul, QMat.mul_one, QMat.tr_smul]
 
 variable [r.QueryLaw]
 

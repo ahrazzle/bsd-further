@@ -23,27 +23,26 @@ namespace OAI.NumberTheory.BSD.RADCOM.Budget
 open Filter
 
 /-- D² as real. -/
-def dsq (D : ℕ) : ℝ := (D : ℝ)^2
+def dsq (D : ℕ) : ℝ := (D : ℝ) ^ 2
 
-def Based (g : Ground) (s : ℕ → Set KB) : Prop :=
-  ∃ F : NF, ↑F ≤ g ∧ ∀ᶠ D in divFilter, s D ⊆ F
+def Based (g : Ground) (s : ℕ → Set KB) : Prop := ∃ F : NF, ↑F ≤ g ∧ ∀ᶠ D in divFilter, s D ⊆ F
 
 def Low {r : RP} (v : Abs r) (h : ℝ) (s : ℕ → Set KB) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ D in divFilter, ∀ x ∈ s D, v.abs x ≤ Real.exp (dsq D * (h + ε))
 
 /-- The pointwise bound on a single element (no scaling). -/
-def Covers (b : Bill) (x : KB) : Prop :=
-  ∀ ⦃r⦄ (v : Abs r), v.abs x ≤ Real.exp (b v)
+def Covers (b : Bill) (x : KB) : Prop := ∀ ⦃r⦄ (v : Abs r), v.abs x ≤ Real.exp (b v)
 
 def Pays (d : Bill) (s : ℕ → Set KB) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ D in divFilter,
-    ∃ e : Bill, 0 ≤ e ∧ e.deg ≤ ε ∧ ∀ x ∈ s D, Covers (dsq D • (d + e)) x
+  ∀ ε : ℝ,
+    0 < ε
+      → ∀ᶠ D in divFilter,
+        ∃ e : Bill, 0 ≤ e ∧ e.deg ≤ ε ∧ ∀ x ∈ s D, Covers (dsq D • (d + e)) x
 
 def entries {m n : ℕ → Type*} (A : ∀ D, Matrix (m D) (n D) KB) (D : ℕ) : Set KB :=
   {x | ∃ i j, A D i j = x}
 
-def values {ι : ℕ → Sort*} (f : ∀ D, ι D → KB) (D : ℕ) : Set KB :=
-  Set.range (f D)
+def values {ι : ℕ → Sort*} (f : ∀ D, ι D → KB) (D : ℕ) : Set KB := Set.range (f D)
 
 def scalar (f : ℕ → KB) (D : ℕ) : Set KB := {f D}
 
@@ -173,11 +172,6 @@ lemma pays_of_covers (h : ∀ᶠ D in divFilter, ∀ x ∈ s D, Covers (dsq D �
 lemma low_zero : Low v u (fun _ => {0}) := by simp [Low, Real.exp_nonneg]
 lemma pays_zero : Pays a (fun _ => {0}) := pays_of_covers (by simp)
 lemma based_zero : Based g (fun _ => {0}) := by simp [based_iff_via]
-
-lemma low_one : Low v 0 (fun _ => {1}) := by
-  intro ε hε
-  filter_upwards with D
-  simpa [Real.one_le_exp_iff] using mul_nonneg (dsq_nonneg D) hε.le
 
 lemma pays_one : Pays 0 (fun _ => {1}) := pays_of_covers (by simp [Covers])
 lemma based_one : Based g (fun _ => {1}) := by simp [based_iff_via]

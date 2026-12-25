@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Tuner
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Charts
@@ -29,15 +30,5 @@ structure Page.Initial (p : Page T E (Fin g)) (W R : ℝ) (k : ℕ) : Prop where
 lemma Page.Initial.sub {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ}
     (h : p.Initial W R k) : E.packetField k ≤ T.big :=
   h.field.symm.le.trans T.le
-
-/-- Charts and prices on initial pages. -/
-class LaunchAPI : Prop where
-  charts {T : First} [T.Valid] {E : Curve} {g : ℕ} {p : Page T E (Fin g)}
-      {W R : ℝ} {k : ℕ} (h : p.Initial W R k) :
-    ∃ U, Charts (p.tuner W R) U R W k
-  prices (E : Curve) (C₀ : ℝ) :
-    ∃ C > 0, ∀ {T : First} [T.Valid] (_ : T.Price C₀)
-      {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ} (h : p.Initial W R k),
-      Prices (p.A W) (p.tuner W R) R W C k h.sub
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

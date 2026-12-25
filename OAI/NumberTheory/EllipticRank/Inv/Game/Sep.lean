@@ -1,6 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.Topology
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Topology.Sion
 
 @[expose] public section
 noncomputable section
@@ -8,59 +12,42 @@ namespace OAI.NumberTheory.EllipticRank.Inv.Palette
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
-/-- Separate from open negative orthant by probability weights on coordinates. -/
-theorem frequencies (s : Set (ι → ℝ)) (cs : Convex ℝ s)
-    (no : ∀ x ∈ s, ¬∀ i, x i < 0) :
-    ∃ p : ι → ℝ, (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ ∀ x ∈ s, 0 ≤ ∑ i, p i * x i := by
+/--
+If no point of a convex set is negative in every coordinate, some probability weights make every
+point nonnegative on average. This is Sion's minimax theorem for `p, x ↦ -∑ i, p i * x i`, with `p`
+in the simplex and `x` in the set.
+-/
+theorem frequencies (s : Set (ι → ℝ)) (cs : Convex ℝ s) (no : ∀ x ∈ s, ¬ ∀ i, x i < 0)
+    : ∃ p : ι → ℝ, (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ ∀ x ∈ s, 0 ≤ ∑ i, p i * x i := by
   classical
-  rcases s.eq_empty_or_nonempty with rfl | ⟨x,hx⟩
-  · exact ⟨Pi.single (Classical.ofNonempty : ι) 1,
-      fun i => by rw [Pi.single_apply]; split <;> simp,by simp [Pi.single_apply],by simp⟩
-  let t := Set.univ.pi (fun _ : ι => Set.Iio (0:ℝ))
-  have ot : IsOpen t := isOpen_set_pi (Set.finite_univ) fun _ _ => isOpen_Iio
-  have ct : Convex ℝ t := convex_pi (fun _ _ => convex_Iio _)
-  obtain ⟨f,u,lo,hi⟩ := geometric_hahn_banach_open ct ot cs
-    (Set.disjoint_left.mpr (fun y h hy => no y hy (fun i => h i (Set.mem_univ i))))
-  -- All nonpositive vectors are in the closure.
-
-  have up (y : ι → ℝ) (hy : y ≤ 0) : f y ≤ u := by
-    have hy' : y ∈ closure t := by
-      simp only [t,closure_pi_set,closure_Iio]
-      exact fun i _ => hy i
-    exact closure_minimal (t := {y | f y ≤ u}) (fun z hz => (lo z hz).le)
-      (isClosed_le f.continuous continuous_const) hy'
-  have nn : 0 ≤ u := by simpa using up 0 le_rfl
-  let e (i : ι) : ι → ℝ := Pi.single i 1
-  let g i := f (e i)
-  have ng i : 0 ≤ g i := by
-    by_contra! h
-    let a := (u+1)/g i
-    have ha : a < 0 := div_neg_of_pos_of_neg (by linarith) h
-    have k := up (a • e i) (fun j => mul_nonpos_of_nonpos_of_nonneg ha.le
-      (show 0 ≤ e i j by simp only [e,Pi.single_apply]; split <;> simp))
-    rw [map_smul,smul_eq_mul] at k
-    change (u+1)/g i * g i ≤ u at k
-    rw [div_mul_cancel₀ _ h.ne] at k
-    linarith
-  have rep (y) : f y = ∑ i, g i * y i := by
-    conv => lhs; rw [← Finset.univ_sum_single y,map_sum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    have r : Pi.single i (y i) = y i • e i := by
-      ext
-      simp [Pi.single_apply,e]
-    rw [r,map_smul,smul_eq_mul,mul_comm]
-  have pos : 0 < ∑ i, g i := by
-    by_contra! h
-    have ge i : g i = 0 := le_antisymm
-      ((Finset.single_le_sum (f := g) (fun i _ => ng i) (Finset.mem_univ i)).trans h)
-      (ng i)
-    have k := (lo (fun _ => -1) (fun _ _ => show (-1:ℝ) < 0 by norm_num)).trans_le (hi x hx)
-    rw [rep,rep] at k
-    simp [ge] at k
-  refine ⟨fun i => (∑ j, g j)⁻¹ * g i,fun i => mul_nonneg (by positivity) (ng i),?_,?_⟩
-  · rw [← Finset.mul_sum,inv_mul_cancel₀ pos.ne']
-  · intro y hy
-    simp only [mul_assoc,← Finset.mul_sum,← rep]
-    exact mul_nonneg (by positivity) (nn.trans (hi y hy))
+  let D : Set (ι → ℝ) := convexHull ℝ (Set.range fun i => Pi.single i 1)
+  have cD : Convex ℝ D := convex_convexHull ..
+  have kD : IsCompact D := (Set.finite_range _).isCompact_convexHull ℝ
+  have vertex i : Pi.single i 1 ∈ D := subset_convexHull _ _ ⟨i, rfl⟩
+  have weights : D ⊆ {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} := by
+    refine convexHull_min ?_ fun p hp q hq a b ha hb hab => ⟨fun i => ?_, ?_⟩
+    · rintro _ ⟨i, rfl⟩
+      exact ⟨Pi.single_nonneg.mpr zero_le_one, by simp⟩
+    · exact add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i))
+    · simp [Finset.sum_add_distrib, ← Finset.mul_sum, hp.2, hq.2, hab]
+  by_contra! bad
+  let B := -dotProductBilin (m := ι) ℝ ℝ (A := ℝ)
+  have cB x : Continuous (B · x) := (B.flip x).continuous_of_finiteDimensional
+  obtain ⟨T, hT⟩ := (LowerSemicontinuousOn.disjoint_biInter_preimage_Iic_iff_exists_finset
+    kD (f := fun x => (B · x)) (I := s) (c := 0)
+      fun x _ => (cB x).lowerSemicontinuous.lowerSemicontinuousOn _).mp <|
+    Set.disjoint_left.mpr fun p hp h => by
+      obtain ⟨x, hx, lt⟩ := bad p (weights hp).1 (weights hp).2
+      have := Set.mem_iInter₂.mp h x hx
+      simp [B, dotProductBilin, dotProduct] at this
+      linarith
+  obtain ⟨y, hy, h⟩ := Sion.exists_lt_iInf_of_lt_iInf_of_finite (Y := s) (f := (B · ·)) (t := 0)
+    ⟨_, vertex (Classical.arbitrary ι)⟩ kD
+    (fun x _ => (cB x).lowerSemicontinuous.lowerSemicontinuousOn _)
+    (fun x _ => ((B.flip x).convexOn cD).quasiconvexOn) cs
+    (fun p _ => (B p).continuous_of_finiteDimensional.upperSemicontinuous.upperSemicontinuousOn _)
+    (fun p _ => ((B p).concaveOn cs).quasiconcaveOn) cD
+    (T.finite_toSet.image Subtype.val) (by simp) (by simpa using hT)
+  exact no y hy fun i => by simpa [B, dotProductBilin] using h _ (vertex i)
 
 end OAI.NumberTheory.EllipticRank.Inv.Palette

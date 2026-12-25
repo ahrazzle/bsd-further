@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Factor
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Transfer of image inclusion over nonarchimedean places -/
 
@@ -25,9 +24,12 @@ lemma patch_sum_im_le {A : ι → X.Mat Y} {U : W.C.Cut}
   · rintro B D ⟨b,u⟩ ⟨d,v⟩
     refine ⟨b.add d,?_⟩
     rw [W.patch_add p b d]
-    chase only [u,v,W.patch_on S h c B,W.patch_on S h c D]
+    intro x hx
+    obtain ⟨y, _, rfl⟩ := Arr.mem_im.mp hx
+    rw [Arr.add_apply ((W.patch_on S h c B).par (W.patch_on S h c D))]
+    exact U.add_mem (u (Arr.apply_mem_im _ _)) (v (Arr.apply_mem_im _ _))
   · rw [W.patch_zero S p c hx hy e]
-    chase
+    simp
 
 variable {q : Nat.Primes} {S : Zone (some q)} {B : X.Mat Y}
 
@@ -49,6 +51,6 @@ lemma patch_im_le_sup {A : ∀ i, (Z i).Mat Y} (p : 0 ≤ h)
   · intro i hi
     rw [W.patch_comp_zero p (ha i hi) (l i hi)]
     apply le_trans _ (Finset.le_sup (f := fun j => (W.patch S h c (A j)).im) hi)
-    chase
+    exact Arr.im_comp_le_im ..
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

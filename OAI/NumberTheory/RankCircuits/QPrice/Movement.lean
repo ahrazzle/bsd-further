@@ -51,8 +51,7 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 open Layout (atom)
 
@@ -96,9 +95,9 @@ lemma move_leg_left (L : Layout S Y) (T : X × Y → K) (a b : S) :
 
 structure Bearing (a b : S) (d : ℝ) : Prop where
   nn : 0 ≤ d
-  move {X Y : Type} [Finite X] [Finite Y] (L : Layout S Y) (T) :
-    |p.real ((Layout.atom a X).prod L) T - p.real ((Layout.atom b X).prod L) T| ≤
-      d * Real.log (Nat.card X)
+  move {X Y : Type} [Finite X] [Finite Y] (L : Layout S Y) (T)
+    : |p.real ((Layout.atom a X).prod L) T - p.real ((Layout.atom b X).prod L) T|
+      ≤ d * Real.log (Nat.card X)
 
 lemma Bearing.one (L : Layout I X) (T : X → K) (f g : I → S) (i : I)
     (h : ∀ j ≠ i, f j = g j) {d : ℝ} (hd : p.Bearing (f i) (g i) d) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Radial
 public import OAI.NumberTheory.EllipticRank.Rebase.Knot
@@ -8,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
-open ScaleSeq
 
 open OAI.NumberTheory.RankCircuits.HX.Obj
 
@@ -20,12 +19,12 @@ structure Reed (s : Slot) {X : Slot → C.Obj}
     (r : ∀ t, X s ⟶ₕ X t) (p : ∀ t, RadialView (X t))
     (u : ∀ t, (X t).Sub) (m : G.R) : Prop where
   mod : s.Mod G
-  radial {t} : t.Carve s → (p t).On t.a t.b
-  comm {t} : t.Carve s → ∀ x, (r t).comp (p s x) = (p t x).comp (r t)
-  surj {t} : t.Carve s → (r t).Surjective
-  rank {t} : t.Carve s → ((p s).slice t.a t.b).rank = (X t).dim
-  preserves {t} : t.Carve s → (r t).image (u s) ≤ u t
-  dim {t} : t.Carve s → (u t).dim = m * G.res t.mu
+  radial {t} : t.RadSub s → (p t).On t.a t.b
+  comm {t} : t.RadSub s → ∀ x, (r t).comp (p s x) = (p t x).comp (r t)
+  surj {t} : t.RadSub s → (r t).Surjective
+  rank {t} : t.RadSub s → ((p s).slice t.a t.b).rank = (X t).dim
+  preserves {t} : t.RadSub s → (r t).image (u s) ≤ u t
+  dim {t} : t.RadSub s → (u t).dim = m * G.res t.mu
 
 namespace Reed
 variable {s : Slot} {X : Slot → C.Obj}
@@ -37,7 +36,7 @@ include h
 theorem base : (p s).On s.a s.b := h.radial (.refl _)
 
 -- Kernel argument as Rectangle.ResSlice.
-theorem ker {t : Slot} (ht : t.Carve s) : (r t).ker = ((p s).slice t.a t.b).ker := by
+theorem ker {t : Slot} (ht : t.RadSub s) : (r t).ker = ((p s).slice t.a t.b).ker := by
   symm
   apply Sub.eq_of_le_of_dim_ge
   · intro _ x i
@@ -51,7 +50,7 @@ theorem ker {t : Slot} (ht : t.Carve s) : (r t).ker = ((p s).slice t.a t.b).ker 
       (h.rank ht).trans (h.surj ht).rank.symm
     linarith [(r t).dim_ker_add_range, ((p s).slice t.a t.b).dim_ker_add_range]
 
-theorem dim_image {t : Slot} (ht : t.Carve s) :
+theorem dim_image {t : Slot} (ht : t.RadSub s) :
     ((r t).image (u s)).dim = (((p s).slice t.a t.b).image (u s)).dim := by
   have d := (r t).dim_inf_ker_add_image (u s)
   rw [h.ker ht] at d
@@ -64,7 +63,7 @@ theorem bound {x y} (c : s.Cell x y) :
     apply le_trans _ (show (⊥ : (X s).Sub).dim ≤ 0 by rw [Sub.dim_bot])
     apply Sub.dim_mono
     rw [Hom.image_le]; intro _ z _; simp
-  have i := Slot.Carve.trim s x y
+  have i := Slot.RadSub.trim s x y
   have b := Sub.dim_mono (h.preserves i)
   rwa [h.dim_image i,h.dim i,(c.trim l).1,(c.trim l).2,c.trim_mu l] at b
 
@@ -102,12 +101,12 @@ theorem stable (x) : (p s x).image (u s) ≤ u s := by
   rw [← k]
   ring
 
-theorem image {t : Slot} (ht : t.Carve s) :
+theorem image {t : Slot} (ht : t.RadSub s) :
     (r t).image (u s) = u t := by
   apply Sub.eq_of_le_of_dim_ge (h.preserves ht)
   rw [h.dim_image ht,h.tight ht.cell,h.dim ht,ht.muOn]
 
-theorem split_inj {l t} (d : s.SplitCell l t) :
+theorem split_inj {l t} (d : s.Sisters l t) :
     ((r l).pair (r t)).Injective := by
   rw [Hom.injective_iff]
   intro x e
@@ -117,7 +116,7 @@ theorem split_inj {l t} (d : s.SplitCell l t) :
   rw [← Hom.mem_ker,h.ker d.right,d.2.2.1,RadialView.slice,h.base.right] at v
   simpa [u] using v
 
-theorem split {l t} (d : s.SplitCell l t) :
+theorem split {l t} (d : s.Sisters l t) :
     ((r l).pair (r t)).image (u s) = (u l).prod (u t) := by
   apply Sub.eq_of_le_of_dim_ge
   · rw [Hom.image_le]; intro _ x i

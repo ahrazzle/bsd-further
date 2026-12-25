@@ -156,9 +156,11 @@ end PacketRF
 variable {W : Coh} [W.Zonal] {P : GoodSet} {E : Curve} {p : Nat.Primes} {d : ℝ}
 
 namespace Sheet.Table.IsRFPacketFam
-variable {ι : Type*} {t : Set ι} {a : ι → ℝ} {σ : ι → W.RFPacket E}
-    {F : W.C.RF} (h : F.IsRFPacketFam P t a σ)
-    (hp : p ∈ P) (hd : 0 ≤ d) {B : Box} {w : ℝ} (bundle : W.Bundle (F.S B w))
+variable
+  {ι : Type*} {t : Set ι} {a : ι → ℝ} {σ : ι → W.RFPacket E} {F : W.C.RF}
+  (h : F.IsRFPacketFam P t a σ)
+  (hp : p ∈ P) (hd : 0 ≤ d)
+  {B : Box} {w : ℝ} (bundle : W.Bundle (F.S B w))
 
 include h hp hd bundle
 
@@ -172,9 +174,10 @@ lemma spec_fam :
 end Sheet.Table.IsRFPacketFam
 
 namespace PacketRF.Laws
-variable [W.RRegular P] {q : PacketRF W P E} {c : ℝ} (h : q.Laws s c)
-    (a : (WallDom.rat s).Valid A) (pd : A.PosDefOn s) (diag : A.Diagonal)
-    (hp : p ∈ P) (hd : 0 ≤ d)
+variable
+  [W.RRegular P]
+  {q : PacketRF W P E} {c : ℝ} (h : q.Laws s c)
+  (a : (WallDom.rat s).Valid A) (pd : A.PosDefOn s) (diag : A.Diagonal) (hp : p ∈ P) (hd : 0 ≤ d)
 include h a pd diag hp hd
 
 lemma spec_fam (B w) :

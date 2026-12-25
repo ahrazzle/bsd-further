@@ -15,19 +15,19 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace Pen
 
-/-- The predicate defines an upper subset in positive definite widths,
-open for rescaling. We will use this especially along diagonals. -/
+/--
+The predicate defines an upper subset in positive definite widths,
+open for rescaling. We will use this especially along diagonals.
+-/
 structure PDOpen (s : Finset ℕ) (p : HMat ℕ → Prop) : Prop where
   upper {A B : HMat ℕ} : A.PD s → p A → B.PD s → A ≤ B → p B
   scale {A : HMat ℕ} : A.PD s → p A → ∀ᶠ t : ℝ in nhds 1, p (t • A)
 
 /-- The diagonal grid restricted by a predicate. -/
-def dpSet (s : Finset ℕ) (p : HMat ℕ → Prop) : Set (HMat ℕ) :=
-  {A | A.DP s ∧ p A}
+def dpSet (s : Finset ℕ) (p : HMat ℕ → Prop) : Set (HMat ℕ) := {A | A.DP s ∧ p A}
 
 /-- Widths dominating a diagonal satisfying the predicate. -/
-def dpHull (s : Finset ℕ) (p : HMat ℕ → Prop) : Set (HMat ℕ) :=
-  hull s (dpSet s p)
+def dpHull (s : Finset ℕ) (p : HMat ℕ → Prop) : Set (HMat ℕ) := hull s (dpSet s p)
 
 end Pen
 

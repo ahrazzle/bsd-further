@@ -23,15 +23,18 @@ lemma v_fin (x) : (fin e).v x = ‖e x‖ := rfl
 instance : Mist.Ultra (fin e).v :=
   ⟨fun x y ↦ by simp only [v_fin,map_add]; exact PadicComplex.isNonarchimedean ..⟩
 
-@[mist_rule] lemma inf_nat (n : ℕ) : (inf g).v (n:ℂ) = n := by rw [v_inf]; simp
+@[cash_rule] lemma inf_nat (n : ℕ) : (inf g).v (n:ℂ) = n := by rw [v_inf]; simp
 
-@[mist_rule] lemma inf_num (n : ℕ) [n.AtLeastTwo] :
+@[cash_rule] lemma inf_num (n : ℕ) [n.AtLeastTwo] :
     (inf g).v (OfNat.ofNat n) = n := inf_nat g n
 
-@[mist_rule] lemma inf_int (n : ℤ) : (inf g).v (n:ℂ) = |(n:ℝ)| := by rw [v_inf]; simp
+@[cash_rule] lemma inf_int (n : ℤ) : (inf g).v (n:ℂ) = |(n:ℝ)| := by rw [v_inf]; simp
 
 lemma not_ultra : ¬ Mist.Ultra (inf g).v := by
-  intro h; mist only [(inf g).v 2]
+  intro h
+  have two := Mist.Ultra.nat (inf g).v 2
+  rw [inf_nat] at two
+  norm_num at two
 
 lemma v_rat_fin (q : ℚ) : (fin e).v (q:ℂ) = ‖(q:ℚ_[p.val])‖ := by
   rw [v_fin,map_ratCast,←PadicComplex.norm_extends']
@@ -45,18 +48,18 @@ lemma v_nat_fin (n : ℕ) : (fin e).v (n:ℂ) = ‖(n:ℚ_[p.val])‖ := by
   simpa using v_rat_fin e n
 
 lemma v_int_unit (n : ℤ) : (fin e).v (n:ℂ) = 1 ↔ ¬(p.val:ℤ) ∣ n := by
-  mist only [show (fin e).v (n:ℂ) < 1 ↔ _ by rw [v_int_fin,Padic.norm_intCast_lt_one_iff]]
+  xtrop +cash only [show (fin e).v (n:ℂ) < 1 ↔ _ by rw [v_int_fin,Padic.norm_intCast_lt_one_iff]]
 
 lemma v_nat_unit (n : ℕ) : (fin e).v (n:ℂ) = 1 ↔ ¬p.val ∣ n := by exact_mod_cast v_int_unit e n
 
-@[mist_rule] lemma v_p : (fin e).v (p.val:ℂ) = (p.val:ℝ)⁻¹ := by
+@[cash_rule] lemma v_p : (fin e).v (p.val:ℂ) = (p.val:ℝ)⁻¹ := by
   rw [v_nat_fin,Padic.norm_p]
 
 lemma v_int_both (n : ℤ) (h : n ≠ 0) :
     1 ≤ |(n:ℝ)| ∧ |(n:ℝ)|⁻¹ ≤ w.v (n:ℂ) ∧ w.v (n:ℂ) ≤ |(n:ℝ)| := by
   have one : 1 ≤ |(n:ℝ)| := by exact_mod_cast show (1:ℤ) ≤ |n| by have := abs_pos.mpr h; omega
   cases w with
-  | inf => mist only [one]
+  | inf => xtrop +cash only [one]
   | @fin p e =>
     refine ⟨one,?_,(Mist.Ultra.int _ n).trans one⟩
     let k := padicValInt p.val n
@@ -74,36 +77,48 @@ lemma v_of_pow {z : ℂ} {n : ℕ} (hn : 0 < n) (h : z^n = 1) : w.v z = 1 := by
   apply pow_left_inj₀ (w.v.nonneg z) zero_le_one hn.ne' |>.mp
   rw [← map_pow,h,map_one,one_pow]
 
-@[mist_rule, simp] lemma v_phase (x y) : w.v (phase x y) = 1 := by
+@[simp, cash_rule] lemma v_phase (x y) : w.v (phase x y) = 1 := by
   obtain ⟨_,h,d⟩ := phase_tors x y
   exact w.v_of_pow h d
 
-@[mist_rule, simp] lemma v_chi {n} (x y : Grid n) : w.v (Grid.chi n x y) = 1 := by simp [Grid.chi_def]
+@[simp, cash_rule] lemma v_chi {n} (x y : Grid n) : w.v (Grid.chi n x y) = 1 := by
+  simp [Grid.chi_def]
 
 /-- Archimedean loss. -/
 def loss : World → ℝ → ℝ
   | .inf _, r => r
   | .fin _, _ => 1
 
-@[simp, mist_rule] lemma loss_inf (r) : (inf g).loss r = r := rfl
+@[simp, cash_rule] lemma loss_inf (r) : (inf g).loss r = r := rfl
 
-@[mist_rule] lemma loss_ultra [Mist.Ultra w.v] (r) : w.loss r = 1 := by
+@[cash_rule] lemma loss_ultra [Mist.Ultra w.v] (r) : w.loss r = 1 := by
   cases w with
   | inf g => exact (not_ultra g inferInstance).elim
   | fin => rfl
 
 @[simp] lemma loss_fin (r) : (fin e).loss r = 1 := rfl
 
-@[mist_rule] lemma loss_cases (r) :
+@[cash_rule lhs] lemma loss_cases (r) :
     (w.loss r = r ∧ ¬Mist.Ultra w.v) ∨ (w.loss r = 1 ∧ Mist.Ultra w.v) := by
   cases w with
   | inf => exact .inl ⟨rfl, not_ultra _⟩
   | fin => exact .inr ⟨rfl,inferInstance⟩
 
+@[cash_rule lhs] lemma loss_eq_or (r) : w.loss r = r ∨ w.loss r = 1 :=
+  (w.loss_cases r).imp And.left And.left
+
+lemma loss_one : w.loss 1 = 1 := by cases w <;> rfl
+
+lemma loss_mono {r s : ℝ} (h : r ≤ s) : w.loss r ≤ w.loss s := by cases w <;> simp [h]
+
+lemma loss_pos {r : ℝ} (h : 0 < r) : 0 < w.loss r := by cases w <;> simp [h]
+
+lemma loss_mul (r s : ℝ) : w.loss (r * s) = w.loss r * w.loss s := by cases w <;> simp
+
 lemma v_add (x y) : w.v (x+y) ≤ w.loss 2 * max (w.v x) (w.v y) := by
   cases w with
-  | inf g => rw [loss_inf]; mist only [(inf g).v.add_le x y]
-  | fin => mist only
+  | inf g => rw [loss_inf]; cash only [(inf g).v.add_le x y]
+  | fin => cash only
 
 lemma v_sub (x y) : w.v (x-y) ≤ w.loss 2 * max (w.v x) (w.v y) := by
   simpa [sub_eq_add_neg] using w.v_add x (-y)

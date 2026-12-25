@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Emit
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Peal
@@ -14,14 +15,14 @@ In particular the representative inputs are the same across **all**
 outer beats, not just modulo equality of points.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open CT C02 Fan
 open OAI.NumberTheory.HeckeWeil G AR Ent
 
-structure Setlist (F : NF) (M : Tape.WeightPlan) (S : Finset Nat.Primes)
-    (C : ℝ) {τ : Type} (Δ : Stamp.Decor τ) where
+structure Setlist
+    (F : NF) (M : Tape.WeightPlan) (S : Finset Nat.Primes) (C : ℝ)
+    {τ : Type} (Δ : Stamp.Decor τ) where
   camp : Camp F M S
   grammar : Grammar (world F M S)
   reads : grammar.Reads camp.deck C
@@ -30,16 +31,15 @@ structure Setlist (F : NF) (M : Tape.WeightPlan) (S : Finset Nat.Primes)
 
 variable {F : NF} {M : Tape.WeightPlan} {S : Finset Nat.Primes}
 
-abbrev Ranges (F : NF) (S : Finset Nat.Primes) (A : Rows ℕ) :=
-  ∀ v : Tape.Local F S, Range v.val.1 A
+abbrev Ranges (F : NF) (S : Finset Nat.Primes) (A : Rows ℕ) := ∀ v : Tape.Local F S, Range v.val.1 A
 
 namespace Ranges
 
 variable {A : Rows ℕ}
 
 /-- Same path used for comparison. -/
-def path (M : Tape.WeightPlan) (x : Ranges F S A) : Path F S (copies N A) :=
-  fun i v t y => ((x v (t / CT.rate i)).rep N).ship M i y.n y.t
+def path (M : Tape.WeightPlan) (x : Ranges F S A) : Path F S (copies N A) := fun i v t y =>
+  ((x v (t / CT.rate i)).rep N).ship M i y.n y.t
 
 lemma route (x : Ranges F S A) (i : ℕ) (v : Tape.Local F S) (t : ℝ) :
     (x.path M).route M i v t = ((x v (t / CT.rate i)).rep N).slip M i := rfl
@@ -51,8 +51,7 @@ lemma ledger (x : Ranges F S A) (D : TPM.Deck E)
   Vox.drops_ship ..
 
 /-- Uniform records. -/
-def records (F : NF) (S : Finset Nat.Primes) (A : Rows ℕ) : Ranges F S A :=
-  fun _ => Vox.record _ _
+def records (F : NF) (S : Finset Nat.Primes) (A : Rows ℕ) : Ranges F S A := fun _ => Vox.record _ _
 
 lemma static (D : TPM.Deck E) :
     ((records F S A).path M).Static M D 1 := by
@@ -76,8 +75,7 @@ lemma play {D : TPM.Deck E} {R : Tape.Request F M} {W : Tape.Modulus}
 end Ranges
 
 namespace Setlist
-variable {C : ℝ} {τ : Type} {Δ : Stamp.Decor τ}
-  (q : Setlist F M S C Δ)
+variable {C : ℝ} {τ : Type} {Δ : Stamp.Decor τ} (q : Setlist F M S C Δ)
 
 abbrev rhythm := q.camp.rhythm.outer
 abbrev Beat := q.rhythm.Beat
@@ -85,8 +83,8 @@ abbrev signals := q.concert.U.signals q.grammar
 abbrev room := q.rhythm.zoom (q.concert.U.room q.grammar)
 
 /-- One tuned room. -/
-@[instance_reducible] def bell (a : q.Beat) :
-    Bell q.camp.deck M a.v.val.1 a.i Δ where
+@[instance_reducible]
+def bell (a : q.Beat) : Bell q.camp.deck M a.v.val.1 a.i Δ where
   F := q.concert.U a
   works := q.concert.works a
   s := q.camp.outer a.i a.v a.j
@@ -102,8 +100,8 @@ structure Tune (m fee : ℝ) (x : Ranges F S A) : Prop where
   ok : q.grammar.OK (rackReg (copies N A)) fee ((x.path M).route M)
 
 /-- The family of printed rays in all rooms. -/
-def song (x : Ranges F S A) : q.concert.U.Song (rackReg (copies N A)) :=
-  fun a t => (q.bell a).out (x a.v (t / CT.rate a.i))
+def song (x : Ranges F S A) : q.concert.U.Song (rackReg (copies N A)) := fun a t =>
+  (q.bell a).out (x a.v (t / CT.rate a.i))
 
 lemma song_zero (h : q.Tune m fee x) (a : q.Beat) : q.song x a 0 = 0 := by
   rw [song, zero_div]
@@ -152,8 +150,7 @@ lemma surf (h : q.Tune m fee x) :
     have e := (h.good a.v).echo (div_pos ht (rate_pos a.i)).le
     exact ⟨⟨_, (q.bell a).align e.full, rfl⟩, (q.bell a).exact_out e⟩
 
-def wave (h : q.Tune m fee x) : q.signals.Var (rackReg (copies N A)) :=
-  ⟨fee, q.song x, _, q.surf h⟩
+def wave (h : q.Tune m fee x) : q.signals.Var (rackReg (copies N A)) := ⟨fee, q.song x, _, q.surf h⟩
 
 lemma play {A : Reg M.scale} {x : Ranges F S (labels A)} (h : q.Tune m fee x) (a : q.Beat) (t : ℝ) :
     (q.room a).play (q.wave h) t = (q.bell a).send (x a.v t) := by
@@ -168,7 +165,8 @@ lemma record_tune (A : Reg M.scale) :
   good _ := Records.good ..
   ok := q.reads.static _ zero_le_one (Ranges.static _)
 
-@[instance_reducible] def buoy : Buoy M.scale q.signals where
+@[instance_reducible]
+def buoy : Buoy M.scale q.signals where
   r := tapeRecode M
   anchor A := q.wave (q.record_tune A)
   free _ := le_rfl

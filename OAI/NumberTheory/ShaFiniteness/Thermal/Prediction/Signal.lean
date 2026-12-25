@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Regret.Basic
@@ -15,9 +16,11 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter MeasureTheory
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
-  (r : Frame D) (n : ℕ)
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  {D : Input p ι L} (r : Frame D)
+  (n : ℕ)
 
 section
 variable (l : Option ι)
@@ -38,8 +41,8 @@ variable (i : ι)
 def signal : Track r.Tan where
   atZ := r.strike n (some i)
   anti _ _ h := r.gate_mono n (antitone_cut _ h)
-  finite := ((D.step (some i)).image (r.gate n)).subset
-    (by rintro _ ⟨z,rfl⟩; exact ⟨_,⟨z,rfl⟩,rfl⟩)
+  finite :=
+    ((D.step (some i)).image (r.gate n)).subset (by rintro _ ⟨z, rfl⟩; exact ⟨_, ⟨z, rfl⟩, rfl⟩)
   low := (eventually_lt_atBot _).mono fun _ => r.strike_low n _
   high := (eventually_gt_atTop _).mono fun _ => r.strike_high n _
 

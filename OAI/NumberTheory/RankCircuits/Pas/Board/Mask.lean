@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Board.Tune
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Board.Tune
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth Matrix
 
@@ -70,7 +70,6 @@ lemma zRot_mul_inv (σ : HPerm S) : zRot σ * zRot σ⁻¹ = 1 := by
   simp only [mul_apply, one_apply,of_apply,ite_mul,one_mul,zero_mul]; simp
 
 namespace Board
-set_option synthInstance.maxSize 4096
 
 def mask (b : Board S X) (c : Swatch S) : X.End :=
   b.seat (zMask c)
@@ -79,8 +78,6 @@ def rot (b : Board S X) (σ : HPerm S) : X.Aut :=
   b.mount (zRot σ) (zRot σ⁻¹)
 
 @[legal] theorem legal_mask : Legal (@mask G _ C) := by unfold mask; legal
-@[legal] theorem legal_rot : Legal (@rot G _ C) := by unfold rot; legal
-
 
 namespace Covers
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Ruler
 public import OAI.NumberTheory.RankCircuits.Glaze.Bins
@@ -35,16 +36,16 @@ private lemma census (N m d : ℕ) (np : 100 ≤ N) (big : N^4*N^4 ≤ m) (dd : 
 variable {m : ℕ} [NeZero m]
 
 /-- Torsion transported along point-group automorphism. -/
-def drift (p : Pt ≃+ Pt) : Grid m ≃+ Grid m :=
-  { p.toEquiv.subtypeEquiv (fun x => by
-      change x ∈ grid m ↔ p x ∈ grid m
-      rw [mem_grid,mem_grid,← map_nsmul]
-      exact (map_eq_zero_iff _ p.injective).symm)
-    with map_add' := fun x y => Subtype.ext (p.map_add _ _) }
+def drift (p : Pt ≃+ Pt) : Grid m ≃+ Grid m := {
+  p.toEquiv.subtypeEquiv (fun x => by
+    change x ∈ grid m ↔ p x ∈ grid m
+    rw [mem_grid, mem_grid, ← map_nsmul]
+    exact (map_eq_zero_iff _ p.injective).symm) with
+  map_add' := fun x y => Subtype.ext (p.map_add _ _)
+}
 
 /-- Spectral frequency rotation. -/
-def square (N : ℕ) (p : Pt ≃+ Pt) (x : Grid m) : ℕ × ℕ :=
-  face (bin (N^4) (drift p).toEquiv x)
+def square (N : ℕ) (p : Pt ≃+ Pt) (x : Grid m) : ℕ × ℕ := face (bin (N ^ 4) (drift p).toEquiv x)
 
 lemma square_span {N : ℕ} (np : 0 < N) {p : Pt ≃+ Pt} {x y : Grid m}
     (e : square N p x = square N p y) :
@@ -60,8 +61,7 @@ private lemma square_small (N : ℕ) (p : Pt ≃+ Pt) (x : Grid m)
 
 section
 
-variable (E : Geo) (g : ℂ ≃+* ℂ) {N d : ℕ} {f : Grid m → ℂ}
-    {A : Matrix (Grid m) (Grid m) ℂ}
+variable (E : Geo) (g : ℂ ≃+* ℂ) {N d : ℕ} {f : Grid m → ℂ} {A : Matrix (Grid m) (Grid m) ℂ}
 
 /-- Obtain row-bin approximants. -/
 private lemma bin_approximant (np : 100 ≤ N) (gap : 2*(E.Cgeo:ℝ)^3 < N)

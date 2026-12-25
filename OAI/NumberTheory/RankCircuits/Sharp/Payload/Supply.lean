@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Peel
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.Encoder.Payload
 open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
-
 
 lemma geometric (n : ℕ) (b : ℝ) {h : ℝ} (hh : 0 < h) :
     ∑ i : Fin n, exp (b - i.val / h) ≤ (1+h) * exp b := by
@@ -28,8 +28,7 @@ lemma geometric (n : ℕ) (b : ℝ) {h : ℝ} (hh : 0 < h) :
     field_simp at this
     linarith
 
-def charge (H : ℝ) (N : ℕ) : ℝ :=
-  1 + (H+1) * (N * (1+(H+1)))
+def charge (H : ℝ) (N : ℕ) : ℝ := 1 + (H + 1) * (N * (1 + (H + 1)))
 
 lemma charged {H : ℝ} (hH : 0 < H) (N) : 1 ≤ charge H N :=
   le_add_of_nonneg_right (by positivity)

@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.Panel
 public import OAI.NumberTheory.HeckeWeil.AR.PatchLaw
 
 /-!
@@ -21,21 +21,21 @@ open scoped ENNReal Topology
 
 variable {X : Type*} [Flags X]
 
-/-- Representation of a closed patch with compatible levels on the supported flags. -/
-structure Tiles (D : Set (Obj X)) (μ : Measure (X → ℝ)) (c : ℝ) : Prop extends Panel D where
+/-- The events of the cuts in a maximal flat, before computing the moments. -/
+structure Tiles (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ) : Prop where
+  maximal : MaxFlat S
   finite : IsFiniteMeasure μ
   nonneg : 0 ≤ c
-  mass {U} : U ∈ D → μ.real (seen U) = c * len U
-  seen_cut {x} : x ∈ supported D → ∀ t, seen (cut x t) =ᵐ[μ] {ω | t ≤ ω x}
+  mass {U} : ind U ∈ S → μ.real (seen U) = c * len U
+  seen_cut {x} : x ∈ S → ∀ t, seen (cut x t) =ᵐ[μ] {ω | t ≤ ω x}
   seen_bot : seen (⊥ : Obj X) =ᵐ[μ] (∅ : Set _)
   seen_top : seen (⊤ : Obj X) =ᵐ[μ] univ
-  seen_inf {U V} : U ∈ D → V ∈ D → seen (U ⊓ V) =ᵐ[μ] (seen U ∩ seen V : Set _)
-  seen_sup {U V} : U ∈ D → V ∈ D → seen (U ⊔ V) =ᵐ[μ] (seen U ∪ seen V : Set _)
+  seen_inf {U V} : ind U ∈ S → ind V ∈ S → seen (U ⊓ V) =ᵐ[μ] (seen U ∩ seen V : Set _)
+  seen_sup {U V} : ind U ∈ S → ind V ∈ S → seen (U ⊔ V) =ᵐ[μ] (seen U ∪ seen V : Set _)
 
 namespace Stone
 
-def high (w : World (Obj X)) (x : X) : EReal :=
-  ⨆ t : ℝ, ⨆ (_ : w ∈ holds (cut x t)), (t : EReal)
+def high (w : World (Obj X)) (x : X) : EReal := ⨆ t : ℝ, ⨆ (_ : w ∈ holds (cut x t)), (t : EReal)
 
 def score (w : World (Obj X)) (x : X) : ℝ := (high w x).toReal
 
@@ -136,35 +136,32 @@ lemma lift {A B : Set (X → ℝ)} (ha : MeasurableSet A) (hb : MeasurableSet B)
   exact (ae_map_iff measurable_score.aemeasurable (ha.iff hb)).mpr
     (g.mono fun _ => Iff.of_eq)
 
-lemma Model.tiles (d : Panel D) : Tiles D (ν.map score) c where
-  toPanel := d
-  finite := by have := h.finite; infer_instance
-  nonneg := h.nonneg
+omit h in
+lemma Model.tiles {S : Set X} (m : Model {U | ind U ∈ S} ν c) (d : MaxFlat S) :
+    Tiles S (ν.map score) c where
+  maximal := d
+  finite := by have := m.finite; infer_instance
+  nonneg := m.nonneg
   mass hu := by
     rw [map_measureReal_apply measurable_score (measurableSet_seen _),
-      measureReal_congr (h.preimage_seen _), h.seen hu]
+      measureReal_congr (m.preimage_seen _), m.seen hu]
   seen_cut hx t := lift (measurableSet_seen _)
     (measurableSet_le measurable_const (measurable_pi_apply _))
-    ((h.preimage_seen _).trans (h.iff_score hx t))
+    ((m.preimage_seen _).trans (m.iff_score (fun u => d.cut_mem hx u) t))
   seen_bot := lift (measurableSet_seen _) .empty <|
-    (h.preimage_seen _).trans (h.ae_bot.mono fun _ => eq_false)
-  seen_top := lift (measurableSet_seen _) .univ <| (h.preimage_seen _).trans (by simp [holds_top])
+    (m.preimage_seen _).trans (m.ae_bot.mono fun _ => eq_false)
+  seen_top := lift (measurableSet_seen _) .univ <| (m.preimage_seen _).trans (by simp [holds_top])
   seen_inf _ _ :=
     lift (measurableSet_seen _) ((measurableSet_seen _).inter (measurableSet_seen _)) <|
-    (h.preimage_seen _).trans (by
+    (m.preimage_seen _).trans (by
       rw [holds_inf, preimage_inter]
-      exact ((h.preimage_seen _).inter (h.preimage_seen _)).symm)
+      exact ((m.preimage_seen _).inter (m.preimage_seen _)).symm)
   seen_sup hu hv :=
     lift (measurableSet_seen _) ((measurableSet_seen _).union (measurableSet_seen _)) <|
-    (h.preimage_seen _).trans <| (h.ae_sup hu hv).trans (by
+    (m.preimage_seen _).trans <| (m.ae_sup hu hv).trans (by
       rw [preimage_union]
-      exact ((h.preimage_seen _).union (h.preimage_seen _)).symm)
+      exact ((m.preimage_seen _).union (m.preimage_seen _)).symm)
 
 end Stone
-
-lemma Panel.tiles [CutTheory X] {D : Set (Obj X)} (d : Panel D) {c : ℝ} (hc : 0 ≤ c) :
-    ∃ μ, Tiles D μ c := by
-  obtain ⟨ν, h⟩ := Stone.model d.toPatch hc
-  exact ⟨_, h.tiles d⟩
 
 end OAI.NumberTheory.HeckeWeil.AR

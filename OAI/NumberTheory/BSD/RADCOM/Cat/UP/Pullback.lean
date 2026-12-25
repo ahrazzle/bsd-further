@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Defs
@@ -13,10 +14,10 @@ variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {f g h k : ∀ i, (C i).Arr}
 
-theorem arr_isPullback (hf : FitsArr U f) (hg : FitsArr U g)
-    (hh : FitsArr U h) (hk : FitsArr U k)
-    (p : ∀ᶠ i in (U : Filter ι), IsPullback (f i) (g i) (h i) (k i)) :
-    IsPullback (arr U f) (arr U g) (arr U h) (arr U k) where
+theorem arr_isPullback
+    (hf : FitsArr U f) (hg : FitsArr U g) (hh : FitsArr U h) (hk : FitsArr U k)
+    (p : ∀ᶠ i in (U : Filter ι), IsPullback (f i) (g i) (h i) (k i))
+    : IsPullback (arr U f) (arr U g) (arr U h) (arr U k) where
   left := by
     rw [src_arr, src_arr]
     exact ob_congr (p.mono fun _ => IsPullback.left)

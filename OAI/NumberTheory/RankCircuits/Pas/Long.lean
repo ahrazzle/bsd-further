@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Close.Wake
@@ -7,11 +8,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.PFSeam
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 
 namespace Assembly.Cab
-variable [PlaceAPI] [SQ.Passage]
-open Shore
 variable {z : Archive} {s t : Slot} {F : Cab z} {p : HPrime}
 variable {q r : HParam} {a b : Param}
 variable {x : ℝˢ} {j : ℤˢ}
@@ -30,7 +28,6 @@ theorem portEnd : F.PortEnd := by
   trop only [h.glide_match thin hx d fade]
 
 
-omit [SQ.Passage] in
 private lemma diagonalize (hs : s.Good gS) (hq : NS q) (hr : NS r) :
     (F.orbit s q).nd (F.orbit s r) =ₐ[2]
     (F.move s ((q.θ-r.θ)*hsqrt s.a) q).nd (F.lamp s r) := by

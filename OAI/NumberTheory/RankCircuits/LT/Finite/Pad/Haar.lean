@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Haar
@@ -11,13 +12,15 @@ open Filter Topology
 namespace Pad
 open Amp
 
-@[no_expose] def flat (X : Type*) [AddCommGroup X] [TopologicalSpace X]
-    [IsTopologicalAddGroup X] [CompactSpace X] : Amp X :=
+@[no_expose]
+def flat
+    (X : Type*) [AddCommGroup X] [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X]
+    : Amp X :=
   haar (Multiplicative X)
 
-variable {X Y : Type*} [AddCommGroup X] [TopologicalSpace X]
-    [IsTopologicalAddGroup X] [CompactSpace X]
-    [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGroup Y] [CompactSpace Y]
+variable
+  {X Y : Type*} [AddCommGroup X] [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X]
+  [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGroup Y] [CompactSpace Y]
 
 lemma flat_prod : flat (X × Y) = (flat X).prod (flat Y) := by
   have h := (avg_haar (G := Multiplicative X)).prod (avg_haar (G := Multiplicative Y))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Split
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.CellFan
@@ -12,8 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single
 open Set
 
-def Balance (P : Price) (D : Cell) (a c : ℝ) : Prop :=
-  ∀ x ∈ D.closed, P.q x ≤ cap a c x.1 / 2
+def Balance (P : Price) (D : Cell) (a c : ℝ) : Prop := ∀ x ∈ D.closed, P.q x ≤ cap a c x.1 / 2
 
 def rate (P : Price) (s : Side) (D : Cell) (m a c : ℝ) : ℝ :=
   m * D.integral (touchDensity P s 1 a c)
@@ -28,9 +28,13 @@ structure Base (F : Frame Λ L) (B : Box) (r : L → ℝ) (m a c : ℝ) : Prop
 
 structure Steady (F : Frame Λ L) (B : Box) (r : L → ℝ) (m a c : ℝ) : Prop
     extends F.Base B r m a c where
-  horizontal ⦃D : Cell⦄ : D.box ≤ B → ∀ ⦃P : Price⦄, P.Valid D.band → Balance P D a c →
-    ∀ g, ∀ ⦃d : ℝ⦄, RatReal d → 0 ≤ d → d ≤ c/2 →
-    F.Discount D P .horiz g d ∧ F.TouchRank r m a c D P .horiz g d
+  horizontal ⦃D : Cell⦄
+    : D.box ≤ B
+      → ∀ ⦃P : Price⦄,
+        P.Valid D.band → Balance P D a c
+          → ∀ g, ∀ ⦃d : ℝ⦄,
+            RatReal d → 0 ≤ d → d ≤ c / 2
+              → F.Discount D P .horiz g d ∧ F.TouchRank r m a c D P .horiz g d
 
 end Frame
 

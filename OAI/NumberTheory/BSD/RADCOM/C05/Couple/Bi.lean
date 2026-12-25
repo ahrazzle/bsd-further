@@ -79,7 +79,7 @@ theorem bi_dom (hf : L.shape.IsFace F) (ha : L.shape.Valid false A) :
     (R.shape.dom false).Freeze F A ((L+R).shape.all false) :=
   (g.apart.all_freeze hf (ha.mono (Shape.fits_add_left ..))).pre (R.shape.dom_le_all false)
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 theorem bi_regular (hf : L.shape.IsFace F) (ha : L.shape.Valid false A) :
     ((V).freeze F A).Regular (R.shape.dom false) :=
@@ -91,16 +91,14 @@ theorem bi_hom (hf : L.shape.IsFace F) (hg : L.shape.IsFace G) (r : G.Refines F)
       (fun H B => (V).res (F ∪ H) (G ∪ H) (A+B)) :=
   g.sections_regular.cross_res (g.bi_dom hf ha) (g.bi_dom hg ha) r
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem full_add (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
     (hh : R.shape.Node H) :
     W.Full (L+R).shape false (W.massAt (L+R)) (F ∪ H) :=
   g.full (g.apart.face hf hh.face)
     ((g.apart.face hf hh.face).ortho_union ho (hh.ortho R.pairing))
 
-variable [HMat.RegionTheory]
-
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem bi_rk (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
     (ha : L.shape.Valid false A)
     (hh : R.shape.Node H) (hb : R.shape.Valid false B) :
@@ -155,18 +153,19 @@ section
 variable (hp : L.shape.Point P) (ha : L.shape.Valid false A)
 include hp ha
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem grid_freeze :
     (W.freeze P A).IsGrid R.shape false (W.massAt (L+R) * L.shape.cap P A) :=
   g.toIsGrid.freeze g.apart hp ha
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem mass_freeze :
     (W.freeze P A).massAt R = W.massAt (L+R) * L.shape.cap P A :=
   (g.grid_freeze hp ha).massAt g.ind.right
 
 local notation "Z" => Grid.sections (W.freeze P A) R.shape
 
+omit [T.Laws] in
 theorem to_freeze (hf : (L+R).shape.IsFace F) (hh : R.shape.IsFace H)
     (r : (P ∪ H : Face).Refines F) (hb : R.shape.Valid false B) :
     ∃ f, (f :ₒ (V).X F (A+B) ⟶ (Z).X H B) ∧ ∀ ⦃N⦄, R.shape.Node N → N.Refines H →
@@ -181,6 +180,7 @@ theorem to_freeze (hf : (L+R).shape.IsFace F) (hh : R.shape.IsFace H)
     (fun _ _ hn hm s => lim.res (star hn) (star hm) ((Face.Refines.refl _).union s))
   exact ⟨f,on,fun _ hn s => eq ⟨hn,s⟩⟩
 
+omit [T.Laws] in
 theorem vol_le_freeze (hh : R.shape.IsFace H) (hb : R.shape.Valid false B) :
     W.vol (L+R).shape (P ∪ H) (A+B) ≤ (W.freeze P A).vol R.shape H B := by
   obtain ⟨f,on,eq⟩ := g.to_freeze hp ha (g.apart.face hp.face hh) hh (.refl _) hb
@@ -219,6 +219,7 @@ end
 theorem after : (W.after L).Barred R :=
   g.freeze g.ind.left.point L.valid_width
 
+omit [T.Laws] in
 theorem cut_after : W.sectionCut (L+R) ≤ (W.after L).sectionCut R := by
   obtain ⟨f, -, eq⟩ := g.to_freeze g.ind.left.point L.valid_width
     (L+R).shape.face_empty R.shape.face_empty (Face.refines_empty _) R.valid_width
@@ -227,6 +228,7 @@ theorem cut_after : W.sectionCut (L+R) ≤ (W.after L).sectionCut R := by
   rw [sectionCut, ← e]
   exact Arr.im_comp_le_im ..
 
+omit [T.Laws] in
 theorem cut_after_left : W.sectionCut (L+R) ≤ (W.after R).sectionCut L := by
   rw [add_comm]
   exact g.flip.cut_after

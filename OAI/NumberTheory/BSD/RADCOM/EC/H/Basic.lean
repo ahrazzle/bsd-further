@@ -8,15 +8,13 @@ public import Mathlib.Basic.Finite.Prod
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 open CategoryTheory Space
 variable {A B : Type} [CommRing A] [CommRing B] {X Y : Space A}
 
 /-- A subspace is basic if the nonvanishing locus of a section of some line. -/
-def Space.Sub.Basic (U : X.Sub) : Prop :=
-  ∃ (L : Line X) (s : X.Fn) (hs : s ∈ L.sects), U = L.D hs
+def Space.Sub.Basic (U : X.Sub) : Prop := ∃ (L : Line X) (s : X.Fn) (hs : s ∈ L.sects), U = L.D hs
 
 namespace Line
 variable {s t : X.Fn}
@@ -112,19 +110,16 @@ lemma inf (h : BasicCover T) {S : κ → X.Sub} (k : BasicCover S) :
   ⟨inferInstance, fun _ => (h.basic _).inf (k.basic _), h.covers.inf k.covers⟩
 end BasicCover
 
-/-- Through every point there is a local germ where `s` evaluates to
-a regular element. Used for effective Cartier divisor sections. -/
+/--
+Through every point there is a local germ where `s` evaluates to
+a regular element. Used for effective Cartier divisor sections.
+-/
 def Cartier (X : Space A) (s : X.Fn) : Prop :=
   ∀ ⦃R⦄ (x : X R), ∃ (S : LR A) (y : X S) (f : S →ₐ[A] R),
     IsLocalHom f ∧ X.mapOne f y = x ∧ IsRegular (s y)
 
 namespace Cartier
 variable {s t : X.Fn}
-
-lemma of_isUnit (hs : IsUnit s) : X.Cartier s := fun R x =>
-  ⟨R, x, .id _ _, ⟨fun _ => id⟩, mapOne_id _, ((Fn.isUnit_iff s).1 hs x).isRegular⟩
-
-lemma one : X.Cartier 1 := of_isUnit isUnit_one
 
 lemma iso (hs : X.Cartier s) (e : Y ≅ X) : Y.Cartier (e.hom.comap s) := by
   intro R x

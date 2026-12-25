@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Pulse
@@ -102,11 +103,11 @@ end Valid
 
 /-- A normalized probe for testing form order. -/
 structure Normal (k : Params v b) : Prop where
-  snd : k.2 = 1/2
-  norm : ‖quad k‖ = 1/16
+  snd : k.2 = 1 / 2
+  norm : ‖quad k‖ = 1 / 16
 
 /-- Take D so that D plus the bend for a normalized probe is the identity. -/
-def residual (X : Form v) : Form v := 1 - (2:ℝ) • X
+def residual (X : Form v) : Form v := 1 - (2 : ℝ) • X
 
 @[fun_prop]
 lemma continuous_residual : Continuous (residual : Form v → _) :=

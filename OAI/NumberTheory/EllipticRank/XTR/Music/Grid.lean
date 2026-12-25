@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Desk.Score
 public import OAI.NumberTheory.EllipticRank.XTR.Lanes
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Desk.Music
 open OAI.NumberTheory.RankCircuits XTR HX HX.Obj
 open NSA Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 abbrev depth := QN 508500000
 abbrev step := (Q 508500000)⁻¹
@@ -104,27 +104,27 @@ theorem finds {x} (m : precision.Mod x) : |x - note (find x)| ≤ step := by
   cash
 
 theorem found {x} (h : x = 0 ∨ x = 1 ∨ x = -1) : note (find x) = x := by
-  have r : (depth : ℝˢ)*step = 1 := by
-    unfold depth step; rw [QN_cast, mul_inv_cancel₀ (by trop)]
   have pos : 0 < step := by trop
-  have k := root
-  have w : (depth : ℝˢ) ≤ width := by unfold width; push_cast; trop
-  have : ∃ n : ℕˢ, (x+limit)/step = n := by
+  have r : (depth : ℝˢ)*step = 1 := by
+    rw [QN_cast]
+    exact mul_inv_cancel₀ (inv_pos.mp pos).ne'
+  have w : (depth : ℝˢ) ≤ width := by trop [root]
+  have : ∃ n : ℕˢ, x+limit = n*step := by
     rcases h with rfl|rfl|rfl
-    · exact ⟨width, by rw [zero_add,div_eq_iff pos.ne',k]⟩
-    · exact ⟨depth+width, by rw [hnatCast_add,div_eq_iff pos.ne',add_mul,k,r]⟩
+    · exact ⟨width, by rw [zero_add,root]⟩
+    · exact ⟨depth+width, by rw [hnatCast_add,add_mul,root,r]⟩
     · have t : ((width-depth : ℕˢ) : ℝˢ) = width-depth := by
         standardize with w; exact Nat.cast_sub (by exact_mod_cast w)
-      exact ⟨width-depth, by rw [t,div_eq_iff pos.ne',sub_mul,r,k]; ring⟩
-  obtain ⟨n,en⟩ := this
+      exact ⟨width-depth, by rw [t,sub_mul,r,root,neg_add_eq_sub]⟩
+  obtain ⟨n,hn⟩ := this
+  have en := (div_eq_iff pos.ne').mpr hn
   have v : (n : ℝˢ) ≤ count := by
     rw [← en,div_le_iff₀ pos,span]; trop
   have e : hval (find x) = n := by
     standardize with v en
-    dsimp only
-    rw [en,Nat.floor_natCast,min_eq_right (by exact_mod_cast v)]
+    simp only [en,Nat.floor_natCast,min_eq_right (by exact_mod_cast v)]
   unfold note
-  rw [e, ← en, div_mul_cancel₀ _ pos.ne']; ring
+  rw [e, ← hn, add_comm x, neg_add_cancel_left]
 
 scoped instance : Testable Key := by
   have e : hcard Key = count+1 := by standardize; simp

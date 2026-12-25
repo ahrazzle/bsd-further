@@ -6,7 +6,7 @@ public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 import OAI.NumberTheory.Transcendence.TensorRate.Triangle
 import OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask
-import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
+import OAI.NumberTheory.Transcendence.TensorRate.Homogeneity
 
 /-!
 # Flat diagonal theorem
@@ -25,17 +25,17 @@ open scoped Classical
 variable {K S I E : Type} [Field K]
 
 /-- Joint convexity is only needed for widths of nonempty finite configurations. -/
-@[expose] public def WidthConvex (p : LabelPrice K S) : Prop :=
-  ∀ {I : Type} [Finite I] [Nonempty I] (f g h : I → S) (t : ℝ), t ∈ Set.Icc (0:ℝ) 1 →
-    (∀ i, p.d (f i) (h i) = t * p.d (f i) (g i) ∧
-      p.d (h i) (g i) = (1 - t) * p.d (f i) (g i)) →
-    p.width h ≤ (1 - t) * p.width f + t * p.width g
+@[expose]
+public def WidthConvex (p : LabelPrice K S) : Prop :=
+  ∀ {I : Type} [Finite I] [Nonempty I] (f g h : I → S) (t : ℝ),
+    t ∈ Set.Icc (0 : ℝ) 1
+      → (∀ i, p.d (f i) (h i) = t * p.d (f i) (g i) ∧ p.d (h i) (g i) = (1 - t) * p.d (f i) (g i))
+      → p.width h ≤ (1 - t) * p.width f + t * p.width g
 
 namespace WidthConvex
 
-/-- Evaluate via a map f (fixed through the application of flatDiagonalLaw). -/
-def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ :=
-  p.width (fun i : s => f i)
+/-- Evaluate via a map f. -/
+def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ := p.width (fun i : s => f i)
 
 lemma wid_eq [Finite I] (p : LabelPrice K S) (f : E → S)
     {s : Finset E} (i : I → E) (h : Set.range i = s) :
@@ -150,49 +150,39 @@ lemma width_pair (p : LabelPrice K S) (a b : S) : p.width (cond · a b) = p.d a 
     show (cond · a b) = (fun i : Bool => if i then a else b)
       from funext fun i => by cases i <;> rfl]
 
-variable [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-lemma wid_laws [Infinite K] (p : LabelPrice K S) (jc : WidthConvex p) (f : E → S) (C : Set E) (hc : Convex ℝ C)
-    (hd : ∀ x ∈ C, ∀ y ∈ C, p.d (f x) (f y) = dist x y) :
-    DiagonalPriceLawsOn C (wid p f) where
-  monotone := wid_mono p f
-  submodular := wid_submodular p f
-  wire x hx y hy := by
-    rw [wid_eq p f (cond · x y) (by ext; simp [or_comm,eq_comm]),
-      show f ∘ (cond · x y) = (cond · (f x) (f y)) from funext (by rintro (_|_) <;> rfl),
-      width_pair p, hd x hx y hy]
-  triangle_le x hx y hy z hz := by
-    rw [wid_eq p f ![x,y,z] (by ext; simp [eq_comm]; tauto)]
-    rw [le_div_iff₀' (by norm_num : (0:ℝ) < 2),
-      ← hd x hx y hy, ← hd y hy z hz, ← hd z hz x hx]
-    exact Triple.tri p (f ∘ ![x,y,z])
-  -- Uses also code/material from Chevron.Pricing (total_convex).
-  jointlyConvex := by
-    intro P hn h a b ha hb he
-    have := hn.to_subtype
-    obtain rfl : a = 1-b := by linarith
-    rw [wid_image,wid_image,wid_image]
-    have both (x : P) := h x.1 x.2
-    have mid (x : P) := hc (both x).1 (both x).2 ha hb he
-    apply jc _ _ _ _ ⟨hb,by linarith⟩
-    intro x
-    constructor
-    · simp only [Function.comp_apply]
-      rw [hd _ (both x).1 _ (mid x), hd _ (both x).1 _ (both x).2,
-        ← AffineMap.lineMap_apply_module, dist_comm, dist_lineMap_left, Real.norm_of_nonneg hb]
-    · simp only [Function.comp_apply]
-      rw [hd _ (mid x) _ (both x).2, hd _ (both x).1 _ (both x).2,
-        ← AffineMap.lineMap_apply_module, dist_lineMap_right, Real.norm_of_nonneg ha]
-
 end WidthConvex
 
-public theorem WidthConvex.flat [Infinite K] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (p : LabelPrice K S) (jc : WidthConvex p) {C : Set E} (hc : Convex ℝ C)
-    (f : E → S) (hd : ∀ x ∈ C, ∀ y ∈ C, p.d (f x) (f y) = dist x y)
-    {s : Finset E} (hs : s.Nonempty) (hsc : (s : Set E) ⊆ C) :
-    p.width (fun i : s => f i) = W s := by
+open WidthConvex in
+public theorem WidthConvex.flat
+    [Infinite K] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E]
+    (p : LabelPrice K E) (jc : WidthConvex p) (hd : ∀ x y, p.d x y = dist x y)
+    (hom : ∀ s : Finset E, s.Nonempty → ∀ t : ℝ, 0 < t →
+      p.width (fun i : s => t • i.val) = t * p.width (Subtype.val : s → E))
+    {s : Finset E} (hs : s.Nonempty) :
+    p.width (Subtype.val : s → E) = W s := by
   rw [W_eq hs]
-  exact flatDiagonalLaw (WidthConvex.wid_laws p jc f C hc hd) hc s hs hsc
+  refine homogeneousFlatLaw_of_triangle_le (wid p id) ?_ (fun _ _ _ h => wid_mono p id h)
+    (wid_submodular p id) ?_ ?_ ?_ s hs
+  · -- Uses also code/material from Chevron.Pricing (total_convex).
+    intro P hn a b ha hb he
+    have := hn.to_subtype
+    obtain rfl : a = 1 - b := by linarith
+    rw [wid_image, wid_image, wid_image]
+    apply jc _ _ _ _ ⟨hb, by linarith⟩
+    intro x
+    simp only [Function.comp_apply, id_eq, hd, ← AffineMap.lineMap_apply_module,
+      dist_left_lineMap, dist_lineMap_right, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb,
+      and_self]
+  · intro u hu t ht
+    rw [wid_image]
+    exact hom u hu t ht
+  · intro x y
+    rw [wid_eq p id (cond · x y) (by ext; simp [or_comm, eq_comm]),
+      Function.id_comp, width_pair p, hd]
+  · intro x y z
+    rw [wid_eq p id ![x, y, z] (by ext; simp [eq_comm]; tauto)]
+    rw [le_div_iff₀' (by norm_num : (0 : ℝ) < 2), ← hd x y, ← hd y z, ← hd z x]
+    exact Triple.tri p ![x, y, z]
 
 end OAI.NumberTheory.Transcendence.TensorRate

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Cover
 
@@ -28,8 +29,7 @@ def toll (q : Primes) := Nat.card (GL2 (ZMod (q.val ^ 1)))
 lemma toll_pos (q) : 0 < toll q := Nat.card_pos
 
 /-- Trace length c permits recovery up to b. -/
-def Fees (q : Primes) (b c : ℕ) : Prop :=
-  ∃ a : ℕ, c ∣ b * q.val ^ a
+def Fees (q : Primes) (b c : ℕ) : Prop := ∃ a : ℕ, c ∣ b * q.val ^ a
 
 namespace Fees
 
@@ -119,7 +119,7 @@ lemma fleet_size (pos : 1 ≤ A.n) (j) : Fees q (toll q) (Nat.card (A.Fleet j)) 
 variable {j : ℕ}
 
 def join (g : Reel q) (m : g.1 ∈ ball q j) : A.Fleet j :=
-  ⟨Kq.res q A.n g.1, by rw [fleet,stopDelta_eq]; exact ⟨g.1,⟨m,g.2⟩,rfl⟩⟩
+  ⟨Kq.res q A.n g.1, by rw [fleet, stopDelta_eq]; exact ⟨g.1, ⟨m, g.2⟩, rfl⟩⟩
 
 namespace Fleet
 

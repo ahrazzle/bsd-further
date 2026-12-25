@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Press
 
@@ -24,8 +25,8 @@ variable {K U α β : Type} [Field K] [Field U] [NumberField K] {D : Deck}
 variable {θ : ℝ}
 
 def fees (M : Mesh) : XCfg.Fees K where
-  fee := M.fees.fee
-  nonneg := M.fees.nonneg
+  fee b f := M.fee b f
+  nonneg b f := mul_nonneg (wind_nn f) (M.span_pos b f).le
   showFee := Press.levs
   showFee_nonneg := Press.levs_nn
 

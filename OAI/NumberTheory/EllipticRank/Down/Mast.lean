@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.API
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth ScaleSeq Igneous Igneous.Freeze
 open Square Square.Shield HX Pas Assembly
-set_option synthInstance.maxSize 4096
 
 namespace Prism.Rotor
 

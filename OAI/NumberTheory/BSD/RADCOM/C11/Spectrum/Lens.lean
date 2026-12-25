@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Pure
@@ -44,49 +45,50 @@ def value (v : Mass I) : MonoWord I →+ ℝ :=
   monoScore v l.x + l.c • ∑ i, monoScore v (QMat.unitCol i)
 
 omit [DecidableEq I] in
-theorem value_apply (v : Mass I) (U) :
-    l.value v U = monoScore v l.x U + l.c * ∑ i, monoScore v (QMat.unitCol i) U := by
+theorem value_apply (v : Mass I) (U)
+    : l.value v U = monoScore v l.x U + l.c * ∑ i, monoScore v (QMat.unitCol i) U := by
   simp [value]
 
 theorem nonneg (β : Beta) (z) : 0 ≤ l.test β z :=
   add_nonneg (β.sq_nonneg _) (smul_nonneg l.pos.le (Finset.sum_nonneg fun _ _ => β.sq_nonneg _))
 
-theorem dot (z) (g : β.Form (I × Fin 2)) :
-    (l.test β z).dot g =
-    g.quad (probeVec l.x z) + l.c * ∑ i, g.quad (probeVec (QMat.unitCol i) z) := by
+theorem dot (z) (g : β.Form (I × Fin 2))
+    : (l.test β z).dot g
+      = g.quad (probeVec l.x z) + l.c * ∑ i, g.quad (probeVec (QMat.unitCol i) z) := by
   rw [Form.dot_comm, test, map_add, map_smul, map_sum]
   simp only [Beta.dot_sq, smul_eq_mul]
 
-private theorem vanish {z} {y} (h : (l.test β z).quad y ≤ 0) (i : I) :
-    z 0 * y (i,0) + z 1 * y (i,1) = 0 := by
-  have hs (u) : (β.sq y).quad u = (u ⬝ᵥ y)^2 := by
+private theorem vanish {z} {y} (h : (l.test β z).quad y ≤ 0) (i : I)
+    : z 0 * y (i, 0) + z 1 * y (i, 1) = 0 := by
+  have hs (u) : (β.sq y).quad u = (u ⬝ᵥ y) ^ 2 := by
     rw [Form.quad, Form.bilin_eq, Beta.sq_apply, SymMat.ev_sq, dotProduct_comm, pow_two]
   rw [← β.dot_sq, dot] at h
   simp_rw [hs] at h
   have hn := le_trans (le_add_of_nonneg_left (sq_nonneg _)) h
   have hn' := nonpos_of_mul_nonpos_right hn l.pos
-  have hi := ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).mp
-    (le_antisymm hn' (Finset.sum_nonneg fun _ _ => sq_nonneg _))) i (Finset.mem_univ i)
+  have hi :=
+    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).mp
+        (le_antisymm hn' (Finset.sum_nonneg fun _ _ => sq_nonneg _)))
+      i (Finset.mem_univ i)
   rw [sq_eq_zero_iff, dotProduct, Fintype.sum_prod_type, Finset.sum_eq_single i] at hi
   · simpa [probeVec, QMat.unitCol_apply, Fin.sum_univ_two] using hi
   · intro j _ ne; simp [probeVec, QMat.unitCol_apply, ne]
   · simp
 
-theorem pd (β : Beta) (B : BiDir) :
-    (l.test β B.z + l.test β B.w).PD := by
+theorem pd (β : Beta) (B : BiDir) : (l.test β B.z + l.test β B.w).PD := by
   apply Form.pd_iff_quad.mpr
   intro y hy
   rw [← β.sq_dot, map_add, β.sq_dot, β.sq_dot]
   by_contra! h
   apply hy
   have nn d := Form.nonneg_iff_quad.mp (l.nonneg β d) y
-  ext ⟨i,j⟩
+  ext ⟨i, j⟩
   have hz := l.vanish ((le_add_of_nonneg_right (nn _)).trans h) i
   have hw := l.vanish ((le_add_of_nonneg_left (nn _)).trans h) i
   have e (k) : (B.z k : ℝ) * B.p j + B.w k * B.r j = (if k = j then 1 else 0) := by
     exact_mod_cast B.zw_pr k j
   calc
-    y (i,j) = (if 0 = j then 1 else 0) * y (i,0) + (if 1 = j then 1 else 0) * y (i,1) := by
+    y (i, j) = (if 0 = j then 1 else 0) * y (i, 0) + (if 1 = j then 1 else 0) * y (i, 1) := by
       fin_cases j <;> simp
     _ = 0 := by
       rw [← e, ← e]

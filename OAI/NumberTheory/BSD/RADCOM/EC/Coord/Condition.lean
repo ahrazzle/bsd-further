@@ -16,7 +16,6 @@ and small on the exponential scale of the problem elsewhere.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frame
@@ -129,10 +128,6 @@ lemma mono (h : F.Loss v L C) (hle : C ≤ D) :
   sec i x := (h.sec i x).trans hle
   coord _ hs _ hb i := (h.coord hs hb i).trans <| mul_le_mul_of_nonneg_right hle
     ((L.size_nonneg ..).trans (hb 0))
-
-lemma proj [Fintype ι] (h : F.Loss v L C) (hF : F.For L) (i j : ι) :
-    v.abs (F.proj i j) ≤ C * C :=
-  h.coord (hF.sec_mem j) (h.sec j) i
 
 end Loss
 

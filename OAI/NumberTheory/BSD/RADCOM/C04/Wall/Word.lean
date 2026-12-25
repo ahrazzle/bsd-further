@@ -32,6 +32,9 @@ abbrev Steps (D : WallDom) (l : List (Wall J)) := ∀ p ∈ l, D.Step p
 
 @[simp] theorem steps_cons : D.Steps (p :: l) ↔ D.Step p ∧ D.Steps l := by simp [Steps]
 
+theorem Steps.cons (hl : D.Steps l) (hp : D.Step p) : D.Steps (p :: l) :=
+  steps_cons.mpr ⟨hp, hl⟩
+
 theorem Steps.perm (hl : D.Steps l₁) (h : l₁.Perm l₂) : D.Steps l₂ :=
   fun _ hp => hl _ (h.mem_iff.mpr hp)
 

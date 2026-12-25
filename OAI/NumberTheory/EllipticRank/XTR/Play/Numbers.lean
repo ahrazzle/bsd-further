@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Gain
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Play.Gain
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} [Deep G] {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 open Gain
@@ -46,14 +46,12 @@ theorem run_beam (b v s j) :
 
 /-- Empirical mean of singletons. -/
 def M (b s : Bit) := (pool*cool).on (d.path b (linear ones) s N)
-@[legal] theorem legal_M : Legal d.M := by unfold M; legal
 theorem M_beam (b s) :
     d.bay.Beam (d.M b s) (d.M b (rev s)) :=
   (pool*cool).beam (d.path_wave ..).beam
 
 /-- Mean of Wind on one bank: empirical variance proxy. -/
 def Vane (b s : Bit) := (pool*dry).on (d.path b spread s N)
-@[legal] theorem legal_Vane : Legal d.Vane := by unfold Vane; legal
 theorem Vane_beam (b s) :
     d.bay.Beam (d.Vane b s) (d.Vane b (rev s)) :=
   (pool*dry).beam (d.path_wave ..).beam

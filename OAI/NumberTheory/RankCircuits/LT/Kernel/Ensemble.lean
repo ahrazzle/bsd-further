@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Gram
@@ -47,7 +48,7 @@ lemma overlap {f g : voices K s} {b c : ℂ} (h : ⟪mic g,mic f⟫_ℂ ≠ 0)
 structure Ensemble (s : ℝ) [Fact (0 < s)] (D : Amp G) (S : Set (Amp G)) (m : ℕ) where
   selfadj : star D = D
   panel : PanelReady D S
-  soft : Soft s (D^m)
+  soft : Soft s (D ^ m)
   I : Type
   v : I → voices K s
   orth : Orthonormal ℂ (fun i => mic (v i))

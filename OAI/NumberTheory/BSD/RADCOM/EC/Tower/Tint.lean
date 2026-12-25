@@ -16,7 +16,8 @@ open scoped Quaternion RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-@[expose] public def Color.tint (c : Color) (x : ℍ) : ℍ :=
+@[expose]
+public def Color.tint (c : Color) (x : ℍ) : ℍ :=
   match c with
   | .E => x.re
   | .M => x.re + x.imI * qi
@@ -40,11 +41,15 @@ public lemma Color.inner_tint (c : Color) (x y : ℍ) :
 namespace HMat
 
 private def qc (s : Finset ℕ) (x : ℍ) : QMat ℕ ℕ :=
-  QMat.of (fun i j => if i = j ∧ j ∈ s then x else 0) ⟨s,s,by
-    intro i j h
-    split at h
-    · next h' => rw [h'.1]; exact ⟨h'.2,h'.2⟩
-    · contradiction⟩
+  QMat.of (fun i j => if i = j ∧ j ∈ s then x else 0) ⟨
+    s,
+    s,
+    by
+      intro i j h
+      split at h
+      · next h' => rw [h'.1]; exact ⟨h'.2, h'.2⟩
+      · contradiction
+  ⟩
 
 private lemma qc_pull (s : Finset ℕ) (x : ℍ) (A : HMat ℕ) (i j) :
     pullL (qc s x) A i j = if i ∈ s ∧ j ∈ s then star x * A i j * x else 0 := by
@@ -55,8 +60,8 @@ private lemma qc_pull (s : Finset ℕ) (x : ℍ) (A : HMat ℕ) (i j) :
   · intro k hk; simp [qc,hk]
 
 private def avg (s : Finset ℕ) : Color → (HMat ℕ →L[ℝ] HMat ℕ)
-  | .E => (4:ℝ)⁻¹ • (pullL (qc s 1) + pullL (qc s qi) + pullL (qc s qj) + pullL (qc s qk))
-  | .M => (2:ℝ)⁻¹ • (pullL (qc s 1) + pullL (qc s qi))
+  | .E => (4 : ℝ)⁻¹ • (pullL (qc s 1) + pullL (qc s qi) + pullL (qc s qj) + pullL (qc s qk))
+  | .M => (2 : ℝ)⁻¹ • (pullL (qc s 1) + pullL (qc s qi))
 
 private lemma avg_nonneg (s : Finset ℕ) (c : Color) {A : HMat ℕ} (h : 0 ≤ A) :
     0 ≤ avg s c A := by

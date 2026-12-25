@@ -70,9 +70,6 @@ variable (E : EC.Env)
 
 @[internal] def cut (i : Level) : ℝˢ := cutN E i
 
-@[scoped trop_trigger NSA.hnatCast] theorem cut_cast (i : Level) :
-    (cutN E i : ℝˢ) = cut E i := rfl
-
 @[internal] def sideN (i : Level) : ℕˢ :=
   ★[r := rack, u := job E](r.side u i)
 

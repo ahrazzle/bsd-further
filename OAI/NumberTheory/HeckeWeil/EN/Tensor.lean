@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.EN.Geometry
 public import OAI.NumberTheory.HeckeWeil.AR.Axial
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -240,12 +239,6 @@ def first (A B C : Reg s) :
     Gate (A ×ₑ B ×ₑ C) (B ×ₑ A ×ₑ C) :=
   ((assoc A B C).symm.trans ((swap _ _).prod (refl _))).trans (assoc _ _ _)
 
-@[simp] lemma last_apply (i) (p) :
-    last A B C i p = ((p.1.1, p.2), p.1.2) := rfl
-
-@[simp] lemma first_apply (i) (p) :
-    first A B C i p = (p.2.1, p.1, p.2.2) := rfl
-
 @[simp] lemma act_last :
     (last A B C).act ((x ⊗ₑ y) ⊗ₑ z) = (x ⊗ₑ z) ⊗ₑ y := by simp [last]
 
@@ -258,11 +251,7 @@ def first (A B C : Reg s) :
     (assoc _ _ _).symm).act _) = _
   rw [act_trans, act_trans, act_assoc, act_prod, act_refl, act_first, act_assoc_symm]
 
-@[simp] lemma symm_last : (last A B C).symm = last A C B := rfl
-@[simp] lemma symm_first : (first A B C).symm = first B A C := rfl
-@[simp] lemma symm_inter : (inter A B C D).symm = inter A C B D := rfl
 @[simp] lemma symm_swap : (swap A B).symm = swap B A := rfl
-@[simp] lemma symm_refl : (refl A).symm = refl A := rfl
 
 lemma symm_prod (g : Gate A C) (h : Gate B D) :
     (g.prod h).symm = g.symm.prod h.symm := rfl

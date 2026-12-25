@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Compact
-public import OAI.NumberTheory.HeckeWeil.Money
+public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Pop
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Counting to get graphs
@@ -145,8 +145,10 @@ lemma card_masks [Finite I] (s : (I → Prop) → Prop) (k : ℕ)
     (Nat.card (Subtype s) : ℝ) ≤ (4 * (Nat.card I : ℝ) / k) ^ k := by
   let := Fintype.ofFinite I
   let x : ℝ := k / (Nat.card I : ℝ)
-  have hx : 0 < x := by money
-  have h1 : x ≤ 1 := by money
+  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+  have hI : (0 : ℝ) < Nat.card I := by exact_mod_cast hk.trans_le le
+  have hx : 0 < x := div_pos hk' hI
+  have h1 : x ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast le) hI.le
   apply le_of_mul_le_mul_right _ (pow_pos hx k)
   calc
     _ = ∑ p, if s p then x ^ k else 0 := by
@@ -161,7 +163,9 @@ lemma card_masks [Finite I] (s : (I → Prop) → Prop) (k : ℕ)
     _ ≤ exp x ^ Nat.card I := by
       gcongr; linarith [add_one_le_exp x]
     _ ≤ _ := by
-      rw [← exp_nat_mul, ← mul_pow]
-      money
+      -- `Nat.card I * x = k` and `4 * Nat.card I / k * x = 4`, so this is `exp k ≤ 4 ^ k`.
+      rw [← exp_nat_mul, ← mul_pow, show (Nat.card I : ℝ) * x = k by simp only [x]; field_simp,
+        show 4 * (Nat.card I : ℝ) / k * x = 4 by simp only [x]; field_simp, ← exp_one_pow]
+      exact pow_le_pow_left₀ (exp_pos 1).le (exp_one_lt_three.le.trans (by norm_num)) k
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix

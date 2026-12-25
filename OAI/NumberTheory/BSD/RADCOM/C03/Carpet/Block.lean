@@ -176,7 +176,6 @@ lemma reg_comap (hs : P.Split (S.inl A B) (S.inr A B))
 
 end
 
-
 section
 variable {i : S.Hom A C} {j : S.Hom B C} {p : S.Hom C A} {q : S.Hom C B}
 

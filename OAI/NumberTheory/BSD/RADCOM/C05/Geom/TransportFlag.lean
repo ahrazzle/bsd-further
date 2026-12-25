@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SheetFlag
@@ -19,16 +20,13 @@ section
 variable [C.Tensor] [C.Rectangle] (X Y : C.Ob)
 
 /-- Cylinder of a flag on the left. -/
-def Ob.lFlag (x : X.Flag) : (X * Y).Flag :=
-  (X * Y).ofCuts fun t => x.atCut t * Y.full
+def Ob.lFlag (x : X.Flag) : (X * Y).Flag := (X * Y).ofCuts fun t => x.atCut t * Y.full
 
 /-- Cylinder of a flag on the right. -/
-def Ob.rFlag (y : Y.Flag) : (X * Y).Flag :=
-  (X * Y).ofCuts fun t => X.full * y.atCut t
+def Ob.rFlag (y : Y.Flag) : (X * Y).Flag := (X * Y).ofCuts fun t => X.full * y.atCut t
 
 /-- External product of flags: sum their cylinders. -/
-def Ob.tensorFlag (x : X.Flag) (y : Y.Flag) : (X * Y).Flag :=
-  cadd (X.lFlag Y x) (X.rFlag Y y)
+def Ob.tensorFlag (x : X.Flag) (y : Y.Flag) : (X * Y).Flag := cadd (X.lFlag Y x) (X.rFlag Y y)
 
 end
 

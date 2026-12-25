@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Shuttle.Relay
 public import OAI.NumberTheory.EllipticRank.Desk.Roost
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Desk.Roost
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Desk
 open OAI.NumberTheory.RankCircuits NSA Growth ScaleSeq HX Casting Square
-set_option synthInstance.maxSize 4096
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] Knobs.prod Knobs.pi FQ.Zoom.high FQ.Input.pair FQ.Input.pairShape FQ.Input.reg

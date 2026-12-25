@@ -12,8 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
-open scoped ENNReal Topology
-open scoped Classical
 
 
 namespace Label
@@ -150,15 +148,7 @@ end Sub
 section Quot
 variable [C.Coker]
 
-lemma Stable.proj (h : L.Stable U) : L.Intertwines (L.quot U) (X.proj U) :=
-  Stable.push (by rwa [Ob.ker_proj h.le_full]) (by wt) (by wt)
-
 end Quot
-
-section Cell
-variable [C.Ab]
-
-end Cell
 
 section Commutes
 variable {A : Label X.End β} {B : Label Y.End β}

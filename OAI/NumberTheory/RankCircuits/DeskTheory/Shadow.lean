@@ -8,9 +8,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
-open scoped Topology
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene} {α β : Type}
 variable {p : Nat.Primes}
@@ -56,8 +54,10 @@ lemma branch_norm {i k : Node K J} (ne : i ≠ k) {m : ℕ} {x : Over K (W p A)}
   exact (mul_le_of_le_one_right (by positivity) (eval_le_one _ _ _)).trans
     (pow_le_pow_left₀ (norm_nonneg _) (beta_norm P ne) m)
 
-/-- Shift valuation. At j=0 we also use this positive bound (in that case m>0 implies exact zero). -/
-def toll (p : Nat.Primes) (j : ℤ) := (p.val:ℝ)^(-max j 0) * log p.val
+/--
+Shift valuation. At j=0 we also use this positive bound (in that case m>0 implies exact zero).
+-/
+def toll (p : Nat.Primes) (j : ℤ) := (p.val : ℝ) ^ (- max j 0) * log p.val
 
 lemma toll_pos (p : Nat.Primes) (j : ℤ) : 0 < toll p j :=
   mul_pos (zpow_pos (by exact_mod_cast p.property.pos) _)

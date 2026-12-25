@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Chart
-import OAI.NumberTheory.BSD.RADCOM.QMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Cheap-wall directions for width correction
@@ -102,7 +102,8 @@ private theorem Paid.add {M N}
   refine ⟨l ++ m, fun H hv i => ?_⟩
   rw [weight_append, Pi.add_apply, HMat.mat_add, h hv, k hv]
   dsimp only [cross]
-  qmat
+  simp only [qmat_simp]
+  abel
 
 private theorem Paid.sum {s : Finset ℕ} {M : ℕ → HMat ℕ → QMat ℕ ℕ}
     (h : ∀ i ∈ s, Paid g (M i)) : Paid g (fun H => ∑ i ∈ s, M i H) := by
@@ -142,7 +143,12 @@ private theorem mkLeg {j k} (hj : j ∈ g.r) (hk : k ∈ g.r)
   have r := WallDom.ray_unitRow false hj
   have cl i : v i * g.fold = unitRow j := by
     dsimp only [v, half, diff]
-    qmat [g.mul_fold (d.mono g.sub), g.p_mul_fold, r.cols.mul_diagId]
+    have h1 := g.mul_fold (d.mono g.sub)
+    have h2 := g.p_mul_fold
+    have h3 := r.cols.mul_diagId
+    simp only [qmat_simp, QMat.mul_assoc, h1, h2]
+    rw [h3]
+    module
   refine ⟨⟨v, j, hj, fun i => ⟨?_, ?_, ?_⟩, cl, f⟩, rfl, fun _ => rfl⟩
   · have h := g.cols.mono (Finset.subset_union_left (s₂ := g.r))
     have d' := d.mono (Finset.subset_union_right (s₁ := g.l))
@@ -163,7 +169,13 @@ private theorem corner {j k} (hj : j ∈ g.r) (hk : k ∈ g.r) :
   refine ⟨[a,b], fun H hv i => ?_⟩
   simp only [weight_cons, weight_nil, add_zero, Pi.add_apply, Leg.degree_apply, e, e', h, h',
     AddMonoidHom.neg_apply, Rat.cast_neg, cross, HMat.mat_add, HMat.mat_smul, HMat.mat_sq]
-  qmat [hf hv, eps_pos i]
+  have hsq (u v : QMat Unit ℕ) (c s : ℝ) :
+      c • ((u + s • v).adj * (u + s • v)) + (-c) • ((u + (-s) • v).adj * (u + (-s) • v)) =
+        (2 * c * s) • (u.adj * v + v.adj * u) := by
+    simp only [qmat_simp]; module
+  rw [_root_.neg_mul, hsq, show 2 * ((f H : ℝ) * eps i) * ((2 : ℝ)⁻¹ * (eps i)⁻¹) = (f H : ℝ) by
+    field_simp [(eps_pos i).ne']]
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (hf hv)]
 
 theorem exists_list (g : Chart) :
     ∃ l : List (Leg g), ∀ ⦃H⦄, (R g.r).Valid H → ∀ i, weight l H i = H - H.pull g.P := by
@@ -174,9 +186,11 @@ theorem exists_list (g : Chart) :
   obtain ⟨l,h⟩ := h
   refine ⟨l, fun H hv i => HMat.ext ?_⟩
   have d := hv.on.rows.diagId_mul
-  simp only [h hv, d, hv.on.cols.mul_diagId, HMat.mat_sub, HMat.mat_pull]
+  have hmd := hv.on.cols.mul_diagId
+  simp only [h hv, d, hmd, HMat.mat_sub, HMat.mat_pull]
   dsimp only [cross, half, diff]
-  qmat [d, adj_diagId g.r, H.adj_mat]
+  simp only [qmat_simp, QMat.mul_assoc, adj_diagId g.r, d, hmd]
+  module
 
 /-- The fixed program for width correction. -/
 def program (g : Chart) : List (Leg g) := g.exists_list.choose

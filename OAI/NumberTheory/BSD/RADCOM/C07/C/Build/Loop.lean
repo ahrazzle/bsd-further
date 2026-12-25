@@ -2,11 +2,10 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
@@ -33,7 +32,7 @@ variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
 
 namespace Valid
 
-variable [LocalTheory] {F : PhaseRF W P G} (h : F.Valid) {p : Nat.Primes} {d : ℝ}
+variable {F : PhaseRF W P G} (h : F.Valid) {p : Nat.Primes} {d : ℝ}
   (hp : p ∈ P) (hd : 0 < d) {m n r s : Set (Z G)}
 include h hp hd
 
@@ -110,7 +109,7 @@ public lemma loop_union_right (hn : MeasurableSet n) (hs : MeasurableSet s)
 section
 variable [EvalTheory]
 
-omit h hp hd hc [LocalTheory] in
+omit h hp hd hc in
 private lemma of_im {a b e : W.C.Arr} (h1 : a.tgt = b.src) (h2 : e.tgt = b.src)
     (he : e.Epi) (eq : b ⊚ a = b ⊚ e)
     (hl : (W.place p).Local b.src)
@@ -118,7 +117,15 @@ private lemma of_im {a b e : W.C.Arr} (h1 : a.tgt = b.src) (h2 : e.tgt = b.src)
     Braid.Bright ω a := by
   refine ⟨b.src.proj b.ker, by simp [h1], ?_, ?_, ?_⟩
   · have src : a.src = e.src := by simpa using congrArg src eq
-    chase
+    have h := congrArg Arr.im eq
+    rw [im_comp, im_comp, he.im, h2] at h
+    have sub : a.im ≤ b.src.full := by rw [← h1]; exact a.im_le_full
+    have cover := congrArg b.comap h
+    rw [comap_map, comap_map, inf_eq_left.mpr sub, inf_idem, sup_eq_right.mpr b.ker_le_full] at cover
+    have z := (b.src.proj b.ker).map_ker
+    rw [Ob.ker_proj b.ker_le_full] at z
+    rw [Epi, im_comp, tgt_comp, ← (b.src.epi_proj b.ker).im]
+    conv_rhs => rw [Arr.im, Ob.src_proj, ← cover, map_sup, z, bot_sup_eq]
   · simpa using hl.quot b.ker
   · rw [Ob.tgt_proj, ω.len.obj_quot (ω.local_full hl) b.ker_le_full,
         ← ω.len.arr_add_ker b (ω.local_full hl), add_sub_cancel_right]
@@ -164,12 +171,29 @@ private lemma selector (h : IsFan ⊥ X.full n P) (e : Fin n ↪ I) (i : Fin n) 
     simpa [s] using Finset.add_sum_erase s (fun _ => (1:ℝ)) hi
   have cp := (h.compl hp).symm
   refine ⟨_, cp.project.toOn, ?_, ?_⟩
-  · chase only [cp.project.toOn, cp.project.idem, cp.ker_project]
+  · apply Arr.ext (by wt) (by wt)
+    intro x
+    rw [comp_apply]
+    have h := (X.project z (P (e i) 1)).rest.apply_mem_im x
+    rw [cp.project.toProj.im_rest, cp.ker_project] at h
+    have k : (X.project z (P (e i) 1)).rest x ∈ (X.proj (P (e i) 1)).ker := by
+      rw [Ob.ker_proj_inf]
+      exact ⟨h, by simpa using (X.project z (P (e i) 1)).rest.apply_mem x⟩
+    have eq := (mem_ker.mp k).2
+    rw [cp.project.toOn.rest_apply, map_sub, apply_id (by wt), sub_eq_zero] at eq
+    exact eq.symm
   · intro j hji
     have hj : e j ∈ s.erase (e i) := Finset.mem_erase.mpr
       ⟨e.injective.ne hji, Finset.mem_map.mpr ⟨j,Finset.mem_univ _,rfl⟩⟩
     have le : z ≤ P (e j) 1 := packetMeet_le _ _ _ hj
-    chase only [cp.project.toOn, cp.project.im, le]
+    apply Arr.ext (by wt) (by wt)
+    intro x
+    rw [comp_apply, Ob.zero_apply]
+    apply (mem_ker.mp _).2
+    rw [Ob.ker_proj_inf]
+    have h := (X.project z (P (e i) 1)).apply_mem_im x
+    rw [cp.project.im] at h
+    exact ⟨le h, by simpa using (X.project z (P (e i) 1)).apply_mem x⟩
 
 private lemma iso_fan (h : IsFan ⊥ X.full n P) (e : Fin n ↪ I) :
     let p := fun i => X.proj (P (e i) 1)
@@ -190,7 +214,9 @@ private lemma iso_fan (h : IsFan ⊥ X.full n P) (e : Fin n ↪ I) :
     change g.ker ≤ P (e i) 1
     have eq := gp i
     dsimp [p] at eq
-    chase only [eq, gon, S.pr_on i]
+    have k := ker_le_ker_comp (S.pr i) g
+    rw [eq, Ob.ker_proj_inf] at k
+    exact k.trans inf_le_left
   · apply le_antisymm g.im_le_full
     rw [gon.tgt, ← S.box_full]
     apply S.box_le_iff.mpr
@@ -204,7 +230,8 @@ private lemma iso_fan (h : IsFan ⊥ X.full n P) (e : Fin n ↪ I) :
       · rw [S.pr_inc_ne hj, zero_comp]
         simpa [p,S] using hz j hj
     have pe : (p i).Epi := X.epi_proj _
-    chase only [eq,gon,hf,S.inc_on i,pon i,pe]
+    rw [← (pon i).tgt, ← pe.im, ← im_comp, ← eq]
+    exact im_comp_le_im ..
 
 private lemma split_fan {Y : C.Ob} {Q : I → ℝ → C.Cut} {a : C.Arr}
     (hp : IsFan ⊥ X.full n P) (hq : IsFan ⊥ Y.full n Q)
@@ -257,12 +284,11 @@ private lemma mask_spec (hm : MeasurableSet m) (g) :
 
 section Low
 
-variable [BridgeTheory]
 include he
 
 private lemma bridge_spec (hn : MeasurableSet n) (g) :
     (F.bridge p d B w n).map (pkt (B.early p d) g) ≤ pkt B g :=
-  BridgeTheory.packet h.valid hp hd.le he h.packet B w hn g 1
+  bridge_packet h.valid hp hd.le he h.packet B w hn g 1
     (fun C j => h.mask hn C w j)
 
 /-- At integer width, the loop splits in packet blocks. -/

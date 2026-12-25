@@ -27,36 +27,34 @@ def core : Base := Scene.up E
 abbrev z (ι : Tilt) : Base := ι zen
 abbrev r (ι : Tilt) : Base := ι rad
 
-def slanted (ι : Tilt) : Prop :=
-  core = (1/2 : ℝ) • r ι - (Real.sqrt 3 / 2) • z ι
+def slanted (ι : Tilt) : Prop := core = (1 / 2 : ℝ) • r ι - (Real.sqrt 3 / 2) • z ι
 
 structure Ap where
   v : ℝ
   eps : ℝ
   v_pos : 0 < v
   eps_pos : 0 < eps
-  v_le : v ≤ 1/100
-  eps_le : eps ≤ 1/4
+  v_le : v ≤ 1 / 100
+  eps_le : eps ≤ 1 / 4
 
 namespace Ap
 
 variable (A : Ap)
 
 /-- Wedge edge slopes. -/
-def left : ℝ := -(A.eps * A.v / (1-A.eps))
-def right : ℝ := (1+A.eps) * A.v
+def left : ℝ := -(A.eps * A.v / (1 - A.eps))
+def right : ℝ := (1 + A.eps) * A.v
 
 def wedge (ι : Tilt) : Set Base :=
   {q | A.left * ⟪r ι, q⟫ < ⟪z ι, q⟫ ∧ ⟪z ι, q⟫ < A.right * ⟪r ι, q⟫}
 
 /-- Source-band scale factors. -/
-def lo : ℝ := 1/2 - 2*A.v
-def hi : ℝ := 1/2 + 2*A.v
+def lo : ℝ := 1 / 2 - 2 * A.v
+def hi : ℝ := 1 / 2 + 2 * A.v
 
 /-- Gaussian content in direction d. -/
 def content (ι : Tilt) (d : Base) : ℝ :=
-  Real.sqrt (2 * Real.pi) *
-    ∫ q in A.wedge ι, ⟪d, q⟫ ∂(ProbabilityTheory.stdGaussian Base)
+  Real.sqrt (2 * Real.pi) * ∫ q in A.wedge ι, ⟪d, q⟫ ∂(ProbabilityTheory.stdGaussian Base)
 
 /-- Wedge mass in *core* coordinates. -/
 def mass (ι : Tilt) : ℝ := A.content ι core
@@ -153,7 +151,6 @@ lemma abs_z_lt_right (hq : q ∈ A.wedge ι) : |⟪z ι, q⟫| < A.right * ⟪r 
 lemma abs_z_lt (hq : q ∈ A.wedge ι) : |⟪z ι, q⟫| < 2*A.v * ⟪r ι, q⟫ :=
   (A.abs_z_lt_right hq).trans_le (mul_le_mul_of_nonneg_right A.right_le (A.r_pos hq).le)
 
-
 lemma fst_range (hi : slanted ι) (hq : q ∈ A.wedge ι) :
     A.lo * ⟪r ι, q⟫ < q.fst ∧ q.fst < A.hi * ⟪r ι, q⟫ := by
   have hs : Real.sqrt 3 / 2 ≤ 1 := by
@@ -188,7 +185,6 @@ private lemma f_expr (ι : Tilt) (q : Base) (h : A.v * D = T) :
     rw [neg_mul_neg, mul_div_cancel₀ _ A.pos.ne']
   subst T
   linear_combination -D * ⟪r ι, q⟫ * hx
-
 
 lemma abs_Dz (hD : 0 < D) (h : A.v * D = T) (hq : q ∈ A.wedge ι) :
     |D * ⟪z ι, q⟫| < 2*T * ⟪r ι, q⟫ := by

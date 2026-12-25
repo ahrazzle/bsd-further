@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Sticky.Machine
@@ -89,7 +90,6 @@ private lemma mesh {r K : ℝ} (hr : 0 < r) (hK : 0 < K) :
     rw [sub_zero]
     linear_combination |w| *h.le + hr.le + r*(sq_abs w)
 
-
 private lemma nested {x y z : P} (a : x ≤ y) (b : y ≤ z) :
     D x y + D y z ≤ D x z := by
   simpa [inf_eq_left.mpr a, sup_eq_right.mpr a, inf_eq_right.mpr b,
@@ -103,23 +103,25 @@ private lemma interval {l u x y : P} (a : l ≤ x) (b : x ≤ u) (c : l ≤ y) (
   have g : x ⊓ y ≤ x ⊔ y := inf_le_left.trans le_sup_left
   linarith [nested e (g.trans f), nested g f, D_nn l (x ⊓ y), D_nn (x ⊔ y) u]
 
-
-/-- Sticky drive theorem. In any runnable machine,
-reach the endpoint label with arbitrary accuracy. -/
-theorem Machine.drive (M : Machine q S reach) {y} (hy : S.reads (q.ramp q.c) (q.path q.c) y)
-    (ε : ℝ) (he : 0 < ε) : ∃ x, reach q.c x ∧ D x y < ε := by
-  obtain ⟨δ,hd,small⟩ := S.control he
-  have hr : 0 < δ/4 := by positivity
-  obtain ⟨V,ne,net⟩ := mesh hr q.lip_pos
-  obtain ⟨x,rx,hx⟩ := M.band V _ hr
-  obtain ⟨f,g,l,u,F,G,L,U,b,e⟩ := wrap ne hr.le hx
+/--
+Sticky drive theorem. In any runnable machine,
+reach the endpoint label with arbitrary accuracy.
+-/
+theorem Machine.drive
+    (M : Machine q S reach) {y} (hy : S.reads (q.ramp q.c) (q.path q.c) y) (ε : ℝ) (he : 0 < ε)
+    : ∃ x, reach q.c x ∧ D x y < ε := by
+  obtain ⟨δ, hd, small⟩ := S.control he
+  have hr : 0 < δ / 4 := by positivity
+  obtain ⟨V, ne, net⟩ := mesh hr q.lip_pos
+  obtain ⟨x, rx, hx⟩ := M.band V _ hr
+  obtain ⟨f, g, l, u, F, G, L, U, b, e⟩ := wrap ne hr.le hx
   have a := S.mono F hy fun i w z hz => (b i w z hz).1
   have d := S.mono hy G fun i w z hz => (b i w z hz).2
   refine ⟨x, rx, (interval L U a d).trans_lt (small F G ?_)⟩
   intro i w z hz
-  obtain ⟨p,r⟩ := b i w z hz
+  obtain ⟨p, r⟩ := b i w z hz
   rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (p.trans r))]
-  obtain ⟨v,hv,near⟩ := net w
+  obtain ⟨v, hv, near⟩ := net w
   apply (sub_le_sub ((e v hv).2 i w z) ((e v hv).1 i w z)).trans
   rw [q.lo_eq, q.hi_eq]
   linear_combination 2*near + (δ/2)*sq_nonneg w

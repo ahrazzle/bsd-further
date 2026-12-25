@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
@@ -13,11 +14,10 @@ open Sheet
 variable {T : Tower} {W : Coh} {α I : Type}
 
 structure Frame (m u : Finset ℕ) (D : HMat ℕ) : Prop where
-  disjoint : Disjoint m u
+  nonempty : m.Nonempty
   color (i) : i ∈ m ∪ u → color i = .E
   width : D.Width (m ∪ u)
   marker : D.onSet m = 0
-  markerless : m = ∅ → D = 0
 
 structure Input (m u : Finset ℕ) (F : Pen T W.C) : Prop extends F.Ex where
   supp : F.supp = m ∪ u
@@ -51,12 +51,6 @@ structure Matches (m u : Finset ℕ) (D : HMat ℕ)
     (F i).gen.Hom ((F j).gen.shift d) f →
     f Q ∈ p.ga → f (Q + D) ∈ p.ga →
     M j (Q + d) ⊚ f Q = f (Q + D) ⊚ M i Q
-  shift_red (i j) (k : α) {h d f Q} : 0 ≤ h →
-    Q ∈ (F i).dom → Q + d ∈ (F j).dom →
-    ((F i).red (v k) h).Hom (((F j).red (v k) h).shift d) f →
-    f Q ∈ p.ca → f (Q + D) ∈ p.ca →
-    shadow (F j) D (M j) (v k) h (Q + d) ⊚ f Q =
-      f (Q + D) ⊚ shadow (F i) D (M i) (v k) h Q
   map (i) {t X Q} : Q ∈ mixedDom m u t → mixedDom m u t ⊆ (F i).dom →
     ((F i).gen.over (mixedDom m u t)).LexCut X →
     X Q ∈ p.gc → X (Q + D) ∈ p.gc →
@@ -66,7 +60,7 @@ class Service : Prop where
   compare {T : Tower} [T.Laws] {W : Coh} [W.Strict]
     {α I : Type} {m u : Finset ℕ} {D : HMat ℕ} :
     Frame m u D →
-    ∀ {v : α → W.Place}, (∀ k, (v k).Extended) → W.IsoSat v →
+    ∀ {v : α → W.Place}, W.IsoSat v →
     ∀ (p : W.IsoSatParams) (F : I → Pen T W.C), (∀ i, Input m u (F i)) →
     ∃ M, Matches m u D v p F M
 

@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Routes
 
 /-! Contract transaction as next raw row. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -16,8 +16,11 @@ open scoped Classical
 variable {g : Shape} {k : ℕ} {D D' B Y J : Type}
 
 /-- Transport exterior coordinates to their new padded slots. -/
-def Pattern.advance [AddCommGroup Y] (p : Pattern g k D D' B Y) (m : Bool)
-    (e : B × Y × Vec k → J → ℕ) (z : Cell g B Y) (a : More g k J) : ℕ :=
+def Pattern.advance
+    [AddCommGroup Y]
+    (p : Pattern g k D D' B Y) (m : Bool) (e : B × Y × Vec k → J → ℕ) (z : Cell g B Y)
+    (a : More g k J)
+    : ℕ :=
   let t := (p.plan m).pullNode (z, a.1)
   let l := p.layout t.1.1
   if l.active a.2.1 ∧ l.body a.2.1 = t.2 then e (coord t.1 a.2.1) a.2.2 else 0

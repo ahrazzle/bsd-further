@@ -17,13 +17,10 @@ open Filter MeasureTheory Set
 open scoped ENNReal Topology
 open scoped Classical
 
-open scoped RankedRing symmDiff
-
 namespace Label
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-
-
 
 section Relation
 variable [RankedRing R] [RankedRing S]
@@ -88,10 +85,6 @@ lemma law_ac_of_event (h : ∀ s, M.event s = 0 → L.event s = 0) :
 end Law
 
 variable (L : Label R α)
-
-section Subring
-
-end Subring
 
 variable {f : R →+* S}
 

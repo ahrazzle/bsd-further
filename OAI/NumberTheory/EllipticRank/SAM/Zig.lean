@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Price
 public import OAI.NumberTheory.EllipticRank.SAM.Turn
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.SAM.Turn
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.SAM
 open OAI.NumberTheory.RankCircuits NSA Growth Tally HX HX.Obj
 set_option synthInstance.maxSize 4096

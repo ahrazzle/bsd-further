@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Crease
 public import OAI.NumberTheory.RankCircuits.Crystal.Recess
@@ -94,14 +95,14 @@ lemma unit_move' (v : FinEmb J.K q) {x y}
   have b := IsUltrametricDist.norm_add_le_max (v x) (-v (x-y))
   rw [←map_add,sub_add_cancel] at a
   rw [norm_neg,←map_neg,←map_add,show x + -(x-y)=y by ring] at b
-  mist only [near,hy,a,b]
+  cash only [near,hy,a,b]
 
 lemma unit_move (v : FinEmb J.K q) {x y} (hn : 0 < n)
     (hy : ‖v y‖ = 1) (near : ‖v (x-y)‖ ≤ err q n) :
     ‖v x‖ = 1 := by
   exact unit_move' v hy (near.trans_lt (err_lt hn))
 
-lemma lift_press [PlaceAPI] (N : ℕ) (test : J.Test q) (hn : 0 < n)
+lemma lift_press (N : ℕ) (test : J.Test q) (hn : 0 < n)
     (hd : d ≤ J.d^2) (he : e ≤ J.d^2) (hk : k ≤ J.d^2)
     {x : FinEmb J.K q → Cluster d e k → J.K} (steady : Steady x)
     (unit : ∀ v : FinEmb J.K q, ∀ t, ‖v (press J (x v) t)‖ = 1) :
@@ -179,7 +180,7 @@ lemma merge_ineq (v : FinEmb J.K q) {a b x y z : J.K} {m : ℝ}
   · rwa [map_mul,norm_mul,hz,mul_one]
   · rwa [map_neg,norm_neg]
 
-theorem global_pair [PlaceAPI] (N : ℕ) (test : J.Test q)
+theorem global_pair (N : ℕ) (test : J.Test q)
     (hn : 0 < n) (hd : d+2 < J.d^2) (he : e+2 < J.d^2) (hj : j+16*n ≤ J.d^2)
     {f : FinEmb J.K q → G×G → J.K} (steady : Steady f)
     (pre : ∀ v, Prepared (site test v) j n d e (f v)) :

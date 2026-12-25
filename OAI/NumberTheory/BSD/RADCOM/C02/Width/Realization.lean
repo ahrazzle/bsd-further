@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.ModelMaps
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Model
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Metric
-public import OAI.NumberTheory.HeckeWeil.EN.ImageAPI
+public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 import OAI.NumberTheory.HeckeWeil.AR.Area
 import OAI.NumberTheory.HeckeWeil.EN.Tensor
@@ -125,7 +125,7 @@ def em (x : D.Pos) : Em G D.reg := (b.isEmitter x).em
 lemma val_em (x : D.Pos) : (b.em x).val = b.send x := rfl
 
 section
-variable [EmAPI] [ProjLaw G]
+variable [ProjLaw G]
 
 lemma len_em (x : D.Pos) : AR.len (b.em x) = PosLat.len x := by
   rw [← Em.len_val, b.val_em, b.len_send]
@@ -199,7 +199,7 @@ lemma bot_em : b.em (⊥ : D.Pos) = 0 :=
 
 end
 
-variable [ImageAPI] [ProjLaw G] [EA G]
+variable [ProjLaw G] [EA G]
 
 omit [EA G] in
 lemma prod_em (x : D.Pos) (y : E.Pos) : b.em (x.prod y) = b.em x ⊞ₑ b.em y := by

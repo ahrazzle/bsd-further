@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Echo
@@ -20,8 +21,7 @@ open scoped RealInnerProductSpace Classical
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private def ridge (o : E) (s : Finset E) (k : E) :=
-  ⨆ x : s, ⟪(x:E)-o,k⟫
+private def ridge (o : E) (s : Finset E) (k : E) := ⨆ x : s, ⟪(x:E)-o,k⟫
 
 variable {o : E} {s : Finset E}
 
@@ -40,7 +40,7 @@ private lemma ridge_smul (ho : o ∈ s) (k : E) {a : ℝ} (ha : 0 < a) :
   rw [ridge_le ho, ← le_div_iff₀' ha,ridge_le ho]
   simp_rw [real_inner_smul_right,le_div_iff₀' ha]
 
-private def cap (x : ℝ) : ℝ := max (x-1) 0 - max (x-2) 0
+private def cap (x : ℝ) : ℝ := max (x - 1) 0 - max (x - 2) 0
 
 private lemma cap_small (x : ℝ) : |cap x| ≤ 1 := by
   rw [cap,abs_le]
@@ -49,10 +49,9 @@ private lemma cap_small (x : ℝ) : |cap x| ≤ 1 := by
 private lemma cap_nonneg (x : ℝ) : 0 ≤ cap x :=
   sub_nonneg.mpr (max_le_max (by linarith) le_rfl)
 
-private def row0 (o : E) : Pair E := ⟨o,0⟩
+private def row0 (o : E) : Pair E := ⟨o, 0⟩
 
-private def probes (s : Finset E) (a : ℝ) : Finset (Pair E) :=
-  s.image (fun x => ⟨x,-a⟩)
+private def probes (s : Finset E) (a : ℝ) : Finset (Pair E) := s.image (fun x => ⟨x, -a⟩)
 
 private lemma probes_gain (ho : o ∈ s) (a : ℝ) (k : E) :
     gain (row0 o) (probes s a) k = max (ridge o s k-a) 0 := by
@@ -98,7 +97,6 @@ private lemma ridge_gwidth (ho : o ∈ s) :
 
 open Set
 
-
 private lemma ridge_tail (ho : o ∈ s) {a : ℝ} (ha : 0 < a) :
     Λ E {k | a < ridge o s k} = ENNReal.ofReal (gwidth s / a) := by
   have hm := measurableSet_lt (measurable_const (a:=a)) (ridge_meas o s)
@@ -133,7 +131,6 @@ private lemma ridge_tail (ho : o ∈ s) {a : ℝ} (ha : 0 < a) :
   rw [ridge_smul ho k (scaleInv_pos hr)]
   unfold scaleInv
   field_simp
-
 
 private lemma integral_cap (ho : o ∈ s)
     (hi : Integrable (fun k => cap (ridge o s k)) (Λ E)) :

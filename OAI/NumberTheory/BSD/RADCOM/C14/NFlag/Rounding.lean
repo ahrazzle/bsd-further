@@ -60,10 +60,26 @@ lemma exists_rnd (h : 0 < x.host.rk) (hx : x.mean = 0) {ε : ℝ} (he : 0 < ε) 
 
 variable (p : Param)
 
+/-- `L = 100 t log 2` with `t ≥ 10 ^ 100` and `log 2 ≥ 1 - 1 / 2`, so `L` is far above `10 ^ 10`. -/
+lemma ten_pow_ten_le_L : 1e10 ≤ p.L := by
+  have hL : p.L = 100 * (p.t * Real.log 2) := by
+    unfold Param.L Param.h
+    rw [p.X_eq, Real.log_pow]
+    ring
+  have ht : (10 : ℝ) ^ 100 ≤ p.t := by exact_mod_cast p.t_ge
+  have hl : (1 : ℝ) / 2 ≤ Real.log 2 := by
+    have := Real.one_sub_inv_le_log_of_pos (x := 2) (by norm_num)
+    norm_num at this ⊢
+    linarith
+  rw [hL]
+  calc (1e10 : ℝ) ≤ 100 * (10 ^ 100 * (1 / 2)) := by norm_num
+    _ ≤ 100 * (p.t * Real.log 2) := by gcongr
+
 lemma caps_exists :
     ∃ g : Levels, g.lo = -(p.L^2/4) ∧ g.hi = p.L^2/4 ∧ g.mesh ≤ 1/p.P^60000 := by
   obtain ⟨g,h₁,h₂,h₃,-⟩ := Levels.exists_uniform (a := -(p.L^2/4)) (b := p.L^2/4)
-    (ε := 1/p.P^60000) (by money) (by money)
+    (ε := 1/p.P^60000)
+    (by have := sq_nonneg p.L; linarith) (one_div_pos.mpr (pow_pos p.P_pos _))
   exact ⟨g,h₁,h₂,h₃⟩
 
 /-- Grid for rounding at outer scale. -/
@@ -82,7 +98,7 @@ lemma caps_error (h : 0 < x.host.rk)
   rw [d₂_rnd]
   refine (Rounding.rnd_error_exp (NC.rate_one h) _ (by positivity) hlow hhigh hl).trans ?_
   have ht : ((v:ℝ)/2 - p.L^2/4)/2 ≤ -(60000*p.L) := by
-    have : 1e10 ≤ p.L := by money
+    have := ten_pow_ten_le_L p
     nlinarith
   have hz := Real.exp_le_exp.mpr ht
   have he : exp (-(60000*p.L)) = 1/p.P^60000 := by
@@ -91,7 +107,9 @@ lemma caps_error (h : 0 < x.host.rk)
       exp_nat_mul, exp_log p.P_pos, one_div]
   rw [he] at hz
   refine (add_le_add (mul_le_mul_of_nonneg_left hz (by norm_num : (0:ℝ) ≤ 2)) hm).trans ?_
-  money
+  -- three copies of `1 / P ^ 60000` are absorbed by `P ^ 10000`
+  calc 2 * (1 / p.P ^ 60000) + 1 / p.P ^ 60000 = 3 / p.P ^ 60000 := by ring
+    _ ≤ 1 / p.P ^ 50000 := p.div_P_pow_le (by norm_num) (by norm_num)
 
 lemma rnd_tiny (h : 0 < x.host.rk) (g : Levels)
     (hl : g.lo = -(1/2)) (hu : g.hi = 1/2) (hm : g.mesh ≤ 1e-27)

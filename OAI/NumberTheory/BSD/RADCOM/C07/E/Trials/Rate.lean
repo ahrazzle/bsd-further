@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decoder
@@ -33,7 +34,8 @@ variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup} {F : PhaseRF W P G}
 
 namespace Cell
 
-@[expose] public def rate (c : Cell W.G) (F : PhaseRF W P G) (B : Box) (A : Set Ω) : ℝ≥0∞ :=
+@[expose]
+public def rate (c : Cell W.G) (F : PhaseRF W P G) (B : Box) (A : Set Ω) : ℝ≥0∞ :=
   (F.cutCost (F.fam.S B B.mass) (c.cut A)).toENNReal
 
 variable {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ}
@@ -101,7 +103,8 @@ public lemma cost [SlotTheory] [KernelTheory] (v : F.Valid) :
 
 end Realizes
 
-@[expose] public def raw (c : Cell W.G) (ω : Ω) : Zraw := (c.model.label ω).1
+@[expose]
+public def raw (c : Cell W.G) (ω : Ω) : Zraw := (c.model.label ω).1
 
 namespace Realizes
 variable (h : c.Realizes F B label turn)
@@ -135,8 +138,7 @@ include v
 lemma turn_cost [SlotTheory] {E : Set ℍ} (he : MeasurableSet E) :
     c.rate F B (c.maskEvent (turn ⁻¹' E)) ≤
       .ofReal (W.d (F.fam.S B B.mass) / F.fam.ρ) := by
-  let := provideDecoder
-  rw [rate, ← mask, ← (Decoder.decoded h.good).ker_proj (h.measurable_turn he)]
+  rw [rate, ← mask, ← h.good.decoded.ker_proj (h.measurable_turn he)]
   exact EReal.toENNReal_le_toENNReal (integral_bound v (h.integral he))
 
 private lemma level (Q : Profile G) (s : ℝ) (hs : s ∈ Icc 0 B.h) :
@@ -195,8 +197,9 @@ public lemma charge_bound (Q : Profile G) {X} (hx : c.Access X)
 end Realizes
 end Cell
 
-@[expose] public def score (w : Width) (e l t a p : ℝ) : ℝ :=
-  max (w.A e l (t,a) + w.b * d e l (t,a) / 2 * p) 0
+@[expose]
+public def score (w : Width) (e l t a p : ℝ) : ℝ :=
+  max (w.A e l (t, a) + w.b * d e l (t, a) / 2 * p) 0
 
 private def weight (q : ℍ) (i : Fin 4) (s : Bool) (R : ℍ) : ℝ :=
   max 0 (min ((1 + ⟪star R * q,ray i s⟫) / 8) 1)
@@ -222,14 +225,15 @@ private lemma weighted_prediction {q R : ℍ} (hq : ‖q‖ = 1) (hr : ‖R‖ =
 
 namespace Cell
 
-@[expose] public def signalY (c : Cell W.G) (label : Zraw → Z G)
-    (w : Width) (e l : ℝ) (q : ℍ) (ω : Ω) : ℝ :=
+@[expose]
+public def signalY (c : Cell W.G) (label : Zraw → Z G) (w : Width) (e l : ℝ) (q : ℍ) (ω : Ω) : ℝ :=
   score w e l (label (c.raw ω)).t (c.model.coord ω).2 ⟪q,((label (c.raw ω)).g : ℍ)⟫
 
 namespace Realizes
 
-variable {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ}
-  (h : c.Realizes F B label turn) (v : F.Valid)
+variable
+  {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ} (h : c.Realizes F B label turn)
+  (v : F.Valid)
 
 omit [W.Here] in
 include h in
@@ -274,14 +278,15 @@ private lemma affordable (hk : 0 ≤ K) (hl : 0 ≤ L)
     Affordable (range c.token) (c.rate F B) (c.signalY label w e l q) (8 * (K + L)) := by
   have := h.good.finite
   let partialY n i s ω :=
-    weight q i s (turn (c.raw ω)) * av n (fun k => successInd (t k) i s ω)
+    weight q i s (turn (c.raw ω)) * Split.Exchange.blockAvg (fun k => successInd (t k) i s ω) n
   have one n i s :
       Affordable (range c.token) (c.rate F B) (partialY n i s) (K + L) := by
-    have a := (h.cost v).sum (block n) fun k =>
+    have a := (h.cost v).sum (Split.Exchange.block n) fun k =>
       h.single v hk hl bd (q := q) (b k i s) (r := ((4:ℝ)^n)⁻¹) (by positivity)
-    rw [card_block, Nat.cast_pow, Nat.cast_ofNat, mul_inv_cancel_left₀ (by positivity)] at a
+    rw [Split.Exchange.card_block, Nat.cast_pow, Nat.cast_ofNat,
+      mul_inv_cancel_left₀ (by positivity)] at a
     unfold partialY
-    simp_rw [← av_mul, av, smul_eq_mul, Finset.mul_sum]
+    simp_rw [← Split.Exchange.blockAvg_mul, Split.Exchange.blockAvg, smul_eq_mul, Finset.mul_sum]
     exact a
   have all n : Affordable (range c.token) (c.rate F B) (fun ω => ∑ i, ∑ s, partialY n i s ω)
       (8 * (K + L)) := by

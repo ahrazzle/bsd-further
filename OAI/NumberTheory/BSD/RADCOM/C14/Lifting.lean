@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Lifting
 import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Lift
@@ -629,14 +630,18 @@ theorem finish {P : Plan D B Δ} {F : ℝ → Thread W} {T e : ℝ}
     ← mul_le_mul_iff_right₀ hd]
   linear_combination h + 2 * Δ * l
 
-public theorem liftBound : LiftBound where
-  bound := by
-    intro W _ D h B F f T Δ e ht hd he low x y G J Q light g posts V v
-    let P : Plan D B Δ := ⟨V, D.early F⟩
-    have hp : P.Ready F T e x y Q J :=
-      ⟨⟨h, hd, v, fun _ => f.free h _, f.tree h⟩, f, rfl, ht, he, low, light, posts⟩
-    have := finish hp g
-    exact this
+public theorem liftBound
+    {D : Drum W} (h : D.Good)
+    {B : Box} {F : ℝ → Thread W} (f : D.Bright F)
+    {T Δ e : ℝ} (ht : 0 < T) (hd : 0 < Δ) (he : 0 ≤ e) (low : T ≤ B.lowDepth D.p e)
+    {x y : W.G.Back.NFlag} {G J : ℝ → Strip W} {Q : ℝ → ℝ → W.C.Back.Cut}
+    (light : D.Flood F Δ x) (g : D.Lantern B F Δ G) (posts : D.Posts B F Δ e x y Q J)
+    {V : Strip W} (v : D.Stable B V)
+    : D.ρ * D.v.liftPriceF T (D.T Δ) y
+      ≤ (2 / T) * (D.cost B V B.mass + D.bill B G V - D.bill B J V + Δ * D.rate B V)
+        + D.ρ * (y.mean - D.mean F + 2 * Δ) - len (V 0) :=
+  finish (P := ⟨V, D.early F⟩)
+    ⟨⟨h, hd, v, fun _ => f.free h _, f.tree h⟩, f, rfl, ht, he, low, light, posts⟩ g
 end
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum.Lifting

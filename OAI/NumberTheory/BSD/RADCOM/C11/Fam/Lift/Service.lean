@@ -1,10 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Weigh
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.PB
+import OAI.NumberTheory.BSD.RADCOM.EC.H.TwistExtension
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.StackMaps
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 
@@ -38,9 +40,9 @@ theorem realizes_met (a : Stage P U) (A : Embed U) : h.Realizes z a (h.met a A) 
   rw [a.one, ← h.eta_met a A]
   exact ((h.law z).isom_id (h.ok_met a A)).toTight
 
-theorem realizes_obj [AmpleFacts] (a : Stage P U) :
+theorem realizes_obj (a : Stage P U) :
     h.Realizes z a (P.obj q F a.s U a.mat) := by
-  have hd := (AmpleFacts.presentable I).core U
+  have hd := (presentable I).core U
   exact .of (base P _) ⟨_,_,hd.model.mem,hd.model.mono⟩ hd.mem hd.epi
     ((h.rational z).tight_objWith (h.law z) (h.full z) a.part a.frame hd)
 
@@ -48,8 +50,6 @@ variable {h z} {a : Stage P U} {b : Stage P V} {M N : S.F}
 
 theorem Realizes.eta (ha : h.Realizes z a M) : S.η M = a.ob := by
   cases ha with | of _ _ _ _ ht => exact ht.on.tgt.symm
-
-variable [AmpleFacts]
 
 def Receives (h : P.Liftable c q F) (z : I → ℝ) (b : Stage P V) (N : S.F)
     (U : Bundle (mp I) ι) : Prop :=
@@ -92,7 +92,7 @@ theorem Receives.iter (n : ℕ) (t : Finset I)
 theorem Realizes.receives (hb : h.Realizes z b N) : h.Receives z b N U := by
   cases hb with
   | @of μ _ _ T s A p hp ep ht =>
-    obtain ⟨n,hn⟩ := (AmpleFacts.lift axis U hp ep).exists
+    obtain ⟨n,hn⟩ := ((polar axis).eventually_lift U hp ep).exists
     apply Receives.iter n Finset.univ
     rw [show (∑ i : I, L n (e i)) = n • boxL axis by
       simp only [L, curveL, Line.pull_nsmul, e, row_axis, boxL, Finset.smul_sum]]
@@ -130,7 +130,6 @@ theorem tight_epi (ha : h.Realizes z a M) (hb : h.Realizes z b N)
       i.on.src (i.ker (h.law z))
     exact t.change_tgt (h.law z) (isom (.of s A (Bundle.mul_mem hf hp) (ef.mul ep) t) hb)
 
-omit [AmpleFacts] in
 private theorem chain {G : Sheet} {R : Shell G} {d : Chart R ℝ} {A B D : R.F}
     {i p : G.Arr} (hc : d.Law) (hi : d.Tight A B i) (hp : d.Tight B D p) (he : p.ker ≤ i.im) :
     d.Tight A D (p ⊚ i) := by
@@ -182,8 +181,8 @@ theorem isom_zero :
     (h.law z) (h.tight_met z a A) (a.epi b U.one_mem (.of_unit isUnit_one))
 
 include h in
-theorem good : P.Good (c z) q F where
-  presentable := AmpleFacts.presentable I
+public theorem good : P.Good (c z) q F where
+  presentable := presentable I
   law := h.law z
   full := h.full z
   strict := h.strict
@@ -198,8 +197,5 @@ theorem good : P.Good (c z) q F where
     exact hor.elim (ha.tight_mono hb hf) (ha.tight_epi hb hf)
 
 end Liftable
-
-public theorem liftService [AmpleFacts] : LiftService where
-  good h z := h.good z
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Op

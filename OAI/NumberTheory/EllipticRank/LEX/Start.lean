@@ -13,7 +13,6 @@ open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
 open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -23,8 +22,7 @@ variable {P : Flow.Ports} {s : Finset E.Root} {v : E.Mode}
 namespace Chart
 
 /-- All chart symbols at specified times. -/
-def feed (c : E.Chart) (t : E.Spot → ℝ) : Exact E.Ω :=
-  ∑ p ∈ c, Test.exact (t p) p.sym
+def feed (c : E.Chart) (t : E.Spot → ℝ) : Exact E.Ω := ∑ p ∈ c, Test.exact (t p) p.sym
 
 lemma scoped_feed (c : E.Chart) (t) : Scoped c (c.feed t) :=
   Scoped.sum_iff.mpr fun _ m => Scoped.exact_iff.mpr (Uses.spot m)

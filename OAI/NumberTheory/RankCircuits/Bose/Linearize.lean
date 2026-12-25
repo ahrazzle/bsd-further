@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Convex.Cone.Extension
@@ -17,8 +18,7 @@ section Linear
 variable {V : Type} [AddCommGroup V] [Module ℝ V]
 
 /-- A ray of translations preserving the graph. -/
-def Extends (S : Set (V × ℝ)) (x : V × ℝ) : Prop :=
-  ∀ y ∈ S, ∀ r : ℝ, 0 < r → y + r • x ∈ S
+def Extends (S : Set (V × ℝ)) (x : V × ℝ) : Prop := ∀ y ∈ S, ∀ r : ℝ, 0 < r → y + r • x ∈ S
 
 variable {S : Set (V × ℝ)} {x y : V × ℝ}
 
@@ -35,25 +35,29 @@ lemma Extends.smul (hx : Extends S x) {t : ℝ} (ht : 0 < t) :
   rw [smul_smul]
   exact hx _ hz _ (mul_pos hr ht)
 
-
 private def rel (S : Set (V × ℝ)) (x : V × ℝ) : Submodule ℝ (V × ℝ) where
   carrier := {y | ∃ a b, Extends S a ∧ Extends S b ∧ ∃ r : ℝ, y = a - b + r • x}
-  zero_mem' := ⟨0,0,.zero,.zero,0,by simp⟩
+  zero_mem' := ⟨0, 0, .zero, .zero, 0, by simp⟩
   add_mem' := by
-    rintro _ _ ⟨a,b,ha,hb,r,rfl⟩ ⟨c,d,hc,hd,t,rfl⟩
-    exact ⟨_,_,ha.add hc,hb.add hd,r+t,by rw [add_smul]; abel⟩
+    rintro _ _ ⟨a, b, ha, hb, r, rfl⟩ ⟨c, d, hc, hd, t, rfl⟩
+    exact ⟨_, _, ha.add hc, hb.add hd, r + t, by rw [add_smul]; abel⟩
   smul_mem' := by
-    rintro r _ ⟨a,b,ha,hb,t,rfl⟩
+    rintro r _ ⟨a, b, ha, hb, t, rfl⟩
     rcases lt_trichotomy 0 r with h | rfl | h
-    · exact ⟨_,_,ha.smul h,hb.smul h,r*t,by rw [smul_add,smul_sub,smul_smul]⟩
-    · exact ⟨0,0,.zero,.zero,0,by simp⟩
-    · exact ⟨_,_, hb.smul (neg_pos.mpr h),ha.smul (neg_pos.mpr h),r*t,
-        by rw [smul_add,smul_sub,smul_smul,neg_smul,neg_smul]; abel⟩
+    · exact ⟨_, _, ha.smul h, hb.smul h, r * t, by rw [smul_add, smul_sub, smul_smul]⟩
+    · exact ⟨0, 0, .zero, .zero, 0, by simp⟩
+    · exact ⟨
+        _,
+        _,
+        hb.smul (neg_pos.mpr h),
+        ha.smul (neg_pos.mpr h),
+        r * t,
+        by rw [smul_add, smul_sub, smul_smul, neg_smul, neg_smul]; abel
+      ⟩
 
 private lemma rotate (h0 : 0 ∈ S) (hx : x ∈ S) (hy : y ∈ rel S x) :
     ∃ c ∈ S, ∃ d ∈ S, ∃ s : ℝ, 0 < s ∧ s • y = d - c := by
   obtain ⟨a,b,ha,hb,r,rfl⟩ := hy
-
   rcases lt_trichotomy 0 r with h | rfl | h
   · have hp := inv_pos.mpr h
     exact ⟨_,hb _ h0 _ hp,_,ha _ hx _ hp,_,hp, by
@@ -72,13 +76,10 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     ∃ g : V →ₗ[ℝ] ℝ, Monotone g ∧ g x.1 = x.2 ∧ ∀ y, Extends S y → g y.1 = y.2 := by
   have pos y (hy : y ∈ rel S x) (h : 0 ≤ y.1) : 0 ≤ y.2 := by
     obtain ⟨a,ha,b,hb,r,hr,e⟩ := rotate h0 hx hy
-
     have h' : 0 ≤ (r • y).1 := smul_nonneg hr.le h
     rw [e] at h'
-    have h'' : 0 ≤ (r • y).2 := by
-      rw [e]
-      exact sub_nonneg.mpr (hm _ ha _ hb (sub_nonneg.mp h'))
-    exact nonneg_of_mul_nonneg_right h'' hr
+    refine nonneg_of_mul_nonneg_right (show 0 ≤ (r • y).2 by
+      rw [e]; exact sub_nonneg.mpr (hm _ ha _ hb (sub_nonneg.mp h'))) hr
   let f := (rel S x).toLinearPMap
   have hf : f.graph = rel S x := by
     apply Submodule.toLinearPMap_graph_eq
@@ -98,7 +99,6 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     rw [← hf, f.mem_graph_iff] at hy
     obtain ⟨a,ha,he⟩ := hy
     rw [← ha,hg,he]
-
   refine ⟨g,?_,hg' _ ⟨0,0,.zero,.zero,1,by simp⟩,fun y hy => hg' y (mem y hy)⟩
   intro a b hab
   rw [← sub_nonneg, ← map_sub]
@@ -111,8 +111,9 @@ lemma Extends.sum {ι : Type*} (s : Finset ι) (e : ι → V × ℝ) (h : ∀ i,
 
 end Linear
 
-variable {X : Type} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X]
-  [MeasurableSpace X] [BorelSpace X]
+variable
+  {X : Type}
+  [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
 lemma representing {S : Set ((X →C_c ℝ) × ℝ)} {x} (h0 : 0 ∈ S) (hx : x ∈ S)
     (hm : ∀ a ∈ S, ∀ b ∈ S, a.1 ≤ b.1 → a.2 ≤ b.2)
@@ -136,7 +137,6 @@ lemma representing {S : Set ((X →C_c ℝ) × ℝ)} {x} (h0 : 0 ∈ S) (hx : x 
   obtain ⟨s,hs⟩ := f.hasCompactSupport.elim_finite_subcover
     (fun z => {w | f w < (e z).1 w}) (fun z => isOpen_lt f.continuous (e z).1.continuous)
     (fun w _ => Set.mem_iUnion.mpr ⟨w,hp w⟩)
-
   refine ⟨_,.sum s e he,fun z => ?_⟩
   rw [Prod.fst_sum,CompactlySupportedContinuousMap.sum_apply]
   by_cases hz : z ∈ tsupport f

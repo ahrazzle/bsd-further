@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Verse
@@ -72,19 +73,18 @@ structure Meter (L : Spy p G) (T : Finset Nat.Primes) where
   toll (q) : patches T (ring q) (spot q) = spot q
   reach (v : PatchPoint K T) : ∃ q g, patches T g (spot q) = v
   rims_free (Q : Subgroup G) (h : Nat.card Q = p) (v : Rim K) : rims.Free Q v
-  patch_free (Q : Subgroup G) (h : Nat.card Q = p) (v : PatchPoint K T) :
-    (patches T).Free Q v
+  patch_free (Q : Subgroup G) (h : Nat.card Q = p) (v : PatchPoint K T) : (patches T).Free Q v
 
 variable {L} {T : Finset Nat.Primes}
 
 namespace Meter
 variable (m : Meter L T)
 
-def gauge :
-    L.sil (tagline p T) →+ (k × k) × (T → k) where
-  toFun f :=
-    (( (f.val (hi p)).2 m.noon, (f.val (lo p)).2 m.noon),
-      fun q ↦ (f.val (pr (L.R (m.ring q)).val)).1 (m.spot q))
+def gauge : L.sil (tagline p T) →+ (k × k) × (T → k) where
+  toFun f := (
+    ((f.val (hi p)).2 m.noon, (f.val (lo p)).2 m.noon),
+    fun q ↦ (f.val (pr (L.R (m.ring q)).val)).1 (m.spot q)
+  )
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -131,27 +131,25 @@ lemma mono : Injective m.gauge := by
     exact DFunLike.congr_fun hz _
 
 include m in
-theorem budget (s : Salvo K S p)
-    (dis : Disjoint T S)
-    (poem : ∀ b : Breath K S, L.Poem (b.turn 1))
-    (dim : L.Dimmed (s.fade T)) :
-    Nat.card (L.sil (s.twirl T)) * Nat.card (sl p) ≤ (p:ℕ) ^ (T.card + 2) := by
+theorem budget
+    (s : Salvo K S p)
+    (dis : Disjoint T S) (poem : ∀ b : Breath K S, L.Poem (b.turn 1)) (dim : L.Dimmed (s.fade T))
+    : Nat.card (L.sil (s.twirl T)) * Nat.card (sl p) ≤ (p : ℕ) ^ (T.card + 2) := by
   have pa := (pale_k p).pi (Arch K)
-  have va : Winged p (rails.row k : Dance G _) :=
-    fun Q _ ↦ airy_row _ (rails_free Q)
+  have va : Winged p (rails.row k : Dance G _) := fun Q _ ↦ airy_row _ (rails_free Q)
   have pe := ((pale_k p).pi (PatchPoint K T)).prod ((pale_k p).pi (Rim K))
-  have we : Winged p (tagline p T : Dance G _) :=
-    fun Q h ↦ (airy_row _ (m.patch_free Q h)).prod (airy_row _ (m.rims_free Q h))
+  have we : Winged p (tagline p T : Dance G _) := fun Q h ↦
+    (airy_row _ (m.patch_free Q h)).prod (airy_row _ (m.rims_free Q h))
 
   rw [card_sl]
   refine (Nat.mul_le_mul_left _ (L.rail_size m.arch)).trans ?_
   have fee : Nat.card (L.sil (s.twirl T)) * _ = _ :=
-    L.verse_balance s.paid_short (s.shelf_short T dis) (s.skip_sync T)
-      (s.skip_pair T) pa (va.verse L) pe we (poem _) (poem _) dim
+    L.verse_balance s.paid_short (s.shelf_short T dis) (s.skip_sync T) (s.skip_pair T) pa
+      (va.verse L) pe we (poem _) (poem _) dim
   rw [fee]
   refine (Nat.card_le_card_of_injective _ m.mono).trans_eq ?_
-  rw [Nat.card_prod,Nat.card_prod,Nat.card_fun,Nat.card_eq_fintype_card,ZMod.card,
-    Nat.card_eq_fintype_card,Fintype.card_coe,pow_add,sq,mul_comm]
+  rw [Nat.card_prod, Nat.card_prod, Nat.card_fun, Nat.card_eq_fintype_card, ZMod.card,
+    Nat.card_eq_fintype_card, Fintype.card_coe, pow_add, sq, mul_comm]
 
 end Meter
 

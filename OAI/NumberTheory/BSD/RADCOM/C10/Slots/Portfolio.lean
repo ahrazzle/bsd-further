@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Prog
 
@@ -62,19 +63,11 @@ structure Portfolio (s : Kit) (Ω : Samples) (Idx : Type 1) [LE Idx] where
 
 structure Portfolio.Law {Idx : Type 1} [Preorder Idx] (p : Portfolio s Ω Idx) : Prop where
   natural {i j : Idx} (h : i ≤ j) : (p.step h).Natural
-  refl {C D : Type} [Fintype C] [Fintype D] (a : D ↪ C) (Y) (i : Idx) :
-    ((p.step (le_refl i)).ext a Y).Sim (.refl _)
   trans {C D : Type} [Fintype C] [Fintype D] (a : D ↪ C) (Y)
       {i j k : Idx} (h : i ≤ j) (h' : j ≤ k) :
     (((p.step h).ext a Y).trans ((p.step h').ext a Y)).Sim ((p.step (h.trans h')).ext a Y)
   absorb {C D : Type} [Fintype C] [Fintype D] [Nonempty C] {a : D ↪ C} {Y} {i : Idx}
       {R} (e : ((p.prog i).stage a Y).Ext R) :
     ∃ j, ∃ h : i ≤ j, ∃ f, (e.trans f).Sim ((p.step h).ext a Y)
-
-class HasPortfolios : Prop where
-  exists_portfolios (s : Kit) :
-    ∃ (Idx : Type 1) (_ : Preorder Idx), Nonempty Idx ∧ IsDirectedOrder Idx ∧
-      ∀ (Ω : Samples) (g : Prog s Ω),
-        ∃ p : Portfolio s Ω Idx, p.Law ∧ ∃ i, p.prog i = g
 
 end OAI.NumberTheory.BSD.RADCOM.C10

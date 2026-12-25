@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Sheet
@@ -62,7 +63,7 @@ lemma Soft.left [Fact (0 < s)] (a : Soft s A) (B : Amp G) : Soft s (B*A) := by
 /-- Allowed twist. No measure-preservation by the twist required. -/
 structure Spin (s : ℝ) (σ : G → G) : Prop where
   cont : Continuous σ
-  mul (x y) : σ (x*y) = σ x * σ y
+  mul (x y) : σ (x * y) = σ x * σ y
   inv (x) : σ x⁻¹ = (σ x)⁻¹
   stable (γ) : ∃ δ, σ (wall K s γ) = wall K s δ
 

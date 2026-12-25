@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Mesh
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Polish
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -38,27 +38,35 @@ lemma transport {r m : ℕ} (cover : n ≤ r * m)
         (Fintype.expect_equiv e _ _ (fun y => Price.d_pull ..)).symm t⟩
   }⟩
 
-instance [Laws] : MeshAPI where
-  mesh k k0 fail r r0 start := by
-    let l := 2 * r
-    have l0 : 0 < l := by unfold l; positivity
-    obtain ⟨q, q0, h⟩ := small_mean k0 (A := (l : ℝ) ^ 2) (by positivity) fail
-    obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp h
-    let m := q * (s + start)
-    let n := l * m
-    have large : s + start ≤ n :=
-      (Nat.le_mul_of_pos_left _ q0).trans (Nat.le_mul_of_pos_left _ l0)
-    specialize hs n (by omega) (dvd_mul_of_dvd_right (dvd_mul_right ..) _)
-    refine ⟨l * n, (by omega : start ≤ n).trans (Nat.le_mul_of_pos_left _ l0),
-      Fintype.card (Ports n l m), ?_, transport (r := l) le_rfl ?_⟩
-    · apply (Nat.pow_le_pow_left (degree m) r).trans
-      rw [← pow_mul, show (n + l * m) * r = l * n by unfold n l; ring]
-    · intro p h
-      obtain ⟨z, smooth, near⟩ := polish p (prepay p l m l0 le_rfl h)
-      obtain ⟨x, avg⟩ := hs l z smooth
-      refine ⟨x, (expect_le_expect (fun y _ => near x y)).trans ?_⟩
-      rw [expect_add_distrib, Fintype.expect_const]
-      linarith
+/--
+Under flat failure, arbitrarily large power-of-two meshes with arbitrarily small degree
+exponent.
+-/
+theorem mesh_exists [Laws] {k : ℕ} (k0 : 0 < k) (fail : ¬ Flat k) {r : ℕ} (r0 : 0 < r) (start : ℕ) :
+    ∃ e ≥ start, ∃ d : ℕ, d ^ r ≤ 2 ^ e ∧ Nonempty (Mesh (2 ^ e) d) := by
+  let l := 2 * r
+  have l0 : 0 < l := by unfold l; positivity
+  obtain ⟨q, q0, h⟩ := small_mean k0 (A := (l : ℝ) ^ 2) (by positivity) fail
+  obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp h
+  let m := q * (s + start)
+  let n := l * m
+  have large : s + start ≤ n := (Nat.le_mul_of_pos_left _ q0).trans (Nat.le_mul_of_pos_left _ l0)
+  specialize hs n (by omega) (dvd_mul_of_dvd_right (dvd_mul_right ..) _)
+  refine ⟨
+    l * n,
+    (by omega : start ≤ n).trans (Nat.le_mul_of_pos_left _ l0),
+    Fintype.card (Ports n l m),
+    ?_,
+    transport (r := l) le_rfl ?_
+  ⟩
+  · apply (Nat.pow_le_pow_left (degree m) r).trans
+    rw [← pow_mul, show (n + l * m) * r = l * n by unfold n l; ring]
+  · intro p h
+    obtain ⟨z, smooth, near⟩ := polish p (prepay p l m l0 le_rfl h)
+    obtain ⟨x, avg⟩ := hs l z smooth
+    refine ⟨x, (expect_le_expect (fun y _ => near x y)).trans ?_⟩
+    rw [expect_add_distrib, Fintype.expect_const]
+    linarith
 
 end Box
 end OAI.NumberTheory.HeckeWeil.Flats.Euc

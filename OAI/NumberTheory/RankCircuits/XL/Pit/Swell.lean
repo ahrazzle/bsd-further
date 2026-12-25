@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Bands
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Basin
@@ -9,8 +10,7 @@ open North Gal Function
 
 variable {p : Nat.Primes}
 
-def Swell (B : Line p) : Prop :=
-  ∃ x, Rough x ∧ ∀ g, g x = μ (B g) * x
+def Swell (B : Line p) : Prop := ∃ x, Rough x ∧ ∀ g, g x = μ (B g) * x
 
 lemma pull_cont {S : Type} [TopologicalSpace S] (u : S → F p)
     (h : IsLocallyConstant fun s => μ (u s)) : Continuous u := by

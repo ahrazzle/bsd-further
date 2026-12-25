@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Table
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Boundary
@@ -25,7 +26,7 @@ open scoped Quaternion RealInnerProductSpace
 
 /-! ## Moment calculation (abstract) -/
 
-def faceOf (e : Edge) : Face := ⟨e.a,e.b,e.ne⟩
+def faceOf (e : Edge) : Face := ⟨e.a, e.b, e.ne⟩
 
 section
 variable {κ : Type*} [Deck κ] {P : Page κ} {a : Compass κ}
@@ -210,20 +211,24 @@ lemma boundary {x : Tile (Kind T C)} (unit : ‖label a x.kind‖ = 1) :
     (eq.mono Set.inter_subset_right), diag⟩
 
 /-- Good tests from realization of every unit label on every shape. -/
-public theorem tests [WordService] [C.Tag]
-    (full : ∀ c d q, ‖q‖ = 1 → Has a c d q) :
-    ∃ Y : Tests T C, Y.Good ∧ Y.Tagged := by
-  have place_edge (e : Edge) :
-      ∃ x : Tile (Kind T C), x.face = faceOf e ∧ label a x.kind = e.q := by
-    obtain ⟨k,s,v⟩ := full (color e.a) (color e.b) e.q e.unit
-    exact ⟨k.atFace (f:=faceOf e) s.symm,rfl,v⟩
+public theorem tests [WordService] [C.Tag] (full : ∀ c d q, ‖q‖ = 1 → Has a c d q)
+    : ∃ Y : Tests T C, Y.Good ∧ Y.Tagged := by
+  have place_edge (e : Edge) : ∃ x : Tile (Kind T C), x.face = faceOf e ∧ label a x.kind = e.q := by
+    obtain ⟨k, s, v⟩ := full (color e.a) (color e.b) e.q e.unit
+    exact ⟨k.atFace (f := faceOf e) s.symm, rfl, v⟩
   choose x hf hv using place_edge
-  have unit (e) : ‖label a (x e).kind‖ = 1 := by rw [hv,e.unit]
+  have unit (e) : ‖label a (x e).kind‖ = 1 := by rw [hv, e.unit]
   choose B peer diag using fun e => boundary live (unit e)
-  obtain ⟨Y,valid,tag,emp,peers⟩ := strict_tests B (fun e => (peer e).left)
-    (fun e => (peer e).supp.trans (congrArg Face.supp (hf e)))
-    (fun e => hf e ▸ diag e)
-  exact ⟨Y,valid.good (moments live hf hv fun l p =>
-    (test_peers valid emp (fun e => (peers e).trans (peer e)) l p).2.ep_rank),tag⟩
+  obtain ⟨Y, valid, tag, emp, peers⟩ :=
+    strict_tests B
+      (fun e => (peer e).left)
+      (fun e => (peer e).supp.trans (congrArg Face.supp (hf e)))
+      (fun e => hf e ▸ diag e)
+  exact ⟨
+    Y,
+    valid.good (moments live hf hv fun l p =>
+      (test_peers valid emp (fun e => (peers e).trans (peer e)) l p).2.ep_rank),
+    tag
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Ori.Syn

@@ -11,11 +11,8 @@ open scoped Classical
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 open MeasureTheory MeasureTheory.Measure
-open scoped ENNReal
 
-
-instance (r : Row) : Geo.JacGround (Ground r) := by
-  cases r <;> dsimp [Ground] <;> infer_instance
+instance (r : Row) : Geo.JacGround (Ground r) := by cases r <;> dsimp [Ground] <;> infer_instance
 
 namespace Spot
 variable (v : Spot K r)
@@ -94,4 +91,3 @@ lemma measure_mul {x : B K r} (hx : IsUnit x) (s : Set (B K r)) :
   rw [mass_norm, Algebra.norm_apply]
   exact Geo.JacGround.image_det μ (f:=Algebra.lmul (Ground r) _ x)
     (by rw [← Algebra.norm_apply]; exact (hx.map _).ne_zero) s
-

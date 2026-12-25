@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Laws
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Witness
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
@@ -12,12 +13,13 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
+import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Service
 
 /-!
 # Ready families: elementary closure properties
 
-Proof uses a double polar against the Bare predicate; works
-directly in noncommuting monoids of actual objects.
+A factor preserves tests if appending it to each test gives a bare
+family. For the second test condition, swap just the last two factors.
 -/
 
 set_option linter.unusedSectionVars false
@@ -34,7 +36,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
 namespace Polar
 
-variable [ChartTheory] [Φ.Optimal] [Pack.Family F L]
+variable [Φ.Optimal] [Pack.Family F L]
   [SlideOps F L Φ] [Bare.Laws F L Φ] [Bare.Closure F L Φ]
 variable {Q R : Pack F L} {d : ι → ℝ} {C : ZSeq G ι → D.C.Ob}
 
@@ -60,56 +62,34 @@ lemma blankSeed (p : P.NL)
 
 variable (M : Rig F L Φ)
 
-/-- Right polar for M. -/
-structure Compat (c : ι → ℝ) (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop where
-  bare : Bare Φ c P B
-  pair : ∀ {d Q C}, M.Ready d Q C → Bare Φ (d+c) (Q*P) (C*B)
-
-/-- Right polar for Compat. -/
-def Polar : System F L G :=
-  fun c P B => ∀ ⦃d Q C⦄, Compat M d Q C → Bare Φ (d+c) (Q*P) (C*B)
-
-lemma unit : Compat M 0 1 1 := by
+lemma unit : M.Test 0 1 1 := by
   obtain ⟨s, h⟩ := blankSeed (c := 0) (P := (1 : Pack F L)) Φ .one
     (fun _ _ => by rw [Pi.zero_apply, mul_zero, Place.shift_zero])
-  exact ⟨h.bare, fun k => by simpa using k.bare⟩
+  exact ⟨h.bare, fun ⦃_ _ _⦄ k => by simpa using M.good.bare k⟩
 
 variable {M}
 
-lemma contains (a : M.Ready c P B) : Polar M c P B := by
-  intro d Q C b
-  rw [add_comm]
-  refine (b.pair a).of_isom (b.bare.nl.mul a.nl) (Pack.Isom.swap P Q) ?_
-  intro z
-  rw [← a.eta z, ← b.bare.eta z]
-  exact D.chart_monoidal.swap (a.bundle z) (b.bare.bundle z)
-
-lemma compat_left (a : M.Ready c P B) (b : Compat M d Q C) :
-    Compat M (c+d) (P*Q) (B*C) := by
-  refine ⟨b.pair a, ?_⟩
-  intro _ _ _ r
-  rw [← add_assoc, ← mul_assoc, ← mul_assoc]
-  exact b.pair (r.mul a)
-
-lemma compat_right (a : Compat M c P B) (b : Polar M d Q C) :
-    Compat M (c+d) (P*Q) (B*C) := by
-  refine ⟨b a, ?_⟩
-  intro _ _ _ r
-  rw [← add_assoc, ← mul_assoc, ← mul_assoc]
-  exact b (compat_left r a)
-
-lemma maximal (h : Polar M c P B) : M.Ready c P B := by
-  have good : Admissible Φ (Polar M) := by
-    refine ⟨fun a => by simpa using a (unit M), ?_⟩
-    intro _ _ _ _ _ _ a b _ _ _ r
-    rw [← add_assoc, ← mul_assoc, ← mul_assoc]
-    exact b (compat_right r a)
-  exact Rig.ready_of_mem (M.maximal.2 good
-    (fun _ _ _ a => contains (Rig.ready_of_mem a)) c P B h)
+lemma ready (h : ∀ ⦃d Q C⦄, M.Test d Q C → Bare Φ (d+c) (Q*P) (C*B)) :
+    M.Ready c P B := by
+  have a : Bare Φ c P B := by simpa using h (unit M)
+  have keep : ∀ ⦃d Q C⦄, M.Test d Q C → M.Test (d+c) (Q*P) (C*B) := by
+    intro d Q C r
+    refine ⟨h r, ?_⟩
+    intro e R E t
+    have b := M.good.bare t
+    have u := h (r.right t)
+    rw [add_right_comm, mul_assoc, mul_assoc] at u
+    rw [mul_assoc, mul_assoc]
+    refine u.of_isom (r.nl.mul (a.nl.mul b.nl)) ((Pack.Isom.id Q).mul (Pack.Isom.swap R P)) ?_
+    intro z
+    rw [← r.eta z, ← a.eta z, ← b.eta z]
+    exact D.chart_monoidal.isom D.chart_law D.chart_law D.chart_law
+      (D.chart_law.isom_id (r.bundle z)) (D.chart_monoidal.swap (b.bundle z) (a.bundle z))
+  exact ⟨by simpa using keep (unit M), keep⟩
 
 variable (M) in
 lemma seeded {s} (h : Seed.Shows s Φ c P B) : M.Ready c P B :=
-  maximal fun _ _ _ b => b.bare.mul_seed h
+  ready fun ⦃_ _ _⦄ b => b.toBare.mul_seed h
 
 variable (M) in
 lemma blank (p : P.NL) : M.Ready 0 P (fun _ => P.tgt) :=
@@ -123,14 +103,14 @@ theorem rigLaws : Rig.Laws F L Φ where
 
 lemma plus (a : M.Ready c P B) (b : M.Ready c Q C) :
     M.Ready c (P+Q) (fun z => B z ⊞ C z) := by
-  apply maximal
+  apply ready
   intro _ R _ r
-  refine ((contains a r).plus (contains b r)).of_isom
-    (r.bare.nl.mul (a.nl.plus b.nl)) (Pack.Isom.mulPlus R P Q).inv ?_
+  refine (((a.keep r).toBare).plus ((b.keep r).toBare)).of_isom
+    (r.nl.mul (a.nl.plus b.nl)) (Pack.Isom.mulPlus R P Q).inv ?_
   intro z
-  rw [← a.eta z, ← b.eta z, ← r.bare.eta z]
+  rw [← a.eta z, ← b.eta z, ← r.eta z]
   exact (D.chart_monoidal.isom_mulPlus D.chart_law D.chart_law D.chart_law
-    (r.bare.bundle z) (a.bundle z) (b.bundle z)).inv D.chart_law
+    (r.bundle z) (a.bundle z) (b.bundle z)).inv D.chart_law
 
 variable {f : D.G.Arr}
 
@@ -142,25 +122,25 @@ lemma tight (a : Bare Φ c P B) (z) {X Y} (t : D.chart.Tight X Y f) :
 
 lemma of_mono (a : M.Ready c P B) (q : Q.NL) (g : Q.Graph P f) (m : f.Mono)
     (t : ∀ z, D.chart.Tight (C z) (B z) f) : M.Ready c Q C := by
-  apply maximal
+  apply ready
   intro _ R _ r
-  exact (contains a r).of_mono (r.bare.nl.mul q) ((Pack.Graph.id R).mul g)
-    (.mul (Pack.Isom.id R).iso.mono m) (fun z => tight r.bare z (t z))
+  exact ((a.keep r).toBare).of_mono (r.nl.mul q) ((Pack.Graph.id R).mul g)
+    (.mul (Pack.Isom.id R).iso.mono m) (fun z => tight r.toBare z (t z))
 
 lemma of_epi (a : M.Ready c P B) (q : Q.NL) (g : P.Graph Q f) (m : f.Epi)
     (t : ∀ z, D.chart.Tight (B z) (C z) f) : M.Ready c Q C := by
-  apply maximal
+  apply ready
   intro _ R _ r
-  exact (contains a r).of_epi (r.bare.nl.mul q) ((Pack.Graph.id R).mul g)
-    (.mul (Pack.Isom.id R).iso.epi m) (fun z => tight r.bare z (t z))
+  exact ((a.keep r).toBare).of_epi (r.nl.mul q) ((Pack.Graph.id R).mul g)
+    (.mul (Pack.Isom.id R).iso.epi m) (fun z => tight r.toBare z (t z))
 
 lemma move (a : M.Ready c P B) {t : ℝ} (ht : Tendsto (d-c) U (𝓝 t)) :
     M.Ready d P (fun z => (D.place none).shift ((z.lim U).R * t) (B z)) := by
-  apply maximal
+  apply ready
   intro e R E r
   have lim : Tendsto (e+d-(e+c)) U (𝓝 t) := by
     rwa [add_sub_add_left_eq_sub]
-  simpa only [Pi.mul_apply, Place.mul_shift] using! (contains a r).move lim
+  simpa only [Pi.mul_apply, Place.mul_shift] using! ((a.keep r).toBare).move lim
 
 lemma of_isom (a : M.Ready c P B) (q : Q.NL) (e : P.Isom Q f)
     (t : ∀ z, D.chart.Isom (B z) (C z) f) : M.Ready c Q C :=
@@ -281,15 +261,11 @@ theorem readyLaws (M : Rig F L Φ) : Rig.Ready.Laws M where
 
 end Polar
 
-omit [UPTheory] in
-public theorem bareTheory [ChartTheory] [Pack.Theory.{u}] [SlideTheory.{u}] :
-    BareTheory.{u} where
-  pack := inferInstance
-  slide := inferInstance
-  family F _ L _ Φ _ := by
-    have : Bare.Laws F L Φ := laws
-    have : Bare.Closure F L Φ := closure
-    have : Rig.Laws F L Φ := Polar.rigLaws
-    exact ⟨witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
+public instance bareFamily [FreeUl U] [F.Here] [Shifted L] [Φ.Optimal] : BareFamily F L Φ := by
+  have : SlideOps F L Φ := slideOps
+  have : Bare.Laws F L Φ := laws
+  have : Bare.Closure F L Φ := closure
+  have : Rig.Laws F L Φ := Polar.rigLaws
+  exact ⟨inferInstance, witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.BareProof

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Mesh
@@ -16,8 +17,7 @@ variable {p : Nat.Primes} {S : Scene}
 namespace Spectrum.Model
 open W
 
-variable {M : Model S (Cp p)} {F : Frame S} {U V : Set F.M}
-  {k : ℕ} {h g d : ℝ} {x y : W p M.A}
+variable {M : Model S (Cp p)} {F : Frame S} {U V : Set F.M} {k : ℕ} {h g d : ℝ} {x y : W p M.A}
 
 lemma deep_e (F : Frame S) (U : Set F.M) (hx : Deep k h x) :
     Deep k h (M.wact.e F U x) :=
@@ -25,13 +25,12 @@ lemma deep_e (F : Frame S) (U : Set F.M) (hx : Deep k h x) :
     rw [← M.algebraMap_apply, ← Algebra.smul_def, ← Algebra.smul_def]
     exact (M.wact.e F U).map_smul _ _
 
-
 /-- Global slope filtration, including a forward support condition. -/
-structure Slope (M : Model S (Cp p)) (F : Frame S) (k : ℕ) (d h : ℝ)
-    (x : W p M.A) : Prop where
+structure Slope (M : Model S (Cp p)) (F : Frame S) (k : ℕ) (d h : ℝ) (x : W p M.A) : Prop where
   forward : M.wact.Forward F x
-  deep : ∀ (U : Set F.M), IsCell U → HBd U →
-    ∀ b, (∀ q ∈ U, b ≤ h + q.fst*d) → Deep k b (M.wact.e F U x)
+  deep
+    : ∀ (U : Set F.M),
+      IsCell U → HBd U → ∀ b, (∀ q ∈ U, b ≤ h + q.fst * d) → Deep k b (M.wact.e F U x)
 
 lemma Slope.shorten (hx : M.Slope F k d h x) {n} (hn : n ≤ k) :
     M.Slope F n d h x :=
@@ -55,7 +54,6 @@ lemma clears_slope (hu : IsCell U) (hpos : PosBand U) :
   · intro hx V hv sub b ht
     rw [← M.wact.e_subset F hv hu sub]
     exact hx.deep _ hv (hpos.hBd.mono sub) b ht
-
 
 lemma slope_empty (hx : M.wact.Forward F x) : M.Slope F 0 d h x :=
   ⟨hx,fun _ _ _ _ _ => deep_empty⟩
@@ -170,7 +168,6 @@ lemma Slope.D (hx : M.Slope F (k+1) d h x) : M.Slope F k d h (W.D x) := by
     have s := (hx.shorten k.le_succ).error_deep hu hb b ht
     simpa using (deep_succ.mp (hx.deep _ hu hb b ht)).2.sub s
 
-
 lemma slope_succ :
     M.Slope F (k+1) d h x ↔ M.Slope F 1 d h x ∧ M.Slope F k d h (D x) := by
   refine ⟨fun hx => ⟨hx.shorten (by omega),hx.D⟩,?_⟩
@@ -228,7 +225,6 @@ variable {α : Type} {w : World S p α} {l : WLabel S} {f g : α → Ainf p} {h 
 lemma hit_of_deep {b : ℝ} (hf : W.Deep l.k b (w.proj l.F l.U f))
     (ht : ∀ q ∈ l.U, h + q.fst*d ≤ b) :
     w.Hit l h d f := Model.clears_of_deep l.cell hf ht
-
 
 lemma Hit.sub (hf : w.Hit l h d f) (hg : w.Hit l h d g) : w.Hit l h d (f-g) := by
   intro V hv sub b hb

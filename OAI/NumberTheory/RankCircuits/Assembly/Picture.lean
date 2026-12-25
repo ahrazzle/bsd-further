@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Tiles
@@ -8,8 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
-open Filter Real
-open scoped Topology
 open Window MeasureTheory
 
 structure Picture (I : Type) (A : Set Nat.Primes) where
@@ -24,7 +23,6 @@ structure Picture (I : Type) (A : Set Nat.Primes) where
   apart : ∀ i j, i ≠ j → 100 < |(C i).x-(C j).x|
   avoid : ∀ i j k, i ≠ j → ∀ a b : ℕ, 0 < a → 0 < b → a+b ≤ 8 →
     10 < |a*(C i).x + b*(C j).x - ((a:ℝ)+b)*(C k).x|
-  rank : d.rank = true → e.ζ = 1 ∧ ∀ i, (C i).σ = 1
   span : 100 * (U+1) < logp e.p
   prime : e.p ∈ A
 
@@ -43,7 +41,7 @@ def On (i j : I) (h : Bool) : Prop :=
 
 open Classical
 
-abbrev Page (i : I) := (P.C i).Tiles P.S
+abbrev Page (i : I) := (P.C i).Tiles
 
 abbrev StripIdx := Σ i, P.Page i
 
@@ -184,13 +182,6 @@ private theorem same (hp : p ∈ P.arc i j h) (hq : q ∈ P.arc i' j' k)
 theorem legal : P.plan.Legal A where
   prime := P.prime
   pairs i := (P.C i.1).strip_echo P.S P.t i.2 P.e
-  rank h := by
-    obtain ⟨h₁,h₂⟩ := P.rank h
-    refine ⟨h₁,?_⟩
-    rintro ⟨⟨i,u⟩,(_|_)⟩
-    · exact h₂ i
-    · change P.e.ζ * (P.C i).σ = 1
-      rw [h₁,h₂,mul_one]
   separate := by
     rintro ⟨⟨i,u⟩,h⟩ ⟨⟨j,v⟩,k⟩ x hi hj
     obtain ⟨rfl,rfl⟩ := P.layer_sep i j h k x

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Mold
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zone
@@ -19,9 +20,8 @@ structure Local (S : Zone r) (c : ℝ) (A : X.Mat Y) : Prop extends A.Good ⊤ w
 structure Models (S : Zone r) (h c : ℝ) (A B : X.Mat Y) : Prop where
   gl : B.Global ⊤
   loc : B.Local (⊤ : Zone r) c
-  err : ∀ v ∈ S, Low v (c-h) (entries (A-B))
+  err : ∀ v ∈ S, Low v (c - h) (entries (A - B))
 
-def model (S : Zone r) (h c : ℝ) (A : X.Mat Y) : X.Mat Y :=
-  Classical.epsilon (Models S h c A)
+def model (S : Zone r) (h c : ℝ) (A : X.Mat Y) : X.Mat Y := Classical.epsilon (Models S h c A)
 
 end OAI.NumberTheory.BSD.RADCOM.Mold.Mat

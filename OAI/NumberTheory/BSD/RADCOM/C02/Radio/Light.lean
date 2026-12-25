@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Query
 
@@ -44,7 +45,6 @@ lemma lane_ne (hx : x.Valid) (f : L →+* K) (i) : (x.lane f i).T ≠ 0 := by
   change (x.mat i.toY).map f = 0 at h
   simpa [h] using map_inv hx f i.toY
 
-
 lemma close_lane (hx : x.Valid) (f : L →+* K) (i : Coord) (C : Tariff K) (b c : ℝ)
     (hs : ∀ j, |x.score i.toY j| ≤ b)
     (h : ∀ j k,
@@ -66,7 +66,6 @@ lemma close_lane (hx : x.Valid) (f : L →+* K) (i : Coord) (C : Tariff K) (b c 
       change c-b ≤ c-x.score i.toY y+0
       linarith [(abs_le.mp (hs y)).2]
     · simp [lane, Gen.wire, finsum_eq_sum_of_fintype, Matrix.one_apply]
-
 
 lemma Light.close {y : Blend A} (hy : y.Light) :
     ∃ b : ℝ, 0 ≤ b ∧ ∀ {Z : Type} [Field Z] [CharZero Z] (S : Setup Z Coord),

@@ -16,23 +16,30 @@ variable {ι κ L M N : Type*}
 section Projections
 variable (p : Pens ι L) (q : Pens κ L) (w : ℝ) (x : L) (f : L → M)
 
-@[simp] theorem w_single : (single w x).w = (fun _ ↦ w) := rfl
-@[simp] theorem tgt_single : (single w x).tgt = (fun _ ↦ x) := rfl
+@[simp]
+theorem w_single : (single w x).w = (fun _ ↦ w) := rfl
+@[simp]
+theorem tgt_single : (single w x).tgt = (fun _ ↦ x) := rfl
 
-@[simp] theorem w_map : (p.map f).w = p.w := rfl
-@[simp] theorem tgt_map : (p.map f).tgt = (fun i ↦ f (p.tgt i)) := rfl
+@[simp]
+theorem w_map : (p.map f).w = p.w := rfl
+@[simp]
+theorem tgt_map : (p.map f).tgt = (fun i ↦ f (p.tgt i)) := rfl
 
-@[simp] theorem w_scale : (p.scale w).w = (fun i ↦ w * p.w i) := rfl
-@[simp] theorem tgt_scale : (p.scale w).tgt = p.tgt := rfl
+@[simp]
+theorem w_scale : (p.scale w).w = (fun i ↦ w * p.w i) := rfl
+@[simp]
+theorem tgt_scale : (p.scale w).tgt = p.tgt := rfl
 
-@[simp] theorem w_append : (p.append q).w = Sum.elim p.w q.w := rfl
-@[simp] theorem tgt_append : (p.append q).tgt = Sum.elim p.tgt q.tgt := rfl
+@[simp]
+theorem w_append : (p.append q).w = Sum.elim p.w q.w := rfl
+@[simp]
+theorem tgt_append : (p.append q).tgt = Sum.elim p.tgt q.tgt := rfl
 
-@[simp] theorem w_push : (p.push w x).w = Sum.elim p.w (fun _ ↦ w) := rfl
-@[simp] theorem tgt_push : (p.push w x).tgt = Sum.elim p.tgt (fun _ ↦ x) := rfl
-
-@[simp] theorem w_reindex (r : κ → ι) : (p.reindex r).w = (fun i ↦ p.w (r i)) := rfl
-@[simp] theorem tgt_reindex (r : κ → ι) : (p.reindex r).tgt = (fun i ↦ p.tgt (r i)) := rfl
+@[simp]
+theorem w_push : (p.push w x).w = Sum.elim p.w (fun _ ↦ w) := rfl
+@[simp]
+theorem tgt_push : (p.push w x).tgt = Sum.elim p.tgt (fun _ ↦ x) := rfl
 
 end Projections
 
@@ -41,41 +48,43 @@ variable (p : Pens ι L) (q : Pens κ L) (w c : ℝ) (x : L) (f : L → M)
 
 theorem eq_empty (p : Pens Empty L) : p = empty := by ext i <;> cases i
 
-@[simp] theorem map_empty : map (ι := Empty) empty f = empty := eq_empty _
-@[simp] theorem map_single : (single w x).map f = single w (f x) := rfl
-@[simp] theorem map_append :
-    (p.append q).map f = (p.map f).append (q.map f) := by
-  ext i <;> cases i <;> rfl
-@[simp] theorem map_push :
-    (p.push w x).map f = (p.map f).push w (f x) := map_append ..
+@[simp]
+theorem map_empty : map (ι := Empty) empty f = empty := eq_empty _
+@[simp]
+theorem map_single : (single w x).map f = single w (f x) := rfl
+@[simp]
+theorem map_append : (p.append q).map f = (p.map f).append (q.map f) := by ext i <;> cases i <;> rfl
+@[simp]
+theorem map_push : (p.push w x).map f = (p.map f).push w (f x) := map_append ..
 
-theorem map_map (g : M → N) :
-    (p.map f).map g = p.map (fun i ↦ g (f i)) := rfl
-@[simp] theorem map_id : p.map (fun x ↦ x) = p := rfl
+theorem map_map (g : M → N) : (p.map f).map g = p.map (fun i ↦ g (f i)) := rfl
 
-@[simp] theorem scale_empty : scale (L := L) empty c = empty := eq_empty _
-@[simp] theorem scale_single : (single w x).scale c = single (c * w) x := rfl
-@[simp] theorem scale_append :
-    (p.append q).scale c = (p.scale c).append (q.scale c) := by
+@[simp]
+theorem scale_empty : scale (L := L) empty c = empty := eq_empty _
+@[simp]
+theorem scale_append : (p.append q).scale c = (p.scale c).append (q.scale c) := by
   ext i <;> cases i <;> rfl
-@[simp] theorem scale_push :
-    (p.push w x).scale c = (p.scale c).push (c * w) x := scale_append ..
+@[simp]
+theorem scale_push : (p.push w x).scale c = (p.scale c).push (c * w) x := scale_append ..
 
 theorem scale_map : (p.map f).scale c = (p.scale c).map f := rfl
-@[simp] theorem scale_one : p.scale 1 = p := by ext <;> simp
+@[simp]
+theorem scale_one : p.scale 1 = p := by ext <;> simp
 
-@[simp] theorem empty_nonneg : (empty (L := L)).Nonneg := fun i ↦ i.elim
-@[simp] theorem single_nonneg : (single w x).Nonneg ↔ 0 ≤ w := by simp [Nonneg]
-@[simp] theorem map_nonneg : (p.map f).Nonneg ↔ p.Nonneg := .rfl
-@[simp] theorem append_nonneg : (p.append q).Nonneg ↔ p.Nonneg ∧ q.Nonneg := by
-  simp [Nonneg, Sum.forall]
-@[simp] theorem push_nonneg : (p.push w x).Nonneg ↔ p.Nonneg ∧ 0 ≤ w := by simp [push]
+@[simp]
+theorem empty_nonneg : (empty (L := L)).Nonneg := fun i ↦ i.elim
+@[simp]
+theorem single_nonneg : (single w x).Nonneg ↔ 0 ≤ w := by simp [Nonneg]
+@[simp]
+theorem append_nonneg : (p.append q).Nonneg ↔ p.Nonneg ∧ q.Nonneg := by simp [Nonneg, Sum.forall]
+@[simp]
+theorem push_nonneg : (p.push w x).Nonneg ↔ p.Nonneg ∧ 0 ≤ w := by simp [push]
 
 variable {p q w c x f}
 
 theorem Nonneg.map (hp : p.Nonneg) (f : L → M) : (p.map f).Nonneg := hp
-theorem Nonneg.scale (hp : p.Nonneg) (hc : 0 ≤ c) : (p.scale c).Nonneg :=
-  fun i ↦ mul_nonneg hc (hp i)
+theorem Nonneg.scale (hp : p.Nonneg) (hc : 0 ≤ c) : (p.scale c).Nonneg := fun i ↦
+  mul_nonneg hc (hp i)
 theorem Nonneg.push (hp : p.Nonneg) (hw : 0 ≤ w) (x : L) : (p.push w x).Nonneg :=
   (push_nonneg ..).mpr ⟨hp, hw⟩
 theorem Nonneg.reindex (hp : p.Nonneg) (r : κ → ι) : (p.reindex r).Nonneg := fun i ↦ hp (r i)
@@ -83,61 +92,61 @@ theorem Nonneg.reindex (hp : p.Nonneg) (r : κ → ι) : (p.reindex r).Nonneg :=
 end Algebra
 
 section Sum
-variable [Fintype ι] [Fintype κ]
-  (p : Pens ι L) (q : Pens κ L) (w : ℝ) (x : L)
-
-@[simp] theorem mass_map (f : L → M) : (p.map f).mass = p.mass := rfl
+variable [Fintype ι] [Fintype κ] (p : Pens ι L) (q : Pens κ L) (w : ℝ) (x : L)
 
 variable [ValLat L]
 
 theorem loss_eq : p.loss x = ∑ i, p.w i * gap x (p.tgt i) := rfl
 
-@[simp] theorem loss_empty : empty.loss x = 0 := by simp [loss_eq]
-@[simp] theorem loss_single (y : L) : (single w y).loss x = w * gap x y := by simp [loss_eq]
-@[simp] theorem loss_scale : (p.scale w).loss x = w * p.loss x := by
+@[simp]
+theorem loss_empty : empty.loss x = 0 := by simp [loss_eq]
+@[simp]
+theorem loss_single (y : L) : (single w y).loss x = w * gap x y := by simp [loss_eq]
+@[simp]
+theorem loss_scale : (p.scale w).loss x = w * p.loss x := by
   simp [loss_eq, Finset.mul_sum, mul_assoc]
-@[simp] theorem loss_append : (p.append q).loss x = p.loss x + q.loss x := by
+@[simp]
+theorem loss_append : (p.append q).loss x = p.loss x + q.loss x := by
   simp [loss_eq, Fintype.sum_sum_type]
-@[simp] theorem loss_push (y : L) : (p.push w y).loss x = p.loss x + w * gap x y := by
-  simp [push]
-@[simp] theorem loss_reindex_equiv (e : κ ≃ ι) : (p.reindex e).loss x = p.loss x :=
+@[simp]
+theorem loss_push (y : L) : (p.push w y).loss x = p.loss x + w * gap x y := by simp [push]
+@[simp]
+theorem loss_reindex_equiv (e : κ ≃ ι) : (p.reindex e).loss x = p.loss x :=
   e.sum_comp (fun i ↦ p.w i * gap x (p.tgt i))
 
 theorem loss_zero {x : L} (h : ∀ i, x ≤ p.tgt i) : p.loss x = 0 := by
   simp [loss_eq, gap_of_le (h _)]
 
-@[simp] theorem loss_bot [OrderBot L] : p.loss ⊥ = 0 := p.loss_zero fun _ ↦ bot_le
+@[simp]
+theorem loss_bot [OrderBot L] : p.loss ⊥ = 0 := p.loss_zero fun _ ↦ bot_le
 
 end Sum
 
 section Nonneg
 variable [Fintype ι] {p q : Pens ι L}
 
-theorem Nonneg.mass_nonneg (hp : p.Nonneg) : 0 ≤ p.mass :=
-  Finset.sum_nonneg fun i _ ↦ hp i
+theorem Nonneg.mass_nonneg (hp : p.Nonneg) : 0 ≤ p.mass := Finset.sum_nonneg fun i _ ↦ hp i
 
 variable [ValLat L]
 
 theorem Nonneg.loss_nonneg (hp : p.Nonneg) (x : L) : 0 ≤ p.loss x :=
   Finset.sum_nonneg fun i _ ↦ mul_nonneg (hp i) (gap_nonneg x (p.tgt i))
 
-theorem Nonneg.loss_mono (hp : p.Nonneg) : Monotone p.loss :=
-  fun _ _ h ↦ Finset.sum_le_sum fun i _ ↦
-    mul_le_mul_of_nonneg_left (gap_mono_left h (p.tgt i)) (hp i)
+theorem Nonneg.loss_mono (hp : p.Nonneg) : Monotone p.loss := fun _ _ h ↦
+  Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (gap_mono_left h (p.tgt i)) (hp i)
 
-theorem Nonneg.loss_submod (hp : p.Nonneg) (x y : L) :
-    p.loss (x ⊓ y) + p.loss (x ⊔ y) ≤ p.loss x + p.loss y := by
+theorem Nonneg.loss_submod (hp : p.Nonneg) (x y : L)
+    : p.loss (x ⊓ y) + p.loss (x ⊔ y) ≤ p.loss x + p.loss y := by
   simp only [loss_eq, ← Finset.sum_add_distrib, ← mul_add]
-  exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left
-    (by simpa using gap_sort x y (p.tgt i) (p.tgt i)) (hp i)
+  exact Finset.sum_le_sum fun i _ ↦
+    mul_le_mul_of_nonneg_left (by simpa using gap_sort x y (p.tgt i) (p.tgt i)) (hp i)
 
-theorem Nonneg.loss_change (hp : p.Nonneg) (hw : p.w = q.w) (x : L) :
-    p.loss x - q.loss x ≤ ∑ i, p.w i * gap (q.tgt i) (p.tgt i) := by
+theorem Nonneg.loss_change (hp : p.Nonneg) (hw : p.w = q.w) (x : L)
+    : p.loss x - q.loss x ≤ ∑ i, p.w i * gap (q.tgt i) (p.tgt i) := by
   rw [loss_eq, loss_eq, ← Finset.sum_sub_distrib, ← hw]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [← mul_sub]
-  exact mul_le_mul_of_nonneg_left
-    (sub_le_iff_le_add'.mpr (gap_triangle ..)) (hp i)
+  exact mul_le_mul_of_nonneg_left (sub_le_iff_le_add'.mpr (gap_triangle ..)) (hp i)
 
 end Nonneg
 
@@ -151,16 +160,15 @@ private lemma abs_gap_sub (x a b : L) : |gap x a - gap x b| ≤ d1 a b := by
     exact (sub_le_iff_le_add'.mpr (gap_triangle ..)).trans (gap_le_d1 ..)
   · exact (sub_le_iff_le_add'.mpr (gap_triangle ..)).trans (gap_le_d1 ..)
 
-theorem abs_loss_le (p : Pens ι L) (x : L) {R : ℝ} (h : ∀ a, gap x a ≤ R) :
-    |p.loss x| ≤ (∑ i, |p.w i|) * R := by
+theorem abs_loss_le (p : Pens ι L) (x : L) {R : ℝ} (h : ∀ a, gap x a ≤ R)
+    : |p.loss x| ≤ (∑ i, |p.w i|) * R := by
   rw [loss_eq, Finset.sum_mul]
   refine (Finset.abs_sum_le_sum_abs ..).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   rw [abs_mul, abs_of_nonneg (gap_nonneg ..)]
   exact mul_le_mul_of_nonneg_left (h _) (abs_nonneg _)
 
-theorem abs_loss_sub_le (p q : Pens ι L) (x : L) {R : ℝ} (h : ∀ a, gap x a ≤ R) :
-    |p.loss x - q.loss x| ≤
-      ∑ i, (|p.w i| * d1 (p.tgt i) (q.tgt i) + |p.w i - q.w i| * R) := by
+theorem abs_loss_sub_le (p q : Pens ι L) (x : L) {R : ℝ} (h : ∀ a, gap x a ≤ R)
+    : |p.loss x - q.loss x| ≤ ∑ i, (|p.w i| * d1 (p.tgt i) (q.tgt i) + |p.w i - q.w i| * R) := by
   rw [loss_eq, loss_eq, ← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs ..).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   apply (abs_sub_le _ (p.w i * gap x (q.tgt i)) _).trans

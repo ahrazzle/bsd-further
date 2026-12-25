@@ -21,8 +21,9 @@ open Sheet Coh Ultra Filter
 
 variable {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
 variable [Small.{1} ι] [UPTheory] {T : Tower}
-variable (L : Ultra U W V) (F : ∀ i, Pen T (W i).C) (G : Pen T V.C)
-    (S : Finset ℕ) (D : Set (HMat ℕ)) (b : HMat ℕ → L.BLink)
+variable
+  (L : Ultra U W V)
+  (F : ∀ i, Pen T (W i).C) (G : Pen T V.C) (S : Finset ℕ) (D : Set (HMat ℕ)) (b : HMat ℕ → L.BLink)
 
 structure BSource : Prop where
   src {u} : u ∈ D → ∀ᶠ i in U, (F i).obj u = (b u).src i
@@ -30,17 +31,12 @@ structure BSource : Prop where
 /-- `F` has limit `G` on domain `D`, through `b`. -/
 structure BPass : Prop extends BSource L F D b where
   tgt {u} : u ∈ D → G.obj u = (b u).tgt
-  arr {u v s} : u ∈ D → v ∈ D → s ∈ T.H (v-u) →
-    (b u).Arr (b v) (fun i => (F i).map u v s) (G.map u v s)
+  arr {u v s}
+    : u ∈ D → v ∈ D → s ∈ T.H (v - u) → (b u).Arr (b v) (fun i => (F i).map u v s) (G.map u v s)
 
 /-- Limit pencil constructor. -/
 def blim : Pen T V.C :=
-  Pen.of S D (fun u => (b u).tgt)
-    (fun u v s => (b u).arr (b v) (fun i => (F i).map u v s))
-
-@[simp] theorem blim_supp : (blim L F S D b).supp = S := rfl
-@[simp] theorem blim_dom : (blim L F S D b).dom = D := rfl
-@[simp] theorem blim_obj (u) : (blim L F S D b).obj u = (b u).tgt := rfl
+  Pen.of S D (fun u => (b u).tgt) (fun u v s => (b u).arr (b v) (fun i => (F i).map u v s))
 
 /-- Stage values admissible at all widths in D. -/
 def Admissible (U : Ultrafilter ι) (F : ∀ i, Pen T (W i).C) (D : Set (HMat ℕ)) : Prop :=
@@ -48,15 +44,16 @@ def Admissible (U : Ultrafilter ι) (F : ∀ i, Pen T (W i).C) (D : Set (HMat �
 
 variable {L F G D b}
 
-theorem BSource.bPass [L.BundleLaws] (h : BSource L F D b) (S) :
-    BPass L F (blim L F S D b) D b where
+theorem BSource.bPass [L.BundleLaws] (h : BSource L F D b) (S)
+    : BPass L F (blim L F S D b) D b where
   toBSource := h
   tgt _ := rfl
   arr {u v s} hu hv _ := by
-    have pass := BundleLaws.arr (b u) (b v) (f := fun i => (F i).map u v s) (by
-      filter_upwards [h.src hu, h.src hv] with i hu hv
-      rw [← hu, ← hv]
-      exact Pen.map_on ..)
+    have pass :=
+      BundleLaws.arr (b u) (b v) (f := fun i => (F i).map u v s) (by
+        filter_upwards [h.src hu, h.src hv] with i hu hv
+        rw [← hu, ← hv]
+        exact Pen.map_on ..)
     rw [blim, Pen.of_map]
     · exact pass
     · exact pass.on
@@ -75,17 +72,14 @@ namespace BPass
 variable (h : BPass L F G D b)
 include h
 
-theorem bundle {u} (hu : u ∈ D) : V.Bundle (G.obj u) :=
-  h.tgt hu ▸ (b u).bundle_tgt
+theorem bundle {u} (hu : u ∈ D) : V.Bundle (G.obj u) := h.tgt hu ▸ (b u).bundle_tgt
 
-theorem bun (hdom : G.dom ⊆ D) : G.All V.Bundle :=
-  fun _ hu => h.bundle (hdom hu)
+theorem bun (hdom : G.dom ⊆ D) : G.All V.Bundle := fun _ hu => h.bundle (hdom hu)
 
 open Topology
 variable [L.BundleLaws]
 
-theorem d {u} (hu : u ∈ D) :
-    Tendsto (fun i => (W i).d ((F i).obj u)) U (𝓝 (V.d (G.obj u))) := by
+theorem d {u} (hu : u ∈ D) : Tendsto (fun i => (W i).d ((F i).obj u)) U (𝓝 (V.d (G.obj u))) := by
   rw [h.tgt hu]
   exact (BundleLaws.d (b u)).congr' ((h.src hu).mono fun _ e => congrArg _ e.symm)
 

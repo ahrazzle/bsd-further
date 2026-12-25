@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Action
@@ -29,11 +30,9 @@ lemma same_row_upper {R : Type*} [CommRing R] {x y : GL2 R}
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
-variable {f : GL2 (Ade K) → ℂ}
-    (up : ∀ x g, f (upper x * g) = f g)
+variable {f : GL2 (Ade K) → ℂ} (up : ∀ x g, f (upper x * g) = f g)
 include up
 
 private lemma slide (g : GL2 (Ade K)) (x y : GL2 v.F)

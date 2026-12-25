@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Twin
 
@@ -14,9 +15,9 @@ abbrev WallId := QRow ℕ × ℤ
 abbrev Axis (E : Curve) (g : ℕ) := Mask g (Site E)
 abbrev Ask (E : Curve) (g : ℕ) := Query g (Site E)
 
-variable {E : Curve} {g L : ℕ}
-  {r : Chart g} {q : Ask E g} {a : Axis E g}
-  {x : Fin g → Path E} {b : WallId → Site E} {l : WallId}
+variable
+  {E : Curve} {g L : ℕ}
+  {r : Chart g} {q : Ask E g} {a : Axis E g} {x : Fin g → Path E} {b : WallId → Site E} {l : WallId}
 
 private lemma shade_rise_inj : Function.Injective (fun p : Site E => shade (rise p)) := by
   intro p q h

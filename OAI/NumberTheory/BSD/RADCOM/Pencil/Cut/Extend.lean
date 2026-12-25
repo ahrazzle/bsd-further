@@ -21,8 +21,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet
 
-variable {T : Tower} {C : Sheet} {F G : Pen T C} {X Y : HMat ℕ → C.Cut}
-  {u v : HMat ℕ} {D : Set (HMat ℕ)}
+variable
+  {T : Tower} {C : Sheet} {F G : Pen T C} {X Y : HMat ℕ → C.Cut} {u v : HMat ℕ} {D : Set (HMat ℕ)}
 
 /-! ## Propagation -/
 
@@ -133,38 +133,22 @@ end
 
 variable [T.Laws]
 
-lemma LexCut.rawLexCut (h : F.LexCut X) (hg : Grid F.supp F.dom) : F.RawLexCut X where
-  toStable := h.toStable
-  axes {i} hi := by
-    let d := (1 : ℚ) • HMat.diagId {i}
-    have hd : d.Step := (HMat.Step.axis i).rat_smul zero_le_one
-    obtain ⟨s,t,hp⟩ := T.exists_pencil hd
-    exact ⟨1,s,t,one_pos,hp,fun _ hu => h.detect hu (hg.step hu hi zero_le_one) hd hp⟩
+lemma LexCut.rawLexCut (h : F.LexCut X) (hg : Grid F.supp F.dom) : F.RawLexCut X :=
+  { h with axes := .of_axis fun i hi u hu _ _ hp =>
+      h.detect hu (by simpa using hg.step hu hi zero_le_one) (.axis i) hp }
 
 variable [Laws] [C.Reg]
 
 lemma RawLexCut.sub (h : F.RawLexCut X) (hf : F.RawLex) : (F.sub X).RawLex :=
   { hf.toGrid, hf.toAct.sub h.toStable with
-    exists_lex {i} hi := by
-      obtain ⟨q,s,t,hq,hp,hx⟩ := h.axes hi
-      refine ⟨q,s,t,hq,hp,fun _ hu => ?_⟩
-      have hv := hf.step hu hi hq.le
-      have hw := hf.step hv hi hq.le
-      exact (h.sub_lexAt_iff hu hv hw hp
-        (hf.lexAt hu hv hw (hf.on_step hu hv) ((HMat.Step.axis i).rat_smul hq.le) hp)).mpr
-        (hx _ hu) }
+    exists_lex := h.axes.mono subset_rfl subset_rfl hf.toGrid fun hu hv hw ho hd hp hx =>
+      (h.sub_lexAt_iff hu hv hw hp (hf.lexAt hu hv hw ho hd hp)).mpr hx }
 
 lemma RawFlatCut.sub (h : F.RawFlatCut X) (hf : F.RawLex) : (F.sub X).RawEx :=
   { hf.toGrid, hf.toAct.sub h.toStable with
-    exists_ex {i} hi := by
-      obtain ⟨q,s,t,hq,hp,hx⟩ := h.axes hi
-      refine ⟨q,s,t,hq,hp,fun _ hu => exAt_iff.mpr ?_⟩
-      have hv := hf.step hu hi hq.le
-      have hw := hf.step hv hi hq.le
-      rw [h.sub_lexAt_iff hu hv hw hp
-          (hf.lexAt hu hv hw (hf.on_step hu hv) ((HMat.Step.axis i).rat_smul hq.le) hp),
-        h.sub_epi_iff hv hw hp]
-      exact hx _ hu }
+    exists_ex := h.axes.mono subset_rfl subset_rfl hf.toGrid fun hu hv hw ho hd hp hx =>
+      exAt_iff.mpr ⟨(h.sub_lexAt_iff hu hv hw hp (hf.lexAt hu hv hw ho hd hp)).mpr hx.1,
+        (h.sub_epi_iff hv hw hp).mpr hx.2⟩ }
 
 /-! ## Extension -/
 
@@ -229,15 +213,9 @@ lemma RawFlatCut.closeCut (h : (F.over D).RawFlatCut X) (hf : F.Lex)
 lemma RawLex.rawFlatCut_iff (hf : F.RawLex) (hx : F.Stable X) :
     F.RawFlatCut X ↔ (F.sub X).RawEx := by
   refine ⟨fun h => h.sub hf, fun h => { hx with axes := ?_ }⟩
-  intro i hi
-  obtain ⟨q,s,t,hq,hp,he⟩ := h.exists_ex hi
-  refine ⟨q,s,t,hq,hp,fun _ hu => ?_⟩
-  have hv := hf.step hu hi hq.le
-  have hw := hf.step hv hi hq.le
-  exact ⟨(hx.sub_lexAt_iff hu hv hw hp
-      (hf.lexAt hu hv hw (hf.on_step hu hv) ((HMat.Step.axis i).rat_smul hq.le) hp)).mp
-      (he _ hu).lexAt,
-    (hx.sub_epi_iff hv hw hp).mp (he _ hu).epi⟩
+  exact h.exists_ex.mono subset_rfl subset_rfl hf.toGrid fun hu hv hw ho hd hp he =>
+    ⟨(hx.sub_lexAt_iff hu hv hw hp (hf.lexAt hu hv hw ho hd hp)).mp he.lexAt,
+      (hx.sub_epi_iff hv hw hp).mp he.epi⟩
 
 /-- For a lex cut, flatness on the hull of a grid can be tested
 on the grid. -/

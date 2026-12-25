@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
@@ -13,8 +14,7 @@ open OAI.NumberTheory.HeckeWeil.AR Finset
 
 variable {L : Type*} [ValLat L] [OrderBot L]
 
-def Break (D : Deg L ℝ) (u x : L) : Prop :=
-  x = ⊥ ∨ x = u ∨ ∃ t, D.Opt t x
+def Break (D : Deg L ℝ) (u x : L) : Prop := x = ⊥ ∨ x = u ∨ ∃ t, D.Opt t x
 
 variable {D : Deg L ℝ} {u : L}
 
@@ -61,11 +61,13 @@ lemma sum_seg {x : ℕ → L} {n : ℕ}
 end
 end FullOn
 
-/-- Cuts for bins with centers s₀ ≥ ... ≥ sₙ.
-Bins are indexed 0 through n+1 inclusive; the last center is reused for the last bin. -/
+/--
+Cuts for bins with centers s₀ ≥ ... ≥ sₙ.
+Bins are indexed 0 through n+1 inclusive; the last center is reused for the last bin.
+-/
 def bin (D : Deg L ℝ) (u : L) (n : ℕ) (s : ℕ → ℝ) : ℕ → L
   | 0 => ⊥
-  | i+1 => if i ≤ n then D.hi (s i) else u
+  | i + 1 => if i ≤ n then D.hi (s i) else u
 
 @[simp] lemma bin_zero (n) (s) : D.bin u n s 0 = ⊥ := rfl
 

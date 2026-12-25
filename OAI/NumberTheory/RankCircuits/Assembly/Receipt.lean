@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -7,15 +8,12 @@ public import OAI.NumberTheory.RankCircuits.WFlags.Transit
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square
-
-set_option synthInstance.maxSize 4096
 
 
 namespace SQ.Setup
@@ -101,8 +99,6 @@ theorem bound (r : k.Receipt X) (pos : 0 < b) (mod : k.f.Mod b) (box : X.box b) 
     |(z.sec s.mu).dg X - (k.body s 0).dg X| ≤ₐ[k.f.v] b * (4*k.tax s) := by
   trop -triggers only [r.exact,k.dg_sec_base r.good pos mod box]
 
-variable [Passage] [PassagePlus]
-
 
 theorem issue (h : s.Good k.f) (pos : 0 < b) (mod : k.f.Mod b) (box : X.box b)
     (stable : ∀ t, z.Stable s k.Ω (X.cut t))
@@ -129,8 +125,6 @@ end Receipt
 lemma sec_floor (X : (z.V b).Flag) : (z.sec b).dg X ≤ 0 := by
   layer t
   simp; split <;> simp [Bundle.d_top,z.sec_vol,z.sec_upper]
-
-variable [Passage] [PassagePlus]
 
 theorem body_floor (h : s.Good k.f) (pos : 0 < b) (mod : k.f.Mod b) (box : X.box b) :
     (k.body s 0).dg X ≤ₐ[k.f.v] b * (4*k.tax s) := by

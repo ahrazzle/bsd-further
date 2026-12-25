@@ -35,8 +35,7 @@ structure Selector (R α : Type*) [Ring R] where
 
 namespace Selector
 
-variable {R S α β γ : Type*} [Ring R] [Ring S]
-  (P : Selector R α) {s t : Set α}
+variable {R S α β γ : Type*} [Ring R] [Ring S] (P : Selector R α) {s t : Set α}
 
 instance : CoeFun (Selector R α) (fun _ => Set α → R) := ⟨event⟩
 
@@ -50,8 +49,7 @@ theorem ext {P Q : Selector R α} (h : ∀ s, P s = Q s) : P = Q := by
 attribute [simp] event_univ
 
 @[simp]
-theorem event_empty : P ∅ = 0 := by
-  rw [← compl_univ, P.event_compl, P.event_univ, sub_self]
+theorem event_empty : P ∅ = 0 := by rw [← compl_univ, P.event_compl, P.event_univ, sub_self]
 
 theorem event_mul (s t) : P s * P t = P (s ∩ t) := (P.event_inter s t).symm
 
@@ -66,8 +64,7 @@ theorem idem (s) : IsIdempotentElem (P s) := by
 @[simp]
 theorem mul_self (s) : P s * P s = P s := P.idem s
 
-theorem mul_of_subset (h : s ⊆ t) : P s * P t = P s := by
-  rw [P.event_mul, inter_eq_left.mpr h]
+theorem mul_of_subset (h : s ⊆ t) : P s * P t = P s := by rw [P.event_mul, inter_eq_left.mpr h]
 
 theorem mul_of_superset (h : s ⊆ t) : P t * P s = P s := by
   rw [(P.commute _ _).eq, P.mul_of_subset h]
@@ -89,8 +86,7 @@ theorem event_finset (s : Finset α) : P ↑s = ∑ i ∈ s, P {i} := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
-  | @insert a s hs ih =>
-    rw [Finset.coe_insert, P.event_insert hs, ih, Finset.sum_insert hs]
+  | @insert a s hs ih => rw [Finset.coe_insert, P.event_insert hs, ih, Finset.sum_insert hs]
 
 theorem sum_event [Fintype α] : ∑ i, P {i} = 1 := by
   rw [← P.event_finset, Finset.coe_univ, P.event_univ]
@@ -101,8 +97,6 @@ def map (f : α → β) : Selector R β where
   event_univ := P.event_univ
   event_compl _ := P.event_compl _
   event_inter _ _ := P.event_inter _ _
-
-@[simp] theorem map_id : P.map id = P := rfl
 
 section
 variable {F : Type*} [FunLike F R S] [RingHomClass F R S]
@@ -119,8 +113,7 @@ end
 /-- Assertion that every event projector commutes with x. -/
 def Commutes (x : R) : Prop := ∀ s, Commute (P s) x
 
-theorem commutes_event (s : Set α) : P.Commutes (P s) :=
-  fun t => P.commute t s
+theorem commutes_event (s : Set α) : P.Commutes (P s) := fun t => P.commute t s
 
 /-- Pointwise selector on the function ring. -/
 def pi (R α : Type*) [Ring R] : Selector (α → R) α where
@@ -133,8 +126,7 @@ def pi (R α : Type*) [Ring R] : Selector (α → R) α where
     funext a
     by_cases h : a ∈ s <;> by_cases h' : a ∈ t <;> simp [h, h']
 
-variable {F : Type*} [FunLike F (α → R) S] [RingHomClass F (α → R) S]
-  (φ : F)
+variable {F : Type*} [FunLike F (α → R) S] [RingHomClass F (α → R) S] (φ : F)
 
 /-- Selector from a function-ring action. -/
 def ofPi : Selector S α := (pi R α).post φ

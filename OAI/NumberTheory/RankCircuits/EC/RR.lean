@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Factor
 
@@ -16,8 +17,7 @@ namespace Theta
 
 variable (T : Theta) {d : ℤ}
 
-def sample (d : ℤ) (z : Z) {ι : Type*} (u : ι → Z) :
-    T.space d z →ₗ[ℂ] (ι → ℂ) where
+def sample (d : ℤ) (z : Z) {ι : Type*} (u : ι → Z) : T.space d z →ₗ[ℂ] (ι → ℂ) where
   toFun f i := f.val (u i)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -26,11 +26,11 @@ lemma sample_apply {z} {ι : Type*} {u : ι → Z} (f : T.space d z) (i) :
     T.sample d z u f i = f.val (u i) := rfl
 
 instance (d z) : FiniteDimensional ℂ (T.space d z) := by
-  obtain ⟨s,hs⟩ := Infinite.exists_subset_card_eq Pt (d.toNat+1)
+  obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq Pt (d.toNat + 1)
   refine FiniteDimensional.of_injective (T.sample d z (fun p : s ↦ p.val.up)) ?_
   intro f g h
   exact Subtype.ext ((space_sec f).ext_finset (space_sec g) s (by omega)
-    (fun p hp ↦ ⟨p.up, pr_up p, congrFun h ⟨p,hp⟩⟩))
+    (fun p hp ↦ ⟨p.up, pr_up p, congrFun h ⟨p, hp⟩⟩))
 
 lemma exists_sample (n : ℕ) (z : Z) (hz : n = 0 → pr z ≠ 0)
     (P : Z → Prop) (hP : ∀ᶠ x in generic, P x) :
@@ -115,9 +115,9 @@ lemma interpolation (z : Z) (hd : 0 < d) :
 
 variable {T} {e : ℤ} {z w : Z} {s t f : Z → ℂ}
 
-def multiply (hs : T.Sec d z s) {j : ℤ} {u : Z} (hd : d+e = j) (hz : z+w = u) :
-    T.space e w →ₗ[ℂ] T.space j u where
-  toFun a := ⟨_,(hs.mul (space_sec a)).adjust hd hz⟩
+def multiply (hs : T.Sec d z s) {j : ℤ} {u : Z} (hd : d + e = j) (hz : z + w = u)
+    : T.space e w →ₗ[ℂ] T.space j u where
+  toFun a := ⟨_, (hs.mul (space_sec a)).adjust hd hz⟩
   map_add' _ _ := Subtype.ext <| funext fun x ↦ mul_add (s x) _ _
   map_smul' c _ := Subtype.ext <| funext fun x ↦ mul_left_comm (s x) c _
 

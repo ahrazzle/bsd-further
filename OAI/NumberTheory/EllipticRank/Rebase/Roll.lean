@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Datum
 public import OAI.NumberTheory.EllipticRank.Rebase.Glass
@@ -13,18 +14,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
-open NSA Growth HX
-set_option synthInstance.maxSize 4096
-open ScaleSeq
-
 variable (z : Plates true) [Rooted z]
 
 def roll : Rolling z where
   printing := Span.printing
-  pages b := show Pages b.paper from ⟨⟩
+  pages b := show TrialPages b.paper from { toPages := ⟨⟩, toMaskPage := inferInstance }
   total := Span.total
   grid := Span.grid
-  strut _ _ _ := rfl
 
 /-- Finer cuts and prices. -/
 theorem roll_sound : (roll z).Sound where
@@ -35,8 +31,8 @@ theorem roll_sound : (roll z).Sound where
 /-- Joint rank comparison. -/
 theorem roll_soundScan : (roll z).SoundScan := by
   intro b
-  obtain ⟨c,d,e,i⟩ := b.fill
-  refine ⟨c,d,e,?_⟩
+  obtain ⟨c, d, e, i⟩ := b.fill
+  refine ⟨c, d, e, ?_⟩
   intro s hs _ p hp I _ t A lt la h f _
   exact (add_le_add (add_le_add (b.current hs hp lt la h f) (c.current hs hp lt la h f))
     (d.current hs hp lt la h f)).trans (i _)

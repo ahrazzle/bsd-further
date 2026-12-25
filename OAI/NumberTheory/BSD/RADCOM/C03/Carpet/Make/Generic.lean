@@ -2,11 +2,16 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Realization
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Spec
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorReflect
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Charge
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Product
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Simulation
 
 @[expose] public section
 noncomputable section
@@ -134,23 +139,23 @@ private theorem via
   rw [h]
   exact cell_of_span ion im pon pe
 
-theorem exists_render [SimulationTheory] [AbelTheory] [FreeReplacement] (hp : P.Pure) :
+theorem exists_render [Builder.Whiskering.Available] [FreeReplacement] (hp : P.Pure) :
     ∃ (G : Sheet) (_ : G.Ab) (_ : G.Tensor) (_ : G.Biexact)
       (_ : G.Rectangle) (_ : G.Tag) (_ : G.StrictZero) (_ : G.FreeShape)
       (_ : G.Length) (_ : G.Complete) (_ : G.ProductLength)
       (R : P.Render G), R.Generated := by
-  obtain ⟨C,_,_,_,F,h,_,_,sim,z,t,r⟩ := SimulationTheory.simulation P hp
-  obtain ⟨D,_,_,_,_,j,_,_,_,_,_,-,-,_,-,-,bi⟩ := AbelTheory.tensor C
+  obtain ⟨C,_,_,_,F,h,_,_,sim,z,t,r⟩ := simulate hp
+  obtain ⟨D,_,_,_,_,j,_,_,_,_,_,-,-,_,-,-,bi⟩ := Sheet.Abel.tensor C
   have := bi h
   obtain ⟨G,gab,gt,tag,gz,gf,k,_,_,_,_⟩ := FreeReplacement.exists_free D
   let gr := k.liftRectangle
   have : k.Rect := k.liftRect
   have gb := k.reflect_biexact
   have := spans_comp j k.quasi
-  obtain ⟨gl,_⟩ := AbelTheory.length (k.quasi.comp j)
+  obtain ⟨gl,_⟩ := Sheet.Abel.length (k.quasi.comp j)
   exact ⟨G,gab,gt,gb,gr,tag,gz,gf,gl,
-    AbelTheory.complete (k.quasi.comp j),
-    AbelTheory.product_length (k.quasi.comp j),
+    Sheet.Abel.complete (k.quasi.comp j),
+    Sheet.Abel.product_length (k.quasi.comp j),
     via F sim z t r (k.quasi.comp j)⟩
 
 end Render

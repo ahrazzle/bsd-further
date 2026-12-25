@@ -12,8 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Prism
 open Window Pas
 
 /-- Twin rank score; tooth discretized, adjustable sharpness. -/
-def spoke {m : ℕ} (r : ℕ) (θ : ℝ) (i : Fin (2*m)) :=
-  clip 1 ((1 - center m r i) / θ)
+def spoke {m : ℕ} (r : ℕ) (θ : ℝ) (i : Fin (2 * m)) := clip 1 ((1 - center m r i) / θ)
 
 lemma spoke_abs {m : ℕ} (r θ) (i : Fin (2*m)) : |spoke r θ i| ≤ 1 :=
   (clip_le_left ..).trans (abs_one ..).le
@@ -45,7 +44,6 @@ lemma spoke_snd (h : Teeth m r) (i : Fin m) :
     2 * spoke r 1 (sndRow i) = -1 - jitter r i := by
   rw [h.spoke_one, val_sndRow, h.center_add, jitter]; ring
 
-
 lemma spoke_sub (h : Teeth m r) {θ} (p : 0 < θ) {i j : Fin (2*m)} {d : ℕ} (l : j.val ≤ i.val + d) :
     spoke r θ i - spoke r θ j ≤ (d / (m:ℝ) + 1 / (r:ℝ)) / θ := by
   by_cases ji : j ≤ i
@@ -70,7 +68,6 @@ lemma spoke_away (h : Teeth m r) {θ} (p : 0 < θ) (i : Fin (2*m))
     rw [div_sub_one m0.ne', abs_div, abs_of_pos m0, le_div_iff₀' m0]
     exact l
   have u := abs_le.mp (h.center_error i)
-  have w : 0 ≤ 1 / (r:ℝ) := by positivity
   rw [div_right_comm] at u
   split
   next l =>
@@ -83,7 +80,6 @@ lemma spoke_away (h : Teeth m r) {θ} (p : 0 < θ) (i : Fin (2*m))
       (by exact_mod_cast (le_of_not_gt l))))] at z
     have : (1-center m r i)/θ ≤ -1 := by rw [div_le_iff₀ p]; linarith
     rw [max_eq_left this, min_eq_right (by norm_num : (-1:ℝ) ≤ 1)]
-
 
 lemma spoke_gap (h : Teeth m r) {θ} (p : 0 < θ) :
     (∑ i : Fin (2*m), (spoke r θ i - if i.val < m then 1 else -1)^2) ≤
@@ -133,7 +129,7 @@ namespace Rail
 variable {S : Type*} {m : ℕ} (R : Rail S m) {r : S → Route}
 
 /-- Use the sorted index as a port (so it is uniformly distributed). -/
-def routed (hr : R.strip.Free r) : Port S (Fin (2*m)) where
+def routed (hr : R.strip.Free r) : Port S (Fin (2 * m)) where
   get := R.pos r
   put s i := R.strip.put s ((r s).pos.symm i)
   get_put s i := by rw [R.pos_put hr, Equiv.apply_symm_apply]

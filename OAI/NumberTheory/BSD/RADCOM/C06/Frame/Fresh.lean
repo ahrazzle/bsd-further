@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Laws
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -16,20 +17,24 @@ open Filter Sheet Topology
 variable {T : Tower} [T.Laws] {C : Sheet} [C.Linear KB] [C.Length]
 variable {F : Frame T C} {c : Set ℕ} {p : Finset Pos}
 
-/-- A pencil realized as default arrows between frozen frames. Rank agreement
+/--
+A pencil realized as default arrows between frozen frames. Rank agreement
 is with the original frame; for a subcloud W only the indicated probes are
-tested. -/
-structure Freezes (F : Frame T C) (p : Finset Pos) (W : Set Pos)
-    (Y : HMat ℕ → Frame T C) (P : Pen T C) : Prop where
+tested.
+-/
+structure Freezes
+    (F : Frame T C) (p : Finset Pos) (W : Set Pos) (Y : HMat ℕ → Frame T C) (P : Pen T C)
+    : Prop where
   zero : Y 0 = F
   ready {u} : Ok p u → (Y u).Ready W
-  rank {u} : Ok p u → ∀ {q : Finset Pos}, (↑q : Set Pos) ⊆ W →
-    Disjoint p q → ∀ {v}, Ok q v → (Y u).r v = F.r (u+v)
+  rank {u}
+    : Ok p u
+      → ∀ {q : Finset Pos},
+        (↑q : Set Pos) ⊆ W → Disjoint p q → ∀ {v}, Ok q v → (Y u).r v = F.r (u + v)
   ex : P.Ex
   mem {u} : Ok p u → u ∈ P.dom
   obj (u) : P.obj u = (Y u).obj 0
-  ent {u v s} : Ok p u → Ok p v → s ∈ T.H (v-u) →
-    (Y u).Ent W (Y v) (P.map u v s)
+  ent {u v s} : Ok p u → Ok p v → s ∈ T.H (v - u) → (Y u).Ent W (Y v) (P.map u v s)
 
 lemma freezes_fin (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c)
     {b : Finset Pos} (hb : (↑b : Set Pos) ⊆ cloud c) :
@@ -57,8 +62,7 @@ lemma freezes_fin (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c)
     rw [← HMat.ren_sub]
     exact T.ren_mem_on hs (hv.width.sub hu.width).on (axisMap_color_on hf.src)
 
-variable [UPTheory] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
-  [C.Compatible KB] [C.Sat]
+variable [UPTheory] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Compatible KB] [C.Sat]
 
 lemma freezes_cloud (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) :
     ∃ Y P, Freezes F p (cloud c) Y P := by
@@ -134,25 +138,24 @@ lemma fresh_epi (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) (hu 
   exact U.sum_mem fun i _ => ha _ (hf.ent .zero ok (hs i))
     (Arr.mem_im.mpr ⟨_, by simpa using hx i, rfl⟩)
 
-
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
-public theorem theory [Pen.Laws] : Theory := by
-  constructor
-  intro _ T _ C _ _ _ _ _ _ _ _ _ _
-  exact {
-    rank_mono := fun h => h.rank_mono
-    rank_scale := fun h hp hq d hu hv _ ht => h.rank_scale hp hq d hu hv ht
-    tame_of_le := tame_of_le
-    hom_ext := fun hf hg ha hb e _ hu => anchor hf hg ha hb e hu
-    closed_ent := fun _ _ => closed_ent _ _
-    tensor_valid := tensor_valid
-    tensor_ready := tensor_ready
-    closed_sample := closed_sample
-    fresh_mono := fresh_mono
-    fresh_epi := fresh_epi
-  }
+/-- Basic frame theory over any suitable category. -/
+public theorem laws
+    [Sheet.UPTheory] [Pen.Laws]
+    (T : Tower) [T.Laws]
+    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
+    [C.Length] [C.ProductLength] [C.Complete] [C.Sat] : Laws T C where
+  rank_mono := fun h => h.rank_mono
+  rank_scale := fun h hp hq d hu hv _ ht => h.rank_scale hp hq d hu hv ht
+  tame_of_le := tame_of_le
+  closed_ent := fun _ _ => closed_ent _ _
+  tensor_valid := tensor_valid
+  tensor_ready := tensor_ready
+  closed_sample := closed_sample
+  fresh_mono := fresh_mono
+  fresh_epi := fresh_epi
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame

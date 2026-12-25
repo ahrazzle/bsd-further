@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Lane
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -5,7 +6,6 @@ public import Mathlib.Tactic.LinearCombination
 
 /-! Self-dual Walsh transform. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

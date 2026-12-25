@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Axes
 
@@ -6,8 +7,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 structure Pane (P : WPrism v J) where
   k : ℕ
@@ -20,8 +21,7 @@ variable {P} {ι : Type} (D : P.Pane)
 abbrev Subspace (P : WPrism v J) (ι : Type) := Submodule P.R (ι → P.R)
 variable {X Y : Subspace P ι}
 
-def ideal (D : P.Pane) : Ideal P.R := box ((p.val : P.R)^D.k) (P.u^D.d)
-
+def ideal (D : P.Pane) : Ideal P.R := box ((p.val : P.R) ^ D.k) (P.u ^ D.d)
 
 lemma p_mem : (p.val : P.R)^D.k ∈ D.ideal := box_left _ _
 
@@ -41,7 +41,6 @@ lemma rix_floor (ι : Type) [Finite ι] :
 lemma finite [Finite ι] (h : D.floor ι ≤ X) (Y : Subspace P ι) : rix X Y ≠ 0 :=
   rix_ne_zero (by rw [D.rix_floor]; exact pow_ne_zero _ P.q_ne) h le_top
 
-
 section
 variable {M : Type} [AddCommGroup M] [Module P.R M] {A : Submodule P.R M} {x : M}
 
@@ -54,7 +53,6 @@ def annex (A : Submodule P.R M) (x : M) := A ⊔ P.R ∙ x
 
 lemma annex_le {B : Submodule P.R M} : annex A x ≤ B ↔ A ≤ B ∧ x ∈ B :=
   sup_le_iff.trans (and_congr_right' (Submodule.span_singleton_le_iff_mem ..))
-
 
 lemma Step.rix_annex (h : Step A x) : rix A (annex A x) = P.q := by
   have e : IsLocalRing.maximalIdeal P.R = A.comap (LinearMap.toSpanSingleton _ _ x) := by
@@ -86,7 +84,6 @@ private lemma last {r : P.R} (hx : x ∉ A) {k : ℕ} (h : r^k • x ∈ A) :
   | succ => rw [pow_succ', mul_smul] at h; grind
 end
 
-
 lemma exists_step (h : D.floor ι ≤ X) (hne : ¬Y ≤ X) :
     ∃ x ∈ Y, Step X x := by
   obtain ⟨x,y,n⟩ := Set.not_subset.mp hne
@@ -110,7 +107,6 @@ lemma induct [Finite ι] (R : Subspace P ι → Subspace P ι → Prop)
     apply via X x Y h s b (ih _ ?_ (h.trans a) b rfl)
     rw [← e, ← rix_mul a b, s.rix_annex]
     exact lt_mul_of_one_lt_left (Nat.pos_of_ne_zero (D.finite (h.trans a) Y)) P.q_gt
-
 
 end Pane
 end OAI.NumberTheory.RankCircuits.WPrism

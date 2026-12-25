@@ -9,13 +9,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 open XL Auto
-open Filter Topology
 
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 lemma upper_mem_iw {x : v.F} : upper x ∈ v.iw ↔ ‖x‖ ≤ 1 := by
   simp [mem_iw, upper_mem_ballG]
@@ -26,7 +24,7 @@ lemma diagA_mem_iw {z : v.Fˣ} : diagA z ∈ v.iw ↔ ‖(z : v.F)‖ = 1 := by
 lemma diagD_mem_iw {z : v.Fˣ} : diagD z ∈ v.iw ↔ ‖(z : v.F)‖ = 1 := by
   simp [mem_iw, diagD_mem_ballG]
 
-def weft : GL2 v.F := ⟨0,1,1,0,by simp⟩
+def weft : GL2 v.F := ⟨0, 1, 1, 0, by simp⟩
 
 lemma weft_sq : v.weft * v.weft = 1 := by ext <;> simp [weft]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.VF.Dawn
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous VF
-set_option synthInstance.maxSize 4096
 
 /-- Working rate range. -/
 @[trop_unfold] def PriceRate (r : ℝˢ) :=
@@ -29,8 +29,6 @@ theorem shallow_est (r : ℝˢ) (p : HPrime) :
   standardize
   exact ⟨Nat.le_ceil _, le_trans (Nat.cast_le.mpr (Nat.ceil_mono (le_max_left _ 0)))
       (Nat.ceil_lt_add_one (le_max_right _ 0)).le⟩
-
-variable [PlaceAPI]
 
 /-- One one-way comparison with a positive-width budget. -/
 structure Ticket (z : Archive) (s : Slot) (r : ℝˢ) where

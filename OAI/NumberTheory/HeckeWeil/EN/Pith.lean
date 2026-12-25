@@ -13,7 +13,6 @@ squared distances, and fitting goes factorwise among centered factors.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -63,16 +62,6 @@ structure Pith (D : Anchors W r 1) where
     r.map g.up ▷ᵍ x ∈ set B
   ten {A B : Reg s} {x y} (hx : x ∈ set A) (hy : y ∈ set B) :
     r.zip A B ▷ᵍ (x ⊗ᵍ y) ∈ set (A ×ₑ B)
-
-/-- Take all fitting points. -/
-def full (D : Anchors W r 1) : Pith D where
-  set A := {x : W (r A) | D.Fits x}
-  fits h := h
-  closed := fits_closed D
-  convex _ := fun _ hx _ hy => fits_chord hx hy
-  line := D.fits_line
-  act g _ hx := Anchors.Fits.act hx g
-  ten := Anchors.Fits.ten
 
 namespace Pith
 
@@ -136,8 +125,6 @@ def pack (x : W (r A)) (hx : x ∈ p.set A) : p.geo A := ⟨x, hx⟩
 lemma iso : Isometry (p.val (A := A)) := Isometry.of_dist_eq p.dist_val
 lemma ext {x y : p.geo A} : p.val x = p.val y → x = y := fun h => p.iso.injective h
 @[simp] lemma val_zero : p.val (0 : p.geo A) = 0 := rfl
-@[simp] lemma size_val (x : p.geo A) : size (p.val x) = size x := rfl
-@[simp] lemma pair_val (x y : p.geo A) : pair (p.val x) (p.val y) = pair x y := rfl
 
 @[simp] lemma val_anchor (t) : p.val (anchor t : p.geo A) = D.line A t := p.slide A t
 

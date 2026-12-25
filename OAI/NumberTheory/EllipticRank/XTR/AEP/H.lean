@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Studio
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Align
@@ -8,8 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Ramp.Quartz
 open NSA Growth ScaleSeq Igneous Leaf Radio XTR.AEP
-open scoped Rack
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {V : A.Obj} {E : EC.Env}
 
@@ -17,6 +16,10 @@ variable {A : Arena topS} {V : A.Obj} {E : EC.Env}
 @[trop_unfold] abbrev pad := Q 1300000
 
 abbrev Recoder (E : EC.Env) := HPerm (Blob E)
+
+@[brief] theorem brief_Recoder (b : Budget) (E : EC.Env) : Brief b (Recoder E) := by brief
+@[brief] theorem brief_MaskBits (b : Budget) (E : EC.Env) : Brief b (MaskBits E) := by brief
+
 /-- Code (recoder and mask of bits). -/
 abbrev Block (E : EC.Env) := Recoder E ×ᵢ MaskBits E
 

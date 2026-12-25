@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Bundle
 public import Mathlib.Logic.Equiv.Fintype
@@ -25,40 +26,39 @@ def fixes (p : Perm (Bits I)) (s : Finset I) : Prop :=
   ∀ x y, (∀ i ∈ s, p x i = p y i) ↔ ∀ i ∈ s, x i = y i
 
 omit [Finite I] in
-private theorem fixes_of {g k : Perm (Bits I)} {s : Finset I}
-    (h : ∀ x y, read (k,s) x = read (k,s) y ↔ read (g,s) x = read (g,s) y) :
-    fixes (k * g⁻¹) s := by
+private theorem fixes_of
+    {g k : Perm (Bits I)} {s : Finset I}
+    (h : ∀ x y, read (k, s) x = read (k, s) y ↔ read (g, s) x = read (g, s) y)
+    : fixes (k * g⁻¹) s := by
   intro x y
-  obtain ⟨x,rfl⟩ := g.surjective x
-  obtain ⟨y,rfl⟩ := g.surjective y
-  simpa [read,funext_iff] using h x y
+  obtain ⟨x, rfl⟩ := g.surjective x
+  obtain ⟨y, rfl⟩ := g.surjective y
+  simpa [read, funext_iff] using h x y
 
 /-- Realize two nested code partitions in one frame on nested masks. -/
-theorem align {s t : Finset I} {g h : Perm (Bits I)} (a : Sub (g,s) (h,t)) :
-    ∃ (p : Perm I) (b : Perm (Bits I)),
-      (∀ i ∈ s, p i ∈ t) ∧
-      fixes ((Equiv.arrowCongr p (Equiv.refl _))⁻¹ * b * g⁻¹) s ∧
-      fixes (b * h⁻¹) t := by
-  obtain ⟨p,k⟩ := embed a
-  let cut (x : Bits t) (i : s) := x ⟨p i,k _ i.property⟩
+theorem align {s t : Finset I} {g h : Perm (Bits I)} (a : Sub (g, s) (h, t))
+    : ∃ (p : Perm I) (b : Perm (Bits I)),
+      (∀ i ∈ s, p i ∈ t) ∧ fixes ((Equiv.arrowCongr p (Equiv.refl _))⁻¹ * b * g⁻¹) s
+        ∧ fixes (b * h⁻¹) t := by
+  obtain ⟨p, k⟩ := embed a
+  let cut (x : Bits t) (i : s) := x ⟨p i, k _ i.property⟩
   have u : Uniform cut := by
-    rw [Uniform,← (uniform_read (1,t)).map cut]
-    exact uniform_read ((arrowCongr p (Equiv.refl _))⁻¹,s)
-  obtain ⟨f,kf⟩ := Factors.extract a
+    rw [Uniform, ← (uniform_read (1, t)).map cut]
+    exact uniform_read ((arrowCongr p (Equiv.refl _))⁻¹, s)
+  obtain ⟨f, kf⟩ := Factors.extract a
   have w : Uniform f := by
-    rw [Uniform,← (uniform_read (h,t)).map,← kf]
+    rw [Uniform, ← (uniform_read (h, t)).map, ← kf]
     exact uniform_read _
-  obtain ⟨e,ke⟩ := perm_of_law (X:=cut) (Y:=f)
-    (Eq.trans u (Eq.symm w))
-  have l := (uniform_read (h,t)).comp (Uniform.equiv e)
-  obtain ⟨b,kb⟩ := perm_of_law (Eq.trans (uniform_read (1,t)) (Eq.symm l))
-  change ∀ x, read (b,t) x = e (read (h,t) x) at kb
-  refine ⟨p,b,k,fixes_of ?_,fixes_of ?_⟩
+  obtain ⟨e, ke⟩ := perm_of_law (X := cut) (Y := f) (Eq.trans u (Eq.symm w))
+  have l := (uniform_read (h, t)).comp (Uniform.equiv e)
+  obtain ⟨b, kb⟩ := perm_of_law (Eq.trans (uniform_read (1, t)) (Eq.symm l))
+  change ∀ x, read (b, t) x = e (read (h, t) x) at kb
+  refine ⟨p, b, k, fixes_of ?_, fixes_of ?_⟩
   · intro x y
-    change cut (read (b,t) x) = cut (read (b,t) y) ↔ _
-    rw [kb,kb,ke,ke,kf]
+    change cut (read (b, t) x) = cut (read (b, t) y) ↔ _
+    rw [kb, kb, ke, ke, kf]
   · intro x y
-    rw [kb,kb,e.injective.eq_iff]
+    rw [kb, kb, e.injective.eq_iff]
 
 variable {P : Type} [Finite P] [Nonempty P]
 

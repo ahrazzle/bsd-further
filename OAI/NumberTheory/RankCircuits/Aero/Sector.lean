@@ -10,11 +10,11 @@ public import OAI.NumberTheory.RankCircuits.Bose.Mask
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-  (p : Price W v)
+variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (p : Price W v)
 
 def sectorMarket : Market S K where
   v := v
@@ -25,22 +25,23 @@ def sectorMarket : Market S K where
   prod := Device.price_prod p
   bonus := Device.price_bonus p
   iso := Device.price_eq p
-  base L f := by
-    simpa using! p.sector_const_eq L 0 f
+  base L f := by simpa using! p.sector_const_eq L 0 f
   kernel := by
     intro A X Y _ _ _ _ L M f g G hp hc he R
     unfold Device.price
     refine p.sector_le_of_pull_contract L
-      (fun a => (a.1.1,a.2)) (fun a => G (a.2,a.1.2)) (read R (baseDev L f)).isScore
-      (fun _ _ _ h => ⟨h.1.1,h.2⟩) (hp.pull (fun _ _ _ h => ⟨h.2,h.1.2⟩)) ?_ ?_
-    · simp [he,mul_comm]
-    · rintro ⟨⟨r,y⟩,x⟩ _ _
+      (fun a => (a.1.1, a.2))
+      (fun a => G (a.2, a.1.2))
+      (read R (baseDev L f)).isScore
+      (fun _ _ _ h => ⟨h.1.1, h.2⟩)
+      (hp.pull (fun _ _ _ h => ⟨h.2, h.1.2⟩)) ?_ ?_
+    · simp [he, mul_comm]
+    · rintro ⟨⟨r, y⟩, x⟩ _ _
       exact add_le_of_nonpos_right (Real.log_nonpos (v.nonneg _) (hc x y))
 
 lemma sector_width {s : Finset S} (hs : s.Nonempty) :
     (sectorMarket p).q.width s = W s :=
   QPrice.ofPrice_width (v := v) p zero_le_one (by simp) hs
-
 
 variable {p}
 
@@ -96,8 +97,7 @@ lemma issue_port {B : Type} [CommRing B] [Algebra K B]
   exact same (tap_map ..)
 
 /-- Ports bundle. -/
-def bank (F : Finset (Pair S)) (z : A) :=
-  mint (sectorMarket p) (bundle F z)
+def bank (F : Finset (Pair S)) (z : A) := mint (sectorMarket p) (bundle F z)
 
 lemma bank_sum (F : Finset (Pair S)) (z : A) :
     bank p F z = ∑ u : F, port p u z :=
@@ -108,7 +108,6 @@ lemma stock_bank (F : Finset (Pair S)) (z : A) : Stock (bank p F z) :=
 
 @[simp] lemma bank_singleton (u : Pair S) (z : A) : bank p {u} z = port p u z :=
   same (bundle_singleton ..)
-
 
 variable {p} {F G : Finset (Pair S)} {u : Pair S} {z : A}
 

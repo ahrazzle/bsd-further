@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Frame
 
@@ -9,9 +10,13 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sand
 open Real
 
-@[expose] def Funds (E : Curve) (cost budget : ℝ) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ ∀ x : KB, (∀ {r} (v : Abs r), v.abs x ≤ allowance E r cost) →
-    IsIntegral ℤ ((k : KB) * x) ∧ ∀ σ : KB →+* ℂ, ‖σ ((k : KB) * x)‖ ≤ exp budget
+@[expose]
+def Funds (E : Curve) (cost budget : ℝ) : Prop :=
+  ∃ k : ℕ,
+    0 < k
+      ∧ ∀ x : KB,
+        (∀ {r} (v : Abs r), v.abs x ≤ allowance E r cost)
+          → IsIntegral ℤ ((k : KB) * x) ∧ ∀ σ : KB →+* ℂ, ‖σ ((k : KB) * x)‖ ≤ exp budget
 
 lemma funds (E : Curve) :
     ∃ c : ℝ, 0 < c ∧ ∀ (b : ℝ) (_ : 1 ≤ b) (cost : ℝ), cost ≤ b → Funds E cost (c*b) := by

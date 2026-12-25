@@ -12,9 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} {k : Setup z} {I : Type} {Q : Board z I}
 
@@ -49,7 +46,7 @@ theorem prox_move {Z} {C} (box : Flag.box Z C) (c : m.Mod C) (lam X) :
   rw [Iso.nd_move]
   trop -triggers only [M.height_move hm box c]
 
-theorem portrait_move [Soundness] {s} (hs : s.Good k.f) (X U) :
+theorem portrait_move {s} (hs : s.Good k.f) (X U) :
     k.Portrait s ((M.glob k).move X) ((M.atSlot s).move U) ↔ k.Portrait s X U :=
   k.portrait_ver_iff hs (M.cheapf hm) (M.eq_ver k.live_B)
     (M.eq_ver (by trop only [hs])) X U
@@ -85,7 +82,6 @@ theorem Prox.mark (hm : m < k.g) (h : Prox k m ε lam X Y) (box : Y.box m.v) :
 namespace Board
 
 variable {xa ya : (z.X a).Flag} {x y : Q.Flags}
-variable [Soundness]
 
 theorem Alignment.mark (h : Q.Alignment k m a X xa x)
     (hm : m < k.g) (anchor : Anchor k m a) (good : ∀ i, (Q.s i).Good m)
@@ -119,7 +115,6 @@ theorem Valid.mark (h : Q.Valid k m ε lam b a X Y xa ya x y) :
 variable (h : Q.Valid k m ε lam b a X Y xa ya x y) {L : Q.Flags}
 include h
 
-omit [Soundness] in
 theorem Ideal.mark (l : Q.Ideal ε y L) :
     Q.Ideal ε (M.localFlags y) (M.localFlags L) where
   nudge i := (l.nudge i).move _
@@ -136,7 +131,6 @@ theorem Ideal.mark (l : Q.Ideal ε y L) :
 
 variable [Fintype I] {δ : ℝˢ}
 
-omit [Soundness] in
 theorem echoCost_mark (L P) :
     Q.echoCost (M.localFlags y) (M.localFlags L) (M.localFlags P) = Q.echoCost y L P := by
   unfold echoCost

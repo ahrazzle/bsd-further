@@ -15,11 +15,10 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.DivBound
 open Set Topology Filter MeasureTheory
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {Ω s : Set E} {F G : E → E} {c d φ : E → ℝ}
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω s : Set E} {F G : E → E} {c d φ : E → ℝ}
 
 variable [FiniteDimensional ℝ E]
-
 
 section
 variable [MeasurableSpace E] [BorelSpace E]

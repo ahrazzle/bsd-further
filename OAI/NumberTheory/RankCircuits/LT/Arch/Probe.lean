@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Tune
@@ -67,8 +68,9 @@ variable [MeasureSpace 𝕜]
 
 /-- A type with sufficiently many nonnegative radial profiles. -/
 def Shade.Rich (q : Shade 𝕜) : Prop :=
-  ∀ (p : Profile), 0 ≤ p.val → ∀ y, 2 ≤ y → 0 < p y →
-    ∃ (h : Knob) (a : ℝ), 0 < h.curve 0 ∧ 0 < a ∧ q.profile h = p.scale a
+  ∀ (p : Profile),
+    0 ≤ p.val
+      → ∀ y, 2 ≤ y → 0 < p y → ∃ (h : Knob) (a : ℝ), 0 < h.curve 0 ∧ 0 < a ∧ q.profile h = p.scale a
 
 lemma night_rich : night.Rich := fun p ↦ p.exists_odd_knob
 

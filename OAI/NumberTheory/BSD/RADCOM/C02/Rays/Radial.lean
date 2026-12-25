@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Side
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Side
 # Radial data and shells
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -78,8 +78,7 @@ lemma ae_radius [Density] (ι : Tilt) (c : ℝ) : ∀ᵐ q ∂Λ Base, radius ι
     (show ∀ᵐ x ∂dR, x ≠ c by simp [ae_iff])
 
 /-- Axial shell with base a. -/
-def cone (p : Nat.Primes) (a : ℝ) (ι : Tilt) : Set Base :=
-  {q | |radius ι q| ∈ Ioo a (p.val * a)}
+def cone (p : Nat.Primes) (a : ℝ) (ι : Tilt) : Set Base := {q | |radius ι q| ∈ Ioo a (p.val * a)}
 
 lemma shell (p : Nat.Primes) {a : ℝ} (ha : 0 < a) (ι : Tilt) :
     Shell p (cone p a ι) :=

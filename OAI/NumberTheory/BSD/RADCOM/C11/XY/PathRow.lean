@@ -25,11 +25,10 @@ local notation "Y" => Spec KB A
 local notation "X" => M.prod (Spec KB A)
 
 theorem gen_rel
-    {d : ℕ} {L : Line X} {V : Bundle Y (Fin d)} {r : Matrix Unit (Fin d) (X).Fn}
-    (hr : RelRow L V r) {e} (he : V.Frame e) :
-    let g := (r * e.map (snd M Y).comap) ()
-    (∀ i, g i ∈ L.sects) ∧
-    ∀ f ∈ L.sects, ∃ b : Fin d → A, f = ∑ i, g i * scalar (b i) := by
+    {d : ℕ} {L : Line X} {V : Bundle Y (Fin d)} {r : Matrix Unit (Fin d) (X).Fn} (hr : RelRow L V r)
+    {e} (he : V.Frame e)
+    : let g := (r * e.map (snd M Y).comap) ()
+      (∀ i, g i ∈ L.sects) ∧ ∀ f ∈ L.sects, ∃ b : Fin d → A, f = ∑ i, g i * scalar (b i) := by
   constructor
   · have h := Bundle.mul_mem hr.mem (Bundle.comap_mem (snd M Y) he.mem)
     rw [Bundle.pull_free, Bundle.mem_from_free] at h
@@ -38,7 +37,7 @@ theorem gen_rel
     rw [Matrix.mul_apply, Fintype.sum_unique] at h'
     exact h'
   · intro f hf
-    obtain ⟨s,h⟩ := hr.global_bijective.2 ⟨f,hf⟩
+    obtain ⟨s, h⟩ := hr.global_bijective.2 ⟨f, hf⟩
     let b := e⁻¹ * s.val
     have m : ∀ i j, b i j ∈ (Y).Reg :=
       Bundle.mem_free_free.mp (Bundle.mul_mem he.inv_mem s.property)
@@ -51,15 +50,14 @@ end
 
 local notation "PathSpace" => M.prod P.aff
 
-def param : PathSpace ⟶ M.prod (mp I) :=
-  Hom.prod (𝟙 M) P.y
+def param : PathSpace ⟶ M.prod (mp I) := Hom.prod (𝟙 M) P.y
 
-def actual (L : Line M) : Line PathSpace :=
-  (family (path a w) L).pull (param P)
+def actual (L : Line M) : Line PathSpace := (family (path a w) L).pull (param P)
 
 def gen (L : Line M) (q : ℤ) : Fin q.toNat → (PathSpace).Fn :=
-  ((testEval (path a w) L q.toNat).map (param P).comap *
-    (P.frame (pathVB a w L q)).map (snd M _).comap) ()
+  ((testEval (path a w) L q.toNat).map (param P).comap
+      * (P.frame (pathVB a w L q)).map (snd M _).comap)
+    ()
 
 lemma gen_spec [PathFacts] {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) :
     (∀ i, gen P a w L q i ∈ (actual P a w L).sects) ∧

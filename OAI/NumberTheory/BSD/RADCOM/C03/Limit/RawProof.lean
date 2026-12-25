@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BoxProof
@@ -97,7 +97,7 @@ def Kit.ultra {g : (UP U (fun i => (W i).G)).Map V.G} [g.Total] [g.PP] [g.Sym]
       rintro _ _ _ _ _ _ ⟨_, ha, rfl⟩ ⟨_, hb, rfl⟩
       exact ⟨_, k.rel.plus ha hb, r.plus (k.rel.ok ha) (k.rel.ok hb)⟩ }
 
-public theorem over [ChartTheory] [Envelope.Available] [FreeUl U]
+public theorem over [Envelope.Available] [FreeUl U]
     {G : Sheet} [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.StrictZero]
     [G.Tag] [G.Length] [G.Ranked] [G.ProductLength]
     (g : (UP U (fun i => (W i).G)).Map G)
@@ -109,7 +109,7 @@ public theorem over [ChartTheory] [Envelope.Available] [FreeUl U]
   obtain ⟨O, s, m, r, h⟩ := Envelope.Available.realize_onto k.rel.law k.monoidal q
   exact ⟨O, s, m g.quasi.reflect_complete k.closed, _, (k.ultra r h).passLaw⟩
 
-public theorem exists_ultra [FreeReplacement] [ChartTheory] [Envelope.Available]
+public theorem exists_ultra [FreeReplacement] [Envelope.Available]
     (U : Ultrafilter ι) [FreeUl U] (W : ι → Coh) [∀ i, (W i).Core] :
     ∃ (V : Coh) (_ : V.Strict) (_ : V.Metric) (_ : V.G.FreeShape),
       Nonempty (Ultra U W V) := by

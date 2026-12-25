@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankCone
@@ -18,8 +19,10 @@ variable {L : ι → Type*} [∀ i, ValLat (L i)] [∀ i, BoundedOrder (L i)]
 variable {M : Type*} [RankLat M]
 variable (c : RankCone l L M r)
 
-/-- Relaxed cost. No scaling is implicit; include any scaling in `h`.
-Use with an ultrafilter and surjective limit cone. -/
+/--
+Relaxed cost. No scaling is implicit; include any scaling in `h`.
+Use with an ultrafilter and surjective limit cone.
+-/
 def relax (h : ∀ i, L i → ℝ≥0∞) (x : M) : ℝ≥0∞ :=
   ⨅ ys, ⨅ _ : c.lim ys = x, liminf (fun i => h i (ys i)) l
 

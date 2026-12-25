@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Chord
 
@@ -6,8 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Ramp.Quartz
 open NSA Growth ScaleSeq Igneous Leaf Radio XTR.AEP
-open scoped Rack
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {V : A.Obj} {E : EC.Env}
 
@@ -20,7 +19,6 @@ private lemma wide_pred (i : Broad I) (n : (hcard I : ℝˢ) ≤ Q 1160000) (s :
   apply broad_info (by brief)
   rw [info_array]
   have : info (fixed Prop) = hlog 2 := by standardize; simp
-  have : 0 ≤ (hcard I : ℝˢ) := by standardize; positivity
   trop [hlog_two]
 
 /-- Temperature sheet in a frame jointly matching X-coordinates and Y. -/
@@ -38,7 +36,6 @@ lemma wick (n : (hcard I : ℝˢ) ≤ Q 1160000) (i : Broad I)
     key := b
     x := x
     y := y
-    ind := f
     pair := fun u v =>
       (note_pair h g (k.bounded u) (k.bounded v)).trans (k.dot_eq n u v)
     tail := fun u v => note_tail h g (k.bounded u) (k.bounded v)
@@ -69,7 +66,6 @@ theorem Horn.gold {A : Arena topS} {V : A.Obj} {E : EC.Env}
   ⟨fruit h, {
     flash := fun _ => flashed h
     smoke := fun _ => smoked h
-    blank := blanked h
     transport := transported h
     nested := nested h
     indep := fun f x y => (duet h f x y).1

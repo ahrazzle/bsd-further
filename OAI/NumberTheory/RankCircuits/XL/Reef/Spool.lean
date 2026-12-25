@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Draw
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Estuary
@@ -53,7 +54,7 @@ variable [E.IsElliptic] [Geometry] {W : GRep p} {r : Realization E W}
 variable {v : Lane p} {U U' : Ω} {x y : X}
 
 def Tag (r : Realization E W) (P : Harbor E X) (k : ℕ) (v : Lane p) (x : X) :=
-  ∃ U, Prize headway r (peak P) k v U ∧ liftX x = U ^ (p.val^k)
+  ∃ U, Prize headway r (peak P) k v U ∧ liftX x = U ^ (p.val ^ k)
 
 lemma Prize.cash (h : Prize headway r (peak P) k v U) (hp : Home N P) :
     ∃ x ∈ full N, liftX x = U ^ (p.val^k) :=

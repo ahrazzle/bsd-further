@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
-import OAI.NumberTheory.HeckeWeil.AR.Panel
+import Mathlib.Topology.Algebra.Module.Cardinality
 
 /-!
 # Flags living on a complete sublattice
@@ -17,8 +18,7 @@ open OAI.NumberTheory.HeckeWeil.AR
 variable {X : Type*} [Flags X]
 
 /-- All upper cuts of the flag are in the sublattice. -/
-def Lives (D : CompleteSublattice (Obj X)) (x : X) : Prop :=
-  ∀ t, cut x t ∈ D
+def Lives (D : CompleteSublattice (Obj X)) (x : X) : Prop := ∀ t, cut x t ∈ D
 
 variable {D E : CompleteSublattice (Obj X)} {x y : X}
 
@@ -63,8 +63,20 @@ lemma Lives.sup (hx : Lives D x) (hy : Lives D y) : Lives D (x ⊔ y) := by
   intro t; rw [cut_sup]
   exact D.sup_mem (hx t) (hy t)
 
-lemma lives_closed (D : CompleteSublattice (Obj X)) : IsClosed {x : X | Lives D x} :=
-  closed_supported D.isClosed
+open Set Filter in
+open scoped Topology in
+lemma lives_closed (D : CompleteSublattice (Obj X)) : IsClosed {x : X | Lives D x} := by
+  apply isClosed_of_closure_subset
+  intro x hx t
+  have hf : ∃ᶠ u in 𝓝[≤] t, ContinuousAt (cut x) u := by
+    intro k
+    obtain ⟨l, hl, hs⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp k
+    obtain ⟨u, hu, hlu, hut⟩ := ((countable_cut x).dense_compl ℝ).exists_between hl
+    exact hu (hs ⟨hlu, hut.le⟩)
+  refine D.isClosed.mem_of_frequently_of_tendsto (hf.mono fun u hu => ?_) ((isFil_cut x).left t)
+  exact D.isClosed.mem_of_frequently_of_tendsto
+    ((mem_closure_iff_frequently.mp hx).mono fun y hy => hy u)
+    ((continuousAt_cut hu).tendsto.comp (tendsto_id.prodMk_nhds tendsto_const_nhds))
 
 variable [ScoreTheory X]
 

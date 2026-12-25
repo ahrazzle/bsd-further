@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Chorus
@@ -38,14 +39,15 @@ lemma peel (g : GL2 𝕜) :
   simp only [mul_assoc] at e
   rw [← e, inv_mul_cancel_left]
 
-/-- A local shift identity for the action on left N-invariants
-that are invariant under central squares. -/
-def Side {F : Type} [NormedField F]
-    (A B : Amp (GL2 F)) (s : ℝ) (x : Fˣ) : Prop :=
-  ∀ ⦃f : GL2 F → ℂ⦄, Continuous f → (∀ u g, f (upper u * g) = f g) →
-    (∀ z : Fˣ, IsSquare (z:F) → ∀ g, f (scalar z * g) = f g) →
-    ∀ g, A.act f g = (fee s * B.act f (diagA x * g) +
-      fee (-s) * B.act f (diagA x⁻¹ * g)) / 2
+/--
+A local shift identity for the action on left N-invariants
+that are invariant under central squares.
+-/
+def Side {F : Type} [NormedField F] (A B : Amp (GL2 F)) (s : ℝ) (x : Fˣ) : Prop :=
+  ∀ ⦃f : GL2 F → ℂ⦄,
+    Continuous f → (∀ u g, f (upper u * g) = f g)
+      → (∀ z : Fˣ, IsSquare (z : F) → ∀ g, f (scalar z * g) = f g)
+      → ∀ g, A.act f g = (fee s * B.act f (diagA x * g) + fee (-s) * B.act f (diagA x⁻¹ * g)) / 2
 
 lemma Side.add {F : Type} [NormedField F] {A B C D : Amp (GL2 F)} {s : ℝ} {x : Fˣ}
     (h : Side A B s x) (k : Side C D s x) : Side (A+C) (B+D) s x := by
@@ -54,8 +56,9 @@ lemma Side.add {F : Type} [NormedField F] {A B C D : Amp (GL2 F)} {s : ℝ} {x :
   ring
 
 namespace Shade
-variable [MeasureSpace 𝕜] [Components 𝕜] [BorelSpace 𝕜]
-  [Measure.IsAddHaarMeasure (volume (α := 𝕜))] [(Measure.haar (G := GL2 𝕜)).IsMulRightInvariant]
+variable
+  [MeasureSpace 𝕜] [Components 𝕜] [BorelSpace 𝕜] [Measure.IsAddHaarMeasure (volume (α := 𝕜))]
+  [(Measure.haar (G := GL2 𝕜)).IsMulRightInvariant]
 
 lemma side_core (q : Shade 𝕜) {s : ℝ} {h' h : Knob} (sh : Shifted h' h s)
     {p : rots 𝕜} (hp : q.χ p = 1) {x : 𝕜ˣ}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.RowPrice
 public import OAI.NumberTheory.RankCircuits.NSA.Analytic
@@ -28,16 +29,13 @@ namespace NF
 variable (k : NF)
 
 @[internal] def K : Obj := ★(k.K)
-@[internal] def O : Obj := ★(𝓞 k.K)
 @[internal] def mat (I J : Obj) : Obj := ★(Matrix I J k.K)
 @[internal] def Gal : Obj := ★(k.K ≃ₐ[ℚ] k.K)
 @[internal] def arch : Obj := ★(Arch k.K)
 @[internal] def fin (p : HPri) : Obj := ★(FinEmb k.K p)
 
-instance : HFinite k.Gal := by standardize; infer_instance
 instance : Nonempty k.Gal := by standardize; infer_instance
 instance : HFinite k.arch := by standardize; infer_instance
-instance (p : HPri) : HFinite (k.fin p) := by standardize; infer_instance
 
 instance : Zero k.K := ⟨★(0)⟩
 instance : One k.K := ⟨★(1)⟩

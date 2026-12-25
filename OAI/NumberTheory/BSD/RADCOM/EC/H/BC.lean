@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Fiber
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Tensor
@@ -18,10 +19,8 @@ Also: comparison along relative isomorphisms (the same space viewed
 as a space over a different base).
 -/
 
-
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -29,10 +28,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Cech
 
@@ -99,12 +97,6 @@ private lemma of_geometric [X.Admissible] (V : Bundle X m) (n : ℕ)
     ((V.base φ).isBC_flat n).injective_of_flat_source f.injective
   have : Subsingleton (((V.base φ).base f).H n) := h (f.comp φ)
   exact inj.subsingleton
-
-lemma subsingleton_of_fibers [X.Projective] (V : Bundle X m) (n : ℕ)
-    (h : ∀ {F : Type} [Field F] [IsAlgClosed F] (φ : A →+* F),
-      Subsingleton ((V.base φ).H n)) :
-    Subsingleton (V.H n) :=
-  V.subsingleton_of_fields n (V.of_geometric n h)
 
 lemma of_fibers [X.Projective] (V : Bundle X m) (n : ℕ)
     (h : ∀ {F : Type} [Field F] [IsAlgClosed F] (φ : A →+* F),

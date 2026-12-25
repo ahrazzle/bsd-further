@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 
@@ -19,7 +20,6 @@ The ambient frames are `P` (positive) and `N` (negative). Shape:
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Sheet

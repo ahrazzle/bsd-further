@@ -1,18 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Data
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Legendre estimates for local comparison
-
-We state the bounds on **logarithmic charges** used in mask exchange. Uniformity
-about which place lies over the prime is important here: the hot price (including
-the absolute value) may vary with `t`, with our control coming entirely from its value
-on the rational integer `p`.
 -/
 
 @[expose] public section
@@ -105,9 +100,5 @@ lemma defect_le (ε : ℝ) (hε : 0 < ε) (j : ℕ) :
       _ ≤ _ := by
         have hk := mul_le_mul_of_nonneg_left hdiv hε.le
         linarith only [hk, (div_lt_iff₀ hε).mp hj]
-
-/-! ## Charges of the roots and exponential -/
-
-variable {R K : Type} [CommRing R] [Field K] (D : LocalData R K p)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData

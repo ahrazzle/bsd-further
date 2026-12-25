@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Normed.Module.Basic
@@ -104,17 +105,10 @@ public lemma divergence {s : N → ℝ} (hs : Tendsto s l (𝓝 0)) (hp : ∀ᶠ
     (hv i).norm.eventually (ge_mem_nhds ((hM (Set.mem_range_self i)).trans_lt hM'))
   let k : ℝ := Fintype.card I
   have hk : 0 ≤ k := Nat.cast_nonneg _
-  obtain ⟨c, hc, hc'⟩ : ∃ c : ℝ, 0 < c ∧ k * (2 * c * L) < r := by
-    have h : Continuous (fun c => k * (2 * c * L)) := by fun_prop
-    have hh : ∀ᶠ c in 𝓝[>] (0:ℝ), k * (2*c*L) < r :=
-      (h.tendsto 0 |>.mono_left nhdsWithin_le_nhds).eventually (gt_mem_nhds (by simpa))
-    exact (Eventually.and (show ∀ᶠ c in 𝓝[>] (0:ℝ), 0 < c from self_mem_nhdsWithin) hh).exists
-  obtain ⟨δ, hδ, hδ'⟩ : ∃ δ : ℝ, 0 < δ ∧ k * (2 * δ) < c*a := by
-    have h : Continuous (fun δ => k * (2 * δ)) := by fun_prop
-    have hh : ∀ᶠ δ in 𝓝[>] (0:ℝ), k * (2*δ) < c*a :=
-      (h.tendsto 0 |>.mono_left nhdsWithin_le_nhds).eventually
-        (gt_mem_nhds (by simpa using mul_pos hc ha))
-    exact (Eventually.and (show ∀ᶠ c in 𝓝[>] (0:ℝ), 0 < c from self_mem_nhdsWithin) hh).exists
+  obtain ⟨c, hc, hc₀⟩ := exists_pos_mul_lt hr (k * (2 * L))
+  have hc' : k * (2 * c * L) < r := by linarith
+  obtain ⟨δ, hδ, hδ₀⟩ := exists_pos_mul_lt (mul_pos hc ha) (k * 2)
+  have hδ' : k * (2 * δ) < c * a := by linarith
   have ee : ∀ᶠ n in l, ∀ y ∈ Metric.closedBall x r, ∀ i, |e i (n,y)| ≤ δ := by
     refine tube (isCompact_closedBall ..) ?_
     intro y hy

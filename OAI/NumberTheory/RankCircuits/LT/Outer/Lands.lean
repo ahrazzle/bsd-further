@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Cycle
@@ -13,8 +14,7 @@ open XL North Seed Filter Topology
 open scoped Classical
 
 /-- Land has denominator H at every embedding. -/
-def Land (K : Type) [Field K] [NumberField K] (H : Subgroup GQ) : Prop :=
-  ∀ a : Emb K, a.den = H
+def Land (K : Type) [Field K] [NumberField K] (H : Subgroup GQ) : Prop := ∀ a : Emb K, a.den = H
 
 variable {K : Type} [Field K] [NumberField K]
 variable {L : Type} [Field L] [NumberField L]

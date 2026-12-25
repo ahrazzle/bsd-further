@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Drizzle
 public import OAI.NumberTheory.RankCircuits.Freeze.Seam
-import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -27,7 +26,7 @@ open EC Freeze.Keys
 variable (i : Iris E) (h c : ℕˢ) (w : Hy Z) (m j : ℤˢ)
 
 omit i h c w m j in
-private lemma twist [PlaceAPI] {J : Job E} (r : Rain J)
+private lemma twist {J : Job E} (r : Rain J)
     {h c : ℕ} {w : Z} (m j : ℤ) (hy : pr w ∈ E.level J.d)
     (hh : h ∣ J.d) (hc : c ∣ J.d) :
     r.Tinge (h^2) (pr w) (J.gate h w) ∧
@@ -64,7 +63,6 @@ theorem gate {d e : ℝˢ} (q : i.p.num ≤ brim) (hy : RodLabel E w)
     (he : 2*i.p.num*(j : ℝˢ)^2*(h : ℝˢ)^2 + (c : ℝˢ)^2 + allowance ≤ e)
     (h₁ : d ≤ roof E) (h₂ : e ≤ roof E) :
     Crafted i (384*sealDepth) d e (facet i h c w m j) := by
-  have := placeAPI
   obtain ⟨v,l,r,y,f⟩ := amounts h c m j _ q hm hd he h₂
   have x : hnceil d < masterN E ^ 2 := by xrtrop +cash only [h₁]
   have sp := span E

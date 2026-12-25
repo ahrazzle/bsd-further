@@ -10,13 +10,10 @@ public import OAI.NumberTheory.RankCircuits.HX.Join
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 open Tally Book Book.Label IPred
@@ -68,7 +65,6 @@ structure Mill (B : Book C) (X : C.Obj) where
   edge : I → J → B.Label X
   /-- taking sheet difference -/
   turn : J → J → J
-  legal_label : Legal label
   legal_f : Legal f
   legal_g : Legal g
   legal_A : Legal A
@@ -82,7 +78,7 @@ structure Mill (B : Book C) (X : C.Obj) where
 namespace Mill
 
 attribute [instance] smallI smallJ neI neJ testSample
-attribute [legal] legal_label legal_f legal_g legal_A legal_refCut legal_opp
+attribute [legal] legal_f legal_g legal_A legal_refCut legal_opp
   legal_r legal_pair legal_edge legal_turn
 
 variable (z : Mill B X)

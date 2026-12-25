@@ -32,8 +32,7 @@ irreducible_def prob (p : A → Prop) : ℝ :=
 def mass (f : A → α) (i : α) : ℝ := prob fun a => f a = i
 
 /-- Uniform output when the source is uniform. -/
-def Uniform (f : A → α) : Prop :=
-  ∀ i : α, Nat.card {a // f a = i} * Nat.card α = Nat.card A
+def Uniform (f : A → α) : Prop := ∀ i : α, Nat.card {a // f a = i} * Nat.card α = Nat.card A
 
 /-- Shannon entropy of an observation, under uniform input. -/
 irreducible_def info (f : A → α) : ℝ :=

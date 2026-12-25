@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.D.QuadPair
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Width
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Entries
 
 /-!
 # Calibration from signed responses
@@ -26,9 +27,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Trials.Rig
 open Sheet OAI.NumberTheory.HeckeWeil.AR HMat MeasureTheory PhaseV
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} [T.Bridge]
-    {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] (r : Rig T W P)
+variable {T : Tower} [T.Bridge] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] (r : Rig T W P)
 
 private structure Setup where
   B : Box
@@ -42,7 +41,6 @@ private structure Setup where
   extra : r.Extra S t
   width : S + t.w.c • diagId {t.z} = A
   legal : t.w.Legal B e l
-
 
 namespace Setup
 
@@ -71,7 +69,6 @@ private lemma exists_large (B : Box) :
   have fresh : 0 ∉ r.y 0 := fun h => by have := r.axes.mod 0 h; omega
   let l := B.nuHi
   let e := l * B.h + 1
-  have hl : 0 < l := Real.exp_pos _
   obtain ⟨q,hq⟩ := Width.exists_legal (e := e) (by unfold e; positivity) (le_refl l)
   let A := q.a • diagId (r.y 0) + q.c • diagId {0}
   have di : A.diagonal i = q.a := by
@@ -96,7 +93,7 @@ private lemma exists_large (B : Box) :
 variable {r} (u : Setup r)
 
 private abbrev cell := r.extra u.S u.B u.w u.t
-private abbrev trial : Trial := ⟨0,u.e,u.l⟩
+private abbrev trial : Trial := ⟨0, u.e, u.l⟩
 
 private lemma rho :
     1 * ∏ k ∈ (r.y 0).erase u.t.y, u.A.diagonal k = u.cell.ρ := by
@@ -108,14 +105,12 @@ private lemma rho :
   have ne : k ≠ u.t.z := fun he => u.pair.fresh (he ▸ (Finset.mem_erase.mp hk).2)
   simp [← u.width, diagonal_rat_smul, diagonal_diagId, ne]
 
-
 private abbrev gram (f : ℕ → Film) (j : Ink) (m : Set (Z ⊤)) :=
   (r.phase 0 (f 0) j).calGram r.Y u.B u.w u.t.y u.t.z u.e u.l m u.A
 
-variable [Decoder] (hb : r.Built) {f : ℕ → Film} (hf : r.Reads f)
+variable (hb : r.Built) {f : ℕ → Film} (hf : r.Reads f)
 include hb
 
-omit [Decoder] in
 private lemma pos : 0 < u.cell.ρ :=
   (hb.good_extra u.extra ..).ρ_pos
 
@@ -144,13 +139,13 @@ private lemma mixed (j) {m} (hm : MeasurableSet m) :
   rw [smul_smul, Width.signal, Width.signal, mass, mass, ← mul_sub, mul_div_assoc]
   rfl
 
-variable [T.Laws] [T.Levels] [W.TorComplete] [CalibrationTheory]
+variable [T.Laws] [T.Levels] [W.TorComplete] [MaskTheory] [Pen.Laws] [Eul.GramTheory]
 
 private lemma psd : u.cell.PSD u.trial := by
   intro M hM a q
   obtain ⟨j,m,hm,rfl⟩ := Ink.encodes hM
-  have entries := CalibrationTheory.entries (y := r.y 0) (v := r.phase 0 (f 0) j)
-    (r.armed 0).toValid (hf.masks ..) (r.input.primes .E) r.input.good u.pair hm u.w
+  have entries := u.pair.entries (v := r.phase 0 (f 0) j)
+    (r.armed 0).toValid (hf.masks ..) (r.input.primes .E) r.input.good hm u.w
   have law : (r.phase 0 (f 0) j).intensity.μ.restrict (u.B.profile.piece m).hypo =
       (u.cell.law.restrict (Prod.fst ⁻¹' (j.label ⁻¹' m))).map j.write :=
     (hf.agrees_extra u.extra u.B u.w).law_piece j hm
@@ -194,14 +189,11 @@ private lemma trialCalibration :
       rw [Ink.clamp_eq hs, smul_smul, mul_comm, Real.exp_half]
     · exact (show Continuous _ from by unfold D; fun_prop (disch := (intro; positivity))).aestronglyMeasurable
 
-private lemma calibrated : r.Calibrated (f 0) where
+public theorem calibrated : r.Calibrated (f 0) where
   unit := unit hb hf
-  calibration := CalibrationTheory.extend (r.armed 0).toValid (hf.masks ..)
-    (r.input.primes .E) r.input.good (trialCalibration hb hf)
+  calibration := (trialCalibration hb hf).extend (r.armed 0).toValid (hf.masks ..)
+    (r.input.primes .E) r.input.good
 
 end Setup
-
-public theorem calibrationThm [Decoder] [CalibrationTheory] : CalibrationThm where
-  calibrated hb _ hf := Setup.calibrated hb hf
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

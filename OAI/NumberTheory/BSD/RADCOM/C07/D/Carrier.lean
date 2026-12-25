@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decode
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decoder
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -12,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 Criteria for carrying mask projectors between good trial cells via a
 compatible arrow, possibly after tensoring a spectator on the source.
 
-We apply the simultaneous-approximation clause of Decoder: if matched
+We apply the simultaneous-approximation theorem: if matched
 observations (all sufficiently large trial indices, plus clock observations)
 of two cells are related appropriately, the whole mask algebra participates
 in the same relation in the rank closure.
@@ -102,12 +103,12 @@ private lemma makeMatch (hc : c.Good) (h : Observes c c' k g R) (r : Endures c c
     exact ⟨a,ha,a+k,ha.trans (Nat.le_add_right ..),hw,(h.widths a).trans hw,
       fun e he he' i s => h.wins a (by rw [add_assoc, neg_add_cancel, add_zero]) he he' i s⟩
 
-public theorem Observes.in_closure [Decoder] [C.Complete]
+public theorem Observes.in_closure [C.Complete]
     (h : Observes c c' k g R) (hc : c.Good) (hc' : c'.Good) (r : Endures c c' R)
     {M} (hm : MeasurableSet M) :
     (c.mask M, c'.mask M) ∈ closure {p : C.Cut × C.Cut |
       p.1 ≤ c.host.full ∧ p.2 ≤ c'.host.full ∧ R p.1 p.2} := by
-  refine closure_mono ?_ (Decoder.simultaneous hc hc' (makeMatch hc h r) hm)
+  refine closure_mono ?_ ((makeMatch hc h r).simultaneous hc hc' hm)
   rintro _ ⟨⟨x,y⟩,hr,rfl⟩
   exact ⟨bounded hc x, bounded hc' y, hr⟩
 
@@ -127,7 +128,7 @@ private lemma mul_endures (hf : f :ₒ c.host * Y ⟶ c'.host) :
     ((f.map_mono (mul_le_mul' inf_le_left le_rfl)).trans h)
     ((f.map_mono (mul_le_mul' inf_le_right le_rfl)).trans h')
 
-variable [C.Complete] [C.ProductLength] [Decoder]
+variable [C.Complete] [C.ProductLength]
 
 /-- Generic carriage with a spectator. -/
 public theorem Direct.comm_mul
@@ -141,8 +142,8 @@ public theorem Direct.comm_mul
     have hi := closure_minimal (fun _ hp => hp.2.2) closed
       ((observes h).in_closure hc hc' (mul_endures hf) hn)
     exact hi
-  have s := Decoder.decoded hc
-  have t := Decoder.decoded hc'
+  have s := hc.decoded
+  have t := hc'.decoded
   have p : (c.proj M * Y.id).Proj (c.host * Y) := by
     have := c.proj_on M
     constructor

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool Harp.Arc ScaleSeq
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 variable {I A : NSA.Obj.{0}} {g : Scale}
   {P : Pool z.E I} {X : z.Z.Pt}

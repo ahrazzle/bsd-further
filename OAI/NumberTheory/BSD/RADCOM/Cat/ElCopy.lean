@@ -133,26 +133,18 @@ theorem arr_eq {f : C.Arr} (hf : f :ₒ X ⟶ Y) {g : D.Arr}
   obtain ⟨x,hx,rfl⟩ := r.surj hy
   rw [r.arr_el hf hx, h x hx]
 
-def F : C.Map D where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := r.ob
-  arr := r.arr
-  src_arr := r.src_arr
-  tgt_arr := r.tgt_arr
-  arr_id' X _ := by
-    refine r.arr_eq (X := X) (Y := X) (by wt) (by wt) fun x hx => ?_
-    rw [id_apply hx, id_apply (r.el_mem hx)]
-  arr_add' f g hp _ _ := by
-    refine r.arr_eq (X := g.src) (Y := g.tgt) (by wt) (by wt) fun x hx => ?_
-    rwₒ [add_apply, r.arr_el hp hx, r.arr_el g.on_self hx, add_apply, map_add]
-
-  arr_comp' g f mid _ _ _ := by
-    have hf : f :ₒ f.src ⟶ g.src := by wt
-    refine r.arr_eq (X := f.src) (Y := g.tgt) (by wt) (by wt) fun x hx => ?_
-    rw [comp_apply, r.arr_el hf hx, r.arr_el g.on_self (hf.apply_mem _), comp_apply]
+def F : C.Map D :=
+  Sheet.Map.ofTotal r.ob r.arr r.src_arr r.tgt_arr
+    (fun X => by
+      refine r.arr_eq (X := X) (Y := X) (by wt) (by wt) fun x hx => ?_
+      rw [id_apply hx, id_apply (r.el_mem hx)])
+    (fun f g hp => by
+      refine r.arr_eq (X := g.src) (Y := g.tgt) (by wt) (by wt) fun x hx => ?_
+      rwₒ [add_apply, r.arr_el hp hx, r.arr_el g.on_self hx, add_apply, map_add])
+    (fun g f mid => by
+      have hf : f :ₒ f.src ⟶ g.src := by wt
+      refine r.arr_eq (X := f.src) (Y := g.tgt) (by wt) (by wt) fun x hx => ?_
+      rw [comp_apply, r.arr_el hf hx, r.arr_el g.on_self (hf.apply_mem _), comp_apply])
 
 instance : r.F.Total where all _ := trivial
 

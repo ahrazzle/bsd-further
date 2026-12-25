@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Diagonal
@@ -16,7 +17,6 @@ Then check compatibility with the diagonal Galois action.
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XL.Analytic
 
 namespace FieldChart
@@ -80,8 +80,7 @@ lemma beam_exists (hg : dpos g = 1) :
   }, hf⟩
 
 /-- The kernel action (no semantics intended off kernel). -/
-def beamAct (g : GA) : X →+* X :=
-  Classical.epsilon fun f => ∀ x, ∀ᶠ u in toward g, ratAct u x = f x
+def beamAct (g : GA) : X →+* X := Classical.epsilon fun f => ∀ x, ∀ᶠ u in toward g, ratAct u x = f x
 
 lemma beam_limit (hg : dpos g = 1) (x) :
     ∀ᶠ u in toward g, ratAct u x = beamAct g x :=
@@ -179,8 +178,7 @@ lemma matches_conj (σ : Gal(ℂ/ℚ)) (u : UnitHat)
     twist_identity _ he.symm]
 
 /-- Conjugate by an integral diagonal. -/
-def twistA (u : UnitHat) : GA →* GA :=
-  (MulAut.conj (ig (KA.diagA u))).toMonoidHom
+def twistA (u : UnitHat) : GA →* GA := (MulAut.conj (ig (KA.diagA u))).toMonoidHom
 
 lemma twistA_eq (u) (g) :
     twistA u g = ig (KA.diagA u) * g * (ig (KA.diagA u))⁻¹ := rfl

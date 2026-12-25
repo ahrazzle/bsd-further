@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Local
@@ -26,7 +27,7 @@ abbrev V := ℝ × ℍ
 abbrev Covec := V →L[ℝ] ℝ
 abbrev Form := V →L[ℝ] V
 
-def point (g : G) : V := (1,g)
+def point (g : G) : V := (1, g)
 
 @[simp] lemma norm_point (g : G) : ‖point g‖ = 1 := by simp [point, Prod.norm_def]
 
@@ -34,8 +35,7 @@ def point (g : G) : V := (1,g)
   unfold point; fun_prop
 
 def lin (q : ℍ) : Covec :=
-  ContinuousLinearMap.fst ℝ ℝ ℍ +
-    (4 : ℝ) • (innerSL ℝ q).comp (ContinuousLinearMap.snd ℝ ℝ ℍ)
+  ContinuousLinearMap.fst ℝ ℝ ℍ + (4 : ℝ) • (innerSL ℝ q).comp (ContinuousLinearMap.snd ℝ ℝ ℍ)
 
 lemma lin_apply (q : ℍ) (x : V) : lin q x = x.1 + 4 * ⟪x.2, q⟫ := by
   rw [real_inner_comm]; rfl
@@ -72,8 +72,7 @@ lemma norm_form {q r : ℍ} (hq : ‖q‖ ≤ 1/8) (hr : ‖r‖ ≤ 1/8) :
   exact (mul_le_mul (norm_lin hq) (norm_vec hr) (norm_nonneg _) (by norm_num)).trans (by norm_num)
 
 def pair (g : G) : Covec :=
-  ContinuousLinearMap.fst ℝ ℝ ℍ +
-    (innerSL ℝ (star (g : ℍ))).comp (ContinuousLinearMap.snd ℝ ℝ ℍ)
+  ContinuousLinearMap.fst ℝ ℝ ℍ + (innerSL ℝ (star (g : ℍ))).comp (ContinuousLinearMap.snd ℝ ℝ ℍ)
 
 lemma pair_apply (g : G) (x : V) :
     pair g x = x.1 + ⟪x.2, star (g : ℍ)⟫ := by rw [real_inner_comm]; rfl
@@ -92,8 +91,7 @@ lemma pair_point (g h : G) (x : V) :
   rw [mul_assoc, mul_one]
   rfl
 
-def eval (g : G) : Form →L[ℝ] ℝ :=
-  (pair g).comp (ContinuousLinearMap.apply ℝ V (point g))
+def eval (g : G) : Form →L[ℝ] ℝ := (pair g).comp (ContinuousLinearMap.apply ℝ V (point g))
 
 lemma eval_apply (g : G) (A : Form) : eval g A = pair g (A (point g)) := rfl
 
@@ -162,13 +160,13 @@ lemma integrable_pull (U : Profile G) (A : Form) (x : V) :
   exact mul_le_mul_of_nonneg_left (h ⟨_, trivial, rfl⟩) hz
 
 def val (U : Profile G) (A : Form) : Form :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun x => ∫ z, (z.R * U z) • pull z.g⁻¹ A x ∂kappa G
-      map_add' := fun x y => by
-        simp only [map_add, smul_add]
-        exact integral_add (integrable_pull ..) (integrable_pull ..)
-      map_smul' := fun c x => by
-        simp only [map_smul, smul_comm _ c, integral_smul, RingHom.id_apply] }
+  LinearMap.toContinuousLinearMap {
+    toFun := fun x => ∫ z, (z.R * U z) • pull z.g⁻¹ A x ∂kappa G
+    map_add' := fun x y => by
+      simp only [map_add, smul_add]
+      exact integral_add (integrable_pull ..) (integrable_pull ..)
+    map_smul' := fun c x => by simp only [map_smul, smul_comm _ c, integral_smul, RingHom.id_apply]
+  }
 
 lemma val_apply (U : Profile G) (A : Form) (x : V) :
     val U A x = ∫ z, (z.R * U z) • pull z.g⁻¹ A x ∂kappa G := rfl
@@ -176,13 +174,14 @@ lemma val_apply (U : Profile G) (A : Form) (x : V) :
 def avg (U : Profile G) : Form →ₗ[ℝ] Form where
   toFun := val U
   map_add' A B := by
-    apply ContinuousLinearMap.ext; intro x
-    have h (g : G) : pull g (A+B) x = pull g A x + pull g B x := by
-      simp [pull_apply, add_mul]
+    apply ContinuousLinearMap.ext
+    intro x
+    have h (g : G) : pull g (A + B) x = pull g A x + pull g B x := by simp [pull_apply, add_mul]
     simp only [add_apply, val_apply, h, smul_add]
     exact integral_add (integrable_pull ..) (integrable_pull ..)
   map_smul' c A := by
-    apply ContinuousLinearMap.ext; intro x
+    apply ContinuousLinearMap.ext
+    intro x
     have h (g : G) : pull g (c • A) x = c • pull g A x := by simp [pull_apply]
     simp only [smul_apply, val_apply, h, smul_comm _ c, integral_smul, RingHom.id_apply]
 
@@ -248,20 +247,21 @@ lemma angular_range {q r : ℍ} (hq : ‖q‖ ≤ 1/8) (hr : ‖r‖ ≤ 1/8) (g
     linarith [abs_le.mp (abs_eval_le g (form q r)), norm_form hq hr]
 
 /-- A bounded nonnegative deconvolution. -/
-theorem pos_preimage {q r : ℍ} (hq : ‖q‖ ≤ 1/8) (hr : ‖r‖ ≤ 1/8) :
-    ∃ f : G → ℝ, Continuous f ∧ (∀ g, f g ∈ Icc 0 5) ∧
-      ∀ g, ∫ z, z.R * U z * f (z.g⁻¹ * g) ∂kappa G = angular q r g := by
-  obtain ⟨A,hA⟩ := surj_avg hm hs (form q r)
+theorem pos_preimage {q r : ℍ} (hq : ‖q‖ ≤ 1 / 8) (hr : ‖r‖ ≤ 1 / 8)
+    : ∃ f : G → ℝ,
+      Continuous f ∧ (∀ g, f g ∈ Icc 0 5)
+        ∧ ∀ g, ∫ z, z.R * U z * f (z.g⁻¹ * g) ∂kappa G = angular q r g := by
+  obtain ⟨A, hA⟩ := surj_avg hm hs (form q r)
   have he := avg_sub_bound hm hs A
   rw [hA] at he
-  have hb : ‖form q r - A‖ ≤ 1/8 := by
+  have hb : ‖form q r - A‖ ≤ 1 / 8 := by
     have ht := norm_sub_le (form q r) (form q r - A)
     rw [sub_sub_cancel] at ht
     linarith! [norm_form hq hr]
   refine ⟨_, continuous_eval A, fun g => ?_, fun g => ?_⟩
   · have h := abs_le.mp (abs_eval_le g (form q r - A))
     rw [map_sub, eval_form, ← angular] at h
-    obtain ⟨hl,hu⟩ := angular_range hq hr g
+    obtain ⟨hl, hu⟩ := angular_range hq hr g
     constructor <;> linarith
   · rw [← eval_avg, hA, eval_form]; rfl
 

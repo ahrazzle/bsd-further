@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
@@ -8,23 +9,21 @@ public import OAI.NumberTheory.RankCircuits.Aero.Sector
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open scoped Pointwise
 
 variable {S K α : Type} [Field K] {P : Market S K} {s : Finset S} {x y : Ledger P α}
 
-
 /-- Device supported on these sites. -/
-def Here (s : Finset S) (x : Ledger P α) : Prop :=
-  ∃ D, mint P D = x ∧ D.loc.supp ⊆ s
+def Here (s : Finset S) (x : Ledger P α) : Prop := ∃ D, mint P D = x ∧ D.loc.supp ⊆ s
 
 lemma Here.add (h : Here s x) (g : Here s y) : Here s (x + y) := by
   obtain ⟨D,rfl,h⟩ := h
   obtain ⟨E,rfl,g⟩ := g
   exact ⟨_,mint_prod ..,(Layout.supp_prod ..).trans (Set.union_subset h g)⟩
-
 
 lemma here_zero : Here s (0 : Ledger P α) :=
   ⟨_,mint_zero _,by simp [Layout.supp]⟩
@@ -38,14 +37,14 @@ lemma here_stamp {i} (hi : i ∈ s) {B : Type} (f : α → B) :
 
 variable [Finite α] {c d : ℝ} {X Y : Set (Ledger P α)}
 
-
-/-- Every finite payoff achievable with x can be matched with an entry from X
-up to c, in any context supported on s. -/
+/--
+Every finite payoff achievable with x can be matched with an entry from X
+up to c, in any context supported on s.
+-/
 structure Hunt (s : Finset S) (x : Ledger P α) (X : Set (Ledger P α)) (c : ℝ) : Prop where
   here : Here s x
-  offer {z : Ledger P α} (hz : Here s z) {r : ℝ} (e : cost (z+x) = r) :
-    ∃ y ∈ X, Here s y ∧ ∃ b : ℝ, cost (z+y) = b ∧ r ≤ b+c
-
+  offer {z : Ledger P α} (hz : Here s z) {r : ℝ} (e : cost (z + x) = r)
+    : ∃ y ∈ X, Here s y ∧ ∃ b : ℝ, cost (z + y) = b ∧ r ≤ b + c
 
 lemma hunt_refl (hx : Here s x) (hm : x ∈ X) (hc : 0 ≤ c) : Hunt s x X c :=
   ⟨hx,by intro _ _ _ e; exact ⟨_,hm,hx,_,e,le_add_of_nonneg_right hc⟩⟩
@@ -66,14 +65,10 @@ lemma Hunt.mono (h : Hunt s x X c) (hd : c ≤ d) : Hunt s x X d := by
   obtain ⟨y,hy,sy,a,ea,hra⟩ := h.offer hz e
   exact ⟨_,hy,sy,_,ea,hra.trans (add_le_add le_rfl hd)⟩
 
-
 omit [Finite α] in
-abbrev replace (D : Device S (α → K)) (f : D.X → α → K) :=
-  { D with val := f }
+abbrev replace (D : Device S (α → K)) (f : D.X → α → K) := { D with val := f }
 
-variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v)
-  {I : Type} [Fintype I]
-
+variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v) {I : Type} [Fintype I]
 
 lemma fragment (hs : s.Nonempty)
     (D : Device S (α → K)) (hD : D.loc.supp ⊆ s)
@@ -93,7 +88,6 @@ lemma fragment (hs : s.Nonempty)
   rw [← e,eq,ha]
   exact p.sector_sum_le hs ((Layout.supp_prod ..).trans (Set.union_subset hZ hD))
     (A D).isScore (fun i => (eq _).ge.trans (hc i))
-
 
 lemma hunt_fragments (hs : s.Nonempty)
     (D : Device S (α → K)) (hD : D.loc.supp ⊆ s)

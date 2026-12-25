@@ -8,19 +8,15 @@ public import OAI.NumberTheory.RankCircuits.SQ.Sweep.Trace
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep.Run
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run)
 
@@ -72,7 +68,6 @@ private theorem collect (sel : u.Select d) (i) :
   focus_sum
   exact fun e => le_trans (add_le_add (sel i e) le_rfl) (u.statement_bound i e)
 
-omit [Soundness] in
 private theorem add_ledger (k : Setup z)
     (a r μ ν w A j v c b e t p d₀ : z.G.R)
     -- w = κ
@@ -92,7 +87,7 @@ private theorem add_ledger (k : Setup z)
     mul_nonneg ar nj.1,mul_nonneg ar nj.2]
 
 /-- Euler inequality before choosing routes. -/
-theorem euler [Tight] (p : u.Paid) (sel : u.Select d) :
+theorem euler (p : u.Paid) (sel : u.Select d) :
     (q.κ * k.deficit u.Z +
       ∑ i, q.α i * (u.expense i (d i) + u.credit i)).val ≤ₐ[k.g.v]
       (q.slack + u.trace d).val := by

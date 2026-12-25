@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.PacketAPI
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Defs
@@ -20,16 +21,16 @@ variable {T : Tower} {W : Coh} {a : ℕ} (M : Mix T W a)
 structure PacketTransport [W.Here] (b : Frame a) (Q R : HMat ℕ) (f : W.G.Arr) : Prop
     extends W.SpecIso W.place (M.obj b Q) (M.obj b R) f where
   packet {v} : b.Row v → ∀ P r, f.map (M.packet b Q v P r) = M.packet b R v P r
-  dualPacket {v} : b.Row v → ∀ P r,
-    f.back.map (M.dualPacket b R v P r) = M.dualPacket b Q v P r
+  dualPacket {v} : b.Row v → ∀ P r, f.back.map (M.dualPacket b R v P r) = M.dualPacket b Q v P r
 
 class DisplaceAPI : Prop where
-  displace {T : Tower} {W : Coh} {a : ℕ} (M : Mix T W a)
-      [T.Laws] [W.Zonal] [M.Laws] [M.Action] [M.Energy] [M.Transfer] :
-    W.IsoSat W.place →
-    ∀ {b Q R}, Frame.OK b Q → b.OK R → b.mark.Nonempty →
-      Q.onSet b.mark = R.onSet b.mark →
-      ∃ f, M.PacketTransport b Q R f
+  displace
+    {T : Tower} {W : Coh} {a : ℕ} (M : Mix T W a)
+    [T.Laws] [W.Zonal] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
+    : W.IsoSat W.place
+      → ∀ {b Q R},
+        Frame.OK b Q → b.OK R → b.mark.Nonempty → Q.onSet b.mark = R.onSet b.mark
+          → ∃ f, M.PacketTransport b Q R f
 
 export DisplaceAPI (displace)
 

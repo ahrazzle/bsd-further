@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Brass
@@ -13,10 +14,11 @@ open Filter Topology
 namespace Flight
 open GL2 Amp
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L) {p : Nat.Primes} (good : Good L p)
-    {v : Spot K (some p)} {w : Spot L (some p)}
-    (h : w.under t.i = v) (hs : ¬ t.Split v)
+variable
+  {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
+  (t : Flight K L)
+  {p : Nat.Primes} (good : Good L p)
+  {v : Spot K (some p)} {w : Spot L (some p)} (h : w.under t.i = v) (hs : ¬ t.Split v)
 
 lemma inert_ratchet : w.Ratchet (t.localJob h hs) t.d :=
   ⟨t.prime.pos,fun _ => Spot.map_norm ..,t.localJob_d h hs⟩

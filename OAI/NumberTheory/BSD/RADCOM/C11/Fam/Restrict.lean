@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Robust
 import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -96,11 +95,6 @@ theorem exists_right (b : A →ₐ[k] W.End) (o : f :ₒ W ⟶ V) (m : f.Epi)
   }, o, ht⟩
 
 variable {a a' : A →ₐ[k] W.End} {b b' : A →ₐ[k] V.End}
-
-theorem ker (h : Intertwines a b f) (x) : (a x).arr.map f.ker ≤ f.ker := by
-  have l : f.ker ≤ (a x).arr.src.full := by rw [(a x).on.src, ← h.on.src]; exact ker_le_full f
-  rw [map_le_iff_le_comap l, ← ker_comp (by simp [h.on.src]), h.comm]
-  exact ker_le_ker_comp ..
 
 theorem stable_map {U : C.Cut} (h : Intertwines a b f)
     (s : ∀ x, (a x).arr.map U ≤ U) (x) :

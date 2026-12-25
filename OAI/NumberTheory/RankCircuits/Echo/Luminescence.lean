@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Optical
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -18,7 +18,7 @@ variable {z : Station} {k : Setup z}
 def Receives (k : Setup z) (s : Slot) (Z : k.space.Flag) (V : (z.X s).Flag) :=
   ∀ t v, k.Filament v → (z.ev s v).image (k.source v (Z.cut t)) ⊆ₐ[k.f] V.cut t
 
-theorem Portrait.receives [Soundness] [Tight] {s Z V C}
+theorem Portrait.receives {s Z V C}
     (b : k.Portrait s Z V) (hs : s.Good k.f) (j : k.CleanFlag C Z) : k.Receives s Z V :=
   fun t _ h => (b.cut t).ev_source hs (j.cut t) h.1 h.2
 
@@ -55,7 +55,7 @@ theorem Scroll.illuminates (u : Scroll k p w) {Z} (hz : k.FixedFlag Z)
 /-- Section charge lemma. Total discrepancy in projected digits is
 paid for from global cost, minus the section cost of some flag in
 the box. Depth normalized to one. -/
-theorem Pilot.rebate [Tight] {X A} (g : k.Pilot w X A)
+theorem Pilot.rebate {X A} (g : k.Pilot w X A)
     (hp : z.Has p) (wp : 0 < w) (wm : k.f.Mod w) (wr : k.f.Mod w⁻¹)
     {c : z.G.R} (cn : 0 ≤ c) (cm : k.f.Mod c)
     {C Z} (clean : k.CleanFlag C Z) {B} (box : Z.box B) :

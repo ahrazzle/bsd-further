@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Observe
@@ -37,7 +38,7 @@ lemma read_link (hz : Avoids (walk P w)) {b r} {f}
   rw [IsUnit.unit_spec,ce,← mul_assoc,← mul_assoc,
     Ring.mul_inverse_cancel _ (P.base_spec b).unit, one_mul]
 
-lemma readPath [PathFacts] [CubeLaw] [CodeFacts] (S : Subalgebra KB W.End) {d : ℕ} (hd : 4 ≤ d)
+lemma readPath [PathFacts] [CodeFacts] (S : Subalgebra KB W.End) {d : ℕ} (hd : 4 ≤ d)
     (obs : Observes P a w d S) (hz : Avoids (walk P w)) :
     Reading P a w S := by
   obtain ⟨root,hx,hy⟩ := canon_root hz (fun _ => gen_walk P w)
@@ -82,13 +83,24 @@ lemma readPath [PathFacts] [CubeLaw] [CodeFacts] (S : Subalgebra KB W.End) {d : 
     · change (↑((p r * (P.gauge a)⁻¹)⁻¹) : W.End) ∈ S
       simpa [p0] using hs r 0
 
-theorem readingService [PathFacts] [CubeLaw] [CodeFacts] :
-    ReadingService where
-  read {C} _ _ _ {W I} _ P a w S hp d hd h := by
-    have := direct W
-    obtain ⟨n,rfl⟩ : ∃ n : ℕ, d = n := ⟨_,(Int.toNat_of_nonneg (by omega)).symm⟩
-    have obs : Observes P a w n S := observes_of (by omega) (fun D hD => by
-      simpa only [natCast_zsmul] using h D (by omega))
-    exact readPath P a w S (by omega) obs (obs.avoids hp (by omega))
+theorem reading [PathFacts] [CodeFacts]
+    {C : Sheet} [C.Length] [C.Ranked] [C.Linear KB]
+    {W : C.Ob} {I : Type} [Fintype I]
+    (P : GaugeOp W I)
+    (a : I → Γ) (w : I → ℤ) (S : Subalgebra KB W.End)
+    (hp : P.Reflects)
+    (d : ℤ) (hd : 4 ≤ d)
+    (h
+      : let m := P.secMat a w (d • theta) d
+        ∀ D : Finset Γ,
+          (D.card : ℤ) = d
+            → ∃ n : Matrix (Fin d.toNat) D W.End,
+              n * m.submatrix (fun i : D => i.val) id = 1 ∧ ∀ t j, (m * n) t j ∈ S)
+    : Reading P a w S := by
+  have := direct W
+  obtain ⟨n, rfl⟩ : ∃ n : ℕ, d = n := ⟨_, (Int.toNat_of_nonneg (by omega)).symm⟩
+  have obs : Observes P a w n S :=
+    observes_of (by omega) (fun D hD => by simpa only [natCast_zsmul] using h D (by omega))
+  exact readPath P a w S (by omega) obs (obs.avoids hp (by omega))
 
 end OAI.NumberTheory.BSD.RADCOM.C11.XY

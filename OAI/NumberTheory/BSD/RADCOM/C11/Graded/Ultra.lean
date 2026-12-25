@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
-public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.VRelax
+public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 
 /-!
 # Relaxation of vector-valued column charts (definitions)
@@ -24,16 +24,16 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
-  {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
-  {F : (UP U C).Map D}
-  {w : ∀ i, (C i).Ob} {W : D.Ob}
+variable
+  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+  {D : Sheet} {F : (UP U C).Map D} {w : ∀ i, (C i).Ob} {W : D.Ob}
 
 namespace Sheet.Map.UPLink
 
 /-- Column link compatibility, with index equivalences given everywhere. -/
-structure ColOver (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col)
-    (e : ∀ i, A.I ≃ (a i).I) : Prop where
+structure ColOver (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col) (e : ∀ i, A.I ≃ (a i).I)
+    : Prop where
   baseSrc : ∀ᶠ i in (U : Filter ι), l.src i = w i
   baseTgt : l.tgt = W
   src : ∀ᶠ i in (U : Filter ι), m.src i = (a i).total
@@ -42,29 +42,19 @@ structure ColOver (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col)
   pr (j) : m.Arr l (fun i => (a i).pr (e i j)) (A.pr j)
 
 /-- Compatibility, suppressing column index equivalences. -/
-def Col (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col) : Prop :=
-  ∃ e, l.ColOver m a A e
+def Col (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col) : Prop := ∃ e, l.ColOver m a A e
 
 end Sheet.Map.UPLink
 
 namespace Chart
 variable {V : Type*} [TopologicalSpace V] [PartialOrder V] [F.PP]
 
-structure UltraLink (l : F.UPLink)
-    (d : ∀ i, Chart (w i).columnShell V) (c : Chart W.columnShell V) : Prop where
+structure UltraLink (l : F.UPLink) (d : ∀ i, Chart (w i).columnShell V) (c : Chart W.columnShell V)
+    : Prop where
   src : ∀ᶠ i in (U : Filter ι), l.src i = w i
   tgt : l.tgt = W
-  relax {m} {a : ∀ i, (w i).Col} {A : W.Col} (h : l.Col m a A) :
-    Deg.VRelax U m.Cut (fun i => (d i).D (a i)) (c.D A)
-
-variable [Nonempty V]
-
-opaque ultraChoice (l : F.UPLink) (d : ∀ i, Chart (l.src i).columnShell V) :
-    {c : Chart l.tgt.columnShell V //
-     (∃ c : Chart l.tgt.columnShell V, UltraLink l d c) → UltraLink l d c} := by
-  have : Nonempty (Chart l.tgt.columnShell V) :=
-    ⟨⟨fun _ => ⟨fun _ => False, fun _ => Classical.ofNonempty⟩⟩⟩
-  exact ⟨Classical.epsilon (UltraLink l d), fun h => Classical.epsilon_spec h⟩
+  relax {m} {a : ∀ i, (w i).Col} {A : W.Col} (h : l.Col m a A)
+    : Deg.VRelax U m.Cut (fun i => (d i).D (a i)) (c.D A)
 
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

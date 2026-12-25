@@ -6,12 +6,8 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Derive
 
 /-! # A simple padded encoding into any sufficiently long code -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.HeckeWeil.Flats
 

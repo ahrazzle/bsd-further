@@ -17,14 +17,16 @@ open OAI.NumberTheory.HeckeWeil.AR
 
 universe u
 
-/-- To each set of addresses, a closed sublattice of "cuts supported on those addresses";
-independence means multiplicativity of rank of intersection for disjoint supports. -/
+/--
+To each set of addresses, a closed sublattice of "cuts supported on those addresses";
+independence means multiplicativity of rank of intersection for disjoint supports.
+-/
 structure BlockSystem (L : Type u) [RankLat L] where
   total_eq : total L = 1
   lattice : Set ℕ → CompleteSublattice L
   mono : Monotone lattice
-  indep {A B : Set ℕ} (h : Disjoint A B) {x y : L} (hx : x ∈ lattice A) (hy : y ∈ lattice B) :
-    len (x ⊓ y) = len x * len y
+  indep {A B : Set ℕ} (h : Disjoint A B) {x y : L} (hx : x ∈ lattice A) (hy : y ∈ lattice B)
+    : len (x ⊓ y) = len x * len y
 
 namespace BlockSystem
 
@@ -44,8 +46,6 @@ lemma on_zero (A : Set ℕ) : S.On A 0 := lives_zero _
 
 namespace On
 variable {S} {A : Set ℕ} {x y : F L}
-
-lemma shift (hx : S.On A x) (s : ℝ) : S.On A (shift x s) := Lives.shift hx s
 
 lemma dil (hx : S.On A x) (s : ℝ) : S.On A (dil s x) := Lives.dil hx s
 

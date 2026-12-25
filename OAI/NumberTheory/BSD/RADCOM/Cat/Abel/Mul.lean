@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Tile
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
@@ -20,13 +21,19 @@ namespace Tile
 instance : One (Tile C) := ⟨.all 1⟩
 
 instance : Mul (Tile C) :=
-  ⟨fun i j => ⟨i.X * j.X, i.hi * j.hi, i.lo * j.hi ⊔ i.hi * j.lo,
+  ⟨fun i j => ⟨
+    i.X * j.X,
+    i.hi * j.hi,
+    i.lo * j.hi ⊔ i.hi * j.lo,
     sup_le (mul_le_mul' i.led le_rfl) (mul_le_mul' le_rfl j.led),
-    Cut.mul_le_full i.bound j.bound⟩⟩
+    Cut.mul_le_full i.bound j.bound
+  ⟩⟩
 
-omit [C.Rectangle] in lemma one_X : (1 : Tile C).X = 1 := rfl
+omit [C.Rectangle] in
+lemma one_X : (1 : Tile C).X = 1 := rfl
 lemma one_hi : (1 : Tile C).hi = 1 := full_one
-omit [C.Rectangle] in lemma one_lo : (1 : Tile C).lo = ⊥ := rfl
+omit [C.Rectangle] in
+lemma one_lo : (1 : Tile C).lo = ⊥ := rfl
 
 variable (I J)
 
@@ -38,8 +45,8 @@ instance : Monoid (Tile C) where
   one_mul _ := by apply Tile.ext <;> simp [mul_X, mul_hi, mul_lo, one_X, one_hi, one_lo]
   mul_one _ := by apply Tile.ext <;> simp [mul_X, mul_hi, mul_lo, one_X, one_hi, one_lo]
   mul_assoc _ _ _ := by
-    apply Tile.ext <;> simp only [mul_X, mul_hi, mul_lo,
-      Cut.sup_mul_cut, Cut.mul_sup_cut, mul_assoc, sup_assoc]
+    apply Tile.ext
+      <;> simp only [mul_X, mul_hi, mul_lo, Cut.sup_mul_cut, Cut.mul_sup_cut, mul_assoc, sup_assoc]
 
 lemma all_mul (X Y : C.Ob) : all (X*Y) = all X * all Y := by
   apply Tile.ext <;> simp [mul_X, mul_hi, mul_lo, full_mul]

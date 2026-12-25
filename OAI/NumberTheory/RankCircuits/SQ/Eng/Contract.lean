@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} {I : Type}
 
@@ -21,7 +19,6 @@ namespace Board
 structure Award [Fintype I] (Q : Board z I) (k : Setup z)
     (m : Scale) (ε lam b τ : ℝˢ) (X Y : k.space.Flag) (x y R : Q.Flags) : Prop where
   box (i) : (R i).box (10 * m.v)
-  cost (i) : m.Mod (k.energy (Q.s i) (R i)).val
   near (i) : ((R i).nd (y i)).val ≺ ε
   /-- Solo test. -/
   single (i : I) (T : (z.X (Q.s i)).Flag) (nudge : T.Nudged (R i) (Q.d i / 3)) :

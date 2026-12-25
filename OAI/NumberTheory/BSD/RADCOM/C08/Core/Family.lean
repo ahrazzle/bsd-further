@@ -14,7 +14,6 @@ lattice operations uses fixed and cheap exactness. Then translation
 is isometric. Early intersections tend to the minimum.
 -/
 
-set_option maxHeartbeats 60000
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rotor
@@ -23,20 +22,19 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology Atlas
 variable {W : Coh} {G : QGroup} {R : Rotor W G}
 variable {A : W.C.Ob} {x y : Z G → W.G.Cut}
 
-def high (x : Z G → W.G.Cut) (z : Z G) : ℝ → W.G.Cut :=
-  fun _ => x z
+def high (x : Z G → W.G.Cut) (z : Z G) : ℝ → W.G.Cut := fun _ => x z
 
-def low (x : Z G → W.G.Cut) (g : R.rotation.Germ) (z : Z G) : ℝ → W.G.Cut :=
-  fun n => x (z * g.z⁻¹ * Z.tau (-n))
+def low (x : Z G → W.G.Cut) (g : R.rotation.Germ) (z : Z G) : ℝ → W.G.Cut := fun n =>
+  x (z * g.z⁻¹ * Z.tau (-n))
 
-def mismatch (R : Rotor W G) (A : W.C.Ob) (x : Z G → W.G.Cut)
-    (g : R.rotation.Germ) (z : Z G) (b : ℝ) : ℝ :=
+def mismatch
+    (R : Rotor W G) (A : W.C.Ob) (x : Z G → W.G.Cut) (g : R.rotation.Germ) (z : Z G) (b : ℝ)
+    : ℝ :=
   R.miss g b A (high x z) (low x g z)
 
 /-- Small relative to duration as duration/frequency tends to zero. -/
 def Tiny (f : R.rotation.Germ → Z G → ℝ → ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
-    ∀ g z b, 0 < b → b ≤ δ * z.R → f g z b ≤ ε * b
+  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ g z b, 0 < b → b ≤ δ * z.R → f g z b ≤ ε * b
 
 variable {f f' : R.rotation.Germ → Z G → ℝ → ℝ}
 

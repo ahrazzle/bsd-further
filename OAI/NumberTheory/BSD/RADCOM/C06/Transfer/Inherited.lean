@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MovieBasic
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Cast
@@ -153,7 +154,7 @@ theorem window_iso (s : Finset ℕ) :
     rw [← (conj ha hv B w g b).ker,old.ker ha hv]
     exact cut ha hv ..
 
-theorem star [C.Length] [PacketRF.Transport] {M : Meter W} {cash : Cash E M.Q}
+theorem star [C.Length] [JetLaw] {M : Meter W} {cash : Cash E M.Q}
     (eq : S.rk = c) (money : d.cash M = c • cash) :
     x.Star M cash S := by
   subst c
@@ -169,8 +170,7 @@ theorem star [C.Length] [PacketRF.Transport] {M : Meter W} {cash : Cash E M.Q}
   rw [← money]
   funext j
   cases j with
-  | dummy => rfl
-  | price s r v => exact (h.valid.basic s).price_iso (x.typed S s) (i s) v
+  | price s r v => exact (h.valid.basic s).price_iso (i s) v
   | pp t =>
     obtain ⟨_,m,u⟩ := h.valid.dia.rename_iso (g := M.g) e
     rw [← h.agree.wallRep] at m

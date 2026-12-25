@@ -13,15 +13,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.UI
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 open Hearth Arena.Pt
 
@@ -63,12 +57,6 @@ def shifted (g : Move) (b : Tile) : V.Pt :=
 
 def trial (f : Fuel) (a : Schema E) (b : Tile) : V.Pt :=
   h.coat (p.enamel f a b)
-
-@[legal] theorem legal_mt : Legal p.mt := by unfold mt; legal
-@[legal] theorem legal_shade : Legal p.shade := by unfold shade; legal
-@[legal] theorem legal_seed : Legal p.seed := by unfold seed; legal
-@[legal] theorem legal_shifted : Legal p.shifted := by unfold shifted; legal
-@[legal] theorem legal_trial : Legal p.trial := by unfold trial; legal
 
 /-- Ray geometry. -/
 structure Rays : Prop where

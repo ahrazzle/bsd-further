@@ -14,7 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Tango
 open scoped OAI.NumberTheory.RankCircuits.Tally
 open Finset
 
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Finset ι}
@@ -284,26 +283,24 @@ lemma sum_dir (hn : n ∉ K) (hδ : 0 ≤ δ)
 private lemma test_locus (p : Chip K) :
     mass (locus n δ p - unit n) -
       (if p = some (g,true) then 4 else 0) ∈ Set.Icc 0 (δ^2) := by
-  have mk (x y : ℝ) (hx : x-y=0 ∨ x-y=δ^2) :
-      x-y ∈ Set.Icc 0 (δ^2) := ⟨by cash, by cash⟩
-  apply mk
   rcases p with (_|⟨v,s⟩)
-  · left; simp [locus, unit, mass_zero]
+  · simp [locus, unit, mass_zero, sq_nonneg]
+  have hs : (sign s * δ)^2 = δ^2 := by
+    cases s <;> simp [sign]
   cases v
-  case c i =>
-    right
-    rw [locus, unit, add_sub_cancel_right, mass_single, ite_eq_right (by simp)]
-    cases s <;> rw [sign] <;> cash
   case g =>
-    left
-    rw [locus, unit, mass_single_sub, mass_single, Pi.single_eq_same]
+    rw [locus, unit, ← Pi.single_sub, mass_single]
     cases s
-    · rw [ite_eq_right (by simp), sign]; cash
-    rw [ite_eq_left rfl, sign]; cash
-  all_goals
-    right
-    rw [locus, unit, mass_single_sub, mass_single, Pi.single_eq_same, ite_eq_right (by simp)]
-    cases s <;> rw [sign] <;> cash
+    · simp [sign, sq_nonneg]
+    rw [ite_eq_left rfl, sign]
+    constructor <;> cash
+  case' a =>
+    rw [locus, unit, ← Pi.single_sub, add_sub_cancel_left, mass_single, hs]
+  case' b =>
+    rw [locus, unit, ← Pi.single_sub, sub_sub_cancel_left, mass_single, neg_sq, hs]
+  case' c =>
+    rw [locus, unit, add_sub_cancel_right, mass_single, neg_mul, neg_sq, hs]
+  all_goals simp [sq_nonneg]
 
 lemma sum_test (hδ : 0 ≤ δ)
     {D : ℝ} (hD : 0 ≤ D)
@@ -311,22 +308,18 @@ lemma sum_test (hδ : 0 ≤ δ)
     4*δ * L g true - (∑ p : Chip K, β δ p) * δ^2 * D ≤
     ∑ p : Chip K, β δ p * mass (locus n δ p - unit n) * L (dir p) (side p) := by
   have eq : 4*δ * L g true = ∑ p : Chip K,
-      if p = some (g,true) then 4*δ * L g true else 0 := by simp
+      β δ p * (if p = some (g,true) then 4 else 0) * L (dir p) (side p) := by
+    rw [mul_comm 4 δ]
+    simp [mul_ite, ite_mul, β, dir, side]
   rw [eq]
   focus_sum
   intro p
-  have ⟨lo,hi⟩ := test_locus (n := n) (δ := δ) p
-  have hl := hL (dir p) (side p)
-  split
-  next he =>
-    rw [ite_eq_left he] at lo hi
-    subst p
-    rw [dir, side] at hl ⊢
-    rw [β]
-    rw [locus, unit, mass_single_sub, mass_single, Pi.single_eq_same, sign]
-    cash only [hδ,hD]
-  next he =>
-    rw [ite_eq_right he] at lo hi
-    cash [β_nn hδ p, β δ p * D]
+  -- The remaining squared distance is between zero and δ² on every chip.
+  obtain ⟨lo, hi⟩ := test_locus (n := n) (δ := δ) p
+  have lower := mul_le_mul_of_nonneg_left (hL (dir p) (side p)) lo
+  have upper := mul_le_mul_of_nonneg_right hi hD
+  rw [mul_neg] at lower
+  have residual := (neg_le_neg upper).trans lower
+  cash only [mul_le_mul_of_nonneg_left residual (β_nn hδ p)]
 
 end OAI.NumberTheory.RankCircuits.MW.Tango

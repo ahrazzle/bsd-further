@@ -14,7 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.Por
 
 open Growth NSA St MeasureTheory Velo
 
-
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC}
 
 /-- A tangent velocity plane. -/
@@ -71,7 +70,6 @@ lemma seg {t : ℝ} (t' : UnitSeg t) :
   rw [A.unitPt_seg B (by trop),G.res_std,c.plane.render_seg h.pl k.pl t']
   exact h.seen.seg k.seen t
 
-
 lemma bdd : A.nd B ≼ 1 := h.seen.bdd k.seen
 
 lemma nd_sq : HasSt (A.nd B ^ 2) (∫ z, (f z - g z)^2 ∂c.law) := by
@@ -102,8 +100,6 @@ lemma of_ae (hg : PL g) (e : f =ᵐ[c.law] g) : c.Seen g A := by
     filter_upwards [e] with z hz
     simp [hz]
   exact s ▸ h.seen
-
-include k
 
 end Seen
 end Car

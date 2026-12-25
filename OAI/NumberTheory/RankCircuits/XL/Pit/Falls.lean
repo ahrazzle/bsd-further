@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Tip
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Lantern
@@ -12,7 +13,7 @@ variable {p : Nat.Primes}
 
 namespace Cascade
 
-def z (p : Nat.Primes) (n : ℕ) := via p (zeta ((p : ℕ)^n))
+def z (p : Nat.Primes) (n : ℕ) := via p (zeta ((p : ℕ) ^ n))
 
 lemma z_spec (p : Nat.Primes) (n) : IsPrimitiveRoot (z p n) ((p : ℕ)^n) :=
   via_primitive p (pow_ne_zero _ p.2.ne_zero)

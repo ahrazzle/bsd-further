@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.CastGoal
-public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.SpecProof
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Stencil
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mtrx
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsLength
@@ -18,7 +18,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Graph
 open OAI.NumberTheory.HeckeWeil AR G
 open Sheet Filter
-open scoped Topology
 
 
 open C03.Casting
@@ -228,14 +227,14 @@ def ink (r : Power (S.rev w) (fun p => (q p).shift) a.A B) : Stencil W F where
     · rw [show (r.pow k).act (twistGate a n m k h true) = _ from r.act_swap n m k h,
         W.η.arr_swapT]; rfl
 
-lemma ink_spec [SpecTheory] (wt : ∀ p, (q p).weight = ν p) (p : P) (hp : active p) :
+lemma ink_spec (wt : ∀ p, (q p).weight = ν p) (p : P) (hp : active p) :
     (ink w a q r).Spec (v p) (q p) := by
   intro I n c d s t close ht hs
   apply ((r.pow n).slots I).spec_eq p (q p) rfl (wt p) ht.le
     (ind w a c) (ind w a d) (fin w a c) (fin w a d)
   exact Rev.ext (a.spec p c d s t hp close ht (by simpa))
 
-public theorem castGoal [SpecTheory] [DecodeStencil] : CastGoal where
+public theorem castGoal [DecodeStencil] : CastGoal where
   get h graphs _ _ _ q wt supply := by
     obtain ⟨a⟩ := graphs 1 zero_lt_one
     obtain ⟨_,r⟩ := supply.power a.A

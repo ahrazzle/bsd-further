@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.NumberTheory.Padics.ProperSpace
 public import OAI.NumberTheory.RankCircuits.EC.Good
@@ -24,7 +25,7 @@ lemma v_den (e : ℂ ≃+* Cp p) (q : ℚ) :
   obtain ⟨a,b,h⟩ := q.isCoprime_num_den
   have k : (a:ℂ) * q.num + b * q.den = 1 := by exact_mod_cast h
   have k' : (q:ℂ) * q.den = q.num := by exact_mod_cast q.mul_den_eq_num
-  mist only [congrArg (World.fin e).v k,congrArg (World.fin e).v k']
+  cash only [congrArg (World.fin e).v k,congrArg (World.fin e).v k']
 
 def boundedRats (C : ℝ) : Set ℂ :=
   {z | (∀ g : Aut.G, g z = z) ∧
@@ -77,7 +78,7 @@ lemma denominator (h : E.Rational P) (ne : P ≠ 0) :
   have b := v_den e y
   rw [hx] at a
   rw [hy] at b
-  mist only [a,b,E.rho_x (.fin e) ne,E.rho_y (.fin e) ne]
+  lcash only [a,b,E.rho_x (.fin e) ne,E.rho_y (.fin e) ne]
 
 lemma rho_lt (h : E.Rational P) {e : ℂ ≃+* Cp p}
     (he : E.rho (.fin e) P < 1) (f : ℂ ≃+* Cp p) : E.rho (.fin f) P < 1 := by

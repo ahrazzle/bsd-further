@@ -8,15 +8,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Flow (Test)
 
 variable {F : Flow}
 
-/-- In context at given flavor and starts, `t` pays for `x` up to additional
-budget `b` in presence of arbitrary other tests. -/
-def Cap (c : Flow.Ctx F) (v) (s) (t x) (b : ℝ) :=
-  ∀ u, c.Q v s (t+u+x) ≤ c.Q v s (t+u) + b
+/--
+In context at given flavor and starts, `t` pays for `x` up to additional
+budget `b` in presence of arbitrary other tests.
+-/
+def Cap (c : Flow.Ctx F) (v) (s) (t x) (b : ℝ) := ∀ u, c.Q v s (t + u + x) ≤ c.Q v s (t + u) + b
 
 namespace Cap
 

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.EN.Shear
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -181,9 +180,6 @@ lemma ctrl (p : ∀ i, A i → (C i ≃ C i)) :
 
 lemma emit_anchor (f : Value A B) : Emit x f (anchor t) :=
   h.arrow.map_val f
-
-lemma emit (f : Value A B) (h' : Upper y t) : Emit x f y :=
-  (h.emit_anchor f).trans h'
 
 lemma act (p : Gate A B) : Lower (p.act x) t :=
   (emit_act_iff ..).mpr (h.emit_anchor _)

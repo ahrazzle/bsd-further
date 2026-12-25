@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Bench
@@ -37,7 +38,8 @@ abbrev copies (T : X → K) := tpi (fun _ : I => T)
 
 lemma real_copies (L : Layout S X) (T) :
     P.real (stack I L) (copies I T) = Nat.card I * P.real L T := by
-  rw [QPrice.real,stack,copies,P.val_tpi,QPrice.real,Nat.card_eq_fintype_card,
+  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, stack, copies, P.val_tpi,
+    OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, Nat.card_eq_fintype_card,
     Finset.sum_const,Finset.card_univ]
   cases P.val L T with
   | bot =>
@@ -65,13 +67,16 @@ abbrev Word (k : ℕ) (C : Type) := Fin k → Symbol C
 
 namespace Match
 
-def counts (w : Word k C) (t : Symbol C) : Fin (k+1) :=
-  ⟨Nat.card {i // w i = t}, Nat.lt_succ_of_le (by
-    simpa using Nat.card_le_card_of_injective (Subtype.val : {i // w i = t} → _) Subtype.val_injective)⟩
+def counts (w : Word k C) (t : Symbol C) : Fin (k + 1) := ⟨
+  Nat.card {i // w i = t},
+  Nat.lt_succ_of_le (by
+    simpa using
+      Nat.card_le_card_of_injective (Subtype.val : {i // w i = t} → _) Subtype.val_injective)
+⟩
 
 abbrev Hist (k : ℕ) (C : Type) := Set.range (counts (k := k) (C := C))
 
-abbrev hist (w : Word k C) : Hist k C := ⟨counts w,w,rfl⟩
+abbrev hist (w : Word k C) : Hist k C := ⟨counts w, w, rfl⟩
 
 def base (h : Hist k C) : Word k C := h.2.choose
 
@@ -96,19 +101,18 @@ abbrev Box (k : ℕ) (C : Type) := Mask C × Fin k
 variable (h : Hist k C)
 
 def turn (r : Ray) : Equiv.Perm (Box k C) where
-  toFun b := (flip r (base h b.2) b.1,b.2)
-  invFun b := (flip r (base h b.2) b.1,b.2)
+  toFun b := (flip r (base h b.2) b.1, b.2)
+  invFun b := (flip r (base h b.2) b.1, b.2)
   left_inv _ := Prod.ext (flip_flip ..) rfl
   right_inv _ := Prod.ext (flip_flip ..) rfl
 
 def align (a : Letter k C) : Equiv.Perm (Box k C) where
-  toFun b := (b.1,(exists_perm h (a b.1)).choose b.2)
-  invFun b := (b.1,(exists_perm h (a b.1)).choose.symm b.2)
+  toFun b := (b.1, (exists_perm h (a b.1)).choose b.2)
+  invFun b := (b.1, (exists_perm h (a b.1)).choose.symm b.2)
   left_inv _ := Prod.ext rfl (Equiv.symm_apply_apply ..)
   right_inv _ := Prod.ext rfl (Equiv.apply_symm_apply ..)
 
-def perm (a : Letter k C) (r : Ray) : Equiv.Perm (Box k C) :=
-  (turn h r).trans (align h a)
+def perm (a : Letter k C) (r : Ray) : Equiv.Perm (Box k C) := (turn h r).trans (align h a)
 
 lemma perm_symbol {a : Letter k C} (ha : ∀ M, hist (a M) = h) (r : Ray) (b) :
     a (perm h a r b).1 (perm h a r b).2 = base h b.2 :=
@@ -132,14 +136,11 @@ local notation "F" => Tile.fabric v
 local notation "L" => Tile.loom 0 (leaf P) C D
 local notation "H" => P.H.ice
 
-def title (x : Page P k C D) : Word k C :=
-  fun i s => (x (i,s)).1
+def title (x : Page P k C D) : Word k C := fun i s => (x (i, s)).1
 
-def stamp (h : Hist k C) (w : Word k C) : K :=
-  if hist w = h then 1 else 0
+def stamp (h : Hist k C) (w : Word k C) : K := if hist w = h then 1 else 0
 
-def slice (h : Hist k C) (x : Page P k C D) : K :=
-  stamp h (title P x) * copies (Index k) F x
+def slice (h : Hist k C) (x : Page P k C D) : K := stamp h (title P x) * copies (Index k) F x
 
 variable [Fintype C] [Nonempty C] [Fintype D]
 
@@ -179,8 +180,7 @@ local notation "R" => (Nat.card Slot : ℝ)
 
 variable {b c : ℝ}
 
-def bill (b c n : ℝ) (d : ℕ) (A : ℝ) : ℝ :=
-  n * (d+1) * b + c * (R * A + n ^ 2 * overhead (d+1))
+def bill (b c n : ℝ) (d : ℕ) (A : ℝ) : ℝ := n * (d + 1) * b + c * (R * A + n ^ 2 * overhead (d + 1))
 
 lemma slice_bound [NeZero k] {d} (hd : Nat.card D = 2 ^ d)
     (hc : ∀ (t : Bench P) (l : t.D → ℕ),
@@ -289,11 +289,11 @@ public theorem bonus (cap : Tile.Capacity) : Bonus := by
   obtain ⟨c, -, hc⟩ := hb
   have target : R * Real.log 2 ≤ b := by
     by_contra! h
-    obtain ⟨m,hm⟩ := exists_nat_gt (max 0 (c * R * Real.log 2 / (R * Real.log 2 - b)))
-    obtain ⟨pos,g⟩ := max_lt_iff.mp hm
-    rw [div_lt_iff₀ (sub_pos.mpr h),mul_sub, lt_sub_iff_add_lt'] at g
+    obtain ⟨m, hm⟩ := exists_nat_gt (max 0 (c * R * Real.log 2 / (R * Real.log 2 - b)))
+    obtain ⟨pos, g⟩ := max_lt_iff.mp hm
+    rw [div_lt_iff₀ (sub_pos.mpr h), mul_sub, lt_sub_iff_add_lt'] at g
     exact (coarse cap r @hc (m := m) (by exact_mod_cast pos)).not_gt g
-  rw [Slot,Nat.card_prod,Nat.cast_mul,mul_assoc] at target
+  rw [Slot, Nat.card_prod, Nat.cast_mul, mul_assoc] at target
   simpa [Side] using target
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Shear

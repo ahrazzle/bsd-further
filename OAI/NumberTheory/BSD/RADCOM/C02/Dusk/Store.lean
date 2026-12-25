@@ -9,11 +9,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
 open OAI.NumberTheory.RankCircuits
-open scoped Classical
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
-
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 
 variable (S p A) in
 /-- Store over A: resource state on an algebra over A. -/
@@ -27,7 +24,8 @@ structure Store where
 namespace Store
 attribute [instance] ring alg
 
-@[simps] abbrev root (r : Asset S p A) : Store S p A where
+@[simps]
+abbrev root (r : Asset S p A) : Store S p A where
   B := A
   val := AlgHom.id _ _
   r := r
@@ -39,8 +37,8 @@ structure Extends (φ : u.B →ₐ[Cp p] v.B) : Prop where
   val : φ.comp u.val = v.val
   r : ∃ s, v.r = issue φ u.r + s
 
-@[simps] abbrev more (x : Asset S p u.B) : Store S p A :=
-  {u with r := u.r + x}
+@[simps]
+abbrev more (x : Asset S p u.B) : Store S p A := { u with r := u.r + x }
 
 lemma extends_more (x : Asset S p u.B) :
     u.Extends (u.more x) (AlgHom.id _ _) := by
@@ -85,7 +83,8 @@ open Polynomial
 section
 variable (t : Tool S.Site) (x : u.B)
 
-@[simps] abbrev split : Store S p A where
+@[simps]
+abbrev split : Store S p A where
   B := u.B[X]
   val := CAlgHom.comp u.val
   r := issue CAlgHom u.r + expose p t x
@@ -113,12 +112,15 @@ lemma Extends.split {φ : u.B →ₐ[Cp p] v.B} (h : u.Extends v φ) :
         issue_issue, issue_issue, e, add_right_comm]⟩
 end
 
-
 /-- Extension by a chain of free splits. -/
 inductive Path : (u v : Store S p A) → (u.B →ₐ[Cp p] v.B) → Prop
   | refl (u : Store S p A) : Path u u (AlgHom.id _ _)
-  | split {u : Store S p A} {t : Tool S.Site} {x : u.B} (h : Free (mask p t x) u.r) : Path u (u.split t x) CAlgHom
-  | trans {u v w : Store S p A} {φ : u.B →ₐ[Cp p] v.B} {ψ : v.B →ₐ[Cp p] w.B} (h : Path u v φ) (k : Path v w ψ) : Path u w (ψ.comp φ)
+  | split {u : Store S p A} {t : Tool S.Site} {x : u.B} (h : Free (mask p t x) u.r)
+    : Path u (u.split t x) CAlgHom
+  | trans
+    {u v w : Store S p A} {φ : u.B →ₐ[Cp p] v.B} {ψ : v.B →ₐ[Cp p] w.B}
+    (h : Path u v φ) (k : Path v w ψ)
+    : Path u w (ψ.comp φ)
 
 namespace Path
 variable {u v} {φ : u.B →ₐ[Cp p] v.B} (h : u.Path v φ)
@@ -148,7 +150,6 @@ lemma free {x} : Free (issue φ x) v.r ↔ Free x u.r := by
 
 end Path
 
-
 variable (P : Store S p A → Prop)
 
 /-- Persistent postcondition. -/
@@ -162,8 +163,7 @@ def Entails (x : Asset S p u.B) :=
 structure Seal (x : Asset S p u.B) : Prop where
   nn : 0 ≤ x
   sound : u.Entails P x
-  complete' {v : Store S p A} {φ} (e : u.Extends v φ) {y} :
-    v.Entails P y → Free y (v.r + issue φ x)
+  complete' {v : Store S p A} {φ} (e : u.Extends v φ) {y} : v.Entails P y → Free y (v.r + issue φ x)
 
 variable {u v P} {φ : u.B →ₐ[Cp p] v.B} {x y : Asset S p u.B}
 

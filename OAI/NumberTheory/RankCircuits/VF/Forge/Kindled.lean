@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Reload
@@ -9,11 +10,22 @@ namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
 
+private theorem dial_extract {κ : HX.Sig Camp.main.G} {C : HX Camp.main.G κ} {V : C.Obj} {X : V.Flag}
+    (grid : X.On dial) (h : V.Sub → Camp.main.G.R)
+    (lo : ∀ t, -1 ≤ h (X.cut t)) (top : h ⊤ ≤ 1) (bot : h ⊥ ≤ 1)
+    (b : X.lift h ≤ Camp.main.G.res (Q 3100)) (t)
+    (l : Legal h := by legal) :
+    h (X.cut t) ≤ Camp.main.G.res (Q 3600) := by
+  have one : 1 ≤ Camp.main.G.res (Q 3600) := by rtrop
+  rcases dial.cases t with ht|ht|⟨i,hi⟩
+  · rw [grid.low ht]; exact top.trans one
+  · rw [grid.high ht]; exact bot.trans one
+  have m := grid.mass_le_lift (dial_mesh.massFloor) h (-1) (fun t _ => lo t) hi.inside
+  rw [dial_mesh.lo,dial_mesh.hi] at m
+  rtrop only [top, bot, b, m]
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -45,8 +57,6 @@ variable (h : Kindled X Z)
 include h
 
 theorem box : Z.box amplitude := dial_box h.grid
-
-variable [SQ.Passage] [SQ.Tight]
 
 theorem scaled (t) : z.main.G.res lever * z.vf.debt (Z.cut t) ≤ z.main.G.res (Q 3600) := by
   obtain ⟨R,d,-,k⟩ := h.high

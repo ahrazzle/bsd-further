@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
@@ -16,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Sheet Arr Table
 
 variable {W : Coh} {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
-  {P Q : Profile G} {A B : Box}
+  {P : Profile G}
 
 namespace Regular
 variable (r : F.Regular P)
@@ -95,40 +96,6 @@ lemma slot_box (B : Box) : F.prSlot B B.profile = F.fam.slot B := by
   rw [e]
   exact h.exit (h.k.regular_box B) B
 
-section
-variable (r : F.Regular P) (s : F.Regular Q) (l : Q ≤ P) (a : A ≤ B)
-include r s l a
-
-lemma mapKer (w : ℝ) :
-    (F.fam.res B A w).map (F.prKer B P w) ≤ F.prKer A Q w := by
-  refine (r.reg ..).map_sat_le (s.reg ..) (h.rf.valid.res ..) ?_
-  rw [h.k.map_slotKer_res a]
-  exact h.k.slotKer_anti A w l
-
-lemma res :
-    (F.prSlot B P).IsHom (F.prSlot A Q) (F.prRes B P A Q) :=
-  (h.rf.res_hom B A).quotMap (h.rf.valid.slot B) (h.rf.valid.slot A)
-    (h.cut r B) (h.cut s A) (h.mapKer r s l a)
-
-lemma res_exit (w : ℝ) :
-    F.prRes B P A Q w ⊚ F.prExit B P w = F.prExit A Q w ⊚ F.fam.res B A w :=
-  (h.rf.valid.res B A w).quotMap_proj (h.mapKer r s l a w)
-
-lemma res_eval (w : ℝ) :
-    F.prRes B P A Q w ⊚ F.prEval B P w = F.prEval A Q w := by
-  rw [prEval, ← comp_assoc, h.res_exit r s l a, comp_assoc, h.rf.res_eval a]; rfl
-
-end
-
-lemma etaIso (a : A ≤ B) (hp : P ≤ A.profile) (r : F.Regular P) (w : ℝ) :
-    (W.η.arr (F.prRes B P A P w)).Iso := by
-  refine W.eta_iso_of_mono (prRes_on h.rf.valid ..) ?_ ?_
-  · apply mono_quotMap
-    rw [prKer, ← (r.reg ..).sat_comap (h.rf.valid.res ..), h.k.slotKer_res a,
-      inf_eq_left.mpr hp]; rfl
-  · rw [h.rank_PS r, h.rank_PS r, inf_eq_left.mpr hp,
-      inf_eq_left.mpr (hp.trans (Box.profile_mono a))]
-
 lemma flows (r : F.Regular P) (B) : (F.prSlot B P).FlowsIn S B :=
   (h.rf.flowsIn B).post (h.stable r B)
 
@@ -144,21 +111,15 @@ lemma coarse : F.Coarse where
     have e := h.rank_PS r B 0
     rw [inf_eq_left.mpr hp] at e
     rw [← e]; exact (h.flows r B).speed_mem 0
-  le a _ hp r w :=
-    (r.bundle_PS ..).d_le (prRes_on h.rf.valid ..) (h.etaIso a hp r w)
-
-lemma iso (full : F.fam.IsRF S) (a : A ≤ B) (hp : P ≤ A.profile)
-    (r : F.Regular P) (w : ℝ) : (F.prRes B P A P w).Iso :=
-  (r.bundle_PS ..).iso (prRes_on h.rf.valid ..) (h.etaIso a hp r w)
-    (h.coarse.d_unique full hp (hp.trans (Box.profile_mono a)) r w).le
-
-lemma epi (full : F.fam.IsRF S) (a : A ≤ B) (w : ℝ) : (F.fam.res B A w).Epi := by
-  have r := h.k.regular_box A
-  have e := h.res_exit r r le_rfl a w
-  rw [h.exit_box, id_comp (h.rf.valid.res ..).tgt] at e
-  rw [← e]
-  exact (h.iso full a le_rfl r w).epi.comp (F.epi_prExit ..)
-    ((F.prExit_on ..).tgt.trans (prRes_on h.rf.valid ..).src.symm)
+  le {A B} a {P} hp r w := by
+    have g : (F.fam.res B A w).quotMap (F.prKer B P w) (F.prKer A P w) :ₒ
+        F.PS B P w ⟶ F.PS A P w := (h.rf.valid.res B A w).quotMap _ _
+    refine (r.bundle_PS B w).d_le g (W.eta_iso_of_mono g ?_ ?_)
+    · apply mono_quotMap
+      rw [prKer, ← (r.reg ..).sat_comap (h.rf.valid.res ..), h.k.slotKer_res a,
+        inf_eq_left.mpr hp]; rfl
+    · rw [h.rank_PS r, h.rank_PS r, inf_eq_left.mpr hp,
+        inf_eq_left.mpr (hp.trans (Box.profile_mono a))]
 
 lemma law : F.PrSlotLaw where
   charge r := r.charge_PS
@@ -171,17 +132,11 @@ lemma law : F.PrSlotLaw where
   PS_box B w := by rw [PS, h.slot_box]
   exit_box := h.exit_box
   eval_box := h.eval_box
-  exit_ker r := r.exit_ker
   eta_exit_ker r := r.eta_exit_ker
   eval_ker := h.eval_ker
   flow := h.flows
   exit := h.exit
   eval := h.eval
-  res r s l _ _ a := h.res r s l a
-  res_exit r s l _ _ a := h.res_exit r s l a
-  res_eval r s l _ _ a := h.res_eval r s l a
-  res_epi full _ _ r s l _ _ a w :=
-    (h.epi full a w).quotMap (h.mapKer r s l a w)
 
 end Valid
 

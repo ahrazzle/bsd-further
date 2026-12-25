@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Pattern
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.RenderAPI
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Realization
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Embedding
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Existence
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Embedding
 
 @[expose] public section
 noncomputable section
@@ -22,7 +24,7 @@ structure Print (D : Drawing P ν) (W : Coh) where
   R : Q.Realization W
   pos (v) : 0 < ν v
 
-theorem Drawing.printExists [Carpet.Theory] [Carpet.RealizationTheory] (D : Drawing P ν)
+theorem Drawing.printExists [Carpet.RealizationTheory] (D : Drawing P ν)
     (h : ∀ v, 0 < ν v) :
     ∃ (W : Coh) (_ : W.Strict), W.Metric ∧ W.Dense ∧ W.Trimmed ∧ W.G.FreeShape ∧
       W.TensorCompat ∧ Nonempty (Print D W) := by

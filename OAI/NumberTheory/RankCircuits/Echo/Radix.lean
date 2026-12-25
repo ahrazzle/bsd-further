@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Station
@@ -22,7 +21,6 @@ open Params Chassis Sheets Plates Trial Factory
 variable {z : Station} {p : HPrime} {w y x : ℝˢ}
 
 def shiftCode (z : Station) (p : HPrime) (w : ℝˢ) := z.powMat p (z.step p w)
-@[legal] theorem legal_shiftCode : Legal z.shiftCode := by unfold shiftCode; legal
 
 namespace Radix
 
@@ -38,13 +36,6 @@ theorem width : z.Width x := by trop
 theorem headPass : z.Pass w x 1 := r.head.pass r.width (by trop)
 theorem tailPass : z.Pass y x (z.shiftCode p w) :=
   ⟨r.tail,r.width,z.ok_powMat _ _,by unfold shiftCode; trop⟩
-
-
-omit r in
-theorem fullPow (z : Station) (p : HPrime) (e : ℤˢ) : z.Full (z.powMat p e) := by
-  apply z.full_scalar
-  standardize
-  exact zpow_ne_zero _ (Nat.cast_ne_zero.mpr p.prop.ne_zero)
 
 
 theorem copair : ((z.vx w x 1).copair (z.vx y x (z.shiftCode p w))).Bijective := by

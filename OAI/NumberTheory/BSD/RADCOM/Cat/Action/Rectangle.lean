@@ -48,11 +48,6 @@ private theorem inner_bot (V : N.Cut) (X : R.Ob) : inner a X ⊥ V = ⊥ := by
   apply a.ext_cut _ (piece_le a) bot_le
   rw [forget_piece a bot_le inf_le_right, Map.cut_bot, bot_mul_cut]
 
-private theorem star_cut_le {t} :
-    U ⋆[a] V ≤ t ↔ ∀ X Y, piece a X Y (U ⊓ X.full) (V ⊓ Y.full) ≤ t := by
-  refine (extend_le (fun X U => inner a X U V) (inner_bot a V)).trans ?_
-  exact forall_congr' fun X => inner_le a inf_le_right
-
 private theorem single (hu : U ≤ X.full) (hv : V ≤ Y.full) :
     U ⋆[a] V = piece a X Y U V :=
   (extend_single (fun X U => inner a X U V) (inner_bot a V) hu).trans
@@ -69,29 +64,20 @@ omit [N.Rectangle] in
 
 theorem sup_star_cut (U U' : R.Cut) (V : N.Cut) :
     (U ⊔ U') ⋆[a] V = U ⋆[a] V ⊔ U' ⋆[a] V := by
-  apply eq_of_forall_ge_iff
-  intro t
-  rw [sup_le_iff, star_cut_le, star_cut_le, star_cut_le, ← forall_and]
-  refine forall_congr' fun X => ?_
-  rw [← forall_and]
-  refine forall_congr' fun Y => ?_
-  rw [sup_inf_full_distrib, ← sup_le_iff]
-  apply iff_of_eq
-  congr 1
+  refine extend_sup (fun X P => inner a X P V) (inner_bot a V) ?_ U U'
+  intro X A B ha hb
+  simp only [inner, extend, ← Finset.sup_sup]
+  refine Finset.sup_congr rfl fun Y _ => ?_
   apply a.ext_cut _ (piece_le a) (sup_le (piece_le a) (piece_le a))
   rwₒ [Map.cut_sup, forget_piece, forget_piece, forget_piece, Map.cut_sup, sup_mul_cut]
 
 theorem star_sup_cut (U : R.Cut) (V V' : N.Cut) :
     U ⋆[a] (V ⊔ V') = U ⋆[a] V ⊔ U ⋆[a] V' := by
-  apply eq_of_forall_ge_iff
-  intro t
-  rw [sup_le_iff, star_cut_le, star_cut_le, star_cut_le, ← forall_and]
-  refine forall_congr' fun X => ?_
-  rw [← forall_and]
-  refine forall_congr' fun Y => ?_
-  rw [sup_inf_full_distrib, ← sup_le_iff]
-  apply iff_of_eq
-  congr 1
+  change extend (fun X P => inner a X P (V ⊔ V')) U =
+    extend (fun X P => inner a X P V) U ⊔ extend (fun X P => inner a X P V') U
+  simp only [extend, ← Finset.sup_sup]
+  refine Finset.sup_congr rfl fun X _ => ?_
+  refine extend_sup _ (piece_bot a inf_le_right) (fun Y P Q hp hq => ?_) _ _
   apply a.ext_cut _ (piece_le a) (sup_le (piece_le a) (piece_le a))
   rwₒ [Map.cut_sup, forget_piece, forget_piece, forget_piece, mul_sup_cut]
 
@@ -120,11 +106,6 @@ theorem map_star_cut (hu : U ≤ f.src.full) (hv : V ≤ g.src.full) :
     (f ⋆[a] g).map (U ⋆[a] V) = f.map U ⋆[a] g.map V := by
   refine a.ext_cut (f.tgt ⋆[a] g.tgt) (by wt) (by wt) ?_
   rwₒ [Map.cut_map, arr_star, cut_star, map_mul_cut, cut_star, Map.cut_map]
-
-theorem im_star (f : R.Arr) (g : N.Arr) :
-    (f ⋆[a] g).im = f.im ⋆[a] g.im := by
-  rw [im, src_star, full_star, map_star_cut a le_rfl le_rfl]
-  rfl
 
 variable [N.PureRects]
 

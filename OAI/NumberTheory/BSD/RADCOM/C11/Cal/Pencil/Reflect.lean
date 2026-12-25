@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Beam
@@ -14,8 +15,7 @@ section Pair
 variable {k : Type*} [Field k]
 
 /-- Reflection by kernel parity at two bits. -/
-def BitFrame.refl (f : BitFrame k) (a b : Bool) : M₂ k :=
-  if a = b then 1 else 1 - 2 * f.proj
+def BitFrame.refl (f : BitFrame k) (a b : Bool) : M₂ k := if a = b then 1 else 1 - 2 * f.proj
 
 lemma BitFrame.refl_sq (f : BitFrame k) (a b) : f.refl a b * f.refl a b = 1 := by
   unfold refl
@@ -39,19 +39,18 @@ variable {f g : L → R → k}
 theorem congr (hf : Separated f) (e : ∀ l r, f l r = g l r) : Separated g :=
   (funext fun l => funext (e l)) ▸ hf
 
-theorem comp (hf : Separated f) (l : L' → L) (r : R' → R) :
-    Separated (fun a b => f (l a) (r b)) := by
+theorem comp (hf : Separated f) (l : L' → L) (r : R' → R)
+    : Separated (fun a b => f (l a) (r b)) := by
   induction hf with
   | prod x y => exact prod (fun a => x (l a)) (fun b => y (r b))
   | add _ _ h k => exact h.add k
 
-theorem ite_left (p : L → Prop) [DecidablePred p] (hf : Separated f) (hg : Separated g) :
-    Separated fun l r => if p l then f l r else g l r :=
-  (((left fun l => if p l then 1 else 0).mul (hf.sub hg)).add hg).congr fun l r => by
-    split <;> simp
+theorem ite_left (p : L → Prop) [DecidablePred p] (hf : Separated f) (hg : Separated g)
+    : Separated fun l r => if p l then f l r else g l r :=
+  (((left fun l => if p l then 1 else 0).mul (hf.sub hg)).add hg).congr fun l r => by split <;> simp
 
-theorem ite_right (p : R → Prop) [DecidablePred p] (hf : Separated f) (hg : Separated g) :
-    Separated fun l r => if p r then f l r else g l r :=
+theorem ite_right (p : R → Prop) [DecidablePred p] (hf : Separated f) (hg : Separated g)
+    : Separated fun l r => if p r then f l r else g l r :=
   (((right fun r => if p r then 1 else 0).mul (hf.sub hg)).add hg).congr fun l r => by
     split <;> simp
 
@@ -77,15 +76,15 @@ def Bits.toggle {I : Type*} (a : Bits I) : Bits I ≃ Bits I where
 
 namespace Beam
 
-variable {C : Sheet} {V : C.Ob} {I Λ Ξ k : Type} [Fintype I] [DecidableEq I]
-  [Field k] [Algebra k V.End] {P : Probe V I Λ Ξ k} {π : Λ → Equiv.Perm I}
+variable
+  {C : Sheet} {V : C.Ob} {I Λ Ξ k : Type} [Fintype I] [DecidableEq I] [Field k] [Algebra k V.End]
+  {P : Probe V I Λ Ξ k} {π : Λ → Equiv.Perm I}
 variable (D : Beam P π)
 
 def reflection (a : Bits I) (w : Λ × Ξ) : BitMat I k :=
   leftTensor fun i => (D.f i w).refl (a.1 i) (a.2 (π w.1 i))
 
-def LowCost (n : ℕ) : Prop :=
-  ∀ a, Cost π n (D.reflection a)
+def LowCost (n : ℕ) : Prop := ∀ a, Cost π n (D.reflection a)
 
 lemma reflection_mul (a b) :
     D.reflection a * D.reflection b = D.reflection (Bits.toggle a b) := by
@@ -125,8 +124,7 @@ lemma reflection_right (t : I → Bool) (j) :
 open scoped BigOperators
 variable [C.Length] [C.Complete]
 
-private def orbit (x : V.Flag) (a : Bits I) : V.Flag :=
-  actF (P.lift (D.reflection a)) x
+private def orbit (x : V.Flag) (a : Bits I) : V.Flag := actF (P.lift (D.reflection a)) x
 
 private def auxiliary (x : V.Flag) : V.Flag := bar (D.orbit x)
 
@@ -169,8 +167,8 @@ private lemma sync_of_sign (x : V.Flag) (p : V.End)
     eq_of_len_eq (by rw [← one_add_one_eq_two]; exact Stable.add (act_one U).le (act_one U).le) (len_act_unit h2 U)
   rwa [Stable, act_mul, fix] at k'
 
-theorem exists_sync {n} (h : D.LowCost n) {x : V.Flag} (hx : P.Seed x) :
-    ∃ y, (∀ t, D.Sync Finset.univ t y) ∧ dist x y ≤ n * Real.sqrt (P.disp π x) := by
+theorem exists_sync {n} (h : D.LowCost n) {x : V.Flag} (hx : P.Seed x)
+    : ∃ y, (∀ t, D.Sync Finset.univ t y) ∧ dist x y ≤ n * Real.sqrt (P.disp π x) := by
   refine ⟨D.auxiliary x, fun t => ⟨fun i _ => ?_, fun j => ?_⟩, ?_⟩
   · exact D.sync_of_sign x _ (D.reflection_left i)
   · exact D.sync_of_sign x _ (D.reflection_right t j)
@@ -182,19 +180,23 @@ theorem exists_sync {n} (h : D.LowCost n) {x : V.Flag} (hx : P.Seed x) :
 
 end Beam
 
-/-- Uniform bound on the cost for any beam implementing
-the given two-input kernel projector. -/
-theorem exists_cost {L R : Type*} {k : Type} [Field k] [CharZero k]
-    (F : L → R → BitFrame k) (hs : ∀ i j, Separated fun l r => (F l r).proj i j) :
-    ∃ n, ∀ {I Λ Ξ : Type} [Fintype I] [DecidableEq I] {C : Sheet} {V : C.Ob}
-      [Algebra k V.End] {P : Probe V I Λ Ξ k} {π : Λ → Equiv.Perm I}
-      (D : Beam P π) (l : Ξ → I → L) (r : Ξ → I → R),
-      (∀ i w, (D.f i w).proj = (F (l w.2 i) (r w.2 (π w.1 i))).proj) →
-      D.LowCost n := by
-  obtain ⟨n, hn⟩ := involution_cost
-    (fun (l : L × Bool) (r : R × Bool) => (F l.1 r.1).refl l.2 r.2)
-    (fun i j => sep_refl F i j (hs i j))
-    (fun _ _ => BitFrame.refl_sq ..)
+/--
+Uniform bound on the cost for any beam implementing
+the given two-input kernel projector.
+-/
+theorem exists_cost
+    {L R : Type*} {k : Type} [Field k] [CharZero k]
+    (F : L → R → BitFrame k) (hs : ∀ i j, Separated fun l r => (F l r).proj i j)
+    : ∃ n,
+      ∀ {I Λ Ξ : Type} [Fintype I] [DecidableEq I] {C : Sheet} {V : C.Ob} [Algebra k V.End]
+          {P : Probe V I Λ Ξ k} {π : Λ → Equiv.Perm I} (D : Beam P π) (l : Ξ → I → L)
+          (r : Ξ → I → R),
+        (∀ i w, (D.f i w).proj = (F (l w.2 i) (r w.2 (π w.1 i))).proj) → D.LowCost n := by
+  obtain ⟨n, hn⟩ :=
+    involution_cost
+      (fun (l : L × Bool) (r : R × Bool) => (F l.1 r.1).refl l.2 r.2)
+      (fun i j => sep_refl F i j (hs i j))
+      (fun _ _ => BitFrame.refl_sq ..)
   use n
   intro I Λ Ξ _ _ C V _ P π D l r he a
   unfold Beam.reflection BitFrame.refl

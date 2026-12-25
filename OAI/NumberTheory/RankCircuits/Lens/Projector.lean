@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Hom
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {X Y : C.Obj} {p q : X ⟶ₕ X}
 variable {s : Obs G} {x : X.El s} {U : X.Sub}

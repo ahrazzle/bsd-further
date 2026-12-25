@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Bonus
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.LocalMask
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Prism
+import OAI.NumberTheory.BSD.RADCOM.C14.Lifting
 
 /-!
 # Masked comparison
@@ -260,7 +261,7 @@ theorem posts (he : 0 ≤ e) (low : F e = (D.extend L.pkt).full) :
       ((yy).anti (sub_le_self u mass.le)) 0).ge
 
 
-theorem bound [LiftBound] {T} (ht : 0 < T) (he : 0 ≤ e)
+theorem bound {T} (ht : 0 < T) (he : 0 ≤ e)
     (depth : T ≤ B.lowDepth D.p e)
     (lo : F e = (D.extend L.pkt).full)
     (ld : F d = (D.extend L.pkt).full)
@@ -274,7 +275,7 @@ theorem bound [LiftBound] {T} (ht : 0 < T) (he : 0 ≤ e)
   rw [mul_sub B.mass]
   refine (mul_le_mul_of_nonneg_left (sub_le_iff_le_add.mpr
     ((h.setup hd mass).price (normal _) ht k)) h.allGood.pos.le).trans ?_
-  refine (LiftBound.bound h.allGood h.flag ht hd he depth
+  refine (Lifting.liftBound h.allGood h.flag ht hd he depth
     ((h.allGood.optic hd).flood h.flag)
     (h.flag.lantern h.allGood hd B (L.over_full D F ld))
     (h.posts hd mass he lo) v).trans_eq ?_

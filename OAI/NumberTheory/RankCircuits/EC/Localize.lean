@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
 public import OAI.NumberTheory.RankCircuits.EC.RR
@@ -80,7 +81,7 @@ private lemma sec_kernel (z v) :
     T.Sec 2 z (fun u ↦ T.sigma (u+v) * T.psi z (u-v)) := by
   have a := (T.sec_psi v).mul ((T.sec_psi z).translate (-v))
   refine (a.adjust rfl (by simp)).congr fun u ↦ ?_
-  rw [one_smul,psi,phase.neg_left,sub_eq_add_neg]; mon_eq
+  rw [one_smul,psi,phase.neg_left,sub_eq_add_neg]; field_simp
 
 lemma localizes_zeta {p : Pt} (hp : n • p ≠ 0) :
     T.Localizes 2 fun x : Grid n ↦ T.zeta (x+p) := by
@@ -117,7 +118,7 @@ lemma localizes_zeta {p : Pt} (hp : n • p ≠ 0) :
   · dsimp [G,C]
     rw [neg_div,neg_mul,neg_div,mul_neg,neg_div]
     congr 1
-    mon_eq [dn]
+    field_simp [dn]
   rw [ih (G v) (T.sec_kernel _ _), Finset.sum_mul, Finset.sum_div]
   refine Finset.sum_congr rfl fun _ _ ↦ ?_
   ring

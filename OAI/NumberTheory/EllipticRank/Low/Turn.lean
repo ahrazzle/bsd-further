@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Steady
 public import OAI.NumberTheory.EllipticRank.Low.Admit
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.HX.RollPi
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 attribute [local instance] topSmall
 
@@ -35,10 +34,6 @@ def back (U : Film h a) (X : r.G.R) : Film h a :=
 
 theorem frame_roll (U : Film h a) (X j) :
     (U.roll X).frame j = (U.frame j).roll X ⊔ h.d.get a j := rfl
-
-theorem frame_inf_back (U V : Film h a) (X j) :
-    (U ⊓ V.back X).frame j = (U.frame j).rollPre X (V.frame j) :=
-  Sub.zone_inf_back (U.still j) (V.still j) X
 
 @[simp] theorem montage_roll (U : Film h a) (X) :
     (U.roll X).montage = U.montage.roll X := (Sub.roll_pi (V := U.still) (t := X)).symm
@@ -132,6 +127,5 @@ instance : (q.fire t).Rolls where
     rw [eq_sub_iff_add_eq,add_comm,← eq_sub_iff_add_eq]
     apply ((turns e (t.climb_fix x)).leak k).eq (e.leak (returns k (t.climb_fix x)))
     rw [Film.montage_roll,Film.montage_back,Sub.leak_roll]
-  legal_run o x := show Legal (fun a (p : (h.box a).El (t.zoom o)) => p.roll (t.climb x)) by legal
   legal_push := legal_turn
   legal_pull := by legal

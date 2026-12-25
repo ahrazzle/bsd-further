@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -9,15 +10,13 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
 
 namespace MW.Palette
 
 open Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S}
   {z : Ink} {x : C.Loop} {X : S.V.Flag} {n : ℕˢ}
 

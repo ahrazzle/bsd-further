@@ -5,8 +5,6 @@ import Mathlib.Analysis.PSeries
 
 noncomputable section
 
-set_option autoImplicit false
-
 open Filter Topology MeasureTheory
 open scoped Quaternion
 
@@ -15,52 +13,45 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST.Rankin
 open Real Finset
 open Nat (Primes)
 
-@[expose] public def Band (v : Primes → ℝ) (S : Set Primes) : Prop :=
-  ∃ r : ℝ, 1 < r ∧ ∃ C : ℝ, ∀ x : ℝ, 0 < x → ∀ W : Finset (Finset Primes),
-    (∀ s ∈ W, (∀ p ∈ s, p ∈ S) ∧ ∏ p ∈ s, (p.val : ℝ) ∈ Set.Ico x (r * x)) →
-    ∑ s ∈ W, ∏ p ∈ s, v p ≤ C
+@[expose]
+public def Band (v : Primes → ℝ) (S : Set Primes) : Prop :=
+  ∃ r : ℝ,
+    1 < r
+      ∧ ∃ C : ℝ, ∀ x : ℝ,
+        0 < x
+          → ∀ W : Finset (Finset Primes),
+            (∀ s ∈ W, (∀ p ∈ s, p ∈ S) ∧ ∏ p ∈ s, (p.val : ℝ) ∈ Set.Ico x (r * x))
+              → ∑ s ∈ W, ∏ p ∈ s, v p ≤ C
 
-private lemma geo {α : Type} (f X : α → ℝ) (V : Finset α)
-    (fp : ∀ a, 0 ≤ f a) (Xp : ∀ a, 0 < X a) {c C : ℝ} (hc : 1 < c)
-    (b : ∀ x, 0 < x → ∀ W : Finset α, W ⊆ V →
-      (∀ a ∈ W, X a ∈ Set.Ico x (c*x)) → ∑ a ∈ W, f a ≤ C)
-    {s : ℝ} (hs : s < 0) (x : ℝ) (hx : 0 < x) (lo : ∀ a ∈ V, x ≤ X a) :
-    (∑ a ∈ V, f a * X a ^ s) * (1 - c^s) ≤ C * x^s := by
+private lemma geo {α : Type*} (f X : α → ℝ) (V : Finset α)
+    (fp : ∀ a, 0 ≤ f a) (hX : ∀ a ∈ V, 1 ≤ X a) {c C : ℝ} (hc : 1 < c)
+    (b : ∀ x, 0 < x → ∀ W ⊆ V, (∀ a ∈ W, X a ∈ Set.Ico x (c * x)) → ∑ a ∈ W, f a ≤ C)
+    {s : ℝ} (hs : s < 0) : (∑ a ∈ V, f a * X a ^ s) * (1 - c ^ s) ≤ C := by
   classical
-  induction V using Finset.strongInductionOn generalizing x with
-  | _ V ih =>
-  have cp : 0 ≤ C := by simpa using b x hx ∅ (by simp) (by simp)
-  obtain rfl | ne := V.eq_empty_or_nonempty
-  · simp; positivity
-  obtain ⟨a,ha,m⟩ := V.exists_min_image X ne
-  have hsub : 0 ≤ 1-c^s := sub_nonneg.mpr (rpow_le_one_of_one_le_of_nonpos hc.le hs.le)
-  have c' : 0 < c := by linarith
-  rw [← sum_filter_add_sum_filter_not V (fun a' => X a' < c*X a), add_mul]
-  calc
-    _ ≤ C*X a^s*(1-c^s) + C*(c*X a)^s := by
-      apply add_le_add
-      · refine mul_le_mul_of_nonneg_right ?_ hsub
-        refine le_trans ?_ (mul_le_mul_of_nonneg_right
-          (b _ (Xp a) _ (filter_subset (fun r => X r < c*X a) V) ?_) (rpow_nonneg (Xp a).le s))
-
-        · rw [sum_mul]
-          exact sum_le_sum fun a' ha' => mul_le_mul_of_nonneg_left
-            (rpow_le_rpow_of_nonpos (Xp a) (m _ (mem_filter.mp ha').1) hs.le) (fp _)
-        · exact fun a' ha' => ⟨m _ (mem_filter.mp ha').1,(mem_filter.mp ha').2⟩
-      · apply ih
-        · exact ⟨filter_subset ..,fun h =>
-            (mem_filter.mp (h ha)).2 (lt_mul_of_one_lt_left (Xp a) hc)⟩
-        · exact fun y yp W h => b y yp W (h.trans (filter_subset ..))
-        · exact mul_pos c' (Xp _)
-        · exact fun _ ha' => le_of_not_gt (mem_filter.mp ha').2
-    _ = C*X a^s := by rw [mul_rpow c'.le (Xp a).le]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (rpow_le_rpow_of_nonpos hx (lo a ha) hs.le) cp
-
+  have c0 : 0 < c := by linarith
+  have cs : 0 ≤ c ^ s := rpow_nonneg c0.le s
+  have C0 : 0 ≤ C := by simpa using b 1 one_pos ∅ (by simp) (by simp)
+  choose! n lo hi using fun a ha => exists_nat_pow_near (hX a ha) hc
+  have band (i : ℕ) : ∑ a ∈ V with n a = i, f a * X a ^ s ≤ C * (c ^ s) ^ i := by
+    have hW : ∀ a ∈ V.filter (n · = i), X a ∈ Set.Ico (c ^ i) (c * c ^ i) := by
+      simp only [mem_filter]
+      rintro a ⟨ha, rfl⟩
+      exact ⟨lo a ha, (hi a ha).trans_eq (pow_succ' c _)⟩
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right
+      (b _ (pow_pos c0 i) _ (filter_subset _ V) hW) (pow_nonneg cs i))
+    rw [sum_mul, ← rpow_natCast, ← rpow_mul c0.le, mul_comm s, rpow_mul c0.le, rpow_natCast]
+    exact sum_le_sum fun a ha => mul_le_mul_of_nonneg_left
+      (rpow_le_rpow_of_nonpos (pow_pos c0 i) (hW a ha).1 hs.le) (fp a)
+  have h1 : 0 ≤ 1 - c ^ s := sub_nonneg.mpr (rpow_le_one_of_one_le_of_nonpos hc.le hs.le)
+  rw [← sum_fiberwise_of_maps_to (t := range (V.sup n + 1)) (g := n)
+    fun a ha => mem_range_succ_iff.mpr (le_sup ha)]
+  refine (mul_le_mul_of_nonneg_right (sum_le_sum fun i _ => band i) h1).trans ?_
+  rw [← mul_sum, mul_assoc, geom_sum_mul_neg]
+  exact mul_le_of_le_one_right C0 (sub_le_self _ (pow_nonneg cs _))
 
 variable {v : Primes → ℝ} {S : Set Primes}
 
-private def factor (v : Primes → ℝ) (ε : ℝ) (p : Primes) :=
-  1 + v p * (p.val : ℝ)^(-ε)
+private def factor (v : Primes → ℝ) (ε : ℝ) (p : Primes) := 1 + v p * (p.val : ℝ) ^ (-ε)
 
 private lemma Q (p : Primes) : (0 : ℝ) < p.val := by exact_mod_cast p.property.pos
 
@@ -75,14 +66,12 @@ private lemma euler (hv : 0 ≤ v) (hb : Band v S) :
   refine ⟨r,hr,C,fun ε hε V hV => ?_⟩
   have h := geo (fun s => ∏ p ∈ s, v p) (fun s => ∏ p ∈ s, (p.val : ℝ)) V.powerset
     (fun _ => prod_nonneg fun p _ => hv p)
-    (fun _ => prod_pos fun p _ => Q p)
+    (fun _ _ => one_le_prod₀ fun p _ => by exact_mod_cast p.property.one_lt.le)
     hr (fun y yp W sub w => b y yp W fun s hs =>
-      ⟨fun p hp => hV p (mem_powerset.mp (sub hs) hp), w s hs⟩)
-    (neg_lt_zero.mpr hε) 1 one_pos (fun _ _ => one_le_prod₀ (by
-      intro p _; exact_mod_cast p.property.one_lt.le))
+      ⟨fun p hp => hV p (mem_powerset.mp (sub hs) hp), w s hs⟩) (neg_lt_zero.mpr hε)
   unfold factor
   rw [prod_one_add]
-  rw [one_rpow, mul_one, Real.rpow_def_of_pos (zero_lt_one.trans hr), mul_neg,
+  rw [Real.rpow_def_of_pos (zero_lt_one.trans hr), mul_neg,
     mul_comm (log r)] at h
   convert h using 2
   apply sum_congr rfl
@@ -117,53 +106,31 @@ private lemma block (hv : 0 ≤ v) {ε δ c : ℝ} (hε : 0 < ε)
   · unfold logPrime at hlog
     nlinarith
 
-private def lower (b : ℝ) (N k : ℕ) :=
-  ∏ i ∈ range k, (1 + b / (i + (N : ℝ) + 1))
-
-private def excess (b : ℝ) (N k : ℕ) :=
-  ∏ i ∈ range k, (1 + (b-1) / (i + (N : ℝ) + 2))
-
-private lemma telescoping (b : ℝ) (N k : ℕ) :
-    lower b N k = (k + (N : ℝ) + 1) / (N + 1) * excess b N k := by
-  unfold lower excess
+private lemma growth {b : ℝ} (hb : 1 < b) (N k : ℕ) :
+    (k + (N : ℝ) + 1) / (N + 1) * (1 + (b - 1) / (N + 2) * ∑ i ∈ range k, 1 / ((i : ℝ) + 1)) ≤
+      ∏ i ∈ range k, (1 + b / (i + (N : ℝ) + 1)) := by
   induction k with
-  | zero =>
-    simp [div_self (by positivity : (N : ℝ) + 1 ≠ 0)]
+  | zero => simp [div_self (by positivity : (N : ℝ) + 1 ≠ 0)]
   | succ k ih =>
-    rw [prod_range_succ, prod_range_succ, ih, Nat.cast_succ]
+    rw [prod_range_succ, sum_range_succ]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right ih (by positivity))
+    have h : 0 ≤ ∑ i ∈ range k, 1 / ((i : ℝ) + 1) := sum_nonneg fun i _ => by positivity
+    have hb' := sub_pos.mpr hb
+    generalize ∑ i ∈ range k, 1 / ((i : ℝ) + 1) = H at h
+    push_cast
     field_simp
-    ring
-
-private lemma excess_large {b : ℝ} (hb : 1 < b) (N : ℕ) (D : ℝ) :
-    ∃ k, D < excess b N k := by
-  by_contra! h
-  apply Real.not_summable_one_div_natCast
-  apply (summable_nat_add_iff (N+2)).mp
-  refine summable_of_sum_range_le (c := D/(b-1)) (fun _ => by positivity) (fun k => ?_)
-  rw [le_div_iff₀ (sub_pos.mpr hb), sum_mul]
-  apply le_trans _ (h k)
-  unfold excess
-  apply le_trans _ (singleton_terms _ _ (fun _ => div_nonneg (by linarith) (by positivity)))
-  apply le_add_of_nonneg_of_le zero_le_one
-  apply le_of_eq
-  refine sum_congr rfl fun i _ => ?_
-  push_cast
-  rw [← add_assoc]
-  ring
+    nlinarith [show 0 ≤ (b - 1) * (k * ((N : ℝ) + 1)) by positivity,
+      show 0 ≤ (b - 1) * (b - 1) * H * ((k : ℝ) + 1) by positivity]
 
 private lemma product_lower (hv : 0 ≤ v) {c : ℝ} (hc : 0 < c) {N : ℕ}
     (h : ∀ n ≥ N, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
       (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
       c ≤ ∑ p ∈ s, logPrime p * v p)
     (k : ℕ) {ε δ : ℝ} (hε : 0 < ε) (hd : (k + (N : ℝ) + 1) * ε = δ) :
-    ∃ V : Finset Primes, (∀ p ∈ V, p ∈ S) ∧ lower (c * exp (-δ)) N k ≤ ∏ p ∈ V, factor v ε p := by
+    ∃ V : Finset Primes, (∀ p ∈ V, p ∈ S) ∧
+      ∏ i ∈ range k, (1 + c * exp (-δ) / (i + (N : ℝ) + 1)) ≤ ∏ p ∈ V, factor v ε p := by
   classical
   choose s hS hs hlo using (fun i => h (i+N) (by omega))
-  have dis (i j : ℕ) (hij : i < j) : Disjoint (s i) (s j) := by
-    apply Finset.disjoint_left.mpr
-    intro p hpi hpj
-    have : ((i+N : ℕ) : ℝ) + 1 ≤ ((j+N : ℕ) : ℝ) := by exact_mod_cast (show i+N+1 ≤ j+N by omega)
-    linarith [(hs i p hpi).2, (hs j p hpj).1]
   refine ⟨(range k).biUnion s, ?_, ?_⟩
   · intro p hp
     obtain ⟨i, _, hi⟩ := mem_biUnion.mp hp
@@ -176,10 +143,11 @@ private lemma product_lower (hv : 0 ≤ v) {c : ℝ} (hc : 0 < c) {N : ℕ}
     push_cast
     gcongr
     exact (mem_range.mp hi).le
-  · intro i _ j _ hij
-    rcases lt_or_gt_of_ne hij with h|h
-    · exact dis _ _ h
-    · exact (dis _ _ h).symm
+  · refine fun i _ j _ hij => disjoint_left.mpr fun p hi hj => hij ?_
+    have h₁ := (hs i p hi).1.trans (hs j p hj).2
+    have h₂ := (hs j p hj).1.trans (hs i p hi).2
+    norm_cast at h₁ h₂
+    omega
 
 private lemma exp_loss {ε δ : ℝ} (h : 0 < ε) (h' : ε ≤ δ) :
     ε * exp (-δ) ≤ 1 - exp (-ε) := by
@@ -191,13 +159,13 @@ private lemma exp_loss {ε δ : ℝ} (h : 0 < ε) (h' : ε ≤ δ) :
     _ = _ := by rw [sub_mul, ← exp_add]; simp
 
 /-- A geometric band bound precludes an eventual excess in every unit log window. -/
-public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c) :
-    ¬ ∀ᶠ n : ℕ in atTop, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
-      (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
-      c ≤ ∑ p ∈ s, logPrime p * v p := by
+public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c)
+    : ¬ ∀ᶠ n : ℕ in atTop, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
+        (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
+        c ≤ ∑ p ∈ s, logPrime p * v p := by
   intro h
-  obtain ⟨N,hN⟩ := eventually_atTop.mp h
-  obtain ⟨r,hr,C,upper⟩ := euler hv hb
+  obtain ⟨N, hN⟩ := eventually_atTop.mp h
+  obtain ⟨r, hr, C, upper⟩ := euler hv hb
   have hl := log_pos hr
   obtain ⟨δ, hδ, hd⟩ := exists_between (log_pos hc)
   have hc₀ : 0 < c := by linarith
@@ -206,26 +174,33 @@ public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c) :
     rw [show b = c / exp δ by simp [b, exp_neg, div_eq_mul_inv], one_lt_div (exp_pos δ)]
     exact (exp_lt_exp.mpr hd).trans_eq (exp_log hc₀)
   let scale := δ * log r * exp (-(δ * log r)) / (N + 1)
-  obtain ⟨k, hk⟩ := excess_large hb₁ N (C / scale)
+  have hq : 0 < (b - 1) / (N + 2) := div_pos (sub_pos.mpr hb₁) (by positivity)
+  obtain ⟨k, hk⟩ := ((tendsto_atTop_add_const_left _ 1
+    (Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop hq)).eventually_gt_atTop
+      (C / scale)).exists
   let ε := δ / (k + (N : ℝ) + 1)
   have hε : 0 < ε := by unfold ε; positivity
   have hεδ : ε ≤ δ := div_le_self hδ.le (le_add_of_nonneg_left (by positivity))
-  obtain ⟨V,hS,hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
+  obtain ⟨V, hS, hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
   apply (upper ε hε V hS).not_gt
   calc
-    C < excess b N k * scale := (div_lt_iff₀ (by unfold scale; positivity)).mp hk
-    _ = lower b N k * (ε * log r * exp (-(δ * log r))) := by
-      rw [telescoping]
+    C < (1 + (b - 1) / (N + 2) * ∑ i ∈ range k, 1 / ((i : ℝ) + 1)) * scale :=
+      (div_lt_iff₀ (by unfold scale; positivity)).mp hk
+    _ = (k + (N : ℝ) + 1) / (N + 1) * (1 + (b - 1) / (N + 2) * ∑ i ∈ range k, 1 / ((i : ℝ) + 1)) *
+        (ε * log r * exp (-(δ * log r))) := by
       unfold scale ε
       field_simp
-    _ ≤ _ := mul_le_mul hV (exp_loss (mul_pos hε hl) (mul_le_mul_of_nonneg_right hεδ hl.le)) (by positivity)
-      (prod_nonneg fun p _ => factor_nonneg hv ε p)
+    _ ≤ _ :=
+      mul_le_mul ((growth hb₁ N k).trans hV)
+        (exp_loss (mul_pos hε hl) (mul_le_mul_of_nonneg_right hεδ hl.le))
+        (by positivity) (prod_nonneg fun p _ => factor_nonneg hv ε p)
 
-public theorem rankinBound_of_band (a : Primes → ℤ)
-    (hb : Band (fun p => ((a p : ℝ) / p.val)^2) Set.univ) : RankinBound a := by
+public theorem rankinBound_of_band
+    (a : Primes → ℤ) (hb : Band (fun p => ((a p : ℝ) / p.val) ^ 2) Set.univ)
+    : RankinBound a := by
   intro c hc h
   apply no_excess (fun _ => sq_nonneg _) hb c hc
-  exact h.mono fun _ ⟨s,hs⟩ => ⟨s,fun _ _ => trivial,hs⟩
+  exact h.mono fun _ ⟨s, hs⟩ => ⟨s, fun _ _ => trivial, hs⟩
 
 public lemma rankinBound_congr {a b : Primes → ℤ} (h : RankinBound a)
     (he : ∀ᶠ p in cofinite, b p = a p) : RankinBound b := by

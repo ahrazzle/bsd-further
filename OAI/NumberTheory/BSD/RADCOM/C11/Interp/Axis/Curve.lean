@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Perfect
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
@@ -64,8 +65,11 @@ variable [∀ ω, (C ω).Length] [D.Length]
 variable {Λ : Type} [Fintype Λ] {sel : Selector W.End Λ} {T : Λ → BMat}
 variable {ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)}
 
-structure Test (gr : GrAssign X W) (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2))
-    (sel : Selector W.End Λ) (T : Λ → BMat) : Prop extends gr.Setup sel T where
+structure Test
+    (gr : GrAssign X W) (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)) (sel : Selector W.End Λ)
+    (T : Λ → BMat)
+    : Prop
+    extends gr.Setup sel T where
   detect : gr.Detect ops sel T
 
 namespace Test
@@ -98,7 +102,7 @@ lemma curve_sep (a) (hw : IsCoprime (w 0) (w 1)) (hL : IsTwist L d)
   exact h.curve_finSep a hw hL t hS ((Finset.subset_insert ..).trans i) hc
     (hf S) hz x (i (Finset.mem_insert_self ..))
 
-lemma curve_perfect [GaugeOp.SecService] (a) (hw : IsCoprime (w 0) (w 1))
+lemma curve_perfect [C11EC.PathFacts] (a) (hw : IsCoprime (w 0) (w 1))
     (hL : IsTwist L d) (hp : Positive T w d) :
     Perfect sel (gr.grSec ops a w L d) (Large T w d)
       (fun t => d + qval (T t) w) where

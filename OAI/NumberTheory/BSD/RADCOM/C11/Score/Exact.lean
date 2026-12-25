@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.SheetDefs
@@ -9,7 +10,8 @@ import Mathlib.MeasureTheory.Measure.Real
 -/
 
 noncomputable section
-open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter Topology
+open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter
+  Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Label
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
 
@@ -42,7 +43,6 @@ def row : Φ.Link :=
 def col : F.UPLink :=
   ⟨fun _ => w.mid, y.tgt, w.fits, w.colDom, w.colIso, w.colOn, w.colIsIso⟩
 
-@[simp] theorem src_row : w.row.src = y.src := rfl
 @[simp] theorem tgt_row : w.row.tgt = w.mid := rfl
 @[simp] theorem src_col : w.col.src = (fun _ => w.mid) := rfl
 @[simp] theorem tgt_col : w.col.tgt = y.tgt := rfl
@@ -73,9 +73,6 @@ theorem col_mk' (r : Φ.Link) (c : F.UPLink) (hs hm ht) :
 def zero : CoeffWire Φ F (0 : Ψ.Link) :=
   mk' 0 0 rfl rfl rfl
 
-def plus : CoeffWire Φ F (y ⊞ z) :=
-  mk' (w.row ⊞ v.row) (w.col.plus v.col) rfl rfl rfl
-
 variable [N.Tensor] [G.Tensor] [G.Reg] [G.Rectangle] [G.ProductLength]
     [J.Tensor] [Φ.Sym] [F.Sym] [Ψ.Sym]
 
@@ -102,8 +99,6 @@ structure Harness (Φ : N.Map G) (F : (UP U (fun _ => G)).Map J) (Ψ : N.Map J)
       w.col.Cut (fun _ => w.row.cut X) (y.cut X)
   zero : Good .zero
   one : Good .one
-  plus {y z} {w : CoeffWire Φ F y} {v : CoeffWire Φ F z} :
-    Good w → Good v → Good (w.plus v)
   mul {y z} {w : CoeffWire Φ F y} {v : CoeffWire Φ F z} :
     Good w → Good v → Good (w.mul v)
 

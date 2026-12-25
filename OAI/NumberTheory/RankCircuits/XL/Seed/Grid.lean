@@ -14,8 +14,7 @@ variable {K : Type} [Field K] [NumberField K]
 variable {S : Finset Nat.Primes}
 variable {x y : K}
 
-def Grid (S : Finset Nat.Primes) (x : K) : Prop :=
-  ∀ σ, Soft S 1 (mesh x σ)
+def Grid (S : Finset Nat.Primes) (x : K) : Prop := ∀ σ, Soft S 1 (mesh x σ)
 
 namespace Grid
 
@@ -48,8 +47,7 @@ lemma floor (K : Type) [Field K] [NumberField K] (S : Finset Nat.Primes) :
 
 end Grid
 
-def Lining (S : Finset Nat.Primes) (d : ℕ) (x : K) : Prop :=
-  Grid S (x / d)
+def Lining (S : Finset Nat.Primes) (d : ℕ) (x : K) : Prop := Grid S (x / d)
 
 namespace Lining
 
@@ -60,6 +58,8 @@ lemma add (hx : Lining S d x) (hy : Lining S d y) : Lining S d (x+y) := by
   rw [Lining,add_div]; exact Grid.add hx hy
 lemma neg (hx : Lining S d x) : Lining S d (-x) := by
   rw [Lining,neg_div]; exact Grid.neg hx
+lemma sub (hx : Lining S d x) (hy : Lining S d y) : Lining S d (x-y) := by
+  rw [sub_eq_add_neg]; exact hx.add hy.neg
 
 lemma deck (hx : Lining S d x) (g : Deck K) : Lining S d (g x) := by
   simpa [Lining] using Grid.deck hx g
@@ -88,38 +88,48 @@ lemma fixed (Q : Subgroup (Deck K))
 
 end Lining
 
-structure Weft (K : Type) [Field K] [NumberField K] (S : Finset Nat.Primes)
-    (c : ℝ) (d : ℕ) : Prop where
+structure Weft (K : Type) [Field K] [NumberField K] (S : Finset Nat.Primes) (c : ℝ) (d : ℕ)
+    : Prop where
   touched : S.Nonempty
   pos : 0 < c
   lt : c < 1
   ne : d ≠ 0
   small {x : K} (Q : Subgroup (Deck K)) : Lining S d x → Soft S c (x / Nat.card Q)
-  mul {x y : K} : Lining S d x → Soft S c y → Lining S d (x*y)
+  mul {x y : K} : Lining S d x → Soft S c y → Lining S d (x * y)
 
-theorem weft_pair (K : Type) [Field K] [NumberField K] (hS : S.Nonempty)
-    (p : Nat.Primes) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c ≤ ε, ∃ d, Weft K S c d ∧ Weft K S c (d*p.val) ∧
-      ∀ x y : K, Lining S d x → Soft S c y → Lining S (d*p.val) (x*y) := by
-  obtain ⟨m,hm,b⟩ := Grid.ceiling K S
-  obtain ⟨r,hr,a⟩ := Lining.floor K S p.val
-  obtain ⟨c,hc,hc'⟩ := exists_between (lt_min (lt_min hε zero_lt_one) (div_pos hr hm))
-  obtain ⟨⟨ce,cl⟩,cs⟩ := (lt_min_iff.trans (and_congr_left' lt_min_iff)).mp hc'
-  obtain ⟨u,hu,g⟩ := Soft.shrink S hc (fun Q : Subgroup (Deck K) ↦ (Nat.card Q : K)⁻¹)
-  obtain ⟨d,hd,t⟩ := Soft.tiny_nat S (div_pos hu hm)
-  have small {x : K} (Q : Subgroup (Deck K)) (hx : Lining S d x) :
-      Soft S c (x / Nat.card Q) := by
+theorem weft_pair
+    (K : Type) [Field K] [NumberField K] (hS : S.Nonempty) (p : Nat.Primes) {ε : ℝ} (hε : 0 < ε)
+    : ∃ c ≤ ε, ∃ d,
+      Weft K S c d ∧ Weft K S c (d * p.val)
+        ∧ ∀ x y : K, Lining S d x → Soft S c y → Lining S (d * p.val) (x * y) := by
+  obtain ⟨m, hm, b⟩ := Grid.ceiling K S
+  obtain ⟨r, hr, a⟩ := Lining.floor K S p.val
+  obtain ⟨c, hc, hc'⟩ := exists_between (lt_min (lt_min hε zero_lt_one) (div_pos hr hm))
+  obtain ⟨⟨ce, cl⟩, cs⟩ := (lt_min_iff.trans (and_congr_left' lt_min_iff)).mp hc'
+  obtain ⟨u, hu, g⟩ := Soft.shrink S hc (fun Q : Subgroup (Deck K) ↦ (Nat.card Q : K)⁻¹)
+  obtain ⟨d, hd, t⟩ := Soft.tiny_nat S (div_pos hu hm)
+  have small {x : K} (Q : Subgroup (Deck K)) (hx : Lining S d x) : Soft S c (x / Nat.card Q) := by
     rw [div_eq_mul_inv]
-    exact g (by simpa [mul_div_cancel₀ _ hm.ne',hd.ne'] using (b _ hx).mul t.cast) Q
-  have mul {x y : K} (hx : Lining S d x) (hy : Soft S c y) :
-      Lining S (d*p.val) (x*y) := by
-    rw [Lining,Nat.cast_mul,← div_div, mul_div_right_comm]
+    exact g (by simpa [mul_div_cancel₀ _ hm.ne', hd.ne'] using (b _ hx).mul t.cast) Q
+  have mul {x y : K} (hx : Lining S d x) (hy : Soft S c y) : Lining S (d * p.val) (x * y) := by
+    rw [Lining, Nat.cast_mul, ← div_div, mul_div_right_comm]
     exact a _ (((b _ hx).mul hy).mono ((lt_div_iff₀' hm).mp cs).le)
   have hp := p.prop.ne_zero
-  exact ⟨c,ce.le,d,
-    ⟨hS,hc,cl,hd.ne',small, fun hx hy ↦ (mul hx hy).lower hp⟩,
-    ⟨hS,hc,cl,mul_ne_zero hd.ne' hp,fun Q hx ↦ small Q (hx.lower hp),fun hx ↦ mul (hx.lower hp)⟩,
-    fun _ _ ↦ mul⟩
+  exact ⟨
+    c,
+    ce.le,
+    d,
+    ⟨hS, hc, cl, hd.ne', small, fun hx hy ↦ (mul hx hy).lower hp⟩,
+    ⟨
+      hS,
+      hc,
+      cl,
+      mul_ne_zero hd.ne' hp,
+      fun Q hx ↦ small Q (hx.lower hp),
+      fun hx ↦ mul (hx.lower hp)
+    ⟩,
+    fun _ _ ↦ mul
+  ⟩
 
 namespace Weft
 

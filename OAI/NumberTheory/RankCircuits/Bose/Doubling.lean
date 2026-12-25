@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Flat
@@ -39,11 +40,11 @@ lemma Doubles.iter (hf : Doubles f w c) (n : ℕ) (t : ℝ) (ht : 0 < t) :
 
 open scoped Classical
 
-def sites {X : Type} (r : Pair X) (F : Finset (Pair X)) :=
-  (insert r F).image Pair.site
+def sites {X : Type} (r : Pair X) (F : Finset (Pair X)) := (insert r F).image Pair.site
 
 /-- Dyadic estimate input to high temperature analysis. -/
 def Doubling (S K : Type) [Field K] : Prop :=
-  ∀ {X : Type} (r : Pair X) (F : Finset (Pair X)), Good r F →
-    ∃ c, ∀ {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v) (σ : X → S),
-      Doubles (fun t => thermal p σ t r F) (W ((sites r F).image σ)) c
+  ∀ {X : Type} (r : Pair X) (F : Finset (Pair X)),
+    Good r F
+      → ∃ c, ∀ {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v) (σ : X → S),
+        Doubles (fun t => thermal p σ t r F) (W ((sites r F).image σ)) c

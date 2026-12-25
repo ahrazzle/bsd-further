@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -52,7 +52,7 @@ lemma fee_mid (x : X.Fits t.h) (y : Y.Fits t.h) :
   have e := f.slope_mul (a.dg_seg x y (u:=std (1/2:ℝ)) (by xrtrop +cash) (by xrtrop +cash))
   rw [Scale.res_std, cast_div,cast_one,cast_ofNat] at e
   simp only [fee_eq]
-  trop +ring only [e]
+  trop only [e]
 
 omit f [w.Graded] in
 lemma fee_scale (X : V.Flag) {r : ℝ} (hr : 0 ≤ r) :
@@ -78,12 +78,12 @@ lemma fee_prod (x : X.Fits t.h) (y : Y.Fits t.h) :
     fee (a ×ᵥ a) ε (X.prod Y) =ₐ[2] (fee a ε X + fee a ε Y)/2 := by
   simp only [fee_eq,f.duo_slope]
   have h := a.dg_prod a x y
-  trop +ring only [f.slope_mul h.le,f.slope_mul h.symm.le]
+  trop only [f.slope_mul h.le,f.slope_mul h.symm.le]
 
 lemma fee_grade {Z : (V ×ₕ V).Flag} (z : Z.Fits t.h) :
     (fee a ε Z.left + fee a ε Z.right)/2 ≤ₐ[2] fee (a ×ᵥ a) ε Z := by
   simp only [fee_eq, f.duo_slope]
-  trop +ring only [f.slope_mul (a.dg_left_right a z)]
+  trop only [f.slope_mul (a.dg_left_right a z)]
 
 lemma cost_mid (mp : 0 ≤ m) (x : X.Fits t.h) (y : Y.Fits t.h) (W : V.Flag) :
     cost a ε m (X.seg Y (std (1/2:ℝ))) W ≤ₐ[2] (cost a ε m X W + cost a ε m Y W)/2 := by
@@ -97,13 +97,13 @@ lemma cost_prod (x : X.Fits t.h) (y : Y.Fits t.h) (U W : V.Flag) :
     cost (a ×ᵥ a) ε m (X.prod Y) (U.prod W) =ₐ[2]
       (cost a ε m X U + cost a ε m Y W)/2 := by
   rw [cost,f.wide.nd_sq,cost,cost]
-  trop +ring only [f.fee_prod a x y]
+  trop only [f.fee_prod a x y]
 
 lemma cost_grade (mp : 0 ≤ m) {Z : (V ×ₕ V).Flag} (z : Z.Fits t.h) (U W : V.Flag) :
     (cost a ε m Z.left U + cost a ε m Z.right W)/2 ≤ₐ[2]
       cost (a ×ᵥ a) ε m Z (U.prod W) := by
   unfold cost
-  trop +ring only [f.fee_grade a z,
+  trop only [f.fee_grade a z,
     mul_le_mul_of_nonneg_left (f.wide.seat_bound U W Z)
       (show 0 ≤ G.ofReal (m/2) by xrtrop +cash only [mp])]
 
@@ -157,7 +157,7 @@ lemma step (k : Key a ε S T F W) (f : Floor t V ε) (mp : 0 ≤ m)
   refine (((k.cap.scale lo).add ((k.gain hx hy lo hi).scale
     (show 0 ≤ m/2 by positivity))).mono (le_of_eq (by ring))).down ?_
   rw [EmbedStd.residue, EmbedStd.residue]
-  trop +ring only [h]
+  trop only [h]
 
 lemma pair (f : Floor t V ε)
     {S' T' W' : V.Flag} (k : Key a ε S T F W) (l : Key a ε S' T' F W') :

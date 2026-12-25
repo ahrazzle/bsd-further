@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gobo
 public import OAI.NumberTheory.EllipticRank.Oscillator.Bottle
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Bottle
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive}
 
@@ -19,8 +19,6 @@ theorem bottled_off_scrKey (P : z.k.mat z.Spect z.Spect)
   classical
   rw [Pas.strand_apply, ite_eq_right]
   exact fun e => h (by simp only [e])
-
-open Arena
 
 /-- Lift with zero leak for sufficiently cheap spectator tests. -/
 theorem Gobo.closeup {x : z.Z.Pt} (u : z.Gobo (actorTag z.E) x)

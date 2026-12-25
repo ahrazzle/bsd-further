@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Sky
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
 open scoped Topology
 
@@ -18,7 +18,6 @@ variable {p : Nat.Primes}
 variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
-
 
 lemma highSub [PrismAPI] [WAPI] [IsGalois ℚ K] [DeskTheory.Laws P]
     (pnt : PNT.Basic)

@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
 import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Returns and completeness
@@ -184,7 +186,7 @@ private lemma const_returns [W.Monster] [ConstSpect.{u}]
   exact h.returns _ (ConstSpect.spect L D) (limit_weight L h.toSaturationCard h.weight)
 
 public theorem provideReturnTheory [ConstSpect.{u}] [ConstSpect.{0}] [UPTheory]
-    [Limit.Theory.{0}] [Limit.DiagTheory.{0}] : ReturnTheory.{u} where
+    [Limit.Theory.{0}] : ReturnTheory.{u} where
   returns L D := const_returns.{u} L D
   complete W _ _ := by
     let U : Ultrafilter ℕ := Ultrafilter.of atTop

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Scalar
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 
@@ -53,8 +54,7 @@ lemma shifted_zero (t : X ⟶ M) (φ : KB →+* F) :
 /-- Ordinary RR width on a power of the auxiliary elliptic curve. -/
 def Wide (φ : KB →+* F) (L : Line ((mp I).base φ)) (B : Matrix I I ℤ) : Prop :=
   let := Curve.aux.smooth_map φ
-  ∃ W : HMat I, W.mat = QMat.ofInt B ∧
-    Curve.aux.HasWidth .none (fun _ => .E) L W
+  ∃ W : HMat I, W.mat = QMat.ofInt B ∧ Curve.aux.HasWidth .none (fun _ => .E) L W
 
 namespace Wide
 
@@ -87,8 +87,7 @@ lemma sum_zero {α : Type*} (s : Finset α) (L : α → Line ((mp I).base φ))
   | empty => rw [Finset.sum_empty]; exact zero
   | @insert i s hi ih => rw [Finset.sum_insert hi]; simpa using (h i).add ih
 
-private def qrow (v : I → ℤ) : QRow I :=
-  QMat.ofInt (Matrix.of fun _ => v)
+private def qrow (v : I → ℤ) : QRow I := QMat.ofInt (Matrix.of fun _ => v)
 
 private lemma qrow_sq (v : I → ℤ) :
     (qrow v).sq.mat = QMat.ofInt (outer v) := by
@@ -198,7 +197,6 @@ private lemma pd (he : W.mat = QMat.ofInt B) (h : BinPos B) : W.PosDef := by
   exact smul_nonneg (inv_nonneg.mpr hb.le) (add_nonneg (QMat.sq_nonneg _)
     (smul_nonneg hd.le (QMat.sq_nonneg _)))
 
-variable [Curve.RR]
 variable {φ : KB →+* F} {L : Line (surf.base φ)} (h : Wide φ L B)
 include h
 
@@ -231,7 +229,7 @@ lemma indefinite (hn : B.det < 0) :
 
 end Wide
 
-lemma IsMat.pos [Curve.RR] {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B) :
+lemma IsMat.pos {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B) :
     L.Acyclic ∧ Module.finrank KB (L.H 0) = B.det.toNat :=
   (h.wide (.id KB)).pos hp
 

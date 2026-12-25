@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
@@ -32,14 +33,11 @@ structure Neg (N X : C.Ob) (J V : C.Cut) : Prop where
   map : (N.inl X).map J ≤ V
   len : len V = X.rk + len J
 
-def Link (X : C.Ob) (c : C.Arr) (U V : C.Cut) : Prop :=
-  (c ⊞ X.id).map U ≤ V
+def Link (X : C.Ob) (c : C.Arr) (U V : C.Cut) : Prop := (c ⊞ X.id).map U ≤ V
 
-def ker (P X : C.Ob) (U : C.Cut) : C.Cut :=
-  (P.inr X).comap U
+def ker (P X : C.Ob) (U : C.Cut) : C.Cut := (P.inr X).comap U
 
-def ran (P X : C.Ob) (U : C.Cut) : C.Cut :=
-  (P.snd X).map U
+def ran (P X : C.Ob) (U : C.Cut) : C.Cut := (P.snd X).map U
 
 end Lace
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment

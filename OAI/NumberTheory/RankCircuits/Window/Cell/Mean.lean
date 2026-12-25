@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Window.Random
+public import OAI.NumberTheory.RankCircuits.Window.Integral
+public import Mathlib.MeasureTheory.Measure.Prod
 
 noncomputable section
 
@@ -11,11 +13,10 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 /-- Mean obtained exactly by averaging finitely many translates. -/
 inductive ShiftMean : (ℝ → ℝ) → ℝ → Prop
   | const (c) : ShiftMean (fun _ => c) c
-  | step {f c} (d : ℝ) : ShiftMean (fun t => (f t + f (t+d)) / 2) c → ShiftMean f c
+  | step {f c} (d : ℝ) : ShiftMean (fun t => (f t + f (t + d)) / 2) c → ShiftMean f c
 
 namespace ShiftMean
 
@@ -57,68 +58,64 @@ lemma add (h : ShiftMean f c) (k : ShiftMean g b) :
 lemma mul (h : ShiftMean f c) (a : ℝ) : ShiftMean (fun t => a * f t) (a*c) := by
   simpa using h.affine a 0
 
-lemma sum {ι : Type*} {s : Finset ι} {f : ι → ℝ → ℝ} {c : ι → ℝ}
-    (h : ∀ i ∈ s, ShiftMean (f i) (c i)) :
-    ShiftMean (fun t => ∑ i ∈ s, f i t) (∑ i ∈ s, c i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using const 0
-  | @insert i s hi ih =>
-    simp_rw [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih (fun j hj => h j (by simp [hj])))
-
 end ShiftMean
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- Mean over a pair and translation parameter. -/
-structure TwinMean (μ : Measure Ω) (f : ℝ → Ω × Ω → ℝ) (c : ℝ) : Prop where
-  int : ∀ t, Integrable (f t) (μ.prod μ)
-  mean : ShiftMean (fun t => ∫ a, f t a ∂μ.prod μ) c
+/-- Integrate at each translation, then take the shift mean. -/
+structure IntegralMean (μ : Measure Ω) (f : ℝ → Ω → ℝ) (c : ℝ) : Prop where
+  int : ∀ t, Integrable (f t) μ
+  mean : ShiftMean (fun t => ∫ a, f t a ∂μ) c
 
-namespace TwinMean
+/-- Mean over the product measure `μ.prod μ` and the translation parameter. -/
+abbrev TwinMean (μ : Measure Ω) := IntegralMean (μ.prod μ)
 
-variable {μ : Measure Ω} {f g : ℝ → Ω × Ω → ℝ} {c b : ℝ}
+namespace IntegralMean
 
-lemma const (μ : Measure Ω) [IsProbabilityMeasure μ] (c : ℝ) : TwinMean μ (fun _ _ => c) c :=
+variable {μ : Measure Ω} {f g : ℝ → Ω → ℝ} {c b : ℝ}
+
+lemma comp {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'} {p : Ω' → Ω}
+    (h : IntegralMean μ f c) (hp : MeasurePreserving p ν μ) :
+    IntegralMean ν (fun t a => f t (p a)) c :=
+  ⟨fun t => hp.integrable_comp_of_integrable (h.int t),
+    h.mean.congr (fun t => int_map hp (f t) (h.int t).aestronglyMeasurable)⟩
+
+lemma le [IsProbabilityMeasure μ] (h : IntegralMean μ f c) (hb : ∀ t a, f t a ≤ b) :
+    c ≤ b := by
+  apply h.mean.le
+  intro t
+  simpa using integral_mono (h.int t) (integrable_const b) (hb t)
+
+lemma const (μ : Measure Ω) [IsProbabilityMeasure μ] (c : ℝ) : IntegralMean μ (fun _ _ => c) c :=
   ⟨fun _ => integrable_const _, ShiftMean.of_eq (by simp)⟩
 
-lemma add (h : TwinMean μ f c) (k : TwinMean μ g b) :
-    TwinMean μ (fun t a => f t a + g t a) (c+b) :=
+lemma add (h : IntegralMean μ f c) (k : IntegralMean μ g b) :
+    IntegralMean μ (fun t a => f t a + g t a) (c + b) :=
   ⟨fun t => (h.int t).add (k.int t),
     (h.mean.add k.mean).congr (fun _ => integral_add (h.int _) (k.int _))⟩
 
-lemma mul (h : TwinMean μ f c) (w : ℝ) :
-    TwinMean μ (fun t a => w * f t a) (w*c) :=
+lemma mul (h : IntegralMean μ f c) (w : ℝ) :
+    IntegralMean μ (fun t a => w * f t a) (w * c) :=
   ⟨fun t => (h.int t).const_mul _, (h.mean.mul w).congr (fun _ => integral_const_mul ..)⟩
 
-lemma sub (h : TwinMean μ f c) (k : TwinMean μ g b) :
-    TwinMean μ (fun t a => f t a - g t a) (c-b) := by
+lemma sub (h : IntegralMean μ f c) (k : IntegralMean μ g b) :
+    IntegralMean μ (fun t a => f t a - g t a) (c - b) := by
   simpa [sub_eq_add_neg] using h.add (k.mul (-1))
 
-lemma swap [SFinite μ] (h : TwinMean μ f c) :
-    TwinMean μ (fun t a => f t a.swap) c :=
-  let mp : MeasurePreserving Prod.swap (μ.prod μ) (μ.prod μ) := ⟨by fun_prop, Measure.prod_swap⟩
-  ⟨fun t => mp.integrable_comp_of_integrable (h.int t),
-    h.mean.congr (fun t => int_map mp (f t) (h.int t).aestronglyMeasurable)⟩
+variable {ι : Type*} {s : Finset ι} {F : ι → ℝ → Ω → ℝ} {C : ι → ℝ}
 
-variable {ι : Type*} {s : Finset ι} {F : ι → ℝ → Ω × Ω → ℝ} {C : ι → ℝ}
+lemma sum (h : ∀ i ∈ s, IntegralMean μ (F i) (C i)) :
+    IntegralMean μ (fun t a => ∑ i ∈ s, F i t a) (∑ i ∈ s, C i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact ⟨fun _ => integrable_zero .., ShiftMean.of_eq (by simp)⟩
+  | @insert i s hi ih =>
+    simp_rw [Finset.sum_insert hi]
+    have rest := ih fun j hj => h j (Finset.mem_insert_of_mem hj)
+    exact (h i (Finset.mem_insert_self ..)).add rest
 
-lemma sum (h : ∀ i ∈ s, TwinMean μ (F i) (C i)) :
-    TwinMean μ (fun t a => ∑ i ∈ s, F i t a) (∑ i ∈ s, C i) :=
-  ⟨fun t => integrable_finsetSum _ (fun i hi => (h i hi).int t),
-    (ShiftMean.sum (fun i hi => (h i hi).mean)).congr
-      (fun t => integral_finsetSum _ (fun i hi => (h i hi).int t))⟩
-
-lemma random [IsProbabilityMeasure μ] {α : Type*} [Fintype α]
-    (u v : ι → α) (hne : ∀ i ∈ s, u i ≠ v i)
-    (h : ∀ i ∈ s, TwinMean μ (F i) (C i))
-    (hb : ∀ t (a : α → Ω), ∑ i ∈ s, F i t (a (u i), a (v i)) ≤ b) :
-    ∑ i ∈ s, C i ≤ b :=
-  (ShiftMean.sum (fun i hi => (h i hi).mean)).le
-    (fun t => random_pairs (fun _ => μ) s u v hne (fun i => F i t)
-      (fun i hi => (h i hi).int t) (hb t))
-
-end TwinMean
+end IntegralMean
 
 end OAI.NumberTheory.RankCircuits.Window

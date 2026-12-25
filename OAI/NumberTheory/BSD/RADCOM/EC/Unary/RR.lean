@@ -1,61 +1,267 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
+public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import OAI.NumberTheory.BSD.RADCOM.EC.H.Serre
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cartier
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Points
 
-@[expose] public section
+/-!
+Unary Riemann–Roch by adding or subtracting origins.
+-/
+
 noncomputable section
-
 namespace OAI.NumberTheory.BSD.RADCOM
-open AG Module
-
-variable {E : Curve} {F : Type} [Field F] [E.Smooth F]
+open AG AG.Space Function Module
 
 namespace AG.Line.HasDiv
 
-def hq (d : ℤ) (a : E.Point F) : ℕ → ℕ
+variable {E : Curve} {F : Type} [Field F] [E.Smooth F]
+
+open Classical in
+/-- The Riemann–Roch number in degree zero cohomology. -/
+@[expose] public def h0 (d : ℤ) (a : E.Point F) : ℕ := if d = 0 ∧ a = 0 then 1 else d.toNat
+
+/-- The Riemann–Roch numbers in every degree. -/
+@[expose] public def hq (d : ℤ) (a : E.Point F) : ℕ → ℕ
   | 0 => h0 d a
   | 1 => h0 (-d) a
   | _ + 2 => 0
 
 end AG.Line.HasDiv
-open Line.HasDiv
 
-class UnaryRR : Prop where
-  table : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d : ℤ} {a : E.Point F}, L.HasDiv d a →
-    ∀ q, Module.Finite F (L.H q) ∧ finrank F (L.H q) = hq d a q
+variable {F : Type} [Field F]
+
+private structure Step (u v : ℕ → ℕ) (r : ℕ) : Prop where
+  bound : r ≤ 1
+  more : v 0 = u 0 + r
+  less : u 1 + r = v 1 + 1
+  high (n) : u (n + 2) = v (n + 2)
+
+private lemma exact_rank {A B C : Type*}
+    [AddCommGroup A] [AddCommGroup B] [AddCommGroup C] [Module F A] [Module F B] [Module F C]
+    [Module.Finite F B] {f : A →ₗ[F] B} {g : B →ₗ[F] C} (h : Exact f g) :
+    finrank F B = finrank F f.range + finrank F g.range := by
+  rw [← h.linearMap_ker_eq, add_comm, g.finrank_range_add_finrank_ker]
+
+private lemma stepLES {A B C : ℕ → Type*}
+    [∀ n, AddCommGroup (A n)] [∀ n, AddCommGroup (B n)] [∀ n, AddCommGroup (C n)]
+    [∀ n, Module F (A n)] [∀ n, Module F (B n)] [∀ n, Module F (C n)]
+    [∀ n, Module.Finite F (A n)] [∀ n, Module.Finite F (B n)] [∀ n, Module.Finite F (C n)]
+    {i : ∀ n, A n →ₗ[F] B n} {p : ∀ n, B n →ₗ[F] C n} {δ : ∀ n, C n →ₗ[F] A (n+1)}
+    (h : LES i p δ) (h0 : finrank F (C 0) = 1) (hs : ∀ n, finrank F (C (n+1)) = 0) :
+    Step (fun n => finrank F (A n)) (fun n => finrank F (B n)) (finrank F (p 0).range) := by
+  have c n := exact_rank (h.exact_c n)
+  have t n : finrank F (p (n+1)).range = 0 ∧ finrank F (δ (n+1)).range = 0 :=
+    Nat.add_eq_zero_iff.mp ((c _).symm.trans (hs n))
+  constructor
+  · rw [← h0, c]
+    exact Nat.le_add_right ..
+  · rw [exact_rank (h.exact_b 0), LinearMap.finrank_range_of_inj h.inj_zero]
+  · rw [exact_rank (h.exact_a 0),exact_rank (h.exact_b (0+1)),(t 0).1]
+    have := c 0
+    omega
+  · intro n
+    rw [exact_rank (h.exact_a (n+1)),exact_rank (h.exact_b (n+2)),(t (n+1)).1,(t n).2,
+      zero_add, add_zero]
+
+private def pointH (L : Line (pt F)) : L.H 0 ≃ₗ[F] F :=
+  let f : L.sects →ₗ[F] F :=
+    (Fn.eval (X := pt F) (R := .self F) ()).toLinearMap.comp (L.sects.restrictScalars F).subtype
+  L.equivH0.symm.trans (.ofBijective f (L.eval_bijective (.pt _)))
+
+private lemma point_finite (L : Line (pt F)) : ∀ q, Module.Finite F (L.H q)
+  | 0 => Module.Finite.equiv (pointH L).symm
+  | q+1 => by have := L.acyclic_of_affine (.pt _) (q+1) q.succ_ne_zero; infer_instance
+
+variable {E : Curve} [E.Smooth F]
+
+private def RRline (a : E.Point F) (d : ℤ) : Line (E.X F) :=
+  (d - 1) • E.theta F + E.thetaAt a.toProj
+
+private def β (a : E.Point F) (d : ℤ) (q : ℕ) : ℕ := finrank F ((RRline a d).H q)
+
+private def rank (L : Line (E.X F)) : ℕ := finrank F (L.Hpull (E.origin F) 0).range
+
+omit [E.Smooth F] in
+private lemma rank_pos (L : Line (E.X F)) {s : (E.X F).Fn} (hs : s ∈ L.sects)
+    (hne : s (R := .self F) (0 : E.Proj F) ≠ 0) :
+    0 < rank L := by
+  let f := L.Hpull (E.origin F) 0
+  have := point_finite (L.pull (E.origin F)) 0
+  unfold rank
+  by_contra! hz
+  have ht : f.range = ⊥ := Submodule.finrank_eq_zero.mp (Nat.eq_zero_of_le_zero hz)
+  have he : L.Hpull (E.origin F) 0 (L.toH0 ⟨s,hs⟩) = 0 := by
+    have : f (L.toH0 ⟨s,hs⟩) ∈ f.range := ⟨_,rfl⟩
+    rw [ht] at this
+    exact this
+  rw [Line.Hpull_toH0, ← map_zero (L.pull (E.origin F)).toH0] at he
+  exact hne (congrArg (fun z => z.val (R := .self F) ())
+    ((L.pull (E.origin F)).toH0_bijective.1 he))
+
+private lemma RRline_one (a : E.Point F) : RRline a 1 = E.thetaAt a.toProj := by
+  simp [RRline]
+
+private lemma RRline_zero : RRline (0 : E.Point F) 0 = 0 := by
+  simp [RRline]
+
+omit [E.Smooth F] in
+private lemma theta_rank (n : ℕ) : finrank F ((n • E.theta F).H 0) = max n 1 := by
+  rw [← (n • E.theta F).equivH0.finrank_eq, finrank_eq_card_basis (E.monoBasis F n)]
+  simp
+
+section
+variable (a : E.Point F)
+
+private lemma beta_one (q : ℕ) : β a 1 q = if q = 0 then 1 else 0 := by
+  let e := translateIso (-(E.points F a))
+  rw [β, RRline_one]
+  change finrank F (((E.theta F).pull e.hom).H q) = _
+  rw [← ((E.theta F).HpullEquiv e q).finrank_eq]
+  split_ifs with h
+  · subst q
+    have t := theta_rank (E := E) (F := F) 1
+    rw [one_smul] at t
+    exact t
+  · have := E.theta_acyclic F q h
+    exact finrank_zero_of_subsingleton
+
+private lemma step (d : ℤ) : Step (β a d) (β a (d+1)) (rank (RRline a (d+1))) := by
+  have fin (L : Line (E.X F)) (q) : Module.Finite F (L.H q) := Bundle.finite_H_field L.bundle _
+  have hm : E.sz F ∈ (RRline a (d+1) - RRline a d).sects := by
+    have : RRline a (d+1) - RRline a d = E.theta F := by
+      simp only [RRline, add_sub_cancel_right, sub_smul, one_smul]
+      abel
+    rw [this]
+    exact E.sz_mem F
+  let N := (RRline a (d+1)).pull (E.origin F)
+  have := point_finite N
+  exact stepLES (Line.les hm (E.divisor_origin F))
+    ((pointH N).finrank_eq.trans (finrank_self _))
+    (fun q => by
+      have := N.acyclic_of_affine (.pt _) (q+1) q.succ_ne_zero
+      exact finrank_zero_of_subsingleton)
+
+private lemma prev (d : ℤ) : Step (β a (d-1)) (β a d) (rank (RRline a d)) := by
+  simpa using step a (d-1)
+
+private lemma euler (d : ℤ) : (β a d 0 : ℤ) - β a d 1 = d := by
+  induction d using Int.inductionOn' with
+  | b => exact 1
+  | zero => simp [beta_one]
+  | succ k _ _ => obtain ⟨_,_,_,_⟩ := step a k; omega
+  | pred k _ _ => obtain ⟨_,_,_,_⟩ := prev a k; omega
+
+private lemma high (d : ℤ) (q : ℕ) : β a d (q+2) = 0 := by
+  induction d using Int.inductionOn' with
+  | b => exact 1
+  | zero => simp [beta_one]
+  | succ k _ ih => rwa [← (step a k).high]
+  | pred k _ ih => rwa [(prev a k).high]
+
+open Classical in
+private lemma beta_zero : β a 0 0 = if a = 0 then 1 else 0 := by
+  split_ifs with ha
+  · subst a
+    rw [β, RRline_zero]
+    have t := theta_rank (E := E) (F := F) 0
+    rw [zero_smul] at t
+    exact t
+  · have he := (prev a 1).more
+    rw [beta_one, RRline_one, sub_self, ite_eq_left rfl] at he
+    have hn := rank_pos _ (E.zAt_mem a.toProj)
+      (fun h => ha ((E.zAt_eq_zero_point a 0).mp h).symm)
+    omega
+
+private lemma beta_neg_one : β a (-1) 0 = 0 := by
+  have he := (prev a 0).more
+  rw [beta_zero, zero_sub] at he
+  split_ifs at he with ha
+  · subst a
+    rw [RRline_zero] at he
+    have hn : 0 < rank (0 : Line (E.X F)) := rank_pos _ Line.one_mem one_ne_zero
+    omega
+  · omega
+
+private lemma beta_pos (d : ℤ) (hd : 0 < d) : β a d 1 = 0 := by
+  induction d using Int.inductionOn' with
+  | b => exact 1
+  | zero => simp [beta_one]
+  | pred => omega
+  | succ k hk ih =>
+    obtain ⟨_,_,_,_⟩ := step a k
+    omega
+
+private lemma beta_neg (d : ℤ) (hd : d < 0) : β a d 0 = 0 := by
+  induction d using Int.inductionOn' with
+  | b => exact -1
+  | zero => exact beta_neg_one a
+  | succ => omega
+  | pred k hk ih =>
+    have := (prev a k).more
+    omega
+
+open Line.HasDiv in
+private lemma beta_table (d : ℤ) (q : ℕ) : β a d q = hq d a q := by
+  have he := euler a d
+  match q with
+  | 0 | 1 =>
+    rw [hq, h0]
+    rcases lt_trichotomy d 0 with hd|rfl|hd
+    · have := beta_neg a d hd
+      split_ifs <;> omega
+    · rw [beta_zero] at he
+      have := beta_zero a
+      by_cases ha : a = 0 <;> simp only [neg_zero, true_and, ha, ↓reduceIte] at * <;> omega
+    · have := beta_pos a d hd
+      split_ifs <;> omega
+  | q+2 => exact high a d q
+
+end
 
 namespace AG.Line.HasDiv
 
-variable [UnaryRR] {L : Line (E.X F)} {d : ℤ} {a : E.Point F} (h : L.HasDiv d a)
+variable {L : Line (E.X F)} {d : ℤ} {a : E.Point F} (h : L.HasDiv d a)
 include h
 
-lemma finite_H (q : ℕ) : Module.Finite F (L.H q) := (UnaryRR.table h q).1
+private lemma table (q : ℕ) : Module.Finite F (L.H q) ∧ finrank F (L.H q) = hq d a q := by
+  have h' : (RRline a d).HasDiv d a := by
+    rw [Line.HasDiv, RRline, map_add, map_zsmul]
+    rfl
+  obtain ⟨e⟩ := Line.nonempty_H_equiv (h.pic_eq h') q
+  exact ⟨Bundle.finite_H_field L.bundle _, e.finrank_eq.trans (beta_table ..)⟩
 
-lemma finrank_H (q : ℕ) : finrank F (L.H q) = hq d a q := (UnaryRR.table h q).2
+public lemma finite_H (q : ℕ) : Module.Finite F (L.H q) := (table h q).1
 
-lemma subsingleton_H_iff (q : ℕ) : Subsingleton (L.H q) ↔ hq d a q = 0 := by
+public lemma finrank_H (q : ℕ) : finrank F (L.H q) = hq d a q := (table h q).2
+
+public lemma subsingleton_H_iff (q : ℕ) : Subsingleton (L.H q) ↔ hq d a q = 0 := by
   have := finite_H h q
   rw [← finrank_zero_iff (R := F), finrank_H h]
 
-lemma acyclic (hd : 0 < d) : L.Acyclic
+public lemma acyclic (hd : 0 < d) : L.Acyclic
   | 0, e => (e rfl).elim
   | 1, _ => (subsingleton_H_iff h _).mpr (by
       simp [hq, h0, hd.ne', Int.toNat_of_nonpos (neg_nonpos.mpr hd.le)])
   | _ + 2, _ => (subsingleton_H_iff h _).mpr rfl
 
-lemma finrank_H_pos (hd : 0 < d) : finrank F (L.H 0) = d.toNat := by
+public lemma finrank_H_pos (hd : 0 < d) : finrank F (L.H 0) = d.toNat := by
   simp [finrank_H h, hq, h0, hd.ne']
 
-lemma concentrated_one (hd : d < 0) : L.Concentrated 1
+public lemma concentrated_one (hd : d < 0) : L.Concentrated 1
   | 0, _ => (subsingleton_H_iff h _).mpr (by simp [hq, h0, hd.ne, Int.toNat_of_nonpos hd.le])
   | 1, e => (e rfl).elim
   | _ + 2, _ => (subsingleton_H_iff h _).mpr rfl
 
-lemma finrank_H_neg (hd : d < 0) : finrank F (L.H 1) = (-d).toNat := by
+public lemma finrank_H_neg (hd : d < 0) : finrank F (L.H 1) = (-d).toNat := by
   simp [finrank_H h, hq, h0, hd.ne]
 
-lemma vanishes (hd : d = 0) (ha : a ≠ 0) : L.Vanishes := by
+public lemma vanishes (hd : d = 0) (ha : a ≠ 0) : L.Vanishes := by
   intro q
   apply (subsingleton_H_iff h _).mpr
   match q with
@@ -63,4 +269,5 @@ lemma vanishes (hd : d = 0) (ha : a ≠ 0) : L.Vanishes := by
   | _ + 2 => rfl
 
 end AG.Line.HasDiv
+
 end OAI.NumberTheory.BSD.RADCOM

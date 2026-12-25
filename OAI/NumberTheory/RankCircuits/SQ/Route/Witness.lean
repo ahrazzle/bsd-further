@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,14 +10,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 namespace PaidFlag
 
@@ -32,7 +29,7 @@ theorem sup (u : k.PaidFlag s U) (v : k.PaidFlag s V) :
     k.PaidFlag s (U ⊔ V) :=
   ⟨u.fits.sup v.fits, fun t => Paid.sup ok (u.cut t) (v.cut t)⟩
 
-omit ok [Soundness] in
+omit ok in
 theorem shift (u : k.PaidFlag s U) {a} (small : k.f.Mod a) :
     k.PaidFlag s (U.shift a (by xtrop only [small])) :=
   ⟨u.fits.shift small, fun _ => by rw [Flag.cut_shift]; apply u.cut⟩
@@ -41,10 +38,8 @@ end PaidFlag
 
 namespace Sweep
 
-omit [Soundness] in
 def lag (q : k.Sweep I) := q.dt + q.η
 
-omit [Soundness] in
 theorem lag_ok (q : k.Sweep I) : 0 ≤ q.lag ∧ q.lag ≤ 1 ∧ k.g.Tiny q.lag ∧ z.G.Mod q.lag := by
   unfold lag
   xtrop only [q.dt_ok,q.fine]
@@ -59,7 +54,6 @@ def probe (i d h) := u.answer i d ⊓ u.frame i h
 @[legal] theorem legal_frame : Legal u.frame := Deck.legal_pi fun i => by unfold frame; legal
 @[legal] theorem legal_probe : Legal u.probe := by unfold probe; legal
 
-omit [Soundness] in
 theorem clip_bound (q : k.Sweep I) (i h) : |(q.circle i).clip h| ≤ q.radius i := by
   unfold Span.clip
   cash only [(q.radius_ok i).1]
@@ -84,8 +78,6 @@ theorem ceiling_paid (i) : k.PaidFlag (q.s i) (u.ceiling i) :=
 
 theorem frame_paid (i h) : k.PaidFlag (q.s i) (u.frame i h) :=
   (u.target_paid pd i).shift (by xtrop only [clip_bound q i h,q.radius_ok i])
-
-variable [Tight]
 
 theorem answer_paid (i d) : k.PaidFlag (q.s i) (u.answer i d) :=
   (u.portrait pd i d).paid

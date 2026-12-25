@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Gate.House
@@ -10,11 +11,11 @@ open OAI.NumberTheory.RankCircuits Spectrum
 
 structure ConcertHost [WAPI] (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (d : ℕ) where
   scene : Scene
-  costs : Config.Costs scene K
-  desk : DeskTheory.Proof.Kit costs
+  costs : XCfg.Costs scene K
+  desk : DeskTheory.Proof.XKit costs
   chart : Wind.Chart scene (Housing.Axis d)
   tripods : Sharp.Tripods scene
-  estate : DeskTheory.Proof.Estate desk
+  estate : DeskTheory.Proof.XEstate desk
   spirit {D Z : ℝ} (h : 0 < D) (k : 0 < Z) :
     Apex.Spirit (ι := Housing.Axis d) {
       K := K

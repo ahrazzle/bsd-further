@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Slide.Setup
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Value
 
 /-!
 # Middle slide valuation
@@ -21,19 +23,15 @@ open Fan Dusk Rostrum
 variable (a : Slide)
 
 /-- Middle holder. Branch profile restricted to window only. -/
-def middle (s : ℝ) : Span Base :=
-  ⟨s • a.site 1, s • a.site a.κ, arrow a.window (s • a.f), 0⟩
+def middle (s : ℝ) : Span Base := ⟨s • a.site 1, s • a.site a.κ, arrow a.window (s • a.f), 0⟩
 
 /-- Endpoint without bias. -/
-def endpoint (s t : ℝ) : Span Base :=
-  ⟨s • a.site t, s • a.site t, a.depth s t, a.depth s t⟩
+def endpoint (s t : ℝ) : Span Base := ⟨s • a.site t, s • a.site t, a.depth s t, a.depth s t⟩
 
 /-- Endpoint with added stamp at center for calibration. -/
-def calibrate (s t : ℝ) : Span Base :=
-  ⟨s • a.site t, s • harbor a.u, a.depth s t, 0⟩
+def calibrate (s t : ℝ) : Span Base := ⟨s • a.site t, s • harbor a.u, a.depth s t, 0⟩
 
-def charge : ℝ :=
-  a.m * ∫ q, (a.J q - a.J₂ q)⁺ ∂Λ Base
+def charge : ℝ := a.m * ∫ q, (a.J q - a.J₂ q)⁺ ∂Λ Base
 
 variable (p : Nat.Primes)
 
@@ -142,8 +140,7 @@ private lemma due_int (c : ℝ) {x y : Span Base} (hx : x.OK (a.shell p)) (hy : 
     (((hy.integrable_j sh).sub (hx.integrable_j sh)).pos_part.const_mul _)
 
 private def anchor (c s : ℝ) (q : Base) : ℝ :=
-  (c * (a.calibrate s 1).h q + a.m * (a.calibrate s 1).j q) -
-    (c + a.m) * ⟪s • harbor a.u,q⟫
+  (c * (a.calibrate s 1).h q + a.m * (a.calibrate s 1).j q) - (c + a.m) * ⟪s • harbor a.u,q⟫
 
 private lemma split_int (c s : ℝ) :
     IntegrableOn (a.anchor c s) (a.shell p) (Λ Base) ∧
@@ -234,8 +231,7 @@ end Valid
 variable {p} {K : Type} [Field K] (D : Deck) {α : Type}
 
 /-- Middle ledger N (no bias). -/
-abbrev holder (σ : K →+* Cp p) (s : ℝ) (x : α → 𝓞 K) :=
-  (a.middle s).tag D.frm σ a.m x
+abbrev holder (σ : K →+* Cp p) (s : ℝ) (x : α → 𝓞 K) := (a.middle s).tag D.frm σ a.m x
 
 variable [NumberField K]
 
@@ -253,7 +249,7 @@ lemma holder_eq [BranchAPI] (σ : K →+* Cp p) (s : ℝ) (x : α → 𝓞 K) :
   congrArg (_ + ·) ((branchLaw D.frm σ).zero _ x a.m)
 
 namespace Valid
-variable {a} (ha : a.Valid) [BoxPriceAPI]
+variable {a} (ha : a.Valid)
 include ha
 
 lemma long_ledger (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s)
@@ -262,13 +258,13 @@ lemma long_ledger (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s
   rw [leg_tag, cash_move, neg_neg, mul_one, add_assoc, ← map_add, mul_sub, sub_add_cancel,
     ← ha.extra_long p K hs]
   exact (le_add_of_nonneg_left (token_nn _)).trans
-    (tag_extra D.frm σ dvd hx (a.isShell p) (a.ok_middle p s) (a.ok_endpoint p s 1))
+    (Down.insertion D.frm σ _ (a.isShell p) dvd hx (a.ok_middle p s) (a.ok_endpoint p s 1))
 
 lemma short_ledger [Density] (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s)
     {x : α → 𝓞 K} (hx : Fits a.side x) :
     a.holder D σ s x ≤ a.leg D σ s a.κ x + cash (s * (a.loss + a.bias K - a.charge)) := by
   rw [leg_tag, add_assoc, ← map_add]
-  have h := tag_extra D.frm σ dvd hx (a.isShell p) (a.ok_endpoint p s a.κ) (a.ok_middle p s)
+  have h := Down.insertion D.frm σ _ (a.isShell p) dvd hx (a.ok_endpoint p s a.κ) (a.ok_middle p s)
   refine (le_add_of_nonneg_left (token_nn _)).trans (h.trans (add_le_add le_rfl (cash_le_cash ?_)))
   linear_combination ha.extra_sum p K hs
 
@@ -282,7 +278,7 @@ lemma leg_price [BranchAPI] (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (
   rw [leg, ← e, add_right_comm, cost_cash]
   change cost d ((a.calibrate s t).tag D.frm σ a.m (OAI.NumberTheory.HeckeWeil.Tile.read : OAI.NumberTheory.HeckeWeil.Tile.Box K a.side → _))
     + _ = _
-  rw [cost_tag D.frm σ d dvd (a.isShell p) (a.ok_calibrate p s t),
+  rw [Down.cost_tag D.frm σ _ (a.isShell p) d dvd (a.ok_calibrate p s t),
     ha.calibrate_quote p K hs ht, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]
 
 end Valid

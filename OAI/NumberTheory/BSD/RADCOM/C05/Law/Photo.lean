@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Moment
@@ -63,12 +64,14 @@ abbrev E (i : ℕ) : Deck := (P i).step
 def G : Labels n P.D := fun i => (P i).color
 
 /-- Moment comparison with call-price realization on step labels. -/
-structure Success (l : Filter ℕ) (β : ℝ) (M : ℕ → ℝ)
-    (H : Labels n P.E) : Prop where
+structure Success (l : Filter ℕ) (β : ℝ) (M : ℕ → ℝ) (H : Labels n P.E) : Prop where
   moments : Moments l β M P.G H
-  err (x : Test n) (t : ℝ) :
-    Tendsto (fun i => ∑ e, |(P i).call e x t -
-      (P.E i).w e * max (t + eval (H i e) x) 0|) l (𝓝 0)
+  err (x : Test n) (t : ℝ)
+    : Tendsto
+      (fun i =>
+        ∑ e, |(P i).call e x t -
+          (P.E i).w e * max (t + eval (H i e) x) 0|)
+      l (𝓝 0)
 
 end Album
 

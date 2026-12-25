@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Homing
@@ -13,12 +14,14 @@ namespace OAI.NumberTheory.RankCircuits.Sharp
 open DeskTheory Encoder Spectrum NumberField
 open Flow (Test Read)
 
-variable {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
-    {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
+variable
+  {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
+  {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
 
-variable {ϖ : 𝓞 K} [PrismAPI] [Laws P]
-    {soft : Bool} {m L : ℕ} {a g : ℝ} {b : Band}
-    {d : Design K} {l : Layout L d} {table : Responses K} {A C : ℝ}
+variable
+  {ϖ : 𝓞 K} [PrismAPI] [Laws P]
+  {soft : Bool} {m L : ℕ} {a g : ℝ} {b : Band} {d : Design K}
+  {l : Layout L d} {table : Responses K} {A C : ℝ}
 
 /-- Valid layouts give working perturbation gates. -/
 lemma Games.works (games : Games K T P) (ι : K →+* F)

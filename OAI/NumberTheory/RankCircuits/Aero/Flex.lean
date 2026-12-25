@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Board
@@ -64,34 +65,3 @@ lemma solders_convoy (h : Mix u t w j) :
   | tap =>
     simp only [solders_one,solder]
     exact d.prong_convoy hu r _ _ _ le_rfl
-
-variable [Finite α] [Nonempty α] {c a b : Config S K α}
-
-lemma board_convoy (ha : a.Good) (hb : b.Good) (h : Config.Mix u a b c) (g : Mix u t w j) :
-    ∃ fee, Tendsto fee r.f (𝓝 0) ∧
-      ∀ n, ∀ᶠ i in r.f, Convoy (d.window hu i)
-        (d.board i n a t) (d.board i n b w) (d.board i n c j) (fee i) := by
-  obtain ⟨fee,hf⟩ := d.couple hu ha hb h
-  refine ⟨fee,(hf r).1,fun n => ?_⟩
-  filter_upwards [(hf r).2,d.solders_convoy n hu r g] with i h₁ h₂
-  simpa only [add_zero] using! (h₁.issue feed).add h₂
-
-lemma board_stasis (c : Config S K α) (t : Extras S R L α) :
-    Convoy (d.window hu i) (d.board i n c t) (d.board i n c t) (d.board i n c t) 0 :=
-  ((d.stasis hu i c).issue feed).plus (d.solders_stasis i n hu t)
-
-include hu in
-lemma board_bridge (c : Config S K α) {z : Signal R L α} {x y a b e : ℝ}
-    (hx : Has t n z ⟨S.core x,a⟩)
-    (hy : Has t n z ⟨S.core y,b⟩)
-    (h : e ≤ (1-u)*a + u*b) :
-    ∀ᶠ i in r.f,
-      play (d.board i n c t + d.prong i ⟨S.core ((1-u)*x+u*y),e⟩ z) ≤
-        play (d.board i n c t) := by
-  filter_upwards [d.prong_convoy hu r z x y h] with i hi
-  have g := (d.board_stasis i n hu c t).plus hi
-  rw [(d.board_has i n c hx).eq, (d.board_has i n c hy).eq] at g
-  by_contra! bad
-  obtain ⟨w,h₁,h₂⟩ := EReal.exists_between_coe_real bad
-  apply h₂.not_ge
-  exact (g.le echo h₁.le h₁.le).trans_eq (congrArg _ (by ring))

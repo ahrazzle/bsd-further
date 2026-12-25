@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Pitch
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
 open scoped Topology
 
@@ -18,7 +18,6 @@ variable {p : Nat.Primes}
 variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
-
 
 lemma patch_norm (M : Model S (Cp p)) (F : Frame S) (x : M.A)
     (loc : ∀ r > (0:ℝ), ∃ b : Band, r ∈ b ∧ ‖M.act.e F (F.slab b) x‖ < 1)

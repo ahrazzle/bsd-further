@@ -11,8 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Plus
 Inverses, operation on cuts, degree control, subquotients, sums.
 -/
 
-set_option maxHeartbeats 60000
-
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
@@ -64,27 +62,7 @@ theorem reg_im : W.Reg B f.im := by
 theorem reg_ker : W.Reg A f.ker :=
   h.reg_comap h.right.reg_bot
 
-theorem map_supermod (x : W.Reg A X) (y : W.Reg B Y) :
-    W.deg A X + W.deg B Y ≤
-      W.deg A (X ⊓ f.comap Y) + W.deg B (Y ⊔ f.map X) + W.pole A B f := by
-  have x' := h.below.reg_iff.mpr x
-  rw [h.pole_eq]
-  linarith [h.integral.map_supermod x' y, h.below.deg_diff_le x',
-    h.below.deg_le (x'.inf (h.integral.reg_comap y))]
-
-theorem deg_ker_im :
-    W.d A ≤ W.deg A f.ker + W.deg B f.im + W.pole A B f := by
-  have := h.map_supermod h.left.reg_full h.right.reg_bot
-  rwa [W.deg_full, h.right.deg_bot, add_zero, bot_sup_eq, Arr.map_full h.on.src,
-    ← Arr.ker, inf_eq_right.mpr h.reg_ker.le] at this
-
 /-! ## Subquotients -/
-
-section
-variable (x : W.Reg A X) (y : W.Reg B Y) (le : f.map X ≤ Y)
-include x y le
-
-end
 
 /-! ## Cancellation -/
 
@@ -94,19 +72,8 @@ theorem pole_postcomp_le (k : W.Integral B C g) :
 
 /-! ## Pairing -/
 
-section
-variable (k : W.Rational C D g)
-include k
-
-theorem plus : W.Rational (A ⊞ C) (B ⊞ D) (f ⊞ g) :=
-  (h.below.plus k.below).rational (h.integral.plus k.integral)
-
-end
-
 theorem copair (k : W.Rational C B g) : W.Rational (A ⊞ C) B (f.copair g) :=
   (h.below.plus k.below).rational (h.integral.copair k.integral)
-
-/-! ## Rational cancellation -/
 
 end Rational
 end OAI.NumberTheory.BSD.RADCOM.Coh

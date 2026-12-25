@@ -9,13 +9,13 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.North.Over
-open Function Filter Topology
 
 variable (p : Nat.Primes)
 
 open IntermediateField Module
 
-@[expose] def Uniformizer (K : Subfield ℂ) (z : ℂ) : Prop :=
+@[expose]
+def Uniformizer (K : Subfield ℂ) (z : ℂ) : Prop :=
   z ∈ K ∧ z ≠ 0 ∧ v p z < 1 ∧ ∀ x ∈ K, v p x < 1 → v p x ≤ v p z
 
 lemma uniformizer_snow : Uniformizer p (snow p) (p : ℕ) := by

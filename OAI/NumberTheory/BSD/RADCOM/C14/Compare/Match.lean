@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Second
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Column
@@ -18,7 +19,8 @@ open LitMult Filter
 variable {E : Curve} {p : Nat.Primes}
 
 /-- Column match on every sector and pair of labels used. -/
-@[expose] public def Pairing.Match (R : Pairing E.dyadic p) (q : ℕ) : Prop :=
+@[expose]
+public def Pairing.Match (R : Pairing E.dyadic p) (q : ℕ) : Prop :=
   ∀ g ∈ R.labels, ∀ S ∈ R.sectors, ∀ v ∈ S, ∀ d : Coord,
     Matches v q (d.label (R.g g S).val) (d.label g.val)
 
@@ -57,28 +59,29 @@ private lemma grid_choice (E : Curve) :
     obtain ⟨z,-,rfl⟩ := Finset.mem_map.mp hg
     exact ⟨i (f z),Finset.mem_map_of_mem i (Finset.mem_univ _),hf z⟩
 
-public theorem pairing (E : Curve) :
-    ∀ᶠ p in cofinite, ∃ R : Pairing E.dyadic p, R.Correct ∧ R.Match p.val ∧
-      (Pairing.plain p R.labels).Match 1 := by
-  obtain ⟨s,hs,grid⟩ := grid_choice E
-  have low : ∀ᶠ p in cofinite, ∀ g ∈ s, ∀ (d : Coord) (v : Abs (some p)),
-      UnitDen v (d.label g.val) :=
+public theorem pairing (E : Curve)
+    : ∀ᶠ p in cofinite, ∃ R : Pairing E.dyadic p, R.Correct ∧ R.Match p.val ∧
+        (Pairing.plain p R.labels).Match 1 := by
+  obtain ⟨s, hs, grid⟩ := grid_choice E
+  have low
+      : ∀ᶠ p in cofinite, ∀ g ∈ s, ∀ (d : Coord) (v : Abs (some p)),
+        UnitDen v (d.label g.val) :=
     s.eventually_all.mpr fun _ _ => eventually_all.mpr fun _ => cofinite_unitDen _
-  have high : ∀ᶠ p in cofinite, ∀ g ∈ s, ∀ g' ∈ s, ∀ (d : Coord) (v : Abs (some p)),
-      E.gal v.frob g.val = g'.val → Matches v p.val (d.label g'.val) (d.label g.val) := by
-    refine s.eventually_all.mpr fun g hg => s.eventually_all.mpr fun g' _ =>
-      eventually_all.mpr fun d => ?_
+  have high
+      : ∀ᶠ p in cofinite, ∀ g ∈ s, ∀ g' ∈ s, ∀ (d : Coord) (v : Abs (some p)),
+        E.gal v.frob g.val = g'.val → Matches v p.val (d.label g'.val) (d.label g.val) := by
+    refine s.eventually_all.mpr fun g hg =>
+      s.eventually_all.mpr fun g' _ => eventually_all.mpr fun d => ?_
     filter_upwards [low, cofinite_matches (d.label g'.val) (d.label g.val)] with p l m v e
     apply m
     rw [← e]
     exact residue _ _ _ (l _ hg d v)
   filter_upwards [grid,low,high] with p gr l h
-  obtain ⟨u,cov,e⟩ := gr
+  obtain ⟨u, cov, e⟩ := gr
   choose! f mem sends using e
-  refine ⟨⟨s,u,f⟩, ⟨hs,cov,sends⟩, ?_, ?_⟩
+  refine ⟨⟨s, u, f⟩, ⟨hs, cov, sends⟩, ?_, ?_⟩
   · intro g hg S hS v hv d
-    exact h g hg _ (mem g hg S hS) d v
-      (zpow_one v.frob ▸ sends g hg S hS v hv)
+    exact h g hg _ (mem g hg S hS) d v (zpow_one v.frob ▸ sends g hg S hS v hv)
   · intro g hg _ _ v _ d
     exact (l g hg d v).refl
 

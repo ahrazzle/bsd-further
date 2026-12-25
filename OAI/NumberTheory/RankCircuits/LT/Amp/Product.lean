@@ -8,8 +8,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Stone
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 variable {A B D : Amp X} {s t : Set X} {f g : X → ℂ} {C C' : ℝ}
 
@@ -44,7 +42,7 @@ lemma prodAux (h : A.Bound C s) (h' : B.Bound C' t) :
   exact h'.le (by fun_prop) hr (fun y hy => b _ ⟨hx,hy⟩)
 
 def prod (A : Amp X) (B : Amp Y) : Amp (X × Y) :=
-  build (fun f => A fun x => B fun y => f (x,y)) (by
+  build (fun f => A fun x => B fun y => f (x, y)) (by
     constructor
     · intro f g hf hg
       rw [← eval_add A (by fun_prop) (by fun_prop)]
@@ -52,9 +50,9 @@ def prod (A : Amp X) (B : Amp Y) : Amp (X × Y) :=
     · intro c f hf
       rw [← eval_left A _ (by fun_prop)]
       exact congrArg A (funext fun x => B.eval_left _ (by fun_prop))
-    obtain ⟨_,_,hs,h⟩ := A.bounded
-    obtain ⟨_,_,ht,h'⟩ := B.bounded
-    exact ⟨_,_,hs.prod ht,prodAux h h'⟩)
+    obtain ⟨_, _, hs, h⟩ := A.bounded
+    obtain ⟨_, _, ht, h'⟩ := B.bounded
+    exact ⟨_, _, hs.prod ht, prodAux h h'⟩)
 
 lemma prod_apply (A : Amp X) (B : Amp Y) {f : X × Y → ℂ} (hf : Continuous f) :
     A.prod B f = A (fun x => B (fun y => f (x,y))) := by
@@ -121,20 +119,24 @@ def prodBilin : Amp X →ₗ[ℂ] Amp Y →ₗ[ℂ] Amp (X × Y) :=
   LinearMap.mk₂ ℂ prod
     (by
       intro A A' B
-      apply ext_prod; intro f g hf hg
-      simp only [add_apply,prod_apply_mul _ _ hf hg,add_mul])
+      apply ext_prod
+      intro f g hf hg
+      simp only [add_apply, prod_apply_mul _ _ hf hg, add_mul])
     (by
       intro c A B
-      apply ext_prod; intro f g hf hg
-      simp only [smul_apply,prod_apply_mul _ _ hf hg,mul_assoc])
+      apply ext_prod
+      intro f g hf hg
+      simp only [smul_apply, prod_apply_mul _ _ hf hg, mul_assoc])
     (by
       intro A B B'
-      apply ext_prod; intro f g hf hg
-      simp only [add_apply,prod_apply_mul _ _ hf hg,mul_add])
+      apply ext_prod
+      intro f g hf hg
+      simp only [add_apply, prod_apply_mul _ _ hf hg, mul_add])
     (by
       intro c A B
-      apply ext_prod; intro f g hf hg
-      simp only [smul_apply,prod_apply_mul _ _ hf hg,mul_left_comm _ c])
+      apply ext_prod
+      intro f g hf hg
+      simp only [smul_apply, prod_apply_mul _ _ hf hg, mul_left_comm _ c])
 
 @[simp] lemma prodBilin_apply (A : Amp X) (B : Amp Y) : prodBilin A B = A.prod B := rfl
 

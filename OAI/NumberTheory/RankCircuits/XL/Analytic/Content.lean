@@ -17,7 +17,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Analytic
 
 namespace FieldChart
 
-open Auto
 open Nat (Primes)
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
@@ -82,21 +81,17 @@ open FieldChart OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
 theorem passive [Weighted] : Passive where
   based_fg := based_fg
-  jX_mem := jX_mem
   residue hw _ hf := residue hw hf
-  nontriv_full := nontriv_full
   uniformizer {w} hw {N} hN {K} hK h := by
     have : NeZero N := ⟨by omega⟩
     exact uniformizer hw hN hK h
   finite_support {f} hf {N} hN := by
     have : NeZero N := ⟨hN.ne'⟩
     exact finite_support N hf
-  constant := constant
   gauss_nonarch := gauss_nonarch
   gauss_const := gauss_const
   gauss_value hv _ _ hf := gauss_value hv hf
-  haupt_mem hb _ hK := by
-    simpa only [inv_inv] using inv_mem (edge_mem hb Edge.inv_haupt hK)
+  haupt_mem hb _ hK := by simpa only [inv_inv] using inv_mem (edge_mem hb Edge.inv_haupt hK)
   tips_mem hb _ hK _ hc := tip_mem hb hK hc
   tips_zero := tip_zero
   cusp_iff hb _ hw := cusp_iff hb hw

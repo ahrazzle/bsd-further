@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.IntegralDefs
@@ -27,8 +28,7 @@ structure Duel (o : Root W G) where
 
 variable {o : Root W G}
 
-def Root.initial (o : Root W G) : Duel o :=
-  ⟨⟨o.A, o.Z⟩, ⟨o.A, o.Z⟩, o.Z⟩
+def Root.initial (o : Root W G) : Duel o := ⟨⟨o.A, o.Z⟩, ⟨o.A, o.Z⟩, o.Z⟩
 
 /-- Invariant cut on an anchor. -/
 structure Shore.Inv (s : Shore o) (x : W.G.Cut) : Prop where
@@ -75,8 +75,7 @@ structure Duel.Base [TopologicalSpace G] [CompactSpace G] [MetrizableSpace G] (d
 def Root.Solved (o : Root W G) : Prop :=
   ∃ U : Label (gen o.A).End G, U.IntegralOn o.A ∧ o.Z.Splits U
 
-def Shore.pad (s : Shore o) (P : W.C.Ob) : Shore o :=
-  ⟨P * s.B, (s.U.insertFactor (gen P)).rehost _⟩
+def Shore.pad (s : Shore o) (P : W.C.Ob) : Shore o := ⟨P * s.B, (s.U.insertFactor (gen P)).rehost _⟩
 
 def Duel.padLeft (d : Duel o) (P : W.C.Ob) : Duel o :=
   ⟨d.l.pad P, d.r, (d.V.tensorLeft (gen P)).rehost _⟩
@@ -85,7 +84,6 @@ def Duel.padRight (d : Duel o) (Q : W.C.Ob) : Duel o :=
   ⟨d.l, d.r.pad Q, (d.V.insertFactor (gen Q)).rehost _⟩
 
 /-- Expand both shores, first right then left. -/
-def Duel.pad (d : Duel o) (P Q : W.C.Ob) : Duel o :=
-  (d.padRight Q).padLeft P
+def Duel.pad (d : Duel o) (P Q : W.C.Ob) : Duel o := (d.padRight Q).padLeft P
 
 end OAI.NumberTheory.BSD.RADCOM.Split

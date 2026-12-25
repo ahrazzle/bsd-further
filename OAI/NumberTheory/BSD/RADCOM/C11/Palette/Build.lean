@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C12.GraphMul
@@ -33,7 +33,7 @@ section Criterion
 variable {D : Coh}
   {S : Shell D.G} {Q : D.G.Ob} {c : Chart S ℝ} {d : S.F → D.C.Ob}
 
-theorem Display.build [ChartTheory] [D.Strict] (hc : c.Law) (rk : Q.rk = 1)
+theorem Display.build [D.Strict] (hc : c.Law) (rk : Q.rk = 1)
     (form : ∀ {A}, S.Ok A → D.Form (d A) (Q * S.η A))
     (reg : ∀ {A x}, c.Reg A x → D.Reg (d A) (Q.full * x))
     (deg : ∀ {A x}, c.Reg A x → D.deg (d A) (Q.full * x) = c.deg A x)
@@ -73,7 +73,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W V : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
   {p : S.F → Pack F L}
 
-theorem Packed.build [Pack.Theory.{u}]
+theorem Packed.build
     (hd : Display Q c d) (tgt : ∀ {A}, S.Ok A → (p A).tgt = d A)
     (wit : ∀ {A x}, c.Reg A x → (p A).Wit (Q.full * x))
     (plus : ∀ {A B}, S.Ok A → S.Ok B →
@@ -120,13 +120,13 @@ theorem chart {G : Sheet} {S : Shell G} {c : Chart S ℝ}
 section
 variable {D : Coh} {s t : D.G.Slice} {f g : D.G.Arr}
 
-theorem isom [ChartTheory] [D.Strict] {A B A' B'}
+theorem isom [D.Strict] {A B A' B'}
     (w : CompareSlices s t f g)
     (hs : D.chart.Sliced A s A') (ht : D.chart.Sliced B t B') (hf : D.Isom A B f) :
     D.Isom A' B' g :=
   D.chart_isom.mp (w.chart (chart_law D) hs ht (D.chart_isom.mpr hf))
 
-theorem pack [ChartTheory] [Pack.Theory.{u}]
+theorem pack
     [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W V : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
     {A B A' B' : Pack F L}
@@ -192,14 +192,13 @@ variable {D : Coh} {S T R : Shell D.G} {Q Q' : D.G.Ob}
 
 section Display
 
-variable [D.Strict] [Chart.FreeTheory] [ChartTheory]
+variable [D.Strict]
 
 namespace Display
 
 variable (hd : Display Q c d) (hc : c.Law) {A : S.Free}
 include hd hc
 
-omit [ChartTheory] in
 theorem sliceOk (ha : (S.free c.Reg).Ok A) :
     D.chart.SliceOK (d A.base) (Q.whole * A.slice) := by
   have a := (Chart.FreeTheory.ok_iff hc _).mp ha
@@ -281,14 +280,12 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     (p : S.F → Pack F L) (A : S.Free) : Pack F L :=
   (p A.base).slice (Q.whole * A.slice)
 
-variable [Chart.FreeTheory] [Pack.Theory.{u}]
-
 namespace Packed
 
 variable (hp : Packed Q c d p) (hc : c.Law) (hd : Display Q c d) {A : S.Free}
 include hp hc hd
 
-omit [Pack.Theory.{u}] [FreeUl U] in
+omit [FreeUl U] in
 theorem sliceOk (ha : (S.free c.Reg).Ok A) :
     (p A.base).SliceOK (Q.whole * A.slice) := by
   have a := (Chart.FreeTheory.ok_iff hc _).mp ha
@@ -312,7 +309,7 @@ theorem extend_nl (hn : ∀ {A}, S.Ok A → (p A).NL)
   (hp.sliceOk hc hd ha).nl
     (hn (hc.ok ((Chart.FreeTheory.ok_iff hc _).mp ha).hi))
 
-theorem extend [ChartTheory] :
+theorem extend :
     Packed Q c.free (extendObj S Q d) (extendPack S Q p) := by
   refine build (hd.extend hc) ?_ ?_ ?_
   · intro A ha
@@ -337,7 +334,7 @@ theorem extend [ChartTheory] :
 
 end Packed
 
-theorem PackPairs.extend [ChartTheory] (h : PackPairs Q Q' b p p' n)
+theorem PackPairs.extend (h : PackPairs Q Q' b p p' n)
     (hc : c.Law) (hc' : c'.Law) (hc'' : c''.Law)
     (hd : Display Q c d) (hd' : Display Q' c' d') (hm : Display (Q * Q') c'' m)
     (hp : Packed Q c d p) (hp' : Packed Q' c' d' p') (hn : Packed (Q * Q') c'' m n)

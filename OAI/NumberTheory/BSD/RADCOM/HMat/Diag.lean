@@ -20,57 +20,57 @@ variable [Finite ι]
 
 namespace QMat
 
-@[simp] theorem diag_apply_same (d : ι → ℍ) (i) : diag d i i = d i := by
+@[simp]
+theorem diag_apply_same (d : ι → ℍ) (i) : diag d i i = d i := by
   classical
   simp [diag_apply]
 
-@[simp] theorem diag_one : diag (1 : ι → ℍ) = 1 := by
+@[simp]
+theorem diag_one : diag (1 : ι → ℍ) = 1 := by
   classical
   exact ext (by simp [diag_apply, one_apply])
 
-theorem diag_mul_apply (d : ι → ℍ) (M : QMat ι κ) (i j) :
-    (diag d * M) i j = d i * M i j := by
+theorem diag_mul_apply (d : ι → ℍ) (M : QMat ι κ) (i j) : (diag d * M) i j = d i * M i j := by
   classical
   let := Fintype.ofFinite ι
   simp [mul_apply_fintype, diag_apply]
 
-theorem mul_diag_apply (M : QMat κ ι) (d : ι → ℍ) (i j) :
-    (M * diag d) i j = M i j * d j := by
+theorem mul_diag_apply (M : QMat κ ι) (d : ι → ℍ) (i j) : (M * diag d) i j = M i j * d j := by
   classical
   let := Fintype.ofFinite ι
   simp [mul_apply_fintype, diag_apply]
 
-theorem diag_mul_diag (d e : ι → ℍ) :
-    diag d * diag e = diag (fun i => d i * e i) := by
+theorem diag_mul_diag (d e : ι → ℍ) : diag d * diag e = diag (fun i => d i * e i) := by
   classical
-  apply ext; intro i j
+  apply ext
+  intro i j
   rw [diag_mul_apply]
   by_cases h : i = j <;> simp [diag_apply, h]
 
-@[simp] theorem adj_diag (d : ι → ℍ) :
-    (diag d).adj = diag (fun i => star (d i)) := by
+@[simp]
+theorem adj_diag (d : ι → ℍ) : (diag d).adj = diag (fun i => star (d i)) := by
   classical
-  apply ext; intro i j
+  apply ext
+  intro i j
   by_cases h : i = j
   · subst j; simp
   · simp [diag_apply, h, Ne.symm h]
 
-theorem diag_mul_unitCol (d : ι → ℍ) (i) :
-    diag d * unitCol i = unitCol i * scalar (d i) := by
+theorem diag_mul_unitCol (d : ι → ℍ) (i) : diag d * unitCol i = unitCol i * scalar (d i) := by
   classical
-  apply ext; intro j u
+  apply ext
+  intro j u
   rw [diag_mul_apply, mul_scalar_apply]
   by_cases h : j = i <;> simp [unitCol_apply, h]
 
-theorem diag_mul_inv_diag {d : ι → ℍ} (h : ∀ i, d i ≠ 0) :
-    diag d * diag (fun i => (d i)⁻¹) = 1 := by
+theorem diag_mul_inv_diag {d : ι → ℍ} (h : ∀ i, d i ≠ 0)
+    : diag d * diag (fun i => (d i)⁻¹) = 1 := by
   rw [diag_mul_diag, ← diag_one]
   congr
   ext1 i
   exact mul_inv_cancel₀ (h i)
 
-theorem inv_diag {d : ι → ℍ} (h : ∀ i, d i ≠ 0) :
-    (diag d)⁻¹ = diag (fun i => (d i)⁻¹) :=
+theorem inv_diag {d : ι → ℍ} (h : ∀ i, d i ≠ 0) : (diag d)⁻¹ = diag (fun i => (d i)⁻¹) :=
   inv_eq_of_mul_eq_one (diag_mul_inv_diag h)
 
 theorem isUnit_diag {d : ι → ℍ} : IsUnit (diag d) ↔ ∀ i, d i ≠ 0 := by
@@ -81,8 +81,8 @@ theorem isUnit_diag {d : ι → ℍ} : IsUnit (diag d) ↔ ∀ i, d i ≠ 0 := b
     simp at this
   · exact fun h => isUnit_of_mul_eq_one (diag_mul_inv_diag h)
 
-theorem entriesIn_diag {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {R : S} {d : ι → ℍ} :
-    (diag d).EntriesIn R ↔ ∀ i, d i ∈ R := by
+theorem entriesIn_diag {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {R : S} {d : ι → ℍ}
+    : (diag d).EntriesIn R ↔ ∀ i, d i ∈ R := by
   classical
   constructor
   · intro h i; simpa using h i i
@@ -96,8 +96,8 @@ end QMat
 
 namespace HMat
 
-@[simp] theorem diagonal_diag (d : ι → ℝ) (i) : (diag d).diagonal i = d i := by
-  simp [diagonal]
+@[simp]
+theorem diagonal_diag (d : ι → ℝ) (i) : (diag d).diagonal i = d i := by simp [diagonal]
 
 section
 
@@ -105,54 +105,54 @@ def diagL : (ι → ℝ) →L[ℝ] HMat ι where
   toFun := diag
   map_add' d e := by
     classical
-    apply ext_apply; intro i j
+    apply ext_apply
+    intro i j
     by_cases h : i = j <;> simp [QMat.diag_apply, h]
   map_smul' t d := by
     classical
-    apply ext_apply; intro i j
+    apply ext_apply
+    intro i j
     by_cases h : i = j <;> simp [QMat.diag_apply, h]
-    rw [Algebra.smul_def]; rfl
+    rw [Algebra.smul_def]
+    rfl
   cont := continuous_diag
 
-@[simp] theorem diagL_apply (A : (ι → ℝ)) :
-    diagL A = diag A := rfl
+@[simp]
+theorem diag_zero : diag (0 : (ι → ℝ)) = 0 := map_zero diagL
 
-@[simp] theorem diag_zero :
-    diag (0 : (ι → ℝ)) = 0 := map_zero diagL
+@[simp]
+theorem diag_add (A B : (ι → ℝ)) : diag (A + B) = diag A + diag B := map_add diagL A B
 
-@[simp] theorem diag_add (A B : (ι → ℝ)) :
-    diag (A+B) = diag A + diag B := map_add diagL A B
+@[simp]
+theorem diag_sub (A B : (ι → ℝ)) : diag (A - B) = diag A - diag B := map_sub diagL A B
 
-@[simp] theorem diag_sub (A B : (ι → ℝ)) :
-    diag (A-B) = diag A - diag B := map_sub diagL A B
-
-@[simp] theorem diag_smul (t : ℝ) (A : (ι → ℝ)) :
-    diag (t • A) = t • diag A := map_smul diagL t A
+@[simp]
+theorem diag_smul (t : ℝ) (A : (ι → ℝ)) : diag (t • A) = t • diag A := map_smul diagL t A
 
 end
 
-@[simp] theorem diag_one : diag (1 : ι → ℝ) = 1 := by
+@[simp]
+theorem diag_one : diag (1 : ι → ℝ) = 1 := by
   classical
-  apply ext_apply; intro i j
+  apply ext_apply
+  intro i j
   simp [QMat.diag_apply, QMat.one_apply]
 
 theorem diag_const (x : ℝ) : diag (fun _ : ι => x) = x • (1 : HMat ι) := by
-  rw [show (fun _ : ι => x) = x • (1 : ι → ℝ) from funext fun i => by simp,
-    diag_smul, diag_one]
+  rw [show (fun _ : ι => x) = x • (1 : ι → ℝ) from funext fun i => by simp, diag_smul, diag_one]
 
-theorem inv_diag {d : ι → ℝ} (h : ∀ i, d i ≠ 0) :
-    (diag d)⁻¹ = diag (fun i => (d i)⁻¹) := by
+theorem inv_diag {d : ι → ℝ} (h : ∀ i, d i ≠ 0) : (diag d)⁻¹ = diag (fun i => (d i)⁻¹) := by
   apply ext
-  have hn : ∀ i, (d i : ℍ) ≠ 0 :=
-    fun i e => h i (congrArg (fun q : ℍ => q.re) e)
+  have hn : ∀ i, (d i : ℍ) ≠ 0 := fun i e => h i (congrArg (fun q : ℍ => q.re) e)
   rw [mat_inv, mat_diag, QMat.inv_diag hn, mat_diag]
   simp
 
-theorem entriesIn_diag {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {R : S} {d : ι → ℝ} :
-    (diag d).EntriesIn R ↔ ∀ i, (d i : ℍ) ∈ R := QMat.entriesIn_diag
+theorem entriesIn_diag {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {R : S} {d : ι → ℝ}
+    : (diag d).EntriesIn R ↔ ∀ i, (d i : ℍ) ∈ R :=
+  QMat.entriesIn_diag
 
-theorem select_diag (d : ι → ℝ) [Finite κ] {f : κ → ι} (hf : Function.Injective f) :
-    (diag d).select f = diag (fun i => d (f i)) := by
+theorem select_diag (d : ι → ℝ) [Finite κ] {f : κ → ι} (hf : Function.Injective f)
+    : (diag d).select f = diag (fun i => d (f i)) := by
   classical
   exact ext_apply fun i j => by simp [QMat.diag_apply, hf.eq_iff]
 
@@ -161,27 +161,27 @@ end Finite
 
 namespace HMat
 
-theorem diag_eq_sum [Fintype ι] (d : ι → ℝ) :
-    diag d = ∑ i, d i • (QMat.unitCol i).cov := by
+theorem diag_eq_sum [Fintype ι] (d : ι → ℝ) : diag d = ∑ i, d i • (QMat.unitCol i).cov := by
   classical
-  apply ext_apply; intro i j
+  apply ext_apply
+  intro i j
   rw [mat_diag, QMat.diag_apply, mat_sum, QMat.sum_apply, Finset.sum_eq_single i]
   · rw [mat_smul, mat_cov, QMat.smul_apply, QMat.col_mul_row_apply]
     by_cases h : i = j
-    · subst j; simp [QMat.unitRow_apply, QMat.unitCol_apply]
-      rw [Algebra.smul_def, mul_one]; rfl
+    · subst j
+      simp [QMat.unitRow_apply, QMat.unitCol_apply]
+      rw [Algebra.smul_def, mul_one]
+      rfl
     · simp [QMat.unitRow_apply, h, Ne.symm h]
   · intro k _ hk
-    rw [mat_smul, mat_cov, QMat.smul_apply, QMat.col_mul_row_apply,
-      QMat.unitCol_apply, ite_eq_right (Ne.symm hk)]
+    rw [mat_smul, mat_cov, QMat.smul_apply, QMat.col_mul_row_apply, QMat.unitCol_apply,
+      ite_eq_right (Ne.symm hk)]
     simp
   · simp
 
-theorem tr_diag [Fintype ι] (d : ι → ℝ) : (diag d).tr = ∑ i, d i := by
-  simp [tr_fintype]
+theorem tr_diag [Fintype ι] (d : ι → ℝ) : (diag d).tr = ∑ i, d i := by simp [tr_fintype]
 
-theorem diag_nonneg [Finite ι] {d : ι → ℝ} :
-    0 ≤ diag d ↔ ∀ i, 0 ≤ d i := by
+theorem diag_nonneg [Finite ι] {d : ι → ℝ} : 0 ≤ diag d ↔ ∀ i, 0 ≤ d i := by
   constructor
   · intro h i; simpa using diagonal_nonneg h i
   · intro h
@@ -189,13 +189,11 @@ theorem diag_nonneg [Finite ι] {d : ι → ℝ} :
     rw [diag_eq_sum]
     exact Finset.sum_nonneg fun i _ => smul_nonneg (h i) (QMat.cov_nonneg _)
 
-theorem diag_le_diag [Finite ι] {d e : ι → ℝ} :
-    diag d ≤ diag e ↔ ∀ i, d i ≤ e i := by
+theorem diag_le_diag [Finite ι] {d e : ι → ℝ} : diag d ≤ diag e ↔ ∀ i, d i ≤ e i := by
   rw [← sub_nonneg, ← diag_sub, diag_nonneg]
   simp only [Pi.sub_apply, sub_nonneg]
 
-theorem posDef_diag [Finite ι] {d : ι → ℝ} :
-    (diag d).PosDef ↔ ∀ i, 0 < d i := by
+theorem posDef_diag [Finite ι] {d : ι → ℝ} : (diag d).PosDef ↔ ∀ i, 0 < d i := by
   constructor
   · intro h i; simpa using h.diagonal_pos i
   · intro h
@@ -203,18 +201,17 @@ theorem posDef_diag [Finite ι] {d : ι → ℝ} :
     exact ⟨fun i => (h i).le, fun i e => (h i).ne' (congrArg (fun q : ℍ => q.re) e)⟩
 
 /-- Diagonal with entries given by `d` on `s`, zero elsewhere. -/
-def diagOn (s : Finset ι) (d : ι → ℝ) : HMat ι :=
-  (diag fun i : s => d i).pull (.pick s)
+def diagOn (s : Finset ι) (d : ι → ℝ) : HMat ι := (diag fun i : s => d i).pull (.pick s)
 
-@[simp] theorem on_diagOn (s : Finset ι) (d : ι → ℝ) :
-    (diagOn s d).On s := on_pull_pick _
+@[simp]
+theorem on_diagOn (s : Finset ι) (d : ι → ℝ) : (diagOn s d).On s := on_pull_pick _
 
-@[simp] theorem restr_diagOn (s : Finset ι) (d : ι → ℝ) :
-    (diagOn s d).restr s = diag (fun i : s => d i) :=
+@[simp]
+theorem restr_diagOn (s : Finset ι) (d : ι → ℝ) : (diagOn s d).restr s = diag (fun i : s => d i) :=
   pull_pick_restr _
 
-theorem diagOn_apply [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i j) :
-    diagOn s d i j = if i ∈ s ∧ i = j then (d i : ℍ) else 0 := by
+theorem diagOn_apply [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i j)
+    : diagOn s d i j = if i ∈ s ∧ i = j then (d i : ℍ) else 0 := by
   by_cases hi : i ∈ s
   · by_cases hj : j ∈ s
     · rw [← restr_apply _ s ⟨i, hi⟩ ⟨j, hj⟩, restr_diagOn, mat_diag, QMat.diag_apply]
@@ -223,17 +220,12 @@ theorem diagOn_apply [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i j) :
       simp [show i ≠ j from fun e => hj (e ▸ hi)]
   · rw [(on_diagOn s d).rows.eq_zero hi]; simp [hi]
 
-theorem diagonal_diagOn [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i) :
-    (diagOn s d).diagonal i = if i ∈ s then d i else 0 := by
+theorem diagonal_diagOn [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i)
+    : (diagOn s d).diagonal i = if i ∈ s then d i else 0 := by
   by_cases hi : i ∈ s <;> simp [diagonal, diagOn_apply, hi]
 
-section
-variable (s : Finset ι)
-
-end
-
-theorem posDefOn_diagOn {s : Finset ι} {d : ι → ℝ} :
-    (diagOn s d).PosDefOn s ↔ ∀ i ∈ s, 0 < d i := by
+theorem posDefOn_diagOn {s : Finset ι} {d : ι → ℝ}
+    : (diagOn s d).PosDefOn s ↔ ∀ i ∈ s, 0 < d i := by
   rw [← posDef_restr_iff, restr_diagOn, posDef_diag]
   simp
 

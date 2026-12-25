@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shot
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Return
@@ -16,7 +17,7 @@ Then actual pressure limits to pressure on the shot's bundle
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -52,7 +53,7 @@ private theorem Shot.scene (h : Shot ν o r d q e f B P) (hy : UP.RepOb y l.src)
       ((∀ i, (q i).IsH) → Dive ν o (e*l) (x*y) g A (P * o.realize l)) := by
   obtain ⟨x,j,g,A,m,b,rn,H⟩ := h
   have k := (realize_along (e := l) hy.fits hy.eq).dive ν (o.nl_realize _)
-  refine ⟨x,j,_,_,⟨m,hy,?_,?_⟩,rn.mul k.run, fun hh => (H hh).2.mul k⟩
+  refine ⟨x, j, _, _, ⟨m, hy, ?_, ?_⟩, rn.mul k.run, fun hh => (H hh).mul k⟩
   · intro ij
     simpa only [Pi.mul_apply,add_zero] using (b.exposed ij).mul (Exposed.id (y ij.1))
   · intro ij

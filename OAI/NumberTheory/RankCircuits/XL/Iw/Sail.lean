@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Wind
@@ -11,15 +12,12 @@ open Nat (Primes)
 open Module (End)
 open Auto
 
-variable {p : Primes}
-  {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
-  {ι κ : Type}
+variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {ι κ : Type}
 
 variable (W : Kq p →* End ℤ_[p] H) (J : ι → End ℤ_[p] H)
 
 /-- Diamond product in specified order. -/
-def jprod (l : List ι) (e : ι → ℕ) : End ℤ_[p] H :=
-  (l.map fun i => J i ^ e i).prod
+def jprod (l : List ι) (e : ι → ℕ) : End ℤ_[p] H := (l.map fun i => J i ^ e i).prod
 
 variable [Fintype ι] [DecidableEq ι]
 
@@ -30,12 +28,10 @@ def orderedNorm (k : ℕ) (l : List ι) : End ℤ_[p] H :=
 
 /-- The norm-surjectivity axiom. -/
 def Sail (n : ℕ) (M : Submodule ℤ_[p] H) : Prop :=
-  ∀ x ∈ M, p.val • x = 0 → FixedBall W 2 x → (∀ i, J i x = x) →
-  ∃ v ∈ M,
-    p.val ^ (n+1) • v = 0 ∧
-    FixedBall W (n+2) v ∧
-    (∀ i, (J i ^ (p.val ^ n)) v = v) ∧
-    ∃ l : List ι, l.Nodup ∧ (∀ i, i ∈ l) ∧
-      p.val ^ n • orderedNorm W J (p.val ^ n) l v = x
+  ∀ x ∈ M,
+    p.val • x = 0 → FixedBall W 2 x → (∀ i, J i x = x)
+      → ∃ v ∈ M,
+        p.val ^ (n + 1) • v = 0 ∧ FixedBall W (n + 2) v ∧ (∀ i, (J i ^ (p.val ^ n)) v = v)
+          ∧ ∃ l : List ι, l.Nodup ∧ (∀ i, i ∈ l) ∧ p.val ^ n • orderedNorm W J (p.val ^ n) l v = x
 
 end OAI.NumberTheory.RankCircuits.XL.Iw

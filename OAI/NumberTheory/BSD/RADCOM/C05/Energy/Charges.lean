@@ -19,7 +19,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
 
 variable {L V W ι κ : Type*} [RankLat L] [Fintype ι] [Fintype κ]
 
@@ -73,16 +72,8 @@ variable (d : Deg L V) (f : ι → F L) (a : ι → V)
 lemma deg_charges (U : L) :
     (d.charges f a).deg U = d.deg U + ∑ i, pair (f i) (indic U) • a i := rfl
 
-@[simp] lemma reg_charges (U : L) : (d.charges f a).Reg U ↔ d.Reg U := .rfl
-
-@[simp] lemma finReg_charges (x : F L) :
-    (d.charges f a).FinReg x ↔ d.FinReg x := .rfl
-
 lemma deg_charge (y : F L) (b : V) (U : L) :
     (d.charge y b).deg U = d.deg U + pair y (indic U) • b := rfl
-
-@[simp] lemma reg_charge (y : F L) (b : V) (U : L) :
-    (d.charge y b).Reg U ↔ d.Reg U := .rfl
 
 @[simp] lemma finReg_charge (y : F L) (b : V) (x : F L) :
     (d.charge y b).FinReg x ↔ d.FinReg x := .rfl
@@ -146,10 +137,6 @@ lemma Law.charges (h : d.Law) (ha : ∀ i, 0 ≤ a i) : (d.charges f a).Law wher
 
 lemma EBase.charges (h : d.EBase) (ha : ∀ i, 0 ≤ a i) : (d.charges f a).EBase :=
   ⟨h.toLaw.charges f ha, h.top⟩
-
-lemma Law.charge (h : d.Law) (y : F L) {b : V} (hb : 0 ≤ b) : (d.charge y b).Law := by
-  rw [charge_eq_charges]
-  exact h.charges _ (fun _ => hb)
 
 lemma EBase.charge (h : d.EBase) (y : F L) {b : V} (hb : 0 ≤ b) :
     (d.charge y b).EBase := by
@@ -312,20 +299,10 @@ lemma Good.charges (h : d.Good) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
   closed := EClosed.charges f a h.closed
   bdd := bdd_charges f a h.bdd
 
-lemma Good.charge (h : d.Good) (y : F L) {b : ℝ} (hb : 0 ≤ b) :
-    (d.charge y b).Good := by
-  rw [charge_eq_charges]
-  exact h.charges _ (fun _ => hb)
-
 lemma FullOn.charges {U : L} (h : d.FullOn U) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
     (d.charges f a).FullOn U where
   toGood := h.toGood.charges f ha
   top := h.top
   le := h.le
-
-lemma FullOn.charge {U : L} (h : d.FullOn U) (y : F L) {b : ℝ} (hb : 0 ≤ b) :
-    (d.charge y b).FullOn U := by
-  rw [charge_eq_charges]
-  exact h.charges _ (fun _ => hb)
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

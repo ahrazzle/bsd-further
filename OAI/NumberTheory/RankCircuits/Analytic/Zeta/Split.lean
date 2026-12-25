@@ -13,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Zeta
 
-
 open NumberField
 variable (K : Type*) [Field K] [NumberField K]
 

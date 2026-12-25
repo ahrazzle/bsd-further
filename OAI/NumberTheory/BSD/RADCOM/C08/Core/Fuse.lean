@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -91,15 +92,17 @@ lemma cell_meas (P Q D : Profile G) (l u a t r : ℝ) :
 
 variable {W : Coh} {T : Kernel W G} {R : Rotor W G} [R.Atlas] [R.Audit]
 
-theorem fusion (h : T.Input R) (g : R.rotation.Germ)
-    (P Q D : Profile G) (L b : ℝ) (hb : 0 < b) (hl : b ≤ L)
-    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ min (P z + Q z) (L / z.R)) :
-    T.Fusion R g P Q D L b := by
+theorem fusion
+    (h : T.Input R) (g : R.rotation.Germ)
+    (P Q D : Profile G) (L b : ℝ)
+    (hb : 0 < b) (hl : b ≤ L) (hd : ∀ z, 0 < D z → D z + b / z.R ≤ min (P z + Q z) (L / z.R))
+    : T.Fusion R g P Q D L b := by
   rw [h.fusion_iff g hb hl]
-  let steps : ℚ × ℚ × ℚ × ℚ × ℚ → Profile G := fun (l,u,a,t,r) =>
+  let steps : ℚ × ℚ × ℚ × ℚ × ℚ → Profile G := fun (l, u, a, t, r) =>
     Profile.step (cell P Q D l u a t r) r
-  refine by_countable D (fun X => shorter b (T.high g L P ⊓ T.low g L Q)
-      ≤ T.high g b X ⊓ T.low g b X) ?_ ?_ ?_ (range steps) (countable_range _) ?_
+  refine by_countable D
+    (fun X => shorter b (T.high g L P ⊓ T.low g L Q) ≤ T.high g b X ⊓ T.low g b X)
+    ?_ ?_ ?_ (range steps) (countable_range _) ?_
   · rw [h.high_zero g hb, h.low_zero g hb, inf_idem]
     exact le_top
   · intro X Y hX hY
@@ -115,31 +118,28 @@ theorem fusion (h : T.Input R) (g : R.rotation.Germ)
   have rp := hx.trans_lt xr
   obtain ⟨s, h1, h2⟩ := exists_rat_btwn ((add_lt_add_left rd (b / z.R)).trans_le (hd z hD))
   have sp := (add_pos rp (div_pos hb z.R_pos)).trans h1
-  obtain ⟨a, t, ha, ht, heq⟩ :=
-    rat_split s _ _ (P.nonneg z) (Q.nonneg z) sp.le (lt_min_iff.mp h2).1
-  obtain ⟨l, u, hz, width, upper, lower⟩ :=
-    rat_band z.t s r L b η hη h1 (lt_min_iff.mp h2).2
+  obtain ⟨a, t, ha, ht, heq⟩ := rat_split s _ _ (P.nonneg z) (Q.nonneg z) sp.le (lt_min_iff.mp h2).1
+  obtain ⟨l, u, hz, width, upper, lower⟩ := rat_band z.t s r L b η hη h1 (lt_min_iff.mp h2).2
   let V := cell P Q D l u a t r
   have hzV : z ∈ V := ⟨hz, ha.2, ht.2, rd.le⟩
   have hm : MeasurableSet V := cell_meas ..
   have hbdd : Bornology.IsBounded V :=
     D.isBounded_support.subset fun _ hv => D.mem_support.mpr (rp.trans_le hv.2.2.2)
-  refine ⟨Profile.step V r, ⟨(l,u,a,t,r),rfl⟩, ?_, D.step_le (fun _ hv => hv.2.2.2), ?_⟩
+  refine ⟨Profile.step V r, ⟨(l, u, a, t, r), rfl⟩, ?_, D.step_le (fun _ hv => hv.2.2.2), ?_⟩
   swap
   · rwa [Profile.step_apply_of_mem hm hbdd rp.le hzV]
   have pm : P z ≤ M := le_sup_of_le_right le_sup_left
   have qm : Q z ≤ M := le_sup_of_le_right le_sup_right
-  have e := interp _ _ (hz.1.trans hz.2) width V hm (fun _ hv => hv.1) a t r L b
-    ⟨ha.1, ha.2.trans pm⟩ ⟨ht.1, ht.2.trans qm⟩ ⟨rp.le, rd.le.trans dm⟩ hb hl
-    (by rwa [heq]) (by rwa [heq])
+  have e :=
+    interp _ _ (hz.1.trans hz.2) width V hm
+      (fun _ hv => hv.1)
+      a t r L b ⟨ha.1, ha.2.trans pm⟩ ⟨ht.1, ht.2.trans qm⟩ ⟨rp.le, rd.le.trans dm⟩ hb hl
+      (by rwa [heq]) (by rwa [heq])
   refine le_trans (shorter_mono g hb hl h.neutral.bundle ?_) ((h.fusion_iff g hb hl).mp e)
   exact inf_le_inf (h.high_anti g (hb.trans_le hl) (P.step_le fun _ hv => hv.2.1))
     (h.low_anti g (hb.trans_le hl) (Q.step_le fun _ hv => hv.2.2.1))
 
-public theorem provide : C08.CoreTasks.Fuse := by
-  intro W _ G R _ _ _
-  constructor
-  intro g T P Q D L b h
-  exact fusion h g P Q D L b
+public instance provide : R.Fuse where
+  fusion g {_} P Q D {L b} h := fusion h g P Q D L b
 
 end OAI.NumberTheory.BSD.RADCOM.Rotor.FusionProof

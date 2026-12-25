@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Disjoint
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp
 open scoped Classical
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-  {r : Row}
+variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E] {r : Row}
 
 structure Beam (w : Spot E r) (g x : GL2 (Ade E)) : Prop where
   root : Rooted {w.place} x

@@ -1,16 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Recover
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.C09.Sky
+namespace OAI.NumberTheory.BSD.RADCOM.C09
 
 open Filter
 open scoped Topology Quaternion Classical
 
 variable {ι κ α : Type} {G : QGroup} {a : ℕ}
+
+namespace Sky
+
 variable (S : Sky G a) [S.Laws]
 
 lemma tendstoZeroCenter [Finite ι] (B : Edges ι Packet) (k : ι → ℝ) (r : ι → ℕ)
@@ -50,8 +54,8 @@ variable [Fintype ι]
 
 omit [S.Laws] in
 def pen (k : ι → ℝ) (D : HMat ι) (A : Edges ι Packet) : ℝ :=
-  (∑ i, ∑ j, (Real.sqrt a * ‖(A i j).q - off D i j‖ + Real.sqrt S.C * (A i j).δ)) *
-    budget k * Real.exp 1
+  (∑ i, ∑ j, (Real.sqrt a * ‖(A i j).q - off D i j‖ + Real.sqrt S.C * (A i j).δ)) * budget k
+    * Real.exp 1
 
 omit [S.Laws] in
 lemma pen_nonneg (k : ι → ℝ) (D : HMat ι) (A : Edges ι Packet) :
@@ -114,7 +118,7 @@ lemma tendsto_inf (B : Edges ι Packet) {l : Filter α} {r A w} {D : HMat ι}
 
 end
 
-lemma isC [Finite ι] (B : Edges ι Packet) (D : HMat ι) :
+public lemma isCenter [Finite ι] (B : Edges ι Packet) (D : HMat ι) :
     S.IsCenter B D (S.center B D) := by
   let := Fintype.ofFinite ι
   unfold center
@@ -135,6 +139,7 @@ lemma ofProd {β : Type} {l : Filter α} {m : Filter β} [m.NeBot]
   filter_upwards [eventually_curry_iff.mp ((h.mono_left curry_le_prod).eventually ht)] with i hi
   exact hts (hc.mem_of_tendsto (hf i) hi)
 
+/-- Iterated centering. -/
 public lemma iterCenter [Finite ι] (B : Edges ι Packet)
     {l : Filter α} {r A k} {D : HMat ι} {f : α → HMat ι} {D'}
     (h : Centering a l r A k D) (hf : Tendsto f l (𝓝 D')) :
@@ -148,14 +153,20 @@ public lemma iterCenter [Finite ι] (B : Edges ι Packet)
     · simp only [g, Edges.coeff_recover S.pos hs]
       exact hf.comp tendsto_fst
   rw [add_comm D']
-  refine ofProd (S.isC B _ ((h.comp tendsto_fst).add hg)) (fun i => ?_)
+  refine ofProd (S.isCenter B _ ((h.comp tendsto_fst).add hg)) (fun i => ?_)
   simp only [g, ← add_assoc, add_comm (k i)]
-  exact S.isC _ _ ((Edges.centering_recover S.pos hs (f i)).shift_const (k i))
+  exact S.isCenter _ _ ((Edges.centering_recover S.pos hs (f i)).shift_const (k i))
+
+public lemma tendsto_center_add [Finite ι] (B : Edges ι Packet)
+    {l : Filter α} {r A} {D : HMat ι} {f : α → HMat ι} {D'}
+    (h : Centering a l r A 0 D) (hf : Tendsto f l (𝓝 D')) :
+    Tendsto (fun n => S.center (B + A n) (f n)) l (𝓝 (S.center B (D' + D))) := by
+  simpa using S.iterCenter B h hf
 
 section
 variable [Finite ι] (B : Edges ι Packet)
 
-lemma cont : Continuous (S.center B) := by
+public lemma continuous_center : Continuous (S.center B) := by
   refine continuous_iff_continuousAt.mpr fun D => ?_
   simpa [ContinuousAt] using S.iterCenter B (Centering.zero_edges (r := 0)
     (tendsto_const_nhds (x := (0 : ι → ℝ)))) (tendsto_id (x := 𝓝 D))
@@ -166,19 +177,19 @@ public lemma recoverD (D : HMat ι) :
   obtain ⟨r,hr⟩ := exists_injective_rank ι
   exact ⟨r, _, Edges.centering_recover S.pos hr D⟩
 
-lemma diagonalCase (k : ι → ℝ) :
+public lemma center_wdiag (k : ι → ℝ) :
     S.center B (wdiag a k) = S.v B k := by
-  have h := S.isC B _ (Centering.zero_edges (r := 0)
+  have h := S.isCenter B _ (Centering.zero_edges (r := 0)
     (tendsto_const_nhds (x := k) (f := (atTop : Filter ℕ))))
   simp only [Pi.zero_apply, add_zero] at h
   exact tendsto_nhds_unique h tendsto_const_nhds
 
 end
 
-lemma vanish [Finite ι] (B : Edges ι Packet) {D} {i} (h : widths a D i ≤ 0) :
+public lemma center_eq_zero [Finite ι] (B : Edges ι Packet) {D} {i} (h : widths a D i ≤ 0) :
     S.center B D = 0 := by
   obtain ⟨_,_,hD⟩ := S.recoverD D
-  exact tendsto_nhds_unique (S.isC B D hD)
+  exact tendsto_nhds_unique (S.isCenter B D hD)
     (tendsto_const_nhds.congr' (.of_forall fun _ => (S.v_vanish _ h).symm))
 
 section
@@ -190,12 +201,13 @@ lemma push_diag (D : HMat ι) (s : ι → ℝ) (i j : ι) :
     mul_smul, apply_ite star]
   rw [Quaternion.mul_coe_eq_smul, Quaternion.coe_mul_eq_smul]
 
-lemma scale_case (B : Edges ι Packet) (D : HMat ι) (s : ι → ℝ) (hs : 0 ≤ s)
+public lemma center_scale (B : Edges ι Packet) (D : HMat ι) (s : ι → ℝ) (hs : 0 ≤ s)
     (hsupp : ∀ i, s i ≠ 1 → ∀ j, B i j = 0) :
     S.center B (D.push (HMat.diag s).mat) = (∏ i, s i ^ 2) * S.center B D := by
   by_cases h : ∃ i, s i = 0
   · obtain ⟨i,hi⟩ := h
-    rw [S.vanish B (i := i), Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi]), zero_mul]
+    rw [S.center_eq_zero B (i := i), Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi]),
+      zero_mul]
     simp only [widths, HMat.diagonal, push_diag, hi]
     simp
   let r i := Real.log (s i) + Real.log (s i)
@@ -230,63 +242,64 @@ lemma scale_case (B : Edges ι Packet) (D : HMat ι) (s : ι → ℝ) (hs : 0 �
     · intro i j hij
       simp only [Edges.rescale_apply, Packet.comass_biscale]
       simpa only [mul_zero] using (hD.comass hij).const_mul (Real.exp (r i))
-  apply tendsto_nhds_unique (S.isC B _ hD')
-  refine ((S.isC B D hD).const_mul _).congr' (.of_forall fun n => ?_)
+  apply tendsto_nhds_unique (S.isCenter B _ hD')
+  refine ((S.isCenter B D hD).const_mul _).congr' (.of_forall fun n => ?_)
   simpa only [Edges.rescale_add,hB,Real.exp_sum,hr,pow_two] using
     (S.v_scale (B + A n) (widths a D) r).symm
 
 end
 
-lemma sec_case [Finite ι] (B : Edges ι Packet)
+public lemma center_secant [Finite ι] (B : Edges ι Packet)
     (D : HMat ι) (i : ι) {s : ℝ} (hs : 0 ≤ s) :
     S.center B (D + wdiag a (atOne i s)) - S.center B D ∈
       Set.Icc 0 (s * S.center (B.erase i) (D.select Subtype.val)) := by
   obtain ⟨_,A,h⟩ := S.recoverD D
-  have ht := (S.isC B _ (h.shift_const (atOne i s))).sub (S.isC B _ h)
-  have ht' := (S.isC (B.erase i) _ (h.erase i)).const_mul s
+  have ht := (S.isCenter B _ (h.shift_const (atOne i s))).sub (S.isCenter B _ h)
+  have ht' := (S.isCenter (B.erase i) _ (h.erase i)).const_mul s
   have hv n := S.v_secant (B + A n) (widths a D) i hs
   constructor
   · exact ge_of_tendsto' ht fun n => (hv n).1
   · exact le_of_tendsto_of_tendsto' ht ht' fun n => (hv n).2
 
-lemma cv_case [Finite ι] (B : Edges ι Packet) (D : HMat ι) (i : ι) :
-    ConvexOn ℝ Set.univ (fun s => S.center B (D + wdiag a (atOne i s))) := by
-  obtain ⟨_,A,h⟩ := S.recoverD D
-  have ht s := S.isC B _ (h.shift_const (atOne i s))
-  refine ⟨convex_univ, fun x hx y hy s t hs ht' hst => ?_⟩
-  exact le_of_tendsto_of_tendsto' (ht _) (((ht x).const_smul s).add ((ht y).const_smul t))
-    fun n => (S.v_convex _ _ i).2 hx hy hs ht' hst
+section
+variable [Finite ι] [Finite κ] (B : Edges ι Packet) (D : HMat ι)
 
-public theorem base : S.BaseLaw where
-  isCenter := S.isC
-  continuous_center := S.cont
-  center_nonneg B D := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
-    exact ge_of_tendsto' (S.isC B _ h) fun _ => S.v_nonneg ..
-  center_bound B D := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
-    exact le_of_tendsto' (S.isC B _ h) fun _ => S.v_bound ..
-  center_le_budget B D := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
-    exact le_of_tendsto' (S.isC B _ h) fun _ => S.v_budget ..
-  center_eq_zero := S.vanish
-  center_wdiag := S.diagonalCase
-  center_wdiag_zero _ := by rw [S.diagonalCase, S.v_zero]
-  center_reindex B D f := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
-    symm
-    apply tendsto_nhds_unique (S.isC B _ h)
-    exact (S.isC _ _ (h.submatrix f f.injective)).congr'
-      (.of_forall fun _ => S.v_reindex _ f _)
-  center_block B B' D D' := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
-    obtain ⟨_,_,h'⟩ := S.recoverD D'
-    apply tendsto_nhds_unique (S.isC _ _ (h.block_zero h'))
-    refine ((S.isC B _ h).mul (S.isC B' _ h')).congr' (.of_forall fun _ => ?_)
-    dsimp only
-    rw [← Edges.block_add, add_zero, S.v_block]
-  center_secant := S.sec_case
-  center_convex := S.cv_case
-  center_scale := S.scale_case
+public lemma center_nonneg : 0 ≤ S.center B D := by
+  obtain ⟨_, _, h⟩ := S.recoverD D
+  exact ge_of_tendsto' (S.isCenter B _ h) fun _ => S.v_nonneg ..
 
-end OAI.NumberTheory.BSD.RADCOM.C09.Sky
+public lemma center_le_budget : S.center B D ≤ budget (widths a D) := by
+  obtain ⟨_, _, h⟩ := S.recoverD D
+  exact le_of_tendsto' (S.isCenter B _ h) fun _ => S.v_budget ..
+
+public lemma center_reindex (f : κ ≃ ι) :
+    S.center (B.submatrix f) (D.select f) = S.center B D := by
+  obtain ⟨_, _, h⟩ := S.recoverD D
+  symm
+  apply tendsto_nhds_unique (S.isCenter B _ h)
+  exact (S.isCenter _ _ (h.submatrix f f.injective)).congr'
+    (.of_forall fun _ => S.v_reindex _ f _)
+
+public lemma center_block (B' : Edges κ Packet) (D' : HMat κ) :
+    S.center (B.block B' 0) (HMat.block D 0 D') = S.center B D * S.center B' D' := by
+  obtain ⟨_, _, h⟩ := S.recoverD D
+  obtain ⟨_, _, h'⟩ := S.recoverD D'
+  apply tendsto_nhds_unique (S.isCenter _ _ (h.block_zero h'))
+  refine ((S.isCenter B _ h).mul (S.isCenter B' _ h')).congr' (.of_forall fun _ => ?_)
+  dsimp only
+  rw [← Edges.block_add, add_zero, S.v_block]
+
+end
+
+public lemma center_wdiag_zero [Fintype ι] (k : ι → ℝ) :
+    S.center 0 (wdiag a k) = ∏ i, max (k i) 0 := by
+  rw [S.center_wdiag, S.v_zero]
+
+end Sky
+
+public lemma Centering.vol [Finite ι] {l : Filter α} {r A k} {D : HMat ι}
+    (h : Centering a l r A k D) (S : Sky G a) [S.Laws] (B : Edges ι Packet) :
+    Tendsto (fun n => S.v (B + A n) (k n)) l (𝓝 (S.center B D)) :=
+  S.isCenter _ _ h
+
+end OAI.NumberTheory.BSD.RADCOM.C09

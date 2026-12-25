@@ -59,18 +59,10 @@ lemma trans (p : F.Peer G) (q : G.Peer H) : F.Peer H := by
   exact of_isoOn p.left q.right (p.supp.trans q.supp) (fun _ h => ⟨h.1,h.2.2⟩) co
     ((b.mono Set.inter_subset_right).comp (a.mono fun _ h => ⟨h.1,h.2.1⟩))
 
-instance : Trans (Peer (T:=T) (C:=C)) Peer Peer := ⟨trans⟩
-
 end
 
 section Pull
 variable [T.BasicLaws] {s : Finset ℕ}
-
-lemma pull (p : F.Peer G) {P} (hp : FitsPull s F.supp P) {b}
-    (nf : (F.pull s P b).dom.Nonempty) (ng : (G.pull s P b).dom.Nonempty) :
-    (F.pull s P b).Peer (G.pull s P b) :=
-  ⟨p.left.pull hp nf, p.right.pull (p.supp ▸ hp) ng, rfl,
-      p.iso.elim fun _ h => ⟨_,h.pull s hp.allowed b⟩⟩
 
 end Pull
 

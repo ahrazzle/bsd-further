@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.LocalFree
@@ -20,10 +21,9 @@ injective list of labels, and locally for any separated list.
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck
 open Sheet Sheet.Arr OAI.NumberTheory.HeckeWeil.AR Filter FA
 
-variable {W : Coh} {E : Curve} {D : Deck W E} {Ps : GoodSet}
-  {v : QRow ℕ} {P : E.Point KB} {B : Box}
-  {C a β γ t u : ℝ}
-  {p : Nat.Primes} {z d : ℝ}
+variable
+  {W : Coh} {E : Curve} {D : Deck W E} {Ps : GoodSet} {v : QRow ℕ} {P : E.Point KB} {B : Box}
+  {C a β γ t u : ℝ} {p : Nat.Primes} {z d : ℝ}
 variable [W.Zonal]
 
 omit [W.Zonal] in

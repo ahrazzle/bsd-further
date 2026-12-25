@@ -46,11 +46,9 @@ lemma divisor_zpow (x : K) (n : ℤ) : divisor (x^n) = n • divisor x := by
 
 namespace V
 
-def Halo (v : V K) (n : ℤ) (x : K) : Prop :=
-  x ≠ 0 → n ≤ divisor x v
+def Halo (v : V K) (n : ℤ) (x : K) : Prop := x ≠ 0 → n ≤ divisor x v
 
-def At (v : V K) (n : ℤ) (x : K) : Prop :=
-  x ≠ 0 ∧ divisor x v = n
+def At (v : V K) (n : ℤ) (x : K) : Prop := x ≠ 0 ∧ divisor x v = n
 
 variable {v : V K} {m n : ℤ}
 
@@ -194,7 +192,8 @@ section
 omit [NumberField K]
 
 def D.fill (I : D K) (t : Finset (V K)) (m : V K → ℤ) : D K :=
-  Finsupp.ofSupportFinite (fun v ↦ if v ∈ t then m v else I v)
+  Finsupp.ofSupportFinite
+    (fun v ↦ if v ∈ t then m v else I v)
     ((t ∪ I.support).finite_toSet.subset (by intro v; simp; split <;> simp_all))
 
 lemma D.fill_apply (I : D K) (t : Finset (V K)) (m : V K → ℤ) (v : V K) :

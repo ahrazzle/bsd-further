@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Base
@@ -27,11 +28,11 @@ local notation "B" => Base p f
 local notation "R" => Surface p f
 local notation "S" => Ideal.primeCompl (center p f)
 
-@[no_expose] instance : CommRing R := inferInstanceAs (CommRing (Localization S))
+@[no_expose]
+instance : CommRing R := inferInstanceAs (CommRing (Localization S))
 instance : IsDomain R := inferInstanceAs (IsDomain (Localization S))
 instance : IsLocalRing R := inferInstanceAs (IsLocalRing (Localization S))
 instance : IsNoetherianRing R := inferInstanceAs (IsNoetherianRing (Localization S))
-
 
 private local instance : Algebra B[X] R := inferInstanceAs (Algebra B[X] (Localization S))
 private local instance : IsLocalization S R := inferInstanceAs (IsLocalization S (Localization S))
@@ -49,7 +50,6 @@ private lemma con_map (x : B[X]) : con (algebraMap B[X] R x) = constantCoeff x :
 
 @[simp] lemma con_inB (x : B) : con (inB x) = x := by simp [inB,con_map]
 @[simp] lemma con_u : con (u : R) = 0 := by simp [u,con_map]
-
 
 lemma u_dvd (x : R) : u ∣ x ↔ con x = 0 := by
   constructor
@@ -85,7 +85,6 @@ lemma p_prime : Prime (p.val : R) := by
     exact (Ideal.span_singleton_le_iff_mem _).mpr this hm
   · intro h; apply (Base.p_prime (p:=p) (f:=f)).ne_zero; rw [← map_natCast con,h,map_zero]
 
-
 lemma u_ndvd : ¬ u ∣ (p.val : R) := by
   rw [u_dvd,map_natCast]; exact Base.p_prime.ne_zero
 
@@ -109,7 +108,6 @@ lemma maximal : maximalIdeal R = Ideal.span {(p.val : R), u} := by
     · exact p_prime.not_isUnit
     rw [Set.mem_singleton_iff.mp h]
     exact u_prime.not_isUnit
-
 
 lemma residue_card : 1 < Nat.card (R ⧸ maximalIdeal R) := by
   let : Field (R ⧸ maximalIdeal R) := Ideal.Quotient.field _

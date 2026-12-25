@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Retract.Split
@@ -11,16 +12,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.IRetract
 
 open Sheet Arr Ob OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} {A B : W.C.Ob} {i p : W.G.Arr}
-  (R : W.IRetract A B i p)
+variable {W : Coh} {A B : W.C.Ob} {i p : W.G.Arr} (R : W.IRetract A B i p)
 include R
 
 theorem r : W.r A = len i.im := by
   change (W.η.ob A).rk = len i
   rw [R.gen.mono.len_eq, R.gen.left.src]
 
-theorem deg_comap {U} (h : W.Reg A U) :
-    W.deg B (p.comap U) = W.deg A U + (W.d B - W.d A) := by
+theorem deg_comap {U} (h : W.Reg A U) : W.deg B (p.comap U) = W.deg A U + (W.d B - W.d A) := by
   have h₁ := h.deg_comap_of_epi R.lift.right R.lift.epi
   have h₂ := R.left.reg_full.deg_comap_of_epi R.lift.right R.lift.epi
   rw [R.proj.eta_lift] at h₁ h₂

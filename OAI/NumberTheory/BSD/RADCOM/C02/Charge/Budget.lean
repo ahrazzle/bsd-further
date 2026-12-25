@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Card
 
@@ -100,15 +101,15 @@ private lemma diff (hq : 0 ≤ q) (hq' : q ≤ 1) (hr : q ^ 2 ≤ r) (hr' : r �
   refine h.trans (mul_nonpos_of_nonneg_of_nonpos ((sq_nonneg _).trans hr) ?_)
   linarith only [mul_le_mul_of_nonneg_left fee hq]
 
-public theorem upper {U s J L c : ℝ} (hu : 0 < U) (hs : 0 < s) (hs' : s ≤ 1)
-    (hj : 1 ≤ J) (hl : J ^ 2 ≤ L) (hc : 0 ≤ c) (hf : 0 ≤ f)
-    (hz : ∀ i, |z i| ≤ Z) (hw : ∀ i, |w i| ≤ b)
-    (zero : ∑ i, w i = 0) (fee : ∑ i, z i * w i ≤ Fintype.card I * f) :
-    let H := U / s * L * J
-    let a := fun i => U / s * L * z i
-    let budget := U / J * (f + (loss Z b + c) / √J)
-    ∃ u : ℝ, 1 ≤ u ∧
-      lse H (fun i => a i + u * (U * w i)) - lse H a + U / s * c ≤ u * budget := by
+public theorem upper
+    {U s J L c : ℝ}
+    (hu : 0 < U) (hs : 0 < s) (hs' : s ≤ 1) (hj : 1 ≤ J) (hl : J ^ 2 ≤ L) (hc : 0 ≤ c)
+    (hf : 0 ≤ f) (hz : ∀ i, |z i| ≤ Z) (hw : ∀ i, |w i| ≤ b) (zero : ∑ i, w i = 0)
+    (fee : ∑ i, z i * w i ≤ Fintype.card I * f)
+    : let H := U / s * L * J
+      let a := fun i => U / s * L * z i
+      let budget := U / J * (f + (loss Z b + c) / √J)
+      ∃ u : ℝ, 1 ≤ u ∧ lse H (fun i => a i + u * (U * w i)) - lse H a + U / s * c ≤ u * budget := by
   intro H a budget
   let u := L / (s * √J)
   let q := 1 / J
@@ -132,9 +133,10 @@ public theorem upper {U s J L c : ℝ} (hu : 0 < U) (hs : 0 < s) (hs' : s ≤ 1)
     unfold q r
     rw [div_pow, one_pow, sq]
     gcongr
-  have dh := diff hq ((div_le_one jp).mpr hj) hr
-    ((div_le_one (by positivity)).mpr (one_le_mul_of_one_le_of_one_le hj (one_le_sqrt.mpr hj)))
-    hf hz hw zero fee
+  have dh :=
+    diff hq ((div_le_one jp).mpr hj) hr
+      ((div_le_one (by positivity)).mpr (one_le_mul_of_one_le_of_one_le hj (one_le_sqrt.mpr hj))) hf
+      hz hw zero fee
   have bet : H * (r * (q * f + r * loss Z b)) + L / J ^ 2 * (U / s * c) = u * budget := by
     unfold H r q u budget
     field_simp
@@ -145,9 +147,10 @@ public theorem upper {U s J L c : ℝ} (hu : 0 < U) (hs : 0 < s) (hs' : s ≤ 1)
   exact add_le_add (mul_le_mul_of_nonneg_left (sub_le_iff_le_add.mpr dh) hp.le)
     (le_mul_of_one_le_left (by positivity) ((one_le_div (by positivity)).mpr hl))
 
-public theorem lower {d s U : ℝ} (hd : 0 < d) (hs : 0 ≤ s) (hu : 0 ≤ U)
-    (sign : ∀ q : ℝ, 0 ≤ q → 0 ≤ ∑ i, exp (q * z i) * w i) :
-    lse d (fun i => s * z i) ≤ lse d (fun i => s * z i + U * w i) := by
+public theorem lower
+    {d s U : ℝ} (hd : 0 < d) (hs : 0 ≤ s) (hu : 0 ≤ U)
+    (sign : ∀ q : ℝ, 0 ≤ q → 0 ≤ ∑ i, exp (q * z i) * w i)
+    : lse d (fun i => s * z i) ≤ lse d (fun i => s * z i + U * w i) := by
   apply mul_le_mul_of_nonneg_left _ hd.le
   apply log_le_log (Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty)
   apply sub_nonneg.mp

@@ -6,29 +6,9 @@ public import OAI.NumberTheory.RankCircuits.Rich.Hoist
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 universe u v w
-
-/-- The generic pullbacks after a split. -/
-theorem split_after {I J : Obj.{3}} (p : IPred I) {M : ∀ {K : Obj.{3}}, (K → I) → Prop}
-    (l : ∀ {K : Obj.{3}} (r : K → ISub p), IsInternal r → M (fun k => ival (r k)))
-    (r : ∀ {K : Obj.{3}} (r : K → ISub (otherSide p)), IsInternal r → M (fun k => ival (r k)))
-    {f : J → I} (hf : IsInternal f) :
-    ∃ q : IPred J, M (fun k : ISub q => f (ival k)) ∧
-                    M (fun k : ISub (otherSide q) => f (ival k)) := by
-  obtain ⟨f,rfl⟩ := hf
-  refine ⟨icomp p f,?_,?_⟩
-  · obtain ⟨v,e⟩ : ∃ v : ISub (icomp p f) ⟶ᵢ ISub p, ∀ j, ival (v j) = f (ival j) := by
-      standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
-    rw [←funext e]
-    exact l _ (by rich)
-  · obtain ⟨v,e⟩ : ∃ v : ISub (otherSide (icomp p f)) ⟶ᵢ ISub (otherSide p),
-        ∀ j, ival (v j) = f (ival j) := by
-      standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
-    rw [←funext e]
-    exact r _ (by rich)
 
 /-- Rich function spaces over an internal index. -/
 def RSpace.tuple (U : RSpace.{v}) : RSpace where

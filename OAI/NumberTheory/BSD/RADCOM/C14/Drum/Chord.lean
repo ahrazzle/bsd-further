@@ -26,41 +26,39 @@ structure Chord (F : ℝ → Thread W) : Prop extends Ladder D.full F where
 structure Song [W.Here] (F : ℝ → Thread W) : Prop extends D.Chord F where
   coherent (s) : D.Coherent (F s) (D.frac (F s))
 
-@[simp] theorem frac_bot : D.frac ⊥ = 0 := by simp [frac]
+@[simp]
+theorem frac_bot : D.frac ⊥ = 0 := by simp [frac]
 
 variable {D} {F G : ℝ → Thread W} {a b : ℝ} {U : Thread W}
 
-@[wt] theorem Chord.graded (f : D.Chord F) (B) :
-    D.Graded B (D.full B) (fun s => F s B) where
+@[wt]
+theorem Chord.graded (f : D.Chord F) (B) : D.Graded B (D.full B) (fun s => F s B) where
   toLadder := f.eval B
   stable s := (f.stitched s).stable B
 
 attribute [wt_fwd] Song.toChord Chord.stitched
 
-theorem Chord.stable (f : D.Chord F) (s B) : D.Stable B (F s B) :=
-  (f.stitched s).stable B
+theorem Chord.stable (f : D.Chord F) (s B) : D.Stable B (F s B) := (f.stitched s).stable B
 
-theorem Chord.total (f : D.Chord F) (B w) :
-    pay (fun s => len (F s B w)) = W.r (D.S B w) * D.mean F := by
+theorem Chord.total (f : D.Chord F) (B w)
+    : pay (fun s => len (F s B w)) = W.r (D.S B w) * D.mean F := by
   rw [mean, ← pay_const_mul]
   exact pay_congr fun _ => (f.stitched _).len ..
 
 variable [W.Here]
 
-theorem song_of (l : Ladder D.full F) (f : ∀ s, D.Coherent (F s) (D.frac (F s))) :
-    D.Song F :=
+theorem song_of (l : Ladder D.full F) (f : ∀ s, D.Coherent (F s) (D.frac (F s))) : D.Song F :=
   ⟨⟨l, fun _ => (f _).toStitched⟩, f⟩
 
-theorem Song.adjust (f : D.Song F) {k} (r : ℝ → ℝ) (adj : GaloisConnection k r) :
-    D.Song (fun t => F (k t)) :=
+theorem Song.adjust (f : D.Song F) {k} (r : ℝ → ℝ) (adj : GaloisConnection k r)
+    : D.Song (fun t => F (k t)) :=
   song_of (f.comp r adj) fun _ => f.coherent _
 
 theorem Song.bumped (f : D.Song F) (c) : D.Song (bump F c) :=
   f.adjust (· + c) (fun _ _ => sub_le_iff_le_add)
 
-theorem Song.coherent_after (f : D.Song F) (s) :
-    D.Coherent (after F s) (D.frac (after F s)) := by
-  obtain ⟨t,_,e⟩ := f.step.exists_after s
+theorem Song.coherent_after (f : D.Song F) (s) : D.Coherent (after F s) (D.frac (after F s)) := by
+  obtain ⟨t, _, e⟩ := f.step.exists_after s
   rw [← e]
   exact f.coherent _
 
@@ -70,17 +68,15 @@ include h
 theorem Stitched.frac (x : D.Stitched U a) : D.frac U = a := by
   rw [Drum.frac, x.len_sample h, mul_div_cancel_left₀ _ h.pos.ne']
 
-theorem Stitched.canon (x : D.Stitched U a) : D.Stitched U (D.frac U) := by
-  rwa [x.frac h]
+theorem Stitched.canon (x : D.Stitched U a) : D.Stitched U (D.frac U) := by rwa [x.frac h]
 
-theorem Coherent.canon (x : D.Coherent U a) : D.Coherent U (D.frac U) := by
-  rwa [x.frac h]
+theorem Coherent.canon (x : D.Coherent U a) : D.Coherent U (D.frac U) := by rwa [x.frac h]
 
-theorem Good.frac_mono : Monotone D.frac :=
-  fun _ _ l => div_le_div_of_nonneg_right (len_mono (l _ _)) h.pos.le
+theorem Good.frac_mono : Monotone D.frac := fun _ _ l =>
+  div_le_div_of_nonneg_right (len_mono (l _ _)) h.pos.le
 
-theorem Good.mean_mono (f : Ladder D.full F) (g : Ladder D.full G) (l : F ≤ G) :
-    D.mean F ≤ D.mean G :=
+theorem Good.mean_mono (f : Ladder D.full F) (g : Ladder D.full G) (l : F ≤ G)
+    : D.mean F ≤ D.mean G :=
   f.pay_mono g D.frac fun _ => h.frac_mono (l _)
 
 variable [BackAPI]
@@ -91,37 +87,37 @@ theorem Good.frac_full : D.frac D.full = 1 := by
 theorem Good.mean_rung (a) : D.mean (rung D.full a) = a := by
   rw [mean, pay_rung, h.frac_full, frac_bot, sub_zero, mul_one]
 
-theorem Good.mean_bump (f : Ladder D.full F) (a) :
-    D.mean (bump F a) = D.mean F + a := by
+theorem Good.mean_bump (f : Ladder D.full F) (a) : D.mean (bump F a) = D.mean F + a := by
   rw [mean, f.pay_bump, h.frac_full, frac_bot, sub_zero, mul_one]; rfl
 
-theorem Good.floor_le_mean (f : Ladder D.full F) (ha : F a = D.full) :
-    a ≤ D.mean F :=
-  (h.mean_rung a).symm.trans_le
-    (h.mean_mono (ladder_rung ..) f (f.rung_le ha))
+theorem Good.floor_le_mean (f : Ladder D.full F) (ha : F a = D.full) : a ≤ D.mean F :=
+  (h.mean_rung a).symm.trans_le (h.mean_mono (ladder_rung ..) f (f.rung_le ha))
 
 variable [DrumAPI]
 
 variable [BackLocal] {B : Box} {V : Strip W} {J : ℝ → Strip W}
 
-theorem Graded.nuLo (g : D.Graded B V J) (nn : J 0 = V) (w) :
-    B.nuLo * pay (fun s => len (J s w)) ≤ D.payRate B J := by
+theorem Graded.nuLo (g : D.Graded B V J) (nn : J 0 = V) (w)
+    : B.nuLo * pay (fun s => len (J s w)) ≤ D.payRate B J := by
   rw [← pay_const_mul]
   exact g.pay_le_nonneg g.toLadder nn nn
-    (fun U => B.nuLo * len (U w)) (D.rate B) (by simp)
+    (fun U => B.nuLo * len (U w))
+    (D.rate B) (by simp)
     fun _ _ => (g.stable _).nuLo_le_rate h _
 
-theorem Graded.nuHi (g : D.Graded B V J) (nn : J 0 = V) (w) :
-    D.payRate B J ≤ B.nuHi * pay (fun s => len (J s w)) := by
+theorem Graded.nuHi (g : D.Graded B V J) (nn : J 0 = V) (w)
+    : D.payRate B J ≤ B.nuHi * pay (fun s => len (J s w)) := by
   rw [← pay_const_mul]
-  exact g.pay_le_nonneg g.toLadder nn nn
-    (D.rate B) (fun U => B.nuHi * len (U w)) (by simp)
+  exact g.pay_le_nonneg g.toLadder nn nn (D.rate B)
+    (fun U => B.nuHi * len (U w))
+    (by simp)
     fun _ _ => (g.stable _).rate_le_nuHi h _
 
-theorem Chord.fuel (f : D.Chord F) (nn : F 0 = D.full)
+theorem Chord.fuel
+    (f : D.Chord F) (nn : F 0 = D.full)
     {H : Strip W} (recv : ∀ B u s, 0 ≤ u → 0 ≤ s → D.Receives B (F s B) u s (H u))
-    (B w) :
-    ∃ k, D.Fuel H (D.mean F) B w k := by
+    (B w)
+    : ∃ k, D.Fuel H (D.mean F) B w k := by
   refine h.basket_fuel (f.graded B) (congrFun nn B) ?_ (recv B)
   rw [mul_assoc, ← f.total B w]
   exact (f.graded B).nuLo h (congrFun nn B) _

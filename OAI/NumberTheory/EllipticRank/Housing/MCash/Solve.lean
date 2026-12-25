@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Front
@@ -21,13 +22,21 @@ def triangle (theory : Theory) (z x y : Point) : Register Unit := do
   let sel := z.x * e
   let refs ← #[z.x, x.x, y.x, g, h, sel].mapM intern
   let rows := #[Triangle.rZ, Triangle.rX, Triangle.rY, Triangle.rG, Triangle.rH, Triangle.rS]
-  pushBox ⟨refs.zipWith Ref.stub rows, 31, fun es => do
-    let es := es.zipWith (fun e ref => e.scale ref.r) refs
-    let args ← #[z.x, x.x, y.x, z.l, x.l, y.l, d, g, h, e, sel].mapM vl
-    theory.ap ``Triangle.conflict (args ++ #[← addOk x.x y.x,
-      ← z.pf, ← x.pf, ← y.pf, ← addOk d 1, ← addOk g d, ← addOk h d,
-      ← addOk e y.x, ← mulOk z.x e] ++
-      es.map (fun e => mkRawNatLit e.d) ++ (← es.mapM (·.pf)) ++ #[rflTrue])⟩
+  pushBox ⟨
+    refs.zipWith Ref.stub rows,
+    31,
+    fun es => do
+      let es := es.zipWith (fun e ref => e.scale ref.r) refs
+      let args ← #[z.x, x.x, y.x, z.l, x.l, y.l, d, g, h, e, sel].mapM vl
+      theory.ap ``Triangle.conflict
+        (args
+          ++ #[
+            ← addOk x.x y.x,
+            ← z.pf, ← x.pf, ← y.pf, ← addOk d 1, ← addOk g d, ← addOk h d,
+            ← addOk e y.x, ← mulOk z.x e
+          ]
+          ++ es.map (fun e => mkRawNatLit e.d) ++ (← es.mapM (·.pf)) ++ #[rflTrue])
+  ⟩
 
 variable (ps : Points)
 
@@ -35,10 +44,10 @@ open Finger in
 def triangles : Register Unit := do
   let points := ps.all.filter (!·.x.isZero)
   let keys := points.map (Finger.val ∘ Point.x)
-  let wanted := keys.foldl (init := ({} : Std.HashSet Nat)) fun s k =>
-    (s.insert k).insert ((prime-k)%prime)
+  let wanted :=
+    keys.foldl (init := ({} : Std.HashSet Nat)) fun s k => (s.insert k).insert ((prime - k) % prime)
   let tryPair : Vec → Vec → Register Unit := fun x y => do
-    if let some z := ps.map[x+y]? then
+    if let some z := ps.map[x + y]? then
       unless z.x.isZero do
         spend 10
         triangle ps.theory z (ps.get! x) (ps.get! y)
@@ -46,30 +55,30 @@ def triangles : Register Unit := do
     let a := keys[i]!
     let x := points[i]!.x
     let xn := x.asConst?.isSome
-    spend (1 + i/4)
-    for j in [:i+1] do
+    spend (1 + i / 4)
+    for j in [:i + 1] do
       let b := keys[j]!
       if xn && points[j]!.x.asConst?.isSome then continue
-      if wanted.contains ((a+b)%prime) then tryPair x points[j]!.x
-      if i != j && wanted.contains ((prime+a-b)%prime) then tryPair x (-points[j]!.x)
+      if wanted.contains ((a + b) % prime) then tryPair x points[j]!.x
+      if i != j && wanted.contains ((prime + a - b) % prime) then tryPair x (-points[j]!.x)
 
-/-- Prefer splitting the triangle selector when the left side is known
+/--
+Prefer splitting the triangle selector when the left side is known
 nonzero and neither summand yet suffices in log-magnitude.
-Treat any summand of uncertain status as zero. -/
-def choose (db : DB) (s : Node) (heat : Heat) (lo hi : Nat) :
-    Work (Option (Nat × Nat)) := do
+Treat any summand of uncertain status as zero.
+-/
+def choose (db : DB) (s : Node) (heat : Heat) (lo hi : Nat) : Work (Option (Nat × Nat)) := do
   let nonzero := fun (i : Nat) => domain s i &&& 4 == 0
   let mut best := none
   for i in [lo:hi] do
     spend 1
     let b := db.boxes[i]!
-    unless nonzero b.rs[0]!.id do continue
+    unless nonzero b.rs[0]!.id do
+      continue
     let cases := possible s b
     if cases &&& 3 == 0 || cases &&& 12 == 0 then continue
-    let left := nonzero b.rs[1]!.id &&
-      cases &&& 3 &&& model s b.rs[3]! != 0
-    let right := nonzero b.rs[2]!.id &&
-      cases &&& 12 &&& model s b.rs[4]! != 0
+    let left := nonzero b.rs[1]!.id && cases &&& 3 &&& model s b.rs[3]! != 0
+    let right := nonzero b.rs[2]!.id && cases &&& 12 &&& model s b.rs[4]! != 0
     if !(left || right) then
       let r := b.rs[5]!
       let d := domain s r.id &&& r.pull 3
@@ -78,43 +87,11 @@ def choose (db : DB) (s : Node) (heat : Heat) (lo hi : Nat) :
   if best.isSome then return best
   choice db s heat
 where
-  model (s : Node) (r : Stub) : Nat :=
-    r.allows (signBit (LP.eval s.lp db.vars[r.id]!))
+  model (s : Node) (r : Stub) : Nat := r.allows (signBit (LP.eval s.lp db.vars[r.id]!))
 
--- Adapted from L.runTier
-def search (lo hi : Nat) (start : BaseState) (depth limit : Nat) :
-    Register (Except Cert (BaseState × Unsolved)) := do
-  let mut s := start.root
-  let mut heat := start.heat
-  let mut ls := start.learned
-  let mut stack : Array Node := #[]
-  let mut choices := 0
-  repeat
-    spend 10
-    let (r, t) ← (saturate (← get)).run s
-    trace[lcash.search] "level {t.level} lp {t.lp.facts.size} pivots {t.lp.pivots} trail {t.trail.size}"
-    match r with
-    | .error c =>
-      match ← analyze t c heat with
-      | .error c => return .error { pf := closeLearned ls c.pf }
-      | .ok ((box,lemmaPf), jump, heat') =>
-        trace[lcash.search] "conflict core {box.rs.size}; backtrack to {jump}"
-        s := stack[jump]!
-        stack := stack.take jump
-        pushBox box
-        ls := lemmaPf :: ls
-        heat := heat'
-    | .ok _ =>
-      let cut ← choose (← get) t heat lo hi
-      if cut.isNone || t.level >= depth || choices >= limit then
-        trace[lcash] "paused ({choices} splits, model {cut.isNone})"
-        return .ok (⟨stack[0]?.getD t, heat, ls⟩, ⟨t, cut.isSome⟩)
-      let (i,d) := cut.get!
-      trace[lcash.search] "decision {choices} var {i} := {d}"
-      choices := choices+1
-      stack := stack.push t
-      s ← narrow (← get) {t with level := t.level+1} i d default
-  throwError "internal error"
+def search (lo hi : Nat) (start : BaseState) (depth limit : Nat)
+    : Register (Except Cert (BaseState × Unsolved)) :=
+  runTier start depth limit (fun db s heat => choose db s heat lo hi)
 
 def solve (s : Input) (cfg : Settings) : Register (Except Unsolved Cert) := do
   discard <| (setup ps s).run {}
@@ -133,8 +110,8 @@ def seeds (st : Parse.State) : Array Vec :=
   ps.toArray.qsort fun x y =>
     (Ord.compare (hash x) (hash y) |>.then (Ord.compare (list x) (list y))).isLT
 
-def run (t : Theory) (w : World) (st : Parse.State) (s : Input) (cfg : Settings) :
-    CoreM (Except Unsolved Expr) := do
+def run (t : Theory) (w : World) (st : Parse.State) (s : Input) (cfg : Settings)
+    : CoreM (Except Unsolved Expr) := do
   let work : Work (Except Unsolved Expr) := do
     let s := { s with seeds := s.seeds ++ seeds st }
     let ps ← Points.create t w.atoms.size s.given s.seeds
@@ -143,7 +120,7 @@ def run (t : Theory) (w : World) (st : Parse.State) (s : Input) (cfg : Settings)
     | .ok c => return .ok (Build.finish (ps.extend w) c.pf)
     | .error e => return .error e
   let (r, k) ← work cfg.effort
-  trace[lcash] "effort {cfg.effort-k}"
+  trace[lcash] "effort {cfg.effort - k}"
   return r
 
 end OAI.NumberTheory.RankCircuits.Cash.L.Magnitude

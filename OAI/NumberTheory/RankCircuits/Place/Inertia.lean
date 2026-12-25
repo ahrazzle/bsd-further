@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Residue
@@ -19,17 +20,14 @@ variable {K : Type*} [Field K] [NumberField K] {p : Nat.Primes}
 
 abbrev padTwist (v : FinEmb K p) (σ : Gal(K/ℚ)) : FinEmb K p := v.comp σ
 
-abbrev padInertia (v : FinEmb K p) : Subgroup Gal(K/ℚ) :=
-  Ideal.inertia _ (padCenter v)
+abbrev padInertia (v : FinEmb K p) : Subgroup Gal(K/ℚ) := Ideal.inertia _ (padCenter v)
 
 abbrev padE (K : Type*) [Field K] [NumberField K] (p : Nat.Primes) :=
   (padBase p).ramificationIdxIn (𝓞 K)
-abbrev padF (K : Type*) [Field K] [NumberField K] (p : Nat.Primes) :=
-  (padBase p).inertiaDegIn (𝓞 K)
+abbrev padF (K : Type*) [Field K] [NumberField K] (p : Nat.Primes) := (padBase p).inertiaDegIn (𝓞 K)
 
 lemma padBase_card (p : Nat.Primes) : Nat.card (ℤ ⧸ padBase p) = p.val :=
   (Nat.card_congr (Int.quotientSpanNatEquivZMod p.val).toEquiv).trans (by simp [Nat.card_eq_fintype_card])
-
 
 lemma padAV_smul_pow (v : FinEmb K p) (σ : Gal(K/ℚ)) (n : ℕ) (hn : n ≠ 0) :
     (∀ x : 𝓞 K, σ • x - x^n ∈ padCenter v) ↔ (∀ x, ‖v x‖ ≤ 1 → ‖v (σ x) - v x ^ n‖ < 1) := by
@@ -45,7 +43,6 @@ lemma mem_padInertia (v : FinEmb K p) (σ : Gal(K/ℚ)) :
   change (∀ x : 𝓞 K, σ • x - x ∈ padCenter v) ↔ _
   unfold IsInertia
   simpa only [pow_one] using padAV_smul_pow v σ 1 one_ne_zero
-
 
 lemma pad_isFrob (v : FinEmb K p) (σ : Gal(K/ℚ)) :
     IsFrobenius v σ ↔ IsArithFrobAt ℤ σ (padCenter v) := by
@@ -64,7 +61,6 @@ variable [IsGalois ℚ K]
 
 lemma card_padInertia (v : FinEmb K p) : Nat.card (padInertia v) = padE K p :=
   Ideal.card_inertia_eq_ramificationIdxIn _ _
-
 
 lemma unram_iff_padE : Unram K p ↔ padE K p = 1 := by
   rw [Unram, not_dvd_discr_iff_isUnramifiedIn K (𝓞 K) (Nat.prime_iff_prime_int.mp p.prop),
@@ -87,6 +83,8 @@ lemma pad_frob_spec (v : FinEmb K p) : IsFrobenius v (frobeniusAt v) := by
   obtain ⟨σ,hσ⟩ := IsArithFrobAt.exists_of_isInvariant ℤ Gal(K/ℚ) (padCenter v)
   exact Classical.epsilon_spec ⟨σ,(pad_isFrob ..).mpr hσ⟩
 
+lemma pad_frob_norm (v : FinEmb K p) (x : K) : ‖v (frobeniusAt v x)‖ = ‖v x‖ :=
+  DFunLike.congr_fun (pad_frob_spec v).av x
 
 lemma pad_frob_unique (h : Unram K p) {v : FinEmb K p} {σ} (hσ : IsFrobenius v σ) :
     σ = frobeniusAt v := by
@@ -95,8 +93,6 @@ lemma pad_frob_unique (h : Unram K p) {v : FinEmb K p} {σ} (hσ : IsFrobenius v
   apply (mem_padInertia ..).mp
   exact IsArithFrobAt.mul_inv_mem_inertia ((pad_isFrob ..).mp hσ)
     ((pad_isFrob ..).mp (pad_frob_spec v))
-
-
 
 lemma pad_frob_iter (v : FinEmb K p) (n : ℕ) (x : 𝓞 K) :
     Ideal.Quotient.mk (padCenter v) (frobeniusAt v ^ n • x) =
@@ -107,8 +103,6 @@ lemma pad_frob_iter (v : FinEmb K p) (n : ℕ) (x : 𝓞 K) :
     rw [pow_succ' (frobeniusAt v), mul_smul, pow_succ, pow_mul, ← ih, ← map_pow,
       Ideal.Quotient.eq]
     exact (padAV_smul_pow _ _ _ p.prop.ne_zero).mpr (pad_frob_spec v) _
-
-
 
 lemma padF_pos : 0 < padF K p := Nat.pos_of_ne_zero (Ideal.inertiaDegIn_ne_zero Gal(K/ℚ))
 
@@ -137,7 +131,6 @@ lemma powFixed_bound {R : Type*} [Field R] (q : ℕ) (hq : 1 < q)
   rw [Nat.card_eq_fintype_card]
   exact le_trans (Multiset.toFinset_card_le _) ((card_roots' f).trans
     (FiniteField.X_pow_card_sub_X_natDegree_eq R hq).le)
-
 
 lemma Unram.orderOf_frobeniusAt (h : Unram K p) (v : FinEmb K p) :
     orderOf (frobeniusAt v) = padF K p := by

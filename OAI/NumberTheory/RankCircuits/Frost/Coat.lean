@@ -23,8 +23,7 @@ variable {L : Type} {k : Kit K}
 
 abbrev Rod (K : Type) [Field K] [NumberField K] (L : Type) := L → 𝓞 K
 
-def Fits (k : Kit K) (w : ℝ) (a : Rod K L) : Prop :=
-  ∀ i, |(k.coord L a i : ℝ)| ≤ exp w
+def Fits (k : Kit K) (w : ℝ) (a : Rod K L) : Prop := ∀ i, |(k.coord L a i : ℝ)| ≤ exp w
 
 variable {u : ℝ} [Fintype L] [Grading P]
 

@@ -30,8 +30,7 @@ private lemma exists_recover (x : ℍ) (n : ℕ) :
   exact ⟨p, hq, hb, he.le, hm.le, fun h => (hx h).elim⟩
 
 /-- Forward packet with given mixed degree and small δ and comass. -/
-def recover (x : ℍ) (n : ℕ) : Packet :=
-  (exists_recover x n).choose
+def recover (x : ℍ) (n : ℕ) : Packet := (exists_recover x n).choose
 
 @[simp] lemma q_recover (x : ℍ) (n : ℕ) : (recover x n).q = x :=
   (exists_recover x n).choose_spec.1
@@ -64,12 +63,15 @@ namespace Edges
 /-- Recovery packets. Tied ranks have no packet on their edge. -/
 def recover (r : ι → ℕ) (D : HMat ι) (n : ℕ) : Edges ι Packet where
   toFun i j :=
-    if r i < r j then Packet.recover (D j i) n
-    else if r j < r i then star (Packet.recover (D i j) n)
-    else 0
+    if r i < r j then
+      Packet.recover (D j i) n
+    else if r j < r i then
+      star (Packet.recover (D i j) n)
+    else
+      0
   diag _ := by simp
   flip i j := by
-    rcases lt_trichotomy (r i) (r j) with h|h|h
+    rcases lt_trichotomy (r i) (r j) with h | h | h
     · simp [h, not_lt.mpr h.le]
     · simp [h]
     · simp [h, not_lt.mpr h.le]

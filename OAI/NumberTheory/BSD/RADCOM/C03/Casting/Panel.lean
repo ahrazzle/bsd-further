@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Impress
 
@@ -111,7 +112,7 @@ lemma shows_endo (g : A ⟶ᵍ c.g.R a) (f : A ⟶ᵍ A) :
     (spot a).Shows (spot a) (loop g f) (endo g f) :=
   (spot a).shows _ _
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory] [Stage.GridTheory]
+variable [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
 
 def panel (g : A ⟶ᵍ c.g.R a) : Panel c.S c.drawing A (token a) where
   raw := (single g).stamp (spot a)

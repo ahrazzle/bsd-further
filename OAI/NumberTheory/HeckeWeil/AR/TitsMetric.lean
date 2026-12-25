@@ -66,14 +66,14 @@ lemma apply_dist (a b : Tits X) {s : ℝ} (hs : 0 ≤ s) :
 
 instance : MetricSpace (Tits X) where
   dist_self a := tendsto_nhds_unique (tends a a) (by simp)
-  dist_comm a b := tendsto_nhds_unique_of_eventuallyEq (tends ..) (tends ..)
-    (.of_forall fun _ => by simp only [dist_comm])
+  dist_comm a b :=
+    tendsto_nhds_unique_of_eventuallyEq (tends ..) (tends ..)
+      (.of_forall fun _ => by simp only [dist_comm])
   dist_triangle a b c := by
     refine le_of_tendsto_of_tendsto (tends ..) ((tends ..).add (tends ..)) ?_
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     rw [← add_div]
     exact div_le_div_of_nonneg_right (dist_triangle ..) ht
-
   eq_of_dist_eq_zero {a b} h := by
     ext s
     rcases le_total s 0 with hs | hs
@@ -91,7 +91,6 @@ lemma dist_le_iff {a b : Tits X} {r : ℝ} :
     (mul_le_mul_of_nonneg_left h ht.le), fun h => le_of_tendsto (tends ..) ?_⟩
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht using (div_le_iff₀' ht).mpr (h t ht)
 
-open scoped NNReal in
 lemma lipschitz_apply (s : ℝ) :
     LipschitzWith s.toNNReal (fun a : Tits X => a s) := by
   refine LipschitzWith.of_dist_le_mul fun a b => ?_
@@ -106,10 +105,14 @@ instance : CompleteSpace (Tits X) := by
   have hr : IsRay p := by
     intro s t hs ht
     exact tendsto_nhds_unique_of_eventuallyEq ((hp s).dist (hp t))
-      (((hp _).dist (hp _)).const_mul _)
-      (.of_forall fun n => (f n).isRay hs ht)
-  let a : Tits X := ⟨p, hr, fun s hs => tendsto_nhds_unique_of_eventuallyEq (hp s)
-    tendsto_const_nhds (.of_forall fun n => (f n).nonpos hs)⟩
+      (((hp _).dist (hp _)).const_mul _) (.of_forall fun n => (f n).isRay hs ht)
+  let a : Tits X := ⟨
+    p,
+    hr,
+    fun s hs =>
+      tendsto_nhds_unique_of_eventuallyEq (hp s) tendsto_const_nhds
+        (.of_forall fun n => (f n).nonpos hs)
+  ⟩
   refine ⟨a, Metric.tendsto_nhds.mpr fun ε hε => ?_⟩
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hf (ε / 2) (by positivity)
   filter_upwards [eventually_ge_atTop N] with n hn
@@ -123,8 +126,7 @@ instance : CompleteSpace (Tits X) := by
 end Tits
 
 /-- `x` points in direction `a` to first order at infinity. -/
-def Heads (x : ℝ → X) (a : Tits X) : Prop :=
-  Tendsto (fun t => dist (x t) (a t) / t) atTop (𝓝 0)
+def Heads (x : ℝ → X) (a : Tits X) : Prop := Tendsto (fun t => dist (x t) (a t) / t) atTop (𝓝 0)
 
 /-- Path representing some direction: sublinear tracking error. -/
 def Rayed (x : ℝ → X) : Prop := ∃ a : Tits X, Heads x a
@@ -191,10 +193,8 @@ lemma dist (hx : Heads x a) (hy : Heads y b) :
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [Real.dist_eq, ← sub_div, abs_div, abs_of_nonneg ht, ← add_div]
   refine div_le_div_of_nonneg_right ?_ ht
-  have hi := abs_le.mp (abs_dist_sub_le (x t) (a t) (b t))
-  have hj := abs_le.mp (abs_dist_sub_le (y t) (b t) (x t))
-  rw [dist_comm (y t) (x t), dist_comm (b t) (x t)] at hj
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
+  rw [abs_sub_comm, ← Real.dist_eq]
+  exact dist_dist_dist_le ..
 
 end Heads
 

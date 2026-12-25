@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Coeff
 
@@ -38,7 +39,6 @@ private lemma scalar {L H m : ℕ} {I : Type} [Fintype I]
 
 namespace Data
 variable {c : Scale} (g : Data c) (f : Focus c)
-variable [PairAPI]
 variable (x : g.Input f) (π : Perm f)
 
 private lemma first (matchP : g.Matches f x π) :

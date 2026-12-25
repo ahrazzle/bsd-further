@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Quadratic
 @[expose] public section
 noncomputable section
 
-open Filter
 open scoped RealInnerProductSpace Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
@@ -71,14 +70,8 @@ scoped instance (priority := high) : BorelSpace (Param m) := inferInstance
 scoped instance (priority := high) : Centered (gauss (Param m)) := inferInstance
 
 scoped instance (priority := high) : Nice (gauss (Col m l)) := inferInstance
-scoped instance (priority := high) : FiniteDimensional ℝ (Col m l) := inferInstance
-scoped instance (priority := high) : BorelSpace (Col m l) := inferInstance
-scoped instance (priority := high) : Centered (gauss (Col m l)) := inferInstance
 
 scoped instance (priority := high) : Nice (gauss (Param m × Param l)) := inferInstance
-scoped instance (priority := high) : FiniteDimensional ℝ (Param m × Param l) := inferInstance
-scoped instance (priority := high) : BorelSpace (Param m × Param l) := inferInstance
-scoped instance (priority := high) : Centered (gauss (Param m × Param l)) := inferInstance
 
 end Fast
 

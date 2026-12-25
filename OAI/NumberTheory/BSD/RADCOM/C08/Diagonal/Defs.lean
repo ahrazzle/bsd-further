@@ -17,8 +17,7 @@ structure Box (P : Profile G) where
   right : Profile G
   rect : P.Rect left right
 
-instance (P : Profile G) : Inhabited P.Box :=
-  ⟨0, 0, fun _ _ hx => (lt_irrefl _ hx).elim⟩
+instance (P : Profile G) : Inhabited P.Box := ⟨0, 0, fun _ _ hx => (lt_irrefl _ hx).elim⟩
 
 end Profile
 
@@ -26,22 +25,18 @@ namespace Kernel
 variable (T S : Kernel W G)
 
 /-- Rectangle associated to two profiles. -/
-def rect (F H : Profile G) : W.G.Cut :=
-  W.cyl T.obj S.obj (T.ker F) (S.ker H)
+def rect (F H : Profile G) : W.G.Cut := W.cyl T.obj S.obj (T.ker F) (S.ker H)
 
 /-- Diagonal for a profile: intersection of all rectangles. -/
-def diag (P : Profile G) : W.G.Cut :=
-  ⨅ b : P.Box, T.rect S b.left b.right
+def diag (P : Profile G) : W.G.Cut := ⨅ b : P.Box, T.rect S b.left b.right
 
 variable [W.Metric]
 
-theorem diag_le_rect {P F H} (h : Profile.Rect P F H) :
-    T.diag S P ≤ T.rect S F H :=
+theorem diag_le_rect {P F H} (h : Profile.Rect P F H) : T.diag S P ≤ T.rect S F H :=
   ciInf_le (by bddDefault) (⟨F, H, h⟩ : P.Box)
 
-theorem le_diag {P} {X : W.G.Cut}
-    (h : ∀ ⦃F H⦄, Profile.Rect P F H → X ≤ T.rect S F H) :
-    X ≤ T.diag S P :=
+theorem le_diag {P} {X : W.G.Cut} (h : ∀ ⦃F H⦄, Profile.Rect P F H → X ≤ T.rect S F H)
+    : X ≤ T.diag S P :=
   le_ciInf fun b => h b.rect
 
 theorem diag_antitone : Antitone (T.diag S) := by

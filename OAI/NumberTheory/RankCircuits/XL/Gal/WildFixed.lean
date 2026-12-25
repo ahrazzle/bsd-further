@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Still
@@ -33,11 +34,12 @@ lemma act_continuous (x : sl p) : Continuous (fun g => act hd g x) :=
   hd.isCocycle.1.add (r.adj_continuous x)
 
 def permutations : GLoc q →* Equiv.Perm (sl p) where
-  toFun g :=
-    { toFun := act hd g
-      invFun := act hd g⁻¹
-      left_inv x := by rw [← act_mul, inv_mul_cancel, act_one]
-      right_inv x := by rw [← act_mul, mul_inv_cancel, act_one] }
+  toFun g := {
+    toFun := act hd g
+    invFun := act hd g⁻¹
+    left_inv x := by rw [← act_mul, inv_mul_cancel, act_one]
+    right_inv x := by rw [← act_mul, mul_inv_cancel, act_one]
+  }
   map_one' := Equiv.ext (act_one hd)
   map_mul' g h := Equiv.ext (act_mul hd g h)
 
@@ -133,20 +135,22 @@ lemma fixed_profile (hne : q ≠ p) (hp : (2 : ZMod p) ≠ 0)
     (inertia_ind _ hwy hy (isClosed_eq (act_continuous hd y) continuous_const)
       (fun _ _ a b => by rw [act_mul, b, a]) g hg)⟩
 
-theorem profile_chart (hne : q ≠ p) (hp : (2 : ZMod p) ≠ 0)
-    {b : Gauge r} (hb : b.Sharp) (h : ¬r.ScalarI)
-    {V : Lifting r} (hv : V.Solid) :
-    Nonempty (Chart b {W | W.profile = V.profile}) := by
+theorem profile_chart
+    (hne : q ≠ p) (hp : (2 : ZMod p) ≠ 0)
+    {b : Gauge r} (hb : b.Sharp)
+    (h : ¬r.ScalarI)
+    {V : Lifting r} (hv : V.Solid)
+    : Nonempty (Chart b {W | W.profile = V.profile}) := by
   apply chart hne hb
   intro e he
-  obtain ⟨_,_,z,hz,T,rfl⟩ := b.mem_spray.mp he
+  obtain ⟨_, _, z, hz, T, rfl⟩ := b.mem_spray.mp he
   apply fixed_profile T.isJet hne hp h
   intro g hg
-  obtain ⟨a,ha⟩ := hv.tr g
+  obtain ⟨a, ha⟩ := hv.tr g
   apply (T.jet_trace g).match_d (T.ink_tick a)
   intro i
   rw [Function.comp_apply, b.slice_tr, ha]
-  exact congrFun (hz i) ⟨g,hg⟩
+  exact congrFun (hz i) ⟨g, hg⟩
 
 end Still
 

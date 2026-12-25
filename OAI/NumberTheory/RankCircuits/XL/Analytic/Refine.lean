@@ -78,8 +78,7 @@ namespace FieldChart
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
 /-- A special-linear translate. -/
-def turn (a : AbsoluteValue X ℝ) (γ : SG) : AbsoluteValue X ℝ :=
-  a.comp (sgAct γ).injective
+def turn (a : AbsoluteValue X ℝ) (γ : SG) : AbsoluteValue X ℝ := a.comp (sgAct γ).injective
 
 lemma turn_apply (a : AbsoluteValue X ℝ) (γ) (x) : turn a γ x = a (sgAct γ x) := rfl
 
@@ -95,8 +94,7 @@ lemma cusp_turn (a : AbsoluteValue X ℝ) (γ) : Cusp (turn a γ) ↔ Cusp a := 
   rw [Cusp, turn_one_full jX_full, Cusp]
 
 /-- Agreement on a subfield, as places. -/
-def Agree (L : Subfield X) (a b : AbsoluteValue X ℝ) : Prop :=
-  ∀ ⦃x⦄, x ∈ L → (a x ≤ 1 ↔ b x ≤ 1)
+def Agree (L : Subfield X) (a b : AbsoluteValue X ℝ) : Prop := ∀ ⦃x⦄, x ∈ L → (a x ≤ 1 ↔ b x ≤ 1)
 
 namespace Agree
 variable {L : Subfield X} {x : X}

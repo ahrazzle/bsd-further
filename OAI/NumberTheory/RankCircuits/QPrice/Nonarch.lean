@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Bounds
@@ -13,46 +14,45 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 variable {w : AbsoluteValue K ℝ} {W : Finset S → ℝ}
 
-/-- Conversion to an OAI.NumberTheory.ExtendedRiemannHypothesis price for a target absolute value giving
-the scaled charges. -/
-def toPrice (p : QPrice S v true k) (hw : IsNonarchimedean w)
-    (e : ∀ c, scaleBot k (logBot (v c)) = logBot (w c)) :
-    Price p.width w where
+/--
+Conversion to an OAI.NumberTheory.ExtendedRiemannHypothesis price for a target absolute value giving
+the scaled charges.
+-/
+def toPrice
+    (p : QPrice S v true k) (hw : IsNonarchimedean w)
+    (e : ∀ c, scaleBot k (logBot (v c)) = logBot (w c))
+    : Price p.width w where
   val := p.val
   ultra := hw
   val_eq_bot := p.val_eq_bot
   val_tmul := p.val_tmul
-  val_smul L c T := by rw [p.val_smul, e]
+  val_smul L c T := by simpa using by rw [p.val_smul, e]
   mono_kernel := by
     intro X Y _ _ L M T U f hf hi h
-    let := Fintype.ofFinite Y
     refine (p.na_kernel (b := 0) hf ?_ h).trans (zero_add _).le
-    intro i
+    rintro ⟨x, y⟩
     rw [e, ← logBot_one]
-    exact logBot_mono (w.nonneg _) (hi i)
+    exact logBot_mono (w.nonneg _) (ColumnBound.true_iff.mp (hi x) y)
   width_nonneg s _ := p.width_nonneg s
   width_singleton := p.width_singleton_na
   direct := p.direct
 
 /-- Conversely. Requires nonnegative scaling. -/
-def ofPrice (q : Price W w) (hk : 0 ≤ k)
-    (e : ∀ c, scaleBot k (logBot (v c)) = logBot (w c)) :
-    QPrice S v true k where
+def ofPrice (q : Price W w) (hk : 0 ≤ k) (e : ∀ c, scaleBot k (logBot (v c)) = logBot (w c))
+    : QPrice S v true k where
   val := q.val
   val_eq_bot := q.val_eq_bot
   val_tmul := q.val_tmul
-  val_smul L c T := by rw [q.val_smul, e]
+  val_smul L c T := by simpa [e] using q.val_smul L c T
   mono_kernel hf hi h := by
     refine q.mono_kernel hf ?_ h
-    rintro ⟨x,y⟩
+    intro x y
     rw [← logBot_le_logBot (w.nonneg _) zero_le_one, ← e]
-    simpa using scaleBot_mono hk
-      (logBot_mono (v.nonneg _) (ColumnBound.true_iff.mp (hi x) y))
+    simpa using scaleBot_mono hk (logBot_mono (v.nonneg _) (ColumnBound.true_iff.mp (hi x) y))
   binary s hs := ⟨_, fun _ hL => q.val_add_le hs hL⟩
 
 lemma ofPrice_width (q : Price W w) (hk : 0 ≤ k)
@@ -65,11 +65,10 @@ lemma ofPrice_width (q : Price W w) (hk : 0 ≤ k)
   simpa [ofPrice, Nat.card_eq_fintype_card] using
     q.val_shared (Subtype.val : s → S) Bool
 
-def toUnitPrice (p : QPrice S v true 1) (hv : IsNonarchimedean v) :
-    Price p.width v := toPrice p hv (by simp)
+def toUnitPrice (p : QPrice S v true 1) (hv : IsNonarchimedean v) : Price p.width v :=
+  toPrice p hv (by simp)
 
-def ofUnitPrice (q : Price W v) : QPrice S v true 1 :=
-  ofPrice q zero_le_one (by simp)
+def ofUnitPrice (q : Price W v) : QPrice S v true 1 := ofPrice q zero_le_one (by simp)
 
 lemma exists_target (hv : IsNonarchimedean v) (hk : 0 ≤ k) :
     ∃ w : AbsoluteValue K ℝ, IsNonarchimedean w ∧

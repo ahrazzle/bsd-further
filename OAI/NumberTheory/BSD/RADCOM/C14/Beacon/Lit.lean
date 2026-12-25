@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Arch
@@ -36,19 +37,5 @@ structure Shines (J : ℝ) (Z : σ → Zone none) (c : σ → Chart G D)
       dist ((c (D.parent j)).val g) ((c (D.parent j)).val h) ≤ J / √w) ∧
     ∀ g, ∀ b ∈ Set.Ioc 0 0.1,
       Nonempty (Source l.host D.op (A g) (l.packet g b) (J*b*log (2*w/b)))
-
-class Lit : Prop where
-  illuminates {W : Coh} [W.Zonal] {G : Type} [AddCommGroup G] [Fintype G]
-    {D : ℕ} [NeZero D] {σ : Type} [Fintype σ] [Nonempty σ]
-    {J : ℝ} (hJ : 1 ≤ J) (Z : σ → Zone none)
-    (orth : Pairwise (Function.onFun Disjoint Z))
-    (sup : Finset.univ.sup Z = ⊤)
-    (c : σ → Chart G D)
-    (shines : ∀ w : ℝ, 1 ≤ w → ∃ l : Lamp W G, Shines J Z c w l) :
-    ∃ p : Polar W G D σ, p.Ready J ∧
-      ∀ {d} (_ : 0 < d) {w : ℝ}, 1 ≤ w →
-        ∀ (l : Fin d → Lamp W G),
-        (∀ i, Shines J Z c w (l i)) →
-        p.Lights J w (lens l)
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon

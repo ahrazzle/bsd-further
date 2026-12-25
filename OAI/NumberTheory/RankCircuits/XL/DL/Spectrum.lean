@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Whistle
 public import OAI.NumberTheory.RankCircuits.XL.DL.Spin
@@ -51,8 +52,7 @@ theorem D_pow (S : Strings q) : N.r S.D ^ n q = 1 := by
   rw [← map_pow,S.D_pow,map_one]
 
 theorem B_pow (S : Strings q) : N.r S.B ^ m q = 1 := by
-  obtain ⟨s,e⟩ := S.B_pow
-  rw [← map_pow,e,N.plain]
+  rw [← map_pow, S.B_pow, N.plain]
 
 
 theorem D_symm (S : Strings q) : Mirrors (N.r S.D) (n q) := by
@@ -61,10 +61,9 @@ theorem D_symm (S : Strings q) : Mirrors (N.r S.D) (n q) := by
   exact N.central.symm_pow (S.D_pow.trans (map_one scalar).symm) hi
 
 theorem B_symm (S : Strings q) : Mirrors (N.r S.B) (m q) := by
-  obtain ⟨s,e⟩ := S.B_pow
   intro i hi
-  rw [← map_pow,← map_pow]
-  exact N.central.symm_pow e hi
+  rw [← map_pow, ← map_pow]
+  exact N.central.symm_pow S.B_pow hi
 
 def e : End K N.V := (q.val : K)⁻¹ • whistle N.r
 
@@ -247,32 +246,27 @@ theorem pair {x} (h : x ∈ N.labels S) :
   obtain ⟨ne,hy⟩ := mem_erase.mp (show y ∈ (N.labels S).erase x by simp [e])
   have set : N.labels S = {x,y} := by rw [← e,insert_erase h]
   refine ⟨y,ne.symm,set,?_⟩
-  have k : Sum.inl 1 ∈ N.labels S ↔ Sum.inr 1 ∈ N.labels S := by
-    simp [labels,slots,N.ones S]
-  by_cases a : Sum.inl 1 ∈ N.labels S
-  · have b := k.mp a
-    simp [set] at a b
-    rcases a with rfl|rfl <;> rcases b with b|b <;> cases b <;> simp [color]
-  have neg {z} (hz : z ∈ N.labels S) (eq : color z = (color z)⁻¹) :
-      color z = -1 := by
-    have ne : color z ≠ 1 := by
-      cases z with
-      | inl _ => exact fun e => a (by cases e; exact hz)
-      | inr _ => exact fun e => a (k.mpr (by cases e; exact hz))
-    have r : color z * color z = 1 := by
-      nth_rw 2 [eq]; exact mul_inv_cancel₀ (N.color_ne S hz)
-    have : (color z - 1) * (color z + 1) = 0 := by linear_combination r
-    exact eq_neg_of_add_eq_zero_left
-      ((mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr ne))
   obtain ⟨u,hu,i⟩ := N.color_inv S h
   obtain ⟨v,hv,j⟩ := N.color_inv S hy
-  simp [set] at hu hv
-  rcases hu with xu|yu
-  · rcases hv with xv|yv
-    · rw [xv] at j; rw [j,inv_inv]
-    · rw [xu] at i; rw [yv] at j
-      rw [neg h i, neg hy j, inv_neg,inv_one]
-  · rwa [← yu]
+  simp only [set,mem_insert,mem_singleton] at hu hv
+  obtain rfl | rfl := hu
+  · obtain rfl | rfl := hv
+    · rw [j,inv_inv]
+    have k : Sum.inl 1 ∈ N.labels S ↔ Sum.inr 1 ∈ N.labels S := by
+      simp [labels,slots,N.ones S]
+    by_cases a : Sum.inl 1 ∈ N.labels S
+    · have b := k.mp a
+      simp [set] at a b
+      rcases a with rfl|rfl <;> rcases b with b|b <;> cases b <;> simp [color]
+    have neg {z} (hz : z ∈ N.labels S) (eq : color z = (color z)⁻¹) :
+        color z = -1 := by
+      refine (self_eq_inv₀.mp eq).resolve_right (fun r => r.elim (N.color_ne S hz) ?_)
+      intro e
+      cases z <;> cases e
+      · exact a hz
+      · exact a (k.mpr hz)
+    rw [← i,neg h i,neg hy j]
+  · exact i
 
 /-- Spectral moments. -/
 def moment (i : ℕ) : K := ∑ x ∈ N.labels S, color x ^ i

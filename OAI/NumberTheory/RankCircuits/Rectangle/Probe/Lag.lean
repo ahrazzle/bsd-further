@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Clip
 public import OAI.NumberTheory.RankCircuits.Analytic.Local
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Analytic.Local
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-open NumberField DeskTheory Spectrum
 open Flow (Ctx Ports Read Test)
 
-open Real
 variable {p : Nat.Primes}
 
 namespace Mesh
@@ -23,8 +22,7 @@ lemma dropWeight_pos (B i) : 0 < g.dropWeight B i :=
   div_pos (g.cell i).mu_pos (rho_pos ..)
 
 open Classical
-def lag (B A : Band) (n : ℕ) :=
-  (g.active B).filter (fun i => g.At A i (g.lap B i - n))
+def lag (B A : Band) (n : ℕ) := (g.active B).filter (fun i => g.At A i (g.lap B i - n))
 
 lemma in_lag {n i} : i ∈ g.lag B A n ↔ i ∈ g.active B ∧ g.At A i (g.lap B i - n) :=
   Finset.mem_filter
@@ -77,7 +75,6 @@ lemma overlap (A : Band) (s : Slim p B) (n : ℕ) :
     exact (sub_nonpos.mpr (by positivity)).trans
       (Finset.sum_nonneg (fun _ _ => (g.dropWeight_pos ..).le))
 
-
 def catchTiles (B A : Band) (s : Finset ℕ) := s.biUnion (g.lag B A)
 
 lemma in_catch {s i} : i ∈ g.catchTiles B A s ↔ i ∈ g.active B ∧
@@ -89,7 +86,6 @@ lemma caught (u : Slim p A) (v : Slim p B) (s : Finset ℕ) :
       ∑ i ∈ g.catchTiles B A s, g.dropWeight B i := by
   rw [catchTiles,Finset.sum_biUnion (fun _ _ _ _ ne => g.lag_disjoint u ne)]
   exact Finset.sum_le_sum (fun _ _ => g.overlap A v _)
-
 
 variable {L : Type} [Fintype L]
 

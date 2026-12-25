@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Diamond
-public import OAI.NumberTheory.RankCircuits.LT.Arch.Zenith
+public import OAI.NumberTheory.RankCircuits.LT.Arch.Dawn
 
 @[expose] public section
 noncomputable section
@@ -21,11 +22,10 @@ variable {t : Primes → ℂ} {f : GL2 (Ade ℚ) → ℂ}
 
 abbrev hue (g : GL2 ℝ) : ℍ := toGL g • UpperHalfPlane.I
 
-def shade (g : GL2 ℝ) :=
-  (Real.sqrt (det g:ℝ) : ℂ) / denom (toGL g) UpperHalfPlane.I
+def shade (g : GL2 ℝ) := (Real.sqrt (det g : ℝ) : ℂ) / denom (toGL g) UpperHalfPlane.I
 
 def Shine (f : GL2 (Ade ℚ) → ℂ) (F : ℍ → ℂ) : Prop :=
-  ∀ g : GL2 ℝ, 0 < (det g:ℝ) → f (crown g) = shade g * F (hue g)
+  ∀ g : GL2 ℝ, 0 < (det g : ℝ) → f (crown g) = shade g * F (hue g)
 
 private abbrev pane (z : ℍ) : GL2 ℝ := upper z.re * diagA (Units.mk0 _ z.im_pos.ne')
 
@@ -58,8 +58,7 @@ private lemma Shine.framed {F} (h : Shine f F) (γ : Matrix.SpecialLinearGroup (
   rw [this, zpow_neg, zpow_one, div_eq_mul_inv, mul_assoc, mul_comm _ (F _)]
   rfl
 
-def Gleam (M : ℕ) (F : ℍ → ℂ) : Prop :=
-  ∀ γ ∈ Gamma0 M, F ∣[(1:ℤ)] γ = tri (γ 1 1) • F
+def Gleam (M : ℕ) (F : ℍ → ℂ) : Prop := ∀ γ ∈ Gamma0 M, F ∣[(1:ℤ)] γ = tri (γ 1 1) • F
 
 lemma Gleam.fixed {M F} (h : Gleam M F) (hd : 3 ∣ M) :
     ∀ γ ∈ (Gamma1 M : Subgroup (GL (Fin 2) ℝ)), F ∣[(1:ℤ)] γ = F := by
@@ -83,10 +82,10 @@ private lemma Shine.zero {M F} (h : Shine f F) (bd : ∃ C, ∀ g, ‖f g‖ ≤
     exact tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_comap)
   · rintro _ ⟨γ, _, rfl⟩; exact ⟨γ, rfl⟩
 
-lemma Royal.shines [Arch.Zenith] (h : Royal S ω t f) (stamp : Stamp S ω) (hs : S ∈ cofinite) :
+lemma Royal.shines (h : Royal S ω t f) (stamp : Stamp S ω) (hs : S ∈ cofinite) :
     ∃ (M : ℕ) (F : CuspForm (Gamma1 M) 1), 0 < M ∧ 3 ∣ M ∧ Gleam M F ∧ Shine f F := by
   obtain ⟨M, pos, d, a⟩ := h.diamond stamp hs
-  obtain ⟨F, hol, e⟩ := Arch.Zenith.rise zen f h.continuous h.bounded h.rational
+  obtain ⟨F, hol, e⟩ := Arch.zenith zen f h.continuous h.bounded h.rational
     (by intro; rw [h.center, stamp.odd, neg_one_mul])
     (by intro z hz g; rw [h.center, stamp.zen_pos z hz, one_mul])
     (h.knob _) 1

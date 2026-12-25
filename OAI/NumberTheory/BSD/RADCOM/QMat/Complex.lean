@@ -27,28 +27,27 @@ def complexProj : ℍ →ₗ[ℝ] ℂ where
   map_add' _ _ := rfl
   map_smul' _ _ := by apply Complex.ext <;> simp
 
-@[simp] theorem complexProj_re (q : ℍ) : (complexProj q).re = q.re := rfl
+@[simp]
+theorem complexProj_re (q : ℍ) : (complexProj q).re = q.re := rfl
 
-@[simp] theorem complexProj_im (q : ℍ) : (complexProj q).im = q.imI := rfl
+@[simp]
+theorem complexProj_im (q : ℍ) : (complexProj q).im = q.imI := rfl
 
-@[simp] theorem complexProj_coe (z : ℂ) : complexProj (z : ℍ) = z := rfl
+@[simp]
+theorem complexProj_coe (z : ℂ) : complexProj (z : ℍ) = z := rfl
 
-@[simp] theorem complexProj_zero : complexProj 0 = 0 := rfl
-
-@[simp] theorem complexProj_one : complexProj 1 = 1 := rfl
-
-@[simp] theorem complexProj_star (q : ℍ) :
-    complexProj (star q) = star (complexProj q) := by
+@[simp]
+theorem complexProj_star (q : ℍ) : complexProj (star q) = star (complexProj q) := by
   apply Complex.ext <;> simp
 
-theorem complexProj_mul_of_left {p : ℍ} (hp : p ∈ qComplex) (q : ℍ) :
-    complexProj (p * q) = complexProj p * complexProj q := by
-  obtain ⟨z,rfl⟩ := mem_qComplex.mp hp
+theorem complexProj_mul_of_left {p : ℍ} (hp : p ∈ qComplex) (q : ℍ)
+    : complexProj (p * q) = complexProj p * complexProj q := by
+  obtain ⟨z, rfl⟩ := mem_qComplex.mp hp
   apply Complex.ext <;> simp
 
-theorem complexProj_mul_of_right (p : ℍ) {q : ℍ} (hq : q ∈ qComplex) :
-    complexProj (p * q) = complexProj p * complexProj q := by
-  obtain ⟨z,rfl⟩ := mem_qComplex.mp hq
+theorem complexProj_mul_of_right (p : ℍ) {q : ℍ} (hq : q ∈ qComplex)
+    : complexProj (p * q) = complexProj p * complexProj q := by
+  obtain ⟨z, rfl⟩ := mem_qComplex.mp hq
   apply Complex.ext <;> simp
 
 /-- Real projection of matrix entries. -/
@@ -57,75 +56,62 @@ def real (A : QMat ι κ) : Matrix ι κ ℝ := Matrix.of fun i j => (A i j).re
 /-- Complex (1,i)-projection of matrix entries. -/
 def complex (A : QMat ι κ) : Matrix ι κ ℂ := Matrix.of fun i j => complexProj (A i j)
 
-@[simp] theorem real_apply (A : QMat ι κ) (i j) :
-    A.real i j = (A i j).re := rfl
-
-@[simp] theorem complex_apply (A : QMat ι κ) (i j) :
-    A.complex i j = complexProj (A i j) := rfl
-
-@[simp] theorem real_zero : (0 : QMat ι κ).real = 0 := rfl
-
-@[simp] theorem real_add (A B : QMat ι κ) :
-    (A+B).real = A.real + B.real := rfl
-
-@[simp] theorem real_neg (A : QMat ι κ) : (-A).real = -A.real := rfl
-
-@[simp] theorem real_smul (r : ℝ) (A : QMat ι κ) :
-    (r • A).real = r • A.real := rfl
+@[simp]
+theorem complex_apply (A : QMat ι κ) (i j) : A.complex i j = complexProj (A i j) := rfl
 
 section
 
 variable [Finite ι] [Finite κ]
 
-@[simp] theorem real_ofReal (A : Matrix ι κ ℝ) : (ofReal A).real = A := rfl
+@[simp]
+theorem real_ofReal (A : Matrix ι κ ℝ) : (ofReal A).real = A := rfl
 
-@[simp] theorem ofReal_real_eq_self {A : QMat ι κ} :
-    ofReal A.real = A ↔ A.EntriesIn qReal := by
+@[simp]
+theorem ofReal_real_eq_self {A : QMat ι κ} : ofReal A.real = A ↔ A.EntriesIn qReal := by
   rw [← exists_ofReal_iff]
   refine ⟨fun h => ⟨_, h⟩, ?_⟩
-  rintro ⟨M,rfl⟩
+  rintro ⟨M, rfl⟩
   rw [real_ofReal]
 
 end
 
-@[simp] theorem complex_zero : (0 : QMat ι κ).complex = 0 := rfl
+@[simp]
+theorem complex_zero : (0 : QMat ι κ).complex = 0 := rfl
 
-@[simp] theorem complex_one [Finite ι] [DecidableEq ι] : (1 : QMat ι ι).complex = 1 := by
+@[simp]
+theorem complex_one [Finite ι] [DecidableEq ι] : (1 : QMat ι ι).complex = 1 := by
   refine Matrix.ext fun i j => ?_
   rw [complex_apply, one_apply, Matrix.one_apply]
   split <;> rfl
 
-@[simp] theorem complex_add (A B : QMat ι κ) :
-    (A+B).complex = A.complex + B.complex := rfl
+@[simp]
+theorem complex_add (A B : QMat ι κ) : (A + B).complex = A.complex + B.complex := rfl
 
-@[simp] theorem complex_neg (A : QMat ι κ) : (-A).complex = -A.complex := rfl
-
-@[simp] theorem complex_adj (A : QMat ι κ) : A.adj.complex = A.complexᴴ :=
+@[simp]
+theorem complex_adj (A : QMat ι κ) : A.adj.complex = A.complexᴴ :=
   Matrix.ext fun _ _ => complexProj_star _
 
 section
 
 variable [Finite ι] [Finite κ]
 
-@[simp] theorem complex_ofComplex (A : Matrix ι κ ℂ) : (ofComplex A).complex = A := rfl
+@[simp]
+theorem complex_ofComplex (A : Matrix ι κ ℂ) : (ofComplex A).complex = A := rfl
 
 end
-
-@[simp] theorem complex_ofReal [Finite ι] [Finite κ] (A : Matrix ι κ ℝ) :
-    (ofReal A).complex = A.map (↑) := rfl
 
 section Mul
 
 variable [Fintype κ] {A : QMat ι κ} {B : QMat κ γ}
 
-theorem complex_mul_of_left (h : A.EntriesIn qComplex) (B : QMat κ γ) :
-    (A * B).complex = A.complex * B.complex := by
+theorem complex_mul_of_left (h : A.EntriesIn qComplex) (B : QMat κ γ)
+    : (A * B).complex = A.complex * B.complex := by
   refine Matrix.ext fun i j => ?_
   rw [complex_apply, mul_apply_fintype, map_sum, Matrix.mul_apply]
   exact Finset.sum_congr rfl fun k _ => complexProj_mul_of_left (h i k) _
 
-theorem complex_mul_of_right (A : QMat ι κ) (h : B.EntriesIn qComplex) :
-    (A * B).complex = A.complex * B.complex := by
+theorem complex_mul_of_right (A : QMat ι κ) (h : B.EntriesIn qComplex)
+    : (A * B).complex = A.complex * B.complex := by
   refine Matrix.ext fun i j => ?_
   rw [complex_apply, mul_apply_fintype, map_sum, Matrix.mul_apply]
   exact Finset.sum_congr rfl fun k _ => complexProj_mul_of_right _ (h k j)

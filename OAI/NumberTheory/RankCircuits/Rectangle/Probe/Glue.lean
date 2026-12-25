@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Mesh
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.ScalarHit
@@ -14,7 +15,7 @@ variable {p : Nat.Primes} {S : Scene} {α : Type}
 namespace Mesh
 variable (g : Mesh p)
 
-def shell (p : Nat.Primes) : Band := ⟨1,p.val,zero_lt_one,prime_gt p⟩
+def shell (p : Nat.Primes) : Band := ⟨1, p.val, zero_lt_one, prime_gt p⟩
 
 lemma hit_shell {w : World S p α} {E : Frame S} {f : α → Ainf p} {k : ℕ} {h : ℝ}
     (hit : ∀ i, w.Hit (bandLabel E (g.cell i) k) 0 h f) :

@@ -43,7 +43,7 @@ lemma overlap (hw : 0 ≤ w)
     (hue_prod ..).mpr <|
       ((hue_fst _ _ _ (fun a => x a j)).mpr (hx.paint j)).add
         ((hue_snd _ _ _ (fun a => y a j)).mpr (hy.paint j))
-  rw [Kit.ent_eq]
+  rw [XKit.ent_eq]
   refine glow.capacity.trans (mul_le_mul_of_nonneg_left ?_ MeasureTheory.measureReal_nonneg)
   rw [show w + 3 = (w+1)+2 by ring]
   refine Square.Tin.log_card_le (by positivity) Subtype.val_injective ?_

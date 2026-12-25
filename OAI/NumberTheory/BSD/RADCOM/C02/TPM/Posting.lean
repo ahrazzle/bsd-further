@@ -15,8 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
 open OAI.NumberTheory.Transcendence.Tensor
 open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice (Raw Obj)
-open OAI.NumberTheory.RankCircuits
-open scoped Classical
 
 variable {K S I : Type} [Field K]
 
@@ -40,7 +38,7 @@ lemma radius_base (x : S) : dist 0 (P.base x) = dist 0 x := by
 
 def place (f : I → Duet S ℝ) : Option (P.J × I) → P.Y
   | none => 0
-  | some (j,i) => P.fold j (f i)
+  | some (j, i) => P.fold j (f i)
 
 end Parent
 
@@ -50,13 +48,11 @@ variable (t : Bench P)
 variable {X : t.D → Type}
 
 abbrev envelope (L : ∀ d, Layout (Ray × I) (X d)) : Layout (Option (P.J × I)) (t.Zone X) :=
-  .pi fun d => .pi fun _ => (L d).map (fun x => some (t.j d,x.2))
+  .pi fun d => .pi fun _ => (L d).map (fun x => some (t.j d, x.2))
 
-abbrev addressee (L : ∀ d, Layout (Ray × I) (X d)) :=
-  (Layout.atom none t.A).prod (t.envelope L)
+abbrev addressee (L : ∀ d, Layout (Ray × I) (X d)) := (Layout.atom none t.A).prod (t.envelope L)
 
-def send (x : t.D → Obj K (Ray × I)) (f : I → Duet S ℝ) :=
-  t.ω (fun d => Obj.map (keep f) (x d))
+def send (x : t.D → Obj K (Ray × I)) (f : I → Duet S ℝ) := t.ω (fun d => Obj.map (keep f) (x d))
 
 lemma postage_real [∀ d, Finite (X d)]
     (L : ∀ d, Layout (Ray × I) (X d)) (T : ∀ d, X d → K)
@@ -132,12 +128,11 @@ lemma stretch_ω (x : t.D → Obj K (Pages S)) {r : ℝ} (hr : 0 < r) :
 
 omit G
 
-def place3 {J : Type} (f g h : I → J) : (I ⊕ (I ⊕ I)) → J :=
-  Sum.elim f (Sum.elim g h)
+def place3 {J : Type} (f g h : I → J) : (I ⊕ (I ⊕ I)) → J := Sum.elim f (Sum.elim g h)
 
 def pack3 (x y z : Obj K (Ray × I)) : Obj K (Ray × (I ⊕ (I ⊕ I))) :=
-  Obj.map (keep Sum.inl) x *
-    (Obj.map (keep (Sum.inr ∘ Sum.inl)) y * Obj.map (keep (Sum.inr ∘ Sum.inr)) z)
+  Obj.map (keep Sum.inl) x
+    * (Obj.map (keep (Sum.inr ∘ Sum.inl)) y * Obj.map (keep (Sum.inr ∘ Sum.inr)) z)
 
 lemma send_pack3 (x y z : t.D → Obj K (Ray × I)) (f g h : I → Duet S ℝ) :
     t.send (fun d => pack3 (x d) (y d) (z d)) (place3 f g h) =

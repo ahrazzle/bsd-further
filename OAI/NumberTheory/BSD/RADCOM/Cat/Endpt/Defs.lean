@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
@@ -26,8 +27,7 @@ structure Lane (U : Ultrafilter ι) (s t : ∀ i, (C i).Slice) : Prop where
   hi : ∀ᶠ i in (U : Filter ι), (s i).hi ≤ (t i).hi
 
 /-- Termwise arrow of a basic comparison. -/
-def via (s t : ∀ i, (C i).Slice) (i : ι) : (C i).Arr :=
-  (s i).act (t i) (s i).host.id
+def via (s t : ∀ i, (C i).Slice) (i : ι) : (C i).Arr := (s i).act (t i) (s i).host.id
 
 /-- A link for the family of intervals. -/
 structure Compat (l : F.UPLink) (s : ∀ i, (C i).Slice) : Prop where
@@ -35,8 +35,8 @@ structure Compat (l : F.UPLink) (s : ∀ i, (C i).Slice) : Prop where
   eq : ∀ᶠ i in (U : Filter ι), l.src i = (s i).obj
 
 /-- Linked intervals identified along a lane. -/
-structure Under (l : F.UPLink) (s : ∀ i, (C i).Slice)
-    (m : F.UPLink) (t : ∀ i, (C i).Slice) : Prop where
+structure Under (l : F.UPLink) (s : ∀ i, (C i).Slice) (m : F.UPLink) (t : ∀ i, (C i).Slice)
+    : Prop where
   src : Compat l s
   tgt : Compat m t
   lane : Lane U s t
@@ -44,9 +44,7 @@ structure Under (l : F.UPLink) (s : ∀ i, (C i).Slice)
   arr : l.Arr m (via s t) l.tgt.id
 
 /-- Identified via common predecessor. -/
-def Align (l : F.UPLink) (s : ∀ i, (C i).Slice)
-    (m : F.UPLink) (t : ∀ i, (C i).Slice) : Prop :=
-  ∃ (n : F.UPLink) (u : ∀ i, (C i).Slice),
-    Under n u l s ∧ Under n u m t
+def Align (l : F.UPLink) (s : ∀ i, (C i).Slice) (m : F.UPLink) (t : ∀ i, (C i).Slice) : Prop :=
+  ∃ (n : F.UPLink) (u : ∀ i, (C i).Slice), Under n u l s ∧ Under n u m t
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Endpt

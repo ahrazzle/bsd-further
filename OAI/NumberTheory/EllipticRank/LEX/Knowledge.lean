@@ -19,8 +19,7 @@ namespace Env
 variable {E : Env}
 
 namespace Trace
-variable {τ : E.Trace} {v : E.Mode} {X Y : Test (E.port v) E.Ω}
-  {A B C : Exact E.Ω} {a : ℝ}
+variable {τ : E.Trace} {v : E.Mode} {X Y : Test (E.port v) E.Ω} {A B C : Exact E.Ω} {a : ℝ}
 
 lemma limit_of_eventually (g : τ.Supported) (x : Based τ.roots X)
     (h : ∀ S ∈ 𝓝 a, ∀ᶠ c in E.charts, ∀ᶠ κ in τ.far, τ.bill c v X κ ∈ S) :

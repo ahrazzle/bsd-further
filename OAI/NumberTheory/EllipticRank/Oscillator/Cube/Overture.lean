@@ -9,9 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 abbrev Tune (E : EC.Env) := ℕˢ ⟶ᵢ SongChip E
 
@@ -42,14 +39,3 @@ theorem bake_stamp (s : Score E) (b : n < breaths) (a : d ≤ full) (t : Tune E)
     (value : ∀ j < 2^d, h.chip (t j) = f j) :
     h.coat (tagSheet s n d t) = update d f (h.run s n) :=
   (run_finale h s b a t).trans (update_congr (by legal) lf value _)
-
-/-- Clean sheet -/
-@[internal] def wiped (E : EC.Env) : Sheet E :=
-  ★[g := blank E](fun _ _ _ => g)
-
-@[internal] def sign (x : Sheet E) (y : SongChip E) : OnEar E (Ink E) :=
-  ★(fun i => (x i,y i))
-
-@[internal] def muted (E : EC.Env) : SongChip E :=
-  ★[g := blank E](fun _ => g)
-

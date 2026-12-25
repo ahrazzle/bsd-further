@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Draw
@@ -104,8 +105,7 @@ lemma supply_many (D : Expedition E P) (r : Finset E.Root) (z : P.W.Slot → ℕ
     · exact (g i v u).trans (stock_mono Finset.subset_union_left _)
 
 /-- Enough owned stock for a lot. -/
-def Enough (a : D.Box) (l : P.Lot) :=
-  ∀ t : P.Port, ¬ t.Native → needs l t ≤ stock a (.key t)
+def Enough (a : D.Box) (l : P.Lot) := ∀ t : P.Port, ¬t.Native → needs l t ≤ stock a (.key t)
 
 lemma enough_iff : Enough a l ↔ ∀ s, owned s → wanted l s ≤ stock a s := by
   refine ⟨?_,fun h t => h (.key t)⟩

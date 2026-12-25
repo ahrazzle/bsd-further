@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
@@ -42,27 +43,26 @@ private lemma compare {V : Coh} [V.Metric] {A : V.C.Ob} {u x y : V.G.Cut} {t : �
   linarith
 
 variable [Small.{1} ι] [UPTheory]
-variable {W : ι → Coh} {V : Coh} [∀ i, (W i).Metric]
-  {L : Ultra U W V}
+variable {W : ι → Coh} {V : Coh} [∀ i, (W i).Metric] {L : Ultra U W V}
 
 /-- With suitably chosen costs `t`, any termwise optimizer recovers. -/
-public theorem pin (a : L.BLink) {w} {x : V.G.Cut} (hw : a.g.Cut w x)
-    (hx : V.Reg a.tgt x) :
-    ∃ t : ι → ℝ, (∀ i, 0 ≤ t i) ∧ ∀ y, (∀ᶠ i in U,
-      ((W i).D (a.src i)).POpt (.single (t i + t i) (w i)) (t i) (y i)) →
-        a.Recover y x := by
+public theorem pin (a : L.BLink) {w} {x : V.G.Cut} (hw : a.g.Cut w x) (hx : V.Reg a.tgt x)
+    : ∃ t : ι → ℝ,
+      (∀ i, 0 ≤ t i)
+        ∧ ∀ y,
+          (∀ᶠ i in U,
+            ((W i).D (a.src i)).POpt (.single (t i + t i) (w i)) (t i) (y i))
+            → a.Recover y x := by
   -- charge little on a known recovering sequence
   obtain ⟨r, hr⟩ := a.exists_recover hx
   have near := hr.cut.dist hw
   rw [dist_self] at near
   obtain ⟨t, pos, top, cheap⟩ := slow near
   let bill i := (W i).deg (a.src i) (r i) - t i * dist (r i) (w i)
-  have lim : Tendsto bill U (𝓝 (V.deg a.tgt x)) := by
-    simpa using hr.lim.sub cheap
+  have lim : Tendsto bill U (𝓝 (V.deg a.tgt x)) := by simpa using hr.lim.sub cheap
   refine ⟨t, pos, ?_⟩
   intro y opt
-  have reg : ∀ᶠ i in U, (W i).Reg (a.src i) (y i) :=
-    opt.mono fun _ h => h.1
+  have reg : ∀ᶠ i in U, (W i).Reg (a.src i) (y i) := opt.mono fun _ h => h.1
   have cost : ∀ᶠ i in U, bill i ≤ (W i).deg (a.src i) (y i) - t i * dist (y i) (w i) := by
     filter_upwards [hr.ev, opt] with i ri oi
     exact compare ri oi
@@ -70,8 +70,7 @@ public theorem pin (a : L.BLink) {w} {x : V.G.Cut} (hw : a.g.Cut w x)
   -- hence any optimizer represents x
   obtain ⟨C, hc⟩ := a.relax.bdd
   have close : Tendsto (fun i => dist (y i) (w i)) U (𝓝 0) := by
-    refine squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_
-      ((lim.const_sub C).div_atTop top)
+    refine squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ ((lim.const_sub C).div_atTop top)
     filter_upwards [hc, cost, reg, top.eventually (eventually_gt_atTop 0)] with i ci ki yi ti
     rw [le_div_iff₀' ti, le_sub_comm]
     exact ki.trans (sub_le_sub (ci yi) le_rfl)
@@ -80,8 +79,7 @@ public theorem pin (a : L.BLink) {w} {x : V.G.Cut} (hw : a.g.Cut w x)
     filter_upwards [reg, a.eta_src] with i yi ei
     rw [← ei]
     exact yi.le
-  have eq : a.g.cut y = x :=
-    dist_eq_zero.mp (tendsto_nhds_unique (cut.dist hw) close)
+  have eq : a.g.cut y = x := dist_eq_zero.mp (tendsto_nhds_unique (cut.dist hw) close)
   rw [eq] at cut
   refine a.recover_iff.mpr (a.relax.recover_of_ge cut reg lim ?_)
   filter_upwards [cost] with i ki

@@ -118,7 +118,6 @@ lemma apart_iff : p.Apart q ↔ p.idx ≠ q.idx ∧ p.lane ≠ q.lane :=
 lemma Apart.idx (h : p.Apart q) : p.idx ≠ q.idx := (apart_iff.mp h).1
 lemma Apart.lane (h : p.Apart q) : p.lane ≠ q.lane := (apart_iff.mp h).2
 lemma Apart.z (h : p.Apart q) : p.z ≠ q.z := fun e => h.idx (ξ_inj.mp e)
-lemma Apart.u (h : p.Apart q) : p.u ≠ q.u := fun e => h.lane (μ_inj.mp e).1
 
 @[simp] lemma ray_zero (p : Post a) : p.ray 0 = p.sq := by simp [ray, sq]
 

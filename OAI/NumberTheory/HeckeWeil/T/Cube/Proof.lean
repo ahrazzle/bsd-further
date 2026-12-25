@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Pins
 
@@ -16,12 +17,11 @@ variable {K ι : Type} [Field K] [Fintype ι]
 /-- Requirements on coefficient A and coarse grid r. -/
 structure Ready (c : Challenge (E := E) K ι) (A : ℝ) (r : Batch) : Prop where
   nn : 0 ≤ A
-  motion {X : Type} (p : Price K X) (f g : ι → X) {W} :
-    W ∈ c.L → p.pull f W ≤ p.pull g W + (∑ i, p.d (f i) (g i)) * A
+  motion {X : Type} (p : Price K X) (f g : ι → X) {W}
+    : W ∈ c.L → p.pull f W ≤ p.pull g W + (∑ i, p.d (f i) (g i)) * A
   pay : c.price c.T ≤ c.η ^ 2 * A
   small : Frame.billBound c.v (tol c.v c.allowance r.h) * A ≤ 1 / 4
-  core :
-    c.price c.T - 3 / 4 ≤ (1 - r.h) ^ Fintype.card ι * (c.price c.T - 1 / 2)
+  core : c.price c.T - 3 / 4 ≤ (1 - r.h) ^ Fintype.card ι * (c.price c.T - 1 / 2)
 
 omit [InnerProductSpace ℝ E] in
 lemma prep [Laws] (c : Challenge (E := E) K ι) : ∃ A r, Ready c A r := by
@@ -221,8 +221,9 @@ lemma wins [Nontrivial E] (c : Challenge (E := E) K ι) : c.Won := by
 
 end Challenge
 
-public theorem square [Nontrivial E] {K : Type} [Field K] [Laws] [Geometry K]
-    {H : Price K E} (h : Base H) : Square H :=
+public theorem square
+    [Nontrivial E] {K : Type} [Field K] [Laws] [Geometry K] {H : Price K E} (h : Base H)
+    : Square H :=
   reduction Challenge.wins h
 
 end OAI.NumberTheory.Transcendence.Schanuel.Cube.FlatGrid

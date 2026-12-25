@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shorten
 
@@ -23,8 +24,9 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 namespace Wreath
 
@@ -36,8 +38,8 @@ def squash : Hom (Layout.join (fun i => one (L.tag i))) L where
   e := ⟨Sigma.fst, fun i => ⟨i, ()⟩, fun _ => rfl, fun _ => rfl⟩
   tag_map _ := rfl
 
-@[instance_reducible] def all : Card K D L :=
-  D.rename (squash L) (D.pi (fun i => g (L.tag i)))
+@[instance_reducible]
+def all : Card K D L := D.rename (squash L) (D.pi (fun i => g (L.tag i)))
 
 abbrev X := fun t => (g t).X
 
@@ -98,7 +100,8 @@ namespace Wreath
 
 variable (S L) (g : ∀ t, Card K D (one t)) {a : ℝ}
 
-@[instance_reducible] def scroll : Scroll S D := Scroll.plain (caged_const (all L g))
+@[instance_reducible]
+def scroll : Scroll S D := Scroll.plain (caged_const (all L g))
 
 lemma pile : (scroll S L g).pile = ∏ i, (caged_const (u := S.u) (g (L.tag i))).pile :=
   (Caged.pile_rename (caged_const _) (squash L)).trans (Caged.pile_pi _)
@@ -118,7 +121,7 @@ lemma tag (h : ∀ t, (g t).In {D.spot a}) :
     rw [mul_one, ← Hom.relabel_symm]
     exact (perm_T ..).symm
 
-variable {S} [ScoreAPI] [WidthAPI]
+variable {S}
 
 lemma floor (E : Hand s D) (ha : 0 < a) (h : ∀ t, (g t).In {D.spot a}) :
     E.floor a (scroll S L g).pile = E.price (scroll S L g).pile := by

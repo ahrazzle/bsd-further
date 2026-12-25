@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Width
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Charge
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
@@ -19,6 +20,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Scale
 
 /-!
 # Ports from calibration
@@ -204,12 +206,12 @@ lemma flat [EvalFlatTheory] (hm : MeasurableSet m) :
 end
 
 section
-variable [PhaseV.CalibrationTheory]
+variable [PhaseV.MaskTheory] [Pen.Laws] [Eul.GramTheory]
 
 lemma calibration (hm : MeasurableSet m) (hc : Above b c) :
     s.v.LocalCalibration Γ.Y s.S 1 B s.w s.y z (price B) B.nuHi (U m)
       (diag Duo c + s.D) Γ.p Γ.d :=
-  PhaseV.CalibrationTheory.loc h.prep.toLocal h.prep.toMasks h.primes_E h.good
+  PhaseV.CalPair.localCalibration h.prep.toLocal h.prep.toMasks h.primes_E h.good
     h.prep.toCalibration h.mem h.pos.le (h.pair hc) (hm.preimage Z.continuous_s.measurable) s.w
 
 structure Usable (h : Good s B z b) (m : Mask) : Prop where
@@ -227,7 +229,7 @@ lemma thin_rep [VMark.JointTheory] (hm : MeasurableSet m) :
   Cable.rep_fromPen ((h.usable hm).quot.slice
     (show Duo ⊆ h.amb.supp from h.supp.symm ▸ h.subs) h.nonempty) rfl h.slice_mem
 
-variable [PhaseV.MaskTheory] [VMark.JointTheory] [EvalFlatTheory]
+variable [VMark.JointTheory] [EvalFlatTheory]
 
 lemma sound (hm : MeasurableSet m) : (h.port m).tgt.Sound (Γ.place.Flat Γ.d) Duo b :=
   ⟨⟨_, h.thin_rep hm⟩, fun hc => h.flat hm (h.thick hc)⟩
@@ -240,7 +242,7 @@ lemma port_valid [Coh.MarkerAPI] (hm : MeasurableSet m) :
   rintro _ ⟨_, hc, rfl⟩
   exact h.thick hc
 
-lemma small [Pen.Laws] : SmallCost h.port Γ.ω Γ.Y.c b Duo s.y z := by
+lemma small : SmallCost h.port Γ.ω Γ.Y.c b Duo s.y z := by
   constructor
   intro c hc
   let C := Γ.d * (1 * ∏ i ∈ s.S.erase s.y, (diag Duo c + s.D).diagonal i) * (price B / B.nuLo)
@@ -331,7 +333,7 @@ lemma pair_packet [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
     rw [kz, Setup.Pin.proj, Ob.src_proj]
     exact Loom.locNet_z _ h.pos.le vy.bundle hz
 
-variable [VMark.PECTheory] [PhaseV.MaskTheory] [PhaseV.CalibrationTheory]
+variable [VMark.PECTheory] [PhaseV.MaskTheory] [Pen.Laws] [Eul.GramTheory]
 
 lemma kernel (hc : Above b c) (hm : MeasurableSet m) (g : T.E.dyadic) :
     ((h.port m).q c).ker ≤ ((s.proj B g c ⊚ s.loc B m c) * Γ.hproj z g c).ker := by
@@ -352,13 +354,12 @@ lemma kernel (hc : Above b c) (hm : MeasurableSet m) (g : T.E.dyadic) :
 end Good
 end PortBuild
 
-public theorem priceTheory
-    [EvalTheory] [Pen.Laws] [Coh.MarkerAPI] [Coh.HJetAPI]
+public theorem Setup.hasPorts [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P]
+    [Pen.Laws] [Coh.MarkerAPI] [Coh.HJetAPI]
     [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-    [PhaseV.CalibrationTheory] [EvalFlatTheory] : PriceTheory where
-  setup Γ := by
-    constructor
-    intro s hs B z hz
+    [Eul.GramTheory] [EvalFlatTheory] (Γ : Setup T W P) : Γ.HasPorts where
+  offer {s} hs B {z} hz := by
     filter_upwards [PortBuild.eventually_price B] with b hb
     have h : PortBuild.Good s B z b := ⟨hs,hz,hb.1,hb.2⟩
     exact ⟨h.port, fun _ => h.port_valid, h.small, fun hc _ => h.kernel hc⟩

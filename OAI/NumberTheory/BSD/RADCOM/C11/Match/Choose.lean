@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Arena
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
@@ -46,18 +47,5 @@ def Chosen (Φ : N.Map C) [Φ.PP] [Φ.Sym] (B : Backdrop C) (K γ η : ℝ) (n :
     (r : ℕ) (_ : Nonempty (Fin r)) (A : Arena Φ J (Fin r) Λ)
     (F : A.lane.total.Flag),
     Quality B A K γ η n F ∧ Spectator B A F
-
-class Selection : Prop where
-  choose (C N : Sheet)
-      [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
-      [C.ProductLength] [C.Linear KB] [C.Compatible KB]
-      [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact] [N.Length] [N.Complete]
-      [N.ProductLength] [N.Linear KB] [N.Compatible KB]
-      [C.Catalytic]
-      (hp : HasPerm N) (hg : GridRich N) :
-    ∃ K γ : ℝ, 1 ≤ K ∧ 0 < γ ∧
-      ∀ (Φ : N.Map C) [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.Rect] [Φ.LengthPreserving]
-        [Φ.Linear KB] (B : Backdrop C), B.Good → ∀ η : ℝ, 0 < η →
-        ∀ n₀ : ℕ, ∃ n ≥ n₀, Chosen Φ B K γ η n
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Choose

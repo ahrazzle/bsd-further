@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Dials
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Play.Dials
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 
 abbrev pound := SlackS 692000000
 

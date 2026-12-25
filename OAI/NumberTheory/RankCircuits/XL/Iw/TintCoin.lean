@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Pale
@@ -47,8 +48,7 @@ lemma pale_choose (v : G → ℕ) (hv : Pale m 1 (fun u => (v u : O))) (k : ℕ)
 variable {f g : ↥(ball p 2) → Divs p}
 
 /-- Pale lift with coin level d. -/
-def TintCoin (m d : ℕ) (f : G → Divs p) : Prop :=
-  ∃ a, Pale m d a ∧ ∀ u, a u • Divs.coin p d = f u
+def TintCoin (m d : ℕ) (f : G → Divs p) : Prop := ∃ a, Pale m d a ∧ ∀ u, a u • Divs.coin p d = f u
 
 lemma tint_const (x : Divs p) (hx : p.val ^ d • x = 0) : TintCoin m d (fun _ => x) := by
   obtain ⟨a,rfl⟩ := Divs.exists_coins p d x hx

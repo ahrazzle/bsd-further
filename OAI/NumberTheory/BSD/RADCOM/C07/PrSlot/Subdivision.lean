@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Defs
@@ -13,15 +14,14 @@ variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} (F : PhaseRF W S G)
 /-- Coarse formula. -/
 public structure Coarse : Prop extends F.KernelLaw where
   pos : 0 < F.fam.ρ
-  charge {P} (h : F.Regular P) (B w) :
-    F.charge B w P = ↑(W.d (F.PS B P w) / F.fam.ρ : ℝ)
-  affine {P} (h : F.Regular P) (B w t) :
-    W.d (F.PS B P (w+t)) = W.d (F.PS B P w) + t * (F.prSlot B P).speed
-  bounds {P} (h : F.Regular P) {B : Box} (hp : P ≤ B.profile) :
-    B.nuLo * (F.fam.ρ * F.intensity.m P) ≤ (F.prSlot B P).speed ∧
-    (F.prSlot B P).speed ≤ B.nuHi * (F.fam.ρ * F.intensity.m P)
-  le {A B : Box} (a : A ≤ B) {P} (hp : P ≤ A.profile) (h : F.Regular P) (w : ℝ) :
-    W.d (F.PS B P w) ≤ W.d (F.PS A P w)
+  charge {P} (h : F.Regular P) (B w) : F.charge B w P = ↑(W.d (F.PS B P w) / F.fam.ρ : ℝ)
+  affine {P} (h : F.Regular P) (B w t)
+    : W.d (F.PS B P (w + t)) = W.d (F.PS B P w) + t * (F.prSlot B P).speed
+  bounds {P} (h : F.Regular P) {B : Box} (hp : P ≤ B.profile)
+    : B.nuLo * (F.fam.ρ * F.intensity.m P) ≤ (F.prSlot B P).speed
+      ∧ (F.prSlot B P).speed ≤ B.nuHi * (F.fam.ρ * F.intensity.m P)
+  le {A B : Box} (a : A ≤ B) {P} (hp : P ≤ A.profile) (h : F.Regular P) (w : ℝ)
+    : W.d (F.PS B P w) ≤ W.d (F.PS A P w)
 
 namespace KernelLaw
 variable {F} (h : F.KernelLaw) {P Q : Profile G}
@@ -51,7 +51,6 @@ public lemma regular_clip (hP : F.Regular P) (B : Box) :
 end KernelLaw
 
 namespace Coarse
-open Sheet
 variable {F} (h : F.Coarse) {P Q : Profile G} {A B : Box}
 
 private lemma eq_of_affine_le {a b c d : ℝ} (hle : ∀ w : ℝ, a + w*b ≤ c + w*d) :
@@ -118,7 +117,6 @@ private lemma speed_err (a : A ≤ B) (hp : P ≤ A.profile) (hP : F.Regular P) 
     exact ⟨by linear_combination l + F.fam.ρ * r', by linear_combination r + F.fam.ρ * l'⟩
   · have e := F.intensity.m_le_mass hp
     rw [Box.mass] at e
-    have := A.dNu_pos
     linear_combination (A.dNu * F.fam.ρ) * e
 
 public lemma speed (hP : F.Regular P) (B : Box) :
@@ -162,13 +160,6 @@ public lemma recover (full : F.fam.IsRF S) (hp : P ≤ B.profile) (w : ℝ) :
   apply h.toKernelLaw.tendsto_h_sub full hp
   intro v
   simpa [inf_eq_left.mpr hp] using h.charge_add B P w (v-w)
-
-public lemma d_unique (full : F.fam.IsRF S) (ap : P ≤ A.profile) (bp : P ≤ B.profile)
-    (hP : F.Regular P) (w : ℝ) :
-    W.d (F.PS A P w) = W.d (F.PS B P w) := by
-  have e := tendsto_nhds_unique (h.recover full ap w) (h.recover full bp w)
-  rw [h.charge hP, h.charge hP, EReal.coe_eq_coe_iff] at e
-  exact (div_left_inj' h.pos.ne').mp e
 
 end Coarse
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

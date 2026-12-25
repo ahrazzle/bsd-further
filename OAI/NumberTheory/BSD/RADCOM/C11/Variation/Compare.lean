@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Mesh
@@ -20,15 +21,13 @@ open scoped RealInnerProductSpace Topology
 universe w
 variable {L : Type w} [RankLat L] {D : Type}
 
-
 variable {c : Cell L D} {β : Beta} {e : QEuler D} {T : F L}
 
 /-- Competitor value, with scores restricted to `g`, charged by `T`. -/
 def value (c : Cell L D) (T : F L) (t g : Levels) (a : ℝ) (p : Position D) : ℝ :=
-  p.2 * (g.lo * total L) -
-    a * (size T ^ 2 + total L * g.lo ^ 2 - 2 * (g.lo * len T)) +
-  ∑ i, g.jump i * (c.h p.1).P ((charges t T).scale (2*a))
-    (2*a*t.hi - (a * (g i.succ + g i.castSucc) - p.2))
+  p.2 * (g.lo * total L) - a * (size T ^ 2 + total L * g.lo ^ 2 - 2 * (g.lo * len T))
+    + ∑ i, g.jump i * (c.h p.1).P ((charges t T).scale (2*a))
+        (2*a*t.hi - (a * (g i.succ + g i.castSucc) - p.2))
 
 section
 variable (hb : c.Base) (hf : c.Fit β) (hr : c.d.FinReg T)
@@ -152,8 +151,7 @@ lemma fin [Finite D] (h : c.Base) (hf : c.Fit β) (x) : (c.probe x).EFin := by
   rw [← test_cov]
   exact (h.test_bound hf (QMat.cov_nonneg x)).eFin
 
-def height (L : Type*) [RankLat L] (β : Beta) (Y : HMat D) :=
-  β.val⁻¹ * √(total L) * Y.tr
+def height (L : Type*) [RankLat L] (β : Beta) (Y : HMat D) := β.val⁻¹ * √(total L) * Y.tr
 
 lemma Problem.perturb [Finite D] (h : c.Problem β e Y T)
     (kb : KnotTheorem.{w}) (ht : 0 < t) (hlt : t < 1) (hy : t • x.cov ≤ Y)
@@ -185,14 +183,15 @@ lemma Problem.perturb [Finite D] (h : c.Problem β e Y T)
   linarith only [h₁,h₂,h₃,
     mul_le_mul_of_nonneg_left h₄ (show 0 ≤ 1+t by positivity), dist_loss ht hlt P A T]
 
-public theorem compare [Fintype D] [DecidableEq D]
-    (kb : KnotTheorem.{w}) (hb : c.Base) (hf : c.Fit β)
-    (hd : c.Dual β e) {vis : Set L} (vh : c.Variant x H)
-    (hv : vis ⊆ closure {U | c.d.Reg U}) :
-    (c.probe x).Compare H vis β.val (e x.cov x.cov) := by
+public theorem compare
+    [Fintype D] [DecidableEq D]
+    (kb : KnotTheorem.{w}) (hb : c.Base) (hf : c.Fit β) (hd : c.Dual β e)
+    {vis : Set L}
+    (vh : c.Variant x H) (hv : vis ⊆ closure {U | c.d.Reg U})
+    : (c.probe x).Compare H vis β.val (e x.cov x.cov) := by
   intro A T F hA hT hF t ε ht hlt he
   have ha : c.d.Adm A := hb.ebase.adm hA
-  have cl : (0,T) ∈ closure (Set.Ioi (0:ℝ) ×ˢ {f | c.d.FinReg f}) := by
+  have cl : (0, T) ∈ closure (Set.Ioi (0 : ℝ) ×ˢ {f | c.d.FinReg f}) := by
     have basis : IsBasisLattice {U | c.d.Reg U} :=
       ⟨hb.ebase.isSublattice, hb.ebase.bot, hb.ebase.top⟩
     rw [closure_prod_eq, closure_Ioi]
@@ -202,33 +201,32 @@ public theorem compare [Fintype D] [DecidableEq D]
   have y₀ : β.ease X₀ = t • x.cov := by simp [X₀]
   have y : Y 0 = t • x.cov := by simp [Y, y₀]
   let d := (c.probe x).charge A 1
-  let S := {p : ℝ × OAI.NumberTheory.ShaFiniteness.F L |
-    ⟪c.d.fd A, Y p.1⟫ + e x.cov (Y p.1) + H.fd F -
-      dist F p.2 ^ 2 / (4*β.val*t) - dist A p.2 ^ 2 / (2*(1-t)) ≤
-    (1+t) * (d.s - size A ^ 2/2) +
-      height L β (Y p.1-t • x.cov) * (height L β (Y p.1) + size p.2)}
+  let S :=
+    {p : ℝ × OAI.NumberTheory.ShaFiniteness.F L |
+      ⟪c.d.fd A, Y p.1⟫ + e x.cov (Y p.1) + H.fd F -
+        dist F p.2 ^ 2 / (4*β.val*t) - dist A p.2 ^ 2 / (2*(1-t)) ≤
+      (1+t) * (d.s - size A ^ 2/2) +
+        height L β (Y p.1-t • x.cov) * (height L β (Y p.1) + size p.2)}
   have hs : IsClosed S := by
     unfold S height Y
     apply isClosed_le <;> fun_prop
-  have mem : (0,T) ∈ S := by
+  have mem : (0, T) ∈ S := by
     refine closure_minimal ?_ hs cl
     intro p hp
-    have hpos := Energy.Form.pd_one (v := β.dims (D × Fin 4)) |>.smul
-      (show 0 < p.1 from hp.1)
-    have prob := hb.problem hf hd hp.2 (hpos.add' (show 0 ≤ X₀ from
-      smul_nonneg ht.le (β.sq_nonneg _)))
+    have hpos := Energy.Form.pd_one (v := β.dims (D × Fin 4)) |>.smul (show 0 < p.1 from hp.1)
+    have prob :=
+      hb.problem hf hd hp.2 (hpos.add' (show 0 ≤ X₀ from smul_nonneg ht.le (β.sq_nonneg _)))
     exact prob.perturb kb ht hlt
       (y₀.ge.trans (β.ease_monotone (le_add_of_nonneg_right hpos.nonneg))) vh hF ha
-  simp only [S, Set.mem_ofPred_eq, y, sub_self, real_inner_smul_right, HMat.inner_cov,
-    map_smul, smul_eq_mul, height, HMat.tr_zero, mul_zero, zero_mul, add_zero,
-    ← fd_probe ha] at mem
+  simp only [S, Set.mem_ofPred_eq, y, sub_self, real_inner_smul_right, HMat.inner_cov, map_smul,
+      smul_eq_mul, height, HMat.tr_zero, mul_zero, zero_mul, add_zero, ← fd_probe ha]
+    at mem
   have hfin := fin hb hf x
   have hd' : d.EFin := hfin.charge _ zero_le_one
-  have ht' : 0 < 1+t := by positivity
+  have ht' : 0 < 1 + t := by positivity
   obtain ⟨P, hP, hp⟩ := hd'.exists_gt (sub_lt_self _ (div_pos he ht'))
   refine ⟨P, hP, ?_⟩
-  rw [objective (hfin.adm hP), sub_lt_iff_lt_add, ← sub_lt_iff_lt_add',
-    lt_div_iff₀ ht'] at hp
+  rw [objective (hfin.adm hP), sub_lt_iff_lt_add, ← sub_lt_iff_lt_add', lt_div_iff₀ ht'] at hp
   linarith only [hp, mem]
 
 end OAI.NumberTheory.BSD.RADCOM.Variation.Cell

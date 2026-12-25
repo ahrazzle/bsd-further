@@ -35,14 +35,11 @@ abbrev fogs := Shape.pi b.fog
 abbrev leftPort {g : Grid} (a x : Shape g) : a.Hom (a.prod x) := LinearMap.inl ..
 abbrev rightPort {g : Grid} (a x : Shape g) : x.Hom (a.prod x) := LinearMap.inr ..
 
-abbrev beam (i) : b.src.Hom (b.dst i) :=
-  (b.test i).comp (leftPort _ _)
+abbrev beam (i) : b.src.Hom (b.dst i) := (b.test i).comp (leftPort _ _)
 
-abbrev fan (i) : b.fogs.Hom (b.dst i) :=
-  (b.test i).comp (rightPort _ _)
+abbrev fan (i) : b.fogs.Hom (b.dst i) := (b.test i).comp (rightPort _ _)
 
-abbrev spray (i) : b.fogs.Label →+ (b.dst i).Label :=
-  along (b.fan i).toAddMonoidHom
+abbrev spray (i) : b.fogs.Label →+ (b.dst i).Label := along (b.fan i).toAddMonoidHom
 
 abbrev transpose : ((j : b.I) → (b.fog j).Label) ≃+ b.fogs.Label where
   toFun x k j := x j k
@@ -63,9 +60,9 @@ abbrev receipt : Receipt t r R where
   mist i := b.haze.map (b.spray i)
 
 abbrev eat (i) : b.src.Label × b.fogs.Label →+ (b.dst i).Label where
-  toFun z r := b.test i (z.1 r,z.2 r)
+  toFun z r := b.test i (z.1 r, z.2 r)
   map_zero' := funext (fun _ => map_zero (b.test i))
-  map_add' x y := funext fun r => map_add (b.test i) (x.1 r,x.2 r) (y.1 r,y.2 r)
+  map_add' x y := funext fun r => map_add (b.test i) (x.1 r, x.2 r) (y.1 r, y.2 r)
 
 lemma eat_deck (i) (x : b.receipt.Entry) :
     (x.pile.prod b.haze).map (b.eat i) = b.receipt.ray i x := by
@@ -95,8 +92,7 @@ lemma mist_sum (i) :
 
 abbrev stack := company fun j => (b.pile j).packet
 
-abbrev sign (x : b.stack.Ω) : b.fogs.Label :=
-  b.transpose (fun j => (b.pile j).packet.signal (x j))
+abbrev sign (x : b.stack.Ω) : b.fogs.Label := b.transpose (fun j => (b.pile j).packet.signal (x j))
 
 lemma haze_stack :
     b.haze = Deck.mk b.stack 0 b.sign := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -64,7 +64,6 @@ lemma toss {T} (f : Fog 2 T (u.move X)) :
 
 end
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot}
 
 lemma Toll.catchUp (v : (z.main.X s).unitView.mass = 1)

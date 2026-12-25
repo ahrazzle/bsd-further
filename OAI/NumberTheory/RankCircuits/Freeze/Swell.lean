@@ -2,14 +2,13 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Safe
-public import OAI.NumberTheory.RankCircuits.HGridArray2
+public import OAI.NumberTheory.RankCircuits.HGridArray
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Square
 
 variable {z : Archive}
 open EC

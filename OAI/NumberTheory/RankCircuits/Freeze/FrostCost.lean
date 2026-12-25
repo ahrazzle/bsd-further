@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits
 open NSA Growth HX HX.Obj Square
 open scoped Square.CastFees
 
-
-set_option synthInstance.maxSize 4096
 
 namespace Square
 
@@ -30,7 +29,6 @@ theorem Swatch.frost_sep (M : Swatch) (p) : (M.frost p).IsSep := by
   · simp [Mode.IsSep]
 
 namespace Station
-open Params Chassis Sheets Plates Trial Factory
 
 
 variable {z : Station} {M : Swatch}
@@ -71,8 +69,6 @@ variable {x y : ℝˢ}
 @[trop_unfold] def frostFee (s : Slot) :=
   6 * z.tax s + s.t * s.nu * z.ash / 2
 
-@[legal] theorem legal_frostFee : Legal z.frostFee := by unfold frostFee; legal
-
 theorem slot_frost (hs : s.Mod z.u) (hx : z.u.Mod x) (hy : z.u.Mod y)
     (hm : z.Worn M) {A} (ha : z.OkB A)
     (w : x + z.htB A ≤ₐ[z.u.v] y) :
@@ -95,7 +91,6 @@ end Station
 end Square
 
 namespace SQ.Setup
-variable [PlaceAPI]
 variable {z : Station} (k : Setup z) {s : Slot} {x y : ℝˢ} {M : Swatch}
 
 theorem slot_frost (hs : s.Mod z.u) (hx : z.u.Mod x) (hy : z.u.Mod y)

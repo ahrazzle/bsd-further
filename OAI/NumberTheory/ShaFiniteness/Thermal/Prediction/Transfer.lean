@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Prediction.Signal
@@ -119,7 +120,21 @@ lemma tiny_scale : N ι * scale (steps p) ≤ 1 / p.P^100 := by
     log_mul (N_pos ι).ne' (scale_pos _).ne', one_div, log_inv, log_pow,
     scale, log_pow, one_div, log_inv, mul_neg, ← sub_eq_add_neg, sub_le_comm, sub_neg_eq_add]
   refine (add_le_add_left r.logN _).trans ?_
-  money
+  -- `log P ≤ P`, `log 2 ≥ 1 / 2` and `steps ≥ P ^ 110`,
+  -- while `P ^ 105 + 100 * P ≤ P ^ 110 / 2`.
+  have hl : 1 / 2 ≤ log 2 := by
+    rw [le_log_iff_exp_le (by norm_num)]
+    have := exp_bound_div_one_sub_of_interval (x := 1 / 2) (by norm_num) (by norm_num)
+    norm_num at this ⊢
+    exact this
+  have hlog : log p.P ≤ p.P := (log_le_sub_one_of_pos this).trans (by linarith)
+  have hs : p.P ^ 110 * (1 / 2) ≤ steps p * log 2 :=
+    mul_le_mul (Nat.le_ceil _) hl (by norm_num) (Nat.cast_nonneg _)
+  have h1 := p.mul_P_pow_le (c := 100) (by norm_num) (a := 1) (b := 105) (by norm_num)
+  have h2 := p.mul_P_pow_le (c := 4) (by norm_num) (a := 105) (b := 110) (by norm_num)
+  rw [pow_one] at h1
+  push_cast
+  linarith
 
 lemma penalty_small :
     (∫ z, r.penalty n z (r.predictor n z)) ≤ 1/p.P^70 := by
@@ -137,14 +152,45 @@ lemma penalty_small :
     ((mul_le_mul_of_nonneg_left (add_le_add_left (r.model_loss n le_rfl) _) (by positivity)).trans
       (mul_le_mul_of_nonneg_right
         (div_le_div_of_nonneg_right r.tiny_scale (ρ_pos p).le) (by positivity)))).trans
-  money
+  -- With `M = P ^ 2`, `θ = 1 / P ^ 80` and `1 / ρ ≤ 2`, the four terms are at most
+  -- `1 / P ^ 800`, `16 / P ^ 76`, `3 / P ^ 74` and `26 / P ^ 96`.
+  have hP := p.P_pos
+  have e1 : M p * (θ p * M p) = 1 / p.P ^ 76 := by
+    unfold M θ; rw [one_div_mul_eq_div, mul_div_assoc', div_eq_div_iff (pow_pos hP _).ne'
+      (pow_pos hP _).ne']; ring
+  have e2 : M p * (1 / p.P ^ 76) = 1 / p.P ^ 74 := by
+    unfold M; rw [mul_one_div, div_eq_div_iff (pow_pos hP _).ne' (pow_pos hP _).ne']; ring
+  have hq : 1 / p.P ^ 100 / ρ p * (1 / p.P ^ 800 + 4 * M p * (3 * M p)) ≤ 26 / p.P ^ 96 := by
+    have hx : 0 < 1 / p.P ^ 100 := one_div_pos.mpr (pow_pos hP _)
+    have hρ : 1 / p.P ^ 100 / ρ p ≤ 2 * (1 / p.P ^ 100) := by
+      rw [div_le_iff₀ (ρ_pos p)]; nlinarith [ρ_half p]
+    have hS : 1 / p.P ^ 800 + 4 * M p * (3 * M p) ≤ 13 * p.P ^ 4 := by
+      have := p.div_P_pow_le (c := 1) (a := 0) (b := 800) (by norm_num) (by norm_num)
+      have := one_le_pow₀ (n := 4) p.one_lt_P.le
+      unfold M; rw [pow_zero, div_one] at *; nlinarith
+    calc _ ≤ 2 * (1 / p.P ^ 100) * (13 * p.P ^ 4) :=
+          mul_le_mul hρ hS (by unfold M; positivity) (by positivity)
+      _ = 26 / p.P ^ 96 := by
+          rw [mul_one_div, div_mul_eq_mul_div, div_eq_div_iff (pow_pos hP _).ne'
+            (pow_pos hP _).ne']; ring
+  have h1 := p.div_P_pow_le (c := 4) (a := 70) (b := 800) (by norm_num) (by norm_num)
+  have h2 := p.div_P_pow_le (c := 64) (a := 70) (b := 76) (by norm_num) (by norm_num)
+  have h3 := p.div_P_pow_le (c := 12) (a := 70) (b := 74) (by norm_num) (by norm_num)
+  have h4 := p.div_P_pow_le (c := 104) (a := 70) (b := 96) (by norm_num) (by norm_num)
+  linear_combination 16 * e1 + 3 * e2 + hq + (1 / 4 : ℝ) * (h1 + h2 + h3 + h4)
 
 /-- Prediction from a common track, measured in endpoint valuations. -/
 theorem prediction :
     (𝔼 i, error (r.ν (some i)) (r.predictor n) (r.signal n i)) ≤ 1/p.P^30 := by
-  have ht : 0 < 1/p.P^34 := by money
+  have ht : 0 < 1 / p.P ^ 34 := one_div_pos.mpr (pow_pos p.P_pos _)
   refine (r.error_mean n _ ht).trans
     ((add_le_add_right (mul_le_mul_of_nonneg_left (r.penalty_small n) (by positivity)) _).trans ?_)
-  money
+  -- The second term is `2 / P ^ 36`; then `4 / P ^ 34, 4 / P ^ 36 ≤ 1 / P ^ 30`.
+  have e : 2 / (1 / p.P ^ 34) * (1 / p.P ^ 70) = 2 / p.P ^ 36 := by
+    have hP := p.P_pos
+    field_simp
+  have h1 := p.div_P_pow_le (c := 4) (a := 30) (b := 34) (by norm_num) (by norm_num)
+  have h2 := p.div_P_pow_le (c := 4) (a := 30) (b := 36) (by norm_num) (by norm_num)
+  linear_combination e + (1 / 2 : ℝ) * h1 + (1 / 2 : ℝ) * h2
 
 end OAI.NumberTheory.ShaFiniteness.Thermal.Frame

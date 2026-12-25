@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Compat
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Spectator
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetMap
@@ -204,23 +204,34 @@ lemma fiber_push [RFTransport] (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) 
     exact (f.eta_arr _).symm
   axes _ _ _ _ _ _ := rfl
 
-lemma spectator [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI] :
-    SpectatorTheory where
-  masked := by
-    intro T _ _ _ W _ _ P _ _ v _ u y z _ _ _ _
-      hv hu hm hm' good room m B e pair signed he A C ha hc w S S' hs hs' N hq proj
-    have d : A+C ∈ (v.slot z B w).dom := by
-      rw [((hv.jointLaw room.disjoint).slot_pd B w).dom]
-      exact (ha.add_union hc).toPD
-    have x := (((hm.maskLaw hv good room).masked pair signed he hs).pec w).lex.le d
-    change _ ≤ (W.η.ob ((v.slot z B w).obj (A+C))).full at x
-    rw [(hv.pec good room).obj_dp ha hc, Loom.obj, W.η.ob_mulT] at x
-    change _ ≤ (v.q.gS A B w * hz W T C).full at x
-    have f : Fiber (W.νη.ob N).tensorRight v.q u.q := by rw [hq]; exact fiber_right _ v
-    change ((v.q.gS A B w).id * (W.νη.ob N).swap (hz W T C)).map _ = _
-    rwₒ [← (tail_right T _).masked f hv hu hm hm' good room pair signed he ha hc hs hs'
-      proj.symm,
-      Ob.tensorRight_cut, ← map_comp, ← id_mul_comp, Ob.swap_swap, ← Ob.id_mul, ← mul_assoc,
-      Ob.map_id, inf_eq_left.mpr]
+/-- Masked kernels are compatible with tensoring a neutral through vertically,
+even as marker actions change. -/
+theorem spectator [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI]
+    [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
+    {v : PhaseV T W P G} {u : PhaseV T W P G'} {y z c c' K K'}
+    (hv : v.Valid y c K) (hu : u.Valid y c' K') (hm : v.Masks y) (hm' : u.Masks y)
+    (good : ∀ p ∈ P, T.E.Good p) (room : VMark.Room .E y z)
+    {m : Pairing T.E.dyadic} {B} {e : Event}
+    (pair : m.Valid y z) (signed : m.Signed) (he : e.Valid B m.s)
+    {A C : HMat ℕ} (ha : A.DP y) (hc : C.DP z)
+    {w} {S : Set (Z G)} {S' : Set (Z G')} (hs : MeasurableSet S) (hs' : MeasurableSet S')
+    (N : W.N.Ob)
+    (hq : u.q = v.q.right N) (proj : u.proj A B w S' = v.proj A B w S * (W.νη.ob N).id) :
+    ((v.q.gS A B w).id * (W.νη.ob N).swap (W.η.ob (W.horiz T.E C))).map
+        (u.maskedKer z B w m e S' (A + C)) =
+      v.maskedKer z B w m e S (A + C) * (W.νη.ob N).full := by
+  have d : A+C ∈ (v.slot z B w).dom := by
+    rw [((hv.jointLaw room.disjoint).slot_pd B w).dom]
+    exact (ha.add_union hc).toPD
+  have x := (((hm.maskLaw hv good room).masked pair signed he hs).pec w).lex.le d
+  change _ ≤ (W.η.ob ((v.slot z B w).obj (A+C))).full at x
+  rw [(hv.pec good room).obj_dp ha hc, Loom.obj, W.η.ob_mulT] at x
+  change _ ≤ (v.q.gS A B w * hz W T C).full at x
+  have f : Fiber (W.νη.ob N).tensorRight v.q u.q := by rw [hq]; exact fiber_right _ v
+  change ((v.q.gS A B w).id * (W.νη.ob N).swap (hz W T C)).map _ = _
+  rwₒ [← (tail_right T _).masked f hv hu hm hm' good room pair signed he ha hc hs hs'
+    proj.symm,
+    Ob.tensorRight_cut, ← map_comp, ← id_mul_comp, Ob.swap_swap, ← Ob.id_mul, ← mul_assoc,
+    Ob.map_id, inf_eq_left.mpr]
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseV.Move

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Hold
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.VF.ArrivalSignal
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 
 
 namespace Pas.Deck
@@ -57,7 +57,7 @@ lemma highPush (A) :
   rw [Hom.Surjective.cut_push,z.main.cut_dyHome _ a.pair.has,
     CutMap.cut_map,a.hi_apply]
 
-lemma cone [PlaceAPI] (hp : InPacket p) :
+lemma cone (hp : InPacket p) :
     ∃ M, (a.lowLand hp).deck.Link M (z.main.lo L T p) ∧
       ((a.highLand hp).deck.retag k).Link M (z.main.hiOn L T H p) := by
   apply Deck.cocone a.lowEpi

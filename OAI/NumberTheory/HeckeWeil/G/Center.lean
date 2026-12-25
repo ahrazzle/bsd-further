@@ -54,17 +54,20 @@ lemma center_iff_drift : Center x ↔ drift x 0 = 0 :=
 
 namespace Center
 
-lemma radial (hx : Center x) : Radial x := ⟨hx, short ..⟩
+/-- Drift is subadditive under tensoring, so `x ⊗ᵍ y` has drift zero to `0 ⊗ᵍ 0 = 0`. -/
+lemma ten (hx : Center x) (hy : Center y) : Center (x ⊗ᵍ y) := by
+  rw [center_iff_drift]
+  refine le_antisymm ?_ (drift_nonneg ..)
+  simpa [hx.drift_zero, hy.drift_zero] using drift_ten_le x 0 y 0
 
-lemma ten (hx : Center x) (hy : Center y) : Center (x ⊗ᵍ y) :=
-  (hx.radial.ten hy.radial).center
-
-lemma drift_eq (hx : Center x) (hx' : Center x') : drift x x' = 0 :=
-  hx.radial.drift_eq_zero hx'.radial (short ..)
+/-- Two centers have drift zero to each other, by the triangle inequality through `0`. -/
+lemma drift_eq (hx : Center x) (hx' : Center x') : drift x x' = 0 := by
+  refine le_antisymm ((drift_triangle x 0 x').trans ?_) (drift_nonneg ..)
+  rw [drift_comm 0, hx.drift_zero, hx'.drift_zero, add_zero]
 
 lemma dist_sq_ten (hx : Center x) (hx' : Center x') (y y' : W B) :
     dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 :=
-  hx.radial.dist_sq_ten hx'.radial (short ..) y y'
+  (short ..).dist_sq_ten_of_drift (hx.drift_eq hx') y y'
 
 lemma size_sq_ten (hx : Center x) (y : W B) :
     size (x ⊗ᵍ y) ^ 2 = size x ^ 2 + size y ^ 2 := by

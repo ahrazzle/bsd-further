@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Base
@@ -69,11 +70,5 @@ structure Condition.Good [D.C.Linear KB] (d : c.Condition) (L : c.FineLabel) : P
     Block (d.rect ρ τ J K) (c.G ρ τ) ((L.tensor L).cut (J ×ˢ K))
   product (ρ τ) {J K} : MeasurableSet J → MeasurableSet K →
     ∃ γ, (d.rect ρ τ J K).Product c.left c.right (d.unary ρ J) (d.unary τ K) γ
-
-class ConditionThm : Prop where
-  exists_condition {D : Coh} [D.Core] [D.C.Linear KB]
-    {a : ℕ} {I : Type} [Fintype I] {Z : Type*} {s : Z → ℍ}
-    {c : CalBase D a I Z} {L : c.FineLabel} :
-    c.Good s → c.Linear → c.FineAction L → ∃ d : c.Condition, d.Good L
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

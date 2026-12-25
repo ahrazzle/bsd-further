@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -47,7 +47,7 @@ lemma tr_seg (x y : f.Tang) : tr (seg x y (1/2)) = (tr x + tr y) / 2 := by
   apply (x.rep.seg y.rep (1/2)).tr.unique
   rw [cast_div,cast_one,cast_ofNat, Arena.Pt.tr_seg _ _ (by norm_num) (by norm_num)]
   refine ((x.rep.tr.add y.rep.tr).div (HasSt.ofNat 2) (by norm_num)).of_approx ?_
-  trop +ring
+  trop
 
 def mid (s : Step f L) (t : Step f M) :
     Step f (fun X => (L X).seg (M X) (std (1/2:ℝ))) where

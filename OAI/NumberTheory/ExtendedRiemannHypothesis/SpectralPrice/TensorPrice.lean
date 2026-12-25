@@ -25,14 +25,15 @@ variable {S K : Type} [Field K] {W : Finset S → ℝ}
 
 variable (p : Price W (trivAV K))
 
-/-- Descend evaluation along the quotient by format isomorphism
-(with all zeros identified). -/
+/--
+Descend evaluation along the quotient by format isomorphism
+(with all zeros identified).
+-/
 private def quoteVal : Obj K S → WithBot ℝ :=
   Quotient.lift (fun r => p.val r.lay r.val) (by
     intro r s h
     change Raw.Rel r s at h
-    exact le_antisymm (p.val_le_of_res h.symm.res)
-      (p.val_le_of_res h.res))
+    exact le_antisymm (p.val_le_of_res h.symm.res) (p.val_le_of_res h.res))
 
 private lemma quoteVal_bot {x} : p.quoteVal x = ⊥ ↔ x = 0 := by
   obtain ⟨r, rfl⟩ := x.exists_rep
@@ -83,17 +84,16 @@ public def toLabelPrice : LabelPrice K S where
     apply div_le_div_of_nonneg_right _ (Real.log_nonneg (by norm_num))
     have u := p.quoteVal_res h
     have nn := p.quote_nonneg x
-    cases ex : p.quoteVal x <;> cases ey : p.quoteVal y <;>
-      simp [ex,ey] at u nn ⊢ <;> assumption
+    cases ex : p.quoteVal x <;> cases ey : p.quoteVal y <;> simp [ex, ey] at u nn ⊢ <;> assumption
   label_eq := by
     intro I X _ _ _ _ g
-    rw [p.quoteVal_label, p.quoteVal_label, WithBot.unbotD_coe, WithBot.unbotD_coe,
-      Nat.card_fin, Nat.cast_ofNat, mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne',
-      bits, Real.logb, mul_div_assoc]
+    rw [p.quoteVal_label, p.quoteVal_label, WithBot.unbotD_coe, WithBot.unbotD_coe, Nat.card_fin,
+      Nat.cast_ofNat, mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne', bits, Real.logb,
+      mul_div_assoc]
 
 /-- Agreement of width. -/
-public theorem toLabelPrice_width {I : Type} [Finite I] [Nonempty I] (g : I → S) :
-    p.toLabelPrice.width g = W (Set.finite_range g).toFinset := by
+public theorem toLabelPrice_width {I : Type} [Finite I] [Nonempty I] (g : I → S)
+    : p.toLabelPrice.width g = W (Set.finite_range g).toFinset := by
   change (p.quoteVal (Raw.label K g (Fin 2)).obj).unbotD 0 / Real.log 2 = _
   rw [p.quoteVal_label, WithBot.unbotD_coe, Nat.card_fin, Nat.cast_ofNat,
     mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne']

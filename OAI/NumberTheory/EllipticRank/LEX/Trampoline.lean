@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Tap
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -21,7 +20,7 @@ open scoped Classical
 /-- Inputs for one instance of simultaneous padding. Think of the depth pair (m,b)
 as the fuel depth and resulting offset. Only three forward propagations are used. -/
 structure Trampoline {X Y F : Type} [AddCommGroup X] [AddCommGroup Y]
-    {fuel : Station E.C F} (f : E.Seat fuel) (p : Station E.C X)
+    {fuel : XStation E.C F} (f : E.Seat fuel) (p : XStation E.C X)
     (x : E.Ω → X) (y : E.Ω → Y) (yp : E.Seat p → E.Ω → Y)
     (m b cap loss ε : ℝ) : Prop where
   xknown (τ : E.Trace) : τ.Live (tap x + tap f.sym) y
@@ -39,7 +38,7 @@ structure Trampoline {X Y F : Type} [AddCommGroup X] [AddCommGroup Y]
     cap ≤ (Trace.start {f.root, z.root}).H (tap z.sym + tap f.sym) (yp z) + loss
 
 /-- Result promised on a trampoline. -/
-def Bounce {X Y F : Type} {fuel : Station E.C F} (f : E.Seat fuel)
+def Bounce {X Y F : Type} {fuel : XStation E.C F} (f : E.Seat fuel)
     (x : E.Ω → X) (y : E.Ω → Y) (m b err : ℝ) : Prop :=
   ∀ (τ : E.Trace) (_ : f.root ∉ τ.roots) (A : Exact E.Ω),
     τ.Good (A + tap x) →

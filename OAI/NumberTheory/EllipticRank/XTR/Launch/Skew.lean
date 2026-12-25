@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Fits
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Play.Fits
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 open NSA Growth ScaleSeq HX Lab
-set_option synthInstance.maxSize 4096
 open HX.Obj Tally
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
@@ -32,9 +32,6 @@ theorem gap_split :
 theorem gap_sq : (X+Z).d2 (Y+W) ≤ gap X Y Z W := by
   linarith only [gap_split X Y Z W,Y.super X Z]
 
-@[scoped trop_trigger gap] theorem gap_nn : 0 ≤ gap X Y Z W :=
-  le_trans (Ray.d2_nonneg ..) (gap_sq ..)
-
 variable {p : G.R} {X Y Z W : E.Ray}
 
 theorem Thin.near (h : Thin p X Y Z W) : X+Z ≈ᵣ[p] Y+W := by
@@ -51,6 +48,3 @@ theorem gap_eq (X Y Z W : E.Ray) :
 /-- Normalized integrated squared excess outside radius b (for moderate b ≥ 0). -/
 def smoke (X : E.Ray) (b : ℝˢ) :=
   E.stat (fun w => (X w).excess 0 (G.res b))
-
-@[scoped trop_trigger smoke] theorem smoke_nn (X : E.Ray) (b) : 0 ≤ smoke X b := by
-  unfold smoke; pilot E; intro; unfold Flag.excess; positivity

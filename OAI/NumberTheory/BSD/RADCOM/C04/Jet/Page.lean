@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rack
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Event
@@ -18,19 +19,18 @@ open Tape OAI.NumberTheory.HeckeWeil.AR First
 
 /-- A rack (varying section coordinates) on an elliptic curve in a given component. -/
 structure Page (T : First) (E : Curve) (ι : Type) [Fintype ι] [DecidableEq ι]
-    extends rack : Rack T.M ι
+  extends rack : Rack T.M ι
 
 /-- Vertical labels (allowed to vary with color). -/
-abbrev Labels (T : First) (E : Curve) (ι : Type) :=
-  T.Color → ι → E.Point KB
+abbrev Labels (T : First) (E : Curve) (ι : Type) := T.Color → ι → E.Point KB
 
 /-- Labels over the coefficient field. -/
 def Named (T : First) {E : Curve} {ι : Type} (P : Labels T E ι) : Prop :=
   ∀ g i, P g i ∈ E.rational T.K
 
 /-- Horizontal convention. -/
-def horiz (T : First) {E : Curve} {ι : Type} (P : ι → E.Point KB) : Labels T E ι :=
-  fun g i => E.gal ((NF.liftGal g)⁻¹) (P i)
+def horiz (T : First) {E : Curve} {ι : Type} (P : ι → E.Point KB) : Labels T E ι := fun g i =>
+  E.gal ((NF.liftGal g)⁻¹) (P i)
 
 /-- Colors extending a given color. -/
 def colorsOver (T : First) {F : NF} [Normal ℚ F] (g : Gal(F/ℚ)) : Set T.Color :=
@@ -62,26 +62,22 @@ def scale (C : Set T.Color) : ℝ := p.dim.ratio * Nat.card C
 structure Valid : Prop extends Shape.Valid p.shape
 
 /-- Portrait rows (for vertical labels). -/
-def rows (P : ι → E.Point KB) (U : Event ι) (u : ℝ) : Row p.dim :=
-  fun k => (p.slot k).row (fun i => E.adapt _ (P i)) {y | (u, y) ∈ U}
+def rows (P : ι → E.Point KB) (U : Event ι) (u : ℝ) : Row p.dim := fun k =>
+  (p.slot k).row (fun i => E.adapt _ (P i)) {y | (u, y) ∈ U}
 
 variable (w : ℝ) (B : Box) (C : Set T.Color) (P : Labels T E ι)
 
 /-- Packet for a set of colors. -/
-def packet : p.L w :=
-  ⨆ g ∈ C, T.slot p.dim w B g
+def packet : p.L w := ⨆ g ∈ C, T.slot p.dim w B g
 
 /-- Cut for an event. -/
-def event (U : Event ι) : p.L w :=
-  ⨆ g ∈ C, T.paint w B g (p.rows (P g) U)
+def event (U : Event ι) : p.L w := ⨆ g ∈ C, T.paint w B g (p.rows (P g) U)
 
 /-- Through the axis costs exclusively. -/
-def pureCut (b : ι → ℝ) (t : ℝ) : p.L w :=
-  p.event w B C P (pureTest b t)
+def pureCut (b : ι → ℝ) (t : ℝ) : p.L w := p.event w B C P (pureTest b t)
 
 /-- Through age plus axis costs. -/
-def level (b : ι → ℝ) (t : ℝ) : p.L w :=
-  p.event w B C P (levelTest b t)
+def level (b : ι → ℝ) (t : ℝ) : p.L w := p.event w B C P (levelTest b t)
 
 /-- Unary prefix on one axis, with unary labels. -/
 def front (i : ι) (Q : T.Color → E.Point KB) (d : ℝ) : p.L w :=
@@ -89,8 +85,7 @@ def front (i : ι) (Q : T.Color → E.Point KB) (d : ℝ) : p.L w :=
 
 /-- Simplex score: positive part of box thickness minus age and axis costs. -/
 def simplex (b : ι → ℝ) : p.X w :=
-  let raw := assemble (p.X w) fun t =>
-    if t ≤ 0 then ⊤ else p.level w B C P b (B.h - t)
+  let raw := assemble (p.X w) fun t => if t ≤ 0 then ⊤ else p.level w B C P b (B.h - t)
   anchor 0 ⊔ (raw ⊓ anchor B.h)
 
 end Page

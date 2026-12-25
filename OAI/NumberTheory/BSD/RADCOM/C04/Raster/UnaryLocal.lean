@@ -1,6 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Sector
+public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowSpec
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LocalProof
 
 /-!
 # Unary local properties
@@ -78,7 +82,7 @@ lemma indep_packet {t} {f : ι → Box}
   simp_rw [packet_slots]
   exact ((s.tape i).indep_slot_period (h.page i).dim hf hw).prod_left
 
-variable [AngleAPI.{1,0}] (hp : s.E.PGood p)
+variable [AngleAPI.{1, 0}] (hp : s.E.PGood p)
 include hp
 
 lemma indep_packet_red {t} {f : ι → Box}
@@ -88,9 +92,9 @@ lemma indep_packet_red {t} {f : ι → Box}
   simp_rw [packet_slots]
   exact indep_red_slot_bare _ _ (atEmb σ) (s.unram hp _) hf hw z
 
-lemma loc [LocalAPI] {i} (σ : PrimeEmb (s.tape i).big p) (j) :
+lemma loc {i} (σ : PrimeEmb (s.tape i).big p) (j) :
     (h.page i).Local (s.p.w x) (atEmb σ) j :=
-  LocalAPI.laws (h.valid i) _ _ hp (s.unram hp _) j
+  (h.valid i).local_laws _ _ hp (s.unram hp _) j
 
 variable [GeometryAPI]
 
@@ -103,7 +107,7 @@ private lemma red_zero (hb : B.mass ≤ s.p.w x) (hh : B.h = 0)
   rw [hp']
   exact (h.ar i).red_bot ..
 
-variable [ProjectionAPI] (v : Sector F (some p))
+variable (v : Sector F (some p))
 include h
 
 private lemma period {t} {f : ι → Box}
@@ -162,7 +166,7 @@ private lemma flows_bare {I : Band} {n : ℤ}
   exact red_slot_bare_cross _ _ (atEmb σ) (s.unram hp _) hw he hs.thick (hs.enough ha).le
 
 namespace Focus
-variable [LocalAPI] {h} {j : s.Ax} {u : QRow ℕ} (hf : h.Focus j u)
+variable {h} {j : s.Ax} {u : QRow ℕ} (hf : h.Focus j u)
 include hf
 
 lemma unaryLocal :

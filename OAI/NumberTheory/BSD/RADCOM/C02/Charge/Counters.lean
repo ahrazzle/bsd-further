@@ -12,7 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypot
 open OAI.NumberTheory.RankCircuits Bose Aero
 open Real Matrix
 
-
 variable {S K α : Type} [Field K]
 
 section
@@ -33,10 +32,13 @@ abbrev cellar : Counter (sectorMarket p) where
       ScoreSector.embedBot_coe]
   kernel {α D E} _ _ _ {c} _ _ G hp hb hv := by
     rw [Inc, zero_mul, add_zero, ← mint_bonus]
-    refine via (Device.le_sum D.loc.finite_supp Prod.snd (fun x => G (x.2,x.1))
-      (fun _ _ _ h => h.2) (hp.pull fun _ _ _ h => ⟨h.2,h.1⟩)
-      (fun _ => Finset.univ) (by simp) hv ?_)
-    rintro ⟨y,x⟩ hn _
+    refine via (Device.le_sum D.loc.finite_supp Prod.snd
+      (fun x => G (x.2, x.1))
+      (fun _ _ _ h => h.2)
+      (hp.pull fun _ _ _ h => ⟨h.2, h.1⟩)
+      (fun _ => Finset.univ)
+      (by simp) hv ?_)
+    rintro ⟨y, x⟩ hn _
     specialize hb x y hn
     rwa [show (sectorMarket p).k = 1 from rfl, one_mul] at hb
 
@@ -95,7 +97,7 @@ lemma Cert.inner (c : C.Cert) {L : Type} [Field L] (d : Aero.Inner K L) : ∃ M 
 
 end Card
 
-abbrev Arch (S : Type) (t : ℝ) := QPrice S (NormedField.toAbsoluteValue ℂ) false (1/t)
+abbrev Arch (S : Type) (t : ℝ) := QPrice S (NormedField.toAbsoluteValue ℂ) false (1 / t)
 
 variable {t : ℝ} (u : Arch S t)
 
@@ -178,11 +180,11 @@ lemma warm_wire (ht : 0 < t) {I : Type} [Fintype I] [Nonempty I]
   · simp [Layout.wire, or_imp]
 
 abbrev window (ht : 0 < t) : Counter (plain u) where
-  pad := 1/t
+  pad := 1 / t
   read := warm t _
   prod D E := by
     rw [post_glow, post_glow, post_glow, post_add]
-    refine post_eq (.refl _) (fun _ _ _ h => h) (fun ⟨x,y⟩ => ?_)
+    refine post_eq (.refl _) (fun _ _ _ h => h) (fun ⟨x, y⟩ => ?_)
     ext
     simp only [Device.prod, glow_add, Pi.mul_apply, Equiv.refl_apply]
     ring
@@ -190,7 +192,8 @@ abbrev window (ht : 0 < t) : Counter (plain u) where
   iso e hl hw hv := by
     rw [post_glow, post_glow]
     apply post_eq e hl
-    intro x; rw [hw, hv]
+    intro x
+    rw [hw, hv]
   wire := warm_wire u ht
   kernel := warm_kernel u ht
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Moments
@@ -20,6 +21,8 @@ open scoped RealInnerProductSpace Quaternion
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 open Decode
+open Split.Exchange (ArrayLaw blockAvg blockAvg_add blockAvg_mul blockAvg_sub inner_blockAvg
+  integral_inner_limit tendsto_blockAvg)
 
 variable {C : Sheet}
 
@@ -84,7 +87,8 @@ lemma from_pilot {m : Stage} (h : c.StageLaws m) (hc : c.Good)
     funext ω
     rw [← mul_assoc, mul_assoc _ (p _), normal, mul_one]
   have ar : ArrayLaw m.μ f (∫ _, (1 : ℝ) ∂m.μ) := by
-    refine ⟨fun i => vf.pre (measurable_const.prodMk measurable_id'), ?_, fun i j hij => ?_⟩
+    refine ⟨fun i => (vf.pre (measurable_const.prodMk measurable_id')).meas.aestronglyMeasurable,
+      ?_, 0, fun i _ j _ hij => ?_⟩
     · obtain ⟨C,b⟩ := vf.bound
       exact ⟨C, fun i ω => b (i,ω)⟩
     · exact (test i (ht j) (inj.injective.ne hij) hp).trans
@@ -94,13 +98,13 @@ lemma from_pilot {m : Stage} (h : c.StageLaws m) (hc : c.Good)
       ∫ ω, r (m.coord ω) * ⟪g ω, c.V u ω⟫ ∂m.μ =
         ∫ ω, r (m.coord ω) * d u.e u.l (m.coord ω) ∂m.μ := by
     simp_rw [← real_inner_smul_right]
-    refine av_inner_limit ar.rv (by fun_prop) ar.bounded l ?_
+    refine integral_inner_limit ar.meas (RV.int (by fun_prop)) ar.bounded l ?_
     filter_upwards [inj.tendsto_atTop.eventually (eventually_gt_atTop u.n)]
       with i hi using test i hu hi.ne' hr
   have sec {r : ℝ × ℝ → ℝ} (hr : Continuous r) :
       ∫ ω, r (m.coord ω) * ‖g ω‖^2 ∂m.μ = ∫ ω, r (m.coord ω) ∂m.μ := by
     simp_rw [← real_inner_self_eq_norm_sq, ← real_inner_smul_right]
-    refine av_inner_limit ar.rv (by fun_prop) ar.bounded l ?_
+    refine integral_inner_limit ar.meas (RV.int (by fun_prop)) ar.bounded l ?_
     refine Eventually.of_forall fun i => ?_
     simp_rw [real_inner_smul_right, f, real_inner_smul_left, ← mul_assoc,
       real_inner_comm (g _) (c.V (t i) _)]
@@ -200,13 +204,14 @@ private lemma ae_av {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (hg : RV (fun p : ℕ × Ω => g p.1 p.2))
     (o : ∀ i j, i ≠ j → ∫ ω, ⟪f i ω - g i ω, f j ω - g j ω⟫ ∂μ = 0)
     (l : ∀ ω, Tendsto (fun k => g k ω) atTop (𝓝 (x ω))) :
-    ∀ᵐ ω ∂μ, Tendsto (fun n => av n (fun k => f k ω)) atTop (𝓝 (x ω)) := by
+    ∀ᵐ ω ∂μ, Tendsto (fun n => blockAvg (fun k => f k ω) n) atTop (𝓝 (x ω)) := by
   have v := (hf.pair hg).comp (g := fun p => p.1 - p.2) (by fun_prop)
   obtain ⟨C,b⟩ := v.bound
   have a : ArrayLaw μ (fun k ω => f k ω - g k ω) 0 :=
-    ⟨fun i => v.pre (measurable_const.prodMk measurable_id'), ⟨C,fun i ω => b (i,ω)⟩, o⟩
-  filter_upwards [a.ae_zero rfl] with ω h
-  simpa [av_sub] using h.add (tendsto_av (l ω))
+    ⟨fun i => (v.pre (measurable_const.prodMk measurable_id')).meas.aestronglyMeasurable,
+      ⟨C,fun i ω => b (i,ω)⟩, 0, fun i _ j _ => o i j⟩
+  filter_upwards [a.ae_zero] with ω h
+  simpa [blockAvg_sub] using h.add (tendsto_blockAvg (l ω))
 
 -- Avoid expensive definitional-equality search underneath explicit formulas.
 attribute [local irreducible] Width.A d
@@ -216,7 +221,7 @@ lemma ae_limit [C.Length] {c : Cell C} (hc : c.Good) {m} (h : c.Laws m)
     {w : Width} (hw : ∀ k, c.w (t k).n = w)
     {e l} (le : Tendsto (fun k => (t k).e) atTop (𝓝 e))
     (ll : Tendsto (fun k => (t k).l) atTop (𝓝 l)) (i s) :
-    ∀ᵐ ω ∂m.μ, Tendsto (fun n => av n (fun k => successInd (t k) i s ω))
+    ∀ᵐ ω ∂m.μ, Tendsto (fun n => blockAvg (fun k => successInd (t k) i s ω) n)
       atTop (𝓝 (prediction w e l i s (m.coord ω) (m.g ω))) := by
   have := h.finite
   let x (p : ℕ × Ω) := (((t p.1).e, (t p.1).l), m.coord p.2)
@@ -226,13 +231,13 @@ lemma ae_limit [C.Length] {c : Cell C} (hc : c.Good) {m} (h : c.Laws m)
   have cd : Continuous (fun p : (ℝ × ℝ) × (ℝ × ℝ) => d p.1.1 p.1.2 p.2) := by fun_prop
   have lx ω : Tendsto (fun k => x (k,ω)) atTop (𝓝 ((e,l),m.coord ω)) :=
     (le.prodMk_nhds ll).prodMk_nhds tendsto_const_nhds
-  have uj : ∀ᵐ ω ∂m.μ, Tendsto (fun n => av n (fun k => J (t k) i ω)) atTop
+  have uj : ∀ᵐ ω ∂m.μ, Tendsto (fun n => blockAvg (fun k => J (t k) i ω) n) atTop
       (𝓝 (w.A e l (m.coord ω))) :=
     ae_av (f := fun k => J (t k) i) (g := fun k ω => w.A (t k).e (t k).l (m.coord ω))
       (rvSeqJ ..) (vx.comp ca)
       (fun k j ne => by simpa only [hw] using h.orthoJ hc (ht k) (ht j) (inj.ne ne) i)
       (fun ω => ca.continuousAt.tendsto.comp (lx ω))
-  have uv : ∀ᵐ ω ∂m.μ, Tendsto (fun n => av n (fun k => c.V (t k) ω)) atTop
+  have uv : ∀ᵐ ω ∂m.μ, Tendsto (fun n => blockAvg (fun k => c.V (t k) ω) n) atTop
       (𝓝 (d e l (m.coord ω) • m.g ω)) :=
     ae_av (f := fun k => c.V (t k))
       (g := fun k ω => d (t k).e (t k).l (m.coord ω) • m.g ω) (rvSeqV hw)
@@ -241,7 +246,7 @@ lemma ae_limit [C.Length] {c : Cell C} (hc : c.Good) {m} (h : c.Laws m)
       (fun k j ne => h.orthoV hc (ht k) (ht j) (inj.ne ne))
       (fun ω => (cd.continuousAt.tendsto.comp (lx ω)).smul tendsto_const_nhds)
   filter_upwards [uj, uv] with ω j v
-  simp_rw [success_eq c, hw, av_add, av_mul, ← inner_av]
+  simp_rw [success_eq c, hw, blockAvg_add, blockAvg_mul, ← inner_blockAvg]
   rw [prediction, mul_assoc (2*w.b), ← real_inner_smul_right]
   exact j.add ((tendsto_const_nhds.inner v).const_mul _)
 

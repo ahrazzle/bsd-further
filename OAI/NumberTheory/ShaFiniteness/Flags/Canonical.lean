@@ -17,12 +17,25 @@ namespace FrameFlags
 universe u
 variable {L : Type u} [RankLat L]
 
-private theorem indicator (U : L) :
-    IsFil (fun t => if t ≤ 0 then ⊤ else if t ≤ 1 then U else ⊥) := by
+private theorem indicator (U : L)
+    : IsFil (fun t =>
+      if t ≤ 0 then
+        ⊤
+      else if t ≤ 1 then
+        U
+      else
+        ⊥) := by
   let x : First L := 0
   let y := move x 1
-  have e : (fun t : ℝ => if t ≤ 0 then ⊤ else if t ≤ 1 then U else ⊥) =
-      (fun t => x t ⊔ (y t ⊓ U)) := by
+  have e
+      : (fun t : ℝ =>
+          if t ≤ 0 then
+            ⊤
+          else if t ≤ 1 then
+            U
+          else
+            ⊥)
+        = (fun t => x t ⊔ (y t ⊓ U)) := by
     funext t
     simp only [y, x, First.move_apply, First.zero_apply, sub_nonpos]
     split_ifs <;> simp

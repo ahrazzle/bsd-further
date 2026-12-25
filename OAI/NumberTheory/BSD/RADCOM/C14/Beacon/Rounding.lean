@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.GaussianClip
@@ -16,13 +17,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Rounding
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory ProbabilityTheory Real
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory ProbabilityTheory
+  Real
 open scoped NNReal
 
 universe u
 variable {X : Type u} [Flags X]
 
-def center (x : X) : X := shift x (-len x)
+def center (x : X) : X := shift x (- len x)
 
 def rnd (g : Levels) (x : X) : X := center (g.round x)
 

@@ -58,8 +58,8 @@ end OAI.NumberTheory.RankCircuits.Config.Flavor
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {D : Deck E}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {D : Deck E}
 
 lemma lift_zero {L X : Type} [Field L] (e : K →+* L) : e ∘ (0 : X → K) = 0 :=
   funext fun _ => map_zero _
@@ -70,8 +70,7 @@ lemma lift_ne {L X : Type} [Field L] (e : K →+* L) {T : X → K} (hT : T ≠ 0
 variable {v : Flavor K} {t : ℕ+}
 
 namespace Panel
-variable {P : Primer D K} (p : Panel P v t)
-    {X : Type} [Finite X]
+variable {P : Primer D K} (p : Panel P v t) {X : Type} [Finite X]
 
 lemma cost_dom (L : Layout D.S.Site X) (T : X → K) :
     p.cost L T ≤ P.cost L T + v.k / (t : ℝ) * v.mass (v.emb P.σ₀ ∘ T) :=
@@ -91,8 +90,6 @@ lemma core_dist (x y : ℝ) :
   rw [← D.a.site_xy_zero, ← D.a.site_xy_zero, p.dist,
     WithLp.prod_dist_eq_of_L2]
   simp [Scene.xy, Real.sqrt_sq dist_nonneg]
-
-@[simp] lemma state_t : p.state.t = (t : ℕ) := rfl
 
 end Panel
 
@@ -118,8 +115,7 @@ lemma tendsto_nat : Tendsto (fun i : B.Packet v => (i.1 : ℕ)) s.f atTop :=
 lemma tendsto_real : Tendsto (fun i : B.Packet v => (i.1 : ℝ)) s.f atTop :=
   tendsto_natCast_atTop_atTop.comp s.tendsto_nat
 
-def typical : Typical u (B.μ v) :=
-  ⟨s.f, s.fst, s.nonnull⟩
+def typical : Typical u (B.μ v) := ⟨s.f, s.fst, s.nonnull⟩
 
 end Sample
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Mirror
@@ -18,7 +19,7 @@ open scoped Topology NumberField
 namespace Env
 variable {E : Env}
 
-open Config
+open XCfg
 
 namespace Chart
 variable (c : E.Chart)
@@ -28,27 +29,27 @@ lemma manifest_add (u) (X Y) :
 
 lemma manifest_tap {A : Type} (u) (f : E.Ω → A) (a) :
     c.manifestAt u (tap f a) =
-      send (E.D * a + -(E.D * u)) (f ∘ c.emb) := by simp [manifestAt,tap]
+      sendX (E.D * a + -(E.D * u)) (f ∘ c.emb) := by simp [manifestAt,tap]
 
 lemma manifest_from {A : Type} (u) (f : E.Ω → A) (X : Exact A) :
     c.manifestAt u (X.pull f) =
-      pull (f ∘ c.emb) (shift (-(E.D * u)) (manifest E.S E.K (X.dil E.D))) := by
-  rw [manifestAt,Test.pull_dil,Test.pull_pull,Test.pull_shift,manifest_pull,manifest_shift]
+      pull (f ∘ c.emb) (shift (-(E.D * u)) (manifestX E.S E.K (X.dil E.D))) := by
+  rw [manifestAt,Test.pull_dil,Test.pull_pull,Test.pull_shift,manifest_pullX,manifest_shiftX]
 
 variable {n : ℕ} {u : Clock → ℝ} {X : Clock → Exact E.Ω}
 
 lemma push (a : Linear n u) (h : Script n X) (s t) :
-    Push (c.manifestAt (u s) (X s)) (c.manifestAt (u t) (X t))
+    XPush (c.manifestAt (u s) (X s)) (c.manifestAt (u t) (X t))
       (c.manifestAt (u (s+t)) (X (s+t))) := by
   induction h with
-  | zero => simpa [manifestAt] using (@Push.zero E.S E.K c.ctx.Ω inferInstance)
+  | zero => simpa [manifestAt] using (@XPush.zero E.S E.K c.ctx.Ω inferInstance)
   | add _ _ l r =>
     simpa only [manifest_add] using l.add r
   | tap f d =>
     dsimp
     rw [manifest_tap,manifest_tap,manifest_tap,d.add_eq,a.add_eq,mul_add,mul_add,
       neg_add, add_add_add_comm]
-    apply Push.core
+    apply XPush.core
 
 lemma scaled (a : Linear n u) (h : Script n X) {r : ℝ} (hr : 0 ≤ r) (s) :
     c.manifestAt (u (r • s)) (X (r • s)) =
@@ -58,7 +59,7 @@ lemma scaled (a : Linear n u) (h : Script n X) {r : ℝ} (hr : 0 ≤ r) (s) :
   | add _ _ l d => simp only [manifest_add,l,d,map_add]
   | tap f d =>
     dsimp
-    rw [manifest_tap,manifest_tap,d.smul_eq,a.smul_eq,scale_send hr]
+    rw [manifest_tap,manifest_tap,d.smul_eq,a.smul_eq,scale_sendX hr]
     ring_nf
 
 end Chart
@@ -73,7 +74,7 @@ lemma back_lin (τ : E.Trace) : Linear τ.n τ.back :=
 /-- Script of a final cashout. The cue is in physical coordinates,
 already aligned to the raw chart centered at zero. -/
 def block (τ : E.Trace) (c : E.Chart) (X : Exact E.Ω) (f : E.Ω → α) :
-    Reel.Multi E.C c.ctx.Ω α where
+    XReel.Multi E.C c.ctx.Ω α where
   n := τ.n
   cue s := ⟨c.manifestAt (τ.origin s) (τ.prolog c s + ((X + tap f).stamp 0)),
     τ.offset c s * E.Z⟩
@@ -123,7 +124,7 @@ lemma price_limit (v : E.Mode) (Y : Exact E.Ω) {r} (t : Scoped c Y)
   have a := (h.holds.limit_iff (Scoped.widen_iff.mpr t)).mp l
   refine (((a.sub_const _).mul_const _).add_const _).congr fun s => ?_
   rw [bill_eq, ← map_add,c.up,
-      ← h.echo.up _ (show (c.manifestAt _ _).Good from good_manifest _ _ _),Reel.up,add_sub_cancel_right,
+      ← h.echo.up _ (show (c.manifestAt _ _).Good from good_manifestX _ _ _),XReel.up,add_sub_cancel_right,
       sub_mul,div_mul_cancel₀ _ E.Z_pos.ne']
   ring
 
@@ -144,14 +145,14 @@ lemma book : (τ.block c X f).Booked (c.mirror d) where
       rw [τ.origin_lin.cyl e,(τ.prolog_lin c).cyl e]
     · dsimp [block]; rw [(τ.offset_lin c).cyl e]
   depth := τ.back_lin.cyl
-  good _ := good_manifest _ _ _
+  good _ := good_manifestX _ _ _
   depth_pos {s} hs := neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos E.D_pos.le
     (neg_nonpos.mpr (mul_nonneg (by norm_num) (hs _))))
   depth_add := τ.back_lin.add_eq
   depth_smul := τ.back_lin.smul_eq
   adv s t := ⟨c.push τ.origin_lin (cue_script τ c (X + tap f)) _ _,
     ((τ.offset_lin c).mul E.Z).add_eq ..⟩
-  hom hr s := Shot.ext (c.scaled τ.origin_lin (cue_script τ c (X + tap f)) hr s)
+  hom hr s := XShot.ext (c.scaled τ.origin_lin (cue_script τ c (X + tap f)) hr s)
     (((τ.offset_lin c).mul E.Z).smul_eq ..)
   onto := by
     intro x

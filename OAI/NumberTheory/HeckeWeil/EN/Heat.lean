@@ -11,7 +11,6 @@ pieces.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -113,18 +112,6 @@ lemma heat_nonpos (ht : t ≤ 0) : heat x t = x := by
 lemma heat_add (ht : 0 ≤ t) (hu : 0 ≤ u) : heat x (t + u) = heat (heat x t) u := by
   simp only [heat_eq_flow]
   exact flow_add _ _ ht hu
-
-lemma dist_heat_time (ht : 0 ≤ t) (hu : 0 ≤ u) :
-    dist (heat x t) (heat x u) = |t - u| * Real.sqrt A.rate := by
-  rw [heat_eq_flow, heat_eq_flow, dist_flow_time _ _ ht hu,
-    readDir_apply _ _ _ zero_le_one, size_reading, abs_one, one_mul]
-
-lemma dist_heat_self (ht : 0 ≤ t) :
-    dist (heat x t) x = t * Real.sqrt A.rate := by
-  simpa [abs_of_nonneg ht] using dist_heat_time x ht le_rfl
-
-lemma heat_shift (a t : ℝ) : heat (shift x a) t = shift (heat x t) a := by
-  rw [heat_eq_flow, heat_eq_flow, flow_shift]
 
 lemma len_heat (ht : 0 ≤ t) : len (heat x t) = len x + A.rate * t := by
   apply tendsto_nhds_unique ((axialLen_lipschitz.continuous.tendsto _).comp (tendsto_heat x t))

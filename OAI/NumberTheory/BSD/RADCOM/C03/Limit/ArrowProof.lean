@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.ArrowCore
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
@@ -115,35 +115,20 @@ theorem mulR (u : x.Arr y f f') (v : a.Arr b g g') :
   both (comp (leftB v y) (rightB u a))
     ((u.host.and v.host).mono fun _ p => viaComp p.1 p.2) (viaComp u.on v.on)
 
-theorem mulL (v : a.Arr b g g') (u : x.Arr y f f') :
-    (x.mulLeft a).Arr (y.mulLeft b) (g*f) (g'*f') :=
-  both (comp (comp (TLink.Arr.swapRight y b) (mulR u v)) (TLink.Arr.swapLeft a x))
-    ((v.host.and u.host).mono fun _ p => viaSwap p.1 p.2) (viaSwap v.on u.on)
-
-theorem laws [L.BundleLaws] : L.ArrowLaws where
+public theorem laws [L.BundleLaws] : L.ArrowLaws where
   total x y := total x y
   map := map
   comap := comap
   plus := plus
   comp := comp
   mul := mul
-  mul_left := mulL
   mul_right := mulR
   incl {x F G} h := by
     refine TLink.Arr.square h.lift.incl ?_ (Ob.incl_on ..)
       (x.q_on.incl_subMap (by rw [Arr.map_comap]; exact inf_le_right))
     filter_upwards [x.p_on] with i p
     exact ⟨(Ob.incl_on ..), p.incl_subMap (by rw [Arr.map_comap]; exact inf_le_right)⟩
-  proj {x F G} h := by
-    refine TLink.Arr.square (BLink.Arr.id x.num) ?_ (Ob.proj_on ..)
-      (Arr.comp_id h.quot.q_on.src).symm
-    filter_upwards [h.quot.p_on] with i p
-    exact ⟨(Ob.proj_on ..), (Arr.comp_id p.src).symm⟩
 
 end
-
-public theorem arrowTheory : ArrowTheory := by
-  intro _ _ _ _ _ _ _ _ _ _ _ _ _
-  exact laws
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.ArrowProofs

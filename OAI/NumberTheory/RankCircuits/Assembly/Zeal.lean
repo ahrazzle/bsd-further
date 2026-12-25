@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,15 +13,12 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param ScaleSeq Filter
 
 section
-omit [PlaceAPI]
 
 /-- Standard narrow-slot width range for macro applications. -/
 @[trop_unfold] abbrev yard := QS 90000
@@ -108,7 +106,7 @@ theorem orbit_eq (F : Cab z) (s) (p : Param) :
   rw [orbit, show HParam.θ (std p) = std p.θ by standardize; rfl]
 
 /-- Macroscopic full-width rigidity. -/
-theorem Lit.macroscopic [SQ.Passage] [SQ.PassagePlus] (r : F.Lit) :
+theorem Lit.macroscopic (r : F.Lit) :
     ∀ᶠ ω in Swell, ∀ s, Macro ω s → Sheet z.rankR (F.sky s) := by
   filter_upwards [r.tack] with ω sharp
   intro s h p q

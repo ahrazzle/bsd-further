@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Shuffle
@@ -9,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
@@ -30,8 +30,6 @@ lemma kick_wind {P p o} (pair : Pairing P p o) {b ξ} (t : Tinsel ξ)
     Wind (run p o) (walk p o) (bulk (α o v)) (bulk (β p o v)) := by
   unfold Wind
   trop only [pair.bulk_α t n,pair.bulk_β t n]
-
-variable [PlaceAPI]
 
 lemma haul_breezy {s} (l : Low s) {a b} (h : Adjacent a b)
     {f c u d v} (tour : Tour f c u d v) (j : Legs) (w : Cols) :
@@ -57,7 +55,7 @@ theorem dance : z.Dance := by
   exact Node.backBeat l hot.output h fresh (z.haul_breezy l h tour j w)
 
 /-- Deck step, assuming opacity (mask). -/
-theorem ascent_of_opaque [z.RichHarp] (mask : z.Opaque) : z.Ascent :=
+theorem ascent_of_opaque (mask : z.Opaque) : z.Ascent :=
   z.ascent mask (Dance.haulage z.dance)
 
 end OAI.NumberTheory.RankCircuits.Archive

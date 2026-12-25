@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Test
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Regular
 
 /-!
 # Exact upgrades by saturation
@@ -10,12 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Spec
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet C08.Approx
-
-/-- Any epi splits after amplification. -/
-def EpiLift (C : Sheet) [C.Tensor] [C.Length] : Prop :=
-  ∀ f : C.Arr, f.Epi →
-  ∃ (S : C.Ob) (g : C.Arr), S.rk = 1 ∧ (g :ₒ f.tgt * S ⟶ f.src * S) ∧
-    (f * S.id) ⊚ g = (f.tgt * S).id
 
 def ColComm {C : Sheet} [C.Tensor] [C.Rectangle] {B H : C.Ob}
     (d : (B * B * H).End) : Prop :=

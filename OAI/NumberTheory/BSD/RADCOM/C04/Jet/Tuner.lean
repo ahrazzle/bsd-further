@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Page
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Sim
@@ -18,15 +19,16 @@ open Find OAI.NumberTheory.HeckeWeil.AR
 
 variable {T : First} {E : Curve} {g : ℕ}
 
-def colorsOf (T : First) (c : Color E) : Set T.Color :=
-  NF.liftGal ⁻¹' c.colors
+def colorsOf (T : First) (c : Color E) : Set T.Color := NF.liftGal ⁻¹' c.colors
 
-def slopes (R : ℝ) (s : Sim E g) (i : Fin g) : ℝ :=
-  s.c i * s.box.h / R
+def slopes (R : ℝ) (s : Sim E g) (i : Fin g) : ℝ := s.c i * s.box.h / R
 
 /-- Request for vertical labels. -/
-def vertical (R : ℝ) (B : Box) {k : ℕ} (σ : Gal((E.packetField k)/ℚ))
-    (P : Fin g → E.Point KB) (b : Fin g → ℝ) : Sim E g where
+def vertical
+    (R : ℝ) (B : Box)
+    {k : ℕ} (σ : Gal((E.packetField k)/ℚ))
+    (P : Fin g → E.Point KB) (b : Fin g → ℝ)
+    : Sim E g where
   box := B
   color := .single k σ
   P i := E.gal (NF.liftGal σ) (P i)

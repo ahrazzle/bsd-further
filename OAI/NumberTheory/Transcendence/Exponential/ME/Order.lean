@@ -142,12 +142,14 @@ lemma D_coe : D ι = fun _ => (ω)⁻¹ := by
     rfl
   rw [normalizedDerivOfComplex, he.deriv_eq, deriv_id, mul_one]
 
-/-- Generated from disk functions of order ≥ n by addition and
-multiplication by z (or, equivalently, by the universal-cover log q). -/
+/--
+Generated from disk functions of order ≥ n by addition and
+multiplication by z (or, equivalently, by the universal-cover log q).
+-/
 inductive LogQ (n : ℕ) : (ℍ → ℂ) → Prop
-| base {f : ℍ → ℂ} {g : ℂ → ℂ} (h : InQ f g) (ho : n ≤ analyticOrderAt g 0) : LogQ n f
-| add {f g : ℍ → ℂ} (hf : LogQ n f) (hg : LogQ n g) : LogQ n (f + g)
-| logMul {f : ℍ → ℂ} (hf : LogQ n f) : LogQ n (ι * f)
+  | base {f : ℍ → ℂ} {g : ℂ → ℂ} (h : InQ f g) (ho : n ≤ analyticOrderAt g 0) : LogQ n f
+  | add {f g : ℍ → ℂ} (hf : LogQ n f) (hg : LogQ n g) : LogQ n (f + g)
+  | logMul {f : ℍ → ℂ} (hf : LogQ n f) : LogQ n (ι * f)
 
 namespace LogQ
 
@@ -349,15 +351,18 @@ lemma periodic_one {f : ℍ → ℂ} {k : ℤ} (hs : ∀ γ : SL(2, ℤ), f ∣[
   simpa only [ofReal_one] using!
     SlashInvariantFormClass.periodic_comp_ofComplex F one_mem_strictPeriods_SL
 
-def ofBounded (f : ℍ → ℂ) {k : ℤ} (hf : MDiff f) (hb : IsBoundedAtImInfty f)
-    (hs : ∀ γ : SL(2, ℤ), f ∣[k] γ = f) : ModularForm 𝒮ℒ k where
+def ofBounded
+    (f : ℍ → ℂ)
+    {k : ℤ}
+    (hf : MDiff f) (hb : IsBoundedAtImInfty f) (hs : ∀ γ : SL(2, ℤ), f ∣[k] γ = f)
+    : ModularForm 𝒮ℒ k where
   toFun := f
   slash_action_eq' := fun _ ⟨γ, hγ⟩ => hγ ▸ hs γ
   holo' := hf
   bdd_at_cusps' hc := (OnePoint.isBoundedAt_iff_forall_SL2Z hc).mpr fun γ _ => by rwa [hs]
 
-def ofLogQ (f : ℍ → ℂ) {k : ℤ} (h : LogQ 0 f)
-    (hs : ∀ γ : SL(2, ℤ), f ∣[k] γ = f) : ModularForm 𝒮ℒ k :=
+def ofLogQ (f : ℍ → ℂ) {k : ℤ} (h : LogQ 0 f) (hs : ∀ γ : SL(2, ℤ), f ∣[k] γ = f)
+    : ModularForm 𝒮ℒ k :=
   ofBounded f h.holo
     (by
       obtain ⟨_, ha, _⟩ := h.descend (periodic_one hs)

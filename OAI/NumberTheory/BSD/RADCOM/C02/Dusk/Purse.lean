@@ -9,9 +9,11 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
-/-- Monoid with real charges. Think resources. `x ≤ y` means y affords
+/--
+Monoid with real charges. Think resources. `x ≤ y` means y affords
 x (even when coupled to other devices). A coin can be of either sign,
-and is special in that we can cancel or move it across the inequality. -/
+and is special in that we can cancel or move it across the inequality.
+-/
 class Purse (A : Type*) [AddCommMonoid A] [PartialOrder A] where
   cash : ℝ →+ A
   mono : Monotone cash
@@ -78,10 +80,8 @@ lemma free_zero (x : A) : Free 0 x := (add_zero _).le
 
 variable [IsOrderedAddMonoid A] {x y z : A}
 
-
 instance [Token x] [Token y] : Token (x + y) :=
-  ⟨add_nonneg Token.nonneg Token.nonneg,
-    by rw [add_add_add_comm, token_sq, token_sq]⟩
+  ⟨add_nonneg Token.nonneg Token.nonneg, by rw [add_add_add_comm, token_sq, token_sq]⟩
 
 lemma Free.eq [Token x] (h : Free x y) : y + x = y := le_antisymm h
   (le_add_of_nonneg_right (token_nn x))
@@ -120,8 +120,7 @@ lemma sum_le_token [Token x] (h : ∀ i ∈ s, f i ≤ x) :
 lemma token_sum (h : ∀ i ∈ s, Token (f i)) : Token (∑ i ∈ s, f i) :=
   Finset.sum_induction _ _ (by intros; infer_instance) inferInstance h
 
-instance [∀ i, Token (f i)] : Token (∑ i ∈ s, f i) :=
-  token_sum fun _ _ => inferInstance
+instance [∀ i, Token (f i)] : Token (∑ i ∈ s, f i) := token_sum fun _ _ => inferInstance
 
 lemma le_token_sum [∀ i, Token (f i)] {i : ι} (hi : i ∈ s) :
     f i ≤ ∑ j ∈ s, f j :=

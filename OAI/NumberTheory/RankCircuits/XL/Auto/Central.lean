@@ -16,11 +16,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
-
 
 lemma exists_res_of_primeHat (H : Subgroup UnitHat)
     (N : ℕ) [NeZero N] (m : ∀ q : Primes, (¬ q.val ∣ N) → primeHat q ∈ H)

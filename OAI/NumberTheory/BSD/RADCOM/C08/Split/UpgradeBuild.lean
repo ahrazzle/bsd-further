@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Upgrade
-public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Exact
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Placed
 import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Const
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -70,7 +73,7 @@ end tail
 
 variable (U)
 include U in
-theorem tail : Tail C := by
+public theorem tail : Tail C := by
   intro E h
   obtain ⟨r, hr⟩ := (returns_all fun i => eventually_fixed U (E i)).exists
   let t := fun i => link r (fun n => tailAt E n i) (fun n => rk_tailAt E h n i)
@@ -114,7 +117,7 @@ theorem of_cut {f : C.Arr} {X Y : C.Ob} {A : C.Cut} (hf : f :ₒ X ⟶ Y)
   exact ⟨a ⊚ (f ⊚ a).inv, by wt, by rwₒ [← Arr.comp_assoc, hi.comp_inv]; simp⟩
 
 include U in
-theorem epiLift (h : ApproxSplit C) : EpiLift C := by
+public theorem epiLift (h : ApproxSplit C) : EpiLift C := by
   have : C.Biexact := ProductLength.biexact
   intro f hf
   rcases le_or_gt f.src.rk 0 with hz|hp
@@ -136,11 +139,6 @@ theorem epiLift (h : ApproxSplit C) : EpiLift C := by
   rw [zero_mul] at hlim
   obtain ⟨g,on,e⟩ := of_cut hg.on ha'.le_full hlim
   exact ⟨s.tgt,g,one s hS,on,e⟩
-
-theorem splitEpi (h : EpiLift C) : SplitEpi C := by
-  intro f hf
-  obtain ⟨S,g,r,a⟩ := h f hf
-  exact ⟨S, r.symm ▸ one_pos,g,a⟩
 
 /-! ### Upgrading approximate commutation -/
 
@@ -181,9 +179,9 @@ theorem reads {r : C.Ret U} (x s y : r.φ.UPLink) {p : ∀ i, I → ((x*x).src i
 
 variable (U)
 include U in
-theorem exactComm (h : EpiLift C) (ac : ApproxComm C) : ExactComm C := by
+public theorem exactComm (ac : ApproxComm C) : ExactComm C := by
   intro G _ _ _ bi ε e₀ e₁
-  obtain ⟨δ,d,c⟩ := ac (splitEpi h) G bi.left bi.right ε e₀ e₁
+  obtain ⟨δ, d, c⟩ := ac G bi.left bi.right ε e₀ e₁
   refine ⟨δ,d,?_⟩
   intro I _ _
   obtain ⟨α,a,c⟩ := c I
@@ -206,16 +204,5 @@ theorem exactComm (h : EpiLift C) (ac : ApproxComm C) : ExactComm C := by
     colComm (x*s) y ((Placed.revTest (x*s) y).op t) col₂⟩
 
 end Upgrade
-
-
-public theorem upgradeTask [UPTheory] [SplitTask] [CommTask] : UpgradeTask where
-  upgrade := by
-    intro C _ _ _ _ _ _ _ _ char
-    have : C.Biexact := ProductLength.biexact
-    have scale (r : ℝ) (h : 0 < r) := C.exists_rk_eq h.le
-    let U : Ultrafilter ℕ := Ultrafilter.of atTop
-    have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    have epi := Upgrade.epiLift U (SplitTask.split C scale)
-    exact ⟨Upgrade.tail U, epi, Upgrade.exactComm U epi (CommTask.approx C scale char)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Split

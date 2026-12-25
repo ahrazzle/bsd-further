@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Defs
@@ -127,6 +126,8 @@ structure Full [G.Ab] (q : S.Shapes) : Prop where
 /-- Closedness for a lawful chart. -/
 def Closed [G.Length] : Prop :=
   ∀ ⦃A⦄, S.Ok A → (c.D A).Good
+
+def slope [G.Length] (A : S.F) : SLaw := (c.D A).slope
 
 section Tensor
 

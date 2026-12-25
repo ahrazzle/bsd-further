@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
@@ -14,22 +15,22 @@ abbrev Ide (K : Type) [Field K] [NumberField K] := (Ade K)ˣ
 
 variable {K : Type} [Field K] [NumberField K]
 
-@[expose] def runs (S : Parcel) : Set Row
+@[expose]
+def runs (S : Parcel) : Set Row
   | none => True
   | some p => p ∈ S
 
 lemma runs_some {S : Parcel} {p : Nat.Primes} : some p ∈ runs S ↔ p ∈ S := Iff.rfl
 lemma runs_none {S : Parcel} : none ∈ runs S := trivial
 
-abbrev Trunk (S : Parcel) (K : Type) [Field K] [NumberField K] :=
-  (r : runs S) → (B K r.1)ˣ
+abbrev Trunk (S : Parcel) (K : Type) [Field K] [NumberField K] := (r : runs S) → (B K r.1)ˣ
 
-@[expose] def trunk (S : Parcel) : Ide K →* Trunk S K :=
-  MonoidHom.pi (fun r => Ade.getU r.1)
+@[expose]
+def trunk (S : Parcel) : Ide K →* Trunk S K := MonoidHom.pi (fun r => Ade.getU r.1)
 
 /-- Tending to one in the rows runs S (including infinity). -/
-@[expose] def head (S : Parcel) : Filter (Ide K) :=
-  comap (trunk S) (𝓝 1)
+@[expose]
+def head (S : Parcel) : Filter (Ide K) := comap (trunk S) (𝓝 1)
 
 variable {S : Parcel}
 
@@ -97,8 +98,8 @@ lemma tip_adj {P : Ide K → Prop} (h : ∀ᶠ x in head S, P x) :
 
 /-- Weak approximation. -/
 class Gust : Prop where
-  dense {K : Type} [Field K] [NumberField K] (S : Parcel) :
-    DenseRange (fun x : Kˣ => trunk S (Ade.diagU x))
+  dense {K : Type} [Field K] [NumberField K] (S : Parcel)
+    : DenseRange (fun x : Kˣ => trunk S (Ade.diagU x))
 
 variable [Gust]
 

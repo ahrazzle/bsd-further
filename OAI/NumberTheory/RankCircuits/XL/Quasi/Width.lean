@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Finite
@@ -11,13 +12,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
-
 namespace Flow
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
-
 
 open ModularGroup
 
@@ -75,7 +73,7 @@ lemma exists_T (ho : (orbit f).Finite) :
 structure Family (f : Fn) (n : ℕ) : Prop where
   fin : (orbit f).Finite
   pos : 0 < n
-  width : ∀ g ∈ orbit f, act g (T^n) = g
+  width : ∀ g ∈ orbit f, act g (T ^ n) = g
   shows : ∀ g ∈ orbit f, Shows n (qExpansion n g) g
 
 lemma T_apply (n : ℕ) (hg : act g (T^n) = g) (z : ℍ) :

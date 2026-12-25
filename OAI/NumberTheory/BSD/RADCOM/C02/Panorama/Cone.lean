@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Analysis.Convex.Measure
 import OAI.NumberTheory.RankCircuits.Momentum.Absolute
@@ -27,8 +28,8 @@ variable {α β : Type} {σ : F →+* K} {b : OAI.NumberTheory.RankCircuits.Band
 
 variable {x : Desk A α} {f : α → 𝓞 F} {C : Set Base}
 
-def view (x : Desk A α) (v : FinPlace K) (U : Set Base) :
-    (α → 𝓞 F) →+ Over F (W v.1 (x.world v).M.A) :=
+def view (x : Desk A α) (v : FinPlace K) (U : Set Base)
+    : (α → 𝓞 F) →+ Over F (W v.1 (x.world v).M.A) :=
   ((x.world v).M.oe D.frm U).comp ((x.world v).signal.toAddMonoidHom)
 
 def Quiet (x : Desk A α) (C : Set Base) (f : α → 𝓞 F) : Prop :=
@@ -125,8 +126,10 @@ lemma Quiet.of_chamber (f : α → 𝓞 F) {N : Finset Base} (hn : 0 ∉ N)
   rw [he, Set.subset_empty_iff.mp (hd hV hVN), view_empty]
 
 section
-variable {I : Type} [Fintype I] {N : I → Finset Base} (hn : ∀ i, 0 ∉ N i)
-  (hd : Pairwise fun i j => Disjoint (Fan.chamber (N i)) (Fan.chamber (N j)))
+variable
+  {I : Type} [Fintype I]
+  {N : I → Finset Base}
+  (hn : ∀ i, 0 ∉ N i) (hd : Pairwise fun i j => Disjoint (Fan.chamber (N i)) (Fan.chamber (N j)))
   {f : I → α → 𝓞 F} (hf : ∀ i, Quiet x (Fan.chamber (N i)) (f i))
 include hn hd hf
 

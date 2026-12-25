@@ -13,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Budget
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Classical
 
@@ -175,12 +174,6 @@ def eraseProbe (ι : Type) : ι ≃ {j : ι ⊕ Unit // j ≠ .inr ()} :=
 
 @[simp] lemma eraseProbe_val (i : ι) : (eraseProbe ι i).val = .inl i := rfl
 
-@[simp] lemma comp_eraseProbe (k : ι → α) (x : α) :
-    verase (vaug k x) (.inr ()) ∘ eraseProbe ι = k := rfl
-
-@[simp] lemma Edges.submatrix_eraseProbe (E : Edges ι M) (p : ι → M) :
-    ((E.aug p).erase (.inr ())).submatrix (eraseProbe ι) = E := rfl
-
 /-- Commute deletion in left summand through an extension. -/
 def eraseInl (x : ι) (κ : Type) :
     {i // i ≠ x} ⊕ κ ≃ {j : ι ⊕ κ // j ≠ .inl x} :=
@@ -210,6 +203,10 @@ def eraseInl (x : ι) (κ : Type) :
 
 section
 variable {N : Type} [AddMonoid N]
+
+@[simp] lemma vaug_add_atOne_inl (k : ι → N) (t : N) (x : ι) (s : N) :
+    vaug k t + atOne (.inl x) s = vaug (k + atOne x s) t := by
+  funext i; cases i <;> simp [atOne]
 
 @[simp] lemma vaug_add_atOne_inr (k : ι → N) (t s : N) (u : Unit) :
     vaug k t + atOne (.inr u) s = vaug k (t+s) := by

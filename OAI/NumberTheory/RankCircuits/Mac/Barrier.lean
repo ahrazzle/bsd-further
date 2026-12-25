@@ -1,15 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality). -/
 module
-public import OAI.NumberTheory.RankCircuits.Rich.Epi
-public import OAI.NumberTheory.RankCircuits.Rich.Metric
 public import OAI.NumberTheory.RankCircuits.Hearth.Play
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
-open NSA Igneous Growth ScaleSeq Hearth Arena Dynamo Tally StableMin
-set_option synthInstance.maxSize 4096
+open NSA Igneous Growth ScaleSeq Hearth Arena Dynamo Tally
 
 variable {A : Arena topS} {E : EC.Env} {V : A.Obj} [A.BoxCompact]
 
@@ -19,7 +17,8 @@ theorem Trail.barrier
     {α : Type*} {U : Space} [Law α U]
     (h : D.Trail p S Y)
     (b : V.Pt → α → topS.R) (lb : Legal b)
-    (min : ∀ (I : Probe) (x : I → V.Pt), Legal x → Minimum (fun i => b (x i)))
+    (min : ∀ (I : Probe) (x : I → V.Pt), Legal x →
+      ∃ t : I → α, Legal t ∧ ∀ i y, b (x i) (t i) ≤ b (x i) y)
     (step : ∀ d w X Z, D.Charged p S d w X Z → ∀ t : Pin → α,
       ∃ u, b Z u ≤ w.E (fun i => b (X i) (t i))) (s : α) :
     ∃ y, b Y y ≤ b S s := by
@@ -39,45 +38,41 @@ theorem Trail.barrier
   obtain ⟨u,hu⟩ := step d w X Z hZ (fun i => m (X i))
   exact (hm _ _).trans hu
 
-private theorem shrink {x y z t c : topS.R}
-    (h : z ≤ (1-t)*x + t*y) : z-c ≤ (1-t)*(x-c)+t*(y-c) := by linarith
+theorem sq_avg {w : Weights} {y : topS.R} {x : Pin → topS.R}
+    (n : 0 ≤ y) (h : y ≤ w.E x) : y^2 ≤ w.E (fun i => x i ^ 2) := by
+  have b : 2*y*w.E x - y^2 ≤ w.E (fun i => x i ^ 2) := by
+    focus_sum; intro i; cash [sq_nonneg (y - x i)]
+  cash [mul_le_mul_of_nonneg_left h n]
 
-/-- Two passengers can retrace the trail, with no increase to their
-specified losses, distances to the base trajectory, or mutual distance/tail. -/
+/-- Transport a single weighted cost along the trail. The squared distances
+give the same quadratic gap as the proximal minimization at each endpoint. -/
 theorem Trail.passengers (h : D.Trail p S Y)
     (L M : Loss V)
     (stay : ∀ d, p.Allows d → ∀ w u,
       L ((D.cost d).prox w u) ≤ w.E (fun i => L (u i)) ∧
       M ((D.cost d).prox w u) ≤ w.E (fun i => M (u i)))
-    (X₀ Z₀ : V.Pt) (a : topS.R) :
-    ∃ X Z : V.Pt,
-      L X ≤ L X₀ ∧ X.d Y ≤ X₀.d S ∧ M Z ≤ M Z₀ ∧ Z.d Y ≤ Z₀.d S ∧
-      X.d Z ≤ X₀.d Z₀ ∧ X.tail Z a ≤ X₀.tail Z₀ a := by
+    (K : V.Pt → V.Pt → topS.R) (lk : Legal K)
+    (pk : ∀ (I : NSA.Obj.{3}) (x z : I → V.Pt), Richly x → Richly z →
+      Penalty (fun i => K (x i) (z i)))
+    (step : ∀ d, p.Allows d → ∀ w x z,
+      K ((D.cost d).prox w x) ((D.cost d).prox w z) ≤ w.E (fun i => K (x i) (z i)))
+    (X₀ Z₀ : V.Pt) :
+    ∃ X Z : V.Pt, 2*L X + X.d Y ^ 2 + (2*M Z + Z.d Y ^ 2) + K X Z ≤
+      2*L X₀ + X₀.d S ^ 2 + (2*M Z₀ + Z₀.d S ^ 2) + K X₀ Z₀ := by
   obtain ⟨l,hl,bl⟩ := X₀.exists_box
   obtain ⟨m,hm,bm⟩ := Z₀.exists_box
   let α := {X : V.Pt // X.box l} × {X : V.Pt // X.box m}
   let b (U : V.Pt) (t : α) :=
     let X := t.1.val; let Z := t.2.val
-    max (L X - L X₀) (max (X.d U - X₀.d S)
-      (max (M Z - M Z₀) (max (Z.d U - Z₀.d S)
-      (max (X.d Z - X₀.d Z₀) (X.tail Z a - X₀.tail Z₀ a)))))
-  have min (I : Probe) (u : I → V.Pt) (lu : Legal u) : Minimum (fun i => b (u i)) := by
-    have := lu.petit
-    let w t (x y : α) : α := (bseg t x.1 y.1,bseg t x.2 y.2)
-    dsimp only [b]
-    refine StableMin.Stable.minimum (w:=w) ?_ (by unfold w bseg; legal)
-      ((stocked_box _ _ (by legal) (by legal) (fun _ => hl)).prod
-        (stocked_box _ _ (by legal) (by legal) (fun _ => hm)))
-    refine Cost.join ?_ (Cost.join ?_ (Cost.join ?_ (Cost.join ?_ (Cost.join ?_ (Cost.stable ?_)))))
-    all_goals
-      refine ⟨⟨fun i t p q x y => shrink ?_, by legal⟩,by rich⟩
-    · exact L.convex x.1.val y.1.val p q
-    · exact x.1.val.d_seg y.1.val _ p q
-    · exact M.convex x.2.val y.2.val p q
-    · exact x.2.val.d_seg y.2.val _ p q
-    · exact x.1.val.d_seg_diag y.1.val x.2.val y.2.val p q
-    · exact x.1.val.tail_seg x.2.val y.1.val y.2.val a p q
-  refine (h.barrier b (by unfold b; legal) min ?_ ⟨⟨_,bl⟩,_,bm⟩).elim (fun t ht => ⟨t.1.val,t.2.val,by simpa [b] using ht⟩)
+    2*L X + X.d U ^ 2 + (2*M Z + Z.d U ^ 2) + K X Z
+  refine (h.barrier b (by unfold b; legal) ?_ ?_ ⟨⟨_,bl⟩,_,bm⟩).elim
+    (fun t ht => ⟨t.1.val,t.2.val,ht⟩)
+  · intro I u lu
+    refine ((stocked_box _ _ (by legal) (by legal) (fun _ => hl)).prod
+      (stocked_box _ _ (by legal) (by legal) (fun _ => hm))).min _ ?_
+    unfold b
+    intro J r hr t ht
+    exact Penalty.add (by rich) (pk J _ _ (by rich) (by rich))
   intro d w U R hR u
   let x i := (u i).1.val
   let z i := (u i).2.val
@@ -85,36 +80,13 @@ theorem Trail.passengers (h : D.Trail p S Y)
   refine ⟨⟨⟨_,g.box x (fun i => (u i).1.property)⟩,
     _,g.box z (fun i => (u i).2.property)⟩,?_⟩
   rw [hR.eq]
-  unfold b
-  simp only [max_le_iff]
-  refine ⟨?_,?_,?_,?_,?_,?_⟩
-  · apply (sub_le_sub (stay d hR.allows w x).1 le_rfl).trans
-    focus_sum
-    intro i; exact le_max_left ..
-  · apply (sub_le_sub (g.d x U) le_rfl).trans
-    focus_sum
-    intro i
-    apply LE.le.trans _ (le_max_right ..)
-    exact le_max_left ..
-  · apply (sub_le_sub ((stay d hR.allows w z).2) le_rfl).trans
-    focus_sum
-    intro i
-    iterate 2 apply LE.le.trans _ (le_max_right ..)
-    exact le_max_left ..
-  · apply (sub_le_sub (g.d z U) le_rfl).trans
-    focus_sum
-    intro i
-    iterate 3 apply LE.le.trans _ (le_max_right ..)
-    exact le_max_left ..
-  · apply (sub_le_sub (g.d x z) le_rfl).trans
-    focus_sum
-    intro i
-    iterate 4 apply LE.le.trans _ (le_max_right ..)
-    exact le_max_left ..
-  · apply (sub_le_sub (g.tail x z a) le_rfl).trans
-    focus_sum
-    intro i
-    iterate 4 apply LE.le.trans _ (le_max_right ..)
-    exact le_max_right ..
+  have dist (v : Pin → V.Pt) := sq_avg (Pt.d_nonneg ..) (g.d v U)
+  dsimp [b]
+  have nn : (0 : topS.R) ≤ 2 := by norm_num
+  apply LE.le.trans (add_le_add (add_le_add
+    (add_le_add (mul_le_mul_of_nonneg_left (stay d hR.allows w x).1 nn) (dist x))
+    (add_le_add (mul_le_mul_of_nonneg_left (stay d hR.allows w z).2 nn) (dist z)))
+    (step d hR.allows w x z))
+  unfold x z; focus_sum; intro i; exact le_rfl
 
 end OAI.NumberTheory.RankCircuits.Harp.Instrument

@@ -13,7 +13,6 @@ not general descent results.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -24,20 +23,23 @@ variable {A : Type} [CommRing A] {X Y Z : Space A}
 
 namespace Space
 
-def castExtend (σ : A →+* A) (e : X.base σ = Y) :
-    X.Fn →+* Y.Fn := e ▸ X.extend σ
+def castExtend (σ : A →+* A) (e : X.base σ = Y) : X.Fn →+* Y.Fn := e ▸ X.extend σ
 
 lemma castExtend_smul (σ : A →+* A) (e : X.base σ = Y)
     (k : A) (s : X.Fn) :
     castExtend σ e (k • s) = σ k • castExtend σ e s := by
   cases e; rfl
 
+lemma castExtend_comp (σ τ : A →+* A) (e : X.base (σ.comp τ) = Z)
+    (d : X.base τ = Y) (c : Y.base σ = Z) (s : X.Fn) :
+    castExtend (σ.comp τ) e s = castExtend σ c (castExtend τ d s) := by
+  cases d; cases c; rfl
+
 end Space
 
 namespace Line
 
-def castBase (σ : A →+* A) (e : X.base σ = Y) :
-    Line X →+ Line Y := e ▸ baseAdd σ
+def castBase (σ : A →+* A) (e : X.base σ = Y) : Line X →+ Line Y := e ▸ baseAdd σ
 
 lemma castExtend_mem (σ : A →+* A) (e : X.base σ = Y)
     {L : Line X} {s : X.Fn} (hs : s ∈ L.sects) :
@@ -57,8 +59,10 @@ variable {X : Space KB}
 
 namespace Space
 
-/-- Base changing the space along any Galois action is strictly the
-same space, as is convenient for spaces defined over the integers. -/
+/--
+Base changing the space along any Galois action is strictly the
+same space, as is convenient for spaces defined over the integers.
+-/
 class GalStable (X : Space KB) : Prop where
   base_eq (σ : Gal(KB/ℚ)) : X.base σ.toRingHom = X
 
@@ -79,6 +83,16 @@ lemma twist_algebraMap (k : KB) :
 
 @[simp] lemma twist_one : X.twist 1 s = s := rfl
 
+lemma twist_mul :
+    X.twist (σ * τ) s = X.twist σ (X.twist τ s) :=
+  castExtend_comp σ.toRingHom τ.toRingHom _ _ _ _
+
+@[simp] lemma twist_inv_twist : X.twist σ⁻¹ (X.twist σ s) = s := by
+  rw [← twist_mul, inv_mul_cancel, twist_one]
+
+@[simp] lemma twist_twist_inv : X.twist σ (X.twist σ⁻¹ s) = s := by
+  rw [← twist_mul, mul_inv_cancel, twist_one]
+
 end Space
 
 namespace Line
@@ -86,8 +100,7 @@ namespace Line
 variable [X.GalStable]
 
 /-- Twist a line via Galois action. -/
-def twist (σ : Gal(KB/ℚ)) : Line X →+ Line X :=
-  castBase σ.toRingHom (GalStable.base_eq σ)
+def twist (σ : Gal(KB/ℚ)) : Line X →+ Line X := castBase σ.toRingHom (GalStable.base_eq σ)
 
 variable (σ τ : Gal(KB/ℚ)) (L : Line X)
 
@@ -103,16 +116,20 @@ lemma twist_mul : twist (σ * τ) L = twist σ (twist τ L) :=
 @[simp] lemma twist_inv_twist : twist σ⁻¹ (twist σ L) = L := by
   rw [← twist_mul, inv_mul_cancel, twist_one]
 
+@[simp] lemma twist_twist_inv : twist σ (twist σ⁻¹ L) = L := by
+  rw [← twist_mul, mul_inv_cancel, twist_one]
+
 end Line
 
 variable [X.GalStable]
 
 namespace Space.Fn
 
-/-- A raw function (e.g. a line section) defined over a given number
-field, in Galois action sense. -/
-def Over (F : NF) (s : X.Fn) : Prop :=
-  ∀ σ ∈ F.field.fixingSubgroup, X.twist σ s = s
+/--
+A raw function (e.g. a line section) defined over a given number
+field, in Galois action sense.
+-/
+def Over (F : NF) (s : X.Fn) : Prop := ∀ σ ∈ F.field.fixingSubgroup, X.twist σ s = s
 
 namespace Over
 
@@ -155,8 +172,7 @@ end Space.Fn
 
 namespace Line
 
-def Over (F : NF) (L : Line X) : Prop :=
-  ∀ σ ∈ F.field.fixingSubgroup, twist σ L = L
+def Over (F : NF) (L : Line X) : Prop := ∀ σ ∈ F.field.fixingSubgroup, twist σ L = L
 
 namespace Over
 

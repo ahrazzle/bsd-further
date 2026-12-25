@@ -35,10 +35,6 @@ lemma dpHull_true (s : Finset ℕ) : dpHull s (fun _ => True) = pdDom s := by
 
 namespace PDOpen
 
-lemma holds (hp : PDOpen s p) (ha : A ∈ dpHull s p) : p A := by
-  obtain ⟨B, hb, hle⟩ := ha.2
-  exact hp.upper hb.1.toPD hb.2 (pd_of_mem_dpHull ha) hle
-
 lemma exists_lt (hp : PDOpen s p) (ha : A.PD s) (h : p A) :
     ∃ r : ℚ, 0 < r ∧ r < 1 ∧ p (r • A) := by
   have lim : Tendsto (fun r : ℚ => (r : ℝ)) (𝓝[<] 1) (𝓝 1) := by

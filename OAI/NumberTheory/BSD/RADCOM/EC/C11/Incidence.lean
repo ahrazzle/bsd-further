@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
@@ -28,13 +29,11 @@ variable {w : I → ℤ} (s : Stack w)
 
 abbrev ambient := (i : Fin s.k) × ↥(s.S i)
 
-def site (x : s.ambient) : I → Γ :=
-  pathT (s.a x.1) w x.2.val
+def site (x : s.ambient) : I → Γ := pathT (s.a x.1) w x.2.val
 
 variable [Fintype I]
 
-def Ambient [DecidableEq Γ] : Bundle (mp I) s.ambient :=
-  Bundle.lines (fun x => torLine (s.site x))
+def Ambient [DecidableEq Γ] : Bundle (mp I) s.ambient := Bundle.lines (fun x => torLine (s.site x))
 
 variable (T : Matrix I I ℤ)
 
@@ -47,14 +46,12 @@ abbrev src := (i : Fin s.k) × s.block T i
 abbrev Block (i : Fin s.k) : Bundle (mp I) (s.block T i) :=
   pathVB (s.a i) w (s.twist T i) (s.deg T i)
 
-def Src : Bundle (mp I) (s.src T) :=
-  Bundle.sigma (s.Block T)
+def Src : Bundle (mp I) (s.src T) := Bundle.sigma (s.Block T)
 
 abbrev rowsBlock (i : Fin s.k) : Matrix (s.S i) (s.block T i) (mp I).Fn :=
   pathRows (s.a i) w (s.twist T i) (s.deg T i) (s.S i)
 
-def rows : Matrix s.ambient (s.src T) (mp I).Fn :=
-  Matrix.blockDiagonal' (s.rowsBlock T)
+def rows : Matrix s.ambient (s.src T) (mp I).Fn := Matrix.blockDiagonal' (s.rowsBlock T)
 
 structure ValidAt : Prop where
   twist (i : Fin s.k) : IsTwist (s.L i) (s.d i)
@@ -73,8 +70,7 @@ lemma deg_zero (i : Fin s.k) : s.deg 0 i = s.d i := by simp [deg]
 lemma twist_zero (i : Fin s.k) : s.twist 0 i = s.L i := by simp [twist]
 
 /-- Negative target index type. -/
-abbrev target (B : BMat) (q : BVec) :=
-  (_ : Fin s.k) × Fin (-qval B q).toNat
+abbrev target (B : BMat) (q : BVec) := (_ : Fin s.k) × Fin (- qval B q).toNat
 
 end Stack
 
@@ -85,13 +81,12 @@ structure Incidence (A : Matrix I (Fin 2) ℤ) (p q : Bool → BVec) where
   pos (i : Bool) : Stack (A.mulVec (p i))
   neg (j : Bool) : Stack (A.mulVec (q j))
   coeff (i j) : Matrix (neg j).ambient (pos i).ambient KB
-  coeff_zero (i j x y) :
-    (neg j).site x ≠ (pos i).site y → coeff i j x y = 0
+  coeff_zero (i j x y) : (neg j).site x ≠ (pos i).site y → coeff i j x y = 0
 
 variable [Fintype I] {A : Matrix I (Fin 2) ℤ} {p q : Bool → BVec}
 
-def Incidence.coeffMat (c : Incidence A p q) (i j : Bool) :
-    Matrix (c.neg j).ambient (c.pos i).ambient (mp I).Fn :=
+def Incidence.coeffMat (c : Incidence A p q) (i j : Bool)
+    : Matrix (c.neg j).ambient (c.pos i).ambient (mp I).Fn :=
   (c.coeff i j).map (algebraMap KB _)
 
 lemma Incidence.coeff_mem [DecidableEq Γ] (c : Incidence A p q) (i j : Bool) :
@@ -109,8 +104,7 @@ lemma Incidence.coeff_mem [DecidableEq Γ] (c : Incidence A p q) (i j : Bool) :
 abbrev middle (B : BMat) := Fin (-B.det).toNat
 
 /-- Realization in bundles at a given label. -/
-structure Realization [DecidableEq Γ] (c : Incidence A p q)
-    (B : BMat) (T : Matrix I I ℤ) where
+structure Realization [DecidableEq Γ] (c : Incidence A p q) (B : BMat) (T : Matrix I I ℤ) where
   valid_pos (i) : (c.pos i).ValidAt T
   valid_neg (j) : (c.neg j).ValidAt T
   U : Bundle surf (middle B)
@@ -127,21 +121,22 @@ structure Realization [DecidableEq Γ] (c : Incidence A p q)
   ses (j) : Mat.Split ((c.neg j).rows T) (π j)
   eqn (i j) : g j * f i = π j * c.coeffMat i j * (c.pos i).rows T
 
-abbrev Realization.H [DecidableEq Γ] {c : Incidence A p q} {B T}
-    (r : Realization c B T) : Bundle (mp I) (middle B) :=
+abbrev Realization.H [DecidableEq Γ] {c : Incidence A p q} {B T} (r : Realization c B T)
+    : Bundle (mp I) (middle B) :=
   r.U.pull (aff 0 Aᵀ)
 
 class IncidenceFacts : Prop where
-  exists_incidence {I : Type} [Fintype I] [DecidableEq Γ]
-      (A : Matrix I (Fin 2) ℤ) (p q : Bool → BVec)
-      (hp : ∀ i, IsCoprime (p i 0) (p i 1))
-      (hq : ∀ j, IsCoprime (q j 0) (q j 1))
-      (D : BMat) (hD : D.IsSymm)
-      (S : Set (Matrix I I ℤ)) (hS : S.Finite) (h0 : 0 ∈ S)
-      (good : ∀ T ∈ S, T.IsSymm ∧
-        let B := D + Aᵀ * T * A
-        B.det < 0 ∧ (∀ i, 0 < qval B (p i)) ∧ (∀ j, qval B (q j) < 0)) :
-      ∃ c : Incidence A p q, ∀ T ∈ S, Nonempty (Realization c (D + Aᵀ * T * A) T)
+  exists_incidence
+    {I : Type} [Fintype I] [DecidableEq Γ]
+    (A : Matrix I (Fin 2) ℤ)
+    (p q : Bool → BVec) (hp : ∀ i, IsCoprime (p i 0) (p i 1)) (hq : ∀ j, IsCoprime (q j 0) (q j 1))
+    (D : BMat) (hD : D.IsSymm)
+    (S : Set (Matrix I I ℤ)) (hS : S.Finite) (h0 : 0 ∈ S)
+    (good : ∀ T ∈ S,
+      T.IsSymm
+        ∧ let B := D + Aᵀ * T * A
+          B.det < 0 ∧ (∀ i, 0 < qval B (p i)) ∧ (∀ j, qval B (q j) < 0))
+    : ∃ c : Incidence A p q, ∀ T ∈ S, Nonempty (Realization c (D + Aᵀ * T * A) T)
 
 namespace Stack
 
@@ -151,7 +146,7 @@ section
 variable [DecidableEq Γ]
 
 abbrev ambientBlock (i : Fin s.k) : Bundle (mp I) (s.S i) :=
-  Bundle.lines (fun x => torLine (s.site ⟨i,x⟩))
+  Bundle.lines (fun x => torLine (s.site ⟨i, x⟩))
 
 lemma Ambient_eq_sigma : s.Ambient = Bundle.sigma s.ambientBlock := by
   apply Bundle.ext

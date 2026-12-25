@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Gauge
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Disintegration
@@ -20,8 +21,7 @@ open Sheet Ori MeasureTheory Filter
 open scoped Quaternion
 
 section
-variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
-  {c : Set ℕ} {F : Frame T C}
+variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length] {c : Set ℕ} {F : Frame T C}
 
 variable (h : Frame.Initial (cloud c) F)
 
@@ -77,7 +77,8 @@ private lemma ae_const {α : Type*} [MeasurableSpace α] {μ : Measure α}
   filter_upwards [z,e] with a ha he
   nlinarith [sq_nonneg (f a-x)]
 
-variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length] [C.Ranked] [C.Tensor]
+variable
+  {T : Tower} {C : Sheet} [C.Linear KB] [C.Length] [C.Ranked] [C.Tensor]
   (D : Disintegration T C)
   {F : Frame T C} {c : Set ℕ}
 

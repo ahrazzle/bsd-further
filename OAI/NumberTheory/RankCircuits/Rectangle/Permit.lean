@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station refactoring. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.Rectangle.FlightPage
 public import OAI.NumberTheory.RankCircuits.Place.API
 
@@ -13,7 +14,6 @@ open NSA Growth
 
 namespace Params
 open Classical
-set_option synthInstance.maxSize 4096
 variable (z : Params)
 
 theorem okLocal_atPrime {p A} : z.OkLocal (z.atPrime p A) ↔
@@ -42,11 +42,11 @@ theorem OkB.okLocal {z A} (h : OkB z A) (p) : z.OkLocal (z.atPrime p A) :=
 theorem coherent_vertical (p A) : z.Coherent (z.vertical p A) := by
   standardize; intros; rfl
 
-theorem coherent_unram [PlaceAPI] {p} (h : ¬ z.k.Ram p) (A : z.localMat p) :
+theorem coherent_unram {p} (h : ¬ z.k.Ram p) (A : z.localMat p) :
     z.Coherent A := by
   standardize with h
   intro v g σ i
-  rw [(PlaceAPI.unram_iff v).mp h g i, one_mul]
+  rw [(unram_iff_inertia v).mp h g i, one_mul]
 
 theorem vertical_one (p) : z.vertical p 1 = 1 := by standardize; rfl
 theorem vertical_zero (p) : z.vertical p 0 = 0 := by standardize; rfl

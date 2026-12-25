@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Land
@@ -23,7 +24,7 @@ theorem initial [WAPI] [PrismAPI] (h : t.House) (A : t.Item) : A.Initial := by
   apply pool h.estate.traffic
   intro p
   let T : Huge.Target t.toDial (site p) := Huge.targetCell _ (t.goodNode _ _)
-  let F : Flight t := ⟨_, site p, ⟨_,_,T.eq⟩, t.site_lower _ _, T.good⟩
+  let F : Flight t := ⟨_, site p, ⟨_, _, T.eq⟩, t.site_lower _ _, T.good⟩
   exact F.land h A
 
 end Mask

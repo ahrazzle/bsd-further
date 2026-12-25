@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.RatPacket
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
@@ -44,8 +45,7 @@ variable {a : ℕ} {b : Frame a} {Q : HMat ℕ} {v : QRow ℕ} {r s : ℝ}
 
 namespace Frame
 
-def mass (b : Frame a) (Q : HMat ℕ) (v : QRow ℕ) (r : ℝ) : ℝ :=
-  ((Q - r • v.sq).restr b.mark).detP
+def mass (b : Frame a) (Q : HMat ℕ) (v : QRow ℕ) (r : ℝ) : ℝ := ((Q - r • v.sq).restr b.mark).detP
 
 lemma mass_nonneg : 0 ≤ b.mass Q v r := HMat.detP_nonneg _
 
@@ -61,7 +61,6 @@ lemma mass_mono_pos (h : 0 < b.mass Q v s) (k : r ≤ s) : 0 < b.mass Q v r :=
 lemma OK.mass_pos_zero (hq : b.OK Q) : 0 < b.mass Q v 0 := by
   simpa [mass_pos] using hq.pd
 
-
 lemma OK.fits_iff_mass (hq : b.OK Q) (hv : b.Row v) {t : ℚ} :
     b.Fits Q (t • v.sq) ↔ 0 < b.mass Q v t := by
   rw [mass_pos, Rat.cast_smul_eq_qsmul]
@@ -72,20 +71,24 @@ lemma OK.fits_iff_mass (hq : b.OK Q) (hv : b.Row v) {t : ℚ} :
 end Frame
 
 section
-variable [Arithmetic] {T : Tower} {W : Coh} (M : Mix T W a)
-  [W.Zonal] [M.Action] [M.Transfer] [M.Energy] (P : T.E.dyadic)
+variable
+  [Arithmetic]
+  {T : Tower} {W : Coh} (M : Mix T W a) [W.Zonal] [M.Action] [M.Transfer] [M.Energy]
+  (P : T.E.dyadic)
 
-theorem len_packet (hq : b.OK Q) (hv : b.Row v) (hr : 0 ≤ r) :
-    len (M.packet b Q v P r) = b.mass Q v r := by
-  refine eq_of_anti Frame.continuous_mass hq.mass_pos_zero (fun _ => Frame.mass_nonneg)
+theorem len_packet (hq : b.OK Q) (hv : b.Row v) (hr : 0 ≤ r)
+    : len (M.packet b Q v P r) = b.mass Q v r := by
+  refine eq_of_anti Frame.continuous_mass hq.mass_pos_zero
+    (fun _ => Frame.mass_nonneg)
     (g := fun r => len (M.packet b Q v P r))
     (fun _ _ h => strictMono_len.monotone (M.packet_anti b Q v P h))
-    (fun _ => Cut.len_nonneg _) ?_ hr
+    (fun _ => Cut.len_nonneg _)
+    ?_ hr
   intro t ht hp
   have hf := (hq.fits_iff_mass hv).mpr hp
-  rw [M.packet_rat P hv ht hf, Arr.len_im, (M.wall_mono P hv ht hf).len_eq,
-    Frame.mass, Rat.cast_smul_eq_qsmul, hf.sub.pd.restr.detP_eq, ← M.rank hf.sub]
-  simp [wallMult,Coh.r]
+  rw [M.packet_rat P hv ht hf, Arr.len_im, (M.wall_mono P hv ht hf).len_eq, Frame.mass,
+    Rat.cast_smul_eq_qsmul, hf.sub.pd.restr.detP_eq, ← M.rank hf.sub]
+  simp [wallMult, Coh.r]
 
 lemma packet_bot (hq : b.OK Q) (hv : b.Row v) (h : ¬ 0 < b.mass Q v r) :
     M.packet b Q v P r = ⊥ := by
@@ -93,10 +96,9 @@ lemma packet_bot (hq : b.OK Q) (hv : b.Row v) (h : ¬ 0 < b.mass Q v r) :
     h (Frame.mass_mono_pos hq.mass_pos_zero k.le))]
   exact le_antisymm (le_of_not_gt h) Frame.mass_nonneg
 
-theorem len_dualPacket [BackAPI] (hq : b.OK Q) (hv : b.Row v) (hr : 0 ≤ r) :
-    len (M.dualPacket b Q v P r) = (Q.restr b.mark).det - b.mass Q v r := by
-  rw [dualPacket, Ob.len_perp (M.packet_le ..), M.len_packet P hq hv hr,
-    ← M.rank hq]
+theorem len_dualPacket [BackAPI] (hq : b.OK Q) (hv : b.Row v) (hr : 0 ≤ r)
+    : len (M.dualPacket b Q v P r) = (Q.restr b.mark).det - b.mass Q v r := by
+  rw [dualPacket, Ob.len_perp (M.packet_le ..), M.len_packet P hq hv hr, ← M.rank hq]
   rfl
 
 end
@@ -129,24 +131,13 @@ end Post
 
 variable {T : Tower} {W : Coh} (M : Mix T W a) [M.Energy]
 
-theorem rank_post (h : p.OK Q w) : W.r (M.obj p.fr Q) = w :=
-  (M.rank h.ok).trans h.det
+theorem rank_post (h : p.OK Q w) : W.r (M.obj p.fr Q) = w := (M.rank h.ok).trans h.det
 
 variable [Arithmetic] [BackAPI] [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
 
-theorem len_bpacket (h : p.OK Q w) (hr : 0 ≤ r) (hle : r ≤ w) :
-    len (M.bpacket p.fr Q p.z P r) = r := by
+theorem len_bpacket (h : p.OK Q w) (hr : 0 ≤ r) (hle : r ≤ w)
+    : len (M.bpacket p.fr Q p.z P r) = r := by
   rw [bpacket, M.len_dualPacket P h.ok p.row hr, h.det, h.mass hle]
   abel
-
-theorem bpacket_full (h : p.OK Q w) (hr : (w:ℝ) ≤ r) :
-    M.bpacket p.fr Q p.z P r = (M.H p.fr Q).full := by
-  have hn : ¬ 0 < p.fr.mass Q (QMat.unitRow p.z) r := by
-    intro k
-    have := Frame.mass_mono_pos k hr
-    rw [h.mass le_rfl, sub_self] at this
-    exact lt_irrefl _ this
-  rw [bpacket, dualPacket, M.packet_bot P h.ok p.row hn, Ob.perp_bot]
-  rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

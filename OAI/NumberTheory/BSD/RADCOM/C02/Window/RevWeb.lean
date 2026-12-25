@@ -63,7 +63,6 @@ instance : Lat W.rev where
   act_inf g x y := Rev.ext (Lat.act_sup g x.val y.val)
   act_shift g x s := Rev.ext (Lat.act_shift g x.val (-s))
   inf_ten x y z := Rev.ext (Lat.sup_ten x.val y.val z.val)
-  sup_ten x y z := Rev.ext (Lat.inf_ten x.val y.val z.val)
   shift_ten x s y := Rev.ext (Lat.shift_ten x.val (-s) y.val)
 
 lemma le_iff {x y : W.rev A} : x ≤ y ↔ y.val ≤ x.val := .rfl
@@ -130,14 +129,10 @@ private lemma rev_baseData : W.rev.BaseData :=
   W.rev.baseData_of
     (fun I J _ e x => Rev.ext (Blocks.perm_stack I J e (fun i => (x i).val)))
     (fun I J _ x => Rev.ext (Blocks.fuse_stack I J (fun i j => (x i j).val)))
-    (fun I _ x y => Rev.ext (Blocks.stack_sup I (fun i => (x i).val) (fun i => (y i).val)))
-    (fun I _ x y => Rev.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val)))
 
 /-- Blocks for reversal. -/
 abbrev revBlocks (w : W.Windows) : Blocks W.rev where
   stack_inf I _ x y := Rev.ext (Blocks.stack_sup I (fun i => (x i).val) (fun i => (y i).val))
-  stack_sup I _ x y := Rev.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val))
-  stack_shift I _ x s := Rev.ext (Blocks.stack_shift I (fun i => (x i).val) (-s))
   dist_stack I _ x y := Blocks.dist_stack I (fun i => (x i).val) (fun i => (y i).val)
   stack_const I _ x := Rev.ext (Blocks.stack_const I x.val)
   stack_ten I _ _ x y := Rev.ext (Blocks.stack_ten I (fun i => (x i).val) y.val)
@@ -151,13 +146,11 @@ abbrev revBlocks (w : W.Windows) : Blocks W.rev where
     apply Rev.ext
     rw [val_mix, Slots.dual_trans, Blocks.mix_trans, val_mix, val_mix]
   mix_inf I _ g x y := by exact Rev.ext (mix_sup I (I.dual g) x.val y.val)
-  mix_shift I _ g x s := Rev.ext (Blocks.mix_shift I (I.dual g) x.val (-s))
   dist_mix I _ g x y := Blocks.dist_mix I (I.dual g) x.val y.val
   mix_act I _ _ g e x := Rev.ext (Blocks.mix_act I (I.dual g) e x.val)
   mix_ten I _ _ g x y := Rev.ext (Blocks.mix_ten I (I.dual g) x.val y.val)
   mix_const I _ g x := Rev.ext (Blocks.mix_const I (I.dual g) x.val)
   mix_only := by exact Windows.mix_only w.rev rev_baseData
-  shear_elim := by exact Windows.shear_elim w.rev rev_baseData
 
 /-- The cocorner property follows from corner by modularity. -/
 theorem Corner.dual (c : W.Corner) {a b : ℝ} (hab : a ≤ b)

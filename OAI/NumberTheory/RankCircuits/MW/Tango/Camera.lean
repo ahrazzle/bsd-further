@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Tango.Tango
 public import OAI.NumberTheory.RankCircuits.SPD.Metric
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Tango
 open scoped OAI.NumberTheory.RankCircuits.Tally
 open Finset Axis
 
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Finset ι}
@@ -153,18 +153,15 @@ lemma log_mix (hn : n ∉ K) (u t : ℝ) (i : K) :
   simp only [SPD.flatOp,id_eq]
   change (frame p)ᵀ * diagonal _ * frame p = _
   ext k l
-  rw [Matrix.mul_apply,sum_two _ (ki_ne hn i)]
-  simp only [mul_diagonal,transpose_apply,step,vc,Matrix.smul_apply,smul_eq_mul]
-  rw [sum_eq_zero,add_zero]
-  · unfold p
-    rw [frame_tilt_l,frame_tilt_l,frame_tilt_r,frame_tilt_r]
-    simp only [cross,Matrix.of_apply]
-    simp only [atCol,ite_eq_left,ite_eq_right (ki_ne hn i),ite_eq_right (ki_ne hn i).symm]
-    have E : (√(2:ℝ))⁻¹ ^ 2 = 1/2 := by rw [inv_pow,Real.sq_sqrt (by cash)]; cash
-    cash only [E]
-  · intro j hj
-    rw [mem_erase,mem_erase] at hj
-    simp [atCol,hj.1,hj.2.1]
+  rw [Matrix.mul_apply]
+  simp only [mul_diagonal,transpose_apply,step,vc,Matrix.smul_apply,smul_eq_mul,
+    atCol,mul_add,add_mul,mul_ite,ite_mul,mul_zero,zero_mul,mul_one,sum_add_distrib,
+    Fintype.sum_ite_eq']
+  unfold p
+  rw [frame_tilt_l,frame_tilt_l,frame_tilt_r,frame_tilt_r]
+  simp only [cross,Matrix.of_apply]
+  have E : (√(2:ℝ))⁻¹ ^ 2 = 1/2 := by rw [inv_pow,Real.sq_sqrt (by cash)]; cash
+  cash only [E]
 
 lemma log_velocity (hn : n ∉ K) (u t : ℝ) (v : Axis K) :
     (marker (stage hn v) (step u n v t).c).logm = t • velocity n v := by
@@ -267,30 +264,22 @@ lemma tangent (K : Finset ι) (n : ι) (hn : n ∉ K) :
   have speed (v : Axis K) t :
       dist (Y straight (center u)) (ray Y hn u v t) ^ 2 = t^2 * gram v v := by
     rw [ray, ← G.hub (stage hn v), G.iso, speed_step hn]
-  let t := sign s * τ
-  let t' := sign s' * τ
-  have abs (s : Bool) : |sign s * τ| = τ := by cases s <;> rw [sign] <;> cash only [hτ]
+  have abs (s : Bool) : |sign s * τ| = τ := by cases s <;> simp [sign,abs_of_pos hτ]
   have abs1 (v : Axis K) (s : Bool) (i : ι) :
       |(step u n v (sign s*τ)).c i| ≤ 4*τ := by
-    simp only [step]
-    rw [abs_mul, abs]
+    rw [step, abs_mul, abs]
     cash only [vc_bound n v i,hτ]
   have upper := marker_dsq (stage hn v) (stage hn w) _ _ hτ'
     (abs1 v s) (abs1 w s')
   rw [log_velocity,log_velocity] at upper
-  have error : τ * ‖t • velocity n v - t' • velocity n w‖^2 ≤ R^2*τ^3 := by
-    have tri := norm_sub_le (t • velocity n v) (t' • velocity n w)
-    rw [norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,
-      (abs s : |t| = _),(abs s' : |t'| = _)] at tri
-    have bd : ‖t • velocity n v - t' • velocity n w‖ ≤ R*τ := by
-      cash only [tri,hτ,norm_velocity hn v,norm_velocity hn w]
-    refine le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) bd 2) hτ.le) ?_
-    cash -zeta only
+  have error : ‖(sign s * τ) • velocity n v - (sign s' * τ) • velocity n w‖ ≤ R*τ := by
+    apply le_trans (norm_sub_le _ _)
+    simp only [norm_smul,Real.norm_eq_abs,abs]
+    cash only [hτ,norm_velocity hn v,norm_velocity hn w]
   rw [br,speed,speed, ray,ray,G.chart]
-  dsimp only [t,t'] at error
   simp only [step] at upper ⊢
   cash (expand := 32) -zeta only
-    [upper,error,log_expand hn v w (sign s*τ) (sign s'*τ)]
+    [upper,pow_le_pow_left₀ (norm_nonneg _) error 2,hτ,log_expand hn v w (sign s*τ) (sign s'*τ)]
 
 end Geometry
 end OAI.NumberTheory.RankCircuits.MW.Tango

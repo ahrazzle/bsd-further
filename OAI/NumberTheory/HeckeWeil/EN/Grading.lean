@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Geometry
 public import OAI.NumberTheory.HeckeWeil.AR.Solar
@@ -18,7 +19,6 @@ and PromotionAPI for properties.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -52,14 +52,6 @@ def Gate.difference (f : Value A B) : Gate (A ×ₑ B) (B ×ₑ A) :=
 
 def defect (x : G A) (f : Value A B) (y : G B) : ℝ :=
   entropy ((Gate.difference f).act (x ⊗ₑ y)) + len y
-
-def promote (x : G A) (f : Value A B) (y : G B) : G A :=
-  (grade ((Gate.difference f).act (x ⊗ₑ y))).2
-
-def witness (x : G A) (f : Value A B) (y : G (B ×ₑ C)) : G (A ×ₑ C) :=
-  let g := (((Gate.assoc _ _ _).symm.trans
-    ((Gate.difference f).prod (Gate.refl C))).trans (Gate.assoc _ _ _))
-  (grade (g.act (x ⊗ₑ y))).2
 
 /-- Change to difference coordinates for sorting: `(a,b) ↦ (b-a,a)`. -/
 def ENProof.delta (A : Reg s) : RIso (A ×ₑ A) (A ×ₑ A) :=

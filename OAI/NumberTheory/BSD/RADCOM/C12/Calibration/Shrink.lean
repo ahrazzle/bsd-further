@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Gauges
@@ -9,24 +10,24 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Gauges
 open scoped Quaternion
 open Filter Topology
 
-variable {a : ℕ} {I : Type} [Fintype I] {Z : Type*} {s : Z → ℍ}
-  {S : FrameSet a I} {g : Gauges S Z}
-  {κ : Type*} {H : Filter κ} {J : κ → Set S.Fine} {p : S.Fine}
-  (hj : ∀ k, g.Thick (J k)) (shrink : Tendsto J H (𝓝 p).smallSets)
-  {n : κ → ℝ} {ρ τ : κ → Setting Z} {z w : ℍ}
-  (hz : Tendsto (fun k => n k • (ρ k).val s) H (𝓝 z))
+variable
+  {a : ℕ} {I : Type} [Fintype I]
+  {Z : Type*} {s : Z → ℍ} {S : FrameSet a I} {g : Gauges S Z} {κ : Type*} {H : Filter κ}
+  {J : κ → Set S.Fine} {p : S.Fine} (hj : ∀ k, g.Thick (J k)) (shrink : Tendsto J H (𝓝 p).smallSets)
+  {n : κ → ℝ} {ρ τ : κ → Setting Z} {z w : ℍ} (hz : Tendsto (fun k => n k • (ρ k).val s) H (𝓝 z))
 
-private theorem shrink_aux {X Y T : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    [MetricSpace T] {f : X × Y → T} {u : κ → X} {J : κ → Set Y} {x : X} {y : Y}
+private theorem shrink_aux
+    {X Y T : Type*} [TopologicalSpace X] [TopologicalSpace Y] [MetricSpace T]
+    {f : X × Y → T} {u : κ → X} {J : κ → Set Y} {x : X} {y : Y}
     (hf : Continuous f) (hu : Tendsto u H (𝓝 x)) (hj : Tendsto J H (𝓝 y).smallSets)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ k in H, ∀ l ∈ J k, dist (f (u k, l)) (f (x,y)) ≤ ε := by
-  have m := hf.continuousAt (x := (x,y)) (Metric.closedBall_mem_nhds _ hε)
+    {ε : ℝ} (hε : 0 < ε)
+    : ∀ᶠ k in H, ∀ l ∈ J k, dist (f (u k, l)) (f (x,y)) ≤ ε := by
+  have m := hf.continuousAt (x := (x, y)) (Metric.closedBall_mem_nhds _ hε)
   rw [nhds_prod_eq] at m
-  obtain ⟨U,hU,V,hV,h⟩ := mem_prod_iff.mp m
+  obtain ⟨U, hU, V, hV, h⟩ := mem_prod_iff.mp m
   filter_upwards [hu.eventually hU, hj.eventually (eventually_smallSets_subset.mpr hV)]
     with k ku kv l hl
-  exact h (show (_,l) ∈ U ×ˢ V from ⟨ku,kv hl⟩)
+  exact h (show (_, l) ∈ U ×ˢ V from ⟨ku, kv hl⟩)
 
 include shrink hz
 

@@ -48,9 +48,12 @@ end Pen.Fine
 
 namespace Tests.Good
 
-variable [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length]
-    [C.Biexact] [C.Rectangle] [C.ProductLength]
-    {z : Tests T C} (h : z.Good) (f : F.Fine) {w : HMat ℕ}
+variable
+  [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
+  [C.ProductLength]
+  {z : Tests T C} (h : z.Good)
+  (f : F.Fine)
+  {w : HMat ℕ}
 include h f
 
 lemma gram_quot (x : F.FlatCut X) (w) :
@@ -116,8 +119,8 @@ lemma gram_tr (hw : w ∈ F.dom) :
   rw [(F.gram_on ..).tr]
   exact Finset.sum_congr rfl fun _ hi => h.diagonal_gram f hw hi
 
-omit h [C.Ab] [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length]
-    [C.Biexact] [C.Rectangle] [C.ProductLength] [GramTheory] in
+omit h [C.Ab] [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
+  [C.ProductLength] [GramTheory] in
 private lemma forward (hw : w ∈ F.dom) {i} (hi : i ∈ F.supp) :
     w + HMat.diagId {i} ∈ F.dom :=
   f.add_step hw ((HMat.on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)) (.axis _)
@@ -138,10 +141,10 @@ lemma gram_quot_full (hw : w ∈ F.dom) : (F.quot F.full).gram z Ob.rk w = 0 :=
   h.gram_of_rank_zero (f.fine_quot f.flatCut_full) hw fun _ _ =>
     (Ob.rk_quot le_rfl).trans (sub_self _)
 
-variable {α : Type*} {l : Filter α} {U : α → HMat ℕ → C.Cut}
-    (u : ∀ i, F.FlatCut (U i)) (x : F.FlatCut X)
-    (hle : ∀ i a, a ∈ F.dom → X a ≤ U i a)
-    (ht : ∀ a ∈ F.dom, Tendsto (fun i => U i a) l (𝓝 (X a)))
+variable
+  {α : Type*} {l : Filter α} {U : α → HMat ℕ → C.Cut} (u : ∀ i, F.FlatCut (U i))
+  (x : F.FlatCut X) (hle : ∀ i a, a ∈ F.dom → X a ≤ U i a)
+  (ht : ∀ a ∈ F.dom, Tendsto (fun i => U i a) l (𝓝 (X a)))
 include u x hle ht
 
 lemma tendsto_gram_sub_of_le (hw : w ∈ F.dom) :

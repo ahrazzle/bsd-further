@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Amplify
@@ -53,19 +54,13 @@ private lemma fiber_cost {G A : Type*} [AddGroup G] [Finite A]
     S.card ≤ Nat.card A * m := by
   classical
   cases nonempty_fintype A
-  rw [Nat.card_eq_fintype_card,← card_univ, ← smul_eq_mul,← sum_const]
-  have e := sum_card_fiberwise_eq_card_filter univ univ code
-  rw [filter_true_of_mem (by simp),card_univ,Fintype.card_coe] at e
-  rw [← e]
-  apply sum_le_sum
-  intro a _
+  rw [Nat.card_eq_fintype_card, mul_comm, ← Fintype.card_coe S]
+  refine card_le_mul_card_image_of_maps_to (f := code) (fun _ _ => mem_univ _) m fun a _ => ?_
   let t := univ.filter (fun x => code x = a)
   change t.card ≤ m
   rcases t.eq_empty_or_nonempty with z | ⟨y,hy⟩
   · simp [z]
-  let f : S ↪ G := ⟨fun x => x.val-y.val,
-    fun _ _ e => Subtype.ext (sub_left_inj.mp e)⟩
-  rw [← card_map (f:=f)]
+  rw [← card_map ⟨fun x : S => x.val-y.val, fun _ _ e => Subtype.ext (sub_left_inj.mp e)⟩]
   apply bound
   intro x hx
   obtain ⟨z,hz,rfl⟩ := mem_map.mp hx

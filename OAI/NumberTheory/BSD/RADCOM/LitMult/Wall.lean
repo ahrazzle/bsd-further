@@ -20,12 +20,10 @@ Naming:
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
-open AG CategoryTheory AG.Space
 
 namespace Curve
 
-def projE (E : Curve) (i : ℕ) : E.world ⟶ E.X KB :=
-  E.axisAt KB .E color i
+def projE (E : Curve) (i : ℕ) : E.world ⟶ E.X KB := E.axisAt KB .E color i
 
 end Curve
 namespace LitMult
@@ -43,16 +41,15 @@ structure Scale where
   coprime (p : Nat.Primes) : E.Good p → ¬ p.val ∣ N
 
 instance : Inhabited (Scale E) :=
-  ⟨1,0,one_pos,le_rfl, fun p _ h => p.prop.ne_one (Nat.eq_one_of_dvd_one h)⟩
+  ⟨1, 0, one_pos, le_rfl, fun p _ h => p.prop.ne_one (Nat.eq_one_of_dvd_one h)⟩
 
 structure Proper (s : Scale E) : Prop where
   theta : (E.theta KB).Nice ((s.N : KB) • E.sz KB) s.c
-  num (d : Coord) : (d.deg • E.theta KB).Nice ((s.N : KB)^d.deg • d.num E KB) s.c
+  num (d : Coord) : (d.deg • E.theta KB).Nice ((s.N : KB) ^ d.deg • d.num E KB) s.c
 
 def normChoice : Scale E := Classical.epsilon (Proper E)
 def normScale : ℕ := (normChoice E).N
 def wallCost : ℝ := max (normChoice E).c (normChoice .aux).c
-
 
 lemma normScale_pos : 0 < normScale E := (normChoice E).pos
 
@@ -76,14 +73,12 @@ def wallSection (P : E.Point KB) (n : ℕ) : (E.X KB).Fn :=
   E.thetaDeck n (-(E.points KB P)) (theta E KB ^ n)
 
 /-- Rigidified row pull of a degree n section. Use n even. -/
-def rowPull (a : Color) (v : QRow ℕ) (n : ℕ) :
-    ((a.curve E).X KB).Fn →ₗ[KB] E.world.Fn :=
+def rowPull (a : Color) (v : QRow ℕ) (n : ℕ) : ((a.curve E).X KB).Fn →ₗ[KB] E.world.Fn :=
   (n • (a.curve E).theta KB).cpull (E.row kbI a color v) (E.wLine (n • v.sq)) 0
 
 /-- A literal wall. Use P torsion, v integral of color a. -/
-def wall (a : Color) (v : QRow ℕ) (P : (a.curve E).Point KB) (r : ℚ) : LitMult E :=
-  fun D => rowPull E a v (k r D) (wallSection (a.curve E) P (k r D))
-
+def wall (a : Color) (v : QRow ℕ) (P : (a.curve E).Point KB) (r : ℚ) : LitMult E := fun D =>
+  rowPull E a v (k r D) (wallSection (a.curve E) P (k r D))
 
 /-! ## Denominator -/
 
@@ -117,7 +112,6 @@ lemma abs_denom_mul (x : KB) {p} (v : Abs (some p)) :
   rw [map_mul, mul_comm, ← le_div_iff₀ (v.abs.pos (denom_ne _)), one_div, ← v.kCost_eq]
   exact abs_le_denom _ _
 
-
 /-! ## Pencils -/
 
 /-- Coordinate label for pencil member 0 or 1. -/
@@ -145,27 +139,20 @@ lemma pencilCost_nonneg : 0 ≤ pencilCost E := by
 end
 namespace Coord
 
-def factor (d : Coord) (E : Curve) (a : Option KB) : KB :=
-  (normScale E : KB)^d.deg * denom a
+def factor (d : Coord) (E : Curve) (a : Option KB) : KB := (normScale E : KB) ^ d.deg * denom a
 
-def un (d : Coord) (E : Curve) (a : Option KB) : (E.X KB).Fn :=
-  d.factor E a • d.lin E a
+def un (d : Coord) (E : Curve) (a : Option KB) : (E.X KB).Fn := d.factor E a • d.lin E a
 
 def form (d : Coord) (E : Curve) (i : ℕ) (a : Option KB) : E.world.Fn :=
   (E.projE i).comap (d.un E a)
 
+def pencil (d : Coord) (E : Curve) (i : ℕ) (b : Bool) : E.world.Fn := d.form E i (basic b)
 
-def pencil (d : Coord) (E : Curve) (i : ℕ) (b : Bool) : E.world.Fn :=
-  d.form E i (basic b)
+def ell (d : Coord) (E : Curve) (i : ℕ) (a : Option KB) (r : ℚ) : LitMult E := bake (d.form E i a) r
 
-def ell (d : Coord) (E : Curve) (i : ℕ) (a : Option KB) (r : ℚ) : LitMult E :=
-  bake (d.form E i a) r
+def baseWidth (d : Coord) (i : ℕ) : HMat ℕ := d.deg • (QMat.unitRow i).sq
 
-def baseWidth (d : Coord) (i : ℕ) : HMat ℕ :=
-  d.deg • (QMat.unitRow i).sq
-
-def width (d : Coord) (i : ℕ) (r : ℚ) : HMat ℕ :=
-  (d.deg * r) • (QMat.unitRow i).sq
+def width (d : Coord) (i : ℕ) (r : ℚ) : HMat ℕ := (d.deg * r) • (QMat.unitRow i).sq
 
 variable (d : Coord) (E : Curve) (i : ℕ)
 
@@ -184,7 +171,6 @@ lemma un_some (x) :
   rw [un_zero]
   simp only [un, lin_some, factor, denom_none, lin_none, Nat.cast_one, mul_one, smul_sub]
   rw [smul_comm x, mul_comm _ (denom (some x) : KB), mul_smul, mul_smul]
-
 
 lemma form_none : d.form E i none = d.pencil E i false := rfl
 

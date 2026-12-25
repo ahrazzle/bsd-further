@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 /-! Transporting stacks along isomorphisms. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
@@ -96,6 +95,10 @@ The `inc` projection agrees with `f` when typed, but not definitionally. -/
 def ofInc (hi : ((stack p).desc Y f).Iso) : C.Stack ι :=
   (stack p).push Y ((stack p).desc Y f) (by wt) hi
 
+/-- Construct a decomposition from projections. -/
+def ofPr (hi : ((stack p).lift Y f).Iso) : C.Stack ι :=
+  (stack p).push Y ((stack p).lift Y f).inv (by wt) hi.inv
+
 section
 variable (hi : ((stack p).desc Y f).Iso)
 
@@ -111,6 +114,10 @@ end
 
 section
 variable (hi : ((stack p).lift Y f).Iso)
+
+@[simp, wt] theorem ofPr_total : (ofPr p Y f hi).total = Y := rfl
+@[simp, wt] theorem ofPr_part : (ofPr p Y f hi).part = p := rfl
+@[wt] theorem ofPr_part_apply (i : ι) : (ofPr p Y f hi).part i = p i := rfl
 
 end
 

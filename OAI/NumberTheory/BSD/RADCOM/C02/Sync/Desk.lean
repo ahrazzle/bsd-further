@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.UBlocks
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Passage
@@ -67,7 +68,6 @@ instance : Lat (desk u W) where
   act_inf g := Lat.act_inf (W := web u W) (flat u g)
   act_shift g := Lat.act_shift (W := web u W) (flat u g)
   inf_ten {A B} := Lat.inf_ten (W := web u W) (A := reg u A) (B := reg u B)
-  sup_ten {A B} := Lat.sup_ten (W := web u W) (A := reg u A) (B := reg u B)
   shift_ten {A B} := Lat.shift_ten (W := web u W) (A := reg u A) (B := reg u B)
 
 instance [∀ i, TrivialCenter (W i)] : TrivialCenter (desk u W) where
@@ -81,14 +81,11 @@ instance : BlockData (desk u W) where
 
 instance : Blocks (desk u W) where
   stack_inf I {A} := Blocks.stack_inf (W := web u W) I (A := reg u A)
-  stack_sup I {A} := Blocks.stack_sup (W := web u W) I (A := reg u A)
-  stack_shift I {A} := Blocks.stack_shift (W := web u W) I (A := reg u A)
   dist_stack I {A} := Blocks.dist_stack (W := web u W) I (A := reg u A)
   stack_const I {A} := Blocks.stack_const (W := web u W) I (A := reg u A)
   mix_id I {A} := Blocks.mix_id (W := web u W) I (A := reg u A)
   mix_trans I {A} := Blocks.mix_trans (W := web u W) I (A := reg u A)
   mix_inf I {A} := Blocks.mix_inf (W := web u W) I (A := reg u A)
-  mix_shift I {A} := Blocks.mix_shift (W := web u W) I (A := reg u A)
   dist_mix I {A} := Blocks.dist_mix (W := web u W) I (A := reg u A)
   mix_const I {A} := Blocks.mix_const (W := web u W) I (A := reg u A)
   mix_only I {A} := Blocks.mix_only (W := web u W) I (A := reg u A)

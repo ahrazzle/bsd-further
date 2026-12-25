@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
@@ -33,21 +34,22 @@ theorem valCone : ValCone U (fun i => (l.src i).full) l.tgt.full l.Cut where
 variable [D.Complete]
 
 /-- Typed limit cone on the lower intervals. -/
-@[expose] def rankCone :
-    RankCone U (fun i => Iic (l.src i).full) (Iic l.tgt.full) where
-  lim x := ⟨l.cut (fun i => (x i).val),
-    l.valCone.tgt ⟨.of_forall fun i => (x i).property, rfl⟩⟩
+@[expose]
+def rankCone : RankCone U (fun i => Iic (l.src i).full) (Iic l.tgt.full) where
+  lim x := ⟨l.cut (fun i => (x i).val), l.valCone.tgt ⟨.of_forall fun i => (x i).property, rfl⟩⟩
   nonneg := l.valCone.nonneg
   tendsto_len x := l.valCone.tendsto_len ⟨.of_forall fun i => (x i).property, rfl⟩
   lim_bot := Subtype.ext l.valCone.bot.eq
   lim_top := Subtype.ext l.valCone.top.eq
-  lim_inf x y := Subtype.ext (l.valCone.inf
-    ⟨.of_forall fun i => (x i).property, rfl⟩ ⟨.of_forall fun i => (y i).property, rfl⟩).eq
-  lim_sup x y := Subtype.ext (l.valCone.sup
-    ⟨.of_forall fun i => (x i).property, rfl⟩ ⟨.of_forall fun i => (y i).property, rfl⟩).eq
+  lim_inf x y :=
+    Subtype.ext (l.valCone.inf ⟨.of_forall fun i => (x i).property, rfl⟩
+      ⟨.of_forall fun i => (y i).property, rfl⟩).eq
+  lim_sup x y :=
+    Subtype.ext (l.valCone.sup ⟨.of_forall fun i => (x i).property, rfl⟩
+      ⟨.of_forall fun i => (y i).property, rfl⟩).eq
 
-theorem cut_rankCone (x : ∀ i, Iic (l.src i).full) :
-    l.Cut (fun i => (x i).val) (l.rankCone.lim x).val :=
+theorem cut_rankCone (x : ∀ i, Iic (l.src i).full)
+    : l.Cut (fun i => (x i).val) (l.rankCone.lim x).val :=
   ⟨.of_forall fun i => (x i).property, rfl⟩
 
 theorem rankCone_surjective [F.CutSurj] : Function.Surjective l.rankCone.lim := by

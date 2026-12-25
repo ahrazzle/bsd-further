@@ -111,12 +111,6 @@ def form : Pen T W.C where
   map u v s := W.lift (X u) (X v) (G.map u v s)
   map_on _ _ _ := by apply W.lift_on
 
-@[simp] theorem form_supp : (G.form X).supp = G.supp := rfl
-
-@[simp] theorem form_dom : (G.form X).dom = G.dom := rfl
-
-@[simp] theorem form_obj : (G.form X).obj = X := rfl
-
 namespace Realizes
 variable {G X} (r : G.Realizes X)
 include r

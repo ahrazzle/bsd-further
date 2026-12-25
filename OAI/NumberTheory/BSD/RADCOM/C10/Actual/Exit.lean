@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomLaw
@@ -13,8 +14,7 @@ variable (s : Kit) {I : Type} [Fintype I]
 def plateErase (P : Pins I) (c : P.J ↪ Shade) (j : P.J) : s.N.Ob :=
   s.plateOn P c (Finset.univ.filter (· ≠ j))
 
-def trayErase (A : Atom I) (k : A.K) : s.N.Ob :=
-  s.trayOn A (Finset.univ.filter (· ≠ k))
+def trayErase (A : Atom I) (k : A.K) : s.N.Ob := s.trayOn A (Finset.univ.filter (· ≠ k))
 
 def restInd (t : I ↪ ℕ) (A : Atom I) (k : A.K) : s.N.Ob :=
   s.anc t * (s.plate A.spr A.tint * s.trayErase A k)
@@ -35,12 +35,10 @@ def trayBetween (A : Atom I) (l r l' r' : A.K → ℝ) : s.N.Arr :=
   Finset.univ.ten fun k => s.between (A.ind k) (A.ink k) (l k) (r k) (l' k) (r' k)
 
 def pinBetween (P : Pins I) (c : P.J ↪ Shade) (r r' : P.J → ℝ) : s.N.Arr :=
-  Finset.univ.ten fun j =>
-    s.exit (.spr (c j)) (s.sprPlug P j (r j)) (s.sprPlug P j (r' j))
+  Finset.univ.ten fun j => s.exit (.spr (c j)) (s.sprPlug P j (r j)) (s.sprPlug P j (r' j))
 
 def trayWindowsRetag (A : Atom I) (d' : A.K ↪ ℕ) (l r : A.K → ℝ) : s.N.Arr :=
-  Finset.univ.ten fun k =>
-    s.retag (.ind (A.ink k)) (.ind (d' k)) (s.indPlug (A.ind k) (l k) (r k))
+  Finset.univ.ten fun k => s.retag (.ind (A.ink k)) (.ind (d' k)) (s.indPlug (A.ind k) (l k) (r k))
 
 def pinWindowsRetag (P : Pins I) (c c' : P.J ↪ Shade) (r : P.J → ℝ) : s.N.Arr :=
   Finset.univ.ten fun j => s.retag (.spr (c j)) (.spr (c' j)) (s.sprPlug P j (r j))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Width
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Probe
@@ -54,8 +55,7 @@ private lemma read_two {x y : Sheet p} (hx : x ∉ basin p) (hy : y ∉ basin p)
   rw [LinearMap.comp_apply,(iz _).mpr hz,map_zero]
 
 private def Goal (D z : Line p) : Prop :=
-  ∃ L : Lock p, L.A 0 = D ∧
-    (Tip (ω p) z → z (L.high 0) = 0 ∨ z (L.high 1) = 0)
+  ∃ L : Lock p, L.A 0 = D ∧ (Tip (ω p) z → z (L.high 0) = 0 ∨ z (L.high 1) = 0)
 
 private lemma pack (hp : 2 < (p : ℕ)) (z : Line p) (A B : Idx → Line p)
     (ha : ∀ i, Tip 1 (A i)) (hb : ∀ i, Tip (ω p) (B i))

@@ -39,10 +39,6 @@ lemma local_num {x : ℕ → KB} :
 lemma local_id (hx : X.Good ⊤) : X.id.Local S 0 :=
   ⟨good_id hx, fun v _ => hx.low v⟩
 
-lemma local_move (m : Move X Y) (hx : X.Good ⊤) (hy : Y.Good ⊤) :
-    m.mat.Local S 0 :=
-  ⟨m.good hx hy, fun v _ => by rw [m.entries_mat]; exact hx.low v⟩
-
 namespace Local
 
 lemma shrink (ha : A.Local S c) (le : R ≤ S) : A.Local R c :=
@@ -67,14 +63,6 @@ lemma sub (ha : A.Local S c) (ha' : A'.Local S c) : (A-A').Local S c := by
   rw [sub_eq_add_neg]
   exact ha.add ha'.neg
 
-lemma pair {B : X.Mat Z} (ha : A.Local S c) (hb : B.Local S c) :
-    (A.pair B).Local S c :=
-  ⟨ha.toGood.pair hb.toGood, fun v hv => ent_pair (ha.low v hv) (hb.low v hv)⟩
-
-lemma copair {B : Z.Mat Y} (ha : A.Local S c) (hb : B.Local S c) :
-    (A.copair B).Local S c :=
-  ⟨ha.toGood.copair hb.toGood, fun v hv => ent_copair (ha.low v hv) (hb.low v hv)⟩
-
 lemma smul {x : ℕ → KB} (ha : A.Local S c) (hx : (num x).Local S d) :
     (x • A).Local S (d+c) :=
   let h := local_num.mp hx
@@ -84,15 +72,8 @@ lemma comp {B : Z.Mat X} (ha : A.Local S c) (hb : B.Local S d) :
     (A ⊚ₘ B).Local S (c+d) :=
   ⟨ha.toGood.comp hb.toGood, fun v hv => ent_comp (ha.low v hv) (hb.low v hv) ha.src⟩
 
-lemma ten {B : Z.Mat T} (ha : A.Local S c) (hb : B.Local S d) :
-    (A.ten B).Local S (c+d) :=
-  ⟨ha.toGood.ten hb.toGood, fun v hv => ent_ten (ha.low v hv) (hb.low v hv)⟩
-
 lemma comp0 {B : Z.Mat X} (ha : A.Local S 0) (hb : B.Local S 0) :
     (A ⊚ₘ B).Local S 0 := by simpa using ha.comp hb
-
-lemma ten0 {B : Z.Mat T} (ha : A.Local S 0) (hb : B.Local S 0) :
-    (A.ten B).Local S 0 := by simpa using ha.ten hb
 
 end Local
 
@@ -101,21 +82,6 @@ lemma local_sum {ι : Type*} {s : Finset ι} {A : ι → X.Mat Y}
     (h : ∀ i ∈ s, (A i).Local S c) :
     (∑ i ∈ s, A i).Local S c :=
   Finset.sum_induction _ _ (fun _ _ => Local.add) (local_zero hx hy hd) h
-
-instance : Domains (Mold.Good ⊤) (fun A => A.Local S 0) where
-  src h := h.src
-  tgt h := h.tgt
-  good := Local.toGood
-  congr := Local.congr
-  id := local_id
-  zero := local_zero
-  add := Local.add
-  neg := Local.neg
-  comp := Local.comp0
-  ten := Local.ten0
-  pair := Local.pair
-  copair := Local.copair
-  move := local_move
 
 end Mat
 end OAI.NumberTheory.BSD.RADCOM.Mold

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
@@ -17,20 +18,21 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Grid Sheet Filter Topology
 
-variable [UPTheory] [HMat.RegionTheory] [SectionsTheory] [VolumeTheory]
+variable [UPTheory]
 
 namespace ScoreTest.Balanced
 
-variable {T : Tower} [T.Laws] {C : Sheet}
-  [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
+variable
+  {T : Tower} [T.Laws]
+  {C : Sheet} [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
   {k : Kinds} {s : Shape k} {S : ScoreTest}
 
-private theorem limit_score (v : S.Balanced s)
+private theorem limit_score
+    (v : S.Balanced s)
     (U : Ultrafilter ℕ) [FreeUl U]
     {W : ℕ → Grid T C} (w : ∀ i, (W i).IsGrid s false 1)
-    {b : ℕ → ℝ} (hb : Tendsto b U (𝓝 1))
-    (hle : ∀ i, b i ≤ (W i).vol s ∅ s.I) :
-    Tendsto (fun i => S.eval (W i) 1) U (𝓝 0) := by
+    {b : ℕ → ℝ} (hb : Tendsto b U (𝓝 1)) (hle : ∀ i, b i ≤ (W i).vol s ∅ s.I)
+    : Tendsto (fun i => S.eval (W i) 1) U (𝓝 0) := by
   have p := passes_of_isGrid U w
   have g := p.isGrid
   have he := s.face_empty
@@ -43,8 +45,8 @@ private theorem limit_score (v : S.Balanced s)
   rw [add_zero] at h
   exact (((h.div_const 1).const_mul S.scale).add_const S.offset)
 
-private theorem gap_one (v : S.Balanced s) {ε : ℝ} (he : 0 < ε) :
-    ∃ δ > (0 : ℝ), ∀ W : Grid T C,
+private theorem gap_one (v : S.Balanced s) {ε : ℝ} (he : 0 < ε)
+    : ∃ δ > (0 : ℝ), ∀ W : Grid T C,
       W.IsGrid s false 1 → ε ≤ S.eval W 1 → W.vol s ∅ s.I ≤ 1 - δ := by
   by_contra! h
   obtain ⟨u, -, pos, lim⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
@@ -58,18 +60,25 @@ private theorem gap_one (v : S.Balanced s) {ε : ℝ} (he : 0 < ε) :
 
 end ScoreTest.Balanced
 
-theorem scoreDetection : ScoreDetection where
-  detect {k} {s} {S} v T _ {C} _ _ _ _ _ _ _ _ _ _ scales {ε} he := by
-    obtain ⟨δ, pos, gap⟩ := v.gap_one (T := T) (C := C) he
-    refine ⟨δ, pos, ?_⟩
-    intro W m w hm high
-    obtain ⟨X, rk⟩ := scales m⁻¹ (by positivity)
-    have e : X.rk * m = 1 := by rw [rk, inv_mul_cancel₀ hm.ne']
-    have wx := w.tensorLeft X
-    have val := v.tensorLeft w (X := X) (by rw [rk]; positivity)
-    rw [e] at wx val
-    have h := gap _ wx (by rwa [val])
-    rw [w.vol_tensorLeft X s.face_empty (s.valid_self false), rk] at h
-    rwa [Grid.ratio, s.cap_empty_self, mul_one, div_eq_inv_mul]
+theorem ScoreTest.Balanced.detect
+    {k : Kinds} {s : Shape k} {C : Sheet}
+    {S : ScoreTest} (v : S.Balanced s)
+    (T : Tower) [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [C.Tensor]
+    [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
+    (scales : Scales C)
+    {ε : ℝ} (he : 0 < ε)
+    : ∃ δ > (0 : ℝ), ∀ ⦃W : Grid T C⦄ ⦃m⦄,
+      W.IsGrid s false m → 0 < m → ε ≤ S.eval W m → W.ratio s m ∅ s.I ≤ 1 - δ := by
+  obtain ⟨δ, pos, gap⟩ := v.gap_one (T := T) (C := C) he
+  refine ⟨δ, pos, ?_⟩
+  intro W m w hm high
+  obtain ⟨X, rk⟩ := scales m⁻¹ (by positivity)
+  have e : X.rk * m = 1 := by rw [rk, inv_mul_cancel₀ hm.ne']
+  have wx := w.tensorLeft X
+  have val := v.tensorLeft w (X := X) (by rw [rk]; positivity)
+  rw [e] at wx val
+  have h := gap _ wx (by rwa [val])
+  rw [w.vol_tensorLeft X s.face_empty (s.valid_self false), rk] at h
+  rwa [Grid.ratio, s.cap_empty_self, mul_one, div_eq_inv_mul]
 
 end OAI.NumberTheory.BSD.RADCOM.C05

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Projection
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -22,11 +23,9 @@ namespace Notch
 
 variable {B : Box} (m n : Notch B)
 
-def lband : Band :=
-  ⟨B.lo, m.x, m.lo, (sub_le_sub_right m.hi.le _).trans B.small⟩
+def lband : Band := ⟨B.lo, m.x, m.lo, (sub_le_sub_right m.hi.le _).trans B.small⟩
 
-def rband : Band :=
-  ⟨m.x, B.hi, m.hi, (sub_le_sub_left m.lo.le _).trans B.small⟩
+def rband : Band := ⟨m.x, B.hi, m.hi, (sub_le_sub_left m.lo.le _).trans B.small⟩
 
 lemma l_le_band : m.lband ≤ B.band := ⟨le_rfl, m.hi.le⟩
 
@@ -64,9 +63,10 @@ lemma measure_left (a : ι → ℝ) (U : Event ι) :
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (sub_nonneg.mpr m.lo.le)]
   rfl
 
-variable {T : First} {E : Curve} [DecidableEq ι] {p : Page T E ι} {w : ℝ}
-    {P : Labels T E ι} {U : Event ι}
-    (h : p.Geometry) (hw : B.mass ≤ w) (C : Set T.Color)
+variable
+  {T : First} {E : Curve} [DecidableEq ι]
+  {p : Page T E ι} {w : ℝ} {P : Labels T E ι} {U : Event ι} (h : p.Geometry) (hw : B.mass ≤ w)
+  (C : Set T.Color)
 include h hw
 
 lemma split (hP : Named T P) (hU : IsLowerSet U) :
@@ -98,10 +98,9 @@ def duo (m : Notch B) (h : p.Geometry) (hw : B.mass ≤ w) (C) : Duo (p.packet w
   total := m.total h hw C
   disj := by
     have hv := len_val (p.packet w (B.withBand m.lband) C) (p.packet w (B.withBand m.rband) C)
-    rw [m.total h hw C, h.len_packet hw,
-      h.len_packet ((Box.mass_le_mass m.l_le).trans hw),
-      h.len_packet ((Box.mass_le_mass m.r_le).trans hw),
-      ← mul_add, m.mass, add_eq_right] at hv
+    rw [m.total h hw C, h.len_packet hw, h.len_packet ((Box.mass_le_mass m.l_le).trans hw),
+        h.len_packet ((Box.mass_le_mass m.r_le).trans hw), ← mul_add, m.mass, add_eq_right]
+      at hv
     exact disjoint_iff.mpr (len_eq_zero.mp hv)
 
 lemma mono_left (he : m.x ≤ n.x) : (m.duo h hw C).l ≤ (n.duo h hw C).l :=

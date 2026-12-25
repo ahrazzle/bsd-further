@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Flow
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Space
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 
@@ -62,20 +62,30 @@ private theorem reset_move (H : Chart) (X : HMat ℕ) (a : QCol ℕ) :
     (d.move a X).reset (H.move X) a = d.reset H a := by
   unfold move reset Chart.move
   dsimp only
-  apply Dial.ext <;> dsimp only <;> hmat
-
-variable [HMat.RegionTheory]
+  apply Dial.ext <;> dsimp only
+  · simp only [qmat_simp]; abel
+  · simp only [HMat.quad, qmat_simp, QMat.mul_assoc]; ring
 
 private theorem reset_K (h : H.Regular p) (ha : a.Rows p) :
     (d.reset H a).K (H.decode p) = d.K (H.decode p) := by
   simp only [reset, K, Chart.decode]
-  hmat [h.pd.mul ha]
+  have hm : (invert p H.R).mat * (H.R.mat * a) = a := by simpa [QMat.mul_assoc] using h.pd.mul ha
+  have hma : a.adj * (H.R.mat * ((invert p H.R).mat * d.z)) = a.adj * d.z := by
+    have := congrArg (· * d.z) (congrArg QMat.adj (h.pd.mul ha))
+    simpa [qmat_simp, QMat.mul_assoc] using this
+  have htr : (d.z.adj * a).tr = (a.adj * d.z).tr := by
+    simpa [qmat_simp] using (QMat.tr_adj (d.z.adj * a)).symm
+  simp only [HMat.quad, qmat_simp, QMat.mul_assoc, hm, hma, htr]
+  ring
 
 private theorem reset_border (h : H.Regular p) (ha : a.Rows p) (e : ℕ) (g : QCol ℕ) :
     (d.reset H a).border (H.decode p) e 0 (g - H.U * a) =
       d.border (H.decode p) e a g := by
   rw [border, border, d.reset_K h ha]
-  congr 1 <;> simp only [reset, Chart.decode] <;> qmat [h.pd.mul ha]
+  have hm : (invert p H.R).mat * (H.R.mat * a) = a := by simpa [QMat.mul_assoc] using h.pd.mul ha
+  congr 1
+  · simp only [reset, Chart.decode, qmat_simp, QMat.mul_assoc, hm]; abel
+  · simp only [reset, Chart.decode, qmat_simp, hm]
 
 /-- Chart formula (for shear zero). -/
 private def newChart (H : Chart) (e : ℕ) (g : QCol ℕ) : Chart where
@@ -84,13 +94,11 @@ private def newChart (H : Chart) (e : ℕ) (g : QCol ℕ) : Chart where
   P := H.P + d.k⁻¹ • (g + QMat.unitCol e).cov
   scale := H.scale * d.k
 
-omit [HMat.RegionTheory] in
 private theorem newChart_move (X : HMat ℕ) (H : Chart) (e g) :
     (d.newChart H e g).move X = d.newChart (H.move X) e g := by
   simp only [newChart, Chart.move]
   rw [add_right_comm]
 
-omit [HMat.RegionTheory] in
 private theorem fields (U U' : QMat ℕ ℕ) (D D' : HMat ℕ) (q u : QCol ℕ) (c K : ℝ)
     (hc : 0 < c) (hk : 0 < K) (eqk : K = c - D.quad q)
     (eu : U' = U - c⁻¹ • (u * q.adj))
@@ -99,15 +107,28 @@ private theorem fields (U U' : QMat ℕ ℕ) (D D' : HMat ℕ) (q u : QCol ℕ) 
       K⁻¹ • ((u - U * D.mat * q) * (-(D.mat * q)).adj) ∧
     c⁻¹ • u.cov + D'.push U' =
       D.push U + K⁻¹ • (u - U * D.mat * q).cov := by
+  have hq : q.adj * (D.mat * q) = D.quad q • 1 := by rw [← QMat.mul_assoc, D.quad_mat q]
   have dq : c⁻¹ • (D'.mat * q) = K⁻¹ • (D.mat * q) := by
-    hmat [ed, D.pull_col q, eqk, hc, hk]
+    rw [ed]; simp only [qmat_simp, QMat.mul_assoc, hq]
+    rw [← add_smul, show c⁻¹ + c⁻¹ * (K⁻¹ * D.quad q) = K⁻¹ by field_simp [hc.ne', hk.ne']; linarith]
+  have dq' : c⁻¹ • (q.adj * D'.mat) = K⁻¹ • (q.adj * D.mat) := by
+    simpa [qmat_simp] using congrArg QMat.adj dq
   have newC : U' * D'.mat = U * D.mat +
       K⁻¹ • ((u - U * D.mat * q) * (-(D.mat * q)).adj) := by
-    hmat [eu, ed, dq]
+    rw [eu]
+    simp only [qmat_simp, QMat.mul_assoc]
+    rw [← QMat.mul_smul u c⁻¹, dq', ed]
+    simp only [qmat_simp, QMat.mul_assoc]
+    abel
   refine ⟨newC, ?_⟩
+  have hcK : c⁻¹ * (K⁻¹ * D.quad q) = K⁻¹ - c⁻¹ := by field_simp [hc.ne', hk.ne']; linarith
   have res : c⁻¹ • (u - U' * D'.mat * q) = K⁻¹ • (u - U * D.mat * q) := by
-    hmat [newC, D.pull_col q, eqk, hc, hk]
-  hmat [eu, newC, res]
+    rw [newC]; simp only [qmat_simp, QMat.mul_assoc, hq, hcK]; module
+  apply HMat.ext
+  have h1 : (D'.push U').mat = (U' * D'.mat) * U'.adj := by simp [qmat_simp, QMat.mul_assoc]
+  rw [HMat.mat_add, HMat.mat_smul, HMat.mat_cov, h1, newC, eu]
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (D.quad_mat q), hcK]
+  module
 
 private theorem newChart_spec (h : H.Regular p) (hq : d.z.Rows p)
     (pos : 0 < d.K (H.decode p)) (e : ℕ) (g : QCol ℕ) :
@@ -120,7 +141,7 @@ private theorem newChart_spec (h : H.Regular p) (hq : d.z.Rows p)
   have hc : 0 < d.k :=
     lt_of_le_of_lt (HMat.quad_nonneg h.pd.inv.nonneg _) (sub_pos.mp pos)
   have factor : 1 + (-d.k⁻¹) * D.quad d.z = K / d.k := by
-    qmat [eqk, hc]
+    field_simp [hc.ne']; linarith
   have qle : d.z.ColLE (HMat.diagId p).mat := QMat.colLE_diagId.mpr hq
   have volume : vol p N.R = vol p H.R * (K / d.k) := by
     have h1 := (probeCost p).capacity_cov h.pd.vol_pos qle (-d.k⁻¹)
@@ -133,7 +154,7 @@ private theorem newChart_spec (h : H.Regular p) (hq : d.z.Rows p)
   have ed : invert p N.R = D + K⁻¹ • (D.mat * d.z).cov := by
     have h1 := (probeCost p).tinv_cov h.pd.vol_pos qle (t := -d.k⁻¹) vn
     rwa [show (HMat.diagId p).tinv 0 H.R = D from rfl, factor,
-      show -d.k⁻¹ / (K / d.k) = -K⁻¹ by qmat [hc],
+      show -d.k⁻¹ / (K / d.k) = -K⁻¹ by field_simp [hc.ne'],
       neg_smul K⁻¹, sub_neg_eq_add] at h1
   have ef := fields H.U N.U D (invert p N.R) d.z
     (g + QMat.unitCol e) d.k K hc pos eqk rfl ed
@@ -148,7 +169,7 @@ private theorem newChart_spec (h : H.Regular p) (hq : d.z.Rows p)
     rw [QMat.cov_neg]
     exact ed
   · change H.scale * d.k * vol p N.R = (H.scale * vol p H.R) / K⁻¹
-    qmat [volume, hc]
+    rw [volume]; field_simp [hc.ne']
 
 variable {X : HMat ℕ}
 
@@ -198,7 +219,6 @@ theorem flow (hi : i.border.Flowable p) (hx : Input p X)
 variable {k : Kinds} {work : Set ℕ} {e : ℕ}
 
 section
-omit [HMat.RegionTheory]
 
 private theorem to_extStage (hi : i.Valid k work p) (mem : e ∈ work) (hne : e ∉ i.axes)
     (hz : k.Pin p (k e) d.z) (pos : 0 < d.K i.border)
@@ -235,7 +255,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Post.Stage
 open Cult
 
-theorem To.flow [HMat.RegionTheory]
+theorem To.flow
     {i j : Stage} {k : Kinds} {work : Set ℕ} {p : Finset ℕ} {X : HMat ℕ}
     (h : i.To k work p j) (hi : i.Valid k work p) (hx : Push k p X) :
     (i.flow p X).To k work p (j.flow p X) := by

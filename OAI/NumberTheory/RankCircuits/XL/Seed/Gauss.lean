@@ -16,9 +16,7 @@ open scoped ComplexConjugate Real nonZeroDivisors
 
 variable {K : Type} [Field K] [NumberField K]
 
-
-def different (K : Type) [Field K] [NumberField K] : D K :=
-  -FI.fac (Zeta.dual 1)
+def different (K : Type) [Field K] [NumberField K] : D K := - FI.fac (Zeta.dual 1)
 
 lemma fi_different :
     (different K).fi.val = (differentIdeal ℤ (𝓞 K) : FractionalIdeal (𝓞 K)⁰ K) := by
@@ -66,12 +64,11 @@ namespace Hecke
 
 variable (H : Hecke K)
 
-def pad : D K := -different K - H.F
+def pad : D K := - different K - H.F
 
 lemma pad_add : H.pad + H.F = -different K := sub_add_cancel ..
 
-def gauss : ℂ :=
-  H.cellSum H.pad (fun x ↦ H.paint H.pad x * buzz x)
+def gauss : ℂ := H.cellSum H.pad (fun x ↦ H.paint H.pad x * buzz x)
 
 lemma gauss_period (x y : K) (e : x-y ∈ D.lat (H.pad+H.F)) :
     H.paint H.pad x * buzz x = H.paint H.pad y * buzz y := by
@@ -96,7 +93,7 @@ lemma gauss_unram (u : H.F = 0) : H.gauss = glow (H.χ (different K)) := by
 
 variable {I J : D K} {y : K}
 
-def four (J : D K) (y : K) := H.cellSum J (fun x ↦ H.paint J x * buzz (y*x))
+def four (J : D K) (y : K) := H.cellSum J (fun x ↦ H.paint J x * buzz (y * x))
 
 lemma four_tight (e : H.pad = I+J) (hy : y ∈ I.lat) (t : Tight H.F.bad I y) :
     H.paint I y * H.four J y = H.gauss := by

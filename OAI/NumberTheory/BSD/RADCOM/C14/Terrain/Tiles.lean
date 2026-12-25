@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Prices
@@ -18,14 +19,11 @@ def capD (w : ℝ) : Depth p := fun _ => grain p w
 
 def score (x : Depth p) : ℝ := -p.P * ∑ i, x i
 
-def endpoint (w : ℝ) (m : ℕ) (j : ℕ) : ℝ :=
-  j * (grain p w / m)
+def endpoint (w : ℝ) (m : ℕ) (j : ℕ) : ℝ := j * (grain p w / m)
 
-def face (w : ℝ) {m : ℕ} (j : Tile p m) : Depth p :=
-  fun i => endpoint p w m (j i + 1)
+def face (w : ℝ) {m : ℕ} (j : Tile p m) : Depth p := fun i => endpoint p w m (j i + 1)
 
-def tileScore (w : ℝ) {m : ℕ} (j : Tile p m) : ℝ :=
-  score p (face p w j)
+def tileScore (w : ℝ) {m : ℕ} (j : Tile p m) : ℝ := score p (face p w j)
 
 def tiles (w : ℝ) (m : ℕ) (s : ℝ) : Finset (Tile p m) :=
   Finset.univ.filter fun j => s ≤ tileScore p w j

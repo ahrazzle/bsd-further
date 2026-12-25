@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Refrain
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -34,8 +34,6 @@ def line (t : f.Play) (l : Side z) (V : (z.X l.s).Flag) (p : ℝˢ) :=
 variable {t : f.Play} {l r : Side z} {V : (z.X l.s).Flag}
 
 
-variable [Soundness]
-
 theorem movement_full (a : f.Face l) (x : t.Presents l V) :
     (t.movement l V l.s).val =ₐ[f.m.v] power l V := by
   have g : l.s.Good k.f := by xtrop only [a.good,f.range]
@@ -44,13 +42,11 @@ theorem movement_full (a : f.Face l) (x : t.Presents l V) :
   xrtrop only [(x.portrait.weave_dist g).ntr,(i.weave_dist g).ntr,f.range,a.radius]
 
 
-omit [Soundness] in
 private theorem val_dot {G m : Scale} (h : m ≤ G) {a b c : ℝˢ} {x y : G.R}
     (ha : m.Mod a) (hb : m.Mod b) (e : x.val =ₐ[m.v] c) :
     (G.res a * x + G.res b * y).val =ₐ[m.v] a * c + b * y.val := by
   have i : ((G.res a).val - a) * x.val =ₐ[m.v] 0 := by xrtrop
   have j : ((G.res b).val - b) * y.val =ₐ[m.v] 0 := by xrtrop
-  have l : a * (x.val - c) =ₐ[m.v] 0 := by xtrop
   rw [Scale.R.val_add, Scale.R.val_mul,Scale.R.val_mul]
   xtrop
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,14 +13,11 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param
 
-omit [PlaceAPI] in
 theorem Param.charge_panel (z : Archive) (p : Param) :
     (p.panel (Dot z.E)).charge + L z.rankR p = J z.rankR p := by
   rw [J_eq]
@@ -60,8 +58,6 @@ theorem halo_tails (g : ∀ p q, (F.sky s p).UI (F.sky s q)) (u p q) :
   rw [halo_move,halo_move]
   constructor <;> intro a pos big <;> rw [Arena.Obj.Iso.tail] <;>
     exact (g ..).pos pos big
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 theorem rig
     (coup : F.Coupons) (gg : F.Gauges) (l : F.Lease) (h : Needle s)

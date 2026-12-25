@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
 
 /-!
 # Base change: going back
@@ -57,9 +59,9 @@ theorem canAdjust (h : Forward p J)
     rwₒ [s, Map.arr_comp, Map.arr_comp, Map.arr_mul, Map.arr_comp, Map.arr_comp,
       Map.arr_mul, h.split, h.arr, id_comp]
 
-theorem inverse [Strictifier] [J.IsEquiv] (h : Forward p J) :
+theorem inverse [J.IsEquiv] (h : Forward p J) :
     ∃ F : D.Map W, F.Over p ∧ F.c.IsEquiv := by
-  obtain ⟨F, α, o, i, -, -⟩ := Strictifier.adjust
+  obtain ⟨F, α, o, i, -, -⟩ := CanAdjust.exists_map
     (h.canAdjust J.quasi _ J.isIso_quasiTarget J.monoidal_quasiTarget)
   have z := Map.Trans.isIso_inv i (fun _ _ => by wt)
   exact ⟨F, o, z.isEquiv z.respects (fun _ _ => by wt)⟩

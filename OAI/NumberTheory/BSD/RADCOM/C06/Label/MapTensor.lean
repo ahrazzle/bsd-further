@@ -48,8 +48,4 @@ lemma tensorLeft (h : l.MapsLabel L M) (hx : l'.src = X') (hy : l'.tgt = Y') :
 
 end Link.MapsLabel
 
-variable (F) [F.PP] [F.LengthPreserving]
-
-variable [F.StrictMul]
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

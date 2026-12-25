@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Inoculate
@@ -63,11 +64,11 @@ private lemma orbit (x : Grid J.d) (σ : J.Gal) :
   rw [← AlgEquiv.mul_apply, ← pow_add, show i.val + (j.val-i.val) = j.val by omega,
     read, read, e]
 
-lemma drop_ne [PlaceAPI] (x : Grid J.d) : J.drop x ≠ 0 := by
+lemma drop_ne (x : Grid J.d) : J.drop x ≠ 0 := by
   rw [drop, float, ← add_assoc]
   exact J.inoculated_ne _ (orbit J x)
 
-lemma drop_lower [PlaceAPI] (x : Grid J.d)
+lemma drop_lower (x : Grid J.d)
     {p : Nat.Primes} (hp : J.Test p) (v : FinEmb J.K p) :
     1 ≤ ‖v (J.drop x)‖ := by
   rw [drop, float, ← add_assoc]
@@ -94,7 +95,7 @@ lemma clear_float : E.Clear (4 + (J.k : ℝ)^64) (J.incl J.float) := by
     rw [inoculant_unit]
     exact E.one_le_allow _ (by positivity)
 
-variable (x : Grid J.d) (hz : E.Clear ((J.k : ℝ)^64) (E.T.zeta (x + J.b)))
+variable (x : Grid J.d) (hz : E.Clear ((J.k : ℝ) ^ 64) (E.T.zeta (x + J.b)))
 include hz
 
 lemma clear_drop : E.Clear ((J.k : ℝ)^100) (J.incl (J.drop x)) := by
@@ -107,7 +108,7 @@ lemma clear_drop : E.Clear ((J.k : ℝ)^100) (J.incl (J.drop x)) := by
     rw [pow_succ _ 64]
     nlinarith [one_le_pow₀ (n := 64) o]
 
-lemma drop_unit [PlaceAPI] {p : Nat.Primes} (hp : J.Test p) (v : FinEmb J.K p) :
+lemma drop_unit {p : Nat.Primes} (hp : J.Test p) (v : FinEmb J.K p) :
     ‖v (J.drop x)‖ = 1 := by
   have h := J.clear_drop x hz (.fin (J.fin v))
   rw [World.v_fin, fin_incl, Base.allow_fin, ite_eq_right hp.1] at h

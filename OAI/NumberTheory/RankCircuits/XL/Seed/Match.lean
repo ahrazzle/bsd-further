@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Dispatcher
@@ -56,8 +57,7 @@ lemma den_cycl {g} (h : g ∈ d.b.den) : cycl₁ p g = 1 := by
 lemma fixed_spark {g} (h : g ∈ d.b.den) (x : k) : g (spark x) = spark x := by
   rw [spark_move,d.den_cycl h,Units.val_one,one_mul]
 
-def view (q : Nat.Primes) (g : GQ) : QB →+* QL q :=
-  (via q).comp (g⁻¹).toRingEquiv.toRingHom
+def view (q : Nat.Primes) (g : GQ) : QB →+* QL q := (via q).comp (g⁻¹).toRingEquiv.toRingHom
 
 lemma view_mul (q t g x) : view q (t*g) (t x) = view q g x := by
   change via q ((t*g)⁻¹ (t x)) = _
@@ -144,7 +144,7 @@ structure Tuning (s : Salvo K S p) where
   pos : 0 < r
   lt : r < 1
   le : r ≤ s.radius
-  enter : ∀ x : Token K, Soft S r (x.raw-1) → x ∈ s.new.U
+  enter : ∀ x : Token K, Soft S r (x.raw - 1) → x ∈ s.new.U
 
 lemma tuning (s : Salvo K S p) : Nonempty (Tuning s) := by
   obtain ⟨r,h,e⟩ := s.new.open_ball
@@ -154,7 +154,7 @@ lemma tuning (s : Salvo K S p) : Nonempty (Tuning s) := by
 
 variable {s : Salvo K S p} (u : Tuning s)
 
-def station : S := ⟨p,d.hm⟩
+def station : S := ⟨p, d.hm⟩
 
 lemma gate (x : Token K)
     (h : ∀ (q : S) g, Close q.val g u.r (d.b x.raw) 1) : x ∈ s.new.U := by
@@ -174,8 +174,8 @@ lemma familiar (x : Token K) (m : x ∈ s.old.U) (q : S) g :
     rw [map_sub d.b,map_one] at e; exact e⟩
 
 def Match (z : S → GQ → k) (m : s.Circle T) :=
-  ∃ (y : QB) (x : Token K), s.Sign T x m ∧ y^(p:ℕ) = d.b x.raw ∧
-    ∀ (q : S) g, Close q.val g u.r y (spark (z q g))
+  ∃ (y : QB) (x : Token K),
+    s.Sign T x m ∧ y ^ (p : ℕ) = d.b x.raw ∧ ∀ (q : S) g, Close q.val g u.r y (spark (z q g))
 
 namespace Match
 variable {d u} {z z' : S → GQ → ZMod p} {m m' : s.Circle T}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Rack
 import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.BuildAb
@@ -29,18 +30,15 @@ lemma Track.eval_eq (ha : Track a X Y f) (i) : eval a i = f i :=
 
 variable (C)
 
-def pt (i : N.V) : (cat C N).Map C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob X := obj X i
-  arr a := eval a i
-  src_arr a := ((spec a).typed i).src
-  tgt_arr a := ((spec a).typed i).tgt
-  arr_id' X _ := (Track.id X).eval_eq i
-  arr_add' _ g p _ _ := ((spec_on p).add (spec g)).eval_eq i
-  arr_comp' b _ e _ _ _ := ((spec b).comp (spec_on ⟨rfl,e⟩)).eval_eq i
+def pt (i : N.V) : (cat C N).Map C :=
+  Sheet.Map.ofTotal
+    (fun X => obj X i)
+    (fun a => eval a i)
+    (fun a => ((spec a).typed i).src)
+    (fun a => ((spec a).typed i).tgt)
+    (fun X => (Track.id X).eval_eq i)
+    (fun _ g p => ((spec_on p).add (spec g)).eval_eq i)
+    (fun b _ e => ((spec b).comp (spec_on ⟨rfl,e⟩)).eval_eq i)
 
 def edge (e : N.E) : (pt C (N.src e)).Trans (pt C (N.tgt e)) where
   dom _ := trivial

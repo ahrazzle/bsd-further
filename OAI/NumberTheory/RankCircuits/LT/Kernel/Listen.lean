@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.VoiceSpace
@@ -18,12 +19,17 @@ attribute [local instance] room_light room_open
 variable [Fact (0 < s)]
 variable {A T D : Amp (GL2 (Ade K))}
 
-private def row (a : Soft s A) (x : G) : voices K s :=
-  ⟨fun y => star (sheet s A x y), by
-    obtain ⟨M,h⟩ := a.bound
-    exact ⟨(continuous_sheet s A continuous_const continuous_id).star,
+private def row (a : Soft s A) (x : G) : voices K s := ⟨
+  fun y => star (sheet s A x y),
+  by
+    obtain ⟨M, h⟩ := a.bound
+    exact ⟨
+      (continuous_sheet s A continuous_const continuous_id).star,
       fun γ y => congrArg star (sheet_row s A x γ y),
-      M,fun y => (norm_star _).trans_le (h x y)⟩⟩
+      M,
+      fun y => (norm_star _).trans_le (h x y)
+    ⟩
+⟩
 
 namespace Soft
 

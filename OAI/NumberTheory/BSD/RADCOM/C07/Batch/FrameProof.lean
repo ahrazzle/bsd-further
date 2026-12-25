@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
@@ -10,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Pen Cones Eul
@@ -18,11 +18,11 @@ set_option linter.unusedSectionVars false
 
 namespace Kit
 
-variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+variable
+  {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-  {P : GoodSet} [W.RRegular P] {k : Kit T W P}
-  {L : Arena T W P} {D : Finset Draw}
-  [VMark.JointTheory]
+  {P : GoodSet} [W.RRegular P]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [VMark.JointTheory]
 
 private theorem frame (h : k.Active L D) : k.Frame L D := by
   let v := W.vertex P (.slot L.B L.w)
@@ -31,12 +31,14 @@ private theorem frame (h : k.Active L D) : k.Frame L D := by
   have sub : L.fieldDom D ⊆ (L.v.joint (legs D)).dom := by
     rw [j.joint_pd.dom]
     exact dpHull_subset
-  have ff : (L.fieldRF D).Fine :=
-    ⟨j.joint_pd.toEx.over sub (tail_domain ..), j.joint_pd.toLinear.over sub,
-      ⟨_, tail_self h.plays.field_dp⟩⟩
-  obtain ⟨bf,prod⟩ := VMark.JointTheory.action ff
-    (k.tests.fine h.plays.compatible.batch)
-    (by rw [k.tests.supp h.plays.compatible.batch]; exact h.plays.fresh.disjoint)
+  have ff : (L.fieldRF D).Fine := ⟨
+    j.joint_pd.toEx.over sub (tail_domain ..),
+    j.joint_pd.toLinear.over sub,
+    ⟨_, tail_self h.plays.field_dp⟩
+  ⟩
+  obtain ⟨bf, prod⟩ :=
+    VMark.JointTheory.action ff (k.tests.fine h.plays.compatible.batch)
+      (by rw [k.tests.supp h.plays.compatible.batch]; exact h.plays.fresh.disjoint)
   exact {
     vertical := ⟨vp.toEx.pushT v, vp.toLinear.pushT v, vp.supp, vp.dom⟩
     slot := j.slot_pd _ _

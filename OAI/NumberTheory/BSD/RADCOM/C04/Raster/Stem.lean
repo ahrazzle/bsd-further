@@ -26,8 +26,7 @@ variable {s : Study} {x y : TI} {l : Wall}
 namespace Study
 variable (s : Study)
 
-private def walls (w : WI) : s.L :=
-  ⨆ l : w.support, (s.sweep default l (w l)).cut
+private def walls (w : WI) : s.L := ⨆ l : w.support, (s.sweep default l (w l)).cut
 
 /-- Index cut. -/
 def stem (x : TI) : s.L := s.walls x.1 ⊔ s.X.dcut x.2
@@ -37,9 +36,6 @@ private lemma walls_zero : s.walls 0 = ⊥ := by
 
 private lemma stem_zero_wall (d : DI) :
     s.stem (0, d) = s.X.dcut d := by simp [stem, walls_zero]
-
-lemma stem_zero : s.stem 0 = ⊥ :=
-  (s.stem_zero_wall 0).trans s.dcut_zero
 
 private lemma walls_le {w : WI} {z : s.L} (h : ∀ l ∈ w.support,
     (s.sweep default l (w l)).cut ≤ z) : s.walls w ≤ z :=
@@ -124,7 +120,7 @@ private lemma remainder_loss {j} (hj : h.r.row j = l.1) (t : ℝ) :
   rw [s.remainder_live h.live, Study.remainder, s.p.w_wall, max_eq_left h.live.pos.le]
   exact h.loss hj t
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
 private lemma le_ker (hy : s.p.Index s.E y) (hyx : y ≤ x) :
     s.stem y ≤ h.p.ker := by
@@ -144,7 +140,7 @@ private lemma exact_ker_of_ge (hx : 1 - s.remainder x ≤ len (s.stem x)) :
 end Hatch
 
 namespace Study
-variable [GeometryAPI] [ProjectionAPI] (s : Study)
+variable [GeometryAPI] (s : Study)
 
 private lemma step (hx : s.p.Index s.E x) (hr : Ray s.p.g l.1) (hl : x.1 l = 0)
     {t : ℝ} (ht : 0 < t)
@@ -185,7 +181,7 @@ lemma stem_top (hx : s.p.Index s.E x) (hd : ¬ s.p.Live s.E x) :
 
 end Study
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
 lemma Hatch.ker (h : Hatch s x) : h.p.ker = s.stem x :=
   (h.exact_ker_of_ge (s.stem_lower h.live.index)).symm
@@ -264,8 +260,8 @@ lemma stem_digit (p : Nat.Primes) {t : ℝ} (ht : 0 ≤ t) :
     sup_assoc, sup_eq_right.mpr (s.dcut_mono h.digit_nonneg (le_add_of_nonneg_right hd))]
 
 /-- Image of a wall increment. -/
-@[expose] def ledge (l : Wall) (t : ℝ) : h.Y.L :=
-  h.p.map (s.stem (x + TI.wall l.1 l.2 t))
+@[expose]
+def ledge (l : Wall) (t : ℝ) : h.Y.L := h.p.map (s.stem (x + TI.wall l.1 l.2 t))
 
 /-- Width conditions for a mixed test on a wall increment. -/
 structure Faced (l : Wall) (j : s.Ax) (t : ℝ) : Prop where
@@ -279,7 +275,7 @@ namespace Faced
 variable {h} {j : s.Ax} {t : ℝ} (hf : h.Faced l j t)
 include hf
 
-omit [GeometryAPI] [ProjectionAPI] in
+omit [GeometryAPI] in
 lemma index : s.p.Index s.E (x + TI.wall l.1 l.2 t) :=
   h.live.index.add (TI.legal_wall hf.ray.toNormed hf.ray.cols l.2 hf.pos.le hf.rat)
 

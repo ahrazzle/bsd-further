@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Engine
 public import OAI.NumberTheory.RankCircuits.LT.Match.Mist
@@ -14,7 +15,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 namespace Side
@@ -55,7 +57,7 @@ lemma forge {A} (a : P.Mist A) {j} (hs : m.plain j) (freq : m.freq j = -2)
 end Side
 
 namespace Setup
-variable {t : Flight K E} [FiniteLaw] [Arch.Law] (p : Setup t S)
+variable {t : Flight K E} [Arch.Law] (p : Setup t S)
 
 lemma tail_ticket : p.desk.Safe ∅ p.up.tail p.down.tail := by
   refine Desk.Safe.lim (p.up.clip_limit Function.surjective_id)
@@ -76,17 +78,19 @@ lemma middle_match {A B} (h : p.desk.Safe ∅ A B) {L} (v : p.score.Valid L) (N 
   ((p.shots_ticket v).mul ((h.mul p.R_ticket).pow N)).check
 
 /-- There are safe engines with same response. -/
-theorem forge {a} (peak : Peak p a) :
-    ∃ A B r, p.up.Engine A r ∧ p.down.Engine B r ∧ p.desk.Safe ∅ A B := by
-  obtain ⟨q,hq,w,f,hs,b,ne,bu,bd⟩ := Arch.Law.annihilate t peak.summit.ac S p.cofin
-    (fun _ h => (p.good h).under t.i) (fun _ => p.good)
-    _ peak.summit.aux p.up.windows p.down.windows
-  let j : Key E S := ⟨q,hq,w⟩
+theorem forge {a} (peak : Peak p a)
+    : ∃ A B r, p.up.Engine A r ∧ p.down.Engine B r ∧ p.desk.Safe ∅ A B := by
+  obtain ⟨q, hq, w, f, hs, b, ne, bu, bd⟩ :=
+    Arch.Law.annihilate t peak.summit.ac S p.cofin
+      (fun _ h => (p.good h).under t.i)
+      (fun _ => p.good)
+      _ peak.summit.aux p.up.windows p.down.windows
+  let j : Key E S := ⟨q, hq, w⟩
   have s : p.score.plain j := hs
   have freq : p.score.freq j = -2 := (peak.freq j).symm.trans f
-  obtain ⟨_,_,mu,md,k⟩ := p.mist_pair
-  exact ⟨_,_,_, Side.forge mu s freq bu ne, Side.forge md s freq bd ne,
-    k.mul (p.chime_ticket s b)⟩
+  obtain ⟨_, _, mu, md, k⟩ := p.mist_pair
+  exact
+    ⟨_, _, _, Side.forge mu s freq bu ne, Side.forge md s freq bd ne, k.mul (p.chime_ticket s b)⟩
 
 end Setup
 

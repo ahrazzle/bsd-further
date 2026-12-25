@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
@@ -18,14 +19,16 @@ variable {T : Tower} {C : Sheet} {J : Type}
 section
 variable (W : WallRep C J) (m : MarkMap T C) (s : Finset ℕ)
 
-@[simp] theorem wallPD_dom : (W.wallPD m s).dom = pdDom s :=
-  hull_wallDom s
+@[simp]
+theorem wallPD_dom : (W.wallPD m s).dom = pdDom s := hull_wallDom s
 
-/-- Penetration of the wall-PD grid into a full pencil module:
-the action of the marker extends. -/
+/--
+Penetration of the wall-PD grid into a full pencil module:
+the action of the marker extends.
+-/
 structure WallPencil [C.Linear KB] (F : Pen T C) : Prop extends F.PD s where
   obj {A} : A.WallPD s → F.obj A = W.X A
-  map {A B x} : A.WallPD s → B.WallPD s → x ∈ T.H (B-A) → F.map A B x = m (B-A) A x
+  map {A B x} : A.WallPD s → B.WallPD s → x ∈ T.H (B - A) → F.map A B x = m (B - A) A x
 end
 
 variable {W : WallRep C J} {m : MarkMap T C} {s : Finset ℕ}

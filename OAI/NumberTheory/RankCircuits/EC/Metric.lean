@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.MetricAt
 
@@ -5,8 +6,8 @@ public import OAI.NumberTheory.RankCircuits.EC.MetricAt
 # Metric estimates
 
 Slack factor `Geo.slack w` is one at good finite places, at most
-`max 2 Cgeo` elsewhere. `mist` automates `delta`/`rho` comparison with slack.
-For a good place give `E.slack_good` to `mist`.
+`max 2 Cgeo` elsewhere. It bounds `delta` in terms of `rho` and conversely.
+At a good place `E.slack_good` gives the exact slack.
 -/
 
 @[expose] public section
@@ -28,21 +29,22 @@ lemma logN_add_tors (P) {Q} (hq : IsOfFinAddOrder Q) : E.logN w (P+Q) = E.logN w
 
 lemma delta_nonneg (P) : 0 ≤ E.delta w P := by
   obtain ⟨z,rfl⟩ := pr_surjective P
-  mist only [E.metric w z]
+  lcash only [E.metric w z]
 
 @[simp] lemma delta_eq_zero (P) : E.delta w P = 0 ↔ P = 0 := by
   obtain ⟨z,rfl⟩ := pr_surjective P
-  mist +canonProp only [E.metric w z,E.T.sigma_eq_zero z]
+  rw [← E.T.sigma_eq_zero z, ← w.v.eq_zero, E.metric w z, mul_eq_zero,
+    or_iff_left (Real.exp_pos _).ne']
 
 lemma delta_pos {P} (hp : P ≠ 0) : 0 < E.delta w P :=
   lt_of_le_of_ne (E.delta_nonneg ..) (Ne.symm ((E.delta_eq_zero ..).not.mpr hp))
 
-@[simp, mist_rule] lemma delta_zero : E.delta w 0 = 0 := (E.delta_eq_zero ..).mpr rfl
+@[simp, cash_rule] lemma delta_zero : E.delta w 0 = 0 := (E.delta_eq_zero ..).mpr rfl
 
-@[simp, mist_rule] lemma delta_neg (P) : E.delta w (-P) = E.delta w P := by
+@[simp, cash_rule] lemma delta_neg (P) : E.delta w (-P) = E.delta w P := by
   obtain ⟨z,rfl⟩ := pr_surjective P
   have a := E.metric w (-z); rw [map_neg, logN_neg,Theta.sigma_neg] at a
-  mist only [a,E.metric w z]
+  lcash only [a,E.metric w z]
 
 def StandardAt : World → Prop
   | .inf _ => False
@@ -62,15 +64,15 @@ lemma slack_good {p : Nat.Primes} (e : ℂ ≃+* Cp p) (h : E.Good p) :
 @[simp] lemma slack_inf (g) : E.slack (.inf g) = max 2 (E.Cgeo : ℝ) :=
   ite_eq_right (fun h ↦ h)
 
-@[mist_rule rhs] lemma slack_basic :
+@[cash_rule rhs] lemma slack_basic :
     1 ≤ E.slack w ∧ w.loss 2 ≤ E.slack w := by
   cases w with
-  | inf => rw [slack_inf]; mist only
-  | fin => rw [World.loss_fin,slack]; split <;> mist only
+  | inf => rw [slack_inf]; xtrop +cash only
+  | fin => rw [World.loss_fin,slack]; split <;> xtrop +cash only
 
 lemma one_le_slack : 1 ≤ E.slack w := (E.slack_basic w).1
 
-lemma slack_max : E.slack w ≤ max 2 (E.Cgeo : ℝ) := by unfold slack; split <;> mist only
+lemma slack_max : E.slack w ≤ max 2 (E.Cgeo : ℝ) := by unfold slack; split <;> cash only
 
 lemma Cgeo_ge : (1:ℝ) ≤ E.Cgeo := by exact_mod_cast E.Cgeo_pos
 
@@ -81,27 +83,27 @@ lemma delta_x {P} (hp : P ≠ 0) :
   by_cases h : E.StandardAt w
   · cases w with
     | inf => exact h.elim
-    | fin e => rw [World.v_fin,E.x_exact e P hp (.inl h)]; mist only
+    | fin e => rw [World.v_fin,E.x_exact e P hp (.inl h)]; xtrop +cash only
   · obtain ⟨l,r⟩ := E.x_metric w P hp
     rw [slack,ite_eq_right h]
-    mist only [l,r,E.Cgeo_ge]
+    xtrop +cash only [l,r,E.Cgeo_ge]
 
-@[mist_rule] lemma delta_compare (P) :
+@[cash_rule lhs] lemma delta_compare (P) :
     E.delta w P ≤ E.slack w * E.rho w P ∧
     E.rho w P ≤ E.slack w * E.delta w P := by
   rcases eq_or_ne P 0 with rfl|hp
   · simp
   have pos := E.delta_pos w hp
   cases w with
-  | fin e => mist only [pos,E.delta_x (.fin e) hp,E.rho_x (.fin e) hp]
+  | fin e => constructor <;> lcash only [pos,E.delta_x (.fin e) hp,E.rho_x (.fin e) hp]
   | inf g =>
     rw [Model.rho_inf,slack_inf]
-    mist only [pos,E.arch_upper g P,E.arch_lower g P,E.Cgeo_ge]
+    xtrop +cash only [pos,E.arch_upper g P,E.arch_lower g P,E.Cgeo_ge]
 
-lemma delta_le (P) : E.delta w P ≤ E.slack w := by mist only
+lemma delta_le (P) : E.delta w P ≤ E.slack w := by cash only
 
 lemma delta_good {p : Nat.Primes} (e : ℂ ≃+* Cp p) (h : E.Good p) (P) :
-    E.delta (.fin e) P = E.rho (.fin e) P := by mist only [E.slack_good e h]
+    E.delta (.fin e) P = E.rho (.fin e) P := by cash only [E.slack_good e h]
 
 lemma delta_small [Mist.Ultra w.v] {P} (h : E.rho w P < 1) :
     E.delta w P = E.rho w P := by
@@ -111,9 +113,9 @@ lemma delta_small [Mist.Ultra w.v] {P} (h : E.rho w P < 1) :
     rcases eq_or_ne P 0 with rfl|hp
     · simp
     have x := E.rho_x (.fin e) hp
-    have y := E.x_exact e P hp (.inr (by rw [←World.v_fin]; mist only [x,h]))
+    have y := E.x_exact e P hp (.inr (by rw [←World.v_fin]; cash only [x,h]))
     rw [←World.v_fin] at y
-    mist only [x,y]
+    cash only [x,y]
 
 lemma chordal {P Q} (hp : P ≠ 0) (hq : Q ≠ 0) :
     E.delta w P ^ 2 * E.delta w Q ^ 2 * w.v (E.T.x P - E.T.x Q) =
@@ -123,7 +125,7 @@ lemma chordal {P Q} (hp : P ≠ 0) (hq : Q ≠ 0) :
   have e := congrArg w.v (E.T.add_sigma' hp hq)
   rw [map_mul,map_mul,map_mul,map_pow,map_pow,metric,metric,metric,metric,map_add,map_sub,
     ←neg_sub (E.T.x (pr z))] at e
-  mist only [e,E.quadratic w (pr z) (pr u)]
+  lcash only [e,E.quadratic w (pr z) (pr u)]
 
 lemma v_psi (z u) : w.v (E.T.psi z u) =
     E.delta w (pr u + pr z) * Real.exp (E.logN w (pr u + pr z)) := by
@@ -132,21 +134,25 @@ lemma v_psi (z u) : w.v (E.T.psi z u) =
 lemma v_coeff :
     w.v (E.a:ℂ) ≤ E.slack w ∧ w.v (E.b:ℂ) ≤ E.slack w := by
   cases w with
-  | fin => mist only
+  | fin => xtrop +cash only
   | inf =>
     rw [slack_inf]
     have h : |(E.a:ℝ)|+|(E.b:ℝ)| ≤ E.Cgeo := by
       simpa using Nat.cast_le (α := ℝ) |>.mpr E.coeff
-    mist only [h]
+    xtrop +cash only [h]
 
-attribute [local mist_rule] World.v_add
+attribute [local cash_rule lhs] World.v_add
 
 lemma delta_xy (P) :
     E.delta w P ^ 2 * w.v (E.T.x P) ≤ E.slack w ∧
     E.delta w P ^ 3 * w.v (E.T.y P) ≤ E.slack w ^ 5 := by
   rcases eq_or_ne P 0 with rfl|hp
-  · mist only
-  mist only [E.delta_x w hp, congrArg w.v (show _ = _ from E.on hp),E.v_coeff w]
+  · xtrop +cash only
+  refine ⟨by cash only [E.delta_x w hp], ?_⟩
+  have cube : w.v (E.T.y P) ^ 2 ≤ E.slack w ^ 3 * max 1 (w.v (E.T.x P)) ^ 3 := by
+    rw [← map_pow, show E.T.y P ^ 2 = _ from E.on hp]
+    lcash only [E.v_coeff w]
+  lcash only [E.delta_x w hp, cube]
 
 lemma slope_three {P Q} (hp : P ≠ 0) (hq : Q ≠ 0) (hne : P+Q ≠ 0)
     {r} (p : 0 ≤ r) (a : r ≤ E.delta w P) (b : r ≤ E.delta w Q)
@@ -154,7 +160,10 @@ lemma slope_three {P Q} (hp : P ≠ 0) (hq : Q ≠ 0) (hne : P+Q ≠ 0)
     w.v (E.T.slope P Q) * r ≤ E.slack w ^ 2 := by
   have e : E.T.slope P Q ^ 2 = E.T.x (P+Q) + E.T.x P + E.T.x Q := by
     rw [(E.chord hp hq hne).sum]; ring
-  mist only [congrArg w.v e,(E.delta_xy w P).1,(E.delta_xy w Q).1,(E.delta_xy w (P+Q)).1,p,a,b,c]
+  have bound {R} (hr : r ≤ E.delta w R) : r ^ 2 * w.v (E.T.x R) ≤ E.slack w :=
+    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ p hr 2) (w.v.nonneg _)).trans
+      (E.delta_xy w R).1
+  lcash only [congrArg w.v e,bound a,bound b,bound c,p]
 
 lemma X_bounds (z) :
     let H := Real.exp (2 * E.logN w (pr z))
@@ -163,14 +172,14 @@ lemma X_bounds (z) :
   dsimp only
   rw [metric]
   rcases eq_or_ne (pr z) 0 with h|h
-  · rw [E.T.X_period h,h,logN_zero]; mist only
+  · rw [E.T.X_period h,h,logN_zero]; constructor <;> lcash only
   rw [E.T.X_of_ne h,map_mul,map_pow,metric]
-  mist only [E.delta_x w h]
+  constructor <;> lcash only [E.delta_x w h]
 
 lemma Y_bound (z) : w.v (E.T.Y z) ≤ E.slack w ^ 5 * Real.exp (3 * E.logN w (pr z)) := by
   rcases eq_or_ne (pr z) 0 with h|h
-  · rw [E.T.Y_period h,h,logN_zero]; mist only [w.v_eps h]
+  · rw [E.T.Y_period h,h,logN_zero]; lcash only [w.v_eps h]
   rw [E.T.Y_of_ne h,map_mul,map_pow,metric]
-  mist only [(E.delta_xy w (pr z)).2]
+  lcash only [(E.delta_xy w (pr z)).2]
 
 end OAI.NumberTheory.RankCircuits.EC.Geo

@@ -1,5 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
+
+/-!
+# Relaxed limits of degrees
+
+`VRelax l rep d D` says that `D` is the largest limit of the degrees `d i` along
+representatives, for values in any ordered topological space. `Relax` is the
+real-valued case together with a uniform upper bound, which provides the
+compactness used below.
+-/
 
 @[expose] public section
 noncomputable section
@@ -8,13 +18,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 
 open Filter Set Topology
 
-variable {ι : Type*} {L : ι → Type*} {X : Type*}
-variable (l : Filter ι) (rep : (∀ i, L i) → X → Prop)
-  (d : ∀ i, Deg (L i) ℝ) (D : Deg X ℝ)
+section General
 
-/-- Uniform eventual upper bound on degrees. -/
-def RelaxBdd : Prop :=
-  ∃ C : ℝ, ∀ᶠ i in l, ∀ ⦃x⦄, (d i).Reg x → (d i).deg x ≤ C
+variable {ι : Type*} {L : ι → Type*} {X V : Type*} [TopologicalSpace V]
+variable (l : Filter ι) (rep : (∀ i, L i) → X → Prop) (d : ∀ i, Deg (L i) V) (D : Deg X V)
 
 /-- Recovering representatives: regular and attaining relaxed degree. -/
 structure Recover (xs : ∀ i, L i) (x : X) : Prop where
@@ -23,48 +30,18 @@ structure Recover (xs : ∀ i, L i) (x : X) : Prop where
   ev : ∀ᶠ i in l, (d i).Reg (xs i)
   lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 (D.deg x))
 
-structure Relax : Prop where
-  bdd : RelaxBdd l d
-  lower {xs x s} (h : rep xs x) (ev : ∀ᶠ i in l, (d i).Reg (xs i))
-    (lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s)) :
-    D.Reg x ∧ s ≤ D.deg x
-  upper {x} (hx : D.Reg x) : ∃ xs, Recover l rep d D xs x
-
 /-- Values attainable at representatives of x. -/
-def realizable (x : X) : Set ℝ :=
+def realizable (x : X) : Set V :=
   {s | ∃ xs, rep xs x ∧ (∀ᶠ i in l, (d i).Reg (xs i)) ∧
       Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s)}
 
-/-- Concrete relaxed degree (works when suprema are attained). -/
-def relax : Deg X ℝ where
-  Reg x := (realizable l rep d x).Nonempty
-  deg x := sSup (realizable l rep d x)
-
 variable {l rep d D} {xs : ∀ i, L i} {x : X}
-
-lemma Relax.lower' (h : Relax l rep d D) {s} (hs : s ∈ realizable l rep d x) :
-    D.Reg x ∧ s ≤ D.deg x := by
-  obtain ⟨_, hrep, hev, hlim⟩ := hs
-  exact h.lower hrep hev hlim
 
 lemma Recover.mem (h : Recover l rep d D xs x) : D.deg x ∈ realizable l rep d x :=
   ⟨xs, h.rep, h.ev, h.lim⟩
 
-lemma Relax.greatest (h : Relax l rep d D) (hx : D.Reg x) :
-    IsGreatest (realizable l rep d x) (D.deg x) := by
-  obtain ⟨_, hxs⟩ := h.upper hx
-  exact ⟨hxs.mem, fun _ hs => (h.lower' hs).2⟩
-
-lemma Relax.same_relax (h : Relax l rep d D) : D.Same (relax l rep d) where
-  iff _ := ⟨fun hx => ⟨_, (h.greatest hx).1⟩, fun ⟨_, hs⟩ => (h.lower' hs).1⟩
-  eq hx := (h.greatest hx).csSup_eq.symm
-
-lemma Relax.same {E} (h : Relax l rep d D) (h' : Relax l rep d E) : D.Same E := by
-  have h1 x := (h.same_relax.iff x).trans (h'.same_relax.iff x).symm
-  exact ⟨h1, fun {x} hx => (h.same_relax.eq hx).trans (h'.same_relax.eq ((h1 x).mp hx)).symm⟩
-
 lemma Recover.congr (h : Recover l rep d D xs x)
-    {rep' : (∀ i, L i) → X → Prop} {d' : ∀ i, Deg (L i) ℝ} {E : Deg X ℝ}
+    {rep' : (∀ i, L i) → X → Prop} {d' : ∀ i, Deg (L i) V} {E : Deg X V}
     (hrep : rep' xs x) (hs : ∀ᶠ i in l, (d i).Same (d' i)) (he : D.Same E) :
     Recover l rep' d' E xs x where
   rep := hrep
@@ -83,16 +60,72 @@ lemma Recover.congr_xs (h : Recover l rep d D xs x)
     filter_upwards [h.ev, e] with i hi ei using ei ▸ hi
   lim := h.lim.congr' (e.mono fun _ hi => congrArg _ hi)
 
-lemma Relax.congr (h : Relax l rep d D) {d' : ∀ i, Deg (L i) ℝ} {E : Deg X ℝ}
+variable [PartialOrder V]
+
+variable (l d) in
+/-- Uniform eventual upper bound on degrees. -/
+def RelaxBdd : Prop := ∃ C : V, ∀ᶠ i in l, ∀ ⦃x⦄, (d i).Reg x → (d i).deg x ≤ C
+
+variable (l rep d D) in
+structure VRelax : Prop where
+  lower
+    {xs x s} (h : rep xs x) (ev : ∀ᶠ i in l, (d i).Reg (xs i))
+    (lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s))
+    : D.Reg x ∧ s ≤ D.deg x
+  upper {x : X} (hx : D.Reg x) : ∃ xs, Recover l rep d D xs x
+
+variable (l rep d) in
+/-- Concrete relaxed degree (works when greatest realizable values exist). -/
+def relax [Nonempty V] : Deg X V where
+  Reg x := (realizable l rep d x).Nonempty
+  deg x := Classical.epsilon (IsGreatest (realizable l rep d x))
+
+lemma VRelax.lower' (h : VRelax l rep d D) {s} (hs : s ∈ realizable l rep d x) :
+    D.Reg x ∧ s ≤ D.deg x := by
+  obtain ⟨_, hrep, hev, hlim⟩ := hs
+  exact h.lower hrep hev hlim
+
+lemma VRelax.greatest (h : VRelax l rep d D) (hx : D.Reg x) :
+    IsGreatest (realizable l rep d x) (D.deg x) := by
+  obtain ⟨_, hxs⟩ := h.upper hx
+  exact ⟨hxs.mem, fun _ hs => (h.lower' hs).2⟩
+
+lemma vRelax_iff : VRelax l rep d D ↔
+    ∀ x, (D.Reg x ↔ (realizable l rep d x).Nonempty) ∧
+      (D.Reg x → IsGreatest (realizable l rep d x) (D.deg x)) := by
+  constructor
+  · intro h x
+    exact ⟨⟨fun hx => ⟨_, (h.greatest hx).1⟩, fun ⟨_, hs⟩ => (h.lower' hs).1⟩, h.greatest⟩
+  · intro h
+    constructor
+    · intro xs x s hxs hev hl
+      have hs : s ∈ realizable l rep d x := ⟨_, hxs, hev, hl⟩
+      have hx := (h x).1.mpr ⟨_, hs⟩
+      exact ⟨hx, ((h x).2 hx).2 hs⟩
+    · intro x hx
+      obtain ⟨xs, hxs, hev, hl⟩ := ((h x).2 hx).1
+      exact ⟨_, hxs, hx, hev, hl⟩
+
+lemma vRelax_relax [Nonempty V]
+    (h : ∀ x, (realizable l rep d x).Nonempty → ∃ m, IsGreatest (realizable l rep d x) m) :
+    VRelax l rep d (relax l rep d) :=
+  vRelax_iff.mpr fun x => ⟨.rfl, fun hx => Classical.epsilon_spec (h x hx)⟩
+
+lemma VRelax.same {E} (h : VRelax l rep d D) (h' : VRelax l rep d E) : D.Same E := by
+  have e x := (vRelax_iff.mp h x).1.trans (vRelax_iff.mp h' x).1.symm
+  exact ⟨e, fun {x} hx => (h.greatest hx).unique (h'.greatest ((e x).mp hx))⟩
+
+lemma VRelax.of_realizable {M : ι → Type*}
+    {rep' : (∀ i, M i) → X → Prop} {e : ∀ i, Deg (M i) V}
+    (h : VRelax l rep d D) (ha : ∀ x, realizable l rep' e x = realizable l rep d x) :
+    VRelax l rep' e D := by
+  refine vRelax_iff.mpr fun x => ?_
+  rw [ha]
+  exact vRelax_iff.mp h x
+
+lemma VRelax.congr (h : VRelax l rep d D) {d' : ∀ i, Deg (L i) V} {E : Deg X V}
     (hs : ∀ᶠ i in l, (d i).Same (d' i)) (he : D.Same E) :
-    Relax l rep d' E where
-  bdd := by
-    obtain ⟨C, hc⟩ := h.bdd
-    refine ⟨C, ?_⟩
-    filter_upwards [hc, hs] with i hi ei
-    intro x hx
-    have hx' := (ei.iff _).mpr hx
-    exact (ei.eq hx').ge.trans (hi hx')
+    VRelax l rep d' E where
   lower hrep ev lim := by
     have ev' := (ev.and hs).mono fun _ hi => (hi.2.iff _).mpr hi.1
     obtain ⟨hx, le⟩ := h.lower hrep ev'
@@ -101,6 +134,29 @@ lemma Relax.congr (h : Relax l rep d D) {d' : ∀ i, Deg (L i) ℝ} {E : Deg X �
   upper hx := by
     obtain ⟨xs, hxs⟩ := h.upper ((he.iff _).mpr hx)
     exact ⟨xs, hxs.congr hxs.rep hs he⟩
+
+end General
+
+variable {ι : Type*} {L : ι → Type*} {X : Type*}
+variable {l : Filter ι} {rep : (∀ i, L i) → X → Prop} {d : ∀ i, Deg (L i) ℝ} {D : Deg X ℝ}
+variable {xs : ∀ i, L i} {x : X}
+
+variable (l rep d D) in
+/-- Relaxation of real degrees with a uniform upper bound. -/
+structure Relax : Prop extends VRelax l rep d D where
+  bdd : RelaxBdd l d
+
+lemma Relax.congr (h : Relax l rep d D) {d' : ∀ i, Deg (L i) ℝ} {E : Deg X ℝ}
+    (hs : ∀ᶠ i in l, (d i).Same (d' i)) (he : D.Same E) :
+    Relax l rep d' E where
+  toVRelax := h.toVRelax.congr hs he
+  bdd := by
+    obtain ⟨C, hc⟩ := h.bdd
+    refine ⟨C, ?_⟩
+    filter_upwards [hc, hs] with i hi ei
+    intro x hx
+    have hx' := (ei.iff _).mpr hx
+    exact (ei.eq hx').ge.trans (hi hx')
 
 section Bound
 variable [l.NeBot]
@@ -120,14 +176,7 @@ lemma RelaxBdd.relax_of_closed (h : RelaxBdd l d)
     (closed : ∀ x, IsClosed (realizable l rep d x)) :
     Relax l rep d (relax l rep d) := by
   obtain ⟨C, hc⟩ := h.realizable_bound rep
-  have hb x : BddAbove (realizable l rep d x) := ⟨C, hc x⟩
-  refine ⟨h, ?_, ?_⟩
-  · intro xs x s hrep ev lim
-    have hs : s ∈ realizable l rep d x := ⟨xs, hrep, ev, lim⟩
-    exact ⟨⟨s, hs⟩, le_csSup (hb x) hs⟩
-  · intro x hx
-    obtain ⟨xs, hrep, ev, lim⟩ := (closed x).csSup_mem hx (hb x)
-    exact ⟨xs, hrep, hx, ev, lim⟩
+  exact ⟨vRelax_relax fun x hx => ⟨_, (closed x).isGreatest_csSup hx ⟨C, hc x⟩⟩, h⟩
 
 end Bound
 
@@ -170,10 +219,9 @@ lemma Relax.recover_of_ge (h : Relax u rep d D) (hrep : rep xs x)
   cases hx'.antisymm hst
   exact ⟨hrep, hx, ev, ht⟩
 
-variable {M : ι → Type*} {Y : Type*}
-  {rep' : (∀ i, M i) → Y → Prop}
-  {d' : ∀ i, Deg (M i) ℝ} {E : Deg Y ℝ}
-  {ys : ∀ i, M i} {y : Y}
+variable
+  {M : ι → Type*} {Y : Type*}
+  {rep' : (∀ i, M i) → Y → Prop} {d' : ∀ i, Deg (M i) ℝ} {E : Deg Y ℝ} {ys : ∀ i, M i} {y : Y}
 
 /-- The sum of two degree terms dominates any limit of lower bounds at
 representatives. In case of equality both representatives recover.
@@ -216,8 +264,7 @@ structure RepLat (rep : (∀ i, L i) → X → Prop) : Prop where
 
 variable [∀ i, Bot (L i)] {u : Ultrafilter ι}
 
-variable (h : Relax u rep d D) (hl : RepLat rep)
-  (hlaw : ∀ᶠ i in u, (d i).Law)
+variable (h : Relax u rep d D) (hl : RepLat rep) (hlaw : ∀ᶠ i in u, (d i).Law)
 include h hl hlaw
 
 lemma Relax.supermod {ys : ∀ i, L i} {y : X}

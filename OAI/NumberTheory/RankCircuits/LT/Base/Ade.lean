@@ -11,8 +11,7 @@ open scoped Classical
 
 open scoped RestrictedProduct
 
-private abbrev package (K : Type) [Field K] [NumberField K] :=
-  Πʳ r : Row, [B K r, B.int K r]
+private abbrev package (K : Type) [Field K] [NumberField K] := Πʳ r : Row, [B K r, B.int K r]
 
 def Ade (K : Type) [Field K] [NumberField K] : Type := package K
 
@@ -27,20 +26,19 @@ instance : CoeFun (Ade K) (fun _ => ∀ r, B K r) := ⟨ap⟩
 @[ext] lemma ext {x y : Ade K} (h : ∀ r, x r = y r) : x = y := Subtype.ext (funext h)
 lemma late (x : Ade K) : ∀ᶠ r in cofinite, x r ∈ B.int K r := x.2
 
-def mk (x : ∀ r, B K r) (h : ∀ᶠ r in cofinite, x r ∈ B.int K r) : Ade K := ⟨x,h⟩
+def mk (x : ∀ r, B K r) (h : ∀ᶠ r in cofinite, x r ∈ B.int K r) : Ade K := ⟨x, h⟩
 
 @[simp] lemma mk_apply (x : ∀ r, B K r) (h) (r) : mk x h r = x r := by rfl
 
-@[no_expose] instance : CommRing (Ade K) := inferInstanceAs (CommRing (package K))
-@[no_expose] instance : TopologicalSpace (Ade K) := inferInstanceAs (TopologicalSpace (package K))
+@[no_expose]
+instance : CommRing (Ade K) := inferInstanceAs (CommRing (package K))
+@[no_expose]
+instance : TopologicalSpace (Ade K) := inferInstanceAs (TopologicalSpace (package K))
 
-private local instance op : Fact (∀ r, IsOpen (B.int K r : Set (B K r))) :=
-  ⟨fun _ => B.int_open⟩
+private local instance op : Fact (∀ r, IsOpen (B.int K r : Set (B K r))) := ⟨fun _ => B.int_open⟩
 
-instance : IsTopologicalRing (Ade K) := by
-  change IsTopologicalRing (package K); infer_instance
-instance : T2Space (Ade K) := by
-  change T2Space (package K); infer_instance
+instance : IsTopologicalRing (Ade K) := by change IsTopologicalRing (package K); infer_instance
+instance : T2Space (Ade K) := by change T2Space (package K); infer_instance
 
 section
 variable (x y : Ade K) (r : Row)
@@ -52,7 +50,8 @@ variable (x y : Ade K) (r : Row)
 @[simp] lemma neg_apply : (-x) r = -x r := by rfl
 @[simp] lemma mul_apply : (x*y) r = x r * y r := by rfl
 
-@[expose] def get : Ade K →+* B K r where
+@[expose]
+def get : Ade K →+* B K r where
   toFun x := x r
   map_zero' := zero_apply r
   map_one' := one_apply r
@@ -142,7 +141,8 @@ lemma open_box (s : ∀ r, Set (B K r)) (hs : ∀ r, IsOpen (s r))
     ((hf.and (tendsto_snd.eventually he)).mono fun _ h => h.2 _ h.1)
 
 instance : WeaklyLocallyCompactSpace (Ade K) :=
-  RestrictedProduct.weaklyLocallyCompactSpace_of_cofinite (fun _ => B.int_open)
+  RestrictedProduct.weaklyLocallyCompactSpace_of_cofinite
+    (fun _ => B.int_open)
     (cofinite_row.mpr (Eventually.of_forall fun _ => B.int_compact))
 
 instance : LocallyCompactSpace (Ade K) := by infer_instance
@@ -161,9 +161,10 @@ lemma tail_embedding {s : Set (Ade K)} (h : ∀ᶠ r in cofinite, ∀ x ∈ s, x
 instance : SecondCountableTopology (Ade K) := by
   let U (s : Finset Row) := {x : Ade K | ∀ r ∈ (s : Set Row)ᶜ, x r ∈ B.int K r}
   have h (s : Finset Row) : SecondCountableTopology (U s) :=
-    (tail_embedding (s:=U s) ((eventually_mem_set.mpr (show (s : Set Row)ᶜ ∈ cofinite by simp)).mono
-      (fun _ hr _ hx => hx _ hr))).secondCountableTopology
-  refine secondCountableTopology_of_countable_cover (U:=U) (fun s => tail_open _) ?_
+    (tail_embedding (s := U s)
+      ((eventually_mem_set.mpr (show (s : Set Row)ᶜ ∈ cofinite by simp)).mono
+        (fun _ hr _ hx => hx _ hr))).secondCountableTopology
+  refine secondCountableTopology_of_countable_cover (U := U) (fun s => tail_open _) ?_
   refine Set.eq_univ_of_forall fun x => ?_
   have h := eventually_cofinite.mp x.late
   exact Set.mem_iUnion.mpr ⟨h.toFinset, fun r hr => by simpa using hr⟩

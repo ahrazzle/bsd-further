@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Crystal.Rotor
@@ -9,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive) [z.Ukulele]
 
@@ -65,7 +65,7 @@ lemma Node.switcher_mellow {p X} (n : z.Node p X) (fresh : FreshPair p b) :
   standardize with o
   exact congrArg Prod.snd o
 
-variable [PlaceAPI] [Rails] [z.Airtime] {s : Slot}
+variable [Rails] [z.Airtime] {s : Slot}
 
 lemma Node.backBeat (l : Low s) {p X} (n : z.Node p X)
     (h : Adjacent a b) (fresh : FreshPair p b) {w i j y r t u}

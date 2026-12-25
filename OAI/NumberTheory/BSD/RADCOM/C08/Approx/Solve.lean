@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Rig
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Repair
@@ -121,7 +122,7 @@ private def frame (H : Rig P) (D : Rule g L I) : Frame R (I × Sel L t.d) where
   patch k := G.patch P.s k.1
   rate := P.rate
   κ := P.κ
-  ζ := 5*g.ρ / size (Sel L t.d)
+  ζ := 5 * g.ρ / size (Sel L t.d)
   cutA := P.A.idem
   cutB := H.B.idem
   locA := P.A.on
@@ -169,10 +170,12 @@ private lemma congestion (H : Rig P) (D : Rule g L I) :
 
 end Rig
 
-/-- Sharing a core A, a wing has a spectator projector r, away
+/--
+Sharing a core A, a wing has a spectator projector r, away
 from a designated color y. The digit d has tiny commutator on
 pairs of wings, and is close to the link digit between a good
-site j and y. -/
+site j and y.
+-/
 structure Solution (W : Arena E G) (η : ℝ) where
   A : Corner R
   s : I → ℕ
@@ -188,9 +191,7 @@ structure Solution (W : Arena E G) (η : ℝ) where
   d : R
   σ : Equiv.Perm ℕ
   star : Star A.zone side A.p r y d σ η
-  error :
-    out (d - A.p * E.digit q (s j) y) (A.cut ⊓ im r) ≤
-      20*g.ρ * mass (A.cut ⊓ im r)
+  error : out (d - A.p * E.digit q (s j) y) (A.cut ⊓ im r) ≤ 20 * g.ρ * mass (A.cut ⊓ im r)
 
 variable [Bi K] [Nonempty L] [HasCodes R]
 
@@ -198,16 +199,16 @@ lemma Plan.solve [Nonempty I] (P : Plan W η) : Nonempty (Solution W η) := by
   obtain ⟨H⟩ := P.rig
   obtain ⟨D,hj,u,v,h⟩ := H.seed
   obtain ⟨_,_,hk,hn,large,rate⟩ := P.code
-  obtain ⟨side,r,d,σ,star,error⟩ := h.star hk hn large rate P.A.pos H.B.pos H.ym
+  obtain ⟨side,r,d,σ,star,error⟩ := h.star hk hn large rate H.B.pos H.ym
     (H.B.on.mono fun _ hm ↦
       ⟨.inl hm, fun he ↦ H.yout ((Set.mem_singleton_iff.mp he) ▸ hm)⟩)
     ((add_le_add (H.congestion D) le_rfl).trans P.sat) P.ok
   exact ⟨⟨P.A,P.s,P.good,D.j,P.nice,hj,D.q,D.close,H.y,side,r,d,σ,star,error⟩⟩
 
-theorem Input.solve (E : Input t R) (hη : 0 < η) :
-    ∃ (J : Type) (_ : LinearOrder J) (G : Web J t.d) (W : Arena E G),
+theorem Input.solve (E : Input t R) (hη : 0 < η)
+    : ∃ (J : Type) (_ : LinearOrder J) (G : Web J t.d) (W : Arena E G),
       Nonempty (Solution W η) := by
-  obtain ⟨J,_,_,_,G,W,⟨P⟩⟩ := E.plan hη
-  exact ⟨J,inferInstance,G,W,P.solve⟩
+  obtain ⟨J, _, _, _, G, W, ⟨P⟩⟩ := E.plan hη
+  exact ⟨J, inferInstance, G, W, P.solve⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx

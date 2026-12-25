@@ -2,6 +2,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Patch
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Pairs
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Axis
+import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Endpoint
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Linear
@@ -13,8 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 Substitution along the relation pulls an axis tube over the rectangle.
 The latter is defined by nilpotence of order 4K in each variable;
 linearization in the residue disk shows the coordinate of the sum is
-nilpotent to order 4aK. Factoring the pencil at this tube is left
-to the axis service.
+nilpotent to order 4aK. The axis patch factors the pencil at this tube.
 -/
 
 noncomputable section
@@ -27,15 +29,13 @@ variable {a : ℕ} {E : Curve}
 
 section
 
-variable {A : Type} [CommRing A] [IsLocalRing A]
-  {P Q : E.Proj A} {n m k : ℕ}
+variable {A : Type} [CommRing A] [IsLocalRing A] {P Q : E.Proj A} {n m k : ℕ}
 
 lemma residue (h : P.z ^ n = 0) : P.map (IsLocalRing.residue A) = 0 := by
   have hz : IsLocalRing.residue A P.z = 0 :=
     by_contradiction fun e => pow_ne_zero n e (by rw [← map_pow, h, map_zero])
   rw [P.map_z, Curve.Proj.factor_eq_one_of_local] at hz
   simpa using hz
-
 
 variable [E.Smooth A]
 
@@ -62,8 +62,7 @@ lemma nil_sum {ι : Type} {p : ι → E.Proj A} (h : ∀ i, (p i).z ^ n = 0)
 
 end
 
-def matrix (v : Fin a → ℤ) : QMat ℕ ℕ :=
-  QMat.unitCol 0 * row v
+def matrix (v : Fin a → ℤ) : QMat ℕ ℕ := QMat.unitCol 0 * row v
 
 lemma select (v : Fin a → ℤ) : QMat.unitRow 0 * matrix v = row v := by
   rw [matrix, ← QMat.mul_assoc, QMat.unitRow_mul_unitCol_self, QMat.one_mul]
@@ -75,7 +74,6 @@ lemma pull_center (v : Fin a → ℤ) : (center a).pull (matrix v) = S v := by
   rw [center, width_nsmul_pull, ← QMat.sq_unitRow, ← QMat.sq_mul, select, S, Nat.cast_smul_eq_nsmul]
 
 lemma color_z (i : Fin a) : color (z i) = .E := (Mix.startPost i).color_z
-
 
 open CategoryTheory in
 lemma matrix_axis (E : Curve) (v : Fin a → ℤ) :
@@ -96,7 +94,6 @@ lemma matrix_axis (E : Curve) (v : Fin a → ℤ) :
       color_z i ▸ QMat.Graded.unitRow _
     rw [Finset.sum_insert hi, Finset.sum_insert hi, add_comm,
       E.row_add kbI (h.zsmul _), E.row_zsmul kbI h, ih, E.row_unitRow_any, add_comm]
-
 
 lemma tube_of_thick {P : Fin a → E.Point KB} {v : Fin a → ℤ}
     (rel : ∑ i, v i • P i = 0) {D : ℕ} (ha : 0 < a) (hD : 0 < D)
@@ -123,7 +120,6 @@ lemma tube_of_thick {P : Fin a → E.Point KB} {v : Fin a → ℤ}
   simp only [Hom.zsmul_apply]
   exact nil
 
-
 /-! ## Pulling a patch -/
 
 namespace Patch
@@ -147,7 +143,7 @@ lemma pull_rep (p : Patch T L Ω C) (hB : B.Integral True color color) (i : Bool
   rw [rep, dbl, ← HMat.add_pull]
   exact T.baseMult_pull hB (p.allowed.add p.allowed) (p.mem i)
 
-variable [T.Laws] [CubeLaw] [Arithmetic]
+variable [T.Laws] [Arithmetic]
 
 lemma substitute (p : Patch T L Ω C) (hB : B.Integral True color color)
     (hΩ : ∀ D, 0 < D → ∀ {R : LR KB} (w : T.E.world R),
@@ -170,14 +166,14 @@ lemma substitute (p : Patch T L Ω C) (hB : B.Integral True color color)
 
 end
 
-
 /-! ## A patch supplies the two image inclusions -/
 
-variable {A : HMat ℕ} {ι : Type} [Fintype ι]
-  {d : ι → HMat ℕ} {m : ι → LitMult T.E}
+variable {A : HMat ℕ} {ι : Type} [Fintype ι] {d : ι → HMat ℕ} {m : ι → LitMult T.E}
 
-def Absorbs (T : Tower) (Ω : ℕ → {R : LR KB} → T.E.world R → Prop)
-    (A : HMat ℕ) (d : ι → HMat ℕ) (m : ι → LitMult T.E) : Prop :=
+def Absorbs
+    (T : Tower) (Ω : ℕ → {R : LR KB} → T.E.world R → Prop)
+    (A : HMat ℕ) (d : ι → HMat ℕ) (m : ι → LitMult T.E)
+    : Prop :=
   ∀ᶠ D in divFilter, ∀ f ∈ (T.E.dLine D A).sects,
     (∀ {R : LR KB} (w : T.E.world R), Ω D w → f w = 0) →
     ∃ g : ι → T.E.world.Fn,
@@ -239,16 +235,17 @@ lemma pair (p : Patch T L Ω C) (s : Absorbs T Ω A d m) :
 
 end Patch
 
-public theorem splitting [AxisPatch] [Rectangle] [CubeLaw] [Arithmetic] :
-    Splitting where
-  split T := by
-    intro _ _ _ a ha
-    obtain ⟨C, ⟨p⟩⟩ := AxisPatch.axis T ha
-    refine ⟨C, fun v m x P hm hs rel => ?_⟩
-    have h : Nonempty (Patch T (S v) (Thick z P) C) := by
-      rw [← pull_center]
-      exact p.substitute (matrix_int v)
-        (fun _ hD _ _ hw => tube_of_thick rel ha hD hw)
-    exact h.some.pair (Rectangle.decompose z_inj color_z hm hs)
+public theorem splitting [Tower.BaseMultAPI]
+    [Arithmetic] (T : Tower) [T.Laws] [T.Levels] [T.Bridge] {a : ℕ} (ha : 0 < a) :
+    ∃ C, ∀ (v : Fin a → ℤ) (m : Fin a → ℕ) (x : Fin a → Coord → Option KB)
+      (P : Fin a → T.E.Point KB),
+      (∀ i, 10 < m i) → (∀ i, Site (x i) (P i)) → ∑ i, v i • P i = 0 →
+        Nonempty (Pair T (diagonal z m) (S v) (dec z) (sh T.E z x) C) := by
+  obtain ⟨C, ⟨p⟩⟩ := Axis.exists_patch T a
+  refine ⟨C, fun v m x P hm hs rel => ?_⟩
+  have h : Nonempty (Patch T (S v) (Thick z P) C) := by
+    rw [← pull_center]
+    exact p.substitute (matrix_int v) (fun _ hD _ _ hw => tube_of_thick rel ha hD hw)
+  exact h.some.pair (LitKernel.Endpoint.rectangle z_inj color_z hm hs)
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint

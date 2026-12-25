@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 theorem pool_error_small {s} (l : Low s) : brisk.Tiny (HitSide.lo.error s hiSlot) := by
   unfold HitSide.error
   change brisk.Tiny (s.ell / hiSlot.ell + _ + _ + _ / s.ell)
@@ -50,7 +48,7 @@ theorem base_tiny :
     r.base / (z.Pool r.s).unit =ₐ[z.main.G.res brisk.v] 0 := by
   rtrop -triggers only [r.geometry.2.2.2.1,r.base_pin,z.pool_vol_range r.low,edge_v (brisk_G z)]
 
-theorem Brisk.length [PlaceAPI] [SQ.Passage] {r : Region z a} {U} (u : r.Brisk U) :
+theorem Brisk.length {r : Region z a} {U} (u : r.Brisk U) :
     (r.send U).dim / (z.Pool r.s).unit =ₐ[z.main.G.res brisk.v]
       U.dim / (z.main.X r.slot).volumeUnit :=
   r.send_length (u.stable.weaken (pin_f z))

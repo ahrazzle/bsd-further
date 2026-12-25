@@ -3,10 +3,28 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Clock
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Push
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K α β : Type} [Field K]
+variable {x y z : Config S K α} {s t : ℝ}
+
+lemma mix_site_shift {p q r : S.Site} (h : Scene.Mix t p q r) (a b : ℝ) :
+    Scene.Mix t (Scene.shift a p) (Scene.shift b q) (Scene.shift ((1-t)*a+t*b) r) := by
+  cases h with
+  | apt A p q =>
+    simp only [← Scene.Apt.site_shift]
+    rw [show ((1-t) • p + t • q) + ((1-t)*a+t*b) • Scene.up _ =
+      (1-t) • (p+a • Scene.up _) + t • (q+b • Scene.up _) by module]
+    exact .apt ..
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Push -/
 
@@ -229,9 +247,9 @@ omit [Finite α] [Nonempty α] [NumberField K] in
 lemma good_collapseX (T : XCfg S K α) : (scale 0 T).Good := by
   induction T using XCfg.induction_on <;> simp [*]
 
-lemma cost_collapseX (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
+lemma cost_collapseX {v : Flavor K} (hv : v.NA) (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
     (T : XCfg S K β) :
-    C.cost .cold (x + pull f (scale 0 T)) = C.cost .cold x := by
+    C.cost v (x + pull f (scale 0 T)) = C.cost v x := by
   induction T using XCfg.induction_on generalizing x with
   | zero => simp
   | add u g ih ik =>
@@ -241,11 +259,11 @@ lemma cost_collapseX (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
     rw [scale_record, Scene.zero_smul_site, pull_record]
     exact C.free _ hx (hh.comp g)
   | mask b g =>
-    rw [scale_mask, zero_mul, zero_mul, pull_mask, C.mask_zero .cold hx]
-    exact C.free _ hx (hh.comp g)
+    rw [scale_mask, zero_mul, zero_mul, pull_mask]
+    exact C.held_sensor hv hx (z := ⟨b,g ∘ f,0,0⟩) le_rfl (by simpa [Sensor.plus] using hh.comp g)
   | play b g =>
     rw [scale_play, zero_mul, zero_mul, pull_play]
-    exact C.play_zero .cold hx b (hh.comp g)
+    exact C.play_zero hv hx b (hh.comp g)
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
@@ -254,7 +272,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}

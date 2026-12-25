@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Board.Fits
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth
 
@@ -29,6 +28,8 @@ lemma neg (h : Ready x z) : Ready x (-z) := ⟨h.vol, h.loads.neg, h.free.neg⟩
 lemma add (h : Ready x z) (k : Ready x w) : Ready x (z+w) :=
   ⟨h.vol,h.loads.add k.loads,h.free.add k.free⟩
 
+lemma zero (hm : Vol m) (x : HP S (HFin m)) : Ready x 0 := ⟨hm,.zero,.zero x⟩
+
 lemma const (hm : Vol m) (x : HP S (HFin m)) {t : ℤˢ}
     (ht : (t : ℝˢ) ≼ₐ[pasFuel] Igneous.pencilWidth) : Ready x (iconst S t) :=
   ⟨hm,.const ht,.const x t⟩
@@ -47,7 +48,6 @@ end Ready
 
 variable (b : Board S X) (d e : Dial S X)
 variable (x : HP S (HFin m)) (z : S ⟶ᵢ fixed ℤ)
-set_option synthInstance.maxSize 4096
 
 def Dial.Amity : Prop := ∀ ⦃k l⦄, LoadsRaw k → LoadsRaw l → Commute (d k) (e l)
 
@@ -60,7 +60,6 @@ def wheel : X.Aut := b.turn d drive x z
 def move : X.Aut := b.synth d drive x z
 def glide (f : S ⟶ᵢ fixed ℝ) : X.Aut := b.move d x (tickMany f)
 
-@[legal] theorem legal_wheel : Legal (@wheel G _ C) := by unfold wheel; legal
 @[legal] theorem legal_move : Legal (@move G _ C) := by unfold move; legal
 @[legal] theorem legal_glide : Legal (@glide G _ C) := by unfold glide; legal
 
@@ -70,6 +69,15 @@ lemma wheel_eq :
       (d (drive • hpNode x))⁻¹ * b.shift x (-z) * d (drive • hpNode x) := rfl
 
 lemma move_eq : b.move d x z = d (drive • z) * b.wheel d x z := rfl
+
+/-- Crossing trick to leave only one interpolation matrix acting on
+dial-images, not on synthetic images. Thus suitable for relative rebate. -/
+lemma move_shift :
+    d (drive • hpNode x) * (d (drive • z))⁻¹ * b.move d x z =
+      b.shift x (-z) * d (drive • hpNode x) := by
+  rw [move_eq,wheel_eq]
+  simp [mul_assoc]
+
 
 open HX.Obj.Iso
 

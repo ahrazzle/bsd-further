@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Formula
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Tilt
@@ -24,11 +25,9 @@ open scoped Pointwise
 
 variable {K α : Type} [Field K] {D : Deck}
 
-def idealAt (σ : Arch K) (q : XCfg.Script K) (j) :=
-  ((q.q.hit j).good.ideal σ).some
+def idealAt (σ : Arch K) (q : XCfg.Script K) (j) := ((q.q.hit j).good.ideal σ).some
 
-def idealPress (σ : Arch K) : Press K ℂ :=
-  ⟨σ, fun q j => (idealAt σ q j).Z⟩
+def idealPress (σ : Arch K) : Press K ℂ := ⟨σ, fun q j => (idealAt σ q j).Z⟩
 
 namespace Allowance
 
@@ -83,7 +82,7 @@ lemma at_mid :
   exact Casting.token_le (fun j => (compare q p j zero_le_one).2.2 rfl) _
 
 variable (σ) in
-def left (t : ℕ+) := toll q (fun _ => 1/t) (1/t) + drift σ q t
+def left (t : ℕ+) := toll q (fun _ => 1 / t) (1 / t) + drift σ q t
 
 variable (σ) in
 omit [NumberField K] in
@@ -117,9 +116,9 @@ private lemma adjust {L : Type} [Field L] {m : Market D.S.Site L} {n : ℕ}
 
 variable (σ) (M : Mesh) (n : ℕ) (x : XCfg D.S K α)
 
-private def forced (s : Corner → ℝ) : Listing D ℂ (Fin n → α) :=
-  fun t b d => Add.add (((Press.truePress σ).jar M n t b).menu (scale d.s x))
-    {repeatBy (Fin n) (((idealPress σ).cast t b).token q f (d.s*0) (d.s*s d.k))}
+private def forced (s : Corner → ℝ) : Listing D ℂ (Fin n → α) := fun t b d =>
+  Add.add (((Press.truePress σ).jar M n t b).menu (scale d.s x))
+    {repeatBy (Fin n) (((idealPress σ).cast t b).token q f (d.s * 0) (d.s * s d.k))}
 
 private lemma forced_trace {θ} {s : Corner → ℝ} (hs : affine θ s) :
     Trace θ False (n * (fees M).total x + n * Press.levs q)
@@ -139,7 +138,7 @@ private lemma forced_here (s : Corner → ℝ) (k) :
   rfl
 
 variable {n x f}
-variable [TPM.Buckets] {u : Ultrafilter ℕ+}
+variable {u : Ultrafilter ℕ+}
 
 lemma high_charge (hu : u.toFilter ≤ atTop)
     (hn : 0 < n) (hx : x.Valid) (hf : x.Holds 0 f) {r : ℝ} (hr : 1 ≤ r)

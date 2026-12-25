@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Adj
@@ -7,9 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
-open North
-
-
 variable {p q : Nat.Primes} {ι : Type}
 variable {G : Type} [Group G] [TopologicalSpace G] {χ : G →* ℤ_[p]ˣ} {r : Resid χ}
 
@@ -18,22 +16,21 @@ namespace Resid
 /-- A tangent with fixed determinant. -/
 structure Jet (r : Resid χ) (d : G → Mat (ZMod p)) : Prop where
   continuous : Continuous d
-  mul (g h) : d (g*h) = d g * r.rho h + r.rho g * d h
+  mul (g h) : d (g * h) = d g * r.rho h + r.rho g * d h
   det (g) : (d g * r.rho g⁻¹).trace = 0
 
 def tangent (r : Resid χ) : Submodule (ZMod p) (G → Mat (ZMod p)) where
   carrier := {d | r.Jet d}
-  zero_mem' := by
-    refine ⟨continuous_const, ?_, ?_⟩ <;> simp
+  zero_mem' := by refine ⟨continuous_const, ?_, ?_⟩ <;> simp
   add_mem' {x y} hx hy := by
     refine ⟨hx.continuous.add hy.continuous, fun g h => ?_, fun g => ?_⟩
-    · rw [Pi.add_apply, Pi.add_apply, Pi.add_apply, hx.mul, hy.mul,
-        add_mul, mul_add, add_add_add_comm]
+    · rw [Pi.add_apply, Pi.add_apply, Pi.add_apply, hx.mul, hy.mul, add_mul, mul_add,
+        add_add_add_comm]
     · rw [Pi.add_apply, add_mul, Matrix.trace_add, hx.det, hy.det, add_zero]
   smul_mem' a x hx := by
     refine ⟨hx.continuous.const_smul a, fun g h => ?_, fun g => ?_⟩
-    · rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, hx.mul,
-        smul_mul_assoc, mul_smul_comm, smul_add]
+    · rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, hx.mul, smul_mul_assoc, mul_smul_comm,
+        smul_add]
     · rw [Pi.smul_apply, smul_mul_assoc, Matrix.trace_smul, hx.det, smul_zero]
 
 variable {d : G → Mat (ZMod p)}
@@ -51,8 +48,7 @@ lemma one : d 1 = 0 := by
   rw [one_mul, map_one, one_mul, mul_one] at e
   exact add_left_cancel (e.symm.trans (add_zero _).symm)
 
-def coc (hd : r.Jet d) (g : G) : sl p :=
-  ⟨d g * r.rho g⁻¹, (mem_sl _).mpr (hd.det g)⟩
+def coc (hd : r.Jet d) (g : G) : sl p := ⟨d g * r.rho g⁻¹, (mem_sl _).mpr (hd.det g)⟩
 
 lemma coc_val (g : G) : (hd.coc g).val = d g * r.rho g⁻¹ := rfl
 

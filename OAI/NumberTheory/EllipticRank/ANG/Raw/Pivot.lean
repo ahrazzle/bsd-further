@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Rise
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.EllipticRank.ANG.Raw.Rise
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
-open OAI.NumberTheory.RankCircuits Config DeskTheory DeskTheory.Proof Wind
+open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof Wind
 open Filter MeasureTheory
 open scoped Topology Classical
 
@@ -15,7 +16,7 @@ variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B : Type} {ι : Type} [Fintype ι]
 
 variable {a : Chart S ι} {p q : Face ι} {f : α → A} {g : α → B}
-variable {x : Station C α} {b : Booth C α} {u : Config S K α} {k l : Sector ι}
+variable {x : XStation C α} {b : Booth C α} {u : XCfg S K α} {k l : Sector ι}
 
 lemma rangeLog_nonneg (f : α → A) : 0 ≤ rangeLog f := by
   unfold rangeLog
@@ -41,7 +42,7 @@ lemma mix_free {s : ℝ} (hs : s ∈ Set.Icc (0:ℝ) 1)
     Knows b u a f ((1-s) • p + s • q) :=
   (h.mix hs j).weaken (by simp)
 
-lemma discount {c : ℝ} {v : Config S K α} (h : Offer b u v c) (d : ℝ)
+lemma discount {c : ℝ} {v : XCfg S K α} (h : Offer b u v c) (d : ℝ)
     (dec : ∀ e > d, Offer b u v e → ∃ e' < e, Offer b u v e') :
     Offer b u v d := by
   by_cases z : Offer b u v d

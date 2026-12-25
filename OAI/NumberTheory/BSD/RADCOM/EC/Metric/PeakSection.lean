@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakTrace
 
@@ -25,7 +26,6 @@ private def Z (P : E.Point KB) := P.toProj.z ^ 2
 private def env (P : E.Point KB) : ℝ :=
   E.greenV σ.av P ^ 4 * (σ.av.abs (X P) ^ 2 + σ.av.abs (Z P) ^ 2)
 
-
 private lemma env_pos (P : E.Point KB) : 0 < env σ P := by
   unfold env
   refine mul_pos (pow_pos (E.greenV_pos ..) _) ?_
@@ -51,7 +51,6 @@ private lemma get_conj {K : Type} [Field K] [CharZero K] [Normal ℚ K]
     (f : K →+* ℂ) (x : K) : ∃ y, f y = conj (f x) := by
   let := f.toAlgebra
   exact ⟨_, (conj : ℂ →+* ℂ).toRatAlgHom.restrictNormal_commutes K x⟩
-
 
 private lemma herm (a b x y : ℂ) :
     ‖conj a * x + conj b * y‖ ^ 2 + ‖x * b - a * y‖ ^ 2 =
@@ -106,8 +105,7 @@ private lemma dec (a P : E.Point KB) :
       gcongr ?_ * ?_ * (_ * ?_ * ?_) <;> first | exact env_le .. | exact hd _
     _ = _ := by unfold k; field_simp; norm_num
 
-
-private def q (a P : E.Point KB) := k E * d σ (P-a)^2 * d σ (P+a)^2
+private def q (a P : E.Point KB) := k E * d σ (P - a) ^ 2 * d σ (P + a) ^ 2
 
 private lemma kernel_decay (a : E.Point KB) :
     ∃ (s : V E 2) (A : ℝ), 0 < A ∧
@@ -146,7 +144,6 @@ private lemma sep {R : E.Point KB} (h4 : (4:ℕ) • R = 0) (h2 : (2:ℕ) • R 
   linear_combination hd / 4 + h / 2 +
     sq_nonneg (‖E.arch σ P‖ - 1/4) + sq_nonneg (‖E.arch σ (P + 2 • R)‖ - 1/4)
 
-
 private lemma q_add {R : E.Point KB} (h4 : (4:ℕ) • R = 0) (h2 : (2:ℕ) • R ≠ 0)
     (a P : E.Point KB) :
     k E * d σ (P-a)^2 * (1/8) ≤ q σ a P + q σ (a+R) (P+R) := by
@@ -184,7 +181,7 @@ private lemma center (m : ℕ) (R : E.Point KB) :
 
   exact ⟨a, fun P => (le_ciSup b P).trans (show _ ≤ 2 * f a by linarith only [h])⟩
 
-private lemma raw_peak [CubeLaw] {m n : ℕ} (hn : n = 4*m) (hm : 0 < m) (he : 2 ∣ m) :
+private lemma raw_peak {m n : ℕ} (hn : n = 4*m) (hm : 0 < m) (he : 2 ∣ m) :
     ∃ (s : V E n) (a : E.Point KB), 0 < valNorm σ.av s a ∧
       ∀ P, valNorm σ.av s P ^ 2 ≤
         2 * valNorm σ.av s a ^ 2 *
@@ -222,7 +219,6 @@ private lemma raw_peak [CubeLaw] {m n : ℕ} (hn : n = 4*m) (hm : 0 < m) (he : 2
     push_cast
     linear_combination (m:ℝ) * q_add σ h4 h2 a P
 
-
 private lemma scale (v : Abs none) {x : ℝ} (hx : 0 < x) :
     ∃ c : KB, 1/2 ≤ v.abs c * x ∧ v.abs c * x ≤ 1 := by
   obtain ⟨q,hq,hq'⟩ := exists_rat_btwn ((div_lt_div_iff_of_pos_right hx).mpr
@@ -232,26 +228,28 @@ private lemma scale (v : Abs none) {x : ℝ} (hx : 0 < x) :
   exact ⟨(div_le_iff₀ hx).mp hq.le, (le_div_iff₀ hx).mp hq'.le⟩
 
 /-- A peaked section in each permitted degree and archimedean embedding. -/
-public theorem single [CubeLaw] (E : Curve) :
-    ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧
-      ∀ (n : ℕ), 0 < n → 8 ∣ n → ∀ σ : Emb KB none,
-      ∃ (s : V E n) (a : E.Point KB), 1/2 ≤ valNorm σ.av s a ∧
-        ∀ P, valNorm σ.av s P ≤
-          2 * Real.exp (-c * n * dist (E.arch σ P) (E.arch σ a)^2) := by
-  have k1 : k E ≤ 1 := inv_le_one_of_one_le₀
-    (one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ (g_ge E)))
-  refine ⟨k E / 64, div_pos (k_pos E) (by norm_num), by linarith,
-    fun n hn hd σ => ?_⟩
-  obtain ⟨s,a,hp,h⟩ := raw_peak (E := E) σ (show n = 4 * (n/4) by omega) (by omega) (by omega)
-  obtain ⟨b,hl,hu⟩ := scale σ.av hp
+public theorem single (E : Curve) : ∃ c : ℝ,
+      0 < c ∧ c ≤ 1
+        ∧ ∀ (n : ℕ),
+          0 < n → 8 ∣ n
+            → ∀ σ : Emb KB none, ∃ (s : V E n) (a : E.Point KB),
+              1 / 2 ≤ valNorm σ.av s a
+                ∧ ∀ P,
+                  valNorm σ.av s P
+                    ≤ 2 * Real.exp (-c * n * dist (E.arch σ P) (E.arch σ a) ^ 2) := by
+  have k1 : k E ≤ 1 :=
+    inv_le_one_of_one_le₀ (one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ (g_ge E)))
+  refine ⟨k E / 64, div_pos (k_pos E) (by norm_num), by linarith, fun n hn hd σ => ?_⟩
+  obtain ⟨s, a, hp, h⟩ := raw_peak (E := E) σ (show n = 4 * (n / 4) by omega) (by omega) (by omega)
+  obtain ⟨b, hl, hu⟩ := scale σ.av hp
 
   have hs P : valNorm σ.av (b • s) P = σ.av.abs b * valNorm σ.av s P := Line.size_smul ..
   refine ⟨b • s, a, by rwa [hs], fun P => ?_⟩
   rw [hs, dist_eq_norm, ← map_sub]
   apply le_of_sq_le_sq _ (by positivity)
-  rw [mul_pow, mul_pow (2:ℝ)]
+  rw [mul_pow, mul_pow (2 : ℝ)]
   refine (mul_le_mul_of_nonneg_left (h P) (sq_nonneg _)).trans ?_
-  rw [← mul_assoc, mul_left_comm _ (2:ℝ), ← mul_pow]
+  rw [← mul_assoc, mul_left_comm _ (2 : ℝ), ← mul_pow]
   refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
   linarith [pow_le_pow_left₀ (mul_nonneg (σ.av.abs.nonneg b) hp.le) hu 2]
 

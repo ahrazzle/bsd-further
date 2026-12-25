@@ -20,8 +20,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 section Limits
 
@@ -123,7 +123,8 @@ lemma lim_right : Tendsto (fun b => b.charge b.I.snd) r.u (𝓝 0) := by
     (fun b => b.charge_nn b.I.snd_mem) (fun b => b.charge_snd)
   simpa using r.lim.pow 3
 
-@[ext] structure Tan where
+@[ext]
+structure Tan where
   val : Bin D → L
   mem (b) : val b ∈ b.I
   depth : ∀ᶠ n in atTop, ∀ b, val b ∈ D.box (b.j n)
@@ -174,18 +175,14 @@ instance : Max r.Tan where
 instance : Lattice r.Tan :=
   Function.Injective.lattice val inj Iff.rfl Iff.rfl (fun _ _ => rfl) (fun _ _ => rfl)
 
-instance : IsModularLattice r.Tan :=
-  ⟨fun {_} y {_} h b => (sup_inf_assoc_of_le (y.val b) (h b)).le⟩
+instance : IsModularLattice r.Tan := ⟨fun {_} y {_} h b => (sup_inf_assoc_of_le (y.val b) (h b)).le⟩
 
 instance : BoundedOrder r.Tan where
-  bot := ⟨fun b => b.I.fst, fun b => b.I.fst_mem,
-    .of_forall (fun n b => b.left n), _, r.lim_left⟩
-  top := ⟨fun b => b.I.snd, fun b => b.I.snd_mem,
-    .of_forall (fun n b => b.right n), _, r.lim_right⟩
+  bot := ⟨fun b => b.I.fst, fun b => b.I.fst_mem, .of_forall (fun n b => b.left n), _, r.lim_left⟩
+  top := ⟨fun b => b.I.snd, fun b => b.I.snd_mem, .of_forall (fun n b => b.right n), _, r.lim_right⟩
   bot_le x b := (x.mem b).1
   le_top x b := (x.mem b).2
 
-@[simp] lemma val_inf (x y : r.Tan) (b) : (x ⊓ y).val b = x.val b ⊓ y.val b := rfl
 @[simp] lemma val_sup (x y : r.Tan) (b) : (x ⊔ y).val b = x.val b ⊔ y.val b := rfl
 @[simp] lemma val_bot (b) : (⊥ : r.Tan).val b = b.I.fst := rfl
 @[simp] lemma val_top (b) : (⊤ : r.Tan).val b = b.I.snd := rfl

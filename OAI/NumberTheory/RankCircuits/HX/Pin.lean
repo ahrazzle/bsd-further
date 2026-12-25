@@ -2,10 +2,19 @@
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Basic
+public import Mathlib.Lean.Meta.Simp
 
 /-!
 # kx.Wire elements (pins) and products
 -/
+
+public section
+
+/-- More aggressive HX element simp rules, in particular membership
+lemmas introducing existential quantifiers. -/
+register_simp_attr hx_mem
+
+end
 
 @[expose] public section
 noncomputable section
@@ -37,9 +46,6 @@ attribute [simp] act_id act_comp act_add act_add_map
 
 @[legal] theorem legal_neg : Legal (fun A (x : C.Pin s A) => -x) := by
   simpa using show Legal (fun A (x : C.Pin s A) => C.act (-Knobs.id A) x) from by legal
-
-@[legal] theorem legal_sub : Legal (fun A (x y : C.Pin s A) => x-y) := by
-  simp only [sub_eq_add_neg]; legal
 
 namespace Pin
 
@@ -82,7 +88,6 @@ variable (x : C.Pin s A) (y : C.Pin s B) (z : C.Pin s (Knobs.prod A B))
 @[simp] theorem pair_inj {x x' : C.Pin s A} {y y' : C.Pin s B} :
     x.pair y = x'.pair y' ↔ x = x' ∧ y = y' := by
   rw [Pin.ext_iff]; simp
-
 
 variable (z' : C.Pin s (Knobs.prod A B))
 

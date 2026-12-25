@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.SQ.SourceVer
+public import OAI.NumberTheory.RankCircuits.SQ.Book.Tight
 
 @[expose] public section
 noncomputable section
@@ -9,54 +10,62 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees
 
-/-- Clean cut results. -/
-class Tight : Prop where
-  loss_nonneg {z : Station} {k : Setup z} {Z} (h : k.Fixed Z)
-      {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ 2*k.W.v) :
-    0 ≤ₐ[k.W.v] k.loss b Z
-  loss_le {z : Station} {k : Setup z} {Z} (h : k.Fixed Z)
-      {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ k.W.v) :
-    k.loss b Z ≤ₐ[k.W.v] 2 * (k.debt Z).val
-  source_upper {z : Station} {k : Setup z} {C Z} (h : k.Regular C Z)
-      {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ 2*k.W.v) (U) :
-    (z.sec b).d U ≤ₐ[k.W.v]
-      b * (k.globalSec.d Z).val / k.len + C * ((k.loss b Z).val + (k.source b Z).delta U)
-  source_lower {z : Station} {k : Setup z} {C Z} (h : k.Regular C Z)
-      {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ 2*k.W.v) :
-    b * (k.globalSec.d Z).val / k.len - C * (k.loss b Z).val
-      ≤ₐ[k.W.v] (z.sec b).d (k.source b Z)
+namespace Tight
+open Setup
 
-  spec_enter {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f)
-      {p} (hp : z.Has p) :
-    (z.sec k.W.v).Spec (k.skin s) p (k.enter s) (k.enterY s p)
-  loose {z : Station} {k : Setup z} {s : Slot} (hs : s.Good k.f)
-      {C Z} (h : k.Clean C Z) :
-    k.Depicts s Z (k.loose s Z)
-  loose_rebate {z : Station} {k : Setup z} {s : Slot} (hs : s.Good k.f)
-      {C Z} (h : k.Clean C Z) :
+theorem loss_nonneg {z : Station} {k : Setup z} {Z} (h : k.Fixed Z)
+    {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ 2 * k.W.v) :
+    0 ≤ₐ[k.W.v] k.loss b Z :=
+  Short.loss_nonneg ⟨lo, hi⟩ h
+
+theorem loss_le {z : Station} {k : Setup z} {Z} (h : k.Fixed Z)
+    {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ k.W.v) :
+    k.loss b Z ≤ₐ[k.W.v] 2 * (k.debt Z).val :=
+  loss_debt lo hi h
+
+theorem source_upper {z : Station} {k : Setup z} {C Z} (h : k.Regular C Z)
+    {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ 2 * k.W.v) (U) :
+    (z.sec b).d U ≤ₐ[k.W.v]
+      b * (k.globalSec.d Z).val / k.len + C * ((k.loss b Z).val + (k.source b Z).delta U) :=
+  (Bank.empty _).source_ceiling h ⟨lo, hi⟩ U
+
+theorem source_lower {z : Station} {k : Setup z} {C Z} (h : k.Regular C Z)
+    {b : ℝˢ} (lo : 0 ≤ b) (hi : b ≤ 2 * k.W.v) :
+    b * (k.globalSec.d Z).val / k.len - C * (k.loss b Z).val
+      ≤ₐ[k.W.v] (z.sec b).d (k.source b Z) :=
+  h.below ⟨lo, hi⟩
+
+theorem spec_enter {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f)
+    {p} (hp : z.Has p) :
+    (z.sec k.W.v).Spec (k.skin s) p (k.enter s) (k.enterY s p) :=
+  k.enter_spec hs hp
+
+theorem loose {z : Station} {k : Setup z} {s : Slot} (hs : s.Good k.f)
+    {C Z} (h : k.Clean C Z) :
+    k.Depicts s Z (k.loose s Z) :=
+  ((Bank.single hs).singleton () (fun _ => rfl) h).1
+
+theorem loose_rebate {z : Station} {k : Setup z} {s : Slot} (hs : s.Good k.f)
+    {C Z} (h : k.Clean C Z) :
     - ((k.body s 0).d (k.loose s Z)).val +
       (Scale.sumOn k.roof.pays
         ((z.sec k.W.v).refund (k.skin s) (k.enter s) (k.source k.W.v Z) ⊥)).val
-    ≤ₐ[k.f.v] (C + s.nu) * ((k.debt Z).val + s.mu) + C * (k.debt Z).val
+    ≤ₐ[k.f.v] (C + s.nu) * ((k.debt Z).val + s.mu) + C * (k.debt Z).val :=
+  ((Bank.single hs).singleton () (fun _ => rfl) h).2
+
+end Tight
 
 namespace Setup
 
 variable {z : Station} {k : Setup z} {s : Slot}
     {Z : k.space.Sub} {U : (z.X s).Sub} {C : ℝˢ}
 
-variable [Tight]
-
 theorem debt_nonneg (h : k.Fixed Z) :
     0 ≤ₐ[k.W.v] k.debt Z :=
   Tight.loss_nonneg h (by trop) (by trop)
-
-variable [Soundness]
 
 /-- Shorter source cuts also land in the portrait, even
 without the expansion twist. -/

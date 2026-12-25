@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
 import OAI.NumberTheory.BSD.RADCOM.C06.Frame.FinJoin
@@ -19,8 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 open Sheet Equiv
 
-variable {T : Tower} {C : Sheet} {p : Finset Pos} {k : ℕ × Color}
-  {u v : HMat ℕ} {x y : Pos}
+variable {T : Tower} {C : Sheet} {p : Finset Pos} {k : ℕ × Color} {u v : HMat ℕ} {x y : Pos}
 
 section Stack
 

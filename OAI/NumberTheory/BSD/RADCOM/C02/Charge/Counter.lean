@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Cert
 
@@ -11,12 +12,10 @@ open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypot
 open OAI.NumberTheory.RankCircuits Bose Aero
 open Real Matrix
 
-
 section
 variable {I : Type} [Fintype I] [Nonempty I]
 
-def lick (d : ℝ) (a : I → ℝ) : ℝ :=
-  (soft d (fun i => (a i : WithBot ℝ))).unbot (by simp)
+def lick (d : ℝ) (a : I → ℝ) : ℝ := (soft d (fun i => (a i : WithBot ℝ))).unbot (by simp)
 
 lemma coe_lick (d : ℝ) (a : I → ℝ) :
     (lick d a : WithBot ℝ) = soft d (fun i => (a i : WithBot ℝ)) :=
@@ -24,7 +23,6 @@ lemma coe_lick (d : ℝ) (a : I → ℝ) :
 
 lemma le_lick {d : ℝ} (hd : 0 ≤ d) (a : I → ℝ) (i) : a i ≤ lick d a := by
   rw [← WithBot.coe_le_coe, coe_lick]; exact le_soft hd (fun i => ↑(a i)) i
-
 
 lemma lick_upper {d : ℝ} (hd : 0 ≤ d) {a : I → ℝ} {x} (h : ∀ i, a i ≤ x) :
     lick d a ≤ x + d * log (Fintype.card I) := by
@@ -132,8 +130,8 @@ lemma shift (h : Inc x y a) (d : ℝ) : Inc (x + coin d) (y + coin d) a :=
 
 end Inc
 
-abbrev pairDev (p q : S) {I J : Type} (F : α → Matrix J I K) (a : I → ℝ)
-    (b : J → ℝ) : Device S (α → K) where
+abbrev pairDev (p q : S) {I J : Type} (F : α → Matrix J I K) (a : I → ℝ) (b : J → ℝ)
+    : Device S (α → K) where
   X := I × J
   loc := (Layout.atom p I).prod (Layout.atom q J)
   w x := a x.1 + b x.2
@@ -153,8 +151,7 @@ def glow (t x : ℝ) : ℂ := exp (t * x)
 lemma glow_add (t x y : ℝ) : glow t (x + y) = glow t x * glow t y := by
   simp only [glow, mul_add, exp_add, Complex.ofReal_mul]
 
-def Glows {A : Type} (D : Device S A) : Prop :=
-  ∀ t, D.loc.Pure (fun x => glow t (D.w x))
+def Glows {A : Type} (D : Device S A) : Prop := ∀ t, D.loc.Pure (fun x => glow t (D.w x))
 
 omit [Field K] in
 lemma glows_pair (p q : S) {I J : Type} (F : α → Matrix J I K) (a b) :
@@ -168,27 +165,28 @@ lemma glows_pair (p q : S) {I J : Type} (F : α → Matrix J I K) (a b) :
 structure Counter (P : Market S K) where
   pad : ℝ
   read {α : Type} : Device S (α → K) → Ledger P α
-  prod {α : Type} (D E : Device S (α → K)) :
-    read (D.prod E) = read D + read E
-  post {α X : Type} (L : Layout S X) (f : X → α → K) :
-    read (baseDev L f) = Aero.post P L f
-  iso {α : Type} {D E : Device S (α → K)} (e : D.X ≃ E.X) (hl : D.loc.Local E.loc e)
-      (hw : ∀ x, D.w x = E.w (e x)) (hv : ∀ x, D.val x = E.val (e x)) : read D = read E
-  wire {α I : Type} [Fintype I] [Nonempty I] (p q : S) (a : I → ℝ) :
-    read (α := α) (scoredWire p q a) = coin (lick (P.q.dist p q) a)
-  kernel {α : Type} {D E : Device S (α → K)} [Fintype D.X] [Fintype E.X] [Nonempty E.X]
-      {c : ℝ} (hd : Glows D) (he : Glows E) (G : D.X × E.X → K) (hp : (D.loc.prod E.loc).Pure G)
-      (hb : ∀ x y, G (x,y) ≠ 0 →
-        E.w y + P.k * log (P.v (G (x,y))) ≤ D.w x + c)
-      (hv : ∀ y, E.val y = ∑ x, G (x,y) • D.val x) :
-    Inc (read D) (read E) (c + pad * log (Fintype.card E.X))
+  prod {α : Type} (D E : Device S (α → K)) : read (D.prod E) = read D + read E
+  post {α X : Type} (L : Layout S X) (f : X → α → K) : read (baseDev L f) = Aero.post P L f
+  iso
+    {α : Type} {D E : Device S (α → K)} (e : D.X ≃ E.X) (hl : D.loc.Local E.loc e)
+    (hw : ∀ x, D.w x = E.w (e x)) (hv : ∀ x, D.val x = E.val (e x))
+    : read D = read E
+  wire {α I : Type} [Fintype I] [Nonempty I] (p q : S) (a : I → ℝ)
+    : read (α := α) (scoredWire p q a) = coin (lick (P.q.dist p q) a)
+  kernel
+    {α : Type} {D E : Device S (α → K)} [Fintype D.X] [Fintype E.X] [Nonempty E.X]
+    {c : ℝ}
+    (hd : Glows D) (he : Glows E)
+    (G : D.X × E.X → K) (hp : (D.loc.prod E.loc).Pure G)
+    (hb : ∀ x y, G (x, y) ≠ 0 → E.w y + P.k * log (P.v (G (x, y))) ≤ D.w x + c)
+    (hv : ∀ y, E.val y = ∑ x, G (x,y) • D.val x)
+    : Inc (read D) (read E) (c + pad * log (Fintype.card E.X))
 
 namespace Counter
 
 variable (R : Counter P) (p q : S) {I J I' J' : Type}
 
-def slip (F : α → Matrix J I K) (a : I → ℝ) (b : J → ℝ) : Ledger P α :=
-  R.read (pairDev p q F a b)
+def slip (F : α → Matrix J I K) (a : I → ℝ) (b : J → ℝ) : Ledger P α := R.read (pairDev p q F a b)
 
 lemma transpose (F : α → Matrix J I K) (a b) :
     R.slip p q F a b = R.slip q p (fun k => (F k)ᵀ) b a :=
@@ -196,8 +194,7 @@ lemma transpose (F : α → Matrix J I K) (a b) :
 
 variable [Fintype I] [Fintype J]
 
-def fee (I J : Type) [Fintype I] [Fintype J] : ℝ :=
-  R.pad * log (Fintype.card (I × J))
+def fee (I J : Type) [Fintype I] [Fintype J] : ℝ := R.pad * log (Fintype.card (I × J))
 
 lemma row [Nonempty I] [Fintype J'] [Nonempty J']
     {F : α → Matrix J I K} {F' : α → Matrix J' I K}

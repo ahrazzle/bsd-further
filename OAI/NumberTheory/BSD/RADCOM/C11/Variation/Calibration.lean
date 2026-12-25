@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Pipeline
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Coverage
@@ -33,10 +34,10 @@ def probe : Vec →ₗ[ℝ] QCol Idx where
   toFun z := QMat.ofMatrix (Matrix.of fun p _ => (P.amp r * side z p.2 p.1) • P.phase p.2)
   map_add' z u := by
     apply QMat.ext
-    rintro ⟨i, _|_⟩ _ <;> simp [side, mul_add, add_smul]
+    rintro ⟨i, _ | _⟩ _ <;> simp [side, mul_add, add_smul]
   map_smul' c z := by
     apply QMat.ext
-    rintro ⟨i, _|_⟩ _ <;> simp [side, smul_smul, mul_left_comm]
+    rintro ⟨i, _ | _⟩ _ <;> simp [side, smul_smul, mul_left_comm]
 
 lemma probe_apply (z : Vec) (p : Idx) :
     P.probe z p () = (P.amp r * side z p.2 p.1) • P.phase p.2 := rfl
@@ -73,8 +74,8 @@ lemma factor_rl : P.factor true false = P.off := by
   simp [factor, mul_assoc, HMat.star_apply]
 
 def axis : Idx → Vec
-  | (i,false) => (Pi.single i 1, 0)
-  | (i,true) => (0, Pi.single i 1)
+  | (i, false) => (Pi.single i 1, 0)
+  | (i, true) => (0, Pi.single i 1)
 
 omit ho in
 lemma probe_axis (P : PairData β) (p q : Idx) :
@@ -314,7 +315,12 @@ public theorem calc_service : Calc := by
   obtain ⟨r, hr⟩ := P.corrected_coverage hp hc hm
   refine ⟨P.corrected M, r, P.corrected_isSymm M, hr, ?_⟩
   intro W w d hs
-  exact ⟨P.probe, hs, P.trace_probe ho, fun l z => P.quad_centered ho hm z l,
-    P.corrected_probe ho hp hm⟩
+  exact ⟨
+    P.probe,
+    hs,
+    P.trace_probe ho,
+    fun l z => P.quad_centered ho hm z l,
+    P.corrected_probe ho hp hm
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Variation

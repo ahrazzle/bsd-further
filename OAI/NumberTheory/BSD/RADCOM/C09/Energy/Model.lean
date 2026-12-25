@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Local
@@ -31,8 +32,7 @@ namespace Model
 
 variable (m : Model B G) {I : Band} {P Q : Profile G}
 
-def F (P : Profile G) (w : ℝ) : EReal :=
-  m.h w P - ↑(w * P.comass : ℝ)
+def F (P : Profile G) (w : ℝ) : EReal := m.h w P - ↑(w * P.comass : ℝ)
 
 /-- Width limit at a short profile. -/
 def ξ (P : Profile G) : EReal := atTop.limUnder (m.F P)

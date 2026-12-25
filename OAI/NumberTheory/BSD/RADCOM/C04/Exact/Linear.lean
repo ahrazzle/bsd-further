@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Action
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Linear
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Tower
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Linear
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowTargetLinear
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 
@@ -17,11 +19,11 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable (W : Coh) [W.Here] [Wide W.Neutral] [WideTensor W.Neutral]
-    (P : GoodSet) [W.RRegular P]
-    {K : Type*} [Field K] [W.C.Linear K]
+variable
+  (W : Coh) [W.Here] [Wide W.Neutral] [WideTensor W.Neutral]
+  (P : GoodSet) [W.RRegular P]
+  {K : Type*} [Field K] [W.C.Linear K]
 
-instance : (W.ract P).forget.Linear K :=
-  inferInstanceAs ((W.neutralV P 1).Linear K)
+instance : (W.ract P).forget.Linear K := inferInstanceAs ((W.neutralV P 1).Linear K)
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

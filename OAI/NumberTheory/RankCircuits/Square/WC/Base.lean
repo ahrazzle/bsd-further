@@ -14,7 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
 
-set_option synthInstance.maxSize 4096
 variable {G : Scale}
 
 /-- Work curve data. A `Bundle` is a label for a cold object and family

@@ -1,10 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.EI
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Persistence
 import OAI.NumberTheory.BSD.RADCOM.Selector.Length
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Lift
 
 /-!
 # Centered section degree
@@ -30,23 +33,24 @@ public lemma Energy.Form.Q_center {B : Blocks} {v : Dims B}
 
 namespace C11.Grid
 open Sheet Energy OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-variable {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB] {W : C.Ob}
-  {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+variable
+  {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB]
+  {W : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
   (g : Grid W I Λ) (A : Atlas I Λ)
-variable [SectionBasic]
+variable [C11EC.CodeFacts]
 
-public theorem centeredEuler_eq (hr : W.rk = 1) :
-    g.centeredEuler A =
-      g.euler A - ((g.dLat A).deg ⊤).Q ((g.dLat A).deg ⊤) :=
+public theorem centeredEuler_eq (hr : W.rk = 1)
+    : g.centeredEuler A = g.euler A - ((g.dLat A).deg ⊤).Q ((g.dLat A).deg ⊤) :=
   Form.Q_center (g.lane.sum_len_cut.trans hr) (g.dFacts A).deg_full.symm
 
-public theorem centered_good [SectionEI] (hr : W.rk = 1) :
-    (g.centered A).EIGood (g.centeredEuler A) := by
+public theorem centered_good (hr : W.rk = 1)
+    : (g.centered A).EIGood (g.centeredEuler A) := by
   rw [centeredEuler_eq _ _ hr]
-  have h := (SectionEI.good g A).charge_top (-(g.dLat A).deg ⊤)
+  have h := (g.d_good A).charge_top (- (g.dLat A).deg ⊤)
   have ht : total W.Lat = 1 := hr
-  rw [Deg.shiftIncrement, Deg.avg, ht, inv_one, one_smul, one_smul, add_neg_cancel,
-    map_zero, zero_sub] at h
+  rw [Deg.shiftIncrement, Deg.avg, ht, inv_one, one_smul, one_smul, add_neg_cancel, map_zero,
+      zero_sub]
+    at h
   exact h
 
 end C11.Grid

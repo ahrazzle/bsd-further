@@ -73,11 +73,12 @@ lemma ETight.total (h : ETight l d) (ev : ∀ᶠ i in l, (d i).EFin) :
 
 namespace Flow
 
-theorem of_H (net : ENet l d) (hD : D.EFin)
-    (hm : Tendsto (fun i => total (L i)) l (𝓝 (total M)))
+theorem of_H
+    (net : ENet l d) (hD : D.EFin) (hm : Tendsto (fun i => total (L i)) l (𝓝 (total M)))
     (ht : Tendsto (fun i => (d i).deg ⊤) l (𝓝 (D.deg ⊤)))
-    (hc : ∀ t, Tendsto (fun i => (d i).H t) l (𝓝 (D.H t))) : Flow l d D := by
-  refine ⟨net,hD,SLaw.tendsto_of_call ?_ ?_ (fun t => ?_)⟩
+    (hc : ∀ t, Tendsto (fun i => (d i).H t) l (𝓝 (D.H t)))
+    : Flow l d D := by
+  refine ⟨net, hD, SLaw.tendsto_of_call ?_ ?_ (fun t => ?_)⟩
   · rw [hD.slope_mass]
     exact hm.congr' (net.fin.mono fun _ hi => hi.slope_mass.symm)
   · rw [hD.slope_moment]
@@ -89,8 +90,8 @@ section
 variable (h : Flow l d D)
 include h
 
-theorem tendsto_H {ts : ι → ℝ} {t} (ht : Tendsto ts l (𝓝 t)) :
-    Tendsto (fun i => (d i).H (ts i)) l (𝓝 (D.H t)) := by
+theorem tendsto_H {ts : ι → ℝ} {t} (ht : Tendsto ts l (𝓝 t))
+    : Tendsto (fun i => (d i).H (ts i)) l (𝓝 (D.H t)) := by
   rw [← h.fin.slope_call]
   exact (h.tendsto_slope.slCall₂ ht).congr' (h.net.fin.mono fun _ hi => hi.slope_call _)
 
@@ -101,8 +102,8 @@ theorem tendsto_top : Tendsto (fun i => (d i).deg ⊤) l (𝓝 (D.deg ⊤)) := b
 theorem tight_iff_s : ETight l d ↔ Tendsto (fun i => (d i).s) l (𝓝 D.s) := by
   rw [ETight, SLaw.UI2.iff_tendsto h.tendsto_slope (h.net.fin.mono fun _ hi => hi.slope_square),
     h.fin.slope_ms]
-  refine ⟨fun ht => ?_, fun ht => (ht.const_mul _).congr' (h.net.fin.mono fun _ hi =>
-    hi.slope_ms.symm)⟩
+  refine
+    ⟨fun ht => ?_, fun ht => (ht.const_mul _).congr' (h.net.fin.mono fun _ hi => hi.slope_ms.symm)⟩
   have ht' := ht.div_const 2
   rw [mul_div_cancel_left₀ _ (by norm_num)] at ht'
   refine ht'.congr' ?_
@@ -122,12 +123,13 @@ theorem tight_iff_escape : ETight u d ↔ escape u d D = 0 := by
   rw [h.tight_iff_s, escape, sub_eq_zero]
   exact ⟨fun ht => ht.limUnder_eq, fun ht => ht ▸ h.net.tendsto_s⟩
 
-theorem tendsto_tail {r} (hr : 0 ≤ r) :
-    Tendsto (fun i => (d i).slope.tailReal r) u (𝓝 (D.slope.tailReal r + escape u d D)) := by
+theorem tendsto_tail {r} (hr : 0 ≤ r)
+    : Tendsto (fun i => (d i).slope.tailReal r) u (𝓝 (D.slope.tailReal r + escape u d D)) := by
   have hs := h.fin.slope_square.head_add_tailReal hr
   rw [h.fin.slope_ms] at hs
   have ht := h.tendsto_s_escape.sub (h.tendsto_slope.slHead r)
-  rw [show D.s + escape u d D - D.slope.head r = D.slope.tailReal r + escape u d D by linarith] at ht
+  rw [show D.s + escape u d D - D.slope.head r = D.slope.tailReal r + escape u d D by linarith]
+    at ht
   refine ht.congr' ?_
   filter_upwards [h.net.fin] with i hi
   have he := hi.slope_square.head_add_tailReal hr
@@ -137,20 +139,21 @@ theorem tendsto_tail {r} (hr : 0 ≤ r) :
 theorem escape_nonneg : 0 ≤ escape u d D := by
   have ht : Tendsto (fun r => D.slope.tailReal r + escape u d D) atTop (𝓝 (escape u d D)) := by
     simpa using h.fin.slope_square.tendsto_tailReal.add_const (escape u d D)
-  exact ge_of_tendsto ht ((eventually_ge_atTop 0).mono fun r hr =>
-    ge_of_tendsto (h.tendsto_tail hr) (Eventually.of_forall fun _ => SLaw.tailReal_nonneg _ _))
+  exact ge_of_tendsto ht
+    ((eventually_ge_atTop 0).mono fun r hr =>
+      ge_of_tendsto (h.tendsto_tail hr) (Eventually.of_forall fun _ => SLaw.tailReal_nonneg _ _))
 
 /-- Escapes are monotone in score tails, also allowing shift of strike. -/
-theorem escape_mono {d' : ∀ i, Deg (L i) ℝ} {D' : Deg M ℝ}
-    (h' : Flow u d' D') (b : ℝ)
-    (he : ∀ᶠ i in u, ∀ r, (d i).slope.tailReal (r+b) ≤ (d' i).slope.tailReal r) :
-    escape u d D ≤ escape u d' D' := by
+theorem escape_mono
+    {d' : ∀ i, Deg (L i) ℝ} {D' : Deg M ℝ} (h' : Flow u d' D')
+    (b : ℝ) (he : ∀ᶠ i in u, ∀ r, (d i).slope.tailReal (r+b) ≤ (d' i).slope.tailReal r)
+    : escape u d D ≤ escape u d' D' := by
   have ht := h'.fin.slope_square.tendsto_tailReal.add_const (escape u d' D')
   rw [zero_add] at ht
   refine ge_of_tendsto ht ?_
   filter_upwards [eventually_ge_atTop 0, eventually_ge_atTop (-b)] with r hr hr'
   exact (le_add_of_nonneg_left (D.slope.tailReal_nonneg _)).trans
-    (le_of_tendsto_of_tendsto (h.tendsto_tail (show 0 ≤ r+b by linarith)) (h'.tendsto_tail hr)
+    (le_of_tendsto_of_tendsto (h.tendsto_tail (show 0 ≤ r + b by linarith)) (h'.tendsto_tail hr)
       (he.mono fun _ hi => hi r))
 
 end Flow
@@ -170,44 +173,46 @@ lemma EFin.put_add {D' : Deg M ℝ} (h : D.EFin) (h' : D'.EFin) (s t : ℝ) :
   simp only [put, score, deg_add]
   linarith [h.H_add h' s t]
 
-theorem ETight.add {d' : ∀ i, Deg (L i) ℝ}
-    (h : ETight l d) (h' : ETight l d')
-    (hd : ∀ᶠ i in l, (d i).EFin) (hd' : ∀ᶠ i in l, (d' i).EFin) :
-    ETight l (fun i => d i + d' i) := by
-  refine ((h.ui2.add h'.ui2).dilate (x := fun _ => 2)
-    (Eventually.of_forall fun _ => le_rfl)).of_dom ?_
+theorem ETight.add
+    {d' : ∀ i, Deg (L i) ℝ}
+    (h : ETight l d) (h' : ETight l d') (hd : ∀ᶠ i in l, (d i).EFin) (hd' : ∀ᶠ i in l, (d' i).EFin)
+    : ETight l (fun i => d i + d' i) := by
+  refine ((h.ui2.add h'.ui2).dilate (x := fun _ => 2) (Eventually.of_forall fun _ => le_rfl)).of_dom
+    ?_
   filter_upwards [hd,hd'] with i h h'
   constructor
   · intro t
-    rw [show t = 2*(t/2) by ring, SLaw.call_dilate _ (by norm_num)]
+    rw [show t = 2 * (t / 2) by ring, SLaw.call_dilate _ (by norm_num)]
     refine le_trans ?_ (le_mul_of_one_le_left (SLaw.call_nonneg _ _) (by norm_num))
     rw [two_mul, SLaw.call_add, (h.add h').slope_call, h.slope_call, h'.slope_call]
     exact h.H_add h' _ _
   · intro t
-    rw [show t = 2*(t/2) by ring, SLaw.put_dilate _ (by norm_num)]
+    rw [show t = 2 * (t / 2) by ring, SLaw.put_dilate _ (by norm_num)]
     refine le_trans ?_ (le_mul_of_one_le_left (SLaw.put_nonneg _ _) (by norm_num))
     rw [two_mul, SLaw.put_add, (h.add h').slope_put, h.slope_put, h'.slope_put]
     exact h.put_add h' _ _
 
 end add
 
-private theorem tailReal_mono_fee_add {a b : SLaw} {c : ℝ}
-    (hb : b.Square) (h : ∀ t, a.fee (t+c) ≤ b.fee t) (r) :
-    a.tailReal (r+c) ≤ b.tailReal r := by
+private theorem tailReal_mono_fee_add
+    {a b : SLaw} {c : ℝ} (hb : b.Square) (h : ∀ t, a.fee (t + c) ≤ b.fee t) (r)
+    : a.tailReal (r + c) ≤ b.tailReal r := by
   rw [SLaw.tailReal_def, SLaw.tailReal_def,
     ← (measurePreserving_add_right volume c).setIntegral_preimage_emb
       (measurableEmbedding_addRight _),
-    show (fun x => x+c) ⁻¹' Ioi (r+c) = Ioi r by ext; simp]
-  exact integral_mono_of_nonneg (Eventually.of_forall fun _ => a.fee_nonneg _)
-    (hb.int_fee r) (Eventually.of_forall h)
+    show (fun x => x + c) ⁻¹' Ioi (r + c) = Ioi r by ext; simp]
+  exact integral_mono_of_nonneg (Eventually.of_forall fun _ => a.fee_nonneg _) (hb.int_fee r)
+    (Eventually.of_forall h)
 
 section charges
 
-theorem EFin.tailReal_le {D' : Deg M ℝ} (h : D.EFin) (h' : D'.EFin)
-    (reg : ∀ x, D.Reg x → D'.Reg x)
-    {b : ℝ} (he : ∀ x y : M, x ≤ y →
-      |(D.deg y - D.deg x) - (D'.deg y - D'.deg x)| ≤ b * (len y - len x)) (r) :
-    D.slope.tailReal (r+b) ≤ D'.slope.tailReal r := by
+theorem EFin.tailReal_le
+    {D' : Deg M ℝ}
+    (h : D.EFin) (h' : D'.EFin) (reg : ∀ x, D.Reg x → D'.Reg x)
+    {b : ℝ}
+    (he : ∀ x y : M, x ≤ y → |(D.deg y - D.deg x) - (D'.deg y - D'.deg x)| ≤ b * (len y - len x))
+    (r)
+    : D.slope.tailReal (r + b) ≤ D'.slope.tailReal r := by
   refine tailReal_mono_fee_add h'.slope_square (fun t => ?_) r
   rw [SLaw.fee, SLaw.fee, h.slope_call, h.slope_put, h'.slope_call, h'.slope_put]
   apply add_le_add
@@ -242,14 +247,18 @@ lemma charges_lip {f : J → F M} {B : J → ℝ}
   simp only [pair_anchor_left, len_indic] at lo hi
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-theorem EFin.tailReal_charges (h : D.EFin)
+theorem EFin.tailReal_charges
+    (h : D.EFin)
     {f : J → F M} {B : J → ℝ} (hf : ∀ j, InCap (-(B j)) (B j) (f j))
-    {a : J → ℝ} (ha : 0 ≤ a) {b : ℝ} (hb : ∑ j, |a j| * B j ≤ b) :
-    (∀ r, (D.charges f a).slope.tailReal (r+b) ≤ D.slope.tailReal r) ∧
-      (∀ r, D.slope.tailReal (r+b) ≤ (D.charges f a).slope.tailReal r) := by
+    {a : J → ℝ} (ha : 0 ≤ a)
+    {b : ℝ} (hb : ∑ j, |a j| * B j ≤ b)
+    : (∀ r, (D.charges f a).slope.tailReal (r + b) ≤ D.slope.tailReal r)
+      ∧ (∀ r, D.slope.tailReal (r + b) ≤ (D.charges f a).slope.tailReal r) := by
   have h' := (h.bound.charges_real f ha).eFin
-  refine ⟨h'.tailReal_le h (fun _ => id) (fun _ _ => charges_lip hf a hb),
-    h.tailReal_le h' (fun _ => id) fun x y h => ?_⟩
+  refine ⟨
+    h'.tailReal_le h (fun _ => id) (fun _ _ => charges_lip hf a hb),
+    h.tailReal_le h' (fun _ => id) fun x y h => ?_
+  ⟩
   rw [abs_sub_comm]
   exact charges_lip hf a hb h
 
@@ -258,33 +267,35 @@ end charges
 variable {f : ∀ i, J → F (L i)} {a : ι → J → ℝ}
 
 theorem tailReal_charges
-    (hd : ∀ᶠ i in l, (d i).EFin)
-    (hf : ∀ j, RankCone.Uniform l (fun i => f i j))
-    (ha : ∀ᶠ i in l, 0 ≤ a i)
-    (hb : l.IsBoundedUnder (· ≤ ·) a) :
-    ∃ b, ∀ᶠ i in l,
-      (∀ r, ((d i).charges (f i) (a i)).slope.tailReal (r+b) ≤ (d i).slope.tailReal r) ∧
-      (∀ r, (d i).slope.tailReal (r+b) ≤ ((d i).charges (f i) (a i)).slope.tailReal r) := by
-  obtain ⟨A,hA⟩ := hb
+    (hd : ∀ᶠ i in l, (d i).EFin) (hf : ∀ j, RankCone.Uniform l (fun i => f i j))
+    (ha : ∀ᶠ i in l, 0 ≤ a i) (hb : l.IsBoundedUnder (· ≤ ·) a)
+    : ∃ b,
+      ∀ᶠ i in l,
+        (∀ r, ((d i).charges (f i) (a i)).slope.tailReal (r+b) ≤ (d i).slope.tailReal r) ∧
+        (∀ r, (d i).slope.tailReal (r+b) ≤ ((d i).charges (f i) (a i)).slope.tailReal r) := by
+  obtain ⟨A, hA⟩ := hb
   have he (j) : ∃ B ≥ 0, ∀ᶠ i in l, InCap (-B) B (f i j) := by
-    obtain ⟨s,t,h⟩ := hf j
-    exact ⟨max (-s) (max t 0), le_max_of_le_right (le_max_right _ _),
-      h.mono fun _ hi => hi.mono (neg_le.mp (le_max_left _ _))
-        (le_max_of_le_right (le_max_left _ _))⟩
+    obtain ⟨s, t, h⟩ := hf j
+    exact ⟨
+      max (-s) (max t 0),
+      le_max_of_le_right (le_max_right _ _),
+      h.mono fun _ hi =>
+        hi.mono (neg_le.mp (le_max_left _ _)) (le_max_of_le_right (le_max_left _ _))
+    ⟩
   choose B hB h using he
-  refine ⟨∑ j, A j * B j,?_⟩
+  refine ⟨∑ j, A j * B j, ?_⟩
   filter_upwards [hd, eventually_all.mpr h, ha, (show ∀ᶠ i in l, a i ≤ A from hA)] with i hd h ha hA
   refine hd.tailReal_charges h ha (Finset.sum_le_sum fun j _ => ?_)
   rw [abs_of_nonneg (ha j)]
   exact mul_le_mul_of_nonneg_right (hA j) (hB j)
 
-theorem Flow.escape_charges {D' : Deg M ℝ} (h : Flow u d D)
-    (h' : Flow u (fun i => (d i).charges (f i) (a i)) D')
-    (hf : ∀ j, RankCone.Uniform u (fun i => f i j))
-    (ha : ∀ᶠ i in u, 0 ≤ a i)
-    (hb : IsBoundedUnder (· ≤ ·) u a) :
-    escape u (fun i => (d i).charges (f i) (a i)) D' = escape u d D := by
-  obtain ⟨b,hb⟩ := tailReal_charges h.net.fin hf ha hb
+theorem Flow.escape_charges
+    {D' : Deg M ℝ}
+    (h : Flow u d D) (h' : Flow u (fun i => (d i).charges (f i) (a i)) D')
+    (hf : ∀ j, RankCone.Uniform u (fun i => f i j)) (ha : ∀ᶠ i in u, 0 ≤ a i)
+    (hb : IsBoundedUnder (· ≤ ·) u a)
+    : escape u (fun i => (d i).charges (f i) (a i)) D' = escape u d D := by
+  obtain ⟨b, hb⟩ := tailReal_charges h.net.fin hf ha hb
   exact (h'.escape_mono h b (hb.mono fun _ => And.left)).antisymm
     (h.escape_mono h' b (hb.mono fun _ => And.right))
 

@@ -11,13 +11,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.EC
 
-/-- Usual normalized short discriminant, nonzero at smooth primes of residue
-characteristic ≠ 2. -/
-def discriminant (a b : ℤ) : ℤ := -16*(4*a^3 + 27*b^2)
+/--
+Usual normalized short discriminant, nonzero at smooth primes of residue
+characteristic ≠ 2.
+-/
+def discriminant (a b : ℤ) : ℤ := -16 * (4 * a ^ 3 + 27 * b ^ 2)
 
 /-- Projective nonsingularity, including characteristic ≠ 2. -/
-def Smooth (a b : ℤ) (F : Type*) [Field F] : Prop :=
-  (discriminant a b : F) ≠ 0
+def Smooth (a b : ℤ) (F : Type*) [Field F] : Prop := (discriminant a b : F) ≠ 0
 
 variable {F K : Type*} [Field F] [Field K] {a b : ℤ}
 
@@ -39,7 +40,7 @@ lemma Smooth.disc (h : Smooth a b F) : 4*(a:F)^3 + 27*(b:F)^2 ≠ 0 := by
   rw [Smooth,discriminant_cast] at h
   exact right_ne_zero_of_mul h
 
-def On (a b : ℤ) (x y : F) := y^2 = x^3 + a*x + b
+def On (a b : ℤ) (x y : F) := y ^ 2 = x ^ 3 + a * x + b
 
 namespace On
 
@@ -69,15 +70,17 @@ lemma smooth (h : On a b x y) (s : Smooth a b F) :
 
 end On
 
-/-- Symmetric and division-free chord slope equations, integral in all
-variables, also valid when the points coincide. -/
+/--
+Symmetric and division-free chord slope equations, integral in all
+variables, also valid when the points coincide.
+-/
 structure Slope (a : ℤ) (x y u v m : F) : Prop where
-  slope : m * (x-u) = y-v
-  dual : m * (y+v) = x^2 + x*u + u^2 + a
+  slope : m * (x - u) = y - v
+  dual : m * (y + v) = x ^ 2 + x * u + u ^ 2 + a
 
 structure Chord (a : ℤ) (x y u v X Y m : F) : Prop extends Slope a x y u v m where
-  sum : X = m^2 - x - u
-  last : Y = m*(x-X) - y
+  sum : X = m ^ 2 - x - u
+  last : Y = m * (x - X) - y
 
 namespace Slope
 
@@ -131,8 +134,10 @@ lemma prod (h : Chord a x y u v X Y m) (hxy : On a b x y) :
 
 end Chord
 
-/-- Coordinates on the group of points of a smooth short curve.
-Used over ℂ, ℚ and residue fields. -/
+/--
+Coordinates on the group of points of a smooth short curve.
+Used over ℂ, ℚ and residue fields.
+-/
 structure Curve (a b : ℤ) (F G : Type*) [Field F] [AddCommGroup G] where
   smooth : Smooth a b F
   x : G → F
@@ -143,9 +148,10 @@ structure Curve (a b : ℤ) (F G : Type*) [Field F] [AddCommGroup G] where
   exists_pt : ∀ {u v}, On a b u v → ∃ P, P ≠ 0 ∧ x P = u ∧ y P = v
   inj : ∀ {P Q}, P ≠ 0 → Q ≠ 0 → x P = x Q → y P = y Q → P = Q
   x_neg : ∀ P, x (-P) = x P
-  y_neg : ∀ P, y (-P) = -y P
-  add : ∀ {P Q}, P ≠ 0 → Q ≠ 0 → P+Q ≠ 0 → ∃ m,
-    Chord a (x P) (y P) (x Q) (y Q) (x (P+Q)) (y (P+Q)) m
+  y_neg : ∀ P, y (-P) = - y P
+  add
+    : ∀ {P Q},
+      P ≠ 0 → Q ≠ 0 → P + Q ≠ 0 → ∃ m, Chord a (x P) (y P) (x Q) (y Q) (x (P + Q)) (y (P + Q)) m
 
 namespace Curve
 
@@ -193,8 +199,7 @@ lemma y_eq_zero (P) : E.y P = 0 ↔ P + P = 0 := by
     have : E.y P = -E.y P := (congrArg E.y (eq_neg_of_add_eq_zero_left h)).trans (E.y_neg P)
     exact (mul_eq_zero_iff_left E.smooth.two).mp (by rw [two_mul]; exact eq_neg_iff_add_eq_zero.mp this)
 
-def mkPt {x y : F} (h : On a b x y) : G :=
-  (E.exists_pt h).choose
+def mkPt {x y : F} (h : On a b x y) : G := (E.exists_pt h).choose
 
 @[simp] lemma mkPt_ne {x y} (h : On a b x y) : E.mkPt h ≠ 0 := (E.exists_pt h).choose_spec.1
 @[simp] lemma x_mkPt {x y} (h : On a b x y) : E.x (E.mkPt h) = x := (E.exists_pt h).choose_spec.2.1

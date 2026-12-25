@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous
 open NSA Growth ScaleSeq
 
-instance : NeZero markerCount := ⟨markerCount_pos.ne'⟩
 instance : Nonempty Marker := by
   have p := markerCount_pos
   standardize with p; exact ⟨⟨0,p⟩⟩

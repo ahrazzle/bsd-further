@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
@@ -12,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open MeasureTheory Filter
 open scoped Topology Classical
 
@@ -22,8 +22,7 @@ namespace CellTools
 
 def early (G : QGroup) : Filter (Z G) := comap Z.t atBot
 
-instance : (early G).NeBot :=
-  NeBot.comap_of_surj inferInstance (fun t => ⟨⟨t,1⟩,rfl⟩)
+instance : (early G).NeBot := NeBot.comap_of_surj inferInstance (fun t => ⟨⟨t, 1⟩, rfl⟩)
 
 lemma tendsto_early_const_mul (x : Z G) :
     Tendsto (fun y => x*y) (early G) (early G) := by
@@ -103,14 +102,15 @@ private lemma stack (F : Profile G) (n : ℕ) :
 
 end CellTools
 
-/-- Finite scheme of slots with additive colength budget.
-Constructed below to satisfy specified rectangle tests. -/
+/--
+Finite scheme of slots with additive colength budget.
+Constructed below to satisfy specified rectangle tests.
+-/
 structure Cells (G : QGroup) where
   s : Finset ℕ
   nonempty : s.Nonempty
   cell : ℕ → Profile G
   z : ℕ → Z G
-  lsc : ∀ i, (cell i).Lsc
   sum_eq : ∑ i ∈ s, (cell i).mass = (s.sup cell).mass
 
 namespace Cells
@@ -126,7 +126,7 @@ lemma exists_thin (G : QGroup) {m ε : ℝ} (hm : 0 ≤ m) (hε : 0 < ε) :
   have pos : 0 < (n:ℝ) := (div_nonneg hm hb.le).trans_lt hn
   have small : m / n ≤ b :=
     (div_le_iff₀ pos).mpr (by rw [mul_comm]; exact (div_le_iff₀ hb).mp hn.le)
-  obtain ⟨F,hf,lsc,thin⟩ := h _ ⟨div_nonneg hm pos.le,small⟩
+  obtain ⟨F,hf,-,thin⟩ := h _ ⟨div_nonneg hm pos.le,small⟩
   obtain ⟨z,hz⟩ := stack F n
   have ne : (Finset.range n).Nonempty := ⟨0, Finset.mem_range.mpr (by exact_mod_cast pos)⟩
   let c : Cells G := {
@@ -134,7 +134,6 @@ lemma exists_thin (G : QGroup) {m ε : ℝ} (hm : 0 ≤ m) (hε : 0 < ε) :
     nonempty := ne
     cell := fun i => F.rt (z i)
     z := z
-    lsc := fun i => lsc.rt _
     sum_eq := by rw [hz]; simp
   }
   refine ⟨c, hz.trans ?_, fun i => ?_⟩

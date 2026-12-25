@@ -23,21 +23,19 @@ open scoped Classical
 variable {A B D E F G : Type}
 
 /-- Full row rank. -/
-def Full (x : QBox A E) : Prop :=
-  LinearIndependent ℚ (fun a (p : x.C × E) => x.col p.1 a p.2)
+def Full (x : QBox A E) : Prop := LinearIndependent ℚ (fun a (p : x.C × E) => x.col p.1 a p.2)
 
 /-- Change scores at the center. -/
-@[instance_reducible] def rescore (x : QBox A E) (s : x.C → ℝ) : QBox A E :=
-  { x with s }
+@[instance_reducible]
+def rescore (x : QBox A E) (s : x.C → ℝ) : QBox A E := { x with s }
 
 /-- Isomorphism covering specified row and letter bijections. -/
 def Iso (x : QBox A E) (y : QBox B F) (e : A ≃ B) (f : E ≃ F) : Prop :=
-  ∃ g : x.C ≃ y.C, (∀ c, x.s c = y.s (g c)) ∧
-    (∀ c a i, x.col c a i = y.col (g c) (e a) (f i))
+  ∃ g : x.C ≃ y.C, (∀ c, x.s c = y.s (g c)) ∧ (∀ c a i, x.col c a i = y.col (g c) (e a) (f i))
 
 /-- Tensor power. -/
-@[instance_reducible] def power (x : QBox A E) (J : Type) [Fintype J] :
-    QBox (J → A) (J → E) where
+@[instance_reducible]
+def power (x : QBox A E) (J : Type) [Fintype J] : QBox (J → A) (J → E) where
   C := J → x.C
   s c := ∑ j, x.s (c j)
   col c a i := ∏ j, x.col (c j) (a j) (i j)
@@ -169,7 +167,6 @@ lemma Iso.prod {D D' G G' : Type} {z : QBox D G} {w : QBox D' G'} {p q}
   obtain ⟨i,is,ic⟩ := k
   exact ⟨g.prodCongr i, by simp [QBox.prod, hs,is], by simp [QBox.prod, hc,ic]⟩
 
-
 variable {I J : Type} [Fintype I] [Fintype J]
 
 lemma Iso.power (h : x.Iso y e f) (i : I ≃ J) :
@@ -192,7 +189,6 @@ lemma iso_power_sum (x : QBox A E) (I J : Type) [Fintype I] [Fintype J] :
 lemma iso_power_one (x : QBox A E) (I : Type) [Fintype I] [Unique I] :
     (x.power I).Iso x (.funUnique ..) (.funUnique ..) :=
   ⟨.funUnique .., fun _ => Fintype.sum_unique _, fun _ _ _ => Fintype.prod_unique _⟩
-
 
 lemma on_letters (p : (I : Type) → [Fintype I] → [Nonempty I] → Prop)
     (one : p Unit)

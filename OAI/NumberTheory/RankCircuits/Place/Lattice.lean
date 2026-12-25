@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Trace
@@ -42,8 +43,8 @@ lemma mul_mem_lat {a b : Divisor K} {x y : K} (hx : x ∈ lat a) (hy : y ∈ lat
   exact mul_le_mul (hx v) (hy v) (v.av.nonneg _) (exp_pos _).le
 
 def zeroEquiv : lat (0 : Divisor K) ≃ₗ[ℤ] 𝓞 K where
-  toFun x := ⟨_,mem_zero.mp x.prop⟩
-  invFun x := ⟨_,mem_zero.mpr x.prop⟩
+  toFun x := ⟨_, mem_zero.mp x.prop⟩
+  invFun x := ⟨_, mem_zero.mpr x.prop⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -104,8 +105,7 @@ lemma chart_exists (a : Divisor K) : Nonempty (Chart a) := by
   let b := Free.chooseBasis ℤ (lat a)
   exact ⟨b.reindex (Fintype.equivOfCardEq (by rw [card_arch, ← finrank_eq_card_basis b,e]))⟩
 
-def Polar (a : Divisor K) (y : K) : Prop :=
-  ∀ x : lat a, ∃ z : ℤ, Algebra.traceForm ℚ K x y = z
+def Polar (a : Divisor K) (y : K) : Prop := ∀ x : lat a, ∃ z : ℤ, Algebra.traceForm ℚ K x y = z
 
 lemma polar_vector {a : Divisor K} (b : Chart a) (v : Arch K → ℤ) :
     ∃ y, Polar a y ∧ ∀ i, Algebra.traceForm ℚ K (b i) y = v i := by
@@ -127,11 +127,13 @@ lemma polar_vector {a : Divisor K} (b : Chart a) (v : Arch K → ℤ) :
   have ef (i) : f (b i) = v i := e i
   simp only [map_smul, ef, zsmul_eq_mul, Int.cast_sum, Int.cast_mul]
 
-/-- Polar lattice elements obey degree bounds, not necessarily individual place bounds,
-because of the different. -/
+/--
+Polar lattice elements obey degree bounds, not necessarily individual place bounds,
+because of the different.
+-/
 def Healthy (a : Divisor K) (x : K) : Prop :=
-  ∀ p : Nat.Primes, - (finrank ℚ K : ℝ) * diffLog K p ≤
-    ∑ v : FinEmb K p, (a - Divisor.prin x) (.fin ⟨p,v⟩)
+  ∀ p : Nat.Primes,
+    -(finrank ℚ K : ℝ) * diffLog K p ≤ ∑ v : FinEmb K p, (a - Divisor.prin x) (.fin ⟨p,v⟩)
 
 lemma healthy_of_mem {a : Divisor K} {x : K} (hx : x ≠ 0) (h : x ∈ lat a) : Healthy a x := by
   intro p

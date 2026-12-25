@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Card
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 /-!
@@ -22,25 +23,21 @@ variable {K R : Type} [Field K] [Finite R] {C : Tariff K}
 variable {g h : Gen K R} {b r : ℝ}
 
 /-- A push implies contextualized comparison. -/
-public theorem Pushes.gets [GetsRules] [WidthRules] (p : Pushes C h g b) (hc : ¬ C.arch) :
-    Gets C r ∅ b g h := by
-  have : C.Full := C.full_of_nonarch hc
+public theorem Pushes.gets (p : Pushes C h g b) (hc : ¬C.arch)
+    : Gets C r ∅ b g h := by
   obtain ⟨hh, hg, M, cost, acts⟩ := p
   let := Fintype.ofFinite g.X
   let := Fintype.ofFinite h.X
-  have hunit : C.unit r ∅ = 0 := by
-    simp [Tariff.unit, tariffUnit, width_singleton, C.c_nonarch hc]
+  have hunit : C.unit r ∅ = 0 := by simp [Tariff.unit, tariffUnit, width_singleton, C.c_nonarch hc]
   let T (i : g.X × h.X) : Matrix R g.X K :=
     Matrix.of fun a x => if x = i.1 then M i.1 i.2 * h.T a i.2 else 0
   have he : g.T = ∑ i, T i := by
     ext a x
-    simp [← acts, T, Matrix.sum_apply, Fintype.sum_prod_type,
-      finsum_eq_sum_of_fintype]
-  suffices ∀ i, Gets C r ∅ b (g.set (T i)) h by
-    simpa [hunit] using Gets.of_sum hg hh T he this
-  rintro ⟨x,y⟩
-  refine Gets.piece (g := g.set (T (x,y))) hg hh (fun _ : Unit => x) (fun _ => y)
-    (M x y) ?_ ?_ ?_ ?_ ?_
+    simp [← acts, T, Matrix.sum_apply, Fintype.sum_prod_type, finsum_eq_sum_of_fintype]
+  suffices ∀ i, Gets C r ∅ b (g.set (T i)) h by simpa [hunit] using Gets.of_sum hc hg hh T he this
+  rintro ⟨x, y⟩
+  refine
+    Gets.piece (g := g.set (T (x, y))) hg hh (fun _ : Unit => x) (fun _ => y) (M x y) ?_ ?_ ?_ ?_ ?_
   · exact fun t _ _ => iff_of_true (g.view.refl t x) (h.view.refl t y)
   · intro _
     have c : C.scalar (M x y) + ↑(g.s x) ≤ (↑(b - g.s x + h.s y) : WithBot ℝ) + ↑(g.s x) :=

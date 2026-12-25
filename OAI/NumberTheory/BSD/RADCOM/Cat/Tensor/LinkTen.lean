@@ -46,11 +46,6 @@ theorem arr_ten {f : ι → C.Arr} (h : ∀ i ∈ s, f i :ₒ (x i).src ⟶ (y i
     (s.ten x).arr (s.ten y) (s.ten f) = s.ten fun i => (x i).arr (y i) (f i) :=
   arr_list_ten (l := s.toList) (by simpa using h)
 
-section
-variable [C.Rectangle] [D.Rectangle] [F.PP] [F.Rect] {U : ι → C.Cut}
-
-end
-
 variable (x y)
 
 theorem arr_route {f : C.Arr} (r : Route (fun i => (x i).src) l k f) :
@@ -105,7 +100,7 @@ theorem arr_unzipTen (s : Finset ι) :
       unzipTen s (fun i => (x i).tgt) (fun i => (y i).tgt) :=
   arr_unzipWord ..
 
-variable [Fintype ι] [Fintype κ] [Fintype ν] {τ : κ → Type*} [∀ i, Fintype (τ i)]
+variable [Fintype ι] [Fintype κ] [Fintype ν]
 
 theorem arr_reTen (e : κ ≃ ι) :
     (univ.ten x).arr
@@ -122,51 +117,14 @@ theorem arr_splitTen (e : κ ⊕ ν ≃ ι) :
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.Link
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map
-open Arr Ob Cut Finset
+open Arr Ob
 
 variable {C D : Sheet} [C.Tensor] [D.Tensor]
-variable (F : C.Map D) [F.Sym]
-variable {ι κ ν : Type*} {l k : List ι} {s : Finset ι}
-variable {X Y : ι → C.Ob} {f : ι → C.Arr}
-
-@[wt] theorem dom_list_ten (h : ∀ i ∈ l, F.Dom (X i)) : F.Dom (l.ten X) := by
-  induction l with
-  | nil => exact F.dom_one
-  | cons i l ih =>
-    rw [List.forall_mem_cons] at h
-    rw [List.ten_cons]
-    exact F.dom_mul h.1 (ih h.2)
-
-@[wt] theorem dom_ten (h : ∀ i ∈ s, F.Dom (X i)) : F.Dom (s.ten X) :=
-  F.dom_list_ten (l := s.toList) (by simpa using h)
-
-variable [F.StrictMul]
-
-@[wt] theorem ob_list_ten (h : ∀ i ∈ l, F.Dom (X i)) :
-    F.ob (l.ten X) = l.ten (fun i => F.ob (X i)) := by
-  induction l with
-  | nil => exact F.ob_one
-  | cons i l ih =>
-    rw [List.forall_mem_cons] at h
-    rw [List.ten_cons, List.ten_cons, F.ob_mul h.1 (F.dom_list_ten h.2), ih h.2]
-
-@[wt] theorem ob_ten (h : ∀ i ∈ s, F.Dom (X i)) :
-    F.ob (s.ten X) = s.ten (fun i => F.ob (X i)) :=
-  F.ob_list_ten (l := s.toList) (by simpa using h)
-
-section
-variable [C.Rectangle] [D.Rectangle] [F.PP] [F.Rect] {U : ι → C.Cut}
-
-end
+variable (F : C.Map D) [F.Sym] [F.StrictMul]
 
 theorem arr_interchange {a b c d : C.Ob}
     (ha : F.Dom a) (hb : F.Dom b) (hc : F.Dom c) (hd : F.Dom d) :
     F.arr (interchange a b c d) = interchange (F.ob a) (F.ob b) (F.ob c) (F.ob d) := by
   rwₒ [interchange, F.arr_mul, F.arr_mul, F.arr_swap, F.arr_id, F.arr_id, interchange]
-
-section
-variable [Fintype ι] [Fintype κ] [Fintype ν] {τ : κ → Type*} [∀ i, Fintype (τ i)]
-
-end
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

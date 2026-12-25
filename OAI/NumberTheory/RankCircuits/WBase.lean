@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place
@@ -103,25 +104,21 @@ variable [WBase A]
 private lemma valid_ring (n : ℕ) :
     ∃ S : Subring (ℤ → A), ∀ {x}, x ∈ S ↔ Valid p n x := by
   induction n with
-  | zero =>
-    refine ⟨⊤, ?_⟩
-    simp [Valid]
+  | zero => exact ⟨⊤, by simp [Valid]⟩
   | succ n ih =>
     obtain ⟨S, e⟩ := ih
-    have g {x : ℤ → A} : Valid p (n+1) x ↔ (∀ j, ‖x j‖ ≤ 1) ∧ delta p x ∈ S := by
-      rw [valid_succ, e]
+    have g {x : ℤ → A} : Valid p (n+1) x ↔ (∀ j, ‖x j‖ ≤ 1) ∧ delta p x ∈ S :=
+      (valid_succ p).trans (and_congr_right' e.symm)
     have old {x : ℤ → A} (h : Valid p (n+1) x) : x ∈ S :=
-      e.mpr (fun i hi => h i (Nat.lt_succ_of_lt hi))
+      e.mpr fun i hi => h i (Nat.lt_succ_of_lt hi)
     have sh {x : ℤ → A} (h : x ∈ S) : shift (-1) x ∈ S :=
       e.mpr ((e.mp h).shift p (-1))
     have add {x y : ℤ → A} (hx : x ∈ S) (hy : y ∈ S) :
         delta p (x+y) ∈ S ↔ delta p x + delta p y ∈ S := by
-      rw [delta_add]
-      have c {x y} (h : y ∈ S) : x - y ∈ S ↔ x ∈ S :=
-        ⟨fun hx => by simpa using S.add_mem hx h, fun hx => S.sub_mem hx h⟩
-      exact c <| sh <| S.sum_mem fun _ _ =>
+      rw [delta_add, sub_eq_add_neg]
+      exact add_mem_cancel_right <| S.neg_mem <| sh <| S.sum_mem fun _ _ =>
         S.mul_mem (S.mul_mem (S.pow_mem hx _) (S.pow_mem hy _)) (natCast_mem S _)
-    refine ⟨{
+    exact ⟨{
       carrier := {x | Valid p (n+1) x}
       zero_mem' := g.mpr (by simp [delta_zero])
       one_mem' := g.mpr ⟨fun _ => WBase.one_le, by simp [delta_one]⟩
@@ -131,14 +128,15 @@ private lemma valid_ring (n : ℕ) :
         (add (old hx) (old hy)).mpr (S.add_mem (g.mp hx).2 (g.mp hy).2)⟩
       mul_mem' := fun {x y} hx hy => g.mpr
         ⟨fun j => (norm_mul_le (x j) (y j)).trans
-          (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right ((g.mp hx).1 _) (norm_nonneg _) ((g.mp hy).1 _)), by
+          (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right
+            ((g.mp hx).1 _) (norm_nonneg _) ((g.mp hy).1 _)), by
           rw [delta_mul]
           exact S.add_mem (S.mul_mem (g.mp hx).2 (old hy))
             (S.mul_mem (S.pow_mem (sh (old hx)) _) (g.mp hy).2)⟩
       neg_mem' := fun {x} hx => g.mpr
-        ⟨fun j => by simpa using (g.mp hx).1 j, by
-          have h := (add (old hx) (S.neg_mem (old hx))).mp (by simp [delta_zero])
-          simpa using S.add_mem (S.neg_mem (g.mp hx).2) h⟩
+        ⟨fun j => by simpa using (g.mp hx).1 j,
+        (add_mem_cancel_left (g.mp hx).2).mp
+          ((add (old hx) (S.neg_mem (old hx))).mp (by simp [delta_zero]))⟩
     }, Iff.rfl⟩
 
 def finiteRing (n : ℕ) : Subring (ℤ → A) :=

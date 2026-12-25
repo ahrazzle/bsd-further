@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Stile
 public import OAI.NumberTheory.RankCircuits.LT.Amp.AddBank
@@ -18,7 +19,6 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
-
 
 lemma continuous_pitch (h : (Ade L)ˣ) (a : L) :
     Continuous fun g => pitch (b.lull g h) a := by
@@ -98,7 +98,6 @@ lemma frequency_zero (x : L) : t.frequency δ h x = 0 ↔ x = 0 := by
     apply Ade.ext_place
     intro w
     rw [map_zero w.read,show w = w.spot.place by rfl, ← q_ear, map_zero,q_zero]
-
 
 namespace Baton
 

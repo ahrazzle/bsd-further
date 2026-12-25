@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Overture
 
@@ -8,16 +9,18 @@ namespace OAI.NumberTheory.BSD.RADCOM.C02
 open Tape
 
 class Opening : Prop where
-  start :
-    ∃ C : ℝ, 0 < C ∧
-    ∃ D₀ : ℕ → ℕ,
-    ∀ K : NF, FieldOK K → ∀ (M : WeightPlan) (A : Finset Nat.Primes)
-      [Fintype (Local K A)], A.Nonempty → Overture C D₀ K M A
+  start
+    : ∃ C : ℝ,
+      0 < C
+        ∧ ∃ D₀ : ℕ → ℕ, ∀ K : NF,
+          FieldOK K
+            → ∀ (M : WeightPlan) (A : Finset Nat.Primes) [Fintype (Local K A)],
+              A.Nonempty → Overture C D₀ K M A
 
 class Synchronization : Prop where
-  finish {C : ℝ} {D₀ : ℕ → ℕ} {K : NF} {M : WeightPlan} {A : Finset Nat.Primes}
-    [Fintype (Local K A)] :
-    A.Nonempty → Overture C D₀ K M A → Festival C D₀ K M A
+  finish
+    {C : ℝ} {D₀ : ℕ → ℕ} {K : NF} {M : WeightPlan} {A : Finset Nat.Primes} [Fintype (Local K A)]
+    : A.Nonempty → Overture C D₀ K M A → Festival C D₀ K M A
 
 theorem festival [Opening] [Synchronization] : FestivalTheorem where
   exists_festival := by

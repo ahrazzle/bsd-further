@@ -12,24 +12,21 @@ open Flow (Ctx Ports Read Test)
 
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
-open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 open Module
 variable {L : Type}
 variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
-def extend (X : Plane P L) (A : Type*) [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A] :
-    Submodule (Over K (W p A)) (L → Over K (W p A)) :=
+def extend (X : Plane P L) (A : Type*) [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
+    : Submodule (Over K (W p A)) (L → Over K (W p A)) :=
   Submodule.span _ ((fun x => P.overMap A ∘ x) '' (X : Set (L → P.T)))
 
 variable {X Y : Plane P L} {x : L → P.T}
 
 lemma extend_of (m : x ∈ X) : P.overMap A ∘ x ∈ extend X A :=
   Submodule.subset_span ⟨x,m,rfl⟩
-
 
 lemma oveR (P : WPrism ν J) (a : 𝓞 K) :
     P.overMap A (Over.ofR P.R a) = Over.ofR _ a := by
@@ -58,7 +55,6 @@ lemma extend_induct (B : Submodule (W p A) (L → Over K (W p A)))
       exact B.smul_mem _ (base _ (X.smul_mem _ hx))
     rw [← Over.expand (RingOfIntegers.basis K) a, Finset.sum_smul]
     exact sum_mem (fun _ _ => act _ _)
-
 
 variable (b : Basis ι ℤ (𝓞 K))
 

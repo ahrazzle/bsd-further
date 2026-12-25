@@ -9,13 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Freeze.Cargo
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX
-
-set_option synthInstance.maxSize 4096
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
@@ -119,7 +116,6 @@ private theorem spend (E : EC.Env) (h : Kindling δ) {q x : ℝˢ}
       _ ≤ _ := by gcongr <;> first | exact (coarseK_bounds E).2 | trop
   rtrop
 
-variable [PlaceAPI]
 variable {T : Torch z} {Y : Dome z.E → (wharf z s).Pt} {p : Dome z.E}
 
 theorem Beacon.spray_coarse (b : Beacon T Y) (hs : z.main.Live s)

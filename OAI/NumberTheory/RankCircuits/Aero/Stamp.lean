@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Ledger
@@ -8,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Ledger
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 variable {S K α β γ : Type} [Field K] {P : Market S K}
@@ -49,7 +51,6 @@ lemma labels_zero : labels P (.subsingle S Unit) (fun _ : α => ()) = 0 := by
   simp [labels]
   exact post_zero
 
-
 variable [Nonempty α]
 
 lemma labels_le [Finite X] [Finite Y] {L : Layout S X} {M : Layout S Y}
@@ -80,7 +81,6 @@ lemma stock_labels [Finite X] (L : Layout S X) (f : α → X) :
     Stock (labels P L f) where
   pos := by rw [← labels_zero]; exact labels_le (fun _ _ _ _ => trivial)
   clone := by rw [labels_add]; exact labels_le fun _ _ _ h => ⟨h,h⟩
-
 
 variable [Finite α]
 
@@ -113,7 +113,6 @@ lemma stamp_eq [Finite X] (s : S) (f : α → X) :
     stamp P s f = labels P (.atom s X) f := by
   exact labels_eq (by simp [Subtype.ext_iff])
 
-
 lemma stamp_mono (s : S) {f : α → X} {g : α → Y}
     (h : ∀ a b, g a = g b → f a = f b) :
     stamp P s f ≤ stamp P s g :=
@@ -141,7 +140,6 @@ lemma stamp_sum {I : Type} [Fintype I] {X : I → Type} (s : S) (f : ∀ i, α �
 lemma repeatBy_stamp (I : Type) [Fintype I] (s : S) (f : α → X) :
     repeatBy I (stamp P s f) = stamp P s (fun a i => f (a i)) := by
   simp [repeatBy_apply,stamp_sum,Function.comp_def]
-
 
 lemma cost_stamps {I : Type} [Fintype I] [Nonempty I] (f : I → S) :
     cost (∑ i, stamp P (f i) (@id α)) =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
@@ -8,13 +9,12 @@ open Filter Topology
 open scoped Classical
 
 /-- Mesh step. -/
-def step (n : ℕ) : ℝ := ((n+1 : ℝ)^4)⁻¹
+def step (n : ℕ) : ℝ := ((n + 1 : ℝ) ^ 4)⁻¹
 
 lemma step_pos (n) : 0 < step n := by unfold step; positivity
 
 /-- Mesh indexing set. -/
-def zone (n : ℕ) : Finset ℤ :=
-  Finset.Ico (-((n+1 : ℤ)^5)) ((n+1 : ℤ)^5)
+def zone (n : ℕ) : Finset ℤ := Finset.Ico (-((n + 1 : ℤ) ^ 5)) ((n + 1 : ℤ) ^ 5)
 
 abbrev Spot (n : ℕ) := ↥(zone n)
 
@@ -55,8 +55,7 @@ private lemma ceil_tendsto (x : ℝ) :
     rw [add_div, div_self (step_pos n).ne']
     exact (Int.ceil_lt_add_one _).le
 
-def extent (n : ℕ) (l r : ℝ) : ℝ :=
-  ∑ i : Spot n, if pos i ∈ Set.Ico l r then step n else 0
+def extent (n : ℕ) (l r : ℝ) : ℝ := ∑ i : Spot n, if pos i ∈ Set.Ico l r then step n else 0
 
 lemma extent_tendsto (l r : ℝ) :
     Tendsto (fun n => extent n l r) atTop (𝓝 (max (r-l) 0)) := by
@@ -140,8 +139,7 @@ lemma sum_spread (n : ℕ) {b : α} (C : J → α) (g : α → ℝ) (hg : g b = 
     rw [ite_eq_right, zero_mul]
     exact fun e => h ⟨j, e⟩
 
-def discrepancy (n : ℕ) : ℝ :=
-  ∑ j, |p.round n j - p.width j|
+def discrepancy (n : ℕ) : ℝ := ∑ j, |p.round n j - p.width j|
 
 lemma discrepancy_tendsto : Tendsto p.discrepancy atTop (𝓝 0) := by
   have h (j) : Tendsto (fun n => |p.round n j - p.width j|) atTop (𝓝 0) := by
@@ -153,13 +151,12 @@ lemma discrepancy_tendsto : Tendsto p.discrepancy atTop (𝓝 0) := by
 end Portions
 
 /-- Grouping parameter in the soft-hard comparison. -/
-def chunks (n : ℕ) : ℕ := (n+1)^2
+def chunks (n : ℕ) : ℕ := (n + 1) ^ 2
 
 lemma chunks_pos (n : ℕ) : 0 < chunks n := by unfold chunks; positivity
 
 /-- Error at mesh level, per unit opposite rank, excluding rounding discrepancy. -/
-def fuzz (t : ℝ) (n : ℕ) : ℝ :=
-  SoftHard.error (chunks n) t (step n) 1 1 (2*(n+1 : ℝ))
+def fuzz (t : ℝ) (n : ℕ) : ℝ := SoftHard.error (chunks n) t (step n) 1 1 (2 * (n + 1 : ℝ))
 
 lemma error_eq (t r : ℝ) (n : ℕ) :
     SoftHard.error (chunks n) t (step n) r r (2*(n+1 : ℝ)) = fuzz t n * r := by

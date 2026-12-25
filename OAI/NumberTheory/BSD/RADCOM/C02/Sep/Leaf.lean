@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Sound
@@ -24,10 +25,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Book
 open OAI.NumberTheory.HeckeWeil G T Filter MeasureTheory
 open scoped Classical
 
-variable {τ : Type} {D : Decor τ}
-  {b : Book D} {d : Distances D} (sound : b.Sound d)
-  {L : Layout τ} {i : Slots}
-  {x y : QBox i (D.Let L)}
+variable
+  {τ : Type} {D : Decor τ} {b : Book D} {d : Distances D} (sound : b.Sound d)
+  {L : Layout τ} {i : Slots} {x y : QBox i (D.Let L)}
 
 include sound
 
@@ -59,7 +59,6 @@ private lemma tail (hx : x.Good) (y : QBox i (D.Let L))
   exact (QBox.shift_mono le_rfl (by linarith : x.radius + y.radius + -s ≤ 0)).trans
     x.shift_zero.le
 
-
 private lemma integrable (hx : x.Good) (y : QBox i (D.Let L)) :
     IntegrableOn (b.strike L i x y) (Set.Ioi 0) volume := by
   rw [← Set.Ioc_union_Ioi_eq_Ioi (add_nonneg x.radius_nonneg y.radius_nonneg)]
@@ -67,7 +66,7 @@ private lemma integrable (hx : x.Good) (y : QBox i (D.Let L)) :
     integrableOn_zero.congr_fun (fun _ h => (tail sound hx _ (le_of_lt h)).symm)
       measurableSet_Ioi⟩
 
-public lemma Sound.leaf [Law.VolRules] {f : Sep.Fare}
+public lemma Sound.leaf {f : Sep.Fare}
     (dom : ∀ z : QBox i (D.Let L), z.Good → f.w z ≤ b.weigh L i z)
     (hx : x.Good) (hy : y.Good) {g : ℝ} (hg : 0 ≤ g)
     (gain : (b.weigh L i x + b.weigh L i y) / 2 + g ≤ f.w (x.concat y)) :

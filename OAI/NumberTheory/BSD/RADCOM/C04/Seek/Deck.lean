@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Regression
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Watch
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-! # Union bounds on usable decks of clusters -/
 
@@ -22,21 +24,18 @@ lemma Edge.weight_eq {p r i β M y} (e : s.Edge p r i β M y) :
 
 namespace Ready
 
-variable [Bins] (h : s.Ready)
+variable (h : s.Ready)
 include h
-
-lemma bins : s.BinPrices := Bins.bounds s h
 
 lemma wp (todo) : 0 < s.weight todo := weight_pos h todo
 
-omit [Bins] in
 private lemma prod_one (todo : Finset (Axis g)) :
     1 ≤ ∏ i ∈ todo, K s.n s.j i :=
-  Finset.one_le_prod₀ (fun i _ => by pmoney h only)
+  Finset.one_le_prod₀ (fun i _ => by lcash only [h.huge, h.g_le, h.K_lo i, h.K_hi i, h.T_lo, h.T_hi, h.N_lo])
 
 lemma q_le (todo) : s.q ≤ s.weight todo := by
   rw [weight]
-  pmoney h only [h.bins.price_low, h.prod_one todo]
+  lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.bins.price_low, h.prod_one todo]
 
 variable {todo : Finset (Axis g)} {deck : Finset (Cluster E g)}
     (d : s.Usable todo deck)
@@ -47,8 +46,21 @@ lemma volume_bound : (s.pool deck).card * s.q ≤ s.weight todo * N s.n ^ (0.001
   rw [Finset.prod_div_distrib] at x
   have cnt : (deck.card : ℝ) ≤ ∏ i ∈ todo, (cnt g s.n i : ℝ) := by exact_mod_cast d.many
   rw [weight]
-  pmoney h only [x,cnt,h.prod_one todo,pool_card (s := s) (deck := deck),
-    cast_grids g s.n,h.bins.price_low]
+  have a := (div_le_iff₀ (zero_lt_one.trans_le (h.prod_one todo))).mp x
+  have b : (deck.card:ℝ) ≤ N s.n ^ (0.0001:ℝ) * ∏ i ∈ todo, K s.n s.j i := cnt.trans a
+  have c : (↑(s.pool deck).card:ℝ) ≤ (deck.card:ℝ) * (s.n * (grids g s.n:ℝ)) := by
+    exact_mod_cast pool_card (s := s) (deck := deck)
+  rw [cast_grids] at c
+  have e : (s.n:ℝ)^18 ≤ N s.n ^ (0.0009:ℝ) := by
+    have p := h.np
+    rw [← Real.log_le_log_iff (by positivity) (Real.rpow_pos_of_pos h.Np _),
+      Real.log_pow, Real.log_rpow h.Np]
+    push_cast
+    lcash only [(growth h.huge).2, h.huge, (Real.le_log_iff_exp_le h.Np).mpr h.N_lo]
+  apply le_trans (mul_le_mul_of_nonneg_right c h.qp.le)
+  apply le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right b
+    (by positivity)) h.qp.le)
+  lcash only [e, h.np, h.Np, h.Tp, h.qp, h.prod_one todo, h.bins.price_low]
 
 variable {z : ℝ} (hz : Window s.n z)
 include hz
@@ -58,7 +70,7 @@ lemma pool_tail (f : s.A.X) {x : ℝ} (hx : -(s.n:ℝ) ≤ x) (hf : InCap x s.n 
   apply (shortfall_sup ..).trans
   apply le_trans (Finset.sum_le_card_nsmul _ _ (s.q / N s.n ^ 3) ?_)
   · rw [nsmul_eq_mul]
-    pmoney h only [h.volume_bound d,h.wp todo]
+    lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.volume_bound d, h.wp todo] unfold [Window]
   · intro a ha
     have small := d.isSmall ha
     exact (shortfall_mono _ _ (h.pred_lower small hf.1)).trans
@@ -80,7 +92,7 @@ lemma high_tail (f : s.A.X) (hf : InCap 0 1 f)
   apply le_trans (Finset.sum_le_card_nsmul _ _ _
     (fun a ha => h.high_dev (d.isSmall ha) hf hz (pred a ha)))
   rw [nsmul_eq_mul]
-  pmoney h only [h.volume_bound d,h.wp todo]
+  lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.volume_bound d, h.wp todo] unfold [slack]
 
 omit hz in
 private lemma peak_by_bins (z : ℝ) :
@@ -146,7 +158,7 @@ lemma finish_gap {p : s.Panel} (good : s.Sound p) (done : p.todo = ∅)
     have le : u+1-k ≤ 1 := by linarith
     apply le_trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right le
       (one_div_nonneg.mpr h.Np.le)))
-    pmoney h only
+    apply add_le_halves <;> lcash only [h.N_huge]
   linear_combination s.weight p.todo * err
 
 end Ready

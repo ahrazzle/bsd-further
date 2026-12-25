@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Action
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.BandStable
@@ -44,7 +43,7 @@ private lemma map_ker {C : Sheet} {f p q : C.Arr} {X Y : C.Ob}
   rwₒ [Arr.map_le_iff_le_comap, ← Arr.ker_comp, ← e, Arr.ker_comp]
   exact f.comap_mono bot_le
 
-variable [Pen.Laws] [PairedThm.{0,1}] [Coh.HJetAPI]
+variable [Pen.Laws] [Coh.HJetAPI]
   {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
   (h : Panel v y z c m)
   {A C D : HMat ℕ} {U : Set (Z G)} {e : Event}

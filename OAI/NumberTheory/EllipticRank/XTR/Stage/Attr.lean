@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import Lean
 
@@ -22,19 +23,24 @@ structure Table where
   heads : NameSet := {}
 deriving Inhabited
 
-private def key (target : Expr) : Key :=
-  ⟨target.getAppFn.constName?.getD .anonymous,
-    (strip target.appArg!).getAppFn.constName?.getD .anonymous⟩
+private def key (target : Expr) : Key := ⟨
+  target.getAppFn.constName?.getD .anonymous,
+  (strip target.appArg!).getAppFn.constName?.getD .anonymous
+⟩
 
 initialize db : SimpleScopedEnvExtension (Key × Bool × Name) Table ←
   registerSimpleScopedEnvExtension {
     initial := {}
-    addEntry := fun t (k,p,n) =>
+    addEntry := fun t (k, p, n) =>
       let t := { t with heads := t.heads.insert k.cat }
-      if p then
-        { t with priority := t.priority.insert k.cat (n :: (t.priority.find? k.cat).getD []) }
-      else
-        { t with normal := t.normal.insert k (n :: (t.normal.find? k).getD []) }
+      if p then {
+        t with
+        priority := t.priority.insert k.cat (n :: (t.priority.find? k.cat).getD [])
+      }
+      else {
+        t with
+        normal := t.normal.insert k (n :: (t.normal.find? k).getD [])
+      }
   }
 
 def register (name : Name) (priority : Bool) : IO Unit :=
@@ -43,27 +49,34 @@ def register (name : Name) (priority : Bool) : IO Unit :=
     descr := "Evaluator rule for XDerive"
     add := fun n _ kind => do
       let decl ← getConstInfo n
-      let k ← MetaM.run' <| forallTelescope decl.type fun _ e => do
-        let .app target _ := strip e | throwError "expected evaluator relation"
-        unless target.isApp && target.getAppFn.isConst do
-          throwError "expected evaluator relation"
-        return key target
-      db.add (k,priority,n) kind
+      let k ←
+        MetaM.run' <| forallTelescope decl.type fun _ e => do
+          let .app target _ := strip e
+            | throwError "expected evaluator relation"
+          unless target.isApp && target.getAppFn.isConst do
+            throwError "expected evaluator relation"
+          return key target
+      db.add (k, priority, n) kind
   }
 
 initialize register `xderive false
 initialize register `xderive_first true
 initialize registerTraceClass `XDerive
 
-/-- While matching inputs, prefer to syntactically solve all variables in
-applications (can't let projection simplification lose an argument). -/
+/--
+While matching inputs, prefer to syntactically solve all variables in
+applications (can't let projection simplification lose an argument).
+-/
 partial def matchesAux (pattern subject : Expr) : MetaM Bool := do
   let p := strip pattern
   let s := strip subject
-  if p.hasMVar && p.getAppFn.isConst && p.isApp && s.isAppOfArity p.getAppFn.constName! p.getAppNumArgs then
-    unless ← isDefEq p.getAppFn s.getAppFn do return false
+  if p.hasMVar && p.getAppFn.isConst && p.isApp
+      && s.isAppOfArity p.getAppFn.constName! p.getAppNumArgs then
+    unless ← isDefEq p.getAppFn s.getAppFn do
+      return false
     for a in p.getAppArgs, b in s.getAppArgs do
-      unless ← matchesAux a b do return false
+      unless ← matchesAux a b do
+        return false
     return true
   isDefEq p s
 
@@ -73,8 +86,10 @@ private def deeper {α} (m : M α) : M α := fun s => withIncRecDepth <| m s
 
 mutual
 
-/-- Core solver. Target is category, prefix args, and input, applied. Returns
-a proof (including the output arg at the end of its type). -/
+/--
+Core solver. Target is category, prefix args, and input, applied. Returns
+a proof (including the output arg at the end of its type).
+-/
 partial def solveCore (target : Expr) : M (Option Expr) := do
   if let some result := (← get)[target]? then return result
   deeper do
@@ -103,24 +118,30 @@ partial def runRules (target : Expr) : M (Option Expr) := do
 
 partial def attempt (n : Name) (target : Expr) : M (Option Expr) := do
   let pf ← mkConstWithFreshMVarLevels n
-  let (xs,bis,r) ← forallMetaTelescope (← inferType pf)
+  let (xs, bis, r) ← forallMetaTelescope (← inferType pf)
   let pattern := (strip r).appFn!
-  unless ← matchesAux pattern target do return none
+  unless ← matchesAux pattern target do
+    return none
   trace[XDerive] "trying {n} at {target}"
-  for x in xs,bi in bis do
+  for x in xs, bi in bis do
     if ← x.mvarId!.isAssigned then continue
     let p ← instantiateMVars (← inferType x)
     if bi.isInstImplicit then
-      let .some inst ← trySynthInstance p | return none
-      unless ← isDefEq x inst do return none
+      let .some inst ← trySynthInstance p
+        | return none
+      unless ← isDefEq x inst do
+        return none
     else if p.isApp then
       if let some h := p.getAppFn.constName? then
         if (db.getState (← getEnv)).heads.contains h && p.appFn!.isApp then
-          let some sub ← solveCore p.appFn! | return none
+          let some sub ← solveCore p.appFn!
+            | return none
 
           let type ← inferType sub
-          unless ← matchesAux p type do return none
-          unless ← isDefEq x sub do return none
+          unless ← matchesAux p type do
+            return none
+          unless ← isDefEq x sub do
+            return none
   for x in xs do
     unless ← x.mvarId!.isAssigned do
       trace[XDerive] "unassigned: {← inferType x}"

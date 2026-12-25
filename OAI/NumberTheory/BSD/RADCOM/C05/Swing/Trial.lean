@@ -115,7 +115,7 @@ structure Trial (H : P.Hull) where
   b : B
   l : ℝ
   h : ℝ
-  covers : Covers (2*S.pace) Q.toWeights D l h
+  covers : Covers (2 * S.pace) Q.toWeights D l h
 
 namespace Trial
 
@@ -139,8 +139,7 @@ lemma prize_score (X : Form v) (t) {U} (hu : P.Named U) :
   ring
 
 /-- Finite difference per unit step. -/
-def gain (s : ℝ) (X : Form v) (i : O.Stage) (U : O.Term) : ℝ :=
-  (A.S.r (s • X) i U - O.r i U) / s
+def gain (s : ℝ) (X : Form v) (i : O.Stage) (U : O.Term) : ℝ := (A.S.r (s • X) i U - O.r i U) / s
 
 def obj (s : ℝ) (i : O.Stage) (t : ℝ) (U : O.Term) : ℝ :=
   A.gain s A.D i U + A.Q.net t (A.S.r (s • A.D) i) U
@@ -263,7 +262,7 @@ structure Run where
   late : A.start ≤ n
   stage : O.Stage
   pick : ℝ → O.Term
-  play : (A.game s n).Releasing stage pick (s^2)
+  play : (A.game s n).Releasing stage pick (s ^ 2)
   read : Shot v A.b → O.Term → ℝ
   sync : A.S.Sync 1 stage read
 

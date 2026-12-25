@@ -7,18 +7,13 @@ public import OAI.NumberTheory.RankCircuits.Pas.Motion.Cruise
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 @[expose] public section
 
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF Pas
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 variable {δ θ : ℝˢ} {k : Steps z} {s : Slot}
 open ScaleSeq
@@ -27,12 +22,8 @@ namespace Igneous.Freeze.Torch
 
 variable (T : Torch z)
 
-omit [PlaceAPI]
-
 def girder (s : Slot) (δ : ℝˢ) : Dial z.Spect (z.main.X s) :=
   ⟨fun k => T.cold s (uniform (T.coarse δ k)), by legal⟩
-
-@[legal] theorem legal_girder : Legal T.girder := by unfold girder; legal
 
 lemma safe_girder (h : Kindling δ) (hk : LoadsRaw k) :
     Safe (uniform (T.coarse δ k)) :=
@@ -71,7 +62,6 @@ lemma girder_freight (hs : s.Mod gS) (ht : θ ≼ₐ[pasFuel] 1)
 
 end Igneous.Freeze.Torch
 
-omit [PlaceAPI] in
 lemma Pas.Ramp.nd₁_le {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
     {S : NSA.Obj.{0}} [HIdx S] [Testable S] [Nonempty S]
     {b : Board S V} {X Y : V.Flag} {u v : S → V.Flag} {m : G.R}

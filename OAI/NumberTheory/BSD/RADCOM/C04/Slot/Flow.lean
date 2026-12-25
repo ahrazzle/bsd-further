@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.BSD.RADCOM.AffineRate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpLoss
@@ -20,84 +21,6 @@ get affine degrees. Thus rates turn supermodularity into modularity.
 public section
 
 namespace OAI.NumberTheory.BSD.RADCOM
-
-/-! ## Affine functions -/
-
-@[expose] def HasRate (f : ℝ → ℝ) (s : ℝ) : Prop :=
-  ∀ u v, f v - f u = s * (v-u)
-
-namespace HasRate
-variable {f g : ℝ → ℝ} {s t : ℝ} (hf : HasRate f s)
-
-theorem const (c : ℝ) : HasRate (fun _ ↦ c) 0 :=
-  fun _ _ ↦ by simp
-
-include hf
-
-theorem eq (x : ℝ) : f x = s * x + f 0 := by linarith only [hf 0 x]
-
-theorem add (hg : HasRate g t) : HasRate (fun x ↦ f x + g x) (s+t) := by
-  intro x y; linarith only [hf x y, hg x y]
-
-theorem sub (hg : HasRate g t) : HasRate (fun x ↦ f x - g x) (s-t) := by
-  intro x y; linarith only [hf x y, hg x y]
-
-theorem cong (e : ∀ x, f x = g x) : HasRate g s :=
-  fun x y ↦ by rw [← e, ← e, hf x y]
-
-theorem eq_of_le (hg : HasRate g t) (h : ∀ x, f x ≤ g x) : s = t := by
-  by_contra ne
-  let x := (g 0 - f 0 + 1) / (s-t)
-  have : x*(s-t) = g 0 - f 0 + 1 := div_mul_cancel₀ _ (sub_ne_zero.mpr ne)
-  linarith only [this, h x, hf.eq x, hg.eq x]
-
-theorem const_of_nonneg (h : ∀ x, 0 ≤ f x) (x y : ℝ) : f x = f y :=
-  sub_eq_zero.mp (by rw [hf y x, ← (const 0).eq_of_le hf h, zero_mul])
-
-omit hf
-
-theorem sum {ι : Type*} {f : ι → ℝ → ℝ} {s : ι → ℝ} (A : Finset ι)
-    (h : ∀ i ∈ A, HasRate (f i) (s i)) :
-    HasRate (fun x ↦ ∑ i ∈ A, f i x) (∑ i ∈ A, s i) := by
-  intro x y
-  rw [← Finset.sum_sub_distrib, Finset.sum_mul]
-  exact Finset.sum_congr rfl (fun i hi ↦ h i hi x y)
-
-private theorem linear_le (g : ℝ →+ ℝ) (mono : Monotone g) (x : ℝ) :
-    g x ≤ g 1 * x := by
-  have bound (y : ℝ) : g y ≤ g 1 * (y+1) := calc
-    _ ≤ g (⌈y⌉ • 1) := mono (by simpa using Int.le_ceil y)
-    _ = g 1 * ⌈y⌉ := by rw [map_zsmul, zsmul_eq_mul, mul_comm]
-    _ ≤ g 1 * (y+1) := mul_le_mul_of_nonneg_left (Int.ceil_lt_add_one y).le
-      (by simpa using mono zero_le_one)
-  by_contra! c
-  obtain ⟨n,hn⟩ := Archimedean.arch (g 1 + 1) (sub_pos.mpr c)
-  have h := bound (n • x)
-  rw [map_nsmul, nsmul_eq_mul, nsmul_eq_mul] at h
-  rw [nsmul_eq_mul] at hn
-  linarith only [h,hn]
-
-theorem of_incr (mon : Monotone f)
-    (inc : ∀ d, 0 ≤ d → ∀ x y, f (x+d) - f x = f (y+d) - f y) :
-    HasRate f (f 1 - f 0) := by
-  have all (d x y) : f (x+d) - f x = f (y+d) - f y := by
-    rcases le_total 0 d with h|h
-    · exact inc d h x y
-    have := inc (-d) (by linarith) (x+d) (y+d)
-    rw [add_neg_cancel_right, add_neg_cancel_right] at this
-    linarith
-  let G : ℝ →+ ℝ :=
-    { toFun := fun x ↦ f x - f 0
-      map_zero' := sub_self _
-      map_add' := fun x y ↦ by have := all y x 0; rw [zero_add] at this; linarith }
-  have m : Monotone G := fun _ _ h ↦ sub_le_sub_right (mon h) _
-  intro x y
-  have e : f y - f x = G (y-x) := by rw [map_sub]; simp [G]
-  rw [e]; change _ = G 1 * _
-  refine le_antisymm (linear_le G m _) ?_
-  simpa only [map_neg, mul_neg, neg_le_neg_iff] using linear_le G m (-(y-x))
-
-end HasRate
 
 namespace Sheet.Table
 

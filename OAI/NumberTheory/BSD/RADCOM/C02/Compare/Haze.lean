@@ -17,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.CT
 open Dusk
 
 /-- Through the market horizon. -/
-def Haze (S : Scene) (p : Nat.Primes) (α : Type) :=
-  Fog horizon (fun _ => Ledger S p α)
+def Haze (S : Scene) (p : Nat.Primes) (α : Type) := Fog horizon (fun _ => Ledger S p α)
 
 variable {S : Scene} {p : Nat.Primes} {α β : Type}
 
@@ -31,8 +30,7 @@ instance : Purse (Haze S p α) := Fog.instPurse
 instance : IsOrderedAddMonoid (Haze S p α) := Fog.instIsOrderedAddMonoid
 
 /-- Families. -/
-def blur : (Clock → Ledger S p α) → Haze S p α :=
-  Fog.of _
+def blur : (Clock → Ledger S p α) → Haze S p α := Fog.of _
 
 /-- Constants. -/
 def haze : Ledger S p α →+o Haze S p α where
@@ -47,8 +45,7 @@ def haze : Ledger S p α →+o Haze S p α where
 @[simp] lemma haze_cash (c) : haze (cash c : Ledger S p α) = cash c :=
   Fog.of_cash ..
 
-instance (x : Ledger S p α) [hx : Token x] : Token (haze x) :=
-  hx.map _ haze.monotone'
+instance (x : Ledger S p α) [hx : Token x] : Token (haze x) := hx.map _ haze.monotone'
 
 lemma haze_free {x : Clock → Ledger S p α} {y : Ledger S p α} (h : Gets horizon x y) :
     Free (haze y) (blur x) :=

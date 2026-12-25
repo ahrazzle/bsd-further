@@ -1,14 +1,17 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Signature
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Here
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Realization
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Freshness
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Retention
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.BuildMirror
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Spans
 import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spect.Slicing
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FreshProof
 
 noncomputable section
 /-!
@@ -90,7 +93,7 @@ theorem weight_of (h : R.Good) (m : Mirror R (palette W) F)
     wt
 
 /-- Shared-factor extension, before the spectator test. -/
-theorem extend [ComparisonTheory] [Carpet.RealizationTheory] [Freshness]
+theorem extend [ComparisonTheory] [Carpet.RealizationTheory]
     [W.Metric] [W.G.FreeShape] [W.Trimmed] [W.Dense] [W.TensorCompat]
     (infPlaces : W.InfPlaces) (hk : ℵ₀ ≤ k) (w : W.Weight k) (h : R.Good) :
     ∃ (V : Coh) (_ : V.Core) (F : W.Strong V),
@@ -99,7 +102,7 @@ theorem extend [ComparisonTheory] [Carpet.RealizationTheory] [Freshness]
   obtain ⟨Z,s,metric,dense,_,shape,c,r,g,spans⟩ := Carpet.RealizationTheory.realize ready
   obtain ⟨F,⟨m⟩,e⟩ := next Z r.anchors r.view r.view_exact
   have := c upper
-  have := Freshness.tilt (Freshness.push F infPlaces)
+  have := (F.infPlaces infPlaces).tiltCompat
   let : Z.Core := { free := shape }
   let F' := F.asStrong infPlaces (fun _ b => m.slope h (spot b))
   exact ⟨Z, inferInstance, F', ⟨m⟩, cover_of e g, weight_of h m e spans hk w⟩
@@ -284,10 +287,6 @@ theorem back (hx : (K.comp F).c.ob (A.bun x) = A.bun x) :
     exact (K.deg (m.reg_lift hw)).trans (m.lift_deg hw)
   length hw := (K.len_cut (limit_reg (m.reg_lift hw))).trans (m.lift_len hw)
   sup hw hz := by unfold send; rw [m.lift_sup hw hz, K.g.cut_sup]
-  inf hw hz := by
-    unfold send
-    rw [m.lift_inf hw hz,
-      K.g.cut_infT (limit_reg (m.reg_lift hw)) (limit_reg (m.reg_lift hz))]
 
 theorem send_old (hw : W.Reg (A.bun x) w) (e : (K.comp F).g.cut w = w) :
     m.send K x (w * (gen B).full) = w := by
@@ -359,13 +358,13 @@ theorem spect_at {I : Type 1} {A : W.Anchors I} (m : Mirror R A F.toMap)
   · rintro _ ⟨z,rfl⟩
     exact m.spectOn h.d_le h.k_le h.k'_le (h.on _)
 
-public theorem retentionTheory [ComparisonTheory] [Carpet.RealizationTheory] [Freshness] :
-    RetentionTheory where
-  returnsRetained W _ _ _ _ _ _ h := by
-    have p : W.InfPlaces := InfPlaces.of_infinite W.place (fun _ _ => W.coprime)
-    obtain ⟨k,s⟩ := Monster.some (W := W)
-    obtain ⟨V,_,F,⟨m⟩,cover,w⟩ := extend p s.infinite s.weight h
-    have spec : F.Spect := fun _ _ a b => spect_at m cover (spot a) (spot b)
-    exact m.returns (s.returns F spec w)
+public theorem returnsRetained [ComparisonTheory] [Carpet.RealizationTheory]
+    (W : Coh) [W.Here] [W.Dense] [W.Trimmed] [W.Monster] : ReturnsRetained W := by
+  intro _ _ h
+  have p : W.InfPlaces := InfPlaces.of_infinite W.place (fun _ _ => W.coprime)
+  obtain ⟨k,s⟩ := Monster.some (W := W)
+  obtain ⟨V,_,F,⟨m⟩,cover,w⟩ := extend p s.infinite s.weight h
+  have spec : F.Spect := fun _ _ a b => spect_at m cover (spot a) (spot b)
+  exact m.returns (s.returns F spec w)
 
 end OAI.NumberTheory.BSD.RADCOM.Split

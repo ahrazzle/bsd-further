@@ -2,21 +2,18 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.SQ.Tight
+public import OAI.NumberTheory.RankCircuits.SQ.SourceVer
 public import OAI.NumberTheory.RankCircuits.SQ.Deck
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -67,7 +64,6 @@ def ν (i : I) := z.G.res (b.s i).nu
 def μ (i : I) := z.G.res (b.s i).mu
 
 section
-@[legal] theorem legal_ν : Legal b.ν := legal_all _
 @[legal] theorem legal_μ : Legal b.μ := legal_all _
 
 theorem ν_bounds (i) : 0 < (b.ν i).val ∧ k.f.Mod (b.ν i) ∧
@@ -116,8 +112,6 @@ theorem charge_nonneg (i) : 0 ≤ b.charge M P i := Sub.leak_nonneg ..
 
 theorem pay_le : b.pay M c P ≤ k.sky.d P + c * P.dim :=
   sub_le_self _ (Finset.sum_nonneg fun _ _ => b.charge_nonneg ..)
-
-variable [Soundness]
 
 theorem mod_charge (i) : k.T.Mod (b.charge M P i) := by
   unfold charge; xrtrop only [k.mod_screen (b.good i)]

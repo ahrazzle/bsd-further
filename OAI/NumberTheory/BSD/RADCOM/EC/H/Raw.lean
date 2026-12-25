@@ -12,7 +12,6 @@ equal bundles: the raw data do not depend on the bundle.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -20,8 +19,8 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
 
 namespace Cech
@@ -31,11 +30,11 @@ variable {V : Bundle X m} {W : Bundle X p} {n : ℕ}
 
 /-- Raw data of an `n`-cochain. -/
 abbrev Raw (T : ι → X.Sub) (m : Type) (n : ℕ) :=
-  ∀ w : Word ι (n+1), ∀ ⦃R⦄ (x : X R), meet T w x → Matrix m Unit R
+  ∀ w : Word ι (n + 1), ∀ ⦃R⦄ (x : X R), meet T w x → Matrix m Unit R
 
 /-- Read a cochain as raw data. -/
-def read (d : (complex V T).obj n) : Raw T m n :=
-  fun w _ x h => (d w).val.map (Fn.eval (X := (meet T w).space) ⟨x,h⟩)
+def read (d : (complex V T).obj n) : Raw T m n := fun w _ x h =>
+  (d w).val.map (Fn.eval (X := (meet T w).space) ⟨x, h⟩)
 
 lemma cochain_ext {d e : (complex V T).obj n}
     (h : ∀ w, ∀ {R} (x : X R) hx, read d w x hx = read e w x hx) :
@@ -53,7 +52,7 @@ lemma read_ref {g : κ → ι} (h : Refines S T g)
     (w : Word κ (n+1)) {R} (x : X R) (hx : meet S w x) :
     read ((cxRef V h).f n d) w x hx = read d (g ∘ w) x (h.meet_le w x hx) := rfl
 
-variable (w : Word ι (n+1))
+variable (w : Word ι (n + 1))
 
 lemma read_pull (u : Y ⟶ X) {R} (y : Y R) (hy : meet (pull T u) w y) :
     read ((cxPull V T u).f n d) w y hy = read d w (u y) hy := rfl
@@ -88,10 +87,11 @@ lemma map_cl {a : Matrix p m X.Fn} (ha : a ∈ V.hom W) (z : (complex V T).Z n) 
     cMap T ha n (cl V T n z) = cl _ _ _ ((cxMap T ha).z n z) := by
   rw [cMap_eq, trans_cl]
 
-/-- Raw data represent a cohomology class, i.e. are the pointwise values of
-some representative Čech cocycle. -/
-def Rep (x : HC V T n) (d : Raw T m n) : Prop :=
-  ∃ z, cl V T n z = x ∧ read z.val = d
+/--
+Raw data represent a cohomology class, i.e. are the pointwise values of
+some representative Čech cocycle.
+-/
+def Rep (x : HC V T n) (d : Raw T m n) : Prop := ∃ z, cl V T n z = x ∧ read z.val = d
 
 lemma exists_rep (x : HC V T n) : ∃ d, Rep x d := by
   obtain ⟨z,rfl⟩ := cl_surj x

@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Refresh
 
 /-! # Verify refresh routing -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -20,8 +19,7 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 namespace Refresh
 
 variable (a : Batch)
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 variable (f : Fabric D B (Y × Vec k)) (good : f.Good) (room : Room a D)
 
 local notation "pat" => pattern a f
@@ -89,8 +87,8 @@ lemma bij m : Function.Bijective ((pat).plan m).pullNode := by
     (by rintro ⟨⟨⟨_, _⟩, _⟩, _⟩; simp only [host, pull])).bijective
 
 /-- Source decoding by tag. -/
-def decode (x : At (shape a D k) (Dir a) B Y) :
-    ((B × Y × Vec k) × D) ⊕ (Box (shape a D k) B Y × Edge a) :=
+def decode (x : At (shape a D k) (Dir a) B Y)
+    : ((B × Y × Vec k) × D) ⊕ (Box (shape a D k) B Y × Edge a) :=
   Sum.elim
     (fun t => Sum.inl ((x.1.1.1, x.1.2, t.2), t.1))
     (fun e => Sum.inr (((x.1.1.1, x.1.1.2.1), x.1.2), e))

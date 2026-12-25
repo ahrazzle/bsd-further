@@ -72,12 +72,10 @@ structure Lens (ext : Φ.Link → Pack F L) (M : Rig F L ρ) where
   table {d q e f B P} : Shot d q e f B P → d.Table s e.src f
   form {d q e f B P} : Shot d q e f B P → D.Form B e.tgt
   neutral {d q e f B P} : Shot d q e f B P → D.Neutral B
-  pack_tgt {d q e f B P} : Shot d q e f B P →
-    (∀ i, (q i).IsH) → P.tgt = B
   unary (d : Desk) (hd : d.P.base.PosDef) (v h : d.I) :
     ∃ (e : Φ.Link) (f : s.N.Arr) (r : Realize G F L ℍ),
       r.blank.Same (ext e) ∧
-      (r.H 0).Same r.blank ∧ (∀ z, r.V 0 z = r.blank.tgt) ∧
+      (r.H 0).Same r.blank ∧
       (∀ x, M.Ready (fee (d.P.floor.mat v v) x) r.blank (r.V x)) ∧
       (∀ c, Shot d (Cfg.flash v h c) e f (r.obj c) (r.pack c))
   retag {d d' : Desk} (w : d.Iso d') {q : d'.I → Cfg G κ} {e f B P} :

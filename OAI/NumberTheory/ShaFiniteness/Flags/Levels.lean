@@ -35,12 +35,12 @@ lemma sum_rises {A : Type*} [AddCommGroup A] {n : ℕ} (f : Fin (n+1) → A) :
 /-- A nonempty finite increasing list of real scores. -/
 structure Levels where
   n : ℕ
-  val : Fin (n+1) → ℝ
+  val : Fin (n + 1) → ℝ
   strictMono : StrictMono val
 
 namespace Levels
 
-instance : CoeFun Levels (fun g => Fin (g.n+1) → ℝ) := ⟨val⟩
+instance : CoeFun Levels (fun g => Fin (g.n + 1) → ℝ) := ⟨val⟩
 
 variable (g : Levels)
 
@@ -91,10 +91,11 @@ lemma succ_le {i : Fin g.n} {j} (h : g i.castSucc < g j) : g i.succ ≤ g j :=
 
 variable {X : Type*} [Flags X]
 
-/-- Upper cuts change only at the score levels, i.e. are determined
-by the comparisons of these finitely many scores to the threshold. -/
-def Supports (x : X) : Prop :=
-  ∀ ⦃s t : ℝ⦄, (∀ i, s ≤ g i ↔ t ≤ g i) → cut x s = cut x t
+/--
+Upper cuts change only at the score levels, i.e. are determined
+by the comparisons of these finitely many scores to the threshold.
+-/
+def Supports (x : X) : Prop := ∀ ⦃s t : ℝ⦄, (∀ i, s ≤ g i ↔ t ≤ g i) → cut x s = cut x t
 
 /-- Extend a list of cuts, one per gap, to all thresholds. -/
 def extend {L : Type*} [CompleteLattice L] (f : Fin g.n → L) (t : ℝ) : L :=

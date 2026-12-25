@@ -32,7 +32,6 @@ lemma FinPlace.prime_eq {v w : FinPlace K} (h : v.av.IsEquiv w.av) : v.1 = w.1 :
   rw [av, Place.fin_abs, map_natCast, cp_norm_nat_lt] at h
   exact Subtype.ext (((Nat.prime_dvd_prime_iff_eq w.1.prop v.1.prop).mp h).symm)
 
-
 lemma FinPlace.av_eq {v w : FinPlace K} (h : v.av.IsEquiv w.av) : v.av = w.av := by
   have h' := prime_eq h
   obtain ⟨c, _, hc⟩ := AbsoluteValue.isEquiv_iff_exists_rpow_eq.mp h
@@ -103,8 +102,6 @@ lemma FinPlace.ultra (v : FinPlace K) (x y : K) : v.av (x + y) ≤ max (v.av x) 
   simp only [av, Place.fin_abs, map_add]
   exact IsUltrametricDist.norm_add_le_max ..
 
-open Topology
-
 lemma exists_rad_pow (s : Finset Nat.Primes) (r : FinPlace K → ℝ) (hr : ∀ v, 0 < r v) (x : K) :
     ∃ n : ℕ, ∀ v : FinPlace K, v.1 ∈ s → v.av (↑(finRad s ^ n : ℤ) * x) < r v := by
   suffices h : ∀ᶠ n : ℕ in atTop, ∀ v ∈ finPlaces K s, v.av (↑(finRad s ^ n : ℤ) * x) < r v by
@@ -168,7 +165,6 @@ lemma clear_p (x : K) (hx : ∀ v : FinEmb K p, ‖v x‖ ≤ 1) :
   · subst q; simpa [norm_mul, hu] using hx w
   · exact hh ⟨q,w⟩ (by simpa)
 
-
 lemma weak_finite (s : Finset Nat.Primes) (b : FinPlace K → K)
     (hb : ∀ v w : FinPlace K, v.1 ∈ s → w.1 ∈ s → v.av = w.av → b v = b w)
     (r : FinPlace K → ℝ) (hr : ∀ v, 0 < r v) :
@@ -195,7 +191,7 @@ lemma weak_fin (b : FinPlace K → K)
   · have hv' : b v = 0 ∧ r v = 1 := hs _ hv _
     simpa [hv'.1,hv'.2] using h' v hv
 
-abbrev padAV (v : FinEmb K p) : AbsoluteValue K ℝ := FinPlace.av ⟨p,v⟩
+abbrev padAV (v : FinEmb K p) : AbsoluteValue K ℝ := FinPlace.av ⟨p, v⟩
 
 lemma weak_int (b : FinEmb K p → K) (hb : ∀ v w, padAV v = padAV w → b v = b w)
     (h : ∀ v : FinEmb K p, ‖v (b v)‖ ≤ 1) (r : FinEmb K p → ℝ) (hr : ∀ v : FinEmb K p, 0 < r v) :

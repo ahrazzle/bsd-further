@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Gram
@@ -41,20 +42,20 @@ section
 variable [C.Reg] [C.Tensor] [C.Length] (F : Pen T C) (Y : Tests T C)
 
 /-- Gram of the grade, before quotienting by X. -/
-def layer (l r : HMat ℕ → C.Cut) (b : HMat ℕ) : HMat ℕ :=
-  cutGram F Y l b - cutGram F Y r b
+def layer (l r : HMat ℕ → C.Cut) (b : HMat ℕ) : HMat ℕ := cutGram F Y l b - cutGram F Y r b
 
 def gram (X l r : HMat ℕ → C.Cut) (b : HMat ℕ) : HMat ℕ :=
   layer F Y l r b - layer F Y (l ⊓ X) (r ⊓ X) b
 
 /-- A pixel calibrated on marker diagonals. -/
-structure Calibrated {d : ℕ} (M : Marks d) (ta tw : ℚ)
-    (X l r : HMat ℕ → C.Cut) (ε : ℝ) (q : ℍ) : Prop extends Pixel F X l r where
-  cell {a w : Fin d → ℚ} : (∀ i, ta < a i) → (∀ i, tw < w i) →
-    ∀ i,
-      let b := M.diag a w
-      CellCal (M.Y i) (M.Z i) ε q (a i) (w i)
-        (rk X l r b) (gram F Y X l r b) (layer F Y l r b)
+structure Calibrated {d : ℕ} (M : Marks d) (ta tw : ℚ) (X l r : HMat ℕ → C.Cut) (ε : ℝ) (q : ℍ)
+    : Prop
+    extends Pixel F X l r where
+  cell {a w : Fin d → ℚ}
+    : (∀ i, ta < a i) → (∀ i, tw < w i)
+      → ∀ i,
+        let b := M.diag a w
+        CellCal (M.Y i) (M.Z i) ε q (a i) (w i) (rk X l r b) (gram F Y X l r b) (layer F Y l r b)
 end
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration

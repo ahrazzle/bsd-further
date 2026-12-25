@@ -14,8 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 open Chip
 
@@ -24,8 +23,7 @@ open Polynomial
 namespace Device
 variable [CommRing A] [Algebra K A]
 
-abbrev modelDevice (A : Type) [CommRing A] (r : Pair S) (F : Finset (Pair S)) :
-    Device S A :=
+abbrev modelDevice (A : Type) [CommRing A] (r : Pair S) (F : Finset (Pair S)) : Device S A :=
   (bundle F Polynomial.X).row r
 
 omit [Algebra K A] in
@@ -38,8 +36,7 @@ end Device
 open Device
 
 /-- Scalar Bose price: supplying copies of a row variable. -/
-def model (r : Pair S) (F : Finset (Pair S)) : EReal :=
-  (modelDevice K r F).price P
+def model (r : Pair S) (F : Finset (Pair S)) : EReal := (modelDevice K r F).price P
 
 variable [CommRing A] [Algebra K A]
 
@@ -62,8 +59,7 @@ lemma model_insert (r : Pair S) (F : Finset (Pair S)) :
   exact ((bundle_union ..).trans ((Same.refl _).prod (bundle_singleton ..))).row _
 
 /-- Layout with positive tap legs and one row leg. -/
-abbrev modelLayout {I : Type} (row : S) (site : I → S) :
-    Layout S ((I → ℕ) × ℕ) :=
+abbrev modelLayout {I : Type} (row : S) (site : I → S) : Layout S ((I → ℕ) × ℕ) :=
   (Layout.pi fun i => .atom (site i) ℕ).prod (.atom row ℕ)
 
 lemma model_index {I : Type} [Fintype I] (r : Pair S) (F : Finset (Pair S)) (p : I → Pair S)

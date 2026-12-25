@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Good
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
@@ -10,10 +11,8 @@ A polarization yields embeddings into good acyclic bundles, and high twists
 of any bundle have vanishing positive cohomology.
 -/
 
-
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -21,10 +20,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Bundle
 
@@ -108,8 +106,9 @@ end Line
 
 namespace Ex
 
-variable {M N P : Type*} [AddCommGroup M] [Module A M]
-  [AddCommGroup N] [Module A N] [AddCommGroup P] [Module A P]
+variable
+  {M N P : Type*}
+  [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] [AddCommGroup P] [Module A P]
   {f : M →ₗ[A] N} {g : N →ₗ[A] P}
 
 lemma inj (h : Exact f g) (hm : Subsingleton M) : Injective g := by

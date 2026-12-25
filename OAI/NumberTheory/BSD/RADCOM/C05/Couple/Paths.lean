@@ -52,7 +52,7 @@ structure Ride (L : Slot k) (F P Q : Face) (A : HMat ℕ) : Prop extends L.Port 
 theorem Port.loop (p : L.Port F P A) : L.Ride F P P A :=
   ⟨p,p.point,p.refines⟩
 
-theorem Port.refl [HMat.RegionTheory] (hp : L.shape.Point P) (ha : L.shape.Valid false A) :
+theorem Port.refl (hp : L.shape.Point P) (ha : L.shape.Valid false A) :
     L.Port P P A :=
   ⟨ha,hp.node.ortho L.pairing,hp.critical ha⟩
 
@@ -105,8 +105,6 @@ theorem leg₁ (hf : (L.shape.part c).Point (k.facePart c F)) :
     L.Ride (L.axis (!c)) L.anchor (L.via c F) L.width :=
   ⟨h.axis_port _, hf.parts (h.axis_point _), .of_subset Finset.subset_union_right⟩
 
-variable [HMat.RegionTheory]
-
 /-- Fix the first-kind bar at a point; the first-kind width can vary. -/
 theorem bar_port (hf : (L.shape.part c).Point F) (ha : (L.shape.part c).Valid false A) :
     L.Port F (F ∪ L.axis (!c)) (A + (L.shape.part (!c)).I) :=
@@ -152,7 +150,7 @@ theorem Sound.bar [C.Length] [C.Linear KB] (g : W.Sound L) : W.Barred L :=
 
 local notation "V" => W.sections L.shape
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 /-! ## Evaluation -/
 
@@ -171,6 +169,7 @@ theorem eval_on :
     W.evalAt L :ₒ (V).X ∅ L.width ⟶ W.anchorOb L :=
   g.res_node L.shape.face_empty i.node (Face.refines_empty _) (L.valid_width.ofRat rw)
 
+omit [T.Laws] in
 theorem eval_mono : (W.evalAt L).Mono :=
   g.res_mono i.critical.large (L.valid_width.ofRat rw)
 
@@ -206,8 +205,6 @@ theorem trip_on_node (p : L.Port F P A) (hq : L.shape.Node Q) (rq : Q.Refines F)
 theorem trip_on (p : L.Ride F P Q A) :
     W.trip L F P Q A :ₒ W.X P A ⟶ W.X Q A :=
   g.trip_on_node p.toPort p.target.node p.refines'
-
-variable [HMat.RegionTheory]
 
 theorem port_iso (p : L.Port F P A) : ((V).res F P A).Iso :=
   g.res_iso (g.full p.face p.ortho) p.crit p.valid

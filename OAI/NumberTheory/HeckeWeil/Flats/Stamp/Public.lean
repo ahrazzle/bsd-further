@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Market
 
@@ -19,8 +20,7 @@ namespace Market
 variable {M : Market} {d : ℕ}
 
 /-- Local equality relation on supply. -/
-def Sees (M : Market) (s : M.S) {q : M.A → ℕ} (y y' : Stock q) : Prop :=
-  ∀ a, M.At s a → y a = y' a
+def Sees (M : Market) (s : M.S) {q : M.A → ℕ} (y y' : Stock q) : Prop := ∀ a, M.At s a → y a = y' a
 
 /-- Combining local signals: if claims of a common value agree
 across positive edges, all locations agree. -/
@@ -30,16 +30,15 @@ lemma common {X} (f : M.S → X)
   M.connected (fun t => f s = f t) (fun a ha => by rw [h a ha]) s t rfl
 
 /-- Write onto each live edge; non-live edges have 0 bits here. -/
-def tell (M : Market) (x : Bits d) : Stock (M.publicLen d) :=
-  fun a i => x ⟨i.val, i.isLt.trans_le (by simp [publicLen]; split <;> omega)⟩
+def tell (M : Market) (x : Bits d) : Stock (M.publicLen d) := fun a i =>
+  x ⟨i.val, i.isLt.trans_le (by simp [publicLen]; split <;> omega)⟩
 
 /-- Locally decode a public string. -/
-def hear (s : M.S) (y : Stock (M.publicLen d)) : Bits d :=
-  fun i => y (M.via s) ⟨i.val, by simp [publicLen, M.via_live s]⟩
+def hear (s : M.S) (y : Stock (M.publicLen d)) : Bits d := fun i =>
+  y (M.via s) ⟨i.val, by simp [publicLen, M.via_live s]⟩
 
 /-- Local test. Global acceptance iff the broadcast is consistent. -/
-def audible (s : M.S) (y : Stock (M.publicLen d)) : Prop :=
-  M.Sees s (M.tell (hear s y)) y
+def audible (s : M.S) (y : Stock (M.publicLen d)) : Prop := M.Sees s (M.tell (hear s y)) y
 
 lemma hear_tell (s : M.S) (x : Bits d) : hear s (M.tell x) = x := rfl
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Layout
 public import Mathlib.Basic.Real.Basic
@@ -13,17 +14,16 @@ open scoped Classical
 
 variable {τ : Type} {L : Layout τ} {v : L.idx → ℝ}
 
-@[expose] public def Smooth (v : L.idx → ℝ) {D : L.idx → Type}
-    (σ : (∀ t, D t) → Hom L L) : Prop :=
-  ∀ (t : L.idx) (d d' : ∀ s, D s), (∀ s, s ≠ t → d s = d' s) →
-    ∃ S : Finset L.idx, S.card ≤ 3 ∧ (∀ s ∈ S, v s ≤ v t) ∧
-      (∀ s ∉ S, (σ d).e s = (σ d').e s)
+@[expose]
+public def Smooth (v : L.idx → ℝ) {D : L.idx → Type} (σ : (∀ t, D t) → Hom L L) : Prop :=
+  ∀ (t : L.idx) (d d' : ∀ s, D s),
+    (∀ s, s ≠ t → d s = d' s)
+      → ∃ S : Finset L.idx, S.card ≤ 3 ∧ (∀ s ∈ S, v s ≤ v t) ∧ (∀ s ∉ S, (σ d).e s = (σ d').e s)
 
-def Supp (B : Finset L.idx) (p : Hom L L) : Prop :=
-  ∀ s ∉ B, p.e s = s
+def Supp (B : Finset L.idx) (p : Hom L L) : Prop := ∀ s ∉ B, p.e s = s
 
-structure Good (v : L.idx → ℝ) (B : Finset L.idx) {D : L.idx → Type}
-    (σ : (∀ t, D t) → Hom L L) : Prop where
+structure Good (v : L.idx → ℝ) (B : Finset L.idx) {D : L.idx → Type} (σ : (∀ t, D t) → Hom L L)
+    : Prop where
   fin : ∀ s, Finite (D s)
   sub : ∀ s ∉ B, Subsingleton (D s)
   supp d : Supp B (σ d)
@@ -33,16 +33,18 @@ structure Good (v : L.idx → ℝ) (B : Finset L.idx) {D : L.idx → Type}
 
 variable {B : Finset L.idx} {t : L.idx}
 
-abbrev Dest (B : Finset L.idx) (t : L.idx) :=
-  {u // u ∈ B ∧ L.tag u = L.tag t}
+abbrev Dest (B : Finset L.idx) (t : L.idx) := {u // u ∈ B ∧ L.tag u = L.tag t}
 
 def post (p : Hom L L) (u : Dest B t) : Hom L L :=
-  p.trans ⟨Equiv.swap t u.1, fun s => by
-    by_cases h : s = t
-    · subst s; rw [Equiv.swap_apply_left]; exact u.2.2
-    by_cases h' : s = u.1
-    · subst s; rw [Equiv.swap_apply_right]; exact u.2.2.symm
-    rw [Equiv.swap_apply_of_ne_of_ne h h']⟩
+  p.trans ⟨
+    Equiv.swap t u.1,
+    fun s => by
+      by_cases h : s = t
+      · subst s; rw [Equiv.swap_apply_left]; exact u.2.2
+      by_cases h' : s = u.1
+      · subst s; rw [Equiv.swap_apply_right]; exact u.2.2.symm
+      rw [Equiv.swap_apply_of_ne_of_ne h h']
+  ⟩
 
 lemma post_e (p : Hom L L) (u : Dest B t) (s : L.idx) :
     (post p u).e s = Equiv.swap t u.1 (p.e s) := rfl
@@ -73,11 +75,10 @@ lemma Supp.post {p : Hom L L} (h : Supp B p) (ht : t ∈ B) (u : Dest B t) :
 variable {D : L.idx → Type} {σ : (∀ s, D s) → Hom L L}
 
 /-- Add a destination digit at slot t. -/
-abbrev Larger (D : L.idx → Type) (B : Finset L.idx) (t s : L.idx) : Type :=
-  D s × (s = t → Dest B t)
+abbrev Larger (D : L.idx → Type) (B : Finset L.idx) (t s : L.idx) : Type := D s × (s = t → Dest B t)
 
-def grow (σ : (∀ s, D s) → Hom L L) (B : Finset L.idx) (t : L.idx)
-    (d : ∀ s, Larger D B t s) : Hom L L :=
+def grow (σ : (∀ s, D s) → Hom L L) (B : Finset L.idx) (t : L.idx) (d : ∀ s, Larger D B t s)
+    : Hom L L :=
   post (σ fun s => (d s).1) ((d t).2 rfl)
 
 lemma grow_t (h : Good v (B.erase t) σ) (d : ∀ s, Larger D B t s) :
@@ -186,12 +187,12 @@ lemma aux (v : L.idx → ℝ) (B : Finset L.idx) :
   obtain ⟨D,σ,h⟩ := ih _ (Finset.erase_ssubset ht)
   exact ⟨_,_,grow_good h ht hm⟩
 
-public theorem code (v : L.idx → ℝ) :
-    ∃ (D : L.idx → Type) (σ : (∀ s, D s) ≃ Hom L L),
+public theorem code (v : L.idx → ℝ)
+    : ∃ (D : L.idx → Type) (σ : (∀ s, D s) ≃ Hom L L),
       (∀ s, Finite (D s)) ∧ (∀ s, Nonempty (D s)) ∧ Smooth v σ := by
-  obtain ⟨D,f,h⟩ := aux v Finset.univ
-  let σ := Equiv.ofBijective f ⟨h.inj, fun p => h.surj p (fun s hs =>
-    (hs (Finset.mem_univ s)).elim)⟩
-  exact ⟨D,σ,h.fin,fun s => ⟨σ.symm (Hom.refl L) s⟩,h.smooth⟩
+  obtain ⟨D, f, h⟩ := aux v Finset.univ
+  let σ :=
+    Equiv.ofBijective f ⟨h.inj, fun p => h.surj p (fun s hs => (hs (Finset.mem_univ s)).elim)⟩
+  exact ⟨D, σ, h.fin, fun s => ⟨σ.symm (Hom.refl L) s⟩, h.smooth⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Stamp.Digit

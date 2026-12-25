@@ -79,10 +79,6 @@ omit [BackAPI] in
   rw [cut_shift]
   exact hx.regular _
 
-@[wt] theorem clip (hx : W.StepF A x) (a b : ℝ) : W.StepF A (x.clip a b) := by
-  rw [clip_eq hx.host]
-  exact (hx.inf (hx.bundle.step_anchor _)).sup (hx.bundle.step_anchor _)
-
 @[wt] theorem smul (hx : W.StepF A x) (a : ℝ) : W.StepF A (a • x) := by
   rcases le_or_gt a 0 with h|h
   · rw [x.smul_nonpos h, hx.host]
@@ -154,10 +150,6 @@ omit [BackAPI] in
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.shift a⟩
   rw [cut_shift]
   exact hx.free _
-
-@[wt] theorem clip (hx : W.TestF A x) (a b : ℝ) : W.TestF A (x.clip a b) := by
-  rw [clip_eq hx.host]
-  exact (hx.inf (hx.neutral.test_anchor _)).sup (hx.neutral.test_anchor _)
 
 @[wt] theorem smul (hx : W.TestF A x) (a : ℝ) : W.TestF A (a • x) := by
   rcases le_or_gt a 0 with h|h

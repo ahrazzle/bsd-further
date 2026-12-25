@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Shrink
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Shrink
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter MeasureTheory
 open scoped Topology Classical Profile
 
@@ -20,40 +20,43 @@ variable {ι : Type} {G : QGroup} {a : ℕ}
 
 /-- Slot/section inequalities used in the width comparison. -/
 class Wing (S : Sky G a) : Prop where
-  project {ι : Type} [Finite ι] (i : ι)
-      (E F : Edges ι (Profile G))
-      (hE : E.All S.regular) (hF : F.Lsc) (hEF : (E + F).All S.regular)
-      (hoff : F.erase i = 0)
-      (p p' : ι → Profile G) (hp : ∀ j, S.regular (p j)) (hp' : S.regular (p' i))
-      (hsame : ∀ j, j ≠ i → p' j = p j)
-      (hle : p i ≤ p' i)
-      (hrect : ∀ j, j ≠ i → (p j).Rect (F i j) (p' i - p i))
-      (w) {W : ℝ} (hW : (p' i).mass < W) :
-    S.raw (E.aug p) (vaug w W) - S.raw (E.aug p') (vaug w W) ≤
-      ∫ x, S.raw (E + F) (w + atOne i x) ∂S.layer W (p i) (p' i)
-
-  jensen {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.regular)
-      (x : ι) (w : ι → ℝ) {P} (hP : S.regular P) {W : ℝ} (hW : P.mass < W) :
-    let t := W - P.mass
-    t * S.raw E (w - atOne x (S.price W P / t)) ≤
-      S.raw (E.aug (atOne x P)) (vaug w W)
-
-  couple {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.regular)
-      {x y : ι} (hne : x ≠ y) {w : ι → ℝ} (hw : 0 ≤ w x)
-      {P} (hP : S.regular P) {W : ℝ} (hW : P.mass < W)
-      {F : Profile G} (hF : F.Lsc) {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
-      (hb : W - P.mass ≤ n * F.mass) (hc : w y - E.cost y ≤ m * F.comass) :
-    let U := S.raw (E.aug (atOne x P)) (vaug w W)
-    ((n:ℝ)+m-1)/(n*m) * U ≤
-      U - S.raw (E.aug (atOne x P + atOne y F)) (vaug w W)
-
-  focus {W : ℝ} (hW : 0 < W) :
-    ∃ F : ℕ → Profile G,
-      (∀ᶠ i in atTop, S.regular (F i) ∧ 0 < (F i).mass) ∧
-      (∀ ε > 0, ∀ᶠ i in atTop, (F i).ThinAt 1 ε) ∧
-      Tendsto (fun i => (F i).mass) atTop (𝓝 0) ∧
-      Tendsto (fun i => (F i).comass / (F i).mass) atTop (𝓝 1) ∧
-      Tendsto (fun i => (∫ z, |z-W| ∂S.layer W 0 (F i)) / (F i).mass) atTop (𝓝 0)
+  project
+    {ι : Type} [Finite ι]
+    (i : ι) (E F : Edges ι (Profile G))
+    (hE : E.All S.regular) (hF : F.Lsc) (hEF : (E + F).All S.regular) (hoff : F.erase i = 0)
+    (p p' : ι → Profile G)
+    (hp : ∀ j, S.regular (p j)) (hp' : S.regular (p' i)) (hsame : ∀ j, j ≠ i → p' j = p j)
+    (hle : p i ≤ p' i) (hrect : ∀ j, j ≠ i → (p j).Rect (F i j) (p' i - p i))
+    (w)
+    {W : ℝ} (hW : (p' i).mass < W)
+    : S.raw (E.aug p) (vaug w W) - S.raw (E.aug p') (vaug w W)
+      ≤ ∫ x, S.raw (E + F) (w + atOne i x) ∂S.layer W (p i) (p' i)
+  jensen
+    {ι : Type} [Finite ι]
+    {E : Edges ι (Profile G)} (hE : E.All S.regular)
+    (x : ι) (w : ι → ℝ)
+    {P} (hP : S.regular P)
+    {W : ℝ} (hW : P.mass < W)
+    : let t := W - P.mass
+      t * S.raw E (w - atOne x (S.price W P / t)) ≤ S.raw (E.aug (atOne x P)) (vaug w W)
+  couple
+    {ι : Type} [Finite ι]
+    {E : Edges ι (Profile G)} (hE : E.All S.regular)
+    {x y : ι} (hne : x ≠ y)
+    {w : ι → ℝ} (hw : 0 ≤ w x)
+    {P} (hP : S.regular P)
+    {W : ℝ} (hW : P.mass < W)
+    {F : Profile G} (hF : F.Lsc)
+    {n m : ℕ}
+    (hn : 0 < n) (hm : 0 < m) (hb : W - P.mass ≤ n * F.mass) (hc : w y - E.cost y ≤ m * F.comass)
+    : let U := S.raw (E.aug (atOne x P)) (vaug w W)
+      ((n : ℝ) + m - 1) / (n * m) * U ≤ U - S.raw (E.aug (atOne x P + atOne y F)) (vaug w W)
+  focus {W : ℝ} (hW : 0 < W)
+    : ∃ F : ℕ → Profile G,
+      (∀ᶠ i in atTop, S.regular (F i) ∧ 0 < (F i).mass) ∧ (∀ ε > 0, ∀ᶠ i in atTop, (F i).ThinAt 1 ε)
+        ∧ Tendsto (fun i => (F i).mass) atTop (𝓝 0)
+        ∧ Tendsto (fun i => (F i).comass / (F i).mass) atTop (𝓝 1)
+        ∧ Tendsto (fun i => (∫ z, |z-W| ∂S.layer W 0 (F i)) / (F i).mass) atTop (𝓝 0)
 
 variable (S : Sky G a) [S.Basic]
 
@@ -226,20 +229,19 @@ theorem wing_layered : S.Layered where
       rw [B.cost_profile S.full]
       simp [w, hne.symm]
     have hW : (p.profile G).mass < W := sub_pos.mp (et.symm ▸ ht)
-    have z := Wing.jensen (S.profile_regular B) x w
-      (Basic.regular_profile p) hW
+    have z := Wing.jensen (S.profile_regular B) x w (Basic.regular_profile p) hW
     rw [et] at z
     dsimp only at z
-    have step := (mul_le_mul_of_nonneg_left z (add_nonneg ht.le hy.le)).trans
-      (S.packet_step B p hne w et ht hw hy)
+    have step :=
+      (mul_le_mul_of_nonneg_left z (add_nonneg ht.le hy.le)).trans
+        (S.packet_step B p hne w et ht hw hy)
     rw [S.v_eq_raw, S.v_eq_raw, div_le_div_iff₀ hy (add_pos hy ht)]
-    have e : k - atOne x (S.energy p t / t) + B.fee =
-        w - atOne x (S.price W (p.profile G) / t) := by
+    have e
+        : k - atOne x (S.energy p t / t) + B.fee = w - atOne x (S.price W (p.profile G) / t) := by
       rw [energy, sub_div, mul_div_cancel_left₀ _ ht.ne', atOne_sub]
       dsimp [w, W]
       abel
-    have e' : k + atOne y t + (B + Edges.single x y p).fee =
-        w + atOne y W := by
+    have e' : k + atOne y t + (B + Edges.single x y p).fee = w + atOne y W := by
       rw [Edges.fee_add, Edges.fee_single hne]
       dsimp [w, W]
       rw [atOne_add]

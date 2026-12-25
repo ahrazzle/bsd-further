@@ -31,8 +31,7 @@ structure Slice (e : ι → κ) (x : m.Space ι) (y : m.Space κ) : Prop where
 
 namespace Slice
 
-variable {m} {e : ι → κ} {x : m.Space ι} {y : m.Space κ}
-  (h : m.Slice e x y) [Fintype τ] [Fintype υ]
+variable {m} {e : ι → κ} {x : m.Space ι} {y : m.Space κ} (h : m.Slice e x y) [Fintype τ] [Fintype υ]
 include h
 
 lemma extend {u} (hu : u ∈ x) : m.play (fwd A e) u ∈ y :=

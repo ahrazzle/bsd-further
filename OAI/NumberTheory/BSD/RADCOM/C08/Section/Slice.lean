@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
 # Moving saturated slices
 
 `MoveSlice`: compare saturated slices with endpoints translating as codes.
-Pressure scales; in particular slope scales. With `Optimal`, extremal
+Pressure scales; in particular slope scales. With `Optimal`, greatest
 optimizers correspond after pulling to the ambient neutral.
 -/
 
@@ -18,9 +18,10 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {A : W.C.Ob}
-  {z : Z G} {s t : W.C.Slice}
-  {ι : Type*} [Fintype ι] {p q : Pens ι W.G.Cut}
+variable
+  {W : Coh} {G : QGroup} {Φ : CoreAction W G} {A : W.C.Ob} {z : Z G} {s t : W.C.Slice} {ι : Type*}
+  [Fintype ι]
+  {p q : Pens ι W.G.Cut}
 
 namespace CoreAction
 
@@ -32,8 +33,8 @@ structure Slice (Φ : CoreAction W G) (A : W.C.Ob) (s : W.C.Slice) : Prop where
   hi : Φ.Code A (W.η.slice s).hi
 
 /-- Relation between two slices. -/
-structure MoveSlice (Φ : CoreAction W G) (A : W.C.Ob) (s t : W.C.Slice) (z : Z G) :
-    Prop extends Φ.Slice A s where
+structure MoveSlice (Φ : CoreAction W G) (A : W.C.Ob) (s t : W.C.Slice) (z : Z G) : Prop
+    extends Φ.Slice A s where
   sat' : W.Sat t
   host' : t.host = A
   lower : Φ.tr A (W.η.slice s).lo z = (W.η.slice t).lo
@@ -48,38 +49,6 @@ lemma target [Φ.Basic] [Φ.Scaling] : Φ.Slice A t where
   host := m.host'
   lo := m.lower ▸ m.lo.tr z
   hi := m.upper ▸ m.hi.tr z
-
-variable [Φ.PScaling] [W.Metric]
-section
-variable (hp : p.Nonneg)
-  (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
-  (eq : Φ.trPens A (p.map (W.η.slice s).pull) z = q.map (W.η.slice t).pull)
-include hp hc eq
-
-lemma P (u : ℝ) :
-    (W.D t.obj).P q (z.R * u) = z.R * (W.D s.obj).P p u := by
-  rw [m.sat.P_pull, m.sat'.P_pull, m.host, m.host', ← m.lower, ← m.upper,
-    ← eq, m.lo.P_tr_Icc m.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc,
-    ← mul_neg, m.lo.score_tr, mul_sub]
-
-lemma slope_penalize :
-    ((W.D t.obj).penalize q).slope =
-      ((W.D s.obj).penalize p).slope.dilate z.R := by
-  have hq : q.Nonneg := by
-    change (q.map (W.η.slice t).pull).Nonneg
-    rw [← eq]
-    exact (hp.map _).tr Φ A z
-  refine SLaw.call_ext fun u => ?_
-  rw [← mul_inv_cancel_left₀ z.R_pos.ne' u, SLaw.call_dilate _ z.R_pos.le,
-    (m.sat.obj.fullOn.penalize hp).call,
-    (m.sat'.obj.fullOn.penalize hq).call]
-  simpa only [Deg.P,mul_neg,neg_neg] using m.P hp hc eq (-(z.R⁻¹ * u))
-
-end
-
-lemma slope : W.slope t.obj = (W.slope s.obj).dilate z.R := by
-  simpa [Coh.slope] using m.slope_penalize (q := .empty)
-    Pens.empty_nonneg (by simp) (by simp [Φ.trPens_empty])
 
 end MoveSlice
 end CoreAction
@@ -120,8 +89,8 @@ namespace MoveSlice
 variable (m : Φ.MoveSlice A s t z)
 include m
 section
-variable (hp : p.Nonneg)
-  (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
+variable
+  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
   (eq : Φ.trPens A (p.map (W.η.slice s).pull) z = q.map (W.η.slice t).pull)
 include hp hc eq
 

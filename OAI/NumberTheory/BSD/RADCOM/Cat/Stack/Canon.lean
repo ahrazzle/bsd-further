@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
@@ -10,7 +11,6 @@ Built exclusively from binary sums, zero, and one fixed choice of ordering on ea
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet

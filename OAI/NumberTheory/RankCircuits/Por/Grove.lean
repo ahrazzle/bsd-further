@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,15 +12,11 @@ namespace OAI.NumberTheory.RankCircuits.Por
 open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable {ξ ε : ℝˢ} {s t : Slot}
 
 lemma Sector.live (h : Sector ξ ε s) (e : ε ≼ 1) (z : Station) :
     z.Live s := by trop
-
-lemma Sector.good (h : Sector ξ ε s) (e : ε ≼ 1) {g : Scale}
-    (he : g.Mod ε⁻¹) (hx : g.Mod ξ⁻¹) : s.Good g := by trop
 
 namespace Grove
 
@@ -34,7 +31,6 @@ lemma num_eq (r : Grove) : r.p.num = std (r.prime.val : ℝ) := by
 lemma log_eq (r : Grove) : r.p.log = std (Real.log r.prime.val) := by
   unfold p
   standardize; rfl
-
 
 lemma num (r : Grove) : Size r.p.num 1 := by trop [r.num_eq]
 lemma log (r : Grove) : Size r.p.log 1 := by trop [r.log_eq]
@@ -61,7 +57,6 @@ lemma Well.zone (h : r.Well ξ) (x : ξ ≺ 1) : r.Zone := by
   standardize with p q l
   apply (div_le_iff₀ p).mp
   exact (Real.log_le_log_iff (by positivity) (by norm_num)).mp l
-
 
 lemma Zone.ok (hz : r.Zone) {w h} (W : Size w ε) (H : Size h ε)
     (e : ε ≼ 1) (z : Archive) : (r.pane w h).OK z.main := by

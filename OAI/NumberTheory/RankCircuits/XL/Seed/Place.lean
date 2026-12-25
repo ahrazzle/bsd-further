@@ -38,9 +38,8 @@ lemma f_pos : 0 < v.f := Ideal.inertiaDeg_pos ..
 
 def p : Nat.Primes :=
   ⟨(v.asIdeal.under ℤ).absNorm,
-   (Int.prime_absNorm _).mpr (by
-     have h : (v.asIdeal.under ℤ).IsMaximal := inferInstance
-     exact (Ideal.prime_iff_isPrime h.ne_bot_of_isIntegral_int).mpr h.isPrime)⟩
+   (Int.prime_absNorm _).mpr ((Ideal.prime_iff_isPrime
+     (inferInstance : (v.asIdeal.under ℤ).IsMaximal).ne_bot_of_isIntegral_int).mpr inferInstance)⟩
 
 lemma under_eq : v.asIdeal.under ℤ = Ideal.span {(v.p.val : ℤ)} :=
   (Int.ideal_span_absNorm_eq_self _).symm
@@ -102,13 +101,6 @@ lemma atom_nn : 0 ≤ v.atom := Finsupp.single_nonneg.mpr zero_le_one
 def atomFI : FI K :=
   Units.mk0 _ (FractionalIdeal.coeIdeal_ne_zero.mpr v.ne_bot)
 
-lemma atomFI_fac : v.atomFI.fac = v.atom := by
-  ext w
-  rw [atom_apply]
-  exact FractionalIdeal.count_maximal K w v
-
-lemma atomFI_le : v.atomFI ≤ 1 := FractionalIdeal.coeIdeal_le_one
-
 end V
 
 namespace D
@@ -122,16 +114,10 @@ lemma span_ind {motive : D K → Prop} (J : D K) (zero : motive 0)
     (add : ∀ I J, motive I → motive J → motive (I + J))
     (neg : ∀ I, motive I → motive (-I))
     (atom : ∀ v ∈ J.support, motive v.atom) : motive J := by
-  conv => arg 1; rw [← Finsupp.sum_single J]
-  unfold Finsupp.sum
-  refine Finset.sum_induction _ motive add zero (fun v hv ↦ ?_)
-  rw [← atom_z]
-  induction J v using Int.induction_on with
-  | zero => simpa using zero
-  | succ _ ih => rw [add_smul, one_smul]; exact add _ _ ih (atom _ hv)
-  | pred _ ih =>
-    rw [sub_eq_add_neg, add_smul, neg_one_smul]
-    exact add _ _ ih (neg _ (atom _ hv))
+  let S : AddSubgroup (D K) := ⟨⟨⟨{I | motive I}, add _ _⟩, zero⟩, neg _⟩
+  have h : J.sum Finsupp.single ∈ S := S.sum_mem fun v hv ↦ by
+    rw [← atom_z]; exact S.zsmul_mem (atom v hv) _
+  rwa [Finsupp.sum_single] at h
 
 @[elab_as_elim]
 lemma induction {motive : D K → Prop} (J : D K) (zero : motive 0)
@@ -144,37 +130,25 @@ lemma pos_ind {motive : D K → Prop} {J : D K} (h : 0 ≤ J)
     (zero : motive 0)
     (add : ∀ I J, motive I → motive J → motive (I + J))
     (atom : ∀ v ∈ J.support, motive v.atom) : motive J := by
-  conv => arg 1; rw [← Finsupp.sum_single J]
-  unfold Finsupp.sum
-  refine Finset.sum_induction _ motive add zero (fun v hv ↦ ?_)
-  rw [← atom_z, ← Int.toNat_of_nonneg (h v), natCast_zsmul]
-  induction (J v).toNat with
-  | zero => simpa using zero
-  | succ _ ih => rw [succ_nsmul]; exact add _ _ ih (atom _ hv)
+  let S : AddSubmonoid (D K) := ⟨⟨{I | motive I}, add _ _⟩, zero⟩
+  have h' : J.sum Finsupp.single ∈ S := S.sum_mem fun v hv ↦ by
+    rw [← atom_z, ← Int.toNat_of_nonneg (h v), natCast_zsmul]; exact S.nsmul_mem (atom v hv) _
+  rwa [Finsupp.sum_single] at h'
 end
 end D
 
 lemma FI.fac_inv (I : FI K) : fac I⁻¹ = -I.fac := by
   rw [eq_neg_iff_add_eq_zero, ← fac_mul, inv_mul_cancel, fac_one]
 
-lemma FI.surj : Function.Surjective (fac (K := K)) := by
-  intro J
-  induction J using D.induction with
-  | zero => exact ⟨1, fac_one⟩
-  | add _ _ hi hj =>
-    obtain ⟨I,rfl⟩ := hi
-    obtain ⟨J,rfl⟩ := hj
-    exact ⟨_, fac_mul I J⟩
-  | neg _ hi =>
-    obtain ⟨I,rfl⟩ := hi
-    exact ⟨_, fac_inv I⟩
-  | atom v => exact ⟨_, v.atomFI_fac⟩
-
 namespace D
 
-def fi (J : D K) : FI K := (FI.surj J).choose
+/-- The fractional ideal with prescribed exponents. -/
+def fi (J : D K) : FI K :=
+  Units.mk0 (J.prod fun v n ↦ (v.asIdeal : FractionalIdeal (𝓞 K)⁰ K) ^ n)
+    (Finset.prod_ne_zero_iff.mpr fun v _ ↦ zpow_ne_zero _ v.atomFI.ne_zero)
 
-@[simp] lemma fac_fi (J : D K) : J.fi.fac = J := (FI.surj J).choose_spec
+@[simp] lemma fac_fi (J : D K) : J.fi.fac = J :=
+  Finsupp.ext fun v ↦ FractionalIdeal.count_finsuppProd K v J
 @[simp] lemma fi_fac (I : FI K) : I.fac.fi = I := FI.fac_inj (fac_fi _)
 
 @[simp] lemma fi_zero : (0 : D K).fi = 1 := FI.fac_inj (by simp)
@@ -183,7 +157,8 @@ lemma fi_neg (I : D K) : fi (-I) = I.fi⁻¹ := FI.fac_inj (by simp [FI.fac_inv]
 lemma fi_sub (I J : D K) : fi (I-J) = fi I / fi J := by
   rw [sub_eq_add_neg,fi_add,fi_neg,div_eq_mul_inv]
 
-lemma fi_atom (v : V K) : v.atom.fi = v.atomFI := FI.fac_inj (by simp [v.atomFI_fac])
+lemma fi_atom (v : V K) : v.atom.fi = v.atomFI :=
+  Units.ext (by simp [fi, V.atom, V.atomFI])
 
 local instance : MulLeftMono (FI K) :=
   ⟨fun _ _ _ h ↦ FractionalIdeal.mul_le.mpr fun _ hx _ hy ↦
@@ -195,7 +170,7 @@ local instance : MulRightMono (FI K) :=
 lemma fi_int {I : D K} (h : 0 ≤ I) : I.fi ≤ 1 :=
   pos_ind (motive := fun J ↦ J.fi ≤ 1) h (by simp)
     (by intros; rw [fi_add]; exact mul_le_one' (by assumption) (by assumption))
-    (fun v _ ↦ by rw [fi_atom]; exact v.atomFI_le)
+    (fun v _ ↦ by rw [fi_atom]; exact FractionalIdeal.coeIdeal_le_one)
 
 @[simp] lemma fi_le {I J : D K} : I.fi ≤ J.fi ↔ J ≤ I := by
   refine ⟨fun h ↦ by simpa using FI.fac_anti h, fun h ↦ ?_⟩
@@ -237,9 +212,7 @@ lemma lat_iff {I : D K} {x : K} (hx : x ≠ 0) :
   exact FractionalIdeal.spanSingleton_le_iff_mem.symm
 
 lemma lat_zero {x : K} : x ∈ (0 : D K).lat ↔ ∃ y : 𝓞 K, (y : K) = x := by
-  unfold D.lat
-  rw [D.fi_zero]
-  exact FractionalIdeal.mem_one_iff (𝓞 K)⁰
+  simp [D.lat]
 
 lemma divisor_int (x : 𝓞 K) : 0 ≤ divisor (x : K) := by
   by_cases h : (x : K) = 0
@@ -267,13 +240,7 @@ lemma atom_le {I : D K} (h : 0 ≤ I) : v.atom ≤ I ↔ 1 ≤ I v := by
 
 lemma mem_iff {x : 𝓞 K} (hx : (x : K) ≠ 0) :
     x ∈ v.asIdeal ↔ 0 < v.ord x := by
-  have : (x : K) ∈ v.atom.lat ↔ x ∈ v.asIdeal := by
-    unfold D.lat
-    rw [D.fi_atom]
-    refine (FractionalIdeal.mem_coeIdeal (𝓞 K)⁰ (I := v.asIdeal)).trans
-      ⟨?_, fun h ↦ ⟨x,h,rfl⟩⟩
-    rintro ⟨y, hy, e⟩
-    rwa [← Subtype.ext e]
+  have : (x : K) ∈ v.atom.lat ↔ x ∈ v.asIdeal := by simp [D.lat, D.fi_atom, V.atomFI]
   rw [← this, lat_iff hx, ord, Int.lt_iff_add_one_le, zero_add]
   exact v.atom_le (divisor_int x)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Recess
 public import OAI.NumberTheory.RankCircuits.Crystal.Iris
@@ -8,19 +9,16 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Crystal.Recess
 open Square Real Matrix Classical
 
-variable {K : Type} [Field K] {p : Nat.Primes} {I : Type} [Fintype I]
-  (v : FinEmb K p) {A B : Matrix I I K}
+variable
+  {K : Type} [Field K] {p : Nat.Primes} {I : Type} [Fintype I] (v : FinEmb K p) {A B : Matrix I I K}
 
 omit [Fintype I] in
-def ThinRow (r : ℝ) (A : Matrix I I K) :=
-  ∀ i, Nat.card {j | A i j ≠ 0} ≤ exp r
+def ThinRow (r : ℝ) (A : Matrix I I K) := ∀ i, Nat.card {j | A i j ≠ 0} ≤ exp r
 
 omit [Fintype I] in
-def Bounded (A : Matrix I I K) :=
-  ∀ i j, ‖v (A i j)‖ ≤ 1
+def Bounded (A : Matrix I I K) := ∀ i j, ‖v (A i j)‖ ≤ 1
 
-def EvenUnit (A : Matrix I I K) :=
-  Function.Injective A.mulVec ∧ Bounded v A ∧ Bounded v A⁻¹
+def EvenUnit (A : Matrix I I K) := Function.Injective A.mulVec ∧ Bounded v A ∧ Bounded v A⁻¹
 
 lemma EvenUnit.extend (h : EvenUnit v A) (near : ∀ i j, ‖v (B i j - A i j)‖ < 1) :
     EvenUnit v B := by
@@ -75,8 +73,7 @@ lemma transverse (h : Function.Injective A.mulVec) :
   refine ⟨σ,fun i eq => e ?_⟩
   rw [Finset.prod_eq_zero (f:=fun i => A (σ i) i) (Finset.mem_univ i) eq,smul_zero]
 
-def cross (σ : Equiv.Perm I) : Matrix I I K :=
-  .of fun i j => if i = σ j then 1 else 0
+def cross (σ : Equiv.Perm I) : Matrix I I K := .of fun i j => if i = σ j then 1 else 0
 
 omit [Fintype I] in
 lemma cross_bounded (σ : Equiv.Perm I) : Bounded v (cross σ) := by
@@ -93,7 +90,7 @@ lemma cross_unit (σ : Equiv.Perm I) : EvenUnit v (cross σ) := by
 
 variable [NumberField K]
 
-lemma pinch [PlaceAPI] (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → K) (z : K)
+lemma pinch (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → K) (z : K)
     (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w)
     (h : ∀ v : FinEmb K p, ‖v (x v)‖ ≤ 1)
     (hz : z = 0 ∨ z = 1) (fuse : (∀ v, x v = 0) → z = 0) :
@@ -113,17 +110,18 @@ lemma pinch [PlaceAPI] (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → K) (z : K)
       (max_le ((g.aim w).trans (err_lt hn).le) (h w))
   exact g.bound hz eq w
 
-
-theorem stitch [PlaceAPI] (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → Matrix I I K)
-    (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w)
-    (hu : ∀ v, EvenUnit v (x v)) (r : ℝ) (hr : 0 ≤ r) (thin : ∀ v, ThinRow r (x v)) :
-    ∃ A : Matrix I I K, Function.Injective A.mulVec ∧
-      Clear A 1 (log (Module.finrank ℚ K) + r + fee K p N n) ∧
-      (∀ q : Nat.Primes, q.val ≤ N → ∀ w : FinEmb K q, EvenUnit w A) ∧
-      (∀ i j, A i j ≠ 0 → ∃ v, x v i j ≠ 0) ∧
-      ∀ v : FinEmb K p, ∀ i j, ‖v (A i j - x v i j)‖ ≤ err p n := by
+theorem stitch
+    (N n : ℕ) (hn : 0 < n)
+    (x : FinEmb K p → Matrix I I K)
+    (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w) (hu : ∀ v, EvenUnit v (x v))
+    (r : ℝ) (hr : 0 ≤ r) (thin : ∀ v, ThinRow r (x v))
+    : ∃ A : Matrix I I K,
+      Function.Injective A.mulVec ∧ Clear A 1 (log (Module.finrank ℚ K) + r + fee K p N n)
+        ∧ (∀ q : Nat.Primes, q.val ≤ N → ∀ w : FinEmb K q, EvenUnit w A)
+        ∧ (∀ i j, A i j ≠ 0 → ∃ v, x v i j ≠ 0)
+        ∧ ∀ v : FinEmb K p, ∀ i j, ‖v (A i j - x v i j)‖ ≤ err p n := by
   let base : FinEmb K p := Classical.ofNonempty
-  obtain ⟨σ,hσ⟩ := transverse (hu base).1
+  obtain ⟨σ, hσ⟩ := transverse (hu base).1
   choose y hit int supp using fun i j => pinch N n hn (fun v => x v i j) (cross σ i j)
     (fun v w g => by rw [hx v w g]) (fun v => (hu v).2.1 i j) (by simp [cross]; tauto)
     (by
@@ -132,32 +130,39 @@ theorem stitch [PlaceAPI] (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → Matrix I 
       split
       · subst i; exact (hσ _ (h base)).elim
       · rfl)
-  have good (v) : EvenUnit v (Matrix.of y) := EvenUnit.extend v (hu v)
-    (fun i j => ((hit i j).aim v).trans_lt (err_lt hn))
-  refine ⟨Matrix.of y,(good base).1,(Integral.clear int).mono (rowHt_le.mpr ⟨?_,?_⟩),
-    ?_,supp,fun v i j => (hit i j).aim v⟩
-  · have := fee_nonneg (K:=K) (q:=p) N n
-    have := log_nonneg (by exact_mod_cast Module.finrank_pos : (1:ℝ) ≤ Module.finrank ℚ K)
+  have good (v) : EvenUnit v (Matrix.of y) :=
+    EvenUnit.extend v (hu v) (fun i j => ((hit i j).aim v).trans_lt (err_lt hn))
+  refine ⟨
+    Matrix.of y,
+    (good base).1,
+    (Integral.clear int).mono (rowHt_le.mpr ⟨?_, ?_⟩),
+    ?_,
+    supp,
+    fun v i j => (hit i j).aim v
+  ⟩
+  · have := fee_nonneg (K := K) (q := p) N n
+    have := log_nonneg (by exact_mod_cast Module.finrank_pos : (1 : ℝ) ≤ Module.finrank ℚ K)
     positivity
   · intro φ i
     let s (v) : Finset I := {j | x v i j ≠ 0}
     let t := Finset.univ.biUnion s
-    have tc : (t.card:ℝ) ≤ Module.finrank ℚ K * exp r := by
+    have tc : (t.card : ℝ) ≤ Module.finrank ℚ K * exp r := by
       refine (Nat.cast_le.mpr Finset.card_biUnion_le).trans ?_
       rw [Nat.cast_sum]
       refine (Finset.sum_le_card_nsmul _ _ (exp r) (fun v _ => ?_)).trans_eq ?_
       · specialize thin v i
-        rwa [Nat.card_eq_fintype_card,Fintype.card_subtype] at thin
+        rwa [Nat.card_eq_fintype_card, Fintype.card_subtype] at thin
       · rw [nsmul_eq_mul, Finset.card_univ, NumberField.Embeddings.card]
     rw [← Finset.sum_subset (Finset.subset_univ t) ?_, exp_add, exp_add,
       exp_log (by exact_mod_cast Module.finrank_pos)]
     · refine (Finset.sum_le_card_nsmul _ _ _ (fun j _ => (hit i j).arch φ)).trans ?_
-      rw [nsmul_eq_mul]; exact mul_le_mul_of_nonneg_right tc (exp_pos _).le
+      rw [nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right tc (exp_pos _).le
     · intro j _ hj
-      simp only [norm_eq_zero,map_eq_zero]
-      exact not_not.mp fun ne => hj (by simpa [t,s] using supp i j ne)
+      simp only [norm_eq_zero, map_eq_zero]
+      exact not_not.mp fun ne => hj (by simpa [t, s] using supp i j ne)
   · intro q le w
-    by_cases eq : q=p
+    by_cases eq : q = p
     · subst q; exact good w
     exact EvenUnit.extend w (cross_unit w σ) (fun i j => (hit i j).recess q eq le w)
 

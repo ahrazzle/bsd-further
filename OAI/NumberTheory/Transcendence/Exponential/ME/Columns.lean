@@ -27,29 +27,25 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Exponential.ME
 
 /-- Fourier coefficients of E₂, E₄, E₆, parameterized by power and multiplier. -/
-def eisCoeff (p : ℕ) (c : ℤ) (n : ℕ) : ℤ :=
-  if n = 0 then 1 else c * ArithmeticFunction.sigma p n
+def eisCoeff (p : ℕ) (c : ℤ) (n : ℕ) : ℤ := if n = 0 then 1 else c * ArithmeticFunction.sigma p n
 
-def eis (p : ℕ) (c : ℤ) (q : ℂ) : ℂ :=
-  ∑' n : ℕ, eisCoeff p c n * q ^ n
+def eis (p : ℕ) (c : ℤ) (q : ℂ) : ℂ := ∑' n : ℕ, eisCoeff p c n * q ^ n
 
 abbrev eq2 := eis 1 (-24)
 abbrev eq4 := eis 3 240
 abbrev eq6 := eis 5 (-504)
 
-/-- Column indices: fibre degree index, second-coordinate exponent
-index, modular power index. There are `d*d*k` such columns. -/
+/--
+Column indices: fibre degree index, second-coordinate exponent
+index, modular power index. There are `d*d*k` such columns.
+-/
 abbrev Col (k d : ℕ) := Fin d × Fin d × Fin k
 
 section
 
 variable {k d L : ℕ}
 
-/-- Total degree after including the exponential factor. -/
-def total (d : ℕ) := 8 * d
-
 def fiberDegree (i : Fin d) := 4 * (d + i.val)
-def frequency (i : Fin d) := total d - fiberDegree i
 
 namespace Col
 
@@ -61,25 +57,17 @@ def a := 2 * c.2.2.val
 def b := 3 * (k - c.2.2.val) + (d + c.1.val - c.2.1.val)
 
 /-- The column before including the exponential-polynomial factor. -/
-def val {R : Type*} [CommSemiring R] (E4 E6 X B : R) : R :=
-  E4 ^ c.b * E6 ^ c.a * X ^ c.x * B ^ c.e
+def val {R : Type*} [CommSemiring R] (E4 E6 X B : R) : R := E4 ^ c.b * E6 ^ c.a * X ^ c.x * B ^ c.e
+
+def cusp (q X Y : ℂ) : ℂ := c.val (eq4 q) (eq6 q) X (eq2 q * X + 12 * Y)
 
 end Col
 
 /-- `r`-th derivative at zero of `t^i exp(nt)`. -/
-def jet (r n i : ℕ) : ℕ :=
-  r.descFactorial i * n ^ (r - i)
+def jet (r n i : ℕ) : ℕ := r.descFactorial i * n ^ (r - i)
 
 /-- Coefficients specifying an auxiliary function. -/
 abbrev ArrayCoeff (k d L : ℕ) := (Col k d × Fin L) → ℤ
-
-namespace ArrayCoeff
-
-/-- Coefficients in the test corresponding to derivative index `r`. -/
-def test (P : ArrayCoeff k d L) (r : ℕ) (c : Col k d) : ℤ :=
-  ∑ i : Fin L, P (c, i) * (jet r (frequency c.1) i.val : ℤ)
-
-end ArrayCoeff
 
 end
 
@@ -98,6 +86,8 @@ def d : ℕ := p.1 ^ 53
 
 def L : ℕ := 2 ^ p.2
 def k : ℕ := p.2 * p.L
+
+abbrev ArrayCoeff := ME.ArrayCoeff p.k p.d p.L
 
 end Param
 

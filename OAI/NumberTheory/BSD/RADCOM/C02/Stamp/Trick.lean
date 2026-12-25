@@ -25,10 +25,9 @@ namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
 variable {K : Type} [Field K] {C : Tariff K} {R : Type} [Finite R]
 
-lemma pin_socket_bound [ScoreAPI] (na : ¬ C.arch) (P : Price Site C)
+lemma pin_socket_bound (na : ¬ C.arch) (P : Price Site C)
     {V : View Plane R} (hv : V.Separates) (z g : Gen K R) :
     pin P z g ≤ ask P (socket hv z) + ask P (socket hv g) := by
-  let := C.full_of_nonarch na
   rw [← ask_prod]
   let p := (socket hv z).prod (socket hv g)
   let d := traceProd z g
@@ -64,12 +63,10 @@ lemma pin_socket_bound [ScoreAPI] (na : ¬ C.arch) (P : Price Site C)
   rw [WithBot.coe_zero,add_zero] at h
   exact h.trans (P.score_box (p.sep.map _) (p.hs.map _) _ box)
 
-@[instance_reducible] def openRow (g : Gen K R) :=
-  socket (View.separates_atom 0 R) g
+@[instance_reducible]
+def openRow (g : Gen K R) := socket (View.separates_atom 0 R) g
 
-variable [ScoreAPI]
-
-lemma pin_wire_left [C.Full] (P : Price Site C) (g : Gen K R) :
+lemma pin_wire_left (P : Price Site C) (g : Gen K R) :
     pin P (wire K R 0) g = ask P g.openRow := by
   let := Fintype.ofFinite R
   rw [pin_eq]
@@ -79,7 +76,7 @@ lemma pin_wire_left [C.Full] (P : Price Site C) (g : Gen K R) :
   change (∑ᶠ i, (1 : Matrix R R K) i r * g.T i x) = g.T r x
   simp [finsum_eq_sum_of_fintype, Matrix.one_apply]
 
-lemma pin_attach_left [C.Full] (P : Price Site C) (w : Gen K Unit) (z g : Gen K R) :
+lemma pin_attach_left (P : Price Site C) (w : Gen K Unit) (z g : Gen K R) :
     pin P (attach w z) g = ask P w + pin P z g := by
   let := Fintype.ofFinite R
   rw [pin_eq, pin_eq, ← ask_prod]
@@ -92,7 +89,6 @@ lemma pin_attach_left [C.Full] (P : Price Site C) (w : Gen K Unit) (z g : Gen K 
 
 lemma cheaper_open (na : ¬ C.arch) (g : Gen K R) :
     Cheaper C g (attach g.openRow (wire K R 0)) 0 := by
-  let := C.full_of_nonarch na
   intro P z
   rw [WithBot.coe_zero, add_zero, pin_comm P z (attach ..),
     pin_attach_left, pin_wire_left, add_comm]
@@ -102,8 +98,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable {g : I → Card K D L} {z : I → Gen K Unit}
 
@@ -127,8 +124,6 @@ lemma Caged.pile_attach (hz : Caged S.u z) (hg : Caged S.u g) :
 
 def Pile.wire (S : Setup K I) (D : Decor τ) (L : Layout τ) : Pile S D :=
   (caged_idCard K S.u D L).pile
-
-variable [ScoreAPI]
 
 lemma Hand.price_wire (F : Hand s D) (L : Layout τ) :
     F.price (Pile.wire S D L) = ↑(F.tax L) := F.val_tax L
@@ -187,7 +182,6 @@ lemma swap_wire (x : Pile S D) {v : Money s.u} (h : (s.raw D).price x = ↑v) :
 
 end Hand
 
-omit [ScoreAPI] in
 lemma Caged.pile_iso {h : I → Card K D L} (hg : Caged S.u g) (hh : Caged S.u h)
     (p : ∀ᶠ i in S.u, ∃ e, Gen.Iso (g i) (h i) e) :
     hg.pile = hh.pile := by
@@ -196,8 +190,6 @@ lemma Caged.pile_iso {h : I → Card K D L} (hg : Caged S.u g) (hh : Caged S.u h
   exact ⟨e,hi.rel,hi.s,hi.tensor,fun _ => rfl⟩
 
 namespace Pile
-
-omit [ScoreAPI]
 
 lemma wire_append (L M : Layout τ) :
     wire S D (L ++ₗ M) = wire S D L * wire S D M :=

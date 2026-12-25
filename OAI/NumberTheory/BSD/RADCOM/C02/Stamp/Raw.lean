@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
 
@@ -20,18 +21,17 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 /-- Attach spectator on the left. -/
-@[instance_reducible] def attach (z : Gen K Unit) (g : Gen K R) : Gen K R :=
-  (z.prod g).rows (fun r => ((),r))
+@[instance_reducible]
+def attach (z : Gen K Unit) (g : Gen K R) : Gen K R := (z.prod g).rows (fun r => ((), r))
 
 variable [Finite R]
 
 /-- Place row, without scores. -/
-@[instance_reducible] def socket {V : View Plane R} (hv : V.Separates) (g : Gen K R) :
-    Gen K Unit where
+@[instance_reducible]
+def socket {V : View Plane R} (hv : V.Separates) (g : Gen K R) : Gen K Unit where
   X := R × g.X
   view := V.prod g.view
   sep := hv.prod g.sep
@@ -49,7 +49,7 @@ lemma socket_ne_iff {V : View Plane R} (hv : V.Separates) (g : Gen K R) :
     obtain ⟨r,x,p⟩ := exists_ne_T h
     exact T_ne (r := ()) (x := (r,x)) p
 
-lemma Cheaper.socket_le [ScoreAPI] [C.Full] {g h : Gen K R} {c : ℝ}
+lemma Cheaper.socket_le {g h : Gen K R} {c : ℝ}
     (p : Cheaper C g h c) (P : Price Site C) {V : View Plane R} (hv : V.Separates) :
     ask P (socket hv g) ≤ ask P (socket hv h) + ↑c := by
   let := Fintype.ofFinite R
@@ -75,11 +75,12 @@ lemma view_sep (L : Layout τ) : (D.view L).Separates :=
   fun _ _ h => funext fun i => h (D.site (L.tag i)) i rfl
 
 /-- As a Unit-row generator. -/
-@[instance_reducible] def asGen (g : Card K D L) := Gen.socket (D.view_sep L) g
+@[instance_reducible]
+def asGen (g : Card K D L) := Gen.socket (D.view_sep L) g
 
 /-- No extra legs. -/
-@[instance_reducible] def blank (z : Gen K Unit) : Card K D Layout.empty :=
-  z.rows (fun _ => ())
+@[instance_reducible]
+def blank (z : Gen K Unit) : Card K D Layout.empty := z.rows (fun _ => ())
 
 lemma view_pack (x y : D.Let L × D.Let M) (p : Plane) :
     (D.view (L ++ₗ M)).rel p (pack L M D.alpha x) (pack L M D.alpha y) ↔
@@ -101,8 +102,6 @@ lemma view_relabel (e : Hom L M) (x y : D.Let L) (p : Plane) :
 variable {C : Tariff K} (P : Price Site C)
 
 lemma quote_eq (g : Card K D L) : D.quote P g = Gen.ask P (D.asGen g) := rfl
-
-variable [ScoreAPI] [C.Full]
 
 lemma quote_ne_bot (g : Card K D L) : D.quote P g ≠ ⊥ ↔ g.T ≠ 0 := by
   rw [quote_eq, Ne, Gen.ask_eq_bot]
@@ -150,10 +149,9 @@ end OAI.NumberTheory.BSD.RADCOM.Stamp.Decor
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
-
-variable [ScoreAPI]
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 def Spec.raw (s : Spec S) (D : Decor τ) : Hand s D where
   val := s.ordinary D
@@ -184,7 +182,7 @@ lemma Spec.ask_ne_bot (s : Spec S) {z : I → Gen K Unit} :
   simp only [Ne, Gen.ask_eq_bot]
   exact s.eventually_fst (p := fun i => (z i).T ≠ 0)
 
-omit [ScoreAPI] [CharZero K] in
+omit [CharZero K] in
 lemma Decor.attach_eq (D : Decor τ) (z : Gen K Unit) (g : Card K D L) :
     Gen.attach z g = D.rename (Hom.left L) (D.prod (D.blank z) g) := by
   rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Wire
@@ -9,13 +10,13 @@ public import OAI.NumberTheory.RankCircuits.Chip.Engine
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Inner
 open Chip Spectrum Set Filter Topology
-variable {S : Scene} {K L : Type} [Field K] [Field L]
-  (d : Inner K L) (i : d.State S)
+variable {S : Scene} {K L : Type} [Field K] [Field L] (d : Inner K L) (i : d.State S)
 
 section
 variable {X Y : Type}
@@ -60,8 +61,7 @@ lemma web_fits (h : A.Fits B) :
 
 def rent (A : Book S.Site) := thermal (d.price i) id i.t A.row A.pairs
 
-def rentUp (A : Book S.Site) (q : Pair S.Site) :=
-  thermal (d.price i) id i.t A.row (A.pairs ∪ {q})
+def rentUp (A : Book S.Site) (q : Pair S.Site) := thermal (d.price i) id i.t A.row (A.pairs ∪ {q})
 
 def rise (A : Book S.Site) (q : Pair S.Site) := d.rentUp i A q - d.rent i A
 
@@ -84,8 +84,7 @@ lemma rise_pay (hl : q.score < A.row.score) (x : V) :
 
 /-- Split with row consumed and dummy removed. -/
 def fold (s : Split S.Site) (x : V) : Asset (d.market i) V :=
-  mint _ (mask (d.heat i s.B.row) (d.web i s.B) {d.heat i s.lo} x) +
-    coin (-d.rentUp i s.B s.lo)
+  mint _ (mask (d.heat i s.B.row) (d.web i s.B) {d.heat i s.lo} x) + coin (- d.rentUp i s.B s.lo)
 
 lemma fold_nonneg (s : Split S.Site) (x : V) : 0 ≤ d.fold i s x := by
   have h := via (mask_high (d.price i) (d.heat i s.B.row) (d.web i s.B) {d.heat i s.lo} x)

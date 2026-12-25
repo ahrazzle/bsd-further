@@ -13,7 +13,6 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
 variable {ι : Type} [Fintype ι] {E : Studio ι}
 
@@ -55,7 +54,6 @@ lemma proj_beam {k : Sector ι} (e : j ≤ k) (h : Colorful x) (g : Colorful y) 
     Agree (proj j (beam k x y)) (beam j x y) :=
   proj_nested (h.mul (color_lamp _ g)) e
 
-open Set
 variable {k l m : Sector ι} {z : E.Ω → Dig}
 
 abbrev DisjointSlope (m j : Sector ι) :=
@@ -106,7 +104,7 @@ lemma routed_trip {I : Type} [Finite I] (via : I → Sector ι)
   exact ⟨i,by simp [s,n],v⟩
 
 section
-variable {I : Type} [Finite I] {A : Type} [AddCommGroup A]
+variable {I : Type} [Finite I] {A : Type*} [AddCommGroup A]
 
 lemma fin_sub (f g : I → A) : (∑ᶠ i, (f i - g i)) = (∑ᶠ i, f i) - ∑ᶠ i, g i := by
   let := Fintype.ofFinite I

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.BaseSpec
 public import OAI.NumberTheory.EllipticRank.XTR.Located
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.FlagTransfer
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA Growth ScaleSeq HX
-set_option synthInstance.maxSize 4096
 
 abbrev locPrice := QS 100
 abbrev locTier := QS 509999900

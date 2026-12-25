@@ -136,10 +136,6 @@ theorem slice_on (B w a u) :
     (D.bslice B w a u).tgt = (D.S B u).back :=
   (h.bslice_on ..).tgt
 
-@[wt] theorem src_slice (B w a u) :
-    (D.slice B w a u).src = W.H (D.S B w) :=
-  (h.slice_on ..).src
-
 @[wt] theorem tgt_slice (B w a u) :
     (D.slice B w a u).tgt = W.H (D.S B u) :=
   (h.slice_on ..).tgt

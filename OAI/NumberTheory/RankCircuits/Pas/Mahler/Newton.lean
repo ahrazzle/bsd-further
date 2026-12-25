@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Bounds
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Twin
@@ -24,7 +25,8 @@ lemma reverse_scaled_inverse {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fint
   ext i j
   exact (Int.cast_injective (α := ℚ)) (congrFun (congrFun hb i) j)
 
-@[expose] def twinJoin {α : Type*} (a b : Fin m → α) (i : Fin (2*m)) : α :=
+@[expose]
+def twinJoin {α : Type*} (a b : Fin m → α) (i : Fin (2 * m)) : α :=
   let p := (twinEquiv m).symm i
   (if p.1 then b else a) p.2
 
@@ -69,8 +71,9 @@ private lemma block_inv {ι : Type*} [DecidableEq ι]
   exact hb j i
 
 /-- A Bruhat-style triangularization over ℤ with controlled inverse. -/
-structure NewtonData {ι κ : Type*} [Fintype ι] [DecidableEq ι] [LinearOrder κ]
-    [Fintype κ] (E : Matrix ι κ ℤ) (e : κ ≃ ι) (d : ℤ) where
+structure NewtonData
+    {ι κ : Type*} [Fintype ι] [DecidableEq ι] [LinearOrder κ] [Fintype κ]
+    (E : Matrix ι κ ℤ) (e : κ ≃ ι) (d : ℤ) where
   U : Matrix κ κ ℤ
   N : Matrix ι κ ℤ
   B : Matrix κ ι ℤ
@@ -105,8 +108,7 @@ private lemma block_data {ι : Type*} [Fintype ι] [DecidableEq ι]
     simpa only [N, U, Matrix.mul_apply, binM_apply, of_apply, smul_eq_mul] using
       (((hf j).mono j.isLt).newton (z i)).symm
 
-private def pos (m : ℕ) (t : ℤ) (r : Bool) (x : ℤ) : ℤ :=
-  if r then m - 1 + t - x else x - t
+private def pos (m : ℕ) (t : ℤ) (r : Bool) (x : ℤ) : ℤ := if r then m - 1 + t - x else x - t
 
 private lemma pos_index (t : ℤ) (r : Bool) (i : Fin m) :
     pos m t r ((orient r i : ℤ) + t) = i := by
@@ -134,43 +136,47 @@ private lemma g_dvd {t u : ℤ} {k : ℕ} (h : m ≤ (t-u).natAbs)
 Two disjoint chunks admit triangularization in any order and orientation of chunks.
 The denominator is uniform (`lcm` up to `k`).
 -/
-theorem twin_newton (t : Bool → ℤ) (h : m ≤ (t true - t false).natAbs)
-    {k : ℕ} (hk : (t true - t false).natAbs + 2*m ≤ k)
-    (b : Bool) (rev : Bool → Bool) :
-    Nonempty (NewtonData (binM (2*m) (twinNode t)) (twinOrder b rev) (denom k)) := by
+theorem twin_newton
+    (t : Bool → ℤ) (h : m ≤ (t true - t false).natAbs)
+    {k : ℕ} (hk : (t true - t false).natAbs + 2 * m ≤ k)
+    (b : Bool) (rev : Bool → Bool)
+    : Nonempty (NewtonData (binM (2 * m) (twinNode t)) (twinOrder b rev) (denom k)) := by
   let p (b) := pos m (t b) (rev b)
   let G (x) := Ring.choose (p b x) m
   let g (i : Fin m) := G (orient (rev (!b)) i + t (!b))
-  let f : Fin (2*m) → ℤ → ℤ := twinJoin (fun j x => Ring.choose (p b x) j)
-    (fun j x => G x * Ring.choose (p (!b) x) j)
+  let f : Fin (2 * m) → ℤ → ℤ :=
+    twinJoin (fun j x => Ring.choose (p b x) j) (fun j x => G x * Ring.choose (p (!b) x) j)
   have he : (t b - t (!b)).natAbs = (t true - t false).natAbs := by
     cases b <;> simp
     omega
-  refine block_data _ _ (denom_pos k).ne' g (fun i =>
-    g_dvd (t := t b) (u := t (!b)) (he.symm ▸ h) (by rw [he]; exact hk) _ _) f ?_ ?_ ?_ ?_
+  refine block_data _ _ (denom_pos k).ne' g
+    (fun i => g_dvd (t := t b) (u := t (!b)) (he.symm ▸ h) (by rw [he]; exact hk) _ _)
+    f ?_ ?_ ?_ ?_
   · intro j
     induction j using twinCases with
     | h₁ j => rw [val_fstRow]; unfold f; rw [twinJoin_first]; exact pos_mahler ..
     | h₂ j =>
       rw [val_sndRow]
-      unfold f; rw [twinJoin_second]
-      exact ((pos_mahler m m (t b) (rev b)).mul
-        (pos_mahler m j (t (!b)) (rev (!b)))).mono (by omega)
+      unfold f
+      rw [twinJoin_second]
+      exact ((pos_mahler m m (t b) (rev b)).mul (pos_mahler m j (t (!b)) (rev (!b)))).mono
+        (by omega)
   · simp only [f, twinJoin_first, twinOrder_first, twinNode, p, pos_index, pasM_apply,
       Ring.choose_natCast, implies_true]
   · intro i j
-    simp only [f, twinJoin_second, twinOrder_first, twinNode, G, p, pos_index,
-      Ring.choose_natCast, Nat.choose_eq_zero_of_lt i.isLt, Nat.cast_zero, zero_mul]
+    simp only [f, twinJoin_second, twinOrder_first, twinNode, G, p, pos_index, Ring.choose_natCast,
+      Nat.choose_eq_zero_of_lt i.isLt, Nat.cast_zero, zero_mul]
   · simp only [f, twinJoin_second, twinOrder_second, twinNode, p, pos_index, g, pasM_apply,
       Ring.choose_natCast, implies_true]
 
-theorem twin_inverse (t : Bool → ℤ) (h : m ≤ (t true - t false).natAbs)
-    {k : ℕ} (hk : (t true - t false).natAbs + 2*m ≤ k) :
-    ∃ B : Matrix (Fin (2*m)) (Twin m) ℤ,
-      binM (2*m) (twinNode (m := m) t) * B = denom k • 1 ∧
-      B * binM (2*m) (twinNode (m := m) t) = denom k • 1 := by
+theorem twin_inverse
+    (t : Bool → ℤ) (h : m ≤ (t true - t false).natAbs)
+    {k : ℕ} (hk : (t true - t false).natAbs + 2 * m ≤ k)
+    : ∃ B : Matrix (Fin (2 * m)) (Twin m) ℤ,
+      binM (2 * m) (twinNode (m := m) t) * B = denom k • 1
+        ∧ B * binM (2 * m) (twinNode (m := m) t) = denom k • 1 := by
   obtain ⟨D⟩ := twin_newton t h hk false (fun _ => false)
-  have hB : binM (2*m) (twinNode (m := m) t) * (D.U * D.B) = denom k • 1 := by
+  have hB : binM (2 * m) (twinNode (m := m) t) * (D.U * D.B) = denom k • 1 := by
     rw [← Matrix.mul_assoc, D.factor, D.right]
   exact ⟨_, hB, reverse_scaled_inverse (twinEquiv m) (denom_pos k).ne' hB⟩
 

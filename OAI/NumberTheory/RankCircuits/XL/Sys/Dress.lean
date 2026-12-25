@@ -11,10 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Nat (Primes)
 open Auto Filter
-open scoped Topology
 
-def dress (Q : Finset Primes) (d : ℕ) (L : Level) : Level :=
-  fun q => if q ∈ Q then cut q d else L q
+def dress (Q : Finset Primes) (d : ℕ) (L : Level) : Level := fun q => if q ∈ Q then cut q d else L q
 
 abbrev rim (Q : Finset Primes) (L : Level) : Level := dress Q 1 L
 

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Ray
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
 open scoped Classical
 
 /-! Primitive characters. -/
@@ -20,8 +19,9 @@ variable {q : D K →+ A} {F G : D K} {x y : Kˣ}
 structure Primary (F : D K) (q : D K →+ A) : Prop where
   nn : 0 ≤ F
   respects : Respects F q
-  witness : ∀ v ∈ F.bad, ∃ x : Kˣ,
-    Near (F-v.atom) x ∧ Away F.bad (divisor (x : K)) ∧ q (divisor (x : K)) ≠ 0
+  witness
+    : ∀ v ∈ F.bad, ∃ x : Kˣ,
+      Near (F - v.atom) x ∧ Away F.bad (divisor (x : K)) ∧ q (divisor (x : K)) ≠ 0
 
 lemma Respects.units (h : Respects F q)
     (hx : Away F.bad (divisor (x : K)))
@@ -120,6 +120,11 @@ lemma Primary.of_zero (h : Respects 0 q) : Primary 0 q :=
 
 lemma Primary.zero : Primary (0 : D K) (0 : D K →+ A) :=
   of_zero (fun _ _ ↦ rfl)
+
+lemma Primary.neg (h : Primary F q) : Primary F (-q) where
+  nn := h.nn
+  respects x n := by simp [h.respects x n]
+  witness v hv := by simpa using h.witness v hv
 
 lemma Primary.eq_zero (h : Primary F q) (z : ∀ I, Away F.bad I → q I = 0) :
     F = 0 ∧ q = 0 := by

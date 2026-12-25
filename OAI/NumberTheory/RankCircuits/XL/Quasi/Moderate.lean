@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Series
@@ -11,16 +12,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
 
-
 open Filter Function Asymptotics
 
 def Moderate (f : ℍ → ℂ) : Prop :=
-  ∃ (d : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ (z : ℍ) (Y : ℝ), 1 ≤ Y → z.im⁻¹ ≤ Y → ‖f z‖ ≤ C * Y^d
+  ∃ (d : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ (z : ℍ) (Y : ℝ), 1 ≤ Y → z.im⁻¹ ≤ Y → ‖f z‖ ≤ C * Y ^ d
 
 namespace Moderate
 

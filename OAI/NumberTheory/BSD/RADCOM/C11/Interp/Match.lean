@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrAssign
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Sec
@@ -29,35 +30,43 @@ variable [∀ ω, (C ω).Linear KB] [D.Linear KB]
 variable (gr : GrAssign X W)
 
 /-- Valid interpolation parameters. -/
-structure Setup [∀ ω, (C ω).Length] [D.Length] [Fintype Λ]
-    (sel : Selector W.End Λ) (T : Λ → Matrix I I ℤ) : Prop where
+structure Setup
+    [∀ ω, (C ω).Length] [D.Length] [Fintype Λ] (sel : Selector W.End Λ) (T : Λ → Matrix I I ℤ)
+    : Prop where
   valid : gr.Valid KB
   keeps (s) : gr.Keeps (sel s)
   symm (t) : (T t).IsSymm
   moment (i j) : ∑ t, len (sel.cut {t}) * (T t i j : ℝ) = 0
 
-def grSec (ops : (ω : Ω) → GaugeOp (X ω) I)
-    (a : I → Γ) (w : I → ℤ) (L : Line M) (d : ℤ) (S : Finset Γ) : D.Cut :=
+def grSec
+    (ops : (ω : Ω) → GaugeOp (X ω) I) (a : I → Γ) (w : I → ℤ) (L : Line M) (d : ℤ) (S : Finset Γ)
+    : D.Cut :=
   gr.cut S (fun ω => (ops ω).sec a w L d S)
 
-def grSurfSec (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2))
-    (L : Line surf) (B : BMat) (S : Finset Tor2) : D.Cut :=
+def grSurfSec (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)) (L : Line surf) (B : BMat) (S : Finset Tor2)
+    : D.Cut :=
   gr.cut S (fun ω => (ops ω).surfSec L B S)
 
 /-- Sharp detection property in unary, primitive paths. -/
-def Detect (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2))
-    (sel : Selector W.End Λ) (T : Λ → BMat) : Prop :=
-  ∀ a w, IsCoprime (w 0) (w 1) → ∀ {L d S}, IsTwist L d → Large T w d S →
-  ∀ t (R : Finset Γ) (hR : R ⊆ S), (R.card : ℤ) = d + qval (T t) w →
-    ((sel {t}).cols S).arr.map (gr.grSec ops a w L d S) ⊓ (W.colsRes hR).ker = ⊥
+def Detect (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)) (sel : Selector W.End Λ) (T : Λ → BMat) : Prop :=
+  ∀ a w,
+    IsCoprime (w 0) (w 1)
+      → ∀ {L d S},
+        IsTwist L d → Large T w d S
+          → ∀ t (R : Finset Γ) (hR : R ⊆ S),
+            (R.card : ℤ) = d + qval (T t) w
+              → ((sel {t}).cols S).arr.map (gr.grSec ops a w L d S) ⊓ (W.colsRes hR).ker = ⊥
 
 /-- All large section tests in direction `w` match on each label. -/
-def MatchAt (ops : (ω : Ω) → GaugeOp (X ω) I)
-    (sel : Selector W.End Λ) (T : Λ → Matrix I I ℤ)
-    (P : GaugeOp W I) (w : I → ℤ) : Prop :=
-  ∀ a {L d S}, IsTwist L d → Large T w d S → ∀ t,
-    ((sel {t}).cols S).arr.map (gr.grSec ops a w L d S) =
-      ((sel {t}).cols S).arr.map (P.sec a w (L + adj a w (T t)) (d + qval (T t) w) S)
+def MatchAt
+    (ops : (ω : Ω) → GaugeOp (X ω) I) (sel : Selector W.End Λ) (T : Λ → Matrix I I ℤ)
+    (P : GaugeOp W I) (w : I → ℤ)
+    : Prop :=
+  ∀ a {L d S},
+    IsTwist L d → Large T w d S
+      → ∀ t,
+        ((sel {t}).cols S).arr.map (gr.grSec ops a w L d S)
+          = ((sel {t}).cols S).arr.map (P.sec a w (L + adj a w (T t)) (d + qval (T t) w) S)
 
 end GrAssign
 end OAI.NumberTheory.BSD.RADCOM.C11

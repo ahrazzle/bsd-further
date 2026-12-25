@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Post
@@ -18,8 +19,7 @@ def fr (p : Nat.Primes) : GQ := loc p (frob p)
 def Glassy (K : Type) [Field K] (p : Nat.Primes) : Prop :=
   ∀ g ∈ inertia p, ∀ a : Emb K, loc p g • a = a
 
-def ClearSky (K : Type) [Field K] (S : Finset Nat.Primes) : Prop :=
-  ∀ p ∉ S, Glassy K p
+def ClearSky (K : Type) [Field K] (S : Finset Nat.Primes) : Prop := ∀ p ∉ S, Glassy K p
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {p : Nat.Primes}

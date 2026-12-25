@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Wave
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Depth
@@ -12,32 +13,32 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 open Module
 
 /-- Witness of colength of a cell restriction -/
-def Value (D : P.Pane) (w : World S p α) (E : Frame S) (c : Band) {L : Type}
-    (f : α → L → 𝓞 K) (r : ℝ) : Prop :=
+def Value
+    (D : P.Pane) (w : World S p α) (E : Frame S) (c : Band) {L : Type} (f : α → L → 𝓞 K) (r : ℝ)
+    : Prop :=
   ∃ X : Plane P L, D.plinth L ≤ X ∧ waves w E c f ∈ extend X w.M.A ∧ r ≤ P.len X ⊤
 
 namespace Mesh
 variable (g : Mesh p)
 
 /-- Coupon at a fixed mesh. -/
-def Coupon (P : WPrism ν J) (w : World S p α) (k : ℕ) (h : ℝ) {L : Type}
-    (f : α → L → 𝓞 K) (r : ℝ) : Prop :=
+def Coupon (P : WPrism ν J) (w : World S p α) (k : ℕ) (h : ℝ) {L : Type} (f : α → L → 𝓞 K) (r : ℝ)
+    : Prop :=
   ∃ (E : Frame S) (a : g.Tile → ℝ),
-    (∀ i, Value ((g.scanner P E k h).pane i) w E (g.cell i) f (a i)) ∧
-    r ≤ ∑ i, (g.cell i).mu * a i
+    (∀ i, Value ((g.scanner P E k h).pane i) w E (g.cell i) f (a i)) ∧ r ≤ ∑ i, (g.cell i).mu * a i
 
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
-variable [Flow.Laws G.flow] [Probing G]
-  {L : Type} [Fintype L] (b : Basis ι ℤ (𝓞 K)) (x : Desk G α)
+variable
+  [Flow.Laws G.flow] [Probing G]
+  {L : Type} [Fintype L]
+  (b : Basis ι ℤ (𝓞 K)) (x : Desk G α)
   {k : ℕ} {h : ℝ} {f : α → L → 𝓞 K}
 
 lemma price {r} (hs : 0 ≤ h) (c : g.Coupon P (x.world ⟨p,v⟩) k h f r) :
@@ -58,7 +59,6 @@ lemma price {r} (hs : 0 ≤ h) (c : g.Coupon P (x.world ⟨p,v⟩) k h f r) :
     exact mul_le_mul_of_nonneg_left (g.depth_total P hs) (by positivity)
   · exact le.trans (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
       ((gain i).trans (colength_flat b _).ge) (g.cell i).mu_pos.le)
-
 
 /-- Transfer through coefficients. -/
 private lemma absorb {d t r s e μ h l c n : ℝ}

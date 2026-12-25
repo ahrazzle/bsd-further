@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Good
 import Mathlib.Analysis.Complex.Convex
@@ -46,8 +47,9 @@ structure Baton (t : Duet K L) where
   fin : (Set.range χ).Finite
   prin : ∀ a, χ (Ade.diagU a) = 1
   nt : ∃ u, t.NAU u = 1 ∧ χ u ≠ 1
-  res : ∀ᶠ p in cofinite, ∀ v : Spot K (some p),
-    χ (Ade.mapU t.i v.P) = if t.Split v then 1 else -1
+  res
+    : ∀ᶠ p in cofinite, ∀ v : Spot K (some p),
+      χ (Ade.mapU t.i v.P) = if t.Split v then 1 else -1
 
 namespace Baton
 variable {t : Duet K L} (b : t.Baton)
@@ -79,8 +81,7 @@ lemma arch_spot (w : Spot L none) (u : w.Fˣ) : b.χ (w.place.postU u) = 1 := by
 
 structure Clean (p : Primes) : Prop where
   good : Good L p
-  res : ∀ v : Spot K (some p),
-    b.χ (Ade.mapU t.i v.P) = if t.Split v then 1 else -1
+  res : ∀ v : Spot K (some p), b.χ (Ade.mapU t.i v.P) = if t.Split v then 1 else -1
   unram : ∀ (w : Spot L (some p)) (u : w.Fˣ), ‖u.val‖ = 1 → b.χ (w.place.postU u) = 1
 
 lemma clean : ∀ᶠ p in cofinite, b.Clean p := by
@@ -117,7 +118,8 @@ private lemma radius_aux (p : Primes) :
     (self_mem_nhdsWithin (s:=Set.Ioi 0))).exists
   exact ⟨R,d,l,(fun hh => (h hh).elim),fun w u _ => k w u⟩
 
-@[no_expose] def radius (p : Primes) := (b.radius_aux p).choose
+@[no_expose]
+def radius (p : Primes) := (b.radius_aux p).choose
 
 lemma radius_pos (p : Primes) : 0 < b.radius p := (b.radius_aux p).choose_spec.1
 
@@ -152,7 +154,6 @@ lemma small (u : (Ade L)ˣ) (hu : t.NAU u = 1)
       rw [norm_mul]
       exact mul_le_of_le_one_right (norm_nonneg _) ((norm_le_pi_norm _ i).trans
         (by rwa [norm_bar]))
-
 
 lemma postU_triv (v : Spot K r) (u : (t.J v)ˣ)
     (h : ∀ (w : t.Over v) (a : w.val.Fˣ), a.val = u.val w →

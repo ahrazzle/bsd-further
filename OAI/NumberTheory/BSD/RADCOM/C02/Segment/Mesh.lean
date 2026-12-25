@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Chord
 
@@ -14,9 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep.Hall
 
 open OAI.NumberTheory.HeckeWeil AR G
 
-open OAI.NumberTheory.BSD.RADCOM.C02
-
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped unitInterval
 
 namespace Mesh
@@ -24,12 +22,10 @@ namespace Mesh
 variable {X : Type*} [WBT X]
 
 /-- Grade at strike u. -/
-abbrev step (a b : X) (u : ℝ) : X :=
-  a ⊓ shift b (-u)
+abbrev step (a b : X) (u : ℝ) : X := a ⊓ shift b (-u)
 
 /-- Interpolant term at strike u. -/
-abbrev term (a b : X) (t u : ℝ) : X :=
-  shift (step a b u) (t*u)
+abbrev term (a b : X) (t u : ℝ) : X := shift (step a b u) (t * u)
 
 lemma term_le (a b : X) (t : I) (u : ℝ) :
     term a b t u ≤ chord a b t := by
@@ -84,7 +80,7 @@ lemma strike_mono {r : ℝ} (hr : 0 ≤ r) : Monotone (strike r) :=
 /-- Mesh interpolant. -/
 def join (a b : X) (r t : ℝ) : ℕ → X
   | 0 => term a b t (strike r 0)
-  | n+1 => join a b r t n ⊔ term a b t (strike r (n+1))
+  | n + 1 => join a b r t n ⊔ term a b t (strike r (n + 1))
 
 lemma join_le {a b : X} {r t : ℝ} {n : ℕ} {z : X} :
     join a b r t n ≤ z ↔ ∀ m ≤ n, term a b t (strike r m) ≤ z := by
@@ -97,8 +93,9 @@ lemma join_le {a b : X} {r t : ℝ} {n : ℕ} {z : X} :
     · exact h.2
     · exact h.1 m (by omega)
 
-variable {a b : X} {r : ℝ} (hX : Axis.rate X = 1)
-    (hab : a ≤ shift b 20) (hba : shift b (-20) ≤ a) (hr : 0 ≤ r)
+variable
+  {a b : X} {r : ℝ}
+  (hX : Axis.rate X = 1) (hab : a ≤ shift b 20) (hba : shift b (-20) ≤ a) (hr : 0 ≤ r)
 
 include hab in
 lemma first (t : ℝ) :
@@ -158,11 +155,10 @@ structure Gauge (p : ℕ) where
   n : ℕ
   r : ℝ
   nonneg : 0 ≤ r
-  small : Real.sqrt (40*r) ≤ eps p / 200
+  small : Real.sqrt (40 * r) ≤ eps p / 200
   full : Mesh.strike r n = 20
 
 lemma gauge_exists (p) : Nonempty (Gauge p) := by
-  have he : 0 < eps p := by unfold eps; positivity
   obtain ⟨n, h⟩ := exists_nat_gt (1600 / (eps p / 200)^2)
   have hn : 0 < (n : ℝ) := lt_trans (by positivity) h
   refine ⟨n, 40/n, by positivity, ?_, ?_⟩

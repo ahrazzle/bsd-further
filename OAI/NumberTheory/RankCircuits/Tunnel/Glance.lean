@@ -12,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Igneous Square HX
-set_option synthInstance.maxSize 4096
 
 open VF Tunnel HX.Obj ScaleSeq
 
@@ -31,7 +30,7 @@ namespace Archive
 
 attribute [local instance] avenue
 
-variable [PlaceAPI] [SQ.Passage] (z : Archive) [z.main.C.FullStock]
+variable (z : Archive) [z.main.C.FullStock]
 
 private theorem free {b} (r : Region z b) (a : r.slot.Good z.main.u)
     (F : z.craft a) (h : z.Afloat a F) :

@@ -1,10 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Joint
+import Mathlib.MeasureTheory.Function.FactorsThrough
 
 /-!
 # Real label from prescribed tails
 Use Boolean cube joint realization. In fact we handle an arbitrary
-generating intersection system with a given expected law.
+generating intersection system with a given expected law on a standard Borel space.
+
+The membership map `f` into the cube generates the σ-algebra, so by the Doob-Dynkin
+lemma it has a measurable left inverse. The cube label is carried by the image of the
+expected law, and its image under the left inverse is the required label.
 -/
 
 @[expose] public section
@@ -12,58 +18,23 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
-open scoped ENNReal Topology
 open scoped Classical
 
-open scoped RankedRing symmDiff
-
 namespace Label
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-
-
 
 def ofTail (p : ℝ → R) : Label R ℝ :=
   pick (fun L ↦ ∀ t, L.event (Ioi t) = p t) (fun _ ↦ inferInstance)
 
 open MeasurableSpace
 
-lemma exists_map_of_comap (μ : Measure α) (L : Label R β) (f : α → β)
-    (hc : MeasurableSpace.comap f ‹_› = ‹_›) (hm : L.law = μ.map f) :
-    ∃ J : Label R α, J.law = μ ∧ J.map f = L := by
-  have hf : Measurable f := measurable_iff_comap_le.mpr hc.le
-  choose! g hg hg' using (show ∀ s, MeasurableSet s →
-    ∃ t, MeasurableSet t ∧ f ⁻¹' t = s from fun s hs ↦ hc.ge _ hs)
-  let e := fun s ↦ L.event (g s)
-  have he {s t} (ht : MeasurableSet t) (hst : f ⁻¹' t = s) : e s = L.event t := by
-    subst s
-    have hs := hf ht
-    apply (L.event_eq_event (hg _ hs) ht).mpr
-    rw [hm]
-    rw [← measure_symmDiff_eq_zero_iff,
-      Measure.map_apply hf ((hg _ hs).symmDiff ht), preimage_symmDiff, hg' _ hs,
-      symmDiff_self]; exact measure_empty
-  have h1 : e univ = 1 := (he .univ rfl).trans L.event_univ
-  have h2 {s} (hs : MeasurableSet s) : e sᶜ = 1 - e s :=
-    (he (hg _ hs).compl (by rw [preimage_compl, hg' _ hs])).trans
-      (L.event_compl (hg _ hs))
-  have h3 {s t} (hs : MeasurableSet s) (ht : MeasurableSet t) :
-      e (s ∩ t) = e s * e t :=
-    (he ((hg _ hs).inter (hg _ ht)) (by rw [preimage_inter, hg' _ hs, hg' _ ht])).trans
-      (L.event_inter (hg _ hs) (hg _ ht))
-  have h4 {s} (hs : MeasurableSet s) :
-      μ s = ENNReal.ofReal (rr (e s)) := by
-    have h := L.law_apply (hg _ hs)
-    rwa [hm, Measure.map_apply hf (hg _ hs), hg' _ hs] at h
-  refine ⟨ofEvent e μ h1 h2 h3 h4, rfl, ext fun s hs ↦ ?_⟩
-  rw [event_map _ hf hs, event_ofEvent (hf hs)]
-  exact he hs rfl
-
 variable [RankedRing R] {ι : Type*}
 
 /-- Extend from a generating π-system (closed under all intersections of pairs),
 with an expected law. The generating sets needn't be distinct. -/
-lemma exists_of_pi [CompleteSpace R]
+lemma exists_of_pi [CompleteSpace R] [StandardBorelSpace α] [Nonempty α]
     (g : ι → Set α) (hg : generateFrom (range g) = ‹_›)
     (p : ι → R) (hi : ∀ i, IsIdempotentElem (p i))
     (hc : Pairwise (fun i j ↦ Commute (p i) (p j)))
@@ -80,10 +51,12 @@ lemma exists_of_pi [CompleteSpace R]
     change MeasurableSet (f ⁻¹' bit i)
     rw [hf', ← hg]
     exact GenerateMeasurable.basic _ (mem_range_self i)
-  have hcm : MeasurableSpace.comap f inferInstance = ‹_› := by
-    refine le_antisymm (measurable_iff_comap_le.mp hf) ?_
+  have hid : Measurable[MeasurableSpace.comap f inferInstance] (id : α → α) := by
+    refine measurable_id'' ?_
     rw [← hg]
     exact generateFrom_le (by rintro _ ⟨i,rfl⟩; exact ⟨_, measurableSet_bit i, hf' i⟩)
+  -- The indicators determine a point measurably.
+  obtain ⟨d,hd,hdf⟩ := hid.exists_eq_measurable_comp
   obtain ⟨B,hB⟩ := exists_bit p hi hc
   let C := {s | MeasurableSet s ∧ ∃ i, g i = f ⁻¹' s ∧ p i = B.event s}
   have hgen : generateFrom C = .pi :=
@@ -101,8 +74,14 @@ lemma exists_of_pi [CompleteSpace R]
     · rintro s ⟨hs,i,hg,hp⟩
       rw [B.law_apply hs, Measure.map_apply hf hs, ← hg, hr, hp]
     rw [B.law_univ, Measure.map_apply hf .univ, preimage_univ, htop]
-  obtain ⟨J,hl,hj⟩ := exists_map_of_comap μ B f hcm hm
-  exact ⟨J, hl, fun i ↦ by rw [← hf', ← event_map _ hf (measurableSet_bit _), hj, hB]⟩
+  refine ⟨B.map d, by rw [B.law_map hd, hm, Measure.map_map hd hf, ← hdf, Measure.map_id],
+    fun i ↦ ?_⟩
+  have hgi : MeasurableSet (g i) := hf' i ▸ hf (measurableSet_bit i)
+  rw [B.event_map hd hgi, ← hB, B.event_eq_event (hd hgi) (measurableSet_bit i),
+    ← measure_symmDiff_eq_zero_iff, hm,
+    Measure.map_apply hf ((hd hgi).symmDiff (measurableSet_bit i)), preimage_symmDiff, hf',
+    ← preimage_comp, ← hdf, preimage_id, symmDiff_self]
+  exact measure_empty
 
 lemma gen_Ioi : generateFrom (range (Ioi (α := ℝ))) = (inferInstance : MeasurableSpace ℝ) :=
   (borel_eq_generateFrom_Ioi ℝ).symm

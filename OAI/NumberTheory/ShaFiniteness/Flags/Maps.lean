@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
@@ -58,12 +59,12 @@ instance : CoeFun (RIso L M) (fun _ => L → M) := ⟨fun e => e.toOrderIso⟩
   congr
   exact DFunLike.ext _ _ h
 
-def refl (L : Type*) [RankLat L] : RIso L L :=
-  ⟨OrderIso.refl L, fun _ => rfl⟩
+def refl (L : Type*) [RankLat L] : RIso L L := ⟨OrderIso.refl L, fun _ => rfl⟩
 
-def symm (e : RIso L M) : RIso M L :=
-  ⟨e.toOrderIso.symm, fun V => (e.len_eq _).symm.trans
-    (congrArg len (e.toOrderIso.apply_symm_apply V))⟩
+def symm (e : RIso L M) : RIso M L := ⟨
+  e.toOrderIso.symm,
+  fun V => (e.len_eq _).symm.trans (congrArg len (e.toOrderIso.apply_symm_apply V))
+⟩
 
 def trans {N : Type*} [RankLat N] (e : RIso L M) (f : RIso M N) : RIso L N :=
   ⟨e.toOrderIso.trans f.toOrderIso, fun U => (f.len_eq _).trans (e.len_eq U)⟩

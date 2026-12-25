@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.SAM.Balance
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.SAM
 open OAI.NumberTheory.RankCircuits NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 variable {I J K : Obj.{0}} {n : ℕˢ}
@@ -16,7 +15,6 @@ over fresh randomness at a slot. -/
 abbrev Deck (n : ℕˢ) (J : Obj.{0}) := HFin n ⟶ᵢ J
 
 namespace Deck
-open Classical
 
 @[internal] def write (x : Deck n J) (t : ℕˢ) (j : J) : Deck n J :=
   ★(fun i => if i.val = t then j else x i)

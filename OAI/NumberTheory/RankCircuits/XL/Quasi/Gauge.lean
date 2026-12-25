@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Goal
@@ -16,14 +17,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open PowerSeries CongruenceSubgroup
 
 structure Gauge where
   v : AbsoluteValue ℂ ℝ
   p : Nat.Primes
   hv : IsNonarchimedean v
-  hp : v p.val = (p.val:ℝ)⁻¹
+  hp : v p.val = (p.val : ℝ)⁻¹
   N : ℕ
   D : ℕ
   L : ℕ
@@ -43,15 +43,13 @@ abbrev Tube := ℕ → PowerSeries ℂ
 def u (n : ℕ) := 1 + g.D * n
 
 def scale (w : ℕ) : PowerSeries ℂ →ₗ[ℂ] Tube where
-  toFun f i := (g.u i : ℂ)^w • f
+  toFun f i := (g.u i : ℂ) ^ w • f
   map_add' _ _ := funext fun _ => smul_add ..
   map_smul' _ _ := funext fun _ => smul_comm ..
 
-def piece (w : ℕ) : Submodule ℂ Tube :=
-  (qm g.N w).map (g.scale w)
+def piece (w : ℕ) : Submodule ℂ Tube := (qm g.N w).map (g.scale w)
 
-def span (d : ℕ) : Submodule ℂ Tube :=
-  (Finset.range (d+1)).sup g.piece
+def span (d : ℕ) : Submodule ℂ Tube := (Finset.range (d + 1)).sup g.piece
 
 lemma scale_apply (w : ℕ) (f : PowerSeries ℂ) (i : ℕ) :
     g.scale w f i = (g.u i : ℂ)^w • f := rfl
@@ -99,7 +97,7 @@ lemma span_thin (g : Gauge) (d : ℕ) :
   refine ((thin_qm g.N i).map _).mono (Nat.mul_le_mul ?_ (by omega))
   nlinarith
 
-def radius (g : Gauge) (m : ℕ) := (g.p.val : ℝ)⁻¹^m
+def radius (g : Gauge) (m : ℕ) := (g.p.val : ℝ)⁻¹ ^ m
 
 lemma radius_nonneg : 0 ≤ g.radius m := by unfold radius; positivity
 
@@ -123,10 +121,10 @@ def ideal (g : Gauge) (m : ℕ) : AddSubgroup Tube where
   carrier := {x | ∀ i n, coeff n (x i) ∈ g.ball m}
   zero_mem' := by simp
   add_mem' hx hy i n := by
-    rw [Pi.add_apply,map_add]
+    rw [Pi.add_apply, map_add]
     exact (g.ball m).add_mem (hx i n) (hy i n)
   neg_mem' hx i n := by
-    rw [Pi.neg_apply,map_neg]
+    rw [Pi.neg_apply, map_neg]
     exact (g.ball m).neg_mem (hx i n)
 
 lemma ideal_mul (hx : x ∈ g.ideal m) (hy : y ∈ g.ideal n) :
@@ -142,20 +140,21 @@ lemma ideal_anti (h : n ≤ m) : g.ideal m ≤ g.ideal n :=
     (pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ g.pp.le) h))
 
 def budget (g : Gauge) (d : ℕ) : AddSubgroup Tube where
-  carrier := {x | x ∈ g.ideal 0 ∧
-    ∀ m, ∃ X ∈ g.span (g.C * (d+m)), x - X ∈ g.ideal (m+1)}
-  zero_mem' := ⟨zero_mem _, fun _ => ⟨0,zero_mem _,by simp⟩⟩
+  carrier :=
+    {x | x ∈ g.ideal 0 ∧
+      ∀ m, ∃ X ∈ g.span (g.C * (d+m)), x - X ∈ g.ideal (m+1)}
+  zero_mem' := ⟨zero_mem _, fun _ => ⟨0, zero_mem _, by simp⟩⟩
   add_mem' := by
-    rintro x y ⟨hx,fx⟩ ⟨hy,fy⟩
+    rintro x y ⟨hx, fx⟩ ⟨hy, fy⟩
     refine ⟨add_mem hx hy, fun m => ?_⟩
-    obtain ⟨X,hX,kX⟩ := fx m
-    obtain ⟨Y,hY,kY⟩ := fy m
-    exact ⟨X+Y,add_mem hX hY,by rw [add_sub_add_comm]; exact add_mem kX kY⟩
+    obtain ⟨X, hX, kX⟩ := fx m
+    obtain ⟨Y, hY, kY⟩ := fy m
+    exact ⟨X + Y, add_mem hX hY, by rw [add_sub_add_comm]; exact add_mem kX kY⟩
   neg_mem' := by
-    rintro _ ⟨hx,fx⟩
+    rintro _ ⟨hx, fx⟩
     refine ⟨neg_mem hx, fun m => ?_⟩
-    obtain ⟨X,hX,kX⟩ := fx m
-    exact ⟨-X,neg_mem hX,by rw [← neg_sub']; exact neg_mem kX⟩
+    obtain ⟨X, hX, kX⟩ := fx m
+    exact ⟨-X, neg_mem hX, by rw [← neg_sub']; exact neg_mem kX⟩
 
 lemma budget_mono (h : d ≤ e) : g.budget d ≤ g.budget e :=
   fun _ hx => ⟨hx.1, fun m =>

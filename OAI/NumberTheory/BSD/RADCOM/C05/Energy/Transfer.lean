@@ -17,16 +17,9 @@ law on pushed flags. For scalar energy see TransferScalar.
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set Filter MeasureTheory
 
-variable {L M N V V' : Type*} [RankLat L] [RankLat M] [RankLat N]
+variable
+  {L M N V V' : Type*} [RankLat L] [RankLat M] [RankLat N]
   {d : Deg L V} {e : Deg M V} {c : ℝ} {f : L → M}
-
-lemma Same.transfer [MulAction ℝ V] {e : Deg L V} (h : d.Same e) :
-    d.Transfer e 1 id where
-  toEmbed := .id
-  pos := zero_lt_one
-  iff x := (h.iff x).symm
-  deg hx := by rw [one_smul, h.eq hx]; rfl
-  range := fun {y} _ => ⟨y,rfl⟩
 
 namespace Transfer
 
@@ -109,7 +102,6 @@ lemma plus {g : L → V} {g' : M → V}
   range := h.range
 
 variable [Preorder V] [PosSMulMono ℝ V]
-
 
 lemma smul_le_smul {a b : V} : c • a ≤ c • b ↔ a ≤ b := by
   refine ⟨fun h' => ?_, fun h' => smul_le_smul_of_nonneg_left h' h.nonneg⟩

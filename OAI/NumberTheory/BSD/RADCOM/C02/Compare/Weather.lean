@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Wind
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Hit
@@ -21,27 +22,35 @@ variable {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes} {c : Camp F M A}
 variable {D : Deck} {p : Nat.Primes} {Ω α β ξ : Type}
 
 structure Weather (v : FinPlace F) (g : Day D.S v.1) : Prop where
-  stamps {ξ I : Type} [Finite ξ] [Nonempty ξ] [Fintype I]
-    {Y : I → Type} (x : ∀ i, ξ → Y i) (b d : I → Base) (z : Pouch D v.1 ξ) :
-    ConvexTab fun t => tab g (z + ∑ i, badge D v.1 (b i + t • d i) (x i))
-  move_double {ξ β : Type} [Finite ξ] [Nonempty ξ]
-    (o d e : Base) (x : ξ → β) (z : Pouch D v.1 ξ) :
-    ConvexTab fun t => tab g (z + double D v.1 o d e x 1 t)
-  move_thump {ξ : Type} [Finite ξ] [Nonempty ξ]
-    (q : Charge.Card F) (x : ξ → q.X) (o d : Base) (z : Pouch D v.1 ξ) :
-    ConvexTab fun t => tab g (z + thump D v q x o d 1 t)
+  stamps
+    {ξ I : Type} [Finite ξ] [Nonempty ξ] [Fintype I]
+    {Y : I → Type} (x : ∀ i, ξ → Y i)
+    (b d : I → Base) (z : Pouch D v.1 ξ)
+    : ConvexTab fun t => tab g (z + ∑ i, badge D v.1 (b i + t • d i) (x i))
+  move_double {ξ β : Type} [Finite ξ] [Nonempty ξ] (o d e : Base) (x : ξ → β) (z : Pouch D v.1 ξ)
+    : ConvexTab fun t => tab g (z + double D v.1 o d e x 1 t)
+  move_thump
+    {ξ : Type} [Finite ξ] [Nonempty ξ]
+    (q : Charge.Card F) (x : ξ → q.X)
+    (o d : Base) (z : Pouch D v.1 ξ)
+    : ConvexTab fun t => tab g (z + thump D v q x o d 1 t)
 
 class WeatherAPI : Prop where
-  day {F : NF} {M A} {c : Camp F M A} (G : Gala c) (v j) :
-    Weather v.val (G.day v j)
+  day {F : NF} {M A} {c : Camp F M A} (G : Gala c) (v j) : Weather v.val (G.day v j)
 
 class DoubleAPI : Prop where
-  price {D : Deck} {p : Nat.Primes} (g : Day D.S p) (ξ : Type) [Finite ξ] [Nonempty ξ] (o d e : Base)
-    {s k : ℝ} (_hs : 0 < s) (_hk : 0 < k) :
-    tab g (double D p o d e (@id ξ) s k + badge D p (s • o) id) = 0
-  copy (D : Deck) (p : Nat.Primes) (ξ : Type) [Finite ξ] [Nonempty ξ] (o d e : Base)
-    {k : ℝ} (_hk : 0 < k) :
-    double D p o d e (@id ξ) 1 k ≤ badge D p o id
+  price
+    {D : Deck} {p : Nat.Primes} (g : Day D.S p)
+    (ξ : Type) [Finite ξ] [Nonempty ξ]
+    (o d e : Base)
+    {s k : ℝ} (_hs : 0 < s) (_hk : 0 < k)
+    : tab g (double D p o d e (@id ξ) s k + badge D p (s • o) id) = 0
+  copy
+    (D : Deck) (p : Nat.Primes)
+    (ξ : Type) [Finite ξ] [Nonempty ξ]
+    (o d e : Base)
+    {k : ℝ} (_hk : 0 < k)
+    : double D p o d e (@id ξ) 1 k ≤ badge D p o id
 
 private lemma fade {f : ℝ → EReal} (h : ConvexTab f) {k} (hk : k ∈ Set.Ioc (0:ℝ) 1)
     (B : ℝ) (hi : ∀ t > 0, f t ≤ f k + B) :

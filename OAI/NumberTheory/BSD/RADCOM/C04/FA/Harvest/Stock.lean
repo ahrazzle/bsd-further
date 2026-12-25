@@ -1,10 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest.Tape
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Extend
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
+import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Service
 
 /-!
 # Lift to the restriction category
@@ -54,14 +57,14 @@ lemma rad {p : Nat.Primes} (hp : p ∈ P) {u v : ℝ} (hu : u ≤ v) :
 
 end Holds
 
-lemma exists_obj [SlotCompletion] [V.FormComplete] [V.TorComplete] (ha : A.EntriesIn qRat) :
+lemma exists_obj [SlotTheory] [V.FormComplete] [V.TorComplete] (ha : A.EntriesIn qRat) :
     ∃ M : (V.R P).Ob, o.Holds A (V.rf M) := by
   rcases (density_nonneg A).eq_or_lt with h|h
   · refine ⟨0, ha, V.isRF 0, ?_, fun k => (k.pos.ne h).elim⟩
     have ht := (V.isRF (0 : (V.R P).Ob)).tape.mult_eq_zero_iff.mp (by
       rw [Table.tape_mult, Coh.rho_rf, Ob.rk_zero])
     exact ht.trans ((o.isTape ha).mult_eq_zero_iff.mp (by rw [o.mult ha, ← h])).symm
-  · obtain ⟨F, hf, ht, -, hk⟩ := SlotCompletion.exists_rf (o.late ⟨ha, h⟩)
+  · obtain ⟨F, hf, ht, -, hk⟩ := (o.late ⟨ha, h⟩).exists_rf
     obtain ⟨M, rfl⟩ := (V.rack P).exists_ob hf
     exact ⟨M, ha, hf, ht, fun _ => hk⟩
 
@@ -104,7 +107,7 @@ lemma exists_arr {M N : (V.R P).Ob}
     rw [ha, hb]
     exact o.bare_map (h w) hw hS
 
-lemma exists_stock [SlotCompletion] [V.FormComplete] [V.TorComplete] : Nonempty o.Stock := by
+lemma exists_stock [SlotTheory] [V.FormComplete] [V.TorComplete] : Nonempty o.Stock := by
   have : Nonempty (V.R P).Ob := ⟨0⟩
   have : Nonempty (V.R P).Arr := ⟨Ob.id 0⟩
   choose! M hM using fun A => o.exists_obj (A := A)

@@ -1,11 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Virtual.Evaluation
-
-/-!
-# Fences and paths; steep support notation
--/
+public import OAI.NumberTheory.RankCircuits.Virtual.Tap
+public import OAI.NumberTheory.RankCircuits.Virtual.Yard
 
 @[expose] public section
 noncomputable section
@@ -156,147 +153,13 @@ lemma west_loc (F : Frame S) (r x n) :
     (west F r).loc x n = (-(n:ℝ)+x) • F.H := by
   simp [Fence.loc,west,Fence.flip,east,add_smul]
 
-
 namespace World
-
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : World S v α}
-    {z w : Sig S L α} {x : ℝ} {s : Gates F} {f : Fence F}
-
-def Steep (W : World S v α) (z : Sig S L α) (x : ℝ) (f : Fence F) :=
-  ∃ a, W.Tap z (plot F (f.line x a))
-
-def Keeps (W : World S v α) (z : Sig S L α) (x : ℝ) (s : Gates F) :=
-  ∀ f ∈ s, W.Steep z x f
-
-/-- Weaker: anchors can be arbitrary. -/
-def Guard (W : World S v α) (z : Sig S L α) (s : Gates F) :=
-  ∀ f ∈ s, ∃ x, W.Steep z x f
-
-lemma Keeps.guard (h : W.Keeps z x s) : W.Guard z s :=
-  fun _ hf => ⟨x,h _ hf⟩
-
-lemma keeps_empty (W : World S v α) (z x) : W.Keeps z x (∅ : Gates F) := by simp [Keeps]
-
-lemma keeps_insert : W.Keeps z x (insert f s) ↔ W.Steep z x f ∧ W.Keeps z x s := by simp [Keeps]
-
-lemma keeps_singleton : W.Keeps z x {f} ↔ W.Steep z x f := by simp [Keeps]
-
-lemma Keeps.insert (h : W.Keeps z x s) (hf : W.Steep z x f) : W.Keeps z x (insert f s) :=
-  keeps_insert.mpr ⟨hf,h⟩
-
-lemma Guard.insert (h : W.Guard z s) (hf : W.Steep z x f) : W.Guard z (insert f s) := by
-  intro g hg
-  rcases Finset.mem_insert.mp hg with rfl|hg
-  · exact ⟨x,hf⟩
-  · exact h g hg
-
-lemma Keeps.capture (h : W.Keeps z x s) :
-    ∃ T : Lines F, W.Tapped F z T ∧ ∀ ⦃w⦄, W.Tapped F w T → W.Keeps w x s := by
-  induction s using Finset.induction_on with
-  | empty => exact ⟨∅,by simp [Tapped], fun _ _ => keeps_empty _ _ _⟩
-  | @insert f s _ ih =>
-    obtain ⟨⟨a,ha⟩,g⟩ := keeps_insert.mp h
-    obtain ⟨T,hT,q⟩ := ih g
-    exact ⟨_,hT.insert ha,fun _ hw =>
-      (q (fun _ hp => hw _ (Finset.mem_insert_of_mem hp))).insert ⟨a,hw _ (by simp)⟩⟩
-
-lemma Tap.steep_lower {a b} (h : W.Tap z (plot F (f.line x a))) (g : b ≤ a) :
-    W.Tap z (plot F (f.line x b)) :=
-  h.weaken (Eventually.of_forall fun _ => ⟨rfl, sub_le_sub g le_rfl⟩)
-
-lemma Steep.sub (h : W.Steep z x f) (g : W.Steep w x f) :
-    W.Steep (z-w) x f :=
-  let ⟨a,ha⟩ := h
-  let ⟨b,hb⟩ := g
-  ⟨min a b,(ha.steep_lower (min_le_left ..)).sub (hb.steep_lower (min_le_right ..))⟩
-
-lemma Steep.neg (h : W.Steep z x f) : W.Steep (-z) x f :=
-  let ⟨a,ha⟩ := h
-  ⟨a,ha.neg⟩
-
-lemma Steep.add (h : W.Steep z x f) (g : W.Steep w x f) : W.Steep (z+w) x f := by
-  simpa using h.sub g.neg
-
-lemma Keeps.add (h : W.Keeps z x s) (g : W.Keeps w x s) : W.Keeps (z+w) x s :=
-  fun _ hf => (h _ hf).add (g _ hf)
-
-lemma Keeps.sub (h : W.Keeps z x s) (g : W.Keeps w x s) : W.Keeps (z-w) x s :=
-  fun _ hf => (h _ hf).sub (g _ hf)
-
-lemma keeps_zero (W : World S v α) (x) (s : Gates F) : W.Keeps 0 x s :=
-  fun _ _ => ⟨0,W.tap_zero _⟩
 
 /-- Moving the fence. -/
 abbrev fence (f : Fence F) (b : ℝ) : Fence F := ⟨f.u,b,f.ne⟩
 
-lemma steep_scalar (W : World S v α) (x) (r : L) {f : Fence F} (hb : 0 ≤ f.b) :
-    W.Steep (algebraMap L _ r) x f := by
-  obtain ⟨a,ha⟩ := exp_bound ‖r‖
-  exact ⟨a,W.tap_scalar r (Eventually.of_forall fun n => ha.trans (Real.exp_le_exp.mpr (by
-    change -a ≤ -(a-n*f.b)
-    cash)))⟩
-
-lemma steep_mul {a b} (h : W.Steep z x (fence f a)) (g : W.Steep w x (fence f b))
-    (le : a + b ≤ f.b) : W.Steep (z*w) x f := by
-  obtain ⟨c,hc⟩ := h
-  obtain ⟨d,hd⟩ := g
-  refine ⟨c+d, (Tap.mul (x := fun n => F.site (f.loc x n))
-    (a := fun n => c-n*a) (b := fun n => d-n*b) hc hd).weaken ?_⟩
-  exact Eventually.of_forall fun n => ⟨rfl,by change c+d-n*f.b ≤ c-n*a+(d-n*b); cash⟩
-
-lemma Steep.smul (h : W.Steep z x f) (r : L) : W.Steep (r • z) x f := by
-  rw [Algebra.smul_def]
-  exact steep_mul (a := 0) (b := f.b) (W.steep_scalar x r le_rfl) h (by simp)
-
-lemma Keeps.smul (h : W.Keeps z x s) (r : L) : W.Keeps (r • z) x s :=
-  fun _ hf => (h _ hf).smul r
-
-/-- Some line at this steep location; no control of score. -/
-def Contact (W : World S v α) (z : Sig S L α) (x : ℝ) (f : Fence F) :=
-  ∃ a : ℕ → ℝ, W.Tap z (plot F (fun n => ⟨f.loc x n,a n⟩))
-
-lemma Steep.contact (h : W.Steep z x f) : W.Contact z x f :=
-  let ⟨a,ha⟩ := h
-  ⟨fun n => a-n*f.b,ha⟩
-
-lemma Contact.sub (h : W.Contact z x f) (g : W.Contact w x f) : W.Contact (z-w) x f :=
-  let ⟨a,ha⟩ := h
-  let ⟨b,hb⟩ := g
-  ⟨fun n => min (a n) (b n),
-    Tap.sub (ha.weaken (Eventually.of_forall fun _ => ⟨rfl,min_le_left ..⟩))
-      (hb.weaken (Eventually.of_forall fun _ => ⟨rfl,min_le_right ..⟩))⟩
-
-variable {r : ℝ}
-
-lemma Steep.right (h : W.Steep z x (east F r)) (hx : W.Eval x z)
-    {y} (hy : x < y) : W.Eval y z := by
-  obtain ⟨a,ha⟩ := hx
-  obtain ⟨b,hb⟩ := h
-  have hb' : W.Tap z (fun n => ⟨S.core (n+x), b-n*r⟩) :=
-    hb.weaken (Eventually.of_forall fun n =>
-      ⟨by change _ = F.site ((east F r).loc x n); rw [east_loc,site_core], le_rfl⟩)
-  refine ⟨min a b - (y-x)*r-1, ha.bridge hb' ?_⟩
-  filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop (y-x))] with n hn
-  let t := (y-x)/n
-  have ht : 0 < t := by cash
-  have hg : t < 1 := by cash
-  have he : t*n = y-x := by cash
-  exact ⟨t,⟨ht,hg⟩, by cash -zeta, by cash -zeta⟩
-
-lemma Steep.left (h : W.Steep z x (west F r)) (hx : W.Eval x z)
-    {y} (hy : y < x) : W.Eval y z := by
-  obtain ⟨a,ha⟩ := hx
-  obtain ⟨b,hb⟩ := h
-  have hb' : W.Tap z (fun n => ⟨S.core (-(n:ℝ)+x), b-n*(-r)⟩) :=
-    hb.weaken (Eventually.of_forall fun n =>
-      ⟨by change _ = F.site ((west F r).loc x n); rw [west_loc,site_core], le_rfl⟩)
-  refine ⟨min a b - (x-y)*(-r)-1, ha.bridge hb' ?_⟩
-  filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop (x-y))] with n hn
-  let t := (x-y)/n
-  have ht : 0 < t := by cash
-  have hg : t < 1 := by cash
-  have he : t*n = x-y := by cash
-  exact ⟨t,⟨ht,hg⟩, by cash -zeta, by cash -zeta⟩
+abbrev spare (f : Fence F) (x : ℝ) (b : ℕ → ℝ) : Line F.M := fun n => ⟨f.loc x n,b n⟩
 
 end World
+
 end OAI.NumberTheory.RankCircuits.Virtual

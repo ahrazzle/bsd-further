@@ -13,8 +13,10 @@ open Spectrum NumberField
 
 namespace Microscope
 
-variable {K : Type} [Field K] {S : Scene} {A : Type 1} [CommRing A] [Algebra K A]
-    {p : Action S K A} {V : AddSubgroup A}
+variable
+  {K : Type} [Field K]
+  {S : Scene} {A : Type 1} [CommRing A] [Algebra K A]
+  {p : Action S K A} {V : AddSubgroup A}
 
 lemma Stable.port_stable (h : Stable p V) (T : Tripods S) : (h.port T).Stable :=
   fun F U hu _ hx => stable_lift _ (fun _ => h F U hu) hx
@@ -28,7 +30,8 @@ end Microscope
 
 namespace Radio
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
   {S : Scene} {p : Nat.Primes} {α : Type} [Finite α]
   (u : Radio K S p α)
 

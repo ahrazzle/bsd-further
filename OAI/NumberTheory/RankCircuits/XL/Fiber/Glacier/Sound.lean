@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Anchor
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Extend
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 open Auto.GL2
 
@@ -24,13 +23,13 @@ variable (h : Shelf q R C b)
 /-! Movement between adelic and connected actions via sampling away. -/
 
 variable (W) in
-/-- Compatibility of the rational and Galois actions with the pair action.
-Also ask for trivial action by rational scalars. -/
+/--
+Compatibility of the rational and Galois actions with the pair action.
+Also ask for trivial action by rational scalars.
+-/
 structure Sound : Prop where
-  gal (a : Link) (x : Sect W) (g : GA) :
-    (a.base • x) (a.ga * g) = a • x g
-  rat (a : Link) (γ : QG) : a.ga = irat γ → a.base = 1 →
-    ∀ w : W, γ • w = a • w
+  gal (a : Link) (x : Sect W) (g : GA) : (a.base • x) (a.ga * g) = a • x g
+  rat (a : Link) (γ : QG) : a.ga = irat γ → a.base = 1 → ∀ w : W, γ • w = a • w
   center (u : ℚˣ) (w : W) : QG.scalar u • w = w
 
 namespace Sound

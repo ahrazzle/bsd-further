@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Por.Oath
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Por
 
@@ -18,9 +17,8 @@ open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 open Filter
@@ -88,7 +86,6 @@ lemma reads_whisk {i} (k : Reads F p i ξ 2) :
   whisk
   exact fun i => k _ _ _ _ _ _
 
-omit [PlaceAPI] in
 lemma Eligible.stretch {i w h x a} (e : Eligible z r 2 ξ i w h x a) (tiny : ξ ≺ 1) :
     Eligible z r ξ⁻¹ 1 i w h x a := by
   rcases e with ⟨⟨A,b,d⟩,L,W,H,l,⟨m,n,T⟩,f⟩

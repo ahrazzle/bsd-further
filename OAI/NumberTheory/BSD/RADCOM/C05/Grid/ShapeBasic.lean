@@ -18,26 +18,25 @@ namespace Shape
 
 variable {k : Kinds} {s t u : Shape k} {rw : Bool} {A B : HMat ℕ}
 
-@[simp] theorem dim_zero : (0 : Shape k).dim = 0 := QMat.rank_zero
+@[simp]
+theorem dim_zero : (0 : Shape k).dim = 0 := QMat.rank_zero
 
-@[refl] theorem Fits.refl (s : Shape k) : s.Fits s := QMat.RowLE.refl _
+@[refl]
+theorem Fits.refl (s : Shape k) : s.Fits s := QMat.RowLE.refl _
 
 theorem Fits.trans (h : s.Fits t) (g : t.Fits u) : s.Fits u := QMat.RowLE.trans h g
 
 theorem Fits.dim_le (h : s.Fits t) : s.dim ≤ t.dim := h.rank_le
 
-theorem Fits.symm_of_dim_le (h : s.Fits t) (g : t.dim ≤ s.dim) : t.Fits s :=
-  h.symm_of_rank_le g
+theorem Fits.symm_of_dim_le (h : s.Fits t) (g : t.dim ≤ s.dim) : t.Fits s := h.symm_of_rank_le g
 
-theorem valid_self (s : Shape k) (rw : Bool) : s.Valid rw s.I :=
-  ⟨.refl _, s.width.ofRat _⟩
+theorem valid_self (s : Shape k) (rw : Bool) : s.Valid rw s.I := ⟨.refl _, s.width.ofRat _⟩
 
 namespace Valid
 
 theorem entries (h : s.Valid rw A) : A.EntriesIn (WallDom.field rw) := h.width.entries
 
-theorem mono (h : s.Valid rw A) (hst : s.Fits t) : t.Valid rw A :=
-  ⟨h.rowLE.trans hst, h.width⟩
+theorem mono (h : s.Valid rw A) (hst : s.Fits t) : t.Valid rw A := ⟨h.rowLE.trans hst, h.width⟩
 
 theorem ofRat (rw : Bool) (h : s.Valid false A) : s.Valid rw A := ⟨h.rowLE, h.width.ofRat _⟩
 
@@ -58,8 +57,7 @@ theorem sub (h : s.Valid rw A) (g : s.Valid rw B) : s.Valid rw (A - B) :=
 theorem smul (h : s.Valid rw A) {r} (hr : WallDom.scalar rw r) : s.Valid rw (r • A) :=
   ⟨h.rowLE.smul _, h.width.smul_scalar hr⟩
 
-theorem real_smul (h : s.Valid true A) (r : ℝ) : s.Valid true (r • A) :=
-  h.smul trivial
+theorem real_smul (h : s.Valid true A) (r : ℝ) : s.Valid true (r • A) := h.smul trivial
 
 theorem rat_smul (h : s.Valid rw A) (r : ℚ) : s.Valid rw (r • A) := by
   have hr : WallDom.scalar rw (r : ℝ) := by
@@ -71,8 +69,8 @@ theorem rat_smul (h : s.Valid rw A) (r : ℚ) : s.Valid rw (r • A) := by
 theorem nsmul (h : s.Valid rw A) (n : ℕ) : s.Valid rw (n • A) := by
   simpa only [Nat.cast_smul_eq_nsmul] using h.rat_smul (n : ℚ)
 
-theorem sum {ι : Type*} {f : ι → HMat ℕ} {I : Finset ι} (h : ∀ i ∈ I, s.Valid rw (f i)) :
-    s.Valid rw (∑ i ∈ I, f i) :=
+theorem sum {ι : Type*} {f : ι → HMat ℕ} {I : Finset ι} (h : ∀ i ∈ I, s.Valid rw (f i))
+    : s.Valid rw (∑ i ∈ I, f i) :=
   Finset.sum_induction _ _ (fun _ _ => add) zero h
 
 end Valid
@@ -85,8 +83,7 @@ theorem Ray.ne (h : s.Ray v) : v ≠ 0 := h.ray.ne
 
 theorem Ray.mono (h : s.Ray v) (hst : s.Fits t) : t.Ray v := ⟨h.rowLE.trans hst, h.ray⟩
 
-theorem Ray.sq (h : s.Ray v) : s.Valid false v.sq :=
-  ⟨h.rowLE.mul_left _, h.ray.sq⟩
+theorem Ray.sq (h : s.Ray v) : s.Valid false v.sq := ⟨h.rowLE.mul_left _, h.ray.sq⟩
 
 theorem wall_closed (s : Shape k) (rw : Bool) : (s.wall rw).Closed where
   rat h := (k.dom_closed ∅ rw).rat h
@@ -109,8 +106,7 @@ theorem wall_le_real (s : Shape k) (rw : Bool) : s.wall rw ≤ s.wall true where
   ray := id
   scalar _ := trivial
 
-theorem Step.valid_wt (h : s.Step rw p) : s.Valid rw p.wt :=
-  (h.ray.sq.ofRat rw).smul h.scalar
+theorem Step.valid_wt (h : s.Step rw p) : s.Valid rw p.wt := (h.ray.sq.ofRat rw).smul h.scalar
 
 theorem Step.mono_fits (h : s.Step rw p) (hst : s.Fits t) : t.Step rw p :=
   ⟨h.ray.mono hst, h.scalar, h.nonneg⟩
@@ -120,11 +116,11 @@ theorem Step.ofRat (rw : Bool) (h : s.Step false p) : s.Step rw p :=
 
 theorem Step.real (h : s.Step rw p) : s.Step true p := ⟨h.ray, trivial, h.nonneg⟩
 
-theorem Valid.add_wt (h : s.Valid rw A) (hp : s.Step rw p) :
-    s.Valid rw (A + p.wt) := h.add hp.valid_wt
+theorem Valid.add_wt (h : s.Valid rw A) (hp : s.Step rw p) : s.Valid rw (A + p.wt) :=
+  h.add hp.valid_wt
 
-theorem Valid.sub_wt (h : s.Valid rw A) (hp : s.Step rw p) :
-    s.Valid rw (A - p.wt) := h.sub hp.valid_wt
+theorem Valid.sub_wt (h : s.Valid rw A) (hp : s.Step rw p) : s.Valid rw (A - p.wt) :=
+  h.sub hp.valid_wt
 
 namespace Allows
 
@@ -142,11 +138,11 @@ theorem sub (h : s.Allows A) (g : s.Allows B) : s.Allows (A - B) :=
 
 end Allows
 
-theorem Valid.add_mark (h : s.Valid rw A) (g : s.Allows B) :
-    s.Valid rw (A + B) := h.add (g.valid rw)
+theorem Valid.add_mark (h : s.Valid rw A) (g : s.Allows B) : s.Valid rw (A + B) :=
+  h.add (g.valid rw)
 
-theorem Valid.sub_mark (h : s.Valid rw A) (g : s.Allows B) :
-    s.Valid rw (A - B) := h.sub (g.valid rw)
+theorem Valid.sub_mark (h : s.Valid rw A) (g : s.Allows B) : s.Valid rw (A - B) :=
+  h.sub (g.valid rw)
 
 variable {F : Face}
 
@@ -163,8 +159,7 @@ theorem IsFace.mono_fits (h : s.IsFace F) (hst : s.Fits t) : t.IsFace F :=
 theorem IsFace.valid_cost (h : s.IsFace F) : s.Valid false F.cost :=
   .sum fun _ hp => (h.step' hp).valid_wt
 
-theorem IsFace.card_le (h : s.IsFace F) : F.card ≤ s.dim :=
-  h.rank ▸ h.valid_cost.rowLE.rank_le
+theorem IsFace.card_le (h : s.IsFace F) : F.card ≤ s.dim := h.rank ▸ h.valid_cost.rowLE.rank_le
 
 theorem Node.cases (h : s.Node F) : s.Point F ∨ s.Curve F := by
   rcases h.face.card_le.eq_or_lt with h' | h'
@@ -182,11 +177,11 @@ namespace Kinds
 
 variable {k : Kinds} {s : Shape k} {p q : Finset ℕ} {rw : Bool} {A : HMat ℕ} {v : QRow ℕ}
 
-@[simp] theorem coord_empty (k : Kinds) : k.coord ∅ = 0 :=
-  Shape.ext HMat.diagId_empty
+@[simp]
+theorem coord_empty (k : Kinds) : k.coord ∅ = 0 := Shape.ext HMat.diagId_empty
 
-@[simp] theorem dim_coord (k : Kinds) (p : Finset ℕ) : (k.coord p).dim = p.card :=
-  QMat.rank_diagId _
+@[simp]
+theorem dim_coord (k : Kinds) (p : Finset ℕ) : (k.coord p).dim = p.card := QMat.rank_diagId _
 
 theorem coord_union (k : Kinds) (h : Disjoint p q) : k.coord (p ∪ q) = k.coord p + k.coord q :=
   Shape.ext (HMat.diagId_union h)
@@ -200,22 +195,22 @@ theorem exists_fits_coord (s : Shape k) : ∃ p, s.Fits (k.coord p) :=
 theorem fits_coord (k : Kinds) (h : p ⊆ q) : (k.coord p).Fits (k.coord q) :=
   fits_coord_iff.mpr ((HMat.on_diagId ..).mono h)
 
-theorem valid_coord : (k.coord p).Valid rw A ↔ k.Valid p rw A :=
-  ⟨fun h => ⟨HMat.on_of_cols (QMat.rowLE_diagId.mp h.rowLE), h.width⟩,
-   fun h => ⟨QMat.rowLE_diagId.mpr h.on.cols, h.width⟩⟩
+theorem valid_coord : (k.coord p).Valid rw A ↔ k.Valid p rw A := ⟨
+  fun h => ⟨HMat.on_of_cols (QMat.rowLE_diagId.mp h.rowLE), h.width⟩,
+  fun h => ⟨QMat.rowLE_diagId.mpr h.on.cols, h.width⟩
+⟩
 
 theorem ray_coord : (k.coord p).Ray v ↔ k.RayOn p v :=
   ⟨fun h => ⟨QMat.rowLE_diagId.mp h.rowLE, h.ray⟩, fun h => ⟨QMat.rowLE_diagId.mpr h.cols, h.ray⟩⟩
 
-theorem allows_coord : (k.coord p).Allows A ↔ k.Allows p A :=
-  ⟨fun h => ⟨HMat.on_of_cols (QMat.rowLE_diagId.mp h.rowLE), h.mark⟩,
-   fun h => ⟨QMat.rowLE_diagId.mpr h.on.cols, h.mark⟩⟩
+theorem allows_coord : (k.coord p).Allows A ↔ k.Allows p A := ⟨
+  fun h => ⟨HMat.on_of_cols (QMat.rowLE_diagId.mp h.rowLE), h.mark⟩,
+  fun h => ⟨QMat.rowLE_diagId.mpr h.on.cols, h.mark⟩
+⟩
 
 theorem Valid.coord (h : k.Valid p rw A) : (k.coord p).Valid rw A := valid_coord.mpr h
 
 theorem RayOn.coord (h : k.RayOn p v) : (k.coord p).Ray v := ray_coord.mpr h
-
-theorem Allows.coord (h : k.Allows p A) : (k.coord p).Allows A := allows_coord.mpr h
 
 theorem wall_coord (k : Kinds) (p : Finset ℕ) (rw : Bool) : (k.coord p).wall rw = k.dom p rw :=
   (WallDom.mk.injEq ..).mpr
@@ -248,8 +243,7 @@ theorem countable_ray : {v | s.Ray v}.Countable :=
 
 theorem countable_step : {w | s.Step false w}.Countable := by
   have : Countable {v // s.Ray v} := s.countable_ray.to_subtype
-  let f : {v // s.Ray v} × ℤ × ℚ → Wall ℤ :=
-    fun x => ⟨x.1, x.2.1, x.2.2⟩
+  let f : {v // s.Ray v} × ℤ × ℚ → Wall ℤ := fun x => ⟨x.1, x.2.1, x.2.2⟩
   refine (Set.countable_range f).mono ?_
   intro w hw
   obtain ⟨q, hq⟩ := hw.scalar

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Reach
@@ -48,53 +49,49 @@ lemma finite : IsFiniteMeasure c.μ := h.laws.finite
 
 lemma realization : c.Realization c.μ := ⟨h, h.finite, h.laws.realize⟩
 
-set_option synthInstance.maxHeartbeats 80000 in
-private lemma represents_iff (hx : MeasurableSet X) (U : C.Cut) :
-    c.Represents X U ↔ ∃ e : ℕ → Expr,
-      Tendsto (fun n => c.token (e n)) atTop (𝓝 ⟨X,hx⟩) ∧
-      Tendsto (fun n => c.kern (e n)) atTop (𝓝 U) := by
+lemma near_eq (hx : MeasurableSet X) : c.near X = comap c.token (𝓝 ⟨X,hx⟩) := by
   have := h.finite
-  let p : MeasuredSets c.μ × C.Cut := (⟨X,hx⟩, U)
-  constructor
-  · intro hu
-    have hp : p ∈ closure (range fun e => (c.token e, c.kern e)) := by
-      apply Metric.mem_closure_iff.mpr
-      intro ε hε
-      obtain ⟨e, he⟩ := hu ε hε
-      refine ⟨_, mem_range_self e, ?_⟩
-      rw [dist_comm, Prod.dist_eq, max_lt_iff]
-      exact he
-    obtain ⟨q, hq, hq'⟩ := mem_closure_iff_seq_limit.mp hp
-    choose e he using hq
-    rw [← funext he] at hq'
-    exact ⟨e, hq'.fst_nhds, hq'.snd_nhds⟩
-  · rintro ⟨e, h1, h2⟩ ε hε
-    obtain ⟨i, hi⟩ := ((Metric.tendsto_nhds.mp h1 _ hε).and
-      (Metric.tendsto_nhds.mp h2 _ hε)).exists
-    exact ⟨e i, hi⟩
+  rw [← nhds_comap_dist, comap_comap]
+  rfl
 
 variable [C.Complete]
+
+/-- The kernel map scales distances by `ρ`, so it sends expressions approximating an accessible
+event to a Cauchy filter of cuts. Completeness gives the limit. -/
+private lemma tendsto_near (hx : c.Access X) :
+    Tendsto c.kern (c.near X) (𝓝 (c.cut X)) := by
+  have := h.finite
+  have t : Tendsto c.token (c.near X) (𝓝 ⟨X,hx.meas⟩) := by
+    rw [h.near_eq hx.meas]
+    exact tendsto_comap
+  have ne : (c.near X).NeBot := by
+    rw [h.near_eq hx.meas, comap_neBot_iff_frequently]
+    exact mem_closure_iff_frequently.mp hx.mem
+  have hc : Cauchy (map c.kern (c.near X)) := by
+    refine cauchy_map_iff.mpr ⟨ne, tendsto_uniformity_iff_dist_tendsto_zero.mpr ?_⟩
+    have d := ((t.comp tendsto_fst).dist (t.comp tendsto_snd)).const_mul c.ρ
+    rw [dist_self, mul_zero] at d
+    exact d.congr fun _ => (h.realization.dist_kern ..).symm
+  obtain ⟨U, -, hu⟩ := Cut.isComplete_Iic c.host.full _ hc
+    (le_principal_iff.mpr (show ∀ᶠ e in c.near X, c.kern e ≤ c.host.full from
+      .of_forall h.kern_le))
+  exact tendsto_nhds_limUnder ⟨U, hu⟩
+
+variable {ι : Type*} {l : Filter ι}
+
+lemma tendsto_kern (hx : c.Access X) {f : ι → Expr}
+    (t : Tendsto (fun i => c.token (f i)) l (𝓝 ⟨X,hx.meas⟩)) :
+    Tendsto (fun i => c.kern (f i)) l (𝓝 (c.cut X)) :=
+  (h.tendsto_near hx).comp (by rw [h.near_eq hx.meas]; exact tendsto_comap_iff.mpr t)
 
 private lemma approx (hx : c.Access X) :
     ∃ e : ℕ → Expr, Tendsto (fun n => c.token (e n)) atTop (𝓝 ⟨X,hx.meas⟩) ∧
       Tendsto (fun n => c.kern (e n)) atTop (𝓝 (c.cut X)) := by
   have := h.finite
-  apply (h.represents_iff ..).mp
-  apply Classical.epsilon_spec (p := c.Represents X)
   obtain ⟨q, hq, hq'⟩ := mem_closure_iff_seq_limit.mp hx.mem
   choose e he using hq
   rw [← funext he] at hq'
-  have hc : CauchySeq (fun n => c.kern (e n)) := by
-    rw [Metric.cauchySeq_iff]
-    intro ε hε
-    obtain ⟨n, hn⟩ := Metric.cauchySeq_iff.mp hq'.cauchySeq _ (div_pos hε h.ρ_pos)
-    refine ⟨n, fun i hi j hj => ?_⟩
-    rw [h.realization.dist_kern]
-    exact (lt_div_iff₀' h.ρ_pos).mp (hn i hi j hj)
-  obtain ⟨U, -, hu⟩ := Cut.isComplete_Iic c.host.full _ hc
-    (le_principal_iff.mpr (show ∀ᶠ n in atTop, c.kern (e n) ≤ c.host.full from
-      .of_forall fun n => h.kern_le _))
-  exact ⟨U, (h.represents_iff hx.meas U).mpr ⟨e, hq', hu⟩⟩
+  exact ⟨e, hq', h.tendsto_kern hx hq'⟩
 
 lemma closure_cut (hx : c.Access X) : c.cut X ∈ closure (range c.kern) := by
   obtain ⟨_, -, t⟩ := h.approx hx
@@ -111,15 +108,10 @@ lemma dist_cut (hx : c.Access X) (hy : c.Access Y) :
   exact tendsto_nhds_unique_of_eventuallyEq (e'.dist f') ((e.dist f).const_mul _)
     (.of_forall fun _ => h.realization.dist_kern ..)
 
-lemma cut_event (e) : c.cut (event e) = c.kern e := by
-  have := h.finite
-  obtain ⟨_, t, u⟩ := h.approx (c.access_event e)
-  apply dist_eq_zero.mp
-  have v := (t.dist (tendsto_const_nhds (x := c.token e))).const_mul c.ρ
-  change Tendsto _ atTop (𝓝 (c.ρ * dist (c.token e) _)) at v
-  rw [dist_self, mul_zero] at v
-  exact tendsto_nhds_unique_of_eventuallyEq (u.dist tendsto_const_nhds) v
-    (.of_forall fun _ => h.realization.dist_kern ..)
+lemma cut_event (e) : c.cut (event e) = c.kern e :=
+  tendsto_nhds_unique (l := (atTop : Filter ℕ))
+    (h.tendsto_kern (c.access_event e) (f := fun _ => e) tendsto_const_nhds)
+    tendsto_const_nhds
 
 lemma cut_univ : c.cut univ = ⊥ := h.cut_event .top
 
@@ -131,8 +123,6 @@ lemma cut_eq (hx : c.Access X) (hy : c.Access Y) (e : X =ᵐ[c.μ] Y) :
   rw [← dist_eq_zero, h.dist_cut hx hy, Measure.real, measure_symmDiff_eq_zero_iff.mpr e,
     ENNReal.toReal_zero, mul_zero]
 
-variable {ι : Type*} {l : Filter ι}
-
 lemma tendsto_cut (hx : c.Access X) {f : ι → Set Ω} (hf : ∀ i, c.Access (f i))
     (t : Tendsto (β := MeasuredSets c.μ) (fun i => ⟨f i,(hf i).meas⟩) l (𝓝 ⟨X,hx.meas⟩)) :
     Tendsto (fun i => c.cut (f i)) l (𝓝 (c.cut X)) := by
@@ -141,11 +131,6 @@ lemma tendsto_cut (hx : c.Access X) {f : ι → Set Ω} (hf : ∀ i, c.Access (f
   have u := (tendsto_iff_dist_tendsto_zero.mp t).const_mul c.ρ
   rw [mul_zero] at u
   exact u.congr (fun i => (h.dist_cut (hf i) hx).symm)
-
-lemma tendsto_kern (hx : c.Access X) {f : ι → Expr}
-    (t : Tendsto (fun i => c.token (f i)) l (𝓝 ⟨X,hx.meas⟩)) :
-    Tendsto (fun i => c.kern (f i)) l (𝓝 (c.cut X)) :=
-  (h.tendsto_cut hx (fun _ => c.access_event _) t).congr fun _ => h.cut_event _
 
 lemma tendsto_cut_ae (hx : c.Access X) [l.IsCountablyGenerated] {f : ι → Set Ω}
     (hf : ∀ i, c.Access (f i)) (t : ∀ᵐ a ∂c.μ, ∀ᶠ i in l, a ∈ f i ↔ a ∈ X) :

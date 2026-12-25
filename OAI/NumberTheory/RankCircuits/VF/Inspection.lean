@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.ArrivalMass
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 /-- Width in Dawn geometry, positive regular. -/
 @[trop_unfold] def Regular (x : ℝˢ) := 0 < x ∧ gS.Mod x ∧ gS.Mod x⁻¹
@@ -71,7 +70,7 @@ theorem Output.density_bound (o : Output z) (u) :
   rtrop -triggers only [e, ((o.K 1).cut u).dim_nonneg]
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o)
+variable {o : Output z} (d : Dawn o)
 include d
 
 theorem density_res (hs : s.Good pin) (u) :

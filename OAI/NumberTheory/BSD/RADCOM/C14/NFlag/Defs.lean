@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -16,7 +17,8 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 variable {C : Sheet}
 
 /-- Cut on `X`. Uses **normalized length**. -/
-@[ext] structure NC (X : C.Ob) where
+@[ext]
+structure NC (X : C.Ob) where
   val : C.Cut
   le : val ≤ X.full
 
@@ -64,16 +66,19 @@ instance : MetricSpace (NC X) :=
   MetricSpace.induced (rescaled X) (rescaled X).injective inferInstance
 
 instance : CompleteSpace (NC X) :=
-  let e : NC X ≃ᵤ Rescale X.rk⁻¹ (Set.Iic X.full) :=
-    ⟨rescaled X, Isometry.uniformContinuous (fun _ _ => rfl),
-      Isometry.uniformContinuous (fun _ _ => rfl)⟩
+  let e : NC X ≃ᵤ Rescale X.rk⁻¹ (Set.Iic X.full) := ⟨
+    rescaled X,
+    Isometry.uniformContinuous (fun _ _ => rfl),
+    Isometry.uniformContinuous (fun _ _ => rfl)
+  ⟩
   e.completeSpace_iff.mpr inferInstance
 
 instance : RankLat (NC X) :=
   RankLat.of _ (by rw [len_factor]; change _ * len (⊥ : C.Cut) = _; rw [Cut.len_bot, mul_zero])
     fun a b => by
       change Rescale.factor X.rk⁻¹ * d1 a.val b.val = _
-      simp only [d1, gap, len_factor, mul_add, mul_sub]; rfl
+      simp only [d1, gap, len_factor, mul_add, mul_sub]
+      rfl
 
 end NC
 
@@ -107,14 +112,11 @@ instance : SMul ℝ C.NFlag := ⟨fun t x => ⟨_, dil t x.val⟩⟩
 
 open scoped unitInterval
 
-def mix (x y : C.NFlag) (t : I) : C.NFlag :=
-  ⟨_, chord x.val (y.valAt x.host) t⟩
+def mix (x y : C.NFlag) (t : I) : C.NFlag := ⟨_, chord x.val (y.valAt x.host) t⟩
 
-def shift (x : C.NFlag) (t : ℝ) : C.NFlag :=
-  ⟨_, OAI.NumberTheory.HeckeWeil.AR.shift x.val t⟩
+def shift (x : C.NFlag) (t : ℝ) : C.NFlag := ⟨_, OAI.NumberTheory.HeckeWeil.AR.shift x.val t⟩
 
-def clip (x : C.NFlag) (a b : ℝ) : C.NFlag :=
-  ⟨_, OAI.NumberTheory.HeckeWeil.AR.clip x.val a b⟩
+def clip (x : C.NFlag) (a b : ℝ) : C.NFlag := ⟨_, OAI.NumberTheory.HeckeWeil.AR.clip x.val a b⟩
 
 def Simple (x : C.NFlag) : Prop := OAI.NumberTheory.ShaFiniteness.Simple x.val
 def InCap (x : C.NFlag) (a b : ℝ) : Prop := OAI.NumberTheory.HeckeWeil.AR.InCap a b x.val
@@ -131,8 +133,7 @@ def pair (x y : C.NFlag) : ℝ := OAI.NumberTheory.HeckeWeil.AR.pair x.val (y.va
 def displ (x y : C.NFlag) : MeasureTheory.Measure ℝ :=
   OAI.NumberTheory.HeckeWeil.AR.displ x.val (y.valAt x.host)
 
-def call (x y : C.NFlag) (t : ℝ) : ℝ :=
-  OAI.NumberTheory.HeckeWeil.AR.call x.val (y.valAt x.host) t
+def call (x y : C.NFlag) (t : ℝ) : ℝ := OAI.NumberTheory.HeckeWeil.AR.call x.val (y.valAt x.host) t
 
 def law (x : C.NFlag) : MeasureTheory.Measure ℝ := OAI.NumberTheory.HeckeWeil.AR.displ 0 x.val
 
@@ -155,18 +156,15 @@ def joinF (X : C.Ob) {ι : Type*} (s : Finset ι) (x : ι → C.NFlag) : C.NFlag
 end Ob
 
 /-- Push along an isomorphism. -/
-def Arr.act (f : C.Arr) (x : C.NFlag) : C.NFlag :=
-  f.tgt.flag fun t => f.map (x.cut t)
+def Arr.act (f : C.Arr) (x : C.NFlag) : C.NFlag := f.tgt.flag fun t => f.map (x.cut t)
 
 namespace NFlag
 
 variable [C.Tensor] [C.Rectangle]
 
-def rr (x : C.NFlag) (Y : C.Ob) : C.NFlag :=
-  (x.host * Y).flag fun t => x.cut t * Y.full
+def rr (x : C.NFlag) (Y : C.Ob) : C.NFlag := (x.host * Y).flag fun t => x.cut t * Y.full
 
-def ll (y : C.NFlag) (X : C.Ob) : C.NFlag :=
-  (X * y.host).flag fun t => X.full * y.cut t
+def ll (y : C.NFlag) (X : C.Ob) : C.NFlag := (X * y.host).flag fun t => X.full * y.cut t
 
 /-- External sum. -/
 instance : Mul C.NFlag := ⟨fun x y => x.rr y.host + y.ll x.host⟩

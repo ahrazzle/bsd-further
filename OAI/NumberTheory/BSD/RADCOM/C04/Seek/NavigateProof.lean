@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Navigate
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Send
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Drive
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Galois
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.GalCongr
 
@@ -50,13 +51,14 @@ include h
 
 private lemma aux_dims : Dimensions (aux s).box 0 (1/N s.n)
     (s.W * (1 - slack s.n / 2) * N s.n) :=
-  dimensions_region _ (by pmoney h only) (by pmoney h only)
+  dimensions_region _ (by constructor <;> lcash only [h.N_huge])
+    (by lcash only [h.N_huge, h.Wp] unfold [slack])
 
 private lemma aux_mass : (aux s).box.mass = s.W * (1 - slack s.n / 2) := by
   rw [h.aux_dims.mass, mul_one_div, mul_div_cancel_right₀ _ h.Np.ne']
 
 private lemma aux_valid : (aux s).Valid s.W s.k :=
-  ⟨by rw [h.aux_dims.height]; pmoney h only,
+  ⟨by rw [h.aux_dims.height]; lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, h.N_lo] unfold [slack],
    h.aux_mass.le.trans (mul_le_of_le_one_right h.Wp.le
      (sub_le_self _ (half_pos h.slack_pos).le)),
    Nat.zero_le _, fun _ => s.rational.zero_mem, fun _ => le_rfl⟩
@@ -74,7 +76,7 @@ private lemma aux_zero {c} (hc : s.Legal c) (far : (aux s).box.hi ≤ c.x) :
   · rw [(h.shape ..).lo,mem.1]
     exact far.trans (le_add_of_nonneg_right (mul_nonneg hr.1 h.radp.le))
   · rw [h.aux_prob, h.shape_prob, sub_add, sub_le_self_iff]
-    pmoney h only
+    lcash only [h.v_hi 0, h.N_huge] unfold [slack]
 
 variable [LogChebot]
 
@@ -89,16 +91,18 @@ private lemma aux_send :
     have v := mov_valid h.aux_valid t σ⁻¹
     have thick : 1 / N s.n ≤ ((aux s).translate t σ⁻¹).box.h := by
       change _ ≤ (aux s).box.h
-      rw [h.aux_dims.height]; pmoney h only
+      rw [h.aux_dims.height]; lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, h.N_lo] unfold [slack]
     exact ⟨h.prices.sim_cap _ v,
-      h.road_high hc _ v ⟨band,le_trans (by rw [(h.span _).height]; pmoney h only) thick⟩
+      h.road_high hc _ v ⟨band, le_trans (by
+        rw [(h.span _).height]
+        lcash only [h.rad.2, h.N_huge]) thick⟩
         thick (Set.subset_univ _) (fun _ hp => (hp.false).elim)
         (fun _ => show 0 ≤ _ from by positivity)⟩
   · rw [h.aux_dims.ell,h.aux_prob]
     apply le_trans _ (sub_le_sub (mul_le_mul_of_nonneg_right
-      (add_one_le_exp _) (by pmoney h only)) le_rfl)
-    have : 0 ≤ (1 / N s.n) * slack s.n := by pmoney h only
-    have : 1 / N s.n ≤ slack s.n / 8 := by pmoney h only
+      (add_one_le_exp _) (by lcash only [h.huge, h.g_le, h.N_lo] unfold [slack])) le_rfl)
+    have : 0 ≤ (1 / N s.n) * slack s.n := by lcash only [h.huge, h.g_le, h.N_lo] unfold [slack]
+    have : 1 / N s.n ≤ slack s.n / 8 := by lcash only [h.huge, h.g_le, h.N_lo] unfold [slack]
     linarith [h.slack_pos]
 
 /-! ## Entering the road -/
@@ -163,9 +167,10 @@ include h
 
 private lemma fare_discount {a : ℝ} (ha : 1 ≤ a) (low : a ≤ s.n) :
     (a + 1/s.n)⁻¹ ≤ a⁻¹ - slack s.n / 8 := by
-  rw [le_sub_comm, inv_sub_inv (by pmoney h only [ha]) (by pmoney h only [ha]),
-    add_sub_cancel_left]
-  pmoney h only [ha,low]
+  have p := zero_lt_one.trans_le ha
+  rw [le_sub_comm, inv_sub_inv (by positivity) (by positivity), add_sub_cancel_left]
+  have b : a + 1 / (s.n:ℝ) ≤ 2*s.n := by lcash only [low, h.three]
+  lcash only [b, ha, low, h.huge, h.n_pow] unfold [slack]
 
 private lemma road_box (c : Cluster E g) (a) {b : Box}
     (band : (s.span c.x).band ≤ b.band)
@@ -174,7 +179,7 @@ private lemma road_box (c : Cluster E g) (a) {b : Box}
   refine ⟨le_trans ?_ band,?_⟩
   · rw [Band.le_def,(h.road_dims ..).lo,(h.road_dims ..).hi,(h.span _).lo,(h.span _).hi]
     exact ⟨le_rfl,le_rfl⟩
-  · rw [(h.road_dims ..).height]; pmoney h only [thick]
+  · rw [(h.road_dims ..).height]; lcash only [h.huge, h.g_le, h.N_lo, thick] unfold [slack]
 
 variable [LogChebot] [AngleAPI.{1,0}] {deck : Finset (Cluster E g)}
     (ok : s.Usable Finset.univ deck)
@@ -197,7 +202,7 @@ private lemma sim_route (f : Sim E g) (good : f.Fixed s.W)
     rfl
   rw [eq] at discount
   obtain ⟨⟨τ,hτ⟩, pin⟩ := color_pinning good.single
-  apply (h.send_road vf (by pmoney h only [wide]) discount).mono
+  apply (h.send_road vf (by lcash only [h.huge, h.g_le, h.N_lo, wide]) discount).mono
   intro x sent
   let c : Cluster E g := ⟨x, fun i => E.gal τ⁻¹ (f.P i)⟩
   have legal : s.Legal c := fun i => E.rational_gal _ (vf.rational i) _
@@ -208,7 +213,7 @@ private lemma sim_route (f : Sim E g) (good : f.Fixed s.W)
     h.sim_le (h.via_valid legal hb) v (h.road_box c _ band thick)
       (color_match le hσ)
       (fun i _ => E.gal_congr (good.valid.rational i) (pin σ hσ τ hτ))
-      (fun i => le_sub_iff_add_le.mpr (add_le_add (le_refl (f.c i)) (by pmoney h only)))⟩
+      (fun i => le_sub_iff_add_le.mpr (add_le_add (le_refl (f.c i)) (by lcash only [h.huge, h.g_le])))⟩
 
 end Ready
 
@@ -237,15 +242,16 @@ private lemma digit_send (h : s.Ready) (p : Nat.Primes)
   have lo : log 2 ≤ logPrime r :=
     log_le_log (by norm_num) (by exact_mod_cast r.property.two_le)
   let f : Sim E g :=
-    ⟨{ s.span c.x with h := s.W / logPrime r, h_nonneg := by pmoney h only [lo]},
+    ⟨{ s.span c.x with h := s.W / logPrime r, h_nonneg := by lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, lo]},
       .all,0,0⟩
   have d : Dimensions f.box c.x (2*s.radius) (s.W / logPrime r) :=
     ⟨(h.span _).lo, (h.span _).hi, (h.span _).ell, rfl⟩
   have valid : f.Valid s.W s.k :=
-    ⟨div_pos h.Wp (logPrime_pos r), by rw [d.mass]; pmoney h only [lo],
+    ⟨div_pos h.Wp (logPrime_pos r), by rw [d.mass]; lcash only [h.huge,
+        h.g_le, h.rad.1, h.rad.2, h.Wbox.1, h.Wbox.2, h.N_lo, lo],
      Nat.zero_le _, fun _ => s.rational.zero_mem, fun _ => le_rfl⟩
   have le := h.sim_le (h.via_valid hc hb) valid
-    (h.road_box c _ le_rfl (by rw [d.height]; pmoney h only [lo,fits]))
+    (h.road_box c _ le_rfl (by rw [d.height]; lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, lo, fits]))
     (Set.subset_univ _) (fun _ hp => hp.false.elim)
     (fun i => (h.via_ok hb i).1.le)
   obtain ⟨z,cap,ge,close⟩ := h.prices.digit_close r good f.box rfl v
@@ -256,20 +262,23 @@ private lemma digit_send (h : s.Ready) (p : Nat.Primes)
 end Ready
 end Play
 
-public theorem navigate [AngleAPI.{1,0}] [LogChebot] : Navigate where
-  route s h deck ok tor f good fits bound := by
-    cases f with
-    | sim f => exact h.sim_route ok tor f good fits bound
-    | digit p =>
-      rename_i E g
-      let β := (Target.digit (g := g) (E := E) p).β s.W s.n
-      have hb : s.Fares β := good.beta_bounds h.Wp h.pos bound
-      have one : 1 ≤ β 0 := (good.one_le_gamma h.Wp).trans
-        (le_add_of_nonneg_right (one_div_pos.mpr h.np).le)
-      refine h.enter ok tor hb _ (h.prices.digit_cap p good)
-        (h.prices.digit_split p good) (h.eventually_cheap (h.prices.digit_height p good))
-        (.of_forall fun x => ?_)
-      have legal : s.Legal ⟨x,0⟩ := fun _ => s.rational.zero_mem
-      exact ⟨_,rfl,legal,h.digit_send p good fits hb one legal⟩
+/-- Every admissible test has a route from the panel on all groups. -/
+public theorem Play.Ready.route [AngleAPI.{1,0}] [LogChebot] {E : Curve} {g} {s : Play E g}
+    (h : s.Ready) {deck : Finset (Cluster E g)} (ok : s.Usable Finset.univ deck)
+    (tor : ∀ c ∈ deck, ∀ i, c.P i ∈ E.grid (2 ^ s.k)) {f : Target E g} (good : f.Allowed s.W)
+    (fits : f.Fits s.depth s.n) (bound : ∀ i, f.γ s.W i ≤ s.n) :
+    s.Route (f.β s.W s.n) ⟨Finset.univ, deck, f.val s.S⟩ := by
+  cases f with
+  | sim f => exact h.sim_route ok tor f good fits bound
+  | digit p =>
+    let β := (Target.digit (g := g) (E := E) p).β s.W s.n
+    have hb : s.Fares β := good.beta_bounds h.Wp h.pos bound
+    have one : 1 ≤ β 0 := (good.one_le_gamma h.Wp).trans
+      (le_add_of_nonneg_right (one_div_pos.mpr h.np).le)
+    refine h.enter ok tor hb _ (h.prices.digit_cap p good)
+      (h.prices.digit_split p good) (h.eventually_cheap (h.prices.digit_height p good))
+      (.of_forall fun x => ?_)
+    have legal : s.Legal ⟨x,0⟩ := fun _ => s.rational.zero_mem
+    exact ⟨_,rfl,legal,h.digit_send p good fits hb one legal⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Find

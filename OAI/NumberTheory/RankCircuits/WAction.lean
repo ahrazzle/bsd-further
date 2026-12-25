@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.WBase
@@ -38,10 +39,11 @@ lemma scale_pos (p : Nat.Primes) (j : ℤ) : 0 < (p.val : ℝ)^j :=
   zpow_pos (by exact_mod_cast p.property.pos) _
 
 private def seqAct : Action S (Cp p) (ℤ → M.A) where
-  e F U :=
-    { toFun := fun x j => M.act.e F (((p.val : ℝ)^j) • U) (x j)
-      map_add' := fun _ _ => funext fun _ => map_add _ _ _
-      map_smul' := fun _ _ => funext fun _ => map_smul _ _ _ }
+  e F U := {
+    toFun := fun x j => M.act.e F (((p.val : ℝ) ^ j) • U) (x j)
+    map_add' := fun _ _ => funext fun _ => map_add _ _ _
+    map_smul' := fun _ _ => funext fun _ => map_smul _ _ _
+  }
   univ F x := by ext j; simp [smul_set_univ₀ (scale_pos p j).ne', M.act.univ]
   empty F x := by ext j; simp [M.act.empty]
   cut F _ _ _ h x := by
@@ -65,14 +67,12 @@ private def seqAct : Action S (Cp p) (ℤ → M.A) where
   mul F _ _ _ h₁ h₂ h₃ h a b ha hb := by
     ext j
     have t := scale_pos p j
-    apply M.act.mul F (h₁.smul t) (h₂.smul t) (h₃.smul t)
-      _ (congrFun ha j) (congrFun hb j)
-    rintro _ ⟨_,⟨x,hx,rfl⟩,_,⟨y,hy,rfl⟩,rfl⟩
-    exact ⟨x+y,h ⟨_,hx,_,hy,rfl⟩,smul_add _ _ _⟩
+    apply M.act.mul F (h₁.smul t) (h₂.smul t) (h₃.smul t) _ (congrFun ha j) (congrFun hb j)
+    rintro _ ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
+    exact ⟨x + y, h ⟨_, hx, _, hy, rfl⟩, smul_add _ _ _⟩
   cross h _ ha := by
     ext j
     exact M.act.cross (h.smul (scale_pos p j)) (congrFun ha j)
-
 
 open W
 
@@ -137,10 +137,9 @@ instance instWA : Algebra (Ainf p) (W p M.A) := (scalar M.A).toAlgebra
 lemma algebraMap_apply (r : Ainf p) : algebraMap (Ainf p) (W p M.A) r = scalar M.A r := rfl
 
 open Classical in
-private def lift (F : Frame S) (U : Set F.M) :
-    W p M.A →ₗ[Ainf p] W p M.A :=
-  if h : IsCell U then
-  { toFun := fun x => W.mk _ fun n => M.seq_valid F h (valid x n)
+private def lift (F : Frame S) (U : Set F.M) : W p M.A →ₗ[Ainf p] W p M.A :=
+  if h : IsCell U then {
+    toFun := fun x => W.mk _ fun n => M.seq_valid F h (valid x n)
     map_add' := by intros; apply seq_inj; simp
     map_smul' := by
       intro r x
@@ -148,9 +147,11 @@ private def lift (F : Frame S) (U : Set F.M) :
       simp only [RingHom.id_apply, Algebra.smul_def, M.algebraMap_apply, seq_mk, map_mul]
       ext j
       change M.act.e F _ (seq (scalar M.A r) j * seq x j) = seq (scalar M.A r) j * _
-      rw [← ghost_eq,ghost_scalar, ← Algebra.smul_def, ← Algebra.smul_def]
-      exact map_smul _ _ _ }
-  else 0
+      rw [← ghost_eq, ghost_scalar, ← Algebra.smul_def, ← Algebra.smul_def]
+      exact map_smul _ _ _
+  }
+  else
+    0
 
 private lemma seq_lift (F : Frame S) {U : Set F.M} (h : IsCell U) (x) :
     seq (M.lift F U x) = M.seqAct.e F U (seq x) := by
@@ -161,29 +162,30 @@ def wact : Action S (Ainf p) (W p M.A) where
   e := M.lift
   univ F x := seq_inj (by rw [M.seq_lift F .univ, M.seqAct.univ])
   empty F x := seq_inj (by rw [M.seq_lift F .empty, M.seqAct.empty, map_zero])
-  cut F _ _ _ h x := seq_inj (by
-    rw [map_add,M.seq_lift F h.left,M.seq_lift F h.flip.left,M.seq_lift F h.cell]
-    exact M.seqAct.cut F h _)
-
-  inter F _ _ h g x := seq_inj (by
-    rw [M.seq_lift F h,M.seq_lift F g,M.seq_lift F (h.inter g),M.seqAct.inter F h g])
-  one F _ h g := seq_inj (by rw [M.seq_lift F h,map_one,M.seqAct.one F h g])
-  one_zero F _ h g := seq_inj (by rw [M.seq_lift F h,map_one,map_zero,M.seqAct.one_zero F h g])
-  mul F _ _ _ h₁ h₂ h₃ h a b ha hb := seq_inj (by
-    rw [M.seq_lift F h₃,map_mul]
-    apply M.seqAct.mul F h₁ h₂ h₃ h
-    · rw [← M.seq_lift F h₁,ha]
-    · rw [← M.seq_lift F h₂,hb])
-  cross h _ hx := seq_inj (by
-    rw [M.seq_lift _ h.symm.cell]
-    apply M.seqAct.cross h
-    rw [← M.seq_lift _ h.cell,hx])
+  cut F _ _ _ h x :=
+    seq_inj (by
+      rw [map_add, M.seq_lift F h.left, M.seq_lift F h.flip.left, M.seq_lift F h.cell]
+      exact M.seqAct.cut F h _)
+  inter F _ _ h g x :=
+    seq_inj (by rw [M.seq_lift F h, M.seq_lift F g, M.seq_lift F (h.inter g), M.seqAct.inter F h g])
+  one F _ h g := seq_inj (by rw [M.seq_lift F h, map_one, M.seqAct.one F h g])
+  one_zero F _ h g := seq_inj (by rw [M.seq_lift F h, map_one, map_zero, M.seqAct.one_zero F h g])
+  mul F _ _ _ h₁ h₂ h₃ h a b ha hb :=
+    seq_inj (by
+      rw [M.seq_lift F h₃, map_mul]
+      apply M.seqAct.mul F h₁ h₂ h₃ h
+      · rw [← M.seq_lift F h₁, ha]
+      · rw [← M.seq_lift F h₂, hb])
+  cross h _ hx :=
+    seq_inj (by
+      rw [M.seq_lift _ h.symm.cell]
+      apply M.seqAct.cross h
+      rw [← M.seq_lift _ h.cell, hx])
 
 lemma ghost_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ) :
     ghost j (M.wact.e F U x) = M.act.e F (((p.val : ℝ)^j) • U) (ghost j x) := by
   rw [ghost_eq,ghost_eq]
   exact congrFun (M.seq_lift F h x) j
-
 
 lemma D_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x : W p M.A} (hx : M.wact.e F U x = x) :
@@ -210,7 +212,7 @@ def wval : (α → Ainf p) →ₐ[Ainf p] W p M.A where
   commutes' r := by
     ext i
     change ghost i (W.eval _ _ _) = _
-    rw [ghost_eval,algebraMap_apply,ghost_scalar]
+    rw [ghost_eval, algebraMap_apply, ghost_scalar]
     exact x.val.commutes (ghost i r)
 
 lemma ghost_wval (f) (j : ℤ) :
@@ -222,7 +224,6 @@ lemma wval_map (f : α → β) (g) :
   ext i
   rw [ghost_wval,ghost_wval,val_map]
   rfl
-
 
 lemma phi_wval (f) (i : ℤ) :
     phi i (x.wval f) = x.wval (fun a => phi i (f a)) := by

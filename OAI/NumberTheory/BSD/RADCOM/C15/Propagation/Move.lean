@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Mesh
-public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation
+public import OAI.NumberTheory.BSD.RADCOM.C15.Found
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Restore
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Transfer
 public import OAI.NumberTheory.BSD.RADCOM.C15.AlignWidth
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral

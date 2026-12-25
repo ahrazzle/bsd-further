@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.KB
 public import OAI.NumberTheory.BSD.RADCOM.Prime
@@ -20,8 +21,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C15
 
 open Filter Topology MulAction
 open OAI.NumberTheory.RankCircuits.XL.North
-
-set_option autoImplicit false
 
 private lemma jordan_finite (G X : Type) [Group G] [MulAction G X] [IsPretransitive G X]
     [Nontrivial X] [Finite X] [Finite G] :
@@ -96,9 +95,9 @@ private lemma conj_embed (p : Nat.Primes) (f : QB →+* PadicComplex p.val) :
   change PadicAlgCl p.val at y
   exact norm_algebraMap' (PadicComplex p.val) y
 
-public theorem frequently_excluded {x : KB} (hx : x ∉ Set.range (algebraMap ℚ KB)) :
-    ∃ᶠ p : Nat.Primes in cofinite, ∀ f : KB →+* PadicComplex p.val,
-      ‖f x‖ ≤ 1 ∧ ‖f (x ^ p.val - x)‖ = 1 := by
+public theorem frequently_excluded {x : KB} (hx : x ∉ Set.range (algebraMap ℚ KB))
+    : ∃ᶠ p : Nat.Primes in cofinite, ∀ f : KB →+* PadicComplex p.val,
+        ‖f x‖ ≤ 1 ∧ ‖f (x ^ p.val - x)‖ = 1 := by
   let X := orbit GQ x
   have : Finite X := (orbit_finite x).to_subtype
   have he : ∀ᶠ p in cofinite, ∀ z : X, ‖via p z.val‖ ≤ 1 := by
@@ -107,13 +106,14 @@ public theorem frequently_excluded {x : KB} (hx : x ∉ Set.range (algebraMap �
     by_cases hz : z.val = 0
     · simp [hz]
     · exact (OAI.NumberTheory.RankCircuits.XL.Seed.eventual_unit _ hz).mono fun _ => le_of_eq
-  have hd : ∀ᶠ p in cofinite, ∀ y z : X, y.val ≠ z.val →
-      ‖via p (y.val-z.val)‖ = 1 := by
+  have hd
+      : ∀ᶠ p in cofinite, ∀ y z : X, y.val ≠ z.val →
+        ‖via p (y.val-z.val)‖ = 1 := by
     simp only [eventually_all]
     exact fun _ _ h => OAI.NumberTheory.RankCircuits.XL.Seed.eventual_unit _ (sub_ne_zero.mpr h)
   refine ((frequently_derangement hx).and_eventually (he.and hd)).mono ?_
   rintro p ⟨hder, hi, hs⟩ f
-  obtain ⟨σ,hσ⟩ := conj_embed p f
+  obtain ⟨σ, hσ⟩ := conj_embed p f
   rw [hσ, hσ, map_sub, map_pow, map_sub, map_pow]
   let z : X := ⟨σ x, σ, rfl⟩
   refine ⟨hi z, ?_⟩
@@ -122,7 +122,8 @@ public theorem frequently_excluded {x : KB} (hx : x ∉ Set.range (algebraMap �
   rw [map_sub, via_loc] at h
   have hl := froben_frob p _ (hi z)
   rw [norm_sub_rev] at hl
-  exact (IsUltrametricDist.norm_sub_eq_max_of_norm_sub_ne_norm_sub _ _ _
-    (hl.trans_eq h.symm).ne).trans ((max_eq_right (hl.trans_eq h.symm).le).trans h)
+  exact
+    (IsUltrametricDist.norm_sub_eq_max_of_norm_sub_ne_norm_sub _ _ _ (hl.trans_eq h.symm).ne).trans
+      ((max_eq_right (hl.trans_eq h.symm).le).trans h)
 
 end OAI.NumberTheory.BSD.RADCOM.C15

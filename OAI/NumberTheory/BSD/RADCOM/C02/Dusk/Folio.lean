@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Branch
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Buy
 
 /-! # Folio operations and record cost laws -/
 
@@ -114,6 +113,7 @@ lemma On.uniform (rs : List (Row p D)) {h : E → ℝ} (i : Within Ω h) :
 lemma On.full {h : E → ℝ} (i : Within Ω h) :
     On Ω (Folio.full p D h) := .uniform _ i
 
+
 end Folio
 
 section
@@ -173,6 +173,8 @@ lemma ask_shift [DigitAPI] [AskCopyAPI]
     stamp S p (F.site x) f + ask F y f l =
       ask F x f (l.shift (arrow Ω (y-x))) := by
   rw [Folio.shift, ask_append, ← askCopy _ hd sh]
+  -- The shifted rows already include the stamp at x.
+  rw [← add_assoc, (free_iff.mpr (stamp_le_ask ..)).eq]
   have aux (a b : F.M) (r : Row p D) {h g} (i : Licit h) (j : Licit g)
       (m : ∀ᵐ u ∂Λ F.M, g u ≤ ((h u)⁺ - ⟪b-a,u⟫)⁺) :
       digit F b (r.val ∘ f) r.k g ≤
@@ -181,22 +183,25 @@ lemma ask_shift [DigitAPI] [AskCopyAPI]
       (stamp_le _ _ _ (g:=f) (f:=r.val ∘ f) (fun _ _ => congrArg _)) _)
   apply le_antisymm
 
-  · refine add_le_token (by buy) ((ask_le_iff ..).mpr ⟨by buy, ?_⟩)
+  · refine add_le_token ((stamp_le_ask ..).trans (le_add_of_nonneg_right (token_nn _)))
+      ((ask_le_iff ..).mpr ⟨le_add_of_nonneg_left (token_nn _), ?_⟩)
     rintro ⟨r,h⟩ hm
     have hm' : (r,h + arrow Ω (y-x)) ∈ l.plus (arrow Ω (y-x)) :=
       List.mem_map.mpr ⟨_,hm,rfl⟩
     apply (aux x y r (ok' _ hm') (ok _ hm) ?_).trans
-    · buy [digit_le_ask F x f hm']
+    · exact add_le_add_left (digit_le_ask F x f hm') _
     · filter_upwards [w _ hm] with u hu
       by_cases e : u ∈ Ω
       · simp only [Pi.add_apply,arrow,Set.indicator_of_mem e]
         exact (le_sub_iff_add_le.mpr (le_posPart _)).trans (le_posPart _)
       · exact (hu e).trans (posPart_nonneg _)
-  · refine add_le_token ((ask_le_iff ..).mpr ⟨by buy, ?_⟩) (by buy [stamp_le_ask F y f l])
+  · refine add_le_token ((ask_le_iff ..).mpr ⟨le_add_of_nonneg_right (token_nn _), ?_⟩)
+      ((stamp_le_ask F y f l).trans (le_add_of_nonneg_left (token_nn _)))
     intro r hm'
     obtain ⟨⟨r,h⟩,hm,rfl⟩ := List.mem_map.mp hm'
     apply (aux y x r (ok _ hm) (ok' _ hm') ?_).trans
-    · buy [digit_le_ask F y f hm]
+    · rw [add_comm]
+      exact add_le_add_right (digit_le_ask F y f hm) _
     · filter_upwards [w _ hm] with u hu
       simp only [Pi.add_apply,arrow]
       by_cases e : u ∈ Ω

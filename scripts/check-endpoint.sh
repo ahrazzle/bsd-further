@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check the final deduction with exactly three results as explicit hypotheses.
+# Check the final deduction assuming modularity and rank equality on a short model.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -9,10 +9,9 @@ emit() {
 import Lean
     /^import .*\.Join\.Part24$/d
     /^import .*\.LT\.Coda$/cimport OAI.NumberTheory.RankCircuits.XL.Modularity
-    s/^theorem weakBSD :/private theorem weakBSD_of_inputs (modularity : RankCircuits.XL.Modularity)\n    (arithmetic : RankCircuits.Arithmetic) (lower : BSD.RADCOM.LowerShort) :/
+    s/^theorem weakBSD :/private theorem weakBSD_of_inputs (modularity : RankCircuits.XL.Modularity)\n    (rank : BSD.RADCOM.ShortRank) :/
     s/RankCircuits.LT.modularity E/modularity E/
-    s/BSD\.RADCOM\.Join\.arithmetic E/arithmetic E/
-    s/BSD.RADCOM.Join.LowerShort E/lower E/
+    s/BSD\.RADCOM\.Join\.ShortRank /rank /
   ' OAI/NumberTheory/BSD/WeakBSD.lean
   cat <<'LEAN'
 

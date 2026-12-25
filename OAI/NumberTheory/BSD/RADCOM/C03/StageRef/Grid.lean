@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.StageRef.Typed
 import OAI.NumberTheory.HeckeWeil.G.GridMean
@@ -243,33 +244,42 @@ lemma event_cost (hr : Robust S) (hz : S.Valid z) (hw : S.Valid w)
     ← WithTop.coe_mul, ← WithTop.coe_mul, ← WithTop.coe_add, WithTop.coe_le_coe] at h
   linarith only [h]
 
-public theorem gridTheory : GridTheory where
-  val_grid := by
-    intro P ν S A B hr z w hz hw x y ix iy hx hy d X Y
-    have za : S.h (0 : S.X A) ≠ ⊤ := by rw [S.h_zero]; simp
-    have zb : S.h (0 : S.X B) ≠ ⊤ := by rw [S.h_zero]; simp
-    have lm : len (X ⊓ Y) = len x * len y := len_rect ix iy
-    have lj : len (X ⊔ Y) = len x + len y - len x * len y := by
-      rw [← lm, eq_sub_iff_add_eq, add_comm, len_val]
-      simp [X, Y]
-    let r := S.val z x * len y + len x * S.val w y
-    have m : d (X ⊓ Y) ≤ r := by
-      apply (event_cost hr hz hw ix iy hx hy false).trans
-      rw [len_rect ix iy]
-      simp only [r, rateAt, Bool.false_eq_true, ↓reduceIte]
-      exact le_of_eq (by ring)
-    have j : d (X ⊔ Y) ≤ d X + d Y - r := by
-      apply (event_cost hr hz hw ix iy hx hy true).trans
-      dsimp only [d, X, Y]
-      rw [show event true x y = X ⊔ Y from rfl, lj, S.val_ten hz hw hx zb,
-        S.val_ten hz hw za hy]
-      simp only [r, rateAt, ↓reduceIte, val_at_zero, len_zero]
-      exact le_of_eq (by ring)
-    have t : d X + d Y ≤ d (X ⊓ Y) + d (X ⊔ Y) := by
-      apply S.val_supermod (hz.ten hw) <;> simp [X, Y, h_ten, hx, hy, za, zb]
-    constructor
-    · change _ = r
-      linarith only [m, j, t]
-    · linarith only [m, j, t]
+/-- Rectangle and join-of-cylinders degree formula. -/
+public theorem val_grid {P : Type} {ν : P → ℝ} (S : Stage ν) {A B : S.F}
+    (hr : Robust S)
+    {z : S.Ref A} {w : S.Ref B} (hz : S.Valid z) (hw : S.Valid w)
+    {x : S.X A} {y : S.X B} (ix : IsInd x) (iy : IsInd y)
+    (hx : S.h x ≠ ⊤) (hy : S.h y ≠ ⊤) :
+    let d := S.val (fun v => z v ⊗ᵍ w v)
+    let X := x ⊗ᵍ (0 : S.X B)
+    let Y := (0 : S.X A) ⊗ᵍ y
+    d (X ⊓ Y) = S.val z x * len y + len x * S.val w y ∧
+      d (X ⊔ Y) = d X + d Y - d (X ⊓ Y) := by
+  intro d X Y
+  have za : S.h (0 : S.X A) ≠ ⊤ := by rw [S.h_zero]; simp
+  have zb : S.h (0 : S.X B) ≠ ⊤ := by rw [S.h_zero]; simp
+  have lm : len (X ⊓ Y) = len x * len y := len_rect ix iy
+  have lj : len (X ⊔ Y) = len x + len y - len x * len y := by
+    rw [← lm, eq_sub_iff_add_eq, add_comm, len_val]
+    simp [X, Y]
+  let r := S.val z x * len y + len x * S.val w y
+  have m : d (X ⊓ Y) ≤ r := by
+    apply (event_cost hr hz hw ix iy hx hy false).trans
+    rw [len_rect ix iy]
+    simp only [r, rateAt, Bool.false_eq_true, ↓reduceIte]
+    exact le_of_eq (by ring)
+  have j : d (X ⊔ Y) ≤ d X + d Y - r := by
+    apply (event_cost hr hz hw ix iy hx hy true).trans
+    dsimp only [d, X, Y]
+    rw [show event true x y = X ⊔ Y from rfl, lj, S.val_ten hz hw hx zb,
+      S.val_ten hz hw za hy]
+    simp only [r, rateAt, ↓reduceIte, val_at_zero, len_zero]
+    exact le_of_eq (by ring)
+  have t : d X + d Y ≤ d (X ⊓ Y) + d (X ⊔ Y) := by
+    apply S.val_supermod (hz.ten hw) <;> simp [X, Y, h_ten, hx, hy, za, zb]
+  constructor
+  · change _ = r
+    linarith only [m, j, t]
+  · linarith only [m, j, t]
 
 end OAI.NumberTheory.HeckeWeil.G.Stage

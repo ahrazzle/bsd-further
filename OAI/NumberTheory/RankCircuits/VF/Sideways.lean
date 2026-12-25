@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Expense
@@ -10,11 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 namespace Region
 
-variable [PlaceAPI]
 variable {z : Archive} {a : Flank} (r : Region z a)
 
 theorem expense_aut {u : (z.main.X r.slot).Aut} {c}

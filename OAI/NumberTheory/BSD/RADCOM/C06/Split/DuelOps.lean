@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Duel
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Integral
@@ -23,10 +24,6 @@ lemma Duel.Valid.root (h : d.Valid) : o.Valid := h.left.root
 namespace Duel
 variable (d : Duel o)
 
-@[simp] lemma padLeft_l : (d.padLeft P).l = d.l.pad P := rfl
-@[simp] lemma padLeft_r : (d.padLeft P).r = d.r := rfl
-@[simp] lemma padRight_l : (d.padRight P).l = d.l := rfl
-@[simp] lemma padRight_r : (d.padRight P).r = d.r.pad P := rfl
 @[simp] lemma pad_l : (d.pad P Q).l = d.l.pad P := rfl
 @[simp] lemma pad_r : (d.pad P Q).r = d.r.pad Q := rfl
 
@@ -34,8 +31,6 @@ variable (d : Duel o)
 @[wt] lemma padLeft_r_B : (d.padLeft P).r.B = d.r.B := rfl
 @[wt] lemma padRight_l_B : (d.padRight P).l.B = d.l.B := rfl
 @[wt] lemma padRight_r_B : (d.padRight P).r.B = P * d.r.B := rfl
-@[wt] lemma pad_l_B : (d.pad P Q).l.B = P * d.l.B := rfl
-@[wt] lemma pad_r_B : (d.pad P Q).r.B = Q * d.r.B := rfl
 
 end Duel
 

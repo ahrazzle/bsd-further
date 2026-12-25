@@ -21,16 +21,14 @@ open UpperHalfPlane LaurentSeries Function Filter Topology
 
 variable {N : ℕ} {f g : ℍ → ℂ} {s t : ℂ⸨X⸩}
 
-def q (N : ℕ) (z : ℍ) : ℂ :=
-  Periodic.qParam N z
+def q (N : ℕ) (z : ℍ) : ℂ := Periodic.qParam N z
 
 def HasExpansion (N : ℕ) (f : ℍ → ℂ) (s : ℂ⸨X⸩) : Prop :=
   ∀ᶠ z in atImInfty, HasSumAt s (q N z) (f z)
 
 def Expands (N : ℕ) (f : ℍ → ℂ) : Prop := ∃ s, HasExpansion N f s
 
-def expansion (N : ℕ) (f : ℍ → ℂ) : ℂ⸨X⸩ :=
-  Classical.epsilon (HasExpansion N f)
+def expansion (N : ℕ) (f : ℍ → ℂ) : ℂ⸨X⸩ := Classical.epsilon (HasExpansion N f)
 
 lemma HasExpansion.expands (hs : HasExpansion N f s) : Expands N f := ⟨_, hs⟩
 
@@ -235,8 +233,7 @@ def Slow (f : ℍ → ℂ) : Prop := ∃ n : ℕ, IsBoundedAtImInfty (f * q 1 ^ 
 lemma Expands.slow [NeZero N] (hf : Expands N f) : Slow f :=
   hf.mul_pow HasExpansion.q_one.expands (tendsto_q_zero 1)
 
-def Period (N : ℕ) (f : ℍ → ℂ) : Prop :=
-  Periodic (f ∘ ofComplex) ((N : ℝ) : ℂ)
+def Period (N : ℕ) (f : ℍ → ℂ) : Prop := Periodic (f ∘ ofComplex) ((N : ℝ) : ℂ)
 
 variable [NeZero N]
 open scoped Manifold

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Evaluation
@@ -24,8 +25,6 @@ open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
 
 variable {F : Frame S}
 
@@ -233,7 +232,7 @@ lemma HasRecipe.tapped (hr : W.HasRecipe r z R)
 /-- Removing an error: taps preserved, new line, and same values. -/
 structure Substitute (W : XWorld S v α) (T : Lines F) (p : Line F.M) (z w : Sig S L α) : Prop where
   tapped : W.Tapped F w (insert p T)
-  val {y a : ℝ} : axis F y a ∈ T → W.val y w = W.val y z
+  val {y a : ℝ} : axis F y a ∈ T → (W.yard y).value w = (W.yard y).value z
 
 lemma HasRecipe.substitute (hr : W.HasRecipe r z R) (pr : Promise T (fun n => n) m R)
     (hz : W.Tapped F z T) : W.Substitute T m z (z - variableAt r) := by
@@ -244,6 +243,7 @@ lemma HasRecipe.substitute (hr : W.HasRecipe r z R) (pr : Promise T (fun n => n)
   apply sub_eq_self.mpr
   apply he.zero_iff.mpr
   intro b
+  change W.Tap (variableAt r) (rod (S.core y) b)
   rw [← plot_axis F]
   apply hr.row_line
   filter_upwards [pr.row _ ha,tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (b-a))]
@@ -257,7 +257,7 @@ structure Branch (W : XWorld S v α) (T : Lines F) (x h : ℝ) (f : Fence F)
   left_line : W.Tap l (plot F (f.line x (h-2)))
   right : W.Tapped F r T
   right_line : W.Tap r (plot F (f.flip.line x (h-2)))
-  add {y a : ℝ} : axis F y a ∈ T → W.val y l + W.val y r = W.val y z
+  add {y a : ℝ} : axis F y a ∈ T → (W.yard y).value l + (W.yard y).value r = (W.yard y).value z
 
 variable {f : Fence F}
 
@@ -346,7 +346,7 @@ lemma Tap.weak {x a} (h : W.Tap z (rod x a)) : W.Weak z x a :=
   fun _ hb => h.lower hb.le
 
 lemma Eval.weak {x} (h : W.Eval x z) {a}
-    (g : ‖W.val x z‖ ≤ exp (-a)) : W.Weak z (S.core x) a :=
+    (g : ‖(W.yard x).value z‖ ≤ exp (-a)) : W.Weak z (S.core x) a :=
   fun _ hb => h.tap (g.trans_lt (Real.exp_lt_exp.mpr (neg_lt_neg hb)))
 
 lemma Guard.collect (h : W.Guard z s) :
@@ -407,6 +407,7 @@ lemma Guard.improve (h : W.Guard z s) (hx : W.Eval x z)
     (ex : ∀ k ∈ region s, d+x*k.fst ≤ g k + max (a+⟪u,k⟫) (b+⟪v',k⟫)) :
     W.Can (∫ k, g k ∂Λ F.M) (Lit z (rod (S.core x) d)) := by
   obtain ⟨c,hc⟩ := hx
+  change W.Tap z (rod (S.core x) c) at hc
   rw [← site_core F x] at hc ⊢
   refine h.buy (p := ⟨_,d⟩)
     (t := {⟨u,a⟩,⟨v',b⟩,⟨x • F.H,c⟩}) ?_ ⟨⟨x • F.H,c⟩,by simp,rfl⟩ hg g0 ?_ ?_
@@ -434,7 +435,7 @@ lemma Guard.improve (h : W.Guard z s) (hx : W.Eval x z)
 lemma Guard.transport (h : W.Guard z s) (hx : W.Eval x z)
     (ok : 0 ∈ region s ∨ Away s) {u : F.M} {a : ℝ} (hu : W.Weak z (F.site u) a)
     (d : ℝ) (hd : ∀ k ∈ region s, d+x*k.fst ≤ a+⟪u,k⟫) :
-    ‖W.val x z‖ ≤ exp (-d) := by
+    ‖(W.yard x).value z‖ ≤ exp (-d) := by
   refine exp_test (Real.exp_pos _).le ?_
   intro b hb
   rw [Real.exp_lt_exp,neg_lt_neg_iff] at hb
@@ -447,10 +448,11 @@ lemma Guard.transport (h : W.Guard z s) (hx : W.Eval x z)
       (fun k hk => by cash [hd k hk])
 
 lemma Guard.zero (h : W.Guard z s) (hx : W.Eval x z) (ok : Away s)
-    (empty : region s = ∅) : W.val x z = 0 := by
+    (empty : region s = ∅) : (W.yard x).value z = 0 := by
   refine norm_le_zero_iff.mp (exp_test le_rfl fun a _ => ?_)
   have g := hx
   obtain ⟨b,hb⟩ := g
+  change W.Tap z (rod (S.core x) b) at hb
   rw [← site_core F x] at hb
   exact h.transport hx (.inr ok) hb.weak a (by simp [empty])
 
@@ -471,8 +473,6 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-open Chip
-
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
 
@@ -484,11 +484,11 @@ variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
 /-- Support in U. Demand simultaneous steep taps for any fences covering U. -/
 def BandAt (W : XWorld S v α) (x : ℝ) (F : Frame S) (U : Set F.M) (a : W.A x) :=
   ∀ s : Gates F, U ⊆ region s →
-    ∃ z, W.Eval x z ∧ W.val x z = a ∧ W.Keeps z x s
+    ∃ z, W.Eval x z ∧ (W.yard x).value z = a ∧ W.Keeps z x s
 
 def band (W : XWorld S v α) (x : ℝ) (F : Frame S) (U : Set F.M) : Submodule L (W.A x) where
   carrier := {a | W.BandAt x F U a}
-  zero_mem' := fun _ _ => ⟨0,W.eval_zero x,W.val_zero x,W.keeps_zero _ _⟩
+  zero_mem' := fun _ _ => ⟨0,(W.yard x).eval_zero,(W.yard x).val_zero,W.keeps_zero _ _⟩
   add_mem' := by
     intro a b ha hb s h
     obtain ⟨z,hz,rfl,gz⟩ := ha s h
@@ -500,7 +500,7 @@ def band (W : XWorld S v α) (x : ℝ) (F : Frame S) (U : Set F.M) : Submodule L
     exact ⟨_,hz.smul r,hz.val_smul r,g.smul r⟩
 
 lemma wrong_zero (p : Path U s) (sub : U ⊆ f.side) (hz : W.Eval x z)
-    (h : W.Guard z (insert f.flip s)) : W.val x z = 0 := by
+    (h : W.Guard z (insert f.flip s)) : (W.yard x).value z = 0 := by
   apply h.zero hz
   · rcases p.dichotomy with h0|ha
     · exact ⟨_,Finset.mem_insert_self ..,neg_neg_of_pos (f.zero_mem.mp (sub h0))⟩
@@ -511,9 +511,10 @@ lemma wrong_zero (p : Path U s) (sub : U ⊆ f.side) (hz : W.Eval x z)
 /-- One path's steep taps (even with different center as anchor)
 suffice for support. -/
 lemma Keeps.band (h : W.Keeps z y s) (p : Path U s) (hz : W.Eval x z) :
-    W.val x z ∈ W.band x F U := by
+    (W.yard x).value z ∈ W.band x F U := by
   intro t ht
-  suffices ∃ w, W.Eval x w ∧ W.val x w = W.val x z ∧ W.Keeps w y s ∧ W.Keeps w x t from
+  suffices ∃ w, W.Eval x w ∧ (W.yard x).value w = (W.yard x).value z ∧
+      W.Keeps w y s ∧ W.Keeps w x t from
     let ⟨w,hw,e,_,g⟩ := this
     ⟨w,hw,e,g⟩
   induction t using Finset.induction_on with
@@ -533,11 +534,11 @@ lemma Keeps.band (h : W.Keeps z y s) (p : Path U s) (hz : W.Eval x z) :
       by rw [← e, ← b.add hc, zero, add_zero], c₁ lr,(c₂ ll).insert b.left_steep⟩
 
 lemma band_rep {a : W.A x} (ha : a ∈ W.band x F U) (p : Path U s) :
-    ∃ z, W.Eval x z ∧ W.val x z = a ∧ W.Keeps z x s :=
+    ∃ z, W.Eval x z ∧ (W.yard x).value z = a ∧ W.Keeps z x s :=
   ha _ (by rw [p.eq])
 
 lemma band_all (a : W.A x) : a ∈ W.band x F univ :=
-  let ⟨z,hz,he⟩ := W.exists_eval x a
+  let ⟨z,hz,he⟩ := (W.yard x).exists_eval a
   he ▸ (W.keeps_empty z x).band .start hz
 
 lemma band_empty {a : W.A x} (ha : a ∈ W.band x F ∅) : a = 0 := by
@@ -561,7 +562,8 @@ lemma band_split (h : IsCut U f.u f.b) {a : W.A x} (ha : a ∈ W.band x F U) :
 
 /-- Pre-warm representative with an extra contact. -/
 lemma Keeps.prepareX (h : W.Keeps z x s) (hz : W.Eval x z) (f : Fence F) :
-    ∃ w, W.Eval x w ∧ W.val x w = W.val x z ∧ W.Keeps w x s ∧ W.Contact w x f := by
+    ∃ w, W.Eval x w ∧ (W.yard x).value w = (W.yard x).value z ∧
+      W.Keeps w x s ∧ W.Contact w x f := by
   obtain ⟨T,tap,cap⟩ := h.capture
   obtain ⟨a,ha⟩ := hz
   have hc := Finset.mem_insert_self (axis F x a) T
@@ -580,7 +582,8 @@ lemma band_disjoint (h : IsCut U f.u f.b) (hf : 0 ≤ f.b) {a : W.A x}
   obtain ⟨r,er,eq',gr,warm⟩ := gw.prepareX ew f
   obtain ⟨sl,kl⟩ := keeps_insert.mp gl
   obtain ⟨sr,kr⟩ := keeps_insert.mp gr
-  have high := (el.sub er).zero_iff.mp (by rw [el.val_sub er,eq',eq,sub_self])
+  have high : ∀ b, W.Tap (l - r) (rod (S.core x) b) :=
+    (el.sub er).zero_iff.mp (by rw [el.val_sub er,eq',eq,sub_self])
   obtain ⟨b,hb⟩ := sl.contact.sub warm
   obtain ⟨T,tap,cap⟩ := (kl.sub kr).capture
   apply norm_le_zero_iff.mp

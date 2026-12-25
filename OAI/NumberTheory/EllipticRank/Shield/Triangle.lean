@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Stencil
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Shield.Stencil
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 section
 variable {G : Scale} {κ : Sig G} {C : HX G κ} {X : C.Obj} {f : X.End} {V : X.Sub}

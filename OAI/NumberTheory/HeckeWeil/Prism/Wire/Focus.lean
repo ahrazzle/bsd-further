@@ -8,14 +8,16 @@ public import OAI.NumberTheory.HeckeWeil.Prism.Bose
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
-open T Filter Topology Real MeasureTheory
+open T Filter Topology Real MeasureTheory OAI.NumberTheory.Transcendence.Tensor
 open scoped RealInnerProductSpace
 
 variable {R : Type}
 variable (v : Studio R)
 
 /-- Hub-normalized signal. -/
-def focal : PL Site := (Pair.mk (hub (-1)) (-v.δ)).pl
+def focal (z : Site) := ⟪hub (-1), z⟫ - v.δ
+
+@[fun_prop] lemma continuous_focal : Continuous v.focal := by unfold focal; fun_prop
 
 /-- Active halfspace. -/
 def cut : Set Site := {z | 0 < v.focal z}
@@ -24,14 +26,14 @@ lemma focal_apply (z : Site) : v.focal z = -z.ofLp.1 - v.δ := by
   simp [focal, WithLp.prod_inner_apply, hub, sub_eq_add_neg]
 
 lemma measurableSet_cut : MeasurableSet v.cut :=
-  measurableSet_lt measurable_const v.focal.continuous.measurable
+  measurableSet_lt measurable_const v.continuous_focal.measurable
 
-lemma focal_ne : ∀ᵐ z ∂bose 0, v.focal z ≠ 0 := by
+lemma focal_ne : ∀ᵐ z ∂bose, v.focal z ≠ 0 := by
   rw [ae_iff]
   simp only [not_not, ne_eq]
-  apply withDensity_absolutelyContinuous
+  apply OAI.NumberTheory.RankCircuits.Momentum.ac_ν Site 1
   rw [volume_site, Measure.map_apply (by fun_prop)
-      (measurableSet_eq_fun v.focal.continuous.measurable measurable_const)]
+      (measurableSet_eq_fun v.continuous_focal.measurable measurable_const)]
   refine measure_mono_null (t := {-v.δ} ×ˢ Set.univ) ?_ (by simp)
   intro x hx
   simp only [Set.mem_preimage, Set.mem_ofPred, v.focal_apply] at hx
@@ -40,45 +42,60 @@ lemma focal_ne : ∀ᵐ z ∂bose 0, v.focal z ≠ 0 := by
 variable [Finite R] [Nonempty R]
 
 lemma focal_hinge :
-    ∫ z, (v.focal z)⁺ ∂bose 0 = log ((1 - rexp (-v.δ))⁻¹) := by
-  change ∫ z, (⟪hub (-1), z⟫ - v.δ)⁺ ∂bose 0 = _
+    ∫ z, (v.focal z)⁺ ∂bose = log ((1 - rexp (-v.δ))⁻¹) := by
+  change ∫ z, (⟪hub (-1), z⟫ - v.δ)⁺ ∂bose = _
   have nrm : ‖hub (-1)‖ = 1 := by simp [hub]
-  rw [bose_hinge_zero _ v.δ_pos, nrm, div_one, one_mul,
-      partition_full v.δ_pos]
+  rw [bose_hinge _ v.δ_pos, nrm, div_one, one_mul, log_inv]
 
-lemma hinge_late (f : PL Site) :
-    ∀ᶠ J in atTop, Integrable (fun z => (J * v.focal z + f z)⁺) (bose 0) := by
-  filter_upwards [eventually_gt_atTop (f 0 / v.δ)] with J h
-  let g := J • v.focal + f
-  have hg : g 0 < 0 := by
-    simp [g, v.focal_apply]; linarith [(div_lt_iff₀ v.δ_pos).mp h]
-  apply bose_PL0_zero (f := g ⊔ 0)
-  filter_upwards [g.continuous.continuousAt.eventually (gt_mem_nhds hg)]
-    with z (hz : g z < 0) using max_eq_right hz.le
+/-- The two taps use affine terms with a common threshold. -/
+def signal (x : Plane) (c : ℝ) (z : Site) := chart x z + c
 
-lemma majorant (f : PL Site) :
-    ∃ J, 0 ≤ J ∧ Integrable (fun z => (J * v.focal z + |f z|)⁺) (bose 0) := by
-  obtain ⟨J, h, k⟩ := ((eventually_ge_atTop 0).and (v.hinge_late (f ⊔ -f))).exists
-  exact ⟨J, h, k⟩
+@[fun_prop] lemma continuous_signal (x : Plane) (c : ℝ) : Continuous (signal x c) := by
+  unfold signal chart
+  fun_prop
 
-lemma integrableOn_cut (f : PL Site) :
-    IntegrableOn f v.cut (bose 0) := by
-  obtain ⟨J, h, k⟩ := v.majorant f
-  refine k.restrict.mono' f.continuous.aestronglyMeasurable ?_
+lemma hinge_late (x : Plane) (c : ℝ) :
+    ∀ᶠ J in atTop, Integrable (fun z => (J * v.focal z + signal x c z)⁺) bose := by
+  filter_upwards [eventually_gt_atTop (c / v.δ)] with J h
+  have ht : 0 < J * v.δ - c := sub_pos.mpr ((div_lt_iff₀ v.δ_pos).mp h)
+  have hi (i) := integrable_hinge (J • hub (-1) + posn x i) ht
+  convert! (hi false).sup (hi true) using 1
+  funext z
+  simp only [Pi.sup_apply, inner_add_left, real_inner_smul_left, focal, signal, chart,
+    mul_sub, posPart_def]
+  grind
+
+lemma majorant (x : Plane) (c : ℝ) :
+    ∃ J, 0 ≤ J ∧ Integrable (fun z => (J * v.focal z + |signal x c z|)⁺) bose := by
+  obtain ⟨J, h, k⟩ := ((eventually_ge_atTop 0).and (v.hinge_late x |c|)).exists
+  refine ⟨J, h, k.mono' (Continuous.aestronglyMeasurable (by unfold posPart; fun_prop)) (.of_forall fun z => ?_)⟩
+  rw [Real.norm_of_nonneg (posPart_nonneg _), posPart_def, posPart_def]
+  have hn : 0 ≤ chart x z := by
+    unfold chart
+    exact (show 0 ≤ ⟪posn x true, z⟫ by simp [posn, dest, cloud]).trans (le_max_right _ _)
+  exact sup_le_sup (add_le_add le_rfl ((abs_add_le (chart x z) c).trans_eq
+    (by rw [abs_of_nonneg hn]; rfl))) le_rfl
+
+lemma integrableOn_cut (x : Plane) (c : ℝ) :
+    IntegrableOn (signal x c) v.cut bose := by
+  obtain ⟨J, h, k⟩ := v.majorant x c
+  refine k.restrict.mono' (continuous_signal x c).aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem v.measurableSet_cut] with z (hz : 0 < v.focal z)
   rw [Real.norm_eq_abs]
   exact (le_add_of_nonneg_left (mul_nonneg h hz.le)).trans (le_max_left _ _)
 
-lemma focus_limit (f : PL Site) :
-    Tendsto (fun J => (∫ z, (J * v.focal z + f z)⁺ ∂bose 0) -
-      J * log ((1 - rexp (-v.δ))⁻¹)) atTop (𝓝 (∫ z in v.cut, f z ∂bose 0)) := by
-  let F J z := (J * v.focal z + f z)⁺ - (J * v.focal z)⁺
-  obtain ⟨k, hk, m⟩ := v.majorant f
+lemma focus_limit (x : Plane) (c : ℝ) :
+    Tendsto (fun J => (∫ z, (J * v.focal z + signal x c z)⁺ ∂bose) -
+      J * log ((1 - rexp (-v.δ))⁻¹)) atTop (𝓝 (∫ z in v.cut, signal x c z ∂bose)) := by
+  let F J z := (J * v.focal z + signal x c z)⁺ - (J * v.focal z)⁺
+  obtain ⟨k, hk, m⟩ := v.majorant x c
   rw [← integral_indicator v.measurableSet_cut]
-  refine Tendsto.congr' (f₁ := fun J => ∫ z, F J z ∂bose 0) ?_
+  refine Tendsto.congr' (f₁ := fun J => ∫ z, F J z ∂bose) ?_
     (tendsto_integral_filter_of_dominated_convergence _ ?_ ?_ m ?_)
-  · filter_upwards [v.hinge_late f, v.hinge_late 0, eventually_ge_atTop 0] with J h g hj
-    simp only [PL.zero_apply, add_zero] at g
+  · filter_upwards [v.hinge_late x c, eventually_ge_atTop 0] with J h hj
+    have g : Integrable (fun z => (J * v.focal z)⁺) bose := by
+      have h₀ : Integrable (fun z => (v.focal z)⁺) bose := integrable_hinge _ v.δ_pos
+      simpa [posPart_def, mul_max_of_nonneg _ _ hj] using h₀.const_mul J
     rw [integral_sub h g, ← v.focal_hinge, ← integral_const_mul]
     simp [posPart, mul_max_of_nonneg _ _ hj]
   · refine Eventually.of_forall fun J => ?_
@@ -88,7 +105,7 @@ lemma focus_limit (f : PL Site) :
     rw [Real.norm_eq_abs]
     unfold F
     generalize v.focal z = t
-    generalize f z = a
+    generalize signal x c z = a
     rcases le_total 0 t with p | n
     · refine le_trans ?_ ((le_add_of_nonneg_left (mul_nonneg hk p)).trans (le_max_left _ _))
       grind [posPart_def]
@@ -97,7 +114,7 @@ lemma focus_limit (f : PL Site) :
       grind [posPart_def]
   · filter_upwards [v.focal_ne] with z hz
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop (-f z / v.focal z), eventually_ge_atTop 0] with J h hj
+    filter_upwards [eventually_ge_atTop (-signal x c z / v.focal z), eventually_ge_atTop 0] with J h hj
     rcases lt_or_gt_of_ne hz with hneg | hpos
     · rw [Set.indicator_of_notMem (show z ∉ v.cut from not_lt.mpr hneg.le)]
       rw [div_le_iff_of_neg hneg] at h
@@ -108,13 +125,10 @@ lemma focus_limit (f : PL Site) :
       have := mul_nonneg hj hpos.le
       unfold F; rw [posPart_eq_self.mpr this, posPart_eq_self.mpr (by linarith)]; ring
 
-/-- Tap envelope plus offset. -/
-def signal (x) c := chart x + PL.const c
-
 lemma amount_limit (x) (c) :
     Tendsto (fun J => amount (R := R) x J (v.t J + c) - J * v.Rlog) atTop
-      (𝓝 (v.d * ∫ z in v.cut, signal x c z ∂bose 0)) := by
-  refine ((v.focus_limit (signal x c)).const_mul _).congr fun J => ?_
+      (𝓝 (v.d * ∫ z in v.cut, signal x c z ∂bose)) := by
+  refine ((v.focus_limit x c).const_mul _).congr fun J => ?_
   rw [amount, Rlog, mul_left_comm J v.d, mul_sub]
   congr 2
   refine integral_congr_ae (.of_forall fun z => congrArg posPart ?_)

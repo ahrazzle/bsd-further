@@ -22,15 +22,15 @@ open First Tape Filter Set C04.FA OAI.NumberTheory.HeckeWeil.AR
 /-- Clipping all field prices to a common rate. -/
 structure Ceiling (E : Curve) (C D : ℝ) : Prop where
   jet : 3 * E.jetC + 1 ≤ D
-  field (k : ℕ) (B : Box) : C * B.h * (fieldLog (E.packetField k) + Real.log (2/B.ell)) ≤
-    D * (k+1) * B.allowance
+  field (k : ℕ) (B : Box)
+    : C * B.h * (fieldLog (E.packetField k) + Real.log (2 / B.ell)) ≤ D * (k + 1) * B.allowance
 
 variable {E : Curve} {C D : ℝ}
 
 lemma Ceiling.pos (c : Ceiling E C D) : 0 < D :=
   lt_of_lt_of_le (by have := E.jetC_nonneg; positivity) c.jet
 
-lemma exists_ceiling [OAI.NumberTheory.RankCircuits.PlaceAPI] [Curve.PacketFields] (E : Curve) (C : ℝ) :
+lemma exists_ceiling (E : Curve) (C : ℝ) :
     ∃ D, Ceiling E C D := by
   obtain ⟨r,hr⟩ := E.packet_fieldLog
   have hr0 : 0 ≤ r := by simpa using (fieldLog_nonneg _).trans (hr 0)
@@ -55,7 +55,7 @@ lemma rate_nonneg {a d : ℝ} (P : E.Point KB) (hd : 0 ≤ d) (ha : d ≤ a) :
 
 namespace Page.Valid
 
-variable [JetRowThm] {T : First} {ι : Type} [Fintype ι] [DecidableEq ι]
+variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι]
 variable {p : Page T E ι} (hp : p.Valid) {B : Box} {w : ℝ} {U : Event ι}
 variable {P : ι → E.Point KB}
 
@@ -116,7 +116,6 @@ lemma hom_desc (I) (hI : I ≤ B.band) :
     hp.len_desc hw S hP hU, hp.len_desc hw' S hP hU, Box.h_withBand, Box.band_withBand]
   apply le_of_eq
   field_simp
-
 
 lemma step_desc {s} (hs : 0 ≤ s) (q) :
     T.Step q s (p.event w B S (fun _ => P) U) (p.event (w+s) B S (fun _ => P) U) where

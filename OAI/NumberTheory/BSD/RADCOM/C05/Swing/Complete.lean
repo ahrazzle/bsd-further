@@ -33,7 +33,8 @@ public theorem Basic.hull (h : O.Basic) (P : O.Path) : Nonempty P.Hull := by
     len_zero := h.path_r_bot P
     len_shift _ _ := by ring
     shift_mono _ := monotone_id
-    monotone_shift _ := monotone_const }
+    monotone_shift _ := monotone_const
+  }
   obtain ⟨Y, _, _, _, _, f, hf, hd⟩ := d1_exists X
   let : SortMetric Y := rankSortMetric _ dist_d1
   let : OrderClosedTopology Y := SortMetric.closed
@@ -41,10 +42,13 @@ public theorem Basic.hull (h : O.Basic) (P : O.Path) : Nonempty P.Hull := by
   let : BoundedOrder Y := {
     bot := f bot
     top := f top
-    bot_le y := hd.induction_on y (isClosed_le continuous_const continuous_id')
-      (fun x => hf.mono (show bot ≤ x from (bot_le : (⊥ : O.Term) ≤ x)))
-    le_top y := hd.induction_on y (isClosed_le continuous_id' continuous_const)
-      (fun x => hf.mono (show x ≤ top from (le_top : (x : O.Term) ≤ ⊤))) }
+    bot_le y :=
+      hd.induction_on y (isClosed_le continuous_const continuous_id')
+        (fun x => hf.mono (show bot ≤ x from (bot_le : (⊥ : O.Term) ≤ x)))
+    le_top y :=
+      hd.induction_on y (isClosed_le continuous_id' continuous_const)
+        (fun x => hf.mono (show x ≤ top from (le_top : (x : O.Term) ≤ ⊤)))
+  }
   let : RankLat Y := RankLat.of _ ((hf.len bot).trans (h.path_r_bot P)) dist_d1
   let cut (U : O.Term) := if hu : P.Named U then f ⟨U, hu⟩ else ⊥
   have e {U} (hu : P.Named U) : cut U = f ⟨U, hu⟩ := dite_eq_left hu

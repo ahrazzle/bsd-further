@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Spacing
@@ -23,8 +24,7 @@ lemma through (x : Ade K) (u : (Ade K)ˣ) :
 local notation "rat" => GL2.map (Ade.diag (K := K))
 
 /-- Tentative representative leaving an upper entry free. -/
-private def ladder (s : ℝ) (x : Ade K) (n : ℤ) : G :=
-  upper x * diagA (Ade.dial K s ^ n)
+private def ladder (s : ℝ) (x : Ade K) (n : ℤ) : G := upper x * diagA (Ade.dial K s ^ n)
 
 private lemma weak (K : Type) [Field K] [NumberField K] {s : ℝ} (hs : 0 < s) :
     ∃ C : Set (GL2 (Ade K)), IsCompact C ∧
@@ -91,7 +91,7 @@ private lemma tiny_row (hs : 0 < s) {P : Ade K × Ade K → Prop}
 
 /-- For tiny bottom row and bounded b, this element cannot be a nonzero principal adele. -/
 private def guardVal (v : Ade K × Ade K) (b : G × Ade K) : Ade K :=
-  (v.1 * b.1.b + v.2 * b.1.d)^2 * b.2 * b.1.det⁻¹.val
+  (v.1 * b.1.b + v.2 * b.1.d) ^ 2 * b.2 * b.1.det⁻¹.val
 
 private lemma guarded {S : Set (G × Ade K)} (hS : IsCompact S) :
     ∀ᶠ v : Ade K × Ade K in 𝓝 0,

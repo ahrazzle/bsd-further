@@ -11,10 +11,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 
-open NumberField
-
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-  [NormedAlgebra (Cp p) A] {K : Type} [Field K] [NumberField K]
+variable
+  {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
+  {K : Type} [Field K] [NumberField K]
 
 namespace WPrism
 
@@ -45,7 +44,8 @@ private lemma Xi_head (j : Shift J) :
     Real.exp_neg, Real.exp_log (W.q_pos p)]
 
 variable (A) in
-@[expose] def wmap : P.R →+* W p A := (W.scalar A).comp P.map
+@[expose]
+def wmap : P.R →+* W p A := (W.scalar A).comp P.map
 
 lemma Xi_regular (j : Shift J) : IsRegular (P.wmap A (P.Xi j)) := by
   apply W.scalar_regular_head
@@ -62,11 +62,11 @@ lemma Xi_dvd (j : Shift J) (x : W p A) :
   exact P.ζ_Xi j
 
 variable (A) in
-@[expose] def overMap : P.T →+* Over K (W p A) := Over.map (P.wmap A)
+@[expose]
+def overMap : P.T →+* Over K (W p A) := Over.map (P.wmap A)
 
-
-@[expose] def color (v : FinEmb K p) (i : Node K J) : FinEmb K p :=
-  PrismRaw.changeColor v i.2
+@[expose]
+def color (v : FinEmb K p) (i : Node K J) : FinEmb K p := PrismRaw.changeColor v i.2
 
 lemma color_eval (i : Node K J) (x : P.T) :
     W.branchEval (color v i) i.1.val (P.overMap A x) =
@@ -89,7 +89,6 @@ lemma overMap_beta_regular (i : Node K J) :
     exact Finset.dvd_prod_of_mem (fun σ => P.overMap A (P.β (i.1,σ))) (Finset.mem_univ i.2)
   exact ((hy ▸ Over.regular_ofL K (P.Xi_regular _)) :
       IsRegular (P.overMap A (P.β i) * y)).of_mul_left
-
 
 private lemma color_at (i : Node K J) (x : Over K (W p A)) :
     W.branchEval (color v i) i.1.val x =
@@ -116,7 +115,6 @@ lemma branch_eq (i : Node K J) :
 lemma mem_branch_pow (i : Node K J) (n : ℕ) (x : Over K (W p A)) :
     x ∈ W.branch (color v i) i.1.val ^ n ↔ P.overMap A (P.β i) ^ n ∣ x := by
   rw [P.branch_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-
 
 /-- Cancel scalar not vanishing in branch. -/
 lemma beta_cancel (i : Node K J) (t : P.T) (ht : P.eval i t ≠ 0)

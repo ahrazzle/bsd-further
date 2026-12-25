@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
@@ -9,12 +10,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.GK
 open Nat (Primes)
 
-
 variable {R : Type*} [CommRing R] {P f : R} {n : ℕ}
 
 /-- f behaves like an nth power times a unit at P. -/
 def Cavity (n : ℕ) (P f : R) : Prop :=
-  ∃ a b c d : R, b ≠ 0 ∧ ¬ P ∣ c ∧ ¬ P ∣ d ∧ f * d * b^n = c * a^n
+  ∃ a b c d : R, b ≠ 0 ∧ ¬ P ∣ c ∧ ¬ P ∣ d ∧ f * d * b ^ n = c * a ^ n
 
 lemma Cavity.of_mul {s : R} (hP : Prime P) (hs : ¬ P ∣ s)
     (h : Cavity n P (f*s)) : Cavity n P f := by
@@ -49,25 +49,27 @@ lemma Cavity.dvd_pow [IsDomain R] [WfDvdMonoid R] (h : Cavity n P f) (hP : Prime
 variable {K : Type*} [Field K]
 
 /-- In the embedded fraction field. -/
-def fraction (i : R →+* K) (x : K) : Prop :=
-  ∃ a b : R, b ≠ 0 ∧ x * i b = i a
+def fraction (i : R →+* K) (x : K) : Prop := ∃ a b : R, b ≠ 0 ∧ x * i b = i a
 
 /-- Localization as subring of K. -/
 def apart (i : R →+* K) (hP : Prime P) : Subring K where
   carrier := {x | ∃ a b, ¬ P ∣ b ∧ x * i b = i a}
-  one_mem' := ⟨1,1,hP.not_dvd_one,one_mul _⟩
-  zero_mem' := ⟨0,1,hP.not_dvd_one, by rw [zero_mul,map_zero]⟩
+  one_mem' := ⟨1, 1, hP.not_dvd_one, one_mul _⟩
+  zero_mem' := ⟨0, 1, hP.not_dvd_one, by simp⟩
   neg_mem' := by
-    rintro x ⟨a,b,h,e⟩
-    exact ⟨-a,b,h, by rw [neg_mul,e,map_neg]⟩
+    rintro x ⟨a, b, h, e⟩
+    exact ⟨-a, b, h, by simp [e]⟩
   mul_mem' := by
-    rintro x y ⟨a,b,h,e⟩ ⟨c,d,k,g⟩
-    exact ⟨a*c,b*d,hP.not_dvd_mul h k, by rw [map_mul,mul_mul_mul_comm,e,g,map_mul]⟩
+    rintro x y ⟨a, b, h, e⟩ ⟨c, d, k, g⟩
+    exact ⟨a * c, b * d, hP.not_dvd_mul h k, by rw [map_mul, mul_mul_mul_comm, e, g, map_mul]⟩
   add_mem' := by
-    rintro x y ⟨a,b,h,e⟩ ⟨c,d,k,g⟩
-    exact ⟨a*d+c*b,b*d,hP.not_dvd_mul h k, by
-      rw [map_add,map_mul,map_mul,map_mul,add_mul,← mul_assoc,e,mul_comm (i b) (i d),
-        ← mul_assoc,g]⟩
+    rintro x y ⟨a, b, h, e⟩ ⟨c, d, k, g⟩
+    exact ⟨
+      a * d + c * b,
+      b * d,
+      hP.not_dvd_mul h k,
+      by simp only [map_add, map_mul, add_mul, ← e, ← g]; ring
+    ⟩
 
 lemma fraction.apart_or_inv [IsDomain R] [WfDvdMonoid R] {i : R →+* K}
     (hi : Function.Injective i) (hP : Prime P)
@@ -102,13 +104,14 @@ lemma cavity_apart {i : R →+* K} (hi : Function.Injective i) (hP : Prime P)
   ac_rfl
 
 /-- A valuation on T induced by P. -/
-def apartVal [IsDomain R] [WfDvdMonoid R] {i : R →+* K}
-    (hi : Function.Injective i) (hP : Prime P) {T : Type*} [Field T] {j : T →+* K}
-    (h : ∀ x, fraction i (j x)) : ValuationSubring T where
+def apartVal
+    [IsDomain R] [WfDvdMonoid R]
+    {i : R →+* K} (hi : Function.Injective i)
+    (hP : Prime P)
+    {T : Type*} [Field T]
+    {j : T →+* K} (h : ∀ x, fraction i (j x))
+    : ValuationSubring T where
   toSubring := (apart i hP).comap j
-  mem_or_inv_mem' x := by
-    change j x ∈ apart i hP ∨ j (x⁻¹) ∈ apart i hP
-    rw [map_inv₀]
-    exact (h x).apart_or_inv hi hP
+  mem_or_inv_mem' x := by simpa [Subring.mem_comap] using (h x).apart_or_inv hi hP
 
 end OAI.NumberTheory.RankCircuits.XL.GK

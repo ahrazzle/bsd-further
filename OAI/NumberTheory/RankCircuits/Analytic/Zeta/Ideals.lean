@@ -38,8 +38,7 @@ lemma mass_inv (J : FI K) : mass J⁻¹ = -mass J := by
   rw [← mass_mul, inv_mul_cancel, mass, Units.val_one, map_one, Rat.cast_one, log_one]
 
 def dual (J : FI K) : FI K :=
-  Units.mk0 (FractionalIdeal.dual ℤ ℚ J.val)
-    (FractionalIdeal.dual_ne_zero _ _ J.ne_zero)
+  Units.mk0 (FractionalIdeal.dual ℤ ℚ J.val) (FractionalIdeal.dual_ne_zero _ _ J.ne_zero)
 
 lemma dual_dual (J : FI K) : dual (dual J) = J :=
   Units.ext (FractionalIdeal.dual_dual ..)
@@ -65,8 +64,9 @@ lemma mass_dual (J : FI K) :
   ring
 
 def prin : Kˣ →* FI K where
-  toFun x := Units.mk0 (FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K))
-    (FractionalIdeal.spanSingleton_ne_zero_iff.mpr x.ne_zero)
+  toFun x :=
+    Units.mk0 (FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K))
+      (FractionalIdeal.spanSingleton_ne_zero_iff.mpr x.ne_zero)
   map_one' := Units.ext FractionalIdeal.spanSingleton_one
   map_mul' _ _ := Units.ext (FractionalIdeal.spanSingleton_mul_spanSingleton ..).symm
 

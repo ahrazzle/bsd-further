@@ -13,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open SQ Eng St Param Filter Collision ScaleSeq
@@ -33,7 +31,6 @@ variable {F : Cab z} {k : Steps z} {ε : ℝˢ} {w : ℝ}
 local notation "X(" G ")" => x z.rankR (Gear.m G) 0
 
 section
-omit [PlaceAPI]
 
 lemma marker_rate (G : Gear z.rankR) :
     G.m * (rate z X(G) - rate z (y 0)) = G.charge := by
@@ -64,7 +61,7 @@ def Freight (F : Cab z) (G : Gear z.rankR) (ε : ℝˢ) : Prop :=
     AnchorPay z.torque deskScale ε (std G.m) (std (G.charge*w)) boot
       (F.spine X(G) k) (F.spine (y 0) k)
 
-theorem Lit.freight [Passage] [PassagePlus] (r : F.Lit) (G : Gear z.rankR) :
+theorem Lit.freight (r : F.Lit) (G : Gear z.rankR) :
     ∀ᶠ ε in Slow, F.Freight G ε := by
   have hi := r.ladder X(G) rfl
   have lo := r.ladder (y 0) rfl

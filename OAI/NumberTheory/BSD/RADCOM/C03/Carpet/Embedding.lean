@@ -48,16 +48,6 @@ lemma graph (f : S.Hom A B) : e.cut (P.graph f) = Q.graph f := by
   rw [Carpet.graph, map, top]
   rfl
 
-lemma left (A) (y : P.Cut B) :
-    e.cut (P.left A y) = Q.left A (e.cut y) := by
-  rw [Carpet.left, map, right]
-  rfl
-
-lemma box (x : P.Cut A) (y : P.Cut B) :
-    e.cut (P.box x y) = Q.box (e.cut x) (e.cut y) := by
-  rw [Carpet.box, inf, right, left]
-  rfl
-
 def refl (P : Carpet S) : P.Emb P where
   cut x := x
   top _ := rfl
@@ -65,6 +55,14 @@ def refl (P : Carpet S) : P.Emb P where
   len_cut _ := rfl
   map _ _ := rfl
   right _ _ := rfl
+
+def trans (e : P.Emb Q) (f : Q.Emb R) : P.Emb R where
+  cut x := f.cut (e.cut x)
+  top _ := by rw [top, top]
+  sup _ _ := by rw [sup, sup]
+  len_cut _ := by rw [len_cut, len_cut]
+  map _ _ := by rw [map, map]
+  right _ _ := by rw [right, right]
 
 namespace Better
 variable {e} (h : e.Better)
@@ -87,10 +85,5 @@ lemma standard (hs : P.Standard) : Q.Standard where
 end Better
 
 end Emb
-
-theorem extend_ready [Theory] {N} (h : P.Input N) (hs : P.Standard) :
-    ∃ Q : Carpet S, Q.Input N ∧ Q.Ready ∧ Q.Upper ∧ ∃ e : P.Emb Q, e.Better := by
-  obtain ⟨Q, hQ, hu, e, he⟩ := Theory.extend h
-  exact ⟨Q, hQ, hQ.ready (he.standard hs), hu, e, he⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet

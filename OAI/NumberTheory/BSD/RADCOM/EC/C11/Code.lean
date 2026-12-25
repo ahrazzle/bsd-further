@@ -17,11 +17,9 @@ open CategoryTheory AG AG.Space
 
 variable {I J K : Type} {X Y : Space KB} {R : LR KB}
 
-def evalT : M.Fn →ₐ[KB] (Γ → KB) :=
-  AlgHom.pi fun x => Fn.eval (torpt x)
+def evalT : M.Fn →ₐ[KB] (Γ → KB) := AlgHom.pi fun x => Fn.eval (torpt x)
 
-def evalTs : (mp I).Fn →ₐ[KB] ((I → Γ) → KB) :=
-  AlgHom.pi fun a => Fn.eval (torspt a)
+def evalTs : (mp I).Fn →ₐ[KB] ((I → Γ) → KB) := AlgHom.pi fun a => Fn.eval (torspt a)
 
 lemma evalT_apply (s : M.Fn) (x : Γ) :
     evalT s x = s (torpt x) := rfl
@@ -57,8 +55,7 @@ lemma IsTwist.comap_tor {L : Line M} {d : ℤ} (h : IsTwist L d)
   rw [evalT_apply, ← value_tor]
   exact comap_const (tor x) (h.pull_tor x) hs
 
-def code (L : Line M) : Submodule KB (Γ → KB) :=
-  (L.sects.restrictScalars KB).map evalT.toLinearMap
+def code (L : Line M) : Submodule KB (Γ → KB) := (L.sects.restrictScalars KB).map evalT.toLinearMap
 
 section
 
@@ -87,7 +84,6 @@ lemma evalTLin_surjective (L : Line M) : Function.Surjective (evalTLin L) := by
   exact ⟨⟨s,h⟩, rfl⟩
 
 end
-
 
 def codeP (L : Line (mp I)) : Submodule KB ((I → Γ) → KB) :=
   (L.sects.restrictScalars KB).map evalTs.toLinearMap

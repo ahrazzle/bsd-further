@@ -18,10 +18,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09
 namespace Wave
 
 def biscale (x y : ℝ) (u : Wave) : Wave where
-  q := Real.exp ((x+y)/2) • u.q
-  b := Real.exp ((x+y)/2) * u.b
-  left := u.left + (x-y)
-  right := u.right + (x-y)
+  q := Real.exp ((x + y) / 2) • u.q
+  b := Real.exp ((x + y) / 2) * u.b
+  left := u.left + (x - y)
+  right := u.right + (x - y)
   amp := by
     rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, mul_left_comm]
     exact mul_le_mul_of_nonneg_left u.amp (Real.exp_pos _).le
@@ -58,7 +58,6 @@ lemma star_biscale :
     star (w.biscale x y) = (star w).biscale y x := by
   apply Wave.ext <;> simp [add_comm x y] <;> ring
 
-
 @[simp] lemma mass_biscale :
     (w.biscale x y).mass = Real.exp y * w.mass := by
   rw [w.biscale_eq x y ⊤, mass_scale, mass_rt, max_eq_right (Real.exp_pos _).le]
@@ -92,13 +91,11 @@ def biscale (x y : ℝ) : Packet → Packet := fold (fun w => (w.biscale x y).pa
     (p+t).biscale x y = p.biscale x y + t.biscale x y :=
   fold_add _ _ _
 
-
 variable (p : Packet) (x y : ℝ)
 
 lemma biscale_eq (G : QGroup) :
     p.biscale x y = (p.rt (Z.tau (x-y) : Z G)).scale (Real.exp y) := by
   induction p <;> simp [Wave.biscale_eq _ _ _ G, *]
-
 
 @[simp] lemma q_biscale : (p.biscale x y).q = Real.exp ((x+y)/2) • p.q := by
   induction p <;> simp [*, smul_add]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import OAI.NumberTheory.RankCircuits.LT.Base.Ground
@@ -6,7 +7,6 @@ import OAI.Algebra.Order.MultiplicationBounds
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
-
 
 open XL Seed North
 open Filter Topology IsUltrametricDist
@@ -62,9 +62,7 @@ lemma ej_rat' (x : ℚ) : ej x = 1 ↔ ∀ p : Nat.Primes, ‖(x : ℚ_[p])‖ �
     Padic.norm_natCast_lt_one_iff.mpr hd
   exact (eq.ge.trans (mul_le_of_le_one_left (norm_nonneg _) le)).not_gt lt
 
-
-def Slice (x : ℚ_[p]) (r : ℚ) : Prop :=
-  ‖x - r‖ ≤ 1 ∧ ∀ q : Nat.Primes, q ≠ p → ‖(r : ℚ_[q])‖ ≤ 1
+def Slice (x : ℚ_[p]) (r : ℚ) : Prop := ‖x - r‖ ≤ 1 ∧ ∀ q : Nat.Primes, q ≠ p → ‖(r : ℚ_[q])‖ ≤ 1
 
 lemma exists_slice (x : ℚ_[p]) : ∃ r, Slice x r := by
   let t := (p.val : ℚ_[p])
@@ -90,9 +88,7 @@ lemma exists_slice (x : ℚ_[p]) : ∃ r, Slice x r := by
       one_pow, div_one]
     apply norm_natCast_le_one
 
-
-def low (x : ℚ_[p]) : ℂ :=
-  (ej (exists_slice x).choose)⁻¹
+def low (x : ℚ_[p]) : ℂ := (ej (exists_slice x).choose)⁻¹
 
 lemma Slice.value {x : ℚ_[p]} {r : ℚ} (h : Slice x r) :
     low x = (ej r)⁻¹ := by
@@ -129,8 +125,6 @@ lemma low_add (x y : ℚ_[p]) : low (x+y) = low x * low y := by
       exact plus (h.2 q e) (j.2 q e)
   rw [this.value,h.value,j.value,Rat.cast_add,ej.map_add_eq_mul,mul_inv]
 
-
-
 end Flute
 
 namespace Ground
@@ -139,10 +133,11 @@ open Flute
 def ψ (r : Row) : AddChar (Ground r) ℂ :=
   match r with
   | none => ej
-  | some _ =>
-    { toFun := low
-      map_zero_eq_one' := low_eq_one.mpr (by simp)
-      map_add_eq_mul' := low_add }
+  | some _ => {
+    toFun := low
+    map_zero_eq_one' := low_eq_one.mpr (by simp)
+    map_add_eq_mul' := low_add
+  }
 
 lemma ψ_none (x : ℝ) :
     ψ none x = Complex.exp (x * (2 * Real.pi * Complex.I)) := rfl
@@ -184,7 +179,6 @@ lemma ψ_nontrivial (r : Row) : ∃ x, ψ r x ≠ 1 := by
   | some p =>
     obtain ⟨x,h⟩ := NormedField.exists_lt_norm ℚ_[p] 1
     exact ⟨x, mt ψ_some_one.mp h.not_ge⟩
-
 
 /-- Finite form of the product formula for additive characters. -/
 lemma prod_ψ (s : Finset Row) (h : none ∈ s) (x : ℚ)

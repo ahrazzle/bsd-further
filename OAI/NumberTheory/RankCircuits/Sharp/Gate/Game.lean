@@ -184,6 +184,7 @@ lemma mono (hx : Integer a x) (h : a ≤ b) : Integer b x := by
 lemma zero : Integer a (0 : Ω → K) :=
   fun _ => ⟨0,by simp,by simpa using (exp_pos a).le⟩
 
+
 lemma sub (hx : Integer a x) (hy : Integer a y) : Integer (a+1) (x-y) := by
   intro i
   obtain ⟨z,e,g⟩ := hx i

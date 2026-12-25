@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
@@ -11,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.AG.Tensor
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Serre
 import OAI.NumberTheory.BSD.RADCOM.EC.H.TwistExtension
 
-/-! AmpleFacts provider. -/
+/-! Box products of theta are ample; their sections are spanned by products. -/
 
 noncomputable section
 
@@ -69,8 +70,7 @@ lemma sample_injective :
       rw [Line.pull_nsmul, Line.pull_nsmul, theta, Curve.theta_pt, smul_zero, smul_zero]
   exact fun _ _ k => ((n • boxL x).Γiso e.symm).injective (h k)
 
-def gen (u : I → (n • (2 • theta)).sects) : (n • boxL x).sects :=
-  ⟨boxGen x n u, boxGen_mem x n u⟩
+def gen (u : I → (n • (2 • theta)).sects) : (n • boxL x).sects := ⟨boxGen x n u, boxGen_mem x n u⟩
 
 lemma gen_eval (u : I → (n • (2 • theta)).sects) (j : I → J) :
     ev _ (samples x y) (gen x n u) j = ∏ i, ev _ y (u i) (j i) := by
@@ -91,7 +91,7 @@ lemma gen_delta [DecidableEq (I → J)] (j : I → J) :
   rw [Pi.single_eq_of_ne hne]
   exact Finset.prod_eq_zero (Finset.mem_univ i) (Pi.single_eq_of_ne hi _)
 
-lemma box_span :
+public lemma box_span :
     (n • boxL x).sects.restrictScalars KB =
       Submodule.span KB (Set.range (boxGen x n)) := by
   classical
@@ -138,20 +138,14 @@ lemma presentable_of_ample {L : Line X} (h : L.AmpleCover) : C11.Presentable X :
   exact ⟨⟨_,_,U,p * Mat.perm X.Fn e,f⟩,
     ⟨mul_mem hp (perm_mem U e),hm'⟩,hf,he⟩
 
-variable [Cohigher] [Curve.ThetaPositive]
-
-lemma polar : (boxL x).Polar := by
+public lemma polar : (boxL x).Polar := by
   rw [boxL_pullback]
   apply Line.Polar.pull _ (asIso (axes x))
-  exact Cohigher.polarized_pi (fun _ => 2 • theta) (fun _ =>
+  exact Line.polar_pi (fun _ => 2 • theta) (fun _ =>
     (Curve.aux.theta_polar KB).nsmul (by decide))
 
-public theorem provide_ampleFacts : AmpleFacts where
-  presentable _ _ {_} _ _ V := presentable_of_ample (polar axis).ample V
-  span := box_span
-  mono x _ := (polar x).ample.eventually_mono
-  epi x _ := (polar x).ample.eventually_epi
-  extend x _ := (polar x).eventually_extend
-  lift x _ := (polar x).eventually_lift
+public theorem presentable (I : Type) [Fintype I] : C11.Presentable (mp I) := by
+  intro _ _ _ V
+  exact presentable_of_ample (polar axis).ample V
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

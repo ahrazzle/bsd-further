@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
@@ -81,8 +80,6 @@ instance : AllLegal (r.Paint B) :=
 
 @[legal] theorem legal_lock : Legal (@lock z r) := by
   legal_intro T B hB d h; exact h.2.2.2.2
-
-@[legal] theorem legal_raw : Legal (@raw z r) := by unfold raw; legal
 
 /-- Zone realized by this recipe. -/
 def read (d : r.Paint B) (m : Mill z) : m.C.Zone B :=

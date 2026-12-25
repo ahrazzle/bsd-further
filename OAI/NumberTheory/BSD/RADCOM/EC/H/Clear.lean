@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Kill
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Chart
@@ -14,7 +15,6 @@ all positive-degree Čech cohomology for a basic cover vanishes.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -22,23 +22,24 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Cech
 
 variable {L : Line X} {s : X.Fn} {U : X.Sub} {V : Bundle X m}
 variable {T : ι → X.Sub} {n : ℕ}
 
-private theorem common_den {D : Type} [CommMonoid D] {J : Type} [Finite J]
-    (P : J → D → Prop)
-    (h : ∀ j, ∃ d, ∀ e, P j (d*e)) : ∃ d, ∀ j, P j d := by
+private theorem common_den
+    {D : Type} [CommMonoid D]
+    {J : Type} [Finite J]
+    (P : J → D → Prop) (h : ∀ j, ∃ d, ∀ e, P j (d * e))
+    : ∃ d, ∀ j, P j d := by
   cases nonempty_fintype J
   choose d hd using h
-  refine ⟨∏ j, d j,fun j => ?_⟩
-  obtain ⟨e,he⟩ := Finset.dvd_prod_of_mem d (Finset.mem_univ j)
+  refine ⟨∏ j, d j, fun j => ?_⟩
+  obtain ⟨e, he⟩ := Finset.dvd_prod_of_mem d (Finset.mem_univ j)
   exact he.symm ▸ hd j e
 
 lemma cxMap_twist_val (hs : s ∈ L.sects) (c : (complex V T).obj n)
@@ -174,8 +175,8 @@ lemma eq_zero_affine (hX : X.IsAffine) (hT : BasicCover T)
   exact ((show IsUnit (f y) from hj).pow k).mul ut
 
 /-- Basic covers of affine spaces are Čech-acyclic. -/
-theorem exactCover_of_affine (hX : X.IsAffine) (V : Bundle X m) (hT : BasicCover T) :
-    ExactCover V T := by
+theorem exactCover_of_affine (hX : X.IsAffine) (V : Bundle X m) (hT : BasicCover T)
+    : ExactCover V T := by
   refine fun n hn => ⟨fun x y => sub_eq_zero.mp (eq_zero_affine hX hT hT.covers hT.basic _ ?_)⟩
   intro i
   have := exactOn_self V (T := T) i n hn

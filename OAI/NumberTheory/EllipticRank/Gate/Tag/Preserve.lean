@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Wash
 
@@ -14,8 +15,9 @@ variable {b b' w w' : ℝ}
 variable {ι : Type} [Fintype ι] {a : Chart S ι} {k : Sector ι}
 
 /-- Stronger fit with lighting. -/
-structure Costume (a : Chart S ι) (k : Sector ι) (T : SKU K A) (w b : ℝ)
-    (x : Desk P α) (f : α → A → ℤ) : Prop where
+structure Costume
+    (a : Chart S ι) (k : Sector ι) (T : SKU K A) (w b : ℝ) (x : Desk P α) (f : α → A → ℤ)
+    : Prop where
   lit : Lit a k T b x f
   fits : Fits T (Real.exp w) f
 

@@ -27,7 +27,7 @@ lemma Bearing.dist {a b : S} {d : ℝ} (h : p.Bearing a b d) (c : S) :
     |p.dist a c - p.dist b c| ≤ d := by
   have g := h.move (Layout.atom c Bool) (wire Bool K)
   change |p.real (Layout.wire ..) _ - p.real (Layout.wire ..) _| ≤ _ at g
-  simp [real, val_wire] at g
+  simp [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, val_wire] at g
   rwa [← sub_mul, abs_mul, abs_of_pos (Real.log_pos one_lt_two),
     mul_le_mul_iff_left₀ (Real.log_pos one_lt_two)] at g
 
@@ -49,7 +49,7 @@ lemma flavor_atom_real [Finite X] (a : S) (T : X → v.L) :
     p.real (Layout.atom a X) T = v.k / (t : ℝ) * v.mass T := by
   by_cases h : T = 0
   · simp [h, v.mass_zero]
-  rw [real, flavor_atom, v.tariff_mass t h]
+  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, flavor_atom, v.tariff_mass t h]
   rfl
 
 lemma bearing_bound [Finite X] (a : S) (d : S → ℝ) (hd : ∀ x, p.Bearing x a (d x))
@@ -70,7 +70,8 @@ variable {v : Flavor K} {t : ℕ+}
 
 section Panel
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {D : Deck E} {P : Primer D K}
 
 lemma Panel.bearing (p : Panel P v t) {a b : D.S.Site} {d} (h : Scene.Step a b d) :
@@ -145,15 +146,17 @@ lemma move_val [Finite Y] (L : Layout S Y) (T : X × Y → v.L) (a b : S) :
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-def toHW (q : Quote E v t)
-    (h : ∀ s : Finset E, s.Nonempty → q.price.width s = OAI.NumberTheory.HeckeWeil.T.width s + (v.tariff t).c) :
-    OAI.NumberTheory.HeckeWeil.T.Price E (v.tariff t) where
+def toHW
+    (q : Quote E v t)
+    (h : ∀ s : Finset E,
+      s.Nonempty → q.price.width s = OAI.NumberTheory.HeckeWeil.T.width s + (v.tariff t).c)
+    : OAI.NumberTheory.HeckeWeil.T.Price E (v.tariff t) where
   val := q.price.val
   val_eq_bot := q.price.val_eq_bot
   val_tmul := q.price.val_tmul
   val_smul := by intros; rw [v.scalar]; exact q.price.val_smul ..
   val_mv hA T := by
-    rw [← OAI.NumberTheory.HeckeWeil.T.Tariff.feeOp]
+    rw [← OAI.NumberTheory.HeckeWeil.T.Tariff.columnFee]
     exact v.local_fee t q.price hA T
   direct hs hL hT := by rw [q.price.direct hs hL hT, h _ hs]
   move _ _ _ _ := q.move_val ..

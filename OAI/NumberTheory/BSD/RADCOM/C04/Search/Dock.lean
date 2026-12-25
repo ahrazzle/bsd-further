@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Pane
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Seal
@@ -24,11 +25,9 @@ namespace Ruler
 
 variable (r : Ruler n k i)
 
-def padding (s : Finset (Fin n)) : Set (Coord g n) :=
-  r.core.event ∪ ⋃ b ∈ s, (r.mark b).event
+def padding (s : Finset (Fin n)) : Set (Coord g n) := r.core.event ∪ ⋃ b ∈ s, (r.mark b).event
 
-def dockage (b : Fin n) (t : ℕ) : Set (Coord g n) :=
-  r.padding Finset.univ ∪ (r.pre b t).event
+def dockage (b : Fin n) (t : ℕ) : Set (Coord g n) := r.padding Finset.univ ∪ (r.pre b t).event
 
 lemma mem_padding {s} {c} : c ∈ r.padding s ↔
     c ∈ r.core.event ∨ ∃ b ∈ s, c ∈ (r.mark b).event := by
@@ -80,22 +79,18 @@ namespace Layout
 
 variable {L : Type 1} (p : Layout g n k L) (r : Frame g n k)
 
-def hub (i : Axis g) : L :=
-  p.A.put r.lab (p.rule i).core
+def hub (i : Axis g) : L := p.A.put r.lab (p.rule i).core
 
-def shield (i : Axis g) : L :=
-  p.A.put r.lab (p.rule i).outer
+def shield (i : Axis g) : L := p.A.put r.lab (p.rule i).outer
 
-def edge (i : Axis g) (t : ℕ) : L :=
-  p.A.put r.lab ((p.rule i).pre r.bin t)
+def edge (i : Axis g) (t : ℕ) : L := p.A.put r.lab ((p.rule i).pre r.bin t)
 
 variable [RankLat L]
 
 def pad (i : Axis g) (s : Finset (Fin n)) : L :=
   stack (p.hub r i) (fun b => p.A.put r.lab ((p.rule i).mark b)) s
 
-def dock (i : Axis g) (t : ℕ) : L :=
-  p.pad r i Finset.univ ⊔ p.edge r i t
+def dock (i : Axis g) (t : ℕ) : L := p.pad r i Finset.univ ⊔ p.edge r i t
 
 lemma hub_pad (i s) : p.hub r i ≤ p.pad r i s := le_sup_left
 
@@ -222,7 +217,8 @@ lemma Frame.Before.pair {r s : Frame g n k} (e : r.Before s (i.val + 1)) :
 
 namespace Layout.Before
 
-variable {L : Type 1} {p q : Layout g n k L} {r s : Frame g n k}
+variable
+  {L : Type 1} {p q : Layout g n k L} {r s : Frame g n k}
   (h : p.Before q (i.val + 1)) (e : r.Before s (i.val + 1))
 include h e
 
@@ -240,10 +236,10 @@ end Layout.Before
 
 namespace Layout.Valid
 
-variable {L : Type 1} [RankLat L] {p : Layout g n k L} {r : Frame g n k}
-  {W : Window L} {c : Set (Coord g n)} {ρ} {E : L}
-  (h : p.Valid) (pane : Pane p.A r i.val W c ρ)
-  (room : W.Room E (W.view (p.shield r i)))
+variable
+  {L : Type 1} [RankLat L]
+  {p : Layout g n k L} {r : Frame g n k} {W : Window L} {c : Set (Coord g n)} {ρ} {E : L}
+  (h : p.Valid) (pane : Pane p.A r i.val W c ρ) (room : W.Room E (W.view (p.shield r i)))
 include h pane
 
 lemma roof_step (E) (a : Fin k) :

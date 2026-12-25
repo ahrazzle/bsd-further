@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -34,11 +35,9 @@ structure Sheet where
   src_rule {X Y f} : f ∈ arrows X Y → ∀ x, f (pr X x) = f x
   tgt_rule {X Y f} : f ∈ arrows X Y → ∀ x, f x ∈ fiber Y
   adm_map {X Y f U} : f ∈ arrows X Y → adm U → adm (U.map f)
-  adm_comap {X Y f V} :
-    f ∈ arrows X Y → adm V → adm (fiber X ⊓ V.comap f)
+  adm_comap {X Y f V} : f ∈ arrows X Y → adm V → adm (fiber X ⊓ V.comap f)
   id_rule (X) : pr X ∈ arrows X X
-  comp_rule {X Y Z f g} :
-    f ∈ arrows X Y → g ∈ arrows Y Z → g.comp f ∈ arrows X Z
+  comp_rule {X Y Z f g} : f ∈ arrows X Y → g ∈ arrows Y Z → g.comp f ∈ arrows X Z
   fiber_zero : fiber zero = ⊥
   fst_rule (X Y) : fst X Y ∈ arrows (plus X Y) X
   snd_rule (X Y) : snd X Y ∈ arrows (plus X Y) Y
@@ -46,13 +45,11 @@ structure Sheet where
   inr_rule (X Y) : inr X Y ∈ arrows Y (plus X Y)
   fst_pair (X Y x y) : fst X Y (inl X Y x + inr X Y y) = pr X x
   snd_pair (X Y x y) : snd X Y (inl X Y x + inr X Y y) = pr Y y
-  pair_fst_snd (X Y z) :
-    inl X Y (fst X Y z) + inr X Y (snd X Y z) = pr (plus X Y) z
-  graph_rule (X Y) (f : El →+ El) :
-    (∀ x, f (pr X x) = f x) →
-    (∀ x, f x ∈ fiber Y) →
-    adm ((fiber X).map (inl X Y + (inr X Y).comp f)) →
-    f ∈ arrows X Y
+  pair_fst_snd (X Y z) : inl X Y (fst X Y z) + inr X Y (snd X Y z) = pr (plus X Y) z
+  graph_rule (X Y) (f : El →+ El)
+    : (∀ x, f (pr X x) = f x) → (∀ x, f x ∈ fiber Y)
+      → adm ((fiber X).map (inl X Y + (inr X Y).comp f))
+      → f ∈ arrows X Y
 
 attribute [instance] Sheet.grp
 
@@ -67,7 +64,6 @@ structure Cut (C : Sheet) where
   sg : AddSubgroup C.El
   adm : C.adm sg
 
-
 class HasPlus (α : Type 1) where
   plus : α → α → α
 
@@ -77,10 +73,7 @@ instance : HasPlus C.Ob := ⟨Ob.plus⟩
 
 def Ob.full (X : C.Ob) : C.Cut := ⟨_, C.adm_fiber X⟩
 
-theorem Cut.sg_injective : Function.Injective (sg : C.Cut → _) := by
-  rintro ⟨_, _⟩ ⟨_, _⟩ h
-  cases h
-  rfl
+theorem Cut.sg_injective : Function.Injective (sg : C.Cut → _) := by rintro ⟨_, _⟩ ⟨_, _⟩ rfl; rfl
 
 instance : Membership C.El C.Cut := ⟨fun U x => x ∈ U.sg⟩
 
@@ -142,22 +135,18 @@ def Arr.comp (g f : C.Arr) : C.Arr where
 
 scoped infixr:67 " ⊚ " => OAI.NumberTheory.BSD.RADCOM.Sheet.Arr.comp
 
-instance : Neg C.Arr := ⟨fun f =>
-  ⟨f.src, f.tgt, -f.run, AddSubgroup.neg_mem _ f.good⟩⟩
+instance : Neg C.Arr := ⟨fun f => ⟨f.src, f.tgt, -f.run, AddSubgroup.neg_mem _ f.good⟩⟩
 
-instance : Add C.Arr := ⟨fun f g =>
-  ⟨f.src, f.tgt, _, (C.arrows _ _).add_mem f.good
-    (f.tgt.id ⊚ g ⊚ f.src.id).good⟩⟩
+instance : Add C.Arr :=
+  ⟨fun f g => ⟨f.src, f.tgt, _, (C.arrows _ _).add_mem f.good (f.tgt.id ⊚ g ⊚ f.src.id).good⟩⟩
 
 instance : Sub C.Arr := ⟨fun f g => f + -g⟩
 
 /-- Image of a cut. -/
-def Arr.map (f : C.Arr) (U : C.Cut) : C.Cut :=
-  ⟨_, C.adm_map f.good U.adm⟩
+def Arr.map (f : C.Arr) (U : C.Cut) : C.Cut := ⟨_, C.adm_map f.good U.adm⟩
 
 /-- Preimage of a cut (inside the source). -/
-def Arr.comap (f : C.Arr) (U : C.Cut) : C.Cut :=
-  ⟨_, C.adm_comap f.good U.adm⟩
+def Arr.comap (f : C.Arr) (U : C.Cut) : C.Cut := ⟨_, C.adm_comap f.good U.adm⟩
 
 def Arr.ker (f : C.Arr) : C.Cut := f.comap ⊥
 def Arr.im (f : C.Arr) : C.Cut := f.map f.src.full
@@ -175,21 +164,16 @@ structure ShortExact (f g : C.Arr) : Prop extends Exact f g where
   mono : f.Mono
   epi : g.Epi
 
-def Arr.pair (f g : C.Arr) : C.Arr :=
-  f.tgt.inl g.tgt ⊚ f + f.tgt.inr g.tgt ⊚ g
+def Arr.pair (f g : C.Arr) : C.Arr := f.tgt.inl g.tgt ⊚ f + f.tgt.inr g.tgt ⊚ g
 
-def Arr.copair (f g : C.Arr) : C.Arr :=
-  f ⊚ f.src.fst g.src + g ⊚ f.src.snd g.src
+def Arr.copair (f g : C.Arr) : C.Arr := f ⊚ f.src.fst g.src + g ⊚ f.src.snd g.src
 
-instance : HasPlus C.Arr :=
-  ⟨fun f g => (f ⊚ f.src.fst g.src).pair (g ⊚ f.src.snd g.src)⟩
+instance : HasPlus C.Arr := ⟨fun f g => (f ⊚ f.src.fst g.src).pair (g ⊚ f.src.snd g.src)⟩
 
-def Arr.graph (f : C.Arr) : C.Cut :=
-  (f.src.id.pair f).im
+def Arr.graph (f : C.Arr) : C.Cut := (f.src.id.pair f).im
 
 /-- External direct sum *realized on the biproduct fiber*. -/
-def Ob.box (X Y : C.Ob) (U V : C.Cut) : C.Cut :=
-  (X.inl Y).map U ⊔ (X.inr Y).map V
+def Ob.box (X Y : C.Ob) (U V : C.Cut) : C.Cut := (X.inl Y).map U ⊔ (X.inr Y).map V
 
 /-- Objects realizing all cuts as subobjects. -/
 class Reg (C : Sheet) where
@@ -206,25 +190,19 @@ class Coker (C : Sheet) where
 
 class Ab (C : Sheet) extends C.Reg, C.Coker
 
-def Ob.incl [C.Reg] (X : C.Ob) (U : C.Cut) : C.Arr :=
-  Reg.incl X (U ⊓ X.full) inf_le_right
+def Ob.incl [C.Reg] (X : C.Ob) (U : C.Cut) : C.Arr := Reg.incl X (U ⊓ X.full) inf_le_right
 
-def Ob.sub [C.Reg] (X : C.Ob) (U : C.Cut) : C.Ob :=
-  (X.incl U).src
+def Ob.sub [C.Reg] (X : C.Ob) (U : C.Cut) : C.Ob := (X.incl U).src
 
-def Ob.proj [C.Coker] (X : C.Ob) (U : C.Cut) : C.Arr :=
-  Coker.proj X (U ⊓ X.full) inf_le_right
+def Ob.proj [C.Coker] (X : C.Ob) (U : C.Cut) : C.Arr := Coker.proj X (U ⊓ X.full) inf_le_right
 
-def Ob.quot [C.Coker] (X : C.Ob) (U : C.Cut) : C.Ob :=
-  (X.proj U).tgt
+def Ob.quot [C.Coker] (X : C.Ob) (U : C.Cut) : C.Ob := (X.proj U).tgt
 
 /-- Subquotient interval from lo to hi. -/
-def Ob.cell [C.Ab] (X : C.Ob) (lo hi : C.Cut) : C.Ob :=
-  (X.sub hi).quot ((X.incl hi).comap lo)
+def Ob.cell [C.Ab] (X : C.Ob) (lo hi : C.Cut) : C.Ob := (X.sub hi).quot ((X.incl hi).comap lo)
 
 /-- Canonical arrow from the upper endpoint to the cell. -/
-def Ob.cls [C.Ab] (X : C.Ob) (lo hi : C.Cut) : C.Arr :=
-  (X.sub hi).proj ((X.incl hi).comap lo)
+def Ob.cls [C.Ab] (X : C.Ob) (lo hi : C.Cut) : C.Arr := (X.sub hi).proj ((X.incl hi).comap lo)
 
 end Sheet
 end OAI.NumberTheory.BSD.RADCOM

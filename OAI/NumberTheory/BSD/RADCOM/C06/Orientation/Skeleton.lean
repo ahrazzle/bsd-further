@@ -74,8 +74,7 @@ def foot : List (Tile κ) → Finset ℕ
   | x :: l => x.supp ∪ foot l
 
 /-- A list of tiles disjoint-support. -/
-def Pattern (l : List (Tile κ)) : Prop :=
-  l.Pairwise (fun x y => Disjoint x.supp y.supp)
+def Pattern (l : List (Tile κ)) : Prop := l.Pairwise (fun x y => Disjoint x.supp y.supp)
 
 @[simp] lemma foot_nil : foot ([] : List (Tile κ)) = ∅ := rfl
 
@@ -128,26 +127,29 @@ structure Skeleton (P : Page κ) : Prop where
   shell {l} : Pattern l → (P l).Shell (foot l)
   sunny {l} : Pattern l → (P l).Sunny 0
   perm {l m} : Pattern l → l.Perm m → P l = P m
-  change {e f l} : Pattern (e::l) → Pattern (f::l) → Disjoint e.supp f.supp →
-    e.kind = f.kind →
-    ∃ σ : Equiv.Perm ℕ, e.face.Maps f.face σ ∧
-      (∀ x ∈ l, x.face.Maps x.face σ) ∧
-      (∀ W, P (f::l) (W.ren σ) = P (e::l) W)
-  split {l m} : Pattern (l++m) → ∀ {U V : HMat ℕ}, U.On (foot l) → V.On (foot m) →
-    P (l++m) (U+V) = P l U * P m V
-  diag (x : Tile κ) (s t : ℝ) : P [x] (x.face.diag s t) = s+t
+  change {e f l}
+    : Pattern (e :: l) → Pattern (f :: l) → Disjoint e.supp f.supp → e.kind = f.kind
+      → ∃ σ : Equiv.Perm ℕ,
+        e.face.Maps f.face σ ∧ (∀ x ∈ l, x.face.Maps x.face σ)
+          ∧ (∀ W, P (f :: l) (W.ren σ) = P (e :: l) W)
+  split {l m}
+    : Pattern (l ++ m)
+      → ∀ {U V : HMat ℕ}, U.On (foot l) → V.On (foot m) → P (l ++ m) (U + V) = P l U * P m V
+  diag (x : Tile κ) (s t : ℝ) : P [x] (x.face.diag s t) = s + t
 
 end
 
 /-- Mark and phase. -/
 inductive Pick
-  | a | b | ia | ib
-  deriving DecidableEq
+  | a
+  | b
+  | ia
+  | ib
+deriving DecidableEq
 
 namespace Pick
 
-instance : Fintype Pick :=
-  ⟨{.a,.b,.ia,.ib}, by intro x; cases x <;> simp⟩
+instance : Fintype Pick := ⟨{.a, .b, .ia, .ib}, by intro x; cases x <;> simp⟩
 
 @[simp]
 def axis (p : Pick) (e : Face) : ℕ :=
@@ -176,8 +178,10 @@ abbrev _root_.OAI.NumberTheory.BSD.RADCOM.Ori.turn (x : QRow ℕ) : QRow ℕ := 
 
 /-- Row picked, phase disabled for E. -/
 def row (p : Pick) (e : Face) : QRow ℕ :=
-  if p.phased ∧ color (p.axis e) = .M then turn (.unitRow (p.axis e))
-  else .unitRow (p.axis e)
+  if p.phased ∧ color (p.axis e) = .M then
+    turn (.unitRow (p.axis e))
+  else
+    .unitRow (p.axis e)
 
 @[simp] lemma row_a (e) : a.row e = .unitRow e.a := by simp [row]
 @[simp] lemma row_b (e) : b.row e = .unitRow e.b := by simp [row]
@@ -197,8 +201,8 @@ structure Move (κ : Type*) where
 open Moves
 
 instance [Countable κ] : Countable (Move κ) :=
-  Function.Injective.countable (f := fun x => (x.edge,x.pin,x.pout))
-    (by intro x y h; cases x; cases y; cases h; rfl)
+  Function.Injective.countable (f := fun x => (x.edge, x.pin, x.pout)) (by
+    intro x y h; cases x; cases y; cases h; rfl)
 
 namespace Move
 
@@ -214,24 +218,21 @@ instance : Moves (Move κ) where
   tgt_rv _ := rfl
 
 @[simp] lemma edge_rv (m : Move κ) : (rv m).edge = m.edge := rfl
-@[simp] lemma pin_rv (m : Move κ) : (rv m).pin = m.pout := rfl
-@[simp] lemma pout_rv (m : Move κ) : (rv m).pout = m.pin := rfl
 
 @[simp] lemma src_mk (k : κ) (i o) : src (mk k i o) = i.col (shape k) := rfl
 @[simp] lemma tgt_mk (k : κ) (i o) : tgt (mk k i o) = o.col (shape k) := rfl
 
 end
 
-def map {κ' : Type*} (f : κ → κ') (m : Move κ) : Move κ' :=
-  ⟨f m.edge,m.pin,m.pout⟩
+def map {κ' : Type*} (f : κ → κ') (m : Move κ) : Move κ' := ⟨f m.edge, m.pin, m.pout⟩
 
 end Move
 
 /-- Forward step. -/
-abbrev fwd (k : κ) : Move κ := ⟨k,.a,.b⟩
+abbrev fwd (k : κ) : Move κ := ⟨k, .a, .b⟩
 
 /-- i via input mark. -/
-abbrev istep (k : κ) : Move κ := ⟨k,.a,.ia⟩
+abbrev istep (k : κ) : Move κ := ⟨k, .a, .ia⟩
 
 variable [Deck κ]
 
@@ -259,8 +260,10 @@ def outRow (m : Mark κ) := m.pout.row m.edge.face
 
 end Move
 
-/-- Step order as for Loop.Walk: last step first.
-So this gives exposed output row of walk. -/
+/--
+Step order as for Loop.Walk: last step first.
+So this gives exposed output row of walk.
+-/
 def upper : List (Mark κ) → QRow ℕ
   | [] => 0
   | x :: _ => x.outRow
@@ -273,14 +276,11 @@ def thread : List (Mark κ) → DiffOp (HMat ℕ)
   | x :: l => if l.isEmpty then 1 else bra x.inRow (upper l) * thread l
 
 /-- Cyclic brackets of path. -/
-def necklace (l : List (Mark κ)) : DiffOp (HMat ℕ) :=
-  bra (lower l) (upper l) * thread l
+def necklace (l : List (Mark κ)) : DiffOp (HMat ℕ) := bra (lower l) (upper l) * thread l
 
-abbrev tiles (l : List (Mark κ)) : List (Tile κ) :=
-  l.map Move.edge
+abbrev tiles (l : List (Mark κ)) : List (Tile κ) := l.map Move.edge
 
-abbrev blue (l : List (Mark κ)) : List (Move κ) :=
-  l.map Move.blue
+abbrev blue (l : List (Mark κ)) : List (Move κ) := l.map Move.blue
 
 /-- Trace read on list of marked steps. -/
 def readout (P : Page κ) (l : List (Mark κ)) : ℝ :=
@@ -291,8 +291,7 @@ def draw (u : List (Move κ)) : List (Mark κ) :=
   Classical.epsilon fun l => blue l = u ∧ Pattern (tiles l)
 
 /-- Trace on loops (formula defined also on non-loops). -/
-def trace (P : Page κ) (u : List (Move κ)) : ℝ :=
-  readout P (draw u)
+def trace (P : Page κ) (u : List (Move κ)) : ℝ := readout P (draw u)
 
 /-- Well-defined trace on blueprint steps, satisfying skein. -/
 structure Traced (P : Page κ) : Prop extends IsTrace (trace P) where

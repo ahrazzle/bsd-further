@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
-import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeFull
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeFull
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
@@ -16,7 +16,7 @@ products of intervals.
 -/
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory
 open Sheet Sheet.Arr Sheet.Ob OAI.NumberTheory.HeckeWeil.AR
 
 lemma sandwich {L : Type*} [Lattice L] [IsModularLattice L] [OrderBot L]
@@ -87,7 +87,7 @@ end
 
 include hc hd he h
 
-theorem freeOK : P.FreeOK c.Reg d.Reg e.Reg :=
+public theorem freeOK : P.FreeOK c.Reg d.Reg e.Reg :=
   fun a b => ((ok hc a).mul he h (ok hd b)).frame
 
 lemma reg_mul {X Y} (x : c.free.Reg A X) (y : d.free.Reg B Y) :
@@ -142,9 +142,9 @@ lemma strips {X X' Y Y'} (x' : c.free.Reg A X') (x : c.free.Reg A X) (lx : X' �
   rw [add_comm]
   exact (sub_eq_sub_iff_add_eq_add.mp (m.trans g.symm)).trans (add_comm ..)
 
-end OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+end OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory
 
-namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory
 open Sheet Sheet.Arr Sheet.Ob
 
 namespace Over3
@@ -174,7 +174,7 @@ variable {G : Sheet} [G.Ab] [G.Tensor] [G.Rectangle] [G.Length] [G.Biexact]
     (hc : c.Law) (hd : d.Law) (he : e.Law)
 
 include hc hd he in
-theorem boxed {P : S.Box T R} (h : c.Boxed d e P) (k) :
+public theorem boxed {P : S.Box T R} (h : c.Boxed d e P) (k) :
     c.free.Boxed d.free e.free (P.free k) where
   reg_mul := reg_mul hc hd he h
   deg_mul := deg_mul hc hd he h
@@ -199,7 +199,7 @@ theorem boxed {P : S.Box T R} (h : c.Boxed d e P) (k) :
     exact h.mulPlus (a.base hc) (b.base hd) (b'.base hd)
 
 include hc in
-theorem monoidal {P : S.Box S S} {I} (m : c.Monoidal P I) (k) :
+public theorem monoidal {P : S.Box S S} {I} (m : c.Monoidal P I) (k) :
     c.free.Monoidal (P.free k) (S.embed I) where
   toBoxed := boxed hc hc hc m.toBoxed k
   ok := (embed hc m.ok).frame
@@ -234,21 +234,4 @@ theorem monoidal {P : S.Box S S} {I} (m : c.Monoidal P I) (k) :
     rw [←a.host, ← b.host, ← z.host]
     exact .ident l.valid
 
-end OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
-
-namespace OAI.NumberTheory.BSD.RADCOM.Chart
-open FreeProof
-
-public theorem freeTheory : FreeTheory where
-  ok_iff hc _ := ⟨ok hc,OK.frame⟩
-  law := law
-  full hc := full hc
-  sliced := sliced
-  embed_ok hc := ⟨fun a => (embed hc a).frame,fun a => (ok hc a).base hc⟩
-  embed_same := embed_same
-  closed hc g := closed hc g
-  freeOK := freeOK
-  boxed hc hd he h := boxed hc hd he h
-  monoidal hc m := monoidal hc m
-
-end OAI.NumberTheory.BSD.RADCOM.Chart
+end OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory

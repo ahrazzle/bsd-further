@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Couple
@@ -12,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 namespace Coupling
 open OAI.NumberTheory.HeckeWeil.AR CellTools Filter
@@ -31,9 +31,11 @@ structure Side (L : Type*) [ValLat L] (G : QGroup) where
   inter : ∀ P Q, K (P ⊔ Q) = K P ⊓ K Q
   cost : ∃ c : ℝ, ∀ ⦃P Q : Profile G⦄, P ≤ Q → gap (K P) (K Q) ≤ c * dist P Q
   good_inf : ∀ ⦃X⦄, good X → ∀ P, good (X ⊓ K P)
-  generic : ∀ ⦃X⦄, good X → ∀ P : Profile G,
-    Tendsto (fun z => gap X (K (P.rt z))) (early G)
-      (𝓝 (⨆ z, gap X (K (P.rt z))))
+  generic
+    : ∀ ⦃X⦄,
+      good X
+        → ∀ P : Profile G,
+          Tendsto (fun z => gap X (K (P.rt z))) (early G) (𝓝 (⨆ z, gap X (K (P.rt z))))
 
 namespace Side
 
@@ -68,7 +70,7 @@ def flank (P : Profile G) : Flank L where
   sup_loss := by
     intro X _ z
     refine le_ciSup (f := fun z => gap X (A.K (P.rt z))) ⟨len X, ?_⟩ z
-    rintro _ ⟨u,rfl⟩
+    rintro _ ⟨u, rfl⟩
     change gap X _ ≤ len X
     rw [gap_eq]
     exact sub_le_self _ (A.nonneg _)
@@ -112,8 +114,8 @@ private lemma choose_small {P : Profile G} (hl : P.Lsc) {ε : ℝ} (hε : 0 < ε
 
 /-- Rectangle-with-increment rule, increment on the left. -/
 def Rectangle (D : L) (P : Profile G) : Prop :=
-  ∀ X X' Y : Profile G, X ≤ X' → P.Rect (X'-X) Y →
-    D ⊓ A.cyl (A.K X) ≤ A.cyl (A.K X') ⊔ B.cyl (B.K Y)
+  ∀ X X' Y : Profile G,
+    X ≤ X' → P.Rect (X' - X) Y → D ⊓ A.cyl (A.K X) ≤ A.cyl (A.K X') ⊔ B.cyl (B.K Y)
 
 lemma refinable (D : L) {P : Profile G} (hl : P.Lsc) (hr : A.Rectangle B D P) :
     Refinable (A.flank P.rev) (B.flank P) D := by

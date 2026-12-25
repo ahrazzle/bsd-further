@@ -11,7 +11,8 @@ open scoped unitInterval
 open OAI.NumberTheory.Transcendence.Schanuel.CAT
 
 /-- Opposite-sign copy. -/
-@[ext] structure Rev (X : Type*) where
+@[ext]
+structure Rev (X : Type*) where
   val : X
 
 namespace Rev
@@ -19,15 +20,13 @@ variable {X Y : Type*}
 
 def equiv : Rev X ≃ X := ⟨val, mk, fun _ => rfl, fun _ => rfl⟩
 
-theorem val_injective : Function.Injective (val : Rev X → X) :=
-  equiv.injective
+theorem val_injective : Function.Injective (val : Rev X → X) := equiv.injective
 
 def map (f : X → Y) (x : Rev X) : Rev Y := ⟨f x.val⟩
 
 instance [Zero X] : Zero (Rev X) := ⟨⟨0⟩⟩
-instance [Len X] : Len (Rev X) := ⟨fun x => -len x.val⟩
-instance [Shift X] : Shift (Rev X) :=
-  ⟨fun x s => ⟨shift x.val (-s)⟩, rate X⟩
+instance [Len X] : Len (Rev X) := ⟨fun x => - len x.val⟩
+instance [Shift X] : Shift (Rev X) := ⟨fun x s => ⟨shift x.val (-s)⟩, rate X⟩
 instance [Dil X] : Dil (Rev X) := ⟨fun t => map (dil t)⟩
 instance [Lattice X] : Lattice (Rev X) where
   sup x y := ⟨x.val ⊓ y.val⟩
@@ -50,7 +49,7 @@ theorem val_shift [Shift X] (x : Rev X) (s : ℝ) : (shift x s).val = shift x.va
 theorem val_inf [Lattice X] (x y : Rev X) : (x ⊓ y).val = x.val ⊔ y.val := rfl
 theorem val_sup [Lattice X] (x y : Rev X) : (x ⊔ y).val = x.val ⊓ y.val := rfl
 theorem le_iff [Lattice X] {x y : Rev X} : x ≤ y ↔ y.val ≤ x.val := .rfl
-theorem len_eq [Len X] (x : Rev X) : len x = -len x.val := rfl
+theorem len_eq [Len X] (x : Rev X) : len x = - len x.val := rfl
 theorem rate_eq [Shift X] : rate (Rev X) = rate X := rfl
 
 instance [ValLat X] : ValLat (Rev X) where
@@ -66,8 +65,7 @@ theorem gap_eq [ValLat X] (x y : Rev X) : gap x y = gap y.val x.val := by
 instance [Axis X] : Axis (Rev X) where
   rate_nonneg := rate_nonneg (X := X)
   shift_zero x := val_injective (by rw [val_shift, neg_zero, shift_zero])
-  shift_shift x s t := val_injective (by rw [val_shift, val_shift, val_shift, shift_shift,
-    neg_add])
+  shift_shift x s t := val_injective (by rw [val_shift, val_shift, val_shift, shift_shift, neg_add])
   len_zero := by rw [len_eq, val_zero, len_zero, neg_zero]
   len_shift x s := by rw [len_eq, len_eq, val_shift, rate_eq, len_shift]; ring
 
@@ -87,16 +85,15 @@ theorem isometry_mk : Isometry (mk : X → Rev X) := fun _ _ => rfl
 
 def iso : Rev X ≃ᵢ X := ⟨equiv, isometry_val⟩
 
-instance [CompleteSpace X] : CompleteSpace (Rev X) :=
-  iso.completeSpace_iff.mpr inferInstance
+instance [CompleteSpace X] : CompleteSpace (Rev X) := iso.completeSpace_iff.mpr inferInstance
 
 instance [Space X] : Space (Rev X) where
   segment x y t := by
     obtain ⟨z, hz⟩ := Space.segment x.val y.val t
     exact ⟨⟨z⟩, fun w => hz w.val⟩
 
-theorem val_chord [Space X] (x y : Rev X) (t : I) :
-    (chord x y t).val = chord x.val y.val t := isometry_val.map_chord ..
+theorem val_chord [Space X] (x y : Rev X) (t : I) : (chord x y t).val = chord x.val y.val t :=
+  isometry_val.map_chord ..
 
 end
 
@@ -126,8 +123,8 @@ instance [WBT X] : WBT (Rev X) where
 instance [WBTCone X] : WBTCone (Rev X) where
   dil_mono t _ _ h := le_iff.mpr (dil_mono t (le_iff.mp h))
 
-theorem inCap_iff [ShiftLat X] {a b : ℝ} {x : Rev X} :
-    InCap a b x ↔ InCap (-b) (-a) x.val := and_comm
+theorem inCap_iff [ShiftLat X] {a b : ℝ} {x : Rev X} : InCap a b x ↔ InCap (-b) (-a) x.val :=
+  and_comm
 
 theorem capped_iff [ShiftLat X] {x : Rev X} : Capped x ↔ Capped x.val := by
   constructor
@@ -141,8 +138,7 @@ theorem capped_iff [ShiftLat X] {x : Rev X} : Capped x ↔ Capped x.val := by
 theorem tight_iff [WBT X] {x : Rev X} : Tight x ↔ Tight x.val := by
   have h : Set.MapsTo val {y : Rev X | Capped y} {z | Capped z} := fun _ => capped_iff.mp
   have k : Set.MapsTo mk {y : X | Capped y} {z | Capped z} := fun _ => capped_iff.mpr
-  exact ⟨fun e => h.closure isometry_val.continuous e,
-    fun e => k.closure isometry_mk.continuous e⟩
+  exact ⟨fun e => h.closure isometry_val.continuous e, fun e => k.closure isometry_mk.continuous e⟩
 
 instance [BT X] : BT (Rev X) where
   tight x := tight_iff.mpr (BT.tight x.val)
@@ -151,18 +147,16 @@ instance [BTCone X] : BTCone (Rev X) where
 
 end Rev
 
-variable {ι X : Type*} {ν : ι → ℝ} {Y : ι → Type*}
-  {R : ∀ i, X → Y i} {h : X → WithTop ℝ}
+variable {ι X : Type*} {ν : ι → ℝ} {Y : ι → Type*} {R : ∀ i, X → Y i} {h : X → WithTop ℝ}
 
-theorem AxialSolar.rev {Z : Type*} [AxialCone X] [Axial Z]
-    {f : X → Z} (hf : AxialSolar f) : AxialSolar (Rev.map f) where
+theorem AxialSolar.rev {Z : Type*} [AxialCone X] [Axial Z] {f : X → Z} (hf : AxialSolar f)
+    : AxialSolar (Rev.map f) where
   size x := hf.size x.val
   dist_le x y := hf.dist_le x.val y.val
   shift x t := Rev.val_injective (hf.shift x.val (-t))
 
-theorem GoodHeight.rev [AxialCone X] [∀ i, Axial (Y i)]
-    (H : GoodHeight ν R h) :
-    GoodHeight ν (fun i => Rev.map (R i)) (fun x => h x.val) where
+theorem GoodHeight.rev [AxialCone X] [∀ i, Axial (Y i)] (H : GoodHeight ν R h)
+    : GoodHeight ν (fun i => Rev.map (R i)) (fun x => h x.val) where
   weights := H.weights
   solar i := (H.solar i).rev
   nonneg x := H.nonneg x.val
@@ -175,9 +169,8 @@ theorem GoodHeight.rev [AxialCone X] [∀ i, Axial (Y i)]
     rw [Rev.val_chord]
     exact H.aug_convex s (fun i => (z i).val) x.val y.val t
 
-theorem Arithmetic.rev [BTCone X] [∀ i, WBT (Y i)]
-    (H : Arithmetic ν R h) :
-    Arithmetic ν (fun i => Rev.map (R i)) (fun x => h x.val) where
+theorem Arithmetic.rev [BTCone X] [∀ i, WBT (Y i)] (H : Arithmetic ν R h)
+    : Arithmetic ν (fun i => Rev.map (R i)) (fun x => h x.val) where
   toGoodHeight := H.toGoodHeight.rev
   mono i _ _ h := Rev.le_iff.mpr (H.mono i (Rev.le_iff.mp h))
   aug_submod s z x y := by

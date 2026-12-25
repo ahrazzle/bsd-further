@@ -144,11 +144,13 @@ theorem cut_canonical (x : X) (t : ℝ) : cut (canonical x) t = cut x t :=
 def canonicalEquiv (X : Type*) [Flags X] : X ≃o F (Obj X) where
   toFun := canonical
   invFun := push id
-  left_inv := fun x => cut_ext fun t =>
-    (Push.id.cut_push (X := F (Obj X)) (Y := X) (canonical x) t).trans (cut_canonical x t)
-  right_inv := fun y => cut_ext fun t =>
-    (cut_canonical (push (X := F (Obj X)) id y : X) t).trans
-      (Push.id.cut_push (X := F (Obj X)) (Y := X) y t)
+  left_inv := fun x =>
+    cut_ext fun t =>
+      (Push.id.cut_push (X := F (Obj X)) (Y := X) (canonical x) t).trans (cut_canonical x t)
+  right_inv := fun y =>
+    cut_ext fun t =>
+      (cut_canonical (push (X := F (Obj X)) id y : X) t).trans
+        (Push.id.cut_push (X := F (Obj X)) (Y := X) y t)
   map_rel_iff' := fun {x y} => by
     change canonical x ≤ canonical y ↔ _
     rw [le_iff_cut, le_iff_cut]
@@ -163,48 +165,36 @@ theorem isometry_canonical : Isometry (canonical (X := X)) :=
 theorem canonical_le_canonical {x y : X} : canonical x ≤ canonical y ↔ x ≤ y :=
   (canonicalEquiv X).le_iff_le
 
-theorem canonical_zero :
-    canonical (0 : X) = 0 :=
-  Push.id.push_zero (X := X) (Y := F (Obj X))
+theorem canonical_zero : canonical (0 : X) = 0 := Push.id.push_zero (X := X) (Y := F (Obj X))
 
-theorem canonical_anchor (s : ℝ) :
-    canonical (anchor s : X) = anchor s :=
+theorem canonical_anchor (s : ℝ) : canonical (anchor s : X) = anchor s :=
   Push.id.push_anchor (X := X) (Y := F (Obj X)) s
 
-theorem canonical_shift (x : X) (s : ℝ) :
-    canonical (shift x s) = shift (canonical x) s :=
+theorem canonical_shift (x : X) (s : ℝ) : canonical (shift x s) = shift (canonical x) s :=
   Push.id.push_shift (X := X) (Y := F (Obj X)) x s
 
-theorem canonical_dil (s : ℝ) (x : X) :
-    canonical (dil s x) = dil s (canonical x) :=
+theorem canonical_dil (s : ℝ) (x : X) : canonical (dil s x) = dil s (canonical x) :=
   Push.id.push_dil (X := X) (Y := F (Obj X)) s x
 
-theorem canonical_ind (U : Obj X) :
-    canonical (ind U : X) = indic U :=
+theorem canonical_ind (U : Obj X) : canonical (ind U : X) = indic U :=
   Push.id.push_ind (X := X) (Y := F (Obj X)) U
 
-theorem canonical_inf (x y : X) :
-    canonical (x ⊓ y) = canonical x ⊓ canonical y :=
+theorem canonical_inf (x y : X) : canonical (x ⊓ y) = canonical x ⊓ canonical y :=
   Embed.id.push_inf (X := X) (Y := F (Obj X)) x y
 
-theorem canonical_sup (x y : X) :
-    canonical (x ⊔ y) = canonical x ⊔ canonical y :=
+theorem canonical_sup (x y : X) : canonical (x ⊔ y) = canonical x ⊔ canonical y :=
   Embed.id.push_sup (X := X) (Y := F (Obj X)) x y
 
-theorem canonical_cadd (x y : X) :
-    canonical (cadd x y) = cadd (canonical x) (canonical y) :=
+theorem canonical_cadd (x y : X) : canonical (cadd x y) = cadd (canonical x) (canonical y) :=
   Embed.id.push_cadd (X := X) (Y := F (Obj X)) x y
 
-theorem gap_canonical (x y : X) :
-    gap (canonical x) (canonical y) = gap x y :=
+theorem gap_canonical (x y : X) : gap (canonical x) (canonical y) = gap x y :=
   (Embed.id.gap_push (X := X) (Y := F (Obj X)) x y).trans (one_mul _)
 
-theorem pair_canonical (x y : X) :
-    pair (canonical x) (canonical y) = pair x y :=
+theorem pair_canonical (x y : X) : pair (canonical x) (canonical y) = pair x y :=
   (Embed.id.pair_push (X := X) (Y := F (Obj X)) x y).trans (one_mul _)
 
-theorem len_canonical (x : X) :
-    len (canonical x) = len x :=
+theorem len_canonical (x : X) : len (canonical x) = len x :=
   (Embed.id.toGrade.len_push (X := X) (Y := F (Obj X)) x).trans (one_mul _)
 
 end OAI.NumberTheory.ShaFiniteness

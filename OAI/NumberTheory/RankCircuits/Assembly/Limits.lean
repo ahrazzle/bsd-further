@@ -20,16 +20,12 @@ namespace Capped
 
 open St
 
-lemma one : Capped (1:g.R) 1 := st .one
-
 /-- Settle two residual goals, in g.R then ℝ. -/
 lemma settle (h : Capped x a) (k : y ≤ₐ[2] x) (l : a ≤ b) : Capped y b :=
   (h.down k).mono l
 
 lemma twice (h : Capped x a) : Capped (2*x) (2*a) :=
   h.mul (HasSt.ofNat 2) (by norm_num)
-
-lemma left (h : Capped x a) (hb : 0 ≤ b) : Capped (g.ofReal b*x) (b*a) := h.scale hb
 
 lemma both (h : Capped x a) (k : Capped y b)
     (xy : 0 ≤ x ∧ 0 ≤ y := by first | constructor <;> cash | trop) :

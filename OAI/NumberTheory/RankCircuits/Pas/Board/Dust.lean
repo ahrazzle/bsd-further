@@ -68,6 +68,7 @@ lemma symm (d : Dust f g) : Dust g f := by
   unfold Dust at *
   rwa [←mul_sub,neg_one_mul,neg_sub] at h
 
+
 lemma add (d : Dust f g) (d' : Dust f' g') : Dust (f+f') (g+g') := by
   exact Dust.trans (g := g+f')
     (by simpa only [Dust,add_sub_add_right_eq_sub] using d)

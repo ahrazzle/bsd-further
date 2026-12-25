@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Rise
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Gear
@@ -24,14 +25,14 @@ lemma Player.over {B : Type} {p : t.Packet B} (w : Player r p) :
   ⟨w.L, fun _ => by rw [rootsTest_singleton]; exact (w.to_root _).trans (w.to_sym _)⟩
 
 /-- Take either direction at the hinge. -/
-def pm {A : Type} [AddCommGroup A] : Bool → A → A
+def pm {A : Type*} [AddCommGroup A] : Bool → A → A
   | true => id
   | false => (- ·)
 
-lemma pm_flip {A : Type} [AddCommGroup A] (b : Bool) (x : A) :
+lemma pm_flip {A : Type*} [AddCommGroup A] (b : Bool) (x : A) :
     pm (!b) x = -pm b x := by cases b <;> simp [pm]
 
-lemma pm_apply {A B : Type} [AddCommGroup A] (b : Bool) (f : B → A) (x : B) :
+lemma pm_apply {A : Type*} {B : Type*} [AddCommGroup A] (b : Bool) (f : B → A) (x : B) :
     pm b f x = pm b (f x) := by cases b <;> rfl
 
 lemma pm_sig (j : Bool) {F : t.Frame r} (x : F.Track a) :

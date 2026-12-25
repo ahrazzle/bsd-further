@@ -16,12 +16,11 @@ open PowerSeries hiding X
 variable {N : ℕ} [NeZero N] {p : Primes}
 
 def Reading (N : ℕ) [NeZero N] (n : ℕ) (w : V p) (b : ℂ) : Prop :=
-  ∃ L : Subfield ℂ, NumberField L ∧ ∃ G ∈ ink L.toSubring, Mark N w G ∧
-    Fleck (stock L p) p.val n (G^p.val) b
+  ∃ L : Subfield ℂ,
+    NumberField L ∧ ∃ G ∈ ink L.toSubring, Mark N w G ∧ Fleck (stock L p) p.val n (G ^ p.val) b
 
 /-- Invisible below n, i.e., the reading has reached n. -/
-def Hidden (N : ℕ) [NeZero N] (n : ℕ) (w : V p) : Prop :=
-  ∃ b, Reading N n w b
+def Hidden (N : ℕ) [NeZero N] (n : ℕ) (w : V p) : Prop := ∃ b, Reading N n w b
 
 variable {n : ℕ} {w w' : V p} {b b' : ℂ} {G G' : ℂ⟦X⟧}
 
@@ -67,7 +66,6 @@ lemma Reading.sum {ι : Type*} {s : Finset ι} {w : ι → V p} {b : ι → ℂ}
     rw [Finset.sum_insert hi,Finset.sum_insert hi]
     exact (h i (by simp)).add (ih (fun j hj => h j (by simp [hj]))) hn
 
-
 lemma Reading.nsmul (h : Reading N n w b) (hn : 0 < n) (d : ℕ) :
     Reading N n (d • w) (d*b) := by
   induction d with
@@ -89,7 +87,6 @@ lemma Reading.dead [Canvas] (h : Reading N n (0 : V p) b) (hn : 0 < n) :
   obtain ⟨L,hL,G,hg,m,f⟩ := h
   exact (mem_stock.mp (f.value_zero p.prop.ne_zero hn
     (m.clean hg f.ink_mem) m.ne)).2
-
 
 lemma Reading.cut (h : Reading N n w b) {m} (hm : 0 < m) (hlt : m < n) :
     Reading N m w 0 :=
@@ -140,7 +137,6 @@ lemma Fine.deep (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N)
     obtain ⟨b,f⟩ := ih old.hidden
     have r : Reading N n w b := ⟨L,‹_›,G,h.ink_mem,h.mark,f⟩
     exact f.push hn p.prop.ne_zero (lift_value f.value (r.low hn old))
-
 
 lemma Fine.digit (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N)
     (hn : 0 < n) (hw : Hidden N n w) :

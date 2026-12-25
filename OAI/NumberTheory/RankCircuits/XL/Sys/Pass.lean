@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Drop
@@ -17,8 +18,7 @@ open Fiber
 
 namespace Bay
 
-variable {p q : Primes} (b : Bay p) {x : b.H}
-  {L : Level} {Q : Finset Primes} {loss : ℕ → ℕ}
+variable {p q : Primes} (b : Bay p) {x : b.H} {L : Level} {Q : Finset Primes} {loss : ℕ → ℕ}
 
 lemma bounce (q) (x : b.H) : Wq q 1 • Wq q 1 • x = x := by
   rw [← mul_smul]
@@ -46,7 +46,7 @@ lemma order_raise [Ihara] [Chebot] {s : ℤˣ} (hx : Sph q x) {a : ℕ}
 
   exact neg_eq_zero.mp (SymH.ihara b.diagnostic q ((hx.smul _).smul _) (hx.smul _).neg h).2
 
-lemma raise [Ihara] [Chebot] [Cofree] [Sea] (hl : ∀ m, m ≤ loss m)
+lemma raise [Ihara] [Chebot] [Sea] (hl : ∀ m, m ≤ loss m)
     (qp : q ≠ p) (nq : q ∉ Q) (top : L q = ⊤) :
     Pass b.wheel b.tr (b.j Q) q loss (b.pier L) (b.slip (shoal q L) (some q)) := by
   intro m d v x fx c e nz test
@@ -66,14 +66,14 @@ lemma raise [Ihara] [Chebot] [Cofree] [Sea] (hl : ∀ m, m ≤ loss m)
     apply nz
     rw [← Nat.sub_add_cancel (hl m), pow_add, mul_smul, b.order_raise hx h, smul_zero]
 
-structure Laden (q : Primes) (L : Level) (Q : Finset Primes)
-    (d : ℕ) (v : GQ → ℤ_[p]) (x : b.H) : Prop where
+structure Laden (q : Primes) (L : Level) (Q : Finset Primes) (d : ℕ) (v : GQ → ℤ_[p]) (x : b.H)
+    : Prop where
   level : Fixed (shoal q L) x
   cool : Cool (spins p b.H Q) d x
   eigen : Patch.Eigen b.tr v x
   hit (i) : i ∈ inertia q → ∀ g, b.tr (loc q i * g) x = b.tr g x
 
-variable [Chebot] [Cofree] [Sea] [Width]
+variable [Chebot] [Sea] [Width]
 
 lemma runoff_tr {f : b.H → b.H} (r : Runoff q f) (g)
     (hx : Shallow q x) : f (b.tr g x) = b.tr g (f x) := by
@@ -119,7 +119,7 @@ lemma runoff (qp : q ≠ p) (nq : q ∉ Q)
 
 end Laden
 
-omit [Chebot] [Cofree] [Sea] [Width] in
+omit [Chebot] [Sea] [Width] in
 lemma stranded {n} (c : Case q b.H n) (s : Shallow q x)
     (ker : ∀ f, Runoff q f → f x = 0) :
     (Fr q)^2 • (n • x) = (q.val ^ 2 : ℤ_[p]) • (n • x) := by
@@ -154,10 +154,10 @@ lemma obstruction {q : Primes} (qp : q ≠ p) {n : ℕ} (hn : 0 < n) :
   exact (PadicInt.unitCoeff ha).isUnit.smul_eq_zero.mp t
 
 structure Transits (b : Bay p) (q : Primes) (loss : ℕ → ℕ) : Prop where
-  raise (L : Level) (Q : Finset Primes) : q ∉ Q → L q = ⊤ →
-    Pass b.wheel b.tr (b.j Q) q loss (b.pier L) (b.slip (shoal q L) (some q))
-  lower (L : Level) (Q : Finset Primes) : q ∉ Q →
-    Pass b.wheel b.tr (b.j Q) q loss (b.pier (shoal q L)) (b.pier L)
+  raise (L : Level) (Q : Finset Primes)
+    : q ∉ Q → L q = ⊤ → Pass b.wheel b.tr (b.j Q) q loss (b.pier L) (b.slip (shoal q L) (some q))
+  lower (L : Level) (Q : Finset Primes)
+    : q ∉ Q → Pass b.wheel b.tr (b.j Q) q loss (b.pier (shoal q L)) (b.pier L)
 
 lemma transits [Ihara] (qp : q ≠ p) : ∃ loss, Transits b q loss := by
   obtain ⟨n,c⟩ := b.ice qp

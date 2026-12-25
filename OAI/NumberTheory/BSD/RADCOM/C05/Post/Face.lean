@@ -2,8 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
-set_option autoImplicit false
-
 
 /-!
 # Faces of wall systems
@@ -34,17 +32,18 @@ def Face.Refines (G F : Face) : Prop := ∀ ⦃p : Wall ℤ⦄, p ∈ F → ∃ 
 
 variable {F G H F' G' : Face}
 
-@[refl] theorem Wall.Thinner.refl (p : Wall ℤ) : p.Thinner p := ⟨rfl, rfl, le_rfl⟩
+@[refl]
+theorem Wall.Thinner.refl (p : Wall ℤ) : p.Thinner p := ⟨rfl, rfl, le_rfl⟩
 
 theorem Wall.Thinner.trans {p q r : Wall ℤ} (h : p.Thinner q) (g : q.Thinner r) : p.Thinner r :=
   ⟨h.1.trans g.1, h.2.1.trans g.2.1, h.2.2.trans g.2.2⟩
 
 namespace Face
 
-theorem Refines.of_subset (h : F ⊆ G) : G.Refines F :=
-  fun p hp => ⟨p, h hp, .refl _⟩
+theorem Refines.of_subset (h : F ⊆ G) : G.Refines F := fun p hp => ⟨p, h hp, .refl _⟩
 
-@[refl] theorem Refines.refl (F : Face) : F.Refines F := .of_subset le_rfl
+@[refl]
+theorem Refines.refl (F : Face) : F.Refines F := .of_subset le_rfl
 
 theorem Refines.trans (h : H.Refines G) (g : G.Refines F) : H.Refines F := by
   intro p hp
@@ -52,27 +51,29 @@ theorem Refines.trans (h : H.Refines G) (g : G.Refines F) : H.Refines F := by
   obtain ⟨r, hr, f⟩ := h hq
   exact ⟨r, hr, f.trans e⟩
 
-@[simp] theorem refines_empty (F : Face) : F.Refines ∅ := .of_subset (Finset.empty_subset _)
+@[simp]
+theorem refines_empty (F : Face) : F.Refines ∅ := .of_subset (Finset.empty_subset _)
 
-@[simp] theorem cost_empty : cost ∅ = 0 := Finset.sum_empty
+@[simp]
+theorem cost_empty : cost ∅ = 0 := Finset.sum_empty
 
-@[simp] theorem cost_singleton (p : Wall ℤ) : cost {p} = p.wt := Finset.sum_singleton _ _
+@[simp]
+theorem cost_singleton (p : Wall ℤ) : cost {p} = p.wt := Finset.sum_singleton _ _
 
 variable [DecidableEq (Wall ℤ)]
 
 theorem refines_insert (p : Wall ℤ) (F : Face) : Refines (insert p F) F :=
   .of_subset (Finset.subset_insert _ _)
 
-theorem Refines.insert {p q : Wall ℤ} (h : G.Refines F) (ht : q.Thinner p) :
-    Refines (insert q G) (insert p F) := by
+theorem Refines.insert {p q : Wall ℤ} (h : G.Refines F) (ht : q.Thinner p)
+    : Refines (insert q G) (insert p F) := by
   intro r hr
   rcases Finset.mem_insert.mp hr with rfl | hr
   · exact ⟨q, Finset.mem_insert_self .., ht⟩
   · obtain ⟨s, hs, g⟩ := h hr
     exact ⟨s, Finset.mem_insert_of_mem hs, g⟩
 
-theorem Refines.union (h : G.Refines F) (h' : G'.Refines F') :
-    Refines (G ∪ G') (F ∪ F') := by
+theorem Refines.union (h : G.Refines F) (h' : G'.Refines F') : Refines (G ∪ G') (F ∪ F') := by
   intro r hr
   rcases Finset.mem_union.mp hr with hr | hr
   · obtain ⟨s, hs, g⟩ := h hr
@@ -80,11 +81,10 @@ theorem Refines.union (h : G.Refines F) (h' : G'.Refines F') :
   · obtain ⟨s, hs, g⟩ := h' hr
     exact ⟨s, Finset.mem_union_right _ hs, g⟩
 
-theorem cost_insert {p : Wall ℤ} (h : p ∉ F) :
-    cost (insert p F) = p.wt + F.cost := Finset.sum_insert h
+theorem cost_insert {p : Wall ℤ} (h : p ∉ F) : cost (insert p F) = p.wt + F.cost :=
+  Finset.sum_insert h
 
-theorem cost_union (h : Disjoint F G) : cost (F ∪ G) = F.cost + G.cost :=
-  Finset.sum_union h
+theorem cost_union (h : Disjoint F G) : cost (F ∪ G) = F.cost + G.cost := Finset.sum_union h
 
 end Face
 

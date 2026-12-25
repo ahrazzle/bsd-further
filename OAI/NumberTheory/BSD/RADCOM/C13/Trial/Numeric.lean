@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C13.Trial
+public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Shipping
+public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
@@ -21,12 +22,10 @@ open Translation Mix Cones Cube
 `s/6` (vertical), `A/2` (horizontal).
 -/
 
-variable {d n : ℕ} {p : Fin d → Post n}
-    {B : Box} {w A s a c : ℚ} {L r : ℝ} {N : ℕ}
+variable {d n : ℕ} {p : Fin d → Post n} {B : Box} {w A s a c : ℚ} {L r : ℝ} {N : ℕ}
 
 structure Plan (d : ℕ) (B : Box) (w A s a c : ℚ) (L r : ℝ) (N : ℕ) : Prop where
   dp : 0 < d
-  height : 0 < B.h
   Ap : 0 < A
   slack : (B.nuLo * s) ∈ Set.Icc (2 * (A : ℝ)) (3 * (A : ℝ))
   vertical : A ≤ B.nuLo * w
@@ -34,8 +33,8 @@ structure Plan (d : ℕ) (B : Box) (w A s a c : ℚ) (L r : ℝ) (N : ℕ) : Pro
   horiz : c ∈ Set.Icc A (2 * A)
   slope : B.nuHi ≤ L
   rp : 0 < r
-  small : r ≤ (A : ℝ)/100
-  depth : 8 * B.nuLo * d * a ≤ 2^N * r
+  small : r ≤ (A : ℝ) / 100
+  depth : 8 * B.nuLo * d * a ≤ 2 ^ N * r
 
 namespace Plan
 
@@ -98,7 +97,6 @@ lemma params (hp : Spread p) :
   nonempty := Y_nonempty h.dp
   bij := mate_bij hp
   axes := (frames_valid p).color_mark
-  height := h.height
   dp := vw_dp h.ap
   enlarged := vw_dp (add_pos h.ap h.sp)
   horiz := hw_dp hp h.cp
@@ -140,11 +138,9 @@ def factor (K : ℝ) := 10000 * (K + 1) * Real.exp 3
 
 lemma factor_nn {K : ℝ} (k : 0 ≤ K) : 0 ≤ factor K := by unfold factor; positivity
 
-abbrev need (B : Box) (r : ℝ) (N : ℕ) (F : ℝ) :=
-  F + (B.nuLo * B.h / B.ell + r) * ((N : ℝ) + 1)^2
+abbrev need (B : Box) (r : ℝ) (N : ℕ) (F : ℝ) := F + (B.nuLo * B.h / B.ell + r) * ((N : ℝ) + 1) ^ 2
 
 lemma need_nn {F} (nn : 0 ≤ F) (hr : 0 < r) : 0 ≤ need B r N F := by
-  have := B.h_nonneg
   unfold need
   positivity
 
@@ -161,10 +157,10 @@ lemma slack (B : Box) (hp : 0 < A) :
     (show 2 * A / B.nuLo < 3 * A / B.nuLo by gcongr; norm_num)
   exact ⟨s, ((div_lt_iff₀' B.nuLo_pos).mp h).le, ((lt_div_iff₀' B.nuLo_pos).mp g).le⟩
 
-lemma unary_plan (hp : 0 < A) (ht : 0 < B.h) (low : B.nuLo = A) :
+lemma unary_plan (hp : 0 < A) (low : B.nuLo = A) :
     ∃ s, Plan 1 B 1 A s 1 A (2 * A) (A/100) 10 := by
   obtain ⟨s,h⟩ := slack B hp
-  refine ⟨s, ?_, ht, hp, h, ?_, ?_, ⟨le_rfl, ?_⟩, ?_, ?_, le_rfl, ?_⟩
+  refine ⟨s, ?_, hp, h, ?_, ?_, ⟨le_rfl, ?_⟩, ?_, ?_, le_rfl, ?_⟩
   · decide
   · simp [low]
   · simp [low]
@@ -175,7 +171,7 @@ lemma unary_plan (hp : 0 < A) (ht : 0 < B.h) (low : B.nuLo = A) :
     push_cast
     linarith only [Rat.cast_pos (K := ℝ) |>.mpr hp]
 
-lemma amplify_plan (dp : 0 < d) (ht : 0 < B.h) (hp : 0 < A)
+lemma amplify_plan (dp : 0 < d) (hp : 0 < A)
     (sl : B.nuHi ≤ L) (hr : 0 < r) (sm : r ≤ (A : ℝ) / 100)
     (depth : 10^10 * (d : ℝ)^3 * A ≤ 2^N * r)
     (large : Amp.threshold d A B.nuLo ≤ w)
@@ -187,7 +183,7 @@ lemma amplify_plan (dp : 0 < d) (ht : 0 < B.h) (hp : 0 < A)
     mul_le_mul_of_nonneg_right ((le_self_pow₀ hd (by decide)).trans
       (le_mul_of_one_le_left (by positivity) (by norm_num))) ha
   obtain ⟨s,h⟩ := slack B hp
-  refine ⟨s, dp, ht, hp, h, ?_, ?_, ⟨ch.h_lo, ?_⟩, sl, hr, sm, ?_⟩
+  refine ⟨s, dp, hp, h, ?_, ?_, ⟨ch.h_lo, ?_⟩, sl, hr, sm, ?_⟩
   · exact (le_mul_of_one_le_left ha hd).trans (big.trans ((div_le_iff₀' B.nuLo_pos).mp large))
   · exact big.trans ((div_le_iff₀' B.nuLo_pos).mp ch.v_lo)
   · apply ch.h_hi.trans (mul_le_mul_of_nonneg_right _ hp.le)
@@ -202,15 +198,15 @@ lemma amplify_plan (dp : 0 < d) (ht : 0 < B.h) (hp : 0 < A)
 
 /-! ### Scalar bounds -/
 
-def unaryK (E : Curve) (K : ℝ) :=
-  10^7 * factor K * (E.jetRate 0 + 200)
+def unaryK (E : Curve) (K : ℝ) := 10 ^ 7 * factor K * (E.jetRate 0 + 200)
 
 lemma unary_flux (E : Curve) {K C : ℝ} (k : 0 ≤ K) (hu : unaryK E K ≤ C)
-    {p : Fin 1 → Post n} (hp : Spread p) (thin : B.h ≤ B.ell) (low : B.nuLo = A)
-    (h : Plan 1 B 1 A s 1 A (2 * A) (A/100) 10) :
-    (A : ℝ)/100 * costBound K (Y 1) B (vw 1 1) (vw 1 (1+s)) (A/100) 10
+    (hd : d = 1) (hw₁ : w = 1) (hp : Spread p) (thin : B.h ≤ B.ell) (low : B.nuLo = A)
+    (h : Plan d B w A s w A (2 * A) (A / 100) 10) :
+    (A : ℝ)/100 * costBound K (Y d) B (vw d w) (vw d (w + s)) (A / 100) 10
         (horizontalFee E (hw p A) (zs p) 0) ≤
       (0.001000001 * (A : ℝ) - 0.001 * A) * (C * A) := by
+  subst d w
   have eq : horizontalFee E (hw p A) (zs p) 0 = A * E.jetRate 0 := by
     change ∑ i ∈ zs p, (hw p A).diagonal i * E.jetRate 0 = _
     rw [Finset.sum_congr rfl (fun _ hi =>
@@ -290,38 +286,49 @@ lemma fee_literal [MarkerAPI] {T : Tower} [T.Laws] [T.CoreBridge]
   rw [horizontal_congr _ (fun _ hi => literal_packet hp M h.cp hi)] at k
   exact ⟨k.reg, k.le⟩
 
-public theorem numeric [CostTheory] [Amp.Service] [MarkerAPI] : Numeric := by
-  constructor
-  intro T _ _ D _ _ _ Ps _ n M _ _ _ K k
-  let C := max 1 (max (unaryK T.E K) (4 * factor K))
-  have unaryC : unaryK T.E K ≤ C := le_max_of_le_right (le_max_left ..)
-  have ampC : 4 * factor K ≤ C := le_max_of_le_right (le_max_right ..)
-  refine ⟨C, le_max_left .., ?_⟩
-  intro good d p q R l w A dp hp full retro _ Ap law freight
-  refine ⟨law, ?_, ?_⟩
-  · rintro rfl rfl B ht thin low
-    obtain ⟨s,h⟩ := unary_plan Ap ht low
-    have est := CostTheory.cone good full retro (h.params hp) 0
-    obtain ⟨e,he,he₀,her,-,cheap⟩ := pick est (Eventually.of_forall (fun _ => True.intro))
-      (unary_flux T.E k unaryC hp thin low h) (by positivity)
-      (by linarith only [h.pos]) (by linarith only [h.pos])
-    refine ⟨e,he,?_⟩
+/-- The translation bound depends only on the curve and the original cost bound. -/
+public def bound (E : Curve) (K : ℝ) := max 1 (max (unaryK E K) (4 * factor K))
+
+public lemma one_le_bound (E : Curve) (K : ℝ) : 1 ≤ bound E K := le_max_left ..
+
+public theorem Route.joint [EvalTheory] [CostTheory] [Amp.Service] [MarkerAPI]
+    [PacketAPI] [DisplaceAPI] [LoomTheory] [Grade] [RFTransport]
+    [VMark.PECTheory] [Pen.Laws] [Match.Service]
+    (v : Route) (k : 0 ≤ v.K) :
+    Translation.Joint v.M v.Ps (bound v.T.E v.K) v.aim v.p v.w v.A := by
+  have unaryC : unaryK v.T.E v.K ≤ bound v.T.E v.K := le_max_of_le_right (le_max_left ..)
+  have ampC : 4 * factor v.K ≤ bound v.T.E v.K := le_max_of_le_right (le_max_right ..)
+  have good : ∀ p ∈ v.Ps, v.T.E.Good p := fun _ hp => v.stock.good hp
+  refine ⟨v.law, ?_, ?_⟩
+  · intro hd hw B ht thin low
+    have Ap := v.Ap
+    obtain ⟨s, h⟩ : ∃ s, Plan v.d B v.w v.A s v.w v.A (2 * v.A) (v.A / 100) 10 := by
+      rw [hd, hw]
+      exact unary_plan Ap low
+    have est := CostTheory.cone good v.model.full v.model.retro (h.params v.spread) 0
+    obtain ⟨e, he, he₀, her, -, cheap⟩ :=
+      pick est (Eventually.of_forall (fun _ => True.intro))
+        (unary_flux v.T.E k unaryC hd hw v.spread thin low h)
+        (by positivity) (by linarith only [h.pos]) (by linarith only [h.pos])
+    obtain ⟨x⟩ := Run.start (r := v) (h.safe he₀ her) ht h.tw h.tA
+    refine ⟨e, he, ?_⟩
     rw [← Pairing.offset_zero]
-    exact freight.single ht (h.safe he₀ her) h.tw h.tA cheap
+    exact x.single cheap
   · intro B S ι u τ U r F L N ht slope spectator rank cuts rp small nn bud depth large
-    obtain ⟨a,c,ch⟩ := Amp.Service.exists_choice dp B.nuLo_pos Ap large
-    obtain ⟨s,h⟩ := amplify_plan dp ht Ap slope rp small depth large ch
-    have prm := h.params hp
-    have est := CostTheory.paired good full retro prm spectator cuts nn
-      (τ := τ) (fun _ he => fee_literal q h hp bud he)
+    obtain ⟨a, c, ch⟩ := Amp.Service.exists_choice v.stock.pos B.nuLo_pos v.Ap large
+    obtain ⟨s, h⟩ := amplify_plan v.stock.pos v.Ap slope rp small depth large ch
+    have prm := h.params v.spread
+    have est :=
+      CostTheory.paired good v.model.full v.model.retro prm spectator cuts nn (τ := τ)
+        (fun _ he => fee_literal v.q h v.spread bud he)
     have ae : ∀ᵐ e ∂(volume.restrict (Set.Ioc 0 r)), ∀ j ∈ u,
-        D.Reg (basis p R T.E B a c) (cone p (raw p q a c) B e L (τ j)) :=
+        v.D.Reg (v.token B a c) (v.bid B e L a c (τ j)) :=
       (eventually_all_finset u).mpr fun j _ =>
-        (CostTheory.cone good full retro prm (τ j)).ae_reg
-    obtain ⟨e,he,he₀,her,reg,cheap⟩ := pick est ae (amplify_flux k ampC h nn)
-      (by positivity) le_rfl (half_lt_self rp)
-    have result := freight.amplify ht (h.safe he₀ her) h.tw h.tA h.tail_max ch
-      h.ta h.tc spectator rank cuts reg cheap
+        (CostTheory.cone good v.model.full v.model.retro prm (τ j)).ae_reg
+    obtain ⟨e, he, he₀, her, reg, cheap⟩ :=
+      pick est ae (amplify_flux k ampC h nn) (by positivity) le_rfl (half_lt_self rp)
+    obtain ⟨x⟩ := Run.start (r := v) (h.safe he₀ her) ht h.tw h.tA
+    have result := x.amplify (τ := τ) spectator rank h.tail_max ch h.ta h.tc cuts reg cheap
     rw [mul_div_cancel₀ _ (by norm_num)] at result
     exact ⟨e, he, result⟩
 

@@ -9,9 +9,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Arena Harp Dynamo
-set_option synthInstance.maxSize 4096
 variable (z : Archive)
-
 
 section
 
@@ -20,8 +18,6 @@ def stageHarp (s : Slot) : Instrument z.E (z.stageView s) :=
   Instrument.receive le_rfl (fun i => z.stageOp s (play (noteLine i)))
 
 end
-
-variable [PlaceAPI]
 
 /-- Listening in a pool. -/
 def poolHarp (s : Slot) : Instrument z.E (z.Pool s) :=

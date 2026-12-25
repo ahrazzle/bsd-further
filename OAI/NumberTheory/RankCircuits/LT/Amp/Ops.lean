@@ -7,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Defs
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 variable {A B D : Amp X} {s t : Set X} {f g : X → ℂ} {C C' : ℝ}
 
@@ -22,9 +20,14 @@ def push (p : X → Y) (A : Amp X) : Amp Y := by
   constructor
   · intro f g hf hg; exact A.eval_add (hf.comp h) (hg.comp h)
   · intro c f hf; exact A.eval_left c (hf.comp h)
-  obtain ⟨C,s,hs,H⟩ := A.bounded
-  exact ⟨C,_,hs.image h,H.nonneg,fun hf _ hr b =>
-    H.le (hf.comp h) hr (fun x hx => b (p x) ⟨x,hx,rfl⟩)⟩
+  obtain ⟨C, s, hs, H⟩ := A.bounded
+  exact ⟨
+    C,
+    _,
+    hs.image h,
+    H.nonneg,
+    fun hf _ hr b => H.le (hf.comp h) hr (fun x hx => b (p x) ⟨x, hx, rfl⟩)
+  ⟩
 
 lemma push_apply (A : Amp X) (hp : Continuous p) {f : Y → ℂ} (hf : Continuous f) :
     A.push p f = A (fun x => f (p x)) := by
@@ -37,17 +40,16 @@ def pushLinear (p : X → Y) : Amp X →ₗ[ℂ] Amp Y where
   toFun := push p
   map_add' A B := by
     by_cases hp : Continuous p
-    · ext f hf; simp only [add_apply,push_apply _ hp hf]
+    · ext f hf; simp only [add_apply, push_apply _ hp hf]
     simp only [push_of_not_continuous _ hp, add_zero]
   map_smul' c A := by
     change push p (c • A) = c • push p A
     by_cases hp : Continuous p
-    · ext f hf; simp only [smul_apply,push_apply _ hp hf]
+    · ext f hf; simp only [smul_apply, push_apply _ hp hf]
     simp only [push_of_not_continuous _ hp, smul_zero]
 
 @[simp] lemma pushLinear_apply (p : X → Y) (A : Amp X) :
     pushLinear p A = push p A := rfl
-
 
 @[simp] lemma push_zero (p : X → Y)  :
     push p 0 = 0 :=
@@ -127,14 +129,31 @@ def weigh (p : X → ℂ) (A : Amp X) : Amp X := by
   · intro c f hf
     simp only [mul_left_comm _ c]
     exact A.eval_left _ (hp.mul hf)
-  obtain ⟨_,s,hs,H⟩ := A.bounded
-  obtain ⟨r,b⟩ := hs.exists_bound_of_continuousOn hp.continuousOn
-  exact ⟨_,_,hs,weighAux H hp (le_max_left 0 r)
-    (fun x hx => (b x hx).trans (le_max_right _ _))⟩
+  obtain ⟨_, s, hs, H⟩ := A.bounded
+  obtain ⟨r, b⟩ := hs.exists_bound_of_continuousOn hp.continuousOn
+  exact ⟨_, _, hs, weighAux H hp (le_max_left 0 r) (fun x hx => (b x hx).trans (le_max_right _ _))⟩
 
 lemma weigh_apply (A : Amp X) (hp : Continuous p) (hf : Continuous f) :
     A.weigh p f = A (fun x => p x * f x) := by
   rw [weigh, dite_eq_left hp, build_apply _ hf]
+
+lemma weigh_of_not_continuous (A : Amp X) (hp : ¬Continuous p) : A.weigh p = 0 := by
+  rw [weigh, dite_eq_right hp]
+
+def weighLinear (p : X → ℂ) : Amp X →ₗ[ℂ] Amp X where
+  toFun := weigh p
+  map_add' A B := by
+    by_cases hp : Continuous p
+    · ext f hf; simp only [add_apply, weigh_apply _ hp hf]
+    simp only [weigh_of_not_continuous _ hp, add_zero]
+  map_smul' c A := by
+    change weigh p (c • A) = c • weigh p A
+    by_cases hp : Continuous p
+    · ext f hf; simp only [smul_apply, weigh_apply _ hp hf]
+    simp only [weigh_of_not_continuous _ hp, smul_zero]
+
+@[simp] lemma weighLinear_apply (p : X → ℂ) (A : Amp X) :
+    weighLinear p A = weigh p A := rfl
 
 lemma weigh_const (A : Amp X) (c : ℂ) : A.weigh (fun _ => c) = c • A := by
   ext f hf; rw [weigh_apply _ continuous_const hf,eval_left _ _ hf,smul_apply]

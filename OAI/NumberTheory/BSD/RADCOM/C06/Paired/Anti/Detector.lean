@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Slot
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Local
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
@@ -166,7 +166,7 @@ lemma cut_detector (hu : u.DP (yAxes p)) {r} (hr : L.Gen r) :
     L.cut L.target u ≤ L.detector u r :=
   H.cut_net hu ▸ (H.law hu).event_le_rect L.active_sub L.event_active hr
 
-lemma le_cut [PairedThm.{0,1}] (hu : u.DP (yAxes p)) {U : ℕ → Set Site}
+lemma le_cut (hu : u.DP (yAxes p)) {U : ℕ → Set Site}
     (inf : ∀ i ∈ L.active, (U i).Infinite)
     {x} (hx : x ≤ ((L.vert.obj u) * L.axisH L.target).full)
     (le : ∀ r, L.Gen r → (∀ i ∈ L.active, r.g i ∈ U i) → x ≤ L.detector u r) :
@@ -313,7 +313,7 @@ lemma turn_detector (hu : u.DP (yAxes p)) {r} (hr : L.Gen r) (ne : L.label r ≠
   rw [Charge.loc_local, H.vobj hu, axisH, Place.red_mul_red]
   exact ((W.place m.p).tor_red H.pos.le _).strict
 
-variable [W.TorComplete] [VMark.PECTheory] [PairedThm.{0,1}]
+variable [W.TorComplete] [VMark.PECTheory]
 
 omit [MarkerAPI] [HJetAPI] [LitMult.Arithmetic] [Tower.BaseMultAPI] [HWallsAPI] [WallDetTheory] in
 private lemma le_comap (hu : u.DP (yAxes p)) {B : W.C.Ob} {f : W.C.Arr}

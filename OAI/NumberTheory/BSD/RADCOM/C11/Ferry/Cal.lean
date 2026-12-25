@@ -145,7 +145,7 @@ theorem linear (o : J) (r : Setting Z → J) : (p.cal o r).Linear where
   pair ρ τ := (h.two (r ρ) (r τ)).linear
 
 set_option synthInstance.maxHeartbeats 80000 in
-theorem good [Coh.ChartTheory] (o : J) (r : Setting Z → J) (s : Z → ℍ)
+theorem good (o : J) (r : Setting Z → J) (s : Z → ℍ)
     (e : ∀ ρ, v (r ρ) = ρ.val s) (n : ∀ m, D.Neutral (p.base m)) :
     (p.cal o r).Good s where
   gen := (h.form o).eta

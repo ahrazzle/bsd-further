@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -39,8 +40,7 @@ private lemma diag_base (p) : (base p).Diagonal := by
 variable {T : Tower} {C : Sheet} [C.Length] {F : Frame T C} {δ : ℝ}
 
 def DiagLaw (F : Frame T C) (p : Finset Pos) : Prop :=
-  ∀ A : HMat ℕ, A.PD (marks p) → A.Diagonal →
-    F.r (A - base p) = ∏ x ∈ p, mass A x
+  ∀ A : HMat ℕ, A.PD (marks p) → A.Diagonal → F.r (A - base p) = ∏ x ∈ p, mass A x
 
 lemma DiagLaw.one (h : F.DiagLaw p) : F.r 0 = 1 := by
   rw [← sub_self (base p), h _ (pd_base p) (diag_base p)]
@@ -204,18 +204,17 @@ lemma initial_exists [UPTheory] [Pen.Laws] [T.Laws] [C.Reg] [C.Compatible KB]
     rw [← zero_add u, f.obj .zero hu, zero_add, Ob.rk_mul]
     rw [show (A.obj 0).rk = 1 from a.one, one_mul]
 
-
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
-public theorem joinTheory [Pen.Laws] : JoinTheory := by
-  constructor
-  intros
-  exact {
-    join := exists_join
-    weave := weave_join
-    initial := initial_exists
-  }
+public theorem joinLaws
+    [Sheet.UPTheory] [Pen.Laws] (T : Tower) [T.Laws] (C : Sheet)
+    [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
+    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]
+    [Laws T C] : JoinLaws T C where
+  join := exists_join
+  weave := weave_join
+  initial := initial_exists
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame

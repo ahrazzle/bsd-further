@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
@@ -12,7 +13,6 @@ formula. Any licit depth can be approximated by converting masked
 truncations; all laws pass to the limit (with common masks).
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
@@ -21,7 +21,8 @@ open scoped RealInnerProductSpace
 
 open Witt NumberField
 
-variable {S : Scene} (F : Frame S)
+variable
+  {S : Scene} (F : Frame S)
   {p : Nat.Primes} {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
   (σ : K →+* Cp p)
   {α : Type} [Finite α] [Nonempty α]
@@ -113,8 +114,7 @@ lemma path_conversion {rs h} (a : Conv F σ q rs h) :
 
 end
 
-def cutDepth (r : F.M → ℝ) (n : ℕ) (g : F.M → ℝ) (u : F.M) :=
-  if (r u)⁺ ≤ n then g u else 0
+def cutDepth (r : F.M → ℝ) (n : ℕ) (g : F.M → ℝ) (u : F.M) := if (r u)⁺ ≤ n then g u else 0
 
 structure Screen (r g : F.M → ℝ) : Prop where
   i : Licit r
@@ -220,7 +220,6 @@ lemma tree_mono (i : Licit g) (j : Licit h) (a : ∀ᵐ u ∂Λ _, g u ≤ (h u)
   refine (le_add_of_nonneg_left (token_nn _)).trans ((tree_pay F σ x f q j i).trans ?_)
   simpa using add_le_add_right (cash_le_cash (toll_le F q j i j a)) (branch F σ x f q h)
 
-
 variable [Dusk.DigitAPI]
 
 lemma tree_zero : branch F σ x f q 0 = stamp S p (F.site x) f := by
@@ -289,7 +288,7 @@ lemma trees : BranchLaws F σ α where
       ((Screen.one i).lim σ x f q)
       (.of_forall fun n => ask_neg F x f (.uniform _ ((Screen.one i).cut n)))
 
-public theorem branchService : BranchAPI where
+public instance branchService : BranchAPI where
   branchLaw F _ _ _ _ _ σ _ _ _ := trees F σ
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Down

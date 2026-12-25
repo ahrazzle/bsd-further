@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Plane
 public import OAI.NumberTheory.HeckeWeil.M.Game
@@ -7,7 +8,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.M OAI.NumberTheory.HeckeWeil.M.Gauss Set MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.M OAI.NumberTheory.HeckeWeil.M.Gauss
+  Set MeasureTheory
 
 variable {K Y : Type*} [Flags Y]
 
@@ -15,8 +17,8 @@ variable {K Y : Type*} [Flags Y]
 def playCut (G : K → Y) : History K → Obj Y → Obj Y
   | [], U => U
   | q :: h, U =>
-      let D := playCut G h (cut (G q.key) q.t)
-      if q.yes then playCut G h U ⊓ D else playCut G h U ⊔ D
+    let D := playCut G h (cut (G q.key) q.t)
+    if q.yes then playCut G h U ⊓ D else playCut G h U ⊔ D
 
 lemma playCut_mono (G : K → Y) (h : History K) : Monotone (playCut G h) := by
   induction h with
@@ -33,22 +35,25 @@ def hunt (G : K → Y) (U N : Obj Y) : Game K where
   budget h := gap (playCut G h U) (playCut G h N)
   nonneg h := gap_nonneg _ _
   branch h i t := by
-    simp only [playCut, ↓reduceIte, Bool.false_eq_true]
-    simpa using gap_sort (playCut G h U) (playCut G h (cut (G i) t))
-      (playCut G h N) (playCut G h (cut (G i) t))
+    simp only [playCut, ↓ reduceIte, Bool.false_eq_true]
+    simpa using
+      gap_sort (playCut G h U) (playCut G h (cut (G i) t)) (playCut G h N)
+        (playCut G h (cut (G i) t))
 
 variable {G : K → Y}
 
 lemma hunt_nil (G : K → Y) (U N : Obj Y) :
     (hunt G U N).budget [] = gap U N := by simp [hunt, playCut]
 
-/-- Version on events; after `dye` differences of events become differences restricted to
-the history. -/
+/--
+Version on events; after `dye` differences of events become differences restricted to
+the history.
+-/
 private def dye : History K → Set (Sample K) → Set (Sample K)
   | [], s => s
   | q :: h, s =>
-      let d := dye h {ω | q.t ≤ ω q.key}
-      if q.yes then dye h s ∩ d else dye h s ∪ d
+    let d := dye h {ω | q.t ≤ ω q.key}
+    if q.yes then dye h s ∩ d else dye h s ∪ d
 
 private lemma dye_diff (h : History K) (s t : Set (Sample K)) :
     dye h s \ dye h t = h.event ∩ (s \ t) := by
@@ -159,15 +164,17 @@ lemma gets_cover {g : Game K} {Q : Set K} {a : Set (Sample K)}
     rw [← cp.split (t ∩ a) (fields_le_full _ mi)]
     congr 2 <;> grind
 
-/-- Splitting property of winning transcripts. In any subfamily with two
+/--
+Splitting property of winning transcripts. In any subfamily with two
 distinct transcripts, an event readable from keys common to that subfamily
-permits classification into two nonempty groups. -/
+permits classification into two nonempty groups.
+-/
 def Separates (keys : I → Set K) (a : I → Set (Sample K)) : Prop :=
-  ∀ s : Finset I, 1 < s.card →
-    ∃ (p : I → Prop) (e : Set (Sample K)),
-      (∃ i ∈ s, p i) ∧ (∃ i ∈ s, ¬p i) ∧
-      MeasurableSet[fields (⋂ i ∈ s, keys i)] e ∧
-      ∀ i ∈ s, ∀ ω ∈ a i, (p i ↔ ω ∈ e)
+  ∀ s : Finset I,
+    1 < s.card
+      → ∃ (p : I → Prop) (e : Set (Sample K)),
+        (∃ i ∈ s, p i) ∧ (∃ i ∈ s, ¬ p i) ∧ MeasurableSet[fields (⋂ i ∈ s, keys i)] e
+          ∧ ∀ i ∈ s, ∀ ω ∈ a i, (p i ↔ ω ∈ e)
 
 variable {keys : I → Set K} {a : I → Set (Sample K)}
 

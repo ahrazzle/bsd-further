@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
 # Bookkeeping of positive heights and bisection
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
@@ -14,10 +14,12 @@ open scoped RealInnerProductSpace
 
 @[expose] public section
 
-variable (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E]
+variable
+  (E : Type)
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
 
-@[ext] structure Height where
+@[ext]
+structure Height where
   fn : E → ℝ
   nn (u) : 0 ≤ fn u
   int : Integrable fn (Λ _)
@@ -31,25 +33,22 @@ variable (h g b : Height E) (c : ℝ) (u : E)
 @[simp] lemma pos_eq : (h u)⁺ = h u := posPart_eq_self.mpr (h.nn _)
 lemma lic : Licit h := .of_int h.int
 
-def ofPos {f : E → ℝ} (i : Licit f) : Height E :=
-  ⟨fun u => (f u)⁺, fun _ => posPart_nonneg _, i⟩
+def ofPos {f : E → ℝ} (i : Licit f) : Height E := ⟨fun u => (f u)⁺, fun _ => posPart_nonneg _, i⟩
 
 def up : Height E :=
   ⟨fun u => max (h u) (g u), fun u => (h.nn u).trans (le_max_left ..), h.int.sup g.int⟩
 
-def low : Height E :=
-  ⟨fun u => min (h u) (g u), fun u => le_min (h.nn u) (g.nn u), h.int.inf g.int⟩
+def low : Height E := ⟨fun u => min (h u) (g u), fun u => le_min (h.nn u) (g.nn u), h.int.inf g.int⟩
 
-def sub : Height E :=
-  ofPos (.of_int (h.int.sub g.int))
-
+def sub : Height E := ofPos (.of_int (h.int.sub g.int))
 
 def cut : Height E where
   fn u := min (h u) c⁺
   nn u := le_min (h.nn u) (posPart_nonneg _)
-  int := h.int.mono' (h.int.aestronglyMeasurable.inf aestronglyMeasurable_const)
-    (.of_forall fun u => (Real.norm_of_nonneg (le_min (h.nn u) (posPart_nonneg _))).trans_le
-      (min_le_left ..))
+  int :=
+    h.int.mono' (h.int.aestronglyMeasurable.inf aestronglyMeasurable_const)
+      (.of_forall fun u =>
+        (Real.norm_of_nonneg (le_min (h.nn u) (posPart_nonneg _))).trans_le (min_le_left ..))
 
 def mass := ∫ u, h u ∂Λ _
 def gap := (h.sub g).mass
@@ -96,15 +95,13 @@ lemma spill_limit {d : ℕ → ℝ} (td : Tendsto d atTop atTop) :
     filter_upwards [td.eventually (eventually_ge_atTop (h u))] with n hn
     simp [cut,sub,ofPos,min_eq_left (hn.trans (le_posPart _))]
 
-
 variable {p : Nat.Primes} [BorelSpace E] {Ω : Set E} (sh : Shell p Ω)
 
 def aim (v : E) : Height E := ofPos (sh.arrow_ok v)
 def mask : Height E :=
   ⟨Ω.indicator h, fun u => Set.indicator_nonneg (fun _ _ => h.nn _) u, h.int.indicator sh.meas⟩
 
-def remains (v : E) : Height E :=
-  (g.sub (aim sh v)).mask sh
+def remains (v : E) : Height E := (g.sub (aim sh v)).mask sh
 
 lemma remains_le (v : E) : g.remains sh v u ≤ ((g u)⁺ - ⟪v,u⟫)⁺ := by
   by_cases e : u ∈ Ω
@@ -186,7 +183,6 @@ lemma rent_integral (G q : ℝ) :
   next hz => rw [Set.indicator_of_notMem hz, mul_zero,mul_zero,add_zero]
 
 end Height
-
 
 /-! We use a few lemmas to conduct liquid transactions. -/
 

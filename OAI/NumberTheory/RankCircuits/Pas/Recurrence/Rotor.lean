@@ -105,7 +105,7 @@ lemma speed_all (hj : r.has j) {k} (hk : r.arc j k ≼ 1)
   have he : std (4*r.C) = 4 * std r.C := std_mul ..
   rw [he]
   rcases hd with hw | ⟨k, rfl⟩
-  · trop +ring only [hn, h.speed _ hw _ hk, std r.C * |r.arc j k|]
+  · trop only [hn, h.speed _ hw _ hk, std r.C * |r.arc j k|]
   rw [h.arc_p hj] at hk ⊢
   have ht : |(r.a:ℝˢ)/hsqrt r.p| ≤ 3 := by
     have b : |2 * Real.cos r.θ| < 3 := by
@@ -121,7 +121,7 @@ lemma speed_all (hj : r.has j) {k} (hk : r.arc j k ≼ 1)
   rw [arc_neg, abs_neg] at sq
   have t := h.fog.tri (r.M (j+1) (r.a*k) (r.M (j+2) (-k) r.o)) (r.M (j+1) (r.a*k) r.o) r.o
   rw [h.iso _ hj.next.has] at t
-  trop +ring only [sp,sq,t,
+  trop only [sp,sq,t,
     h.fog.tri (r.M j (r.p*k) r.o) (r.M (j+1) (r.a*k) (r.M (j+2) (-k) r.o)) r.o,
     h.relation _ hj _ hk, mul_le_mul_of_nonneg_left hm hn]
 

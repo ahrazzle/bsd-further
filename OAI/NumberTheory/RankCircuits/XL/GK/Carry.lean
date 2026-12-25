@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Reading
@@ -35,7 +36,6 @@ lemma Reading.expand (h : Reading N n w b) (d : ℕ+) :
   · rw [puff_expand,e]
   · rw [← map_pow]
     exact fl.expand _ _
-
 
 lemma puff_phase (t : ℚ) (G : ℂ⟦X⟧) (r : ℚ) :
     (puff N (rescale (phase t N : ℂ) G)).coeff r =

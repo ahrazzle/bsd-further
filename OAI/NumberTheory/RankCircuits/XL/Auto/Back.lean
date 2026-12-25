@@ -13,22 +13,16 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 namespace Hecke
 
 variable (q : Primes)
 
 /-- Positive adjugate companion of step. -/
-def back (i : Option (Fin q.val)) : QG :=
-  QG.scalar (primeRat q) * (step q 1 i)⁻¹
+def back (i : Option (Fin q.val)) : QG := QG.scalar (primeRat q) * (step q 1 i)⁻¹
 
-def backK (i : Option (Fin q.val)) : KA :=
-  KA.scalar (primeHat q) * (stepK q 1 i)⁻¹
+def backK (i : Option (Fin q.val)) : KA := KA.scalar (primeHat q) * (stepK q 1 i)⁻¹
 
 @[simp] lemma back_none : back q none = QG.primeA q := by
   rw [back,step,mul_inv_eq_iff_eq_mul]

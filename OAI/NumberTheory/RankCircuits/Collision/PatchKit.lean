@@ -1,20 +1,19 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Pixels
-public import OAI.NumberTheory.RankCircuits.Collision.PatchTone
+public import OAI.NumberTheory.RankCircuits.Collision.Patch
 public import OAI.NumberTheory.RankCircuits.Por.Pane
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Square Igneous Freeze VF ScaleSeq Por Assembly Window Stairs
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 namespace Session

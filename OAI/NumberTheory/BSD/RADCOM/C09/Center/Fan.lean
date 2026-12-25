@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Tangent
@@ -28,12 +29,14 @@ variable {M : Type} [AddCommMonoid M] [StarAddMonoid M]
 
 def fan (i : ι) (q : ι → M) : Edges ι M where
   toFun j k :=
-    if j = i then if k = i then 0 else q k
-    else if k = i then star (q j)
-    else 0
+    if j = i then
+      if k = i then 0 else q k
+    else if k = i then
+      star (q j)
+    else
+      0
   diag j := by by_cases h : j = i <;> simp [h]
-  flip j k := by
-    by_cases hj : j = i <;> by_cases hk : k = i <;> simp [hj,hk]
+  flip j k := by by_cases hj : j = i <;> by_cases hk : k = i <;> simp [hj, hk]
 
 @[simp] lemma fan_left {i : ι} (q : ι → M) {j : ι} (hj : j ≠ i) :
     fan i q i j = q j := by simp [fan,hj]
@@ -53,9 +56,9 @@ end
 /-- Moment tuple `(μ,ν,q,b)`. -/
 abbrev Four := ℝ × ℝ × ℍ × ℝ
 
-def pointM (z : Z G) : Four := (1,z.R,z.s,‖z.s‖)
-def profileM (P : Profile G) : Four := (P.mass,P.comass,P.q,P.amp)
-def packetM (p : Packet) : Four := (p.mass,p.comass,p.q,p.b)
+def pointM (z : Z G) : Four := (1, z.R, z.s, ‖z.s‖)
+def profileM (P : Profile G) : Four := (P.mass, P.comass, P.q, P.amp)
+def packetM (p : Packet) : Four := (p.mass, p.comass, p.q, p.b)
 
 lemma profileM_add (P Q : Profile G) : profileM (P+Q) = profileM P + profileM Q := by
   ext <;> simp [profileM]
@@ -141,9 +144,11 @@ lemma fanQ_smul (m : Four) (c : ℝ) :
 open Finset
 
 def fanWidth (m : Four) (j : ι) : ℝ :=
-  b j * m.1 -
-    if j = i then m.2.1 * ∑ k ∈ univ.erase i, (p k).mass
-    else m.1 * (p j).comass
+  b j * m.1
+    - if j = i then
+        m.2.1 * ∑ k ∈ univ.erase i, (p k).mass
+      else
+        m.1 * (p j).comass
 
 lemma fanWidth_add (m n : Four) :
     fanWidth i p b (m+n) = fanWidth i p b m + fanWidth i p b n := by
@@ -256,14 +261,17 @@ lemma lim_fanErr (r : ι → ℕ) (m : Four) :
 variable {S : Sky G a} {B : Edges ι Packet} {r : ι → ℕ} (T : Tangent S B r)
 
 def fanRate : Four →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap
-  { toFun := fun m => T.lin (fanMat a i p b m) + T.N * fanErr i p r m
+  LinearMap.toContinuousLinearMap {
+    toFun := fun m => T.lin (fanMat a i p b m) + T.N * fanErr i p r m
     map_add' := by
       intro m n
-      simp [fanMat,fanQ_add,fanWidth_add,fanErr_add]; ring
+      simp [fanMat, fanQ_add, fanWidth_add, fanErr_add]
+      ring
     map_smul' := by
       intro c m
-      simp [fanMat,fanQ_smul,fanWidth_smul,fanErr_smul]; ring }
+      simp [fanMat, fanQ_smul, fanWidth_smul, fanErr_smul]
+      ring
+  }
 
 lemma fanRate_eq (m : Four) :
     T.fanRate i p b m = T.lin (fanMat a i p b m) + T.N * fanErr i p r m := rfl

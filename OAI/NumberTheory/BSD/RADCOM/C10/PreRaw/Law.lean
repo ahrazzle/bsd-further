@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Display
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Limited
@@ -14,19 +15,18 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory] [Pack.Theory.{1}] [Coh.ChartTheory]
+variable [UPTheory]
 namespace Letter
 variable {E : Engine} (L : Letter E)
 variable {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
 variable [Nonempty I] [Nonempty J] [Nonempty K]
 variable [DecidableEq I] [DecidableEq J] [DecidableEq K]
 
-private abbrev arr (A B : (L.W I).Col) :=
-  (L.pick A).Arrow (L.pick B)
+private abbrev arr (A B : (L.W I).Col) := (L.pick A).Arrow (L.pick B)
 
-private theorem limited (m : I → L.Mode) :
-    Chart.Limited (L.quat.probe (L.coord m))
-      (E.D.ampChart (L.W I) (L.realize.wordObj m)) L.arr where
+private theorem limited (m : I → L.Mode)
+    : Chart.Limited (L.quat.probe (L.coord m)) (E.D.ampChart (L.W I) (L.realize.wordObj m))
+      L.arr where
   larger := (L.valid.form_word m).ampChart_law
   full := L.full
   law_degree A := (L.quad_weak A (L.coord m)).toLaw
@@ -49,37 +49,38 @@ private theorem limited (m : I → L.Mode) :
 
 variable {A B : (L.W I).Col}
 
-private theorem arr_of {p q f} (h : L.Frame p A) (k : L.Frame q B) (hf : p.Arrow q f) :
-    L.arr A B f := by
+private theorem arr_of {p q f} (h : L.Frame p A) (k : L.Frame q B) (hf : p.Arrow q f)
+    : L.arr A B f := by
   have s := (k.table.id (L.frame B).table).comp (hf.comp ((L.frame A).table.id h.table))
   rw [Arr.comp_id (hf.on.src.trans h.on.obj), Arr.id_comp (hf.on.tgt.trans k.on.obj)] at s
   exact s
 
-theorem integral {p q f} (h : L.Frame p A) (k : L.Frame q B) (hf : p.Arrow q f) (x) :
-    (L.quat.probe x).Integral A B f :=
+theorem integral {p q f} (h : L.Frame p A) (k : L.Frame q B) (hf : p.Arrow q f) (x)
+    : (L.quat.probe x).Integral A B f :=
   (L.limited (L.hm x)).integral (L.arr_of h k hf)
 
-theorem scalars (T : Type*) [Field T] [E.N.Linear T] [E.D.G.Linear T]
-    [E.D.G.Compatible T] [E.Φ.Linear T] : L.quat.words.Scalars T :=
-  fun x A _ a =>
-    L.integral (L.frame A) (L.frame A) ((L.frame A).on.sca a) (combine x)
+theorem scalars
+    (T : Type*) [Field T] [E.N.Linear T] [E.D.G.Linear T] [E.D.G.Compatible T] [E.Φ.Linear T]
+    : L.quat.words.Scalars T := fun x A _ a =>
+  L.integral (L.frame A) (L.frame A) ((L.frame A).on.sca a) (combine x)
 
-private theorem rename (m : I → L.Mode) (e : J ≃ I) (B : (L.W J).Col) :
-    (L.quadD (B.rename e) (L.coord m)).Same (L.quadD B (L.coord (m ∘ e))) := by
+private theorem rename (m : I → L.Mode) (e : J ≃ I) (B : (L.W J).Col)
+    : (L.quadD (B.rename e) (L.coord m)).Same (L.quadD B (L.coord (m ∘ e))) := by
   have h := (L.frame B).rename e
   have r {u} : (L.vd (B.rename e)).Reg u ↔ (L.vd B).Reg u :=
-    h.reg.trans ((L.frame B).live.reg_rename (renameCoord e L.C)
-      (L.sub_rename e) (L.sub_rename e.symm))
+    h.reg.trans ((L.frame B).live.reg_rename (renameCoord e L.C) (L.sub_rename e)
+      (L.sub_rename e.symm))
   refine ⟨fun _ => r, fun hu => ?_⟩
   refine (L.degree hu m).trans (Eq.trans ?_ (L.degree (r.mp hu) _).symm)
-  rw [Realize.horizontal, L.valid.ampObj_rename]; rfl
+  rw [Realize.horizontal, L.valid.ampObj_rename]
+  rfl
 
-private theorem boxed (m : I → L.Mode) (e : J ⊕ K ≃ I) :
-    (L.quat.probe (L.coord (m ∘ e ∘ Sum.inl))).Boxed (L.quat.probe (L.coord (m ∘ e ∘ Sum.inr)))
+private theorem boxed (m : I → L.Mode) (e : J ⊕ K ≃ I)
+    : (L.quat.probe (L.coord (m ∘ e ∘ Sum.inl))).Boxed (L.quat.probe (L.coord (m ∘ e ∘ Sum.inr)))
       (L.quat.probe (L.coord m)) (L.X.wordBox e) := by
   refine (L.limited m).boxed (L.limited _) (L.limited _) ?_ ?_ ?_
-  · exact (L.valid.form_word _).ampChart_boxed (L.valid.form_word _)
-      (L.X.wordSplit_on e) (L.X.wordSplit_iso e) (L.valid.wordObj_split m e)
+  · exact (L.valid.form_word _).ampChart_boxed (L.valid.form_word _) (L.X.wordSplit_on e)
+      (L.X.wordSplit_iso e) (L.valid.wordObj_split m e)
   · intro A B u v hu hv
     exact ((L.frame A).mix (L.frame B) e).reg.mpr
       ((L.frame A).live.reg_mix (L.frame B).live _ (L.sub_left e) (L.sub_right e) hu hv)

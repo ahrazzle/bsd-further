@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Grid
@@ -32,12 +33,10 @@ variable (s : Plan L D)
 def costAt (N : ℝ) (i : s.Bin) (j : s.Knot) :=
   cost (s.c.test s.Y) s.node (s.move N i j) (s.offer i j)
 
-def gainAt (N : ℝ) (i : s.Bin) (j : s.Knot) :=
-  gain s.c.h s.node (s.move N i j) (s.offer i j)
+def gainAt (N : ℝ) (i : s.Bin) (j : s.Knot) := gain s.c.h s.node (s.move N i j) (s.offer i j)
 
 /-- Vertical increment over the lower strike. -/
-def gainV (i : s.Bin) :=
-  s.vertical.score (s.score i) (s.B i) - s.vertical.score (s.score i) (s.A i)
+def gainV (i : s.Bin) := s.vertical.score (s.score i) (s.B i) - s.vertical.score (s.score i) (s.A i)
 
 namespace Valid
 variable {s} (h : s.Valid)
@@ -246,7 +245,6 @@ lemma balance (hN : s.R < N) : s.Balance (s.Zone N) (s.centered N) := by
 end Valid
 end Plan
 
-public theorem finiteBalance : FiniteBalance :=
-  fun _ h _ => h.balance
+public theorem finiteBalance : FiniteBalance := fun _ h _ => h.balance
 
 end OAI.NumberTheory.BSD.RADCOM.Variation

@@ -13,7 +13,6 @@ namespace Film
 open NSA hiding Solo
 open Growth ScaleSeq Arena Harp Hearth Tally Dynamo
 
-set_option synthInstance.maxSize 4096
 variable {z : Archive}
 
 open Zoom
@@ -30,7 +29,7 @@ theorem paid_motion (z : Archive) (v) : Paid z (matrix z v) := by
 
 def broadcast (x : (V z).Pt) (h : Hist) (C : Course z) (f : Fuel) (v : Move) :=
   (V z).act C.pilot ((drive z (matrix z v)
-    (run f (start x h) final.terminal)).clip (S.res amplitude))
+    ((player z).run final 0 f ((player z).start x h) final.terminal)).clip (S.res amplitude))
 
 @[legal] theorem legal_broadcast : Legal (@broadcast z) := by
   unfold broadcast matrix awaken
@@ -58,9 +57,9 @@ theorem coverage [z.Ukulele] {x : (V z).Pt} (p : x.Fits gS) (r : Held x) (h C f 
   box := (Arena.Obj.Iso.box ..).mpr (Pt.clip_box _ (by rtrop))
   thin := by
     have p₀ : x.Fits topS := p.up (by trop)
-    have p₁ : (start x h).Fits topS := timeline_fits x h _ p₀
+    have p₁ : ((player z).start x h).Fits topS := timeline_fits x h _ p₀
     have p₂ := run_fits f _ final.terminal p₁
-    let u := drive z (matrix z v) (run f (start x h) final.terminal)
+    let u := drive z (matrix z v) ((player z).run final 0 f ((player z).start x h) final.terminal)
     have p₃ : u.Fits topS := ((drive z _).embeds.fits_iff _).mpr p₂
     have p₄ : (u.clip (S.res amplitude)).Fits gS := Pt.fits_clip _ (by rtrop)
     calc

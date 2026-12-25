@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Sway
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Paint
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Prism Assembly Window
@@ -44,23 +44,22 @@ lemma normRate {a x g v} (p : Pitch a x) (h : HasSt v g)
 
 variable (i : lane)
 
-def whirr := stroke d q (-2 * (q.σ * sign d i))
+def whirr := stroke d q (-2)
 def wow := stroke d q (-2*d.η*jit i)
 
-def note (x : ℝ) := q.paint d (sign d i) (jit i) x
+def note (x : ℝ) := q.paint d 1 (jit i) x
 
 lemma note_eq (x v : ℝ) :
     note d q i x v =
-      (1-1/2)* (whirr d q i * clip q.C (pitchFactor q x * v)) +
+      (1-1/2)* (whirr d q * clip q.C (pitchFactor q x * v)) +
       1/2 * (wow d q i * clip (q.C/d.η) (pitchFactor q x * v)) := by
   unfold note Strip.paint whirr wow stroke pitchFactor
   ring
 
-lemma whirrWidth : HasSt (std (halfWidth d q)) (|whirr d q i| * q.C) := by
-  have h : |q.σ * sign d i| = 1 := by cash [q.sign, sign_val d i]
-  rw [whirr,stroke,abs_mul,abs_of_pos (q.δ_pos d),abs_mul,h]
+lemma whirrWidth : HasSt (std (halfWidth d q)) (|whirr d q| * q.C) := by
+  rw [whirr,stroke,abs_mul,abs_of_pos (q.δ_pos d)]
   convert HasSt.of_std (halfWidth d q) using 1
-  rw [abs_neg,abs_of_pos (by norm_num : (0:ℝ) < 2),mul_one,mul_assoc]
+  rw [abs_neg,abs_of_pos (by norm_num : (0:ℝ) < 2),mul_assoc]
   rfl
 
 lemma wowWidth : HasSt (lip d q i) (|wow d q i| * (q.C/d.η)) := by
@@ -70,14 +69,12 @@ lemma wowWidth : HasSt (lip d q i) (|wow d q i| * (q.C/d.η)) := by
   rw [show halfWidth d q = q.δ d * (2*q.C) by rfl]
   field_simp [d.jitter.ne']
 
-def Bandpass (d : Recipe) (q : Strip) := d.rank = true → q.σ = 1
-
 variable {a : ℝˢ} {x : ℝ} {ε : ℝˢ}
 
-lemma whirr_rate (p : Pitch a x) (e : 0 < ε) (c : Bandpass d q) :
-    HasSt (ask d q ε i / (ε*hsqrt a)) (whirr d q i * pitchFactor q x) := by
-  rw [ask_eq, signed d q c]
-  exact normRate d q p ((HasSt.ofNat 2).neg.mul (.of_std _)) e
+lemma whirr_rate (p : Pitch a x) (e : 0 < ε) :
+    HasSt (ask d q ε i / (ε*hsqrt a)) (whirr d q * pitchFactor q x) := by
+  rw [ask_eq, color_eq,mul_one]
+  exact normRate d q p (HasSt.ofNat 2).neg e
 
 lemma wow_rate (p : Pitch a x) (e : 0 < ε) :
     HasSt (murmur d ε i / (ε*hsqrt a)) (wow d q i * pitchFactor q x) := by

@@ -185,7 +185,7 @@ section Amp
 
 theorem amp_mono {U V : Term s P X} (h : U ≤ V) (Y : s.N.Ob) :
     U.amp Y ≤ V.amp Y :=
-  fun c => PP.rectangle_mono (h c) le_rfl
+  fun c => mul_le_mul' (h c) le_rfl
 
 @[simp] theorem amp_bot (Y : s.N.Ob) :
     (⊥ : Term s P X).amp Y = ⊥ := by ext; simp

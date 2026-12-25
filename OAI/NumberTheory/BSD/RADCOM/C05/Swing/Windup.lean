@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Emit
@@ -19,16 +20,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.Orchard.Trial
 
 open Energy Filter
 open scoped Topology
-variable {B : Blocks} {v : Dims B} {O : Orchard v}
-  {P : O.Path} {H : P.Hull} (A : Trial H)
+variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull} (A : Trial H)
 
 /-- Small steps, late starting stages. -/
-def fine : Filter A.Run :=
-  comap (fun R => (R.s, R.n)) (𝓝[>] 0 ×ˢ atTop)
+def fine : Filter A.Run := comap (fun R => (R.s, R.n)) (𝓝[>] 0 ×ˢ atTop)
 
 instance : A.fine.NeBot := by
-  have he : ∀ᶠ p in (𝓝[>] (0:ℝ) ×ˢ (atTop : Filter ℕ)),
-      p ∈ Set.range (fun R : A.Run => (R.s, R.n)) := by
+  have he
+      : ∀ᶠ p in (𝓝[>] (0:ℝ) ×ˢ (atTop : Filter ℕ)),
+        p ∈ Set.range (fun R : A.Run => (R.s, R.n)) := by
     filter_upwards [prod_mem_prod (A.fits.small A.pd.nonneg)
       (eventually_ge_atTop A.start)] with p hp
     obtain ⟨R, hs, hn⟩ := A.exists_run hp.1 hp.2
@@ -86,8 +86,7 @@ lemma tendsto_g (a) :
   exact tendsto_nhdsWithin_iff.mpr
     ⟨by simpa using A.step.smul_const A.D, Eventually.of_forall fun R => R.small.endpoint⟩
 
-def onset (X Y : Form v) (a : O.Lane) : ℝ :=
-  A.S.w X a * Y.dot (A.S.g X a)
+def onset (X Y : Form v) (a : O.Lane) : ℝ := A.S.w X a * Y.dot (A.S.g X a)
 
 namespace Run
 
@@ -133,7 +132,7 @@ lemma excess_onset (hk : Valid A.D k) {X} (hx : 0 ≤ X) (hx' : X ≤ A.D) :
   ring
 
 def reach (k : Params v A.b) (U : O.Term) : ℝ :=
-  k.2 * (A.gain R.s (A.D+bend k) R.stage U - A.gain R.s A.D R.stage U)
+  k.2 * (A.gain R.s (A.D + bend k) R.stage U - A.gain R.s A.D R.stage U)
 
 lemma reach_eq (k : Params v A.b) (U) :
     R.s * R.reach k U = k.2 * (A.S.r (R.s • (A.D+bend k)) R.stage U -
@@ -142,8 +141,7 @@ lemma reach_eq (k : Params v A.b) (U) :
   ring
 
 def wind (k : Params v A.b) : ℝ :=
-  (∑ a, (A.onset (R.s • A.D) (quad k) a - A.onset 0 (quad k) a)/R.s) +
-    A.Q.net A.l (R.reach k) ⊤
+  (∑ a, (A.onset (R.s • A.D) (quad k) a - A.onset 0 (quad k) a)/R.s) + A.Q.net A.l (R.reach k) ⊤
 
 lemma wind_le (hk : Valid A.D k) : R.wind k ≤ R.pulse.q k A.l := by
   simp only [pulse, wind, R.low]
@@ -215,7 +213,7 @@ lemma low {ε : ℝ} (he : 0 < ε) :
       Pulse.base A.prize A.D A.l k ≤ R.pulse.q k A.l + ε := by
   by_contra! hf
   obtain ⟨u, hu, h⟩ := ultra hf
-  obtain ⟨p, bad⟩ := pick h
+  obtain ⟨p, bad⟩ := h.choice
   have hp := bad.mono fun _ h => h.1
   obtain ⟨k, hk, tp⟩ := extract (Valid.compact A.D A.b) hp
   have le := le_of_tendsto_of_tendsto ((A.tendsto_wind hu hp hk tp).add_const ε)

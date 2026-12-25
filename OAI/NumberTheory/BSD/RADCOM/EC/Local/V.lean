@@ -33,28 +33,29 @@ def V : ValuationSubring K where
     rwa [AbsoluteValue.map_neg]
   mem_or_inv_mem' := by
     intro x
-    rcases le_total (v.abs x) 1 with hx|hx
+    rcases le_total (v.abs x) 1 with hx | hx
     · exact .inl hx
-    · right; change v.abs _ ≤ _
-      rw [map_inv₀]; exact inv_le_one_of_one_le₀ hx
+    · right
+      change v.abs _ ≤ _
+      rw [map_inv₀]
+      exact inv_le_one_of_one_le₀ hx
 
 theorem mem_V {x} : x ∈ v.V ↔ v.abs x ≤ 1 := .rfl
 
 theorem V_le (x : v.V) : v.abs x ≤ 1 := x.property
 
-theorem V_mul_exists (x y : K) :
-    (∃ z : v.V, x = y * z) ↔ v.abs x ≤ v.abs y := by
+theorem V_mul_exists (x y : K) : (∃ z : v.V, x = y * z) ↔ v.abs x ≤ v.abs y := by
   constructor
   · rintro ⟨z, rfl⟩
     rw [map_mul]
     exact mul_le_of_le_one_right (v.abs.nonneg _) (v.V_le _)
   intro h
-  rcases eq_or_ne y 0 with rfl|hy
+  rcases eq_or_ne y 0 with rfl | hy
   · rw [map_zero] at h
     have : v.abs x = 0 := h.antisymm (v.abs.nonneg _)
     refine ⟨0, ?_⟩
     simpa using this
-  refine ⟨⟨x/y, v.mem_V.mpr ?_⟩, (mul_div_cancel₀ _ hy).symm⟩
+  refine ⟨⟨x / y, v.mem_V.mpr ?_⟩, (mul_div_cancel₀ _ hy).symm⟩
   rwa [map_div₀, div_le_one (v.abs.pos hy)]
 
 theorem V_dvd (x y : v.V) : x ∣ y ↔ v.abs y ≤ v.abs x := by
@@ -69,29 +70,35 @@ theorem V_unit (x : v.V) : IsUnit x ↔ v.abs x = 1 := by
 
 open IsLocalRing
 
-theorem V_nonunit (x : v.V) : ¬IsUnit x ↔ v.abs x < 1 := by
+theorem V_nonunit (x : v.V) : ¬ IsUnit x ↔ v.abs x < 1 := by
   rw [v.V_unit]
   exact ((v.V_le x).lt_iff_ne).symm
 
-theorem V_residue_zero (x : v.V) :
-    residue v.V x = 0 ↔ v.abs x < 1 := by
+theorem V_residue_zero (x : v.V) : residue v.V x = 0 ↔ v.abs x < 1 := by
   rw [← not_ne_iff, residue_ne_zero_iff_isUnit, V_nonunit]
 
-theorem V_nat_unit (n : ℕ) : IsUnit (n : v.V) ↔ ¬p.val ∣ n := by
+theorem V_nat_unit (n : ℕ) : IsUnit (n : v.V) ↔ ¬ p.val ∣ n := by
   rw [V_unit, ← v.nat_unit, ← map_natCast v.V.subtype]
   rfl
 
-theorem V_int_unit (n : ℤ) : IsUnit (n : v.V) ↔ ¬(p.val : ℤ) ∣ n := by
+theorem V_int_unit (n : ℤ) : IsUnit (n : v.V) ↔ ¬ (p.val : ℤ) ∣ n := by
   rw [V_unit, ← v.int_unit, ← map_intCast v.V.subtype]
   rfl
 
 instance : CharP (ResidueField v.V) p.val where
   cast_eq_zero_iff n := by
-    rw [← map_natCast (residue v.V), ← not_ne_iff,
-      residue_ne_zero_iff_isUnit, V_nat_unit, not_not]
+    rw [← map_natCast (residue v.V), ← not_ne_iff, residue_ne_zero_iff_isUnit, V_nat_unit, not_not]
 
 end
 
 variable (v : AV L (some p)) (f : K →+* L)
+
+/-- Functoriality. -/
+@[expose]
+def Vmap : (v.comp f).V →+* v.V :=
+  (f.comp ((v.comp f).V.subtype)).codRestrict v.V fun x => v.mem_V.mpr ((v.comp f).V_le x)
+
+instance : IsLocalHom (v.Vmap f) where
+  map_nonunit x h := ((v.comp f).V_unit x).mpr ((v.V_unit _).mp h)
 
 end OAI.NumberTheory.BSD.RADCOM.AV

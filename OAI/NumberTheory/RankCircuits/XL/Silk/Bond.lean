@@ -81,7 +81,7 @@ lemma Sealed.trace (s : Sealed R) (le : M ≤ R) (ne : M ≠ 0) :
 
 lemma Box.bond (r : Box R) (h : Noeth R R) (le : M ≤ R) (g : ¬R / M ≤ R) :
     ∃ P, Bond R P ∧ M ≤ P := by
-  obtain ⟨P,⟨p,pulse,w⟩,max⟩ := (h.acc r).maximal
+  obtain ⟨P,⟨p,pulse,w⟩,max⟩ := h.maximal r
     (p := fun P => Pocket R P ∧ (¬R / P ≤ R) ∧ M ≤ P)
     (fun _ h => ⟨h.1.over,h.1.le⟩) ⟨R*M, by silk⟩
   refine ⟨P,⟨⟨r,p,by silk,?_⟩,pulse⟩,w⟩

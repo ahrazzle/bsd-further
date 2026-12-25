@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Pulse
@@ -6,14 +7,12 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Pulse
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 section
 
 variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
@@ -68,41 +67,22 @@ lemma eval_mulNative (c) (hf : Native f) :
   standardize
   exact μ.eval_mul ..
 
-private theorem bounds_aux (f : I ⟶ᵢ ℝˢ) :
-    (mass μ = 0 ∧ heval μ (fun i => f i) = 0) ∨
-    (0 < mass μ ∧ ∃ i ∈ supp μ, ∃ j ∈ supp μ,
-      mass μ * f i ≤ heval μ (fun i => f i) ∧ heval μ (fun i => f i) ≤ mass μ * f j) := by
-  standardize
-  rcases μ.mass_nonneg.eq_or_lt with e | e
-  · left
-    refine ⟨e.symm,?_⟩
-    have h : μ.supp = ∅ := Finset.not_nonempty_iff_eq_empty.mp (by rw [μ.supp_nonempty_iff,← e]; simp)
-    simp [μ.eval_eq,h]
-  · right
-    have h := μ.supp_nonempty_iff.mpr e
-    obtain ⟨i,hi,hmin⟩ := Finset.exists_min_image _ f h
-    obtain ⟨j,hj,hmax⟩ := Finset.exists_max_image _ f h
-    refine ⟨e,i,hi,j,hj,?_,?_⟩
-    · rw [← μ.eval_const]
-      exact μ.mono_on hmin
-    · rw [← μ.eval_const]
-      exact μ.mono_on hmax
-
 lemma eval_aeqNative {s : ℝˢ} (hm : mass μ ≼ₐ[s] 1)
     (hf : Native f) (hg : Native g) (h : ∀ i ∈ supp μ, f i =ₐ[s] g i) :
     heval μ f =ₐ[s] heval μ g := by
-  have : Native (fun i => f i - g i) := by
+  -- The chip support need not be slim. Use an internal representative
+  -- of the difference, which exists on all chips in this case.
+  have diff : Native (fun i => f i - g i) := by
     obtain ⟨_, rfl⟩ := hf.unpack
     obtain ⟨_, rfl⟩ := hg.unpack
-    standardize; exact ⟨_,fun _ => rfl⟩
-  obtain ⟨r,e⟩ := this
-  have b := bounds_aux μ r
-  rw [← funext e, eval_subNative μ hf hg] at b
-  rcases b with h0 | ⟨p,i,hi,j,hj,hb⟩
-  · trop only [h0]
-  · have ei : f i - g i = r i := e i
-    have ej : f j - g j = r j := e j
-    trop only [ei,ej,p,hb,hm,h i hi,h j hj]
+    standardize
+    exact ⟨_, fun _ => rfl⟩
+  obtain ⟨r, e⟩ := diff
+  have b := heval_bounds_of_rep μ (f := fun i => f i - g i) r (fun i _ => (e i).symm)
+  rw [eval_subNative μ hf hg] at b
+  rcases b with zero | ⟨p, i, hi, j, hj, bounds⟩
+  · trop only [zero]
+  · trop only [p, bounds, hm, h i hi, h j hj]
 
 end
 
@@ -126,8 +106,6 @@ lemma multiple_L : z.multiple z.L = 1 := by unfold multiple; exact div_self (by 
 lemma density_nonneg (X Y : z.Land p I) (c : z.Cell p) : 0 ≤ z.density X Y c := by
   refine div_nonneg (div_nonneg ?_ (by trop)) (by trop)
   standardize; exact c.P.len_nonneg ..
-
-@[legal] lemma legal_density : Legal (@density _ z) := by legal
 
 @[legal] lemma legal_vol : Legal (@vol _ z) := by
   have e : @vol _ z = fun {p I} (X Y : z.Land p I) =>

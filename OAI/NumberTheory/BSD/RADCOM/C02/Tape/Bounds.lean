@@ -17,8 +17,7 @@ open Filter Topology Real OAI.NumberTheory.HeckeWeil NumberField
 open scoped Classical
 
 /-- Eventual growth at most exponential at rate `a`. -/
-def Growth (f : ℕ → ℝ) (a : ℝ) :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ i in limFilter, f i ≤ exp (n i * (a + ε))
+def Growth (f : ℕ → ℝ) (a : ℝ) := ∀ ε : ℝ, 0 < ε → ∀ᶠ i in limFilter, f i ≤ exp (n i * (a + ε))
 
 namespace Growth
 
@@ -136,7 +135,6 @@ lemma read_encode_of_mag {N : Modulus} (x : Vec F d i)
     (h : Tile.cd F * mag x < N.val i / 2) :
     read (encode F d N i x) = x :=
   funext fun _ => Tile.read_code _ fun _ => (coord_le_mag _ _ _).trans_lt h
-
 
 variable {K : Type} [Field K] [NumberField K] {e : Dim M}
 variable {G : Type} [Field G] [NumberField G] {r : Dim M}

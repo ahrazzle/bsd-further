@@ -15,8 +15,8 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open scoped Classical
 
 section
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 
@@ -141,23 +141,6 @@ lemma k_face (hg : g.In s) {w} (hw : g.view.Score w)
   · rintro ⟨_, _ | x⟩
     · exact (ite_eq_left rfl).symm
     · by_cases hx : w x = 0 <;> simp [arr, set, ht, hx]
-
-lemma k_fwd (hg : g.In s) (hh : h.In s) (e : g.X → h.X)
-    (rel : ∀ a i j, g.view.rel a i j ↔ h.view.rel a (e i) (e j))
-    (eqw : ∀ i, g.s i = h.s (e i))
-    (get : ∀ j i, g.T j i = h.T j (e i))
-    (cover : ∀ j i, h.T j i ≠ 0 → ∃ x, e x = i) :
-    Gets C r s 0 g h :=
-  k_piece1 hg hh id e rel (by simp [eqw]) get
-    (fun _ i _ => ⟨i, rfl⟩) (fun j i h _ => cover j i h)
-
-lemma k_rev (hg : g.In s) (hh : h.In s) (e : h.X → g.X)
-    (rel : ∀ a i j, g.view.rel a (e i) (e j) ↔ h.view.rel a i j)
-    (eqw : ∀ i, g.s (e i) = h.s i)
-    (get : ∀ j i, g.T j (e i) = h.T j i)
-    (cover : ∀ j i, g.T j i ≠ 0 → ∃ x, e x = i) :
-    Gets C r s 0 g h :=
-  k_piece1 hg hh e id rel (by simp [eqw]) get cover (fun _ i _ _ => ⟨i, rfl⟩)
 
 lemma k_recog (p : Gets C r s c g h) {g' h' : Gen K R}
     (e : g'.X ≃ g.X) (f : h'.X ≃ h.X) (he : Iso g' g e) (hf : Iso h' h f) :

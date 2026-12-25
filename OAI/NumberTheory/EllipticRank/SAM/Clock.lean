@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XTrop.Residue
+import OAI.NumberTheory.RankCircuits.ScaleSeq
 import Mathlib.Analysis.SpecificLimits.Normed
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.SAM
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 /-- Parameters in a Fixed HX with summation scale G.
 
@@ -50,16 +50,9 @@ theorem nat_bdd (n : ℕ) : (n:ℝˢ) ≼ 1 := by
 theorem pow_mod (x : ℝˢ) (n : ℕ) : x ^ n ≼ₐ[x] 1 :=
   by simpa using (show x ≼ₐ[x] 1 from by trop).pow n
 
--- As in ScaleSeq.
-private theorem much_of_pow {x y : ℝˢ} (hx : 2 ≤ x)
-    (h : ∀ n : ℕ, x ^ n < y) : 1 ≺ₐ[x] y := by
-  rintro ⟨n,hn⟩
-  rw [abs_one, mul_one, abs_of_pos (show 0 < x by trop), max_eq_right hx] at hn
-  exact (h n).not_ge ((le_abs_self y).trans hn)
-
 theorem two_fast (x : ℕˢ) (h : 1 ≺ (x:ℝˢ)) :
     1 ≺ₐ[(x:ℝˢ)] ((2^x:ℕˢ):ℝˢ) := by
-  apply much_of_pow (by trop); intro n
+  apply ScaleSeq.much_of_pow (by trop); intro n
   obtain ⟨N,hN⟩ := Filter.eventually_atTop.1
     ((tendsto_pow_const_div_const_pow_of_one_lt n (by norm_num : (1:ℝ)<2)).eventually
       (gt_mem_nhds zero_lt_one))
@@ -69,7 +62,7 @@ theorem two_fast (x : ℕˢ) (h : 1 ≺ (x:ℝˢ)) :
 
 theorem two_gap (x y : ℕˢ) (hx : 1 ≤ (x:ℝˢ)) (h : (x:ℝˢ) ≺ y) :
     1 ≺ₐ[((2^x:ℕˢ):ℝˢ)] ((2^y:ℕˢ):ℝˢ) := by
-  apply much_of_pow
+  apply ScaleSeq.much_of_pow
   · standardize with hx
     have : x ≠ 0 := by rintro rfl; norm_num at hx
     exact_mod_cast le_self_pow₀ (by decide : 1 ≤ (2:ℕ)) this

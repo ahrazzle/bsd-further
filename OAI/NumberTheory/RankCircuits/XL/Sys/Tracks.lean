@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Voyage
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Typhoon
+import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
 
 @[expose] public section
 noncomputable section
@@ -19,11 +21,11 @@ lemma tone_ink {V : Packet a} (h : V.Solid) (q : Primes) :
     IsInk (inertiaTone V q) :=
   h.tr _
 
-lemma selector_here [Inertia] {q} (qp : q ≠ p)
+lemma selector_here {q} (qp : q ≠ p)
     (V : Packet a) (solid : V.Solid) :
     ∃ f : Script p, ∀ W : Packet a,
       page W f ≠ 0 ↔ W.profile q = V.profile q := by
-  obtain ⟨g,hg⟩ := (Inertia.laws a.three_le qp _).selector (V.here q) (solid.here q)
+  obtain ⟨g,hg⟩ := (Gal.Lode.inertia_law a.three_le qp _).selector (V.here q) (solid.here q)
   let u : FreeAlgebra ℤ_[p] (GLoc q) →ₐ[ℤ_[p]] Script p :=
     FreeAlgebra.lift _ (fun x => FreeAlgebra.ι _ (loc q x))
   refine ⟨u g, fun W => ?_⟩
@@ -40,10 +42,7 @@ namespace Voyage
 
 variable {b : Bay p} {goal N} (v : Voyage b goal N) {q : Primes}
 
-def Tracks (W V : b.packets) : Prop :=
-  ∀ q ∈ v.locked, W.profile q = V.profile q
-
-variable [Inertia]
+def Tracks (W V : b.packets) : Prop := ∀ q ∈ v.locked, W.profile q = V.profile q
 
 lemma selector :
     ∃ f : Script p, ∀ W, page W f ≠ 0 ↔ v.Tracks W v.Z := by

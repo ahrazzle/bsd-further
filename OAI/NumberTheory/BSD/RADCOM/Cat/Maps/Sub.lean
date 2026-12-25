@@ -32,8 +32,6 @@ theorem dom_epi [F.ClosedQuot] (e : f.Epi) (d : F.Dom f.src) :
     F.Dom (X.sub U) := F.dom_mono (mono_incl X U) (by wt)
 @[wt] theorem dom_quot [C.Coker] [F.ClosedQuot] (d : F.Dom X) (U) :
     F.Dom (X.quot U) := F.dom_epi (epi_proj X U) (by wt)
-@[wt] theorem dom_cell [C.Ab] [F.ClosedSub] [F.ClosedQuot] (d : F.Dom X) (L H) :
-    F.Dom (X.cell L H) := by unfold cell; wt
 
 instance (priority := 100) [F.Total] : F.ClosedSub where
   sub_closed _ _ := F.dom_all _

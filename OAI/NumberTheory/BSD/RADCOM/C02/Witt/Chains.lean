@@ -1,8 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Layer
-
-set_option autoImplicit false
 
 noncomputable section
 @[expose] public section
@@ -12,10 +11,10 @@ open OAI.NumberTheory.RankCircuits
 
 namespace Length
 
-variable {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
+variable
+  {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
   {tight : Prop} {L U V : Submodule (Ainf p) M} {a b c : ℝ}
-variable {N : Type*} [AddCommGroup N] [Module (Ainf p) N]
-  {L' U' : Submodule (Ainf p) N}
+variable {N : Type*} [AddCommGroup N] [Module (Ainf p) N] {L' U' : Submodule (Ainf p) N}
 
 namespace Chain
 
@@ -174,17 +173,18 @@ end Link
 namespace Link
 
 /-- Linear map inducing an isomorphism. -/
-@[no_expose] def linear (f : M →ₗ[Ainf p] N)
-    (hl : L ≤ U) (hl' : L' ≤ U')
-    (hinto : ∀ ⦃x⦄, x ∈ U → f x ∈ U')
-    (hker : ∀ ⦃x⦄, x ∈ U → (x ∈ L ↔ f x ∈ L'))
-    (honto : ∀ ⦃y⦄, y ∈ U' → ∃ x ∈ U, y - f x ∈ L') : Link L U L' U' where
+@[no_expose]
+def linear
+    (f : M →ₗ[Ainf p] N)
+    (hl : L ≤ U) (hl' : L' ≤ U') (hinto : ∀ ⦃x⦄, x ∈ U → f x ∈ U')
+    (hker : ∀ ⦃x⦄, x ∈ U → (x ∈ L ↔ f x ∈ L')) (honto : ∀ ⦃y⦄, y ∈ U' → ∃ x ∈ U, y - f x ∈ L')
+    : Link L U L' U' where
   le := hl
   le' := hl'
   rel x y := x ∈ U ∧ y - f x ∈ L'
   mem _ _ r := r.1
   mem' _ _ r := mem_of_sub (hl' r.2) (hinto r.1)
-  hit x hx := ⟨f x,hx,by rw [sub_self]; exact L'.zero_mem⟩
+  hit x hx := ⟨f x, hx, by rw [sub_self]; exact L'.zero_mem⟩
   hit' _ hy := honto hy
   add _ _ _ _ r s := by
     refine ⟨U.add_mem r.1 s.1, ?_⟩
@@ -198,19 +198,20 @@ namespace Link
     rw [hker r.1]
     exact ⟨mem_of_sub r.2, mem_of_sub (by rw [← neg_sub]; exact L'.neg_mem r.2)⟩
 
-@[no_expose] def image (f : M →ₗ[Ainf p] N) (U : Submodule (Ainf p) M)
-    (L' : Submodule (Ainf p) N) :
-    Link (U ⊓ L'.comap f) U L' (L' ⊔ U.map f) := by
+@[no_expose]
+def image (f : M →ₗ[Ainf p] N) (U : Submodule (Ainf p) M) (L' : Submodule (Ainf p) N)
+    : Link (U ⊓ L'.comap f) U L' (L' ⊔ U.map f) := by
   refine linear f inf_le_left le_sup_left
-    (fun x hx => Submodule.mem_sup_right (Submodule.mem_map.mpr ⟨x,hx,rfl⟩))
-    (fun x hx => by rw [Submodule.mem_inf, Submodule.mem_comap, and_iff_right hx]) ?_
+    (fun x hx => Submodule.mem_sup_right (Submodule.mem_map.mpr ⟨x, hx, rfl⟩))
+    (fun x hx => by rw [Submodule.mem_inf, Submodule.mem_comap, and_iff_right hx])
+    ?_
   intro y hy
-  obtain ⟨z,hz,w,hw,rfl⟩ := Submodule.mem_sup.mp hy
-  obtain ⟨x,hx,rfl⟩ := Submodule.mem_map.mp hw
-  exact ⟨x,hx, by rwa [add_sub_cancel_right]⟩
+  obtain ⟨z, hz, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
+  obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hw
+  exact ⟨x, hx, by rwa [add_sub_cancel_right]⟩
 
-@[no_expose] def swap (U V : Submodule (Ainf p) M) :
-    Link (U ⊓ V) U V (V ⊔ U) := by
+@[no_expose]
+def swap (U V : Submodule (Ainf p) M) : Link (U ⊓ V) U V (V ⊔ U) := by
   simpa only [Submodule.map_id, Submodule.comap_id] using image LinearMap.id U V
 
 end Link

@@ -24,8 +24,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Vertical
 open Sheet
 
 /-- Packaged data and hypotheses for vertical renewal. -/
-structure Input (T : Tower) (W D : Coh) [W.Coords] [D.Coords]
-    (P : GoodSet) [W.RRegular P] [D.RRegular P] (G : QGroup) where
+structure Input
+    (T : Tower)
+    (W D : Coh) [W.Coords] [D.Coords]
+    (P : GoodSet) [W.RRegular P] [D.RRegular P]
+    (G : QGroup) where
   i : W.Strong D
   [coord : i.Coords]
   old : PhaseRF W P G → Prop
@@ -45,8 +48,10 @@ namespace Input
 
 attribute [instance] coord
 
-variable {T : Tower} {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
+variable
+  {T : Tower} {W D : Coh} [W.Coords] [D.Coords]
+  {P : GoodSet} [W.RRegular P] [D.RRegular P]
+  {G : QGroup}
 variable (I : Input T W D P G)
 variable {A A' u u' : HMat ℕ} {s r : T.A}
 
@@ -73,8 +78,7 @@ lemma V₀_obj (ha : A ∈ I.left) (B w) :
   rw [I.actions.obj ha]; rfl
 
 /-- Original marker map at all vertices. -/
-def oldMap (A A' : HMat ℕ) (s : T.A) : SlotV → W.C.Arr :=
-  (W.rack P).raw (I.v.V.map A A' s)
+def oldMap (A A' : HMat ℕ) (s : T.A) : SlotV → W.C.Arr := (W.rack P).raw (I.v.V.map A A' s)
 
 lemma oldHom (ha : A ∈ I.left) (ha' : A' ∈ I.left) (hs : s ∈ T.H (A'-A)) :
     (I.phase A).IsHom (I.phase A') (I.oldMap A A' s) where
@@ -105,8 +109,7 @@ lemma new_generic (ha : A ∈ I.left) (hu : u ∈ I.right) (B w) :
   exact (I.protect ha hu).obj B w
 
 /-- Right slices: box pencils in the renewed variable. -/
-abbrev Y (B : Box) (w : ℝ) (A : HMat ℕ) : Pen T D.C :=
-  I.o.pen (I.phase A) B B.profile w
+abbrev Y (B : Box) (w : ℝ) (A : HMat ℕ) : Pen T D.C := I.o.pen (I.phase A) B B.profile w
 
 section
 variable [PhaseRF.KernelTheory]
@@ -135,9 +138,8 @@ end
 /-! ## Lifting the marker actions -/
 
 def Lift (u A A' : HMat ℕ) (s : T.A) (g : SlotV → D.C.Arr) : Prop :=
-  (I.newF A u).IsHom (I.newF A' u) g ∧
-    ∀ B w, D.η.arr (g (.slot B (w + I.t u))) =
-      (I.V₀ B w).map A A' s * (I.J.gen.obj u).id
+  (I.newF A u).IsHom (I.newF A' u) g
+    ∧ ∀ B w, D.η.arr (g (.slot B (w + I.t u))) = (I.V₀ B w).map A A' s * (I.J.gen.obj u).id
 
 /-- Integral lift given by renewal. -/
 def lift (u A A' : HMat ℕ) (s : T.A) : SlotV → D.C.Arr :=
@@ -150,16 +152,17 @@ lemma lift_spec (ha : A ∈ I.left) (ha' : A' ∈ I.left)
   obtain ⟨g,hg,he⟩ := (I.valid.event hu).lift (I.ok ha) (I.ok ha') (I.oldHom ha ha' hs)
   exact Classical.epsilon_spec (show ∃ m, I.Lift u A A' s m from ⟨g, hg.fam, he⟩)
 
-/-- Renewed vertical pencil in markers. On the positive diagonal grid,
-valued in the RF category. -/
+/--
+Renewed vertical pencil in markers. On the positive diagonal grid,
+valued in the RF category.
+-/
 def M (u : HMat ℕ) : Pen T (D.R P) where
   supp := I.y
   dom := I.left
   obj A := (D.rack P).liftOb (I.newF A u)
-  map A A' s := (D.rack P).liftArr
-    ((D.rack P).liftOb (I.newF A u))
-    ((D.rack P).liftOb (I.newF A' u))
-    (I.lift u A A' s)
+  map A A' s :=
+    (D.rack P).liftArr ((D.rack P).liftOb (I.newF A u)) ((D.rack P).liftOb (I.newF A' u))
+      (I.lift u A A' s)
   map_on _ _ _ := (D.rack P).on_liftArr ..
 
 lemma M_table (ha : A ∈ I.left) (hu : u ∈ I.right) :

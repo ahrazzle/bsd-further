@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
@@ -5,7 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Box
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeCyl
@@ -37,8 +38,7 @@ open MeasureTheory Sheet OAI.NumberTheory.HeckeWeil.AR
 set_option synthInstance.maxSize 1024
 variable {C : Sheet} [C.Ab] [C.Length] [C.Complete]
 
-variable [Label.Scored.API]
-
+omit [C.Ab] in
 private theorem ext_scores {X : C.Ob} {I : Type} [Fintype I]
     {L M : Label X.End (HMat I)}
     (h : ∀ (z : QCol I) (n : ℤ), ∃ d : Deg C.Cut ℝ, d.Law ∧
@@ -110,12 +110,12 @@ private theorem scored_box {S T R : Shell C}
 open C11EC StageE
 open scoped Quaternion
 
-variable [C.Linear KB] [Label.Scored.ChartAPI] [Chart.FreeTheory]
+variable [C.Linear KB]
 variable {β : Beta} {W : C.Ob} {w : Plane β W} {P : WordOps W}
 variable {I J K : Type}
 variable [Fintype I] [DecidableEq I] [Nonempty I]
 
-omit [Label.Scored.API] [C.Biexact] [C.Rectangle] [C.ProductLength] [Chart.FreeTheory] in
+omit [C.Biexact] [C.Rectangle] [C.ProductLength] in
 private theorem scored_frame
     (h : P.Rich w.words)
     {α : Type} [MeasurableSpace α] [Nonempty α] {L : Label (W.word I).End α}
@@ -177,8 +177,7 @@ private def pad {T : Type} [Zero T] (e : J ⊕ K ≃ I) (x : J → T) : I → T 
   Sum.elim x 0 ∘ e.symm
 
 section
-omit [Label.Scored.API] [Label.Scored.ChartAPI] [Chart.FreeTheory]
-  [Nonempty I] [Nonempty J] [Nonempty K]
+omit [Nonempty I] [Nonempty J] [Nonempty K]
 
 omit [DecidableEq I] [DecidableEq J] [DecidableEq K] in
 private theorem pull_mark (e : J ⊕ K ≃ I) (x : J → ℤ) :
@@ -236,7 +235,7 @@ private theorem left_marginal
     simpa only [u, castTimes_one] using hj.scored_int 1 u n
 
 
-private theorem coherent
+public theorem coherent
     (hw : w.Valid) (h : P.Rich w.words) (hj : j.Correct w P) :
     j.Coherent := by
   intro U A B _ _ _ _ _ _ _ _ _ e
@@ -252,8 +251,5 @@ private theorem coherent
       exact se
     rw [← swap]
     exact ((j.gram B).swap_tensorRight _).comp (left_marginal hw h hj e')
-
-public theorem cylinderTheorem : CylinderTheorem where
-  coherent hw h hj := coherent hw h hj
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Album

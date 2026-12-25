@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.PairExact
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Word
@@ -112,14 +113,14 @@ include he
 theorem le (k) : strip W e k t ≤ (four W e).full :=
   (ht.new_wall he k).le (Kinds.Valid.diagId.real_smul 4)
 
-theorem len_strip [HMat.RegionTheory] (k) : len (strip W e k t) = 4 - t := by
+theorem len_strip (k) : len (strip W e k t) = 4 - t := by
   refine ((ht.new_wall he k).len_patch (Kinds.Valid.diagId.real_smul 4)).trans ?_
   rw [Face.cost_empty, single_wt, atom, ← sub_smul, cap_scalar _ (by linarith [ht.small])]
   simp
 
 end Thin
 
-theorem rk_four [HMat.RegionTheory] [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {e} (he : e ∈ W.pool) :
+theorem rk_four [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {e} (he : e ∈ W.pool) :
     (four W e).rk = 4 :=
   rk_axis he (by norm_num)
 
@@ -188,7 +189,7 @@ theorem both_le (k) : a.both W k t ≤ (a.src W a.center).full := by
   rw [← h.map_bars ht, ← (h.mul_on 4).tgt]
   exact Arr.map_le_full ..
 
-variable [HMat.RegionTheory] [C.ProductLength] [C.PureRects]
+variable [C.ProductLength] [C.PureRects]
 
 theorem len_both (k) : len (a.both W k t) = 16 - t * (1-t) := by
   rw [← h.map_bars ht, (h.mul_iso 4).mono.len_map (h.bars_le ht k),
@@ -208,8 +209,6 @@ theorem x_wall (k) : NewWall W a.axes {a.wall} (singleWall a.x k t) := by
     rw [Face.cost_singleton]
     exact h.not_x
   exact ⟨h.has, h.singleton, hp, h.singleton.addWall hp ht.pos hn, h.singleton.notMem hn⟩
-
-variable [HMat.RegionTheory]
 
 theorem len_mark (k) : len (a.mark W k t) = 8 - t := by
   rw [mark, (h.x_wall ht k).len_patch (h.scalar 4),
@@ -237,7 +236,7 @@ theorem mark_le (k) : a.mark W k t ≤ (a.res W a.center).map (a.both W k t) := 
   rw [← h.map_xPatch ht]
   exact Arr.map_mono _ le_sup_left
 
-omit h ht [C.Tensor] [C.Length] [C.Linear KB] [W.Good] [HMat.RegionTheory] [C.Ranked] in
+omit h ht [C.Tensor] [C.Length] [C.Linear KB] [W.Good] [C.Ranked] in
 private theorem weight_x (x : ℕ) (t : ℝ) (l : List ℕ) :
     Wall.weight (l.map (fun i : ℕ => singleWall x (i : ℤ) t)) =
       (l.length * t) • atom x := by
@@ -296,7 +295,7 @@ private theorem loss_bound [C.Length] (Y Z : ℕ → C.Cut)
 
 namespace AxisPair.Good
 
-variable [HMat.RegionTheory] [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {a : AxisPair} (h : a.Good W)
+variable [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {a : AxisPair} (h : a.Good W)
 include h
 
 theorem len_res {U : C.Cut} (hu : U ≤ (a.src W a.center).full)

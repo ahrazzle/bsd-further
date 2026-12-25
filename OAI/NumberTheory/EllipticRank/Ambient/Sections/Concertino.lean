@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Polyphony
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Audition
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 open Gate Gems DeskTheory Real
 
@@ -22,11 +22,9 @@ open scoped Classical
 abbrev duo (k l : z.U) := (p.lot k).prod (p.lot l)
 abbrev Twin := p.Sock.prod p.Sock
 
-def linkLeft (a : z.Path) : p.Twin.Hom S :=
-  (p.spool a).comp (LinearMap.fst ..)
+def linkLeft (a : z.Path) : p.Twin.Hom S := (p.spool a).comp (LinearMap.fst ..)
 
-def linkRight (b : z.Path) : p.Twin.Hom S :=
-  (p.spool b).comp (LinearMap.snd ..)
+def linkRight (b : z.Path) : p.Twin.Hom S := (p.spool b).comp (LinearMap.snd ..)
 
 /-- First plus mixed second. -/
 def zip (a b : z.Path) (M : z.Beam) : p.Twin.Hom S :=
@@ -36,8 +34,7 @@ def zip (a b : z.Path) (M : z.Beam) : p.Twin.Hom S :=
 abbrev stems (k l : z.U) (s : p.Twin.Hom S) := p.replay ∘ z.hear (p.duo k l) s
 
 variable {k l : z.U} {f g : Flyer z.toScenery}
-variable (x : f.Print (z.item k).sku z.tix) (y : g.Print (z.item l).sku z.tix)
-  (h : z.Curtained)
+variable (x : f.Print (z.item k).sku z.tix) (y : g.Print (z.item l).sku z.tix) (h : z.Curtained)
 
 include h x in
 lemma blendLeft (a : z.Path) :
@@ -69,7 +66,6 @@ lemma hear_cap [Laws z.theater.P] (a b) {u : ℝ} {M} (B : p.Budgeted M u)
   have n := z.stage.n_pos
   change 0 < (z.n : ℝ) at n
   let w := max (f.span a) (g.span b + u/z.n)
-  have wn := nn.trans (le_max_left (b := g.span b + u/z.n) _)
   have r : z.n * (f.span a - z.fold) ≤ z.n * w :=
     mul_le_mul_of_nonneg_left ((sub_le_self _ z.fold_pos.le).trans (le_max_left _ _)) n.le
   have s : z.n * (g.span b - z.fold) + u ≤ z.n * w := by

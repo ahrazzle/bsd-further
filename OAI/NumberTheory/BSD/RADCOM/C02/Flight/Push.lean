@@ -15,14 +15,18 @@ Use `D.push f d` to move sites via f and multiply scores by d.
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.HeckeWeil.T
 
 /-- Change the unit of account: divide tariff rate by `d`. -/
-def OAI.NumberTheory.HeckeWeil.T.Tariff.inUnits {K : Type} [Field K] (C : Tariff K) {d : ℝ} (hd : 0 < d) :
-    Tariff K :=
-  { C with lam := C.lam / d, pos := div_pos C.pos hd }
+def OAI.NumberTheory.HeckeWeil.T.Tariff.inUnits
+    {K : Type} [Field K] (C : Tariff K) {d : ℝ} (hd : 0 < d)
+    : Tariff K := {
+  C with
+  lam := C.lam / d
+  pos := div_pos C.pos hd
+}
 
 namespace OAI.NumberTheory.BSD.RADCOM.Flight
 
-def quote {K : Type} [Field K] (D : Flight Plane K) {C : Tariff K}
-    (P : Price Site C) (k : ℕ) : WithBot ℝ :=
+def quote {K : Type} [Field K] (D : Flight Plane K) {C : Tariff K} (P : Price Site C) (k : ℕ)
+    : WithBot ℝ :=
   P.score ((D.locY k).view.map (cloud 1)) (D.w ∘ D.inc k) (D.val ∘ D.inc k)
 
 variable {S S' S'' A B C : Type} (D : Flight S A)

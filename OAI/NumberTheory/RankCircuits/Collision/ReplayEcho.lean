@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,30 +10,26 @@ public import OAI.NumberTheory.RankCircuits.Collision.Soundcheck
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 open Square.Prism
 namespace Compass
 
-variable [SQ.Passage]
-
 lemma demonstrated (u : Por.Span F ξ ε) (P Q : Phrase)
     (e : Assembly.Return) (hp : e.p ∈ airspace z)
-    (pair : e.Pair Q.q P.q) (d : P.d = Q.d) {χ} (hc : Allowed z χ) :
-    Demonstrated e.prime (QS 30000) (R.side P χ) (R.side Q χ)
-      ε ξ (std (8 * e.error Q.d z.E.θ)) := by
+    (pair : e.Pair Q.q P.q) (d : P.d = Q.d) :
+    Demonstrated e.prime (QS 30000) (R.side P) (R.side Q)
+      ε ξ (std (8 * e.error z.E.θ)) := by
   have t := R.snapshot e.p
   have he := R.eps.1
   have l := P.q.sized he
   have r := Q.q.sized he
   have hz := t.horizon l
-  refine ⟨R.reel P Q χ e.prime,_,hz.1,hz.2.1,?_,?_⟩
+  refine ⟨R.reel P Q e.prime,_,hz.1,hz.2.1,?_,?_⟩
   · intro w wp wc ew s t' h
     change Cell ξ (P.q.slot ε) (Q.q.slot ε) s t' at h
     have sw : SafeWidth e.prime (P.q.slot ε) (QS 30000) w :=
@@ -48,10 +45,9 @@ lemma demonstrated (u : Por.Span F ξ ε) (P Q : Phrase)
     have S : Session R (lobe e s) := ⟨hp,Lobe.well h he e⟩
     have a := S.patch_cell u W H hs f
     have b := S.patch_cell u W H ht g
-    have ev : Even e.gapN := ⟨e.k,two_mul _⟩
-    have nn : 0 ≤ 8*e.error Q.d z.E.θ := mul_nonneg (by norm_num) (e.error_nn ..)
+    have nn : 0 ≤ 8*e.error z.E.θ := mul_nonneg (by norm_num) (e.error_nn ..)
     exact (Session.tapped (S:=S) W H hs f).tests (P:=P) (Q:=Q) (Session.tapped (S:=S) W H ht g)
-      a.console b.console (a.anchor χ) (b.even e.gapN hc (zero_add _) ev)
+      a.console b.console
       h.left h.right x1 x2 nn
       (counter S e rfl pair d rfl hy (by unfold Assembly.Return.gapN; push_cast; ring))
   · intro w wp wc m s v h

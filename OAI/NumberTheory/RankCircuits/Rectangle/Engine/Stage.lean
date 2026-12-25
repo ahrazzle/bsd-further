@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Dye
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open HX DeskTheory
 
@@ -30,8 +30,6 @@ variable {z}
 
 instance : Law z.Stage (z.H.zoneSpace.prod z.H.zoneSpace) :=
   Law.pull (fun X => (X.num,X.den))
-
-instance : AllLegal z.Stage := ⟨fun X I => ⟨legal_all X.num I,legal_all X.den I⟩⟩
 
 @[legal] lemma legal_mk : Legal (mk (z := z)) := by
   legal_intro I x hx y hy l hl; exact ⟨hx,hy⟩

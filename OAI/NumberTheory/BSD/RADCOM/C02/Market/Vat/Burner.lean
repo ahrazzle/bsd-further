@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Jar
 
@@ -17,7 +18,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery
 open OAI.NumberTheory.RankCircuits Aero XCfg
 open Filter Topology
 
-open OAI.NumberTheory.Transcendence.Tensor Bose OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+open OAI.NumberTheory.Transcendence.Tensor Bose OAI.NumberTheory.ExtendedRiemannHypothesis
+  ScoreSector
 
 variable {U S X Y α β : Type} [Field U]
 
@@ -31,7 +33,7 @@ structure Burner where
   residue : ℝ
   zero : amp 0 = 1
   add : ∀ a c, amp (a + c) = amp a * amp c
-  calibrate : ∀ c, P.q.val (Layout.subsingle S Unit) (fun _ => amp c) = ↑(c - residue*c)
+  calibrate : ∀ c, P.q.val (Layout.subsingle S Unit) (fun _ => amp c) = ↑(c - residue * c)
 
 attribute [instance] Burner.field
 
@@ -39,14 +41,14 @@ namespace Burner
 
 variable (b : Burner U S)
 
-def burn (N : Layout S X) {w : X → ℝ} (hw : N.IsScore w)
-    (a : X → α → U) : Ledger b.P α :=
-  mint b.P
-    { X := X
-      loc := N
-      val := fun x i => b.amp (w x) * b.ρ (a x i)
-      w := fun x => b.residue * w x
-      isScore := hw.const_mul _ }
+def burn (N : Layout S X) {w : X → ℝ} (hw : N.IsScore w) (a : X → α → U) : Ledger b.P α :=
+  mint b.P {
+    X := X
+    loc := N
+    val := fun x i => b.amp (w x) * b.ρ (a x i)
+    w := fun x => b.residue * w x
+    isScore := hw.const_mul _
+  }
 
 variable {N N' : Layout S X} {w w' : X → ℝ} {a a' : X → α → U}
 
@@ -119,8 +121,7 @@ lemma na_burn (m : Market S L) (σ : U →+* L) :
     mint m { X := X, loc := N, w := w, isScore := hw, val := fun x i => σ (a x i) } :=
   mint_eq (.refl _) (fun _ _ _ h => h) (fun _ => funext fun _ => one_mul _) (by simp [na])
 
-abbrev ArchPrice (S : Type) (t : ℕ+) :=
-  QPrice S (NormedField.toAbsoluteValue ℂ) false (1/(t : ℝ))
+abbrev ArchPrice (S : Type) (t : ℕ+) := QPrice S (NormedField.toAbsoluteValue ℂ) false (1 / (t : ℝ))
 
 variable {t : ℕ+}
 
@@ -128,15 +129,15 @@ def arch (p : ArchPrice S t) (σ : U →+* ℂ) : Burner U S where
   L := ℂ
   P := plain p
   ρ := σ
-  amp := fun c => Real.exp (t*c)
+  amp := fun c => Real.exp (t * c)
   residue := 0
   zero := by simp
   add := by intros; simp [mul_add, Real.exp_add]
   calibrate c := by
     change p.val _ _ = _
-    rw [show (fun _ : Unit => _) = (Real.exp (t*c) : ℂ) • (fun _ => (1:ℂ)) by ext; simp,
+    rw [show (fun _ : Unit => _) = (Real.exp (t * c) : ℂ) • (fun _ => (1 : ℂ)) by ext; simp,
       p.val_smul, p.val_one]
-    have h : (NormedField.toAbsoluteValue ℂ) (Real.exp (t*c)) = Real.exp (t*c) :=
+    have h : (NormedField.toAbsoluteValue ℂ) (Real.exp (t * c)) = Real.exp (t * c) :=
       Complex.norm_of_nonneg (Real.exp_pos _).le
     rw [h]
     simp [-WithBot.coe_mul, scaleBot_coe]

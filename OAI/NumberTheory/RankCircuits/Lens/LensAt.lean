@@ -8,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Square.STA.Paint
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace HitSide
@@ -20,8 +18,6 @@ namespace HitSide
 /-- Lipschitz depth of a hit. -/
 @[trop_unfold] abbrev depth (n : HitSide) (L H : Slot) (p : HPrime) : ℝˢ :=
   hitDepth (n.low L H p) (n.high L H p) p
-
-@[legal] theorem legal_depth (n : HitSide) : Legal n.depth := by unfold depth; legal
 
 end HitSide
 

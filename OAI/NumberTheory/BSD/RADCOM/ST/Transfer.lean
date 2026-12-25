@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Group.Subgroup.Ker
+import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -31,39 +32,29 @@ lemma total (f : Nat.Primes → G) (p) :
   rw [Finset.sum_comm]
   simp
 
-/-- Choose one representative per fiber. -/
-private def split (r : H →* G) (hr : Function.Surjective r) : H ≃ G × r.ker where
-  toFun h := (r h, ⟨h * (hr (r h)).choose⁻¹, by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, (hr _).choose_spec, mul_inv_cancel]⟩)
-  invFun y := y.2.val * (hr y.1).choose
-  left_inv h := inv_mul_cancel_right _ _
-  right_inv := by
-    rintro ⟨g,k⟩
-    have e : r (k.val * (hr g).choose) = g := by
-      rw [map_mul, MonoidHom.mem_ker.mp k.prop, one_mul, (hr g).choose_spec]
-    exact Prod.ext e (Subtype.ext (by dsimp; rw [e, mul_inv_cancel_right]))
-
 variable {f : Nat.Primes → G} {t : Nat.Primes → H}
 
+omit [Fintype G] in
+private lemma fiber_card (r : H →* G) (hr : Function.Surjective r) (g : G) :
+    (Finset.univ.filter fun h => r h = g).card = Nat.card r.ker := by
+  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  exact Nat.card_congr (MonoidHom.fiberEquivKerOfSurjective hr g)
+
+/-- Sum over the lifts of `g`, then group the conjugating elements by their images under `r`. -/
 private lemma fibers (r : H →* G) (hr : Function.Surjective r)
     (comm : ∀ p, r (t p) = f p) (g : G) (p : Nat.Primes) :
-    ∑ k : r.ker, hits t ((split r hr).symm (g,k)) p =
-      (Nat.card r.ker : ℝ) * hits f g p := by
-  let e := split r hr
-  have ev (x : H) : (e x).1 = r x := rfl
-  unfold hits
-  rw [Finset.sum_comm]
-  have reduce (y : H) :
-      (∑ k : r.ker, if y = e.symm (g,k) then pWeight p else 0) =
-      if r y = g then pWeight p else 0 := by
-    simp_rw [← Equiv.apply_eq_iff_eq e, Equiv.apply_symm_apply,
-      Prod.ext_iff, ev]
-    simp [ite_and]
-  change (∑ x : H, ∑ k : r.ker, if x⁻¹ * t p * x = e.symm (g,k) then pWeight p else 0) = _
-  simp_rw [reduce, map_mul, map_inv, comm]
-  rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type, Nat.card_eq_fintype_card, Finset.mul_sum]
-  have he (g : G) (k : r.ker) : r (e.symm (g,k)) = g := by rw [← ev, e.apply_symm_apply]
-  simp [he]
+    ∑ h with r h = g, hits t h p = (Nat.card r.ker : ℝ) * hits f g p := by
+  let weight (x : G) := if x⁻¹ * f p * x = g then pWeight p else 0
+  calc
+    _ = ∑ x : H, weight (r x) := by
+      unfold hits
+      rw [Finset.sum_comm]
+      simp [weight, comm]
+    _ = ∑ x : G, ∑ y with r y = x, weight x :=
+      (Finset.sum_fiberwise' Finset.univ r weight).symm
+    _ = _ := by
+      simp only [Finset.sum_const, nsmul_eq_mul, fiber_card r hr]
+      exact (Finset.mul_sum Finset.univ weight (Nat.card r.ker : ℝ)).symm
 
 /-- At most one missing element in a fiber costs at most one unit of density. -/
 lemma approximate (r : H →* G) (hr : Function.Surjective r) (bad : H → Prop)
@@ -73,24 +64,22 @@ lemma approximate (r : H →* G) (hr : Function.Surjective r) (bad : H → Prop)
     (g : G) :
     ∃ (m : ℝ) (w : Nat.Primes → ℝ), (Nat.card r.ker : ℝ) - 1 ≤ m ∧
       LogDensity w m ∧ ∀ p, w p ≤ (Nat.card r.ker : ℝ) * hits f g p := by
-  let lift (k : r.ker) := (split r hr).symm (g,k)
-  let S := Finset.univ.filter (fun k => ¬bad (lift k))
-  refine ⟨_,_,?_,LogDensity.sum (t := S) (fun k hk => good _ (Finset.mem_filter.mp hk).2),?_⟩
-  · have small : (Finset.univ.filter fun k => bad (lift k)).card ≤ 1 := by
+  let F := Finset.univ.filter fun h => r h = g
+  let S := F.filter fun h => ¬bad h
+  refine ⟨_, _, ?_, LogDensity.sum (t := S) (fun h hh => good h (Finset.mem_filter.mp hh).2), ?_⟩
+  · have small : (F.filter bad).card ≤ 1 := by
       refine Finset.card_le_one_iff.mpr fun {a b} ha hb => ?_
-      have proj (k : r.ker) : r (lift k) = g := by
-        exact congrArg Prod.fst ((split r hr).apply_symm_apply (g,k))
-      have eq := unique _ _ (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hb).2
-        ((proj a).trans (proj b).symm)
-      exact (Prod.mk.inj ((split r hr).symm.injective eq)).2
-    have size := Finset.card_filter_add_card_filter_not
-      (s := Finset.univ) (fun k => bad (lift k))
-    rw [Finset.sum_const, nsmul_eq_mul, mul_one, sub_le_iff_le_add, Nat.card_eq_fintype_card]
-    rw [Finset.card_univ] at size
-    exact_mod_cast (show Fintype.card r.ker ≤ S.card + 1 by unfold S; omega)
+      simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      exact unique a b ha.2 hb.2 (ha.1.trans hb.1.symm)
+    have size := Finset.card_filter_add_card_filter_not (s := F) bad
+    rw [Finset.sum_const, nsmul_eq_mul, mul_one, sub_le_iff_le_add, ← fiber_card r hr g]
+    have bound : F.card ≤ S.card + 1 := by
+      unfold S
+      omega
+    exact_mod_cast bound
   · intro p
     rw [← fibers r hr comm g p]
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun k _ _ =>
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ F) fun h _ _ =>
       hits_nonneg _ _ _
 
 /-- The lower bounds on each class sum to the total mass. Thus none

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Gauss
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Twin
@@ -38,8 +39,7 @@ lemma wash {b : v.F} (hb : b ≠ 0) (S : Set v.F) (f : v.F → ℂ) :
       Complex.ofReal_inv] at h
   exact (inv_mul_eq_iff_eq_mul₀ (Complex.ofReal_ne_zero.mpr m.ne')).mp h
 
-def pulse (S : Set v.F) (a : v.F) (x : t.J v) :=
-  ∫ y in S, t.chirp v (a*y) x ∂Measure.addHaar
+def pulse (S : Set v.F) (a : v.F) (x : t.J v) := ∫ y in S, t.chirp v (a*y) x ∂Measure.addHaar
 
 lemma pulse_scale (S : Set v.F) (u : (t.J v)ˣ) (a : v.F) :
     t.pulse v ((t.q v u.val * ·) '' S) a =

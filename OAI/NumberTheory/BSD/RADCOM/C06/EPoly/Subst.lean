@@ -25,8 +25,10 @@ namespace DiffOp
 
 variable (P R : QMat ℕ ℕ)
 
-/-- Operator substitution: transport direction W to `W.pull P`,
-and square/bracket row x to xP. -/
+/--
+Operator substitution: transport direction W to `W.pull P`,
+and square/bracket row x to xP.
+-/
 def via : DiffOp (HMat ℕ) →ₐ[ℝ] DiffOp (HMat ℕ) := push (HMat.pullL P)
 
 @[simp] lemma via_d (W : HMat ℕ) : via P (d W) = d (W.pull P) := push_d ..
@@ -41,20 +43,6 @@ variable {A : DiffOp (HMat ℕ)}
 
 lemma On.via_diagId (h : A.On s) : via (.diagId s) A = A :=
   h fun _ hw => hw.pull_diagId
-
-lemma On.push_eq (ha : A.On s)
-    {f g : HMat ℕ →L[ℝ] HMat ℕ} (h : ∀ W, W.On s → f W = g W) :
-    push f A = push g A := by
-  rw [← ha.via_diagId, via, ← push_comp, ← push_comp]
-  congr 2
-  exact ContinuousLinearMap.ext fun W => h _ (W.on_pull_diagId s)
-
-lemma On.push (ha : A.On s)
-    {f : HMat ℕ →L[ℝ] HMat ℕ} (h : ∀ W, W.On s → (f W).On t) :
-    (push f A).On t := by
-  intro g hg
-  rw [← push_comp]
-  exact ha.push_eq fun W hw => hg _ (h _ hw)
 
 end DiffOp
 
@@ -156,23 +144,6 @@ lemma Pins.ext_on (hp : p.Pins s) (hq : q.Pins s)
   ext W
   rw [← hp.apply_clip W, ← hq.apply_clip W]
   exact h _ (W.on_pull_diagId s)
-
-lemma Shell.pull (h : p.Shell s) (hc : P.Tint) (hr : P.Rows t) :
-    (pull P p).Shell t :=
-  ⟨h.pins.pull hc hr, fun hx => Along.comp (L := HMat.pullL P)
-    (by rw [HMat.pullL_apply, ← QMat.sq_mul]; exact h.along (hx.mul hc))⟩
-
-lemma Sunny.pull (h : p.Sunny W) (hle : W ≤ U.pull P) :
-    (pull P p).Sunny U := by
-  intro V hV
-  rw [pull_apply]
-  exact h (hle.trans (HMat.pull_mono P hV))
-
-lemma Sunny.shift (h : p.Sunny W) (V : HMat ℕ) (hle : W ≤ U+V) :
-    (shift V p).Sunny U := by
-  intro X hX
-  rw [shift_apply]
-  exact h (hle.trans (by gcongr))
 
 variable {I : Finset ι} {f : ι → Poly (HMat ℕ)}
 

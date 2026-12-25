@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Simple
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Mist
 import OAI.NumberTheory.RankCircuits.Cash
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Buy
 
 /-! # Completing the simple demand construction -/
 
@@ -111,6 +110,12 @@ lemma Extends.profile (F : Frame S) (x : F.M) (f : α → Ainf p) (k)
   rwa [← error_profile,error_self]
 
 
+/-- Successive upper bounds accumulate their cash charges. -/
+lemma le_cash_trans {a b c : Ledger S p α} {r s : ℝ}
+    (h : a ≤ b + cash r) (g : b ≤ c + cash s) : a ≤ c + cash (s + r) := by
+  rw [map_add, ← add_assoc]
+  exact h.trans (add_le_add_left g _)
+
 variable [Finite α] [Nonempty α] [CellAPI]
 
 lemma Extends.le {a b : Ledger S p α}
@@ -135,7 +140,8 @@ lemma Extends.le {a b : Ledger S p α}
     exact (gap_triangle ll i lm).trans (add_le_add
       ((rev_gap_le_error i ll).trans el.le)
       ((gap_triangle i j lm).trans (add_le_add_right ((gap_le_error j lm).trans em.le) _)))
-  buy [b_le,le,a_le]
+  -- Pay for the two approximations and the gap between the simple profiles.
+  refine (le_cash_trans a_le (le_cash_trans le b_le)).trans (add_le_add_right (cash_le_cash ?_) _)
   cash only [mul_le_mul_of_nonneg_left d (Nat.cast_nonneg (α:=ℝ) k),
     show ε * (2*k+2) = _ from div_mul_cancel₀ _ p.ne']
 

@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Plan
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Escape
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -17,7 +19,7 @@ variable {W D : Coh} [W.Here] [D.Here]
 variable {T : Tower} {G : QGroup} {L : Joint U W D}
 
 section
-variable [Pack.Theory.{w}] [FreeUl U]
+variable [FreeUl U]
 
 /-- Literal target form of BakeH. -/
 theorem present {H : Pen T D.C} (h : BakeH (Strong.id W) L H) :
@@ -72,7 +74,7 @@ theorem vStats (q : Plan T x y) {M : Pen T D.C} (h : Unary x M) :
   rw [← D.r_plus, ← D.d_plus, ← (q.f_on M).src, ← (q.f_on M).tgt]
   exact ⟨f.reg, f.length, f.deg⟩
 
-structure Meeting (x y : ℕ) (K : ZSeq G ι → Pen T D.C)
+public structure Meeting (x y : ℕ) (K : ZSeq G ι → Pen T D.C)
     (A : HMat ℕ → Part L) (p : Loom L G) (F H : Pen T D.C) (g : Z G → ℝ) : Prop where
   anchor : Anchor x K A
   sound : p.Sound
@@ -119,7 +121,7 @@ theorem deg_seat {u : HMat ℕ} (hu : u.Width {x}) :
 
 end
 
-variable [Pen.FamilyService]
+variable [Pen.Laws]
 
 theorem trial {M : Pen T D.C} (m : Unary x M) : Plan.Trial x y M H (M.prod H) where
   ver := m
@@ -135,7 +137,7 @@ theorem rank :
     h.anchor.rank, h.pair.rank, one_mul]
 
 /-- The cap computes an upper bound at any probe. -/
-theorem upper [Pack.Theory.{w}] [FreeUl U]
+theorem upper [FreeUl U]
     (b : Z G → ℝ) (cont : Continuous b)
     (agrees : ∀ z, D.d (((K z).prod H).obj q.w) = b (z.lim U)) :
     D.d ((F.prod H).obj q.w) ≤ p.invoice 1 b := by
@@ -172,7 +174,7 @@ theorem prod_zero {M : Pen T D.C} (m : Unary x M) :
   rw [m.family.obj_prod_zero h.pair.unary.family (h.disjoint m),
     D.d_mul (m.bun m.family.zero_mem), rank, h.pair.deg, mul_one, mul_zero, zero_add]
 
-omit [Pen.FamilyService] [T.Laws] [D.Here] in
+omit [Pen.Laws] [T.Laws] [D.Here] in
 theorem slot :
     D.d (F.obj 0) = D.d p.slot := by
   have z := h.anchor.unary 1
@@ -190,7 +192,7 @@ theorem both {M : Pen T D.C} (m : Unary x M)
 
 open MeasureTheory
 
-theorem eq [Pack.Theory.{w}] [FreeUl U] :
+public theorem eq [FreeUl U] :
     D.d ((F.prod H).obj (test x y)) =
       D.d (F.obj 0) + p.ρ * ∫ z, g z * p.profile z ∂kappa G := by
   obtain ⟨⟨q,e⟩,⟨q',e'⟩⟩ := plans T h.pair.ne h.pair.color
@@ -208,9 +210,5 @@ theorem eq [Pack.Theory.{w}] [FreeUl U] :
 end Meeting
 
 end
-
-public theorem mixedTheory [Pen.FamilyService] [Pack.Theory.{w}] :
-    MixedTheory.{w} where
-  mixed h _ hp _ hf _ _ _ pair := Meeting.eq ⟨h,hp,hf,pair⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

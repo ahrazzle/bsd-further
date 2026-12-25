@@ -12,12 +12,9 @@ public import OAI.NumberTheory.RankCircuits.MW.Average
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Tally
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
@@ -192,7 +189,8 @@ theorem probe
     (fun i => ((f i).image_mono inf_le_left).trans (exact_f i))
     (fun i => Hom.image_le.mpr (inf_le_right.trans (Sub.meet_le _ i)))
   rw [sub_div] at drop
-  tally_trop only [drop,j]
+  atom_sum at drop j ⊢
+  trop only [drop, j]
 
 theorem energy
     (letter : I → V.Aut) (ll : Legal letter)

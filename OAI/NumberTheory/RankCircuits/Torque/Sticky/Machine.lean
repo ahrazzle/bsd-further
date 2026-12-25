@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Sticky.Path
@@ -17,18 +18,19 @@ variable {P : Type*} [Lattice P] [Zero P] [Kit P]
 structure Screen (P : Type*) [Lattice P] [Zero P] [Kit P] where
   reads : ℝ → Label → P → Prop
   strand {a} (ha : 0 ≤ a) (A : Card) (k : ℝ) : ∃ x, reads a (A.stripe k) x
-  mono' {a b f g x y} : reads a f x → reads b g y →
-    (∀ i v z, |z| ≤ 1 → f i v z + |b-a| ≤ g i v z) → x ≤ y
+  mono' {a b f g x y}
+    : reads a f x → reads b g y → (∀ i v z, |z| ≤ 1 → f i v z + |b-a| ≤ g i v z) → x ≤ y
   inf {a f g x y} : reads a f x → reads a g y → reads a (f ⊓ g) (x ⊓ y)
   sup {a f g x y} : reads a f x → reads a g y → reads a (f ⊔ g) (x ⊔ y)
-  mid {a f g x y} : reads a f x → reads a g y → reads a (halfSum f g) (seg x y (1/2))
-  trace {a b f g f' g' x y x' y'} : reads a f x → reads a g y →
-    reads b f' x' → reads b g' y' →
-    f-g = f'-g' → tr x - tr y = tr x' - tr y'
-  control {ε : ℝ} : 0 < ε → ∃ δ > (0:ℝ), ∀ {a f g x y},
-    reads a f x → reads a g y →
-    (∀ i v z, |z| ≤ 1 → |f i v z - g i v z| ≤ δ * (1+v^2)) →
-    D x y < ε
+  mid {a f g x y} : reads a f x → reads a g y → reads a (halfSum f g) (seg x y (1 / 2))
+  trace {a b f g f' g' x y x' y'}
+    : reads a f x → reads a g y → reads b f' x' → reads b g' y' → f - g = f' - g'
+      → tr x - tr y = tr x' - tr y'
+  control {ε : ℝ}
+    : 0 < ε
+      → ∃ δ > (0 : ℝ), ∀ {a f g x y},
+        reads a f x → reads a g y → (∀ i v z, |z| ≤ 1 → |f i v z - g i v z| ≤ δ * (1 + v ^ 2))
+          → D x y < ε
 
 lemma Screen.mono (S : Screen P) {a f g x y} (h : S.reads a f x) (k : S.reads a g y)
     (l : ∀ i v z, |z| ≤ 1 → f i v z ≤ g i v z) : x ≤ y :=
@@ -40,28 +42,29 @@ lemma Screen.unique (S : Screen P) {a f x y} (h : S.reads a f x) (k : S.reads a 
 /-- One short tick. -/
 structure Tick (q : Round) (S : Screen P) (t h : ℝ) where
   kick : ℝ → P → P
-  hit {s} (hs : IsSign s) {A : Card} {k x} :
-    S.reads (q.ramp t) (A.stripe k) x →
-    ∀ D, (A.pulse s t h).Sorted D h →
-    S.reads (q.ramp (t+h)) ((A.kick s t h D).stripe k) (kick s x)
+  hit {s} (hs : IsSign s) {A : Card} {k x}
+    : S.reads (q.ramp t) (A.stripe k) x
+      → ∀ D,
+        (A.pulse s t h).Sorted D h → S.reads (q.ramp (t + h)) ((A.kick s t h D).stripe k) (kick s x)
   step : P → P
-  average (x) : step x = seg (kick 1 x) (kick (-1) x) (1/2)
+  average (x) : step x = seg (kick 1 x) (kick (-1) x) (1 / 2)
   mono : Monotone step
   trace (x y) : tr (step x) - tr (step y) = tr x - tr y
 
-/-- Local runnability with any desired price or feasibility
-constraints folded into the reachable predicate. -/
+/--
+Local runnability with any desired price or feasibility
+constraints folded into the reachable predicate.
+-/
 structure Machine (q : Round) (S : Screen P) (reach : ℝ → P → Prop) : Prop where
   start : ∃ x, reach 0 x ∧ S.reads (q.ramp 0) (q.path 0) x
   idle {t u} : 0 ≤ t → t ≤ u → u ≤ q.c → ∀ x, reach t x → reach u x
-  run {t h} : 0 ≤ t → 0 < h → t + h ≤ q.c →
-    ∃ T : Tick q S t h, ∀ x, reach t x → reach (t+h) (T.step x)
+  run {t h}
+    : 0 ≤ t → 0 < h → t + h ≤ q.c → ∃ T : Tick q S t h, ∀ x, reach t x → reach (t + h) (T.step x)
 
 variable {q : Round} {S : Screen P} {t h : ℝ}
 
 private lemma tr_antisymm {x y : P} (l : x ≤ y) (p : tr x = tr y) : x = y :=
   l.eq_or_lt.resolve_right (fun u => (tr_strict u).ne p)
-
 
 lemma Tick.split (T : Tick q S t h) {a b f g f' g' x y}
     (hx : S.reads a f x) (hy : S.reads a g y)
@@ -85,7 +88,6 @@ lemma Tick.split (T : Tick q S t h) {a b f g f' g' x y}
       rw [sup_sub, sup_sub, sub_self, sub_self, d]
     rw [← e]
     exact S.sup tx ty
-
 
 /-- Any tick follows all strands at the given velocity. -/
 lemma Round.strand_step (q : Round) (S : Screen P) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
@@ -133,7 +135,6 @@ lemma strand_points (S : Screen P) {t} (ht : 0 ≤ t) (v r) :
   obtain ⟨x,hx⟩ := S.strand (q.ramp_nn ht) (q.strand q.lip r t v) q.lip
   obtain ⟨y,hy⟩ := S.strand (q.ramp_nn ht) (q.strand (-q.lip) r t v) (-q.lip)
   exact ⟨x,y,hx,hy⟩
-
 
 lemma endpoints (S : Screen P) {t} (ht : 0 ≤ t) (v r) :
     ∃ x y, S.reads (q.ramp t) (q.lo t v r) x ∧ S.reads (q.ramp t) (q.hi t v r) y := by

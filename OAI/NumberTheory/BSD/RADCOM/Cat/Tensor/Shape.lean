@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
 
@@ -15,7 +16,7 @@ structure Shape (C : Sheet) [C.Ab] [C.Tensor] [C.Tag] where
   sub : Lab → C.Cut → Lab
   quot : Lab → C.Cut → Lab
   obj_one : obj 1 = 1
-  obj_mul (a b) : obj (a*b) = obj a * obj b
+  obj_mul (a b) : obj (a * b) = obj a * obj b
   obj_zero : obj zero = 0
   obj_plus (a b) : obj (plus a b) = obj a ⊞ obj b
   obj_tag (a r) : obj (tag a r) = (obj a).tag r
@@ -35,7 +36,7 @@ variable {C : Sheet} [C.Ab] [C.Tensor] [C.Tag]
 structure Shape.IsSection (S : C.Shape) (l : C.Ob → S.Lab) : Prop where
   obj (X) : S.obj (l X) = X
   one : l 1 = 1
-  mul (X Y) : l (X*Y) = l X * l Y
+  mul (X Y) : l (X * Y) = l X * l Y
   zero : l 0 = S.zero
   plus (X Y) : l (X ⊞ Y) = S.plus (l X) (l Y)
   tag (X : C.Ob) (r) : l (X.tag r) = S.tag (l X) r

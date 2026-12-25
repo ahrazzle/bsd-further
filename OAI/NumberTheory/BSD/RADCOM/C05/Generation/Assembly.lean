@@ -1,5 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Service
+public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Empty
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Growth
@@ -19,7 +22,7 @@ private structure Stock (W : World T C) : Prop where
 
 section
 
-variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory] [HMat.RegionTheory]
+variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory]
 
 private theorem grids {k : Kinds} {pool : Set ℕ} {P : Padded T C} (h : P.IsTwo k pool true)
     (s : Finset ℕ) :
@@ -170,11 +173,16 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Generation
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Generation
 
-public theorem worldGeneration [HMat.RegionTheory] [WallFreezeTheory] :
-    WorldGeneration where
-  generate h hinf := by
-    obtain ⟨_, eq, s⟩ := stock h
-    obtain ⟨Y, e, w⟩ := s.extend
-    exact ⟨Y, e.trans eq, w.good hinf⟩
+/-- Extend a pair of marked walls simultaneously to all face restrictions. -/
+public theorem worldGeneration [WallFreezeTheory]
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Ab] [C.Length] [C.Ranked] [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength]
+    [C.Linear KB] [C.Compatible KB]
+    {P : Padded T C} {k : Kinds} {pool : Set ℕ}
+    (hP : P.IsTwo k pool true) (hinf : ∀ b : Bool, {i ∈ pool | k i = b}.Infinite)
+    : ∃ Y : PadGrid T C, Y.base = P ∧ (World.mk Y k pool).Good := by
+  obtain ⟨_, eq, s⟩ := stock hP
+  obtain ⟨Y, e, w⟩ := s.extend
+  exact ⟨Y, e.trans eq, w.good hinf⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Generation

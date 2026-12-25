@@ -20,13 +20,9 @@ open scoped Topology unitInterval
 
 namespace UL
 
-variable {ι : Type*} {U : Ultrafilter ι}
-    {X : ι → Type*} [∀ i, MetricSpace (X i)] {o : ∀ i, X i}
-    {x y : ∀ i, X i}
-
-/-- Limits represented eventually inside a sequence of sets. -/
-def limSet (s : ∀ i, Set (X i)) : Set (UL U o) :=
-  {a | ∃ x, Lim x a ∧ ∀ᶠ i in (U : Filter ι), x i ∈ s i}
+variable
+  {ι : Type*} {U : Ultrafilter ι} {X : ι → Type*} [∀ i, MetricSpace (X i)]
+  {o : ∀ i, X i} {x y : ∀ i, X i}
 
 variable [∀ i, Space (X i)] {a b : UL U o}
 
@@ -45,8 +41,8 @@ instance : Space (UL U o) where
     refine ⟨c, fun d => ?_⟩
     have hd := d.lim_rep
     exact le_of_tendsto_of_tendsto' ((hd.dist hc).pow 2)
-      ((((hd.dist hx).pow 2).const_mul _).add (((hd.dist hy).pow 2).const_mul _) |>.sub
-        (((hx.dist hy).pow 2).const_mul _))
+      ((((hd.dist hx).pow 2).const_mul _).add (((hd.dist hy).pow 2).const_mul _)
+        |>.sub (((hx.dist hy).pow 2).const_mul _))
       (fun _ => cn ..)
 
 lemma Lim.chord (hx : Lim x a) (hy : Lim y b)

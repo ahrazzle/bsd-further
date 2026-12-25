@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.GeometryDefs
@@ -23,9 +24,11 @@ structure IsFil {L : Type*} [RankLat L] (f : ℝ → L) : Prop where
 
 universe u
 
-/-- Presentation as filtrations (with integrable second moment) on a rank lattice,
+/--
+Presentation as filtrations (with integrable second moment) on a rank lattice,
 respecting length, order, zero, shifts and dilations. `ind` provides indicator flags,
-i.e., scores 1 on the object and 0 otherwise. -/
+i.e., scores 1 on the object and 0 otherwise.
+-/
 class Flags (X : Type u) extends BTCone X where
   Obj : Type u
   [rankLat : RankLat Obj]
@@ -38,13 +41,19 @@ class Flags (X : Type u) extends BTCone X where
   cut_zero (t : ℝ) : cut (0 : X) t = if t ≤ 0 then ⊤ else ⊥
   cut_shift (x : X) (s t : ℝ) : cut (shift x s) t = cut x (t - s)
   cut_dil {s : ℝ} (h : 0 < s) (x : X) (t : ℝ) : cut (dil s x) t = cut x (t / s)
-  cut_ind (U : Obj) (t : ℝ) :
-    cut (ind U) t = if t ≤ 0 then ⊤ else if t ≤ 1 then U else ⊥
+  cut_ind (U : Obj) (t : ℝ)
+    : cut (ind U) t
+      = if t ≤ 0 then
+          ⊤
+        else if t ≤ 1 then
+          U
+        else
+          ⊥
 
 attribute [implicit_reducible] Flags.Obj Flags.rankLat
 attribute [instance] Flags.rankLat
-export Flags (Obj cut ind isFil_cut exists_cut le_iff_cut len_eq_cut
-  cut_zero cut_shift cut_dil cut_ind)
+export Flags
+  (Obj cut ind isFil_cut exists_cut le_iff_cut len_eq_cut cut_zero cut_shift cut_dil cut_ind)
 
 /-- Unique filtration with given levels, if any (0 otherwise). -/
 def assemble (X : Type*) [Flags X] (f : ℝ → Obj X) : X := by

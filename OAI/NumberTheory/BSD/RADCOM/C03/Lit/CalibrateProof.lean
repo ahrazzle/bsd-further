@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Calibrate
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Prim
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Lit
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zone
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Port
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Proof of calibrated literal coordinates
 
@@ -24,13 +26,8 @@ private def send (M : X.Mat Y) : a.H.Mat b.H := b.i ⊚ₘ M ⊚ₘ a.p
 
 private def rep (M : X.Mat Y) : W.G.Arr := b.dn ⊚ L.map (send a b M) ⊚ a.up
 
-attribute [local chase_on Reading.map] Reading.map_on
-attribute [local chase_on up] up_on
-attribute [local chase_on dn] dn_on
-
-@[local chase_on rep]
 private lemma rep_on (M : X.Mat Y) : rep a b M :ₒ W.η.ob a.obj ⟶ W.η.ob b.obj := by
-  unfold rep; chase
+  exact ⟨a.up_on.src, b.dn_on.tgt⟩
 
 namespace Valid
 
@@ -39,8 +36,10 @@ variable {a b} {c : L.Port Z} {d : L.Port T} {M : X.Mat Y}
 private lemma raw (ha : a.Valid) (hb : b.Valid) (m : M.Global g) : (send a b M).Raw g :=
   ⟨ha.basic,hb.basic,hb.i.comp (m.comp ha.p)⟩
 
-private lemma mono (ha : a.Valid) : a.up.Mono := by chase [ha.du]
-private lemma epi (ha : a.Valid) : a.dn.Epi := by chase [ha.du]
+private lemma mono (ha : a.Valid) : a.up.Mono :=
+  mono_of_left_inv (g := a.dn) (by rw [ha.du, a.up_on.src])
+private lemma epi (ha : a.Valid) : a.dn.Epi :=
+  epi_of_right_inv (g := a.up) (by rw [ha.du, a.dn_on.tgt])
 
 private lemma sent_id (ha : a.Valid) :
     L.map (send a a X.id) = a.up ⊚ a.dn := by
@@ -69,12 +68,13 @@ private lemma sent (ha : a.Valid) (hb : b.Valid) (m : M.Global g) :
   rw [ha.sent_comp hb hb (global_id m.tgt) m, hb.sent_id] at l
   rw [ha.sent_comp ha hb m (global_id m.src), ha.sent_id] at r
   unfold rep
-  chase
+  exact l.trans (congrArg ((b.up ⊚ b.dn) ⊚ ·) r)
 
 private lemma rep_id (ha : a.Valid) :
     rep a a X.id = (W.η.ob a.obj).id := by
   unfold rep
-  chase [ha.du, ha.sent_id]
+  rw [ha.sent_id, Arr.comp_assoc, ← Arr.comp_assoc a.dn, ha.du]
+  exact id_comp rfl
 
 private lemma rep_add (ha : a.Valid) (hb : b.Valid) (m : M.Global g)
     {N : X.Mat Y} (n : N.Global g) :
@@ -84,14 +84,20 @@ private lemma rep_add (ha : a.Valid) (hb : b.Valid) (m : M.Global g)
     rw [Mat.add_comp, Mat.comp_add]
   unfold rep
   rw [e,L.map_add (ha.raw hb m) (ha.raw hb n)]
-  chase
+  rw [Arr.add_comp ((L.map_on _).par (L.map_on _)), Arr.comp_add _ (by wt)]
 
 private lemma rep_comp (ha : a.Valid) (hb : b.Valid) (hc : c.Valid)
     {N : Y.Mat Z} (n : N.Global g) (m : M.Global g) :
     rep a c (N ⊚ₘ M) = rep b c N ⊚ rep a b M := by
   have e := ha.sent_comp hb hc n m
   rw [ha.sent hc (n.comp m), hb.sent hc n, ha.sent hb m] at e
-  chase [ha.du,hb.du,hc.du]
+  refine hc.mono.cancel ((rep_on a c (N ⊚ₘ M)).tgt.trans c.up_on.src.symm)
+    ((rep_on b c N).tgt.trans c.up_on.src.symm) ?_
+  refine ha.epi.cancel (a.dn_on.tgt.trans (rep_on a c (N ⊚ₘ M)).src.symm)
+    (a.dn_on.tgt.trans (rep_on a b M).src.symm) ?_
+  rw [Arr.comp_assoc, e]
+  simp only [Arr.comp_assoc]
+  rw [← Arr.comp_assoc b.dn, hb.du, id_comp (show (rep a b M ⊚ a.dn).tgt = _ from (rep_on a b M).tgt)]
 
 private lemma square (ha : a.Valid) (hb : b.Valid) (m : M.Global g)
     {B : a.H.Mat b.H} (r : B.Raw g) (e : B ⊚ₘ a.i ≈ₘ b.i ⊚ₘ M) :
@@ -102,7 +108,9 @@ private lemma square (ha : a.Valid) (hb : b.Valid) (m : M.Global g)
     rw [← Mat.comp_assoc, ← Mat.comp_assoc]
     exact e.symm.whiskerRight _
   rw [L.map_congr (ha.raw hb m) s, L.map_comp r ha.idem, ← ha.ud] at k
-  chase [ha.du]
+  refine ha.epi.cancel (a.dn_on.tgt.trans (rep_on a b M).src.symm)
+    (a.dn_on.tgt.trans a.up_on.src.symm) ?_
+  rw [Arr.comp_assoc, ← k, Arr.comp_assoc]
 
 private lemma recover (ha : a.Valid) (hb : b.Valid) (m : M.Global g) :
     b.p ⊚ₘ send a b M ⊚ₘ a.i ≈ₘ M := by
@@ -164,7 +172,7 @@ private lemma rep_fst (ha : a.Valid) (hb : b.Valid) (e : X.grade = Y.grade) :
     rw [Mold.fst, Mold.fst, copair_comp_both, Mat.comp_copair, Mat.zero_comp, Mat.comp_zero]
     exact (ha.i.toGood.id_comp.trans ha.i.toGood.comp_id.symm).copair (.refl _)
   · dsimp [Port.add]; rw [L.map_fst ha.basic hb.basic g]
-    chase
+    rw [fst_plus a.up_on.tgt b.up_on.tgt, a.up_on.src, b.up_on.src]
 
 private lemma rep_snd (ha : a.Valid) (hb : b.Valid) (e : X.grade = Y.grade) :
     rep (a.add b) b (X.snd Y) = (W.η.ob a.obj).snd (W.η.ob b.obj) := by
@@ -175,7 +183,7 @@ private lemma rep_snd (ha : a.Valid) (hb : b.Valid) (e : X.grade = Y.grade) :
     rw [Mold.snd, Mold.snd, copair_comp_both, Mat.comp_copair, Mat.zero_comp, Mat.comp_zero]
     exact (Same.refl _).copair (hb.i.toGood.id_comp.trans hb.i.toGood.comp_id.symm)
   · dsimp [Port.add]; rw [L.map_snd ha.basic hb.basic g]
-    chase
+    rw [snd_plus a.up_on.tgt b.up_on.tgt, a.up_on.src, b.up_on.src]
 
 private lemma rep_swap (ha : a.Valid) (hb : b.Valid) :
     rep (a.mul b) (b.mul a) (X.swap Y) = (W.η.ob a.obj).swap (W.η.ob b.obj) := by
@@ -246,10 +254,11 @@ private lemma expand_raw [W.Strict] (L : W.RawLit g) :
     integral := fun m hd pay => (h m.src).integral (h m.tgt) (m.global pay) hd pay
   }, rfl⟩
 
-public theorem calibrateLit : CalibrateLit where
-  run P h := by
-    obtain ⟨L,hL⟩ := P.exists_rawLit h
-    obtain ⟨R,e⟩ := expand_raw L
-    exact ⟨R, fun v q h t => by rw [e]; exact hL v q h t⟩
+public theorem Prim.Ready.exists_lit {W : Coh} [W.Strict] {F : NF} {P : W.Prim F} (h : P.Ready) :
+    ∃ L : W.Lit F, ∀ {p : Nat.Primes} (v : Abs (some p)) (q : W.Place),
+      P.Calibrated v q → ∀ t : ℝ, L.line (t • (v.restr F).zone.bill) = q.line t := by
+  obtain ⟨L,hL⟩ := P.exists_rawLit h
+  obtain ⟨R,e⟩ := expand_raw L
+  exact ⟨R, fun v q h t => by rw [e]; exact hL v q h t⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

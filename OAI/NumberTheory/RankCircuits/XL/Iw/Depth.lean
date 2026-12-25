@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Prime
@@ -13,13 +14,9 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes}
-  {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
-  {ι κ : Type}
+variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {ι κ : Type}
 
-variable {D : ι → End ℤ_[p] H}
-  {l : List (Option ι)} {n m d : ℕ} {x y : H}
-  {g : End ℤ_[p] H}
+variable {D : ι → End ℤ_[p] H} {l : List (Option ι)} {n m d : ℕ} {x y : H} {g : End ℤ_[p] H}
 
 variable (D)
 
@@ -29,12 +26,10 @@ def letter : Option ι → End ℤ_[p] H
   | some i => D i
 
 /-- Product in list order (rightmost operator acts first). -/
-def word (l : List (Option ι)) : End ℤ_[p] H :=
-  (l.map (letter D)).prod
+def word (l : List (Option ι)) : End ℤ_[p] H := (l.map (letter D)).prod
 
 /-- Depth at most `d`. -/
-def Cool (d : ℕ) (x : H) : Prop :=
-  ∀ l : List (Option ι), l.length = d → word D l x = 0
+def Cool (d : ℕ) (x : H) : Prop := ∀ l : List (Option ι), l.length = d → word D l x = 0
 
 /-- The submodule of depth at most `d`. -/
 def chill (d : ℕ) : Submodule ℤ_[p] H where
@@ -189,8 +184,7 @@ end
 variable {M N : Submodule ℤ_[p] H}
 
 /-- Depth letters preserve submodule. -/
-def Holds (D : ι → End ℤ_[p] H) (M : Submodule ℤ_[p] H) : Prop :=
-  ∀ i, ∀ ⦃x⦄, x ∈ M → D i x ∈ M
+def Holds (D : ι → End ℤ_[p] H) (M : Submodule ℤ_[p] H) : Prop := ∀ i, ∀ ⦃x⦄, x ∈ M → D i x ∈ M
 
 lemma Holds.inf (hM : Holds D M) (hN : Holds D N) : Holds D (M ⊓ N) :=
   fun i _ hx => ⟨hM i hx.1, hN i hx.2⟩

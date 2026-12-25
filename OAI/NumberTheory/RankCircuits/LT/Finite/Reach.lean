@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Routes
@@ -10,14 +11,12 @@ open XL Auto
 open Filter Topology
 
 namespace Spot
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {r : Row} {v : Spot K r}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row} {v : Spot K r}
 
 section
 variable {w : Spot L r} (f : K →+* L) (h : w.under f = v)
 
-private def mapAlg : v.F →ₐ[Ground r] w.F :=
-  { map f h with commutes' := map_algebraMap f h }
+private def mapAlg : v.F →ₐ[Ground r] w.F := { map f h with commutes' := map_algebraMap f h }
 
 lemma map_surj_deg (e : v.deg = w.deg) : Function.Surjective (map f h) :=
   (LinearMap.injective_iff_surjective_of_finrank_eq_finrank

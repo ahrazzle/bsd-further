@@ -14,9 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng.Tableau
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
@@ -53,8 +50,6 @@ theorem ladder_cap (i) :
 def objective (i) (F : t.Flag i) :=
   k.energy (t.s i) F + z.G.res t.lam * F.nd (t.x i) ^ 2 / 2 +
     z.G.res t.b * (t.ladder i).penalty F (t.y i)
-
-@[legal] theorem legal_objective (i) : Legal (t.objective i) := by unfold objective; legal
 
 def toll (i) (F : t.Flag i) := ((t.ladder i).penalty F (t.y i)).val
 
@@ -116,8 +111,6 @@ theorem compare (F) (g : F.On t.rangeRail.grid) :
     price k t.lam (t.s i) (t.x i) R + t.b * t.toll i R ≤ₐ[t.m.v]
     price k t.lam (t.s i) (t.x i) F + t.b * t.toll i F := by
   xrtrop only [h.minimizes F g,t.objective_eq i R,t.objective_eq i F]
-
-variable [Soundness]
 
 theorem cost : t.m.Mod (k.energy (t.s i) R).val := by
   have f : (0 : t.Flag i).Fits t.m := by simp

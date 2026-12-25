@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Grade
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 section
 
@@ -53,7 +52,6 @@ end
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pairShape FQ.Input.reg
-open HX.Knobs
 
 variable {z : Input} {a b : z.sig.Wire}
 

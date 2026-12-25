@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Reval
@@ -196,8 +197,8 @@ local instance : ELat Y where
     rw [dist_d1, d1_of_le inf_le_left]
     exact h
   eGap_chain h g := by
-    rw [← ENNReal.ofReal_add (gap_nonneg ..) (gap_nonneg ..), gap_of_ge (h.trans g),
-      gap_of_ge g, gap_of_ge h]
+    rw [← ENNReal.ofReal_add (gap_nonneg ..) (gap_nonneg ..), gap_of_ge (h.trans g), gap_of_ge g,
+      gap_of_ge h]
     congr 1
     ring
   eGap_inf _ _ := by rw [gap_inf]
@@ -285,8 +286,8 @@ lemma exists_bt (cap : ∀ x : X, Capped x) :
   exact of_d1 cap hf hd
 
 /-- Same structure with new valuation. -/
-abbrev newLat (v : Val X) (hv : v 0 = 0) (r : ℝ)
-    (hs : ∀ x t, v (shift x t) = v x + r * t) : ShiftLat X where
+abbrev newLat (v : Val X) (hv : v 0 = 0) (r : ℝ) (hs : ∀ x t, v (shift x t) = v x + r * t)
+    : ShiftLat X where
   len := v
   len_mono := v.mono
   len_val := v.add

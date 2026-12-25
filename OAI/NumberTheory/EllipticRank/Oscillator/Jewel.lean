@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Joggle
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Joggle
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 open NSA Growth HX HX.Obj Params Chassis Sheets Plates Trial Factory
-set_option synthInstance.maxSize 4096
 
 variable (z : Station) {p : HPrime}
 

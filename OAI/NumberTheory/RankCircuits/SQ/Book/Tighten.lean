@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Bank
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (b : Bank k I)
-variable [Soundness]
 
 /-- New local cut after tightening. -/
 def response (i : I) (L H : b.State) (Z : k.space.Sub) :=
@@ -31,11 +29,6 @@ def returnFee (i : I) (L H : b.State) (Z : k.space.Sub) :=
   k.rebate (b.s i) (b.run H Z) (L i).1
 
 section
-omit [Soundness]
-
-@[legal] theorem legal_response : Legal b.response := by unfold response; legal
-@[legal] theorem legal_counter : Legal b.counter := by unfold counter; legal
-@[legal] theorem legal_returnFee : Legal b.returnFee := by unfold returnFee; legal
 
 theorem return_nonneg (i L H Z) : 0 ≤ b.returnFee i L H Z := k.rebate_nonneg ..
 
@@ -43,14 +36,12 @@ end
 
 variable {b} {i : I} {L H : b.State} {C : ℝˢ} {Z : k.space.Sub}
 
-omit [Soundness] in
 private theorem single {i : I} (a d : I → z.G.R) (h : ∀ j, j ≠ i → a j ≤ d j) :
     ∑ j, a j - ∑ j, d j ≤ a i - d i := by
   rw [← Finset.sum_sub_distrib, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
   exact add_le_of_nonpos_right (Finset.sum_nonpos fun j hj =>
     sub_nonpos.mpr (h j (Finset.ne_of_mem_erase hj)))
 
-omit [Soundness] in
 private theorem tolls (e : b.Change i L H) (Z) :
     ∑ j, b.toll (b.mask L) (b.run L Z) j - ∑ j, b.toll (b.mask H) (b.run H Z) j ≤
     b.toll (b.mask L) (b.run L Z) i - b.toll (b.mask H) (b.run H Z) i := by
@@ -59,7 +50,6 @@ private theorem tolls (e : b.Change i L H) (Z) :
   rw [e.same ne]
   exact Sub.leak_mono_left (k.project_mono (b.run_mono e.le le_rfl)) _
 
-omit [Soundness] in
 private theorem charges (e : b.Change i L H) (Z) :
     ∑ j, b.charge (b.mask L) Z j - ∑ j, b.charge (b.mask H) Z j =
     b.charge (b.mask L) Z i - b.charge (b.mask H) Z i := by
@@ -115,7 +105,6 @@ theorem pot_loss (r : k.Regular C Z) (l : b.Tuned L) (h : b.Tuned H) (le : L ≤
 
 variable {S : Finset I}
 
-omit [Soundness] in
 theorem pot_lower (r : k.Regular C Z) (b : Bank k I) :
     -(C * (k.debt Z).val) ≤ₐ[k.W.v] b.pot ⊤ 0 Z := by
   rw [pot_top]
@@ -144,7 +133,6 @@ theorem Change.affordable (e : b.Change i L H) (r : k.Clean C Z)
     pot_clean r s off l, pot_clean r s (off.mono e.le) h,
     k.body_cap (b.good i) (b.response i L H Z)]
 
-omit [Soundness] in
 theorem Off.put (off : b.Off S L) (hi : i ∈ S) (g) : b.Off S (b.put i g L) := by
   intro j hj
   have ne : j ≠ i := by rintro rfl; contradiction

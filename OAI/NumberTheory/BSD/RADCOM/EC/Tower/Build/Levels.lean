@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Seeds
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
@@ -32,7 +33,7 @@ lemma realize_canon (h : Valid D W) {L : Line T.X} (hL : T.Strict L)
 
 variable [Seeds T]
 
-lemma transition [CubeLaw] (hn : 0 < n) (ha : a ∈ T.level D W) :
+lemma transition (hn : 0 < n) (ha : a ∈ T.level D W) :
     a ∈ T.level (D*n) W ∧
     T.levelSection (D*n) W a =
       T.E.widthPullN kbI color (D ^ 2 • W) n (T.levelSection D W a) := by
@@ -84,7 +85,7 @@ private lemma lvl_zero (hD : 0 < D) : T.level D 0 = 1 := by
   · rw [Submodule.one_le, ← T.ofLevel_one hD]
     exact T.ofLevel_mem hD (by rw [smul_zero]; exact .zero) _
 
-lemma levels [CubeLaw] [Curve.WidthRank] : T.Levels where
+lemma levels : T.Levels where
   level_le D W a ha := by
     obtain rfl | ha0 := eq_or_ne a 0
     · exact Submodule.zero_mem _
@@ -94,16 +95,12 @@ lemma levels [CubeLaw] [Curve.WidthRank] : T.Levels where
   eventually_level := Seeds.mem.mp
   finite_level D W := by
     by_cases h : Valid D W
-    · have : Module.Finite KB (T.levelLine D W).sects := Curve.WidthRank.finite ..
+    · have : Module.Finite KB (T.levelLine D W).sects := Curve.finite_width ..
       exact Module.Finite.equiv (T.levelEquiv h.1 h.2).symm
     have hz : T.level D W = ⊥ := eq_bot_iff.mpr fun a ha =>
       (Submodule.mem_bot _).mpr (not_not.mp fun hn => h (Seeds.valid ha hn))
     rw [hz]; infer_instance
   mul_level := mul_lvl
-  level_zero := lvl_zero
-  level_mono hD' e W a ha := by
-    obtain ⟨n,rfl⟩ := e
-    exact (transition (Nat.pos_of_mul_pos_left hD') ha).1
   level_standard := Seeds.valid
 
 lemma mul_mem (ha : a ∈ T.H W) (hb : b ∈ T.H V) :

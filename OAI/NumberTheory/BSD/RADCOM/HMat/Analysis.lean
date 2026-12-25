@@ -21,88 +21,85 @@ namespace HMat
 
 variable {ι κ : Type}
 
-instance : NormedAddCommGroup (HMat ι) :=
-  NormedAddCommGroup.induced _ _ matLinear mat_injective
+instance : NormedAddCommGroup (HMat ι) := NormedAddCommGroup.induced _ _ matLinear mat_injective
 
-instance : InnerProductSpace ℝ (HMat ι) :=
-  InnerProductSpace.induced matLinear
+instance : InnerProductSpace ℝ (HMat ι) := InnerProductSpace.induced matLinear
 
 instance [Finite ι] : FiniteDimensional ℝ (HMat ι) :=
   FiniteDimensional.of_injective matLinear mat_injective
 
-instance [Finite ι] : ProperSpace (HMat ι) :=
-  FiniteDimensional.proper ℝ _
+instance [Finite ι] : ProperSpace (HMat ι) := FiniteDimensional.proper ℝ _
 
-@[simp] theorem norm_mat (A : HMat ι) : ‖A.mat‖ = ‖A‖ := rfl
+@[simp]
+theorem norm_mat (A : HMat ι) : ‖A.mat‖ = ‖A‖ := rfl
 
-@[simp] theorem inner_mat (A B : HMat ι) : ⟪A.mat, B.mat⟫ = ⟪A, B⟫ := rfl
+@[simp]
+theorem inner_mat (A B : HMat ι) : ⟪A.mat, B.mat⟫ = ⟪A, B⟫ := rfl
 
 theorem inner_eq_tr (A B : HMat ι) : ⟪A, B⟫ = (A.mat * B.mat).tr := by
   rw [← inner_mat, QMat.inner_def, adj_mat]
 
 theorem mat_isometry : Isometry (mat : HMat ι → QMat ι ι) := fun _ _ => rfl
 
-def matL : HMat ι →L[ℝ] QMat ι ι :=
-  ⟨matLinear, mat_isometry.continuous⟩
-
-@[simp] theorem matL_apply (A : HMat ι) : matL A = A.mat := rfl
+def matL : HMat ι →L[ℝ] QMat ι ι := ⟨matLinear, mat_isometry.continuous⟩
 
 section Continuity
 
 variable {X : Type*}
 
-theorem tendsto_iff_mat {f : X → HMat ι} {l : Filter X} {A : HMat ι} :
-    Tendsto f l (𝓝 A) ↔ Tendsto (fun x => (f x).mat) l (𝓝 A.mat) :=
+theorem tendsto_iff_mat {f : X → HMat ι} {l : Filter X} {A : HMat ι}
+    : Tendsto f l (𝓝 A) ↔ Tendsto (fun x => (f x).mat) l (𝓝 A.mat) :=
   mat_isometry.tendsto_nhds_iff
 
-theorem continuous_iff_mat [TopologicalSpace X] {f : X → HMat ι} :
-    Continuous f ↔ Continuous (fun x => (f x).mat) :=
+theorem continuous_iff_mat [TopologicalSpace X] {f : X → HMat ι}
+    : Continuous f ↔ Continuous (fun x => (f x).mat) :=
   mat_isometry.isEmbedding.isInducing.continuous_iff
 
-@[fun_prop] theorem continuous_mat : Continuous (mat : HMat ι → QMat ι ι) :=
-  matL.continuous
+@[fun_prop]
+theorem continuous_mat : Continuous (mat : HMat ι → QMat ι ι) := matL.continuous
 
-@[fun_prop] theorem continuous_diagonal (i : ι) :
-    Continuous (fun A : HMat ι => A.diagonal i) :=
+@[fun_prop]
+theorem continuous_diagonal (i : ι) : Continuous (fun A : HMat ι => A.diagonal i) :=
   Quaternion.continuous_re.comp ((QMat.continuous_entry i i).comp continuous_mat)
 
-@[fun_prop] theorem continuous_tr [Finite ι] : Continuous (tr : HMat ι → ℝ) :=
+@[fun_prop]
+theorem continuous_tr [Finite ι] : Continuous (tr : HMat ι → ℝ) :=
   QMat.continuous_tr.comp continuous_mat
 
-@[fun_prop] theorem continuous_quad :
-    Continuous (fun p : HMat ι × QCol ι => p.1.quad p.2) := by
+@[fun_prop]
+theorem continuous_quad : Continuous (fun p : HMat ι × QCol ι => p.1.quad p.2) := by
   unfold quad
   fun_prop
 
-@[fun_prop] theorem continuous_pull :
-    Continuous (fun p : HMat ι × QMat ι κ => p.1.pull p.2) := by
+@[fun_prop]
+theorem continuous_pull : Continuous (fun p : HMat ι × QMat ι κ => p.1.pull p.2) := by
   rw [continuous_iff_mat]
   simp only [mat_pull]
   fun_prop
 
-@[fun_prop] theorem continuous_push :
-    Continuous (fun p : HMat ι × QMat κ ι => p.1.push p.2) := by
+@[fun_prop]
+theorem continuous_push : Continuous (fun p : HMat ι × QMat κ ι => p.1.push p.2) := by
   rw [continuous_iff_mat]
   simp only [mat_push]
   fun_prop
 
-@[fun_prop] theorem continuous_select [Finite κ] (f : κ → ι) :
-    Continuous (fun A : HMat ι => A.select f) := by
+@[fun_prop]
+theorem continuous_select [Finite κ] (f : κ → ι) : Continuous (fun A : HMat ι => A.select f) := by
   unfold select
   fun_prop
 
-@[fun_prop] theorem continuous_restr (s : Finset ι) :
-    Continuous (fun A : HMat ι => A.restr s) :=
+@[fun_prop]
+theorem continuous_restr (s : Finset ι) : Continuous (fun A : HMat ι => A.restr s) :=
   continuous_select _
 
-@[fun_prop] theorem continuous_scalar : Continuous scalar := by
+@[fun_prop]
+theorem continuous_scalar : Continuous scalar := by
   rw [continuous_iff_mat]
   simp only [mat_scalar, QMat.scalar_real]
   fun_prop
 
-theorem _root_.Filter.Tendsto.hmat_mat {f : X → HMat ι} {l : Filter X} {A}
-    (hf : Tendsto f l (𝓝 A)) :
-    Tendsto (fun x => (f x).mat) l (𝓝 A.mat) :=
+theorem _root_.Filter.Tendsto.hmat_mat {f : X → HMat ι} {l : Filter X} {A} (hf : Tendsto f l (𝓝 A))
+    : Tendsto (fun x => (f x).mat) l (𝓝 A.mat) :=
   tendsto_iff_mat.mp hf
 
 end Continuity
@@ -113,23 +110,26 @@ variable {ι κ : Type} {X : Type*}
 
 namespace QMat
 
-@[fun_prop] theorem continuous_sq : Continuous (sq : QMat ι κ → HMat κ) := by
+@[fun_prop]
+theorem continuous_sq : Continuous (sq : QMat ι κ → HMat κ) := by
   rw [HMat.continuous_iff_mat]
   simp only [HMat.mat_sq]
   fun_prop
 
-@[fun_prop] theorem continuous_cov : Continuous (cov : QMat ι κ → HMat ι) := by
+@[fun_prop]
+theorem continuous_cov : Continuous (cov : QMat ι κ → HMat ι) := by
   rw [HMat.continuous_iff_mat]
   simp only [HMat.mat_cov]
   fun_prop
 
-@[fun_prop] theorem continuous_herm : Continuous (herm : QMat ι ι → HMat ι) := by
+@[fun_prop]
+theorem continuous_herm : Continuous (herm : QMat ι ι → HMat ι) := by
   rw [HMat.continuous_iff_mat]
   simp only [HMat.mat_herm]
   fun_prop
 
-theorem tendsto_iff_apply [Finite ι] [Finite κ] {f : X → QMat ι κ} {l : Filter X} {A} :
-    Tendsto f l (𝓝 A) ↔ ∀ i j, Tendsto (fun x => f x i j) l (𝓝 (A i j)) := by
+theorem tendsto_iff_apply [Finite ι] [Finite κ] {f : X → QMat ι κ} {l : Filter X} {A}
+    : Tendsto f l (𝓝 A) ↔ ∀ i j, Tendsto (fun x => f x i j) l (𝓝 (A i j)) := by
   constructor
   · exact fun h i j => h.qmat_entry i j
   · intro h
@@ -137,20 +137,21 @@ theorem tendsto_iff_apply [Finite ι] [Finite κ] {f : X → QMat ι κ} {l : Fi
     let := Fintype.ofFinite κ
     have H (B : QMat ι κ) : ∑ i, ∑ j, single i j (B i j) = B :=
       sum_single (rows_univ _) (cols_univ _)
-    have t : Tendsto (fun x => ∑ i, ∑ j, single i j (f x i j)) l
-        (𝓝 (∑ i, ∑ j, single i j (A i j))) :=
-      tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
-        ((continuous_single i j).continuousAt.tendsto.comp (h i j) :)
+    have t
+        : Tendsto (fun x => ∑ i, ∑ j, single i j (f x i j)) l (𝓝 (∑ i, ∑ j, single i j (A i j))) :=
+      tendsto_finsetSum _ fun i _ =>
+        tendsto_finsetSum _ fun j _ => ((continuous_single i j).continuousAt.tendsto.comp (h i j) :)
     simpa only [H] using t
 
-theorem continuous_iff_apply [Finite ι] [Finite κ] [TopologicalSpace X] {f : X → QMat ι κ} :
-    Continuous f ↔ ∀ i j, Continuous (fun x => f x i j) := by
+theorem continuous_iff_apply [Finite ι] [Finite κ] [TopologicalSpace X] {f : X → QMat ι κ}
+    : Continuous f ↔ ∀ i j, Continuous (fun x => f x i j) := by
   constructor
   · exact fun h i j => (continuous_entry i j).comp h
-  · exact fun h => continuous_iff_continuousAt.mpr fun _ =>
-      tendsto_iff_apply.mpr fun i j => (h i j).continuousAt
+  · exact fun h =>
+      continuous_iff_continuousAt.mpr fun _ => tendsto_iff_apply.mpr fun i j => (h i j).continuousAt
 
-@[fun_prop] theorem continuous_diag [Finite ι] : Continuous (diag : (ι → ℍ) → QMat ι ι) := by
+@[fun_prop]
+theorem continuous_diag [Finite ι] : Continuous (diag : (ι → ℍ) → QMat ι ι) := by
   classical
   refine continuous_iff_apply.mpr fun i j => ?_
   simp only [diag_apply]
@@ -164,59 +165,52 @@ end QMat
 
 namespace HMat
 
-theorem tendsto_iff_apply [Finite ι] {f : X → HMat ι} {l : Filter X} {A} :
-    Tendsto f l (𝓝 A) ↔ ∀ i j, Tendsto (fun x => f x i j) l (𝓝 (A i j)) :=
+theorem tendsto_iff_apply [Finite ι] {f : X → HMat ι} {l : Filter X} {A}
+    : Tendsto f l (𝓝 A) ↔ ∀ i j, Tendsto (fun x => f x i j) l (𝓝 (A i j)) :=
   tendsto_iff_mat.trans QMat.tendsto_iff_apply
 
-theorem continuous_iff_apply [Finite ι] [TopologicalSpace X] {f : X → HMat ι} :
-    Continuous f ↔ ∀ i j, Continuous (fun x => f x i j) :=
+theorem continuous_iff_apply [Finite ι] [TopologicalSpace X] {f : X → HMat ι}
+    : Continuous f ↔ ∀ i j, Continuous (fun x => f x i j) :=
   continuous_iff_mat.trans QMat.continuous_iff_apply
 
-@[fun_prop] theorem continuous_diag [Finite ι] : Continuous (diag : (ι → ℝ) → HMat ι) := by
+@[fun_prop]
+theorem continuous_diag [Finite ι] : Continuous (diag : (ι → ℝ) → HMat ι) := by
   rw [continuous_iff_mat]
   simp only [mat_diag]
-  exact QMat.continuous_diag.comp
-    (continuous_pi fun i => Quaternion.continuous_coe.comp (continuous_apply i))
+  exact QMat.continuous_diag.comp (continuous_pi fun i =>
+    Quaternion.continuous_coe.comp (continuous_apply i))
 
 /-- Finite-dimensional subspace supported on given axes. -/
-def supported (s : Finset ι) : Submodule ℝ (HMat ι) :=
-  (QMat.supported s s).comap matLinear
-
-@[simp] theorem mem_supported {s : Finset ι} {A} :
-    A ∈ supported s ↔ A.On s := Iff.rfl
+def supported (s : Finset ι) : Submodule ℝ (HMat ι) := (QMat.supported s s).comap matLinear
 
 instance (s : Finset ι) : FiniteDimensional ℝ (supported s) :=
   FiniteDimensional.of_injective
-    ((matLinear.comp (supported s).subtype).codRestrict
-      (QMat.supported s s) (fun x => x.property))
+    ((matLinear.comp (supported s).subtype).codRestrict (QMat.supported s s) (fun x => x.property))
     (fun _ _ h => Subtype.ext (mat_injective (congrArg Subtype.val h)))
 
 theorem isClosed_on (s : Finset ι) : IsClosed {A : HMat ι | A.On s} :=
   (QMat.isClosed_on s).preimage continuous_mat
 
-theorem quad_eq_inner (A : HMat ι) (x : QCol ι) :
-    A.quad x = ⟪x, A.mat * x⟫ := by
+theorem quad_eq_inner (A : HMat ι) (x : QCol ι) : A.quad x = ⟪x, A.mat * x⟫ := by
   rw [quad, QMat.inner_eq_tr, QMat.mul_assoc]
 
-theorem inner_mul_comm (A : HMat ι) (x y : QCol ι) :
-    ⟪x, A.mat * y⟫ = ⟪y, A.mat * x⟫ := by
+theorem inner_mul_comm (A : HMat ι) (x y : QCol ι) : ⟪x, A.mat * y⟫ = ⟪y, A.mat * x⟫ := by
   rw [real_inner_comm, QMat.inner_mul_left, adj_mat]
 
-theorem quad_add (A : HMat ι) (x y : QCol ι) :
-    A.quad (x+y) = A.quad x + 2 * ⟪x, A.mat * y⟫ + A.quad y := by
+theorem quad_add (A : HMat ι) (x y : QCol ι)
+    : A.quad (x + y) = A.quad x + 2 * ⟪x, A.mat * y⟫ + A.quad y := by
   simp only [quad_eq_inner, QMat.mul_add, inner_add_left, inner_add_right]
   rw [A.inner_mul_comm y x]
   ring
 
-@[simp] theorem quad_smul (A : HMat ι) (t : ℝ) (x : QCol ι) :
-    A.quad (t • x) = t ^ 2 * A.quad x := by
-  rw [quad_eq_inner, quad_eq_inner, QMat.mul_smul,
-    real_inner_smul_left, real_inner_smul_right, pow_two, mul_assoc]
+@[simp]
+theorem quad_smul (A : HMat ι) (t : ℝ) (x : QCol ι) : A.quad (t • x) = t ^ 2 * A.quad x := by
+  rw [quad_eq_inner, quad_eq_inner, QMat.mul_smul, real_inner_smul_left, real_inner_smul_right,
+    pow_two, mul_assoc]
 
 variable {A : HMat ι}
 
-theorem inner_mul_sq_le (h : 0 ≤ A) (x y : QCol ι) :
-    ⟪x, A.mat * y⟫ ^ 2 ≤ A.quad x * A.quad y := by
+theorem inner_mul_sq_le (h : 0 ≤ A) (x y : QCol ι) : ⟪x, A.mat * y⟫ ^ 2 ≤ A.quad x * A.quad y := by
   have d : discrim (A.quad x) (2 * ⟪x, A.mat * y⟫) (A.quad y) ≤ 0 := by
     refine discrim_le_zero fun t => (quad_nonneg h (t • x + y)).trans_eq ?_
     rw [quad_add, quad_smul, real_inner_smul_left]
@@ -224,8 +218,7 @@ theorem inner_mul_sq_le (h : 0 ≤ A) (x y : QCol ι) :
   unfold discrim at d
   linarith only [d]
 
-theorem quad_eq_zero (h : 0 ≤ A) {x : QCol ι} :
-    A.quad x = 0 ↔ A.mat * x = 0 := by
+theorem quad_eq_zero (h : 0 ≤ A) {x : QCol ι} : A.quad x = 0 ↔ A.mat * x = 0 := by
   constructor
   · intro hx
     have h' := inner_mul_sq_le h (A.mat * x) x
@@ -259,10 +252,6 @@ instance : PosSMulMono ℚ (HMat ι) where
     exact smul_le_smul_of_nonneg_left h' (by exact_mod_cast h)
 
 instance : PosSMulStrictMono ℝ (HMat ι) := PosSMulMono.toPosSMulStrictMono
-instance : PosSMulStrictMono ℚ (HMat ι) := PosSMulMono.toPosSMulStrictMono
-
-instance : IsStrictOrderedModule ℝ (HMat ι) where
-instance : IsStrictOrderedModule ℚ (HMat ι) where
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

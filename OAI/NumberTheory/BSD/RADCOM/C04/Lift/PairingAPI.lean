@@ -22,16 +22,14 @@ variable {x y : F L} {x' y' : F M} {a b : L} {a' b' : M}
 theorem Rel.len_eq (hx : p.Rel x x') : len x = len x' :=
   len_eq_of_strictCut (x := x) (y := x') (p.law hx)
 
-theorem Rel.cuts (hx : p.Rel x x') (t : ℝ) :
-    p.Cuts (strictCut x t) (strictCut x' t) := by
+theorem Rel.cuts (hx : p.Rel x x') (t : ℝ) : p.Cuts (strictCut x t) (strictCut x' t) := by
   refine ⟨_, _, p.rel_shift hx (-t), ?_, ?_⟩ <;> rw [strictCut_shift, sub_neg_eq_add, zero_add]
 
 theorem Cuts.len_eq (ha : p.Cuts a a') : len a = len a' := by
   obtain ⟨x, x', hx, rfl, rfl⟩ := ha
   exact p.law hx 0
 
-theorem Cuts.sup (ha : p.Cuts a a') (hb : p.Cuts b b') :
-    p.Cuts (a ⊔ b) (a' ⊔ b') := by
+theorem Cuts.sup (ha : p.Cuts a a') (hb : p.Cuts b b') : p.Cuts (a ⊔ b) (a' ⊔ b') := by
   obtain ⟨x, x', hx, rfl, rfl⟩ := ha
   obtain ⟨y, y', hy, rfl, rfl⟩ := hb
   exact ⟨_, _, p.rel_sup hx hy, strictCut_sup x y 0, strictCut_sup x' y' 0⟩
@@ -52,17 +50,16 @@ theorem Rel.le_iff (hx : p.Rel x x') (hy : p.Rel y y') : x ≤ y ↔ x' ≤ y' :
   rw [le_iff_strictCut, le_iff_strictCut]
   exact forall_congr' fun t => (hx.cuts t).le_iff (hy.cuts t)
 
-theorem zero_rel (p : Pairing L M) : p.Rel 0 0 := by
-  simpa only [anchor_zero] using p.const 0
+theorem zero_rel (p : Pairing L M) : p.Rel 0 0 := by simpa only [anchor_zero] using p.const 0
 
-theorem Cuts.bot (p : Pairing L M) : p.Cuts ⊥ ⊥ := by
-  simpa [strictCut_zero] using p.zero_rel.cuts 0
+theorem Cuts.bot (p : Pairing L M) : p.Cuts ⊥ ⊥ := by simpa [strictCut_zero] using p.zero_rel.cuts 0
 
 theorem Cuts.top (p : Pairing L M) : p.Cuts ⊤ ⊤ := by
   simpa [strictCut_anchor] using (p.const 1).cuts 0
 
-theorem Cuts.finset_sup {ι : Type*} (s : Finset ι) {f : ι → L} {g : ι → M}
-    (h : ∀ i ∈ s, p.Cuts (f i) (g i)) : p.Cuts (s.sup f) (s.sup g) := by
+theorem Cuts.finset_sup
+    {ι : Type*} (s : Finset ι) {f : ι → L} {g : ι → M} (h : ∀ i ∈ s, p.Cuts (f i) (g i))
+    : p.Cuts (s.sup f) (s.sup g) := by
   classical
   induction s using Finset.induction with
   | empty => exact .bot _
@@ -70,10 +67,17 @@ theorem Cuts.finset_sup {ι : Type*} (s : Finset ι) {f : ι → L} {g : ι → 
     rw [Finset.sup_insert, Finset.sup_insert]
     exact (h i (Finset.mem_insert_self ..)).sup (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem Cuts.exists_nonneg (ha : p.Cuts a a') :
-    ∃ x x', p.Rel x x' ∧ 0 ≤ x ∧ 0 ≤ x' ∧ strictCut x 0 = a ∧ strictCut x' 0 = a' := by
+theorem Cuts.exists_nonneg (ha : p.Cuts a a')
+    : ∃ x x', p.Rel x x' ∧ 0 ≤ x ∧ 0 ≤ x' ∧ strictCut x 0 = a ∧ strictCut x' 0 = a' := by
   obtain ⟨x, x', hx, rfl, rfl⟩ := ha
-  exact ⟨_, _, p.rel_sup hx p.zero_rel, le_sup_right, le_sup_right,
-    by simp [strictCut_sup, strictCut_zero], by simp [strictCut_sup, strictCut_zero]⟩
+  exact ⟨
+    _,
+    _,
+    p.rel_sup hx p.zero_rel,
+    le_sup_right,
+    le_sup_right,
+    by simp [strictCut_sup, strictCut_zero],
+    by simp [strictCut_sup, strictCut_zero]
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Lift.Pairing

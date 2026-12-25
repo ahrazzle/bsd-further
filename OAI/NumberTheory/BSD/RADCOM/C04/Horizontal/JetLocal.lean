@@ -17,8 +17,6 @@ This gives **exact** compatibility of the packet kernel with
 specialization, thanks to the local splitting.
 -/
 
-set_option maxHeartbeats 80000
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
@@ -131,8 +129,6 @@ lemma epi_seedling (hp : E.Good p) (hh : 0 ≤ h) (hb : b ≤ w) : (φ).Epi := b
   rw [← tgt_seedling W (F := F) (P := P) t] at e
   exact epi_of_right_inv e
 
-variable [JetRowThm]
-
 lemma specializes (hh : 0 ≤ h) (hP : P ∈ E.rational F) :
     (v).Specializes h A (plane W b) (sprout W t F {p} w P b) φ :=
   (W.specializes_patch_zero hh (global_mat hP {p} w b) local_mat).comp
@@ -155,7 +151,6 @@ lemma down_seedling (hP : P ∈ E.rational F) {k : ℝ} (hk : 0 ≤ k) (hkh : k 
 end
 
 section
-variable [JetRowThm]
 
 lemma dom_jet : (v).Dom A (W.jet E t w P b) :=
   (W.extended _).dom ⟨W.bundle_unary .., (reg_jet ..).le⟩
@@ -232,7 +227,7 @@ lemma post_seedling (hh : 0 ≤ h) {S : Zone p} {Z : Mold}
 /-! ## Contact rule -/
 
 section
-variable [RowContact] (s : Sector F p) {Q : E.Point KB} {c : ℝ}
+variable (s : Sector F p) {Q : E.Point KB} {c : ℝ}
 local notation "L" => E.contact (AV.lift s) (P-Q)
 
 private lemma contact_mat (hp : E.Good p) (hP : P ∈ E.rational F) (hQ : Q ∈ E.rational F)
@@ -241,7 +236,7 @@ private lemma contact_mat (hp : E.Good p) (hP : P ∈ E.rational F) (hQ : Q ∈ 
       ∀ x ∈ s.zone, Low x (0 - c * L)
         (entries (E.jetMat F {p} w P b - M.comp (E.jetMat F {p} w Q (b+c)))) := by
   have le : b ≤ b + c := le_add_of_nonneg_right hc
-  choose M hF hs he using fun D => RowContact.prefix_approx E hP hQ hp
+  choose M hF hs he using fun D => E.jetRows_prefix_approx hP hQ hp
     (Finset.mem_singleton_self p) s.lift (size_le (le.trans hw) D) (size_le hw D)
   change (Mold.unary (b+c)).Mat (.unary b) at M
   obtain ⟨hm, hM⟩ := local_of_one (s := s) (M := M)
@@ -259,8 +254,7 @@ private lemma contact_mat (hp : E.Good p) (hP : P ∈ E.rational F) (hQ : Q ∈ 
     rw [Nat.cast_sub ((size_le le D).trans (Nat.le_succ _)), Nat.cast_succ,
       ← add_div, ← sub_div, ← mul_div_assoc]
 
-theorem contact [JetRowThm]
-    (hp : E.Good p) (hP : P ∈ E.rational F) (hQ : Q ∈ E.rational F) (hc : 0 ≤ c) :
+theorem contact (hp : E.Good p) (hP : P ∈ E.rational F) (hQ : Q ∈ E.rational F) (hc : 0 ≤ c) :
     W.part s.zone ((v).red (c*L) A) (bud W t w p (c*L) Q (b+c)) ≤
       bud W t w p (c*L) P b := by
   have hd := mul_nonneg hc (E.contact_nonneg s.lift (P-Q))

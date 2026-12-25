@@ -1,14 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Near
+import Mathlib.Analysis.Complex.BranchLogRoot
+import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Meromorphic.FactorizedRational
 
 /-!
-# Radicals on a convex domain
+# Radicals on the upper half-plane
 
-Elementary monodromy for taking roots of holomorphic functions.
-If locally possible, it's globally possible. First prove existence
-in a neighborhood of any line segment, chaining determinations over
-short segments. Then normalize at a basepoint for global gluing.
+A holomorphic function whose zero orders are all divisible by `n` has a holomorphic `n`th root.
+On a disk there are finitely many zeros: divide them out and take a root of the rest.
+Then normalize at a basepoint and glue over the hyperbolic disks about it.
 -/
 
 @[expose] public section
@@ -17,9 +21,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Analytic
 
 namespace FieldChart
 
-open Auto
 open Nat (Primes)
-open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
 open UpperHalfPlane
 open OAI.NumberTheory.Transcendence.Exponential.ME.Modular
@@ -50,125 +52,51 @@ lemma root_scale (hn : n ≠ 0) (hs : IsOpen s) (hc : IsPreconnected s)
   exact ⟨ζ ^ (i:ℕ), by rw [pow_right_comm,hζ.pow_eq_one,one_pow],
     hf.eqOn_of_preconnected_of_frequently_eq (analyticOnNhd_const.mul hg) hc ha hi⟩
 
-def Rootable (n : ℕ) (f : ℂ → ℂ) (s : Set ℂ) : Prop :=
-  ∃ g, AnalyticOnNhd ℂ g s ∧ Set.EqOn (g^n) f s
-
-lemma Rootable.mono (h : Rootable n f s) {t} (e : t ⊆ s) : Rootable n f t := by
-  obtain ⟨g,hg,he⟩ := h
-  exact ⟨g,hg.mono e,he.mono e⟩
-
-lemma Rootable.union (hn : n ≠ 0) (hs : IsOpen s) {t} (ht : IsOpen t)
-    (hc : IsPreconnected (s ∩ t)) (u : Rootable n f s) (v : Rootable n f t) :
-    Rootable n f (s ∪ t) := by
-  classical
-  obtain ⟨g,hg,eg⟩ := u
-  obtain ⟨k,hk,ek⟩ := v
-  obtain ⟨c,hc,e⟩ := root_scale hn (hs.inter ht) hc
-    (hg.mono Set.inter_subset_left) (hk.mono Set.inter_subset_right)
-    (fun _ h => (eg h.1).trans (ek h.2).symm)
-  let G := s.piecewise g (c • k)
-  have l : Set.EqOn G g s := Set.piecewise_eqOn ..
-  have r : Set.EqOn G (c • k) t := by
-    intro z hz
-    by_cases h : z ∈ s
-    · exact (l h).trans (e ⟨h,hz⟩)
-    exact Set.piecewise_eq_of_notMem _ _ _ h
-  refine ⟨G,?_,?_⟩
-  · rintro z (h|h)
-    · exact (hg z h).congr (l.symm.eventuallyEq_of_mem (hs.mem_nhds h))
-    · exact (analyticAt_const.mul (hk z h)).congr
-        (r.symm.eventuallyEq_of_mem (ht.mem_nhds h))
-  · rintro z (h|h)
-    · rw [Pi.pow_apply,l h]
-      exact eg h
-    · rw [Pi.pow_apply,r h,Pi.smul_apply,smul_eq_mul,mul_pow,hc,one_mul]
-      exact ek h
-
-def Tube (n : ℕ) (f : ℂ → ℂ) (x y : ℂ) : Prop :=
-  ∃ u, IsOpen u ∧ Convex ℝ u ∧ Rootable n f u ∧ x ∈ u ∧ y ∈ u
-
-lemma Tube.step (hn : n ≠ 0) (L : ℝ →ᵃ[ℝ] ℂ) (a b c : ℝ)
-    (h : Tube n f (L a) (L b)) (k : Tube n f (L b) (L c)) :
-    Tube n f (L a) (L c) := by
-  obtain ⟨u,ou,cu,ru,ha,hb⟩ := h
-  obtain ⟨v,ov,cv,rv,hb',hc⟩ := k
-  have e : L '' Set.uIcc a c ⊆ u ∪ v := by
-    rintro _ ⟨x,hx,rfl⟩
-    rcases Set.uIcc_subset_uIcc_union_uIcc (b := b) hx with hx | hx
-    · exact Or.inl ((cu.affine_preimage L).segment_subset ha hb (by rwa [segment_eq_uIcc]))
-    · exact Or.inr ((cv.affine_preimage L).segment_subset hb' hc (by rwa [segment_eq_uIcc]))
-  obtain ⟨r,hr,d⟩ := (isCompact_uIcc.image L.continuous_of_finiteDimensional).exists_thickening_subset_open
-    (ou.union ov) e
-  exact ⟨_, Metric.isOpen_thickening, ((convex_uIcc a c).affine_image L).thickening r,
-    (Rootable.union hn ou ov (cu.inter cv).isPreconnected ru rv).mono d,
-    Metric.self_subset_thickening hr _ ⟨a,Set.left_mem_uIcc,rfl⟩,
-    Metric.self_subset_thickening hr _ ⟨c,Set.right_mem_uIcc,rfl⟩⟩
-
-lemma tube_connected (hn : n ≠ 0) (hs : Convex ℝ s)
-    (hl : ∀ z ∈ s, Tube n f z z) {x y} (hx : x ∈ s) (hy : y ∈ s) :
-    Tube n f x y := by
-  let L : ℝ →ᵃ[ℝ] ℂ := AffineMap.lineMap x y
-  have h : IsLocallyConstant (fun t : unitInterval => Tube n f (L 0) (L t)) := by
-    rw [IsLocallyConstant.iff_exists_open]
-    intro t
-    obtain ⟨u,o,c,r,m,_⟩ := hl (L t) (hs.mapsTo_lineMap hx hy t.prop)
-    refine ⟨_,o.preimage (L.continuous_of_finiteDimensional.comp continuous_subtype_val),
-      m, fun t' m' => propext ⟨fun h => Tube.step hn L 0 t' t h ⟨u,o,c,r,m',m⟩,
-        fun h => Tube.step hn L 0 t t' h ⟨u,o,c,r,m,m'⟩⟩⟩
-  have e : Tube n f x x = Tube n f x y := by
-    simpa [L] using h.apply_eq_of_preconnectedSpace 0 1
-  exact e ▸ hl x hx
-
-lemma root_of_local (hn : n ≠ 0) (hs : Convex ℝ s) (ho : IsOpen s)
-    (hl : ∀ z ∈ s, Tube n f z z) {x} (hx : x ∈ s) (hfx : f x ≠ 0) :
-    Rootable n f s := by
-  classical
-  obtain ⟨c,hc⟩ := IsAlgClosed.exists_pow_nat_eq (f x) (Nat.pos_of_ne_zero hn)
-  have hc' : c ≠ 0 := fun e => hfx (by rw [← hc,e,zero_pow hn])
-  have ext (y) (hy : y ∈ s) :
-      ∃ u g, IsOpen u ∧ Convex ℝ u ∧ AnalyticOnNhd ℂ g u ∧ Set.EqOn (g^n) f u ∧
-        g x = c ∧ x ∈ u ∧ y ∈ u := by
-    obtain ⟨u,o,h,⟨g,a,e⟩,mx,my⟩ := tube_connected hn hs hl hx hy
-    have eg : g x ^ n = f x := e mx
-    have ng : g x ≠ 0 := fun t => hfx (by rw [← eg,t,zero_pow hn])
-    refine ⟨u,(c / g x) • g,o,h,analyticOnNhd_const.mul a,?_,div_mul_cancel₀ _ ng,mx,my⟩
-    intro z hz
-    rw [Pi.pow_apply,Pi.smul_apply,smul_eq_mul,mul_pow,div_pow,hc,eg,div_self hfx,one_mul]
-    exact e hz
-  choose! u g o h a e b mx my using ext
-  have compare {y z} (hy : y ∈ s) (hz : z ∈ s) : Set.EqOn (g y) (g z) (u y ∩ u z) := by
-    obtain ⟨d,_,ed⟩ := root_scale hn ((o y hy).inter (o z hz))
-      ((h y hy).inter (h z hz)).isPreconnected
-      ((a y hy).mono Set.inter_subset_left) ((a z hz).mono Set.inter_subset_right)
-      (fun _ m => (e y hy m.1).trans (e z hz m.2).symm)
-    have hd := ed ⟨mx y hy,mx z hz⟩
-    rw [b y hy,Pi.smul_apply,b z hz,smul_eq_mul] at hd
-    have de : d = 1 := mul_right_cancel₀ hc' (by rw [one_mul,← hd])
-    rwa [de,one_smul] at ed
-  refine ⟨fun y => g y y, fun y hy => (a y hy y (my y hy)).congr ?_, fun y hy => e y hy (my y hy)⟩
-  filter_upwards [ho.mem_nhds hy, (o y hy).mem_nhds (my y hy)] with z hz hz'
-  exact compare hy hz ⟨hz',my z hz⟩
-
-lemma tube_order (hn : n ≠ 0) {x : ℂ} (hf : AnalyticAt ℂ f x) (m : ℕ)
-    (h : analyticOrderAt f x = (m*n : ℕ)) : Tube n f x x := by
-  obtain ⟨g,hg,hx,e⟩ := hf.analyticOrderAt_eq_natCast.mp h
-  obtain ⟨c,hc⟩ := IsAlgClosed.exists_pow_nat_eq (g x) (Nat.pos_of_ne_zero hn)
-  let k := fun z => (z - x)^m * (c * Complex.exp (Complex.log (g z / g x) / n))
-  have ne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  have ak : AnalyticAt ℂ k x :=
-    ((analyticAt_id.sub analyticAt_const).pow _).mul (analyticAt_const.mul
-      ((((hg.div analyticAt_const hx).clog (by rw [Pi.div_apply,div_self hx]; exact Complex.one_mem_slitPlane)).div
-        analyticAt_const ne).cexp))
-  have ek : ∀ᶠ z in 𝓝 x, (k^n) z = f z := by
-    filter_upwards [e,hg.continuousAt.eventually_ne hx] with z he hz
-    unfold k
-    rw [Pi.pow_apply,mul_pow,mul_pow,← Complex.exp_nat_mul,mul_div_cancel₀ _ ne,
-      Complex.exp_log (div_ne_zero hz hx),hc,mul_div_cancel₀ _ hx,← pow_mul,he,smul_eq_mul]
-  obtain ⟨r,hr,d⟩ := Metric.mem_nhds_iff.mp (ak.eventually_analyticAt.and ek)
-  exact ⟨_,Metric.isOpen_ball,convex_ball x r,⟨k, fun _ h => (d h).1, fun _ h => (d h).2⟩,
-    Metric.mem_ball_self hr,Metric.mem_ball_self hr⟩
-
-open Complex
+/-- A slightly larger closed disk has finitely many zeros. Divide them out, take a root of the
+nonvanishing factor, and put the zeros back with their orders divided by `n`. -/
+lemma root_ball (hn : n ≠ 0) {a : ℂ} {r : ℝ} (hr : 0 < r)
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall a r))
+    (h : ∀ z ∈ Metric.closedBall a r, ∃ m : ℕ, analyticOrderAt f z = (m * n : ℕ)) :
+    ∃ g, AnalyticOnNhd ℂ g (Metric.ball a r) ∧ Set.EqOn (g ^ n) f (Metric.ball a r) := by
+  let D := MeromorphicOn.divisor f (Metric.closedBall a r)
+  have hD (z : ℂ) : 0 ≤ D z ∧ (n : ℤ) ∣ D z := by
+    by_cases hz : z ∈ Metric.closedBall a r
+    · obtain ⟨m, hm⟩ := h z hz
+      have e : D z = (m * n : ℕ) := by
+        rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hf hz, hm]
+        rfl
+      exact e ▸ ⟨Int.natCast_nonneg _, Int.natCast_dvd_natCast.mpr (dvd_mul_left ..)⟩
+    · simp [D, Function.locallyFinsuppWithin.apply_eq_zero_of_notMem, hz]
+  have fin : (D : ℂ → ℤ).HasFiniteSupport := D.finiteSupport (isCompact_closedBall a r)
+  obtain ⟨g, hg, hg₀, e⟩ := hf.meromorphicOn.extract_zeros_poles (fun ⟨z, hz⟩ => by
+    obtain ⟨m, hm⟩ := h z hz
+    rw [(hf z hz).meromorphicOrderAt_eq, hm]
+    exact WithTop.coe_ne_top) fin
+  have sub {z} (hz : z ∈ Metric.ball a r) := Metric.ball_subset_closedBall hz
+  have ob : IsOpen (Metric.ball a r) := Metric.isOpen_ball
+  have := (convex_ball a r).contractibleSpace ⟨a, Metric.mem_ball_self hr⟩
+  obtain ⟨k, hk, ek⟩ := Complex.exists_continuousOn_pow_eq
+    (inferInstanceAs (SimplyConnectedSpace (Metric.ball a r))) ob
+    (hg.continuousOn.mono Metric.ball_subset_closedBall)
+    (by rintro ⟨z, hz, h⟩; exact hg₀ ⟨z, sub hz⟩ h) hn
+  have ak : AnalyticOnNhd ℂ k (Metric.ball a r) := by
+    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) ob
+    have nz : k z ≠ 0 := fun e => hg₀ ⟨z, sub hz⟩ (by rw [← ek, e, zero_pow hn])
+    exact (HasDerivAt.of_comp_left (hk.continuousAt (ob.mem_nhds hz)) (hasDerivAt_pow n _)
+      (hg z (sub hz)).differentiableAt.hasDerivAt (by simp [hn, nz])
+      (.of_forall ek)).differentiableAt.differentiableWithinAt
+  have hQ : (∏ᶠ b, (· - b) ^ (D b / n)) ^ n = ∏ᶠ b, ((· - b) ^ D b : ℂ → ℂ) := by
+    rw [finprod_pow (fin.subset fun b hb hz => hb (by simp [show D b = 0 from hz]))]
+    simp_rw [← zpow_natCast, ← zpow_mul, Int.ediv_mul_cancel (hD _).2]
+  have aQ : AnalyticOnNhd ℂ ((∏ᶠ b, (· - b) ^ (D b / n)) * k) (Metric.ball a r) := fun z hz =>
+    (Function.FactorizedRational.analyticAt (d := fun b => D b / n)
+      (Int.ediv_nonneg (hD z).1 (Int.natCast_nonneg n))).mul (ak z hz)
+  refine ⟨_, aQ, fun z hz => ((((aQ z hz).pow n).continuousAt
+    |>.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (hf z (sub hz)).continuousAt).mp ?_).eq_of_nhds⟩
+  filter_upwards [eventuallyEq_codiscreteWithin_iff_forall_eventually_nhdsNE.mp e z (sub hz),
+    mem_nhdsWithin_of_mem_nhds (ob.mem_nhds hz)] with w hw mw
+  rw [hw (sub mw), mul_pow, hQ, Pi.mul_apply, Pi.pow_apply, ek]
+  rfl
 
 lemma proportional (hn : n ≠ 0) {F G : ℍ → ℂ} (hF : MDiff F) (hG : MDiff G)
     (he : F^n = G^n) :
@@ -178,19 +106,45 @@ lemma proportional (hn : n ≠ 0) {F G : ℍ → ℂ} (hF : MDiff F) (hG : MDiff
     (fun _ _ => congrFun he _)
   exact ⟨c,hc,funext fun z => by simpa using h z.im_pos⟩
 
+/-- Take roots with a fixed value at a base point on hyperbolic disks about it. They agree. -/
 lemma root_holo (hn : n ≠ 0) {F : ℍ → ℂ} (hF : MDiff F) (hF₀ : F ≠ 0)
     (h : ∀ z, ∃ m : ℕ, ord z F = (m*n : ℕ)) :
     ∃ G : ℍ → ℂ, MDiff G ∧ G^n = F := by
-  obtain ⟨x,hx⟩ : ∃ x, F x ≠ 0 := not_forall.mp (fun e => hF₀ (funext e))
-  have hl (z) (hz : z ∈ upperHalfPlaneSet) : Tube n (F ∘ ofComplex) z z := by
-    obtain ⟨m,e⟩ := h ⟨_,hz⟩
-    exact tube_order hn (anOn hF z hz) m e
-  obtain ⟨g,a,e⟩ := root_of_local hn (convex_halfSpace_im_gt 0) isOpen_upperHalfPlaneSet hl
-    x.im_pos (by simpa using hx)
-  refine ⟨fun z => g z, UpperHalfPlane.mdifferentiable_iff.mpr
-    (a.differentiableOn.congr (fun _ hz => ?_)), funext fun z => ?_⟩
-  · rw [Function.comp_apply,ofComplex_apply_of_im_pos hz]
-  · simpa using e z.im_pos
+  obtain ⟨x, hx⟩ : ∃ x, F x ≠ 0 := not_forall.mp (fun e => hF₀ (funext e))
+  obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (F x) (Nat.pos_of_ne_zero hn)
+  have hc' : c ≠ 0 := fun e => hx (by rw [← hc, e, zero_pow hn])
+  let u (y : ℍ) : Set ℂ := (↑) '' Metric.ball x (dist y x + 1)
+  have hu y : u y = Metric.ball _ _ := image_coe_ball x _
+  have ou y : IsOpen (u y) := hu y ▸ Metric.isOpen_ball
+  have cu y : Convex ℝ (u y) := hu y ▸ convex_ball ..
+  have mx y : (x : ℂ) ∈ u y := ⟨x, Metric.mem_ball_self (by positivity), rfl⟩
+  have my y : (y : ℂ) ∈ u y := ⟨y, lt_add_one (dist y x), rfl⟩
+  have ext (y : ℍ) : ∃ g, AnalyticOnNhd ℂ g (u y) ∧
+      Set.EqOn (g ^ n) (F ∘ ofComplex) (u y) ∧ g x = c := by
+    obtain ⟨g, a, e⟩ := root_ball (f := F ∘ ofComplex) hn
+      (mul_pos x.im_pos (Real.sinh_pos_iff.mpr (by positivity : 0 < dist y x + 1)))
+      (by rw [← image_coe_closedBall]; rintro _ ⟨z, _, rfl⟩; exact an hF z)
+      (by rw [← image_coe_closedBall]; rintro _ ⟨z, _, rfl⟩; exact h z)
+    rw [← hu] at a e
+    have eg : g x ^ n = F x := by simpa using e (mx y)
+    have ng : g x ≠ 0 := fun t => hx (by rw [← eg, t, zero_pow hn])
+    refine ⟨(c / g x) • g, analyticOnNhd_const.mul a, fun z hz => ?_, div_mul_cancel₀ _ ng⟩
+    rw [← e hz, Pi.pow_apply, Pi.smul_apply, smul_eq_mul, mul_pow, div_pow, hc, eg, div_self hx,
+      one_mul, Pi.pow_apply]
+  choose g a e b using ext
+  have compare y z : Set.EqOn (g y) (g z) (u y ∩ u z) := by
+    obtain ⟨d, _, ed⟩ := root_scale hn ((ou y).inter (ou z)) ((cu y).inter (cu z)).isPreconnected
+      ((a y).mono Set.inter_subset_left) ((a z).mono Set.inter_subset_right)
+      (fun _ m => (e y m.1).trans (e z m.2).symm)
+    have hd := ed ⟨mx y, mx z⟩
+    rw [b, Pi.smul_apply, b, smul_eq_mul] at hd
+    rwa [mul_right_cancel₀ hc' (by rw [one_mul, ← hd] : d * c = 1 * c), one_smul] at ed
+  refine ⟨fun y => g y y, fun y => ?_, funext fun y => by simpa using e y (my y)⟩
+  rw [UpperHalfPlane.mdifferentiableAt_iff]
+  refine ((a y y (my y)).congr ?_).differentiableAt
+  filter_upwards [(ou y).mem_nhds (my y), isOpen_upperHalfPlaneSet.mem_nhds y.im_pos] with z hz pz
+  rw [Function.comp_apply, ofComplex_apply_of_im_pos pz]
+  exact compare y ⟨z, pz⟩ ⟨hz, my ⟨z, pz⟩⟩
 
 lemma horizontal_value {L : Subfield X} {x} (hn : n ≠ 0) (hx : Horiz L n x)
     {w} (hw : XPlace w) :

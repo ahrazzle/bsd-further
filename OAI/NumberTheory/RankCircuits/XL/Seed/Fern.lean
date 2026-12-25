@@ -160,15 +160,29 @@ private lemma ur_cost {C} (f : Tuned (clearDay r) (songline r) C)
   simpa [charge_one] using (f.billed p (bill r) k).symm
 
 theorem fern (ad : r.Adequate) : Nonempty (Frond r) := by
-  obtain ⟨C,f⟩ := tuned r
+  obtain ⟨C, f⟩ := tuned r
   have cost := fun p ↦ And.intro (fun h ↦ (ur_cost r f p h).le) (tame_cost r f p)
-  obtain ⟨E,n,ε,o,h,a,m,t⟩ := f
-  have z : 2 = (2 : ℂ)*n := by rw [← a,songline,map_one,θ_one]
+  obtain ⟨E, n, ε, o, h, a, m, t⟩ := f
+  have z : 2 = (2 : ℂ) * n := by rw [← a, songline, map_one, θ_one]
   obtain rfl : n = 1 := Int.cast_injective (α := ℂ) (by rw [Int.cast_one]; linear_combination -z/2)
-  refine ⟨⟨satin.comp (face r), ?_, ?_, fun g ↦ satin_red (face r g),R r,
-    ⟨ad,?_,?_⟩,fun g ↦ satin_agrees (face r g),
-    E,o,h,C,ε,m,t,fun p _ ↦ cost p⟩⟩
-  · intro; rw [MonoidHom.comp_apply,satin_det,face_det]
-  · intro; rw [MonoidHom.comp_apply,← map_one satin,satin_inj.eq_iff,face_one]
-  · intro; rw [R,MonoidHom.comp_apply,← map_one silk,silk_inj.eq_iff,face_one]
-  · intro; rw [R,MonoidHom.comp_apply,silk_det,face_det]
+  refine ⟨⟨
+    satin.comp (face r),
+    ?_,
+    ?_,
+    fun g ↦ satin_red (face r g),
+    R r,
+    ⟨ad, ?_, ?_⟩,
+    fun g ↦ satin_agrees (face r g),
+    E,
+    o,
+    h,
+    C,
+    ε,
+    m,
+    t,
+    fun p _ ↦ cost p
+  ⟩⟩
+  · intro; rw [MonoidHom.comp_apply, satin_det, face_det]
+  · intro; rw [MonoidHom.comp_apply, ← map_one satin, satin_inj.eq_iff, face_one]
+  · intro; rw [R, MonoidHom.comp_apply, ← map_one silk, silk_inj.eq_iff, face_one]
+  · intro; rw [R, MonoidHom.comp_apply, silk_det, face_det]

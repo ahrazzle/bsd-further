@@ -1,17 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Mist.Routing
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Chord
-public import OAI.NumberTheory.RankCircuits.Config.Basic
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open OAI.NumberTheory.RankCircuits Spectrum Wind Set Filter
-open scoped RealInnerProductSpace
 
 variable {ι : Type} [Fintype ι] {A : Problem ι}
 variable {S : Scene} {a : Chart S ι} {B : Beacon A a} {g : B.Good} {C : B.Coast}
@@ -25,41 +23,46 @@ open scoped Pointwise
 abbrev two : Nat.Primes := ⟨2, Nat.prime_two⟩
 
 /-- Input bits and exterior bits. -/
-structure Cabin (C : B.Coast) (α : Type) where
+structure Cabin (C : B.Coast) (α : Type*) where
   wire : A.Wire → α → ZMod 2
   echo : (j : B.F.Entry) → (k : C.sea j) → α → ZMod 2
 
 namespace Cabin
 
-variable (P : Cabin C α)
+section
+variable {Ω : Type*} (P : Cabin C Ω)
 
 /-- Literal raw-minus-exterior. -/
 def air [Fintype A.Wire] (j : B.F.Entry) :=
   chord (B.joins j) P.wire - ∑ k, P.echo j k
 
-variable {β : Type}
+variable {β : Type*}
 
-def comp (f : β → α) : Cabin C β where
+def comp (f : β → Ω) : Cabin C β where
   wire i := P.wire i ∘ f
   echo j k := P.echo j k ∘ f
 
-lemma air_comp [Fintype A.Wire] (f : β → α) (j) :
+lemma air_comp [Fintype A.Wire] (f : β → Ω) (j) :
     (P.comp f).air j = P.air j ∘ f := by
   ext
   simp [air,chord,comp]
 
+end
+
+variable (P : Cabin C α)
+variable {β : Type}
 variable (K) [Fintype A.Wire]
 
-def In : Config S K α := ∑ i, Config.record (S.core (B.depth i)) (P.wire i)
-def Out : Config S K α := ∑ j, Config.record (S.core beat) (P.air j)
+def In : XCfg S K α := ∑ i, XCfg.record (S.core (B.depth i)) (P.wire i)
+def Out : XCfg S K α := ∑ j, XCfg.record (S.core beat) (P.air j)
 
 @[simp] lemma good_In : (P.In K).Good := by simp [In]
 @[simp] lemma good_Out : (P.Out K).Good := by simp [Out]
 
 variable (f : β → α)
-@[simp] lemma pull_In : Config.pull f (P.In K) = (P.comp f).In K := by
+@[simp] lemma pull_In : XCfg.pull f (P.In K) = (P.comp f).In K := by
   simp [In,comp]
-@[simp] lemma pull_Out : Config.pull f (P.Out K) = (P.comp f).Out K := by
+@[simp] lemma pull_Out : XCfg.pull f (P.Out K) = (P.comp f).Out K := by
   simp [Out,air_comp]
 
 end Cabin
@@ -76,26 +79,31 @@ def color : C.Port → Sector ι
 end Coast
 
 namespace Cabin
-variable (P : Cabin C α)
+section
+variable {Ω : Type*} (P : Cabin C Ω)
 
-def send : C.Port → α → ZMod 2
+def send : C.Port → Ω → ZMod 2
   | .inl i => P.wire i
   | .inr q => P.echo q.1 q.2
 
-lemma send_comp {β : Type} (f : β → α) (q) : (P.comp f).send q = P.send q ∘ f := by
+lemma send_comp {β : Type*} (f : β → Ω) (q) : (P.comp f).send q = P.send q ∘ f := by
   cases q <;> rfl
 
+end
+
+variable (P : Cabin C α)
+
 /-- Taps at zero and along faces to ensure halo confinement. -/
-structure Shield (d : ℝ) (c : Config S K α) : Prop where
+structure Shield (d : ℝ) (c : XCfg S K α) : Prop where
   held q : c.Holds (S.core 0) (P.send q)
   dry (q) : ∀ f ∈ (C.color q).faces,
     c.Holds (here a (dab (C.color q) d f)) (P.send q)
 
 /-- Extra taps to get approximate propagation via Hoist. -/
-def Back (t : A.Wire → ℝ) (c : Config S K α) :=
+def Back (t : A.Wire → ℝ) (c : XCfg S K α) :=
   ∀ i, c.Holds (S.core (-(t i))) (P.wire i)
 
-variable {P} {d : ℝ} {t : A.Wire → ℝ} {c x : Config S K α}
+variable {P} {d : ℝ} {t : A.Wire → ℝ} {c x : XCfg S K α}
 
 lemma Shield.add (h : P.Shield d c) : P.Shield d (c+x) :=
   ⟨fun q => (h.held q).add,fun q f m => (h.dry q f m).add⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Flag.Probe
@@ -14,11 +15,18 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped BigOperators
 
 /-- We telescope along this many dyadic scales to reach below 1/N. -/
-@[money_unfold] def steps (p : Param) : ℕ := ⌈p.P ^ 110⌉₊
+def steps (p : Param) : ℕ := ⌈p.P ^ 110⌉₊
 
 abbrev Scales (p : Param) := Fin (steps p + 1)
 
-@[money_unfold] def scale (n : ℕ) : ℝ := (1/2)^n
+/-- `steps < P ^ 110 + 1`, and `2 ≤ P ^ 110`. -/
+lemma steps_le (p : Param) : (steps p : ℝ) + 1 ≤ 2 * p.P ^ 110 := by
+  have h1 := Nat.ceil_lt_add_one (pow_pos p.P_pos 110).le
+  have h2 : (2 : ℝ) ≤ p.P := by simpa using p.two_pow_le_P (k := 1) (by norm_num)
+  have h3 : p.P ≤ p.P ^ 110 := le_self_pow₀ p.one_lt_P.le (by norm_num)
+  unfold steps; linarith
+
+def scale (n : ℕ) : ℝ := (1/2)^n
 
 lemma scale_pos (n : ℕ) : 0 < scale n := pow_pos (by norm_num) _
 
@@ -81,10 +89,16 @@ end Lab
 lemma small_exp {p : Param} {s : ℝ} (hs : 0 < s) (hs' : s ≤ δ p) :
     exp ((1/2 + δ p) * s^2) ≤ 1 + (1/2 + 2*δ p) * s^2 := by
   have := δ_pos p
-  have h : (1/2 + δ p) * s^2 < 1 := by money
+  -- `s ≤ δ ≤ 1 / 4`, so `s ^ 2 ≤ δ / 4`.
+  have hδ := δ_le_quarter p
+  have s2 : s ^ 2 ≤ δ p / 4 := by nlinarith
+  have h : (1 / 2 + δ p) * s ^ 2 < 1 := by nlinarith
   refine (exp_bound_div_one_sub_of_interval (by positivity) h).trans ?_
   rw [div_le_iff₀ (sub_pos.mpr h)]
-  have b : (1/2 + 2*δ p) * (1/2 + δ p) * s^2 ≤ δ p := by money
+  have b : (1 / 2 + 2 * δ p) * (1 / 2 + δ p) * s ^ 2 ≤ δ p := by
+    have c : (1 / 2 + 2 * δ p) * (1 / 2 + δ p) ≤ 1 := by nlinarith
+    calc _ ≤ 1 * (δ p / 4) := mul_le_mul c s2 (sq_nonneg _) zero_le_one
+      _ ≤ δ p := by linarith
   linear_combination s ^ 2 * b
 
 end OAI.NumberTheory.ShaFiniteness.Thermal

@@ -18,7 +18,6 @@ at the place. Also `p.coprime`, `p.bound`, `p.spec_reg`.
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
-open Sheet Arr Ob
 
 variable {W V Z : Coh} [W.Strict] [V.Strict] [Z.Strict]
 variable {v : W.Place} {w : V.Place} {z : Z.Place}
@@ -123,27 +122,10 @@ theorem winSpec_reg {l u} (e : l ≤ u) (x : W.Reg A X) :
   unfold Place.winSpec
   rw [p.shiftCut, p.spec_reg (sub_nonneg.mpr e) x]
 
-theorem bound {l u} (b : v.Bound l u A B) :
-    w.Bound l u (F.c.ob A) (F.c.ob B) where
-  le := b.le
-  bundle := F.bundle b.bundle
-  lo := p.shift l A ▸ F.below b.lo
-  hi := p.shift u A ▸ F.below b.hi
-
-theorem lat (b : v.Lat A B) :
-    w.Lat (F.c.ob A) (F.c.ob B) := by
-  obtain ⟨l,u,b⟩ := b
-  exact ⟨l,u,p.bound b⟩
-
 theorem latticeOf {l u U} (e : U ≤ (v.win l u A).full) :
     F.c.ob (v.latticeOf l u A U) = w.latticeOf l u (F.c.ob A) (F.c.cut U) := by
   unfold Place.latticeOf
   rwₒ [F.c.ob_subT, F.c.cut_comapT, p.shift, p.winProj]
-
-theorem val (A B) :
-    w.val (F.c.ob A) (F.c.ob B) = v.val A B := by
-  unfold Place.val
-  rw [F.d, F.d, p.weight]
 
 end Places
 
@@ -151,21 +133,6 @@ namespace SpecPlaces
 
 variable (p : F.SpecPlaces v w)
 include p
-
-theorem dom (x : v.Dom A X) : w.Dom (F.c.ob A) (F.g.cut X) :=
-  p.right.dom (F.host x.toHost)
-
-theorem winSpec {l u} (e : l ≤ u) (x : W.Host A X) :
-    F.c.cut (v.winSpec l u A X) = w.winSpec l u (F.c.ob A) (F.g.cut X) := by
-  unfold Place.winSpec
-  rw [p.shiftCut, p.spec (sub_nonneg.mpr e) x]
-
-theorem panel {l u} (e : l ≤ u) (x : W.Host A X) :
-    F.c.ob (v.panel l u A X) = w.panel l u (F.c.ob A) (F.g.cut X) := by
-  unfold Place.panel
-  have s : v.winSpec l u A X ≤ (v.win l u A).full :=
-    v.shiftCut_le_full u (p.left.spec_le (sub_nonneg.mpr e) x)
-  rw [p.latticeOf s, p.winSpec e x]
 
 end SpecPlaces
 end OAI.NumberTheory.BSD.RADCOM.Coh.Map

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.ChorusHom
 
@@ -73,7 +74,7 @@ theorem insert_one {s : Set ι} {i r j} (h : SumOf q s r j)
 
 end SumOf
 
-theorem chorus_sum [PacketRF.Transport] {q : ι → PacketRF W P E} {c K : ℝ}
+theorem chorus_sum [JetLaw] {q : ι → PacketRF W P E} {c K : ℝ}
     (h : ∀ i, Chorus (q i) c K)
     (s : Finset ι) (hs : s.Nonempty) :
     ∃ r j, Chorus r (s.card * c) K ∧ SumOf q s r j := by

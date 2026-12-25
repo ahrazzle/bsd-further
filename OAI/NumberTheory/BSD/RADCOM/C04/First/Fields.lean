@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Fields
@@ -17,7 +18,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-def NF.imagElt : KB := Classical.epsilon fun x => x^2 = -1
+def NF.imagElt : KB := Classical.epsilon fun x => x ^ 2 = -1
 
 /-- The Gaussian field. -/
 def NF.imag : NF := (NF.adjoin (Set.finite_singleton NF.imagElt)).galoisEnv
@@ -36,8 +37,8 @@ def PGood (p : Nat.Primes) : Prop :=
 
 theorem packetField_zero : E.packetField 0 = NF.imag := ite_eq_left rfl
 
-theorem packetField_of_pos {k} (h : 0 < k) :
-    E.packetField k = (NF.imag ⊔ E.seedField ⊔ E.dyadicField k).galoisEnv :=
+theorem packetField_of_pos {k} (h : 0 < k)
+    : E.packetField k = (NF.imag ⊔ E.seedField ⊔ E.dyadicField k).galoisEnv :=
   ite_eq_right h.ne'
 
 theorem imag_le_packetField (k) : NF.imag ≤ E.packetField k := by
@@ -70,27 +71,17 @@ theorem packetField_mono : Monotone E.packetField := by
   rw [E.packetField_of_pos hk, E.packetField_of_pos (hk.trans_le h)]
   exact NF.galoisEnv_mono (sup_le_sup_left (E.dyadicField_mono h) _)
 
-theorem rational_packetField_mono : Monotone (fun k => E.rational (E.packetField k)) :=
-  fun _ _ h => E.rational_mono (E.packetField_mono h)
+theorem rational_packetField_mono : Monotone (fun k => E.rational (E.packetField k)) := fun _ _ h =>
+  E.rational_mono (E.packetField_mono h)
 
-theorem grid_le_packetField (k) : E.grid (2^k) ≤ E.rational (E.packetField k) :=
+theorem grid_le_packetField (k) : E.grid (2 ^ k) ≤ E.rational (E.packetField k) :=
   E.dyadicField_le.mp (E.dyadicField_le_packetField k)
 
 instance packetField_galois (k) : IsGalois ℚ (E.packetField k) := by
   rcases Nat.eq_zero_or_pos k with rfl | h
   · rw [E.packetField_zero]; infer_instance
-  rw [E.packetField_of_pos h]; infer_instance
-
-open Filter
-
-/-- Inputs about all packet fields deferred from their definitions.
-To be discharged once. -/
-class PacketFields : Prop where
-  cof (E : Curve) : ∀ᶠ p in cofinite, E.PGood p
-  degree (E : Curve) (k : ℕ) : Module.finrank ℚ (E.packetField k) ≤ 2^(4*k+2)
-
-theorem eventually_pgood [PacketFields] : ∀ᶠ p in cofinite, E.PGood p :=
-  PacketFields.cof E
+  rw [E.packetField_of_pos h]
+  infer_instance
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

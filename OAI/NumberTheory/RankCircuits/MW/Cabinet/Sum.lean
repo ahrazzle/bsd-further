@@ -8,14 +8,11 @@ public import OAI.NumberTheory.RankCircuits.MW.Past
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 
 open Square NSA Growth
 open scoped Igneous
-
-set_option synthInstance.maxSize 4096
 
 variable (C : Cabinet)
 
@@ -49,7 +46,7 @@ open Classical in
 @[internal] private def sel (x : I ⟶ᵢ C.Line) (p : IPred I) : I ⟶ᵢ C.Line :=
   ★(fun i => if p i then x i else 0)
 
-variable {C} [PlaceAPI]
+variable {C}
 
 theorem listen_join {s} (l : C.z.Live s)
     [n : HFinite I] [C.G.Small I] (m : C.u.Mod (hcard I))

@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.World.GuardService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Guard
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.RigGuard
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleAppend
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -95,11 +97,11 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {β : Beta}
 
 section HV
-variable [Deg.CompareGrade.{1}] [D.G.Linear KB]
+variable [D.G.Linear KB]
     {X : D.G.Ob} {σ : Type} [Fintype σ] [DecidableEq σ] {w : Raw X σ}
-    {r : Realize G F L (QCol σ)} {v : Vis X}
+    {r : Realize G F L (QCol σ)}
     (hw : w.Valid β)
-    (h : r.Sim w.words Quat.translate β w.e.correction v)
+    (h : r.Sim w.words Quat.translate β w.e.correction)
 include hw h
 
 lemma cmpWord {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (p : I → QCol σ) :
@@ -119,20 +121,14 @@ lemma hv : ∃ V : HV X σ, V.Valid w β := by
     letter := fun x => (latD (r.obj (.H x)) _).withinV
   }
   refine ⟨d, {
-    word_nonneg := fun p _ => (cmpWord hw h p).nonneg
-    letter_nonneg := fun x _ => (cmpLetter hw h x).nonneg
     word_le := fun p _ => (cmpWord hw h p).withinV_le
     word_zero := ?_
-    letter_zero := ?_
     upper := fun x _ => (cmpLetter hw h x).upper
     append := ?_
   }⟩
   · intro I _ _ _ c hc
     exact (cmpWord hw h 0).vanish hc (fun _ hx => hw.spectator.zero hx)
       (by simp [QEuler.correction_val])
-  · intro c hc
-    exact (cmpLetter hw h 0).vanish hc (fun _ hx => hw.spectator.zero_letter hx)
-      (by simp)
   · intro I _ _ _ J _ _ _ p x e a b ha hb
     let ma : J → WaveMode G ι (QCol σ) := fun j => .H (p j)
     let m : I → WaveMode G ι (QCol σ) := fun i => .H (appendFn p x e i)
@@ -146,26 +142,19 @@ lemma hv : ∃ V : HV X σ, V.Valid w β := by
 
 end HV
 
-lemma valid [Pack.Theory.{u}] [Deg.CompareGrade.{1}] [FreeUl U] [D.G.Linear KB]
-    {Φ : CoreAction W G} (M : Rig F L Φ) :
+/-- The arithmetic guard of a rig is valid. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Diag.Rig.worldGuard_valid
+    [FreeUl U] [D.G.Linear KB]
+    {Φ : CoreAction W G} (M : Rig F L Φ) (β : Beta) :
     (M.worldGuard β).Valid β where
   hv := by
-    rintro X σ _ _ w hw ⟨r,v,h,-⟩
+    rintro X σ _ _ w hw ⟨r, h, -⟩
     exact hv hw h
   group := by
-    rintro X σ _ _ w - ⟨r,v,h,hr⟩ J _ _ _
-    refine ⟨(r.group J).pull separate, v.group J, ?_, (hr.group J).pull separate⟩
-    change Realize.Sim _ (w.toQuat.group J).words _ _ (w.e.word J).correction _
+    rintro X σ _ _ w - ⟨r, h, hr⟩ J _ _ _
+    refine ⟨(r.group J).pull separate, ?_, (hr.group J).pull separate⟩
+    change Realize.Sim _ (w.toQuat.group J).words _ _ (w.e.word J).correction
     rw [Quat.group_words, QEuler.correction_group]
     exact (h.group J).pull separate rfl (fun x z => funext (Quat.separate_translate x z))
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Guarding
-
-namespace OAI.NumberTheory.BSD.RADCOM.C11
-universe u
-
-public theorem guardService [Diag.Pack.Theory.{u}] [Deg.CompareGrade.{1}] :
-    GuardService.{u} where
-  worldGuard_valid M _ := Guarding.valid M
-
-end OAI.NumberTheory.BSD.RADCOM.C11

@@ -9,19 +9,17 @@ public import OAI.NumberTheory.RankCircuits.Aero.Case
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 variable {S K X Y Z α : Type} [Field K] (P : Market S K)
 
-def beam (p q : S) (A : α → X → Y → K) : Ledger P α :=
-  post P (pair p q) (fun z x => A x z.1 z.2)
-
+def beam (p q : S) (A : α → X → Y → K) : Ledger P α := post P (pair p q) (fun z x => A x z.1 z.2)
 
 lemma beam_swap (p q : S) (A : α → X → Y → K) :
     beam P p q A = beam P q p (fun x j i => A x i j) :=
   post_eq (.prodComm ..) (fun _ _ _ h => ⟨h.2,h.1⟩) (fun _ => rfl)
-
 
 /-- Beam contraction. -/
 lemma fuse [Finite X] [Fintype Y] [Finite Z] (p q r : S)
@@ -57,7 +55,6 @@ lemma fare_soft [Fintype X] (p q : S) {w : X → K} {c : ℝ}
   rw [Fare,g,P.q.val_label (s:={p,q}) (by simp) _ _ (by simp [pair,or_imp,eq_comm])]
   exact h
 
-
 variable {P}
 
 lemma Fare.send [Finite X] [Finite Y] {p q : S} {w : Y → K} {c : ℝ}
@@ -66,7 +63,6 @@ lemma Fare.send [Finite X] [Finite Y] {p q : S} {w : Y → K} {c : ℝ}
   let := Fintype.ofFinite Y
   refine le_trans ?_ (add_le_add le_rfl (post_le_coin _ h))
   simpa [diagonal] using! fuse P r p q A (fun _ => diagonal w)
-
 
 lemma Fare.double [Finite X] [Finite Y] {p q p' q' : S}
     {w : X → K} {v : Y → K} {c d : ℝ} (h : Fare P p p' w c) (g : Fare P q q' v d)
@@ -89,7 +85,6 @@ lemma kiosk_sum {I : Type} [Fintype I] {X : I → Type} (p : S) (A : ∀ i, α �
   rw [show (∑ i, kiosk P p (A i)) = _ from post_sum ..]
   refine post_eq (.refl _) (fun _ _ _ h e => funext (fun i => h i e)) ?_
   intro; ext; simp [Finset.prod_apply]
-
 
 variable [Finite α] [Nonempty α] [Finite X] [Nonempty X]
 
@@ -121,5 +116,3 @@ lemma kiosk_via {C : ℝ} (hk : 0 ≤ P.k) (p : S) (f : α → X → K) (u : α 
   · apply WithBot.coe_le_coe.mpr
     refine mul_le_mul_of_nonneg_left ((Real.log_le_log ?_ (hb _ _)).trans_eq (Real.log_exp C)) hk
     exact lt_of_le_of_ne (P.v.nonneg _) (Ne.symm ‹_›)
-
-

@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Start
+public import OAI.NumberTheory.BSD.RADCOM.C02.Overture
+public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.LongHold
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Result
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plots
 
@@ -65,18 +67,28 @@ theorem nonemptyBeat {P : Type} [Nonempty P] {ν : P → ℝ} (R : Rhythm ν) :
   obtain ⟨j⟩ := (R.mean 0 v).nonempty
   exact ⟨0,v,j⟩
 
-public theorem provideStart [EnlargeAPI] : Start where
-  overture {C D₀ K M A _ _} R {F _ _ S τ α _ req r pt} h cmp graph b hold rep := by
-    let := nonemptyBeat R
-    obtain ⟨out⟩ := EnlargeAPI.enlarge h
-    let g := out.expand.zoom (fun a => R.rate a.i)
-    refine ⟨R, Exp.frame F out.D, inferInstance, out.T, out.rooms, out.clear,
-      ?_, out.windows, out.center, out.sep,
-      g.hasSample graph, g.buoy b,
-      fun a => out.expand.hold_zoom (fun a => R.rate a.i) b a (hold a),
-      g.repertoire b rep⟩
-    intro i v j
-    exact out.compares _ _
-      ⟨R.diff_const i v j, R.diff_bound i v j⟩ (cmp i v j)
+/-- With base data before enlargement, produce input to synchronization. -/
+public theorem overture [EnlargeAPI]
+    {C : ℝ} {D₀ : ℕ → ℕ} {K : NF} {M : WeightPlan} {A : Finset Nat.Primes}
+    [Fintype (Local K A)] [Nonempty (Local K A)] (R : Rhythm (localWeight K A))
+    {F : Frame} [Copies F] [Full F]
+    {S : Signals F} {τ : Type} {α : τ → Type} [∀ t, Fintype (α t)]
+    {req : τ → Sep.Request} {r : R.Beat → Meter S τ} {pt : ∀ a, Paint (r a).W α}
+    (h : Ready D₀ req r pt) (cmp : ∀ i v j, ComparesBoxes r pt (R.diff i v j) (R.rate i / R.mass))
+    (graph : Graph.HasSample K (localNorm K A) Rhythm.Beat.v (R.zoom (fun a => (r a).room)))
+    (b : Buoy M.scale S) (hold : ∀ a, LongHold b (r a) (R.rate a.i))
+    (rep : Repertoire K M A C b Rhythm.Beat.v (R.zoom (fun a => (r a).room))) :
+    Overture C D₀ K M A := by
+  let := nonemptyBeat R
+  obtain ⟨out⟩ := EnlargeAPI.enlarge h
+  let g := out.expand.zoom (fun a => R.rate a.i)
+  refine ⟨R, Exp.frame F out.D, inferInstance, out.T, out.rooms, out.clear,
+    ?_, out.windows, out.center, out.sep,
+    g.hasSample graph, g.buoy b,
+    fun a => out.expand.hold_zoom (fun a => R.rate a.i) b a (hold a),
+    g.repertoire b rep⟩
+  intro i v j
+  exact out.compares _ _
+    ⟨R.diff_const i v j, R.diff_bound i v j⟩ (cmp i v j)
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

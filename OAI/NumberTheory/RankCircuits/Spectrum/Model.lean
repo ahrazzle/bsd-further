@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectrum.Action
@@ -18,17 +19,16 @@ structure Model (S : Scene) (K : Type) [NormedField K] where
   unit : ‖(1 : A)‖ ≤ 1
   power (a : A) (n : ℕ) (hn : 0 < n) : ‖a ^ n‖ = ‖a‖ ^ n
   act : Action S K A
-  contraction (F : Frame S) {U : Set F.M} (h : IsCell U) (a : A) :
-    ‖act.e F U a‖ ≤ ‖a‖
+  contraction (F : Frame S) {U : Set F.M} (h : IsCell U) (a : A) : ‖act.e F U a‖ ≤ ‖a‖
 
 attribute [instance] Model.normed Model.complete Model.ultra Model.algebra
 
 /-- A word on alphabet α. -/
 inductive Word (S : Scene) (K : Type) (α : Type)
-| leaf (f : α → K)
-| add : Word S K α → Word S K α → Word S K α
-| mul : Word S K α → Word S K α → Word S K α
-| cut (F : Frame S) (U : Set F.M) (h : IsCell U) : Word S K α → Word S K α
+  | leaf (f : α → K)
+  | add : Word S K α → Word S K α → Word S K α
+  | mul : Word S K α → Word S K α → Word S K α
+  | cut (F : Frame S) (U : Set F.M) (h : IsCell U) : Word S K α → Word S K α
 
 universe u
 
@@ -36,10 +36,10 @@ variable {S : Scene} {K α β γ : Type}
 namespace Word
 
 def map (x : α → β) : Word S K β → Word S K α
-| .leaf f => .leaf (f ∘ x)
-| .add v w => .add (v.map x) (w.map x)
-| .mul v w => .mul (v.map x) (w.map x)
-| .cut F U h w => .cut F U h (w.map x)
+  | .leaf f => .leaf (f ∘ x)
+  | .add v w => .add (v.map x) (w.map x)
+  | .mul v w => .mul (v.map x) (w.map x)
+  | .cut F U h w => .cut F U h (w.map x)
 
 lemma map_map (x : α → β) (y : β → γ) (w : Word S K γ) :
     (w.map y).map x = w.map (y ∘ x) := by
@@ -50,10 +50,10 @@ lemma map_map (x : α → β) (y : β → γ) (w : Word S K γ) :
 
 /-- Leaf-wise condition. -/
 def All (p : (α → K) → Prop) : Word S K α → Prop
-| .leaf f => p f
-| .add v w => v.All p ∧ w.All p
-| .mul v w => v.All p ∧ w.All p
-| .cut _ _ _ w => w.All p
+  | .leaf f => p f
+  | .add v w => v.All p ∧ w.All p
+  | .mul v w => v.All p ∧ w.All p
+  | .cut _ _ _ w => w.All p
 
 lemma all_map (p) (x : α → β) (w : Word S K β) :
     (w.map x).All p ↔ w.All (fun f => p (f ∘ x)) := by
@@ -75,10 +75,10 @@ namespace Model.Symbol
 variable {M : Model S K} (x : M.Symbol α)
 
 def eval (x : M.Symbol α) : Word S K α → M.A
-| .leaf f => x.val f
-| .add v w => x.eval v + x.eval w
-| .mul v w => x.eval v * x.eval w
-| .cut F U _ w => M.act.e F U (x.eval w)
+  | .leaf f => x.val f
+  | .add v w => x.eval v + x.eval w
+  | .mul v w => x.eval v * x.eval w
+  | .cut F U _ w => M.act.e F U (x.eval w)
 
 def map (f : α → β) : M.Symbol β where
   val := x.val.comp (AlgHom.pi fun a => Pi.evalAlgHom _ _ (f a))
@@ -91,8 +91,10 @@ lemma eval_map (f : α → β) (w) : (x.map f).eval w = x.eval (w.map f) := by
 
 end Model.Symbol
 
-/-- A realizable word norm profile, the interface between physical
-and algebraic tests. Models in `Type u`. -/
+/--
+A realizable word norm profile, the interface between physical
+and algebraic tests. Models in `Type u`.
+-/
 def Realizable (N : Word S K α → ℝ) : Prop :=
   ∃ (M : Model.{u} S K) (x : M.Symbol α), ∀ w, ‖x.eval w‖ = N w
 
@@ -103,7 +105,6 @@ lemma Realizable.map {N : Word S K α → ℝ} (h : Realizable.{u} N) (f : α �
 
 /-- Word compactness property used for taking outer limits. -/
 def ModelCompact (S : Scene) (K : Type) [NormedField K] : Prop :=
-  ∀ (α : Type) [Finite α],
-    IsCompact {N : Word S K α → ℝ | Realizable.{1} N}
+  ∀ (α : Type) [Finite α], IsCompact {N : Word S K α → ℝ | Realizable.{1} N}
 
 end OAI.NumberTheory.RankCircuits.Spectrum

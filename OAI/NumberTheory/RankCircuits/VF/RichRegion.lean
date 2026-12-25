@@ -10,9 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.VF.Region
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
-
 variable {z : Archive} {a : Flank} {I : NSA.Obj.{3}} {r : I → Region z a}
   {U : ∀ i, (z.main.X (r i).slot).Sub}
 
@@ -21,8 +18,6 @@ variable {z : Archive} {a : Flank} {I : NSA.Obj.{3}} {r : I → Region z a}
   cases a
   · exact z.main.rich_poolLow (by rich) (by rich) hu
   · exact z.main.rich_poolHigh (by rich) (by rich) hu
-
-variable [PlaceAPI]
 
 attribute [rich_side] base_pos
 

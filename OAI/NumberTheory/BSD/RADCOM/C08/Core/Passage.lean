@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -179,8 +180,7 @@ lemma leftLeak (g) (hb : 0 < b) (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
         ((R.v p).iso_redArr h (Ob.iso_swap _ _)).mono)) tendsto_const_nhds,
       mul_one, R.rightLeak g hb hx hy hs, mul_comm]
 
-public theorem passage_provider : C08.CoreTasks.Passage := by
-  intro W _ G R _
+public instance passage : R.Passage := by
   constructor
   · intro g _ _ _ _ _ _ hb hs hx hy
     exact R.leftLeak g hb hx hy hs

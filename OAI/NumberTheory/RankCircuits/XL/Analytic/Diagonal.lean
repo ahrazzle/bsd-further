@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Far
@@ -43,22 +44,17 @@ lemma exists_diag_on (hx : x ∈ full N) (σ : Gal(ℂ/ℚ)) :
   apply full_induction hx
   case weak =>
     intro f hf
-    obtain ⟨g, h⟩ := hf.exists_conjugate σ.toRingEquiv
+    obtain ⟨_, h⟩ := hf.exists_conjugate σ.toRingEquiv
     exact ⟨_, shape_full h.right, (auto_shape h).symm⟩
   case add =>
-    intro _ _ ha hb
-    obtain ⟨a, ha, he⟩ := ha
-    obtain ⟨b, hb, hf⟩ := hb
-    exact ⟨_, add_mem ha hb, by rw [map_add, he, hf, ← map_add, map_add qxp]⟩
+    rintro _ _ ⟨_, ha, he⟩ ⟨_, hb, hf⟩
+    exact ⟨_, add_mem ha hb, by simp only [map_add, he, hf]⟩
   case mul =>
-    intro _ _ ha hb
-    obtain ⟨a, ha, he⟩ := ha
-    obtain ⟨b, hb, hf⟩ := hb
-    exact ⟨_, mul_mem ha hb, by rw [map_mul, he, hf, ← map_mul, map_mul qxp]⟩
+    rintro _ _ ⟨_, ha, he⟩ ⟨_, hb, hf⟩
+    exact ⟨_, mul_mem ha hb, by simp only [map_mul, he, hf]⟩
   case inv =>
-    intro _ ha
-    obtain ⟨a, ha, he⟩ := ha
-    exact ⟨_, inv_mem ha, by rw [map_inv₀, he, ← map_inv₀, map_inv₀ qxp]⟩
+    rintro _ ⟨_, ha, he⟩
+    exact ⟨_, inv_mem ha, by simp only [map_inv₀, he]⟩
 
 lemma exists_diag (σ : Gal(ℂ/ℚ)) :
     ∃ f : X →+* X, ∀ x, qxp (f x) = hSeries σ (qxp x) := by

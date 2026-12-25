@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.BaseSpec
 public import OAI.NumberTheory.EllipticRank.SAM.Port
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA Growth ScaleSeq HX
 open OAI.NumberTheory.EllipticRank.SAM (Clock Port)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ}
 

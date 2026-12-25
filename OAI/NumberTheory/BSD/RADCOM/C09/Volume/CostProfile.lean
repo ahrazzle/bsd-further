@@ -13,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Moments
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 variable {ι κ : Type} {G : QGroup} {a : ℕ}
 
 lemma Edges.cost_profile (B : Edges ι Packet) (h : G.Full) : (B.profile G).cost = B.fee := by

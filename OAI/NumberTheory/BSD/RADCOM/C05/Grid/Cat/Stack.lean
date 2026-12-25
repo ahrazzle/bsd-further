@@ -37,9 +37,6 @@ structure Stacked (W : Grid T C) (D : GridDom) (Z : ι → Grid T C)
   block {e : Edge T} : D.Active e →
     (S e.srcF e.srcA).BlockDiag (S e.tgtF e.tgtA) (fun i => (Z i).arrow e) (W.arrow e)
 
-theorem stackAt_part (s : C.StackShape ι) (Z : ι → Grid T C) (F A i) :
-    (stackAt s Z F A).part i = (Z i).X F A := rfl
-
 theorem stack_stacked (s : C.StackShape ι) (h : ∀ i, (Z i).Typed D) :
     (stack s Z).Stacked D Z (stackAt s Z) where
   part _ _ _ := rfl
@@ -71,12 +68,6 @@ theorem res (n : D.Node F) (m : D.Node G) (r : G.Refines F) (a : D.Valid A) :
     (S F A).BlockDiag (S G A) (fun i => (Z i).res F G A) (W.res F G A) :=
   h.block (.res n m r a)
 
-theorem freeze {E : GridDom} (r : E.Freeze F A D) :
-    (W.freeze F A).Stacked E (fun i => (Z i).freeze F A) (fun G B => S (F ∪ G) (A + B)) where
-  part _ _ _ := h.part ..
-  total _ _ := h.total ..
-  block he := by simpa [freeze_arrow] using h.block (he.freeze r)
-
 theorem inc (i) : (Z i).Hom D W (fun F A => (S F A).inc i) where
   on _ _ := by rw [← h.part, ← h.total]; wt
   comm he := ((h.block he).inc i).symm
@@ -97,13 +88,6 @@ theorem mat {Z' : κ → Grid T C} {S'} (h' : V.Stacked D Z' S')
 
 variable {u : ι → Face → HMat ℕ → C.Arr}
 
-theorem lift (v : V.Typed D) (k : ∀ i, V.Hom D (Z i) (u i)) :
-    V.Hom D W (fun F A => (S F A).lift (V.X F A) (fun i => u i F A)) where
-  on _ _ := by rw [← h.total]; wt
-  comm he := by
-    rw [(h.block he).diag, Stack.lift_comp _ (v he), Stack.diag_lift _ _ (h.block he).part]
-    exact congrArg _ (funext fun i => (k i).comm he)
-
 theorem desc (v : V.Typed D) (k : ∀ i, (Z i).Hom D V (u i)) :
     W.Hom D V (fun F A => (S F A).desc (V.X F A) (fun i => u i F A)) where
   on _ _ := by rw [← h.total]; wt
@@ -112,24 +96,6 @@ theorem desc (v : V.Typed D) (k : ∀ i, (Z i).Hom D V (u i)) :
     exact congrArg _ (funext fun i => (k i).comm he)
 
 variable {Z' : ι → Grid T C} {S' : Face → HMat ℕ → C.Stack ι}
-
-theorem diag (h' : V.Stacked D Z' S') (k : ∀ i, (Z i).Hom D (Z' i) (u i)) :
-    W.Hom D V (fun F A => (S F A).diag (S' F A) (fun i => u i F A)) where
-  on _ _ := by rw [← h.total, ← h'.total]; wt
-  comm he := by
-    rw [(h.block he).diag, (h'.block he).diag,
-      Stack.diag_comp_diag _ _ _ (h.block he).part, Stack.diag_comp_diag]
-    · exact congrArg _ (funext fun i => (k i).comm he)
-    · intro i
-      rw [h.part, h'.part]
-      exact (k i).src he
-
-theorem box {P : ι → Face → HMat ℕ → C.Cut} (hp : ∀ i, (Z i).Stable D (P i)) :
-    W.Stable D (fun F A => (S F A).box (fun i => P i F A)) where
-  le _ _ := by rw [← h.total]; exact Stack.box_le_full ..
-  map he := by
-    rw [(h.block he).map]
-    exact Stack.box_mono _ fun i => (hp i).map he
 
 theorem cuts (d : D.Closed) (hz : ∀ i, (Z i).Cuts D) : W.Cuts D := by
   intro F A p n m a hp hi

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
@@ -11,7 +12,6 @@ another piece. We will work with row profiles on the half-open positive
 shell, and nonnegative depths.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Dusk Fan OAI.NumberTheory.RankCircuits.Momentum MeasureTheory Set Filter Witt

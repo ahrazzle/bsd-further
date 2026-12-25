@@ -58,11 +58,9 @@ variable {ι : Type*}
 
 abbrev Grid (d : ι → ℕ) := (i : ι) → Fin (d i)
 
-def mid (a : ι → ℝ) {d : ι → ℕ} (j : Grid d) (i : ι) : ℝ :=
-  Slot.mid (a i) (j i)
+def mid (a : ι → ℝ) {d : ι → ℕ} (j : Grid d) (i : ι) : ℝ := Slot.mid (a i) (j i)
 
-def cell (a : ι → ℝ) {d : ι → ℕ} (j : Grid d) : Set (ι → ℝ) :=
-  univ.pi fun i => interval (a i) (j i)
+def cell (a : ι → ℝ) {d : ι → ℕ} (j : Grid d) : Set (ι → ℝ) := univ.pi fun i => interval (a i) (j i)
 
 def region (a : ι → ℝ) (d : ι → ℕ) (U : Set (ι → ℝ)) : Set (ι → ℝ) :=
   ⋃ j : {j : Grid d // mid a j ∈ U}, cell a j.1

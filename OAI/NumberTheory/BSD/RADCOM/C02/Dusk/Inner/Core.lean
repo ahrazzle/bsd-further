@@ -1,9 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Settle
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Legacy
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -14,7 +13,6 @@ open scoped RealInnerProductSpace Pointwise
 
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
-
 
 open Real (exp)
 

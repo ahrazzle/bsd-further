@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas Prism
-set_option synthInstance.maxSize 4096
 
 lemma HX.Obj.Flag.Via.smul_eq {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
     {X Y : V.Flag} {u : V.Aut} (h : X.Via u.hom Y)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.StdPart
 public meta import Lean
@@ -13,7 +14,8 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [EmbedStd
 variable {x y : K} {a b : ℝ}
 
 /-- Relation using an exact representative. -/
-@[expose] def Sharp (x : K) (a : ℝ) : Prop := x = up a
+@[expose]
+def Sharp (x : K) (a : ℝ) : Prop := x = up a
 
 namespace Sharp
 
@@ -73,7 +75,6 @@ lemma lt (h : Sharp x a) (k : Sharp y b) : a < b ↔ x < y := by rw [h,k,EmbedSt
 
 end Sharp
 
-
 lemma div (h : HasSt x a) (k : Sharp y b) : HasSt (x/y) (a/b) := by
   simp_rw [div_eq_mul_inv]
   exact h.mul k.inv.weaken
@@ -88,7 +89,6 @@ meta section
 open Lean Meta Elab Tactic
 
 namespace ShadowPart
-
 
 private structure Rep where
   sharp : Bool
@@ -118,14 +118,13 @@ private structure Cache where
 private abbrev M := StateRefT Cache MetaM
 
 private def scalarStep (c : Ctx) (parse : Expr → M Rep) (e : Expr) : M Rep := do
-  for (a,h) in c.hints do
+  for (a, h) in c.hints do
     if ← withReducibleAndInstances (isDefEq a e) then
-      return ⟨false,h⟩
+      return ⟨false, h⟩
   let atom : M Rep := return ⟨true, ← c.atom e⟩
   let lit (n : Name) (args : Array Expr := #[]) : M Rep :=
     return ⟨true, ← mkAppM n (#[c.K] ++ args)⟩
-  let bin (a b : Expr) (n m : Name) : M Rep := do
-    return ← binary n m (← parse a) (← parse b)
+  let bin (a b : Expr) (n m : Name) : M Rep := do return ← binary n m (← parse a) (← parse b)
 
   let un (a : Expr) (n m : Name) (args : Array Expr := #[]) : M Rep := do
     let f ← parse a
@@ -135,34 +134,45 @@ private def scalarStep (c : Ctx) (parse : Expr → M Rep) (e : Expr) : M Rep := 
     match (head i).rawNatLit? with
     | some 0 => lit ``Sharp.zero #[mkConst ``True.intro]
     | some 1 => lit ``Sharp.one #[mkConst ``True.intro]
-    | some _ => lit ``Sharp.ofNat #[i,mkConst ``True.intro]
+    | some _ => lit ``Sharp.ofNat #[i, mkConst ``True.intro]
     | none => atom
-  | Nat.cast _ _ n => lit ``Sharp.natCast #[n]
-  | Int.cast _ _ n => lit ``Sharp.intCast #[n]
-  | Rat.cast _ _ n => lit ``Sharp.ratCast #[n]
+  | Nat.cast _ _ n =>
+    lit ``Sharp.natCast #[n]
+  | Int.cast _ _ n =>
+    lit ``Sharp.intCast #[n]
+  | Rat.cast _ _ n =>
+    lit ``Sharp.ratCast #[n]
   | HAdd.hAdd i j _ _ a b =>
     if isReal i && isReal j then bin a b ``Sharp.add ``HasSt.add else atom
   | HSub.hSub i j _ _ a b =>
     if isReal i && isReal j then bin a b ``Sharp.sub ``HasSt.sub else atom
   | HMul.hMul i j _ _ a b =>
     if isReal i && isReal j then bin a b ``Sharp.mul ``HasSt.mul else atom
-  | Min.min _ _ a b => bin a b ``Sharp.min ``HasSt.min
-  | Max.max _ _ a b => bin a b ``Sharp.max ``HasSt.max
-  | Neg.neg _ _ a => un a ``Sharp.neg ``HasSt.neg
-  | abs _ _ _ a => un a ``Sharp.abs ``HasSt.abs
+  | Min.min _ _ a b =>
+    bin a b ``Sharp.min ``HasSt.min
+  | Max.max _ _ a b =>
+    bin a b ``Sharp.max ``HasSt.max
+  | Neg.neg _ _ a =>
+    un a ``Sharp.neg ``HasSt.neg
+  | abs _ _ _ a =>
+    un a ``Sharp.abs ``HasSt.abs
   | HPow.hPow i j _ _ a b =>
     if isReal i && j.consumeMData.isConstOf ``Nat then
       un a ``Sharp.pow ``HasSt.pow #[b]
-    else atom
+    else
+      atom
   | HDiv.hDiv i j _ _ a b =>
-    unless isReal i && isReal j do return ← atom
+    unless isReal i && isReal j do
+      return ← atom
     let f ← parse a
     let g ← parse b
-    unless g.sharp do throwError "exact representative needed for divisor"
+    unless g.sharp do
+      throwError "exact representative needed for divisor"
     return ⟨f.sharp, ← mkAppM (if f.sharp then ``Sharp.div else ``div) #[f.pf, g.pf]⟩
   | Inv.inv _ _ a =>
     let f ← parse a
-    unless f.sharp do throwError "exact representative needed for inverse"
+    unless f.sharp do
+      throwError "exact representative needed for inverse"
     return ⟨true, ← mkAppM ``Sharp.inv #[f.pf]⟩
   | _ => atom
 
@@ -171,13 +181,13 @@ private partial def scalar (c : Ctx) (e : Expr) : M Rep := do
   if let some s := (← get).reps[e]? then return s
   Core.checkSystem "shadow_part"
   let r ← withIncRecDepth (scalarStep c (scalar c) e)
-  modify fun s => {s with reps := s.reps.insert e r}
+  modify fun s => { s with reps := s.reps.insert e r }
   return r
 
 private def propStep (c : Ctx) (parse : Expr → M Expr) (e : Expr) : M Expr := do
   let refl : M Expr := return mkApp (mkConst ``Iff.rfl) e
   let cmp (t a b : Expr) (n m : Name) : M Expr := do
-    if !isReal t then return ← refl
+    if ! isReal t then return ← refl
     return (← binary n m (← scalar c a) (← scalar c b)).pf
   if let .forallE _ d b _ := e then
     if !b.hasLooseBVars && (← isProp d) then
@@ -190,7 +200,7 @@ private def propStep (c : Ctx) (parse : Expr → M Expr) (e : Expr) : M Expr := 
   | Not p => return ← mkAppM ``not_congr #[← parse p]
   | Eq t a b => cmp t a b ``Sharp.eq ``HasSt.eq
   | Ne t a b =>
-    if !isReal t then return ← refl
+    if ! isReal t then return ← refl
     return ← mkAppM ``not_congr #[← cmp t a b ``Sharp.eq ``HasSt.eq]
   | LE.le t _ a b => cmp t a b ``Sharp.le ``HasSt.le
   | LT.lt t _ a b => cmp t a b ``Sharp.lt ``HasSt.lt
@@ -203,7 +213,7 @@ private partial def prop (c : Ctx) (e : Expr) : M Expr := do
   if let some s := (← get).props[e]? then return s
   Core.checkSystem "shadow_part"
   let r ← withIncRecDepth (propStep c (prop c) e)
-  modify fun s => {s with props := s.props.insert e r}
+  modify fun s => { s with props := s.props.insert e r }
   return r
 
 private def closed (e : Expr) : MetaM Expr := do
@@ -214,56 +224,62 @@ private def closed (e : Expr) : MetaM Expr := do
 private def mkHint (K h : Expr) : MetaM (Expr × Expr) := do
   let t := head (← closed (← inferType h))
   let h ←
-    if t.isAppOf ``HasSt then pure h
-    else mkAppM ``has_sts #[h]
+    if t.isAppOf ``HasSt then
+      pure h
+    else
+      mkAppM ``has_sts #[h]
   let t := head (← closed (← inferType h))
   unless t.isAppOf ``HasSt && (← isDefEq K (t.getArg! 0)) do
     throwError "expected shadow fact K={K} t={t}"
-  return (t.appArg!,h)
+  return (t.appArg!, h)
 
 private def mkCtx (K : Expr) (hs : Array Expr) : MetaM Ctx := do
-  let (n,args) ←
+  let (n, args) ←
     if K.consumeMData.isAppOfArity ``Scale.R 1 then
-      pure (``Sharp.residue_atom,#[K.consumeMData.appArg!])
-    else if ← withReducibleAndInstances <| isDefEq K
-        (← mkAppM ``Hy #[mkConst ``Real]) then
-      pure (``Sharp.std_atom,#[])
-    else pure (``Sharp.atom,#[K])
-  return {
-    K, atom := fun a => mkAppM n (args.push a)
-    hints := ← hs.mapM (mkHint K)
-  }
+      pure (``Sharp.residue_atom, #[K.consumeMData.appArg!])
+    else if ← withReducibleAndInstances <| isDefEq K (← mkAppM ``Hy #[mkConst ``Real]) then
+      pure (``Sharp.std_atom, #[])
+    else
+      pure (``Sharp.atom, #[K])
+  return { K, atom := fun a => mkAppM n (args.push a), hints := ← hs.mapM (mkHint K) }
 
 private def transform (c : Ctx) (e : Expr) : MetaM (Expr × Expr) := do
   let e ← closed e
-  unless ← isProp e do throwError "expected proposition"
+  unless ← isProp e do
+    throwError "expected proposition"
   let iff ← closed (← (prop c e).run' {})
   Meta.check iff .default
-  let some (p,q) := (← closed (← inferType iff)).iff? | throwError "expected iff"
-  unless ← isDefEq e p do throwError "mismatch; check operations/instances"
+  let some (p, q) := (← closed (← inferType iff)).iff?
+    | throwError "expected iff"
+  unless ← isDefEq e p do
+    throwError "mismatch; check operations/instances"
   return (q, ← mkAppM ``propext #[iff])
 
 end ShadowPart
 
-scoped syntax (name := shadowPartTac) &"shadow_part" ppSpace term:max
-  (" [" term,* "]")? (" at " ident)? : tactic
+scoped syntax (name := shadowPartTac)
+  &"shadow_part" ppSpace term:max (" [" term,* "]")? (" at " ident)?
+  : tactic
 
 open ShadowPart in
-@[tactic shadowPartTac] def evalShadowPart : Tactic
-  | `(tactic| shadow_part $K $[[$hs,*]]? $[at $x]?) => withMainContext do
-    let hints := (hs.map (·.getElems)).getD #[]
-    let c ← mkCtx (← closed (← runTermElab (Term.elabType K)))
-      (← hints.mapM (fun h => do closed (← elabTerm h none)))
-    let x ← x.mapM (getFVarId ·)
-    liftMetaTactic fun g => do
-      g.checkNotAssigned `shadow_part
-      match x with
-      | some i =>
-        let (t,h) ← transform c (← i.getType)
-        return [(← g.replaceLocalDecl i t h).mvarId]
-      | none =>
-        let (t,h) ← transform c (← g.getType)
-        return [← g.replaceTargetEq t h]
+@[tactic shadowPartTac]
+def evalShadowPart : Tactic
+  | `(tactic| shadow_part $K $[[$hs,*]]? $[at $x]?) =>
+    withMainContext do
+      let hints := (hs.map (·.getElems)).getD #[]
+      let c ←
+        mkCtx (← closed (← runTermElab (Term.elabType K)))
+          (← hints.mapM (fun h => do closed (← elabTerm h none)))
+      let x ← x.mapM (getFVarId ·)
+      liftMetaTactic fun g => do
+        g.checkNotAssigned `shadow_part
+        match x with
+        | some i =>
+          let (t, h) ← transform c (← i.getType)
+          return [(← g.replaceLocalDecl i t h).mvarId]
+        | none =>
+          let (t, h) ← transform c (← g.getType)
+          return [← g.replaceTargetEq t h]
   | _ => throwUnsupportedSyntax
 
 end

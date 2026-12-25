@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Shine
 
@@ -32,11 +33,10 @@ lemma carried_glow {c d : L.H → F p} {r : QL p} (hr : Glow c r)
   rw [← AlgEquiv.mul_apply,he,AlgEquiv.mul_apply,hr.2,map_mul,μ_act,hd j h he]
 
 /-- Marks for one transition from condition P to Q. -/
-structure Pin (P Q : (L.H → F p) → Prop)
-    {K : Type} [AddCommGroup K] (action : G p → K → K) where
+structure Pin (P Q : (L.H → F p) → Prop) {K : Type} [AddCommGroup K] (action : G p → K → K) where
   mark : (L.H → F p) → K → Prop
   has {c} : P c → ∃ a, mark c a
-  sub {c d a b} : mark c a → mark d b → mark (c-d) (a-b)
+  sub {c d a b} : mark c a → mark d b → mark (c - d) (a - b)
   zero {a} : mark 0 a → a = 0
   pass {c} : mark c 0 → Q c
   shift {g c d a} : mark c a → L.Carried g c d → mark d (action g a)
@@ -50,32 +50,34 @@ lemma Pin.unique {L : Loop p} {P Q} {K : Type} [AddCommGroup K] {action : G p �
 def entry : L.Pin L.Start (L.Depth 1) (fun _ (a : F p) => a) where
   mark c a := ∃ r, Glow c r ∧ ∃ n : ℤ, ‖r‖ = ‖L.q‖ ^ n ∧ a = n
   has := by
-    rintro c ⟨r,hr⟩
+    rintro c ⟨r, hr⟩
     have hf (g : L.H) : g.val (r ^ (p : ℕ)) = r ^ (p : ℕ) := by
-      rw [map_pow,hr.2,mul_pow,μ_pow,one_mul]
-    obtain ⟨n,hn⟩ := L.fixed_extract (pow_ne_zero _ hr.1) hf (norm_nonneg _) (norm_pow r p)
+      rw [map_pow, hr.2, mul_pow, μ_pow, one_mul]
+    obtain ⟨n, hn⟩ := L.fixed_extract (pow_ne_zero _ hr.1) hf (norm_nonneg _) (norm_pow r p)
     exact ⟨n, r, hr, n, hn, rfl⟩
-
   sub := by
-    rintro c d _ _ ⟨r,hr,n,hn,rfl⟩ ⟨s,hs,m,hm,rfl⟩
-    exact ⟨_,hr.div hs,n-m,
-      by rw [norm_div, hn, hm, zpow_sub₀ L.q_pos.ne'], (Int.cast_sub n m).symm⟩
+    rintro c d _ _ ⟨r, hr, n, hn, rfl⟩ ⟨s, hs, m, hm, rfl⟩
+    exact ⟨
+      _,
+      hr.div hs,
+      n - m,
+      by rw [norm_div, hn, hm, zpow_sub₀ L.q_pos.ne'],
+      (Int.cast_sub n m).symm
+    ⟩
   zero := by
-    rintro _ ⟨r,hr,n,hn,rfl⟩
+    rintro _ ⟨r, hr, n, hn, rfl⟩
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd n _).mpr (L.fixed_dvd hr.fixed hn)
   pass := by
-    rintro c ⟨r,hr,n,hn,eq⟩
-    obtain ⟨y,-,hy,hf⟩ := L.match_fixed
-      ((ZMod.intCast_zmod_eq_zero_iff_dvd n _).mp eq.symm) hn
-    exact L.deeper_of_close (n := 0) hr hf (by rw [pow_zero,one_mul]; exact hy)
+    rintro c ⟨r, hr, n, hn, eq⟩
+    obtain ⟨y, -, hy, hf⟩ := L.match_fixed ((ZMod.intCast_zmod_eq_zero_iff_dvd n _).mp eq.symm) hn
+    exact L.deeper_of_close (n := 0) hr hf (by rw [pow_zero, one_mul]; exact hy)
   shift := by
-    rintro g c d _ ⟨r,hr,n,hn,rfl⟩ hd
-    exact ⟨_,L.carried_glow hr hd,n,by rw [norm_gloc,hn],rfl⟩
+    rintro g c d _ ⟨r, hr, n, hn, rfl⟩ hd
+    exact ⟨_, L.carried_glow hr hd, n, by rw [norm_gloc, hn], rfl⟩
 
-def blow (n : ℕ) (g : G p) (a : kL p) :=
-  hue p g L.q ^ n * air p g a
+def blow (n : ℕ) (g : G p) (a : kL p) := hue p g L.q ^ n * air p g a
 
-def beam (n : ℕ) (r : QL p) := (r-1)/L.q^n
+def beam (n : ℕ) (r : QL p) := (r - 1) / L.q ^ n
 
 lemma beam_le {n : ℕ} {r} : ‖L.beam n r‖ ≤ 1 ↔ ‖r-1‖ ≤ ‖L.q‖ ^ n := by
   rw [beam,norm_div,norm_pow,div_le_one (pow_pos L.q_pos _)]
@@ -110,28 +112,25 @@ lemma beam_blown {n : ℕ} {r} (hr : ‖L.beam n r‖ ≤ 1) (g : G p) :
   rw [blow, ← hue_pow,hue,air_small, ← small_mul p h0 (by rwa [norm_gloc]),
     beam,beam,map_div₀,map_sub,map_one,div_mul_eq_mul_div,mul_div_cancel₀ _ ((map_ne_zero _).mpr hn)]
 
-def exit {n : ℕ} (hn : ¬(p : ℕ) ∣ n) :
-    L.Pin (L.Depth n) (L.Depth (n+1)) (L.blow n) where
+def exit {n : ℕ} (hn : ¬ (p : ℕ) ∣ n) : L.Pin (L.Depth n) (L.Depth (n + 1)) (L.blow n) where
   mark c a := ∃ r, Glow c r ∧ ‖L.beam n r‖ ≤ 1 ∧ a = small p (L.beam n r)
-  has := by rintro c ⟨r,hr,h⟩; exact ⟨_,r,hr,L.beam_le.mpr h,rfl⟩
+  has := by rintro c ⟨r, hr, h⟩; exact ⟨_, r, hr, L.beam_le.mpr h, rfl⟩
   sub := by
-    rintro c d _ _ ⟨r,hr,h,rfl⟩ ⟨s,hs,k,rfl⟩
-    exact ⟨_,hr.div hs,L.beam_sub (Nat.pos_of_ne_zero (level_ne_zero hn)) h k⟩
-
+    rintro c d _ _ ⟨r, hr, h, rfl⟩ ⟨s, hs, k, rfl⟩
+    exact ⟨_, hr.div hs, L.beam_sub (Nat.pos_of_ne_zero (level_ne_zero hn)) h k⟩
   zero := by
-    rintro _ ⟨r,hr,-,rfl⟩
+    rintro _ ⟨r, hr, -, rfl⟩
     by_contra ne
-    have hf (g : L.H) : g.val (r-1) = r-1 := by rw [map_sub,map_one,hr.fixed]
+    have hf (g : L.H) : g.val (r - 1) = r - 1 := by rw [map_sub, map_one, hr.fixed]
     have hd := L.fixed_dvd (n := n) hf (by rw [zpow_natCast]; exact L.beam_bound.mp ne)
     exact hn (by exact_mod_cast hd)
   pass := by
-    rintro c ⟨r,hr,h,eq⟩
+    rintro c ⟨r, hr, h, eq⟩
     exact L.deeper hr ((L.beam_le.mp h).lt_of_ne (fun he => (L.beam_bound.mpr he) eq.symm))
   shift := by
-    rintro g c d _ ⟨r,hr,h,rfl⟩ hd
-    refine ⟨_,L.carried_glow hr hd, L.beam_le.mpr ?_, L.beam_blown h _⟩
-    simpa only [map_sub,map_one] using
-      ((norm_gloc g (r-1)).le.trans (L.beam_le.mp h))
+    rintro g c d _ ⟨r, hr, h, rfl⟩ hd
+    refine ⟨_, L.carried_glow hr hd, L.beam_le.mpr ?_, L.beam_blown h _⟩
+    simpa only [map_sub, map_one] using ((norm_gloc g (r - 1)).le.trans (L.beam_le.mp h))
 
 end Loop
 end OAI.NumberTheory.RankCircuits.XL.Pit

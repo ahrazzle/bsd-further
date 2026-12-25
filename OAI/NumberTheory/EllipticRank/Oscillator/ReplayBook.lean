@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Desk.Concert
 public import OAI.NumberTheory.RankCircuits.Flags.MeanValue
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.MeanValue
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA Growth HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V W : C.Obj}
 variable {p : Concert}

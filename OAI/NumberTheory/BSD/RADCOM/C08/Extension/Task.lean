@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Input
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.PadSupply
@@ -15,13 +16,17 @@ open Sheet Coh Diag
 universe u
 
 class ExtensionTheory : Prop where
-  extension [UPTheory] [EvalTheory] {ι : Type u} [Small.{1} ι]
+  extension
+    [UPTheory] [EvalTheory]
+    {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U]
-    {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
-    [D.Linear KB] (L : Joint U W D) [L.Here] (i : L.Const) [i.Here]
-    {S : GoodSet} {G : QGroup} (R : Rotation (W.evalBase S) G)
-    [R.rotor.action.Optimal] (pad : R.rotor.action.PadSupply)
-    (T : Tower) [T.Laws] :
-    Extension T L i.toMap R.rotor.action (·.Ready R) (·.Ready (R.push i.toStrong))
+    {W D : Coh}
+    [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete] [D.Linear KB]
+    (L : Joint U W D) [L.Here]
+    (i : L.Const) [i.Here]
+    {S : GoodSet} {G : QGroup} (R : Rotation (W.evalBase S) G) [R.rotor.action.Optimal]
+    (pad : R.rotor.action.PadSupply)
+    (T : Tower) [T.Laws]
+    : Extension T L i.toMap R.rotor.action (·.Ready R) (·.Ready (R.push i.toStrong))
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

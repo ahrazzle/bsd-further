@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Elimination
 
@@ -22,13 +23,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
 public section
 
-/-- In any set of real coefficients there is a "good pivot" dividing all
-coefficients with real pairings realizable by differences (up to a factor 4). -/
-@[expose] def HasPivots (R : Set ℍ) : Prop :=
-  ∀ D : Set ℝ, D.Nonempty → (∀ d ∈ D, (d : ℍ) ∈ R) →
-    ∃ d ∈ D, ∀ x ∈ R, x ≠ 0 →
-      (∀ y ∈ R, ∃ a ∈ D, ∃ b ∈ D, a - b = 4 * (x*y).re) →
-      ∃ z ∈ R, (d : ℍ) * z = x
+/--
+In any set of real coefficients there is a "good pivot" dividing all
+coefficients with real pairings realizable by differences (up to a factor 4).
+-/
+@[expose]
+def HasPivots (R : Set ℍ) : Prop :=
+  ∀ D : Set ℝ,
+    D.Nonempty → (∀ d ∈ D, (d : ℍ) ∈ R)
+      → ∃ d ∈ D, ∀ x ∈ R,
+        x ≠ 0 → (∀ y ∈ R, ∃ a ∈ D, ∃ b ∈ D, a - b = 4 * (x * y).re) → ∃ z ∈ R, (d : ℍ) * z = x
 
 lemma hasPivots_field (F : QField) : HasPivots F := by
   intro D hD hm

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
@@ -31,11 +32,11 @@ variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ}
 variable (r : Room W G a)
 
 /-- Total fees for queries. -/
-def due {I : Type} [Fintype I] (x : NW) (p : I → Pulse) : ℝ :=
-  ∑ i, r.toll x (p i)
+def due {I : Type} [Fintype I] (x : NW) (p : I → Pulse) : ℝ := ∑ i, r.toll x (p i)
 
 /-- Kit in neutral sheet at one index. -/
-@[instance_reducible] def kit (x : NW) : Kit where
+@[instance_reducible]
+def kit (x : NW) : Kit where
   toFees := r.fees
   a := a
   pos := r.pos
@@ -53,7 +54,8 @@ def due {I : Type} [Fintype I] (x : NW) (p : I → Pulse) : ℝ :=
 variable [UPTheory]
 
 /-- Kit in UP neutral sheet. -/
-@[instance_reducible] def limit : Kit where
+@[instance_reducible]
+def limit : Kit where
   toFees := r.fees
   a := a
   pos := r.pos

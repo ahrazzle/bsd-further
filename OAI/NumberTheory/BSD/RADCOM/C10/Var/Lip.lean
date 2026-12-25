@@ -11,7 +11,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Set Filter Topology NNReal
 
-variable {X Y Z : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] [PseudoMetricSpace Z]
+variable
+  {X Y Z : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] [PseudoMetricSpace Z]
   {x : X} {f g : X → Y} {K : ℝ≥0} {s : Set X}
 
 /-- Lipschitz in a neighborhood. -/
@@ -32,7 +33,6 @@ lemma const (y : Y) : LipAt (fun _ => y) x := (LipschitzWith.const _).lipAt
 lemma continuousAt (hf : LipAt f x) : ContinuousAt f x :=
   let ⟨_, hs, _, h⟩ := hf
   h.continuousOn.continuousAt hs
-
 
 lemma eventually (hf : LipAt f x) : ∀ᶠ z in 𝓝 x, LipAt f z := by
   obtain ⟨s, hs, K, h⟩ := hf
@@ -57,7 +57,6 @@ lemma locallyLipschitzOn (h : ∀ x ∈ s, LipAt f x) : LocallyLipschitzOn s f :
     let ⟨_, hs, _, hf⟩ := h x hx
     ⟨_, _, mem_nhdsWithin_of_mem_nhds hs, hf⟩
 
-
 lemma comp {p : Y → Z} (hp : LipAt p (f x)) (hf : LipAt f x) :
     LipAt (fun y => p (f y)) x := by
   obtain ⟨t, ht, _, hp⟩ := hp
@@ -80,7 +79,6 @@ lemma fst {p : X → Y × Z} (hp : LipAt p x) : LipAt (fun y => (p y).1) x :=
 lemma snd {p : X → Y × Z} (hp : LipAt p x) : LipAt (fun y => (p y).2) x :=
   LipschitzWith.prod_snd.lipAt.comp hp
 
-
 variable {E : Type*} [NormedAddCommGroup E] {p q : X → E}
 
 lemma add (hp : LipAt p x) (hq : LipAt q x) : LipAt (fun y => p y + q y) x :=
@@ -100,7 +98,6 @@ lemma sum {ι : Type*} {s : Finset ι} {g : ι → X → E} (h : ∀ i ∈ s, Li
     LipAt (fun y => ∑ i ∈ s, g i y) x := by
   rw [← Finset.sum_fn s g]
   exact Finset.sum_induction g (LipAt · x) (fun _ _ => add) (const 0) h
-
 
 variable [NormedSpace ℝ E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 

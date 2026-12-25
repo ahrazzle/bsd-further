@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchBasic
 import OAI.NumberTheory.HeckeWeil.AR.Cut
@@ -15,8 +16,7 @@ open OAI.NumberTheory.HeckeWeil.AR Find Set Filter
 
 namespace Page.Initial
 
-variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)}
-    {W R : ℝ} {k : ℕ}
+variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ}
 variable [T.Valid] (h : p.Initial W R k) (q : Nat.Primes)
 include h
 

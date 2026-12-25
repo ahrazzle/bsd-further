@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Tango.Chip
 
@@ -8,9 +9,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Tango
 
 open scoped OAI.NumberTheory.RankCircuits.Tally
 open Finset Axis
-
-set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Finset ι}
   {X : Type*} [PseudoMetricSpace X]
@@ -158,22 +156,14 @@ private lemma bounds {q A B : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1)
     (eb : B = 2 * ∑ i : Option (Chip K),
       cons q (β δ) i * mass (cons (unit n) (locus n δ) i)) :
     (4 ≤ A ∧ A ≤ C) ∧ (4 ≤ B ∧ B ≤ C) := by
-  have lo : A/2 ≤ B := by
-    rw [ea, eb]
-    focus_sum
-    rintro (_|i)
-    · rw [cons, cons, mass_unit]; cash only [hq]
-    simp only [cons]
-    cash only [β_nn S.hδ.le i, mass_locus S.hn S.hδ.le S.hδ' i]
-  have hi : B ≤ 2*A := by
-    rw [ea, eb]
-    focus_sum
-    rintro (_|i)
-    · rw [cons, cons, mass_unit]; cash only [hq]
-    simp only [cons]
-    cash only [β_nn S.hδ.le i, mass_locus S.hn S.hδ.le S.hδ' i]
-  rw [Fintype.sum_option] at ea
-  simp only [cons] at ea
+  rw [Fintype.sum_option] at ea eb
+  simp only [cons, mass_unit, mul_one] at ea eb
+  have hm := mass_locus S.hn S.hδ.le S.hδ'
+  have lo := sum_le_sum (s := univ) fun i _ =>
+    mul_le_mul_of_nonneg_left (hm i).1 (β_nn S.hδ.le i)
+  have hi := sum_le_sum (s := univ) fun i _ =>
+    mul_le_mul_of_nonneg_left (hm i).2 (β_nn S.hδ.le i)
+  rw [← sum_mul] at lo hi
   constructor <;> constructor <;> cash [weights S]
 
 omit S in
@@ -193,25 +183,25 @@ private lemma finish {A B D x k H J ra rb r Q L h q V : ℝ}
       4*δ*τ * (A*H + B*J) + A*B*x^2 - L := by
     have m1 : A+B ≤ A*B := by cash only [ha,hb]
     have m2 : q * (A+B) * (x*D) ≤ x^2 + (q*C*D)^2 := by
-      cash only [hx,hD,hq,ha,hb,x-q*C*D,q*(x*D)]
+      cash only [hx,hD,hq,ha.2,hb.2,x-q*C*D,q*(x*D)]
     cash only [p,e,mix,m1,m2,hd,hd',ha,hb,4*δ*A,4*δ*B,
       (A+B)*x^2]
+  have hc := ha.1.trans ha.2
   let err := q*(4*δ)*(C^3*δ*τ)*(1+D^2)
   have v1 : (q*C*D)^2 ≤ err := by
     dsimp [err]; rw [eq]
-    cash only [ha,hd,ht,C^3-C^2,δ^4*τ^2,C^3*(1+D^2)-C^2*D^2]
+    cash only [hc,hd,ht,C^3-C^2,δ^4*τ^2,C^3*(1+D^2)-C^2*D^2]
   have v2 : C^3*τ^3 ≤ err := by
-    dsimp [err]; rw [eq]
-    cash only [ha,hd,ht,ht',C^3*τ^2]
+    cash only [hc,ht,ht',eq,C^3*τ^2,δ^2*C^3*τ]
   have v3 : q*(C*δ^2*(C*τ*D)) ≤ err := by
-    cash only [hq,hd,ht,ha,1+D^2-D,D-1,C^3*(1+D^2)-C^2*D,q*δ^2*τ]
+    cash only [hq,ht,hc,1+D^2-D,D-1,C^3*(1+D^2)-C^2*D,q*δ^2*τ]
   have v4 : 4*δ*τ * (A*(C*τ^2)) ≤ err := by
     refine le_trans ?_ v2
     cash only [hd,hd',ha,ht,A*C, C^3 - 4*δ*A*C]
   have ve : err*4 ≤ q*(4*δ)*(C^4*δ*τ*(1+D^2)) := by
-    cash only [ha,hd,ht,hq]
-  have vn : 0 ≤ 4*δ*τ*q*(C*τ^2) := by cash only [hq,hd,ht,ha]
-  apply le_of_mul_le_mul_left _ (by cash only [hq,hd] : 0 < q*(4*δ))
+    cash only [hc,hd,ht,hq]
+  have vn : 0 ≤ 4*δ*τ*q*(C*τ^2) := by positivity
+  apply le_of_mul_le_mul_left _ (by positivity : 0 < q*(4*δ))
   rw [work] at bg
   cash (expand := 32) (tier := 0) -zeta only [core,pair,bg,v1,v2,v3,v4,ve,vn]
 
@@ -240,7 +230,7 @@ theorem burst {Price Energy : X → ℝ → Prop}
   let m := 4*δ*τ
   let q := m*δ
   have hm : 0 < m := by cash only [S.hδ,S.ht]
-  have hq : 0 < q := by cash only [S.hδ,hm]
+  have hq : 0 < q := mul_pos hm S.hδ
   have hq' : q ≤ 1 := by cash only [S.hδ,S.hδ',S.ht,S.ht',1-δ^2,1-δ^4]
   let w := cons q (β (K := K) δ)
   let z := cons (unit n) (locus (K := K) n δ)
@@ -254,15 +244,11 @@ theorem burst {Price Energy : X → ℝ → Prop}
     τ * sign (side i) * force (locus n δ i) (dir i) + C*τ^2
   let p i := K.card + mass (z i) + C*τ^2
   have hz i : (∀ j, z i j ∈ R) ∧ mass (z i) ≤ 2 := by
+    have admissible (p : Chip K) : (∀ j, locus n δ p j ∈ R) ∧ mass (locus n δ p) ≤ 2 :=
+      ⟨locus_in R hδ p, (mass_locus S.hn S.hδ.le S.hδ' p).2⟩
     cases i with
-    | none =>
-      change (∀ j, unit n j ∈ R) ∧ mass (unit n) ≤ 2
-      rw [mass_unit]
-      refine ⟨fun j => ?_, by cash only⟩
-      rw [unit, Pi.single_apply]
-      split; exact R.one_mem; exact R.zero_mem
-    | some i =>
-      exact ⟨locus_in R hδ i, (mass_locus S.hn S.hδ.le S.hδ' i).2⟩
+    | none => exact admissible none
+    | some i => exact admissible i
   have hready i : Ready (z i) (points i) (hi i) := by
     cases i with
     | none => exact test

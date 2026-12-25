@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 public import OAI.NumberTheory.BSD.RADCOM.ST.Transfer
@@ -16,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 namespace ScoutBridge
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] [Algebra K QB]
-    {p : Nat.Primes}
+variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] [Algebra K QB] {p : Nat.Primes}
 
 private lemma local_restriction : IsLocallyConstant (AlgEquiv.restrictNormalHom K : GQ →* Gal(K/ℚ)) := by
   let i : Emb K := algebraMap K QB
@@ -29,8 +29,7 @@ private lemma local_restriction : IsLocallyConstant (AlgEquiv.restrictNormalHom 
   exact (h.restrictNormal_commutes K x).trans
     ((congrArg (fun a : Emb K ↦ a x) e).trans (g.restrictNormal_commutes K x).symm)
 
-private def complete (p : Nat.Primes) : QL p →+* Cp p :=
-  algebraMap (PadicAlgCl p) (Cp p)
+private def complete (p : Nat.Primes) : QL p →+* Cp p := algebraMap (PadicAlgCl p) (Cp p)
 
 private lemma norm_complete (x : QL p) : ‖complete p x‖ = ‖x‖ :=
   PadicComplex.norm_extends p.val x
@@ -70,13 +69,14 @@ private lemma conjugacy (g : Gal(K/ℚ)) :
 
 end ScoutBridge
 
-/-- For a finite Galois field, the p-adic embeddings form a torsor for the
-Galois group. Its conjugacy counts therefore give the embedding weights. -/
+/--
+For a finite Galois field, the p-adic embeddings form a torsor for the
+Galois group. Its conjugacy counts therefore give the embedding weights.
+-/
 public theorem logChebot_of_scout
     (scout : ∀ (G : Type) [Group G] [Fintype G] (π : GQ →* G),
-      IsLocallyConstant π → Surjective π → ∀ g : G,
-        LogDensity (Chebot.hits (π ∘ fr) g) 1) :
-    LogChebot where
+      IsLocallyConstant π → Surjective π → ∀ g : G, LogDensity (Chebot.hits (π ∘ fr) g) 1)
+    : LogChebot where
   density {K} _ _ _ g := by
     let := (IsAlgClosed.lift : K →ₐ[ℚ] QB).toRingHom.toAlgebra
     exact (scout _ (AlgEquiv.restrictNormalHom K) ScoutBridge.local_restriction

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Entropy
@@ -11,8 +12,6 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -21,7 +20,7 @@ namespace Trace
 
 def pre : ℕ → Clock → Clock
   | 0, κ => κ
-  | n+1, κ => Clock.cons 0 (pre n κ)
+  | n + 1, κ => Clock.cons 0 (pre n κ)
 
 private lemma pre_now (n κ) : pre n κ n = κ 0 := by
   induction n with

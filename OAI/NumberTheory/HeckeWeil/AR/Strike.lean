@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
@@ -90,25 +91,22 @@ lemma secant (hμ : Integrable (fun t => t) μ) (h : s < t) :
 lemma slope_left (hμ : Integrable (fun x => x) μ) (t : ℝ) :
     Tendsto (fun s => (strike μ s - strike μ t) / (t - s)) (𝓝[<] t)
       (𝓝 (μ.real (Ici t))) := by
-  rw [show μ.real (Ici t) = ∫ x, (Ici t).indicator (fun _ => (1 : ℝ)) x ∂μ from
-    by rw [integral_indicator_const _ measurableSet_Ici, smul_eq_mul, mul_one]]
-  simp only [strike_sub hμ, ← integral_div]
-  apply tendsto_integral_filter_of_dominated_convergence (fun _ => 1)
-    (.of_forall fun s => ((spread_int ..).div_const _).1) _ (integrable_const _)
-  · apply Eventually.of_forall
-    intro x
-    apply tendsto_const_nhds.congr'
-    rcases lt_or_ge x t with h | h
-    · filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds h)] with s hs hs'
-      rw [indicator_of_notMem (mt mem_Ici.mp h.not_ge), spread_eq_zero
-        (le_of_lt hs) (le_of_lt hs'), zero_div]
-    · filter_upwards [self_mem_nhdsWithin] with s hs
-      rw [indicator_of_mem (mem_Ici.mpr h), spread_eq_sub (le_of_lt hs) h,
-        div_self (sub_pos.mpr hs).ne']
-  · filter_upwards [self_mem_nhdsWithin] with s hs
-    filter_upwards with x
-    rw [Real.norm_eq_abs, abs_div, div_le_one (abs_pos.mpr (sub_pos.mpr hs).ne')]
-    exact abs_spread ..
+  -- As s increases to t, the open tails decrease to the closed tail, including any atom at t.
+  have htail : Tendsto (fun s => μ (Ioi s)) (𝓝[<] t) (𝓝 (μ (Ici t))) := by
+    have hinter : (⋂ s < t, Ioi s) = Ici t := by
+      ext x
+      simp only [mem_iInter, mem_Ioi, mem_Ici]
+      exact forall_lt_iff_le
+    rw [← hinter]
+    obtain ⟨s, hs⟩ := exists_lt t
+    have h := tendsto_measure_biInter_gt (μ := μ) (a := OrderDual.toDual t)
+      (s := fun r : ℝᵒᵈ => Ioi r.ofDual) (fun _ _ => nullMeasurableSet_Ioi)
+      (fun _ _ _ h => Ioi_subset_Ioi h) ⟨OrderDual.toDual s, hs, measure_ne_top _ _⟩
+    exact h
+  have upper : Tendsto (fun s => μ.real (Ioi s)) (𝓝[<] t) (𝓝 (μ.real (Ici t))) :=
+    (ENNReal.tendsto_toReal (measure_ne_top μ _)).comp htail
+  apply (tendsto_const_nhds.Icc upper).of_smallSets
+  exact eventually_mem_nhdsWithin.mono fun _ hs => secant hμ hs
 
 lemma ext (hμ : Integrable (fun t => t) μ) (hν : Integrable (fun t => t) ν)
     (h : ∀ s, strike μ s = strike ν s) :
@@ -125,11 +123,9 @@ lemma continuous (hμ : Integrable (fun t => t) μ) : Continuous (strike μ) := 
   apply LipschitzWith.of_dist_le_mul
   intro s t
   rw [Real.dist_eq, Real.dist_eq, strike_sub hμ, ← Real.norm_eq_abs]
-  calc
-    _ ≤ ∫ x, ‖spread s t x‖ ∂μ := norm_integral_le_integral_norm ..
-    _ ≤ ∫ _x, |t - s| ∂μ := integral_mono (spread_int ..).norm (integrable_const _)
-      (fun x => (Real.norm_eq_abs _).trans_le (abs_spread ..))
-    _ = _ := by rw [integral_const, abs_sub_comm]; rfl
+  rw [abs_sub_comm s t, mul_comm]
+  exact norm_integral_le_of_norm_le_const
+    (.of_forall fun x => (Real.norm_eq_abs _).trans_le (abs_spread s t x))
 
 omit [IsFiniteMeasure μ] in
 lemma strike_map {f : ℝ → ℝ} (hf : Measurable f) (s : ℝ) :
@@ -240,11 +236,10 @@ lemma sq_integrable_iff (hμ : Integrable (fun x => x) μ) :
     fun h => ⟨by fun_prop, e.mpr h.2⟩⟩
 
 lemma of_sq (hμ : Integrable (fun x => x ^ 2) μ) : Integrable (fun x => x) μ := by
-  apply (hμ.add (integrable_const 1)).mono' (by fun_prop)
-  filter_upwards with x
-  change ‖x‖ ≤ x ^ 2 + 1
-  rw [Real.norm_eq_abs]
-  nlinarith [sq_abs x, sq_nonneg (|x| - 1)]
+  have hid : AEStronglyMeasurable (fun x : ℝ => x) μ := by fun_prop
+  rw [← integrable_norm_iff hid]
+  simpa only [pow_one] using integrable_norm_pow_of_le hid one_le_two
+    (by simpa only [Real.norm_eq_abs, sq_abs] using hμ)
 
 lemma both_integrable (hμ : Integrable (fun x => x ^ 2) μ) :
     IntegrableOn (both μ) (Ioi 0) := (sq_integrable_iff (of_sq hμ)).mp hμ

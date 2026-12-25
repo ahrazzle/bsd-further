@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.VLWindow
@@ -7,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Lens.HSlice
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {g G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} [H.Rolls]
 variable {X : C.Obj} {Y : H.Obj} {B : G.R} {R : X.Sub → Y.Sub}
@@ -67,8 +66,6 @@ namespace RadialView
 /-- Right mesh sample version of hl'. -/
 def hlR (P : RadialView X) (s : Slot) (U : X.Sub) :=
   s.hrate G * avg G (fun i => (U ⊓ (P (s.fcut (r i))).range).dim)
-
-@[legal] theorem legal_hlR : Legal (@hlR G _ C) := by unfold hlR; legal
 
 theorem On.hlR_nonneg (p : P.On s.a s.b) (U : X.Sub) : 0 ≤ P.hlR s U := by
   have lp : Legal P := p.legal

@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
+public import OAI.NumberTheory.HeckeWeil.EN.Determinant
 import OAI.NumberTheory.HeckeWeil.EN.Tensor
 import OAI.NumberTheory.HeckeWeil.AR.Height
 import OAI.NumberTheory.HeckeWeil.AR.Ind
@@ -19,7 +20,9 @@ variable {P : Type} {ν : P → ℝ}
 
 section
 
-variable {X : Type*} [AxialCone X] {Y : P → Type*} [∀ i, Axial (Y i)]
+variable
+  {X : Type*} [AxialCone X]
+  {Y : P → Type*} [∀ i, Axial (Y i)]
   {R : ∀ i, X → Y i} {h : X → WithTop ℝ} {v : P} {x y : X}
 
 private lemma two_dist (x y z : X) :
@@ -82,7 +85,7 @@ lemma emit_detect (hv : 0 < ν v)
   exact he t ht
 
 section
-variable [SysAPI] [RecognitionAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 abbrev token (x : (S.arith A).L) : S.G A := ((ind x : Em S.G A)).val
 

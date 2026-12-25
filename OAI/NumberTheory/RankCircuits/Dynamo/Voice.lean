@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Knot
 public import OAI.NumberTheory.RankCircuits.Dynamo.Interpol
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo.Zoom
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -51,9 +51,6 @@ def defect (e : Template) (K i : ℕˢ) (t) := (v.knot e t).d (v.guess e K i t)
 @[legal] theorem legal_knot : Legal v.knot := by unfold knot; legal
 @[legal] theorem legal_guess : Legal v.guess := by unfold guess; legal
 @[legal] theorem legal_defect : Legal v.defect := by unfold defect; legal
-
-@[trop_trigger defect, cash_rule rhs]
-theorem defect_nonneg (e K i t) : 0 ≤ v.defect e K i t := Pt.d_nonneg ..
 
 @[simp] theorem guess_left (e K t) : v.guess e K 0 t = v.knot e t := by simp [guess,pred]
 @[simp] theorem guess_right (e K t) : v.guess e K K t = v.knot e t := by simp [guess,pred]

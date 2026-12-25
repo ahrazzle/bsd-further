@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Rational
@@ -14,11 +15,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 lemma norm_prime_ne {p q : Primes} (h : p ≠ q) :
     ‖(p.val : ℚ_[q])‖ = 1 := by
@@ -53,8 +52,7 @@ lemma mem_range_kinUnit (q : Primes) (x : ℚ_[q]ˣ) :
     exact ⟨u.unit,Units.ext rfl⟩
 
 /-- Map on field units. -/
-def fieldUnit (q : Primes) : ℚˣ →* ℚ_[q]ˣ :=
-  Units.map (Rat.castHom ℚ_[q])
+def fieldUnit (q : Primes) : ℚˣ →* ℚ_[q]ˣ := Units.map (Rat.castHom ℚ_[q])
 
 @[simp] lemma val_fieldUnit (q : Primes) (r : ℚˣ) :
     (fieldUnit q r : ℚ_[q]) = (r : ℚ) := rfl

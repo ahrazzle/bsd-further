@@ -10,14 +10,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 
 variable {X : z.H.Obj} {i j : I}
@@ -76,7 +72,7 @@ private theorem inequality (one : X.unitView.mass = 1) (t : q.Tall i j) :
   linear_combination b + u.forward R S t d one
 
 section
-variable [Tight] (pd : u.Paid)
+variable (pd : u.Paid)
 include pd
 
 variable {Δ : z.G.R}

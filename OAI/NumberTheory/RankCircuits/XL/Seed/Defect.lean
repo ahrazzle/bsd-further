@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Dance
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 /-! Defects in cyclic cohomology. -/
 
@@ -18,8 +17,7 @@ variable {G A : Type*} [Group G] [Finite G] [AddCommGroup A]
 
 abbrev Slice (U V : AddSubgroup A) := U ⧸ (V.addSubgroupOf U)
 
-def slice (U V : AddSubgroup A) : U →+ Slice U V :=
-  QuotientAddGroup.mk' _
+def slice (U V : AddSubgroup A) : U →+ Slice U V := QuotientAddGroup.mk' _
 
 lemma slice_zero {U V : AddSubgroup A} (x : U) :
     slice U V x = 0 ↔ x.val ∈ V := QuotientAddGroup.eq_zero_iff _
@@ -118,8 +116,8 @@ lemma central_sweep {z : G} (hz : ∀ g ∈ Q, Commute z g) (x : A) :
 
 variable {B C : Type*} [AddCommGroup B] [AddCommGroup C]
 
-structure Short (r : Dance G A) (s : Dance G B) (t : Dance G C)
-    (i : A →+ B) (p : B →+ C) : Prop where
+structure Short (r : Dance G A) (s : Dance G B) (t : Dance G C) (i : A →+ B) (p : B →+ C)
+    : Prop where
   left : r.Sync s i
   right : s.Sync t p
   inj : Function.Injective i
@@ -201,8 +199,7 @@ end Short
 
 /-- First cohomology vanishes. -/
 def Clear : Prop :=
-  ∀ b : Q → A, (∀ g h, b (g*h) = b g + r g (b h)) →
-    ∃ a : A, ∀ g : Q, b g = r g a - a
+  ∀ b : Q → A, (∀ g h, b (g * h) = b g + r g (b h)) → ∃ a : A, ∀ g : Q, b g = r g a - a
 
 omit [Finite G] in
 lemma Clear.prod {r : Dance G A} {s : Dance G B} {Q : Subgroup G}

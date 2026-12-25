@@ -22,8 +22,7 @@ lemma residual_card (r : Rack) (u : Job E) :
     Nat.card (Resid r u) = (r.step u)^48 := by
   rw [Nat.card_prod, Nat.card_fin, Nat.card_fin, ← pow_add]
 
-def zipOfCard {X Y : Type} [Finite X] [Finite Y]
-    (h : Nat.card X = Nat.card Y) : X ≃ Y :=
+def zipOfCard {X Y : Type} [Finite X] [Finite Y] (h : Nat.card X = Nat.card Y) : X ≃ Y :=
   (Finite.equivFinOfCardEq h).trans (Finite.equivFinOfCardEq rfl).symm
 
 def packDrum (r : Rack) (u : Job E) : r.Dummy u ≃ Resid r u :=
@@ -64,7 +63,8 @@ lemma write_ne {a b : StdDuet r} (h : ∀ i, Outside a (b.slot i))
 def slicer (u : Job E) : Note u a ≃ r.Dummy u × Note u b :=
   zipOfCard (by
     rw [pair_card, Nat.card_prod, Nat.card_congr (packDrum ..), residual_card, pair_card,
-      side_step h]; ring)
+      side_step h]
+    ring)
 
 def remnant (n : Note u a) : r.Dummy u := (slicer h u n).1
 def nub (n : Note u a) : Header r u := header (remnant h n)
@@ -73,8 +73,7 @@ def port (n : Note u a) : Note u b := (slicer h u n).2
 /-- Swap on packets underlying the Deck reservoir promotion. Fixed. -/
 def sw (x : r.Packet u) : r.Packet u :=
   kit (lid x)
-    (write a ((slicer h u).symm (drum x, note b x))
-     (write b (port h (note a x)) (lines x)))
+    (write a ((slicer h u).symm (drum x, note b x)) (write b (port h (note a x)) (lines x)))
     (remnant h (note a x))
 
 variable (x : r.Packet u)
@@ -159,24 +158,26 @@ Header unchanged under step-powers; port translated as at next visible level.
 structure Unravels (U : Duo u →+ Duo u) (w : Perm (Note u a)) : Prop where
   blind : ∀ x y, nub h (w (x + r.step u ^ 12 • y)) = nub h (w x)
   tag : ∀ x z, nub h (w (x + emit a (U z))) = nub h (w x)
-  port : ∀ x z, Wire.port h (w (x + emit a (U z))) =
-    Wire.port h (w x) + emit b z
+  port : ∀ x z, Wire.port h (w (x + emit a (U z))) = Wire.port h (w x) + emit b z
 
 section
 
 variable (r u)
 
 /-- Every master endomorphism restricts per level. -/
-def dial (l : r.Level) :
-    Module.End ℤ (Grid u.d) →+* Module.End ℤ (r.Letter u l) where
-  toFun f := AddMonoidHom.toIntLinearMap {
-    toFun x := ⟨f (listenIn _ _ _ x), by
-      have : r.side u l • f (listenIn r u l x) = 0 := by
-        rw [← map_nsmul, ← map_nsmul, Grid.killed, map_zero, map_zero]
-      exact congrArg Subtype.val this⟩
-    map_zero' := listenIn_inj r u l (map_zero f)
-    map_add' x y := listenIn_inj r u l (map_add f (listenIn r u l x) (listenIn r u l y))
-  }
+def dial (l : r.Level) : Module.End ℤ (Grid u.d) →+* Module.End ℤ (r.Letter u l) where
+  toFun f :=
+    AddMonoidHom.toIntLinearMap {
+      toFun x := ⟨
+        f (listenIn _ _ _ x),
+        by
+          have : r.side u l • f (listenIn r u l x) = 0 := by
+            rw [← map_nsmul, ← map_nsmul, Grid.killed, map_zero, map_zero]
+          exact congrArg Subtype.val this
+      ⟩
+      map_zero' := listenIn_inj r u l (map_zero f)
+      map_add' x y := listenIn_inj r u l (map_add f (listenIn r u l x) (listenIn r u l y))
+    }
   map_one' := by apply LinearMap.ext; intro x; rfl
   map_zero' := by apply LinearMap.ext; intro x; rfl
   map_add' _ _ := by apply LinearMap.ext; intro x; rfl

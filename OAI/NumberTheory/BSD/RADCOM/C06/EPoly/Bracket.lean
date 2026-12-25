@@ -45,14 +45,12 @@ def braLinear : QRow ℕ →ₗ[ℝ] DiffOp (HMat ℕ) where
   toFun := bra x
   map_add' := by
     intro y z
-    rw [bra_eq_neg_d_cross, bra_eq_neg_d_cross, bra_eq_neg_d_cross,
-      QMat.cross_add, map_add, neg_add]
+    rw [bra_eq_neg_d_cross, bra_eq_neg_d_cross, bra_eq_neg_d_cross, QMat.cross_add, map_add,
+      neg_add]
   map_smul' := by
     intro r y
     rw [bra_eq_neg_d_cross, bra_eq_neg_d_cross, QMat.cross_smul, map_smul, smul_neg]
     rfl
-
-@[simp] lemma braLinear_apply : braLinear x y = bra x y := rfl
 
 @[simp] lemma bra_zero_left : bra 0 x = 0 := by simp [bra]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Iris
@@ -51,7 +52,7 @@ lemma cap_on_opt {M N X : W.G.Cut} {t : ℝ} (hN : N ≤ M)
 end
 
 namespace Weaver.Link
-variable [C08.StarTheory.{0}] [W.Core] [W.Scaled] {G : QGroup} {a : ℕ}
+variable [W.Core] [W.Scaled] {G : QGroup} {a : ℕ}
   {L : Weaver W G} {R : Rotor W G} [R.Law] [R.HasTapes]
   {S : Sky G a} (h : L.Link R S) {ι : Type} [Finite ι]
 include h

@@ -12,15 +12,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
 variable (p : Primes) (t : Primes → ℤ_[p])
-variable {X Y : Type*}
-  [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
+variable
+  {X Y : Type*} [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
   [AddCommGroup Y] [DistribMulAction GA Y] [Module ℤ_[p] Y] [SMulCommClass GA ℤ_[p] Y]
-
 
 private lemma collision {α : Type*} [Finite α] (f : ℕ → α) :
     ∃ i n : ℕ, 0 < n ∧ i ≤ n ∧ f i = f (i+n) := by
@@ -92,8 +89,8 @@ lemma exists_local_mem {U : Submodule ℤ_[p] X} (finite : (U : Set X).Finite)
 variable (p X) in
 /-- Locally finite for cofinite Hecke algebra. -/
 class TailFinite : Prop where
-  window (x : X) : ∃ U : Submodule ℤ_[p] X, x ∈ U ∧ (U : Set X).Finite ∧
-    ∀ᶠ q in cofinite, ∀ x ∈ U, Hec q x ∈ U
+  window (x : X)
+    : ∃ U : Submodule ℤ_[p] X, x ∈ U ∧ (U : Set X).Finite ∧ ∀ᶠ q in cofinite, ∀ x ∈ U, Hec q x ∈ U
 
 variable [TailFinite p X]
 
@@ -117,8 +114,7 @@ variable (p) in
 def proj : Module.End ℤ_[p] X where
   toFun := chooseLocal t
   map_add' x y :=
-    chooseLocal_eq t _ _
-      ((chooseLocal_spec t x).1.add (chooseLocal_spec t y).1)
+    chooseLocal_eq t _ _ ((chooseLocal_spec t x).1.add (chooseLocal_spec t y).1)
       (by rw [add_sub_add_comm]; exact (chooseLocal_spec t x).2.add (chooseLocal_spec t y).2)
   map_smul' a x :=
     chooseLocal_eq t _ (a • _) ((chooseLocal_spec t x).1.smul a)

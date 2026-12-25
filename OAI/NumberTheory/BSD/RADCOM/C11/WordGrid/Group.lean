@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Transport
@@ -24,8 +25,6 @@ def groupWord : Grid ((W.word J).word I) (I × (J × α)) (I → J → Λ) :=
 @[expose] def group : WordGrid (W.word J) (J × α) (J → Λ) where
   letter := g.word J
   word I _ _ _ := g.groupWord J I
-
-@[simp] theorem group_letter : (g.group J).letter = g.word J := rfl
 
 theorem reindex_group :
     (g.word (I × J)).Reindex ((g.group J).word I)

@@ -76,7 +76,8 @@ lemma Period.translate (hf : Period d f) (u : Z) :
   fun {l} hl x ↦ by
     dsimp only
     rw [add_assoc, hf hl, mult_add_right, phase.add_right, phase.zsmul_left, phase_swap l u]
-    mon_eq
+    simp only [mul_zpow, inv_zpow]
+    field_simp
 
 lemma Period.pull (hf : Period d f) (n : ℤ) : Period (n^2*d) fun x ↦ f (n • x) :=
   fun {l} hl x ↦ by dsimp only; rw [smul_add, hf (by simp [hl]), mult_zsmul, ←zpow_mul]
@@ -97,34 +98,40 @@ lemma trace_add (d z f g x) :
 lemma trace_mul (d e z w f g x) :
     T.trace (d+e) (z+w) (fun y ↦ f y * g y) x =
       fun t ↦ T.trace d z f x t * T.trace e w g x t := by
-  funext; simp only [trace,changeAt,expand_bichar]; mon_eq
+  funext
+  simp only [trace, changeAt, expand_bichar, mul_zpow, zpow_add₀ (Bichar.ne_zero _ _ _)]
+  field_simp
 
 lemma trace_div (d e z w f g x) :
     T.trace (d-e) (z-w) (fun y ↦ f y / g y) x =
       fun t ↦ T.trace d z f x t / T.trace e w g x t := by
-  funext; simp only [trace,changeAt,expand_bichar]; mon_eq
+  funext
+  simp only [trace, changeAt, expand_bichar, mul_zpow, zpow_sub₀ (Bichar.ne_zero _ _ _)]
+  field_simp
 
 lemma trace_translate (d z f u x) :
     T.trace d (z+d • u) (fun y ↦ f (y+u) * phase (d • u) y) x =
       fun t ↦ T.trace d z f (x+u) t * phase (d • u) x := by
-  funext; simp only [trace,changeAt,expand_bichar]
-  rw [add_right_comm]; mon_eq
+  funext; simp only [trace, changeAt, expand_bichar, mul_zpow]
+  rw [add_right_comm]; field_simp
 
 lemma trace_pull (d z f) (n : ℤ) (x) :
     T.trace (n^2*d) (n • z) (fun y ↦ f (n • y)) x =
       fun t ↦ T.trace d z f (n • x) (n • t) := by
-  funext; simp only [trace,changeAt,map_zsmul,expand_bichar, smul_add]; mon_eq
+  funext
+  simp only [trace, changeAt, map_zsmul, expand_bichar, smul_add, mul_zpow, ← zpow_mul, sq]
 
 lemma trace_period (hf : Period d f) {l} (hl : pr l = 0) (z x) :
     T.trace d z f (l+x) = fun t ↦ mult l x ^ d * T.trace d z f x t := by
   funext; simp only [trace, changeAt]
   rw [add_assoc, hf hl, mult_add_right, Bichar.add_left, T.frame_period hl]
-  mon_eq
+  simp only [mul_zpow]
+  field_simp
 
 lemma trace_phase_sq {l} (hl : pr l = 0) (x) :
     T.trace 0 l (fun y ↦ phase l y ^ 2) x = fun _ ↦ phase l x ^ 2 := by
   funext; simp only [trace, changeAt, zpow_zero, one_mul, frame_period _ hl, phase.add_right]
-  mon_eq
+  field_simp
 
 lemma tendsto_inc (x) : Tendsto (fun t ↦ x + T.chart.symm t) (𝓝 0) (𝓝 x) := by
   simpa using tendsto_const_nhds (x := x) |>.add (T.chart.symm.continuous.tendsto 0)

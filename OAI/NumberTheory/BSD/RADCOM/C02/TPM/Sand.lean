@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Almanac
@@ -23,11 +24,11 @@ open Filter Topology
 public structure Sand (S K : Type) [MetricSpace S] [Zero S] [SMul ℝ S] [Field K] where
   ice : Ice (Pages S) K
   lists : Lists rad ice
-  flat (i : Ray) (u v : Duet S ℝ) : ice.dist (i,u) (i,v) = dist u v
+  flat (i : Ray) (u v : Duet S ℝ) : ice.dist (i, u) (i, v) = dist u v
   stitch (i j : Ray) (x : S) : ice.dist (seam i x) (seam j x) = 0
   tips : (Nat.card Edge : ℝ) * 2 ≤ ∑ e : Edge, ice.dist (tip e.1.1) (tip e.1.2)
-  dbl {X : Type} [Finite X] (L : Layout (Pages S) X) (T) :
-    ice.real (L.map (dilate 2)) T = 2 * ice.real L T
+  dbl {X : Type} [Finite X] (L : Layout (Pages S) X) (T)
+    : ice.real (L.map (dilate 2)) T = 2 * ice.real L T
 
 variable {S K X Y : Type} [Field K] [Finite X] [Finite Y]
 
@@ -192,8 +193,7 @@ lemma two {s : Finset (Pages S)} (hs : s.Nonempty)
 
 open scoped Classical
 
-def val (L : Layout (Pages S) X) (T : X → K) : WithBot ℝ :=
-  if T = 0 then ⊥ else ↑(w.p (entry L T))
+def val (L : Layout (Pages S) X) (T : X → K) : WithBot ℝ := if T = 0 then ⊥ else ↑(w.p (entry L T))
 
 def ice : Ice (Pages S) K where
   val := w.val
@@ -201,41 +201,42 @@ def ice : Ice (Pages S) K where
   val_tmul := by
     intro X Y _ _ L M T U
     by_cases ht : T = 0
-    · simp [val,ht,show tmul (0 : X → K) U = 0 by ext; simp]
+    · simp [val, ht, show tmul (0 : X → K) U = 0 by ext; simp]
     by_cases hu : U = 0
-    · simp [val,hu,show tmul T (0 : Y → K) = 0 by ext; simp]
-    simp only [val, ite_eq_right ht, ite_eq_right hu, ite_eq_right (OAI.NumberTheory.ExtendedRiemannHypothesis.tmul_ne_zero ht hu),
-      entry_mul,w.mul (entry_ne.mpr ht) (entry_ne.mpr hu), WithBot.coe_add]
+    · simp [val, hu, show tmul T (0 : Y → K) = 0 by ext; simp]
+    simp only [val, ite_eq_right ht, ite_eq_right hu,
+      ite_eq_right (OAI.NumberTheory.ExtendedRiemannHypothesis.tmul_ne_zero ht hu), entry_mul,
+      w.mul (entry_ne.mpr ht) (entry_ne.mpr hu), WithBot.coe_add]
   val_smul L c T := by
     by_cases hc : c = 0
-    · simp [val,hc]
+    · simp [val, hc]
     by_cases ht : T = 0
-    · simp [val,ht]
-    simp [val,hc,ht,smul_plain w.p w.mono L hc, OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV_eq_one hc]
+    · simp [val, ht]
+    simp [val, hc, ht, smul_plain w.p w.mono L hc,
+      OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV_eq_one hc]
   mono_kernel := by
     intro X Y _ _ L M T U f hf _ h
     by_cases hu : U = 0
-    · simp [hu,val]
-    have r : Obj.Res (entry L T) (entry M U) :=
-      entry_res.mpr ((Layout.res_iff ..).mpr ⟨f,hf,h⟩)
+    · simp [hu, val]
+    have r : Obj.Res (entry L T) (entry M U) := entry_res.mpr ((Layout.res_iff ..).mpr ⟨f, hf, h⟩)
     have ht := entry_ne.mp (r.ne (entry_ne.mpr hu))
-    simpa [val,hu,ht] using w.mono r
+    simpa [val, hu, ht] using w.mono r
   binary s hs := by
     let c := postage rad s 0 * Real.log 2
-    have nn : (0 : WithBot ℝ) ≤ ↑c := WithBot.coe_nonneg.mpr
-      (mul_nonneg (postage_nn (fun _ => dist_nonneg) _ le_rfl)
+    have nn : (0 : WithBot ℝ) ≤ ↑c :=
+      WithBot.coe_nonneg.mpr (mul_nonneg (postage_nn (fun _ => dist_nonneg) _ le_rfl)
         (Real.log_nonneg (by norm_num)))
     refine ⟨c, fun L hL T U => ?_⟩
     by_cases ht : T = 0
-    · rw [ht,zero_add]
+    · rw [ht, zero_add]
       exact le_add_of_le_of_nonneg (le_max_right ..) nn
     by_cases hu : U = 0
-    · rw [hu,add_zero]
+    · rw [hu, add_zero]
       exact le_add_of_le_of_nonneg (le_max_left ..) nn
     by_cases h : T + U = 0
-    · simp [h,val]
-    simp only [val, ite_eq_right ht, ite_eq_right hu, ite_eq_right h, ← WithBot.coe_max, ← WithBot.coe_add,
-      WithBot.coe_le_coe]
+    · simp [h, val]
+    simp only [val, ite_eq_right ht, ite_eq_right hu, ite_eq_right h, ← WithBot.coe_max,
+      ← WithBot.coe_add, WithBot.coe_le_coe]
     exact w.two hs L hL h
 
 lemma real (L : Layout (Pages S) X) (T) :
@@ -251,14 +252,14 @@ lemma real (L : Layout (Pages S) X) (T) :
 lemma link (x y : Pages S) :
     w.p (line K x y) = w.ice.dist x y * Real.log 2 := by
   change w.p (entry (Layout.wire x y Bool) (wire Bool K)) = _
-  rw [← w.real, QPrice.real, QPrice.val_wire]
+  rw [← w.real, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, QPrice.val_wire]
   simp
 
 end Window
 
 public theorem Almanac.sand [NumberField K] (a : Almanac S K) : Nonempty (Sand S K) := by
   have hz : target K S ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun _ _ => line_ne _ _)
-  obtain ⟨w,hw⟩ := a.window hz
+  obtain ⟨w, hw⟩ := a.window hz
   have two : 0 < Real.log 2 := Real.log_pos one_lt_two
   refine ⟨⟨w.ice, ?_, ?_, ?_, ?_, ?_⟩⟩
   · intro X _ s hs L hL T ht it
@@ -275,7 +276,7 @@ public theorem Almanac.sand [NumberField K] (a : Almanac S K) : Nonempty (Sand S
     exact le_antisymm (w.le_rate (line_ne _ _)) ((a.stitch i j x).trans_le (w.nn _))
   · rw [← mul_le_mul_iff_left₀ two, Finset.sum_mul, mul_assoc]
     refine a.contact.trans_eq ?_
-    rw [← hw,target,log_prod w.p w.mul _ (fun _ _ => line_ne _ _)]
+    rw [← hw, target, log_prod w.p w.mul _ (fun _ _ => line_ne _ _)]
     simp only [w.link]
   · intro X _ L T
     rw [w.real, w.real, entry_map, w.dbl]

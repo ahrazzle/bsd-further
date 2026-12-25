@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Map
 public import OAI.NumberTheory.HeckeWeil.AR.Cost
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -54,7 +54,7 @@ abbrev hn (V : Finset ι) (p : ∀ v, S.L v A) (f : S.G A) : S.G A :=
   AR.hn (aug ν S.R S.h V p f)
 
 /-- Minimizer on emitters. -/
-abbrev emHN [EmAPI] (V : Finset ι) (p : ∀ v, Em (S.L v) A) (f : Em S.G A) : Em S.G A :=
+abbrev emHN (V : Finset ι) (p : ∀ v, Em (S.L v) A) (f : Em S.G A) : Em S.G A :=
   AR.hn (aug ν S.emR S.emH V p f)
 
 /-- The control property on all geometries (may need to be checked for growing registers). -/

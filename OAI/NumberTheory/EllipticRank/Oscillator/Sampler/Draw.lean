@@ -6,14 +6,11 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Guest.Corner
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
 open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {E : EC.Env} {A : Arena topS} {V : A.Obj}
 variable {B C : Obj.{0}}
@@ -25,6 +22,8 @@ abbrev HalfSlip := Coin ×ᵢ Coin
 /-- Two halves of two coins each. -/
 abbrev Coupon := HalfSlip ×ᵢ HalfSlip
 abbrev DrawSpace (E : EC.Env) := Packet E ×ᵢ Coupon
+
+@[brief] theorem brief_DrawSpace (b : Budget) (E : EC.Env) : Brief b (DrawSpace E) := by brief
 
 /-- Read the Packet plus one coupon. -/
 abbrev Draw (E : EC.Env) (B : Obj.{0}) := DrawSpace E ⟶ᵢ B
@@ -51,7 +50,6 @@ theorem spool_full : spool ≤ full := Qbits_strictMono.monotone (by decide)
   ★(∀ x, law (fun b => s (x,b)) = law (fun b => t (x,b)))
 
 theorem Twin.refl (s : Draw E B) : Twin s s := by standardize; exact fun _ => rfl
-
 variable {k j : ℕˢ}
 
 theorem stamp_terse (h : j < 2^full) : Terse j := by

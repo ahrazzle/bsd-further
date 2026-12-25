@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.FlagConeMetric
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -26,7 +27,8 @@ variable (c : RankCone l L M)
 variable {x y z : ∀ i, F (L i)} {μ ν ρ : Measure ℝ}
 
 /-- A family of flags with a fixed size law (marginal score distribution). -/
-@[expose] def FixedLaw (l : Filter ι) (x : ∀ i, F (L i)) (μ : Measure ℝ) : Prop :=
+@[expose]
+def FixedLaw (l : Filter ι) (x : ∀ i, F (L i)) (μ : Measure ℝ) : Prop :=
   ∀ᶠ i in l, displ 0 (x i) = μ
 
 attribute [local instance] cutTheoryCone

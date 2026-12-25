@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -15,9 +16,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 variable {s l r : Slot} {c : ℝˢ}
@@ -34,8 +33,6 @@ structure Silhouette (z : Archive) (A : ∀ s, (z.main.X s).Flag) : Prop where
     Flag.Twins gS (crack z hs h) (A s) (A l) (A r)
 
 namespace Silhouette
-
-omit [PlaceAPI]
 
 private theorem mulout {x y : Camp.main.G.R} (hs : s.Good gS)
     (e : x = y / (z.main.X s).volumeUnit) :
@@ -60,16 +57,6 @@ theorem squared (hs : s.Good gS) (hn : gS.Mod n) :
   rw [mulout ha ((A a).nd_sq _), mulout hl ((A l).nd_sq _), mulout hr ((A r).nd_sq _)]
   exact (x.halves ha hl hr h).squared (y.halves ha hl hr h) (by trop only)
 
-
-theorem d₁ (hs : s.Good gS) (hn : gS.Mod n) :
-    (A s).nd₁ (B s) =ₐ[v]
-      ravg (fun i : HFin n => (A (s.sector i)).nd₁ (B (s.sector i))) := by
-  have : Testable (HFin n) := by rw [testable_iff_card,hcard_hFin]; trop
-  refine Pools.mean (f:=fun s => (A s).nd₁ (B s)) ?_
-    hn (by trop only) hs (by have hx : Legal A := x.legal; have hy : Legal B := y.legal; legal)
-  intro a l r c h _ _ ha hl hr
-  rw [mulout ha ((A a).nd₁_eq _), mulout hl ((A l).nd₁_eq _), mulout hr ((A r).nd₁_eq _)]
-  exact (x.halves ha hl hr h).taxicab (y.halves ha hl hr h)
 
 
 theorem tail_sq (hs : s.Good gS) (hn : gS.Mod n)
@@ -100,7 +87,6 @@ end Silhouette
 
 
 section
-omit [PlaceAPI]
 
 theorem mu_halves (h : s.Halves c l r) : l.mu + r.mu = s.mu := by
   have e (a : Slot) : a.mu = a.t * (hlog a.b - hlog a.a) := by

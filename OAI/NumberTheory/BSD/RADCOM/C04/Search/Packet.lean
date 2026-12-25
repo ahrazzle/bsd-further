@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Load
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Beacon
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! The Gaussian conditions for one transcript and the resulting weight. -/
 
@@ -24,7 +24,7 @@ structure Packet (g n : ℕ) (ι C : Type*) extends Beacon g n ι where
   time : C → Duration g n
   route : Bid g C → Route g n ι
 
-@[money_unfold] def pay (k : ℕ) : ℝ := η k * (1 - δ k 0.9)
+def pay (k : ℕ) : ℝ := η k * (1 - δ k 0.9)
 
 /-- Lower bound before multiplying in any failure tickets. -/
 def fee (g k : ℕ) (price : ℝ) := pay k ^ (g + 1) * ((1 - η k) * price)
@@ -112,11 +112,28 @@ lemma finish (s : Finset (Axis g)) :
       have ne : (Sum.inl i : Bid g C) ≠ .inl j := by
         simpa using (ne_of_mem_of_not_mem hj hi).symm
       exact observe_mem (Or.inl (h.apart ne q hq)))
-    have coef : pay k + η k ^ 2 ≤ η k - 2 * η k ^ 2 := by money only [h.env.big]
-    have cp : 0 ≤ pay k + η k ^ 2 := by money only [h.env.big]
+    have coef : pay k + η k ^ 2 ≤ η k - 2 * η k ^ 2 := by
+      have a : 3 * η k ≤ δ k 0.9 := by lcash only [h.env.big] unfold [η, δ]
+      unfold pay
+      linarith only [mul_le_mul_of_nonneg_left a h.env.ηpos.le]
+    have cp : 0 ≤ pay k + η k ^ 2 := by lcash only [h.env.big] unfold [η, δ, pay]
     have count : s.card ≤ g + 1 := by simpa [Axis] using s.card_le_univ
     have small : T g n ^ (-20 : ℝ) ≤ η k ^ 2 * pay k ^ s.card * (1 - η k) := by
-      money only [count, h.env.bank]
+      have a : ((k:ℝ)^2)⁻¹ ≤ pay k := by
+        have b : δ k 0.9 ≤ 1/2 := by lcash only [h.env.big] unfold [δ]
+        lcash only [b, h.env.big] unfold [pay, η]
+      have b := pow_le_pow_left₀ (by positivity) a s.card
+      rw [inv_pow,pow_right_comm] at b
+      have d : ((n:ℝ)^2)⁻¹ ≤ pay k ^ s.card :=
+        le_trans (by rw [← one_div, ← one_div]; apply one_div_le_one_div_of_le
+                     · have := h.env.kpos; positivity
+                     · exact pow_le_pow_left₀ (by positivity) (h.env.kpow count) 2) b
+      have e : 1/2 ≤ 1 - η k := by lcash only [h.env.big] unfold [η]
+      have f : (T g n)⁻¹ ≤ η k ^ 2 := by lcash only [h.env.reserve, h.env.big] unfold [η]
+      have u : (T g n)⁻¹ ≤ pay k ^ s.card := by
+        apply le_trans _ d
+        lcash only [power h.env.huge h.env.bank.2.2.1, h.env.huge]
+      lcash only [e, f, u, h.env.T_huge]
     have nn : 0 ≤ M.P.real (P.finish k s) := measureReal_nonneg
     rw [pow_succ]
     linear_combination gain + (mul_le_mul_of_nonneg_left ih cp) +

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Hat
@@ -7,15 +8,12 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Diagonal
 noncomputable section
 
 open Filter
-open scoped RealInnerProductSpace Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 
 universe u v w
-
-open scoped Fast
 
 /-- Score constants. -/
 structure Weights where
@@ -212,42 +210,49 @@ namespace Gain
 variable (g : Gain u A)
 include g
 
-/-- Get a high-scoring and centralized sequence, for a single payment. -/
-theorem full (b : Balanced u p) (r : Payment) (hi : 1 ≤ u.g (fun n => (p n).score r)) :
+/-- A persistent gap would allow arbitrarily many gains of the same positive size,
+contradicting the score cap. Only approximate centrality is needed before diagonalizing. -/
+theorem near (b : Balanced u p) (r : Payment) (hi : 1 ≤ u.g (fun n => (p n).score r))
+    {ε : ℝ} (he : 0 < ε) :
     ∃ (k : ℕ → ℕ) (q : Plans A k), Balanced u q ∧
       1 ≤ᵢ u.g (fun n => (q n).score r) ∧
-      u.g (fun n => (q n).D) ≈ᵢ u.g (fun n => (q n).S) := by
-  -- To maximize, allow all plans with the slope and envelope conditions.
-  let X n := (l : ℕ) × Plan (A n) l
-  let P (q : ∀ n, X n) :=
-    u.g (fun n => (q n).2.E) ≺ 1 ∧ u.g (fun n => (q n).2.slope) ≺ 1
-  have hd (a : ℕ → (∀ n, X n)) (ha : ∀ j, P (a j)) :
-      ∀ᶠ k in u.diag atTop, P (fun n => a (k n) n) :=
-    (u.diag_much (f := fun j n => (a j n).2.E) (.of_forall fun j => (ha j).1)).and
-      (u.diag_much (f := fun j n => (a j n).2.slope) (.of_forall fun j => (ha j).2))
-  let x : ∀ n, X n := fun n => ⟨m n,p n⟩
-  have hx : P x := ⟨b.env, b.slope⟩
-  obtain ⟨y,hy,hmax⟩ := u.maximize P hd (fun _ q => q.2.score r) r.cap
-    (fun q _ => u.le fun n => (q n).2.score_cap r) ⟨x,hx,hi⟩
-  let q : Plans A (fun n => (y n).1) := fun n => (y n).2
-  have hq : 1 ≤ᵢ u.g (fun n => (q n).score r) := calc
-    _ ≤ _ := hi
-    _ ≤ᵢ _ := hmax x hx
-  have hbal : Balanced u q :=
-    ⟨b.sound, hy.1, hy.2, (show High u q r.toWeights (fun _ => r.k) from hq).fourth⟩
-  refine ⟨_, q, hbal, hq, ?_⟩
-  -- Maximality implies zero gain.
-  obtain ⟨l,z,hz,hgain⟩ := g q hbal r hq
-  have hle : u.g (fun n => (q n).target r) ≤ᵢ u.g (fun n => (q n).score r) :=
-    hgain.trans (hmax (fun n => ⟨l n,z n⟩) ⟨hz.env,hz.slope⟩)
-  gtrop u [hle, hbal.gg_eq false, signCoeff_pos, fun n => (q n).D_le] with [Plan.target]
+      u.g (fun n => (q n).S) ≤ᵢ u.g (fun n => (q n).D + ε) := by
+  by_contra bad
+  let step := signCoeff ^ 2 * ε
+  have pos : 0 < step := mul_pos (pow_pos signCoeff_pos _) he
+  have climb (j : ℕ) : ∃ (k : ℕ → ℕ) (q : Plans A k), Balanced u q ∧
+      u.c (1 + j * step) ≤ᵢ u.g (fun n => (q n).score r) := by
+    induction j with
+    | zero =>
+      refine ⟨_, p, b, .of_le ?_⟩
+      simpa only [Nat.cast_zero, zero_mul, add_zero, Line.c_one] using hi
+    | succ j ih =>
+      obtain ⟨k,q,hq,hs⟩ := ih
+      have high : 1 ≤ᵢ u.g (fun n => (q n).score r) := by
+        apply AlmostLE.trans _ hs
+        rw [← u.c_one, u.c_ale]
+        exact le_add_of_nonneg_right (by positivity)
+      have gap : u.g (fun n => (q n).D + ε) ≤ u.g (fun n => (q n).S) :=
+        le_of_not_ge fun h => bad ⟨_, q, hq, high, .of_le h⟩
+      obtain ⟨l,z,hz,hg⟩ := g q hq r high
+      refine ⟨l,z,hz,AlmostLE.trans ?_ hg⟩
+      rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc, Line.c_add]
+      have hgap : u.c ε ≤ᵢ u.g (fun n => (q n).S - (q n).gg false) := by
+        gtrop u [gap, hq.gg_eq false]
+      have hstep := hgap.mul_left_nonneg (u.c_pos.mpr (pow_pos signCoeff_pos 2)).le
+        (u.c_bound _)
+      simpa only [Plan.target, step, g_pull] using hs.add hstep
+  obtain ⟨j,hj⟩ := exists_nat_gt (r.cap / step)
+  obtain ⟨k,q,_,hs⟩ := climb j
+  have bound := u.c_ale.mp (hs.trans (.of_le (u.le fun n => (q n).score_cap r)))
+  linarith [(div_lt_iff₀ pos).mp hj]
 
 /-- Now we can diagonalize for all moments. -/
 theorem central (h : Strong u p) :
     ∃ (k : ℕ → ℕ) (q : Plans A k), Central u q := by
   obtain ⟨w,hw⟩ := h.weights
   choose d y hy hi hf using
-    fun j => g.full h.toBalanced (w.take j) (hw j)
+    fun j => g.near h.toBalanced (w.take j) (hw j) (Line.tiny_pos j)
   let q (k : ℕ → ℕ) : Plans A (fun n => d (k n) n) := fun n => y (k n) n
 
   have hq : ∀ᶠ k in u.diag atTop, High u (q k) w k := by
@@ -261,8 +266,8 @@ theorem central (h : Strong u p) :
     filter_upwards [hq, u.diag_self atTop,
       u.diag_much (f := fun j n => (y j n).E) (.of_forall fun j => (hy j).env),
       u.diag_much (f := fun j n => (y j n).slope) (.of_forall fun j => (hy j).slope),
-      u.diag_ale (f := fun j n => (y j n).S) (g' := fun j n => (y j n).D)
-        (.of_forall fun j => (hf j).symm.le)]
+      u.diag_ale (f := fun j n => (y j n).S) (g' := fun j n => (y j n).D + Line.tiny j)
+        (.of_forall hf)]
       with k hk ht he hs hd
     refine {
       sound := h.sound
@@ -273,7 +278,9 @@ theorem central (h : Strong u p) :
       moment := fun j => hk.moment (ht.eventually_gt_atTop j)
       full := ?_
     }
-    gtrop u [hd, fun n => (q k n).D_le] with [q]
+    have tiny : u.g (fun n => Line.tiny (k n)) ≺ 1 :=
+      u.much_iff.mpr (tendsto_one_div_add_atTop_nhds_zero_nat.comp ht)
+    gtrop u [hd, tiny, fun n => (q k n).D_le] with [q]
   obtain ⟨k, hk⟩ := he.exists
   exact ⟨_, q k, hk⟩
 

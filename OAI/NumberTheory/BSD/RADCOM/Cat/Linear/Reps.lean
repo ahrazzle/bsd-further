@@ -88,12 +88,6 @@ theorem Compatible.tower [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle]
   exact ((h.sca l _).congr ((R.base a).mono fun i hi => by rw [hi])).unique (.sca l a)
 
 -- API to avoid repeating the existential and tower construction.
-section
-variable {k₀ : Type} [Field k₀] [Countable k₀] [IsAlgClosed k₀] [Algebra k₀ ℂ]
-
-end
 end ScalarReps
-
-open Sheet.Ob Sheet.Arr
 
 end OAI.NumberTheory.BSD.RADCOM

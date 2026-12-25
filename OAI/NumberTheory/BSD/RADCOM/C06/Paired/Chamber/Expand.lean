@@ -21,7 +21,7 @@ open SF HMat
 structure Split (p : Finset Pos) (A C : HMat ℕ) : Prop where
   y : A.DP (yAxes p)
   z : C.DP (zAxes p)
-  fit : Fit p (A+C)
+  fit : Fit p (A + C)
 
 def volY (p : Finset Pos) (A : HMat ℕ) : ℝ := ∏ x ∈ p, A.diagonal x.b
 def volZ (p : Finset Pos) (C : HMat ℕ) : ℝ := ∏ x ∈ p, C.diagonal x.a

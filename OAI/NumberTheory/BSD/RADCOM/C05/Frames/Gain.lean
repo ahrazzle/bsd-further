@@ -1,14 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Money
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Score
-import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Noise
 
 @[expose] public section
 noncomputable section
-
-open Filter
-open scoped RealInnerProductSpace Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
@@ -109,7 +106,7 @@ end Slow
 
 theorem gain (u : Line) (A : ℕ → Arena κ) [∀ n, (A n).Valid] : Gain u A := by
   intro r p b v hi
-  obtain ⟨d,h⟩ := b.slow hasNoise
+  obtain ⟨d, h⟩ := b.slow
   obtain ⟨w,hw,hc⟩ := h.pick v hi
   choose h' t ht using fun n => (d n).spend (p n) u (w n) (Line.tiny_pos n)
   let q : Plans A (fun n => (d n).m) := fun n => (p n).compress (w n)

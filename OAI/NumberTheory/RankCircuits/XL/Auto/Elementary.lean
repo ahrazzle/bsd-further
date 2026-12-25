@@ -13,8 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
-
 namespace GL2
 
 variable {R : Type*} [CommRing R]

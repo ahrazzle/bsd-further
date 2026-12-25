@@ -110,13 +110,6 @@ theorem Reward.split (q : IPred I) {x : I → G.R}
     (fun _ _ _ _ hp ha hb => Reward.ite ha hb hp)
     (fun h r => Reward.pull h r) q l r
 
-theorem Global.split (q : IPred I) {x : I → G.R}
-    (l : Global (fun a : ISub q => x (ival a)))
-    (r : Global (fun a : ISub (otherSide q) => x (ival a))) : Global x :=
-  split_of_ifRule (fun _ => Global)
-    (fun _ _ _ _ hp ha hb => Global.ite ha hb hp)
-    (fun h r => Global.pull h r) q l r
-
 theorem Penalty.split (q : IPred I) {x : I → G.R}
     (l : Penalty (fun a : ISub q => x (ival a)))
     (r : Penalty (fun a : ISub (otherSide q) => x (ival a))) : Penalty x :=
@@ -126,11 +119,6 @@ theorem TwoWay.split (q : IPred I) {x : I → G.R}
     (l : TwoWay (fun a : ISub q => x (ival a)))
     (r : TwoWay (fun a : ISub (otherSide q) => x (ival a))) : TwoWay x :=
   ⟨.split q l.1 r.1,.split q l.2 r.2⟩
-
-theorem Knotted.split {α : I → Sort u} (q : IPred I) {x : ∀ i, α i}
-    (l : Knotted (fun a : ISub q => x (ival a)))
-    (r : Knotted (fun a : ISub (otherSide q) => x (ival a))) : Knotted x :=
-  OnKernel.split q l r
 
 theorem IsInternal.split {M : Obj} (q : IPred I) {x : I → M}
     (l : IsInternal (fun a : ISub q => x (ival a)))
@@ -147,19 +135,10 @@ theorem Boxed.split {D : I → Obj} (q : IPred I) {x : ∀ i, D i}
     (r : Boxed (fun a : ISub (otherSide q) => x (ival a))) : Boxed x :=
   IsInternal.split q l r
 
-theorem IsPredicate.split (q : IPred I) {x : I → Prop}
-    (l : IsPredicate (fun a : ISub q => x (ival a)))
-    (r : IsPredicate (fun a : ISub (otherSide q) => x (ival a))) : IsPredicate x :=
-  (predicate_iff x).mpr
-    (IsInternal.split q ((predicate_iff _).mp l) ((predicate_iff _).mp r))
-
 section
 
 @[rich] theorem Reward.difRule : DifRule (fun _ : I => G.R) (fun _ _ => Reward) :=
   DifRule.of_split Reward.split
-
-@[rich] theorem Reward.ifRule : IfRule (fun _ : I => G.R) Reward :=
-  (Reward.difRule (I := I) (G := G)).ifRule (fun h _ r hr => h.pull r hr)
 
 end
 
@@ -167,9 +146,6 @@ section
 
 @[rich] theorem Penalty.difRule : DifRule (fun _ : I => G.R) (fun _ _ => Penalty) :=
   DifRule.of_split Penalty.split
-
-@[rich] theorem Penalty.ifRule : IfRule (fun _ : I => G.R) Penalty :=
-  (Penalty.difRule (I := I) (G := G)).ifRule (fun h _ r hr => h.pull r hr)
 
 end
 
@@ -184,26 +160,6 @@ section
 end
 
 section
-
-@[rich] theorem Global.difRule : DifRule (fun _ : I => G.R) (fun _ _ => Global) :=
-  DifRule.of_split Global.split
-
-@[rich] theorem Global.ifRule : IfRule (fun _ : I => G.R) Global :=
-  (Global.difRule (I := I) (G := G)).ifRule (fun h _ r hr => h.pull r hr)
-
-end
-
-section
-
-@[rich] theorem IsPredicate.difRule : DifRule (fun _ : I => Prop) (fun _ _ => IsPredicate) :=
-  DifRule.of_split IsPredicate.split
-
-@[rich] theorem IsPredicate.ifRule : IfRule (fun _ : I => Prop) IsPredicate :=
-  (IsPredicate.difRule (I := I)).ifRule (fun h _ _ hr => h.pull hr)
-
-end
-
-section
 variable {D : I → Obj}
 
 @[rich] theorem Boxed.difRule : DifRule (fun i => (D i).El) (fun _ _ => Boxed) :=
@@ -211,17 +167,6 @@ variable {D : I → Obj}
 
 @[rich] theorem Boxed.ifRule : IfRule (fun i => (D i).El) Boxed :=
   (Boxed.difRule (D := D)).ifRule (fun h _ _ hr => h.pull hr)
-
-end
-
-section
-variable {α : I → Sort u}
-
-@[rich] theorem Knotted.difRule : DifRule α (fun _ _ => Knotted) :=
-  DifRule.of_split Knotted.split
-
-@[rich] theorem Knotted.ifRule : IfRule α Knotted :=
-  (Knotted.difRule (α := α)).ifRule (fun h _ r hr => h.pull r hr)
 
 end
 

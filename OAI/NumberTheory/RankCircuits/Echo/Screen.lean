@@ -8,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Echo.Exposure
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Aperture
@@ -50,7 +48,6 @@ def focus (z : Station) (p : HPrime) (w h a b : ℝˢ) : fieldOf z p w h ⟶ₕ 
 
 @[legal] theorem legal_fieldOf : Legal (fieldOf z) := by unfold fieldOf; legal
 @[legal] theorem legal_viewer : Legal (fun r => viewer r z) := by unfold viewer; legal
-@[legal] theorem legal_focus : Legal (focus z) := by unfold focus; legal
 
 variable (r : Aperture) (z)
 

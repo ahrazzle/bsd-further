@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Rotor
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -17,7 +18,7 @@ Collect the results and derive quadraticity from the positive-cone derivative fo
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
-open Set
+open Set Topology
 open scoped RealInnerProductSpace
 
 variable {D : Type} [Fintype D]
@@ -101,14 +102,12 @@ lemma Stage.slope_from_lists (S : Stage s Ω a) (Z : HMat D) (K : S.Tpl)
     simpa using (e (fun _ : Unit => x)).symm
   · rw [← hQ _ hy]; exact hd Y hy
 
-public theorem firstVarService [h : RotorService] : FirstVarService where
-  out s _ := by
-    let := h.out s
-    exact {
-      toCostLimit := costLimit
-      slope_upper := fun S _ hZ U _ _ x => S.list_upper x hZ U
-      slope_ker := fun S _ hZ U hU _ _ t α _ hg =>
-        S.slope_from_lists _ _ (fun x => S.list_kernel x hZ U hU t α hg)
-    }
+/-- Kernels of locally rigid templates have a regular first variation. -/
+public theorem Stage.slope_ker [s.Law] (S : Stage s Ω a) {Z : HMat D} (hZ : Z ∈ S.dom)
+    (U : S.Tpl) (hU : ∀ᶠ Z' in 𝓝 Z, S.ρ Z' U = S.ρ Z U)
+    {P R : Pins S.I} (t : PinSplit P R S.P) (α : R.J ↪ ℕ)
+    {f : s.N.Arr} (hf : f.src = s.plate R (pinTint α)) :
+    ∃ Q, S.Slope Z (U.ker t α f) Q :=
+  S.slope_from_lists _ _ fun x => S.list_kernel x hZ U hU t α hf
 
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Grid.Clears
@@ -12,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
-
 
 section
 
@@ -32,15 +32,6 @@ theorem clear_bundle [Nonempty S] {A : S → Matrix I I K}
 
 variable (I)
 
-theorem Clear.strand {A : Matrix S S K} (h : Clear A b r) :
-    Clear (Pas.strand I A) b r := by
-  have e : b • Pas.strand I A = Pas.strand I (b • A) := by
-    classical
-    ext i j; simp only [Matrix.smul_apply,Pas.strand_apply]
-    split <;> simp
-  exact ⟨h.ne,h.whole,e.symm ▸ Pas.integral_strand _ h.integral,h.house,
-    e.symm ▸ (Pas.rowHt_strand ..).trans h.row⟩
-
 end
 
 namespace NF
@@ -52,9 +43,6 @@ theorem clears_bundle [w : Nonempty S] {A : S ⟶ᵢ k.mat I I}
     Clears (k.bundle A) b r := by standardize with s i w h; exact clear_bundle h
 
 variable (I)
-
-theorem Clears.strand {A : k.mat S S} (h : Clears A b r) :
-    Clears (k.strand I A) b r := by standardize with s i h; exact h.strand _
 
 end NF
 end OAI.NumberTheory.RankCircuits.Square

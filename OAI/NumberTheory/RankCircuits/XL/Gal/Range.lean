@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Packet
 public import Mathlib.Topology.Baire.LocallyCompactRegular
+public import Mathlib.Analysis.Normed.Field.Krasner
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 @[expose] public section
@@ -11,30 +13,24 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 open Filter Topology IntermediateField
 
 variable {p : Nat.Primes}
 
-/-- Krasner neighborhood (here by infinite Galois correspondence). -/
+/-- Krasner neighborhood: any field containing a point near enough to `x` contains `x`. -/
 lemma near_field (x : QL p) :
     ∀ᶠ y in 𝓝 x, ∀ E : IntermediateField ℚ_[p] (QL p), y ∈ E → x ∈ E := by
-  have h : ∀ᶠ y in 𝓝 x, ∀ z ∈ Set.range (fun g : GLoc p => g x),
-      ‖z - y‖ = ‖x - y‖ → z = x := by
-    rw [((locally_eval ℚ_[p] x).range_finite).eventually_all]
-    intro z _
-    by_cases hz : z = x
-    · exact Eventually.of_forall fun _ _ => hz
-    have hn : ‖x - x‖ < ‖z - x‖ := by simpa [sub_eq_zero] using hz
-    filter_upwards [((continuous_const.sub continuous_id').norm.continuousAt).eventually_lt
-      ((continuous_const.sub continuous_id').norm.continuousAt) hn] with y hy
-    exact fun he => (hy.ne he.symm).elim
-  filter_upwards [h] with y hy
-  intro E he
-  rw [← InfiniteGalois.fixedField_fixingSubgroup E, mem_fixedField_iff]
-  intro g hg
-  apply hy (g x) ⟨g, rfl⟩
-  simpa only [map_sub, (E.mem_fixingSubgroup_iff g).mp hg y he] using norm_gloc g (x - y)
+  have h : ∀ᶠ y in 𝓝 x, ∀ z ∈ (minpoly ℚ_[p] x).rootSet (QL p),
+      x ≠ z → ‖x - y‖ < ‖x - z‖ := by
+    refine (Polynomial.rootSet_finite _ _).eventually_all.mpr fun z _ =>
+      eventually_imp_distrib_left.mpr fun hz => ?_
+    exact (continuous_const.sub continuous_id').norm.continuousAt.eventually_lt_const
+      (by simpa [sub_eq_zero] using hz)
+  filter_upwards [h] with y hy E he
+  have hx := Algebra.IsIntegral.isIntegral (R := ℚ_[p]) x
+  exact adjoin_simple_le_iff.mpr he (IsKrasner.krasner (Algebra.IsSeparable.isSeparable _ x)
+    (IsAlgClosed.splits _) (Algebra.IsIntegral.isIntegral y)
+    fun z hz => hy z ((isConjRoot_iff_mem_minpoly_rootSet hx).mp hz))
 
 lemma ql_field_closed (E : IntermediateField ℚ_[p] (QL p)) : IsClosed (E : Set (QL p)) := by
   refine isClosed_of_closure_subset fun x hx => ?_

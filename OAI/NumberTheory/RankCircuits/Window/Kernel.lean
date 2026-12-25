@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -29,7 +30,7 @@ def logp (p : Nat.Primes) : ℝ := log (p.val : ℝ)
 
 def shift (q : PPIdx) : ℝ := ppow q * logp q.1
 
-def weight (q : PPIdx) : ℝ := logp q.1 * exp (-shift q / 2)
+def weight (q : PPIdx) : ℝ := logp q.1 * exp (- shift q / 2)
 
 lemma width_pos : 0 < width := by norm_num [width]
 
@@ -44,9 +45,6 @@ lemma logp_pos (p : Nat.Primes) : 0 < logp p := by linarith [half_le_logp p]
 
 lemma logp_le_shift (q : PPIdx) : logp q.1 ≤ shift q :=
   le_mul_of_one_le_left (logp_pos q.1).le (by unfold ppow; split <;> norm_num)
-
-lemma width_lt_shift (q : PPIdx) : width < shift q :=
-  width_lt_half.trans_le ((half_le_logp q.1).trans (logp_le_shift q))
 
 lemma weight_pos (q : PPIdx) : 0 < weight q :=
   mul_pos (logp_pos _) (exp_pos _)
@@ -80,38 +78,32 @@ def patch (d : ℝ) : Finset PPIdx := (patch_finite S d).toFinset
 lemma mem_patch {d : ℝ} {q : PPIdx} : q ∈ patch S d ↔ q.1 ∈ S ∧ |d - shift q| ≤ 1 :=
   Set.Finite.mem_toFinset _
 
-def kernel (f : PPIdx → ℝ) (d : ℝ) : ℝ :=
-  ∑ q ∈ patch S d, weight q * tent (d - shift q) * f q
+def kernel (f : PPIdx → ℝ) (d : ℝ) : ℝ := ∑ q ∈ patch S d, weight q * tent (d - shift q) * f q
 
-def tentMoment : ℝ :=
-  (∫ x in Set.Ioc 0 width, exp (x/2)) * (∫ x in Set.Ioc 0 width, exp (-x/2))
+def tentMoment : ℝ := (∫ x in Set.Ioc 0 width, exp (x/2)) * (∫ x in Set.Ioc 0 width, exp (-x/2))
 
 /-- Scalar prime error kernel on positive half-line. -/
-def Z (d : ℝ) : ℝ :=
-  kernel S (fun _ => 1) d - tentMoment * (exp (d/2) + exp (-d/2))
+def Z (d : ℝ) : ℝ := kernel S (fun _ => 1) d - tentMoment * (exp (d / 2) + exp (-d / 2))
 
 /-- Angle at prime power. -/
 def ppAngle (θ : Nat.Primes → ℝ) (q : PPIdx) : ℝ := ppow q * θ q.1
 
-def K (θ : Nat.Primes → ℝ) : ℝ → ℝ :=
-  kernel S (fun q => 2 * cos (ppAngle θ q))
+def K (θ : Nat.Primes → ℝ) : ℝ → ℝ := kernel S (fun q => 2 * cos (ppAngle θ q))
 
-def polyBound (f : ℝ → ℝ) : Prop :=
-  ∃ (C : ℝ) (n : ℕ), 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C * (1+x)^n
+def boundedKernel (f : ℝ → ℝ) : Prop := ∃ C : ℝ, 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C
 
-def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ :=
-  ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
+def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ := ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
 
-/-- Input on scalar primes. -/
-structure KernelFacts : Prop where
-  patch_mass : ∃ C : ℝ, 0 < C ∧ ∀ d, ∑ q ∈ patch S d, weight q ≤ C * exp (d/2)
-  poly_Z : polyBound (Z S)
-  lap_Z : ∃ C : ℝ, 0 < C ∧ ∀ᶠ σ in 𝓝[>] 0, |lap (Z S) σ| ≤ C
+/-- Removing the constant leaves the forward difference of a bounded function. -/
+def Difference (f : ℝ → ℝ) (c : ℝ) : Prop :=
+  ∃ (g : ℝ → ℝ) (B : ℝ), 0 ≤ B ∧ (∀ x, 0 ≤ x → |g x| ≤ B) ∧
+    ∀ x, 0 ≤ x → f x + c = g (x+width) - g x
 
-/-- Target scores for prime kernel. -/
-structure RadialScores (θ : Nat.Primes → ℝ) (r : ℕ) : Prop where
-  poly_K : polyBound (K S θ)
-  lap_K : ∀ c : ℝ, c < r → ∀ᶠ σ in 𝓝[>] 0, σ * lap (K S θ) σ ≤ -(width^2) * c
+theorem Difference.bounded {f : ℝ → ℝ} (h : Difference f 0) : boundedKernel f := by
+  obtain ⟨g,B,hB,b,d⟩ := h
+  refine ⟨2*B+1, by positivity, fun x hx => ?_⟩
+  rw [← add_zero (f x), d x hx]
+  exact (abs_sub _ _).trans (by linarith [b x hx, b _ (add_nonneg hx width_pos.le)])
 
 lemma tent_nonneg (x : ℝ) : 0 ≤ tent x := le_max_right _ _
 
@@ -137,30 +129,5 @@ lemma kernel_eq_sum (f : PPIdx → ℝ) (d : ℝ) (s : Finset PPIdx)
   · intro q hm hn
     rw [tent_eq_zero (not_lt.mp (mt (patch_mem_of_small S (hs q hm)) hn))]
     simp
-
-lemma kernel_eq_near (f : PPIdx → ℝ) {d d' : ℝ} (hd : |d - d'| ≤ 1 / 2) :
-    kernel S f d = ∑ q ∈ patch S d', weight q * tent (d - shift q) * f q := by
-  apply kernel_eq_sum _ _ _ _ (fun q h => ((mem_patch S).mp h).1)
-  intro q hp h
-  refine (mem_patch S).mpr ⟨hp, ?_⟩
-  rw [abs_lt] at h
-  rw [abs_le] at hd ⊢
-  constructor <;> linarith [width_lt_half]
-
-lemma continuous_kernel (f : PPIdx → ℝ) : Continuous (kernel S f) := by
-  refine continuous_iff_continuousAt.mpr fun d => ?_
-  refine ContinuousAt.congr (f := fun x =>
-    ∑ q ∈ patch S d, weight q * tent (x - shift q) * f q) ?_ ?_
-  · unfold tent
-    fun_prop
-  · filter_upwards [Metric.ball_mem_nhds d (show (0:ℝ) < 1/2 by norm_num)] with x h
-    rw [Metric.mem_ball, Real.dist_eq] at h
-    exact (kernel_eq_near S f h.le).symm
-
-lemma continuous_Z : Continuous (Z S) :=
-  (continuous_kernel _ _).sub (by fun_prop)
-
-lemma continuous_K (θ : Nat.Primes → ℝ) : Continuous (K S θ) :=
-  continuous_kernel _ _
 
 end OAI.NumberTheory.RankCircuits.Window

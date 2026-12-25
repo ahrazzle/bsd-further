@@ -28,7 +28,7 @@ def start (g : ℕ) : Hist k (0 : Axis g).val := nil
 lemma start_eq (x : Hist k (0 : Axis g).val) : start g = x :=
   @Subsingleton.elim (Hist k 0) _ _ _
 
-def push (x : Hist k l) (a : Fin k) : Hist k (l+1) := Fin.snoc x a
+def push (x : Hist k l) (a : Fin k) : Hist k (l + 1) := Fin.snoc x a
 
 lemma pop (x : Hist k (l+1)) : ∃ (y : Hist k l) (a : Fin k), y.push a = x :=
   ⟨_,_, Fin.snoc_init_self x⟩
@@ -62,8 +62,7 @@ variable {L : Type 1} (p : Layout g n k L) (r : Frame g n k)
 def cell (x : Hist k l) : Set (Coord g n) :=
   {c | ∀ (i : Axis g) (lt : i.val < l), c ∈ ((p.rule i).cell r.bin (x ⟨i.val,lt⟩)).event}
 
-def ρ (l : ℕ) : ℝ :=
-  ∏ i ∈ early g l, (η k * v n p.j i)
+def ρ (l : ℕ) : ℝ := ∏ i ∈ early g l, (η k * v n p.j i)
 
 lemma cell_zero (x : Hist k 0) : p.cell r x = Set.univ := by simp [cell]
 
@@ -100,15 +99,16 @@ lemma Valid.ρ_pos {p : Layout g n k L} (h : p.Valid) (l) : 0 < p.ρ l :=
 /-- Window at a history. -/
 def win : {l : ℕ} → Hist k l → Window L
   | 0, _ => .root
-  | l+1, y =>
-    if hi : l < g+1 then
-      let i : Axis g := ⟨l,hi⟩
+  | l + 1, y =>
+    if hi : l < g + 1 then
+      let i : Axis g := ⟨l, hi⟩
       let a := y (Fin.last l)
       let x : Hist k l := Fin.init y
       let W := win x
-      W.zoom (stack W.base (fun t => W.view (p.token r i x t)) (r.keep i))
-        (p.dock r i a) (p.edge r i (a+1))
-    else .root
+      W.zoom (stack W.base (fun t => W.view (p.token r i x t)) (r.keep i)) (p.dock r i a)
+        (p.edge r i (a + 1))
+    else
+      .root
 
 def showToken (i : Axis g) (x : Hist k i.val) (t : Token n k) : L :=
   (p.win r x).view (p.token r i x t)
@@ -117,8 +117,7 @@ def pile (i : Axis g) (x : Hist k i.val) : Finset (Token n k) → L :=
   stack (p.win r x).base (p.showToken r i x)
 
 /-- Baseline: pile through the selected block. -/
-def baseline (i : Axis g) (x : Hist k i.val) : L :=
-  p.pile r i x (r.keep i)
+def baseline (i : Axis g) (x : Hist k i.val) : L := p.pile r i x (r.keep i)
 
 /-- Endpoint at tick t in this node. -/
 def tip (i : Axis g) (x : Hist k i.val) (t : ℕ) : L :=
@@ -342,10 +341,11 @@ end
 
 /-! ### Alignment of the tree -/
 
-/-- Front part before all children. All probes demanded at this history
-will be placed in here. -/
-def foyer (i : Axis g) (x : Hist k i.val) : Step L :=
-  ⟨(p.win r x).base, p.tip r i x 0⟩
+/--
+Front part before all children. All probes demanded at this history
+will be placed in here.
+-/
+def foyer (i : Axis g) (x : Hist k i.val) : Step L := ⟨(p.win r x).base, p.tip r i x 0⟩
 
 lemma foyer_inside (i x) : (p.foyer r i x).Inside (p.win r x).step :=
   ⟨le_rfl,p.tip_roof ..⟩

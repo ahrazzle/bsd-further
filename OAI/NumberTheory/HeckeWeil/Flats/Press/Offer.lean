@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Sale
 import OAI.Algebra.Order.MultiplicationBounds
 
 /-! Sheets from the stamp form. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -19,8 +19,8 @@ open scoped Classical
 variable {g : Shape} {k : ℕ} {D J : Type} {cap : ℕ}
 
 /-- At `s` prepare supply data for the stamp. For incident supplies, use a pin at `s`. -/
-def pickup (z : Key g cap) (s : g.S) (y : Port g.A → ℕ) : Stamp.Load z :=
-  fun a => bits _ (y (a, decide (g.market.endpt a true = s)))
+def pickup (z : Key g cap) (s : g.S) (y : Port g.A → ℕ) : Stamp.Load z := fun a =>
+  bits _ (y (a, decide (g.market.endpt a true = s)))
 
 lemma pickup_congr (z : Key g cap) (s) {y y' : Port g.A → ℕ}
     (hy : ∀ i p, g.market.endpt i p = s → y (i, p) = y' (i, p)) (a b)
@@ -45,12 +45,15 @@ def branch (z : Key g cap) (s) (e x) (L : Stamp.Load z) (a : t.Alpha) :=
 
 variable [Fintype D]
 
-/-- Construct node tables: old gates at that site times stamp digit, summed over `α`-data
-there. -/
+/--
+Construct node tables: old gates at that site times stamp digit, summed over `α`-data
+there.
+-/
 def panel : Panel g k D J cap where
   valid := F.valid
-  node z s e x y := ∑ a ∈ restricted t.station t.nil s,
-    t.branch F z s e x (pickup z s y) a
+  node z s e x y :=
+    ∑ a ∈ restricted t.station t.nil s,
+      t.branch F z s e x (pickup z s y) a
 
 variable {N L H B : ℕ} (h : Stamp.Sound g.market.listing t.order N L H B F)
 include h
@@ -157,14 +160,13 @@ lemma panel_good (hs : t.Small) : (t.panel F).Good N L H B t where
 end Tile
 
 /-- Local rule for producing panels. -/
-abbrev Seller (g : Shape) (k : ℕ) (D J : Type) (cap : ℕ) :=
-  Tile g k D J → Panel g k D J cap
+abbrev Seller (g : Shape) (k : ℕ) (D J : Type) (cap : ℕ) := Tile g k D J → Panel g k D J cap
 
 /-- Seller specification when ternary and capacity sufficient. -/
-def Honest {g : Shape} {k : ℕ} {D J : Type} [Fintype D]
-    {cap : ℕ} (N L H B : ℕ) (s : Seller g k D J cap) : Prop :=
-  ∀ t, t.Small → N * mass t.req ≤ cap → B * mass t.req ≤ cap →
-    (s t).Good N L H B t
+def Honest
+    {g : Shape} {k : ℕ} {D J : Type} [Fintype D] {cap : ℕ} (N L H B : ℕ) (s : Seller g k D J cap)
+    : Prop :=
+  ∀ t, t.Small → N * mass t.req ≤ cap → B * mass t.req ≤ cap → (s t).Good N L H B t
 
 lemma seller {g : Shape} {k : ℕ} {D : Type} [Fintype D] {N L H B : ℕ}
     (o : Stamp.Offers g.market.listing (Demand k D) N L H B) (J : Type) (cap : ℕ) :

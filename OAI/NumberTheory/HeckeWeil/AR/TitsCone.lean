@@ -20,31 +20,14 @@ open scoped Topology unitInterval
 
 variable {X : Type*} [Cat X]
 
-private lemma chord_nonexp (u : I) (x x' y y' : X) :
-    dist (chord x y u) (chord x' y' u) ≤ dist x x' + dist y y' :=
-  (dist_chord_le ..).trans (add_le_add
-    (mul_le_of_le_one_left dist_nonneg (sub_le_self _ u.2.1))
-    (mul_le_of_le_one_left dist_nonneg u.2.2))
-
 lemma Rayed.chord {x y : ℝ → X} (hx : Rayed x) (hy : Rayed y) (u : I) :
     Rayed (fun t => chord (x t) (y t) u) := by
-  refine hx.map₂ (f := fun x y => AR.chord x y u) (chord_nonexp u) (fun a b => ?_) hy
+  refine hx.map₂ (f := fun x y => AR.chord x y u) (dist_chord_le_add u) (fun a b => ?_) hy
   refine Rayed.of_pair a b ((1 - (u : ℝ)) * u) (fun s t hs hst => ?_)
-  let v := fraction s t
-  let z := AR.chord 0 (AR.chord (a t) (b t) u) v
-  rw [dist_comm]
-  apply (cn (a s) (b s) u z).trans
-  have ha : dist z (a s) ≤ v * (u * dist (a t) (b t)) := by
-    rw [← a.chord_fraction hs.le hst, ← dist_chord_left]
-    exact dist_chord_tip ..
-  have hb : dist z (b s) ≤ v * ((1 - (u : ℝ)) * dist (a t) (b t)) := by
-    rw [← b.chord_fraction hs.le hst, ← dist_chord_right]
-    exact dist_chord_tip ..
-  have h1 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg ha 2)
-    (sub_nonneg.mpr u.2.2)
-  have h2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg hb 2) u.2.1
-  dsimp only [v] at h1 h2
-  linear_combination h1 + h2
+  -- Radial contraction takes the two tips at time t to the tips at time s.
+  rw [dist_comm, ← a.chord_fraction hs.le hst, ← b.chord_fraction hs.le hst]
+  exact chord_map_slack_mul (fun z => AR.chord 0 z (fraction s t))
+    (fun _ _ => dist_chord_tip ..) (a t) (b t) u
 
 namespace Tits
 
@@ -67,16 +50,15 @@ end Tits
 namespace Tits
 
 instance : Dil (Tits X) where
-  dil r a :=
-    { path := fun t => a (max r 0 * t)
-      nonpos := fun _ ht => a.nonpos
-        (mul_nonpos_of_nonneg_of_nonpos (le_max_right ..) ht)
-      isRay := by
-        have hr := le_max_right r 0
-        refine isRay_of_dist (v := max r 0 * size (a 1)) fun s t hs ht => ?_
-        rw [a.dist_apply (mul_nonneg hr hs) (mul_nonneg hr ht),
-          ← mul_sub, abs_mul, abs_of_nonneg hr]
-        ring }
+  dil r a := {
+    path := fun t => a (max r 0 * t)
+    nonpos := fun _ ht => a.nonpos (mul_nonpos_of_nonneg_of_nonpos (le_max_right ..) ht)
+    isRay := by
+      have hr := le_max_right r 0
+      refine isRay_of_dist (v := max r 0 * size (a 1)) fun s t hs ht => ?_
+      rw [a.dist_apply (mul_nonneg hr hs) (mul_nonneg hr ht), ← mul_sub, abs_mul, abs_of_nonneg hr]
+      ring
+  }
 
 lemma dil_apply {r : ℝ} (hr : 0 ≤ r) (a : Tits X) (t : ℝ) :
     (dil r a) t = a (r * t) :=
@@ -92,8 +74,10 @@ instance : Cone (Tits X) where
   dil_nonpos := dil_nonpos'
   dil_one a := by ext t; rw [dil_apply zero_le_one, one_mul]
   dil_mul hr hs a := by
-    ext t; rw [dil_apply (mul_nonneg hr hs), dil_apply hr, dil_apply hs]
-    congr 1; ring
+    ext t
+    rw [dil_apply (mul_nonneg hr hs), dil_apply hr, dil_apply hs]
+    congr 1
+    ring
   dist_dil {r} hr a b := by
     rcases hr.eq_or_lt with rfl | hr
     · rw [dil_nonpos' le_rfl, dil_nonpos' le_rfl, dist_self, zero_mul]
@@ -106,8 +90,8 @@ instance : Cone (Tits X) where
   dist_dil_self hr hs a := by
     apply tendsto_nhds_unique_of_eventuallyEq (tends ..) tendsto_const_nhds
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    rw [dil_apply hr, dil_apply hs, a.dist_apply (mul_nonneg hr ht.le)
-      (mul_nonneg hs ht.le), ← sub_mul, abs_mul, abs_of_pos ht, a.size_eq]
+    rw [dil_apply hr, dil_apply hs, a.dist_apply (mul_nonneg hr ht.le) (mul_nonneg hs ht.le),
+      ← sub_mul, abs_mul, abs_of_pos ht, a.size_eq]
     field_simp
 
 /-- Canonical solar map to the original space. -/

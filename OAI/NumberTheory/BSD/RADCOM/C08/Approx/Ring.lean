@@ -18,7 +18,6 @@ class Lab (R : Type*) [Ring R] where
   mul_le_l (f g) : rk (f * g) ≤ rk f
   mul_le_r (f g) : rk (f * g) ≤ rk g
   ker_le (f g x) : g * (f * x) = 0 → rk (g * f) + rk (f * x) ≤ rk f
-
   /-- Locality. -/
   On : Set ℕ → R → Prop
   on_univ (f) : On Set.univ f
@@ -30,9 +29,7 @@ class Lab (R : Type*) [Ring R] where
   shrink {s f} : On s f → ∃ t ⊆ s, t.Finite ∧ On t f
   pinv {s f} : On s f → s.Nonempty → ∃ y, On s y ∧ f * y * f = f
   commute {s t f g} : On s f → On t g → Disjoint s t → Commute f g
-  independent {s t f g} : On s f → On t g → Disjoint s t →
-    rk (f * g) = rk f * rk g
-
+  independent {s t f g} : On s f → On t g → Disjoint s t → rk (f * g) = rk f * rk g
   /-- Renaming. -/
   ren : Equiv.Perm ℕ → R ≃+* R
   rk_ren (σ f) : rk (ren σ f) = rk f
@@ -60,8 +57,10 @@ structure Code (R : Type*) [Ring R] [Lab R] (t b i : ℕ) extends Cells R (Fin t
   code_loc : On {i} code
   code_idem : IsIdempotentElem code
   code_mass : rk code = b / (t : ℝ)
-  mds (s : Finset (Fin t)) (hs : b ≤ s.card) (f : R)
-    (hf : code * f = f) (hk : ∀ j ∈ s, cell j * f = 0) : f = 0
+  mds
+    (s : Finset (Fin t)) (hs : b ≤ s.card)
+    (f : R) (hf : code * f = f) (hk : ∀ j ∈ s, cell j * f = 0)
+    : f = 0
 
 /-- Enough cells and codes. -/
 class HasCodes (R : Type*) [Ring R] [Lab R] : Prop where
@@ -78,26 +77,21 @@ theorem sub (hf : On s f) (hg : On s g) : On s (f - g) := on_sub hf hg
 
 theorem mul (hf : On s f) (hg : On s g) : On s (f * g) := on_mul hf hg
 
-theorem neg (hf : On s f) : On s (-f) := by
-  simpa using on_sub (on_zero _) hf
+theorem neg (hf : On s f) : On s (-f) := by simpa using on_sub (on_zero _) hf
 
-theorem add (hf : On s f) (hg : On s g) : On s (f + g) := by
-  simpa using hf.sub hg.neg
+theorem add (hf : On s f) (hg : On s g) : On s (f + g) := by simpa using hf.sub hg.neg
 
-theorem comm (hf : On s f) (hg : On t g) (hd : Disjoint s t) : Commute f g :=
-  commute hf hg hd
+theorem comm (hf : On s f) (hg : On t g) (hd : Disjoint s t) : Commute f g := commute hf hg hd
 
-theorem rk_mul (hf : On s f) (hg : On t g) (hd : Disjoint s t) :
-    rk (f * g) = rk f * rk g := independent hf hg hd
+theorem rk_mul (hf : On s f) (hg : On t g) (hd : Disjoint s t) : rk (f * g) = rk f * rk g :=
+  independent hf hg hd
 
-theorem pinv (hf : On s f) (hs : s.Nonempty) :
-    ∃ y, On s y ∧ f * y * f = f := Lab.pinv hf hs
+theorem pinv (hf : On s f) (hs : s.Nonempty) : ∃ y, On s y ∧ f * y * f = f := Lab.pinv hf hs
 
-theorem rename (hf : On s f) (σ : Equiv.Perm ℕ) : On (σ '' s) (ren σ f) :=
-  on_ren _ hf
+theorem rename (hf : On s f) (σ : Equiv.Perm ℕ) : On (σ '' s) (ren σ f) := on_ren _ hf
 
-theorem move (hf : On s f) {σ : Equiv.Perm ℕ} (h : Set.MapsTo σ s t) :
-    On t (ren σ f) := (hf.rename σ).mono h.image_subset
+theorem move (hf : On s f) {σ : Equiv.Perm ℕ} (h : Set.MapsTo σ s t) : On t (ren σ f) :=
+  (hf.rename σ).mono h.image_subset
 
 theorem fixed (hf : On s f) {σ : Equiv.Perm ℕ} (h : Set.EqOn σ id s) : ren σ f = f :=
   (ren_eq hf (τ := Equiv.refl _) h).trans (ren_refl _)
@@ -106,8 +100,8 @@ end Lab.On
 
 namespace Lab
 
-theorem on_sum {I : Type*} {w : Finset I} {a : I → R}
-    (h : ∀ i ∈ w, On s (a i)) : On s (∑ i ∈ w, a i) :=
+theorem on_sum {I : Type*} {w : Finset I} {a : I → R} (h : ∀ i ∈ w, On s (a i))
+    : On s (∑ i ∈ w, a i) :=
   Finset.sum_induction a (On s) (fun _ _ => On.add) (on_zero _) h
 
 theorem on_natCast (s : Set ℕ) (n : ℕ) : On s (n : R) := by
@@ -115,10 +109,12 @@ theorem on_natCast (s : Set ℕ) (n : ℕ) : On s (n : R) := by
   | zero => simpa using (on_zero (R := R) s)
   | succ n ih => rw [Nat.cast_succ]; exact ih.add (on_one _)
 
-@[simp] theorem symm_ren (σ : Equiv.Perm ℕ) (f : R) : ren σ.symm (ren σ f) = f := by
+@[simp]
+theorem symm_ren (σ : Equiv.Perm ℕ) (f : R) : ren σ.symm (ren σ f) = f := by
   rw [← ren_trans, Equiv.self_trans_symm, ren_refl]
 
-@[simp] theorem ren_symm (σ : Equiv.Perm ℕ) (f : R) : ren σ (ren σ.symm f) = f := by
+@[simp]
+theorem ren_symm (σ : Equiv.Perm ℕ) (f : R) : ren σ (ren σ.symm f) = f := by
   rw [← ren_trans, Equiv.symm_trans_self, ren_refl]
 
 end Lab
@@ -127,13 +123,13 @@ theorem pinv (f : R) : ∃ y, f * y * f = f :=
   let ⟨y, _, h⟩ := (Lab.on_univ f).pinv Set.univ_nonempty
   ⟨y, h⟩
 
-@[simp] theorem rk_neg (f : R) : rk (-f) = rk f := by
+@[simp]
+theorem rk_neg (f : R) : rk (-f) = rk f := by
   apply le_antisymm
   · simpa using Lab.mul_le_r (-1) f
   · simpa using Lab.mul_le_r (-1) (-f)
 
-theorem rk_sub_comm (f g : R) : rk (f - g) = rk (g - f) := by
-  rw [← rk_neg, neg_sub]
+theorem rk_sub_comm (f g : R) : rk (f - g) = rk (g - f) := by rw [← rk_neg, neg_sub]
 
 theorem rk_sub_le (f g : R) : rk (f - g) ≤ rk f + rk g := by
   simpa [sub_eq_add_neg] using Lab.add_le f (-g)
@@ -141,19 +137,16 @@ theorem rk_sub_le (f g : R) : rk (f - g) ≤ rk f + rk g := by
 theorem rk_triangle (f g h : R) : rk (f - h) ≤ rk (f - g) + rk (g - h) := by
   simpa using Lab.add_le (f - g) (g - h)
 
-theorem rk_sum_le {I : Type*} (w : Finset I) (a : I → R) :
-    rk (∑ i ∈ w, a i) ≤ ∑ i ∈ w, rk (a i) :=
+theorem rk_sum_le {I : Type*} (w : Finset I) (a : I → R) : rk (∑ i ∈ w, a i) ≤ ∑ i ∈ w, rk (a i) :=
   Finset.le_sum_of_subadditive rk Lab.rk_zero.le Lab.add_le w a
 
 /-! ### Utilities for ring equations with a right factor attached -/
 
 omit [Lab R] in
-theorem tail {a b c : R} (h : a * b = c) (d : R) : a * (b * d) = c * d := by
-  rw [← mul_assoc, h]
+theorem tail {a b c : R} (h : a * b = c) (d : R) : a * (b * d) = c * d := by rw [← mul_assoc, h]
 
 omit [Lab R] in
-theorem tail_zero {a b : R} (h : a * b = 0) (d : R) : a * (b * d) = 0 := by
-  rw [tail h, zero_mul]
+theorem tail_zero {a b : R} (h : a * b = 0) (d : R) : a * (b * d) = 0 := by rw [tail h, zero_mul]
 
 omit [Lab R] in
 theorem cross {a b : R} (h : Commute a b) (d : R) : a * (b * d) = b * (a * d) := by
@@ -164,15 +157,16 @@ theorem one_sub_zero {a b : R} : (1 - a) * b = 0 ↔ a * b = b := by
   rw [sub_mul, one_mul, sub_eq_zero, eq_comm]
 
 omit [Lab R] in
-theorem commute_idem {a b : R} (ha : IsIdempotentElem a) (hb : IsIdempotentElem b)
-    (hc : Commute a b) : IsIdempotentElem (a * b) := by
+theorem commute_idem
+    {a b : R} (ha : IsIdempotentElem a) (hb : IsIdempotentElem b) (hc : Commute a b)
+    : IsIdempotentElem (a * b) := by
   unfold IsIdempotentElem
   rw [mul_assoc, cross hc.symm, tail ha, hb.eq]
 
 /-- Rank additivity on block-diagonal operators, two blocks. -/
-theorem rk_add_split (f g l r : R) (lf : l * f = f) (lg : l * g = 0)
-    (fr : f * r = f) (gr : g * r = 0) :
-    rk (f + g) = rk f + rk g := by
+theorem rk_add_split
+    (f g l r : R) (lf : l * f = f) (lg : l * g = 0) (fr : f * r = f) (gr : g * r = 0)
+    : rk (f + g) = rk f + rk g := by
   have h₁ : l * (f + g) = f := by rw [mul_add, lf, lg, add_zero]
   have h₂ : (f + g) * (1 - r) = g := by
     rw [mul_sub, mul_one, add_mul, fr, gr, add_zero, add_sub_cancel_left]
@@ -182,12 +176,11 @@ theorem rk_add_split (f g l r : R) (lf : l * f = f) (lg : l * g = 0)
 section
 variable {I : Type*} {c : I → R}
 
-theorem rk_sum_split (w : Finset I) (f c : I → R)
-    (lf : ∀ i, c i * f i = f i)
-    (lg : ∀ ⦃i j⦄, i ≠ j → c i * f j = 0)
-    (fr : ∀ i, f i * c i = f i)
-    (gr : ∀ ⦃i j⦄, i ≠ j → f i * c j = 0) :
-    rk (∑ i ∈ w, f i) = ∑ i ∈ w, rk (f i) := by
+theorem rk_sum_split
+    (w : Finset I)
+    (f c : I → R) (lf : ∀ i, c i * f i = f i) (lg : ∀ ⦃i j⦄, i ≠ j → c i * f j = 0)
+    (fr : ∀ i, f i * c i = f i) (gr : ∀ ⦃i j⦄, i ≠ j → f i * c j = 0)
+    : rk (∑ i ∈ w, f i) = ∑ i ∈ w, rk (f i) := by
   classical
   induction w using Finset.induction_on with
   | empty => simp
@@ -199,9 +192,9 @@ theorem rk_sum_split (w : Finset I) (f c : I → R)
     · exact Finset.sum_eq_zero fun j hj => gr (by rintro rfl; contradiction)
     · exact Finset.sum_eq_zero fun j hj => lg (by rintro rfl; contradiction)
 
-theorem rk_sum_blocks (w : Finset I) (hc : OrthogonalIdempotents c)
-    (f : I → R) (h : ∀ i, Commute (c i) (f i)) :
-    rk (∑ i ∈ w, c i * f i) = ∑ i ∈ w, rk (c i * f i) := by
+theorem rk_sum_blocks
+    (w : Finset I) (hc : OrthogonalIdempotents c) (f : I → R) (h : ∀ i, Commute (c i) (f i))
+    : rk (∑ i ∈ w, c i * f i) = ∑ i ∈ w, rk (c i * f i) := by
   apply rk_sum_split _ _ c
   · exact fun i => tail (hc.idem i) _
   · exact fun _ _ ne => tail_zero (hc.ortho ne) _
@@ -211,8 +204,8 @@ theorem rk_sum_blocks (w : Finset I) (hc : OrthogonalIdempotents c)
 variable [Fintype I]
 
 omit [Lab R] in
-theorem cell_sum (hc : CompleteOrthogonalIdempotents c) (f : I → R) (i : I) :
-    c i * (∑ j, c j * f j) = c i * f i := by
+theorem cell_sum (hc : CompleteOrthogonalIdempotents c) (f : I → R) (i : I)
+    : c i * (∑ j, c j * f j) = c i * f i := by
   rw [Finset.mul_sum, Fintype.sum_eq_single i]
   · exact tail (hc.idem i) _
   · exact fun j ne => tail_zero (hc.ortho ne.symm) _
@@ -223,22 +216,19 @@ structure As (cell f v : R) : Prop where
   comm : Commute cell v
 
 omit [Lab R] in
-theorem as_sum (hc : CompleteOrthogonalIdempotents c)
-    (f : I → R) (i : I) (h : Commute (c i) (f i)) :
-    As (c i) (∑ j, c j * f j) (f i) :=
+theorem as_sum (hc : CompleteOrthogonalIdempotents c) (f : I → R) (i : I) (h : Commute (c i) (f i))
+    : As (c i) (∑ j, c j * f j) (f i) :=
   ⟨cell_sum hc f i, h⟩
 
 omit [Lab R] in
-theorem sum_of_as (hc : CompleteOrthogonalIdempotents c)
-    (v : I → R) (h : ∀ i, As (c i) f (v i)) :
-    ∑ i, c i * v i = f :=
+theorem sum_of_as (hc : CompleteOrthogonalIdempotents c) (v : I → R) (h : ∀ i, As (c i) f (v i))
+    : ∑ i, c i * v i = f :=
   calc
     _ = ∑ i, c i * f := Finset.sum_congr rfl fun i _ => (h i).eq.symm
     _ = _ := by rw [← Finset.sum_mul, hc.complete, one_mul]
 
-theorem rk_of_as (hc : CompleteOrthogonalIdempotents c)
-    (v : I → R) (h : ∀ i, As (c i) f (v i)) :
-    rk f = ∑ i, rk (c i * v i) := by
+theorem rk_of_as (hc : CompleteOrthogonalIdempotents c) (v : I → R) (h : ∀ i, As (c i) f (v i))
+    : rk f = ∑ i, rk (c i * v i) := by
   rw [← sum_of_as hc v h]
   exact rk_sum_blocks _ hc.toOrthogonalIdempotents _ (fun i => (h i).comm)
 
@@ -261,9 +251,11 @@ theorem sub (hf : As p f v) (hg : As p g w) : As p (f - g) (v - w) := by
 end As
 
 /-- Uniform random selector formula. -/
-theorem Cells.rk_of_as {I : Type*} [Fintype I] {j : ℕ} (C : Cells R I j)
-    (v : I → R) (h : ∀ i, As (C.cell i) f (v i)) (hv : ∀ i, On {j}ᶜ (v i)) :
-    rk f = (Fintype.card I : ℝ)⁻¹ * ∑ i, rk (v i) := by
+theorem Cells.rk_of_as
+    {I : Type*} [Fintype I]
+    {j : ℕ} (C : Cells R I j)
+    (v : I → R) (h : ∀ i, As (C.cell i) f (v i)) (hv : ∀ i, On {j}ᶜ (v i))
+    : rk f = (Fintype.card I : ℝ)⁻¹ * ∑ i, rk (v i) := by
   rw [Approx.rk_of_as C.meas v h, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [(C.loc i).rk_mul (hv i) disjoint_compl_right, C.mass]

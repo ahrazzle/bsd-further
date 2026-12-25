@@ -13,15 +13,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
 
-/-- Rational Gamma. As usual restrict to N nonzero when comparing with
-mathlib's principal congruence subgroup. -/
-def GammaQ (N : ℕ) : Subgroup QG :=
-  (Level.full N).ga.comap irat
+/--
+Rational Gamma. As usual restrict to N nonzero when comparing with
+mathlib's principal congruence subgroup.
+-/
+def GammaQ (N : ℕ) : Subgroup QG := (Level.full N).ga.comap irat
 
 lemma mem_GammaQ (N : ℕ) (x : QG) :
     x ∈ GammaQ N ↔ irat x ∈ (Level.full N).ga := Iff.rfl
@@ -41,7 +41,6 @@ lemma GammaQ.exists_sgQ {N : ℕ} {x : QG} (h : x ∈ GammaQ N) :
 lemma sgQ_mem_GammaQ (N : ℕ) [NeZero N] (γ : SG) :
     sgQ γ ∈ GammaQ N ↔ sg (ZMod N) γ = 1 := by
   rw [mem_GammaQ, irat_sgQ, Level.ig_mem_ga, Level.mem_full, res_sgK]
-
 
 lemma Level.full_conj (N : ℕ) (k : KA) {x : GA}
     (h : x ∈ (Level.full N).ga) :
@@ -65,8 +64,7 @@ lemma GammaQ.conj_sgQ (γ : SG) {x : QG} {N : ℕ} (h : x ∈ GammaQ N) :
   exact Level.full_conj _ _ h
 
 /-- Neighborhoods for the congruence topology at the identity matrix. -/
-def congrFilter : Filter QG :=
-  Filter.comap irat (𝓝 1)
+def congrFilter : Filter QG := Filter.comap irat (𝓝 1)
 
 lemma congrFilter_basis :
     congrFilter.HasBasis (fun N => N ≠ 0) (fun N => (GammaQ N : Set QG)) :=

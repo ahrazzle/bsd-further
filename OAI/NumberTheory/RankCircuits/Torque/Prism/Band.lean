@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Matrix
@@ -37,7 +38,6 @@ lemma conjugate_eq (k : ℕ) (f : S → A) :
     simp
   · intro s i
     simp
-
 
 lemma conjugate_fiber (k : ℕ) (f : S → A) {s t} (h : R.strip.Fiber s t) :
     R.conjugate k f s t =

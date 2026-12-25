@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Split
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Match
@@ -14,20 +15,16 @@ variable {I : Type}
 /-- Real component on a pair. -/
 abbrev Side := Bool × Fin 4
 
-def comp (x : QCol (I × Bool)) (a : Side) (i : I) : ℝ :=
-  QMat.coord x ((i,a.1),a.2)
+def comp (x : QCol (I × Bool)) (a : Side) (i : I) : ℝ := QMat.coord x ((i, a.1), a.2)
 
 variable [Fintype I]
 
 /-- Pairwise diagonal control. -/
-def mass (x y : QCol (I × Bool)) : ℝ :=
-  ∑ i : I, ‖QMat.slot Bool i * x‖^2 * ‖QMat.slot Bool i * y‖^2
+def mass (x y : QCol (I × Bool)) : ℝ := ∑ i : I, ‖QMat.slot Bool i * x‖^2 * ‖QMat.slot Bool i * y‖^2
 
-def tensor (x y : QCol (I × Bool)) (a b : Side) : ℝ :=
-  ∑ i, comp x a i * comp y b i
+def tensor (x y : QCol (I × Bool)) (a b : Side) : ℝ := ∑ i, comp x a i * comp y b i
 
-def charge (x y : QCol (I × Bool)) : ℝ :=
-  ∑ a, ∑ b, tensor x y a b ^ 2
+def charge (x y : QCol (I × Bool)) : ℝ := ∑ a, ∑ b, tensor x y a b ^ 2
 
 end
 
@@ -160,17 +157,19 @@ lemma abs_sum_side {f : Side → ℝ} {C : ℝ} (h : ∀ a, |f a| ≤ C) :
   refine (sum_le_sum fun a _ => h a).trans ?_
   norm_num [Side]
 
-public theorem tensor_bound (x y : QCol (I × Bool)) {ε : ℝ}
-    (hε : 0 ≤ ε) (t : Side → Side → Side → Side → I → I → I → I → ℝ)
+public theorem tensor_bound
+    (x y : QCol (I × Bool))
+    {ε : ℝ} (hε : 0 ≤ ε)
+    (t : Side → Side → Side → Side → I → I → I → I → ℝ)
     (hb : ∀ a b c d i j k l, |t a b c d i j k l| ≤ 16 * ε)
     (ht : ∀ a b c d i j k l, t a b c d i j k l ≠ 0 → (l = j ∧ k = i) ∨ (l = i ∧ k = j))
-    (he : ∀ a b c d (e : Equiv.Perm I) i j k l,
-      t a b c d (e i) (e j) (e k) (e l) = t a b c d i j k l) :
-    |∑ a, ∑ i, ∑ b, ∑ j, ∑ c, ∑ k, ∑ d, ∑ l,
-      comp x a i * comp x b j * comp y c k * comp y d l * t a b c d i j k l|
-      ≤ 2^18 * ε * (mass x y + charge x y) := by
+    (he
+      : ∀ a b c d (e : Equiv.Perm I) i j k l, t a b c d (e i) (e j) (e k) (e l) = t a b c d i j k l)
+    : |∑ a, ∑ i, ∑ b, ∑ j, ∑ c, ∑ k, ∑ d, ∑ l,
+        comp x a i * comp x b j * comp y c k * comp y d l * t a b c d i j k l|
+      ≤ 2 ^ 18 * ε * (mass x y + charge x y) := by
   simp only [sum_comm (γ := I) (α := Side)]
-  rw [show ∀ z : ℝ, 2^18 * ε * z = 8 * (8 * (8 * (8 * (4 * (16 * ε) * z)))) by intro; ring]
+  rw [show ∀ z : ℝ, 2 ^ 18 * ε * z = 8 * (8 * (8 * (8 * (4 * (16 * ε) * z)))) by intro; ring]
   iterate 4 refine abs_sum_side fun _ => ?_
   exact four_bound x y _ _ _ _ (by positivity) _ (hb _ _ _ _) (ht _ _ _ _) (he _ _ _ _)
 

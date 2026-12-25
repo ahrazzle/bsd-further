@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Regions
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {s : AlphabetH} {a b : Target s}
 
@@ -73,6 +72,7 @@ variable (w : WireMap a b) {k : Tag s} (x y : Expr a) (i j : Coef k a)
 
 @[simp] theorem mapCoef_zero : w.mapCoef (0 : Coef k a) = 0 := by standardize; simp
 
+@[simp] theorem map_zero : w.map (0 : Expr a) = 0 := by standardize; simp
 @[simp] theorem map_add : w.map (x + y) = w.map x + w.map y := by standardize; simp
 @[simp] theorem map_sub : w.map (x - y) = w.map x - w.map y := by standardize; simp
 

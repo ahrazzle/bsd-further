@@ -13,18 +13,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
-
 namespace NF
 
 variable {k : NF} {I : Obj} {J : Obj} {L : Obj}
 
-instance : Zero (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨★(0)⟩
 instance : One (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨★(1)⟩
-instance : Add (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨fun x y => ★(x+y)⟩
-instance : Sub (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨fun x y => ★(x-y)⟩
-instance : Neg (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨fun x => ★(-x)⟩
 instance : Mul (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨fun x y => ★(x*y)⟩
-instance : Div (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨fun x y => ★(x/y)⟩
 instance : Inv (I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) := ⟨fun x => ★(x⁻¹)⟩
 
 variable (x y : I ⟶ᵢ J ⟶ᵢ L ⟶ᵢ k.K) (a : I)

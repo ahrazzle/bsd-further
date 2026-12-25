@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Readout
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Echo
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Sample
 import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Price
 
@@ -134,7 +136,7 @@ theorem low
 
 variable [Nonempty Λ] [Finite G]
 
-theorem read [EchoTheory] {δ τ β : ℝ}
+theorem read {δ τ β : ℝ}
     (he : 0 < η) (hw : 0 < w) (hd : 0 < δ)
     (hb : β = η*w/2) (ht : 0 < τ) (tiny : τ < β/2) (tiny' : τ < δ*β/4)
     (pos : 0 < ε) (bound : Fintype.card I * ((Fintype.card I / β) * (ε + 2*ε)) + 2*ε < τ)
@@ -151,7 +153,7 @@ theorem read [EchoTheory] {δ τ β : ℝ}
   have b := d.lens.snd.mul p.even.register
   have c : W.BHost (d.pair * (d.L.Y * Z.E)) (Z.sum R) :=
     ⟨(d.pair_ok.mul b).bundle, by rw [← mul_assoc]; exact p.even.sum_le ok⟩
-  refine (EchoTheory.rules p.rate.normal p.rate.tpos).project d.pair_ok b
+  refine (EchoRules.of_normal p.rate.normal p.rate.tpos).project d.pair_ok b
     d.contrast.regular c ⟨b.bundle, p.even.sum_le fun _ => d.lens.pocket _⟩
     ?_ bp hd ht tiny tiny' ?_ ?_ ?_
   · rw [W.H_mul d.L.Y, Ob.id_mul, ← mul_assoc, Z.mul_sum, p.even.map_sum]
@@ -174,9 +176,22 @@ end Setup
 
 end
 
-public theorem readout [BackAPI] [Coh.BackLocal] [EchoTheory] : Readout := by
-  constructor
-  intro I _ _ ray η w δ he hw hd
+/-- Uniform small-budget criterion for reading out a cheap echo. -/
+public theorem readout [BackAPI] [Coh.BackLocal]
+    {I : Type} [Fintype I] [Nonempty I] (ray : I → ℤ)
+    {η w δ : ℝ} (he : 0 < η) (hw : 0 < w) (hd : 0 < δ) :
+    ∃ ε : ℝ, 0 < ε ∧
+    ∀ {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] {v : W.Place} {h : ℝ},
+      v.Normal → 0 < h →
+    ∀ {G Λ : Type} [AddCommGroup G] [Finite G] [Fintype Λ] [Nonempty Λ]
+      (L : Lens W G) (M : Motion W G) (F : W.G.Back.Cut)
+      (Z : Sector W Λ) (t : Λ → G),
+      L.Good ray w → M.Good → Contrast L M η F →
+      Z.Even → Z.Here v →
+      (∀ g, W.fee h L.Y (L.jet g) ≤ ε) →
+      W.fee h (M.B * L.V) F ≤ ε →
+      (∀ i, Z.price v h M.B (fun k => M.X (ray i • t k)) ≤ ε) →
+      Echo v h (L.Y * Z.E) (Z.sum fun k => L.pocket (t k)) (δ*h) := by
   let β := η*w/2
   have bp : 0 < β := by unfold β; positivity
   obtain ⟨τ,ht,tiny⟩ := exists_between

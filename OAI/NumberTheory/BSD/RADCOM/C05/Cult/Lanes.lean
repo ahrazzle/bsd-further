@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.TermLength
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Lane rank update; lane shift dynamics
@@ -40,14 +41,12 @@ public theorem lane_pos {b : Border} (h : 0 < b.μ) (hp : 0 < b.mass s (l.full W
   (mul_pos_iff_of_pos_left h).mp <| by rwa [lane_mass] at hp
 end
 
-variable [HMat.RegionTheory]
-
 section
 variable {b : Border} {p : Finset ℕ}
   (hc : (HMat.diagId s).IsCost l.face.cost)
 include hc
 
-omit hc [HMat.RegionTheory] in
+omit hc in
 private theorem cont₂ {A B D : Type} [TopologicalSpace A] [TopologicalSpace B]
     [TopologicalSpace D] {f : A → B → D} (hf : Continuous (fun p : A × B => f p.1 p.2))
     {a : HMat ℕ → A} {b : HMat ℕ → B} {X}
@@ -73,8 +72,33 @@ theorem slope_res (h : b.Flowable p) {X Y} (hx : Input p X) (hy : Input p Y)
   have e := hc.tinv_resolvent hpx hpy
   rw [HMat.mat_add, HMat.mat_add, add_sub_add_left_eq_sub, ← neg_sub (b.flow p X).A.mat,
     h.A_res hx hy] at e
+  have e' : (H s l (b.flow p X).A).mat - (H s l (b.flow p Y).A).mat =
+      -((H s l (b.flow p X).A).mat * ((b.flow p X).C * (Y.mat - X.mat) * (b.flow p Y).C.adj) *
+        (H s l (b.flow p Y).A).mat) := by
+    simpa [H, qmat_simp, QMat.mul_assoc] using e
+  have hD := h.D_res hx hy
+  have hC1 := h.C_res hx hy
+  have hC2 := h.C_res hy hx
+  have hCa : (b.flow p X).C.adj - (b.flow p Y).C.adj =
+      (b.flow p X).D.mat * (Y.mat - X.mat) * (b.flow p Y).C.adj := by
+    have h1 := congrArg QMat.adj hC2
+    have h2 : (X.mat - Y.mat).adj = -(Y.mat - X.mat) := by simp [qmat_simp]
+    simp only [QMat.adj_sub, QMat.adj_mul, HMat.adj_mat, h2] at h1
+    rw [← neg_sub (b.flow p X).C.adj] at h1
+    exact neg_inj.mp (by simpa [qmat_simp, QMat.mul_assoc] using h1)
+  set Dx := (b.flow p X).D.mat; set Dy := (b.flow p Y).D.mat
+  set Cx := (b.flow p X).C; set Cy := (b.flow p Y).C
+  set Hx := (H s l (b.flow p X).A).mat; set Hy := (H s l (b.flow p Y).A).mat
+  set Δ := Y.mat - X.mat
   unfold Border.slope
-  hmat [e, h.D_res hx hy, h.C_res hx hy, h.C_res hy hx]
+  change (Dx - Cx.adj * Hx * Cx) - (Dy - Cy.adj * Hy * Cy) =
+    (Dx - Cx.adj * Hx * Cx) * Δ * (Dy - Cy.adj * Hy * Cy)
+  rw [show (Dx - Cx.adj * Hx * Cx) - (Dy - Cy.adj * Hy * Cy) =
+      (Dx - Dy) - Cx.adj * Hx * (Cx - Cy) - Cx.adj * (Hx - Hy) * Cy -
+        (Cx.adj - Cy.adj) * Hy * Cy by simp only [qmat_simp, QMat.mul_assoc]; abel]
+  rw [hD, hC1, e', hCa]
+  simp only [qmat_simp, QMat.mul_assoc]
+  abel
 end
 
 variable [C.Tensor] [C.Length]
@@ -85,7 +109,6 @@ section
 variable (hl : l.Valid W s)
 include hl
 
-omit [HMat.RegionTheory] in
 private theorem cap_pos {A} (ha : W.Valid s A) (hp : 0 < (l.X W s ∅ A).rk) :
     0 < cap s l A := by
   rw [hl.rk_base ha] at hp
@@ -123,7 +146,10 @@ theorem lane_update {b c : Border} {p} (hb : b.Valid W.k s p) (hc : c.Valid W.k 
   rw [sub_eq_add_neg, ← neg_smul] at ea
   rw [lane_mass, lane_mass, rank_update_pos hl hb.A hc.A hpb hpc (hb.C.rows.mul _) ea,
     e.μ, Border.slope, H]
-  hmat [e.pos]
+  simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
+  have hpos : 1 + t * (q.adj * (b.D.mat * q)).tr ≠ 0 := by
+    simpa [HMat.quad, QMat.mul_assoc] using e.pos.ne'
+  field_simp [hpos]; ring
 end
 
 namespace Farm

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Boundary
@@ -18,20 +19,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
-
-open scoped OnePoint
 
 namespace LoopLaw
 
-variable {p : Primes} {t : Primes → ℤ_[p]}
-  {V : Type*} [AddCommGroup V] [DistribMulAction QG V]
-  [Module ℤ_[p] V]
-  {loop : V → (QG → Divs p) → Prop}
-  (h : LoopLaw p loop)
+variable
+  {p : Primes} {t : Primes → ℤ_[p]} {V : Type*}
+  [AddCommGroup V] [DistribMulAction QG V] [Module ℤ_[p] V]
+  {loop : V → (QG → Divs p) → Prop} (h : LoopLaw p loop)
 include h
 
 lemma eq {v w} {f} (a : loop v f) (b : loop w f) : v = w :=
@@ -58,12 +54,13 @@ variable [SMulCommClass QG ℤ_[p] V]
 
 def lift (h : LoopLaw p loop) : Symb (Divs p) →ₗ[ℤ_[p]] Sect V where
   toFun s := (h.exists_section s).choose
-  map_add' x y := Sect.ext fun g =>
-    h.eq ((h.exists_section _).choose_spec g)
-      (h.add ((h.exists_section x).choose_spec g) ((h.exists_section y).choose_spec g))
-  map_smul' a x := Sect.ext fun g =>
-    h.eq ((h.exists_section _).choose_spec g)
-      (h.smul ((h.exists_section x).choose_spec g) a)
+  map_add' x y :=
+    Sect.ext fun g =>
+      h.eq ((h.exists_section _).choose_spec g)
+        (h.add ((h.exists_section x).choose_spec g) ((h.exists_section y).choose_spec g))
+  map_smul' a x :=
+    Sect.ext fun g =>
+      h.eq ((h.exists_section _).choose_spec g) (h.smul ((h.exists_section x).choose_spec g) a)
 
 lemma lift_loop (s : Symb (Divs p)) (g : GA) :
     loop (h.lift s g) (s g).loop :=

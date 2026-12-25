@@ -24,8 +24,8 @@ lemma geoSlack_clip (r) : E.geoSlack r = E.clip r (max 2 E.geo.Cgeo) := by
   cases r <;> rfl
 
 /-- Log weights given by the Green function. -/
-private def greenGauge : Gauge (E.X KB) :=
-  fun _ w P => Real.log (E.greenV w ((E.project KB).symm P))
+private def greenGauge : Gauge (E.X KB) := fun _ w P =>
+  Real.log (E.greenV w ((E.project KB).symm P))
 
 private lemma greenGauge_weight (P : E.Point KB) :
     E.greenGauge.weight v P.toProj = E.greenV v P := by
@@ -71,8 +71,7 @@ lemma greenV_dupScalar (P : E.Point KB) :
     E.greenV v ((2:ℕ) • P) ^ 2 = v.abs (E.dupScalar P) * E.greenV v P ^ 8 :=
   E.greenV_dup v P _ (E.num_toProj P).symm (E.den_toProj P).symm
 
-private theorem canonicalGreen :
-    Gauge.IsCanonical (E.theta KB) E.greenGauge where
+private theorem canonicalGreen : Gauge.IsCanonical (E.theta KB) E.greenGauge where
   tame := .pencil E.greenPencil
   double := by
     refine ⟨sqFactor (𝟙 _) (𝟙 _), ?_, sqFactor_isUnit _ _, ?_, fun {_} v P => ?_⟩
@@ -80,28 +79,23 @@ private theorem canonicalGreen :
       exact dupFactor_mem (𝟙 _)
     · change ((0 : E.Proj KB).sqFactor 0 : KB) = 1
       simp
-    · obtain ⟨P,rfl⟩ := (E.project KB).surjective P
-      change v.abs (E.dupScalar P) * _ =
-        E.greenGauge.weight v ((2:ℕ) • E.project KB P) ^ 2
+    · obtain ⟨P, rfl⟩ := (E.project KB).surjective P
+      change v.abs (E.dupScalar P) * _ = E.greenGauge.weight v ((2 : ℕ) • E.project KB P) ^ 2
       rw [← map_nsmul, project_apply, project_apply, greenGauge_weight, greenGauge_weight,
         greenV_dupScalar]
 
-theorem theta_canonical : (E.theta KB).Canonical :=
-  ⟨_, E.canonicalGreen⟩
+theorem theta_canonical : (E.theta KB).Canonical := ⟨_, E.canonicalGreen⟩
 
 variable [(E.X KB).ProperConnected]
 
-theorem gauge_theta (P : E.Point KB) :
-    (E.theta KB).gauge v P.toProj = E.greenV v P := by
+theorem gauge_theta (P : E.Point KB) : (E.theta KB).gauge v P.toProj = E.greenV v P := by
   rw [Line.gauge_eq E.canonicalGreen, greenGauge_weight]
 
-theorem size_sz (P : E.Point KB) :
-    (E.theta KB).size v (E.sz KB) P.toProj = E.deltaV v P := by
+theorem size_sz (P : E.Point KB) : (E.theta KB).size v (E.sz KB) P.toProj = E.deltaV v P := by
   rw [Line.size, gauge_theta, deltaV_proj, sz_apply, mul_comm]
 
-theorem size_nsmul_theta (n : ℕ) (s : (E.X KB).Fn) (P : E.Point KB) :
-    (n • E.theta KB).size v s P.toProj =
-      v.abs (@s (LR.self KB) P.toProj) * E.greenV v P ^ n := by
+theorem size_nsmul_theta (n : ℕ) (s : (E.X KB).Fn) (P : E.Point KB)
+    : (n • E.theta KB).size v s P.toProj = v.abs (@s (LR.self KB) P.toProj) * E.greenV v P ^ n := by
   rw [Line.size, Line.gauge_nsmul, gauge_theta]
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

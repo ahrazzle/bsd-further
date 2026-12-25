@@ -8,14 +8,15 @@ public import OAI.NumberTheory.RankCircuits.ScoreSector.Finite
 @[expose] public section
 noncomputable section
 open scoped Classical
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits.ScoreSector
-variable {S S' I K X Y : Type} {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y}
-  {w w' : X → ℝ} {T : X → K}
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.RankCircuits.ScoreSector
+variable
+  {S S' I K X Y : Type}
+  {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y} {w w' : X → ℝ} {T : X → K}
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 
-def histFiber (L : Layout S X) (x : I → X) : Set (I → X) :=
-  {y | L.SameHist y x}
+def histFiber (L : Layout S X) (x : I → X) : Set (I → X) := {y | L.SameHist y x}
 
 lemma rectangle_histFiber (L : Layout S X) (x : I → X) :
     (pi fun _ => L).Rectangle (L.histFiber x) :=
@@ -76,8 +77,7 @@ variable [Field K] {v : AbsoluteValue K ℝ} {N : Layout S' X} {z : EReal}
 namespace OAI.NumberTheory.RankCircuits.ScoreSector.Trial
 
 /-- Trial payoff at some placement. -/
-def mPay (t : Trial N) (P : Price W v) (f : S' → S) (w : X → ℝ) (T : X → K)
-    (a : t.A) : ℝ :=
+def mPay (t : Trial N) (P : Price W v) (f : S' → S) (w : X → ℝ) (T : X → K) (a : t.A) : ℝ :=
   (P.real (t.M.map f) (t.read T) + t.score w a) / t.len
 
 lemma mPay_id (t : Trial L) (P : Price W v) (w : X → ℝ) (T : X → K) (a : t.A) :

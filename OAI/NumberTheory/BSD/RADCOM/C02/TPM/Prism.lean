@@ -1,13 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Polar
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.IceLimits
 import Mathlib.Analysis.Convex.Join
 import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
 
 /-!
 # Coning off an apex
 
-If distances in an Ice between all points of a flat, and those to an apex,
+If distances in a width-minimal Ice between all points of a flat, and those to an apex,
 agree with the Euclidean model, widths on flat+apex are exact Gaussian
 (model apex off-flat here). We fill the convex join, proving distance rigidity.
 -/
@@ -16,18 +18,17 @@ noncomputable section
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits
 open scoped Classical RealInnerProductSpace
+open Filter Topology
 open OAI.NumberTheory.HeckeWeil.T (width)
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Ice
 
 variable {S : Type} (p : Ice S ℚ)
 
-attribute [local instance] Geo.geometry
-
 public lemma cat {a b c : S} {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (h : p.Between t a b c) (z : S) :
     p.dist c z ^ 2 ≤ (1-t)*p.dist a z ^ 2 + t*p.dist b z ^ 2 - t*(1-t)*p.dist a b ^ 2 :=
-  Price.Geometry.cat p.price ht h z
+  Geo.price_cat p.price ht h z
 
 lemma d_eq {W : Finset S → ℝ} (r : Price W (trivAV ℚ)) (x y : S) :
     (ofPrice r).dist x y = r.d x y :=
@@ -39,7 +40,7 @@ public lemma fill {I : Type} (a b : I → S) (t : I → ℝ)
       (∀ s, (q.pull g).width s = p.width s) ∧
       (∀ x y, q.dist (g x) (g y) = p.dist x y) ∧
       ∀ i, q.Between (t i) (g (a i)) (g (b i)) (z i) := by
-  obtain ⟨_,r,hr,h⟩ := Price.Geometry.insert_many p.price a b t ht
+  obtain ⟨_,r,hr,h⟩ := Price.insert_many p.price a b t ht
   have W (s) : ((ofPrice r).pull Sum.inl).width s = p.width s :=
     congrArg (fun x => WithBot.unbotD 0 x / Real.log 2) (hr _ _)
   refine ⟨_,ofPrice r,Sum.inl, Sum.inr,W,fun x y => ?_,fun i => ?_⟩
@@ -50,6 +51,39 @@ public lemma fill {I : Type} (a b : I → S) (t : I → ℝ)
 public lemma zero_eq {x y : S} (h : p.dist x y = 0) (z : S) :
     p.dist x z = p.dist y z := by
   linarith only [p.dist_comm x y, h, p.dist_triangle x y z, p.dist_triangle y x z]
+
+/-- Rescale toward a fixed point. All geodesic choices agree up to zero distance. -/
+private lemma contract (z : S) {t : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1) :
+    ∃ r : Ice S ℚ, r.width ≤ p.width ∧ ∀ {I : Type} (s : Finset I) (x y : I → S),
+      (∀ i ∈ s, p.Between t z (x i) (y i)) →
+      r.width (s.image x) = p.width (s.image y) / t := by
+  have h : t ∈ Set.Icc (0 : ℝ) 1 := ⟨ht.1.le, ht.2⟩
+  obtain ⟨T, q, g, j, W, D, H⟩ := p.fill (fun _ => z) id _ (fun _ => h)
+  simp only [id_eq] at H
+  refine ⟨rescale (q.pull j) (inv_nonneg.mpr ht.1.le), ?_, ?_⟩
+  · intro s
+    rw [rescale_width, inv_mul_le_iff₀ ht.1]
+    rcases s.eq_empty_or_nonempty with rfl|hs
+    · simp [QPrice.width_empty]
+    have b := q.joint_width s _ _ _ h H
+    simpa only [W, QPrice.pull_width _ (fun _ => g z), Finset.image_const hs,
+      q.width_singleton_na, mul_zero, zero_add] using b
+  intro I s x y a
+  have zero (i : s) : q.dist (j (x i)) (g (y i)) = 0 := by
+    have b := q.joint_dist h (H (x i)) (show q.Between t (g z) (g (x i)) (g (y i)) by
+      simpa only [Between, D] using a i i.property)
+    exact le_antisymm (by simpa [dist_self] using b) (q.dist_nonneg ..)
+  have le (u v : I → T) (hv : ∀ i : s, q.dist (u i) (v i) = 0) :
+      q.width (s.image u) ≤ q.width (s.image v) := by
+    have b := q.joint_width s.attach (v ∘ Subtype.val) (v ∘ Subtype.val) (u ∘ Subtype.val)
+      (show (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 by simp) (fun i => by
+        simp [Between, dist_self, hv i, q.dist_comm (v i) (u i)])
+    simpa only [QPrice.pull_width, ← Finset.image_image, Finset.attach_image_val,
+      sub_zero, one_mul, zero_mul, add_zero] using b
+  rw [rescale_width, QPrice.pull_width, ← W, QPrice.pull_width, Finset.image_image,
+    Finset.image_image, div_eq_inv_mul]
+  exact congrArg (t⁻¹ * ·) (le_antisymm (le _ _ zero)
+    (le _ _ (fun i => (q.dist_comm ..).trans (zero i))))
 
 -- Compare Screen.Chart.quad.
 lemma quad (A x B y : S) :
@@ -113,7 +147,8 @@ lemma snug (Y : S) (v : E) (r : ℝ)
 
 omit flat
 
-@[expose] public def low (x : E) : Duet E ℝ := .toLp _ (x,0)
+@[expose]
+public def low (x : E) : Duet E ℝ := .toLp _ (x, 0)
 
 omit [InnerProductSpace ℝ E] in
 public lemma low_dist_sq (x : E) (a : Duet E ℝ) :
@@ -121,7 +156,7 @@ public lemma low_dist_sq (x : E) (a : Duet E ℝ) :
   simp [Duet.dist_sq, low]
 
 def chord (f : E → S) (Y : S) (A a : Duet E ℝ) (y : S) : Prop :=
-  ∃ x, ∃ t ∈ Set.Icc (0:ℝ) 1, a = lineMap (low x) A t ∧ p.Between t (f x) Y y
+  ∃ x, ∃ t ∈ Set.Icc (0 : ℝ) 1, a = lineMap (low x) A t ∧ p.Between t (f x) Y y
 
 variable {p} {Y y z : S} {A a b : Duet E ℝ}
 variable (hi : ∀ x, p.dist (f x) Y ^ 2 = dist (low x) A ^ 2)
@@ -171,51 +206,105 @@ lemma chord.rigid (h : p.chord f Y A a y) (k : p.chord f Y A b z) :
     ring
 
 public lemma prism [FiniteDimensional ℝ E] [DecidableEq S] [DecidableEq (Duet E ℝ)]
+    (tight : ∀ r : Ice S ℚ, (∀ x y, r.dist (f x) (f y) = dist x y) →
+      r.width ≤ p.width → r.width = p.width)
     (hA : A.snd ≠ 0) {s : Finset E} (hs : s.Nonempty) :
     p.width (s.image f) = width (s.image low) ∧
     p.width (insert Y (s.image f)) = width (insert A (s.image low)) := by
   let C := convexJoin ℝ (Set.range low) {A}
   have hc : Convex ℝ C := by
     refine Convex.convexJoin ?_ (convex_singleton _)
-    rintro _ ⟨x,rfl⟩ _ ⟨v,rfl⟩ α β - - -
+    rintro _ ⟨x, rfl⟩ _ ⟨v, rfl⟩ α β - - -
     exact ⟨α • x + β • v, by apply WithLp.ofLp_injective; ext <;> simp [low]⟩
   have l (x : E) : low x ∈ C :=
-    mem_convexJoin.mpr ⟨_,⟨x,rfl⟩,_,rfl,left_mem_segment ..⟩
+    mem_convexJoin.mpr ⟨_, ⟨x, rfl⟩, _, rfl, left_mem_segment ..⟩
   have u : A ∈ C :=
-    mem_convexJoin.mpr ⟨_,⟨0,rfl⟩,_,rfl,right_mem_segment ..⟩
-  obtain ⟨T,q,g,j,W,D,J⟩ := p.fill (fun i : E × Set.Icc (0 : ℝ) 1 => f i.1) (fun _ => Y)
+    mem_convexJoin.mpr ⟨_, ⟨0, rfl⟩, _, rfl, right_mem_segment ..⟩
+  obtain ⟨T, q, g, j, W, D, J⟩ := p.fill (fun i : E × Set.Icc (0 : ℝ) 1 => f i.1) (fun _ => Y)
     (fun i => i.2.val) (fun i => i.2.prop)
   have ex (a : Duet E ℝ) : ∃ y, (a ∈ C → q.chord (g ∘ f) (g Y) A a y) ∧
       (∀ x, a = low x → y = g (f x)) ∧ (a = A → y = g Y) := by
     by_cases ha : a ∈ Set.range low
-    · obtain ⟨x,rfl⟩ := ha
-      exact ⟨g (f x), fun _ => ⟨x,0, by simp, by simp, by simp [Between,dist_self]⟩,
+    · obtain ⟨x, rfl⟩ := ha
+      exact ⟨g (f x), fun _ => ⟨x, 0, by simp, by simp, by simp [Between, dist_self]⟩,
         fun v e => congrArg (g ∘ f) (congrArg WithLp.fst e),
         fun e => (hA (congrArg WithLp.snd e.symm)).elim⟩
-    have n {y : T} (x) (e : a = low x) : y = g (f x) := (ha ⟨x,e.symm⟩).elim
+    have n {y : T} (x) (e : a = low x) : y = g (f x) := (ha ⟨x, e.symm⟩).elim
     by_cases hb : a = A
-    · exact ⟨_, fun _ => ⟨0,1, by simp, by simp [hb], by simp [Between,dist_self]⟩,
+    · exact ⟨_, fun _ => ⟨0, 1, by simp, by simp [hb], by simp [Between, dist_self]⟩,
         n, fun _ => rfl⟩
     by_cases ht : a ∈ C
-    · obtain ⟨_,⟨x,rfl⟩,_,rfl',hs⟩ := mem_convexJoin.mp ht
+    · obtain ⟨_, ⟨x, rfl⟩, _, rfl', hs⟩ := mem_convexJoin.mp ht
       rw [Set.mem_singleton_iff] at rfl'
       rw [rfl', segment_eq_image_lineMap] at hs
-      obtain ⟨t,ht',e⟩ := hs
-      exact ⟨_,fun _ => ⟨x,t,ht',e.symm,J ⟨x,t,ht'⟩⟩, n, fun e => (hb e).elim⟩
-    · exact ⟨g Y, fun e => (ht e).elim,n,fun _ => rfl⟩
+      obtain ⟨t, ht', e⟩ := hs
+      exact ⟨_, fun _ => ⟨x, t, ht', e.symm, J ⟨x, t, ht'⟩⟩, n, fun e => (hb e).elim⟩
+    · exact ⟨g Y, fun e => (ht e).elim, n, fun _ => rfl⟩
   choose lift h l' u' using ex
   have iso (a) (ha : a ∈ C) (b) (hb : b ∈ C) : q.dist (lift a) (lift b) = dist a b :=
-    chord.rigid (fun _ _ => (D ..).trans (flat ..)) (fun x => by rw [D,hi])
+    chord.rigid (fun _ _ => (D ..).trans (flat ..)) (fun x => by rw [D, hi])
       (h a ha) (h b hb)
   have sl : (↑(s.image low) : Set (Duet E ℝ)) ⊆ C := by
-    rw [Finset.coe_image]; rintro _ ⟨x,-,rfl⟩; exact l x
+    rw [Finset.coe_image]; rintro _ ⟨x, -, rfl⟩; exact l x
   have su : (↑(insert A (s.image low) : Finset _) : Set (Duet E ℝ)) ⊆ C := by
     rw [Finset.coe_insert]; exact Set.insert_subset u sl
+  have interior_ne : (interior C).Nonempty := by
+    let d (x : Duet E ℝ) := x.snd / A.snd
+    have cont : Continuous d := by unfold d; fun_prop
+    have mid : d ((1 / 2 : ℝ) • A) ∈ Set.Ioo 0 1 := by
+      simp only [d, WithLp.smul_snd, smul_eq_mul, mul_div_cancel_right₀ _ hA]
+      norm_num
+    refine ⟨(1 / 2 : ℝ) • A, mem_interior_iff_mem_nhds.mpr ?_⟩
+    refine Filter.mem_of_superset (cont.continuousAt.tendsto (isOpen_Ioo.mem_nhds mid)) ?_
+    intro x hx
+    change d x ∈ Set.Ioo 0 1 at hx
+    let y := (1 - d x)⁻¹ • (x.fst - d x • A.fst)
+    refine mem_convexJoin.mpr ⟨_, ⟨y, rfl⟩, _, rfl, ?_⟩
+    rw [segment_eq_image_lineMap]
+    refine ⟨d x, ⟨hx.1.le, hx.2.le⟩, ?_⟩
+    apply WithLp.ofLp_injective
+    ext <;> simp [AffineMap.lineMap_apply_module, low, y, smul_inv_smul₀ (sub_ne_zero.mpr hx.2.ne'),
+      show d x * A.snd = x.snd from div_mul_cancel₀ _ hA]
+  obtain ⟨o, ho⟩ := interior_ne
+  have exact_on {a : Finset (Duet E ℝ)} (ha : a.Nonempty) (hC : (a : Set _) ⊆ C)
+      {b : Finset S} (e : a.image lift = b.image g) : p.width b = width a := by
+    apply tendsto_nhds_unique _ (q.gaussian_tangent lift iso ha ho)
+    apply tendsto_const_nhds.congr'
+    filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with t ht
+    obtain ⟨r, hr, h⟩ := q.contract (lift o) ht
+    have shrink (u : Finset (Duet E ℝ)) (hu : (u : Set _) ⊆ C) :
+        r.width (u.image lift) = q.width (u.image fun x => lift (lineMap o x t)) / t := by
+      refine h _ _ _ (fun x hx => ?_)
+      have ho' := interior_subset ho
+      have hx' := hu hx
+      have hm := hc.lineMap_mem ho' hx' (show t ∈ Set.Icc (0 : ℝ) 1 from ⟨ht.1.le, ht.2⟩)
+      rw [Between, iso _ ho' _ hm, iso _ hm _ hx', iso _ ho' _ hx',
+        dist_left_lineMap, dist_lineMap_right, Real.norm_of_nonneg ht.1.le,
+        Real.norm_of_nonneg (sub_nonneg.mpr ht.2)]
+      exact ⟨rfl, rfl⟩
+    have fixed : (r.pull g).width = p.width := by
+      apply tight
+      · intro x y
+        have hh := shrink {low x, low y} (by simp [Set.insert_subset_iff, l])
+        have d := iso _ (l x) _ (l y)
+        rw [l' _ x rfl, l' _ y rfl, D, flat] at d
+        have mid (w) := hc.lineMap_mem (interior_subset ho) (l w)
+          (show t ∈ Set.Icc (0 : ℝ) 1 from ⟨ht.1.le, ht.2⟩)
+        simp only [Finset.image_insert, Finset.image_singleton, ← QPrice.dist_eq] at hh
+        rw [l' _ x rfl, l' _ y rfl, iso _ (mid x) _ (mid y), AffineMap.lineMap_apply_module,
+          AffineMap.lineMap_apply_module, dist_add_left, dist_smul₀, Real.norm_of_nonneg ht.1.le,
+          mul_div_cancel_left₀ _ ht.1.ne', ← d] at hh
+        rw [QPrice.pull_dist, hh]
+      · intro u
+        rw [← W, QPrice.pull_width, QPrice.pull_width]
+        exact hr _
+    rw [← congrFun fixed b, QPrice.pull_width, ← e, shrink a hC]
   have e : lift ∘ low = g ∘ f := funext fun x => l' _ _ rfl
   constructor
-  · rw [← W, QPrice.pull_width, Finset.image_image,
-      ← q.gaussian hc lift iso (hs.image low) sl, Finset.image_image, e]
-  · rw [← W, QPrice.pull_width, ← q.gaussian hc lift iso (Finset.insert_nonempty ..) su,
-      Finset.image_insert, Finset.image_insert, Finset.image_image, Finset.image_image, e, u' A rfl]
+  · apply exact_on (hs.image _) sl
+    rw [Finset.image_image, Finset.image_image, e]
+  · apply exact_on (Finset.insert_nonempty ..) su
+    rw [Finset.image_insert, Finset.image_insert, Finset.image_image,
+      Finset.image_image, e, u' A rfl]
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Ice

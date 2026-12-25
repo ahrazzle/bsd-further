@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace RadialView
@@ -43,15 +42,4 @@ theorem length_sized (p : P.Sized s k) (hs : s.Mod G) (U : X.Sub) : U.dim.val �
 end Sized
 end RadialView
 
-namespace Station
-open Params Chassis Sheets Plates Trial Factory
-variable {z : Station} {g : Scale} {n : HitSide} {L H : Slot} {S : HFinset hPrimes}
-variable {κC : HX.Sig z.G} {C : HX z.G κC} {X : C.Obj} {P : RadialView X} {U : X.Sub} {f : HPrime → z.G.R}
-
-namespace LowRead
-variable [z.G.Light S] (a : z.LowRead g n L H S P U f)
-include a
-
-end LowRead
-end Station
 end OAI.NumberTheory.RankCircuits.Square

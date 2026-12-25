@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj
 
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κH : HX.Sig G} {H : HX G κH} {X Y Z X' Y' Z' : H.Obj}
   {s : Obs G}
 
@@ -30,12 +29,8 @@ namespace Portal
 abbrev space {κH : HX.Sig G} (H : HX G κH) :=
   (lawSpace H.Obj).prod (H.zoneSpace.prod H.zoneSpace)
 
-
 instance : Law (Portal X X') (space H) :=
   Law.pull (β := Σ S, (S ⟶ₕ X) × (S ⟶ₕ X')) (fun p => ⟨p.src,p.i,p.j⟩)
-
-instance : AllLegal (Portal X X') :=
-  ⟨fun p I => ⟨legal_all p.src I, legal_all p.i I, legal_all p.j I⟩⟩
 
 @[legal] theorem legal_mk : Legal (@mk G _ H) := by
   legal_intro I X hX X' hX' S hS i hi j hj

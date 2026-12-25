@@ -7,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Product
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 variable {A B D : Amp X} {s t : Set X} {f g : X → ℂ} {C C' : ℝ}
 
@@ -25,12 +23,12 @@ def mirror (A : Amp X) : Amp X :=
     constructor
     · intro f g hf hg
       simp only [star_add]
-      rw [eval_add _ (by fun_prop) (by fun_prop),star_add]
+      rw [eval_add _ (by fun_prop) (by fun_prop), star_add]
     · intro c f hf
       simp only [star_mul']
-      rw [eval_left _ _ (by fun_prop),star_mul',star_star]
-    obtain ⟨_,_,hs,h⟩ := A.bounded
-    exact ⟨_,_,hs,mirrorAux h⟩)
+      rw [eval_left _ _ (by fun_prop), star_mul', star_star]
+    obtain ⟨_, _, hs, h⟩ := A.bounded
+    exact ⟨_, _, hs, mirrorAux h⟩)
 
 lemma mirror_apply (A : Amp X) (hf : Continuous f) :
     A.mirror f = star (A (fun x => star (f x))) := by

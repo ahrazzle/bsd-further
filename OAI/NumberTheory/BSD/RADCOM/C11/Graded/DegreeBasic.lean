@@ -13,23 +13,25 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Length] {γ : Type} [Finite γ]
-    {A : Type*} [AddCommGroup A] [Module ℝ A]
-    {d : Deg C.Cut A} {f : C.Fil γ} {X Y : C.Cut} (s : γ → A)
+variable
+  {C : Sheet} [C.Length]
+  {γ : Type} [Finite γ]
+  {A : Type*} [AddCommGroup A] [Module ℝ A]
+  {d : Deg C.Cut A} {f : C.Fil γ} {X Y : C.Cut}
+  (s : γ → A)
 
 section Basic
 variable (d f)
 
-theorem gradeFil_reg :
-    (d.gradeFil f s).Reg X ↔ f.stack.Split X ∧ ∀ i, d.Reg (f.pull i X) := Iff.rfl
+theorem gradeFil_reg : (d.gradeFil f s).Reg X ↔ f.stack.Split X ∧ ∀ i, d.Reg (f.pull i X) := Iff.rfl
 
-theorem gradeFil_deg_zero [Fintype γ] (X : C.Cut) :
-    (d.gradeFil f 0).deg X = ∑ i, (d.deg (f.pull i X) - d.deg (f.lo i)) := by
+theorem gradeFil_deg_zero [Fintype γ] (X : C.Cut)
+    : (d.gradeFil f 0).deg X = ∑ i, (d.deg (f.pull i X) - d.deg (f.lo i)) := by
   simp [gradeFil_deg]
 
-theorem gradeFil_add_shift [Fintype γ] (t : γ → A) (X : C.Cut) :
-    (d.gradeFil f (s + t)).deg X =
-      (d.gradeFil f s).deg X + ∑ i, (len (f.pull i X) - len (f.lo i)) • t i := by
+theorem gradeFil_add_shift [Fintype γ] (t : γ → A) (X : C.Cut)
+    : (d.gradeFil f (s + t)).deg X
+      = (d.gradeFil f s).deg X + ∑ i, (len (f.pull i X) - len (f.lo i)) • t i := by
   rw [gradeFil_deg, gradeFil_deg, ← Finset.sum_add_distrib]
   simp only [Pi.add_apply, smul_add, add_assoc]
 
@@ -43,13 +45,13 @@ section Basic
 
 variable (d)
 
-theorem gradeFil_deg_full [Fintype γ] (hf : f.Valid) :
-    (d.gradeFil f s).deg f.gr.full =
-      ∑ i, (d.deg (f.hi i) - d.deg (f.lo i) + (len (f.hi i) - len (f.lo i)) • s i) := by
+theorem gradeFil_deg_full [Fintype γ] (hf : f.Valid)
+    : (d.gradeFil f s).deg f.gr.full
+      = ∑ i, (d.deg (f.hi i) - d.deg (f.lo i) + (len (f.hi i) - len (f.lo i)) • s i) := by
   simp only [gradeFil_deg, hf.pull_full]
 
-theorem gradeFil_deg_full_zero [LinearOrder γ] (hf : f.Chain) :
-    (d.gradeFil f 0).deg f.gr.full = d.deg f.base.full - d.deg ⊥ := by
+theorem gradeFil_deg_full_zero [LinearOrder γ] (hf : f.Chain)
+    : (d.gradeFil f 0).deg f.gr.full = d.deg f.base.full - d.deg ⊥ := by
   let := Fintype.ofFinite γ
   simp only [gradeFil_deg_zero, hf.pull_full]
   exact hf.telesc d.deg
@@ -60,14 +62,12 @@ variable {s}
 
 theorem gradeFil_split (hx : (d.gradeFil f s).Reg X) : f.stack.Split X := hx.1
 
-theorem gradeFil_host (hx : (d.gradeFil f s).Reg X) : X ≤ f.gr.full :=
-  (gradeFil_split hx).le_full
+theorem gradeFil_host (hx : (d.gradeFil f s).Reg X) : X ≤ f.gr.full := (gradeFil_split hx).le_full
 
 namespace Filters
 
 omit [C.Length] [AddCommGroup A] [Module ℝ A] in
-theorem map (h : d.Filters f) {B : Type*} (u : A → B) : (d.map u).Filters f :=
-  ⟨h.valid, h.lo, h.hi⟩
+theorem map (h : d.Filters f) {B : Type*} (u : A → B) : (d.map u).Filters f := ⟨h.valid, h.lo, h.hi⟩
 
 theorem reg_bot (h : d.Filters f) (s : γ → A) : (d.gradeFil f s).Reg ⊥ :=
   ⟨f.stack.split_bot, fun i => by rw [Fil.pull_bot]; exact h.lo i⟩
@@ -82,23 +82,30 @@ namespace Law
 variable [Preorder A] (hd : d.Law) (hf : d.Filters f)
 include hd hf
 
-theorem gradeFil_reg_cut (s : γ → A) (hx : d.Reg X) :
-    (d.gradeFil f s).Reg (f.cut X) :=
-  ⟨f.split_cut _, fun i => by
+theorem gradeFil_reg_cut (s : γ → A) (hx : d.Reg X) : (d.gradeFil f s).Reg (f.cut X) := ⟨
+  f.split_cut _,
+  fun i => by
     rw [hf.valid.pull_cut]
-    exact hd.sup (hd.inf hx (hf.hi i)) (hf.lo i)⟩
+    exact hd.sup (hd.inf hx (hf.hi i)) (hf.lo i)
+⟩
 
 variable [IsOrderedAddMonoid A]
 
 theorem gradeFil (s : γ → A) : (d.gradeFil f s).Law where
   bot := hf.reg_bot s
   deg_bot := gradeFil_deg_bot ..
-  sup hx hy := ⟨(gradeFil_split hx).sup (gradeFil_split hy), fun i => by
-    rw [hf.valid.pull_sup]
-    exact hd.sup (hx.2 i) (hy.2 i)⟩
-  inf hx hy := ⟨(gradeFil_split hx).inf (gradeFil_split hy), fun i => by
-    rw [hf.valid.pull_inf i hx.1 hy.1]
-    exact hd.inf (hx.2 i) (hy.2 i)⟩
+  sup hx hy := ⟨
+    (gradeFil_split hx).sup (gradeFil_split hy),
+    fun i => by
+      rw [hf.valid.pull_sup]
+      exact hd.sup (hx.2 i) (hy.2 i)
+  ⟩
+  inf hx hy := ⟨
+    (gradeFil_split hx).inf (gradeFil_split hy),
+    fun i => by
+      rw [hf.valid.pull_inf i hx.1 hy.1]
+      exact hd.inf (hx.2 i) (hy.2 i)
+  ⟩
   supermod {X Y} hx hy := by
     let := Fintype.ofFinite γ
     simp only [gradeFil_deg, ← Finset.sum_add_distrib]
@@ -108,8 +115,8 @@ theorem gradeFil (s : γ → A) : (d.gradeFil f s).Law where
     conv_rhs => rw [add_add_add_comm, sub_add_sub_comm, ← add_smul, sub_add_sub_comm, len_val]
     exact add_le_add (sub_le_sub (hd.supermod (hx.2 i) (hy.2 i)) le_rfl) le_rfl
 
-theorem le_gradeFil [LinearOrder γ] (hc : f.Chain) (hx : d.Reg X) (hu : X ≤ f.base.full) :
-    d.deg X ≤ (d.gradeFil f 0).deg (f.cut X) := by
+theorem le_gradeFil [LinearOrder γ] (hc : f.Chain) (hx : d.Reg X) (hu : X ≤ f.base.full)
+    : d.deg X ≤ (d.gradeFil f 0).deg (f.cut X) := by
   let := Fintype.ofFinite γ
   have e := hc.telesc (d.deg <| X ⊓ ·)
   rw [inf_eq_left.mpr hu, inf_bot_eq, hd.deg_bot, sub_zero] at e

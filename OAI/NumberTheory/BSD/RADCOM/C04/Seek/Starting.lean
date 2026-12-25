@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Edge
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 
 /-!
 # Starting costs
@@ -62,7 +62,7 @@ namespace Ready
 variable (h : s.Ready)
 include h
 
-lemma slack_pos : 0 < slack s.n := by pmoney h only
+lemma slack_pos : 0 < slack s.n := by lcash only [h.huge, h.g_le, h.N_lo] unfold [slack]
 
 /-- Initial price estimate at torsion. -/
 lemma pool_tor {deck} (tor : ∀ c ∈ deck, s.Tor c)
@@ -109,8 +109,8 @@ lemma eventually_cheap {f} (hf : s.A.h f ≠ ⊤) :
   have a := lift_bound h pos hc (t / size f)
   rw [div_mul_cancel₀ _ pos.ne'] at a
   refine a.trans (WithTop.coe_le_coe.mpr (le_trans ?_ hM))
-  have d : dens (t / size f) ≤ 1 := by rw [dens_eq]; money only
-  money only [d,dens_pos (t / size f),pos]
+  have d : dens (t / size f) ≤ 1 := by rw [dens_eq]; lcash only [Real.pi_pos, Real.two_le_pi, Real.pi_le_four]
+  lcash only [d, dens_pos (t / size f), pos]
 
 lemma sim_cheap {f : Sim E g} (valid : f.Valid s.W s.k) :
     ∀ᶠ M in atTop, s.Cheap M (s.S.sim f) :=
@@ -139,7 +139,7 @@ private lemma join_bill {ι : Type*} (f : ι → s.B.L) {p : ℝ}
       (le _ (Finset.mem_insert_self ..))
       (ih (fun _ hj => le _ (Finset.mem_insert_of_mem hj))))
 
-lemma tiny [Bins] {ε : ℝ} (he : 0 < ε) :
+lemma tiny {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ x in atBot, ∀ {todo deck}, s.Usable todo deck →
       (∀ c ∈ deck, s.Tor c) → (∀ c ∈ deck, c.x ≤ x) →
       s.B.ht (s.peak deck 0) ≤ ↑(ε * s.weight todo : ℝ) := by
@@ -147,7 +147,7 @@ lemma tiny [Bins] {ε : ℝ} (he : 0 < ε) :
     (div_pos he (pow_pos h.Tp 10)))).mono ?_
   intro x hx todo deck u tor base
   replace hx : exp x ≤ ε / T g s.n ^ 10 := hx
-  have w : Window s.n 0 := by pmoney h only
+  have w : Window s.n 0 := by lcash only [h.huge, h.g_le] unfold [Window]
   refine (join_bill (s.hit 0) (p := s.q * exp x * T g s.n ^ 5) _ ?_).trans
     (WithTop.coe_le_coe.mpr ?_)
   · intro a ha
@@ -155,8 +155,14 @@ lemma tiny [Bins] {ε : ℝ} (he : 0 < ε) :
     have pos := mul_pos (exp_pos x) h.Wp
     obtain ⟨light,cost⟩ := h.hit_bill small pos (h.pool_tor tor base _ ha) w
     rw [h.bill_eq pos light, WithTop.coe_le_coe]
-    pmoney h only [cost,h.hit_le small w]
-  · pmoney h only [h.volume_bound u,h.wp todo,hx]
+    have a : s.bill (exp x * s.W) (s.hit 0 a) ≤ s.q * N s.n := by
+      apply cost.trans
+      apply add_le_halves
+      · lcash only [h.hit_le small w, h.N_huge, h.qp]
+      · lcash only [h.N_huge, h.qp]
+    apply le_trans (mul_le_mul_of_nonneg_right a (mul_pos pos h.Λp).le)
+    lcash only [h.Λ_hi, h.Λp, h.WBox.2, h.Wp, h.n_pow, h.qp, h.T_lo, h.huge]
+  · lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.volume_bound u, h.wp todo, hx]
 
 end Ready
 end Play
@@ -170,7 +176,7 @@ lemma finite_ready : {j | (s.play j).Ready}.Finite := by
   change (s.play j).Ready at hj
   exact_mod_cast (hj.scale i).trans (Real.log_le_self hj.np.le)
 
-theorem start [AngleAPI.{1,0}] [Bins] (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j) :
+theorem start [AngleAPI.{1,0}] (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j) :
     ∃ x, ∀ j, (s.play j).Ready →
       ∀ {todo deck}, (s.play j).Usable todo deck →
       (∀ c ∈ deck, s.Tor c) → (∀ c ∈ deck, c.x ≤ x) →

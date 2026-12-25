@@ -22,8 +22,9 @@ variable {I : Type}
 def BiDir.subst (B : BiDir) : mp (I × Fin 2) ⟶ mp (I × Fin 2) :=
   axes fun ij => B.z ij.2 • axis (ij.1, 0) + B.w ij.2 • axis (ij.1, 1)
 
-theorem BiDir.subst_axis (B : BiDir) (i : I) (j) :
-    B.subst ≫ axis (i,j) = B.z j • axis (i, 0) + B.w j • axis (i, 1) := rfl
+theorem BiDir.subst_axis (B : BiDir) (i : I) (j)
+    : B.subst ≫ axis (i, j) = B.z j • axis (i, 0) + B.w j • axis (i, 1) :=
+  rfl
 
 lemma bundle_pull_comp {X Y Z : Space KB} {I : Type} [Fintype I] [DecidableEq I]
     (U : Bundle X I) (u : Z ⟶ Y) (v : Y ⟶ X) :
@@ -32,7 +33,7 @@ lemma bundle_pull_comp {X Y Z : Space KB} {I : Type} [Fintype I] [DecidableEq I]
 variable [Fintype I]
 
 def axisLine : MonoWord I →+ Line (mp (I × Fin 2)) :=
-  (Line.pullAdd (rename (fun i => (i,0)))).comp monoLine
+  (Line.pullAdd (rename (fun i => (i, 0)))).comp monoLine
 
 lemma axisLine_of (a : Channel I) :
     axisLine (FreeAbelianGroup.of a) = theta.pull (markG a (fun i => axis (i,0))) := by
@@ -40,12 +41,14 @@ lemma axisLine_of (a : Channel I) :
   rw [monoLine_of, ← Line.pull_comp, comp_markG]
   rfl
 
-def Slides {κ : Type} [Fintype κ] [DecidableEq κ]
-    (U : Bundle (mp (I × Fin 2)) κ)
-    (B : BiDir) (D : ℤ) (T : MonoWord I) : Prop :=
-  ∃ F, ∀ n : ℤ, ∃ g ∈
-    (U.pull (B.slide (n * D)).subst).hom
-      ((U.pull B.subst).twist (n • F + n^2 • axisLine T)),
-    IsUnit g
+def Slides
+    {κ : Type} [Fintype κ] [DecidableEq κ]
+    (U : Bundle (mp (I × Fin 2)) κ) (B : BiDir) (D : ℤ) (T : MonoWord I)
+    : Prop :=
+  ∃ F, ∀ n : ℤ,
+    ∃ g
+        ∈ (U.pull (B.slide (n * D)).subst).hom
+          ((U.pull B.subst).twist (n • F + n ^ 2 • axisLine T)),
+      IsUnit g
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

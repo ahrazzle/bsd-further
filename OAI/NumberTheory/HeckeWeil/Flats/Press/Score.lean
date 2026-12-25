@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Pack
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Discrepancy
 
 /-! The uncentered quadratic score suffices to pick a mix. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -102,10 +102,13 @@ lemma stream_energy : ∑ a, ∑ x, f.streams a x ^ 2 ≤ 2 * f.energy := by
   exact sum_le_sum fun p _ =>
     mul_le_mul_of_nonneg_left (by exact_mod_cast f.load_one ..) (by positivity)
 
-/-- Pick mixer minimizing total score within short deck; this minimizes summed variance, so
-meets mixing target. -/
-theorem mixed_pack (he : n = h + k) (best : ∀ i, (∑ b, f.bank m b) ≤
-    ∑ b, f.bank (Mix.deck he l i) b) : (f.pack m.get).Mixed := by
+/--
+Pick mixer minimizing total score within short deck; this minimizes summed variance, so
+meets mixing target.
+-/
+theorem mixed_pack
+    (he : n = h + k) (best : ∀ i, (∑ b, f.bank m b) ≤ ∑ b, f.bank (Mix.deck he l i) b)
+    : (f.pack m.get).Mixed := by
   rw [Mixed, loss_pack, energy_pack]
   refine (m.best_variance he f.streams ?_).trans ?_
   · intro i

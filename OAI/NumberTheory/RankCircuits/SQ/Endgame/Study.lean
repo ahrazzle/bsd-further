@@ -10,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng.Tableau
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
@@ -21,14 +18,12 @@ variable (t : Tableau k I)
 
 
 /-- A run to probe with given targets, and choice of draws in its responses. -/
-structure Study (t : Tableau k I) [Soundness] [Tight] where
+structure Study (t : Tableau k I) where
   u : t.game.Run
   draw : pack I → t.game.game.D
   high (i) : t.Target i (u.target (main i))
   low (j) : t.Pose j (u.target (anchor j))
   select : u.Select draw
-
-variable [Soundness] [Tight]
 
 namespace Study
 

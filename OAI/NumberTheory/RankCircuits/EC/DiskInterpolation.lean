@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.DiskMax
 
@@ -60,7 +61,7 @@ lemma ell_mult {f} (hf : E.T.Ell D f) (h0 : f 0 = 0) :
     have a := vL _ hx
     rw [eB _ hx,map_mul,metric] at a
     rw [weight_zero,Int.cast_sub,Int.cast_zero,Int.cast_one,zero_sub,neg_one_mul]
-    mist only [p,a,good]
+    lcash only [p,a,good]
 
   have n0 : B 0 ≠ 0 := by
     intro eq
@@ -69,11 +70,11 @@ lemma ell_mult {f} (hf : E.T.Ell D f) (h0 : f 0 = 0) :
       filter_upwards [E.rim_lt w r,E.rim_gt w hr] with x hx p
       exact (m x hx p).le
     obtain ⟨x,hx,p⟩ := ((E.rim_lt w r).and (E.rim_gt w hr)).exists
-    mist only [E.schwarz w good hr hr1 hB eq mn hx,m x hx p,hx,hr]
+    cash only [E.schwarz w good hr hr1 hB eq mn hx,m x hx p,hx,hr]
   have nb x (hx : x ∈ pr ⁻¹' D) : B x ≠ 0 := by
     by_cases h : pr x = 0
     · exact (hB.zero_iff hx z (by simpa)).not.mpr n0
-    mist +canonProp only [m x hx (E.rho_pos w h)]
+    xtrop +cash +canonProp only [m x hx (E.rho_pos w h)]
   have ratio : E.T.Regular 0 0 (pr ⁻¹' D) (fun x ↦ N x / B x) := by simpa using hN.div hB nb
   refine ⟨_,ratio.to_ell,fun P hp ↦ ?_⟩
   have u : P.up ∈ pr ⁻¹' D := by simpa [pr_up,Set.mem_preimage]
@@ -93,7 +94,7 @@ lemma ell_step {f} (hf : E.T.Ell D f) {A : ℝ} (b : ∀ P, E.rho w P < r → w.
     ((E.rim_lt w r).and (E.rim_gt w hr))).exists
   have c := E.ell_lipschitz w good hr hr1 hf b hy (Q := 0) (by simpa)
   rw [e _ hy,map_mul,vL _ hy,sub_zero] at c
-  mist only [p,h,c]
+  cash only [p,h,c]
 
 lemma ell_interp {f} (hf : E.T.Ell D f) {A : ℝ} (b : ∀ P, E.rho w P < r → w.v (f P) ≤ A)
     (n : ℕ) :
@@ -112,7 +113,7 @@ lemma ell_interp {f} (hf : E.T.Ell D f) {A : ℝ} (b : ∀ P, E.rho w P < r → 
     · rintro (_|i) hi
       · simpa [c'] using b 0 (by simpa)
       · simp only [c',pow_succ]
-        mist only [bc i (by omega)]
+        lcash only [bc i (by omega)]
     have u : (∑ i ∈ Finset.range (n+1), c' i * L P ^ i) =
         f 0 + L P * ∑ i ∈ Finset.range n, c i * L P ^ i := by
       rw [Finset.sum_range_succ', Finset.mul_sum, add_comm]
@@ -123,7 +124,7 @@ lemma ell_interp {f} (hf : E.T.Ell D f) {A : ℝ} (b : ∀ P, E.rho w P < r → 
         simp only [c',pow_succ]
         ring
     rw [u,e P hp,add_sub_add_left_eq_sub,←mul_sub,map_mul,vL _ hp,pow_succ]
-    mist only [h P hp,hr]
+    cash only [h P hp,hr]
 
 end Geo
 end OAI.NumberTheory.RankCircuits.EC

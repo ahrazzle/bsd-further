@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Defs
@@ -37,6 +38,19 @@ variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
 def cap (p : Param) (c : Load) := ∑ j ∈ c.s, c.w j * p.L^2
 
 def beta (p : Param) (t : Torch W R ι κ) := p.P * p.alpha / 0.1 * t.gen.size
+
+/-- `L = 100 log X ≤ 100 X`, since `log X ≤ X - 1`. -/
+theorem L_le_hundred_X (p : Param) : p.L ≤ 100 * p.X := by
+  have := Real.log_le_sub_one_of_pos p.X_pos
+  unfold Param.L Param.h
+  linarith
+
+/-- `X = 2 ^ t` with `t ≥ 10 ^ 100`, so `X ≥ 2 ^ 17 ≥ 10 ^ 5`. -/
+theorem ten_pow_five_le_X (p : Param) : (10 : ℝ) ^ 5 ≤ p.X :=
+  calc (10 : ℝ) ^ 5 ≤ 2 ^ 17 := by norm_num
+    _ ≤ 2 ^ p.t :=
+        pow_le_pow_right₀ (by norm_num) ((by norm_num : 17 ≤ 10 ^ 100).trans p.t_ge)
+    _ = p.X := p.X_eq.symm
 
 def base (L : Lodge W R) (t : Torch W R ι κ) (price : Load → Price W R) : Addr → W.C.Ob
   | packet _ => L.pkt
@@ -112,10 +126,23 @@ theorem size_pos : 0 < t.gen.size := zero_lt_one.trans_le b.size_lb
 
 theorem beta_bounds : 0 ≤ beta p t ∧ beta p t ≤ p.P^2 := by
   unfold beta
-  constructor
-  · exact mul_nonneg (by money) b.size_pos.le
-  · refine (mul_le_mul_of_nonneg_left b.torch.size.2 (by money)).trans ?_
-    money
+  have hc : 0 ≤ p.P * p.alpha / 0.1 := div_nonneg (mul_pos p.P_pos p.alpha_pos).le (by norm_num)
+  refine ⟨mul_nonneg hc b.size_pos.le, (mul_le_mul_of_nonneg_left b.torch.size.2 hc).trans ?_⟩
+  -- With `L ≤ 100 X` and `10 ^ 5 ≤ X`:
+  -- `10 T L ^ 2 ≤ 10 ^ 5 X ^ 32 ≤ X ^ 33 ≤ X ^ 100 = P`.
+  have hT : 10 * p.T * p.L ^ 2 ≤ p.P :=
+    calc 10 * p.T * p.L ^ 2 ≤ 10 * p.X ^ 30 * (100 * p.X) ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ p.L_pos.le (L_le_hundred_X p) 2)
+            (mul_nonneg (by norm_num) (pow_nonneg p.X_pos.le 30))
+      _ = 10 ^ 5 * p.X ^ 32 := by ring
+      _ ≤ p.X * p.X ^ 32 :=
+          mul_le_mul_of_nonneg_right (ten_pow_five_le_X p) (pow_nonneg p.X_pos.le 32)
+      _ = p.X ^ 33 := by ring
+      _ ≤ p.X ^ 100 := pow_le_pow_right₀ p.one_lt_X.le (by norm_num)
+  calc p.P * p.alpha / 0.1 * p.L = p.P * (10 * p.T * p.L ^ 2) := by
+        rw [show (0.1 : ℝ) = 1 / 10 by norm_num, Param.alpha]; ring
+    _ ≤ p.P * p.P := mul_le_mul_of_nonneg_left hT p.P_pos.le
+    _ = p.P ^ 2 := by ring
 
 end Board
 end OAI.NumberTheory.BSD.RADCOM.C14.Shelf

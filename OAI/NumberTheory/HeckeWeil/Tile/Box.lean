@@ -2,7 +2,6 @@
 module
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
-public import OAI.NumberTheory.HeckeWeil.Interp.Common
 
 /-!
 # Integral boxes
@@ -13,12 +12,25 @@ noncomputable section
 
 open NumberField Real
 open scoped Classical
-namespace OAI.NumberTheory.HeckeWeil.Tile
+namespace OAI.NumberTheory.HeckeWeil
+
+section
+variable (K : Type*) [Field K] [NumberField K]
+
+/-- Absolute degree of `K` as a real number. -/
+def absDeg : ℝ := Module.finrank ℚ K
+
+theorem one_le_absDeg : 1 ≤ absDeg K := by
+  unfold absDeg; exact_mod_cast (Module.finrank_pos : 0 < Module.finrank ℚ K)
+
+theorem absDeg_pos : 0 < absDeg K := zero_lt_one.trans_le (one_le_absDeg K)
+end
+
+namespace Tile
 variable {K : Type} [Field K] [NumberField K]
 
 /-- Integral basis indices. -/
-abbrev I (K : Type) [Field K] [NumberField K] :=
-  Module.Free.ChooseBasisIndex ℤ (𝓞 K)
+abbrev I (K : Type) [Field K] [NumberField K] := Module.Free.ChooseBasisIndex ℤ (𝓞 K)
 
 variable (K)
 
@@ -26,12 +38,10 @@ lemma card_I : Fintype.card (I K) = Module.finrank ℚ K :=
   (Module.finrank_eq_card_basis (integralBasis K)).symm
 
 /-- Integral basis coordinates. -/
-def coord : 𝓞 K ≃+ (I K → ℤ) :=
-  (RingOfIntegers.basis K).equivFun.toAddEquiv
+def coord : 𝓞 K ≃+ (I K → ℤ) := (RingOfIntegers.basis K).equivFun.toAddEquiv
 
 /-- Minkowski embedding. -/
-def arch : 𝓞 K →+* mixedEmbedding.mixedSpace K :=
-  (mixedEmbedding K).comp (algebraMap (𝓞 K) K)
+def arch : 𝓞 K →+* mixedEmbedding.mixedSpace K := (mixedEmbedding K).comp (algebraMap (𝓞 K) K)
 
 /-- Same basis over ℝ. -/
 def lin : mixedEmbedding.mixedSpace K ≃L[ℝ] (I K → ℝ) :=
@@ -59,8 +69,7 @@ lemma norm_arch_le (x : 𝓞 K) (r : ℝ) :
 variable (K)
 
 /-- Coordinate distortion. -/
-def cd : ℝ :=
-  max 1 (max ‖(lin K).toContinuousLinearMap‖ ‖(lin K).symm.toContinuousLinearMap‖)
+def cd : ℝ := max 1 (max ‖(lin K).toContinuousLinearMap‖ ‖(lin K).symm.toContinuousLinearMap‖)
 
 lemma one_le_cd : 1 ≤ cd K := le_max_left ..
 
@@ -97,8 +106,7 @@ variable {n m : ℕ}
 lemma code_apply (x : 𝓞 K) (i) : code K n x i = coord K x i := rfl
 
 /-- Centered representatives. -/
-def read (a : Box K n) : 𝓞 K :=
-  (coord K).symm fun i => (a i).valMinAbs
+def read (a : Box K n) : 𝓞 K := (coord K).symm fun i => (a i).valMinAbs
 
 @[simp] lemma coord_read (a : Box K n) (i) :
     coord K (read a) i = (a i).valMinAbs :=
@@ -141,4 +149,5 @@ lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
   rw [map_nsmul, AddEquiv.apply_symm_apply]
   ext i; rw [Pi.smul_apply, nsmul_eq_mul, hz i]
 
-end OAI.NumberTheory.HeckeWeil.Tile
+end Tile
+end OAI.NumberTheory.HeckeWeil

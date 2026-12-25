@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Receipt
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Cut
@@ -39,7 +40,7 @@ lemma Part.tone (f : Part q a) (x : q.Entry)
     (st : Stain x.packet f.src y g)
     (i : t.RowLabel r) (z : a.src.slot) (φ : Wind.Face (Housing.Axis t.d))
     (h : ∀ s ∈ t.site i.2 (a.src.cell z), φ (Wind.dir s) ≤ 0) :
-    solo (Kit.st y.desk.2) t.frame
+    solo (XKit.st y.desk.2) t.frame
       (t.pitch r (a := a.src) i z ∘ g ∘ y.signal) φ = 0 := by
   apply le_antisymm _ (solo_nonneg ..)
   apply (st t.frame (t.pitch r (a := a.src) i z) φ).trans

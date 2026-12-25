@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -50,7 +50,7 @@ structure Reach (x : ℝ) (X : (V ×ₕ V).Flag) : Prop where
 lemma fits : s.origin.Fits t.h := s.main_fits.prod s.mem_fits
 
 lemma close :
-    Span s.mem ((p.M 0).move (p.Y (std (φ d r.val)))) (20*room d q K) :=
+    Span s.mem ((p.M 0).move (p.Y (std (r.val : ℝ)))) (20*room d q K) :=
   s.mem_in.touch ((s.run.approx _ r.isLt.le).move _)
 
 

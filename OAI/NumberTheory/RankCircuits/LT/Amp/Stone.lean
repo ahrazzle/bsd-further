@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Defs
@@ -20,9 +21,9 @@ structure Tests (P : (X → ℂ) → Prop) : Prop where
   conj : ∀ ⦃f⦄, P f → P (fun x => star (f x))
 
 inductive Span (P : (X → ℂ) → Prop) : (X → ℂ) → Prop
-| of {f : X → ℂ} : P f → Span P f
-| left (c : ℂ) {f : X → ℂ} : Span P f → Span P (fun x => c * f x)
-| add {f g : X → ℂ} : Span P f → Span P g → Span P (fun x => f x + g x)
+  | of {f : X → ℂ} : P f → Span P f
+  | left (c : ℂ) {f : X → ℂ} : Span P f → Span P (fun x => c * f x)
+  | add {f g : X → ℂ} : Span P f → Span P g → Span P (fun x => f x + g x)
 
 variable {P : (X → ℂ) → Prop}
 
@@ -52,15 +53,15 @@ lemma Span.mul (hf : Span P f) (hg : Span P g) (T : Tests P) :
 def Tests.alg (T : Tests P) (p : s → Y) : StarSubalgebra ℂ C(Y,ℂ) where
   carrier := {u | ∃ f, Span P f ∧ ∀ x : s, u (p x) = f x}
   mul_mem' := by
-    rintro _ _ ⟨_,h,e⟩ ⟨_,h',e'⟩
-    exact ⟨_,h.mul h' T, fun x => by rw [ContinuousMap.mul_apply,e,e']⟩
+    rintro _ _ ⟨_, h, e⟩ ⟨_, h', e'⟩
+    exact ⟨_, h.mul h' T, fun x => by rw [ContinuousMap.mul_apply, e, e']⟩
   add_mem' := by
-    rintro _ _ ⟨_,h,e⟩ ⟨_,h',e'⟩
-    exact ⟨_,h.add h', fun x => by rw [ContinuousMap.add_apply,e,e']⟩
-  algebraMap_mem' c := ⟨_,Span.left c (.of T.one), fun _ => (mul_one c).symm⟩
+    rintro _ _ ⟨_, h, e⟩ ⟨_, h', e'⟩
+    exact ⟨_, h.add h', fun x => by rw [ContinuousMap.add_apply, e, e']⟩
+  algebraMap_mem' c := ⟨_, Span.left c (.of T.one), fun _ => (mul_one c).symm⟩
   star_mem' := by
-    rintro _ ⟨_,h,e⟩
-    exact ⟨_,h.conj T, fun x => congrArg star (e x)⟩
+    rintro _ ⟨_, h, e⟩
+    exact ⟨_, h.conj T, fun x => congrArg star (e x)⟩
 
 /-- Approximation of functions separated by tests on a compact. -/
 lemma Tests.approx (T : Tests P) (hs : IsCompact s)

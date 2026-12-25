@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Spray
@@ -16,7 +17,6 @@ open scoped MatrixGroups ComplexConjugate
 open Matrix Complex
 open scoped Real Manifold
 
-
 def pivot (C : ℚ) (p : ℕ) : G := gl !![0, -(p:ℚ)⁻¹; C*p, 0]
 
 variable {C : ℚ} {p : ℕ}
@@ -28,7 +28,7 @@ lemma val_pivot (c : 0 < C) (h : 0 < p) :
 lemma pos_pivot (c : 0 < C) (h : 0 < p) :
     0 < (pivot C p).det.val := by simp [val_pivot c h]; positivity
 
-def hookK (C : ℚ) (μ : ℂ) := -I * μ / √(C:ℝ)
+def hookK (C : ℚ) (μ : ℂ) := -I * μ / √(C : ℝ)
 
 namespace Shunt
 variable {E : Echo} {μ : ℂ}

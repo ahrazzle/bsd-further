@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous
-set_option synthInstance.maxSize 4096
 
 variable {I J : NSA.Obj.{0}}
 
@@ -59,18 +58,6 @@ abbrev Gentle : z.Z.Pt → Prop := z.Mellow (tileColor z.E)
 variable {z} {c : ToneSpace z.E ⟶ᵢ I} {X Y : z.Z.Pt}
 
 namespace Mellow
-
-theorem shift (h : z.Mellow c X) (s) : z.Mellow c (X.shift s) := by
-  intro u a k; rw [(z.sound u).map_shift,h u a k]
-
-theorem play (h : z.Mellow c X) {f} (hf : f ∈ z.sounds) : z.Mellow c (f X) := by
-  intro u a k
-  change (z.sound u * f) X = _
-  rw [(z.sounds_comm _ (z.mem_sounds a) _ hf).eq]
-  exact congrArg f (h u a k)
-
-theorem sound (h : z.Mellow c X) {u} (a : Vivid u) : z.Mellow c (z.sound u X) :=
-  h.play (z.mem_sounds a)
 
 theorem prox {L} (h : Loss.Mute z.sounds L) (w) {P : Pin → z.Z.Pt}
     (g : ∀ p, z.Mellow c (P p)) : z.Mellow c (L.prox w P) := by

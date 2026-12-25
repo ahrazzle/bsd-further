@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Row
 /-!
@@ -15,37 +16,19 @@ private lemma supplement_aux {F V ι : Type*} [Field F] [AddCommGroup V] [Module
       S ⊔ Submodule.span F (v '' I) = S ⊔ Submodule.span F (Set.range v) ∧
       Disjoint S (Submodule.span F (v '' I)) ∧
       Module.finrank F (Submodule.span F (v '' I)) = I.ncard := by
-  classical
-  let R I := S ⊔ Submodule.span F (v '' I)
-  let P := {I : Set ι | Module.finrank F S + I.ncard ≤ Module.finrank F (R I)}
-  have hp : P.Nonempty := ⟨∅, by simp [P,R]; exact Submodule.finrank_mono le_sup_left⟩
-  obtain ⟨I,hI,hmax⟩ := Set.Finite.exists_maximalFor id P P.toFinite hp
-  change Module.finrank F S + I.ncard ≤ Module.finrank F (R I) at hI
-  have hle : Module.finrank F (Submodule.span F (v '' I)) ≤ I.ncard := by
-    cases nonempty_fintype ι
-    refine le_trans (finrank_span_le_card _) ?_
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
-    exact Set.ncard_image_le I.toFinite
-  have hr := S.finrank_sup_add_finrank_inf_eq (Submodule.span F (v '' I))
-  refine ⟨I,?_, disjoint_iff.mpr (Submodule.finrank_eq_zero.mp (by unfold R at hI; omega)),
-    by unfold R at hI; omega⟩
-  apply le_antisymm (sup_le_sup_left (Submodule.span_mono (Set.image_subset_range ..)) _)
-  refine sup_le le_sup_left (Submodule.span_le.mpr ?_)
-  rintro _ ⟨i,rfl⟩
-  have mem (J : Set ι) (hi : i ∈ J) : v i ∈ R J :=
-    Submodule.mem_sup_right (Submodule.subset_span ⟨i,hi,rfl⟩)
-  change v i ∈ R I
-  by_contra h
-  have hi := mt (mem I) h
-  have hlt : R I < R (insert i I) :=
-    ⟨sup_le_sup le_rfl (Submodule.span_mono <| Set.image_mono <| Set.subset_insert ..),
-      fun hh => h (hh (mem _ <| Set.mem_insert ..))⟩
-  have hP : insert i I ∈ P := by
-    unfold P
-    rw [Set.mem_ofPred_eq, Set.ncard_insert_of_notMem hi]
-    have := Submodule.finrank_lt_finrank_of_lt hlt
-    omega
-  exact hi ((show insert i I ⊆ I from hmax hP (Set.subset_insert ..)) (Set.mem_insert ..))
+  obtain ⟨I, -, -, sp, li⟩ := exists_linearIndepOn_extension
+    (linearIndepOn_empty F (S.mkQ ∘ v)) (Set.empty_subset Set.univ)
+  have li' : LinearIndepOn F v I := .of_comp S.mkQ li
+  refine ⟨I, le_antisymm (sup_le_sup_left (Submodule.span_mono (Set.image_subset_range ..)) _)
+    (sup_le le_sup_left ?_), ?_, ?_⟩
+  · rw [← Submodule.comap_map_mkQ, Submodule.map_span, ← Set.image_comp, Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    exact sp ⟨i, trivial, rfl⟩
+  · have := Submodule.range_ker_disjoint (f := S.mkQ) (v := fun i : I => v i) li
+    rwa [Submodule.ker_mkQ, disjoint_comm, ← Set.image_eq_range] at this
+  · have := Fintype.ofFinite I
+    rw [Set.image_eq_range, finrank_span_eq_card li', ← Nat.card_eq_fintype_card,
+      Nat.card_coe_set_eq]
 
 variable {M : WeightPlan} {d e : Dim M} {K : NF}
 

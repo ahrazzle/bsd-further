@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Tally.Basic
@@ -62,16 +63,6 @@ instance (priority := low) : Ascend S Eq full where
   surely := t.sure
   lift _ {_ _} hf hg h := (le S full h hf hg fun _ e => e.le).antisymm
     (le S full h hg hf fun _ e => e.ge)
-
-instance (priority := low) {m} [d : Display S m] : Ascend S (· < ·) full where
-  Side := 0 < m
-  Along := Q
-  surely := t.sure
-  lift pos {f g} hf hg h := by
-    rw [d.eq_mass] at pos
-    rcases diff S full h hf hg with k | ⟨e,i,hi,k⟩
-    · exact (pos.ne' k.1).elim
-    · trop only [e,k,hi]
 
 theorem ale {s} (h : Q p) (hf : Valid S f) (hg : Valid S g)
     (small : mass S ≼ₐ[s] 1) (r : ∀ i, p i → f i ≤ₐ[s] g i) :

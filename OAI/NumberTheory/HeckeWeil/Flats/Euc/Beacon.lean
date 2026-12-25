@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Parallel
 
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Parallel
 `Strip.lit` for finite palettes nearly saturating antipodal distances.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -37,13 +37,13 @@ variable {L : ℕ}
 structure Palette.Holds (r : Palette k L) (p : Price ℚ (Bool × Space k)) : Prop where
   cap (b) : ∀ x ∈ r.t, ∀ y ∈ r.t, p.d (b, x) (b, y) ≤ dist x y + r.ε
   link : ∀ x ∈ r.t, p.d (false, x) (true, x) ≤ 1
-  saturate (b) (j : Fin k) :
-    2 * r.M ≤ p.d (b, (-(r.M : ℝ)) • unit j) (b, (r.M : ℝ) • unit j) + r.ε
+  saturate (b) (j : Fin k) : 2 * r.M ≤ p.d (b, (-(r.M : ℝ)) • unit j) (b, (r.M : ℝ) • unit j) + r.ε
 
 /-- If near saturation, can detect displacement by a probe. -/
 def Beacon (r : Palette k L) (η : ℝ) :=
-  ∀ p : Price ℚ (Bool × Space k), r.Holds p →
-    ∃ a, p.d (false, 0) (true, 0) + k * (L : ℝ) ≤ k * p.d (false, 0) (true, lamp L a) + η
+  ∀ p : Price ℚ (Bool × Space k),
+    r.Holds p
+      → ∃ a, p.d (false, 0) (true, 0) + k * (L : ℝ) ≤ k * p.d (false, 0) (true, lamp L a) + η
 
 /-- Contrapose: if all finite palettes fail `Beacon` here, we can take limits with palettes
 growing, antipodes receding, tolerance shrinking. In the limit the two copies are exact
@@ -110,11 +110,14 @@ def paint (L n : ℕ) (s : Finset (Space k)) : Palette k L where
   le := by omega
   ε := 1 / (n + 1 : ℝ)
   pos := by positivity
-  t := insert 0 (Set.range (lamp L) ∪
-    (Set.range (fun j => ((n + L : ℕ) : ℝ) • unit j) ∪
-    (Set.range (fun j => (-((n + L : ℕ) : ℝ)) • unit j) ∪ (s : Set (Space k)))))
-  finite := ((Set.finite_range _).union
-    ((Set.finite_range _).union ((Set.finite_range _).union s.finite_toSet))).insert _
+  t :=
+    insert 0
+      (Set.range (lamp L)
+        ∪ (Set.range (fun j => ((n + L : ℕ) : ℝ) • unit j)
+          ∪ (Set.range (fun j => (-((n + L : ℕ) : ℝ)) • unit j) ∪ (s : Set (Space k)))))
+  finite :=
+    ((Set.finite_range _).union
+      ((Set.finite_range _).union ((Set.finite_range _).union s.finite_toSet))).insert _
   zero := .inl rfl
   lamp a := .inr (.inl ⟨a, rfl⟩)
   plus j := .inr (.inr (.inl ⟨j, rfl⟩))

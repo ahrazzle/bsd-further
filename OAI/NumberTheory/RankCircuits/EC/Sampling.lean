@@ -28,7 +28,7 @@ lemma avoidance (X : ι → Pt) (hL : 1 ≤ L)
   have hi := hk i; rw [eq] at hi
   have s := sep i j ne
   rw [show X i - X j = (X i - P (k j)) - (X j - P (k j)) by abel] at s
-  mist only [s,hi,hk j,hL]
+  lcash [s,hi,hk j,hL]
 
 variable {d : ℤ} {z : Z} {f : Z → ℂ}
 
@@ -45,14 +45,14 @@ lemma sample_bound (X : ι → Z) (hL : 1 ≤ L)
   let M := E.slack w ^ 3 * L
   let fct u k := E.delta w (pr u - P k)
   let H k := fct (X i) k * M
-  have m : 0 ≤ M := by mist only [hL]
+  have m : 0 ≤ M := by cash only [hL]
   have upper : c * ∏ k, H k ≤ R * M^d.toNat := by
     have h' := h i; rw [e] at h'
     simpa [H,fct,Finset.prod_mul_distrib,←mul_assoc] using
       mul_le_mul_of_nonneg_right h' (pow_nonneg m d.toNat)
   have low (k) : E.slack w ≤ H k := by
     have a := hi k
-    unfold H fct; mist only [a]
+    unfold H fct; cash only [a]
   have prod (s : Finset (Fin d.toNat)) : (∏ k ∈ s, fct x k) ≤ ∏ k ∈ s, H k :=
     Finset.prod_le_prod₀ (fun _ _ ↦ E.delta_nonneg ..) (fun k _ ↦ (E.delta_le ..).trans (low k))
 
@@ -72,7 +72,7 @@ lemma sample_bound (X : ι → Z) (hL : 1 ≤ L)
     mul_right_comm (H k)]
   exact mul_le_mul ((E.delta_compare ..).1.trans
       (mul_le_mul_of_nonneg_right (low k) (E.rho_nonneg ..))) (prod _)
-    (Finset.prod_nonneg fun _ _ ↦ E.delta_nonneg ..) (by mist -zeta only [low k])
+    (Finset.prod_nonneg fun _ _ ↦ E.delta_nonneg ..) (by cash -zeta only [low k])
 
 end
 
@@ -121,7 +121,7 @@ lemma avoid_points {ι : Type*} [Fintype ι] (P : ι → Pt) :
     ∃ Q, ∀ i, 1 ≤ E.delta w (Q-P i) * (E.slack w ^ 2 * w.loss (Fintype.card ι + 1)) := by
   obtain ⟨k,l,h⟩ := E.packing w (Fintype.card ι)
   have : NeZero k := ⟨by rintro rfl; simp at l⟩
-  obtain ⟨i,b⟩ := E.avoidance w _ (by mist only) h P (by rw [Grid.card]; exact l)
+  obtain ⟨i,b⟩ := E.avoidance w _ (by cash only) h P (by rw [Grid.card]; exact l)
   exact ⟨_,b⟩
 
 /-! ## Unit fill at standard places -/
@@ -139,7 +139,7 @@ lemma pair_unit {ι : Type*} [Fintype ι] (P : ι → Pt) (z : Z) :
   obtain ⟨Q,h⟩ := E.avoid_points w S
   obtain ⟨a,rfl⟩ := pr_surjective Q
 
-  have u i : E.delta w (pr a - S i) = 1 := by mist only [good,h i]
+  have u i : E.delta w (pr a - S i) = 1 := by cash only [good,h i]
   have v (i : Option ι) :
       E.delta w (P' i + pr a) = 1 ∧ E.delta w (P' i + pr (z-a)) = 1 := by
     rw [add_comm,← sub_neg_eq_add,map_sub,←add_sub_assoc]
@@ -151,26 +151,24 @@ end
 
 structure Flat (d : ℤ) (z : Z) (f : Z → ℂ) : Prop where
   sec : E.T.Sec d z f
-  bound : ∀ x, w.v (f x) / E.weight w d z x ≤ 1
 
 def Fills {ι : Type*} (X : ι → Z) (d : ℤ) (z : Z) : Prop :=
-  ∃ f, E.Flat w d z f ∧ ∀ i, w.v (f (X i)) / E.weight w d z (X i) = 1
+  ∃ f, E.Flat d z f ∧ ∀ i, w.v (f (X i)) / E.weight w d z (X i) = 1
 
 lemma fills_add {ι : Type*} (X : ι → Z) {d' z'}
     (h : E.Fills w X d z) (h' : E.Fills w X d' z') : E.Fills w X (d+d') (z+z') := by
   obtain ⟨f,h,a⟩ := h
   obtain ⟨g,k,b⟩ := h'
 
-  exact ⟨_,⟨h.sec.mul k.sec,fun x ↦ by mist only [h.bound x,k.bound x,E.weight_add w d d' z z' x]⟩,
-    fun i ↦ by mist only [a i,b i,E.weight_add w d d' z z' (X i)]⟩
+  exact ⟨_,⟨h.sec.mul k.sec⟩,
+    fun i ↦ by lcash only [a i,b i,E.weight_add w d d' z z' (X i)]⟩
 
 lemma fills [Mist.Ultra w.v] (good : E.slack w = 1)
     {ι : Type*} [Fintype ι] (X : ι → Z) (hd : 2 ≤ d) : E.Fills w X d z := by
   have single (a) (s : E.delta w (pr a) = 1)
       (t : ∀ i, E.delta w (pr (X i) + pr a) = 1) : E.Fills w X 1 a := by
-    have na : pr a ≠ 0 := by mist only [s,E.delta_eq_zero w (pr a)]
-    exact ⟨_,⟨(E.T.sec_psi a).div_const (E.T.sigma a),
-      fun x ↦ by rw [E.cost_psi_ratio w na]; mist only [good,s]⟩,
+    have na : pr a ≠ 0 := by xtrop +cash only [s,E.delta_eq_zero w (pr a)]
+    exact ⟨_,⟨(E.T.sec_psi a).div_const (E.T.sigma a)⟩,
       fun i ↦ by rw [E.cost_psi_ratio w na, t i,s,div_one]⟩
   induction d,hd using Int.leInduction generalizing z with
   | base =>

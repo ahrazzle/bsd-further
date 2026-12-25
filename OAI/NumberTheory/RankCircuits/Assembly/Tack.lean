@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Whisk.Formula
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
@@ -17,16 +16,13 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open Param ScaleSeq Filter
 open scoped Whisk
 
 section
-omit [PlaceAPI]
 
 open Cardinal in
 instance : Common (fixed Param) := ⟨by
@@ -82,8 +78,6 @@ theorem PAS.exact (r : F.PAS) (h : LeanBand s) (sh : Sheet z.rankR (F.sky s))
   exact AlmostEq.trans (HasSt.val.mpr (r.near h sh a b))
     (AlmostEq.symm (HParam.ρ_near (.of_std z.rankR) a b))
 
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 theorem Lit.spread (r : F.Lit) :
     ∀ᶠ ω in Swell, ∀ s : Slot, ∀ p q, MF ω s → (s.ell ≼ₐ[ω] thread) → (thread ≼ₐ[ω] s.ell) →

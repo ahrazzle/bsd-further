@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Extension
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Auxiliary
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Auxiliary
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.PP
 
-
 namespace Target
 open OAI.NumberTheory.HeckeWeil.AR Layout Obj
 
@@ -18,7 +18,8 @@ variable {E : Env X} [E.Laws]
 open OAI.NumberTheory.HeckeWeil.G
 
 /-- The final web. -/
-@[instance_reducible] def web (E : Env X) [E.Laws] : Web (realm ι τ) where
+@[instance_reducible]
+def web (E : Env X) [E.Laws] : Web (realm ι τ) where
   Pt a := Space E a.1 a.2
   act g := act g.1 g.2
   ten := tensor
@@ -34,15 +35,14 @@ open OAI.NumberTheory.HeckeWeil.G
   dist_ten_r := tensor_dist
 
 instance : Lat (web E) where
-  comparison a := inferInstanceAs
-    (OAI.NumberTheory.Transcendence.Schanuel.CAT.Space (Space E a.1 a.2))
+  comparison a :=
+    inferInstanceAs (OAI.NumberTheory.Transcendence.Schanuel.CAT.Space (Space E a.1 a.2))
   complete a := inferInstanceAs (CompleteSpace (Space E a.1 a.2))
   kit a := LatKit.of (Space E a.1 a.2)
   rate_one _ := (reach_final E).rate_one
   act_inf _ := act_inf _ _
   act_shift _ := motion_shift _ _
   inf_ten := inf_tensor
-  sup_ten := sup_tensor
   shift_ten := tensor_shift
 
 instance : AllTight (web E) where
@@ -56,26 +56,25 @@ lemma average {x y z : ℝ}
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, ← h]
   exact (mul_div_cancel_left₀ _ (mass_ne _)).symm
 
-def grading (E : Env X) [E.Laws] : Grading (web E) :=
-  fun A B b _ =>
-    { p := mass A / mass (A.sum B)
-      pos := div_pos (mass_pos _) (mass_pos _)
-      lt := (div_lt_one (mass_pos _)).mpr (by rw [mass_sum]; exact lt_add_of_pos_right _ (mass_pos _))
-      stack := plus b
-      proj := left b
-      ker := right b
-      proj_cont := continuous_left _
-      ker_cont := continuous_right _
-      stack_zero := plus_zero b
-      stack_len := fun _ _ => average (plus_len b ..)
-      stack_shift := plus_shift b
-      stack_inf := plus_inf b
-      join := fun h => (split b _ h).1
-      meet := fun h => (split b _ h).2
-      mix := fun x x' y y' _ u v => average (plus_mix b x x' y y' u v) }
+def grading (E : Env X) [E.Laws] : Grading (web E) := fun A B b _ => {
+  p := mass A / mass (A.sum B)
+  pos := div_pos (mass_pos _) (mass_pos _)
+  lt := (div_lt_one (mass_pos _)).mpr (by rw [mass_sum]; exact lt_add_of_pos_right _ (mass_pos _))
+  stack := plus b
+  proj := left b
+  ker := right b
+  proj_cont := continuous_left _
+  ker_cont := continuous_right _
+  stack_zero := plus_zero b
+  stack_len := fun _ _ => average (plus_len b ..)
+  stack_shift := plus_shift b
+  stack_inf := plus_inf b
+  join := fun h => (split b _ h).1
+  meet := fun h => (split b _ h).2
+  mix := fun x x' y y' _ u v => average (plus_mix b x x' y y' u v)
+}
 
-def point (E : Env X) [E.Laws] : Realizer X (web E) :=
-  fun _ _ x => put (letter E x)
+def point (E : Env X) [E.Laws] : Realizer X (web E) := fun _ _ x => put (letter E x)
 
 lemma point_gen {x : X A L} (hx : E.Gen x) : point E x = put (atom hx) := by
   rw [point, letter_eq hx]

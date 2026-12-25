@@ -46,15 +46,11 @@ lemma taylorSeries_congr (h : f =ᶠ[𝓝 x] g) : taylorSeries x f = taylorSerie
 
 @[simp] lemma taylorSeries_const (x c) :
     taylorSeries x (fun _ => c) = C c := by
-  ext n
-  cases n <;> simp [coeff_taylorSeries, coeff_C, iteratedDeriv_const]
+  ext (_ | n) <;> simp [coeff_taylorSeries, coeff_C, iteratedDeriv_const]
 
 @[simp] lemma taylorSeries_id (x) :
     taylorSeries x id = X + C x := by
-  ext n
-  rw [coeff_taylorSeries, iteratedDeriv_id, map_add, coeff_X, coeff_C]
-  match n with
-  | 0 | 1 | _ + 2 => simp
+  ext (_ | _ | n) <;> simp [coeff_taylorSeries, iteratedDeriv_id, coeff_X]
 
 lemma taylorSeries_add (hf : AnalyticAt ℂ f x) (hg : AnalyticAt ℂ g x) :
     taylorSeries x (f + g) = taylorSeries x f + taylorSeries x g := by

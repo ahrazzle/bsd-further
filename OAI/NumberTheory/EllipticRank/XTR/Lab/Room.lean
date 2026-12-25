@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.HPerm
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Lab
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
@@ -38,7 +37,6 @@ namespace Cut
 variable (X Y : (room Ω pos).Cut)
 
 def pull : (room Ω pos).Cut := ⟨fun w => X (g w), by legal⟩
-@[legal] theorem legal_pull : Legal (pull (Ω := Ω) (pos := pos)) := by unfold pull; legal
 @[labEval] theorem pull_val (w) : X.pull g w = X (g w) := rfl
 
 @[simp] theorem pull_leak : (X.pull g).leak (Y.pull g) = X.leak Y :=
@@ -78,8 +76,6 @@ variable (X Y : (room Ω pos).Ray)
 @[simp] theorem zero_pull : (0 : (room Ω pos).Ray).pull g = 0 := rfl
 
 @[simp] theorem bend_pull (f) : (X.bend f).pull g = (X.pull g).bend f := rfl
-
-@[simp] theorem add_pull : (X + Y).pull g = X.pull g + Y.pull g := rfl
 
 variable {X Y}
 

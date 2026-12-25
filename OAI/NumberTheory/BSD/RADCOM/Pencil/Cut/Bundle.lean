@@ -33,25 +33,16 @@ variable {u v d : HMat ℕ} {D : Set (HMat ℕ)}
 @[simp] lemma gen_map (F : Pen T W.C) (u v s) :
     F.gen.map u v s = W.η.arr (F.map u v s) := rfl
 
-lemma Act.gen (h : F.Act) : F.gen.Act := h.pushT W.η
-
 lemma Separated.gen (h : F.Separated) : F.gen.Separated := h.pushT W.η
 
 lemma Lex.gen (h : F.Lex) : F.gen.Lex := h.pushT W.η
 
 lemma Ex.gen (h : F.Ex) : F.gen.Ex := h.pushT W.η
 
-lemma RawLex.gen (h : F.RawLex) : F.gen.RawLex := h.pushT W.η
-
-lemma RawEx.gen (h : F.RawEx) : F.gen.RawEx := h.pushT W.η
-
 lemma Linear.gen [W.C.Linear KB] [W.G.Linear KB] [W.η.Linear KB]
     (h : F.Linear) : F.gen.Linear := h.pushT W.η
 
 lemma EqOn.gen (h : F.EqOn G D) : F.gen.EqOn G.gen D := h.push W.η
-
-lemma HomOn.gen {a} (h : F.HomOn G a D) :
-    F.gen.HomOn G.gen (fun u => W.η.arr (a u)) D := h.pushT W.η
 
 lemma IsoOn.gen {a} (h : F.IsoOn G a D) :
     F.gen.IsoOn G.gen (fun u => W.η.arr (a u)) D := h.pushT W.η
@@ -61,15 +52,6 @@ lemma Hom.gen {a} (h : F.Hom G a) :
 
 lemma Iso.gen {a} (h : F.Iso G a) :
     F.gen.Iso G.gen (fun u => W.η.arr (a u)) := h.pushT W.η
-
-lemma Stable.gen {U} (h : F.Stable U) :
-    F.gen.Stable (fun u => W.η.cut (U u)) := h.pushT W.η
-
-lemma LexCut.gen {U} (h : F.LexCut U) :
-    F.gen.LexCut (fun u => W.η.cut (U u)) := h.pushT W.η
-
-lemma FlatCut.gen {U} (h : F.FlatCut U) :
-    F.gen.FlatCut (fun u => W.η.cut (U u)) := h.pushT W.η
 
 lemma Separated.r_mono [Steps] [T.Laws] (h : F.Separated) :
     MonotoneOn (fun u => W.r (F.obj u)) F.dom :=
@@ -93,12 +75,6 @@ lemma over (hd : D ⊆ F.dom) : (F.over D).Bun :=
 lemma slice (S b) : (F.slice S b).Bun :=
   All.slice h S b
 
-lemma shift (b) : (F.shift b).Bun :=
-  h.slice ..
-
-lemma pull (S P b) : (F.pull S P b).Bun :=
-  All.pull h S P b
-
 lemma sub (X) : (F.sub X).Bun :=
   fun _ hu => (h hu).sub _
 
@@ -121,22 +97,8 @@ include hx
 
 lemma bun : F.Bun := fun _ hu => (hx hu).bundle
 
-lemma over (hd : D ⊆ F.dom) : (F.over D).RegCut X :=
-  fun _ hu => hx (hd hu)
-
 lemma slice (S b) : (F.slice S b).RegCut (fun u => X (u+b)) :=
   fun _ hu => hx hu.2
-
-lemma shift (b) : (F.shift b).RegCut (fun u => X (u+b)) :=
-  hx.slice ..
-
-lemma pull (S P b) : (F.pull S P b).RegCut (fun u => X (u.pull P+b)) :=
-  fun _ hu => hx hu.2
-
-lemma congr (he : Set.EqOn X Y F.dom) : F.RegCut Y := by
-  intro u hu
-  rw [← he hu]
-  exact hx hu
 
 lemma inf (hy : F.RegCut Y) : F.RegCut (X ⊓ Y) :=
   fun _ hu => (hx hu).inf (hy hu)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Sky
 public import Mathlib.Topology.Instances.ZMod
@@ -29,7 +30,8 @@ def loc : GLoc p →* GQ := (AlgEquiv.restrictNormalHom QB).comp (AlgEquiv.restr
 lemma via_loc (g : GLoc p) (x : QB) : via p (loc p g x) = g (via p x) :=
   (g.restrictScalars ℚ).restrictNormal_commutes QB x
 
-@[expose] def conjInf : GQ := resC (Complex.conjAe.restrictScalars ℚ)
+@[expose]
+def conjInf : GQ := resC (Complex.conjAe.restrictScalars ℚ)
 
 open scoped ComplexConjugate in
 lemma arch_conjInf (x : QB) : arch (conjInf x) = conj (arch x) :=
@@ -103,8 +105,8 @@ lemma cycl_pow (g : GQ) {n : ℕ} {x : QB} (hx : x ^ (p : ℕ) ^ n = 1) :
       ⟨⟨_, primitive_zeta (pow_ne_zero i p.2.ne_zero)⟩, inferInstance⟩
     exact cyclotomicCharacter.spec p g x hx
 
-@[expose] def cycl₁ : GQ →* (ZMod p)ˣ :=
-  (Units.map PadicInt.toZMod.toMonoidHom).comp (cycl p)
+@[expose]
+def cycl₁ : GQ →* (ZMod p)ˣ := (Units.map PadicInt.toZMod.toMonoidHom).comp (cycl p)
 
 lemma cycl₁_val (g : GQ) : (cycl₁ p g : ZMod p) = PadicInt.toZMod (cycl p g : ℤ_[p]) := by rfl
 
@@ -150,7 +152,8 @@ end reduction
 lemma continuous_cycl₁ : Continuous (cycl₁ p) :=
   (Units.continuous_map (f := PadicInt.toZMod.toMonoidHom) continuous_toZMod).comp (continuous_cycl p)
 
-@[expose] def cyclHat : GQ →* (∀ p : Nat.Primes, ℤ_[p]ˣ) where
+@[expose]
+def cyclHat : GQ →* (∀ p : Nat.Primes, ℤ_[p]ˣ) where
   toFun g p := cycl p g
   map_one' := funext fun p => map_one (cycl p)
   map_mul' g h := funext fun p => map_mul (cycl p) g h
@@ -223,20 +226,18 @@ lemma wild_le_inertia : wild p ≤ inertia p := by
   exact ((mem_wild_iff p).mp hg x h).trans_le hx
 
 /-- Action on residue is arithmetic Frobenius. -/
-@[expose] def Froben (g : GLoc p) : Prop :=
-  ∀ x, ‖x‖ ≤ 1 → ‖g x - x ^ (p : ℕ)‖ < 1
+@[expose]
+def Froben (g : GLoc p) : Prop := ∀ x, ‖x‖ ≤ 1 → ‖g x - x ^ (p : ℕ)‖ < 1
 
 /-- Choice properties, simultaneously for a Frobenius and a tame inertia generator. -/
 structure PairSpec (f t : GLoc p) : Prop where
   froben : Froben p f
   mem : t ∈ inertia p
-  period (x : QL p) : ∃ n : ℕ, ¬(p : ℕ) ∣ n ∧ (t ^ n) x = x
-  root (n : ℕ) (hn : ¬(p : ℕ) ∣ n) (x : QL p) (hx : x ^ n = (p : ℕ)) :
-    t x = via p (zeta n) * x
+  period (x : QL p) : ∃ n : ℕ, ¬ (p : ℕ) ∣ n ∧ (t ^ n) x = x
+  root (n : ℕ) (hn : ¬ (p : ℕ) ∣ n) (x : QL p) (hx : x ^ n = (p : ℕ)) : t x = via p (zeta n) * x
   comm : f * t = t ^ (p : ℕ) * f
 
-private def pair : GLoc p × GLoc p :=
-  Classical.epsilon fun z => PairSpec p z.1 z.2
+private def pair : GLoc p × GLoc p := Classical.epsilon fun z => PairSpec p z.1 z.2
 
 def frob : GLoc p := (pair p).1
 
@@ -246,16 +247,21 @@ lemma pair_spec_of_exists (h : ∃ f t, PairSpec p f t) : PairSpec p (frob p) (t
   obtain ⟨f, t, ht⟩ := h
   exact Classical.epsilon_spec (show ∃ z : GLoc p × GLoc p, PairSpec p z.1 z.2 from ⟨(f,t), ht⟩)
 
-/-- Exponent of tame action for inertia elements (zero outside inertia,
-and at inadmissible levels). -/
-@[expose] def tame (n : ℕ) (g : GLoc p) : ZMod n := by
+/--
+Exponent of tame action for inertia elements (zero outside inertia,
+and at inadmissible levels).
+-/
+@[expose]
+def tame (n : ℕ) (g : GLoc p) : ZMod n := by
   classical
-  exact if ¬(p : ℕ) ∣ n ∧ g ∈ inertia p then
-    Classical.epsilon fun a : ZMod n =>
-      ∀ x : QL p, x ^ n = (p : ℕ) → g x = via p (zeta n) ^ a.val * x
-  else 0
+  exact
+    if ¬ (p : ℕ) ∣ n ∧ g ∈ inertia p then
+      Classical.epsilon fun a : ZMod n =>
+        ∀ x : QL p, x ^ n = (p : ℕ) → g x = via p (zeta n) ^ a.val * x
+    else
+      0
 
 /-- A Chebotarev interface: conjugates of Frobenii away from any finite set are dense. -/
 class Chebot : Prop where
-  often (g : GQ) (S : Set GQ) (h : S ∈ 𝓝 g) (n : ℕ) :
-    ∃ p : Nat.Primes, n < (p : ℕ) ∧ ∃ τ : GQ, τ * loc p (frob p) * τ⁻¹ ∈ S
+  often (g : GQ) (S : Set GQ) (h : S ∈ 𝓝 g) (n : ℕ)
+    : ∃ p : Nat.Primes, n < (p : ℕ) ∧ ∃ τ : GQ, τ * loc p (frob p) * τ⁻¹ ∈ S

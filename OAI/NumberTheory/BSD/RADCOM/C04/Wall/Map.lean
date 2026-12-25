@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Standard
@@ -42,10 +43,6 @@ theorem Agree.map (h : W.Agree D W') : (W.map F).Agree D (W'.map F) where
 
 end WallRep
 
-theorem MarkMap.Agree.map (h : m.Agree D P m') :
-    (m.map F).Agree D P (m'.map F) :=
-  fun _ _ _ ha hv hu => congrArg F.arr (h ha hv hu)
-
 variable [F.Total]
 
 private theorem comp {a b : C.Arr} {x y z}
@@ -79,12 +76,6 @@ theorem Hom.map (h : W.Hom D W' f) (dc : D.Closed)
   comm ha hp := square F (hw.on ha hp) (h.on (dc.step ha hp))
     (h.on ha) (hw'.on ha hp) (h.comm ha hp)
 
-theorem Iso.map (h : W.Iso D W' f) (dc : D.Closed)
-    (hw : W.Typed D) (hw' : W'.Typed D) :
-    (W.map F).Iso D (W'.map F) (fun A => F.arr (f A)) where
-  toHom := h.toHom.map F dc hw hw'
-  iso ha := F.iso_arrT (h.iso ha)
-
 theorem MarkLaws.map (h : W.MarkLaws D P m) (dc : D.Closed)
     (pc : D.MarkClosed P) (hw : W.Typed D) :
     (W.map F).MarkLaws D P (m.map F) where
@@ -114,18 +105,9 @@ theorem Stabilize.map {r : Wall J} (h : W.Stabilize D r W' f) (dc : D.Closed)
     (hw : W.Typed D) (hw' : W'.Typed D) :
     (W.map F).Stabilize D r (W'.map F) (fun A => F.arr (f A)) where
   toHom := h.toHom.map F dc hw hw'
-  inverts := h.inverts.map F
   iso ha := (h.iso ha).mono fun _ hn => F.iso_arrT hn
 
 end WallRep
-
-theorem MarkMap.Intertwine.map (h : m.Intertwine D P m' f)
-    (pc : D.MarkClosed P)
-    (hm : W.MarkTyped D P m) (hm' : W'.MarkTyped D P m')
-    (hf : ∀ ⦃A⦄, D.Valid A → f A :ₒ W.X A ⟶ W'.X A) :
-    (m.map F).Intertwine D P (m'.map F) (fun A => F.arr (f A)) :=
-  fun _ _ _ ha hv hs => square F (hm.on ha hv hs) (hf (pc.valid ha hv))
-    (hf ha) (hm'.on ha hv hs) (h ha hv hs)
 
 theorem WallRep.Lex.map [F.MidExact] (h : W.Lex D) : (W.map F).Lex D :=
   fun _ _ _ ha hp hq he => (h ha hp hq he).map F

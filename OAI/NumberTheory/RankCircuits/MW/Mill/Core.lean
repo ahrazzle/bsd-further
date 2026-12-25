@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Mill.Run
@@ -7,13 +8,10 @@ public import OAI.NumberTheory.RankCircuits.MW.Mill.Stairs
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 open Tally Book Book.Label IPred
@@ -71,7 +69,8 @@ theorem rebate_zero (j i) (Y : z.Ω → X.Sub) (h : ∀ α k, Y (replace α i k)
   focus_sum
   intro α
   simp only [rebate,h,replace_here]
-  tally_cash only [avg_perm (z.turn j) (Good.turn_perm j) (fun k => z.fee i k (Y α))]
+  atom_sum
+  cash only [atomized% (avg_perm (z.turn j) (Good.turn_perm j) (fun k => z.fee i k (Y α)))]
 
 
 theorem rebate_cost (j i) {D U} (u : z.a.Cheap U) (d : z.s.Cheap D) :
@@ -83,7 +82,8 @@ theorem rebate_cost (j i) {D U} (u : z.a.Cheap U) (d : z.s.Cheap D) :
   calc
     _ = avg (fun α => z.rebate j i α (z.send U j D fullP α) -
         z.rebate j i α (z.send U j D (skip i) α)) := by
-      tally_cash only [zero,z.rebate_zero j i (fun _ => U) (fun _ _ => rfl)]
+      atom_sum
+      cash only [atomized% zero, atomized% (z.rebate_zero j i (fun _ => U) (fun _ _ => rfl))]
     _ ≤ₐ[B.r] _ := by
       unfold K L
       rw [← mul_sub]
@@ -113,7 +113,10 @@ theorem sheet_step {t D U} (best : z.Best t U) (u : z.a.Cheap U) (d : z.s.Cheap 
       _ U z.opp (z.cheap_send u d ..)
       (fun i => Good.test i j _ _ (z.run_image _ _ _ _ (by simp)))
   rw [← z.send_len, mul_sub]
-  tally_trop +zetaDelta only [step,best Y] unfold [value,bid,rebate]
+  have opt := best Y
+  unfold value bid rebate at *
+  atom_sum at step opt ⊢
+  trop +zetaDelta only [step, opt]
 
 
 theorem score_stop {t D U} (best : z.Best t U) (u : z.a.Cheap U) (d : z.s.Cheap D)
@@ -126,7 +129,15 @@ theorem score_stop {t D U} (best : z.Best t U) (u : z.a.Cheap U) (d : z.s.Cheap 
     unfold corr
     focus_sum +swap [Scale.sum (I:=z.I)]
     exact fun i => z.rebate_cost j i u d
-  tally_trop +ring only [h,summed[avg] (z.sheet_step best u d j)] unfold [score, R, L]
+  have step : avg (fun α => z.s.d (z.run D fullP α) - z.s.d (z.run ((z.f j).stop D U) fullP α) +
+        t * (B.len (z.run D fullP α) - B.len (z.run ((z.f j).stop D U) fullP α))) ≤ₐ[B.r]
+      avg (fun α => Scale.sum (fun i =>
+        z.rebate j i α (z.send U j D fullP α) - z.rebate j i α U)) := by
+    focus_sum
+    exact z.sheet_step best u d j
+  unfold score R L at *
+  atom_sum at h step ⊢
+  trop only [h, step]
 
 theorem sweep {t U V} (best : z.Best t U) (u : z.a.Cheap U) (v : z.a.Cheap V)
     (h : U ≤ V) :

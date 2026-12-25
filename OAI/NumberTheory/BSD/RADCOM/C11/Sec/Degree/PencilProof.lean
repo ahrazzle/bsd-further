@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Pencil
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
+public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntQuad
+public import OAI.NumberTheory.BSD.RADCOM.MatrixUnits
 
 /-!
 # Binary pencil fork
@@ -336,15 +337,30 @@ private lemma delta_fork (hy : (g.delta A x).Reg Y)
 
 end Grid
 
-public theorem sectionPencil [CodeFacts] [DeltaQuad] : SectionPencil where
-  fork g A J μ hc P Q hP hQ hpq p q ep eq Y hy lo hi hl hr ha hb he := by
-    subst p; subst q
-    have h x := g.delta_fork A J x hP hQ hpq μ hc ha hb (hy x) hl hr he
-    have h₁ : (g.d (A-J)).Reg lo := fun x ↦ (h x).1
-    have h₂ : (g.d (A+J)).Reg hi := fun x ↦ (h x).2.1
-    refine ⟨h₁,h₂, QuadInt.le_of_sq fun x ↦ ?_⟩
-    rw [map_add, map_smul, Beta.sq_dot, Beta.sq_dot, Beta.sq_dot,
-      DeltaQuad.quad hy, DeltaQuad.quad h₁, DeltaQuad.quad h₂]
-    exact (h x).2.2
+public theorem Grid.pencil_fork [CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    (g : Grid V I Λ)
+    (A J : Atlas I Λ)
+    (μ : MatrixUnits Bool V.End) (hc : ∀ i j, g.Commutes (μ.e i j))
+    (P Q : Λ → (mp I).Fn) (hP : ∀ i, P i ∈ (J.L i).sects) (hQ : ∀ i, Q i ∈ (J.L i).sects)
+    (hpq : ∀ i, IsCoprime (P i) (Q i))
+    {p q : V.End}
+    (ep : p = g.B (fun w ↦ evalTs (P w.1) w.2)) (eq : q = g.B (fun w ↦ evalTs (Q w.1) w.2))
+    {Y} (hy : (g.d A).Reg Y)
+    {lo hi : C.Cut} (hl : lo ≤ V.full) (hr : hi ≤ V.full)
+    (ha : ∀ Z, Z ≤ V.full → (∀ i, (-q * μ.e false i + p * μ.e true i).arr.map Z ≤ Y) → Z ≤ lo)
+    (hb : ∀ i, (p * μ.e i false + q * μ.e i true).arr.map Y ≤ hi)
+    (he : len lo + len hi = 2 * len Y)
+    : (g.d (A - J)).Reg lo ∧ (g.d (A + J)).Reg hi
+      ∧ (2 : ℝ) • (g.d A).deg Y ≤ (g.d (A - J)).deg lo + (g.d (A + J)).deg hi := by
+  subst p; subst q
+  have h x := g.delta_fork A J x hP hQ hpq μ hc ha hb (hy x) hl hr he
+  have h₁ : (g.d (A-J)).Reg lo := fun x ↦ (h x).1
+  have h₂ : (g.d (A+J)).Reg hi := fun x ↦ (h x).2.1
+  refine ⟨h₁,h₂, QuadInt.le_of_sq fun x ↦ ?_⟩
+  rw [map_add, map_smul, Beta.sq_dot, Beta.sq_dot, Beta.sq_dot,
+    Grid.deg_quad hy, Grid.deg_quad h₁, Grid.deg_quad h₂]
+  exact (h x).2.2
 
 end OAI.NumberTheory.BSD.RADCOM.C11

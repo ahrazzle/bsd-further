@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.TicketBid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.ShearRight
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove.Service
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 @[expose] public noncomputable section
@@ -17,8 +19,9 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 omit [CharZero K] in
 lemma tiny_push {R : Type} [Finite R] (C : Tariff K) {c : ℝ} (hc : 0 ≤ c) :
@@ -61,7 +64,7 @@ lemma Bid.val_prod {ι : Type} (t : Finset ι) (b : ι → Bid s D) :
 
 namespace Hand
 
-lemma admissible_fin [ScoreAPI] {E : Hand s D} {a : ℝ}
+lemma admissible_fin {E : Hand s D} {a : ℝ}
     {α : Type*} (b : α → Bid s D)
     (h : ∀ {n} (x : Fin n → α), E.Safe a (∏ i, b (x i))) :
     E.Admissible a (Set.range b) := by
@@ -87,15 +90,13 @@ structure Cut (S : Setup K I) (D : Decor τ) where
 def cutBid (E : Hand s D) (a : ℝ) (t : Layout τ → ℝ) (q : Cut S D) : Bid s D :=
   q.t.bid s (q.t.adjusted E + t q.t.L + cutLoss q.t.L q.c a)
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] {E F : Hand s D}
-  {t : Layout τ → ℝ} {A a : ℝ}
+variable {E F : Hand s D} {t : Layout τ → ℝ} {A a : ℝ}
 
 lemma Sealed.price_ticket (e : E.Sealed A t) {q : Ticket D K I} {b : ℝ}
     (valid : q.Valid S b) :
     E.price (q.pile S) = ↑(q.baseCash s + Money.cast s.u (q.adjusted E + t q.L)) := by
   rw [valid.price, e.tax, map_add]
 
-omit [WidthAPI] [GetsAPI] in
 lemma floor_change (E : Hand s D) {g : I → Card K D L} (p : Caged S.u g)
     {c : ℝ} (h : ∀ᶠ i in S.u, Gen.Cheaper (S.C i) (D.mark a (g i)) (D.mark A (g i))
       (rent a L - rent A L + c)) :
@@ -107,7 +108,7 @@ lemma floor_change (E : Hand s D) {g : I → Card K D L} (p : Caged S.u g)
     add_assoc, add_assoc (E.val _), ← WithBot.coe_add, ← WithBot.coe_add]
   exact le_of_eq (congrArg (fun x : Money s.u => _ + (↑x : WithBot (Money s.u))) (by abel))
 
-lemma Sealed.cut_admissible [DigitMove] (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
+lemma Sealed.cut_admissible (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
     E.Admissible a (Set.range (E.cutBid a t)) := by
   apply admissible_fin
   intro n q
@@ -116,7 +117,7 @@ lemma Sealed.cut_admissible [DigitMove] (e : E.Sealed A t) (ha : 0 < a) (h : a �
   have le : E.floor a p.pile ≤ E.floor A p.pile + ↑(Money.cast s.u (∑ j, c j)) := by
     apply E.floor_change
     filter_upwards [eventually_all.mpr fun j => (q j).valid.close _ (q j).lt] with i hi
-    exact DigitMove.bound (S.na i) (fun j => (q j).t.H) (fun j => (q j).t.x i)
+    exact Digit.bound (S.na i) (fun j => (q j).t.H) (fun j => (q j).t.x i)
       (fun j => (q j).nn.trans (q j).lt.le) hi ha h
   have eq : p.pile = ∏ j, (q j).t.pile S := by
     rw [Caged.pile_pi (fun j => (q j).valid.card_caged)]
@@ -130,16 +131,14 @@ lemma Sealed.cut_admissible [DigitMove] (e : E.Sealed A t) (ha : 0 < a) (h : a �
 
 def Below (E F : Hand s D) : Prop := ∀ x, E.price x ≤ F.price x
 
-omit [WidthAPI] [GetsAPI] in
 lemma Below.tax (h : Below E F) (L : Layout τ) : E.tax L ≤ F.tax L := by
   rw [← WithBot.coe_le_coe, ← price_wire, ← price_wire]
   exact h _
 
 def CutUpper (E F : Hand s D) (a : ℝ) : Prop :=
-  ∀ {q : Ticket D K I} {b}, 0 ≤ b → q.Valid S b →
-    q.adjusted F ≤ q.adjusted E + cutLoss q.L b a
+  ∀ {q : Ticket D K I} {b}, 0 ≤ b → q.Valid S b → q.adjusted F ≤ q.adjusted E + cutLoss q.L b a
 
-lemma Sealed.shorten [DigitMove] [FanBound] (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
+lemma Sealed.shorten (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
     ∃ F, Sealed F a t ∧ Below E F ∧ CutUpper E F a := by
   have fund : ∀ m, Set.range (E.cutBid a t) ⊆ m → Full E a m → Funded m := by
     intro m sub full L
@@ -175,7 +174,6 @@ lemma Sealed.shorten [DigitMove] [FanBound] (e : E.Sealed A t) (ha : 0 < a) (h :
   rwa [tax, ← map_add, Money.cast_le, add_right_comm (q.adjusted E),
     add_le_add_iff_right] at c
 
-omit [WidthAPI] [GetsAPI] in
 lemma Below.card (h : Below E F) {g : I → Card K D L} (hg : Caged S.u g) : E.val g ≤ F.val g :=
   h hg.pile
 
@@ -191,19 +189,16 @@ end Hand
 structure Wrap (E : Hand s D) where
   hand : ℝ → Hand s D
   direct {J : ℝ} : 0 < J → (hand J).Direct J
-  anti {J H : ℝ} : 0 < J → J ≤ H →
-    ∀ {L : Layout τ} {g : I → Card K D L}, Caged S.u g →
-      (hand H).val g ≤ (hand J).val g
+  anti {J H : ℝ}
+    : 0 < J → J ≤ H
+      → ∀ {L : Layout τ} {g : I → Card K D L}, Caged S.u g → (hand H).val g ≤ (hand J).val g
   tax (J : ℝ) (L : Layout τ) : (hand J).tax L = E.tax L
-  adj {J : ℝ} (hJ : 0 < J) {q : Ticket D K I} {b : ℝ}
-    (hb : 0 ≤ b) (p : q.Valid S b) :
-    q.adjusted E ≤ q.adjusted (hand J) ∧
-    q.adjusted (hand J) ≤ q.adjusted E + 4 * cutLoss q.L b J
+  adj {J : ℝ} (hJ : 0 < J) {q : Ticket D K I} {b : ℝ} (hb : 0 ≤ b) (p : q.Valid S b)
+    : q.adjusted E ≤ q.adjusted (hand J) ∧ q.adjusted (hand J) ≤ q.adjusted E + 4 * cutLoss q.L b J
 
 namespace Wrap
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate] {E : Hand s D}
-  {J H : ℝ}
+variable {E : Hand s D} {J H : ℝ}
 
 lemma center (w : Wrap E) (hJ : 0 < J) (h : J ≤ H) (g : Reed S D) :
     g.adj (w.hand J) J ≤ g.adj (w.hand H) H + speed g.lay g.b / J := by
@@ -229,10 +224,9 @@ def ribbon (w : Wrap E) : Ribbon s D where
   center := by
     intro J H L R _ _ y b hJ h hb p
     let g : Reed S D := ⟨L, ⟨R⟩, y, b, hb, p⟩
-    change (w.hand J).q J (origin K g.rows) g.y ≤
-      (w.hand H).q H (origin K g.rows) g.y + _
-    rw [g.q _ hJ, g.q _ (hJ.trans_le h), ← WithBot.coe_add, WithBot.coe_le_coe,
-      ← map_add, Money.cast_le]
+    change (w.hand J).q J (origin K g.rows) g.y ≤ (w.hand H).q H (origin K g.rows) g.y + _
+    rw [g.q _ hJ, g.q _ (hJ.trans_le h), ← WithBot.coe_add, WithBot.coe_le_coe, ← map_add,
+      Money.cast_le]
     exact w.center hJ h g
 
 end Wrap
@@ -241,7 +235,7 @@ namespace Hand
 
 variable {E : Hand s D} {A : ℝ} {t : Layout τ → ℝ}
 
-def half (A : ℝ) (n : ℕ) := A / 2^n
+def half (A : ℝ) (n : ℕ) := A / 2 ^ n
 
 lemma half_pos (h : 0 < A) (n : ℕ) : 0 < half A n := by unfold half; positivity
 
@@ -269,8 +263,6 @@ lemma indices (A : ℝ) :
     · exact .inl rfl
     · right; rw [half_succ, mul_div_cancel₀ _ (by norm_num)]
       exact (not_le.mp (Nat.find_min (p J hJ) (by omega))).le
-
-variable [ScoreAPI] [WidthAPI] [GetsAPI] [DigitMove] [FanBound]
 
 lemma Sealed.chain (e : E.Sealed A t) :
     ∃ F : ℕ → Hand s D, F 0 = E ∧ (∀ n, Sealed (F n) (half A n) t) ∧

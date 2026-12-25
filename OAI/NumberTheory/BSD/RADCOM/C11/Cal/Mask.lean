@@ -16,8 +16,7 @@ variable {C : Sheet} {V : C.Ob}
 
 abbrev Lat (V : C.Ob) := Set.Iic V.full
 
-def act (a : V.End) (X : Lat V) : Lat V :=
-  ⟨a.arr.map X, (a.arr.map_le_full X).trans (by simp)⟩
+def act (a : V.End) (X : Lat V) : Lat V := ⟨a.arr.map X, (a.arr.map_le_full X).trans (by simp)⟩
 
 variable {a b c : V.End} {X Y : Lat V}
 
@@ -118,7 +117,8 @@ namespace Mask
 
 variable (m : Mask V)
 
-instance : Compl (Mask V) where compl m := ⟨1 - m.p, m.idem.one_sub⟩
+instance : Compl (Mask V) where
+  compl m := ⟨1 - m.p, m.idem.one_sub⟩
 
 lemma compl_p : mᶜ.p = 1 - m.p := rfl
 
@@ -221,8 +221,7 @@ lemma lengths [C.Length] (X : Lat V) :
   exact (add_comm _ _).trans h
 
 /-- Binary grading, keeping both outputs in place. -/
-def grade (X : Lat V) : Lat V :=
-  X ⊓ m.space ⊔ act mᶜ.p X
+def grade (X : Lat V) : Lat V := X ⊓ m.space ⊔ act mᶜ.p X
 
 lemma grade_mono : Monotone m.grade :=
   fun _ _ h => sup_le_sup (inf_le_inf_right _ h) (act_mono _ h)

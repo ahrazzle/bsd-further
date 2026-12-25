@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open Tally
-set_option synthInstance.maxSize 4096
 
 
 open VF Square Igneous Freeze ScaleSeq Pas Assembly
@@ -72,7 +72,7 @@ private lemma ticket {n : ℕˢ} (m : pin.Mod n)
   have b : endcap ≼ γ := by rtrop only
   trop -triggers only [a,b,e]
 
-variable [PlaceAPI] {X lo hi : (z.main.X s).Flag}
+variable {X lo hi : (z.main.X s).Flag}
 
 /-- Though a backing's travel assumption is shorter for the lo → hi leg,
 the lost amplification only costs factors moderate at the backing precision. -/

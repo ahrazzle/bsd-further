@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,11 +13,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Rotor
 open NSA Growth HX HX.Obj Square Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} (R : Rotor C S)
 
 variable {R} {x : C.Loop} {z : Ink} {n : ℕˢ} {a b : Card C.E} {t : ℝˢ}
@@ -200,8 +199,8 @@ theorem brokers : R.Brokers := by
   have r : S.r.Mod n := by trop
   have dv : n ∣ Igneous.masterN C.E := by
     standardize with d
-    exact dvd_trans (dvd_pow_self _ (by norm_num : 2 ≠ 0)) (by simpa using d)
-  have hi : 1 ≺ₐ[R.B] R.spin n := by unfold spin; rtrop
-  have sm : R.spin n ≺ₐ[R.B] R.p := by unfold spin; rtrop
-  have o : 1 ≤ R.spin n := by unfold spin; rtrop
+    exact Nat.dvd_of_pow_dvd (by decide : 1 ≤ 2) (by simpa using d)
+  obtain ⟨hi,sm,o⟩ : 1 ≺ₐ[R.B] R.spin n ∧ R.spin n ≺ₐ[R.B] R.p ∧ 1 ≤ R.spin n := by
+    unfold spin
+    rtrop
   exact ⟨_,_,(m.flight x dv p r).deal (h.stingy f k o sm) k f h hi⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Dummy
@@ -35,8 +36,6 @@ structure Desk (C : Sheet) [C.Tensor] [C.Linear KB] where
   [finiteI : Fintype I]
   [decI : DecidableEq I]
   [finiteΛ : Fintype Λ]
-  [decΛ : DecidableEq Λ]
-  [finiteJ : Fintype J]
   [decJ : DecidableEq J]
   r : Raw W σ
   grid : WordGrid W J Λ
@@ -46,7 +45,7 @@ structure Desk (C : Sheet) [C.Tensor] [C.Linear KB] where
 variable {C : Sheet} [C.Tensor] [C.Linear KB]
 
 namespace Desk
-attribute [instance] finiteσ decσ finiteI decI finiteΛ decΛ finiteJ decJ
+attribute [instance] finiteσ decσ finiteI decI finiteΛ decJ
 
 variable (D : Desk C)
 
@@ -113,29 +112,30 @@ end Ticket
 
 /-- Squared polarization of a two-point moment. -/
 def polar {X : Type*} [Add X] [Sub X] (f : X → X → ℝ) (x y : X) : ℝ :=
-  (f (x+y) (x+y) - f (x+y) (x-y) - f (x-y) (x+y) + f (x-y) (x-y)) / 16
+  (f (x + y) (x + y) - f (x + y) (x - y) - f (x - y) (x + y) + f (x - y) (x - y)) / 16
 
-def Lot.corr (l : Lot) (k : ℝ) (i) (x y : Axis) :=
-  l.gram i i x y - k * polar (l.gram i i) x y
+def Lot.corr (l : Lot) (k : ℝ) (i) (x y : Axis) := l.gram i i x y - k * polar (l.gram i i) x y
 
 def Ticket.defect (p : Ticket D) (β : Beta) (i : Bool) (x y : Axis) : ℝ :=
   cond i (-(p.lot.corr 1 true x y)) (p.e x y - p.lot.corr β false x y)
 
 /-- Target right after stopping. -/
-structure Calibrated [C.Rectangle] (β : Beta) (G : Guard C) (f : Filter ℕ) (K : ℕ)
-    (D : ℕ → Desk C) (p : ∀ n, Ticket (D n)) : Prop where
+structure Calibrated
+    [C.Rectangle]
+    (β : Beta) (G : Guard C) (f : Filter ℕ) (K : ℕ)
+    (D : ℕ → Desk C) (p : ∀ n, Ticket (D n))
+    : Prop where
   desk (n) : (D n).Valid β G
   valid (n) : (p n).Valid
   lot (n) : (p n).lot.Valid
   ready (n) : (p n).Ready
   defect (i x y) : Tendsto (fun n => (p n).defect β i x y) f (𝓝 0)
-  mix (x y) :
-    Tendsto (fun n => (p n).lot.gram false true x y) f (𝓝 (β.val⁻¹ * (x ⬝ᵥ y)^2))
+  mix (x y) : Tendsto (fun n => (p n).lot.gram false true x y) f (𝓝 (β.val⁻¹ * (x ⬝ᵥ y) ^ 2))
   finite (n x) : (p n).vh x ≠ ⊤
   vh (x) : Tendsto (fun n => (p n).vh x) f (𝓝 0)
   vd (y) : Whole y → Tendsto (fun n => (p n).vd y) f (𝓝 0)
   fourth (r) : ∃ C, ∀ᶠ n in f, (p n).lot.fourth (test r) ≤ C
   cube (n r i) : |(p n).lot.c r i| ≤ K
-  corners (r) : Tendsto (fun n => (p n).lot.avg fun i => (K - |(p n).lot.c r i|)^2) f (𝓝 0)
+  corners (r) : Tendsto (fun n => (p n).lot.avg fun i => (K - |(p n).lot.c r i|) ^ 2) f (𝓝 0)
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

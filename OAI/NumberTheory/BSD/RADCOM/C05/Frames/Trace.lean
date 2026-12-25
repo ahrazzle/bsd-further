@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Axes
 @[expose] public section
 noncomputable section
 
-open Filter
 open scoped RealInnerProductSpace Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
@@ -16,7 +15,6 @@ open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 universe u v w
 
 open Room Arena.Valid
-open scoped Fast
 
 variable {κ : Bool → ℝ}
 
@@ -37,6 +35,7 @@ theorem axisD_le (i) : p.axisD i ≤ p.slope * ‖p.flag i‖ :=
 
 theorem axis_bonus (i) : A.b p.h (p.axis i) (p.axis i) ≤ ‖p.flag i‖ ^ 2 :=
   (bonus _ (p.good_axis _) (p.good_axis _)).trans_eq (A.d_G _ (p.good_axis _))
+
 
 theorem slack_le (i) (B : A.T →ₗ[ℝ] A.T →ₗ[ℝ] ℝ)
     (hb : ∀ j k, B (p.axis j) (p.axis k) ≤ A.b p.h (p.axis j) (p.axis k)) :

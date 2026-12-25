@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Radio.Triple
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Pad
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 open scoped Radio
@@ -31,7 +31,7 @@ local notation "D" => (P - a + 1)
 @[internal] def refill {x : Tank z} {k : Steps z} (h : hpFree x k) : Pallet z p :=
   ★[J := job z.E, y := T.y](fun w => pour x h (correction J y w))
 
-lemma refill_joint [PlaceAPI] (hp : TestPrime z.E p) {x k} (h : hpFree x k) :
+lemma refill_joint (hp : TestPrime z.E p) {x k} (h : hpFree x k) :
     Joint (refill T p h) := by
   standardize with hp
   intro v w e; dsimp only
@@ -87,7 +87,7 @@ end Pas
 
 namespace Assembly.Cab.Boiler
 open scoped Radio
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 local notation "T" => F.torch
 local notation "δ" => z.main.G.res (Q 1600)

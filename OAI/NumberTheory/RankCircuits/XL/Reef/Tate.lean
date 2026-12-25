@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Weave
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Uniform
@@ -55,9 +56,9 @@ private lemma pair_chi (a b c d : ZMod n) :
 
 variable (p : Nat.Primes)
 
-def cell (k : ℕ) : Lane p →+ Grid (p.val^k) where
+def cell (k : ℕ) : Lane p →+ Grid (p.val ^ k) where
   toFun v := Grid.ofPair (mask p k v 0, mask p k v 1)
-  map_zero' := by rw [map_zero]; exact map_zero (Grid.ofPair (n := p.val^k))
+  map_zero' := by rw [map_zero]; exact map_zero (Grid.ofPair (n := p.val ^ k))
   map_add' v w := by rw [map_add, ← map_add Grid.ofPair]; rfl
 
 lemma cell_chi (k : ℕ) (v w : Lane p) :
@@ -96,8 +97,8 @@ def torus : Mesh p EC.Pt where
   compat := cell_compat p
   kernel k v := by
     rw [← mask_eq_zero]
-    change (Grid.ofPair (mask p k v 0, mask p k v 1) : EC.Pt) = (↑(0 : Grid (p.val^k))) ↔ _
-    rw [Subtype.val_injective.eq_iff,map_eq_zero_iff _ Grid.ofPair.injective]
+    change (Grid.ofPair (mask p k v 0, mask p k v 1) : EC.Pt) = (↑(0 : Grid (p.val ^ k))) ↔ _
+    rw [Subtype.val_injective.eq_iff, map_eq_zero_iff _ Grid.ofPair.injective]
     constructor
     · intro h
       funext i
@@ -106,8 +107,8 @@ def torus : Mesh p EC.Pt where
       · exact congrArg Prod.snd h
     · intro h; rw [h]; rfl
   full k P hp := by
-    obtain ⟨v,hv⟩ := cell_surjective p k ⟨P,hp⟩
-    exact ⟨v,congrArg Subtype.val hv⟩
+    obtain ⟨v, hv⟩ := cell_surjective p k ⟨P, hp⟩
+    exact ⟨v, congrArg Subtype.val hv⟩
 
 variable (M : EC.Model)
 
@@ -146,19 +147,14 @@ end LoomWork
 
 open WeierstrassCurve in
 /-- Tate representation with cyclotomic determinant. -/
-theorem tate [Geometry] (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes) :
-    ∃ V : GRep p, Realizes E V := by
-  obtain ⟨W,⟨h1,h2,h3,hd⟩,c,hc⟩ := HW.exists_short E
-  have hdisc : 4*W.a₄^3 + 27*W.a₆^2 ≠ 0 := by
-    intro h
-    apply hd
-    rw [Δ,b₂,b₄,b₆,h1,h2,h3]
-    linear_combination -16*h
-  obtain ⟨T,hT⟩ := EC.exists_fits hdisc
+theorem tate [Geometry] (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes)
+    : ∃ V : GRep p, Realizes E V := by
+  obtain ⟨W, c, hc⟩ := HW.exists_short E
+  obtain ⟨T, hT⟩ := EC.exists_fits W.disc
   have b : Berth T (spread (c • E) ℂ) := by
     rw [hc]
-    constructor <;> simp [spread,hT.A,hT.B,h1,h2,h3]
-  obtain ⟨V,hV⟩ := LoomWork.tate_berth p hT.model b
-  exact ⟨V,hV.change c⁻¹ (inv_smul_smul ..)⟩
+    constructor <;> simp [spread, BSD.RADCOM.Curve.weier, BSD.RADCOM.Curve.integral, hT.A, hT.B]
+  obtain ⟨V, hV⟩ := LoomWork.tate_berth p hT.model b
+  exact ⟨V, hV.change c⁻¹ (inv_smul_smul ..)⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Reef

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Profiles
@@ -28,23 +29,31 @@ lemma all_imp {w : Word S L α} {P Q}
   | add _ _ ih jh | mul _ _ ih jh => exact ⟨ih h.1,jh h.2⟩
 
 /-- A possible profile at this state. -/
-structure Theory (v : K →+* L) (c : Config S K α) (ts : Multiset (ATest S L α))
-    (N : ℝ → Word S L α → ℝ) : Prop where
+structure Theory
+    (v : K →+* L) (c : Config S K α) (ts : Multiset (ATest S L α)) (N : ℝ → Word S L α → ℝ)
+    : Prop where
   model (x) : Realizable.{1} (N x)
-  transport {x y w} (hx : Word.All (c.Holds (S.core x)) w)
-      (hy : Word.All (c.Holds (S.core y)) w)
-      (F : Frame S) {U} (h : IsCell U) (d : ℝ) (hd : ∀ k ∈ U, (y-x)*k.fst ≤ d) :
-    N y (w.cut F U h) ≤ exp d * N x (w.cut F U h)
-  wall (x) (F : Frame S) (z : F.M) (f : α → L)
-      (hx : c.Holds (S.core x) f) (hz : c.Holds (Scene.shift x (F.site z)) f)
-      (hf : ∀ a, ‖f a‖ ≤ 1) {U} (h : IsCell U) (b : ℝ) (hb : ∀ k ∈ U, b ≤ ⟪z,k⟫) :
-    N x ((Word.leaf f).cut F U h) ≤ exp (-b)
-  test {t} (ht : t ∈ ts) :
-    Meets (N t.center) t.word t.F t.U (fun r => t.h+t.d*r)
-  sensor {z} (hz : z ∈ c.sensors)
-      {x} (hx : x ∈ Ioo z.minus z.plus) (hr : c.Holds (S.core x) z.read)
-      (F : Frame S) (i : Band) (t : ℝ) (ht : ∀ r ∈ Ioo i.a i.b, t ≤ z.tent x r) :
-    N x ((Word.leaf (fun j => v (z.read j))).cut F (F.slab i) (F.slab_cell i)) ≤ exp (-t)
+  transport
+    {x y w} (hx : Word.All (c.Holds (S.core x)) w) (hy : Word.All (c.Holds (S.core y)) w)
+    (F : Frame S)
+    {U} (h : IsCell U)
+    (d : ℝ) (hd : ∀ k ∈ U, (y - x) * k.fst ≤ d)
+    : N y (w.cut F U h) ≤ exp d * N x (w.cut F U h)
+  wall
+    (x)
+    (F : Frame S) (z : F.M)
+    (f : α → L)
+    (hx : c.Holds (S.core x) f) (hz : c.Holds (Scene.shift x (F.site z)) f) (hf : ∀ a, ‖f a‖ ≤ 1)
+    {U} (h : IsCell U)
+    (b : ℝ) (hb : ∀ k ∈ U, b ≤ ⟪z,k⟫)
+    : N x ((Word.leaf f).cut F U h) ≤ exp (-b)
+  test {t} (ht : t ∈ ts) : Meets (N t.center) t.word t.F t.U (fun r => t.h + t.d * r)
+  sensor
+    {z} (hz : z ∈ c.sensors)
+    {x} (hx : x ∈ Ioo z.minus z.plus) (hr : c.Holds (S.core x) z.read)
+    (F : Frame S)
+    (i : Band) (t : ℝ) (ht : ∀ r ∈ Ioo i.a i.b, t ≤ z.tent x r)
+    : N x ((Word.leaf (fun j => v (z.read j))).cut F (F.slab i) (F.slab_cell i)) ≤ exp (-t)
 
 variable (v : K →+* L) (c : Config S K α) (ts : Multiset (ATest S L α))
 

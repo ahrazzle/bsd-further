@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -20,8 +21,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet
-
-set_option maxHeartbeats 60000
 
 variable {T : Tower} {C : Sheet} {F G H : Pen T C}
 variable {X Y : HMat ℕ → C.Cut} {a b : HMat ℕ → C.Arr}
@@ -103,19 +102,13 @@ lemma Presents.rawEx [T.BasicLaws] (ha : F.Presents X G a) (hf : F.RawEx) (hx : 
   have hg : Grid G.supp G.dom := by rw [← hs, ← hd]; exact hf.toGrid
   have act := (ha.toHomOn.mono hd.ge).act_of_epi (fun _ hu => ha.epi (hd.ge hu))
     hg.toWidths hd.ge hf.toAct
-  refine { hg, act with exists_ex := ?_ }
-  intro i hi
-  rw [← hs] at hi
-  obtain ⟨q, s, t, hq, hp, he⟩ := hf.exists_ex hi
-  refine ⟨q, s, t, hq, hp, fun u hu' => ?_⟩
-  have hu := hd.ge hu'
-  have hv := hf.step hu hi hq.le
-  have hw := hf.step hv hi hq.le
   have hk : F.FlatCut (fun v => (a v).ker) := hx.congr fun _ hv => (ha.ker hv).symm
-  have step := (HMat.Step.axis i).rat_smul hq.le
-  have hl := ha.toHomOn.lexAt_of_ker hu hv hw hp (he u hu).lexAt (ha.epi hu) (ha.epi hv)
+  refine { hg, act with exists_ex := hf.exists_ex.mono hs.ge hd.ge hg ?_ }
+  intro u d s t hu hv hw _ step hp he
+  rw [← hd] at hu hv hw
+  have hl := ha.toHomOn.lexAt_of_ker hu hv hw hp he.lexAt (ha.epi hu) (ha.epi hv)
     (hk.detect hu hv step hp) (hk.generate hu hv hw step hp)
-  exact { hl.exact with mono := hl.mono, epi := ha.toHomOn.epi_row hv hw hp (ha.epi hw) (he u hu).epi }
+  exact { hl.exact with mono := hl.mono, epi := ha.toHomOn.epi_row hv hw hp (ha.epi hw) he.epi }
 
 lemma RawEx.quot [C.Coker] [T.BasicLaws] (h : F.RawEx) (hx : F.FlatCut X) :
     (F.quot X).RawEx :=

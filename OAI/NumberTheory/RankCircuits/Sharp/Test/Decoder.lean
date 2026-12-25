@@ -8,16 +8,16 @@ public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Prefix
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace OAI.NumberTheory.RankCircuits.Sharp
 
 open Spectrum NumberField Encoder
 
 namespace Radio
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {S : Scene} {α : Type} [Finite α] (u : Radio K S two α)
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {S : Scene} {α : Type} [Finite α]
+  (u : Radio K S two α)
 
 /-- Test at the prime 2, equipped with local layer laws. -/
 structure Decoder (ϖ : 𝓞 K) (r : ℕ) extends Layers ϖ r u.w where
@@ -42,7 +42,7 @@ def noise : u.Channel where
 lemma noise_mem (x : u.B) : x ∈ d.noise.I ↔ ∀ n, x ∈ d.layer n :=
   Ideal.mem_iInf
 
-def hue : u.R.Hue := ⟨d.noise.port,d.noise.all,d.noise.ideal⟩
+def hue : u.R.Hue := ⟨d.noise.port, d.noise.all, d.noise.ideal⟩
 
 lemma ink_iff (x : α → 𝓞 K) :
     d.hue.ink.On (u.hear x) ↔ u.w.Quiet x := by
@@ -52,8 +52,7 @@ lemma ink_iff (x : α → 𝓞 K) :
 
 /-! ## Layer ultrapowers -/
 
-def image (n : ℕ) : AddSubgroup u.Q :=
-  (d.layer n).toAddSubgroup.map u.inc.toAddMonoidHom
+def image (n : ℕ) : AddSubgroup u.Q := (d.layer n).toAddSubgroup.map u.inc.toAddMonoidHom
 
 lemma image_mem (n : ℕ) (x : u.B) :
     u.inc x ∈ d.image n ↔ x ∈ d.layer n := by

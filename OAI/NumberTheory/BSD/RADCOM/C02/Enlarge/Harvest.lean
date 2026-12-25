@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Grove
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Core
@@ -52,36 +53,36 @@ variable (F D)
 
 lemma gate_refl :
     swing F D (Hom.refl L) = (𝓡).id _ := by
-  mark_chase [swing, nursery]
+  apply equal; simp [mark_simp, swing, nursery]
   intro ω i; rw [swing_eval]; rfl
 
 lemma gate_trans (h : Hom L M) (k : Hom M N) :
     swing F D (h.trans k) = swing F D h ≫ᵍ swing F D k := by
-  mark_chase [swing, nursery]
+  apply equal; simp [mark_simp, swing, nursery]
   intro ω i; rw [swing_eval, swing_eval, swing_eval]; simp [carry]
 
 lemma gate_append {L' M'} (h : Hom L L') (k : Hom M M') :
     merge F D L M ≫ᵍ swing F D (h.append k) =
       swing F D h ⊠ᵍ swing F D k ≫ᵍ merge F D L' M' := by
-  mark_chase [swing, merge, nursery]
+  apply equal; simp [mark_simp, swing, merge, nursery]
   intro ω i j; rw [join_eval, swing_eval, swing_eval, swing_eval, join_eval]; simp [carry]
 
 lemma gate_swap :
     merge F D L M ≫ᵍ swing F D (.swap L M) =
       (𝓡).swap _ _ ≫ᵍ merge F D M L := by
-  mark_chase [swing, merge, nursery]
+  apply equal; simp [mark_simp, swing, merge, nursery]
   intro ω i j; rw [join_eval, swing_eval, join_eval]; simp [carry]
 
 lemma gate_assoc :
     merge F D L M ⊠ᵍ (𝓡).id _ ≫ᵍ merge F D _ N ≫ᵍ swing F D (.assoc L M N) =
       (𝓡).assoc _ _ _ ≫ᵍ (𝓡).id _ ⊠ᵍ merge F D M N ≫ᵍ merge F D L _ := by
-  mark_chase [swing, merge, nursery]
+  apply equal; simp [mark_simp, swing, merge, nursery]
   intro ω i j k; rw [join_eval, join_eval, swing_eval, join_eval, join_eval]; simp [carry]
 
 lemma gate_right [Full F] :
     merge F D L empty ≫ᵍ swing F D (.right L) =
       (𝓡).id _ ⊠ᵍ nurseryUnit F D ≫ᵍ (𝓡).unitor _ := by
-  mark_chase [swing, merge, nursery, nurseryUnit]
+  apply equal; simp [mark_simp, swing, merge, nursery, nurseryUnit]
   intro ω i j; rw [join_eval, swing_eval]; rfl
 
 end gates

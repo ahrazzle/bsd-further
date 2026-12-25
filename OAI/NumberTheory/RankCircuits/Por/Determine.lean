@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Por.Car
@@ -9,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.Por
 
 open Growth NSA St MeasureTheory Velo
 
-
 open MeasurableSpace Set Filter Topology
 
 private def events : Set (Set Phase) := {s | ∃ f, PL f ∧ s = f ⁻¹' Iic 0}
@@ -17,7 +17,6 @@ private def events : Set (Set Phase) := {s | ∃ f, PL f ∧ s = f ⁻¹' Iic 0}
 private lemma pi : IsPiSystem events := by
   rintro _ ⟨f,p,rfl⟩ _ ⟨g,q,rfl⟩ _
   exact ⟨_,p.sup q,Set.ext fun _ => by simp⟩
-
 
 private lemma gen : (inferInstance : MeasurableSpace Phase) = generateFrom events := by
   have meas {f} (p : PL f) : Measurable[generateFrom events] f :=
@@ -30,7 +29,7 @@ private lemma gen : (inferInstance : MeasurableSpace Phase) = generateFrom event
     rintro _ ⟨f,p,rfl⟩
     exact p.cont.measurable measurableSet_Iic
 
-private def test (f : Label) (n : ℕ) : Label := fun z => max 0 (min 1 (1-n*f z))
+private def test (f : Label) (n : ℕ) : Label := fun z => max 0 (min 1 (1 - n * f z))
 private lemma test_pl {f} (p : PL f) (n : ℕ) : PL (test f n) :=
   (PL.const _).sup ((PL.const _).inf ((PL.const _).sub (p.scale _)))
 private lemma test_bound (f : Label) n z : test f n z ∈ Icc 0 1 :=

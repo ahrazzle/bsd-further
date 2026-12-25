@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Factors
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Tests
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Freeze
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Rich
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
@@ -10,7 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
 # Binary splitting
 
 Two consequences of rectangle splitting with padding:
-* the `SplitTheory` service;
+* bounds on responses after splitting a slot,
 * the binary multiplication needed to collapse empty sections.
 -/
 
@@ -28,7 +29,7 @@ variable {k : Kinds} {L R : Slot k} {s t : Shape k}
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 namespace Runs
 
@@ -66,7 +67,7 @@ include g
 
 /-! Restriction to a moving left point. -/
 
-theorem anchor_mul [VolumeTheory] :
+theorem anchor_mul :
     ∃ f, (f :ₒ (U).X ∅ L.width * Y.X ∅ R.width ⟶ (V).X ∅ (L+R).width) ∧ f.Iso ∧
       ∀ ⦃P⦄, L.shape.Point P →
         (V).res ∅ (P ∪ R.anchor) (L+R).width ⊚ f =
@@ -113,8 +114,6 @@ theorem eval_right (p : L.shape.Point P) :
     liftSections_node _ _ _ q.node, tensorLeft_res, Arr.comp_assoc,
     ← Arr.comp_mul_comp x.tgt y.src.symm, Arr.id_comp x.tgt, Arr.comp_id y.src]
 
-variable [VolumeTheory]
-
 theorem ref_acts :
     ∃ f, W.Acts X Y L.shape R.shape μ L.width R.width f := by
   obtain ⟨f,on,iso,e⟩ := g.anchor_mul
@@ -143,7 +142,7 @@ end Factors
 
 /-! ## The response properties -/
 
-private theorem responses (W : Grid T C) (k : Kinds) :
+theorem responses (W : Grid T C) (k : Kinds) :
     Response (fun L : Slot k => W.Runs L) (fun L R => W.response L R) where
   independent g := g.ind
   change g := g.change
@@ -171,7 +170,7 @@ namespace PadGrid
 open Grid
 variable {M N : PadGrid T C} {a b p : Finset ℕ}
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 theorem Sound.after (g : M.Sound p N (L+R)) : (M.after L).Sound p N R where
   trail := g.trail
@@ -188,7 +187,7 @@ theorem Sound.after (g : M.Sound p N (L+R)) : (M.after L).Sound p N R where
 
 /-! Density agreement under padding. -/
 
-private theorem Sound.padding [VolumeTheory] (g : M.Sound p N L) (ha : a ⊆ p) :
+theorem Sound.padding (g : M.Sound p N L) (ha : a ⊆ p) :
     (M.grid a).response L (Slot.bare (k.coord a)) = M.ground.dens L := by
   let R := Slot.bare (k.coord a)
   have z : (M.grid a).Sound (L+R) := g.level ha
@@ -205,7 +204,7 @@ private theorem Sound.padding [VolumeTheory] (g : M.Sound p N L) (ha : a ⊆ p) 
 
 /-! Split one padding level. -/
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem Runs.joined (g : M.Runs p N L)
     (ha : a ⊆ p) (hb : b ⊆ p) (d : Disjoint a b) :
     (M.grid (a ∪ b)).Runs (L + Slot.bare (k.coord a) + Slot.bare (k.coord b)) := by
@@ -215,7 +214,7 @@ theorem Runs.joined (g : M.Runs p N L)
     (by simpa using ap)) g.pos
   simpa [k.coord_union d, ← add_assoc] using g.good (Finset.union_subset ha hb)
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem Runs.factors (g : M.Runs p N L)
     (ha : a ⊆ p) (hb : b ⊆ p) (d : Disjoint a b)
     (y : (N.grid b).IsAllGrid (k.coord b) false 1) :
@@ -230,15 +229,4 @@ theorem Runs.factors (g : M.Runs p N L)
 
 end PadGrid
 
-namespace Couple
-open Grid
-
-theorem split_service [HMat.RegionTheory] [SectionsTheory] [VolumeTheory] : SplitTheory where
-  response := responses
-  grid_after := Sound.after
-  pad_after := PadGrid.Sound.after
-  padding g _ := g.padding
-  vol_zero g _ a z := g.vol_eq_zero (Shape.face_empty _) a z
-
-end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Engine
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.LetterObj
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
@@ -23,7 +23,6 @@ set_option linter.unusedSectionVars false
 
 variable [UPTheory]
 namespace Engine
-variable [Pack.Theory.{1}] [Coh.ChartTheory]
 variable {C C' J A : Type} [Fintype C] [Fintype C'] [Fintype J] [Fintype A]
 variable (E : Engine)
 open Cfg

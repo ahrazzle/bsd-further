@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Registers
 public import OAI.NumberTheory.HeckeWeil.Tile.Box
@@ -75,7 +76,8 @@ abbrev WeightPlan.scale (M : WeightPlan) : Scale where
   nonneg _ := by positivity
 
 /-- I-th tape has this modulus. -/
-@[ext] structure Modulus where
+@[ext]
+structure Modulus where
   val : ℕ → ℕ
   pos : ∀ i, 0 < val i
   bd : ∃ C, ∀ᶠ i in limFilter, Real.log (val i) / n i ≤ C

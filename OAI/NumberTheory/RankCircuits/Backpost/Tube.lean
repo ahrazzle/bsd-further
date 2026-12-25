@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Arena
 
 open NSA Dynamo
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {A B : Arena g} {V : A.Obj} {W : B.Obj}
 namespace Track
 
@@ -84,8 +82,6 @@ namespace Tube
 variable (t : Tube V W)
 
 def symm : Tube W V := ⟨t.toTrack.symm,t.backward,t.forward,t.pays',t.pays⟩
-
-@[simp] theorem symm_symm : t.symm.symm = t := rfl
 
 theorem exists_issue (x : V.Pt) :
     ∃ r : V.Pt × W.Pt × g.R, t.Best x r.1 r.2.1 r.2.2 :=
@@ -164,7 +160,6 @@ def ship (x : V.Pt) := (t.issue x).2.1
 
 @[legal] theorem legal_ship : Legal (@ship _ A B) := by unfold ship; legal
 
-
 variable (x z : V.Pt)
 
 theorem best : t.Best x (t.envelope.P x) (t.ship x) (t.envelope.rent x) :=
@@ -196,10 +191,6 @@ theorem link_iff (y) : t.Link x y ↔ t.envelope.D x = 0 ∧ t.ship x = y := by
 
 theorem link (e : t.envelope.D x = 0) : t.Link x (t.ship x) :=
   (t.link_iff ..).mpr ⟨e,rfl⟩
-
-theorem ship_d : (t.ship x).d (t.ship z) ≤ x.d z := by
-  rw [← (t.ticket x).d (t.ticket z)]
-  exact t.envelope.d ..
 
 end Tube
 end OAI.NumberTheory.RankCircuits.Arena

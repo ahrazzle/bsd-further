@@ -13,13 +13,13 @@ namespace OAI.NumberTheory.RankCircuits.Prism
 
 def Teeth (m r : ℕ) : Prop := 0 < m ∧ r ∣ m
 
-def toll (r j : ℕ) : ℝ := (j+1/2) / r
+def toll (r j : ℕ) : ℝ := (j + 1 / 2) / r
 
-def tooth (m r i : ℕ) : ℕ := i / (m/r)
+def tooth (m r i : ℕ) : ℕ := i / (m / r)
 
 def center (m r i : ℕ) : ℝ := toll r (tooth m r i)
 
-def jitter {m : ℕ} (r : ℕ) (i : Fin m) : ℝ := 2*center m r i - 1
+def jitter {m : ℕ} (r : ℕ) (i : Fin m) : ℝ := 2 * center m r i - 1
 
 namespace Teeth
 
@@ -39,7 +39,6 @@ lemma limit (h : Teeth m r) {i k : ℕ} (l : i < k*m) :
 
 lemma tooth_lt (h : Teeth m r) {i} (l : i < m) : tooth m r i < r := by
   simpa using h.limit (k := 1) (by simpa using l)
-
 
 lemma bounds (h : Teeth m r) (i : ℕ) :
     tooth m r i * (m/r) ≤ i ∧ i < (tooth m r i + 1) * (m/r) :=
@@ -73,7 +72,6 @@ lemma center_flip (h : Teeth m r) {i j k} (p : i+j+1 = k*m) :
 lemma center_add (h : Teeth m r) (i) : center m r (m+i) = 1 + center m r i := by
   unfold center toll
   rw [h.tooth_add, Nat.cast_add, add_assoc, add_div, div_self (by exact_mod_cast h.pos.ne')]
-
 
 lemma center_nonneg (m r i : ℕ) : 0 ≤ center m r i := by
   unfold center toll; positivity
@@ -127,7 +125,7 @@ lemma jitter_sum (h : Teeth m r) : ∑ i : Fin m, jitter r i = 0 := by
 end Teeth
 
 /-- Choose chunk index as coarse coordinate in flattened order. -/
-def coarsen {n m : ℕ} (p : m ∣ n) : Fin n ≃ Fin m × Fin (n/m) :=
+def coarsen {n m : ℕ} (p : m ∣ n) : Fin n ≃ Fin m × Fin (n / m) :=
   (finCongr (Nat.mul_div_cancel' p).symm).trans finProdFinEquiv.symm
 
 lemma coarsen_fst {n m : ℕ} (p : m ∣ n) (i : Fin n) :
@@ -142,7 +140,6 @@ lemma Teeth.jitter_coarsen {n m r} (h : Teeth m r) (p : m ∣ n) (i : Fin n) :
     rw [← Nat.mul_div_assoc _ h.2, Nat.div_mul_cancel p]
   unfold jitter center tooth
   rw [coarsen_fst, Nat.div_div_eq_div_mul, e]
-
 
 private lemma moments (r : ℕ) (p : 0 < r) :
     ∑ i : Fin r, jitter r i ^ 2 = r * ((1 - (1/(r:ℝ))^2) / 3) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Family
@@ -11,7 +12,6 @@ comes from a unique bundle morphism.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -53,8 +53,7 @@ lemma sum_vecOne (x : Matrix m Unit K) : ∑ i, x i () • vecOne K i = x := by
   simp [Matrix.sum_apply, vecOne, Matrix.one_apply]
 
 /-- Matrix by columns. -/
-def ofCols (c : m → Matrix n Unit K) : Matrix n m K :=
-  Matrix.of fun j i => c i j ()
+def ofCols (c : m → Matrix n Unit K) : Matrix n m K := Matrix.of fun j i => c i j ()
 
 lemma ofCols_mul_vecOne (c : m → Matrix n Unit K) (i : m) :
     ofCols c * vecOne K i = c i :=
@@ -74,8 +73,7 @@ section
 
 variable (D : ι → Type) [∀ i, CommRing (D i)] [∀ i, IsLocalRing (D i)]
 
-abbrev LR.overProduct (i : ι) : LR (∀ i, D i) :=
-  (LR.self (D i)).restrict (Pi.evalRingHom D i)
+abbrev LR.overProduct (i : ι) : LR (∀ i, D i) := (LR.self (D i)).restrict (Pi.evalRingHom D i)
 
 lemma ff_pt_product : (pt (∀ i, D i)).FF := by
   have h := FF.spec_pi (LR.overProduct D)
@@ -87,16 +85,20 @@ end
 @[elab_as_elim]
 theorem Grid.induction_fiber
     {motive : ∀ (S : ι → LR A) (T), Grid S T → (∀ i, Y (S i)) → Prop}
-    (step : ∀ (R : Type) [CommRing R], (pt R).FF → ∀ (q : FiberPt Y R)
-      (S : ι → LR R) (T : LR R) (g : Grid S T),
-      motive _ _ (g.restrict q.φ) (fun i => q.test (S i)))
-    (S T) (g : Grid S T) (x) : motive S T g x := by
+    (step : ∀ (R : Type) [CommRing R],
+      (pt R).FF
+        → ∀ (q : FiberPt Y R) (S : ι → LR R) (T : LR R) (g : Grid S T),
+          motive _ _ (g.restrict q.φ) (fun i => q.test (S i)))
+    (S T) (g : Grid S T)
+    (x)
+    : motive S T g x := by
   induction S using LR.induction_familySelf with
   | step D φ =>
     induction T, g using Grid.induction_ringHom with
     | step T f =>
-      have h := step _ (ff_pt_product D) (.grid x) (LR.overProduct D)
-        ((LR.self T).restrict f) ⟨f, fun _ => rfl⟩
+      have h :=
+        step _ (ff_pt_product D) (.grid x) (LR.overProduct D) ((LR.self T).restrict f)
+          ⟨f, fun _ => rfl⟩
       let S := fun i => (LR.self (D i)).restrict (φ i)
       change motive S _ (Grid.ofRingHom S f) (fun i => Y.map (.proj S i) x) at h
       simp_rw [map_proj] at h
@@ -152,8 +154,7 @@ section
 variable [IsLocalRing R]
 
 /-- Coordinates on sections over a local fiber. -/
-def coords (V : Bundle Y m) (q : FiberPt Y R) :
-    V.fam q ≃ₗ[R] Matrix m Unit R :=
+def coords (V : Bundle Y m) (q : FiberPt Y R) : V.fam q ≃ₗ[R] Matrix m Unit R :=
   .ofBijective _ ((q.vb V).Γeval_bijective (.pt R))
 
 lemma coords_apply (q : FiberPt Y R) (s : V.fam q) :
@@ -192,12 +193,10 @@ section
 
 variable [IsLocalRing R]
 
-private def localMap (q : FiberPt Y R) :
-    Matrix m Unit R →ₗ[R] Matrix n Unit R :=
+private def localMap (q : FiberPt Y R) : Matrix m Unit R →ₗ[R] Matrix n Unit R :=
   (coords W q).toLinearMap ∘ₗ u.app q ∘ₗ (coords V q).symm.toLinearMap
 
-private def localMat (q : FiberPt Y R) : Matrix n m R :=
-  ofCols fun i => localMap u q (vecOne R i)
+private def localMat (q : FiberPt Y R) : Matrix n m R := ofCols fun i => localMap u q (vecOne R i)
 
 private lemma localMat_mul (q : FiberPt Y R) (s : V.fam q) :
     localMat u q * coords V q s = coords W q (u.app q s) := by
@@ -209,8 +208,7 @@ private lemma localMat_mul (q : FiberPt Y R) (s : V.fam q) :
 
 end
 
-private def mat : Matrix n m Y.Fn :=
-  Mat.fn fun x => localMat u (.of x)
+private def mat : Matrix n m Y.Fn := Mat.fn fun x => localMat u (.of x)
 
 private lemma now_mat [IsLocalRing R] (q : FiberPt Y R) :
     (mat u).map q.now = localMat u q :=

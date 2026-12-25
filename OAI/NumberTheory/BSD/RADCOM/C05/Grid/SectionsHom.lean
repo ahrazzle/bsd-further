@@ -52,14 +52,13 @@ theorem Hom.agreeNodes_src {D : GridDom} (h : W.Hom D Z f) (a : V.AgreeNodes D.N
   comm b := by rw [a.arrow b.srcF, h.comm b]
 
 variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
-  [HMat.RegionTheory] [SectionsTheory]
 
 namespace Hom
 
 variable (h : W.Hom (s.dom rw) Z f)
 include h
 
-omit [HMat.RegionTheory] in
+omit [T.Laws] in
 theorem liftSections_spec (w : W.Laws (s.all rw)) (z : Z.IsGrid s rw n)
     (hf : s.IsFace F) (ha : s.Valid rw A) :
     (W.liftSections s Z f F A :ₒ W.X F A ⟶ (Z.sections s).X F A) ∧
@@ -115,7 +114,6 @@ theorem sections (w : W.IsGrid s rw m) (z : Z.IsGrid s rw n) :
 variable (w : W.IsGrid s rw m) (z : Z.IsGrid s rw n)
 include w z
 
-omit [HMat.RegionTheory] in
 theorem res_sectionsMap (hf : s.IsFace F) (hg : s.Node G) (r : G.Refines F)
     (ha : s.Valid rw A) :
     (Z.sections s).res F G A ⊚ W.sectionsMap s Z f F A =
@@ -156,15 +154,6 @@ theorem vol_eq (hf : s.IsFace F) (ha : s.Valid rw A) :
   exact le_antisymm
     (i.toHom.vol_le w z (fun _ _ hn hb => (i.iso hn hb).mono) hf ha)
     (j.toHom.vol_le z w (fun _ _ hn hb => (j.iso hn hb).mono) hf ha)
-
-theorem sections :
-    (W.sections s).Iso (s.all rw) (Z.sections s) (W.sectionsMap s Z f) where
-  toHom := i.toHom.sections w z
-  iso hf ha := by
-    have on := (i.toHom.sections w z).on hf ha
-    apply (i.toHom.sections_mono w z (fun _ _ hn hb => (i.iso hn hb).mono) hf ha).iso_of_le
-    rw [on.src, on.tgt]
-    exact (i.vol_eq w z hf ha).ge
 
 end Iso
 

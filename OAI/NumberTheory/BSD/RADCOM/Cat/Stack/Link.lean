@@ -10,7 +10,6 @@ canonical link is called `s.link t p`. For canonical sums, see
 `Link.sum`. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
@@ -250,7 +249,35 @@ namespace Stack
 open Map
 variable (s : C.Stack ι) (p : ι → F.Link) (w : F.Link)
 
+/-- Produces the stack on given target objects. -/
+def sendLink (a : ∀ i, (p i).src = s.part i) (b : w.src = s.total) : D.Stack ι where
+  part i := (p i).tgt
+  total := w.tgt
+  inc i := (p i).arr w (s.inc i)
+  pr i := w.arr (p i) (s.pr i)
+  inc_on _ := Link.arr_on ..
+  pr_on _ := Link.arr_on ..
+  pr_inc i := by
+    rw [← Link.arr_comp, s.pr_inc, ← a, Link.arr_id] <;> simp [a,b]
+  pr_inc_ne h := by
+    rw [← Link.arr_comp, s.pr_inc_ne h, ← a, ← a, Link.arr_zero] <;> simp [a,b]
+  sum_inc_pr := by
+    rw [← w.arr_id, b, ← s.sum_inc_pr, Link.arr_sumAll _ _ b b]
+    · apply Ob.sumAll_congr
+      intro i
+      rw [← Link.arr_comp] <;> simp [a,b]
+    · simp
+
 variable (a : ∀ i, (p i).src = s.part i) (b : w.src = s.total)
+
+@[simp, wt] theorem sendLink_total : (s.sendLink p w a b).total = w.tgt := rfl
+@[simp, wt] theorem sendLink_part : (s.sendLink p w a b).part = fun i => (p i).tgt := rfl
+@[wt] theorem sendLink_part_apply (i) : (s.sendLink p w a b).part i = (p i).tgt := rfl
+
+@[simp] theorem sendLink_inc (i) :
+    (s.sendLink p w a b).inc i = (p i).arr w (s.inc i) := rfl
+@[simp] theorem sendLink_pr (i) :
+    (s.sendLink p w a b).pr i = w.arr (p i) (s.pr i) := rfl
 
 end Stack
 

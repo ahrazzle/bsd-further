@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Mark
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
@@ -44,9 +45,6 @@ namespace MarkMap
 
 def Stable (D : WallDom) (P : HMat ℕ → Prop) (U : HMat ℕ → C.Cut) : Prop :=
   ∀ ⦃A H s⦄, D.Valid A → P H → s ∈ T.H H → (m H A s).map (U A) ≤ U (A + H)
-
-def sub [C.Reg] (U : HMat ℕ → C.Cut) : MarkMap T C :=
-  fun H A s => (m H A s).subMap (U A) (U (A + H))
 
 def quot [C.Coker] (U : HMat ℕ → C.Cut) : MarkMap T C :=
   fun H A s => (m H A s).quotMap (U A) (U (A + H))

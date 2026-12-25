@@ -1,9 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Stages
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.View
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.DuelOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import Mathlib.MeasureTheory.Measure.Support
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.ViewFinish
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.SightFinish
 
 /-!
 # Keeping label events by concentration
@@ -112,10 +115,11 @@ section
 
 variable [Group G] [IsTopologicalGroup G] {o : Root W G} {d : Duel o}
 
-private lemma events [ViewTheory] [SightTheory] (hd : d.Base) : d.l.Kept := by
+/-- The events witnessing splitting are retained at a base duel. -/
+public theorem events (hd : d.Base) : d.l.Kept := by
   obtain ⟨F, s, h, p, hp⟩ := focus (o.game.prob d)
-  have g := ViewTheory.coupled hd h.meas hp
-  obtain ⟨l, r, good⟩ := SightTheory.apply g
+  have g := Duel.coupled hd h.meas hp
+  obtain ⟨l, r, good⟩ := g.retention
   have L (E) : (d.leftSight F).Sees o.A (d.l.U.cut E) :=
     ⟨hd.root.bundle, hd.left.inv_cut E⟩
   have R (E) : (d.rightSight F).Sees o.A (d.r.U.cut E) :=
@@ -173,7 +177,8 @@ private lemma stable {C : Sheet} [C.Length] [C.Ranked] {X : C.Ob}
   rw [Ob.map_id]
   exact inf_le_left
 
-private lemma copy [ViewTheory] [SightTheory] : CopyRetained W := by
+/-- Descending cuts can be retained. -/
+public theorem copy : CopyRetained W := by
   intro P B y hp hb hy eq
   let o : Root W Unit := ⟨B, const _ ()⟩
   have v : o.Valid := by
@@ -189,20 +194,12 @@ private lemma copy [ViewTheory] [SightTheory] : CopyRetained W := by
   have base : d.Base := ⟨v.initial, e, e, fun w _ ↦ by rw [prob_eq (o.game.prob w) (o.game.prob d)]⟩
   let F : ℕ → Set Unit := fun _ ↦ univ
   let p : Scale := ⟨fun _ ↦ 1, fun _ ↦ one_pos⟩
-  have h := ViewTheory.coupled base (F := F) (p := p)
+  have h := Duel.coupled base (F := F) (p := p)
     (fun _ ↦ .univ) (fun _ ↦ (ProbabilityMeasure.coeFn_univ _).symm)
   have s : (d.leftSight F).Sees P y := ⟨hp.bundle, hy.reg, stable _ (Cut.mul_le_full le_rfl hy.le)⟩
-  refine ⟨_, (SightTheory.apply h).2.2, y, s, s, ?_⟩
+  refine ⟨_, h.retention.2.2, y, s, s, ?_⟩
   have agree : (d.leftSight F).view P y = (d.rightSight F).view P y :=
     funext fun _ ↦ congrArg (· ⊓ _) eq
   rw [agree]
 
 end OAI.NumberTheory.BSD.RADCOM.Split.Keep
-
-namespace OAI.NumberTheory.BSD.RADCOM.Split
-
-public theorem keepTheory [ViewTheory] [SightTheory] : KeepTheory where
-  copy := Keep.copy
-  events h := Keep.events h
-
-end OAI.NumberTheory.BSD.RADCOM.Split

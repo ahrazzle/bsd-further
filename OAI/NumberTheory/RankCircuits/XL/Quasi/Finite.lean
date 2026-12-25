@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Removal
@@ -11,14 +12,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
 
-
-def FiniteOrbit (f : ℍ → ℂ) : Prop :=
-  (Set.range fun γ : SL(2,ℤ) => f ∣[(2:ℤ)] γ).Finite
+def FiniteOrbit (f : ℍ → ℂ) : Prop := (Set.range fun γ : SL(2,ℤ) => f ∣[(2:ℤ)] γ).Finite
 
 namespace Roots
 
@@ -137,14 +135,14 @@ lemma strip (p : Pack) {w : ℕ} (hp : p.Homog 2 w)
 
 end Roots
 
-theorem finite_orbit {p : Nat.Primes} {v : AbsoluteValue ℂ ℝ} {B : ℕ} {a : ℕ → ℤ}
-    (hv : IsNonarchimedean v) (hp : v p.val = (p.val:ℝ)⁻¹)
-    (h : RoughHecke B a) (ha : Approx p v a) :
-    ∃ f, Shows 1 (intSeries a) f ∧ Moderate f ∧ FiniteOrbit f := by
-  obtain ⟨_,g⟩ := h.grows
-  obtain ⟨f,hf,m⟩ := g.moderate
-  obtain ⟨_,t,w,i⟩ := relation hv hp h ha
-  obtain ⟨_,e⟩ := Vertical.removal h w i
-  exact ⟨f,by rwa [← castS_mk],m,Roots.strip t w hf i.1 e⟩
+theorem finite_orbit
+    {p : Nat.Primes} {v : AbsoluteValue ℂ ℝ} {B : ℕ} {a : ℕ → ℤ} (hv : IsNonarchimedean v)
+    (hp : v p.val = (p.val : ℝ)⁻¹) (h : RoughHecke B a) (ha : Approx p v a)
+    : ∃ f, Shows 1 (intSeries a) f ∧ Moderate f ∧ FiniteOrbit f := by
+  obtain ⟨_, g⟩ := h.grows
+  obtain ⟨f, hf, m⟩ := g.moderate
+  obtain ⟨_, t, w, i⟩ := relation hv hp h ha
+  obtain ⟨_, e⟩ := Vertical.removal h w i
+  exact ⟨f, by rwa [← castS_mk], m, Roots.strip t w hf i.1 e⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Quasi

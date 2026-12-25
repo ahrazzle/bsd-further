@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth Square HX
 open Igneous Igneous.Freeze
-set_option synthInstance.maxSize 4096
 
 section
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y : C.Obj}
@@ -61,8 +60,6 @@ lemma across (h : K.Link L f) (A) : Across f (K.unit A) (L.unit A) := by
 lemma wind (h : K.Link L f) (u) : Across f (K.wind T u) (L.wind T u) := h.across _
 
 lemma gun (h : K.Link L f) (k) : Across f (K.gun T k) (L.gun T k) := h.wind T _
-lemma mast (h : K.Link L f) (k) : Across f (K.mast T k) (L.mast T k) := h.wind T _
-
 variable {m : ℕˢ} (x : HP z.Spect (HFin m))
 
 lemma shift (h : K.Link L f) (k) : Across f (K.helm.shift x k) (L.helm.shift x k) :=

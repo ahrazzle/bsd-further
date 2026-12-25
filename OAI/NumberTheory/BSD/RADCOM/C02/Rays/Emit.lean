@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Bell
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Material
@@ -13,7 +14,6 @@ lattice isometry and for the packet conditions; in particular the
 boxed shear statement will be an exact equality in that same room.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays.Bell
 open OAI.NumberTheory.RankCircuits CT Fan C02

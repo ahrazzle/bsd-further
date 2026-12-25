@@ -8,8 +8,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 abbrev pi : P.T := p.val
 
@@ -49,7 +49,6 @@ lemma beta_U (i) : Bi (P.β i) P.U :=
 lemma beta_beta {i k} (ne : i ≠ k) : Bi (P.β i) (P.β k) :=
   bi_prime (P.beta_prime i) (P.beta_reg i) (P.beta_reg k) (P.beta_ndvd ne)
 
-
 abbrev X (j : Shift J) := Over.ofL K (P.Xi j)
 
 lemma X_prod (j : Shift J) : P.X j = ∏ σ, P.β (j,σ) := (P.prod_beta j).symm
@@ -81,7 +80,6 @@ lemma mult_beta_U (i) : mult (P.β i) P.U = P.q := by
 lemma mult_beta_beta {i k} (ne : i ≠ k) :
     mult (P.β i) (P.β k) = P.q^(P.c i k) := by
   rw [mult, P.box_beta ne, ← mult, (P.beta_U i).mult_pow, P.mult_beta_U]
-
 
 lemma X_reg (j) : IsRegular (P.X j) := by
   rw [P.X_prod]; exact IsRegular.prod (fun _ _ => P.beta_reg _)

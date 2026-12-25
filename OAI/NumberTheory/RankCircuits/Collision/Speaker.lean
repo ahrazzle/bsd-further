@@ -9,10 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Collision.Book
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 open Pas
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V W U : C.Obj}
@@ -26,22 +24,5 @@ lemma moment_kernel {f : V ⟶ₕ W} (p : f.Surjective) (X : V.Flag) :
   rw [inf_comm f.ker, inf_comm f.ker]
   linarith [f.dim_inf_ker_add_image (X.cut t),
     f.dim_inf_ker_add_image ((0 : V.Flag).cut t)]
-
-lemma Hears.push {T : C.Obj} {f : V ⟶ₕ W} {X : V.Flag} {Y : W.Flag}
-    (h : Hears g X f Y)
-    {l : V ⟶ₕ U} {r : W ⟶ₕ T} {f' : U ⟶ₕ T}
-    (p : l.Surjective) (q : r.Surjective) (e : r.comp f = f'.comp l) :
-    Hears g (p.push X) f' (q.push Y) := by
-  unfold Hears
-  rw [p.leak_push, ← e]
-  exact h.trans (via (q.via_push Y))
-
-lemma Book.push {b : Board S V} {c : Board S W}
-    {X} (h : Book g b X) {f : V ⟶ₕ W} (p : f.Surjective)
-    (e : ∀ M, zHt M = 0 → f.comp (b.seat M) = (c.seat M).comp f) :
-    Book g c (fun r => p.push (X r)) :=
-  have : Legal X := h.reg
-  ⟨by legal, fun r => (h.fits r).map _,
-    fun _ _ _ hm hf => (h.hears hm hf).push p p (e _ hm)⟩
 
 end OAI.NumberTheory.RankCircuits.Collision

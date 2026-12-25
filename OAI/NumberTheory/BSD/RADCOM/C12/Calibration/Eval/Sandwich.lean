@@ -17,20 +17,21 @@ open Coh Pen Filter
 
 variable {T : Tower} {κ : Type*} {W : Coh}
 
-def endpoint (S : Finset ℕ) (m : ℕ) : HMat ℕ :=
-  m^2 • HMat.diagId S
+def endpoint (S : Finset ℕ) (m : ℕ) : HMat ℕ := m ^ 2 • HMat.diagId S
 
 lemma endpoint_width (S) (m) : (endpoint S m).Width S :=
   (HMat.Width.diagId S).nsmul _
 
-structure Sandwich (W : Coh) [W.C.Linear KB] (H : Ultrafilter κ)
-    (F : κ → Pen T W.C) (S : Finset ℕ) : Prop extends
-    EvEx H F S (all S), EvLinear H F (all S) where
+structure Sandwich (W : Coh) [W.C.Linear KB] (H : Ultrafilter κ) (F : κ → Pen T W.C) (S : Finset ℕ)
+    : Prop
+    extends EvEx H F S (all S), EvLinear H F (all S) where
   bundle (k u) : W.Bundle ((F k).obj u)
   rank (k u) : W.r ((F k).obj u) = 1
-  bounds (m : ℕ) : ∃ b, ∀ᶠ k in H,
-    (W.slope ((F k).obj (endpoint S m))).Upper b ∧
-    (W.slope ((F k).obj (-endpoint S m))).Lower (-b)
+  bounds (m : ℕ)
+    : ∃ b,
+      ∀ᶠ k in H,
+        (W.slope ((F k).obj (endpoint S m))).Upper b ∧
+        (W.slope ((F k).obj (-endpoint S m))).Lower (-b)
 
 namespace Sandwich
 
@@ -45,8 +46,8 @@ lemma exists_endpoint (hu : u.Width S) : ∃ m, u ≤ endpoint S m := by
     (hn.le.trans (by exact_mod_cast Nat.le_self_pow (by decide : 2 ≠ 0) n))
     (HMat.diagId_nonneg _)
 
-variable [W.C.Linear KB] [W.Core] [T.Laws] {H : Ultrafilter κ} {F : κ → Pen T W.C}
-  (h : Sandwich W H F S)
+variable
+  [W.C.Linear KB] [W.Core] [T.Laws] {H : Ultrafilter κ} {F : κ → Pen T W.C} (h : Sandwich W H F S)
 include h
 
 lemma upper (hu : u.Width S) (hv : v.Width S) (le : u ≤ v) (b : ℝ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 
@@ -44,16 +45,5 @@ structure CanAdjust
     i f.tgt ⊚ V.η.arr (c.arr f) = g.arr (W.η.arr f) ⊚ i f.src
   unit : i 1 = V.η.arr c.unit
   split (A B) : i (A * B) = i A * i B ⊚ V.η.arr (c.split A B)
-
-class Strictifier : Prop where
-  present (W : Coh) : Nonempty (Replacement W)
-  adjust
-      {W V : Coh} [W.Strict] [V.Strict]
-      {c : W.C.Map V.C} [c.Total] [c.PP] [c.Sym]
-      {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict]
-      {i : W.C.Ob → V.G.Arr} :
-      CanAdjust c g i →
-      ∃ (F : W.Map V) (τ : c.Trans F.c), F.Over g ∧ τ.IsIso ∧ τ.Monoidal ∧
-        ∀ A, V.η.arr (τ.app A) = i A
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cert.Common
 public import OAI.NumberTheory.EllipticRank.Gate.Hop.Cert
@@ -110,10 +111,10 @@ theorem xCapGate (G : t.stock.Table) :
   have h :
       Nat.card r.label * (∑ᶠ x, ((t.fire G).sx x).mass) =
       ∑ᶠ x, (t.air (t.S r) x).mass := by
-    rw [← FSum.const]
+    rw [← Housing.FS.const]
     calc
-      _ = ∑ᶠ x : r.label × (t.fire G).X, ((t.fire G).sx x.2).mass := by rw [FSum.prod]
-      _ = _ := FSum.equiv (t.activeWires r G) (fun _ => rfl)
+      _ = ∑ᶠ x : r.label × (t.fire G).X, ((t.fire G).sx x.2).mass := by rw [Housing.FS.prod]
+      _ = _ := Housing.FS.equiv (t.activeWires r G) (fun _ => rfl)
   rw [xCap,t.DZ,mul_inv_eq_iff_eq_mul₀ (t.E_pos r).ne']
   rw [mul_assoc _ _ (t.E r),mul_comm _ (t.E r),← t.mass_vol,← h]
   ring

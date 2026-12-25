@@ -1,38 +1,35 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Round
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Transport
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 
 open Real AG
 open OAI.NumberTheory.RankCircuits.EC (Pt)
-set_option autoImplicit false
 
 variable {E : Curve} {n : ℕ}
 
 local notation "θ" => E.theta KB
 
-public theorem sqrt_lower (hn : 0 < n) : 1 ≤ √n :=
-  one_le_sqrt.mpr (by exact_mod_cast hn)
+public theorem sqrt_lower (hn : 0 < n) : 1 ≤ √n := one_le_sqrt.mpr (by exact_mod_cast hn)
 
 /-- The scalar multiplying all leading jet coefficients. -/
-public structure Scale (F : NF) (S : Finset Nat.Primes) (P : E.Point KB)
-    (n : ℕ) (τ : KB) : Prop where
+public structure Scale (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (n : ℕ) (τ : KB)
+    : Prop where
   field : τ ∈ F
   ne : τ ≠ 0
-  good {p} (hp : E.Good p) (hS : p ∈ S) (v : Abs (some p)) :
-    v.abs τ = E.greenV v P ^ n
+  good {p} (hp : E.Good p) (hS : p ∈ S) (v : Abs (some p)) : v.abs τ = E.greenV v P ^ n
 
-private def factor (P : E.Point KB) (n : ℕ) (τ : KB) (K : ℝ)
-    {r : RP} (v : Abs r) : ℝ :=
+private def factor (P : E.Point KB) (n : ℕ) (τ : KB) (K : ℝ) {r : RP} (v : Abs r) : ℝ :=
   v.abs τ * (E.clip r (exp K) / E.greenV v P ^ n)
 
 private structure Pay (P : E.Point KB) (n : ℕ) (τ : KB) (K B D : ℝ) : Prop where
-  fin {p} (v : Abs (some p)) :
-    factor P n τ K v * E.clip (some p) (exp (B * √n)) ≤ v.abs 2
+  fin {p} (v : Abs (some p)) : factor P n τ K v * E.clip (some p) (exp (B * √n)) ≤ v.abs 2
   arch (v : Abs none) : factor P n τ K v ≤ exp (n * E.height P + D * √n)
 
 -- T is the set of bad finite primes. At good primes no
@@ -48,7 +45,6 @@ private lemma scale (E : Curve) (F : NF) (S : Finset Nat.Primes)
   let c := fee F (S ∪ T)
   have hc : 0 ≤ c := fee_nonneg ..
   let D := log 2 + K + (K+B)*T.card + c
-  have hl : 0 ≤ log 2 := log_nonneg (by norm_num)
   refine ⟨D, by unfold D; positivity, ?_⟩
   intro P hp n hn
   let a := -((n : ℝ) • E.lheight P) - (K + B * √n) • penalty T
@@ -115,16 +111,16 @@ structure Trial (E : Curve) (n : ℕ) where
   c : ℝ
   lo : 0 ≤ c
   hi : c ≤ 1
-  est (Q : E.Point KB) :
-    (n • E.theta KB).size σ.av (E.bandSec KB n x) Q.toProj ≤
-      B * exp (-c * n * dist (E.arch σ Q) a ^ 2)
+  est (Q : E.Point KB)
+    : (n • E.theta KB).size σ.av (E.bandSec KB n x) Q.toProj
+      ≤ B * exp (-c * n * dist (E.arch σ Q) a ^ 2)
 
 lemma Trial.nonneg (t : Trial E n) : 0 ≤ t.B :=
   nonneg_of_mul_nonneg_left ((Line.size_nonneg ..).trans (t.est 0)) (exp_pos _)
 
-@[expose] def Trial.allow (t : Trial E n) (P : E.Point KB) (C D : ℝ) (i : ℕ) : ℝ :=
-  t.B * exp (-t.c * n * dist (E.arch t.σ P) t.a ^ 2 +
-    n * E.height P + C * jetErr n i + D * √n)
+@[expose]
+def Trial.allow (t : Trial E n) (P : E.Point KB) (C D : ℝ) (i : ℕ) : ℝ :=
+  t.B * exp (-t.c * n * dist (E.arch t.σ P) t.a ^ 2 + n * E.height P + C * jetErr n i + D * √n)
 
 lemma Trial.allow_nonneg (t : Trial E n) (P) (C D) (i) :
     0 ≤ t.allow P C D i := mul_nonneg t.nonneg (exp_nonneg _)
@@ -150,18 +146,17 @@ lemma Trial.allow_add (t : Trial E n) (d : ℝ) (i : ℕ) :
     t.allow P C (D+d) i = exp (d * √n) * t.allow P C D i := by
   rw [Trial.allow, Trial.allow, add_mul, ← add_assoc, exp_add, ← mul_assoc, mul_comm]
 
-@[expose] def Leading (P : E.Point KB) (τ : KB) (i : ℕ) (u : Fin n → KB) : Prop :=
-  ∀ x, E.Van P.toProj i (E.bandSec KB n x) →
-    u ⬝ᵥ x = τ * E.jet P.toProj i (E.bandSec KB n x)
+@[expose]
+def Leading (P : E.Point KB) (τ : KB) (i : ℕ) (u : Fin n → KB) : Prop :=
+  ∀ x, E.Van P.toProj i (E.bandSec KB n x) → u ⬝ᵥ x = τ * E.jet P.toProj i (E.bandSec KB n x)
 
 /-- A row family over F, varying with seat. -/
-structure Family (F : NF) (P : E.Point KB) (τ : KB) (i : ℕ) (C D m : ℝ)
-    (u : Seat F → Fin n → KB) : Prop where
+structure Family (F : NF) (P : E.Point KB) (τ : KB) (i : ℕ) (C D m : ℝ) (u : Seat F → Fin n → KB)
+    : Prop where
   field (s j) : u s j ∈ F
   lead (s) : Leading P τ i (u s)
   fin {p} (v : Abs (some p)) (j) : v.abs (u (seat F v) j) ≤ 1
-  arch (t : Trial E n) :
-    t.σ.av.abs (u (seat F t.σ.av) ⬝ᵥ t.x) ≤ m * t.allow P C D i
+  arch (t : Trial E n) : t.σ.av.abs (u (seat F t.σ.av) ⬝ᵥ t.x) ≤ m * t.allow P C D i
 
 end
 
@@ -232,41 +227,41 @@ private lemma band_dot (k : Pole (n+5))
   exact Finset.sum_congr rfl fun _ _ => by
     rw [map_smul, map_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
 
-/-- One scale, and seat-wise rows. The scalar is selected from
+/--
+One scale, and seat-wise rows. The scalar is selected from
 the gauge; the operators over F are chosen per seat; monomial
-coordinates give actual row entries via the bands. -/
-public theorem families [CubeLaw] [BandAPI] (E : Curve) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ, 0 ≤ D ∧
-      ∀ P ∈ E.rational F, ∀ {n : ℕ}, 0 < n →
-      ∃ τ, Scale F S P n τ ∧ ∀ i < n,
-        ∃ u : Seat F → Fin n → KB, Family F P τ i C D 1 u := by
-  obtain ⟨C,hC,mono⟩ := mono_plus_five E
-  obtain ⟨B,hB,band⟩ := BandAPI.bound E
-  obtain ⟨K,hK,tr⟩ := transport E
-  refine ⟨C,hC,fun F S => ?_⟩
-  obtain ⟨D,hD,sc⟩ := scale E F S hK hB.le
-  refine ⟨D + C*5, by positivity, ?_⟩
+coordinates give actual row entries via the bands.
+-/
+public theorem families (E : Curve) : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ,
+          0 ≤ D
+            ∧ ∀ P ∈ E.rational F, ∀ {n : ℕ},
+              0 < n
+                → ∃ τ,
+                  Scale F S P n τ ∧ ∀ i < n, ∃ u : Seat F → Fin n → KB, Family F P τ i C D 1 u := by
+  obtain ⟨C, hC, mono⟩ := mono_plus_five E
+  obtain ⟨B, hB, band⟩ := E.exists_bandBound
+  obtain ⟨K, hK, tr⟩ := transport E
+  refine ⟨C, hC, fun F S => ?_⟩
+  obtain ⟨D, hD, sc⟩ := scale E F S hK hB.le
+  refine ⟨D + C * 5, by positivity, ?_⟩
   intro P hp n hn
-  obtain ⟨τ,hτ,pay⟩ := sc P hp hn
+  obtain ⟨τ, hτ, pay⟩ := sc P hp hn
   choose L hL using fun s : Seat F => tr hp n s.2.lift
-  refine ⟨τ,hτ, fun i hi => ?_⟩
-  obtain ⟨k,hk⟩ : ∃ k : Pole (n+5), (n+5) - k.val = i :=
-    ⟨⟨n+5-i, by omega⟩, Nat.sub_sub_self (by omega)⟩
+  refine ⟨τ, hτ, fun i hi => ?_⟩
+  obtain ⟨k, hk⟩ : ∃ k : Pole (n + 5), (n + 5) - k.val = i :=
+    ⟨⟨n + 5 - i, by omega⟩, Nat.sub_sub_self (by omega)⟩
   subst i
   let W s := τ • L s
-  have hW (s) {f} (hf : f ∈ (n • E.theta KB).sects) :
-      W s f ∈ ((n+5) • E.theta KB).sects :=
+  have hW (s) {f} (hf : f ∈ (n • E.theta KB).sects) : W s f ∈ ((n + 5) • E.theta KB).sects :=
     Submodule.smul_of_tower_mem _ τ ((hL s).mem hf)
-  refine ⟨fun s j => (E.monoFrame (n+5)).coord (W s (E.band KB n j)) k,
-    ?_, ?_, ?_, ?_⟩
+  refine ⟨fun s j => (E.monoFrame (n + 5)).coord (W s (E.band KB n j)) k, ?_, ?_, ?_, ?_⟩
   · intro s j
-    have ho : (E.band KB n j).Over F :=
-      fun σ _ => E.extend_band KB n σ.toRingHom j
-    exact E.monoFrame_coord_mem (hW s (E.band_mem ..))
-      (((hL s).field ho).smul hτ.field) k
+    have ho : (E.band KB n j).Over F := fun σ _ => E.extend_band KB n σ.toRingHom j
+    exact E.monoFrame_coord_mem (hW s (E.band_mem ..)) (((hL s).field ho).smul hτ.field) k
   · intro s x hx
-    rw [band_dot, E.monoFrame_coord_jet (hW s (E.bandSec_mem ..)) k
-      (((hL s).van hx).smul τ)]
+    rw [band_dot, E.monoFrame_coord_jet (hW s (E.bandSec_mem ..)) k (((hL s).van hx).smul τ)]
     dsimp only [W]
     rw [LinearMap.smul_apply, map_smul, (hL s).jet hx, smul_eq_mul]
   · intro p v j

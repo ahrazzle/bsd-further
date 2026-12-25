@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.API
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-open NumberField DeskTheory Spectrum
 open Flow (Ctx Ports Read Test)
 
 open Real
@@ -14,7 +13,7 @@ variable {p : Nat.Primes}
 
 def ell (p : Nat.Primes) := log p.val
 
-def rho (p : Nat.Primes) (j : ℤ) := (p.val : ℝ)^j
+def rho (p : Nat.Primes) (j : ℤ) := (p.val : ℝ) ^ j
 
 lemma prime_gt (p : Nat.Primes) : 1 < (p.val : ℝ) := by exact_mod_cast p.prop.one_lt
 
@@ -44,7 +43,6 @@ lemma slim_two (p : Nat.Primes) {I : Band} (h : I.b ≤ 2*I.a) : Slim p I :=
 structure Mesh (p : Nat.Primes) where
   N : ℕ
   pos : 0 < N
-
 
 namespace Mesh
 variable (g : Mesh p)
@@ -77,8 +75,7 @@ lemma fine (p : Nat.Primes) {e : ℝ} (he : 0 < e) : ∃ g : Mesh p, g.err ≤ e
   exact (le_log_iff_exp_le (by linarith)).mp ((div_le_iff₀ pn).mpr
     (by rw [mul_comm]; exact ((div_lt_iff₀ h).mp hn).le))
 
-
-def pt (z : ℤ) := exp (z*g.δ)
+def pt (z : ℤ) := exp (z * g.δ)
 
 lemma pt_pos (z) : 0 < g.pt z := exp_pos _
 
@@ -101,8 +98,7 @@ lemma pt_wrap (z j) : g.pt (z+g.N*j) = rho p j * g.pt z := by
 
 lemma pt_N : g.pt g.N = p.val := by simpa [g.pt_zero, rho_one] using g.pt_wrap 0 1
 
-def atom (z : ℤ) : Band :=
-  ⟨g.pt z, g.pt (z+1), g.pt_pos _, g.pt_strict (by omega)⟩
+def atom (z : ℤ) : Band := ⟨g.pt z, g.pt (z + 1), g.pt_pos _, g.pt_strict (by omega)⟩
 
 lemma atom_wrap (z j) :
     g.atom (z+g.N*j) = (g.atom z).scale (rho p j) := by
@@ -115,8 +111,7 @@ lemma atom_wrap (z j) :
 lemma atom_ell (z) : (g.atom z).ell = g.δ := by
   rw [Band.ell_eq]; simp [atom,g.log_pt,add_mul]
 
-
-def code (i : g.Tile) (j : ℤ) : ℤ := i.val + g.N*j
+def code (i : g.Tile) (j : ℤ) : ℤ := i.val + g.N * j
 
 lemma decode (z : ℤ) : ∃ i j, g.code i j = z := by
   have hn : 0 < (g.N : ℤ) := by exact_mod_cast g.pos

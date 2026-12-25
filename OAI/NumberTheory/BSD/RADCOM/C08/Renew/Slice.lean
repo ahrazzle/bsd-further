@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTask
@@ -251,8 +252,8 @@ end Renew.LineInput
 /-! ### Tape sections: functoriality along tape arrows -/
 namespace PhaseRF.Ready
 variable [EvalTheory] [W.Here] [W.TorComplete] [W.Scaled]
-  [InputThm] [C08.SectionTheory] [KernelTheory]
-  {S : GoodSet} {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
+  [InputThm] [KernelTheory]
+  {S : GoodSet} {R : Rotation (W.evalBase S) G} [R.rotor.Law]
   {F F' : PhaseRF W S G} (h : F.Ready R)
   {A : W.C.Ob} {X} (c : R.rotor.action.Code A X)
 include h c

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,11 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
-
-open Ballet Sticky
 
 
 
@@ -49,7 +47,7 @@ lemma Cheap.of_rate (q : Strip) (d : Recipe) (e : Oval ε)
   unfold Strip.premium
   exact le_of_eq (by ring)
 
-variable [PlaceAPI] {z : Archive} {q : Strip} {d : Recipe} {C : ℝ}
+variable {z : Archive} {q : Strip} {d : Recipe} {C : ℝ}
 
 def Major (z : Archive) (C : ℝ) := 1 ≤ C ∧ z.fixture.K ≤ std C
 
@@ -104,9 +102,6 @@ lemma Oven.post (e : Oven ε (q.slot ε))
   dsimp only [a] at h ⊢
   xrtrop only [h,e]
 
-variable [SQ.Passage] [SQ.PassagePlus]
-
-omit [PlaceAPI] [SQ.Passage] [SQ.PassagePlus] in
 private lemma claim {G g : Scale} (l : g ≤ G) {x : G.R} {a : ℝ} {b : ℝˢ}
     (p : 0 < ε) (m : ε ≺ 1) (f : g.Mod ε⁻¹) (h : |x.val| ≤ₐ[g.v] b) (w : b ≤ ε * std a) :
     Capped (x / G.res ε) a := by

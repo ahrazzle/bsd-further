@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Addition
 public import OAI.NumberTheory.RankCircuits.EC.RR
@@ -13,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.EC
 
 open Filter Function Module
 
-def weights (d : ℕ) : Finset ℕ := (Finset.range (d+1)).erase 1
+def weights (d : ℕ) : Finset ℕ := (Finset.range (d + 1)).erase 1
 
 lemma mem_weights {d i} : i ∈ weights d ↔ i ≤ d ∧ i ≠ 1 := by
   simp [weights,and_comm]
@@ -23,8 +24,8 @@ lemma card_weights {d} (hd : 0 < d) : (weights d).card = d := by
 
 abbrev Weight (d : ℕ) := ↥(weights d)
 
-def xpow (i : ℕ) := (i - 3*(i%2))/2
-def ypow (i : ℕ) := i%2
+def xpow (i : ℕ) := (i - 3 * (i % 2)) / 2
+def ypow (i : ℕ) := i % 2
 
 lemma weight_eq {i} (hi : i ≠ 1) : 2*xpow i + 3*ypow i = i := by
   unfold xpow ypow; omega
@@ -37,8 +38,7 @@ variable (T : Theta) {d : ℕ}
 def mono (i : ℕ) (P : Pt) : ℂ := T.x P ^ xpow i * T.y P ^ ypow i
 
 /-- Weierstrass monomial as section. -/
-def mon (d i : ℕ) (u : Z) : ℂ :=
-  T.sigma u ^ (d-i) * T.X u ^ xpow i * T.Y u ^ ypow i
+def mon (d i : ℕ) (u : Z) : ℂ := T.sigma u ^ (d - i) * T.X u ^ xpow i * T.Y u ^ ypow i
 
 lemma sec_mon {i} (hi : i ∈ weights d) : T.Sec d 0 (T.mon d i) := by
   obtain ⟨le,h⟩ := mem_weights.mp hi
@@ -104,8 +104,8 @@ end Leading
 
 def monMap (d : ℕ) : (Weight d → ℂ) →ₗ[ℂ] T.space d 0 where
   toFun c := ⟨_, Sec.sum (s := Finset.univ) (fun i _ ↦ (T.sec_mon i.property).const_mul (c i))⟩
-  map_add' a b := Subtype.ext (funext fun u ↦ by simp [add_mul,Finset.sum_add_distrib])
-  map_smul' c a := Subtype.ext (funext fun u ↦ by simp [Finset.mul_sum,mul_assoc])
+  map_add' a b := Subtype.ext (funext fun u ↦ by simp [add_mul, Finset.sum_add_distrib])
+  map_smul' c a := Subtype.ext (funext fun u ↦ by simp [Finset.mul_sum, mul_assoc])
 
 lemma monMap_apply (c : Weight d → ℂ) (u) :
     (T.monMap d c).val u = ∑ i, c i * T.mon d i u := rfl

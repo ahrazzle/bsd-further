@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
@@ -21,20 +22,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.CoreAction
 variable {W : Coh} {G : QGroup} (Φ : CoreAction W G)
 
 class CapScaling : Prop where
-  cap_tr {A X} (h : Φ.Core A X) (z : Z G) (t : ℝ) :
-    W.cap A (Φ.tr A X z) (z.R * t) = z.R * W.cap A X t
-
-/-- Scaling of pressure with finite code penalties. -/
-class PScaling : Prop extends Φ.Basic, Φ.Scaling where
-  P_tr {A} (h : W.Neutral A)
-    {n : ℕ} {p : Pens (Fin n) W.G.Cut} (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-    (z : Z G) (t : ℝ) :
-    (W.D A).P (Φ.trPens A p z) (z.R * t) = z.R * (W.D A).P p t
+  cap_tr {A X} (h : Φ.Core A X) (z : Z G) (t : ℝ)
+    : W.cap A (Φ.tr A X z) (z.R * t) = z.R * W.cap A X t
 
 variable {Φ}
 
-theorem Core.cap_tr [Φ.CapScaling] {A X} (h : Φ.Core A X) (z : Z G) (t : ℝ) :
-    W.cap A (Φ.tr A X z) (z.R * t) = z.R * W.cap A X t :=
+theorem Core.cap_tr [Φ.CapScaling] {A X} (h : Φ.Core A X) (z : Z G) (t : ℝ)
+    : W.cap A (Φ.tr A X z) (z.R * t) = z.R * W.cap A X t :=
   CapScaling.cap_tr h z t
 
 end OAI.NumberTheory.BSD.RADCOM.CoreAction

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Fast
@@ -12,8 +13,6 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -69,13 +68,13 @@ lemma sum {ι : Type*} {s : Finset ι} {f : ι → Clock → ℝ}
 end Linear
 
 /-- Exact tests at linear depths. -/
-inductive Script (n : ℕ) {Ω : Type} : (Clock → Exact Ω) → Prop
+inductive Script (n : ℕ) {Ω : Type*} : (Clock → Exact Ω) → Prop
   | zero : Script n (fun _ => 0)
   | add {X Y} : Script n X → Script n Y → Script n (fun κ => X κ + Y κ)
   | tap {d} {A : Type} (f : Ω → A) : Linear n d → Script n (fun κ => Test.exact (d κ) f)
 
 namespace Script
-variable {n : ℕ} {Ω : Type} {X : Clock → Exact Ω}
+variable {n : ℕ} {Ω : Type*} {X : Clock → Exact Ω}
 
 lemma rest (h : Script n X) : Script (n+1) (fun κ => X κ.rest) := by
   induction h with

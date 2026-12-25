@@ -1,8 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Noon
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame
-public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Jet
+public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetPeak
+import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Output
+import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Pad.Basic
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
 
@@ -41,9 +45,9 @@ private lemma digit {N : ℕ} [NeZero N] (r : ZMod N) :
   exact_mod_cast r.val_lt.le
 
 variable [BackAPI] [Book.EncAPI] [Affordable.API]
-variable {E : Curve} {q : Param} {σ : Type} {J : ℝ}
-  {P : Polar W (E.grid p.D) p.D σ} {g : Gadget W p (E.grid p.D)}
-  {b : g.book.Enc (ZMod (B q))}
+variable
+  {E : Curve} {q : Param} {σ : Type} {J : ℝ}
+  {P : Polar W (E.grid p.D) p.D σ} {g : Gadget W p (E.grid p.D)} {b : g.book.Enc (ZMod (B q))}
 
 omit [BackAPI] in
 private lemma detect (sp : g.Spark b) (fg : Flare q P g)
@@ -85,13 +89,13 @@ private lemma noon (sp : g.Spark b) (fg : Flare q P g)
     refine ⟨Y, hY.trans ?_, cell⟩
     exact mul_le_mul_of_nonneg_left (add_le_add le_rfl (Terrain.err p)) (W.r_nonneg _)
 
-public lemma torch [JetBeacon] [Beacon.Lit] [Flame]
+public lemma torch [BackLocal] [JetLaw]
     (E : Curve) (book : W.Bookable) :
     ∃ (m f : ℕ) (h : ℚ), 0 < m ∧ 0 < f ∧ h ∈ Set.Ioo 0 0.01 ∧
       ∀ᶠ p : Param in large, ∃ (g : Gadget W p (E.grid p.D))
         (b : g.book.Enc (ZMod m)), g.Spark b ∧ Rays E g b f h ∧
         ∀ Z, Noon E p (g.lodge Z) := by
-  obtain ⟨J, hJ, lamps⟩ := JetBeacon.lamps W E
+  obtain ⟨J, hJ, lamps⟩ := JetProof.provideBeacon W E
   have big : ∀ᶠ q : Param in large, J ≤ q.t :=
     (tendsto_natCast_atTop_atTop.comp Param.tendsto_t).eventually (eventually_ge_atTop J)
   obtain ⟨q,hq⟩ := big.exists
@@ -101,9 +105,9 @@ public lemma torch [JetBeacon] [Beacon.Lit] [Flame]
     exact h₀_bounds q
   filter_upwards [outer q J ⟨hJ,hq⟩] with p ⟨reach, fit, wide⟩
   obtain ⟨σ, _, _, Z, c, orth, full, shine⟩ := lamps p.D (E.grid_stage_le p)
-  obtain ⟨P, ready, hot⟩ := Lit.illuminates hJ Z orth full c
+  obtain ⟨P, ready, hot⟩ := Beacon.lit hJ Z orth full c
     (fun w hw => ⟨_, shine 0 w hw⟩)
-  obtain ⟨g,b,sp,fg⟩ := Flame.kindle q p reach book hq P ready
+  obtain ⟨g,b,sp,fg⟩ := flame q p reach book hq P ready
   refine ⟨g,b,sp,fun t => ?_, noon sp fg wide
     (fun _ {_} hw => hot p.d_pos hw _ (fun _ => shine _ _ hw))⟩
   exact detect sp fg fit _ (shine t _ fit.width).reg

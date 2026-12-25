@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,13 +13,10 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 section
-omit [PlaceAPI]
 
 variable {G g : Scale} {n x y : G.R}
 
@@ -72,7 +70,7 @@ lemma unit : (z.main.X s).volumeUnit = Camp.main.G.res s.mu :=
   z.main.volumeUnit_X (by trop only [h.good])
 
 
-omit [PlaceAPI] h in
+omit h in
 private lemma quiet_ratio {G g : Scale} {n x : G.R}
     (d : Denom g n)
     {t a b : ℝˢ} (ht : t ≺ (n:ℝˢ)) (bill : a ≤ 2*t)
@@ -80,7 +78,7 @@ private lemma quiet_ratio {G g : Scale} {n x : G.R}
     x/n ≺ 1 := by
   rtrop [d.pos,d.regular]
 
-lemma quiet [SQ.Passage] : Quiet (z.torque.body s 0) where
+lemma quiet : Quiet (z.torque.body s 0) where
   floor := by
     rw [h.unit]
     rtrop only [h.denom.pos,h.denom.regular]
@@ -92,7 +90,7 @@ lemma quiet [SQ.Passage] : Quiet (z.torque.body s 0) where
       (z.torque.body_vol_upper h.good z.torque.f.mod_zero)
 
 
-theorem safe [SQ.Passage] [SQ.PassagePlus] {o q} (d : Ticketed (z:=z) o q) :
+theorem safe {o q} (d : Ticketed (z:=z) o q) :
     Safe (z.torque.body s 0) (display s o) q := by
   have r := d.receipt h.good
   refine ⟨o.K s.mu,r.fits.up (by trop only),?_,?_,?_⟩

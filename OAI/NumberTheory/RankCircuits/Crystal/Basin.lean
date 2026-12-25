@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Stars
 public import OAI.NumberTheory.RankCircuits.Crystal.Algebra
@@ -32,7 +33,7 @@ lemma unit_delta : v r.Δ = 1 := by
   have h := r.unit_disc
   rw [discriminant_cast,show (16:ℂ) = 2^4 by norm_num] at h
   unfold Δ
-  mist only [r.unit_two,h]
+  lcash only [r.unit_two,h]
 
 lemma bezout (x y) :
     r.cx x * (3*x^2 + α) - r.cy x y * (2*y) + r.ce x * r.err x y = 1 := by
@@ -87,8 +88,10 @@ lemma step {i} (hx : S.At d x) (hy : S.At d y)
     (hx.inflate (by omega)).sub (hx'.mul h),
     (hy.inflate (by omega)).sub (hy'.mul h), fun t => ?_, fun t => ?_, fun t => ?_⟩
   · rw [update,mul_comm 2 i]
-    exact Fog.B.lmul (by misty [hx.valid t,h.valid t,hx'.valid t,hy'.valid t,he'.valid t])
-      ((he t).pow 2)
+    have three : r.p.B 0 (3:ℂ) := by misty []
+    have inner := (three.lmul (hx.valid t)).sub ((hx'.valid t).lmul (h.valid t))
+    exact Fog.B.lmul (((he'.valid t).add (inner.lmul ((hx'.valid t).pow₀ 2))).sub
+      ((hy'.valid t).pow₀ 2)) ((he t).pow 2)
   · beta_reduce
     rw [Fog.Same,sx,sub_right_comm,sub_self,zero_sub]
     exact ((hx'.valid t).lmul (he t)).neg
@@ -107,14 +110,14 @@ lemma root {x y i} (h : r.p.B (i+i) (r.err x y)) :
   · exact ⟨P,hp,rfl,hp'⟩
   refine ⟨-P,neg_ne_zero.mpr hp,Theta.x_neg ..,?_⟩
   rw [Theta.y_neg]
-  mist only [hp',h,r.p.rpos i] unfold [Fog.Same,Fog.B]
+  cash only [hp',h,r.p.rpos i] unfold [Fog.Same,Fog.B]
 
 lemma seed_err {A : Pt} {x y} (h : ρ A = 1)
     (hx : r.p.Same 16 (E.T.x A) x) (hy : r.p.Same 16 (E.T.y A) y) :
     r.p.B 16 (r.err x y) := by
   have ea := E.xy_int _ h
-  have bx : r.p.B 0 x := by misty [hx,ea,r.small]
-  have by' : r.p.B 0 y := by misty [hy,ea,r.small]
+  have bx : r.p.B 0 x := hx.symm.bound (r.p.ble.mpr ea.1) (by decide)
+  have by' : r.p.B 0 y := hy.symm.bound (r.p.ble.mpr ea.2) (by decide)
   have ss := (((hx.pow (r.p.ble.mpr ea.1) bx 3).add
     ((show r.p.B 0 α by misty []).same hx)).add (.refl β)).sub
       (hy.pow (r.p.ble.mpr ea.2) by' 2)
@@ -171,7 +174,9 @@ theorem basin {n : ℕ} (hn : 16 ≤ n) {A : X → Pt}
   rw [← px] at ex
   have ey := (t j).trans ((py j).symm.mono (by omega))
   unfold Deep
-  misty [E.xy_lower _ (ha j) d,r.unit_disc,ex,ey]
+  have low := E.xy_lower _ (ha j) d
+  rw [r.unit_disc,Real.sqrt_one,one_mul] at low
+  misty [low,ex,ey]
 
 end Rain
 end OAI.NumberTheory.RankCircuits.Crystal

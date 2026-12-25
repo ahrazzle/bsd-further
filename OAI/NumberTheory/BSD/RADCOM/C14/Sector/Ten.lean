@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Local
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
@@ -13,8 +14,7 @@ open Finset (univ)
 
 namespace Sheet.Cut
 
-variable {ι : Type*} {C : Sheet} [C.Tensor] [C.Rectangle]
-  [C.Length] [C.ProductLength]
+variable {ι : Type*} {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
 
 lemma len_ten_cells {s : Finset ι} {f : ι → C.Cut} {X : ι → C.Ob}
     (h : ∀ i ∈ s, f i ≤ (X i).full) :
@@ -33,8 +33,7 @@ end Sheet.Cut
 
 namespace Coh.HostTen
 
-variable {ι : Type*} {s : Finset ι} {W : Coh}
-  {A : ι → W.C.Ob} {X : ι → W.G.Back.Cut}
+variable {ι : Type*} {s : Finset ι} {W : Coh} {A : ι → W.C.Ob} {X : ι → W.G.Back.Cut}
 
 lemma rank (s : Finset ι) (A : ι → W.C.Ob) :
     W.r (s.ten A) = ∏ i ∈ s, W.r (A i) := by

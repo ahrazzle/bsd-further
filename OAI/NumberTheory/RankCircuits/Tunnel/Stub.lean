@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: height-zero invariant panels via paving.
 public import OAI.NumberTheory.EllipticRank.Oscillator.Sail
@@ -9,9 +10,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Igneous Square HX
-set_option synthInstance.maxSize 4096
 
-open HX.Obj
 open scoped Square.CastFees
 
 namespace Square.Station
@@ -41,7 +40,7 @@ theorem panel_lower (k : SQ.Setup z) (m : s.Mod z.u) :
   rw [z.wall_degree _ zero] at e
   rtrop -triggers only [e,l]
 
-theorem panel_charge [SQ.Passage] (k : SQ.Setup z) (m : s.Good k.f)
+theorem panel_charge (k : SQ.Setup z) (m : s.Good k.f)
     (stable : z.Stable s k.Ω U) :
     -(s.mu * s.nu) ≤ₐ[k.f.v] (k.body s 0).d U := by
   have u : s.Mod z.u := by trop
@@ -49,12 +48,10 @@ theorem panel_charge [SQ.Passage] (k : SQ.Setup z) (m : s.Good k.f)
   have r := k.base_upper u z.u.mod_zero U
   rw [max_self,zero_mul,add_zero] at r
   have b : k.f.Mod ((z.slot s 0 k.base).d U) := by trop
-  have e := k.body_strong m k.f.mod_zero stable b
+  have e := k.body_strong m stable b
   trop
 
 end Square.Station
-
-variable [SQ.Passage] [PlaceAPI]
 
 namespace VF.Region
 

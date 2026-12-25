@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Core
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Halo
@@ -18,10 +19,8 @@ variable {r : Row} {p : Nat.Primes}
 namespace Duet
 variable (t : Duet K L)
 
-
 /-- Norm matches δ up to a principal idèle. -/
-def Hit (δ : (Ade K)ˣ) (h : (Ade L)ˣ) :=
-  t.NAU h / δ ∈ Ade.diagU.range
+def Hit (δ : (Ade K)ˣ) (h : (Ade L)ˣ) := t.NAU h / δ ∈ Ade.diagU.range
 
 lemma hit_prin (a : Kˣ) : t.Hit (Ade.diagU a) 1 := by
   rw [Hit,map_one,one_div]
@@ -55,10 +54,10 @@ lemma closed_circle : IsClosed (t.circle : Set (Ade L)ˣ) := by
 
 instance : LocallyCompactSpace t.circle := (t.closed_circle).locallyCompactSpace
 
-def Round (f : t.circle → ℂ) : Prop :=
-  ∀ x b, f (x * t.host b) = f x
+def Round (f : t.circle → ℂ) : Prop := ∀ x b, f (x * t.host b) = f x
 
-@[no_expose] def beat : Amp t.circle := Classical.epsilon fun A => A.Halo t.Round
+@[no_expose]
+def beat : Amp t.circle := Classical.epsilon fun A => A.Halo t.Round
 
 variable {t} {δ ε : (Ade K)ˣ} {h k : (Ade L)ˣ}
 
@@ -119,10 +118,12 @@ lemma lift_hits {S : Set (Ade K)ˣ} (kS : IsCompact S) :
   obtain ⟨c,g⟩ := e h (by rw [m.mass]; exact ⟨l (Or.inr d),u (Or.inr d)⟩)
   exact ⟨_,g,m.right (t.host c)⟩
 
-@[no_expose] def pickup (δ : (Ade K)ˣ) (f : (Ade L)ˣ → ℂ) : ℂ :=
+@[no_expose]
+def pickup (δ : (Ade K)ˣ) (f : (Ade L)ˣ → ℂ) : ℂ :=
   if m : ∃ h, t.Hit δ h then
     t.beat (fun u => f (m.choose * u.val))
-  else 0
+  else
+    0
 
 lemma pickup_miss (ne : ¬ ∃ h, t.Hit δ h) (f : (Ade L)ˣ → ℂ) :
     t.pickup δ f = 0 := dite_eq_right ne

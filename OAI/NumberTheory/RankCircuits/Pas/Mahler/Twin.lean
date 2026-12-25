@@ -6,13 +6,12 @@ public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Matrix
 
 @[expose] public section
 namespace OAI.NumberTheory.RankCircuits.Pas
-open Matrix
 
 abbrev Twin (m : ℕ) := Bool × Fin m
 
 variable {m : ℕ}
 
-def twinEquiv (m : ℕ) : Twin m ≃ Fin (2*m) :=
+def twinEquiv (m : ℕ) : Twin m ≃ Fin (2 * m) :=
   (finTwoEquiv.symm.prodCongr (Equiv.refl _)).trans finProdFinEquiv
 
 def fstRow (i : Fin m) := twinEquiv m (false, i)
@@ -39,15 +38,13 @@ lemma sum_twin {A : Type*} [AddCommMonoid A] (f : Fin (2*m) → A) :
   rw [← (twinEquiv m).sum_comp f, Fintype.sum_prod_type, Fintype.sum_bool, add_comm]
   rfl
 
-def orient (r : Bool) : Equiv.Perm (Fin m) :=
-  if r then Fin.revPerm else Equiv.refl _
+def orient (r : Bool) : Equiv.Perm (Fin m) := if r then Fin.revPerm else Equiv.refl _
 
 def xorFlip (b : Bool) : Equiv.Perm Bool :=
   ⟨Bool.xor b, Bool.xor b, by decide +revert, by decide +revert⟩
 
-def twinOrder (b : Bool) (rev : Bool → Bool) : Fin (2*m) ≃ Twin m :=
-  (twinEquiv m).symm.trans ((xorFlip b).prodShear
-    (fun a => orient (rev (xorFlip b a))))
+def twinOrder (b : Bool) (rev : Bool → Bool) : Fin (2 * m) ≃ Twin m :=
+  (twinEquiv m).symm.trans ((xorFlip b).prodShear (fun a => orient (rev (xorFlip b a))))
 
 lemma twinOrder_first (b : Bool) (rev : Bool → Bool) (i : Fin m) :
     twinOrder b rev (fstRow i) = (b, orient (rev b) i) := by

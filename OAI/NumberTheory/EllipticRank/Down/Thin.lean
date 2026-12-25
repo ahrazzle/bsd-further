@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Torque.Toll.Gilt
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Archive
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth ScaleSeq Igneous Igneous.Freeze
 open Square HX Pas Assembly
-set_option synthInstance.maxSize 4096
 
 namespace Prism.Rotor
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Range
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
-
 
 variable {p q : Nat.Primes} {ι : Type}
 variable {G : Type} [Group G] [TopologicalSpace G] {χ : G →* ℤ_[p]ˣ} {r : Resid χ}
@@ -72,10 +72,9 @@ lemma jet_zero : T.jet = 0 ↔ EntriesIn T.ker z :=
 
 theorem isJet : r.Jet T.jet := by
   refine ⟨continuous_matrix (fun i j => ?_), fun g h => ?_, fun g => ?_⟩
-  · exact T.continuous.comp_continuous
-      (continuous_pi fun k => (z k).continuous.matrix_elem i j) (fun g => pool_in z g i j)
-  · exact (T.jet_tick _).match_d ((T.jet_tick g).mul (T.jet_tick h))
-      (fun _ => map_mul ..)
+  · exact T.continuous.comp_continuous (continuous_pi fun k => (z k).continuous.matrix_elem i j)
+      (fun g => pool_in z g i j)
+  · exact (T.jet_tick _).match_d ((T.jet_tick g).mul (T.jet_tick h)) (fun _ => map_mul ..)
   · let u := matLift (r.rho g⁻¹)
     have h := (T.jet_tick g).mul (T.mat_ink u)
     have hu : PadicInt.toZMod.mapMatrix u = r.rho g⁻¹ := matLift_red _
@@ -87,13 +86,14 @@ theorem isJet : r.Jet T.jet := by
 end Tap
 
 /-- Generation criterion: test on the possible infinitesimal perturbations. -/
-theorem pool_test [Finite ι] [ContinuousMul G] [BaireSpace G] [CompactSpace G]
+theorem pool_test
+    [Finite ι] [ContinuousMul G] [BaireSpace G] [CompactSpace G]
     {z : ι → Lifting r} {R : Subalgebra ℤ_[p] (ι → QL p)}
-    (h : ∀ T : Tap (pool z), pool z ⊓ R ≤ T.ker → T.jet = 0) :
-    EntriesIn R z := by
+    (h : ∀ T : Tap (pool z), pool z ⊓ R ≤ T.ker → T.jet = 0)
+    : EntriesIn R z := by
   rw [← pool_le]
   by_contra hn
-  obtain ⟨T, ⟨x,hx,ne⟩, hd⟩ := Tap.separation (pool_fg z) (pool_dry z) R hn
+  obtain ⟨T, ⟨x, hx, ne⟩, hd⟩ := Tap.separation (pool_fg z) (pool_dry z) R hn
   have hj := h T (fun y hy => ⟨hy.1, hd y hy.1 hy.2⟩)
   have he : pool z ≤ T.ker := pool_le.mpr (T.jet_zero.mp hj)
   exact ne (he hx).2

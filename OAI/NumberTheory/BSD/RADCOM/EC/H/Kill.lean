@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Raw
 public import Mathlib.RingTheory.Ideal.Basic
@@ -6,18 +7,14 @@ public import Mathlib.RingTheory.Ideal.Basic
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
-open CategoryTheory Space Function
-
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Bundle
 
@@ -80,17 +77,17 @@ end Kills
 def killIdeal (x : HC V T n) : Ideal X.Reg where
   carrier := {r | Kills x V (r.val • 1)}
   zero_mem' := by
-    change Kills x V ((0:X.Fn) • 1)
+    change Kills x V ((0 : X.Fn) • 1)
     rw [zero_smul]
     exact .zero ..
   add_mem' {r s} hr hs := by
-    change Kills x V ((r.val+s.val) • 1)
+    change Kills x V ((r.val + s.val) • 1)
     rw [add_smul]
     exact .add hr hs
   smul_mem' r s hs := by
-    change Kills x V ((r.val*s.val) • 1)
+    change Kills x V ((r.val * s.val) • 1)
     have h := Kills.mul (show Kills x V (s.val • 1) from hs) (V.mulReg r)
-    rwa [Matrix.smul_mul,Matrix.one_mul,smul_smul] at h
+    rwa [Matrix.smul_mul, Matrix.one_mul, smul_smul] at h
 
 lemma of_killIdeal (h : killIdeal x = ⊤) : x = 0 := by
   have h1 : 1 ∈ killIdeal x := h.symm ▸ (show (1 : X.Reg) ∈ (⊤ : Ideal X.Reg) from trivial)

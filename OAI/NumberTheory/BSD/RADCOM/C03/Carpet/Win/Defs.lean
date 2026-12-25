@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Embedding
 
@@ -30,20 +31,17 @@ structure Trial (σ : Setup P) where
   glide {A B} {f : S.Hom A B} {k} : P.Glide f k → Q.Glide f k
   band {A} : σ.N A → Q.Band A tol
   orth {A B} (x : Q.Cut A) (y : P.Cut B) : Q.Orth x (e.cut y)
-  reg_strip {A B} {x x' : Q.Cut A} {y : P.Cut B} :
-    Q.Reg x → Q.Reg x' → x ≤ x' → P.Reg y →
-    Q.Reg (Q.strip x x' (e.cut y))
-  bound_strip {A B} {x x' : Q.Cut A} {y : P.Cut B} :
-    Q.Reg x → Q.Reg x' → x ≤ x' → P.Reg y →
-    Q.deg x * P.rk B + len x * P.total B +
-      (Q.deg x' - Q.deg x) * len y + (len x' - len x) * P.deg y ≤
-    Q.deg (Q.strip x x' (e.cut y))
-  twist_strip {B C} {f : S.Hom B C} {k} (g : P.Glide f k)
-      {A} {x x' : Q.Cut A} {y : P.Cut B} :
-    Q.Reg x → Q.Reg x' → x ≤ x' → P.Reg y →
-    Q.deg (Q.strip x x' (e.cut (P.map f y))) - Q.deg (Q.strip x x' (e.cut y)) =
-      len x * (P.total C - P.total B) +
-      (len x' - len x) * (P.deg (P.map f y) - P.deg y)
+  reg_strip {A B} {x x' : Q.Cut A} {y : P.Cut B}
+    : Q.Reg x → Q.Reg x' → x ≤ x' → P.Reg y → Q.Reg (Q.strip x x' (e.cut y))
+  bound_strip {A B} {x x' : Q.Cut A} {y : P.Cut B}
+    : Q.Reg x → Q.Reg x' → x ≤ x' → P.Reg y
+      → Q.deg x * P.rk B + len x * P.total B + (Q.deg x' - Q.deg x) * len y
+          + (len x' - len x) * P.deg y
+        ≤ Q.deg (Q.strip x x' (e.cut y))
+  twist_strip {B C} {f : S.Hom B C} {k} (g : P.Glide f k) {A} {x x' : Q.Cut A} {y : P.Cut B}
+    : Q.Reg x → Q.Reg x' → x ≤ x' → P.Reg y
+      → Q.deg (Q.strip x x' (e.cut (P.map f y))) - Q.deg (Q.strip x x' (e.cut y))
+        = len x * (P.total C - P.total B) + (len x' - len x) * (P.deg (P.map f y) - P.deg y)
 
 /-- Tilt with nonnegative weight and two references. -/
 structure Tint (L : Type*) where
@@ -55,39 +53,39 @@ structure Tint (L : Type*) where
 namespace Tint
 variable {L M : Type*}
 
-def map (f : L → M) (t : Tint L) : Tint M :=
-  ⟨f t.u, f t.v, t.w, t.nonneg⟩
+def map (f : L → M) (t : Tint L) : Tint M := ⟨f t.u, f t.v, t.w, t.nonneg⟩
 
-instance [Bot L] : Zero (Tint L) :=
-  ⟨⟨⊥, ⊥, 0, le_rfl⟩⟩
+instance [Bot L] : Zero (Tint L) := ⟨⟨⊥, ⊥, 0, le_rfl⟩⟩
 
 variable [Lattice L] [Len L]
 
-def val (t : Tint L) (x : L) :=
-  t.w * (len (x ⊓ t.u) + len (x ⊓ t.v))
+def val (t : Tint L) (x : L) := t.w * (len (x ⊓ t.u) + len (x ⊓ t.v))
 
 def add (t : Tint L) (d : Deg L ℝ) := d.plus t.val
 
 end Tint
 
 mutual
-  inductive Request (P : Carpet S) : S.Obj → Type 1 where
-    | mk {A} (u v : Ref P A) (w : ℝ) (hw : 0 ≤ w) (t β : ℝ) (hβ : 0 < β) : Request P A
+inductive Request (P : Carpet S) : S.Obj → Type 1 where
+  | mk {A} (u v : Ref P A) (w : ℝ) (hw : 0 ≤ w) (t β : ℝ) (hβ : 0 < β) : Request P A
 
-  inductive Ref (P : Carpet S) : S.Obj → Type 1 where
-    | old {A} (x : P.Cut A) (reg : P.Reg x) : Ref P A
-    | gen {A} (r : Request P A) : Ref P A
-    | cyl {A} (r : Request P A) (B : S.Obj) : Ref P (A * B)
-    | pre {A B} (f : S.Hom A B) (r : Request P B) : Ref P A
+inductive Ref (P : Carpet S) : S.Obj → Type 1 where
+  | old {A} (x : P.Cut A) (reg : P.Reg x) : Ref P A
+  | gen {A} (r : Request P A) : Ref P A
+  | cyl {A} (r : Request P A) (B : S.Obj) : Ref P (A * B)
+  | pre {A B} (f : S.Hom A B) (r : Request P B) : Ref P A
 end
 
 mutual
-  def Request.depth : {A : S.Obj} → Request P A → ℕ
-    | _, .mk u v .. => max u.depth v.depth + 1
+def Request.depth : {A : S.Obj} → Request P A → ℕ
+  | _, .mk u v .. => max u.depth v.depth + 1
 
-  def Ref.depth : {A : S.Obj} → Ref P A → ℕ
-    | _, .old .. => 0
-    | _, .gen r | _, .cyl r _ | _, .pre _ r => r.depth
+def Ref.depth : {A : S.Obj} → Ref P A → ℕ
+  | _, .old .. => 0
+  | _, .gen r
+  | _, .cyl r _
+  | _, .pre _ r =>
+    r.depth
 end
 
 structure Ticket (P : Carpet S) where
@@ -101,7 +99,8 @@ namespace Ticket
 def depth (i : Ticket P) := i.req.depth
 
 open Classical in
-@[instance_reducible] def depthOrder {I : Type*} (d : I → ℕ) : LinearOrder I :=
+@[instance_reducible]
+def depthOrder {I : Type*} (d : I → ℕ) : LinearOrder I :=
   let : LinearOrder I := linearOrderOfSTO WellOrderingRel
   LinearOrder.lift' (fun i => toLex (d i, i)) (fun _ _ h => congrArg (Prod.snd ∘ ofLex) h)
 
@@ -163,10 +162,11 @@ def score (i : Ticket P) := W.objective i.req (W.vote i.req)
 
 structure Sharp : Prop where
   zero : W.tol = 0
-  sharp (i : Ticket P) (ε : ℝ) (hε : 0 < ε) :
-    ∃ δ, 0 < δ ∧ ∀ B : Ballot σ, B.tol ≤ δ →
-      (∀ j, j < i → W.score j ≤ B.score j) →
-      B.score i ≤ W.score i + ε
+  sharp (i : Ticket P) (ε : ℝ) (hε : 0 < ε)
+    : ∃ δ,
+      0 < δ
+        ∧ ∀ B : Ballot σ,
+          B.tol ≤ δ → (∀ j, j < i → W.score j ≤ B.score j) → B.score i ≤ W.score i + ε
 
 structure Winner : Prop extends W.Sharp where
   dense (A) : DenseRange (@W.vote A)

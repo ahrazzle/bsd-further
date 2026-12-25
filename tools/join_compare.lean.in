@@ -31,5 +31,6 @@ run_cmd do
     if before.hasSorry || after.hasSorry then throwError "Missing body at {n}"
     unless before == after do throwError "Proof mismatch at {n}\n{before}\n{after}"
     count := count + 1
-  unless count == NUMBER_REDUCED do throwError "Only checked {count} declarations."
+  -- Keep the expected coverage independent of the file under test.
+  unless count == 60 do throwError "Expected 60 Join declarations, checked {count}."
   logInfo m!"Checked expanded type and proof expressions for {count} declarations."

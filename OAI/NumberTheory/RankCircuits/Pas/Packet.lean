@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 public import OAI.NumberTheory.RankCircuits.ScaleSeq
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Lens.PrimeInterval
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 @[trop_unfold] abbrev packetMax := Q 10000003
 @[trop_unfold] abbrev packetLog := hlog packetMax

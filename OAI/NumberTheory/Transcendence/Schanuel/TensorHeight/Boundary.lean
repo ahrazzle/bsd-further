@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Menu
@@ -18,8 +19,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 
 open TensorPrice
 open Filter Topology
-
-set_option maxHeartbeats 50000
 
 variable {K S : Type} [Field K]
 
@@ -49,21 +48,24 @@ private lemma separate {p q : Price K S} (base : Menu K S)
   obtain ⟨y, z, h, g⟩ := separate_of_lt base same.symm (pos.trans_eq same) x gt
   exact ⟨z, y, g, h⟩
 
-theorem penalty (p : Price K S) (base : Menu K S) (pos : 0 < p.pay base)
-    {R : Set (Price K S)} (compact : IsCompact R)
-    (norm : ∀ q ∈ R, q.pay base = p.pay base)
-    (away : p ∉ R)
-    {f : Price K S → ℝ} (cont : Continuous f) :
-    ∃ x y : Menu K S, p.pay x = p.pay y ∧ (∀ q : Price K S, q.pay x ≤ q.pay y) ∧
-      ∀ q ∈ R, f q ≤ q.pay y - q.pay x := by
-  refine compact.induction_on (p:=fun s =>
-    ∃ x y : Menu K S, p.pay x = p.pay y ∧ (∀ q : Price K S, q.pay x ≤ q.pay y) ∧
-      ∀ q ∈ s, f q ≤ q.pay y - q.pay x) ?_ ?_ ?_ ?_
+theorem penalty
+    (p : Price K S) (base : Menu K S) (pos : 0 < p.pay base)
+    {R : Set (Price K S)}
+    (compact : IsCompact R) (norm : ∀ q ∈ R, q.pay base = p.pay base) (away : p ∉ R)
+    {f : Price K S → ℝ} (cont : Continuous f)
+    : ∃ x y : Menu K S,
+      p.pay x = p.pay y ∧ (∀ q : Price K S, q.pay x ≤ q.pay y)
+        ∧ ∀ q ∈ R, f q ≤ q.pay y - q.pay x := by
+  refine compact.induction_on
+    (p := fun s =>
+      ∃ x y : Menu K S,
+        p.pay x = p.pay y ∧ (∀ q : Price K S, q.pay x ≤ q.pay y) ∧ ∀ q ∈ s, f q ≤ q.pay y - q.pay x)
+    ?_ ?_ ?_ ?_
   · exact ⟨1, 1, rfl, fun _ => le_rfl, by simp⟩
-  · rintro s t le ⟨x,y,h,g,k⟩
-    exact ⟨x,y,h,g, fun _ hq => k _ (le hq)⟩
-  · rintro s t ⟨x,y,h,g,k⟩ ⟨x',y',h',g',k'⟩
-    refine ⟨x*x', y*y', by simp [h,h'], fun q => ?_, fun q hq => ?_⟩
+  · rintro s t le ⟨x, y, h, g, k⟩
+    exact ⟨x, y, h, g, fun _ hq => k _ (le hq)⟩
+  · rintro s t ⟨x, y, h, g, k⟩ ⟨x', y', h', g', k'⟩
+    refine ⟨x * x', y * y', by simp [h, h'], fun q => ?_, fun q hq => ?_⟩
     · rw [q.pay_mul, q.pay_mul]
       exact add_le_add (g _) (g' _)
     · rw [q.pay_mul, q.pay_mul]
@@ -71,24 +73,30 @@ theorem penalty (p : Price K S) (base : Menu K S) (pos : 0 < p.pay base)
       · linarith only [k _ hq, g' q]
       · linarith only [k' _ hq, g q]
   · intro q hq
-    obtain ⟨y,x,h,g⟩ := separate base (norm q hq).symm pos (by rintro rfl; contradiction)
+    obtain ⟨y, x, h, g⟩ := separate base (norm q hq).symm pos (by rintro rfl; contradiction)
     obtain ⟨n, hn⟩ := exists_nat_gt (f q / (q.pay y - q.pay x))
     rw [div_lt_iff₀ (by exact sub_pos.mpr g), mul_sub] at hn
-    let z := x^n ⊔ y^n
-    have loc : f q < q.pay z - q.pay (x^n) := by
+    let z := x ^ n ⊔ y ^ n
+    have loc : f q < q.pay z - q.pay (x ^ n) := by
       simp only [z, q.pay_sup, q.pay_pow]
       exact hn.trans_le (sub_le_sub (le_max_right ..) le_rfl)
-    refine ⟨{q | f q < q.pay z - q.pay (x^n)}, mem_nhdsWithin_of_mem_nhds
-        ((isOpen_lt cont ((Price.pay_continuous z).sub
-          (Price.pay_continuous (x^n)))).mem_nhds loc),
-      x^n, z, ?_, fun q => q.pay_mono le_sup_left, fun _ e => le_of_lt e⟩
+    refine ⟨
+      {q | f q < q.pay z - q.pay (x^n)},
+      mem_nhdsWithin_of_mem_nhds
+        ((isOpen_lt cont ((Price.pay_continuous z).sub (Price.pay_continuous (x ^ n)))).mem_nhds
+          loc),
+      x ^ n,
+      z,
+      ?_,
+      fun q => q.pay_mono le_sup_left,
+      fun _ e => le_of_lt e
+    ⟩
     simp only [z, p.pay_sup, p.pay_pow]
     exact (max_eq_left (mul_le_mul_of_nonneg_left h.le (Nat.cast_nonneg n))).symm
 
 variable [Finite S]
 
-private def ruler : Menu K S :=
-  Menu.single (Raw.label K id (Fin 2)).obj (Raw.label_ne _ _ _)
+private def ruler : Menu K S := Menu.single (Raw.label K id (Fin 2)).obj (Raw.label_ne _ _ _)
 
 private lemma ruler_pay (p : Price K S) : p.pay ruler = p.width id :=
   p.pay_single _
@@ -96,12 +104,14 @@ private lemma ruler_pay (p : Price K S) : p.pay ruler = p.width id :=
 private lemma width_cont : Continuous (fun p : Price K S => p.width id) :=
   Price.continuous_eval _
 
-/-- Inner/outer alternative on a boundary price, in terms of
-three menu resources (demand, credit, yield). -/
+/--
+Inner/outer alternative on a boundary price, in terms of
+three menu resources (demand, credit, yield).
+-/
 def BoundaryBound (U : Set (Price K S)) (γ R : ℝ) (D C Y : Menu K S) (q : Price K S) : Prop :=
-  (∃ (t : ℝ) (ht : 0 < t), q.scale t ht.le ∈ U ∧
-    t * q.pay D ≤ t * q.pay C + (γ - 1) ∧
-    t * q.pay C + (γ - 10) ≤ t * q.pay Y)
+  (∃ (t : ℝ) (ht : 0 < t),
+      q.scale t ht.le ∈ U ∧ t * q.pay D ≤ t * q.pay C + (γ - 1)
+        ∧ t * q.pay C + (γ - 10) ≤ t * q.pay Y)
     ∨ (q.pay D ≤ q.pay C ∧ q.pay C + R * q.width id ≤ q.pay Y)
 
 namespace BoundaryBound
@@ -161,13 +171,17 @@ private lemma seed_coupon (p : Price K S) {γ : ℝ} (hg : 0 ≤ γ)
   exact ⟨lt_add_one _, by linarith only [Nat.floor_le hg],
     by linarith only [Nat.lt_floor_add_one γ]⟩
 
-theorem coupons [Laws] (p : Price K S) {a b : S} (one : p.d a b = 1)
+theorem coupons
+    [Laws]
+    (p : Price K S)
+    {a b : S} (one : p.d a b = 1)
     {U : Set (Price K S)} (mem : U ∈ 𝓝 p)
-    {γ : ℝ} (hg : 0 ≤ γ) (R : ℝ) :
-    ∃ D C Y : Menu K S, p.pay Y < p.pay D ∧ ∀ q, BoundaryBound U γ R D C Y q := by
+    {γ : ℝ} (hg : 0 ≤ γ)
+    (R : ℝ)
+    : ∃ D C Y : Menu K S, p.pay Y < p.pay D ∧ ∀ q, BoundaryBound U γ R D C Y q := by
   have pos : 0 < p.width id :=
     (lt_of_lt_of_eq zero_lt_one one.symm).trans_le (Laws.d_width p id a b)
-  obtain ⟨d,c,y, gap, hd, hy⟩ := seed_coupon p hg one
+  obtain ⟨d, c, y, gap, hd, hy⟩ := seed_coupon p hg one
   let near := U ∩ {q | q.pay d < q.pay c + (γ - 1) ∧ q.pay c + (γ - 10) < q.pay y}
   have near_mem : near ∈ 𝓝 p := by
     refine inter_mem mem (inter_mem ?_ ?_)
@@ -177,14 +191,16 @@ theorem coupons [Laws] (p : Price K S) {a b : S} (one : p.d a b = 1)
         (Price.pay_continuous y)).mem_nhds hy
   obtain ⟨N, sub, opn, pin⟩ := mem_nhds_iff.mp near_mem
   have cont : Continuous (fun q : Price K S =>
-      max (q.pay d - q.pay c) (q.pay c + R*q.width id - q.pay y)) :=
+      max (q.pay d - q.pay c) (q.pay c + R * q.width id - q.pay y)) :=
     ((Price.pay_continuous d).sub (Price.pay_continuous c)).max
       (((Price.pay_continuous c).add (continuous_const.mul width_cont)).sub
         (Price.pay_continuous y))
-  obtain ⟨x,z, eq, mono, big⟩ := penalty p ruler (by rwa [ruler_pay])
-    ((compact_slice (p.width id)).diff opn)
-    (fun _ h => by rw [ruler_pay, ruler_pay]; exact h.1) (fun h => h.2 pin) cont
-  refine ⟨d*x*x, c*x*z, y*z*z, ?_, BoundaryBound.all pos (fun q norm => ?_)⟩
+  obtain ⟨x, z, eq, mono, big⟩ :=
+    penalty p ruler (by rwa [ruler_pay]) ((compact_slice (p.width id)).diff opn)
+      (fun _ h => by rw [ruler_pay, ruler_pay]; exact h.1)
+      (fun h => h.2 pin)
+      cont
+  refine ⟨d * x * x, c * x * z, y * z * z, ?_, BoundaryBound.all pos (fun q norm => ?_)⟩
   · simp only [p.pay_mul, eq]
     linarith only [gap]
   · by_cases h : q ∈ N
@@ -196,7 +212,7 @@ theorem coupons [Laws] (p : Price K S) {a b : S} (one : p.d a b = 1)
         linarith only [low, mono q]
       · simp only [q.pay_mul, one_mul]
         linarith only [high, mono q]
-    · obtain ⟨low, high⟩ := max_le_iff.mp (big q ⟨norm,h⟩)
+    · obtain ⟨low, high⟩ := max_le_iff.mp (big q ⟨norm, h⟩)
       right
       simp only [q.pay_mul]
       exact ⟨by linarith only [low], by linarith only [high]⟩

@@ -33,11 +33,14 @@ def OL.act (g : GLoc p) : OL p →+* OL p :=
 lemma OL.coe_act (g : GLoc p) (x : OL p) : (OL.act p g x : QL p) = g x := OL.coe_mk _ _
 
 private def gust (g : GLoc p) : kL p →+* kL p :=
-  (red p).liftOfSurjective (red_surjective p) ⟨(red p).comp (OL.act p g), by
-    intro x hx
-    rw [RingHom.mem_ker, RingHom.comp_apply, red_zero_iff, ← OL.norm_coe, OL.coe_act,
-      norm_gloc, OL.norm_coe, ← red_zero_iff]
-    exact hx⟩
+  (red p).liftOfSurjective (red_surjective p) ⟨
+    (red p).comp (OL.act p g),
+    by
+      intro x hx
+      rw [RingHom.mem_ker, RingHom.comp_apply, red_zero_iff, ← OL.norm_coe, OL.coe_act, norm_gloc,
+        OL.norm_coe, ← red_zero_iff]
+      exact hx
+  ⟩
 
 private lemma gust_red (g : GLoc p) (x : OL p) :
     gust p g (red p x) = red p (OL.act p g x) :=
@@ -54,31 +57,34 @@ private lemma gust_small (g : GLoc p) (x : QL p) :
   · rw [← OL.coe_mk x hx, small_coe, gust_red, ← OL.coe_act, small_coe]
   rw [small_out p hx, small_out p (by rwa [norm_gloc]), map_zero]
 
-private def galOf (e : kL p ≃+* kL p) : Gal(kL p/ZMod p) :=
-  { e with
-    commutes' := fun a => by
-      change e _ = _
-      rw [← ZMod.natCast_zmod_val a, map_natCast, map_natCast] }
+private def galOf (e : kL p ≃+* kL p) : Gal(kL p/ZMod p) := {
+  e with
+  commutes' := fun a => by
+    change e _ = _
+    rw [← ZMod.natCast_zmod_val a, map_natCast, map_natCast]
+}
 
 def air : GLoc p →* Gal(kL p/ZMod p) where
-  toFun g := galOf p
-    { gust p g with
+  toFun g :=
+    galOf p {
+      gust p g with
       invFun := gust p g⁻¹
       left_inv := fun x => by
-        obtain ⟨x,rfl⟩ := small_surjective p x
+        obtain ⟨x, rfl⟩ := small_surjective p x
         change gust _ _ (gust _ _ _) = _
         simp [gust_small]
       right_inv := fun x => by
-        obtain ⟨x,rfl⟩ := small_surjective p x
+        obtain ⟨x, rfl⟩ := small_surjective p x
         change gust _ _ (gust _ _ _) = _
-        simp [gust_small] }
+        simp [gust_small]
+    }
   map_one' := by
     ext x
-    obtain ⟨x,rfl⟩ := small_surjective p x
+    obtain ⟨x, rfl⟩ := small_surjective p x
     exact gust_small _ _ _
   map_mul' g h := by
     ext x
-    obtain ⟨x,rfl⟩ := small_surjective p x
+    obtain ⟨x, rfl⟩ := small_surjective p x
     change gust _ _ _ = gust _ _ (gust _ _ _)
     simp [gust_small]
 
@@ -266,14 +272,17 @@ lemma drift_generates (H : Subgroup Gal(kL p/ZMod p))
     (Subfield.mem_bot_iff_pow_eq_self _ p).mpr ((drift_apply p _).symm.trans (h _ hf))
   exact (show (⊥ : Subfield (kL p)) ≤ (algebraMap (ZMod p) (kL p)).fieldRange from bot_le) ha
 
-theorem Froben.generates {p : Nat.Primes} {f : GLoc p} (hf : Froben p f) (H : Subgroup (GLoc p))
-    (hc : IsClosed (H : Set (GLoc p))) (hi : inertia p ≤ H) (h : f ∈ H) : H = ⊤ := by
-  have hall := drift_generates p (H.map (air p)) (hc.isCompact.image (continuous_air p)).isClosed
-    ⟨f,h,(air_eq_drift p).mpr hf⟩
+theorem Froben.generates
+    {p : Nat.Primes} {f : GLoc p} (hf : Froben p f) (H : Subgroup (GLoc p))
+    (hc : IsClosed (H : Set (GLoc p))) (hi : inertia p ≤ H) (h : f ∈ H)
+    : H = ⊤ := by
+  have hall :=
+    drift_generates p (H.map (air p)) (hc.isCompact.image (continuous_air p)).isClosed
+      ⟨f, h, (air_eq_drift p).mpr hf⟩
   apply top_unique
   intro g _
-  obtain ⟨v,hv,e⟩ := show air p g ∈ H.map (air p) by rw [hall]; trivial
-  have hgv : g*v⁻¹ ∈ inertia p := (air_eq_one p).mp (by rw [map_mul, map_inv,e,mul_inv_cancel])
+  obtain ⟨v, hv, e⟩ := show air p g ∈ H.map (air p) by rw [hall]; trivial
+  have hgv : g * v⁻¹ ∈ inertia p := (air_eq_one p).mp (by rw [map_mul, map_inv, e, mul_inv_cancel])
   simpa using H.mul_mem (hi hgv) hv
 
 lemma Froben.fixed {p : Nat.Primes} {f : GLoc p} (hf : Froben p f) {x : QL p}

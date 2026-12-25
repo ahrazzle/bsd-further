@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Passage
 
@@ -24,11 +25,9 @@ variable {b : Gauges a S}
 namespace Cot
 variable {q : Primes} {r : LRes p q} {g : Gauge r}
 
-def Step (c d : Cot g) (Y : Lifting r) : Prop :=
-  Y.Solid ∧ Y ∈ c.chamber ∧ d.mark Y ≠ 0
+def Step (c d : Cot g) (Y : Lifting r) : Prop := Y.Solid ∧ Y ∈ c.chamber ∧ d.mark Y ≠ 0
 
-def Cross (c d : Cot g) : Prop :=
-  ∃ Y, c.Step d Y ∧ Y.St ∧ Y.Ur
+def Cross (c d : Cot g) : Prop := ∃ Y, c.Step d Y ∧ Y.St ∧ Y.Ur
 
 def Ready (c : Cot g) : Prop := ∃ Y, c.Step c Y
 
@@ -53,9 +52,8 @@ namespace Via
 variable {q : S} {d d' : Bed b}
 
 /-- Fill unrelated primes with points at which their own markers are nonzero. -/
-theorem fill {Y} (step : (d q).Step (d' q) Y)
-    (off : ∀ r, r ≠ q → d r = d' r ∧ (d r).Ready) :
-    ∃ y, Via d d' y ∧ y.here q = Y := by
+theorem fill {Y} (step : (d q).Step (d' q) Y) (off : ∀ r, r ≠ q → d r = d' r ∧ (d r).Ready)
+    : ∃ y, Via d d' y ∧ y.here q = Y := by
   have (r : S) : ∃ z, (d r).Step (d' r) z ∧ ∀ h : q = r, z = h ▸ Y := by
     by_cases h : r = q
     · subst r; exact ⟨Y, step, fun _ => rfl⟩
@@ -63,12 +61,18 @@ theorem fill {Y} (step : (d q).Step (d' q) Y)
     rw [← e]
     exact ⟨z, hz, fun h' => False.elim (h h'.symm)⟩
   choose z hz h using this
-  exact ⟨Site.localize z, ⟨Site.localize_solid (fun r => (hz r).1),
-    fun r => (hz r).2.1, d'.mark_ne.mpr (fun r => (hz r).2.2)⟩, h q rfl⟩
+  exact ⟨
+    Site.localize z,
+    ⟨
+      Site.localize_solid (fun r => (hz r).1),
+      fun r => (hz r).2.1,
+      d'.mark_ne.mpr (fun r => (hz r).2.2)
+    ⟩,
+    h q rfl
+  ⟩
 
-theorem crossing (step : (d q).Cross (d' q))
-    (off : ∀ r, r ≠ q → d r = d' r ∧ (d r).Ready) :
-    Crossing q d d' := by
+theorem crossing (step : (d q).Cross (d' q)) (off : ∀ r, r ≠ q → d r = d' r ∧ (d r).Ready)
+    : Crossing q d d' := by
   obtain ⟨_, h, st, ur⟩ := step
   obtain ⟨_, v, rfl⟩ := fill h off
   exact ⟨_, v, st, ur⟩
@@ -86,12 +90,13 @@ namespace Cube
 variable {lo : Bed b} {L : Finset Primes}
 variable (C : Cube lo R L)
 
-def mix (U : Finset Primes) (thin : Option Primes) : Bed b :=
-  fun q => if q.val ∈ U then
-    (if thin = some q.val then C.mid q else C.hi q) else lo q
+def mix (U : Finset Primes) (thin : Option Primes) : Bed b := fun q =>
+  if q.val ∈ U then
+    (if thin = some q.val then C.mid q else C.hi q)
+  else
+    lo q
 
-theorem safe (hu : U ⊆ L) (ht : ∀ q, thin = some q → q ∈ U) :
-    (C.mix U thin).Safe R U thin := by
+theorem safe (hu : U ⊆ L) (ht : ∀ q, thin = some q → q ∈ U) : (C.mix U thin).Safe R U thin := by
   refine ⟨hu.trans C.sub, ht, fun Q Z hz ne q => ?_⟩
   have hn := (C.mix U thin).mark_ne.mp ne q
   unfold mix at *
@@ -113,30 +118,30 @@ theorem ready (hu : U ⊆ L) (q) : (C.mix U none q).Ready := by
 
 variable [Loom] [Gear] (K : Calendar wheel tr V b R)
 
-theorem edge (hu : U ⊆ L) (q : S) (hq : q.val ∈ U) :
-    K.Lit U none (C.mix U none) ↔ K.Lit (U.erase q.val) none (C.mix (U.erase q.val) none) := by
+theorem edge (hu : U ⊆ L) (q : S) (hq : q.val ∈ U)
+    : K.Lit U none (C.mix U none) ↔ K.Lit (U.erase q.val) none (C.mix (U.erase q.val) none) := by
   have c := C.change q (hu hq)
   have he := (Finset.erase_subset q.val U).trans hu
-  have off (r) (h : r ≠ q) :
-      C.mix U none r = C.mix (U.erase q.val) none r ∧
-      C.mix U (some q.val) r = C.mix U none r := by
+  have off (r) (h : r ≠ q)
+      : C.mix U none r = C.mix (U.erase q.val) none r
+        ∧ C.mix U (some q.val) r = C.mix U none r := by
     have hn : r.val ≠ q.val := fun e => h (Subtype.ext e)
     simp [mix, hn, hn.symm]
   rw [show lo q = C.mix (U.erase q.val) none q by simp [mix],
       show C.hi q = C.mix U none q by simp [mix, hq],
-      show C.mid q = C.mix U (some q.val) q by simp [mix, hq]] at c
-  refine Calendar.Lit.edge K hq (C.safe he (by simp)) (C.safe hu (by simp))
-    (C.safe hu (by simpa)) (Via.crossing c.down ?_) (Via.crossing c.up ?_) ?_
+      show C.mid q = C.mix U (some q.val) q by simp [mix, hq]]
+    at c
+  refine Calendar.Lit.edge K hq (C.safe he (by simp)) (C.safe hu (by simp)) (C.safe hu (by simpa))
+    (Via.crossing c.down ?_) (Via.crossing c.up ?_) ?_
   · exact fun r h => ⟨(off r h).1, C.ready hu r⟩
   · exact fun r h => ⟨((off r h).2.trans (off r h).1).symm, C.ready he r⟩
   · obtain ⟨_, step⟩ := c.out
-    obtain ⟨_, v, _⟩ := Via.fill step (fun r h => ⟨(off r h).2,
-      by rw [(off r h).2]; exact C.ready hu r⟩)
+    obtain ⟨_, v, _⟩ :=
+      Via.fill step (fun r h => ⟨(off r h).2, by rw [(off r h).2]; exact C.ready hu r⟩)
     exact ⟨_, v⟩
 
 /-- All lit statuses on the cube agree. -/
-theorem iff_light (hu : U ⊆ L) :
-    K.Lit U none (C.mix U none) ↔ K.Lit ∅ none lo := by
+theorem iff_light (hu : U ⊆ L) : K.Lit U none (C.mix U none) ↔ K.Lit ∅ none lo := by
   induction U using Finset.induction_on with
   | empty => rw [show C.mix ∅ none = lo by funext; simp [mix]]
   | insert q U h ih =>

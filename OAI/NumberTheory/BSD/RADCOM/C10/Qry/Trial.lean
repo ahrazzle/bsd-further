@@ -26,14 +26,15 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-@[expose] noncomputable def Desk.growQ (d : Desk) (v : Ind d.I) (k) :
-    d.atom.Grow (d.qatom v k) v k where
+@[expose]
+noncomputable def Desk.growQ (d : Desk) (v : Ind d.I) (k) : d.atom.Grow (d.qatom v k) v k where
   e := {
     spr := .refl _
     ind := show Empty ↪ Unit from Function.Embedding.ofIsEmpty
     cols := (PinEmb.refl d.P).compat
     verts i := Empty.elim i
-    edges i := Empty.elim i }
+    edges i := Empty.elim i
+  }
   pos := ()
   pres := ⟨fun _ => rfl, fun i => Empty.elim i⟩
   spr := Function.surjective_id
@@ -141,30 +142,34 @@ private lemma pressure_width [Fintype ι] (d : Desk) (σ : d.I → Signal)
   · exact Cut.len_nonneg _
 
 /-- Pressure at a valid width, given by one trial in the limit kit. -/
-theorem trial_result {d : Desk}
-    {ι : Type} [Fintype ι]
-    {Y : r.limit.N.Ob} {y : NW → W.N.Ob}
-    (hy : UP.Fits NW.ul y) (hY : UP.ob NW.ul y = Y)
+theorem trial_result
+    {d : Desk} {ι : Type} [Fintype ι]
+    {Y : r.limit.N.Ob} {y : NW → W.N.Ob} (hy : UP.Fits NW.ul y) (hY : UP.ob NW.ul y = Y)
     {v : Ind d.I} {t} (hb : v.b = r.limit.M d.P.floor v.col + t)
     {p : Pens ι r.limit.N.Cut} {lo : ι → ℝ} (fit : Fits lo p.w v.h)
     {us : ι → NW → W.N.Cut} (hu : ∀ k, r.RepCut d y (us k) (p.tgt k))
-    (k : ℕ) :
-  Tendsto (fun i => (r.testD d i (ask v.ask i) (y i)).P (realPens p.w us i) t)
-    NW.ul (𝓝 (len (r.limit.trial (d.board r.limit) Y v k
-      (r.limit.atom d.shade (d.qatom v k)) p lo))) := by
-  have ht : Tendsto (fun i => v.b - (r.kit i).M d.P.floor (pulseCol (ask v.ask i))) NW.ul (𝓝 t) := by
+    (k : ℕ)
+    : Tendsto
+      (fun i => (r.testD d i (ask v.ask i) (y i)).P (realPens p.w us i) t)
+      NW.ul
+      (𝓝 (len (r.limit.trial (d.board r.limit) Y v k (r.limit.atom d.shade (d.qatom v k)) p
+        lo))) := by
+  have ht
+      : Tendsto (fun i => v.b - (r.kit i).M d.P.floor (pulseCol (ask v.ask i))) NW.ul (𝓝 t) := by
     rw [show t = v.b - r.limit.M d.P.floor (sigCol v.ask) by rw [hb, v.col_eq]; ring]
     exact (r.tendsto_variance d.P.floor v.ask).const_sub _
   apply pressure_width r d v.ask hy ht
-  have hy' : UP.RepOb y Y := ⟨hy,hY⟩
-  have h := r.rep_trial (r.rep_desk d) hy' v k
-    (r.rep_atom d.shade (d.qatom v k)) p (u := fun i j => us j i) (fun j => (hu j).up hy) lo
+  have hy' : UP.RepOb y Y := ⟨hy, hY⟩
+  have h :=
+    r.rep_trial (r.rep_desk d) hy' v k (r.rep_atom d.shade (d.qatom v k)) p
+      (u := fun i j => us j i)
+      (fun j => (hu j).up hy)
+      lo
   refine h.len.congr' ?_
   filter_upwards [eventually_all.mpr (fun j => (hu j).le)] with i hi
   let pi : Pens ι W.N.Cut := ⟨p.w, fun j => us j i⟩
   rw [testD, Deg.P_shift, shift, add_comm (r.due i _), ← add_assoc, sub_add_cancel]
-  exact (r.query_pressure i d.shade (d.growQ v k) _ (fun _ => rfl)
-    (y i) pi hi fit).symm
+  exact (r.query_pressure i d.shade (d.growQ v k) _ (fun _ => rfl) (y i) pi hi fit).symm
 
 variable [Fintype ι]
 
@@ -181,8 +186,7 @@ lemma pressure_nonpos [r.Moments] {d : Desk} (hd : d.P.base.PosDef)
   rw [neg_zero, ← (hf i).call]
   exact SLaw.call_le_dev ..
 
-variable [Fintype I] {P : Pins I} {c : Ctx P} {X : HMat I}
-    {Y : r.limit.N.Ob} {y : NW → W.N.Ob}
+variable [Fintype I] {P : Pins I} {c : Ctx P} {X : HMat I} {Y : r.limit.N.Ob} {y : NW → W.N.Ob}
 
 variable [r.limit.PPLaw]
 
@@ -238,24 +242,25 @@ theorem testD_pressure
     (hx : P.Legal X) (hc : c.Weighs X)
     (σ : c.I → Signal) (hσ : ∀ k ∉ Set.range c.incl.anc, σ k = 0)
     (hy : UP.RepOb y Y)
-    {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg) (t)
-    {us : ι → NW → W.N.Cut}
-    (hu : ∀ k, r.RepCut c.toDesk y (us k) ((p.tgt k).eval c)) :
-  Tendsto (fun i => (r.testD c.toDesk i (ask σ i) (y i)).P (realPens p.w us i) t)
-    NW.ul (𝓝 (len (c.core r.limit) * r.limit.R X (σ ∘ c.incl.anc) p t)) := by
+    {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg)
+    (t)
+    {us : ι → NW → W.N.Cut} (hu : ∀ k, r.RepCut c.toDesk y (us k) ((p.tgt k).eval c))
+    : Tendsto
+      (fun i => (r.testD c.toDesk i (ask σ i) (y i)).P (realPens p.w us i) t)
+      NW.ul (𝓝 (len (c.core r.limit) * r.limit.R X (σ ∘ c.incl.anc) p t)) := by
   by_cases ht : t ≤ 0
   · rw [Kit.R_zero _ _ _ _ ht, mul_zero]
     exact r.pressure_nonpos hc.pos σ hy.fits (fun _ => hp) ht
-  obtain ⟨v, hv, hb, lo, fit⟩ :=
-    Kit.exists_raw_setting (σ ∘ c.incl.anc) hp hx (not_le.mp ht).le
+  obtain ⟨v, hv, hb, lo, fit⟩ := Kit.exists_raw_setting (σ ∘ c.incl.anc) hp hx (not_le.mp ht).le
   have h := r.pressure_star hx hc hσ hy hv hb fit hu 0
-  suffices (r.limit.star v 0 p lo).rk X = r.limit.R X (σ ∘ c.incl.anc) p t by
-    rwa [← this]
+  suffices (r.limit.star v 0 p lo).rk X = r.limit.R X (σ ∘ c.incl.anc) p t by rwa [← this]
   rw [Kit.R, ite_eq_right ht]
-  let Returns (z : ℝ) := ∀ (u : Ind I), u.ask = σ ∘ c.incl.anc → u.b = r.limit.M X u.col + t →
-    ∀ k l, Fits l p.w u.h → (r.limit.star u k p l).rk X = z
-  refine Classical.epsilon_spec (show ∃ z, Returns z from
-    ⟨(r.limit.star v 0 p lo).rk X, ?_⟩) v hv hb 0 lo fit
+  let Returns (z : ℝ) :=
+    ∀ (u : Ind I),
+      u.ask = σ ∘ c.incl.anc → u.b = r.limit.M X u.col + t
+        → ∀ k l, Fits l p.w u.h → (r.limit.star u k p l).rk X = z
+  refine Classical.epsilon_spec (show ∃ z, Returns z from ⟨(r.limit.star v 0 p lo).rk X, ?_⟩) v hv
+    hb 0 lo fit
   intro u vu bu k l fl
   have h' := r.pressure_star hx hc hσ hy vu bu fl hu k
   exact mul_left_cancel₀ (hc.pos_core r.limit).ne' (tendsto_nhds_unique h' h)
@@ -263,15 +268,17 @@ theorem testD_pressure
 end Room
 
 namespace Room
-variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
-    {I ι : Type} [Fintype I] {P : Pins I}
-    [UPTheory] {Y : r.limit.N.Ob}
+variable
+  {W : Coh} [W.Core]
+  {G : QGroup} {a : ℕ} (r : Room W G a)
+  {I ι : Type} [Fintype I]
+  {P : Pins I} [UPTheory]
+  {Y : r.limit.N.Ob}
 
 /-- A choice of representatives under the core. -/
-@[expose] noncomputable def repTerm (c : Ctx P) (y : NW → W.N.Ob)
-    (U : Term r.limit P Y) : NW → W.N.Cut :=
-  Classical.epsilon fun u =>
-    (∀ i, u i ≤ c.core (r.kit i) * (y i).full) ∧ UP.cut NW.ul u = U.eval c
+@[expose]
+noncomputable def repTerm (c : Ctx P) (y : NW → W.N.Ob) (U : Term r.limit P Y) : NW → W.N.Cut :=
+  Classical.epsilon fun u => (∀ i, u i ≤ c.core (r.kit i) * (y i).full) ∧ UP.cut NW.ul u = U.eval c
 
 variable {y : NW → W.N.Ob}
 
@@ -304,24 +311,25 @@ end
 
 variable {c : Ctx P} {X : HMat I} [Fintype ι]
 
-theorem star_raw_result [r.Good] [r.limit.PPLaw] [r.limit.PPRank] [r.Moments]
+theorem star_raw_result
+    [r.Good] [r.limit.PPLaw] [r.limit.PPRank] [r.Moments]
     (hx : P.Legal X)
-    {v : Ind I} (p : Pens ι (Term r.limit P Y)) {t : ℝ}
-    (hb : v.b = r.limit.M X v.col + t)
-    {lo : ι → ℝ} (fit : Fits lo p.w v.h) (k : ℕ) :
-    (r.limit.star v k p lo).rk X = r.limit.R X v.ask p t := by
-  obtain ⟨c,hc⟩ := hx.exists_ctx r.limit
-  obtain ⟨y,hy⟩ := UP.RepOb.exists_rep Y
+    {v : Ind I}
+    (p : Pens ι (Term r.limit P Y))
+    {t : ℝ} (hb : v.b = r.limit.M X v.col + t)
+    {lo : ι → ℝ} (fit : Fits lo p.w v.h)
+    (k : ℕ)
+    : (r.limit.star v k p lo).rk X = r.limit.R X v.ask p t := by
+  obtain ⟨c, hc⟩ := hx.exists_ctx r.limit
+  obtain ⟨y, hy⟩ := UP.RepOb.exists_rep Y
   let σ := Function.extend c.incl.anc v.ask 0
-  have hv : σ ∘ c.incl.anc = v.ask :=
-    funext fun _ => c.incl.anc.injective.extend_apply ..
-  have hσ (j) (hj : j ∉ Set.range c.incl.anc) : σ j = 0 :=
-    Function.extend_apply' _ _ _ hj
+  have hv : σ ∘ c.incl.anc = v.ask := funext fun _ => c.incl.anc.injective.extend_apply ..
+  have hσ (j) (hj : j ∉ Set.range c.incl.anc) : σ j = 0 := Function.extend_apply' _ _ _ hj
   have hu (j) := r.repTerm_rep c hy (p.tgt j)
   rw [← hv]
-  exact mul_left_cancel₀ (hc.pos_core r.limit).ne' <| tendsto_nhds_unique
-    (r.pressure_star hx hc hσ hy hv.symm hb fit hu k)
-    (r.testD_pressure hx hc σ hσ hy fit.nonneg t hu)
+  exact mul_left_cancel₀ (hc.pos_core r.limit).ne' <|
+    tendsto_nhds_unique (r.pressure_star hx hc hσ hy hv.symm hb fit hu k)
+      (r.testD_pressure hx hc σ hσ hy fit.nonneg t hu)
 
 end Room
 end OAI.NumberTheory.BSD.RADCOM.C10

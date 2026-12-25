@@ -23,14 +23,15 @@ variable (p q : SPD n)
 
 theorem eval_le : ∀ x, q.eval x ≤ exp (dist p q) * p.eval x := by
   intro x
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
+  obtain ⟨g, a, b, rfl, rfl⟩ := exists_flat p q
   rw [eval_flat, eval_flat, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [← mul_assoc, ← Real.exp_add]
-  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr <|
-    sub_le_iff_le_add.mp ((le_abs_self _).trans (coord_le_dist g a b i))) (sq_nonneg _)
+  exact mul_le_mul_of_nonneg_right
+    (Real.exp_le_exp.mpr <| sub_le_iff_le_add.mp ((le_abs_self _).trans (coord_le_dist g a b i)))
+    (sq_nonneg _)
 
-theorem eval_ge (x : n → ℝ) : exp (-dist p q) * p.eval x ≤ q.eval x := by
+theorem eval_ge (x : n → ℝ) : exp (- dist p q) * p.eval x ≤ q.eval x := by
   rw [dist_comm, Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
   exact eval_le ..
 
@@ -38,13 +39,15 @@ theorem continuous_eval_const (x : n → ℝ) : Continuous fun p : SPD n => p.ev
   apply continuous_iff_continuousAt.mpr
   intro p
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le ?_ ?_
-    (fun q => p.eval_ge q x) (fun q => p.eval_le q x)
-  · simpa using (show Continuous fun q => exp (-dist p q) * p.eval x by fun_prop).tendsto p
+    (fun q => p.eval_ge q x)
+    (fun q => p.eval_le q x)
+  · simpa using (show Continuous fun q => exp (- dist p q) * p.eval x by fun_prop).tendsto p
   · simpa using (show Continuous fun q => exp (dist p q) * p.eval x by fun_prop).tendsto p
 
-theorem entry_eq_eval (i j : n) :
-    p.mat i j = (p.eval (Pi.single i 1 + Pi.single j 1)
-      - p.eval (Pi.single i 1) - p.eval (Pi.single j 1)) / 2 := by
+theorem entry_eq_eval (i j : n)
+    : p.mat i j
+      = (p.eval (Pi.single i 1 + Pi.single j 1) - p.eval (Pi.single i 1) - p.eval (Pi.single j 1))
+        / 2 := by
   simp [eval_add]; ring
 
 @[fun_prop]
@@ -56,29 +59,29 @@ theorem continuous_mat : Continuous (mat (n := n)) :=
 
 variable {p q}
 
-theorem tendsto_of_dsq {α : Type*} {l : Filter α} {f : α → SPD n}
-    (h : Tendsto (fun i => (f i).dsq p) l (𝓝 0)) : Tendsto f l (𝓝 p) := by
+theorem tendsto_of_dsq
+    {α : Type*} {l : Filter α} {f : α → SPD n} (h : Tendsto (fun i => (f i).dsq p) l (𝓝 0))
+    : Tendsto f l (𝓝 p) := by
   rw [tendsto_iff_dist_tendsto_zero]
   simpa [dist_eq] using h.sqrt
 
-theorem tendsto_mat_iff {α : Type*} {l : Filter α} {f : α → SPD n} :
-    Tendsto (fun i => (f i).mat) l (𝓝 p.mat) ↔ Tendsto f l (𝓝 p) := by
+theorem tendsto_mat_iff {α : Type*} {l : Filter α} {f : α → SPD n}
+    : Tendsto (fun i => (f i).mat) l (𝓝 p.mat) ↔ Tendsto f l (𝓝 p) := by
   refine ⟨fun h => ?_, fun h => (continuous_mat.tendsto p).comp h⟩
   apply tendsto_of_dsq
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
-    (fun i => (f i).dsq_nonneg p) (fun i => (f i).dsq_le_defect p)
+    (fun i => (f i).dsq_nonneg p)
+    (fun i => (f i).dsq_le_defect p)
   have hi : ContinuousAt (fun A : Matrix n n ℝ => A⁻¹) p.mat := by
     apply continuousAt_matrix_inv
     rw [show (Ring.inverse : ℝ → ℝ) = Inv.inv from funext Ring.inverse_eq_inv]
     exact continuousAt_inv₀ p.det_pos.ne'
-  have H : ContinuousAt
-      (fun A => ((p.mat⁻¹ - A⁻¹) * (A - p.mat)).trace) p.mat := by fun_prop
+  have H : ContinuousAt (fun A => ((p.mat⁻¹ - A⁻¹) * (A - p.mat)).trace) p.mat := by fun_prop
   simpa [defect, Function.comp_def] using H.tendsto.comp h
 
 variable {α : Type*} [TopologicalSpace α]
 
-theorem continuous_mat_iff {f : α → SPD n} :
-    Continuous (fun i => (f i).mat) ↔ Continuous f := by
+theorem continuous_mat_iff {f : α → SPD n} : Continuous (fun i => (f i).mat) ↔ Continuous f := by
   simp only [continuous_iff_continuousAt, ContinuousAt, tendsto_mat_iff]
 
 instance : ContinuousInv (SPD n) where
@@ -87,12 +90,13 @@ instance : ContinuousInv (SPD n) where
       LipschitzWith.of_dist_le_mul fun p q => by simp [dist_inv]).continuous
 
 @[fun_prop]
-theorem continuous_eval {f : α → SPD n} {x : α → n → ℝ} (hf : Continuous f) (hx : Continuous x) :
-    Continuous fun i => (f i).eval (x i) := by unfold eval; fun_prop
+theorem continuous_eval {f : α → SPD n} {x : α → n → ℝ} (hf : Continuous f) (hx : Continuous x)
+    : Continuous fun i => (f i).eval (x i) := by
+  unfold eval; fun_prop
 
 @[fun_prop]
-theorem continuous_pull {f : α → SPD n} {g : α → GL n ℝ} (hf : Continuous f) (hg : Continuous g) :
-    Continuous fun i => (f i).pull (g i) := by
+theorem continuous_pull {f : α → SPD n} {g : α → GL n ℝ} (hf : Continuous f) (hg : Continuous g)
+    : Continuous fun i => (f i).pull (g i) := by
   rw [← continuous_mat_iff]; simp only [mat_pull]; fun_prop
 
 @[fun_prop]
@@ -105,9 +109,9 @@ theorem continuous_diagE : Continuous (diagE (n := n)) := by
   rw [← continuous_mat_iff]; simp only [mat_diagE]; fun_prop
 
 @[fun_prop]
-theorem continuous_flat {g : α → GL n ℝ} {a : α → n → ℝ}
-    (hg : Continuous g) (ha : Continuous a) :
-    Continuous fun i => flat (g i) (a i) := continuous_pull (continuous_diagE.comp ha) hg
+theorem continuous_flat {g : α → GL n ℝ} {a : α → n → ℝ} (hg : Continuous g) (ha : Continuous a)
+    : Continuous fun i => flat (g i) (a i) :=
+  continuous_pull (continuous_diagE.comp ha) hg
 
 @[fun_prop]
 theorem continuous_logdet : Continuous (logdet (n := n)) := by
@@ -115,14 +119,13 @@ theorem continuous_logdet : Continuous (logdet (n := n)) := by
   exact Continuous.log (by fun_prop) (fun p => p.det_pos.ne')
 
 @[fun_prop]
-theorem continuous_dsq {f g : α → SPD n} (hf : Continuous f) (hg : Continuous g) :
-    Continuous fun i => (f i).dsq (g i) := by
+theorem continuous_dsq {f g : α → SPD n} (hf : Continuous f) (hg : Continuous g)
+    : Continuous fun i => (f i).dsq (g i) := by
   simp only [← dist_sq]; fun_prop
 /-! ## Lines -/
 
-theorem chord_two (p q : SPD n) :
-    p.chord q 2 = p⁻¹.pull q.gl := by
-  obtain ⟨g,b,rfl,rfl⟩ := exists_flat_zero p q
+theorem chord_two (p q : SPD n) : p.chord q 2 = p⁻¹.pull q.gl := by
+  obtain ⟨g, b, rfl, rfl⟩ := exists_flat_zero p q
   rw [chord_flat, smul_zero, zero_add]
   apply gl_injective
   rw [gl_pull, star_gl, gl_inv]
@@ -132,8 +135,7 @@ theorem chord_two (p q : SPD n) :
 /-! ## Properness -/
 open scoped Matrix.Norms.Frobenius
 
-theorem compact_frame_box (R : ℝ) :
-    IsCompact {g : GL n ℝ | ‖g.val‖ ≤ R ∧ ‖g⁻¹.val‖ ≤ R} := by
+theorem compact_frame_box (R : ℝ) : IsCompact {g : GL n ℝ | ‖g.val‖ ≤ R ∧ ‖g⁻¹.val‖ ≤ R} := by
   let S := {A : Matrix n n ℝ | ‖A‖ ≤ R}
   have h : IsCompact S := by
     simpa [Metric.closedBall, S] using! isCompact_closedBall (0 : Matrix n n ℝ) R
@@ -141,20 +143,19 @@ theorem compact_frame_box (R : ℝ) :
     MulOpposite.opHomeomorph.symm.isCompact_preimage.mpr h
   exact Units.isClosedEmbedding_embedProduct.isCompact_preimage (h.prod h')
 
-theorem norm_of_orth {g : GL n ℝ} (h : g.valᵀ = g⁻¹.val) :
-    ‖g.val‖ = √(Fintype.card n) := by
+theorem norm_of_orth {g : GL n ℝ} (h : g.valᵀ = g⁻¹.val) : ‖g.val‖ = √(Fintype.card n) := by
   rw [← Real.sqrt_sq (norm_nonneg _), frob_sq_trace, h, Units.mul_inv, trace_one]
 
-theorem compact_closedBall_one (R : ℝ) :
-    IsCompact (Metric.closedBall (1 : SPD n) R) := by
-  have H := ((compact_frame_box (n := n) (√(Fintype.card n))).prod
-    (isCompact_Icc (a := fun _ : n => -R) (b := fun _ => R))).image
-    (continuous_flat continuous_fst continuous_snd)
+theorem compact_closedBall_one (R : ℝ) : IsCompact (Metric.closedBall (1 : SPD n) R) := by
+  have H :=
+    ((compact_frame_box (n := n) (√(Fintype.card n))).prod
+        (isCompact_Icc (a := fun _ : n => -R) (b := fun _ => R))).image
+      (continuous_flat continuous_fst continuous_snd)
   refine H.of_isClosed_subset Metric.isClosed_closedBall ?_
   intro p hp
   rw [Metric.mem_closedBall, dist_comm] at hp
-  obtain ⟨g,a,hg,rfl⟩ := spectral p
-  refine ⟨(g,a), ⟨?_, ?_⟩, rfl⟩
+  obtain ⟨g, a, hg, rfl⟩ := spectral p
+  refine ⟨(g, a), ⟨?_, ?_⟩, rfl⟩
   · have e := orth_of_flat hg
     exact ⟨(norm_of_orth e).le, by rw [← e, frobenius_norm_transpose]; exact (norm_of_orth e).le⟩
   · have h (i) : |a i| ≤ R := by

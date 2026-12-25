@@ -29,8 +29,7 @@ def Split.triv (T : X → K) : Split T where
   piece _ := T
   total := by simp
 
-variable {T : X → K} {Δ Δ' : (X → K) → ℝ} {τ c : ℝ}
-  {σ₀ : Arch K} {v : Flavor K}
+variable {T : X → K} {Δ Δ' : (X → K) → ℝ} {τ c : ℝ} {σ₀ : Arch K} {v : Flavor K}
 
 lemma Balance.mono {z z' : ℝ → ℝ} (h : Balance T Δ z)
     (hΔ : ∀ U, U ≠ 0 → Δ U ≤ Δ' U)
@@ -109,9 +108,9 @@ lemma Ready.pull (h : Ready S K) {f : S' → S} (hf : ConeMap f) : Ready S' K :=
 
 variable [NumberField K]
 
-theorem team_sum (s : Finset (FinPlace K)) :
-    ∃ t : Finset (Flavor K), Team t ∧ ∀ g : Flavor K → ℝ,
-      ∑ v ∈ t, g v = (∑ σ, g (.arch σ)) + ∑ v ∈ s, g (.fin v) := by
+theorem team_sum (s : Finset (FinPlace K))
+    : ∃ t : Finset (Flavor K),
+      Team t ∧ ∀ g : Flavor K → ℝ, ∑ v ∈ t, g v = (∑ σ, g (.arch σ)) + ∑ v ∈ s, g (.fin v) := by
   classical
   refine ⟨Finset.univ.image Flavor.arch ∪ s.image Flavor.fin, ⟨by simp, by simp⟩, fun g => ?_⟩
   rw [Finset.sum_union, Finset.sum_image (fun _ _ _ _ => Flavor.arch.inj),

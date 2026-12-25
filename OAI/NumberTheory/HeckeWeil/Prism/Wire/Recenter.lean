@@ -1,119 +1,86 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Radial
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Range
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
-open OAI.NumberTheory.Transcendence.Tensor Real MeasureTheory
+open T OAI.NumberTheory.Transcendence.Tensor Real MeasureTheory ProbabilityTheory Set
+open OAI.NumberTheory.RankCircuits.Momentum
+open scoped RealInnerProductSpace
 
 variable {R : Type}
 variable (v : Studio R)
 
-/-- Volume in focus coordinates, restricted to positive halfspace. -/
-def coneVolume : Measure Coord :=
-  (volume.restrict (Set.Ioi 0)).prod volume
+def gain (x : Plane) := ∫ z, ⟪x,z⟫⁺ ∂stdGaussian Plane
 
-@[fun_prop] lemma measurable_focus : Measurable v.focus := by unfold focus; fun_prop
-
-@[fun_prop] lemma measurable_conePDF : Measurable v.conePDF := by
-  unfold conePDF; fun_prop
-
-@[fun_prop] lemma measurable_idealPDF : Measurable idealPDF := by unfold idealPDF U; fun_prop
-
-lemma coneVolume_eq :
-    coneVolume = volume.restrict ((Set.Ioi 0) ×ˢ Set.univ) := by
-  rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
-  rfl
+/-- The first axis and the transverse plane are independent. -/
+private lemma gaussian :
+    MeasurePreserving (fun p : (ℝ × ℝ) × Plane =>
+      (WithLp.toLp 2 (p.1.1, p.2), p.1.2))
+      (joint.prod (stdGaussian Plane)) ((stdGaussian Site).prod intervalLaw) := by
+  have h : MeasurePreserving (WithLp.toLp 2) ((stdGaussian ℝ).prod (stdGaussian Plane))
+      (stdGaussian Site) := by
+    refine ⟨by fun_prop, Measure.ext_of_charFun (funext fun x => ?_)⟩
+    rw [charFun_prod, charFun_stdGaussian, charFun_stdGaussian, charFun_stdGaussian,
+      ← Complex.exp_add]
+    simp only [← Complex.ofReal_pow, WithLp.prod_norm_sq_eq_of_L2, Complex.ofReal_add]
+    ring_nf
+    rfl
+  exact (h.prod (MeasurePreserving.id _)).comp
+    ((measurePreserving_prodAssoc _ _ _).symm.comp
+      (((MeasurePreserving.id _).prod Measure.measurePreserving_swap).comp
+        (measurePreserving_prodAssoc _ _ _)))
 
 variable [Finite R] [Nonempty R]
 
-lemma volume_eq :
-    volume = ENNReal.ofReal v.δ • Measure.map v.focus volume := by
-  let f := (-v.δ - ·)
-  let g := (√v.δ • · : Plane → Plane)
-  have hf : Measure.map f volume = volume := Measure.map_sub_left_eq_self _ _
-  have hg : Measure.map g volume = ENNReal.ofReal v.δ⁻¹ • volume := by
-    rw [Measure.map_addHaar_smul _ (sqrt_pos.mpr v.δ_pos).ne']
-    simp [Plane, sq_sqrt v.δ_pos.le, abs_of_pos v.δ_pos]
-  rw [volume_site]
-  change _ = _ • Measure.map (WithLp.toLp 2 ∘ Prod.map f g) (volume.prod volume)
-  rw [← Measure.map_map (by fun_prop) (by fun_prop),
-      ← Measure.map_prod_map _ _ (by fun_prop) (by fun_prop), hf]
-  conv_rhs => rw [← Measure.prod_swap]
-  rw [hg, Measure.prod_smul_left, Measure.map_smul, Measure.prod_swap, Measure.map_smul,
-    smul_smul, ← ENNReal.ofReal_mul v.δ_pos.le, mul_inv_cancel₀ v.δ_pos.ne',
-    ENNReal.ofReal_one, one_smul] <;> exact (show Measurable _ by fun_prop).aemeasurable
+private lemma one_tap (x : Plane) (n : ℕ) :
+    (∫ z in v.cut, chart x z ∂blend Site (intervalLaw.map (radius 1 n))) =
+      radial ((n+1) * v.δ) / (n+1) * gain x := by
+  let f (p : (ℝ × ℝ) × Plane) : Site :=
+    radius 1 n p.1.2 • WithLp.toLp 2 (p.1.1, p.2)
+  have hs : v.cut ⊆ {0}ᶜ := by
+    intro z hz e
+    change z = 0 at e
+    subst z
+    change 0 < v.focal 0 at hz
+    simp [focal, v.δ_pos.not_gt] at hz
+  have he : f ⁻¹' v.cut = event ((n+1)*v.δ) ×ˢ univ := by
+    ext p
+    simp only [Set.mem_preimage, cut, Set.mem_ofPred_eq, focal_apply, event,
+      Set.mem_prod, Set.mem_univ, and_true, f, WithLp.ofLp_smul,
+      Prod.smul_fst, smul_eq_mul, radius, one_mul]
+    rw [sub_pos]
+    field_simp
+  rw [blend_map Site _ (by fun_prop), Measure.restrict_restrict_of_subset hs,
+    ← gaussian.map_eq, Measure.map_map (by fun_prop) gaussian.measurable]
+  change (∫ z in v.cut, chart x z ∂(joint.prod (stdGaussian Plane)).map f) = _
+  rw [setIntegral_map v.measurableSet_cut (by unfold chart; fun_prop) (by unfold f; fun_prop), he,
+    ← Measure.prod_restrict, Measure.restrict_univ, radial, ← integral_div, gain,
+    ← integral_prod_mul]
+  refine integral_congr_ae (.of_forall fun p => ?_)
+  have h : 0 ≤ rayleigh p.1.2 / (n + 1) :=
+    div_nonneg (Real.sqrt_nonneg _) (by positivity)
+  simp [chart, posn, dest, cloud, f, WithLp.prod_inner_apply, radius, real_inner_smul_right,
+    posPart_def, mul_max_of_nonneg _ _ h]
 
-lemma cone_eq :
-    volume.restrict v.cut = ENNReal.ofReal v.δ • Measure.map v.focus coneVolume := by
-  have e : v.focus ⁻¹' v.cut = Set.Ioi 0 ×ˢ Set.univ := by
-    ext p; simp [cut, v.focal_apply, focus]
-  rw [v.volume_eq, Measure.restrict_smul, Measure.restrict_map v.measurable_focus
-    v.measurableSet_cut, e, coneVolume_eq]
+lemma int_chart (x : Plane) : IntegrableOn (chart x) v.cut bose := by
+  rw [← show signal x 0 = chart x from funext fun z => by simp [signal]]
+  exact v.integrableOn_cut x 0
 
-lemma recenter (x y) :
-    v.readout x y = ∫ p, v.conePDF p * v.fieldTest x y (v.focus p) ∂coneVolume := by
-  rw [readout, bose, restrict_withDensity v.measurableSet_cut,
-    integral_withDensity_eq_integral_toReal_smul (by fun_prop)
-      (.of_forall fun _ => ENNReal.ofReal_lt_top),
-    v.cone_eq, integral_smul_measure,
-    integral_map v.measurable_focus.aemeasurable ?_,
-    ENNReal.toReal_ofReal v.δ_pos.le, smul_eq_mul,
-    ← integral_const_mul, ← integral_const_mul]
-  · refine integral_congr_ae (.of_forall fun p => ?_)
-    have : 0 ≤ betaSite 0 (v.focus p) := beta_nonneg_zero _
-    dsimp only
-    rw [smul_eq_mul, ENNReal.toReal_ofReal this, conePDF]
-    ring
-  · apply Measurable.aestronglyMeasurable
-    fun_prop
-
-section
-
-/-- Decay envelope. -/
-def cover (p : Coord) := (1 + ‖p‖) ^ (-(4 : ℝ))
-
-lemma cover_integrable : Integrable cover coneVolume := by
-  rw [coneVolume_eq, Measure.volume_eq_prod]
-  exact (integrable_one_add_norm (by simp [Coord, Plane, Module.finrank_prod]; norm_num)).restrict
-
-/-- Integrated error constant. -/
-def readingC := radialC * ∫ p, cover p ∂coneVolume
-
-lemma readingC_nonneg : 0 ≤ readingC :=
-  mul_nonneg radialC_nonneg (integral_nonneg fun p => by unfold cover; positivity)
-
-lemma radial_mul {p : Coord} (hp : 0 ≤ p.1) {x c} (hc : 0 ≤ c)
-    (h : |x| ≤ c * v.δ * (1 + ‖p‖)) :
-    |(v.conePDF p - idealPDF p) * x| ≤ c * radialC * cover p := by
-  rw [abs_mul, cover, rpow_neg (by positivity), rpow_ofNat,
-      ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-  calc
-    _ ≤ |v.conePDF p - idealPDF p| * (c * v.δ * (1 + ‖p‖)) * (1 + ‖p‖) ^ 4 := by gcongr
-    _ ≤ _ := by linarith only [mul_le_mul_of_nonneg_left (v.radial hp) hc]
-
-end
-
-lemma reading {F : Coord → ℝ} (hF : Measurable F)
-    (hI : Integrable (fun p => idealPDF p * F p) coneVolume) {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ p, |F p| ≤ c * v.δ * (1 + ‖p‖)) :
-    (∫ p, v.conePDF p * F p ∂coneVolume) ≤
-      (∫ p, idealPDF p * F p ∂coneVolume) + c * readingC := by
-  let e p := (v.conePDF p - idealPDF p) * F p
-  have u := cover_integrable.const_mul (c * radialC)
-  have t : ∀ᵐ p ∂coneVolume, ‖e p‖ ≤ c * radialC * cover p := by
-    rw [coneVolume_eq]
-    filter_upwards [ae_restrict_mem (measurableSet_Ioi.prod MeasurableSet.univ)] with p hp
-    exact v.radial_mul (le_of_lt hp.1) hc (h _)
-  have i : Integrable e coneVolume :=
-    u.mono' (Measurable.aestronglyMeasurable (by unfold e; fun_prop)) t
-  have z : ∀ p, v.conePDF p * F p = idealPDF p * F p + e p := by intro; unfold e; ring
-  simp_rw [z]
-  rw [readingC, integral_add hI i, add_le_add_iff_left, ← mul_assoc, ← integral_const_mul]
-  exact integral_mono_ae i u (t.mono fun _ k => (le_abs_self _).trans k)
+lemma transverse (x : Plane) :
+    (∫ z in v.cut, chart x z ∂bose) = amountFactor v.δ * gain x := by
+  have h := v.int_chart x
+  rw [IntegrableOn] at h
+  rw [bose, OAI.NumberTheory.RankCircuits.Momentum.ν, radialLaw_eq, blend_smul, blend_sum, Measure.restrict_smul,
+    Measure.restrict_sum _ v.measurableSet_cut] at h ⊢
+  rw [integrable_smul_measure (by norm_num) ENNReal.ofReal_ne_top] at h
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (by positivity), smul_eq_mul,
+    integral_sum_measure h, amountFactor, mul_assoc, ← tsum_mul_right, div_one]
+  congr 1
+  exact tsum_congr (v.one_tap x)
 
 end OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio

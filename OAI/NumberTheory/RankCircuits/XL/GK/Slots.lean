@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Room
@@ -43,7 +44,6 @@ lemma slot_fixed {N : ℕ} [NeZero N] {K : Subfield ℂ} (h : HasRoots K N)
   apply arch.injective
   rw [arch_resC]
   exact hσ _ (h _ (by rw [← map_pow,hz,map_one]))
-
 
 def slot (i : GQ ⧸ U) : UnitHat := cyclHat i.out
 

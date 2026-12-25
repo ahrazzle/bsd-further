@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Statement
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Triple
@@ -9,8 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.ST.QGroupOrder
 -/
 
 noncomputable section
-
-set_option autoImplicit false
 
 open Filter Set Topology MeasureTheory
 open scoped Quaternion
@@ -45,11 +44,12 @@ private lemma rp_pair (z v : Z G) :
     rp (z*v) + rp (z*v⁻¹) = 2 * rp v * rp z :=
   QGroup.re_mul_pair z.g v.g
 
-/-- Quotient by another real part (positive for z near x), to exploit a maximum principle.
+/--
+Quotient by another real part (positive for z near x), to exploit a maximum principle.
 The real parts satisfy an exact averaging identity up to factor, whereas the exponential
-comparison satisfies the strict inequality. -/
-private def gap (x : Z G) (c : ℝ) (z : Z G) : ℝ :=
-  (rp z / c - exp (-z.t/2)) / rp (x⁻¹ * z)
+comparison satisfies the strict inequality.
+-/
+private def gap (x : Z G) (c : ℝ) (z : Z G) : ℝ := (rp z / c - exp (-z.t / 2)) / rp (x⁻¹ * z)
 
 private lemma exp_pair_lt (z v : Z G) (hv : 0 < v.t) :
     2 * rp v * exp (-z.t/2) <
@@ -93,8 +93,7 @@ private lemma no_min (hi : integralTraces H) {s : Set (Z G)} {x z : Z G} {c : �
   exact gap_pair x c z v (hpos _ ⟨hz, mem_of_mem_nhds hs⟩) (hpos _ hp') (hpos _ hn') hv
     (hmin hp') (hmin hn')
 
-private def isolated (H : Subgroup (Z G)) : Prop :=
-  ∀ᶠ z in 𝓝 (1 : Z G), z ∈ H → Z.t z = 0 → z = 1
+private def isolated (H : Subgroup (Z G)) : Prop := ∀ᶠ z in 𝓝 (1 : Z G), z ∈ H → Z.t z = 0 → z = 1
 
 private lemma branch (hc : IsClosed (H : Set (Z G))) (hi : isolated H) :
     ∃ r > 0, ∃ δ > 0,
@@ -219,7 +218,8 @@ public theorem density : Density := by
   let inj : G →* Z G := {
     toFun := Z.mk 0
     map_one' := rfl
-    map_mul' := fun _ _ => Z.ext (by simp) rfl }
+    map_mul' := fun _ _ => Z.ext (by simp) rfl
+  }
   have hc' : IsClosed (H.comap inj : Set G) :=
     hc.preimage (Z.continuous_mk continuous_const continuous_id)
   let K := QGroup.ofClosed _ hc'
@@ -238,8 +238,7 @@ public theorem density : Density := by
   cases finite_or_infinite K with
   | inl hf =>
     apply isolated_case hc hi
-    have hp : IsOpen ((K : Set ℍ) \ {1})ᶜ :=
-      ((Set.toFinite _).sdiff).isClosed.isOpen_compl
+    have hp : IsOpen ((K : Set ℍ) \ {1})ᶜ := ((Set.toFinite _).sdiff).isClosed.isOpen_compl
     have hev : ∀ᶠ z : Z G in 𝓝 1, (z.g : ℍ) ∈ ((K : Set ℍ) \ {1})ᶜ :=
       (continuous_subtype_val.comp Z.continuous_g).continuousAt (hp.mem_nhds (by simp))
     filter_upwards [hev] with z hz hm he
@@ -248,8 +247,8 @@ public theorem density : Density := by
     exact hz ⟨(hk _).mpr (by rwa [← he]), hn⟩
   | inr _ =>
     intro t
-    obtain ⟨z,hz,he⟩ := ht (t/4)
-    obtain ⟨k,hk⟩ := QGroup.exists_re_mul_zero (G := K) z.g
+    obtain ⟨z, hz, he⟩ := ht (t / 4)
+    obtain ⟨k, hk⟩ := QGroup.exists_re_mul_zero (G := K) z.g
     rcases k with ⟨_, g, h, rfl⟩
     change Z.mk 0 g ∈ H at h
     have hp := tau_four (H.mul_mem hz h) hk

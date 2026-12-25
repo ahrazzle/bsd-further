@@ -24,8 +24,7 @@ lemma charge_eq {a b} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   rw [le_antisymm_iff, C.charge_le_charge ha hb, C.charge_le_charge hb ha, ← le_antisymm_iff]
 
 /-- Inverse of charge. -/
-def uncharge (p : WithBot ℝ) : ℝ :=
-  expBot (scaleBot C.lam⁻¹ p)
+def uncharge (p : WithBot ℝ) : ℝ := expBot (scaleBot C.lam⁻¹ p)
 
 @[simp] lemma charge_uncharge (p) : C.charge (C.uncharge p) = p := by
   rw [charge, uncharge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_expBot, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_scaleBot,
@@ -48,19 +47,15 @@ lemma uncharge_add (x y) : C.uncharge (x + y) = C.uncharge x * C.uncharge y := b
 
 @[simp] lemma uncharge_bot : C.uncharge ⊥ = 0 := rfl
 
-@[simp] lemma uncharge_zero : C.uncharge 0 = 1 := by simp [uncharge]
-
 lemma uncharge_soft [Fintype X] (f : X → WithBot ℝ) :
     C.uncharge (soft C.lam f) = ∑ x, C.uncharge (f x) :=
   OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft C.pos.ne' _
 
-lemma charge_prod (s : Finset X) (f : X → ℝ) :
-    C.charge (∏ x ∈ s, f x) = ∑ x ∈ s, C.charge (f x) := by
-  rw [charge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_prod, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_sum]; rfl
-
 lemma scalar_prod (s : Finset X) (f : X → K) :
     C.scalar (∏ x ∈ s, f x) = ∑ x ∈ s, C.scalar (f x) := by
-  rw [scalar, map_prod, C.charge_prod]; rfl
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih => rw [Finset.prod_insert ha, C.scalar_mul, ih, Finset.sum_insert ha]
 
 lemma expBot_c (h : C.arch) (x : WithBot ℝ) :
     expBot (scaleBot C.c⁻¹ x) = C.uncharge x ^ 2 := by
@@ -114,6 +109,8 @@ lemma uncharge_scalar (a) : C.uncharge (C.scalar a) = C.abv a :=
 
 @[simp] lemma marks_zero_score (T : X → K) : C.marks 0 T = C.mass T := by
   simp [marks, mass]
+
+@[simp] lemma marks_zero (s : X → ℝ) : C.marks s 0 = ⊥ := by simp [marks]
 
 @[simp] lemma mass_zero : C.mass (0 : X → K) = ⊥ := by simp [mass]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
@@ -11,17 +12,18 @@ namespace OAI.NumberTheory.RankCircuits.Sharp
 open Spectrum DeskTheory Module Real
 open scoped NumberField
 
-variable {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K]
-         {S : Scene} {P : Setup F S}
+variable
+  {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] {S : Scene} {P : Setup F S}
 
 /-- Tag in power `m` on `b`, in coefficient field `K` with a named color/embedding. -/
-def PowerTag (ι : K →+* F) (b : Band) (m : ℕ)
-    {α : Type} (d : Desk P α) (f : α → 𝓞 K) : Prop :=
-  ∀ (v : FinPlace F) (G : Frame S) (j : Band), j.Inside b →
-    (d.world v).Tag G (G.slab j) (v.2.comp ι) m f
+def PowerTag (ι : K →+* F) (b : Band) (m : ℕ) {α : Type} (d : Desk P α) (f : α → 𝓞 K) : Prop :=
+  ∀ (v : FinPlace F) (G : Frame S) (j : Band),
+    j.Inside b → (d.world v).Tag G (G.slab j) (v.2.comp ι) m f
 
-/-- A packet (desk on an alphabet coded by integral letters) on a
-finite nonempty lane set. -/
+/--
+A packet (desk on an alphabet coded by integral letters) on a
+finite nonempty lane set.
+-/
 structure Batch (P : Setup F S) (K : Type) [Field K] where
   α : Type
   desk : Desk P α
@@ -52,12 +54,10 @@ def Tagged (ι : K →+* F) (b : Band) (m : ℕ) : Prop :=
   ∀ i, PowerTag ι b m x.desk fun a => x.signal a i
 
 /-- In the real-coordinate cube of side exp(w), centered at zero. -/
-def Cube (w : ℝ) : Prop :=
-  ∀ a i (σ : Arch K), |har σ (x.signal a i)| ≤ exp w / 2
+def Cube (w : ℝ) : Prop := ∀ a i (σ : Arch K), |har σ (x.signal a i)| ≤ exp w / 2
 
 /-- Price excess: height minus volume term prepaid at the harvest rate. -/
-def excess (b : Band) (m : ℕ) : ℝ :=
-  x.h - ((m : ℝ) * b.mu / finrank ℚ K) * x.e
+def excess (b : Band) (m : ℕ) : ℝ := x.h - ((m : ℝ) * b.mu / finrank ℚ K) * x.e
 
 end Batch
 end OAI.NumberTheory.RankCircuits.Sharp

@@ -2,10 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Brew
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
-public import OAI.NumberTheory.RankCircuits.Aero.Chipped
-import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Basket
-import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Chipped
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Chipped
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Render
 
 /-!
@@ -21,30 +19,25 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery
 
 open OAI.NumberTheory.RankCircuits Aero XCfg
-open Filter Topology
 
 variable {K : Type} [Field K] [NumberField K]
 variable {D : Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+}
 
 section
-variable (T : TPM.Table B u) [TPM.Buckets]
+variable (T : TPM.Table B u)
 
 def system : Costs D.S K where
   cost := retail T
-  nonneg := Retail.nonneg T
   prod v _ _ hx hy := Retail.prod T v hx hy
   pull v _ hx e := Retail.pull T v hx e
   mono := Retail.mono T
   free v _ hx _ _ _ h := Retail.free T v hx h
   shift := Retail.shift T
   convex v _ _ _ hx hy _ ht hz := Retail.convex T v hx hy ht hz
-  move v _ _ _ _ h _ _ hx := Retail.move T v h hx
   diag v _ _ _ a := Retail.diag T v a
-  pair v _ _ _ := Retail.pair T v
   copy hv _ hx a _ _ hs hr _ _ h := Retail.copy T hv hx a hs hr h
   held_sensor hv _ hx _ hz h := Retail.held_sensor T hv hx hz h
   play_zero hv _ hx q := Retail.play_zero T hv hx q
-  mask_zero hv _ hx := Retail.mask_zero T hv hx
   scale := Retail.scale T
   arch_held hx _ hz h _ _ hb := Retail.arch_held T hx hz h hb
   fees := fees standard
@@ -55,7 +48,7 @@ def system : Costs D.S K where
 
 def complete (l : Lift B u) (hl : l.Good) : Brew T l where
   C := system T
-  engine v := EngineCell.agree _ v (T.mean (.fin v)) (fun _ _ => rfl)
+  engine p v := EngineCell.pool _ ⟨p,v⟩ (T.mean (.fin ⟨p,v⟩)) (fun _ _ => rfl)
   charge σ q := ⟨Allowance.cap σ q, fun hx _ h _ hr => Retail.charge T σ q hx h hr⟩
   render v := emit v
   pull v _ _ _ _ _ _ f := emit_pull v f
@@ -75,26 +68,14 @@ def complete (l : Lift B u) (hl : l.Good) : Brew T l where
 
 end
 
-/-- The ordinary configuration cost is the average of the original engine costs. -/
-public theorem ordinary [TPM.Buckets] (T : TPM.Table B u) :
-    ∃ C : Config.Costs D.S K, ∀ (v : FinPlace K) (hd : (Inner.fin v.2).Nominal) (R : Type)
-      {α : Type} [Finite α] [Nonempty α] (c : Config D.S K α), c.Valid →
-      ∃ f : TPM.Sample B u (.fin v) → ℝ,
-        (∀ s, ((Inner.fin v.2).engine s.rep hd R).cost c 0 = f s) ∧
-        Mean.Bounded f ∧ C.cost (.fin v) c = (T.mean (.fin v)).avg f := by
-  refine ⟨Config.restrict (system T), ?_⟩
-  intro v hd R α _ _ c hc
-  let d := Inner.fin v.2
-  refine ⟨fun s => (hotRep s).price (Config.bare c), ?_,
-    (Frost.bounded _ hc.bare).comp hotRep, rfl⟩
-  intro s
-  refine tendsto_nhds_unique (d.tendsto_fare (R:=R) s.rep c 0)
-    ((((hotRep s).tendsto hc.bare).comp (d.tendsto_snd_spin s.rep)).congr ?_)
-  intro i
-  rw [Inner.board_empty, Spool.play_plant]
-  simp [Function.comp_apply, rawX_def, extras, Config.bare, XCfg.base, d]
+/-- The finite-place prices of the system are the averages of the sample prices. -/
+public theorem realized (T : TPM.Table B u) :
+    ∃ C : XCfg.Costs D.S K, ∀ (v : FinPlace K)
+      {α : Type} [Finite α] [Nonempty α] (x : XCfg D.S K α),
+      C.cost (.fin v) x = (T.mean (.fin v)).avg fun s => (hotRep s).price x :=
+  ⟨system T, fun _ _ _ _ _ => rfl⟩
 
-public theorem provide [TPM.Buckets] : BrewService :=
+public theorem provide : BrewService :=
   fun T l hl => ⟨complete T l hl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery

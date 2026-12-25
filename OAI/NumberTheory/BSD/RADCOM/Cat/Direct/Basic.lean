@@ -128,22 +128,20 @@ lemma transport (h : Direct X U) {Y : D.Ob} (f : C.Cut → D.Cut)
 
 variable {A B : ι → C.Cut}
 
-theorem indep_sub (h : Direct X U) (ha : ∀ i, A i ≤ U i) :
-    Finset.univ.SupIndep A :=
+theorem indep_sub (h : Direct X U) (ha : ∀ i, A i ≤ U i) : Finset.univ.SupIndep A :=
   h.indep.mono fun i _ => ha i
 
-theorem sup_inf_sup (h : Direct X U) (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i) :
-    Finset.univ.sup A ⊓ Finset.univ.sup B = Finset.univ.sup (fun i => A i ⊓ B i) :=
+theorem sup_inf_sup (h : Direct X U) (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i)
+    : Finset.univ.sup A ⊓ Finset.univ.sup B = Finset.univ.sup (fun i => A i ⊓ B i) :=
   h.indep.sup_inf_sup (fun i _ => ha i) (fun i _ => hb i)
 
-theorem sup_inf (h : Direct X U) (ha : ∀ i, A i ≤ U i) (i : ι) :
-    Finset.univ.sup A ⊓ U i = A i :=
+theorem sup_inf (h : Direct X U) (ha : ∀ i, A i ≤ U i) (i : ι) : Finset.univ.sup A ⊓ U i = A i :=
   h.indep.sup_inf_component (fun j _ => ha j) (Finset.mem_univ i)
 
-theorem sup_le_iff (h : Direct X U) (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i) :
-    Finset.univ.sup A ≤ Finset.univ.sup B ↔ ∀ i, A i ≤ B i := by
-  simp only [h.indep.sup_le_sup_iff (fun i _ => ha i) (fun i _ => hb i),
-    Finset.mem_univ, forall_const]
+theorem sup_le_iff (h : Direct X U) (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i)
+    : Finset.univ.sup A ≤ Finset.univ.sup B ↔ ∀ i, A i ≤ B i := by
+  simp only [h.indep.sup_le_sup_iff (fun i _ => ha i) (fun i _ => hb i), Finset.mem_univ,
+    forall_const]
 
 end Direct
 

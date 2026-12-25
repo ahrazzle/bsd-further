@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Dispatch
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
-
 
 namespace Flute
 open Filter Topology
@@ -49,7 +49,6 @@ lemma continuous_finprod [TopologicalSpace X] [TopologicalSpace M] [ContinuousMu
   refine this.continuousAt.congr ?_
   filter_upwards [hs] with y hy
   exact (to_head hy).symm
-
 
 lemma places {K : Type} [Field K] [NumberField K] {f : Place K → M}
     (h : ∀ᶠ v in cofinite, f v = 1) :

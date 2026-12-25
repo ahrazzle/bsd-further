@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Bounds
 import OAI.NumberTheory.HeckeWeil.EN.Tiny
@@ -23,7 +24,6 @@ lemma Modulus.width_le {N : Modulus} {a : ℝ} (h : Growth (fun i => N.val i) a)
     N.width ≤ a :=
   le_of_forall_pos_le_add fun _ hε =>
     le_of_tendsto N.tendsto_width (h.log_le N.pos_real hε)
-
 
 lemma Growth.exists_modulus {f : ℕ → ℝ} {a : ℝ} (h : Growth f a) (ha : 0 ≤ a) :
     ∃ N : Modulus, N.width ≤ a ∧ ∀ i, f i < N.val i := by
@@ -68,7 +68,6 @@ lemma tiny_of_carry (N : Modulus) {g : Value P Q}
   rw [← div_eq_mul_inv, le_div_iff₀ (N.pos_real i), mul_comm, ← mag_nsmul, ← hy]
   exact hi a
 
-
 variable {K : Type} [Field K] [NumberField K] {e : Dim M}
 variable {J : Type} [Field J] [NumberField J] {r : Dim M}
 
@@ -111,7 +110,6 @@ lemma Op.Bound.tiny_comp {A : Op F d K e} {a : ℝ} (h : A.Bound a)
   · intro i z
     rw [map_sub, map_sub]
     rfl
-
 
 lemma Op.tiny_reduce_comp (A : Op F d K e) (B : Op K e J r)
     {N' N'' : Modulus} (h : ∀ᶠ i in limFilter, N''.val i ∣ N'.val i)

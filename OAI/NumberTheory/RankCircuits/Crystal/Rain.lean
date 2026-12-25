@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Good
 public import OAI.NumberTheory.RankCircuits.EC.Coin
@@ -35,7 +36,7 @@ lemma sq_val : r.s ^ 16 = r.q.val :=
   (IsAlgClosed.exists_pow_nat_eq (r.q.val:ℂ) (show 0 < 16 by decide)).choose_spec
 
 lemma size : ε ^ 16 = (r.q.val:ℝ)⁻¹ := by rw [←map_pow,sq_val,vq]
-lemma small : 0 < ε ∧ ε < 1 := by mist only [r.size,r.eleven]
+lemma small : 0 < ε ∧ ε < 1 := by constructor <;> lcash only [r.size,r.eleven]
 
 abbrev p : Fog where
   «v» := v
@@ -158,9 +159,8 @@ abbrev soft (n : ℕ) : Series r.p (Grid J.d) ℕ := (crystal r.pin).soft n
 abbrev quad (n : ℕ) : Series r.p (Grid J.d × Grid J.d) (ℕ × ℕ) :=
   (stone r.pin r.pin).soft n
 
-scoped macro &"misty" cfg:Lean.Parser.Tactic.optConfig
-    "[" xs:term,* "]" : tactic =>
-  `(tactic| mist $cfg only [$xs,*] unfold [Fog.B,Fog.Tight,Fog.Same,Fog.r])
+scoped macro &"misty" "[" xs:term,* "]" : tactic =>
+  `(tactic| xtrop +cash only [$xs,*] unfold [Fog.B,Fog.Tight,Fog.Same,Fog.r])
 
 end Rain
 end OAI.NumberTheory.RankCircuits.Crystal

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Effects
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Center
@@ -7,18 +8,15 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
 namespace Theater
-open Gems Apex
 
 open OAI.NumberTheory.RankCircuits DeskTheory
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 
 lemma wave_double (h : t.Tune _ f) (a b) (i z k) :
     Agree (proj (t.dais i z) (t.ear _ (i,z,k) (t.wave w a (t.wave w b f))))
@@ -29,8 +27,8 @@ lemma wave_double (h : t.Tune _ f) (a b) (i z k) :
   refine (agree_fin (fun u => agree_smul _ (wave_after w h i u k (t.mic_typed w _ _).color _))).trans ?_
   refine Agree.of_eq ?_
   simp only [smul_fin,← mul_smul]
-  rw [FSum.comm]
-  exact finsum_congr fun _ => FSum.comm _
+  rw [Housing.FS.comm]
+  exact finsum_congr fun _ => Housing.FS.comm _
 
 variable {F : t.Frame r} {X : F.Track (t.S r)}
 
@@ -69,7 +67,7 @@ lemma diamond {a b c d}
     (fun _ _ _ => v₁ ..) h).trans ?_
   refine Agree.symm <| (diamond_side w i z k (p := fun v y x => p x y v)
     (fun _ _ _ => v₂ ..) h).trans (Agree.of_eq ?_)
-  rw [FSum.comm]
+  rw [Housing.FS.comm]
   refine finsum_congr fun _ => finsum_congr fun _ => finsum_congr fun _ => ?_
   unfold beam
   rw [mul_right_comm]

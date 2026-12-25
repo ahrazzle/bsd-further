@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Quote
@@ -104,8 +105,7 @@ namespace Sky
 
 variable {σ₀ : Arch K} {J : Type}
 
-def packet {v : Flavor K} {t : ℕ+} (A : J → Sky S σ₀) (x : Σ j, ((A j).law v t).Ω) :
-    Quote S v t :=
+def packet {v : Flavor K} {t : ℕ+} (A : J → Sky S σ₀) (x : Σ j, ((A j).law v t).Ω) : Quote S v t :=
   ((A x.1).law v t).q x.2
 
 lemma frost_limit (u : Ultrafilter J) (A : J → Sky S σ₀) :

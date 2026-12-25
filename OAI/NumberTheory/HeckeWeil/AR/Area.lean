@@ -15,8 +15,7 @@ open scoped Topology ENNReal
 /-- Area formula metric compatibility. -/
 structure AreaMetric (X : Type*) [ShiftLat X] [MetricSpace X] : Prop where
   integrable (x y : X) : IntegrableOn (call x y) (Ioi 0)
-  dist_sq (x y : X) :
-    dist x y ^ 2 = 2 * ((∫ t in Ioi 0, call x y t) + ∫ t in Ioi 0, call y x t)
+  dist_sq (x y : X) : dist x y ^ 2 = 2 * ((∫ t in Ioi 0, call x y t) + ∫ t in Ioi 0, call y x t)
 
 variable {X : Type*} [ShiftLat X]
 
@@ -80,8 +79,7 @@ lemma callCost_of_le {x y : X} (h : x ≤ y) : callCost y x = 0 := by
   simp
 
 /-- Area finiteness. -/
-def CallsIntegrable (X : Type*) [ShiftLat X] : Prop :=
-  ∀ x y : X, IntegrableOn (call x y) (Ioi 0)
+def CallsIntegrable (X : Type*) [ShiftLat X] : Prop := ∀ x y : X, IntegrableOn (call x y) (Ioi 0)
 
 namespace CallsIntegrable
 

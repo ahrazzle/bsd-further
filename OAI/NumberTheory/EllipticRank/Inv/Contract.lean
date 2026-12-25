@@ -1,9 +1,21 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Palette
 public import OAI.NumberTheory.EllipticRank.Gems.Token
 public import OAI.NumberTheory.EllipticRank.Gems.Laws
 public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Init
+
+public section
+
+/--
+Rules for computing slot list size/total, slots and similar
+(bookkeeping, not prices).
+-/
+register_simp_attr slot_simp
+
+end
 
 @[expose] public section
 noncomputable section
@@ -13,8 +25,7 @@ open OAI.NumberTheory.RankCircuits.Flow
 def SlotList.total {W V : Type*} [AddCommMonoid V] (l : SlotList W) (f : W → V) : V :=
   ∑ i, f (l.slot i)
 
-def SlotList.All {W : Type*} (l : SlotList W) (f : W → Prop) : Prop :=
-  ∀ i, f (l.slot i)
+def SlotList.All {W : Type*} (l : SlotList W) (f : W → Prop) : Prop := ∀ i, f (l.slot i)
 
 def Catalog.Slot.All {g : Grid} {C : Catalog g} (f : C.Key → Prop) : C.Slot → Prop
   | .key k => f k
@@ -30,9 +41,10 @@ def Db.rkey {g : Grid} {C : Catalog g} {K : Clock} (p : Db C.Sym K) (k : C.Key) 
 
 namespace Catalog.Fork
 
-variable {g : Grid} {C : Catalog.{0,0} g}
+variable {g : Grid} {C : Catalog.{0, 0} g}
 
-@[implicit_reducible] def input (f : C.Fork) : Bundle C.tokens (f.K.shape.prod f.I.shape) :=
+@[implicit_reducible]
+def input (f : C.Fork) : Bundle C.tokens (f.K.shape.prod f.I.shape) :=
   (f.src.wrap C.tokens).turn f.e
 
 end Catalog.Fork
@@ -59,34 +71,30 @@ structure Menu where
   card : keys.card ≤ P.s.M
   good : ∀ t ∈ keys, P.Good t
 
-/-- Additional envelope. Arbitrary invariant requested as a ticket (for example
+/--
+Additional envelope. Arbitrary invariant requested as a ticket (for example
 physical realization of prices on contexts using a menu's generators).
-Constraint asks for membership in its convex hull. -/
+Constraint asks for membership in its convex hull.
+-/
 abbrev Extra := P.Menu → Set P.Table
 
 variable {P}
 
 /-- Slots in scope of this menu. Allows primitives and auxiliaries, subject to total size. -/
 def Menu.fits (m : P.Menu) (l : SlotList P.C.tokens.Slot) : Prop :=
-  l.size ≤ P.s.M ^ 5 ∧ l.All (Catalog.Slot.All fun t =>
-    t ∈ m.keys ∨ ∃ k, t = .seed k)
+  l.size ≤ P.s.M ^ 5 ∧ l.All (Catalog.Slot.All fun t => t ∈ m.keys ∨ ∃ k, t = .seed k)
 
 /-- Global price laws on the table (not just slots in scope of menus). -/
 structure Blanket (p : P.Table) : Prop extends Db.Invariant p where
-  bound (v A) {d} (hd : 0 ≤ d) (c : Block.Clamp A d) :
-    |p.cost v A| ≤ d * (P.s.M : ℝ) ^ 20
-  fresh (a : P.C.Slot) :
-    |p.rate (P.C.offer.slot a) - P.rate a| ≤ (P.s.M : ℝ)⁻¹
+  bound (v A) {d} (hd : 0 ≤ d) (c : Block.Clamp A d) : |p.cost v A| ≤ d * (P.s.M : ℝ) ^ 20
+  fresh (a : P.C.Slot) : |p.rate (P.C.offer.slot a) - P.rate a| ≤ (P.s.M : ℝ)⁻¹
 
 /-- Menu-local price laws. -/
 structure Prices (E : P.Extra) (m : P.Menu) (p : P.Table) : Prop where
-  supports (c : Ctx P.C.tokens.Sym) (hc : m.fits c.toSlotList) :
-    Db.Local p c (P.s.M : ℝ)⁻¹
-  cap (t : P.C.Tok) (ht : t ∈ m.keys) :
-    p.rkey t ≤ t.shape.vol
-
-  abs_self (t : P.C.Tok) (ht : t ∈ m.keys) :
-    p.diff (.single P.C.tokens t) (.single P.C.tokens t) ≤ p.rkey t + P.s.slack t.shape.vol
+  supports (c : Ctx P.C.tokens.Sym) (hc : m.fits c.toSlotList) : Db.Local p c (P.s.M : ℝ)⁻¹
+  cap (t : P.C.Tok) (ht : t ∈ m.keys) : p.rkey t ≤ t.shape.vol
+  abs_self (t : P.C.Tok) (ht : t ∈ m.keys)
+    : p.diff (.single P.C.tokens t) (.single P.C.tokens t) ≤ p.rkey t + P.s.slack t.shape.vol
   extra : p ∈ convexHull ℝ (E m)
 
 /-- Projection rate, split rate, and absorption laws. -/
@@ -97,15 +105,17 @@ structure Cut (p : P.Table) (f : P.C.Fork) : Prop where
   abs_img : p.minusI (.single P.C.tokens f.i) f.input ≤ p.rkey f.i + P.s.slack f.shape.vol
 
 variable (P) in
-/-- Height transactions (one per requested height law).
+/--
+Height transactions (one per requested height law).
 `reset` (change bundle on same shape); `split` (with or without rebate);
-`cash` (exercise coupon). -/
+`cash` (exercise coupon).
+-/
 inductive Trade
-  | reset {α : Shape P.g} (x y : Bundle P.C.tokens α)
-      (hx : P.GoodLot x.l) (hy : P.GoodLot y.l)
+  | reset {α : Shape P.g} (x y : Bundle P.C.tokens α) (hx : P.GoodLot x.l) (hy : P.GoodLot y.l)
   | split (f : P.C.Fork) (good : P.GoodFork f) (earn : Bool)
-  | cash (d : Coupon P.C P.roll) (accept : P.accept d)
-      (x : Bundle P.C.tokens d.src) (good : P.GoodLot x.l)
+  | cash
+    (d : Coupon P.C P.roll) (accept : P.accept d) (x : Bundle P.C.tokens d.src)
+    (good : P.GoodLot x.l)
 
 namespace Trade
 
@@ -126,12 +136,11 @@ def payout : P.Trade → ℝ
 
 /-- Payoff required (up to slack) to be covered by height debit in `Honest`. -/
 def payoff (p : P.Table) : P.Trade → ℝ
-  | .reset x y .. =>
-      -P.s.L * (2 * p.diff x y - x.l.total p.rkey - y.l.total p.rkey)
+  | .reset x y .. => -P.s.L * (2 * p.diff x y - x.l.total p.rkey - y.l.total p.rkey)
   | .split _ _ false => 0
   | .split f _ true => p.rebate P.s.B f.input
   | .cash d _ x _ =>
-      (P.s.L * x.l.total p.rkey - 2 * P.s.L * d.ask P.C.offer p x - d.S) / (1 + P.s.disc)
+    (P.s.L * x.l.total p.rkey - 2 * P.s.L * d.ask P.C.offer p x - d.S) / (1 + P.s.disc)
 
 def vol (t : P.Trade) : ℝ := t.input.total (fun k => k.shape.vol)
 
@@ -158,9 +167,11 @@ structure Joint where
   clamp (j) : (list.slot j).Clamp P.s.M
   good (j) : (list.slot j).slots.All (Catalog.Slot.All P.Good)
 
-/-- A request unit: local price laws on a menu;
+/--
+A request unit: local price laws on a menu;
 split price laws; height transaction; or a near-additivity instance.
-For requirements see `Holds`. -/
+For requirements see `Holds`.
+-/
 inductive Ticket
   | menu (m : P.Menu)
   | cut (f : P.C.Fork) (good : P.GoodFork f)
@@ -178,11 +189,12 @@ def Holds (E : P.Extra) (p : P.Table) (h : P.C.Tok → ℝ) : P.Ticket → Prop
   | .trade t => t.Honest p h
   | .add j => j.Adds p
 
-/-- **Inventory pricing contract.** Simultaneous prices and heights for every
-small set of tickets. -/
+/--
+**Inventory pricing contract.** Simultaneous prices and heights for every
+small set of tickets.
+-/
 def Contract (E : P.Extra) : Prop :=
-  ∀ s : Finset P.Ticket, s.card ≤ P.s.M →
-    ∃ (p : P.Table) (h : P.C.Tok → ℝ),
-      Blanket p ∧ Cap h ∧ ∀ t ∈ s, Holds E p h t
+  ∀ s : Finset P.Ticket,
+    s.card ≤ P.s.M → ∃ (p : P.Table) (h : P.C.Tok → ℝ), Blanket p ∧ Cap h ∧ ∀ t ∈ s, Holds E p h t
 
 end OAI.NumberTheory.EllipticRank.Inv.Palette

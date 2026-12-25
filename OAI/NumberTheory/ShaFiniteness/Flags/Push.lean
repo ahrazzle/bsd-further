@@ -233,9 +233,8 @@ lemma marginal_scale (hc : 0 ≤ c)
   refine Measure.ext_of_Ici _ _ fun t => ?_
   rw [tail_displ', Measure.smul_apply, tail_displ', h, ENNReal.ofReal_mul hc, smul_eq_mul]
 
-instance finite_smul_ofReal {α : Type*} [MeasurableSpace α]
-    (μ : Measure α) [IsFiniteMeasure μ] :
-    IsFiniteMeasure (ENNReal.ofReal c • μ) := by
+instance finite_smul_ofReal {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    : IsFiniteMeasure (ENNReal.ofReal c • μ) := by
   constructor
   rw [Measure.smul_apply, smul_eq_mul]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top ..)
@@ -379,12 +378,12 @@ lemma embed (e : RIso L M) : Embed 1 e where
 
 lemma toPush (e : RIso L M) : Push 1 e := e.embed.toPush
 
-@[simp] lemma trans_apply (e : RIso L M) (f : RIso M N) (x : L) :
-    e.trans f x = f (e x) := rfl
-
 @[simp] lemma one_apply (x : L) : (1 : RIso L L) x = x := rfl
 
 @[simp] lemma mul_apply (e f : RIso L L) (x : L) : (e * f) x = e (f x) := rfl
+
+@[simp] lemma symm_apply_apply (e : RIso L M) (x : L) : e.symm (e x) = x :=
+  e.toOrderIso.symm_apply_apply _
 
 @[simp] lemma apply_symm_apply (e : RIso L M) (x : M) : e (e.symm x) = x :=
   e.toOrderIso.apply_symm_apply _

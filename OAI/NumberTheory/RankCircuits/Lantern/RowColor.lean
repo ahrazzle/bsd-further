@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Lantern.Still
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 open NSA Igneous Harp
 variable {E : EC.Env}

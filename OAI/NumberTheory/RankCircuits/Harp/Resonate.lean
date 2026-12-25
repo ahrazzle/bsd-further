@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
-set_option synthInstance.maxSize 4096
 variable {z : Archive} [z.Ukulele]
 
 variable {I : NSA.Obj.{0}} {g : Scale}
@@ -32,16 +32,16 @@ theorem Sounding.stable (a : z.Sounding g P.expanded X)
   rw [chirp,ite_eq_right e,Loss.zero_apply,Loss.zero_apply]
   rtrop
 
-variable [z.PitchEngine] [topS.Small I]
+variable [topS.Small I]
 
 theorem Venue.disclose (s : z.Venue g Z) (h : P.Ready g)
     (e : Loss.Exposed g z.sounds (z.poolLoad P) L)
     (w) (v : P.Valid g u) :
     z.Disclosed g Z L w (z.plunk P u) := by
   have b := (z.exposes_expanded h).trans e
-  exact (PitchEngine.disclose s h.expands b w (h.portrait_clear v)).like s
+  exact (s.concert_disclose h.expands b w (h.portrait_clear v)).like s
     (z.mute_plunk v)
-    (fun _ j => ConcertLaw.portrait (s.sounding h.expands (b.trans j) w).law h v)
+    (fun _ j => ConcertLaw.portrait (s.sounding h.expands (b.trans j) w).concert h v)
     (fun _ t => (s.sounding h.expands b w).stable h v t)
 
 /-- Pool energy theorem. At the proximal optimizer of a muted objective

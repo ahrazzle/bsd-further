@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glint
 
@@ -99,7 +100,7 @@ private lemma parallel (E T S : Vec q) (g : Reel q)
     rw [peg_diff_w,add_sub_add_right_eq_sub,← peg_w]
     exact lt
   rw [peg_w,← A.peg_diff_w] at lt
-  mist only [congrArg (whirl g).w e,A.peg_one (g := g) u,s,lt]
+  cash only [congrArg (whirl g).w e,A.peg_one (g := g) u,s,lt]
 
 variable (e : A.n = 1) (d : ℕ)
 include e

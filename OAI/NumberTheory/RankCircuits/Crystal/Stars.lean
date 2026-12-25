@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Primitive
 public import OAI.NumberTheory.RankCircuits.Crystal.Drops
@@ -15,9 +16,9 @@ local notation "ε" => r.w.v r.s
 
 variable {P Q A : Pt}
 
-lemma dry_ne (h : ρ P = 1) : P ≠ 0 := by mist only [h]
+lemma dry_ne (h : ρ P = 1) : P ≠ 0 := by xtrop +cash only [h]
 
-lemma dry_plus (hp : ρ P < 1) (hq : ρ Q = 1) : ρ (P + Q) = 1 := by mist only [hp,hq]
+lemma dry_plus (hp : ρ P < 1) (hq : ρ Q = 1) : ρ (P + Q) = 1 := by cash only [hp,hq]
 
 lemma chord (hp : ρ P = 1) (hq : ρ Q = 1) :
     v (E.T.x P - E.T.x Q) = ρ (P+Q) * ρ (P-Q) := by
@@ -26,7 +27,7 @@ lemma chord (hp : ρ P = 1) (hq : ρ Q = 1) :
 
 lemma slope (hp : ρ P = 1) (hq : ρ Q = 1) (hs : ρ (P+Q) = 1) :
     v (E.T.slope P Q) ≤ 1 := by
-  mist only [E.slope_exact _ hp hq (r.dry_ne hs),hs]
+  cash only [E.slope_exact _ hp hq (r.dry_ne hs),hs]
 
 def Star (_ : Rain J) (A : Pt) := A ∈ grid J.d ∧ A ≠ 0
 
@@ -100,7 +101,7 @@ lemma Star.l_surj (h : r.Star A) {x} (hx : v x < 1) :
     ∃ P, ρ P = v x ∧ r.l A P = x := by
   obtain ⟨B,nb,xb⟩ := E.T.x_surj (x+E.T.x A)
   have db : ρ B = 1 := (E.rho_eq_one ..).mpr ⟨nb,by
-    rw [xb]; mist only [hx,E.xy_int _ h.dry]⟩
+    rw [xb]; cash only [hx,E.xy_int _ h.dry]⟩
   suffices ∃ P, ρ P < 1 ∧ r.l A P = x by
     obtain ⟨P,hp,rfl⟩ := this
     exact ⟨P,(h.l_eq hp).symm,rfl⟩
@@ -108,13 +109,13 @@ lemma Star.l_surj (h : r.Star A) {x} (hx : v x < 1) :
   rw [xb,add_sub_cancel_right] at d
   rcases lt_or_ge (ρ (B-A)) 1 with y|y
   · exact ⟨_,y,by simp [l,xb]⟩
-  refine ⟨-(B+A), by mist only [hx,d,y], ?_⟩
+  refine ⟨-(B+A), by cash only [hx,d,y], ?_⟩
   rw [l,show -(B+A)+A = -B by abel]
   simp [xb]
 
 lemma Star.deep_surj (h : r.Star A) {x} (hx : v x ≤ ε ^ 16) :
     ∃ P, r.Deep P ∧ r.l A P = x := by
-  obtain ⟨P,d,e⟩ := h.l_surj (x:=x) (by mist only [hx,r.small])
+  obtain ⟨P,d,e⟩ := h.l_surj (x:=x) (by lcash only [hx,r.small])
   exact ⟨P,d.le.trans hx,e⟩
 
 end Rain

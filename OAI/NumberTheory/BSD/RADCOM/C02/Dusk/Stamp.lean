@@ -14,8 +14,7 @@ variable {α β X Y : Type}
 variable (S : Scene) (p : Nat.Primes)
 
 /-- Stamp f at site s. Use only for nonempty finite label types. -/
-def stamp (s : S.Site) (f : α → X) : Ledger S p α :=
-  pack fun i => Aero.stamp i.market s f
+def stamp (s : S.Site) (f : α → X) : Ledger S p α := pack fun i => Aero.stamp i.market s f
 
 variable [Finite α] [Nonempty α]
 
@@ -58,7 +57,6 @@ lemma stamp_sum {ι : Type} [Fintype ι] {X : ι → Type} (f : ∀ i, α → X 
   rw [← pack_sum]
   simp only [Aero.stamp_sum]
 
-
 lemma stamp_le_add {Z : Type} {f : α → X} {g : α → Y} {k : α → Z}
     (h : ∀ a b, g a = g b → k a = k b → f a = f b) :
     stamp S p s f ≤ stamp S p s g + stamp S p s k := by
@@ -86,7 +84,6 @@ lemma stamp_copy {t d} (h : Scene.Step s t d) (f : α → X) :
 lemma stamp_move {t d} (h : Scene.Step s t d) (f : α → X) :
     stamp S p t f ≤ stamp S p s f + cash (d * Real.log (Nat.card (Set.range f))) :=
   (le_add_of_nonneg_left (token_nn _)).trans (stamp_copy p h f)
-
 
 variable {p} (day : Day S p)
 open scoped Classical

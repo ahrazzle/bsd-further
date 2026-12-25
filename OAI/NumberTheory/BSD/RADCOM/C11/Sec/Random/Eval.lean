@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Center
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 public section
 noncomputable section
@@ -8,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 open C11EC Sheet SectCode OAI.NumberTheory.HeckeWeil.AR Rand OAI.NumberTheory.RankCircuits.Mean Filter Topology
 
 variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg] {V : C.Ob}
-  {I Λ J : Type} [Fintype I] [Fintype Λ] [Fintype J] [CodeFacts] [Clamp]
+  {I Λ J : Type} [Fintype I] [Fintype Λ] [Fintype J] [CodeFacts]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   (F : J → C.Cut) {a : J → ℝ}
 
@@ -24,10 +26,10 @@ private lemma forecast (ha : ∀ j, 0 ≤ a j) (t u) {ε} (hε : 0 < ε) :
   have calls v := h.eventually_call F ha v (lt_add_of_pos_right _ pos)
   obtain ⟨k,kt,ku,high⟩ := ((calls t).and ((calls u).and
     (h.high.eventually (Twist.high_ge ⌈mass a - t⌉)))).exists
-  have hd := Clamp.addCuts (g.delta_fullOn A x) F ha
+  have hd := Deg.FullOn.addCuts (g.delta_fullOn A x) F ha
   let d := ((T k).degree g).addCuts F a
   let X := (D).hi u
-  have ht : d.FullOn V.full := Clamp.addCuts ((T k).degree_full g) F ha
+  have ht : d.FullOn V.full := Deg.FullOn.addCuts ((T k).degree_full g) F ha
   have hx : d.Reg X := hd.le (hd.hi_reg _)
   have lx : (D).H u ≤ d.score u X :=
     (hd.hi_opt u).2.symm.trans_le ((T k).score_lower g F u (hd.hi_reg u))
@@ -54,7 +56,7 @@ private lemma forecast (ha : ∀ j, 0 ≤ a j) (t u) {ε} (hε : 0 < ε) :
       (.add (.const _) (.sub (.const _) bd)) fun b ↦
         (ht.gap_le (ry b) hx t u).trans_eq (add_comm ..)).trans sl
 
-omit [C.Complete] [C.Reg] [Fintype Λ] [CodeFacts] [Clamp] in
+omit [C.Complete] [C.Reg] [Fintype Λ] [CodeFacts] in
 private lemma Center.high {g : Grid V I Λ} {A x F t n H Y}
     (h : g.Center A x F a t n H Y) {G : Twist}
     (hle : (G.deg : ℝ) ≤ (mass a - t) * vol n + 2) :
@@ -74,7 +76,7 @@ theorem eventually_seen_high (ha : ∀ j, 0 ≤ a j) (t : ℝ) {ε} (hε : 0 < �
     ∀ᶠ n in atTop, ∀ ⦃H : Twist⦄, (H.deg : ℝ) ≤ (mass a - t) * vol n + 2 →
       ∀ z, 𝖤 (fun b ↦ gap (g.seen A (amp n • x) (fun i : Batch a n ↦ F i.1) H b z)
         ((D).hi t)) ≤ ε := by
-  have hd := Clamp.addCuts (g.delta_fullOn A x) F ha
+  have hd := Deg.FullOn.addCuts (g.delta_fullOn A x) F ha
   have lim := (hd.hi_left t).gap (tendsto_const_nhds (x := (D).hi t))
   rw [gap_of_le le_rfl] at lim
   have pos : 0 < ε/3 := by positivity

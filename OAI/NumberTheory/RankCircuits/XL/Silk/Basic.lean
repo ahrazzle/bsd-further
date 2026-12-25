@@ -158,6 +158,11 @@ lemma UnitAt.mul (r : Box R) (u : UnitAt R x) (v : UnitAt R y) :
     UnitAt R (x*y) := by
   silk [mul_inv_rev x y]
 
+lemma UnitAt.div (r : Box R) (u : UnitAt R x) (v : UnitAt R y) :
+    UnitAt R (x/y) := by
+  rw [div_eq_mul_inv]
+  exact UnitAt.mul r u v.inv
+
 lemma UnitAt.pow (r : Box R) (u : UnitAt R x) (n : ℕ) : UnitAt R (x ^ n) := by
   silk [inv_pow x n]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,17 +10,15 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Girder
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {k l : Steps z} {x y w : Paint z.Spect}
 
 
@@ -45,7 +44,6 @@ def tack (F : Cab z) (s : Slot) (q : HParam) (k : Steps z) (x : Paint z.Spect) :
 
 
 section
-omit [PlaceAPI]
 lemma phase_add (a : ℝˢ) (i j : ℤˢ) :
     phase a (i+j) = phase a i + phase a j := by unfold phase; push_cast; ring
 lemma phase_sub (a : ℝˢ) (i j : ℤˢ) :

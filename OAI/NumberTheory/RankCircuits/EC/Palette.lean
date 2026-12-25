@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Job
 
@@ -12,8 +13,7 @@ variable {n : ℕ}
 
 open Classical
 
-def half (t s : Grid n) : Bool :=
-  decide (chi n t s ≠ 1)
+def half (t s : Grid n) : Bool := decide (chi n t s ≠ 1)
 
 private lemma half_false (t s : Grid n) : half t s = false ↔ chi n t s = 1 := by
   simp [half]
@@ -82,7 +82,7 @@ namespace Job
 variable {E : Env} (J : Job E)
 
 /-- Label level for MW packets. -/
-def paintN := 8*J.d^2
+def paintN := 8 * J.d ^ 2
 
 structure Palette where
   a : ℕ
@@ -92,7 +92,7 @@ namespace Palette
 
 variable {J} (P : Palette J)
 
-def m := 2*P.a
+def m := 2 * P.a
 
 instance : NeZero P.a := ⟨(Nat.pos_of_dvd_of_pos P.dvd J.d_pos).ne'⟩
 instance : NeZero P.m := by unfold m; infer_instance
@@ -101,7 +101,7 @@ lemma odd : Odd P.a := J.d_odd.of_dvd_nat P.dvd
 
 abbrev Sheet := Grid P.m
 
-def count := 2*P.a^2
+def count := 2 * P.a ^ 2
 
 instance : NeZero P.count := by unfold count; infer_instance
 
@@ -110,7 +110,7 @@ lemma twice_count : 2 * P.count = P.m^2 := by unfold count m; ring
 def inc : Grid 2 →+ P.Sheet := Grid.inc (dvd_mul_right 2 _)
 
 def cut : P.Sheet →+ Grid 2 where
-  toFun s := ⟨P.a • s.val, mem_grid.mpr (by rw [←mul_smul]; exact s.prop)⟩
+  toFun s := ⟨P.a • s.val, mem_grid.mpr (by rw [← mul_smul]; exact s.prop)⟩
   map_zero' := Subtype.ext (smul_zero _)
   map_add' _ _ := Subtype.ext (smul_add ..)
 
@@ -153,7 +153,8 @@ private lemma card {x} (ne : x ≠ 0) (b) :
 lemma half_card (b) : Fintype.card (P.Half b) = P.count := P.card t_ne b
 lemma word_card : Fintype.card P.Word = P.count := P.card u_ne _
 
-instance (b) : Nonempty (P.Half b) := Fintype.card_pos_iff.mp (by rw [P.half_card]; exact NeZero.pos _)
+instance (b) : Nonempty (P.Half b) :=
+  Fintype.card_pos_iff.mp (by rw [P.half_card]; exact NeZero.pos _)
 instance : Nonempty P.Word := Fintype.card_pos_iff.mp (by rw [P.word_card]; exact NeZero.pos _)
 
 lemma orthogonality [DecidableEq P.Word] (b) (q r : P.Word) :

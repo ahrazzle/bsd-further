@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Stage
 
 /-! Active stock: decode a row from public graph/exponent/etc + private metadata words. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

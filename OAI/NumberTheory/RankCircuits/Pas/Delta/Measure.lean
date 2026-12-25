@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Delta.Vault
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Lens.PaintVL
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 open NSA Growth HX HX.Obj Pas
-set_option synthInstance.maxSize 4096
 
 
 /-- Context to work through g precision with vertical lengths. -/

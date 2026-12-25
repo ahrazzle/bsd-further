@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Hom.InjSurj
 public import Mathlib.RingTheory.AdjoinRoot
@@ -10,7 +11,6 @@ public import Mathlib.Algebra.Squarefree.Basic
 
 @[expose] public section
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.RankCircuits.XL.Silk
 
@@ -22,27 +22,26 @@ variable {ι : A →+* C₀} {y : C₀} {a ζ : A} {r : ℕ}
 def Generates (ι : A →+* C₀) (y : C₀) : Prop :=
   ∀ S : Subring C₀, (∀ a, ι a ∈ S) → y ∈ S → ∀ z, z ∈ S
 
-theorem Generates.root_iso [Nontrivial A]
+theorem Generates.root_iso
+    [Nontrivial A]
     (g : Generates ι y) (inj : Function.Injective ι)
-    {f : A[X]} (hf : Prime f) (m : f.Monic)
-    (root : f.eval₂ ι y = 0) :
-    ∃ e : AdjoinRoot f ≃+* C₀, (∀ a, e (AdjoinRoot.of f a) = ι a) ∧
-      e (AdjoinRoot.root f) = y := by
+    {f : A[X]} (hf : Prime f) (m : f.Monic) (root : f.eval₂ ι y = 0)
+    : ∃ e : AdjoinRoot f ≃+* C₀,
+      (∀ a, e (AdjoinRoot.of f a) = ι a) ∧ e (AdjoinRoot.root f) = y := by
   have := AdjoinRoot.isDomain_of_prime hf
   have := (AdjoinRoot.powerBasis' m).finite
   let q := AdjoinRoot.lift ι y root
   have sur : Function.Surjective q :=
-    g q.range (fun _ => ⟨_,AdjoinRoot.lift_of root⟩)
-      ⟨_,AdjoinRoot.lift_root root⟩
+    g q.range (fun _ => ⟨_, AdjoinRoot.lift_of root⟩) ⟨_, AdjoinRoot.lift_root root⟩
   have h : Function.Injective q := by
     rw [RingHom.injective_iff_ker_eq_bot]
     refine Ideal.eq_bot_of_under_eq_bot (R := A) ?_
     unfold q
     change Ideal.comap (algebraMap A (AdjoinRoot f)) _ = ⊥
-    rw [AdjoinRoot.algebraMap_eq,RingHom.comap_ker,AdjoinRoot.lift_comp_of]
+    rw [AdjoinRoot.algebraMap_eq, RingHom.comap_ker, AdjoinRoot.lift_comp_of]
     exact (RingHom.injective_iff_ker_eq_bot ι).mp inj
-  exact ⟨RingEquiv.ofBijective q ⟨h,sur⟩,
-    fun _ => AdjoinRoot.lift_of root,AdjoinRoot.lift_root root⟩
+  exact
+    ⟨RingEquiv.ofBijective q ⟨h, sur⟩, fun _ => AdjoinRoot.lift_of root, AdjoinRoot.lift_root root⟩
 
 lemma Generates.scale (g : Generates ι y) (hr : 0 < r) (h : ζ ^ r = 1) :
     Generates ι (ι ζ * y) := by
@@ -50,25 +49,17 @@ lemma Generates.scale (g : Generates ι y) (hr : 0 < r) (h : ζ ^ r = 1) :
   refine g S base ?_
   obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
   have d := S.mul_mem (base (ζ ^ k)) mem
-  rw [←mul_assoc,←map_mul,←pow_succ,h,map_one,one_mul] at d
-  exact d
+  rwa [←mul_assoc,←map_mul,←pow_succ,h,map_one,one_mul] at d
 
 lemma Generates.order (g : Generates ι y) (h : ζ ^ r = 1)
     {τ : C₀ ≃+* C₀} (base : ∀ a, τ (ι a) = ι a) (turn : τ y = ι ζ * y) :
     τ ^ r = 1 := by
   have fix (a : A) (i : ℕ) : (τ ^ i) (ι a) = ι a := by
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      rw [pow_succ']
-      exact (congrArg τ ih).trans (base a)
+    induction i <;> simp [pow_succ', *]
   have rotate (i : ℕ) : (τ ^ i) y = ι (ζ ^ i) * y := by
     induction i with
     | zero => simp
-    | succ i ih =>
-      rw [pow_succ']
-      refine (congrArg τ ih).trans ?_
-      rw [map_mul,base,turn,←mul_assoc,pow_succ,map_mul]
+    | succ i ih => simp [pow_succ', ih, base, turn, mul_assoc, mul_left_comm]
   apply DFunLike.ext
   refine g (RingHom.eqLocus (τ ^ r).toRingHom (RingHom.id _))
     (fun a => fix a r) ?_
@@ -83,39 +74,38 @@ lemma prime_binomial (hr : 0 < r) (ha : Squarefree a) (nu : ¬ IsUnit a) :
   have prime := (Ideal.span_singleton_prime q.prime.ne_zero).mpr q.prime
   have m := monic_X_pow_sub_C a hr.ne'
   refine (irreducible_of_eisenstein_criterion prime ?_ ?_ ?_ ?_ m.isPrimitive).prime
-  · rw [m.leadingCoeff]
-    exact prime.one_notMem
+  · simpa [m.leadingCoeff] using prime.one_notMem
   · intro n hn
     rw [degree_X_pow_sub_C hr] at hn
     have hn : n < r := WithBot.coe_lt_coe.mp hn
     rw [coeff_sub,coeff_X_pow,ite_eq_right hn.ne,coeff_C,zero_sub,
       Ideal.mem_span_singleton,dvd_neg]
     split
-    · exact dvd
-    · exact dvd_zero _
-  · rw [degree_X_pow_sub_C hr]
-    exact WithBot.coe_lt_coe.mpr hr
+    exacts [dvd, dvd_zero _]
+  · simpa [degree_X_pow_sub_C hr] using hr
   · rw [Ideal.span_singleton_pow,coeff_sub,coeff_X_pow,ite_eq_right hr.ne,coeff_C_zero,
       zero_sub,Ideal.mem_span_singleton,dvd_neg,sq]
     exact fun d => q.not_isUnit (ha p d)
 
 /-- Recognition and rotation of an Eisenstein cover. -/
-theorem Generates.rotation (g : Generates ι y) (inj : Function.Injective ι)
-    (hr : 0 < r) (ha : Squarefree a) (nu : ¬ IsUnit a)
-    (root : y ^ r = ι a) (h : ζ ^ r = 1) :
-    IsDomain C₀ ∧
-    ∃ τ : C₀ ≃+* C₀, (∀ b, τ (ι b) = ι b) ∧ τ y = ι ζ * y ∧ τ ^ r = 1 := by
+theorem Generates.rotation
+    (g : Generates ι y) (inj : Function.Injective ι) (hr : 0 < r) (ha : Squarefree a)
+    (nu : ¬ IsUnit a) (root : y ^ r = ι a) (h : ζ ^ r = 1)
+    : IsDomain C₀ ∧ ∃ τ : C₀ ≃+* C₀, (∀ b, τ (ι b) = ι b) ∧ τ y = ι ζ * y ∧ τ ^ r = 1 := by
   have p := prime_binomial hr ha nu
   have m := monic_X_pow_sub_C a hr.ne'
-  obtain ⟨e,b,w⟩ := g.root_iso inj p m (by simp [root])
-  obtain ⟨e',b',w'⟩ := (g.scale hr h).root_iso inj p m (by
-    rw [eval₂_sub,eval₂_pow,eval₂_X,eval₂_C,mul_pow,←map_pow,h,map_one,one_mul,root,sub_self])
+  obtain ⟨e, b, w⟩ := g.root_iso inj p m (by simp [root])
+  obtain ⟨e', b', w'⟩ :=
+    (g.scale hr h).root_iso inj p m (by
+      rw [eval₂_sub, eval₂_pow, eval₂_X, eval₂_C, mul_pow, ← map_pow, h, map_one, one_mul, root,
+        sub_self])
   have := AdjoinRoot.isDomain_of_prime p
   let τ := e.symm.trans e'
-  have base (c : A) : τ (ι c) = ι c := calc
-    _ = e' (e.symm (ι c)) := rfl
-    _ = _ := (congrArg e' (e.symm_apply_eq.mpr (b c).symm)).trans (b' c)
+  have base (c : A) : τ (ι c) = ι c :=
+    calc
+      _ = e' (e.symm (ι c)) := rfl
+      _ = _ := (congrArg e' (e.symm_apply_eq.mpr (b c).symm)).trans (b' c)
   have turn : τ y = ι ζ * y := (congrArg e' (e.symm_apply_eq.mpr w.symm)).trans w'
-  exact ⟨e.symm.injective.isDomain _,τ,base,turn,g.order h base turn⟩
+  exact ⟨e.symm.injective.isDomain _, τ, base, turn, g.order h base turn⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Silk

@@ -69,8 +69,7 @@ namespace Ballot
 variable {W : Ballot σ}
 
 /-- Orthogonality through a ticket (inclusive). -/
-def Silent (W : Ballot σ) (i : Ticket P) (x : W.Q.Cut A) : Prop :=
-  ∀ j ≤ i, W.err j x = 0
+def Silent (W : Ballot σ) (i : Ticket P) (x : W.Q.Cut A) : Prop := ∀ j ≤ i, W.err j x = 0
 
 lemma silent_cut (W : Ballot σ) (i) (x : P.Cut A) : W.Silent i (W.e.cut x) := by
   intro j _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Hermite
@@ -152,7 +153,7 @@ lemma stain_box (hD : 0 ≤ D) (X) {A : Box} (ha : A ≤ B) (hP : P ≤ A.profil
 
   rw [(h.rf.valid.eval ..).2, (h.rf.valid.res ..).1]
 
-variable [LocalTheory] {M : Box} {U : Set (Z G)} {n : ℤ}
+variable {M : Box} {U : Set (Z G)} {n : ℤ}
 
 local notation "α" => R.α (Sigma.mk p ω)
 

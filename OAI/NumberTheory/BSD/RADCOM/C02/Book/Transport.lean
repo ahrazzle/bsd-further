@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Page
 import OAI.NumberTheory.HeckeWeil.AR.Flat
@@ -11,15 +12,15 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.BookData.Page
 open OAI.NumberTheory.HeckeWeil AR Information ProbabilityTheory
 
-variable {A : Type} {X Y : Type*} [BTCone X] [BTCone Y]
-  {p : X → Prop} {q : Y → Prop}
+variable {A : Type} {X Y : Type*} [BTCone X] [BTCone Y] {p : X → Prop} {q : Y → Prop}
 
-@[expose] public def map (P : Page A X p) (f : X → Y) (hz : f 0 = 0)
-    (hd : ∀ x y, dist (f x) (f y) = dist x y)
-    (law : ∀ x y v, displ x y = gaussianReal 0 v →
-      displ (f x) (f y) = gaussianReal 0 v)
-    (ok : ∀ x, p x → q (f x)) :
-    Page A Y q where
+@[expose]
+public def map
+    (P : Page A X p)
+    (f : X → Y) (hz : f 0 = 0) (hd : ∀ x y, dist (f x) (f y) = dist x y)
+    (law : ∀ x y v, displ x y = gaussianReal 0 v → displ (f x) (f y) = gaussianReal 0 v)
+    (ok : ∀ x, p x → q (f x))
+    : Page A Y q where
   read r := f (P.read r)
   read_map hr e := congrArg _ (P.read_map hr e)
   read_joint h := by
@@ -28,7 +29,7 @@ variable {A : Type} {X Y : Type*} [BTCone X] [BTCone Y]
   read_ok hr := ok _ (P.read_ok hr)
   displ_zero hr := hz ▸ law _ _ _ (P.displ_zero hr)
   opp hr := by
-    obtain ⟨y,hy,hl,ha⟩ := P.opp hr
+    obtain ⟨y, hy, hl, ha⟩ := P.opp hr
     refine ⟨f y, ok y hy, hz ▸ law _ _ _ hl, ?_⟩
     rw [← similarity_cadd (c := 1) hz (fun _ _ => by rw [hd, one_mul]), ha, hz]
   displ_read hr hs := by

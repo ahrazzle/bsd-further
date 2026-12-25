@@ -17,16 +17,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 open scoped OnePoint
 
-variable (p : Primes) (t : Primes → ℤ_[p])
-  {V : Type*} [AddCommGroup V] [DistribMulAction QG V]
-  [Module ℤ_[p] V] [SMulCommClass QG ℤ_[p] V]
+variable
+  (p : Primes) (t : Primes → ℤ_[p])
+  {V : Type*} [AddCommGroup V] [DistribMulAction QG V] [Module ℤ_[p] V] [SMulCommClass QG ℤ_[p] V]
   (loop : V → (QG → Divs p) → Prop)
 
 namespace SymH
@@ -40,8 +37,7 @@ structure IsBridge (f : SymH p t →ₗ[ℤ_[p]] Sect V) : Prop where
 
 open scoped Classical in
 /-- Total choice of bridge. -/
-def bridge : SymH p t →ₗ[ℤ_[p]] Sect V :=
-  if h : ∃ f, IsBridge p t loop f then h.choose else 0
+def bridge : SymH p t →ₗ[ℤ_[p]] Sect V := if h : ∃ f, IsBridge p t loop f then h.choose else 0
 
 lemma isBridge_bridge (h : ∃ f, IsBridge p t loop f) :
     IsBridge p t loop (bridge p t loop) := by

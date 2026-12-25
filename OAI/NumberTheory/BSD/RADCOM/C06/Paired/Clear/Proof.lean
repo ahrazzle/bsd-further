@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Frame
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-! Returning the pens of a clearing family. -/
 
@@ -16,9 +17,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
 open Coh Sheet
 
-public theorem proveClearTheory [UPTheory] [Pen.Steps]
-    [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}] :
-    ClearTheory where
+public theorem proveClearTheory
+    [UPTheory] [Pen.Steps] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    : ClearTheory where
   shows {W} _ _ _ _ _ _ {T} _ {U} _ _r _S _D _F _X h := by
     apply h.shows_of_one
     intro F X c

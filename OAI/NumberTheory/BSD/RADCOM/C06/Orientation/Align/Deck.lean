@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Sample
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Gap
@@ -23,13 +24,13 @@ structure Kind (c : Set ℕ) where
 variable {c d : Set ℕ}
 
 instance : Countable (Kind c) :=
-  Function.Injective.countable (f := fun k => (k.copy,k.src))
-    (by rintro ⟨_,_⟩ ⟨_,_⟩ h; cases h; rfl)
+  Function.Injective.countable (f := fun k => (k.copy, k.src)) (by
+    rintro ⟨_, _⟩ ⟨_, _⟩ h; cases h; rfl)
 
-def Kind.pos (k : Kind c) (n : ℕ) : Pos := ⟨k.copy,k.src,n⟩
+def Kind.pos (k : Kind c) (n : ℕ) : Pos := ⟨k.copy, k.src, n⟩
 
 instance : Deck (Kind c) where
-  shape k := ⟨k.src,.M⟩
+  shape k := ⟨k.src, .M⟩
   Seats _ := ℕ
   face k n := (k.pos n).face
   shape_face k n := (k.pos n).shape
@@ -37,9 +38,9 @@ instance : Deck (Kind c) where
     have hi : Function.Injective k.pos := fun _ _ e => congrArg Pos.n e
     have fa := (Finset.finite_toSet r).preimage (Pos.a_injective.comp hi).injOn
     have fb := (Finset.finite_toSet r).preimage (Pos.b_injective.comp hi).injOn
-    obtain ⟨n,hn⟩ := (fa.union fb).exists_notMem
-    refine ⟨n,?_⟩
-    simpa [Function.comp_def,Pos.face,Face.supp] using hn
+    obtain ⟨n, hn⟩ := (fa.union fb).exists_notMem
+    refine ⟨n, ?_⟩
+    simpa [Function.comp_def, Pos.face, Face.supp] using hn
 
 def position (x : Tile (Kind c)) := x.kind.pos x.seat
 
@@ -146,11 +147,9 @@ section move
 
 variable {σ : Perm ℕ} (m : Set.MapsTo σ c d)
 
-def advance (k : Kind c) : Kind d :=
-  ⟨⟨σ k.copy,m k.copy.2⟩,k.src⟩
+def advance (k : Kind c) : Kind d := ⟨⟨σ k.copy, m k.copy.2⟩, k.src⟩
 
-def arrange (x : Tile (Kind c)) : Tile (Kind d) :=
-  ⟨advance m x.kind,x.seat⟩
+def arrange (x : Tile (Kind c)) : Tile (Kind d) := ⟨advance m x.kind, x.seat⟩
 
 lemma position_arrange (x : Tile (Kind c)) :
     position (arrange m x) = (position x).recopy σ := rfl

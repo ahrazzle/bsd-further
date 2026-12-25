@@ -31,16 +31,17 @@ open Sheet
 variable {W : Coh} {g : Ground} (T : W.Twist g)
 
 def goodPlace (S : Zone r) (hs : S.Over g) (ne : S ≠ ⊥) : W.Place :=
-  .basic S.weight (fun t => T.line (t • S.bill)) (Zone.weight_pos ne)
-    (by simp)
+  .basic S.weight
+    (fun t => T.line (t • S.bill))
+    (Zone.weight_pos ne) (by simp)
     (fun s t => by rw [add_smul, T.line_add (hs.bill.smul s) (hs.bill.smul t)])
     (fun t => T.isLine (hs.bill.smul t))
-    (fun {s t} h => T.monotone (hs.bill.smul s) (hs.bill.smul t)
-      (smul_le_smul_of_nonneg_right h (Zone.bill_nonneg S)))
+    (fun {s t} h =>
+      T.monotone (hs.bill.smul s) (hs.bill.smul t)
+        (smul_le_smul_of_nonneg_right h (Zone.bill_nonneg S)))
     (fun t => by rw [T.d_line (hs.bill.smul t), Bill.deg_smul, Zone.deg_bill, mul_comm])
 
-def rpPlace (r : RP) : W.Place :=
-  T.goodPlace (⊤ : Zone r) Zone.over_top (Zone.top_ne_bot r)
+def rpPlace (r : RP) : W.Place := T.goodPlace (⊤ : Zone r) Zone.over_top (Zone.top_ne_bot r)
 
 @[simp] lemma rpPlace_weight (r : RP) : (T.rpPlace r).weight = 1 :=
   Zone.weight_top

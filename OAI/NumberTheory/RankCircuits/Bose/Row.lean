@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Bundle
@@ -13,8 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 open Chip
 
@@ -24,18 +24,18 @@ namespace Device
 variable [CommRing A] [Algebra K A]
 
 @[simps!]
-abbrev outputLeg (r : Pair S) : Device S ℕ :=
-  atom r.site (fun e : ℕ => -(r.score*e)) id
+abbrev outputLeg (r : Pair S) : Device S ℕ := atom r.site (fun e : ℕ => -(r.score * e)) id
 
-/-- Close the row, turning a polynomial device into a device over A by taking
-coefficients; append the row leg. -/
+/--
+Close the row, turning a polynomial device into a device over A by taking
+coefficients; append the row leg.
+-/
 @[simps!]
 abbrev row (r : Pair S) (D : Device S A[X]) : Device S A :=
   D.join (outputLeg r) fun p n => Polynomial.coeff p n
 
 @[simps!]
-abbrev inject (D : Device S A) : Device S A[X] :=
-  D.map C
+abbrev inject (D : Device S A) : Device S A[X] := D.map C
 
 @[simps!]
 abbrev rowRead (R : Reader S K A) (r : Pair S) : Reader S K A[X] :=

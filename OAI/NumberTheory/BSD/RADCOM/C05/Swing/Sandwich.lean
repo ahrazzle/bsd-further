@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.PulseBounds
@@ -27,9 +28,10 @@ variable {H : P.Hull} {Q : H.Prize} {D : Form v} {t l h : ℝ} {x : H.L}
 
 structure Stable (Q : H.Prize) (D : Form v) (t : ℝ) (x : H.L) : Prop where
   regular : H.Regular x
-  near (r : ℝ) : 0 < r → ∃ δ > (0:ℝ), ∀ w d, H.Limits w d →
-    Q.score D t (x, H.degree x) ≤ Q.score D t (w, d) + δ →
-    dist w x < r
+  near (r : ℝ)
+    : 0 < r
+      → ∃ δ > (0 : ℝ), ∀ w d,
+        H.Limits w d → Q.score D t (x, H.degree x) ≤ Q.score D t (w, d) + δ → dist w x < r
 
 namespace Path.Hull.Best
 

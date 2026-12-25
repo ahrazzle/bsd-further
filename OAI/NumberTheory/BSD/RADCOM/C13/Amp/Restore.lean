@@ -20,7 +20,7 @@ variable {ta tw : ℚ} {ν ρ : ℝ}
 namespace Context
 
 variable (h : Context M B ta tw ν ρ N) (r : Row B)
-variable [W.Metric] [T.Laws]
+variable [T.Laws]
 include h
 
 private lemma span_factor {u J w} (hu : u ∈ B.dom) (hv : u+J-r.y ∈ B.dom)

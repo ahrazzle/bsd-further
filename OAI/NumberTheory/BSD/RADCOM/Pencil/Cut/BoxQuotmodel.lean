@@ -95,13 +95,6 @@ lemma Product.cylR_quot
   simpa only [crossCut_bot_right, Pi.bot_apply, Ob.cross_bot_right] using
     p.boxQuotmodel q df dg hh hk hx.quotmodel G.quotmodel_bot
 
-section
-
-omit [C.RightExact]
-variable [C.Linear KB] [C.Compatible KB] [C.Biexact]
-
-end
-
 lemma Product.cylR_quot_iso
     (p : H.Product F G) (q : K.Product (F.quot X) G)
     (df : Domain F.supp F.dom) (dg : Domain G.supp G.dom)

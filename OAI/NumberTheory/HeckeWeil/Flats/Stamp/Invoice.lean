@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Emit
 
@@ -20,12 +21,10 @@ variable (E : Engine)
 variable {d : E.M.A → ℕ}
 
 /-- Pad payload stock. -/
-def expand (v : Stock d) : E.BusMap :=
-  fun a => padTo E.w (v a)
+def expand (v : Stock d) : E.BusMap := fun a => padTo E.w (v a)
 
 /-- Shuffle payload to leaves. -/
-def allocate (t : E.Tag) :
-    Stock (E.payload t) ≃ (∀ i, Stock (E.leaf i (t i)).width) :=
+def allocate (t : E.Tag) : Stock (E.payload t) ≃ (∀ i, Stock (E.leaf i (t i)).width) :=
   (Equiv.piCongrRight (fun a => dynamic (E.slots t a) (n := E.payload t a) rfl)).trans
     (Equiv.piComm _)
 
@@ -39,8 +38,7 @@ lemma output_exp (t s x) (v : Stock (E.payload t)) :
     ((Nat.le_add_left ..).trans (E.packed_le t a)) (v a) i
 
 /-- Value of a tag. -/
-def value (x : E.Input) (t : E.Tag) :=
-  ∏ i, (E.leaf i (t i)).ticket (E.pins i x)
+def value (x : E.Input) (t : E.Tag) := ∏ i, (E.leaf i (t i)).ticket (E.pins i x)
 
 lemma output_sum (t x) :
     2 ^ (E.code t).exponent.val * (∑ v : Stock (E.payload t),
@@ -62,10 +60,8 @@ lemma output_sum (t x) :
 variable {k : E.Code}
 
 /-- Split load into header and remaining stock. -/
-def partitionLoads (e : ∀ a, E.head a + d a = (k.width a).val) :
-    Load k ≃ Stock E.head × Stock d :=
-  (Equiv.piCongrRight (fun a => split (e a))).trans
-    (Equiv.arrowProdEquivProdArrow ..)
+def partitionLoads (e : ∀ a, E.head a + d a = (k.width a).val) : Load k ≃ Stock E.head × Stock d :=
+  (Equiv.piCongrRight (fun a => split (e a))).trans (Equiv.arrowProdEquivProdArrow ..)
 
 lemma digit_partition (e : ∀ a, E.head a + d a = (k.width a).val)
     (x s) (y : Load k) :

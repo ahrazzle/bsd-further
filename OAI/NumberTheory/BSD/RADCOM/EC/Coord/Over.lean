@@ -15,7 +15,6 @@ of it by evaluating at points over F.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -28,8 +27,7 @@ section
 variable {A : Type} [CommRing A] {X X' Y Y' Z Z' : Space A}
 variable (σ : A →+* A)
 
-def castBase (e : X.base σ = X') (d : Y.base σ = Y') (f : X ⟶ Y) : X' ⟶ Y' :=
-  d ▸ e ▸ f.base σ
+def castBase (e : X.base σ = X') (d : Y.base σ = Y') (f : X ⟶ Y) : X' ⟶ Y' := d ▸ e ▸ f.base σ
 
 lemma castBase_id (e : X.base σ = X') :
     castBase σ e e (𝟙 X) = 𝟙 X' := by
@@ -82,15 +80,13 @@ namespace Space
 instance : (pt KB).GalStable := ⟨fun _ => rfl⟩
 
 instance : (pi G).GalStable :=
-  ⟨fun σ => (congrArg pi (funext fun i =>
-    GalStable.base_eq (X := G i) σ) : _)⟩
+  ⟨fun σ => (congrArg pi (funext fun i => GalStable.base_eq (X := G i) σ) : _)⟩
 
 namespace Hom
 variable (σ τ : Gal(KB/ℚ))
 
 /-- Twist of a morphism. -/
-def twist (f : X ⟶ Y) : X ⟶ Y :=
-  castBase σ.toRingHom (GalStable.base_eq σ) (GalStable.base_eq σ) f
+def twist (f : X ⟶ Y) : X ⟶ Y := castBase σ.toRingHom (GalStable.base_eq σ) (GalStable.base_eq σ) f
 
 @[simp] lemma twist_id : twist σ (𝟙 X) = 𝟙 X :=
   castBase_id _ _
@@ -127,19 +123,16 @@ end Hom
 
 /-- Group law on X is defined over ℚ. -/
 class GalStableGroup (X : Space KB) [X.GalStable] [X.Group] : Prop where
-  twist_add (σ : Gal(KB/ℚ)) {Y : Space KB} [Y.GalStable] (f g : Y ⟶ X) :
-    (f + g).twist σ = f.twist σ + g.twist σ
+  twist_add (σ : Gal(KB/ℚ)) {Y : Space KB} [Y.GalStable] (f g : Y ⟶ X)
+    : (f + g).twist σ = f.twist σ + g.twist σ
 
-instance [∀ i, (G i).Group] [∀ i, (G i).GalStableGroup] :
-    (pi G).GalStableGroup where
+instance [∀ i, (G i).Group] [∀ i, (G i).GalStableGroup] : (pi G).GalStableGroup where
   twist_add σ {Y} _ f g := by
     refine Hom.eq_of_proj fun i => ?_
-    have h (u : Y ⟶ pi G) :
-        u.twist σ ≫ proj G i = (u ≫ proj G i).twist σ := by
+    have h (u : Y ⟶ pi G) : u.twist σ ≫ proj G i = (u ≫ proj G i).twist σ := by
       rw [Hom.twist_comp, Hom.twist_proj]
 
-    rw [h, Hom.Additive.proj.add_comp, Hom.Additive.proj.add_comp,
-        h, h, GalStableGroup.twist_add]
+    rw [h, Hom.Additive.proj.add_comp, Hom.Additive.proj.add_comp, h, h, GalStableGroup.twist_add]
 
 namespace Hom
 
@@ -148,8 +141,7 @@ export _root_.OAI.NumberTheory.BSD.RADCOM.AG.Space.GalStableGroup (twist_add)
 section
 variable [Y.Group] [Y.GalStableGroup] (σ : Gal(KB/ℚ))
 
-def twistAdd : (X ⟶ Y) →+ (X ⟶ Y) :=
-  .mk' (twist σ) (twist_add σ)
+def twistAdd : (X ⟶ Y) →+ (X ⟶ Y) := .mk' (twist σ) (twist_add σ)
 
 @[simp] lemma twist_zero : twist σ (0 : X ⟶ Y) = 0 :=
   map_zero (twistAdd σ)
@@ -174,8 +166,7 @@ lemma twist_translate (p : pt KB ⟶ Y) :
 end
 
 /-- A morphism defined over F. -/
-def Over (F : NF) (f : X ⟶ Y) : Prop :=
-  ∀ σ ∈ F.fix, twist σ f = f
+def Over (F : NF) (f : X ⟶ Y) : Prop := ∀ σ ∈ F.fix, twist σ f = f
 
 namespace Over
 variable {f g : X ⟶ Y}
@@ -259,14 +250,7 @@ lemma twist_value {s : X.Fn} {L : Line X} (hs : s ∈ L.sects)
   rw [twist_comap, twist_algebraMap] at h
   exact congrArg (Fn.eval (() : pt KB (LR.self KB))) h
 
-lemma Fn.Over.value {s : X.Fn} {L : Line X} {p : pt KB ⟶ X}
-    (hs : Over F s) (hp : p.Over F) (h : s ∈ L.sects) (hz : L.pull p = 0) :
-    (s (Space.value p) : KB) ∈ F :=
-  F.mem_iff_fix.mpr (fun σ hσ => by
-    rw [← twist_value h hz σ, hs σ hσ, hp σ hσ])
-
 end Space
-
 
 private lemma finitely_test {M : Type*} [AddCommGroup M] [Module KB M]
     [FiniteDimensional KB M] {κ : Type*} (tests : κ → Submodule KB M) :

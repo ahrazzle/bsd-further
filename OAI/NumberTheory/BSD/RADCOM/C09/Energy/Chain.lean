@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -11,14 +12,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.Profile
 
 variable {G : QGroup}
 
-/-- Stability under lattice operations and existence of arbitrarily
-localized profiles nearly peaking at a given point at a given height. -/
+/--
+Stability under lattice operations and existence of arbitrarily
+localized profiles nearly peaking at a given point at a given height.
+-/
 structure Layerable (test : Profile G → Prop) : Prop where
   sup ⦃P Q⦄ : test P → test Q → test (P ⊔ Q)
   inf ⦃P Q⦄ : test P → test Q → test (P ⊓ Q)
-  bump (z : Z G) {U : Set (Z G)} (hU : U ∈ 𝓝 z) {h δ : ℝ}
-    (hh : 0 < h) (hδ : 0 < δ) :
-    ∃ P, test P ∧ P.Lsc ∧ P.support ⊆ U ∧ P.height ≤ h + δ ∧ h < P z
+  bump (z : Z G) {U : Set (Z G)} (hU : U ∈ 𝓝 z) {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ)
+    : ∃ P, test P ∧ P.Lsc ∧ P.support ⊆ U ∧ P.height ≤ h + δ ∧ h < P z
 
 namespace Layerable
 
@@ -28,9 +30,9 @@ private def Small (S : Profile G) : Prop :=
   ∃ z ∈ Q.support, S.ThinAt z ε ∧ ∀ x ∈ S.support, dist x.s z.s ≤ ε
 
 private def Reaches (S : Profile G) : Prop :=
-  ∃ n, ∃ g : ℕ → Profile G, g 0 = P ∧ g n = S ∧ Monotone g ∧
-    (∀ i, g i ≤ Q) ∧ (∀ i, test (g i)) ∧
-    ∀ i < n, Small Q ε (g (i+1) - g i)
+  ∃ n, ∃ g : ℕ → Profile G,
+    g 0 = P ∧ g n = S ∧ Monotone g ∧ (∀ i, g i ≤ Q) ∧ (∀ i, test (g i))
+      ∧ ∀ i < n, Small Q ε (g (i + 1) - g i)
 
 variable {test P Q ε}
 
@@ -115,36 +117,38 @@ private lemma layer (ht : Layerable test) (hQ : test Q) (hε : 0 < ε)
   · intro x hx
     exact le_sup_of_le_right (min_le_min_left _ (le_of_lt hx))
 
-/-- The chain assertion with control of both ordinary and angular-rate
-variation. The given step centers are in actual support (positivity set). -/
-theorem chain (ht : Layerable test) (hP : test P) (hQ : test Q)
-    (hle : P ≤ Q) (hε : 0 < ε) :
-    ∃ n, ∃ g : ℕ → Profile G, g 0 = P ∧ g n = Q ∧ Monotone g ∧
-      (∀ i, g i ≤ Q) ∧ (∀ i, test (g i)) ∧
-      ∀ i < n, ∃ z ∈ Q.support, (g (i+1) - g i).ThinAt z ε ∧
-        ∀ x ∈ (g (i+1) - g i).support, dist x.s z.s ≤ ε := by
+/--
+The chain assertion with control of both ordinary and angular-rate
+variation. The given step centers are in actual support (positivity set).
+-/
+theorem chain (ht : Layerable test) (hP : test P) (hQ : test Q) (hle : P ≤ Q) (hε : 0 < ε)
+    : ∃ n, ∃ g : ℕ → Profile G,
+      g 0 = P ∧ g n = Q ∧ Monotone g ∧ (∀ i, g i ≤ Q) ∧ (∀ i, test (g i))
+        ∧ ∀ i < n, ∃ z ∈ Q.support,
+          (g (i + 1) - g i).ThinAt z ε ∧ ∀ x ∈ (g (i + 1) - g i).support, dist x.s z.s ≤ ε := by
   change Reaches test P Q ε Q
-  have h (k : ℕ) :
-      ∃ S, Reaches test P Q ε S ∧ ∀ x, min (Q x) (k * (ε/2)) ≤ S x := by
+  have h (k : ℕ) : ∃ S, Reaches test P Q ε S ∧ ∀ x, min (Q x) (k * (ε / 2)) ≤ S x := by
     induction k with
     | zero =>
       rw [Nat.cast_zero, zero_mul]
-      exact ⟨P, ⟨0, fun _ => P, rfl,rfl, monotone_const,
-        fun _ => hle, fun _ => hP, by simp⟩, fun x => min_le_of_right_le (P.nonneg x)⟩
+      exact ⟨
+        P,
+        ⟨0, fun _ => P, rfl, rfl, monotone_const, fun _ => hle, fun _ => hP, by simp⟩,
+        fun x => min_le_of_right_le (P.nonneg x)
+      ⟩
     | succ k ih =>
-      obtain ⟨S,hS,hl⟩ := ih
-      obtain ⟨T,hT,_,hl⟩ := layer ht hQ hε (by positivity) S hS hl
+      obtain ⟨S, hS, hl⟩ := ih
+      obtain ⟨T, hT, _, hl⟩ := layer ht hQ hε (by positivity) S hS hl
       rw [Nat.cast_succ, add_mul, one_mul]
-      refine ⟨T,hT, fun x => ?_⟩
+      refine ⟨T, hT, fun x => ?_⟩
       by_cases hx : x ∈ Q.support
       · exact hl x (subset_closure hx)
       · rw [Q.eq_zero_of_notMem_support hx]
         exact min_le_of_left_le (T.nonneg x)
-  obtain ⟨k,hk⟩ := exists_nat_gt (Q.height / (ε/2))
+  obtain ⟨k, hk⟩ := exists_nat_gt (Q.height / (ε / 2))
   rw [div_lt_iff₀ (half_pos hε)] at hk
-  obtain ⟨S,hS,hl⟩ := h k
-  have hQS : Q ≤ S := fun x =>
-    (le_min le_rfl ((Q.le_height x).trans hk.le)).trans (hl x)
+  obtain ⟨S, hS, hl⟩ := h k
+  have hQS : Q ≤ S := fun x => (le_min le_rfl ((Q.le_height x).trans hk.le)).trans (hl x)
   rwa [hS.endpoints.1.antisymm hQS] at hS
 
 end Layerable

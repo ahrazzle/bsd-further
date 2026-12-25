@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Grid
@@ -11,8 +12,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 open GL2
 
@@ -37,8 +37,8 @@ namespace Surface
 
 variable {C : Carpet K s} (S : Surface C)
 
-@[no_expose] def row (x : C.grid) : GL2 (Bin K s) :=
-  (S.safe x).choose
+@[no_expose]
+def row (x : C.grid) : GL2 (Bin K s) := (S.safe x).choose
 
 lemma mat_row (x : C.grid) : mat (S.row x) = 1 + S.u.val • x.val :=
   (S.safe x).choose_spec
@@ -93,8 +93,7 @@ lemma χ_col (x y : C.grid) : S.χ (S.col x y) = S.χ x * S.χ y := by
 def shift : GL2 (Bin K s) := diagA (S.u * S.u)
 
 /-- The stretched chart. -/
-def chart (x : C.grid) : GL2 (Bin K s) :=
-  S.shift⁻¹ * S.row x * S.shift
+def chart (x : C.grid) : GL2 (Bin K s) := S.shift⁻¹ * S.row x * S.shift
 
 lemma chart_col (x y : C.grid) : S.chart (S.col x y) = S.chart x * S.chart y := by
   simp only [chart,row_col,mul_assoc,mul_inv_cancel_left]

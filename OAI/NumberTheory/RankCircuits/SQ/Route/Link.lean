@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -8,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Route.Arc
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -68,7 +66,6 @@ theorem Link.arc (l : q.Link i j) (m : p ∈ q.links i j) :
 
 namespace Run
 
-variable [Soundness]
 variable (u : q.Run)
 
 def down (i j) := Scale.sumOn (q.links i j) (u.tab i j)

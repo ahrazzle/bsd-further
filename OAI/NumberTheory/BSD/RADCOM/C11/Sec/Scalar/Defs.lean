@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Defs
@@ -8,7 +9,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 open C11EC Sheet AG AG.Space OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Linear KB] [C.Length]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length]
   {V : C.Ob} {I Λ : Type} [Fintype I]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 
@@ -17,8 +19,7 @@ def score (H : Line M) (h : ℤ) (S : Finset Γ) (Y : C.Cut) : ℝ :=
   len ((g.curve A x 0 H).via S Y) - h * len Y
 
 /-- Scalar hypograph lower-bound condition. -/
-def Lower (Y : C.Cut) (c : ℝ) : Prop :=
-  ∀ ⦃H h⦄, IsTwist H h → ∀ S, c ≤ g.score A x H h S Y
+def Lower (Y : C.Cut) (c : ℝ) : Prop := ∀ ⦃H h⦄, IsTwist H h → ∀ S, c ≤ g.score A x H h S Y
 
 /-- Scalar section degree at one integral probe. -/
 def delta : Deg C.Cut ℝ where

@@ -12,14 +12,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
 
-variable {X Y : Type*}
-  [AddCommGroup X] [DistribMulAction GA X]
-  [AddCommGroup Y] [DistribMulAction GA Y]
+variable
+  {X Y : Type*} [AddCommGroup X] [DistribMulAction GA X] [AddCommGroup Y] [DistribMulAction GA Y]
   {F : Type*} [FunLike F X Y] [AddMonoidHomClass F X Y]
 
 namespace Batch
@@ -43,8 +40,7 @@ lemma act_smul {R : Type*} [DistribSMul R X] [SMulCommClass GA R X]
   simp_rw [act_eq, Finset.smul_sum]
   exact Finset.sum_congr rfl fun _ _ => smul_comm _ r x
 
-def actL (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X] :
-    Module.End R X where
+def actL (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X] : Module.End R X where
   toFun := b.act
   map_add' := b.act_add
   map_smul' := b.act_smul
@@ -52,7 +48,6 @@ def actL (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X] :
 lemma act_sum {ι : Type*} (s : Finset ι) (f : ι → X) :
     b.act (∑ i ∈ s, f i) = ∑ i ∈ s, b.act (f i) :=
   map_sum (b.actL ℤ) f s
-
 
 lemma map_local (f : F) (x : X)
     (hf : ∀ g, f (hereG q g • x) = hereG q g • f x) :
@@ -151,6 +146,12 @@ lemma map_Up (f : F) (hf : ∀ (g : GA) (t : X), f (g • t) = g • f t) (x : X
 
 variable {R : Type*} [Semiring R] [Module R X] [SMulCommClass GA R X]
 
+variable (R) in
+def UpL : Module.End R X := (Hecke.upBatch q).actL R
+
+@[simp] lemma UpL_apply (x : X) :
+    UpL q R x = Up q x := rfl
+
 variable {q} {p : Primes} {U : Subgroup (Kq p)} {L : Level} {x : X} {m : ℕ}
 
 end
@@ -216,11 +217,11 @@ lemma New.smul {R : Type*} [DistribSMul R X] [SMulCommClass GA R X]
     (h : New q n x) (r : R) : New q n (r • x) :=
   ⟨h.stable.smul _, by simp [h.left], by rw [smul_comm _ r, Lower_smul,h.right,smul_zero]⟩
 
-def newSpace (R : Type*) [Semiring R]
-    (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
-    [Module R X] [SMulCommClass GA R X]
-    (q : Primes) (n : ℕ) :
-    Submodule R X where
+def newSpace
+    (R : Type*) [Semiring R]
+    (X : Type*) [AddCommGroup X] [DistribMulAction GA X] [Module R X] [SMulCommClass GA R X]
+    (q : Primes) (n : ℕ)
+    : Submodule R X where
   carrier := {x | New q n x}
   zero_mem' := New.zero
   add_mem' := New.add

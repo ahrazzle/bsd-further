@@ -209,6 +209,9 @@ end
 def Apart (F G : Pen T C) : Prop :=
   ∀ ⦃u v⦄, u ∈ F.dom → v ∈ G.dom → (F.obj u).Apart (G.obj v)
 
+theorem Apart.symm (p : F.Apart G) : G.Apart F :=
+  fun _ _ hv hu => (p hu hv).symm
+
 theorem Joint.symm (j : H.Joint F G) (p : F.Apart G) : H.Joint G F where
   supp := by rw [j.supp, Finset.union_comm]
   disjoint := j.disjoint.symm

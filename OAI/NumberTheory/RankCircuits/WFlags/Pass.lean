@@ -1,23 +1,74 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.WFlags.Crisp
+public import OAI.NumberTheory.RankCircuits.Flags.Extract
+public import OAI.NumberTheory.RankCircuits.WFlags.Lift
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
+variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
+
+namespace HX.Obj.Flag
+
+def bulge (F : V.Flag) (d x : ℝˢ) :=
+  (F.cut (x-d)).dim - (F.cut x).dim
+
+@[legal] lemma legal_bulge : Legal (@bulge G _ C) := by unfold bulge; legal
+
+lemma bulge_nonneg (F : V.Flag) {d} (hd : 0 ≤ d) (x) : 0 ≤ F.bulge d x :=
+  sub_nonneg.mpr (Sub.dim_mono (F.antitone (sub_le_self x hd)))
+
+variable {d : ℝˢ}
+
+lemma cut_leak_bulge {U : C.Obj} (E : U.Flag) (g : U ⟶ₕ V)
+    (F : V.Flag) (hd : 0 ≤ d) (x)
+    (md : G.Mod d := by score_mod) (mx : G.Mod x := by score_mod) :
+    G.res d * ((g.image (E.cut x)).leak (F.cut x) - F.bulge d x) ≤ E.leak g F := by
+  have e := E.cut_le_leak g F (x-d) x
+  rw [Scale.res_sub mx md,sub_sub_cancel, max_eq_left (by rtrop)] at e
+  have l : (F.cut (x-d)).leak (F.cut x) = F.bulge d x := by
+    rw [Sub.leak,inf_of_le_right (F.antitone (sub_le_self x hd))]
+    rfl
+  refine le_trans (mul_le_mul_of_nonneg_left (sub_le_iff_le_add.mpr ?_) (by rtrop)) e
+  rw [←l]; exact Sub.leak_triangle _ _ _
+
+end HX.Obj.Flag
+
+/-- Fee profile controlled from above. -/
+structure Ceiling (g : Scale) (f : V.Sub → G.R) : Prop where
+  le : g ≤ G
+  legal_f : Legal f
+  top : g.Mod (f ⊤)
+  bot : g.Mod (f ⊥)
+  roof : ∃ c : G.R, g.Mod c ∧ ∀ u, f u ≤ c
 
 namespace Ceiling
-variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
+
 variable {F : V.Flag} {f : V.Sub → G.R} (h : Ceiling g f)
 include h
+
+lemma mod_lift_pos {F : V.Flag} (hf : F.Fits g) :
+    g.Mod (max (F.lift f) 0 : G.R) := by
+  obtain ⟨c,m,b⟩ := h.roof
+  have lf : Legal f := h.legal_f
+  have hg := h.le
+  obtain ⟨r,p,mr,w⟩ := hf.bound
+  have e : -r ≤ r := by trop
+  have bound : lineInt (-r) r (fun x => f (F.cut x)) ≤
+      (G.res r - G.res (-r)) * c := by
+    rw [←lineInt_const (ma := by trop) (mb := by trop) e]
+    layer x; split
+    · exact b _
+    · exact le_rfl
+  rw [Flag.Within.lift w e f]
+  rtrop only [bound,h.top,h.bot,hg,m,mr]
 
 /-- The affordable-cut principle: a defect bounded above at W and
 nonpositive through g on W-affordable cuts integrates to nonpositive

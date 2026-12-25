@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Defs
+public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
+import OAI.NumberTheory.BSD.RADCOM.EC.H.Zero
 
 @[expose] public section
 noncomputable section
@@ -12,31 +15,24 @@ variable {E : Curve} {F : Type} [Field F] [E.Smooth F]
 
 namespace AG.Line.HasDiv
 
-open Classical in
-/-- The Riemann–Roch number in degree zero cohomology. -/
-def h0 (d : ℤ) (a : E.Point F) : ℕ :=
-  if d = 0 ∧ a = 0 then 1 else d.toNat
+private lemma unique_zero {d : ℤ} {a : E.Point F}
+    (h : (0 : Line (E.X F)).HasDiv d a) : d = 0 ∧ a = 0 := by
+  have eq q := (h.finrank_H q).symm.trans (zero.finrank_H q)
+  by_contra hn
+  have i := eq 0
+  have j := eq 1
+  simp [hq,h0,hn] at i j
+  omega
 
-end AG.Line.HasDiv
-
-open Line.HasDiv
-
-class Unary : Prop where
-  sections : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d : ℤ} {a : E.Point F}, L.HasDiv d a →
-    Module.Finite F L.sects ∧ finrank F L.sects = h0 d a
-  unique : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d e : ℤ} {a b : E.Point F},
-    L.HasDiv d a → L.HasDiv e b → d = e ∧ a = b
-
-namespace AG.Line.HasDiv
-
-variable [Unary] {L : Line (E.X F)} {d e : ℤ} {a b : E.Point F}
-  (h : L.HasDiv d a)
+variable {L : Line (E.X F)} {d e : ℤ} {a b : E.Point F} (h : L.HasDiv d a)
 
 include h
 
-lemma unique (h' : L.HasDiv e b) : d = e ∧ a = b := Unary.unique h h'
+lemma unique (h' : L.HasDiv e b) : d = e ∧ a = b := by
+  have hh := h.sub h'
+  rw [sub_self] at hh
+  obtain ⟨i, j⟩ := unique_zero hh
+  exact ⟨sub_eq_zero.mp i, sub_eq_zero.mp j⟩
 
 lemma pic_eq_iff {M : Line (E.X F)} (h' : M.HasDiv e b) :
     L.pic = M.pic ↔ d = e ∧ a = b :=
@@ -45,9 +41,12 @@ lemma pic_eq_iff {M : Line (E.X F)} (h' : M.HasDiv e b) :
 lemma pic_eq_zero_iff : L.pic = 0 ↔ d = 0 ∧ a = 0 := by
   simpa using pic_eq_iff h zero
 
-lemma finite : Module.Finite F L.sects := (Unary.sections h).1
+lemma finite : Module.Finite F L.sects :=
+  have := h.finite_H 0
+  Module.Finite.equiv L.equivH0.symm
 
-lemma finrank_sects : finrank F L.sects = h0 d a := (Unary.sections h).2
+lemma finrank_sects : finrank F L.sects = h0 d a :=
+  L.equivH0.finrank_eq.trans (h.finrank_H 0)
 
 lemma finrank_pos (hd : 0 < d) : finrank F L.sects = d.toNat := by
   simp [finrank_sects h, h0, hd.ne']

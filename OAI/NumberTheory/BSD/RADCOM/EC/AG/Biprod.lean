@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Split
 /-! # Sums and indexing of bundles -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -215,7 +214,8 @@ lemma mem_twist_free (L : Line X) :
 variable (V W)
 
 def biprod : Bundle X (m ⊕ n) :=
-  mkFast (fun t => Mat.block (V.act t) (W.act t))
+  mkFast
+    (fun t => Mat.block (V.act t) (W.act t))
     (fun t => Mat.block_unit (V.unit t) (W.unit t))
     (fun _ _ _ => by dsimp only; rw [V.proj, W.proj, Mat.block_one])
     (fun _ _ _ => by dsimp only; rw [V.comp, W.comp, Grid.mat_block, Mat.block_mul])
@@ -275,7 +275,8 @@ lemma snd_mem : Matrix.fromCols 0 1 ∈ (V.biprod W).hom W :=
 variable (e : m ≃ p)
 
 def reindex : Bundle X p :=
-  mkFast (fun t => Matrix.reindex e e (V.act t))
+  mkFast
+    (fun t => Matrix.reindex e e (V.act t))
     (fun t => Mat.reindex_unit e (V.unit t))
     (fun _ _ _ => by dsimp only; rw [V.proj, Matrix.reindex_apply, Matrix.submatrix_one_equiv])
     (fun _ _ _ => by

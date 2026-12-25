@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Gate.FSum
+public import OAI.NumberTheory.EllipticRank.Housing.Sums
 public import OAI.NumberTheory.EllipticRank.Gate.Theater
 public import OAI.NumberTheory.EllipticRank.Gate.Hop.Mass
 
@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
 open Housing Wind Gems
-open scoped Classical
 
 theorem Dial.klog (d : Dial) :
     d.k * Real.log 2 = d.width * d.n :=
@@ -28,12 +27,12 @@ theorem rows_mass (c : t.stock.C) :
   rw [ω,finsum_eq_sum_of_fintype,mul_div_cancel₀ _ (by cash [t.N_large])]
 
 theorem ω_upper (c) : t.ω c ≤ t.dens₀ * t.eps^6 := by
-  have h := FSum.upper _ (fun i => t.site_upper i c)
+  have h := Housing.FS.upper _ (fun i => t.site_upper i c)
   rw [rows_mass,sizeRow] at h
   exact le_of_mul_le_mul_left h (by cash [t.N_large])
 
 theorem ω_lower (c) : t.eps^100 ≤ t.ω c := by
-  have h := FSum.lower _ (fun i => t.site_lower i c)
+  have h := Housing.FS.lower _ (fun i => t.site_lower i c)
   rw [rows_mass,sizeRow] at h
   exact le_of_mul_le_mul_left h (by cash [t.N_large])
 
@@ -44,14 +43,14 @@ theorem site_two (i j c) : (t.site i c).mass ≤ 2*(t.site j c).mass := by
   cash only [h i,h j,small,pow_pos t.s_pos 490]
 
 theorem site_le (i c) : (t.site i c).mass ≤ 2*t.ω c := by
-  have h := FSum.lower _ (fun j => t.site_two i j c)
+  have h := Housing.FS.lower _ (fun j => t.site_two i j c)
   rw [← mul_finsum,rows_mass,sizeRow,mul_left_comm 2 _ (t.ω c)] at h
   exact le_of_mul_le_mul_left h (by cash [t.N_large])
 
 theorem W_upper : t.W ≤ t.dens₀ * t.eps^5 := by
   unfold W
   refine (div_le_self (finsum_nonneg fun _ => (t.ω_pos _).le) t.ratio_ge).trans ?_
-  refine (FSum.upper _ (fun _ => t.ω_upper _)).trans ?_
+  refine (Housing.FS.upper _ (fun _ => t.ω_upper _)).trans ?_
   rw [Nat.card_prod]
   gpay geometry t [t.card,t.fits.count_slot,show 0 < t.dens₀ from normalizer_pos _]
 
@@ -61,14 +60,14 @@ theorem W_fuel (i) : t.W ≤ t.eps * (t.fuelSite i).mass := by
 theorem W_lower : t.eps^101 ≤ t.W := by
   unfold W
   rw [le_div_iff₀ t.ratio_pos]
-  refine le_trans ?_ (FSum.lower _ (fun _ => t.ω_lower _))
+  refine le_trans ?_ (Housing.FS.lower _ (fun _ => t.ω_lower _))
   gpay both t [t.ratio_le,Nat.card_pos (α := t.stock.slot × t.D)]
 
 theorem labs_mass (r : Shard) (c) :
     (∑ᶠ i : t.RowLabel r, (t.site i.2 c).mass) =
       Nat.card (t.RowLabel r) * t.ω c := by
-  rw [FSum.prod]
-  simp only [rows_mass, FSum.const,sizeLab,mul_assoc]
+  rw [Housing.FS.prod]
+  simp only [rows_mass, Housing.FS.const,sizeLab,mul_assoc]
 
 variable {r : Shard} (a : Shape (t.g r))
 
@@ -82,7 +81,7 @@ theorem mu_eq : t.mu a = a.vol * t.W / t.width := by
 theorem mass_single (i) :
     ∑ᶠ z : a.slot, (t.site i (a.cell z)).mass ≤ 2*t.mu a := by
   rw [mu,mul_finsum]
-  exact FSum.le fun z => t.site_le _ _
+  exact Housing.FS.le fun z => t.site_le _ _
 
 /-- All physical wires of a shape, repeats included. -/
 abbrev Wire := t.RowLabel r × a.slot
@@ -100,7 +99,7 @@ def see : a.Label ≃+ (t.Wire a → t.R) where
 
 theorem mass_total :
     ∑ᶠ x, (t.air a x).mass = Nat.card (t.RowLabel r) * t.mu a := by
-  rw [FSum.prod,FSum.comm,mu,mul_finsum]
+  rw [Housing.FS.prod,Housing.FS.comm,mu,mul_finsum]
   exact finsum_congr fun z => t.labs_mass r (a.cell z)
 
 theorem mass_vol :
@@ -119,7 +118,7 @@ def cap (r : Shard) (K : Sector (Axis t.d)) :=
 theorem caps :
     ∑ᶠ x, t.cap r (t.air a x) = a.vol := by
   unfold cap
-  rw [FSum.div,← finsum_mul,t.log_ring,t.mass_vol,
+  rw [Housing.FS.div,← finsum_mul,t.log_ring,t.mass_vol,
     mul_div_cancel_left₀ _ (t.E_pos r).ne']
 
 theorem cap_row (i) :
@@ -132,12 +131,12 @@ theorem cap_row (i) :
     split
     · subst i; simp [air,row]
     · simp [*]
-  rw [FSum.prod,finsum_congr h,FSum.prod]
+  rw [Housing.FS.prod,finsum_congr h,Housing.FS.prod]
   change (∑ᶠ _ : r.label, ∑ᶠ j, if j = i then row j else 0) ≤ _
-  rw [FSum.const,finsum_eq_sum_of_fintype]
+  rw [Housing.FS.const,finsum_eq_sum_of_fintype]
   simp only [Finset.sum_ite_eq',Finset.mem_univ,ite_true]
   unfold row cap
-  rw [FSum.div, ← finsum_mul,t.log_ring,t.klog]
+  rw [Housing.FS.div, ← finsum_mul,t.log_ring,t.klog]
   calc
     _ ≤ Nat.card r.label * ((2*t.mu a)*(t.width*t.n) / t.E r) := by
       have := t.width_pos; have := t.E_pos r

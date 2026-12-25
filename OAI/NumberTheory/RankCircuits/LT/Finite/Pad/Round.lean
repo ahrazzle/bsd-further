@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Tandem
@@ -11,22 +12,20 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Tandem
 open Bin
 
-variable {t : Flight K L} {C : Carpet K s} {D : Carpet L s}
-    (P : Tandem t C D)
+variable {t : Flight K L} {C : Carpet K s} {D : Carpet L s} (P : Tandem t C D)
 
-/-- The quadratic coefficient (times `x`) or cubic coefficient
-(times `u` times `x^2`). -/
-def tail (x : C.grid) : C.grid :=
-  if t.d = 2 then x else P.reserve.times x x
+/--
+The quadratic coefficient (times `x`) or cubic coefficient
+(times `u` times `x^2`).
+-/
+def tail (x : C.grid) : C.grid := if t.d = 2 then x else P.reserve.times x x
 
-def round (x : C.grid) : C.grid :=
-  x + P.down.clip.times (P.tail x) x
+def round (x : C.grid) : C.grid := x + P.down.clip.times (P.tail x) x
 
 lemma χ_round (x : C.grid) : P.down.χ (P.round x) = P.down.χ x := by
   rw [round,Surface.χ_add,Surface.χ_times,mul_one]
@@ -44,9 +43,9 @@ lemma tilt_round : Tilt (pitch s) P.round (fun x => x) := by
   obtain ⟨_, h⟩ := ht
   exact (Tilt.ident.add (P.down.clip.tilt h .ident)).change_linear fun _ => add_zero _
 
-private def corridor {M : Type} [Field M] [NumberField M]
-    (d : ℕ) (m : Bin M s) (x : Mat M s) : Mat M s :=
-  1 + (x + (if d = 2 then x else m • (x*x)) * x)
+private def corridor {M : Type} [Field M] [NumberField M] (d : ℕ) (m : Bin M s) (x : Mat M s)
+    : Mat M s :=
+  1 + (x + (if d = 2 then x else m • (x * x)) * x)
 
 private lemma raw_tail (x : C.grid) :
     P.down.u.val • (P.tail x).val =

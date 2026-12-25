@@ -20,7 +20,8 @@ variable [ResetAPI] {S : Bare ν} {T : Tests S} {q : Quotes S}
 variable (hq : Feasible T q)
 
 /-- Reset at a feasible family. -/
-@[implicit_reducible] def reset (_hq : Feasible T q) : Stage ν where
+@[implicit_reducible]
+def reset (_hq : Feasible T q) : Stage ν where
   toBare := S
   h := (ResetAPI.exists_height _hq).choose
   isHeight := (ResetAPI.exists_height _hq).choose_spec.1
@@ -48,8 +49,7 @@ namespace Stage
 
 variable (S : Stage ν)
 
-def quotes : Quotes S.toBare :=
-  fun x a => S.h x ≤ ↑a
+def quotes : Quotes S.toBare := fun x a => S.h x ≤ ↑a
 
 lemma feasible : Feasible S.tests S.quotes where
   zero _ := S.h_zero.le
@@ -65,8 +65,8 @@ lemma feasible : Feasible S.tests S.quotes where
 variable [ResetAPI]
 
 /-- Reset a stage, quoting all its finite heights, with minimal tests. -/
-@[implicit_reducible] def reset : Stage ν :=
-  S.feasible.reset
+@[implicit_reducible]
+def reset : Stage ν := S.feasible.reset
 
 lemma reset_le {A : S.F} (x : S.X A) : S.reset.h x ≤ S.h x :=
   S.feasible.reset_le_wt (fun _ e => e.le)

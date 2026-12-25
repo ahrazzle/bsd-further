@@ -29,11 +29,9 @@ open Filter Topology PeriodPair
 variable {f g : ℂ → ℂ} {x y z : ℂ} {L M : PeriodPair}
 
 /-- Extends holomorphically across `x`. -/
-def ExtHol (f : ℂ → ℂ) (x : ℂ) : Prop :=
-  ∃ g, AnalyticAt ℂ g x ∧ f =ᶠ[𝓝[≠] x] g
+def ExtHol (f : ℂ → ℂ) (x : ℂ) : Prop := ∃ g, AnalyticAt ℂ g x ∧ f =ᶠ[𝓝[≠] x] g
 
-def fill (f : ℂ → ℂ) (x : ℂ) : ℂ :=
-  limUnder (𝓝[≠] x) f
+def fill (f : ℂ → ℂ) (x : ℂ) : ℂ := limUnder (𝓝[≠] x) f
 
 lemma fill_of_eq (hg : ContinuousAt g x) (h : f =ᶠ[𝓝[≠] x] g) :
     fill f x = g x :=
@@ -49,25 +47,21 @@ lemma analytic (h : AnalyticAt ℂ f x) : ExtHol f x := ⟨_, h, .rfl⟩
 lemma congr (hf : ExtHol f x) (h : f =ᶠ[𝓝[≠] x] g) : ExtHol g x :=
   let ⟨_, ha, he⟩ := hf; ⟨_, ha, h.symm.trans he⟩
 
-lemma fill_eq (hf : ExtHol f x) : fill f =ᶠ[𝓝[≠] x] f := by
+private lemma fill_eq (hf : ExtHol f x) : fill f =ᶠ[𝓝[≠] x] f := by
   obtain ⟨g, hg, e⟩ := hf
   filter_upwards [eventually_nhdsNE_eventually_nhds_iff.mpr e, e,
     hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with y ey hy hay
-  rw [hy]
-  exact fill_of_eq hay.continuousAt (ey.filter_mono nhdsWithin_le_nhds)
+  exact hy ▸ fill_of_eq hay.continuousAt (ey.filter_mono nhdsWithin_le_nhds)
 
-lemma hol (hf : ExtHol f x) : AnalyticAt ℂ (fill f) x := by
-  obtain ⟨g, hg, e⟩ := id hf
-  exact hg.congr (eventuallyEq_nhds_of_eventuallyEq_nhdsNE (hf.fill_eq.trans e)
+private lemma hol (hf : ExtHol f x) : AnalyticAt ℂ (fill f) x := by
+  obtain ⟨g, hg, e⟩ := hf
+  exact hg.congr (eventuallyEq_nhds_of_eventuallyEq_nhdsNE (fill_eq ⟨g, hg, e⟩ |>.trans e)
     (fill_of_eq hg.continuousAt e)).symm
-
-lemma mul (hf : ExtHol f x) (hg : ExtHol g x) : ExtHol (fun t => f t * g t) x :=
-  ⟨_, hf.hol.mul hg.hol, hf.fill_eq.symm.mul hg.fill_eq.symm⟩
 
 lemma comp (hf : ExtHol f (g x)) (hg : AnalyticAt ℂ g x)
     (h : Tendsto g (𝓝[≠] x) (𝓝[≠] g x)) :
     ExtHol (fun t => f (g t)) x :=
-  ⟨_, hf.hol.comp hg, hf.fill_eq.symm.comp_tendsto h⟩
+  ⟨_, (hol hf).comp hg, (fill_eq hf).symm.comp_tendsto h⟩
 
 end ExtHol
 
@@ -82,50 +76,36 @@ lemma punct_sub (x y : ℂ) : Tendsto (· - y) (𝓝[≠] x) (𝓝[≠] (x-y)) :
   punct_add x (-y)
 
 /-- Period equation holds up to discrete failures. -/
-def Per (f : ℂ → ℂ) (z : ℂ) : Prop :=
-  ∀ x, (fun y => f (y + z)) =ᶠ[𝓝[≠] x] f
+def Per (f : ℂ → ℂ) (z : ℂ) : Prop := ∀ x, (fun y => f (y + z)) =ᶠ[𝓝[≠] x] f
 
 namespace Per
 
 lemma of_periodic (h : Function.Periodic f z) : Per f z := fun _ => .of_forall h
 
-lemma add (hx : Per f x) (hy : Per f y) : Per f (x+y) := by
-  intro t
-  simp_rw [← add_assoc]
-  exact ((hy _).comp_tendsto (punct_add t x)).trans (hx t)
+lemma add (hx : Per f x) (hy : Per f y) : Per f (x+y) := fun t => by
+  simpa only [← add_assoc, Function.comp_def] using ((hy _).comp_tendsto (punct_add t x)).trans (hx t)
 
-lemma neg (hz : Per f z) : Per f (-z) := by
-  intro t
-  filter_upwards [(punct_add t (-z)).eventually (hz _)] with u hu
-  simpa using hu.symm
+lemma neg (hz : Per f z) : Per f (-z) := fun t =>
+  ((punct_add t (-z)).eventually (hz _)).mono fun _ hu => by simpa using hu.symm
 
 lemma lattice (h₁ : Per f L.ω₁) (h₂ : Per f L.ω₂) {w} (hw : w ∈ L.lattice) : Per f w :=
-  let S : AddSubgroup ℂ := {
-    carrier := {w | Per f w}
-    zero_mem' := of_periodic (by simp [Function.Periodic])
-    add_mem' := add
-    neg_mem' := neg
-  }
-  have h : L.lattice ≤ S.toIntSubmodule :=
-    Submodule.span_le.mpr (Set.pair_subset_iff.mpr ⟨h₁,h₂⟩)
-  h hw
+  let S : AddSubgroup ℂ := ⟨⟨⟨{w | Per f w}, add⟩, of_periodic fun _ => by simp⟩, neg⟩
+  (Submodule.span_le.mpr (Set.pair_subset_iff.mpr ⟨h₁, h₂⟩) : L.lattice ≤ S.toIntSubmodule) hw
 
 lemma translate (h : Per f z) (hx : ExtHol f (x+z)) : ExtHol f x :=
   (hx.comp (g := (· + z)) (by fun_prop) (punct_add x z)).congr (h x)
-
-lemma fill_periodic (h : Per f z) (hf : ∀ x, ExtHol f x) : Function.Periodic (fill f) z :=
-  fun t => (fill_of_eq ((hf _).hol.continuousAt.comp (by fun_prop))
-    ((h t).symm.trans ((hf _).fill_eq.symm.comp_tendsto (punct_add t z)))).symm
 
 end Per
 
 /-- An entire elliptic function is constant (removable singularities allowed). -/
 lemma elliptic_const (L : PeriodPair) (h₁ : Per f L.ω₁) (h₂ : Per f L.ω₂)
     (hf : ∀ x, ExtHol f x) (x y) : fill f x = fill f y := by
-  have hd : Differentiable ℂ (fill f) := fun z => (hf z).hol.differentiableAt
+  have hd : Differentiable ℂ (fill f) := fun z => (ExtHol.hol (hf z)).differentiableAt
   exact hd.apply_eq_apply_of_bounded
     (IsZLattice.isCompact_range_of_periodic L.lattice _ hd.continuous fun t _ hz =>
-      (Per.lattice h₁ h₂ hz).fill_periodic hf t).isBounded x y
+      (fill_of_eq ((ExtHol.hol (hf _)).continuousAt.comp (by fun_prop))
+        (((Per.lattice h₁ h₂ hz) t).symm.trans
+          ((ExtHol.fill_eq (hf _)).symm.comp_tendsto (punct_add t _)))).symm).isBounded x y
 
 lemma ext_lattice (h₁ : Per f L.ω₁) (h₂ : Per f L.ω₂) (h0 : ExtHol f 0)
     (h : ∀ x, x ∉ L.lattice → ExtHol f x) (x) : ExtHol f x := by
@@ -162,47 +142,39 @@ lemma per_Y (h : z ∈ L.lattice) : Function.Periodic ℘'[L] z :=
   L.periodic_derivWeierstrassP ⟨_, h⟩
 
 lemma meromorphic_id (hf : Meromorphic f) (hg : Meromorphic g)
-    (h : f =ᶠ[𝓝[≠] x] g) (z) : f =ᶠ[𝓝[≠] z] g := by
-  rw [eventuallyEq_iff_sub] at h ⊢
-  have h := (meromorphicOrderAt_eq_top_iff (f := f - g)).mpr h
-  exact (meromorphicOrderAt_eq_top_iff (f := f - g)).mp <|
-    not_not.mp fun hn => (hf.sub hg).meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_univ
-      (Set.mem_univ z) (Set.mem_univ x) hn h
+    (h : f =ᶠ[𝓝[≠] x] g) (z) : f =ᶠ[𝓝[≠] z] g :=
+  eventuallyEq_iff_sub.mpr <| meromorphicOrderAt_eq_top_iff.mp <|
+    (hf.sub hg).meromorphicOn.meromorphicOrderAt_eq_top_of_isPreconnected isPreconnected_univ
+      (Set.mem_univ x) (Set.mem_univ z)
+      (meromorphicOrderAt_eq_top_iff.mpr (eventuallyEq_iff_sub.mp h))
 
 lemma pole_X (h : x ∈ L.lattice) : ¬ ExtHol ℘[L] x := by
-  rintro ⟨g,hg,e⟩
-  have : 0 ≤ meromorphicOrderAt ℘[L] x := by
-    rw [meromorphicOrderAt_congr e]
-    exact hg.meromorphicOrderAt_nonneg
-  rw [L.order_weierstrassP x h] at this
-  exact (by decide : ¬ (0 : WithTop ℤ) ≤ -2) this
+  rw [ExtHol, ← (L.meromorphic_weierstrassP x).meromorphicOrderAt_nonneg_iff,
+    L.order_weierstrassP x h]
+  decide
 
 lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = c := by
   by_contra! h
-  let f z := 1 / (℘[L] z - c)
-  have hp z (hz : z ∈ L.lattice) : Per f z :=
-    .of_periodic fun t => by simp only [f, per_X hz t]
-  have h₁ := hp _ L.ω₁_mem_lattice
-  have h₂ := hp _ L.ω₂_mem_lattice
+  let f z := (℘[L] z - c)⁻¹
+  have hp z (hz : z ∈ L.lattice) : Per f z := .of_periodic fun t => by simp [f, per_X hz t]
+  have h₁ := hp _ L.ω₁_mem_lattice; have h₂ := hp _ L.ω₂_mem_lattice
   have hf z (hz : z ∉ L.lattice) : AnalyticAt ℂ f z :=
-    analyticAt_const.div ((ana_X hz).sub analyticAt_const) (sub_ne_zero.mpr (h z hz))
-  let g z := z^2 / (1 + z^2 * (L.weierstrassPExcept 0 z - c))
-  have hg : AnalyticAt ℂ g 0 := by
-    unfold g
-    have := L.analyticAt_weierstrassPExcept 0
-    fun_prop (disch := simp)
-  have e : f =ᶠ[𝓝[≠] 0] g := by
-    filter_upwards [eventually_mem_nhdsWithin] with z hz
-    change z ≠ 0 at hz
-    have he : 1 + z^2 * (L.weierstrassPExcept 0 z - c) = z^2 * (℘[L] z - c) := by
-      rw [expand_X]; field_simp; ring
-    rw [show f z = 1 / (℘[L] z - c) from rfl,
-      ← mul_div_mul_left _ _ (pow_ne_zero 2 hz), ← he, mul_one]
-  obtain ⟨z,hz⟩ := (punct_off L 0).exists
-  have he := elliptic_const L h₁ h₂
-    (ext_lattice (L:=L) h₁ h₂ ⟨g,hg,e⟩ fun t ht => .analytic (hf t ht)) z 0
-  rw [fill_of_eq hg.continuousAt e, fill_apply (hf z hz).continuousAt] at he
-  simp [f,g,sub_ne_zero.mpr (h z hz)] at he
+    ((ana_X hz).sub analyticAt_const).inv (sub_ne_zero.mpr (h z hz))
+  have hm : MeromorphicAt f 0 :=
+    ((L.meromorphic_weierstrassP 0).sub analyticAt_const.meromorphicAt).inv
+  -- At the pole of ℘ the reciprocal tends to zero, so it extends across zero.
+  have hpole : meromorphicOrderAt ℘[L] 0 < 0 := by
+    rw [L.order_weierstrassP 0 L.lattice.zero_mem]
+    decide
+  have ht : Tendsto f (𝓝[≠] 0) (𝓝 0) :=
+    tendsto_inv₀_cobounded.comp ((tendsto_sub_const_cobounded c).comp
+      (tendsto_cobounded_of_meromorphicOrderAt_neg hpole))
+  have h0 : ExtHol f 0 := hm.meromorphicOrderAt_nonneg_iff.mp
+    ((tendsto_nhds_iff_meromorphicOrderAt_nonneg hm).mp ⟨0, ht⟩)
+  obtain ⟨z, hz⟩ := (punct_off L 0).exists
+  have he := elliptic_const L h₁ h₂ (ext_lattice h₁ h₂ h0 fun t ht => .analytic (hf t ht)) z 0
+  rw [fill_apply (hf z hz).continuousAt, fill, ht.limUnder_eq] at he
+  exact inv_ne_zero (sub_ne_zero.mpr (h z hz)) he
 
 lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
     ∃ z, z ∉ L.lattice ∧ ℘[L] z = x ∧ ℘'[L] z = y := by
@@ -213,22 +185,22 @@ lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
   · exact ⟨-z, by simpa, L.weierstrassP_neg z, by rw [derivWeierstrassP_neg, he, neg_neg]⟩
 
 lemma punct_Y (L : PeriodPair) (x : ℂ) : ∀ᶠ t in 𝓝[≠] x, ℘'[L] t ≠ 0 := by
-  refine (L.meromorphic_derivWeierstrassP x).eventually_eq_zero_or_eventually_ne_zero.resolve_left ?_
-  intro h
-  have hc c : 0 = 4*c^3 - L.g₂*c - L.g₃ := by
-    obtain ⟨z,hz,rfl⟩ := surj_X L c
-    rw [← L.derivWeierstrassP_sq z hz, ← fill_apply (ana_Y hz).continuousAt]
-    have e := meromorphic_id L.meromorphic_derivWeierstrassP
-      (hg := show Meromorphic (fun _ => (0 : ℂ)) from fun _ => analyticAt_const.meromorphicAt) h z
-    rw [fill_of_eq continuousAt_const e]; norm_num
-  have : (0 : ℂ) = 24 := by linear_combination hc 2 - 2 * hc 1 + hc 0
-  norm_num at this
+  -- The double pole of ℘ at zero gives a triple pole of ℘'.
+  have h : meromorphicOrderAt ℘'[L] 0 = ↑(-3 : ℤ) := by
+    rw [← L.deriv_weierstrassP]
+    apply meromorphicOrderAt_deriv
+    · norm_num
+    · rw [L.order_weierstrassP 0 L.lattice.zero_mem]
+      norm_num
+  rw [← meromorphicOrderAt_ne_top_iff_eventually_ne_zero (L.meromorphic_derivWeierstrassP x)]
+  apply L.meromorphic_derivWeierstrassP.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
+    isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ x)
+  rw [h]
+  exact WithTop.coe_ne_top
 
 lemma deriv_Y (h : x ∉ L.lattice) :
     HasDerivAt ℘'[L] (6 * ℘[L] x ^ 2 - L.g₂ / 2) x := by
-  suffices e : deriv ℘'[L] x = 6 * ℘[L] x ^ 2 - L.g₂ / 2 by
-    rw [← e]
-    exact (ana_Y h).differentiableAt.hasDerivAt
+  refine (ana_Y h).differentiableAt.hasDerivAt.congr_deriv ?_
   rw [← fill_apply (ana_Y h).deriv.continuousAt]
   refine fill_of_eq (g := fun z => 6 * ℘[L] z ^ 2 - L.g₂ / 2) ?_ ?_
   · have := (ana_X h).continuousAt; fun_prop
@@ -333,13 +305,13 @@ lemma Y_zero (L : PeriodPair) (z : ℂ) : ℘'[L] z = 0 ↔ 2*z ∈ L.lattice :=
 /-- Multiplication by `a` identifies the lattices of `L` and `M`. -/
 structure LatticeScale (L M : PeriodPair) (a : ℂ) : Prop where
   ne : a ≠ 0
-  mem (z : ℂ) : a*z ∈ M.lattice ↔ z ∈ L.lattice
+  mem (z : ℂ) : a * z ∈ M.lattice ↔ z ∈ L.lattice
 
 variable {a : ℂ}
 
 def scalePair (L : PeriodPair) (a : ℂ) (ha : a ≠ 0) : PeriodPair where
-  ω₁ := a*L.ω₁
-  ω₂ := a*L.ω₂
+  ω₁ := a * L.ω₁
+  ω₂ := a * L.ω₂
   indep := by
     rw [LinearIndependent.pair_iff]
     intro r s h
@@ -414,9 +386,9 @@ end LatticeScale
 variable {K : Type*} [Field K]
 
 /-- Discriminant in (g₂,g₃) coordinates. -/
-def disc (p q : K) : K := p^3 - 27*q^2
+def disc (p q : K) : K := p ^ 3 - 27 * q ^ 2
 
-def invariant (p q : K) : K := 1728 * p^3 / disc p q
+def invariant (p q : K) : K := 1728 * p ^ 3 / disc p q
 
 def pairJ (L : PeriodPair) : ℂ := invariant L.g₂ L.g₃
 

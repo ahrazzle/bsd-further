@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 
@@ -92,7 +93,7 @@ lemma sum_hi_sub_lo (f : s.Stage → ℝ) :
   sum_down (fun j => f (.toDual j))
 
 def state (N : ℝ) (i : s.Bin) (z : ℝ) : s.Stage → ℝ :=
-  Pi.single (s.lo i) (N+z) + Pi.single (s.hi i) (N-z)
+  Pi.single (s.lo i) (N + z) + Pi.single (s.hi i) (N - z)
 
 lemma state_lo (N i j) :
     (s.move N i j).state (s.move N i j).lo = s.state N i (higher N (s.z i) j) := by
@@ -166,105 +167,107 @@ end Valid
 end Plan
 
 /-- The hinge expansion is exact on the knots. -/
-theorem hinges (k : Levels) (a N : ℝ) {r : ℝ} (hr : r ∈ Set.range k) :
-    (∑ j, width N (secant k a 0) j * max (r - k j) 0) =
-    a * r^2 + N*r - (a * k.lo^2 + N*k.lo) := by
+theorem hinges (k : Levels) (a N : ℝ) {r : ℝ} (hr : r ∈ Set.range k)
+    : (∑ j, width N (secant k a 0) j * max (r - k j) 0)
+      = a * r ^ 2 + N * r - (a * k.lo ^ 2 + N * k.lo) := by
   let f j z := -z * max (r - k j) 0
-  let cap j := -a * (min (k j) r)^2
-  have jump (j : Fin k.n) :
-      f j.succ (secant k a 0 j) - f j.castSucc (secant k a 0 j) =
-      cap j.castSucc - cap j.succ := by
-    obtain ⟨i,rfl⟩ := hr
+  let cap j := -a * (min (k j) r) ^ 2
+  have jump (j : Fin k.n)
+      : f j.succ (secant k a 0 j) - f j.castSucc (secant k a 0 j)
+        = cap j.castSucc - cap j.succ := by
+    obtain ⟨i, rfl⟩ := hr
     dsimp only [f, cap, secant]
     by_cases h : j.succ ≤ i
     · have h' := k.strictMono.monotone h
       have l := (k.lt_succ j).le.trans h'
-      rw [max_eq_left (sub_nonneg.mpr h'), max_eq_left (sub_nonneg.mpr l),
-        min_eq_left h', min_eq_left l]
+      rw [max_eq_left (sub_nonneg.mpr h'), max_eq_left (sub_nonneg.mpr l), min_eq_left h',
+        min_eq_left l]
       ring
-    · have l := k.strictMono.monotone (show i ≤ j.castSucc by change i.val ≤ j.val; change ¬(j.val+1 ≤ i.val) at h; omega)
+    · have l :=
+        k.strictMono.monotone (show i ≤ j.castSucc by
+          change i.val ≤ j.val; change ¬(j.val + 1 ≤ i.val) at h; omega)
       have h' := l.trans (k.lt_succ j).le
-      rw [max_eq_right (sub_nonpos.mpr h'), max_eq_right (sub_nonpos.mpr l),
-        min_eq_right h', min_eq_right l]
+      rw [max_eq_right (sub_nonpos.mpr h'), max_eq_right (sub_nonpos.mpr l), min_eq_right h',
+        min_eq_right l]
       ring
-  have eq (j) : width N (secant k a 0) j * max (r - k j) 0 =
-      f j (lower N (secant k a 0) j) - f j (higher N (secant k a 0) j) := by
+  have eq (j)
+      : width N (secant k a 0) j * max (r - k j) 0
+        = f j (lower N (secant k a 0) j) - f j (higher N (secant k a 0) j) := by
     dsimp only [width, f]
     ring
   simp_rw [eq, boundaries, jump, sum_down]
-  obtain ⟨i,rfl⟩ := hr
+  obtain ⟨i, rfl⟩ := hr
   have hl : k 0 ≤ k i := k.lo_le i
   have hu : k i ≤ k (Fin.last _) := k.le_hi i
   dsimp only [Levels.lo, f, cap]
-  rw [max_eq_left (sub_nonneg.mpr hl), max_eq_right (sub_nonpos.mpr hu),
-    min_eq_left hl, min_eq_right hu]
+  rw [max_eq_left (sub_nonneg.mpr hl), max_eq_right (sub_nonpos.mpr hu), min_eq_left hl,
+    min_eq_right hu]
   ring
 
 namespace Plan
 open MeasureTheory
 variable (s : Plan L D)
 
-/-- Shift used in the restricted-pressure argument: smaller in the first step
-to cover strike variation. Its call agrees with the knot call. -/
+/--
+Shift used in the restricted-pressure argument: smaller in the first step
+to cover strike variation. Its call agrees with the knot call.
+-/
 def theta (j : s.Knot) := s.k j - (if j = s.first then 1 else 0)
 
-def loss (N : ℝ) (f : F L) (j : s.Knot) :=
-  width N (secant s.k s.curve 0) j * call s.T f (s.k j)
+def loss (N : ℝ) (f : F L) (j : s.Knot) := width N (secant s.k s.curve 0) j * call s.T f (s.k j)
 
 variable {s} {f : F L} {p : Position D}
 
-theorem Bid.loss (b : s.Bid p f) (N) :
-    ∑ j, s.loss N f j =
-      s.curve * dist s.T f ^ 2 + N * (len f - len s.T) -
-        (s.curve * s.k.lo^2 + N*s.k.lo) * total L := by
+theorem Bid.loss (b : s.Bid p f) (N)
+    : ∑ j, s.loss N f j
+      = s.curve * dist s.T f ^ 2 + N * (len f - len s.T)
+        - (s.curve * s.k.lo ^ 2 + N * s.k.lo) * total L := by
   let w := width N (secant s.k s.curve 0)
   calc
     _ = ∫ r, ∑ j, w j * max (r - s.k j) 0 ∂displ s.T f := by
       rw [integral_finsetSum]
       · simp_rw [integral_const_mul, Plan.loss, ← displ_call]
         rfl
-      · exact fun _ _ => (((displ_int ..).sub (integrable_const _)).sup
-          (integrable_const 0)).const_mul _
+      · exact fun _ _ =>
+          (((displ_int ..).sub (integrable_const _)).sup (integrable_const 0)).const_mul _
     _ = ∫ r, s.curve*r^2 + N*r - (s.curve*s.k.lo^2 + N*s.k.lo) ∂displ s.T f := by
       apply integral_congr_ae
       filter_upwards [b.knots] with r hr using hinges _ _ _ hr.1
     _ = _ := by
-      have h : Integrable (fun r => s.curve*r^2) (displ s.T f) := (displ_sq s.T f).const_mul s.curve
-      have h' : Integrable (fun r => N*r) (displ s.T f) := (displ_int s.T f).const_mul N
-      rw [integral_sub ?_ (integrable_const _), integral_add h h',
-          integral_const_mul, integral_const_mul, displ_area, area_bt,
-          displ_mean, integral_const, displ_mass, rate_F, smul_eq_mul, mul_comm (total L)]
+      have h : Integrable (fun r => s.curve * r ^ 2) (displ s.T f) :=
+        (displ_sq s.T f).const_mul s.curve
+      have h' : Integrable (fun r => N * r) (displ s.T f) := (displ_int s.T f).const_mul N
+      rw [integral_sub ?_ (integrable_const _), integral_add h h', integral_const_mul,
+        integral_const_mul, displ_area, area_bt, displ_mean, integral_const, displ_mass, rate_F,
+        smul_eq_mul, mul_comm (total L)]
       exact h.add h'
 
-theorem Bid.theta (b : s.Bid p f) (j) :
-    call s.T f (s.theta j) = call s.T f (s.k j) := by
+theorem Bid.theta (b : s.Bid p f) (j) : call s.T f (s.theta j) = call s.T f (s.k j) := by
   by_cases h : j = s.first
   · subst j
     rw [Plan.theta, ite_eq_left rfl, ← displ_call, ← displ_call]
     apply integral_congr_ae
     filter_upwards [b.knots] with r hr
     change max (r - (s.k.hi - 1)) 0 = max (r - s.k.hi) 0
-    rw [max_eq_right (sub_nonpos.mpr hr.2), max_eq_right
-      (sub_nonpos.mpr (hr.2.trans (sub_le_self _ zero_le_one)))]
+    rw [max_eq_right (sub_nonpos.mpr hr.2),
+      max_eq_right (sub_nonpos.mpr (hr.2.trans (sub_le_self _ zero_le_one)))]
   · rw [Plan.theta, ite_eq_right h, sub_zero]
 
-theorem Valid.loss_at_theta (h : s.Valid) (b : s.Bid p f) (N) (j) :
-    ∃ M, (∀ i, (s.move N i j).mass ≤ M) ∧
-      s.loss N f j = M * call s.T f (s.theta j) := by
+theorem Valid.loss_at_theta (h : s.Valid) (b : s.Bid p f) (N) (j)
+    : ∃ M, (∀ i, (s.move N i j).mass ≤ M) ∧ s.loss N f j = M * call s.T f (s.theta j) := by
   rw [b.theta j, loss]
   by_cases ht : s.twisting
   · have zero : call s.T f (s.k j) = 0 := by
       rw [b.eq ht]
       exact call_self_nonneg _ ((h.low ht).symm.le.trans (s.k.lo_le _))
-    obtain ⟨M,hM⟩ := (Set.finite_range fun i => (s.move N i j).mass).bddAbove
-    exact ⟨M, fun i => hM ⟨i,rfl⟩, by rw [zero, mul_zero, mul_zero]⟩
+    obtain ⟨M, hM⟩ := (Set.finite_range fun i => (s.move N i j).mass).bddAbove
+    exact ⟨M, fun i => hM ⟨i, rfl⟩, by rw [zero, mul_zero, mul_zero]⟩
   · refine ⟨_, ?_, rfl⟩
     intro i
     have dz : s.drift i = 0 := by simp [drift, offset, h.twists i ht]
     exact le_of_eq (by simp only [move, z, dz])
 
-theorem Valid.strike (h : s.Valid) (i j) :
-    s.theta j + s.strike i j ≤ s.rent i j := by
+theorem Valid.strike (h : s.Valid) (i j) : s.theta j + s.strike i j ≤ s.rent i j := by
   rw [theta, Plan.strike, rent]
   split
   · have := (s.g.jump_le i).trans h.mesh

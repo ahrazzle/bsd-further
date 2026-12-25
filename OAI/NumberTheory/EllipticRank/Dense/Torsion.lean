@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Quotient
 public import OAI.NumberTheory.EllipticRank.HX.Matrix
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.HX.Scalar
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : Sig G} {C : HX G κ} {s : Obs G}
 variable {X Y Z : C.Obj} {I J : NSA.Obj.{0}} [G.Small I] [G.Small J]
@@ -60,11 +60,6 @@ scoped instance : Module G.Integer (X ⟶ₕ Y) where
   change Legal (fun _ _ a f => Hom.comp (Hom.scalar _ a) f)
   legal
 
-@[legal] lemma legal_esmul : Legal (fun X : C.Obj =>
-    (· • · : G.Integer → X.El s → X.El s)) := by
-  change Legal (fun (X : C.Obj) a (x : X.El s) => Hom.scalar X a x)
-  legal
-
 @[simp] lemma fst_smul (a : G.Integer) (x : (X ×ₕ Y).El s) :
     (a • x).fst = a • x.fst := by rw [← Hom.fst_apply,Dense.map_smul,Hom.fst_apply]
 
@@ -111,9 +106,6 @@ instance : Flat (X.pow I) where
     change a • x = a • y at he
     ext i
     exact smul_inj h (by simpa using congrArg (·.eval i) he)
-
-instance (U : X.Sub) : Flat U.obj where
-  inj {a} h _ _ _ he := U.inc_injective (smul_inj h (by rw [← map_smul, ← map_smul]; exact congrArg _ he))
 
 instance (U : X.Sub) : Flat U.quo where
   inj {a} h := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Game
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 variable {a : Game k I} {f g : a.Profile} {c e : z.G.R} {Z P Q : k.space.Sub}
 

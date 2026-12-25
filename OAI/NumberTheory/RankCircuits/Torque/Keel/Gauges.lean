@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -36,7 +36,7 @@ lemma charge_up {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H 
 lemma faces_zero {S : NSA.Obj.{0}} (s : Slot) : faces s (0 : Shift S) 0 := by
   intro i; rw [show phase s.a ((0 : Shift S) i) = std 0 from by standardize; simp]; trop
 
-variable [PlaceAPI] {z : Archive} (F : Cab z)
+variable {z : Archive} (F : Cab z)
 
 lemma tack_rod (s : Slot) (p : Param) (u : ℝ) :
     tack F s (std p) (iconst _ (aim s u)) (pullX s (p.θ - u)) = F.frame s u p := by
@@ -53,7 +53,7 @@ lemma tack_orbit (g : s.Good gS) (p : Param) :
     show HParam.θ (std p) = std p.θ from by standardize; rfl]
   rfl
 
-theorem gauges [Keeps z] [SQ.Passage] [SQ.PassagePlus]
+theorem gauges [Keeps z]
     (pas : F.PAS) (port : F.PortEnd) : F.Gauges where
   needle {s} h u p e he := by
     have a := taut_needle h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Signals
 public import OAI.NumberTheory.EllipticRank.Engine.LiveMany
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.EllipticRank.Engine.LiveMany
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX Motor Market
 variable {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}

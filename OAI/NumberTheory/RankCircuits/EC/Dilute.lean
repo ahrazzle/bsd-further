@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place.Divisor
 
@@ -18,12 +19,11 @@ namespace OAI.NumberTheory.RankCircuits.EC.Dilute
 
 open Fintype
 
-variable {K : Type*} [Field K] [NumberField K]
-    {S T : Type*} [Fintype S] [Fintype T]
+variable {K : Type*} [Field K] [NumberField K] {S T : Type*} [Fintype S] [Fintype T]
 
 /-- U clears S copies of expected degree. -/
 def Light (S : Type*) [Fintype S] (U : ℝ) (x : T → Divisor K) : Prop :=
-  (card S:ℝ) * (∑ t, (x t).deg) ≤ card T * U
+  (card S : ℝ) * (∑ t, (x t).deg) ≤ card T * U
 
 variable (S) {U : ℝ} {x y : T → Divisor K}
 
@@ -92,26 +92,25 @@ lemma pick [Nonempty S] [Nonempty T] (h : Light S U x) :
       rw [← Finset.mul_sum,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]; exact h)
   exact ⟨t, (le_div_iff₀' (by positivity)).mpr e⟩
 
-theorem trim [Nonempty S] [Nonempty T] (up : 0 ≤ U)
+theorem trim
+    [Nonempty S] [Nonempty T]
+    (up : 0 ≤ U)
     (d : I → T → Divisor K) (conflict : I → I → Prop)
-    (pos : ∀ i t, 0 ≤ d i t)
-    (h : ∀ i j, conflict i j → Light S U (fun t ↦ d i t ⊓ d j t)) :
-    ∃ (t : T) (e : I → Divisor K),
-      (∀ i, 0 ≤ e i) ∧
-      (∀ i, e i ≤ d i t) ∧
-      (∀ i, (d i t).deg ≤ (e i).deg + (card I:ℝ)^2 * U / card S) ∧
-      ∀ i j, conflict i j → ∀ v, 0 < e i v → 0 < e j v → False := by
+    (pos : ∀ i t, 0 ≤ d i t) (h : ∀ i j, conflict i j → Light S U (fun t ↦ d i t ⊓ d j t))
+    : ∃ (t : T) (e : I → Divisor K),
+      (∀ i, 0 ≤ e i) ∧ (∀ i, e i ≤ d i t)
+        ∧ (∀ i, (d i t).deg ≤ (e i).deg + (card I : ℝ) ^ 2 * U / card S)
+        ∧ ∀ i j, conflict i j → ∀ v, 0 < e i v → 0 < e j v → False := by
   classical
-  let z (p : I × I) :=
-    if conflict p.1 p.2 then (fun t ↦ d p.1 t ⊓ d p.2 t) else (fun _ ↦ 0)
+  let z (p : I × I) := if conflict p.1 p.2 then (fun t ↦ d p.1 t ⊓ d p.2 t) else (fun _ ↦ 0)
   have good p : Light S U (z p) := by
     unfold z
     split
     · exact h _ _ ‹_›
     · exact light_zero S up
 
-  obtain ⟨t,ht⟩ := pick S (light_sum S z good)
-  rw [card_prod,Nat.cast_mul,←sq] at ht
+  obtain ⟨t, ht⟩ := pick S (light_sum S z good)
+  rw [card_prod, Nat.cast_mul, ← sq] at ht
   have zp p : 0 ≤ z p t := by
     unfold z
     split
@@ -120,16 +119,14 @@ theorem trim [Nonempty S] [Nonempty T] (up : 0 ≤ U)
   let loss := ∑ p, z p t
   have lp : 0 ≤ loss := Finset.sum_nonneg fun p _ ↦ zp p
   let e i := (d i t - loss) ⊔ 0
-  refine ⟨t,e,fun _ ↦ le_sup_right,
-    fun i ↦ sup_le (sub_le_self _ lp) (pos _ _),?_,?_⟩
+  refine ⟨t, e, fun _ ↦ le_sup_right, fun i ↦ sup_le (sub_le_self _ lp) (pos _ _), ?_, ?_⟩
   · intro i
-    have c : (d i t).deg ≤ (e i + loss).deg :=
-      Divisor.deg_mono (sub_le_iff_le_add.mp le_sup_left)
+    have c : (d i t).deg ≤ (e i + loss).deg := Divisor.deg_mono (sub_le_iff_le_add.mp le_sup_left)
     rw [Divisor.deg_add] at c
     exact c.trans (add_le_add le_rfl ht)
   intro i j g v hi hj
-  have l : z (i,j) t ≤ loss := Finset.single_le_sum (fun p _ ↦ zp p) (Finset.mem_univ _)
-  have low : min (d i t v) (d j t v) ≤ loss v := by simpa [z,g] using l v
+  have l : z (i, j) t ≤ loss := Finset.single_le_sum (fun p _ ↦ zp p) (Finset.mem_univ _)
+  have low : min (d i t v) (d j t v) ≤ loss v := by simpa [z, g] using l v
   simp [e] at hi hj
   exact low.not_gt (lt_min hi hj)
 

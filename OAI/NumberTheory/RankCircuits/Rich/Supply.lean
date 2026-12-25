@@ -42,10 +42,6 @@ variable {I : Obj}
     {S : Space} [∀ i, Law (α i) S] {T : Space} [∀ i, Law (β i) T]
     {U : RSpace} [∀ i, RLaw (α i) U] {V : RSpace} [∀ i, RLaw (β i) V]
 
-theorem TokenRack.legal_get (a : TokenRack α) : Legal a.get := by
-  legal_intro P r hr t ht
-  exact plot_iff_legal.mpr (a.rich _ _ hr.internal ht.internal).legal
-
 @[rich_reduce] def SendsRich (f : ∀ i, α i → β i) :=
   ∀ (J : Obj.{3}) (r : J → I), IsInternal r → ∀ x : ∀ j, α (r j), Richly x →
     Richly (fun j => f (r j) (x j))
@@ -57,10 +53,6 @@ def TokenRack.image (a : TokenRack α) (f : ∀ i, α i → β i) (hf : SendsRic
   get i t := f i (a.get i t)
   rich _ _ hr ht := hf _ _ hr _ (a.rich _ _ hr ht)
   surj i := (s i).comp (a.surj i)
-
-theorem Stocked.image (a : Stocked α) (f : ∀ i, α i → β i) (hf : SendsRich f)
-    (s : ∀ i, Function.Surjective (f i)) : Stocked β :=
-  Nonempty.map (fun t => t.image f hf s) a
 
 theorem Minted.image (a : Minted α) (f : ∀ i, α i → β i) (hf : SendsRich f)
     (s : ∀ i, Function.Surjective (f i))
@@ -93,5 +85,26 @@ def TokenRack.prod (a : TokenRack α) (b : TokenRack β) : TokenRack (fun i => �
 
 theorem Stocked.prod (a : Stocked α) (b : Stocked β) : Stocked (fun i => α i × β i) :=
   let ⟨a⟩ := a; let ⟨b⟩ := b; ⟨a.prod b⟩
+
+/-- A legal cost on a stocked set admits a point no more expensive than any
+member of a given sequence. Extend the sequence of tokens to a hyperfinite
+menu and minimize there. -/
+theorem Stocked.listed_min {γ : Type*} {S : Space} [Law γ S] {U : RSpace} [RLaw γ U]
+    {G : Scale} (a : Stocked (fun _ : fixed Unit => γ)) (f : γ → G.R) (l : Legal f)
+    (Y : ℕ → γ) : ∃ Z, ∀ n, f Z ≤ f (Y n) := by
+  obtain ⟨r⟩ := a
+  choose t e using fun n => r.surj (std ()) (Y n)
+  obtain ⟨g,eg⟩ := extend_seq t
+  have lg : Legal r.get := r.legal_get
+  have x : Legal (fun i : HFin horizonN => f (r.get (std ()) (g (hval i)))) := by legal
+  obtain ⟨i,m⟩ := x.exists_min
+  refine ⟨r.get (std ()) (g (hval i)),fun n => ?_⟩
+  obtain ⟨j,h⟩ : ∃ j : HFin horizonN, hval j = std n := by
+    have p := horizonN_gt n
+    standardize with p
+    exact ⟨⟨n,p⟩,rfl⟩
+  specialize m j
+  rw [h,eg,e] at m
+  exact m
 
 end OAI.NumberTheory.RankCircuits.NSA

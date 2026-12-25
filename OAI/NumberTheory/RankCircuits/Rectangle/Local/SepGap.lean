@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Sep
 
@@ -6,13 +7,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 variable (j : Shift J) (m : ℕ)
 
-def contact (s : Finset (Gal(K/ℚ))) :=
-  ∑ σ ∈ s, ∑ τ ∈ s, P.c (j,σ) (j,τ)
+def contact (s : Finset (Gal(K/ℚ))) := ∑ σ ∈ s, ∑ τ ∈ s, P.c (j,σ) (j,τ)
 
 open Classical
 variable {s : Finset (Gal(K/ℚ))} {σ : Gal(K/ℚ)}

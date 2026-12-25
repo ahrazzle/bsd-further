@@ -14,14 +14,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 variable {I A B : NSA.Obj.{0}} {g : Scale}
   {P : Pool z.E I} {u : Query z.E I} {X Y : z.Z.Pt}
   {d : QPack z.E I B}
-
-open ScaleSeq
 
 /-- Common price unit. -/
 @[trop_unfold] def BeatPrice (g : Scale) (w : ℝˢ) :=
@@ -32,8 +29,6 @@ open ScaleSeq
 
 omit [z.Ukulele] in
 @[legal] lemma legal_width : Legal (z.width (I:=I)) := by unfold width; legal
-omit [z.Ukulele] in
-@[legal] lemma legal_length : Legal (z.length (I:=I)) := by unfold length; legal
 
 /-- A point ready to play. -/
 structure Stage (g : Scale) (X : z.Z.Pt) : Prop where

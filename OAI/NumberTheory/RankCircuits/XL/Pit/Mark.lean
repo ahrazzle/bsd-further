@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Stack
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Water
@@ -15,8 +16,7 @@ open Rotor Wash
 
 variable {E : Face p} {R : Rotor E} {ι : Type} (S : Crew R ι)
 
-def coord : R.Slot → ι → QL p :=
-  Sum.elim S.x (Sum.elim (fun i => S.y i) (fun i => S.w i))
+def coord : R.Slot → ι → QL p := Sum.elim S.x (Sum.elim (fun i => S.y i) (fun i => S.w i))
 
 lemma pull_coord {ι' : Type} (u : ι' → ι) :
     (fun i => S.coord i ∘ u) = (S.pull u).coord := by

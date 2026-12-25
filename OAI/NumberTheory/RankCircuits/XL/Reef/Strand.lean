@@ -40,9 +40,7 @@ lemma strand_exists (P : Harbor E X) (k : ℕ) :
       ← Nat.cast_smul_eq_nsmul ℤ_[p], ← sub_eq_zero, ← map_sub, ← sub_smul,
       hb,mul_smul,← Nat.cast_pow,Nat.cast_smul_eq_nsmul,map_nsmul,kill]
 
-
-def strand (P : Harbor E X) (k : ℕ) : Lane p →ₗ[ℤ_[p]] V p :=
-  (strand_exists r P k).choose
+def strand (P : Harbor E X) (k : ℕ) : Lane p →ₗ[ℤ_[p]] V p := (strand_exists r P k).choose
 
 variable {r} {v : Lane p} {x : X}
 

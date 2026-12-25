@@ -30,7 +30,8 @@ lemma probability {X : Set (F L)} {μ} (law : ScoreLaw X μ) :
   exact ⟨by simpa using congrArg ENNReal.ofReal this⟩
 
 /-- Sigma field of scores in the flat `X` supported on `A`. -/
-@[implicit_reducible] def info (X : Set (F L)) (A : Set ℕ) : MeasurableSpace (F L → ℝ) :=
+@[implicit_reducible]
+def info (X : Set (F L)) (A : Set ℕ) : MeasurableSpace (F L → ℝ) :=
   ⨆ x ∈ X, ⨆ (_ : S.On A x), MeasurableSpace.comap (fun ω => ω x) inferInstance
 
 variable {X : Set (F L)} {A B : Set ℕ}

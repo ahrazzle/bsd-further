@@ -10,8 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.Arena
 
 open NSA Dynamo
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {A B : Arena g} {V : A.Obj} {W : B.Obj}
 
 /-- Paired tariffs. Any ticket, whether free or paid, gets you between
@@ -48,8 +46,6 @@ def symm : Track W V where
   sort := t.sort
   owe_zero h k := (t.owe_zero h k).symm
 
-@[simp] theorem symm_symm : t.symm.symm = t := rfl
-
 variable {t} {x x' : V.Pt} {y y' : W.Pt} {c c' : g.R}
 
 namespace Ticket
@@ -82,9 +78,6 @@ theorem d : x.d x' = y.d y' := by
   apply le_antisymm <;> apply Pt.d_le_of_owe_le <;> intro a _
   all_goals simp only [h.owe k,k.owe h,le_rfl]
 
-theorem d₁ : x.d₁ x' = y.d₁ y' := by
-  unfold Pt.d₁; rw [h.owe k,k.owe h]
-
 theorem le_iff : x ≤ x' ↔ y ≤ y' := by
   simpa using (show x.owe x' 0 = 0 ↔ y.owe y' 0 = 0 by rw [h.owe k])
 
@@ -114,8 +107,6 @@ variable (h : t.Link x y) (k : t.Link x' y')
 include h
 
 theorem symm : t.symm.Link y x := h
-theorem shift (a) : t.Link (x.shift a) (y.shift a) := t.shift h a
-
 theorem smul (a : g.R) : t.Link (a • x) (a • y) := by
   rcases lt_or_ge 0 a with p|p
   · simpa using t.scale h p
@@ -130,20 +121,6 @@ theorem add : t.Link (x + x') (y + y') := by
 
 theorem seg (a : g.R) : t.Link (x.seg x' a) (y.seg y' a) := by
   unfold Pt.seg; exact (h.smul _).add (k.smul _)
-
-private theorem lattice :
-    t.Link (x ⊓ x') (y ⊓ y') ∧ t.Link (x ⊔ x') (y ⊔ y') := by
-  obtain ⟨b,e,l,r,m⟩ := t.sort h k
-  have : b = 0 ∧ e = 0 := by constructor <;> cash [l.nonneg,r.nonneg]
-  rcases this with ⟨rfl,rfl⟩
-  exact ⟨l,r⟩
-
-theorem inf : t.Link (x ⊓ x') (y ⊓ y') := (lattice h k).1
-theorem sup : t.Link (x ⊔ x') (y ⊔ y') := (lattice h k).2
-
-omit k in
-theorem clip (a) : t.Link (x.clip a) (y.clip a) :=
-  (h.sup (t.const _)).inf (t.const _)
 
 end Link
 end Track

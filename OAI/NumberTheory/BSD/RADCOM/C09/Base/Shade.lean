@@ -1,11 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Star.BaseService
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Statement
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 
@@ -19,22 +21,23 @@ private def shift (G : QGroup) (n : ℕ) : Z G := Z.tau (-n)
 
 /-- Ordinary constants and shifted representatives. -/
 private structure Rich (L : Weaver W G) (p : Pan W U) : Prop where
-  kernel (c w P) :
-    p.Rep (W.η.ob (L.tape c w).obj)
-      (fun _ => (L.tape c w).ker P) ((L.tape c w).ker P)
-  diagonal (c w d v P) :
-    p.Rep (W.η.ob ((L.tape c w).obj * (L.tape d v).obj))
-      (fun _ => (L.tape c w).diag (L.tape d v) P) ((L.tape c w).diag (L.tape d v) P)
-  shade (c w) (P : Profile G) :
-    p.Rep (W.η.ob (L.tape c w).obj)
-      (fun n => (L.tape c w).ker (P.rt (shift G n))) ((L.shade c w).ker P)
+  kernel (c w P)
+    : p.Rep (W.η.ob (L.tape c w).obj) (fun _ => (L.tape c w).ker P) ((L.tape c w).ker P)
+  diagonal (c w d v P)
+    : p.Rep (W.η.ob ((L.tape c w).obj * (L.tape d v).obj))
+      (fun _ => (L.tape c w).diag (L.tape d v) P)
+      ((L.tape c w).diag (L.tape d v) P)
+  shade (c w) (P : Profile G)
+    : p.Rep (W.η.ob (L.tape c w).obj)
+      (fun n => (L.tape c w).ker (P.rt (shift G n)))
+      ((L.shade c w).ker P)
   clear (c w P) : W.Clear (L.tape c w).obj ((L.shade c w).ker P)
 
 private lemma early [FreeUl U] : Tendsto (shift G) U Z.early :=
   (Z.tendsto_tau_neg_early.comp tendsto_natCast_atTop_atTop).mono_left (FreeUl.le_atTop U)
 
 private lemma obtain_shift [FreeUl U] (p : Pan W U)
-    [C08.CoreTheory] {R : Rotor W G} [R.Law]
+    {R : Rotor W G} [R.Law]
     {T : Kernel W G} (h : T.Normal R) (P : Profile G) :
     ∃ X, p.Rep (W.η.ob T.obj) (fun n => T.ker (P.rt (shift G n))) X ∧
       W.Clear (p.ret.c.ob T.obj) X := by
@@ -42,7 +45,7 @@ private lemma obtain_shift [FreeUl U] (p : Pan W U)
   simp only [← h.toInput.tr_ker]
   exact (h.toInput.core P).cheap.comp early
 
-private lemma obtain_rich [W.Monster] [Pan.Theory] [C08.CoreTheory]
+private lemma obtain_rich [W.Monster] [Pan.Theory]
     (U : Ultrafilter ℕ) [FreeUl U] [L.Ready]
     {R : Rotor W G} [R.Law] (h : L.Normal R) (hb : ∀ w, (L.base w).Normal R) :
     ∃ z, ∃ p : Pan W U, Rich {L with second := z} p := by
@@ -86,7 +89,7 @@ private lemma Rich.full (r : Rich L p) (c w) :
   simpa only [(L.basic c w).ker_zero] using r.kernel c w 0
 
 section Shaded
-variable [C08.CoreTheory] {R : Rotor W G} [R.Law]
+variable {R : Rotor W G} [R.Law]
 
 /-- Transfer arbitrary (nonempty) meets through finite operations. -/
 private lemma meets_through_shift {ι : Type} [Nonempty ι] {f g : ι → W.G.Cut}
@@ -179,7 +182,7 @@ private lemma early_mass (P Q : Profile G) :
   rw [hs, Profile.mass_add, Profile.mass_rt]
 
 private lemma Rich.mixed (r : Rich L p) [FreeUl U]
-    [W.Scaled] [C08.StarTheory.{0}] [C08.PriceTheory]
+    [W.Scaled]
     {R : Rotor W G} [R.Law] [R.HasTapes] (h : L.Normal R) :
     Mixed L := by
   intro ι _ c E hE F H
@@ -200,14 +203,18 @@ private lemma Rich.mixed (r : Rich L p) [FreeUl U]
 
 end Mixed
 
-public theorem baseService [C08.StarTheory.{0}] [C08.PriceTheory]
-    [C08.CoreTheory] [Pan.Theory] : BaseService := by
-  constructor
-  intro W _ _ _ _ _ G hG R _ _ a ha hb L hbase hn hr
+/-- Volume and second-generation kernels from fixed tapes. -/
+public theorem exists_sky_link
+    [Pan.Theory]
+    {W : Coh} [W.Core] [W.Scaled] [W.Dense] [W.Trimmed] [W.Monster]
+    {G : QGroup} (hG : G.Full) (R : Rotor W G) [R.Law] [R.HasTapes]
+    {a : ℕ} (ha : 0 < a) (hb : Energy.PacketBound a R.price.cost)
+    (L : Weaver W G) (hbase : ∀ w, (L.base w).Normal R) (hn : L.Normal R) (hr : L.Ready)
+    : ∃ z, ∃ (S : Sky G a), Link { L with second := z } R S ∧ S.Basic := by
   let U := Ultrafilter.of (atTop : Filter ℕ)
   have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
   obtain ⟨z, p, r⟩ := obtain_rich U hn hbase
-  let L' := {L with second := z}
+  let L' := { L with second := z }
   have : L'.Ready := ⟨L.basic, L.algebra, L.clear_diag⟩
   have h : L'.Normal R := ⟨hn.normal⟩
   exact ⟨z, exists_sky hG ha hb h (r.shaded h) (r.mixed h)⟩

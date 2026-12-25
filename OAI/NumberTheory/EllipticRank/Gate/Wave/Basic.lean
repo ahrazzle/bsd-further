@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Pass
 
@@ -19,7 +20,7 @@ open Housing
 variable (t : Theater) (r : Shard)
 
 abbrev Spark := r.label → t.stock.Y → Dig
-def pump : Station t.C (t.Spark r) :=
+def pump : XStation t.C (t.Spark r) :=
   Apex.Drum.fuel (t.space r) (t.fire 0) _
 
 /-- Seat providing gate fuel. One bit for each fuel label on

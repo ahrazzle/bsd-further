@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Panel
@@ -10,7 +11,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi Input.pair Input.pairShape Input.reg Input.many Performance.rawWire snapshot sceneOf frameOf
 
@@ -107,7 +107,7 @@ lemma gaugeVol : z.feed.sz z.String = z.strings * z.view.width := by
   gstd
   have h : S.vol = (Shape.pi fun _ : F.T => P.Rim).vol :=
     Shape.vol_eq_of_iso F.read
-  rw [h, Shape.vol_pi,P.raw_vol,Gate.FSum.const]
+  rw [h, Shape.vol_pi,P.raw_vol,Housing.FS.const]
 
 lemma panel_strut (M : z.cfg.intGrid) :
     z.motor.strut M = (ℙᶠ(F.strut M) : z.Via z.String z.String) := by

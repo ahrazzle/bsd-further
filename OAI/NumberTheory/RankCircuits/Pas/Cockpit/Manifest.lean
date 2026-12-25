@@ -49,7 +49,5 @@ variable (a : Air S pencilWidthN T)
 
 @[internal] abbrev home : HP S (HFin volLong) := a.long (std 2)
 
-@[internal] abbrev extra : HP S (HFin volExtra) := a.wing (std 8) volExtra_dvd
-
 end Air
 end OAI.NumberTheory.RankCircuits.Pas

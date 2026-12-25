@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Tactic.LinearCombination
@@ -13,9 +14,9 @@ variable {X : Type*} [MetricSpace X]
 /-- Moving rays with quadratic Frobenius recurrence. -/
 structure Roll (o : X) (M : ℤ → ℝ → X → X) (θ C : ℝ) : Prop where
   /-- RMT only needs j≥0 (fills dummy M's arbitrarily at j<0). -/
-  recu : ∀ j, 0 ≤ j → ∀ x, M j x o = M (j+1) (2 * cos θ * x) (M (j+2) (-x) o)
+  recu : ∀ j, 0 ≤ j → ∀ x, M j x o = M (j + 1) (2 * cos θ * x) (M (j + 2) (-x) o)
   iso : ∀ j x, Isometry (M j x)
-  add : ∀ j x y, M j x (M j y o) = M j (x+y) o
+  add : ∀ j x y, M j x (M j y o) = M j (x + y) o
   speed : ∀ j x, dist (M j x o) o ≤ C * |x|
   comm0 : ∀ j x y, Function.Commute (M 0 y) (M j x)
   comm1 : ∀ j x y, Function.Commute (M 1 y) (M j x)
@@ -64,9 +65,8 @@ lemma beam_dist (a b c d : ℝ) :
   rfl
 
 lemma beam_speed (a b c d : ℝ) :
-    dist (beam o M a b) (beam o M c d) ≤ C * (|a-c| + |b-d|) := by
-  rw [h.beam_dist]
-  exact h.beam_speed0 ..
+    dist (beam o M a b) (beam o M c d) ≤ C * (|a-c| + |b-d|) :=
+  (h.beam_dist ..).trans_le (h.beam_speed0 ..)
 
 /-- Evaluate given any scalar-coordinate solution of the recurrence. -/
 lemma solve (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
@@ -89,11 +89,8 @@ lemma solve (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
   induction j using Int.induction_on with
   | zero =>
     norm_num
-    constructor
-    · intro x
-      rw [h0.1, h0.2, zero_mul, one_mul, h.beam_zero]
-    · intro x
-      rw [h1.1, h1.2, zero_mul, one_mul, h.zero_beam]
+    exact ⟨fun x => by rw [h0.1, h0.2, zero_mul, one_mul, h.beam_zero],
+      fun x => by rw [h1.1, h1.2, zero_mul, one_mul, h.zero_beam]⟩
   | succ n ih =>
     have hns : (n : ℤ) ∈ s := by rcases hs with rfl|rfl <;> simp
     obtain ⟨hp, hp'⟩ := ih hns
@@ -105,40 +102,40 @@ lemma solve (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     rw [red hp', ← hM n hns, hp]
   | pred n ih =>
     have hns : -(n:ℤ) ∈ s := by
-      rcases hs with rfl|rfl
-      · simp only [Set.mem_Ici] at hj ⊢
-        omega
-      · trivial
+      rcases hs with rfl|rfl <;> [(simp only [Set.mem_Ici] at hj ⊢; omega); trivial]
     obtain ⟨hp,hp'⟩ := ih hns
     have hbase : -(n:ℤ) - 1 + 1 = -n := by ring
     rw [← hbase] at hp hp'
     rw [add_assoc, one_add_one_eq_two] at hp'
-    refine ⟨?_, hp⟩
-    intro x
+    refine ⟨fun x => ?_, hp⟩
     rw [hM _ hj, hp', red hp]
 
 omit h in
 private lemma deg_sq (hθ : sin θ = 0) : cos θ ^ 2 = 1 := by
   simpa [hθ] using sin_sq_add_cos_sq θ
 
+omit h in
+private lemma deg_periodic (hθ : sin θ = 0) : Function.Periodic cos (2 * θ) := by
+  intro t
+  simp [cos_add, cos_two_mul_eq_one_sub, sin_two_mul, hθ]
+
 private lemma solve_deg (hθ : sin θ = 0)
     (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     (hM : ∀ j ∈ s, ∀ x, M j x o = M (j+1) (2 * cos θ * x) (M (j+2) (-x) o))
     {j : ℤ} (hj : j ∈ s) (x : ℝ) :
     M j x o = beam o M ((1-(j:ℝ)) * cos (j*θ) * x) (j * cos θ * cos (j*θ) * x) := by
+  have step (t : ℝ) : cos θ * cos (t + θ) = cos t := by
+    simpa [hθ, mul_comm] using (cos_sub (t + θ) θ).symm
   refine h.solve s hs hM (fun j => (1-(j:ℝ)) * cos (j*θ)) (fun j => j * cos θ * cos (j*θ))
     (by simp) ?_ ?_ ?_ j hj x
   · simpa [← sq] using deg_sq hθ
-  · intro k
+  all_goals
+    intro k
     push_cast
-    rw [show (↑k + 2) * θ = (k*θ + θ) + θ by ring, show (↑k + 1) * θ = k*θ + θ by ring]
-    simp only [cos_add, hθ]
-    linear_combination ((k:ℝ)-1) * cos (k*θ) * deg_sq hθ
-  · intro k
-    push_cast
-    rw [show (↑k + 2) * θ = (k*θ + θ) + θ by ring, show (↑k + 1) * θ = k*θ + θ by ring]
-    simp only [cos_add, hθ]
-    linear_combination -(k:ℝ) * cos θ * cos (k*θ) * deg_sq hθ
+    -- The cosine factors agree, leaving the midpoint identity for the affine coefficients.
+    rw [add_mul _ 2 θ, deg_periodic hθ _, add_mul _ 1 θ, one_mul,
+      mul_assoc 2, mul_left_comm (cos θ) _ (cos _), step]
+    ring
 
 private lemma beam_skew (hθ : sin θ = 0) (t : ℝ) : beam o M (-t) (t*cos θ) = o := by
   by_contra hne
@@ -150,16 +147,7 @@ private lemma beam_skew (hθ : sin θ = 0) (t : ℝ) : beam o M (-t) (t*cos θ) 
   let k : ℤ := 2 * n
   let x := t / (2*n)
   have ck : cos (k*θ) = 1 := by
-    clear hn hn0 x
-    induction n with
-    | zero => simp [k]
-    | succ n ih =>
-      dsimp [k]
-      push_cast
-      rw [show 2 * (↑n + 1) * θ = (2*n*θ + θ) + θ by ring]
-      simp only [cos_add, hθ, mul_zero, sub_zero]
-      rw [mul_assoc, ← sq, deg_sq hθ, mul_one]
-      simpa [k] using ih
+    simpa [k, mul_assoc, mul_left_comm] using (deg_periodic hθ).nat_mul_eq n
   have hx : (k:ℝ) * x = t := by
     dsimp [x, k]
     push_cast
@@ -190,11 +178,16 @@ private lemma formula (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     M j x o = beam o M (va θ (j*θ)*x) (vb θ (j*θ)*x) := by
   by_cases hθ : sin θ = 0
   · rw [h.solve_deg hθ s hs hM hj]
-    apply dist_eq_zero.mp
-    rw [h.beam_dist]
-    apply dist_eq_zero.mpr
-    simp only [va, vb, hθ, div_zero]
-    convert h.beam_skew hθ (j * cos (j*θ) * x) using 2 <;> ring
+    simp only [va, vb, hθ, div_zero, mul_zero, sub_zero, zero_mul]
+    let u := cos (j * θ) * x
+    let t := j * u
+    calc
+      _ = beam o M (u + -t) (0 + t * cos θ) := by
+        dsimp [t, u]
+        ring_nf
+      _ = beam o M u 0 := by
+        rw [← h.beam_add, h.beam_skew hθ]
+        rfl
   have add {f : ℝ → ℝ} (h : ∀ t, f (t-θ) + f (t+θ) = 2 * cos θ * f t) (j : ℤ) :
       f (j*θ) + f (↑(j+2) * θ) = 2 * cos θ * f (↑(j+1)*θ) := by
     rw [← h]
@@ -207,14 +200,13 @@ private lemma formula (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     simp [va, vb, sin_sub, sin_add, cos_sub, cos_add]
     ring
 
-theorem formula_nn (j : ℤ) (hj : 0 ≤ j) (x : ℝ) :
-    M j x o = beam o M (va θ (j*θ)*x) (vb θ (j*θ)*x) :=
+theorem formula_nn (j : ℤ) (hj : 0 ≤ j) (x : ℝ)
+    : M j x o = beam o M (va θ (j * θ) * x) (vb θ (j * θ) * x) :=
   h.formula _ (.inl rfl) h.recu j hj x
 
 theorem formula_all
-    (hM : ∀ j x, M j x o = M (j+1) (2 * cos θ * x) (M (j+2) (-x) o))
-    (j : ℤ) (x : ℝ) :
-    M j x o = beam o M (va θ (j*θ)*x) (vb θ (j*θ)*x) :=
+    (hM : ∀ j x, M j x o = M (j + 1) (2 * cos θ * x) (M (j + 2) (-x) o)) (j : ℤ) (x : ℝ)
+    : M j x o = beam o M (va θ (j * θ) * x) (vb θ (j * θ) * x) :=
   h.formula _ (.inr rfl) (fun j _ => hM j) j trivial x
 
 end Roll

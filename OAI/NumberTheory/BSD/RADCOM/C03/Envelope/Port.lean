@@ -1,13 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Charge
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Build
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
 
 /-!
 # Passing to the abelian category
@@ -339,15 +344,15 @@ public theorem Seaworthy.port
     [B.Reg] [B.Biexact]
     {Q : B.Map G} [Q.Total] [Q.PP] [Q.Sym] [Q.Faithful]
     {d : B.Ob → ℝ} (h : Seaworthy Q d)
-    [AbelTheory] [Coh.Strictifier] :
+    :
     ∃ (O : Coh.Over G) (_ : O.coh.Strict), Nonempty (Port O.coh Q d) := by
   let := regRectangle B
   obtain ⟨D, _, _, _, _, j, _, _, _, _, _, _, _, _, _, inj, -⟩ :=
-    AbelTheory.tensor B
-  obtain ⟨η, _, _, e⟩ := AbelTheory.extend j Q inj.injOn (by intros; wt)
-  obtain ⟨_, s⟩ := AbelTheory.extend_sym e
+    Sheet.Abel.tensor B
+  obtain ⟨η, _, _, e⟩ := Sheet.Abel.extend j Q inj.injOn (by intros; wt)
+  obtain ⟨_, s⟩ := Sheet.Abel.extend_sym e
   obtain ⟨q, qd⟩ := h.add.charge
-  obtain ⟨w,v,-⟩ := AbelTheory.charge j q
+  obtain ⟨w,v,-⟩ := Sheet.Abel.charge j q
   let l : Launch Q d D := {
     ready := h
     j := j
@@ -360,7 +365,7 @@ public theorem Seaworthy.port
       rw [← qd, Charge.obj, ← j.cut_fullT]
       exact v (j.dom_all X) le_rfl
   }
-  obtain ⟨r⟩ := Coh.Strictifier.present l.over.coh
+  obtain ⟨r⟩ := l.over.coh.exists_replacement
   exact ⟨r.o, r.strict, ⟨replace l.port r⟩⟩
 
 public section

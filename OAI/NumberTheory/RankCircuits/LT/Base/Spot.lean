@@ -12,11 +12,11 @@ private def orbitSetoid (K : Type) [Field K] (r : Row) : Setoid (Emb K) where
   r a b := ∃ g, airLoc r g • a = b
   iseqv := {
     refl a := ⟨1, by simp⟩
-    symm := by rintro a _ ⟨g,rfl⟩; exact ⟨g⁻¹, by simp⟩
-    trans := by rintro a _ _ ⟨g,rfl⟩ ⟨h,rfl⟩; exact ⟨h*g, by simp [mul_smul]⟩ }
+    symm := by rintro a _ ⟨g, rfl⟩; exact ⟨g⁻¹, by simp⟩
+    trans := by rintro a _ _ ⟨g, rfl⟩ ⟨h, rfl⟩; exact ⟨h * g, by simp [mul_smul]⟩
+  }
 
-def Spot (K : Type) [Field K] [NumberField K] (r : Row) : Type :=
-  Quotient (orbitSetoid K r)
+def Spot (K : Type) [Field K] [NumberField K] (r : Row) : Type := Quotient (orbitSetoid K r)
 
 namespace Spot
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
@@ -43,7 +43,8 @@ def fiber : Finset (Emb K) := Finset.univ.filter fun a => of r a = v
 
 @[simp] lemma mem_fiber (a : Emb K) : a ∈ v.fiber ↔ of r a = v := by simp [fiber]
 
-@[expose] def deg : ℕ := v.fiber.card
+@[expose]
+def deg : ℕ := v.fiber.card
 lemma deg_pos : 0 < v.deg := Finset.card_pos.mpr ⟨v.rep, by simp⟩
 
 lemma sum_deg (K : Type) [Field K] [NumberField K] (r : Row) :
@@ -73,19 +74,22 @@ lemma under_comp {M : Type} [Field M] [NumberField M] (f : K →+* L) (g : L →
   (under_of r f (w.rep.comp g)).symm
 
 private def layer : IntermediateField (Ground r) (Air r) :=
-  Subalgebra.IsAlgebraic.toIntermediateField (S :=
-    ({B.eval r v.rep with commutes' := fun _ => B.algebraMap_apply ..} :
-      B K r →ₐ[Ground r] Air r).range) (fun _ _ => Algebra.IsAlgebraic.isAlgebraic _)
+  Subalgebra.IsAlgebraic.toIntermediateField
+    (S :=
+      ({ B.eval r v.rep with commutes' := fun _ => B.algebraMap_apply .. }
+        : B K r →ₐ[Ground r] Air r).range)
+    (fun _ _ => Algebra.IsAlgebraic.isAlgebraic _)
 
 def F : Type := layer v
 
-@[no_expose] instance : NormedField v.F := inferInstanceAs (NormedField (layer v))
-@[no_expose] instance : NormedAlgebra (Ground r) v.F :=
-  inferInstanceAs (NormedAlgebra (Ground r) (layer v))
+@[no_expose]
+instance : NormedField v.F := inferInstanceAs (NormedField (layer v))
+@[no_expose]
+instance : NormedAlgebra (Ground r) v.F := inferInstanceAs (NormedAlgebra (Ground r) (layer v))
 
 def embed : v.F →+* Air r := (layer v).val.toRingHom
 
-def read : B K r →+* v.F := (B.eval r v.rep).codRestrict (layer v) (fun x => ⟨x,rfl⟩)
+def read : B K r →+* v.F := (B.eval r v.rep).codRestrict (layer v) (fun x => ⟨x, rfl⟩)
 
 lemma embed_read (x : B K r) : v.embed (v.read x) = x v.rep := by rfl
 lemma norm_embed (x : v.F) : ‖v.embed x‖ = ‖x‖ := by rfl
@@ -109,12 +113,13 @@ instance : CharZero v.F := v.embed.charZero
 
 instance : NontriviallyNormedField v.F where
   non_trivial := by
-    obtain ⟨c,h⟩ := NormedField.exists_one_lt_norm (Ground r)
+    obtain ⟨c, h⟩ := NormedField.exists_one_lt_norm (Ground r)
     exact ⟨algebraMap (Ground r) v.F c, by simpa⟩
 
 instance : FiniteDimensional (Ground r) v.F :=
-  .of_surjective ({v.read with commutes' := v.read_algebraMap} :
-    B K r →ₐ[Ground r] v.F).toLinearMap v.read_surjective
+  .of_surjective
+    ({ v.read with commutes' := v.read_algebraMap } : B K r →ₐ[Ground r] v.F).toLinearMap
+    v.read_surjective
 
 instance : ProperSpace v.F := FiniteDimensional.proper (Ground r) _
 instance : MeasurableSpace v.F := borel _

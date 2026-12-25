@@ -14,7 +14,6 @@ Flights, forgetting trimming data.
 
 open Filter OAI.NumberTheory.RankCircuits
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
-open scoped Classical
 
 namespace OAI.NumberTheory.BSD.RADCOM.Flight
 open Dusk
@@ -79,7 +78,8 @@ lemma ledger_wire [Finite α] [Nonempty α] (a : S.Site) :
 
 end ledger
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   (D : TPM.Deck E) (d : ℝ) (ι : Plane →ₗᵢ[ℝ] FloorSpace E) (a : FloorSpace E)
 
 /-- Scale to physical units, place at the given anchor, then take the ledger. -/

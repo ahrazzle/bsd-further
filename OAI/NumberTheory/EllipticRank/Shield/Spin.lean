@@ -8,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Shield.Return
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Deck
 variable {plain : Bool} {z : Plates plain} [HIdx z.L] (t : Deck z)
@@ -18,8 +17,6 @@ abbrev back := z.spin t.f t.label t.negative
 
 abbrev gw (s) : (t.sep s).End := z.brY s t.p .sep .sep t.spin
 abbrev hw (s) : (t.sep s).End := z.brY s t.p .sep .sep t.back
-
-@[legal] lemma legal_hw : Legal t.hw := by unfold hw; legal
 
 open Classical
 
@@ -89,8 +86,6 @@ end
 
 /-- Walk twisted before clearing. -/
 abbrev tilt (s) := (t.R s).comp ((t.hw s).comp (t.change s))
-omit [Pages z] in
-@[legal] lemma legal_tilt : Legal t.tilt := by unfold tilt; legal
 
 lemma trim_tilt (i) :
     (t.trim i).comp (t.tilt t.s) = (t.tilt (t.cut i)).comp (t.trim i) := by

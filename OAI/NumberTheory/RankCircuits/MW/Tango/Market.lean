@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Tango.Burst
 
@@ -9,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Tango
 open scoped OAI.NumberTheory.RankCircuits.Tally
 open Finset Axis
 
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Finset ι}
@@ -213,12 +213,8 @@ lemma Post.lower (p : M.Post y L J) (f : M.Live W y) (hz : Admits M.R z)
   have gap : h+h' < 2*s+2*mass z*q := by cash
   obtain ⟨d,hd,gd⟩ := f.nearLower s hs1
   obtain ⟨e,he,ge⟩ := p.near q hq1
-  obtain ⟨m,hm0,hm1⟩ : ∃ m : ℝ, 0 < m ∧ m*(h+h') < mass z*(min d e)^2 := by
-    by_cases hh : 0 < h+h'
-    · obtain ⟨m,pos,lt⟩ := exists_between
-        (by cash only [hh,hd,he,hm] : 0 < mass z*(min d e)^2/(h+h'))
-      exact ⟨m,pos,(lt_div_iff₀ hh).mp lt⟩
-    exact ⟨1, by cash only, by cash only [hd,he,hm,hh]⟩
+  obtain ⟨m,hm0,hm1⟩ := exists_pos_mul_lt
+    (mul_pos hm (pow_pos (lt_min hd he) 2)) (h+h')
   obtain ⟨x,H,T,hH,hT,bg⟩ := M.bg f.val L y (fun _ : Unit => 1)
     (fun _ => z) (fun _ => y) (fun _ => h) (fun _ => h') m 2 (2*mass z)
     (fun _ => ⟨hz, p.reg, h1⟩) (fun _ => ⟨hz.neg, p.reg, h2⟩)
@@ -240,13 +236,10 @@ lemma Post.parity (p : M.Post y L J) (f : M.Live W y) (hz : Admits M.R z) :
     refine le_antisymm ?_ (p.lower f hz hm f₁.price f₂.price)
     obtain ⟨_,_,h1,h2,h⟩ := p.koszul _ _ _ f.val hz f.price
     exact (add_le_add (spot_le f₁.val h1) (spot_le f₂.val h2)).trans h
-  have zz : z = 0 := by
-    ext i
-    have : z i ^ 2 ≤ mass z := single_le_sum (f := fun j => z j ^ 2)
-      (fun _ _ => sq_nonneg _) (mem_univ i)
-    rw [Pi.zero_apply]; cash
+  have hm0 := le_antisymm (not_lt.mp hm) (mass_nonneg z)
+  have zz : z = 0 := funext fun i => (sum_sq_eq_zero_iff univ z).mp hm0 i (mem_univ i)
   have pe : push L z = 0 := by ext; simp [push,zz]
-  rw [push_neg,pe,neg_zero,add_zero,zz,mass_zero]; cash only
+  simp [push_neg,pe,hm0,two_mul]
 
 def slope (M : Market ι X) (W : Mark ι) (y : X) (L : Pole ι) (z : ι → ℝ) (J : ℝ) : ℝ :=
   M.spot (W + push L z) y - M.spot W y - mass z*J
@@ -265,21 +258,10 @@ lemma Post.quad (p : M.Post y L J) (f : M.Live W y) (hz : Admits M.R z) (n : ℕ
     rw [Nat.cast_one,one_smul]; cash unfold [slope]
   | more n hn hn' =>
     have s := p.parity (p.add f (hz.smul (natCast_mem M.R (n+1)))) hz
-    have add :
-        W + push L (((n+1:ℕ):ℝ) • z) + push L z =
-        W + push L (((n+2:ℕ):ℝ) • z) := by
-      rw [push_smul,push_smul]
-      ext i j
-      simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul]
-      cash only
-    have sub :
-        W + push L (((n+1:ℕ):ℝ) • z) + push L (-z) =
-        W + push L ((n:ℝ) • z) := by
-      rw [push_smul,push_smul,push_neg]
-      ext i j
-      simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,Pi.neg_apply]
-      cash only
-    rw [add,sub,hn,hn'] at s
+    have step (k : ℕ) :
+        W + push L (((k+1:ℕ):ℝ) • z) = W + push L ((k:ℝ) • z) + push L z := by
+      rw [push_smul,push_smul,Nat.cast_succ,add_smul,one_smul,add_assoc]
+    rw [← step (n+1),hn',push_neg,step n,add_neg_cancel_right,hn] at s
     cash only [s]
 
 
@@ -290,9 +272,7 @@ lemma Post.slope_bound (p : M.Post y L J) (f : M.Live W y) (hz : Admits M.R z)
   have hw : Admits M.R w := hz.smul hi
   have bd : |M.slope W y L w J| ≤ M.spot W y + mass w * J := by
     cash -zeta only [p.parity f hw,(p.add f hw).nn,(p.add f hw.neg).nn] unfold [slope]
-  have wz : (n:ℝ) • w = z := by
-    unfold w
-    rw [smul_smul,mul_inv_cancel₀ hn.ne',one_smul]
+  have wz : (n:ℝ) • w = z := smul_inv_smul₀ hn.ne' z
   have eq : M.slope W y L z J = n*M.slope W y L w J := by
     conv_lhs => rw [← wz]
     rw [slope,p.quad f hw,mass_smul (n:ℝ) w]
@@ -310,14 +290,14 @@ lemma slope_blend (fx : M.Live W x) (fy : M.Live W y) (fu : M.Live W u)
       (1-t)*M.slope W x L z J + t*M.slope W y L z J := by
   have one (w : ι → ℝ) (hw : Admits M.R w) :
       M.slope W u L w J ≤ (1-t)*M.slope W x L w J + t*M.slope W y L w J := by
-    let gap := M.slope W u L w J - ((1-t)*M.slope W x L w J + t*M.slope W y L w J)
     by_contra! fail
-    have pos : 0 < gap := sub_pos.mpr fail
-    obtain ⟨n,hn⟩ := exists_nat_gt (((1-t)*M.spot W x + t*M.spot W y - M.spot W u)/gap)
+    have pos := sub_pos.mpr fail
+    obtain ⟨n,hn⟩ := exists_lt_nsmul pos ((1-t)*M.spot W x + t*M.spot W y - M.spot W u)
+    rw [nsmul_eq_mul] at hn
     have nw := hw.smul (natCast_mem M.R n)
     have cv := spot_blend (px.add fx nw) (py.add fy nw) hb
     rw [pu.quad fu hw,px.quad fx hw,py.quad fy hw] at cv
-    cash only [cv,(div_lt_iff₀ pos).mp hn]
+    cash only [cv,hn]
   refine le_antisymm (one z hz) ?_
   have h := one _ hz.neg
   rw [pu.neg fu hz,px.neg fx hz,py.neg fy hz] at h
@@ -335,10 +315,11 @@ lemma extend (fx : M.Live W x) (px : M.Post x L J) (hz : Admits M.R z)
   let ε := |M.slope W x L z J| / 8
   have he : 0 < ε := by cash
   have cost : 0 ≤ mass z*J := mul_nonneg (mass_nonneg _) px.pos
-  obtain ⟨n,hn,hi,hs⟩ := M.fine (ε / (mass z*J+1)) (by cash -zeta only [cost,he])
+  have denom : 0 < mass z*J+1 := by cash only [cost]
+  obtain ⟨n,hn,hi,hs⟩ := M.fine (ε / (mass z*J+1)) (div_pos he denom)
   have he' : (n:ℝ)⁻¹*(mass z*J) ≤ ε := by
-    cash -zeta only [hn, (lt_div_iff₀ (by cash only [cost] : 0 < mass z*J+1)).mp hs]
-  obtain ⟨u,y,hb,iu,iy,pu,py⟩ := cheap (ε / n) (by cash -zeta only [he,hn])
+    cash -zeta only [hn, (lt_div_iff₀ denom).mp hs]
+  obtain ⟨u,y,hb,iu,iy,pu,py⟩ := cheap (ε / n) (div_pos he hn)
   have fu : M.Live W u := ⟨fx.val,_,iu⟩
   have fy : M.Live W y := ⟨fx.val,_,iy⟩
   cash only [pu.slope_bound fu hz hn hi,py.slope_bound fy hz hn hi,

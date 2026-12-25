@@ -178,10 +178,6 @@ variable {z w : ℕ → KB} {r : RP}
 lemma realizes_one : Realizes g 0 1 :=
   ⟨Bill.over_zero, Bill.deg_zero, sc_one, fun _ => one_ne_zero, sc_one⟩
 
-lemma Realizes.inv (h : Realizes g a z) : Realizes g (-a) z⁻¹ :=
-  ⟨h.over.neg, by simp [h.deg], h.based.sc_inv, fun D => inv_ne_zero (h.nz D),
-    h.pays.sc_inv h.deg.le⟩
-
 lemma Realizes.mul (h : Realizes g a z) (k : Realizes g b w) :
     Realizes g (a+b) (z*w) :=
   ⟨h.over.add k.over, by simp [h.deg,k.deg], sc_mul h.based k.based,

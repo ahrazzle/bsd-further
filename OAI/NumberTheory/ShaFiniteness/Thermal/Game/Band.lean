@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Game.Basic
@@ -73,8 +74,10 @@ lemma Band.perturb (b : g.Band I s t) {e} (h : Near g g' e) :
 lemma band_zero (h : g.a = g.b) : g.Band I 0 0 := by
   constructor <;> [rw [opt_snd]; rw [opt_fst]] <;> simp [d_obj, h]
 
-/-- Change of normalization: moving the score origin to r
-and scaling both masses by c. -/
+/--
+Change of normalization: moving the score origin to r
+and scaling both masses by c.
+-/
 structure Rebase (g g' : Game p L) (r c : ℝ) : Prop where
   pos : 0 < c
   a (J : Seg L) : J.d g'.a = c * exp (r / ρ p) * J.d g.a

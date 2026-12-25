@@ -17,14 +17,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
 
 variable {L : Type*} [RankLat L] {c k : ℝ}
 
 section
 
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PartialOrder V]
-  [One V] {d e : Deg L V} {x : F L} {U : L}
+variable
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PartialOrder V] [One V]
+  {d e : Deg L V} {x : F L} {U : L}
 
 namespace EBound
 variable (h : d.EBound c)

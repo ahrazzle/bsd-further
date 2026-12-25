@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Perturb
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Compress
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Diagonal
+import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Noise
 
 /-!
 
@@ -77,14 +79,14 @@ theorem spend (u : Line) (w : Col r d.m) {ε : ℝ} (he : 0 < ε) :
 theorem avg_errLoss :
     avg (gauss _) (d.errLoss p) ≤ p.lossCap d.m (5 * Real.sqrt d.m) := by
   unfold errLoss lossAvg
-  rw [avg_comm (by fun_prop), ← avg_const d.μ (p.lossCap ..)]
-  apply avg_mono_ae (by fun_prop) (by fun_prop)
-  refine d.law.support.mono fun X hX => p.avg_loss d.mp hX.1 ?_
+  rw [avg_comm (by fun_prop)]
+  refine d.mean_le (by fun_prop) fun X hp hX => p.avg_loss d.mp hp ?_
   apply (norm_sub_le ..).trans
   have h : ‖X‖ ≤ 4 * Real.sqrt d.m := by
     apply le_of_sq_le_sq _ (by positivity)
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
-    norm_num only; exact hX.2
+    norm_num only
+    exact hX
   rw [← Real.sqrt_sq (norm_nonneg (1 : Mat d.m)), mat_one_sq]
   linarith only [h]
 
@@ -92,22 +94,12 @@ omit [A.Valid] in
 theorem avg_errMass :
     avg (gauss _) (d.errMass p) ≤ 16 * d.m * p.S := by
   unfold errMass mass
-  rw [avg_comm (by fun_prop), ← avg_const d.μ (16 * d.m * p.S)]
-  apply avg_mono_ae (by fun_prop) (by fun_prop)
-  refine d.law.support.mono fun X hX => ?_
+  rw [avg_comm (by fun_prop)]
+  refine d.mean_le (by fun_prop) fun X _ hX => ?_
   rw [p.avg_design]
-  exact mul_le_mul_of_nonneg_right hX.2 p.S_nn
+  exact mul_le_mul_of_nonneg_right hX p.S_nn
 
 end Dial
-
-/-- Choose dial sequences. -/
-theorem HasNoise.dials (h : HasNoise) :
-    ∃ d : ℕ → Dial, Tendsto (fun n => (d n).n) atTop atTop ∧
-      Tendsto (fun n => (d n).δ) atTop (𝓝 0) := by
-  obtain ⟨δ, hδ, h⟩ := h
-  refine ⟨fun n => ⟨n+1, Nat.succ_pos _, δ (n+1),
-    (h _ (Nat.succ_pos _)).1, (h _ (Nat.succ_pos _)).2.some⟩,
-    tendsto_add_atTop_nat 1, hδ.comp (tendsto_add_atTop_nat 1)⟩
 
 variable {A : ℕ → Arena κ} [∀ n, (A n).Valid]
   {r : ℕ → ℕ} {u : Line} {p : Plans A r}
@@ -119,9 +111,8 @@ structure Slow (u : Line) (p : Plans A r) (d : ℕ → Dial) : Prop extends Bala
   loss : u.g (fun n => (d n).m * (p n).lossCap (d n).m (5 * Real.sqrt (d n).m)) ≺ 1
   fast : u.g (fun n => (d n).m * ((p n).calibration false + (p n).calibration true)) ≺ 1
 
-theorem Balanced.slow (b : Balanced u p) (h : HasNoise) :
-    ∃ d, Slow u p d := by
-  obtain ⟨d, hg, hs⟩ := h.dials
+theorem Balanced.slow (b : Balanced u p) : ∃ d, Slow u p d := by
+  obtain ⟨d, hg, hs⟩ := Perturb.dials
   have : ∀ᶠ k in u.diag atTop, Slow u p (fun n => d (k n)) := by
     have hl (m : ℕ) :
         u.g (fun n => m * (p n).lossCap m (5 * Real.sqrt m)) ≺ 1 := by

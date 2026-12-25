@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
+public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Sigma
 
@@ -10,10 +12,7 @@ Implementation via long exact sequence for restriction and for a split sequence.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.AG.Kernel
-
-open Space
 
 private lemma split_koszul {R : Type*} [CommRing R] {u v : R} (h : IsCoprime u v) :
     let f : Matrix (Fin 2) Unit R := .of fun i _ => ![-v,u] i
@@ -32,8 +31,8 @@ private lemma split_koszul {R : Type*} [CommRing R] {u v : R} (h : IsCoprime u v
     simpa [Matrix.mul_apply, Fin.sum_univ_two, mul_comm] using e
   · simp
 
-private lemma lift_pair
-    {A : Type} [CommRing A] {X : Space A} [X.Admissible]
+/-- Lifting against a coprime pair, by the Koszul sequence. -/
+public theorem exists_mul_add_mul {A : Type} [CommRing A] {X : Space A} [X.Admissible]
     {L M N : Line X} {u v x : X.Fn}
     (hu : u ∈ L.sects) (hv : v ∈ M.sects) (h : Bpf u v)
     (hac : (N-L-M).Acyclic) (hx : x ∈ N.sects) :
@@ -70,24 +69,31 @@ private lemma lift_pair
   rw [e, Matrix.mul_apply, Fin.sum_univ_two]
   rfl
 
-public theorem divLES : DivLES where
-  div {A} _ {X} _ {L M} {u x} hu h hx hz := by
-    have hm : u ∈ (M-(M-L)).sects := by rwa [sub_sub_cancel]
-    obtain ⟨z,e⟩ := (Line.exact_divisor hm (h.divisor hu) ⟨x,hx⟩).mp (Subtype.ext hz)
-    exact ⟨z.val,z.property,congrArg Subtype.val e.symm⟩
-  cut {A} _ {X} _ {L M} {u} hu h hac hac' := by
-    have hm : u ∈ (M-(M-L)).sects := by rwa [sub_sub_cancel]
-    have hd := h.divisor hu
-    refine ⟨(hd.chartAffine hu).admissible, ?_, ?_⟩
-    · have hles := Line.les hm hd
-      intro n hn
-      have hsurj : Function.Surjective (M.Hpull (L.V hu).ι n) :=
-        fun y => (hles.exact_c n y).mp ((hac' _ n.succ_ne_zero).elim _ _)
-      have := hac n hn
-      exact hsurj.subsingleton
-    · intro y hy
-      obtain ⟨z,hz⟩ := Line.Γpull_surjective_of_divisor hm hd (hac' _ (by decide)) ⟨y,hy⟩
-      exact ⟨z.val,z.property,congrArg Subtype.val hz⟩
-  bpf := lift_pair
+variable {A : Type} [CommRing A] {X : Space A} [X.Admissible] {L M : Line X}
+
+/-- Division by a Cartier section if vanishing everywhere on its locus. -/
+public theorem exists_eq_mul {u x : X.Fn} (hu : u ∈ L.sects) (h : X.Cartier u) (hx : x ∈ M.sects)
+    (hz : (L.V hu).ι.comap x = 0) : ∃ y ∈ (M - L).sects, x = u * y := by
+  have hm : u ∈ (M - (M - L)).sects := by rwa [sub_sub_cancel]
+  obtain ⟨z, e⟩ := (Line.exact_divisor hm (h.divisor hu) ⟨x, hx⟩).mp (Subtype.ext hz)
+  exact ⟨z.val, z.property, congrArg Subtype.val e.symm⟩
+
+/-- Restriction surjectivity, acyclicity. -/
+public theorem restrict_wall {u : X.Fn} (hu : u ∈ L.sects) (h : X.Cartier u) (hac : M.Acyclic)
+    (hac' : (M - L).Acyclic) :
+    (L.V hu).space.Admissible ∧ (M.pull (L.V hu).ι).Acyclic
+      ∧ ∀ y ∈ (M.pull (L.V hu).ι).sects, ∃ z ∈ M.sects, (L.V hu).ι.comap z = y := by
+  have hm : u ∈ (M - (M - L)).sects := by rwa [sub_sub_cancel]
+  have hd := h.divisor hu
+  refine ⟨(hd.chartAffine hu).admissible, ?_, ?_⟩
+  · have hles := Line.les hm hd
+    intro n hn
+    have hsurj : Function.Surjective (M.Hpull (L.V hu).ι n) := fun y =>
+      (hles.exact_c n y).mp ((hac' _ n.succ_ne_zero).elim _ _)
+    have := hac n hn
+    exact hsurj.subsingleton
+  · intro y hy
+    obtain ⟨z, hz⟩ := Line.Γpull_surjective_of_divisor hm hd (hac' _ (by decide)) ⟨y, hy⟩
+    exact ⟨z.val, z.property, congrArg Subtype.val hz⟩
 
 end OAI.NumberTheory.BSD.RADCOM.AG.Kernel

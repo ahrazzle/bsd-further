@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Window
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Book
@@ -17,8 +18,7 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set
 
 variable [FlagTheory.{1}] {L : Type 1} [RankLat L]
 
-def Splits (t : Set (F L)) (X Y : L) : Prop :=
-  ∃ p, Parts ⟨X,Y⟩ p ∧ ∀ s ∈ p, s.Tracks t
+def Splits (t : Set (F L)) (X Y : L) : Prop := ∃ p, Parts ⟨X, Y⟩ p ∧ ∀ s ∈ p, s.Tracks t
 
 variable {t : Set (F L)} {X Y Z : L}
 
@@ -90,17 +90,15 @@ end Seal
 
 variable {g n : ℕ}
 
-def panel (n : ℕ) (j : Scale g) (b m : ℕ) : Set (Coord g n) :=
-  {r | r.x ∈ (band n j b m).set}
+def panel (n : ℕ) (j : Scale g) (b m : ℕ) : Set (Coord g n) := {r | r.x ∈ (band n j b m).set}
 
 structure ShapeLaw (A : Atlas g n L) (j : Scale g) (f : Target g n L) : Prop where
   cap (l b m) : B01 (f l b m)
-  level (l) (b : Fin n) (m : Fin (grids g n)) {x : ℝ} (hx : x ∈ UnitBand) :
-    A.Has l (simplex j b m x) (cut (f l b m) x)
+  level (l) (b : Fin n) (m : Fin (grids g n)) {x : ℝ} (hx : x ∈ UnitBand)
+    : A.Has l (simplex j b m x) (cut (f l b m) x)
 
 /-- A panel does not split the cell. -/
-def UniformFor {α : Type*} (c p : Set α) : Prop :=
-  ∀ r ∈ c, r ∈ p → c ⊆ p
+def UniformFor {α : Type*} (c p : Set α) : Prop := ∀ r ∈ c, r ∈ p → c ⊆ p
 
 omit [FlagTheory] in
 lemma UniformFor.mono {α : Type*} {c p : Set α} (u : UniformFor c p) {d} (sub : d ⊆ c) :
@@ -108,8 +106,9 @@ lemma UniformFor.mono {α : Type*} {c p : Set α} (u : UniformFor c p) {d} (sub 
   fun r hr hp => sub.trans (u r (sub hr) hp)
 
 /-- Root-level data for splitting: all simplex levels under component Z. -/
-structure Hood (A : Atlas g n L) (j : Scale g) (f : Target g n L)
-    (l : Labs g n) (b : Fin n) (E Z : L) : Prop where
+structure Hood
+    (A : Atlas g n L) (j : Scale g) (f : Target g n L) (l : Labs g n) (b : Fin n) (E Z : L)
+    : Prop where
   atlas : A.Ok
   law : ShapeLaw A j f
   room : Window.root.Room E Z
@@ -186,8 +185,7 @@ end Hood
 
 /-- Bin membership in a band is unambiguous on this set. -/
 def Clear (j : Scale g) (b : Fin n) (d : Set (Coord g n)) : Prop :=
-  ∀ r ∈ d, ∀ m m' : Fin (grids g n),
-    r ∈ panel n j b m → r ∈ panel n j b m'
+  ∀ r ∈ d, ∀ m m' : Fin (grids g n), r ∈ panel n j b m → r ∈ panel n j b m'
 
 lemma Hood.seal {A : Atlas g n L} {j : Scale g} {f l b E} (h : Hood A j f l b E Z)
     {d z} (hx : A.Has l d X) (hz : A.Has l z Z)
@@ -216,22 +214,22 @@ variable {k : ℕ}
 structure Align (B : Book L g n k) (r : Frame g n k) (D : Demand g n k) (U : L) : Prop where
   central (x) : (B.central r x).Valid ∧ (B.central r x).hi ≤ U
   marker (b) : (B.marker r b).Valid ∧ (B.marker r b).hi ≤ U
-  probe {i p a} : D i p a → ∀ z, ((B.probe r i p a).slot z).Valid ∧
-    ((B.probe r i p a).slot z).hi ≤ U
+  probe {i p a}
+    : D i p a → ∀ z, ((B.probe r i p a).slot z).Valid ∧ ((B.probe r i p a).slot z).hi ≤ U
   cc {x y} : x ≠ y → (B.central r x).Apart (B.central r y)
   mm {b c} : b ≠ c → (B.marker r b).Apart (B.marker r c)
   mc (b x) : (B.marker r b).Apart (B.central r x)
   pc {i p a} : D i p a → ∀ z x, ((B.probe r i p a).slot z).Apart (B.central r x)
   pm {i p a} : D i p a → ∀ z b, ((B.probe r i p a).slot z).Apart (B.marker r b)
-  pp {i i' p q a b} : D i p a → D i' q b → (⟨i,p⟩ : Addrs g n k) ≠ ⟨i',q⟩ →
-    (B.probe r i p a).Apart (B.probe r i' q b)
-  within {i p a} : D i p a → ∀ {y z}, y ≠ z →
-    ((B.probe r i p a).slot y).Apart ((B.probe r i p a).slot z)
+  pp {i i' p q a b}
+    : D i p a → D i' q b → (⟨i, p⟩ : Addrs g n k) ≠ ⟨i', q⟩
+      → (B.probe r i p a).Apart (B.probe r i' q b)
+  within {i p a}
+    : D i p a → ∀ {y z}, y ≠ z → ((B.probe r i p a).slot y).Apart ((B.probe r i p a).slot z)
 
 namespace Align
 
-variable {B : Book L g n k} {r : Frame g n k} {D : Demand g n k} {U}
-  (h : B.Align r D U)
+variable {B : Book L g n k} {r : Frame g n k} {D : Demand g n k} {U} (h : B.Align r D U)
 include h
 
 omit [FlagTheory] in

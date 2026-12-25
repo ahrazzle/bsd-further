@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Theater
 
@@ -21,7 +22,7 @@ variable {r s t : Shard}
 abbrev I (u : Lift r s) := u.fiber.label
 
 abbrev one (r : Shard) : Lift r r where
-  fiber := {label := Unit}
+  fiber := { label := Unit }
   coord := (Equiv.uniqueProd _ Unit).symm
 
 abbrev repeatBy (r f : Shard) : Lift r (f.prod r) where
@@ -30,12 +31,11 @@ abbrev repeatBy (r f : Shard) : Lift r (f.prod r) where
 
 abbrev trans (u : Lift r s) (v : Lift s t) : Lift r t where
   fiber := v.fiber.prod u.fiber
-  coord := v.coord.trans <|
-    (.trans (.prodCongr (.refl _) u.coord) (Equiv.prodAssoc ..).symm)
+  coord := v.coord.trans <| (.trans (.prodCongr (.refl _) u.coord) (Equiv.prodAssoc ..).symm)
 
 /-- Equal up to reindexing fibers (same relabeling across the base). -/
 def Same (u v : Lift r s) : Prop :=
-  ∃ e : u.I ≃ v.I, ∀ a, v.coord a = (e (u.coord a).1,(u.coord a).2)
+  ∃ e : u.I ≃ v.I, ∀ a, v.coord a = (e (u.coord a).1, (u.coord a).2)
 
 lemma common {J : Type} [Finite J] {s : J → Shard} (u : (j : J) → Lift r (s j)) :
     ∃ (t : Shard) (v : Lift r t), ∀ j, ∃ w, ((u j).trans w).Same v := by
@@ -72,10 +72,9 @@ variable {r s : Shard} {t : Stage} (u : Lift r s)
 def rep (t : Stage) : t.RowLabel s ≃ u.I × t.RowLabel r :=
   (Equiv.prodCongr u.coord (.refl _)).trans (.prodAssoc ..)
 
-abbrev glue (a : Shape (t.g r)) :
-    (u.I → a.Label) ≃+ (t.adjust s a).Label where
+abbrev glue (a : Shape (t.g r)) : (u.I → a.Label) ≃+ (t.adjust s a).Label where
   toFun p b := p (u.rep t b).1 (u.rep t b).2
-  invFun z i b := z ((u.rep t).symm (i,b))
+  invFun z i b := z ((u.rep t).symm (i, b))
   left_inv p := by
     funext i b
     dsimp

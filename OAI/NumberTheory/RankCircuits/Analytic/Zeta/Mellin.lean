@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Charge
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-! Mellin integral computation, exploiting pure gamma type for Galois fields. -/
 
@@ -13,7 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Zeta
 
 open Real Set MeasureTheory NumberField Module
-open scoped ENNReal
 
 variable (K : Type*) [Field K] [NumberField K]
 
@@ -72,24 +72,21 @@ lemma mult_val (w : InfinitePlace K) : (w.mult : ℝ) = 2 / k K := by
 
 lemma log_integral {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     (∫ x : ℝ, exp (2*a*x - r*(exp x)^2)) = exp (-a * log r) * Gamma a / 2 := by
-  rw [eq_div_iff (by norm_num), ← integral_mul_const]
-  rw [show exp (-a * log r) = (1/r)^a by
-    rw [Real.rpow_def_of_pos (by positivity), one_div, log_inv]; congr 1; ring]
-  rw [← integral_rpow_mul_exp_neg_mul_Ioi ha hr]
-  have him : (fun x : ℝ ↦ exp (2*x)) '' univ = Ioi 0 := by
-    ext y
-    refine ⟨?_, fun hy ↦ ⟨log y / 2, trivial, by
-      beta_reduce; rw [mul_div_cancel₀ _ (by simp), exp_log hy]⟩⟩
-    rintro ⟨x,-,rfl⟩; exact exp_pos _
-  rw [← him, integral_image_eq_integral_deriv_smul_of_monotoneOn MeasurableSet.univ
-    (f := fun x ↦ exp (2*x))
-    (f' := fun x ↦ exp (2*x) * (2*1))
-    (fun x _ ↦ ((hasDerivAt_id' x).const_mul 2).exp.hasDerivWithinAt)
-    (fun x _ y _ h ↦ exp_le_exp.mpr (by cash)), setIntegral_univ]
-  congr 1; funext x
-  rw [Real.rpow_def_of_pos (exp_pos _), log_exp, smul_eq_mul, mul_one,
-    mul_right_comm (exp (2*x)), ← exp_add, ← exp_add, two_mul x, exp_add x]
-  congr 2; ring
+  -- With t = exp x the Jacobian accounts for one power of t.
+  calc
+    _ = ∫ t : ℝ in Ioi 0, t ^ (2 * a - 1) * exp (-r * t ^ (2 : ℝ)) := by
+      rw [← integral_comp_exp]
+      congr 1
+      funext x
+      rw [smul_eq_mul, Real.rpow_two, Real.rpow_def_of_pos (exp_pos _), log_exp,
+        ← exp_add, ← exp_add]
+      congr 1
+      ring
+    _ = _ := by
+      rw [integral_rpow_mul_exp_neg_mul_rpow (by norm_num) (by linarith) hr,
+        sub_add_cancel, neg_div, mul_div_cancel_left₀ _ (by norm_num), Real.rpow_def_of_pos hr,
+        mul_comm (log r)]
+      ring
 
 def infFactor (s : ℝ) :=
   exp (C K * s) * (Gamma (s / k K) / 2)^copies K

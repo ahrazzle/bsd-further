@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Gamma
@@ -11,7 +12,6 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open CongruenceSubgroup
 
@@ -36,7 +36,6 @@ lemma GammaQ_eq : GammaQ N = (Gamma N).map sgQ := by
 lemma sgK_mem_gamma0 :
     sgK γ ∈ (Level.gamma0 N).ka ↔ γ ∈ Gamma0 N := by
   simp [Level.mem_gamma0]
-
 
 lemma sgK_mem_gamma1 :
     sgK γ ∈ (Level.gamma1 N).ka ↔ γ ∈ Gamma1 N := by

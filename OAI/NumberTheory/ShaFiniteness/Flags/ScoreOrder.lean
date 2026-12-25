@@ -14,8 +14,8 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR.ScoreLaw
 open MeasureTheory Filter Set
 
-variable {X : Type*} [Flags X] {S : Set X} {μ : Measure (X → ℝ)} {c : ℝ}
-    (m : ScoreLaw S μ c) {x y : X}
+variable
+  {X : Type*} [Flags X] {S : Set X} {μ : Measure (X → ℝ)} {c : ℝ} (m : ScoreLaw S μ c) {x y : X}
 include m
 
 lemma ae_le (hx : x ∈ S) (hy : y ∈ S) (h : x ≤ y) : ∀ᵐ ω ∂μ, ω x ≤ ω y := by

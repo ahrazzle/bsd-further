@@ -13,11 +13,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
-
 
 section
 
@@ -58,8 +55,7 @@ lemma Sect.finite_range_ig (s : Sect X) : (Set.range (fun k => s (ig k))).Finite
 
 variable {ι : Type*}
 
-def Cover (L : Level) (r : ι → GA) : Prop :=
-  ∀ g, ∃ i x, ∃ u ∈ L.ga, irat x * r i * u = g
+def Cover (L : Level) (r : ι → GA) : Prop := ∀ g, ∃ i x, ∃ u ∈ L.ga, irat x * r i * u = g
 
 lemma Cover.ext {r : ι → GA} (c : Cover L r)
     (hs : Fixed L s) (ht : Fixed L t) (e : ∀ i, s (r i) = t (r i)) :

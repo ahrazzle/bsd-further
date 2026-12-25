@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
@@ -10,14 +11,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Spectrum Filter
 open scoped Topology NumberField
 open Flow (Test Read Ctx)
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene}
 variable {P : Setup K S} {v : FinPlace K} {α β : Type}
-
 
 lemma hit_join {p : Nat.Primes} {w : World S p α} {F : Frame S}
     {b l r : Band} (hl : l.a = b.a) (hm : l.b = r.a) (hr : r.b = b.b)
@@ -76,8 +75,7 @@ lemma digit_via {t} {r : ℝ} (hd : 0 ≤ d) {f : c.Ω → ℤ}
   exact s.add_digit t' d F b k f hb hd (by rw [sub_zero]; exact hit w s)
 
 def shell (p : Nat.Primes) (a : ℝ) (ha : 0 < a) : Band :=
-  ⟨a,a * p.val,ha,
-    lt_mul_of_one_lt_right ha (by exact_mod_cast p.prop.one_lt)⟩
+  ⟨a, a * p.val, ha, lt_mul_of_one_lt_right ha (by exact_mod_cast p.prop.one_lt)⟩
 
 lemma shell_ell (p : Nat.Primes) (a : ℝ) (ha : 0 < a) :
     (shell p a ha).ell = Real.log p.val := by

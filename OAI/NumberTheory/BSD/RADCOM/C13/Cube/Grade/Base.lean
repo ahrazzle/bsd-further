@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
 import OAI.NumberTheory.BSD.RADCOM.Mix.Variation
@@ -31,8 +32,7 @@ theorem lane (i) : (s.p i).lane ∈ (refFrame s.p).slots := by
 
 theorem ref_aux : (refFrame s.p).aux = s.m.refs := (marks_refs s.p).symm
 
-theorem frame_mixed {b : Frame s.n} (h : b.Valid) :
-    Mixed (s.M.pen b) b.mark b.aux 0 where
+theorem frame_mixed {b : Frame s.n} (h : b.Valid) : Mixed (s.M.pen b) b.mark b.aux 0 where
   toEx := s.M.ex h
   toLinear := s.M.linear h
   bun := s.M.all_bundle h
@@ -47,8 +47,9 @@ theorem reference : Reference s.H s.m.refs s.Cov where
   semi {x} hx := by
     have ok := (s.M.mem_dom s.ref_valid).mp hx
     have result := s.M.semi ok
-    rw [Frame.energy_aux rfl, ok.inner_gram_eq (G := s.Cov) rfl
-      (fun _ _ _ _ => Frame.re_cov_qinc _ _ _)] at result
+    rw [Frame.energy_aux rfl,
+        ok.inner_gram_eq (G := s.Cov) rfl (fun _ _ _ _ => Frame.re_cov_qinc _ _ _)]
+      at result
     exact result
 
 theorem base : Base s.m s.A s.H s.F s.ta s.tw s.Cov where

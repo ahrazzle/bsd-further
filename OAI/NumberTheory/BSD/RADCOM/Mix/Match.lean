@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Transfer
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Width
@@ -15,13 +16,12 @@ variable {a : ℕ} {b : Frame a} {Q R : HMat ℕ}
 
 lemma Frame.OK.matchFrame (hq : b.OK Q) (hr : b.OK R)
     (he : Q.onSet b.mark = R.onSet b.mark)
-    (hem : b.mark = ∅ → Q = R) :
+    (hne : b.mark.Nonempty) :
     Match.Frame b.mark b.aux (R-Q) where
-  disjoint := hq.valid.disj
+  nonempty := hne
   color := hq.valid.color_axes
   width := hr.width.sub hq.width
   marker := by rw [HMat.onSet_sub, he, sub_self]
-  markerless h := by rw [hem h, sub_self]
 
 variable {T : Tower} {W : Coh} (M : Mix T W a) [W.Here] [M.Laws] [M.Energy]
 
@@ -40,9 +40,9 @@ lemma matchInput (hb : b.Valid) : Match.Input b.mark b.aux (M.pen b) where
 lemma matchesExists [T.Laws] [Match.Service]
     (sat : W.IsoSat W.place)
     (hq : b.OK Q) (hr : b.OK R) (he : Q.onSet b.mark = R.onSet b.mark)
-    (hem : b.mark = ∅ → Q = R) (p : W.IsoSatParams) :
+    (hne : b.mark.Nonempty) (p : W.IsoSatParams) :
     ∃ f, Match.Matches b.mark b.aux (R-Q) W.place p (fun _ : Unit => M.pen b) f :=
-  Match.Service.compare (hq.matchFrame hr he hem) W.extended sat p _
+  Match.Service.compare (hq.matchFrame hr he hne) sat p _
     (fun _ => M.matchInput hq.valid)
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

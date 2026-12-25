@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Polish
@@ -11,16 +12,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
-open North
-
-
 variable {p q : Nat.Primes} {ι : Type}
 variable {G : Type} [Group G] [TopologicalSpace G] {χ : G →* ℤ_[p]ˣ} {r : Resid χ}
 
 open Module Wash
 
-instance spot_nonempty (G : Type) [Nonempty G] : Nonempty (Spot G) :=
-  ⟨⟨Classical.ofNonempty, 0, 0⟩⟩
+instance spot_nonempty (G : Type) [Nonempty G] : Nonempty (Spot G) := ⟨⟨Classical.ofNonempty, 0, 0⟩⟩
 
 omit [Group G] [TopologicalSpace G] in
 lemma spot_zero {d : G → Mat (ZMod p)} (h : ∀ s : Spot G, s.atMat d = 0) :
@@ -37,23 +34,24 @@ def Sharp (b : Gauge r) : Prop :=
   ∀ (c : Set (Lifting r)) d, d ∈ b.spray c → d ∈ r.swing.range → d = 0
 
 /-- A transverse gauge exists, independent of chamber. -/
-theorem exists_sharp [ContinuousMul G] [CompactSpace G] [BaireSpace G] (r : Resid χ) :
-    ∃ b : Gauge r, b.Sharp := by
+theorem exists_sharp [ContinuousMul G] [CompactSpace G] [BaireSpace G] (r : Resid χ)
+    : ∃ b : Gauge r, b.Sharp := by
   have := r.finite_swing
-  obtain ⟨s, hinj, hsurj⟩ := Thin.coordinates
-    (fun u : Spot G => u.see.comp r.swing.range.subtype)
-    (fun d h => Subtype.ext (spot_zero h))
+  obtain ⟨s, hinj, hsurj⟩ :=
+    Thin.coordinates
+      (fun u : Spot G => u.see.comp r.swing.range.subtype)
+      (fun d h => Subtype.ext (spot_zero h))
   let t j : ℤ_[p] := ((s j).atMat r.rho).val
   have ht (j) : PadicInt.toZMod (t j) = (s j).atMat r.rho := by simp [t]
   have surj : Function.Surjective (fun x j => (s j).atMat (r.motion x)) := by
     intro z
     obtain ⟨⟨_, x, rfl⟩, e⟩ := hsurj z
-    exact ⟨x.val,e⟩
+    exact ⟨x.val, e⟩
 
-  obtain ⟨b,hb⟩ := gauge_selector r s t ht surj
+  obtain ⟨b, hb⟩ := gauge_selector r s t ht surj
   refine ⟨b, fun c d hm hd => ?_⟩
   obtain ⟨ι, _, z, _, T, rfl⟩ := b.mem_spray.mp hm
-  suffices (⟨T.jet,hd⟩ : r.swing.range) = 0 from congrArg Subtype.val this
+  suffices (⟨T.jet, hd⟩ : r.swing.range) = 0 from congrArg Subtype.val this
   apply hinj
   funext j
   change (s j).atMat T.jet = 0
@@ -83,24 +81,27 @@ section
 variable {r : LRes p q}
 
 /-- Smooth criterion. -/
-theorem chart_smooth (b : Gauge r) (c)
-    (h : Thin p (r.h0 + (if q = p then 3 else 0)) (b.spray c)) :
-    Nonempty (Chart b c) := by
-  obtain ⟨s,hs⟩ := h.detect (fun u => (Spot.see u).comp (b.spray c).subtype)
-    (fun _ hd => Subtype.ext (spot_zero hd))
+theorem chart_smooth (b : Gauge r) (c) (h : Thin p (r.h0 + (if q = p then 3 else 0)) (b.spray c))
+    : Nonempty (Chart b c) := by
+  obtain ⟨s, hs⟩ :=
+    h.detect
+      (fun u => (Spot.see u).comp (b.spray c).subtype)
+      (fun _ hd => Subtype.ext (spot_zero hd))
   let t j : ℤ_[p] := ((s j).atMat r.rho).val
   let J := Fin (r.h0 + (if q = p then 3 else 0))
-  refine ⟨{ Index := J
-            Labels := J
-            finiteIndex := inferInstance
-            finiteLabels := inferInstance
-            dim := Nat.card_fin _
-            tone := Tone.free J
-            clear := fun _ => Tone.clear_free J
-            coord := fun j V => (s j).atMat (b.slice V).rho - ink p (t j)
-            small := ?_
-            generation := ?_
-            ties := fun _ => ties_free .. }⟩
+  refine ⟨{
+    Index := J
+    Labels := J
+    finiteIndex := inferInstance
+    finiteLabels := inferInstance
+    dim := Nat.card_fin _
+    tone := Tone.free J
+    clear := fun _ => Tone.clear_free J
+    coord := fun j V => (s j).atMat (b.slice V).rho - ink p (t j)
+    small := ?_
+    generation := ?_
+    ties := fun _ => ties_free ..
+  }⟩
   · intro V _ j
     exact ((b.slice V).reduction (s j).g (s j).i (s j).j).near_ink
   · intro ι _ z hz R
@@ -108,8 +109,8 @@ theorem chart_smooth (b : Gauge r) (c)
     · exact fun he j => R.sub_mem (he (s j).g (s j).i (s j).j) (sample_ink _ _)
     intro hall
     refine pool_test fun T hk => ?_
-    have hm : T.jet ∈ b.spray c := b.mem_spray.mpr ⟨ι,inferInstance,z,hz,T,rfl⟩
-    refine congrArg Subtype.val (hs ⟨_,hm⟩ (fun j => ?_))
+    have hm : T.jet ∈ b.spray c := b.mem_spray.mpr ⟨ι, inferInstance, z, hz, T, rfl⟩
+    refine congrArg Subtype.val (hs ⟨_, hm⟩ (fun j => ?_))
     have htick := T.jet_tick (s j).g (s j).i (s j).j
     apply htick.zero_d
     apply hk
@@ -123,8 +124,7 @@ end
 end Gauge
 
 /-- The p-local chart claim for one residual representation. -/
-def HasChart (r : LRes p p) : Prop :=
-  ∃ b : Gauge r, Nonempty (Chart b Set.univ)
+def HasChart (r : LRes p p) : Prop := ∃ b : Gauge r, Nonempty (Chart b Set.univ)
 
 theorem HasChart.of_cocycles (r : LRes p p) (h : Thin p 6 r.cocycles) : HasChart r := by
   obtain ⟨b, hb⟩ := Gauge.exists_sharp r

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Beam
@@ -8,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Beam
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
@@ -16,25 +18,21 @@ open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
 
-
 namespace Warm
 open MeasureTheory
 variable {a D : ℝ} {f : ℝ → ℝ}
 
 /-- Thickness at a point, as a function of tilt. -/
-def mist (a : ℝ) (f : ℝ → ℝ) (x t : ℝ) :=
-  a * Real.exp (-a*x + t*f x)
+def mist (a : ℝ) (f : ℝ → ℝ) (x t : ℝ) := a * Real.exp (-a * x + t * f x)
 
-def mean (a : ℝ) (f : ℝ → ℝ) (D : ℝ) :=
-  ∫ x in Set.Ioi (0:ℝ), mist a f x D⁻¹
+def mean (a : ℝ) (f : ℝ → ℝ) (D : ℝ) := ∫ x in Set.Ioi (0:ℝ), mist a f x D⁻¹
 
 /-- Charge in excess of nominal. -/
-def shift (a : ℝ) (f : ℝ → ℝ) (D : ℝ) :=
-  D * (mean a f D - 1)
+def shift (a : ℝ) (f : ℝ → ℝ) (D : ℝ) := D * (mean a f D - 1)
 
 def MistOK (a : ℝ) (f : ℝ → ℝ) (D : ℝ) :=
-  0 < a ∧ 0 < D ∧ ContinuousOn f (Set.Ici 0) ∧
-  IntegrableOn (fun x => mist a f x D⁻¹) (Set.Ioi (0:ℝ))
+  0 < a ∧ 0 < D ∧ ContinuousOn f (Set.Ici 0)
+    ∧ IntegrableOn (fun x => mist a f x D⁻¹) (Set.Ioi (0 : ℝ))
 
 lemma mist_zero (ha : 0 < a) :
     (∫ x in Set.Ioi (0:ℝ), mist a f x 0) = 1 := by
@@ -53,7 +51,6 @@ lemma convex_mist (ha : 0 < a) (x : ℝ) :
     ConvexOn ℝ Set.univ (mist a f x) :=
   ConvexOn.smul ha.le (convexOn_exp.comp_affineMap
     (AffineMap.const ℝ ℝ (-a*x) + (LinearMap.toSpanSingleton ℝ ℝ (f x)).toAffineMap))
-
 
 lemma mist_zone (ha : 0 < a) (hf : Gauge f) :
     ∃ r : ℝ, 0 < r ∧ ∀ t : ℝ, |t| ≤ r →
@@ -81,7 +78,6 @@ lemma mist_eventually (ha : 0 < a) (hf : Gauge f) :
   obtain ⟨r,hr,h⟩ := mist_zone ha hf
   filter_upwards [eventually_gt_atTop 0,tendsto_inv_atTop_zero.eventually_lt_const hr]
     with D hD g using ⟨ha,hD,hf.1,h _ (by rw [abs_of_pos (by positivity)]; exact g.le)⟩
-
 
 lemma shift_limit (ha : 0 < a) (hf : Gauge f) :
     Tendsto (shift a f) atTop (𝓝 (expAvg a f)) := by
@@ -136,15 +132,12 @@ lemma stair_sum {t : ℝ} (ht : 0 < t) {n : ℕ} {g : ℝ → ℝ}
   rw [setIntegral_const, Real.volume_real_Ioc, add_div, add_sub_cancel_left,
     max_eq_left (by positivity), smul_eq_mul,one_div,inv_mul_eq_div]
 
-def raw (a D : ℝ) (f : ℝ → ℝ) (x : ℝ) :=
-  -D*a*x + f x
+def raw (a D : ℝ) (f : ℝ → ℝ) (x : ℝ) := -D * a * x + f x
 
 def pool (a D : ℝ) (f : ℝ → ℝ) (r t d : ℝ) :=
   ∑ j : Segment (r*t), Real.exp (raw a D f (j.val/t) / d)
 
-
 variable {ι : Type*} {l : Filter ι} {t d : ι → ℝ} {r ε : ℝ}
-
 
 lemma mist_sum (h : MistOK a f D) (hr : 0 ≤ r) (hε : 0 < ε)
     (ht : Tendsto t l atTop) (hd : Tendsto d l (𝓝 D)) :
@@ -180,7 +173,6 @@ lemma mist_sum (h : MistOK a f D) (hr : 0 ≤ r) (hε : 0 < ε)
     (sub_le_iff_le_add.mp (le_trans (le_abs_self _) b.le))) ha.le
 
 def span (a t : ℝ) := Real.log t - Real.log a
-
 
 lemma mist_log (h : MistOK a f D) (hr : 0 ≤ r) (hε : 0 < ε)
     (ht : Tendsto t l atTop) (hd : Tendsto d l (𝓝 D))

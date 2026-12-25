@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Book
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Ruler
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-!
 Layout = atlas, scales, and **plan** of probe shapes at each
@@ -197,7 +197,7 @@ lemma pos : 0 < u.amount :=
 lemma enough (env : Env g n k) :
     copies k u ≤ Nn n ^ 10 := by
   unfold copies
-  money only [h.lo, cast_Nn n, env.N_huge, env.big]
+  lcash only [h.lo, cast_Nn n, env.N_huge, env.big]
 
 lemma total (env : Env g n k) :
     ∑ s, (replica k u s).amount ∈ Set.Icc ((1 - 2 * η k) * η k) ((1 - η k) * η k) := by
@@ -206,7 +206,7 @@ lemma total (env : Env g n k) :
   · have b : (1 - η k) * η k < ((copies k u : ℝ) + 1) * u.amount :=
       (div_lt_iff₀ h.pos).mp (Nat.lt_floor_add_one _)
     linarith only [b, h.hi]
-  · exact (le_div_iff₀ h.pos).mp (Nat.floor_le (by money only [h.pos, env.big]))
+  · exact (le_div_iff₀ h.pos).mp (Nat.floor_le (by lcash only [h.pos, env.big] unfold [η, δ]))
 
 end Ruler.Suitable
 
@@ -294,13 +294,13 @@ lemma tokens_lo (i x) : 1 - 2 * η k ≤ ∑ t, (p.patch i x t).amount := by
   rw [Fintype.sum_prod_type]
   refine le_trans ?_ (Finset.sum_le_sum fun b _ => h.serial_lo i x b)
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  money only [h.big]
+  lcash only [h.big] unfold [η, δ]
 
 lemma tokens_hi (i x) : ∑ t, (p.patch i x t).amount ≤ 1 - η k := by
   rw [Fintype.sum_prod_type]
   refine le_trans (Finset.sum_le_sum fun b _ => h.serial_hi i x b) ?_
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  money only [h.big]
+  lcash only [h.big] unfold [η, δ]
 
 end Valid
 end Layout

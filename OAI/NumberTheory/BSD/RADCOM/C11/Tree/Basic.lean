@@ -9,31 +9,30 @@ public import Mathlib.Algebra.Group.Pi.Basic
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Multiset
 
-/-- `Splits X Y Z` models a short exact sequence with middle object `X`
-and subobject/quotient `Y`, `Z`, in the additive monoid of isomorphism classes. -/
+/--
+`Splits X Y Z` models a short exact sequence with middle object `X`
+and subobject/quotient `Y`, `Z`, in the additive monoid of isomorphism classes.
+-/
 class SplitRel (S : Type*) [AddCommMonoid S] where
   Splits : S → S → S → Prop
   trivial (X Y : S) : Splits (X + Y) X Y
-  add {X Y Z X' Y' Z' : S} : Splits X Y Z → Splits X' Y' Z' →
-    Splits (X + X') (Y + Y') (Z + Z')
+  add {X Y Z X' Y' Z' : S} : Splits X Y Z → Splits X' Y' Z' → Splits (X + X') (Y + Y') (Z + Z')
 
 export SplitRel (Splits)
 
-variable {S T : Type*} [AddCommMonoid S] [SplitRel S]
-  [AddCommMonoid T] [SplitRel T]
+variable {S T : Type*} [AddCommMonoid S] [SplitRel S] [AddCommMonoid T] [SplitRel T]
 
 namespace SplitRel.Splits
 
 theorem trivial (X Y : S) : Splits (X + Y) X Y := SplitRel.trivial _ _
 
-theorem add {X Y Z X' Y' Z' : S} (h : Splits X Y Z) (h' : Splits X' Y' Z') :
-    Splits (X + X') (Y + Y') (Z + Z') :=
+theorem add {X Y Z X' Y' Z' : S} (h : Splits X Y Z) (h' : Splits X' Y' Z')
+    : Splits (X + X') (Y + Y') (Z + Z') :=
   SplitRel.add h h'
 
 theorem zero : Splits (0 : S) 0 0 := by simpa using trivial (0 : S) 0
 
-theorem nsmul {X Y Z : S} (h : Splits X Y Z) (m : ℕ) :
-    Splits (m • X) (m • Y) (m • Z) := by
+theorem nsmul {X Y Z : S} (h : Splits X Y Z) (m : ℕ) : Splits (m • X) (m • Y) (m • Z) := by
   induction m with
   | zero => simpa using (@zero S _ _)
   | succ m ih => simpa only [succ_nsmul] using ih.add h
@@ -44,15 +43,13 @@ end SplitRel.Splits
 inductive GradesTo : S → Multiset S → Prop
   | nil : GradesTo 0 0
   | single (X) : GradesTo X {X}
-  | split {X Y Z t t'} : Splits X Y Z → GradesTo Y t → GradesTo Z t' →
-      GradesTo X (t + t')
+  | split {X Y Z t t'} : Splits X Y Z → GradesTo Y t → GradesTo Z t' → GradesTo X (t + t')
 
 namespace GradesTo
 
 variable {X Y Z : S} {t t' : Multiset S}
 
-theorem two (h : Splits X Y Z) : GradesTo X ({Y} + {Z}) :=
-  .split h (.single Y) (.single Z)
+theorem two (h : Splits X Y Z) : GradesTo X ({Y} + {Z}) := .split h (.single Y) (.single Z)
 
 theorem add (h : GradesTo X t) (h' : GradesTo Y t') : GradesTo (X + Y) (t + t') :=
   .split (.trivial _ _) h h'
@@ -62,9 +59,10 @@ theorem nsmul (h : GradesTo X t) (m : ℕ) : GradesTo (m • X) (m • t) := by
   | zero => rw [zero_nsmul, zero_nsmul]; exact nil
   | succ m ih => rw [succ_nsmul, succ_nsmul]; exact ih.add h
 
-theorem map (h : GradesTo X t) (f : S → T) (hf : f 0 = 0)
-    (hs : ∀ {A B C}, Splits A B C → Splits (f A) (f B) (f C)) :
-    GradesTo (f X) (t.map f) := by
+theorem map
+    (h : GradesTo X t)
+    (f : S → T) (hf : f 0 = 0) (hs : ∀ {A B C}, Splits A B C → Splits (f A) (f B) (f C))
+    : GradesTo (f X) (t.map f) := by
   induction h with
   | nil => rw [hf, map_zero]; exact nil
   | single X => rw [map_singleton]; exact single _
@@ -80,8 +78,8 @@ instance : SplitRel (∀ i, R i) where
   trivial _ _ _ := .trivial _ _
   add h h' i := (h i).add (h' i)
 
-theorem GradesTo.eval {X : ∀ i, R i} {t} (h : GradesTo X t) (i : ι) :
-    GradesTo (X i) (t.map (· i)) :=
+theorem GradesTo.eval {X : ∀ i, R i} {t} (h : GradesTo X t) (i : ι)
+    : GradesTo (X i) (t.map (· i)) :=
   h.map (· i) rfl (fun h => h i)
 
 end Pi

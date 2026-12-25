@@ -13,13 +13,12 @@ open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
 open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
 
 namespace Trace
-open Config
+open XCfg
 variable {τ : E.Trace} {c d : E.Chart} {X : Exact E.Ω} {α : Type} {f : E.Ω → α}
 
 /-- Final cashout. -/
@@ -36,7 +35,7 @@ lemma Good.mint_range (g : τ.Good X) (l : τ.Live X f) :
 
 namespace Coin
 
-variable {x : Station E.C α} (h : τ.Coin X f x)
+variable {x : XStation E.C α} (h : τ.Coin X f x)
 include h
 
 lemma H_le {F : Type} (k : α → F) :
@@ -46,13 +45,13 @@ lemma H_le {F : Type} (k : α → F) :
 
 lemma Q_le (T : Exact α) :
     (E.single x).Q none 0 (T.dil E.D) / E.Z ≤ τ.p (X.stamp 0 + T.pull f) :=
-  (div_le_div_of_nonneg_right (Kit.Q_single_cold _ _).le E.Z_pos.le).trans (h.bound _)
+  (div_le_div_of_nonneg_right (XKit.Q_single_cold _ _).le E.Z_pos.le).trans (h.bound _)
 
 lemma H_roster {z : Ctx E.flow} (r : E.Roster z) (l : Disjoint τ.roots r.roots)
     {F : Type} (k : α × z.Ω → F) :
-    (x.reel.prod (Kit.rig z 0)).H k * (E.D / E.Z) ≤
+    (x.reel.prod (XKit.rig z 0)).H k * (E.D / E.Z) ≤
       (τ.enlarge r.roots).H (X + tap r.vec) (fun w => k (f w, r.vec w)) := by
-  rw [← tariff_tap (x.ready.prod (Kit.rig_ready z)).toStock]
+  rw [← tariff_tap (x.ready.prod (XKit.rig_ready z)).toStock]
   rw [H,Test.add_stamp]
   exact h.joint z r l (.exact 1 k)
 
@@ -60,10 +59,10 @@ lemma H_ctx {z : Ctx E.flow} (r : E.Roster z) (l : Disjoint τ.roots r.roots)
     {F : Type} (k : α × z.Ω → F) :
     ((E.single x).prod z).ent k * (E.D / E.Z) ≤
       (τ.enlarge r.roots).H (X + tap r.vec) (fun w => k (f w, r.vec w)) := by
-  have i := (Kit.prod_zero_iso (E.single x) z).trans
-    ((Kit.single_iso (E.kit.box x)).prod (.refl _))
-  have t := i.H (x.ready.prod (Kit.rig_ready z)).roll k
-  rw [Kit.ent_eq]
+  have i := (XKit.prod_zero_iso (E.single x) z).trans
+    ((XKit.single_iso (E.kit.box x)).prod (.refl _))
+  have t := i.H (x.ready.prod (XKit.rig_ready z)).roll k
+  rw [XKit.ent_eq]
   exact le_trans (mul_eq_mul_right_iff.mpr (.inl t)).le (h.H_roster r l k)
 
 end Coin

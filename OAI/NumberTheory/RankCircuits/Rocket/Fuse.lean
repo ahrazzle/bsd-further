@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Mac.Takeoff
 
@@ -6,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Growth Igneous ScaleSeq Arena Hearth Dynamo
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {V : A.Obj} {E : EC.Env}
 variable (D : Instrument E V)

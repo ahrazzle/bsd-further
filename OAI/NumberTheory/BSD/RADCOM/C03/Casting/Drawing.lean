@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Structural
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Variation
@@ -18,25 +19,21 @@ open OAI.NumberTheory.HeckeWeil AR G C02
 
 variable {c : Loom} {X Y Z : Shape c} {a b d : c.g.G}
 
-def Shape.blank (X : Shape c) : c.studio.Obj :=
-  Symbol.blank X
+def Shape.blank (X : Shape c) : c.studio.Obj := Symbol.blank X
 
 lemma Shape.blank_mul (h : X * Y = Z) : X.blank * Y.blank = Z.blank :=
   (Symbol.blank_mul X Y).trans (congrArg Symbol.blank h)
 
 namespace Palette
 
-def obj (p : Palette X) : c.studio.Obj :=
-  Symbol.mk X p
+def obj (p : Palette X) : c.studio.Obj := Symbol.mk X p
 
-def link (p q : Palette X) : c.studio.Hom (obj p) (obj q) :=
-  Ribbon.unit X
+def link (p q : Palette X) : c.studio.Hom (obj p) (obj q) := Ribbon.unit X
 
 lemma link_iso (p q : Palette X) : c.studio.IsIso (link p q) :=
   ⟨link q p,Ribbon.unit_comp _,Ribbon.unit_comp _⟩
 
-def twin (p : Palette X) : Twin X.blank :=
-  ⟨obj p,link 0 p,link_iso 0 p⟩
+def twin (p : Palette X) : Twin X.blank := ⟨obj p, link 0 p, link_iso 0 p⟩
 
 lemma twin_zero : twin (0 : Palette X) = Twin.same X.blank := rfl
 
@@ -153,8 +150,6 @@ lemma scale (c : Loom) (t : ℝ) (ht : 0 < t) :
   exact ⟨_,_,bare (Shape.dot a),bare (Shape.dot b),(rk_dot a).trans w,
     Shape.blank_mul (Shape.dot_mul e)⟩
 
-variable [Stage.GridTheory]
-
 lemma input (c : Loom) : c.carpet.Input Bare where
   toSym := c.sym
   toPure := c.isPure
@@ -176,9 +171,10 @@ def drawing (c : Loom) : Drawing c.carpet c.ν where
   scale := c.scale
   sca B := Ribbon.scal B.shape
   sca_add _ _ _ := Ribbon.ext fun _ => add_smul ..
-  sca_mul B x y := Ribbon.ext fun _ => by
-    change (x*y) • _ = (x • (1 : Wire _ _ _)) * (y • (1 : Wire _ _ _))
-    rw [mul_smul, Matrix.smul_mul, Matrix.one_mul]
+  sca_mul B x y :=
+    Ribbon.ext fun _ => by
+      change (x * y) • _ = (x • (1 : Wire _ _ _)) * (y • (1 : Wire _ _ _))
+      rw [mul_smul, Matrix.smul_mul, Matrix.one_mul]
   sca_one _ := Ribbon.ext fun _ => one_smul ..
   line v t := twin (line 1 v t)
   zero v := congrArg twin (line_zero 1 v)
@@ -187,8 +183,7 @@ def drawing (c : Loom) : Drawing c.carpet c.ν where
   total := total_line
   glide := by
     intro v w t s
-    change ∃ k, c.carpet.Glide
-      (c.studio.plusMap (link 0 (line 1 v t)) (link 0 (line 1 w s))) k
+    change ∃ k, c.carpet.Glide (c.studio.plusMap (link 0 (line 1 v t)) (link 0 (line 1 w s))) k
     rw [plus_link]
     exact glide _ _
   indep v w t s h {x} _ := indep (X := 1) (Y := 1) h t s x

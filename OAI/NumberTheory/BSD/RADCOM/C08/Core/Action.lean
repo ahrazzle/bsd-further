@@ -35,17 +35,11 @@ lemma continuous (h : Φ.Orbit A x) : Continuous x := Basic.continuous h
 lemma cheap (h : Φ.Orbit A x) : W.Cheap A Z.early x := Basic.cheap h
 lemma len_eq (h : Φ.Orbit A x) (z) : len (x z) = len (x 1) := Basic.length h z
 
-lemma early (h : Φ.Orbit A x) (h' : W.Visible A Y) :
-    Tendsto (fun z => len (x z ⊓ Y)) Z.early (𝓝 (⨅ z, len (x z ⊓ Y))) :=
-  Basic.early h h'
-
 lemma shift (h : Φ.Orbit A x) (z) : Φ.Orbit A (fun y => x (z * y)) :=
   Basic.shift h z
 
 lemma inf (h : Φ.Orbit A x) (h' : Φ.Orbit A y) :
     Φ.Orbit A (fun z => x z ⊓ y z) := Basic.inf h h'
-lemma sup (h : Φ.Orbit A x) (h' : Φ.Orbit A y) :
-    Φ.Orbit A (fun z => x z ⊔ y z) := Basic.sup h h'
 lemma mul (h : Φ.Orbit A x) (h' : Φ.Orbit B y) :
     Φ.Orbit (A * B) (fun z => x z * y z) := Basic.mul h h'
 
@@ -134,11 +128,11 @@ lemma tr_inf (h : Φ.Core A X) (h' : Φ.Core A Y) (z) :
   (h.orbit.inf h'.orbit).tr_eq (by simp [h.tr_one, h'.tr_one]) z
 
 lemma sup (h : Φ.Core A X) (h' : Φ.Core A Y) : Φ.Core A (X ⊔ Y) := by
-  simpa only [h.tr_one, h'.tr_one] using (h.orbit.sup h'.orbit).core 1
+  simpa only [h.tr_one, h'.tr_one] using (Basic.sup h.orbit h'.orbit).core 1
 
 lemma tr_sup (h : Φ.Core A X) (h' : Φ.Core A Y) (z) :
     Φ.tr A (X ⊔ Y) z = Φ.tr A X z ⊔ Φ.tr A Y z :=
-  (h.orbit.sup h'.orbit).tr_eq (by simp [h.tr_one, h'.tr_one]) z
+  (Basic.sup h.orbit h'.orbit).tr_eq (by simp [h.tr_one, h'.tr_one]) z
 
 lemma mul (h : Φ.Core A X) (h' : Φ.Core B Y) : Φ.Core (A * B) (X * Y) := by
   simpa only [h.tr_one, h'.tr_one] using (h.orbit.mul h'.orbit).core 1
@@ -184,10 +178,6 @@ lemma tr_tr_inv (h : Φ.Core A X) (z) : Φ.tr A (Φ.tr A X z) z⁻¹ = X := by
 lemma tr_inv_tr (h : Φ.Core A X) (z) : Φ.tr A (Φ.tr A X z⁻¹) z = X := by
   rw [h.tr_tr, inv_mul_cancel, h.tr_one]
 
-lemma early (h : Φ.Core A X) (h' : W.Visible A Y) :
-    Tendsto (fun z => len (Φ.tr A X z ⊓ Y)) Z.early (𝓝 (⨅ z, len (Φ.tr A X z ⊓ Y))) :=
-  h.orbit.early h'
-
 end Core
 
 section InfSup
@@ -209,17 +199,10 @@ lemma tr_iInf (h : ∀ i, Φ.Core A (F i)) (z) :
 
 end InfSup
 
-section Continuity
-
-variable {ι : Type*} {l : Filter ι} {x : ι → W.G.Cut} {v : ι → Z G}
-
-end Continuity
-
 namespace Code
 
 lemma neutral (h : Φ.Code A X) : W.Neutral A := h.core.neutral
 lemma bundle (h : Φ.Code A X) : W.Bundle A := h.core.bundle
-lemma host (h : Φ.Code A X) : W.Host A X := h.core.host
 lemma le (h : Φ.Code A X) : X ≤ (W.η.ob A).full := h.core.le
 
 variable [Φ.Scaling]

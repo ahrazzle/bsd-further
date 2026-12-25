@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Branch
@@ -14,7 +15,7 @@ abbrev Label := Phase → ℝ
 
 /-- Piecewise affine label via lattice operations. -/
 inductive PL : Label → Prop
-  | aff (a b c : ℝ) : PL (fun z => a*z.1 + b*z.2 + c)
+  | aff (a b c : ℝ) : PL (fun z => a * z.1 + b * z.2 + c)
   | sup {f g} : PL f → PL g → PL (fun z => max (f z) (g z))
   | inf {f g} : PL f → PL g → PL (fun z => min (f z) (g z))
 
@@ -36,7 +37,7 @@ theorem PL.add (h : PL f) (k : PL g) : PL (fun z => f z + g z) := by
       convert PL.aff (a+a') (b+b') (c+c') using 1
       funext z
       ring
-theorem PL.neg (h : PL f) : PL (fun z => -f z) := by
+theorem PL.neg (h : PL f) : PL (fun z => - f z) := by
   induction h with
   | sup _ _ i j => simpa only [min_neg_neg] using i.inf j
   | inf _ _ i j => simpa only [max_neg_neg] using i.sup j
@@ -57,9 +58,9 @@ theorem PL.scale (h : PL f) (t : ℝ) : PL (fun z => t * f z) := by
       convert PL.aff (s*a) (s*b) (s*c) using 1
       funext z
       ring
-  rcases le_total 0 t with ht|ht
+  rcases le_total 0 t with ht | ht
   · exact k t ht
-  · simpa only [neg_mul,neg_neg] using (k (-t) (neg_nonneg.mpr ht)).neg
+  · simpa only [neg_mul, neg_neg] using (k (-t) (neg_nonneg.mpr ht)).neg
 
 theorem PL.absolute (h : PL f) : PL (fun z => |f z|) := h.sup h.neg
 
@@ -72,10 +73,9 @@ namespace Plane
 
 variable {P : Type*} [Lattice P] [Zero P] [Kit P] (A : Plane P) {x y : P}
 
-def frm : Frame P := ⟨_,A.base,A.flat⟩
+def frm : Frame P := ⟨_, A.base, A.flat⟩
 
-def atom (x : P) : Phase :=
-  (pair (A.base (1,0)) x / tr x, pair (A.base (0,1)) x / tr x)
+def atom (x : P) : Phase := (pair (A.base (1, 0)) x / tr x, pair (A.base (0, 1)) x / tr x)
 
 structure Reads (f : Label) (x : P) : Prop where
   core : A.frm.Core x
@@ -153,14 +153,13 @@ lemma reads_dir (a b : ℝ) :
 
 theorem reads_pl (h : PL f) : ∃ x, A.Reads f x := by
   induction h with
-  | aff a b c => exact ⟨_,(A.reads_dir a b).shifted c⟩
-  | sup _ _ i j => exact ⟨_,i.choose_spec.sup j.choose_spec⟩
-  | inf _ _ i j => exact ⟨_,i.choose_spec.inf j.choose_spec⟩
+  | aff a b c => exact ⟨_, (A.reads_dir a b).shifted c⟩
+  | sup _ _ i j => exact ⟨_, i.choose_spec.sup j.choose_spec⟩
+  | inf _ _ i j => exact ⟨_, i.choose_spec.inf j.choose_spec⟩
 
 open Classical in
 /-- Render a label, with a dummy value for non-reading labels. -/
-def render (f : Label) : P :=
-  if h : ∃ x, A.Reads f x then h.choose else 0
+def render (f : Label) : P := if h : ∃ x, A.Reads f x then h.choose else 0
 
 lemma Reads.eval {A : Plane P} (h : A.Reads f x) : A.render f = x := by
   unfold render

@@ -3,7 +3,7 @@ module
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
@@ -77,7 +77,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] {W : Coh} [W.Coords]
 
 namespace Panel
 
-variable [Pen.Laws] [PairedThm.{0,1}] [Coh.HJetAPI]
+variable [Pen.Laws] [Coh.HJetAPI]
   {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
   (h : Panel v y z c m)
   {A C D : HMat ℕ} {U : Set (Z G)} {e : Event}
@@ -158,7 +158,6 @@ lemma masked (he : e.Valid B m.s) (hu : MeasurableSet U) :
     v.MaskedCuts y z c m B e U where
   pec := h.maskedPEC he hu
   preserve := h.preserve he hu
-  ker := h.ker he hu
   stable := h.stable he hu
   piece := h.piece he hu
   comap := h.comap he hu
@@ -167,7 +166,7 @@ lemma masked (he : e.Valid B m.s) (hu : MeasurableSet U) :
 
 end Panel
 
-variable [Pen.Laws] [PairedThm.{0,1}] [Coh.HJetAPI] [Coh.HorizontalAPI]
+variable [Pen.Laws] [Coh.HJetAPI] [Coh.HorizontalAPI]
   [VMark.JointTheory] [VMark.PECTheory]
 
 section
@@ -189,10 +188,8 @@ lemma mask_law : v.MaskLaw y z c := by
   exact {
     dp := h.dp
     dp_ker := h.dp_ker
-    hom := fun hu B w => (h.extension hu B w).1
     proj := h.proj
     compl := h.compl
-    inter := h.inter
     flat := h.flat
     masked := fun pair sig => (panel hm hv good room pair sig).masked
   }

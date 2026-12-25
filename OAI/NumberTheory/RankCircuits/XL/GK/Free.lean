@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Carry
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.XL.GK.Flank
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.XL.GK
 open Nat (Primes)
@@ -30,7 +30,6 @@ lemma step_line_some (q : Primes) (i : Fin q.val) :
   all_goals simp [GL2.inv_a, GL2.inv_b, GL2.inv_d, step, stepA, hq, GL2.inv_c]
   ring
 
-
 variable [NeZero N]
 
 lemma step_phase (q : Primes) (i : Fin q.val) (hd : q.val ∣ n) :
@@ -45,7 +44,6 @@ lemma step_phase (q : Primes) (i : Fin q.val) (hd : q.val ∣ n) :
   push_cast
   have : (N : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne _
   field_simp
-
 
 lemma pass_free [Canvas] [DistribMulAction QG (V p)] [SMulCommClass QG ℤ_[p] (V p)]
     (move : ∀ (g : QG) (w : V p) (f : X), Rep p.val w f → Rep p.val (g • w) (ratAct g f))

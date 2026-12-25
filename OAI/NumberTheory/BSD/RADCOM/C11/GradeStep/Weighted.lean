@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -29,8 +30,8 @@ theorem integrable (h : Atoms μ w x) (f : α → E) : Integrable f μ := by
   rw [h.eqn, integrable_finsetSum_measure]
   exact fun i _ => (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
 
-theorem integral [NormedSpace ℝ E] [CompleteSpace E] (h : Atoms μ w x) (f : α → E) :
-    ∫ a, f a ∂μ = ∑ i, w i • f (x i) := by
+theorem integral [NormedSpace ℝ E] [CompleteSpace E] (h : Atoms μ w x) (f : α → E)
+    : ∫ a, f a ∂μ = ∑ i, w i • f (x i) := by
   have hi := h.integrable f
   rw [h.eqn] at *
   rw [integral_finsetSum_measure (integrable_finsetSum_measure.mp hi)]

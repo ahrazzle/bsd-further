@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Igneous Harp Growth ScaleSeq Hearth Arena
-set_option synthInstance.maxSize 4096
 
 section band
 variable {G : Scale} {A : Arena G} {E : EC.Env} {V : A.Obj}
@@ -25,6 +24,18 @@ theorem band_total_apply (f : Fuel) (g) (X) :
 
 end band
 
+instance : Fact (topS ≤ topS) := ⟨le_rfl⟩
+
+section cost
+variable {G : Scale} [Fact (topS ≤ G)] {A : Arena G} {E : EC.Env} {V : A.Obj} (D : Instrument E V)
+
+/-- Charge, read at any scale from `topS` up. -/
+def cost (d : Tag) := D.loss ((d.score E).dense.lift Fact.out)
+
+@[legal] theorem legal_cost : Legal (@cost G _ A E V) := by unfold cost Score.dense; legal
+
+end cost
+
 variable {A : Arena topS} {E : EC.Env} {V : A.Obj}
 variable (D : Instrument E V)
 
@@ -37,13 +48,8 @@ def rate (f : Fuel) := D.dense (f.total (j E))
 /-- Tilt penalty over `f`. -/
 def penalty (f : Fuel) := D.dense (f.total (fun r _ => pen E r))
 
-/-- Charge. -/
-def cost (d : Tag) := D.dense (d.score E)
-
 @[legal] theorem legal_fire : Legal (@fire A E V) := by unfold fire dense; legal
-@[legal] theorem legal_rate : Legal (@rate A E V) := by unfold rate Fuel.total dense; legal
-@[legal] theorem legal_penalty : Legal (@penalty A E V) := by unfold penalty Fuel.total dense; legal
-@[legal] theorem legal_cost : Legal (@cost A E V) := by unfold cost dense; legal
+theorem cost_eq (d : Tag) : D.cost d = D.dense (d.score E) := rfl
 
 variable (r : Row) (t : ℝˢ) (s : Row) (u : ℝˢ)
 theorem fire_one :
@@ -73,11 +79,11 @@ theorem rate_apply (f : Fuel) (X) :
     D.rate f X = f.total (fun i a => D.dense (j E i a) X) :=
   D.band_total_apply ..
 
-@[simp] theorem cost_idle : D.cost .idle = 0 := by simp [cost,dense,Tag.score_idle]
+@[simp] theorem cost_idle : D.cost .idle = 0 := by simp [cost_eq,dense,Tag.score_idle]
 
 theorem cost_burn (f) {c} (h : BurnOK c) :
     D.cost (.burn f c) = topS.res c • D.fire f := by
-  rw [cost,Tag.score_burn_of_ok _ _ h]; exact D.band_scale ..
+  rw [cost_eq,Tag.score_burn_of_ok _ _ h]; exact D.band_scale ..
 
 theorem cost_burn_apply (f) {c} (h : BurnOK c) (X) :
     D.cost (.burn f c) X = topS.res c * D.fire f X := by
@@ -88,6 +94,6 @@ theorem cost_burn_apply (f) {c} (h : BurnOK c) (X) :
 
 theorem cost_pulse (i) :
     D.cost (.pulse r t i) = topS.res pulseTime • D.dense (flash E r t i) := by
-  rw [cost,Tag.score_pulse]; exact D.band_scale ..
+  rw [cost_eq,Tag.score_pulse]; exact D.band_scale ..
 
 end OAI.NumberTheory.RankCircuits.Harp.Instrument

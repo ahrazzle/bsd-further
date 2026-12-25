@@ -41,7 +41,8 @@ theorem finite_logp_le (x : ℝ) : {p : Nat.Primes | logp p ≤ x}.Finite := by
 /-- Primes up to log-position x. -/
 def primesLE (x : ℝ) : Finset Nat.Primes := (finite_logp_le x).toFinset
 
-@[simp] theorem mem_primesLE {x : ℝ} {p : Nat.Primes} : p ∈ primesLE x ↔ logp p ≤ x :=
+@[simp]
+theorem mem_primesLE {x : ℝ} {p : Nat.Primes} : p ∈ primesLE x ↔ logp p ≤ x :=
   Set.Finite.mem_toFinset _
 
 theorem W_eq_sum (x : ℝ) : W x = ∑ p ∈ primesLE x, logp p := by
@@ -52,26 +53,24 @@ theorem W_eq_sum (x : ℝ) : W x = ∑ p ∈ primesLE x, logp p := by
 /-- Primes in a half-open log-interval (x,y]. -/
 def primesOC (x y : ℝ) : Finset Nat.Primes := primesLE y \ primesLE x
 
-@[simp] theorem mem_primesOC {x y : ℝ} {p : Nat.Primes} :
-    p ∈ primesOC x y ↔ x < logp p ∧ logp p ≤ y := by
+@[simp]
+theorem mem_primesOC {x y : ℝ} {p : Nat.Primes} : p ∈ primesOC x y ↔ x < logp p ∧ logp p ≤ y := by
   simp [primesOC, and_comm]
 
-theorem sum_primesOC {x y : ℝ} (h : x ≤ y) :
-    ∑ p ∈ primesOC x y, logp p = W y - W x := by
+theorem sum_primesOC {x y : ℝ} (h : x ≤ y) : ∑ p ∈ primesOC x y, logp p = W y - W x := by
   rw [primesOC, Finset.sum_sdiff_eq_sub]
   · rw [W_eq_sum, W_eq_sum]
   · exact fun p hp => mem_primesLE.mpr ((mem_primesLE.mp hp).trans h)
 
 open scoped Topology
 
-theorem Basic.tendsto_W (h : Basic) :
-    Tendsto (fun t => W t / exp t) atTop (𝓝 1) := by
+theorem Basic.tendsto_W (h : Basic) : Tendsto (fun t => W t / exp t) atTop (𝓝 1) := by
   unfold Basic at h
   simpa only [sub_div, div_self (exp_pos _).ne', sub_add_cancel, zero_add] using
     h.tendsto_div_nhds_zero.add_const 1
 
-theorem Basic.tendsto_add_W (h : Basic) (x : ℝ) :
-    Tendsto (fun t => W (t + x) / exp t) atTop (𝓝 (exp x)) := by
+theorem Basic.tendsto_add_W (h : Basic) (x : ℝ)
+    : Tendsto (fun t => W (t + x) / exp t) atTop (𝓝 (exp x)) := by
   rw [← one_mul (exp x)]
   refine Tendsto.congr' ?_
     ((h.tendsto_W.comp (tendsto_atTop_add_const_right _ x tendsto_id)).mul_const _)
@@ -79,13 +78,15 @@ theorem Basic.tendsto_add_W (h : Basic) (x : ℝ) :
   simp only [Function.comp, id, exp_add]
   field_simp
 
-theorem Basic.tendsto_add_sum (h : Basic) {x y : ℝ} (hxy : x ≤ y) :
-    Tendsto (fun t => (∑ p ∈ primesOC (t + x) (t + y), logp p) / exp t) atTop (𝓝 (exp y - exp x)) := by
+theorem Basic.tendsto_add_sum (h : Basic) {x y : ℝ} (hxy : x ≤ y)
+    : Tendsto
+      (fun t => (∑ p ∈ primesOC (t + x) (t + y), logp p) / exp t)
+      atTop (𝓝 (exp y - exp x)) := by
   simp_rw [fun t : ℝ => sum_primesOC (add_le_add_right hxy t), sub_div]
   exact (h.tendsto_add_W y).sub (h.tendsto_add_W x)
 
-theorem Basic.prime (h : Basic) {x y : ℝ} (hxy : x < y) :
-    ∀ᶠ t in atTop, ∃ p : Nat.Primes, t + x < logp p ∧ logp p < t + y := by
+theorem Basic.prime (h : Basic) {x y : ℝ} (hxy : x < y)
+    : ∀ᶠ t in atTop, ∃ p : Nat.Primes, t + x < logp p ∧ logp p < t + y := by
   obtain ⟨z, hz₁, hz₂⟩ := exists_between hxy
   filter_upwards [(h.tendsto_add_sum hz₁.le).eventually
     (lt_mem_nhds (sub_pos.mpr (exp_lt_exp.mpr hz₁)))] with t ht

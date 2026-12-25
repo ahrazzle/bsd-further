@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Complex.RemovableSingularity
@@ -107,8 +108,7 @@ lemma split {a} (ha : f a = 0) : ∃ g, Entire g ∧ (∀ z, f z = (z - a) * g z
     rw [← analyticOrderAt_mul (by fun_prop) (hg.ana z trivial)]
     congr 1
     exact funext eq
-  rw [h]
-  congr 1
+  rw [h]; congr 1
   split
   · subst z
     simp
@@ -137,18 +137,14 @@ lemma factor (s : Finset (Root f)) : ∃ g, Entire g ∧
       split <;> omega
 
 /-- All roots in a closed disk. -/
-def disk (a : ℂ) (r : ℝ) : Finset (Root f) :=
-  (hf.finite (isCompact_closedBall a r)).toFinset
+def disk (a : ℂ) (r : ℝ) : Finset (Root f) := (hf.finite (isCompact_closedBall a r)).toFinset
 
 lemma mem_disk {a R r} : r ∈ hf.disk a R ↔ dist r.val a ≤ R := by
   simp [disk, mem_closedBall]
 
-lemma tendsto_disk (a) : Tendsto (hf.disk a) atTop atTop := by
-  refine tendsto_atTop.2 fun s => ?_
-  have e (r : Root f) (_ : r ∈ s) : ∀ᶠ R in atTop, r ∈ hf.disk a R := by
-    simp only [mem_disk]
-    apply eventually_ge_atTop
-  exact (s.eventually_all.2 e)
+lemma tendsto_disk (a) : Tendsto (hf.disk a) atTop atTop :=
+  tendsto_atTop.2 fun s => s.eventually_all.2 fun r _ => by
+    simpa only [mem_disk] using eventually_ge_atTop (dist r.val a)
 
 lemma factor_disk (a : ℂ) (R : ℝ) : ∃ g, Entire g ∧
     (∀ z, f z = (∏ r ∈ hf.disk a R, (z - r.val)) * g z) ∧

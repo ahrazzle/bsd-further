@@ -8,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 open Arena.Pt
 
@@ -100,4 +97,3 @@ theorem Warm.pos (h : q.Warm X r) (y : WideArrow Y) :
 theorem Warm.neg (h : q.Warm X r) (f : hFactors X Y) (y : WideArrow Y) :
     0 ≤ r.pair (q.neg Y) :=
   h _ (fun _ _ g z => (q.gold.nested (g.trans f) z y).2.ge)
-

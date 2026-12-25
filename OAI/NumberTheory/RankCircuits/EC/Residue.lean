@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.RingTheory.Valuation.LocalSubring
 public import OAI.NumberTheory.RankCircuits.EC.World
@@ -38,7 +39,7 @@ def residueBall (p : Nat.Primes) : ValuationSubring (Cp p) where
     change ‖x*y‖ ≤ 1
     rw [norm_mul]
     exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (norm_nonneg _) hy
-  mem_or_inv_mem' x := by simp; mist only
+  mem_or_inv_mem' x := by simp; xtrop +cash only
 
 def RF (p : Nat.Primes) := ResidueField (residueBall p)
 
@@ -118,21 +119,21 @@ lemma unit (hx : Red e x r) : r ≠ 0 ↔ (World.fin e).v x = 1 := by
     obtain ⟨u,h⟩ := ((residue_ne_zero_iff_isUnit z).mp ne).exists_right_inv
     have hu : Red e (liftBall e u) (residueProject p u) := ⟨_,rfl,rfl⟩
     have hz : liftBall e z * liftBall e u = 1 := by rw [←map_mul,h,map_one]
-    mist only [congrArg (World.fin e).v hz, b, hu.bound]
+    cash only [congrArg (World.fin e).v hz, b, hu.bound]
   · intro h
-    obtain ⟨s,hs⟩ := of_int e (x := x⁻¹) (by mist only [h])
-    have nx : x ≠ 0 := by mist +canonProp only [h]
+    obtain ⟨s,hs⟩ := of_int e (x := x⁻¹) (by cash only [h])
+    have nx : x ≠ 0 := by xtrop +cash +canonProp only [h]
     have eq := (hx.mul hs).transfer (one e) (mul_inv_cancel₀ nx)
     exact left_ne_zero_of_mul (by rw [eq]; exact one_ne_zero)
 
 lemma zero_iff (hx : Red e x r) : r = 0 ↔ (World.fin e).v x < 1 := by
-  mist only [hx.unit,hx.bound]
+  xtrop +cash only [hx.unit,hx.bound]
 
 lemma eq_iff (hx : Red e x r) (hy : Red e y s) :
     r = s ↔ (World.fin e).v (x-y) < 1 := by rw [←(hx.sub hy).zero_iff, sub_eq_zero]
 
 lemma close (hx : Red e x r) (h : (World.fin e).v (y-x) < 1) : Red e y r := by
-  obtain ⟨s,hs⟩ := of_int e (x := y) (by mist only [h,hx.bound])
+  obtain ⟨s,hs⟩ := of_int e (x := y) (by cash only [h,hx.bound])
   exact (hs.eq_iff hx).mpr h ▸ hs
 
 end Red

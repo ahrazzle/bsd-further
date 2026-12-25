@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Paint
 public import OAI.NumberTheory.RankCircuits.EC.Exchange
@@ -44,13 +45,13 @@ private lemma Clean.halo {n} (c : J.Clean w) (q : Grid n) {b y}
   refine ⟨(E.halo_v_disk w c.slack q hb hx hy).le,by simp,?_⟩
   have e := E.halo_difference w c.slack q hb hx hy 1 0
   rw [pow_one,Function.iterate_one,fwdDiff,zero_add,one_smul,zero_smul,
-    E.T.halo_zero q (by mist only [hb]) (by mist only [hx])] at e
+    E.T.halo_zero q (by xtrop +cash only [hb]) (by xtrop +cash only [hx])] at e
   exact e
 
 lemma Clean.quote_le (c : J.Clean w) {n t x} (h : J.Quote n t x) : w.v x ≤ 1 := by
   have e := h.bound w
   rw [c.coin,one_pow,mul_one] at e
-  mist only [e]
+  cash only [e]
 
 namespace Palette
 

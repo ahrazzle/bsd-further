@@ -51,15 +51,6 @@ theorem isB_blink (h : Z.Bundle A) : D.IsB (D.blink h) A :=
 variable {D}
 namespace IsB
 
-theorem arr (ha : D.IsB a A) (hb : D.IsB b B) (hf : f :ₒ A ⟶ B) :
-    a.Arr b (fun i => (F i).c.arr f) (D.c.arr f) where
-  host := by
-    filter_upwards [ha.src,hb.src] with i h k
-    rw [h,k]
-    exact (F i).c.arr_on hf
-  on := by rw [ha.tgt,hb.tgt]; exact D.c.arr_on hf
-  eta := by rw [ha.g,hb.g]; exact (D.blink_arr ha.bundle hb.bundle hf).eta
-
 theorem plus (ha : D.IsB a A) (hb : D.IsB b B) :
     D.IsB (a.plus b) (A ⊞ B) where
   bundle := ha.bundle.plus hb.bundle
@@ -68,15 +59,6 @@ theorem plus (ha : D.IsB a A) (hb : D.IsB b B) :
     simp only [BLink.src_plus, h, k, (F i).c.ob_plusT]
   tgt := by rw [BLink.tgt_plus, ha.tgt, hb.tgt, D.c.ob_plusT]
   g := by rw [BLink.g_plus, ha.g, hb.g, Z.η.ob_plusT, D.link_plus]
-
-theorem mul (ha : D.IsB a A) (hb : D.IsB b B) :
-    D.IsB (a * b) (A * B) where
-  bundle := ha.bundle.mul hb.bundle
-  src := by
-    filter_upwards [ha.src,hb.src] with i h k
-    simp only [BLink.src_mul, Pi.mul_apply, h, k, (F i).c.ob_mulT]
-  tgt := by rw [BLink.tgt_mul, ha.tgt, hb.tgt, D.c.ob_mulT]
-  g := by rw [BLink.g_mul, ha.g, hb.g, Z.η.ob_mulT, D.link_mul]
 
 variable [L.BundleLaws]
 
@@ -162,19 +144,6 @@ theorem places (p : L.Lines v w) (h : ∀ᶠ i in U, (F i).Places z (v i)) :
     apply BLink.tgt_eq (a := D.blink (z.isLine t).bundle) (b := p.line t)
     · exact h.mono fun _ hi => hi.line t
     · simp [(z.isLine t).eta]
-
-theorem isB_line (p : L.Lines v w) (h : ∀ᶠ i in U, (F i).Places z (v i)) (t : ℝ) :
-    D.IsB (p.line t) (z.line t) where
-  bundle := (z.isLine t).bundle
-  src := h.mono fun _ hi => (hi.line t).symm
-  tgt := ((D.places p h).line t).symm
-  g := by simp [(z.isLine t).eta]
-
-variable {D} in
-theorem IsB.shift (ha : D.IsB a A) (p : L.Lines v w)
-    (h : ∀ᶠ i in U, (F i).Places z (v i)) (t : ℝ) :
-    D.IsB (p.shift t a) (z.shift t A) :=
-  (D.isB_line p h t).mul ha
 
 end Diag
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

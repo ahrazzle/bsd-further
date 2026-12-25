@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Path
@@ -44,17 +45,17 @@ namespace Hull
 variable {O : Orchard v} {P : O.Path} (H : P.Hull)
 
 /-- The pairs (cut of named term, degree). -/
-def graph : Set (H.L × Form v) :=
-  (fun U => (H.cut U, P.d U)) '' {U | P.Named U}
+def graph : Set (H.L × Form v) := (fun U => (H.cut U, P.d U)) '' {U | P.Named U}
 
-def Limits (x : H.L) (d : Form v) : Prop :=
-  (x, d) ∈ closure H.graph
+def Limits (x : H.L) (d : Form v) : Prop := (x, d) ∈ closure H.graph
 
 end Hull
 end Path
 
-/-- Coefficients for a charge. A (free) multiple of the mass and any finite
-nonnegative sum of cut-charges. -/
+/--
+Coefficients for a charge. A (free) multiple of the mass and any finite
+nonnegative sum of cut-charges.
+-/
 structure Weights where
   ι : Type
   [finite : Fintype ι]
@@ -73,9 +74,6 @@ structure Charge (O : Orchard v) extends Weights where
 namespace Charge
 
 variable {O : Orchard v} (Q : Charge O)
-
-def pay (r : O.Term → ℝ) (U : O.Term) : ℝ :=
-  (∑ i, Q.c i * r (U ⊓ Q.cut i)) + Q.b * r U
 
 def Fresh (i : O.Stage) : Prop := ∀ j, O.Fresh i (Q.cut j)
 
@@ -97,14 +95,11 @@ namespace Prize
 
 variable {H : P.Hull} (Q : H.Prize)
 
-def pay (x : H.L) : ℝ :=
-  (∑ i, Q.c i * len (x ⊓ Q.cut i)) + Q.b * len x
+def pay (x : H.L) : ℝ := (∑ i, Q.c i * len (x ⊓ Q.cut i)) + Q.b * len x
 
-def degree : Form v :=
-  (∑ i, Q.c i • Q.award i) + Q.b • P.d ⊤
+def degree : Form v := (∑ i, Q.c i • Q.award i) + Q.b • P.d ⊤
 
-def score (D : Form v) (t : ℝ) (x : H.L × Form v) : ℝ :=
-  D.dot x.2 + Q.pay x.1 - t * len x.1
+def score (D : Form v) (t : ℝ) (x : H.L × Form v) : ℝ := D.dot x.2 + Q.pay x.1 - t * len x.1
 
 end Prize
 

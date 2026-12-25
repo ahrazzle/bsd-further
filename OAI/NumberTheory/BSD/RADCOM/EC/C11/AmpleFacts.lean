@@ -36,8 +36,7 @@ lemma boxL_eq :
   simp only [boxL, Line.pull_nsmul, Finset.smul_sum]
 
 /-- Exterior products of sections, in the `n`th box twist. -/
-def boxGen (n : ℕ) (s : I → (n • (2 • theta)).sects) : X.Fn :=
-  ∏ i, (x i).comap (s i).val
+def boxGen (n : ℕ) (s : I → (n • (2 • theta)).sects) : X.Fn := ∏ i, (x i).comap (s i).val
 
 lemma boxGen_mem (n : ℕ) (s : I → (n • (2 • theta)).sects) :
     boxGen x n s ∈ (n • boxL x).sects := by
@@ -50,45 +49,5 @@ lemma boxGen_mem (n : ℕ) (s : I → (n • (2 • theta)).sects) :
 end Box
 
 instance : IsIso (axes (axis (I := I))) := inferInstanceAs (IsIso (𝟙 _))
-
-open Filter
-
-class AmpleFacts : Prop where
-  presentable (I : Type) [Fintype I] : C11.Presentable (mp I)
-  span {X : Space KB} {I : Type} [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
-      (n : ℕ) :
-      (n • boxL x).sects.restrictScalars KB =
-        Submodule.span KB (Set.range (boxGen x n))
-  mono {X : Space KB} {I : Type} [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
-      {a : Type} [Fintype a] [DecidableEq a] (U : Bundle X a) :
-      ∀ᶠ n : ℕ in atTop, ∃ d : ℕ,
-        ∃ f ∈ U.hom ((Bundle.free X (Fin d)).twist (n • boxL x)), Mat.SplitMono f
-  epi {X : Space KB} {I : Type} [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
-      {a : Type} [Fintype a] [DecidableEq a] (U : Bundle X a) :
-      ∀ᶠ n : ℕ in atTop, ∃ d : ℕ,
-        ∃ f ∈ ((Bundle.free X (Fin d)).twist (-(n • boxL x))).hom U, Mat.SplitEpi f
-  extend {X : Space KB} {I : Type} [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
-      {a b c : Type} [Fintype a] [DecidableEq a]
-      [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
-      {U : Bundle X a} {V : Bundle X b} (W : Bundle X c)
-      {f} (hf : f ∈ U.hom V) (he : Mat.SplitMono f) :
-      ∀ᶠ n : ℕ in atTop, ∀ g ∈ U.hom (W.twist (n • boxL x)),
-        ∃ h ∈ V.hom (W.twist (n • boxL x)), h * f = g
-  lift {X : Space KB} {I : Type} [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
-      {a b c : Type} [Fintype a] [DecidableEq a]
-      [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
-      {U : Bundle X a} {V : Bundle X b} (W : Bundle X c)
-      {f} (hf : f ∈ U.hom V) (he : Mat.SplitEpi f) :
-      ∀ᶠ n : ℕ in atTop, ∀ g ∈ (W.twist (-(n • boxL x))).hom V,
-        ∃ h ∈ (W.twist (-(n • boxL x))).hom U, f * h = g
-
-namespace AmpleFacts
-
-variable [AmpleFacts] [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
-variable {a b c : Type} [Fintype a] [DecidableEq a]
-  [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
-  {U : Bundle X a} {V : Bundle X b} {W : Bundle X c}
-
-end AmpleFacts
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

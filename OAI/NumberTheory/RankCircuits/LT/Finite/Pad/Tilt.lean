@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Haar
@@ -10,11 +11,10 @@ open Filter Topology
 
 namespace Pad
 
-variable {X Y Z W : Type*} [AddCommGroup X] [AddCommGroup Y]
-    [AddCommGroup Z] [AddCommGroup W]
+variable {X Y Z W : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z] [AddCommGroup W]
 
 def Tilt (p : ℕ) (F L : X → Y) : Prop :=
-  ∀ (s : ℕ) (x d : X), ∃ e : Y, F (x+s • d) = F x + s • (L d + p • e)
+  ∀ (s : ℕ) (x d : X), ∃ e : Y, F (x + s • d) = F x + s • (L d + p • e)
 
 variable {p : ℕ} {F L : X → Y}
 
@@ -79,8 +79,7 @@ lemma Contract.prod (h : Contract p X) (h' : Contract p Y) : Contract p (X × Y)
   exact ((h z.1).comp (tendsto_fst.prodMk ((continuous_fst.tendsto z).comp tendsto_snd))).prodMk_nhds
     ((h' z.2).comp (tendsto_fst.prodMk ((continuous_snd.tendsto z).comp tendsto_snd)))
 
-variable [IsTopologicalAddGroup X] [CompactSpace X]
-    [IsTopologicalAddGroup Y] [CompactSpace Y]
+variable [IsTopologicalAddGroup X] [CompactSpace X] [IsTopologicalAddGroup Y] [CompactSpace Y]
 
 lemma Tilt.blur (h : Tilt p F L) (hc : Continuous F)
     (hs : Function.Surjective L) (n : ℕ) {f : Y → ℂ} (hf : Continuous f) :

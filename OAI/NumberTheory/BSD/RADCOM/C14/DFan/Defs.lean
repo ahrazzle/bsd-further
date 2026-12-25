@@ -17,43 +17,37 @@ open OrderDual
 variable {L Λ Λ' ι : Type*} [Lattice L] [OrderBot L]
 
 /-- Two sums of packets from disjoint sets with combined depth `a`. -/
-def DFanPair (a : ℝ) (P : Λ → ℝ → L) (x y : L) : Prop :=
-  FanPair (L := Lᵒᵈ) ⊤ a P x y
+def DFanPair (a : ℝ) (P : Λ → ℝ → L) (x y : L) : Prop := FanPair (L := Lᵒᵈ) ⊤ a P x y
 
 /-- Increasing packet fan. -/
-def IsDFan (hi : L) (a : ℝ) (P : Λ → ℝ → L) : Prop :=
-  IsFan (L := Lᵒᵈ) hi ⊤ a P
+def IsDFan (hi : L) (a : ℝ) (P : Λ → ℝ → L) : Prop := IsFan (L := Lᵒᵈ) hi ⊤ a P
 
 /-- Stable under packet partitions. -/
-def DFanStable (hi : L) (a : ℝ) (P : Λ → ℝ → L) (x : L) : Prop :=
-  FanStable (L := Lᵒᵈ) hi ⊤ a P x
+def DFanStable (hi : L) (a : ℝ) (P : Λ → ℝ → L) (x : L) : Prop := FanStable (L := Lᵒᵈ) hi ⊤ a P x
 
 /-- Two increasing fans whose packets respect the other's partitions. -/
-def CompatibleDFans (hi : L) (a b : ℝ)
-    (P : Λ → ℝ → L) (Q : Λ' → ℝ → L) : Prop :=
+def CompatibleDFans (hi : L) (a b : ℝ) (P : Λ → ℝ → L) (Q : Λ' → ℝ → L) : Prop :=
   CompatibleFans (L := Lᵒᵈ) hi ⊤ a b P Q
 
 /-- Pairwise compatible increasing packet fans. -/
-def IsDFanFam (hi : L) (s : Set ι) (a : ι → ℝ)
-    (P : ι → Λ → ℝ → L) : Prop :=
+def IsDFanFam (hi : L) (s : Set ι) (a : ι → ℝ) (P : ι → Λ → ℝ → L) : Prop :=
   IsFanFam (L := Lᵒᵈ) hi ⊤ s a P
 
 /-- Stable under packet partitions for every coordinate. -/
-def DFamStable (hi : L) (s : Set ι) (a : ι → ℝ)
-    (P : ι → Λ → ℝ → L) (x : L) : Prop :=
+def DFamStable (hi : L) (s : Set ι) (a : ι → ℝ) (P : ι → Λ → ℝ → L) (x : L) : Prop :=
   FamStable (L := Lᵒᵈ) hi ⊤ s a P x
 
-theorem packetMeet_dual (P : Λ → ℝ → L) (s : Finset Λ) (d : Λ → ℝ) :
-    packetMeet (L := Lᵒᵈ) ⊤ P s d = toDual (s.sup (fun g => P g (d g))) := by
+theorem packetMeet_dual (P : Λ → ℝ → L) (s : Finset Λ) (d : Λ → ℝ)
+    : packetMeet (L := Lᵒᵈ) ⊤ P s d = toDual (s.sup (fun g => P g (d g))) := by
   change fmeet (L := Lᵒᵈ) ⊤ _ _ = _
-  rw [fmeet_top]; rfl
+  rw [fmeet_top]
+  rfl
 
-theorem dFanPair_iff {a : ℝ} {P : Λ → ℝ → L} {x y} :
-    DFanPair a P x y ↔
-    ∃ s t : Finset Λ, ∃ d e : Λ → ℝ, Disjoint s t ∧
-      (∀ i ∈ s, 0 ≤ d i) ∧ (∀ i ∈ t, 0 ≤ e i) ∧
-      (∑ i ∈ s, d i) + (∑ i ∈ t, e i) = a ∧
-      (s.sup fun i => P i (d i)) = x ∧ (t.sup fun i => P i (e i)) = y := by
+theorem dFanPair_iff {a : ℝ} {P : Λ → ℝ → L} {x y}
+    : DFanPair a P x y
+      ↔ ∃ s t : Finset Λ, ∃ d e : Λ → ℝ,
+        Disjoint s t ∧ (∀ i ∈ s, 0 ≤ d i) ∧ (∀ i ∈ t, 0 ≤ e i) ∧ (∑ i ∈ s, d i) + (∑ i ∈ t, e i) = a
+          ∧ (s.sup fun i => P i (d i)) = x ∧ (t.sup fun i => P i (e i)) = y := by
   simp only [DFanPair, FanPair, packetMeet_dual]
   rfl
 
@@ -76,7 +70,7 @@ theorem zero (g) : P g 0 = ⊥ := h.dual.zero g
 theorem full (g) : P g a = hi := h.dual.full g
 
 theorem compl (hp : DFanPair a P x y) : IsComplOn ⊥ hi x y :=
-  ⟨(h.dual.compl hp).sup,(h.dual.compl hp).inf⟩
+  ⟨(h.dual.compl hp).sup, (h.dual.compl hp).inf⟩
 
 end IsDFan
 
@@ -104,8 +98,7 @@ theorem stable_left (g t) : DFanStable hi b Q (P g t) := h.dual.stable_left g t
 
 theorem stable_right (g t) : DFanStable hi a P (Q g t) := h.dual.stable_right g t
 
-theorem symm : CompatibleDFans hi b a Q P :=
-  ⟨h.right,h.left,h.stable_right,h.stable_left⟩
+theorem symm : CompatibleDFans hi b a Q P := ⟨h.right, h.left, h.stable_right, h.stable_left⟩
 
 end CompatibleDFans
 
@@ -119,8 +112,8 @@ theorem dual : IsFanFam (L := Lᵒᵈ) hi ⊤ s w F := h
 
 theorem fan (hi' : i ∈ s) : IsDFan hi (w i) (F i) := h.dual.fan hi'
 
-theorem stable (hi' : i ∈ s) (hj : j ∈ s) (hne : i ≠ j) (g t) :
-    DFanStable hi (w i) (F i) (F j g t) :=
+theorem stable (hi' : i ∈ s) (hj : j ∈ s) (hne : i ≠ j) (g t)
+    : DFanStable hi (w i) (F i) (F j g t) :=
   h.dual.stable hi' hj hne g t
 
 end IsDFanFam

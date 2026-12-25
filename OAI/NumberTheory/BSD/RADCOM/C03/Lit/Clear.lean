@@ -60,9 +60,8 @@ private structure Result (F : NF) (C : ℝ) (a : Bill) (T : Set KB) (z : KB) : P
   mem : z ∈ F
   nz : z ≠ 0
   integral : IsIntegral ℤ z
-  clears : ∀ x ∈ T, IsIntegral ℤ (z*x)
-  cost (b : Bill) : a ≤ b → (∀ x ∈ T, Covers b x) →
-    Covers ((b.deg + C) • Bill.atRP none - a) z
+  clears : ∀ x ∈ T, IsIntegral ℤ (z * x)
+  cost (b : Bill) : a ≤ b → (∀ x ∈ T, Covers b x) → Covers ((b.deg + C) • Bill.atRP none - a) z
 
 private lemma result (F : NF) (S : Finset Nat.Primes) :
     ∃ C : ℝ, ∀ a : Bill, a.Over F → 0 ≤ a →

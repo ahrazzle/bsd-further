@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Defs
@@ -17,13 +18,13 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.G
 
 /-- Pages survive stage changes, and become books on casting. -/
 class Casting : Prop where
-  rev {P : Type} {ν : P → ℝ} {T : Stage ν} (h : T.Paged)
-    (w : T.Windows) : (T.rev w).Paged
-  scaled [RescaleAPI.{1}] {P : Type} {ν : P → ℝ} {T : Stage ν} (h : T.Paged)
-    (c : ℝ) : (T.scaled c).Paged
-  cast {P : Type} {ν : P → ℝ} {T : Stage ν} (h : T.Paged)
+  rev {P : Type} {ν : P → ℝ} {T : Stage ν} (h : T.Paged) (w : T.Windows) : (T.rev w).Paged
+  scaled [RescaleAPI.{1}] {P : Type} {ν : P → ℝ} {T : Stage ν} (h : T.Paged) (c : ℝ)
+    : (T.scaled c).Paged
+  cast
+    {P : Type} {ν : P → ℝ} {T : Stage ν} (h : T.Paged)
     {W : Coh} [W.Core] [W.G.Linear ℚ]
-    {shift : P → ℝ → W.C.Ob → W.C.Ob}
-    (supply : C03.Casting.Supply (W := W) T shift) : W.Bookable
+    {shift : P → ℝ → W.C.Ob → W.C.Ob} (supply : C03.Casting.Supply (W := W) T shift)
+    : W.Bookable
 
 end OAI.NumberTheory.BSD.RADCOM.BookData

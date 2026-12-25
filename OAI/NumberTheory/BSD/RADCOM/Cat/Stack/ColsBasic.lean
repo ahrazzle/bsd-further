@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mat
 /-! The diagonal action on columns. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
@@ -23,10 +22,6 @@ variable (X Y) (ι : Type*) [Finite ι]
 
 @[simp] theorem colsMap_id : X.colsMap X ι X.id = (X.cols ι).id :=
   (X.colsStack ι).diag_id
-
-theorem colsMap_add (p : f.Par g) :
-    X.colsMap Y ι (f + g) = X.colsMap Y ι f + X.colsMap Y ι g :=
-  (X.colsStack ι).diag_add (Y.colsStack ι) (f := fun _ => f) (g := fun _ => g) (fun _ => p)
 
 end
 
@@ -58,21 +53,6 @@ theorem cols_comp (h : f.tgt = g.src) :
     (g ⊚ f).cols ι = g.cols ι ⊚ f.cols ι := by
   simpa only [cols,src_comp,tgt_comp,← h] using
     (Ob.colsMap_comp ι (show f :ₒ f.src ⟶ f.tgt from ⟨rfl,rfl⟩) g.tgt g)
-
-theorem cols_add (p : f.Par g) :
-    (f + g).cols ι = f.cols ι + g.cols ι := by
-  simp only [cols,src_add,tgt_add,p.src,p.tgt]
-  exact Ob.colsMap_add _ _ _ p
-
-theorem map_cols_box (h : f :ₒ X ⟶ Y) (U : ι → C.Cut) :
-    (f.cols ι).map ((X.colsStack ι).box U) = (Y.colsStack ι).box (fun i => f.map (U i)) := by
-  rw [cols_eq ι h]
-  exact Stack.map_diag_box _ _ (f := fun _ => f) (fun _ => h) U
-
-theorem comap_cols_box (h : f :ₒ X ⟶ Y) (U : ι → C.Cut) :
-    (f.cols ι).comap ((Y.colsStack ι).box U) = (X.colsStack ι).box (fun i => f.comap (U i)) := by
-  rw [cols_eq ι h]
-  exact Stack.comap_diag_box _ _ (f := fun _ => f) (fun _ => h) U
 
 @[wt] theorem Mono.cols (h : f.Mono) : (f.cols ι).Mono :=
   (f.src.colsStack ι).mono_diag (f.tgt.colsStack ι) (f := fun _ => f)

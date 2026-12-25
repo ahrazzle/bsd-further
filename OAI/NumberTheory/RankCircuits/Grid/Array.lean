@@ -78,17 +78,17 @@ instance [Ring R] : Ring (I ⟶ᵢ fixed R) where
   intCast_ofNat k := by standardize; exact Int.cast_natCast k
   intCast_negSucc k := by standardize; exact AddGroupWithOne.intCast_negSucc k
 
-instance [CommSemiring R] : CommSemiring (I ⟶ᵢ fixed R) where
-  mul_comm := by standardize; exact mul_comm
-
 instance [CommRing R] : CommRing (I ⟶ᵢ fixed R) where
   mul_comm := by standardize; exact mul_comm
 
 namespace Arr
 
 @[simp] theorem zero_apply [Zero R] (i : I) : (0 : I ⟶ᵢ fixed R) i = 0 := by standardize; rfl
+@[simp] theorem one_apply [One R] (i : I) : (1 : I ⟶ᵢ fixed R) i = 1 := by standardize; rfl
 @[simp] theorem add_apply [Add R] (x y : I ⟶ᵢ fixed R) (i : I) :
     (x+y) i = x i + y i := by standardize; rfl
+@[simp] theorem mul_apply [Mul R] (x y : I ⟶ᵢ fixed R) (i : I) :
+    (x*y) i = x i * y i := by standardize; rfl
 @[simp] theorem sub_apply [Sub R] (x y : I ⟶ᵢ fixed R) (i : I) :
     (x-y) i = x i - y i := by standardize; rfl
 @[simp] theorem neg_apply [Neg R] (x : I ⟶ᵢ fixed R) (i : I) :

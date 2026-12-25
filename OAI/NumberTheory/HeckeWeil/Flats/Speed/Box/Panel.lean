@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Pins
 
@@ -28,11 +29,9 @@ structure Layer (D : Type) (b : ℕ) where
 
 variable {b : ℕ}
 
-def Frames (K : g.Keys f b) (Y : g.Rolls f) : Prop :=
-  ∀ i a, Tied (K i) (Y i) (g.move a)
+def Frames (K : g.Keys f b) (Y : g.Rolls f) : Prop := ∀ i a, Tied (K i) (Y i) (g.move a)
 
-def Links (K : g.Keys f b) (Y : g.Rolls f) (t : Bool) : Prop :=
-  ∀ i a, Tied (K i) (Y i) (g.link t a)
+def Links (K : g.Keys f b) (Y : g.Rolls f) (t : Bool) : Prop := ∀ i a, Tied (K i) (Y i) (g.link t a)
 
 namespace Layer
 variable {D : Type} {g f}
@@ -43,13 +42,10 @@ abbrev Assign := ∀ i, Pins (l.r i).width
 def Legal (K : g.Keys f b) : Prop := ∀ i, (l.F i).valid (K i)
 
 def panel (z : l.Assign) (K : g.Keys f b) (Y : g.Rolls f) : SignType :=
-  check (l.Legal K) *
-  (∏ s, ∏ i, signet g.market (l.r i) (l.F i) s (K i) (z i) (Y i)) *
-  check (g.Frames f K Y) *
-  check (∀ t, g.Links f K Y t)
+  check (l.Legal K) * (∏ s, ∏ i, signet g.market (l.r i) (l.F i) s (K i) (z i) (Y i))
+    * check (g.Frames f K Y) * check (∀ t, g.Links f K Y t)
 
-def closed (z : l.Assign) (K : g.Keys f b) : ℚ :=
-  ∏ i, collect g.market (l.r i) (l.F i) (z i) (K i)
+def closed (z : l.Assign) (K : g.Keys f b) : ℚ := ∏ i, collect g.market (l.r i) (l.F i) (z i) (K i)
 
 variable (z : l.Assign) (K : g.Keys f b)
 
@@ -96,8 +92,7 @@ lemma close_eq :
   rw [Finset.prod_mul_distrib, exp_sum, Fintype.prod_sum]
   simp only [← SignType.coe_mul, l.panel_shut, cast_sign_prod, exponent]
 
-variable [Fintype D] {N L H B : ℕ}
-  (s : ∀ i, Sound g.market (l.r i) N L H B (l.F i))
+variable [Fintype D] {N L H B : ℕ} (s : ∀ i, Sound g.market (l.r i) N L H B (l.F i))
 include s
 
 lemma total : ∑ K, l.closed z K = ∏ i, ask (z i) := by
@@ -113,12 +108,14 @@ lemma balance :
 end Layer
 
 /-- Phase 1 (book summed last). -/
-@[oom_inline] abbrev outer : g.Layer f (Demand₁ c.k) (book₁ f) where
+@[oom_inline]
+abbrev outer : g.Layer f (Demand₁ c.k) (book₁ f) where
   r _ := g.order₁ f
   F _ := g.stamp₁ f
 
 /-- Phase 2 (dependent on Phase 1 colors; bridges here trivial). -/
-@[oom_inline] abbrev inner (K : g.Book₁ f) : g.Layer f g.Demand₂ (book₂ f) where
+@[oom_inline]
+abbrev inner (K : g.Book₁ f) : g.Layer f g.Demand₂ (book₂ f) where
   r i := g.order₂ f (g.color f (K i))
   F i := g.stamp₂ f (g.color f (K i))
 

@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Bundle
 
 /-! # Refresh stencil -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -50,8 +49,7 @@ def shape (D : Type) [Fintype D] (k : ℕ) : Shape where
   C := alphabet Unit
   T := alphabet ((D × Vec k) ⊕ Edge a)
 
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 
 /-- This exit pin is assigned here. -/
 def wired (s : Sizes D) (x : Site a k) (pin : Port D × Vec k) : Prop :=
@@ -61,16 +59,15 @@ def wired (s : Sizes D) (x : Site a k) (pin : Port D × Vec k) : Prop :=
 Connector via arbitrary representative: if assigned a bundle for
 a signed exit, follow it to counterpart at neighbor. Else self-link.
 -/
-def link (S : Role D → Sizes D) (off : Port D → Vec k)
-    (x : Site a k) : Role D × Site a k :=
+def link (S : Role D → Sizes D) (off : Port D → Vec k) (x : Site a k) : Role D × Site a k :=
   if h : ∃ pin, wired a (S none) x pin then
     let p := h.choose
     (some p.1, spot a (S (some p.1)) (some (rev p.1)) (off p.1 + p.2))
-  else (none, x)
+  else
+    (none, x)
 
 /-- New direction step: specify walk and target location there. -/
-def step (S : Role D → Sizes D) (off : Port D → Vec k)
-    (x : Site a k) : Dir a → Role D × Site a k
+def step (S : Role D → Sizes D) (off : Port D → Vec k) (x : Site a k) : Dir a → Role D × Site a k
   | .inl _ => link a S off x
   | .inr j => (none, x.1, a.mesh.step j x.2)
 
@@ -89,8 +86,8 @@ def route (off : Port D → Vec k) : Routes (shape a D k) k D (Dir a) where
 
 def request (r : Role D) : H D (k + 2) := (r, here (k + 1))
 
-def build (S : Role D → Sizes D) (off : Port D → Vec k) :
-    Local (shape a D k) k D (Dir a) (H D (k + 2)) where
+def build (S : Role D → Sizes D) (off : Port D → Vec k)
+    : Local (shape a D k) k D (Dir a) (H D (k + 2)) where
   layout := layout a (S none)
   owner := top (S none).t
   dart _ x d :=
@@ -112,8 +109,8 @@ def off b (d : Port D) := (f.graph.dart b d).2.2
 def near b r := schedule a f (nb f b r)
 
 /-- Pattern expressed via actual schedules. -/
-def pattern := (stencil a).assemble ((stencil a).loc f.graph)
-  (fun b => build a (near a f b) (off f b))
+def pattern :=
+  (stencil a).assemble ((stencil a).loc f.graph) (fun b => build a (near a f b) (off f b))
 
 lemma real_pattern : (stencil a).pattern f = pattern a f := by
   unfold Stencil.pattern pattern
@@ -132,8 +129,7 @@ lemma slots_eq b (l : Vec k) :
   change decide (l = top (span f b) i) = true ↔ _
   simp [eq_comm]
 
-def offset (b : B) (r : Role D) : Y :=
-  r.elim 0 (fun p => (f.graph.dart b p).2.1)
+def offset (b : B) (r : Role D) : Y := r.elim 0 (fun p => (f.graph.dart b p).2.1)
 
 omit [Fintype B] [Fintype Y] in
 lemma loc b r : (stencil a).loc f.graph b (request r) = (nb f b r, offset f b r) := by

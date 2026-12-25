@@ -1,13 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeProof
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Exact
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Actions
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 
 /-!
 # Bridge commutation
@@ -34,18 +35,17 @@ variable {W : Coh} {P : GoodSet}
 
 namespace PhaseRF
 
-private theorem bridge_right [W.Here] [MoveTheory]
+private theorem bridge_right [W.Here]
     {G : QGroup} {F : PhaseRF W P G} (hf : F.Valid)
     {Y} (hy : W.Neutral Y) {p d} (hp : p ∈ P) (hd : 0 ≤ d)
     (B w) {n} (hn : MeasurableSet n) :
     (F.right Y).bridge p d B w n = F.bridge p d B w n * Y.id := by
   unfold bridge
-  rwₒ [right_fam, hf.mobile.loc_right hp hd hy.bundle _ _ hn,
+  rwₒ [right_fam, hf.loc_right hp hd hy.bundle _ _ hn,
     hf.rf.cross_right hy hp hd (B.cross_mid ..),
     hf.rf.cross_right hy hp hd (B.cross_early ..), comp_mul_id, comp_mul_id]
 
 end PhaseRF
-
 
 namespace Trials.Rig
 
@@ -92,7 +92,6 @@ private lemma slot_bundle (r : Rig T W P) (j A B w) :
     W.Bundle (r.arena j A B w).slot :=
   (r.rf_full ..).bundle_S ..
 
-
 /-! ## Clock compatibility -/
 
 private lemma res_on (j A B b w) :
@@ -127,14 +126,13 @@ private lemma lag_self (B : Box) : B.box (B.h + k.lag B) = k.early B := by
 open PhaseRF
 
 section
-variable [BridgeTheory]
 
 private lemma ker_bridge (ha : A.DP (r.y j)) (B w) {b} (h : b ≤ B) :
     (k.bridge j A B w).map (k.res j A (k.early B) (k.early b) w).ker ≤
       (k.res j A B b w).ker := by
   have sq : k.bridge j A b w ⊚ k.res j A (k.early B) (k.early b) w =
       k.res j A B b w ⊚ k.bridge j A B w :=
-    BridgeTheory.res (k.valid ha) k.hp k.hd h w k.hn
+    bridge_res (k.valid ha) k.hp k.hd h w k.hn
   have := k.res_on j A (k.early B) (k.early b) w
   have := k.res_on j A B b w
   have := k.bridge_on j A B w
@@ -153,7 +151,6 @@ private lemma ker_bridge_lag (ha : A.DP (r.y j)) (B w) {b} (h : b ≤ B) :
   · rw [← k.lag_self]
     exact Box.box_le_box le_rfl (add_le_add le_rfl (add_le_add gap gap))
 
-
 /-! ## Fresh trial -/
 
 private lemma natural_mark (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j))
@@ -161,7 +158,7 @@ private lemma natural_mark (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j))
     k.bridge j A' B w ⊚
         k.redArr ((W.vertex P (.slot (k.early B) w)).arr (r.mark j A A' s)) =
       k.redArr ((W.vertex P (.slot B w)).arr (r.mark j A A' s)) ⊚ k.bridge j A B w :=
-  BridgeTheory.natural (k.valid ha) (k.valid ha') {
+  bridge_natural (k.valid ha) (k.valid ha') {
     fam := r.hom (r.marker_map_on ha ha' s)
     proj := fun B w _ hm => (k.reads.masks j k.ink).proj_map ha ha' hs B w hm
   } k.hp k.hd B w k.hn
@@ -179,7 +176,7 @@ private lemma fresh {t : Draw} (ht : t.At (r.y j) A) (B w) {e e' l}
     (fun _ => k.ker_bridge_lag ht.dp B w) (k.bridge_on j (A+t.rise) B w)
     (fun _ h => k.natural_mark ht.dp (r.rise_dp ht) (by simpa using h) B w) i s
   intro z b
-  exact BridgeTheory.packet (k.valid ht.dp) k.hp k.hd
+  exact bridge_packet (k.valid ht.dp) k.hp k.hd
     (show T.E.Good k.p from r.input.primes .E k.p k.hp)
     (r.packet ht.dp ht.y) B w k.hn z b
     (fun C g => (k.reads.masks ..).proj_packet ht.dp C w k.hn ht.y g b)
@@ -189,13 +186,6 @@ end
 /-! ## Fold step -/
 
 private abbrev fold (j A B w) := k.redArr (r.fold j A (.slot B w))
-
-private lemma fold_on (ha : A.DP (r.y j)) (B w) :
-    k.fold j A B w :ₒ (k.red (r.step j A B w).slot * r.x j) ⟶
-      k.red (r.arena j A B w).slot := by
-  have h := k.v.redArr_on k.d (r.fold_on ha B w)
-  rw [k.v.red_mul] at h
-  exact h
 
 private lemma step_bundle (r : Rig T W P) (j A B w) :
     W.Bundle ((r.step j A B w).slot * r.x j) :=
@@ -208,13 +198,11 @@ private lemma spec_gfold (ha : A.DP (r.y j)) (B w)
   ((W.extended k.p).dom ⟨step_bundle r j A B w, by rwₒ [W.η.ob_mul]; exact hu⟩).spec_map_of_mono
     k.hd (slot_bundle ..) (r.fold_on ha B w) (k.v.iso_redArr k.d (r.fold_iso ha _)).mono
 
-variable [Decoder] [MoveTheory] [BridgeTheory]
-
 private lemma bridge_fold (ha : A.DP (r.y j)) (B w) :
     k.bridge j A B w ⊚ k.fold j A (k.early B) w =
       k.fold j A B w ⊚ k.bridge (j+1) (r.grow j A) B w * (r.x j).id := by
   have hf := k.valid (r.dp_grow ha)
-  have h := BridgeTheory.natural (hf.right (r.x_neutral j) (r.x_pos j)) (k.valid ha)
+  have h := bridge_natural (hf.right (r.x_neutral j) (r.x_pos j)) (k.valid ha)
     (f := r.fold j A) { fam := r.fold_hom ha
                         proj := fun C u _ hm =>
                           k.built.proj_gfold ha C u (hm.preimage k.ink.measurable_label) }
@@ -232,10 +220,6 @@ private lemma carry_fold (ha : A.DP (r.y j)) (B w)
     (k.bridge j A B w).map
         (k.spec (r.arena j A (k.early B) w).slot ((r.gfold j A (k.early B) w).map U)) ≤
       k.spec (r.arena j A B w).slot ((r.gfold j A B w).map V) := by
-  have := k.fold_on ha (k.early B) w
-  have := k.fold_on ha B w
-  have := k.bridge_on j A B w
-  have := k.bridge_on (j+1) (r.grow j A) B w
   rwₒ [k.spec_gfold ha _ _ hu, k.spec_gfold ha _ _ hv,
     ← map_comp, k.bridge_fold ha, map_comp]
   exact map_mono _ le
@@ -289,7 +273,7 @@ private lemma mask (ha : A.DP (r.y j)) (B w) {M} (hm : MeasurableSet M) :
   rw [← k.spec_clk j A _ w h', ← k.spec_clk j A B w h] at g
   exact g
 
-private lemma finish [LocalTheory] (ha : A.DP (r.y j)) (B w)
+private lemma finish (ha : A.DP (r.y j)) (B w)
     {m} (hm : MeasurableSet m) :
     (k.F j A).loc k.p k.d B w m ⊚ k.bridge j A B w =
       k.bridge j A B w ⊚ (k.F j A).loc k.p k.d (k.early B) w m := by
@@ -309,13 +293,16 @@ private lemma finish [LocalTheory] (ha : A.DP (r.y j)) (B w)
 
 end Params
 
-public theorem loopThm [Decoder] [PhaseRF.MoveTheory] [PhaseRF.LocalTheory]
-    [PhaseRF.BridgeTheory] : LoopThm where
-  commutes := by
-    intro _ _ _ _ _ _ _ _ _ _ r hb f hr _ _ ha i
-    constructor
-    intro p d hp hd B w _ n hm hn
-    exact (Params.mk hb f hr i p hp d hd.le n hn).finish ha B w hm
+public theorem commutes
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    {r : Rig T W P} (hb : r.Built) {f} (hr : r.Reads f)
+    {j} {A : HMat ℕ} (ha : A.DP (r.y j)) (i)
+    : ((r.phase j (f j) i).phase A).Commutes := by
+  constructor
+  intro p d hp hd B w _ n hm hn
+  exact (Params.mk hb f hr i p hp d hd.le n hn).finish ha B w hm
 
 end Trials.Rig
 end OAI.NumberTheory.BSD.RADCOM

@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open Filter Topology
 open XL.Auto GL2
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
@@ -29,8 +28,7 @@ abbrev Spot.mapG {v : Spot K r} {w : Spot L r} (f : K →+* L) (h : w.under f = 
 
 namespace Ade
 
-def postG (r : Row) : GL2 (B K r) →* GL2 (Ade K) :=
-  GL.slot (send r) (post r) post_eq
+def postG (r : Row) : GL2 (B K r) →* GL2 (Ade K) := GL.slot (send r) (post r) post_eq
 
 variable (f : K →+* L)
 
@@ -66,6 +64,11 @@ variable (x : GL2 (B K r)) (z : B K r) (u : (B K r)ˣ)
 @[simp] lemma det_postG : det (postG r x) = postU r (det x) :=
   GL.det_slot _ _ post_eq x
 
+@[simp] lemma postG_scalar : postG r (scalar u) = scalar (postU r u) := by ext : 1 <;> simp
+@[simp] lemma postG_diagA : postG r (diagA u) = diagA (postU r u) := by ext : 1 <;> simp
+@[simp] lemma postG_diagD : postG r (diagD u) = diagD (postU r u) := by ext : 1 <;> simp
+@[simp] lemma postG_upper : postG r (upper z) = upper (send r z) := by ext : 1 <;> simp
+
 @[simp] lemma getG_postG : getG r (postG r x) = x := by ext : 1 <;> simp
 
 lemma getG_postG_of_ne {q : Row} (h : q ≠ r) (x : GL2 (B K r)) :
@@ -82,6 +85,9 @@ end Ade
 
 namespace B
 
+@[simp] lemma mapG_diagG (r : Row) (f : K →+* L) (x : GL2 K) :
+    mapG r f (diagG r x) = diagG r (GL2.map f x) := by ext : 1 <;> simp
+
 lemma ext_readG {x y : GL2 (B K r)}
     (h : ∀ v : Spot K r, v.readG x = v.readG y) : x = y :=
   GL2.ext (ext_spot fun v => congrArg a (h v)) (ext_spot fun v => congrArg b (h v))
@@ -96,6 +102,9 @@ variable {v : Spot K r} {w : Spot L r} (f : K →+* L) (h : w.under f = v)
 
 lemma continuous_mapG : Continuous (mapG f h) := by fun_prop
 
+@[simp] lemma mapG_diagG (x : GL2 K) :
+    mapG f h (v.diagG x) = w.diagG (GL2.map f x) := by ext : 1 <;> simp
+
 @[simp] lemma mapG_readG (x : GL2 (B K r)) :
     mapG f h (v.readG x) = w.readG (B.mapG r f x) := by ext : 1 <;> simp
 
@@ -107,8 +116,10 @@ end
 
 variable (v : Spot K r)
 
-def postG : GL2 v.F →* GL2 (B K r) :=
-  GL.slot v.send v.post v.post_eq
+def postG : GL2 v.F →* GL2 (B K r) := GL.slot v.send v.post v.post_eq
+
+@[simp] lemma readG_diagG (x : GL2 K) : v.readG (B.diagG r x) = v.diagG x := by
+  ext : 1 <;> simp
 
 @[fun_prop] lemma continuous_postG : Continuous v.postG :=
   GL.continuous_slot _ _ _ v.continuous_send v.continuous_post
@@ -121,6 +132,11 @@ variable (x : GL2 v.F) (z : v.F) (u : v.Fˣ)
 @[simp] lemma postG_d : (v.postG x).d = v.post x.d := rfl
 @[simp] lemma det_postG : det (v.postG x) = v.postU (det x) :=
   GL.det_slot _ _ v.post_eq x
+
+@[simp] lemma postG_scalar : v.postG (scalar u) = scalar (v.postU u) := by ext : 1 <;> simp
+@[simp] lemma postG_diagA : v.postG (diagA u) = diagA (v.postU u) := by ext : 1 <;> simp
+@[simp] lemma postG_diagD : v.postG (diagD u) = diagD (v.postU u) := by ext : 1 <;> simp
+@[simp] lemma postG_upper : v.postG (upper z) = upper (v.send z) := by ext : 1 <;> simp
 
 @[simp] lemma readG_postG : v.readG (v.postG x) = x := by ext : 1 <;> simp
 
@@ -138,8 +154,7 @@ variable (v : Place K)
 lemma readG_def (x : GL2 (Ade K)) :
     v.readG x = v.spot.readG (Ade.getG v.row x) := rfl
 
-def postG : GL2 v.F →* GL2 (Ade K) :=
-  (Ade.postG v.row).comp v.spot.postG
+def postG : GL2 v.F →* GL2 (Ade K) := (Ade.postG v.row).comp v.spot.postG
 
 lemma postG_def (x : GL2 v.F) :
     v.postG x = Ade.postG v.row (v.spot.postG x) := rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PaddedBasic
@@ -28,12 +29,11 @@ variable {s t : Finset ℕ} {A B : HMat ℕ} {p : Wall ℤ}
 
 namespace Base
 
-theorem add_union (h : Base D) (a : (D s).Valid A) (b : (D t).Valid B) :
-    (D (s ∪ t)).Valid (A + B) :=
+theorem add_union (h : Base D) (a : (D s).Valid A) (b : (D t).Valid B)
+    : (D (s ∪ t)).Valid (A + B) :=
   h.add ((h.mono Finset.subset_union_left).valid a) ((h.mono Finset.subset_union_right).valid b)
 
-theorem step (h : Base D) (a : (D s).Valid A) (b : (D s).Step p) :
-    (D s).Valid (A + p.wt) :=
+theorem step (h : Base D) (a : (D s).Valid A) (b : (D s).Step p) : (D s).Valid (A + p.wt) :=
   (h.closed s).step a b
 
 theorem pad (h : Base D) (z : Finset ℕ) : Base (fun s => D (z ∪ s)) where
@@ -58,40 +58,36 @@ end Base
 
 namespace Frame
 
-theorem add_union (h : Frame D E P) (a : (D s).Valid A) (b : (E t).Valid B) :
-    (D (s ∪ t)).Valid (A + B) :=
+theorem add_union (h : Frame D E P) (a : (D s).Valid A) (b : (E t).Valid B)
+    : (D (s ∪ t)).Valid (A + B) :=
   h.base.add_union a ((h.sub t).valid b)
 
-theorem step_left (h : Frame D E P) (b : (D s).Step p) :
-    (D (s ∪ t)).Step p :=
+theorem step_left (h : Frame D E P) (b : (D s).Step p) : (D (s ∪ t)).Step p :=
   (h.base.mono Finset.subset_union_left).step b
 
-theorem step_right (h : Frame D E P) (b : (E t).Step p) :
-    (D (s ∪ t)).Step p :=
+theorem step_right (h : Frame D E P) (b : (E t).Step p) : (D (s ∪ t)).Step p :=
   (h.base.mono Finset.subset_union_right).step ((h.sub t).step b)
 
-theorem mark (h : Frame D E P) (a : (D s).Valid A) (b : P s B) :
-    (D s).Valid (A + B) :=
+theorem mark (h : Frame D E P) (a : (D s).Valid A) (b : P s B) : (D s).Valid (A + B) :=
   (h.markClosed s).valid a b
 
 theorem grade_left (h : Frame D E P) (a : P s A) : P (s ∪ t) A :=
   h.grade_mono Finset.subset_union_left a
 
-theorem aux :
-    Frame WallDom.rat WallDom.rat (fun s => (WallDom.rat s).Valid) where
+theorem aux : Frame WallDom.rat WallDom.rat (fun s => (WallDom.rat s).Valid) where
   base := Base.axes false
   pad := Base.axes false
   sub _ := .refl _
   markClosed _ := ⟨(Base.axes false).zero, WallDom.Valid.add, WallDom.Valid.add⟩
   grade_mono st a := a.mono st
 
-theorem extension (z : Finset ℕ) :
-    Frame (fun s => WallDom.rat (z ∪ s)) WallDom.rat (fun _ => (WallDom.rat z).Valid) where
+theorem extension (z : Finset ℕ)
+    : Frame (fun s => WallDom.rat (z ∪ s)) WallDom.rat (fun _ => (WallDom.rat z).Valid) where
   base := aux.base.pad z
   pad := aux.pad
   sub _ := aux.base.mono Finset.subset_union_right
-  markClosed _ := ⟨aux.base.zero, WallDom.Valid.add,
-    fun a b => a.add (b.mono Finset.subset_union_left)⟩
+  markClosed _ :=
+    ⟨aux.base.zero, WallDom.Valid.add, fun a b => a.add (b.mono Finset.subset_union_left)⟩
   grade_mono _ a := a
 
 theorem two (k : Kinds) (rw : Bool) : Frame (k.dom · rw) (k.dom · rw) k.Allows where
@@ -101,8 +97,8 @@ theorem two (k : Kinds) (rw : Bool) : Frame (k.dom · rw) (k.dom · rw) k.Allows
   markClosed s := k.markClosed s rw
   grade_mono st a := a.mono st
 
-theorem coupled (k : Kinds) (z : Finset ℕ) :
-    Frame (fun s => k.dom (z ∪ s) false) (k.dom · false) (fun s => k.Allows (z ∪ s)) where
+theorem coupled (k : Kinds) (z : Finset ℕ)
+    : Frame (fun s => k.dom (z ∪ s) false) (k.dom · false) (fun s => k.Allows (z ∪ s)) where
   base := (Base.kinds k false).pad z
   pad := Base.kinds k false
   sub _ := k.dom_mono _ Finset.subset_union_right

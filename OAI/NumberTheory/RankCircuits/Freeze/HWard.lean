@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous
 open NSA Growth ScaleSeq
 open EC Square
 
-
 variable (E : Env)
 
 @[internal] def Ward (n : ℕˢ) (t : ℝˢ) (x : (field E).K) : Prop :=
@@ -23,10 +22,6 @@ variable (E : Env)
 
 @[internal] def purge (n : ℕˢ) : ℕˢ := ★(E.purge n)
 @[internal] def apron (n : ℕˢ) : ℝˢ := ★(E.apron n)
-
-@[scoped trop_trigger NSA.hnatCast]
-theorem purge_pos (n) : 0 < (purge E n : ℝˢ) := by
-  standardize; exact Nat.cast_pos.mpr (E.purge_pos _)
 
 @[scoped trop_trigger apron]
 theorem apron_eq (n) : 0 ≤ apron E n ∧ apron E n = (n:ℝˢ) * std (E.apron 1) := by

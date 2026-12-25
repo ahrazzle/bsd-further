@@ -39,7 +39,7 @@ private lemma pad_mod : gS.Mod (hlog (hcard (Freeze.KeysPad E))) := by
   trop
 
 
-lemma exists_air [PlaceAPI] (hc : Calibrates) (he : PNT.Effective)
+lemma exists_air (hc : Calibrates) (he : PNT.Effective)
     (k : ℝˢ) (hk : 1 ≤ k ∧ k ≼ 1) :
     ∃ z : Filing, z.E = E ∧ z.K0 = k ∧ Nonempty z.Air := by
   let spec := Cabin pencilWidthN (Freeze.KeysPad E)

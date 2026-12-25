@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX
-
-set_option synthInstance.maxSize 4096
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
@@ -35,10 +34,7 @@ def tideAt (s : Slot) (l : g ≤ Camp.main.G) (u : Wave z.E) : Loss (wharfAt z s
 /-- Normalized leakage. (Swarm action at finest wharf.) -/
 abbrev tide (s : Slot) (u : Wave z.E) : Loss (wharf z s) := T.tideAt s le_rfl u
 
-@[legal] theorem legal_tideAt : Legal (T.tideAt (g := g)) := by unfold tideAt; legal
-@[legal] theorem legal_tide : Legal T.tide := by unfold tide; legal
-
-theorem tideAt_eq [PlaceAPI] (hs : z.main.Live s) (l : g ≤ Camp.main.G) (u) :
+theorem tideAt_eq (hs : z.main.Live s) (l : g ≤ Camp.main.G) (u) :
     T.tideAt s l u = (T.reefAt hs l).loss (T.toll g) u := rfl
 
 theorem tide_apply (s) (u) (X : (wharf z s).Pt) :

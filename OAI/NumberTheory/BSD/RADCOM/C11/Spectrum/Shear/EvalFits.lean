@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Fits
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
@@ -26,13 +26,13 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Op
 open Sheet AG
 
-variable {k : Type} [Field k] {X : Space k} {C : Sheet}
-  [C.Linear k] [C.Length] [C.Complete]
-  {W : C.Ob} {S : Shell C} {c : Chart S ℝ} {q : S.Shapes} {F : S.F}
-  {P : Op W X}
-  {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
-  {s : C.Stack ι} {t : C.Stack κ} {U : Bundle X ι}
-  {α : Type} [MeasurableSpace α] [Nonempty α] {J : Label W.End α}
+variable
+  {k : Type} [Field k]
+  {X : Space k} {C : Sheet} [C.Linear k] [C.Length] [C.Complete]
+  {W : C.Ob} {S : Shell C} {c : Chart S ℝ} {q : S.Shapes} {F : S.F} {P : Op W X} {ι κ : Type}
+  [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+  {s : C.Stack ι} {t : C.Stack κ} {U : Bundle X ι} {α : Type} [MeasurableSpace α] [Nonempty α]
+  {J : Label W.End α}
 
 omit [DecidableEq ι] in
 lemma intertwines_arr (hz : ∀ E, P.Centralizes (J.event E))
@@ -56,8 +56,6 @@ lemma Good.integral_label (h : P.Good c q F) (hz : ∀ E, P.Centralizes (J.event
   rw [J.proj_column]
   exact h.integral_diag_of_centralizes (hz E) (hi E) hs he
 
-variable [Label.Scored.ChartAPI]
-
 lemma Good.exists_scored_copies (h : P.Good c q F)
     {L : Line X} {u} (hu : P.LFrame L u) {a : α → ℝ}
     (ha : J.Scored (c.D (P.objL q F L u)) a)
@@ -69,24 +67,23 @@ lemma Good.exists_scored_copies (h : P.Good c q F)
   exact Label.Scored.stack h.law (h.stable_free_twist hu (fun _ => rfl))
     ha.measurable (fun _ => ha)
 
-theorem Good.sandwich [Label.Sandwich.API] (h : P.Good c q F)
-    (hz : ∀ E, P.Centralizes (J.event E)) (hi : J.Integral c F)
-    (hs : ∀ i, s.part i = W) {e} (he : P.Frame U e)
+theorem Good.sandwich
+    (h : P.Good c q F) (hz : ∀ E, P.Centralizes (J.event E)) (hi : J.Integral c F)
+    (hs : ∀ i, s.part i = W)
+    {e} (he : P.Frame U e)
     {L M : Line X} (fit : U.Fits L M)
-    {u v} (hu : P.LFrame L u) (hv : P.LFrame M v) {a b : α → ℝ}
-    (ha : J.Scored (c.D (P.objL q F L u)) a)
-    (hb : J.Scored (c.D (P.objL q F M v)) b) :
-    (J.column ⟨_,s,hs⟩).Sandwich (c.D (P.obj q F s U e)) a b := by
-  obtain ⟨A,_,_,f,hf,ef⟩ := fit.lower
-  obtain ⟨B,_,_,g,hg,mg⟩ := fit.upper
-  obtain ⟨_,hA,sA⟩ := h.exists_scored_copies hu ha A
-  obtain ⟨_,hB,sB⟩ := h.exists_scored_copies hv hb B
+    {u v} (hu : P.LFrame L u) (hv : P.LFrame M v)
+    {a b : α → ℝ} (ha : J.Scored (c.D (P.objL q F L u)) a) (hb : J.Scored (c.D (P.objL q F M v)) b)
+    : (J.column ⟨_, s, hs⟩).Sandwich (c.D (P.obj q F s U e)) a b := by
+  obtain ⟨A, _, _, f, hf, ef⟩ := fit.lower
+  obtain ⟨B, _, _, g, hg, mg⟩ := fit.upper
+  obtain ⟨_, hA, sA⟩ := h.exists_scored_copies hu ha A
+  obtain ⟨_, hB, sB⟩ := h.exists_scored_copies hv hb B
   have atype (i) : (W.colsStack A).part i = W := rfl
   have btype (i) : (W.colsStack B).part i = W := rfl
   exact Label.Sandwich.of_tight h.law (h.integral_label hz hi hs he)
     (h.tight_epi atype hs hA he hf ef) (P.arr_epi atype hs hA he hf ef)
-    (intertwines_arr hz atype hs ..) sA
-    (h.tight_mono hs btype he hB hg mg) (P.arr_mono hs btype he hB hg mg)
-    (intertwines_arr hz hs btype ..) sB
+    (intertwines_arr hz atype hs ..) sA (h.tight_mono hs btype he hB hg mg)
+    (P.arr_mono hs btype he hB hg mg) (intertwines_arr hz hs btype ..) sB
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Op

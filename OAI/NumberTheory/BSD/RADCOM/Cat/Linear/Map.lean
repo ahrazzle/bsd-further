@@ -46,6 +46,12 @@ theorem link_smul (h : F.SemiLinear σ) (l m : F.Link) (a : K)
     l.arr m (a • f) = σ a • l.arr m f := by
   rwₒ [← sca_comp a t.tgt, Link.arr_comp _ m, h.link_sca, sca_comp]
 
+theorem comp [E.Linear R] {G : D.Map E} {τ : L →+* R}
+    (k : G.SemiLinear τ) (h : F.SemiLinear σ) :
+    (G.comp F).SemiLinear (τ.comp σ) := by
+  intro X d a
+  rwₒ [comp_arr, h.arr_sca, k.arr_sca, comp_ob, RingHom.comp_apply]
+
 end SemiLinear
 
 section
@@ -74,9 +80,17 @@ theorem Link.arr_smul (l m : F.Link) (a : K) (t : f :ₒ l.src ⟶ m.src) :
 
 variable (K F)
 
+def linearHom (d : F.Dom X) (e : F.Dom Y) :
+    X.Hom Y →ₗ[K] (F.ob X).Hom (F.ob Y) where
+  __ := F.hom d e
+  map_smul' a f := Hom.ext (F.arr_smul a (by wt) (by wt))
+
 def mapEndAlg (d : F.Dom X) : X.End →ₐ[K] (F.ob X).End where
   __ := F.mapEnd d
   commutes' a := Hom.ext (F.arr_sca d a)
+
+@[simp] theorem arr_linearHom (d : F.Dom X) (e : F.Dom Y) (f : X.Hom Y) :
+    (F.linearHom K d e f).arr = F.arr f.arr := rfl
 
 @[simp] theorem arr_mapEndAlg (d : F.Dom X) (f : X.End) :
     (F.mapEndAlg K d f).arr = F.arr f.arr := rfl
@@ -84,10 +98,15 @@ def mapEndAlg (d : F.Dom X) : X.End →ₐ[K] (F.ob X).End where
 namespace Link
 variable {F}
 
+def linearHom (l m : F.Link) : l.src.Hom m.src →ₗ[K] l.tgt.Hom m.tgt where
+  __ := l.hom m
+  map_smul' a f := Hom.ext (l.arr_smul m a f.on)
 def mapEndAlg (l : F.Link) : l.src.End →ₐ[K] l.tgt.End where
   __ := l.mapEnd
   commutes' a := Hom.ext (l.arr_sca a)
 
+@[simp] theorem arr_linearHom (l m : F.Link) (f : l.src.Hom m.src) :
+    (l.linearHom K m f).arr = l.arr m f.arr := rfl
 @[simp] theorem arr_mapEndAlg (l : F.Link) (f : l.src.End) :
     (l.mapEndAlg K f).arr = l.arr l f.arr := rfl
 

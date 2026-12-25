@@ -33,13 +33,13 @@ variable (U V z C) in
 /-- Strict inverse to Fubini. Requires `[Fact (fubiniOn.Inj z)]`. -/
 abbrev unfubini := (fubini U V z C).inverse
 
-theorem unfubini_ob (hx : Fits W X) :
-    (unfubini U V z C).ob (ob U (fun i => ob (V i) (fun j => X (z i j)))) = ob W X := by
+theorem unfubini_ob (hx : Fits W X)
+    : (unfubini U V z C).ob (ob U (fun i => ob (V i) (fun j => X (z i j)))) = ob W X := by
   rw [← fubini_ob hx]
   exact Map.inverse_ob ..
 
-theorem unfubini_arr (hf : FitsArr W f) :
-    (unfubini U V z C).arr (arr U (fun i => arr (V i) (fun j => f (z i j)))) = arr W f := by
+theorem unfubini_arr (hf : FitsArr W f)
+    : (unfubini U V z C).arr (arr U (fun i => arr (V i) (fun j => f (z i j)))) = arr W f := by
   rw [← fubini_arr hf]
   exact Map.inverse_arr ..
 

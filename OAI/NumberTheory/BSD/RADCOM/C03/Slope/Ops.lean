@@ -34,7 +34,6 @@ variable (d e : Deg L V)
 @[simp] lemma deg_add [Add V] (x) : (d + e).deg x = d.deg x + e.deg x := rfl
 @[simp] lemma reg_comap (f : M → L) (x) : (d.comap f).Reg x ↔ d.Reg (f x) := Iff.rfl
 @[simp] lemma deg_comap (f : M → L) (x) : (d.comap f).deg x = d.deg (f x) := rfl
-@[simp] lemma reg_map (f : V → W) : (d.map f).Reg = d.Reg := rfl
 @[simp] lemma deg_map (f : V → W) (x) : (d.map f).deg x = f (d.deg x) := rfl
 @[simp] lemma reg_plus [Add V] (f : L → V) : (d.plus f).Reg = d.Reg := rfl
 @[simp] lemma deg_plus [Add V] (f : L → V) (x) :
@@ -97,21 +96,11 @@ variable {d e f g : Deg L V}
 
 lemma of_eq (h : d = e) : d.Same e := by subst e; exact .refl d
 
-lemma add [Add V] (h : d.Same e) (k : f.Same g) : (d + f).Same (e + g) :=
-  ⟨fun _ => and_congr (h.iff _) (k.iff _), fun hx => congrArg₂ (· + ·) (h.eq hx.1) (k.eq hx.2)⟩
-
-lemma restrict (h : d.Same e) (p) : (d.restrict p).Same (e.restrict p) :=
-  ⟨fun _ => and_congr_left' (h.iff _), fun hx => h.eq hx.1⟩
-
 lemma comap (h : d.Same e) (f : M → L) : (d.comap f).Same (e.comap f) :=
   ⟨fun _ => h.iff _, fun hx => h.eq hx⟩
 
 lemma map (h : d.Same e) (f : V → W) : (d.map f).Same (e.map f) :=
   ⟨h.iff, fun hx => congrArg f (h.eq hx)⟩
-
-lemma plus [Add V] (h : d.Same e) (f : L → V) : (d.plus f).Same (e.plus f) := by
-  rw [plus_eq_add, plus_eq_add]
-  exact h.add (.refl _)
 
 lemma interval [Preorder L] [Sub V] (h : d.Same e) {x} (hx : d.Reg x) (y) :
     (d.interval x y).Same (e.interval x y) :=
@@ -228,8 +217,7 @@ variable {d e : Deg L ℝ}
 section Usc
 variable [TopologicalSpace L]
 
-def Usc (d : Deg L ℝ) : Prop :=
-  IsClosed {p : L × ℝ | d.Reg p.1 ∧ p.2 ≤ d.deg p.1}
+def Usc (d : Deg L ℝ) : Prop := IsClosed {p : L × ℝ | d.Reg p.1 ∧ p.2 ≤ d.deg p.1}
 
 lemma Good.usc [Lattice L] [OrderBot L] (h : d.Good) : d.Usc := h.closed
 
@@ -411,19 +399,6 @@ end Good
 
 section
 variable [Lattice L] [OrderBot L] [TopologicalSpace L] {u : L}
-
-lemma Same.good (he : d.Same e) (hd : d.Good) : e.Good where
-  toLaw := he.law hd.toLaw
-  closed := he.usc hd.usc
-  bdd := by
-    obtain ⟨c,hc⟩ := hd.bdd
-    exact ⟨c, fun _ hx => (he.symm.eq hx).trans_le (hc ((he.iff _).mpr hx))⟩
-  host := by simpa only [← he.iff] using hd.host
-
-lemma Same.full (he : d.Same e) (hd : d.FullOn u) : e.FullOn u where
-  toGood := he.good hd.toGood
-  top := (he.iff _).mp hd.top
-  le hx := hd.le ((he.iff _).mpr hx)
 
 lemma Good.full [OrderTop L] (h : d.Good) (ht : d.Reg ⊤) : d.Full where
   toGood := h

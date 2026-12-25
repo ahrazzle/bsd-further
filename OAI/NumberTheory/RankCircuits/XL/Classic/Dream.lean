@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Reverie
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Resultant
@@ -18,27 +19,28 @@ open Quasi Duet
 variable {p : Primes} {t : Primes → ℤ_[p]} {A : Atlas}
 variable {M B N r d : ℕ} {s : SymH p t}
 
-theorem normalize_coin (y : Divs p) (hr : 0 < r) (hy : p.val^r • y = 0)
-    (h : p.val^(r-1) • y ≠ 0) : ∃ a : ℤ_[p], a • y = Divs.coin p r := by
-  obtain ⟨b,rfl⟩ := Divs.exists_coins _ _ _ hy
+theorem normalize_coin
+    (y : Divs p) (hr : 0 < r) (hy : p.val ^ r • y = 0) (h : p.val ^ (r - 1) • y ≠ 0)
+    : ∃ a : ℤ_[p], a • y = Divs.coin p r := by
+  obtain ⟨b, rfl⟩ := Divs.exists_coins _ _ _ hy
   rw [Divs.coins_eq] at *
   have u : IsUnit (b.val : ℤ_[p]) := by
     rw [padic_isUnit_natCast]
-    rintro ⟨n,hn⟩
+    rintro ⟨n, hn⟩
     apply h
-    rw [← mul_smul, hn, ← mul_assoc, ← pow_succ, Nat.sub_add_cancel hr,
-      mul_comm, mul_smul, ← Divs.addOrderOf_coin, addOrderOf_nsmul_eq_zero, smul_zero]
-  exact ⟨↑u.unit⁻¹, by rw [← Nat.cast_smul_eq_nsmul ℤ_[p], ← mul_smul,
-    u.val_inv_mul, one_smul]⟩
+    rw [← mul_smul, hn, ← mul_assoc, ← pow_succ, Nat.sub_add_cancel hr, mul_comm, mul_smul,
+      ← Divs.addOrderOf_coin, addOrderOf_nsmul_eq_zero, smul_zero]
+  exact ⟨↑u.unit⁻¹, by rw [← Nat.cast_smul_eq_nsmul ℤ_[p], ← mul_smul, u.val_inv_mul, one_smul]⟩
 
 theorem Short.smul (hs : Short p M d s) (a : ℤ_[p]) : Short p M d (a • s) :=
   ⟨fun q n => (hs.1 q n).smul a, hs.2.imp (·.smul a) (·.smul a)⟩
 
-theorem readPage (P : Page p t M B N)
+theorem readPage
+    (P : Page p t M B N)
     (hs : Short p M d s)
     (he : ∀ q : Primes, B < q.val → A.good q ∧ Sph q s ∧ Hec q s = A.trace q • s)
-    (h : P.b 1 s = Divs.coin p r) :
-    Nonempty (Probe p (A.cut B) N r (10*d)) := by
+    (h : P.b 1 s = Divs.coin p r)
+    : Nonempty (Probe p (A.cut B) N r (10 * d)) := by
   have eq (n : ℕ) : P.b n s = A.cut B n • Divs.coin p r := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [P.zero]
@@ -61,25 +63,24 @@ theorem readPage (P : Page p t M B N)
 theorem reverie [Lantern] [Criterion] [Fan] : Reverie := by
   constructor
   intro A p t hp hs ht
-  obtain ⟨D,M,K,C,hM,sig⟩ := hs
-  obtain ⟨K',hK⟩ := large_iff.mp
-    (A.often.and (ht.and ((large_not_dvd hM).and (large_val K))))
+  obtain ⟨D, M, K, C, hM, sig⟩ := hs
+  obtain ⟨K', hK⟩ := large_iff.mp (A.often.and (ht.and ((large_not_dvd hM).and (large_val K))))
   let B := max p.val K'
   have ge : p.val ≤ B := le_max_left ..
   have gt : K' ≤ B := le_max_right ..
-  obtain ⟨N,hN,F⟩ := Fan.detect hp M ge
-  refine A.probed (B := B) (C := 10*C) p (by omega)
-    (fun q hq => (hK q (gt.trans_lt hq)).1) (Nat.pos_of_ne_zero hN) ?_
+  obtain ⟨N, hN, F⟩ := Fan.detect hp M ge
+  refine A.probed (B := B) (C := 10 * C) p (by omega)
+    (fun q hq => (hK q (gt.trans_lt hq)).1)
+    (Nat.pos_of_ne_zero hN) ?_
   intro r hr
-  obtain ⟨s,short,kill,ne,eig⟩ := sig r hr
-  obtain ⟨P,hP⟩ := F D _ ne
+  obtain ⟨s, short, kill, ne, eig⟩ := sig r hr
+  obtain ⟨P, hP⟩ := F D _ ne
   rw [map_nsmul] at hP
-  obtain ⟨a,h⟩ := normalize_coin _ hr
-    (by rw [← map_nsmul, kill, map_zero]) hP
+  obtain ⟨a, h⟩ := normalize_coin _ hr (by rw [← map_nsmul, kill, map_zero]) hP
   rw [mul_assoc]
   refine readPage P (short.smul a) ?_ (by rwa [map_smul])
   intro q hq
-  obtain ⟨g,e,u,v⟩ := hK q (gt.trans_lt hq)
+  obtain ⟨g, e, u, v⟩ := hK q (gt.trans_lt hq)
   refine ⟨g, ?_, ?_⟩
   · have l := (short.smul a).1 q (fun he => (ge.trans_lt hq).ne (congrArg Subtype.val he.symm))
     rwa [Level.full_of_not_dvd u] at l

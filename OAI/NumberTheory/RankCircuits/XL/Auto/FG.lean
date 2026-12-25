@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.LoopLaw
@@ -14,11 +15,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 lemma sg_fg : Group.FG SG :=
   Group.fg_iff.mpr ⟨_,SpecialLinearGroup.SL2Z_generators, Set.toFinite _⟩
@@ -28,9 +27,9 @@ instance (N : ℕ) [NeZero N] : Group.FG (GammaQ N) := by
   let u : CongruenceSubgroup.Gamma N →* GammaQ N :=
     (sgQ.comp (Subgroup.subtype _)).codRestrict _ fun γ => (GammaQ_compat ..).mpr γ.property
   apply Group.fg_of_surjective (f := u)
-  rintro ⟨x,h⟩
-  obtain ⟨γ,rfl⟩ := GammaQ.exists_sgQ h
-  exact ⟨⟨γ,(GammaQ_compat ..).mp h⟩,rfl⟩
+  rintro ⟨x, h⟩
+  obtain ⟨γ, rfl⟩ := GammaQ.exists_sgQ h
+  exact ⟨⟨γ, (GammaQ_compat ..).mp h⟩, rfl⟩
 
 lemma GammaQ_fg (N : ℕ) [NeZero N] : (GammaQ N).FG :=
   (Group.fg_iff_subgroup_fg _).mp inferInstance

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Error
@@ -24,8 +25,7 @@ variable {I : Type}
 namespace Pins
 
 /-- Residual of pin columns. -/
-def res (R : Pins I) (X : HMat I) : HMat R.J :=
-  1 - X.pull R.mat
+def res (R : Pins I) (X : HMat I) : HMat R.J := 1 - X.pull R.mat
 
 /-- Updated link column on installation. -/
 def afterLink (R : Pins I) (X : HMat I) (z : QCol I) : QCol I :=
@@ -34,12 +34,10 @@ def afterLink (R : Pins I) (X : HMat I) (z : QCol I) : QCol I :=
 variable [Finite I]
 
 /-- Covariance after installing `R`. -/
-def after (R : Pins I) (X : HMat I) : HMat I :=
-  (X⁻¹ - R.mat.cov)⁻¹
+def after (R : Pins I) (X : HMat I) : HMat I := (X⁻¹ - R.mat.cov)⁻¹
 
 /-- Covariance prior to installing `R`. -/
-def before (R : Pins I) (X : HMat I) : HMat I :=
-  (X⁻¹ + R.mat.cov)⁻¹
+def before (R : Pins I) (X : HMat I) : HMat I := (X⁻¹ + R.mat.cov)⁻¹
 
 /-- Covariance floor. -/
 def floor (P : Pins I) : HMat I := P.base⁻¹
@@ -60,35 +58,31 @@ end Pins
 namespace Atom
 
 /-- Effective widths on individuals. -/
-def eff (A : Atom I) (k : A.K) : ℝ :=
-  (A.ind k).b - A.bg.fee k
+def eff (A : Atom I) (k : A.K) : ℝ := (A.ind k).b - A.bg.fee k
 
 /-- Individual diagonal block before elimination. -/
-def indD (A : Atom I) (a : ℕ) : HMat A.K :=
-  .diag fun k => A.eff k / a
+def indD (A : Atom I) (a : ℕ) : HMat A.K := .diag fun k => A.eff k / a
 
 variable [Finite I]
 
-def asks (A : Atom I) : QMat I A.K :=
-  .ofMatrix (Matrix.of fun i k => ((A.ind k).ask i).q)
+def asks (A : Atom I) : QMat I A.K := .ofMatrix (Matrix.of fun i k => ((A.ind k).ask i).q)
 
 /-- All query columns. -/
-def cols (A : Atom I) : QMat I (A.spr.J ⊕ A.K) :=
-  A.spr.mat.hcat A.asks
+def cols (A : Atom I) : QMat I (A.spr.J ⊕ A.K) := A.spr.mat.hcat A.asks
 
-/-- Residual volume matrix, after anchors & any base hidden columns
-are eliminated. -/
+/--
+Residual volume matrix, after anchors & any base hidden columns
+are eliminated.
+-/
 def res (A : Atom I) (a : ℕ) (X : HMat I) : HMat (A.spr.J ⊕ A.K) :=
   HMat.block 1 0 (A.indD a) - X.pull A.cols
 
 /-- Raw matrix with anchors; overrides individual mixed columns. -/
-def rawWith (A : Atom I) (a : ℕ) (Q : QMat I A.K) :
-    HMat ((I ⊕ A.spr.J) ⊕ A.K) :=
+def rawWith (A : Atom I) (a : ℕ) (Q : QMat I A.K) : HMat ((I ⊕ A.spr.J) ⊕ A.K) :=
   HMat.block (.block 1 A.spr.mat 1) (Q.vcat 0) (A.indD a)
 
 /-- Raw matrix with anchors. -/
-def raw (A : Atom I) (a : ℕ) : HMat ((I ⊕ A.spr.J) ⊕ A.K) :=
-  A.rawWith a A.asks
+def raw (A : Atom I) (a : ℕ) : HMat ((I ⊕ A.spr.J) ⊕ A.K) := A.rawWith a A.asks
 
 end Atom
 

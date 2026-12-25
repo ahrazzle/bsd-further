@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Scale
@@ -17,60 +18,63 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet SectCode C11EC OAI.NumberTheory.HeckeWeil.AR Rand Filter
 
-variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg] {V : C.Ob}
-  {I J Λ : Type} [Fintype I] [Fintype J] [Fintype Λ]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg]
+  {V : C.Ob} {I J Λ : Type} [Fintype I] [Fintype J] [Fintype Λ]
   (p : SitePlane I J) (g : Grid V I Λ) (A : Atlas I Λ)
   [CodeFacts]
 
 namespace Grid
 
 /-- High twist through rank bounded by trial at base scale -/
-private theorem trial_through {y} (T : Trial A y)
-    (k : ℤ) (hk : T.H.deg + 4 ≤ k) (Y : C.Cut)
-    (m : ℕ) [NeZero m] (G : Twist) (hd : G.deg = (m : ℤ)^2 * k) :
-    len ((g.sec A (m • y) G).through Y) ≤
-      (m : ℝ)^2 * (T.score g Y + k * len Y) := by
+private theorem trial_through
+    {y} (T : Trial A y)
+    (k : ℤ) (hk : T.H.deg + 4 ≤ k)
+    (Y : C.Cut)
+    (m : ℕ) [NeZero m]
+    (G : Twist) (hd : G.deg = (m : ℤ) ^ 2 * k)
+    : len ((g.sec A (m • y) G).through Y) ≤ (m : ℝ) ^ 2 * (T.score g Y + k * len Y) := by
   let U := Twist.std (T.H.deg + 2)
   have rich : A.Rich y U.deg := by intro i; have := T.rich i; rw [Twist.deg_std]; omega
-  have mm : 1 ≤ (m : ℤ)^2 := one_le_pow₀ (by exact_mod_cast (NeZero.pos m : 1 ≤ m))
+  have mm : 1 ≤ (m : ℤ) ^ 2 := one_le_pow₀ (by exact_mod_cast (NeZero.pos m : 1 ≤ m))
   have hi : (U.up m).deg + 2 ≤ G.deg := by
     rw [Twist.deg_up, Twist.deg_std, hd]
     linarith only [mul_le_mul_of_nonneg_left hk (sq_nonneg (m : ℤ)), mm]
-  have h : g.rate A (m • y) G Y ≤ (m : ℝ)^2 * T.score g Y :=
-    (g.rate_anti A _ hi Y).trans ((g.rate_up_le A y m rich (H := T.H) le_rfl Y).trans
-      (mul_le_mul_of_nonneg_left (g.rate_le_pay ..) (sq_nonneg _)))
+  have h : g.rate A (m • y) G Y ≤ (m : ℝ) ^ 2 * T.score g Y :=
+    (g.rate_anti A _ hi Y).trans
+      ((g.rate_up_le A y m rich (H := T.H) le_rfl Y).trans
+        (mul_le_mul_of_nonneg_left (g.rate_le_pay ..) (sq_nonneg _)))
   rw [rate_def, hd] at h
   push_cast at h
   linarith only [h]
 
 /-- Uniform finite tests at amplification -/
-private theorem scaled_tests (y : I → ℤ) (d : ℝ) (Y : C.Cut) {ε} (hε : 0 < ε) :
-    ∃ η > 0, ∀ (m : ℕ) [NeZero m] (G : Twist), (G.deg : ℝ) ≤ d * (m : ℝ)^2 →
-      ∃ S : Finset Γ, S.card * η + (g.sec A (m • y) G).loss S Y V.full ≤
-        (m : ℝ)^2 * ε := by
-  obtain ⟨U,rich,du⟩ := ((A.high_rich y).and (Twist.high_ge ⌈d + 2⌉)).exists
+private theorem scaled_tests (y : I → ℤ) (d : ℝ) (Y : C.Cut) {ε} (hε : 0 < ε)
+    : ∃ η > 0, ∀ (m : ℕ) [NeZero m] (G : Twist),
+      (G.deg : ℝ) ≤ d * (m : ℝ) ^ 2
+        → ∃ S : Finset Γ, S.card * η + (g.sec A (m • y) G).loss S Y V.full ≤ (m : ℝ) ^ 2 * ε := by
+  obtain ⟨U, rich, du⟩ := ((A.high_rich y).and (Twist.high_ge ⌈d + 2⌉)).exists
   let H := Twist.std (U.deg + 2)
   have pos := half_pos hε
-  obtain ⟨K,hK⟩ := (((g.sec A y H).tendsto_loss Y V.full).eventually
-    (ge_mem_nhds pos)).exists
-  let η := ε/2 / (K.card + 1)
+  obtain ⟨K, hK⟩ := (((g.sec A y H).tendsto_loss Y V.full).eventually (ge_mem_nhds pos)).exists
+  let η := ε / 2 / (K.card + 1)
   have hp : 0 < η := by unfold η; positivity
-  have small : K.card * η ≤ ε/2 := by
-    have eq : (K.card + 1) * η = ε/2 := mul_div_cancel₀ _ (by positivity)
+  have small : K.card * η ≤ ε / 2 := by
+    have eq : (K.card + 1) * η = ε / 2 := mul_div_cancel₀ _ (by positivity)
     linarith only [eq,hp]
-  refine ⟨η,hp,?_⟩
+  refine ⟨η, hp, ?_⟩
   intro m _ G hd
-  have mm : 1 ≤ (m : ℝ)^2 := one_le_pow₀ (by exact_mod_cast (NeZero.pos m : 1 ≤ m))
+  have mm : 1 ≤ (m : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast (NeZero.pos m : 1 ≤ m))
   have high : G.deg + 2 ≤ (U.up m).deg := by
     rw [Twist.deg_up, ← Int.cast_le (R := ℝ)]
     push_cast
     linarith only [mm,hd,
       mul_le_mul_of_nonneg_right (Int.ceil_le.mp du) (sq_nonneg (m : ℝ))]
-  obtain ⟨S,e,s⟩ := nsmul_sites m K
-  refine ⟨S,?_⟩
-  rw [e,s,Nat.cast_mul,Nat.cast_pow,mul_assoc]
-  refine (add_le_add le_rfl ((g.boost_loss _ _ high _ _ _).trans
-    (g.loss_up_le A y m rich (G := H) le_rfl ..))).trans ?_
+  obtain ⟨S, e, s⟩ := nsmul_sites m K
+  refine ⟨S, ?_⟩
+  rw [e, s, Nat.cast_mul, Nat.cast_pow, mul_assoc]
+  refine (add_le_add le_rfl
+    ((g.boost_loss _ _ high _ _ _).trans (g.loss_up_le A y m rich (G := H) le_rfl ..))).trans ?_
   rw [← mul_add]
   exact mul_le_mul_of_nonneg_left ((add_le_add small hK).trans_eq (add_halves _)) (sq_nonneg _)
 
@@ -111,7 +115,7 @@ private lemma r_sum (ha : ∀ j, 0 ≤ a j) (n) (f : J → ℝ) (hf : ∀ j, 0 �
     (mul_le_mul_of_nonneg_right (count_le (ha j) n) (mul_nonneg (sq_nonneg _) (hf j))).trans_eq
       (by ring)
 
-lemma eventually_strip [Clamp] (ha : ∀ j, 0 ≤ a j)
+lemma eventually_strip (ha : ∀ j, 0 ≤ a j)
     (T : Trial A p.y) (hk : T.H.deg + 4 ≤ p.k) (t : ℝ) {ε} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ i ≥ count (t+p.k) n,
       p.strip g A F a n i ≤ p.cap g A F a T (((g.delta A p.x).addCuts F a).hi t) + ε := by

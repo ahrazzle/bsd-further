@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 
 /-!
 # Centering filters

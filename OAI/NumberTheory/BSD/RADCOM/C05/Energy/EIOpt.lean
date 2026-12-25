@@ -22,11 +22,10 @@ open scoped unitInterval Topology ENNReal
 
 open Energy
 
-variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
-  {d : Deg L (Form v)} {e : Euler v}
-  {ι : Type*} [Fintype ι]
-  {f : ι → F L} {a b c z : Side v ι} {k : ℝ}
-  {X Y : Form v} {x y : F L}
+variable
+  {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
+  {d : Deg L (Form v)} {e : Euler v} {ι : Type*} [Fintype ι]
+  {f : ι → F L} {a b c z : Side v ι} {k : ℝ} {X Y : Form v} {x y : F L}
 
 lemma EI.penalty_le (h : d.EI e) (hf : ∀ i, d.Adm (f i))
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hx : d.Adm x) {t : ℝ} (ht : 0 < t) :

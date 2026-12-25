@@ -14,10 +14,9 @@ open Polynomial
 
 /-- Mathlib split-test polynomial. -/
 def fork (D : WeierstrassCurve R) : R[X] :=
-  C D.c₄ * X^2 + C (D.a₁ * D.c₄) * X -
-    C (54*D.b₆ - 3*D.b₂*D.b₄ + D.a₂*D.c₄)
+  C D.c₄ * X ^ 2 + C (D.a₁ * D.c₄) * X - C (54 * D.b₆ - 3 * D.b₂ * D.b₄ + D.a₂ * D.c₄)
 
-def shear (a : R) : VariableChange R := ⟨1,0,a,0⟩
+def shear (a : R) : VariableChange R := ⟨1, 0, a, 0⟩
 abbrev leanBy (E : WeierstrassCurve R) (a : R) := shear a • E
 
 lemma map_leanBy (E : WeierstrassCurve R) (a) (f : R →+* S) :
@@ -29,7 +28,6 @@ lemma map_leanBy (E : WeierstrassCurve R) (a) (f : R →+* S) :
 
 section
 
-open WeierstrassCurve
 variable {F : Type*} [Field F] {E : WeierstrassCurve F}
 
 variable {x y a b : F}
@@ -95,10 +93,7 @@ lemma Hinge.flatten (h : Hinge E) (hc : E.c₄ = 0) (ha : Root E a) :
 
 end
 
-
-open WeierstrassCurve
-variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val))
-  (K : Type*) [Field K] [CharP K q.val]
+variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val)) (K : Type*) [Field K] [CharP K q.val]
 
 variable {D K}
 
@@ -121,8 +116,7 @@ lemma Hinge.can_flatten (h : Hinge D) (hc : D.c₄ = 0) :
   exact ⟨a,h.flatten hc ((Root.map_iff _).mp ha)⟩
 
 open scoped Classical in
-def pitch (D : WeierstrassCurve (ZMod q.val)) : ℤ :=
-  if ∃ a, Root D a then 1 else -1
+def pitch (D : WeierstrassCurve (ZMod q.val)) : ℤ := if ∃ a, Root D a then 1 else -1
 
 lemma pitch_sq : pitch D * pitch D = 1 := by
   unfold pitch; split <;> norm_num

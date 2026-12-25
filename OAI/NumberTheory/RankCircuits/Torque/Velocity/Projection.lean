@@ -35,7 +35,6 @@ structure Chart (R : Label → P) : Prop where
   zero : R (fun _ => 0) = 0
   shifted {f} : PL f → ∀ c : ℝ, R (fun z => f z + c) = shift (R f) c
   sup {f g} : PL f → PL g → R (fun z => max (f z) (g z)) = R f ⊔ R g
-
   inf {f g} : PL f → PL g → R (fun z => min (f z) (g z)) = R f ⊓ R g
 
 lemma Plane.chart (A : Plane P) : Chart A.render :=
@@ -75,6 +74,27 @@ lemma of_sort (zero : R (fun _ => 0) = 0)
 
 end Chart
 
+lemma hinge_compare (x y : P) (u v : Q)
+    (e : ∀ c, tr (shift x c ⊔ y) - tr y = tr (shift u c ⊔ v) - tr v) :
+    D (x ⊔ y) y = D (u ⊔ v) v := by
+  let f c := D (shift x c ⊔ y) y - D (shift u c ⊔ v) v
+  have k (s t : ℝ) : f t - f s = 0 := by
+    refine quadratic_zero (fun a b => f b - f a) (by intros; ring) (C := 2) (fun a b => ?_) s t
+    have A := D_taylor (shift x a) y (b-a)
+    have B := D_taylor (shift u a) v (b-a)
+    rw [e] at A
+    rw [shift_add,add_sub_cancel] at A B
+    rcases abs_le.mp A with ⟨A1,A2⟩
+    rcases abs_le.mp B with ⟨B1,B2⟩
+    unfold f
+    exact abs_le.mpr ⟨by linear_combination A1+B2, by linear_combination A2+B1⟩
+  have z : f 0 = 0 := by
+    have t := (Plane.tail_limit x y).sub (Plane.tail_limit u v)
+    rw [sub_self] at t
+    exact tendsto_nhds_unique
+      (tendsto_const_nhds.congr fun n : ℕ => (sub_eq_zero.mp (k 0 (-n))).symm) t
+  simpa [f,sub_eq_zero] using z
+
 /-- Two realizations of the same chart. -/
 structure Twin (R : Label → P) (S : Label → Q) : Prop where
   left : Chart R
@@ -83,7 +103,20 @@ structure Twin (R : Label → P) (S : Label → Q) : Prop where
 
 variable {R : Label → P} {S : Label → Q} {f g : Label}
 
-def aim (R : Label → P) (v : Phase) : P := R (fun z => v.1*z.1 + v.2*z.2)
+lemma Twin.iso (h : Twin R S) (p : PL f) (q : PL g) :
+    D (R f) (R g) = D (S f) (S g) := by
+  have k {f g} (a : PL f) (b : PL g) :
+      D (R f ⊔ R g) (R g) = D (S f ⊔ S g) (S g) := by
+    refine hinge_compare _ _ _ _ (fun c => ?_)
+    rw [← h.left.shifted a, ← h.right.shifted a,
+      ← h.left.sup (a.add (PL.const _)) b, ← h.right.sup (a.add (PL.const _)) b,
+      h.mass ((a.add (PL.const _)).sup b),h.mass b]
+  rw [← D_top (R f), ← D_top (S f), k p q,
+    D_sym (R f), sup_comm (R f), k q p, sup_comm (S g), D_sym _ (S f)]
+
+def aim (R : Label → P) (v : Phase) : P := R (fun z => v.1 * z.1 + v.2 * z.2)
+
+lemma Chart.aim_zero (h : Chart R) : aim R 0 = 0 := by simp [aim,h.zero]
 
 lemma Chart.unique {S : Label → P} (h : Chart R) (k : Chart S) (e : ∀ v, aim R v = aim S v)
     (p : PL f) : R f = S f := by
@@ -102,6 +135,16 @@ lemma Chart.render (h : Chart R) {A : Plane P} (e : ∀ v, aim R v = A.base v) (
   h.unique A.chart (fun v => by rw [e,A.aim_eq]) p
 
 variable {A : Plane Q}
+
+def Twin.plane (h : Twin R A.render) : Plane P where
+  base := aim R
+  flat := by
+    have d (x y : Phase) : D (aim R x) (aim R y) = D (A.base x) (A.base y) := by
+      rw [← A.aim_eq, ← A.aim_eq]
+      exact h.iso (PL.dir ..) (PL.dir ..)
+    refine ⟨⟨h.left.aim_zero, fun x y c => by rw [d, d, A.flat.move]⟩, ?_⟩
+    intro x t
+    rw [← h.left.aim_zero, d, d, A.flat.base, A.flat.speed]
 
 lemma Chart.same (h : Chart R) {S : Label → P}
     (mono : ∀ {f g}, PL f → PL g → f ≤ g → S f ≤ S g)

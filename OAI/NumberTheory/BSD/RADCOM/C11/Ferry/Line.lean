@@ -63,7 +63,7 @@ section Exact
 
 variable {D : Coh} [D.Strict]
 
-theorem lift_shortExact [Coh.ChartTheory] {A B C : D.C.Ob} {f g : D.G.Arr}
+theorem lift_shortExact {A B C : D.C.Ob} {f g : D.G.Arr}
     (x : D.chart.Tight A B f) (y : D.chart.Tight B C g) (h : ShortExact f g) :
     ShortExact (D.lift A B f) (D.lift B C g) := by
   obtain ⟨hf, sf⟩ := (D.chart_tight).1 x
@@ -77,7 +77,7 @@ theorem lift_shortExact [Coh.ChartTheory] {A B C : D.C.Ob} {f g : D.G.Arr}
 
 variable {S : Shell D.G} {c : Chart S ℝ} {d : S.F → D.C.Ob}
 
-theorem Realized.shortExact [Coh.ChartTheory] {F : D.G.Map D.G} [F.ExactOn]
+theorem Realized.shortExact {F : D.G.Map D.G} [F.ExactOn]
     {l m n : F.Link} {A B C : S.F} {X Y Z : D.C.Ob} {f g : D.G.Arr}
     (x : Realized d A X l) (y : Realized d B Y m) (z : Realized d C Z n)
     (h : Direct F c d)
@@ -147,7 +147,7 @@ theorem acts {f} (hf : p.Acts c f) :
     rw [r.eta_map hs]
     exact g.comm (p.sect_on ..) (hf.on r.valid) (hf.comm _)
 
-theorem pencil [Coh.ChartTheory] (L J : AG.Line X)
+theorem pencil (L J : AG.Line X)
     (hs : s ∈ J.sects) (ht : t ∈ J.sects) (bpf : AG.Bpf s t) :
     ShortExact ((line p g e).col L J s t) ((line p g e).row L J s t) := by
   let M := L + J
@@ -174,7 +174,7 @@ theorem pencil [Coh.ChartTheory] (L J : AG.Line X)
       (r.sect (mem M ht)).lift_neg] at h'
   exact h'
 
-theorem ex [Coh.ChartTheory] : (line p g e).Ex where
+theorem ex : (line p g e).Ex where
   bundle L := (r.form L).bundle
   map_one L := by
     change D.lift (e L) (e L) _ = (e L).id

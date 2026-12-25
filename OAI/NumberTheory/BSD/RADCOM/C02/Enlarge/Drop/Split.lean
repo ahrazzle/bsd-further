@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Core
 
@@ -35,7 +36,7 @@ lemma bind_dist (g : (B ▣ C) ⟶ᵍ A) (x : base W B) (y z : W (core D C L)) :
 lemma bind_unit (y : W (core D C L)) :
     bind (unitLeft C) 0 y = y := by
   have e : bindWire D (unitLeft C) L = rowOnly (unitLeft _) L := by
-    mark_chase [bindWire,unitLeft]
+    apply equal; simp [mark_simp, bindWire,unitLeft]
   rw [bind, e, paste_unit]
 
 
@@ -45,7 +46,7 @@ lemma bind_paste (g : (B ▣ C) ⟶ᵍ A)
   rw [bind, ← paste_assoc, ← act_seq]
   have e : rowOnly (F.assoc ..) L ≫ᵍ bindWire D g L =
       ((g ⊠ᵍ F.id _) ⌣ₘ .refl L) := by
-    mark_chase [bindWire]
+    apply equal; simp [mark_simp, bindWire]
   rw [e, paste_act]
   exact congrArg (paste _) (act_id ..)
 
@@ -56,7 +57,7 @@ lemma gate_bind (v : A ⟶ᵍ A') (h : Hom L M) (g : (B ▣ C) ⟶ᵍ A)
   erw [bind, bind, ← paste_act_right k h]
   rw [← act_seq, ← act_seq]
   congr 1
-  mark_chase [bindWire, k, coreGate, core]
+  apply equal; simp [mark_simp, bindWire, k, coreGate, core]
 
 /-- New binding under tensoring. -/
 def zipG (g : (B ▣ C) ⟶ᵍ A) (g' : (B' ▣ C') ⟶ᵍ A') :
@@ -74,7 +75,7 @@ lemma zip_bind (g : (B ▣ C) ⟶ᵍ A) (g' : (B' ▣ C') ⟶ᵍ A')
   erw [← paste_act_right j (.refl (L ++ₗ M)), ← paste_shuffle, ← act_par]
   rw [← act_seq, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [bindWire, zipG, j, coreZip, core]
+  apply equal; simp [mark_simp, bindWire, zipG, j, coreZip, core]
 
 def stackG (I : Slots) (g : (B ▣ C) ⟶ᵍ A) :
     (B ▣ F.copy I ▣ C) ⟶ᵍ (F.copy I ▣ A) :=
@@ -91,7 +92,7 @@ lemma stack_bind (I : Slots) (g : (B ▣ C) ⟶ᵍ A)
   rw [← act_lstk, ← paste_stack]
   rw [← act_seq, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [bindWire,core,coreArray,stackG,behind,cross]
+  apply equal; simp [mark_simp, bindWire,core,coreArray,stackG,behind,cross]
 
 lemma ruffle_bind (I : Slots) (h : I → Hom L M) (g : (B ▣ C) ⟶ᵍ A)
     (x : base W B) (y : W (core D C L)) :

@@ -10,10 +10,11 @@ namespace OAI.NumberTheory.RankCircuits.XL.EC
 
 open Lean
 
-macro "kron_ideal " "[" hs:term,* "]" : tactic => do
-  let mut tac ← `(tactic| grind only)
-  for h in hs.getElems.reverse do
-    tac ← `(tactic| (have := $h; $tac))
-  return tac
+macro "kron_ideal " "[" hs:term,* "]" : tactic =>
+  do
+    let mut tac ← `(tactic| grind only)
+    for h in hs.getElems.reverse do
+      tac ← `(tactic| (have := $h; $tac))
+    return tac
 
 macro "kron_eq" : tactic => `(tactic| grind only)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Int.Interval
@@ -16,11 +17,11 @@ def sign (x : Fin 4 → ℤ) := (x 0).sign * (x 2).sign
 def res (N : ℕ) (x : Fin 4 → ℤ) : Fin 4 → ZMod N := fun i => x i
 
 def tiles (n : ℕ) : Finset (Fin 4 → ℤ) :=
-  (Fintype.piFinset fun _ => Finset.Icc (-(n : ℤ)) n).filter
-    fun x => 0 < x 0 * x 1 ∧ 0 < x 2 * x 3 ∧ x 0 * x 1 + x 2 * x 3 = n
+  (Fintype.piFinset fun _ => Finset.Icc (-(n : ℤ)) n).filter fun x =>
+    0 < x 0 * x 1 ∧ 0 < x 2 * x 3 ∧ x 0 * x 1 + x 2 * x 3 = n
 
-theorem mem_tiles {x : Fin 4 → ℤ} {n} :
-    x ∈ tiles n ↔ 0 < x 0 * x 1 ∧ 0 < x 2 * x 3 ∧ x 0 * x 1 + x 2 * x 3 = n := by
+theorem mem_tiles {x : Fin 4 → ℤ} {n}
+    : x ∈ tiles n ↔ 0 < x 0 * x 1 ∧ 0 < x 2 * x 3 ∧ x 0 * x 1 + x 2 * x 3 = n := by
   simp only [tiles, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_Icc, ← abs_le]
   refine and_iff_right_of_imp ?_
   rintro ⟨ha, hb, he⟩ i

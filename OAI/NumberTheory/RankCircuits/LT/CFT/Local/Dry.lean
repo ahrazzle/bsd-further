@@ -10,10 +10,10 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT.Local
 
 open scoped Classical
 
-variable {G A : Type} [Group G] [Fintype G] [AddCommGroup A]
-    {σ : G}
+variable {G A : Type} [Group G] [Fintype G] [AddCommGroup A] {σ : G}
 
-@[expose] def shift (g : G) (a : G → A) (h : G) := a (g⁻¹*h)
+@[expose]
+def shift (g : G) (a : G → A) (h : G) := a (g⁻¹ * h)
 
 lemma shift_sum (a : G → A) (h : G) :
     (∑ g : G, shift g a) h = ∑ g : G, a g := by

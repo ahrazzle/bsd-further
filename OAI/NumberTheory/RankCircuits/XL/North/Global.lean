@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
 import Mathlib.FieldTheory.IsAlgClosed.Classification
@@ -13,8 +14,9 @@ open Function Filter Topology
 variable (p : Nat.Primes)
 
 section prolongation
-variable {R : Type*} (L : Type*) [CommRing R] [IsDomain R]
-  [Field L] [Algebra R L] [Module.IsTorsionFree R L] [IsAlgClosed L]
+variable
+  {R : Type*} (L : Type*)
+  [CommRing R] [IsDomain R] [Field L] [Algebra R L] [Module.IsTorsionFree R L] [IsAlgClosed L]
 
 lemma prolong_ring (g : R ≃+* R) :
     ∃ e : L ≃+* L, ∀ x : R, e (algebraMap R L x) = algebraMap R L (g x) := by

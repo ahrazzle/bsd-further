@@ -2,12 +2,13 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Deal
-public import OAI.NumberTheory.HeckeWeil.Prism.Wire
+import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire
 
+open SaleProof
 open T Filter OAI.NumberTheory.Transcendence.Tensor Real
 
 /-- Parameters for comparing a wire endpoint against the origin over `ℚ` at unit scale. -/
@@ -56,28 +57,30 @@ def W : ℝ := width v.C
 /-- Grid width. -/
 def w (J : ℝ) : ℝ := width (v.grid J)
 
-lemma W_eq [WidthRules] : v.W = ‖v.a‖ := by simp [W, C, width_pair, cloud]
+lemma W_eq : v.W = ‖v.a‖ := by simp [W, C, width_pair, cloud]
 
 variable [Fintype R]
 
 /-- Branch generator. -/
-@[reducible] def strand (x : Plane) (i : Bool) := Gen.wire ℚ R (dest x i)
+@[reducible]
+def strand (x : Plane) (i : Bool) := Gen.wire ℚ R (dest x i)
 
 /-- Switch generator. -/
-@[reducible] def dial (x : Plane) : Gen ℚ R := Gen.concat ∅ (strand x)
+@[reducible]
+def dial (x : Plane) : Gen ℚ R := Gen.concat ∅ (strand x)
 
 lemma full (x : Plane) : (dial (R := R) x).Full :=
   Gen.full_concat (strand x) (i := false) (Gen.full_wire ℚ R (dest x false)) _
 
 /-- Encode branch and wire indices. -/
-def flashIx (x : Plane) (p : Bool × R) : R × (dial (R := R) x).X :=
-  ⟨p.2, p.1, p.2⟩
+def flashIx (x : Plane) (p : Bool × R) : R × (dial (R := R) x).X := ⟨p.2, p.1, p.2⟩
 
 lemma flash_inj (x : Plane) : Function.Injective (flashIx (R := R) x) :=
   Function.LeftInverse.injective (g := fun p => (p.2.1, p.1)) (fun _ => rfl)
 
 /-- Flash (dial stub trimmed to support). -/
-@[reducible] def flash (x : Plane) (J : ℝ) : Feat ℚ :=
+@[reducible]
+def flash (x : Plane) (J : ℝ) : Feat ℚ :=
   (stub 1 (dial (R := R) x) J).comap (flashIx (R := R) x) (flash_inj (R := R) x)
 
 lemma flash_val (x : Plane) (J : ℝ) (p : Bool × R) : (flash x J).val p = 1 := by
@@ -128,13 +131,13 @@ lemma flash_home (J : ℝ) (a : Site) (i j : Bool) (z y : R) :
   · rw [flash_away ne (fun b => by rw [p]; exact ne)]; simp [ne]
 
 variable (P : Price Site (Tariff.cold ℚ))
-variable [Nonempty R] [Price.ScoreRules] [SaleAPI]
+variable [Nonempty R]
 
 lemma sale_flash (x : Plane) (J : ℝ) :
     sale P (flash (R := R) x J) = (P.hubReal 1 (dial (R := R) x) J : ℝ) := by
   classical
   rw [← sale_stub P _ (full x)]
-  refine sale_match id (flashIx x)
+  refine sale_match P id (flashIx x)
     ⟨fun _ _ _ => Iff.rfl, fun p _ => ⟨p, rfl⟩, ?_, fun _ => rfl, fun _ _ => rfl⟩
   rintro ⟨z, i, (y : R)⟩ h
   change (1 : Matrix R R ℚ) z y ≠ 0 at h
@@ -142,11 +145,16 @@ lemma sale_flash (x : Plane) (J : ℝ) :
     by_contra e; exact h (Matrix.one_apply_ne e)
   exact ⟨(i, z), rfl⟩
 
-lemma baseline [WidthRules] [Law.VolRules] : P.vol 1 (dial (R := R) 0) = 0 := by
+lemma baseline : P.vol 1 (dial (R := R) 0) = 0 := by
   let F := Feature.atom (0 : Site) (fun _ : Bool => (0 : ℝ)) (fun _ => (1 : ℚ))
   have f : sale P F = (0 : ℝ) := by
-    unfold F; rw [sale_atom]
-    exact le_antisymm (iSup_le fun _ => by simp) (le_iSup_of_le ⟨false, one_ne_zero⟩ (by simp))
+    have : Finite F.X := inferInstanceAs (Finite Bool)
+    rw [sale_finite, Feature.score]
+    change costEmb (P.score (.atom 0 Bool) 0 (fun _ => (1 : ℚ))) = _
+    have h : (Tariff.cold ℚ).Fs 0 (fun _ : Bool => (1 : ℚ)) = 1 := by
+      simp [Tariff.Fs, Tariff.magnitude, Tariff.cold]
+    rw [Price.score_atom, h, Tariff.charge_one]
+    rfl
   refine tendsto_nhds_unique_of_eventuallyEq
     (hub_limit P 1 (full 0)) tendsto_const_nhds ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with J hJ

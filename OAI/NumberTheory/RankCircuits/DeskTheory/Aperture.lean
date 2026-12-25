@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Gaussian
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open ProbabilityTheory MeasureTheory Filter Topology Spectrum
 open scoped RealInnerProductSpace Classical
 
@@ -17,11 +17,12 @@ open Gaussian
 
 variable {S : Scene} (F : Frame S) (N : Finset F.M)
 
-/-- Two parallel rows along the wall directions; plus two central
-positions. -/
+/--
+Two parallel rows along the wall directions; plus two central
+positions.
+-/
 def tips (t u b : ℝ) : Finset F.M :=
-  insert (b • F.H) <| insert 0 <|
-    N.image (fun n => t • n) ∪ N.image (fun n => t • n + u • F.H)
+  insert (b • F.H) <| insert 0 <| N.image (fun n => t • n) ∪ N.image (fun n => t • n + u • F.H)
 
 lemma nonempty (t u b) : (tips F N t u b).Nonempty :=
   Finset.insert_nonempty ..
@@ -42,8 +43,7 @@ private lemma tips_le (t u b : ℝ) (hu : 0 ≤ u) (hb : 0 ≤ b) (q : F.M) (z) 
     inner_zero_left, zero_add, max_heights _ _ u hu, forall_and, and_assoc]
   exact and_left_comm
 
-private def diff (t u b : ℝ) (q : F.M) :=
-  support (tips F N t u b) q - t * support (insert 0 N) q
+private def diff (t u b : ℝ) (q : F.M) := support (tips F N t u b) q - t * support (insert 0 N) q
 
 private lemma supp_bounds (q : F.M) :
     0 ≤ support (insert 0 N) q ∧ ∀ n ∈ N, ⟪n,q⟫ ≤ support (insert 0 N) q :=
@@ -102,8 +102,7 @@ private lemma lit {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b) (q : F.M)
     rw [z]
     exact ((tips_le F N t u b hu hb q _).mp le_rfl).2 n r
 
-def screen (q : F.M) : ℝ :=
-  (chamber F N).indicator (fun q => q.fst) q
+def screen (q : F.M) : ℝ := (chamber F N).indicator (fun q => q.fst) q
 
 private lemma diff_lim (n0 : 0 ∉ N) {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b) :
     ∀ᵐ q ∂stdGaussian F.M, Tendsto (fun t => diff F N t u b q)
@@ -142,27 +141,28 @@ lemma measurableSet_chamber : MeasurableSet (chamber F N) := by
   exact (measurableSet_lt measurable_const fst.measurable).inter
     (.iInter (fun n => measurableSet_lt (by fun_prop) measurable_const))
 
-def litWeight : ℝ :=
-  Real.sqrt (2*Real.pi) * ∫ q, rise F q - screen F N q ∂stdGaussian F.M
+def litWeight : ℝ := Real.sqrt (2 * Real.pi) * ∫ q, rise F q - screen F N q ∂stdGaussian F.M
 
-theorem tips_limit (n0 : 0 ∉ N) {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b) :
-    Tendsto (fun t => gwidth (tips F N t u b) - t*gwidth (insert 0 N)) atTop
-      (𝓝 (u * litWeight F N + b * chamberWeight F N)) := by
+theorem tips_limit (n0 : 0 ∉ N) {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b)
+    : Tendsto
+      (fun t => gwidth (tips F N t u b) - t * gwidth (insert 0 N))
+      atTop (𝓝 (u * litWeight F N + b * chamberWeight F N)) := by
   let μ := stdGaussian F.M
   have fst : Integrable (fun q : F.M => q.fst) μ := by
     simp_rw [← F.inner_H]
     exact integ _
   have r : Integrable (rise F) μ := (integrable_const _).sup fst
   have s : Integrable (screen F N) μ := fst.indicator (measurableSet_chamber F N)
-  let k := Real.sqrt (2*Real.pi)
-  have eq (t) : gwidth (tips F N t u b) - t*gwidth (insert 0 N) =
-      k * ∫ q, diff F N t u b q ∂μ := by
+  let k := Real.sqrt (2 * Real.pi)
+  have eq (t)
+      : gwidth (tips F N t u b) - t * gwidth (insert 0 N) = k * ∫ q, diff F N t u b q ∂μ := by
     unfold diff k μ
-    rw [width_eq,width_eq,integral_sub (integrable _) ((integrable _).const_mul t),
+    rw [width_eq, width_eq, integral_sub (integrable _) ((integrable _).const_mul t),
       integral_const_mul]
     ring
-  have hz : u * litWeight F N + b * chamberWeight F N =
-      k * ∫ q, u * (rise F q - screen F N q) + b * screen F N q ∂μ := by
+  have hz
+      : u * litWeight F N + b * chamberWeight F N
+        = k * ∫ q, u * (rise F q - screen F N q) + b * screen F N q ∂μ := by
     rw [integral_add ((r.sub' s).const_mul u) (s.const_mul b), integral_const_mul,
       integral_const_mul]
     have si : (∫ q, screen F N q ∂μ) = ∫ q in chamber F N, q.fst ∂μ :=
@@ -172,10 +172,12 @@ theorem tips_limit (n0 : 0 ∉ N) {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b) :
     ring
   rw [hz]
   simp_rw [eq]
-  refine Tendsto.const_mul _ (tendsto_integral_filter_of_dominated_convergence _ ?_ ?_
-    (r.const_mul (max b u)) (diff_lim F N n0 hu hb))
-  · exact Eventually.of_forall fun t => ((integrable (tips F N t u b)).sub
-      ((integrable (insert 0 N)).const_mul t)).aestronglyMeasurable
+  refine Tendsto.const_mul _
+    (tendsto_integral_filter_of_dominated_convergence _ ?_ ?_ (r.const_mul (max b u))
+      (diff_lim F N n0 hu hb))
+  · exact Eventually.of_forall fun t =>
+      ((integrable (tips F N t u b)).sub
+        ((integrable (insert 0 N)).const_mul t)).aestronglyMeasurable
   · filter_upwards [eventually_ge_atTop 0] with t ht
     exact Eventually.of_forall (bound F N ht hu hb)
 

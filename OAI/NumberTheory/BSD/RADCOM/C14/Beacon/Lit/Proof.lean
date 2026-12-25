@@ -1,5 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Tiles
+public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Service
 import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Ten
 
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Beacon
@@ -13,17 +16,26 @@ private lemma lens_stacks {W : Coh} [W.Zonal] {σ : Type} {Z : σ → Zone none}
     (lens l).Stacks D w where
   grid e hn t := Sector.even_ten (fun i => (hl i).grid e hn (t i))
 
-public theorem lit [Affordable.API] [Arch] : Lit where
-  illuminates {W} _ {G} _ _ {D} _ {σ} _ _ {J} hJ Z orth sup c shines := by
-    obtain ⟨P,hP⟩ := Arch.fold (W := W) Z orth sup
-    let p : Polar W G D σ := ⟨c,P⟩
-    have h {d : ℕ} (hd : 0 < d) {w : ℝ} (hw : 1 ≤ w) (l : Fin d → Lamp W G)
-        (hl : ∀ i, Shines J Z c w (l i)) : (lens l).Illuminates J w p :=
-      (lens_panel hl hd orth).illuminates (lens_stacks hl) hP hJ hw
-    refine ⟨p, ⟨hP.toValid, hJ, ?_⟩, fun {_} hd {_} hw l hl =>
-      (h hd hw l hl).lights hP.toValid hJ hw⟩
-    intro w hw
-    obtain ⟨l,hl⟩ := shines w hw
-    exact (h (d := 4) (by decide) hw (fun _ => l) (fun _ => hl)).motion hP.toValid hJ hw
+public theorem lit [Affordable.API] [BackLocal] {W : Coh} [W.Zonal]
+    {G : Type} [AddCommGroup G] [Fintype G] {D : ℕ} [NeZero D]
+    {σ : Type} [Fintype σ] [Nonempty σ] {J : ℝ} (hJ : 1 ≤ J) (Z : σ → Zone none)
+    (orth : Pairwise (Function.onFun Disjoint Z)) (sup : Finset.univ.sup Z = ⊤)
+    (c : σ → Chart G D) (shines : ∀ w : ℝ, 1 ≤ w → ∃ l : Lamp W G, Shines J Z c w l) :
+    ∃ p : Polar W G D σ, p.Ready J ∧
+      ∀ {d} (_ : 0 < d) {w : ℝ}, 1 ≤ w → ∀ l : Fin d → Lamp W G,
+        (∀ i, Shines J Z c w (l i)) → p.Lights J w (lens l) := by
+  obtain ⟨P, hP⟩ := Folding.arch (W := W) orth sup
+  let p : Polar W G D σ := ⟨c, P⟩
+  have h
+      {d : ℕ} (hd : 0 < d)
+      {w : ℝ} (hw : 1 ≤ w)
+      (l : Fin d → Lamp W G) (hl : ∀ i, Shines J Z c w (l i))
+      : (lens l).Illuminates J w p :=
+    (lens_panel hl hd orth).illuminates (lens_stacks hl) hP hJ hw
+  refine
+    ⟨p, ⟨hP.toValid, hJ, ?_⟩, fun {_} hd {_} hw l hl => (h hd hw l hl).lights hP.toValid hJ hw⟩
+  intro w hw
+  obtain ⟨l, hl⟩ := shines w hw
+  exact (h (d := 4) (by decide) hw (fun _ => l) (fun _ => hl)).motion hP.toValid hJ hw
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon

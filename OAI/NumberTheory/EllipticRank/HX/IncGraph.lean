@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Quotient
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.HX.Quotient
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] Knobs.prod Obj.Sub.prod
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {X Y : C.Obj}
@@ -36,8 +36,6 @@ variable {U : X.Sub} {V : Y.Sub} (g : U.obj ⟶ₕ V.obj)
 
 /-- The graph as a cut in the bigger space. -/
 def billboard : (X ×ₕ Y).Sub := (U.inc.prod V.inc).image g.graph
-
-@[legal] theorem legal_billboard : Legal (@billboard G kx C) := by unfold billboard; legal
 
 theorem zone_billboard : g.billboard.zone = g.graph.zone := by
   rw [billboard,Sub.inc_prod]

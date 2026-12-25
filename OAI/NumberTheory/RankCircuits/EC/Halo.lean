@@ -45,14 +45,14 @@ lemma flux_def (z x : E.Match g) :
 lemma flux_period (z : E.Match g) {x} (hx : E.point x = 0) :
     E.flux g z x = 1 := by
   rw [flux_def,E.cross_period z hx,phase_swap,phase_swap (E.second x),map_inv₀]
-  mon_eq
+  field_simp
 
 lemma psi_ratio (z x : E.Match g) :
     g (E.T.psi (E.first z) (E.first x)) =
       E.ratio z * E.ratio x * E.flux g z x * E.T.psi (E.second z) (E.second x) := by
   rw [Theta.psi,Theta.psi,map_mul,add_comm (E.first x),add_comm (E.second x),
     ←map_add,←map_add,sigma_ratio,flux_def,cross]
-  mon_eq
+  field_simp
 
 private lemma cancel
     (r s t u v a b c d : ℂ)
@@ -99,7 +99,7 @@ lemma beam_label_shift {l} (hl : pr l = 0) (x b z) :
     T.beam x b (z+l) = phase l x ^ 2 * T.beam x b z := by
   unfold beam
   rw [add_comm z l,add_assoc,T.psi_period_left hl,T.sigma_period hl]
-  mon_eq
+  field_simp
 
 lemma beam_base_shift {l} (hl : pr l = 0) (x b z) :
     T.beam x (l+b) z = T.beam x b z := by
@@ -146,7 +146,7 @@ lemma beam_swap (x b z) :
     T.beam x b z = T.beam z b x * phase z x ^ 2 := by
   simp only [beam,psi,Bichar.add_left]
   rw [add_left_comm x z,phase_swap x z]
-  mon_eq
+  field_simp
 
 def ray (n : ℕ) (x b y : Z) : ℂ :=
   T.psi (x+b) (n • y) / (T.sigma (x+b) / T.sigma b) * phase (-(n • x)) y ^ 2

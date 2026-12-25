@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Tempo
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
@@ -39,9 +39,7 @@ namespace Archive.Recital
 
 open Tally Arena Harp Harp.Stencil
 
-set_option synthInstance.maxSize 4096
-
-variable {z : Archive} [z.Ukulele] [z.PitchEngine] {r : Row} {t σ : ℝˢ} {Y : z.Z.Pt}
+variable {z : Archive} [z.Ukulele] {r : Row} {t σ : ℝˢ} {Y : z.Z.Pt}
   (h : z.Recital gS r t Y)
 
 include h
@@ -87,12 +85,12 @@ theorem timed : z.harp.Timed r t Y := by
   simp only [j,bank,Instrument.dense,Instrument.band_scale,Instrument.band_add,
     Loss.smul_apply,Loss.add_apply,Instrument.band_sum_apply,Scale.R.val_mul,Scale.R.val_add]
   refine heat_join ?_ ?_ (by rtrop) (by rtrop)
-  · rw [res_coeff a]
+  · rw [res_coeff a, ← Scale.R.val_mul]
     vfocus_sum
     intro i
     rw [Scale.R.val_mul, ← res_coeff a]
     exact h.stem_clock p a (axis_sound _ i)
-  · rw [res_coeff a]
+  · rw [res_coeff a, ← Scale.R.val_mul]
     vfocus_sum
     intro i
     rw [Scale.R.val_mul, ← res_coeff a]

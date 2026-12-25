@@ -13,14 +13,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
-
-variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
-  {q : Primes} {n : ℕ} {x : X}
+variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X] {q : Primes} {n : ℕ} {x : X}
 
 lemma HecN_mem (W : AddSubgroup X) (hx : x ∈ W)
     (h : ∀ q : Primes, q.val ∣ n → ∀ y ∈ W, Hec q y ∈ W) :

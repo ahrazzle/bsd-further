@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 variable {z : Station} (k : Setup z)
 
 variable {s : Slot} {M N : Swatch}
@@ -53,7 +51,6 @@ theorem compatible_ver (hs : z.Live s) (x y) (hm : k.Ready M) (hn : k.Ready N)
 end Vertical
 
 section Branch
-variable [PlaceAPI]
 
 theorem compatible_br (hs : z.Live s) (x y) (hm : k.Ready M) (hn : k.Ready N)
     {A} (ha : z.CheapB A) (hf : ∀ p, k.Remote p → z.FliesB s p (M p) (N p) A) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Activate
 public import OAI.NumberTheory.EllipticRank.Flux.Target
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting.Showpiece
 open OAI.NumberTheory.RankCircuits NSA Growth
 open Performance Arrow Square
-set_option synthInstance.maxSize 4096
 
 open HX Obj
 attribute [local implicit_reducible] Knobs.prod Knobs.pi

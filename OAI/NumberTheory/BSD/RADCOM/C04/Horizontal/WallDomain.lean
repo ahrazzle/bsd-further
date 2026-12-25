@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
@@ -124,8 +125,10 @@ end WallDom
 
 namespace Coh
 
-variable (W : Coh) [W.Coords] (E : Curve) (a : Color) (s : Finset ℕ)
-    (q : Nat.Primes) (b : ℝ) (j : (a.curve E).dyadic)
+variable
+  (W : Coh) [W.Coords]
+  (E : Curve) (a : Color)
+  (s : Finset ℕ) (q : Nat.Primes) (b : ℝ) (j : (a.curve E).dyadic)
 
 lemma hwalls_d_mk (v : QRow ℕ) (r : ℚ) (h : A.PD s) :
     (W.hwalls E a s).d ⟨v, j, r⟩ A = W.act E A (A + r • v.sq) (wall E a v j r) := by

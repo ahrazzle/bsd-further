@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Depth
@@ -9,13 +10,11 @@ namespace OAI.NumberTheory.RankCircuits.W
 
 open Filter Topology Real
 
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-  [NormedAlgebra (Cp p) A]
+variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
 -- For scalar facts not involving A
 local notation "pW" => (p.val : W p A)
 local notation "q" => (p.val : ℝ)
-
 
 lemma head_congr {x y : W p A} (h : pW ∣ x-y) : head x = head y :=
   head_eq (head_teich y) ((sub_add_sub_cancel x y (head y)) ▸ dvd_add h (head_dvd y))
@@ -39,7 +38,6 @@ lemma ghost_head_unit (t : Ainf p) (i) :
     rw [sub_add_cancel, h] at this
     exact lt_irrefl _ (this.trans_lt (max_lt d ((norm_ghost_le ..).lt_of_ne h')))
 
-
 private lemma unit_ghost_zero (t : Ainf p) (h : ‖ghost 0 t‖ = 1) : IsUnit t := by
   rw [ghost_head_unit] at h
   obtain ⟨y,_,e⟩ := teich_div (head_teich t) (x := (1 : Ainf p)) .one (by simp [h])
@@ -60,7 +58,6 @@ lemma unit_ghost (t : Ainf p) (i) : IsUnit t ↔ ‖ghost i t‖ = 1 := by
       _ ≤ _ := mul_le_of_le_one_right (norm_nonneg _) (norm_ghost_le ..)
   · intro h
     simpa using (unit_ghost_zero (phi i t) (by simpa)).map (phi i).symm
-
 
 lemma scalar_cancel_p (t : Ainf p) (ht : head t ≠ 0) (x : W p A)
     (n : ℕ) (h : pW^n ∣ scalar A t * x) : pW^n ∣ x := by
@@ -87,7 +84,6 @@ lemma scalar_regular_head (t : Ainf p) (ht : head t ≠ 0) : IsRegular (scalar A
   beta_reduce at h
   exact separated _ fun n => scalar_cancel_p t ht _ _ (by simp [mul_sub,h])
 
-
 private lemma peel (t : Ainf p) (ht : ghost 0 t = 0)
     (hne : q⁻¹ ≤ ‖ghost 0 (head t)‖)
     (x : W p A) (hx : ghost 0 x = 0) :
@@ -105,7 +101,6 @@ private lemma peel (t : Ainf p) (ht : ghost 0 t = 0)
   refine ⟨y,z,?_,sub_eq_iff_eq_add'.mp hz⟩
   apply (p_unit_alg p A).mul_right_inj.mp
   simpa [hx,ht] using congrArg (ghost 0) hz.symm
-
 
 lemma generator_zero (t : Ainf p) (ht : ghost 0 t = 0)
     (hne : q⁻¹ ≤ ‖ghost 0 (head t)‖)
@@ -137,7 +132,6 @@ lemma generator_zero (t : Ainf p) (ht : ghost 0 t = 0)
   rw [← mul_sub]
   exact dvd_mul_of_dvd_right (dvd_sub_comm.mpr (hy n)) _
 
-
 lemma generator (j : ℤ) (t : Ainf p) (ht : ghost j t = 0)
     (hne : q⁻¹ ≤ ‖ghost j (head t)‖)
     (x : W p A) :
@@ -165,7 +159,6 @@ lemma xi_dvd (x : W p A) : scalar A (xi p) ∣ x ↔ ghost 0 x = 0 := by
   rw [← neg_dvd, ← map_neg]
   exact generator_zero _ (by simp [xi_ghost_zero])
     (by rw [head_neg_xi, (pflat_spec p).2, cp_norm_p]) x
-
 
 lemma xi_ghost_ne {j : ℤ} (hj : j ≠ 0) : ghost j (xi p) ≠ 0 := by
   obtain ⟨ht,h⟩ := pflat_spec p

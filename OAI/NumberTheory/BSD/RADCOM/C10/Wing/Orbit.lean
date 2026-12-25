@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Cloud
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Decoupling matrices
@@ -82,12 +83,12 @@ def post (z : ℝ) (X : HMat f.I) : HMat o.I :=
 variable (r : ℝ) (X : HMat f.I)
 
 theorem pre_one : (o.pre 1 X).select Sum.inl = a.sky o.n o.d f.B X := by
-  unfold pre Tune.sky; hmat
+  unfold pre Tune.sky; hblock
 
 theorem post_inl :
     (o.post r X).select Sum.inl =
       (X + r • f.B.cov).block 0 (shelf s D o.n o.d a.θ) := by
-  unfold post B; hmat
+  unfold post B; hblock
 
 
 theorem select_old : QMat.select o.pe.anc = QMat.select (Sum.inl : f.I → f.I ⊕ o.K) *
@@ -100,31 +101,32 @@ theorem select_spot : QMat.select o.spot = QMat.select (Sum.inr : o.K → f.I �
 
 theorem select_B : QMat.select o.qe.anc * o.B = f.B := by
   change QMat.select o.pe.anc * o.B = _
-  rw [o.select_old]; unfold B; hmat
+  rw [o.select_old]; unfold B; hblock
 
 theorem pre_old : (o.pre r X).select o.pe.anc = X := by
-  rw [HMat.select,select_old]; unfold pre; hmat
+  rw [HMat.select,select_old]; unfold pre; hblock
 
 theorem post_old : (o.post r X).select o.qe.anc = X + r • f.B.cov := by
   change (o.post r X).select o.pe.anc = _
-  rw [HMat.select,select_old]; unfold post B; hmat
+  rw [HMat.select,select_old]; unfold post B; hblock
 
 theorem pre_spot : (o.pre r X).select o.spot = shelf s D o.n o.d r := by
-  rw [HMat.select,select_spot]; unfold pre; hmat
+  rw [HMat.select,select_spot]; unfold pre; hblock
 
 theorem post_spot : (o.post r X).select o.spot = shelf s D o.n o.d a.θ := by
-  rw [HMat.select,select_spot]; unfold post B; hmat
+  rw [HMat.select,select_spot]; unfold post B; hblock
 
 theorem post_shift (z : ℝ) (N : HMat f.I) :
     o.post r X + z • o.B.cov + N.pull (QMat.select o.qe.anc) =
       o.post (r + z) (X + N) := by
   change _ + N.pull (QMat.select o.pe.anc) = _
-  rw [o.select_old]; unfold post; hmat
+  rw [o.select_old]; unfold post
+  hblock; simp only [qmat_simp]; repeat (first | apply And.intro | trivial | module)
 
 theorem pre_res : o.R.res (o.pre r X) = (o.v r) • (1 : HMat D) := by
   unfold R
   rw [Pins.res,Pins.half_inr_mat]
-  unfold pre; hmat
+  unfold pre; hblock; simp only [qmat_simp]; module
 
 abbrev packet : Solo o.I o.K := probes s o.d o.spot
 
@@ -133,7 +135,7 @@ theorem pre_cross :
       ((o.l * a.w r) • (1 : QMat D D)) * (repMat D o.n).adj := by
   unfold Solo.cross packet R
   rw [probes_asks,select_spot,Pins.half_inr_mat]
-  unfold pre; hmat
+  unfold pre; hblock; simp only [qmat_simp]; module
 
 variable {r X}
 
@@ -148,17 +150,25 @@ theorem scalar_inv {r : ℝ} (h : 0 < r) :
     (r • (1 : HMat D))⁻¹ = r⁻¹ • 1 := by
   apply HMat.ext
   apply QMat.inv_eq_of_mul_eq_one
-  hmat [h]
+  simp only [qmat_simp, inv_mul_cancel₀ h.ne']
 
 theorem after (hr : 1 ≤ r) (hx : o.P.Legal (o.pre r X)) :
     o.R.after (o.pre r X) = o.post (a.step / a.w r) X := by
-  have sq := Real.sq_sqrt a.step_pos.le
-  have e : a.w r = r - a.θ := rfl
+  have hs : √a.step ≠ 0 := (Real.sqrt_pos.mpr a.step_pos).ne'
+  have hsq : a.step = √a.step ^ 2 := (Real.sq_sqrt a.step_pos.le).symm
+  have e : r = a.w r + a.θ := (sub_add_cancel r a.θ).symm
+  have hl : o.l ≠ 0 := o.lmem.1.ne'
+  have hw : a.w r ≠ 0 := (a.w_pos hr).ne'
   rw [Pins.after_eq _ hx.pos (o.pre_res_pos hr), pre_res, scalar_inv (o.v_pos hr)]
   unfold R
   rw [Pins.half_inr_mat]
   unfold pre post Tune.link shelf v B
-  hmat [sq, Real.sqrt_pos.mpr a.step_pos, o.lmem.1, a.w_pos hr, e]
+  hblock
+  simp only [qmat_simp]
+  generalize √a.step = q at *
+  generalize a.w r = w at *
+  rw [hsq, e]
+  repeat (first | apply And.intro | trivial | (match_scalars <;> field_simp <;> ring))
 
 theorem pre_legal_mono {Y : HMat f.I} (hx : o.P.Legal (o.pre r X)) (h : X ≤ Y) :
     o.P.Legal (o.pre r Y) :=
@@ -172,7 +182,7 @@ private theorem floor_enlarge (h : P.base.PosDef) :
     (P.enlarge E).floor = P.floor.block 0 (1 : HMat E) := by
   rw [Pins.enlarge, P.floor_map_formula _ h]
   change 1 + (P.floor - 1).pull (QMat.select Sum.inl) = _
-  hmat
+  hblock; abel
 
 private theorem legal_swap (h : P.base.PosDef)
     {X : HMat A} {C : QMat A D} {G : QMat A E} {Y : HMat E} {U : QMat E D} {W : HMat D}
@@ -187,10 +197,10 @@ private theorem legal_swap (h : P.base.PosDef)
   let S : QMat ((A ⊕ E) ⊕ D) ((A ⊕ D) ⊕ E) :=
     QMat.block (QMat.block 1 0 0 0) (QMat.vcat 0 1) (QMat.hcat 0 1) 0
   have hS : S.IsFullRow := by
-    have heq : S * S.adj = 1 := by unfold S; hmat
+    have heq : S * S.adj = 1 := by unfold S; hblock
     intro v hv
     rw [← QMat.mul_one v, ← heq, ← QMat.mul_assoc, hv, QMat.zero_mul]
-  exact Eq.mp (congrArg HMat.PosDef (by unfold S; hmat)) (hm.push hS)
+  exact Eq.mp (congrArg HMat.PosDef (by unfold S; hblock)) (hm.push hS)
 
 end
 
@@ -203,7 +213,7 @@ private theorem smallCov_legal (f : Frame D) (a : Tune s p) (r : ℝ) :
   have h0 : (f.P.enlarge D).Legal (smallCov f a r 0) := by
     rw [smallCov, mul_zero,zero_mul,zero_smul,f.legal.enlarge,HMat.posDef_block_iff,HMat.schur]
     refine ⟨f.legal.margin, ?_⟩
-    rw [show _ - _ = (3 : ℝ) • (1 : HMat D) by hmat]
+    rw [show _ - _ = (3 : ℝ) • (1 : HMat D) by apply HMat.ext; simp only [qmat_simp]; module]
     exact HMat.posDef_one.smul (by norm_num)
   have hc : Continuous (smallCov f a r) := by unfold smallCov; fun_prop
   exact hc.continuousWithinAt.eventually h0.eventually
@@ -220,7 +230,8 @@ private theorem tall_legal {r l : ℝ} (hl : l ∈ Set.Ioc (0 : ℝ) 1)
   filter_upwards [h.eventually_enlarge
     ((a.link n f.B).vcat ((-2 * l * a.w r) • repMat D n).adj) (shelf s D n 0 r)]
       with d hd
-  have e : shelf s D n 0 r + d • 1 = shelf s D n d r := by unfold shelf; hmat
+  have e : shelf s D n 0 r + d • 1 = shelf s D n d r := by
+    unfold shelf; apply HMat.ext; simp only [qmat_simp]; abel
   rw [e, smallCov] at hd
   exact legal_swap f.legal.base_pos hd
 

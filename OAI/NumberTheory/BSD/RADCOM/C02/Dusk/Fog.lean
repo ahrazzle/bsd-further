@@ -14,15 +14,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open Filter
 
 universe u v w
-variable {ι : Type u} (l : Filter ι) (A : ι → Type v)
-  [∀ i, AddCommMonoid (A i)] [∀ i, PartialOrder (A i)]
+variable
+  {ι : Type u} (l : Filter ι) (A : ι → Type v) [∀ i, AddCommMonoid (A i)] [∀ i, PartialOrder (A i)]
   [∀ i, IsOrderedAddMonoid (A i)] [∀ i, Purse (A i)]
 
 namespace Fog
 
 /-- Eventual affordability up to arbitrarily small cash slack. -/
-def rel (x y : ∀ i, A i) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ i in l, x i ≤ y i + cash ε
+def rel (x y : ∀ i, A i) : Prop := ∀ ε : ℝ, 0 < ε → ∀ᶠ i in l, x i ≤ y i + cash ε
 
 structure Venue where
   carrier : Type (max u v)
@@ -88,7 +87,6 @@ lemma ind {motive : Fog l A → Prop} (z : Fog l A) (of : ∀ x, motive (of l x)
 lemma le_iff : of l x ≤ of l y ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ i in l, x i ≤ y i + cash ε :=
   (venue l A).test
 
-
 lemma mk_mono (h : ∀ᶠ i in l, x i ≤ y i) : of l x ≤ of l y :=
   le_iff.mpr (rel_of_eventually h)
 
@@ -110,7 +108,6 @@ lemma of_add_mono {x' y' : ∀ i, A i}
     of l (fun i => x i + x' i) ≤ of l (fun i => y i + y' i) :=
   le_iff.mpr (rel.add (le_iff.mp h) (le_iff.mp g))
 
-
 lemma of_add (l : Filter ι) (x y : ∀ i, A i) :
     of l (fun i => x i + y i) = of l x + of l y :=
   le_antisymm (of_add_mono (of_out _).ge (of_out _).ge)
@@ -119,26 +116,25 @@ lemma of_add (l : Filter ι) (x y : ∀ i, A i) :
 instance : AddCommMonoid (Fog l A) where
   nsmul := nsmulRec
   add_zero a := by
-    obtain ⟨x,rfl⟩ := surj l a
+    obtain ⟨x, rfl⟩ := surj l a
     rw [← of_zero, ← of_add]
     simp
   zero_add a := by
-    obtain ⟨x,rfl⟩ := surj l a
+    obtain ⟨x, rfl⟩ := surj l a
     rw [← of_zero, ← of_add]
     simp
   add_comm a b := by
-    obtain ⟨x,rfl⟩ := surj l a
-    obtain ⟨y,rfl⟩ := surj l b
+    obtain ⟨x, rfl⟩ := surj l a
+    obtain ⟨y, rfl⟩ := surj l b
     simp only [← of_add, add_comm]
   add_assoc a b c := by
-    obtain ⟨x,rfl⟩ := surj l a
-    obtain ⟨y,rfl⟩ := surj l b
-    obtain ⟨z,rfl⟩ := surj l c
+    obtain ⟨x, rfl⟩ := surj l a
+    obtain ⟨y, rfl⟩ := surj l b
+    obtain ⟨z, rfl⟩ := surj l c
     simp only [← of_add, add_assoc]
 
 instance : IsOrderedAddMonoid (Fog l A) where
-  add_le_add_left _ _ h _ :=
-    of_add_mono (by simpa using h) le_rfl
+  add_le_add_left _ _ h _ := of_add_mono (by simpa using h) le_rfl
 
 lemma of_sum (l : Filter ι) {J : Type*} (s : Finset J) (f : J → ∀ i, A i) :
     of l (fun i => ∑ j ∈ s, f j i) = ∑ j ∈ s, of l (f j) := by
@@ -150,20 +146,20 @@ lemma of_sum (l : Filter ι) {J : Type*} (s : Finset J) (f : J → ∀ i, A i) :
     rw [← ih, ← of_add]
 
 instance : Purse (Fog l A) where
-  cash :=
-    { toFun := fun c => of l fun _ => cash c
-      map_zero' := by simp
-      map_add' := by intros; rw [← of_add]; simp }
+  cash := {
+    toFun := fun c => of l fun _ => cash c
+    map_zero' := by simp
+    map_add' := by intros; rw [← of_add]; simp
+  }
   mono := fun _ _ h => mk_mono (.of_forall fun _ => cash_le_cash h)
   closed := by
     intro a b
-    obtain ⟨x,rfl⟩ := surj l a
-    obtain ⟨y,rfl⟩ := surj l b
+    obtain ⟨x, rfl⟩ := surj l a
+    obtain ⟨y, rfl⟩ := surj l b
     change (∀ c : ℝ, 0 < c → of l x ≤ of l y + of l (fun _ => cash c)) → _
     simp only [← of_add, le_iff]
     intro h ε hε
-    simpa only [add_assoc, ← map_add, add_halves] using
-      h _ (half_pos hε) _ (half_pos hε)
+    simpa only [add_assoc, ← map_add, add_halves] using h _ (half_pos hε) _ (half_pos hε)
 
 @[simp] lemma of_cash (c : ℝ) : of (A:=A) l (fun _ => cash c) = cash c := rfl
 
@@ -173,13 +169,9 @@ lemma token_of (h : ∀ᶠ i in l, Token (x i)) : Token (of l x) where
     rw [← of_add]
     exact mk_congr (h.mono fun _ hi => hi.idem)
 
-instance [∀ i, Token (x i)] : Token (of l x) :=
-  token_of (.of_forall fun _ => inferInstance)
-
-
 section
-variable (l) {B : Type w} [PartialOrder B]
-  (f : (∀ i, A i) → B) (h : ∀ ⦃x y⦄, of l x ≤ of l y → f x ≤ f y)
+variable
+  (l) {B : Type w} [PartialOrder B] (f : (∀ i, A i) → B) (h : ∀ ⦃x y⦄, of l x ≤ of l y → f x ≤ f y)
 
 def lift (h : ∀ ⦃x y⦄, of l x ≤ of l y → f x ≤ f y) : Fog l A →o B where
   toFun := fun x => f (out x)
@@ -190,14 +182,14 @@ def lift (h : ∀ ⦃x y⦄, of l x ≤ of l y → f x ≤ f y) : Fog l A →o B
 
 end
 
-variable {B : ι → Type w}
-  [∀ i, AddCommMonoid (B i)] [∀ i, PartialOrder (B i)]
+variable
+  {B : ι → Type w} [∀ i, AddCommMonoid (B i)] [∀ i, PartialOrder (B i)]
   [∀ i, IsOrderedAddMonoid (B i)] [∀ i, Purse (B i)]
 
 section map
-variable (l) (f : ∀ i, A i → B i)
-  (hf : ∀ i, Monotone (f i))
-  (hc : ∀ i a c, f i (a + cash c) = f i a + cash c)
+variable
+  (l)
+  (f : ∀ i, A i → B i) (hf : ∀ i, Monotone (f i)) (hc : ∀ i a c, f i (a + cash c) = f i a + cash c)
 
 include hf hc in
 lemma map_rel (h : of l x ≤ of l y) :
@@ -207,8 +199,7 @@ lemma map_rel (h : of l x ≤ of l y) :
   rw [← hc]
   exact hf i hi
 
-def map : Fog l A →o Fog l B :=
-  lift l _ (fun _ _ => map_rel l f hf hc)
+def map : Fog l A →o Fog l B := lift l _ (fun _ _ => map_rel l f hf hc)
 
 @[simp] lemma map_of (x) : map l f hf hc (of l x) = of l (fun i => f i (x i)) :=
   lift_of ..
@@ -219,14 +210,13 @@ section
 variable (l) (f : ∀ i, A i →+o B i) (hc : ∀ i c, f i (cash c) = cash c)
 
 def amap : Fog l A →+o Fog l B where
-  toFun := map l (fun i => f i) (fun i => (f i).monotone')
-    (fun i a c => by rw [map_add, hc])
+  toFun := map l (fun i => f i) (fun i => (f i).monotone') (fun i a c => by rw [map_add, hc])
   monotone' := OrderHom.monotone _
   map_zero' := by rw [← of_zero, map_of]; simp
   map_add' := by
     intro a b
-    obtain ⟨x,rfl⟩ := surj l a
-    obtain ⟨y,rfl⟩ := surj l b
+    obtain ⟨x, rfl⟩ := surj l a
+    obtain ⟨y, rfl⟩ := surj l b
     simp only [← of_add, map_of, map_add]
 
 @[simp] lemma amap_of (x) : amap l f hc (of l x) = of l (fun i => f i (x i)) :=

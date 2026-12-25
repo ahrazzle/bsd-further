@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Space
 public import OAI.NumberTheory.EllipticRank.Oracle.Defs
@@ -39,6 +40,12 @@ variable {α}
 
 theorem Minted.stocked (h : Minted α) : Stocked α := h.map TokenMint.toTokenRack
 
+/-- The token readout of a rack is legal: on probes it is a rich, hence
+legal, family. -/
+theorem TokenRack.legal_get (a : TokenRack α) : Legal a.get := by
+  legal_intro P r hr t ht
+  exact plot_iff_legal.mpr (a.rich _ _ hr.internal ht.internal).legal
+
 def TokenRack.pull (h : TokenRack α) (f : J → I) (hf : IsInternal f := by is_internal) :
     TokenRack (fun j => α (f j)) where
   T := h.T
@@ -46,9 +53,6 @@ def TokenRack.pull (h : TokenRack α) (f : J → I) (hf : IsInternal f := by is_
   get j := h.get (f j)
   rich _ t hg ht := h.rich _ t (IsInternal.comp hf hg) ht
   surj _ := h.surj _
-
-theorem Stocked.pull (h : Stocked α) (f : J → I) (hf : IsInternal f := by is_internal) :
-    Stocked (fun j => α (f j)) := Nonempty.map (fun q => q.pull f hf) h
 
 def TokenMint.pull (h : TokenMint α) (f : J → I) (hf : IsInternal f := by is_internal) :
     TokenMint (fun j => α (f j)) where

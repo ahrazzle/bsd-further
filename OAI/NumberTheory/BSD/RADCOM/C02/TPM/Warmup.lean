@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -27,8 +28,9 @@ open OAI.NumberTheory.Transcendence.Tensor
 open Filter Topology
 open scoped Classical
 
-variable {K S X Y : Type} [Field K] [MetricSpace S] [Finite X] [Finite Y]
-    {H : Ice S K} {σ₀ : Arch K} {v : Flavor K} {t : ℕ+}
+variable
+  {K S X Y : Type} [Field K] [MetricSpace S] [Finite X] [Finite Y]
+  {H : Ice S K} {σ₀ : Arch K} {v : Flavor K} {t : ℕ+}
 
 namespace Bid
 
@@ -168,8 +170,7 @@ lemma eventually_scale {a b : ℝ} (h : a < b) (c : ℝ) :
     (eventually_gt_atTop (c / (b-a)))] with n hn
   rwa [div_lt_iff₀ (sub_pos.mpr h), mul_sub, lt_sub_iff_add_lt'] at hn
 
-variable [NumberField K] [NumberField.IsTotallyComplex K]
-    (hd : ∀ x y, H.dist x y = dist x y)
+variable [NumberField K] [NumberField.IsTotallyComplex K] (hd : ∀ x y, H.dist x y = dist x y)
 
 include hd
 
@@ -228,7 +229,8 @@ lemma cash_out (σ₀ : Arch K) (v : Flavor K) (t : ℕ+) (L : Layout S X)
         δ / t * v.mass (v.emb σ₀ ∘ R) + P < n * (δ * c) := by
     rw [H.val_eq_real _ hr, WithBot.coe_le_coe] at ra
     rw [v.tariff_mass t (lift_ne _ hr), k, WithBot.coe_le_coe] at rd
-    have f : H.real (L.pow n) (tpow T n) = n * h := by rw [QPrice.real, pow]; rfl
+    have f : H.real (L.pow n) (tpow T n) = n * h := by
+      rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, pow]; rfl
     rw [f, div_eq_mul_one_div, mul_assoc]
     exact lt_of_le_of_lt (add_le_add (add_le_add (sub_le_sub ra le_rfl)
       (mul_le_mul_of_nonneg_left rd hδ.le)) le_rfl) cost
@@ -299,7 +301,7 @@ lemma clearing_mean : ∃ μ : Mean (Joint H σ₀ t),
     refine ⟨s,hs,Unit,inferInstance,L,1,one_ne_zero,fun _ => isIntegral_one,fun q => ?_⟩
     change payoff s L 1 q ≤ 0
     refine Finset.sum_nonpos fun v _ => ?_
-    unfold Bid.gap QPrice.real
+    unfold Bid.gap OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real
     rw [show v.emb σ₀ ∘ (1 : Unit → K) = 1 by ext; simp,
       show H.val L 1 = 0 from H.val_one L,
       show (q v).price.val L 1 = 0 from (q v).price.val_one L, sub_self]
@@ -337,12 +339,14 @@ omit hd h
 
 public theorem warmup : Warmup := by
   intro K _ _ _ S _ _ _ hc hr σ₀
-  obtain ⟨G,hG⟩ := hr
-  obtain ⟨F,hF⟩ := frost_extend σ₀ G hc
+  obtain ⟨G, hG⟩ := hr
+  obtain ⟨F, hF⟩ := frost_extend σ₀ G hc
   choose μ hμ using fun t => clearing_mean σ₀ t G.exact_dist hG
   let quoteAt (v : Flavor K) (t) (q : Joint G.ice σ₀ t) : Quote S v t :=
-    if e : v = .cold then e.symm ▸ (F.quote (K := K) t)
-    else (q v).toQuote
+    if e : v = .cold then
+      e.symm ▸ (F.quote (K := K) t)
+    else
+      (q v).toQuote
   let law (v : Flavor K) (t) : Law σ₀ F v t := {
     Ω := Joint G.ice σ₀ t
     μ := μ t
@@ -351,12 +355,13 @@ public theorem warmup : Warmup := by
       intro q X _ L T
       by_cases hv : v = .cold
       · subst v
-        rw [show quoteAt .cold t q = F.quote t from dite_eq_left rfl, F.quote_real,
-          Flavor.cold_k, zero_div, zero_mul, add_zero]
+        rw [show quoteAt .cold t q = F.quote t from dite_eq_left rfl, F.quote_real, Flavor.cold_k,
+          zero_div, zero_mul, add_zero]
         exact le_rfl
       · unfold quoteAt
         rw [dite_eq_right hv, hF]
-        exact (q v).dom L T }
+        exact (q v).dom L T
+  }
   refine ⟨⟨F, law, ?_, ?_⟩⟩
   · intro t q X _ L T
     change (quoteAt .cold t q).price.real L T = _
@@ -367,7 +372,7 @@ public theorem warmup : Warmup := by
     rw [(μ t).sum s (fun v q => (q v).gap L T)]
     refine Finset.sum_congr rfl fun v hv => ?_
     change _ = (μ t).avg (fun q => (quoteAt v t q).price.real L _) - _
-    simp only [quoteAt, dite_eq_right (ne_of_mem_of_not_mem hv hs.2), hF,
-      Bid.gap, Mean.sub, Mean.const]
+    simp only [quoteAt, dite_eq_right (ne_of_mem_of_not_mem hv hs.2), hF, Bid.gap, Mean.sub,
+      Mean.const]
 
 end OAI.NumberTheory.BSD.RADCOM.TPM

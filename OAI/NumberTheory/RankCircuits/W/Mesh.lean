@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.World
@@ -37,14 +38,15 @@ lemma HBd.smul (hU : HBd U) {t : ℝ} (ht : 0 < t) : HBd (t • U) := by
 
 end
 
-
 variable {S : Scene}
 
 namespace Frame
 variable (F : Frame S)
 
-@[expose] def below (a : ℝ) : Set F.M := {q | q.fst < a}
-@[expose] def above (a : ℝ) : Set F.M := {q | a < q.fst}
+@[expose]
+def below (a : ℝ) : Set F.M := {q | q.fst < a}
+@[expose]
+def above (a : ℝ) : Set F.M := {q | a < q.fst}
 
 lemma below_eq (a : ℝ) : F.below a = half F.H a := by ext; rw [mem_half,F.inner_H]; rfl
 lemma above_eq (a : ℝ) : F.above a = half (-F.H) (-a) := by ext; rw [mem_half,inner_neg_left,F.inner_H,neg_lt_neg_iff]; rfl
@@ -67,10 +69,11 @@ lemma exists_level {a b : ℝ} (h : a < b) : ∃ c ≠ 0, a < c ∧ c < b := by
   · exact ⟨c,h,hc,hc'⟩
 
 namespace Action
-variable {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
-  (p : Action S K A) (F : Frame S) {U V : Set F.M} {x y : A}
-  {a b ε : ℝ}
-
+variable
+  {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
+  (p : Action S K A)
+  (F : Frame S)
+  {U V : Set F.M} {x y : A} {a b ε : ℝ}
 
 lemma e_subset (hU : IsCell U) (hV : IsCell V) (h : U ⊆ V) (x) :
     p.e F U (p.e F V x) = p.e F U x := by rw [p.inter F hU hV, inter_eq_left.mpr h]
@@ -92,10 +95,10 @@ lemma hsplit (ha : a ≠ 0) (x) : p.e F (F.below a) x + p.e F (F.above a) x = x 
   simpa [p.univ] using p.hcut F IsCell.univ ha x
 
 /-- Nonnegative horizontal support. -/
-@[expose] def Forward (x : A) : Prop := ∀ a < 0, p.e F (F.above a) x = x
+@[expose]
+def Forward (x : A) : Prop := ∀ a < 0, p.e F (F.above a) x = x
 
 variable {p F}
-
 
 lemma Forward.add (hx : p.Forward F x) (hy : p.Forward F y) : p.Forward F (x+y) := by
   intro a ha; rw [map_add,hx a ha,hy a ha]

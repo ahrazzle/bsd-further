@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
@@ -54,8 +55,8 @@ lemma EBase.fd_le_of_penalty {d : Deg L ℝ} (h : d.EBase)
   rw [EReal.coe_le_coe_iff, he hx, dist_self] at hi
   linarith only [hi]
 
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
-  {d : Deg L V} {x : F L}
+variable
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V] {d : Deg L V} {x : F L}
 
 section
 

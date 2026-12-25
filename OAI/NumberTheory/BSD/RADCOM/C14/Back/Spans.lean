@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
@@ -41,38 +42,34 @@ variable [C.Complete]
 theorem le_iff (h : Spans X all) {Y : C.Cut} : X ≤ Y ↔ all (· ≤ Y) :=
   h.test (P := (· ≤ Y)) ⟨bot_le, le_trans, sup_le, isClosed_Iic⟩
 
-theorem le (h : Spans X all) {Y : C.Cut} : all (· ≤ Y) → X ≤ Y :=
-  h.le_iff.mpr
+theorem le (h : Spans X all) {Y : C.Cut} : all (· ≤ Y) → X ≤ Y := h.le_iff.mpr
 
-theorem gens (h : Spans X all) : all (· ≤ X) :=
-  h.le_iff.mp le_rfl
+theorem gens (h : Spans X all) : all (· ≤ X) := h.le_iff.mp le_rfl
 
-theorem of_lub {s : Set C.Cut} (h : IsLUB s X) :
-    Spans X (fun P => ∀ x ∈ s, P x) := by
+theorem of_lub {s : Set C.Cut} (h : IsLUB s X) : Spans X (fun P => ∀ x ∈ s, P x) := by
   constructor
   intro P p
   refine ⟨fun hX x hx => p.lower (h.1 hx) hX, fun g => ?_⟩
   let t := {x | x ≤ X ∧ P x}
-  have ht : IsLUB t X :=
-    ⟨fun _ hx => hx.1, fun _ b => h.2 fun x hx => b ⟨h.1 hx, g x hx⟩⟩
-  have : Nonempty t := ⟨⟨⊥,bot_le,p.bot⟩⟩
+  have ht : IsLUB t X := ⟨fun _ hx => hx.1, fun _ b => h.2 fun x hx => b ⟨h.1 hx, g x hx⟩⟩
+  have : Nonempty t := ⟨⟨⊥, bot_le, p.bot⟩⟩
   have : IsDirectedOrder t :=
     DirectedOn.isDirectedOrder fun x hx y hy =>
-      ⟨_, ⟨sup_le hx.1 hy.1,p.sup hx.2 hy.2⟩, le_sup_left, le_sup_right⟩
+      ⟨_, ⟨sup_le hx.1 hy.1, p.sup hx.2 hy.2⟩, le_sup_left, le_sup_right⟩
   exact p.closed.mem_of_tendsto (SupConvergenceClass.tendsto_coe_atTop_isLUB _ _ ht)
     (.of_forall fun x => x.property.2)
 
-theorem sSup {s : Set C.Cut} (h : BddAbove s) :
-    Spans (sSup s) (fun P => ∀ x ∈ s, P x) :=
+theorem sSup {s : Set C.Cut} (h : BddAbove s) : Spans (sSup s) (fun P => ∀ x ∈ s, P x) :=
   of_lub (Cut.isLUB_sSup_bdd h)
 end
 
-theorem iff (h : Spans X all) {all' : (C.Cut → Prop) → Prop}
-    (eq : ∀ P, IdealTest P → (all P ↔ all' P)) : Spans X all' :=
+theorem iff
+    (h : Spans X all) {all' : (C.Cut → Prop) → Prop} (eq : ∀ P, IdealTest P → (all P ↔ all' P))
+    : Spans X all' :=
   ⟨fun p => (h.test p).trans (eq _ p)⟩
 
-theorem fin {ι : Type*} (s : Finset ι) (Y : ι → C.Cut) :
-    Spans (s.sup Y) (fun P => ∀ i ∈ s, P (Y i)) := by
+theorem fin {ι : Type*} (s : Finset ι) (Y : ι → C.Cut)
+    : Spans (s.sup Y) (fun P => ∀ i ∈ s, P (Y i)) := by
   classical
   constructor
   intro P p
@@ -84,30 +81,31 @@ theorem fin {ι : Type*} (s : Finset ι) (Y : ι → C.Cut) :
     rw [Finset.sup_insert]
     exact p.sup (h i (by simp)) (ih fun j hj => h j (by simp [hj]))
 
-theorem lift (h : Spans X all) (f : C.Cut → C.Cut) (bot : f ⊥ = ⊥)
-    (sup : ∀ x y, f (x ⊔ y) = f x ⊔ f y) (c : Continuous f) :
-    Spans (f X) (fun P => all (fun x => P (f x))) where
-  test {P} p := h.test (P := fun x => P (f x)) {
-    bot := by rw [bot]; exact p.bot
-    lower := fun e => p.lower (sup_eq_right.mp (by rw [← sup, sup_eq_right.mpr e]))
-    sup := fun hx hy => by rw [sup]; exact p.sup hx hy
-    closed := p.closed.preimage c
-  }
+theorem lift
+    (h : Spans X all)
+    (f : C.Cut → C.Cut) (bot : f ⊥ = ⊥) (sup : ∀ x y, f (x ⊔ y) = f x ⊔ f y) (c : Continuous f)
+    : Spans (f X) (fun P => all (fun x => P (f x))) where
+  test {P} p :=
+    h.test (P := fun x => P (f x)) {
+      bot := by rw [bot]; exact p.bot
+      lower := fun e => p.lower (sup_eq_right.mp (by rw [← sup, sup_eq_right.mpr e]))
+      sup := fun hx hy => by rw [sup]; exact p.sup hx hy
+      closed := p.closed.preimage c
+    }
 
-theorem map (h : Spans X all) (f : C.Arr) :
-    Spans (f.map X) (fun P => all (fun x => P (f.map x))) :=
+theorem map (h : Spans X all) (f : C.Arr) : Spans (f.map X) (fun P => all (fun x => P (f.map x))) :=
   h.lift _ f.map_bot f.map_sup f.continuous_map
 
 variable [C.Tensor] [C.Rectangle] [C.ProductLength]
 
-theorem mul (h : Spans X all) (Y : C.Cut) :
-    Spans (X * Y) (fun P => all (fun x => P (x * Y))) :=
-  h.lift (· * Y) (Cut.bot_mul_cut _) (fun _ _ => Cut.sup_mul_cut ..)
+theorem mul (h : Spans X all) (Y : C.Cut) : Spans (X * Y) (fun P => all (fun x => P (x * Y))) :=
+  h.lift (· * Y) (Cut.bot_mul_cut _)
+    (fun _ _ => Cut.sup_mul_cut ..)
     (continuous_id.mul continuous_const)
 
-theorem mulLeft (h : Spans X all) (Y : C.Cut) :
-    Spans (Y * X) (fun P => all (fun x => P (Y * x))) :=
-  h.lift (Y * ·) (Cut.mul_bot_cut _) (fun _ _ => Cut.mul_sup_cut ..)
+theorem mulLeft (h : Spans X all) (Y : C.Cut) : Spans (Y * X) (fun P => all (fun x => P (Y * x))) :=
+  h.lift (Y * ·) (Cut.mul_bot_cut _)
+    (fun _ _ => Cut.mul_sup_cut ..)
     (continuous_const.mul continuous_id)
 
 end Spans

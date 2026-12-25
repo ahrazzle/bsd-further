@@ -10,8 +10,6 @@ One box per pack. Sites `a` with placement paths to cells. Old cables
 end up internal to cells. Supplies can use a new direction per edge.
 -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 
@@ -46,8 +44,7 @@ lemma place_dest m d j :
 def endpt (e : Edge D) (t : Bool) : Site D := if t then e.2 else e.1
 
 /-- Identical placement path in either mode merits half cap. -/
-def cap (e : Edge D) : ℚ :=
-  if ∃ m, place m e.1 = place m e.2 then 1 / 2 else 1
+def cap (e : Edge D) : ℚ := if ∃ m, place m e.1 = place m e.2 then 1 / 2 else 1
 
 variable (D) [Fintype D] [Nonempty D]
 
@@ -93,17 +90,14 @@ def forecast (u : ℕ) (μ : Port D → ℝ) (d : D) := 2 ^ u * μ (d, false)
 variable (u : ℕ) (w : Window k D (H D))
 
 /-- Motion label (for slot `i` at location given by `h`). -/
-def label (h : H D) (i : Vec k) : Option D :=
-  paint (heads k u) (forecast u (w.μ h)) (top u i)
+def label (h : H D) (i : Vec k) : Option D := paint (heads k u) (forecast u (w.μ h)) (top u i)
 
-def offset (d : Port D) (i : Vec k) : Vec k :=
-  w.shift here d + i
+def offset (d : Port D) (i : Vec k) : Vec k := w.shift here d + i
 
 def own (i : Vec k) : Site D := (none, label u w here i)
 
 /-- Look up motion label at neighbor, translating slot. -/
-def dest (i : Vec k) (d : D) : Site D :=
-  (some d, label u w (nextD d) (offset w (d, false) i))
+def dest (i : Vec k) (d : D) : Site D := (some d, label u w (nextD d) (offset w (d, false) i))
 
 /-- Supply emits when placement paths differ. -/
 def emit (m : Bool) (e : Edge D) : Option (Edge D) :=
@@ -121,9 +115,14 @@ def rule : Local (shape D k) k D (Edge D) (H D) where
   -- In slot `a`, pull that site by walking back along its placement path.
   pull m _ a := ((m, a, center), (), a)
   routes m _ := {
-    old := fun i d =>
-      (none, Sum.inl (if d.2 then ((some d.1, label u w here i), offset w d i)
-        else (dest u w i d.1, i)))
+    old := fun i d => (
+      none,
+      Sum.inl
+        (if d.2 then
+           ((some d.1, label u w here i), offset w d i)
+         else
+           (dest u w i d.1, i))
+    )
     supply := fun e => (emit m e, Sum.inr e)
   }
 
@@ -134,11 +133,9 @@ def stencil : Stencil (shape D k) k D (Edge D) where
 
 variable [Fintype B] [Fintype Y] [AddCommGroup Y]
 
-abbrev win (f : Fabric D B (Y × Vec k)) (b : B) : Window k D (H D) :=
-  (stencil u).window f b
+abbrev win (f : Fabric D B (Y × Vec k)) (b : B) : Window k D (H D) := (stencil u).window f b
 
-def pattern (f : Fabric D B (Y × Vec k)) :=
-  (stencil u).pattern f
+def pattern (f : Fabric D B (Y × Vec k)) := (stencil u).pattern f
 
 lemma slots_all (f : Fabric D B (Y × Vec k)) b :
     slots (pattern u f) b = univ := by

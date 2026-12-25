@@ -16,14 +16,12 @@ four-point bound. Call a point *clean* if of height zero.
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
-open scoped unitInterval
-
 namespace GoodHeight
 
-variable {ι : Type*} {ν : ι → ℝ}
-  {X : Type*} [AxialCone X] {Y : ι → Type*} [∀ i, Axial (Y i)]
-  {R : ∀ i, X → Y i} {h : X → WithTop ℝ}
-  (H : GoodHeight ν R h)
+variable
+  {ι : Type*} {ν : ι → ℝ} {X : Type*} [AxialCone X]
+  {Y : ι → Type*} [∀ i, Axial (Y i)]
+  {R : ∀ i, X → Y i} {h : X → WithTop ℝ} (H : GoodHeight ν R h)
   (s : Finset ι) (z w : ∀ i, Y i) (f g x y : X)
 
 include H

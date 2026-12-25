@@ -44,8 +44,7 @@ open scoped Classical
 def cutCost (d : Deg L ℝ) (p : ℝ × L) : ℝ≥0∞ :=
   if d.Reg p.2 then ENNReal.ofReal (d.H p.1 - d.score p.1 p.2) else ∞
 
-def gapCost (d : Deg L ℝ) (x : F L) : ℝ≥0∞ :=
-  ∫⁻ t, cutCost d (t, cut x t)
+def gapCost (d : Deg L ℝ) (x : F L) : ℝ≥0∞ := ∫⁻ t, cutCost d (t, cut x t)
 
 variable {d : Deg L ℝ} {x y : F L}
 

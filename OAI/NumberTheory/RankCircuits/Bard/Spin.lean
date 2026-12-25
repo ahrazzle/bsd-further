@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -12,13 +13,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Archive
 
 open MW Arena ScaleSeq
-variable [PlaceAPI] [SQ.Passage] (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer] [z.Weld]
+variable (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
 
 open scoped Square.CastFees
 local notation "ρ" => topS.res
@@ -114,8 +114,8 @@ end Bale
 open Bale
 
 private theorem reprice {k a q A B U V W Z D H : ℝˢ}
-    (m : Bid k) (b : gS.Mod a) (l : 0 ≤ a)
-    (r : Bid q)
+    (m : Bale.Bid k) (b : gS.Mod a) (l : 0 ≤ a)
+    (r : Bale.Bid q)
     (price :
       (k+k*a)*B + k*a*q*(A - k*a*(D+H)/2)
         ≤ₐ[g] k*W + k*a*Z/2)
@@ -149,9 +149,9 @@ theorem spin
   intro a a₁ a₂ j j₁ j₂ X Y B D
   obtain ⟨b,rfl,bc⟩ := B.pos.clean.bale B.pos.rail
   obtain ⟨d,rfl,dc⟩ := D.pos.clean.bale D.pos.rail
-  have k_ : Bid τ⁻¹ := by trop -triggers only [tk]
-  have l_ : Bid (τ⁻¹*a) := by trop -triggers only [k_,a₁,a₂]
-  have j_ : Bid j := by trop -triggers only [tk,j₁,j₂]
+  have k_ : Bale.Bid τ⁻¹ := by trop -triggers only [tk]
+  have l_ : Bale.Bid (τ⁻¹*a) := by trop -triggers only [k_,a₁,a₂]
+  have j_ : Bale.Bid j := by trop -triggers only [tk,j₁,j₂]
   have m : (τ⁻¹+τ⁻¹*a)*j ≤ τ⁻¹*a*(j:ℝˢ)^2*τ⁻¹/2 := by
     have r : 4 ≤ τ⁻¹*j := by xtrop -triggers only [tk,j₁]
     xtrop -triggers only [k_,a₁,j_,r,τ⁻¹*a*j,τ⁻¹*j]

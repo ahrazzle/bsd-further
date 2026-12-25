@@ -10,19 +10,12 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
-
-open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
 
+def burden (b : Band) (M r s : ℝ) := s * (M * b.a + b.b) + r
 
-def burden (b : Band) (M r s : ℝ) :=
-  s * (M * b.a + b.b) + r
-
-def loss (b : Band) (M r s : ℝ) :=
-  2*s * Real.log (burden b M r s / (s * (b.a+b.b)))
+def loss (b : Band) (M r s : ℝ) := 2 * s * Real.log (burden b M r s / (s * (b.a + b.b)))
 
 variable {M r s : ℝ} (b : Band)
 
@@ -38,7 +31,6 @@ lemma loss_unit : loss b M 0 s =
   by_cases hs : s = 0
   · simp [hs]
   rw [loss,burden,add_zero,mul_div_mul_left _ _ hs]
-
 
 lemma loss_id (h : 0 ≤ M) (hr : 0 ≤ r) (hs : 0 ≤ s) :
     2*s * Real.log (reach b) - 2*s * Real.log (2*s / burden b M r s)

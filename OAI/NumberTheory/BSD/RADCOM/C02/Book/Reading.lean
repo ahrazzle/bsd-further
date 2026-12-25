@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Enc
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Arrow
@@ -223,10 +224,9 @@ public lemma freeF_read' {r : α → β} (hr : Uniform r) : W.FreeF e.box (e.rea
   exact send_free e ((B.page e.n).read_ok (e.uniform_label hr))
 
 public lemma opp_read' {r : α → β} (hr : Uniform r) :
-    ∃ y, W.FreeF e.box y ∧ y.law = (e.read r).law ∧
-      e.read r + y = (W.H e.box).anchor 0 := by
-  obtain ⟨y,hy,l,a⟩ := (B.page e.n).opp (e.uniform_label hr)
-  rw [law_read' e hr, read_send]
-  exact ⟨e.send y, send_free e hy, send_law e l, by rw [← send_cadd, a, send_zero]⟩
+    ∃ y, W.FreeF e.box y ∧ e.read r + y = (W.H e.box).anchor 0 := by
+  obtain ⟨y,hy,_,a⟩ := (B.page e.n).opp (e.uniform_label hr)
+  rw [read_send]
+  exact ⟨e.send y, send_free e hy, by rw [← send_cadd, a, send_zero]⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Book.Enc

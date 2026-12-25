@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Measure
 public import OAI.NumberTheory.EllipticRank.Gate.Hop.Equilibrium
@@ -83,8 +84,8 @@ private theorem cert_fiber (y : t.RowLabel r) :
   calc
     _ = ∑ᶠ z : a.slot, (t.trimSite j (a.cell z)).mass := by
       symm
-      exact FSum.equiv e (fun _ => rfl)
-    _ ≤ _ := (FSum.le (fun z : a.slot => trim_mass_upper t j (a.cell z))).trans
+      exact Housing.FS.equiv e (fun _ => rfl)
+    _ ≤ _ := (Housing.FS.le (fun z : a.slot => trim_mass_upper t j (a.cell z))).trans
       (t.mass_single a j)
 
 theorem hop_act_range :
@@ -132,5 +133,5 @@ theorem hop_activates (h : a.vol ≤ t.I.H^2) :
       rw [mul_right_comm _ (1-t.s^3),mul_assoc _ (1-t.s^3)]
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       rw [mul_finsum]
-      refine (FSum.le (fun x : t.Wire a => t.trim_mass x.1.2 (a.cell x.2))).trans ?_
-      exact le_of_eq (FSum.equiv (t.prevWire a) (fun _ => rfl)).symm
+      refine (Housing.FS.le (fun x : t.Wire a => t.trim_mass x.1.2 (a.cell x.2))).trans ?_
+      exact le_of_eq (Housing.FS.equiv (t.prevWire a) (fun _ => rfl)).symm

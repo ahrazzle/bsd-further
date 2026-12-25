@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,14 +12,11 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 open Param St Filter Real
 
 section
-omit [PlaceAPI]
 
 namespace Bench
 variable {g : Scale} {A : Arena g} {V : A.Obj} {F : Type*} {B : Bench V F}
@@ -76,14 +74,10 @@ lemma owned_d (j : ℤˢ) (p q : Param) (e : p.θ = q.θ) :
   rw [owned,owned,Flag.smul_eq,Flag.smul_eq,← view_unitPt,← view_unitPt,Arena.Obj.Iso.d]
   exact h
 
-omit [PlaceAPI] in
 def rate (z : Archive) (p : Param) := z.rankR * exp (p.v + p.c)
 
-omit [PlaceAPI] in
 lemma rate_pos (z : Archive) (p : Param) : 0 < rate z p :=
   mul_pos z.rankR_pos (exp_pos _)
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 lemma Lit.boot_scalar (rays : F.Lit) (p : Param) (e : p.θ = 0)
     {j : ℤˢ} (h : phase 1 j ≼ 1) :

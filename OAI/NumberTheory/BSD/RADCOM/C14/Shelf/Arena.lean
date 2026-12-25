@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Hit
@@ -12,13 +13,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Board
 open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 open Addr
 
-variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
-  [Fintype ι] [Fintype κ]
+variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
 variable [W.Strict] [BackAPI]
-variable {M : Type 1} [RankLat M] {p : Param} {L : Lodge W R}
-  {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
+variable
+  {M : Type 1} [RankLat M]
+  {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
   (b : Board M p L v t ρ err)
-
 
 abbrev gen (c : Load) : F M := meld c b.singleGen
 
@@ -31,16 +31,15 @@ def arena : Arena ι M where
 theorem single_fresh (j) : b.blk.On (fresh {j}) (b.singleGen j) :=
   ((b.loc_right j).block_on (by simp [rail, fresh]) b.torch.test.host).dil _
 
-theorem gen_local : Local b.blk b.singleGen :=
-  fun j => (b.single_fresh j).mono (fresh_sub _)
+theorem gen_local : Local b.blk b.singleGen := fun j => (b.single_fresh j).mono (fresh_sub _)
 
 theorem single_mean (j) : len (b.singleGen j) = 0 := by
   rw [singleGen, len_dil (inv_pos.mpr b.size_pos).le, (b.loc_right j).len_send b.torch.test.host,
     b.torch.mean, mul_zero]
 
 theorem single_size (j) : size (b.singleGen j) = 1 := by
-  rw [singleGen, size_dil (inv_pos.mpr b.size_pos).le,
-    (b.loc_right j).size_send b.torch.test.host, inv_mul_cancel₀ b.size_pos.ne']
+  rw [singleGen, size_dil (inv_pos.mpr b.size_pos).le, (b.loc_right j).size_send b.torch.test.host,
+    inv_mul_cancel₀ b.size_pos.ne']
 
 theorem single_cap (j) : Capped (b.singleGen j) :=
   ((b.loc_right j).capped_send b.torch.test.host b.torch.test.simple).dil _
@@ -67,8 +66,8 @@ theorem flip_ok {j y} (h : b.OK j y) : b.OK (π j) (run F.act y) := by
   · have e : pad (π j) = (pad j).image (reland π) := by simp [pad, reland]
     rw [e]
     exact (Finset.disjoint_image F.inv.injective).mpr h.away
-  · rw [← run_dil, ← h.image, run, F.send h.stage h.host,
-      F.mul h.loc (b.loc_left j) h.away_left, flip_left]
+  · rw [← run_dil, ← h.image, run, F.send h.stage h.host, F.mul h.loc (b.loc_left j) h.away_left,
+      flip_left]
 
 theorem flip_pair (j) : F.next (b.pairChart j) = b.pairChart (π j) := by
   unfold pairChart
@@ -84,13 +83,11 @@ theorem flip_hit (s i) : F.act * b.hit s i = b.hit (s.map π.toEmbedding) i * F.
   | empty => simp [hit_empty]
   | @insert j s hj ih =>
     have n : π j ∉ s.map π.toEmbedding := by simpa
-    rw [Finset.map_insert, show π.toEmbedding j = π j from rfl,
-      b.hit_insert hj, b.hit_insert n, ← mul_assoc,
-      flip_single, mul_assoc, ih, ← mul_assoc]
+    rw [Finset.map_insert, show π.toEmbedding j = π j from rfl, b.hit_insert hj, b.hit_insert n,
+      ← mul_assoc, flip_single, mul_assoc, ih, ← mul_assoc]
 
 omit [BackAPI] in
-theorem rail_reland (π : Equiv.Perm ℕ) (a : Addr) :
-    rail (reland π a) = relabel π (rail a) := by
+theorem rail_reland (π : Equiv.Perm ℕ) (a : Addr) : rail (reland π a) = relabel π (rail a) := by
   cases a <;> simp [rail, reland, relabel]
 
 theorem flip_switch : b.arena.Switch π F.act where

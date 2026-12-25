@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Pair
@@ -41,11 +42,9 @@ namespace Pair
 variable (b : Pair C)
 
 def feeH (β : Beta) (k x) :=
-  (b.v false x + (b.g true false x x - b.g k false x x) -
-    (b.p k).defect β false x x) / β.val
+  (b.v false x + (b.g true false x x - b.g k false x x) - (b.p k).defect β false x x) / β.val
 
-def fee (β : Beta) (k i x) :=
-  cond i (cond k (b.v true x) 0) (b.feeH β k x)
+def fee (β : Beta) (k i x) := cond i (cond k (b.v true x) 0) (b.feeH β k x)
 
 private lemma polar_lim {f : Filter ℕ} {q : ℕ → Axis → Axis → ℝ} {Q : Axis → Axis → ℝ}
     (h : ∀ x y, Tendsto (fun n => q n x y) f (𝓝 (Q x y))) (x y) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Quad
@@ -12,11 +13,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open PowerSeries
 
-def Growth (f : ZSer) (d : ℕ) : Prop :=
-  ∀ n, |coeff n f| ≤ ((n:ℤ)+2)^d
+def Growth (f : ZSer) (d : ℕ) : Prop := ∀ n, |coeff n f| ≤ ((n : ℤ) + 2) ^ d
 
 namespace Growth
 
@@ -76,8 +75,7 @@ namespace Gauge
 variable (g : Gauge)
 
 def wrap (w : ℕ) : ZSer →+ Tube :=
-  (g.scale w).toAddMonoidHom.comp
-    ((expand g.L g.hL).toRingHom.comp castS).toAddMonoidHom
+  (g.scale w).toAddMonoidHom.comp ((expand g.L g.hL).toRingHom.comp castS).toAddMonoidHom
 
 lemma wrap_mul (v w : ℕ) (x y : ZSer) :
     g.wrap (v+w) (x*y) = g.wrap v x * g.wrap w y := by
@@ -93,8 +91,7 @@ lemma wrap_integral (w : ℕ) (x : ZSer) : g.wrap w x ∈ g.ideal 0 := by
     simpa using g.ball_int ((g.u i : ℤ)^w * coeff (n/g.L) x)
   · simp
 
-def probe (i n : ℕ) : Tube →ₗ[ℂ] ℂ :=
-  (coeff (g.L*n)).comp (LinearMap.proj i)
+def probe (i n : ℕ) : Tube →ₗ[ℂ] ℂ := (coeff (g.L * n)).comp (LinearMap.proj i)
 
 lemma probe_wrap (w : ℕ) (x : ZSer) (i n : ℕ) :
     g.probe i n (g.wrap w x) = (g.u i : ℂ)^w * ↑(coeff n x) := by
@@ -168,7 +165,7 @@ end Gauge
 def cube (k : ℕ) : Finset Quad :=
   let s := Finset.range k
   (s ×ˢ s ×ˢ s ×ˢ s).map
-    ⟨fun (a,b,c,d) => ⟨a,b,c,d⟩,by rintro ⟨_,_,_,_⟩ ⟨_,_,_,_⟩; simp⟩
+    ⟨fun (a, b, c, d) => ⟨a, b, c, d⟩, by rintro ⟨_, _, _, _⟩ ⟨_, _, _, _⟩; simp⟩
 
 lemma card_cube (k : ℕ) : (cube k).card = k^4 := by simp [cube]; ring
 

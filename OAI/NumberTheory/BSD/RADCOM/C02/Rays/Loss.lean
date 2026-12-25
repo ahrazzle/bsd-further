@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Active
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Piece
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Piece
 # Admissible depth losses
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -15,8 +15,9 @@ open Tape (limFilter)
 
 /-- Depth errors acceptable on dial. -/
 structure Loss (p : Nat.Primes) (e : ℕ → ℝ → ℝ) : Prop where
-  ok : ∀ᶠ n in limFilter,
-    IntegrableOn (e n) (dial p) dR ∧ ∀ r ∈ dial p, 0 ≤ e n r
+  ok
+    : ∀ᶠ n in limFilter,
+      IntegrableOn (e n) (dial p) dR ∧ ∀ r ∈ dial p, 0 ≤ e n r
   small : Tendsto (fun n => (∫ r in dial p, e n r ∂dR) / Tape.n n) limFilter (𝓝 0)
 
 variable {p : Nat.Primes}
@@ -61,8 +62,7 @@ lemma int_mesh (n : ℕ) (f : Mesh p n → ℝ) :
     IntegrableOn (fun r => f (Mesh.snap p n r)) (dial p) dR :=
   (integrableOn_dR _ measurableSet_Ico).mpr (Mesh.integrable_step f)
 
-def meshLoss (p : Nat.Primes) (t : ℝ) (n : ℕ) : ℝ :=
-  t + p.val * |Tape.n n * t - nominal p t n|
+def meshLoss (p : Nat.Primes) (t : ℝ) (n : ℕ) : ℝ := t + p.val * |Tape.n n * t - nominal p t n|
 
 lemma mesh_loss (p : Nat.Primes) {t} (ht : 0 ≤ t) :
     Loss p (fun n _ => meshLoss p t n) := by

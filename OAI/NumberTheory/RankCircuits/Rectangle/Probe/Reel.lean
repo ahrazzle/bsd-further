@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Ray
 
@@ -11,8 +12,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 lemma Pane.turn (D : P.Pane) {X Y H : Subspace P ι}
@@ -44,7 +44,6 @@ lemma heard_u (d : ℕ) (r : ι → P.R) :
   rw [R.heard,tone_smul,map_pow,hit_teich (P.teich.power d)
     (by rw [map_pow,norm_pow,P.teich_norm, ← Real.exp_nat_mul,mul_neg])]
 
-
 variable {t : ℝ} {d : ℕ} {r : ι → P.R}
 
 lemma played_lo (ht : 0 ≤ t) (l : t * R.c.b ≤ d * P.μ) :
@@ -60,7 +59,6 @@ lemma played_hi (ht : 0 ≤ t) (l : d * P.μ ≤ t * R.c.a) :
   intro hit V c s b k
   exact hit V c s b (fun q m => by
     linarith [k q m, mul_le_mul_of_nonneg_left (s m).1.le ht])
-
 
 end Ray
 end OAI.NumberTheory.RankCircuits.WPrism

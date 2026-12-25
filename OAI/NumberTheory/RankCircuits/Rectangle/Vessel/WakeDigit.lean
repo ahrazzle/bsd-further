@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Arc
@@ -11,14 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth
 
-open NumberField WPrism
-set_option synthInstance.maxSize 4096
-
-open HX DeskTheory
-
 namespace Boat
 open Params
-set_option linter.unusedSectionVars false
 variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 variable {y w : ℝˢ} {j : ℕˢ}
@@ -77,19 +72,6 @@ lemma level_eq (hy : z.Digits p j y) (mh : z.G.Mod h)
   rw [← inf_top_eq (z.levelSlot ..)]
   exact ((z.marks_levelSlot hs hx hy.hp j u).inf (z.master_fitsY hy.hp hx).marks_top).le
     (z.marks_levelArc s hx hy u) (z.stock_grid (z.sea_plain hy.hp hs) j d (fun c g => le_sub_iff_add_le'.mp (k c g)))
-
-lemma level_slot (hp : z.Has p) (hy : z.Strip y) (mh : z.G.Mod h)
-    (l : s.t*p.log + h*s.b ≤ₐ[z.G.v] y) :
-    z.levelArc s p x y (z.G.res h) ≤
-      (z.launch s p x).preimage ((z.hull s p .canon).obj.rollIm (z.G.res h)) := by
-  rcases le_or_gt (z.G.res h) 0 with n|pos
-  · simp [rollIm_nonpos' _ n]
-  have u := z.plays_of_beats (z.beats_pulse (show 0 ≤ h by rtrop) p) mh
-  have hy := z.step_digits hp hy
-  have k := z.level_le hs hx hy u
-  have g := z.power_range_le hp hs z.valid_canon (e := z.step p y) mh
-    (by rw [flag_canon,mul_one]; trop [hy.approx])
-  rwa [levelSlot,sup_of_le_right g] at k
 
 end Boat
 end OAI.NumberTheory.RankCircuits.Square

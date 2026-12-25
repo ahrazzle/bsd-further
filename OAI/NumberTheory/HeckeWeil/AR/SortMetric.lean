@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
@@ -26,8 +27,7 @@ open scoped Topology
 
 /-- Metrics occurring on our lattices, weak common interface. -/
 class SortMetric (L : Type*) [Lattice L] [MetricSpace L] : Prop where
-  dist_sq_chain {x y z : L} : x ≤ y → y ≤ z →
-    dist x y ^ 2 + dist y z ^ 2 ≤ dist x z ^ 2
+  dist_sq_chain {x y z : L} : x ≤ y → y ≤ z → dist x y ^ 2 + dist y z ^ 2 ≤ dist x z ^ 2
   dist_inf_right_le (x y z : L) : dist (x ⊓ z) (y ⊓ z) ≤ dist x y
   dist_sup_right_le (x y z : L) : dist (x ⊔ z) (y ⊔ z) ≤ dist x y
 
@@ -108,46 +108,71 @@ lemma cauchy {ι : Type*} [Preorder ι] [NeBot (atTop : Filter ι)]
     exact dist_triangle_right x y (f i) |>.trans_lt (by
       simpa using add_lt_add (Metric.mem_ball.mp hx) (Metric.mem_ball.mp hy))
 
-variable [CompleteSpace L]
+lemma exists_isLUB_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
+    {s : Set L} [NeBot (atTop : Filter s)] (hb : BddAbove s) :
+    ∃ x, IsLUB s x ∧ Tendsto (Subtype.val : s → L) atTop (𝓝 x) := by
+  have := closed (L := L)
+  obtain ⟨_, _⟩ := atTop_neBot_iff.mp (inferInstance : NeBot (atTop : Filter s))
+  obtain ⟨b,hb⟩ := hb
+  obtain ⟨a⟩ := nonempty_of_neBot (atTop : Filter s)
+  have hm : Monotone (Subtype.val : s → L) := fun _ _ => id
+  obtain ⟨x, -, hx⟩ := hc a b _ (cauchy hm (by simpa using (show BddAbove s from ⟨b,hb⟩)))
+    (le_principal_iff.mpr (mem_map.mpr ((eventually_ge_atTop a).mono
+      fun j hj => ⟨hj, hb j.2⟩)))
+  have h := isLUB_of_tendsto_atTop hm hx
+  exact ⟨x, by simpa only [Subtype.range_coe] using h, hx⟩
 
-lemma supConvergence : SupConvergenceClass L := by
+omit [SortMetric L] in
+private lemma isComplete_Icc_dual (hc : ∀ a b : L, IsComplete (Icc a b))
+    (a b : Lᵒᵈ) : IsComplete (Icc a b) := by
+  have e : Icc a b = (Icc b.ofDual a.ofDual : Set L) := Set.ext (fun _ => and_comm)
+  rw [e]
+  exact hc b.ofDual a.ofDual
+
+lemma supConvergence_of_isComplete_Icc
+    (hc : ∀ a b : L, IsComplete (Icc a b)) : SupConvergenceClass L := by
   constructor
   intro a s h
   rcases (atTop : Filter s).eq_or_neBot with hn | hn
   · simp [hn]
-  have := closed (L := L)
-  obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete
-    (cauchy (f := Subtype.val (p := (· ∈ s))) (fun _ _ => id) (by simpa using h.bddAbove))
-  have hx' : IsLUB s x := by
-    constructor
-    · exact fun y hy => ge_of_tendsto hx (eventually_ge_atTop (⟨y, hy⟩ : s))
-    · exact fun y hy => le_of_tendsto' hx fun i => hy i.2
+  obtain ⟨x, hx', hx⟩ := exists_isLUB_of_isComplete_Icc hc h.bddAbove
   rwa [h.unique hx']
 
-lemma infConvergence : InfConvergenceClass L :=
-  letI : CompleteSpace Lᵒᵈ := ‹CompleteSpace L›
-  ⟨(supConvergence (L := Lᵒᵈ)).tendsto_coe_atTop_isLUB⟩
+lemma infConvergence_of_isComplete_Icc
+    (hc : ∀ a b : L, IsComplete (Icc a b)) : InfConvergenceClass L :=
+  ⟨(supConvergence_of_isComplete_Icc (isComplete_Icc_dual hc)).tendsto_coe_atTop_isLUB⟩
 
-lemma exists_lub (s : Set L) (ne : s.Nonempty) (bd : BddAbove s) : ∃ x, IsLUB s x := by
-  have := closed (L := L)
+lemma exists_lub_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
+    (s : Set L) (ne : s.Nonempty) (bd : BddAbove s) : ∃ x, IsLUB s x := by
   let t := lowerBounds (upperBounds s)
-  have st : s ⊆ t := fun _ hx _ hu => hu hx
-  have : Nonempty t := (ne.mono st).to_subtype
+  have : Nonempty t := (ne.mono (subset_lowerBounds_upperBounds s)).to_subtype
   have : IsDirectedOrder t :=
     ⟨fun x y => ⟨⟨x.1 ⊔ y.1, fun u hu => sup_le (x.2 hu) (y.2 hu)⟩,
       show x.1 ≤ _ from le_sup_left, show y.1 ≤ _ from le_sup_right⟩⟩
-  have hb : BddAbove (range (Subtype.val : t → L)) := by
-    obtain ⟨b, h⟩ := bd
-    exact ⟨b, by rintro _ ⟨x, rfl⟩; exact x.2 h⟩
-  obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete
-    (cauchy (f := (Subtype.val : t → L)) (fun _ _ => id) hb)
-  refine ⟨x, ?_, ?_⟩
-  · exact fun y hy => ge_of_tendsto hx (eventually_ge_atTop (⟨y, st hy⟩ : t))
-  · exact fun y hy => le_of_tendsto' hx fun i => i.2 hy
+  obtain ⟨x, hx, _⟩ := exists_isLUB_of_isComplete_Icc hc bd.bddAbove_lowerBounds
+  exact ⟨x, isGLB_upperBounds.mp (isLUB_lowerBounds.mp hx)⟩
+
+lemma exists_glb_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
+    (s : Set L) (ne : s.Nonempty) (bd : BddBelow s) : ∃ x, IsGLB s x :=
+  exists_lub_of_isComplete_Icc (isComplete_Icc_dual hc) s ne bd
+
+variable [CompleteSpace L]
+
+private lemma isComplete_Icc_of_completeSpace (a b : L) : IsComplete (Icc a b) := by
+  have := closed (L := L)
+  exact isClosed_Icc.isComplete
+
+lemma supConvergence : SupConvergenceClass L :=
+  supConvergence_of_isComplete_Icc isComplete_Icc_of_completeSpace
+
+lemma infConvergence : InfConvergenceClass L :=
+  infConvergence_of_isComplete_Icc isComplete_Icc_of_completeSpace
+
+lemma exists_lub (s : Set L) (ne : s.Nonempty) (bd : BddAbove s) : ∃ x, IsLUB s x :=
+  exists_lub_of_isComplete_Icc isComplete_Icc_of_completeSpace s ne bd
 
 lemma exists_glb (s : Set L) (ne : s.Nonempty) (bd : BddBelow s) : ∃ x, IsGLB s x :=
-  letI : CompleteSpace Lᵒᵈ := ‹CompleteSpace L›
-  exists_lub (L := Lᵒᵈ) s ne bd
+  exists_glb_of_isComplete_Icc isComplete_Icc_of_completeSpace s ne bd
 
 open Classical in
 abbrev cond [Nonempty L] : ConditionallyCompleteLattice L where
@@ -163,13 +188,15 @@ abbrev complete [BoundedOrder L] : CompleteLattice L where
   toBoundedOrder := inferInstance
   sSup s := epsilon (IsLUB s)
   sInf s := epsilon (IsGLB s)
-  isLUB_sSup s := epsilon_spec (by
-    rcases s.eq_empty_or_nonempty with h | h
-    · subst s; exact ⟨_, isLUB_empty⟩
-    · exact exists_lub s h (OrderTop.bddAbove _))
-  isGLB_sInf s := epsilon_spec (by
-    rcases s.eq_empty_or_nonempty with h | h
-    · subst s; exact ⟨_, isGLB_empty⟩
-    · exact exists_glb s h (OrderBot.bddBelow _))
+  isLUB_sSup s :=
+    epsilon_spec (by
+      rcases s.eq_empty_or_nonempty with h | h
+      · subst s; exact ⟨_, isLUB_empty⟩
+      · exact exists_lub s h (OrderTop.bddAbove _))
+  isGLB_sInf s :=
+    epsilon_spec (by
+      rcases s.eq_empty_or_nonempty with h | h
+      · subst s; exact ⟨_, isGLB_empty⟩
+      · exact exists_glb s h (OrderBot.bddBelow _))
 
 end OAI.NumberTheory.HeckeWeil.AR.SortMetric

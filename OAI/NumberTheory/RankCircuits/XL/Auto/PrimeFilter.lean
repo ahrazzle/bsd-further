@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Large
@@ -12,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 
@@ -24,6 +24,5 @@ lemma frequently_primes {P : Primes → Prop} :
 lemma large_not_dvd {N : ℕ} (h : N ≠ 0) :
     ∀ᶠ q : Primes in cofinite, ¬ q.val ∣ N :=
   large_iff.mpr ⟨N, fun _ hq d => hq.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero h) d)⟩
-
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

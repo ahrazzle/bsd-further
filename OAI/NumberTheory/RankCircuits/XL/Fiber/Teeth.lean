@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Spin
 
@@ -157,7 +158,7 @@ lemma measure {f b} (mf : f ∈ A.F) (mb : b ∈ A.F)
     f ∈ x.R * ⌜b⌝ := by
   by_cases z : b = 0
   · have h := hor _ x.lands
-    have : f = 0 := x.seat.w.eq_zero.mp (by rw [z,map_zero] at h; mist only [h])
+    have : f = 0 := x.seat.w.eq_zero.mp (by rw [z,map_zero] at h; cash only [h])
     silk
   refine x.scale mb z mf hor fun s i => ?_
   obtain ⟨g,l⟩ := A.whirling s

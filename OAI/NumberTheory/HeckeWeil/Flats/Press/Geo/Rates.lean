@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Energy
 
 /-! # Convert price certificates to retention bounds -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -15,12 +14,12 @@ open scoped Classical
 open Finset Filter
 open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 
-variable {g : Shape} {k : ℕ} {D D' B Y : Type}
+variable
+  {g : Shape} {k : ℕ} {D D' B Y : Type}
   [Fintype D] [Fintype D'] [Fintype B] [Fintype Y] [AddCommGroup Y]
-  {f : Fabric D B (Y × Vec k)} {p : Pattern g k D D' B Y}
-  {r G : ℝ} (bill : Bill f p r G) (good : f.Good) (mix : f.Mixed)
-  {fee : Box g B Y → Fee g} {A tax : ℕ}
-  (fair : ∀ z, Fair A tax (p.layout z.1) (p.ask f z) (fee z))
+  {f : Fabric D B (Y × Vec k)} {p : Pattern g k D D' B Y} {r G : ℝ}
+  (bill : Bill f p r G) (good : f.Good) (mix : f.Mixed)
+  {fee : Box g B Y → Fee g} {A tax : ℕ} (fair : ∀ z, Fair A tax (p.layout z.1) (p.ask f z) (fee z))
   {f' : Fabric D' (CellBase g B) Y} (outcome : p.Outcome f fee f')
 
 include bill
@@ -107,7 +106,6 @@ lemma W' :
     sum_ow _ _ bill.valid, sum_const, card_univ, nsmul_eq_mul]
   rw [← N, mul_left_comm (N f p)]
   have := r0 bill
-  have := bill.g0
   gcongr 5
   -- Bound occupied drift sum and scale sum.
   · apply mul_le_mul_of_nonneg_left _ bill.g0
@@ -121,11 +119,9 @@ omit bill good mix fair outcome
 
 /-! ## New potential as function of old W, V and costs -/
 
-def wRate (r amp : ℝ) (w : Weight) : ℝ :=
-  w.a * (rate + r + 1600 * r + eps * 2) + w.b * amp * 32 * r
+def wRate (r amp : ℝ) (w : Weight) : ℝ := w.a * (rate + r + 1600 * r + eps * 2) + w.b * amp * 32 * r
 
-def vRate (r amp G δ : ℝ) (w : Weight) : ℝ :=
-  w.a * G * δ + w.b * amp * (r * 2 * δ + (1 - r) * 3)
+def vRate (r amp G δ : ℝ) (w : Weight) : ℝ := w.a * G * δ + w.b * amp * (r * 2 * δ + (1 - r) * 3)
 
 def nRate (r amp : ℝ) (w : Weight) : ℝ := w.a * 800 * r + w.b * amp * r * 16
 
@@ -144,12 +140,10 @@ lemma weighted (w : Weight) :
   unfold wRate vRate nRate
   ring
 
-structure Quality (cost : Market → ℕ) (r G ampBound : ℝ)
-    (m : Move k D D') : Prop where
+structure Quality (cost : Market → ℕ) (r G ampBound : ℝ) (m : Move k D D') : Prop where
   amp : amp m.shape (cost m.shape.market) = ampBound
-  bill {B Y : Type} [Fintype B] [Fintype Y] [AddCommGroup Y]
-    (f : Fabric D B (Y × Vec k)) :
-      f.Good → Bill f (m.stencil.pattern f) r G
+  bill {B Y : Type} [Fintype B] [Fintype Y] [AddCommGroup Y] (f : Fabric D B (Y × Vec k))
+    : f.Good → Bill f (m.stencil.pattern f) r G
 
 lemma Quality.sound {cost : Market → ℕ} {before after : Weight} {fac C : ℝ}
     {m : Move k D D'} (h : Quality cost r G C m)

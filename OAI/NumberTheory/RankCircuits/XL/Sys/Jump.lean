@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
@@ -15,5 +16,7 @@ open North Gal Auto Module Filter
 open scoped Topology
 
 class Jump : Prop where
-  signal {p : Primes} {seed goal : GRep p} {N : ℕ} (h : Launch seed goal N)
-    (bud : Classic.Bud p N seed.trFr) : Classic.Signal p goal.trFr
+  signal
+    {p : Primes} {seed goal : GRep p} {N : ℕ}
+    (h : Launch seed goal N) (bud : Classic.Bud p N seed.trFr)
+    : Classic.Signal p goal.trFr

@@ -10,8 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth HX HX.Obj Square
 
-set_option synthInstance.maxSize 4096
-
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} [C.Rolls] {X Y : C.Obj} {g : Scale}
 
 /-- Visibility on the prefix of depth d. -/
@@ -20,7 +18,6 @@ abbrev seen (d : G.R) (U : X.Sub) := U ⊔ X.rollIm d
 /-- Length visible on a hot prefix. -/
 abbrev mass (d : G.R) (U : X.Sub) := U.leak (X.rollIm d)
 
-@[legal] theorem legal_seen : Legal (@seen G _ C _) := by unfold seen; legal
 @[legal] theorem legal_mass : Legal (@mass G _ C _) := by unfold mass; legal
 
 namespace Seen

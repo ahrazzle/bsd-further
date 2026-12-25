@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Exploit
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Exploit
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Harp
 open NSA
 
@@ -58,12 +58,11 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Harp Dynamo Crystal.Port
@@ -79,7 +78,7 @@ variable {z} {y : Rod z.E} {r t q : ℝˢ} {u : (z.Pool s).Aut}
 variable (h : z.Exploit l X c m n y r t q u)
 include h
 
-lemma Exploit.riff [z.RichHarp] :
+lemma Exploit.riff :
     z.Riff (u (z.onto l X)) y q (z.toot X m (q/r^2)) := by
   refine ⟨fun sp _ => ?_,h.tilt⟩
   have w := cheap_chord h.neck sp (fun _ => h.probe)

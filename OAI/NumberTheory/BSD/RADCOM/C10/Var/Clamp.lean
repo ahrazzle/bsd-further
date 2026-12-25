@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.EndpointIn
@@ -7,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Compare
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
 # Clamped pressure
@@ -21,21 +23,18 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Stage
 
 open Filter Topology
 
-variable {s : Kit} {Ω : Samples} {D C ι κ : Type} {a : D → C}
-  [Fintype ι] [Fintype κ]
-  (S : Stage s Ω a)
+variable
+  {s : Kit} {Ω : Samples} {D C ι κ : Type} {a : D → C} [Fintype ι] [Fintype κ] (S : Stage s Ω a)
 
-def clamped (K T : S.Tpl) (Z : HMat D) (x : QCol D)
-    (p : Pens ι S.Tpl) (t r : ℝ) : ℝ :=
+def clamped (K T : S.Tpl) (Z : HMat D) (x : QCol D) (p : Pens ι S.Tpl) (t r : ℝ) : ℝ :=
   S.W Z x ((p.push r K).push r T) (t + r) - r * S.ρ Z K
 
-def clamp (K T : S.Tpl) (Z : HMat D) (x : QCol D)
-    (p : Pens ι S.Tpl) (t : ℝ) : ℝ :=
+def clamp (K T : S.Tpl) (Z : HMat D) (x : QCol D) (p : Pens ι S.Tpl) (t : ℝ) : ℝ :=
   limUnder atTop (S.clamped K T Z x p t)
 
 /-- Limit jump for clamped pressures. -/
-def jumpLim (K T : S.Tpl) (p : Pens ι S.Tpl) (l : ℝ)
-    (A B : S.Tpl) (Z : HMat D) (x : QCol D) (t : ℝ) : ℝ :=
+def jumpLim (K T : S.Tpl) (p : Pens ι S.Tpl) (l : ℝ) (A B : S.Tpl) (Z : HMat D) (x : QCol D) (t : ℝ)
+    : ℝ :=
   S.clamp K T Z x (p.push l B) t - S.clamp K T Z x (p.push l A) t + l * S.ρ Z A
 
 def loss (Z : HMat D) (p : Pens ι S.Tpl) (U : S.Tpl) : ℝ :=
@@ -55,8 +54,12 @@ lemma payoff_push {L : Type*} [SemilatticeSup L] [OrderBot L] [OrderTop L] {r : 
     g.payoff (p.push w U) t = g.payoff p t - w * g.g U := by
   simp [GapProfile.payoff, Pens.push, Pens.append, Pens.single, Fintype.sum_sum_type, sub_add_eq_sub_sub]
 
-variable [s.Law] {K T : S.Tpl} {Z : HMat D} (hZ : Z ∈ S.dom)
-  (x : QCol D) {p : Pens ι S.Tpl} (hp : p.Nonneg) (t : ℝ)
+variable
+  [s.Law]
+  {K T : S.Tpl} {Z : HMat D} (hZ : Z ∈ S.dom)
+  (x : QCol D)
+  {p : Pens ι S.Tpl} (hp : p.Nonneg)
+  (t : ℝ)
 include hZ
 
 lemma profile_bot_le (g : GapProfile (S.ρ Z)) (U : S.Tpl) :
@@ -65,7 +68,7 @@ lemma profile_bot_le (g : GapProfile (S.ρ Z)) (U : S.Tpl) :
 
 include hp
 
-lemma W_lower [s.CostLimit] (U : S.Tpl) :
+lemma W_lower (U : S.Tpl) :
     S.h Z x U + t * S.ρ Z U - S.loss Z p U ≤ S.W Z x p t := by
   let u := max t 0
   let v := p.mass + (u - t)
@@ -87,7 +90,7 @@ lemma W_lower [s.CostLimit] (U : S.Tpl) :
   unfold v at hf
   linear_combination hf + hl + (u - t) * S.profile_bot_le hZ g U + u * g.nonneg U
 
-lemma clamped_lower [s.CostLimit] {U : S.Tpl} (hK : K ≤ U) (hT : U ≤ T) {r} (hr : 0 ≤ r) :
+lemma clamped_lower {U : S.Tpl} (hK : K ≤ U) (hT : U ≤ T) {r} (hr : 0 ≤ r) :
     S.h Z x U + t * S.ρ Z U - S.loss Z p U ≤ S.clamped K T Z x p t r := by
   have h := S.W_lower hZ x ((hp.push hr K).push hr T) (t + r) U
   rw [loss_push, loss_push, sup_eq_right.mpr hK, sup_eq_left.mpr hT] at h
@@ -105,8 +108,6 @@ lemma clamped_anti (K T) {r r'} (hr : 0 ≤ r) (hle : r ≤ r') :
   unfold GapProfile.payoff at *
   have hnn : 0 ≤ r' - r := sub_nonneg.mpr hle
   linear_combination h + (r' - r) * S.profile_bot_le hZ g K + (r' - r) * g.nonneg T
-
-variable [s.CostLimit]
 
 lemma tendsto_clamped (hle : K ≤ T) :
     Tendsto (S.clamped K T Z x p t) atTop (𝓝 (S.clamp K T Z x p t)) := by
@@ -133,7 +134,6 @@ lemma clamp_le_clamped (hle : K ≤ T) {r} (hr : 0 ≤ r) :
   le_of_tendsto (S.tendsto_clamped hZ x hp t hle)
     ((eventually_ge_atTop r).mono fun _ => S.clamped_anti hZ x hp t K T hr)
 
-omit [s.CostLimit] in
 lemma W_eq {q : Pens κ S.Tpl} (hq : q.Nonneg)
     (he : ∀ g : GapProfile (S.ρ Z), g.payoff p t = g.payoff q t) :
     S.W Z x p t = S.W Z x q t := by

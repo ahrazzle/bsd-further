@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Base
 public import OAI.NumberTheory.BSD.RADCOM.C02.RowsFrame
@@ -66,10 +67,8 @@ lemma SmallRows.prod {A B : Rows Y} (ha : SmallRows A) (hb : SmallRows B) :
   change Real.log (Fintype.card (_ × _)) = _
   rw [Fintype.card_prod, Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
 
-lemma tendsto_t : Tendsto (fun t : ℕ+ => (t : ℝ)) atTop atTop := by
-  refine tendsto_natCast_atTop_atTop.comp (tendsto_atTop.2 fun b => ?_)
-  filter_upwards [eventually_ge_atTop (⟨b+1, b.succ_pos⟩ : ℕ+)] with t ht
-  exact (Nat.le_succ b).trans ht
+lemma tendsto_t : Tendsto (fun t : ℕ+ => (t : ℝ)) atTop atTop :=
+  tendsto_natCast_atTop_atTop.comp tendsto_PNat_val_atTop_atTop
 
 lemma SmallRows.tiny {A : Rows Y} (h : SmallRows A) (n : ℕ) :
     Tendsto (fun t : ℕ+ => Real.log (Fintype.card (A ⟨n,t⟩)) / t) atTop (𝓝 0) :=

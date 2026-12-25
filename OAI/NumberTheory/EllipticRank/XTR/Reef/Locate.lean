@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Reef.Drag
 public import OAI.NumberTheory.EllipticRank.XTR.Reef.Reset
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.EllipticRank.XTR.Reef.Reset
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XTR.Reef
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
@@ -33,7 +32,7 @@ theorem Dock.locate {s} (h : Dock f X m s)
     intro a x y t; unfold reset; split
     · rfl
     exact h.surf.reads a x y t
-  refine ⟨h.surf.mass,h.large,by legal,drag_reads w rd,by rw [z]; intros; rfl,
+  refine ⟨h.large,by legal,drag_reads w rd,by rw [z]; intros; rfl,
     ?_,?_,?_,?_,?_,?_⟩
   · intro a g v ok
     apply gate_of_focus (drag_reads w rd) ok

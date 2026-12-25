@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -19,33 +20,28 @@ public structure Assembly (ι α : Type*) [DecidableEq ι] where
   unit : α
   mul : Finset ι → Finset ι → α → α → α
   unit_good : good ∅ unit
-  mul_good {s t x y} :
-    Disjoint s t → good s x → good t y → good (s ∪ t) (mul s t x y)
+  mul_good {s t x y} : Disjoint s t → good s x → good t y → good (s ∪ t) (mul s t x y)
   unit_mul {s x} : good s x → mul ∅ s unit x = x
-  comm {s t x y} :
-    Disjoint s t → good s x → good t y → mul s t x y = mul t s y x
-  assoc {s t u x y z} :
-    Disjoint s t → Disjoint s u → Disjoint t u →
-    good s x → good t y → good u z →
-    mul (s ∪ t) u (mul s t x y) z = mul s (t ∪ u) x (mul t u y z)
+  comm {s t x y} : Disjoint s t → good s x → good t y → mul s t x y = mul t s y x
+  assoc {s t u x y z}
+    : Disjoint s t → Disjoint s u → Disjoint t u → good s x → good t y → good u z
+      → mul (s ∪ t) u (mul s t x y) z = mul s (t ∪ u) x (mul t u y z)
 
 namespace Assembly
 variable {ι α : Type*} [DecidableEq ι] (A : Assembly ι α)
 
 /-- bad for overlapping grade. -/
 inductive Packed (A : Assembly ι α)
-| bad
-| pack (s : Finset ι) (x : α) (h : A.good s x)
+  | bad
+  | pack (s : Finset ι) (x : α) (h : A.good s x)
 
 open Packed
-open scoped Classical
 
 instance : One A.Packed := ⟨pack _ _ A.unit_good⟩
 
 instance : Mul A.Packed where
   mul
-    | pack s _ hs, pack t _ ht =>
-      if h : Disjoint s t then pack _ _ (A.mul_good h hs ht) else bad
+    | pack s _ hs, pack t _ ht => if h : Disjoint s t then pack _ _ (A.mul_good h hs ht) else bad
     | _, _ => bad
 
 lemma pack_mul_pack {s t x y} (hs : A.good s x) (ht : A.good t y) :
@@ -77,33 +73,23 @@ instance : CommMonoid A.Packed where
   mul_one x := (A.total_comm x 1).trans (A.total_unit_mul x)
   mul_assoc x y z := by
     cases x <;> try simp only [bad_mul]
-    cases y <;> try simp only [mul_bad,bad_mul]
+    cases y <;> try simp only [mul_bad, bad_mul]
     cases z <;> try simp only [mul_bad]
     rename_i s x hx t y hy u z hz
-    by_cases h : Disjoint s t <;> by_cases k : Disjoint t u
-    · by_cases l : Disjoint s u
-      · rw [pack_mul_pack, dite_eq_left h,
-            pack_mul_pack, dite_eq_left (disjoint_union_left.mpr ⟨l,k⟩),
-            pack_mul_pack, dite_eq_left k,
-            pack_mul_pack, dite_eq_left (disjoint_union_right.mpr ⟨h,l⟩), Packed.pack.injEq]
-        exact ⟨union_assoc .., A.assoc h l k hx hy hz⟩
-      · simp [pack_mul_pack,h,k,l]
-    · simp [pack_mul_pack,h,k,mul_bad]
-    · simp [pack_mul_pack,h,k,bad_mul]
-    · simp [pack_mul_pack,h,k,mul_bad,bad_mul]
+    by_cases h : Disjoint s t <;> by_cases k : Disjoint t u <;> by_cases l : Disjoint s u
+      <;> simp [pack_mul_pack, h, k, l, mul_bad, bad_mul, union_assoc, A.assoc, hx, hy, hz,
+        disjoint_union_left, disjoint_union_right]
 
 /-- Assemble a compatible family extending singleton values. -/
-public theorem assemble (f : ι → α) (hf : ∀ i, A.good {i} (f i)) :
-    ∃ F : Finset ι → α, (∀ s, A.good s (F s)) ∧
-      F ∅ = A.unit ∧
-      (∀ i, F {i} = f i) ∧
-      (∀ {s t}, Disjoint s t → F (s ∪ t) = A.mul s t (F s) (F t)) := by
-  have ex (s : Finset ι) :
-      ∃ x, ∃ h : A.good s x, ∏ i ∈ s, pack _ _ (hf i) = pack s x h := by
+public theorem assemble (f : ι → α) (hf : ∀ i, A.good {i} (f i))
+    : ∃ F : Finset ι → α,
+      (∀ s, A.good s (F s)) ∧ F ∅ = A.unit ∧ (∀ i, F {i} = f i)
+        ∧ (∀ {s t}, Disjoint s t → F (s ∪ t) = A.mul s t (F s) (F t)) := by
+  have ex (s : Finset ι) : ∃ x, ∃ h : A.good s x, ∏ i ∈ s, pack _ _ (hf i) = pack s x h := by
     induction s using Finset.induction_on with
     | empty => exact ⟨_, A.unit_good, prod_empty⟩
     | @insert i s hi ih =>
-      obtain ⟨x,h,e⟩ := ih
+      obtain ⟨x, h, e⟩ := ih
       let d := disjoint_singleton_left.mpr hi
       rw [prod_insert hi, e, pack_mul_pack, dite_eq_left d, ← singleton_union]
       exact ⟨_, A.mul_good d (hf i) h, rfl⟩

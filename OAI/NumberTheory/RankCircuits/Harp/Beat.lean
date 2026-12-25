@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 
@@ -34,20 +34,19 @@ private theorem aim_add (x y : Vec) (b i) :
 private theorem aim_sub (x y : Vec) (b i) :
     aim (x-y) b i = aim x b i - aim y b i := by standardize; rw [Matrix.mulVec_sub]; rfl
 
-variable [z.PitchEngine]
 include a
 
 theorem ax_scale (hx : g.Mod (hvnorm x)) {c : ℝˢ} (hc : g.Mod c) :
     (z.rowAx r t (c • x) X).val =ₐ[g.v] c^2 * (z.rowAx r t x X).val := by
   refine (a.costs_ax (by trop)).eq ((a.costs_ax hx).scale _) fun b i j => ?_
-  simp only [aim_smul]; trop +ring only
+  simp only [aim_smul]; trop only
 
 theorem ax_para (hx : g.Mod (hvnorm x)) (hy : g.Mod (hvnorm y)) :
     (z.rowAx r t (x+y) X).val + (z.rowAx r t (x-y) X).val =ₐ[g.v]
       2 * (z.rowAx r t x X).val + 2 * (z.rowAx r t y X).val := by
   refine ((a.costs_ax (by trop)).add (a.costs_ax (by trop))).eq
     (((a.costs_ax hx).scale _).add ((a.costs_ax hy).scale _)) fun b i j => ?_
-  simp only [aim_add, aim_sub]; trop +ring only
+  simp only [aim_add, aim_sub]; trop only
 
 /-- A Euclidean motions criterion. -/
 theorem trace_orthogonal (A : HGL Col ℝ) (n : g.Mod (hfrob (hm A)))

@@ -36,28 +36,28 @@ variable (E : Geo) (w : World) {d : ℕ}
 
 lemma v_two : 1 ≤ w.v 2 * E.slack w := by
   cases w with
-  | inf => mist only
+  | inf => cash only
   | @fin p e =>
     by_cases ne : p.val ≠ 2
     · have h : (World.fin e).v 2 = 1 := by
         exact_mod_cast (World.v_nat_unit e 2).mpr
           (mt (Nat.prime_dvd_prime_iff_eq p.prop Nat.prime_two).mp ne)
-      mist only [h]
+      cash only [h]
     · have np := not_not.mp ne
       have bad : ¬ E.Good p := fun h ↦ by have := h.1; omega
       have v : (World.fin e).v 2 = (2:ℝ)⁻¹ := by simpa [np] using World.v_p e
       rw [E.slack_fin, ite_eq_right bad]
-      mist only [v]
+      cash only [v]
 
 section
 
-attribute [local mist_rule] World.v_sub
+attribute [local cash_rule lhs] World.v_sub
 
 lemma y_big {P} (h : E.slack w ^ 4 < w.v (E.T.x P)) : 1 ≤ w.v (E.T.y P) := by
-  have np : P ≠ 0 := by rintro rfl; rw [Theta.x_zero] at h; mist only [h]
+  have np : P ≠ 0 := by rintro rfl; rw [Theta.x_zero] at h; cash only [h]
   have e : E.T.x P ^ 3 = E.T.y P ^ 2 - E.b - E.a * E.T.x P := by
     rw [show _ = _ from E.on np]; ring
-  mist only [h,congrArg w.v e,E.v_coeff w]
+  lcash only [h,congrArg w.v e,E.v_coeff w]
 
 end
 
@@ -89,20 +89,18 @@ lemma part_bound (x : ℂ) (hx : E.slack w ^ 4 < w.v x) {A : ℝ}
   have p := h P rfl; have q := h (-P) (by simp)
   interval_cases k
   · have e : 2 * part c 0 (E.T.x P) = E.probeSum c P + E.probeSum c (-P) := by rw [a,b]; ring
-    mist only [p,q,congrArg w.v e,w.v_add (E.probeSum c P) (E.probeSum c (-P)),E.v_two w]
+    lcash only [p,q,congrArg w.v e,w.v_add (E.probeSum c P) (E.probeSum c (-P)),E.v_two w]
   · have e : 2 * part c 1 (E.T.x P) * E.T.y P = E.probeSum c P - E.probeSum c (-P) := by
       rw [a,b]; ring
 
-    mist only [p,q,congrArg w.v e,w.v_sub (E.probeSum c P) (E.probeSum c (-P)),
+    lcash only [p,q,congrArg w.v e,w.v_sub (E.probeSum c P) (E.probeSum c (-P)),
       E.v_two w,E.y_big w hx]
-
-open Filter Topology
 
 lemma cauchy_delta {A : ℝ}
     (h : ∀ P, P ≠ 0 → w.v (E.probeSum c P) * (E.delta w P)^d ≤ A)
     (i : Weight d) : w.v (c i) ≤ E.slack w ^ 2 * (A * (E.slack w ^ 4)^d) := by
   let S := E.slack w ^ 4
-  have sp : 0 < S := by mist only
+  have sp : 0 < S := by cash only
   apply ge_of_tendsto ((continuous_const.mul
     (continuous_const.mul (continuous_id'.pow d))).continuousWithinAt (s := Set.Ioi S))
   filter_upwards [self_mem_nhdsWithin] with R hr
@@ -110,8 +108,8 @@ lemma cauchy_delta {A : ℝ}
   change _ ≤ E.slack w ^ 2 * (A * R^d)
   obtain ⟨x,l,u⟩ := w.exists_between sp hr
   have bound P (hp : w.v (E.T.x P) = w.v x) : w.v (E.probeSum c P) ≤ A * R ^ d := by
-    have ne : P ≠ 0 := by rintro rfl; rw [Theta.x_zero] at hp; mist only [l,hp]
-    have low : 1 ≤ E.delta w P * R := by mist only [hp,l,u,E.delta_x w ne]
+    have ne : P ≠ 0 := by rintro rfl; rw [Theta.x_zero] at hp; cash only [l,hp]
+    have low : 1 ≤ E.delta w P * R := by lcash only [hp,l,u,E.delta_x w ne]
     calc
       _ ≤ w.v (E.probeSum c P) * (E.delta w P * R)^d :=
         le_mul_of_one_le_right (w.v.nonneg _) (one_le_pow₀ low)
@@ -122,7 +120,7 @@ lemma cauchy_delta {A : ℝ}
   calc
     _ ≤ w.v (c i * x ^ xpow i) := by
       rw [map_mul,map_pow]
-      exact le_mul_of_one_le_right (w.v.nonneg _) (one_le_pow₀ (by mist only [l]))
+      exact le_mul_of_one_le_right (w.v.nonneg _) (one_le_pow₀ (by lcash only [l]))
     _ ≤ _ := by
       refine w.cauchy (partSet d (ypow i)) (fun j ↦ xpow j) c ?_ x ?_ (by simp [partSet])
       · intro j hj k hk eq
@@ -151,16 +149,16 @@ lemma coeff_bound {A : ℝ}
 lemma mon_bound {i} (hi : i ∈ weights d) (x) :
     w.v (E.T.mon d i x) ≤ E.slack w ^ (2*d) * E.weight w d 0 x := by
   let B := E.slack w ^ 2 * Real.exp (E.logN w (pr x))
-  have a : w.v (E.T.sigma x) ≤ B := by mist only [E.metric w x]
+  have a : w.v (E.T.sigma x) ≤ B := by lcash only [E.metric w x]
   have b : w.v (E.T.X x) ≤ B^2 := by
     have h := E.X_bounds w x
     dsimp only at h
-    mist only [h]
-  have c : w.v (E.T.Y x) ≤ B^3 := by mist only [E.Y_bound w x]
+    lcash only [h]
+  have c : w.v (E.T.Y x) ≤ B^3 := by lcash only [E.Y_bound w x]
   rw [weight_zero,Int.cast_natCast,Real.exp_nat_mul,pow_mul,←mul_pow,
     Theta.mon,map_mul,map_mul,map_pow,map_pow,map_pow]
   change _ ≤ B^d
-  have hB : 0 ≤ B := by mist only
+  have hB : 0 ≤ B := by lcash only
   calc
     _ ≤ B^(d-i) * (B^2)^xpow i * (B^3)^ypow i := by
       exact mul_le_mul (mul_le_mul (pow_le_pow_left₀ (w.v.nonneg _) a _)

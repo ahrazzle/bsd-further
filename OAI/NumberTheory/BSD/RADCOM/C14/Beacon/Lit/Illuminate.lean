@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Blend
@@ -14,29 +15,36 @@ open Polar Coh Sheet OAI.NumberTheory.HeckeWeil.AR
 variable {W : Coh} [W.Zonal] {G : Type} [AddCommGroup G] {D d : ℕ} {σ : Type}
 
 /-- A sector candidate from a lens and a grid. -/
-def Lens.sector (L : Lens W G d) (w : ℝ) {n : ℕ} {U : Type} [AddCommGroup U]
-    (e : Grid G n U) (t : Fin d → G) : Sector W (Fin d → U) where
+def Lens.sector
+    (L : Lens W G d) (w : ℝ) {n : ℕ} {U : Type} [AddCommGroup U] (e : Grid G n U) (t : Fin d → G)
+    : Sector W (Fin d → U) where
   E := L.L
-  part u := L.rect (site e t u) (fun _ => w / (n:ℝ)^2)
+  part u := L.rect (site e t u) (fun _ => w / (n : ℝ) ^ 2)
 
 /-- The sectors are uniformly spanning. -/
 structure Lens.Stacks (L : Lens W G d) (D : ℕ) (w : ℝ) : Prop where
-  grid {n : ℕ} [NeZero n] {U : Type} [AddCommGroup U] [Fintype U]
-    (e : Grid G n U) (hn : n ∣ D) (t : Fin d → G) : (L.sector w e t).Even
+  grid
+    {n : ℕ} [NeZero n]
+    {U : Type} [AddCommGroup U] [Fintype U]
+    (e : Grid G n U) (hn : n ∣ D) (t : Fin d → G)
+    : (L.sector w e t).Even
 
-def Lens.Envelops (L : Lens W G d) (J w : ℝ) (A : W.C.Ob)
-    (S : Set (Fin d → G)) (x : (Fin d → G) → Fl W) (F : Fl W) : Prop :=
-  ∀ a ∈ Set.Ioc 0 0.1, ∀ g ∈ S, ∀ t : Fin d → ℝ, (∀ i, 0 < t i) → ∑ i, t i ≤ a →
-    ∀ s, let K := (x g).cut s * L.rect g t
-      K ≤ F.cut (s - loss J d w a) ∧
-      (-1 ≤ s → loss J d w a ≤ 1 → W.Affordable (A * L.L) 3 K)
+def Lens.Envelops
+    (L : Lens W G d) (J w : ℝ) (A : W.C.Ob) (S : Set (Fin d → G)) (x : (Fin d → G) → Fl W)
+    (F : Fl W)
+    : Prop :=
+  ∀ a ∈ Set.Ioc 0 0.1, ∀ g ∈ S, ∀ t : Fin d → ℝ,
+    (∀ i, 0 < t i) → ∑ i, t i ≤ a
+      → ∀ s,
+        let K := (x g).cut s * L.rect g t
+        K ≤ F.cut (s - loss J d w a) ∧ (-1 ≤ s → loss J d w a ≤ 1 → W.Affordable (A * L.L) 3 K)
 
 /-- One envelope simultaneously handles all rectangle depths. -/
 structure Lens.Illuminates (L : Lens W G d) (J w : ℝ) (p : Polar W G D σ) : Prop where
   stacksGrid : L.Stacks D w
-  envelop {q A b S} {x : (Fin d → G) → σ → Fl W} (hx : p.Glows q A b S x) :
-    ∃ F : Fl W, F.host = W.H (A * L.L) ∧ F.mean ≤ eta q J d b w ∧
-      L.Envelops J w A S (fun g => p.P A (x g)) F
+  envelop {q A b S} {x : (Fin d → G) → σ → Fl W} (hx : p.Glows q A b S x)
+    : ∃ F : Fl W,
+      F.host = W.H (A * L.L) ∧ F.mean ≤ eta q J d b w ∧ L.Envelops J w A S (fun g => p.P A (x g)) F
 
 namespace Lens.Illuminates
 variable [BackAPI] {L : Lens W G d} {J w : ℝ} {p : Polar W G D σ}

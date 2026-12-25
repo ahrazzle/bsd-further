@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Access
@@ -70,8 +71,7 @@ lemma seeds : Seeds p.seed where
     rintro _ _ ⟨_, _, h, l, r⟩ ⟨_, _, h', l', r'⟩
     exact ⟨_, _, p.matched.inf h h', congrArg₂ (· ∩ ·) l l', congrArg₂ (· ∩ ·) r r'⟩
 
-def joint (e f : Expr) : Set (Ω ⊕ Ω) :=
-  Sum.elim (event e) (event f)
+def joint (e f : Expr) : Set (Ω ⊕ Ω) := Sum.elim (event e) (event f)
 
 lemma access {e f} (h : p.R e f) : Reach p.seed (joint e f) :=
   reach_mem ⟨joint e f, measurableSet_sum_iff.mpr
@@ -149,10 +149,9 @@ lemma freq_fields : Measurable[p.seeds.fields] p.freq := by
     simp [hm.1, hm.2]
     constructor <;> intro <;> linarith
 
-def thresh (e : ℝ) : Ω ⊕ Ω → ℝ := Sum.elim (fun _ => e) (fun _ => e+p.u)
+def thresh (e : ℝ) : Ω ⊕ Ω → ℝ := Sum.elim (fun _ => e) (fun _ => e + p.u)
 
-def pred (w : Width) (e) (i s) (ω) :=
-  prediction w (p.thresh e ω) p.l i s (p.coord ω) (p.g ω)
+def pred (w : Width) (e) (i s) (ω) := prediction w (p.thresh e ω) p.l i s (p.coord ω) (p.g ω)
 
 section
 -- Hide the explicit formulas during unification.
@@ -187,7 +186,8 @@ lemma seen_pred {w : Width} {e} (hc : w.Legal p.c.box e p.l)
   have hy k : p.d'.Legal (y k) := by simpa only [Cell.Legal, y, (g k).2.1] using hd
   let A k := joint (success (x k) i s) (success (y k) i s)
   let F k := (A k).indicator (fun _ => (1 : ℝ))
-  apply p.seeds.seen_limit (F := fun n ω => av n (fun k => F k ω)) _ (p.pred_meas ..)
+  apply p.seeds.seen_limit (F := fun n ω => Split.Exchange.blockAvg (fun k => F k ω) n) _
+    (p.pred_meas ..)
   · rw [p.ae]
     exact ⟨ae_limit p.left p.left.laws x hx ha.injective (fun k => (g k).1)
         tendsto_const_nhds tendsto_const_nhds i s,
@@ -200,10 +200,9 @@ lemma seen_pred {w : Width} {e} (hc : w.Legal p.c.box e p.l)
 
 end
 
-def slope (t : ℝ) := δ^2 / 4 * Real.sqrt (Real.exp t) / Real.exp t
+def slope (t : ℝ) := δ ^ 2 / 4 * Real.sqrt (Real.exp t) / Real.exp t
 
-def read (t a : ℝ) :=
-  (2 + 4*δ + δ^2) / 8 * (1 + Real.exp t) / Real.exp t + slope t * a
+def read (t a : ℝ) := (2 + 4 * δ + δ ^ 2) / 8 * (1 + Real.exp t) / Real.exp t + slope t * a
 
 lemma mono_read (t) : StrictMono (read t) := by
   have h : 0 < slope t := by have := δ_pos; unfold slope; positivity

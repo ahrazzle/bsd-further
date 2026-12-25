@@ -16,8 +16,10 @@ open scoped Topology NumberField
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
-/-- A clock-driven configuration together with a visible symbol
-(the port alphabet). -/
+/--
+A clock-driven configuration together with a visible symbol
+(the port alphabet).
+-/
 @[ext]
 structure XReel (C : Costs S K) (Ω α : Type) where
   shot : Clock → XShot C Ω
@@ -36,14 +38,13 @@ def trial (x : XReel C Ω α) (T : XCfg S K α) (s : Clock) : XShot C Ω :=
 @[simp] lemma trial_zero : x.trial 0 s = x.shot s := by ext1 <;> simp
 
 /-- Port readable at zero. -/
-def Ported (x : XReel C Ω α) : Prop :=
-  ∀ ⦃s⦄, 0 ≤ s → (x.shot s).cfg.Holds 0 x.port
+def Ported (x : XReel C Ω α) : Prop := ∀ ⦃s⦄, 0 ≤ s → (x.shot s).cfg.Holds 0 x.port
 
 /-- Compatibility of components in adding times. -/
 structure Joined (x y z : XReel C Ω α) : Prop where
   left : x.port = z.port
   right : y.port = z.port
-  adv {s t : Clock} : 0 ≤ s → 0 ≤ t → (x.shot s).Adv (y.shot t) (z.shot (s+t))
+  adv {s t : Clock} : 0 ≤ s → 0 ≤ t → (x.shot s).Adv (y.shot t) (z.shot (s + t))
 
 def Hom (x : XReel C Ω α) : Prop :=
   ∀ ⦃r : ℝ⦄, 0 ≤ r → ∀ ⦃s⦄, 0 ≤ s → x.shot (r • s) = XShot.scale r (x.shot s)
@@ -58,7 +59,7 @@ lemma Joined.trial {z : XReel C Ω α} (h : Joined x y z)
 
 /-- Like `trial`, but testing a particular shot (e.g., quote). -/
 def test (x : XReel C Ω α) (T : XCfg S K α) (u : XShot C Ω) : XShot C Ω :=
-  ⟨u.cfg + pull x.port T,u.q⟩
+  ⟨u.cfg + pull x.port T, u.q⟩
 
 @[simp] lemma test_zero (x : XReel C Ω α) (u : XShot C Ω) : x.test 0 u = u := by simp [test]
 
@@ -68,12 +69,10 @@ variable [Finite Ω] [Nonempty Ω]
 structure Pulse (x : XReel C Ω α) : Prop where
   light : Light x.shot
   valid {s : Clock} : 0 ≤ s → (x.shot s).cfg.Valid
-  capture (a : Clock) :
-    Tendsto (fun s => (x.shot (s-a)).bill .cold) horizon (𝓝 0)
+  capture (a : Clock) : Tendsto (fun s => (x.shot (s - a)).bill .cold) horizon (𝓝 0)
 
 /-- The second reel is accessible from the first by a capturing push. -/
-def Reaches (x z : XReel C Ω α) : Prop :=
-  ∃ y : XReel C Ω α, y.Pulse ∧ y.Ported ∧ Joined x y z
+def Reaches (x z : XReel C Ω α) : Prop := ∃ y : XReel C Ω α, y.Pulse ∧ y.Ported ∧ Joined x y z
 
 structure Roll (x : XReel C Ω α) : Prop extends Pulse x where
   reaches : x.Reaches x
@@ -96,16 +95,18 @@ lemma Pulse.trial_valid (hx : x.Pulse) (hT : T.Good) (hs : 0 ≤ s) :
     (x.trial T s).cfg.Valid :=
   (hx.valid hs).add ((good_pull _).mpr hT)
 
-/-- A trial quote (possibly off the reel), e.g., out-of-sync components.
+/--
+A trial quote (possibly off the reel), e.g., out-of-sync components.
 Later we'll see arbitrary independent evaluations on factor reels yield
-such quotes for the product reel. -/
+such quotes for the product reel.
+-/
 structure Quote (x : XReel C Ω α) (u : XShot C Ω) : Prop where
   valid : u.cfg.Valid
-  complete_to (a : Clock) :
-    ∃ d : Clock → XShot C Ω,
-      Tendsto (fun t => (d t).bill .cold) horizon (𝓝 0) ∧
-      ∀ᶠ t in horizon, (d t).cfg.Valid ∧ (d t).cfg.Holds 0 x.port ∧
-        u.Adv (d t) (x.shot (t-a))
+  complete_to (a : Clock)
+    : ∃ d : Clock → XShot C Ω,
+      Tendsto (fun t => (d t).bill .cold) horizon (𝓝 0)
+        ∧ ∀ᶠ t in horizon, (d t).cfg.Valid ∧ (d t).cfg.Holds 0 x.port ∧
+            u.Adv (d t) (x.shot (t-a))
 
 lemma Reaches.port (h : x.Reaches y) : x.port = y.port := h.choose_spec.2.2.left
 
@@ -135,7 +136,7 @@ lemma Quote.eventually_lt (h : x.Quote u) (hT : T.Good) {v : Flavor K} {b : ℝ}
     (h.valid.add ((good_pull _).mpr hT))
     (hd.add ((good_pull _).mpr (good_collapseX T)))).trans_lt ?_
   rw [show (x.test (scale 0 T) (d t)).bill .cold = (d t).bill .cold by
-    exact congrArg (· - (d t).q) (cost_collapseX C hd hh T)]
+    exact congrArg (· - (d t).q) (cost_collapseX C .cold hd hh T)]
   exact lt_sub_iff_add_lt'.mp ht
 
 lemma Quote.nonneg (h : x.Quote u) (hx : x.Pulse) : 0 ≤ u.bill .cold := by
@@ -152,9 +153,11 @@ lemma Quote.fees (h : x.Quote u) {w : XShot C Ω} (k : x.Quote w) (f : Fees K) :
   obtain ⟨_,⟨_,_,i⟩,_,_,j⟩ := (a.and b).exists
   exact (i.push.fees f).2.trans (j.push.fees f).2.symm
 
-/-- Price after a test (already stripped of the charge).
+/--
+Price after a test (already stripped of the charge).
 This equals both a synchronized reel limit and an infimum searched
-over a more generous class of quotes. -/
+over a more generous class of quotes.
+-/
 def price (x : XReel C Ω α) (v : Flavor K) (T : XCfg S K α) : ℝ :=
   ⨅ w : {w // x.Quote w}, (x.test T w.1).bill v
 
@@ -269,7 +272,7 @@ lemma collapse (hp : x.Ported) (hT : T.Good) (U : XCfg S K α) :
   apply hx.eq_raw _ (hT.add (good_collapseX U)) hT
   filter_upwards [eventually_ge 0] with s hs
   rw [trial_cfg,map_add,← add_assoc]
-  exact cost_collapseX C (hx.trial_valid hT hs) (hp hs).add U
+  exact cost_collapseX C .cold (hx.trial_valid hT hs) (hp hs).add U
 
 end Roll
 
@@ -352,7 +355,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -468,18 +470,15 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 namespace XReel
 
-def unit (C : Costs S K) : XReel C Unit Unit :=
-  ⟨fun _ => 0,id⟩
+def unit (C : Costs S K) : XReel C Unit Unit := ⟨fun _ => 0, id⟩
 
 @[simp] lemma unit_shot (s) : (unit C).shot s = 0 := rfl
-@[simp] lemma unit_port : (unit C).port = id := rfl
 
 lemma stock_unit : (unit C).Stock where
   light := Light.const _

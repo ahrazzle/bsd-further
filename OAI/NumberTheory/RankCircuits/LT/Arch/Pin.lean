@@ -13,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 
 open MeasureTheory Set Filter Topology
-open scoped ContDiff ComplexConjugate
 open XL.Auto GL2
 
 namespace Arch
@@ -78,8 +77,7 @@ structure Good (ψ : AddChar ℂ ℂ) (W : GL2 ℂ → ℂ) : Prop where
 
 variable {ψ : AddChar ℂ ℂ} {W : GL2 ℂ → ℂ}
 
-def ratio (W : GL2 ℂ → ℂ) (c : ℂ) (x : ℝ) : ℝ :=
-  (c * W (d x)).re / Real.exp (x/2)
+def ratio (W : GL2 ℂ → ℂ) (c : ℂ) (x : ℝ) : ℝ := (c * W (d x)).re / Real.exp (x / 2)
 
 namespace Good
 variable (h : Good ψ W)
@@ -199,16 +197,17 @@ lemma zero (h0 : W 1 = 0) : W = 0 := by
 end Good
 end Pin
 
-/-- A bounded spherical Whittaker vector with the spectral response of
-the zero-parameter principal series is determined by its value at one. -/
-theorem pin {ψ : AddChar ℂ ℂ} {W : GL2 ℂ → ℂ}
-    (hc : Continuous ψ) (hn : ∀ x, ‖ψ x‖ = 1)
-    (hw : Continuous W) (hb : ∃ C, ∀ g, ‖W g‖ ≤ C)
-    (hu : ∀ u g, W (upper u * g) = ψ u * W g)
-    (hz : ∀ z g, W (scalar (ray ℂ z) * g) = W g)
-    (hk : ∀ h : Knob, h.complex.act W = W)
-    (h0 : W 1 = 0) : W = 0 :=
-  Pin.Good.zero (ψ := ψ) ⟨hc,hn,hw,hb,hu,hz,hk⟩ h0
+/--
+A bounded spherical Whittaker vector with the spectral response of
+the zero-parameter principal series is determined by its value at one.
+-/
+theorem pin
+    {ψ : AddChar ℂ ℂ} {W : GL2 ℂ → ℂ}
+    (hc : Continuous ψ) (hn : ∀ x, ‖ψ x‖ = 1) (hw : Continuous W) (hb : ∃ C, ∀ g, ‖W g‖ ≤ C)
+    (hu : ∀ u g, W (upper u * g) = ψ u * W g) (hz : ∀ z g, W (scalar (ray ℂ z) * g) = W g)
+    (hk : ∀ h : Knob, h.complex.act W = W) (h0 : W 1 = 0)
+    : W = 0 :=
+  Pin.Good.zero (ψ := ψ) ⟨hc, hn, hw, hb, hu, hz, hk⟩ h0
 
 end Arch
 end OAI.NumberTheory.RankCircuits.LT

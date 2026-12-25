@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Grade
@@ -131,8 +132,7 @@ lemma withinV_eq_dist_flag (he : (d.grade c).energy = d.energy)
 end EFin
 
 /-- Each intermediate endpoint is paying some call. -/
-def OptChain (d : Deg L ℝ) (c : FChain L) : Prop :=
-  ∀ ⦃U⦄, c.Edge U → U = ⊥ ∨ U = ⊤ ∨ ∃ t, d.Opt t U
+def OptChain (d : Deg L ℝ) (c : FChain L) : Prop := ∀ ⦃U⦄, c.Edge U → U = ⊥ ∨ U = ⊤ ∨ ∃ t, d.Opt t U
 
 lemma EBase.chainReg_of_optChain (h : d.EBase) (hc : d.OptChain c) : d.ChainReg c := by
   refine chainReg_of_edge fun U hU => ?_

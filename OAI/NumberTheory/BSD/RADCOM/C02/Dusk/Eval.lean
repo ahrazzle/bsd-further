@@ -33,123 +33,19 @@ def yard (x : S.Site) : Yard (Cp p) s.R where
   root _ hn h g := h.root hn g
 
 /-- Evaluable at x (finite height tap). -/
-def Eval (x : S.Site) (z : s.R) : Prop :=
-  ∃ a, s.Tapped (flat x a) z
+abbrev Eval (x : S.Site) (z : s.R) : Prop := (s.yard x).Bound z
 
-def D (x : S.Site) : Type 1 := SeparationQuotient (s.yard x).Part
+abbrev D (x : S.Site) := (s.yard x).Fiber
 
-instance (x) : NormedCommRing (s.D x) := by unfold D; infer_instance
+variable {s} {z : s.R} {x : S.Site} {a : ℝ}
 
-instance (x) : NormedAlgebra (Cp p) (s.D x) :=
-  SeparationQuotient.instNormedAlgebra (E := (s.yard x).Part) (Cp p)
+lemma Tapped.eval (h : s.Tapped (flat x a) z) : s.Eval x z := ⟨a, h⟩
 
-open SeparationQuotient
+lemma Tapped.norm_le (h : s.Tapped (flat x a) z) : ‖(s.yard x).value z‖ ≤ exp (-a) :=
+  Yard.value_le (Y := s.yard x) (z := z) h
 
-def point (x) : (s.yard x).Part →ₐ[(Cp p)] s.D x where
-  toFun := SeparationQuotient.mk
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  map_one' := rfl
-  map_zero' := rfl
-  commutes' _ := rfl
-
-lemma point_on (x) : Function.Surjective (s.point x) := surjective_mk
-
-lemma norm_point (x q) : ‖s.point x q‖ = ‖q‖ := norm_mk q
-
-lemma norm_unit (x) : ‖(1 : s.D x)‖ ≤ 1 := by
-  rw [← map_one (s.point x), s.norm_point]
-  exact (s.yard x).unit
-
-lemma ultra (x) (a b : s.D x) : ‖a+b‖ ≤ max ‖a‖ ‖b‖ := by
-  obtain ⟨a,rfl⟩ := s.point_on _ a
-  obtain ⟨b,rfl⟩ := s.point_on _ b
-  rw [← map_add,norm_point,norm_point,norm_point]
-  exact (s.yard x).ultra a b
-
-lemma power (x) (a : s.D x) (n : ℕ) (hn : 0 < n) : ‖a^n‖ = ‖a‖^n := by
-  obtain ⟨a,rfl⟩ := s.point_on _ a
-  rw [← map_pow,norm_point,norm_point]
-  exact (s.yard x).power a n hn
-
-instance (x) : IsUltrametricDist (s.D x) := ⟨by
-  intro a b c
-  rw [dist_eq_norm,dist_eq_norm,dist_eq_norm]
-  simpa using s.ultra x (a-b) (b-c)⟩
-
-/-- Value, meaningful for evaluable signals. -/
-def den (x) (z : s.R) : s.D x :=
-  if h : s.Eval x z then s.point x ⟨z,h⟩ else 0
-
-variable {s} {z w : s.R} {x : S.Site} {a : ℝ}
-
-lemma Eval.den (h : s.Eval x z) : s.den x z = s.point x ⟨z,h⟩ := dite_eq_left h
-
-lemma Tapped.eval (h : s.Tapped (flat x a) z) : s.Eval x z := ⟨a,h⟩
-
-lemma Tapped.norm_le (h : s.Tapped (flat x a) z) : ‖s.den x z‖ ≤ exp (-a) := by
-  rw [h.eval.den,norm_point]; exact (s.yard x).norm_le h
-
-lemma Eval.tap (h : s.Eval x z) (g : ‖s.den x z‖ < exp (-a)) :
-    s.Tapped (flat x a) z := by
-  rw [h.den,norm_point] at g
-  exact (s.yard x).of_lt (x:=⟨z,h⟩) g
-
-variable (s)
-
-lemma exists_eval (x) (a : s.D x) : ∃ z, s.Eval x z ∧ s.den x z = a := by
-  obtain ⟨⟨z,hz⟩,rfl⟩ := s.point_on _ a
-  exact ⟨z,hz,dite_eq_left hz⟩
-
-lemma eval_zero (x) : s.Eval x 0 := ⟨0,s.tapped_zero _⟩
-
-lemma den_zero (x) : s.den x 0 = 0 := by
-  rw [(s.eval_zero x).den]; exact map_zero (s.point x)
-
-lemma eval_scalar (x) (r : (Cp p)) : s.Eval x (algebraMap (Cp p) _ r) :=
-  (s.yard x).bounded.algebraMap_mem _
-
-lemma den_scalar (x) (r : (Cp p)) : s.den x (algebraMap (Cp p) _ r) = algebraMap (Cp p) _ r := by
-  rw [(s.eval_scalar x r).den]; exact (s.point x).commutes r
-
-lemma eval_one (x) : s.Eval x 1 := by simpa using s.eval_scalar x 1
-
-lemma den_one (x) : s.den x 1 = 1 := by simpa using s.den_scalar x 1
-
-variable {s}
-
-lemma Eval.add (hz : s.Eval x z) (hw : s.Eval x w) : s.Eval x (z + w) :=
-  (s.yard x).bounded.add_mem hz hw
-
-lemma Eval.den_add (hz : s.Eval x z) (hw : s.Eval x w) :
-    s.den x (z + w) = s.den x z + s.den x w := by
-  rw [(hz.add hw).den, hz.den, hw.den, ← map_add]; rfl
-
-lemma Eval.sub (hz : s.Eval x z) (hw : s.Eval x w) : s.Eval x (z - w) :=
-  (s.yard x).bounded.sub_mem hz hw
-
-lemma Eval.den_sub (hz : s.Eval x z) (hw : s.Eval x w) :
-    s.den x (z - w) = s.den x z - s.den x w := by
-  rw [(hz.sub hw).den, hz.den, hw.den, ← map_sub]; rfl
-
-lemma Eval.mul (hz : s.Eval x z) (hw : s.Eval x w) : s.Eval x (z * w) :=
-  (s.yard x).bounded.mul_mem hz hw
-
-lemma Eval.den_mul (hz : s.Eval x z) (hw : s.Eval x w) :
-    s.den x (z * w) = s.den x z * s.den x w := by
-  rw [(hz.mul hw).den, hz.den, hw.den, ← map_mul]; rfl
-
-lemma Eval.smul (hz : s.Eval x z) (r : (Cp p)) : s.Eval x (r • z) :=
-  (s.yard x).bounded.smul_mem hz r
-
-lemma Eval.den_smul (hz : s.Eval x z) (r : (Cp p)) : s.den x (r • z) = r • s.den x z := by
-  rw [(hz.smul r).den,hz.den,← map_smul]; rfl
-
-lemma Eval.zero_iff (hz : s.Eval x z) :
-    s.den x z = 0 ↔ ∀ h, s.Tapped (flat x h) z :=
-  ⟨fun he _ => hz.tap (by rw [he,norm_zero]; positivity), fun g =>
-    norm_le_zero_iff.mp (exp_test le_rfl fun a _ => (g a).norm_le)⟩
-
+lemma Eval.tap (h : s.Eval x z) (g : ‖(s.yard x).value z‖ < exp (-a)) :
+    s.Tapped (flat x a) z := h.high g
 
 end
 
@@ -281,7 +177,7 @@ lemma move (h : s.Guards c t x) (hc : IsChart c) (plan : Plan U t)
     (src : s.Tapped (flat (c o) a) x)
     (old : s.Eval (c z) x)
     (dom : ∀ q ∈ U, b + ⟪z-o,q⟫ ≤ a) :
-    ‖s.den (c z) x‖ ≤ exp (-b) := by
+    ‖(s.yard (c z)).value x‖ ≤ exp (-b) := by
   refine exp_test (Real.exp_pos _).le fun b' hb => Tapped.norm_le ?_
   rw [Real.exp_lt_exp, neg_lt_neg_iff] at hb
   obtain ⟨k,hk⟩ := old
@@ -290,14 +186,14 @@ lemma move (h : s.Guards c t x) (hc : IsChart c) (plan : Plan U t)
       (fun h0 => hb.trans_le (by simpa using dom 0 h0))
 
 lemma zero (h : s.Guards c t x) (hc : IsChart c) (plan : Plan ∅ t)
-    (hx : s.Eval (c z) x) : s.den (c z) x = 0 :=
+    (hx : s.Eval (c z) x) : (s.yard (c z)).value x = 0 :=
   let ⟨_,src⟩ := hx
   norm_le_zero_iff.mp (exp_test le_rfl fun b _ => h.move hc plan src hx (by simp))
 
 lemma transport (h : s.Guards c t x) (hc : IsChart c) (plan : Plan U t)
     (ho : s.Eval (c o) x) (hz : s.Eval (c z) x)
     {d : ℝ} (dom : ∀ q ∈ U, ⟪z-o,q⟫ ≤ d) :
-    ‖s.den (c z) x‖ ≤ exp d * ‖s.den (c o) x‖ := by
+    ‖(s.yard (c z)).value x‖ ≤ exp d * ‖(s.yard (c o)).value x‖ := by
   rw [← div_le_iff₀' (Real.exp_pos _)]
   refine exp_test (norm_nonneg _) fun a ha => ?_
   rw [div_le_iff₀' (Real.exp_pos _), ← Real.exp_add, show d + -a = -(a-d) by ring]

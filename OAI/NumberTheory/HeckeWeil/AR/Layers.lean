@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Area
@@ -18,12 +19,10 @@ open scoped ENNReal Topology
 namespace Layers
 
 /-- Tail mass centered at the step profile for zero. -/
-def tail (μ : Measure ℝ) (t : ℝ) : ℝ :=
-  μ.real (Ici t) - if t ≤ 0 then μ.real univ else 0
+def tail (μ : Measure ℝ) (t : ℝ) : ℝ := μ.real (Ici t) - if t ≤ 0 then μ.real univ else 0
 
 /-- `f` on the oriented interval from 0 to `x`. -/
-def ker (f : ℝ → ℝ) (x t : ℝ) : ℝ :=
-  (if t ≤ x then f t else 0) - (if t ≤ 0 then f t else 0)
+def ker (f : ℝ → ℝ) (x t : ℝ) : ℝ := (if t ≤ x then f t else 0) - (if t ≤ 0 then f t else 0)
 
 variable {μ : Measure ℝ} [IsFiniteMeasure μ] {f : ℝ → ℝ}
 

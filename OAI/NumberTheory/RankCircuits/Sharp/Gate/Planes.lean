@@ -73,14 +73,6 @@ lemma Same.cut_eq {n m : Normal S} (h : Same n m) {c : ℝ} (hc : c ≠ 0) :
   simpa only [univ_inter] using!
     p.cross_eq (.cut .univ (n.valid hc) (m.valid hc) h.1 (fun _ => h.2)) x
 
-lemma comm (n m : Normal S) (e : n.f = m.f) {c d : ℝ} (hc : c ≠ 0) (hd : d ≠ 0) :
-    Function.Commute (n.cut p c) (m.cut p d) := by
-  cases n; cases m; cases e
-  intro x
-  unfold cut
-  rw [p.inter _ (isCell_half _ hc) (isCell_half _ hd),
-    p.inter _ (isCell_half _ hd) (isCell_half _ hc), inter_comm]
-
 end Normal
 
 /-- Supported on a halfspace. -/
@@ -151,11 +143,8 @@ lemma Below.closure (h : Below n p c x) : Ceiling n p c x :=
   fun _ hd => h.mono hd.le
 
 lemma nonzero_between (h : c < d) : ∃ t, c < t ∧ t < d ∧ t ≠ 0 := by
-  obtain ⟨t,ht,h'⟩ := exists_between h
-  by_cases e : t = 0
-  · obtain ⟨s,hs,hs'⟩ := exists_between h'
-    exact ⟨s,ht.trans hs,hs',by cash⟩
-  exact ⟨t,ht,h',e⟩
+  obtain ⟨t, ht, hne⟩ := (Ioo_infinite h).nontrivial.exists_ne 0
+  exact ⟨t, ht.1, ht.2, hne⟩
 
 namespace Ceiling
 
@@ -205,6 +194,11 @@ lemma comm_cell (n : Normal S) (e : n.f = F) {U : Set F.M} (hu : IsCell U) (hc :
   intro x
   unfold cut
   rw [p.inter _ (isCell_half _ hc) hu,p.inter _ hu (isCell_half _ hc),inter_comm]
+
+lemma comm (p : Action S K A) (n m : Normal S) (e : n.f = m.f)
+    {c d : ℝ} (hc : c ≠ 0) (hd : d ≠ 0) :
+    Function.Commute (n.cut p c) (m.cut p d) :=
+  n.comm_cell e (isCell_half m.v hd) hc
 
 lemma Same.refl (n : Normal S) : Same n n := ⟨rfl,rfl⟩
 

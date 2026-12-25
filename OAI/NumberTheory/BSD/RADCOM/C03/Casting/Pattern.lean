@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Studio
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Defs
@@ -163,9 +164,5 @@ Cf. `Casting.Supply`. -/
 structure Pattern : Prop where
   panel (A : S.F) : ∃ B, P.rk B = 1 ∧ Nonempty (Panel S D A B)
   series (A : S.F) : Nonempty (Series S D A)
-
-class PatternTheory : Prop where
-  produce {We : Type} {ν : We → ℝ} (S : Stage ν) (h : S.Refined) :
-    ∃ (U : Studio) (P : Carpet U) (D : Drawing P ν), Pattern S D
 
 end OAI.NumberTheory.BSD.RADCOM.C03.Casting

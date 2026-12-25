@@ -36,12 +36,6 @@ private theorem bank {A : Type} [TopologicalSpace A] [SeparableSpace A] (a : A)
 
 abbrev Marquee := HFin UN
 
-instance : Nonempty Marquee := by
-  have p : 0 < UN := QN_pos 0
-  obtain ⟨i,_⟩ : ∃ _ : Marquee, True := by
-    standardize with p; exact ⟨⟨0,p⟩,trivial⟩
-  exact ⟨i⟩
-
 private theorem capture {I : Obj.{0}} {A : Type} [Countable A] [Nonempty A] (f : A → I) :
     ∃ F : Marquee ⟶ᵢ I, ∀ a, ∃ i, F i = f a := by
   obtain ⟨s,full⟩ := exists_surjective_nat A

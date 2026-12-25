@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Hull
@@ -14,12 +15,9 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 variable {A B D : Type}
 
 /-- Signal supported on one side. -/
-def Half [Zero A] (f : Face ι) (x : E.Ω → A) : Prop :=
-  x = 0 ∨ ∃ k, Typed k x ∧ k.carrier ⊆ side f
+def Half [Zero A] (f : Face ι) (x : E.Ω → A) : Prop := x = 0 ∨ ∃ k, Typed k x ∧ k.carrier ⊆ side f
 
-variable [AddCommGroup A] [AddCommGroup B]
-    {x y z : E.Ω → A} {f : Face ι}
-    {b : Realm E} {p : Temp ι}
+variable [AddCommGroup A] [AddCommGroup B] {x y z : E.Ω → A} {f : Face ι} {b : Realm E} {p : Temp ι}
 
 namespace Half
 
@@ -43,10 +41,12 @@ lemma map (h : Half f x) (g : A →+ B) : Half f (fun u => g (x u)) := by
 
 end Half
 
-/-- Characterization of one binary angular projection by support.
-Retained sum agrees with input minus discarded term. -/
+/--
+Characterization of one binary angular projection by support.
+Retained sum agrees with input minus discarded term.
+-/
 def Piece (f : Face ι) (x y : E.Ω → A) : Prop :=
-  Half f y ∧ ∃ z, Half (-f) z ∧ (f = 0 → z = 0) ∧ Agree x (y+z)
+  Half f y ∧ ∃ z, Half (-f) z ∧ (f = 0 → z = 0) ∧ Agree x (y + z)
 
 namespace Piece
 

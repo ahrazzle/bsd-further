@@ -21,35 +21,35 @@ namespace Wall
 
 variable {J : Type} {p q : Wall J}
 
-/-- Distinct walls: alternate labels, or independent rows
-(given nonzero rows). -/
+/--
+Distinct walls: alternate labels, or independent rows
+(given nonzero rows).
+-/
 def Apart (p q : Wall J) : Prop := p.Alt q ∨ ¬ p.v.RowLE q.v
 
-theorem apart_of_column {x : QCol ℕ} (hp : p.v * x ≠ 0) (hq : q.v * x = 0) :
-    p.Apart q := by
+theorem apart_of_column {x : QCol ℕ} (hp : p.v * x ≠ 0) (hq : q.v * x = 0) : p.Apart q := by
   right
-  rintro ⟨B,hB⟩
+  rintro ⟨B, hB⟩
   exact hp (by rw [hB, QMat.mul_assoc, hq, QMat.mul_zero])
 
 end Wall
 
 class WallDetTheory : Prop extends WallFreezeTheory where
-  grows {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen}
-      {s : Finset ℕ} {c : ℝ} {v : QRow ℕ}
-      (h : W.IsDet D ℓ s c) (d : D.On s) (hv : D.Ray v) :
-      W.Grows D ℓ v
-  profile {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen}
-      {s : Finset ℕ} {c : ℝ} {v : QRow ℕ} {A : HMat ℕ}
-      (h : W.IsDet D ℓ s c) (d : D.On s) (hv : D.Ray v)
-      (hA : D.Valid A) (pd : A.PosDefOn s) :
-      W.Profile D ℓ A v (A.span s v) (c * (A.restr s).detP / A.span s v)
-  freeze_shape {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen}
-      {s : Finset ℕ} {c : ℝ}
-      [ℓ.Strict] [Nontrivial J]
-      {W' : WallRep C J} {p : Wall J} {f : HMat ℕ → C.Arr}
-      (h : W.IsDet D ℓ s c) (d : D.On s)
-      (hp : D.Step p) (fz : W.Freeze D p W' f) (t' : W'.Typed D) :
-      W'.Regular D ℓ ∧ ∀ ⦃v⦄, D.Ray v → ¬ v.RowLE p.v → W'.Grows D ℓ v
+  grows
+    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
+    {v : QRow ℕ} (h : W.IsDet D ℓ s c) (d : D.On s) (hv : D.Ray v)
+    : W.Grows D ℓ v
+  profile
+    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
+    {v : QRow ℕ} {A : HMat ℕ}
+    (h : W.IsDet D ℓ s c) (d : D.On s) (hv : D.Ray v) (hA : D.Valid A) (pd : A.PosDefOn s)
+    : W.Profile D ℓ A v (A.span s v) (c * (A.restr s).detP / A.span s v)
+  freeze_shape
+    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
+    [ℓ.Strict] [Nontrivial J]
+    {W' : WallRep C J} {p : Wall J} {f : HMat ℕ → C.Arr}
+    (h : W.IsDet D ℓ s c) (d : D.On s) (hp : D.Step p) (fz : W.Freeze D p W' f) (t' : W'.Typed D)
+    : W'.Regular D ℓ ∧ ∀ ⦃v⦄, D.Ray v → ¬ v.RowLE p.v → W'.Grows D ℓ v
 
 namespace WallRep
 
@@ -57,9 +57,9 @@ alias IsDet.grows := WallDetTheory.grows
 alias IsDet.profile := WallDetTheory.profile
 alias IsDet.freeze_shape := WallDetTheory.freeze_shape
 
-variable {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom}
-  {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ} {f : HMat ℕ → C.Arr}
-  {A H : HMat ℕ} {v : QRow ℕ} {p q : Wall J} {l : List (Wall J)} {U : C.Cut}
+variable
+  {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
+  {f : HMat ℕ → C.Arr} {A H : HMat ℕ} {v : QRow ℕ} {p q : Wall J} {l : List (Wall J)} {U : C.Cut}
   {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} {x y : T.A}
 
 namespace IsDet
@@ -69,14 +69,13 @@ include h
 
 theorem typed : W.Typed D := h.laws.typed
 
-theorem nonzero [ℓ.Strict] (hA : D.Valid A) :
-    (W.X A).full ≠ ⊥ ↔ c ≠ 0 ∧ A.PosDefOn s := by
-  rw [Ne, ← ℓ.eq_zero_iff (h.isLocal hA), ← LocLen.obj, h.len hA, mul_eq_zero,
-    HMat.detP_eq_zero, HMat.posDef_restr_iff]
+theorem nonzero [ℓ.Strict] (hA : D.Valid A) : (W.X A).full ≠ ⊥ ↔ c ≠ 0 ∧ A.PosDefOn s := by
+  rw [Ne, ← ℓ.eq_zero_iff (h.isLocal hA), ← LocLen.obj, h.len hA, mul_eq_zero, HMat.detP_eq_zero,
+    HMat.posDef_restr_iff]
   simp
 
-theorem zero_of_not_posDef [ℓ.Strict] (hA : D.Valid A)
-    (hn : ¬A.PosDefOn s) : (W.X A).full = ⊥ := by
+theorem zero_of_not_posDef [ℓ.Strict] (hA : D.Valid A) (hn : ¬ A.PosDefOn s)
+    : (W.X A).full = ⊥ := by
   by_contra nz
   exact hn ((h.nonzero hA).mp nz).2
 
@@ -89,20 +88,18 @@ theorem regular : W.Regular D ℓ where
 
 variable [ℓ.Strict] [Nontrivial J]
 
-theorem lex : W.Lex D :=
-  (h.regular d).lex d.toClosed h.laws h.cover
+theorem lex : W.Lex D := (h.regular d).lex d.toClosed h.laws h.cover
 
-theorem markLex [T.BasicLaws]
-    (pc : D.MarkClosed P) (ps : D.MarkSteps P)
-    (ml : W.MarkLaws D P m) (mc : W.MarkCover D P m) :
-    m.Lex D P :=
+theorem markLex
+    [T.BasicLaws]
+    (pc : D.MarkClosed P) (ps : D.MarkSteps P) (ml : W.MarkLaws D P m) (mc : W.MarkCover D P m)
+    : m.Lex D P :=
   (h.regular d).markLex d.toClosed h.laws h.cover pc ps ml mc
 
 theorem split
-    (hA : D.Valid A) (pd : A.PosDefOn s)
-    (hp : D.Step p) (hq : D.Step q) (ha : p.Alt q)
-    (e : p.t + q.t = A.span s p.v) :
-    ((W.into p A).copair (W.into q A)).Iso := by
+    (hA : D.Valid A) (pd : A.PosDefOn s) (hp : D.Step p) (hq : D.Step q) (ha : p.Alt q)
+    (e : p.t + q.t = A.span s p.v)
+    : ((W.into p A).copair (W.into q A)).Iso := by
   have pr := h.profile d hp.ray hA pd
   rw [← e] at pr
   exact pr.split d.toClosed h.isLocal h.laws h.cover hA hp hq ha
@@ -110,48 +107,44 @@ theorem split
 theorem mono (hA : D.Valid A) (hp : D.Step p) : (W.d p A).Mono :=
   (h.grows d hp.ray).mono d.toClosed h.isLocal h.laws h.cover hA hp
 
-theorem into_mono (hA : D.Valid A) (hp : D.Step p) : (W.into p A).Mono :=
-  h.mono d (d.back hA hp) hp
+theorem into_mono (hA : D.Valid A) (hp : D.Step p) : (W.into p A).Mono := h.mono d (d.back hA hp) hp
 
-theorem im_len (hA : D.Valid A) (hp : D.Step p) :
-    ℓ (W.im p A) = c * ((A - p.wt).restr s).detP := by
+theorem im_len (hA : D.Valid A) (hp : D.Step p) : ℓ (W.im p A) = c * ((A - p.wt).restr s).detP := by
   have a := d.back hA hp
   have e := (h.typed.into d.toClosed hA hp).src
   rw [im, ← h.len a, ← e]
   exact ℓ.arr_of_mono (h.into_mono d hA hp) (e.symm ▸ h.isLocal a)
 
-theorem freeze_mono (hp : D.Step p)
-    (fz : W.Freeze D p W' f) (l' : W'.Laws D)
-    (hA : D.Valid A) (hq : D.Step q) (ha : q.Apart p) :
-    (W'.d q A).Mono := by
+theorem freeze_mono
+    (hp : D.Step p) (fz : W.Freeze D p W' f) (l' : W'.Laws D) (hA : D.Valid A) (hq : D.Step q)
+    (ha : q.Apart p)
+    : (W'.d q A).Mono := by
   rcases ha with alt | ind
   · exact (fz.kills.alt hq alt.symm hA).mono
-  · obtain ⟨r,g⟩ := h.freeze_shape d hp fz l'.typed
-    exact (g hq.ray ind).mono d.toClosed r.isLocal l'
-      (fz.cover d.toClosed hp h.laws l' h.cover) hA hq
+  · obtain ⟨r, g⟩ := h.freeze_shape d hp fz l'.typed
+    exact (g hq.ray ind).mono d.toClosed r.isLocal l' (fz.cover d.toClosed hp h.laws l' h.cover) hA
+      hq
 
 variable [C.Coker]
 
-theorem exists_freeze (hp : D.Step p) :
-    ∃ W' f, W.Freeze D p W' f ∧ W'.Laws D :=
+theorem exists_freeze (hp : D.Step p) : ∃ W' f, W.Freeze D p W' f ∧ W'.Laws D :=
   (h.grows d hp.ray).exists_freeze d.toClosed h.isLocal h.laws h.cover hp
 
-theorem cleans (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q) :
-    W.Cleans D p q := by
+theorem cleans (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q) : W.Cleans D p q := by
   intro A hA
   have b := d.back hA hp
-  obtain ⟨V,g,fz,lv⟩ := h.exists_freeze d hq
+  obtain ⟨V, g, fz, lv⟩ := h.exists_freeze d hq
   have m : (V.into p A).Mono := h.freeze_mono d hq fz lv b hp ha
   rw [← fz.ker hA, ← ker_comp ((h.laws.into d.toClosed hA hp).tgt.trans (fz.on hA).src.symm),
     fz.toHom.into_comm d.toClosed hA hp,
     m.ker_comp ((fz.on b).tgt.trans (lv.into d.toClosed hA hp).src.symm), fz.ker b]
 
-theorem inf_im (hA : D.Valid A) (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q) :
-    W.im p A ⊓ W.im q A = (W.into p A).map (W.im q (A - p.wt)) := by
+theorem inf_im (hA : D.Valid A) (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q)
+    : W.im p A ⊓ W.im q A = (W.into p A).map (W.im q (A - p.wt)) := by
   rw [← h.cleans d hp hq ha hA, map_comap]; rfl
 
-theorem inf_len (hA : D.Valid A) (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q) :
-    ℓ (W.im p A ⊓ W.im q A) = c * ((A - p.wt - q.wt).restr s).detP := by
+theorem inf_len (hA : D.Valid A) (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q)
+    : ℓ (W.im p A ⊓ W.im q A) = c * ((A - p.wt - q.wt).restr s).detP := by
   have b := d.back hA hp
   have u := h.laws.im_le d.toClosed b hq
   rw [h.inf_im d hA hp hq ha,
@@ -159,14 +152,13 @@ theorem inf_len (hA : D.Valid A) (hp : D.Step p) (hq : D.Step q) (ha : p.Apart q
       (by rw [(h.laws.into d.toClosed hA hp).src]; exact u),
     h.im_len d b hq]
 
-theorem pairwise_cleans (hl : D.Steps l) (ha : l.Pairwise Wall.Apart) :
-    l.Pairwise (W.Cleans D) :=
+theorem pairwise_cleans (hl : D.Steps l) (ha : l.Pairwise Wall.Apart) : l.Pairwise (W.Cleans D) :=
   ha.imp_of_mem fun hp hq => h.cleans d (hl _ hp) (hl _ hq)
 
-theorem meet_zero (hA : D.Valid A) (hl : D.Steps l) (ha : l.Pairwise Wall.Apart)
-    (hn : ¬(A - Wall.weight l).PosDefOn s)
-    (hu : U ≤ (W.X A).full) (hm : ∀ p ∈ l, U ≤ W.im p A) :
-    U = ⊥ :=
+theorem meet_zero
+    (hA : D.Valid A) (hl : D.Steps l) (ha : l.Pairwise Wall.Apart)
+    (hn : ¬ (A - Wall.weight l).PosDefOn s) (hu : U ≤ (W.X A).full) (hm : ∀ p ∈ l, U ≤ W.im p A)
+    : U = ⊥ :=
   h.laws.meet_zero d.toClosed hA hl (h.pairwise_cleans d hl ha)
     (h.zero_of_not_posDef (d.backs hA hl) hn) hu hm
 
@@ -182,41 +174,36 @@ local notation "Da" => WallDom.axes s rw
 local notation "ell" => Length.loc C
 open OAI.NumberTheory.HeckeWeil.AR
 
-theorem grows (hv : (Da).Ray v) : W.Grows Da ell v :=
-  h.toDet.grows (WallDom.axes_on ..) hv
-
-theorem regular : W.Regular Da ell :=
-  h.toDet.regular (WallDom.axes_on ..)
+theorem regular : W.Regular Da ell := h.toDet.regular (WallDom.axes_on ..)
 
 variable [C.Ranked] [Nontrivial J]
 
-theorem lex : W.Lex Da :=
-  h.toDet.lex (WallDom.axes_on ..)
+theorem lex : W.Lex Da := h.toDet.lex (WallDom.axes_on ..)
 
-theorem markLex [T.BasicLaws]
-    (pc : (Da).MarkClosed P) (ps : (Da).MarkSteps P)
-    (ml : W.MarkLaws Da P m) (mc : W.MarkCover Da P m) :
-    m.Lex Da P :=
+theorem markLex
+    [T.BasicLaws]
+    (pc : (Da).MarkClosed P) (ps : (Da).MarkSteps P) (ml : W.MarkLaws Da P m)
+    (mc : W.MarkCover Da P m)
+    : m.Lex Da P :=
   h.toDet.markLex (WallDom.axes_on ..) pc ps ml mc
 
 theorem split
-    (hA : (Da).Valid A) (pd : A.PosDefOn s)
-    (hp : (Da).Step p) (hq : (Da).Step q) (ha : p.Alt q)
-    (e : p.t + q.t = A.span s p.v) :
-    ((W.into p A).copair (W.into q A)).Iso :=
+    (hA : (Da).Valid A) (pd : A.PosDefOn s) (hp : (Da).Step p) (hq : (Da).Step q) (ha : p.Alt q)
+    (e : p.t + q.t = A.span s p.v)
+    : ((W.into p A).copair (W.into q A)).Iso :=
   h.toDet.split (WallDom.axes_on ..) hA pd hp hq ha e
 
 theorem into_mono (hA : (Da).Valid A) (hp : (Da).Step p) : (W.into p A).Mono :=
   h.toDet.into_mono (WallDom.axes_on ..) hA hp
 
-theorem im_len (hA : (Da).Valid A) (hp : (Da).Step p) :
-    len (W.im p A) = c * ((A - p.wt).restr s).detP :=
+theorem im_len (hA : (Da).Valid A) (hp : (Da).Step p)
+    : len (W.im p A) = c * ((A - p.wt).restr s).detP :=
   h.toDet.im_len (WallDom.axes_on ..) hA hp
 
 variable [C.Coker]
 
-theorem inf_len (hA : (Da).Valid A) (hp : (Da).Step p) (hq : (Da).Step q) (ha : p.Apart q) :
-    len (W.im p A ⊓ W.im q A) = c * ((A - p.wt - q.wt).restr s).detP :=
+theorem inf_len (hA : (Da).Valid A) (hp : (Da).Step p) (hq : (Da).Step q) (ha : p.Apart q)
+    : len (W.im p A ⊓ W.im q A) = c * ((A - p.wt - q.wt).restr s).detP :=
   h.toDet.inf_len (WallDom.axes_on ..) hA hp hq ha
 
 end IsStd

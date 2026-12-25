@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Step
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Cut
@@ -174,7 +175,7 @@ private lemma exists_arm (hs : 0 ≤ s) (hw : 0 ≤ w) (hw' : w+s = w')
 end Component
 
 section Families
-variable [AngleAPI.{1,0}] {ι : Type} {U : Ultrafilter ι} {T : ι → First}
+variable [AngleAPI.{1, 0}] {ι : Type} {U : Ultrafilter ι} {T : ι → First}
 variable {d : ∀ i, Dim (T i).M} {p q : Nat.Primes} {s w w' w'' : ℝ}
 variable {x a b : ∀ i, (T i).L (d i) w} {y : ∀ i, (T i).L (d i) w'} {z : ∀ i, (T i).L (d i) w''}
 
@@ -186,7 +187,7 @@ private lemma pair_fee (U : Ultrafilter ι) (y : ∀ i, (T i).L (d i) w') :
     (fee_map_le U (fun i => (T i).mat (inr (d i) (d i)) w' w') y))
 
 variable (hT : ∀ᶠ i in U, (T i).Valid) (hpq : p ≠ q) (hs : 0 ≤ s)
-variable (hw : 0 ≤ w) (hw' : w+s = w') (hw'' : w'+s = w'')
+variable (hw : 0 ≤ w) (hw' : w + s = w') (hw'' : w' + s = w'')
 variable (hstep : ∀ᶠ i in U, (T i).TwoStep p q s (x i) (y i) (z i))
 include hT hpq hs hw hw' hw'' hstep
 
@@ -212,7 +213,7 @@ private lemma partial_fee (hb : ∀ᶠ i in U, b i ≤ x i) :
     rw [Pull.map_inf_comap, (exact_pair (T i) hpq hs hw hw' hw'' h).1,
       inf_eq_right.mpr hbi]
 
-private lemma concave_aux :
+public theorem fee_concave :
     fee U T x + fee U T z ≤ 2 * fee U T y := by
   rw [add_comm]
   apply (partial_fee hT hpq hs hw hw' hw'' hstep (b := x) (.of_forall fun _ => le_rfl)).trans
@@ -223,7 +224,7 @@ private lemma concave_aux :
   rw [inf_eq_left, ← Pull.map_le_iff]
   exact (exact_pair (T i) hpq hs hw hw' hw'' h).1.le
 
-private lemma split_aux
+public theorem fee_split
     (hab : ∀ᶠ i in U, a i ⊔ b i = x i)
     (hp : ∀ᶠ i in U, (T i).Fork p s (a i) (b i) (y i))
     (hq : ∀ᶠ i in U, (T i).Fork q s (a i) (b i) (y i)) :
@@ -253,13 +254,5 @@ private lemma split_aux
     _ ≤ _ := add_le_add (pair_fee U y) le_rfl
 
 end Families
-
-public theorem koszul [AngleAPI.{1,0}] : Koszul where
-  concave := by
-    intro _ _ _ _ hT _ _ hpq _ hs _ _ _ hw hw' hw'' _ _ _ hstep
-    exact concave_aux hT hpq hs hw hw' hw'' hstep
-  split := by
-    intro _ _ _ _ hT _ _ hpq _ hs _ _ _ hw hw' hw'' _ _ _ hstep _ _ hab hp hq
-    exact split_aux hT hpq hs hw hw' hw'' hstep hab hp hq
 
 end OAI.NumberTheory.BSD.RADCOM.First

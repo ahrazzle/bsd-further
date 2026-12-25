@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sensor
@@ -67,9 +68,10 @@ end Linear
 
 section Wave
 
-variable {R L M : Type} [CommRing R] [Field L] [Algebra R L]
-  [AddCommGroup M] [Module R M] [TopologicalSpace R] [TopologicalSpace L]
-  [CompactSpace R] [ContinuousSMul R L] [ContinuousAdd L] [T1Space L] [IsAlgClosed L]
+variable
+  {R L M : Type} [CommRing R] [Field L] [Algebra R L] [AddCommGroup M] [Module R M]
+  [TopologicalSpace R] [TopologicalSpace L] [CompactSpace R] [ContinuousSMul R L] [ContinuousAdd L]
+  [T1Space L] [IsAlgClosed L]
   {S : Submodule R M} {ι : Type*} {D : ι → End R M}
 
 /-- Linear spanning by simultaneous eigen-waves. `A` will be a Frobenius test set. -/

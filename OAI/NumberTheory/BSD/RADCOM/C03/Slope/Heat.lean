@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Optimizer
@@ -28,9 +29,9 @@ structure Step (δ : ℝ) (a : SLaw) (b : ℕ → SLaw) : Prop where
   mass (i) : (b i).mass = a.mass
   moment (i) : (b i).moment = a.moment
   lower (i t) : a.call t ≤ (b i).call t
-  upper (t : ℝ) {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ i in atTop,
-      (b i).call t ≤ (a.call (t-2*δ) + a.call (t+2*δ))/2 + ε
+  upper (t : ℝ) {ε : ℝ} (he : 0 < ε)
+    : ∀ᶠ i in atTop,
+        (b i).call t ≤ (a.call (t-2*δ) + a.call (t+2*δ))/2 + ε
 
 private lemma midpoint (a : SLaw) (t δ : ℝ) :
     a.call (t-δ) + a.call (t+δ) ≤
@@ -44,17 +45,15 @@ private lemma midpoint (a : SLaw) (t δ : ℝ) :
   rw [show 1/2*t+1/2*(t+2*δ) = t+δ by ring] at y
   linear_combination x + y
 
-theorem step {L : Type*} [ValLat L] [OrderBot L] [LenZero L] [MetricSpace L]
-    [DistRank L] [IicComplete L]
-    {u : L} {D : Deg L ℝ} {E : ℕ → Deg L ℝ}
-    (hd : D.FullOn u) (he : ∀ i, (E i).FullOn u)
-    (reg : ∀ i x, (E i).Reg x ↔ D.Reg x)
-    (top : ∀ i, (E i).deg u = D.deg u)
-    (g : ℕ → L → ℝ) (diff : ∀ i x, D.Reg x → (E i).deg x - D.deg x = g i x)
-    (nn : ∀ i x, D.Reg x → 0 ≤ g i x)
+theorem step
+    {L : Type*} [ValLat L] [OrderBot L] [LenZero L] [MetricSpace L] [DistRank L] [IicComplete L]
+    {u : L} {D : Deg L ℝ} {E : ℕ → Deg L ℝ} (hd : D.FullOn u) (he : ∀ i, (E i).FullOn u)
+    (reg : ∀ i x, (E i).Reg x ↔ D.Reg x) (top : ∀ i, (E i).deg u = D.deg u)
+    (g : ℕ → L → ℝ)
+    (diff : ∀ i x, D.Reg x → (E i).deg x - D.deg x = g i x) (nn : ∀ i x, D.Reg x → 0 ≤ g i x)
     {δ : ℝ} (lip : ∀ i x y, D.Reg x → D.Reg y → |g i x - g i y| ≤ δ * dist x y)
-    (fresh : ∀ x, D.Reg x → Tendsto (fun i => g i x) atTop (𝓝 0)) :
-    Step δ D.slope (fun i => (E i).slope) where
+    (fresh : ∀ x, D.Reg x → Tendsto (fun i => g i x) atTop (𝓝 0))
+    : Step δ D.slope (fun i => (E i).slope) where
   mass i := by rw [(he i).mass, hd.mass]
   moment i := by rw [(he i).moment, hd.moment, top]
   lower i t := by
@@ -76,23 +75,25 @@ theorem step {L : Type*} [ValLat L] [OrderBot L] [LenZero L] [MetricSpace L]
     rw [hx.2] at v
     have m := midpoint D.slope t δ
     rw [hd.call, hd.call, hd.call t] at m
-    have a := hd.score_le_H (t-δ) (hd.sup hx.1 y')
-    have b := hd.score_le_H (t+δ) (hd.inf hx.1 y')
+    have a := hd.score_le_H (t - δ) (hd.sup hx.1 y')
+    have b := hd.score_le_H (t + δ) (hd.inf hx.1 y')
     unfold Deg.score at v a b ⊢
     change g i x ≤ ε at hi
     linear_combination v + m + a + b + l + hi + diff i y y'
 
 def paths : ℕ → Filter (List ℕ)
   | 0 => pure []
-  | k+1 => (paths k).bind fun l => atTop.map fun i => i :: l
+  | k + 1 => (paths k).bind fun l => atTop.map fun i => i :: l
 
 def schedule : Filter (List ℕ) := atTop.bind paths
 
 theorem eventually_length (k : ℕ) : ∀ᶠ l in paths k, l.length = k := by
   induction k with
   | zero => simp [paths]
-  | succ k ih => simpa only [paths, eventually_bind, eventually_map,
-      List.length_cons, Nat.succ.injEq, eventually_const] using ih
+  | succ k ih =>
+    simpa only [paths, eventually_bind, eventually_map, List.length_cons, Nat.succ.injEq,
+        eventually_const]
+      using ih
 
 private lemma bind_nb {α β : Type*} (f : Filter α) (g : α → Filter β)
     [f.NeBot] (h : ∀ a, (g a).NeBot) : (f.bind g).NeBot := by
@@ -118,11 +119,10 @@ lemma schedule_length_pos : ∀ᶠ l in schedule, 0 < l.length := by
 /-- `f N` describes a system prepared for total length N. -/
 structure Process (a : SLaw) (f : ℕ → List ℕ → SLaw) (C : ℝ) : Prop where
   start : ∀ ⦃N⦄, 0 < N → f N [] = a
-  step : ∀ ⦃N : ℕ⦄ ⦃l : List ℕ⦄, l.length < N → Step (C/N) (f N l) (fun i => f N (i::l))
+  step : ∀ ⦃N : ℕ⦄ ⦃l : List ℕ⦄, l.length < N → Step (C / N) (f N l) (fun i => f N (i :: l))
 
 namespace Process
-variable {a : SLaw} {f : ℕ → List ℕ → SLaw} {C : ℝ}
-    (p : Process a f C) {N : ℕ}
+variable {a : SLaw} {f : ℕ → List ℕ → SLaw} {C : ℝ} (p : Process a f C) {N : ℕ}
 include p
 
 private lemma invariant (hn : 0 < N) {l : List ℕ} (le : l.length ≤ N) :
@@ -179,17 +179,16 @@ theorem limit : Tendsto (fun l : List ℕ => f l.length l) schedule (𝓝 a) := 
   rw [tendsto_order]
   constructor
   · intro x hx
-    exact schedule_length_pos.mono fun _ hp =>
-      hx.trans_le ((p.invariant hp le_rfl).2.2 t)
+    exact schedule_length_pos.mono fun _ hp => hx.trans_le ((p.invariant hp le_rfl).2.2 t)
   intro x hx
   have he : 0 < (x - a.call t) / 2 := by linarith
-  obtain ⟨K,hK⟩ := p.error t he
+  obtain ⟨K, hK⟩ := p.error t he
   rw [schedule, eventually_bind]
   filter_upwards [eventually_gt_atTop 0,
     (tendsto_const_div_atTop_nhds_zero_nat K).eventually (gt_mem_nhds he)] with N hn hN
   filter_upwards [hK hn, eventually_length N] with l hl len
   rw [len]
-  exact hl.trans_lt (by change K/(N:ℝ) < _ at hN; linarith)
+  exact hl.trans_lt (by change K / (N : ℝ) < _ at hN; linarith)
 
 end Process
 end OAI.NumberTheory.BSD.RADCOM.Heat

@@ -249,8 +249,7 @@ lemma card_fiber (i : α) : Nat.card {a // f a = i} = slackSize A α := by
   exact Nat.card_pos
 
 /-- Coordinate for each fiber. -/
-def fiberChart (i : α) : {a // f a = i} ≃ Slack A α :=
-  Finite.equivFinOfCardEq (h.card_fiber i)
+def fiberChart (i : α) : {a // f a = i} ≃ Slack A α := Finite.equivFinOfCardEq (h.card_fiber i)
 
 /-- Split a source into a uniform coordinate and a complementary label. -/
 def chart : A ≃ α × Slack A α :=

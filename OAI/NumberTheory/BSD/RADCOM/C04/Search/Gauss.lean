@@ -27,13 +27,14 @@ structure Tape (L R : Type u) [RankLat L] [RankLat R] (ι : Type*) [Fintype ι] 
   lift : (ι → F L) → F R
   zero : lift 0 = 0
   metric (x y) : dist (lift x) (lift y) ^ 2 = 𝔼 i, dist (x i) (y i) ^ 2
-  tail (x t) : len (cut (lift x) t) =
-    (gaussianReal 0 (size (lift x) ^ 2).toNNReal).real (Set.Ici t)
+  tail (x t) : len (cut (lift x) t) = (gaussianReal 0 (size (lift x) ^ 2).toNNReal).real (Set.Ici t)
 
 variable {L R : Type u} [RankLat L] [RankLat R]
 
-/-- The one-flag lift has tuple extensions (no compatibility required except
-on constant tuples). -/
+/--
+The one-flag lift has tuple extensions (no compatibility required except
+on constant tuples).
+-/
 structure IsGauss (G : F L → F R) : Prop where
   one : total L = 1
   two : total R = 1

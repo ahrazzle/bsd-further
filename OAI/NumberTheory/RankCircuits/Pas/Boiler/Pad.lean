@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Base
@@ -7,15 +8,13 @@ public import OAI.NumberTheory.RankCircuits.Freeze.PadLadder
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI] {z : Archive} {s : Slot}
+variable {z : Archive} {s : Slot}
 
 
 namespace Igneous.Freeze.Torch
 variable (T : Torch z)
 
-omit [PlaceAPI] in
 lemma route_plain {v : Vibe z} (hs : z.main.Live s) (hv : Safe (uniform v)) :
     Route (z.helm s) (T.cold s (uniform v))
       (fun i => T.cold s (plain z (v i))) := by

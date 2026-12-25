@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Ride
@@ -8,7 +9,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 namespace Cab
 variable {k : NF} {I : NSA.Obj.{0}} {p : HPrime} {e : ℕˢ} {w w' : Cab k I}
@@ -60,8 +60,6 @@ lemma gap_of_close (h : Cab.Close p e w w') :
   standardize with h f
   let := @Fintype.ofFinite _ f
   exact pad_std p e w w' h
-
-variable [PlaceAPI]
 
 lemma lensDrive_close {s t} (r : z.Road s t p) (hw : w.Ignites p) (hw' : w'.Ignites p)
     (he : (s.t + t.t / p.num) * p.log ≤ₐ[z.sharp.v] z.fare p e)

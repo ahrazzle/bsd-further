@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Salve
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Trio
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Couple
 import OAI.NumberTheory.RankCircuits.XL.North.Current
@@ -10,10 +11,23 @@ import OAI.NumberTheory.RankCircuits.XL.North.Current
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 open North Gal Filter
 open scoped ComplexConjugate
+
+section
+open UpperHalfPlane CongruenceSubgroup North Filter
+open scoped ModularForm
+
+def Doffs (f : ℍ → ℂ) (m : ℕ) : Prop := ∀ γ ∈ Gamma0 m, f ∣[(1:ℤ)] γ = ω (γ 1 1) • f
+
+def GoodDoff (a : ℕ → ℂ) (t : Nat.Primes → ℤ_[trio]) : Prop :=
+  a 1 = 1 ∧ (∀ n, ‖beam trio (a n)‖ ≤ 1)
+    ∧ ∀ᶠ q : Nat.Primes in cofinite, ∀ n : ℕ, 0 < n →
+        a (q.val * n) + (if q.val ∣ n then ω q * a (n / q.val) else 0) =
+          (beam trio).symm (algebraMap _ _ (t q)) * a n
+
+end
 
 /-! The meromorphic setup of the seed. -/
 
@@ -29,8 +43,9 @@ structure Frond (r : GRes trio) where
   trace (g) : beam trio (R g).trace = algebraMap _ _ (S g).trace
   E : Echo
   organic : E ∈ Echo.organic
-  hears : ∀ᶠ q : Nat.Primes in cofinite, ∀ k : ℕ+,
-    E (q,k) = (R ((loc q (frob q)) ^ k.val)).trace
+  hears
+    : ∀ᶠ q : Nat.Primes in cofinite, ∀ k : ℕ+,
+      E (q,k) = (R ((loc q (frob q)) ^ k.val)).trace
   C : ℚ
   ε : ℂ
   mirror : Mirror E 1 C ε
@@ -45,8 +60,7 @@ open UpperHalfPlane CongruenceSubgroup
 def lvl : ℕ := 3 * w.C.num.natAbs
 
 def Realized : Prop :=
-  ∃ f : ModularForm (Gamma1 w.lvl) 1, Doffs f w.lvl ∧
-    ∀ n, (qExpansion 1 f).coeff n = w.E.coeff n
+  ∃ f : ModularForm (Gamma1 w.lvl) 1, Doffs f w.lvl ∧ ∀ n, (qExpansion 1 f).coeff n = w.E.coeff n
 
 lemma num_pos : 0 < w.C.num := Rat.num_pos.mpr w.mirror.pos
 

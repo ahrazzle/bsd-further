@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Match
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Fair
@@ -15,7 +16,7 @@ open scoped Topology
 public structure Tail (K : ℝ) (F : ℝ → ℝ) : Prop where
   nonneg (t) : 0 ≤ F t
   anti : Antitone F
-  le {t} (ht : 0 ≤ t) : F t ≤ 3*K * Real.exp (-t/2)
+  le {t} (ht : 0 ≤ t) : F t ≤ 3 * K * Real.exp (-t / 2)
 
 namespace Tail
 
@@ -108,8 +109,8 @@ variable {X Y : Plate} {D : Desk X Y} [D.Laws]
 variable {x a : X} {y b : Y} {K J : ℝ}
 
 /-- First-order path gain. -/
-@[expose] public def gain (D : Desk X Y) (x a : X) (y : Y) (J s : ℝ) : ℝ :=
-  D.T (X.path x a s) y J - D.T x y J
+@[expose]
+public def gain (D : Desk X Y) (x a : X) (y : Y) (J s : ℝ) : ℝ := D.T (X.path x a s) y J - D.T x y J
 
 private lemma gain_nonneg (hx : D.Fair x) (ha : D.Fair a) (hy : D.rev.Fair y)
     (hJ : 0 < J) (s) : 0 ≤ D.gain x a y J s :=
@@ -196,8 +197,8 @@ private lemma wedge_step (hx : D.Fair x) (ha : D.Fair a) (hy : D.rev.Fair y)
       exact (gain_anti hx ha (hy.path hb _) hJ hs).trans
         (gain_mono hx ha (hy.path hb 0) hJ (Y.path_anti _ _ (add_nonneg ht hH)) t)
 
-@[expose] public def area (D : Desk X Y) (x a : X) (y : Y) (J : ℝ) : ℝ :=
-  ∫ t in Ioi 0, D.gain x a y J t
+@[expose]
+public def area (D : Desk X Y) (x a : X) (y : Y) (J : ℝ) : ℝ := ∫ t in Ioi 0, D.gain x a y J t
 
 private lemma wedge_bound (hx : D.Control K x) (ha : D.Control K a)
     (hy : D.rev.Control K y) (hb : D.rev.Control K b) (hJ : 2 ≤ J) :
@@ -216,7 +217,8 @@ private lemma wedge_bound (hx : D.Control K x) (ha : D.Control K a)
   linear_combination m + n
 
 /-- Mixed difference at second scale. -/
-@[expose] public def rect (D : Desk X Y) (x a : X) (y b : Y) (J : ℝ) : ℝ :=
+@[expose]
+public def rect (D : Desk X Y) (x a : X) (y b : Y) (J : ℝ) : ℝ :=
   D.err x y J + D.err a b J - D.err a y J - D.err x b J
 
 public lemma rect_T (D : Desk X Y) (x a : X) (y b : Y) (J : ℝ) :
@@ -232,8 +234,8 @@ private lemma rect_split (D : Desk X Y) (x a : X) (y b : Y) (J : ℝ) :
   simp only [wedge, gain, Plate.path_zero, sup_comm a x, sup_comm b y]
   ring
 
-@[expose] public def size (D : Desk X Y) (x a : X) (y : Y) (J : ℝ) : ℝ :=
-  D.area x a y J + D.area a x y J
+@[expose]
+public def size (D : Desk X Y) (x a : X) (y : Y) (J : ℝ) : ℝ := D.area x a y J + D.area a x y J
 
 public lemma Control.rect_le_size (hx : D.Control K x) (ha : D.Control K a)
     (hy : D.rev.Control K y) (hb : D.rev.Control K b) (hJ : 2 ≤ J) :

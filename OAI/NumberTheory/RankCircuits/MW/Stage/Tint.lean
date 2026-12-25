@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Debit
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.MW
 open NSA Growth HX HX.Obj Square Square.Curve
 open scoped Square.CastFees
 
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Stage
@@ -19,8 +18,6 @@ open Tariff
 open scoped Bounds
 
 variable {z : Station} (S : Stage z)
-variable [PlaceAPI]
-variable [SQ.Passage]
 
 
 open Desk
@@ -58,7 +55,6 @@ theorem clip_eq {x} (h : S.r.Mod x) : S.clip x = z.G.res x := by
   rw [max_eq_right (by trop),min_eq_right (by trop)]
 
 def fee (D : Tariff z.k) := S.clip (S.amount D)
-@[legal] theorem legal_fee : Legal S.fee := by unfold fee; legal
 
 variable {S} {D E : Tariff z.k}
 theorem Modest.fee_eq (d : S.Modest D) : S.fee D = z.G.res (S.amount D) :=

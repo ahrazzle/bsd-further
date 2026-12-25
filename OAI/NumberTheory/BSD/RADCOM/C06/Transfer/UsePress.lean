@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Press
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PrintDeck
@@ -94,21 +95,21 @@ theorem reads {k : Deck C W P} (pr : h.Prints k) {x : Movie k E}
   rw [h.Y_X b.l A, ← h.strict.mul,eqη,hx.view (offset_width hB) row,hx.view (offset_width both) row]
   exact h.view_mul π sl sr b.disj hA hB hv ..
 
+include h in
+public theorem supplied [C.Ranked] :
+    ∃ Y z, Supplied b (d.window b.s) Y F z := by
+  obtain ⟨k, pr, pads⟩ := h.printed_deck
+  obtain ⟨_, x, hx, star⟩ := h.studio.2 k pads
+  refine ⟨h.Y, fun S => (x.frame S).window b.s,
+    h.Y_std, fun _ _ => h.Y_mul .., h.Y_triangle,
+    fun S => (star S).valid.basic _, ?_, ?_,
+    fun _ {_ _} hp hA => h.print_wall pr hx _ hA hp, h.reads pr hx⟩
+  · intro S t ht
+    exact congrFun (star S).cost (CashIdx.price b.s t ht)
+  · intro S A hA
+    exact congrArg (fun G => Map.ob G S) (pr hA).symm
+
 end Press
 end
-
-public theorem use_press : UsePress where
-  use := by
-    intro W _ P _ E C _ _ _ _ _ _ _ b M _ d q r F _ _ _ h
-    obtain ⟨k,pr,pads⟩ := h.printed_deck
-    obtain ⟨_,x,hx,star⟩ := h.studio.2 k pads
-    refine ⟨h.Y, fun S => (x.frame S).window b.s,
-      h.Y_std,fun _ _ => h.Y_mul ..,h.Y_triangle,
-      fun S => (star S).valid.basic _,?_,?_,
-      fun _ {_ _} hp hA => h.print_wall pr hx _ hA hp,h.reads pr hx⟩
-    · intro S t ht
-      exact congrFun (star S).cost (CashIdx.price b.s t ht)
-    · intro S A hA
-      exact congrArg (fun G => Map.ob G S) (pr hA).symm
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

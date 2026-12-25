@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
@@ -17,10 +18,13 @@ open scoped Topology
 
 variable {ι : Type*}
 
-/-- A limit map from a family of bounded lattices with length to a complete rank lattice.
+/--
+A limit map from a family of bounded lattices with length to a complete rank lattice.
 Preserves lattice operations and reads off the limit of lengths, after a common nonnegative
-length multiplier `r i` at each component. Not assumed surjective. -/
-structure RankCone (l : Filter ι)
+length multiplier `r i` at each component. Not assumed surjective.
+-/
+structure RankCone
+    (l : Filter ι)
     (L : ι → Type*) [∀ i, ValLat (L i)] [∀ i, BoundedOrder (L i)]
     (M : Type*) [RankLat M]
     (r : ι → ℝ := fun _ => 1) where

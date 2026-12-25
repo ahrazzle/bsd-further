@@ -25,13 +25,7 @@ instance : CoeFun (HGridEnd n) (fun _ => HGrid n → HGrid n) := ⟨HGridEnd.eva
 instance : CoeFun (HGridAut n) (fun _ => HGrid n → HGrid n) := ⟨HGridAut.eval⟩
 
 instance : Zero (HGridEnd n) := ⟨★(0)⟩
-instance : Add (HGridEnd n) := ⟨fun f g => ★(f + g)⟩
-instance : Neg (HGridEnd n) := ⟨fun f => ★(-f)⟩
-instance : Sub (HGridEnd n) := ⟨fun f g => ★(f - g)⟩
 
-/-- Additive notation as for `AddAut`: addition = composition. -/
-instance : Add (HGridAut n) := ⟨fun f g => ★(f + g)⟩
-instance : Zero (HGridAut n) := ⟨★(0)⟩
 instance : Neg (HGridAut n) := ⟨fun f => ★(-f)⟩
 
 @[internal] def gridComp (f g : HGridEnd n) : HGridEnd n := ★(f.comp g)

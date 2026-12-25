@@ -17,18 +17,16 @@ open scoped BigOperators
 
 open _root_.OAI.NumberTheory.EllipticRank.Inv
 
-variable {C : Catalog.{0,0} (t.g r)}
+variable {C : Catalog.{0, 0} (t.g r)}
 
 /-- Ordinary pile supply for primitives. -/
-abbrev Supplier (t : Theater) (r : Shard) (C : Catalog.{0,0} (t.g r)) :=
-  ∀ k, Pile t r (C.shape k)
+abbrev Supplier (t : Theater) (r : Shard) (C : Catalog.{0, 0} (t.g r)) := ∀ k, Pile t r (C.shape k)
 
 namespace Supplier
 variable (m : Supplier t r C) (d : Coupon C R)
 
 -- Pull noise wiring into the beam interface.
-abbrev adapt {g : Grid} (a : Shape g) {x y : Shape g} (e : x.Iso y) :
-    (a.prod y).Hom (a.prod x) :=
+abbrev adapt {g : Grid} (a : Shape g) {x y : Shape g} (e : x.Iso y) : (a.prod y).Hom (a.prod x) :=
   ((LinearEquiv.refl _ a.Sig).prodCongr e.symm).toLinearMap
 
 /-- Realize coupon noise with independent piles. -/

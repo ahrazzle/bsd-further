@@ -21,8 +21,7 @@ lemma red_dvd {x : ℤ_[p]} (h : 𝔯 p x = 0) : 𝔭 p ∣ x :=
 variable {R : Type} [AddCommGroup R] [Module ℤ_[p] R]
 
 /-- Cauchy difference with twisting scalar. -/
-def diff (r : G p → ℤ_[p]) (y : G p → R) (g h) :=
-  y (g*h) - y g - r g • y h
+def diff (r : G p → ℤ_[p]) (y : G p → R) (g h) := y (g * h) - y g - r g • y h
 
 lemma diff_sub (r : G p → ℤ_[p]) (x y : G p → R) (g h) :
     diff r (x-y) g h = diff r x g h - diff r y g h := by
@@ -37,7 +36,7 @@ variable [TopologicalSpace R]
 structure Sight (S T : Submodule ℤ_[p] R) where
   see : R → F p
   cont : ContinuousOn see S
-  add {x y} : x ∈ S → y ∈ S → see (x+y) = see x + see y
+  add {x y} : x ∈ S → y ∈ S → see (x + y) = see x + see y
   scale (c : ℤ_[p]) {x} : x ∈ S → see (c • x) = 𝔯 p c * see x
   kills {x} : x ∈ S → x ∈ T → see x = 0
 
@@ -88,22 +87,14 @@ private lemma continuous (fg : S.FG) (f : S →+ F p) : Continuous f := by
   let K : Submodule ℤ_[p] S :=
     { f.ker with
       smul_mem' := fun c _ (h : _ = 0) => show _ = 0 by rw [linear,h,mul_zero] }
-  have closed := (Submodule.isCompact_of_fg (IsNoetherian.noetherian K)).isClosed
-  rw [continuous_iff_isClosed]
-  intro V _
-  let J := V ∩ Set.range f
-  choose y hy using fun a : J => a.property.2
-  have e : f ⁻¹' V = ⋃ a, (fun x => x - y a) ⁻¹' (K : Set S) := by
-    ext x
-    rw [Set.mem_iUnion]
-    constructor
-    · intro hx
-      exact ⟨⟨f x,hx,x,rfl⟩,show _ = 0 by rw [map_sub,hy,sub_eq_zero]⟩
-    · rintro ⟨a,(ha : _ = 0)⟩
-      rw [map_sub,hy,sub_eq_zero] at ha
-      exact show f x ∈ V from ha.symm ▸ a.property.1
-  rw [e]
-  exact isClosed_iUnion_of_finite fun a => closed.preimage (continuous_id.sub continuous_const)
+  have closed : IsClosed (f.ker : Set S) :=
+    (Submodule.isCompact_of_fg (IsNoetherian.noetherian K)).isClosed
+  -- The kernel is closed of finite index, hence open.
+  have := AddSubgroup.finiteIndex_ker f
+  have o := f.ker.isOpen_of_isClosed_of_finiteIndex closed
+  refine continuous_of_continuousAt_zero f ?_
+  exact continuousAt_const.congr
+    (Filter.mem_of_superset (o.mem_nhds f.ker.zero_mem) fun x hx => ((map_zero f).trans (hx : f x = 0).symm))
 
 lemma detect (fg : S.FG) (span : ∀ x ∈ S, 𝔭 p • x ∈ T)
     {x} (hx : x ∈ S) (h : ∀ s : Sight S T, s.see x = 0) : x ∈ T := by

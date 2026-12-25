@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.BinaryForm
 public import OAI.NumberTheory.BSD.RADCOM.C15.ChargeBlocks
@@ -34,16 +35,13 @@ def cost (E : Curve) := 9 + |pencilCost E|
 
 def tick : ℚ := 1 / (d.deg * F.h)
 
-def raw : E.world.Fn :=
-  binary F.f F.h (d.pencil E i false) (d.pencil E i true)
+def raw : E.world.Fn := binary F.f F.h (d.pencil E i false) (d.pencil E i true)
 
 def tickMult : LitMult E := bake (F.raw d E i) (F.tick d)
 
-def word (l : List (Option KB)) : LitMult E :=
-  (l.map fun α => d.ell E i α (F.tick d)).prod
+def word (l : List (Option KB)) : LitMult E := (l.map fun α => d.ell E i α (F.tick d)).prod
 
-abbrev tickKey : Key E :=
-  ⟨(QMat.unitRow i).sq, F.tickMult d E i⟩
+abbrev tickKey : Key E := ⟨(QMat.unitRow i).sq, F.tickMult d E i⟩
 
 lemma cost_pos : 0 < cost E := by unfold cost; positivity
 
@@ -88,15 +86,14 @@ lemma nice {d : Coord} {E : Curve} {i : ℕ} (hi : d.Sound E i) :
     (by simpa using Real.add_one_le_exp (F.h:ℝ))
 
 lemma good [Arithmetic] {d : Coord} {E : Curve} {i : ℕ} (hi : d.Sound E i) :
-    Good (QMat.unitRow i).sq (F.tickMult d E i) (cost E) := by
+    Good (QMat.unitRow i).sq (F.tickMult d E i) (cost E / d.deg) := by
   rw [← F.paid d i]
   refine (good_bake (hi.standard.nsmul _) (F.nice hi) (F.tick_pos d).le).mono ?_
   rw [← mul_assoc]
-  refine mul_le_of_le_one_left (cost_pos E).le ?_
-  have h : F.tick d * F.h ≤ 1 := by
-    rw [F.tick_h]
-    exact one_div_le_one_div_of_le zero_lt_one (by exact_mod_cast d.pos) |>.trans_eq (one_div_one)
-  exact_mod_cast h
+  have ht : (F.tick d : ℝ) * F.h = 1 / (d.deg : ℝ) := by
+    have h := congrArg (fun x : ℚ => (x : ℝ)) (F.tick_h d)
+    simpa using h
+  rw [ht, one_div, inv_mul_eq_div]
 
 lemma word_apply (l D) :
     F.word d E i l D = (l.map (d.form E i)).prod ^ k (F.tick d) D := by

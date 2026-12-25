@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Anechoic
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Crosstalk
@@ -16,8 +17,8 @@ theorem sounding [Spectrum.WAPI] : Sounding := by
   intro z laws E T I _ _ s w hw c x hx p A X h v
   let := Fintype.ofFinite T
   let := Fintype.ofFinite I
-  obtain ⟨d,y,hy,vol,baffled⟩ := anechoic (I := I) E s w
-  obtain ⟨upper,lower⟩ := quayside h (baffled v)
+  obtain ⟨d, y, hy, vol, baffled⟩ := anechoic (I := I) E s w
+  obtain ⟨upper, lower⟩ := quayside h (baffled v)
   constructor
   · refine (compare_fee A X v hw hx hy).trans (add_le_add upper ?_)
     exact mul_le_mul_of_nonneg_left (by linarith [taper_nonneg s I]) z.scanTime_nonneg

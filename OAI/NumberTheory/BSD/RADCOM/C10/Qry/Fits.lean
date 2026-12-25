@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Star
@@ -25,7 +26,6 @@ lemma singleton [Subsingleton ι] {x : ℝ} (hx : 0 ≤ x) :
     Fits (fun _ : ι => 0) (fun _ => x) x :=
   ⟨fun _ => le_rfl, fun _ => hx, fun _ => zero_add _ |>.le,
     fun _ _ he => (he (Subsingleton.elim _ _)).elim⟩
-
 
 private lemma sep {x y z t : ℝ} (hyz : y ≤ z) : Disjoint (Set.Ico x y) (Set.Ico z t) :=
   Set.disjoint_left.mpr fun _ h₁ h₂ => h₁.2.not_ge (hyz.trans h₂.1)
@@ -55,7 +55,6 @@ lemma append {lo' w' : κ → ℝ} {h' : ℝ} (H : Fits lo w h) (H' : Fits lo' w
       exact Set.disjoint_left.mp (H'.disjoint (i := i) (j := j)
         (fun hij => he (hij ▸ rfl))) hx (by constructor <;> linarith)
 
-
 lemma pack [Fintype ι] (hw : ∀ i, 0 ≤ w i) (hh : ∑ i, w i ≤ h) : ∃ lo, Fits lo w h := by
   let := LinearOrder.lift' (Fintype.equivFin ι) (Fintype.equivFin ι).injective
   let s (i : ι) := Finset.univ.filter (· < i)
@@ -75,7 +74,6 @@ lemma pack [Fintype ι] (hw : ∀ i, 0 ≤ w i) (hh : ∑ i, w i ≤ h) : ∃ lo
       exact fun h => h.elim (· ▸ hij) (·.trans hij)
     intro i j he
     exact (lt_or_gt_of_ne he).elim (fun h => sep (hsep h)) (fun h => (sep (hsep h)).symm)
-
 
 /-- Reserve an initial portion for the extra index. -/
 lemma pack_extra [Fintype ι] {x : ℝ} (hw : ∀ i, 0 ≤ w i) (hx : 0 ≤ x)

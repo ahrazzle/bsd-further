@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Algebra.Rat
@@ -39,10 +40,10 @@ lemma jet (g : ℚ[X][X]) (f : R →+* S) (t y : R) :
 
 structure Forecast (g : ℚ[X][X]) : Prop where
   monic : g.Monic
-  simple : ∀ {k : Type} [Field k] [Algebra ℚ k] (z : k),
-    (sail g 0).eval z = 0 → (derivative (sail g 0)).eval z ≠ 0
-  obstruct : ∀ {K : Type} [Field K] [CharZero K] [IsAlgClosed K] (p : K[X]),
-    (sail g X).eval p ≠ 0
+  simple
+    : ∀ {k : Type} [Field k] [Algebra ℚ k] (z : k),
+      (sail g 0).eval z = 0 → (derivative (sail g 0)).eval z ≠ 0
+  obstruct : ∀ {K : Type} [Field K] [CharZero K] [IsAlgClosed K] (p : K[X]), (sail g X).eval p ≠ 0
 
 lemma splice (n : ℕ) {t y : R}
     (root : (sail g t).eval y = 0)
@@ -57,7 +58,6 @@ lemma splice (n : ℕ) {t y : R}
     let e := (sail g X).eval p
     have he : e.eval t = 0 := by
       simpa [hp, root] using follow g (evalRingHom t) X p
-
     let h := (derivative (sail g X)).eval p
     have hh : h.eval t * z = 1 := by
       have : h.eval t = (derivative (sail g t)).eval y := by
@@ -92,7 +92,6 @@ lemma cable (h : Forecast g) {τ : R} (small : residue R τ = 0) (n : ℕ) :
       ∃ p ∈ s, τ^n ∣ p.eval t - y := by
   classical
   let f : (ResidueField R)[X] := sail g 0
-
   have vanish {t : R} (d : τ ∣ t) : residue R t = 0 := by
     simpa [small] using map_dvd (residue R) d
   have root {t y : R} (d : τ ∣ t) (e : (sail g t).eval y = 0) :
@@ -112,7 +111,6 @@ lemma cable (h : Forecast g) {τ : R} (small : residue R τ = 0) (n : ℕ) :
     obtain ⟨t₀,y₀,d₀,e₀,r₀⟩ := l
     obtain ⟨p,hp,dv⟩ := splice n e₀ ((residue_ne_zero_iff_isUnit _).mp (u d₀ e₀))
     refine ⟨p, fun t y d e r => ?_⟩
-
     have hz : residue R (p.eval t) = residue R y := by
       rw [r,←r₀,←hp,←eval_map_apply,←eval_map_apply,vanish d,vanish d₀]
     refine dvd_trans (pow_dvd_pow_of_dvd (dvd_sub d d₀) _) (dvd_trans ?_ (near e (u d e) hz))
@@ -149,9 +147,7 @@ lemma reef (h : Forecast g) (p : K[X]) :
     have e := follow g (mapRingHom (algebraMap K (AlgebraicClosure K))) X p
     rw [bad,map_zero,coe_mapRingHom,map_X] at e
     exact h.obstruct _ e.symm
-  refine (Polynomial.finite_setOfPred_isRoot hn).eventually_cofinite_notMem.mono ?_
-  intro t nt e
-  apply nt
+  refine (Polynomial.finite_setOfPred_isRoot hn).eventually_cofinite_notMem.mono fun t nt e => nt ?_
   change eval t ((sail g X).eval p) = 0
   simpa [e] using follow g (evalRingHom t) X p
 
@@ -168,7 +164,6 @@ lemma cast_off (h : Forecast g) (i : R →+* K)
     intro p _
     obtain ⟨q,hq⟩ := clip L τ ne p
     simpa only [hq] using inj.tendsto_cofinite.eventually (reef h q)
-
   refine ev.mono (fun j hj y hy e => ?_)
   obtain ⟨p,hp,w⟩ := hs _ _ (dvd_mul_right ..) e
   apply hj p hp

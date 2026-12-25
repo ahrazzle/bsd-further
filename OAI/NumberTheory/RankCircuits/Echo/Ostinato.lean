@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Smaller
 public import OAI.NumberTheory.RankCircuits.Lens.LocalNat
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square.Prism
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 variable {G : Scale}

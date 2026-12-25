@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.RenderAPI
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Grid
@@ -14,8 +15,6 @@ Structural matches from degree inequalities; see `Integral.move`.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Carpet.Render
 
-open Sheet OAI.NumberTheory.HeckeWeil.AR
-
 variable {S : Studio} {P : Carpet S} {G : Sheet} [G.Tensor] [G.Rectangle] [G.Length]
 variable (R : P.Render G) {A B C : S.Obj}
 
@@ -23,16 +22,16 @@ def shell : Shell G where
   F := Σ A, R.Link A
   Ok := fun _ => True
   η a := R.ob a.2
-  plus a b := ⟨_,R.plus a.2 b.2⟩
+  plus a b := ⟨_, R.plus a.2 b.2⟩
   ok_plus _ _ := trivial
   eta_plus a b := R.ob_plus a.2 b.2
 
 def shellBox : R.shell.Box R.shell R.shell where
-  box a b := ⟨_,R.mul a.2 b.2⟩
+  box a b := ⟨_, R.mul a.2 b.2⟩
   ok _ _ := trivial
   eta_box a b := R.ob_mul a.2 b.2
 
-def frame (l : R.Link A) : R.shell.F := ⟨_,l⟩
+def frame (l : R.Link A) : R.shell.F := ⟨_, l⟩
 
 lemma frame_ok (l : R.Link A) : R.shell.Ok (R.frame l) := trivial
 lemma frame_eta (l : R.Link A) : R.shell.η (R.frame l) = R.ob l := rfl
@@ -48,7 +47,8 @@ lemma exists_frame (a : R.shell.F) : ∃ A, ∃ l : R.Link A, R.frame l = a := �
 def chart : Chart R.shell ℝ where
   D a := {
     Reg := fun X => X ≤ (R.ob a.2).full ∧ P.Reg (R.back a.2 X)
-    deg := fun X => P.deg (R.back a.2 X) }
+    deg := fun X => P.deg (R.back a.2 X)
+  }
 
 section
 variable (l : R.Link A)

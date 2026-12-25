@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Mirror
@@ -24,13 +25,15 @@ local instance abInst : m.cat.Ab where
   incl X V _ := m.arr <| (m.ob.symm X).proj (m.orth (m.ob.symm X) V)
   incl_tgt X V _ := by rw [m.laws.tgt_back, Ob.src_proj, Equiv.apply_symm_apply]
   incl_mono X V _ := (m.laws.mono_back _).mpr (Ob.epi_proj ..)
-  incl_im X V h := by rw [← m.laws.perp_ker, Ob.src_proj, Ob.ker_proj (m.laws.orth_le ..),
-    m.laws.perp_orth, Equiv.apply_symm_apply, inf_of_le_left h]
+  incl_im X V h := by
+    rw [← m.laws.perp_ker, Ob.src_proj, Ob.ker_proj (m.laws.orth_le ..), m.laws.perp_orth,
+      Equiv.apply_symm_apply, inf_of_le_left h]
   proj X V _ := m.arr <| (m.ob.symm X).incl (m.orth (m.ob.symm X) V)
   proj_src X V _ := by rw [m.laws.src_back, Ob.tgt_incl, Equiv.apply_symm_apply]
   proj_epi X V _ := (m.laws.epi_back _).mpr (Ob.mono_incl ..)
-  proj_ker X V h := by rw [← m.laws.perp_im, Ob.tgt_incl, Ob.im_incl (m.laws.orth_le ..),
-    m.laws.perp_orth, Equiv.apply_symm_apply, inf_of_le_left h]
+  proj_ker X V h := by
+    rw [← m.laws.perp_im, Ob.tgt_incl, Ob.im_incl (m.laws.orth_le ..), m.laws.perp_orth,
+      Equiv.apply_symm_apply, inf_of_le_left h]
 
 lemma arr_incl (X U) : m.arr (X.incl U) = (m.ob X).proj (m.perp X U) := by
   change _ = m.arr ((m.ob.symm (m.ob X)).incl (m.orth _ (_ ⊓ _)))
@@ -106,14 +109,14 @@ local instance tensorInst : m.cat.Tensor where
   braid_nat f g := by
     obtain ⟨f, rfl⟩ := m.arr.surjective f
     obtain ⟨g, rfl⟩ := m.arr.surjective g
-    rw [m.laws.tgt_back, m.laws.tgt_back, m.laws.src_back, m.laws.src_back,
-      braid_ob, braid_ob, mul_arr, mul_arr, ← m.laws.back_comp, ← m.laws.back_comp, Ob.swap_nat]
+    rw [m.laws.tgt_back, m.laws.tgt_back, m.laws.src_back, m.laws.src_back, braid_ob, braid_ob,
+      mul_arr, mul_arr, ← m.laws.back_comp, ← m.laws.back_comp, Ob.swap_nat]
   braid_mul X Y Z := by
     obtain ⟨X, rfl⟩ := m.ob.surjective X
     obtain ⟨Y, rfl⟩ := m.ob.surjective Y
     obtain ⟨Z, rfl⟩ := m.ob.surjective Z
-    rw [mul_ob, braid_ob, braid_ob, braid_ob, ← m.laws.arr_id, ← m.laws.arr_id,
-      mul_arr, mul_arr, ← m.laws.back_comp, Ob.swap_mul_right]
+    rw [mul_ob, braid_ob, braid_ob, braid_ob, ← m.laws.arr_id, ← m.laws.arr_id, mul_arr, mul_arr,
+      ← m.laws.back_comp, Ob.swap_mul_right]
 
 end Monoid
 end Tensor
@@ -130,14 +133,12 @@ local instance biInst [C.Tensor] [C.Biexact] : m.cat.Biexact where
     rw [← m.laws.arr_id, mul_arr, mul_arr, m.laws.exact_back]
     exact Biexact.flat X ((m.laws.exact_back ..).mp h)
 
-local instance rectInst [C.Tensor] [C.Ab] [C.Biexact] : m.cat.Rectangle :=
-  regRectangle _
+local instance rectInst [C.Tensor] [C.Ab] [C.Biexact] : m.cat.Rectangle := regRectangle _
 
 section Charge
 variable (q : C.Charge)
 
-def price (X V) :=
-  q.obj (m.ob.symm X) - q (m.orth (m.ob.symm X) V)
+def price (X V) := q.obj (m.ob.symm X) - q (m.orth (m.ob.symm X) V)
 
 def charge : m.cat.Charge :=
   Charge.ofFiber (m.price q)
@@ -151,8 +152,7 @@ def charge : m.cat.Charge :=
       obtain ⟨f, rfl⟩ := m.arr.surjective f
       unfold price
       rw [m.laws.src_back, m.laws.tgt_back, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-        m.laws.orth_map, m.laws.orth_inf, m.laws.orth_ker,
-        q.comap, sup_comm _ f.im]
+        m.laws.orth_map, m.laws.orth_inf, m.laws.orth_ker, q.comap, sup_comm _ f.im]
       have e := q.arr_add_ker f
       rw [Charge.arr] at e
       linear_combination -q.val f.im (m.orth f.tgt U) - e)
@@ -171,11 +171,12 @@ section Length
 variable [C.Length]
 
 local instance lengthInst : m.cat.Length :=
-  (m.charge (Length.charge C)).toLength (Charge.mono_of_fiber _ (by
-    intro X U V h hV
-    obtain ⟨X, rfl⟩ := m.ob.surjective X
-    rw [m.charge_eval _ (h.trans hV), m.charge_eval _ hV]
-    exact sub_le_sub_left (Length.mono (m.laws.orth_anti _ h)) _))
+  (m.charge (Length.charge C)).toLength
+    (Charge.mono_of_fiber _ (by
+      intro X U V h hV
+      obtain ⟨X, rfl⟩ := m.ob.surjective X
+      rw [m.charge_eval _ (h.trans hV), m.charge_eval _ hV]
+      exact sub_le_sub_left (Length.mono (m.laws.orth_anti _ h)) _))
 
 lemma len_eval {X V} (h : V ≤ (m.ob X).full) :
     len V = X.rk - len (m.orth X V) := m.charge_eval (Length.charge C) h
@@ -192,8 +193,10 @@ local instance rankedInst [C.Ranked] : m.cat.Ranked :=
     intro X U V h hV
     obtain ⟨X, rfl⟩ := m.ob.surjective X
     rw [m.len_eval (h.le.trans hV), m.len_eval hV]
-    exact sub_lt_sub_left (Ranked.strict <| lt_of_le_not_ge (m.laws.orth_anti _ h.le)
-      (mt (m.laws.orth_le_orth_iff hV).mp h.not_ge)) _)
+    exact sub_lt_sub_left
+      (Ranked.strict <|
+        lt_of_le_not_ge (m.laws.orth_anti _ h.le) (mt (m.laws.orth_le_orth_iff hV).mp h.not_ge))
+      _)
 
 lemma dist_perp {X U U'} (h : U ≤ X.full) (h' : U' ≤ X.full) :
     dist (m.perp X U) (m.perp X U') = dist U U' := by
@@ -207,17 +210,15 @@ local instance completeInst [C.Complete] : m.cat.Complete :=
     intro X
     obtain ⟨X, rfl⟩ := m.ob.surjective X
     let f (U : Set.Iic X.full) := m.perp X U
-    have iso : Isometry f :=
-      Isometry.of_dist_eq fun U U' ↦ m.dist_perp U.prop U'.prop
+    have iso : Isometry f := Isometry.of_dist_eq fun U U' ↦ m.dist_perp U.prop U'.prop
     have := Complete.complete X.full
     have r : Set.range f = Set.Iic (m.ob X).full :=
-      Set.Subset.antisymm
-        (Set.range_subset_iff.mpr fun _ => m.laws.perp_le ..)
+      Set.Subset.antisymm (Set.range_subset_iff.mpr fun _ => m.laws.perp_le ..)
         (fun V h => ⟨⟨_, m.laws.orth_le X V⟩, m.laws.perp_orth_eq h⟩)
     exact r ▸ iso.isUniformInducing.isComplete_range)
 
-local instance prodInst [C.Tensor] [C.Ab] [C.Biexact] [C.Rectangle] [C.ProductLength] :
-    m.cat.ProductLength := by
+local instance prodInst [C.Tensor] [C.Ab] [C.Biexact] [C.Rectangle] [C.ProductLength]
+    : m.cat.ProductLength := by
   refine ProductLength.ofArr ?_ ?_
   · rw [m.one_arr, m.len_arr, Arr.len_one]
   · intro f g
@@ -254,10 +255,11 @@ end Mirror
 
 /-- Equipping the strict mirror. -/
 public theorem BackAPI.proved [MirrorExists] : BackAPI where
-  laws C := (BackKit.pick C).property (by
-    obtain ⟨m, h⟩ := MirrorExists.mirror C
-    let : Fact m.Laws := ⟨h⟩
-    exact ⟨_, m.kit_laws⟩)
+  laws C :=
+    (BackKit.pick C).property (by
+      obtain ⟨m, h⟩ := MirrorExists.mirror C
+      let : Fact m.Laws := ⟨h⟩
+      exact ⟨_, m.kit_laws⟩)
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Sheet

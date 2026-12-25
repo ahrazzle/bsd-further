@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Duet
@@ -52,8 +53,8 @@ def Airy (r : Dance G A) (Q : Subgroup G) := r.fixed Q ≤ (r.sweep Q).range
 
 def breeze (r : Dance G A) (Q : Subgroup G) (f : A →+ B) : A →+ Q → B where
   toFun x g := f (r g x)
-  map_zero' := funext fun _ ↦ by rw [map_zero,map_zero]; rfl
-  map_add' := fun _ _ ↦ funext fun _ ↦ by rw [map_add,map_add]; rfl
+  map_zero' := funext fun _ ↦ by rw [map_zero, map_zero]; rfl
+  map_add' := fun _ _ ↦ funext fun _ ↦ by rw [map_add, map_add]; rfl
 
 omit [Finite G] in
 lemma breeze_apply (x : A) (g : Q) (f : A →+ B) :
@@ -110,7 +111,6 @@ lemma Airy.bij (e : r.Airy Q) (ord : Nat.card Q = p)
 lemma Airy.contract (e : r.Airy Q) (ord : Nat.card Q = p) (h : Pale p A) [Fintype Q] :
     ∃ m : A →+ A, ∀ x, ∑ g : Q, r g (m (r (g.val)⁻¹ x)) = x := by
   obtain ⟨f,hf⟩ := h.left (r.fixed Q).subtype_injective
-  let b := r.breeze Q f
   have bij := e.bij ord h hf
   obtain ⟨s,hs⟩ := h.right bij.surjective
   let k : A →+ Q → r.fixed Q :=
@@ -152,13 +152,6 @@ lemma Airy.duet_right (e : s.Airy Q) (ord : Nat.card Q = p) (h : Pale p B) (r : 
   refine Eq.trans ?_ (hm (f x))
   exact Finset.sum_congr rfl fun g _ ↦ by
     rw [duet_apply,AddMonoidHom.comp_apply,(duet_fix _ _).mp (hf _ (Q.inv_mem g.2))]
-
-lemma Airy.pull (e : s.Airy Q) (u : r.Sync s i) (bij : Bijective i) :
-    r.Airy Q := by
-  intro a ha
-  obtain ⟨x,hx⟩ := e (u.map_fixed ha)
-  obtain ⟨y,rfl⟩ := bij.surjective x
-  exact ⟨y,bij.injective ((u.map_sweep Q y).trans hx)⟩
 
 lemma Airy.push (e : r.Airy Q) (u : r.Sync s i) (bij : Bijective i) :
     s.Airy Q := by

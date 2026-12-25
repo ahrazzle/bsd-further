@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Transit
@@ -11,11 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
-
-variable [PlaceAPI]
 
 def Bid (a : (z.Pool s).Aut) (f : z.k.Iris → z.k.Gal → ActorMat z.E) :=
   Low s ∧ ∃ w, z.Fueled s w ∧ z.poolDrive s w = a ∧
@@ -71,7 +68,7 @@ variable (C : Course z)
 theorem bid : Bid (C.insert s) (fun i σ => dock C.duet C.gamma C.base C.y (i.up σ)) :=
   C.clearance.bid_out l (C.board_apply _)
 
-omit l [PlaceAPI] in
+omit l in
 theorem returner_apply (j σ) :
     C.torch.returner j σ = sky ((reel C.duet C.gamma).mat (tilt C.torch.c C.y σ j)) := by
   have e : C.torch.rock (iconst _ j) σ = iconst _ (tilt C.torch.c C.y σ j) := by

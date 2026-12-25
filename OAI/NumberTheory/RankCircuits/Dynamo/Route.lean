@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Staple
@@ -6,13 +7,9 @@ public import OAI.NumberTheory.RankCircuits.Dynamo.AlmostPrinciple
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Dynamo.RP
 open NSA hiding Solo
 open Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -23,7 +20,6 @@ abbrev nextSite := Zoom.final.next
 abbrev tip := Zoom.final.terminal
 abbrev tag := Zoom.final.tag 0
 
-@[legal] theorem legal_tag : Legal tag := by unfold tag; legal
 theorem on_tip : On tip := Zoom.final_good.terminal_on
 
 def wa (v : Site) := ρ (Zoom.final.dist 0 v).a
@@ -67,7 +63,6 @@ end OAI.NumberTheory.RankCircuits.Dynamo.RP
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA hiding Solo
 open Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -83,8 +78,6 @@ def route := D.run Zoom.final 0
 def charge (f : Fuel) (v : Site) := D.cost (tag f v)
 
 @[legal] theorem legal_route : Legal D.route := by unfold route; legal
-omit [A.BoxCompact] in
-@[legal] theorem legal_charge : Legal D.charge := by unfold charge; legal
 
 variable (f : Fuel) (X : V.Pt) {v : Site}
 

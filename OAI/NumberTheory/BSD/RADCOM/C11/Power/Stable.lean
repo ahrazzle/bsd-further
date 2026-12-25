@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
@@ -32,8 +33,6 @@ lemma form : D.Form B f.gr := let ⟨_, _, hb⟩ := h.slicing; hb.toForm
 lemma reindex (e : α ≃ γ) : BundleGrade (f.reindex e) (s ∘ e) A B :=
   let ⟨a, ha, hb⟩ := h.slicing
   ⟨h.valid.reindex e, h.base, a ∘ e, fun i => ha (e i), hb.reindex e⟩
-
-variable [Coh.ChartTheory]
 
 omit h in
 lemma exists_grade (hf : f.Valid) (hA : D.Form A f.base)
@@ -135,7 +134,7 @@ lemma reindex (e : α ≃ γ) : PackGrade (f.reindex e) (s ∘ e) P Q :=
   let ⟨a, ha, hb⟩ := h.slicing
   ⟨h.valid.reindex e, h.base, a ∘ e, fun i => ha (e i), hb.reindex e⟩
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 lemma ok (i) : P.SliceOK (f.cell i) := let ⟨_, ha, _⟩ := h.slicing; (ha i).ok
 
@@ -190,7 +189,7 @@ lemma amp {a b : D.G.Stack α} (w : f.Amp g a b)
       fun i => h'.over h (w.pr i) (ha.pr i)⟩
   exact h'.same (hs.unique hb)
 
-lemma compare [Coh.ChartTheory] (w : f.Over g f.base.id f.gr.id) (same : f.stack = g.stack)
+lemma compare (w : f.Over g f.base.id f.gr.id) (same : f.stack = g.stack)
     (ok : ∀ i, P.SliceOK (g.cell i))
     (tight : ∀ i, D.deg P.tgt (f.hi i) - D.deg P.tgt (f.lo i) =
       D.deg P.tgt (g.hi i) - D.deg P.tgt (g.lo i)) :

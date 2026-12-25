@@ -79,12 +79,6 @@ lemma cap_le (x : W.G.Cut) (t : ℝ) :
 
 end Integral
 
-lemma Below.cap (h : W.Below A B) (x : W.G.Cut) (t : ℝ) :
-    W.cap A x t ≤ W.cap B x t := by
-  obtain ⟨_,hr,l,e⟩ := h.left.exists_cap x t
-  rw [← e]
-  exact (add_le_add (h.deg_le hr) le_rfl).trans ((h.reg_iff.mp hr).le_cap l t)
-
 end
 
 /-- Saturated mono, using only consequences relevant to pressure. -/
@@ -160,12 +154,6 @@ include h
 
 lemma cap (x : W.G.Cut) (t : ℝ) :
     W.cap B (f.map x) t = W.cap A x t := h.capMono.cap x t
-
-lemma P (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D B).P (p.map f.map) t = (W.D A).P p t := by
-  have e := h.capMono.P_le (W.η.ob A).full p t
-  rwa [Arr.map_full h.on.src,h.iso.epi.im,h.on.tgt,
-    restrict_le_full,restrict_le_full] at e
 
 lemma cap_comap (y : W.G.Cut) (t : ℝ) :
     W.cap A (f.comap y) t = W.cap B y t := by

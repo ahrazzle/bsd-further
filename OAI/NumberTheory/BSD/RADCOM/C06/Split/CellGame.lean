@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Cell
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.DuelOps
@@ -71,7 +72,9 @@ lemma law_isom (b : Box A x y) {f} (i : W.Isom A B f) :
   · rw [i.on.src]; exact (b.lower t).right.le
 
 section
-variable {X : W.G.Ob} {α : Type*} [MeasurableSpace α] {L : Label X.End α}
+variable
+  {X : W.G.Ob} {α : Type*} [MeasurableSpace α]
+  {L : Label X.End α}
   (b : Box A x y) (h : L.IntegralOn A) (l : L.Stable x) (r : L.Stable y)
 
 include b h l r

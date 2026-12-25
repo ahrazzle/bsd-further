@@ -32,23 +32,23 @@ lemma le : R ≤ K := fun _ h => (c.mem.mp h).1
 lemma bound (hv : v ∈ V) (hx : x ∈ R) : v x ≤ 1 := (c.mem.mp hx).2 v hv
 
 lemma box : Box R :=
-  ⟨Span.one_le.mpr (c.mem.mpr ⟨c.safe.box.one_mem, fun _ _ => by mist only⟩),
+  ⟨Span.one_le.mpr (c.mem.mpr ⟨c.safe.box.one_mem, fun _ _ => by cash only⟩),
     Span.mul_le.mpr fun _ _ a b =>
       c.mem.mpr ⟨c.safe.box.mul_mem (c.le a) (c.le b),
-        fun _ hv => by mist only [c.bound hv a, c.bound hv b]⟩⟩
+        fun _ hv => by cash only [c.bound hv a, c.bound hv b]⟩⟩
 
 lemma unit (hv : v ∈ V) (hx : UnitAt R x) : v x = 1 := by
-  mist only [c.bound hv hx.mem, c.bound hv hx.inv_mem, hx.ne]
+  xtrop +cash only [c.bound hv hx.mem, c.bound hv hx.inv_mem, hx.ne]
 
 lemma unit_iff : UnitAt R x ↔ x ≠ 0 ∧ x ∈ K ∧ ∀ v ∈ V, v x = 1 :=
   ⟨fun h => ⟨h.ne, c.le h.mem, fun _ hv => c.unit hv h⟩,
     fun ⟨n,m,u⟩ =>
       ⟨n, c.mem.mpr ⟨m,fun _ hv => (u _ hv).le⟩,
-        c.mem.mpr ⟨c.safe.inv m, fun _ hv => by mist only [u _ hv]⟩⟩⟩
+        c.mem.mpr ⟨c.safe.inv m, fun _ hv => by cash only [u _ hv]⟩⟩⟩
 
 lemma cancel_pow {n : ℕ} (hn : 0 < n) (hx : x ∈ K) (p : x ^ n ∈ R) : x ∈ R := by
   refine c.mem.mpr ⟨hx, fun v hv => ?_⟩
-  mist only [c.bound hv p, hn]
+  lcash only [c.bound hv p, hn]
 
 lemma fraction (hx : x ∈ K) : ∃ a ∈ R, a ≠ 0 ∧ a*x ∈ R :=
   c.box.mem_frac.mp (c.field.symm ▸ hx)
@@ -73,7 +73,7 @@ lemma pole (hx : x ∈ K) (g : x ∉ R) : (poles V x).Nonempty :=
   Set.nonempty_iff_ne_empty.mpr fun e => g (c.poles_empty.mpr ⟨hx,e⟩)
 
 lemma poles_mul_subset (hx : x ∈ R) : poles V (x*y) ⊆ poles V y :=
-  fun _ ⟨hv,p⟩ => ⟨hv, by mist only [c.bound hv hx, p]⟩
+  fun _ ⟨hv,p⟩ => ⟨hv, by cash only [c.bound hv hx, p]⟩
 
 /-- Minimize pole sets; valuations are not assumed pairwise inequivalent. -/
 lemma minimize {ι : Type*} (f : ι → F) {s : Set ι} (hs : s.Nonempty)
@@ -97,13 +97,13 @@ lemma clear (d : Denom R s) (hx : x ∈ K) :
   refine ⟨a,ha,fun v hv g => ?_⟩
   by_contra! n
   refine g ⟨hv, fun b hb => (c.bound hv (d.le hb)).eq_or_lt.resolve_right fun lt => ?_⟩
-  have pos : 0 < (v (a*x))⁻¹ := by mist only [n]
+  have pos : 0 < (v (a*x))⁻¹ := by cash only [n]
   obtain ⟨k,hk⟩ := exists_pow_lt_of_lt_one pos lt
   specialize h (b^k * a) (d.mul (d.pow hb k) ha)
   rw [mul_assoc] at h
   have leak := (h (c.poles_mul_subset (d.le (d.pow hb k)))
     (mem_poles.mpr ⟨hv,n⟩)).2
-  mist only [leak, hk]
+  cash only [leak, hk]
 
 lemma den (d : Denom R s) : Cuts (incident V s) K (den R s) where
   safe := c.safe
@@ -115,13 +115,13 @@ lemma den (d : Denom R s) : Cuts (incident V s) K (den R s) where
     · intro h
       refine ⟨d.den_le_safe c.safe c.le h, fun v hv => ?_⟩
       obtain ⟨a,ha,w⟩ := d.mem.mp h
-      mist only [c.bound hv.1 w, hv.2 a ha]
+      cash only [c.bound hv.1 w, hv.2 a ha]
     · rintro ⟨hx,b⟩
       obtain ⟨a,ha,h⟩ := c.clear d hx
       refine mem_den ha (c.mem.mpr
         ⟨c.safe.box.mul_mem (c.le (d.le ha)) hx, fun v hv => ?_⟩)
       by_cases g : v ∈ incident V s
-      · mist only [c.bound hv (d.le ha), b v g]
+      · cash only [c.bound hv (d.le ha), b v g]
       · exact h v hv g
 
 lemma loc (p : PrimeAt R P) : Cuts (incident V (surround R P)) K (loc R P) :=
@@ -142,26 +142,27 @@ include na
 lemma mem_disk : x ∈ disk v ↔ v x ≤ 1 := by
   have : Mist.Ultra v := ⟨na⟩
   unfold disk
-  refine ⟨hull_induction (p := fun x => v x ≤ 1) (by mist only) ?_ (fun _ => id),
+  refine ⟨hull_induction (p := fun x => v x ≤ 1) (by cash only) ?_ (fun _ => id),
     fun h => mem_hull h⟩
   intro _ _ a b
-  mist only [a,b]
+  cash only [a,b]
 
 lemma mem_core : x ∈ core v ↔ v x < 1 := by
   have : Mist.Ultra v := ⟨na⟩
   unfold core
-  refine ⟨hull_induction (p := fun x => v x < 1) (by mist only) ?_ (fun _ => id),
+  refine ⟨hull_induction (p := fun x => v x < 1) (by cash only) ?_ (fun _ => id),
     fun h => mem_hull h⟩
   intro _ _ a b
-  mist only [a,b]
+  cash only [a,b]
 
 lemma local_disk : Local (disk v) (core v) where
-  box := ⟨Span.one_le.mpr ((mem_disk na).mpr (by mist only)),
-    Span.mul_le.mpr (by simp only [mem_disk na]; intro _ _; mist only)⟩
-  pocket := ⟨Span.mul_le.mpr (by simp only [mem_disk na, mem_core na]; intro _ _; mist only),
+  box := ⟨Span.one_le.mpr ((mem_disk na).mpr (by cash only)),
+    Span.mul_le.mpr (by simp only [mem_disk na]; intro _ _ a b; cash only [a,b])⟩
+  pocket := ⟨Span.mul_le.mpr (by
+      simp only [mem_disk na, mem_core na]; intro _ _ a b; cash only [a,b]),
     fun _ h => (mem_disk na).mpr ((mem_core na).mp h).le⟩
-  proper := by rw [Span.one_le, mem_core na]; mist only
-  inv := by simp only [mem_disk na, mem_core na]; intro _; mist only
+  proper := by rw [Span.one_le, mem_core na]; cash only
+  inv := by simp only [mem_disk na, mem_core na]; intro _ a b; cash only [a,b]
 
 end Disk
 

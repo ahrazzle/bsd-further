@@ -3,11 +3,12 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C15.AlignAPI
 public import OAI.NumberTheory.BSD.RADCOM.C15.AlignWidth
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAssociated
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Model
 import OAI.NumberTheory.BSD.RADCOM.LitMult.AlignmentTests
 import OAI.NumberTheory.BSD.RADCOM.Mix.Killing
 import OAI.NumberTheory.BSD.RADCOM.Mix.PacketTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
+import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 
 /-! Unary kernels and difference stability. -/
 
@@ -23,8 +24,7 @@ variable [W.Zonal] [M.Transfer] [BackAPI] [Arithmetic]
 
 /-- If a tick of wall vanishing implies literal vanishing at
 all scheme-test points, the wall kernel suffices. -/
-lemma wall_ker_le [SingleWall]
-    {b : Frame a} {g : HMat ℕ} {m : LitMult T.E}
+lemma wall_ker_le {b : Frame a} {g : HMat ℕ} {m : LitMult T.E}
     {v : QRow ℕ} (hv : b.Row v) (h1 : ∃ i, v () i = 1)
     {P} (hp : IsOfFinAddOrder P)
     (hr : 0 ≤ r) (hf : b.Fits A (r • v.sq))
@@ -33,20 +33,17 @@ lemma wall_ker_le [SingleWall]
       wall T.E .E v P r D z = 0 → m D z = 0) :
     (M.short b A (r • v.sq) (wall T.E .E v P r)).ker ≤ (M.short b A g m).ker :=
   M.ker_le hg hm hf (adm_wall _ hv.integral hp hr)
-    (SingleWall.imgLE hg.ok.mark.allowed hm.allowed hv.integral h1 hp hr hm.mem hz)
+    (LitKernel.single_imgLE hm.allowed hv.integral h1 hp hr hm.mem hz)
 
 variable [M.Action]
 
-lemma proof_bpacket [SingleWall] (h : p.OK A w) (hr : 0 ≤ r) (hle : d.deg*r < w)
-    {P : T.E.dyadic} :
+lemma proof_bpacket (h : p.OK A w) (hr : 0 ≤ r) (hle : d.deg*r < w) {P : T.E.dyadic} :
     M.bpacket p.fr A p.z P r ≤ (M.test p A d (d.label P.val) r).ker := by
   have hp := T.E.dyadic_le_tors P.property
   have hf := h.fits ((le_mul_of_one_le_left hr (by exact_mod_cast d.pos)).trans_lt hle)
   rw [bpacket, M.dualPacket_rat P p.row hr hf]
   exact M.wall_ker_le p.row ⟨p.z, by simp [QMat.unitRow_apply]⟩ hp hr hf (h.fits_coord hle)
     (d.adm_ell _ p.color_z _ hr) (d.kill_wall_label p.color_z hp hr)
-
-variable [Pencil]
 
 lemma proof_test_pair {x y} (h : p.OK A w) (hr : 0 ≤ r) (hs : 0 ≤ s)
     (hle : d.deg*(r+s) < w) (hne : x ≠ y) :
@@ -56,7 +53,8 @@ lemma proof_test_pair {x y} (h : p.OK A w) (hr : 0 ≤ r) (hs : 0 ≤ s)
   have g₁ := d.adm_ell T.E p.color_z x hr
   have g₂ := d.adm_ell T.E p.color_z y hs
   refine M.inf_ker_bot h₁ g₁ h₂ g₂
-    (Pencil.cover h.ok.width_mark h₁.width h₂.width ?_ g₁.mem g₂.mem (.of_forall (d.ell_bpf hne)))
+    (LitKernel.cover h.ok.width_mark h₁.width h₂.width ?_ g₁.mem g₂.mem
+      (.of_forall (d.ell_bpf hne)))
   rw [sub_sub, ← d.width_add]
   exact (h.fits_coord hle).mark.sub.pd
 
@@ -68,13 +66,12 @@ lemma proof_red_pair [M.Laws] {l t} (hp : T.E.Good l) (ht : 0 ≤ t)
   have h₁ := h.fits_coord ((show d.deg*r ≤ _ by gcongr; exact le_add_of_nonneg_right hs).trans_lt hle)
   have h₂ := h.fits_coord ((show d.deg*s ≤ _ by gcongr; exact le_add_of_nonneg_left hr).trans_lt hle)
   refine M.inf_ker_bot_at hp ht h₁ (d.adm_ell _ p.color_z _ hr) h₂ (d.adm_ell _ p.color_z _ hs)
-    (fun v => Pencil.cover_at hp t h.ok.width_mark h₁.width h₂.width ?_
+    (fun v => LitKernel.cover_at hp t h.ok.width_mark h₁.width h₂.width ?_
       (d.ell_small p.color_z hr v) (d.ell_small p.color_z hs v) (d.ell_unit p.color_z hr hs hp v))
   rw [sub_sub, ← d.width_add]
   exact (h.fits_coord hle).mark.sub.pd
 
 end
-
 
 section
 variable [W.Here] [M.Action] [BackAPI]

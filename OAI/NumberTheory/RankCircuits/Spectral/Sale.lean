@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -74,8 +75,7 @@ private lemma share_keys {n k : ℕ} (lt : k < 2 ^ n) (u : X → K) :
     exact Finset.prod_congr rfl fun i _ => by by_cases h : r i <;> simp [b,h]]
   exact mem_cards _ _
 
-def window (c : X → C) (y : I → X → K) :=
-  score c (fun _ : Unit => 1) y (fun _ => True)
+def window (c : X → C) (y : I → X → K) := score c (fun _ : Unit => 1) y (fun _ => True)
 
 private lemma window_sheets [Fintype I] (c : X → C) (y : I → X → K) :
     (∏ i, cell (φ ∘ y i)) * sheets φ (patches K c) ≤ sheets φ (window c y) := by
@@ -88,29 +88,34 @@ private lemma window_sheets [Fintype I] (c : X → C) (y : I → X → K) :
 
 def stack (k : I → ℕ) (d : I → X → K) (p : Σ i, Fin (k i)) := d p.1
 
-/-- Shifted reciprocals of demand letters can be bought jointly
-as fractions of the compressed word system. -/
-theorem sale [Fintype A] [Fintype I] {c : X → C} {k : I → ℕ}
-    {a : A → X → K} {d : I → X → K} {t : A → ℕ}
+/--
+Shifted reciprocals of demand letters can be bought jointly
+as fractions of the compressed word system.
+-/
+theorem sale
+    [Fintype A] [Fintype I]
+    {c : X → C} {k : I → ℕ} {a : A → X → K} {d : I → X → K} {t : A → ℕ}
     (p : Pays φ c a (stack k d)) (h : ∀ i x, a i x + t i ≠ 0)
-    {n : ℕ} (lt : ∀ i, k i < 2 ^ n) :
-    ReadsWith φ (rolled a t)
-      (window c (keys n k d)) (window c (keys n k d)) := by
-  refine ReadsWith.of_below ?_ ((rolled_below h).trans
-    ((pays_iff.mp p).trans (Below.of_le (le_trans ?_ (window_sheets c (keys n k d)))) ))
+    {n : ℕ} (lt : ∀ i, k i < 2 ^ n)
+    : ReadsWith φ (rolled a t) (window c (keys n k d)) (window c (keys n k d)) := by
+  refine ReadsWith.of_below ?_
+    ((rolled_below h).trans
+      ((pays_iff.mp p).trans (Below.of_le (le_trans ?_ (window_sheets c (keys n k d))))))
   · convert mem_cards (fun j => φ ∘ rolled a t j) (.inl ()) using 1
-    funext; simp [rolled]
-  · rw [Fintype.prod_prod_type,Fintype.prod_sigma]
+    funext
+    simp [rolled]
+  · rw [Fintype.prod_prod_type, Fintype.prod_sigma]
     refine mul_le_mul' (Finset.prod_le_prod (fun i _ => ?_)) le_rfl
-    simpa [stack,keys] using share_keys (φ:=φ) (lt i) (d i)
+    simpa [stack, keys] using share_keys (φ := φ) (lt i) (d i)
 
-theorem pays_merge [Fintype A] [Fintype B] [Fintype I] {c : X → C}
-    {k : I → ℕ} {l : B → ℕ} {a : A → X → K} {d : I → X → K} {e : B → X → K}
-    (p : Pays φ c a (Sum.elim (stack k d) (stack l e))) :
-    Pays φ c a (stack (Sum.elim k l) (Sum.elim d e)) := by
-  rw [pays_iff,Fintype.prod_sum_type] at p
-  rw [pays_iff,Fintype.prod_sigma,Fintype.prod_sum_type]
-  rw [Fintype.prod_sigma,Fintype.prod_sigma] at p
+theorem pays_merge
+    [Fintype A] [Fintype B] [Fintype I]
+    {c : X → C} {k : I → ℕ} {l : B → ℕ} {a : A → X → K} {d : I → X → K} {e : B → X → K}
+    (p : Pays φ c a (Sum.elim (stack k d) (stack l e)))
+    : Pays φ c a (stack (Sum.elim k l) (Sum.elim d e)) := by
+  rw [pays_iff, Fintype.prod_sum_type] at p
+  rw [pays_iff, Fintype.prod_sigma, Fintype.prod_sum_type]
+  rw [Fintype.prod_sigma, Fintype.prod_sigma] at p
   exact p
 
 end OAI.NumberTheory.RankCircuits.Spectral.Sale

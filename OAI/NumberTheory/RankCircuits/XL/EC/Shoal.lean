@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Soundings
@@ -101,22 +102,17 @@ lemma double_sq (h : 2 • P ≠ 0) :
 lemma halve (nd : Near d) (n : P ≠ 0) (a : IsSquare P.x)
     (b : IsSquare (P.x+16*d)) (c : IsSquare (P.x+25*d)) :
     ∃ Q, 2 • Q = P := by
-  obtain ⟨r,er⟩ := a
-  obtain ⟨s,es⟩ := b
-  obtain ⟨t,et⟩ := c
-  have dn : (d : K) ≠ 0 := by exact_mod_cast nd.pos.ne'
-  have rs : r+s ≠ 0 := by kron_ideal [er,es,dn]
-  have rt : r+t ≠ 0 := by kron_ideal [er,et,dn]
-  have st : s+t ≠ 0 := by kron_ideal [es,et,dn]
+  rcases a, b, c with ⟨⟨r,er⟩,⟨s,es⟩,⟨t,et⟩⟩
+  have dn : (d : K) ≠ 0 := Nat.cast_ne_zero.mpr nd.pos.ne'
   obtain ⟨Q,_,x,y⟩ := sail nd ((r+s)*(r+t)) ((r+s)*(r+t)*(s+t))
     (by kron_ideal [er,es,et])
-  have q : Q.y ≠ 0 := by rw [y]; exact mul_ne_zero (mul_ne_zero rs rt) st
-  have e : Q.x^2-400*(d : K)^2 = 2*r*Q.y := by
-    rw [x,y]
-    kron_ideal [er,es,et]
+  -- The three squares differ by nonzero multiples of d, so no pair of roots sums to zero.
+  have q : Q.y ≠ 0 := by kron_ideal [y, er, es, et, dn]
+  have numerator : Q.x^2 - 400*(d : K)^2 = 2*r*Q.y := by
+    kron_ideal [x, y, er, es, et]
   have nq := double.not.mpr q
   have u := twin nq
-  rw [← rod,e] at u
+  rw [← rod, numerator] at u
   rcases (Pt.x_eq_iff nq n).mp (by kron_ideal [u,er,q]) with h|h
   · exact ⟨Q,h⟩
   · exact ⟨-Q,by rw [smul_neg,h,neg_neg]⟩
@@ -301,27 +297,24 @@ lemma join (Q : Sail K 1) : Bank Q.x ∨ Isle Q.x := by
   · left
     unfold Bank
     have r := rod Q
-    rw [Nat.cast_one,y] at r
+    rw [Nat.cast_one, y] at r
     kron_ideal [r]
   have h := double.not.mpr y
   have t := twin h
   rw [Nat.cast_one] at t
-  rcases light_side G (double_bank G) (double_sq h).1 with e|e
+  rcases light_side G (double_bank G) (double_sq h).1 with e | e
   · left
     unfold Bank
-    kron_ideal [e,t]
+    kron_ideal [e, t]
   right
-  have m :
-      (Q.x = -10+6*G.d ∨ Q.x = 50+30*G.d) ∨
-      (Q.x = -10+6*(-G.d) ∨ Q.x = 50+30*(-G.d)) := by
-    kron_ideal [e,t,G.root]
-  rcases m with m|m
-  · exact ⟨_,G.root,m⟩
-  · exact ⟨-G.d,by rw [neg_sq,G.root],m⟩
+  -- When the double has x-coordinate 20, the two signs of √5 give the four candidates in Isle.
+  refine Or.elim ?_ (fun m => ⟨G.d, G.root, m⟩)
+    (fun m => ⟨-G.d, by rw [neg_sq, G.root], m⟩)
+  kron_ideal [e, t, G.root]
 
 end Low
 
-theorem lowTide : LowTide where
-  pool G x y e := by
-    obtain ⟨Q,_,rfl,_⟩ := Low.sail (.inl rfl) x y (by simpa)
-    exact Low.join G Q
+theorem lowTide {K : Type} [Field K] [CharZero K] (G : Gold K) (x y : K)
+    (e : y ^ 2 = x*(x+16)*(x+25)) : Bank x ∨ Isle x := by
+  obtain ⟨Q,_,rfl,_⟩ := Low.sail (.inl rfl) x y (by simpa)
+  exact Low.join G Q

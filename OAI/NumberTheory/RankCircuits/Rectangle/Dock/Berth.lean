@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 section
 
 variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
@@ -45,6 +44,7 @@ lemma ghost_wind (s) (u : z.Wind p) : u ◃ z.ghost s = z.ghost s := by
 
 lemma ghost_mono {s t} (l : t ≤ s) : z.ghost (p := p) s ≤ z.ghost t := by
   astd with l; intro c; exact lanes_mono _ (c.room_part l).ghost
+
 
 lemma ghost_all {s} {c : z.Cell p} (h : ¬ c.Lit s) (x : z.yarn c) : x ∈ₗ z.ghost s := by
   astd with h

@@ -19,8 +19,7 @@ open Space CategoryTheory
 variable {E : Curve} {F : Type} [Field F] [E.Smooth F]
 
 def HasDiv (L : Line (E.X F)) (d : ℤ) (a : E.Point F) : Prop :=
-  L.pic = (d - 1) • (E.theta F).pic +
-    (translate (-(E.points F a))).pic (E.theta F).pic
+  L.pic = (d - 1) • (E.theta F).pic + (translate (-(E.points F a))).pic (E.theta F).pic
 
 namespace HasDiv
 

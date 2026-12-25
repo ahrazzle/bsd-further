@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.Group.SubmonoidClosure
@@ -11,11 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 namespace Still
 
-variable {p q : Nat.Primes} {r : LRes p q} {b : Gauge r}
-  {d e : GLoc q → Mat (ZMod p)}
+variable {p q : Nat.Primes} {r : LRes p q} {b : Gauge r} {d e : GLoc q → Mat (ZMod p)}
 
 lemma inv {P : GLoc q → Prop} (closed : IsClosed {g | P g}) (one : P 1)
     (mul : ∀ g h, P g → P h → P (g*h))
@@ -29,8 +28,10 @@ lemma inv {P : GLoc q → Prop} (closed : IsClosed {g | P g}) (one : P 1)
     exact subset_closure ⟨-1,zpow_neg_one g⟩
   exact closure_minimal (Set.range_subset_iff.mpr pow) closed mem
 
-private def subgroup {P : GLoc q → Prop} (closed : IsClosed {g | P g}) (one : P 1)
-    (mul : ∀ g h, P g → P h → P (g*h)) : Subgroup (GLoc q) where
+private def subgroup
+    {P : GLoc q → Prop}
+    (closed : IsClosed {g | P g}) (one : P 1) (mul : ∀ g h, P g → P h → P (g * h))
+    : Subgroup (GLoc q) where
   carrier := {g | P g}
   one_mem' := one
   mul_mem' := mul _ _
@@ -69,8 +70,7 @@ lemma calm_swing (x : calm r) {g} (hg : g ∈ inertia q) :
     r.swing x.val g = 0 := by
   rw [r.swing_def, r.motion_apply, ← r.adj_val_mul, x.property g hg, sub_self]
 
-def Unram (d : GLoc q → Mat (ZMod p)) : Prop :=
-  ∀ g ∈ inertia q, d g = 0
+def Unram (d : GLoc q → Mat (ZMod p)) : Prop := ∀ g ∈ inertia q, d g = 0
 
 lemma unram_coc (hd : r.Jet d) (hu : Unram d) {g} (hg : g ∈ inertia q) : hd.coc g = 0 :=
   Subtype.ext (by rw [hd.coc_val, hu _ hg, zero_mul]; rfl)
@@ -94,9 +94,6 @@ lemma unram_ext (hd : r.Jet d) (hu : Unram d) (he : r.Jet e) (hv : Unram e)
 def Fixed (r : LRes p q) (d : GLoc q → Mat (ZMod p)) : Prop :=
   ∃ t, ∀ g ∈ inertia q, d g = r.swing t g
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false in
-set_option maxHeartbeats 1200000 in
 lemma count (hb : b.Sharp) (c)
     (h : ∀ d ∈ b.spray c, Fixed r d) :
     Thin p r.h0 (b.spray c) := by
@@ -152,8 +149,7 @@ lemma chart (hne : q ≠ p) (hb : b.Sharp) (c)
   rw [ite_eq_right hne, add_zero]
   exact count hb c h
 
-theorem ur_chart (hne : q ≠ p) (hb : b.Sharp) :
-    Nonempty (Chart b {V | V.Ur}) := by
+theorem ur_chart (hne : q ≠ p) (hb : b.Sharp) : Nonempty (Chart b {V | V.Ur}) := by
   apply chart hne hb
   intro d hd
   obtain ⟨_, _, z, hz, T, rfl⟩ := b.mem_spray.mp hd

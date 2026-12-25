@@ -172,12 +172,6 @@ variable (W : PadGrid T C)
 @[simp] theorem freeze_mul (I E a b F G A B) :
     (W.freeze I E).mul a b F G A B = W.mul a b (I ∪ F) G (E + A) B := rfl
 
-@[simp] theorem shift_grid (E a) :
-    (W.shift E).grid a = (W.grid a).shift E := rfl
-
-@[simp] theorem shift_mul (E a b F G A B) :
-    (W.shift E).mul a b F G A B = W.mul a b F G (E + A) B := rfl
-
 theorem freeze_empty (E) : W.freeze ∅ E = W.shift E := by
   simp [freeze, shift]
 

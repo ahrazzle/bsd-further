@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Plate
@@ -10,10 +11,11 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
-    {S : Parcel} (b : Breath L S)
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  (t : Flight K L)
+  {S : Parcel} (b : Breath L S)
 
 private lemma mark [Gust] (fl : Flag t) :
     ∃ σ : Mark t b, Function.Surjective σ ∧

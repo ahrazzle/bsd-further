@@ -32,7 +32,8 @@ open scoped unitInterval Topology
 variable {X : Type*}
 
 /-- Subtype for geometry defined on a subset. -/
-@[ext] structure Region (S : Set X) where
+@[ext]
+structure Region (S : Set X) where
   val : X
   mem : val ∈ S
 
@@ -99,11 +100,9 @@ lemma lt_val [LT X] {x y : Region S} : x.val < y.val ↔ x < y := Iff.rfl
 section
 variable [Lattice X] [Lat S]
 
-instance : Min (Region S) :=
-  ⟨fun x y => ⟨x.val ⊓ y.val, Lat.inf_mem x.mem y.mem⟩⟩
+instance : Min (Region S) := ⟨fun x y => ⟨x.val ⊓ y.val, Lat.inf_mem x.mem y.mem⟩⟩
 
-instance : Max (Region S) :=
-  ⟨fun x y => ⟨x.val ⊔ y.val, Lat.sup_mem x.mem y.mem⟩⟩
+instance : Max (Region S) := ⟨fun x y => ⟨x.val ⊔ y.val, Lat.sup_mem x.mem y.mem⟩⟩
 
 @[simp] lemma val_inf (x y : Region S) : (x ⊓ y).val = x.val ⊓ y.val := rfl
 @[simp] lemma val_sup (x y : Region S) : (x ⊔ y).val = x.val ⊔ y.val := rfl
@@ -156,10 +155,11 @@ section
 variable [Cat X] [Pointed S] [Geo S]
 
 instance : Cat (Region S) where
-  comparison := OAI.NumberTheory.Transcendence.Schanuel.CAT.Geoconvex.of_range
-    (by rw [range_val]; exact Geo.convex) isometry_val
-  complete := isometry_val.isUniformInducing.completeSpace
-    (by rw [range_val]; exact Geo.closed.isComplete)
+  comparison :=
+    OAI.NumberTheory.Transcendence.Schanuel.CAT.Geoconvex.of_range
+      (by rw [range_val]; exact Geo.convex) isometry_val
+  complete :=
+    isometry_val.isUniformInducing.completeSpace (by rw [range_val]; exact Geo.closed.isComplete)
 
 @[simp] lemma val_chord (x y : Region S) (t : I) :
     (chord x y t).val = chord x.val y.val t :=
@@ -186,8 +186,8 @@ instance : Cone (Region S) where
 
 end
 
-instance [AxialCone X] [Pointed S] [Geo S] [ShiftClosed S] [DilClosed S] :
-    AxialCone (Region S) where
+instance [AxialCone X] [Pointed S] [Geo S] [ShiftClosed S] [DilClosed S]
+  : AxialCone (Region S) where
 
 section
 variable [WBT X] [Pointed S] [Geo S] [Lat S] [ShiftClosed S]

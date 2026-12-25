@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Closed
@@ -20,8 +21,7 @@ open scoped unitInterval Topology ENNReal
 
 variable {L : Type*} [RankLat L] {d : Deg L ℝ} {x y : F L} {b s t : ℝ}
 
-def penalty (d : Deg L ℝ) (x : F L) (t : ℝ) : ℝ :=
-  ((d.charge x t).s - t ^ 2 * size x ^ 2 / 2) / t
+def penalty (d : Deg L ℝ) (x : F L) (t : ℝ) : ℝ := ((d.charge x t).s - t ^ 2 * size x ^ 2 / 2) / t
 
 lemma EBase.obj_penalty (h : d.EBase) (x) (hy : d.Adm y) (ht : 0 ≤ t) :
     (d.charge x t).obj (dil t y) =

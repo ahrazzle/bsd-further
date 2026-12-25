@@ -110,8 +110,6 @@ lemma left (h : Grade p i) : Bal S A := by
   obtain ⟨e, _⟩ := h.chart
   exact e.bal.trans h.bal.left
 
-lemma right (h : Grade p i) : Bal S B := h.left.trans h.bal
-
 lemma prod_right (h : Grade p i) (Z : Rows ι) :
     Grade (p ⊡ (Mat.id : Mat Z Z)) (i ⊡ (Mat.id : Mat Z Z)) := by
   obtain ⟨e, rfl, rfl⟩ := h.chart

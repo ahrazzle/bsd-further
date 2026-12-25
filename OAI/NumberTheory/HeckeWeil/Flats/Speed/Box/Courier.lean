@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Sparse
 
@@ -34,7 +35,6 @@ def Agree (x y : g.Packet f) : Prop := ∀ i, x.1 i → x.2 i = y.2 i
 @[wire_rule] def activeBundle (X : g.Bundle f) (p : Address f) :=
   active (pop (X p.2).1) f.w p.1
 
-variable [PairAPI]
 
 /-- Each side compacts the mask into a prefix; chunk the result.
 Batch index before packing addresses: chunk's position within slot. -/
@@ -94,7 +94,6 @@ def courier (tag : Slot f → Slot f) (S R : g.Bundle f) (a : Map f) :=
   wire
   oom
 
-omit [PairAPI] in
 lemma pop_bundle (S : g.Bundle f) :
     f.w * pop (g.activeBundle f S) ≤ (∑ i, pop (S i).1) + f.hop := by
   rw [pop_eq, Fintype.sum_prod_type, Finset.sum_comm, Finset.mul_sum]

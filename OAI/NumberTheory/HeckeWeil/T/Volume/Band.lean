@@ -1,10 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Comparison
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Score
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
-public import OAI.NumberTheory.HeckeWeil.T.FeeAPI
 
 /-!
 # Hub band with row fees
@@ -13,7 +12,6 @@ public import OAI.NumberTheory.HeckeWeil.T.FeeAPI
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
@@ -44,19 +42,9 @@ lemma hub_band (g : Gen K R) (J : ℝ) :
     P.hubPrice r g J = P.band r g (hub J) 0 := by
   unfold band hubPrice; congr 1; ext; simp [pairScore]
 
-lemma fee_band (g : Gen K R) (J : ℝ) (w : R → ℝ) :
-    P.feeReal r g J w = (P.band r g (hub J) w).unbotD 0 := rfl
-
-lemma hub_fee (g : Gen K R) (J : ℝ) : P.hubReal r g J = P.feeReal r g J 0 := by
-  rw [hubReal, hub_band, fee_band]
-
-lemma fee_coe (hg : g.tensor ≠ 0) (J : ℝ) (w : R → ℝ) :
-    ↑(P.feeReal r g J w) = P.band r g (hub J) w :=
-  P.coe_sc (Ctx.sep_place ..) _ hg
-
 lemma hub_coe (hg : g.tensor ≠ 0) (J : ℝ) :
-    ↑(P.hubReal r g J) = P.hubPrice r g J := by
-  rw [hub_fee, fee_coe r P hg, hub_band]
+    ↑(P.hubReal r g J) = P.hubPrice r g J :=
+  P.coe_sc (Ctx.sep_place ..) _ hg
 
 lemma band_dist (g : Gen K R) (w : R → ℝ) (a b : Site) :
     P.band r g b w ≤ P.band r g a w + ↑(dist a b * Real.log (Nat.card R)) :=
@@ -107,30 +95,22 @@ lemma band_prod (g : Gen K R) (h : Gen K D) (a : Site) (w : R → ℝ) (v : D �
       exact ⟨fun e => Prod.ext (h e) (p e), fun _ e => ⟨k _ e, q _ e⟩⟩
   · intro i; exact add_add_add_comm ..
 
-lemma fee_product {h : Gen K D} (hg : g.tensor ≠ 0) (hh : h.tensor ≠ 0)
-    (J : ℝ) (w : R → ℝ) (v : D → ℝ) :
-    P.feeReal r (g.prod h) J (pairScore w v) = P.feeReal r g J w + P.feeReal r h J v := by
-  rw [fee_band, band_prod, ← P.fee_coe r hg, ← P.fee_coe r hh, ← WithBot.coe_add]; rfl
-
 lemma hub_product {h : Gen K D} (hg : g.tensor ≠ 0) (hh : h.tensor ≠ 0) (J : ℝ) :
     P.hubReal r (g.prod h) J = P.hubReal r g J + P.hubReal r h J := by
-  rw [hub_fee, hub_fee, hub_fee, ← P.fee_product r hg hh]; congr 1; ext; simp [pairScore]
+  rw [hubReal, hub_band,
+    show (0 : R × D → ℝ) = pairScore (0 : R → ℝ) (0 : D → ℝ) by ext; simp [pairScore],
+    band_prod, ← hub_band, ← hub_band, ← P.hub_coe r hg, ← P.hub_coe r hh,
+    ← WithBot.coe_add]
+  rfl
 
 lemma band_shift (g : Gen K R) (a : Site) (w : R → ℝ) (c : ℝ) :
     P.band r (g.shift c) a w = P.band r g a w + ↑c :=
   P.sc_shift (sc_band r (g.shift c) a w) (sc_band r g a w) _ (fun _ _ => (add_assoc ..).symm)
 
-lemma band_add (g : Gen K R) (a : Site) (w : R → ℝ) (c : ℝ) :
-    P.band r g a (fun i => w i + c) = P.band r g a w + ↑c :=
-  P.sc_shift (sc_band ..) (sc_band ..) _ (fun _ _ => add_right_comm ..)
-
-lemma fee_plus (hg : g.tensor ≠ 0) (J : ℝ) (w : R → ℝ) (c : ℝ) :
-    P.feeReal r (g.shift c) J w = P.feeReal r g J w + c := by
-  rw [fee_band, band_shift, ← P.fee_coe r hg, ← WithBot.coe_add]; rfl
-
 lemma hub_shift (hg : g.tensor ≠ 0) (J c : ℝ) :
     P.hubReal r (g.shift c) J = P.hubReal r g J + c := by
-  rw [hub_fee, hub_fee, fee_plus r P hg]
+  rw [hubReal, hub_band, band_shift, ← hub_band, ← P.hub_coe r hg, ← WithBot.coe_add]
+  rfl
 
 lemma band_rows (g : Gen K R) (e : D ≃ R) (a : Site) (w : R → ℝ) :
     P.band r (g.rows e) a (w ∘ e) = P.band r g a w := by

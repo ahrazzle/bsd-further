@@ -21,9 +21,9 @@ open scoped Real Asymptotics
 
 def embers : Submodule ℂ (ℕ → ℂ) where
   carrier := {a | ∃ f, Global 1 f ∧ Classic.Score f a}
-  zero_mem' := ⟨_,.zero,.zero⟩
-  add_mem' := by rintro _ _ ⟨_,h,s⟩ ⟨_,j,u⟩; exact ⟨_,h.add j,s.add u⟩
-  smul_mem' := by rintro _ _ ⟨_,h,s⟩; exact ⟨_,h.smul _,s.smul _⟩
+  zero_mem' := ⟨_, .zero, .zero⟩
+  add_mem' := by rintro _ _ ⟨_, h, s⟩ ⟨_, j, u⟩; exact ⟨_, h.add j, s.add u⟩
+  smul_mem' := by rintro _ _ ⟨_, h, s⟩; exact ⟨_, h.smul _, s.smul _⟩
 
 namespace Embers
 

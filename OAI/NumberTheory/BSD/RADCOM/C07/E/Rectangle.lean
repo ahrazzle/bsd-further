@@ -50,8 +50,7 @@ lemma layer_le (s : ℝ) : B.layer P s ≤ P :=
   Profile.step_le _ (fun _ hz => hz.2)
 
 /-- Finite maximum of layers. -/
-def stairs (s : Finset (Icc 0 B.h)) : Profile G :=
-  s.sup (fun x => B.layer P x)
+def stairs (s : Finset (Icc 0 B.h)) : Profile G := s.sup (fun x => B.layer P x)
 
 lemma stairs_mono : Monotone (B.stairs P) := fun _ _ h => Finset.sup_mono h
 
@@ -187,8 +186,8 @@ lemma hypo_piece (P : Profile G) {M : Set (Z G)} (hm : MeasurableSet M) :
   · rw [P.piece_apply_of_notMem h]
     simp [h]
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {μ : Measure (Z G × ℝ)} {g : Z G × ℝ → E}
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure (Z G × ℝ)} {g : Z G × ℝ → E}
 
 lemma setIntegral_hypo_sup (h : Disjoint P Q) (hp : IntegrableOn g P.hypo μ)
     (hq : IntegrableOn g Q.hypo μ) :

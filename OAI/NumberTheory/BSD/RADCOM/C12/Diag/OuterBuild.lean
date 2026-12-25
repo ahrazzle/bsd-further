@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.MapTensor
@@ -19,7 +19,7 @@ open Sheet Coh Filter
 
 variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
-  {F : W.Strong V} {L : Joint U V D} [FreeUl U] [Pack.Theory.{u}]
+  {F : W.Strong V} {L : Joint U V D} [FreeUl U]
 
 namespace OuterBuild
 

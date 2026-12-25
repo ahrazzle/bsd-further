@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Fork
@@ -36,8 +37,7 @@ private lemma peel
     · exact h t
   all_goals exact fun i _ => integrable_layer_pair ..
 
-def EqualMarginals (x x' : ι → F L) : Prop :=
-  ∀ t, ∑ i, len (cut (x i) t) = ∑ i, len (cut (x' i) t)
+def EqualMarginals (x x' : ι → F L) : Prop := ∀ t, ∑ i, len (cut (x i) t) = ∑ i, len (cut (x' i) t)
 
 lemma EqualMarginals.symm (hx : EqualMarginals x x') : EqualMarginals x' x :=
   fun t => (hx t).symm
@@ -59,8 +59,7 @@ lemma len_eq (hx : EqualMarginals x x') :
   simpa only [ind_top, pair_anchor_left, one_mul] using
     (pair_top_le hx).antisymm (pair_top_le hx.symm)
 
-def crossLen (x y : ι → F L) (s t : ℝ) : ℝ :=
-  ∑ i, len (cut (x i) s ⊓ cut (y i) t)
+def crossLen (x y : ι → F L) (s t : ℝ) : ℝ := ∑ i, len (cut (x i) s ⊓ cut (y i) t)
 
 lemma pair_le (hx : EqualMarginals x x') (hy : EqualMarginals y y')
     (h : ∀ s t, crossLen x y s t ≤ crossLen x' y' s t) :
@@ -97,8 +96,7 @@ end CompareFlags
 
 variable {C : Sheet} {V : C.Ob} [C.Length] [C.Complete]
 
-def StableF (a : V.End) (x : V.Flag) : Prop :=
-  ∀ t, Stable a (cut x t)
+def StableF (a : V.End) (x : V.Flag) : Prop := ∀ t, Stable a (cut x t)
 
 lemma StableF.indic {a : V.End} {U : Lat V} (h : Stable a U) : StableF a (OAI.NumberTheory.ShaFiniteness.indic U) := by
   intro t
@@ -109,8 +107,7 @@ lemma StableF.indic {a : V.End} {U : Lat V} (h : Stable a U) : StableF a (OAI.Nu
   · exact (act_bot _).le
 
 /-- Action when a is a unit. -/
-def actF (a : V.End) (x : V.Flag) : V.Flag :=
-  pushF (act a) x
+def actF (a : V.End) (x : V.Flag) : V.Flag := pushF (act a) x
 
 lemma act_top {a : V.End} (ha : IsUnit a) : act a (⊤ : Lat V) = ⊤ :=
   eq_of_len_eq le_top (len_act_unit ha _)
@@ -146,8 +143,7 @@ variable (m : Mask V)
 lemma stableF_compl {x : V.Flag} (hx : StableF m.p x) : StableF mᶜ.p x :=
   fun t => m.stable_compl (hx t)
 
-def gradeF : V.Flag → V.Flag :=
-  pushF m.grade
+def gradeF : V.Flag → V.Flag := pushF m.grade
 
 lemma push : Push 1 m.grade := by
   refine Grade.toPush ⟨zero_le_one, m.grade_top, m.grade_mono, fun X => ?_⟩
@@ -181,8 +177,7 @@ lemma act_gradeF {p : V.End} (hp : IsUnit p) (h : Commute p m.p) (x : V.Flag) :
   rw [cut_actF hp, cut_gradeF, cut_gradeF, cut_actF hp, m.grade_act h hp]
 
 /-- Signed mean for mask-stable flags. -/
-def contrast (x : V.Flag) : ℝ :=
-  pair x (indic mᶜ.space) - pair x (indic m.space)
+def contrast (x : V.Flag) : ℝ := pair x (indic mᶜ.space) - pair x (indic m.space)
 
 @[simp] lemma contrast_compl (x : V.Flag) : mᶜ.contrast x = -m.contrast x := by
   simp [contrast]
@@ -203,8 +198,7 @@ lemma push (b) : Push 2 (f.out b) := by
   have k := len_mono (f.out_mono (!b) (inf_le_left (a := U) (b := W)))
   cases b <;> simp only [Bool.not_false, Bool.not_true] at k <;> linarith
 
-def outF (b : Bool) : V.Flag → V.Flag :=
-  pushF (f.out b)
+def outF (b : Bool) : V.Flag → V.Flag := pushF (f.out b)
 
 @[simp] lemma cut_outF (b) (x : V.Flag) (t : ℝ) :
     cut (f.outF b x) t = f.out b (cut x t) := (f.push b).cut_pushF x t

@@ -1,9 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Cell
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -14,7 +13,6 @@ open scoped RealInnerProductSpace Pointwise
 
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
-
 
 open Witt
 
@@ -42,7 +40,6 @@ private lemma deep_force [TransferAPI.{1}] {T : Scene} {M : Model.{1} T (Cp p)}
 
 private def Bill (x : F.M) (f : α → D) (U : Set F.M) (l k : Rows p D) :=
   cellRows F x f U k ≤ cellRows F x f U l + cash ((k.len - l.len) * (Λ _).real U)
-
 
 variable {x : F.M} {f : α → D} {l k j : Rows p D}
 omit [Finite α] [Nonempty α] in
@@ -116,7 +113,7 @@ private lemma rows :
   exact front hU
 
 omit hU
-theorem cells : CellAPI where
+instance cells : CellAPI where
   laws h := {
     pre j _ _ _ _ := pre_cell j h
     const x c k a := const h x k a c

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Outrigger
 public import OAI.NumberTheory.RankCircuits.Lens.Stability
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Rebase.Reed
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open Square Igneous NSA Growth HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 namespace Square.Station
 

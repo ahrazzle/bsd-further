@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.SheetDefs
@@ -18,10 +19,12 @@ open Sheet
 variable {C : Sheet} [C.Length] [C.Ranked] [C.Tensor]
 variable {α : Type*} [MeasurableSpace α] [Nonempty α] {X : C.Ob}
 
-def power (L : Label X.End α) (I : Type) [Fintype I] :
-    Label (X.word I).End (I → α) :=
-  pick (fun J => ∀ E : I → Set α, (∀ i, MeasurableSet (E i)) →
-    J.proj (Set.pi Set.univ E) = Finset.univ.ten (fun i => L.proj (E i)))
+def power (L : Label X.End α) (I : Type) [Fintype I] : Label (X.word I).End (I → α) :=
+  pick
+    (fun J =>
+      ∀ E : I → Set α,
+        (∀ i, MeasurableSet (E i))
+          → J.proj (Set.pi Set.univ E) = Finset.univ.ten (fun i => L.proj (E i)))
     (fun _ => inferInstance)
 
 end OAI.NumberTheory.BSD.RADCOM.Label

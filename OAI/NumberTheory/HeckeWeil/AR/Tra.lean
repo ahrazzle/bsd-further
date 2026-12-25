@@ -143,8 +143,8 @@ instance [WBTCone X] {D : Tits X} : WBTCone (Tra D) where
     rcases le_or_gt s 0 with hs | hs
     · rw [dil_nonpos hs, dil_nonpos hs]
     have e : dil s (a ⊓ b) = dil s a ⊓ dil s b :=
-      ((a.lim_rep.inf b.lim_rep).dil hs).eq ((a.lim_rep.dil hs).inf (b.lim_rep.dil hs))
-        fun _ => dil_inf ..
+      ((a.lim_rep.inf b.lim_rep).dil hs).eq ((a.lim_rep.dil hs).inf (b.lim_rep.dil hs)) fun _ =>
+        dil_inf ..
     rw [inf_eq_left.mpr h] at e
     exact inf_eq_left.mp e.symm
 

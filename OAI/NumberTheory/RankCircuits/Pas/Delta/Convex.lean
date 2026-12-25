@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 import OAI.NumberTheory.RankCircuits.NSA.Range
@@ -16,7 +17,6 @@ like HX/BarDepth.
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 open NSA Growth HX HX.Obj Pas
-set_option synthInstance.maxSize 4096
 
 
 namespace Room

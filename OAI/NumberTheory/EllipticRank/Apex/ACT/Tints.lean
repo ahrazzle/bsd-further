@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Windows
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -18,17 +17,15 @@ variable (L : Grid s B)
 
 variable (a : L.Key)
 
-def column (i : Fin L.l) := L.col (fun k => Ink.left (a k),i)
-def line (r : Fin L.m) := L.row (fun k => Ink.right (a k),r)
+def column (i : Fin L.l) := L.col (fun k => Ink.left (a k), i)
+def line (r : Fin L.m) := L.row (fun k => Ink.right (a k), r)
 
-def sx (j : B.J) (p : Mom ι) :=
-  ∑ k : s.axes, Ink.score (a k) (B.w k) (p k - B.C j k)
+def sx (j : B.J) (p : Mom ι) := ∑ k : s.axes, Ink.score (a k) (B.w k) (p k - B.C j k)
 
 def sy (p : Mom ι) :=
   ∑ k : s.axes, (Ink.slope (a k) (B.w k) * (p k - B.D k) + Ink.fee (a k) (B.w k))
 
-def sz (j : B.J) (p : Mom ι) :=
-  ∑ k : s.axes, Ink.slope (a k) (B.w k) * (p k - (B.C j k + B.D k))
+def sz (j : B.J) (p : Mom ι) := ∑ k : s.axes, Ink.slope (a k) (B.w k) * (p k - (B.C j k + B.D k))
 
 lemma sx_cont (j) : Continuous (L.sx a j) := by unfold sx Ink.score; fun_prop
 

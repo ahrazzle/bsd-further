@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Setup
 public import OAI.NumberTheory.RankCircuits.LT.Match.Shot
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Law
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Law
+public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 import OAI.NumberTheory.RankCircuits.LT.Base.Product
 
 /-! Compare traces with escape and matched middle factors. -/
@@ -14,9 +14,9 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Match
 
 open XL.Auto Amp Filter Topology
-open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 private lemma grab {A : Parcel K} {p : GL2 (Ade K) → Prop}
@@ -29,8 +29,7 @@ namespace Side
 variable (P : Side m K)
 
 /-- Test in middle presentation. -/
-def strike (n : ℕ) (M : Parcel K) (N : ℕ) : Parcel K :=
-  P.spike n * M * bell (P.C ^ N)
+def strike (n : ℕ) (M : Parcel K) (N : ℕ) : Parcel K := P.spike n * M * bell (P.C ^ N)
 
 def Traces (A : Parcel K) (z : ℂ) : Prop :=
   Ade.rightLevel K A ∧ ∃ f, A.Has f ∧ Kernel.tr P.s P.spin f = z
@@ -58,12 +57,11 @@ private lemma shades {cast : GL2 (Ade K) → Ade E × Ade E} {A : Parcel K}
   exact fun x hx y _ => e x ((hf.within_iff hs.isClosed).mp ha hx) y
 
 namespace Setup
-variable {t : Flight K E} (p : Setup t S) [FiniteLaw]
+variable {t : Flight K E} (p : Setup t S)
 
 private lemma fixed_pair : t.FinitePair (p.esc.v.under t.i) p.esc.v :=
-  FiniteLaw.pair t (p.good p.esc.mem) rfl p.dark
+  t.finite_pair (p.good p.esc.mem) rfl p.dark
 
-omit [FiniteLaw] in
 private lemma down_spike (n) :
     p.down.spike n = (p.esc.v.under t.i).CI t.d n := by
   rw [Side.spike, p.inert_k p.score.dark]

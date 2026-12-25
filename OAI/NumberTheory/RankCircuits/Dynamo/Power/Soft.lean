@@ -8,9 +8,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Growth
-set_option synthInstance.maxSize 4096
 namespace Power
-set_option autoImplicit false
 variable {g : Scale} {A : Arena g}
 variable {V : A.Obj}
 

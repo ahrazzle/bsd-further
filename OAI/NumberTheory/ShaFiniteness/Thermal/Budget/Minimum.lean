@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Budget.Raw
@@ -17,8 +18,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 omit [FlagTheory.{u}] in
 private lemma limit_spread (p : Param) {B : Type*} {u : Filter B} {s z : B → ℝ} {t}
@@ -68,7 +69,7 @@ lemma best_nonpos {c} (hc : 0 < c) (z) : b.play n c z (b.best n (b.t*c) z) ≤ 0
   (b.best_play n hc z b.I.fst_mem).trans_eq (by rw [b.play_eq n hc, sub_self, zero_div])
 
 def feePart (n : ℕ) (c z : ℝ) (x : L) (l : Option ι) :=
-  b.reply n l (b.t*c) (shift (D.probe l) (-z)) x
+  b.reply n l (b.t * c) (shift (D.probe l) (-z)) x
 
 lemma play_split {c} (hc : 0 < c) (z x) :
     b.play n c z x = b.charge x / c - θ p * b.feePart n c z x none -
@@ -78,8 +79,7 @@ lemma play_split {c} (hc : 0 < c) (z x) :
 end Bin
 
 namespace Frame
-variable (r : Frame D) (n : ℕ) {c : ℝ}
-  {z : Bin D → ℝ} {t : ℝ}
+variable (r : Frame D) (n : ℕ) {c : ℝ} {z : Bin D → ℝ} {t : ℝ}
 
 lemma lim_cash (hc : 0 < c) (hz : Tendsto z r.u (𝓝 t)) :
     Tendsto (fun b => b.cash (b.t*c) (z b)) r.u (𝓝 (r.call 1 t)) := by
@@ -117,7 +117,7 @@ lemma lim_test (hc : 0 < c) (hz : Tendsto z r.u (𝓝 t)) (x : r.Tan) :
   linear_combination -(t * r.ν none x) * ρ_add_θ p
 
 def picked (hc : 0 < c) (hz : Tendsto z r.u (𝓝 t)) : r.Tan where
-  val b := b.best n (b.t*c) (z b)
+  val b := b.best n (b.t * c) (z b)
   mem b := (b.best_opt ..).mem
   depth := (eventually_gt_atTop n).mono fun _ h b => b.best_mem n _ _ h
   finite := r.best_finite n hc hz
@@ -128,8 +128,7 @@ lemma picked_opt (hc : 0 < c) (hz : Tendsto z r.u (𝓝 t)) (x : r.Tan) :
     fun b => add_le_add_left (b.best_play n hc _ (x.mem b)) _
 
 /-- An antitone family of exact optimizers in the tangent. -/
-def route (hc : 0 < c) (z : ℝ) :=
-  r.picked n hc (tendsto_const_nhds (x := z))
+def route (hc : 0 < c) (z : ℝ) := r.picked n hc (tendsto_const_nhds (x := z))
 
 lemma route_anti (hc : 0 < c) : Antitone (r.route n hc) :=
   fun _ _ h b => b.best_anti n (mul_pos b.pos hc) h

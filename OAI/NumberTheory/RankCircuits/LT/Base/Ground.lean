@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.NumberTheory.Padics.ProperSpace
 public import OAI.NumberTheory.RankCircuits.XL.Seed.NFBridge
@@ -41,7 +42,8 @@ instance : NormedAlgebra (Ground r) (Air r) :=
 instance : ProperSpace (Ground r) := by cases r <;> dsimp [Ground] <;> infer_instance
 instance : CharZero (Ground r) := by cases r <;> dsimp [Ground] <;> infer_instance
 instance : CharZero (Air r) := by cases r <;> dsimp [Air] <;> infer_instance
-instance : Algebra.IsAlgebraic (Ground r) (Air r) := by cases r <;> dsimp [Air, Ground] <;> infer_instance
+instance : Algebra.IsAlgebraic (Ground r) (Air r) := by
+  cases r <;> dsimp [Air, Ground] <;> infer_instance
 instance : IsAlgClosed (Air r) := by cases r <;> dsimp [Air] <;> infer_instance
 
 scoped instance (p : ℕ) [Fact p.Prime] : MeasurableSpace ℚ_[p] := borel _

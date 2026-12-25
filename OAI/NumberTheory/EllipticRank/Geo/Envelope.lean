@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Basic
@@ -9,9 +10,9 @@ namespace OAI.NumberTheory.EllipticRank.Geo
 
 def envelope (q : ℕ) (L : ℝ) : Housing.Env where
   d := q ^ 200
-  s := Real.exp (- (q : ℝ)^40)
+  s := Real.exp (- (q : ℝ) ^ 40)
   zmin := Real.exp L
-  M := Real.exp (L^20)
-  eps := Real.exp (-L^30)
+  M := Real.exp (L ^ 20)
+  eps := Real.exp (- L ^ 30)
 
 end OAI.NumberTheory.EllipticRank.Geo

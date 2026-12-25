@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Quad
@@ -12,12 +13,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open UpperHalfPlane hiding I
 open CongruenceSubgroup PowerSeries Complex ModularForm
 open scoped MatrixGroups Real Manifold Topology
-
-
 
 local notation "qp" => Function.Periodic.qParam
 
@@ -35,7 +33,7 @@ lemma Shows.substitute {f : ℍ → ℂ} {s : PowerSeries ℂ} {h : ℝ}
     rw [coeff_expand,ite_eq_right,zero_mul]
     exact fun ⟨j,e⟩ => hi ⟨j,e.symm⟩
 
-def root (N : ℕ) : ℂ := Complex.exp (2*π*I/N)
+def root (N : ℕ) : ℂ := Complex.exp (2 * π * I / N)
 
 structure Aff where
   m : ℕ
@@ -48,9 +46,10 @@ namespace Aff
 
 variable (u : Aff)
 
-def move (z : ℍ) : ℍ :=
-  ⟨(u.m:ℂ)*z + u.a/u.t, by simpa using mul_pos (show 0 < (u.m:ℝ) by
-    exact_mod_cast Nat.pos_of_ne_zero u.hm) z.im_pos⟩
+def move (z : ℍ) : ℍ := ⟨
+  (u.m : ℂ) * z + u.a / u.t,
+  by simpa using mul_pos (show 0 < (u.m : ℝ) by exact_mod_cast Nat.pos_of_ne_zero u.hm) z.im_pos
+⟩
 
 lemma coe_move (z : ℍ) : (u.move z : ℂ) = u.m*z + u.a/u.t := rfl
 
@@ -71,7 +70,7 @@ lemma shows {f : ℍ → ℂ} {s : PowerSeries ℂ} (hf : Shows 1 s f) :
   push_cast
   ring
 
-def level := u.m * u.t^2
+def level := u.m * u.t ^ 2
 
 lemma pos : 0 < u.level := Nat.pos_of_ne_zero (mul_ne_zero u.hm (pow_ne_zero _ u.ht))
 
@@ -153,9 +152,9 @@ lemma sub_qm (hm : Moderate E2) : u.sub e2 ∈ qm u.level 2 := by
   have ne : (u.m:ℂ) ≠ 0 := by exact_mod_cast u.hm
   simpa [ne] using Submodule.smul_mem _ (u.m:ℂ)⁻¹ mem
 
-def dil (m : ℕ) (hm : m ≠ 0) : Aff := ⟨m,1,0,hm,one_ne_zero⟩
+def dil (m : ℕ) (hm : m ≠ 0) : Aff := ⟨m, 1, 0, hm, one_ne_zero⟩
 
-def twist (t : ℕ) (ht : t ≠ 0) (a : ℕ) : Aff := ⟨1,t,a,one_ne_zero,ht⟩
+def twist (t : ℕ) (ht : t ≠ 0) (a : ℕ) : Aff := ⟨1, t, a, one_ne_zero, ht⟩
 
 lemma sub_dil (m : ℕ) (hm : m ≠ 0) (s) : (dil m hm).sub s = expand m hm s := by
   change expand _ hm (rescale (_^0) s) = _

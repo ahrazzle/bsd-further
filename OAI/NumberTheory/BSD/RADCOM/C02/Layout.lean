@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Fintype.Pi
@@ -22,8 +23,7 @@ variable {τ : Type*}
 
 abbrev empty : Layout τ := ⟨Empty, Empty.elim⟩
 abbrev one (t : τ) : Layout τ := ⟨Unit, fun _ => t⟩
-abbrev append (L M : Layout τ) : Layout τ :=
-  ⟨L.idx ⊕ M.idx, Sum.elim L.tag M.tag⟩
+abbrev append (L M : Layout τ) : Layout τ := ⟨L.idx ⊕ M.idx, Sum.elim L.tag M.tag⟩
 
 scoped infixr:65 " ++ₗ " => Layout.append
 
@@ -44,31 +44,28 @@ namespace Hom
 
 instance : Fintype (Hom L M) := by
   classical
-  exact Fintype.ofInjective (fun g => (g.e : L.idx → M.idx)) fun g h e =>
-    ext g h (congrFun e)
+  exact Fintype.ofInjective (fun g => (g.e : L.idx → M.idx)) fun g h e => ext g h (congrFun e)
 
 def refl (L : Layout τ) : Hom L L := ⟨Equiv.refl _, fun _ => rfl⟩
 
-def symm (g : Hom L M) : Hom M L :=
-  ⟨g.e.symm, fun j => by rw [← g.tag_map, g.e.apply_symm_apply]⟩
+def symm (g : Hom L M) : Hom M L := ⟨g.e.symm, fun j => by rw [← g.tag_map, g.e.apply_symm_apply]⟩
 
 def trans (g : Hom L M) (h : Hom M N) : Hom L N :=
   ⟨g.e.trans h.e, fun i => (h.tag_map _).trans (g.tag_map i)⟩
 
 def append (g : Hom L L') (h : Hom M M') : Hom (L ++ₗ M) (L' ++ₗ M') :=
-  ⟨Equiv.sumCongr g.e h.e, by rintro (_|_); exact g.tag_map _; exact h.tag_map _⟩
+  ⟨Equiv.sumCongr g.e h.e, by rintro (_ | _); exact g.tag_map _; exact h.tag_map _⟩
 
 def left (L : Layout τ) : Hom (empty ++ₗ L) L :=
-  ⟨Equiv.emptySum Empty _, by rintro (x|_); cases x; rfl⟩
+  ⟨Equiv.emptySum Empty _, by rintro (x | _); cases x; rfl⟩
 
 def right (L : Layout τ) : Hom (L ++ₗ empty) L :=
-  ⟨Equiv.sumEmpty _ Empty, by rintro (_|x); rfl; cases x⟩
+  ⟨Equiv.sumEmpty _ Empty, by rintro (_ | x); rfl; cases x⟩
 
-def swap (L M : Layout τ) : Hom (L ++ₗ M) (M ++ₗ L) :=
-  ⟨Equiv.sumComm .., by rintro (_|_) <;> rfl⟩
+def swap (L M : Layout τ) : Hom (L ++ₗ M) (M ++ₗ L) := ⟨Equiv.sumComm .., by rintro (_ | _) <;> rfl⟩
 
 def assoc (L M N : Layout τ) : Hom ((L ++ₗ M) ++ₗ N) (L ++ₗ M ++ₗ N) :=
-  ⟨Equiv.sumAssoc .., by rintro ((_|_)|_) <;> rfl⟩
+  ⟨Equiv.sumAssoc .., by rintro ((_ | _) | _) <;> rfl⟩
 
 instance : Nonempty (Hom L L) := ⟨refl L⟩
 
@@ -99,17 +96,10 @@ def relabel (g : Hom L M) (A : τ → Type*) : L.Letters A ≃ M.Letters A :=
 end Hom
 
 /-- Combine assignments of letters. -/
-def pack (L M : Layout τ) (A : τ → Type*) :
-    L.Letters A × M.Letters A ≃ (L ++ₗ M).Letters A :=
+def pack (L M : Layout τ) (A : τ → Type*) : L.Letters A × M.Letters A ≃ (L ++ₗ M).Letters A :=
   (Equiv.sumPiEquivProdPi (fun i => A ((L ++ₗ M).tag i))).symm
 
 variable {A : τ → Type*}
-
-@[simp] lemma pack_inl (x : L.Letters A × M.Letters A) (i) :
-    pack L M A x (.inl i) = x.1 i := rfl
-
-@[simp] lemma pack_inr (x : L.Letters A × M.Letters A) (j) :
-    pack L M A x (.inr j) = x.2 j := rfl
 
 lemma forall_pack (P : (L ++ₗ M).Letters A → Prop) :
     (∀ x, P x) ↔ ∀ a b, P (pack L M A (a, b)) :=

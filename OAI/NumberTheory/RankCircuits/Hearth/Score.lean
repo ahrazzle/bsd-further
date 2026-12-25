@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Hearth
 open NSA Igneous Harp Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 /-- Pulse charge time. -/
 def pulseTime : ℝˢ := hexp 3
@@ -48,7 +47,6 @@ def Fuel.fire : Score E := f.total (ign E)
 def Fuel.mock : Score E := f.total (proxy E)
 
 @[legal] theorem Fuel.legal_fire : Legal (fun f : Fuel => f.fire E) := by unfold fire total; legal
-@[legal] theorem Fuel.legal_mock : Legal (fun f : Fuel => f.mock E) := by unfold mock total; legal
 
 theorem Fuel.total_uses (P : Note E → Prop) (g : Row → ℝˢ → Score E)
     (h : ∀ r t, f.Has r t → (g r t).Uses P) : (f.total g).Uses P := by

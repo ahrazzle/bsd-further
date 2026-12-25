@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Follow
 
 /-!
@@ -54,14 +56,13 @@ lemma make_map (dom : ∀ ⦃X⦄, j.Dom X → F.Dom X)
   intro f g h _ _ _
   exact (hr f).exactPair (R := P g.tgt) (by rw [h.mid]; exact hr g) h
 
-lemma extend_aux (inj : Set.InjOn j.ob {X | j.Dom X})
-    (dom : ∀ ⦃X⦄, j.Dom X → F.Dom X)
-    (pp : ∀ H : D.Map E, H.Total → H.MidExact → Nonempty H.PP) :
+lemma extend (inj : Set.InjOn j.ob {X | j.Dom X})
+    (dom : ∀ ⦃X⦄, j.Dom X → F.Dom X) :
     ∃ (H : D.Map E) (_ : H.Total) (_ : H.PP), H.ExtendsAlong j F := by
   obtain ⟨P, hP, full⟩ := choose_pair j F inj dom
   obtain ⟨H, t, m, ob, follows⟩ := make_map j F dom P hP
-  obtain ⟨inst⟩ := pp H t m
-  refine ⟨H, t, inst, (fun d => dom d), ?_, ?_, ?_⟩
+  let : H.PP := H.canonicalPP
+  refine ⟨H, t, inferInstance, (fun d => dom d), ?_, ?_, ?_⟩
   · intro X d
     rw [ob, full X d]
     rfl

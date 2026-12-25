@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Place
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Base
@@ -34,8 +35,7 @@ def mass : ℝ := R.d.ratio * R.B.mass
 def slope : ℝ := R.d.ratio * R.B.vol
 
 /-- Height budget, with absolute constant C. -/
-def budget (C w : ℝ) : ℝ :=
-  R.slope * (w + C * R.B.h * (rdLog R.K + Real.log (2 / R.B.ell)))
+def budget (C w : ℝ) : ℝ := R.slope * (w + C * R.B.h * (rdLog R.K + Real.log (2 / R.B.ell)))
 
 end Request
 end OAI.NumberTheory.BSD.RADCOM.Tape

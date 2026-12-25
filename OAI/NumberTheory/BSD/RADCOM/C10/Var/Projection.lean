@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Pressure
@@ -24,18 +25,20 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet
 
-variable {s : Kit} {ι : Type} [Fintype ι]
-  {Ω : Samples} {D C : Type} {a : D → C}
+variable {s : Kit} {ι : Type} [Fintype ι] {Ω : Samples} {D C : Type} {a : D → C}
 
-public structure Linked (s : Kit) {G H : Geo Ω a} (e : G.Ext H) (v : Ind H.I)
-    (Z : HMat D) (x : QCol D) (t : ℝ) : Prop where
+public structure Linked
+    (s : Kit) {G H : Geo Ω a} (e : G.Ext H) (v : Ind H.I) (Z : HMat D) (x : QCol D) (t : ℝ)
+    : Prop where
   dom : Z ∈ H.dom
   col (ω) : QMat.select e.pe.anc * ((H.cov Z ω).mat * v.col) = G.B * x
   width (ω) : v.b = s.M (H.cov Z ω) v.col + t
 
 /-- Change-in-pressure plus starting rank term. -/
-@[expose] public def Stage.jump (S : Stage s Ω a) (p : Pens ι S.Tpl) (l : ℝ)
-    (A B : S.Tpl) (Z : HMat D) (x : QCol D) (t : ℝ) : ℝ :=
+@[expose]
+public def Stage.jump
+    (S : Stage s Ω a) (p : Pens ι S.Tpl) (l : ℝ) (A B : S.Tpl) (Z : HMat D) (x : QCol D) (t : ℝ)
+    : ℝ :=
   S.W Z x (p.push l B) t - S.W Z x (p.push l A) t + l * S.ρ Z A
 
 variable [s.Law]

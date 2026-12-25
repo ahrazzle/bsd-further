@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Template
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Test
@@ -14,7 +15,7 @@ open Split Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
 
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle]
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 variable {K L : Type} [MetricSpace K] [Group K] [Fintype L]
   {g : Grid K} {t : Tune g L}
@@ -46,7 +47,7 @@ lemma moved_point (w) :
     (M.point S.y).move (P.place (wing w)) = M.point (P.pin w) :=
   M.point_move ..
 
-omit [C.Rectangle] [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C] in
+omit [C.Rectangle] [C.Ab] [C.ProductLength] [C.Ranked] [Ready C] in
 private lemma apart_move {X Y : C.Ob} {x : Chart X} {y : Chart Y}
     (h : x #⊥ y) (σ) : x.move σ #⊥ y.move σ := by
   change Disjoint (x.word.move σ).set (y.word.move σ).set
@@ -85,7 +86,7 @@ lemma root_pair (v w) : T.a.move (P.pair v w) = T.root P v :=
 lemma tail_pair (v w) : T.f.move (P.pair v w) = T.tail P w :=
   T.f.move_eq ((P.pair_wing v w).mono T.colors_f)
 
-omit [C.Rectangle] [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C] in
+omit [C.Rectangle] [C.Ab] [C.ProductLength] [C.Ranked] [Ready C] in
 private lemma move_two {X Y : C.Ob} {x x' : Chart X} {y y' : Chart Y} {σ}
     {d : x #⊥ y} {e : x' #⊥ y'}
     (hx : x.move σ = x') (hy : y.move σ = y') :

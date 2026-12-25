@@ -15,19 +15,12 @@ variable {S : Obj.{0}} {m : ℕˢ}
 @[internal] def zHt (P : zMat S) : ℝˢ := ★(zHeight P)
 @[internal] def zPas (m : ℕˢ) : zMat (HFin m) := ★(pasM m)
 @[internal] def zDiff (m : ℕˢ) : zMat (HFin m) := ★(diffM m)
-@[internal] def zShift (m : ℕˢ) (z : ℤˢ) : zMat (HFin m) := ★(shiftM m z)
 
 @[internal] def hpShift (x : HP S (HFin m)) (z : S ⟶ᵢ fixed ℤ) : zMat S :=
   ★(x.vary (fun s => shiftM m (z s)))
 
 @[internal] def hpNode (x : HP S (HFin m)) : S ⟶ᵢ fixed ℤ :=
   ★(fun s => x.get s)
-
-@[internal] def hpHalf (x : HP S (HFin (2*m))) : HP S (HFin m) :=
-  hpSub x ★(Port.half m)
-
-@[internal] def hpCoin (x : HP S (HFin (2*m))) : HP S (fixed Bool) :=
-  hpSub x ★(Port.coin m)
 
 lemma zHt_nonneg (P : zMat S) : 0 ≤ zHt P := by
   standardize
@@ -44,6 +37,16 @@ lemma zHt_one : zHt (1 : zMat S) = 0 := by
   have h : HFinite S := inferInstance
   standardize with h
   exact zHeight_one
+
+lemma zHt_neg (P : zMat S) : zHt (-P) = zHt P := by
+  have h : HFinite S := inferInstance
+  standardize with h
+  exact zHeight_neg P
+
+lemma zHt_add (P Q : zMat S) : zHt (P+Q) ≤ max (zHt P) (zHt Q) + 1 := by
+  have h : HFinite S := inferInstance
+  standardize with h
+  exact zHeight_add P Q
 
 lemma zHt_mul (P Q : zMat S) : zHt (P*Q) ≤ zHt P + zHt Q := by
   standardize

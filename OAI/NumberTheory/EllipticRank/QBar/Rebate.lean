@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.QBar.Reduction
 
@@ -10,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.QGauge
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {P : NSA.Obj.{0}} {labels : HFinset P} [G.Light labels] {D : G.R} {sigX : Sig G}
 variable (q : QGauge G P labels D sigX) {A B : sigX.Wire}

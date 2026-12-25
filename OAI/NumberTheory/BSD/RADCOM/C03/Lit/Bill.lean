@@ -24,8 +24,8 @@ variable {r : RP} {F : NF} {g h : Ground}
 namespace Ground
 
 @[cases_eliminator]
-def casesTopCoe {motive : Ground → Sort*} (top : motive ⊤)
-    (coe : ∀ F : NF, motive F) (g : Ground) : motive g :=
+def casesTopCoe {motive : Ground → Sort*} (top : motive ⊤) (coe : ∀ F : NF, motive F) (g : Ground)
+    : motive g :=
   WithTop.recTopCoe top coe g
 
 /-- Approach a ground from inside by finite number fields (or the ground itself). -/
@@ -74,8 +74,7 @@ namespace Bill
 
 instance : CoeFun Bill (fun _ => ∀ {r}, Abs r → ℝ) := ⟨fun d {_} => d.fn _⟩
 
-def Over (d : Bill) (g : Ground) : Prop :=
-  ∀ ⦃r⦄ ⦃v w : Abs r⦄, g.Same v w → d v = d w
+def Over (d : Bill) (g : Ground) : Prop := ∀ ⦃r⦄ ⦃v w : Abs r⦄, g.Same v w → d v = d w
 
 lemma fn_injective : Function.Injective fn := by rintro ⟨⟩ ⟨⟩ h; cases h; rfl
 
@@ -121,7 +120,7 @@ def zip (f : ℝ → ℝ → ℝ) (z : f 0 0 = 0) (a b : Bill) : Bill where
     filter_upwards [a.cofinite, b.cofinite] with r ha hb v
     rw [ha, hb, z]
   field := by
-    obtain ⟨F,h,k⟩ := (a.eventually_over.and b.eventually_over).exists
+    obtain ⟨F, h, k⟩ := (a.eventually_over.and b.eventually_over).exists
     exact ⟨F, fun _ _ _ e => congrArg₂ f (h e) (k e)⟩
 
 instance : Add Bill := ⟨zip (· + ·) (by simp)⟩
@@ -134,20 +133,17 @@ instance : SMul ℤ Bill := ⟨fun n => zip (fun _ x => n • x) (by simp) 0⟩
 instance : SMul ℝ Bill := ⟨fun n => zip (fun _ x => n • x) (by simp) 0⟩
 
 instance : AddCommGroup Bill :=
-  fn_injective.addCommGroup _ rfl (by intros; rfl) (by intros; rfl)
-    (by intros; rfl) (by intros; rfl) (by intros; rfl)
+  fn_injective.addCommGroup _ rfl (by intros; rfl) (by intros; rfl) (by intros; rfl)
+    (by intros; rfl) (by intros; rfl)
 
 instance : Module ℝ Bill :=
-  Function.Injective.module _ (AddMonoidHom.mk' fn fun _ _ => rfl)
-    fn_injective (by intros; rfl)
+  Function.Injective.module _ (AddMonoidHom.mk' fn fun _ _ => rfl) fn_injective (by intros; rfl)
 
 @[simp] lemma add_apply (a b : Bill) (v : Abs r) : (a + b) v = a v + b v := rfl
 @[simp] lemma sub_apply (a b : Bill) (v : Abs r) : (a - b) v = a v - b v := rfl
 @[simp] lemma sup_apply (a b : Bill) (v : Abs r) : (a ⊔ b) v = a v ⊔ b v := rfl
 @[simp] lemma inf_apply (a b : Bill) (v : Abs r) : (a ⊓ b) v = a v ⊓ b v := rfl
 @[simp] lemma neg_apply (a : Bill) (v : Abs r) : (-a) v = -a v := rfl
-@[simp] lemma nsmul_apply (c : ℕ) (a : Bill) (v : Abs r) : (c • a) v = c • a v := rfl
-@[simp] lemma zsmul_apply (c : ℤ) (a : Bill) (v : Abs r) : (c • a) v = c • a v := rfl
 @[simp] lemma smul_apply (c : ℝ) (a : Bill) (v : Abs r) : (c • a) v = c • a v := rfl
 
 lemma Over.add (ha : a.Over g) (hb : b.Over g) : (a + b).Over g :=
@@ -191,8 +187,6 @@ def eval (v : Abs r) : Bill →ₗ[ℝ] ℝ where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-@[simp] lemma eval_apply (v : Abs r) (a : Bill) : eval v a = a v := rfl
-
 variable {ι : Type*}
 
 @[simp] lemma sum_apply (s : Finset ι) (f : ι → Bill) (v : Abs r) :
@@ -233,8 +227,7 @@ lemma sum_weight_down {E : NF} (h : F ≤ E) (f : Sector F r → ℝ) :
   rw [AV.sum_weight_mul f, AV.sum_weight_mul (fun s : Sector E r => f (s.down h))]
   exact OAI.NumberTheory.ShaFiniteness.expect_embeddings_restrict (NF.incl h).toRingHom (fun σ : Emb F r => f σ.av)
 
-def localDeg (a : Bill) (r : RP) : ℝ :=
-  ∑ s : Sector a.exists_over.choose r, s.weight * a s.lift
+def localDeg (a : Bill) (r : RP) : ℝ := ∑ s : Sector a.exists_over.choose r, s.weight * a s.lift
 
 private lemma sum_weight_lift {E : NF} (h : F ≤ E) (ha : a.Over F) (r : RP) :
     ∑ s : Sector E r, s.weight * a s.lift = ∑ t : Sector F r, t.weight * a t.lift := by

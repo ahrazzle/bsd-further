@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 
 /-!
@@ -14,13 +15,12 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Tape OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.RankCircuits
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 section
 variable (T : First) [T.Seed] [T.Slots] {d : Dim T.M} {B : Box} {w : ℝ}
 variable {x : T.L d w}
-variable (hom : ∀ I ≤ B.band,
-  I.ell / B.ell * len x ≤ len (x ⊓ T.slots d w (B.withBand I)))
+variable (hom : ∀ I ≤ B.band, I.ell / B.ell * len x ≤ len (x ⊓ T.slots d w (B.withBand I)))
 include hom
 
 lemma overlap (v : T.Place) (hv : Unram T.K v.1)
@@ -69,7 +69,7 @@ lemma overlap (v : T.Place) (hv : Unram T.K v.1)
     _ ≤ _ := len_mono (le_inf (wle (m inf_le_right)) (le_inf (wle (m inf_le_left))
       (wle ((m inf_le_right).trans hk))))
 
-omit [AngleAPI.{1,0}] in
+omit [AngleAPI.{1, 0}] in
 lemma disjoint_price (p : Nat.Primes) (hw : B.h * logPrime p ≤ w) :
     Disjoint x (T.pcut d p (w - B.h * logPrime p) w) := by
   let u := B.h * logPrime p
@@ -87,26 +87,31 @@ lemma disjoint_price (p : Nat.Primes) (hw : B.h * logPrime p ≤ w) :
 
 end
 
-public theorem lowerStage : LowerStage where
-  lower T _ _ d B w p hp hw x hom y := by
-    let u := B.h * lg p
-    let r := w - 2 * B.h * lg p
-    let C := r * B.avgNu * len x
-    let t := r * B.nuHi
-    have hu : 0 ≤ B.h * lg p := mul_nonneg B.h_nonneg (lg_pos _).le
-    have h : u ≤ w := by unfold u; linarith
-    have hs : u ≤ w-u := by unfold u; linarith
-    have hr : r = w-u-u := by unfold r u; ring
-    have ht : 0 ≤ t := mul_nonneg (sub_nonneg.mpr hw.le) B.nuHi_pos.le
-    have ht' : t ≤ 2 * w * B.nuHi :=
-      mul_le_mul_of_nonneg_right (by unfold r; linarith) B.nuHi_pos.le
-    have hb : ENNReal.ofReal (C - t * dist x y) ≤ (T.arith d w).eht y := by
-      rw [Arith.ofReal_le_eht]
-      exact lower_bound _ p (T.disjoint_price hom p h) (T.ht_pcut ..) ht
-        (fun v => T.overlap hom ⟨p,v⟩ hp h hs hr) y
-    change ENNReal.ofReal C ≤ _
-    rw [← sub_add_cancel C (t * dist x y)]
-    exact ENNReal.ofReal_add_le.trans (add_le_add hb
-      (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ht' dist_nonneg)))
+public theorem lower_of_seed (T : First) [T.Seed] [T.Slots] {d : Dim T.M} {B : Box} {w : ℝ}
+    (p : Nat.Primes) (hp : Unram T.K p) (hw : 2 * B.h * lg p < w) {x : T.L d w}
+    (hom : ∀ I ≤ B.band, I.ell / B.ell * len x ≤ len (x ⊓ T.slots d w (B.withBand I)))
+    (y : T.L d w) :
+    ENNReal.ofReal ((w - 2 * B.h * lg p) * B.avgNu * len x)
+      ≤ (T.arith d w).eht y + ENNReal.ofReal (2 * w * B.nuHi * dist x y) := by
+  let u := B.h * lg p
+  let r := w - 2 * B.h * lg p
+  let C := r * B.avgNu * len x
+  let t := r * B.nuHi
+  have hu : 0 ≤ B.h * lg p := mul_nonneg B.h_nonneg (lg_pos _).le
+  have h : u ≤ w := by unfold u; linarith
+  have hs : u ≤ w - u := by unfold u; linarith
+  have hr : r = w - u - u := by unfold r u; ring
+  have ht : 0 ≤ t := mul_nonneg (sub_nonneg.mpr hw.le) B.nuHi_pos.le
+  have ht' : t ≤ 2 * w * B.nuHi :=
+    mul_le_mul_of_nonneg_right (by unfold r; linarith) B.nuHi_pos.le
+  have hb : ENNReal.ofReal (C - t * dist x y) ≤ (T.arith d w).eht y := by
+    rw [Arith.ofReal_le_eht]
+    exact lower_bound _ p (T.disjoint_price hom p h) (T.ht_pcut ..) ht
+      (fun v => T.overlap hom ⟨p, v⟩ hp h hs hr)
+      y
+  change ENNReal.ofReal C ≤ _
+  rw [← sub_add_cancel C (t * dist x y)]
+  exact ENNReal.ofReal_add_le.trans (add_le_add hb
+    (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ht' dist_nonneg)))
 
 end OAI.NumberTheory.BSD.RADCOM.First

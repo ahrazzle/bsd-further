@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Molt
 
@@ -5,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Molt
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square.Station.Scope
 open NSA Growth HX HX.Obj Params
-set_option synthInstance.maxSize 4096
 
 open scoped Classical
 variable {z : Station} (p : z.Scope)

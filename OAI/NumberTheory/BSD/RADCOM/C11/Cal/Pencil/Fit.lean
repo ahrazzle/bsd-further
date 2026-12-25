@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Spool
@@ -16,32 +17,37 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter
 
-def loss : ℝ := 2 * (thetaCost : ℝ)^2 + 1
+def loss : ℝ := 2 * (thetaCost : ℝ) ^ 2 + 1
 
-private def Prices (K γ K' : ℝ) (N : ℕ) : Prop :=
-  ∀ (n : ℕ), 0 < n → ∀ (ε : ℝ), 0 ≤ ε →
-  ∃ (b c : ℝ), 0 ≤ b ∧ 0 ≤ c ∧ c ≤ b ∧ 2 / Real.sqrt n ≤ b ∧
-  ∀ (w d t w' d' t' : ℝ),
-    N ≤ n → γ ≤ w → d ≤ K^2 → -(ε * Real.sqrt n) ≤ t →
-    w' ≤ 2 * K → 0 ≤ d' → t' ≤ K * (ε * Real.sqrt n) →
-    w + c * t - b * (loss * d + 2) ≤ w' - b * d' + c * t' →
-    γ / 2 ≤ w' ∧ d' ≤ (K')^2 ∧
-      -(K' * (ε + 1 / Real.sqrt n) * Real.sqrt n) ≤ t'
+/-- `b` and `c` price errors in degree and time so that bounds with `K` give bounds with `K'`. -/
+def Prices (K γ K' : ℝ) (N : ℕ) : Prop :=
+  ∀ (n : ℕ),
+    0 < n
+      → ∀ (ε : ℝ),
+        0 ≤ ε
+          → ∃ (b c : ℝ),
+            0 ≤ b ∧ 0 ≤ c ∧ c ≤ b ∧ 2 / Real.sqrt n ≤ b
+              ∧ ∀ (w d t w' d' t' : ℝ),
+                N ≤ n → γ ≤ w → d ≤ K ^ 2 → -(ε * Real.sqrt n) ≤ t → w' ≤ 2 * K → 0 ≤ d'
+                  → t' ≤ K * (ε * Real.sqrt n)
+                  → w + c * t - b * (loss * d + 2) ≤ w' - b * d' + c * t'
+                  → γ / 2 ≤ w' ∧ d' ≤ (K') ^ 2 ∧ -(K' * (ε + 1 / Real.sqrt n) * Real.sqrt n) ≤ t'
 
-private theorem prices {K γ : ℝ} (hK : 1 ≤ K) (hγ : 0 < γ) :
-    ∃ (K' : ℝ) (N : ℕ), K ≤ K' ∧ Prices K γ K' N := by
+theorem prices {K γ : ℝ} (hK : 1 ≤ K) (hγ : 0 < γ)
+    : ∃ (K' : ℝ) (N : ℕ), K ≤ K' ∧ Prices K γ K' N := by
   have hl : 0 ≤ loss := by unfold loss; positivity
-  let D := loss * K^2 + 3 + K
+  let D := loss * K ^ 2 + 3 + K
   have hD : 0 < D := by unfold D; positivity
-  let b := (γ/2) / D
+  let b := (γ / 2) / D
   have hb : 0 < b := by unfold b; positivity
-  have hbD : b * (loss * K^2 + 3 + K) = γ / 2 := div_mul_cancel₀ _ hD.ne'
-  obtain ⟨N, hN⟩ := eventually_atTop.mp <|
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_div_atTop 2).eventually
-      (ge_mem_nhds hb)
-  let K' := max K (2*K / b)
+  have hbD : b * (loss * K ^ 2 + 3 + K) = γ / 2 := div_mul_cancel₀ _ hD.ne'
+  obtain ⟨N, hN⟩ :=
+    eventually_atTop.mp <|
+      ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_div_atTop 2).eventually
+        (ge_mem_nhds hb)
+  let K' := max K (2 * K / b)
   have hK' : 1 ≤ K' := hK.trans (le_max_left ..)
-  have key : 2*K ≤ b*K' := (div_le_iff₀' hb).mp (le_max_right ..)
+  have key : 2 * K ≤ b * K' := (div_le_iff₀' hb).mp (le_max_right ..)
   refine ⟨K', N, le_max_left .., fun n hn ε hε => ?_⟩
   have hR : 0 < Real.sqrt n := by positivity
   by_cases hn' : N ≤ n
@@ -54,10 +60,9 @@ private theorem prices {K γ : ℝ} (hK : 1 ≤ K) (hγ : 0 < γ) :
   refine ⟨b, c, hb.le, hc.le, ?_, hN n hn', ?_⟩
   · exact div_le_self hb.le (le_add_of_nonneg_left (by positivity))
   intro w d t w' d' t' _ hw hd ht hw' hd' ht' h
-  have cert : γ/2 + b*K ≤ w' - b*d' + c*t' := by
+  have cert : γ / 2 + b * K ≤ w' - b * d' + c * t' := by
     linear_combination h + hw + c * ht + hc'' + b*loss * hd + hbD
-  have cert' : γ/2 + b*d' ≤ w' := by
-    linear_combination cert + K * hc'' + c * ht'
+  have cert' : γ / 2 + b * d' ≤ w' := by linear_combination cert + K * hc'' + c * ht'
   refine ⟨(le_add_of_nonneg_right (by positivity)).trans cert', ?_, ?_⟩
   · refine le_trans (?_ : d' ≤ K') (le_self_pow₀ hK' (by norm_num))
     apply le_of_mul_le_mul_left _ hb
@@ -74,8 +79,7 @@ def P (y : A.W.Flag) : PermObj C A.Λ A.I := { A.P with F := y }
 
 def W (y : A.W.Flag) : ℝ := (P A y).pooledWidth A.n / A.n
 
-def spool (c : Chart A.W.columnShell ℝ) : Spool A.W A.I A.Λ :=
-  ⟨A.grid.letter, A.P.π, c⟩
+def spool (c : Chart A.W.columnShell ℝ) : Spool A.W A.I A.Λ := ⟨A.grid.letter, A.P.π, c⟩
 
 lemma spool_g (c) : (spool A c).g = A.paper.letter := rfl
 
@@ -94,10 +98,10 @@ private lemma size_le (hrk : A.W.rk = 1) {y : A.W.Flag} {L} (hcap : InCap (-L) L
   have e : rate A.W.Flag = 1 := (total_obj (X := A.W.Flag)).symm.trans hrk
   simpa only [e, Real.sqrt_one, mul_one] using hcap.size_le_sqrt
 
-variable [C.Ab] [C.Rectangle] [SectionBasic] [SectionPencil]
+variable [C.Ab] [C.Rectangle] [C11EC.CodeFacts]
 variable {A} {K γ K' : ℝ} {N : ℕ} {β : Beta} {ε : ℝ}
 
-private lemma choose (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)
+theorem exists_bounds (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)
     (h : A.Valid β K γ ε) {c} (hc : Reels A c) (hw : Cover A) :
     ∃ m : Mixed A, m.Valid ∧
       (N ≤ A.n → m.Bounds K' (γ/2) (K' * (ε + 1 / Real.sqrt A.n))) := by
@@ -145,19 +149,5 @@ private lemma choose (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)
     exact (le_div_iff₀ hn).mp w
 
 end
-
-/-- Selection from local compatibilities. -/
-theorem selection [SectionBasic] [SectionPencil]
-    (h : ∀ {C : Sheet} [C.Ab] [C.Linear KB] [C.Length] [C.Complete]
-      [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength] [C.Compatible KB]
-      {A : StageA C} {β : Beta} {K γ ε},
-      A.Valid β K γ ε → Cover A ∧ ∃ c, Reels A c) :
-    Selection where
-  choose K γ hK hγ := by
-    obtain ⟨K', N, hK', hp⟩ := prices hK hγ
-    refine ⟨K', N, hK.trans hK', ?_⟩
-    intro _ _ _ _ _ _ _ _ _ _ _ _ _ hε hA
-    obtain ⟨hw,c,hc⟩ := h hA
-    exact choose hK' hp hε hA hc hw
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil

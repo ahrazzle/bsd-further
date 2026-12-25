@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
@@ -18,15 +19,13 @@ lemma pp_nz (p : Primes) (k : ℕ) : p.val ^ k ≠ 0 :=
 
 variable {p : Primes} {x y : Divs p} {c d : ℂ}
 
-private def bell (p : Primes) (k : ℕ) := arch (zeta (p.val^k))
+private def bell (p : Primes) (k : ℕ) := arch (zeta (p.val ^ k))
 
 private lemma bell_primitive (p : Primes) (k : ℕ) :
     IsPrimitiveRoot (bell p k) (p.val^k) :=
   (primitive_zeta (pp_nz p k)).map_of_injective arch.injective
 
-private def Tone (x : Divs p) (c : ℂ) : Prop :=
-  ∃ k a : ℕ, a • Divs.coin p k = x ∧ bell p k ^ a = c
-
+private def Tone (x : Divs p) (c : ℂ) : Prop := ∃ k a : ℕ, a • Divs.coin p k = x ∧ bell p k ^ a = c
 
 private lemma tone (x : Divs p) : Tone x (chime x) := by
   change Tone x (Classical.epsilon (Tone x))

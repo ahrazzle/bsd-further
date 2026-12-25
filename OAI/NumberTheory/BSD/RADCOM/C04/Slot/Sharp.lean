@@ -73,6 +73,19 @@ theorem plus (hg : v.Sharp C D g lo hi) :
   · exact box_mono _ _ hf.lower hg.lower
   · exact box_mono _ _ hf.upper hg.upper
 
+theorem comp (hg : v.Sharp C A g lo' hi') :
+    v.Sharp C B (f ⊚ g) (lo'+lo) (hi'+hi) := by
+  refine ⟨hf.toIsogeny.comp hg.toIsogeny, add_nonneg hg.nonneg hf.nonneg,
+    add_le_add hg.le hf.le, ?_, ?_⟩
+  · rw [im_comp, v.power_add hg.nonneg hf.nonneg]
+    refine (f.map_mono hg.lower).trans ?_
+    rw [v.map_power _ hf.on.src]
+    exact mul_le_mul' le_rfl hf.lower
+  · rw [im_comp, v.power_add hg.hi_nonneg hf.hi_nonneg]
+    refine le_trans ?_ (f.map_mono hg.upper)
+    rw [v.map_power _ hf.on.src]
+    exact mul_le_mul' le_rfl hf.upper
+
 theorem mul (hg : v.Sharp C D g lo' hi') :
     v.Sharp (A*C) (B*D) (f*g) (lo+lo') (hi+hi') := by
   refine ⟨hf.toIsogeny.mul hg.toIsogeny, add_nonneg hf.nonneg hg.nonneg,
@@ -109,6 +122,10 @@ theorem isogeny : W.Isogeny A B f := by
   obtain ⟨_,_,h⟩ := hf; exact h.toIsogeny
 
 attribute [wt_fwd] isogeny
+
+theorem comp (hg : v.IsSharp C A g) : v.IsSharp C B (f ⊚ g) := by
+  obtain ⟨_,_,h⟩ := hf; obtain ⟨_,_,k⟩ := hg
+  exact (h.comp k).isSharp
 
 theorem plus (hg : v.IsSharp C D g) : v.IsSharp (A ⊞ C) (B ⊞ D) (f ⊞ g) := by
   obtain ⟨_,hi,h⟩ := hf; obtain ⟨_,hi',k⟩ := hg

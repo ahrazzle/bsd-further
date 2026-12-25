@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Arena
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
@@ -26,8 +27,7 @@ universe u
 section
 variable {W : Coh} {s : W.C.Slice} {x : W.G.Cut}
 
-def shorten (s : W.C.Slice) (x : W.G.Cut) : W.C.Slice :=
-  s.thenDo (W.preSlice s.obj x)
+def shorten (s : W.C.Slice) (x : W.G.Cut) : W.C.Slice := s.thenDo (W.preSlice s.obj x)
 
 lemma shorten_sat (h : W.Sat s) (hx : W.Reg s.obj x) :
     W.Sat (shorten s x) :=
@@ -67,13 +67,11 @@ variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 local notation "ℓ" => p.loom Φ c S ρ P
 
 /-- Representatives with a price and negative UI. -/
-public structure Estimate (j : L.BLink) (w : ι → W.G.Cut) (y : D.G.Cut) (price : ℝ) :
-    Prop where
+public structure Estimate (j : L.BLink) (w : ι → W.G.Cut) (y : D.G.Cut) (price : ℝ) : Prop where
   cut : j.g.Cut w y
   ev : ∀ᶠ i in U, W.Reg (j.src i) (w i)
   lim : Tendsto (fun i => W.deg (j.src i) (w i)) U (𝓝 price)
-  negative (ε : ℝ) (hε : 0 < ε) :
-    ∃ t, ∀ᶠ i in U, (W.slope (W.pre (j.src i) (w i))).put t ≤ ε
+  negative (ε : ℝ) (hε : 0 < ε) : ∃ t, ∀ᶠ i in U, (W.slope (W.pre (j.src i) (w i))).put t ≤ ε
 
 namespace Estimate
 variable {j : L.BLink} {w : ι → W.G.Cut} {y : D.G.Cut} {price : ℝ}
@@ -125,8 +123,8 @@ lemma interval {s t : W.C.Slice} {i : ι}
     (hp.indu i).deg hs.hi, (hp.indu i).deg hs.lo, hp.d]
   ring
 
-public theorem Pure.degree (ha : a.Pure p Φ c) :
-    D.d a.slot = (ℓ).bill (D.r (a.vertical 1)) (D.d (a.vertical 1)) := by
+public theorem Pure.degree (ha : a.Pure p Φ c)
+    : D.d a.slot = (ℓ).bill (D.r (a.vertical 1)) (D.d (a.vertical 1)) := by
   rw [← ha.tgt_t, ← ha.tgt]
   apply tendsto_nhds_unique a.k.d
   have conv := ((a.j 1).r.mul_const (D.d S)).add ((a.j 1).d.mul_const (ρ * P.comass))
@@ -135,19 +133,19 @@ public theorem Pure.degree (ha : a.Pure p Φ c) :
   rw [f]
   exact (interval hp g t e).symm
 
-public theorem Scan.estimate (ha : a.Hot p Φ c)
-    (h : a.Scan p Φ Y v w) (rv : (a.j 1).Recover (v 1) x) (rw' : a.k.g.Cut w y) :
-    Estimate a.k w y ((ℓ).bill (len x) (D.deg (a.vertical 1) x)) := by
+public theorem Scan.estimate
+    (ha : a.Hot p Φ c) (h : a.Scan p Φ Y v w) (rv : (a.j 1).Recover (v 1) x) (rw' : a.k.g.Cut w y)
+    : Estimate a.k w y ((ℓ).bill (len x) (D.deg (a.vertical 1) x)) := by
   have hx : ∀ᶠ i in U, W.Reg (a.s 1 i).obj (v 1 i) := by
     filter_upwards [rv.ev, ha.src_one] with i reg e
     rwa [e, Place.reg_shift] at reg
-  have origin :
-      ∀ᶠ i in U,
-        Φ.Code (a.s 1 i).host ((a.g 1 i).pull (v 1 i)) ∧
-        p.hat i (a.s 1 i).host ((a.g 1 i).pull (v 1 i)) = (a.h i).pull (w i) := by
+  have origin
+      : ∀ᶠ i in U,
+          Φ.Code (a.s 1 i).host ((a.g 1 i).pull (v 1 i)) ∧
+          p.hat i (a.s 1 i).host ((a.g 1 i).pull (v 1 i)) = (a.h i).pull (w i) := by
     filter_upwards [h.code, h.origin, h.hat, ha.host 1] with i ci e hi f
     rw [f, ← ha.same, ← e]
-    exact ⟨ci,hi⟩
+    exact ⟨ci, hi⟩
   have hy : ∀ᶠ i in U, W.Reg (a.t i).obj (w i) := by
     filter_upwards [ha.hat, origin, a.k.host_src rw', ha.src_t] with i ht o hi e
     rw [e] at hi
@@ -176,8 +174,9 @@ public theorem Scan.estimate (ha : a.Hot p Φ c)
       exact k.lo
     · rw [shorten_hi k.sat y, shorten_hi g x]
       exact o.2.symm
-  have twist : ∀ᶠ i in U, W.pre ((a.j 1).src i) (v 1 i) =
-      (W.place none).shift (c i) (s i).obj := by
+  have twist
+      : ∀ᶠ i in U, W.pre ((a.j 1).src i) (v 1 i) =
+        (W.place none).shift (c i) (s i).obj := by
     filter_upwards [hx, ha.src_one] with i x e
     rw [e]
     exact Place.pre_shift _ _ x
@@ -200,20 +199,22 @@ public theorem Scan.estimate (ha : a.Hot p Φ c)
       rfl
     intro ε he
     obtain ⟨r, hr⟩ := hp.negative boost hs (rv.adm_pre.congr twist) ht ε he
-    refine ⟨r,?_⟩
+    refine ⟨r, ?_⟩
     filter_upwards [hr, tgt] with i ri f
     rwa [f]
 
-public theorem Sync.price_inf [Φ.Basic] (ha : a.Hot p Φ c) {x' y'}
-    (h : a.Sync p Φ x y) (k : a.Sync p Φ x' y')
-    (e : Loom.Equality (a.vertical 1) x x') :
-    D.deg a.slot (y ⊓ y') = (ℓ).bill (len (x ⊓ x')) (D.deg (a.vertical 1) (x ⊓ x')) := by
-  obtain ⟨_,_,_,s,u,v⟩ := h
-  obtain ⟨_,_,_,s',u',v'⟩ := k
+public theorem Sync.price_inf
+    [Φ.Basic]
+    (ha : a.Hot p Φ c)
+    {x' y'}
+    (h : a.Sync p Φ x y) (k : a.Sync p Φ x' y') (e : Loom.Equality (a.vertical 1) x x')
+    : D.deg a.slot (y ⊓ y') = (ℓ).bill (len (x ⊓ x')) (D.deg (a.vertical 1) (x ⊓ x')) := by
+  obtain ⟨_, _, _, s, u, v⟩ := h
+  obtain ⟨_, _, _, s', u', v'⟩ := k
   rw [← ha.tgt] at e
   rw [← ha.tgt_t]
-  exact ((s.inf hp ha.toValid s').estimate hp ha
-    ((u 1).lattice (u' 1) e.le).1 (v.cut.inf v'.cut)).exact_inf v v' le_rfl le_rfl
+  exact ((s.inf hp ha.toValid s').estimate hp ha ((u 1).lattice (u' 1) e.le).1
+    (v.cut.inf v'.cut)).exact_inf v v' le_rfl le_rfl
 
 end Arena
 end

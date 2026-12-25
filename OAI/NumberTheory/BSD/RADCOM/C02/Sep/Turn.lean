@@ -3,9 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Fare
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Tour
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
-import OAI.NumberTheory.HeckeWeil.T.System
 import OAI.NumberTheory.HeckeWeil.T.Score.Symmetry
 
 /-!
@@ -88,8 +87,6 @@ private lemma view_card (r : QRC D) (J : ℝ) :
   rintro z ⟨a,c⟩ ⟨b,e⟩
   exact r.card_rel ℚ J z a b c e
 
-
-variable [Price.ScoreRules]
 
 private lemma quote_card (P : Price Site (Tariff.cold ℚ)) (r : QRC D)
     {h : ℝ} {t : τ} (hs : D.site t = across D.dir h) (mono : ∀ i, r.L.tag i = t) (J : ℝ) :

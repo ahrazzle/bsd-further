@@ -1,16 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Pattern
 
 /-! How to specify a pattern with public locality. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 
-/-- Window of data: cable means and pack shifts on an indexed neighborhood,
-plus one global level. -/
+/--
+Window of data: cable means and pack shifts on an indexed neighborhood,
+plus one global level.
+-/
 structure Window (k : ℕ) (D H : Type) where
   μ : H → Port D → ℝ
   shift : H → Port D → Vec k
@@ -24,8 +26,10 @@ structure Local (g : Shape) (k : ℕ) (D D' H : Type) where
   pull : Bool → g.L → g.C → H × g.R × g.S
   routes : Bool → g.R → Routes g k D D'
 
-/-- Rule for obtaining local pattern data from window. Neighborhood specified by a (fixed
-finite) family of paths. -/
+/--
+Rule for obtaining local pattern data from window. Neighborhood specified by a (fixed
+finite) family of paths.
+-/
 structure Stencil (g : Shape) (k : ℕ) (D D' : Type) where
   H : Alphabet
   path : H → List (Port D)
@@ -43,8 +47,7 @@ def loc (f : Frame D B (Y × Vec k)) (b : B) (h : s.H) : B × Y :=
   (t.1, t.2.1)
 
 /-- Assemble from local data and neighborhood addresses. -/
-def assemble (loc : B → s.H → B × Y) (rule : B → Local g k D D' s.H) :
-    Pattern g k D D' B Y where
+def assemble (loc : B → s.H → B × Y) (rule : B → Local g k D D' s.H) : Pattern g k D D' B Y where
   layout b := (rule b.1).layout b.2
   owner b := (rule b).owner
   plan m := {
@@ -59,8 +62,7 @@ def assemble (loc : B → s.H → B × Y) (rule : B → Local g k D D' s.H) :
     routes b := (rule b.1).routes m b.2
   }
 
-variable [Fintype D] [Fintype B] [Fintype Y]
-  (f : Fabric D B (Y × Vec k))
+variable [Fintype D] [Fintype B] [Fintype Y] (f : Fabric D B (Y × Vec k))
 
 /-- Read the window from the fabric. -/
 def window (b : B) : Window k D s.H where
@@ -68,8 +70,10 @@ def window (b : B) : Window k D s.H where
   shift h d := (f.graph.dart (s.loc f.graph b h).1 d).2.2
   level := f.level
 
-/-- Assembled pattern: window determines local data; path indices routed into actual
-locations. -/
+/--
+Assembled pattern: window determines local data; path indices routed into actual
+locations.
+-/
 def pattern : Pattern g k D D' B Y := s.assemble (s.loc f.graph) (s.rule ∘ s.window f)
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press.Stencil

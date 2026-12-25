@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Twist
@@ -29,15 +30,15 @@ variable {P : Parent S K}
 namespace Bench
 namespace Paint
 
-variable {t : Bench P} {I : t.D → Type}
-    (c : t.Zone I) (a₀ : t.A)
+variable {t : Bench P} {I : t.D → Type} (c : t.Zone I) (a₀ : t.A)
 
-def after (a : t.A) : Ray → t.Zone I :=
-  fun r d b => c d ((t.perm a d r).symm b)
+def after (a : t.A) : Ray → t.Zone I := fun r d b => c d ((t.perm a d r).symm b)
 
 def matchPerm (a : t.A) (d : t.D) (r : Ray) : Equiv.Perm (t.B d) :=
   if after c a = after c a₀ then
-    (t.perm a d r).trans (t.perm a₀ d r).symm else Equiv.refl _
+    (t.perm a d r).trans (t.perm a₀ d r).symm
+  else
+    Equiv.refl _
 
 lemma match_color (a d r b) : c d (matchPerm c a₀ a d r b) = c d b := by
   unfold matchPerm
@@ -47,20 +48,20 @@ lemma match_color (a d r b) : c d (matchPerm c a₀ a d r b) = c d b := by
       congrArg (fun f => f r d (t.perm a d r b)) e.symm
   · rfl
 
-abbrev dye (d : t.D) (b : t.B d) : Set.range (c d) := ⟨c d b, b,rfl⟩
+abbrev dye (d : t.D) (b : t.B d) : Set.range (c d) := ⟨c d b, b, rfl⟩
 
 /-- Bands refined to be monochromatic. -/
 abbrev finer : Bench P where
   D := Σ d, Set.range (c d)
   B := fun e => {b // dye c e.1 b = e.2}
   nB e := by
-    obtain ⟨b,h⟩ := e.2.property
-    exact ⟨b,Subtype.ext h⟩
+    obtain ⟨b, h⟩ := e.2.property
+    exact ⟨b, Subtype.ext h⟩
   A := t.A
   j e := t.j e.1
-  perm a e r := (matchPerm c a₀ a e.1 r).subtypeEquiv fun b => by
-    rw [show dye c _ (matchPerm c a₀ a _ r b) = dye c _ b from
-      Subtype.ext (match_color ..)]
+  perm a e r :=
+    (matchPerm c a₀ a e.1 r).subtypeEquiv fun b => by
+      rw [show dye c _ (matchPerm c a₀ a _ r b) = dye c _ b from Subtype.ext (match_color ..)]
 
 local notation "u" => finer c a₀
 
@@ -79,7 +80,7 @@ lemma finer_prod (f : ∀ d, t.B d → K) :
 variable {X : t.D → Type} (L : ∀ d, Layout (Pages S) (X d))
 
 def rip (x : t.A × t.Zone X) : (u).A × (u).Zone (fun e => X e.1) :=
-  (x.1,fun e b => shuffle (L e.1) (t.perm a₀ e.1) (x.2 e.1) b.1)
+  (x.1, fun e b => shuffle (L e.1) (t.perm a₀ e.1) (x.2 e.1) b.1)
 
 lemma rip_local : (t.lay L).Local ((u).lay (fun e => L e.1)) (rip c a₀ L) := by
   intro _ x y h
@@ -101,11 +102,9 @@ lemma rip_slot (x : t.A × t.Zone X) (h : after c x.1 = after c a₀)
 
 variable (F : ∀ d, I d → X d → K)
 
-def ink (x : t.A × t.Zone X) :=
-  ∏ d, ∏ b, F d (c d b) (shuffle (L d) (t.perm x.1 d) (x.2 d) b)
+def ink (x : t.A × t.Zone X) := ∏ d, ∏ b, F d (c d b) (shuffle (L d) (t.perm x.1 d) (x.2 d) b)
 
-def sample (g : Ray → t.Zone I) (x : t.A × t.Zone X) :=
-  if after c x.1 = g then ink c L F x else 0
+def sample (g : Ray → t.Zone I) (x : t.A × t.Zone X) := if after c x.1 = g then ink c L F x else 0
 
 lemma rip_ink (x : t.A × t.Zone X) (h : after c x.1 = after c a₀) :
     (u).twist (fun e => L e.1) (fun e => F e.1 e.2.1) (rip c a₀ L x) =
@@ -176,9 +175,10 @@ end Paint
 
 open Paint
 
-variable (t : Bench P) {X : t.D → Type}
-    (L : ∀ d, Layout (Pages S) (X d))
-    {T : ∀ d, X d → K} (s : ∀ d, Split (T d))
+variable
+  (t : Bench P)
+  {X : t.D → Type} (L : ∀ d, Layout (Pages S) (X d))
+  {T : ∀ d, X d → K} (s : ∀ d, Split (T d))
 
 abbrev Shade := t.Zone (fun d => (s d).I)
 
@@ -187,38 +187,45 @@ def spread : Split (t.twist L T) where
   piece p := sample p.1 L (fun d => (s d).piece) p.2
   total := by
     ext x
-    simp only [Fintype.sum_prod_type, Finset.sum_apply, sample, Finset.sum_ite_eq,
-      Finset.mem_univ, ↓reduceIte, ink, twist]
+    simp only [Fintype.sum_prod_type, Finset.sum_apply, sample, Finset.sum_ite_eq, Finset.mem_univ,
+      ↓ reduceIte, ink, twist]
     have h (d y) : T d y = ∑ i, (s d).piece i y :=
       (congrFun (s d).total.symm y).trans (Finset.sum_apply ..)
-    simp only [h,Fintype.prod_sum]
+    simp only [h, Fintype.prod_sum]
 
 lemma shade_size :
     logsize (t.Shade s) = t.sum (fun d => logsize (s d).I) := by
   simp only [Shade,Zone,logsize_pi,sum]
 
-public theorem expand [∀ d, Finite (X d)] :
-    ∃ z : Split (t.twist L T),
-      logsize z.I = (1 + (Nat.card Ray : ℝ)) * t.sum (fun d => logsize (s d).I) ∧
-      ∀ p, z.piece p ≠ 0 →
-        ∃ (u : Bench P) (k : u.D → t.D) (i : ∀ e, (s (k e)).I),
-          logsize u.A = logsize t.A ∧
-          (∀ f, u.sum (fun e => f (k e)) = t.sum f) ∧
-          (∀ e, (s (k e)).piece (i e) ≠ 0) ∧
-          P.H.ice.real (t.lay L) (z.piece p) ≤
-            u.ω (fun e => entry (L (k e)) ((s (k e)).piece (i e))) ∧
-          ∀ q : Till K, q.ν (z.piece p) ≤
-            logsize t.A + u.sum (fun e => q.ν ((s (k e)).piece (i e))) := by
+public theorem expand [∀ d, Finite (X d)]
+    : ∃ z : Split (t.twist L T),
+      logsize z.I = (1 + (Nat.card Ray : ℝ)) * t.sum (fun d => logsize (s d).I)
+        ∧ ∀ p,
+          z.piece p ≠ 0
+            → ∃ (u : Bench P) (k : u.D → t.D) (i : ∀ e, (s (k e)).I),
+              logsize u.A = logsize t.A ∧ (∀ f, u.sum (fun e => f (k e)) = t.sum f)
+                ∧ (∀ e, (s (k e)).piece (i e) ≠ 0)
+                ∧ P.H.ice.real (t.lay L) (z.piece p)
+                  ≤ u.ω (fun e => entry (L (k e)) ((s (k e)).piece (i e)))
+                ∧ ∀ q : Till K,
+                  q.ν (z.piece p) ≤ logsize t.A + u.sum (fun e => q.ν ((s (k e)).piece (i e))) := by
   refine ⟨t.spread L s, ?_, ?_⟩
   · change logsize (t.Shade s × (Ray → t.Shade s)) = _
     rw [logsize_prod, logsize_fun, t.shade_size, add_mul, one_mul]
-  · rintro ⟨c,g⟩ hn
+  · rintro ⟨c, g⟩ hn
     let F d := (s d).piece
-    obtain ⟨⟨a,rfl⟩,nz⟩ := sample_nz c L F (g := g) hn
-    refine ⟨finer c a, fun e => e.1, fun e => e.2.1, rfl,
-      fun f => finer_sum c a (fun d _ => f d), ?_,
-      price c a L F, sample_mass c a L F hn⟩
-    rintro ⟨d,⟨i,b,rfl⟩⟩
+    obtain ⟨⟨a, rfl⟩, nz⟩ := sample_nz c L F (g := g) hn
+    refine ⟨
+      finer c a,
+      fun e => e.1,
+      fun e => e.2.1,
+      rfl,
+      fun f => finer_sum c a (fun d _ => f d),
+      ?_,
+      price c a L F,
+      sample_mass c a L F hn
+    ⟩
+    rintro ⟨d, ⟨i, b, rfl⟩⟩
     exact nz d b
 
 end Bench

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Matrix
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Matrix
@@ -8,7 +9,7 @@ namespace OAI.NumberTheory.RankCircuits.Pas
 open Matrix
 
 def passM (m d : ℕ) : Matrix (Fin m) (Fin m) ℤ :=
-  pasM m * diagonal (fun i => if i.val < m-d then 1 else 0)
+  pasM m * diagonal (fun i => if i.val < m - d then 1 else 0)
 
 lemma passM_apply (m d : ℕ) (i j : Fin m) :
     passM m d i j = if j.val < m-d then Ring.choose (i:ℤ) j else 0 := by

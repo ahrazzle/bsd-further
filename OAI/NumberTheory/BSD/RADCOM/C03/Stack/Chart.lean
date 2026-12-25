@@ -1,16 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Amp
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Restriction
 
 /-!
 # Stack and column bridge with chart language
 
-Using `Coh.ChartTheory`.
-
-* `chart_stable`, `chart_isom`
+* `chart_stable`
 * `ampChart` is a restriction of `chart`, lawful with columns,
   compatible with box products.
 -/
@@ -25,7 +23,6 @@ variable {A B C : W.C.Ob} {X Y Z : W.G.Ob}
 /-! ## Bundle chart -/
 
 section
-variable [ChartTheory]
 
 theorem chart_stable {ι : Type*} [Finite ι] {s : W.G.Stack ι} {a : ι → W.C.Ob} :
     W.chart.Stable s a A ↔ W.Stable s a A := by
@@ -39,21 +36,6 @@ theorem chart_stable {ι : Type*} [Finite ι] {s : W.G.Stack ι} {a : ι → W.C
   · intro h
     exact ⟨h.bundle, h.eta.symm, fun i => (chart_integral W).mpr (h.inc i),
       fun i => (chart_integral W).mpr (h.pr i)⟩
-
-theorem chart_isom {f : W.G.Arr} :
-    W.chart.Isom A B f ↔ W.Isom A B f := by
-  constructor
-  · intro h
-    have hi := (chart_integral W).mp h.toIntegral
-    have e : W.deg A f.ker + W.deg B f.im = W.deg A (W.η.ob A).full := h.deg_ker_im
-    rw [h.iso.mono.ker, h.iso.epi.im, hi.on.tgt, hi.left.deg_bot,
-      W.deg_full, W.deg_full, zero_add] at e
-    exact hi.isom h.iso e.le
-  · intro h
-    refine ⟨⟨(chart_integral W).mpr h.toIntegral, ?_⟩, h.iso⟩
-    change W.deg A f.ker + W.deg B f.im = W.deg A (W.η.ob A).full
-    rw [h.iso.mono.ker, h.iso.epi.im, h.on.tgt, h.left.deg_bot,
-      W.deg_full, W.deg_full, zero_add, h.d]
 
 end
 
@@ -73,8 +55,6 @@ theorem ampChart_restriction :
   eta p := (h.amp p).eta
   plus p q := h.amp_plus p q
   D _ := rfl
-
-variable [ChartTheory]
 
 theorem ampChart_integral {p q : X.Col} {f : W.G.Arr} :
     (W.ampChart X A).Integral p q f ↔ W.Integral (W.amp p A) (W.amp q A) f :=

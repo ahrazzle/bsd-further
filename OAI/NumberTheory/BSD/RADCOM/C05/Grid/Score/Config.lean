@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Calc
@@ -25,8 +26,7 @@ variable (c : Config)
 def Valid (d : Face → Prop) : Prop := ∀ i, d (c.face i)
 def ValidLow (d : Face → Prop) : Prop := ∀ i : Label, i.free ≤ 1 → d (c.face i)
 
-def term {n : ℕ} (f : Fin n → Label) : Bundle :=
-  { ι := Fin n, face := fun i => c.face (f i) }
+def term {n : ℕ} (f : Fin n → Label) : Bundle := { ι := Fin n, face := fun i => c.face (f i) }
 
 def base : Fin 2 → Label := fun _ => .P
 def curves : Fin 4 → Label := ![.A, .B, .C, .H]
@@ -36,8 +36,7 @@ def top : Fin 1 → Label := fun _ => .D
 
 open ResTest
 
-def s₁ : Fin 2 → Fin 4 → Sign :=
-  ![![.pos, .zero, .neg, .zero], ![.pos, .neg, .zero, .neg]]
+def s₁ : Fin 2 → Fin 4 → Sign := ![![.pos, .zero, .neg, .zero], ![.pos, .neg, .zero, .neg]]
 
 def s₂ : Fin 4 → Fin 3 → Sign :=
   ![![.zero, .pos, .pos], ![.pos, .pos, .zero],
@@ -96,8 +95,8 @@ structure GoodSite : Prop where
 
 variable {c W D A}
 
-theorem GoodSite.resMono (h : c.GoodSite W D A) {i j : Label} (ji : j ≤ i) :
-    (W.res (c.face i) (c.face j) A).Mono := by
+theorem GoodSite.resMono (h : c.GoodSite W D A) {i j : Label} (ji : j ≤ i)
+    : (W.res (c.face i) (c.face j) A).Mono := by
   have pj : Label.P ≤ j := by
     change (⊥ : (Bool × Bool) × (Bool × Bool)) ≤ j
     exact bot_le
@@ -112,10 +111,9 @@ def vals (c : Config) (u : ℝ) (W : Grid T C) (A : HMat ℕ) : Values where
   t := u * c.d₂.test.len W A
   r i := u * (W.X (c.face i) A).rk
 
-theorem vals_k_le (c : Config) (hu : 0 ≤ u) (W : Grid T C) (A : HMat ℕ) :
-    (c.vals u W A).k ≤
-      (c.vals u W A).r .A + (c.vals u W A).r .B +
-      (c.vals u W A).r .C + (c.vals u W A).r .H := by
+theorem vals_k_le (c : Config) (hu : 0 ≤ u) (W : Grid T C) (A : HMat ℕ)
+    : (c.vals u W A).k
+      ≤ (c.vals u W A).r .A + (c.vals u W A).r .B + (c.vals u W A).r .C + (c.vals u W A).r .H := by
   have b : c.d₁.test.len W A ≤ (c.term curves).rk W A := c.d₁.test.len_le_rk ..
   rw [Bundle.rk_eq] at b
   change _ ≤ ∑ i : Fin 4, (W.X (c.face (curves i)) A).rk at b
@@ -123,45 +121,39 @@ theorem vals_k_le (c : Config) (hu : 0 ≤ u) (W : Grid T C) (A : HMat ℕ) :
   simp only [vals, ← mul_add]
   exact mul_le_mul_of_nonneg_left b hu
 
-private theorem rk_top :
-    (c.term top).rk W A = (W.X (c.face .D) A).rk := by
+private theorem rk_top : (c.term top).rk W A = (W.X (c.face .D) A).rk := by
   rw [Bundle.rk_eq]
   exact Fin.sum_univ_one (fun i => (W.X (c.face (top i)) A).rk)
 
-private theorem rk_upper :
-    (c.term upper).rk W A =
-      (W.X (c.face .X) A).rk + (W.X (c.face .Y) A).rk + (W.X (c.face .Z) A).rk := by
+private theorem rk_upper
+    : (c.term upper).rk W A
+      = (W.X (c.face .X) A).rk + (W.X (c.face .Y) A).rk + (W.X (c.face .Z) A).rk := by
   rw [Bundle.rk_eq]
   exact Fin.sum_univ_three (fun i => (W.X (c.face (upper i)) A).rk)
 
-theorem GoodSite.zero (h : c.GoodSite W D A) :
-    c.d₃.test.len W A = 0 := by
+theorem GoodSite.zero (h : c.GoodSite W D A) : c.d₃.test.len W A = 0 := by
   refine le_antisymm ?_ (c.d₃.test.len_nonneg ..)
   have hp : Peels c.d₃ (fun _ => 1) := by
-    change ∀ i, (1 : ℕ) ≠ 0 → ∃ j, s₃ j i ≠ .zero ∧
-      ∀ k, k ≠ i → s₃ j k ≠ .zero → (1 : ℕ) < 1
+    change ∀ i, (1 : ℕ) ≠ 0 → ∃ j, s₃ j i ≠ .zero ∧ ∀ k, k ≠ i → s₃ j k ≠ .zero → (1 : ℕ) < 1
     decide
   apply (hp.len_le h.conf.three h.site (fun j i nz => h.resMono (ref₃ j i nz))).trans
   simp
 
-private theorem GoodSite.bound₂ (h : c.GoodSite W D A)
+private theorem GoodSite.bound₂
+    (h : c.GoodSite W D A)
     (depth : Fin 3 → ℕ)
-    (hp : ∀ i, depth i ≠ 0 → ∃ j, s₂ j i ≠ .zero ∧
-      ∀ k, k ≠ i → s₂ j k ≠ .zero → depth k < depth i) :
-    c.d₂.test.len W A ≤ ∑ i, if depth i = 0 then (W.X (c.face (upper i)) A).rk else 0 :=
-  (show Peels c.d₂ depth from hp).len_le h.conf.two h.site
-    (fun j i nz => h.resMono (ref₂ j i nz))
+    (hp : ∀ i, depth i ≠ 0 → ∃ j, s₂ j i ≠ .zero ∧ ∀ k, k ≠ i → s₂ j k ≠ .zero → depth k < depth i)
+    : c.d₂.test.len W A ≤ ∑ i, if depth i = 0 then (W.X (c.face (upper i)) A).rk else 0 :=
+  (show Peels c.d₂ depth from hp).len_le h.conf.two h.site (fun j i nz => h.resMono (ref₂ j i nz))
 
-private theorem GoodSite.bound₁ (h : c.GoodSite W D A)
+private theorem GoodSite.bound₁
+    (h : c.GoodSite W D A)
     (depth : Fin 4 → ℕ)
-    (hp : ∀ i, depth i ≠ 0 → ∃ j, s₁ j i ≠ .zero ∧
-      ∀ k, k ≠ i → s₁ j k ≠ .zero → depth k < depth i) :
-    c.d₁.test.len W A ≤ ∑ i, if depth i = 0 then (W.X (c.face (curves i)) A).rk else 0 :=
-  (show Peels c.d₁ depth from hp).len_le h.conf.one h.site
-    (fun j i nz => h.resMono (ref₁ j i nz))
+    (hp : ∀ i, depth i ≠ 0 → ∃ j, s₁ j i ≠ .zero ∧ ∀ k, k ≠ i → s₁ j k ≠ .zero → depth k < depth i)
+    : c.d₁.test.len W A ≤ ∑ i, if depth i = 0 then (W.X (c.face (curves i)) A).rk else 0 :=
+  (show Peels c.d₁ depth from hp).len_le h.conf.one h.site (fun j i nz => h.resMono (ref₁ j i nz))
 
-theorem GoodSite.good (h : c.GoodSite W D A) (hu : 0 < u) :
-    (c.vals u W A).Good where
+theorem GoodSite.good (h : c.GoodSite W D A) (hu : 0 < u) : (c.vals u W A).Good where
   lower_t := by
     have := c.chain₂.bound h.conf.three h.conf.two h.site
     rw [h.zero, zero_add, rk_top] at this
@@ -186,32 +178,32 @@ theorem GoodSite.good (h : c.GoodSite W D A) (hu : 0 < u) :
       simpa [Fin.sum_univ_four] using! h.bound₁ ![1, 0, 0, 2] (by decide)
     · simpa [Fin.sum_univ_four] using! h.bound₁ ![1, 2, 0, 0] (by decide)
 
-private theorem exactK (hu : 0 < u) :
-    (c.vals u W A).ExactK ↔
-      (c.term upper).rk W A = c.d₂.test.len W A + c.d₁.test.len W A := by
+private theorem exactK (hu : 0 < u)
+    : (c.vals u W A).ExactK ↔ (c.term upper).rk W A = c.d₂.test.len W A + c.d₁.test.len W A := by
   simp only [Values.ExactK, vals, ← mul_add, ← rk_upper, mul_right_inj' hu.ne']
 
-private theorem GoodSite.exactT (h : c.GoodSite W D A) (hu : 0 < u) :
-    (c.vals u W A).ExactT ↔
-      (c.term top).rk W A = c.d₃.test.len W A + c.d₂.test.len W A := by
+private theorem GoodSite.exactT (h : c.GoodSite W D A) (hu : 0 < u)
+    : (c.vals u W A).ExactT ↔ (c.term top).rk W A = c.d₃.test.len W A + c.d₂.test.len W A := by
   simp only [Values.ExactT, vals, ← rk_top, mul_right_inj' hu.ne', h.zero, zero_add]
 
 variable {B L : HMat ℕ}
 
-private theorem mid (P : Grid.Pencil D W A B L)
-    {τ : ResTest} (h : τ.Valid D.Node) (hu : 0 ≤ u) :
-    2 * (u * τ.len W B) ≤ u * τ.len W A + u * τ.len W L := by
+private theorem mid (P : Grid.Pencil D W A B L) {τ : ResTest} (h : τ.Valid D.Node) (hu : 0 ≤ u)
+    : 2 * (u * τ.len W B) ≤ u * τ.len W A + u * τ.len W L := by
   rw [two_mul, ← mul_add, ← mul_add, ← P.len h]
-  exact mul_le_mul_of_nonneg_left (h.len_le_add P.left P.right
-    (fun _ i => P.mono i) (fun _ i => P.exact i)) hu
+  exact mul_le_mul_of_nonneg_left
+    (h.len_le_add P.left P.right (fun _ i => P.mono i) (fun _ i => P.exact i)) hu
 
-theorem GoodSite.step (a : c.GoodSite W D A) (b : c.GoodSite W D B) (e : c.GoodSite W D L)
-    (P : Grid.Pencil D W A B L) (hu : 0 < u) :
-    Values.Step (c.vals u W A) (c.vals u W B) (c.vals u W L) where
+theorem GoodSite.step
+    (a : c.GoodSite W D A) (b : c.GoodSite W D B) (e : c.GoodSite W D L) (P : Grid.Pencil D W A B L)
+    (hu : 0 < u)
+    : Values.Step (c.vals u W A) (c.vals u W B) (c.vals u W L) where
   mid_k := mid P a.conf.one hu.le
   mid_t := mid P a.conf.two hu.le
-  down_t h := (a.exactT hu).mpr (c.chain₂.propagate a.conf.three a.conf.two P a.site
-    ((b.exactT hu).mp h) (by rw [a.zero, e.zero, b.zero, mul_zero, add_zero]))
+  down_t h :=
+    (a.exactT hu).mpr
+      (c.chain₂.propagate a.conf.three a.conf.two P a.site ((b.exactT hu).mp h)
+        (by rw [a.zero, e.zero, b.zero, mul_zero, add_zero]))
   down_k h aff := by
     apply (exactK hu).mpr
     apply c.chain₁.propagate a.conf.two a.conf.one P a.site ((exactK hu).mp h)
@@ -220,13 +212,12 @@ theorem GoodSite.step (a : c.GoodSite W D A) (b : c.GoodSite W D B) (e : c.GoodS
 
 variable [C.Linear KB]
 
-theorem vals_mid_k (h : c.ValidLow D.Node) (hu : 0 ≤ u)
-    (d : D.Closed) (w : W.Regular D)
-    {p : Wall ℤ} (ha : D.Valid A) (hp : D.Step p) :
-    2 * (c.vals u W (A + p.wt)).k ≤
-      (c.vals u W A).k + (c.vals u W (A + p.wt + p.wt)).k :=
+theorem vals_mid_k
+    (h : c.ValidLow D.Node) (hu : 0 ≤ u) (d : D.Closed) (w : W.Regular D)
+    {p : Wall ℤ}
+    (ha : D.Valid A) (hp : D.Step p)
+    : 2 * (c.vals u W (A + p.wt)).k ≤ (c.vals u W A).k + (c.vals u W (A + p.wt + p.wt)).k :=
   (w.pencil d ha hp).elim (fun P => mid P h.one hu)
-
 
 end Config
 

@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 
@@ -13,18 +12,17 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 namespace OAI.NumberTheory.BSD.RADCOM
 open scoped Quaternion
 
-
 namespace HMat
 
 variable {ι κ : Type} {A B : HMat ι} {s : Finset ι}
 
-theorem diag_pull [Fintype ι] (d : ι → ℝ) (X : QMat ι κ) :
-    (diag d).pull X = ∑ i, d i • (QMat.unitRow i * X).sq := by
+theorem diag_pull [Fintype ι] (d : ι → ℝ) (X : QMat ι κ)
+    : (diag d).pull X = ∑ i, d i • (QMat.unitRow i * X).sq := by
   rw [diag_eq_sum, sum_pull]
   simp only [smul_pull, ← QMat.sq_adj, QMat.adj_unitCol, QMat.sq_mul]
 
-theorem diagOn_pull (s : Finset ι) (d : ι → ℝ) (X : QMat ι κ) :
-    (diagOn s d).pull X = ∑ i ∈ s, d i • (QMat.unitRow i * X).sq := by
+theorem diagOn_pull (s : Finset ι) (d : ι → ℝ) (X : QMat ι κ)
+    : (diagOn s d).pull X = ∑ i ∈ s, d i • (QMat.unitRow i * X).sq := by
   rw [diagOn, ← pull_mul, diag_pull, ← Finset.sum_attach s]
   rw [Finset.attach_eq_univ]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -34,34 +32,31 @@ section LDL
 
 variable [LinearOrder ι]
 
-theorem pull_ldlMat (h : 0 ≤ A) (ha : A.On s) :
-    (diagOn s (A.ldlD s)).pull (A.ldlMat s) = A := by
+theorem pull_ldlMat (h : 0 ≤ A) (ha : A.On s) : (diagOn s (A.ldlD s)).pull (A.ldlMat s) = A := by
   rw [diagOn_pull]
   refine Eq.trans ?_ (sum_ldl h ha)
   exact Finset.sum_congr rfl fun i hi => by rw [ldlMat, QMat.unitRow_mul_stackRows _ hi]
 
-theorem gdet_ldlMat_restr (h : 0 ≤ A) (ha : A.On s) :
-    (QMat.pick s * A.ldlMat s * (QMat.pick s).adj).gdet = 1 := by
+theorem gdet_ldlMat_restr (h : 0 ≤ A) (ha : A.On s)
+    : (QMat.pick s * A.ldlMat s * (QMat.pick s).adj).gdet = 1 := by
   rw [QMat.gdet_triangular Subtype.val]
   · simp [ldlMat_apply]
   · intro i j hij hj
-    simp [ldlMat_apply, ldlRow_of_lt h ha i.property
-      (hj.lt_of_ne (Ne.symm (fun e => hij (Subtype.ext e))))]
+    simp [ldlMat_apply,
+      ldlRow_of_lt h ha i.property (hj.lt_of_ne (Ne.symm (fun e => hij (Subtype.ext e))))]
 
-theorem det_restr_ldl (h : 0 ≤ A) (ha : A.On s) :
-    (A.restr s).det = ∏ i ∈ s, A.ldlD s i := by
+theorem det_restr_ldl (h : 0 ≤ A) (ha : A.On s) : (A.restr s).det = ∏ i ∈ s, A.ldlD s i := by
   have e := pull_ldlMat h ha
   rw [diagOn, ← pull_mul] at e
   conv => lhs; rw [← e]
-  rw [restr_eq, ← pull_adj, ← pull_mul, det_pull_square, gdet_ldlMat_restr h ha,
-    one_pow, mul_one, det_diag]
+  rw [restr_eq, ← pull_adj, ← pull_mul, det_pull_square, gdet_ldlMat_restr h ha, one_pow, mul_one,
+    det_diag]
   simp_rw [abs_of_nonneg (ldlD_nonneg h s _)]
   exact Finset.prod_attach _ _
 
-theorem posDefOn_iff_ldl (h : 0 ≤ A) (ha : A.On s) :
-    A.PosDefOn s ↔ ∀ i ∈ s, 0 < A.ldlD s i := by
-  rw [← posDef_restr_iff, posDef_iff_nonneg_and_det_pos,
-    and_iff_right (restr_nonneg h _), det_restr_ldl h ha]
+theorem posDefOn_iff_ldl (h : 0 ≤ A) (ha : A.On s) : A.PosDefOn s ↔ ∀ i ∈ s, 0 < A.ldlD s i := by
+  rw [← posDef_restr_iff, posDef_iff_nonneg_and_det_pos, and_iff_right (restr_nonneg h _),
+    det_restr_ldl h ha]
   constructor
   · intro hp i hi
     exact (ldlD_nonneg h s i).lt_of_ne' (Finset.prod_ne_zero_iff.mp hp.ne' i hi)
@@ -69,8 +64,8 @@ theorem posDefOn_iff_ldl (h : 0 ≤ A) (ha : A.On s) :
 
 variable [Fintype ι]
 
-theorem pull_ldlMat_univ (h : 0 ≤ A) :
-    (diag (A.ldlD Finset.univ)).pull (A.ldlMat Finset.univ) = A := by
+theorem pull_ldlMat_univ (h : 0 ≤ A)
+    : (diag (A.ldlD Finset.univ)).pull (A.ldlMat Finset.univ) = A := by
   rw [diag_pull]
   refine Eq.trans ?_ (sum_ldl h (on_univ A))
   exact Finset.sum_congr rfl fun i hi => by rw [ldlMat, QMat.unitRow_mul_stackRows _ hi]
@@ -87,29 +82,41 @@ theorem posDef_iff_ldl (h : 0 ≤ A) : A.PosDef ↔ ∀ i, 0 < A.ldlD Finset.uni
 
 end LDL
 
-theorem EntriesIn.exists_eq_pull_diag {S : Type} [SetLike S ℍ] [SubfieldClass S ℍ]
-    [StarMemClass S ℍ] {R : S} [Finite ι]
-    (ha : A.EntriesIn R) (h : 0 ≤ A) :
-    ∃ (d : ι → ℝ) (X : QMat ι ι), (∀ i, (d i : ℍ) ∈ R) ∧ (∀ i, 0 ≤ d i) ∧
-      (A.PosDef ↔ ∀ i, 0 < d i) ∧ X.EntriesIn R ∧ X.gdet = 1 ∧ A = (diag d).pull X := by
+theorem EntriesIn.exists_eq_pull_diag
+    {S : Type} [SetLike S ℍ] [SubfieldClass S ℍ] [StarMemClass S ℍ]
+    {R : S} [Finite ι]
+    (ha : A.EntriesIn R) (h : 0 ≤ A)
+    : ∃ (d : ι → ℝ) (X : QMat ι ι),
+      (∀ i, (d i : ℍ) ∈ R) ∧ (∀ i, 0 ≤ d i) ∧ (A.PosDef ↔ ∀ i, 0 < d i) ∧ X.EntriesIn R ∧ X.gdet = 1
+        ∧ A = (diag d).pull X := by
   let := Fintype.ofFinite ι
   let : LinearOrder ι := IsWellOrder.linearOrder WellOrderingRel
-  exact ⟨_, _, ha.ldlD _, ldlD_nonneg h _, posDef_iff_ldl h, ha.ldlMat _,
-    gdet_ldlMat h, (pull_ldlMat_univ h).symm⟩
+  exact ⟨
+    _,
+    _,
+    ha.ldlD _,
+    ldlD_nonneg h _,
+    posDef_iff_ldl h,
+    ha.ldlMat _,
+    gdet_ldlMat h,
+    (pull_ldlMat_univ h).symm
+  ⟩
 
-theorem detP_add_cov [Finite ι] (ha : A.PosDef) (x : QCol ι) :
-    (A + x.cov).detP = A.detP * (1 + A⁻¹.quad x) := by
+theorem detP_add_cov [Finite ι] (ha : A.PosDef) (x : QCol ι)
+    : (A + x.cov).detP = A.detP * (1 + A⁻¹.quad x) := by
   have := detP_update ha x 1
-  rw [one_smul, one_mul, max_eq_left (add_nonneg zero_le_one
-    (quad_nonneg ha.inv.nonneg _))] at this
+  rw [one_smul, one_mul, max_eq_left (add_nonneg zero_le_one (quad_nonneg ha.inv.nonneg _))] at this
   exact this
 
 theorem detP_mono [Finite ι] : Monotone (detP (ι := ι)) := by
   intro A B h
   by_cases ha : A.PosDef
-  · rw [show B = A + (B-A) by abel]
-    refine nonneg_cov_induction (fun X => A.detP ≤ (A + X).detP) (by simp)
-      (fun X hx ih x => ih.trans ?_) (sub_nonneg.mpr h)
+  · rw [show B = A + (B - A) by abel]
+    refine nonneg_cov_induction
+      (fun X => A.detP ≤ (A + X).detP)
+      (by simp)
+      (fun X hx ih x => ih.trans ?_)
+      (sub_nonneg.mpr h)
     have hp := ha.of_le (le_add_of_nonneg_right hx)
     rw [← add_assoc, detP_add_cov hp]
     exact le_mul_of_one_le_right (detP_nonneg _)
@@ -118,10 +125,4 @@ theorem detP_mono [Finite ι] : Monotone (detP (ι := ι)) := by
   exact detP_nonneg _
 
 end HMat
-
-namespace QMat
-
-variable {ι κ γ : Type}
-
-end QMat
 end OAI.NumberTheory.BSD.RADCOM

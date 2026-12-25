@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Pool
@@ -13,8 +14,6 @@ open North
 
 variable {p q : Nat.Primes} {ι : Type}
 variable {G : Type} [Group G] [TopologicalSpace G] {χ : G →* ℤ_[p]ˣ} {r : Resid χ}
-
-open scoped Matrix
 
 lemma adjugate_eq {A : Type*} [CommRing A] (x : Mat A) :
     x.adjugate = x.trace • 1 - x := by
@@ -193,9 +192,7 @@ lemma step_close (hu : ∀ j, Reduces (u j) 0) (hv : ∀ j, Reduces (v j) 0)
       rw [← k.cut i j]
       exact k.coef_red V hu hv t.g j t.i t.j
     refine Reduces.close ?_ rj
-    split
-    · exact .one
-    · exact .zero
+    simpa [apply_ite] using Reduces.natCast (if j = i then 1 else 0)
   have diff :
       t.atMat (k.changeRho V u) - t.atMat (k.changeRho V v) =
         ∑ j, (u j - v j) * c j := by
@@ -210,13 +207,11 @@ lemma step_close (hu : ∀ j, Reduces (u j) 0) (hv : ∀ j, Reduces (v j) 0)
     rw [hit, step, step]
     dsimp only [t]
     abel
-  rw [e]
-  obtain ⟨j, _, le⟩ := exists_norm_finsetSum_le_of_nonempty ⟨i,Finset.mem_univ i⟩
-    (fun j => (u j - v j) * ((if j = i then 1 else 0) - c j))
-  refine le.trans_lt ?_
-  rw [norm_mul]
-  exact (mul_le_mul_of_nonneg_right (h j) (norm_nonneg _)).trans_lt
-    (mul_lt_of_lt_one_right hs (small j))
+  -- The open ball of radius `s` is an additive subgroup, so it suffices that each summand lies in it.
+  rw [e, ← dist_zero_right]
+  refine (ball_openAddSubgroup (QL p) hs).sum_mem fun j _ => Metric.mem_ball.mpr ?_
+  rw [dist_zero_right, norm_mul]
+  exact (mul_lt_mul' (h j) (small j) (norm_nonneg _) hs).trans_eq (mul_one _)
 
 private lemma fixed {X : Type*} [MetricSpace X] (s : Set X)
     (hc : IsCompact s) (hn : s.Nonempty)

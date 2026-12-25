@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Input
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Hermite
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Dense
@@ -23,7 +23,6 @@ namespace Rotation
 
 variable {B : EvalBase} {G : QGroup} {R : Rotation B G}
 
-
 lemma Haar.mass_band (h : R.Haar) (a b : ℝ) :
     ∃ C, ∀ᶠ n in atTop,
       ∑ p ∈ B.bandPrimes n a b, pWeight p ≤ C := by
@@ -36,7 +35,6 @@ lemma Haar.mass_band (h : R.Haar) (a b : ℝ) :
   change B.β (B.band n a b) < c at hn
   rw [B.β_band, ← ENNReal.ofReal_sum_of_nonneg (fun _ _ => (pWeight_pos _).le)] at hn
   exact (ENNReal.ofReal_le_iff_le_toReal hfin.ne).mp hn.le
-
 
 lemma Germ.tendsto_zero_of_log_bound (g : R.Germ) (h : R.Haar)
     {obs : B.Site → ℝ} (hn : ∀ x, 0 ≤ obs x)
@@ -71,8 +69,7 @@ end Rotation
 
 namespace PhaseRF
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
-  {F : PhaseRF W S G}
+variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
 lemma integrable_len (p : S) (X : W.C.Cut) :
     Integrable (fun ω => ω.len X) (W.place p.val).law :=
@@ -87,7 +84,6 @@ namespace Valid
 
 variable [SlotTheory] (h : F.Valid)
 include h
-
 
 lemma integral_shortfall (p : S) {w : ℝ} {B : Box} (hw : B.mass ≤ w)
     {d} (hd : 0 ≤ d) :
@@ -106,7 +102,6 @@ lemma integral_shortfall (p : S) {w : ℝ} {B : Box} (hw : B.mass ≤ w)
   rw [integral_sub (integrable_const _) (integrable_len p _), integral_const,
     probReal_univ, one_smul, v.integral_len hl hi, Coh.Place.defect, he,
     show v.weight = _ from W.place_weight _, div_one, one_mul]
-
 
 variable {R : Rotation (W.evalBase S) G}
 
@@ -164,7 +159,6 @@ lemma tendsto_shortfall_low (g : R.Germ) (hR : R.Haar)
 
 end Valid
 
-
 /-! ## Fusion -/
 
 namespace Prefull
@@ -194,7 +188,6 @@ lemma tendsto_shift_dist (g : R.Germ) (Q : Profile G) :
   rw [e, ← Profile.rt_rt, ← Profile.rt_rt, Profile.dist_rt]
   rfl
 
-
 variable [KernelTheory] (h : F.Prefull R)
 include h
 
@@ -205,7 +198,7 @@ lemma fusion_of_nonpos (g : R.Germ) (w : ℝ) (hw : w ≤ 0)
   refine tendsto_const_nhds.congr fun i => ?_
   rw [h.toValid.twoGap_zero _ _ (mul_nonneg hB (pWeight_pos _).le) hw, zero_div]
 
-variable [LocalTheory] [W.TorComplete] [SlotTheory]
+variable [W.TorComplete] [SlotTheory]
 
 lemma fusion (g : R.Germ) (w : ℝ) (I : Band) {U : Set (Z G)} (hU : MeasurableSet U)
     {a t r B b : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (hr : 0 ≤ r)
@@ -234,7 +227,6 @@ lemma fusion (g : R.Germ) (w : ℝ) (I : Band) {U : Set (Z G)} (hU : MeasurableS
       (mul_nonneg hb hp.le) _ _ _ _ _ _).trans (add_le_add le_rfl (add_le_add
         (h.toSeeded.hermite ω w I hU ha ht hr hb hB hD hd hw) le_rfl))
 
-
 lemma interpolation (w : ℝ) : (F.kernel w).Interpolation R.rotor := by
   intro g M hM
   rcases le_or_gt w 0 with hw | hw
@@ -251,25 +243,24 @@ lemma interpolation (w : ℝ) : (F.kernel w).Interpolation R.rotor := by
   exact (mul_le_mul_of_nonneg_right hr.2 I.ell_pos.le).trans
     ((le_div_iff₀' hM).mp (hlen.le.trans (min_le_right ..)))
 
-
 lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
   neutral := h.rf.neutral_T w
   width_nonneg := le_max_right ..
   ρ_pos := h.ρ_pos
   rank := h.rf.rank_T w
-  visible := h.st.visible w
+  visible := (ST.UpgradeService.law h).visible w
   ker_sup := h.toValid.k.ker_sup w
   len_ker P := by
     change len (F.ker w P) = F.fam.ρ * max (max w 0 - P.mass) 0
     rw [h.interpolates, ← max_sub_sub_right, max_assoc,
       max_eq_right (sub_nonpos.mpr P.mass_nonneg)]
   interpolation := h.interpolation w
-  cheap := h.st.low w
-  dense := h.st.dense.mono (fun _ hP =>
+  cheap := (ST.UpgradeService.law h).low w
+  dense := (ST.UpgradeService.law h).dense.mono (fun _ hP =>
     ⟨hP.lsc, h.toValid.k.reg_ker hP.regular _⟩)
   focus hw z ε hε := by
     have pos : 0 < w := (lt_max_iff.mp hw).resolve_right (lt_irrefl 0)
-    obtain ⟨P, hP, thin, plus, bd⟩ := h.st.focus pos z hε
+    obtain ⟨P, hP, thin, plus, bd⟩ := (ST.UpgradeService.law h).focus pos z hε
     have hr := h.toValid.k.reg_ker hP.regular w
     refine ⟨P, hP.lsc, thin, plus, hr, ?_⟩
     rw [h.toValid.k.h_eq hr, EReal.coe_le_coe_iff, div_le_iff₀' h.ρ_pos] at bd
@@ -278,9 +269,8 @@ lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
 
 end Prefull
 
-
-public theorem inputThm [KernelTheory] [LocalTheory] [SlotTheory] [ST.UpgradeService] :
-    InputThm where
+public theorem inputThm [KernelTheory] [SlotTheory] [ST.UpgradeService]
+    : InputThm where
   input h := h.supply
 
 end PhaseRF

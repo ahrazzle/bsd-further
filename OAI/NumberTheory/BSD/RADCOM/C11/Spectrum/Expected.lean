@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SVal
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Mass
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Borel
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Law
 
 @[expose] public section
@@ -12,27 +13,24 @@ open MeasureTheory
 
 variable {I : Type} [Fintype I]
 
-def ones : QCol I :=
-  QMat.ofMatrix (Matrix.of fun _ _ => 1)
+def ones : QCol I := QMat.ofMatrix (Matrix.of fun _ _ => 1)
 
-@[simp] theorem ones_apply (i : I) (k : Unit) : ones i k = 1 := rfl
+@[simp]
+theorem ones_apply (i : I) (k : Unit) : ones i k = 1 := rfl
 
 namespace SVal
 -- To find Borel instances on SVal through the nested products.
-set_option synthInstance.maxSize 1024
 
 def total (x : SVal I) : GVal := ∑ i, x.2 i
 
-def mass (ε : I → ℤ) (x : SVal I) : ℝ :=
-  (x.1 (Channel.ofInt ε)).quad ones
+def mass (ε : I → ℤ) (x : SVal I) : ℝ := (x.1 (Channel.ofInt ε)).quad ones
 
 theorem continuous_total : Continuous (total (I := I)) := by
   unfold total
   fun_prop
 
 theorem continuous_mass (ε : I → ℤ) : Continuous (mass ε) := by
-  have h : Continuous (fun x : SVal I => x.1 (Channel.ofInt ε)) := by
-    fun_prop
+  have h : Continuous (fun x : SVal I => x.1 (Channel.ofInt ε)) := by fun_prop
   have g := HMat.continuous_quad.comp (h.prodMk (continuous_const (y := ones)))
   exact g
 
@@ -41,8 +39,7 @@ end SVal
 namespace Spectrum
 
 def Expected (β : ℝ) (μ : Measure (SVal I)) : Prop :=
-  ∀ ε : I → ℤ, (∀ i, ε i ^ 2 = 1) →
-    MomentClaim β (Fintype.card I * β⁻¹) μ SVal.total (SVal.mass ε)
+  ∀ ε : I → ℤ, (∀ i, ε i ^ 2 = 1) → MomentClaim β (Fintype.card I * β⁻¹) μ SVal.total (SVal.mass ε)
 
 end Spectrum
 end OAI.NumberTheory.BSD.RADCOM.C11

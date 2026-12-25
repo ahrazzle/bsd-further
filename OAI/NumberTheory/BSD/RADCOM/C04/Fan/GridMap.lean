@@ -66,12 +66,6 @@ theorem KernelPartFam.cellMap {x y : ι → G → C.Cut} {I : Finset ι}
 variable {E : Curve}
 open PacketGrid
 
-namespace PacketGrid
-
-variable {a b : ι → ℝ} {P Q : ι → E.dyadic → ℝ → C.Cut} {I : Finset ι} {n : ℕ}
-
-end PacketGrid
-
 namespace FanFamMap
 
 variable {a : ι → ℝ} {P Q : ι → E.dyadic → ℝ → C.Cut} {I : Finset ι}

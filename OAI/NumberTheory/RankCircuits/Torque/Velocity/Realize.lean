@@ -21,42 +21,6 @@ lemma UnitSeg.cast {t} (h : UnitSeg t) (g : Scale) :
 namespace Focus.Tang
 variable {C : Focus V} {X Y : V.Pt} {x y : C.Tang}
 
-private lemma Seen.eq_of {X Y : V.Pt} (h : x.Seen X) (k : y.Seen Y) (e : X = Y) : x = y :=
-  h.unique (e ▸ k)
-
-private lemma folded (x y : C.Tang) {t} (ht : UnitSeg t) :
-    fold (t-1/2) (x.segment y t) (x.segment y (1-t)) =
-      (x ⊓ y).segment (x ⊔ y) t := by
-  have h := x.rep.segment y.rep t
-  have h' := x.rep.segment y.rep (1-t)
-  have k := (x.rep.inf y.rep).segment (x.rep.sup y.rep) t
-  have a := ht.cast g
-  have b := ht.compl.cast g
-  rw [St.cast_sub, St.cast_one] at h' b
-  unfold fold
-  split
-  next w =>
-    shadow_part g.R at w
-    apply (h.inf h').eq_of k
-    flat x.out y.out with u v
-    simp only [max_eq_left a.1, min_eq_left a.2, max_eq_left b.1, min_eq_left b.2]
-    rcases le_total u v with m | m
-    · rw [min_eq_left m,max_eq_right m]
-      cash only [m,w]
-    · rw [min_eq_right m,max_eq_left m]
-      cash only [m,w]
-  next w =>
-    shadow_part g.R at w
-    apply (h.sup h').eq_of k
-    flat x.out y.out with u v
-    simp only [max_eq_left a.1, min_eq_left a.2, max_eq_left b.1, min_eq_left b.2]
-    rcases le_total u v with m | m
-    · rw [min_eq_left m,max_eq_right m]
-      cash only [m,w]
-    · rw [min_eq_right m,max_eq_left m]
-      cash only [m,w]
-
-
 private lemma taylor (x y : C.Tang) (c : ℝ) :
     |(x.translate c ⊔ y).square y - (x ⊔ y).square y -
       2*c*((x ⊔ y).trace - y.trace)| ≤ c^2 := by
@@ -114,10 +78,6 @@ instance : Kit C.Tang where
     apply promote
     rw [Pt.d_seg_same _ _ (hs.cast g).1 (hs.cast g).2 (ht.cast g).1 (ht.cast g).2,
       mul_pow, sq_abs]
-  seg_mono {x y u v t} _ h k := by
-    obtain ⟨_,_,p,p',m⟩ := reps_le h
-    obtain ⟨_,_,q,q',l⟩ := reps_le k
-    exact (p.segment q t).mono (p'.segment q' t) (Pt.seg_mono m l _)
   sorting x y u v := by
     shadow_part g.R [(x.rep.inf y.rep).sq (u.rep.inf v.rep),
       (x.rep.sup y.rep).sq (u.rep.sup v.rep), x.rep.sq u.rep, y.rep.sq v.rep]
@@ -139,7 +99,6 @@ instance : Kit C.Tang where
     apply promote
     flat x.out y.out
     cash
-  fold_seg x y := by apply folded
   D_shift x y c := by
     shadow_part g.R [(x.rep.translate c).sq y.rep, x.rep.sq y.rep, x.rep.diff y.rep]
     apply promote

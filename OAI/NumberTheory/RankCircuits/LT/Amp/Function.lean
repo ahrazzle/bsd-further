@@ -8,14 +8,11 @@ public import Mathlib.MeasureTheory.Integral.Prod
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
 open MeasureTheory
 
-variable {X Y : Type*}
-  [TopologicalSpace X] [MeasurableSpace X]
-  [TopologicalSpace Y] [MeasurableSpace Y]
-  {μ : Measure X} {ν : Measure Y}
-  {φ ψ f : X → ℂ} {A B : Amp X}
+variable
+  {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [TopologicalSpace Y] [MeasurableSpace Y]
+  {μ : Measure X} {ν : Measure Y} {φ ψ f : X → ℂ} {A B : Amp X}
 
 /-- Continuous, compactly supported density for A relative to μ. -/
 structure Density (A : Amp X) (μ : Measure X) (φ : X → ℂ) : Prop where
@@ -114,8 +111,11 @@ lemma Density.bound (h : A.Density μ φ) :
 
 def ofDensity (μ : Measure X) [IsLocallyFiniteMeasure μ] (φ : X → ℂ) : Amp X := by
   classical
-  refine if h : Continuous φ ∧ HasCompactSupport φ then
-    build (fun f => ∫ x, φ x * f x ∂μ) ?_ else 0
+  refine
+    if h : Continuous φ ∧ HasCompactSupport φ then
+      build (fun f => ∫ x, φ x * f x ∂μ) ?_
+    else
+      0
   constructor
   · intro f g hf hg
     simp only [mul_add]
@@ -124,7 +124,7 @@ def ofDensity (μ : Measure X) [IsLocallyFiniteMeasure μ] (φ : X → ℂ) : Am
   · intro c f _
     simp only [mul_left_comm _ c]
     exact integral_const_mul ..
-  exact ⟨_,_,h.2,(densityEstimate μ h.1 h.2).mono le_rfl (subset_tsupport _)⟩
+  exact ⟨_, _, h.2, (densityEstimate μ h.1 h.2).mono le_rfl (subset_tsupport _)⟩
 
 lemma density_ofDensity (μ : Measure X) [IsLocallyFiniteMeasure μ]
     (c : Continuous φ) (k : HasCompactSupport φ) : (ofDensity μ φ).Density μ φ := by

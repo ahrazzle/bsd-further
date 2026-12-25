@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Carpet
@@ -13,10 +14,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
-
-open scoped Matrix
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 abbrev Mat (K : Type) [Field K] [NumberField K] (s : Finset Nat.Primes) :=
   Matrix (Fin 2) (Fin 2) (Bin K s)
@@ -39,7 +37,8 @@ lemma thick (i j) : Thick (C.cell i j) := by
   · exact C.thickWeft
   · exact C.thickWarp
 
-@[no_expose] def grid : AddSubgroup (Mat K s) where
+@[no_expose]
+def grid : AddSubgroup (Mat K s) where
   carrier := {x | ∀ i j, x i j ∈ C.cell i j}
   zero_mem' _ _ := zero_mem _
   add_mem' hx hy i j := add_mem (hx i j) (hy i j)
@@ -57,9 +56,8 @@ lemma nhd_grid : (C.grid : Set (Mat K s)) ∈ 𝓝 0 := by
   exact (c.tendsto 0) (C.thick i j).nhd
 
 instance : CompactSpace C.grid :=
-  isCompact_iff_compactSpace.mp
-    (show IsCompact (C.grid : Set (Mat K s)) from
-      isCompact_pi_infinite fun i => isCompact_pi_infinite fun j => (C.thick i j).compact)
+  isCompact_iff_compactSpace.mp (show IsCompact (C.grid : Set (Mat K s)) from
+    isCompact_pi_infinite fun i => isCompact_pi_infinite fun j => (C.thick i j).compact)
 
 lemma contract : Contract (pitch s) C.grid := by
   intro x
@@ -70,8 +68,7 @@ lemma contract : Contract (pitch s) C.grid := by
     ((continuous_subtype_val.tendsto x).comp tendsto_snd)
   rwa [zero_smul] at h
 
-def Clip (β : Bin K s) : Prop :=
-  ∀ x y : C.grid, ∃ z : C.grid, β • (x.val*y.val) = pitch s • z.val
+def Clip (β : Bin K s) : Prop := ∀ x y : C.grid, ∃ z : C.grid, β • (x.val * y.val) = pitch s • z.val
 
 lemma eventually_clip : ∀ᶠ β in 𝓝 0, C.Clip β := by
   let u := (pitch_unit K s).unit
@@ -97,8 +94,8 @@ lemma Clip.mem (h : C.Clip β) (x y : C.grid) : β • (x.val*y.val) ∈ C.grid 
   rw [he]
   exact nsmul_mem z.property _
 
-@[no_expose] def Clip.times (h : C.Clip β) (x y : C.grid) : C.grid :=
-  ⟨_, h.mem x y⟩
+@[no_expose]
+def Clip.times (h : C.Clip β) (x y : C.grid) : C.grid := ⟨_, h.mem x y⟩
 
 lemma Clip.val_times (h : C.Clip β) (x y : C.grid) :
     (h.times x y).val = β • (x.val*y.val) := by rfl

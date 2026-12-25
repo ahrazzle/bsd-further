@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -12,13 +13,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
 
 namespace Archive
 
 open Arena Dynamo Harp Hearth ScaleSeq
-variable (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer]
+variable (z : Archive) [z.Ukulele] [z.Printer]
 
 theorem radiator_proof [z.Weld] : z.Radiator := by
   intro p d w X Y h ε hε

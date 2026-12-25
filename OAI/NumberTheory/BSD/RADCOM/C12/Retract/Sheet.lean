@@ -45,8 +45,6 @@ theorem idem : (i ⊚ p) ⊚ i ⊚ p = i ⊚ p := by rw [← comp_assoc, R.comp_
 
 theorem im : (i ⊚ p).im = i.im := R.epi.im_comp (R.right.tgt.trans R.left.src.symm)
 
-theorem ker : (i ⊚ p).ker = p.ker := R.mono.ker_comp (R.right.tgt.trans R.left.src.symm)
-
 theorem plus (S : Retract Y Y' j q) :
     Retract (X ⊞ Y) (X' ⊞ Y') (i ⊞ j) (p ⊞ q) := by
   rcases R with ⟨a,b,c⟩

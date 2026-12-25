@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
-open scoped ENNReal Topology
 open scoped Classical
 
 /-- Rank (not necessarily normalized). -/
@@ -20,13 +19,15 @@ class RankedRing (R : Type*) [Ring R] [MetricSpace R] : Prop where
   rr_sub_eq_dist (x y : R) : rr (x - y) = dist x y
   rr_mul_le_left (x y : R) : rr (x * y) ≤ rr x
   rr_mul_le_right (x y : R) : rr (x * y) ≤ rr y
-  rr_add_of_orthogonal {x y : R} : IsIdempotentElem x → IsIdempotentElem y →
-    x * y = 0 → y * x = 0 → rr (x + y) = rr x + rr y
+  rr_add_of_orthogonal {x y : R}
+    : IsIdempotentElem x → IsIdempotentElem y → x * y = 0 → y * x = 0 → rr (x + y) = rr x + rr y
 
 export RankedRing (rr_sub_eq_dist rr_mul_le_left rr_mul_le_right rr_add_of_orthogonal)
 
-/-- A projector-valued Boolean homomorphism on the events such that rank gives a measure.
-Usually the ring is an endomorphism ring. -/
+/--
+A projector-valued Boolean homomorphism on the events such that rank gives a measure.
+Usually the ring is an endomorphism ring.
+-/
 structure Label (R α : Type*) [Ring R] [MetricSpace R] [MeasurableSpace α] where
   /-- Projector of a measurable event (and zero on non-measurable sets by convention). -/
   event : Set α → R
@@ -35,10 +36,11 @@ structure Label (R α : Type*) [Ring R] [MetricSpace R] [MeasurableSpace α] whe
   event_univ : event univ = 1
   event_compl {s} : MeasurableSet s → event sᶜ = 1 - event s
   event_inter {s t} : MeasurableSet s → MeasurableSet t → event (s ∩ t) = event s * event t
-  event_nonmeas {s} : ¬MeasurableSet s → event s = 0
+  event_nonmeas {s} : ¬ MeasurableSet s → event s = 0
   law_apply {s} : MeasurableSet s → law s = ENNReal.ofReal (rr (event s))
 
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
 
 section
@@ -104,8 +106,7 @@ lemma event_commute (s t) : Commute (L.event s) (L.event t) := by
   · rw [L.event_nonmeas hs]; exact .zero_left _
 
 /-- Event projectors commute between the labels. -/
-def Commutes (M : Label R β) : Prop :=
-  ∀ s t, Commute (L.event s) (M.event t)
+def Commutes (M : Label R β) : Prop := ∀ s t, Commute (L.event s) (M.event t)
 
 @[simp] lemma Commutes.refl : L.Commutes L := L.event_commute
 
@@ -113,10 +114,11 @@ def Commutes (M : Label R β) : Prop :=
     (h : L.Commutes M) : M.Commutes L := fun _ _ ↦ (h _ _).symm
 
 /-- Construct from Projector/Law data on measurable sets only. -/
-def ofEvent (e : Set α → R) (μ : Measure α) (h1 : e univ = 1)
-    (hc : ∀ {s}, MeasurableSet s → e sᶜ = 1 - e s)
+def ofEvent
+    (e : Set α → R) (μ : Measure α) (h1 : e univ = 1) (hc : ∀ {s}, MeasurableSet s → e sᶜ = 1 - e s)
     (hi : ∀ {s t}, MeasurableSet s → MeasurableSet t → e (s ∩ t) = e s * e t)
-    (hm : ∀ {s}, MeasurableSet s → μ s = ENNReal.ofReal (rr (e s))) : Label R α where
+    (hm : ∀ {s}, MeasurableSet s → μ s = ENNReal.ofReal (rr (e s)))
+    : Label R α where
   event s := if MeasurableSet s then e s else 0
   law := μ
   event_univ := by rw [ite_eq_left .univ, h1]
@@ -129,13 +131,18 @@ lemma event_ofEvent {e : Set α → R} {μ : Measure α} (hs : MeasurableSet s)
     {h1 hc hi hm} : (ofEvent e μ h1 hc hi hm).event s = e s := ite_eq_left hs
 
 def mapMeasurable (f : α → β) (hf : Measurable f) : Label R β :=
-  ofEvent (fun s ↦ L.event (f ⁻¹' s)) (L.law.map f) L.event_univ
-    (fun hs ↦ L.event_compl (hf hs)) (fun hs ht ↦ L.event_inter (hf hs) (hf ht))
+  ofEvent
+    (fun s ↦ L.event (f ⁻¹' s))
+    (L.law.map f) L.event_univ
+    (fun hs ↦ L.event_compl (hf hs))
+    (fun hs ht ↦ L.event_inter (hf hs) (hf ht))
     (fun hs ↦ (Measure.map_apply hf hs).trans (L.law_apply (hf hs)))
 
 /-- Map by a measurable function (otherwise unspecified). -/
 def map (f : α → β) : Label R β :=
-  if h : Measurable f then L.mapMeasurable f h else by
+  if h : Measurable f then
+    L.mapMeasurable f h
+  else by
     have ne : Nonempty α := by
       by_contra! hn
       exact h (.of_discrete)
@@ -200,7 +207,8 @@ end Prod
 
 variable (R) in
 def const (x : α) : Label R α :=
-  ofEvent (fun s ↦ if x ∈ s then 1 else 0)
+  ofEvent
+    (fun s ↦ if x ∈ s then 1 else 0)
     (ENNReal.ofReal (rr (1 : R)) • Measure.dirac x) (by simp)
     (fun {s} _ ↦ by by_cases x ∈ s <;> simp [*])
     (fun {s t} _ _ ↦ by by_cases x ∈ s <;> by_cases x ∈ t <;> simp [*])
@@ -213,17 +221,17 @@ lemma event_const (x : α) (hs : MeasurableSet s) :
 lemma law_const (x : α) :
     (const R x).law = ENNReal.ofReal (rr (1 : R)) • Measure.dirac x := rfl
 
-instance [Nonempty α] : Nonempty (Label R α) :=
-  ⟨const R (Classical.arbitrary _)⟩
+instance [Nonempty α] : Nonempty (Label R α) := ⟨const R (Classical.arbitrary _)⟩
 
-instance [Subsingleton R] : Nonempty (Label R α) :=
-  ⟨{ event := fun _ ↦ 0
-     law := 0
-     event_univ := Subsingleton.elim _ _
-     event_compl := fun _ ↦ Subsingleton.elim _ _
-     event_inter := fun _ _ ↦ Subsingleton.elim _ _
-     event_nonmeas := fun _ ↦ rfl
-     law_apply := fun _ ↦ by simp }⟩
+instance [Subsingleton R] : Nonempty (Label R α) := ⟨{
+  event := fun _ ↦ 0
+  law := 0
+  event_univ := Subsingleton.elim _ _
+  event_compl := fun _ ↦ Subsingleton.elim _ _
+  event_inter := fun _ _ ↦ Subsingleton.elim _ _
+  event_nonmeas := fun _ ↦ rfl
+  law_apply := fun _ ↦ by simp
+}⟩
 
 lemma nonempty_of_nontrivial (h : Nontrivial R) (L : Label R α) : Nonempty α := by
   by_contra! hn
@@ -232,10 +240,13 @@ lemma nonempty_of_nontrivial (h : Nontrivial R) (L : Label R α) : Nonempty α :
 
 /-- Choice helper for totalized operations. -/
 def pick (p : Label R α → Prop) (ne : Nontrivial R → Nonempty α) : Label R α :=
-  if h : ∃ x, p x then h.choose else Classical.choice (by
-    rcases subsingleton_or_nontrivial R with h'|h'
-    · infer_instance
-    · have := ne h'; infer_instance)
+  if h : ∃ x, p x then
+    h.choose
+  else
+    Classical.choice (by
+      rcases subsingleton_or_nontrivial R with h' | h'
+      · infer_instance
+      · have := ne h'; infer_instance)
 
 lemma pick_spec {p : Label R α → Prop} {ne} (h : ∃ x, p x) : p (pick p ne) := by
   rw [pick, dite_eq_left h]
@@ -243,26 +254,31 @@ lemma pick_spec {p : Label R α → Prop} {ne} (h : ∃ x, p x) : p (pick p ne) 
 
 /-- Postcompose events by a continuous ring hom. Unspecified if impossible. -/
 def post (f : R →+* S) : Label S α :=
-  pick (fun J ↦ ∀ s, J.event s = f (L.event s))
+  pick
+    (fun J ↦ ∀ s, J.event s = f (L.event s))
     (fun _ ↦ L.nonempty_of_nontrivial f.domain_nontrivial)
 
-/-- Joint pair. Unspecified if impossible.
-Exists for commuting labels into complete ranked rings on standard Borel spaces. -/
+/--
+Joint pair. Unspecified if impossible.
+Exists for commuting labels into complete ranked rings on standard Borel spaces.
+-/
 def pair (M : Label R β) : Label R (α × β) :=
-  pick (fun J ↦ J.fst = L ∧ J.snd = M)
-    (fun h ↦ (L.nonempty_of_nontrivial h).elim fun x ↦
-      (M.nonempty_of_nontrivial h).elim fun y ↦ ⟨(x, y)⟩)
+  pick
+    (fun J ↦ J.fst = L ∧ J.snd = M)
+    (fun h ↦
+      (L.nonempty_of_nontrivial h).elim fun x ↦ (M.nonempty_of_nontrivial h).elim fun y ↦ ⟨(x, y)⟩)
 
 variable {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
 
 def coord (J : Label R (∀ i, X i)) (i : ι) : Label R (X i) := J.map (fun x ↦ x i)
 
-/-- Joint family. Unspecified if impossible.
+/--
+Joint family. Unspecified if impossible.
 Exists in particular for countably many pairwise commuting labels into complete ranked rings
-on standard Borel spaces. -/
+on standard Borel spaces.
+-/
 def pi (M : ∀ i, Label R (X i)) : Label R (∀ i, X i) :=
-  pick (fun J ↦ ∀ i, J.coord i = M i)
-    (fun h ↦ ⟨fun i ↦ ((M i).nonempty_of_nontrivial h).some⟩)
+  pick (fun J ↦ ∀ i, J.coord i = M i) (fun h ↦ ⟨fun i ↦ ((M i).nonempty_of_nontrivial h).some⟩)
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM

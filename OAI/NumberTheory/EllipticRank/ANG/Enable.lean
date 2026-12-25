@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Pads
@@ -23,7 +24,7 @@ open scoped NumberField
 variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
 lemma rangeLog_zmod {α : Type} [Nonempty α] (x : α → ZMod m) :
-    Config.rangeLog x ≤ Real.log m := by
+    XCfg.rangeLog x ≤ Real.log m := by
   apply Real.log_le_log (by exact_mod_cast (Nat.card_pos (α := Set.range x)))
   have h := Nat.card_le_card_of_injective (α := Set.range x) _ Subtype.val_injective
   rw [Nat.card_eq_fintype_card (α := ZMod m),ZMod.card] at h
@@ -31,7 +32,7 @@ lemma rangeLog_zmod {α : Type} [Nonempty α] (x : α → ZMod m) :
 
 omit [NeZero m] in
 private lemma recover {S : Scene} {K : Type} [Field K] [NumberField K]
-    {C : Config.Costs S K} {kit : Kit C} (c : Ctx kit.flow)
+    {C : XCfg.Costs S K} {kit : XKit C} (c : Ctx kit.flow)
     (a : Wind.Chart S ι) (s : Split k f)
     (x : c.Ω → ZMod m) (y : c.Ω → ZMod m × ZMod m)
     (L : Hue a (rigSt c) s.l (Prod.fst ∘ y))
@@ -91,7 +92,7 @@ lemma enabled (t : Typed k x) : Enabled (E := E.lex) (s.kind m : E.lex.Kind) x :
     ((ht.every use).sub ((left c mem).mono s.l_le)).sub ((right c mem).mono s.r_le)
   apply le_trans _ (s.budget E m)
   change c.ctx.ent z ≤ _
-  rw [Kit.ent_eq]
+  rw [XKit.ent_eq]
   exact g.capacity.trans (mul_le_mul_of_nonneg_left (rangeLog_zmod z) MeasureTheory.measureReal_nonneg)
 end Split
 

@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Stock
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Recovery
+import OAI.NumberTheory.BSD.RADCOM.C05.Geom.MonotoneLift
 
 /-!
 # Recovering terms from the limit degree
@@ -18,8 +20,7 @@ open scoped Topology
 variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull}
 variable (g : H.Best) {x y : H.L}
 
-abbrev Rec (x : H.L) (U : ℕ → O.Term) :=
-  H.Approaches U x (H.degree x)
+abbrev Rec (x : H.L) (U : ℕ → O.Term) := H.Approaches U x (H.degree x)
 
 include g
 
@@ -38,92 +39,18 @@ lemma join {U V : ℕ → O.Term} (hu : Rec x U) (hv : Rec y V) (hxy : x ≤ y) 
         (add_le_add (g.greatest ha) le_rfl)))
     exact e ▸ ht
 
-lemma cumulative (U : H.L → ℕ → O.Term) (s : Finset H.L)
-    (hx : x ∈ s) (hu : ∀ y ∈ s, Rec y (U y)) (hle : ∀ y ∈ s, y ≤ x) :
-    Rec x (fun n => s.sup (fun y => U y n)) := by
-  classical
-  have aux (t : Finset H.L) (ht : t ⊆ s) :
-      Rec x (fun n => (insert x t).sup (fun y => U y n)) := by
-    induction t using Finset.induction_on with
-    | empty => simpa using hu x hx
-    | @insert y t _ ih =>
-        obtain ⟨hy, ht⟩ := Finset.insert_subset_iff.mp ht
-        rw [Finset.insert_comm]
-        simp only [Finset.sup_insert (b := y)]
-        exact g.join (hu y hy) (ih ht) (hle y hy)
-  simpa only [Finset.insert_eq_of_mem hx] using aux s (by rfl)
-
-omit g in
-lemma sup_named (s : Finset H.L) (f : H.L → O.Term)
-    (hf : ∀ y ∈ s, P.Named (f y)) : P.Named (s.sup f) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact P.named_bot
-  | @insert y t _ ih =>
-      rw [Finset.sup_insert]
-      exact P.named_sup (hf _ (Finset.mem_insert_self ..))
-        (ih fun z hz => hf _ (Finset.mem_insert_of_mem hz))
-
-lemma one_rec (x : H.L) : ∃ U : ℕ → O.Term, (H.Regular x → Rec x U) ∧
-    (x = ⊥ → ∀ n, U n = ⊥) ∧ (x = ⊤ → ∀ n, U n = ⊤) := by
-  rcases eq_or_ne x ⊥ with rfl | hb
-  · refine ⟨fun _ => ⊥, fun _ => ⟨fun _ => P.named_bot, ?_, ?_⟩, fun _ _ => rfl,
-      fun e => (H.bot_ne_top g.toBasic e).elim⟩
-    · rw [H.bot]; exact tendsto_const_nhds
-    · rw [g.bot, g.path_d_bot]; exact tendsto_const_nhds
-  rcases eq_or_ne x ⊤ with rfl | ht
-  · refine ⟨fun _ => ⊤, fun _ => ⟨fun _ => P.named_top, ?_, ?_⟩, fun e => (hb e).elim,
-      fun _ _ => rfl⟩
-    · rw [H.top]; exact tendsto_const_nhds
-    · rw [g.top, g.path_d_top]; exact tendsto_const_nhds
-  simp only [hb, ht, IsEmpty.forall_iff, and_true]
-  by_cases hx : H.Regular x
-  · obtain ⟨U, hu⟩ := (g.limits hx).approaches
-    exact ⟨U, fun _ => hu⟩
-  · exact ⟨fun _ => ⊥, fun e => (hx e).elim⟩
-
-lemma simultaneous (s : Set H.L) (hs : s.Finite) (hr : ∀ x ∈ s, H.Regular x) :
-    ∃ f : ℕ → H.L → O.Term, (∀ n, Monotone (f n)) ∧ (∀ n, f n ⊥ = ⊥) ∧
-      (∀ n, f n ⊤ = ⊤) ∧ (∀ n x, P.Named (f n x)) ∧
-      ∀ x ∈ s, Rec x (fun n => f n x) := by
-  classical
-  choose U hu hb ht using g.one_rec
-  let t := insert ⊤ hs.toFinset
-  let below (x) := t.filter (· ≤ x)
-  have hrec {x y} (hy : y ∈ below x) : Rec y (U y) := by
-    apply hu
-    rcases Finset.mem_insert.mp (Finset.mem_filter.mp hy).1 with rfl | hm
-    · exact H.regular_top
-    · exact hr y (hs.mem_toFinset.mp hm)
-  refine ⟨fun n x => (below x).sup (fun y => U y n), ?_, ?_, ?_, ?_, ?_⟩
-  · intro n x y hxy
-    apply Finset.sup_mono
-    intro z hz
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hz
-    exact Finset.mem_filter.mpr ⟨h1, h2.trans hxy⟩
-  · intro n
-    exact le_bot_iff.mp (Finset.sup_le (fun y hy =>
-      (hb y (le_bot_iff.mp (Finset.mem_filter.mp hy).2) n).le))
-  · intro n
-    apply top_le_iff.mp
-    exact (ht ⊤ rfl n).symm.trans_le
-      (Finset.le_sup (f := fun y => U y n) (by simp [below, t]))
-  · intro n x
-    exact sup_named _ _ (fun y hy => (hrec hy).named n)
-  · intro x hx
-    exact g.cumulative U (below x) (by simp [below, t, hx]) (fun _ hy => hrec hy)
-      (fun _ hy => (Finset.mem_filter.mp hy).2)
-
-/-- Single-cut certificate. In addition to rank and degree, gives the uniform
-upper-semicontinuity control at scale of the approximation. -/
+/--
+Single-cut certificate. In addition to rank and degree, gives the uniform
+upper-semicontinuity control at scale of the approximation.
+-/
 structure Cert (ε : ℝ) (x : H.L) (U : O.Term) : Prop where
   reg : H.Regular x
   named : P.Named U
   dist_lt : dist (H.cut U) x < ε
   rank : |P.r U - len x| < ε
   deg : ‖P.d U - H.degree x‖ < ε
-  close {z : H.L} : H.Regular z → dist z x ≤ dist (H.cut U) x →
-    H.degree z ≤ H.degree x + (ε/2) • (1 : Form v)
+  close {z : H.L}
+    : H.Regular z → dist z x ≤ dist (H.cut U) x → H.degree z ≤ H.degree x + (ε / 2) • (1 : Form v)
 
 variable {ε : ℝ}
 
@@ -187,11 +114,31 @@ lemma clip {U W : O.Term} (hu : Cert ε x U) (hw : Cert ε y W)
 /-- Simultaneous recovery with intermediate control. -/
 public theorem recovery : (H.band g.toBasic).Recovery P := by
   intro s hs hr ε he
-  obtain ⟨f, fm, fb, ft, fn, fr⟩ := g.simultaneous s hs hr
-  have h : ∀ᶠ n in atTop, ∀ x ∈ s, Cert ε x (f n x) :=
+  have : Nontrivial H.L := ⟨⊥, ⊤, H.bot_ne_top g.toBasic⟩
+  have hb : Rec (⊥ : H.L) (fun _ => ⊥) := by
+    refine ⟨fun _ => P.named_bot, ?_, ?_⟩
+    · rw [H.bot]; exact tendsto_const_nhds
+    · rw [g.bot, g.path_d_bot]; exact tendsto_const_nhds
+  have ht : Rec (⊤ : H.L) (fun _ => ⊤) := by
+    refine ⟨fun _ => P.named_top, ?_, ?_⟩
+    · rw [H.top]; exact tendsto_const_nhds
+    · rw [g.top, g.path_d_top]; exact tendsto_const_nhds
+  obtain ⟨f, fm, fb, ft, fr⟩ :=
+    exists_monotone_lift_bounded (fun U x => Rec x U) hs
+      (fun x hx => (g.limits (hr x hx)).approaches)
+      (fun {_ _ _ _} hu hv hxy => g.join hu hv hxy) hb ht
+  have h : ∀ᶠ n in atTop, ∀ x ∈ s, Cert ε x (f x n) :=
     (eventually_all_finite hs).mpr fun x hx => g.cert (hr x hx) (fr x hx) he
   obtain ⟨n, hn⟩ := h.exists
-  exact ⟨f n, fm n, fb n, ft n, fn n, fun hx => (hn _ hx).rank, fun hx => (hn _ hx).deg,
-    fun hx hy hxy _ hv huv hvw => g.clip (hn _ hx) (hn _ hy) hxy hv huv hvw⟩
+  exact ⟨
+    fun x => f x n,
+    fun _ _ hxy => fm hxy n,
+    congrFun fb n,
+    congrFun ft n,
+    fun hx => (hn _ hx).named,
+    fun hx => (hn _ hx).rank,
+    fun hx => (hn _ hx).deg,
+    fun hx hy hxy _ hv huv hvw => g.clip (hn _ hx) (hn _ hy) hxy hv huv hvw
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard.Path.Hull.Best

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Goal
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Quasi.Vertical
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
-
 
 open PowerSeries OAI.NumberTheory.Transcendence.Exponential.ME
 
@@ -66,18 +66,18 @@ end Frame
 
 open _root_.OAI.NumberTheory.RankCircuits.XL.Quasi.Frame
 
-@[ext] structure Quad where
+@[ext]
+structure Quad where
   i : ℕ
   j : ℕ
   k : ℕ
   l : ℕ
-  deriving DecidableEq
+deriving DecidableEq
 
-def Quad.base (x : Quad) := 2*x.i + 12*x.j + 12*x.k
-def Quad.wt (u : ℕ) (x : Quad) := x.base + u*x.l
+def Quad.base (x : Quad) := 2 * x.i + 12 * x.j + 12 * x.k
+def Quad.wt (u : ℕ) (x : Quad) := x.base + u * x.l
 
-def Quad.term (f : ZSer) (x : Quad) : ZSer :=
-  anomaly^x.i * tower^x.j * disc^x.k * f^x.l
+def Quad.term (f : ZSer) (x : Quad) : ZSer := anomaly ^ x.i * tower ^ x.j * disc ^ x.k * f ^ x.l
 
 lemma Quad.order_one_term (x : Quad) : order (x.term 1) = ↑x.k := by
   simp [Quad.term, order_mul, order_pow, order_anomaly, order_tower, order_disc]
@@ -107,11 +107,9 @@ lemma factor (f : ZSer) (d : ℕ) (hd : ∀ x ∈ p.s, x.l = d) :
 def restrict (t : Finset Quad) (ht : t ⊆ p.s) (ne : t.Nonempty) : Pack :=
   ⟨t, p.c, ne, fun _ h => p.nz _ (ht h)⟩
 
-def marked (wgt : Quad → ℕ) (f : ZSer) : ZSer :=
-  ∑ x ∈ p.s, (wgt x : ZSer) * p.term f x
+def marked (wgt : Quad → ℕ) (f : ZSer) : ZSer := ∑ x ∈ p.s, (wgt x : ZSer) * p.term f x
 
-def Irred (f : ZSer) : Prop :=
-  p.eval f = 0 ∧ ∀ q : Pack, q.s ⊂ p.s → q.eval f ≠ 0
+def Irred (f : ZSer) : Prop := p.eval f = 0 ∧ ∀ q : Pack, q.s ⊂ p.s → q.eval f ≠ 0
 
 variable {p} {f : ZSer}
 

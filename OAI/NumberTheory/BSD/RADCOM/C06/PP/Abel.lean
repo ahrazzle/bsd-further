@@ -3,7 +3,11 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.TensorDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Raw
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Charge
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Product
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Natural
 
@@ -67,11 +71,11 @@ lemma trans_abel [D.Reg] [j.Embeds]
   exact ⟨η,fun x => (t _ (by simp)).trans (a x)⟩
 
 omit [j.PP] in
-lemma trans_ext_abel [AbelTheory]
+lemma trans_ext_abel
     {η θ : F.Trans G} (h : ∀ x, η.app ((c.map j).ob x) = θ.app ((c.map j).ob x)) :
     η = θ := by
   have e : η.pre j = θ.pre j := g.trans_ext h
-  exact AbelTheory.trans_ext j fun X _ => congrArg (fun t => t.app X) e
+  exact Sheet.Abel.trans_ext j fun X _ => congrArg (fun t => t.app X) e
 
 end Generated
 
@@ -90,14 +94,14 @@ lemma Rep.Valid.pres_cost [C.Length] [D.Length] {c : Rep Q C} (h : c.Valid) (F :
 
 namespace Raw
 
-variable [AbelTheory] [C.Length] [D.Ab] [D.Length] {c : Rep Q C}
+variable [C.Length] [D.Ab] [D.Length] {c : Rep Q C}
     (j : C.Map D) [j.Total] [j.PP] [j.Spans] [j.Embeds] [j.LengthPreserving]
 
 lemma factor [E.Length] (g : Generated c) (F : D.Map E) [F.Total] [F.PP]
     {k} (h : ∀ t, ((c.map j).map F).cost t = k * c.cost t)
     (A : D.Ob) : (F.ob A).rk = k * A.rk := by
   have t : F.pullCharge (Length.charge E) = times k (Length.charge D) := by
-    apply (AbelTheory.charge j (times k (Length.charge C))).unique
+    apply (Sheet.Abel.charge j (times k (Length.charge C))).unique
     · intro X U d hu
       rw [F.pullCharge_apply _ (j.cut_le_fullT hu)]
       exact g.scale (F := F.comp j) h hu
@@ -110,7 +114,6 @@ lemma factor [E.Length] (g : Generated c) (F : D.Map E) [F.Total] [F.PP]
 lemma free [R.Length] [j.StrictAdd] {e : Rep Q R} (h : Raw e c)
     (inj : Function.Injective j.ob) : Free e (c.map j) where
   valid := h.valid.map _
-  cost t := (h.valid.pres_cost _ t).trans (h.cost t)
   spans S := by
     obtain ⟨A,_,P,i,p,t⟩ := j.presents S
     obtain ⟨X,rfl⟩ := h.bij.2 A
@@ -122,7 +125,7 @@ lemma free [R.Length] [j.StrictAdd] {e : Rep Q R} (h : Raw e c)
   extend {E} _ _ _ {d} v k costs := by
     have l : Scales c d k := ⟨h.valid, v, fun t => by rw [costs, h.cost]⟩
     obtain ⟨G,_,_,_,rfl⟩ := h.extend l
-    obtain ⟨F,ft,fp,t⟩ := AbelTheory.extend j G inj.injOn (by simp)
+    obtain ⟨F,ft,fp,t⟩ := Sheet.Abel.extend j G inj.injOn (by simp)
     have r : (c.map j).map F = c.map G := by
       apply Rep.ext
       · funext x; exact t.ob _ (by simp)
@@ -143,7 +146,7 @@ lemma Braid.Strict.map [Monoid Q.Lane] {M : Braid Q}
   right _ _ := by rw [Rep.map_arr, s.right, j.arr_mulT, j.arr_idT]; rfl
   swap _ _ := by rw [Rep.map_arr, s.swap, j.arr_swapT]; rfl
 
-variable [AbelTheory] [R.Length] {e : Rep Q R}
+variable [R.Length] {e : Rep Q R}
 
 section
 variable [C.Length] [C.Ranked] {c : Rep Q C}
@@ -152,9 +155,9 @@ lemma Raw.abel (h : Raw e c) :
     ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked)
       (j : C.Map B) (_ : j.Total) (_ : j.PP) (_ : j.LengthPreserving),
       Free e (c.map j) := by
-  obtain ⟨B,ab,j,t,p,_,_,_,i⟩ := AbelTheory.abel C
-  obtain ⟨l,pres⟩ := AbelTheory.length j
-  exact ⟨B,ab,l, AbelTheory.ranked j,j,t,p,pres,h.free j i⟩
+  obtain ⟨B,ab,j,t,p,_,_,_,i⟩ := Sheet.Abel.abel C
+  obtain ⟨l,pres⟩ := Sheet.Abel.length j
+  exact ⟨B,ab,l, Sheet.Abel.ranked j,j,t,p,pres,h.free j i⟩
 
 lemma Raw.result [Monoid Q.Lane] {M : Braid Q}
     (h : Raw e c) [C.Tensor] [C.Rectangle] [C.PureRects] [C.ProductLength]
@@ -162,18 +165,12 @@ lemma Raw.result [Monoid Q.Lane] {M : Braid Q}
     ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked)
       (_ : B.Tensor) (_ : B.Rectangle) (_ : B.Biexact) (_ : B.ProductLength)
       (b : Rep Q B), Free e b ∧ M.Strict b := by
-  obtain ⟨B,ab,t,r,_,j,_,_,_,_,_,_,_,_,_,i,exact'⟩ := AbelTheory.tensor C
+  obtain ⟨B,ab,t,r,_,j,_,_,_,_,_,_,_,_,_,i,exact'⟩ := Sheet.Abel.tensor C
   have be := exact' inferInstance
-  obtain ⟨l,_⟩ := AbelTheory.length j
-  exact ⟨B,ab,l, AbelTheory.ranked j,t,r,be, AbelTheory.product_length j,
+  obtain ⟨l,_⟩ := Sheet.Abel.length j
+  exact ⟨B,ab,l, Sheet.Abel.ranked j,t,r,be, Sheet.Abel.product_length j,
     c.map j, h.free j i, s.map j⟩
 
 end
-
-lemma free [R.Ranked] (h : e.Valid) (z : ∃ x, (e.ob x).rk = 0) :
-    ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked) (b : Rep Q B), Free e b := by
-  obtain ⟨C,_,_,c,k⟩ := raw h z
-  obtain ⟨B,ab,l,r,j,_,_,_,t⟩ := k.abel
-  exact ⟨B,ab,l,r,c.map j,t⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.PP

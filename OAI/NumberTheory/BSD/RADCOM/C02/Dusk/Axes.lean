@@ -16,8 +16,7 @@ open OAI.NumberTheory.HeckeWeil
 variable {α β K : Type} [Field K] [NumberField K]
 
 /-- Fits in a box with intervals of M consecutive integral coordinates. -/
-def Fits (M : ℕ) (f : α → 𝓞 K) : Prop :=
-  ∀ a b i, Tile.coord K (f a) i - Tile.coord K (f b) i < M
+def Fits (M : ℕ) (f : α → 𝓞 K) : Prop := ∀ a b i, Tile.coord K (f a) i - Tile.coord K (f b) i < M
 
 variable {M N : ℕ} {f g : α → 𝓞 K}
 
@@ -43,29 +42,24 @@ lemma Fits.add (h : Fits M f) (k : Fits N g) : Fits (M+N) (f+g) := by
   simp only [Pi.add_apply,map_add,Nat.cast_add]
   linarith [h a b i, k a b i]
 
-
 lemma fits_read (K : Type) [Field K] [NumberField K] (M : ℕ) [NeZero M] :
     Fits M (Tile.read : Tile.Box K M → _) := by
   intro a b i
   rw [Tile.coord_read,Tile.coord_read]
   linarith [(a i).valMinAbs_mem_Ioc.2,(b i).valMinAbs_mem_Ioc.1]
 
-
 variable {S : Scene} (F : Frame S) (p : Nat.Primes)
 
 /-- Integral coordinate i, as a digit symbol. -/
-def entry (i : Tile.I K) (f : α → 𝓞 K) : α → Ainf p :=
-  fun a => Tile.coord K (f a) i
+def entry (i : Tile.I K) (f : α → 𝓞 K) : α → Ainf p := fun a => Tile.coord K (f a) i
 
 def axes (x : F.M) (f : α → 𝓞 K) (k : ℕ) (h : F.M → ℝ) : Ledger S p α :=
   ∑ i, digit F x (entry p i f) k h
 
-instance (x : F.M) (f : α → 𝓞 K) (k : ℕ) (h : F.M → ℝ) :
-    Token (axes F p x f k h) := by
+instance (x : F.M) (f : α → 𝓞 K) (k : ℕ) (h : F.M → ℝ) : Token (axes F p x f k h) := by
   unfold axes; infer_instance
 
 variable [Finite α] [Nonempty α]
-
 
 lemma stamp_entries (s : S.Site) (f : α → 𝓞 K) :
     ∑ i, stamp S p s (entry p i f) = stamp S p s f := by
@@ -91,7 +85,6 @@ lemma stamp_le_axes (x : F.M) (f : α → 𝓞 K) (k : ℕ) {h} (i : Licit h) :
   rw [← stamp_entries]
   exact Finset.sum_le_sum fun _ _ => (digitLaw F).stamp _ _ _ i
 
-
 lemma axes_step (x : F.M) (f : α → 𝓞 K) {k l : ℕ} (hle : k ≤ l) {h} (i : Licit h) :
     axes F p x f k h ≤ axes F p x f l h :=
   Finset.sum_le_sum fun _ _ => (digitLaw F).step _ _ hle i
@@ -112,11 +105,9 @@ lemma axes_move (x y : F.M) (f : α → 𝓞 K) (k : ℕ) {h u} (i : Licit h) (j
   rw [axes,axes, ← stamp_entries, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun _ _ => (digitLaw F).move _ _ _ _ i j a
 
-
 lemma axes_add (x : F.M) (f g : α → 𝓞 K) (k : ℕ) {h} (i : Licit h) :
     axes F p x (f+g) k h ≤ axes F p x f k h + axes F p x g k h := by
   rw [axes,axes,axes, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun j _ => ?_
   rw [show entry p j (f+g) = entry p j f + entry p j g by funext; simp [entry]]
   exact (digitLaw F).add _ _ _ _ i
-

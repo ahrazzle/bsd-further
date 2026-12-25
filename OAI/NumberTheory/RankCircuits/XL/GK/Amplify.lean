@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Separation
@@ -20,7 +21,7 @@ structure Lamp (L : Subfield ℂ) (N : ℕ) [NeZero N] (D : ℂ⟦X⟧) : Prop w
   ink_mem : D ∈ ink L.toSubring
   integral : ∀ i, IsIntegral ℤ (coeff i D)
   expands : ∃ x, qxp x = puff N D
-  glow (σ) : Glow N (tint σ D) ((N:ℝ)^6)
+  glow (σ) : Glow N (tint σ D) ((N : ℝ) ^ 6)
 
 def Seen (L : Subfield ℂ) (N : ℕ) [NeZero N] {p : Primes} (w : V p) : Prop :=
   ∃ G, Fine L N w G ∧ ∀ σ, ∃ A, Glow N (tint σ G) A
@@ -28,15 +29,14 @@ def Seen (L : Subfield ℂ) (N : ℕ) [NeZero N] {p : Primes} (w : V p) : Prop :
 section
 variable {ι : Type*} [Fintype ι] {k : ℕ}
 
-private def band (B : ι × Fin k → ℂ⟦X⟧) (r : ι × Fin k → Fin (2^k)) : ℂ⟦X⟧ :=
-  ∑ i, (r i).val * B i
+private def band (B : ι × Fin k → ℂ⟦X⟧) (r : ι × Fin k → Fin (2 ^ k)) : ℂ⟦X⟧ := ∑ i, (r i).val * B i
 
 private lemma band_sub (B : ι × Fin k → ℂ⟦X⟧) (r s : ι × Fin k → Fin (2^k)) :
     band B r - band B s =
     ∑ i, (((r i).val:ℤ)-(s i).val:ℤ) * B i := by
   simp only [band,Int.cast_sub,Int.cast_natCast,sub_mul,Finset.sum_sub_distrib]
 
-private def fly (D : ℂ⟦X⟧) (G : ι → ℂ⟦X⟧) (i : ι × Fin k) := D^i.2.val * G i.1
+private def fly (D : ℂ⟦X⟧) (G : ι → ℂ⟦X⟧) (i : ι × Fin k) := D ^ i.2.val * G i.1
 
 variable {N : ℕ} {D : ℂ⟦X⟧} {G : ι → ℂ⟦X⟧}
 

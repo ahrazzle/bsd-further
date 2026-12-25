@@ -19,7 +19,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -38,7 +38,7 @@ theorem adm_dev {r : ℝ} (h : Tendsto (fun ij => (W.η.ob (A ij)).rk) (NW.total
   exact ⟨.of_forall b, .of_tendsto
     (SLaw.tendsto_dirac_scale (ge_of_tendsto' hm fun _ => SLaw.mass_nonneg _) hm d)⟩
 
-theorem Run.neutral (h : Run ν o e x g A B)
+theorem Run.neutral [D.Metric] (h : Run ν o e x g A B)
     (d : Tendsto (fun ij => (W.slope (A ij)).dev 0) (NW.total U) (𝓝 0)) :
     D.Neutral B := by
   obtain ⟨a⟩ := h

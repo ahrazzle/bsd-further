@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Paired
@@ -13,8 +14,7 @@ open Filter Topology
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 lemma oe_dye : (v.dye (RingHom.id _) 1).Within {x | ‖x‖ = 1} := by
   simp only [dye, stamp_one]
@@ -69,10 +69,11 @@ end Spot
 namespace Flight
 open GL2 Amp
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L) {p : Nat.Primes} (good : Good L p)
-    {v : Spot K (some p)} {w : Spot L (some p)}
-    (h : w.under t.i = v) (hs : ¬ t.Split v)
+variable
+  {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
+  (t : Flight K L)
+  {p : Nat.Primes} (good : Good L p)
+  {v : Spot K (some p)} {w : Spot L (some p)} (h : w.under t.i = v) (hs : ¬ t.Split v)
 
 include h hs
 

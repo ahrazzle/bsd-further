@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.PullInd
 public import OAI.NumberTheory.HeckeWeil.EN.EmArithmetic
 public import OAI.NumberTheory.HeckeWeil.AR.Angle
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -17,8 +17,6 @@ variable {s : Scale} {A B : Reg s}
 variable {ι : Type} {ν : ι → ℝ} (S : Sys s ν)
 
 section
-variable [EmAPI]
-
 lemma em_aug_grade (V : Finset ι) (p : ∀ v, Em (S.L v) A) (q : ∀ v, Em (S.L v) B)
     (x : Em S.G (A ×ₑ B)) :
     aug ν S.emR S.emH V p 0 x.port + aug ν S.emR S.emH V q 0 x.ker ≤
@@ -41,9 +39,11 @@ lemma charge_grade {x : Em S.G (A ×ₑ B)} (hx : InCap 0 1 x)
   rw [r.len, len_dil ht, ← split_len x] at k
   linarith
 
-lemma grade_det {x : Em S.G (A ×ₑ B)} (hx : InCap 0 1 x) (h : size x ^ 2 = len x)
+/-- Retain both costs so the same estimate covers images and inverse images. -/
+lemma grade_both {x : Em S.G (A ×ₑ B)} (hx : InCap 0 1 x) (h : size x ^ 2 = len x)
     (V : Finset ι) (t : ι → ℝ) (ht : ∀ v ∈ V, 0 ≤ t v) :
-    S.emH x.ker + ↑(∑ v ∈ V, ν v * (t v * len x.ker - len (S.emR v (dil (t v) x)).ker) : ℝ) ≤
+    S.emH x.port + S.emH x.ker +
+      ↑(∑ v ∈ V, ν v * (t v * len x.ker - len (S.emR v (dil (t v) x)).ker) : ℝ) ≤
       S.emH x := by
   have k := em_aug_grade S V (fun v => anchor (t v)) (fun _ => anchor 0) x
   simp only [aug_zero_ref,
@@ -51,16 +51,14 @@ lemma grade_det {x : Em S.G (A ×ₑ B)} (hx : InCap 0 1 x) (h : size x ^ 2 = le
     fun v => ((arithmetic S B).ordered v).charge_anchor_right,
     zero_mul, mul_zero, Finset.sum_const_zero, neg_zero, WithTop.coe_zero, add_zero] at k
   rw [WT.le_slide, neg_neg, add_right_comm (S.emH x.port), add_assoc,
-    ← WithTop.coe_add] at k
-  apply le_trans _ k
-  refine add_le_add (le_add_of_nonneg_left ((arithmetic S A).nonneg _)) ?_
-  rw [WithTop.coe_le_coe, neg_add_eq_sub, ← Finset.sum_sub_distrib]
-  exact le_of_eq (Finset.sum_congr rfl fun v hv => by
-    rw [charge_grade S hx h v (ht v hv), mul_add, add_sub_cancel_left])
+    ← WithTop.coe_add, neg_add_eq_sub, ← Finset.sum_sub_distrib] at k
+  refine le_trans (add_le_add le_rfl (WithTop.coe_le_coe.mpr (le_of_eq ?_))) k
+  refine Finset.sum_congr rfl fun v hv => ?_
+  rw [charge_grade S hx h v (ht v hv), mul_add, add_sub_cancel_left]
 
 end
 
-variable [EmAPI] [S.FullEA] {f : Value A B}
+variable [S.FullEA] {f : Value A B}
 
 lemma local_kernel (hf : Quasi f) (x : Em S.G B) (v) (t : ℝ) :
     (S.emR v (dil t (twist f (anchor 0) x))).ker = pull 0 f (S.emR v (dil t x)) := by
@@ -92,9 +90,18 @@ lemma determinant (hf : Quasi f) (U : Obj (Em S.G B))
     rw [← Em.size_val, ← Em.len_val, val_twist hf, Gate.size_act, Gate.len_act,
       size_sq_tensor, len_tensor]
     simp [ind_size_sq, ind_len]
-  refine le_trans (add_le_add le_rfl ?_) (grade_det S c k V t ht)
+  refine le_trans (add_le_add (le_add_of_nonneg_left ((arithmetic S _).nonneg _)) ?_)
+    (grade_both S c k V t ht)
   exact le_of_eq (congrArg _ (Finset.sum_congr rfl fun v _ => by
     rw [local_kernel S hf, specialize]
     rfl))
 
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof
+
+namespace OAI.NumberTheory.HeckeWeil.Ent.Quasi
+export ENProof (ind_pullObj len_pullObj)
+end OAI.NumberTheory.HeckeWeil.Ent.Quasi
+
+namespace OAI.NumberTheory.HeckeWeil.Ent.Sys
+export ENProof (specialization determinant)
+end OAI.NumberTheory.HeckeWeil.Ent.Sys

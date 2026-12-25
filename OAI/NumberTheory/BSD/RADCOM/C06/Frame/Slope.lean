@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Flat
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.SlopeTail
@@ -13,8 +14,9 @@ Cuts high and low, functoriality, and extremal subquotients.
 
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 open Sheet OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter Topology
-variable {T : Tower} {C : Sheet} {F G : Frame T C} {Ω : Set Pos}
-  {X : HMat ℕ → C.Cut} {u : HMat ℕ} {U V : C.Cut} {f : C.Arr}
+variable
+  {T : Tower} {C : Sheet}
+  {F G : Frame T C} {Ω : Set Pos} {X : HMat ℕ → C.Cut} {u : HMat ℕ} {U V : C.Cut} {f : C.Arr}
 
 section
 
@@ -39,8 +41,7 @@ def lowSlope : SLaw := (F.degree Ω u (-1)).slope.reflect
 
 end
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
-  [C.Length] [C.Complete] [Laws T C]
+variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
 
 lemma Flat.degree (hx : F.Flat Ω X) (hf : F.Ready Ω) (hu : Good Ω u) (b) :
     (F.degree Ω u b).deg (X 0) = b * len (X u) :=
@@ -100,7 +101,6 @@ lemma slope_tail (t) :
 lemma high_lifts (t) : F.Lifts Ω (F.high Ω u t) := (hf.fullOn hu 1).lo_reg _
 
 lemma low_lifts (t) : F.Lifts Ω (F.low Ω u t) := (hf.fullOn hu (-1)).hi_reg _
-
 
 lemma lowSlope_mass : (F.lowSlope Ω u).mass = F.r 0 := by
   rw [lowSlope, SLaw.mass_reflect, (hf.fullOn hu _).mass]

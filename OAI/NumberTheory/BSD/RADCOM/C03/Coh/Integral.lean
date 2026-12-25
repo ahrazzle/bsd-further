@@ -276,8 +276,6 @@ theorem trans (h : W.Below A B) (k : W.Below B C) : W.Below A C := by
   rw [id_comp h.on.tgt] at p
   exact ⟨p⟩
 
-instance : Trans W.Below W.Below W.Below := ⟨trans⟩
-
 theorem incl_incl (k : W.Below B C) (h : W.Below A B) :
     W.incl B C ⊚ W.incl A B = W.incl A C := by
   have p := k.lift_comp h.toIntegral
@@ -325,17 +323,5 @@ theorem Integral.below (h : W.Integral A C f) (k : W.Isom B C f) :
   have p := k.inv.toIntegral.comp h
   rw [k.iso.inv_comp, h.on.src] at p
   exact ⟨p⟩
-
-theorem Isom.below_iff (h : W.Isom A B f) :
-    W.Below B C ↔ W.Integral A C f :=
-  ⟨h.toIntegral.grow, h.below⟩
-
-theorem Isom.below_iff_left (h : W.Isom B C f) :
-    W.Below A B ↔ W.Integral A C f :=
-  ⟨h.toIntegral.shrink, fun k => k.below h⟩
-
-theorem Isom.below_congr (h : W.Isom A B f) (k : W.Isom C D f) :
-    W.Below A C ↔ W.Below B D :=
-  k.below_iff_left.trans h.below_iff.symm
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

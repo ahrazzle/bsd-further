@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 
@@ -100,14 +100,14 @@ theorem responsive_ax (hx : g.Mod (hvnorm x)) :
   rw [z.rowAx_eq r a.clock]
   exact ((a.responsive_tap hx _).add (a.responsive_tap hx _)).smul (by rtrop [a.zone])
 
-theorem points [z.PitchEngine] (s : Points z.E g r t v q x) (p : Priced T) :
+theorem points (s : Points z.E g r t v q x) (p : Priced T) :
     (z.rowQuery r v T q X).val =ₐ[g.v] (z.rowAx r t x X).val := by
   have h (i) : (z.rowQuery r v T q X).val =ₐ[g.v] (z.rowTap r t x i X).val :=
     a.points_eq s (points_physical a.zone a.clock s.mod) p (priced_basic _ _)
   rw [z.rowAx_eq r a.clock,Loss.smul_apply,Loss.add_apply]
   xrtrop only [h (std false),h (std true),a.zone]
 
-theorem ax_motion [z.PitchEngine] (u : Realizes m A) (n : g.Mod (hfrob (hm A))) (hx : g.Mod (hvnorm x)) :
+theorem ax_motion (u : Realizes m A) (n : g.Mod (hfrob (hm A))) (hx : g.Mod (hvnorm x)) :
     (z.rowAx r t x (z.motion m X)).val =ₐ[g.v] (z.rowAx r t (swing A x) X).val := by
   have s := points_physical (E:=z.E) (r:=r) a.zone a.clock hx
   have p := priced_basic z.E (std false)

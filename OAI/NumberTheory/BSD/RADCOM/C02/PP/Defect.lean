@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Word
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.FinalVal
@@ -60,8 +61,7 @@ open Form
 
 def wg (r : Rank X) (P Q : Form X A L) := w r (P ⊔ Q) - w r P
 
-def err (r : Rank X) (P Q : Form X A L) (t : ℝ) :=
-  wg r P (Q.lift (-t)) + wg r Q (P.lift (-t))
+def err (r : Rank X) (P Q : Form X A L) (t : ℝ) := wg r P (Q.lift (-t)) + wg r Q (P.lift (-t))
 
 lemma err_symm (r : Rank X) (P Q : Form X A L) (t) :
     err r P Q t = err r Q P t := add_comm ..
@@ -176,8 +176,7 @@ end IsRank
 variable {E : Env X} [E.Laws]
 
 /-- Two-direction cost at a threshold. -/
-def fee (v : Value E) (P Q : Obj E A L) (t : ℝ) :=
-  δ v P (Q.lift (-t)) + δ v Q (P.lift (-t))
+def fee (v : Value E) (P Q : Obj E A L) (t : ℝ) := δ v P (Q.lift (-t)) + δ v Q (P.lift (-t))
 
 lemma wg_lim (P Q : Obj E A L) :
     Tendsto (fun J => J * wg (E.rank J) P.val Q.val / mass A)

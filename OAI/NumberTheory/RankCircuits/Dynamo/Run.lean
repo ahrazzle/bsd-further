@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: freeze contract on Foot. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Power.Play
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Dynamo.ScaleTag
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
@@ -18,7 +18,10 @@ local notation "ρ" => topS.res
 
 local instance : Nonempty Site := ⟨inlet⟩
 
-variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (D : Instrument E V)
+variable {G : Scale} [Fact (topS ≤ G)] {A : Arena G} [A.BoxCompact] {E : EC.Env} {V : A.Obj}
+variable (D : Instrument E V)
+
+instance : G.Light footprint := ⟨(show topS.Mod _ by trop [footprint_card]).mono Fact.out⟩
 variable (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt)
 
 open Classical in
@@ -28,7 +31,7 @@ def update (Y : Foot → V.Pt) (u : Foot) : V.Pt :=
     (D.cost (e.tag r f v)).prox (e.dist r v) (fun p => Y (foot (e.wire v p)))
   else X
 
-@[legal] theorem legal_update : Legal (@update A _ E V) := by
+@[legal] theorem legal_update : Legal (@update G _ A _ E V) := by
   unfold update Template.Good; legal
 
 /-- Oscillator execution. -/
@@ -43,7 +46,7 @@ private theorem contracts (b) (nn : 0 ≤ b) (bx : X.box b) :
     split
     · exact (Loss.stable _ _).box _ (fun _ => hY _)
     exact bx
-  lo v := by cash [(e.life_bounds (ival v)).1]
+  lo v := by cash [(e.life_bounds (G := G) (ival v)).1]
   strict Y Z k pos ub u := by
     let v := ival u
     simp only [update]; split
@@ -55,9 +58,9 @@ private theorem contracts (b) (nn : 0 ≤ b) (bx : X.box b) :
         focus_sum
         intro i
         simpa only [h.foot_wire t] using ub (foot (e.wire (ival u) i))
-      cash [h.life_step d t]
+      cash [h.life_step (G := G) d t]
     simp only [Pt.d_self]
-    cash [(e.life_bounds v).1]
+    cash [(e.life_bounds (G := G) v).1]
 
 section
 variable {I : NSA.Obj.{3}} {D : I → Instrument E V}
@@ -67,7 +70,7 @@ variable {I : NSA.Obj.{3}} {D : I → Instrument E V}
     {d : I → Tag} {w : I → Weights} {z : I → Pin → V.Pt}
     (h : Petit D) (l : Petit d) (k : Petit w) (r : ∀ p, Richly (fun i => z i p)) :
     Richly (fun i => ((D i).cost (d i)).prox (w i) (z i)) := by
-  unfold cost dense band
+  unfold cost Score.dense
   exact Power.rich_prox h (by rich) k r
 
 @[rich] theorem rich_update {y : I → Foot → V.Pt}
@@ -87,7 +90,7 @@ variable {I : NSA.Obj.{3}} {D : I → Instrument E V}
       (k:=fun i => foot (v i)) (by rich)
 end
 
-@[legal] theorem legal_run : Legal (@run A _ E V) := by
+@[legal] theorem legal_run : Legal (@run G _ A _ E V) := by
   legal_intro P D hD e he r hr f hf X hX v hv
   apply plot_iff_legal.mpr
   apply Richly.legal

@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Settle
-
-set_option autoImplicit false
+import OAI.NumberTheory.RankCircuits.W.Slope
 
 @[expose] public section
 noncomputable section
@@ -13,7 +13,6 @@ open scoped RealInnerProductSpace Pointwise
 
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
-
 
 def view (F : Frame S) (x : F.M) : View F x (F.site x) := Classical.ofNonempty
 
@@ -101,14 +100,6 @@ lemma frob (j : ℤ) :
   refine and_congr ?_ Iff.rfl
   exact ⟨fun h => h.mono fun _ _ h => (W.phi j).injective h,fun h => h.comp _⟩
 
-omit hU [Finite α] [Nonempty α] in
--- Same as RankCircuits.W.Slope's Model.deep_e; avoid the import chain here.
-private lemma deep_proj {M : Model S (Cp p)} {z : W p M.A} (hz : W.Deep k a z) :
-    W.Deep k a (M.wact.e F U z) :=
-  hz.apply (M.wact.e F U).toAddMonoidHom fun _ _ => by
-    rw [← M.algebraMap_apply, ← Algebra.smul_def, ← Algebra.smul_def]
-    exact (M.wact.e F U).map_smul _ _
-
 lemma subset {V} (hV : Away V) (h : U ⊆ V) :
     cell F x f k U a ≤ cell F x f k V a := by
   refine Store.le_of_sat fun _ s => ?_
@@ -116,7 +107,7 @@ lemma subset {V} (hV : Away V) (h : U ⊆ V) :
   intro hv
   refine ⟨hv.1, ?_⟩
   simpa only [Action.inter _ (view F x).base hU.cell hV.cell, Set.inter_eq_left.mpr h] using
-    deep_proj (F := (view F x).base) (U := U) k a hv.2
+    Model.deep_e (view F x).base U hv.2
 
 lemma cut {v : F.M} (hv : v ≠ 0) (b : ℝ) :
     cell F x f k U a =

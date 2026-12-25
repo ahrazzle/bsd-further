@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Stock
@@ -20,8 +21,7 @@ open Filter
 open scoped Pointwise
 
 /-- Bonds uniformly across a menu. -/
-def Fund (P : Policy K S I) (U : Set (Obj K S)) (a : ℝ) (b : I → ℝ) : Prop :=
-  ∀ x ∈ U, Bond P x a b
+def Fund (P : Policy K S I) (U : Set (Obj K S)) (a : ℝ) (b : I → ℝ) : Prop := ∀ x ∈ U, Bond P x a b
 
 namespace Fund
 
@@ -71,23 +71,23 @@ private lemma pad {x : Obj K S} {J : ℕ}
 
 end Fund
 
-/-- Engine principle. It suffices to finance a purchase with
+/--
+Engine principle. It suffices to finance a purchase with
 sufficiently negative mass per unit. In that financing we may
 add hidden sites and choose extensions and slopes.
 
 We ask that all powers of the requested menu be finite; this is
-automatic if the menu is finite. -/
-theorem engine [Laws] [Finite S] [Nonempty S]
+automatic if the menu is finite.
+-/
+theorem engine
+    [Laws] [Finite S] [Nonempty S]
     (x : Obj K S) (V : Set (Obj K S)) (b : Price K S → ℝ)
-    (live : Live V) (finite : ∀ n : ℕ, (V ^ n).Finite)
-    (budget : ∀ i, ∃ y ∈ V, b i ≤ i y)
-    (finance : ∀ a : ℝ,
-      ∃ (J : ℕ) (_ : 0 < J),
+    (live : Live V) (finite : ∀ n : ℕ, (V ^ n).Finite) (budget : ∀ i, ∃ y ∈ V, b i ≤ i y)
+    (finance : ∀ a : ℝ, ∃ (J : ℕ) (_ : 0 < J),
       ∃ (T : Type) (_ : Finite T) (f : S → T) (_ : Function.Injective f),
-      ∃ (P : Policy K T (Price K S)) (_ : ∀ i, (P.price i).pull f = i),
-      ∃ (U : Set (Obj K T)), Fund P U (J * a) (fun i => J * b i) ∧
-        AsymptoticSpan ((Obj.map f x) ^ J) U) :
-    AsymptoticSpan x V := by
+        ∃ (P : Policy K T (Price K S)) (_ : ∀ i, (P.price i).pull f = i), ∃ (U : Set (Obj K T)),
+          Fund P U (J * a) (fun i => J * b i) ∧ AsymptoticSpan ((Obj.map f x) ^ J) U)
+    : AsymptoticSpan x V := by
   obtain ⟨r, rfl⟩ := x.exists_rep
   apply TensorPrice.splice _ _ live
   intro c hc ε he
@@ -101,8 +101,7 @@ theorem engine [Laws] [Finite S] [Nonempty S]
   · refine buy_of_prices _ _ (finite m) (live.pow m) (fun i => ?_)
     obtain ⟨z, hz, low⟩ := budget i
     have hi : i y ≤ m * b i :=
-      (congrArg (fun q : Price K S => q y) (ext i)).symm.trans_le
-        (cheap m (Obj.map f y) hy i)
+      (congrArg (fun q : Price K S => q y) (ext i)).symm.trans_le (cheap m (Obj.map f y) hy i)
     exact ⟨z ^ m, Set.pow_mem_pow hz, hi.trans (by rw [i.pow]; gcongr)⟩
   · have tend : Tendsto (J * ·) atTop atTop :=
       tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n hj) tendsto_id

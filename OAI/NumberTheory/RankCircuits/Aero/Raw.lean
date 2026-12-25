@@ -13,21 +13,20 @@ public import OAI.NumberTheory.RankCircuits.Config.Cost
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 
 open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
 
-
 /-- Near (plus) end of sensor: power requests. -/
 def front (S : Scene) (t : ℝ) (z : Sensor K α) : Chip.Pair S.Site :=
-  ⟨S.core z.plus, -(z.size*z.band.a/t)⟩
+  ⟨S.core z.plus, -(z.size * z.band.a / t)⟩
 
 /-- Far end of sensor: row location and score (pairing negates score). -/
 def rear (S : Scene) (t : ℝ) (z : Sensor K α) : Chip.Pair S.Site :=
-  ⟨S.core z.minus, z.size*z.band.b/t⟩
+  ⟨S.core z.minus, z.size * z.band.b / t⟩
 
 namespace Inner
 
@@ -35,13 +34,11 @@ variable (d : Inner K L) (i : d.State S)
 
 def signal (z : Sensor K α) : α → L := fun a => d.σ (z.read a)
 
-def openSensor (z : Sensor K α) :=
-  scope (d.price i) (front S i.t z) (rear S i.t z) (d.signal z)
+def openSensor (z : Sensor K α) := scope (d.price i) (front S i.t z) (rear S i.t z) (d.signal z)
 
 def trim (z : Sensor K α) := pulse (d.price i) (front S i.t z) (rear S i.t z)
 
-def lens (z : Sensor K α) : Ledger (d.market i) α :=
-  d.openSensor i z + coin (-d.trim i z)
+def lens (z : Sensor K α) : Ledger (d.market i) α := d.openSensor i z + coin (- d.trim i z)
 
 /-- Raw portfolio. -/
 def raw : Config S K α →+ Ledger (d.market i) α where
@@ -49,6 +46,8 @@ def raw : Config S K α →+ Ledger (d.market i) α where
   map_zero' := by simp
   map_add' := by intros; simp; abel
 
+@[simp] lemma raw_play (q : XCfg.Script K) (f : α → q.A) (c s : ℝ) :
+    d.raw i (XCfg.play q f c s) = 0 := by simp [raw]
 
 lemma tpos : (0:ℝ) < i.t := by exact_mod_cast i.pos
 
@@ -83,7 +82,6 @@ lemma lens_le (hz : 0 ≤ z.size) :
 @[simp] lemma raw_record {B : Type} (p : S.Site) (f : α → B) :
     d.raw i (record p f) = stamp (d.market i) p f := by simp [raw]
 
-
 @[simp] lemma raw_pull [Finite β] [Nonempty β] (g : β → α) (x : Config S K α) :
     d.raw i (pull g x) = pre g (d.raw i x) := by
   induction x using Config.induction_on
@@ -110,4 +108,3 @@ lemma raw_cost_nn (hx : x.Valid) : 0 ≤ cost (d.raw i x) :=
 lemma raw_hand {p : S.Site} {B : Type} {f : α → B} (h : x.Holds p f) :
     Hand (d.raw i x) (stamp (d.market i) p f) :=
   (stock_notes x).hand.more.free (stock_stamp ..).pos (held h)
-

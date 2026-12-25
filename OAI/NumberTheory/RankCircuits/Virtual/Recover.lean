@@ -1,16 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Virtual.Execute
+public import OAI.NumberTheory.RankCircuits.Virtual.Dominated
+public import OAI.NumberTheory.RankCircuits.Virtual.Multiply
 public import OAI.NumberTheory.RankCircuits.Virtual.Mesh
-
-/-!
-# Horizontal recovery
--/
 
 @[expose] public section
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
@@ -22,31 +18,23 @@ variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
 
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : World S v α}
-  {z w : Sig S L α}
-
 namespace World
 
 variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
   {x y : ℝ}
 
+/-- Lines carried along when cutting on path s. -/
+def trail (T : Lines F) (x h : ℝ) (s : Gates F) : Lines F :=
+  T ∪ s.image (fun f => f.line x (h-2))
 
-lemma recover (hx : W.Eval x z) (hy : W.Eval y z)
-    (h : F.Window U) {b : ℝ}
-    (known : ∀ V, IsCell V → V ⊆ U → ∀ t : ℝ, (∀ k ∈ V, t ≤ b+(y-x)*k.fst) →
-      ‖W.e x F V (W.val x z)‖ ≤ exp (-t)) :
-    ‖W.e y F U (W.val y z)‖ ≤ exp (-b) := by
-  refine le_exp_slack fun ε he => ?_
-  obtain ⟨i,hi⟩ := h.bounded
-  obtain ⟨T,m⟩ := mesh F i (by cash : 0 < (ε/2)/(|y-x|+1))
-  let := W.ultra y
-  refine m.use (glue (W.action y) F (W.val y z) _) h.cell hi ?_
-  intro j hj V hV vu vj
-  have osc (k) (hk : k ∈ V) : |(y-x)*(k.fst - j.a)| ≤ ε/2 := by
-    cash [(m.tiny j hj).2.2,(vj hk).1,(vj hk).2]
-  exact transport_bound hx hy hV
-    (known V hV vu (b+(y-x)*j.a-ε/2) (fun k hk => by cash [osc k hk]))
-    (fun k hk => by cash [osc k hk])
+variable {T : Lines F} {h a : ℝ}
+
+lemma trail_mem {p} (hp : p ∈ T) : p ∈ trail T x h s :=
+  Finset.mem_union_left _ hp
+
+lemma trail_insert (f : Fence F) (s : Gates F) :
+    trail T x h (insert f s) = insert (f.line x (h-2)) (trail T x h s) := by
+  simp [trail]
 
 lemma across (F : Frame S) {lo hi : ℝ} (l : 0 < lo) (r : 0 < hi)
     {P} (g : Glues F P) {U} (h : IsCell U)
@@ -69,4 +57,5 @@ lemma across (F : Frame S) {lo hi : ℝ} (l : 0 < lo) (r : 0 < hi)
   · exact out _ h subset_rfl (by simp [Ioo_eq_empty_of_le m])
 
 end World
+
 end OAI.NumberTheory.RankCircuits.Virtual

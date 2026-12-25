@@ -19,8 +19,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 lemma Bin.m_bound (b : Bin D) (l : Option ι) {x} (hx : x ∈ b.I) :
     b.m l x ≤ 1 + N ι := by
@@ -36,8 +36,7 @@ namespace Frame
 variable (r : Frame D)
 
 /-- Raw limit for any bin family (without the finite charge requirement). -/
-def weight (l : Option ι) (x : Bin D → L) :=
-  limUnder r.u (fun b => b.m l (x b))
+def weight (l : Option ι) (x : Bin D → L) := limUnder r.u (fun b => b.m l (x b))
 
 lemma lim_weight (l) {x} (hx : ∀ b, x b ∈ b.I) :
     Tendsto (fun b => b.m l (x b)) r.u (𝓝 (r.weight l x)) :=
@@ -84,8 +83,7 @@ lemma mod_w (x y) (l) :
 /-- The rank contributed by each leg on the tangent lattice. -/
 def ν (l : Option ι) : Val r.Tan where
   eval x := r.weight l x.val
-  mono := fun {x y} h => le_of_tendsto_of_tendsto' (r.lw l x) (r.lw l y)
-    fun b => b.m_mono l (h b)
+  mono := fun {x y} h => le_of_tendsto_of_tendsto' (r.lw l x) (r.lw l y) fun b => b.m_mono l (h b)
   add x y := r.mod_w x y l
 
 lemma lim_ν (l) (x) :
@@ -106,8 +104,7 @@ lemma d_avg (I : Seg r.Tan) : (𝔼 i, I.d (r.ν (some i))) = I.d (r.ν none) :=
   simp [Seg.d, Finset.expect_sub_distrib, ν_avg]
 
 /-- A segment at component b. -/
-def raw (I : Seg r.Tan) (b : Bin D) : Seg L :=
-  Seg.mk (Tan.le_iff.mp I.fst_le_snd b)
+def raw (I : Seg r.Tan) (b : Bin D) : Seg L := Seg.mk (Tan.le_iff.mp I.fst_le_snd b)
 
 lemma raw_le (I) (b) : r.raw I b ≤ b.I := ⟨(I.fst.mem b).1, (I.snd.mem b).2⟩
 
@@ -134,13 +131,13 @@ lemma Bin.budget (b : Bin D) : Budget b.aux where
 namespace Frame
 variable (r : Frame D)
 
-theorem guess [Nonempty ι] {c : ℝ} (h : ∀ᶠ b in r.u, b.aux b.I ≤ c) :
-    ∃ G, Budget G ∧ G ⊤ ≤ c ∧ ∀ (I : Seg r.Tan) (i : ι), I.d (r.ν (some i)) / N ι ≤ G I := by
+theorem guess [Nonempty ι] {c : ℝ} (h : ∀ᶠ b in r.u, b.aux b.I ≤ c)
+    : ∃ G, Budget G ∧ G ⊤ ≤ c ∧ ∀ (I : Seg r.Tan) (i : ι), I.d (r.ν (some i)) / N ι ≤ G I := by
   have lim (I : Seg r.Tan) : ∃ v, Tendsto (fun b => b.aux (r.raw I b)) r.u (𝓝 v) :=
     converges_bounded (h.mono fun b hb => ⟨b.budget.nn _, (b.budget.mono (r.raw_le I b)).trans hb⟩)
   choose G hg using lim
-  refine ⟨G, ⟨fun I => ge_of_tendsto' (hg I) (fun b => b.budget.nn _), ?_⟩,
-    le_of_tendsto (hg ⊤) h, ?_⟩
+  refine
+    ⟨G, ⟨fun I => ge_of_tendsto' (hg I) (fun b => b.budget.nn _), ?_⟩, le_of_tendsto (hg ⊤) h, ?_⟩
   · intro I x hx
     exact le_of_tendsto_of_tendsto' ((hg _).add (hg _)) (hg I) fun b =>
       b.budget.split _ (r.raw_mem hx b)

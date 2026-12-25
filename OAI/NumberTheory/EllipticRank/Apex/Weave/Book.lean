@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Chord
-public import OAI.NumberTheory.RankCircuits.Config.Basic
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -79,25 +78,25 @@ lemma readout_all (H : (α → P) → Prop) (zero : H 0) :
   rw [readout,total_all _ H zero]
   simp [Word.All]
 
-variable {f} {x : Config S K α}
+variable {f} {x : XCfg S K α}
 
 variable (held : ∀ i, x.Holds (S.core 0) (f i))
 include held
 
-lemma ask_held (j) : (ask J L f j).Held x :=
+lemma ask_held (j) : (ask J L f j).XHeld x :=
   (total_all _ _ (by intro _ _ _; rfl) _).mpr fun _ _ => ⟨held _,held _⟩
 
 variable {ts : Multiset (ATest S P α)}
 
 omit [NormedField P] in
-lemma full_valid (g : Valid x ts) : Valid x (ts + Full L f) := by
+lemma full_valid (g : XValid x ts) : XValid x (ts + Full L f) := by
   refine ⟨g.config,fun t h => ?_⟩
   rcases Multiset.mem_add.mp h with m|m
   · exact g.held t m
   obtain ⟨i,-,rfl⟩ := Multiset.mem_map.mp m
   exact held i
 
-lemma ask_valid (g : Valid x ts) : Valid x (ts + Ask J L f) := by
+lemma ask_valid (g : XValid x ts) : XValid x (ts + Ask J L f) := by
   refine ⟨g.config,fun t h => ?_⟩
   rcases Multiset.mem_add.mp h with m|m
   · exact g.held t m

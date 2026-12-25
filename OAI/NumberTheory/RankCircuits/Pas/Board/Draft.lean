@@ -21,10 +21,10 @@ lemma Draft.mul {p u u' v v' : X.Aut} (h : Draft p u u') (k : Draft p v v') :
     Draft p (u*v) (u'*v') :=
   Dust.chain (a := p.hom) h k
 
-variable {S : Obj.{0}} [HIdx S] {m : ℕˢ}
+variable {S : Obj.{0}} [HIdx S] {m n : ℕˢ}
 
-private lemma shift_slide {p : HP S (HFin volExtra)} {x : HP S (HFin m)}
-    (h : hpOrth p x) (hm : m ≤ volExtra) (t r : ℤˢ) :
+private lemma shift_slide {p : HP S (HFin n)} {x : HP S (HFin m)}
+    (h : hpOrth p x) (hm : m ≤ n) (t r : ℤˢ) :
     (hpShift p (iconst S t) * hpShift x (-(r • hpNode p))) * hpPass p m =
     (hpShift x (-(r • (hpNode p + iconst S t))) * hpShift p (iconst S t)) * hpPass p m := by
   standardize with h hm
@@ -36,39 +36,37 @@ private lemma shift_slide {p : HP S (HFin volExtra)} {x : HP S (HFin m)}
 namespace Board
 
 variable {b : Board S X} {d : Dial S X}
-variable {x : HP S (HFin m)} {p : HP S (HFin volExtra)} {t : ℤˢ}
+variable {x : HP S (HFin m)} {p : HP S (HFin n)} {t : ℤˢ}
 
 /-- Interpolate wheels on another axis (no flag assumptions). -/
-lemma Tuned.draft_wheel_mul (hd : b.Tuned d) (hG : G.Mod (Q 1000000))
-    (hx : hpOrth p x) (hm : m ≤ volLong)
+lemma Tuned.draft_wheel_slide (hd : b.Tuned d) (hG : G.Mod (Q 1000000))
+    (hx : hpOrth p x) (hn : Vol n) (hmE : (m:ℝˢ) ≺ₐ[Q 1000000] n)
     (ht : (t:ℝˢ) ≼ₐ[pasFuel] Igneous.shearBase)
     (r : ℤˢ) (hr : (r:ℝˢ) ≼ₐ[pasFuel] 1) :
     Draft (b.shift p (iconst S t))
       (b.wheel d x (r • hpNode p))
       (b.wheel d x (r • (hpNode p + iconst S t))) := by
-  have hm' : (m:ℝˢ) ≤ volLong := by exact_mod_cast hm
-  have hmV : Vol m := by trop only [hm',vol_volLong]
+  have hmV : Vol m := by trop only [hmE,hn]
   have ht' : LoadsRaw (iconst S t) := .const ht
-  have hc := hd.shift_fire_raw (x := p) vol_volExtra ht' (.const ..)
+  have hc := hd.shift_fire_raw (x := p) hn ht' (.const ..)
     (hmV.node x).driven (hx.node.smul drive)
   refine ((Draft.comm hc.inv_right).mul ?_).mul (Draft.comm hc)
 
-  have hmE : (m:ℝˢ) ≺ₐ[Q 1000000] volExtra := by trop only [hm']
-  have hmEE : m ≤ volExtra := by exact_mod_cast (show (m:ℝˢ) ≤ volExtra by trop only [hmE])
-  apply hd.toFueled.dust_pass hG p vol_volExtra m hmE
-  have hz := (vol_volExtra.node p).raw
+  have hmEE : m ≤ n := by exact_mod_cast (show (m:ℝˢ) ≤ n by trop only [hmE])
+  apply hd.toFueled.dust_pass hG p hn m hmE
+  have hz := (hn.node p).raw
   have hi := (hz.smul hr).neg
   have hj := ((hz.add ht').smul hr).neg
   have Ni := hmV.shift x hi
   have Nj := hmV.shift x hj
-  have T := vol_volExtra.shift p ht'
+  have T := hn.shift p ht'
   rw [hom_mul,hom_mul,
-      hd.toFueled.shift_seat_of_free vol_volExtra ht' (.const ..),
+      hd.toFueled.shift_seat_of_free hn ht' (.const ..),
       hd.toFueled.shift_seat_of_free hmV hi ((hx.symm.node.smul r).neg),
       hd.toFueled.shift_seat_of_free hmV hj (((hx.symm.node.add (.const ..)).smul r).neg),
       ← hd.mul T Ni, ← hd.mul Nj T,
-      ← hd.mul (T.mul Ni) (vol_volExtra.pass p m),
-      ← hd.mul (Nj.mul T) (vol_volExtra.pass p m),
+      ← hd.mul (T.mul Ni) (hn.pass p m),
+      ← hd.mul (Nj.mul T) (hn.pass p m),
       shift_slide hx hmEE]
 
 end Board

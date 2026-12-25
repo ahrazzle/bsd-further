@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Material
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Folio
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Realize
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
+import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Screen
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.BandPrice
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Original
@@ -15,7 +16,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Original
 # Physical band caption and exact shear
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Witt Dusk Filter CT Fan OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil
@@ -121,7 +121,7 @@ abbrev goal (w t : ℝ) : (tape v R w).Pos :=
 
 abbrev project (w : ℝ) := Tape.digit R.K R.d W v.1 w
 
-variable [RowAPI] [BoxAPI] [RealizeAPI]
+variable [RowAPI]
 
 lemma single {n : ℕ} {w t}
     {rs : List (Row v.1 (Tile.Box R.K ((Tape.radix v.1 w).val n)))}
@@ -134,7 +134,7 @@ lemma single {n : ℕ} {w t}
   have good := L.screen_good rs ht n
   refine ⟨l,⟨good.copies _,?_⟩,?_⟩
   · intro r hr
-    rw [goal, BoxAPI.box_val]
+    rw [goal, BoxLaws.box_val]
     exact Piece.trace_copies _ (L.trace_screen h ht hr)
   have eq (ι q) : l.ticket D ι q =
       repeatBy (R.d.idx n) (roll D.frm q id rs (up ι (L.depth t n))) + cash l.offset := by
@@ -168,8 +168,8 @@ end BandCaption
 open BandCaption
 
 public theorem material_service
-    [Density] [RealizeAPI] [Dusk.DigitAPI] [BranchAPI] [RowAPI] [BoxAPI] [JetRowAPI]
-    [Witt.DigitAPI] [BoxPriceAPI] [AskCopyAPI] [AskCostAPI] [PayAPI] :
+    [Density] [Dusk.DigitAPI] [BranchAPI] [RowAPI] [JetRowAPI]
+    [Witt.DigitAPI] [AskCopyAPI] [AskCostAPI] [PayAPI] :
     Material := by
   constructor
   intro D M

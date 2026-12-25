@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Maps
 public import OAI.NumberTheory.EllipticRank.Engine.Product
@@ -8,10 +9,10 @@ public import OAI.NumberTheory.RankCircuits.HX.Basic
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX Motor Market
-variable {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}
+variable
+  {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}
   {H : Motor b K} {o : Obs G} {A B C : K.Wire}
 
 namespace Motor
@@ -30,7 +31,6 @@ def model (H : Motor b K) : HX G K where
   ext := Band.ext
   length_mono U V h := (U.detect V ⊤ h).1
   detect o U V h := (U.detect V o h).2.2
-
   botZone := Band.bottom H
   imageZone := Band.image
   cutZone := Band.cut
@@ -40,7 +40,6 @@ def model (H : Motor b K) : HX G K where
   repr_cut U f := U.pts_cut f
   repr_prod U V := U.pts_prod V
   rank_length := Band.rank_length
-
   pinSpace _ := pointSpace
   zoneSpace := Card.space.witness
   legal_zero _ := Point.legal_zero
@@ -52,7 +51,6 @@ def model (H : Motor b K) : HX G K where
   legal_cutZone := Band.legal_cut
   legal_prodZone := Band.legal_prod
   lift_image := Band.lift_image
-
   tuple := Point.tuple
   piZone := Band.pi
   legal_tuple _ := Point.legal_tuple

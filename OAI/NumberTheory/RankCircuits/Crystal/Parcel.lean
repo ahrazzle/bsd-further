@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Enamel
 public import OAI.NumberTheory.RankCircuits.Crystal.Forecast
 public import OAI.NumberTheory.RankCircuits.Harp.Voucher
-import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -48,7 +48,7 @@ variable {C : Obj.{0}}
 
 variable {c : ToneSpace E ⟶ᵢ C} {s t : Rod E} {j : ℕˢ} {d e : ℝˢ} {u : Roving E}
 
-theorem packed [PlaceAPI] (hp : TestPrime E p)
+theorem packed (hp : TestPrime E p)
     (hj : j+16*sealDepth ≤ masterN E ^ 2)
     (hd : hnceil d + 2 < masterN E ^ 2) (he : hnceil e + 2 < masterN E ^ 2)
     (h : Ready c s t p j d e u) : Goodies c s t p j d e u := by
@@ -96,7 +96,6 @@ private lemma budget (hp : TestPrime E p) (hj : j ≤ tiltBudget * Q 1300) :
     0 ≤ postage E p ∧ postage E p ≺ sealCost ∧
     (thread E j : ℝˢ) ≺ sealCost ∧
     fare E (thread E j) (postage E p) < sealCost := by
-  have := placeAPI
   have th : (thread E j : ℝˢ) ≺ sealCost := by unfold thread; push_cast; trop
   unfold postage
   have hs : (harborSize:ℝˢ) ≺ Q 100000001 := by unfold harborSize; xrtrop +cash only
@@ -107,7 +106,6 @@ lemma ceil_lt {x} (h : x ≤ roof E) : hnceil x + 2 < masterN E ^ 2 := by xrtrop
 theorem Ready.parcel (h : Ready c s t p j d e u)
     (hp : TestPrime E p) (hj : j ≤ tiltBudget * Q 1300)
     (hd : d ≤ roof E) (he : e ≤ roof E) : Parcel c s t p j d e u := by
-  have := placeAPI
   have jj : j+16*sealDepth ≤ masterN E ^ 2 := by xrtrop +cash only [hj]
   obtain ⟨a,b,⟨a₁,a₂,a₃⟩,⟨b₁,b₂,b₃⟩,v,near⟩ := packed hp jj (ceil_lt hd) (ceil_lt he) h
   obtain ⟨h0,m,n,f⟩ := budget hp hj

@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -40,30 +39,6 @@ lemma fit_nudge (h : Jog Y X r) {Z : V.Flag} {e : ℝˢ} (he : 0 ≤ e) (k : Z.N
     (fit X r Z).Nudged Y e :=
   (fit_self h) ▸ (k.sup ((Flag.Nudged.refl _).mono he)).inf ((Flag.Nudged.refl _).mono he)
 
-
-/-- Any countable list of test flags on one mesh has lower envelope attained or
-beaten, even for arbitrary legal price functions (not penalties). Indeed extend
-to a probe-sized menu by interpolating stocking tokens. -/
-lemma listed [C.Compact] (f : V.Flag → G.R) (l : Legal f)
-    (s : Grain G) (Y : ℕ → V.Flag) (y : ∀ n, (Y n).On s) :
-    ∃ Z, Z.On s ∧ ∀ n, f Z ≤ f (Y n) := by
-  obtain ⟨r⟩ := Flag.stocked_on (fun _ : fixed Unit => V) (fun _ => s)
-  choose t e using fun n => r.surj (std ()) ⟨Y n,y n⟩
-  obtain ⟨g,eg⟩ := extend_seq t
-  have lg : Legal r.get := by
-    legal_intro I a ha b hb
-    exact plot_iff_legal.mpr (r.rich _ _ ha.internal hb.internal).legal
-  have x : Legal (fun i : HFin horizonN => f (r.get (std ()) (g (hval i))).val) := by legal
-  obtain ⟨i,m⟩ := x.exists_min
-  refine ⟨_,(r.get (std ()) (g (hval i))).prop,fun n => ?_⟩
-  obtain ⟨j,h⟩ : ∃ j : HFin horizonN, hval j = std n := by
-    have p := horizonN_gt n
-    standardize with p
-    exact ⟨⟨n,p⟩,rfl⟩
-  specialize m j
-  rw [h,eg,e] at m
-  exact m
-
 /-- Approximate dominance over countably many candidates, up to literal wiggle d. -/
 lemma sturdy [C.Compact] (f : V.Flag → G.R) (X : V.Flag)
     (hr : 0 ≤ r) {d : ℝˢ} (hd : 0 < d) (md : G.Mod d) (nd : G.Mod d⁻¹)
@@ -72,9 +47,10 @@ lemma sturdy [C.Compact] (f : V.Flag → G.R) (X : V.Flag)
   obtain ⟨b,hb,mb,xb⟩ := X.fits_same.bound
   obtain ⟨s,hl,hu,h⟩ := Grain.exists_fine G (-(b+std r)) (b+std r) d
     (by xrtrop +cash) hd
-  obtain ⟨Z,-,min⟩ := listed (fun Y => f (fit X r Y)) (by unfold fit; legal)
-    s (fun n => (seq n).round s.ends) (fun _ => Flag.round_on ..)
-  refine ⟨_,fit_jog hr X Z,?_⟩
+  obtain ⟨Z,min⟩ := (Flag.stocked_on (fun _ : fixed Unit => V) (fun _ => s)).listed_min
+    (fun Y => f (fit X r Y.1)) (by unfold fit; legal)
+    (fun n => ⟨(seq n).round s.ends,Flag.round_on ..⟩)
+  refine ⟨_,fit_jog hr X Z.1,?_⟩
   intro n Y y
   have yb : Y.Within s.lo s.hi := by
     rw [hl,hu]
@@ -103,7 +79,7 @@ lemma square {W : V.Flag} {d : ℝˢ} (md : G.Mod d) (tiny : G.res d ≺ 1)
     W.nd U ^ 2 =ₐ[2] Y.nd U ^ 2 := by
   have eq : W.nd U - Y.nd U ≼ G.res d := by
     trop only [W.unitPt.abs_d_sub Y.unitPt U.unitPt,nudge_d md h]
-  trop +ring only [tiny,eq,k,y.span,nd_triangle Y X U,
+  trop only [tiny,eq,k,y.span,nd_triangle Y X U,
     (W.nd U - Y.nd U) * (W.nd U + Y.nd U)]
 
 variable [C.Compact] [w.Graded]
@@ -113,7 +89,7 @@ lemma fee_mesh {d : ℝˢ} (md : G.Mod d) (h : X.Nudged Y d)
     (k : slope V ε * t.fast.rate * V.dim * G.res d ≺ 1) :
     fee a ε X =ₐ[2] fee a ε Y := by
   rw [Floor.fee_eq, Floor.fee_eq]
-  trop +ring only [a.dg_lip X Y, h.d₁ md, k, X.d₁_nonneg Y, (a.dg X - a.dg Y) * slope V ε]
+  trop only [a.dg_lip X Y, h.d₁ md, k, X.d₁_nonneg Y, (a.dg X - a.dg Y) * slope V ε]
 
 lemma best (a : w.Bundle V V') (hr : 0 ≤ r) (X P U : V.Flag)
     (base : G.R) (bound : ℝ) (m : ℝ) (ε : ℝˢ) (seq : ℕ → V.Flag) :

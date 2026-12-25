@@ -61,6 +61,10 @@ lemma mul_via (h : FG R (M * S)) (g : FG S N) : FG R (M * N) := by
     rw [mul_add, ← mul_assoc]
     exact add (h.mul_atom _) k
 
+lemma trans (h : FG R S) (g : FG S M) : FG R M := by
+  rw [← one_mul M]
+  exact mul_via (by simpa) g
+
 lemma mul (h : FG R M) (g : FG R N) (r : Box R) : FG R (M * N) :=
   mul_via (by rwa [show M * R = M by silk [h.over r]]) g
 

@@ -54,8 +54,6 @@ variable (P : Pool E I)
 @[internal] def pairs (k : Counts I) : QPack E I (Reps (onPins k)) :=
   repeatBy (onPins k) P.pegs
 
-@[internal] def flaw (v : Slant I) : Line E := ★[w := P.worldPool](w.flaw v)
-
 variable [fi : HFinite I]
 
 theorem pack [fa : HFinite A] [fb : HFinite B] (L : Counts I)

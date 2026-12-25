@@ -40,6 +40,12 @@ variable (X Y Z : C.Ob)
 @[simp, wt] theorem src_plusSwap : (X.plusSwap Y).src = X ⊞ Y := rfl
 @[simp, wt] theorem tgt_plusSwap : (X.plusSwap Y).tgt = Y ⊞ X := rfl
 
+@[simp] theorem fst_plusSwap : Y.fst X ⊚ X.plusSwap Y = X.snd Y :=
+  fst_comp_pair rfl rfl
+
+@[simp] theorem snd_plusSwap : Y.snd X ⊚ X.plusSwap Y = X.fst Y :=
+  snd_comp_pair rfl rfl rfl
+
 @[simp] theorem plusSwap_zip (x y : C.El) :
     X.plusSwap Y (X.zip Y x y) = Y.zip X y x := by
   simp [plusSwap, pair_apply]
@@ -59,6 +65,9 @@ variable (X Y Z : C.Ob)
 
 @[simp, wt] theorem iso_plusSwap : (X.plusSwap Y).Iso :=
   ⟨mono_of_left_inv (X.plusSwap_plusSwap Y), epi_of_right_inv (Y.plusSwap_plusSwap X)⟩
+
+@[simp] theorem inv_plusSwap : (X.plusSwap Y).inv = Y.plusSwap X :=
+  (X.iso_plusSwap Y).inv_eq_of_right rfl (Y.plusSwap_plusSwap X)
 
 @[simp] theorem map_plusSwap_box (U V : C.Cut) :
     (X.plusSwap Y).map (X.box Y U V) = Y.box X V U := by

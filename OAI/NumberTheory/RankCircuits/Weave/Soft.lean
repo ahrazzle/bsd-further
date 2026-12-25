@@ -7,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Lens.Eye
 @[expose] public section
 noncomputable section
 
-
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W U : C.Obj}
 
@@ -25,19 +23,6 @@ variable {g : Scale} {X X' : V.Flag} {Y Y' : W.Flag} {f : V ⟶ₕ W}
 theorem of_via (h : X.Via f Y) : X.SoftVia g f Y := by rtrop [h.leak]
 
 attribute [local trop_trigger leak] leak_nonneg
-
-theorem comp (h : X.SoftVia g f Y) {q : W ⟶ₕ U} {Z}
-    (k : Y.SoftVia g q Z) : X.SoftVia g (q.comp f) Z := by
-  rtrop [X.leak_comp f Y q Z]
-
-theorem add (h : X.SoftVia g f Y) {q} (k : X.SoftVia g q Y) :
-    X.SoftVia g (f+q) Y := by rtrop [X.leak_add f Y q]
-
-theorem neg (h : X.SoftVia g f Y) : X.SoftVia g (-f) Y := by
-  simpa [SoftVia] using h
-
-theorem sub (h : X.SoftVia g f Y) {q} (k : X.SoftVia g q Y) :
-    X.SoftVia g (f-q) Y := by rw [sub_eq_add_neg]; exact h.add k.neg
 
 theorem sup (h : X.SoftVia g f Y) (k : X'.SoftVia g f Y') :
     (X ⊔ X').SoftVia g f (Y ⊔ Y') := by rtrop [leak_sort f X X' Y Y']

@@ -29,8 +29,7 @@ structure GRep (p : Nat.Primes) where
   continuous : Continuous rho
   det (g : GQ) : (rho g).det = (cycl p g : ℤ_[p])
 
-def locCyc (p q : Nat.Primes) : GLoc q →* ℤ_[p]ˣ :=
-  (cycl p).comp (loc q)
+def locCyc (p q : Nat.Primes) : GLoc q →* ℤ_[p]ˣ := (cycl p).comp (loc q)
 
 abbrev GRes (p : Nat.Primes) := Resid (cycl p)
 abbrev LRes (p q : Nat.Primes) := Resid (locCyc p q)
@@ -39,15 +38,20 @@ variable {χ : G →* ℤ_[p]ˣ}
 
 theorem Resid.ext {r s : Resid χ} (h : ∀ g, r.rho g = s.rho g) : r = s := by
   have he := DFunLike.ext _ _ h
-  cases r; cases s; cases he; rfl
+  cases r
+  cases s
+  cases he
+  rfl
 
 theorem GRep.ext {V W : GRep p} (h : ∀ g, V.rho g = W.rho g) : V = W := by
   have he := DFunLike.ext _ _ h
-  cases V; cases W; cases he; rfl
+  cases V
+  cases W
+  cases he
+  rfl
 
-theorem map_mat_trace {A B : Type*} [CommRing A] [CommRing B]
-    (f : A →+* B) (m : Mat A) :
-    f m.trace = (f.mapMatrix m).trace := by
+theorem map_mat_trace {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) (m : Mat A)
+    : f m.trace = (f.mapMatrix m).trace := by
   rw [Matrix.trace_fin_two, Matrix.trace_fin_two, map_add]
   rfl
 
@@ -99,12 +103,10 @@ lemma det_rho (g : GQ) : (r.rho g).det = (cycl₁ p g : ZMod p) :=
   (r.det g).trans (cycl₁_val p g).symm
 
 lemma here_rho (g : GLoc q) : (r.here q).rho g = r.rho (loc q g) := rfl
-
 def trFr (q : Nat.Primes) : ZMod p := r.tr (loc q (frob q))
 
 /-- Full span on the kernel of the mod-p cyclotomic character. -/
-def Adequate : Prop :=
-  Submodule.span (ZMod p) (r.rho '' {g | cycl₁ p g = 1}) = ⊤
+def Adequate : Prop := Submodule.span (ZMod p) (r.rho '' {g | cycl₁ p g = 1}) = ⊤
 
 theorem Adequate.irred {r : GRes p} (h : r.Adequate) : r.Irred := by
   exact top_unique (h.ge.trans (Submodule.span_mono (Set.image_subset_range _ _)))
@@ -112,7 +114,6 @@ theorem Adequate.irred {r : GRes p} (h : r.Adequate) : r.Irred := by
 abbrev Ur (q : Nat.Primes) : Prop := (r.here q).Ur
 abbrev Tame (q : Nat.Primes) : Prop := (r.here q).Tame
 abbrev ScalarI (q : Nat.Primes) : Prop := (r.here q).ScalarI
-abbrev ScalarW (q : Nat.Primes) : Prop := (r.here q).ScalarW
 def Mild : Prop := ∀ q ≠ p, (r.here q).Mild
 
 end GRes
@@ -154,8 +155,7 @@ def Ur (q : Nat.Primes) : Prop := ∀ g ∈ inertia q, V.rho (loc q g) = 1
 
 def Tame (q : Nat.Primes) : Prop := ∀ g ∈ wild q, V.rho (loc q g) = 1
 
-def FiniteAt (q : Nat.Primes) : Prop :=
-  (Set.range fun g : inertia q => V.rho (loc q g)).Finite
+def FiniteAt (q : Nat.Primes) : Prop := (Set.range fun g : inertia q => V.rho (loc q g)).Finite
 
 def HasInv (q : Nat.Primes) : Prop :=
   ∃ v : Fin 2 → ℤ_[p], v ≠ 0 ∧ ∀ g ∈ inertia q, V.rho (loc q g) *ᵥ v = v

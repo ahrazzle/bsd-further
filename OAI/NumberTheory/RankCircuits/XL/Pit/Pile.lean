@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Gem
 
@@ -14,16 +15,9 @@ private lemma sum_dim_le {ι K V : Type} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {U : ι → Submodule K V} (h : iSupIndep U) (s : Finset ι) :
     ∑ i ∈ s, finrank K (U i) ≤ finrank K V := by
   classical
-  suffices ∑ i ∈ s, finrank K (U i) = finrank K ↥(s.sup U) from
-    this.le.trans (Submodule.finrank_le _)
-  induction s using Finset.induction_on with
-  | empty => rw [sum_empty,sup_empty,finrank_bot]
-  | @insert i s hi ih =>
-    have dis : Disjoint (U i) (s.sup U) :=
-      (h i).mono_right (Finset.sup_le fun j hj =>
-        le_iSup₂ (f := fun j (_ : j ≠ i) => U j) j (by rintro rfl; exact hi hj))
-    rw [sum_insert hi, sup_insert, ih, ← Submodule.finrank_sup_add_finrank_inf_eq,
-      dis.eq_bot, finrank_bot, add_zero]
+  rw [← Finset.sum_coe_sort, ← Module.finrank_directSum]
+  exact LinearMap.finrank_le_finrank_of_injective
+    (h.comp Subtype.val_injective).dfinsupp_lsum_injective
 
 namespace Loop
 

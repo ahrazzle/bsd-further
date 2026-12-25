@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 
@@ -14,10 +15,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-
-
 
 namespace Euler
 
@@ -26,13 +24,17 @@ variable {R : Type*} [CommRing R] (t z : Primes → R)
 def factor (q : Primes) : ℕ → R
   | 0 => 1
   | 1 => t q
-  | r+2 => t q * factor q (r+1) - z q * factor q r
+  | r + 2 => t q * factor q (r + 1) - z q * factor q r
 
-/-- Multiplicative sequence with local generating functions
-`(1 - t q X + z q X^2)⁻¹`. Value 0 at 0 (convention). -/
+/--
+Multiplicative sequence with local generating functions
+`(1 - t q X + z q X^2)⁻¹`. Value 0 at 0 (convention).
+-/
 def term (n : ℕ) : R :=
-  if n = 0 then 0 else n.factorization.prod
-    (fun p r => if h : Nat.Prime p then factor t z ⟨p,h⟩ r else 1)
+  if n = 0 then
+    0
+  else
+    n.factorization.prod (fun p r => if h : Nat.Prime p then factor t z ⟨p, h⟩ r else 1)
 
 @[simp] lemma term_zero : term t z 0 = 0 := by simp [term]
 

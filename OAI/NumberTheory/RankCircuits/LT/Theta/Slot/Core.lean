@@ -8,7 +8,6 @@ namespace OAI.NumberTheory.RankCircuits.LT
 
 namespace Theta
 
-open Filter Topology XL Seed North
 open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Nat.Primes}
@@ -30,11 +29,11 @@ abbrev J := (w : t.Over v) → w.val.F
 
 scoped instance : Nonempty (t.Over v) := t.over_nonempty v
 
-@[no_expose] def ι : v.F →+* t.J v :=
-  RingHom.pi (fun w => Spot.map t.i w.property)
+@[no_expose]
+def ι : v.F →+* t.J v := RingHom.pi (fun w => Spot.map t.i w.property)
 
-@[no_expose] def ear : Ade L →+* t.J v :=
-  RingHom.pi (fun w => w.val.place.read)
+@[no_expose]
+def ear : Ade L →+* t.J v := RingHom.pi (fun w => w.val.place.read)
 
 lemma ι_apply (x : v.F) (w : t.Over v) :
     t.ι v x w = Spot.map t.i w.property x := by rfl
@@ -77,7 +76,8 @@ lemma norm_ι_mul (x : v.F) (y : t.J v) :
   rw [norm_ι,norm_inv,← mul_assoc,← map_mul,inv_mul_cancel₀ hx,map_one,one_mul] at h
   exact (le_inv_mul_iff₀ (norm_pos_iff.mpr hx)).mp h
 
-@[no_expose] def post : t.J v →* Ade L where
+@[no_expose]
+def post : t.J v →* Ade L where
   toFun x := ∏ w : t.Over v, w.val.place.post (x w)
   map_one' := by simp
   map_mul' x y := by simp [Finset.prod_mul_distrib]
@@ -115,7 +115,8 @@ lemma ear_post_ne (h : v'.place ≠ v.place) (x : t.J v) :
 variable (v)
 
 /-- Additive insertion. -/
-@[no_expose] def send : t.J v →+ Ade L where
+@[no_expose]
+def send : t.J v →+ Ade L where
   toFun x := ∑ w : t.Over v, w.val.place.send (x w)
   map_zero' := by simp
   map_add' x y := by simp [Finset.sum_add_distrib]

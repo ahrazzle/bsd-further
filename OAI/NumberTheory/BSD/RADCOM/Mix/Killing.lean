@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Shorten
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Bpjt
@@ -87,7 +88,6 @@ lemma inf_ker_le (hd : b.Fits Q d) (hm : Adm d m)
   apply M.kill hd hm (fin2 h₁ h₂) (fin2 g₁ g₂) him _ (fin2 inf_le_left inf_le_right)
   rw [← M.src_short b Q d₁ m₁]
   exact inf_le_of_left_le (Arr.ker_le_full _)
-
 
 variable {p : Nat.Primes} {h : ℝ}
 local notation "v" => W.place p

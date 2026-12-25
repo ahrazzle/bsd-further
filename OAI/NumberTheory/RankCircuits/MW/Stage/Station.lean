@@ -12,10 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.MW
 open NSA Growth HX HX.Obj Square Square.Curve
 open scoped Square.CastFees
 
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
-
 /-- Parameters. At price scale `N = z.n / u`, an arithmetic cost of
 1 corresponds to log-cost N. Degree is normalized by multiplying by
 `u / s.nu`, length by `1 / s.mu`.
@@ -119,8 +115,6 @@ theorem len : S.D.len (⊤ : S.V.Sub) = 1 := by
 /-- Width x. -/
 def arc (x : ℝˢ) : S.D.Label S.V := ⟨_, S.k.body S.s x, Iso.refl _⟩
 
-@[legal] theorem legal_arc : Legal S.arc := by unfold arc; legal
-
 abbrev base := S.arc 0
 
 theorem raw (x) (U) :
@@ -139,8 +133,6 @@ theorem absorb {x : z.G.R} {b : ℝˢ}
   have g : S.m*x.val ≤ₐ[S.r.v] 0 := by
     xtrop -triggers only [h,e,S.scales,S.m_info,S.m*(b-x.val)]
   rtrop only [g,S.normalized x,S.r_def,S.scales]
-
-variable [SQ.Passage]
 
 theorem raw_upper (U : S.V.Sub) : S.base.raw U ≤ₐ[S.D.r] 0 := by
   rw [raw]

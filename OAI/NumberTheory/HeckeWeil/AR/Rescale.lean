@@ -15,7 +15,8 @@ nonpositive c we use rescale factor 1.
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
-@[ext] structure Rescale (c : ℝ) (X : Type*) where
+@[ext]
+structure Rescale (c : ℝ) (X : Type*) where
   val : X
 
 def rescale (c : ℝ) {X : Type*} (x : X) : Rescale c X := ⟨x⟩
@@ -52,8 +53,8 @@ instance : MetricSpace (Rescale c X) where
   dist_triangle x y z := by
     rw [← mul_add]
     exact mul_le_mul_of_nonneg_left (dist_triangle ..) (factor_pos _).le
-  eq_of_dist_eq_zero h := Rescale.ext <| dist_eq_zero.mp <|
-    (mul_eq_zero.mp h).resolve_left (factor_pos _).ne'
+  eq_of_dist_eq_zero h :=
+    Rescale.ext <| dist_eq_zero.mp <| (mul_eq_zero.mp h).resolve_left (factor_pos _).ne'
 
 lemma dist_eq (x y : Rescale c X) : dist x y = factor c * dist x.val y.val := rfl
 lemma dist_rescale (c : ℝ) (x y : X) :
@@ -98,8 +99,8 @@ instance : Space (Rescale c X) where
   segment a b t := by
     refine ⟨rescale c (chord a.val b.val t), fun z => ?_⟩
     simp only [dist_eq, val_rescale]
-    convert! mul_le_mul_of_nonneg_left (cn a.val b.val t z.val) (sq_nonneg (factor c)) using 1 <;>
-      ring
+    convert! mul_le_mul_of_nonneg_left (cn a.val b.val t z.val) (sq_nonneg (factor c)) using 1
+      <;> ring
 
 lemma rescale_chord (c : ℝ) (x y : X) (t : I) :
     rescale c (chord x y t) = chord (rescale c x) (rescale c y) t := by

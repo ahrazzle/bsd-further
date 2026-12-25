@@ -13,12 +13,10 @@ open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Nat.Primes}
 
-
 namespace B
 
 /-- Standard additive character of one block. -/
-def ψ : AddChar (B K r) ℂ :=
-  (Ground.ψ r).compAddMonoidHom (trace r).toAddMonoidHom
+def ψ : AddChar (B K r) ℂ := (Ground.ψ r).compAddMonoidHom (trace r).toAddMonoidHom
 
 lemma ψ_def (x : B K r) : ψ x = Ground.ψ r (trace r x) := rfl
 
@@ -44,8 +42,6 @@ lemma ψ_iso (f : K ≃+* L) (x : B K r) :
 lemma ψ_diag (x : K) :
     ψ (diag r x) = Ground.ψ r ↑(Algebra.trace ℚ K x) := by
   rw [ψ_def, trace_diag]
-
-
 
 lemma trace_norm_le (x : B K (some p)) :
     ‖trace (some p) x‖ ≤ ‖x‖ := by
@@ -75,12 +71,10 @@ lemma zero_of_ψ (x : B K r) (h : ∀ y, ψ (x*y)=1) : x=0 := by
 
 end B
 
-
 namespace Spot
 variable (v : Spot K r)
 
-def ψ : AddChar v.F ℂ :=
-  B.ψ.compAddMonoidHom v.send.toAddMonoidHom
+def ψ : AddChar v.F ℂ := B.ψ.compAddMonoidHom v.send.toAddMonoidHom
 
 lemma ψ_send (x : v.F) : B.ψ (v.send x) = v.ψ x := rfl
 
@@ -119,7 +113,6 @@ lemma ψ_nontrivial : ∃ x, v.ψ x ≠ 1 := by
   rw [ψ_scalar, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr v.deg_pos.ne')]
   exact hx
 
-
 lemma ψ_cplx (v : Spot K none) (h : v.deg = 2) (x : v.F) :
     v.ψ x = Complex.exp ((v.cplx h x).re * (4 * Real.pi * Complex.I)) := by
   rw [← ψ_send, B.ψ_def, Ground.ψ_none]
@@ -153,7 +146,6 @@ lemma ψ_cplx (v : Spot K none) (h : v.deg = 2) (x : v.F) :
   congr 1
   unfold z
   ring
-
 
 lemma bounded_dual {s : Set v.F} (h : s ∈ 𝓝 0) :
     ∃ C, ∀ x, (∀ y ∈ s, v.ψ (x*y) = 1) → ‖x‖ ≤ C := by

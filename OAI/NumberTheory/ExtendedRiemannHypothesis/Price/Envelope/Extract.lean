@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Eigenvector
@@ -10,12 +11,13 @@ open Filter OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice
 
 variable {M : Type*} [CommMonoid M] {p q : M → ℝ}
 
-/-- `q` satisfies all homogeneous linear inequalities satisfied by
-all shifts of `p`. -/
+/--
+`q` satisfies all homogeneous linear inequalities satisfied by
+all shifts of `p`.
+-/
 def OrbitCone (p q : M → ℝ) : Prop :=
   ∀ {I : Type} [Fintype I] (a : ℝ) (b : I → ℝ) (x : M) (y : I → M),
-    (∀ t, a * p (x * t) ≤ ∑ i, b i * p (y i * t)) →
-      a * q x ≤ ∑ i, b i * q (y i)
+    (∀ t, a * p (x * t) ≤ ∑ i, b i * p (y i * t)) → a * q x ≤ ∑ i, b i * q (y i)
 
 namespace OrbitCone
 
@@ -56,12 +58,12 @@ lemma refl (p : M → ℝ) : OrbitCone p p := by
   intro I _ a b x y h
   simpa using h 1
 
-/-- Multiplicative extraction from a function via its orbit cone,
-preserving growth at one target. -/
-theorem extract (hn : ∀ x, 0 ≤ p x) (hu : p 1 = 1)
-    (hb : ∀ x, ∃ C, ∀ t, p (x * t) ≤ C * p t) (x : M) :
-    ∃ q : M →* ℝ, OrbitCone p q ∧
-      ∀ b, q x < b → ∀ᶠ n : ℕ in atTop, p (x ^ n) < b ^ n := by
+/--
+Multiplicative extraction from a function via its orbit cone,
+preserving growth at one target.
+-/
+theorem extract (hn : ∀ x, 0 ≤ p x) (hu : p 1 = 1) (hb : ∀ x, ∃ C, ∀ t, p (x * t) ≤ C * p t) (x : M)
+    : ∃ q : M →* ℝ, OrbitCone p q ∧ ∀ b, q x < b → ∀ᶠ n : ℕ in atTop, p (x ^ n) < b ^ n := by
   let E : Extract M := {
     ok := OrbitCone p
     e := 1
@@ -74,8 +76,9 @@ theorem extract (hn : ∀ x, 0 ≤ p x) (hu : p 1 = 1)
       simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
       exact add_le_add (h a b x y hh) (h' a b x y hh)
     shift h z I _ a b x y hh :=
-      h a b (z * x) (fun i => z * y i) fun t => by
-        simpa only [mul_assoc, mul_left_comm z] using hh (z * t)
+      h a b (z * x)
+        (fun i => z * y i)
+        fun t => by simpa only [mul_assoc, mul_left_comm z] using hh (z * t)
     unit _ _ := congrArg _ (mul_one _)
     commute _ _ _ _ := congrArg _ (mul_left_comm ..)
     bound z := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Tune
 
@@ -15,28 +16,28 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 
 variable {A B : Type}
 
-abbrev recode (e : A ≃ B) (x : Station E.C B) : Station E.C A :=
-  ((Reel.rename_iso _ e (.refl _)).ready x.ready).box
+abbrev recode (e : A ≃ B) (x : XStation E.C B) : XStation E.C A :=
+  ((XReel.rename_iso _ e (.refl _)).ready x.ready).box
 
-lemma OpenAir.recode (e : A ≃ B) {x : Station E.C B} {c : ℝ}
+lemma OpenAir.recode (e : A ≃ B) {x : XStation E.C B} {c : ℝ}
     (h : OpenAir E x c) : OpenAir E (Gate.recode e x) c where
   rate := by
     rw [← h.rate]
-    exact congrArg (· * _) ((Reel.rename_iso ..).e x.ready.roll)
+    exact congrArg (· * _) ((XReel.rename_iso ..).e x.ready.roll)
   height :=
-    ((Gate.recode e x).ready.ht_iso x.ready (Reel.rename_iso ..)).trans h.height
+    ((Gate.recode e x).ready.ht_iso x.ready (XReel.rename_iso ..)).trans h.height
 
-lemma hue_recode {x : Station E.C B} {k : Sector ι} {D : Type} (e : A ≃ B)
+lemma hue_recode {x : XStation E.C B} {k : Sector ι} {D : Type} (e : A ≃ B)
     (f : B → D) (h : Hue E.a x k f) :
     Hue E.a (recode e x) k (f ∘ e) :=
-  (hue_iso E.a (recode e x) x (Reel.rename_iso ..) f).mpr h
+  (hue_iso E.a (recode e x) x (XReel.rename_iso ..) f).mpr h
 
 namespace Theater
 open Gems
 variable (t : Theater) {r : Shard} (a : Shape (t.g r))
 
 /-- Full-rate source. -/
-def spring : Station t.C a.Label :=
+def spring : XStation t.C a.Label :=
   recode (E := t.space r) (t.see a).toEquiv (piAir (F := t.space r)
     (fun x => sectorStation t.C t.frame (t.air a x) t.R))
 

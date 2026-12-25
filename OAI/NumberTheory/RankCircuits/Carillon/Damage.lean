@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Carillon.Even
 public import OAI.NumberTheory.RankCircuits.Carillon.Bump
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Marker.Slide
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Instrument
 open NSA Igneous Sync Hearth Growth ScaleSeq Arena

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Pliable
 public import OAI.NumberTheory.EllipticRank.Oscillator.Skip
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pool.Flags
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 open NSA Growth HX HX.Obj Params Chassis Sheets Plates Trial Factory
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} {s : Slot} {p : HPrime} {Z : z.H.Obj}
 

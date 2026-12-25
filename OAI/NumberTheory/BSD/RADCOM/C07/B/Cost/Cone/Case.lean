@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Simplex
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Strip
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
@@ -29,8 +29,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Cones.CostProof
 
 open Sheet
 
-structure Case (W : Coh) [W.Coords] (Ps : GoodSet) [W.RRegular Ps]
-    (E : Curve) (ι : Type) where
+structure Case (W : Coh) [W.Coords] (Ps : GoodSet) [W.RRegular Ps] (E : Curve) (ι : Type) where
   y : Finset ℕ
   c : ℝ
   K : ℝ
@@ -58,13 +57,15 @@ structure Case (W : Coh) [W.Coords] (Ps : GoodSet) [W.RRegular Ps]
   neutral : W.Neutral M
   cuts : ∀ a ∈ s, W.Reg M (U a)
   nn : 0 ≤ F
-  fee : ∀ t ∈ Set.Icc 0 T, W.Fee (W.horiz E C * M)
-    ((q.loom E .E A C).horizontalTest z (W.η.ob M) s τ U t) (F * W.r (W.horiz E C * M))
+  fee
+    : ∀ t ∈ Set.Icc 0 T,
+      W.Fee (W.horiz E C * M) ((q.loom E .E A C).horizontalTest z (W.η.ob M) s τ U t)
+        (F * W.r (W.horiz E C * M))
 
 namespace Case
 
-variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : Type}
-  (k : Case W Ps E ι)
+variable
+  {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : Type} (k : Case W Ps E ι)
 
 abbrev w := k.B.mass
 abbrev V := (k.G k.A).S k.B k.w
@@ -82,37 +83,31 @@ abbrev pair (τ : ℕ → E.dyadic) := Pairing.offset k.I k.j τ
 abbrev shape := Shape.diag k.y k.z k.A k.C
 abbrev net := k.loom.net k.B k.w
 abbrev ambient := W.η.ob (k.loom.obj k.B k.w)
-abbrev cone (τ : ℕ → E.dyadic) (t : ℝ) :=
-  k.net.cone k.B (k.pair τ) (.const k.I t k.L)
+abbrev cone (τ : ℕ → E.dyadic) (t : ℝ) := k.net.cone k.B (k.pair τ) (.const k.I t k.L)
 
 abbrev Ages := Set.Icc 0 k.B.h
 abbrev box (u : ℝ) := k.B.band.box u
-abbrev pre (u : ℝ) :=
-  (W.η.arr ((k.q.rf k.A').res k.B (k.box u) k.w)).ker
+abbrev pre (u : ℝ) := (W.η.arr ((k.q.rf k.A').res k.B (k.box u) k.w)).ker
 
 /-- Horizontal simplex test with spectator. -/
 abbrev test := k.Zg.horizontalTest (W.hdy E .E k.C) k.z k.Mg k.s k.τ k.U
 
 /-- Comparison test on V' × H. -/
 def X (t : ℝ) :=
-  meets (k.Vg' * k.Hg).full fun u : k.Ages =>
-    k.Vg'.cross k.Hg (k.pre u) (k.test (t - k.L * u))
+  meets (k.Vg' * k.Hg).full fun u : k.Ages => k.Vg'.cross k.Hg (k.pre u) (k.test (t - k.L * u))
 
 /-- Target test on V × H. -/
 def Y (t : ℝ) :=
-  fmeet (k.ambient * k.Mg).full k.s fun a =>
-    k.ambient.cross k.Mg (k.cone (k.τ a) t) (k.U a)
+  fmeet (k.ambient * k.Mg).full k.s fun a => k.ambient.cross k.Mg (k.cone (k.τ a) t) (k.U a)
 
 theorem etaV : W.η.ob k.V = k.Vg := k.retro.eta k.p.dp _ _
 theorem etaV' : W.η.ob k.V' = k.Vg' := k.retro.eta k.p.enlarged _ _
 theorem etaH : W.η.ob k.H = k.Hg := W.η.ob_mulT _ _
 theorem ambient_eq : k.ambient = k.Vg * k.Zg := W.η.ob_mulT _ _
 
-theorem box_le {u} (hu : u ∈ k.Ages) : k.box u ≤ k.B :=
-  Box.band_box_le hu.2
+theorem box_le {u} (hu : u ∈ k.Ages) : k.box u ≤ k.B := Box.band_box_le hu.2
 
-theorem etaX : W.η.ob (k.V' * k.H) = k.Vg' * k.Hg := by
-  rw [W.η.ob_mulT, k.etaV', k.etaH]
+theorem etaX : W.η.ob (k.V' * k.H) = k.Vg' * k.Hg := by rw [W.η.ob_mulT, k.etaV', k.etaH]
 
 theorem etaY : W.η.ob (k.V * k.H) = k.ambient * k.Mg := by
   rw [W.η.ob_mulT, k.etaV, k.etaH, k.ambient_eq, mul_assoc]
@@ -148,16 +143,15 @@ theorem X_bound (t) : k.X t ≤ (k.Vg' * k.Hg).full := meets_le_self ..
 
 theorem test_anti : Antitone k.test := Ob.horizontalTest_antitone ..
 
-theorem X_anti : Antitone k.X :=
-  fun _ _ le => meets_mono le_rfl fun _ =>
-    Ob.cross_mono _ _ le_rfl (k.test_anti (sub_le_sub_right le _))
+theorem X_anti : Antitone k.X := fun _ _ le =>
+  meets_mono le_rfl fun _ => Ob.cross_mono _ _ le_rfl (k.test_anti (sub_le_sub_right le _))
 
 section
 variable [Coh.HJetAPI]
 
 theorem test_nonpos {t} (ht : t ≤ 0) : k.test t = k.Hg.full := by
-  obtain ⟨i,hi⟩ := k.p.nonempty
-  exact Ob.horizontalTest_nonpos _ ht ⟨_,k.p.bij.mapsTo hi⟩
+  obtain ⟨i, hi⟩ := k.p.nonempty
+  exact Ob.horizontalTest_nonpos _ ht ⟨_, k.p.bij.mapsTo hi⟩
     (fun _ hj => ((W.fam_hdy E k.p.horiz (Finset.Subset.refl _) k.p.axes).fan hj).zero)
     (fun _ ha => k.ub ha)
 
@@ -169,8 +163,8 @@ theorem X_nonpos {t} (ht : t ≤ 0) : k.X t = (k.Vg' * k.Hg).full := by
 variable [Coh.HorizontalAPI]
 
 theorem test_fee {t} (ht : t ≤ k.T) : W.Fee k.H (k.test t) (k.F * W.r k.H) := by
-  rcases le_total 0 t with h|h
-  · exact k.fee t ⟨h,ht⟩
+  rcases le_total 0 t with h | h
+  · exact k.fee t ⟨h, ht⟩
   rw [k.test_nonpos h, ← k.etaH]
   exact fee_full k.neutralH.bundle (mul_nonneg k.nn (W.r_nonneg _))
 
@@ -179,22 +173,22 @@ end
 /-- Frequency-height scale. -/
 def R := k.B.nuLo * k.B.h / k.B.ell
 
-theorem R_nn : 0 ≤ k.R :=
-  div_nonneg (mul_nonneg (Real.exp_pos _).le k.B.h_nonneg) k.B.ell_pos.le
+theorem R_nn : 0 ≤ k.R := div_nonneg (mul_nonneg (Real.exp_pos _).le k.B.h_nonneg) k.B.ell_pos.le
 
 def J := (k.K + 2) * k.R + k.F
 
-theorem X_fee [Coh.HorizontalAPI] [Coh.HJetAPI]
-    [PacketRF.RetrofitTheory] [W.TorComplete] [Coh.FeeTheory]
-    {t} (ht : t ≤ k.T) : W.Fee (k.V' * k.H) (k.X t) (k.J * W.r (k.V' * k.H)) := by
+theorem X_fee
+    [Coh.HorizontalAPI] [Coh.HJetAPI] {t} (ht : t ≤ k.T)
+    : W.Fee (k.V' * k.H) (k.X t) (k.J * W.r (k.V' * k.H)) := by
   rw [X, J, ← k.etaV', ← k.etaH]
   refine stair k.bundleV' k.neutralH.bundle k.pre_anti ?_
     (mul_nonneg (add_nonneg k.full.K_nonneg (by norm_num)) k.R_nn) k.nn ?_ ?_
-  · exact fun _ _ le => k.test_anti (sub_le_sub_left
-      (mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.mpr le) k.L_nn) _)
+  · exact fun _ _ le =>
+      k.test_anti (sub_le_sub_left (mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.mpr le) k.L_nn) _)
   · intro u
-    have eq : (k.K+2) * k.R * W.r k.V' =
-        W.r k.V' * ((k.K+2) * k.B.nuLo * (k.B.h / k.B.ell)) := by unfold R; ring
+    have eq
+        : (k.K + 2) * k.R * W.r k.V' = W.r k.V' * ((k.K + 2) * k.B.nuLo * (k.B.h / k.B.ell)) := by
+      unfold R; ring
     rw [eq]
     exact k.retro.pre k.full.K_nonneg k.p.enlarged k.B u.property
   · exact fun u => k.test_fee ((sub_le_self _ (mul_nonneg k.L_nn u.property.1)).trans ht)
@@ -203,8 +197,8 @@ theorem d_nonneg [SlotTheory] : 0 ≤ W.d k.V' :=
   let h := k.retro.rf k.p.enlarged
   h.d_S_nonneg (h.maxEval.eval_epi le_rfl)
 
-theorem X_qdeg_nonneg [SlotTheory] [Coh.HorizontalAPI]
-    (x) (hx : W.Reg (k.V' * k.H) x) : 0 ≤ W.qdeg (k.V' * k.H) x :=
+theorem X_qdeg_nonneg [SlotTheory] [Coh.HorizontalAPI] (x) (hx : W.Reg (k.V' * k.H) x)
+    : 0 ≤ W.qdeg (k.V' * k.H) x :=
   let h := (k.retro.rf k.p.enlarged).right k.neutralH
   h.qdeg_S_nonneg (h.maxEval.eval_epi (B := k.B) le_rfl) hx
 
@@ -222,9 +216,8 @@ theorem law (τ) : k.net.Law k.B k.shape OAI.NumberTheory.HeckeWeil.AR.len k.loo
 theorem cone_bound (τ t) : k.cone τ t ≤ k.ambient.full :=
   ((k.law τ).cone_mem le_rfl (Finset.Subset.refl _)).2
 
-theorem Y_anti : Antitone k.Y :=
-  fun _ _ le => fmeet_mono le_rfl fun _ _ =>
-    Ob.cross_mono _ _ ((k.law _).cone_const_antitone _ le) le_rfl
+theorem Y_anti : Antitone k.Y := fun _ _ le =>
+  fmeet_mono le_rfl fun _ _ => Ob.cross_mono _ _ ((k.law _).cone_const_antitone _ le) le_rfl
 
 theorem Y_nonpos {t} (ht : t ≤ 0) : k.Y t = (k.ambient * k.Mg).full := by
   refine le_antisymm (k.Y_bound t) (le_fmeet le_rfl fun a ha => ?_)

@@ -8,10 +8,8 @@ public import OAI.NumberTheory.RankCircuits.Collision.Unison
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
-open Arena
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
 variable {X Y Z T : V.Flag}
 
@@ -38,7 +36,7 @@ lemma click_congr {X' Y' Z' : V.Flag}
     (p : Audible Y' X') (q : Audible Z' X') :
     click X Y Z =ₐ[2] click X' Y' Z' := by
   unfold click
-  trop +ring only [x.sq y p.symm, x.sq z q.symm, y.sq z (p.trans q.symm)]
+  trop only [x.sq y p.symm, x.sq z q.symm, y.sq z (p.trans q.symm)]
 
 structure Below (X Y Ys : V.Flag) : Prop where
   le : Ys ≤ X

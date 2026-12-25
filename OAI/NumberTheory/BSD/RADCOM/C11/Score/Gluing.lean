@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -6,7 +7,8 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 
 noncomputable section
-open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter Topology
+open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter
+  Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Label.Scored
 
@@ -57,12 +59,12 @@ variable {D' : Deg C.Cut ℝ} {ν : Measure α} [IsFiniteMeasure ν] {r : α →
 private structure Partner (L : Label X.End α) (D' : Deg C.Cut ℝ) (ν : Measure α) (r : α → ℝ)
     : Prop where
   integrable : Integrable r ν
-  bound {E U} : MeasurableSet E → D'.Reg U → U ≤ L.cut E →
-    ∀ t, D'.score t U ≤ ∫ x in E, (r x - t)⁺ ∂ν
-  split {E F U} : MeasurableSet E → MeasurableSet F → Disjoint E F →
-    D'.Reg U → U ≤ L.cut (E ∪ F) →
-    D'.Reg (U ⊓ L.cut E) ∧ D'.Reg ((U ⊔ L.cut E) ⊓ L.cut F) ∧
-      D'.deg U ≤ D'.deg (U ⊓ L.cut E) + D'.deg ((U ⊔ L.cut E) ⊓ L.cut F)
+  bound {E U}
+    : MeasurableSet E → D'.Reg U → U ≤ L.cut E → ∀ t, D'.score t U ≤ ∫ x in E, (r x - t)⁺ ∂ν
+  split {E F U}
+    : MeasurableSet E → MeasurableSet F → Disjoint E F → D'.Reg U → U ≤ L.cut (E ∪ F)
+      → D'.Reg (U ⊓ L.cut E) ∧ D'.Reg ((U ⊔ L.cut E) ⊓ L.cut F)
+        ∧ D'.deg U ≤ D'.deg (U ⊓ L.cut E) + D'.deg ((U ⊔ L.cut E) ⊓ L.cut F)
 
 private lemma approx (h : L.Scored D s) (hd : D.Law) (p : Partner L D' ν r)
     (f : SimpleFunc α ℝ) (t : ℝ) {U} (hu : D.Reg U) (hu' : D'.Reg U) :

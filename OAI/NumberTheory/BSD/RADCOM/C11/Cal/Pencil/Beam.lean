@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Probe
@@ -20,8 +21,7 @@ namespace BitFrame
 variable {k : Type*} [Field k] (f : BitFrame k)
 
 /-- Kernel projection. -/
-def proj : M₂ k :=
-  bmat (f.q * f.v) (-f.q * f.u) (-f.p * f.v) (f.p * f.u)
+def proj : M₂ k := bmat (f.q * f.v) (-f.q * f.u) (-f.p * f.v) (f.p * f.u)
 
 /-- Extraction row. -/
 def row (b a : Bool) : M₂ k :=
@@ -80,19 +80,17 @@ end BitFrame
 end Frame
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-variable {C : Sheet} {V : C.Ob} {I Λ Ξ k : Type} [Fintype I] [DecidableEq I]
-  [Field k] [Algebra k V.End]
+variable
+  {C : Sheet} {V : C.Ob} {I Λ Ξ k : Type} [Fintype I] [DecidableEq I] [Field k] [Algebra k V.End]
 
 namespace Probe
 
 variable (P : Probe V I Λ Ξ k)
 
 /-- Constant (parameter-independent) matrices on one left wire. -/
-def wireConst (i : I) : M₂ k →ₐ[k] V.End :=
-  P.lift.comp (AlgHom.pi fun _ => wire i)
+def wireConst (i : I) : M₂ k →ₐ[k] V.End := P.lift.comp (AlgHom.pi fun _ => wire i)
 
-def wireUnits (i : I) : MatrixUnits Bool V.End :=
-  (MatrixUnits.std Bool k).map (P.wireConst i)
+def wireUnits (i : I) : MatrixUnits Bool V.End := (MatrixUnits.std Bool k).map (P.wireConst i)
 
 lemma wireUnits_e (i a b) :
     (P.wireUnits i).e a b = P.lift (fun _ => wire i (Matrix.single a b 1)) := rfl
@@ -188,9 +186,11 @@ lemma keeps_mask {i j} (hij : i ≠ j) : (D.fork i).Keeps (D.mask j).p := by
 
 variable (s : Finset I) (t : I → Bool)
 
-/-- Left index j' matching right j determines:
+/--
+Left index j' matching right j determines:
 the kernel projector if j' is not yet processed, and otherwise a constant
-depending on the choice made already (kernel ↔ low ↔ false). -/
+depending on the choice made already (kernel ↔ low ↔ false).
+-/
 def rightMask (j : I) (w : Λ × Ξ) : BitMat I k :=
   let i := (π w.1).symm j
   if i ∈ s then D.proj i w else cond (t i) 0 1

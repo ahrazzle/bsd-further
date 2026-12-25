@@ -66,7 +66,7 @@ lemma lim_factor (x : ℝ) : Tendsto (factor x) atTop (𝓝 (Real.exp x)) := by
 variable (x : ℝ) {a : ℝ} (ha : 0 < a)
 
 def make (n : ℕ) : Chamber where
-  B := ⟨.ofEll x (u n) (u_pos n) (small n), a * (u n)^2, by positivity⟩
+  B := ⟨.ofEll x (u n) (u_pos n) (small n), a * (u n) ^ 2, by positivity⟩
   ry := r n
   rz := z x n * r n
   e := (factor x n - u n) * u n
@@ -92,8 +92,7 @@ lemma lim_hi : Tendsto (fun n => (make x ha n).B.nuHi) atTop (𝓝 (Real.exp x))
   change Tendsto (fun n => Real.exp (x + u n)) _ _
   simpa using ((tendsto_const_nhds (x := x)).add lim_u).rexp
 
-def floorTerm (n : ℕ) : ℝ :=
-  factor x n - u n - (make x ha n).B.nuHi * (a * u n)
+def floorTerm (n : ℕ) : ℝ := factor x n - u n - (make x ha n).B.nuHi * (a * u n)
 
 lemma floor_eq (n : ℕ) :
     (make x ha n).e - (make x ha n).B.nuHi * (make x ha n).B.h =

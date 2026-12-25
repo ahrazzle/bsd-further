@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Labels
@@ -45,7 +46,7 @@ variable (p : Triple)
 def axes := Finset.range p.g
 
 /-- Normalization from intrinsic rank units to measured units (mass 1). -/
-def scale : ℝ := (p.W * (p.R : ℝ)^p.g)⁻¹
+def scale : ℝ := (p.W * (p.R : ℝ) ^ p.g)⁻¹
 
 lemma scale_pos : 0 < p.scale := by
   have := p.Wpos

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Shift
 
@@ -26,8 +27,7 @@ lemma forge (d e : ℕ) (eq : d+1 = e)
   rw [smul_sub,smul_smul,smul_smul,Units.inv_mul,one_smul] at t
   exact t
 
-private def half (R : Rotor E) (n : E.NorthRow) (i : Idx) :=
-  some (R.x i) :: R.tail n i
+private def half (R : Rotor E) (n : E.NorthRow) (i : Idx) := some (R.x i) :: R.tail n i
 
 private lemma north_mass (R : Rotor E) (n : E.NorthRow) (i : Idx) :
     R.weight.mass (half R n i) = 8 := by

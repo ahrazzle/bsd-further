@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.EC.Job
 public import OAI.NumberTheory.RankCircuits.EC.World
 public import OAI.NumberTheory.RankCircuits.Place.API
@@ -95,8 +97,6 @@ lemma root_separate (v : FinEmb J.K p) {n : ℕ} (hn : ¬ p.val ∣ n)
       World.v_fin, map_sub, fin_incl, fin_incl]
     exact near
 
-variable [PlaceAPI]
-
 lemma frob_root (v : FinEmb J.K p) {n : ℕ} (hn : ¬ p.val ∣ n)
     {x : J.K} (hx : x^n = 1) :
     frobeniusAt v x = x ^ p.val := by
@@ -108,7 +108,7 @@ lemma frob_root (v : FinEmb J.K p) {n : ℕ} (hn : ¬ p.val ∣ n)
       apply (pow_left_inj₀ (norm_nonneg _) zero_le_one pos.ne').mp
       rw [← norm_pow, ← map_pow,hx,map_one,norm_one,one_pow]
     rw [map_pow]
-    exact PlaceAPI.frobeniusAt_spec v x hi.le
+    exact pad_frob_spec v x hi.le
 
 /-- If every automorphism has small orbit on `x`, then inoculation
 moves it to norm at least one through the test range. -/
@@ -130,7 +130,7 @@ lemma lower_inoculated (hp : p.val ≤ J.d) (hc : p.val.Coprime E.ℓ)
   have g (i : ℕ) : ‖v ((σ^i) (x+J.inoculant))‖ < 1 := by
     induction i with
     | zero => rw [pow_zero]; exact h
-    | succ i ih => rwa [pow_succ', AlgEquiv.mul_apply, PlaceAPI.frobeniusAt_norm]
+    | succ i ih => rwa [pow_succ', AlgEquiv.mul_apply, pad_frob_norm]
   have eq : (σ^r) J.inoculant = J.inoculant := by
     apply J.root_separate v hn (by rw [← map_pow,J.inoculant_pow,map_one]) J.inoculant_pow
     specialize g r

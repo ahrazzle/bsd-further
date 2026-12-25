@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -69,7 +67,7 @@ lemma chart_inc (c : E.Chart) (v w z) (T : Test (E.port v) E.Ω) :
     (π.chart c).inc v w z (T.pull π.act) = c.inc v w z T := by
   rw [Chart.inc,← chart_lead,← Test.widen_pull,← Test.add_pull,chart_q,chart_tax]; rfl
 
-def row (r : E.Row) : E.Row := ⟨r.taps.pull π.act,r.fee⟩
+def row (r : E.Row) : E.Row := ⟨r.taps.pull π.act, r.fee⟩
 
 lemma tapsAt_pull (l : List E.Row) (κ) :
     (tapsAt l κ).pull π.act = tapsAt (l.map π.row) κ := by
@@ -88,7 +86,7 @@ end Perm
 namespace Trace
 variable (τ : E.Trace) (π ρ : E.Perm)
 
-def perm : E.Trace := ⟨π.push τ.roots,τ.rows.map π.row,τ.earned⟩
+def perm : E.Trace := ⟨π.push τ.roots, τ.rows.map π.row, τ.earned⟩
 
 @[simp] lemma roots_perm : (τ.perm π).roots = π.push τ.roots := rfl
 
@@ -155,10 +153,6 @@ lemma Supported.congr (h : τ.Supported) (eq : Set.EqOn π.root ρ.root τ.roots
   intro r m
   unfold Perm.row
   rw [(h _ m).congr eq]
-
-lemma Supported.fixed (h : τ.Supported) (eq : Set.EqOn π.root id τ.roots) :
-    τ.perm π = τ :=
-  (h.congr π 1 eq).trans (perm_one τ)
 
 end Trace
 end Env

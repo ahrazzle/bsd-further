@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.UnaryLocal
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -77,7 +78,7 @@ variable (hf : h.Faced l j t)
 include hf
 
 /-- Ledge is filled by period sheets. -/
-private lemma ledge_eq [ProjectionAPI] {ι : Type} [Fintype ι] {d} {f : ι → Box}
+private lemma ledge_eq {ι : Type} [Fintype ι] {d} {f : ι → Box}
     (hw : d * logPrime p = s.p.w x) (hb : Box.Period p d f) :
     h.Y.cone.lim (fun i => ⨆ k, h.sheet i (f k) l j t) = h.ledge l t := by
   have hm := period_mass hw.le hb
@@ -91,7 +92,7 @@ private lemma ledge_eq [ProjectionAPI] {ι : Type} [Fintype ι] {d} {f : ι → 
     · filter_upwards [s.known l] with i hi
       exact (h.indep_packet hw.le hb i).mono (fun k => h.sheet_le (hm k) hi j t)
 
-variable [AngleAPI.{1,0}] [LocalAPI]
+variable [AngleAPI.{1, 0}]
 
 omit [GeometryAPI] in
 private lemma disjoint_sheet (hp : s.E.PGood p)
@@ -109,8 +110,6 @@ private lemma disjoint_sheet (hp : s.E.PGood p)
       (Subtype.val_injective.ne hne)
   · intro g Q
     exact separate_symm (he Q Q.prop g)
-
-variable [ProjectionAPI]
 
 lemma apart (hp : s.E.PGood p) (v : Sector F (some p)) (hm : A.h * logPrime p ≤ s.p.w x)
     (hP : P ∈ s.E.labels) (hb : 0 < β) (ha : t + A.h / β ≤ h.r.a j) :
@@ -137,7 +136,7 @@ end Faced
 end Hatch
 
 namespace Study
-variable [ProjectionAPI] [AngleAPI.{1,0}] [LocalAPI]
+variable [AngleAPI.{1, 0}]
 variable (s : Study) (hx : s.p.Live s.E x) (hp : s.E.PGood p)
 variable (v : Sector F (some p)) (hm : A.h * logPrime p ≤ s.p.w x)
 variable (hb : 0 < β) (hr : RatReal t) (ht : 0 < t) {P : s.Pt} {u : QRow ℕ}

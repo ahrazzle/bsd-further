@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Pier
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Probe
@@ -26,15 +27,20 @@ def spray (q : Nat.Primes) : Lagoon (QL q) (kL q) where
   unique' h h' := h.2.symm.trans h'.2
   one := by simp
   sub' := by
-    rintro x y a b ⟨hx,rfl⟩ ⟨hy,rfl⟩
+    rintro x y a b ⟨hx, rfl⟩ ⟨hy, rfl⟩
     exact ⟨sub_bound hx hy, small_sub q hx hy⟩
   mul' := by
-    rintro x y a b ⟨hx,rfl⟩ ⟨hy,rfl⟩
-    exact ⟨by rw [norm_mul]; exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (norm_nonneg _) hy, small_mul q hx hy⟩
+    rintro x y a b ⟨hx, rfl⟩ ⟨hy, rfl⟩
+    exact ⟨
+      by
+        rw [norm_mul]
+        exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (norm_nonneg _) hy,
+      small_mul q hx hy
+    ⟩
   huge_inv {x} h := by
-    have hx : 1 < ‖x‖ := lt_of_not_ge (fun h' => h ⟨_,h',rfl⟩)
+    have hx : 1 < ‖x‖ := lt_of_not_ge (fun h' => h ⟨_, h', rfl⟩)
     have hi : ‖x⁻¹‖ < 1 := by rw [norm_inv]; exact inv_lt_one_of_one_lt₀ hx
-    exact ⟨hi.le,(small_zero_iff q hi.le).mpr hi⟩
+    exact ⟨hi.le, (small_zero_iff q hi.le).mpr hi⟩
 
 lemma spray_zero {x} : (spray q).Res x 0 ↔ ‖x‖ < 1 :=
   ⟨fun h => (small_zero_iff q h.1).mp h.2,
@@ -107,8 +113,7 @@ lemma coast_frob (h : P ∈ coast W) : ride (frob q) P ∈ coast W := by
 abbrev fro (q : Nat.Primes) (V : GRep p) := V.rho (loc q (frob q))
 
 /-- Local realization, p odd and distinct from q. -/
-structure Buoy (W : WeierstrassCurve ℤ_[q]) (V : GRep p)
-    extends Mesh p (Pt (gulf W)) where
+structure Buoy (W : WeierstrassCurve ℤ_[q]) (V : GRep p) extends Mesh p (Pt (gulf W)) where
   large : 2 < p.val
   ne : q ≠ p
   action (g : GLoc q) (k v) : ride g (node k v) = node k (V.rho (loc q g) *ᵥ v)

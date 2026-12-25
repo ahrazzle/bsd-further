@@ -11,13 +11,12 @@ by the lemmas in GradeAPI.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Ent
 
-variable {s : Scale} {G : Geo s} {A B : Reg s} [EmAPI] [ProjLaw G]
+variable {s : Scale} {G : Geo s} {A B : Reg s} [ProjLaw G]
 
 namespace Em
 
@@ -45,8 +44,5 @@ end Em
 
 /-- Tensor product on the emitter completion. -/
 scoped infixr:70 " ⊞ₑ " => Em.box
-
-/-- Action of an additive gate. -/
-def RIso.act (g : RIso A B) (x : Em G A) : Em G B := Em.ofState (g.gate.act x.val)
 
 end OAI.NumberTheory.HeckeWeil.Ent

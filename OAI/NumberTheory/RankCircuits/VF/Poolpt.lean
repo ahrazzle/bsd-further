@@ -8,13 +8,10 @@ public import OAI.NumberTheory.RankCircuits.VF.Ypt
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive}
 
@@ -24,9 +21,7 @@ def Output.Poolpt (o : Output z) (s : Slot) : (z.Pool s).Pt :=
   (z.Pool s).project ((z.main.poolLow s hiSlot).map ((o.Y s).clip amplitude))
     ((Flag.fits_clip (by trop) (by trop)).map _)
 
-@[legal] theorem Output.legal_Poolpt : Legal (@Output.Poolpt z) := by unfold Poolpt; legal
-
-variable [PlaceAPI] {o : Output z} {s : Slot} {a : Flank}
+variable {o : Output z} {s : Slot} {a : Flank}
 
 theorem Dawn.Poolpt_low (d : Dawn o) (s) :
     (z.Pool s).Projects ((z.main.poolLow s hiSlot).map (o.Y s)) (o.Poolpt s) := by
@@ -47,8 +42,6 @@ variable (r : Region z a)
 theorem Dawn.expense (d : Dawn o) (u) :
     r.expense ((o.Y r.slot).cut u) ≤ z.main.G.res (Q 4300) :=
   (div_le_iff₀ r.base_pos).mpr ((d.budget r.slot_good u).trans r.allowance_le)
-
-variable [SQ.Passage]
 
 theorem Dawn.charge_bound (d : Dawn o) :
     r.charge (o.Y r.slot) ≤ z.main.G.res (Q 4400) := by

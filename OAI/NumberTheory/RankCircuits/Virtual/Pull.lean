@@ -1,10 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Virtual.Acquire
-
-/-!
-# Pullback of signals and tapes along surjections
--/
+public import OAI.NumberTheory.RankCircuits.Virtual.Names
+public import Mathlib.Topology.Instances.EReal.Lemmas
 
 @[expose] public section
 noncomputable section
@@ -19,6 +17,9 @@ variable {S : Scene} {L : Type} [NormedField L]
 open Chip
 variable {K α β γ : Type} [Field K] {v : K →+* L} {z w : Sig S L α}
   {t u : Tape S L α} {f : β → α} {g : γ → β}
+
+/-- A physical tape. -/
+def Physical (u : Tape S L α) := used u ⊆ rows S L
 
 def copy (f : β → α) (t : Tape S L α) : Tape S L β := t.map (Extra.pull f)
 
@@ -85,9 +86,6 @@ lemma Physical.copy (p : Physical t) (hf : Function.Surjective f) : Physical (co
 lemma Physical.add (p : Physical t) (q : Physical u) : Physical (t+u) := by
   rw [Physical,used_add]
   exact union_subset p q
-
-def World.after (W : World S v α) (p : Physical t) : World S v α :=
-  ⟨⟨W.c,W.good,W.tape+t,W.physical.add p⟩,W.eng⟩
 
 def Own (t : Tape S L α) (z : Sig S L α) := vars z ⊆ used t
 

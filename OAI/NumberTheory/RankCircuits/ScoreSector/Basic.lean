@@ -9,9 +9,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 @[expose] public section
 noncomputable section
 open scoped Classical
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits.ScoreSector
-variable {S S' I K X Y : Type} {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y}
-  {w w' : X → ℝ} {T : X → K}
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.RankCircuits.ScoreSector
+variable
+  {S S' I K X Y : Type}
+  {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y} {w w' : X → ℝ} {T : X → K}
 
 set_option backward.isDefEq.respectTransparency false
 

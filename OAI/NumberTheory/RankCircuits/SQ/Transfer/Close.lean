@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees
 
@@ -54,13 +52,5 @@ theorem carrier : k.Carrier s where
   density := hs.density
 
 end Setup.Sail
-
-/-- The single-cut transfer seam is closed. -/
-theorem soundness : Soundness where
-  carrier k _ hs := Setup.Sail.carrier (k := k) hs
-  forward k _ hs _ hx _ ha := by
-    have t := Setup.Sail.trim (k := k) hs hx ha
-    exact ⟨t.le,Setup.Sail.stable (k := k) hs hx t⟩
-  strong k _ hs _ _ _ hu ha := Setup.Sail.strong (k := k) hs hu ha
 
 end OAI.NumberTheory.RankCircuits.SQ

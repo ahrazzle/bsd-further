@@ -144,11 +144,6 @@ lemma pinProject_empty : s.pinProject P c r = 1 := s.pinBetween_empty P c 1 r
 end
 
 section
-variable (P) (c c' : P.J ↪ Shade) (r r' : P.J → ℝ) [Subsingleton P.J]
-
-end
-
-section
 variable (c c' : P.J ↪ Shade) (r r' : P.J → ℝ)
   (e₁ : PinEmb P₁ P)
   (h : Function.Surjective e₁.pin)

@@ -7,11 +7,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Leakage
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 /-- Certificate that tracks subspaces in a distributive lattice as sets of
@@ -27,8 +25,6 @@ structure Frame (V : C.Obj) where
   high : index → V.Sub
   legal_pre : Legal pre
   legal_post : Legal post
-  legal_low : Legal low
-  legal_high : Legal high
   join i : pre i ⊔ low i = post i
   meet i : post i ⊓ high i = pre i
   telescope (h : V.Sub → G.R) (lh : Legal h) :
@@ -37,7 +33,7 @@ structure Frame (V : C.Obj) where
 namespace Frame
 open Tally
 attribute [instance] small
-attribute [legal] legal_pre legal_post legal_low legal_high
+attribute [legal] legal_pre legal_post
 
 def gap (h : V.Sub → G.R) (a b : V.Sub) := h (a ⊓ b) + h (a ⊔ b) - h a - h b
 

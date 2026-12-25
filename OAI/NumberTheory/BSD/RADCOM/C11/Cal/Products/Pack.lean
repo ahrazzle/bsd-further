@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
@@ -40,11 +41,9 @@ variable {D : Desk C} {J : Deck} (p : Ticket (group D J))
 
 def run (x : Axis) : J.I → QCol D.σ := separate (p.X x)
 
-def vertical (x : Axis) : Deg (group D J).W.Lat ℝ :=
-  (D.r.words.chart (run p x)).single
+def vertical (x : Axis) : Deg (group D J).W.Lat ℝ := (D.r.words.chart (run p x)).single
 
-def horizontal (v : HV D.W D.σ) (x : Axis) : EReal :=
-  v.word (run p x) p.c
+def horizontal (v : HV D.W D.σ) (x : Axis) : EReal := v.word (run p x) p.c
 
 lemma e_eq (x y) : p.e x y = ∑ i, D.r.e (run p x i).cov (run p y i).cov :=
   D.r.e.word_combine (run p x) (run p y)
@@ -101,22 +100,22 @@ structure Step (P : Program C) (J : Deck) where
 namespace Step
 variable {P : Program C} (s : Step P J)
 
-def spot (i : s.p.c.ι) : Spot := (s.m,s.b i)
+def spot (i : s.p.c.ι) : Spot := (s.m, s.b i)
 abbrev letter (i) := P.p (s.spot i)
-abbrev ref := P.p (s.m,false)
-abbrev z (x : Axis) := (s.q:ℝ) • x
+abbrev ref := P.p (s.m, false)
+abbrev z (x : Axis) := (s.q : ℝ) • x
 abbrev chains (i : s.p.c.ι) := (s.letter i).c
 
 def X : Axis →ₗ[ℝ] QCol (J.snoc.I × P.D.σ) where
   toFun x := combine (appendFn (run s.p x) (s.ref.X (s.z x)) J.e)
   map_add' x y := by
     simp only [run, z, map_add, smul_add]
-    ext ⟨j,k⟩ t : 1
+    ext ⟨j, k⟩ t : 1
     cases j <;> rfl
   map_smul' a x := by
     rw [show s.z (a • x) = a • s.z x from smul_comm ..]
     simp only [run, map_smul]
-    ext ⟨j,k⟩ t : 1
+    ext ⟨j, k⟩ t : 1
     cases j <;> rfl
 
 def Y : Axis →ₗ[ℝ] (J.snoc.I × P.D.I → ℝ) where

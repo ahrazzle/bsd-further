@@ -30,9 +30,11 @@ variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {G : QGro
 
 open HMat PhaseV Drill Cones
 
-/-- Calibration sample, with the pair/passive splitting of the width.
+/--
+Calibration sample, with the pair/passive splitting of the width.
 We bundle the parameters (before masking), to simplify notation and
-tracking smallness. -/
+tracking smallness.
+-/
 structure Panel (T : Tower) (y : Finset ℕ) (x : ℕ) where
   z : ℕ
   B : Box
@@ -43,7 +45,7 @@ structure Panel (T : Tower) (y : Finset ℕ) (x : ℕ) where
   point : HMat ℕ
   passive : b.DP (y.erase x)
   dp : point.DP ({z} ∪ {x})
-  cal : CalPair y B x z e l (point+b)
+  cal : CalPair y B x z e l (point + b)
 
 namespace Panel
 
@@ -67,22 +69,22 @@ abbrev planeQ (v : PhaseV T W P G) (m : Set (Z G)) :=
 abbrev cross (Y : Tests T W.N) (v : PhaseV T W P G) (m : Set (Z G)) :=
   v.calGram Y g.B g.w x g.z g.e g.l m g.A x g.z
 
-abbrev planeSlot (v : PhaseV T W P G) :=
-  (v.slot {g.z} g.B g.w).gen.slice g.plane g.b
+abbrev planeSlot (v : PhaseV T W P G) := (v.slot {g.z} g.B g.w).gen.slice g.plane g.b
 
-abbrev calSlot (v : PhaseV T W P G) :=
-  (v.calSlot g.B g.w x g.z g.e g.l).gen
+abbrev calSlot (v : PhaseV T W P G) := (v.calSlot g.B g.w x g.z g.e g.l).gen
 
 /-- The cut on the ambient slot pair. -/
-abbrev ker (v : PhaseV T W P G) (m : Set (Z G)) :=
-  v.calKer g.B g.w x g.z g.e g.l m
+abbrev ker (v : PhaseV T W P G) (m : Set (Z G)) := v.calKer g.B g.w x g.z g.e g.l m
 
-/-- Grid: positive diagonal widths on the pair
-with full width in calibration tail. -/
+/--
+Grid: positive diagonal widths on the pair
+with full width in calibration tail.
+-/
 def grid :=
-  dpDom g.plane ∩ {d : HMat ℕ | d.Width g.plane ∧
-    d+g.b ∈ (Event.coneConst {x} g.e g.l).tail (y ∪ {g.z}) g.B
-      (Pairing.one (Λ := T.E.dyadic) x g.z)}
+  dpDom g.plane
+    ∩ {d : HMat ℕ | d.Width g.plane ∧
+      d+g.b ∈ (Event.coneConst {x} g.e g.l).tail (y ∪ {g.z}) g.B
+        (Pairing.one (Λ := T.E.dyadic) x g.z)}
 
 /-- Vertical presentation over positive unary widths. -/
 abbrev arm (v : PhaseV T W P G) := solo (gv v g.B g.w) x g.b
@@ -94,19 +96,20 @@ structure Matches (v : PhaseV T W P G) (F : Pen T W.G) : Prop where
   eqOn : (g.arm v).EqOn F (dpDom {x})
 
 /-- Horizontal pen. -/
-def hor (W : Coh) [W.Coords] :=
-  ((W.marker T {g.z}).gen).over (dpDom {g.z})
+def hor (W : Coh) [W.Coords] := ((W.marker T {g.z}).gen).over (dpDom {g.z})
 
-def coupon (X : HMat ℕ → W.G.Cut) : Coupon T W.G :=
-  ⟨g.hor W,g.grid,X⟩
+def coupon (X : HMat ℕ → W.G.Cut) : Coupon T W.G := ⟨g.hor W, g.grid, X⟩
 
-/-- The calibrated cut convention is vertical-first.
+/--
+The calibrated cut convention is vertical-first.
 For coupon calculations we want horizontal-first.
-Criterion: my cut agrees on grid after swapping. -/
+Criterion: my cut agrees on grid after swapping.
+-/
 def Swapped (v : PhaseV T W P G) (m : Set (Z G)) (X : HMat ℕ → W.G.Cut) : Prop :=
-  ∀ ⦃c u⦄, c.DP {g.z} → u.DP {x} → c+u ∈ g.grid →
-    (((g.hor W).obj c).swap (v.q.gS (u+g.b) g.B g.w)).comap
-      (g.ker v m ((u+g.b)+c)) = X (c+u)
+  ∀ ⦃c u⦄,
+    c.DP {g.z} → u.DP {x} → c + u ∈ g.grid
+      → (((g.hor W).obj c).swap (v.q.gS (u + g.b) g.B g.w)).comap (g.ker v m ((u + g.b) + c))
+        = X (c + u)
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
@@ -115,7 +116,7 @@ open Word
 variable [C.Tensor] [C.Rectangle] [C.ProductLength] {β : Beta} {S : Finset TBin}
 variable {L : Label W.End GVal} {cen unc : Plane β W}
 
-private lemma integral_letter (h : CoupledPlane S cen unc L) (p : PProbe) :
+public lemma letter_integral (h : CoupledPlane S cen unc L) (p : PProbe) :
     L.Integral (cen.words.letter p) W.oneCol := by
   suffices ∀ E, MeasurableSet E →
       (cen.words.letter p).Integral W.oneCol W.oneCol (L.proj E) by
@@ -152,29 +153,54 @@ private lemma shifted_letter (h : CoupledPlane S cen unc L) (p : PProbe) (A : W.
   rw [e]
   exact h.shifted (fun _ => p.q) _ _
 
-public theorem api : API where
-  sel_moment h := h.sel_entry
-  wordSel_moment h := h.wordSel_entry
-  sel_unary _ _ t := by
-    rw [Label.wordSel_unary]
-    simp
-  sel_rename _ _ := Label.wordSel_wordRename_inv _ _
-  sel_split _ _ := Label.wordSel_wordSplit_inv _ _
-  letter_integral := integral_letter
-  letter_shifted := shifted_letter
-  letter_columnShift h hc hu p :=
-    ⟨hc.law_letter p, hu.law_letter p, hc.columns_letter p, hu.columns_letter p,
-      integral_letter h p, shifted_letter h p⟩
-  degree_shift := by
-    intro C _ _ _ _ _ _ W S L β cen unc h _ I _ _ _ w d q x A X hx hr
-    refine (Label.shifted_rank (h.shifted q x A) (GVal.bins_measurable S)
-      hx (fun t => d + quadM (wordBin t) w) hr).trans ?_
-    rw [L.law_power, h.grade.mean_wordBin_mixed]
-  letter_degree_shift := by
-    intro C _ _ _ _ _ _ W S L β cen unc h _ w d p A X hx hr
-    refine (Label.shifted_rank (shifted_letter h p A) (GVal.bin_measurable S)
-      hx (fun t => d + quadM t.val w) hr).trans ?_
-    rw [h.grade.mean_bin_mixed]
+section
+variable [Nonempty S]
+
+omit [C.Rectangle] [C.ProductLength] in
+public theorem sel_moment (h : CoupledPlane S cen unc L) (i j) :
+    ∑ t : S, len ((L.gradeSel S).cut {t}) * (t.val i j : ℝ) = 0 :=
+  h.sel_entry i j
+
+public theorem wordSel_moment (h : CoupledPlane S cen unc L)
+    {I : Type} [Fintype I] [DecidableEq I] (i j) :
+    ∑ t : I → S, len ((L.wordSel S I).cut {t}) * (wordBin t i j : ℝ) = 0 :=
+  h.wordSel_entry i j
+
+/-- Degree shift for cuts with known ranks on word events. -/
+public theorem degree_shift (h : CoupledPlane S cen unc L)
+    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (w : I × Fin 2 → ℤ) (d : ℤ) {q x A X} (hx : (unc.probe q x).Reg A X)
+    (hr : (L.power I).EventRanks A (L.wordSel S I) X (fun t => d + quadM (wordBin t) w)) :
+    (unc.probe q x).deg A X = (cen.probe q x).deg A X +
+      (β : ℝ)⁻¹ * ∑ i, (∑ j, (w (i,j) : ℝ) * x (i,j)) ^ 2 := by
+  refine (Label.shifted_rank (h.shifted q x A) (GVal.bins_measurable S) hx
+    (fun t => d + quadM (wordBin t) w)
+    hr).trans ?_
+  rw [L.law_power, h.grade.mean_wordBin_mixed]
+
+/-- Degree shift for cuts with known ranks on letter events. -/
+public theorem letter_degree_shift (h : CoupledPlane S cen unc L)
+    (w : Fin 2 → ℤ) (d : ℤ) {p A X} (hx : (unc.words.letter p).Reg A X)
+    (hr : L.EventRanks A (L.gradeSel S) X (fun t => d + quadM t.val w)) :
+    (unc.words.letter p).deg A X = (cen.words.letter p).deg A X +
+      (β : ℝ)⁻¹ * (∑ j, (w j : ℝ) * p.x j) ^ 2 := by
+  refine (Label.shifted_rank (h.shifted_letter p A) (GVal.bin_measurable S) hx
+    (fun t => d + quadM t.val w)
+    hr).trans ?_
+  rw [h.grade.mean_bin_mixed]
+
+end
+
+public theorem letter_columnShift (h : CoupledPlane S cen unc L)
+    (hc : cen.words.Law) (hu : unc.words.Law) (p : PProbe) :
+    L.ColumnShift (cen.words.letter p) (unc.words.letter p) (fun y => quadM y.g p.x) := ⟨
+  hc.law_letter p,
+  hu.law_letter p,
+  hc.columns_letter p,
+  hu.columns_letter p,
+  h.letter_integral p,
+  h.shifted_letter p
+⟩
 
 end C11.CoupledPlane
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Roll
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Settle
@@ -65,11 +66,10 @@ lemma View.has_cont (v : View F x r) (s : Sat u) (hf : u.Held (F.site x) f)
 
 end
 
-
 namespace Apex
 variable (t : Apex F)
 
-def rawLine (z : F.M) := min (-t.a+⟪t.w,z⟫) (t.b-⟪t.w,z⟫)
+def rawLine (z : F.M) := min (-t.a + ⟪t.w,z⟫) (t.b - ⟪t.w,z⟫)
 def profile (z : F.M) := (t.rawLine z)⁺
 
 lemma cont : Continuous t.profile := by unfold profile rawLine; fun_prop
@@ -83,7 +83,6 @@ lemma upper (z) : t.rawLine z ≤ (t.b-t.a)/2 := by
   rcases min_choice (-t.a+⟪t.w,z⟫) (t.b-⟪t.w,z⟫) with h|h <;>
     linarith [min_le_left (-t.a+⟪t.w,z⟫) (t.b-⟪t.w,z⟫),
       min_le_right (-t.a+⟪t.w,z⟫) (t.b-⟪t.w,z⟫)]
-
 
 lemma licit : Licit t.profile := by
   rcases t.valid with h|⟨_,a,b⟩
@@ -105,10 +104,10 @@ def rescore (s : ℝ) (hs : 0 < s) : Apex F where
   w := t.w
   a := s * t.a
   b := s * t.b
-  valid := t.valid.imp
-    (fun ⟨w,a,b⟩ => by simp [w,a,b])
-    (fun ⟨w,a,b⟩ => ⟨w,mul_pos hs a,mul_le_mul_of_nonneg_left b hs.le⟩)
-
+  valid :=
+    t.valid.imp
+      (fun ⟨w, a, b⟩ => by simp [w, a, b])
+      (fun ⟨w, a, b⟩ => ⟨w, mul_pos hs a, mul_le_mul_of_nonneg_left b hs.le⟩)
 
 variable (f) in
 def seed (j : ℤ) (n : ℕ) (a : α) := ghosts j (f a) n
@@ -159,21 +158,20 @@ lemma records_seed (hf : u.Held (F.site x) f)
         rw [inner_zero_right] at g; linarith⟩
       exact h U away d hd (fun z hz => (dom z hz).trans (le_posPart _))
 
-
-theorem run_seed (j : ℤ) (hj : ∀ i : ℕ, i < k →
-      scale p (j+i)*((t.b-t.a)/2) ≤ Real.log p.val) :
-    stamp S p (F.site x) f + run p x k (t.rescore _ (scale_pos p j)) (seed f j) =
-      digit F x f k t.profile := by
-  have h : (t.rescore _ (scale_pos p j)).Validates x k
-      (Store.root (stamp S p (F.site x) f)) (seed f j) (digit F x f k t.profile) := by
+theorem run_seed
+    (j : ℤ) (hj : ∀ i : ℕ, i < k → scale p (j + i) * ((t.b - t.a) / 2) ≤ Real.log p.val)
+    : stamp S p (F.site x) f + run p x k (t.rescore _ (scale_pos p j)) (seed f j)
+      = digit F x f k t.profile := by
+  have h : (t.rescore _ (scale_pos p j)).Validates x k (Store.root (stamp S p (F.site x) f))
+      (seed f j) (digit F x f k t.profile) := by
     intro u φ e s
     have eq : φ = u.val := e.val
     subst φ
     have hf : u.Held (F.site x) f := e.free (free_refl (stamp S p (F.site x) f))
     exact t.records_seed hf j hj s
   have hc := h.eq
-  rw [Store.root_val,issue_id] at hc
+  rw [Store.root_val, issue_id] at hc
   refine hc.trans ((add_comm _ _).trans (Free.eq (free_iff.mpr ?_)))
-  refine (stamp_le_cell (k:=k) (a:=0) Away.empty).trans ?_
+  refine (stamp_le_cell (k := k) (a := 0) Away.empty).trans ?_
   rw [← digit_on F x f k ∅ Away.empty]
   exact digit_mono_gap F x f k (Away.empty.licit _) t.licit (.of_forall fun z => by simp)

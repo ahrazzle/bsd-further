@@ -8,9 +8,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
 
-open Tensor
 open TensorPrice
-open scoped Classical BigOperators
 
 variable {K S : Type} [Field K]
 
@@ -25,7 +23,7 @@ structure Device (K S B : Type) [Field K] where
   Jpos : 0 < J
   Tile : Type
   [tiles : Fintype Tile]
-  card : Fintype.card Tile = N*J
+  card : Fintype.card Tile = N * J
   X : Type
   [hidden : Fintype X]
   tile : Tile → S → X
@@ -35,14 +33,15 @@ structure Device (K S B : Type) [Field K] where
 
 attribute [instance] Device.tiles Device.hidden
 
-def Device.place {B : Type} (d : Device K S B) (i : d.Tile) :
-    Obj K S →*₀ Obj K (B ⊕ d.X) :=
+def Device.place {B : Type} (d : Device K S B) (i : d.Tile) : Obj K S →*₀ Obj K (B ⊕ d.X) :=
   Obj.map (Sum.inr ∘ d.tile i)
 
 variable {ι B : Type}
 
-abbrev Device.reindex (d : Device K ι B) (k : S → ι) : Device K S B :=
-  { d with tile := fun i => d.tile i ∘ k }
+abbrev Device.reindex (d : Device K ι B) (k : S → ι) : Device K S B := {
+  d with
+  tile := fun i => d.tile i ∘ k
+}
 
 lemma Device.place_map (d : Device K ι B) (k : S → ι) (i) (T) :
     d.place i (Obj.map k T) = (d.reindex k).place i T :=

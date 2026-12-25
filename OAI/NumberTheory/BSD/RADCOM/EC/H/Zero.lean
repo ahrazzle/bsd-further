@@ -10,7 +10,6 @@ import Mathlib.RingTheory.Finiteness.Basic
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -18,8 +17,8 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
 
 namespace Cech
@@ -104,8 +103,7 @@ lemma toH0_bijective [X.Admissible] : Bijective V.toH0 :=
   Cech.cSection_bijective V (Cech.basic_fam X)
 
 /-- The natural isomorphism from sections to degree-zero cohomology. -/
-def equivH0 [X.Admissible] : V.sects ≃ₗ[A] V.H 0 :=
-  LinearEquiv.ofBijective V.toH0 V.toH0_bijective
+def equivH0 [X.Admissible] : V.sects ≃ₗ[A] V.H 0 := LinearEquiv.ofBijective V.toH0 V.toH0_bijective
 
 lemma equivH0_apply [X.Admissible] (s : V.sects) : V.equivH0 s = V.toH0 s := rfl
 
@@ -149,8 +147,7 @@ variable (L : Line X) [X.Admissible]
 lemma toH0_bijective : Bijective L.toH0 :=
   L.bundle.toH0_bijective.comp L.sectsEquiv.bijective
 
-def equivH0 : L.sects ≃ₗ[A] L.H 0 :=
-  LinearEquiv.ofBijective _ L.toH0_bijective
+def equivH0 : L.sects ≃ₗ[A] L.H 0 := LinearEquiv.ofBijective _ L.toH0_bijective
 
 lemma Hpull_toH0 [Y.Admissible] (u : Y ⟶ X) (s : L.sects) :
     L.Hpull u 0 (L.toH0 s) = (L.pull u).toH0 (L.Γpull u s) :=

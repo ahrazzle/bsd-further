@@ -32,8 +32,7 @@ structure ProdLaw (D E F : Deg C.Cut ℝ) (A B : C.Ob) : Prop where
   right : E.FullOn B.full
   good : F.Good
   reg {x y} : D.Reg x → E.Reg y → F.Reg (x * y)
-  deg {x y} : D.Reg x → E.Reg y →
-    F.deg (x * y) = len x * E.deg y + D.deg x * len y
+  deg {x y} : D.Reg x → E.Reg y → F.deg (x * y) = len x * E.deg y + D.deg x * len y
 
 namespace ProdLaw
 variable {A B : C.Ob} {D E F : Deg C.Cut ℝ}
@@ -102,9 +101,9 @@ private lemma stair {x : ℕ → C.Cut} (m : Monotone x) (z : x 0 = ⊥) (g : �
 theorem call_lower (t) : (D.slope * E.slope).call t ≤ F.H t := by
   apply le_of_forall_pos_le_add
   intro ε he
-  obtain ⟨δ,hd,small⟩ := exists_pos_mul_lt he E.slope.mass
-  obtain ⟨n,x,s,m,z,l,g,sm,dev⟩ := h.left.exists_bins hd
-  obtain ⟨w,r,_,_,p⟩ := h.stair m z (fun i => h.left.break_reg (g i)) sm t n
+  obtain ⟨δ, hd, small⟩ := exists_pos_mul_lt he E.slope.mass
+  obtain ⟨n, x, s, m, z, l, g, sm, dev⟩ := h.left.exists_bins hd
+  obtain ⟨w, r, _, _, p⟩ := h.stair m z (fun i => h.left.break_reg (g i)) sm t n
   rw [← h.left.sum_seg m z l g, sum_mul, SLaw.call_sum]
   rw [mul_comm] at small
   exact p.trans (add_le_add (h.good.score_le_H t r)
@@ -116,16 +115,16 @@ end Deg
 namespace Coh
 variable {W : Coh} [W.Strict] [W.Metric] {A B : W.C.Ob}
 
-theorem Bundle.prodLaw (a : W.Bundle A) (b : W.Bundle B) :
-    (W.D A).ProdLaw (W.D B) (W.D (A*B)) (W.η.ob A) (W.η.ob B) where
+theorem Bundle.prodLaw (a : W.Bundle A) (b : W.Bundle B)
+    : (W.D A).ProdLaw (W.D B) (W.D (A * B)) (W.η.ob A) (W.η.ob B) where
   left := a.fullOn
   right := b.fullOn
   good := (a.mul b).good
   reg := Reg.mul
   deg := Reg.deg_mul
 
-theorem call_lower (a : W.Bundle A) (b : W.Bundle B) :
-    (W.slope A * W.slope B).CallLE (W.slope (A*B)) := by
+theorem call_lower (a : W.Bundle A) (b : W.Bundle B)
+    : (W.slope A * W.slope B).CallLE (W.slope (A * B)) := by
   intro t
   unfold slope
   rw [(a.mul b).fullOn.call]

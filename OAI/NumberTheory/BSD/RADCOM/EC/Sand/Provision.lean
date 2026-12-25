@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Bounds
 
@@ -8,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Bounds
 namespace OAI.NumberTheory.BSD.RADCOM.Sand
 open C04 C04.Raster Jet Filter
 
-private def fac := map (fun i => (i+1).factorial) atTop
+private def fac := map (fun i => (i + 1).factorial) atTop
 
 private lemma grows : Tendsto (fun N : ℕ => (N : ℝ)) fac atTop := by
   rw [fac, tendsto_map'_iff]
@@ -45,7 +46,7 @@ private lemma integer {a : ℝ} (ha : 0 ≤ a) (hr : RatReal a) {d : ℕ} (hd : 
 
 variable {E : Curve} {g R : ℕ} {w : WI} {r : Chart g}
 
-private lemma mortar [CubeLaw] (hr : Ready R w r)
+private lemma mortar (hr : Ready R w r)
     {L : ℕ} {b : WallId → Site E} (hL : 0 < L) (hb : ∀ l, b l ∈ E.grid L) :
     ∀ᶠ N in fac, Nonempty (Mortar g L N b w) := by
   have rat l : RatReal (w l) := hr.legal.mem l
@@ -90,8 +91,6 @@ private lemma fit (hr : Ready R w r) (H : Header E r) :
     (even_iff_two_dvd.mpr (h i).1.1)
     ((show Even 8 from ⟨4,rfl⟩).mul_right _))
 
-variable [BandAPI]
-
 private lemma cheap (E : Curve) (a : Fin g → ℝ) {x : ℝ} (hx : 0 < x) :
     ∀ᶠ N : ℕ in fac, ∀ d : Fin g → ℕ, (∀ i, d i ≤ N * a i) →
       price E d ≤ N * x := by
@@ -132,32 +131,30 @@ private lemma paid (H : Header E r) (hr : Ready R w r) :
   unfold quote c
   linear_combination hs + ht + hh.le
 
-public theorem sandwichThm
-    [BandBasis] [Curve.WidthRank] [CubeLaw] [Unary] [JetDivision] [JetRowThm] :
-    SandwichThm where
-  spec := by
-    intro E g R _ hR
-    have hx (k : ℕ) : 0 < slack (2^k) / 2 := by unfold slack; positivity
-    choose sp mist using fun k => mist_exists E g hR (hx k)
-    refine ⟨sp, fun k _ => (mist k).closed, ?_, ?_⟩
-    · intro k _
-      have h : ∀ᶠ N in fac, ∀ c, (sp k).Pair E.adapt (sourceSlot g R N c) (2^k) := by
-        filter_upwards [pos, even, slackens (2*drag g 0 + g) (hx k)] with N hN he hs c
-        exact (mist k).pair hN he (by linarith only [hs])
-      exact eventually_map.mp h
-    · intro w r hr
-      obtain ⟨H⟩ := exists_header E hr.toValid
-      obtain ⟨C,hC,hc⟩ := paid H hr
-      refine ⟨H.m, C, hC, fun k _ b hb => ?_⟩
-      have hL : 0 < 2^k := by positivity
-      suffices ∀ᶠ N in fac, ∀ c, ∃ M, (sp k).Stable E.adapt (sourceSlot g R N c)
-        (targetSlot r H.m N c) (2^k) b w r (N * (C / ((2^k : ℕ) : ℝ)^2)) M
-        from eventually_map.mp this
-      filter_upwards [even, mortar hr hL hb, fit hr H, hc _ hL, slackens
-        (drag g 0 + g + g * (H.degree : ℝ) + drag g (8*H.m)) (hx k)]
-        with N he wall hfit pay hs c
-      obtain ⟨W⟩ := wall
-      exact stable H W finProdFinEquiv (mist k) (hfit c).1 he
-        (by linarith only [hs]) (hfit c).2 (pay c)
+public theorem sandwich (E : Curve) : SandwichSpec E.adapt := by
+  intro g R _ hR
+  have hx (k : ℕ) : 0 < slack (2 ^ k) / 2 := by unfold slack; positivity
+  choose sp mist using fun k => mist_exists E g hR (hx k)
+  refine ⟨sp, fun k _ => (mist k).closed, ?_, ?_⟩
+  · intro k _
+    have h : ∀ᶠ N in fac, ∀ c, (sp k).Pair E.adapt (sourceSlot g R N c) (2^k) := by
+      filter_upwards [pos, even, slackens (2*drag g 0 + g) (hx k)] with N hN he hs c
+      exact (mist k).pair hN he (by linarith only [hs])
+    exact eventually_map.mp h
+  · intro w r hr
+    obtain ⟨H⟩ := exists_header E hr.toValid
+    obtain ⟨C, hC, hc⟩ := paid H hr
+    refine ⟨H.m, C, hC, fun k _ b hb => ?_⟩
+    have hL : 0 < 2 ^ k := by positivity
+    suffices
+        ∀ᶠ N in fac, ∀ c, ∃ M, (sp k).Stable E.adapt (sourceSlot g R N c)
+          (targetSlot r H.m N c) (2^k) b w r (N * (C / ((2^k : ℕ) : ℝ)^2)) M from
+      eventually_map.mp this
+    filter_upwards [even, mortar hr hL hb, fit hr H, hc _ hL, slackens
+      (drag g 0 + g + g * (H.degree : ℝ) + drag g (8*H.m)) (hx k)]
+      with N he wall hfit pay hs c
+    obtain ⟨W⟩ := wall
+    exact stable H W finProdFinEquiv (mist k) (hfit c).1 he (by linarith only [hs]) (hfit c).2
+      (pay c)
 
 end OAI.NumberTheory.BSD.RADCOM.Sand

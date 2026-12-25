@@ -15,8 +15,6 @@ definitional mismatch of scalar actions in the test LR.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
-open CategoryTheory
-
 variable {A B : Type} [CommRing A] [CommRing B]
 
 namespace LR
@@ -25,23 +23,20 @@ namespace LR
 abbrev self (A : Type) [CommRing A] [IsLocalRing A] : LR A := of A A
 
 /-- Canonical map to a test ring over this one. -/
-def up (R : LR A) (S : LR R) :
-    R →ₐ[A] S.restrict (algebraMap A R) :=
-  ⟨algebraMap R S, fun _ => rfl⟩
+def up (R : LR A) (S : LR R) : R →ₐ[A] S.restrict (algebraMap A R) := ⟨algebraMap R S, fun _ => rfl⟩
 
 @[simp]
-theorem up_apply (R : LR A) (S : LR R) (a : R) :
-    R.up S a = algebraMap R S a := rfl
+theorem up_apply (R : LR A) (S : LR R) (a : R) : R.up S a = algebraMap R S a := rfl
 
-theorem self_restrict_eq (R : LR A) :
-    (self R).restrict (algebraMap A R) = R :=
+theorem self_restrict_eq (R : LR A) : (self R).restrict (algebraMap A R) = R :=
   congrArg (@LR.mk A _ R _ _) (Algebra.algebra_ext _ _ (fun _ => rfl))
 
 @[elab_as_elim]
-theorem induction_self {motive : LR A → Prop}
-    (step : ∀ (B : Type) [CommRing B] [IsLocalRing B] (φ : A →+* B),
-      motive ((self B).restrict φ))
-    (R : LR A) : motive R := by
+theorem induction_self
+    {motive : LR A → Prop}
+    (step : ∀ (B : Type) [CommRing B] [IsLocalRing B] (φ : A →+* B), motive ((self B).restrict φ))
+    (R : LR A)
+    : motive R := by
   rw [← R.self_restrict_eq]
   apply step
 
@@ -57,8 +52,9 @@ def around (x : X R) : pt R ⟶ X.base (algebraMap A R) where
   natural := by
     intro ι S T g _
     change X.mapOne (R.up T) x = X.map (g.restrict _) (fun i => X.mapOne (R.up (S i)) x)
-    have h : Grid.thenMap (fun i => Grid.one (R.up (S i))) (g.restrict (algebraMap A R)) =
-        Grid.one (R.up T) := by
+    have h
+        : Grid.thenMap (fun i => Grid.one (R.up (S i))) (g.restrict (algebraMap A R))
+          = Grid.one (R.up T) := by
       apply AlgHom.ext
       intro a
       exact g.commutes (a ())
@@ -72,16 +68,17 @@ variable [IsLocalRing A]
 /-- Global point evaluated at self. -/
 def value (p : pt A ⟶ X) : X (LR.self A) := p (R := LR.self A) ()
 
-def ofValue (x : X (LR.self A)) : pt A ⟶ X :=
-  around x
+def ofValue (x : X (LR.self A)) : pt A ⟶ X := around x
 
-theorem ofValue_apply (x : X (LR.self A)) (o : pt A R) :
-    ofValue x o = X.mapOne (R := LR.self A) (S := R) (Algebra.ofId A R) x := rfl
+theorem ofValue_apply (x : X (LR.self A)) (o : pt A R)
+    : ofValue x o = X.mapOne (R := LR.self A) (S := R) (Algebra.ofId A R) x :=
+  rfl
 
-@[simp] theorem value_ofValue (x : X (LR.self A)) : value (ofValue x) = x :=
-  mapOne_id x
+@[simp]
+theorem value_ofValue (x : X (LR.self A)) : value (ofValue x) = x := mapOne_id x
 
-@[simp] theorem ofValue_value (p : pt A ⟶ X) : ofValue (value p) = p := by
+@[simp]
+theorem ofValue_value (p : pt A ⟶ X) : ofValue (value p) = p := by
   ext R o
   exact (p.natural_one (R := LR.self A) (S := R) (Algebra.ofId A R) ()).symm
 
@@ -91,11 +88,12 @@ theorem value_injective : Function.Injective (value (X := X)) :=
 end Local
 
 @[elab_as_elim]
-theorem induction_point {motive : ∀ R : LR A, X R → Prop}
-    (step : ∀ (B : Type) [CommRing B] [IsLocalRing B] (φ : A →+* B)
-      (x : pt B ⟶ X.base φ),
+theorem induction_point
+    {motive : ∀ R : LR A, X R → Prop}
+    (step : ∀ (B : Type) [CommRing B] [IsLocalRing B] (φ : A →+* B) (x : pt B ⟶ X.base φ),
       motive ((LR.self B).restrict φ) (value x))
-    (R : LR A) (x : X R) : motive R x := by
+    (R : LR A) (x : X R)
+    : motive R x := by
   induction R using LR.induction_self with
   | step B φ =>
     have h := step B φ (ofValue (X := X.base φ) x)

@@ -257,10 +257,6 @@ theorem Integral.sub (hf : c.Integral A B f) (hc : c.Law) (hg : c.Integral A B g
     c.Integral A B (f - g) :=
   hf.add hc (hg.neg hc)
 
-namespace Rational
-
-end Rational
-
 theorem Tight.plus (hf : c.Tight A B f) (hc : c.Law) (hg : c.Tight C D g) :
     c.Tight (S.plus A C) (S.plus B D) (f ⊞ g) := by
   refine ⟨hf.toIntegral.plus hc hg.toIntegral, ?_⟩

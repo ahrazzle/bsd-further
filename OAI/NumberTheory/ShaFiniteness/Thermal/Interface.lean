@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Tensor.Block
@@ -13,7 +14,8 @@ open MeasureTheory OAI.NumberTheory.HeckeWeil.AR
 
 universe u
 
-/-- Register scores and block admissibility for thermal packing.
+/--
+Register scores and block admissibility for thermal packing.
 
 * `S` is the independent block system indexed here by registers.
 * `probe` is the fresh register family (`none` is the root). Copies via `copy j`
@@ -34,23 +36,22 @@ structure Input (p : Param) (ι : Type) (L : Type u) [FlagTheory.{u}] [RankLat L
   eta : ℝ
   eta_pos : 0 < eta
   empty : adm 0 0 (fun _ => 0)
-  extend {B k X} {j : ℕ} {w : ℝ} :
-    adm B k X → k ≤ j → 0 < w → w ≤ eta → B + w^2 ≤ p.P ^ 2000 →
-      adm (B + w^2) (j+1) (fun l => cadd (X l) (dil w (pushF (copy j) (probe l))))
-  data {B k X} :
-    adm B k X →
-    0 ≤ B ∧
-    (∀ l, S.On (Set.Iio k) (X l)) ∧
-    (∀ l, Capped (X l)) ∧
-    ∃ J : F L, (∀ i, X (some i) ≤ J) ∧ Capped J ∧
-      (∫ t, Real.exp t ∂(displ (X none) J)) ≤ Real.exp (B/2 + p.P ^ 2)
+  extend {B k X} {j : ℕ} {w : ℝ}
+    : adm B k X → k ≤ j → 0 < w → w ≤ eta → B + w ^ 2 ≤ p.P ^ 2000
+      → adm (B + w ^ 2) (j + 1) (fun l => cadd (X l) (dil w (pushF (copy j) (probe l))))
+  data {B k X}
+    : adm B k X
+      → 0 ≤ B ∧ (∀ l, S.On (Set.Iio k) (X l)) ∧ (∀ l, Capped (X l))
+        ∧ ∃ J : F L,
+          (∀ i, X (some i) ≤ J) ∧ Capped J
+            ∧ (∫ t, Real.exp t ∂(displ (X none) J)) ≤ Real.exp (B / 2 + p.P ^ 2)
 
 /-- Collision for the fresh family itself. -/
 class Packing : Prop where
-  collision :
-    ∀ {p : Param} {ι : Type} [Fintype ι] [Nonempty ι]
-      {L : Type u} [FlagTheory.{u}] [RankLat L] (D : Input p ι L),
-    Real.log (Fintype.card ι) ∈ Set.Icc (p.P^95) (p.P^105) →
-    ∃ i j : ι, i ≠ j ∧ dist (D.probe (some i)) (D.probe (some j)) ≤ 1 / p.P ^ 6
+  collision
+    : ∀ {p : Param} {ι : Type} [Fintype ι] [Nonempty ι] {L : Type u} [FlagTheory.{u}] [RankLat L]
+        (D : Input p ι L),
+      Real.log (Fintype.card ι) ∈ Set.Icc (p.P ^ 95) (p.P ^ 105)
+        → ∃ i j : ι, i ≠ j ∧ dist (D.probe (some i)) (D.probe (some j)) ≤ 1 / p.P ^ 6
 
 end OAI.NumberTheory.ShaFiniteness.Thermal

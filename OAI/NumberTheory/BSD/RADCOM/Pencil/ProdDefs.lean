@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 
@@ -100,9 +101,6 @@ def knit : Pen T C :=
     K.supp = S ∪ U ∧ K.dom = boxDom D E ∧ K.Act ∧ K.Slices D E X Y
   { h with supp := S ∪ U, dom := boxDom D E }
 
-@[simp] theorem knit_supp : (knit S U D E X Y).supp = S ∪ U := rfl
-@[simp] theorem knit_dom : (knit S U D E X Y).dom = boxDom D E := rfl
-
 end Knit
 
 variable (F G H : Pen T C) (X : C.Ob)
@@ -155,8 +153,6 @@ def box : Pen T C :=
 /-- External product. -/
 def prod : Pen T C := (F.box G).up
 
-@[simp] theorem box_supp : (F.box G).supp = F.supp ∪ G.supp := rfl
-@[simp] theorem box_dom : (F.box G).dom = boxDom F.dom G.dom := rfl
 @[simp] theorem prod_supp : (F.prod G).supp = F.supp ∪ G.supp := rfl
 @[simp] theorem prod_dom :
     (F.prod G).dom = hull (F.supp ∪ G.supp) (boxDom F.dom G.dom) := rfl

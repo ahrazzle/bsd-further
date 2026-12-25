@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.EC.Clear
@@ -14,8 +15,7 @@ open Divisor Real
 
 variable {E : Env} (J : Job E)
 
-def reserve : Divisor J.K :=
-  Divisor.arch 1 + ∑ p ∈ E.bad, bill ((p.val : J.K)⁻¹ ^ 2)
+def reserve : Divisor J.K := Divisor.arch 1 + ∑ p ∈ E.bad, bill ((p.val : J.K)⁻¹ ^ 2)
 
 lemma reserve_nonneg : 0 ≤ J.reserve := by
   unfold reserve
@@ -67,7 +67,7 @@ lemma reserve_fin (p : Nat.Primes) (e : FinEmb J.K p) :
 
 def world : Place J.K → World
   | .arch σ => .inf (J.arch σ)
-  | .fin ⟨_,e⟩ => .fin (J.fin e)
+  | .fin ⟨_, e⟩ => .fin (J.fin e)
 
 lemma world_v (v : Place J.K) (x : J.K) :
     (J.world v).v (J.incl x) = v.abs x := by

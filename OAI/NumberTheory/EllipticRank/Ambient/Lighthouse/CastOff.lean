@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.TicketHall
@@ -13,8 +14,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
-open scoped Performance
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
@@ -48,7 +47,6 @@ lemma fair [z.Starry] (g : Provisions z.p)
   hotPair_le := z.raft₂_le
   dim_hot := z.raft_dim g
   dim_hotPair := z.raft₂_dim g
-  hot_sea := z.raft_sea
   hot_earth := z.raft_earth g
   color_iff hp _ low m := z.deep_raft g hp m low
   pair_color_iff hp _ low m n := z.deep_raft₂ g hp m n low
@@ -64,8 +62,7 @@ lemma fair [z.Starry] (g : Provisions z.p)
   monochrome hp hs hx := z.monochrome col hp g hs hx
   duplex hp hs hx hy ha m _ _ n pay := z.duplex col hp hs hx hy ha m n pay
 
-theorem launch : z.Launch :=
-  fun g _ _ col => ⟨_,z.fair g col⟩
+theorem launch : z.Launch := fun g _ _ col => ⟨_, z.fair g col⟩
 
 end Run
 

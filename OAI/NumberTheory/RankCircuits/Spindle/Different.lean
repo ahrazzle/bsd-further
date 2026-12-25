@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Nodes
@@ -10,8 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.Spindle
 
 open Surface NumberField WPrism Real
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
 
 local notation "R" => Surface p (period K p)
 local notation "T" => Over K R
@@ -26,11 +27,10 @@ open Module
 
 variable (j : Shift J)
 
-private def frame (x : G → T) := Matrix.of fun σ τ : G => P.eval (j,σ) (x τ)
+private def frame (x : G → T) := Matrix.of fun σ τ : G => P.eval (j, σ) (x τ)
 
 private def spans (x : G → T) : Prop :=
-  ∀ y : T, ∃ a : G → R, ∀ σ, P.eval (j,σ) y =
-    ∑ τ, P.eval (j,σ) (x τ) * P.ζ j (a τ)
+  ∀ y : T, ∃ a : G → R, ∀ σ, P.eval (j, σ) y = ∑ τ, P.eval (j,σ) (x τ) * P.ζ j (a τ)
 
 private lemma compare [DecidableEq G] {x : G → T} (hx : P.spans j x) (y : G → T) :
     ‖(P.frame j y).det‖ ≤ ‖(P.frame j x).det‖ := by
@@ -40,7 +40,6 @@ private lemma compare [DecidableEq G] {x : G → T} (hx : P.spans j x) (y : G �
     ext σ τ; rw [Matrix.mul_apply]; exact ha τ σ
   rw [e,Matrix.det_mul,norm_mul, ← RingHom.map_det]
   exact mul_le_of_le_one_right (norm_nonneg _) ((P.strand j).bound _)
-
 
 private lemma volume_sq [DecidableEq G] {x : G → T} (hx : P.spans j x) :
     ‖(P.frame j x).det‖ ^ 2 = ‖(discr K : Cp p)‖ := by
@@ -68,50 +67,44 @@ private lemma volume_sq [DecidableEq G] {x : G → T} (hx : P.spans j x) :
   rw [← Matrix.det_mul, gram, ← RingHom.map_det, ← Algebra.discr_def,
     Algebra.discr_reindex, ← coe_discr,map_intCast]
 
-
 section
 variable [LinearOrder Gal(K/ℚ)]
 
-private def flag (s : Finset G) (σ : G) :=
-  ∏ τ ∈ s with τ < σ, P.β (j,τ)
+private def flag (s : Finset G) (σ : G) := ∏ τ ∈ s with τ < σ, P.β (j,τ)
 
+/-- Successive division by the branch factors gives an exact expansion in the
+tensor product. The remainder is a multiple of their product. -/
 private lemma flag_expansion (s : Finset G) (y : T) :
-    ∃ a : G → R, ∀ σ ∈ s, P.eval (j,σ) y =
-      ∑ τ ∈ s, P.eval (j,σ) (P.flag j s τ) * P.ζ j (a τ) := by
+    ∃ (a : G → R) (z : T), y =
+      (∑ τ ∈ s, P.flag j s τ * Over.ofL K (a τ)) + (∏ τ ∈ s, P.β (j, τ)) * z := by
   induction s using Finset.induction_on_min generalizing y with
-  | empty => exact ⟨0,by simp⟩
+  | empty => exact ⟨0, y, by simp⟩
   | insert h s lt ih =>
     have nh : h ∉ s := fun e => lt_irrefl _ (lt h e)
-    obtain ⟨x,hx⟩ := P.eval_range (j,h) y
-    obtain ⟨z,e⟩ : P.β (j,h) ∣ y - Over.ofL K x :=
-      (P.beta_dvd ..).mpr (by simpa [sub_eq_zero] using hx.symm)
-    obtain ⟨a,ha⟩ := ih z
-    have f0 : P.flag j (insert h s) h = 1 := by
+    obtain ⟨x, w, rfl⟩ := P.div_beta (j, h) y
+    obtain ⟨a, z, rfl⟩ := ih w
+    have first : P.flag j (insert h s) h = 1 := by
       rw [flag, Finset.filter_insert, ite_eq_right (lt_irrefl _),
         Finset.filter_false_of_mem (fun τ ht => (lt τ ht).not_gt), Finset.prod_empty]
-
-
-    refine ⟨Function.update a h x, fun σ hσ => ?_⟩
-    rw [Finset.sum_insert nh, f0,map_one,one_mul,Function.update_self,
-      sub_eq_iff_eq_add.mp e, map_add,map_mul,eval_ofL,add_comm]
-    apply congrArg (_ + ·)
-    trans P.eval (j,σ) (P.β (j,h)) *
-      ∑ τ ∈ s, P.eval (j,σ) (P.flag j s τ) * P.ζ j (a τ)
-    · rcases Finset.mem_insert.mp hσ with rfl|hs
-      · simp [P.eval_zero]
-      · rw [ha σ hs]
-    rw [Finset.mul_sum]
+    refine ⟨Function.update a h x, z, ?_⟩
+    rw [Finset.sum_insert nh, first, one_mul, Function.update_self, Finset.prod_insert nh,
+      mul_add, ← mul_assoc, ← add_assoc, Finset.mul_sum]
+    congr 2
     apply Finset.sum_congr rfl
     intro τ ht
-    have f : P.flag j (insert h s) τ = P.β (j,h) * P.flag j s τ := by
-      rw [flag,Finset.filter_insert,ite_eq_left (lt τ ht),Finset.prod_insert (by simp [nh]),flag]
-    rw [f,map_mul,mul_assoc,Function.update_of_ne (lt τ ht).ne']
+    have skip : h ∉ s.filter (· < τ) := by simp [nh]
+    simp only [flag, Finset.filter_insert, ite_eq_left (lt τ ht), Finset.prod_insert skip,
+      Function.update_of_ne (lt τ ht).ne', mul_assoc]
 
 private lemma flag_discr :
     (P.ρ j ^ (∑ σ : G, ∑ τ : G with τ < σ, P.overlap (j,σ) (j,τ))) ^ 2 =
       ‖(discr K : Cp p)‖ := by
   have hx : P.spans j (P.flag j Finset.univ) := by
-    intro y; simpa using P.flag_expansion j Finset.univ y
+    intro y
+    obtain ⟨a, z, rfl⟩ := P.flag_expansion j Finset.univ y
+    refine ⟨a, fun σ => ?_⟩
+    rw [P.prod_beta, map_add, map_mul, eval_ofL, (P.strand j).zero, zero_mul, add_zero]
+    simp only [map_sum, map_mul, eval_ofL]
   rw [← P.volume_sq j hx, Matrix.det_of_isLowerTriangular, norm_prod,
     ← Finset.prod_pow_eq_pow_sum]
 
@@ -145,7 +138,6 @@ lemma full_discr :
   · simp [P.overlap_self]
   · rw [ite_eq_left h, ite_eq_right h.not_gt,zero_add,P.overlap_symm]
 
-
 lemma overlap_translate (σ τ ω : G) :
     P.overlap (j,σ) (j,τ) = P.overlap (j,σ * ω) (j,τ * ω) := by
   by_cases h : σ = τ
@@ -172,48 +164,6 @@ lemma overlap_sum (σ : G) :
   have : 0 < (finrank ℚ K : ℝ) := by exact_mod_cast finrank_pos
   have := W.q_pos p
   field_simp
-
-lemma overlap_inertia {σ : G} (h : σ ∈ padInertia v) (hne : σ ≠ 1) :
-    P.k j ≤ P.overlap (j,σ) (j,1) := by
-  have e := P.overlap_norm (show (j,σ) ≠ (j,1) from fun e => hne (congrArg Prod.snd e))
-  rw [P.eval_same_shift,inv_one,mul_one] at e
-  refine (P.anti_ρ j).le_iff_ge.mp ?_
-  apply e.symm.le.trans
-  rw [P.ρ_k]
-  apply le_padRadius
-  rw [map_sub,norm_sub_rev]
-  exact (mem_padInertia ..).mp h _ (finEmb_norm_le_one _ _)
-
-include P in
-lemma ram_lb (h : ¬ Unram K p) : log q / 2 ≤ diffLog K p := by
-  classical
-  let j : Shift J := ⟨J,le_rfl⟩
-  have hu : padE K p ≠ 1 := mt unram_iff_padE.mpr h
-  have hp : 0 < padE K p := padE_pos
-  let s := Finset.univ.filter (· ∈ padInertia v)
-  have hs : s.card = padE K p := by
-    rw [← card_padInertia v,Nat.card_eq_fintype_card]
-    exact (Fintype.card_subtype _).symm
-  have hc : padE K p ≤ 2 * (s.erase 1).card := by
-    rw [Finset.card_erase_of_mem (by simp [s]),hs]; omega
-
-
-  apply le_of_mul_le_mul_left _ (zpow_pos (W.q_pos p) (-j.val))
-  rw [← P.overlap_sum j 1,← mul_div_assoc,← P.e_mul,
-    div_le_iff₀' (by norm_num : (0:ℝ)<2),← mul_assoc]
-  apply mul_le_mul_of_nonneg_right _ P.μ_pos.le
-  norm_cast
-  rw [e,mul_comm]
-  apply (Nat.mul_le_mul_right _ hc).trans
-  rw [mul_assoc]
-  apply Nat.mul_le_mul_left
-  rw [← smul_eq_mul,← Finset.sum_const]
-  apply le_trans _ (Finset.sum_le_sum_of_subset (Finset.subset_univ (s.erase 1)))
-  apply Finset.sum_le_sum
-  intro σ hσ
-  obtain ⟨hne,hs⟩ := Finset.mem_erase.mp hσ
-  rw [P.overlap_symm]
-  exact P.overlap_inertia _ (Finset.mem_filter.mp hs).2 hne
 
 end Loom
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Spy
@@ -17,11 +18,12 @@ local notation "k" => ZMod p
 namespace Spy
 
 def pr : Mat k →+ sl p where
-  toFun x := ⟨(2:k) • x - x.trace • 1,(mem_sl _).mpr (by simp [mul_comm])⟩
+  toFun x := ⟨(2 : k) • x - x.trace • 1, (mem_sl _).mpr (by simp [mul_comm])⟩
   map_zero' := Subtype.ext (by simp)
-  map_add' x y := Subtype.ext (by
-    simp only [Matrix.trace_add,smul_add,add_smul,Submodule.coe_add]
-    abel)
+  map_add' x y :=
+    Subtype.ext (by
+      simp only [Matrix.trace_add, smul_add, add_smul, Submodule.coe_add]
+      abel)
 
 lemma pr_val (x : Mat k) :
     (pr x).val = (2:k) • x - x.trace • 1 := rfl
@@ -33,11 +35,12 @@ lemma card_sl (p : Nat.Primes) : Nat.card (sl p) = (p:ℕ)^3 := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod p),finrank_sl,Nat.card_eq_fintype_card,ZMod.card]
 
 def flash : sl p →+ sl p →+ k where
-  toFun x :=
-    { toFun := fun y ↦ (x.val * y.val).trace
-      map_zero' := by simp
-      map_add' := fun _ _ ↦ by simp [mul_add] }
-  map_zero' := DFunLike.ext _ _ fun _ ↦ by change ((0:sl p).val * _).trace = 0; simp
+  toFun x := {
+    toFun := fun y ↦ (x.val * y.val).trace
+    map_zero' := by simp
+    map_add' := fun _ _ ↦ by simp [mul_add]
+  }
+  map_zero' := DFunLike.ext _ _ fun _ ↦ by change ((0 : sl p).val * _).trace = 0; simp
   map_add' x y := DFunLike.ext _ _ fun _ ↦ by simp [add_mul]
 
 lemma flash_val (x y : sl p) : flash x y = (x.val * y.val).trace := rfl
@@ -80,11 +83,13 @@ lemma flash_inj : Injective (flash (p := p)) := by
 def beat : Dance G (sl p) where
   act g := (dm (S.R g)).val • (slAdj p (S.R g)).toAddMonoidHom
   one x := by
-    change (_:k) • slAdj p (S.R _) x = _
-    rw [map_one,map_one,map_one,Units.val_one,one_smul]; rfl
+    change (_ : k) • slAdj p (S.R _) x = _
+    rw [map_one, map_one, map_one, Units.val_one, one_smul]
+    rfl
   mul g h x := by
-    change (_:k) • slAdj p (S.R _) x = (_:k) • slAdj p (S.R g) ((_:k) • slAdj p (S.R h) x)
-    rw [map_mul,map_mul,map_mul,map_smul,smul_smul,Units.val_mul]; rfl
+    change (_ : k) • slAdj p (S.R _) x = (_ : k) • slAdj p (S.R g) ((_ : k) • slAdj p (S.R h) x)
+    rw [map_mul, map_mul, map_mul, map_smul, smul_smul, Units.val_mul]
+    rfl
 
 lemma beat_do (g : G) (x : sl p) :
     S.beat g x = (dm (S.R g)).val • slAdj p (S.R g) x := rfl
@@ -200,8 +205,8 @@ lemma repeated {g : G} (d : dm (S.R g) = 1)
     rw [bad,sub_self,mul_zero,zero_smul] at e
     exact (smul_eq_zero.mp e.symm).resolve_right ne
 
-def hi (p : Nat.Primes) : sl p := ⟨!![0,1;0,0],(mem_sl _).mpr (by simp [Matrix.trace_fin_two])⟩
-def lo (p : Nat.Primes) : sl p := ⟨!![0,0;1,0],(mem_sl _).mpr (by simp [Matrix.trace_fin_two])⟩
+def hi (p : Nat.Primes) : sl p := ⟨!![0,1;0,0], (mem_sl _).mpr (by simp [Matrix.trace_fin_two])⟩
+def lo (p : Nat.Primes) : sl p := ⟨!![0,0;1,0], (mem_sl _).mpr (by simp [Matrix.trace_fin_two])⟩
 
 lemma days_probe {g : G} (day : (S.R g).val = !![1,0;0,-1])
     (f : sl p →+ k) (fix : ∀ x, f (S.beat g x) = f x)

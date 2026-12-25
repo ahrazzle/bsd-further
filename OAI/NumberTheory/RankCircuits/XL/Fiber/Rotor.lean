@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
@@ -15,7 +16,7 @@ open Auto North
 variable (q : Primes)
 
 /-- (Reduction of) the root controlling inertia. -/
-def a : kL q := small q (via q (zeta (q.val^2-1)))
+def a : kL q := small q (via q (zeta (q.val ^ 2 - 1)))
 
 def b : kL q := a q ^ q.val
 
@@ -71,8 +72,7 @@ lemma read_chi : read q (chi q) = b q * a q := by
   rw [read_eq, chi, ← cycl₁_val, cycl₁_tau_level_two,pow_succ]
   rfl
 
-def rotor : Kq q :=
-  ⟨0, -(chi q : ℤ_[q]), 1, (trace_lift q).choose, by simp⟩
+def rotor : Kq q := ⟨0, -(chi q : ℤ_[q]), 1, (trace_lift q).choose, by simp⟩
 
 lemma det_rotor : (rotor q).det = chi q := by
   apply Units.ext

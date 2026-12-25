@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Sight
 
@@ -12,7 +13,7 @@ variable {p : Nat.Primes}
 structure Water (p : Nat.Primes) (R : Type) [CommRing R] [Algebra ℤ_[p] R] where
   atW : ℕ → Submodule ℤ_[p] R
   mono : Antitone atW
-  mul {x y} {m n} : x ∈ atW m → y ∈ atW n → x*y ∈ atW (m+n)
+  mul {x y} {m n} : x ∈ atW m → y ∈ atW n → x * y ∈ atW (m + n)
   one : 1 ∈ atW 0
   pval : ((p : ℕ) : R) ∈ atW 6
   finite : (atW 0).FG

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
@@ -12,7 +13,7 @@ open Nat (Primes)
 open Filter Auto
 
 class Reverie : Prop where
-  weak {A : Atlas} {p : Primes} {t : Primes → ℤ_[p]} :
-    2 < p.val → Signal p t → (∀ᶠ q in cofinite, t q = A.trace q) → A.WeakMod
+  weak {A : Atlas} {p : Primes} {t : Primes → ℤ_[p]}
+    : 2 < p.val → Signal p t → (∀ᶠ q in cofinite, t q = A.trace q) → A.WeakMod
 
 end OAI.NumberTheory.RankCircuits.XL.Classic

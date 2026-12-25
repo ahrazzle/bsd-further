@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Run
@@ -11,7 +12,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Playhouse
@@ -63,7 +63,7 @@ theorem sock_vol :
     ℙᶠ(F.Sock.vol) = z.strings * (z.view.volume + z.view.volume) := by
   gstd
   unfold Production.Panel.Sock
-  rw [Shape.vol_pi,Gate.FSum.const]
+  rw [Shape.vol_pi,Housing.FS.const]
   congr 1
   exact Shape.vol_prod ..
 

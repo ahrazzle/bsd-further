@@ -186,10 +186,12 @@ lemma len_mask (s : Set ι) [DecidablePred (· ∈ s)] :
 variable {κ : Type*} [Fintype κ]
 
 /-- Collapse along a map of indices. -/
-@[simps] def coarsen (p : ι → κ) : Blocks L κ where
+@[simps]
+def coarsen (p : ι → κ) : Blocks L κ where
   block k := b.mask {i | p i = k}
-  cover := top_unique (b.cover.ge.trans (iSup_le fun i =>
-    le_iSup_of_le (p i) (b.block_le_mask (show p i = p i from rfl))))
+  cover :=
+    top_unique (b.cover.ge.trans (iSup_le fun i =>
+      le_iSup_of_le (p i) (b.block_le_mask (show p i = p i from rfl))))
   mass := by
     classical
     simp_rw [len_mask]
@@ -212,15 +214,6 @@ lemma mask_coarsen (p : ι → κ) (s : Set κ) :
     exact hi.symm ▸ hk
   · refine iSup₂_le fun i hi => le_trans ?_ ((b.coarsen p).block_le_mask hi)
     exact b.block_le_mask (show p i = p i from rfl)
-
-/-- Common refinement. -/
-@[simps] def joint (c : Blocks L κ) (h : ∀ j, b.Split (c.block j)) : Blocks L (ι × κ) where
-  block ij := b.block ij.1 ⊓ c.block ij.2
-  cover := top_unique (c.cover.ge.trans (iSup_le fun j => (h j).ge.trans
-    (b.glue_le fun i => le_iSup_of_le (i,j) le_rfl)))
-  mass := by
-    rw [Fintype.sum_prod_type, Finset.sum_comm, ← c.mass]
-    exact Finset.sum_congr rfl fun j _ => (h j).len_eq.symm
 
 section Grade
 variable [LinearOrder ι]
@@ -268,7 +261,6 @@ lemma sum_prefix_diff (f : Set ι → ℝ) :
     rw [Finset.sum_insert (fun ha => (hlt a ha).false), ih (by rw [← hio]; exact isLowerSet_Iio _),
       hic, hio]
     ring
-
 
 lemma mask_Iic (i : ι) : b.mask (Set.Iic i) = b.block i ⊔ b.mask (Set.Iio i) := by
   rw [← b.mask_singleton i, ← b.mask_union]

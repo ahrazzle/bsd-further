@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitTheory
@@ -11,9 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Coh
 universe u
 
-public theorem rLimitTheory [RestrictionTheory] [RFUITheory.{u}] :
-    RLimitTheory.{u} where
-  regular_limit L lines F _ P _ _ :=
-    ⟨⟨Limit.package (P := P) (L.hasCovers F lines)⟩⟩
+public theorem rLimitTheory [RestrictionTheory] [RFUITheory.{u}] : RLimitTheory.{u} where
+  regular_limit L lines F _ P _ _ := ⟨⟨Limit.package (P := P) (L.hasCovers F lines)⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM

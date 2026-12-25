@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 
 namespace Ink
@@ -69,8 +69,6 @@ lemma grip_stripe (k r) {f : Paint z.Spect} (pf : Printable z.main.G f) :
   rw [grip,mul_smul,h.deck.gun_eq,h.deck.yaw_eq,
     wind (T.rock_cooled h.deck.test _), inv_smul_eq_iff,
     wind ((T.pivot_safe _).cooled h.deck.test)]
-
-variable [PlaceAPI]
 
 structure Key (D : Rotor z.Spect m) (o : Orders z.Spect) (r : Shift z.Spect)
     (u : (hot).Aut) : Prop where

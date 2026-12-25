@@ -21,7 +21,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.MRP
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 universe u v
 
-@[ext] structure Pack (C : Sheet) (I : Type u) (J : Type u := I) where
+@[ext]
+structure Pack (C : Sheet) (I : Type u) (J : Type u := I) where
   l : I → C.Ob
   r : J → C.Ob
 
@@ -37,15 +38,18 @@ variable [C.Tensor]
 instance : Monoid (Pack C I J) where
   one := ⟨fun _ => 1, fun _ => 1⟩
   mul P Q := ⟨fun i => P.l i * Q.l i, fun j => P.r j * Q.r j⟩
-
   one_mul P := by ext; exact one_mul _; exact one_mul _
   mul_one P := by ext; exact mul_one _; exact mul_one _
   mul_assoc P Q R := by ext; exact mul_assoc ..; exact mul_assoc ..
 
-@[simp] theorem l_one (i : I) : (1 : Pack C I J).l i = 1 := rfl
-@[simp] theorem r_one (j : J) : (1 : Pack C I J).r j = 1 := rfl
-@[simp] theorem l_mul (P Q : Pack C I J) (i : I) : (P*Q).l i = P.l i * Q.l i := rfl
-@[simp] theorem r_mul (P Q : Pack C I J) (j : J) : (P*Q).r j = P.r j * Q.r j := rfl
+@[simp]
+theorem l_one (i : I) : (1 : Pack C I J).l i = 1 := rfl
+@[simp]
+theorem r_one (j : J) : (1 : Pack C I J).r j = 1 := rfl
+@[simp]
+theorem l_mul (P Q : Pack C I J) (i : I) : (P * Q).l i = P.l i * Q.l i := rfl
+@[simp]
+theorem r_mul (P Q : Pack C I J) (j : J) : (P * Q).r j = P.r j * Q.r j := rfl
 
 variable (P : Pack C I J)
 
@@ -60,14 +64,14 @@ def cross (X : I → C.Cut) (Y : J → C.Cut) (i : I) (j : J) : C.Cut :=
 /-- Intersection of at most m rectangle arrays. -/
 inductive Simple (P : Pack C I J) : ℕ → (I → J → C.Cut) → Prop
   | full (m : ℕ) : Simple P m P.full
-  | step {m U} (h : Simple P m U) {X : I → C.Cut} {Y : J → C.Cut}
-      (hx : ∀ i, X i ≤ (P.l i).full) (hy : ∀ j, Y j ≤ (P.r j).full) :
-      Simple P (m+1) (U ⊓ P.cross X Y)
+  | step
+    {m U} (h : Simple P m U)
+    {X : I → C.Cut} {Y : J → C.Cut} (hx : ∀ i, X i ≤ (P.l i).full) (hy : ∀ j, Y j ≤ (P.r j).full)
+    : Simple P (m + 1) (U ⊓ P.cross X Y)
 
 /-- Uniform relative approximation from above. Implies `U ≤ P.full`. -/
 def Approx [C.Length] (m : ℕ) (δ : ℝ) (U : I → J → C.Cut) : Prop :=
-  ∃ V, P.Simple m V ∧ U ≤ V ∧
-    ∀ i j, len (V i j) ≤ len (U i j) + δ * (P.obj i j).rk
+  ∃ V, P.Simple m V ∧ U ≤ V ∧ ∀ i j, len (V i j) ≤ len (U i j) + δ * (P.obj i j).rk
 
 variable {P} {m : ℕ} {δ : ℝ} {U : I → J → C.Cut}
 
@@ -77,7 +81,7 @@ theorem Simple.le_full (h : P.Simple m U) : U ≤ P.full := by
   | step _ _ _ ih => exact inf_le_left.trans ih
 
 theorem Approx.le_full [C.Length] (h : P.Approx m δ U) : U ≤ P.full := by
-  obtain ⟨_,hv,h,_⟩ := h
+  obtain ⟨_, hv, h, _⟩ := h
   exact h.trans hv.le_full
 
 end Pack

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Detect
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
@@ -149,28 +150,35 @@ private lemma slotFacts [VMark.JointTheory] [VMark.PECTheory] :
     (events.quotient he w).ex⟩
 
 theorem twoPair
-    [Pen.Steps] [LoomTheory] [PairedThm.{0,1}]
-    [LitMult.Arithmetic] [Tower.BaseMultAPI] [Coh.MarkerAPI] [Coh.HJetAPI]
-    [JetLaw] [PacketRF.Pricing] [VMark.JointTheory] [VMark.PECTheory] :
-    VMark.TwoPair := by
+    [Pen.Steps] [LoomTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI]
+    [Coh.MarkerAPI] [Coh.HJetAPI] [JetLaw] [PacketRF.Pricing] [VMark.JointTheory] [VMark.PECTheory]
+    : VMark.TwoPair := by
   constructor
-  intro T _ _ _ W _ _ _ Ps _ h v m B e y z c K hv good room valid signed he
-    i j hi hj ne color_eq tagi tagj D hD a ha r s hr hs w
+  intro T _ _ _ W _ _ _ Ps _ h v m B e y z c K hv good room valid signed he i j hi hj ne color_eq
+    tagi tagj D hD a ha r s hr hs w
   have hi' := binds_mem he hi
   have hj' := binds_mem he hj
   let p : Pair y := ⟨i, j, a, valid.left hi', valid.left hj', ne, color_eq, ha⟩
   have hi'' := valid.right _ hi'
   have hj'' := valid.right _ hj'
-  let q : Pair z := ⟨m.j i, m.j j, a, hi'', hj'', valid.inj.ne hi' hj' ne,
-    (room.color hi'').trans (room.color hj'').symm, ha⟩
-  have track : Tracks B m e p q := ⟨he,hi,hj,hi',hj',tagi,tagj,rfl,rfl,rfl⟩
-  obtain ⟨f₀,f₁⟩ := slotFacts hv good room valid signed he w
+  let q : Pair z := ⟨
+    m.j i,
+    m.j j,
+    a,
+    hi'',
+    hj'',
+    valid.inj.ne hi' hj' ne,
+    (room.color hi'').trans (room.color hj'').symm,
+    ha
+  ⟩
+  have track : Tracks B m e p q := ⟨he, hi, hj, hi', hj', tagi, tagj, rfl, rfl, rfl⟩
+  obtain ⟨f₀, f₁⟩ := slotFacts hv good room valid signed he w
   have hY := hv.toValid.y_eq
   have hu : D ∈ (v.eventQ z B w m e).dom := by
     change D ∈ e.tail (v.y ∪ z) B m
     rwa [hY]
   have hsupp : (v.eventQ z B w m e).supp = y ∪ z := congrArg (· ∪ z) hY
-  exact mixed_of_growth f₁ hu p q hsupp
-    (fun _ hb => growth hv good room valid signed f₀ track hb) hr hs
+  exact
+    mixed_of_growth f₁ hu p q hsupp (fun _ hb => growth hv good room valid signed f₀ track hb) hr hs
 
 end OAI.NumberTheory.BSD.RADCOM.SecondDiff

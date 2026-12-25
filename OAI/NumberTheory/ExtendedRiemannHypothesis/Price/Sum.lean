@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
@@ -20,9 +21,11 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped Classical
 
-variable {S K X Y I : Type} [Field K] {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
-    [Finite X] [Finite Y] [Fintype I] (P : Price W v)
-    {L : Layout S X} {s : Finset S}
+variable
+  {S K X Y I : Type} [Field K]
+  {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} [Finite X] [Finite Y] [Fintype I]
+  (P : Price W v)
+  {L : Layout S X} {s : Finset S}
 
 /-- Tag each summand with an explicit basis vector, distinguishable
 at every site in s. -/

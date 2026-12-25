@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
 public import Mathlib.Logic.Small.Defs
@@ -36,7 +37,6 @@ private lemma FitsCut.preimage (e : κ ≃ ι)
       subst A
       exact ⟨a, .mono hb hab, rfl⟩
 
-
 private lemma FitsArr.equiv (e : κ ≃ ι)
     {f : ∀ i, (C i).Arr} (h : FitsArr (V.map e) f) :
     FitsArr V (fun j => f (e j)) := ⟨h.src, h.tgt⟩
@@ -49,9 +49,8 @@ private lemma FitsCut.equiv (e : κ ≃ ι)
   | sup _ _ ih ij => exact .sup ih ij
   | mono _ hab ib => exact .mono ib hab
 
-private theorem exists_of_equiv (e : κ ≃ ι)
-    (m : Model V (fun j => C (e j))) :
-    Nonempty (Model (V.map e) C) := by
+private theorem exists_of_equiv (e : κ ≃ ι) (m : Model V (fun j => C (e j)))
+    : Nonempty (Model (V.map e) C) := by
   let d := m.data
   refine ⟨⟨m.D, ?_⟩⟩
   exact {
@@ -90,8 +89,9 @@ private theorem exists_of_equiv (e : κ ≃ ι)
 
 end
 
-public theorem exists_model {ι : Type*} [Small.{1} ι] [UPTheory] (U : Ultrafilter ι)
-    (C : ι → Sheet) [∀ i, (C i).Length] : Nonempty (Model U C) := by
+public theorem exists_model
+    {ι : Type*} [Small.{1} ι] [UPTheory] (U : Ultrafilter ι) (C : ι → Sheet) [∀ i, (C i).Length]
+    : Nonempty (Model U C) := by
   let e := equivShrink.{1} ι
   have h : ((U.map e).map e.symm) = U := by
     apply Ultrafilter.coe_injective
@@ -110,7 +110,8 @@ variable (C : ι → Sheet) [∀ i, (C i).Length]
 def UP.model : UP.Model U C := (UP.exists_model U C).some
 
 /-- Rank ultraproduct of sheets. -/
-@[expose] def UP : Sheet := (UP.model U C).D
+@[expose]
+def UP : Sheet := (UP.model U C).D
 
 instance : (UP U C).Length := (UP.model U C).length
 
@@ -125,13 +126,16 @@ def data : Data U C (UP U C) := (model U C).data
 variable {C}
 
 /-- Map from families of objects (for use when `Fits U X`). -/
-@[expose] def ob (X : ∀ i, (C i).Ob) : (UP U C).Ob := (data U C).ob X
+@[expose]
+def ob (X : ∀ i, (C i).Ob) : (UP U C).Ob := (data U C).ob X
 
 /-- Map from families of cuts (for use when `FitsCut U A`). -/
-@[expose] def cut (A : ∀ i, (C i).Cut) : (UP U C).Cut := (data U C).cut A
+@[expose]
+def cut (A : ∀ i, (C i).Cut) : (UP U C).Cut := (data U C).cut A
 
 /-- Map from families of arrows (for use when `FitsArr U f`). -/
-@[expose] def arr (f : ∀ i, (C i).Arr) : (UP U C).Arr := (data U C).arr f
+@[expose]
+def arr (f : ∀ i, (C i).Arr) : (UP U C).Arr := (data U C).arr f
 
 end UP
 end

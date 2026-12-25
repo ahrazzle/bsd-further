@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Clamp
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 /-!
 # Detecting convolution via penalty limits
@@ -21,8 +23,8 @@ open scoped Topology
 namespace SLaw
 
 def CallDiffLimit (a : ℝ → SLaw) (b : SLaw) : Prop :=
-  ∃ k : ℝ, ∀ s t, Tendsto (fun i => (a i).call s - (a i).call t)
-    atTop (𝓝 (b.call s - b.call t + k * (t-s)))
+  ∃ k : ℝ, ∀ s t,
+    Tendsto (fun i => (a i).call s - (a i).call t) atTop (𝓝 (b.call s - b.call t + k * (t - s)))
 
 namespace CallDiffLimit
 variable {a a' : ℝ → SLaw} {b b' : SLaw}
@@ -95,12 +97,11 @@ lemma whole (h : D.FullOn u) (hab : D.Segment a b) :
     Nest D u ⊥ u a b :=
   ⟨h,h.whole,hab,bot_le,h.le hab.right⟩
 
-variable [Clamp]
 variable (h : Nest D u l r a b)
 include h
 
 lemma outer_pen {i} (hi : 0 ≤ i) : (D.penalizeSeg a b i).Segment l r :=
-  (Clamp.penalizeSeg h.full a b hi).segment h.outer.left h.outer.right h.outer.le
+  (Deg.FullOn.penalizeSeg h.full a b hi).segment h.outer.left h.outer.right h.outer.le
 
 lemma mass : ∀ᶠ i in atTop,
     ((D.penalizeSeg a b i).seg l r).mass ≤ len r - len l :=
@@ -109,7 +110,7 @@ lemma mass : ∀ᶠ i in atTop,
 lemma H_limit (t) :
     Tendsto (fun i => ((D.penalizeSeg a b i).onSeg l r).H t - i * len a)
       atTop (𝓝 ((D.onSeg a b).H t)) := by
-  have p := Clamp.limit_full h.full h.inner.le h.inner.left h.inner.right t
+  have p := Deg.FullOn.tendsto_penalty h.full h.inner.le h.inner.left h.inner.right t
   rw [h.inner.H_interval, sub_add_cancel] at p
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds p ?_ ?_
   · filter_upwards [eventually_ge_atTop 0] with i hi
@@ -124,7 +125,7 @@ lemma H_limit (t) :
   · filter_upwards [eventually_ge_atTop 0] with i hi
     refine sub_le_sub ?_ le_rfl
     rw [(h.outer_pen hi).H_le_iff]
-    exact fun _ hx => (Clamp.penalizeSeg h.full a b hi).score_le_H _ hx.1
+    exact fun _ hx => (Deg.FullOn.penalizeSeg h.full a b hi).score_le_H _ hx.1
 
 lemma limit :
     SLaw.CallDiffLimit (fun i => (D.penalizeSeg a b i).seg l r) (D.seg a b) := by

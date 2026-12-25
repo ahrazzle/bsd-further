@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Book.Window
-public import OAI.NumberTheory.RankCircuits.Tally.Foam
 public import OAI.NumberTheory.RankCircuits.Lens.LocalNat
 
 @[expose] public section
@@ -11,11 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
-open scoped Foam
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
@@ -31,9 +27,8 @@ theorem loss_fraction (h : k.Pane x) (Z) :
 section
 theorem fraction_val (h : k.Pane x) (c : z.G.R) :
     (k.fraction x * c).val =ₐ[z.G.v] x * c.val / k.len := by
-  unfold fraction
-  defoam z.G +sharp only [h]
-  ring
+  rw [fraction, div_mul_eq_mul_div]
+  xrtrop only [h]
 
 private theorem Short.count (h : k.Short x) :
     ∃ n : ℕˢ, k.T.Mod n ∧ 1 ≤ (n:ℝˢ) ∧ (n:ℝˢ)*x ≤ k.len ∧

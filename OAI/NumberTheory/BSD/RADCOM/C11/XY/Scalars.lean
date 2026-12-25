@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.High
@@ -105,8 +106,8 @@ def ecBase [CodeFacts] : Base Γ KB where
   y_mem := evalT_mem sy_mem
   mul_mem hg hh := by rw [add_smul]; exact code_mul hg hh
   boost n hn S := by
-    obtain ⟨D,h,e,u,hu,hz⟩ := CodeFacts.code_boost (twist_theta n) (by omega) S
-    exact ⟨D,by omega,e,u,hu,hz⟩
+    obtain ⟨D, h, e, u, hu, hz⟩ := CodeFacts.code_boost (twist_theta n) (by omega) S
+    exact ⟨D, by omega, e, u, hu, hz⟩
 
 variable {A : Type} [CommRing A] [Algebra KB A]
 local notation "Y" => Spec KB A

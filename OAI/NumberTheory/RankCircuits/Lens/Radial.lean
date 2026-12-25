@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Projector
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx}
 
@@ -16,16 +16,12 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx}
 abbrev RadialView (X : C.Obj) := ℝˢ → (X ⟶ₕ X)
 
 namespace RadialView
-variable {X Y : C.Obj}
+variable {X : C.Obj}
 
 /-- Interval projector (for l≤r). -/
 def slice (P : RadialView X) (l r : ℝˢ) : X ⟶ₕ X := P r - P l
 
-def prod (P : RadialView X) (Q : RadialView Y) : RadialView (X ×ₕ Y) :=
-  fun y => (P y).prod (Q y)
-
 @[legal] theorem legal_slice : Legal (@slice G kx C) := by unfold slice; legal
-@[legal] theorem legal_prod : Legal (@prod G kx C) := by unfold prod; legal
 
 structure On (P : RadialView X) (a b : ℝˢ) : Prop where
   legal : Legal P
@@ -34,7 +30,7 @@ structure On (P : RadialView X) (a b : ℝˢ) : Prop where
   right : P b = Hom.id X
 
 namespace On
-variable {P : RadialView X} {Q : RadialView Y} {a b l r : ℝˢ} {s : Obs G}
+variable {P : RadialView X} {a b l r : ℝˢ} {s : Obs G}
 
 theorem comp_apply (h : P.On a b) (x y : ℝˢ) (z : X.El s) :
     P x (P y z) = P (min x y) z := by simpa using Hom.congr (h.comp x y) z
@@ -47,13 +43,6 @@ theorem of_le (h : P.On a b) (e : l ≤ a) : P l = 0 := by
 
 theorem of_ge (h : P.On a b) (e : b ≤ r) : P r = Hom.id X := by
   simpa [h.right,min_eq_right e] using h.comp r b
-
-theorem prod (h : P.On a b) (g : Q.On a b) : (P.prod Q).On a b := by
-  have := h.legal; have := g.legal
-  refine ⟨by legal, ?_, ?_, ?_⟩
-  · intro x y; ext <;> simp [RadialView.prod,h.comp_apply,g.comp_apply]
-  · ext <;> simp [RadialView.prod,h.left,g.left]
-  · ext <;> simp [RadialView.prod,h.right,g.right]
 
 theorem comm (h : P.On a b) (x y : ℝˢ) : (P x).comp (P y) = (P y).comp (P x) := by
   rw [h.comp,h.comp,min_comm]

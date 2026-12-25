@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Lazy.Movie
 
@@ -8,7 +9,6 @@ open NSA Growth
 
 namespace Drift.Movie
 open ScaleSeq Igneous Disk Curve
-set_option synthInstance.maxSize 4096
 variable {V : Disk scl} {T : Type} [AddCommGroup T]
 variable (q : Movie V T) (k : ℕˢ) (hk : k < kTop)
 include hk

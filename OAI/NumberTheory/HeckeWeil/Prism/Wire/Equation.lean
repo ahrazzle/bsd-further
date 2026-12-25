@@ -128,7 +128,6 @@ private lemma sandwich {w : ℝ} (hw : 0 < w) {DX DY : EReal}
   exact add_le_add_left sx _
 
 variable [Fintype R]
-variable [SaleAPI] [Price.ScoreRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 lemma stamp_price (h : 0 < v.W) :
@@ -173,7 +172,7 @@ def throw (x : Plane) (c l J : ℝ) := rexp ((amount (R := R) x J (v.t J + c) + 
 /-- Adjusted flash mass. -/
 def catchUp (x : Plane) (k J : ℝ) := rexp ((P.hubReal 1 (dial (R := R) x) J + (v.t J + k)) / v.w J)
 
-lemma equation [WidthRules] (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
+lemma equation (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
     ∀ᶠ J in atTop, 0 < v.w J →
       v.catchUp P x (v.B - v.b) J - v.catchUp P y (-v.B - -v.b) J ≤
       v.throw x v.B v.toll J - v.throw y (-v.B) (-v.toll) J := by

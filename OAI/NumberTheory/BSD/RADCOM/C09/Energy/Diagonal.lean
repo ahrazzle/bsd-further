@@ -20,10 +20,13 @@ variable (P Q : Profile G)
 
 /-- min(P/i, Q/(n+1−i)); zero denominators treated as infinity. -/
 def cell (n i : ℕ) : Profile G :=
-  let j := n+1-i
-  if i = 0 then Q.scale (j : ℝ)⁻¹
-  else if j = 0 then P.scale (i : ℝ)⁻¹
-  else P.scale (i : ℝ)⁻¹ ⊓ Q.scale (j : ℝ)⁻¹
+  let j := n + 1 - i
+  if i = 0 then
+    Q.scale (j : ℝ)⁻¹
+  else if j = 0 then
+    P.scale (i : ℝ)⁻¹
+  else
+    P.scale (i : ℝ)⁻¹ ⊓ Q.scale (j : ℝ)⁻¹
 
 lemma cell_zero (n : ℕ) :
     cell P Q n 0 = Q.scale (n+1 : ℝ)⁻¹ := by simp [cell]
@@ -34,10 +37,9 @@ lemma cell_last (n : ℕ) :
 /-- Prefix maximum. -/
 def row (n : ℕ) : ℕ → Profile G
   | 0 => cell P Q n 0
-  | k+1 => row n k ⊔ cell P Q n (k+1)
+  | k + 1 => row n k ⊔ cell P Q n (k + 1)
 
-def diagonal (n : ℕ) : Profile G :=
-  (row P Q n (n+1)).scale (n+1)
+def diagonal (n : ℕ) : Profile G := (row P Q n (n + 1)).scale (n + 1)
 
 variable (z : Z G)
 
@@ -53,7 +55,6 @@ lemma le_cell (t : ℝ) {n i : ℕ} (hi : i ≤ n+1) :
     rw [cell_last, P.scale_apply_of_nonneg (by positivity), ← div_eq_inv_mul,
       le_div_iff₀ (by positivity)]
     simp [Q.nonneg]
-  have hi0 : 0 < i := by omega
   have hj : 0 < n+1-i := by omega
   simp only [cell, ite_eq_right h, ite_eq_right hj.ne']
   rw [Profile.inf_apply, P.scale_apply_of_nonneg (by positivity),
@@ -235,8 +236,8 @@ namespace Model.Can
 variable {m : Model B G} {I : Band}
 
 /-- Square price is subadditive. -/
-theorem add {P Q : Profile G} {a b : ℝ} (hP : m.Can I P a) (hQ : m.Can I Q b) :
-    m.Can I (P+Q) (a+b) :=
+theorem add {P Q : Profile G} {a b : ℝ} (hP : m.Can I P a) (hQ : m.Can I Q b)
+    : m.Can I (P + Q) (a + b) :=
   ⟨hP.toLocal.add hQ.toLocal, Diagonal.bound_add hP hQ⟩
 
 end Model.Can

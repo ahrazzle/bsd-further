@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.RFlag
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grid
@@ -38,13 +39,13 @@ variable [W.Metric] {X : W.G.Ob}
 namespace Place
 
 /-- Successive stages of the lattice construction over a grid. -/
-structure Builds (v : W.Place) (A : W.C.Ob) (x : X.Flag) (g : Levels)
-    (B : Fin (g.n+1) → W.C.Ob) : Prop where
+structure Builds (v : W.Place) (A : W.C.Ob) (x : X.Flag) (g : Levels) (B : Fin (g.n + 1) → W.C.Ob)
+    : Prop where
   rflag : W.RFlag A x
   supports : g.Supports x
   start : B 0 = v.shift g.lo A
-  step (i : Fin g.n) :
-    B i.succ = W.join (v.panel g.lo (g i.succ) A (x.atCut (g i.succ))) (B i.castSucc)
+  step (i : Fin g.n)
+    : B i.succ = W.join (v.panel g.lo (g i.succ) A (x.atCut (g i.succ))) (B i.castSucc)
 
 variable {x : X.Flag} {g : Levels}
 

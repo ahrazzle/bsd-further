@@ -2,8 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Formula
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Atlas
-public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
@@ -15,7 +14,8 @@ Use the atlas polynomial at every prime, including bad primes.
 noncomputable section
 
 open Filter
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.HW OAI.NumberTheory.RankCircuits.DirSeries OAI.NumberTheory.RankCircuits.XL.Classic
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.HW
+  OAI.NumberTheory.RankCircuits.DirSeries OAI.NumberTheory.RankCircuits.XL.Classic
 open Complex
 open scoped Topology ComplexConjugate
 
@@ -29,7 +29,7 @@ structure Roots (A : Atlas) (p : Nat.Primes) where
   mul : α * β = A.det p / (p.val : ℂ)
   norm_α : ‖α‖ ≤ 1
   norm_β : ‖β‖ ≤ 1
-  im (k : ℕ) : (α^k + β^k).im = 0
+  im (k : ℕ) : (α ^ k + β ^ k).im = 0
 
 lemma roots (A : Atlas) (p : Nat.Primes) : Nonempty (Roots A p) := by
   let t : ℝ := A.trace p / Real.sqrt p.val
@@ -67,15 +67,14 @@ lemma roots (A : Atlas) (p : Nat.Primes) : Nonempty (Roots A p) := by
       rw [← ofReal_pow, ← ofReal_zero, ← ofReal_pow, ← ofReal_add]
       rfl
 
-
 variable {A : Atlas} (r : ∀ p, Roots A p)
 
 def table : Table where
-  a q := ((r q.p).α^q.k + (r q.p).β^q.k).re
+  a q := ((r q.p).α ^ q.k + (r q.p).β ^ q.k).re
   bound q := by
     apply (abs_re_le_norm _).trans
     apply (norm_add_le ..).trans
-    rw [norm_pow, norm_pow, show (2:ℝ) = 1+1 by norm_num]
+    rw [norm_pow, norm_pow, show (2 : ℝ) = 1 + 1 by norm_num]
     exact add_le_add (pow_le_one₀ (norm_nonneg _) (r _).norm_α)
       (pow_le_one₀ (norm_nonneg _) (r _).norm_β)
 
@@ -100,9 +99,8 @@ lemma agrees {tr : Nat.Primes → ℤ} (h : tr =ᶠ[cofinite] A.trace) :
     rw [← (r p).add]
     linear_combination -2*hm
 
-
 /-- Attenuation so `jac p s = sqrt(p) * p^(-(s+1))`. -/
-def jac (p : Nat.Primes) (s : ℂ) := exp (-(s+1/2)*logPrime p)
+def jac (p : Nat.Primes) (s : ℂ) := exp (-(s + 1 / 2) * logPrime p)
 
 lemma jac_lt (p : Nat.Primes) {s : ℂ} (hs : 1/2 < s.re) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖z * jac p s‖ < 1 := by
@@ -122,7 +120,6 @@ lemma jac_eq (p : Nat.Primes) (s : ℂ) :
   push_cast
   congr 1
   ring
-
 
 open Polynomial in
 lemma poly (p : Nat.Primes) (s : ℂ) :
@@ -149,23 +146,13 @@ lemma logsum {z : ℂ} (hz : ‖z‖ < 1) :
   · simp
   · exact False.elim (hn ⟨⟨_, n.succ_pos⟩, rfl⟩)
 
-
-variable {E : WeierstrassCurve ℚ}
-  (he : ∀ p : Nat.Primes,
-    let : Fact (Nat.Prime p.val) := ⟨p.property⟩
-    (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p)
-
-include he in
 lemma local_eq (p : Nat.Primes) {s : ℂ} (hs : 1/2 < s.re) :
-    localFactor E (s+1) p =
+    ((A.poly p).eval₂ (Int.castRingHom ℂ) ((p.val : ℂ)^(-(s+1))))⁻¹ =
       exp (∑' k, term (table r).coeff (s+1/2) (p,k)) := by
   have ha := jac_lt p hs (r p).norm_α
   have hb := jac_lt p hs (r p).norm_β
   have hn {z : ℂ} (h : ‖z‖ < 1) : 1-z ≠ 0 := sub_ne_zero.mpr (by rintro rfl; simp at h)
-  unfold localFactor
-  dsimp only
-  specialize he p
-  rw [he, poly r,
+  rw [poly r,
     (logsum ha |>.add (logsum hb) |>.congr_fun (g := fun k => term (table r).coeff
       (s+1/2) (p,k)) ?_).tsum_eq, exp_add, exp_neg, exp_neg,
     exp_log (hn ha), exp_log (hn hb), mul_inv]
@@ -176,37 +163,36 @@ lemma local_eq (p : Nat.Primes) {s : ℂ} (hs : 1/2 < s.re) :
     exp_nat_mul, jac, mul_pow, mul_pow, show PP.k (p,k) = k.val from rfl]
   ring
 
-
 variable {L : ℂ → ℂ}
 
-include he in
-lemma euler (h : Euler E L) {s : ℂ} (hs : 1/2 < s.re) :
+lemma euler (h : ∀ s : ℂ, 3/2 < s.re → L s = LSeries A.tune s) {s : ℂ} (hs : 1/2 < s.re) :
     L (s+1) = exp (total (table r).coeff (s+1/2)) := by
-  apply (h _ (by simp; linarith : 3/2 < (s+1).re)).unique
+  have hσ : 3/2 < (s+1).re := by simp; linarith
+  rw [h _ hσ]
+  apply (A.euler hσ).unique
   have ha := ((table r).coeff_abs (show 1 < (s+1/2).re by simp; linarith)).sum
   rw [total, ha.tsum_prod]
   unfold HasProd
-  simp_rw [local_eq r he _ hs, ← exp_sum]
+  simp_rw [local_eq r _ hs, ← exp_sum]
   exact (continuous_exp.tendsto _).comp ha.prod.hasSum
 
-include he in
-public theorem logarithm (h : Euler E L)
-    {tr : Nat.Primes → ℤ} (ht : tr =ᶠ[cofinite] A.trace) :
-    ∃ T : Table, Agrees T (pairTrace tr) ∧
+public theorem logarithm (h : ∀ s : ℂ, 3/2 < s.re → L s = LSeries A.tune s)
+    : ∃ T : Table, (∀ tr, tr =ᶠ[cofinite] A.trace → Agrees T (pairTrace tr)) ∧
       ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s := by
   let r := fun p => (roots A p).some
-  refine ⟨table r, agrees r ht, fun s hs => ?_⟩
-  have hh := euler r he h hs
-  have hne : L (s+1) ≠ 0 := hh.trans_ne (exp_ne_zero _)
+  refine ⟨table r, fun _ => agrees r, fun s hs => ?_⟩
+  have hh := euler r h hs
+  have hne : L (s + 1) ≠ 0 := hh.trans_ne (exp_ne_zero _)
   refine ⟨hne, ?_⟩
-  obtain ⟨u,hu,hu'⟩ := exists_between (show 1 < (s+1/2).re by simp; linarith)
-  have hd : HasDerivAt (fun z => total (table r).coeff (z+1/2)) (-(table r).tone s) s := by
-    simpa only [Table.tone, mul_one] using! (((table r).coeff_abs hu).hasDerivAt hu').comp s
-      ((hasDerivAt_id' s).add_const _)
-  have hd' : HasDerivAt (fun z => L (z+1))
-      (exp (total (table r).coeff (s+1/2)) * (-(table r).tone s)) s := by
+  obtain ⟨u, hu, hu'⟩ := exists_between (show 1 < (s + 1 / 2).re by simp; linarith)
+  have hd : HasDerivAt (fun z => total (table r).coeff (z + 1 / 2)) (- (table r).tone s) s := by
+    simpa only [Table.tone, mul_one] using!
+      (((table r).coeff_abs hu).hasDerivAt hu').comp s ((hasDerivAt_id' s).add_const _)
+  have hd' : HasDerivAt
+      (fun z => L (z + 1))
+      (exp (total (table r).coeff (s + 1 / 2)) * (- (table r).tone s)) s := by
     refine hd.cexp.congr_of_eventuallyEq ?_
-    filter_upwards [(half_open _).mem_nhds hs] with z hz using euler r he h hz
+    filter_upwards [(half_open _).mem_nhds hs] with z hz using euler r h hz
   rw [logDeriv_apply, ← deriv_comp_add_const, hd'.deriv, ← hh, mul_div_cancel_left₀ _ hne]
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy.Elliptic

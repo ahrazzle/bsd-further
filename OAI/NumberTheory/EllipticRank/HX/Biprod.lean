@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.HPerm
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Harp.UnionObj
 
@@ -52,7 +51,6 @@ end OAI.NumberTheory.RankCircuits.Harp.UnionObj
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}}
 
@@ -73,8 +71,6 @@ def powSum (X : C.Obj) (I J : NSA.Obj.{0}) [G.Small I] [G.Small J] :
       rcases UnionObj.cases z with (⟨i,rfl⟩ | ⟨j,rfl⟩) <;> simp (disch := licit)) (by
       intro x
       apply El.ext <;> ext <;> simp (disch := licit))
-
-@[legal] theorem legal_powSum : Legal (@powSum G kx C) := by unfold powSum; legal
 
 section
 variable [G.Small I] [G.Small J] {X : C.Obj}
@@ -109,11 +105,6 @@ variable [G.Small I] [G.Small J] {X : C.Obj}
     ((X.powProd I J).symm x).eval z = (x.eval (ifst z)).eval (isnd z) := by
   nth_rw 1 [← ipair_eta z]
   rw [← powProd_eval, Iso.apply_symm_apply]
-
-end
-
-section
-variable [G.Small I] {J : I ⟶ᵢ fixed (Type)} [∀ i, G.Small (J i)] {X : C.Obj}
 
 end
 
@@ -192,11 +183,6 @@ def powUnit (X : C.Obj) : X.pow (fixed Unit) ≃ₕ X where
     intro x; ext i
     have : i = std () := by standardize; rfl
     subst i; simp) (by intro; simp)
-
-@[legal] theorem legal_powUnit : Legal (@powUnit G kx C) := by unfold powUnit; legal
-
-@[simp] theorem powUnit_apply {X : C.Obj} (x : (X.pow (fixed Unit)).El s) :
-    X.powUnit x = x.eval (std ()) := rfl
 
 end Obj
 end OAI.NumberTheory.RankCircuits.HX

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Roll
@@ -72,8 +73,10 @@ namespace Knob
 variable (h : Knob) (v : Spot K none)
 
 def loc : Amp (GL2 v.F) :=
-  if d : v.deg = 1 then h.real.push (v.realG d).symm
-  else h.complex.push (v.cplxG (v.arch_cases.resolve_left d)).symm
+  if d : v.deg = 1 then
+    h.real.push (v.realG d).symm
+  else
+    h.complex.push (v.cplxG (v.arch_cases.resolve_left d)).symm
 
 lemma loc_real (d : v.deg = 1) : h.loc v = h.real.push (v.realG d).symm :=
   dite_eq_left d

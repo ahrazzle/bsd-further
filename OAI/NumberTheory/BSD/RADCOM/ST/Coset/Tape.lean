@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.BoxProfile
@@ -19,15 +20,16 @@ structure TapeLaws (w ρ : ℝ) (i : Intensity G) (K : Profile G → L) : Prop w
   bot : len (⊥ : L) = 0
   sup (P Q) : K (P ⊔ Q) = K P ⊓ K Q
   lip (P Q) : d1 (K P) (K Q) ≤ ρ * i.δ P Q
-  frame {B : Box} {P} (hB : B.mass = w) (hP : P ≤ B.profile) :
-    len (K P) = ρ * (w - i.m P)
-  separate {n : ℕ} (B : Fin n → Box) (disj : Pairwise (fun j k => (B j).Disj (B k).band))
-    (mass : ∑ j, (B j).mass = w) (x : L) (hx : ∀ j, x ≤ K (B j).profile) : x ≤ ⊥
+  frame {B : Box} {P} (hB : B.mass = w) (hP : P ≤ B.profile) : len (K P) = ρ * (w - i.m P)
+  separate
+    {n : ℕ} (B : Fin n → Box) (disj : Pairwise (fun j k => (B j).Disj (B k).band))
+    (mass : ∑ j, (B j).mass = w)
+    (x : L) (hx : ∀ j, x ≤ K (B j).profile)
+    : x ≤ ⊥
 
 namespace TapeLaws
 
-variable {w ρ : ℝ} {i : Intensity G} {K : Profile G → L}
-    (laws : TapeLaws w ρ i K)
+variable {w ρ : ℝ} {i : Intensity G} {K : Profile G → L} (laws : TapeLaws w ρ i K)
 
 include laws
 

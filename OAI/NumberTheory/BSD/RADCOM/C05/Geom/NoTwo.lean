@@ -11,7 +11,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 
 /-- Doubling is injective on each object. -/
-def NoTwo (C : Sheet) : Prop :=
-  ∀ (X : C.Ob), ∀ x ∈ X.full, x + x = 0 → x = 0
+def NoTwo (C : Sheet) : Prop := ∀ (X : C.Ob), ∀ x ∈ X.full, x + x = 0 → x = 0
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

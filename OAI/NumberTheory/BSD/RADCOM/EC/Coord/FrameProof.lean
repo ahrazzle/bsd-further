@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.FrameAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
+public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandBasis
 
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.External
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Factors
@@ -14,28 +14,19 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagonalPrime
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
 
 /-! # Conditioned frames on all widths
 
 First finite axes: diagonal by tensor products, general by isogeny.
-Then global axes, and assemble `FrameAPI`.
+Then global axes.
 -/
-
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open CategoryTheory AG AG.Space Filter
 
 variable (E : Curve)
-
-
-lemma good_color (a : Color) {p} (hp : E.Good p) : (a.curve E).Good p := by
-  cases a
-  · exact hp
-  · refine ⟨hp.1,?_⟩
-    change ¬(p.val : ℤ) ∣ -4
-    rw [dvd_neg]
-    exact_mod_cast Nat.not_dvd_of_pos_of_lt (by decide : 0 < 4) hp.1
 
 lemma color_clip (a : Color) (r : RP) {x} (hx : 1 ≤ x) :
     (a.curve E).clip r x ≤ E.clip r x := by
@@ -43,15 +34,15 @@ lemma color_clip (a : Color) (r : RP) {x} (hx : 1 ≤ x) :
   | none => exact le_rfl
   | some p =>
     by_cases hp : E.Good p
-    · rw [clip_good _ (good_color E a hp), E.clip_good hp]
+    · rw [clip_good _ (hp.color a), E.clip_good hp]
     · rw [E.clip_bad hp]
       exact clip_le _ _ hx
 
-lemma unary_const [BandBasis] [BandAPI] (a : Color) {w : ℝ} (hw : 0 < w) :
+lemma unary_const (a : Color) {w : ℝ} (hw : 0 < w) :
     ∃ C : ℝ, w ≤ C ∧ ∀ D n : ℕ, (n : ℝ) = D^2 * w → ∀ ⦃r⦄ (v : Abs r),
       ((a.curve E).bandFrame n).Loss v (n • (a.curve E).theta KB)
         (E.clip r (Real.exp (C * D))) := by
-  obtain ⟨c,hc,h⟩ := BandAPI.bound (a.curve E)
+  obtain ⟨c,hc,h⟩ := (a.curve E).exists_bandBound
   refine ⟨max w (c * √w), le_max_left .., fun D n hn r v => ?_⟩
   have h1 : 1 ≤ Real.exp (c * √n) := Real.one_le_exp (by positivity)
   refine ((h n r v).loss (zero_le_one.trans (one_le_clip _ _ h1))).mono
@@ -70,12 +61,11 @@ lemma nat_diag (hi : A.Integral True c) (hp : A.PosDef) (i) :
   obtain ⟨n,rfl⟩ := Int.eq_ofNat_of_zero_le hb'.le
   exact ⟨n, by exact_mod_cast hb', by exact_mod_cast hb⟩
 
-
-lemma dim_diagonal [WidthRank] (hi : A.Standard True c) (hp : A.PosDef)
+lemma dim_diagonal (hi : A.Standard True c) (hp : A.PosDef)
     (hd : A.Diagonal) (n : ι → ℕ) (hn : ∀ i, (n i : ℝ) = A.diagonal i) :
     Module.finrank KB (E.width kbI c A).sects = ∏ i, n i := by
   apply (Nat.cast_injective (R := ℝ))
-  rw [WidthRank.finrank E kbI hi A.on_univ (hp.posDefOn _), Nat.cast_prod]
+  rw [E.finrank_width kbI hi A.on_univ (hp.posDefOn _), Nat.cast_prod]
   have ed : (A.restr Finset.univ).det = A.det :=
     A.det_select (Equiv.subtypeUnivEquiv Finset.mem_univ)
   rw [ed, hd.eq_diag, HMat.det_diag]
@@ -87,9 +77,6 @@ lemma width_diagonal (hd : A.Diagonal) (n : ι → ℕ) (hn : ∀ i, (n i : ℝ)
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← hn, Int.floor_natCast, natCast_zsmul, Line.pull_nsmul]
   rfl
-
-
-variable [BandBasis] [BandAPI] [WidthRank]
 
 lemma factor_diagonal
     (ha : ∀ᶠ D in divFilter, (D^2 • A).Doubled True c)
@@ -110,7 +97,7 @@ lemma factor_diagonal
   choose n hn en using nat_diag wi.integral wp
   have en' (i) : (n i : ℝ) = D^2 * A.diagonal i := by
     rw [en, eW, HMat.diagonal_smul]
-  have := WidthRank.finite E kbI c W
+  have := E.finite_width kbI c W
   let F := fun i => ((c i).curve E).bandFrame (n i)
   have eg {r} (v : Abs r) := Frame.external_good
     (F := F) (width_diagonal E (c := c) wd n en)
@@ -133,8 +120,6 @@ lemma factor_diagonal
       _ ≤ _ := by
         rw [mul_comm]
         exact mul_le_mul_of_nonneg_right (le_max_left ..) (by positivity)
-
-variable [CubeLaw] [UnaryCover] [UnaryDeck]
 
 lemma factor_finite
     (ha : ∀ᶠ D in divFilter, (D^2 • A).Doubled True c)
@@ -172,7 +157,7 @@ lemma factor_finite
   have hi : kbI.isSome → iField ≤ iField := fun _ => le_rfl
   exact Frame.Cert.isogeny hm
     (UnaryAux.fibers_pi (fun i => (c i).curve E) KB (by exact_mod_cast hm.ne'))
-    (UnaryDeck.pi _ _) (E.lin_additive ..) (E.lin_additive ..) he
+    (deckFacts_pi _ _) (E.lin_additive ..) (E.lin_additive ..) he
     (E.over_lin kbI c c hi _) (E.over_lin kbI c c hi _)
     (E.over_width kbI c hi _) (E.width_canonical ..) hD
     (hf.iso (E.over_width kbI c hi _)
@@ -193,8 +178,7 @@ lemma split_comap {X Y : Space KB} {p : X ⟶ Y} {q : Y ⟶ X} {L : Line Y}
 
 variable {A : HMat ℕ} {s : Finset ℕ}
 
-lemma exists_frames [BandBasis] [BandAPI] [WidthRank] [CubeLaw] [UnaryCover] [UnaryDeck]
-    (ha : A.Width s) (hp : A.PosDefOn s) :
+lemma exists_frames (ha : A.Width s) (hp : A.PosDefOn s) :
     ∃ f, E.FramesOK A s f := by
   suffices Frame.Factor E (fun D => E.dLine D A) s.card 1 from this.good
   have e (D : ℕ) : (D^2 • A).restr s = D^2 • (A.restr s) := by
@@ -224,8 +208,7 @@ lemma ok_zero : E.FramesOK 0 s (E.frame 0) := by
       (E.one_le_clip _ (Real.one_le_exp (by positivity))),
     by simpa using one_le_pow₀ (by exact_mod_cast hD : 1 ≤ (D : ℝ)) (n := 2*s.card)⟩
 
-lemma ok_axis [BandBasis] [BandAPI] (i : ℕ) {w : ℝ} (hw : 0 < w)
-    (ha : (w • (QMat.unitRow i).sq).Width s) :
+lemma ok_axis (i : ℕ) {w : ℝ} (hw : 0 < w) (ha : (w • (QMat.unitRow i).sq).Width s) :
     E.FramesOK (w • (QMat.unitRow i).sq) s (E.frame (w • (QMat.unitRow i).sq)) := by
   have ed : (w • (QMat.unitRow i).sq).diagonal i = w := by
     simp [QMat.sq_unitRow, HMat.diagonal_diagId]
@@ -270,8 +253,6 @@ lemma ok_axis [BandBasis] [BandAPI] (i : ℕ) {w : ℝ} (hw : 0 < w)
     exact mul_le_mul hC (pow_le_pow_right₀ (by exact_mod_cast hD) (by omega))
       (by positivity) (hw.le.trans hC)
 
-variable [BandBasis] [BandAPI] [WidthRank] [CubeLaw] [UnaryCover] [UnaryDeck]
-
 lemma ok (ha : A.Width s) (hp : A.PosDefOn s) :
     E.FramesOK A s (E.frame A) := by
   by_cases hz : A = 0
@@ -282,19 +263,40 @@ lemma ok (ha : A.Width s) (hp : A.PosDefOn s) :
   exact E.frame_other ha hp hz (fun _ _ hw e => he ⟨_,_,hw,e⟩)
     (E.exists_frames ha hp)
 
-public theorem proveFrameAPI : FrameAPI where
-  ok E _ _ := E.ok
-  rank E A s ha hp := by
-    obtain ⟨C,_,hC⟩ := E.ok ha hp
-    filter_upwards [hC, divFilter.eventually_pos, ha.allowed.eventually_doubled_sq]
-      with D hf hD wi
-    have on : (D^2 • A).On s := by
-      rw [← Nat.cast_smul_eq_nsmul ℝ]; exact ha.on.smul _
-    have pos : (D^2 • A).PosDefOn s := by
-      rw [← Nat.cast_smul_eq_nsmul ℝ]; exact hp.smul (by positivity)
-    rw [hf.toFor.rank_proj, dLine, wLine, WidthRank.finrank E kbI wi.standard on pos,
-      ← Nat.cast_smul_eq_nsmul ℝ, HMat.smul_restr, HMat.det_smul,
-      Nat.card_eq_fintype_card, Fintype.card_coe, abs_of_nonneg (by positivity),
-      Nat.cast_pow, ← pow_mul, mul_comm]
+public theorem frame_rank (ha : A.Width s) (hp : A.PosDefOn s) :
+    ∀ᶠ D in divFilter, ((E.frame A D).frame.proj.rank : ℝ) =
+        (A.restr s).det * D ^ (2 * s.card) := by
+  obtain ⟨C, _, hC⟩ := E.ok ha hp
+  filter_upwards [hC, divFilter.eventually_pos, ha.allowed.eventually_doubled_sq]
+    with D hf hD wi
+  have on : (D ^ 2 • A).On s := by rw [← Nat.cast_smul_eq_nsmul ℝ]; exact ha.on.smul _
+  have pos : (D ^ 2 • A).PosDefOn s := by
+    rw [← Nat.cast_smul_eq_nsmul ℝ]; exact hp.smul (by positivity)
+  rw [hf.toFor.rank_proj, dLine, wLine, E.finrank_width kbI wi.standard on pos,
+    ← Nat.cast_smul_eq_nsmul ℝ, HMat.smul_restr, HMat.det_smul, Nat.card_eq_fintype_card,
+    Fintype.card_coe, abs_of_nonneg (by positivity), Nat.cast_pow, ← pow_mul, mul_comm]
+
+variable (h : A.Width s) (hp : A.PosDefOn s)
+
+include h hp
+
+public theorem frame_good : ∃ C : ℝ,
+      0 < C
+        ∧ ∀ᶠ D in divFilter,
+          (E.frame A D).Good E (E.dLine D A) s.card C D :=
+  E.ok h hp
+
+public theorem frame_for : ∀ᶠ D in divFilter, (E.frame A D).frame.For (E.dLine D A) := by
+  obtain ⟨_, _, H⟩ := E.frame_good h hp
+  exact H.mono fun _ hd => hd.toFor
+
+public theorem frame_over : ∀ᶠ D in divFilter, (E.frame A D).frame.Over iField := by
+  obtain ⟨_, _, H⟩ := E.frame_good h hp
+  exact H.mono fun _ hd => hd.toOver
+
+public theorem frame_loss_good {p} (hgood : E.Good p) : ∀ᶠ D in divFilter, ∀ v : Abs (some p),
+        (E.frame A D).frame.Loss v (E.dLine D A) 1 := by
+  obtain ⟨_, _, H⟩ := E.frame_good h hp
+  exact H.mono fun _ hd => hd.loss_good hgood
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

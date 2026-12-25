@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Buy
@@ -28,13 +29,14 @@ lemma sum_show {q : D → ℕ} (f : Pins q → ℚ) :
         funext fun i => funext (fun | false => rfl | true => h i)⟩)
     (by simp [ask, showPins])
 
-/-- Display by a local rational network. Each location may output a
-label in `P`. Scalar also allowed globally. -/
+/--
+Display by a local rational network. Each location may output a
+label in `P`. Scalar also allowed globally.
+-/
 def Display (M : Market) (q : M.A → ℕ) (P : Set ℚ) (r : Raw ℚ M.S) : Prop :=
   ∃ (c : ℚ) (f : M.S → r.X → Stock q → ℚ),
-    (∀ s x y, f s x y ∈ P) ∧
-    (∀ s x x' y y', r.lay.rel s x x' → M.Sees s y y' → f s x y = f s x' y') ∧
-    ∀ x, r.val x = c * ∑ y, ∏ s, f s x y
+    (∀ s x y, f s x y ∈ P) ∧ (∀ s x x' y y', r.lay.rel s x x' → M.Sees s y y' → f s x y = f s x' y')
+      ∧ ∀ x, r.val x = c * ∑ y, ∏ s, f s x y
 
 namespace Display
 

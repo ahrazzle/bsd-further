@@ -9,8 +9,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Near
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
-open scoped Classical
 
 open North
 
@@ -22,8 +20,7 @@ variable {x y : K}
 def Soft (S : Finset Nat.Primes) (r : ℝ) (x : K) : Prop :=
   ∀ ⦃p⦄, p ∈ S → ∀ a : Emb K, ‖via p (a x)‖ ≤ r
 
-def Calm (S : Finset Nat.Primes) (x : K) : Prop :=
-  ∀ ⦃p⦄, p ∈ S → ∀ a : Emb K, ‖via p (a x)‖ = 1
+def Calm (S : Finset Nat.Primes) (x : K) : Prop := ∀ ⦃p⦄, p ∈ S → ∀ a : Emb K, ‖via p (a x)‖ = 1
 
 namespace Soft
 
@@ -42,6 +39,9 @@ lemma add (hx : Soft S r x) (hy : Soft S r y) : Soft S r (x+y) :=
 
 lemma neg (hx : Soft S r x) : Soft S r (-x) :=
   fun _ p a ↦ by simpa using hx p a
+
+lemma sub (hx : Soft S r x) (hy : Soft S r y) : Soft S r (x-y) := by
+  rw [sub_eq_add_neg]; exact hx.add hy.neg
 
 lemma sum {ι} {s : Finset ι} {f : ι → K} (hr : 0 ≤ r) (h : ∀ i ∈ s, Soft S r (f i)) :
     Soft S r (∑ i ∈ s, f i) :=

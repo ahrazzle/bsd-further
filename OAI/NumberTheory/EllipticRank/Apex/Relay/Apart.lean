@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.ANG.Crossing
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -12,8 +12,7 @@ open Wind Set ANG
 
 variable {ι : Type} [Fintype ι]
 
-private def SplitOn (f : Face ι) (j : Sector ι) :=
-  j.carrier ⊆ side f ∨ j.carrier ⊆ side (-f)
+private def SplitOn (f : Face ι) (j : Sector ι) := j.carrier ⊆ side f ∨ j.carrier ⊆ side (-f)
 
 private lemma mesh_tiles (k : Sector ι) (D : Finset (Face ι)) :
     ∃ S : Finset (Sector ι), Apart S id ∧

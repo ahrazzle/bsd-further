@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Arrival
@@ -10,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 section
 variable {G : Scale} {x : ℝˢ}
@@ -73,7 +72,7 @@ theorem hi_mass (U) (h : z.main.Stable H pin U) :
 end Arrival
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o)
+variable {o : Output z} (d : Dawn o)
 include d
 
 lemma length_val (hL : L.Good pin) (hT : T.Good pin) (u) :

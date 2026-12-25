@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp Square HX Tunnel Crystal.Deck Harp.Instrument
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
@@ -32,7 +31,6 @@ end OAI.NumberTheory.RankCircuits.Archive
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res

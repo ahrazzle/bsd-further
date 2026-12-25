@@ -18,8 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Filter Set Topology OAI.NumberTheory.HeckeWeil.AR
 
 variable {ι : Type*} {L : ι → Type*} {X : Type*}
-variable {rep : (∀ i, L i) → X → Prop}
-  {d : ∀ i, Deg (L i) ℝ} {D : Deg X ℝ}
+variable {rep : (∀ i, L i) → X → Prop} {d : ∀ i, Deg (L i) ℝ} {D : Deg X ℝ}
 
 section
 variable {l : Filter ι}
@@ -41,30 +40,44 @@ lemma Relax.restrict (h : Relax l rep d D)
     obtain ⟨xs, s, e⟩ := lift hx.1 hx.2
     exact ⟨xs, s.rep, hx, s.ev.and e, s.lim⟩
 
+section Plus
+variable {V : Type*} [AddCommGroup V] [TopologicalSpace V] [IsTopologicalAddGroup V]
+variable {d : ∀ i, Deg (L i) V} {D : Deg X V} {f : ∀ i, L i → V} {F : X → V}
+
+/-- Recovery is invariant under continuous perturbations. -/
+lemma recover_plus {xs x} (lim : rep xs x → Tendsto (fun i => f i (xs i)) l (𝓝 (F x))) :
+    Recover l rep (fun i => (d i).plus (f i)) (D.plus F) xs x ↔ Recover l rep d D xs x := by
+  constructor
+  · exact fun h => ⟨h.rep, h.reg, h.ev, by simpa [plus] using h.lim.sub (lim h.rep)⟩
+  · exact fun h => ⟨h.rep, h.reg, h.ev, h.lim.add (lim h.rep)⟩
+
+lemma VRelax.plus [PartialOrder V] [IsOrderedAddMonoid V] (h : VRelax l rep d D)
+    (cont : ∀ {xs x}, rep xs x → Tendsto (fun i => f i (xs i)) l (𝓝 (F x))) :
+    VRelax l rep (fun i => (d i).plus (f i)) (D.plus F) where
+  lower {xs x s} hr ev ht := by
+    obtain ⟨hx, le⟩ := h.lower (s := s - F x) hr ev (by simpa [Deg.plus] using ht.sub (cont hr))
+    exact ⟨hx, sub_le_iff_le_add.mp le⟩
+  upper hx := (h.upper hx).imp fun _ => (recover_plus cont).mpr
+
+end Plus
+
 lemma Relax.plus (h : Relax l rep d D)
     {f : ∀ i, L i → ℝ} {F : X → ℝ}
     (bdd : ∃ c, ∀ᶠ i in l, ∀ ⦃x⦄, (d i).Reg x → f i x ≤ c)
     (cont : ∀ {xs x}, rep xs x → Tendsto (fun i => f i (xs i)) l (𝓝 (F x))) :
     Relax l rep (fun i => (d i).plus (f i)) (D.plus F) where
+  toVRelax := h.toVRelax.plus cont
   bdd := by
     obtain ⟨c, hc⟩ := h.bdd
     obtain ⟨b, hb⟩ := bdd
     exact ⟨c + b, (hc.and hb).mono fun _ hi _ hx => add_le_add (hi.1 hx) (hi.2 hx)⟩
-  lower r ev lim := by
-    have H := h.lower r ev <| (lim.sub (cont r)).congr' <|
-      .of_forall fun _ => add_sub_cancel_right _ _
-    exact ⟨H.1, sub_le_iff_le_add.mp H.2⟩
-  upper hx := by
-    obtain ⟨xs, s⟩ := h.upper hx
-    exact ⟨xs, s.rep, hx, s.ev, s.lim.add (cont s.rep)⟩
 
 end
 
 variable {u : Ultrafilter ι}
 
 section
-variable [∀ i, Lattice (L i)] [Lattice X] [∀ i, Bot (L i)]
-  {as' bs : ∀ i, L i} {a b : X}
+variable [∀ i, Lattice (L i)] [Lattice X] [∀ i, Bot (L i)] {as' bs : ∀ i, L i} {a b : X}
 
 lemma Relax.restrict_Icc
     (h : Relax u rep d D) (hl : RepLat rep)
@@ -107,7 +120,8 @@ lemma Relax.closed_of_graph [PseudoMetricSpace X] {l : Filter ι} [l.NeBot]
       (.of_forall fun n => (h.greatest (hx (φ n)).1).1)
   exact ⟨(h.lower' hm).1, hpt.trans (h.lower' hm).2⟩
 
-variable [∀ i, ValLat (L i)] [∀ i, OrderBot (L i)] [ValLat X] [OrderBot X]
+variable
+  [∀ i, ValLat (L i)] [∀ i, OrderBot (L i)] [ValLat X] [OrderBot X]
   {s : ∀ i, L i} {t : X} {r : ι → ℝ}
 
 lemma _root_.OAI.NumberTheory.BSD.RADCOM.ValCone.repLat {l : Filter ι} (hc : ValCone l s t rep r) :

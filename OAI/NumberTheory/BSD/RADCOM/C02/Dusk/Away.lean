@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.CellAPI
 import OAI.NumberTheory.RankCircuits.Momentum.Absolute
@@ -8,14 +9,12 @@ import OAI.NumberTheory.RankCircuits.Momentum.Absolute
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
-
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory
 open scoped RealInnerProductSpace Pointwise
 
 open Topology
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  {U : Set E}
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {U : Set E}
 
 lemma Away.open_ (h : Away U) : IsOpen U := h.cell.isOpen
 
@@ -29,7 +28,6 @@ lemma Away.nhds_zero (h : Away U) : Uᶜ ∈ 𝓝 (0:E) :=
     exact mt h.cell.closedAt_zero h.not_zero)
 
 variable [FiniteDimensional ℝ E]
-
 
 lemma exists_away_nhds {q : E} (hq : q ≠ 0) {V : Set E} (hv : V ∈ 𝓝 q) :
     ∃ U, Away U ∧ q ∈ U ∧ U ⊆ V := by
@@ -71,11 +69,9 @@ lemma exists_away_nhds {q : E} (hq : q ≠ 0) {V : Set E} (hv : V ∈ 𝓝 q) :
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-
 lemma ae_ne_zero : ∀ᵐ q ∂Λ E, q ≠ 0 := by
   rw [ae_iff]
   simpa using Λ_singleton_zero E
-
 
 lemma finite_away_zero (h : Uᶜ ∈ 𝓝 (0:E)) : Λ E U < ⊤ := by
   obtain ⟨r,hr,sub⟩ := Metric.mem_nhds_iff.mp h
@@ -93,7 +89,6 @@ lemma Away.int (h : Away U) (a : ℝ) :
 lemma Away.licit (h : Away U) (a : ℝ) :
     Licit (U.indicator (fun _ => a)) :=
   .of_int (h.int a)
-
 
 -- Same proof as Virtual.wall_null; repeat to avoid large dependencies.
 lemma ae_inner_ne {u : E} (hu : u ≠ 0) (b : ℝ) :

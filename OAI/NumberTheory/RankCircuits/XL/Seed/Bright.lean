@@ -21,8 +21,8 @@ open scoped ComplexOrder
 /-! Simultaneous nonvanishing at 1. -/
 
 private def Clears (E : Echo) (P : Prop) : Prop :=
-  ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ f (-1) = 0 ∧
-    ∀ s : ℂ, 1 < s.re → f s = E.L s * (if P then s-1 else 1)
+  ∃ f : ℂ → ℂ,
+    Differentiable ℂ f ∧ f (-1) = 0 ∧ ∀ s : ℂ, 1 < s.re → f s = E.L s * (if P then s - 1 else 1)
 
 private lemma shines (E : Echo) (hn : ∀ q, 0 ≤ E q)
     {f : ℂ → ℂ} (d : Differentiable ℂ f) (z : f (-1) = 0)
@@ -114,8 +114,8 @@ private lemma clears_tone (h : IsSmoothQuot t q) (χ : A →+ Phase) :
   rw [← echo_congr t H.χ _ (fun v hv ↦ c _ (Away.atom hv))]
   simpa [n,nh] using hecke_clears H s
 
-theorem IsSmoothQuot.tone_load (h : IsSmoothQuot t q) (χ : A →+ Phase) :
-    (echo t (χ.comp q)).Load (if χ = 0 then 1 else 0) := by
+theorem IsSmoothQuot.tone_load (h : IsSmoothQuot t q) (χ : A →+ Phase)
+    : (echo t (χ.comp q)).Load (if χ = 0 then 1 else 0) := by
   have := h.finite
   let := Fintype.ofFinite (A →+ Phase)
   refine bright_load _ ?_ (clears_tone h) χ

@@ -7,19 +7,17 @@ public import OAI.NumberTheory.RankCircuits.Lens.Rate
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 open RateGrid
 open scoped Tally
 
-variable {g G : Scale} {κC : HX.Sig G} {C : HX G κC} {s : Slot}
+variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {s : Slot}
 
 namespace RadialView
-variable {X Y : C.Obj}
+variable {X : C.Obj}
 
 /-- Horizontal length.
 Upper mesh integral of dimensions of radial prefix projections. -/
@@ -33,10 +31,8 @@ def hl' (P : RadialView X) (s : Slot) (U : X.Sub) : G.R :=
 
 @[legal] theorem legal_hl : Legal (@hl G _ C) := by unfold hl; legal
 
-@[legal] theorem legal_hl' : Legal (@hl' G _ C) := by unfold hl'; legal
-
 namespace On
-variable {P : RadialView X} {Q : RadialView Y} {U V : X.Sub}
+variable {P : RadialView X} {U V : X.Sub}
 
 theorem hl_sum (p : P.On s.a s.b) (U : X.Sub) :
     P.hl s U = (s.hrate G / N G) *

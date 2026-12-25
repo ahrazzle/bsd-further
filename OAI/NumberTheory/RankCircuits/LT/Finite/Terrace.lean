@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Haar
@@ -10,8 +11,8 @@ open Filter Topology
 
 namespace Amp
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {A B : Amp G} {K J : Subgroup G}
+variable
+  {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] {A B : Amp G} {K J : Subgroup G}
 
 lemma Avg.fixed_iff (h : A.Avg K) {f : G → ℂ} (hf : Continuous f) :
     A.act f = f ↔ ∀ g, ∀ k ∈ K, f (g*k) = f g := by

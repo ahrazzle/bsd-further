@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Hold
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Hold
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth ScaleSeq Square Igneous VF
-set_option synthInstance.maxSize 4096
 
 @[trop_unfold] abbrev lampWidth := wickRatio ^ 2
 

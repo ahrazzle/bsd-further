@@ -1,11 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Launch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
 public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Starting
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.Age.Measure
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-!
 # Launch: providing the multiscale search input
@@ -72,7 +74,7 @@ private lemma sq : s.step * s.step = s.W * s.deg :=
   mul_self_sqrt (mul_pos h.Wp h.dp).le
 
 private lemma wid : 2 * (s.step * (1/s.n)) ∈ Set.Ioc 0 0.54 := by
-  unfold step; money only [h.huge,h.dBox,h.Wbox]
+  unfold step; constructor <;> lcash only [h.huge, h.dBox.1, h.dBox.2, h.Wbox.1, h.Wbox.2]
 
 private lemma hull_dims :
     Dimensions (s.hull x) (x - s.step * (1/s.n))
@@ -89,7 +91,7 @@ private lemma hull_h : (s.hull x).h = s.step * (1 / s.n) := (h.hull_dims x).heig
 
 private lemma hull_mass : (s.hull x).mass ≤ s.W := by
   rw [(h.hull_dims x).mass]
-  money only [h.wid,h.Wbox]
+  lcash only [h.wid.1, h.wid.2, h.Wbox.1]
 
 private lemma hull_pos : 0 < (s.hull x).h := by
   rw [(h.hull_dims x).height]; exact mul_pos h.sp (one_div_pos.mpr h.np)
@@ -106,7 +108,7 @@ private lemma exp_mem (a : Coord g s.n) : s.expand x a ∈ s.rect x := by
     (h.hull_dims x).height,Set.mem_Ioc,add_lt_add_iff_left,add_le_add_iff_left,
     mul_lt_mul_iff_right₀ h.sp,mul_le_mul_iff_right₀ h.sp]
   exact ⟨a.xmem,⟨mul_pos h.sp (u_zero a).1,(u_zero a).2⟩,
-    fun i => by money only [u_succ a i,h.Rp]⟩
+    fun i => by constructor <;> lcash only [(u_succ a i).1, (u_succ a i).2, h.Rp]⟩
 
 private lemma expand_onto (r : Age (Fin g)) (hr : r ∈ s.rect x) : ∃ a, s.expand x a = r := by
   simp only [rect, Age.mem_rectangle,Band.oc,h.hull_lo,h.hull_hi,h.hull_h] at hr
@@ -313,14 +315,15 @@ private lemma atlas_ok (h : s.Basic) : b.atlas.Ok where
     | zero => contradiction
     | succ i =>
       simp only [atlas,Fin.cases_succ]
-      exact h.read_event ((b.spec l).front i _ (by money only [ht,h.Rp]))
+      exact h.read_event ((b.spec l).front i _ (by constructor <;> lcash only [ht.1, ht.2, h.Rp]))
         (fun _ => mul_le_mul_iff_right₀ h.Rp)
   rear l i hi t ht := by
     cases i using Fin.cases with
     | zero => contradiction
     | succ i =>
       simp only [atlas,Fin.cases_succ]
-      apply h.read_event ((b.spec l).rear i (s.label_seed _ _) _ (by money only [ht,h.Rp]))
+      apply h.read_event ((b.spec l).rear i (s.label_seed _ _) _ (by constructor <;> lcash only [ht.1,
+          ht.2, h.Rp]))
       rw [show s.R-s.R*(1-t) = s.R*t by ring]
       exact fun _ => mul_lt_mul_iff_right₀ h.Rp
   west_free I t hi ht small := by
@@ -335,7 +338,7 @@ private lemma atlas_ok (h : s.Basic) : b.atlas.Ok where
     | succ i =>
       simp only [atlas,Fin.cases_succ]
       apply b.charts.front_free _ (h.hull_mass _) (h.hull_pos _) s.color h.depth_le i _
-        (s.label_rat i) (s.label_inj i) _ (fun a => by money only [ht a,h.Rp])
+        (s.label_rat i) (s.label_inj i) _ (fun a => by constructor <;> lcash only [(ht a).1, (ht a).2, h.Rp])
       rw [← Finset.mul_sum, full,mul_one]
 
 /-- Initial clusters and deck at given scales. -/
@@ -426,15 +429,22 @@ private lemma coord_score (h : s.Ready) {x} {c : Cluster E g} (hc : s.Legal c)
 private lemma center_le (h : s.Ready) (x) :
     centerBase s.n x s.radius ≤ x := by
   unfold centerBase
-  exact sub_le_self _ (by pmoney h only)
+  exact sub_le_self _ (by lcash only [h.huge, h.g_le, h.rad.1, h.rad.2, h.N_lo])
 
 private lemma in_hull (h : s.Ready) (x) :
     s.span (centerBase s.n x s.radius) ≤ s.hull x := by
-  have lo : 1 ≤ s.step := by unfold Stage.step; pmoney h only
+  have lo : 1 ≤ s.step := by unfold Stage.step; lcash only [h.huge,
+      h.g_le, h.Wbox.1, h.Wbox.2, h.dBox.1, h.dBox.2]
   rw [Box.le_def, Band.le_def, (h.span _).lo, (h.span _).hi, (h.span _).height,
     h.hull_lo, h.hull_hi, h.hull_h]
   unfold centerBase
-  pmoney h only [lo]
+  have a : 2 * s.radius ≤ s.step * (1 / ↑s.n) := by
+    lcash only [h.rad.2, h.n_pow, lo, h.huge]
+  have b : 0 ≤ (1 - 1 / (2 * (s.n:ℝ))) * s.radius := by lcash only [h.pos, h.radp]
+  have c : (1 - 1 / (2 * (s.n:ℝ))) * s.radius ≤ s.radius :=
+    mul_le_of_le_one_left h.radp.le (sub_le_self _ (by positivity))
+  refine ⟨⟨?_, ?_⟩, ?_⟩ <;>
+    linarith only [a,b,c,h.radp]
 
 private def initial (s : Play E g) (b : s.Book) : Search.Target g s.n s.A.L :=
   fun l p t => canonical (s.card (b.seedGroup s.j l) p t)
@@ -444,7 +454,7 @@ private lemma high_eq (s : Play E g) (b : s.Book) (l p t z) :
       s.hit z (s.card (b.seedGroup s.j l) p t) := by
   rw [initial, canonLift_canonical, cut_canonical]; rfl
 
-private lemma input [Bins] (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
+private lemma input (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
     Search.Input s.j b.atlas (canonLift s.G) z (s.price z)
       (s.peak (b.deck s.j) z) (initial s b) where
   atlas := b.atlas_ok h.toBasic
@@ -478,15 +488,17 @@ private lemma input [Bins] (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
 
 end Play
 
-public theorem launch [AngleAPI.{1,0}] [Bins] : Launch where
-  prepare s h ε he := by
-    obtain ⟨x,hx⟩ := s.start ε he
-    obtain ⟨b,hb⟩ := h.book x
-    refine ⟨b.plan,fun j ready =>
-      ⟨b.usable j,b.tor j,fun hz => ⟨_,Play.input ready b hz⟩,?_⟩⟩
-    apply hx j ready (b.usable j) (b.tor j)
-    intro c hc
-    obtain ⟨_,rfl⟩ := b.deck_mem.mp hc
-    exact (Play.center_le ready _).trans (hb _)
+/-- Initial decks for all scales that are ready at the stage. -/
+public theorem Stage.Basic.prepare [AngleAPI.{1,0}] {E : Curve} {g} {s : Stage E g} (h : s.Basic)
+    (ε : (Axis g → ℕ) → ℝ) (he : ∀ j, 0 < ε j) :
+    ∃ p : Plan s, ∀ j, (s.play j).Ready → (s.play j).Starts p (ε j) := by
+  obtain ⟨x,hx⟩ := s.start ε he
+  obtain ⟨b,hb⟩ := h.book x
+  refine ⟨b.plan,fun j ready =>
+    ⟨b.usable j,b.tor j,fun hz => ⟨_,Play.input ready b hz⟩,?_⟩⟩
+  apply hx j ready (b.usable j) (b.tor j)
+  intro c hc
+  obtain ⟨_,rfl⟩ := b.deck_mem.mp hc
+  exact (Play.center_le ready _).trans (hb _)
 
 end OAI.NumberTheory.BSD.RADCOM.Find

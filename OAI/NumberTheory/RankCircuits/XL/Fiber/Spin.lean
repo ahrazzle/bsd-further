@@ -16,7 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 
 open Analytic North Silk Auto
-open North.Over
 open Nat (Primes)
 open Analytic.FieldChart (stopDelta stopDelta_eq)
 
@@ -29,11 +28,11 @@ abbrev Reel (q : Primes) := ↥(det.ker : Subgroup (Kq q))
 
 namespace Reel
 
-def turn : Reel q := ⟨GL2.turn,det_turn⟩
+def turn : Reel q := ⟨GL2.turn, det_turn⟩
 
-def upper (z : ℤ_[q]) : Reel q := ⟨_,det_upper z⟩
+def upper (z : ℤ_[q]) : Reel q := ⟨_, det_upper z⟩
 
-def lower (z : ℤ_[q]) : Reel q := ⟨_,det_lower z⟩
+def lower (z : ℤ_[q]) : Reel q := ⟨_, det_lower z⟩
 
 variable (g : Reel q)
 
@@ -43,7 +42,7 @@ end Reel
 
 /-- Deck action, supported at q. -/
 def helm : Reel q →* CX where
-  toFun g := ⟨hereK q g.1,1,by rw [map_one, dpos_hereK, Reel.det]; simp⟩
+  toFun g := ⟨hereK q g.1, 1, by rw [map_one, dpos_hereK, Reel.det]; simp⟩
   map_one' := Duo.ext (map_one _) rfl
   map_mul' _ _ := Duo.ext (map_mul (hereK q) _ _) (mul_one _).symm
 
@@ -71,8 +70,7 @@ lemma Deck.wind_det {n} {a : CX} (h : a ∈ deck n) (q : Primes) :
   (KA.det_apply ..).symm.trans (congrFun (Deck.det h) q)
 
 /-- The spin translates of the canonical sail. -/
-def whirl (g : Reel q) : Sail q :=
-  (mast q).push (helm_harbor g)
+def whirl (g : Reel q) : Sail q := (mast q).push (helm_harbor g)
 
 lemma whirl_w (x) : (whirl g).w x = glow q (helm g⁻¹ • x) := by
   rw [map_inv]; rfl

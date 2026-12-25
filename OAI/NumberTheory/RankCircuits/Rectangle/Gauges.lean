@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Tail
@@ -10,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth
-
-set_option synthInstance.maxSize 4096
 
 open Classical
 
@@ -56,8 +55,6 @@ variable {J : NSA.Obj.{0}}
   ★(fun σ => Matrix.diagonal (fun l => f (label l) σ ^ k l))
 
 end Params
-
-open HX
 
 /-- Gauge correction on a raw trial, by inverse powers of lifted units. -/
 structure Gauges (z : Plates true) : Prop where

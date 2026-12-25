@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Root
@@ -8,12 +9,9 @@ public import OAI.NumberTheory.RankCircuits.MW.Mill.Bill
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Tally
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
@@ -67,7 +65,8 @@ theorem kol (q : k.I → G.R) (lq : Legal q) (mq : ∀ i, q i ≼ₐ[z.b] 1) (U)
     cash
   have : Legal F := c.legal_flags
   simp only [eq]
-  tally_trop +ring only [c.moment q lq mq U, c.moment q lq mq ⊤]
+  atom_sum
+  trop only [atomized% (c.moment q lq mq U), atomized% (c.moment q lq mq ⊤)]
 
 theorem pair_flag (q : k.I → G.R) (lq : Legal q) (mq : ∀ i, q i ≼ₐ[z.b] 1)
     {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1) {X} (hx : X.Within a 0) :
@@ -81,7 +80,8 @@ theorem pair_flag (q : k.I → G.R) (lq : Legal q) (mq : ∀ i, q i ≼ₐ[z.b] 
   · simp only [z.defect_eq,sup_comm _ (X.cut t)]
     exact Or.inr ⟨c.kol q lq mq _,by rtrop⟩
   · left
-    tally_cash
+    atom_sum
+    cash
 
 variable {H E : Levy V} {bank : G.R}
 
@@ -99,7 +99,7 @@ theorem interaction {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1)
       focus_sum; intro i
       have e := (c.kol (k.t (c.addr i)) (by legal) (fun _ => (c.good.t ..).2)
         (z.refCut i)).mul_left (show z.M/2 ≼ₐ[z.b] 1 by trop)
-      trop +ring only [e]
+      trop only [e]
     _ =ₐ[z.b] _ := by
       unfold Kite.interaction
       focus_sum +swap [Scale.sum (I := k.I)]
@@ -107,7 +107,8 @@ theorem interaction {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1)
       simp only [c.good.comm _ j]
       have e := (c.pair_flag (k.t j) (by legal) (fun _ => (c.good.t ..).2) p m (hf j)).mul_left
         (c.good.w j).2
-      tally_trop +ring only [e]
+      atom_sum
+      trop only [atomized% e]
 
 theorem chi_lower (pay : z.PaysFor H E bank) {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1)
     (hf : ∀ i, (F i).Within a 0) :
@@ -131,7 +132,8 @@ structure StairFlag (z : Mill B V) (v : G.R) (l : ℝˢ) (X : V.Flag) : Prop whe
 include z in
 theorem sale_top : z.sale ⊤ = 0 := by
   simp only [sale,z.energy_top,Book.kol,top_sup_eq, Good.len z]
-  tally_cash
+  atom_sum
+  cash
 
 namespace Code
 
@@ -163,7 +165,8 @@ theorem earn : z.chi ≤ₐ[z.b] k.bid * (-E.cost X + k.hit F X) := by
     rw [sale_top, E.top, sub_zero, sub_zero]
     exact Or.inr ⟨c.sale pay (st.cheap ht.1 ht.2),by trop only [ht,st.small]⟩
   · left
-    tally_cash
+    atom_sum
+    cash
 
 theorem prox {Y} (hy : Y.Within l 0) :
     k.potential F H X ≤ₐ[z.b] k.potential F H Y := by
@@ -177,8 +180,9 @@ theorem prox {Y} (hy : Y.Within l 0) :
   · rename_i ht
     refine Or.inr ⟨?_,by trop only [ht,st.small]⟩
     rw [Quad.weight_eq l ml ht.1 ht.2, z.defect_eq, z.defect_eq]
-    tally_trop +ring only [c.det (X.cut t),c.det (Y.cut t),
-      pay.height (X.cut t),pay.height (Y.cut t),st.det ht.1 ht.2 (Y.cut t)]
+    atom_sum
+    trop only [atomized% (c.det (X.cut t)), atomized% (c.det (Y.cut t)),
+      pay.height (X.cut t), pay.height (Y.cut t), atomized% (st.det ht.1 ht.2 (Y.cut t))]
   · rename_i ht
     left
     have eq : X.cut t = Y.cut t := by

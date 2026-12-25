@@ -8,19 +8,15 @@ public import OAI.NumberTheory.RankCircuits.SQ.Sweep.Offset
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (q : Sweep k I)
-variable [Soundness]
 
 def face (i) := q.rail (q.wall_mark i) (q.wall_ok i)
 
@@ -35,8 +31,7 @@ variable (i : I)
 abbrev best (X : (z.X (q.s i)).Sub) (M : (k.screen (q.s i)).Sub) :=
   (k.cog (q.good_f i)).Best (k.read (q.s i) X) M
 
-/-- Variant of `Correction.Wheel.schedule` with external-to-the-chain
-parameters (the legal family needed for Varying Flags). -/
+/-- Choose a legal family of stores on the same grid, optimal at each cut. -/
 theorem stores (T : B → q.Card i) (grid : ∀ b, (T b).On (q.face i).grid)
     (l : Legal T) :
     ∃ M : B → q.Store i,

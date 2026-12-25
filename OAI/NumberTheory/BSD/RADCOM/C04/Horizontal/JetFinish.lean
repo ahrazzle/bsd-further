@@ -3,10 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLocal
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Contact
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Frob
-import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Finite
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Depth
-
-set_option maxHeartbeats 80000
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
@@ -15,33 +12,6 @@ section Ranks
 open Sheet Coh Mold Filter
 
 variable {ι : Type}
-
-/-! Finite meet inside an ambient. -/
-section
-variable {C : Sheet}
-
-private def branch (U : C.Cut) (f : ι → C.Cut) (s : Finset ι) :=
-  meets U (fun i : ↥s => f i)
-
-private lemma le_branch {X U : C.Cut} {f : ι → C.Cut} {s : Finset ι} :
-    X ≤ branch U f s ↔ X ≤ U ∧ ∀ i ∈ s, X ≤ f i := by
-  simp [branch, le_meets_fin_iff]
-
-private lemma branch_le (U : C.Cut) (f : ι → C.Cut) (s : Finset ι) : branch U f s ≤ U :=
-  meets_fin_le_self ..
-
-private lemma branch_all [Fintype ι] (U : C.Cut) (f : ι → C.Cut) :
-    branch U f Finset.univ = meets U f :=
-  eq_of_forall_le_iff fun _ => by simp [le_branch, le_meets_fin_iff]
-
-private lemma branch_empty (U : C.Cut) (f : ι → C.Cut) :
-    branch U f ∅ = U :=
-  eq_of_forall_le_iff fun _ => by simp [le_branch]
-
-private lemma branch_insert [DecidableEq ι] (U : C.Cut) (f : ι → C.Cut) (s : Finset ι) (i : ι) :
-    branch U f (insert i s) = branch U f s ⊓ f i :=
-  eq_of_forall_le_iff fun _ => by rw [le_branch, le_inf_iff, le_branch, Finset.forall_mem_insert]; tauto
-end
 
 variable (W : Coh) [W.Coords] {E : Curve} (t : ℝ) [Fintype ι]
   {P : ι → E.Point KB} {p : Nat.Primes} {F : NF}
@@ -66,8 +36,7 @@ private lemma each (hb : ∑ i, max (b i) 0 < w) (i : ι) : b i ≤ w :=
 local notation "U" => fun i => bud W t w p h (P i) (b i)
 
 section Small
-variable [RowLocal.{0}]
-  (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hi : Function.Injective P)
+variable (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hi : Function.Injective P)
   (hc : ∀ x : Abs (some p), ∀ i j, i ≠ j → E.contact x (P i - P j) = 0)
   (hb : ∑ i, max (b i) 0 < w)
 include hp hP hi hc hb
@@ -79,7 +48,7 @@ private lemma split_sector (s : Sector F p) (i : ι) :
   classical
   choose! M hfield hunit he using
     fun D (hD : ∑ i, usize (b i) D < usize w D) =>
-      RowLocal.stack E hP hp (Finset.mem_singleton_self p) s.lift hi (hc _) hD
+      E.jetRows_stack hP hp (Finset.mem_singleton_self p) s.lift hi (hc _) hD
   refine ⟨fun D => (M D).submatrix _root_.id (fun l => ⟨i,l⟩), ?_, ?_, ?_⟩
   · refine (local_of_one ?_).2
     filter_upwards [size_stack hb] with D hD k l
@@ -94,11 +63,11 @@ private lemma split_sector (s : Sector F p) (i : ι) :
     refine (congrArg (fun N => N ⟨j,k⟩ ⟨i,l⟩) (he D hD)).trans ?_
     simp [hj]
 
-variable [JetRowThm] (hh : 0 ≤ h)
+variable (hh : 0 ≤ h)
 include hh
 
-private lemma onto_branch {s : Finset ι} {i : ι} (hs : i ∉ s) :
-    (seedling W t w p h F (P i) (b i)).map (branch ((v).red h A).full U s) =
+private lemma onto_fmeet {s : Finset ι} {i : ι} (hs : i ∉ s) :
+    (seedling W t w p h F (P i) (b i)).map (fmeet ((v).red h A).full s U) =
       ((v).red h (plane W (b i))).full := by
   apply le_antisymm (by wt)
   rw [← W.sup_part_sector F ((v).local_red hh _) le_rfl]
@@ -106,26 +75,26 @@ private lemma onto_branch {s : Finset ι} {i : ι} (hs : i ∉ s) :
   obtain ⟨B, hm, e, z⟩ := split_sector hp hP hi hc hb x i
   rwₒ [W.part_full, ← Rules.split W hh local_mat hm e, ← seedling_inv W t,
     Arr.comp_assoc, Arr.im_comp]
-  refine Arr.map_mono _ (le_branch.mpr ⟨by wt, fun j hj => ?_⟩)
+  refine Arr.map_mono _ (le_fmeet_iff.mpr ⟨by wt, fun j hj => ?_⟩)
   rw [bud_ker W t hp hh (hP j) (each hb j)]
   rwₒ [Arr.ker, ← Arr.map_le_iff_le_comap, ← Arr.im_comp, ← Arr.comp_assoc, seedling_inv,
     Rules.annihilate W hh local_mat hm (z j (by rintro rfl; contradiction))]
   simp
 
 private lemma charge_small (s : Finset ι) :
-    W.charge (branch ((v).red h A).full U s) = h * (w - ∑ i ∈ s, max (b i) 0) := by
+    W.charge (fmeet ((v).red h A).full s U) = h * (w - ∑ i ∈ s, max (b i) 0) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
     have hw : 0 ≤ w := le_trans (Finset.sum_nonneg (fun _ _ => le_max_right ..)) hb.le
-    rw [branch_empty, W.charge_full, (v).d_red hh (W.bundle_unary ..), W.place_weight,
+    rw [fmeet_empty, W.charge_full, (v).d_red hh (W.bundle_unary ..), W.place_weight,
       W.r_unary, max_eq_left hw, Finset.sum_empty, sub_zero, one_mul]
   | insert i s hs ih =>
-    have e := congrArg W.charge (onto_branch W t hp hP hi hc hb hh hs)
-    rw [W.charge.map_eq_gap (by rw [src_seedling]; exact branch_le ..), Sheet.Charge.gap, ih,
+    have e := congrArg W.charge (onto_fmeet W t hp hP hi hc hb hh hs)
+    rw [W.charge.map_eq_gap (by rw [src_seedling]; exact fmeet_le_self ..), Sheet.Charge.gap, ih,
       ← bud_ker W t hp hh (hP i) (each hb i), W.charge_full, (v).d_red hh (plane_bundle ..),
       W.place_weight, one_mul, W.r_literal_unary] at e
-    rw [branch_insert, Finset.sum_insert hs]
+    rw [fmeet_insert, inf_comm, Finset.sum_insert hs]
     linarith only [e]
 end Small
 
@@ -149,39 +118,36 @@ private lemma limit_left (h w : ℝ) :
   have ht : Tendsto (fun z => z) (𝓝[<] w) (𝓝 w) := tendsto_id.mono_left nhdsWithin_le_nhds
   simpa only [sub_self, mul_zero] using (ht.const_sub w).const_mul h
 
-variable [JetRowThm]
-
-private lemma charge_meets [RowLocal.{0}]
-    (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h)
+private lemma charge_meets (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h)
     (hc : ∀ x : Abs (some p), ∀ i j, i ≠ j → E.contact x (P i - P j) = 0) :
-    W.charge (meets ((v).red h A).full U) =
+    W.charge (fmeet ((v).red h A).full Finset.univ U) =
       h * max (w - ∑ i, max (b i) 0) 0 := by
   let F := Finset.univ.sup (fun i => E.pointField (P i))
   have hP (i) : P i ∈ E.rational F :=
     E.rational_mono (Finset.le_sup (f := fun j => E.pointField (P j)) (Finset.mem_univ i))
       (E.rational_pointField _)
   rcases lt_or_ge (∑ i, max (b i) 0) w with hb|hb
-  · rw [max_eq_left (sub_nonneg.mpr hb.le), ← branch_all]
+  · rw [max_eq_left (sub_nonneg.mpr hb.le)]
     exact charge_small W t hp hP hi hc hb hh _
   rw [max_eq_right (sub_nonpos.mpr hb), mul_zero]
   have st := ((v).tor_red hh A).strict
   refine le_antisymm ?_ ?nonneg
   case nonneg =>
     rw [← show W.charge ⊥ = 0 from by simp]
-    exact st.mono_le (meets_fin_le_self ..) bot_le
+    exact st.mono_le (fmeet_le_self ..) bot_le
   rcases le_or_gt w 0 with hw|hw
-  · apply (st.mono_le le_rfl (meets_fin_le_self ..)).trans
+  · apply (st.mono_le le_rfl (fmeet_le_self ..)).trans
     rw [W.charge_full, (v).d_red hh (W.bundle_unary ..), W.r_unary, max_eq_right hw, mul_zero]
   apply ge_of_tendsto (limit_left h w)
   filter_upwards [Ioo_mem_nhdsLT hw] with z hz
   obtain ⟨c, dec, e⟩ := thin hz.1 (hz.2.le.trans hb)
-  rw [← e, ← charge_small W t hp hP hi hc (e.trans_lt hz.2) hh, branch_all]
-  exact st.mono_le (meets_fin_le_self ..)
-    (meets_fin_mono le_rfl (fun i => bud_anti W t hh (dec i)))
+  rw [← e, ← charge_small W t hp hP hi hc (e.trans_lt hz.2) hh]
+  exact st.mono_le (fmeet_le_self ..)
+    (fmeet_mono le_rfl (fun i _ => bud_anti W t hh (dec i)))
 
-private lemma charge_meets_dyadic [RowLocal.{0}]
+private lemma charge_meets_dyadic
     (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h) (hP : ∀ i, P i ∈ E.dyadic) :
-    W.charge (meets ((v).red h A).full U) =
+    W.charge (fmeet ((v).red h A).full Finset.univ U) =
       h * max (w - ∑ i, max (b i) 0) 0 :=
   charge_meets W t hp hi hh
     (fun x i j _ => E.contact_dyadic hp x (E.dyadic.sub_mem (hP i) (hP j)))
@@ -194,7 +160,7 @@ local notation "J" => fun i => W.jet E t w (P i) (b i)
 
 omit [Fintype ι] in
 private lemma len_lower (s : Finset ι) :
-    w - ∑ i ∈ s, max (b i) 0 ≤ len (branch (W.η.ob A).full J s) := by
+    w - ∑ i ∈ s, max (b i) 0 ≤ len (fmeet (W.η.ob A).full s J) := by
   rcases le_total w 0 with hw|hw
   · exact le_trans (sub_nonpos.mpr (hw.trans
       (Finset.sum_nonneg (fun _ _ => le_max_right ..)))) (Cut.len_nonneg _)
@@ -202,37 +168,36 @@ private lemma len_lower (s : Finset ι) :
     rw [Ob.len_full, W.rk_eta, W.r_unary, max_eq_left hw]
   classical
   induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, sub_zero, branch_empty, hfull]
+  | empty => rw [Finset.sum_empty, sub_zero, fmeet_empty, hfull]
   | insert i s hs ih =>
-    have hv := len_val (branch (W.η.ob A).full J s) ((J) i)
+    have hv := len_val (fmeet (W.η.ob A).full s J) ((J) i)
     rw [length_jet] at hv
-    have hm := (len_mono (sup_le (branch_le _ J s) (reg_jet W t w (P i) (b i)).le)).trans_eq hfull
-    rw [Finset.sum_insert hs, branch_insert]
+    have hm := (len_mono (sup_le (fmeet_le_self _ s J)
+      (reg_jet W t w (P i) (b i)).le)).trans_eq hfull
+    rw [Finset.sum_insert hs, fmeet_insert, inf_comm]
     linarith only [hv, hm, ih, le_max_left (w - max (b i) 0) 0]
 
-omit [JetRowThm] in
 private lemma separating (P : ι → E.Point KB) :
     ∃ p, E.Good p ∧ ∀ i j, ∀ x : Abs (some p), E.contact x (P i - P j) = 0 :=
   (E.eventually_good.and (eventually_all.mpr fun i =>
     eventually_all.mpr fun j => RP.cofinite_iff.mp (E.contact_cofinite (P i - P j)))).exists
 
-private lemma len_meets [RowLocal.{0}] (hi : Function.Injective P) :
-    len (meets (W.η.ob A).full J) = max (w - ∑ i, max (b i) 0) 0 := by
+private lemma len_meets (hi : Function.Injective P) :
+    len (fmeet (W.η.ob A).full Finset.univ J) = max (w - ∑ i, max (b i) 0) 0 := by
   apply le_antisymm
   · obtain ⟨q,hq,hc⟩ := separating P
     let l := W.place q
-    have hx : l.Dom A (meets (W.η.ob A).full J) :=
-      (W.extended _).dom ⟨W.bundle_unary .., meets_fin_le_self ..⟩
+    have hx : l.Dom A (fmeet (W.η.ob A).full Finset.univ J) :=
+      (W.extended _).dom ⟨W.bundle_unary .., fmeet_le_self ..⟩
     have e := hx.charge_spec zero_le_one
     have wt1 : l.weight = 1 := W.place_weight _
     rw [wt1, mul_one, one_mul] at e
     rw [← e, ← one_mul (max _ _),
       ← charge_meets W t hq hi zero_le_one (fun x i j _ => hc i j x)]
-    exact (l.tor_red zero_le_one A).strict.mono_le (meets_fin_le_self ..)
-      (le_meets_fin (hx.spec_le zero_le_one)
-        (fun i => hx.mono zero_le_one (dom_jet ..) (meets_fin_le _ _ i)))
-  · rw [← branch_all]
-    exact max_le (len_lower W t _) (Cut.len_nonneg _)
+    exact (l.tor_red zero_le_one A).strict.mono_le (fmeet_le_self ..)
+      (le_fmeet (hx.spec_le zero_le_one)
+        (fun i hi => hx.mono zero_le_one (dom_jet ..) (fmeet_le _ _ hi)))
+  · exact max_le (len_lower W t _) (Cut.len_nonneg _)
 
 end Ranks
 
@@ -269,8 +234,7 @@ private lemma fee (s : Sector F p) (hz : 0 ≤ z)
     filter_upwards with D x hx
     rw [show x = (a ^ usize z D)⁻¹ from hx, map_inv₀, map_pow, hv, ← Real.exp_nat_mul, ← Real.exp_neg]
 
-variable [RowLocal.{0}] (s : Sector F p)
-  (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hQ : Q ∈ E.rational F)
+variable (s : Sector F p) (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hQ : Q ∈ E.rational F)
   (hl : 0 < l)
   (hc : ∀ i j, i ≠ j → E.contact s.lift (P i - P j) = l)
   (hc' : ∀ i, E.contact s.lift (Q - P i) = l)
@@ -302,7 +266,7 @@ private lemma interpolate_mat (hb : b < w) (hbz : b ≤ z) :
   have Dlarge := (size_lt hb (he.trans hew)).and (size_lt hew (he.trans hew))
   choose! N hfield hunit herr using
     fun D (hD : usize b D < usize w D ∧ usize e D < usize w D) =>
-      RowLocal.interpolation E hP hQ hp (Finset.mem_singleton_self p) s.lift
+      E.jetRows_interpolation hP hQ hp (Finset.mem_singleton_self p) s.lift
         hl hc hc' ha hv hD.1 hD.2 ((size_le hbz D).trans (Nat.le_succ _))
   let M (j) : (Mold.unary e).Mat B := fun D => N D j
   have hm (j) := local_of_one (s := s) (M := M j)
@@ -326,7 +290,6 @@ private lemma interpolate_mat (hb : b < w) (hbz : b ≤ z) :
   exact herr D hD
 
 open Mold.Mat (local_zero local_id local_num)
-variable [JetRowThm]
 include hzd
 
 private lemma interpolate_down (hb : b < w) (hbz : b ≤ z)
@@ -369,8 +332,7 @@ private lemma interpolate_down (hb : b < w) (hbz : b ≤ z)
 end
 
 include hp hP hQ hl hc hc' hz hzd hd in
-private lemma interpolate [JetRowThm]
-    {U : W.C.Cut} (hu : ∀ j, U ≤ bud W t w p (d₀) (P j) e) :
+private lemma interpolate {U : W.C.Cut} (hu : ∀ j, U ≤ bud W t w p (d₀) (P j) e) :
     W.part s.zone X U ≤
       (v).power ((d-z)*l) X ⊔ bud W t w p (d₀) Q z := by
   have hd₀ : 0 ≤ d₀ := mul_nonneg (hz.le.trans hzd.le) hl.le
@@ -405,13 +367,10 @@ end OAI.NumberTheory.BSD.RADCOM.JetProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
 
-public theorem provideJetLaw [JetRowThm] [RowContact] [RowLocal.{0}] :
+public theorem provideJetLaw :
     JetLaw where
-  jetMat_global := fun _ _ _ _ _ _ hp => global_mat hp _ _ _
-  jet_eq := fun W _ _ t _ _ hb _ S _ hp => jet_eq W t S hp hb
   reg_jet := fun W _ _ t => reg_jet W t
   jet_antitone := fun W _ _ t => jet_anti W t
-  jet_bot := fun W _ _ t P _ _ h => jet_bot W t P h
   jet_full := fun W _ _ t w P _ h => jet_full W t w P h
   len_jet := fun W _ _ t => length_jet W t
   negative_deg_jet := fun W _ _ t P _ _ h => cost W t P h

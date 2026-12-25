@@ -1,13 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Natural
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.MonoCheck
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.RegPP
+import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
 
 -- uniform strict setup throughout
 set_option linter.unusedSectionVars false
@@ -197,7 +202,7 @@ local instance : r.F.MidExact where
 local instance : r.F.ClosedSub where
   sub_closed m b := Coh.Bundle.of_mono b (by wt) m
 
-local instance : r.F.PP := r.F.regPP
+local instance : r.F.PP := r.F.canonicalPP
 
 local instance : r.F.FlatImage where
   flat_sub a hi m := ((r.bundle a).of_mono hi m).flat
@@ -223,13 +228,11 @@ structure Good (H : W.C.Map V.C) [H.Sym] : Prop where
   unit : H.unit = 1
   split {A B : W.C.Ob} : W.Bundle A → W.Bundle B → H.split A B = (H.ob A * H.ob B).id
 
-open AbelTheory
-
-theorem good [AbelTheory] :
+theorem good :
     ∃ (H : W.C.Map V.C) (_ : H.Total) (_ : H.PP) (_ : H.Sym), r.Good H := by
-  obtain ⟨H, _, _, h⟩ := AbelTheory.extend (j W) r.F
+  obtain ⟨H, _, _, h⟩ := Sheet.Abel.extend (j W) r.F
     (fun _ _ _ _ e => e) (fun _ d => d)
-  obtain ⟨_, k⟩ := AbelTheory.extend_sym h
+  obtain ⟨_, k⟩ := Sheet.Abel.extend_sym h
   have o {A : W.C.Ob} (a : W.Bundle A) : H.ob A = r.F.ob A := h.ob A a
   refine ⟨H, inferInstance, inferInstance, inferInstance,
     ⟨o, fun {f} => h.arr f, ?_, ?_⟩⟩
@@ -303,10 +306,10 @@ theorem split_id {A B : W.C.Ob} (a : W.Bundle A) (b : W.Bundle B) :
   rw [split_eta, h.split a b, V.η.arr_idT, V.η.ob_mulT]
   rfl
 
-theorem monoidal [AbelTheory] (n : (V.η.comp H).Trans (g.comp W.η))
+theorem monoidal (n : (V.η.comp H).Trans (g.comp W.η))
     (e : ∀ A, W.Bundle A → n.app A = ((V.η.comp H).ob A).id) :
     n.Monoidal := by
-  apply AbelTheory.monoidal (j W) n
+  apply Sheet.Abel.monoidal (j W) n
   · rw [e _ W.bundle_one, h.eta W.bundle_one, (g.comp W.η).unit_eq_one,
       (g.comp W.η).ob_one, h.unit_one, ← id_one, comp_id (by wt)]
   · intro X Y x y
@@ -316,9 +319,9 @@ theorem monoidal [AbelTheory] (n : (V.η.comp H).Trans (g.comp W.η))
     rw [(g.comp W.η).split_idT, h.split_id x y, e _ (x.mul y), e _ x, e _ y,
       h.eta (x.mul y), h.eta x, h.eta y, (g.comp W.η).ob_mulT, ← id_mul]
 
-theorem adjust [AbelTheory] (rk : ∀ X, (g.ob X).rk = X.rk) :
+theorem adjust (rk : ∀ X, (g.ob X).rk = X.rk) :
     ∃ i, Coh.CanAdjust H g i ∧ ∀ A, W.Bundle A → i A = (V.η.ob (H.ob A)).id := by
-  obtain ⟨n, iso, e⟩ := AbelTheory.extend_iso h.genIso
+  obtain ⟨n, iso, e⟩ := Sheet.Abel.extend_iso h.genIso
   have m := h.monoidal n e
   refine ⟨n.app, ⟨rk, h.bundle, h.d, n.on, fun A => iso _ (by wt),
     fun f => (n.natural' f (by wt) (by wt)).symm, ?_, ?_⟩, e⟩
@@ -331,11 +334,11 @@ theorem adjust [AbelTheory] (rk : ∀ X, (g.ob X).rk = X.rk) :
 
 end Good
 
-theorem move [AbelTheory] [Coh.Strictifier] (rk : ∀ X, (g.ob X).rk = X.rk) :
+theorem move (rk : ∀ X, (g.ob X).rk = X.rk) :
     ∃ K : W.Map V, K.Over g ∧ ∀ ⦃A B⦄, r.rel A B → K.c.ob A = B := by
   obtain ⟨H, _, _, _, h⟩ := r.good
   obtain ⟨i, k, id⟩ := h.adjust rk
-  obtain ⟨K, τ, over, iso, _, e⟩ := Coh.Strictifier.adjust k
+  obtain ⟨K, τ, over, iso, _, e⟩ := k.exists_map
   refine ⟨K, over, ?_⟩
   intro A B p
   have a := r.book.left p
@@ -346,13 +349,18 @@ theorem move [AbelTheory] [Coh.Strictifier] (rk : ∀ X, (g.ob X).rk = X.rk) :
 end Route
 end Move
 
-public section
+/-- Degree-preserving relation extends to an exact symmetric monoidal
+functor on the coherent categories. -/
+public theorem Logbook.extend {W V : Coh} [W.Strict] [V.Strict]
+    {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict]
+    {R : W.C.Ob → V.C.Ob → Prop}
+    (h : Logbook W V g R)
+    (rk : ∀ X, (g.ob X).rk = X.rk)
+    (pres : ∀ ⦃A B X⦄, R A B → W.Reg A X →
+      V.Reg B (g.cut X) ∧ V.deg B (g.cut X) = W.deg A X) :
+    ∃ F : W.Map V, F.Over g ∧ ∀ ⦃A B⦄, R A B → F.c.ob A = B := by
+  obtain ⟨r, incl⟩ := Move.enlarge h pres
+  obtain ⟨K, over, eq⟩ := r.move rk
+  exact ⟨K, over, fun _ _ p => eq (incl p)⟩
 
-theorem transports [Sheet.AbelTheory] [Coh.Strictifier] : Transports where
-  extend h rk pres := by
-    obtain ⟨r, incl⟩ := Move.enlarge h pres
-    obtain ⟨K, over, eq⟩ := r.move rk
-    exact ⟨K, over, fun _ _ p => eq (incl p)⟩
-
-end
 end OAI.NumberTheory.BSD.RADCOM.Envelope

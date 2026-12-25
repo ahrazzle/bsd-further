@@ -5,8 +5,8 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
 
@@ -14,16 +14,15 @@ import Mathlib.Tactic.LinearCombination
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
-variable {G H V W : Type*} [AddCommGroup G] [AddCommGroup H]
-  [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+variable
+  {G H V W : Type*}
+  [AddCommGroup G] [AddCommGroup H] [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
 
 /-- Parallelogram identity. -/
-def Para (f : G → V) : Prop :=
-  ∀ x y, f (x+y) + f (x-y) = (2:ℝ) • (f x + f y)
+def Para (f : G → V) : Prop := ∀ x y, f (x + y) + f (x - y) = (2 : ℝ) • (f x + f y)
 
 /-- Polarization (normalized to agree on diagonal). -/
-def polar (f : G → V) (x y : G) : V :=
-  (1/2:ℝ) • (f (x+y) - f x - f y)
+def polar (f : G → V) (x y : G) : V := (1 / 2 : ℝ) • (f (x + y) - f x - f y)
 
 lemma plus_two_polar (f : G → V) (x y : G) :
     f x + f y + (2:ℝ) • polar f x y = f (x+y) := by
@@ -154,28 +153,17 @@ section Nonneg
 
 variable {p : G → ℝ}
 
-/-- Cauchy-Schwarz for a positive semidefinite quadratic on an abelian group. -/
-lemma polar_sq_le (h : Para p) (hp : ∀ x, 0 ≤ p x) (x y : G) :
-    polar p x y ^ 2 ≤ p x * p y := by
-  suffices d : discrim (p x) (2 * polar p x y) (p y) ≤ 0 by
-    unfold discrim at d
-    linarith only [d]
-  apply discrim_le_zero
-  intro t
-  refine Rat.denseRange_cast.induction_on t (isClosed_le continuous_const (by fun_prop)) ?_
-  intro q
-  have hden : (0:ℝ) < q.den := by exact_mod_cast q.den_pos
-  have heq : (q:ℝ) * q.den = q.num := by
-    rw [Rat.cast_def, div_mul_cancel₀ _ hden.ne']
-  apply nonneg_of_mul_nonneg_left (b := (q.den:ℝ)^2) _ (sq_pos_of_pos hden)
-  have e := hp (q.num • x + q.den • y)
-  rw [← plus_two_polar p, h.zsmul, h.nsmul, h.polar_zsmul_left, h.polar_nsmul_right] at e
-  simp only [smul_eq_mul, zsmul_eq_mul, nsmul_eq_mul, ← heq] at e
-  linear_combination e
-
 lemma polar_zero (h : Para p) (hp : ∀ x, 0 ≤ p x) {y} (hy : p y = 0) (x : G) :
     polar p x y = 0 := by
-  simpa [hy] using h.polar_sq_le hp x y
+  have nn (z : G) : 0 ≤ polar p z y := by
+    by_contra! hn
+    obtain ⟨n, hlt⟩ := exists_nat_gt (p z / (-2 * polar p z y))
+    rw [div_lt_iff₀ (by linarith)] at hlt
+    have he := hp (z + n • y)
+    rw [← plus_two_polar p, h.nsmul, hy, smul_zero, h.polar_nsmul_right,
+      nsmul_eq_mul, smul_eq_mul] at he
+    linarith
+  exact le_antisymm (neg_nonneg.mp ((h.polar_neg_left x y) ▸ nn (-x))) (nn x)
 
 lemma add_null (h : Para p) (hp : ∀ x, 0 ≤ p x) {y} (hy : p y = 0) (x : G) :
     p (x + y) = p x := by

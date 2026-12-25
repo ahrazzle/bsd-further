@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
@@ -41,13 +42,11 @@ attribute [instance] Data.rankLat Data.finite
 namespace Data
 variable (A : Data)
 
-def test (i : Bool) (z : Param A.r) : Form A.v :=
-  Form.sq A.v (A.idx i) (A.vec i z)
+def test (i : Bool) (z : Param A.r) : Form A.v := Form.sq A.v (A.idx i) (A.vec i z)
 
 /-- Trace test for one block. -/
 def Kr (i : Bool) : Form A.v :=
-  (∑ a : Fin A.r, A.test i (Pi.single a 1, 0)) +
-    ∑ a : Fin A.r, A.test i (0, Pi.single a 1)
+  (∑ a : Fin A.r, A.test i (Pi.single a 1, 0)) + ∑ a : Fin A.r, A.test i (0, Pi.single a 1)
 
 def K : Form A.v := A.Kr false + A.Kr true
 
@@ -68,18 +67,16 @@ structure Valid : Prop where
   total : OAI.NumberTheory.HeckeWeil.AR.total A.L = 1
   weight (k) : A.lane.w k = len (A.lanes.block k)
   reg (k) : A.d.Reg (A.lanes.block k)
-  value (i z k) :
-    A.lane.w k * A.lane.c z k ≤ (A.test i z).dot (A.d.deg (A.lanes.block k))
-  top (i z) :
-    (A.test i z).dot (A.d.deg ⊤) ≤ ∑ k, A.lane.w k * A.lane.c z k
+  value (i z k) : A.lane.w k * A.lane.c z k ≤ (A.test i z).dot (A.d.deg (A.lanes.block k))
+  top (i z) : (A.test i z).dot (A.d.deg ⊤) ≤ ∑ k, A.lane.w k * A.lane.c z k
   adm : A.d.Adm A.X
 
 /-- Quantitative input conditions (only eventually). -/
 structure Bounds (C γ ε : ℝ) : Prop where
   size : OAI.NumberTheory.HeckeWeil.AR.size A.X ≤ C * √A.n
   width : γ * A.n ≤ A.pooledWidth
-  clear (z : Signs (Fin A.r)) :
-    ∃ Y, dist A.X Y ≤ C ∧ A.lanes.width Y (fun k ↦ single (A.lane.π k) z) = 0
+  clear (z : Signs (Fin A.r))
+    : ∃ Y, dist A.X Y ≤ C ∧ A.lanes.width Y (fun k ↦ single (A.lane.π k) z) = 0
   upper (Y) : A.d.FinReg Y → A.K.dot (A.d.fd Y) ≤ ε * OAI.NumberTheory.HeckeWeil.AR.size Y
   lower : -(ε * √A.n) ≤ A.K.dot (A.d.fd A.X)
   e_error (i j z u) : |A.eError i j z u| ≤ ε * A.lane.errorScale z u
@@ -91,7 +88,8 @@ structure Input (l : Filter ℕ) (κ : Bool → ℝ) (A : ℕ → Data) : Prop w
   valid (n) : (A n).Valid
   kappa (n) (i) : (A n).κ i = κ i
   large : Tendsto (fun n ↦ (A n).n) l atTop
-  bounds : ∃ (C γ : ℝ) (ε : ℕ → ℝ), 0 < C ∧ 0 < γ ∧
-    Tendsto ε l (𝓝 0) ∧ ∀ᶠ n in l, 0 ≤ ε n ∧ (A n).Bounds C γ (ε n)
+  bounds
+    : ∃ (C γ : ℝ) (ε : ℕ → ℝ),
+      0 < C ∧ 0 < γ ∧ Tendsto ε l (𝓝 0) ∧ ∀ᶠ n in l, 0 ≤ ε n ∧ (A n).Bounds C γ (ε n)
 
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

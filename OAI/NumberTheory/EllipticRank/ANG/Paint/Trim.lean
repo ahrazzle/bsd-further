@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Wash
@@ -25,7 +26,7 @@ variable {l z : Sector ι} {j i : Band} {δ : ℝ}
 /-- What we need from a slab choice. -/
 structure Shim (δ : ℝ) (i j : Band) : Prop where
   ok : δ ≤ 1
-  lo : i.a < (1-δ) * j.a
+  lo : i.a < (1 - δ) * j.a
   hi : j.b < i.b
 
 private def cap (k : Sector ι) (r : ℝ) := {p ∈ k.cone | p none ≤ r}

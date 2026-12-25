@@ -35,7 +35,6 @@ lemma oe_inter {U V : Set F.M} (hU : IsCell U) (hV : IsCell V) (x : Over K (W p 
   Over.ext (RingOfIntegers.basis K) fun _ => by
     simp only [coord_oe, M.wact.inter F hU hV]
 
-
 lemma oe_scalar_mul (U : Set F.M) (c : Over K (Ainf p)) (x : Over K (W p M.A)) :
     M.oe F U (Over.map (W.scalar M.A) c * x) =
       Over.map (W.scalar M.A) c * M.oe F U x := by
@@ -69,7 +68,6 @@ lemma overMap_eq (x : P.T) :
   rw [Over.map_map]
   rfl
 
-
 variable [IsGalois ℚ K]
 
 lemma mem_branch_self (j : Shift J) (n : ℕ) (x : Over K (W p A)) :
@@ -94,7 +92,6 @@ lemma mem_branch_self_test (j : Shift J) (n : ℕ) (c : P.T)
 
 end WPrism
 
-
 namespace Spectrum
 variable {S : Scene} {α γ : Type}
 
@@ -118,7 +115,7 @@ lemma signal_const (c : 𝓞 K) :
 variable {w} {v : FinEmb K p} {F : Frame S} {U : Set F.M}
 variable [IsGalois ℚ K]
 
-private abbrev j0 : WPrism.Shift 0 := ⟨0,le_rfl⟩
+private abbrev j0 : WPrism.Shift 0 := ⟨0, le_rfl⟩
 
 private lemma tag_test (P : WPrism v 0) (n : ℕ) (c : P.T)
     (hc : Over.ofL K (P.Xi j0) ^ n = P.β (j0,1) ^ n * c)
@@ -139,7 +136,6 @@ private lemma tag_test (P : WPrism v 0) (n : ℕ) (c : P.T)
   rw [Tag, w.signal_eq]
   exact h
 
-
 variable [PrismAPI]
 
 lemma Carries.tag {w' : World S p γ} {n} {f : α → 𝓞 K} {g : γ → 𝓞 K}
@@ -157,7 +153,6 @@ lemma Carries.tag {w' : World S p γ} {n} {f : α → 𝓞 K} {g : γ → 𝓞 K
       (Over.map P.map c * Over.ofR _ y)) (hf i)
 
 theorem tagRules : TagRules S p := ⟨fun h => h.tag⟩
-
 
 lemma Tag.subcell {n} {f : α → 𝓞 K} (hf : w.Tag F U v n f)
     {V} (hU : IsCell U) (hV : IsCell V) (h : V ⊆ U) :
@@ -189,12 +184,11 @@ end World
 
 end Spectrum
 
-
 namespace W
 variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
-@[expose] def overPhi (i : ℤ) : Over K (W p A) →+* Over K (W p A) :=
-  Over.map (phi i).toRingHom
+@[expose]
+def overPhi (i : ℤ) : Over K (W p A) →+* Over K (W p A) := Over.map (phi i).toRingHom
 
 omit [NumberField K] in
 lemma overPhi_neg (i) (x : Over K (W p A)) :
@@ -219,7 +213,6 @@ private lemma overPhi_branch_imp {v : FinEmb K p} {j n} {x : Over K (W p A)} (i)
     intro y hy
     rwa [Ideal.mem_comap, mem_branch, overPhi_eval, ← mem_branch]
   exact (pow_le_pow_left' e n) (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem _ h)
-
 
 omit [NumberField K] in
 lemma overPhi_branch (v : FinEmb K p) (i j n) (x : Over K (W p A)) :

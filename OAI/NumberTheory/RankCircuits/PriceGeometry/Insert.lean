@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Compact
@@ -12,8 +13,7 @@ open OAI.NumberTheory.Transcendence.Tensor
 open Filter Topology
 open scoped Classical
 
-variable {S T U K X : Type} [Field K] {v : AbsoluteValue K ℝ}
-  {W : Finset S → ℝ}
+variable {S T U K X : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
 
 open OAI.NumberTheory.RankCircuits
 
@@ -27,11 +27,7 @@ lemma minorant (q : FlexPrice T v) [Finite X] (L : Layout T X)
   obtain ⟨m,hle,hfold,hpin⟩ := Envelope.exists_minorant q hw L t
 
   let r : QPrice T v true 1 := {
-    val := m.val
-    val_eq_bot := m.val_eq_bot
-    val_tmul := m.val_tmul
-    val_smul := by simp [m.val_smul]
-    mono_kernel hf hi := m.mono_kernel hf (fun ⟨x,y⟩ => ColumnBound.true_iff.mp (hi x) y)
+    m.toPriceCore with
     binary _ _ := by
       refine ⟨w * Real.log (Fintype.card Bool), ?_⟩
       intro Y _ L _ t u
@@ -46,7 +42,6 @@ lemma minorant (q : FlexPrice T v) [Finite X] (L : Layout T X)
   rw [hf,q.val_tpow] at h
   exact h.not_gt hh
 
-
 variable [Nonempty S] (p : Price W v) (q : FlexPrice T v) (a : S → T)
 
 structure Pin (S K : Type) [Field K] where
@@ -58,14 +53,12 @@ structure Pin (S K : Type) [Field K] where
 
 attribute [local instance] Pin.fin
 
-def Pin.holds (i : Pin S K) : Prop :=
-  q.val (i.lay.map a) i.t = p.val i.lay i.t
+def Pin.holds (i : Pin S K) : Prop := q.val (i.lay.map a) i.t = p.val i.lay i.t
 
 def Minor (q r : FlexPrice T v) : Prop :=
   ∀ {X : Type} [Finite X] (L : Layout T X) t, r.val L t ≤ q.val L t
 
-variable (he : ∀ {X : Type} [Finite X] (L : Layout S X) t,
-    q.val (L.map a) t = p.val L t)
+variable (he : ∀ {X : Type} [Finite X] (L : Layout S X) t, q.val (L.map a) t = p.val L t)
 include he
 
 lemma minor_one (i : Pin S K) :
@@ -143,8 +136,7 @@ lemma minor_ext :
 
 omit he
 
-
-def mix (c : ℝ) (x y : WithBot ℝ) := scaleBot (1-c) x + scaleBot c y
+def mix (c : ℝ) (x y : WithBot ℝ) := scaleBot (1 - c) x + scaleBot c y
 
 lemma mix_self (c : ℝ) (x : WithBot ℝ) : mix c x x = x := by
   induction x <;> simp [-WithBot.coe_mul,mix, scaleBot_coe, ← WithBot.coe_add, ← add_mul]
@@ -154,17 +146,15 @@ lemma mix_add (c : ℝ) (x y x' y' : WithBot ℝ) :
   simp only [mix,scaleBot_add]
   exact add_add_add_comm ..
 
-def blend (q r : FlexPrice T v) {c : ℝ} (hc : c ∈ Set.Icc 0 1) :
-    FlexPrice T v where
+def blend (q r : FlexPrice T v) {c : ℝ} (hc : c ∈ Set.Icc 0 1) : FlexPrice T v where
   val M u := mix c (q.val M u) (r.val M u)
   ultra := q.ultra
-  val_eq_bot := by simp [mix,q.val_eq_bot,r.val_eq_bot]
-  val_tmul := by intros; rw [q.val_tmul,r.val_tmul,mix_add]
-  val_smul := by intros; rw [q.val_smul,r.val_smul,mix_add,mix_self]
+  val_eq_bot := by simp [mix, q.val_eq_bot, r.val_eq_bot]
+  val_tmul := by intros; rw [q.val_tmul, r.val_tmul, mix_add]
+  val_smul := by intros; rw [q.val_smul, r.val_smul, mix_add, mix_self]
   mono_kernel hf hi h :=
     add_le_add (scaleBot_mono (sub_nonneg.mpr hc.2) (q.mono_kernel hf hi h))
       (scaleBot_mono hc.1 (r.mono_kernel hf hi h))
-
 
 lemma insert_convex {W₁ W₂ : Finset T → ℝ} {q : Price W₁ v} {r : Price W₂ v}
     (hq : q.Extends a p) (hr : r.Extends a p) {c : ℝ} (hc : c ∈ Set.Icc 0 1) :
@@ -204,7 +194,6 @@ lemma insert_finite (s : Finset T) :
     · simp [f,hq.d]
     · simpa [f,ne_of_mem_of_not_mem hj hi,← add_mul] using hd j hj x
 
-
 lemma insert_full :
     ∃ W' : Finset (S ⊕ T) → ℝ, ∃ q : Price W' v, q.Extends Sum.inl p ∧
       ∀ i, Between q.d (.inl (l i)) (.inl (r i)) (.inr i) (t i) := by
@@ -240,11 +229,11 @@ lemma insert_full :
   constructor <;> linarith only [tri,h₁,h₂]
 
 omit [Nonempty S] in
-public theorem insert_many :
-    ∃ W' : Finset (S ⊕ T) → ℝ, ∃ q : Price W' v, q.Extends Sum.inl p ∧
-      ∀ i, Between q.d (.inl (l i)) (.inl (r i)) (.inr i) (t i) := by
+public theorem insert_many
+    : ∃ W' : Finset (S ⊕ T) → ℝ, ∃ q : Price W' v,
+      q.Extends Sum.inl p ∧ ∀ i, Between q.d (.inl (l i)) (.inl (r i)) (.inr i) (t i) := by
   cases isEmpty_or_nonempty T
-  · exact ⟨_,p.pull (Sum.elim id l),Extends.pull (Extends.refl p),isEmptyElim⟩
+  · exact ⟨_, p.pull (Sum.elim id l), Extends.pull (Extends.refl p), isEmptyElim⟩
   · have : Nonempty S := Nonempty.map l inferInstance
     exact insert_full p l r t ht
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Anchor
 /- Following Taylor–Wiles et al. -/
@@ -6,8 +7,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 open Auto.GL2
 
@@ -28,10 +27,10 @@ def moraine : AddSubgroup W where
   carrier := {w | w ∈ J ∧ ∀ D, Channel q J D → D w 1 turn = 0}
   zero_mem' := ⟨J.zero_mem, fun _ hd => hd.zero ..⟩
   add_mem' := by
-    rintro v w ⟨hv,ev⟩ ⟨hw,ew⟩
+    rintro v w ⟨hv, ev⟩ ⟨hw, ew⟩
     exact ⟨J.add_mem hv hw, fun D hd => by rw [hd.add hv hw, ev D hd, ew D hd, add_zero]⟩
   neg_mem' := by
-    rintro w ⟨hw,ew⟩
+    rintro w ⟨hw, ew⟩
     exact ⟨J.neg_mem hw, fun D hd => by rw [hd.neg hw, ew D hd, neg_zero]⟩
 
 variable (q J) in

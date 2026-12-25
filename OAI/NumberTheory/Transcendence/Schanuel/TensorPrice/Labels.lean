@@ -189,8 +189,7 @@ lemma Price.cost [Finite I] (p : Price K S) (r : Raw K S) (g : I → S)
 
 /-! ### The power unit and comparison -/
 
-def coin (K S : Type) [Field K] [Finite S] : Obj K S :=
-  (Raw.label K id (Fin 2)).obj
+def coin (K S : Type) [Field K] [Finite S] : Obj K S := (Raw.label K id (Fin 2)).obj
 
 section Compare
 

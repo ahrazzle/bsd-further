@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -12,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open ScaleSeq Square NSA Growth Igneous Harp Arena Dynamo
-set_option synthInstance.maxSize 4096
 variable {z : Archive} [z.Ukulele]
 
 theorem mute_le_noise {L} (m : Loss.Mute z.sounds L)

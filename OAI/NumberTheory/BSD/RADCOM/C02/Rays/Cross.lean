@@ -12,15 +12,13 @@ passes to metric spaces. Crossings with one's self and origin as in
 `Echo` will yield alignment and hence printed points.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Filter Topology OAI.NumberTheory.RankCircuits
 open CT Fan Dusk
 
 /-- Batch of repetitions as a fraction of the standard count N. -/
-def Fraction (d : ℕ → ℕ) (t : ℝ) : Prop :=
-  Tendsto (fun n => (d n : ℝ) / N n) Tape.limFilter (𝓝 t)
+def Fraction (d : ℕ → ℕ) (t : ℝ) : Prop := Tendsto (fun n => (d n : ℝ) / N n) Tape.limFilter (𝓝 t)
 
 lemma Fraction.full : Fraction N 1 := by
   unfold Fraction
@@ -45,27 +43,26 @@ lemma logCard_fun (α β : Type) [Finite α] :
   rw [logCard, Nat.card_fun, Nat.cast_pow, Real.log_pow]
   rfl
 
-variable {M : Tape.WeightPlan} {D : TPM.Deck E} {p : Nat.Primes} {A B : Rows ℕ}
-  {k : ℕ → ℕ} {v w : ℝ}
+variable
+  {M : Tape.WeightPlan} {D : TPM.Deck E} {p : Nat.Primes} {A B : Rows ℕ} {k : ℕ → ℕ} {v w : ℝ}
 
 namespace Vox
 
 /-- Bills meet at horizontal separation H. -/
-def price (D : TPM.Deck E) (x y : Vox p A) (n : ℕ) (d : Day D.S p) (ι : Tilt)
-    (H : ℝ) : EReal :=
+def price (D : TPM.Deck E) (x y : Vox p A) (n : ℕ) (d : Day D.S p) (ι : Tilt) (H : ℝ) : EReal :=
   cost d (x.bill D n ι (-H • z ι) + y.bill D n ι 0)
 
 /-- Price criterion for squared distance `v`, after multiplying excess by k. -/
-def Cross (D : TPM.Deck E) (M : Tape.WeightPlan) (k : ℕ → ℕ)
-    (x y : Vox p A) (v : ℝ) : Prop :=
-  ∀ J : ℝ, 0 < J → ∃ b : ℕ → ℝ,
-    Tendsto (fun n => k n * b n) Tape.limFilter (𝓝 (v/(2*J))) ∧
-    ∀ᶠ n in Tape.limFilter, ∀ d ι,
-      price D x y n d ι (J * U M n) = ↑(U M n * (J * logCard (A n) + b n))
+def Cross (D : TPM.Deck E) (M : Tape.WeightPlan) (k : ℕ → ℕ) (x y : Vox p A) (v : ℝ) : Prop :=
+  ∀ J : ℝ,
+    0 < J
+      → ∃ b : ℕ → ℝ,
+        Tendsto (fun n => k n * b n) Tape.limFilter (𝓝 (v / (2 * J)))
+          ∧ ∀ᶠ n in Tape.limFilter, ∀ d ι,
+              price D x y n d ι (J * U M n) = ↑(U M n * (J * logCard (A n) + b n))
 
 /-- Self-calibration and crossed calibrations against origin. -/
-structure Echo (D : TPM.Deck E) (M : Tape.WeightPlan) (k : ℕ → ℕ)
-    (x : Vox p A) (v : ℝ) : Prop where
+structure Echo (D : TPM.Deck E) (M : Tape.WeightPlan) (k : ℕ → ℕ) (x : Vox p A) (v : ℝ) : Prop where
   close : x.Close
   self : x.Cross D M k x 0
   left : x.Cross D M k (origin p A) v

@@ -19,8 +19,7 @@ open Filter Topology Real OAI.NumberTheory.Transcendence.Tensor
 open Knot
 open scoped Classical
 
-variable {J S K : Type}
-  [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
+variable {J S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
 
 lemma leg_vol_le {A X : Type} [Finite A] [Nonempty A] [Finite X]
     (M : Layout S A) (s : S) (g : A → X)
@@ -36,12 +35,13 @@ def place (site : J → Knot → S) (z : Grid J) : J → S := fun j => site j (z
 
 def sched (site : J → Knot → S) (z : Grid J) : J ⊕ S → S := Sum.elim (place site z) id
 
-def Controls (p : QPrice S v na k) (site : J → Knot → S)
-    (cap : J → ℝ) (F : Grid J → ℝ) (B : ℝ) : Prop :=
+def Controls (p : QPrice S v na k) (site : J → Knot → S) (cap : J → ℝ) (F : Grid J → ℝ) (B : ℝ)
+    : Prop :=
   ∀ {A : Type} [Finite A] [Nonempty A] (M' : Layout (J ⊕ S) A),
-    (∀ j, vol (M'.Leg (.inl j)) ≤ cap j) → ∀ (T : A → K) (r : ℝ),
-    (∀ z, p.val (M'.map (sched site z)) T ≤ ↑(r + F z)) →
-    p.val (M'.map (sched site (fun _ => M))) T ≤ ↑(r+B)
+    (∀ j, vol (M'.Leg (.inl j)) ≤ cap j)
+      → ∀ (T : A → K) (r : ℝ),
+        (∀ z, p.val (M'.map (sched site z)) T ≤ ↑(r + F z))
+          → p.val (M'.map (sched site (fun _ => M))) T ≤ ↑(r + B)
 
 variable {p : QPrice S v na k} {site : J → Knot → S}
 variable {cap : J → ℝ} {F : Grid J → ℝ} {B : ℝ}

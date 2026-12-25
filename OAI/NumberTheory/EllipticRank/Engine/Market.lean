@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Budget
 public import OAI.NumberTheory.RankCircuits.HX.Signature
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.HX.Signature
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {s : AlphabetH} {a b : Target s}
 variable {G : Scale} {B : Budget G s}

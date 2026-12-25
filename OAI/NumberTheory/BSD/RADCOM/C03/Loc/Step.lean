@@ -47,11 +47,6 @@ theorem incoming_on (A) : v.incoming h A :ₒ v.shift (-h) A ⟶ A := by wt
 @[simp, wt] theorem src_outgoing (A) : (v.outgoing h A).src = A := by
   rw [outgoing_eq]; wt
 
-@[simp, wt] theorem tgt_outgoing (A) : (v.outgoing h A).tgt = v.shift h A := by
-  rw [outgoing_eq]; wt
-
-theorem outgoing_on (A) : v.outgoing h A :ₒ A ⟶ v.shift h A := by wt
-
 /-! ## Natural transformations -/
 
 @[simp] theorem step_self (A) :
@@ -189,11 +184,6 @@ theorem incoming_eq_incl (p : 0 ≤ h) (a : W.Bundle A) :
     (v.incoming h A).Mono := by
   rw [incoming_eq]
   exact v.mono_step (neg_nonpos.mpr p) a
-
-@[wt] theorem mono_outgoing (p : 0 ≤ h) (a : W.Bundle A) :
-    (v.outgoing h A).Mono := by
-  rw [outgoing_eq]
-  exact v.mono_step p a
 
 /-! ## Off-range bookkeeping -/
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Span
@@ -16,21 +17,20 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 
 open Sheet WallDom
 
-
 namespace Connectivity
 
 variable {s : Finset ℕ} {T : Type*}
 
 /-- Additive on critical splits. -/
 def Splits (s : Finset ℕ) (op : T → T → T) (f : HMat ℕ → T) : Prop :=
-  ∀ {A} {p q : Wall ℤ}, (rat s).Valid A → A.PosDefOn s →
-    (rat s).Step p → (rat s).Step q → p.Alt q →
-    p.t + q.t = A.span s p.v →
-    f A = op (f (A - p.wt)) (f (A - q.wt))
+  ∀ {A} {p q : Wall ℤ},
+    (rat s).Valid A → A.PosDefOn s → (rat s).Step p → (rat s).Step q → p.Alt q
+      → p.t + q.t = A.span s p.v
+      → f A = op (f (A - p.wt)) (f (A - q.wt))
 
 private structure Homog (op : T → T → T) (times : ℕ → T → T) (good : T → Prop) : Prop where
   one (x) : times 1 x = x
-  succ (x n) : 0 < n → times (n+1) x = op (times n x) x
+  succ (x n) : 0 < n → times (n + 1) x = op (times n x) x
   iff (x n) : 0 < n → (good (times n x) ↔ good x)
 
 variable {op : T → T → T} {times : ℕ → T → T} {good : T → Prop}
@@ -125,20 +125,24 @@ private lemma Splits.global (hf : Splits s op f) (h : Homog op times good)
   have p := HMat.posDefOn_diagId s
   rwa [hf.add h a b pd p, add_comm, ← hf.add h b a p pd]
 
-theorem Splits.truth {p : HMat ℕ → Prop} (hp : Splits s And p) (base : p (.diagId s))
-    (a : (rat s).Valid A) (pd : A.PosDefOn s) : p A := by
+theorem Splits.truth
+    {p : HMat ℕ → Prop} (hp : Splits s And p) (base : p (.diagId s))
+    (a : (rat s).Valid A) (pd : A.PosDefOn s)
+    : p A := by
   have h : Homog And (fun _ x => x) id := ⟨by simp, by simp, by simp⟩
   exact hp.global h base a pd
 
-theorem Splits.eq {f g : HMat ℕ → ℝ} (hf : Splits s (·+·) f) (hg : Splits s (·+·) g)
-    (base : f (.diagId s) = g (.diagId s))
-    (a : (rat s).Valid A) (pd : A.PosDefOn s) : f A = g A := by
-  have sub : Splits s (·+·) (fun X => f X - g X) := by
+theorem Splits.eq
+    {f g : HMat ℕ → ℝ}
+    (hf : Splits s (· + ·) f) (hg : Splits s (· + ·) g) (base : f (.diagId s) = g (.diagId s))
+    (a : (rat s).Valid A) (pd : A.PosDefOn s)
+    : f A = g A := by
+  have sub : Splits s (· + ·) (fun X => f X - g X) := by
     intro X p q v pos hp hq alt e
     dsimp only
     rw [hf v pos hp hq alt e, hg v pos hp hq alt e]
     exact add_sub_add_comm ..
-  have h : Homog (·+·) (fun n x => (n : ℝ) * x) (· = 0) := by
+  have h : Homog (· + ·) (fun n x => (n : ℝ) * x) (· = 0) := by
     constructor
     · simp
     · intros; rw [Nat.cast_succ, add_mul, one_mul]

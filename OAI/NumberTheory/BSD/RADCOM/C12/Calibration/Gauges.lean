@@ -35,43 +35,47 @@ structure Thick (J : Set S.Fine) : Prop where
   pos : 0 < g.weight J
 
 def deg (ρ τ : Setting Z) (E : Set (S.Fine × S.Fine)) (x y : I → ℝ) : ℝ :=
-  g.mass E * g.pair ρ τ E (x,y) ^ 2
+  g.mass E * g.pair ρ τ E (x, y) ^ 2
 
 structure Sound (s : Z → ℍ) : Prop where
   ne (t) : s t ≠ 0
   full : g.Thick Set.univ
   mass_nonneg (E) : 0 ≤ g.mass E
-  mass_rect {J K} : MeasurableSet J → MeasurableSet K →
-    g.mass (J ×ˢ K) = g.weight J * g.weight K
-  mass_add {E F} : MeasurableSet E → MeasurableSet F → Disjoint E F →
-    g.mass (E ∪ F) = g.mass E + g.mass F
-  deg_add (ρ τ) {E F} : MeasurableSet E → MeasurableSet F → Disjoint E F → ∀ x y,
-    g.deg ρ τ (E ∪ F) x y = g.deg ρ τ E x y + g.deg ρ τ F x y
-  left (ρ τ) {J K} : g.Thick J → g.Thick K → ∀ x,
-    g.pair ρ τ (J ×ˢ K) (x,0) = g.unary ρ J x
-  right (ρ τ) {J K} : g.Thick J → g.Thick K → ∀ y,
-    g.pair ρ τ (J ×ˢ K) (0,y) = g.unary τ K y
-  coarse (ρ τ : Setting Z) {H : Set S.PairVal} (hH : MeasurableSet H)
-      (x y : I → ℝ) {b} (hb : 0 ≤ b)
-      (h : ∀ p ∈ H, ‖S.pairRead (ρ.val s) (τ.val s) p x y‖ ≤ b) :
-    g.deg ρ τ (S.rough ⁻¹' H) x y ≤ g.mass (S.rough ⁻¹' H) * b ^ 2
+  mass_rect {J K} : MeasurableSet J → MeasurableSet K → g.mass (J ×ˢ K) = g.weight J * g.weight K
+  mass_add {E F}
+    : MeasurableSet E → MeasurableSet F → Disjoint E F → g.mass (E ∪ F) = g.mass E + g.mass F
+  deg_add (ρ τ) {E F}
+    : MeasurableSet E → MeasurableSet F → Disjoint E F
+      → ∀ x y, g.deg ρ τ (E ∪ F) x y = g.deg ρ τ E x y + g.deg ρ τ F x y
+  left (ρ τ) {J K} : g.Thick J → g.Thick K → ∀ x, g.pair ρ τ (J ×ˢ K) (x, 0) = g.unary ρ J x
+  right (ρ τ) {J K} : g.Thick J → g.Thick K → ∀ y, g.pair ρ τ (J ×ˢ K) (0, y) = g.unary τ K y
+  coarse
+    (ρ τ : Setting Z)
+    {H : Set S.PairVal} (hH : MeasurableSet H)
+    (x y : I → ℝ)
+    {b} (hb : 0 ≤ b) (h : ∀ p ∈ H, ‖S.pairRead (ρ.val s) (τ.val s) p x y‖ ≤ b)
+    : g.deg ρ τ (S.rough ⁻¹' H) x y ≤ g.mass (S.rough ⁻¹' H) * b ^ 2
 
 /-- The desired uniform bound on the finer rectangle events. -/
 structure FineBound (s : Z → ℍ) (R : ℝ) : Prop where
   nonneg : 0 ≤ R
-  bound (ρ τ : Setting Z) {J K} (hJ : g.Thick J) (hK : g.Thick K)
-      (x y : I → ℝ) {b} (hb : 0 ≤ b)
-      (h : ∀ l ∈ J, ∀ k ∈ K, ‖S.read (ρ.val s) l x + S.read (τ.val s) k y‖ ≤ b) :
-    g.pair ρ τ (J ×ˢ K) (x,y) ≤ R * b
+  bound
+    (ρ τ : Setting Z)
+    {J K} (hJ : g.Thick J) (hK : g.Thick K)
+    (x y : I → ℝ)
+    {b} (hb : 0 ≤ b) (h : ∀ l ∈ J, ∀ k ∈ K, ‖S.read (ρ.val s) l x + S.read (τ.val s) k y‖ ≤ b)
+    : g.pair ρ τ (J ×ˢ K) (x, y) ≤ R * b
 
 structure Score (s : Z → ℍ) (R : ℝ) (σ : QCol (Fin a) → ℝ) : Prop where
   continuous : Continuous σ
   nonneg (v) : 0 ≤ σ v
   scale {r : ℝ} : 0 < r → ∀ v, σ (r • v) = r * σ v
-  approx (ρ : Setting Z) {J} (hJ : g.Thick J) (x : I → ℝ)
-      (v : QCol (Fin a)) {δ} (hδ : 0 ≤ δ)
-      (h : ∀ l ∈ J, ‖S.read (ρ.val s) l x - v‖ ≤ δ) :
-    |g.unary ρ J x - σ v| ≤ R * δ
+  approx
+    (ρ : Setting Z)
+    {J} (hJ : g.Thick J)
+    (x : I → ℝ) (v : QCol (Fin a))
+    {δ} (hδ : 0 ≤ δ) (h : ∀ l ∈ J, ‖S.read (ρ.val s) l x - v‖ ≤ δ)
+    : |g.unary ρ J x - σ v| ≤ R * δ
 
 namespace Sound
 

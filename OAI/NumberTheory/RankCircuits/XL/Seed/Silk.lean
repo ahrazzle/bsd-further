@@ -6,16 +6,15 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Cubic
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 namespace Facet
 open North Gal
 open scoped Matrix ComplexConjugate
 
-private def plume : ℤ_[trio] →+* ℂ :=
-  (beam trio).symm.toRingEquiv.toRingHom.comp (algebraMap ..)
+private def plume : ℤ_[trio] →+* ℂ := (beam trio).symm.toRingEquiv.toRingHom.comp (algebraMap ..)
 
-@[no_expose] def gem : ℂ := plume jaw
+@[no_expose]
+def gem : ℂ := plume jaw
 
 lemma gem_sq : gem^2 = -2 := by rw [gem,← map_pow,jaw_sq,map_neg,map_ofNat]
 
@@ -29,7 +28,8 @@ lemma gem_bar : conj gem = -gem := by
   exact h
 
 /-- The coefficient embedding preserves the kernel, trace and determinant. -/
-@[no_expose] def silk : G →* Mat ℂ := plume.mapMatrix.toMonoidHom.comp satin
+@[no_expose]
+def silk : G →* Mat ℂ := plume.mapMatrix.toMonoidHom.comp satin
 
 private lemma silk_eq (g) : silk g = plume.mapMatrix (satin g) := rfl
 

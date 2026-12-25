@@ -1,0 +1,162 @@
+# Uniform small-prime nonvanishing in the ring class tower at 389
+
+Take $`E:y^2+y=x^3+x^2-2x`$, $`K=\mathbb Q(i)`$ and $`N=389`$.
+Use the CM points $`Y_a=\phi(2^a(115+i)/389)`$ and ring class fields $`H_a`$ of [`dyadic-tower.md`](dyadic-tower.md). Let $`\sigma`$ generate the cyclic rotation group of order $`D=2^{a-1}`$, and let $`\epsilon=\sigma^{D/2}`$. Use $`J_a`$ and $`s_a`$ from [`dyadic-reflection.md`](dyadic-reflection.md). Thus
+```math
+J_a^2=\left[\ker(1+\epsilon:E(H_a)\to E(H_a)):
+            \mathbb Z[\sigma](1-\epsilon)Y_a\right]_{\rm odd},
+                  \qquad s_a\mid J_a .
+```
+
+**Result.** Every odd prime $`\ell\le47`$ is prime to $`J_a`$ for every $`a\ge3`$. Two additional reductions at level three allow the same method to cover all levels.
+
+The finite computation uses the rank and lattice result of [`dyadic-tower.md`](dyadic-tower.md), the character argument and supersingular specialization in [`dyadic-nonvanishing.md`](dyadic-nonvanishing.md) §§1, 2, 4, and elementary linear algebra. It uses no leading-term comparison, asymptotic mixing estimate or unproved saturation assumption.
+
+## 1. Recovering a specialization up to a unit
+
+Take a prime $`r\equiv3\bmod4`$, $`r\ge7`$ and $`r\ne\ell`$. The modular map $`\phi:X_0(N)\to E`$ reduces on the set $`\mathcal S_r`$ of geometric supersingular pairs to a function with values in $`E(\mathbb F_{r^2})`$. Write $`F`$ for $`r`$-power Frobenius. Choose $`\delta\in\{1,-1\}`$ with
+```math
+\ell\mid r+1-\delta a_r(E).
+```
+There exists an additive character $`\lambda:E(\mathbb F_{r^2})\to\mathbb F_\ell`$ such that $`f=\lambda\circ\phi`$ on the pairs is nonconstant and satisfies
+```math
+f(Fv)=\delta f(v),\qquad T_2 f=T_3 f=-2 f.             \tag{1}
+```
+Here $`T_q`$ sums over the $`q+1`$ cyclic subgroups on the source, with multiplicities.
+
+Indeed, in the specialization argument of [`dyadic-nonvanishing.md`](dyadic-nonvanishing.md) §4 choose a nonzero rigidified line bundle $`\mathcal L\in\operatorname{Pic}^0(E)[\ell]`$ with $`F^*\mathcal L\simeq\mathcal L^\delta`$. Such a bundle exists by the characteristic polynomial of the dual isogeny evaluated at $`\delta`$. Its rigidified $`(F^2)^*`$-isomorphism defines the character with values in $`\mu_\ell`$, identified additively with $`\mathbb F_\ell`$. Forming the character of $`F^*\mathcal L`$ amounts to composing with $`F`$ on points, since the rigidified isomorphisms are unique. This gives the stated sign. The gluing and injectivity argument there proves nonconstancy for this particular nonzero $`\mathcal L`$, even when both signs occur. The Hecke relations follow from $`a_2=a_3=-2`$ and normalization at infinity.
+
+For each row used below the common solution space of (1) has dimension one. We can therefore compute $`f`$ up to multiplication by a nonzero scalar, sufficient for testing vanishing after reduction.
+
+## 2. From a finite graph to infinitely many levels
+
+Let $`k=v_2(\ell^2-1)`$, $`M=2^k`$. A failure $`\ell\mid J_a`$ implies
+```math
+\sum_{j\bmod D}\zeta^j\sigma^jY_a=0
+              \quad\text{in }E(H_a)\otimes\overline{\mathbb F}_\ell       \tag{2}
+```
+for some primitive $`D`$-th root $`\zeta`$, and also for $`\zeta^{-1}`$. This uses rank one on each primitive factor of the étale group ring and $`cY_a=-\sigma Y_a`$ for complex conjugation $`c`$. We may reduce at a place over $`r`$ and apply $`\lambda`$, because $`r`$ splits completely over $`K`$ in $`H_a`$. Thus at any fixed level it suffices to check that the polynomial of the $`D`$ consecutive values of $`f`$, in rotation order, is coprime to $`X^{D/2}+1`$.
+
+For a shorter test set $`a=n+k`$ with $`n\ge\lceil k/2\rceil`$, so $`n\ge2`$. Let $`L=D/M`$. The residue degree of $`\zeta`$ over $`\mathbb F_\ell(\zeta^L)`$ is $`L`$ by [`dyadic-nonvanishing.md`](dyadic-nonvanishing.md) §1. Splitting (2) by residues modulo $`L`$ gives
+```math
+\sum_{j\bmod M}(\zeta^L)^j\sigma^{Lj}gY_a=0
+                         \qquad(g\in\langle\sigma\rangle).           \tag{3}
+```
+
+Recall the parameter $`s`$ for the local unit $`1+si`$, with $`s`$ even and law $`(s+t)/(1-st)`$. A rotation by $`\sigma`$ adds the parameter $`-10/17`$ in this law. The parameter of $`\sigma^L`$ is $`2^n b`$ with $`b`$ odd, and its $`j`$-th power has parameter $`2^nbj\bmod 2^{n+k}`$. In fact the first error in replacing the group law on multiples of $`2^n`$ by addition is divisible by $`2^{3n}`$, sufficient since $`2n\ge k`$. The frame of a conductor-$`2^n`$ parent associated to $`g`$ is given, up to homothety, by multiplication by $`1+si`$ followed on the right by $`\operatorname{diag}(1,2^n)`$. In this frame the descendants of (3) are the primitive lines
+```math
+(1,bj)\bmod M,                             \tag{4}
+```
+while the excluded edge back towards the preceding layer is $`(0,1)\bmod2`$. Indeed the extra local unit multiplies the first column by $`1+2^nbji`$ modulo $`2^{n+k}`$. Equivalently these lines describe the sublattices of index $`M`$ generated by the chosen vector and $`M`$ times the parent lattice. See also [`dyadic-nonvanishing.md`](dyadic-nonvanishing.md) §2.
+
+A state consists of an unmarked supersingular curve in a fixed list of representatives, an actual cyclic level-$`N`$ line on it, and the excluded line modulo two. Keep different lines separately even if an automorphism identifies them. From a state take either remaining degree-two quotient and keep the kernel of its dual as the new excluded line. Use fixed identifications of each target with its representative. Write $`R_n`$ for the set of states obtained at level $`n`$ from the single depth-one edge $`(1,0)`$ at the CM root. Every nonbacktracking path here lifts to a CM descendant. Indeed, before reduction, all lifts of $`(1,0)\bmod2`$ are exactly the lines $`(1,s)`$ with even $`s\bmod2^n`$. Reduction identifies the entire prime-to-$`r`$ torsion, including each next choice, and retains the level subgroup.
+
+A state is **good** if every frame compatible with its excluded line gives a polynomial coprime to $`X^{M/2}+1`$ when its $`M`$ degree-$`M`$ descendants are ordered as in (4). This takes at most $`M/2`$ tests. Fix a lift $`B`$ of the excluded direction and a complementary vector $`A`$ modulo $`M`$. The possible projective second columns are
+```math
+B+tA,\qquad 0\le t<M,\quad t\text{ even}.
+```
+For a fixed such column $`B'`$ use the list $`A+jB'`$. Changing the lift by an odd scalar, changing the compatible first column, and the unknown factor $`b`$ in (4) only reindex this list by $`j\mapsto uj+v`$ with $`u`$ odd. This permutes primitive frequencies and multiplies the evaluations by units. Thus one good state in $`R_n`$ contradicts (3).
+
+Compute $`R_{n+1}`$ by applying the same transition rule to $`R_n`$. If $`R_t\subseteq R_{t+1}`$, inclusion persists by monotonicity. Hence a good state at $`t`$ suffices for every $`n\ge t`$. For the intervening levels the script finds a good state or applies the full test (2). For $`a<k+\lceil k/2\rceil`$ it uses (2) directly. This is the finite stopping criterion.
+
+## 3. Constructing the graph and the CM labels
+
+Start with $`C:y^2=x^3-x`$ in characteristic $`r`$. This is a model of the geometric CM reduction at conductor one. Let $`i`$ give its Gaussian action and let $`\pi`$ be its Frobenius. Then $`\pi i=-i\pi`$ and $`\pi^2=-r`$. Its geometric endomorphism ring is
+```math
+R=\mathbb Z[i]+\mathbb Z[i](1+\pi)/2.
+```
+Indeed $`C[2]`$ is rational over $`\mathbb F_r`$, so $`(1+\pi)/2`$ is integral. These four basis elements have reduced discriminant $`r`$ by the trace pairing, giving a maximal order. The elements of norm $`d`$, modulo the two scalar signs, can be enumerated by
+```math
+q=\frac{A+Bi+(C_1+D_1i)\pi}{2},\quad
+ A\equiv C_1,\quad B\equiv D_1\bmod2,\quad
+ A^2+B^2+r(C_1^2+D_1^2)=4d .
+```
+
+On $`C[N]`$ choose the eigenbasis of $`i`$ so that
+```math
+i=\operatorname{diag}(115,-115),\qquad
+ \pi=\begin{pmatrix}0&1\\-r&0\end{pmatrix}.
+```
+The CM level belongs to the $`-115`$ line since $`i\equiv-115\bmod(17-10i)`$. On the $`2`$-adic Tate module choose a Gaussian basis $`1,i`$ so that $`\pi`$ acts by $`z\mapsto(\alpha+\beta i)\bar z`$, where $`\alpha`$ is odd and $`\beta`$ is even, since $`\pi`$ fixes $`C[2]`$. We can take $`\beta=0`$ for $`r\equiv7\bmod8`$ and $`\beta=2`$ otherwise, then lift $`\alpha^2=-r-\beta^2`$. To see the freedom, the ratio of two admissible multipliers has norm one and is $`1\bmod2`$. By Hilbert 90 it is $`u/\bar u`$. If $`u`$ had odd valuation at $`1+i`$, this ratio would be $`i\bmod2`$, since $`(1+i)/(1-i)=i`$ and the quotient for a unit is $`1\bmod2`$. Rescale by $`\mathbb Q_2^\times`$ to make $`u`$ a unit. A Gaussian unit change at two translates the CM classes, up to the global automorphism $`i`$, which preserves the level. Consequently the polynomial tests have the same zero sets under this change. Reversing the reciprocity convention simply inverts frequencies, harmless by the simultaneous inverse relation in (2).
+
+For a primitive column $`v\bmod 2^b`$, put
+```math
+L_v=\mathbb Z_2v+2^b\mathbb Z_2^2,
+        \qquad C_v=C/(2^{-b}L_v/\mathbb Z_2^2),
+```
+including the root at $`b=0`$. Let $`F_v:C\to C_v`$ be this quotient. For $`w`$ of depth $`c`$, maps $`\gamma:C_v\to C_w`$ of degree $`d=1,2,3`$ correspond to elements
+```math
+q=\widehat F_w\gamma F_v\in R,\qquad
+     {\rm N}(q)=d\,2^{b+c},\qquad qL_v\subseteq 2^b L_w .           \tag{5}
+```
+In fact $`F_v^{-1}`$ identifies the target Tate lattice with $`2^{-b}L_v`$, so the containment is precisely the integrality of the recovered map at two. There are no other denominators. Equivalently, the numerator of the recovered map kills all torsion of the indicated denominator and therefore factors through multiplication by it. Work throughout modulo the two scalar signs. Transport the level line using $`q\bmod N`$ in the chosen coordinates, since powers of two in the denominator are scalar units there.
+
+Enumerate representatives by following the three first edges and then both descendants of each newly found curve, identifying isomorphic curves by (5) at $`d=1`$. The script verifies the mass identity
+```math
+\sum_v \frac1{|\operatorname{Aut}(C_v)/\{\pm1\}|}
+                    =\frac{r-1}{12},
+```
+so this list is exhaustive. For vertices of $`\mathcal S_r`$ take the orbits of level lines under those automorphism groups. For $`T_d`$ sum the targets of (5) with their transported level lines, dividing by the size of the corresponding target automorphism group modulo signs. This counts each subgroup once. For Frobenius apply $`\pi`$ to the column $`v`$ and the level line, then identify the resulting curve by (5).
+
+For directed paths let $`B_v`$ have columns a basis of $`L_v`$ with determinant $`2^b`$. For each direction choose one target and one map with that kernel. Its matrix on Tate modules is
+```math
+Q=2^{-b} B_w^{-1}q B_v .
+```
+It has determinant two, the forward direction is its kernel modulo two, and its image modulo two is the excluded direction on the target. To follow a cyclic quotient of degree $`2^h`$ specified by a primitive vector $`z`$, first take the direction $`z\bmod2`$, then the residual quotient specified by $`Qz/2\bmod2^{h-1}`$. This follows by applying $`Q`$ to $`z/2^h`$. The script computes $`\alpha`$ to at least 44 bits, loses one bit in forming $`q`$, and checks $`b+c<32`$. Hence at least 12 bits remain in $`Q`$, sufficient for the labels used here. For depths through four the script also compares each direct CM path with (5) applied to its terminal lattice.
+
+## 4. Certifying the eigenspace
+
+Use one coordinate per Frobenius pair with its prescribed sign, keeping fixed vertices only for sign $`+1`$. The matrices $`U=T_2+2I`$, $`V=T_3+2I`$ act on this space of dimension $`h`$. Form $`W=D_2 U+D_3 V`$ with diagonal matrices. The common kernel is contained in $`\ker W`$.
+
+The helper uses a fixed seed to find $`D_2,D_3,u,v`$ and a monic degree-$`h`$ polynomial $`P`$ with zero constant term for the sequence $`s_j=u^{\mathsf T}W^j v`$. Its verification is deterministic. For
+```math
+G(X)=u^{\mathsf T}(XI-W)^{-1}v
+          =\sum_{j\ge0}s_j X^{-1-j}
+```
+it checks that $`P G-A=O(X^{-h-1})`$, where $`A`$ is the polynomial part, and $`\gcd(P,A)=1`$. The first $`2h`$ terms suffice. Since $`G`$ has a denominator of degree at most $`h`$, this error vanishes identically. The reduced denominator $`P`$ divides the minimal polynomial of $`W`$, which consequently has degree $`h`$. Thus $`W`$ is cyclic and its kernel is one-dimensional. The helper returns $`(P/X)(W)v`$. The Python code verifies nonvanishing and (1) on the entire original vertex set. The search for the recurrence and the choice of diagonals have no bearing on the certainty of the dimension check.
+
+## 5. Reproducible checks
+
+Build [`dyadic-linear.cc`](../checks/dyadic-linear.cc) with C++17 and optimization. Run [`dyadic-graph.py`](../checks/dyadic-graph.py) with Python 3.10 or later. Keep assertions enabled in both. See [the reproduction instructions](../checks/README.md#the-supersingular-graph-and-the-height-bounds) for commands.
+
+Additional prime arguments after the executable select individual checks. The only inputs are the formulas above. The table gives the signed dimension $`h`$, the stopping depth $`t`$, the cardinality of $`R_t`$, and the early failures of this particular test.
+
+| $`\ell`$ | $`r`$ | $`\delta`$ | $`h`$ | $`t`$ | size | early levels missed |
+|---:|---:|---:|---:|---:|---:|:---|
+| 3 | 19 | + | 295 | 16 | 1948 | |
+| 5 | 23 | − | 358 | 17 | 2339 | |
+| 7 | 23 | + | 358 | 17 | 2339 | |
+| 11 | 103 | + | 1658 | 18 | 10136 | 3 |
+| 13 | 7 | + | 99 | 13 | 1142 | |
+| 17 | 347 | − | 5613 | 19 | 33892 | 4, 5 |
+| 19 | 59 | + | 949 | 18 | 5849 | 3 |
+| 23 | 47 | − | 748 | 16 | 4670 | |
+| 29 | 311 | + | 5057 | 19 | 30402 | |
+| 31 | 71 | − | 1138 | 16 | 6940 | |
+| 37 | 367 | − | 5948 | 21 | 35878 | |
+| 41 | 71 | + | 1138 | 16 | 6940 | |
+| 43 | 479 | − | 7768 | 20 | 46796 | |
+| 47 | 239 | + | 3883 | 19 | 23397 | |
+
+For the two misses at level three, the same test (2) with further primes gives the following data. The four coordinates have the scaling returned by the helper. Only the condition of being coprime to $`X^2+1`$ matters.
+
+| $`\ell`$ | $`r`$ | $`\delta`$ | $`h`$ | values in rotation order |
+|---:|---:|---:|---:|:---|
+| 11 | 199 | − | 3218 | 3, 8, 8, 3 |
+| 19 | 359 | + | 5837 | 7, 15, 4, 12 |
+
+For $`\ell=17`$, take also $`r=383,\delta=+1`$, giving $`h=6225`$. Label the primitive roots in (2) by $`\zeta=(3^{16/D})^j\bmod17`$, $`j`$ odd modulo $`D`$. At $`a=4`$ the first prime misses $`j=\pm1`$ and the second misses none. At $`a=5`$ the first misses $`j=\pm3`$, the second only $`j=\pm1`$. These sets are invariant under inversion and have empty intersection. Thus all of (2) is excluded in both cases, independently of the separate point calculations for those two layers.
+
+## 6. Arithmetic consequences
+
+Let $`A=E^{(-1)}`$ and $`B_a=H_a^{\langle\sigma^{-1}c\rangle}`$. For $`X=E,A`$, every $`a\ge3`$, and every odd $`\ell\le47`$, restriction on $`\ell`$-primary Sha from $`B_{a-1}`$ to $`B_a`$ is an isomorphism. Indeed its image is the invariant part by restriction and corestriction, and the relative minus group has order $`s_a^2`$ by [`dyadic-reflection.md`](dyadic-reflection.md). With the base values and analytic inputs of [`dyadic-base.md`](dyadic-base.md), this gives
+```math
+\mathrm{Ш}(A/B_a)[\ell^\infty]=0,\qquad
+ \mathrm{Ш}(E/B_a)[\ell^\infty]\simeq \mathrm{Ш}(E/\mathbb Q)[\ell^\infty],
+ \qquad
+ \frac{\Delta_E(B_a)}{\Delta_E(\mathbb Q)}
+       =\Delta_A(B_a)=\prod_{j=3}^a J_j^2\in\mathbb Z_\ell^\times .
+```
+Here the real leading terms are normalized as in [`dyadic-reflection.md`](dyadic-reflection.md). In particular the rational ratio displayed has valuation zero without assigning any valuation to $`\Delta_E(\mathbb Q)`$ itself.
+
+There is also a gap at the next layer. Each of $`J_6,s_6,J_6/s_6`$ is either one or at least $`97`$. Indeed it is odd, congruent to $`\pm1\bmod32`$ by the reflection result, with no prime divisor below $`53`$. The candidates $`63,65,95`$ have excluded factors. In particular any nonunit relative normalized factor $`(J_6/s_6)^2`$ is at least $`9409`$. This bound leaves both the larger primes and the absolute rational rank-two scalar unresolved.

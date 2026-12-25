@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Frame
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.RSum
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open Gems OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-set_option synthInstance.maxSize 4096
 
 /-- FQ parameters including base frame. `G` is our working
 scale, `A` gives depth budget (times standard constants). -/

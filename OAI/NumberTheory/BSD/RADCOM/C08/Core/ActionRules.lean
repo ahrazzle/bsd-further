@@ -6,25 +6,28 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBasic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.AtlasAPI
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.ST.Germ
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
 
 /-!
 # Collapse criterion & agreement for thin profiles
 -/
 
-set_option maxHeartbeats 60000
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 namespace Rotor
 open Atlas
 
-variable {W : Coh} {G : QGroup} {R : Rotor W G} [R.Atlas]
+variable {W : Coh} {G : QGroup} [W.Core] {R : Rotor W G} [R.Law]
 variable {A B : W.C.Ob} {X Y : W.G.Cut} {x y : ℝ → W.G.Cut}
 
-omit [R.Atlas] in
+omit [W.Core] [R.Law] in
 lemma Collapse.seq (hx : R.Collapse A x X) : W.VisibleSeq A x := hx.visible
 
-lemma collapse_tr [R.action.Basic] (h : R.action.Core A X) :
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.CoreAction.Core.collapse_tr
+    (h : R.action.Core A X) :
     R.Collapse A (fun n => R.action.tr A X (Z.tau (-n))) X := by
   have v : W.VisibleSeq A (fun n => R.action.tr A X (Z.tau (-n))) :=
     fun _ => (h.tr _).visible
@@ -39,8 +42,8 @@ lemma collapse_tr [R.action.Basic] (h : R.action.Core A X) :
     div_lt_iff₀ hb.1]
   linarith only [hm, leak_nonneg g hb.1 h.visible.seq v, mul_pos hε hb.1]
 
-lemma collapse_cyl [W.Core] [R.Passage] (hx : R.Collapse A x X) (hy : R.Collapse B y Y) :
-    R.Collapse (A * B) (cylSeq W A B x y) (W.cyl A B X Y) := by
+public theorem Collapse.cyl (hx : R.Collapse A x X) (hy : R.Collapse B y Y) :
+    R.Collapse (A * B) (fun n => W.cyl A B (x n) (y n)) (W.cyl A B X Y) := by
   have v := hx.seq.cyl hy.seq
   have v' := hx.target.seq.cyl hy.target.seq
   refine ⟨v, v' 0, fun g hg => ?_⟩
@@ -54,7 +57,7 @@ lemma collapse_cyl [W.Core] [R.Passage] (hx : R.Collapse A x X) (hy : R.Collapse
     exact div_le_div_of_nonneg_right
       (leak_cyl_le g hb hx.seq hy.seq hx.target.seq hy.target.seq) (le_of_lt hb)
 
-lemma collapse_gap_le [R.Law] [R.Audit] {ε : ℝ} (hy : R.Collapse A y Y) (h : W.Visible A X)
+public theorem Collapse.gap_le {ε : ℝ} (hy : R.Collapse A y Y) (h : W.Visible A X)
     (hle : ∀ᶠ n in atTop, gap X (y n) ≤ ε) : gap X Y ≤ ε := by
   obtain ⟨g, -, hg⟩ := (Law.haar (R:=R)).exists_germ (Ultrafilter.of_le atTop) 1
   rw [← sub_nonpos]
@@ -67,15 +70,15 @@ lemma collapse_gap_le [R.Law] [R.Audit] {ε : ℝ} (hy : R.Collapse A y Y) (h : 
     ((gap_pin_le g hb h.seq hy.seq).trans <| mul_le_mul_of_nonneg_left
       (le_of_tendsto (h.seq.tendsto_ugap hy.seq g.U) (hle.filter_mono g.U_le)) hb.le) le_rfl
 
-variable [R.action.Basic]
-
-lemma agree_len (hy : R.action.Core A Y) (hx : W.Visible A X) (F P) :
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.CoreAction.Core.agree_len
+    (hy : R.action.Core A Y) (hx : W.Visible A X) (F P) :
     R.Agree A F P X Y (len X) := by
   refine ⟨hx, hy, Cut.len_nonneg _, fun g u b _ _ hb _ => ?_⟩
   rw [← gap_pin g hb hx.seq (fun _ => (hy.tr _).visible), ← len_pin_const g hb hx, gap_eq]
   exact sub_le_self _ (len_nonneg _)
 
-lemma agree_thin (h : R.action.Core A Y) (ε : ℝ) (hε : 0 < ε) :
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.CoreAction.Core.exists_agree_thin
+    (h : R.action.Core A Y) (ε : ℝ) (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧
       ∀ ⦃z y : Z G⦄ ⦃X : W.G.Cut⦄ ⦃F P : Profile G⦄,
         W.Visible A X → X ≤ R.action.tr A Y z →
@@ -113,11 +116,5 @@ lemma agree_thin (h : R.action.Core A Y) (ε : ℝ) (hε : 0 < ε) :
     exact (hs' ((dist_mul_right ..).trans_le (p.dist_le hP) |>.trans_lt lt)).le
 
 end Rotor
-
-public theorem actionTask : C08.CoreTasks.Action := by
-  intro W _ G R _ _ _ _
-  have h : R.action.Basic := Rotor.familyBasic
-  exact ⟨h, Rotor.cancellation, Rotor.collapse_tr, Rotor.collapse_cyl,
-    Rotor.collapse_gap_le, Rotor.agree_len, Rotor.agree_thin⟩
 
 end OAI.NumberTheory.BSD.RADCOM

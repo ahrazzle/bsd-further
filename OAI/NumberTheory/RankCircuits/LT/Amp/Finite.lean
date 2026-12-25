@@ -76,13 +76,15 @@ def zoneBatch (e : Set.range f = s) : b.zone s ≃ₜ* (∀ a, X (f a)) := by
   exact {
     toFun := fun g => b.read f g
     invFun := fun x => ⟨b.batch hf Finset.univ x, by simpa [e] using b.batch_mem hf Finset.univ x⟩
-    left_inv := fun g => Subtype.ext (by
-      dsimp only
-      rw [b.batch_clip, Finset.coe_univ, Set.image_univ, e, b.clip_of_mem g.property])
+    left_inv := fun g =>
+      Subtype.ext (by
+        dsimp only
+        rw [b.batch_clip, Finset.coe_univ, Set.image_univ, e, b.clip_of_mem g.property])
     right_inv := fun x => funext fun _ => b.get_batch hf _ _ (Finset.mem_univ _)
     map_mul' := fun _ _ => map_mul _ _ _
     continuous_toFun := by fun_prop
-    continuous_invFun := by fun_prop }
+    continuous_invFun := by fun_prop
+  }
 
 variable [ContinuousMul G]
 

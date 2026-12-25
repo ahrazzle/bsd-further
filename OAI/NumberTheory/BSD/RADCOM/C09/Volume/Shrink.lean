@@ -13,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Exhaust
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology
 
@@ -22,8 +21,7 @@ variable {ι : Type} {G : QGroup} {a : ℕ}
 namespace Edges
 
 def shrink (B : Edges ι Packet) (n : ℕ) : Edges ι Packet :=
-  B.map (fun p => p.shrink n) (Packet.shrink_zero n)
-    (fun p => (p.star_shrink n).symm)
+  B.map (fun p => p.shrink n) (Packet.shrink_zero n) (fun p => (p.star_shrink n).symm)
 
 @[simp] lemma shrink_apply (B : Edges ι Packet) (n : ℕ) (i j : ι) :
     B.shrink n i j = (B i j).shrink n := rfl
@@ -49,8 +47,8 @@ end Edges
 namespace Sky
 
 class ShrinkLaw (S : Sky G a) : Prop where
-  raw_shrink {ι : Type} [Finite ι] (B : Edges ι Packet) (w : ι → ℝ) :
-    Tendsto (fun n => S.raw ((B.shrink n).profile G) w) atTop (𝓝 (S.raw (B.profile G) w))
+  raw_shrink {ι : Type} [Finite ι] (B : Edges ι Packet) (w : ι → ℝ)
+    : Tendsto (fun n => S.raw ((B.shrink n).profile G) w) atTop (𝓝 (S.raw (B.profile G) w))
 
 variable (S : Sky G a) [S.Basic] [S.ShrinkLaw]
 

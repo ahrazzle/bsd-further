@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Seed
@@ -66,9 +67,11 @@ def preadd : Preadd Slots Route where
   fst_inr _ _ := rfl
   snd_inl _ _ := rfl
   snd_inr _ _ := rfl
-  biprod _ _ := LinearMap.ext fun _ => funext fun
-    | .inl _ => add_zero _
-    | .inr _ => zero_add _
+  biprod _ _ :=
+    LinearMap.ext fun _ =>
+      funext fun
+        | .inl _ => add_zero _
+        | .inr _ => zero_add _
 
 def scalar (I : Slots) (r : ℚ) : Route I I := r • LinearMap.id
 
@@ -78,23 +81,23 @@ lemma expand_scalar (r : ℚ) (x : I → V) : expand V (scalar I r) x = r • x 
   simp [eval_expand,scalar]
 
 def row (K I : Slots) (k : K) : Route (K.prod I) I where
-  toFun x i := x (k,i)
+  toFun x i := x (k, i)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 lemma expand_row (k : K) (x : K.prod I → V) (i : I) :
     expand V (row K I k) x i = x (k,i) := dual_ext fun φ => eval_expand φ _ x i
 
-/-- Cell operations are read off from the seed, and rational scalars
-preserve each cut. -/
+/--
+Cell operations are read off from the seed, and rational scalars
+preserve each cut.
+-/
 structure Fits (s : Seed preadd P) (c : Cell P) : Prop where
   stable (I : Slots) (r : ℚ) (x) : s.map (scalar I r) x ≤ x
-  perm (I J : Slots) (e : I ≃ J) (x) :
-    c.perm I J e x = s.map (relabel ℚ e).toLinearMap x
+  perm (I J : Slots) (e : I ≃ J) (x) : c.perm I J e x = s.map (relabel ℚ e).toLinearMap x
   mix (I : Slots) (g : I.GLQ) (x) : c.mix I g x = s.map g.toLinearMap x
-  stack (K I : Slots) (x : K → P I) :
-    c.stack K I x = Finset.univ.inf (fun k => s.comap (row K I k) (x k))
-
+  stack (K I : Slots) (x : K → P I)
+    : c.stack K I x = Finset.univ.inf (fun k => s.comap (row K I k) (x k))
 
 lemma striped_eq (K I : Slots) (B : K → Submodule ℚ (I → V)) :
     striped V B =
@@ -137,11 +140,9 @@ private lemma tr_eq {x y : P I} {B D}
     (hx : w.Amp x B) (hy : w.Amp y D) (e : B = D) : x = y :=
   w.amp_uniq h hx (e ▸ hy)
 
-private def send (h : c.Corner) (f : Route I J) (x : P I) : P J :=
-  (w.amp_map h f x).choose
+private def send (h : c.Corner) (f : Route I J) (x : P I) : P J := (w.amp_map h f x).choose
 
-private def back (h : c.Corner) (f : Route I J) (x : P J) : P I :=
-  (w.amp_comap h f x).choose
+private def back (h : c.Corner) (f : Route I J) (x : P J) : P I := (w.amp_comap h f x).choose
 
 private lemma tr_send (f : Route I J) {x B} (hx : w.Amp x B) :
     w.Amp (w.send h f x) (B.map (expand V f)) :=
@@ -170,26 +171,25 @@ private def seed (w : c.Cover ⊥ ⊤ V) (h : c.Corner) : Seed preadd P where
   comap := w.back h
   gc := w.tr_gc h
   map_id x := by
-    obtain ⟨B,b⟩ := w.amp_total x
+    obtain ⟨B, b⟩ := w.amp_total x
     refine w.tr_eq h (w.tr_send h LinearMap.id b) b ?_
-    rw [expand_id,Submodule.map_id]
+    rw [expand_id, Submodule.map_id]
   map_comp f g x := by
-    obtain ⟨B,b⟩ := w.amp_total x
+    obtain ⟨B, b⟩ := w.amp_total x
     refine w.tr_eq h (w.tr_send h (f.comp g) b) (w.tr_send h f (w.tr_send h g b)) ?_
-    rw [expand_comp,Submodule.map_comp]
+    rw [expand_comp, Submodule.map_comp]
   map_zero I J x := by
-    obtain ⟨B,b⟩ := w.amp_total x
+    obtain ⟨B, b⟩ := w.amp_total x
     refine w.tr_eq h (w.tr_send h 0 b) (w.amp_bot _) ?_
     have z : expand V (0 : Route I J) = 0 := LinearMap.ext expand_zero
-    rw [z,Submodule.map_zero]
+    rw [z, Submodule.map_zero]
   map_sub f g x := by
-    obtain ⟨B,b⟩ := w.amp_total x
-    refine w.tr_le h (w.tr_send h (f-g) b)
-      (w.amp_sup (w.tr_send h f b) (w.tr_send h g b)) ?_
-    rintro _ ⟨t,ht,rfl⟩
+    obtain ⟨B, b⟩ := w.amp_total x
+    refine w.tr_le h (w.tr_send h (f - g) b) (w.amp_sup (w.tr_send h f b) (w.tr_send h g b)) ?_
+    rintro _ ⟨t, ht, rfl⟩
     rw [expand_sub]
-    exact Submodule.sub_mem _ (Submodule.mem_sup_left ⟨_,ht,rfl⟩)
-      (Submodule.mem_sup_right ⟨_,ht,rfl⟩)
+    exact Submodule.sub_mem _ (Submodule.mem_sup_left ⟨_, ht, rfl⟩)
+      (Submodule.mem_sup_right ⟨_, ht, rfl⟩)
 
 private lemma seed_pb : (w.seed h).WeakPB := by
   intro I J K f g x y cmp
@@ -247,7 +247,7 @@ private lemma seed_fits : Fits (w.seed h) c where
 
 include w h in
 theorem exists_seed : ∃ s : Seed preadd P, s.WeakPB ∧ Fits s c :=
-  ⟨w.seed h,w.seed_pb h,w.seed_fits h⟩
+  ⟨w.seed h, w.seed_pb h, w.seed_fits h⟩
 
 end Cover
 end OAI.NumberTheory.BSD.RADCOM.C02.Cell

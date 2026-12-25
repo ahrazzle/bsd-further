@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP.Exchange
@@ -11,209 +12,184 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.LP
 open Real Finset
 namespace Integral
 
-/-- Partitions. Gaps `z*s` occurring in exchange will move by a natural
-number of cells. Two ranges: the low range includes extra end cells. -/
-structure Grid (z : ℝ) where
-  hz : 0 < z
-  small : z ≤ 1/2
-  N : ℕ
-  q : ℕ
-  qpos : 0 < q
-  ratio : z*q = 2^N
+variable {z K X : ℝ} {H L : ℝ → Set Pair}
 
-variable {z : ℝ}
-namespace Grid
-def scale (g : Grid z) (i : ℕ) := z^2 / 2^g.N * 2^i
-def point (g : Grid z) (j : ℕ) := z * g.scale 0 * j
-def total (g : Grid z) : ℕ := g.q + 2^g.N
-
-lemma total_eq (g : Grid z) : (g.total : ℝ) = (1+z)*g.q := by
-  unfold total
-  push_cast
-  linear_combination -g.ratio
-
-lemma last (g : Grid z) : g.scale g.N = z^2 := div_mul_cancel₀ _ (by positivity)
-lemma scale_pos (g : Grid z) (i : ℕ) : 0 < g.scale i := by
-  have := g.hz
-  unfold scale
-  positivity
-lemma lt (g : Grid z) : z < 1 := by linarith [g.small]
-lemma scale_le (g : Grid z) {i : ℕ} (hi : i ≤ g.N) : g.scale i ≤ 1 := by
-  calc
-    _ ≤ g.scale g.N := by unfold scale; gcongr; norm_num
-    _ = z^2 := g.last
-    _ ≤ 1 := pow_le_one₀ g.hz.le g.lt.le
-
-lemma mem (g : Grid z) {j : ℕ} (hj : j < g.total) : g.point j ∈ Set.Icc 0 1 := by
-  have := g.hz
-  have := g.scale_pos 0
-  unfold point
-  refine ⟨by positivity, ?_⟩
-  calc
-    _ ≤ z * g.scale 0 * g.total := by gcongr
-    _ = (1+z)*(g.scale 0 * (z*g.q)) := by rw [total_eq]; ring
-    _ = (1+z)*z^2 := by rw [g.ratio, scale, pow_zero, mul_one, div_mul_cancel₀]; positivity
-    _ ≤ (1+(1:ℝ)/2)*(1/2)^2 := by gcongr <;> exact g.small
-    _ ≤ 1 := by norm_num
-
-lemma high (g : Grid z) {j : ℕ} (hj : j < g.q) : g.point j ∈ Set.Icc 0 1 :=
-  g.mem (hj.trans_le (Nat.le_add_right ..))
-
-lemma low (g : Grid z) {j : ℕ} (hj : j < g.total) : g.point j ∈ Set.Icc 0 2 :=
-  ⟨(g.mem hj).1, (g.mem hj).2.trans (by norm_num)⟩
-
-lemma shift (g : Grid z) (i j : ℕ) : g.point (j + 2^i) - g.point j = z * g.scale i := by
-  unfold point scale
-  push_cast
-  ring
-
-lemma sum_shift {m q r : ℕ} (hr : q + r ≤ m) {f t : ℕ → ℝ}
-    (h : ∀ j < q, f j ≤ t (j+r)) (ht : ∀ j < m, 0 ≤ t j) :
-    ∑ j ∈ range q, f j ≤ ∑ j ∈ range m, t j := by
-  calc
-    _ ≤ ∑ j ∈ range q, t (j+r) := sum_le_sum fun j hj => h j (mem_range.mp hj)
-    _ = ∑ j ∈ (range q).image (·+r), t j := by rw [sum_image]; intro i _ j _; exact add_right_cancel
-    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (by
+/-- At each step `i < N`, the low increment `2 ^ i` cells to the right
+bounds the high increment. The extra low cells cover every shift.
+If low increments are nonnegative and each low column gains at most `Y`,
+some high column gains at most `(1 + z) * Y`. The factor `1 + z` is
+the ratio of the two column counts. -/
+lemma average_increment {N q m : ℕ} {Y : ℝ} (high low : ℕ → ℕ → ℝ)
+    (hq : 0 < q) (room : q + 2 ^ N ≤ m) (count : (m : ℝ) = (1 + z) * q)
+    (step : ∀ i < N, ∀ j < q,
+      high (i + 1) j - high i j ≤ low (i + 1) (j + 2 ^ i) - low i (j + 2 ^ i))
+    (mono : ∀ i < N, ∀ j < m, low i j ≤ low (i + 1) j)
+    (bound : ∀ j < m, low N j - low 0 j ≤ Y) :
+    ∃ j < q, high N j - high 0 j ≤ (1 + z) * Y := by
+  have increments :
+      ∑ i ∈ range N, ∑ j ∈ range q, (high (i + 1) j - high i j) ≤
+      ∑ i ∈ range N, ∑ j ∈ range m, (low (i + 1) j - low i j) := by
+    refine sum_le_sum fun i hi => ?_
+    have hi' := mem_range.mp hi
+    apply sum_le_sum_of_injOn (· + 2 ^ i) (fun _ _ _ _ => add_right_cancel)
+    · apply image_subset_iff.mpr
       intro j hj
-      obtain ⟨i,hi,rfl⟩ := mem_image.mp hj
-      rw [mem_range] at hi ⊢; omega) (fun j hj _ => ht j (mem_range.mp hj))
+      have shift : 2 ^ i ≤ 2 ^ N := Nat.pow_le_pow_right (by decide) hi'.le
+      exact mem_range.mpr ((Nat.add_lt_add_of_lt_of_le (mem_range.mp hj) shift).trans_le room)
+    · exact fun j hj => step i hi' j (mem_range.mp hj)
+    · exact fun j hj _ => sub_nonneg.mpr (mono i hi' j (mem_range.mp hj))
+  -- Sum over scales first to telescope each column.
+  have telescope (f : ℕ → ℕ → ℝ) (k : ℕ) :
+      ∑ i ∈ range N, ∑ j ∈ range k, (f (i + 1) j - f i j) =
+        ∑ j ∈ range k, (f N j - f 0 j) := by
+    rw [sum_comm]
+    exact sum_congr rfl fun j _ => sum_range_sub (fun i => f i j) N
+  rw [telescope, telescope] at increments
+  simp only [← mem_range]
+  apply exists_le_of_sum_le (nonempty_range_iff.mpr hq.ne')
+  refine increments.trans ?_
+  refine (sum_le_card_nsmul _ _ Y (fun j hj => bound j (mem_range.mp hj))).trans ?_
+  rw [sum_const, card_range, card_range, nsmul_eq_mul, nsmul_eq_mul, count]
+  exact le_of_eq (by ring)
 
-def gap (g : Grid z) (K : ℝ) (H L : ℝ → Set Pair) (s : ℝ) :=
-  (∑ j ∈ range g.q, margin K z (H (g.point j)) s) -
-  (∑ j ∈ range g.total, B (L (g.point j)) ((1-z)*s))
-
-variable {K X : ℝ} {H L : ℝ → Set Pair}
-
-lemma step (g : Grid z) (a : AtWidth H L X K) (hk : 1 ≤ K)
-    {i : ℕ} (hi : i ≤ g.N) :
-    g.gap K H L (g.scale (i+1)) ≤ g.gap K H L (g.scale i) := by
-  obtain ⟨_, hiH⟩ := a.high
-  have hr : g.q + 2^i ≤ g.total := by unfold total; gcongr
-  have hs := g.scale_pos i
-  have hz := g.hz
-  have hz' := g.lt
-  rw [show g.scale (i+1) = 2*g.scale i by unfold scale; ring]
-  unfold gap
-  have aux : ∀ a b c d : ℝ, a-c ≤ b-d → a-b ≤ c-d := by intros; linarith
-  apply aux
-  rw [ ← sum_sub_distrib, ← sum_sub_distrib]
-  apply sum_shift hr
-  · intro j hj
-    have hl := g.low (j := j+2^i) (by omega)
-    have hstep := a.exchange _ (g.high hj) _ ⟨?_,hl.2⟩
-    · rw [g.shift] at hstep
-      exact exchange (okay_of (hiH _ (g.high hj))) (okay_of (a.low _ hl))
-        hz hz' hs (g.scale_le hi) hk hstep
-    · rw [← sub_pos, g.shift]
-      positivity
-  · intro j hj
-    exact sub_nonneg.mpr ((okay_of (a.low _ (g.low hj))).mono (by positivity)
-      (by gcongr; linarith))
-
-lemma telescope (g : Grid z) (a : AtWidth H L X K) (hk : 1 ≤ K) :
-    g.gap K H L (z^2) ≤ g.gap K H L (g.scale 0) := by
-  rw [← g.last]
-  suffices ∀ i ≤ g.N, g.gap K H L (g.scale i) ≤ g.gap K H L (g.scale 0) from this _ le_rfl
-  intro i hi
-  induction i with
-  | zero => exact le_rfl
-  | succ i ih =>
-    have hi' : i ≤ g.N := Nat.le_of_succ_le hi
-    exact (g.step a hk hi').trans (ih hi')
-
-lemma initial (g : Grid z) (a : AtWidth H L X K) (hk : 1 ≤ K)
-    (hint : ∀ u ∈ Set.Icc 0 1, B (H u) (g.scale 0) ≤ z) :
-    g.gap K H L (g.scale 0) ≤ g.q * z := by
-  have hz := g.hz
-  have hz' := g.lt
-  have hs := g.scale_pos 0
-  unfold gap
-  refine (sub_le_self _ (sum_nonneg fun j hj =>
-    (okay_of (a.low _ (g.low (mem_range.mp hj)))).nonneg (by positivity))).trans ?_
-  conv_rhs => rw [← nsmul_eq_mul, ← card_range g.q, ← sum_const]
-  apply sum_le_sum
-  intro j hj
-  have ll := hint _ (g.high (mem_range.mp hj))
-  have hw := w_nonneg hz hz'.le hs (g.scale_le (Nat.zero_le _)) hk
-  unfold margin
-  linear_combination (1-z)*ll + (1-z)*hw + sq_nonneg z
-
-lemma terminal (g : Grid z) (a : AtWidth H L X K) (hk : 1 ≤ K) (hx : 0 ≤ X)
-    (highB : ∀ u ∈ Set.Icc 0 1, X + 100*z*(X+K) ≤ B (H u) (z^2)) :
-    g.q * z < g.gap K H L (z^2) := by
-  have hz := g.hz
-  have hz' := g.lt
-  let Y := X + 2*z*K
-  have lowB : ∀ j < g.total, B (L (g.point j)) ((1-z)*z^2) ≤ Y := by
-    intro j hj
-    have h := a.low _ (g.low hj)
+/-- At scale `δ * 2 ^ i`, the exchange gap is exactly `2 ^ i` cells
+of width `z * δ`. Compare the margin at scale `δ` with that at `z ^ 2`. -/
+lemma margin_gain (a : AtWidth H L X K) (hk : 1 ≤ K)
+    (hz : 0 < z) (small : z ≤ 1 / 2) {n N : ℕ} (hn : z * n = 1)
+    {δ : ℝ} (hδ : 0 < δ) (last : δ * 2 ^ N = z ^ 2) :
+    ∃ u ∈ Set.Icc 0 1, margin K z (H u) (z ^ 2) - margin K z (H u) δ ≤
+      (1 + z) * (X + 2 * z * K) := by
+  let s (i : ℕ) := δ * 2 ^ i
+  let u (j : ℕ) := z * δ * j
+  let q := n * 2 ^ N
+  let m := q + 2 ^ N
+  have hz' : z < 1 := by linarith
+  have last_scale : s N = z ^ 2 := last
+  have double (i) : s (i + 1) = 2 * s i := by
+    unfold s
+    ring
+  have hs (i) : 0 < s i := mul_pos hδ (by positivity)
+  have size {i} (hi : i ≤ N) : s i ≤ 1 := by
     calc
-      _ ≤ X + (1-z)*z^2*(K+1) := (okay_of h).le (by positivity) h.2
-      _ ≤ X + 1*z*(2*K) := by gcongr <;> nlinarith
-      _ = _ := by unfold Y; ring
-  unfold gap
-  rw [lt_sub_iff_add_lt]
-  calc
-    _ ≤ g.q * z + ∑ _j ∈ range g.total, Y :=
-        add_le_add le_rfl (sum_le_sum fun j hj => lowB j (mem_range.mp hj))
-    _ = ∑ _j ∈ range g.q, (z + (1+z)*Y) := by
-        simp only [sum_const, card_range, nsmul_eq_mul, total_eq]; ring
-    _ < _ := ?_
-  apply sum_lt_sum_of_nonempty (nonempty_range_iff.mpr g.qpos.ne')
-  intro j hj
-  unfold margin
-  calc
-    _ ≤ z*K + (1+z)*X + 2*(2*z*K) := by
-        unfold Y
-        linear_combination z*hk + 2*z*K*hz'.le
-    _ < (1-z)*(X + 100*z*X + 70*z*K) := by
-        -- surplus = (98-100z)zX+(65-70z)zK
-        have hp : 0 < 48*z*X + 30*z*K := by positivity
-        linear_combination hp + (100*z*X+70*z*K)*g.small
-    _ ≤ _ := by
-        gcongr 1
-        linarith only [w_small hz hz'.le hk, highB _ (g.high (mem_range.mp hj))]
+      s i ≤ s N := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) hi) hδ.le
+      _ = z ^ 2 := last_scale
+      _ ≤ 1 := pow_le_one₀ hz.le hz'.le
+  have ratio : z * q = 2 ^ N := by
+    simp only [q, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, ← mul_assoc, hn, one_mul]
+  have count : (m : ℝ) = (1 + z) * q := by
+    unfold m
+    push_cast
+    linear_combination -ratio
+  have mem {j} (hj : j < m) : u j ∈ Set.Icc 0 1 := by
+    refine ⟨mul_nonneg (by positivity) (Nat.cast_nonneg _), ?_⟩
+    calc
+      u j ≤ z * δ * m := mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hj.le) (by positivity)
+      _ = (1 + z) * (δ * (z * q)) := by
+        rw [count]
+        ring
+      _ = (1 + z) * z ^ 2 := by rw [ratio, last]
+      _ ≤ (1 + 1 / 2) * (1 / 2) ^ 2 := by gcongr
+      _ ≤ 1 := by norm_num
+  have high_mem {j} (hj : j < q) := mem (hj.trans_le (Nat.le_add_right q (2 ^ N)))
+  have low_mem {j} (hj : j < m) : u j ∈ Set.Icc 0 2 :=
+    ⟨(mem hj).1, (mem hj).2.trans (by norm_num)⟩
+  have qpos : 0 < q := by
+    have hn' : 0 < n := Nat.pos_of_ne_zero fun eq => by simp [eq] at hn
+    exact Nat.mul_pos hn' (by positivity)
+  let high (i j : ℕ) := margin K z (H (u j)) (s i)
+  let low (i j : ℕ) := B (L (u j)) ((1 - z) * s i)
+  suffices ∃ j < q, high N j - high 0 j ≤ (1 + z) * (X + 2 * z * K) by
+    obtain ⟨j, hj, gain⟩ := this
+    refine ⟨_, high_mem hj, ?_⟩
+    simpa only [high, last_scale, show s 0 = δ by simp [s]] using gain
+  apply average_increment high low qpos (m := m) le_rfl count
+  · intro i hi j hj
+    have shift : 2 ^ i ≤ 2 ^ N := Nat.pow_le_pow_right (by decide) hi.le
+    have hl := low_mem (Nat.add_lt_add_of_lt_of_le hj shift)
+    have gap : u (j + 2 ^ i) - u j = z * s i := by
+      unfold u s
+      push_cast
+      ring
+    have lt : u j < u (j + 2 ^ i) := by
+      rw [← sub_pos, gap]
+      exact mul_pos hz (hs i)
+    have e := a.exchange _ (high_mem hj) _ ⟨lt, hl.2⟩
+    rw [gap] at e
+    unfold high low
+    rw [double]
+    exact exchange (okay_of (a.high.choose_spec _ (high_mem hj))) (okay_of (a.low _ hl))
+      hz hz' (hs i) (size hi.le) hk e
+  · intro i _ j hj
+    unfold low
+    rw [double]
+    have h := hs i
+    apply (okay_of (a.low _ (low_mem hj))).mono (by positivity)
+    exact mul_le_mul_of_nonneg_left (by linarith) (sub_nonneg.mpr hz'.le)
+  · intro j hj
+    have h := a.low _ (low_mem hj)
+    have ok := okay_of h
+    have h₀ := hs 0
+    unfold low
+    rw [last_scale]
+    calc
+      _ ≤ B (L (u j)) ((1 - z) * z ^ 2) :=
+        sub_le_self _ (ok.nonneg (by positivity))
+      _ ≤ X + (1 - z) * z ^ 2 * (K + 1) := ok.le (by positivity) h.2
+      _ ≤ X + 1 * z * (2 * K) := by
+        gcongr
+        all_goals nlinarith
+      _ = _ := by ring
 
-end Grid
-
-lemma width {K X : ℝ} {H L : ℝ → Set Pair} (a : AtWidth H L X K)
+lemma width (a : AtWidth H L X K)
     (hk : 1 ≤ K) (hx : 0 ≤ X)
     (n : ℕ) (hn : (2:ℝ) ≤ n) (hz : z = 1/n) :
     ∃ u ∈ Set.Icc 0 1, ∃ h ∈ H u,
       h.x ≤ X + 100*z*(X+K) ∧ h.d ≤ (X + 100*z*(X+K)) / z^2 := by
   have np : 0 < n := by exact_mod_cast (by linarith : (0:ℝ) < n)
   have zp : 0 < z := by rw [hz]; positivity
-  obtain ⟨D, hi⟩ := a.high
-  obtain ⟨N,hN⟩ := pow_unbounded_of_one_lt (z*(D+1)) (by norm_num : (1:ℝ) < 2)
-  let g : Grid z := {
-    hz := zp
-    small := by rw [hz]; gcongr
-    N := N
-    q := n * 2^N
-    qpos := by positivity
-    ratio := by rw [hz]; push_cast; field_simp
-  }
-  have hint : ∀ u ∈ Set.Icc 0 1, B (H u) (g.scale 0) ≤ z := by
-    intro u hu
-    have high := hi u hu
-    refine ((okay_of high).le (g.scale_pos 0).le high.2).trans ?_
-    rw [zero_add, Grid.scale, pow_zero, mul_one, div_mul_eq_mul_div,
-      div_le_iff₀ (by positivity)]
-    change z^2 * (D+1) ≤ z*2^N
-    linear_combination z*hN.le
-  by_contra no
-  apply ((g.telescope a hk).trans (g.initial a hk hint)).not_gt
-  apply g.terminal a hk hx
-  intro u hu
-  have ok := okay_of (hi u hu)
-  apply ok.inf
-  intro h hh
-  obtain ⟨hx',hd⟩ := ok.pos h hh
-  by_contra! bad
-  unfold value at bad
-  refine no ⟨u,hu,h,hh,?_,(le_div_iff₀ (by positivity)).mpr ?_⟩
-  · linear_combination bad.le + z^2*hd
-  · linarith only [hx',bad,sq_nonneg z]
+  have small : z ≤ 1 / 2 := by
+    rw [hz]
+    gcongr
+  have hz' : z < 1 := by linarith
+  have ratio : z * n = 1 := by
+    rw [hz]
+    field_simp
+  -- Start far enough down that the uniform deficit bound costs at most z.
+  obtain ⟨D, high⟩ := a.high
+  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt (z * (D + 1)) (by norm_num : (1 : ℝ) < 2)
+  let δ := z ^ 2 / 2 ^ N
+  have hδ : 0 < δ := div_pos (by positivity) (by positivity)
+  have last : δ * 2 ^ N = z ^ 2 := div_mul_cancel₀ _ (by positivity)
+  obtain ⟨u, hu, gain⟩ := margin_gain a hk zp small ratio hδ last
+  have ok := okay_of (high u hu)
+  have initial : B (H u) δ ≤ z := by
+    refine (ok.le hδ.le (high u hu).2).trans ?_
+    unfold δ
+    rw [zero_add, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    linear_combination z * hN.le
+  have size : δ ≤ 1 := (div_le_one (by positivity : (0 : ℝ) < 2 ^ N)).mpr
+    ((pow_le_one₀ zp.le hz'.le).trans (one_le_pow₀ (by norm_num)))
+  have bound : margin K z (H u) (z ^ 2) ≤ z + (1 + z) * (X + 2 * z * K) := by
+    have hw := w_nonneg zp hz'.le hδ size hk
+    unfold margin at gain ⊢
+    linear_combination gain + (1 - z) * (initial + hw) + sq_nonneg z
+  have cheap : B (H u) (z ^ 2) < X + 100 * z * (X + K) := by
+    apply lt_of_mul_lt_mul_left _ (sub_nonneg.mpr hz'.le)
+    unfold margin at bound
+    calc
+      _ ≤ z * K + (1 + z) * X + 4 * z * K + (1 - z) * (30 * K * z) := by
+        linear_combination bound + (1 - z) * w_small zp hz'.le hk +
+          z * hk + 2 * z * K * hz'.le
+      _ < _ := by
+        -- The remaining surplus is (98-100z)zX + (65-70z)zK.
+        have hp : 0 < 48 * z * X + 30 * z * K := by positivity
+        linear_combination hp + (100 * z * X + 70 * z * K) * small
+  obtain ⟨_, ⟨h, hh, rfl⟩, cost⟩ := exists_lt_of_csInf_lt (ok.ne.image _) cheap
+  obtain ⟨hx', hd⟩ := ok.pos h hh
+  unfold value at cost
+  refine ⟨u, hu, h, hh, ?_, (le_div_iff₀ (by positivity)).mpr ?_⟩
+  · linear_combination cost.le + z ^ 2 * hd
+  · linarith only [hx', cost, sq_nonneg z]
 
 end Integral
 

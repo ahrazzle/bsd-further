@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lab.Wall
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Lab
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
@@ -126,9 +125,6 @@ theorem over_of_le (x : X.Whole p) (y : Y.Whole p)
   rw [R.over a b]
   focus_sum; intro i
   trop only [wall_le.mp (h (R.mark i))]
-
-@[trop_trigger over] theorem over_nonneg (X Y : E.Ray) : 0 ≤ X.over Y := by
-  pilot E; intro w; stage (X w) (Y w); intros; trop
 
 theorem near_of_over (x : X.Whole p) (y : Y.Whole p)
     (a : X.over Y =ₐ[p] 0) (b : Y.over X =ₐ[p] 0) : X ≈ᵣ[p] Y := by

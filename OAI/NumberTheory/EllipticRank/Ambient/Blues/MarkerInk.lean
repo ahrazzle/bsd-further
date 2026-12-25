@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.EllipticRank.Ambient.Sections.NightSky
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Playback
@@ -8,10 +9,8 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Blues.MapLight
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 open NSA HX Growth ScaleSeq
-open scoped Performance
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 namespace Run
 variable (z : Run)
@@ -40,8 +39,6 @@ lemma note_axis (p : (z.V x).El ⊤) (h : z.cfg.Strip x) :
   Zone.val_add ..
 lemma note_injective : Function.Injective (z.note (x := x)) :=
   fun _ _ h => (z.sheets.v x).val_inj.mp h
-@[simp] lemma note_view (a : z.Note) (h : a ∈ₕ (z.V x).num) :
-    z.note ((z.V x).view a h) = a := rfl
 
 lemma pair_sub {R : (z.V x ×ₕ z.V y).Sub}
     {p : (z.V x).El ⊤} {q : (z.V y).El ⊤} :

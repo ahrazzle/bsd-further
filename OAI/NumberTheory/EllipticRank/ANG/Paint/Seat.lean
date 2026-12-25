@@ -25,10 +25,12 @@ variable {E : LEX.Env}
 
 lemma spot_carries (tr : E.kit.Traffic) {p : E.Spot} {c : E.Chart} (m : p ∈ c) :
     (E.kit.box p.st).Carries id c.gallery (p.sym ∘ c.emb) := by
-  rw [show p.sym ∘ c.emb = c.ctx.sym ⟨p,m⟩ from funext (Chart.emb_at m)]
-  exact tr.inlet p.st.ready _ (Kit.rig_zero_inlet c.ctx ⟨p,m⟩)
+  obtain ⟨i, hi⟩ := c.enum.surjective ⟨p,m⟩
+  obtain rfl : (c.enum i).val = p := congrArg Subtype.val hi
+  rw [show (c.enum i).val.sym ∘ c.emb = c.ctx.sym i from funext (Chart.emb_enum c · i)]
+  exact tr.inlet (c.enum i).val.st.ready _ (XKit.rig_zero_inlet c.ctx i)
 
-lemma seat_carries (tr : E.kit.Traffic) {d : Station E.C A} (s : E.Seat d) :
+lemma seat_carries (tr : E.kit.Traffic) {d : XStation E.C A} (s : E.Seat d) :
     ∀ᶠ c in E.charts, (E.kit.box d).Carries id c.gallery (s.sym ∘ c.emb) := by
   filter_upwards [(LEX.Env.Chart.sound_roots {s.root}).charts] with c m
   have a : Spot.root s.root ∈ c := m (by simp)
@@ -36,7 +38,7 @@ lemma seat_carries (tr : E.kit.Traffic) {d : Station E.C A} (s : E.Seat d) :
 
 end
 
-variable {d : Station E.C B}
+variable {d : XStation E.C B}
 
 lemma Clear.seat [WAPI] [IsGalois ℚ E.K] (tr : E.kit.Traffic) (z : E.lex.Seat d)
     {T : SKU E.K A} {r s : ℝ} {x : B → A → ℤ}

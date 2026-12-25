@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Jackpot
@@ -9,15 +10,10 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth
 
-set_option synthInstance.maxSize 4096
-
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
-
-set_option linter.unusedSectionVars false
 
 variable {a : Bay} {l : Low s}
 
@@ -102,7 +98,7 @@ theorem Winner.prize (anchor : z.harp.Anchor z.seed a)
 
 end Itinerary
 
-theorem jackpot [z.Weld] [z.RichHarp] (anchor : z.harp.Anchor z.seed a)
+theorem jackpot [z.Weld] (anchor : z.harp.Anchor z.seed a)
     (ld : z.Pursuit) (l : Low s) :
     ∃ (R : Cruise z) (c : _), R.Valid a ∧ R.Prize l c :=
   let ⟨I⟩ := itinerary anchor.good

@@ -24,21 +24,6 @@ namespace Stable
 variable [Finite ι]
 variable {s t : W.G.Stack ι} {a b : ι → W.C.Ob}
 
-theorem transfer (h : W.Stable s a A)
-    {e : W.G.Arr} {p : ι → W.G.Arr}
-    (ht : e.tgt = t.total) (hp : ∀ i, (p i).tgt = t.part i)
-    (k : W.Isom A B e) (l : ∀ i, W.Isom (a i) (b i) (p i))
-    (hi : ∀ i, t.inc i ⊚ p i = e ⊚ s.inc i) (hj : ∀ i, t.pr i ⊚ e = p i ⊚ s.pr i) :
-    W.Stable t b B where
-  toForm := k.form_right ht
-  part i := (l i).form_right (hp i)
-  inc i := by
-    have v := (k.toIntegral.comp (h.inc i)).comp (l i).inv.toIntegral
-    rwa [← hi i, Arr.comp_assoc, (l i).iso.comp_inv, hp i, Arr.comp_id (by wt)] at v
-  pr i := by
-    have v := ((l i).toIntegral.comp (h.pr i)).comp k.inv.toIntegral
-    rwa [← hj i, Arr.comp_assoc, k.iso.comp_inv, ht, Arr.comp_id (by wt)] at v
-
 theorem push (h : W.Stable s a A)
     {e : W.G.Arr} {he : e :ₒ s.total ⟶ Y} {hi : e.Iso}
     (k : W.Isom A B e) :

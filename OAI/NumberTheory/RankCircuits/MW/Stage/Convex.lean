@@ -14,11 +14,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Stage
 open NSA Growth HX HX.Obj Square
 open scoped Square.CastFees Bounds
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {z : Station} (S : Stage z)
 
 theorem volume : S.V.volumeUnit = S.V.dim :=
@@ -90,7 +88,7 @@ theorem convex (x : X.Fits g) (y : Y.Fits g) {t} (l : 0 ≤ t) (r : t ≤ 1) :
       (1 - z.G.res t) * S.height X + z.G.res t * S.height Y := by
   have := h.spec.seg x y l r
   simp only [Flag.lift_neg _ S.levy.rate] at this
-  unfold height Levy.cost; trop +ring only [this]
+  unfold height Levy.cost; trop only [this]
 
 def reading (p : h.view.Pt) := g.res (S.height (h.view.exists_project p).choose)
 

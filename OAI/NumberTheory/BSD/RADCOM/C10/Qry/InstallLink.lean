@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Link and variance upon installing pins
@@ -22,19 +22,19 @@ variable [Finite I]
 theorem afterLink_mat_mul (hx : X.PosDef) (hr : (R.res X).PosDef) (u : QCol I) :
     R.afterLink X (X.mat * u) = (R.after X).mat * u := by
   rw [afterLink, after_eq R hx hr]
-  hmat
+  simp only [qmat_simp, QMat.mul_assoc]
 
 theorem quad_after (hx : X.PosDef) (hr : (R.res X).PosDef) (u : QCol I) :
     (R.after X).quad u =
       X.quad u + (R.res X)⁻¹.quad (R.mat.adj * (X.mat * u)) := by
   rw [after_eq R hx hr]
-  hmat
+  simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
 
 theorem afterLink_map (f : I ↪ J) (Y : HMat J) (z : QCol J) :
     QMat.select f * ((R.map f).afterLink Y z) =
       R.afterLink (Y.select f) (QMat.select f * z) := by
   rw [afterLink, afterLink, res_map]
   rw [show (R.map f).mat = (QMat.select f).adj * R.mat by rfl]
-  hmat
+  simp only [qmat_simp, QMat.mul_assoc]
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Pins

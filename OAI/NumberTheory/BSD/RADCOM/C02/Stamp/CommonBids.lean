@@ -17,18 +17,17 @@ Any hand extension respecting the bids must hit all threshold prices exactly.
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
 open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-abbrev toField (K : Type) [Field K] {R : Type} (g : Gen ℚ R) :=
-  g.map (fun a => (a : K))
+abbrev toField (K : Type) [Field K] {R : Type} (g : Gen ℚ R) := g.map (fun a => (a : K))
 
 section baseChange
 
@@ -64,7 +63,7 @@ end baseChange
 
 variable {c : Cold D}
 
-lemma Spec.Common.ordinary [ScoreAPI] (h : s.Common c) (g : Card ℚ D L)
+lemma Spec.Common.ordinary (h : s.Common c) (g : Card ℚ D L)
     (p : Live S.u (fun _ => toField K g)) :
     s.ordinary D (fun _ => toField K g) = ↑(Money.cast s.u (c g)) := by
   rw [← Money.mk_cast.mpr (h g)]
@@ -83,7 +82,7 @@ def one : Tile D := ⟨empty, D.idCard ℚ empty, 0⟩
 def mul (x y : Tile D) : Tile D := ⟨_, D.prod x.g y.g, x.v + y.v⟩
 
 def bid (x : Tile D) (s : Spec S) : Bid s D :=
-  ⟨(caged_const (toField K x.g)).pile,Money.cast s.u x.v⟩
+  ⟨(caged_const (toField K x.g)).pile, Money.cast s.u x.v⟩
 
 lemma bid_one (s : Spec S) : (one (D := D)).bid s = 1 := by
   unfold bid; simp only [one,toField_one,map_zero]; rfl
@@ -92,10 +91,9 @@ lemma bid_mul (x y : Tile D) (s : Spec S) :
     (x.mul y).bid s = x.bid s * y.bid s := by
   unfold bid; simp only [mul,toField_prod,map_add]; rfl
 
-def Safe (x : Tile D) (c : Cold D) (a : ℝ) : Prop :=
-  c (D.fan a id x.g) - rent a x.L ≤ x.v
+def Safe (x : Tile D) (c : Cold D) (a : ℝ) : Prop := c (D.fan a id x.g) - rent a x.L ≤ x.v
 
-lemma safe_iff [ScoreAPI] (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s).pile.Live) :
+lemma safe_iff (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s).pile.Live) :
     (s.raw D).Safe a (x.bid s) ↔ x.Safe c a := by
   have q := h.ordinary (D.fan a id x.g) (show ((x.bid s).pile.tag a).Live from
     (Pile.live_tag ..).mpr p)
@@ -106,7 +104,8 @@ lemma safe_iff [ScoreAPI] (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s)
 
 end Tile
 
-@[instance_reducible] def QRC.reed (r : QRC D) (S : Setup K I) : Reed S D where
+@[instance_reducible]
+def QRC.reed (r : QRC D) (S : Setup K I) : Reed S D where
   lay := r.L
   rows := Rows.const I r.r
   y _ := r.box.toGen K
@@ -135,8 +134,6 @@ def raw (c : Cold D) : ℝ := q.r.raw c q.H
 
 def tile (v : ℝ) : Tile D := ⟨_, q.r.card ℚ q.H, q.base + v⟩
 
-variable [ScoreAPI] [WidthAPI]
-
 lemma base_eq (s : Spec S) :
     (q.ticket K I).baseCash s = Money.cast s.u q.base :=
   ((q.r.reed S).base q.pos).trans (s.mkMoney_const q.base)
@@ -160,14 +157,11 @@ end Quest
 def Ticket.total (t : Ticket D K I) (F : Hand s D) : Money s.u :=
   Money.cast s.u (t.adjusted F) + F.tax t.L
 
-def Bid.Accept (b : Bid s D) [ScoreAPI] (F : Hand s D) : Prop :=
-  F.price b.pile ≤ ↑b.val
+def Bid.Accept (b : Bid s D) (F : Hand s D) : Prop := F.price b.pile ≤ ↑b.val
 
 abbrev Quest.total (q : Quest D) (F : Hand s D) := (q.ticket K I).total F
 
 section
-
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
 
 lemma Ticket.Valid.price_total {t : Ticket D K I} {b} (p : t.Valid S b) (F : Hand s D) :
     F.price (t.pile S) = ↑(t.baseCash s + t.total F) := p.price F
@@ -214,22 +208,9 @@ variable {a : ℝ} {m : Set (Offer D)}
 
 lemma Fair.maximize (h : Fair c a m) :
     ∃ n, m ⊆ n ∧ Maximal (Fair c a) n := by
-  refine zorn_subset_nonempty {n | Fair c a n} ?_ m h
-  intro d hd ch ne
-  refine ⟨⋃₀ d, ?_, fun _ ht => Set.subset_sUnion_of_mem ht⟩
-  intro l hl
-  have : ∀ o : {o // o ∈ l}, ∃ t : d, o.1 ∈ t.1 := by
-    intro o
-    obtain ⟨t,ht,ho⟩ := hl o.1 o.2
-    exact ⟨⟨t,ht⟩,ho⟩
-  choose f p using this
-  have := ne.coe_sort
-  obtain ⟨t,ht⟩ := ch.directedOn.directed_val.finite_le f
-  exact hd t.property l fun o ho => ht ⟨o,ho⟩ (p ⟨o,ho⟩)
+  exact maximal_list_test (fun l : List (Offer D) => (aggregate l).Safe c a) h
 
 def bid (s : Spec S) (o : Offer D) := (o.q.ticket K I).bid s o.v
-
-variable [ScoreAPI] [WidthAPI]
 
 lemma safe_iff (h : s.Common c) (l : List (Offer D)) (a : ℝ) :
     (s.raw D).Safe a (l.map (bid s)).prod ↔ (aggregate l).Safe c a := by
@@ -262,8 +243,7 @@ lemma fair_iff (h : s.Common c) :
 
 end Offer
 
-def Contact.quest (k : Contact D) {a : ℝ} (ha : 0 < a) (t : τ) : Quest D :=
-  ⟨k.rc t,a,ha⟩
+def Contact.quest (k : Contact D) {a : ℝ} (ha : 0 < a) (t : τ) : Quest D := ⟨k.rc t, a, ha⟩
 
 def Contact.offer (k : Contact D) (c : Cold D) {a : ℝ} (ha : 0 < a) (t : τ) : Offer D :=
   ⟨k.quest ha t, (k.quest ha t).raw c⟩
@@ -278,7 +258,7 @@ structure Session (c : Cold D) (k : Contact D) where
 
 namespace Session
 
-lemma make [ScoreAPI] [WidthAPI] (h : s.Common c) (k : Contact D)
+lemma make (h : s.Common c) (k : Contact D)
     {a : ℝ} (ha : 0 < a) : ∃ z : Session c k, z.a = a := by
   have seed : Offer.Fair c a (Set.range (k.offer c ha)) := by
     rw [Offer.fair_iff h, ← Set.range_comp]
@@ -296,12 +276,9 @@ lemma make [ScoreAPI] [WidthAPI] (h : s.Common c) (k : Contact D)
 
 variable {k : Contact D}
 
-def quote (z : Session c k) (q : Quest D) : ℝ :=
-  sInf {v : ℝ | ⟨q,v⟩ ∈ z.m}
+def quote (z : Session c k) (q : Quest D) : ℝ := sInf {v : ℝ | ⟨q,v⟩ ∈ z.m}
 
 def tax (z : Session c k) (L : Layout τ) := z.quote (.ident D L)
-
-variable [ScoreAPI]
 
 /-- An acceptable marking step for this session. -/
 structure Holds (z : Session c k) (F : Hand s D) : Prop where
@@ -309,9 +286,7 @@ structure Holds (z : Session c k) (F : Hand s D) : Prop where
   step : (s.raw D).Step z.a F
   upper (o) : o ∈ z.m → o.q.total F ≤ Money.cast s.u o.v
 
-variable [WidthAPI] [GetsAPI]
-
-lemma first [FanBound] [SliceAPI] (z : Session c k) (h : s.Common c) :
+lemma first [SliceAPI] (z : Session c k) (h : s.Common c) :
     ∃ F : Hand s D, z.Holds F := by
   have adm := (Offer.fair_iff h).mp z.max.1
   obtain ⟨F,step,ok⟩ := adm.extend (Hand.stage_raw s D z.pos) (by

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Fg
 public import Mathlib.RingTheory.Noetherian.Basic
 
 /-! # Bridge to subrings, ideals and submodules -/
@@ -19,6 +19,10 @@ def Box.ring (r : Box R) : Subring F where
   neg_mem' := neg_mem
   one_mem' := r.one_mem
   mul_mem' := r.mul_mem
+
+def Safe.field (s : Safe K) : Subfield F where
+  __ := s.box.ring
+  inv_mem' := s.inv
 
 def Over.module (m : Over R M) (r : Box R) : Submodule r.ring F where
   carrier := M

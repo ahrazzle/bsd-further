@@ -9,12 +9,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
-
 
 open Obj.Flag
-
-section
 
 namespace RadialView.Pieced
 
@@ -23,45 +19,14 @@ variable {g : Scale} {X Y : V.Flag}
 
 theorem soft (x : P.Pieced g X) (t) : X.SoftVia g (P t) X := x t
 
-theorem slice (x : P.Pieced g X) (a b) : X.SoftVia g (P.slice a b) X :=
-  (x.soft b).sub (x.soft a)
+theorem of_cut (x : X.Fits g) (e : ∀ t, P.Split g (X.cut t)) : P.Pieced g X := fun i =>
+  SoftVia.of_cut x x fun t => e t i
 
-theorem of_cut (x : X.Fits g) (e : ∀ t, P.Split g (X.cut t)) :
-    P.Pieced g X :=
-  fun i => SoftVia.of_cut x x fun t => e t i
+theorem sup (x : P.Pieced g X) (y : P.Pieced g Y) : P.Pieced g (X ⊔ Y) := fun i =>
+  (x.soft i).sup (y.soft i)
 
-theorem sup (x : P.Pieced g X) (y : P.Pieced g Y) :
-    P.Pieced g (X ⊔ Y) :=
-  fun i => (x.soft i).sup (y.soft i)
-
-theorem shift (x : P.Pieced g X) (a ma) :
-    P.Pieced g (X.shift a ma) :=
-  fun i => (x.soft i).shift a ma
+theorem shift (x : P.Pieced g X) (a ma) : P.Pieced g (X.shift a ma) := fun i =>
+  (x.soft i).shift a ma
 
 end RadialView.Pieced
-
-end
-
-variable {z : Station} {V : z.C.Obj} {P : RadialView V}
-variable {v : z.mat → V ⟶ₕ V} {g : Scale} {X Y : V.Flag}
-
-namespace ScalarSettledFor
-
-theorem soft (x : ScalarSettledFor z v g X) (i : z.k.K)
-    (m : g.Mod (z.price (z.scalar i))) : X.SoftVia g (v (z.scalar i)) X := x i m
-
-theorem shift (x : ScalarSettledFor z v g X) (a ma) :
-    ScalarSettledFor z v g (X.shift a ma) :=
-  fun i h => (x.soft i h).shift a ma
-
-end ScalarSettledFor
-
-namespace SettledFor
-
-theorem shift (x : SettledFor z P v g X) (a ma) :
-    SettledFor z P v g (X.shift a ma) :=
-  ⟨x.pieced.shift a ma, x.scalar.shift a ma⟩
-
-end SettledFor
-
 end OAI.NumberTheory.RankCircuits.Square

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Buttonhole
 public import OAI.NumberTheory.EllipticRank.Oscillator.Shutter
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.HPerm
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Params
 open NSA Growth Glaze
-set_option synthInstance.maxSize 4096
 
 open scoped Classical
 

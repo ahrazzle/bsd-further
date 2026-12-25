@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Geo
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.PulseTr
@@ -101,18 +102,18 @@ def probe (A : Atom I) (x : NW) (p : I → Pulse) : A.Leaf x.n → Packet
 
 /-- Waves added between anchors and non-anchors. -/
 def waves (A : Atom I) (x : NW) : Edges (A.Leaf x.n) Packet where
-  toFun a b := match a, b with
+  toFun a b :=
+    match a, b with
     | .inl (.inr j, _), .inl (.inl i, _) => x.sprPacket (A.spr.mat i j)
     | .inl (.inl i, _), .inl (.inr j, _) => star (x.sprPacket (A.spr.mat i j))
     | .inr k, .inl (.inl i, _) => x.indPacket (((A.ind k).ask i).val x)
     | .inl (.inl i, _), .inr k => star (x.indPacket (((A.ind k).ask i).val x))
     | _, _ => 0
-  diag := by rintro (⟨(i|j),_⟩|k) <;> rfl
-  flip := by rintro (⟨(i|j),_⟩|k) (⟨(i|j),_⟩|k) <;> simp
+  diag := by rintro (⟨(i | j), _⟩ | k) <;> rfl
+  flip := by rintro (⟨(i | j), _⟩ | k) (⟨(i | j), _⟩ | k) <;> simp
 
 /-- Packet edges on leaves. -/
-def leafEdges (A : Atom I) (x : NW) : Edges (A.Leaf x.n) Packet :=
-  Edges.block 0 A.bg 0 + A.waves x
+def leafEdges (A : Atom I) (x : NW) : Edges (A.Leaf x.n) Packet := Edges.block 0 A.bg 0 + A.waves x
 
 /-- Effective widths (query or no query). -/
 def leafWidths (A : Atom I) (x : NW) (p : I → Pulse) (z : A.Leaf x.n) : ℝ :=
@@ -129,8 +130,7 @@ def remain (A : Atom I) (n : ℕ) (q : A.spr.J) (m : ℕ) : Set (A.Leaf n) :=
   {z | ∀ i, z = .inl (.inr q, i) → i.val < m}
 
 /-- Last of `i+1` remaining. -/
-def lastLeaf (A : Atom I) {n : ℕ} (q : A.spr.J) (i : Fin n) :
-    A.remain n q (i.val+1) :=
+def lastLeaf (A : Atom I) {n : ℕ} (q : A.spr.J) (i : Fin n) : A.remain n q (i.val + 1) :=
   ⟨.inl (.inr q, i), by rintro i' h; cases h; exact Nat.lt_succ_self _⟩
 
 end Atom

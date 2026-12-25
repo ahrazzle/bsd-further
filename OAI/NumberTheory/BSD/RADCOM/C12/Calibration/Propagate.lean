@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Gauges
@@ -28,23 +29,16 @@ open scoped Classical
 private lemma probe_bound (p : Seminorm ℝ ((I → ℝ) × (I → ℝ)))
     (w : I → ℝ) {t} (hw : ‖w‖ ≤ t) :
     p (0,w) ^ 2 ≤ (Fintype.card I * t ^ 2) * ∑ i, p (0,Pi.single i 1) ^ 2 := by
-  have aux (s : Finset I) :
-      p (0, ∑ i ∈ s, w i • Pi.single i 1) ≤ ∑ i ∈ s, t * p (0,Pi.single i 1) := by
-    induction s using Finset.induction_on with
-    | empty => simp only [Finset.sum_empty]; exact (map_zero p).le
-    | @insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.sum_insert hi,
-        show ∀ (y : I → ℝ), ((0 : I → ℝ), w i • Pi.single i 1 + y) =
-          w i • (0,Pi.single i 1) + (0,y) by intro; simp]
-      refine (map_add_le_add p _ _).trans (add_le_add ?_ ih)
-      rw [map_smul_eq_mul]
-      exact mul_le_mul_of_nonneg_right ((norm_le_pi_norm _ _).trans hw) (apply_nonneg _ _)
-  have h := aux Finset.univ
-  rw [show ∑ i, w i • Pi.single i (1 : ℝ) = w by
-    ext i; simp [Finset.sum_apply, Pi.single_apply]] at h
-  refine (pow_le_pow_left₀ (apply_nonneg p _) h 2).trans ?_
-  simpa using Finset.sum_mul_sq_le_sq_mul_sq
-    Finset.univ (fun _ => t) (fun i => p (0,Pi.single i 1))
+  let q := p.comp (LinearMap.inr ℝ (I → ℝ) (I → ℝ))
+  have h : q w ≤ ∑ i, t * q (Pi.single i 1) := by
+    rw [pi_eq_sum_univ' w]
+    refine (Finset.le_sum_of_subadditive q (map_zero q).le (map_add_le_add q) _ _).trans ?_
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [map_smul_eq_mul]
+    exact mul_le_mul_of_nonneg_right ((norm_le_pi_norm w i).trans hw) (apply_nonneg q _)
+  refine (pow_le_pow_left₀ (apply_nonneg q _) h 2).trans ?_
+  simpa [q] using Finset.sum_mul_sq_le_sq_mul_sq
+    Finset.univ (fun _ => t) (fun i => q (Pi.single i 1))
 
 private lemma two_sq (a b : ℝ) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
   linarith only [sq_nonneg (a - b)]
@@ -101,10 +95,9 @@ private lemma partition_est (ρ τ : Setting Z) {E} (hE : MeasurableSet E)
           (hg.coarse ρ τ hH _ _ hε.le fun _ hp => le_of_lt (hu hp)))
   simp only [inter_eq_left.mpr hle] at est
   have at_zero {a b m : ℝ} (h : ∀ ε : ℝ, 0 < ε → a ≤ 2 * (m * ε ^ 2) + b) : a ≤ b := by
-    have cl : IsClosed {ε : ℝ | a ≤ 2 * (m * ε ^ 2) + b} :=
-      isClosed_le continuous_const (by fun_prop)
-    have hle : Ioi 0 ⊆ {ε : ℝ | a ≤ 2 * (m * ε ^ 2) + b} := fun _ => h _
-    simpa using (closure_minimal hle cl) (show (0:ℝ) ∈ closure (Ioi 0) by simp)
+    have h₀ : (0 : ℝ) ∈ closure (Ioi 0) := by simp
+    simpa using le_on_closure (f := fun _ => a) (g := fun ε => 2 * (m * ε ^ 2) + b)
+      h continuousOn_const (by fun_prop) h₀
   exact at_zero est
 
 omit hg in

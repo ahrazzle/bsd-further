@@ -14,15 +14,18 @@ open Spectrum NumberField
 open scoped TensorProduct
 
 /-- Receiver over the code field K. -/
-structure Radio (K : Type) [Field K] [NumberField K] [IsGalois ℚ K]
-    (S : Scene) (p : Nat.Primes) (α : Type) [Finite α] where
+structure Radio
+    (K : Type) [Field K] [NumberField K] [IsGalois ℚ K]
+    (S : Scene) (p : Nat.Primes)
+    (α : Type) [Finite α] where
   T : Tripods S
   w : World S p α
   pos : w.Forward
 
 namespace Radio
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
   {S : Scene} {p : Nat.Primes} {α : Type} [Finite α]
   (u : Radio K S p α)
 
@@ -30,8 +33,7 @@ abbrev A := W p u.w.M.A
 abbrev B := Over K u.A
 abbrev Q := K ⊗[ℤ] u.A
 
-def spectrum : Action S K u.Q :=
-  Widen.action K u.w.M.wact
+def spectrum : Action S K u.Q := Widen.action K u.w.M.wact
 
 def inc : u.B →+* u.Q :=
   Over.lift Algebra.TensorProduct.includeRight.toRingHom
@@ -77,13 +79,18 @@ def rational (I : Ideal u.B) : AddSubgroup u.Q where
   carrier := {x | ∃ n : ℕ, 0 < n ∧ ∃ y ∈ I, n • x = u.inc y}
   zero_mem' := ⟨1, one_pos, 0, I.zero_mem, by simp⟩
   neg_mem' := by
-    rintro _ ⟨n,h,y,hy,e⟩
-    exact ⟨n,h,-y,I.neg_mem hy,by rw [smul_neg,e,map_neg]⟩
+    rintro _ ⟨n, h, y, hy, e⟩
+    exact ⟨n, h, -y, I.neg_mem hy, by rw [smul_neg, e, map_neg]⟩
   add_mem' := by
-    rintro _ _ ⟨n,h,y,hy,e⟩ ⟨m,g,z,hz,f⟩
-    exact ⟨m*n,mul_pos g h,m • y + n • z,I.add_mem (I.toAddSubgroup.nsmul_mem hy _)
-      (I.toAddSubgroup.nsmul_mem hz _), by
-        rw [map_add,map_nsmul,map_nsmul,← e, ← f,smul_add,← mul_smul,← mul_smul,mul_comm n m]⟩
+    rintro _ _ ⟨n, h, y, hy, e⟩ ⟨m, g, z, hz, f⟩
+    exact ⟨
+      m * n,
+      mul_pos g h,
+      m • y + n • z,
+      I.add_mem (I.toAddSubgroup.nsmul_mem hy _) (I.toAddSubgroup.nsmul_mem hz _),
+      by
+        rw [map_add, map_nsmul, map_nsmul, ← e, ← f, smul_add, ← mul_smul, ← mul_smul, mul_comm n m]
+    ⟩
 
 lemma rational_full (x : u.Q) : x ∈ u.rational ⊤ := by
   induction x using TensorProduct.inductionOn with

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Sheet
 import OAI.NumberTheory.RankCircuits.XL.Auto.One
@@ -24,8 +25,8 @@ variable {N : ℕ} {t : Tone}
 theorem Flagged.center {f : Music} (h : Flagged N f) : Centered f :=
   ((fixed_gamma0_iff (scalar f) N).mp h).2
 
-theorem Sheet.flag {f : Music} (h : Sheet N f)
-    (hz : ∀ᶠ q in cofinite, Zq q • f = f) : Flagged N f :=
+theorem Sheet.flag {f : Music} (h : Sheet N f) (hz : ∀ᶠ q in cofinite, Zq q • f = f)
+    : Flagged N f :=
   (fixed_gamma0_iff (scalar f) N).mpr ⟨h, centered_of_Zq (scalar f) hz⟩
 
 theorem detectSheet {f} (hf : Sheet N f) (h : f 1 = 0) : f = 0 :=
@@ -34,12 +35,10 @@ theorem detectSheet {f} (hf : Sheet N f) (h : f 1 = 0) : f = 0 :=
 variable [NeZero N]
 
 theorem liftSheet (h : t.At (Gamma1 N)) : ∃ f, Sheet N f ∧ f 1 = t :=
-  Sect.exists_one (Level.fullDet_gamma1 N) fun γ hγ =>
-    (t.at_iff).mp h γ ((sgK_mem_gamma1 ..).mp hγ)
+  Sect.exists_one (Level.fullDet_gamma1 N) fun γ hγ => (t.at_iff).mp h γ ((sgK_mem_gamma1 ..).mp hγ)
 
 theorem liftFlag (h : t.At (Gamma0 N)) : ∃ f, Flagged N f ∧ f 1 = t :=
-  Sect.exists_one (Level.fullDet_gamma0 N) fun γ hγ =>
-    (t.at_iff).mp h γ ((sgK_mem_gamma0 ..).mp hγ)
+  Sect.exists_one (Level.fullDet_gamma0 N) fun γ hγ => (t.at_iff).mp h γ ((sgK_mem_gamma0 ..).mp hγ)
 
 end Music
 end OAI.NumberTheory.RankCircuits.XL.Classic

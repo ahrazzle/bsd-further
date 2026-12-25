@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.Tape
@@ -34,10 +35,11 @@ abbrev soloPanel (z : Production) : z.Panel z.Rim where
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl
     map_add' := fun _ _ => rfl
-    map_smul' := fun _ _ => rfl }
+    map_smul' := fun _ _ => rfl
+  }
 
-abbrev piPanel (z : Production) (T : Type) [Finite T] :
-    z.Panel (Gems.Shape.pi (fun _ : T => z.Rim)) where
+abbrev piPanel (z : Production) (T : Type) [Finite T]
+    : z.Panel (Gems.Shape.pi (fun _ : T => z.Rim)) where
   T := T
   read := LinearEquiv.refl _ _
 
@@ -47,8 +49,7 @@ variable {z : Production} {S : z.Shape} (p : z.Panel S)
 /-- The line. A family of songs. -/
 abbrev Line := p.T → z.Song z.shard
 
-def ear (i : p.T) : S.Hom z.Rim :=
-  (LinearMap.proj i).comp p.read.toLinearMap
+def ear (i : p.T) : S.Hom z.Rim := (LinearMap.proj i).comp p.read.toLinearMap
 
 lemma ext {a b} (h : ∀ i, p.ear i a = p.ear i b) : a = b :=
   p.read.injective (funext h)
@@ -62,15 +63,13 @@ def record : p.Line →+ S.Label where
     p.ear j (p.record s i) = z.record (s j) i :=
   congrFun (p.read.apply_symm_apply _) j
 
-def replay (a : S.Label) : p.Line :=
-  fun j => z.replay (fun i => p.ear j (a i))
+def replay (a : S.Label) : p.Line := fun j => z.replay (fun i => p.ear j (a i))
 
 @[simp] lemma record_replay (a) : p.record (p.replay a) = a := by
   funext; apply p.ext; simp [replay]
 
 def strut (m : z.Beam) : S.Hom S :=
-  p.read.symm.toLinearMap.comp
-    (LinearMap.pi fun j => (z.strut z.shard m).comp (p.ear j))
+  p.read.symm.toLinearMap.comp (LinearMap.pi fun j => (z.strut z.shard m).comp (p.ear j))
 
 @[simp] lemma strut_ear (m i a) :
     p.ear i (p.strut m a) = z.strut z.shard m (p.ear i a) :=
@@ -99,8 +98,7 @@ lemma spool_ext {c d} (h : ∀ a, p.spool a c = p.spool a d) : c = d := by
   exact e
 
 def rewind (u : z.Path → S.Sig) : p.Sock.Sig := fun j =>
-  ((z.pack _).symm (fun a => p.ear j (u (.inl a))),
-   (z.pack _).symm (fun a => p.ear j (u (.inr a))))
+  ((z.pack _).symm (fun a => p.ear j (u (.inl a))), (z.pack _).symm (fun a => p.ear j (u (.inr a))))
 
 lemma spool_rewind (a u) : p.spool a (p.rewind u) = u a := by
   apply p.ext

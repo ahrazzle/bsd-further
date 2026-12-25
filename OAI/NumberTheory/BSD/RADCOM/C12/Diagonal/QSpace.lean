@@ -61,9 +61,6 @@ def bil : L →ₗ[ℝ] L →ₗ[ℝ] ℍ where
   map_add' _ _ := LinearMap.ext fun _ ↦ H_add ..
   map_smul' _ _ := LinearMap.ext fun _ ↦ H_real_smul ..
 
-@[simp] lemma left_apply (x y : L) : L.left y x = L.H x y := rfl
-@[simp] lemma bil_apply (x y : L) : L.bil x y = L.H x y := rfl
-
 @[simp] lemma H_zero (y : L) : L.H 0 y = 0 := map_zero (L.left y)
 @[simp] lemma H_zero_right (x : L) : L.H x 0 = 0 := map_zero (L.bil x)
 @[simp] lemma H_sub (x y z : L) : L.H (x - y) z = L.H x z - L.H y z := map_sub (L.left z) x y

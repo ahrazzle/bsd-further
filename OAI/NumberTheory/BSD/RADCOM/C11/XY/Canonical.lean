@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Scalars
@@ -37,17 +38,13 @@ def atPoint (x : Y ⟶ M) : Y ⟶ X := x.pair (𝟙 _)
 @[simp] lemma atPoint_fst (x : Y ⟶ M) :
     atPoint x ≫ fst _ _ = x := rfl
 
-@[simp] lemma atPoint_snd (x : Y ⟶ M) :
-    atPoint x ≫ snd _ _ = 𝟙 _ := rfl
-
 @[simp] lemma atPoint_snd_assoc {Z} (x : Y ⟶ M) (f : Y ⟶ Z) :
     atPoint x ≫ snd _ _ ≫ f = f := rfl
 
 @[simp] lemma scalar_at (a : A) (x : Y ⟶ M) :
     (atPoint x).comap (scalar a) = c a := rfl
 
-def shifted (z : Y ⟶ M) : X ⟶ M :=
-  fst _ _ + (snd _ _ ≫ z)
+def shifted (z : Y ⟶ M) : X ⟶ M := fst _ _ + (snd _ _ ≫ z)
 
 lemma at_shifted (x : Y ⟶ M) :
     atPoint x ≫ shifted z = x + z := by simp [shifted]
@@ -99,8 +96,6 @@ lemma canon_formula (hz : FiniteXY z) (d) :
       Curve.aux.poincare (fst _ _) (snd _ _ ≫ z) := by
   rw [canon, shifted, Curve.aux.pull_theta_add, Line.pull_comp, hz.pull_theta, Line.pull_zero]
   abel
-
-variable [CubeLaw]
 
 lemma canon_step (hz : Avoids z) (d) (t : Γ) :
     ((pointL t).pull (fst _ _) + canon (tor t + z) d).pic =

@@ -1,16 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Batch
 public import OAI.NumberTheory.EllipticRank.Apex.Rotate
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
-open MvPolynomial
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
 
 variable {S σ K I : Type} [Fintype σ] [Field K]
 variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
@@ -67,29 +67,33 @@ lemma steam_mid (x : ℝ) (p q : I → ℝ)
 
 variable [Fintype I] {D : σ → ℕ}
 
-/-- Register gas device: batch of copies, one column per monomial
-with given totals (`Reg`). -/
-abbrev reg (K : Type) [Field K] (p : Reg I D → ℝ) :=
-  (g.batch I).steam K Reg.expo p
+/--
+Register gas device: batch of copies, one column per monomial
+with given totals (`Reg`).
+-/
+abbrev reg (K : Type) [Field K] (p : Reg I D → ℝ) := (g.batch I).steam K Reg.expo p
 
-/-- Paying for register gas covers paying with constant score
+/--
+Paying for register gas covers paying with constant score
 (average less loss from multinomial valuations). Use `Reg.rotate`:
-tilting, combination and lead terms don't increase price. -/
-theorem flash [Nonempty I] (p : Reg I D → ℝ) (x : ℝ)
-    (paid : (g.reg K p).price P ≤ x)
+tilting, combination and lead terms don't increase price.
+-/
+theorem flash
+    [Nonempty I]
+    (p : Reg I D → ℝ) (x : ℝ) (paid : (g.reg K p).price P ≤ x)
     {e b : ℝ} (loss : ∀ m : Reg I D, Real.exp (-e) ≤ v (m.mult : K))
-    (avg : b+e ≤ (∑ m, p m) / Fintype.card (Reg I D)) :
-    (g.reg K (fun _ : Reg I D => b)).price P ≤ x := by
+    (avg : b + e ≤ (∑ m, p m) / Fintype.card (Reg I D))
+    : (g.reg K (fun _ : Reg I D => b)).price P ≤ x := by
   let u := {p : Reg I D → ℝ | (g.reg K p).price P ≤ x}
-  obtain ⟨q,hq,high⟩ := Reg.rotate v P.ultra u
-    ((g.batch I).steam_closed P _ x)
-    (fun p hp q hq => (g.batch I).steam_mid P _ x p q hp hq)
-    (fun p hp q t _ _ bound h =>
-      le_trans ((g.batch I).lead P _ _ _ _ h)
-        (le_trans ((g.batch I).combine P _ _ _ _ bound)
-          (le_trans (g.batch_turn P t Reg.mon p) hp))) paid loss
-  exact le_trans ((g.batch I).steam_mono P _ fun i =>
-    (le_sub_iff_add_le.mpr avg).trans (high i)) hq
+  obtain ⟨q, hq, high⟩ :=
+    Reg.rotate v P.ultra u ((g.batch I).steam_closed P _ x)
+      (fun p hp q hq => (g.batch I).steam_mid P _ x p q hp hq)
+      (fun p hp q t _ _ bound h =>
+        le_trans ((g.batch I).lead P _ _ _ _ h)
+          (le_trans ((g.batch I).combine P _ _ _ _ bound)
+            (le_trans (g.batch_turn P t Reg.mon p) hp)))
+      paid loss
+  exact le_trans ((g.batch I).steam_mono P _ fun i => (le_sub_iff_add_le.mpr avg).trans (high i)) hq
 
 end Gas
 end OAI.NumberTheory.EllipticRank.Apex

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Wind
-public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Gear
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Event
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Cover
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 
@@ -16,6 +16,8 @@ generic objects on slots via pins. Compare arrows and morphisms.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Renew.Line
 open Sheet Coh Filter
+theorem unshift (t v : ℝ) : ∃ w, w+t = v := ⟨_, sub_add_cancel ..⟩
+
 universe u
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [UPTheory] [EvalTheory]
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}
@@ -55,7 +57,7 @@ structure Build (a : L.Cover (l.raw F) Y) : Prop where
 variable (l)
 
 theorem build [L.Here] [C.i.Here] [FreeUl U] [W.Scaled] [D.Scaled]
-    [W.TorComplete] [D.TorComplete] [HatTheory] [C08.CoreTheory]
+    [W.TorComplete] [D.TorComplete] [HatTheory]
     [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] [RawTheory.{u}] [RFUITheory.{u}]
     (h : F.Ready C.R) :
     ∃ Y, ∃ a : L.Cover (l.raw F) Y, Build a := by
@@ -104,12 +106,6 @@ theorem obj' (B w) :
     D.η.ob (Y.S B (w+l.t)) = D.η.ob ((l.refRF F).S B w) := by
   rw [h.obj, ← C.i.eta_ob]
   rwₒ [← D.η.ob_mul]; rfl
-
-theorem d (B w) :
-    D.d (Y.S B w) = W.d (F.fam.S B w) := by
-  have eq := tendsto_nhds_unique (a.pt (.slot B w)).d (h.test.degree B w)
-  rw [one_mul] at eq
-  exact eq.trans (C.i.d (F.fam.S B w))
 
 theorem rad (B p u v) :
     D.η.arr ((Y.slot B).rad p (u+l.t) (v+l.t)) =

@@ -17,16 +17,15 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Eul
 variable {T : Tower} {C : Sheet} [C.Tensor]
-variable {F G H : Pen T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ}
-  {X : C.Ob} {r : ℝ}
+variable {F G H : Pen T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} {X : C.Ob} {r : ℝ}
 
 namespace Pen
 
 structure Scaler (P : C.Ob → Prop) (ν : C.Ob → ℝ) (X : C.Ob) (r : ℝ) : Prop where
-  closed {A} : P A → P (X*A)
-  scale {A} : P A → ν (X*A) = r * ν A
-  ses {f g : C.Arr} : ShortExact f g → P f.src → P f.tgt → P g.tgt →
-    ShortExact (X.id * f) (X.id * g)
+  closed {A} : P A → P (X * A)
+  scale {A} : P A → ν (X * A) = r * ν A
+  ses {f g : C.Arr}
+    : ShortExact f g → P f.src → P f.tgt → P g.tgt → ShortExact (X.id * f) (X.id * g)
 
 namespace Scaler
 

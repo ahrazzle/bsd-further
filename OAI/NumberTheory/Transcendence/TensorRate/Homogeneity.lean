@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.DiagonalLaw
-import OAI.NumberTheory.Transcendence.TensorRate.Pullback
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Analysis.Normed.Affine.Convex
@@ -15,7 +15,7 @@ Modified port from OpenAI's November release,
 openai/math 231fff3d84657fd4e36282e32c099d048bbe6b68,
 under the Apache License 2.0; see LICENSE.
 Sources in OAI/LinearAlgebra/SpectralBooks:
-SegmentAdditivity TriangleAdditivity PriceContinuity MinkowskiDensity
+PatchHull SegmentAdditivity TriangleAdditivity PriceContinuity MinkowskiDensity
 
 Citations in source comments (e.g. “manuscript”) as in those originals.
 -/
@@ -26,9 +26,9 @@ namespace OAI.NumberTheory.Transcendence.TensorRate
 
 /-! # Adding a segment to a polytope
 
-The homogeneous-flat part of the flat diagonal law glues together translated
-vertex lists along the direction of a segment. Intersecting submodularity
-controls the price of every successive translate.
+Take a copy of the vertex set and its translate. Gluing two such pairs
+along their common translate doubles the displacement. Any shortfall in
+the price increase would double too, but the two endpoints bound it.
 -/
 
 namespace DiagonalPrice
@@ -39,16 +39,47 @@ variable {E : Type*} [NormedAddCommGroup E] [DecidableEq E]
 
 variable [NormedSpace ℝ E]
 
-/-- For a translation-invariant, monotone, intersecting-submodular price which is
-subadditive for Minkowski addition and agrees with distance on pairs, adding
-a segment of displacement `v` increases the price by exactly `‖v‖`. -/
-theorem price_add_segment (δ : Finset E → ℝ)
+/-- Moving one extra site gives a convex price sublevel set. -/
+private theorem price_union_of_subset_convexHull {δ : Finset E → ℝ}
+    (hj : JointlyConvexPrice δ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
+    (S T : Finset E) (hS : S.Nonempty) (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) :
+    δ (S ∪ T) = δ S := by
+  induction T using Finset.induction_on with
+  | empty => simp
+  | @insert z T hz ih =>
+    rw [Finset.union_insert, ← ih (fun _ hy ↦ hT (Finset.mem_insert_of_mem hy))]
+    let U := S ∪ T
+    let L := {w : E | δ (insert w U) ≤ δ U}
+    have hSL : (S : Set E) ⊆ L := fun x hx ↦ by
+      simp [L, Finset.insert_eq_of_mem (show x ∈ U from Finset.mem_union_left T hx)]
+    refine le_antisymm ?_ (hmono (hS.mono Finset.subset_union_left) (Finset.subset_insert ..))
+    suffices hCL : Convex ℝ L from convexHull_min hSL hCL (hT (Finset.mem_insert_self z T))
+    intro x hx y hy a b ha hb hab
+    let P := U.image (fun s ↦ (s, s))
+    have h := hj (insert (x, y) P) (Finset.insert_nonempty _ _) a b ha hb hab
+    have hid (s : E) : a • s + b • s = s := by rw [← add_smul, hab, one_smul]
+    simp [P, Finset.image_image, Function.comp_def, hid] at h
+    change δ (insert (a • x + b • y) U) ≤ δ U
+    calc
+      _ ≤ a * δ (insert x U) + b * δ (insert y U) := h
+      _ ≤ a * δ U + b * δ U :=
+        add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
+      _ = _ := by rw [← add_mul, hab, one_mul]
+
+/--
+For a translation-invariant, monotone, intersecting-submodular price which is
+subadditive for Minkowski addition and agrees with distance on pairs, adding
+a segment of displacement `v` increases the price by exactly `‖v‖`.
+-/
+theorem price_add_segment
+    (δ : Finset E → ℝ) (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (htrans : ∀ (S : Finset E), S.Nonempty → ∀ v : E, δ (S + {v}) = δ S)
     (hsubmod : IntersectingSubmodular δ)
     (hsubadd : ∀ (S T : Finset E), S.Nonempty → T.Nonempty → δ (S + T) ≤ δ S + δ T)
     (hpair : ∀ x y : E, δ {x, y} = dist x y)
-    (S : Finset E) (hS : S.Nonempty) (v : E) :
+    (S : Finset E) (hS : S.Nonempty)
+    (v : E) :
     δ (S + {0, v}) = δ S + ‖v‖ := by
   have hseg : S + {0, v} = S ∪ (S + {v}) := by
     rw [show ({0, v} : Finset E) = {0} ∪ {v} by simp, Finset.add_union]
@@ -57,45 +88,42 @@ theorem price_add_segment (δ : Finset E → ℝ)
   apply le_antisymm
   · simpa [hpair] using hsubadd S {0, v} hS (Finset.insert_nonempty _ _)
   rw [hseg]
-  obtain ⟨x, hx⟩ := show ∃ x, x ∈ S from hS
-  by_contra! hlt
-  have hgap : 0 < ‖v‖ - (δ (S ∪ (S + {v})) - δ S) := by linarith
-  obtain ⟨n, hn⟩ := exists_nat_gt (δ S / (‖v‖ - (δ (S ∪ (S + {v})) - δ S)))
-  have hlarge := (div_lt_iff₀ hgap).mp hn
-  -- Retain just the two endpoint copies after each step.
-  have hupper (m : ℕ) : δ (S ∪ (S + {m • v})) ≤
-      δ S + m * (δ (S ∪ (S + {v})) - δ S) := by
-    induction m with
-    | zero => simp [show ({0} : Finset E) = 0 from rfl]
-    | succ m ih =>
-      let T := S ∪ (S + {m • v})
-      let B := S ∪ (S + {v})
-      have ht : S ⊆ T := Finset.subset_union_left
-      have hi : S + {v} ⊆ B ∩ (T + {v}) :=
-        Finset.subset_inter Finset.subset_union_right (Finset.add_subset_add_right ht)
-      have hne := hS.add (Finset.singleton_nonempty v)
-      have hstep := hsubmod (hne.mono hi)
-      have hinter := hmono hne hi
-      rw [htrans T (hS.mono ht)] at hstep
-      rw [htrans S hS] at hinter
-      have hu : S ∪ (S + {(m+1) • v}) ⊆ B ∪ (T + {v}) := by
-        rw [succ_nsmul, ← Finset.singleton_add_singleton, ← add_assoc]
-        exact Finset.union_subset_union Finset.subset_union_left
-          (Finset.add_subset_add_right Finset.subset_union_right)
-      have he := hmono (hS.mono Finset.subset_union_left) hu
-      change δ T ≤ _ at ih
-      push_cast
-      dsimp only [B, T] at *
-      linarith only [ih,he,hstep,hinter]
-  have hmem : ({x, x + n • v} : Finset E) ⊆ S ∪ (S + {n • v}) :=
-    Finset.insert_subset_iff.mpr ⟨Finset.mem_union_left _ hx, Finset.singleton_subset_iff.mpr
-      (Finset.mem_union_right _ (Finset.add_mem_add hx (Finset.mem_singleton_self _)))⟩
-  have hlower := hmono (Finset.insert_nonempty _ _) hmem
-  rw [hpair, dist_eq_norm', add_sub_cancel_left, ← Nat.cast_smul_eq_nsmul ℝ, norm_smul,
-    Real.norm_natCast] at hlower
-  specialize hupper n
-  rw [← Nat.cast_smul_eq_nsmul ℝ] at hupper
-  linarith only [hupper,hlower,hlarge]
+  let A (w : E) := S ∪ (S + {w})
+  let gap (w : E) := δ S + ‖w‖ - δ (A w)
+  refine sub_nonpos.mp (BSD.RADCOM.le_of_double (P := fun _ : E => True)
+    (f := gap) (B := δ S) (x := v) ?_ ?_ trivial)
+  · intro w _
+    -- The two endpoints alone cost ‖w‖.
+    obtain ⟨x, hx⟩ := hS
+    have pair : ({x, x + w} : Finset E) ⊆ A w :=
+      Finset.insert_subset_iff.mpr ⟨Finset.mem_union_left _ hx,
+        Finset.singleton_subset_iff.mpr (Finset.mem_union_right _
+          (Finset.add_mem_add hx (Finset.mem_singleton_self _)))⟩
+    have lower := hmono (Finset.insert_nonempty _ _) pair
+    rw [hpair, dist_eq_norm', add_sub_cancel_left] at lower
+    unfold gap
+    linarith only [lower]
+  · intro w _
+    refine ⟨w + w, trivial, ?_⟩
+    -- The middle translate is counted twice. Keep only the two outer copies.
+    have mid : S + {w} ⊆ A w ∩ (A w + {w}) :=
+      Finset.subset_inter Finset.subset_union_right
+        (Finset.add_subset_add_right Finset.subset_union_left)
+    have outer : A (w + w) ⊆ A w ∪ (A w + {w}) := by
+      unfold A
+      rw [← Finset.singleton_add_singleton, ← add_assoc]
+      exact Finset.union_subset_union Finset.subset_union_left
+        (Finset.add_subset_add_right Finset.subset_union_right)
+    have ne := hS.add (Finset.singleton_nonempty w)
+    have glue := hsubmod (ne.mono mid)
+    have middle := hmono ne mid
+    have ends := hmono (hS.mono Finset.subset_union_left) outer
+    rw [htrans (A w) (hS.mono Finset.subset_union_left)] at glue
+    rw [htrans S hS] at middle
+    have twice : ‖w + w‖ = 2 * ‖w‖ := by
+      rw [← two_smul ℝ w, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    unfold gap
+    linarith only [glue, middle, ends, twice]
 
 end DiagonalPrice
 
@@ -112,26 +140,32 @@ open scoped Pointwise
 
 variable {E : Type*} [NormedAddCommGroup E] [DecidableEq E]
 
-/-- Differences of triangle vertices are precisely the subset sums of the three
-oriented edge vectors. The identity also holds for degenerate triangles. -/
-theorem triangle_add_neg_eq_segments (x y z : E) :
-    ({x, y, z} : Finset E) + {-x, -y, -z} =
-      ({0, y - x} : Finset E) + {0, z - y} + {0, x - z} := by
+/--
+Differences of triangle vertices are precisely the subset sums of the three
+oriented edge vectors. The identity also holds for degenerate triangles.
+-/
+theorem triangle_add_neg_eq_segments (x y z : E)
+    : ({x, y, z} : Finset E) + {-x, -y, -z}
+      = ({0, y - x} : Finset E) + {0, z - y} + {0, x - z} := by
   ext t
-  simp only [Finset.mem_add, Finset.mem_insert, Finset.mem_singleton,
-    exists_eq_or_imp, exists_eq_left, zero_add, add_zero]
+  simp only [Finset.mem_add, Finset.mem_insert, Finset.mem_singleton, exists_eq_or_imp,
+    exists_eq_left, zero_add, add_zero]
   simp only [or_and_right, exists_or, exists_eq_left']
   abel_nf
   tauto
 
-/-- For a subadditive price with exact segment additivity and the half-perimeter
-upper bound, adding a triangle costs exactly its half-perimeter. -/
-theorem price_add_triangle (δ : Finset E → ℝ)
+/--
+For a subadditive price with exact segment additivity and the half-perimeter
+upper bound, adding a triangle costs exactly its half-perimeter.
+-/
+theorem price_add_triangle
+    (δ : Finset E → ℝ)
     (hsubadd : ∀ (S T : Finset E), S.Nonempty → T.Nonempty → δ (S + T) ≤ δ S + δ T)
     (hsegment : ∀ (S : Finset E), S.Nonempty → ∀ v : E, δ (S + {0, v}) = δ S + ‖v‖)
     (htriangle : ∀ x y z : E, δ {x, y, z} ≤ (dist x y + dist y z + dist z x) / 2)
-    (S : Finset E) (hS : S.Nonempty) (x y z : E) :
-    δ (S + {x, y, z}) = δ S + (dist x y + dist y z + dist z x) / 2 := by
+    (S : Finset E) (hS : S.Nonempty)
+    (x y z : E)
+    : δ (S + {x, y, z}) = δ S + (dist x y + dist y z + dist z x) / 2 := by
   let T : Finset E := {x, y, z}
   let U : Finset E := {-x, -y, -z}
   have hT : T.Nonempty := Finset.insert_nonempty _ _
@@ -170,12 +204,14 @@ open Metric
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-private theorem mem_hull_of_forall_unit (T : Finset E) (hT : T.Nonempty) (x : E)
-    (h : ∀ u : E, ‖u‖ = 1 → ∃ y ∈ convexHull ℝ (T : Set E), ⟪u, x⟫ ≤ ⟪u, y⟫) :
-    x ∈ convexHull ℝ (T : Set E) := by
+private theorem mem_hull_of_forall_unit
+    (T : Finset E) (hT : T.Nonempty)
+    (x : E) (h : ∀ u : E, ‖u‖ = 1 → ∃ y ∈ convexHull ℝ (T : Set E), ⟪u, x⟫ ≤ ⟪u, y⟫)
+    : x ∈ convexHull ℝ (T : Set E) := by
   by_contra hx
-  obtain ⟨f, c, hf, hfx⟩ := geometric_hahn_banach_closed_point (convex_convexHull ℝ _)
-    (T.finite_toSet.isClosed_convexHull ℝ) hx
+  obtain ⟨f, c, hf, hfx⟩ :=
+    geometric_hahn_banach_closed_point (convex_convexHull ℝ _)
+      (T.finite_toSet.isClosed_convexHull ℝ) hx
   let w := (InnerProductSpace.toDual ℝ E).symm f
   have hw (y : E) : ⟪w, y⟫ = f y := InnerProductSpace.toDual_symm_apply
   have hpos : 0 < ‖w‖ := by
@@ -188,12 +224,11 @@ private theorem mem_hull_of_forall_unit (T : Finset E) (hT : T.Nonempty) (x : E)
   simp only [real_inner_smul_left, hw] at hxy
   exact (not_le.mpr ((hf y hy).trans hfx)) (le_of_mul_le_mul_left hxy (inv_pos.mpr hpos))
 
-private theorem subset_hull_add_of_support_le (S T Q : Finset E) (hS : S.Nonempty)
-    (hT : T.Nonempty) (hQ : Q.Nonempty)
+private theorem subset_hull_add_of_support_le
+    (S T Q : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (hQ : Q.Nonempty)
     (hball : closedBall (0 : E) 1 ⊆ convexHull ℝ (Q : Set E))
-    (ε : ℝ)
-    (h : ∀ u ∈ sphere (0 : E) 1, support S hS u ≤ support T hT u + ε) :
-    (S : Set E) ⊆ convexHull ℝ ((T + Q.image (ε • ·) : Finset E) : Set E) := by
+    (ε : ℝ) (h : ∀ u ∈ sphere (0 : E) 1, support S hS u ≤ support T hT u + ε)
+    : (S : Set E) ⊆ convexHull ℝ ((T + Q.image (ε • ·) : Finset E) : Set E) := by
   intro x hx
   apply mem_hull_of_forall_unit _ (hT.add (hQ.image _))
   intro u hu
@@ -208,21 +243,23 @@ private theorem subset_hull_add_of_support_le (S T Q : Finset E) (hS : S.Nonempt
     exact Set.add_mem_add (subset_convexHull ℝ (T : Set E) hy) hscale
   · have hl : ⟪u, x⟫ ≤ support S hS u := S.le_sup' _ hx
     have hr : support T hT u = ⟪u, y⟫ := hsup
-    simpa only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu,
-      one_pow, mul_one, hr] using hl.trans (h u hus)
+    simpa only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu, one_pow,
+        mul_one, hr]
+      using hl.trans (h u hus)
 
-/-- Uniform support approximation on the unit sphere bounds the price error by
-the same error times the price of a fixed polytope containing the unit ball. -/
-theorem exists_price_lipschitz_of_jointConvex (δ : Finset E → ℝ)
-    (hjoint : JointlyConvexPrice δ)
-    (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-    (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r →
-      δ (S.image (r • ·)) = r * δ S) :
-    ∃ C : ℝ, ∀ ε > 0, ∀ S T : Finset E, ∀ hS : S.Nonempty, ∀ hT : T.Nonempty,
-      (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) →
-          |δ S - δ T| ≤ C * ε := by
-  obtain ⟨Q, hQball, _⟩ := (convex_closedBall (0 : E) 1).exists_subset_interior_convexHull_finset_of_isCompact
-    (isCompact_closedBall _ _) (t := Set.univ) Filter.univ_mem
+/--
+Uniform support approximation on the unit sphere bounds the price error by
+the same error times the price of a fixed polytope containing the unit ball.
+-/
+theorem exists_price_lipschitz_of_jointConvex
+    (δ : Finset E → ℝ)
+    (hjoint : JointlyConvexPrice δ) (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
+    (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r → δ (S.image (r • ·)) = r * δ S)
+    : ∃ C : ℝ, ∀ ε > 0, ∀ S T : Finset E, ∀ hS : S.Nonempty, ∀ hT : T.Nonempty,
+      (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) → |δ S - δ T| ≤ C * ε := by
+  obtain ⟨Q, hQball, _⟩ :=
+    (convex_closedBall (0 : E) 1).exists_subset_interior_convexHull_finset_of_isCompact
+      (isCompact_closedBall _ _) (t := Set.univ) Filter.univ_mem
   have hball := hQball.trans interior_subset
   have hQ : Q.Nonempty := by
     by_contra! h
@@ -230,20 +267,19 @@ theorem exists_price_lipschitz_of_jointConvex (δ : Finset E → ℝ)
     simpa using hball (show (0 : E) ∈ closedBall 0 1 by simp)
   refine ⟨δ Q, ?_⟩
   intro ε he S T hS hT h
-  have hdir (A B : Finset E) (hA : A.Nonempty) (hB : B.Nonempty)
-      (hAB : ∀ u ∈ sphere (0 : E) 1, support A hA u ≤ support B hB u + ε) :
-      δ A ≤ δ B + ε * δ Q := by
+  have hdir
+      (A B : Finset E) (hA : A.Nonempty) (hB : B.Nonempty)
+      (hAB : ∀ u ∈ sphere (0 : E) 1, support A hA u ≤ support B hB u + ε)
+      : δ A ≤ δ B + ε * δ Q := by
     let P := B + Q.image (ε • ·)
     have hP : P.Nonempty := hB.add (hQ.image _)
     have hsub := subset_hull_add_of_support_le A B Q hA hB hQ hball ε hAB
     calc
-      δ A ≤ δ (P ∪ A) := hmono hA Finset.subset_union_right
-      _ = δ P := by
-        have hj : JointlyConvexPriceOn Set.univ δ := fun s hs _ => hjoint s hs
-        exact hj.price_union_of_subset_convexHull convex_univ (fun _ _ h g _ => hmono h g)
-          P A hP (Set.subset_univ _) hsub
-      _ ≤ δ B + δ (Q.image (ε • ·)) := price_add_le_of_jointConvex δ hjoint hscale
-        B _ hB (hQ.image _)
+      δ A
+        ≤ δ (P ∪ A) := hmono hA Finset.subset_union_right
+      _ = δ P := price_union_of_subset_convexHull hjoint hmono P A hP hsub
+      _ ≤ δ B + δ (Q.image (ε • ·)) :=
+        price_add_le_of_jointConvex δ hjoint hscale B _ hB (hQ.image _)
       _ = _ := by rw [hscale Q hQ ε he]
   have hST := hdir S T hS hT (fun u hu ↦ by linarith [(abs_le.mp (h u hu)).2])
   have hTS := hdir T S hT hS (fun u hu ↦ by linarith [(abs_le.mp (h u hu)).1])
@@ -261,9 +297,9 @@ namespace DiagonalPrice
 open Metric
 open scoped Classical
 
-private theorem dense_span_triangleSupports {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] :
-    Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)) := by
+private theorem dense_span_triangleSupports
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)) := by
   apply (OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments.dense_triangles E).mono
   apply SetLike.coe_subset_coe.mpr
   apply Submodule.span_mono
@@ -272,18 +308,17 @@ private theorem dense_span_triangleSupports {E : Type*} [NormedAddCommGroup E]
   ext x
   simp only [h, sphereSupport, ContinuousMap.coe_mk, support,
     Finset.sup'_insert (Finset.insert_nonempty ..),
-    Finset.sup'_insert (Finset.singleton_nonempty ..),
-    Finset.sup'_singleton, inner_zero_right, max_assoc]
+    Finset.sup'_insert (Finset.singleton_nonempty ..), Finset.sup'_singleton, inner_zero_right,
+    max_assoc]
 
 end DiagonalPrice
 
 /-! # From triangle support density to the homogeneous flat diagonal law
 
-Subtracting Gaussian mean width from the price leaves a function unchanged by
-addition of triangles. Every linear combination of triangle support functions is
-the difference of support functions of two finite Minkowski sums of triangles.
-The Lipschitz bound in the support norm then determines the price on every
-polytope.
+Adding a triangle leaves the difference between price and Gaussian mean
+width unchanged. This lets us shift the support-norm estimate by any signed
+triangle support, hence by their full linear span. Density then forces the
+difference to vanish on every polytope.
 -/
 
 namespace DiagonalPrice
@@ -294,79 +329,25 @@ open scoped Pointwise Classical Topology
 noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private def InvariantUnder (D : (S : Finset E) → S.Nonempty → ℝ)
-    (P : Finset E) (hP : P.Nonempty) : Prop :=
-  ∀ (S : Finset E) (hS : S.Nonempty), D (S + P) (hS.add hP) = D S hS
-
-omit [InnerProductSpace ℝ E] in
-private theorem invariantUnder_zero (D : (S : Finset E) → S.Nonempty → ℝ) :
-    InvariantUnder D {0} (Finset.singleton_nonempty _) := by
-  intro S hS
-  simp [show ({0} : Finset E) = 0 from rfl]
-
-omit [InnerProductSpace ℝ E] in
-private theorem invariantUnder_add {D : (S : Finset E) → S.Nonempty → ℝ}
-    {P Q : Finset E} {hP : P.Nonempty} {hQ : Q.Nonempty}
-    (hp : InvariantUnder D P hP) (hq : InvariantUnder D Q hQ) :
-    InvariantUnder D (P + Q) (hP.add hQ) := by
-  intro S hS
-  simpa only [add_assoc] using (hq (S + P) (hS.add hP)).trans (hp S hS)
-
-private theorem span_difference_of_triangles (D : (S : Finset E) → S.Nonempty → ℝ)
-    (htri : ∀ a b c : E, InvariantUnder D {a, b, c} (Finset.insert_nonempty _ _))
-    {f : C(sphere (0 : E) 1, ℝ)} (hf : f ∈ Submodule.span ℝ (triangleSupports E)) :
-    ∃ (P M : Finset E) (hP : P.Nonempty) (hM : M.Nonempty),
-      InvariantUnder D P hP ∧ InvariantUnder D M hM ∧
-        f = sphereSupport P hP - sphereSupport M hM := by
-  induction hf using Submodule.closure_induction with
-  | zero =>
-    refine ⟨{0}, {0}, _, _, invariantUnder_zero D, invariantUnder_zero D, ?_⟩
-    simp
-  | add x y _ _ hx hy =>
-    obtain ⟨P, M, hP, hM, p, m, rfl⟩ := hx
-    obtain ⟨Q, N, hQ, hN, q, n, rfl⟩ := hy
-    refine ⟨P + Q, M + N, hP.add hQ, hM.add hN, invariantUnder_add p q, invariantUnder_add m n, ?_⟩
-    rw [sphereSupport_add P Q hP hQ, sphereSupport_add M N hM hN]
-    abel
-  | smul_mem r g hg =>
-    obtain ⟨a, b, c, rfl⟩ := hg
-    let T : Finset E := {a, b, c}
-    have hT : T.Nonempty := Finset.insert_nonempty _ _
-    have scaled (s : ℝ) (hs : 0 ≤ s) :
-        s • sphereSupport T hT =
-          sphereSupport {s • a, s • b, s • c} (Finset.insert_nonempty _ _) := by
-      ext u
-      have h := support_smul T hT (u : E) hs
-      change s * support T hT (u : E) = support {s • a, s • b, s • c} (Finset.insert_nonempty _ _) (u : E)
-      simpa [T, Finset.image_insert] using h.symm
-    by_cases hr : 0 ≤ r
-    · refine ⟨{r • a, r • b, r • c}, {0}, _, _, htri _ _ _, invariantUnder_zero D, ?_⟩
-      rw [sphereSupport_zero, sub_zero]
-      exact scaled r hr
-    · refine ⟨{0}, {-r • a, -r • b, -r • c}, _, _, invariantUnder_zero D, htri _ _ _, ?_⟩
-      rw [sphereSupport_zero, zero_sub, ← scaled (-r) (by linarith)]
-      simp [T]
-
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Triangle additivity identifies a support-Lipschitz price on the homogeneous
-flat once the continuous triangle supports have dense linear span. -/
+/--
+Triangle additivity identifies a support-Lipschitz price on the homogeneous
+flat once the continuous triangle supports have dense linear span.
+-/
 theorem price_eq_meanWidth_of_dense_triangleSupports
     (hdense : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)))
-    (δ : Finset E → ℝ)
-    (hzero : δ {0} = 0)
-    (hadd : ∀ (S : Finset E), S.Nonempty → ∀ a b c : E,
-      δ (S + {a, b, c}) = δ S + (dist a b + dist b c + dist c a) / 2)
+    (δ : Finset E → ℝ) (hzero : δ {0} = 0)
+    (hadd : ∀ (S : Finset E),
+      S.Nonempty → ∀ a b c : E, δ (S + {a, b, c}) = δ S + (dist a b + dist b c + dist c a) / 2)
     (hL : ∃ C : ℝ, ∀ ε > 0, ∀ S T : Finset E, ∀ hS : S.Nonempty, ∀ hT : T.Nonempty,
-      (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) →
-        |δ S - δ T| ≤ C * ε)
-    (S : Finset E) (hS : S.Nonempty) :
-    δ S = meanWidth S hS := by
+      (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) → |δ S - δ T| ≤ C * ε)
+    (S : Finset E) (hS : S.Nonempty)
+    : δ S = meanWidth S hS := by
   let D (P : Finset E) (hP : P.Nonempty) := δ P - meanWidth P hP
-  have tri (a b c : E) : InvariantUnder D {a, b, c} (Finset.insert_nonempty _ _) := by
-    intro Q hQ
-    simp only [D, hadd Q hQ, meanWidth_add Q _ hQ (Finset.insert_nonempty _ _),
-      meanWidth_triangle]
+  have tri (P : Finset E) (hP : P.Nonempty) (a b c : E)
+      : D (P + {a, b, c}) (hP.add (Finset.insert_nonempty _ _)) = D P hP := by
+    simp only [D, hadd P hP, meanWidth_add P _ hP (Finset.insert_nonempty _ _), meanWidth_triangle]
     ring
   have h0 : D {0} (Finset.singleton_nonempty _) = 0 := by
     have hw := meanWidth_triangle (0 : E) 0 0
@@ -375,53 +356,80 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
   obtain ⟨C, hC⟩ := hL
   let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
   have hbound (ε : ℝ) (hε : 0 < ε) : |D S hS| ≤ (C + A) * ε := by
+    -- Translate the error estimate itself through the span. A signed triangle
+    -- can be absorbed on the two sides without changing either defect.
+    let B (g : C(sphere (0 : E) 1, ℝ)) :=
+      ∀ (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty),
+        ‖sphereSupport P hP - sphereSupport Q hQ - g‖ ≤ ε → |D P hP - D Q hQ| ≤ (C + A) * ε
+    have base : B 0 := by
+      intro P Q hP hQ h
+      rw [sub_zero] at h
+      have close (u : E) (hu : u ∈ sphere (0 : E) 1) : |support P hP u - support Q hQ u| ≤ ε :=
+        ((sphereSupport P hP - sphereSupport Q hQ).norm_coe_le_norm ⟨u, hu⟩).trans h
+      unfold D
+      rw [sub_sub_sub_comm, add_mul]
+      exact (abs_sub _ _).trans
+        (add_le_add (hC ε hε P Q hP hQ close) (abs_meanWidth_sub_le P Q hP hQ close))
+    have shift (g) (hg : g ∈ Submodule.span ℝ (triangleSupports E)) : ∀ t, B t → B (t + g) := by
+      induction hg using Submodule.closure_induction with
+      | zero => simp
+      | add x y _ _ hx hy =>
+        intro t ht
+        rw [← add_assoc]
+        exact hy _ (hx t ht)
+      | smul_mem r f hf =>
+        obtain ⟨a, b, c, rfl⟩ := hf
+        let T (s : ℝ) : Finset E := {s • a, s • b, s • c}
+        have ne (s) : (T s).Nonempty := Finset.insert_nonempty _ _
+        have scaled (s : ℝ) (hs : 0 ≤ s)
+            : sphereSupport (T s) (ne s)
+              = s • sphereSupport {a, b, c} (Finset.insert_nonempty _ _) := by
+          ext u
+          change support (T s) (ne s) (u : E)
+            = s * support {a, b, c} (Finset.insert_nonempty _ _) (u : E)
+          simpa [T, Finset.image_insert] using
+            support_smul {a, b, c} (Finset.insert_nonempty _ _) (u : E) hs
+        obtain ⟨s, u, hs, hu, rfl⟩ : ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ r = s - u :=
+          ⟨_, _, posPart_nonneg r, negPart_nonneg r, (posPart_sub_negPart r).symm⟩
+        intro t ht P Q hP hQ h
+        rw [← tri P hP (u • a) (u • b) (u • c), ← tri Q hQ (s • a) (s • b) (s • c)]
+        apply ht (P + T u) (Q + T s) (hP.add (ne u)) (hQ.add (ne s))
+        rw [sphereSupport_add P _ hP (ne u), sphereSupport_add Q _ hQ (ne s), scaled _ hu,
+          scaled _ hs]
+        rw [sub_smul] at h
+        have reorder (x y p q z : C(sphere (0 : E) 1, ℝ))
+            : x + p - (y + q) - z = x - y - (z + (q - p)) := by
+          abel
+        rw [reorder]
+        exact h
     obtain ⟨g, hg, hd⟩ := Metric.mem_closure_iff.mp (hdense (sphereSupport S hS)) ε hε
-    obtain ⟨P, M, hP, hM, p, m, rfl⟩ := span_difference_of_triangles D tri hg
-    have hclose (u : E) (hu : u ∈ sphere (0 : E) 1) :
-        |support (S + M) (hS.add hM) u - support P hP u| ≤ ε := by
-      let v : sphere (0 : E) 1 := ⟨u, hu⟩
-      rw [dist_eq_norm] at hd
-      have h := ((sphereSupport S hS - (sphereSupport P hP - sphereSupport M hM)).norm_coe_le_norm v).trans hd.le
-      change |support S hS u - (support P hP u - support M hM u)| ≤ ε at h
-      rw [support_add S M hS hM]
-      convert h using 2
-      ring
-    have hp : D P hP = 0 := by
-      have h := (p {0} (Finset.singleton_nonempty _)).trans h0
-      simpa only [show ({0} : Finset E) = 0 from rfl, zero_add] using h
-    have hm := m S hS
-    have hpclose := hC ε hε (S + M) P (hS.add hM) hP hclose
-    have hwclose := abs_meanWidth_sub_le (S + M) P (hS.add hM) hP hclose
-    calc
-      |D S hS| = |(δ (S + M) - δ P) -
-          (meanWidth (S + M) (hS.add hM) - meanWidth P hP)| := by
-        rw [← hm]
-        unfold D at hp ⊢
-        congr 1
-        linarith
-      _ ≤ _ := by
-        rw [add_mul]
-        exact (abs_sub _ _).trans (add_le_add hpclose hwclose)
+    rw [dist_eq_norm] at hd
+    have bg : B g := by simpa only [zero_add] using shift g hg 0 base
+    simpa only [h0, sub_zero] using
+      bg S {0} hS (Finset.singleton_nonempty _)
+        (by simpa only [sphereSupport_zero, sub_zero] using hd.le)
   have hz : |D S hS| ≤ 0 := by
     apply ge_of_tendsto (x := 𝓝[>] (0 : ℝ)) (f := fun ε ↦ (C + A) * ε)
-    · simpa using (tendsto_const_nhds (x := C + A)).mul
-        (tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0))
+    · simpa using
+        (tendsto_const_nhds (x := C + A)).mul
+          (tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0))
     · exact Filter.Eventually.mono self_mem_nhdsWithin fun ε hε ↦ hbound ε hε
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hz)
 
-/-- For a homogeneous price, wire normalization and the half-perimeter upper
+/--
+For a homogeneous price, wire normalization and the half-perimeter upper
 bound suffice for the flat diagonal law. The three edge segments of a triangle
-sum to its difference body, forcing the upper bound to be attained. -/
+sum to its difference body, forcing the upper bound to be attained.
+-/
 theorem homogeneousFlatLaw_of_triangle_le
-    (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
-    (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
+    (δ : Finset E → ℝ)
+    (hjoint : JointlyConvexPrice δ) (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (hsubmod : IntersectingSubmodular δ)
-    (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r →
-      δ (S.image (r • ·)) = r * δ S)
+    (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r → δ (S.image (r • ·)) = r * δ S)
     (hpair : ∀ a b : E, δ {a, b} = dist a b)
     (hupper : ∀ a b c : E, δ {a, b, c} ≤ (dist a b + dist b c + dist c a) / 2)
-    (S : Finset E) (hS : S.Nonempty) :
-    δ S = meanWidth S hS := by
+    (S : Finset E) (hS : S.Nonempty)
+    : δ S = meanWidth S hS := by
   have hsingle (x : E) : δ {x} = 0 := by simpa using hpair x x
   have hsum := price_add_le_of_jointConvex δ hjoint hscale
   have htrans := price_translate_of_add_le δ hsum hsingle

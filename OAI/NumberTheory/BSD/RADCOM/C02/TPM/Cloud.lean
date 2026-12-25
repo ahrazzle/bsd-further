@@ -17,8 +17,8 @@ variable {K : Type} [Field K]
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {D : Deck E}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {D : Deck E}
 
 variable [NumberField K] {B : Board D K} {u : Ultrafilter ℕ+} {v : Flavor K}
 
@@ -93,7 +93,7 @@ lemma real_wire {L S : Type} [Field L] {av : AbsoluteValue L ℝ} {na : Bool} {k
   have hw : e ∘ wire Bool K = wire Bool L := by
     ext z
     simp [wire]
-  rw [hw, QPrice.real, QPrice.val_wire]
+  rw [hw, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, QPrice.val_wire]
   simp
 
 lemma cofinal_nat (hu : u.toFilter ≤ atTop) :
@@ -131,10 +131,14 @@ def sample (hu : u.toFilter ≤ atTop) : Sample B u v where
   nonnull := s.nonnull
   step := by
     intro x y d h
-    have ht := s.rate_step (fun t => Real.sqrt t) (fun _ => Real.sqrt_nonneg _)
-      (by
-        simp only [Real.sqrt_div_self]
-        exact (Real.tendsto_sqrt_atTop.comp (cofinal_real hu)).inv_tendsto_atTop) h
+    have ht :=
+      s.rate_step
+        (fun t => Real.sqrt t)
+        (fun _ => Real.sqrt_nonneg _)
+        (by
+          simp only [Real.sqrt_div_self]
+          exact (Real.tendsto_sqrt_atTop.comp (cofinal_real hu)).inv_tendsto_atTop)
+        h
     filter_upwards [ht.abs.eventually (gt_mem_nhds (show |(0:ℝ)| < 1 by simp))] with i hi
     rw [Real.sqrt_div zero_le_one, Real.sqrt_one, le_div_iff₀ (by positivity)]
     simpa [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)] using (le_of_lt hi)
@@ -143,8 +147,11 @@ def sample (hu : u.toFilter ≤ atTop) : Sample B u v where
     · exact tendsto_map'_iff.mpr ((cofinal_nat hu).comp s.tendsto_u)
     · intro x y d h
       refine tendsto_map'_iff.mpr ?_
-      have z := s.rate_step (fun _ => 1) (fun _ => zero_le_one)
-        (tendsto_const_nhds.div_atTop (cofinal_real hu)) h
+      have z :=
+        s.rate_step
+          (fun _ => 1)
+          (fun _ => zero_le_one)
+          (tendsto_const_nhds.div_atTop (cofinal_real hu)) h
       simp only [mul_one] at z
       change Tendsto (fun i : B.Packet v => i.2.price.dist x y) s.f _
       simpa using z.add_const d
@@ -152,20 +159,16 @@ def sample (hu : u.toFilter ≤ atTop) : Sample B u v where
       refine eventually_map.mpr (.of_forall fun i x _ y _ => ?_)
       exact (i.2.core_dist x y).trans (by rw [ite_eq_left hn, add_zero])
     · intro x y
-      exact tendsto_map'_iff.mpr (s.rate_step _ (fun t => Real.log_nonneg
-        (by exact_mod_cast t.2)) (log_div_zero hu) (.core x y))
+      exact tendsto_map'_iff.mpr (s.rate_step _
+        (fun t => Real.log_nonneg (by exact_mod_cast t.2))
+        (log_div_zero hu) (.core x y))
 end Typical
 
-theorem cloud_exists (B : Board D K) (hu : u.toFilter ≤ atTop) :
-    Nonempty (Cloud B u) := by
+theorem cloud_exists (B : Board D K) (hu : u.toFilter ≤ atTop) : Nonempty (Cloud B u) := by
   choose m hm using fun v => Typical.disintegration u (B.μ v)
-  exact ⟨{
-    cofinal := hu
-    mean := fun v => (m v).map (fun s => s.sample hu)
-    disintegrate := hm }⟩
+  exact ⟨{ cofinal := hu, mean := fun v => (m v).map (fun s => s.sample hu), disintegrate := hm }⟩
 
 namespace Cloud
-variable (C : Cloud B u)
 
 end Cloud
 end OAI.NumberTheory.BSD.RADCOM.TPM

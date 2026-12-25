@@ -14,7 +14,8 @@ steps. `Key.Against[At]` is a literal ideal-membership test.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.LitMult
 
-@[ext] structure Key (E : Curve) where
+@[ext]
+structure Key (E : Curve) where
   d : HMat ℕ
   m : LitMult E
 
@@ -33,22 +34,14 @@ instance : CommMonoid (Key E) where
   npow_zero _ := Key.ext (zero_smul ..) (pow_zero _)
   npow_succ _ _ := Key.ext (succ_nsmul ..) (pow_succ ..)
 
-@[simp] lemma d_one : (1 : Key E).d = 0 := rfl
-@[simp] lemma m_one : (1 : Key E).m = 1 := rfl
 @[simp] lemma d_mul (x y : Key E) : (x*y).d = x.d + y.d := rfl
-@[simp] lemma m_mul (x y : Key E) : (x*y).m = x.m * y.m := rfl
-@[simp] lemma d_pow (x : Key E) (n : ℕ) : (x^n).d = n • x.d := rfl
-@[simp] lemma m_pow (x : Key E) (n : ℕ) : (x^n).m = x.m ^ n := rfl
 
 /-- Local literal image containment against a list. -/
-def AgainstAt {q : Nat.Primes} (v : Abs (some q)) (b : ℝ)
-    (ks : List (Key E)) (k : Key E) : Prop :=
-  ∀ A, (A - k.d).Allowed →
-    ImgLEAt v b A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
+def AgainstAt {q : Nat.Primes} (v : Abs (some q)) (b : ℝ) (ks : List (Key E)) (k : Key E) : Prop :=
+  ∀ A, (A - k.d).Allowed → ImgLEAt v b A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
 
 /-- Conjunction for keys. Named to allow a convenient constructor. -/
-def All (P : Key E → Prop) (ks : List (Key E)) : Prop :=
-  ∀ k ∈ ks, P k
+def All (P : Key E → Prop) (ks : List (Key E)) : Prop := ∀ k ∈ ks, P k
 
 namespace All
 variable {P : Key E → Prop} {ks : List (Key E)} {k : Key E}

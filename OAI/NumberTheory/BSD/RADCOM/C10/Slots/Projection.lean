@@ -1,12 +1,15 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.MakeBatch
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Batch
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Lens
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Film
+import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shine
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureStack
@@ -26,7 +29,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR Cfg
 
-variable [Coh.ChartTheory] {ι : Type} [Fintype ι]
+variable {ι : Type} [Fintype ι]
 
 namespace StackPay
 
@@ -78,9 +81,8 @@ variable {κ : Type} [UPTheory] {U : Ultrafilter κ}
     {ext : Φ.Link → Pack F L} {N : Rig F L ρ}
     {Ω : Samples} {g : Prog s Ω} {t : Telescope g.geo} {C : Type} [Fintype C]
 
-variable [FreeUl U] [Pack.Theory.{0}]
+variable [FreeUl U]
 
-omit [Coh.ChartTheory] in
 /-- Echelon pieces are external. Use a total auxiliary external
 link to pull back along the whole stack. -/
 theorem pieces (lens : Lens ext N)
@@ -119,9 +121,7 @@ theorem pieces (lens : Lens ext N)
 namespace Panel
 variable {lens : Lens ext N} {y : Φ.Link} {z : Magazine g C y} {b : Row G F L Φ g}
     (pnl : Panel lens t b z)
-    (film : lens.Films t C z.link (g.wt C) (g.wt_pos C))
 
-omit [Coh.ChartTheory] in
 theorem exterior :
     Pack.Stable pnl.stack (ext ∘ (fun i => (pnl.pix i).e * z.link))
       (b.r.letterPack (C := C) 0 (ext y)) :=
@@ -130,90 +130,73 @@ theorem exterior :
 
 def cuts (T : g.Tpl C y.src) := fun i => (pnl.pix i).yield z.link T
 
-omit [Coh.ChartTheory] [FreeUl U] [Pack.Theory] [Fintype ι] [D.Here] in
+omit [FreeUl U] [Fintype ι] [D.Here] in
 theorem cut_eval (p : Pens ι (g.Tpl C y.src)) :
     p.map (b.eval.atWord C y) = (p.map pnl.cuts).map pnl.stack.box := by
   rw [Pens.map_map]
   exact congrArg _ (funext pnl.eval)
 
-omit [Coh.ChartTheory] [FreeUl U] [Pack.Theory] [D.Here] in
+omit [FreeUl U] [D.Here] in
 theorem avg (f : (C → Ω) → ℝ) :
     (b.quad.pi C).avg f =
       ∑ i, (pnl.pix i).mass (g.wt C) * f (pnl.pix i).sample :=
   Finset.sum_congr rfl fun i _ => by rw [pnl.mass,pnl.sample]
 
-include pnl film
+include pnl
 
-omit [Coh.ChartTheory] in
-theorem length (T : g.Tpl C y.src) :
+theorem length [Φ.LengthPreserving] [s.PPRank] (T : g.Tpl C y.src) :
     len (b.eval.atWord C y T) = (b.quad.pi C).avg ((g.allStage C y.src).runρ T) := by
   have hh i : (pnl.pix i).yield z.link T ≤ (pnl.stack.part i).full := by
     have e : (ext ((pnl.pix i).e * z.link)).base = pnl.stack.part i := pnl.exterior.part i
     rw [← e, lens.exterior.base]
-    exact film.host (pnl.lit i) T
+    exact (pnl.pix i).yield_host z.link T
   rw [pnl.eval, pnl.stack.len_box hh, pnl.avg]
-  exact Finset.sum_congr rfl fun i _ => film.len (pnl.lit i) T
+  exact Finset.sum_congr rfl fun i _ => (pnl.lit i).yield_len z.link (g.wt_pos C) T
 
-omit [Coh.ChartTheory] in
 theorem price {x : QCol C} {T} {f : (C → Ω) → ℝ}
     (h : ∀ ω, (g.allStage C y.src).hit x T ω (f ω)) :
     (b.r.letterPack (allH x) (ext y)).Price (b.eval.atWord C y T) ((b.quad.pi C).avg f) := by
   rw [pnl.eval, pnl.avg]
-  exact (pnl.packed (allH x)).price_box fun i => film.price (pnl.lit i) (h _)
+  exact (pnl.packed (allH x)).price_box fun i => (pnl.lit i).yield_price z.link (g.wt_pos C) (h _)
 
-omit [FreeUl U] [Pack.Theory] in
+omit [FreeUl U] in
 theorem pressure (c : C → Cfg G κ) {p : Pens ι (g.Tpl C y.src)} (hp : p.Nonneg) (w) :
     (b.δ ext c y).P (p.map (b.eval.atWord C y)) w =
       (b.quad.pi C).avg ((g.allStage C y.src).runW (probe U c) p w) := by
   rw [pnl.cut_eval, Row.δ, StackPay.pressure (pnl.stable c) (hp.map pnl.cuts), pnl.avg]
-  exact Finset.sum_congr rfl fun i _ => film.pressure (pnl.lit i) hp c w
+  exact Finset.sum_congr rfl fun i _ => (pnl.lit i).yield_P z.link (g.wt_pos C) hp c w
 
 end Panel
 
 variable [TensorPressureTheory] [s.PPRank] [Φ.Total] [Φ.LengthPreserving]
     {lens : Lens ext N}
 
-theorem Camera.batch (cam : Camera lens g) : Nonempty (Batch ext N g) := by
-  have films (C : Type) [Fintype C] (y : Φ.Link) :=
-    lens.films (fun l => (lens.exterior.nl l).neutral) cam.scope C y (g.wt C) (g.wt_pos C)
+/-- Build cursor quadratures from the lens by cells and stacks. -/
+public theorem Camera.batch (cam : Camera lens g) : Nonempty (Batch ext N g) := by
+  choose z hpnl using cam.panel
+  let panel (C : Type) [Fintype C] [Nonempty C] (y : Φ.Link) (k : ℕ) := (hpnl C y k).some
   refine ⟨⟨cam.row, cam.mesh, ?_, ?_⟩⟩
   · intro k
     have l := cam.law k
-    refine ⟨l.valid,l.rk,l.H_zero,l.V_zero,l.ready,l.neutral,l.natural,?_,?_,?_⟩
+    refine ⟨l.valid, l.rk, l.H_zero, l.ready, l.neutral, l.natural, ?_, ?_, ?_⟩
     · intro C _ _ y
-      obtain ⟨z,hz⟩ := cam.panel C y
-      obtain ⟨pnl⟩ := hz k
-      exact pnl.length (films _ _)
+      exact (panel C y k).length
     · intro C _ _ y c _ _ _ hp
-      obtain ⟨z,hz⟩ := cam.panel C y
-      obtain ⟨pnl⟩ := hz k
-      exact pnl.pressure (films _ _) c hp
+      exact (panel C y k).pressure c hp
     · intro C _ _ y x T f h
-      obtain ⟨z,hz⟩ := cam.panel C y
-      obtain ⟨pnl⟩ := hz k
-      exact pnl.price (films _ _) h
+      exact (panel C y k).price h
   · intro C _ _ y x _ _ p w m hp hm hmw
-    obtain ⟨z,hz⟩ := cam.panel C y
-    obtain ⟨R,e,T,hT⟩ := (films C z.link).ticket x hp hm hmw
-    refine ⟨R,e,T,?_⟩
+    obtain ⟨R, e, T, hT⟩ :=
+      lens.ticket (fun l => (lens.exterior.nl l).neutral) cam.scope (z C y).link
+        (g.wt_pos C) x hp hm hmw
+    refine ⟨R, e, T, ?_⟩
     intro k q b hw
-    obtain ⟨pnl⟩ := hz k
+    let pnl := panel C y k
     obtain ⟨hq,u,hu,hx,he⟩ := pieces lens pnl.exterior hw
     dsimp only [b]
     rw [pnl.cut_eval, pnl.avg]
     exact (StackPay.due (pnl.stable (allH x)) (pnl.stable (allV x))
       (hp.map _) hq hx he w hm.le).trans
       (Finset.sum_le_sum fun i _ => hT (pnl.lit i) _ (hu i))
-
-end OAI.NumberTheory.BSD.RADCOM.C10
-namespace OAI.NumberTheory.BSD.RADCOM.C10
-open Diag
-
-public theorem makeBatch
-    [BareTheory.{0}] [Inking] [HasCollages]
-    [Coh.ChartTheory] [TensorPressureTheory] : MakeBatch where
-  make lens _ g := by
-    obtain ⟨cam⟩ := lens.camera g
-    exact cam.batch
 
 end OAI.NumberTheory.BSD.RADCOM.C10

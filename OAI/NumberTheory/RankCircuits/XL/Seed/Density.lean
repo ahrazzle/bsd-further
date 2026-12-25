@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Bright
@@ -27,14 +28,12 @@ lemma V.above_cofinite {P : V K → Prop} (h : ∀ᶠ v in cofinite, P v) :
 lemma fresh {α : Type*} (t : Finset α) : ∀ᶠ a in cofinite, a ∉ t :=
   t.finite_toSet.subset (fun _ h ↦ not_not.mp h)
 
-def rows (K : Type) [Field K] [NumberField K] (p : Nat.Primes) :=
-  (above K p).filter fun v ↦ v.f = 1
+def rows (K : Type) [Field K] [NumberField K] (p : Nat.Primes) := (above K p).filter fun v ↦ v.f = 1
 
 @[simp] lemma mem_rows {p : Nat.Primes} {v : V K} :
     v ∈ rows K p ↔ v.p = p ∧ v.f = 1 := by simp [rows]
 
-def Density (P : V K → Prop) (x : ℝ) :=
-  Score (fun p ↦ ∑ v ∈ rows K p, if P v then 1 else 0) x
+def Density (P : V K → Prop) (x : ℝ) := Score (fun p ↦ ∑ v ∈ rows K p, if P v then 1 else 0) x
 
 variable {P Q R : V K → Prop} {x y z : ℝ}
 

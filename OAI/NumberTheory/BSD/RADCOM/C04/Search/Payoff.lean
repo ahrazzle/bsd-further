@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Separation
 
@@ -5,7 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Separation
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.M OAI.NumberTheory.HeckeWeil.M.Gauss Set MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.M OAI.NumberTheory.HeckeWeil.M.Gauss
+  Set MeasureTheory
 
 /-- `D` indexes possible global targets. Each scene only uses a subset. -/
 structure Scene (K D : Type*) where
@@ -14,20 +16,18 @@ structure Scene (K D : Type*) where
   uses : Set D
   read : D → RV K
 
-variable {K D Y : Type*} [Flags Y]
-  {G : K → Y} {s : Scene K D}
-  {aim : D → K} {hi : ℝ}
+variable {K D Y : Type*} [Flags Y] {G : K → Y} {s : Scene K D} {aim : D → K} {hi : ℝ}
 
-def Scene.hit (s : Scene K D) (hi : ℝ) (d : D) : Set (Sample K) :=
-  {ω | hi ≤ s.read d ω}
+def Scene.hit (s : Scene K D) (hi : ℝ) (d : D) : Set (Sample K) := {ω | hi ≤ s.read d ω}
 
 structure Scene.Win (s : Scene K D) (G : K → Y) (aim : D → K) (hi : ℝ) : Prop where
   extend (k) : ∃ W : Plane G, s.keys ⊆ W.keys ∧ k ∈ W.keys
   meas : MeasurableSet[fields s.keys] s.event
   sees {d} : d ∈ s.uses → Measurable[fields s.keys] (s.read d)
   win : ∀ ω ∈ s.event, ∃ d ∈ s.uses, ω ∈ s.hit hi d
-  decode {d} : d ∈ s.uses → ∀ W : Plane G, s.keys ⊆ W.keys → aim d ∈ W.keys →
-    ∀ᵐ ω ∂W.P, s.read d ω = ω (aim d)
+  decode {d}
+    : d ∈ s.uses
+      → ∀ W : Plane G, s.keys ⊆ W.keys → aim d ∈ W.keys → ∀ᵐ ω ∂W.P, s.read d ω = ω (aim d)
 
 namespace Scene.Win
 
@@ -86,17 +86,16 @@ def Scene.Weight (s : Scene K D) (G : K → Y) (w : ℝ) : Prop :=
 
 /-- Upper bound on scene covariance against test key. -/
 def Scene.Cap (s : Scene K D) (G : K → Y) (k : K) (m q : ℝ) : Prop :=
-  ∀ (V : Plane G), s.keys ⊆ V.keys → k ∈ V.keys →
-    ∀ d ∈ s.uses, V.c (s.read d) (coord k) ≤ m * q
+  ∀ (V : Plane G), s.keys ⊆ V.keys → k ∈ V.keys → ∀ d ∈ s.uses, V.c (s.read d) (coord k) ≤ m * q
 
-/-- Tail-bound parameters, to use with a family of scenes.
+/--
+Tail-bound parameters, to use with a family of scenes.
 `t` is tilt rate for decoded score.
 `σ` is target standard deviation, `m` a normalization for target/test
 covariance, with Λ the corresponding threshold scale.
 `b` bounds test score variance. `δ` is slack in the test threshold.
 -/
-structure Intent (G : K → Y) (P : Obj Y) (aim : D → K)
-    (hi t σ m Λ : ℝ) : Prop where
+structure Intent (G : K → Y) (P : Obj Y) (aim : D → K) (hi t σ m Λ : ℝ) : Prop where
   one : total (Obj Y) = 1
   sub (d) : cut (G (aim d)) hi ≤ P
   sigma (d) : size (G (aim d)) = σ
@@ -104,18 +103,19 @@ structure Intent (G : K → Y) (P : Obj Y) (aim : D → K)
   scale : Λ = t * m
   pos : 0 < Λ
 
-def err (hi t σ Λ b δ : ℝ) : ℝ :=
-  Real.exp ((t ^ 2 * σ ^ 2 + b) / 2 - t * hi - Λ * δ)
+def err (hi t σ Λ b δ : ℝ) : ℝ := Real.exp ((t ^ 2 * σ ^ 2 + b) / 2 - t * hi - Λ * δ)
 
 namespace Intent
 
 variable {P : Obj Y} {t σ m Λ b δ : ℝ}
 
-/-- Shift reflecting tilt by t times the transcript score plus the test score.
+/--
+Shift reflecting tilt by t times the transcript score plus the test score.
 Crucially, this shift only depends on test and actual target, not on the transcript:
-we only need it correct on the keys used by that transcript. -/
-def drift (G : K → Y) (aim : D → K) (t : ℝ) (k : K) (d : D) : Sample K :=
-  fun i => t * pair (G i) (G (aim d)) + pair (G i) (G k)
+we only need it correct on the keys used by that transcript.
+-/
+def drift (G : K → Y) (aim : D → K) (t : ℝ) (k : K) (d : D) : Sample K := fun i =>
+  t * pair (G i) (G (aim d)) + pair (G i) (G k)
 
 variable (h : Intent G P aim hi t σ m Λ)
 include h
@@ -174,10 +174,10 @@ lemma error_scene (win : s.Win G aim hi)
   · rw [indicator_of_notMem (show r ∉ Ioi (q + δ) from le)]
     positivity
 
-variable {I : Type*} [Fintype I] {S : I → Scene K D} {q w : I → ℝ}
-  (sep : Separates (fun i => (S i).keys) (fun i => (S i).event))
-  (win : ∀ i, (S i).Win G aim hi)
-  (wt : ∀ i, (S i).Weight G (w i))
+variable
+  {I : Type*} [Fintype I]
+  {S : I → Scene K D} {q w : I → ℝ} (sep : Separates (fun i => (S i).keys) (fun i => (S i).event))
+  (win : ∀ i, (S i).Win G aim hi) (wt : ∀ i, (S i).Weight G (w i))
 
 include sep win wt
 

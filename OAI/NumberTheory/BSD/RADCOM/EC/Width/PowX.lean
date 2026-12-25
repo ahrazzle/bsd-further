@@ -28,25 +28,23 @@ abbrev powX : Space A := pi fun i => ((c i).curve E).X A
 def axis (i : ι) : E.powX A c ⟶ ((c i).curve E).X A := proj _ i
 
 /-- Single-axis line of width one. -/
-def axisLine (i : ι) : Line (E.powX A c) :=
-  (((c i).curve E).theta A).pull (E.axis A c i)
+def axisLine (i : ι) : Line (E.powX A c) := (((c i).curve E).theta A).pull (E.axis A c i)
 
 /-- Project to a family of axes. -/
-def axes (f : κ → ι) : E.powX A c ⟶ E.powX A (c ∘ f) :=
-  Hom.pi fun j => E.axis A c (f j)
+def axes (f : κ → ι) : E.powX A c ⟶ E.powX A (c ∘ f) := Hom.pi fun j => E.axis A c (f j)
 
-@[simp] theorem axis_apply (i : ι) {R} (x : E.powX A c R) :
-    E.axis A c i x = x i := rfl
+@[simp]
+theorem axis_apply (i : ι) {R} (x : E.powX A c R) : E.axis A c i x = x i := rfl
 
-@[simp] theorem axes_apply (f : κ → ι) {R} (x : E.powX A c R) (j : κ) :
-    E.axes A c f x j = x (f j) := rfl
+@[simp]
+theorem axes_apply (f : κ → ι) {R} (x : E.powX A c R) (j : κ) : E.axes A c f x j = x (f j) := rfl
 
 variable {A}
 
 variable {E c}
 
-theorem axes_ext {Y : Space A} {f g : Y ⟶ E.powX A c}
-    (h : ∀ i, f ≫ E.axis A c i = g ≫ E.axis A c i) : f = g :=
+theorem axes_ext {Y : Space A} {f g : Y ⟶ E.powX A c} (h : ∀ i, f ≫ E.axis A c i = g ≫ E.axis A c i)
+    : f = g :=
   Hom.ext _ _ fun x => funext fun i => congrArg (fun v => Hom.app v x) (h i)
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

@@ -1,10 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
-public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
-public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Found
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
+public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Company
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Recognition
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Iterate
-import OAI.NumberTheory.BSD.RADCOM.C04.Lift.GoodCost
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchCharts
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchProof
+import OAI.NumberTheory.BSD.RADCOM.C04.Lift.TransferProof
+import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Provider
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.FoundProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Join
@@ -14,7 +22,7 @@ open scoped Topology
 /-! ## Indexing -/
 
 abbrev Ω (g : ℕ) := ℕ × SeekIdx g
-abbrev inner (g : ℕ) := findUF (g+1)
+abbrev inner (g : ℕ) := findUF (g + 1)
 abbrev outer := hyperfilter ℕ
 abbrev both (g : ℕ) : Ultrafilter (Ω g) := fubiniUl outer (fun _ => inner g)
 
@@ -25,7 +33,7 @@ abbrev n (i : Ω g) := i.2.2
 abbrev dataIdx (i : Ω g) := (k i, n i)
 abbrev Λ (i : Ω g) := lam (n i) i.2.1
 
-def ε (i : SeekIdx g) : ℝ := 1 / (i.2+1 : ℝ)
+def ε (i : SeekIdx g) : ℝ := 1 / (i.2 + 1 : ℝ)
 
 lemma tendsto_k : Tendsto k (both g).toFilter atTop :=
   fubiniUl.tendsto_fst.mono_right Nat.hyperfilter_le_atTop
@@ -50,8 +58,7 @@ local instance free_both : FreeUl (both g) := ⟨_, tendsto_k⟩
 section Listed
 variable {E : Curve} (p : ℕ → Input E g) {W : ℝ} {C : ∀ i : SeekIdx g, (p i.2).B.L}
 
-abbrev bothTrial (C : ∀ i : SeekIdx g, (p i.2).B.L) :
-    Trial (both g).toFilter dataIdx :=
+abbrev bothTrial (C : ∀ i : SeekIdx g, (p i.2).B.L) : Trial (both g).toFilter dataIdx :=
   (seekTrial p C).iterate outer.toFilter
 
 variable [StrikeAPI]
@@ -93,6 +100,13 @@ end Listed
 
 variable [RecognitionAPI.{1}] {E : Curve} (m : Triple)
 
+/-- A diagram can be used in any system receiving the engine registers. -/
+def Sourced (E : Curve) (t : Tariff E) {ι : Type} (U : Ultrafilter ι) (e : ι → Engine)
+    (Λ : ι → ℝ) : Prop :=
+  ∀ (W : Coh) [W.Coords],
+    (∀ A : ∀ i, (e i).stage.F, Receives W U (fun i => (e i).stage.arch (A i)) Λ) →
+      ∃ B : Bay, B.Incoming m t ∧ B.Receives W
+
 /-- Find input where second system is an engine register. -/
 structure Signal (s : Engine) (E : Curve) (g : ℕ) where
   A : Arith.{1} (Tape.weight s.field)
@@ -101,9 +115,9 @@ structure Signal (s : Engine) (E : Curve) (g : ℕ) where
   G : A.X → (s.stage.arch r).X
 
 abbrev Signal.input {s : Engine} (f : Signal s E g) : Input E g :=
-  ⟨s.field,f.A,s.stage.arch f.r,f.S,f.G⟩
+  ⟨s.field, f.A, s.stage.arch f.r, f.S, f.G⟩
 
-variable [StrikeAPI] [AngleAPI.{1,0}] [FoundAPI] [Transfer]
+variable [StrikeAPI] [AngleAPI.{1, 0}] [LogChebot]
 
 lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => (s j).field) atTop atTop)
     (f : ∀ j, Signal (s j) E m.g) (C : ℝ)
@@ -119,28 +133,29 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
     (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i) ∧
     Sourced m E t (both m.g) (fun i => s (n i)) Λ := by
   let p j := (f j).input
-  obtain ⟨a,ha⟩ := FoundAPI.find p m.R m.W C (by exact_mod_cast m.Rpos)
+  obtain ⟨a,ha⟩ := exists_found p m.R m.W C (by exact_mod_cast m.Rpos)
     (by exact_mod_cast m.Wpos) (.of_forall hok) ε (by intro; unfold ε; positivity)
   have sound : (bothTrial p a).Sound := ha.sound.iterate _
   have height := (tendsto_inner (g := m.g)).eventually ha.height
   refine ⟨tendsto_inner.eventually ha.scale, ?_⟩
-  refine ⟨fun i => (f (n i)).r, fun i => a i.2, fun i => ε i.2,
-    sound.rank, tendsto_eps, height, ?_⟩
+  intro W _ rec
   obtain ⟨L,inst,c,hc⟩ := sound.exists_left
   obtain ⟨R,inst',d,hd⟩ := sound.exists_right
   obtain ⟨pair,hp⟩ := sound.exists_pairing c d
   obtain ⟨D,hD⟩ := diag L inst c hc
-  refine ⟨L,R,inst,inst',_,_,D,_,d,pair,?_,hD,listed_paired p ha hp,hd,?_⟩
-  · exact RankCone.goodCost_arith (A := fun i => (f (n i)).A) c hc
-  exact Transfer.transfer (both m.g) dataIdx (fun j => (s j.2).field)
+  have tr := transfers_of_paired (both m.g) dataIdx (fun j => (s j.2).field)
     (hs.comp tendsto_n)
     (fun j => (p j.2).A) (fun j => (p j.2).B) (fun j => (p j.2).G)
     (.of_forall fun _ => hn _) Λ (fun i => a i.2) sound _ tendsto_eps height
     c hc d hd pair hp
+  refine ⟨{ L := R, cost := _, good := tr.good, δ := _ },
+    ⟨L, inst, _, _, pair, tr.cost, tr.sectors, D, _, hD, listed_paired p ha hp⟩, ?_⟩
+  exact (rec fun i => (f (n i)).r).receiver (fun i => a i.2) sound.rank
+    (fun i => ε i.2) tendsto_eps height d hd
 
 /-! ## Applying first diagram theorem -/
 
-variable [LaunchAPI]
+variable [GeometryAPI]
 
 lemma source (C : ℝ) (t : ∀ E, Tariff E)
     (first : ∀ s : Scene, (∀ n, (s.T n).Price C) →
@@ -165,27 +180,33 @@ lemma source (C : ℝ) (t : ∀ E, Tariff E)
   choose r G link hn using fun j => (hc j).joint _ (mass j)
   let f (j) : Signal (c j).engine E m.g :=
     ⟨(P j).A m.W, (P j).tuner m.W m.R, r j, G j⟩
-  obtain ⟨C',-,prices⟩ := LaunchAPI.prices E C
+  obtain ⟨C',-,prices⟩ := exists_prices E C
   apply source_signal m (t E) (fun j => (c j).engine) hbig f C' _ hn
   · intro L inst cone surj
     exact diag (both m.g) k n tendsto_k dominates ⟨L,cone,surj⟩
   · intro j
-    exact ⟨(init j).sub, prices (hc j).price (init j), LaunchAPI.charts (init j), link j⟩
+    exact ⟨(init j).sub, prices (hc j).price (init j), ⟨_, (init j).charts⟩, link j⟩
 
-public theorem pairSupply [Company] [FirstDiagramThm] : PairSupply where
+public theorem pairSupply [Company] : PairSupply where
   supply := by
-    obtain ⟨C,D₀,hC,engines⟩ := Company.group
-    obtain ⟨t,valid,first⟩ := FirstDiagramThm.success hC
-    refine ⟨D₀,t,valid,?_⟩
+    obtain ⟨C, D₀, -, engines⟩ := Company.group
+    obtain ⟨t, valid, first⟩ := exists_tariffs C
+    refine ⟨D₀, t, valid, ?_⟩
     intro s hs m
-    obtain ⟨e,ok,big,cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos
-    have each (E) (hE : E ∈ s) :
-        (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i) ∧
-        Sourced m E (t E) (both m.g) (fun i => e (n i)) Λ := by
-      obtain ⟨c,rfl,hc⟩ := cart E hE
+    obtain ⟨e, ok, big, cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos
+    have each (E) (hE : E ∈ s)
+        : (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i)
+          ∧ Sourced m E (t E) (both m.g) (fun i => e (n i)) Λ := by
+      obtain ⟨c, rfl, hc⟩ := cart E hE
       exact source m C t first c hc big
-    obtain ⟨E,hE⟩ := hs
-    exact ⟨_,both m.g,free_both,fun i => e (n i),Λ,fun i => ok _,big.comp tendsto_n,
-      (each E hE).1, fun E hE => (each E hE).2⟩
+    obtain ⟨E, hE⟩ := hs
+    obtain ⟨W, w, hw, rec⟩ :=
+      Receive.receive (both m.g) D₀ _ (big.comp tendsto_n)
+        (fun i => (e (n i)).stage)
+        (fun i => (ok (n i)).refined)
+        (fun i => (ok (n i)).productive)
+        (fun i => (ok (n i)).book)
+        Λ ((each E hE).1.mono fun _ h => zero_lt_one.trans_le h)
+    exact ⟨W, w, hw, fun F hF => (each F hF).2 W rec⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Join

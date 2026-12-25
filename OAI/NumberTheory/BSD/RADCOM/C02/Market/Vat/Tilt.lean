@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Net
+import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Service
 
 /-!
 # Trace convexity on archimedean samples
@@ -23,8 +25,7 @@ open scoped Pointwise Classical
 variable {K α : Type} [Field K] [NumberField K] {D : Deck} {B : TPM.Board D K}
 variable {σ : Arch K} {t : ℕ+}
 
-abbrev glow (p : B.Panel (.arch σ) t) :=
-  Burner.arch p.price (.id ℂ)
+abbrev glow (p : B.Panel (.arch σ) t) := Burner.arch p.price (.id ℂ)
 
 variable {θ : ℝ} {W : Stage D θ}
 
@@ -48,7 +49,6 @@ lemma arch_here [Fintype α] (A : Tape ℂ α W) (p : B.Panel (.arch σ) t) (k) 
 
 end Tape
 
-variable [TPM.Buckets]
 variable {u : Ultrafilter ℕ+} (hu : u.toFilter ≤ atTop) (s : TPM.Sample B u (.arch σ))
 
 variable [Finite α]
@@ -64,7 +64,7 @@ lemma Trace.convex {m : Listing D ℂ α} {H : Prop} {f} (h : Trace θ H f m)
         cost v ≤ ↑((1-θ)*a+θ*b+ε) := by
   let := Fintype.ofFinite α
   obtain ⟨W,C,c,h⟩ := h
-  filter_upwards [TPM.Buckets.convex hu s hθ (l:=W.place lo)
+  filter_upwards [TPM.Bucketing.convex hu s hθ (l:=W.place lo)
     (r:=W.place hi) (m:=W.place mid) W.mix c hε] with i g a b ha hb v hv
   obtain ⟨A,h,rfl,q⟩ := h _ _ _ _ hv
   specialize ha _ (q ..)

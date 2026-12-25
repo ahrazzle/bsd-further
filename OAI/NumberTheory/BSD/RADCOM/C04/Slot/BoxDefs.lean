@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Complex.Exponential
@@ -81,8 +82,10 @@ def Disj (J : Band) : Prop := I.hi ≤ J.lo ∨ J.hi ≤ I.lo
 
 @[symm] lemma Disj.symm {I J : Band} (h : I.Disj J) : J.Disj I := Or.symm h
 
-/-- Partition of `(a, b]` into half-open bands.
-Include `[Fintype ι]` separately for a finite partition. -/
+/--
+Partition of `(a, b]` into half-open bands.
+Include `[Fintype ι]` separately for a finite partition.
+-/
 structure Partition (a b : ℝ) {ι : Type*} (f : ι → Band) : Prop where
   disj : Pairwise (fun i j ↦ (f i).Disj (f j))
   union_oc : (⋃ i, (f i).oc) = Set.Ioc a b
@@ -105,8 +108,10 @@ variable (x e : ℝ) (he : 0 < e) (hes : e ≤ 0.54)
 
 instance : Inhabited Band := ⟨ofEll 0 0.54 (by norm_num) le_rfl⟩
 
-/-- Make a box of given thickness, clipping negative thickness to zero.
-Alternatively use the constructor directly to avoid clipping in the output. -/
+/--
+Make a box of given thickness, clipping negative thickness to zero.
+Alternatively use the constructor directly to avoid clipping in the output.
+-/
 def box (t : ℝ) : Box := ⟨I, max t 0, le_max_right ..⟩
 
 @[simp] lemma band_box (t : ℝ) : (I.box t).band = I := rfl
@@ -129,8 +134,6 @@ def vol : ℝ := B.h * B.dNu
 lemma mass_nonneg : 0 ≤ B.mass := mul_nonneg B.h_nonneg B.ell_pos.le
 lemma vol_nonneg : 0 ≤ B.vol := mul_nonneg B.h_nonneg B.dNu_pos.le
 lemma mass_pos : 0 < B.mass ↔ 0 < B.h := mul_pos_iff_of_pos_right B.ell_pos
-lemma vol_pos : 0 < B.vol ↔ 0 < B.h := mul_pos_iff_of_pos_right B.dNu_pos
-
 /-- The product order on band and thickness. -/
 instance : PartialOrder Box where
   le A B := A.band ≤ B.band ∧ A.h ≤ B.h
@@ -147,7 +150,7 @@ instance : Inhabited Box := ⟨⟨default, 0, le_rfl⟩⟩
 @[simp] lemma box_h : B.band.box B.h = B := Box.ext rfl (max_eq_left B.h_nonneg)
 
 /-- Change band (e.g. restrict to subband). -/
-def withBand (I : Band) : Box := {B with band := I}
+def withBand (I : Band) : Box := { B with band := I }
 
 @[simp] lemma band_withBand (I : Band) : (B.withBand I).band = I := rfl
 @[simp] lemma h_withBand (I : Band) : (B.withBand I).h = B.h := rfl
@@ -180,82 +183,98 @@ open Lean.Meta Qq Mathlib.Meta.Positivity
 @[positivity Band.ell _]
 meta def Band.ellPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Band.ell $x) =>
-      assertInstancesCommute
-      pure (.positive q(Band.ell_pos $x))
-    | _, _, _ => throwError "not Band.ell"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Band.ell $x) =>
+        assertInstancesCommute
+        pure (.positive q(Band.ell_pos $x))
+      | _, _, _ => throwError "not Band.ell"
 
 @[positivity Band.nuLo _]
 meta def Band.nuLoPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Band.nuLo $x) =>
-      assertInstancesCommute
-      pure (.positive q(Band.nuLo_pos $x))
-    | _, _, _ => throwError "not Band.nuLo"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Band.nuLo $x) =>
+        assertInstancesCommute
+        pure (.positive q(Band.nuLo_pos $x))
+      | _, _, _ => throwError "not Band.nuLo"
 
 @[positivity Band.nuHi _]
 meta def Band.nuHiPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Band.nuHi $x) =>
-      assertInstancesCommute
-      pure (.positive q(Band.nuHi_pos $x))
-    | _, _, _ => throwError "not Band.nuHi"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Band.nuHi $x) =>
+        assertInstancesCommute
+        pure (.positive q(Band.nuHi_pos $x))
+      | _, _, _ => throwError "not Band.nuHi"
 
 @[positivity Band.dNu _]
 meta def Band.dNuPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Band.dNu $x) =>
-      assertInstancesCommute
-      pure (.positive q(Band.dNu_pos $x))
-    | _, _, _ => throwError "not Band.dNu"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Band.dNu $x) =>
+        assertInstancesCommute
+        pure (.positive q(Band.dNu_pos $x))
+      | _, _, _ => throwError "not Band.dNu"
 
 @[positivity Band.avgNu _]
 meta def Band.avgNuPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Band.avgNu $x) =>
-      assertInstancesCommute
-      pure (.positive q(Band.avgNu_pos $x))
-    | _, _, _ => throwError "not Band.avgNu"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Band.avgNu $x) =>
+        assertInstancesCommute
+        pure (.positive q(Band.avgNu_pos $x))
+      | _, _, _ => throwError "not Band.avgNu"
 
 @[positivity Box.h _]
 meta def Box.hPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Box.h $x) =>
-      assertInstancesCommute
-      pure (.nonnegative q(Box.h_nonneg $x))
-    | _, _, _ => throwError "not Box.h"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Box.h $x) =>
+        assertInstancesCommute
+        pure (.nonnegative q(Box.h_nonneg $x))
+      | _, _, _ => throwError "not Box.h"
 
 @[positivity Box.mass _]
 meta def Box.massPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Box.mass $x) =>
-      assertInstancesCommute
-      pure (.nonnegative q(Box.mass_nonneg $x))
-    | _, _, _ => throwError "not Box.mass"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Box.mass $x) =>
+        assertInstancesCommute
+        pure (.nonnegative q(Box.mass_nonneg $x))
+      | _, _, _ => throwError "not Box.mass"
 
 @[positivity Box.vol _]
 meta def Box.volPositivity : PositivityExt where
   eval {u α} _ pα? e :=
-    match pα? with | none => pure .none | some _ => do
-    match u, α, e with
-    | 0, ~q(ℝ), ~q(Box.vol $x) =>
-      assertInstancesCommute
-      pure (.nonnegative q(Box.vol_nonneg $x))
-    | _, _, _ => throwError "not Box.vol"
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(Box.vol $x) =>
+        assertInstancesCommute
+        pure (.nonnegative q(Box.vol_nonneg $x))
+      | _, _, _ => throwError "not Box.vol"
 
 end OAI.NumberTheory.BSD.RADCOM
 end

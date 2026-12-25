@@ -83,7 +83,6 @@ lemma pen_dom (p) : (F.pen p).dom = box p := rfl
 @[simp] lemma pen_obj (p) : (F.pen p).obj = F.obj := rfl
 @[simp] lemma pen_map (p) : (F.pen p).map = F.map := rfl
 
-@[simp] lemma pd_supp (p) : (F.pd p).supp = marks p := rfl
 @[simp] lemma mem_pd_dom (p u) : u ∈ (F.pd p).dom ↔ u.PD (marks p) := Iff.rfl
 @[simp] lemma pd_obj (p u) : (F.pd p).obj u = F.obj (u - base p) := rfl
 @[simp] lemma pd_map (p u v) :
@@ -176,8 +175,6 @@ def of (X : HMat ℕ → C.Ob) (f : HMat ℕ → HMat ℕ → T.A → C.Arr)
 
 variable {X : HMat ℕ → C.Ob} {f : HMat ℕ → HMat ℕ → T.A → C.Arr}
 variable {s : Pos → Pos → HMat ℕ → C.Arr}
-
-@[simp] lemma of_obj : (of X f s).obj = X := rfl
 
 lemma of_map {u v t} (h : f u v t :ₒ X u ⟶ X v) :
     (of X f s).map u v t = f u v t := by simp [of,h]

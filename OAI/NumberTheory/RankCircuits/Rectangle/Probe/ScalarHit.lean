@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.W.Slope
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Pays
@@ -29,7 +30,6 @@ lemma hit_smul (hf : w.Hit l a h f) (t : Ainf p) : w.Hit l a h (t • f) := by
   intro V c s b d
   rw [proj_smul]
   exact (hf V c s b d).mul_left _
-
 
 lemma hit_zero : w.Hit l a h 0 := by
   rw [hit_def]

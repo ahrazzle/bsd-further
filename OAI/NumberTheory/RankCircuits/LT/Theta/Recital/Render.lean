@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Theme
 
@@ -12,13 +13,13 @@ open scoped Classical ComplexOrder
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Primes}
 
-
 namespace Theta.Duet
 
-/-- Asserts the summand evaluates to `a`, using any hit for `δ` and using
-zero on misses. -/
-structure Render (t : Duet K L) (δ : (Ade K)ˣ)
-    (f : (Ade L)ˣ → L → ℂ) (a : ℂ) : Prop where
+/--
+Asserts the summand evaluates to `a`, using any hit for `δ` and using
+zero on misses.
+-/
+structure Render (t : Duet K L) (δ : (Ade K)ˣ) (f : (Ade L)ˣ → L → ℂ) (a : ℂ) : Prop where
   summable (h) : Summable (f h)
   cont : Continuous (fun h => ∑' x, f h x)
   hit {h} : t.Hit δ h → t.beat (fun u => ∑' x, f (h*u.val) x) = a

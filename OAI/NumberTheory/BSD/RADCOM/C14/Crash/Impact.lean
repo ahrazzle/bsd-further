@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Defs
@@ -176,13 +177,20 @@ public theorem impact [Thermal.Packing.{u}] : Impact.{u} where
     change T.gap i j c.s x ≤ _ at h
     obtain ⟨y,hy,hd⟩ := hx.approx_unit hv
     by_contra! hn
-    have hr : 0 < 1 / p.P^4 := by money
+    have hr : 0 < 1 / p.P ^ 4 := one_div_pos.mpr (pow_pos p.P_pos _)
     obtain ⟨t,ht,hcost⟩ := hs.descent y hr (i := i) (j := j) (fun n z => hn i j n z hij)
       (by rfl) hy.ok
     rw [← Load.v,hv,mul_one,dist_ratio] at hcost
     have lb : 1 / p.P^4 ≤ 2 * T.gap i j t y :=
       le_of_sq_le_sq (hcost.trans_eq (by ring)) (mul_nonneg (by norm_num) gap_nn)
-    have hsml : 44 * dust p + 4 / p.P^6 < 1 / p.P^4 := by money
+    -- `dust ≤ 1 / P^6`, so the error is at most `48 / P^6 ≤ 1 / P^5 < 1 / P^4`
+    have hsml : 44 * dust p + 4 / p.P ^ 6 < 1 / p.P ^ 4 :=
+      calc 44 * dust p + 4 / p.P ^ 6 ≤ 44 * (1 / p.P ^ 6) + 4 / p.P ^ 6 := by
+            linarith [dust_le p (k := 6) (by norm_num)]
+        _ = 48 / p.P ^ 6 := by ring
+        _ ≤ 1 / p.P ^ 5 := p.div_P_pow_le (by norm_num) (by norm_num)
+        _ < 1 / p.P ^ 4 := one_div_lt_one_div_of_lt (pow_pos p.P_pos _)
+            (pow_lt_pow_right₀ p.one_lt_P (by norm_num))
     have ch := T.gap_change i j t y x
     rw [dist_comm] at ch
     apply hsml.not_ge

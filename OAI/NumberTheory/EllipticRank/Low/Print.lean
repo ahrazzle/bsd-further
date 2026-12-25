@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Cabinet
 
@@ -7,15 +8,12 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open OAI.NumberTheory.RankCircuits.Square
-open Obj Cable
 
 namespace Ask
 variable {z : Plates false} {r : Scope z.toParams} (a : Ask z r)
 
-set_option maxHeartbeats 1000000 in
 abbrev ink : Printing a.sheets where
   permit := z.permit
   Y s p m := (a.gem s p m).obj
@@ -54,8 +52,6 @@ abbrev ink : Printing a.sheets where
   legal_br := by legal
   legal_res := by legal
   legal_rad := by legal
-  legal_vy := by legal
-  legal_vy₂ := by legal
   legal_ey := by legal
   legal_resY := by legal
   legal_radY := by legal

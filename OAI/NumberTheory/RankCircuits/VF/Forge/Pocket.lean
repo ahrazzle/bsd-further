@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Extract
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.VF.Forge.Extract
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
@@ -33,7 +33,6 @@ theorem flipSum {I J : NSA.Obj.{0}} {G : Scale}
   · simp
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -82,8 +81,6 @@ theorem fee_le (s : Slot) (p) {u} (w : u ≤ dial.hi) :
     fee s (Z.cut u) p ≤ purse Z s p := by
   rw [← h.grid.ceil w]
   exact Scale.single_le_sumOn dial.points (by legal) (fun _ _ => fee_nonneg ..) (Grain.ceil_mem w)
-
-variable [SQ.Tight] [SQ.Soundness]
 
 theorem budget_pair (hs : s.Good pin) (u) :
     -(z.vf.body s 0).d (((extract Z).Y s).cut u) ≤ z.main.G.res (allowance s) ∧

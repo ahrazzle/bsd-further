@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Asset
@@ -8,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Asset
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Blunt
@@ -16,15 +18,16 @@ variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} 
 
 /-- Dummy extension of worth. -/
 def value (D : Device S K) : EReal :=
-  if _ : Finite D.X then embedBot (p.val D.loc D.val) + ((⨅ x, D.w x) : ℝ)
-  else ⊥
+  if _ : Finite D.X then
+    embedBot (p.val D.loc D.val) + ((⨅ x, D.w x) : ℝ)
+  else
+    ⊥
 
 lemma finite (D : Device S K) [Finite D.X] :
     value p D = embedBot (p.val D.loc D.val) + ((⨅ x, D.w x) : ℝ) := dite_eq_left (by infer_instance)
 
 lemma infinite (D : Device S K) [Infinite D.X] :
     value p D = ⊥ := dite_eq_right (fun h => @not_finite D.X _ h)
-
 
 lemma priced (D : Device S K) [Finite D.X] (c : ℝ)
     (h : Nonempty D.X → ∃ x, D.w x = c ∧ ∀ y, c ≤ D.w y) :
@@ -67,7 +70,6 @@ lemma value_bonus (D : Device S K) (c) : value p (D.bonus c) = value p D + c := 
   rw [priced p D _ (fun _ => ⟨_,rfl,hx⟩), priced p _ (D.w x+c), EReal.coe_add, ← add_assoc]
   · exact fun _ => ⟨x,rfl, fun _ => add_le_add (hx _) le_rfl⟩
 
-
 lemma value_read {A : Type} [AddCommMonoid A] [Module K A]
     (R : Reader S K A) [Finite R.X] {X} [Finite X] (L : Layout S X) (f : X → A) :
     value p (read R (baseDev L f)) =
@@ -97,28 +99,37 @@ def plain (p : QPrice S v na k) : Market S K where
   iso {D E} e h hv hw := by
     rcases finite_or_infinite D.X with _ | _
     · have := Finite.of_equiv _ e
-      rw [Blunt.finite,Blunt.finite,p.val_equiv e h hv]
+      rw [Blunt.finite, Blunt.finite, p.val_equiv e h hv]
       simp_rw [hw,e.iInf_comp]
     · have := Infinite.of_injective e e.injective
-      rw [infinite,infinite]
-  base L f := by
-    rw [priced p _ 0 (fun ⟨x⟩ => ⟨x,rfl,fun _ => le_rfl⟩), EReal.coe_zero,add_zero]
+      rw [infinite, infinite]
+  base L f := by rw [priced p _ 0 (fun ⟨x⟩ => ⟨x, rfl, fun _ => le_rfl⟩), EReal.coe_zero, add_zero]
   kernel := by
     intro A X Y _ _ _ _ L M f g G hp hc hg R
     cases isEmpty_or_nonempty Y
     · rw [empty]; exact bot_le
     rcases finite_or_infinite R.X with _ | _
-    swap; · rw [infinite]; exact bot_le
+    swap
+    · rw [infinite]; exact bot_le
     let := Fintype.ofFinite R.X
-    rw [value_read,value_read]
-    refine add_le_add (embedBot_le.mpr (p.mono_kernel (Layout.Pure.mul
-      (Layout.pure_eq (M := R.loc) (f := fun a => a.1.1) (g := fun a => a.2.1)
-        (by exact fun _ _ _ h => h.1.1) (by exact fun _ _ _ h => h.2.1))
-      (hp.pull (f := fun a => (a.1.2,a.2.2)) (by exact fun _ _ _ h => ⟨h.1.2,h.2.2⟩))) ?_ ?_)) le_rfl
+    rw [value_read, value_read]
+    refine add_le_add
+      (embedBot_le.mpr (p.mono_kernel
+        (Layout.Pure.mul
+          (Layout.pure_eq (M := R.loc)
+            (f := fun a => a.1.1)
+            (g := fun a => a.2.1)
+            (by exact fun _ _ _ h => h.1.1) (by exact fun _ _ _ h => h.2.1))
+          (hp.pull (f := fun a => (a.1.2, a.2.2)) (by exact fun _ _ _ h => ⟨h.1.2, h.2.2⟩)))
+        ?_ ?_))
+      le_rfl
 
     · intro x
       specialize hc x.2
-      simp only [ColumnBound,Fintype.sum_prod_type_right] at *
-      split at * <;> simp [*,apply_ite v]
-      intro a b; split; exact hc _; exact zero_le_one
-    · simp [Fintype.sum_prod_type_right,hg,mul_comm]
+      simp only [ColumnBound, Fintype.sum_prod_type_right] at *
+      split at * <;> simp [*, apply_ite v]
+      intro a b
+      split
+      exact hc _
+      exact zero_le_one
+    · simp [Fintype.sum_prod_type_right, hg, mul_comm]

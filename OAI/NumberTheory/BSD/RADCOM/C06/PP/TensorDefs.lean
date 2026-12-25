@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
@@ -20,8 +21,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C06.PP
 
 open OAI.NumberTheory.HeckeWeil.AR Sheet
-
-set_option autoImplicit false
 
 variable {Q : Shape} [Monoid Q.Lane]
 
@@ -87,21 +86,5 @@ def Grid [R.Length] [B.Length] (e : Rep Q R) (b : Rep Q B) : Prop :=
       }).cost t = S.rk * e.cost t
 
 end Braid
-
-class TensorTheory : Prop where
-  free {Q : Shape} {R : Sheet} [R.Ab] [R.Length] [R.Ranked] {e : Rep Q R}
-      (valid : e.Valid) (zero : ∃ x, (e.ob x).rk = 0) :
-    ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked) (b : Rep Q B),
-      Free e b
-  tensor {Q : Shape} [Monoid Q.Lane] {R : Sheet} [R.Ab] [R.Length] [R.Ranked]
-      (M : Braid Q) {e : Rep Q R}
-      (valid : e.Valid) (zero : ∃ x, (e.ob x).rk = 0)
-      (unit : (e.ob 1).rk = 1) (coherent : M.Coherent e)
-      (grid : ∀ {B : Sheet} [B.Ab] [B.Length] [B.Ranked] {b : Rep Q B},
-        Free e b → M.Grid e b) :
-    ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked)
-      (_ : B.Tensor) (_ : B.Rectangle) (_ : B.Biexact) (_ : B.ProductLength)
-      (b : Rep Q B),
-      Free e b ∧ M.Strict b
 
 end OAI.NumberTheory.BSD.RADCOM.C06.PP

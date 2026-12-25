@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import Lean.Elab.Tactic.Rewrite
@@ -10,7 +11,6 @@ Syntax-directed tactic for typing side conditions. See `OAI.NumberTheory.BSD.RAD
 public meta section
 open Lean Meta
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Wt
 
 /-! ## Rules -/

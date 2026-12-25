@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear.Stage
@@ -25,8 +26,7 @@ lemma base_ok {V : View Site X} {s} (hs : V.Score s) (t : Z → ℝ) (p : Site) 
     (rail V p).Score (base (R := R) s t) :=
   snd_fee (hs.prod (atom_fee ..)) _
 
-
-def wire (p : Site) (R : Type) := ghzView {p,(0 : Site)} R
+def wire (p : Site) (R : Type) := ghzView {p, (0 : Site)} R
 
 lemma wire_rel (p r : Site) (i j : R) :
     (wire p R).rel r i j ↔ ((r = p → i = j) ∧ (r = 0 → i = j)) := by
@@ -85,8 +85,7 @@ section Factor
 
 variable [Finite R] [Finite X] [Finite Z]
 
-def total (V : View Site X) (s : X → ℝ) (t : Z → ℝ) (a b c : Site) (u : ℝ)
-    (T : R × X × Z → K) :=
+def total (V : View Site X) (s : X → ℝ) (t : Z → ℝ) (a b c : Site) (u : ℝ) (T : R × X × Z → K) :=
   P.score ((rail V a).prod ((wire b R).prod (wire c Bool)))
     (pairScore (base s t) (pairScore (fun _ => 0) (half u)))
     (tmul T (tmul (fun _ => 1) (fun _ => 1)))
@@ -146,12 +145,10 @@ lemma total_eq (na : ¬C.arch) [Nonempty R] {V : View Site X} {s} (hs : V.Score 
 
 end Factor
 
-
 lemma map_room {S' : Type} (V : View S X) (p q c : S) (f : S → S') :
     (room (R := R) (Z := Z) V p q c).map f =
       room (V.map f) (f p) (f q) (f c) := by
   simp [room, far, View.map_prod, View.map_atom]
-
 
 lemma bill_interp [Finite R] [Finite X] [Finite Z]
     (na : ¬C.arch) {V : View Site X} {s} (hs : V.Score s) (t : Z → ℝ)
@@ -246,9 +243,12 @@ lemma extend (f : ℝ → WithBot ℝ) (hf : Antitone f) (B : ℝ)
 
     rw [add_assoc, ← WithBot.coe_add, show 8*B^2/(2*J) + 4*B^2/J = 8*B^2/J by ring]
 
-public theorem estimate : Estimate := by
-  constructor
-  intro K _ _ C na P R X Z _ _ _ _ V s hV hs t T B _ mob e he J H hJ h
+public theorem estimate [CharZero K] (na : ¬C.arch) [Nonempty R]
+    {V : View Site X} {s : X → ℝ} (hV : V.Separates) (hs : V.Score s)
+    {t : Z → ℝ} {T : R × X × Z → K} {B : ℝ} (mob : Mobile C t T (2 * B))
+    {e : Site} (he : ‖e‖ = 1) {J H : ℝ} (hJ : 0 < J) (h : J ≤ H) :
+    q P V s t T e H ≤ q P V s t T e J ∧
+      q P V s t T e J ≤ q P V s t T e H + ↑(8 * B ^ 2 / J : ℝ) := by
   have m := movement P hs t T he
   exact ⟨m h, extend _ m B (fun _ => doubling P na hV hs mob he) hJ⟩
 

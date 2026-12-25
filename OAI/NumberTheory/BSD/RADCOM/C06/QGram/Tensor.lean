@@ -77,13 +77,6 @@ lemma bind (hs : Fresh s S) : Tensorial J (s ∪ footprint S) (P.bind S) where
 lemma bind_single (he : Disjoint s e.supp) : Tensorial J (s ∪ e.supp) (P.bind {e}) := by
   simpa using h.bind (Fresh.singleton.mpr he)
 
-lemma shift (hu : U.On s) : Tensorial J s (P.shift U) where
-  shell ht := (h.shell ht).shift _
-  split hs ht hw hv := by
-    simp only [PSys.shift_apply, Poly.shift_apply]
-    rw [add_right_comm]
-    exact h.split hs ht (hw.add (hu.mono Finset.subset_union_left)) hv
-
 lemma op (ha : A.On s) : Tensorial J s (A • P) where
   shell ht := (h.shell ht).op _
   split hs ht hw hu :=
@@ -209,8 +202,7 @@ open QMat (unitRow)
 variable {x : QRow ℕ}
 
 /-- Attach an edge and link its tail to row x by a square derivative. -/
-def PSys.link (P : PSys) (e : Edge) (x : QRow ℕ) : PSys :=
-  ux (x - unitRow e.a) • P.bind {e}
+def PSys.link (P : PSys) (e : Edge) (x : QRow ℕ) : PSys := ux (x - unitRow e.a) • P.bind {e}
 
 @[simp] lemma PSys.link_apply (P : PSys) (e x T) :
     P.link e x T = ux (x - unitRow e.a) • P (insert e T) := by

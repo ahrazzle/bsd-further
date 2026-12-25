@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Averages
@@ -46,50 +47,26 @@ public lemma localize {μ : Measure Ω} [IsFiniteMeasure μ]
     (h : ∀ a (E : Set Z), MeasurableSet E → 0 ≤ ∫ ω in z ⁻¹' E, F (a, y ω) ∂μ)
     {E : Set Z} (hE : MeasurableSet E) :
     0 ≤ ∫ ω in z ⁻¹' E, F (z ω, y ω) ∂μ := by
-  have fi : Integrable (fun ω => F (z ω, y ω)) μ := ((hz.pair hy).comp hF).int
-  suffices p : ∀ ε > 0, 0 ≤ ∫ ω in z ⁻¹' E, F (z ω, y ω) + ε ∂μ by
-    simp_rw [integral_add fi.integrableOn (integrable_const _), setIntegral_const,
-      smul_eq_mul] at p
-    let I := ∫ ω in z ⁻¹' E, F (z ω, y ω) ∂μ
-    have l : Tendsto (fun ε => I + μ.real (z ⁻¹' E) * ε) (𝓝[>] 0) (𝓝 I) := by
-      have L : Tendsto (fun x : ℝ => x) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-      simpa using (tendsto_const_nhds (x := I)).add
-        (L.const_mul (μ.real (z ⁻¹' E)))
-    exact ge_of_tendsto l (eventually_nhdsWithin_of_forall p)
-  intro ε he
-  have ji : Integrable (fun ω => F (z ω,y ω) + ε) μ := fi.add (integrable_const ε)
-  obtain ⟨S,hS,s⟩ := hz.compact
-  obtain ⟨T,hT,t⟩ := hy.compact
-  obtain ⟨δ,hd,u⟩ := Metric.uniformContinuousOn_iff.mp
-    ((hS.prod hT).uniformContinuousOn_of_continuous hF.continuousOn) ε he
-  obtain ⟨K,hK,fin,cov⟩ := hS.finite_cover_balls hd
-  replace cov : ∀ ω, z ω ∈ E → z ω ∈ ⋃ a ∈ K, Metric.ball a δ := fun ω _ => cov (s ω)
-  induction K, fin using Set.Finite.induction_on generalizing E with
-  | empty =>
-    have : z ⁻¹' E = ∅ := eq_empty_iff_forall_notMem.mpr (fun ω x => by simpa using cov ω x)
-    simp [this]
-  | @insert a K _ _ ih =>
-    let B := Metric.ball a δ
-    have mB : MeasurableSet B := measurableSet_ball
-    rw [← inter_union_sdiff E B, preimage_union, setIntegral_union (s := z ⁻¹' (E ∩ B))
-      (Set.disjoint_left.mpr (fun _ x y => y.2 x.2)) (hz.meas (hE.diff mB)) ji.integrableOn ji.integrableOn]
-    refine add_nonneg ((h a _ (hE.inter mB)).trans ?_) ?_
-    · refine setIntegral_mono_on (((RV.const a).pair hy).comp hF).int ji.integrableOn
-        (hz.meas (hE.inter mB)) fun ω w => ?_
-      have ha := hK (mem_insert a K)
-      have d : dist (z ω, y ω) (a, y ω) < δ := by
-        rw [Prod.dist_eq]
-        exact max_lt w.2 (by simpa)
-      have := u _ ⟨s ω,t ω⟩ _ ⟨ha,t ω⟩ d
-      rw [Real.dist_eq] at this
-      linarith only [(abs_lt.mp this).1]
-    · apply ih
-      · exact hE.diff mB
-      · exact (subset_insert ..).trans hK
-      · intro ω w
-        have := cov ω w.1
-        rw [biUnion_insert] at this
-        exact this.resolve_left w.2
+  obtain ⟨S, hS, s⟩ := hz.compact
+  obtain ⟨T, hT, t⟩ := hy.compact
+  rcases isEmpty_or_nonempty Ω with _ | ⟨⟨o⟩⟩
+  · simp [Measure.eq_zero_of_isEmpty μ]
+  obtain ⟨B, hB⟩ := (hS.prod hT).exists_bound_of_continuousOn hF.continuousOn
+  let φ := SimpleFunc.approxOn id measurable_id S (z o) (s o)
+  have mem n ω : φ n (z ω) ∈ S := SimpleFunc.approxOn_mem ..
+  have rv n : RV fun ω => F (φ n (z ω), y ω) :=
+    (RV.pair ⟨(φ n).measurable.comp hz.meas, S, hS, mem n⟩ hy).comp hF
+  refine ge_of_tendsto' (tendsto_integral_of_dominated_convergence (fun _ => B)
+    (fun n => (rv n).int.1) (integrable_const B) (fun n => ae_of_all _ fun ω => hB _ ⟨mem n ω, t ω⟩)
+    (ae_of_all _ fun ω => (hF.tendsto _).comp ((SimpleFunc.tendsto_approxOn measurable_id (s o)
+      (subset_closure (s ω))).prodMk_nhds tendsto_const_nhds))) fun n => ?_
+  have me a : MeasurableSet (E ∩ φ n ⁻¹' {a}) := hE.inter ((φ n).measurableSet_fiber a)
+  rw [show z ⁻¹' E = ⋃ a ∈ (φ n).range, z ⁻¹' (E ∩ φ n ⁻¹' {a}) by ext; simp,
+    integral_biUnion_finset _ (fun a _ => hz.meas (me a)) (fun a _ b _ ne =>
+      disjoint_left.mpr fun _ p q => ne (p.2.symm.trans q.2)) fun a _ => (rv n).int.integrableOn]
+  refine Finset.sum_nonneg fun a _ => (h a _ (me a)).trans_eq
+    (setIntegral_congr_fun (hz.meas (me a)) fun ω w => ?_)
+  rw [show φ n (z ω) = a from w.2]
 
 namespace Cell
 
@@ -100,50 +77,43 @@ namespace StageLaws
 variable (h : c.StageLaws m)
 include h
 
-lemma weighted_nonneg {f g : Ω → ℝ} (hf : RV f) (hg : RV g)
-    (eqn : ∀ E : Set (ℝ × ℝ), MeasurableSet E →
-      ∫ ω in m.coord ⁻¹' E, f ω ∂m.μ = ∫ ω in m.coord ⁻¹' E, g ω ∂m.μ)
+lemma weighted_nonneg {f : Ω → ℝ} (hf : RV f)
+    (zero : ∀ E : Set (ℝ × ℝ), MeasurableSet E → ∫ ω in m.coord ⁻¹' E, f ω ∂m.μ = 0)
     {r} (hr : Continuous r) :
-    ∫ ω, r (m.coord ω) * f ω ∂m.μ ≤ ∫ ω, r (m.coord ω) * g ω ∂m.μ := by
+    0 ≤ ∫ ω, r (m.coord ω) * f ω ∂m.μ := by
   have := h.finite
-  have hv := h.coord_rv
-  rw [← sub_nonneg, ← integral_sub, ← setIntegral_univ, ← preimage_univ (f := m.coord)]
-  · refine localize hv (hg.pair hf) (fun p => r p.1 * p.2.1 - r p.1 * p.2.2) (by fun_prop)
-      (fun x E he => ?_) .univ
-    change 0 ≤ ∫ ω in m.coord ⁻¹' E, r x * g ω - r x * f ω ∂m.μ
-    rw [integral_sub, integral_const_mul, integral_const_mul, eqn E he, sub_self]
-    all_goals exact RV.int (by fun_prop)
-  all_goals exact RV.int (by fun_prop)
+  simpa using localize h.coord_rv hf (fun p => r p.1 * p.2) (by fun_prop)
+    (fun x E he => by simp [integral_const_mul, zero E he]) .univ
 
 lemma weighted {f : Ω → ℝ} (hf : RV f) {g : ℝ × ℝ → ℝ}
     (hg : Continuous g) {r} (hr : Continuous r)
     (req : ∀ A ≤ c.box, ∫ ω in event (clock A), f ω ∂m.μ = ∫ x in rect A, g x) :
     ∫ ω, r (m.coord ω) * f ω ∂m.μ = ∫ ω, r (m.coord ω) * g (m.coord ω) ∂m.μ := by
   have := h.finite
-  have hv := h.coord_rv.comp hg
-  have ff := hf.int (μ := m.μ)
-  have gg := hv.int (μ := m.μ)
-  let P (E : Set (ℝ × ℝ)) :=
-    (∫ ω in m.coord ⁻¹' E, f ω ∂m.μ) = ∫ ω in m.coord ⁻¹' E, g (m.coord ω) ∂m.μ
-  suffices eqn : ∀ E, MeasurableSet E → P E from
-    le_antisymm (h.weighted_nonneg hf hv eqn hr) (h.weighted_nonneg hv hf
-      (fun E e => (eqn E e).symm) hr)
+  have hz := h.coord_rv
+  have hv := hz.comp hg
+  let D ω := f ω - g (m.coord ω)
+  have hD : RV D := by unfold D; fun_prop
+  let P (E : Set (ℝ × ℝ)) := ∫ ω in m.coord ⁻¹' E, D ω ∂m.μ = 0
+  suffices zero : ∀ E, MeasurableSet E → P E by
+    have neg := h.weighted_nonneg hD zero hr.neg
+    simp only [Pi.neg_apply, neg_mul, integral_neg, Left.nonneg_neg_iff] at neg
+    have eq := neg.antisymm (h.weighted_nonneg hD zero hr)
+    simp only [D, mul_sub] at eq
+    rwa [integral_sub, sub_eq_zero] at eq
+    all_goals exact RV.int (by fun_prop)
   have p (A) (ha : A ≤ c.box) : P (rect A) := by
-    unfold P
-    rw [← integral_map h.coord_rv.meas.aemeasurable hg.aestronglyMeasurable,
+    unfold P D
+    rw [integral_sub hf.int.integrableOn hv.int.integrableOn, sub_eq_zero,
+      ← integral_map h.coord_rv.meas.aemeasurable hg.aestronglyMeasurable,
       (h.coord_law.restrict_preimage (measurable_rect A)).map_eq,
       Measure.restrict_restrict (measurable_rect _),
       inter_eq_self_of_subset_left (rect_mono ha), setIntegral_congr_set (h.coord_ae ha)]
     exact req A ha
-  have of_clip (E : Set (ℝ × ℝ)) (k : P (E ∩ rect c.box)) : P E := by
-    have ee : (m.coord ⁻¹' E) =ᵐ[m.μ] (m.coord ⁻¹' (E ∩ rect c.box)) :=
-      h.in_rect.mono fun _ w => propext (and_iff_left w).symm
-    unfold P
-    rw [setIntegral_congr_set ee, setIntegral_congr_set (f := fun ω => g (m.coord ω)) ee]
-    exact k
-  have all := of_clip univ (by rw [univ_inter]; exact p _ le_rfl)
-  unfold P at all
-  rw [preimage_univ, setIntegral_univ, setIntegral_univ] at all
+  have of_clip (E : Set (ℝ × ℝ)) (k : P (E ∩ rect c.box)) : P E :=
+    (setIntegral_congr_set (h.in_rect.mono fun _ w => propext (and_iff_left w).symm)).trans k
+  have all : ∫ ω, D ω ∂m.μ = 0 := by
+    simpa [P] using of_clip univ (by rw [univ_inter]; exact p _ le_rfl)
   refine MeasurableSpace.induction_on_inter Clock.generate.symm Clock.piSystem
     (by simp [P]) ?_ ?_ ?_
   · intro E hE
@@ -152,15 +122,13 @@ lemma weighted {f : Ω → ℝ} (hf : RV f) {g : ℝ × ℝ → ℝ}
     · rw [k]; simp [P]
     · rw [k]; exact p A a
   · intro E hE ih
-    have he := h.coord_rv.meas hE
     unfold P at *
-    rw [preimage_compl, setIntegral_compl he ff, setIntegral_compl he gg, all, ih]
+    rw [preimage_compl, setIntegral_compl (h.coord_rv.meas hE) hD.int, all, ih, sub_zero]
   · intro E dis m ih
     unfold P
-    have me i := h.coord_rv.meas (m i)
-    rw [preimage_iUnion, integral_iUnion me _ ff.integrableOn, integral_iUnion me _ gg.integrableOn]
-    · exact tsum_congr ih
-    all_goals exact fun _ _ k => (dis k).preimage _
+    rw [preimage_iUnion, integral_iUnion (fun i => h.coord_rv.meas (m i))
+      (fun _ _ k => (dis k).preimage _) hD.int.integrableOn]
+    exact (tsum_congr ih).trans tsum_zero
 
 end StageLaws
 end Cell
@@ -183,8 +151,7 @@ lemma recompose (x : ℍ) : ∑ i, ⟪axis i, x⟫ • axis i = x := by
 lemma dot (x y : ℍ) : ∑ i, ⟪axis i, x⟫ * ⟪axis i, y⟫ = ⟪x,y⟫ := by
   simpa only [frame_apply, real_inner_comm x (axis _)] using frame.sum_inner_mul_inner x y
 
-def J (t : Trial) (i : Fin 4) (ω : Ω) : ℝ :=
-  bipolar (fun s => successInd t i s ω)
+def J (t : Trial) (i : Fin 4) (ω : Ω) : ℝ := bipolar (fun s => successInd t i s ω)
 
 variable {C : Sheet} (c : Cell C)
 
@@ -242,9 +209,10 @@ end Decode
 open Decode
 namespace Cell.StageLaws
 
-variable {C : Sheet} [C.Length] {c : Cell C} {m : Stage}
-    (h : c.StageLaws m) (hc : c.Good) {t u : Trial}
-    {r : ℝ × ℝ → ℝ}
+variable
+  {C : Sheet} [C.Length]
+  {c : Cell C} {m : Stage} (h : c.StageLaws m) (hc : c.Good)
+  {t u : Trial} {r : ℝ × ℝ → ℝ}
 
 include h hc
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Mail.Salvo
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open Flow HX DeskTheory
 
@@ -38,12 +38,11 @@ open Module
 variable {L : Type} [Fintype L]
 local notation "I" => Gal(k₀.K/ℚ) × L
 
-def lanesSale (k₀ : StationField) (L : Type) : ℝ :=
-  (finrank ℚ k₀.K : ℝ)^2 * Nat.card L
+def lanesSale (k₀ : StationField) (L : Type) : ℝ := (finrank ℚ k₀.K : ℝ) ^ 2 * Nat.card L
 
 /-- Error allowance per embedding. -/
 def lint (_ : Atlas k₀ p n b) (L) (m : ℕ) :=
-  lanesSale k₀ L * m * (ell p * (2*b*n) + 1) * Real.exp (-n)
+  lanesSale k₀ L * m * (ell p * (2 * b * n) + 1) * Real.exp (-n)
 
 omit [Fintype L] in
 lemma card_sale : (Nat.card (I × Arch k₀.K) : ℝ) = lanesSale k₀ L := by
@@ -79,7 +78,7 @@ lemma test_read {t : Kit k₀.K} {α : Type} (z : α → Gal(k₀.K/ℚ) → L �
   have := congrFun (ag.eq le_rfl) ((σ,i.1),i.2)
   simpa [Sale.read,Kit.coord,stave,digit,wrap] using this
 
-abbrev dusk : A.Chip → ℕ := fun c => A.g.depth c.P (2*b*n) c.i
+abbrev dusk : A.Chip → ℕ := fun c => A.g.depth c.P (2 * b * n) c.i
 
 omit [Fintype L] in
 lemma dusk_long (hb : 0 ≤ b) (c : A.Chip) : c.beat ≤ A.dusk c :=
@@ -90,8 +89,8 @@ variable {s : Stamp}
 local notation "lat" => A.berth («I» := L) s ⟨0,0⟩
 local notation "sep" => A.berth («I» := L) s ⟨1,0⟩
 
-variable {M : Gal(k₀.K/ℚ) → Matrix L L k₀.K} {r : A.Rod L L}
-  {X : A.Land L} {m : ℕ} [DeskTheory.Laws g]
+variable
+  {M : Gal(k₀.K/ℚ) → Matrix L L k₀.K} {r : A.Rod L L} {X : A.Land L} {m : ℕ} [DeskTheory.Laws g]
 
 lemma discount (hb : 0 ≤ b) (l : s.b ≤ b) (t : Kit k₀.K)
     (int : ∀ σ, Integral (M σ))

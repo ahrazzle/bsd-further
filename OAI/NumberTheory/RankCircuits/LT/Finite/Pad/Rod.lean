@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Guide
@@ -10,8 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.LT
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L)
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] (t : Flight K L)
 
 private lemma eigen (hd : t.d = 3) (ζ : L) (h : ζ^2 + ζ + 1 = 0)
     (hfix : t.job ζ = ζ) :
@@ -66,14 +66,14 @@ private lemma cubic (hd : t.d = 3) (ζ : L) (h : ζ^2 + ζ + 1 = 0)
 structure Rod where
   e : L
   f : L
-  shape :
-    (t.d = 2 ∧ e + t.job e = 1 ∧ e * t.job e = 1 ∧ f = (2-e)/3) ∨
-    (t.d = 3 ∧ e + t.job e + t.job (t.job e) = 1 ∧
-     e * t.job e + (e + t.job e) * t.job (t.job e) = 0 ∧ f = e)
+  shape
+    : (t.d = 2 ∧ e + t.job e = 1 ∧ e * t.job e = 1 ∧ f = (2 - e) / 3)
+      ∨ (t.d = 3 ∧ e + t.job e + t.job (t.job e) = 1
+        ∧ e * t.job e + (e + t.job e) * t.job (t.job e) = 0 ∧ f = e)
 
 theorem rod_exists (hg : t.Guided) : Nonempty (Rod t) := by
-  obtain ⟨ζ,h,(⟨hd,h'⟩|⟨hd,h'⟩)⟩ := hg
-  · have e : (t.job ζ)^2 + t.job ζ + 1 = 0 := by
+  obtain ⟨ζ, h, (⟨hd, h'⟩ | ⟨hd, h'⟩)⟩ := hg
+  · have e : (t.job ζ) ^ 2 + t.job ζ + 1 = 0 := by
       rw [← map_pow, ← map_add, ← map_one t.job, ← map_add, h, map_zero]
     have hsum : ζ + t.job ζ + 1 = 0 := by
       apply (mul_eq_zero.mp (_ : (t.job ζ - ζ) * (ζ + t.job ζ + 1) = 0)).resolve_left
@@ -83,8 +83,8 @@ theorem rod_exists (hg : t.Guided) : Nonempty (Rod t) := by
     · rw [map_neg]; linear_combination -hsum
     rw [map_neg]
     linear_combination ζ*hsum - h
-  · obtain ⟨e,h1,h2⟩ := cubic t hd ζ h h'
-    exact ⟨e,e,.inr ⟨hd,h1,h2,rfl⟩⟩
+  · obtain ⟨e, h1, h2⟩ := cubic t hd ζ h h'
+    exact ⟨e, e, .inr ⟨hd, h1, h2, rfl⟩⟩
 
 def Crossed (a b : L) : Prop :=
   ∀ i < t.d, ∑ j ∈ Finset.range t.d, t.deck j (a * t.deck i b) = if i = 0 then 1 else 0

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Localized
@@ -16,18 +17,15 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
 variable (p : Primes) (t : Primes → ℤ_[p])
-variable {X Y : Type*}
-  [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
+variable
+  {X Y : Type*} [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
   [AddCommGroup Y] [DistribMulAction GA Y] [Module ℤ_[p] Y] [SMulCommClass GA ℤ_[p] Y]
 
-
-def cutOp (q : Primes) (n : ℕ) : Module.End ℤ_[p] X :=
-  1 - deviation p t q ^ n
+def cutOp (q : Primes) (n : ℕ) : Module.End ℤ_[p] X := 1 - deviation p t q ^ n
 
 lemma cutOp_apply (q : Primes) (n : ℕ) (x : X) :
     cutOp p t q n x = x - (deviation p t q ^ n) x := rfl
@@ -40,12 +38,11 @@ lemma cutOp_hec (q : Primes) (n : ℕ) (l : Primes) (x : X) :
 /-- Killed by a product of cut ops. -/
 inductive Burns (S : Set Primes) : X → Prop
   | zero : Burns S 0
-  | next (x : X) (q : Primes) (h : q ∈ S) (n : ℕ) (hn : 0 < n) :
-      Burns S (cutOp p t q n x) → Burns S x
+  | next (x : X) (q : Primes) (h : q ∈ S) (n : ℕ) (hn : 0 < n)
+    : Burns S (cutOp p t q n x) → Burns S x
 
 /-- Discarded at the given system of eigenvalues. -/
-def Discard (x : X) : Prop :=
-  ∀ S ∈ cofinite, Burns p t S x
+def Discard (x : X) : Prop := ∀ S ∈ cofinite, Burns p t S x
 
 variable {p t} {q : Primes} {S : Set Primes} {x y : X}
 

@@ -125,16 +125,6 @@ lemma arrow_id (g : α ≃ β) (h : e.n = f.n)
 lemma arrow_refl' : e.arrow e (Equiv.refl _) = e.box.back.id :=
   arrow_id _ _ _ rfl (fun _ => rfl) rfl
 
-lemma arrow_relabel' (g : α ≃ β) : e.arrow (e.relabel g) g = e.box.back.id :=
-  arrow_id _ _ _ rfl (fun x => congrArg e.label (g.symm_apply_apply x)) rfl
-
-omit [BackAPI] in
-lemma arrow_move' {A : W.C.Ob} (j : W.C.Arr) (hj : j :ₒ A ⟶ e.box) (i : j.Iso) :
-    (e.move j hj i).arrow e (Equiv.refl _) = j.back := by
-  refine arrow_eq_of _ _ _ _ hj.tgt ?_
-  rwₒ [perm_code_id (e.move j hj i) e (Equiv.refl _) rfl (fun _ => rfl), Arr.id_comp]
-  rfl
-
 lemma arrow_trans' (h : B.Enc γ) (g : α ≃ β) (k : β ≃ γ) :
     e.arrow h (g.trans k) = e.arrow f g ⊚ f.arrow h k := by
   have codeTrans : e.code h (g.trans k) = (e.code f g).trans (f.code h k) := by
@@ -164,24 +154,6 @@ lemma arrow_prodAssoc' (h : B.Enc γ) :
   symm
   exact (Wire.cast_zip (Wire.zip rfl (e.label x,f.label y)) (h.label z)
     (Nat.add_assoc ..)).trans (Wire.zip_assoc rfl rfl _ rfl ..)
-
-omit [BackAPI] in
-lemma link_unit : B.unit.link = 1 := Ob.id_one
-
-lemma arrow_prodPUnit' :
-    (e.prod B.unit).arrow e (Equiv.prodPUnit _) = e.box.back.id := by
-  rw [arrow_id (e.prod B.unit) e _ (Nat.add_zero e.n), box_prod, box_unit, mul_one]
-  · rintro ⟨x,y⟩
-    exact (Wire.zip_right (e.label x) (B.unit.label y)).symm
-  · rw [link_prod, link_unit, mul_one]
-
-lemma arrow_punitProd' :
-    (B.unit.prod e).arrow e (Equiv.punitProd _) = e.box.back.id := by
-  rw [arrow_id (B.unit.prod e) e _ (Nat.zero_add e.n), box_prod, box_unit, one_mul]
-  · rintro ⟨x,y⟩
-    symm
-    exact (Wire.cast_zip (B.unit.label x) (e.label y) (Nat.zero_add _)).trans (Wire.zip_left ..)
-  · rw [link_prod, link_unit, one_mul]
 
 lemma arrow_prod' (e' : B.Enc α') (f' : B.Enc β') (g : α ≃ α') (k : β ≃ β') :
     (e.prod f).arrow (e'.prod f') (g.prodCongr k) = e.arrow e' g * f.arrow f' k := by

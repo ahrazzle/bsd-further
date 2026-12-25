@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Guard
 
@@ -11,13 +12,10 @@ variable {K I J L : Type*} [NormedRing K]
 
 /-- Sparse matrix approximately supported on S, up to small through-rank. -/
 def Lantern (h δ ε : ℝ) (S : I → I → Prop) (A : Matrix I I K) : Prop :=
-  Guard h A ∧
-  ∃ (B U V : Matrix I I K) (t : Finset I),
-    Guard h B ∧ Guard h U ∧ Guard h V ∧
-    (∀ i j, ¬ S i j → B i j = 0) ∧
-    (∀ i j, i ∉ t → V i j = 0) ∧
-    (t.card : ℝ) ≤ δ * Nat.card I ∧
-    ∀ i j, ‖A i j - B i j - ∑' k, U i k * V k j‖ ≤ exp ε
+  Guard h A
+    ∧ ∃ (B U V : Matrix I I K) (t : Finset I),
+      Guard h B ∧ Guard h U ∧ Guard h V ∧ (∀ i j, ¬ S i j → B i j = 0) ∧ (∀ i j, i ∉ t → V i j = 0)
+        ∧ (t.card : ℝ) ≤ δ * Nat.card I ∧ ∀ i j, ‖A i j - B i j - ∑' k, U i k * V k j‖ ≤ exp ε
 
 variable {S S' : I → I → Prop} {h δ ε : ℝ} {A : Matrix I I K}
 
@@ -39,8 +37,11 @@ variable (s : J × L ≃ I)
 
 /-- Assemble equal-size blocks in a matrix. -/
 def tile (a : J → Matrix L L K) : Matrix I I K :=
-  Matrix.of fun i j => if (s.symm i).1 = (s.symm j).1
-    then a (s.symm i).1 (s.symm i).2 (s.symm j).2 else 0
+  Matrix.of fun i j =>
+    if (s.symm i).1 = (s.symm j).1 then
+      a (s.symm i).1 (s.symm i).2 (s.symm j).2
+    else
+      0
 
 @[simp]
 lemma tile_apply [DecidableEq J] (a : J → Matrix L L K) (x y : J) (i j : L) :

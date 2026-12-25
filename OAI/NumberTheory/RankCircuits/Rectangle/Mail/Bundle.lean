@@ -12,11 +12,10 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 open Spectrum DeskTheory WPrism.Ray
 variable {S : Scene} {α : Type}
@@ -40,7 +39,6 @@ variable {R : Ray P S} {w : World S p α}
 
 variable [Fintype L] {X}
 variable {r : (L → P.F) →ₗ[P.T] (L → P.F)} {A : Gal(K/ℚ) → Matrix L L K}
-
 
 lemma Letter.label (h : X.Letter r A) {σ} {d : ℕ} (int : Integral ((d : K) • A σ)) (x) (i) :
     P.atX (X.beta σ) (P.κ (Track.act ((d : K) • A σ) x i)) =

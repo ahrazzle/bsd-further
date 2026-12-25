@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
@@ -19,8 +20,7 @@ open Sheet
 variable {T : Tower} {C : Sheet}
 
 /-- Module values in the domain of the local length. -/
-def IsLocal (F : Pen T C) (ℓ : C.LocLen) : Prop :=
-  ∀ ⦃u⦄, u ∈ F.dom → ℓ.Local (F.obj u).full
+def IsLocal (F : Pen T C) (ℓ : C.LocLen) : Prop := ∀ ⦃u⦄, u ∈ F.dom → ℓ.Local (F.obj u).full
 
 lemma isLocal_loc [C.Length] (F : Pen T C) :
     F.IsLocal (Length.loc C) := fun _ _ => trivial
@@ -29,6 +29,6 @@ lemma isLocal_loc [C.Length] (F : Pen T C) :
 structure ZeroRay (F : Pen T C) (ℓ : C.LocLen) (u d : HMat ℕ) : Prop where
   step : d.Step
   mem {q : ℚ} : 0 < q → u + q • d ∈ F.dom
-  rank {q : ℚ} : 0 < q → ℓ.obj (F.obj (u + q • d)) = q * ℓ.obj (F.obj (u+d))
+  rank {q : ℚ} : 0 < q → ℓ.obj (F.obj (u + q • d)) = q * ℓ.obj (F.obj (u + d))
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

@@ -13,7 +13,6 @@ same package for convenience.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -26,8 +25,7 @@ variable {ι κ : Type} {r : RP} {v : Abs r} {K : NF} {C : ℝ} {d d' : ℚ}
 namespace Frame
 
 /-- Reconstruction with factor d; sections and coordinates over K. -/
-structure Lax [X.GalStable] [Fintype ι] (F : Frame X ι) (L : Line X) (K : NF)
-    (d : ℚ) : Prop where
+structure Lax [X.GalStable] [Fintype ι] (F : Frame X ι) (L : Line X) (K : NF) (d : ℚ) : Prop where
   sec_mem (i : ι) : F.sec i ∈ L.sects
   sec_over (i : ι) : (F.sec i).Over K
   reconstruct ⦃s⦄ : s ∈ L.sects → F.synth (F.coord s) = (d : KB) • s
@@ -73,9 +71,10 @@ lemma Loss.reindex [X.Group] (h : F.Loss v L C) (e : ι ≃ κ) :
 
 def concat (F : Frame X ι) (G : Frame X κ) : Frame X (ι ⊕ κ) where
   sec := Sum.elim F.sec G.sec
-  coord := LinearMap.pi (Sum.elim
-    (fun i => (LinearMap.proj i).comp F.coord)
-    (fun i => (LinearMap.proj i).comp G.coord))
+  coord :=
+    LinearMap.pi (Sum.elim
+      (fun i => (LinearMap.proj i).comp F.coord)
+      (fun i => (LinearMap.proj i).comp G.coord))
 
 variable {G : Frame X κ}
 
@@ -135,8 +134,7 @@ lemma Loss.scale [X.Group] (h : F.Loss v L C) (q : ℚ)
 
 /-! ## Change of space -/
 
-def via (F : Frame X ι) (f : Y.Fn →ₗ[KB] X.Fn)
-    (g : X.Fn →ₗ[KB] Y.Fn) : Frame Y ι where
+def via (F : Frame X ι) (f : Y.Fn →ₗ[KB] X.Fn) (g : X.Fn →ₗ[KB] Y.Fn) : Frame Y ι where
   sec i := g (F.sec i)
   coord := F.coord.comp f
 

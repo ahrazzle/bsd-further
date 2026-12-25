@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Harvest
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Formula
@@ -51,10 +52,9 @@ def pour (n : ℕ) (s : TPM.Sample B u v) (x : XCfg D.S K α) : ℝ :=
   limUnder s.f.toFilter fun i => high M n i.2 x
 
 /-- Ticket = mean of sample limits. -/
-def bill (n : ℕ) (v : Flavor K) (x : XCfg D.S K α) : ℝ :=
-  (T.mean v).avg fun s => pour M n s x
+def bill (n : ℕ) (v : Flavor K) (x : XCfg D.S K α) : ℝ := (T.mean v).avg fun s => pour M n s x
 
-variable [TPM.Buckets] [Nonempty α] {x : XCfg D.S K α} {n : ℕ} (hn : 0 < n)
+variable [Nonempty α] {x : XCfg D.S K α} {n : ℕ} (hn : 0 < n)
 include hn T
 
 private lemma envelope (hx : x.Valid) (v : Flavor K) :

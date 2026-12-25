@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -71,8 +72,7 @@ def run : List ℝ → X × X → X × X
   | [], p => p
   | r :: l, p => step r (run l p)
 
-private def Width (p : X × X) (R : ℝ) : Prop :=
-  p.1 ≤ p.2 ∧ p.2 ≤ shift p.1 R
+private def Width (p : X × X) (R : ℝ) : Prop := p.1 ≤ p.2 ∧ p.2 ≤ shift p.1 R
 
 private lemma halve {p : X × X} {R : ℝ} (hR : 0 ≤ R) (h : Width p R) :
     Width (step (R / 4) p) (R / 2) := by
@@ -169,18 +169,20 @@ lemma cost {f : X → WithTop ℝ} (sub : Submod f)
 
 end Fold
 
-/-- On a tight lattice, submodularity implies convexity, assuming
-l.s.c. and shift compatibility. -/
-theorem Submod.geoConvex {X : Type*} [BT X] {f : X → WithTop ℝ}
-    (sub : Submod f) (lsc : LowerSemicontinuous f)
-    (move : ∀ x y r, f (shift x r) + f (shift y (-r)) = f x + f y) :
-    GeoConvex f := by
+/--
+On a tight lattice, submodularity implies convexity, assuming
+l.s.c. and shift compatibility.
+-/
+theorem Submod.geoConvex
+    {X : Type*} [BT X]
+    {f : X → WithTop ℝ} (sub : Submod f) (lsc : LowerSemicontinuous f)
+    (move : ∀ x y r, f (shift x r) + f (shift y (-r)) = f x + f y)
+    : GeoConvex f := by
   have h : LowerSemicontinuous (fun p : X × X => f p.1 + f p.2) :=
     (lsc.comp continuous_fst).add (lsc.comp continuous_snd)
   apply GeoConvex.of_half lsc
   intro x y
-  refine closure_minimal ?_ (h.isClosed_preimage (f x + f y))
-    (Fold.limit (bt_tight x) (bt_tight y))
+  refine closure_minimal ?_ (h.isClosed_preimage (f x + f y)) (Fold.limit (bt_tight x) (bt_tight y))
   rintro _ ⟨l, rfl⟩
   exact Fold.cost sub move l (x, y)
 

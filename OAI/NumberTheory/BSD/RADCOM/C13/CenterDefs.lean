@@ -1,8 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.CostDefs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Defs
 
 @[expose] public section
@@ -51,30 +50,5 @@ structure Straight {α I : Type} (v : α → W.Place) (p : W.IsoSatParams)
     ((F i).red (v k) h).Hom ((F j).red (v k) h) f →
     f u ∈ p.ca → f w ∈ p.ca →
     (v k).redArr h (S j) ⊚ f u = f w ⊚ (v k).redArr h (S i)
-
-class Service : Prop where
-  degree {T : Tower} [T.Laws] {W : Coh} [W.Strict] [W.Metric]
-      {d : ℕ} {Y : Fin d → ℕ} {l : ℕ} {F : Pen T W.C} {ρ D c} :
-      Vertical Y l F ρ D c →
-      ∀ {a}, (∀ i, 0 < a i) → ∀ t r,
-      W.d (F.obj (width Y l a t r)) = (∏ i, (a i : ℝ)) * (D + c * r)
-  straight {T : Tower} [T.Laws] {W : Coh} [W.Strict] [W.Metric]
-      {d : ℕ} (Y : Fin d → ℕ) (l : ℕ)
-      {α : Type} {v : α → W.Place} :
-      (∀ k, (v k).Extended) → W.IsoSat v →
-      ∀ (p : W.IsoSatParams) {I : Type} (F : I → Pen T W.C),
-        (∀ i, ∃ ρ D c, Vertical Y l (F i) ρ D c) →
-        ∀ {a}, (∀ i, 0 < a i) → ∀ t,
-        ∃ S, Straight v p F (diagWidth Y a) (centerWidth Y (fun _ => l) a t) S
-
-  cost {T : Tower} [T.Laws] {W : Coh} [W.Strict] [W.Metric]
-      {d : ℕ} {Y : Fin d → ℕ} {l : ℕ} {F : Pen T W.C} {ρ D c} :
-      Vertical Y l F ρ D c →
-      ∀ {X}, F.RegCut X → F.gen.LexCut X →
-      ∀ {a}, (∀ i, 0 < a i) →
-      (W.slope (F.obj (diagWidth Y (fun i => 2 * a i)))).put 0 = 0 →
-      ∀ t, F.qdeg X (centerWidth Y (fun _ => l) a t) ≤
-        F.qdeg X (diagWidth Y (fun i => 2 * a i)) +
-          (∏ i, 2 * (a i : ℝ)) * c * (∑ i, 2 * (a i : ℝ) * (t i : ℝ)^2)
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Center

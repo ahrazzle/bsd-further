@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Continuous
@@ -18,10 +19,10 @@ def half (x : E) (b : ℝ) : Set E := {k | ⟪x, k⟫ < b}
 
 /-- An open polyhedron, containing or at positive distance from zero. -/
 inductive IsCell : Set E → Prop
-| univ : IsCell univ
-| empty : IsCell ∅
-| cut {U : Set E} (h : IsCell U) (x : E) (b : ℝ) (hx : x ≠ 0) (hok : 0 ∈ U → b ≠ 0) :
-    IsCell (U ∩ half x b)
+  | univ : IsCell univ
+  | empty : IsCell ∅
+  | cut {U : Set E} (h : IsCell U) (x : E) (b : ℝ) (hx : x ≠ 0) (hok : 0 ∈ U → b ≠ 0)
+    : IsCell (U ∩ half x b)
 
 @[simp] lemma mem_half {x k : E} {b : ℝ} : k ∈ half x b ↔ ⟪x, k⟫ < b := Iff.rfl
 
@@ -57,12 +58,11 @@ lemma IsCell.closedAt_zero (h : IsCell U) : 0 ∈ closure U → 0 ∈ U := by
   | cut _ x b _ hok ih =>
     intro h0
     have hU := ih (closure_mono inter_subset_left h0)
-    refine ⟨hU, ?_⟩
-    have : (0 : E) ∈ {k | ⟪x, k⟫ ≤ b} :=
+    have : ⟪x, (0 : E)⟫ ≤ b :=
       closure_minimal (fun _ hk => le_of_lt (mem_half.mp hk.2))
         (isClosed_le (show Continuous (inner ℝ x) from by fun_prop) continuous_const) h0
-    simp only [mem_ofPred_eq, mem_half, inner_zero_right] at *
-    exact lt_of_le_of_ne this (hok hU).symm
+    rw [inner_zero_right] at this
+    exact ⟨hU, by simpa using lt_of_le_of_ne this (hok hU).symm⟩
 
 lemma IsCell.convex (h : IsCell U) : Convex ℝ U := by
   induction h with
@@ -84,9 +84,7 @@ lemma IsCell.smul (h : IsCell U) {t : ℝ} (ht : 0 < t) : IsCell (t • U) := by
   | empty => rw [smul_set_empty]; exact .empty
   | cut _ x b hx hok ih =>
     rw [smul_set_inter₀ ht.ne', half_smul _ _ ht]
-    apply ih.cut _ _ hx
-    intro h0; apply mul_ne_zero ht.ne'; apply hok
-    rw [← smul_mem_smul_set_iff₀ ht.ne', smul_zero]
-    exact h0
+    exact ih.cut _ _ hx fun h0 => mul_ne_zero ht.ne' (hok (by
+      rwa [← smul_mem_smul_set_iff₀ ht.ne', smul_zero]))
 
 end OAI.NumberTheory.RankCircuits.Spectrum

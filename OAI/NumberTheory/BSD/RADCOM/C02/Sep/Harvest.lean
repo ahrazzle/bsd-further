@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Pack
@@ -20,15 +21,14 @@ open QBox OAI.NumberTheory.HeckeWeil G T
 
 variable (r : Plan) {H : Hall}
 
-def Ticket.val {r : Plan} (t : Ticket r) (s : Scene H r.E) : ℝ :=
-  s.val t.row (t.T 0)
+def Ticket.val {r : Plan} (t : Ticket r) (s : Scene H r.E) : ℝ := s.val t.row (t.T 0)
 
 structure Harvest (s : Scene H r.E) : Prop where
   ok : s.Valued
   base : 0 ≤ s.val r.E r.base
-  ask (j : Menu r.p) : (r.ask j).val s ≤ r.peak (r.ask j).k (r.ask j).s + 2*r.ρ
+  ask (j : Menu r.p) : (r.ask j).val s ≤ r.peak (r.ask j).k (r.ask j).s + 2 * r.ρ
   low : r.star.val s ≤ 1e-7
-  apart : 0.19^2 ≤ s.sq r.star.row (r.star.T 0) ((r.star.T 0).mix r.star.g)
+  apart : 0.19 ^ 2 ≤ s.sq r.star.row (r.star.T 0) ((r.star.T 0).mix r.star.g)
 
 variable {s : Scene H r.E}
 
@@ -75,8 +75,6 @@ private lemma star_apart (h : s.Renders f r.panel) :
   rw [r.sq_tally v, ← r.sheets_card]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) h.apart _) (by positivity)
 
-variable [Price.ScoreRules] [WidthAPI] [VolAPI]
-
 private lemma slack (hf : f.h = r.h) (h : s.Renders f r.panel) (i : r.Label) :
     (r.test i).val s ≤ f.w ((r.test i).T 0) + r.ρ := by
   have hc : f.w (r.pack 0) = s.val r.front (r.pack 0) := h.contact
@@ -85,7 +83,7 @@ private lemma slack (hf : f.h = r.h) (h : s.Renders f r.panel) (i : r.Label) :
   rw [r.val_tally h.valued, ← hc]
   exact r.w_pack hf 0
 
-lemma harvest [StripAPI] (hf : f.h = r.h) (h : s.Renders f r.panel) : r.Harvest s where
+lemma harvest (hf : f.h = r.h) (h : s.Renders f r.panel) : r.Harvest s where
   ok := h.valued
   base := (r.base_w f).trans (h.dominates _ _ r.base_range.good)
   apart := r.star_apart h

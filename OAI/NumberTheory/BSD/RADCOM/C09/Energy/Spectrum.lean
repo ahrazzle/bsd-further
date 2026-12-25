@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Laplace
@@ -25,7 +26,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 open OAI.NumberTheory.HeckeWeil.E1
 
 /-- Laplace interpolation points. -/
-def Grid (s : ℝ) : Prop := ∃ n : ℕ, s = 2 * (n+1)
+def Grid (s : ℝ) : Prop := ∃ n : ℕ, s = 2 * (n + 1)
 
 lemma Grid.gt_one {s : ℝ} (h : Grid s) : 1 < s := by
   obtain ⟨n,rfl⟩ := h
@@ -53,25 +54,7 @@ lemma Remainder.of_series {ι : Type*} [Countable ι]
 /-! ## Gamma -/
 
 /-- Log derivative of gamma factor. Parameters c=d=1 (complex), c=1/2 d=2 (real). -/
-def arch (c d s : ℝ) : ℝ :=
-  (Complex.digamma (((s:ℂ) + c) / d)).re / d
-
-lemma arch_step {c d s : ℝ} (hd : 0 < d) (h : 0 < s+c) :
-    arch c d (s+d) = arch c d s + 1/(s+c) := by
-  let x := (s+c)/d
-  have hx : (x:ℂ) = ((s:ℂ)+c)/d := by unfold x; push_cast; rfl
-  have hz (m : ℕ) : x ≠ -(m:ℝ) :=
-    ((neg_nonpos.mpr (Nat.cast_nonneg m)).trans_lt (div_pos h hd)).ne'
-  unfold arch
-  have hd' : (d:ℂ) ≠ 0 := by exact_mod_cast hd.ne'
-  push_cast
-  rw [show ((s:ℂ)+d+c)/d = x+1 by rw [hx]; field_simp; ring, ← hx,
-    Complex.digamma_apply_add_one _ (fun m => by exact_mod_cast hz m),
-    Complex.add_re, ← Complex.ofReal_inv, Complex.ofReal_re, add_div]
-  congr 1
-  unfold x
-  rw [inv_div]
-  field_simp
+def arch (c d s : ℝ) : ℝ := (Complex.digamma (((s : ℂ) + c) / d)).re / d
 
 lemma kernel_telescope {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
     HasSum (fun m : ℕ => 1/(c+m*d) - 1/(c+m*d+d)) (1/c) := by
@@ -87,23 +70,29 @@ lemma kernel_telescope {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
 lemma arch_sum {c d : ℝ} (hc : 0 < c) (hd : 0 < d) (k : ℕ) :
     HasSum (fun m : ℕ => 1/(c+m*d) - 1/(c+m*d+k*d))
       (arch c d (k*d) - arch c d 0) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h := kernel_telescope (by positivity : 0 < k*d+c) hd
-    rw [Nat.cast_succ, add_mul, one_mul, arch_step hd (by positivity), add_sub_right_comm]
-    refine (ih.add h).congr_fun fun m => ?_
-    rw [show k*d+c+m*d = c+m*d+k*d by ring, ← add_assoc]
-    ring
+  have hx (m : ℕ) : (c:ℂ)/d ≠ -m := by
+    exact_mod_cast ((neg_nonpos.mpr (Nat.cast_nonneg m)).trans_lt (div_pos hc hd)).ne'
+  have h : arch c d (k*d) - arch c d 0 = ∑ j ∈ Finset.range k, 1/(c+j*d) := by
+    have hd' : (d:ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+    unfold arch; push_cast
+    rw [show ((k:ℂ)*d+c)/d = c/d+k by field_simp; ring, zero_add,
+      Complex.digamma_apply_add_nat hx k, Complex.add_re, Complex.re_sum,
+      add_div, add_sub_cancel_left, Finset.sum_div]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [show (c:ℂ)/d+j = (c+j*d)/d by field_simp, inv_div]; norm_cast; field_simp
+  let t (m j : ℕ) := 1/(c+m*d+j*d)
+  rw [h]
+  exact (hasSum_sum (f := fun j m => t m j - t m (j+1)) fun j _ =>
+    (kernel_telescope (by positivity : 0 < c+j*d) hd).congr_fun fun m => by
+      dsimp [t]; push_cast; ring).congr_fun fun m => by
+    simpa [t] using (Finset.sum_range_sub' (t m) k).symm
 
 lemma summable_arch {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
     Summable (fun m : ℕ => 1/(c+m*d)^2) := by
   refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun m => ?_)
     ((kernel_telescope hc hd).summable.mul_left (1/c + 1/d))
-  generalize hr : c + m*d = r
-  have hp : 0 < r := hr ▸ by positivity
+  have hp : 0 < c + m*d := by positivity
   field_simp
-  subst r
   nlinarith [show 0 ≤ (m:ℝ)*d*d by positivity]
 
 lemma arch_remainder {c d : ℝ} (hc : 0 < c) (hd : d = 1 ∨ d = 2) :
@@ -207,7 +196,6 @@ lemma center_sum (s : ℝ) :
     ring
   rw [he]
   exact hasSum_sum_of_ne_finset_zero (fun r hr => ite_eq_right (Root.mem_atVal.not.mp hr))
-
 
 lemma zeros_remainder :
     Remainder (fun s => (logDeriv X s).re - m/s) := by

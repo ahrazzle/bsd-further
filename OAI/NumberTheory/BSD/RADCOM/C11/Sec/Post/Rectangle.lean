@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Scores
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
+import OAI.NumberTheory.BSD.RADCOM.AffineRate
+public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Theorem
 
 /-!
 Cancel the rectangle occupancy terms in the section surface inequality.
@@ -86,15 +89,17 @@ theorem payment_le (r : J → ℤ) (n) :
   have bot : d.deg ⊥ = 0 := by
     simp only [d, Deg.deg_charge, Deg.deg_charges, z, h.U_bot,
       pair_indic, inf_bot_eq, len_bot, zero_smul, Finset.sum_const_zero, add_zero]
+  have hc : D.comap (Subtype.val : V.Lat → _) = g.charLat A x Y a :=
+    addCuts_comap (g.delta A x) Y a
   have rw₁ : (fun t ↦ f (D.hi t)) = fun t ↦ d.deg (cut P t) := by
     funext t
     have he : D.hi t = (cut P t).val := by
       rw [hp.cut_opt]
-      exact (g.charLat_copy A x Y a).hi hp.full.toGood t
+      exact hi_comap_Iic (d := D) (D := g.charLat A x Y a) (fun _ hy ↦ hy.1) hc hp.full.toGood t
     rw [he]
     exact f_eq _
   have rw₂ : len P = D.deg V.full :=
-    hp.len_opt.trans ((g.charLat_copy A x Y a).eq ⊤).symm
+    hp.len_opt.trans (congrArg (fun d : Deg V.Lat ℝ ↦ d.deg ⊤) hc).symm
   have hc := (h.U_adm y n P).charges z b
   have fd : d.fd P = (h.U y n).fd P + (∑ j, b j * pair (z j) P) + H * D.deg V.full := by
     rw [hc.fd_charge, (h.U_adm y n P).fd_charges, pair_comm (indic ⊤),
@@ -155,19 +160,14 @@ private lemma two_charge (hW : (g.dLat A).Reg W)
   rw [dist_sq_eq, size_dil hR, mul_pow, size_sq_indic, pair_dil_left hR]
   linear_combination hpay + hsz
 
-private lemma slope {d e : ℝ} (C : ℝ) (h : ∀ R : ℝ, 0 ≤ R → R * (d-e) ≤ C) : d ≤ e := by
-  by_contra! he
-  obtain ⟨R,hR⟩ := exists_gt (max 0 (C / (d-e)))
-  obtain ⟨h0,h1⟩ := max_lt_iff.mp hR
-  exact (h R h0.le).not_gt ((div_lt_iff₀ (sub_pos.mpr he)).mp h1)
-
 private lemma avg_le_U (hW : (g.dLat A).Reg W)
     (n m : ℕ) :
     avg g A x y W ≤ (h.U x n).deg W + (h.U y m).deg W := by
   obtain ⟨k,hk⟩ := h.U_lipschitz x n
   obtain ⟨l,hl⟩ := h.U_lipschitz y m
   let K : ℝ := (k+l : NNReal)
-  refine slope (K^2/4 - g.euler A (zSq x) (zSq y)) (fun R hR ↦ ?_)
+  -- For every dilation R ≥ 0, `R * avg` stays below the line `C + R * (deg + deg)`.
+  refine HasRate.slope_le (a := 0) (b := K^2/4 - g.euler A (zSq x) (zSq y)) (fun R hR ↦ ?_)
   obtain ⟨P,hP⟩ := h.two_charge x y hW n m hR
   let Q := dil R (indic W)
   have hb := (hk.add hl).dist_le_mul P (dil R (indic W))
@@ -209,67 +209,22 @@ theorem parallelogram (hW : (g.dLat A).Reg W) :
 
 end SurfaceData
 
-/-- Parallelogram functions on an integer lattice come from a quadratic form. -/
-private lemma polarization (f : (I → ℤ) → ℝ)
-    (hf : ∀ x y, f (x+y) + f (x-y) = 2*f x + 2*f y) :
-    ∃ D : (1 : Beta).Form I, ∀ x : I → ℤ,
-      D.quad (fun i ↦ x i) = f x := by
-  have zero : f 0 = 0 := by
-    have hp := hf 0 0
-    rw [zero_add, sub_zero] at hp
-    linarith
-  let b := fun x y ↦ (f (x+y) - (f x + f y))/2
-  have comm (x y) : b x y = b y x := by
-    dsimp only [b]; rw [add_comm x, add_comm (f x)]
-  have bz (x) : b x 0 = 0 := by simp [b, zero]
-  have diag (x) : b x x = f x := by
-    have hp := hf x x
-    rw [sub_self, zero] at hp
-    dsimp only [b]
-    linarith
-  have jensen (x y z) :
-      b x (y+z) + b x (y-z) = 2 * b x y := by
-    dsimp only [b]
-    rw [← add_assoc, ← add_sub_assoc]
-    linarith only [hf (x+y) z, hf y z]
-  have double (x y) : b x (y+y) = 2 * b x y := by
-    simpa only [sub_self, bz, add_zero] using jensen x y y
-  let L (x) : (I → ℤ) →+ ℝ :=
-    { toFun := b x
-      map_zero' := bz x
-      map_add' := by
-        intro y z
-        have hp := jensen x (y+z) (y-z)
-        rw [show y+z+(y-z) = y+y by abel, show y+z-(y-z) = z+z by abel,
-          double, double] at hp
-        linarith only [hp] }
-  let e (i : I) : I → ℤ := Pi.single i 1
-  have expansion (x y) : b x y = ∑ i, b x (e i) * y i := by
-    have he : ∑ i, y i • e i = y := by
-      ext j
-      simp [e, Finset.sum_apply, Pi.single_apply]
-    calc
-      _ = L x (∑ i, y i • e i) := by rw [he]; rfl
-      _ = _ := by
-        rw [map_sum]
-        exact Finset.sum_congr rfl (fun i _ ↦ by
-          rw [map_zsmul, zsmul_eq_mul, mul_comm]
-          rfl)
-  let M : SymMat I := {
-    mat := Matrix.of fun i j ↦ b (e i) (e j)
-    isSymm := Matrix.ext (fun i j ↦ comm (e j) (e i)) }
-  refine ⟨(1 : Beta).form M, fun x ↦ ?_⟩
-  change (∑ i, (x i : ℝ) * ∑ j, b (e i) (e j) * x j) = _
-  rw [← diag, expansion]
-  exact Finset.sum_congr rfl fun i _ ↦ by
-    rw [comm x, expansion, mul_comm]
-
-theorem provide_deltaQuad [SurfaceTheorem] : DeltaQuad := by
-  constructor
-  intro C _ _ _ _ V I Λ _ _ _ g A Y hY x
-  obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
-  have hp := polarization (fun z ↦ (g.delta A z).deg Y)
-    (fun u v ↦ h.parallelogram u v (W := ⟨Y,d_le hY⟩) hY)
-  exact Classical.epsilon_spec hp x
+/-- Reconstruction. -/
+theorem deg_quad [C11EC.CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    {g : Grid V I Λ} {A : Atlas I Λ} {Y} (hY : (g.d A).Reg Y)
+    (x : I → ℤ)
+    : ((g.d A).deg Y).quad (fun i ↦ x i) = (g.delta A x).deg Y := by
+  obtain ⟨h⟩ := (g.surface A).data
+  have hpara : Para (fun z : I → ℤ ↦ (g.delta A z).deg Y) := fun u v ↦ by
+    have hp := h.parallelogram u v (W := ⟨Y, d_le hY⟩) hY
+    rw [smul_eq_mul, mul_add]
+    exact hp
+  obtain ⟨M, hM⟩ := hpara.represent
+  have hquad : ∃ D : (1 : Beta).Form I, ∀ z : I → ℤ,
+      D.quad (fun i ↦ z i) = (g.delta A z).deg Y :=
+    ⟨(1 : Beta).form M, fun z ↦ (hM z).symm⟩
+  exact Classical.epsilon_spec hquad x
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Grid

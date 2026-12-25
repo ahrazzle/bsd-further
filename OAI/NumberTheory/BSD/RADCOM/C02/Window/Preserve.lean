@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Service
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Scale
@@ -261,7 +262,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C02
 
 open OAI.NumberTheory.HeckeWeil.G
 
-public theorem provideWindows : WindowsService where
+public instance provideWindows : WindowsService where
   stable := {
     trim := Stage.windows_trim _
     focus := Stage.windows_focus _

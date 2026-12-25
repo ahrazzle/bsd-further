@@ -10,24 +10,21 @@ namespace OAI.NumberTheory.BSD.RADCOM.Selector
 
 open Sheet Set OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Length] {X : C.Ob} {α : Type*}
-  (P : Selector X.End α) {s t : Set α} {U V : C.Cut}
+variable
+  {C : Sheet} [C.Length] {X : C.Ob} {α : Type*} (P : Selector X.End α) {s t : Set α} {U V : C.Cut}
 
-theorem len_cut_union (h : Disjoint s t) :
-    len (P.cut (s ∪ t)) = len (P.cut s) + len (P.cut t) := by
+theorem len_cut_union (h : Disjoint s t) : len (P.cut (s ∪ t)) = len (P.cut s) + len (P.cut t) := by
   rw [P.cut_union, ← len_val, (P.disjoint_cut h).eq_bot]
   simp
 
-theorem len_cut_finset (s : Finset α) :
-    len (P.cut ↑s) = ∑ a ∈ s, len (P.cut {a}) := by
+theorem len_cut_finset (s : Finset α) : len (P.cut ↑s) = ∑ a ∈ s, len (P.cut {a}) := by
   rw [P.cut_finset, (P.supIndep_cut s).len_sup]
 
-theorem sum_len_cut [Fintype α] : ∑ a, len (P.cut {a}) = X.rk :=
-  P.direct.rk_eq.symm
+theorem sum_len_cut [Fintype α] : ∑ a, len (P.cut {a}) = X.rk := P.direct.rk_eq.symm
 
 variable {P} in
-theorem Stable.len_inf_finset (h : P.Stable U) (s : Finset α) :
-    len (U ⊓ P.cut ↑s) = ∑ a ∈ s, len (U ⊓ P.cut {a}) := by
+theorem Stable.len_inf_finset (h : P.Stable U) (s : Finset α)
+    : len (U ⊓ P.cut ↑s) = ∑ a ∈ s, len (U ⊓ P.cut {a}) := by
   rw [h.inf_finset]
   exact ((P.supIndep_cut s).mono (fun _ _ ↦ inf_le_right)).len_sup
 
@@ -43,9 +40,8 @@ end
 
 variable {ι : Type*}
 
-theorem len_cut_biUnion {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f))
-    (t : Finset ι) :
-    len (P.cut (⋃ i ∈ t, f i)) = ∑ i ∈ t, len (P.cut (f i)) := by
+theorem len_cut_biUnion {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f)) (t : Finset ι)
+    : len (P.cut (⋃ i ∈ t, f i)) = ∑ i ∈ t, len (P.cut (f i)) := by
   classical
   induction t using Finset.induction_on with
   | empty => simp
@@ -58,16 +54,16 @@ theorem len_cut_biUnion {f : ι → Set α} (h : Pairwise (Function.onFun Disjoi
     obtain ⟨j, hj, hjx⟩ := mem_iUnion₂.mp hx'
     exact disjoint_left.mp (h (show i ≠ j by rintro rfl; exact hi hj)) hx hjx
 
-theorem sum_len_cut_le {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f))
-    (t : Finset ι) :
-    ∑ i ∈ t, len (P.cut (f i)) ≤ X.rk := by
+theorem sum_len_cut_le {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f)) (t : Finset ι)
+    : ∑ i ∈ t, len (P.cut (f i)) ≤ X.rk := by
   rw [← P.len_cut_biUnion h]
   exact len_mono (P.cut_le_full _)
 
-theorem event_eq_zero_of_infinite [C.Ranked] [Infinite ι] {f : ι → Set α}
-    (h : Pairwise (Function.onFun Disjoint f))
-    (he : ∀ i, len (P.cut s) ≤ len (P.cut (f i))) :
-    P s = 0 := by
+theorem event_eq_zero_of_infinite
+    [C.Ranked] [Infinite ι]
+    {f : ι → Set α}
+    (h : Pairwise (Function.onFun Disjoint f)) (he : ∀ i, len (P.cut s) ≤ len (P.cut (f i)))
+    : P s = 0 := by
   apply Ob.Hom.ext
   apply (Arr.eq_zero_iff_im (P s).on).mpr
   rw [P.im_event]

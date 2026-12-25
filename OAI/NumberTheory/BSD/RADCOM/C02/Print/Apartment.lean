@@ -1,15 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Banner
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Center
 import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Error
+import OAI.NumberTheory.BSD.RADCOM.CoshBound
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Ordinary lattice charts
@@ -29,12 +30,13 @@ open scoped Classical Topology ENNReal BigOperators
 /-! ## Compact empirical laws -/
 
 section
-variable {C : Type} [MetricSpace C] [MeasurableSpace C] [BorelSpace C]
-    {A : Type} [Fintype A] [Nonempty A]
+variable
+  {C : Type} [MetricSpace C] [MeasurableSpace C] [BorelSpace C] {A : Type} [Fintype A] [Nonempty A]
 
-def empirical (x : A → C) : ProbabilityMeasure C :=
-  ⟨(Fintype.card A : ℝ≥0∞)⁻¹ • ∑ j, Measure.dirac (x j),
-    ⟨by simp [Measure.finsetSum_apply, ENNReal.inv_mul_cancel]⟩⟩
+def empirical (x : A → C) : ProbabilityMeasure C := ⟨
+  (Fintype.card A : ℝ≥0∞)⁻¹ • ∑ j, Measure.dirac (x j),
+  ⟨by simp [Measure.finsetSum_apply, ENNReal.inv_mul_cancel]⟩
+⟩
 
 lemma integral_empirical (x : A → C) (f : C → ℝ) :
     (∫ t, f t ∂(empirical x : Measure C)) = 𝔼 j, f (x j) := by
@@ -84,12 +86,11 @@ open Real (exp)
 
 variable {K τ : Type} [Field K]
 
-lemma pin [ScoreAPI] [WidthAPI] {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
+lemma pin {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
     {v : Plane} {J : ℝ} (hv : ‖v‖ = 1) (hJ : 0 < J) (g : Rot K A)
     (i : I) (h : (g.left i).transpose * g.right i = 1) (b c : Levels A) :
     Gen.pin P ((array g.left (-b) i).move (· - J • v)) (array g.right c i) =
       soft J (fun j => ↑(c i j - b i j)) := by
-  let := C.full_of_nonarch na
   let z := Gen.traceProd ((array g.left (-b) i).move (· - J • v)) (array g.right c i)
   have hz (j k : A i) : z.T () (j,k) = if j = k then 1 else 0 := by
     change ∑ᶠ r, g.left i r j * g.right i r k = _
@@ -147,8 +148,7 @@ variable [CharZero K] {S : Setup K I} {D : Decor τ} {s : Spec S}
 lemma near (M : ∀ i, Matrix (A i) (A i) K) (b : Levels A) :
     Near S.u (array M b) := .centered (Eventually.of_forall (center M b))
 
-variable [Nonempty I] (F : Printer S D) [F.Works]
-    {g : Rot K A} {b c : Levels A}
+variable [Nonempty I] (F : Printer S D) [F.Works] {g : Rot K A} {b c : Levels A}
 
 lemma deck_mono (M : ∀ i, Matrix (A i) (A i) K) (h : b ≤ c) :
     F.deck A (array M b) ≤ F.deck A (array M c) := by
@@ -197,7 +197,7 @@ lemma fairL (hb : Bdd S b) : (F.bare A).Fair (g.l F b) := by
   obtain ⟨t,k⟩ := deck_le F g.left (h.mono fun _ p => p.2.2) hb'
   exact ((F.bare A).fair_o.lift t).down k
 
-variable [ScoreAPI] [WidthAPI] {ribbon : Ribbon s D} {F} (z : F.Tested ribbon)
+variable {ribbon : Ribbon s D} {F} (z : F.Tested ribbon)
 include z
 
 omit [F.Works] in
@@ -266,17 +266,6 @@ lemma mean (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
   rw [← neg_le_neg_iff, neg_sub]
   exact mean_le v z hc hb (by simpa [← Finset.expect_neg_distrib] using h.neg)
 
--- As in Rays.Peal.
-omit v z [ScoreAPI] [WidthAPI] in
-open Real in
-lemma cosh_bound (x : ℝ) : 2 + x^2 ≤ exp x + exp (-x) := by
-  have e : (|x|/2)^2 ≤ sinh (|x|/2) ^ 2 :=
-    pow_le_pow_left₀ (by positivity) (self_le_sinh_iff.mpr (by positivity)) _
-  have h := cosh_two_mul (|x|/2)
-  rw [show 2*(|x|/2) = |x| by ring, cosh_abs, cosh_eq, cosh_sq'] at h
-  rw [div_pow, sq_abs] at e
-  linarith
-
 lemma second (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
     (h : Tendsto (fun i => 𝔼 j, (c i j - b i j)^2) S.u (𝓝 x)) :
     x ≤ dist (g.pt F b) (g.pt F c)^2 := by
@@ -289,7 +278,7 @@ lemma second (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
       ((moment v z hb hc hJ).add (moment v z hc hb hJ)) ?_
     intro i
     have k := Finset.expect_le_expect (s := Finset.univ)
-      (fun j _ => cosh_bound ((c i j - b i j) / J))
+      (fun j _ => two_add_sq_le_exp_add_exp_neg ((c i j - b i j) / J))
     simpa [Finset.expect_add_distrib, div_pow, ← neg_div, ← Finset.expect_div] using k
   rw [← le_sub_iff_add_le', div_le_iff₀ (sq_pos_of_pos hJ)] at e
   dsimp only [Desk.T]
@@ -324,29 +313,31 @@ theorem laws : g.Laws F where
   align := aligns v z
   R hb hc hj := moment v z hb hc hj
   displ {b c} hb hc f hf := by
-    obtain ⟨B,hB⟩ := hb
-    obtain ⟨C,hC⟩ := hc
-    obtain ⟨μ,hμ,hi,k⟩ := empirical_limit S.u (fun i j => c i j - b i j) (C+B)
-      ((hC.and hB).mono fun i h j => (abs_sub ..).trans (add_le_add (h.1 j) (h.2 j)))
-    have hb : Bdd S b := ⟨B,hB⟩
-    have hc : Bdd S c := ⟨C,hC⟩
+    obtain ⟨B, hB⟩ := hb
+    obtain ⟨C, hC⟩ := hc
+    obtain ⟨μ, hμ, hi, k⟩ :=
+      empirical_limit S.u
+        (fun i j => c i j - b i j)
+        (C + B) ((hC.and hB).mono fun i h j => (abs_sub ..).trans (add_le_add (h.1 j) (h.2 j)))
+    have hb : Bdd S b := ⟨B, hB⟩
+    have hc : Bdd S c := ⟨C, hC⟩
     suffices displ (g.pt F b) (g.pt F c) = μ by
       rw [this]
       exact k f hf
     apply Or.resolve_right (strike_dominance (displ_sq ..) hi ?_ ?_ ?_)
     · rw [displ_second (bt_tight _) (bt_tight _)]
-      exact not_lt_of_ge (second v z hb hc (k (fun t => t^2) (by fun_prop)))
+      exact not_lt_of_ge (second v z hb hc (k (fun t => t ^ 2) (by fun_prop)))
     · rw [displ_mass, Lat.rate_one]
       simp
     · rw [displ_mean]
       exact (mean v z hb hc (k (fun t => t) continuous_id)).symm
     · intro t
-      obtain ⟨hd,h⟩ := point_max v z hb hc t
+      obtain ⟨hd, h⟩ := point_max v z hb hc t
       rw [displ_call, call_left, gap_eq_sup, sup_comm]
       refine (sub_le_sub_right (len_mono h) _).trans_eq ?_
       symm
       apply mean v z hb hd
-      refine (k (fun x => max (x-t) 0) (by fun_prop)).congr fun i => ?_
+      refine (k (fun x => max (x - t) 0) (by fun_prop)).congr fun i => ?_
       refine Finset.expect_congr rfl fun j _ => ?_
       rw [← max_sub_sub_right, sub_self, max_comm, sub_right_comm]
 
@@ -354,8 +345,8 @@ end OAI.NumberTheory.BSD.RADCOM.Print.Rot
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print
 open OAI.NumberTheory.HeckeWeil
-public theorem apartment [T.ScoreAPI] [T.WidthAPI]
-    [AR.StrikeAPI] [AR.DisplAPI.{1}] : LatticeGoal where
+public theorem apartment [AR.StrikeAPI] [AR.DisplAPI.{1}]
+    : LatticeGoal where
   rot test _ v := Rot.laws v test
 
 end OAI.NumberTheory.BSD.RADCOM.Print

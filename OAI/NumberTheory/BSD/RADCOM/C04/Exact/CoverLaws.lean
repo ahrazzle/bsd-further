@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.TableLink
@@ -13,17 +14,16 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BArr
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.Cover
 open Sheet Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
-  {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
-  {L : Ultra U W V} {P : GoodSet}
+variable
+  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V} {P : GoodSet}
 
 section Radial
-variable {X : ∀ i, (W i).C.Radial} {Y : V.C.Radial}
-  (a : L.Cover X Y)
+variable {X : ∀ i, (W i).C.Radial} {Y : V.C.Radial} (a : L.Cover X Y)
 
-theorem rad (p : Nat.Primes) (u v : ℝ) :
-    (a.pt u).Arr (a.pt v) (fun i => (X i).rad p u v) (Y.rad p u v) :=
-  a.arr ⟨p,u,v⟩
+theorem rad (p : Nat.Primes) (u v : ℝ)
+    : (a.pt u).Arr (a.pt v) (fun i => (X i).rad p u v) (Y.rad p u v) :=
+  a.arr ⟨p, u, v⟩
 
 include a in
 theorem radialLaws (h : ∀ᶠ i in U, (X i).RadialLaws P) : Y.RadialLaws P where
@@ -38,16 +38,15 @@ theorem radialLaws (h : ∀ᶠ i in U, (X i).RadialLaws P) : Y.RadialLaws P wher
 
 end Radial
 
-theorem isHom {N : Net} {X X' : ∀ i, (W i).C.Table N} {Y Y' : V.C.Table N}
+theorem isHom
+    {N : Net} {X X' : ∀ i, (W i).C.Table N} {Y Y' : V.C.Table N}
     (a : L.Cover X Y) (b : L.Cover X' Y')
     {f : ∀ i, N.V → (W i).C.Arr} {g : N.V → V.C.Arr}
     (arr : ∀ j, (a.pt j).Arr (b.pt j) (fun i => f i j) (g j))
-    (h : ∀ᶠ i in U, (X i).IsHom (X' i) (f i)) :
-    Y.IsHom Y' g where
+    (h : ∀ᶠ i in U, (X i).IsHom (X' i) (f i))
+    : Y.IsHom Y' g where
   on j := (arr j).on
-  comm e :=
-    ((arr _).comp (a.arr e)).eq_of ((b.arr e).comp (arr _))
-      (h.mono fun _ l => l.comm e)
+  comm e := ((arr _).comp (a.arr e)).eq_of ((b.arr e).comp (arr _)) (h.mono fun _ l => l.comm e)
 
 variable {X : ∀ i, (W i).C.RF} {Y : V.C.RF} (a : L.Cover X Y)
 
@@ -59,14 +58,12 @@ def slot (B : Box) : L.Cover (fun i => (X i).slot B) (Y.slot B) where
   bind w := a.bind (.slot B w)
   edge e := a.edge (.slot B e)
 
-theorem eval (B : Box) (w : ℝ) :
-    (a.pt (.tape w)).Arr (a.pt (.slot B w))
-      (fun i => (X i).eval B w) (Y.eval B w) :=
+theorem eval (B : Box) (w : ℝ)
+    : (a.pt (.tape w)).Arr (a.pt (.slot B w)) (fun i => (X i).eval B w) (Y.eval B w) :=
   a.arr (.eval B w)
 
-theorem res (B A : Box) (w : ℝ) :
-    (a.pt (.slot B w)).Arr (a.pt (.slot A w))
-      (fun i => (X i).res B A w) (Y.res B A w) :=
+theorem res (B A : Box) (w : ℝ)
+    : (a.pt (.slot B w)).Arr (a.pt (.slot A w)) (fun i => (X i).res B A w) (Y.res B A w) :=
   a.arr (.res B A w)
 
 include a in

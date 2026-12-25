@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Deploy.Pack
@@ -9,13 +10,10 @@ Given keys, split jobs in two; `posted` unique correct transcript of
 the bit choices; `post_gates` can check it; `discrepancy` load bound.
 -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.Flats
 

@@ -13,11 +13,12 @@ open scoped TensorProduct Pointwise
 
 namespace Widen
 
-variable {S : Scene} {C A : Type*} [CommRing C] [CommRing A] [Algebra C A]
-  (K : Type*) [CommRing K] (p : Action S C A) (F : Frame S)
+variable
+  {S : Scene} {C A : Type*} [CommRing C] [CommRing A] [Algebra C A]
+  (K : Type*) [CommRing K]
+  (p : Action S C A) (F : Frame S)
 
-def op (U : Set F.M) : K ⊗[ℤ] A →ₗ[K] K ⊗[ℤ] A :=
-  ((p.e F U).restrictScalars ℤ).baseChange K
+def op (U : Set F.M) : K ⊗[ℤ] A →ₗ[K] K ⊗[ℤ] A := ((p.e F U).restrictScalars ℤ).baseChange K
 
 @[simp]
 lemma op_tmul (U : Set F.M) (k : K) (a : A) :
@@ -47,21 +48,19 @@ lemma crossing {G : Frame S} {U V}
 /-- Tensor over ℤ. -/
 def action : Action S K (K ⊗[ℤ] A) where
   e := op K p
-  univ F a := by
-    induction a using TensorProduct.inductionOn <;> simp_all [p.univ]
-  empty F a := by
-    induction a using TensorProduct.inductionOn <;> simp_all [p.empty]
+  univ F a := by induction a using TensorProduct.inductionOn <;> simp_all [p.univ]
+  empty F a := by induction a using TensorProduct.inductionOn <;> simp_all [p.empty]
   cut F _ _ _ h a := by
     induction a using TensorProduct.inductionOn with
-    | tmul => simp only [op_tmul, ← TensorProduct.tmul_add,p.cut F h]
+    | tmul => simp only [op_tmul, ← TensorProduct.tmul_add, p.cut F h]
     | add _ _ ha hb =>
       simp only [map_add]
-      rw [add_add_add_comm,ha,hb]
+      rw [add_add_add_comm, ha, hb]
   inter F _ _ hU hV a := by
     induction a using TensorProduct.inductionOn <;> simp_all [p.inter F hU hV]
-  one F _ h h0 := by rw [Algebra.TensorProduct.one_def,op_tmul,p.one F h h0]
+  one F _ h h0 := by rw [Algebra.TensorProduct.one_def, op_tmul, p.one F h h0]
   one_zero F _ h h0 := by
-    rw [Algebra.TensorProduct.one_def,op_tmul,p.one_zero F h h0,TensorProduct.tmul_zero]
+    rw [Algebra.TensorProduct.one_def, op_tmul, p.one_zero F h h0, TensorProduct.tmul_zero]
   mul F _ _ _ hu hv hw h _ _ ha hb := by
     rw [← ha, ← hb]
     exact times K p F hu hv hw h _ _

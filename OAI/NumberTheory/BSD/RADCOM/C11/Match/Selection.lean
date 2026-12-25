@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Choose
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
@@ -14,23 +15,23 @@ open Sheet MRP C10 OAI.NumberTheory.HeckeWeil.AR
 
 namespace Trial
 
-variable {C N : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Complete]
-  {J Λ : Type} [Fintype J] [Fintype Λ] [LinearOrder Λ] {r : ℕ}
-  {B : Backdrop C} {Φ : N.Map C} [Φ.PP]
-  {T : Trial Φ B J Λ r}
-  {K γ η : ℝ} {n : ℕ} (w : T.Warm K γ η n)
+variable
+  {C N : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Complete]
+  {J Λ : Type} [Fintype J] [Fintype Λ] [LinearOrder Λ]
+  {r : ℕ} {B : Backdrop C} {Φ : N.Map C} [Φ.PP]
+  {T : Trial Φ B J Λ r} {K γ η : ℝ} {n : ℕ} (w : T.Warm K γ η n)
 include w
 
 private theorem inc (l) : T.y.cut (T.E.inc l).im = (T.X.inc l).im := by
-  obtain ⟨p,L⟩ := w.link
+  obtain ⟨p, L⟩ := w.link
   rw [(p l).cut_im T.y (L.inc_on l), L.arr_inc]
 
 private theorem host : (B.test J).Z * T.X.total = B.slots J * T.y.tgt := by
-  obtain ⟨_,L⟩ := w.link; rw [L.tgt]; rfl
+  obtain ⟨_, L⟩ := w.link; rw [L.tgt]; rfl
 
 private theorem valid (h : T.arena.lane.total.rk = 1) : T.arena.Valid B := by
   have s := w.record.shows_at T.R
-  obtain ⟨p,L⟩ := w.link
+  obtain ⟨p, L⟩ := w.link
   unfold arena
   exact {
     active := T.a.active
@@ -51,8 +52,7 @@ private theorem valid (h : T.arena.lane.total.rk = 1) : T.arena.Valid B := by
 variable [C.Ab] [C.Biexact] (g : B.Good) (v : T.arena.Valid B)
 
 include g in
-private theorem local_prev :
-    B.Local J T.y ((B.test J).prev T.X T.π T.R) :=
+private theorem local_prev : B.Local J T.y ((B.test J).prev T.X T.π T.R) :=
   .sum (fun _ => .sum (fun l => by rw [← inc w l]; exact g.local_hi ..))
 
 variable [C.ProductLength] [RecordLaws]
@@ -64,11 +64,12 @@ private theorem local_G (t) : T.arena.Local B (T.G.atCut t) := by
   exact v.local_push g (.sup (local_prev w g) (.external U))
 
 omit g v in
-private theorem b_level (t) :
-    ∃ X : Λ → N.Cut, (∀ l, X l ≤ (T.E.part l).full) ∧
-      (T.d.grade T.R (T.X.gradedFlag T.F)).atCut t =
-        Finset.univ.sup fun l => T.arena.sub B l (X l) := by
-  obtain ⟨p,L⟩ := w.link
+private theorem b_level (t)
+    : ∃ X : Λ → N.Cut,
+      (∀ l, X l ≤ (T.E.part l).full)
+        ∧ (T.d.grade T.R (T.X.gradedFlag T.F)).atCut t
+          = Finset.univ.sup fun l => T.arena.sub B l (X l) := by
+  obtain ⟨p, L⟩ := w.link
   obtain ⟨U, -, e⟩ := w.level t
   refine ⟨T.E.gradeCut U, T.E.gradeCut_le_full U, ?_⟩
   have law := RecordLaws.laws w.record
@@ -79,12 +80,10 @@ private theorem b_level (t) :
   rfl
 
 omit v in
-private theorem quality (h : T.arena.lane.total.rk = 1) :
-    Quality B T.arena K γ η n T.G := by
+private theorem quality (h : T.arena.lane.total.rk = 1) : Quality B T.arena K γ η n T.G := by
   have v := valid w h
   refine ⟨v, w.width, local_G w g v, v.local_lane g, ?_⟩
-  refine ⟨T.arena.lane.gradedFlag T.G,
-    T.d.grade T.R (T.X.gradedFlag T.F), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨T.arena.lane.gradedFlag T.G, T.d.grade T.R (T.X.gradedFlag T.F), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have c := w.close
     change (T.d.Y T.R).total.rk = 1 at h
     rw [h, mul_one] at c
@@ -95,26 +94,35 @@ private theorem quality (h : T.arena.lane.total.rk = 1) :
     rw [Stack.atCut_gradedFlag]
     exact v.local_graded g (local_G w g v t)
   · intro t
-    obtain ⟨X,-,e⟩ := b_level w t
+    obtain ⟨X, -, e⟩ := b_level w t
     exact e.symm ▸ v.local_sum g _ (fun _ => v.local_sub g _ _)
   · intro D f hf
     refine ⟨fun t => ?_, fun t => ?_⟩
     · rw [Stack.atCut_gradedFlag]
       exact hf.graded v g (local_G w g v t)
-    · obtain ⟨X,x,e⟩ := b_level w t
+    · obtain ⟨X, x, e⟩ := b_level w t
       exact (congrArg f e).trans (hf.sum_sub v g x)
 
 end Trial
 
-public theorem selection [RecordLaws] [RecordEstimate] [RecordSelection] :
-    Selection where
-  choose C N _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp hg := by
-    let := C.restrictLinear ℚ KB
-    obtain ⟨K, γ, hK, hγ, d⟩ := draft C hp
-    refine ⟨K, γ, hK, hγ, ?_⟩
-    intro Φ _ _ _ _ _ _ B g η hη n₀
-    obtain ⟨n,hn,J,Λ,f,j,m,l,o,r,hr,T,w⟩ := d Φ B g η hη n₀
-    obtain ⟨T',w',rk,sp⟩ := w.normalize hg
-    exact ⟨n,hn,J,Λ,f,j,m,l,r,hr,T'.arena,T'.G,Trial.quality w' g rk,sp⟩
+public theorem exists_chosen [RecordLaws] [RecordEstimate] [RecordSelection]
+    (C N : Sheet)
+    [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
+    [C.ProductLength] [C.Linear KB] [C.Compatible KB]
+    [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact] [N.Length] [N.Complete]
+    [N.ProductLength] [N.Linear KB] [N.Compatible KB]
+    [C.Catalytic]
+    (hp : HasPerm N) (hg : GridRich N) :
+    ∃ K γ : ℝ, 1 ≤ K ∧ 0 < γ ∧
+      ∀ (Φ : N.Map C) [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.Rect] [Φ.LengthPreserving]
+        [Φ.Linear KB] (B : Backdrop C), B.Good → ∀ η : ℝ, 0 < η →
+        ∀ n₀ : ℕ, ∃ n ≥ n₀, Chosen Φ B K γ η n := by
+  let := C.restrictLinear ℚ KB
+  obtain ⟨K, γ, hK, hγ, d⟩ := draft C hp
+  refine ⟨K, γ, hK, hγ, ?_⟩
+  intro Φ _ _ _ _ _ _ B g η hη n₀
+  obtain ⟨n, hn, J, Λ, f, j, m, l, o, r, hr, T, w⟩ := d Φ B g η hη n₀
+  obtain ⟨T', w', rk, sp⟩ := w.normalize hg
+  exact ⟨n, hn, J, Λ, f, j, m, l, r, hr, T'.arena, T'.G, Trial.quality w' g rk, sp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Choose

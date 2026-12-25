@@ -7,11 +7,8 @@ public import OAI.NumberTheory.RankCircuits.NSA.Mix
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
-
-set_option autoImplicit false
 
 open Growth
 
@@ -104,9 +101,9 @@ theorem Mix.expand {I : Obj} [Nonempty I] (x : X)
       Petit u ∧ Petit c ∧ (∀ i j, 0 ≤ c i j) ∧
       ∀ i (f : X → G.R), Legal f →
         (μ i).eval f = Scale.sum (fun j => c i j * f (u i j)) := by
-  small_hoist μ with P r e
+  obtain ⟨P,e,ν,l,rfl⟩ := h.factor
   have : Nonempty P := ⟨e (Classical.ofNonempty)⟩
-  obtain ⟨n,p,s,u,c,l,m,b,k⟩ := expandFam x (μ:=fun j => μ (r j)) (by rich)
+  obtain ⟨n,p,s,u,c,l,m,b,k⟩ := expandFam x l
   exact ⟨n,p,s,_,_,l.petit.pull e,m.petit.pull e,fun _ => b _,fun _ => k _⟩
 
 end OAI.NumberTheory.RankCircuits.NSA

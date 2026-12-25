@@ -228,8 +228,8 @@ lemma raw_step (hz : Kernel W i.axes c z) (pos : 0 < h)
   rfl
 
 end
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma price_step (hz : Kernel W i.axes c z) (pos : 0 < h)

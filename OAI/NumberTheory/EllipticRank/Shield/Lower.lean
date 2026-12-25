@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Probe
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Shield.Probe
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Deck
 variable {plain : Bool} {z : Plates plain} [HIdx z.L] (t : Deck z)

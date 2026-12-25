@@ -24,25 +24,21 @@ variable {xs : ∀ i, L i} {x : M} {ts : ι → ℝ} {t : ℝ}
 namespace Pens
 
 /-- A passing family of penalties. -/
-structure Pass (l : Filter ι) (R : (∀ i, L i) → M → Prop)
-    (ps : ∀ i, Pens κ (L i)) (p : Pens κ M) : Prop where
+structure Pass (l : Filter ι) (R : (∀ i, L i) → M → Prop) (ps : ∀ i, Pens κ (L i)) (p : Pens κ M)
+    : Prop where
   w (k) : Tendsto (fun i => (ps i).w k) l (𝓝 (p.w k))
   tgt (k) : R (fun i => (ps i).tgt k) (p.tgt k)
 
 namespace Pass
 
-theorem single (ht : Tendsto ts l (𝓝 t)) (hx : R xs x) :
-    Pass l R (fun i => .single (ts i) (xs i)) (.single t x) :=
+theorem single (ht : Tendsto ts l (𝓝 t)) (hx : R xs x)
+    : Pass l R (fun i => .single (ts i) (xs i)) (.single t x) :=
   ⟨fun _ => ht, fun _ => hx⟩
 
 variable (hp : Pass l R ps p)
 include hp
 
-theorem mass [Fintype κ] : Tendsto (fun i => (ps i).mass) l (𝓝 p.mass) :=
-  tendsto_finsetSum _ fun k _ => hp.w k
-
-theorem append (hq : Pass l R qs q) :
-    Pass l R (fun i => (ps i).append (qs i)) (p.append q) where
+theorem append (hq : Pass l R qs q) : Pass l R (fun i => (ps i).append (qs i)) (p.append q) where
   w
     | .inl k => hp.w k
     | .inr k => hq.w k
@@ -50,8 +46,8 @@ theorem append (hq : Pass l R qs q) :
     | .inl k => hp.tgt k
     | .inr k => hq.tgt k
 
-theorem push (ht : Tendsto ts l (𝓝 t)) (hx : R xs x) :
-    Pass l R (fun i => (ps i).push (ts i) (xs i)) (p.push t x) :=
+theorem push (ht : Tendsto ts l (𝓝 t)) (hx : R xs x)
+    : Pass l R (fun i => (ps i).push (ts i) (xs i)) (p.push t x) :=
   hp.append (.single ht hx)
 
 end Pass
@@ -67,13 +63,13 @@ namespace Pens.Pass
 variable (hp : Pens.Pass l R ps p)
 include hp
 
-theorem loss (h : ValCone l us u R) (hx : R xs x) :
-    Tendsto (fun i => (ps i).loss (xs i)) l (𝓝 (p.loss x)) :=
+theorem loss (h : ValCone l us u R) (hx : R xs x)
+    : Tendsto (fun i => (ps i).loss (xs i)) l (𝓝 (p.loss x)) :=
   tendsto_finsetSum _ fun k _ =>
     (hp.w k).mul ((h.tendsto_len_one hx).sub (h.tendsto_len_one (h.inf hx (hp.tgt k))))
 
-theorem loss_bdd (h : ValCone l us u R) :
-    ∃ c : ℝ, ∀ᶠ i in l, ∀ x, x ≤ us i → |(ps i).loss x| ≤ c := by
+theorem loss_bdd (h : ValCone l us u R)
+    : ∃ c : ℝ, ∀ᶠ i in l, ∀ x, x ≤ us i → |(ps i).loss x| ≤ c := by
   let b i := (∑ k, |(ps i).w k|) * (len (us i) - len (⊥ : L i))
   have hb : Tendsto b l (𝓝 ((∑ k, |p.w k|) * (len u - len (⊥ : M)))) :=
     (tendsto_finsetSum _ fun k _ => (hp.w k).abs).mul
@@ -92,10 +88,13 @@ namespace Relaxed
 variable (h : Relaxed U us u R d D)
 include h
 
-theorem penalize (hp : Pens.Pass U R ps p) :
-    Relaxed U us u R (fun i => (d i).penalize (ps i)) (D.penalize p) := by
-  refine h.plus (f := fun i y => -(ps i).loss y) (F := fun y => -p.loss y)
-    ?_ (fun hx => (hp.loss h.cone hx).neg)
+theorem penalize (hp : Pens.Pass U R ps p)
+    : Relaxed U us u R (fun i => (d i).penalize (ps i)) (D.penalize p) := by
+  refine h.plus
+    (f := fun i y => - (ps i).loss y)
+    (F := fun y => - p.loss y)
+    ?_
+    (fun hx => (hp.loss h.cone hx).neg)
   obtain ⟨c, hc⟩ := hp.loss_bdd h.cone
   refine ⟨c, ?_⟩
   filter_upwards [hc, h.host] with i hc hi
@@ -104,15 +103,14 @@ theorem penalize (hp : Pens.Pass U R ps p) :
 variable [∀ i, LenZero (L i)] [LenZero M]
 
 /-- Pressures converge. -/
-theorem tendsto_P (hp : Pens.Pass U R ps p) (ht : Tendsto ts U (𝓝 t)) :
-    Tendsto (fun i => (d i).P (ps i) (ts i)) U (𝓝 (D.P p t)) :=
+theorem tendsto_P (hp : Pens.Pass U R ps p) (ht : Tendsto ts U (𝓝 t))
+    : Tendsto (fun i => (d i).P (ps i) (ts i)) U (𝓝 (D.P p t)) :=
   (h.penalize hp).tendsto_H ht.neg
 
-theorem tendsto_pinCost {ss : ι → ℝ} {s : ℝ}
-    (hx : R xs x) (ht : Tendsto ts U (𝓝 t)) (hs : Tendsto ss U (𝓝 s)) :
-    Tendsto (fun i => (d i).pinCost (xs i) (ts i) (ss i)) U (𝓝 (D.pinCost x t s)) :=
-  (ht.mul (h.cone.tendsto_len_one hx)).sub
-    (h.tendsto_P (.single (ht.add hs) hx) ht)
+theorem tendsto_pinCost
+    {ss : ι → ℝ} {s : ℝ} (hx : R xs x) (ht : Tendsto ts U (𝓝 t)) (hs : Tendsto ss U (𝓝 s))
+    : Tendsto (fun i => (d i).pinCost (xs i) (ts i) (ss i)) U (𝓝 (D.pinCost x t s)) :=
+  (ht.mul (h.cone.tendsto_len_one hx)).sub (h.tendsto_P (.single (ht.add hs) hx) ht)
 
 end Relaxed
 

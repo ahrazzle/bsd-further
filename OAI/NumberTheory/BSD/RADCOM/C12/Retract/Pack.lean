@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C12.Retract.Split
 
 /-! Retract descent on a pack with witnessed projector. -/
@@ -10,7 +11,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack.Graph
 open Sheet Coh
 universe u
 
-variable [UPTheory] [Pack.Theory.{u}] [ChartTheory]
+variable [UPTheory]
   {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D}

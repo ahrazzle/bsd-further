@@ -13,23 +13,26 @@ namespace OAI.NumberTheory.RankCircuits.Tint
 
 open W NumberField
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes}
-  {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
 def noise : Ideal (W p A) := ⨅ k, hush k
 
-@[no_expose] def Q (p : Nat.Primes) (A : Type*) [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A] :=
+@[no_expose]
+def Q (p : Nat.Primes) (A : Type*) [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A] :=
   W p A ⧸ noise
 
-@[no_expose] instance : CommRing (Q p A) := inferInstanceAs (CommRing (W p A ⧸ noise))
+@[no_expose]
+instance : CommRing (Q p A) := inferInstanceAs (CommRing (W p A ⧸ noise))
 
-@[no_expose] def reduce : W p A →+* Q p A := Ideal.Quotient.mk _
+@[no_expose]
+def reduce : W p A →+* Q p A := Ideal.Quotient.mk _
 
 lemma reduce_surj : Function.Surjective (reduce (A:=A) (p:=p)) := Ideal.Quotient.mk_surjective
 
 lemma reduce_zero (x : W p A) : reduce x = 0 ↔ ∀ k, x ∈ hush k :=
   Ideal.Quotient.eq_zero_iff_mem.trans Ideal.mem_iInf
-
 
 lemma regular_p : IsRegular (p.val : Q p A) := by
   rw [Commute.isRegular_iff (Commute.all _), isLeftRegular_iff_right_eq_zero_of_mul]
@@ -59,14 +62,14 @@ lemma reduce_dvd (k) (x : W p A) :
     obtain ⟨y,z,rfl⟩ := deep_factor ht he (h.mono hcg.le)
     simp [hz]
 
-
-@[no_expose] def shift (i : ℤ) : Q p A →+* Q p A :=
+@[no_expose]
+def shift (i : ℤ) : Q p A →+* Q p A :=
   Ideal.Quotient.lift noise (reduce.comp (phi i).toRingHom) (by
     intro x hx
     apply (reduce_zero _).mpr
     intro k
-    obtain ⟨g,hg,h⟩ := mem_hush.mp (Ideal.mem_iInf.mp hx k)
-    exact mem_hush.mpr ⟨_,mul_pos (qpow_pos _ _) hg,(deep_phi i).mpr h⟩)
+    obtain ⟨g, hg, h⟩ := mem_hush.mp (Ideal.mem_iInf.mp hx k)
+    exact mem_hush.mpr ⟨_, mul_pos (qpow_pos _ _) hg, (deep_phi i).mpr h⟩)
 
 lemma shift_reduce (i) (x : W p A) : shift i (reduce x) = reduce (phi i x) := by rfl
 
@@ -122,7 +125,6 @@ lemma dvd_over (a b : 𝓞 K) (ha : (a:K) ≠ 0)
     change (z : K) * (b : K) = (a : K) * ((z : K) * ((b : K) / (a : K)))
     field_simp [ha]⟩
 
-
 omit [IsGalois ℚ K] in
 lemma regular_nat_over (n : ℕ) (hn : 0 < n) : IsRegular (n : T) := by
   have h0 : 0 < ‖(n : Cp p)‖ := norm_pos_iff.mpr (by exact_mod_cast hn.ne')
@@ -133,8 +135,7 @@ lemma regular_nat_over (n : ℕ) (hn : 0 < n) : IsRegular (n : T) := by
   obtain ⟨z,e⟩ := h
   exact ((e ▸ regular_p_over.pow k) : IsRegular ((n:T)*z)).of_mul_left
 
-def Uniform (p : Nat.Primes) (ϖ : 𝓞 K) : Prop :=
-  ∀ v : FinEmb K p, ‖v ϖ‖ = padRadius K p
+def Uniform (p : Nat.Primes) (ϖ : 𝓞 K) : Prop := ∀ v : FinEmb K p, ‖v ϖ‖ = padRadius K p
 
 namespace Uniform
 
@@ -150,7 +151,6 @@ lemma ne : (ϖ : K) ≠ 0 := by
 lemma pow_dvd_p : I ϖ ^ padE K p ∣ (p.val:T) := by
   rw [← map_pow,← map_natCast I]
   exact dvd_over _ _ (by simp [h.ne]) (by intro v; simp [h v,padRadius_pow])
-
 
 lemma p_dvd_pow : (p.val:T) ∣ I ϖ ^ padE K p := by
   rw [← map_pow,← map_natCast I]
@@ -205,7 +205,6 @@ lemma dvd_of_sq (x : T) (hx : I ϖ ∣ x^2) : I ϖ ∣ x := by
 lemma cancel (n : ℕ) (x y : T) :
     I ϖ ^ n * x ∣ I ϖ ^ n * y ↔ x ∣ y := by
   simp only [dvd_def,mul_assoc,(h.regular.pow n).left.eq_iff]
-
 
 lemma step (n : ℕ) (x : T) : I ϖ ^ (n+1) ∣ I ϖ * x ↔ I ϖ ^ n ∣ x := by
   rw [pow_succ']

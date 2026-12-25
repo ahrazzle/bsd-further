@@ -23,12 +23,10 @@ namespace Page
 variable (p : Page T E ι)
 
 /-- Midpoint selection at a fixed age. -/
-def pick (U : Event ι) (u : ℝ) (k : ℕ) : Set (p.dim.idx k) :=
-  {x | (u, (p.slot k).ages x) ∈ U}
+def pick (U : Event ι) (u : ℝ) (k : ℕ) : Set (p.dim.idx k) := {x | (u, (p.slot k).ages x) ∈ U}
 
 /-- Adapted coordinates on a single axis; customize for a prime if desired. -/
-def jets (K : NF) (P : E.Point KB) (n : ℕ) (q : Option Nat.Primes) :
-    Matrix (Fin n) (Fin n) KB :=
+def jets (K : NF) (P : E.Point KB) (n : ℕ) (q : Option Nat.Primes) : Matrix (Fin n) (Fin n) KB :=
   match q with
   | none => E.adapt n P
   | some r => E.jetRows K P {r} n
@@ -38,15 +36,14 @@ lemma jets_unit (K : NF) (P : E.Point KB) (n q) : IsUnit (jets K P n q) := by
   · exact E.adapt_unit ..
   · exact E.jetRows_unit ..
 
-lemma jets_flag [JetRowThm] {K : NF} {P : E.Point KB} (hP : P ∈ E.rational K)
+lemma jets_flag {K : NF} {P : E.Point KB} (hP : P ∈ E.rational K)
     (n q) : E.JetRowsFlag P (jets K P n q) := by
   cases q
   · exact E.adapt_flag ..
   · exact E.jetRows_flag _ _ hP
 
 /-- Per-axis basis, on chosen axes. -/
-def ops (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB) (k : ℕ) :
-    (p.slot k).Ops KB :=
+def ops (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB) (k : ℕ) : (p.slot k).Ops KB :=
   fun i => if i ∈ I then jets T.K (P i) _ q else 1
 
 lemma ops_unit (q I P k i) : IsUnit (p.ops q I P k i) := by
@@ -54,19 +51,17 @@ lemma ops_unit (q I P k i) : IsUnit (p.ops q I P k i) := by
   · exact jets_unit ..
   · exact isUnit_one
 
-
 /-- Square basis matrix. -/
-def frame (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB) :
-    IMat p.dim p.dim :=
-  fun k => (p.slot k).prod (p.ops q I P k)
+def frame (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB) : IMat p.dim p.dim := fun k =>
+  (p.slot k).prod (p.ops q I P k)
 
 lemma frame_unit (q I P k) : IsUnit (p.frame q I P k) :=
   (p.slot k).prod_isUnit (p.ops_unit q I P k)
 
 /-- Masked-frame matrix. -/
-def slice (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB)
-    (S : ∀ k, Set (p.dim.idx k)) : IMat p.dim p.dim :=
-  fun k => mask (p.frame q I P k) (S k)
+def slice (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB) (S : ∀ k, Set (p.dim.idx k))
+    : IMat p.dim p.dim := fun k =>
+  mask (p.frame q I P k) (S k)
 
 lemma slice_row (q I P S k) :
     (p.slice q I P S).row k = rs (p.frame q I P k) (S k) :=
@@ -84,7 +79,6 @@ lemma slice_none {I : Finset ι} {U : Event ι} (hu : ReadsOnly U I) (P u) :
   funext k
   rw [slice_row, p.rs_none hu]
 
-
 lemma rows_congr {I : Set ι} {U : Event ι} (hu : ReadsOnly U I)
     {P Q : ι → E.Point KB} (he : EqOn P Q I) :
     p.rows P U = p.rows Q U :=
@@ -101,7 +95,6 @@ lemma event_congr' (w B) {C} {P Q : Labels T E ι} {U I}
     congrArg _ (p.rows_congr h (he g hg))
 
 section Prime
-variable [JetRowThm]
 
 lemma ops_triangular (q r I) {P} (hP : ∀ i, P i ∈ E.rational T.K) (k i j l) (h : j < l) :
     (p.ops q I P k i * (p.ops r I P k i)⁻¹) j l = 0 := by
@@ -109,7 +102,6 @@ lemma ops_triangular (q r I) {P} (hP : ∀ i, P i ∈ E.rational T.K) (k i j l) 
   split
   · exact (jets_flag (hP i) _ q).triangular (jets_flag (hP i) _ r) h
   · simp [h.ne]
-
 
 variable {p}
 
@@ -142,7 +134,6 @@ lemma rows_empty (P) : p.rows P ∅ = ⊥ :=
 
 lemma rows_univ (P) : p.rows P univ = ⊤ :=
   funext fun _ => funext fun _ => Slot.row_univ fun _ => E.adapt_unit ..
-
 
 lemma rows_union (P U V) : p.rows P (U ∪ V) = p.rows P U ⊔ p.rows P V :=
   funext fun u => funext fun _ => Slot.row_union _ {y | (u,y) ∈ U} _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Route
@@ -12,13 +13,11 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Bin
 
-def ψ : AddChar (Bin K s) ℂ :=
-  Ade.ψ.compAddMonoidHom send.toAddMonoidHom
+def ψ : AddChar (Bin K s) ℂ := Ade.ψ.compAddMonoidHom send.toAddMonoidHom
 
 lemma ψ_def (x : Bin K s) : ψ x = Ade.ψ (send x) := by rfl
 
@@ -87,15 +86,12 @@ def unitBall : AddSubgroup (Bin K s) where
 def polar (a : AddSubgroup (Bin K s)) : AddSubgroup (Bin K s) where
   carrier := {x | ∀ y ∈ a, ψ (x*y) = 1}
   zero_mem' := by simp
-  neg_mem' hx y hy := by
-    rw [neg_mul, AddChar.map_neg_eq_inv, hx y hy, inv_one]
-  add_mem' hx hz y hy := by
-    rw [add_mul, AddChar.map_add_eq_mul, hx y hy, hz y hy, one_mul]
+  neg_mem' hx y hy := by rw [neg_mul, AddChar.map_neg_eq_inv, hx y hy, inv_one]
+  add_mem' hx hz y hy := by rw [add_mul, AddChar.map_add_eq_mul, hx y hy, hz y hy, one_mul]
 
 end Bin
 
-structure Thick {M : Type*} [AddGroup M] [TopologicalSpace M]
-    (a : AddSubgroup M) : Prop where
+structure Thick {M : Type*} [AddGroup M] [TopologicalSpace M] (a : AddSubgroup M) : Prop where
   nhd : (a : Set M) ∈ 𝓝 0
   compact : IsCompact (a : Set M)
 
@@ -105,7 +101,7 @@ structure Carpet (K : Type) [Field K] [NumberField K] (s : Finset Nat.Primes) wh
   weft : AddSubgroup (Bin K s)
   thickWarp : Thick warp
   thickWeft : Thick weft
-  dual (x : Bin K s) : x ∈ warp ↔ ∀ y ∈ weft, Bin.ψ (x*y) = 1
+  dual (x : Bin K s) : x ∈ warp ↔ ∀ y ∈ weft, Bin.ψ (x * y) = 1
 
 lemma carpet_exists (K : Type) [Field K] [NumberField K] (s : Finset Nat.Primes) :
     Nonempty (Carpet K s) := by

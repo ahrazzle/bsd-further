@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Bits
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.BandFrame
@@ -21,7 +22,7 @@ abbrev Box (E : Curve) (ι : Type) : Space KB := pi fun _ : ι => E.X KB
 
 variable {ι : Type} [Fintype ι]
 
-def digit (D : ℕ) (i : ι) : ℕ := (D+2)^((Fintype.equivFin ι) i).val
+def digit (D : ℕ) (i : ι) : ℕ := (D + 2) ^ ((Fintype.equivFin ι) i).val
 
 lemma digit_inj (D : ℕ) : Function.Injective (digit (ι := ι) D) :=
   fun _ _ h => (Fintype.equivFin ι).injective (Fin.ext (pow_right_strictMono₀
@@ -50,8 +51,7 @@ abbrev coord (i : ι) := Space.proj (fun _ : ι => E.X KB) i
 
 def sheet : Line (Box E ι) := ∑ i, (n i • E.theta KB).pull (coord E i)
 
-def boxFrame : Frame (Box E ι) (Ix n) :=
-  Frame.external fun i => E.bandFrame (n i)
+def boxFrame : Frame (Box E ι) (Ix n) := Frame.external fun i => E.bandFrame (n i)
 
 lemma boxFrame_sec (j : Ix n) :
     (boxFrame E n).sec j = ∏ i, (coord E i).comap (E.band KB (n i) (j i)) := by
@@ -93,8 +93,7 @@ lemma stamp_exists {v : Ix n → KB} (h : make E n v ≠ 0) (p : ι → Site E) 
   by_contra! hh
   exact h (by rw [make_eq_sum v p]; simp [hh])
 
-def mass (S : Finset ι) (p : ι → Site E) (j : Ix n) : ℕ :=
-  ∑ i ∈ S, skip (p i) (j i)
+def mass (S : Finset ι) (p : ι → Site E) (j : Ix n) : ℕ := ∑ i ∈ S, skip (p i) (j i)
 
 /-- All primary contacts requested by this axis test. -/
 def Visits (x : ι → Path E) (S : Finset ι) (p : ι → Site E) : Prop :=
@@ -120,7 +119,7 @@ lemma Spins.scale (h : Spins x S p D) {a : ℤ} (ha : a ≠ 0) :
 def Clears (s : (Box E ι).Fn) (S : Finset ι) (p : ι → Site E) (r : ℝ) : Prop :=
   ∀ x, Visits x S p → High (rd x s) r
 
-variable [JetDivision] [JetRowThm] {r : ℝ} {v : Ix n → KB}
+variable {r : ℝ} {v : Ix n → KB}
 
 lemma clears_make (h : ∀ j, stamp v p j ≠ 0 → r ≤ mass S p j) :
     Clears (make E n v) S p r := by
@@ -138,8 +137,6 @@ lemma clears_make (h : ∀ j, stamp v p j ≠ 0 → r ≤ mass S p j) :
   · rename_i hi
     exact high_readPath (bit_mem ..) (van_skip ..) (hx i hi)
   · exact .nonneg
-
-variable [CubeLaw] [Unary] [BandBasis]
 
 open PowerSeries
 open scoped Matrix
@@ -181,7 +178,6 @@ lemma Clears.mass (h : Clears (make E n v) S p r) {j} (hj : stamp v p j ≠ 0) :
 
 /-! ### Thick grid continuation -/
 
-omit [JetDivision] [JetRowThm] [CubeLaw] [Unary] [BandBasis] in
 private lemma patch (v : Ix n → KB) (p : ι → Site E) (j : Ix n) (i : ι) :
     ∃ u, ∀ q k, stamp v (Function.update p i q) (Function.update j i k) =
       (E.adapt (n i) q *ᵥ u) k := by

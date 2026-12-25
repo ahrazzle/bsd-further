@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Coordinates
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Active
-
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -97,8 +96,7 @@ lemma denom_pos (M : WeightPlan) (i : ℕ) :
 
 /-- Normalized cost of depth on the whole register at this sample. -/
 def charge (D : Digit p M) (s : ℝ) (i : ℕ) : ℝ :=
-  Mesh.avg (fun m : Mesh p i => weight p (D.reg i) * m.depth s) /
-    ((n i : ℝ)^2 * M.val i)
+  Mesh.avg (fun m : Mesh p i => weight p (D.reg i) * m.depth s) / ((n i : ℝ) ^ 2 * M.val i)
 
 lemma charge_eq (D : Digit p M) (s : ℝ) (i : ℕ) :
     charge D s i = Mesh.avg (fun m : Mesh p i => m.r) *
@@ -172,17 +170,6 @@ lemma len_modular :
   rw [val_sup, val_inf]
   exact ((hx m).sized.modular (hy m).sized).symm
 
-lemma len_prod (x : D.Pos) (y : E.Pos) :
-    PosLat.len (x.prod y) = PosLat.len x + PosLat.len y := by
-  apply tendsto_nhds_unique (tendsto_nlen _)
-  refine (x.tendsto_nlen.add y.tendsto_nlen).congr' ?_
-  filter_upwards [x.often_tight, y.often_tight] with i hx hy
-  rw [nlen, nlen, nlen, ← add_div, ← Mesh.avg_add]
-  congr 2
-  funext m
-  rw [val_prod]
-  exact ((hx m).sized.prodLat_eq (hy m).sized).symm
-
 lemma laws (D : Digit p M) : PosLat.Laws D.Pos where
   sup_le_iff x y z := by
     simp_rw [le_iff]
@@ -223,14 +210,6 @@ section
 
 open AddMonoidHom (fst snd)
 variable {X Y : Type} [AddCommGroup X] [AddCommGroup Y]
-
-lemma amb_bij (p : Nat.Primes) (f : X ≃+ Y) :
-    Function.Bijective (ambMap p f.toAddMonoidHom) := by
-  have e : f.symm.toAddMonoidHom.comp f.toAddMonoidHom = AddMonoidHom.id X :=
-    AddMonoidHom.ext (fun x => f.symm_apply_apply x)
-  have h : Function.LeftInverse (ambMap p f.symm.toAddMonoidHom) (ambMap p f.toAddMonoidHom) :=
-    fun x => by rw [← ambMap_comp_apply, e, ambMap_id, LinearMap.id_apply]
-  exact ⟨h.injective, ambMap_surj p _ f.surjective⟩
 
 lemma shear {L K : Lat p X} (h : K ≤ L) (g : X × X →+ X × X)
     (hg : ∀ a b, g (a,b) = (a,b+a)) :
@@ -275,7 +254,7 @@ end
 
 open Digit.Pos
 
-public theorem digitAPI : DigitAPI where
+public instance digitAPI : DigitAPI where
   laws := laws
   tendsto_nlen := tendsto_nlen
   attain_depth := Mesh.attain
@@ -283,25 +262,14 @@ public theorem digitAPI : DigitAPI where
   val_inf := val_inf
   val_shift x _ hs := val_shift x hs
   val_pull D _ f y := val_pull D f y
-  shift_prod x y _ hs := same (Eventually.of_forall (fun i m => by
-    rw [val_shift _ hs, val_prod, val_prod, val_shift _ hs, val_shift _ hs]
-    exact shift_prodLat))
-  len_prod := len_prod
-  prod_bot D E := same (Eventually.of_forall (fun i m => by
-    rw [val_prod, val_bot, val_bot, val_bot]
-    exact prodLat_top))
-  shift_pull D E g y _ hs := same (Eventually.of_forall (fun i m => by
-    rw [val_shift _ hs, val_pull, val_pull, val_shift _ hs]
-    exact shift_comap _ _ (amb_bij _ (g i)) _))
-  pull_bot D E f := same (Eventually.of_forall (fun i m => by
-    rw [val_pull, val_bot, val_bot]
-    exact Submodule.comap_top _))
-  pull_shear h g hg := same (by
-    filter_upwards [(Digit.Pos.le_iff ..).mp h] with i hi m
-    rw [val_pull, val_prod]
-    exact shear (hi m) (g i) (hg i))
-  twist_sup x y f g hg := same (Eventually.of_forall (fun i m => by
-    rw [val_sup, val_pull, val_prod, val_prod, val_prod, val_sup, val_pull]
-    exact twist _ _ (f i) (g i) (hg i)))
+  pull_shear h g hg :=
+    same (by
+      filter_upwards [(Digit.Pos.le_iff ..).mp h] with i hi m
+      rw [val_pull, val_prod]
+      exact shear (hi m) (g i) (hg i))
+  twist_sup x y f g hg :=
+    same (Eventually.of_forall (fun i m => by
+      rw [val_sup, val_pull, val_prod, val_prod, val_prod, val_sup, val_pull]
+      exact twist _ _ (f i) (g i) (hg i)))
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

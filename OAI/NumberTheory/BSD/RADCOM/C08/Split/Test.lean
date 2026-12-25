@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.LabelDefs
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Pair
@@ -16,7 +17,8 @@ structure Bi (K : Type*) [MetricSpace K] [Group K] : Prop where
   left (a b c : K) : dist (a * b) (a * c) = dist b c
   right (a b c : K) : dist (a * c) (b * c) = dist a b
 
-variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ranked]
+variable
+  {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ranked]
   {B H : C.Ob} {K : Type*} [MeasurableSpace K]
 
 def TestCol (T : Label (B * B * H).End K) : Prop :=

@@ -24,8 +24,6 @@ lemma pic_theta_add (x y : X ⟶ M) :
     (theta.pull (x+y)).pic = (theta.pull x).pic + (theta.pull y).pic + (P x y).pic :=
   Curve.aux.pic_theta_add x y
 
-variable [CubeLaw]
-
 lemma pic_theta_zsmul (n : ℤ) (x : X ⟶ M) :
     (theta.pull (n • x)).pic = n^2 • (theta.pull x).pic :=
   Curve.aux.pic_theta_zsmul x n
@@ -42,8 +40,7 @@ lemma pic_P_add_left (x y z : X ⟶ M) :
 
 variable (z : X ⟶ M)
 
-private def pic_PHom_right : (X ⟶ M) →+ X.Pic :=
-  .mk' (fun x => (P z x).pic) (pic_P_add_right z)
+private def pic_PHom_right : (X ⟶ M) →+ X.Pic := .mk' (fun x => (P z x).pic) (pic_P_add_right z)
 
 private def pic_PHom_left : (X ⟶ M) →+ X.Pic :=
   .mk' (fun x => (P x z).pic) (fun _ _ => pic_P_add_left _ _ z)
@@ -154,13 +151,12 @@ lemma IsTwist.exists_P {L : Line M} (h : IsTwist L 0) :
     ∃ b : Γ, L.pic = (P (tor b) (𝟙 M)).pic := by
   simpa using h.exists_pic
 
-omit [CubeLaw] [Fintype I] in
+omit [Fintype I] in
 lemma aff_neg (a : I → Γ) (A : Matrix I J ℤ) :
     aff (-a) (-A) = -aff a A := by
   apply eq_neg_of_add_eq_zero_left
   rw [← aff_add, neg_add_cancel, neg_add_cancel, aff_zero, tors_zero]
 
-omit [CubeLaw] in
 lemma row_path_self (w : I → ℤ) :
     row 0 w ≫ path 0 w = aff 0 (outer w) := by
   rw [row_path, pathT_zero, outer]
@@ -203,7 +199,6 @@ lemma IsMat.pic_pull_sum_zero {L : Line (mp I)} (h : IsMat L 0) {ι : Type*}
     (L.pull (∑ i ∈ s, x i)).pic = ∑ i ∈ s, (L.pull (x i)).pic :=
   map_sum (AddMonoidHom.mk' (fun y => (L.pull y).pic) h.pic_pull_add_zero) x s
 
-omit [CubeLaw] in
 lemma sum_axis_path [DecidableEq I] :
     ∑ i : I, (axis i ≫ path 0 (Pi.single i 1)) = 𝟙 _ := by
   refine axes_ext fun j => ?_

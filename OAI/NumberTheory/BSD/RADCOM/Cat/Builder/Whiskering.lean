@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Wires
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
@@ -11,7 +12,6 @@ tensor, require pure ranks.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

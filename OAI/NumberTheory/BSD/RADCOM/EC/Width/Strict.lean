@@ -17,54 +17,42 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
 open AG AG.Space CategoryTheory
 
-variable {E : Curve} {A : Type} [CommRing A] [E.Smooth A] {I : OptI A}
-  {ι κ : Type} {c : ι → Color} {d : κ → Color}
-  {L M : Line (E.powX A c)} {W V : HMat ι}
+variable
+  {E : Curve} {A : Type} [CommRing A] [E.Smooth A]
+  {I : OptI A} {ι κ : Type} {c : ι → Color} {d : κ → Color} {L M : Line (E.powX A c)} {W V : HMat ι}
 
 namespace StrictWidth
 
-theorem zero : E.StrictWidth I c 0 0 :=
-  ⟨.zero, Line.pull_zero _, by simp⟩
+theorem zero : E.StrictWidth I c 0 0 := ⟨.zero, Line.pull_zero _, by simp⟩
 
-theorem add (h : E.StrictWidth I c L W) (k : E.StrictWidth I c M V) :
-    E.StrictWidth I c (L+M) (W+V) where
+theorem add (h : E.StrictWidth I c L W) (k : E.StrictWidth I c M V)
+    : E.StrictWidth I c (L + M) (W + V) where
   integral := h.integral.add k.integral
   rigidified := by rw [Line.pull_add, h.rigidified, k.rigidified, add_zero]
   double := by
     rw [Line.pull_add, map_add, h.double, k.double, smul_add,
-        E.width_add I k.integral.doubled_four.standard, map_add]
+      E.width_add I k.integral.doubled_four.standard, map_add]
 
-theorem ready (h : E.StrictWidth I c L W) :
-    (E.width I c ((4:ℕ) • W) - L.pull (2 • 𝟙 _)).Ready 0 := by
+theorem ready (h : E.StrictWidth I c L W)
+    : (E.width I c ((4 : ℕ) • W) - L.pull (2 • 𝟙 _)).Ready 0 := by
   rw [Line.ready_sub, ← Line.pull_comp, pull_zero_width, Hom.comp_nsmul, Category.comp_id,
-      smul_zero]
+    smul_zero]
   exact ⟨h.rigidified, h.double⟩
 
-theorem base (h : E.StrictWidth I c L W) {B : Type} [CommRing B] [E.Smooth B] (φ : A →+* B) :
-    E.StrictWidth (I.map φ) c (L.base φ) W where
-  integral := h.integral
-  rigidified := congrArg (fun v => Line.base v φ) h.rigidified
-  double := by
-    rw [← E.base_width I c _ φ]
-    exact congrArg ((E.powX A c).extendPic φ) h.double
-
-variable [CubeLaw]
-
-theorem pull (h : E.StrictWidth I c L W) {B : QMat ι κ} (hb : B.Integral I.isSome c d) :
-    E.StrictWidth I d (L.pull (E.lin I c d B)) (W.pull B) where
+theorem pull (h : E.StrictWidth I c L W) {B : QMat ι κ} (hb : B.Integral I.isSome c d)
+    : E.StrictWidth I d (L.pull (E.lin I c d B)) (W.pull B) where
   integral := h.integral.pull hb
   rigidified := by rw [← Line.pull_comp, (E.lin_additive ..).zero_comp, h.rigidified]
   double := by
     have hu := E.pic_width_lin I h.integral.doubled_four hb
-    rw [width_nsmul_pull, ← h.double, Line.pic_pull, ← comp_pic, Hom.comp_nsmul,
-      Category.comp_id] at hu
+    rw [width_nsmul_pull, ← h.double, Line.pic_pull, ← comp_pic, Hom.comp_nsmul, Category.comp_id]
+      at hu
     rwa [← Line.pull_comp, (E.lin_additive ..).nsmul_comp, Category.id_comp, Line.pic_pull]
 
 end StrictWidth
 
-theorem strictWidth [CubeLaw] (E : Curve) [E.Smooth A] (I : OptI A)
-    (h : W.Standard I.isSome c) :
-    E.StrictWidth I c (E.width I c W) W :=
+theorem strictWidth (E : Curve) [E.Smooth A] (I : OptI A) (h : W.Standard I.isSome c)
+    : E.StrictWidth I c (E.width I c W) W :=
   ⟨h.integral, E.pull_zero_width .., (Line.ready_sub.mp (E.ready_width_nsmul I h 2)).2⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

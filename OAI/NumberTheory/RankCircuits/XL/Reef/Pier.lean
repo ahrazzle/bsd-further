@@ -18,8 +18,8 @@ abbrev pond (W : WeierstrassCurve ℤ_[q]) := W.map (algebraMap _ ℚ_[q])
 
 /-- A consequence of minimality. -/
 def Tight (W : WeierstrassCurve ℤ_[q]) :=
-  ∀ c : VariableChange ℚ_[q], (c.u : ℚ_[q]) = q.val →
-    ¬ WeierstrassCurve.IsIntegral ℤ_[q] (c • pond W)
+  ∀ c : VariableChange ℚ_[q],
+    (c.u : ℚ_[q]) = q.val → ¬ WeierstrassCurve.IsIntegral ℤ_[q] (c • pond W)
 
 def Hosts (E : WeierstrassCurve ℚ) (W : WeierstrassCurve ℤ_[q]) :=
   ∃ c : VariableChange ℚ_[q], c • spread E ℚ_[q] = pond W
@@ -41,9 +41,9 @@ lemma Tight.act (h : Tight W) (c : VariableChange ℤ_[q]) (hc : c.u = 1) :
 
 /-- The local shape of a model, and its Euler data. -/
 def Shape (W : WeierstrassCurve ℤ_[q]) (g : Prop) (a : ℤ) :=
-  ((shoal W).IsElliptic ∧ g ∧ a = echo (shoal W)) ∨
-  (Hinge (shoal W) ∧ (shoal W).c₄ ≠ 0 ∧ ¬g ∧ a = pitch (shoal W)) ∨
-  (Flat (shoal W) ∧ ¬g ∧ a = 0)
+  ((shoal W).IsElliptic ∧ g ∧ a = echo (shoal W))
+    ∨ (Hinge (shoal W) ∧ (shoal W).c₄ ≠ 0 ∧ ¬g ∧ a = pitch (shoal W))
+    ∨ (Flat (shoal W) ∧ ¬g ∧ a = 0)
 
 def Pier (E : WeierstrassCurve ℚ) (q : Nat.Primes) (g : Prop) (a : ℤ) :=
   ∃ W : WeierstrassCurve ℤ_[q], Hosts E W ∧ Tight W ∧ Shape W g a
@@ -151,20 +151,20 @@ private lemma coeff_quad (a b : ℤ) :
   simp
 
 open Filter in
-theorem exists_atlas (E : WeierstrassCurve ℚ) [E.IsElliptic] :
-    ∃ A : Classic.Atlas,
-      (∀ q, Pier E q (A.good q) (A.trace q)) ∧
-      ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q := by
+theorem exists_atlas (E : WeierstrassCurve ℚ) [E.IsElliptic]
+    : ∃ A : Classic.Atlas,
+      (∀ q, Pier E q (A.good q) (A.trace q))
+        ∧ ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q := by
   choose g a h e using shape_at E
   have ho : ∀ᶠ q in cofinite, g q := by
-    obtain ⟨W,hw,c,he⟩ := HW.exists_short E
-    filter_upwards [HW.eventually_lp hw.2.2.2 c he] with q hq
+    obtain ⟨W, c, he⟩ := HW.exists_short E
+    filter_upwards [HW.eventually_lp c he] with q hq
     have hc := congrArg (fun f : ℤ[X] => f.coeff 2) ((e q).symm.trans hq)
     rw [coeff_quad, coeff_quad] at hc
     by_contra hn
     rw [ite_eq_right hn] at hc
     exact (Nat.cast_ne_zero.mpr q.prop.ne_zero) hc.symm
-  exact ⟨⟨g,a,ho,fun q => hasse (h q),fun q => bad (h q)⟩,h,e⟩
+  exact ⟨⟨g, a, ho, fun q => hasse (h q), fun q => bad (h q)⟩, h, e⟩
 
 end Pier
 end OAI.NumberTheory.RankCircuits.XL.Reef

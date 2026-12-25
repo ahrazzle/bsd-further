@@ -9,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {g : Scale}
 
@@ -43,21 +41,5 @@ theorem on_interval {F : ℕˢ → g.R} (l : Legal F)
   intro i h
   rw [← add_assoc]
   exact step _ (by xrtrop +cash) (by xrtrop +cash)
-
-
-theorem step_exists {F : ℕˢ → g.R} (l : Legal F)
-    {n : ℕˢ} (p : 0 < n) (m : g.Mod n) :
-    ∃ i, i < n ∧ g.res n * (F (i+1)-F i) ≤ F n - F 0 := by
-  have := Scale.small_hFin m
-  have : Nonempty (HFin n) := by standardize with p; exact ⟨⟨0,p⟩⟩
-  obtain ⟨i,h⟩ := Legal.exists_min (f:=fun i : HFin n => F (hval i+1)-F (hval i)) (by legal)
-  refine ⟨hval i,by standardize; exact i.isLt,?_⟩
-  have eq := Scale.sum_const (I:=HFin n) (F (hval i+1)-F (hval i))
-  rw [show hcard (HFin n) = n by standardize; simp] at eq
-  rw [← eq,← l.sum_step]
-  apply Scale.sum_mono
-  · legal
-  · legal
-  exact h
 
 end OAI.NumberTheory.RankCircuits.Dynamo

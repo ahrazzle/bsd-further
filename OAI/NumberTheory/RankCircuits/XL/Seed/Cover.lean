@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Flight
@@ -79,8 +80,7 @@ lemma ports_f (g : Deck K) : ∀ v, (ports g v).f = v.f :=
     · refine ⟨rig g⁻¹ b,?_,rig.act_inv ..⟩
       exact (ports_post ..).symm.trans ((ports.eq ..).mp (Eq.symm e)).symm
 
-def Split (i : K →+* L) (v : V K) : Prop :=
-  ∃ w : V L, w.below i = v ∧ w.f = v.f
+def Split (i : K →+* L) (v : V K) : Prop := ∃ w : V L, w.below i = v ∧ w.f = v.f
 
 variable {p : Nat.Primes}
 

@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Slit
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Discrete
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-!
 Placing the demanded steps of a book on a single partition, with tracking and
@@ -237,7 +237,13 @@ lemma credit_scaled (ι : Type*) [Fintype ι] [DecidableEq ι] {r : ℕ}
   refine le_trans ?_ (mul_le_mul_of_nonneg_left m (by positivity))
   rw [sub_sub, mul_sub, mul_one, mul_sub, mul_div_cancel₀ _ (by exact_mod_cast Nat.factorial_ne_zero _)]
   apply sub_le_sub_left
-  money only [h.big, h.fact, h.axes, dim, hr', Nat.factorial_pos r]
+  have a : (Fintype.card ι : ℝ) ≤ 4*(k:ℝ)^(0.001:ℝ) := by
+    have d : (Fintype.card ι : ℝ) + r = (g:ℝ)+2 := by exact_mod_cast dim
+    linarith only [d,h.axis_bound,Nat.cast_nonneg (α := ℝ) r,Nat.cast_nonneg (α := ℝ) g]
+  have b := h.fact.trans (growth h.big).2
+  rw [mul_add]
+  apply add_le_halves <;>
+    lcash only [h.big, b, a, h.axis_bound, hr', Nat.factorial_pos r] unfold [η, δ]
 
 lemma credit_full :
     1 - δ k 0.95 ≤ (g+2).factorial * (𝔼 x : Cells g k, credit g x) := by
@@ -264,12 +270,15 @@ lemma credit_face (i : Axis g) :
 
 lemma credit_slack :
     1 - δ k 0.9 ≤ (1-η k)^2 * (1 - δ k 0.95) * (1 - 2*η k) := by
-  have dpos : 0 ≤ δ k 0.95 := by money only [h.big]
+  have dpos : 0 ≤ δ k 0.95 := by lcash only [h.big] unfold [η, δ]
   have square : 1 - 2*η k ≤ (1-η k)^2 := by nlinarith only [sq_nonneg (η k)]
-  have e₁ : 0 ≤ 1 - δ k 0.95 := by money only [h.big]
-  have e₂ : 0 ≤ 1 - 2*η k := by money only [h.big]
+  have e₁ : 0 ≤ 1 - δ k 0.95 := by lcash only [h.big] unfold [η, δ]
+  have e₂ : 0 ≤ 1 - 2*η k := by lcash only [h.big] unfold [η, δ]
   calc
-    _ ≤ 1 - 4*η k - δ k 0.95 := by money only [h.big]
+    _ ≤ 1 - 4*η k - δ k 0.95 := by
+      have a : 8 * η k ≤ δ k 0.9 := by lcash only [h.big] unfold [η, δ]
+      have b : 2 * δ k 0.95 ≤ δ k 0.9 := by lcash only [h.big] unfold [δ]
+      linarith
     _ ≤ (1 - 4*η k) * (1 - δ k 0.95) := by
       linarith only [mul_nonneg h.ηpos.le dpos]
     _ ≤ _ := by
@@ -297,7 +306,7 @@ include h
 lemma intel_lower (i b) :
     (1 - δ k 0.9) * η k * K n p.j i ≤ ∑ d, p.intel i (.atDesk b d) := by
   have kp := (K_pos h.pos p.j i).le
-  have pos : 0 ≤ 1 - 2 * η k := by money only [h.big]
+  have pos : 0 ≤ 1 - 2 * η k := by lcash only [h.big] unfold [η, δ]
   calc
     _ ≤ ((1-η k)^2 * (1 - δ k 0.95) * (1 - 2*η k)) * η k * K n p.j i :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h.credit_slack h.ηpos.le) kp

@@ -15,15 +15,16 @@ and the basic API for matrices of maps.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open AG
 
-/-- Raw frame data. The coordinate functionals are defined on *all*
+/--
+Raw frame data. The coordinate functionals are defined on *all*
 raw functions, but we only put conditions on them on the section
-space of interest. -/
+space of interest.
+-/
 structure Frame (X : Space KB) (ι : Type) where
   sec : ι → X.Fn
   coord : X.Fn →ₗ[KB] ι → KB
@@ -46,15 +47,16 @@ variable (F : Frame X ι) (G : Frame Y κ)
 def mat : (X.Fn →ₗ[KB] Y.Fn) →ₗ[KB] Matrix κ ι KB where
   toFun f := Matrix.of fun i j => G.coord (f (F.sec j)) i
   map_add' := by
-    intros; ext
+    intros
+    ext
     simp
   map_smul' := by
-    intros; ext
+    intros
+    ext
     simp
 
 /-- Projector onto the section space in coordinates. -/
-def proj : Matrix ι ι KB :=
-  F.mat F LinearMap.id
+def proj : Matrix ι ι KB := F.mat F LinearMap.id
 
 lemma mat_apply (f : X.Fn →ₗ[KB] Y.Fn) (i : κ) (j : ι) :
     F.mat G f i j = G.coord (f (F.sec j)) i := rfl

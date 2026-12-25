@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Algebra.CharP.Algebra
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Lagoon
@@ -23,15 +24,15 @@ lemma inv_mem_of_unit {x : A} (hx : IsUnit x) : (x : K)⁻¹ ∈ A := by
   exact y.prop
 
 def basin : Lagoon K (ResidueField A) where
-  Res x a := ∃ h, residue A (⟨x,h⟩ : A) = a
-  unique' := by rintro _ _ _ ⟨_,rfl⟩ ⟨_,rfl⟩; rfl
-  one := ⟨one_mem A,map_one (residue A)⟩
-  sub' := by rintro _ _ _ _ ⟨hx,rfl⟩ ⟨hy,rfl⟩; exact ⟨sub_mem hx hy,by rw [← map_sub]; rfl⟩
-  mul' := by rintro _ _ _ _ ⟨hx,rfl⟩ ⟨hy,rfl⟩; exact ⟨mul_mem hx hy,by rw [← map_mul]; rfl⟩
+  Res x a := ∃ h, residue A (⟨x, h⟩ : A) = a
+  unique' := by rintro _ _ _ ⟨_, rfl⟩ ⟨_, rfl⟩; rfl
+  one := ⟨one_mem A, map_one (residue A)⟩
+  sub' := by rintro _ _ _ _ ⟨hx, rfl⟩ ⟨hy, rfl⟩; exact ⟨sub_mem hx hy, by rw [← map_sub]; rfl⟩
+  mul' := by rintro _ _ _ _ ⟨hx, rfl⟩ ⟨hy, rfl⟩; exact ⟨mul_mem hx hy, by rw [← map_mul]; rfl⟩
   huge_inv := by
     intro x h
-    have hn : x ∉ A := fun hx => h ⟨_,hx,rfl⟩
-    refine ⟨(A.mem_or_inv_mem x).resolve_left hn,(residue_eq_zero_iff _).mpr (fun hu => hn ?_)⟩
+    have hn : x ∉ A := fun hx => h ⟨_, hx, rfl⟩
+    refine ⟨(A.mem_or_inv_mem x).resolve_left hn, (residue_eq_zero_iff _).mpr (fun hu => hn ?_)⟩
     exact inv_inv x ▸ (show x⁻¹⁻¹ ∈ A from inv_mem_of_unit A hu)
 
 lemma prolong (f : F →+* K) (V : ValuationSubring F) :
@@ -47,16 +48,17 @@ lemma prolong (f : F →+* K) (V : ValuationSubring F) :
     rw [← map_mul,inv_mul_cancel₀ hz,map_one])⟩)
   exact inv_inv x ▸ (show x⁻¹⁻¹ ∈ V from inv_mem_of_unit V hu)
 
-def estuaryRing (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v) :
-    ValuationSubring F where
+def estuaryRing (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v) : ValuationSubring F where
   carrier := {x | v x ≤ 1}
-  mul_mem' hx hy := (map_mul v _ _).le.trans (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (v.nonneg _) hy)
+  mul_mem' hx hy :=
+    (map_mul v _ _).le.trans
+      (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (v.nonneg _) hy)
   add_mem' hx hy := (hv _ _).trans (max_le hx hy)
   neg_mem' hx := (v.map_neg _).le.trans hx
   one_mem' := (map_one v).le
   zero_mem' := (map_zero v).le.trans zero_le_one
-  mem_or_inv_mem' x := (le_total (v x) 1).imp id
-    (fun h => (map_inv₀ v _).le.trans (inv_le_one_of_one_le₀ h))
+  mem_or_inv_mem' x :=
+    (le_total (v x) 1).imp id (fun h => (map_inv₀ v _).le.trans (inv_le_one_of_one_le₀ h))
 
 lemma estuary {C : Type} [Field C] [CharZero C] (i : C →+* F) (f : F →+* K)
     (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v) (hi : ∀ x, v (i x) ≤ 1) :

@@ -1,12 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Copy
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Grading
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open OAI.NumberTheory.RankCircuits Flow DeskTheory DeskTheory.Proof Kit
+open OAI.NumberTheory.RankCircuits Flow DeskTheory DeskTheory.Proof XKit
 
 /-- Cf. OAI.NumberTheory.RankCircuits/Flow/Rebate. -/
 lemma deck_family {F : Flow} {I : Type} [Fintype I]
@@ -19,13 +20,13 @@ lemma deck_family {F : Flow} {I : Type} [Fintype I]
   exact Deck.reindex _ _ e (.refl _) (fun _ => rfl) (fun _ _ => rfl)
     (fun _ => rfl) (fun _ => rfl)
 
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Config.Costs S K} {k : Kit C}
+variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : XCfg.Costs S K} {k : XKit C}
 
-scoped instance laws (k : Kit C) : Laws k.setup.flow := k.flow_laws
+scoped instance laws (k : XKit C) : Laws k.setup.flow := k.flow_laws
 
 lemma joint_ht (c : Ctx k.setup.flow) :
     (jointDesk c).ht ≤ ∑ i, (c.desk i).2.ht := by
-  simpa [Desk.ht] using! Kit.joint_liquid c (fun _ => 0)
+  simpa [Desk.ht] using! XKit.joint_liquid c (fun _ => 0)
 
 lemma joint_pair {A : Type} [AddCommGroup A] (c : Ctx k.setup.flow) (f : c.Ω → A) :
     Deck.mk (jointDesk c).ctx 0 f ≤ Deck.mk c 0 f ∧

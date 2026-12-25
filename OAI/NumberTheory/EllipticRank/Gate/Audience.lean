@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Curtain
 
@@ -8,5 +9,4 @@ namespace OAI.NumberTheory.EllipticRank.Gate
 
 open OAI.NumberTheory.RankCircuits Spectrum
 
-public theorem fullAudience [WAPI] [PrismAPI] : Audience :=
-  audience Inv.Palette.inventory
+public theorem fullAudience [WAPI] [PrismAPI] : Audience := audience Inv.Palette.inventory

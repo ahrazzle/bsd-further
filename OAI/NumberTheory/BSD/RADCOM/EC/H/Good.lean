@@ -10,10 +10,8 @@ Rephrasing in terms of webs, and consequences. Stability of polar lines
 under isomorphisms and change of base.
 -/
 
-
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -21,8 +19,8 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
 
 namespace Bundle
@@ -48,8 +46,7 @@ def HwebMap (ha : a ∈ V.hom W) (n : ℕ) : Web.Hom (V.Hweb n) (W.Hweb n) where
   app φ := Hmap (extend_mem φ ha) n
   comm φ x := (Hbase_Hmap φ ha x).symm
 
-def HwebPull (V : Bundle X m) (u : Y ⟶ X) (n : ℕ) :
-    Web.Hom (V.Hweb n) ((V.pull u).Hweb n) where
+def HwebPull (V : Bundle X m) (u : Y ⟶ X) (n : ℕ) : Web.Hom (V.Hweb n) ((V.pull u).Hweb n) where
   app φ := (V.base φ).Hpull (u.base φ) n
   comm φ x := (Hbase_Hpull V φ u x).symm
 
@@ -82,7 +79,6 @@ lemma Vanishes.pull (h : V.Vanishes) (e : Y ≅ X) : (V.pull e.hom).Vanishes :=
 
 lemma zeroAll_subsingleton {n : ℕ} (h : (V.Hweb n).ZeroAll) : Subsingleton (V.H n) :=
   h (.id A)
-
 
 lemma goodBaseChange_of_acyclic
     (acyc : ∀ {B : Type} [CommRing B] (φ : A →+* B), (V.base φ).Acyclic)
@@ -202,11 +198,10 @@ end Line
 namespace Space.Projective
 
 instance base [h : X.Projective] (φ : A →+* B) : (X.base φ).Projective := by
-  obtain ⟨_,hp⟩ := h.exists_polar
+  obtain ⟨_, hp⟩ := h.exists_polar
   exact (hp.base φ).projective
 
-instance point (A : Type) [CommRing A] : (pt A).Projective :=
-  (Line.polar_zero_pt A).projective
+instance point (A : Type) [CommRing A] : (pt A).Projective := (Line.polar_zero_pt A).projective
 
 end Space.Projective
 end OAI.NumberTheory.BSD.RADCOM.AG

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Harp.Clock
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Hearth.Play
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Instrument
 open NSA Igneous Sync Hearth Growth ScaleSeq Arena
@@ -34,9 +34,6 @@ theorem pitchAt_nonneg (x Y) : 0 ≤ D.pitchAt r t x Y :=
 @[scoped trop_trigger rateAt] theorem rateAt_nonneg (Y : V.Pt) : 0 ≤ D.rateAt r t Y :=
   (Loss.nonneg ..)
 
-@[scoped trop_trigger penAt] theorem penAt_nonneg (Y : V.Pt) : 0 ≤ D.penAt r Y :=
-  (Loss.nonneg ..)
-
 def chime (Y : V.Pt) (i : Col) : topS.R := D.dense (axial E r t (hsingle i 1)) Y
 
 @[legal] theorem legal_chime : Legal (@chime A E V) := by unfold chime dense; legal
@@ -48,7 +45,6 @@ def TraceTune (Y : V.Pt) : Prop :=
 /-- Through gS the physical-direction pitch is a quadratic form. -/
 structure InTune (Y : V.Pt) : Prop where
   trace : D.TraceTune r t Y
-  mod {x} : gS.Mod (hvnorm x) → gS.Mod (D.pitchAt r t x Y)
   scale {x : Vec} {a : ℝˢ} : gS.Mod (hvnorm x) → gS.Mod a →
     D.pitchAt r t (a • x) Y =ₐ[gS.v] a ^ 2 * D.pitchAt r t x Y
   para {x y} : gS.Mod (hvnorm x) → gS.Mod (hvnorm y) →

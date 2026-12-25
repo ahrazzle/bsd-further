@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Wash
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Polyphony
@@ -10,14 +11,12 @@ set_option synthInstance.maxSize 4096
 
 open DeskTheory
 namespace Production.Panel
-variable {P : Production} {S : P.Shape} (F : P.Panel S)
-  {B : P.Shape} (x : P.Ore B)
+variable {P : Production} {S : P.Shape} (F : P.Panel S) {B : P.Shape} (x : P.Ore B)
 
 open Real
 
 /-- Tight cyclic listener at log radius w. -/
-def Tight (w : ℝ) (f : B.Hom S) :=
-  ∀ a, F.Box w (F.voiced x f a)
+def Tight (w : ℝ) (f : B.Hom S) := ∀ a, F.Box w (F.voiced x f a)
 
 variable {x F} {w u : ℝ} {f g : B.Hom S}
 

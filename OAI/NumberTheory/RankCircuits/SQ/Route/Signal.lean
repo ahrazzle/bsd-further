@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -50,7 +48,6 @@ end
 
 namespace Run
 
-variable [Soundness]
 variable {q : Sweep k I} (u : q.Run) (d : I → q.game.D)
 
 variable {i j : I} {X : z.H.Obj}
@@ -66,10 +63,10 @@ def ping (h) :=
 def signal := (q.circle j).area (u.ping d R T)
 
 @[legal] theorem legal_ping :
-    Legal (fun X => @ping _ _ _ _ _ u d i j X) := by unfold ping; legal
+    Legal (fun X => @ping _ _ _ _ u d i j X) := by unfold ping; legal
 
 @[legal] theorem legal_signal :
-    Legal (fun X => @signal _ _ _ _ _ u d i j X) := by unfold signal; legal
+    Legal (fun X => @signal _ _ _ _ u d i j X) := by unfold signal; legal
 
 theorem ping_nonneg (h) : 0 ≤ u.ping d R T h :=
   pulse_nonneg (R.map_mono (u.floor_le i (d i))) _
@@ -88,7 +85,6 @@ end
 
 variable {p : HPrime} (a : k.Socket p (q.s i) X) (b : k.Socket p (q.s j) X)
 
-variable [Tight]
 variable (pd : u.Paid) (apart : q.group i ≠ q.group j) (sync : a.feed = b.feed)
 include pd apart sync
 

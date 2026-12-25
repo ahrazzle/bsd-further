@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Grazes
@@ -90,7 +91,7 @@ lemma fee (r : Shard) :
       * (len t * (Src t).mass) := by
     have e : (∑ᶠ x, (F.problem.sx x).mass) = len t * (Src t).mass := by
       change (∑ᶠ _ : Fin (len t), (Src t).mass) = _
-      rw [FSum.const,Nat.card_fin]
+      rw [Housing.FS.const,Nat.card_fin]
     unfold X xCap
     rw [e,show (space t).D / (space t).Z = 1 by change (1:ℝ)/1 = 1; norm_num]
     ring

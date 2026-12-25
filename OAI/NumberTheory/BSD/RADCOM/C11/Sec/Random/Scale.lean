@@ -8,7 +8,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Rand
 open Filter Topology
 
-def wave (n : ℕ) : ℕ := n+1
+def wave (n : ℕ) : ℕ := n + 1
 def amp (n : ℕ) : ℕ := wave n ^ 2
 def den (n : ℕ) : ℕ := amp n ^ 2
 def vol (n : ℕ) : ℝ := den n
@@ -48,8 +48,7 @@ variable {J : Type}
 /-- All batch indices. -/
 abbrev Batch (a : J → ℝ) (n : ℕ) := Σ j, Fin (count (a j) n)
 
-def rounded (a : J → ℝ) (n : ℕ) : J → ℝ :=
-  fun j ↦ count (a j) n / vol n
+def rounded (a : J → ℝ) (n : ℕ) : J → ℝ := fun j ↦ count (a j) n / vol n
 
 lemma tendsto_rounded {a : J → ℝ} (ha : ∀ j, 0 ≤ a j) :
     Tendsto (rounded a) atTop (𝓝 a) := by

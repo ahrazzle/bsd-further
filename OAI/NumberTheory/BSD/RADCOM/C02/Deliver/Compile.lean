@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Trial
-public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Ticket
+public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Ticket
+public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Stamp
+public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Landing
 
 /-!
 # Compilations
@@ -23,7 +25,6 @@ both sides of the comparison.
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.RankCircuits Bose Filter Topology
-open scoped Classical
 namespace OAI.NumberTheory.BSD.RADCOM.CT.Deliver
 open Dusk
 open Fan Stamp

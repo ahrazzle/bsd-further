@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Rise
 import OAI.NumberTheory.HeckeWeil.Information.Info
@@ -146,15 +147,20 @@ private lemma calm [W.Strict] (hu : s.Usable (id : G → G)) :
 
 end Seed
 
-public theorem seeds [BackAPI] [Coh.Book.EncAPI] : Seeds where
-  seed {W} _ _ _ {G} _ _ {D} {σ} _ _ q reach book _ hJ p ready := by
-    obtain ⟨j,h⟩ := reach
-    obtain ⟨K⟩ := book
-    obtain ⟨s⟩ := seed_exists q ready.valid
-    let v : σ := Classical.ofNonempty
-    let l := Grid.top (p.c v).kill_self
-    let u := K.encode (Seed.grid_binary l dvd_rfl h (p.c v))
-    have hd : H q ∣ D := by rw [← h]; exact (H_dvd_B q).trans (B_dvd_N q j)
-    exact ⟨_,_,s.bright u v hJ ready h, s.calm u (s.usable_grid l dvd_rfl hd)⟩
+/-- Seeded binned inputs. -/
+public theorem seeds [BackAPI] [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
+    [W.TensorCompat] {G : Type} [AddCommGroup G] [Fintype G]
+    {D : ℕ} {σ : Type} [Fintype σ] [Nonempty σ]
+    (q : Param) (reach : ∃ j, N q j = D) (book : W.Bookable)
+    {J : ℝ} (hJ : J ≤ q.t) (p : Polar W G D σ) (ready : p.Ready J) :
+    ∃ (S : Pad W G) (x : σ → Fl W), S.Bright q p x 1e-18 ∧ S.Calm q 1e-23 x := by
+  obtain ⟨j,h⟩ := reach
+  obtain ⟨K⟩ := book
+  obtain ⟨s⟩ := seed_exists q ready.valid
+  let v : σ := Classical.ofNonempty
+  let l := Grid.top (p.c v).kill_self
+  let u := K.encode (Seed.grid_binary l dvd_rfl h (p.c v))
+  have hd : H q ∣ D := by rw [← h]; exact (H_dvd_B q).trans (B_dvd_N q j)
+  exact ⟨_,_,s.bright u v hJ ready h, s.calm u (s.usable_grid l dvd_rfl hd)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.ZMod.ValMinAbs
 public import OAI.NumberTheory.EllipticRank.Gate.Script
@@ -39,7 +40,7 @@ abbrev Reg (a : Shape (t.g r)) := t.Packet a.Label
 def Tone (a : Shape (t.g r)) (p : t.Reg r a) : Prop :=
   ∀ (i : t.RowLabel r) (z : a.slot) φ,
   (∀ s ∈ t.site i.2 (a.cell z), φ (dir s) ≤ 0) →
-  solo (Kit.st p.desk.2) t.frame (t.pitch r (a := a) i z ∘ p.signal) φ = 0
+  solo (XKit.st p.desk.2) t.frame (t.pitch r (a := a) i z ∘ p.signal) φ = 0
 
 /-- Localized SKU quality required on output. -/
 def Tuned (T : t.Item) (p : t.Reg r (t.Pair r)) : Prop :=

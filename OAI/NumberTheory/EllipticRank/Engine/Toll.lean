@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.EntailLinear
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX
 variable {s : AlphabetH} {G : Scale} {B : Budget G s}
@@ -105,4 +104,3 @@ theorem toll_shrink (hr : B.sense r) {E E' : Card B a} (p : M.Knows o E.g E'.g)
     rw [M.chain] at d
     linarith [M.shrink (k.left.sup k.right) ok le_sup_right]
   rtrop only [M.toll_nonneg hr E F,l,z,k.bill]
-

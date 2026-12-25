@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Refine
@@ -14,7 +15,7 @@ variable {ι : Type} [Fintype ι] {z k l : Sector ι} {f : Face ι}
 /-- Peel off shards, retaining left child. -/
 inductive Peel (z : Sector ι) : Sector ι → ℕ → Prop
   | refl : Peel z z 0
-  | step {k f n} (s : Split k f) (p : Peel z s.l n) : Peel z k (n+1)
+  | step {k f n} (s : Split k f) (p : Peel z s.l n) : Peel z k (n + 1)
 
 lemma Peel.le {n} (p : Peel z k n) : z ≤ k := by
   induction p with

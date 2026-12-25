@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Step
 
@@ -134,26 +135,33 @@ lemma realise {target : ℕ} (le : count ≤ target) (h : Reduced n b w k count)
   · simp only [flag_value, concat_all, Call.valid_idle, implies_true, and_true, ok]
     by_cases h : c.Valid <;> simp [h, Call.eval]
 
-/-- Factor a Tag through short Tags. -/
-instance radixAPI : RadixAPI where
-  radix := by
-    intro g d D n b w Dlarge _ dBin Dd g_eq n_eq b_eq _ wg _
-    have Dpos : 1 ≤ D := by oom
-    have d1024 : 1024 ≤ d := by oom
-    let e := d / 128
-    let t := 2 ^ e
-    have ht : 256 ≤ t := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 8 ≤ e)
-    have hb : b = t ^ 128 := by
-      have de : d = e * 128 := (Nat.div_mul_cancel
-        (Binary.dvd (by oom : Binary 128) dBin (by decide) (by oom))).symm
-      oom [de]
-    let k := 128 * (D - 1)
-    have atpow : t ^ k = b ^ (D - 1) := by rw [hb]; exact pow_mul t 128 (D - 1)
-    have hn : n = t ^ k * b := by
-      rw [atpow, ← pow_succ, Nat.sub_add_cancel Dpos, b_eq, ← pow_mul, n_eq, g_eq, Nat.mul_comm D d]
-    have hw : Nat.clog 2 n ≤ w := by oom
-    have le : (2 * k + 1) * t ^ k ≤ radixSlots D n b := by oom
-    obtain ⟨p, f, wide, gates, ev⟩ := realise le (routes t b ht (by oom) hb k hn hw)
-    exact ⟨p, f, wide.trans (by oom), gates.le (by oom), ev⟩
+/--
+Replace a large-arity call by small-arity calls exactly. E.g.,
+arity b^D to b with width penalty 4 and volume penalty O(D).
+-/
+theorem radix (g d D n b w : ℕ)
+    (Dlarge : 2 ^ shield 1000000000 ≤ D) (_ : Binary D) (dBin : Binary d) (Dd : D ≤ d)
+    (g_eq : g = D * d) (n_eq : n = 2 ^ g) (b_eq : b = 2 ^ d) (_ : Binary w)
+    (wg : 2 ^ shield 1000000000 * g ≤ w) (_ : w ^ shield 1000000 ≤ b) :
+    ∃ (p : Bank) (f : Call n w × p.α → SignType × (Fin (radixSlots D n b) → Call b (4 * w))),
+      width p.α ≤ radixFee D * n * w ∧ Gates f (radixFee D * n * w)
+        ∧ ∀ x, ∑ u, ((f (x, u)).1 : ℚ) * ∏ i, ((f (x, u)).2 i).eval = x.eval := by
+  have Dpos : 1 ≤ D := by oom
+  have d1024 : 1024 ≤ d := by oom
+  let e := d / 128
+  let t := 2 ^ e
+  have ht : 256 ≤ t := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 8 ≤ e)
+  have hb : b = t ^ 128 := by
+    have de : d = e * 128 := (Nat.div_mul_cancel
+      (Binary.dvd (by oom : Binary 128) dBin (by decide) (by oom))).symm
+    oom [de]
+  let k := 128 * (D - 1)
+  have atpow : t ^ k = b ^ (D - 1) := by rw [hb]; exact pow_mul t 128 (D - 1)
+  have hn : n = t ^ k * b := by
+    rw [atpow, ← pow_succ, Nat.sub_add_cancel Dpos, b_eq, ← pow_mul, n_eq, g_eq, Nat.mul_comm D d]
+  have hw : Nat.clog 2 n ≤ w := by oom
+  have le : (2 * k + 1) * t ^ k ≤ radixSlots D n b := by oom
+  obtain ⟨p, f, wide, gates, ev⟩ := realise le (routes t b ht (by oom) hb k hn hw)
+  exact ⟨p, f, wide.trans (by oom), gates.le (by oom), ev⟩
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix

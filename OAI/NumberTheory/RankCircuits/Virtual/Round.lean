@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Fence
@@ -21,7 +22,7 @@ open Chip
 section Basic
 variable {X : Type}
 
-def bump (d : ℝ) (p : Pair X) : Pair X := ⟨p.site,p.score+d⟩
+def bump (d : ℝ) (p : Pair X) : Pair X := ⟨p.site, p.score + d⟩
 
 lemma bump_zero (p : Pair X) : bump 0 p = p := by simp [bump]
 

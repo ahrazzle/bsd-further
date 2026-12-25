@@ -17,40 +17,38 @@ namespace StackShape
 variable {C : Sheet} {ι κ : Type*} [Finite ι] [Finite κ]
 
 /-- Apply the recipe. Parts definitionally the inputs. -/
-def make (s : C.StackShape ι) (x : ι → C.Ob) : C.Stack ι :=
-  (s.raw x).copy x (s.part_raw x)
+def make (s : C.StackShape ι) (x : ι → C.Ob) : C.Stack ι := (s.raw x).copy x (s.part_raw x)
 
-@[simp] theorem part_make (s : C.StackShape ι) (x : ι → C.Ob) :
-    (s.make x).part = x := rfl
+@[simp]
+theorem part_make (s : C.StackShape ι) (x : ι → C.Ob) : (s.make x).part = x := rfl
 
-theorem make_eq_raw (s : C.StackShape ι) (x : ι → C.Ob) :
-    s.make x = s.raw x := by
+theorem make_eq_raw (s : C.StackShape ι) (x : ι → C.Ob) : s.make x = s.raw x := by
   refine Stack.ext ?_ rfl rfl rfl
   exact (s.part_raw x).symm
 
 /-- Canonical stacks. -/
-def canon : C.StackShape ι :=
-  ⟨stack, stack_part⟩
+def canon : C.StackShape ι := ⟨stack, stack_part⟩
 
-@[simp] theorem canon_make (x : ι → C.Ob) : canon.make x = stack x := rfl
+@[simp]
+theorem canon_make (x : ι → C.Ob) : canon.make x = stack x := rfl
 
 /-- Empty stacks. -/
-def zero : C.StackShape Empty :=
-  ⟨fun _ => .zero C, fun _ => funext fun i => Empty.elim i⟩
+def zero : C.StackShape Empty := ⟨fun _ => .zero C, fun _ => funext fun i => Empty.elim i⟩
 
 /-- Singleton stacks. -/
-def single : C.StackShape Unit :=
-  ⟨fun x => .single (x ()), fun _ => rfl⟩
+def single : C.StackShape Unit := ⟨fun x => .single (x ()), fun _ => rfl⟩
 
 /-- Binary sum of recipes. -/
-def plus (s : C.StackShape ι) (t : C.StackShape κ) : C.StackShape (ι ⊕ κ) :=
-  ⟨fun x => (s.make fun i => x (.inl i)).plus (t.make fun j => x (.inr j)),
-    fun _ => funext fun | .inl _ => rfl | .inr _ => rfl⟩
+def plus (s : C.StackShape ι) (t : C.StackShape κ) : C.StackShape (ι ⊕ κ) := ⟨
+  fun x => (s.make fun i => x (.inl i)).plus (t.make fun j => x (.inr j)),
+  fun _ =>
+    funext fun
+      | .inl _ => rfl
+      | .inr _ => rfl
+⟩
 
-theorem plus_make (s : C.StackShape ι) (t : C.StackShape κ)
-    (x : (ι ⊕ κ) → C.Ob) :
-    (s.plus t).make x =
-    (s.make fun i => x (.inl i)).plus (t.make fun j => x (.inr j)) :=
+theorem plus_make (s : C.StackShape ι) (t : C.StackShape κ) (x : (ι ⊕ κ) → C.Ob)
+    : (s.plus t).make x = (s.make fun i => x (.inl i)).plus (t.make fun j => x (.inr j)) :=
   make_eq_raw _ _
 
 end StackShape

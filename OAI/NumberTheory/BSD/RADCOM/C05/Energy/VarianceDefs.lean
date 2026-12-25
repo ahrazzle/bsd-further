@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grade
@@ -18,13 +19,10 @@ open OAI.NumberTheory.HeckeWeil.AR
 
 variable {L : Type*} [RankLat L] (d : Deg L ℝ) (c : FChain L)
 
-def variance : EReal :=
-  2 * d.energy - ((total L * d.avg ^ 2 : ℝ) : EReal)
+def variance : EReal := 2 * d.energy - ((total L * d.avg ^ 2 : ℝ) : EReal)
 
-def betweenV : ℝ :=
-  ∑ i, c.mass i * (d.means c i) ^ 2
+def betweenV : ℝ := ∑ i, c.mass i * (d.means c i) ^ 2
 
-def withinV : EReal :=
-  2 * (d.grade c).energy - (d.betweenV c : EReal)
+def withinV : EReal := 2 * (d.grade c).energy - (d.betweenV c : EReal)
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

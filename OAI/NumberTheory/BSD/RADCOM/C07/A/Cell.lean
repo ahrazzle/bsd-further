@@ -37,10 +37,8 @@ structure Bin (I L R : Band) : Prop where
 
 variable {L R : Band}
 
-theorem Bin.left (s : I.Bin L R) : L ≤ I :=
-  ⟨s.lo.ge, s.mid.le.trans (R.lo_lt_hi.le.trans s.hi.le)⟩
-theorem Bin.right (s : I.Bin L R) : R ≤ I :=
-  ⟨s.lo.ge.trans (L.lo_lt_hi.le.trans s.mid.le), s.hi.le⟩
+theorem Bin.left (s : I.Bin L R) : L ≤ I := ⟨s.lo.ge, s.mid.le.trans (R.lo_lt_hi.le.trans s.hi.le)⟩
+theorem Bin.right (s : I.Bin L R) : R ≤ I := ⟨s.lo.ge.trans (L.lo_lt_hi.le.trans s.mid.le), s.hi.le⟩
 theorem Bin.disj (s : I.Bin L R) : L.Disj R := Or.inl s.mid.le
 
 end Band
@@ -97,21 +95,21 @@ variable {c} {d : Cell}
 
 theorem floor_le : c.floor ≤ c.box := ⟨le_rfl, c.u_le⟩
 
-@[simp] theorem band_floor : c.floor.band = c.band := rfl
-@[simp] theorem h_floor : c.floor.h = c.u := rfl
+@[simp]
+theorem band_floor : c.floor.band = c.band := rfl
+@[simp]
+theorem h_floor : c.floor.h = c.u := rfl
 
 theorem area_eq : c.area = c.mass - c.floor.mass := by
   simp [area, Box.mass]
   ring
 
-theorem area_nonneg (c : Cell) : 0 ≤ c.area :=
-  mul_nonneg c.ell_pos.le (sub_nonneg.mpr c.u_le)
+theorem area_nonneg (c : Cell) : 0 ≤ c.area := mul_nonneg c.ell_pos.le (sub_nonneg.mpr c.u_le)
 
 theorem compact_closed : IsCompact c.closed := Band.compact_cc.prod isCompact_Icc
 theorem measurableSet_half : MeasurableSet c.half := measurableSet_Ioc.prod measurableSet_Ioc
 
-theorem half_subset : c.half ⊆ c.closed :=
-  prod_mono Band.oc_subset_cc Ioc_subset_Icc_self
+theorem half_subset : c.half ⊆ c.closed := prod_mono Band.oc_subset_cc Ioc_subset_Icc_self
 theorem closed_mono (h : c ≤ d) : c.closed ⊆ d.closed :=
   prod_mono (Band.cc_mono h.1.1) (Icc_subset_Icc h.2 h.1.2)
 theorem half_mono (h : c ≤ d) : c.half ⊆ d.half :=
@@ -119,17 +117,11 @@ theorem half_mono (h : c ≤ d) : c.half ⊆ d.half :=
 
 variable {I J : Band}
 
-@[simp] theorem box_withBand : (c.withBand I).box = c.box.withBand I := rfl
-@[simp] theorem u_withBand : (c.withBand I).u = c.u := rfl
-@[simp] theorem withBand_band : c.withBand c.band = c := rfl
-@[simp] theorem withBand_withBand : (c.withBand I).withBand J = c.withBand J := rfl
-
 theorem withBand_le (h : I ≤ c.band) : c.withBand I ≤ c := ⟨⟨h, le_rfl⟩, le_rfl⟩
 
 theorem area_volume : volume.real c.half = c.area := by
-  rw [Measure.real, Measure.volume_eq_prod, half, Band.oc, Measure.prod_prod,
-    Real.volume_Ioc, Real.volume_Ioc, ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (sub_nonneg.mpr c.lo_lt_hi.le),
+  rw [Measure.real, Measure.volume_eq_prod, half, Band.oc, Measure.prod_prod, Real.volume_Ioc,
+    Real.volume_Ioc, ENNReal.toReal_mul, ENNReal.toReal_ofReal (sub_nonneg.mpr c.lo_lt_hi.le),
     ENNReal.toReal_ofReal (sub_nonneg.mpr c.u_le)]
   rfl
 
@@ -149,13 +141,12 @@ def Split (c a b : Cell) : Prop := c.HSplit a b ∨ c.VSplit a b
 
 variable {a b : Cell}
 
-theorem hsplit_withBand (s : c.band.Bin I J) :
-    c.HSplit (c.withBand I) (c.withBand J) := ⟨⟨s,rfl,rfl⟩, rfl, rfl⟩
+theorem hsplit_withBand (s : c.band.Bin I J) : c.HSplit (c.withBand I) (c.withBand J) :=
+  ⟨⟨s, rfl, rfl⟩, rfl, rfl⟩
 
 namespace HSplit
 
-theorem floor (s : c.HSplit a b) : c.floor.Bin a.floor b.floor :=
-  ⟨s.box.band, s.u_left, s.u_right⟩
+theorem floor (s : c.HSplit a b) : c.floor.Bin a.floor b.floor := ⟨s.box.band, s.u_left, s.u_right⟩
 
 theorem left (s : c.HSplit a b) : a ≤ c := ⟨s.box.left, s.u_left.ge⟩
 theorem right (s : c.HSplit a b) : b ≤ c := ⟨s.box.right, s.u_right.ge⟩
@@ -192,8 +183,7 @@ namespace Split
 
 theorem left (s : c.Split a b) : a ≤ c := s.elim HSplit.left VSplit.left
 theorem right (s : c.Split a b) : b ≤ c := s.elim HSplit.right VSplit.right
-theorem area (s : c.Split a b) : c.area = a.area + b.area :=
-  s.elim HSplit.area VSplit.area
+theorem area (s : c.Split a b) : c.area = a.area + b.area := s.elim HSplit.area VSplit.area
 
 end Split
 
@@ -206,8 +196,10 @@ open Cones
 /-- Box as cell (age from zero). -/
 def cell (B : Box) : Cell := ⟨B, 0, le_rfl, B.h_nonneg⟩
 
-@[simp] theorem box_cell (B : Box) : B.cell.box = B := rfl
-@[simp] theorem u_cell (B : Box) : B.cell.u = 0 := rfl
+@[simp]
+theorem box_cell (B : Box) : B.cell.box = B := rfl
+@[simp]
+theorem u_cell (B : Box) : B.cell.u = 0 := rfl
 
 theorem le_cell {c : Cell} {B : Box} : c ≤ B.cell ↔ c.box ≤ B :=
   ⟨fun h => h.1, fun h => ⟨h, c.u_nonneg⟩⟩

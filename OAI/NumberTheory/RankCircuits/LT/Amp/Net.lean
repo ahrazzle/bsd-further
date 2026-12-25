@@ -45,12 +45,6 @@ lemma Converges.congr {v : α → Amp X} (h : Converges l u A) (e : u =ᶠ[l] v)
     Converges l v A :=
   fun f hf => (h f hf).congr' (e.mono fun _ eq => by rw [eq])
 
-lemma Converges.push {p : X → Y} (h : Converges l u A) (c : Continuous p) :
-    Converges l (fun a => (u a).push p) (A.push p) := by
-  intro f hf
-  simp only [push_apply _ c hf]
-  exact h _ (hf.comp c)
-
 lemma converges_push (A : Amp X) {p : α → X → Y} {q : X → Y}
     (hp : ∀ a, Continuous (p a)) (hq : Continuous q)
     (t : ∀ x, Tendsto (fun z => p z.1 z.2) (l ×ˢ 𝓝 x) (𝓝 (q x))) :

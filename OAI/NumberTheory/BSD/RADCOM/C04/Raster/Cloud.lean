@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Query
@@ -28,8 +29,7 @@ lemma spread_top_real : Tendsto (fun k => (spread k : ℝ)) atTop atTop :=
 abbrev Wall := QRow ℕ × ℤ
 
 /-- Integer coefficient for a wall. -/
-def stamp (l : Wall) : ℤ :=
-  (if ∃ i, l.1 = unitRow i then 1 else 2) + 8 * l.2
+def stamp (l : Wall) : ℤ := (if ∃ i, l.1 = unitRow i then 1 else 2) + 8 * l.2
 
 lemma stamp_ne_zero (l : Wall) : stamp l ≠ 0 := by
   unfold stamp

@@ -1,28 +1,25 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Ingredients
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneFlag
 
 /-!
-# Frame bridge: gradings and gap ingredient
+# Gradings and their gap
 -/
 
 @[expose] public section
 noncomputable section
-open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.HeckeWeil.AR Energy OAI.NumberTheory.ShaFiniteness Gauss MeasureTheory
-
-universe u
+open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.HeckeWeil.AR Energy OAI.NumberTheory.ShaFiniteness
+  Gauss MeasureTheory
 
 namespace OAI.NumberTheory.BSD.RADCOM.FrameBridge
-
-open Topology Filter
 
 /-- Bundled usable grading. -/
 structure Grade (A : Data) where
   c : FChain A.L
   valid : A.Valid
-  usable : Usable A.d A.e c
+  usable : A.Graded c
 
 namespace Grade
 
@@ -36,21 +33,10 @@ def p (u : A.lane.U) : F G.L := G.c.gradeF (A.p u)
 
 theorem good : G.d.EIGood A.e := G.usable.good
 
-theorem graded : A.Graded G.c := ⟨G.usable.strict, G.usable.reg, G.good⟩
+def defect (u : A.lane.U) : ℝ := ‖u‖ ^ 2 + pair (G.p u) (G.p (-u))
 
-def defect (u : A.lane.U) : ℝ :=
-  ‖u‖ ^ 2 + pair (G.p u) (G.p (-u))
-
-def gap : ℝ :=
-  avg (gauss _) (fun z ↦ G.defect (A.lane.slope z))
+def gap : ℝ := avg (gauss _) (fun z ↦ G.defect (A.lane.slope z))
 
 end Grade
-
-/-- Initial grading preserving a gap and with small K slope. -/
-class Gap : Prop where
-  initial {l : Ultrafilter ℕ} {κ} {A : ℕ → Data.{u}} (h : Input l κ A) :
-    ∃ (G : ∀ n, Grade (A n)) (δ : ℝ),
-      0 < δ ∧ (∀ᶠ n in (l : Filter ℕ), δ ≤ (G n).gap) ∧
-      Tendsto (fun n ↦ size ((G n).d.test (A n).K).opt) l (𝓝 0)
 
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

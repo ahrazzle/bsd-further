@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Stencil
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
@@ -24,8 +25,6 @@ open Sheet Pen Filter
 open scoped Quaternion
 
 variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {G : QGroup}
-
-open HMat
 
 namespace Coupon
 variable [T.Laws] [Laws] {c : Coupon T W.G} {F Q : Pen T W.G}
@@ -109,7 +108,7 @@ structure Step (Y : Tests T W.N) (R : RStep T W P p.r U) : Prop extends p.Sound 
   other {i} (hne : i ≠ p.x) (g : Panel T p.y i) {m} (hm : MeasurableSet m) :
     g.cross Y (p.after R) m = g.cross Y p.v m
 
-variable [Laws] [Eul.GramTheory] [PhaseV.MaskTheory] [PhaseV.SpectatorTheory]
+variable [Laws] [Eul.GramTheory] [PhaseV.MaskTheory] [VMark.PECTheory] [Coh.HJetAPI]
   [VMark.JointTheory] [Coh.MarkerAPI] (hy : Y.g.Good)
 include good hy
 
@@ -141,7 +140,7 @@ lemma active (h : Series Y.g p.r U l) (sp : p.Spare)
   rw [← p.ticket_patch good g hm hy] at ha
   exact hr.2 _ g.point_mem g.z hz a ha
 
-lemma step [VMark.VerticalTheory] [PhaseV.OperationTheory]
+lemma step [VMark.VerticalTheory] [JetLaw]
     (h : Series Y.g p.r U l) (sp : p.Spare) :
     ∀ᶠ R in l, p.Step Y R := by
   have ha : ∀ᶠ R in l, ∀ (g : Panel T p.y p.x) m, MeasurableSet m → p.Sound R →

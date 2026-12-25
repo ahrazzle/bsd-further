@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Pool
@@ -8,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 /-- Precision for brisk cuts. -/
 @[trop_unfold] abbrev brisk := QS 1100000
@@ -93,8 +92,6 @@ def send : CutMap (z.main.X r.slot) (z.main.pool r.s hiSlot) :=
   legal_intro I x hx
   cases a <;> simp only [send] <;> legal
 
-variable [PlaceAPI]
-
 abbrev body := z.vf.body r.slot 0
 
 @[legal] theorem legal_body : Legal (fun r : Region z a => r.body) := by unfold body; legal
@@ -109,12 +106,6 @@ def charge (X) := -r.body.dg X / r.base
   unfold expense
   simp only [div_eq_mul_inv]
   change Legal (fun r : Region z a => fun X => -r.body.d X * Scale.invNZ r.base r.base_pos.ne')
-  legal
-
-@[legal] theorem legal_charge : Legal (fun r : Region z a => r.charge) := by
-  unfold charge
-  simp only [div_eq_mul_inv]
-  change Legal (fun r : Region z a => fun X => -r.body.dg X * Scale.invNZ r.base r.base_pos.ne')
   legal
 
 theorem charge_eq (X) : r.charge X = X.lift r.expense := by

@@ -33,7 +33,6 @@ lemma ell_bpf (hne : x ≠ y) (D : ℕ) (z : E.world (LR.self KB)) :
   · exact Or.inr (pow_ne_zero _ (mt (d.un_label ..).mp (h ▸ hne)))
   · exact Or.inl (pow_ne_zero _ (mt (d.un_label ..).mp h))
 
-
 variable [Arithmetic] {p : Nat.Primes}
 
 lemma ell_small (hi : color i = .E) (hr : 0 ≤ r) (w : Abs (some p)) :

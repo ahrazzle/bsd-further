@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Core
@@ -18,7 +19,7 @@ open Real MeasureTheory Set
 variable (p : Param)
 
 /-- Integrand for the pair of scalar scores `x`, `y`. -/
-def tent (x y z : ℝ) := min (exp ((z-x) / ρ p)) (exp ((y-z) / θ p))
+def tent (x y z : ℝ) := min (exp ((z - x) / ρ p)) (exp ((y - z) / θ p))
 
 lemma tent_nn (x y z : ℝ) : 0 ≤ tent p x y z :=
   le_min (exp_pos _).le (exp_pos _).le

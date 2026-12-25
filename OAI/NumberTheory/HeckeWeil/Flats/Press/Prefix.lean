@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Deploy.Scan
 
 /-! Unkeyed prefix packing and its local certificate. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -14,12 +14,15 @@ open scoped Classical
 variable {I : Type} [Fintype I] {d : ℕ}
 
 /-- Range for offsets. -/
-@[oom_inline] abbrev Span (I : Type) (d : ℕ) := Fin (Nat.card I * d + 1)
+@[oom_inline]
+abbrev Span (I : Type) (d : ℕ) := Fin (Nat.card I * d + 1)
 
-/-- Rank-order prefix offsets (exclusive prefix). Both a public circuit when on arcs, and
-locally checkable by private jobs when on lanes. -/
-@[wire_rule] def spool (w : I → Fin d) : I → Span I d :=
-  Seg.offset (fun i => ((), w i))
+/--
+Rank-order prefix offsets (exclusive prefix). Both a public circuit when on arcs, and
+locally checkable by private jobs when on lanes.
+-/
+@[wire_rule]
+def spool (w : I → Fin d) : I → Span I d := Seg.offset (fun i => ((), w i))
 
 namespace spool
 
@@ -43,7 +46,9 @@ lemma prev_rank (i : I) : rank (prev i) = rank i - 1 := by simp [rank, prev]
 
 /-- Exclusive offset from predecessor, resetting at first (fallback on overflow). -/
 def step (i : I) (last : Span I d) (wLast : Fin d) : Span I d :=
-  if rank i = 0 then 0 else
+  if rank i = 0 then
+    0
+  else
     let v := last.val + wLast.val
     if h : v < Nat.card I * d + 1 then ⟨v, h⟩ else 0
 

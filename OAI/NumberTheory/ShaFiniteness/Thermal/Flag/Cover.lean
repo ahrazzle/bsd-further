@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Flag.Lab
@@ -30,8 +31,7 @@ lemma tent_fubini (p : Param) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
   simp_rw [integral_tent]
 
 /-- The scalar switch score is this weighted chord. -/
-def mix (p : Param) {X : Type*} [Flags X] (x y : X) : X :=
-  cadd (dil (ρ p) y) (dil (θ p) x)
+def mix (p : Param) {X : Type*} [Flags X] (x y : X) : X := cadd (dil (ρ p) y) (dil (θ p) x)
 
 section
 variable (p : Param) {X : Type*} [Flags X] {S : Set X} {x y : X}

@@ -19,8 +19,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] (s : Slot ι) (i : ι)
 abbrev Op (R : Type*) := Matrix (Fin (s.deg i)) (Fin (s.deg i)) R
 
 /-- Matrix action on a single axis. -/
-def blade (A : s.Op i R) : Matrix s.idx s.idx R :=
-  s.prod (Function.update (fun _ => 1) i A)
+def blade (A : s.Op i R) : Matrix s.idx s.idx R := s.prod (Function.update (fun _ => 1) i A)
 
 lemma prod_mul_blade (J : s.Ops R) (A : s.Op i R) :
     s.prod J * s.blade i A = s.prod (Function.update J i (J i * A)) := by

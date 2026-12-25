@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Lab
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
@@ -20,7 +21,6 @@ variable {I : Type} [Fintype I] [DecidableEq I] {b : ℕ}
 private abbrev Mat (I : Type) := Matrix I I ℚ
 
 private def cell (i : I) : Mat I := Matrix.single i i 1
-
 
 private lemma cells_meas : CompleteOrthogonalIdempotents (cell (I := I)) :=
   ⟨⟨fun i => show cell i * cell i = cell i by
@@ -141,21 +141,20 @@ private lemma code {t : ℕ} (p : Mat (Fin t) →+* R) (k : ℕ)
 
 end Codes
 
-
 open Split Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
 
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle]
 
-private def stackRing (X : C.Ob) (I : Type) [Fintype I] [DecidableEq I] :
-    Matrix I I X.End →+* (X.cols I).End where
+private def stackRing (X : C.Ob) (I : Type) [Fintype I] [DecidableEq I]
+    : Matrix I I X.End →+* (X.cols I).End where
   toFun M := ⟨X.opMat M, X.opMat_on _⟩
   map_one' := Hom.ext (X.opMat_one)
   map_mul' M N := Hom.ext (X.opMat_mul M N)
   map_zero' := Hom.ext (Stack.opMat_zero ..)
   map_add' _ _ := Hom.ext (Stack.opMat_add ..)
 
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 private lemma matrix (I : Type) [Fintype I] [Nonempty I] [DecidableEq I] (i : ℕ) :
     ∃ p : Matrix I I ℚ →+* Cyl C, ∀ m, Lab.On {i} (p m) := by
@@ -170,11 +169,11 @@ private lemma matrix (I : Type) [Fintype I] [Nonempty I] [DecidableEq I] (i : �
 
 public instance : HasCodes (Cyl C) where
   cells I _ _ i := by
-    obtain ⟨p,h⟩ := matrix (C := C) I i
+    obtain ⟨p, h⟩ := matrix (C := C) I i
     exact ⟨Codes.cells p i h⟩
   code {t _} i pos le := by
     let : NeZero t := ⟨pos.ne'⟩
-    obtain ⟨p,h⟩ := matrix (C := C) (Fin t) i
+    obtain ⟨p, h⟩ := matrix (C := C) (Fin t) i
     exact Codes.code p i h le
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx

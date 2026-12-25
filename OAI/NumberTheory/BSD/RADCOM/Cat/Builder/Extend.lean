@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WireAction
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder
@@ -88,18 +88,11 @@ theorem extArr_comp (mid : f.tgt = g.src) :
   rw [comp_apply, (A.cover wa wb h).eq x hx]
   exact (A.test wb wc k).eq x (h.mid ▸ hx)
 
-def extend : C.Map D where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := A.ob
-  arr := A.extArr
-  src_arr := A.src_extArr
-  tgt_arr := A.tgt_extArr
-  arr_id' X _ := (A.agrees (w.id X)).trans (A.laws.arr_id X)
-  arr_add' _ _ p _ _ := A.extArr_add p
-  arr_comp' _ _ mid _ _ _ := A.extArr_comp mid
+def extend : C.Map D :=
+  Sheet.Map.ofTotal A.ob A.extArr A.src_extArr A.tgt_extArr
+    (fun X => (A.agrees (w.id X)).trans (A.laws.arr_id X))
+    (fun _ _ p => A.extArr_add p)
+    (fun _ _ mid => A.extArr_comp mid)
 
 instance : A.extend.Total := ⟨fun _ => trivial⟩
 

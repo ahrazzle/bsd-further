@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse).
 Ready.spectator restricted to Full for OAI.NumberTheory.EllipticRank. -/
 module
@@ -8,17 +9,13 @@ public import OAI.NumberTheory.RankCircuits.VF.Forge.Temperatures
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 variable {X X' : Wind z} {Y Y' : Snow z s}
 
 theorem outlook_round (x : X.box amplitude) (y : Y.box amplitude)
@@ -29,7 +26,7 @@ theorem outlook_round (x : X.box amplitude) (y : Y.box amplitude)
     ((x.fits mist_cap).map (fall z s)) (mist_G z)
   simp only [outlook,CutMap.map_round]
   unfold rise fall at k
-  trop +ring -triggers only [k]
+  trop -triggers only [k]
 
 theorem outlook_cool (x : X.box amplitude) (y : Y.box amplitude)
     (h : ((rise z s).map Y).Hazy mist ((rise z s).map Y'))
@@ -39,7 +36,7 @@ theorem outlook_cool (x : X.box amplitude) (y : Y.box amplitude)
     ((x.fits mist_cap).map (fall z s)) (mist_G z)
   unfold rise fall at k
   unfold outlook
-  trop +ring -triggers only [k,cheap]
+  trop -triggers only [k,cheap]
 
 theorem cool_low (g : Grain z.main.G) (l : Low s) (y : Y.Within g.lo g.hi) :
     ∃ p : g.Pick, lowCost z s (Y.round p) ≤ lowCost z s Y := by
@@ -80,7 +77,7 @@ theorem cool_produced (x : Ready z X) {p : (wheel z).Pick}
     obtain ⟨F,f⟩ := d.forecast l
     refine ⟨F, { f with optimal := ?_ }⟩
     intro T t
-    trop -triggers only [outlook_round x.box (dial_box f.onDial) p,
+    trop -triggers only [outlook_round x.box f.box p,
       outlook_round x.box t p,f.optimal T t]
 
 theorem producer_of_sleet

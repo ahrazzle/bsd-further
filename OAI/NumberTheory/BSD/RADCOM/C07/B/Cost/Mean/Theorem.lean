@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Mean
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Fee
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
@@ -15,9 +18,8 @@ with overlap two; p-differences integrate to boundary terms.
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Mean
 open MeasureTheory Filter Set
-open scoped ENNReal
 
-private def scale (T : ℝ) (n : ℕ) := T * (1/2)^n
+private def scale (T : ℝ) (n : ℕ) := T * (1 / 2) ^ n
 
 private lemma scale_pos {T : ℝ} (h : 0 < T) (n : ℕ) : 0 < scale T n := by
   unfold scale; positivity
@@ -84,7 +86,7 @@ private lemma int_bound {a b C : ℝ} {f : ℝ → ℝ} (hab : a ≤ b)
 
 private def inc (T : ℝ) (E p : ℕ → ℝ → ℝ) (j : ℕ) (t : ℝ) :=
   let u := t - scale T j / 8
-  (E (j+2) u - E j u) + (p j u - p j (u - scale T j))
+  (E (j + 2) u - E j u) + (p j u - p j (u - scale T j))
 
 private lemma recurrence {T J K : ℝ}
     (hT : 0 < T) (hK : 0 ≤ K) (f r : ℕ → ℝ)
@@ -196,7 +198,8 @@ private lemma Fee.lim {ι : Type*} {l : Filter ι} [l.NeBot]
 
 namespace Mean
 
-private lemma stair (ha : W.Bundle A) (hb : W.Bundle B)
+/-- Intersecting tensor rectangles along two opposing chains adds their normalized fees. -/
+public lemma stair (ha : W.Bundle A) (hb : W.Bundle B)
     {ι : Type} [LinearOrder ι] {x y : ι → W.G.Cut} {a b : ℝ}
     (hx : Antitone x) (hy : Monotone y)
     (hxa : 0 ≤ a) (hyb : 0 ≤ b)
@@ -297,16 +300,13 @@ of E and a difference of p.
 
 open MeasureTheory
 
-private structure Envelope (A : W.C.Ob) (X : ℝ → W.G.Cut)
-    (T J : ℝ) (E : ℕ → ℝ → ℝ) : Prop where
+private structure Envelope (A : W.C.Ob) (X : ℝ → W.G.Cut) (T J : ℝ) (E : ℕ → ℝ → ℝ) : Prop where
   meas j : Measurable (E j)
-  le j t : E j t ≤ E (j+2) t
+  le j t : E j t ≤ E (j + 2) t
   bd j t : E j t ∈ Set.Icc 0 J
   zero j t : t ≤ 0 → E j t = 0
-  inf {j t a b} {U} : a < t → X a ≤ U → t - scale T j < b → U ≤ X b →
-    W.Reg A U → E j t ≤ W.qdeg A U
-  pick j t c : E j t < c → ∃ U a b, a < t ∧ X a ≤ U ∧
-    t - scale T j < b ∧ U ≤ X b ∧ W.Fee A U c
+  inf {j t a b} {U} : a < t → X a ≤ U → t - scale T j < b → U ≤ X b → W.Reg A U → E j t ≤ W.qdeg A U
+  pick j t c : E j t < c → ∃ U a b, a < t ∧ X a ≤ U ∧ t - scale T j < b ∧ U ≤ X b ∧ W.Fee A U c
 
 variable {X Y : ℝ → W.G.Cut} {T J K : ℝ}
 
@@ -428,7 +428,8 @@ private lemma pass (hT : 0 < T) (hy : Antitone Y)
   rw [dist_comm, Cut.dist_eq, d1_of_le (zl n)]
   exact sub_le_sub (len_mono (zr n)) le_rfl
 
-private lemma comparison
+/-- Transfer a uniform fee estimate along one comparing map per dyadic scale. -/
+public lemma comparison
     (hb : W.Bundle B) (hx : Antitone X) (hy : Antitone Y)
     (hT : 0 < T) (hK : 0 ≤ K) (nn : ∀ x, W.Reg A x → 0 ≤ W.qdeg A x)
     (xz : ∀ t ≤ 0, X t = (W.η.ob A).full)
@@ -436,8 +437,8 @@ private lemma comparison
     (xf : ∀ t, W.Fee A (X t) J)
     (arrows : ∀ j : ℕ, ∃ f, W.Rational B A f ∧
       W.pole B A f ≤ K * (j + 1 : ℝ) ^ 2 ∧
-      ∀ t, t + scale T j / 16 ≤ T →
-        Y (t + scale T j / 16) ≤ f.comap (X t) ∧ f.comap (X t) ≤ Y (t - scale T j / 16)) :
+      ∀ t, t + T * (1/2)^j / 16 ≤ T →
+        Y (t + T * (1/2)^j / 16) ≤ f.comap (X t) ∧ f.comap (X t) ≤ Y (t - T * (1/2)^j / 16)) :
     W.MeanFee T B Y (2 * J + 12 * K) := by
   choose f hf hp arr using arrows
   obtain ⟨E,he⟩ := envelope hT nn xz xf
@@ -469,18 +470,5 @@ private lemma comparison
     exact ⟨Z,zl,zr,zf.mono (by linarith)⟩
 
 end Mean
-
-public theorem feeTheory : FeeTheory where
-  stair := Mean.stair
-  compare := by
-    intro W _ A B ha hb nn X Y hx hy T J K hT hK xz yz xf arrows
-    refine Mean.comparison (X := fun t => X (min t T)) hb
-      (fun _ _ le => hx (min_le_min_right _ le)) hy hT hK nn
-      (fun t ht => xz _ (le_trans (min_le_left t T) ht)) yz
-      (fun _ => xf _ (min_le_right ..)) (fun j => ?_)
-    obtain ⟨f,hf,hp,arr⟩ := arrows j
-    refine ⟨f,hf,hp, fun t ht => ?_⟩
-    rw [min_eq_left (show t ≤ T by linarith [Mean.scale_pos hT j])]
-    exact arr t ht
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

@@ -18,8 +18,8 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Set Real Filter
 open scoped Topology
 
 /-- Exponential truncated on both sides. -/
-@[expose] public def ramp (J a b s : ℝ) : ℝ :=
-  exp (max a (min s b) / J) - exp (a / J)
+@[expose]
+public def ramp (J a b s : ℝ) : ℝ := exp (max a (min s b) / J) - exp (a / J)
 
 namespace ramp
 
@@ -86,11 +86,9 @@ public lemma mul (hJ : 0 < J) (h : a ≤ b) (s t : ℝ) :
 
 /-! ## Calculus -/
 
-private def prim (J s t : ℝ) :=
-  exp (min s t / J) + exp (t / J) / J * max (s-t) 0
+private def prim (J s t : ℝ) := exp (min s t / J) + exp (t / J) / J * max (s - t) 0
 
-private def kernel (J s t : ℝ) :=
-  exp (t / J) / J ^ 2 * max (s-t) 0
+private def kernel (J s t : ℝ) := exp (t / J) / J ^ 2 * max (s - t) 0
 
 private lemma deriv (J s t : ℝ) :
     HasDerivAt (prim J s) (kernel J s t) t := by
@@ -150,13 +148,12 @@ private lemma kernel_int (J a b : ℝ) (x y : Z) :
 end ramp
 
 /-- Truncated exponential moment of displacement. -/
-@[expose] public def part {Z : Type*} [WBT Z] (J a b : ℝ) (x y : Z) : ℝ :=
-  ∫ s, ramp J a b s ∂displ x y
+@[expose]
+public def part {Z : Type*} [WBT Z] (J a b : ℝ) (x y : Z) : ℝ := ∫ s, ramp J a b s ∂displ x y
 
 /-- The same moment as a functional of the call curve. -/
 public def callOp (J a b : ℝ) (C : ℝ → ℝ) : ℝ :=
-  exp (a/J)/J * C a - exp (b/J)/J * C b +
-    ∫ t in a..b, exp (t/J) / J^2 * C t
+  exp (a / J) / J * C a - exp (b / J) / J * C b + ∫ t in a..b, exp (t/J) / J^2 * C t
 
 variable {J a b : ℝ} {Z : Type*} [WBT Z] [LawTheory Z]
 

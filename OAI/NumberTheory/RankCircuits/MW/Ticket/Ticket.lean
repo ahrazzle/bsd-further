@@ -9,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 namespace Book
@@ -73,7 +71,6 @@ def m : G.R := (P ⊔ Q).H - Q.H
 @[legal] theorem legal_m : Legal (@m G _ C B) := by unfold m; legal
 
 theorem k_le : P.K ≤ P.U := inf_le_left
-
 
 @[simp] theorem mem_K {o : Obs G} {x : P.X.El o} : x ∈ₕ P.K ↔ x ∈ₕ P.U ∧ P.f x = 0 := by simp [K]
 

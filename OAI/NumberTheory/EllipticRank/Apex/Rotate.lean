@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Pivot
 public import OAI.NumberTheory.EllipticRank.Apex.Twist
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -63,9 +62,9 @@ private lemma sep (D : σ → ℕ) (o : I) (u : Finset (I × σ)) :
 variable {K : Type} [Field K] (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v)
 
 /-- Tilt with a separating weight gives pivot data. -/
-private def rotor (t : Tilt I) (w : Weight (I × σ))
-    (inj : Function.Injective fun m : Reg I D => w m.expo) :
-    Pivot.Spin (ι := Reg I D) v ℤ where
+private def rotor
+    (t : Tilt I) (w : Weight (I × σ)) (inj : Function.Injective fun m : Reg I D => w m.expo)
+    : Pivot.Spin (ι := Reg I D) v ℤ where
   A := Matrix.of t.entry
   B := Matrix.of t.entry
   inv := by ext m n; rw [Matrix.one_apply]; exact t.square m n
@@ -97,32 +96,37 @@ private lemma rotor_lead (t : Tilt I) (w : Weight (I × σ))
       smul_zero]
 
 include hv in
-/-- A closed convex set of scores, stable under three operations in
+/--
+A closed convex set of scores, stable under three operations in
 combination (tilting, weighted-bounded combinations, and extracting
 leading terms), supplies scores at least the average, up to a loss from multinomial
-coefficients. -/
-theorem rotate [Nonempty I] (u : Set (Reg I D → ℝ)) (cl : IsClosed u)
-    (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u)
-    (rotate_step : ∀ p ∈ u, ∀ q (t : Tilt I) (x : Reg I D → Reg I D → K)
-      (w : Weight (I × σ)),
-      (∀ i j, v (x i j) ≤ Real.exp (p j - q i)) →
-      (∀ i, Lead w (∑ j, x i j • t.act (j.mon (K := K))) i.expo) →
-      q ∈ u)
-    {p} (hp : p ∈ u) {e : ℝ} (loss : ∀ m : Reg I D, Real.exp (-e) ≤ v (m.mult : K)) :
-    ∃ q ∈ u, ∀ i, (∑ j, p j) / Fintype.card (Reg I D) - e ≤ q i := by
+coefficients.
+-/
+theorem rotate
+    [Nonempty I]
+    (u : Set (Reg I D → ℝ))
+    (cl : IsClosed u) (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u)
+    (rotate_step : ∀ p ∈ u, ∀ q (t : Tilt I) (x : Reg I D → Reg I D → K) (w : Weight (I × σ)),
+      (∀ i j, v (x i j) ≤ Real.exp (p j - q i))
+        → (∀ i, Lead w (∑ j, x i j • t.act (j.mon (K := K))) i.expo)
+        → q ∈ u)
+    {p} (hp : p ∈ u)
+    {e : ℝ} (loss : ∀ m : Reg I D, Real.exp (-e) ≤ v (m.mult : K))
+    : ∃ q ∈ u, ∀ i, (∑ j, p j) / Fintype.card (Reg I D) - e ≤ q i := by
   have stable t w inj : Pivot.Stable u (rotor v hv t w inj) := by
     intro p q C step h
     exact rotate_step _ h _ t C.col w step.bound
       (fun i => rotor_lead v hv t w inj _ _ (step.leads i))
   let o : I := Classical.ofNonempty
   obtain ⟨w, lo, h⟩ := sep D o univ
-  have inj : Function.Injective fun m : Reg I D => w m.expo :=
-    fun _ _ e => expo_inj (Finsupp.ext fun j => h _ _ e j (mem_univ _))
-  exact Pivot.two hv cl mid hp _
-    (stable ⟨o,false⟩ w inj)
-    (stable ⟨o,true⟩ (-w) (fun _ _ e => inj (neg_inj.mp e))) (pure D o) lo
-    (Tilt.ones ⟨o,false⟩ rfl) (fun j => neg_le_neg (lo j)) e
-    (fun j => (loss j).trans_eq (congrArg v (Tilt.expands ⟨o,true⟩ rfl j).symm))
+  have inj : Function.Injective fun m : Reg I D => w m.expo := fun _ _ e =>
+    expo_inj (Finsupp.ext fun j => h _ _ e j (mem_univ _))
+  exact Pivot.two hv cl mid hp _ (stable ⟨o, false⟩ w inj)
+    (stable ⟨o, true⟩ (-w) (fun _ _ e => inj (neg_inj.mp e))) (pure D o) lo
+    (Tilt.ones ⟨o, false⟩ rfl)
+    (fun j => neg_le_neg (lo j))
+    e
+    (fun j => (loss j).trans_eq (congrArg v (Tilt.expands ⟨o, true⟩ rfl j).symm))
 
 end Reg
 end OAI.NumberTheory.EllipticRank.Apex

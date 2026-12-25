@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagPart
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Defs
@@ -19,8 +20,7 @@ variable {s : Finset ℕ} {A : HMat ℕ}
 namespace Pen
 
 /-- Grid of positive diagonal widths. -/
-def dpDom (s : Finset ℕ) : Set (HMat ℕ) :=
-  {A | A.DP s}
+def dpDom (s : Finset ℕ) : Set (HMat ℕ) := {A | A.DP s}
 
 lemma mem_dpDom : A ∈ dpDom s ↔ A.DP s := Iff.rfl
 

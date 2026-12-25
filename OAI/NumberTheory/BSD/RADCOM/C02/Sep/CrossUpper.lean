@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Routes
@@ -19,10 +20,11 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (soft View)
 open scoped Classical
 noncomputable section
 
-@[expose] public def breadth (h J : ℝ) : ℝ := (J + h + √(J^2 + h^2)) / 2
+@[expose]
+public def breadth (h J : ℝ) : ℝ := (J + h + √(J ^ 2 + h ^ 2)) / 2
 
-@[expose] public def burst (h L J t : ℝ) : ℝ :=
-  breadth h J * exp ((h^2 * L / (2 * J) - t) / breadth h J)
+@[expose]
+public def burst (h L J t : ℝ) : ℝ := breadth h J * exp ((h ^ 2 * L / (2 * J) - t) / breadth h J)
 
 public lemma breadth_bounds {h J : ℝ} (hh : 0 ≤ h) (hJ : 0 ≤ J) :
     J ≤ breadth h J ∧ breadth h J ≤ J + h := by
@@ -35,10 +37,7 @@ public lemma breadth_bounds {h J : ℝ} (hh : 0 ≤ h) (hJ : 0 ≤ J) :
 variable (f : Fare)
 variable {A : Type} [Finite A] [Nonempty A] {g : Gen ℚ A}
 
-private def branch (r : Routes g) (i : Bool) : A × g.X → ℚ :=
-  fun p => r.slice i p.1 p.2
-
-variable [Price.ScoreRules] [WidthAPI]
+private def branch (r : Routes g) (i : Bool) : A × g.X → ℚ := fun p => r.slice i p.1 p.2
 
 private lemma score_branch (r : Routes g) (i : Bool) {y : Plane} {t : ℝ}
     (hv : r.view i = View.atom y A) (hs : ∀ a, g.s (r.x i a) = t) (J : ℝ) :
@@ -57,9 +56,6 @@ private lemma score_branch (r : Routes g) (i : Bool) {y : Plane} {t : ℝ}
     subst k; exact ⟨a,rfl⟩
   · simp [branch, Routes.slice]
 
-variable [Law.VolRules]
-
-omit [WidthAPI] in
 private lemma two_branch (r : Routes g) {u : Finset Site} (hu : u.Nonempty)
     (hw : 0 < width u) (J : ℝ) (supp : (g.place 1 (hub J)).supp ⊆ u)
     (t : Bool → ℝ) (ht : ∀ i,
@@ -119,7 +115,7 @@ private lemma aligned (r : Routes g) {y : Plane} (hg : g.In {y}) {t : ℝ}
     linear_combination L*hd + L * (sq_nonneg (d-J))
 
 /-- Two wires to distinct sites, one shifted by -t. Either orientation. -/
-public lemma switch_upper [StripAPI] (r : Routes g) (hg : g.In {f.z})
+public lemma switch_upper (r : Routes g) (hg : g.In {f.z})
     (hv : ((r.view false = View.atom 0 A) ∧ (r.view true = View.atom f.z A)) ∨
       ((r.view false = View.atom f.z A) ∧ (r.view true = View.atom 0 A)))
     {t : ℝ} (hs : ∀ i a, g.s (r.x i a) = if i then -t else 0)
@@ -127,7 +123,7 @@ public lemma switch_upper [StripAPI] (r : Routes g) (hg : g.In {f.z})
     f.law.vol 1 g ≤ burst f.h (log (Nat.card A)) J t := by
   rcases hv with ⟨hl,hr⟩|⟨hl,hr⟩
   · exact f.aligned r hg hl hr hs hJ
-  rw [← Law.vol_transl _ (Law.good_of_nonarch _ not_false) _ r.full (-f.z),
+  rw [← Law.v_transl _ _ (Law.good_of_nonarch _ not_false) r.full (-f.z),
     h, ← norm_neg]
   refine f.aligned (r.move _) ?_ ?_ ?_ hs hJ
   · intro p hp

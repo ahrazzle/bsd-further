@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Shunt
 public import OAI.NumberTheory.RankCircuits.Crystal.Flywheel
@@ -13,11 +14,10 @@ variable {E : Env} {r : Rack} {u : Job E}
 open Equiv (Perm)
 open Igneous.Rack (advance observe packCell cellShift)
 
-
 variable (a : StdDuet r) (w : r.Cols)
 
-def pinion (j : Fin 2) (z : Grid u.d) (d : r.Tile) : Cord r u :=
-  fun k i => if i = j then w d k • z else 0
+def pinion (j : Fin 2) (z : Grid u.d) (d : r.Tile) : Cord r u := fun k i =>
+  if i = j then w d k • z else 0
 
 lemma lash_thread (j : Fin 2) (z : Grid u.d) (d : r.Tile) :
     lash (a.slot j) w z d = thread a (pinion w j z d) := by
@@ -45,8 +45,7 @@ lemma duet_chime {v v' : r.Rod u} {s t : Tape r u}
   convert h.add k using 1
   funext z d; exact map_add (thread a) _ _
 
-def patch (n m : ℤ) : r.Rod u :=
-  n • Rack.oneRow (a.slot 0) w + m • Rack.oneRow (a.slot 1) w
+def patch (n m : ℤ) : r.Rod u := n • Rack.oneRow (a.slot 0) w + m • Rack.oneRow (a.slot 1) w
 
 lemma patch_chime (n m : ℤ) :
     ∃ s, Chime (u:=u) (patch a w n m) (reel a s) := by
@@ -66,16 +65,15 @@ variable (i : Focus u.K) (A : Square (gust E i.p).Order) (j : Fin 2)
 
 /-- Two legs with ore column coefficients. -/
 def vane : r.Rod u :=
-  grow u i (star (A 0 j)) ∘ Rack.oneRow (a.slot 0) w +
-  grow u i (star (A 1 j)) ∘ Rack.oneRow (a.slot 1) w
+  grow u i (star (A 0 j)) ∘ Rack.oneRow (a.slot 0) w
+    + grow u i (star (A 1 j)) ∘ Rack.oneRow (a.slot 1) w
 
 lemma vane_congr {x y} (t : x.1 = y.1)
     (h : ∀ k l, x.2 (a.slot k, l) = y.2 (a.slot k, l)) :
     vane a w i A j x = vane a w i A j y := by
   simp only [vane, Pi.add_apply, Function.comp_apply,Rack.oneRow_apply,t,h]
 
-def reedy : Tape r u := fun z d =>
-  onCord (Gear.drive u i A) (pinion w j z d)
+def reedy : Tape r u := fun z d => onCord (Gear.drive u i A) (pinion w j z d)
 
 lemma reedy_at (z d l k) :
     reedy w i A j z d l k = w d l • grow u i (A k j) z := by
@@ -87,7 +85,7 @@ lemma reedy_add : reedy w i A j =
   rw [reedy_at]
   fin_cases k <;> simp [pinion]
 
-lemma vane_chime [PlaceAPI] (hi : u.Test i.p) :
+lemma vane_chime (hi : u.Test i.p) :
     Chime (vane a w i A j) (reel a (reedy w i A j)) := by
   have leg (k) : Chime (grow u i (star (A k j)) ∘ Rack.oneRow (a.slot k) w)
       (reel a (pinion w k ∘ grow u i (A k j))) :=
@@ -96,7 +94,7 @@ lemma vane_chime [PlaceAPI] (hi : u.Test i.p) :
   rw [reedy_add]
   exact duet_chime a (leg _) (leg _)
 
-variable [PlaceAPI] (hi : u.Test i.p)
+variable (hi : u.Test i.p)
 include hi
 
 lemma vane_pull {b} (h : a.Next b) (B : Square (gust E i.p).Order)

@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Sample
 public import OAI.NumberTheory.RankCircuits.Harp.Gleam
-import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -51,7 +50,6 @@ theorem Blue.shield {t : Pick E} (h : Blue t) (u : Rod E) :
   fun _ => by rw [probeLine,pluck_apply]; exact h.ward _
 
 theorem dew_ward (p : GridM E) : Ward E (pebble E) 0 (dew E p) := by
-  have := placeAPI
   standardize
   refine Job.ward_of_clear _ ?_ (Job.drop_ne _ p) (Job.drop_test _ p)
   rw [Nat.cast_pow]; exact Job.drop_clear _ _

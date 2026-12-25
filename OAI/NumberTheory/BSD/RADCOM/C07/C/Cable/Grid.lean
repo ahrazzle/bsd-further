@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Matrix
@@ -15,25 +16,22 @@ namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
 abbrev Widths := ℕ → ℚ
 
-def Above (b : ℚ) (c : Widths) : Prop :=
-  ∀ i, b < c i
+def Above (b : ℚ) (c : Widths) : Prop := ∀ i, b < c i
 
-def diag (S : Finset ℕ) (c : Widths) : HMat ℕ :=
-  HMat.diagOn S (fun i => c i)
+def diag (S : Finset ℕ) (c : Widths) : HMat ℕ := HMat.diagOn S (fun i => c i)
 
-def step (c : Widths) (i : ℕ) (q : ℚ) : Widths :=
-  fun j => if j = i then c j + q else c j
+def step (c : Widths) (i : ℕ) (q : ℚ) : Widths := fun j => if j = i then c j + q else c j
 
-def grid (S : Finset ℕ) (b : ℚ) : Set (HMat ℕ) :=
-  {A | ∃ c, Above b c ∧ A = diag S c}
+def grid (S : Finset ℕ) (b : ℚ) : Set (HMat ℕ) := {A | ∃ c, Above b c ∧ A = diag S c}
 
-def hull (S : Finset ℕ) (b : ℚ) : Set (HMat ℕ) :=
-  Pen.hull S (grid S b)
+def hull (S : Finset ℕ) (b : ℚ) : Set (HMat ℕ) := Pen.hull S (grid S b)
 
 /-- Restore redundant widths from a reference vector. -/
-def diagLift (S : Finset ℕ) (base : Widths) (A : HMat ℕ) : Widths :=
-  fun i => if i ∈ S then Classical.epsilon (fun q : ℚ => (q : ℝ) = A.diagonal i)
-           else base i
+def diagLift (S : Finset ℕ) (base : Widths) (A : HMat ℕ) : Widths := fun i =>
+  if i ∈ S then
+    Classical.epsilon (fun q : ℚ => (q : ℝ) = A.diagonal i)
+  else
+    base i
 
 variable {S U : Finset ℕ} {c : Widths} {b b' : ℚ} {i : ℕ} {q : ℚ} {A : HMat ℕ}
 

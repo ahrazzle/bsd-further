@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Slice
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Take
@@ -35,7 +36,8 @@ lemma sum_reward (F : NF) (r : RP) {d} (hd : 0 ≤ d) :
       ((x.dom _).spec_le hd) ((y.dom _).spec_le hd),
     (W.place r).cutDefect_id hd (x.dom _), W.place_weight]
 
-lemma pay (b : Bill)
+/-- Accounting for claims. -/
+public theorem claims_le_loss (b : Bill)
     (h : ∀ᶠ F in atTop, ∀ (r : RP) (s : Sector F r), 0 < b s.lift → Claim A X Y s (b s.lift)) :
     b.deg ≤ loss A X Y := by
   obtain ⟨F,hf,h⟩ := (b.eventually_over.and h).exists
@@ -63,10 +65,5 @@ lemma pay (b : Bill)
   refine le_trans ?_ ((W.place r).cutDefect_le_total i x y hd)
   rw [hf.localDeg_eq, ← sum_reward x y F r hd]
   exact Finset.sum_le_sum fun s _ => h s
-
-omit x y in
-public theorem provideAccounts : Accounts where
-  pay := pay
-  force := fun a b m => Slice.force _ a b m
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

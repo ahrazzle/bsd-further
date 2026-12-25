@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Matrices
@@ -31,8 +32,7 @@ private def entries (g : GL2 𝕜) : M := mat g
 @[local fun_prop]
 private lemma continuous_entries : Continuous (entries (𝕜 := 𝕜)) := continuous_mat
 
-private def cross (p : M × M) : M :=
-  fun i j ↦ p.1 i 0 * p.2 0 j + p.1 i 1 * p.2 1 j
+private def cross (p : M × M) : M := fun i j ↦ p.1 i 0 * p.2 0 j + p.1 i 1 * p.2 1 j
 
 private lemma entries_mul (g h : GL2 𝕜) : entries (g*h) = cross (entries g, entries h) := by
   funext i j

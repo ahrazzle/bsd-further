@@ -11,11 +11,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Frame
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Frame
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 /-- Coordinates on a frame. We only use these statically, not as a legal
@@ -131,15 +129,10 @@ theorem res_eq (i) : x.res i = G.res (x.val i) := rfl
 
 @[simp] theorem val_zero (i) : (F.zero).val i = 0 := rfl
 @[simp] theorem val_const (a ma i) : (F.const a ma).val i = a := rfl
-@[simp] theorem val_inf (i) : (x.inf y).val i = min (x.val i) (y.val i) := rfl
 @[simp] theorem val_sup (i) : (x.sup y).val i = max (x.val i) (y.val i) := rfl
 @[simp] theorem val_add (i) : (x.add y).val i = x.val i + y.val i := rfl
 @[simp] theorem val_shift (a ma i) : (x.shift a ma).val i = x.val i + a := rfl
 @[simp] theorem val_scale (a ma i) : (x.scale a ma).val i = max a 0 * x.val i := rfl
-@[simp] theorem val_clamp (a b ma mb i) : (x.clamp a b ma mb).val i = min (max (x.val i) a) b :=
-  rfl
-@[simp] theorem val_clip (b mb i) : (x.clip b mb).val i = min (max (x.val i) (-b)) b := rfl
-@[simp] theorem val_combine (f h i) : (x.combine y f h).val i = f (x.val i) (y.val i) := rfl
 @[simp] theorem val_rescore (f m b l i) : (x.rescore f m b l).val i = f (x.val i) := rfl
 
 @[simp] theorem res_const (a ma i) : (F.const a ma).res i = (G.res a) := rfl

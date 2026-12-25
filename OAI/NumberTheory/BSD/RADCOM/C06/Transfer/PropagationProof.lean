@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Movie
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Origin
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Rigid
@@ -28,8 +30,8 @@ variable [C.Length] {M : Meter W} {cash : Cash E M.Q}
 
 namespace Origin
 
-variable [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed]
-  [PacketRF.Transport] [PacketRF.Pricing] [Grading]
+variable [W.Scaled]
+  [JetLaw] [PacketRF.Pricing] [WallTheory]
   {x : Movie d E} (h : x.Origin M cash)
 
 include h
@@ -42,29 +44,30 @@ theorem split {i p} (ex : ShortExact i p)
       s (i.src.rk + p.tgt.rk) := by
     rw [← ex.rk_eq]
     exact ⟨star.valid.basic s, star.valid.triangle s, star.correct s⟩
-  have grade s := Grading.grade h.good (x.projections_hom oi s)
-    (x.projections_hom op s)
-    (fun _ _ => Map.shortExact_arrT _ ex)
-    (x.rough h.ranks _ _) (x.rough h.ranks _ _) (sharp s)
+  let grade (s) : Grading.Setup W P E s :=
+    ⟨x.window i.src s, x.window i.tgt s, x.window p.tgt s,
+      x.projections i.src s, x.projections i.tgt s, x.projections p.tgt s,
+      _, _, i.src.rk, p.tgt.rk, x.projections_hom oi s, x.projections_hom op s,
+      fun _ _ => Map.shortExact_arrT _ ex,
+      x.rough h.ranks _ _, x.rough h.ranks _ _, sharp s⟩
   have vl := h.valid (S := i.src)
-    ⟨i.src.rk_nonneg,fun s => (grade s).1.basic,fun s => (grade s).1.triangle⟩
+    ⟨i.src.rk_nonneg, fun s => (grade s).sharpL.basic, fun s => (grade s).sharpL.triangle⟩
   have vr := h.valid (S := p.tgt)
-    ⟨p.tgt.rk_nonneg,fun s => (grade s).2.1.basic,fun s => (grade s).2.1.triangle⟩
+    ⟨p.tgt.rk_nonneg, fun s => (grade s).sharpR.basic, fun s => (grade s).sharpR.triangle⟩
   have le : (x.frame i.src).cash M + (x.frame p.tgt).cash M ≤
       (i.src.rk + p.tgt.rk) • cash := by
     rw [← ex.rk_eq, ← star.cost]
     intro j
     cases j with
-    | price s r v => exact (grade s).2.2 r v
+    | price s r v => exact (grade s).price r v
     | pp t =>
       have w := x.play_valid M
       exact Rep.cost_shortExact (w _) (w _) (w _) (x.play_hom M oi) (x.play_hom M op)
         (fun y => (d.output M y).shortExact_arrT ex) t
-    | dummy => exact (zero_add _).le
   obtain ⟨l,r⟩ := cash_split h.extreme vl vr le
   exact ⟨h.star vl l,h.star vr r⟩
 
-theorem all [C.Ab] : ∀ S, x.Star M cash S := by
+public theorem all [C.Ab] : ∀ S, x.Star M cash S := by
   refine h.gen _ (fun _ => id) (fun _ _ => h.sum) ?_ ?_
   · intro i m star
     have e : ShortExact i (i.tgt.proj i.im) :=
@@ -79,11 +82,5 @@ end Origin
 end Movie
 
 end
-
-public theorem propagation
-    [PacketRF.Transport] [PacketRF.Pricing] [Grading] : Propagation where
-  all := fun good ext ranks gen base =>
-    Movie.Origin.all ⟨good,ext,ranks,
-      fun p init => gen p (fun S x => init S (base S x))⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

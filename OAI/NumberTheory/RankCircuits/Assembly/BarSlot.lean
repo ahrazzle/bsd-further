@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square
 
-set_option synthInstance.maxSize 4096
-
 namespace Square.Station
 
 variable (z : Station)
@@ -31,9 +29,7 @@ abbrev barDy (s : Slot) (p : HPrime) (m : Mode) :=
 abbrev barDye (s : Slot) {p : HPrime} (hp : z.Has p) (m : Mode) :=
   (z.home s m).barDye hp
 
-@[legal] theorem legal_barRed : Legal z.barRed := by unfold barRed; legal
 @[legal] theorem legal_barDy : Legal z.barDy := by unfold barDy; legal
-@[legal] theorem legal_barDye : Legal z.barDye := by unfold barDye; legal
 
 variable {s : Slot} {p : HPrime} {h : z.G.R}
 
@@ -45,4 +41,3 @@ theorem cut_barDy (hp : z.Has p) (m : Mode) (F : (z.X s).Flag) (r) :
 theorem barDye_homothetic (hp : z.Has p) (l : 0 ≤ h) (u : h ≤ z.G.res z.bar) (m : Mode) :
     (z.barDye s hp m h).Homothetic h :=
   (z.home s m).barDye_homothetic hp l u
-

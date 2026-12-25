@@ -19,8 +19,7 @@ open OAI.NumberTheory.HeckeWeil G AR QBox
 
 variable {H : Hall} {E : Type}
 
-def sq (s : Scene H E) (i : Slots) (x y : QBox i E) : ℝ :=
-  dist (s.pt i x) (s.pt i y) ^ 2
+def sq (s : Scene H E) (i : Slots) (x y : QBox i E) : ℝ := dist (s.pt i x) (s.pt i y) ^ 2
 
 def Valued [Fintype E] (s : Scene H E) : Prop := H.Realizes s.pt
 

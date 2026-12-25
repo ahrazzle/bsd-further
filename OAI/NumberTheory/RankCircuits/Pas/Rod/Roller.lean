@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Rod.Pitch
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Recurrence.Rotor
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 
@@ -26,7 +26,7 @@ lemma chord_ne {i j} (h : i=0 ∨ i=1 ∨ j=i+1 ∨ j=i+2) (e : i ≠ j) : chord
 end Pas
 
 namespace Assembly.Cab
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} (F : Cab z) (K : Deck z p X)
 
 local notation "a" => traceP z.E p
@@ -57,7 +57,7 @@ local notation "M" => F.hum K g
 variable {b : ℤˢ}
 
 
-omit h [PlaceAPI] in
+omit h in
 lemma mist_iff (x y : X.Flag) : Mist 2 x y ↔ (x.nd y).val ≺ 1 := by
   constructor <;> intro k <;> rtrop only [k]
 

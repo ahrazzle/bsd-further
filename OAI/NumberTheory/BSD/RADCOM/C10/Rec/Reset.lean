@@ -1,12 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Dock
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.InstallLink
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -43,20 +44,47 @@ private lemma exists_unit_res [Finite D] {c : ℝ} (hc : 0 < c)
     hY.inv.of_le (le_add_of_nonneg_right (HMat.posDef_one.smul hc).nonneg)
   obtain ⟨K, hK⟩ := HMat.exists_sq hM.nonneg
   let H := M⁻¹.mat * K.adj
+  have hK' : K.adj * K = M.mat := by simpa [qmat_simp] using congrArg HMat.mat hK
   have hHK : H * K = 1 := by
     dsimp only [H]
-    hmat [hM.mul_inv, hK]
+    rw [QMat.mul_assoc, hK', hM.inv_mul]
   have hH : H.IsFullCol := QMat.isUnit_iff_isFullCol.mp (QMat.isUnit_of_mul_eq_one hHK)
-  have hKH : K * H = 1 := (QMat.isUnit_of_mul_eq_one hHK).mul_right_inj.mp (by qmat [hHK])
+  have hKH : K * H = 1 := by
+    have hu := QMat.isUnit_of_mul_eq_one hHK
+    exact hu.mul_right_inj.mp (by rw [← QMat.mul_assoc H K H, hHK, QMat.one_mul, QMat.mul_one])
   refine ⟨K, H, hKH, ?_⟩
-  dsimp only [M] at hK
-  have he : 1 - c • H.sq = Y⁻¹.pull H := by hmat [hK, hKH]
+  dsimp only [M] at hK hK'
+  have he : 1 - c • H.sq = Y⁻¹.pull H := by
+    have hKHa : H.adj * K.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hKH
+    apply HMat.ext
+    have h1 : H.adj * (Y⁻¹.mat + c • 1) * H = 1 := by
+      have hK'' : Y⁻¹.mat + c • 1 = K.adj * K := by simpa [qmat_simp] using hK'.symm
+      rw [hK'', QMat.mul_assoc, QMat.mul_assoc, QMat.mul_assoc_of_eq hKHa, QMat.one_mul, hKH]
+    simp only [qmat_simp, QMat.mul_assoc] at h1 ⊢
+    exact (eq_sub_of_add_eq h1).symm
   rw [he]
   have hp : (Y⁻¹.pull H).PosDef := hY.inv.pull hH
   refine ⟨hp, ?_⟩
   have aux : Y⁻¹.mat * H * (Y⁻¹.pull H)⁻¹.mat = K.adj := by
-    hmat [hp.mul_inv, hHK]
-  hmat [aux, hHK, hY.mul_inv]
+    have hHKa : K.adj * H.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hHK
+    have h1 : H.adj * (Y⁻¹.mat * (H * (Y⁻¹.pull H)⁻¹.mat)) = 1 := by
+      simpa [qmat_simp, QMat.mul_assoc] using hp.mul_inv
+    calc Y⁻¹.mat * H * (Y⁻¹.pull H)⁻¹.mat
+        = K.adj * (H.adj * (Y⁻¹.mat * (H * (Y⁻¹.pull H)⁻¹.mat))) := by
+          simp only [QMat.mul_assoc, QMat.mul_assoc_of_eq hHKa, qmat_simp]
+      _ = K.adj := by rw [h1, QMat.mul_one]
+  apply HMat.ext
+  have h1 : H * (Y⁻¹.pull H)⁻¹.mat * H.adj = Y.mat := by
+    have h2 : Y⁻¹.mat * (H * ((Y⁻¹.pull H)⁻¹.mat * H.adj)) = 1 := by
+      have hHKa : K.adj * H.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hHK
+      calc Y⁻¹.mat * (H * ((Y⁻¹.pull H)⁻¹.mat * H.adj))
+          = (Y⁻¹.mat * H * (Y⁻¹.pull H)⁻¹.mat) * H.adj := by simp only [QMat.mul_assoc]
+        _ = 1 := by rw [aux, hHKa]
+    calc H * (Y⁻¹.pull H)⁻¹.mat * H.adj
+        = Y.mat * (Y⁻¹.mat * (H * ((Y⁻¹.pull H)⁻¹.mat * H.adj))) := by
+          simp only [QMat.mul_assoc, QMat.mul_assoc_of_eq hY.mul_inv, qmat_simp]
+      _ = Y.mat := by rw [h2, QMat.mul_one]
+  simpa [qmat_simp] using h1
 
 
 theorem exists_clear [Finite D] (S : Stage s Ω a)
@@ -94,7 +122,7 @@ theorem exists_clear [Finite D] (S : Stage s Ω a)
   have hr (Z ω) : d.R.res (d.G.cov Z ω) = d.target := by
     rw [hcov]
     change 1 - ((S.cov Z ω).block A (c • 1)).pull (QMat.vcat 0 H) = 1 - c • H.sq
-    hmat
+    hblock; simp only [qmat_simp]
   refine ⟨d, hr, ?_, ?_⟩
   · intro Z hZ ω
     have hp : (d.R.res (d.G.cov Z ω)).PosDef := by rw [hr]; exact d.pos
@@ -104,9 +132,9 @@ theorem exists_clear [Finite D] (S : Stage s Ω a)
     change U⁻¹.push H = Y at hY'
     rw [← hY']
     dsimp only [M]
-    hmat
+    hblock; simp only [qmat_simp, QMat.mul_assoc]
   · change (QMat.vcat 0 H).adj * (S.B.vcat 0) = (0 : QMat D D)
-    hmat
+    hblock
 
 
 namespace Dock.Clear
@@ -127,7 +155,7 @@ lemma select_pos (hZ : Z ∈ d.G.dom) (ω) :
     (d.R.after (d.G.cov Z ω)).select d.e.pe.anc = S.cov (Y + Z) ω := by
   rw [h.select hZ]
   unfold Geo.cov Geo.base
-  hmat
+  apply HMat.ext; simp only [qmat_simp]; abel
 
 lemma ρ_pos (hZ : Z ∈ d.G.dom) (U : S.Tpl) :
     d.T.ρ Z (d.descend U) = S.ρ (Y + Z) U := by
@@ -175,10 +203,15 @@ lemma strong [Finite D] (hZ : Z ∈ d.G.dom) {U : S.Tpl} {Q}
 
 end Dock.Clear
 
-theorem posReturn (s : Kit) [s.Law] : s.PosReturn where
-  reset S _ hZ :=
-    let ⟨d, h⟩ := S.exists_clear S.B_color hZ
-    ⟨d.T, d.extn, d.descend, d.descend_mono, d.descend_le,
-      fun _ hV => h.ρ_pos (d.G.mem_dom hV)⟩
+/--
+Bring templates back from positive offset, preserving rank functions
+and inclusions.
+-/
+theorem exists_reset [s.Law] [Finite D] [Finite C] (S : Stage s Ω a) {Z : HMat D} (hZ : Z.PosDef) :
+    ∃ (T : Stage s Ω a) (e : S.Ext T) (r : S.Tpl → T.Tpl),
+      Monotone r ∧ (∀ U, r U ≤ e.lift U) ∧ ∀ V, 0 ≤ V → ∀ U, T.ρ V (r U) = S.ρ (Z + V) U :=
+  let ⟨d, h⟩ := S.exists_clear S.B_color hZ
+  ⟨d.T, d.extn, d.descend, d.descend_mono, d.descend_le,
+    fun _ hV => h.ρ_pos (d.G.mem_dom hV)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Stage

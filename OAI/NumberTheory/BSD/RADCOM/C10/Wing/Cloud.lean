@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Tune
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Tests
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 
@@ -116,7 +117,7 @@ theorem probes_res (h : a.Tall n d)
   simp_rw [h.width, mul_div_cancel_right₀ d ha.ne']
   rw [HMat.diag_const]
   unfold shelf repDiag
-  hmat
+  apply HMat.ext; simp only [qmat_simp]; abel
 
 theorem probes_unit_res (h : a.Tall n d)
     {X : HMat I} (hx : X.select spot = shelf s D n d 1) :
@@ -136,11 +137,11 @@ theorem probe_M (h : a.Tall n d)
 variable {B : QMat I D} {X : HMat I} {P : Pins I}
 
 theorem sky_inl : (a.sky n d B X).select Sum.inl = X := by
-  unfold sky; hmat
+  unfold sky; hblock
 
 omit [Fintype I] in
 theorem sky_inr : (a.sky n d B X).select Sum.inr = shelf s D n d 1 := by
-  unfold sky; hmat
+  unfold sky; hblock
 
 theorem sky_fresh (k : Leaves D n) :
     (P.mapEmb .inl).Fresh ((probes s d .inr).ind k).ask := by
@@ -161,7 +162,7 @@ theorem sky_link (k : Leaves D n) :
     _ = a.link n B * QMat.unitCol k := by
       change QMat.select Sum.inl * (_ * ((QMat.select Sum.inr).adj * _)) = _
       unfold sky
-      hmat
+      hblock
     _ = _ := by
       rw [link, repMat, QMat.smul_mul, QMat.mul_assoc, QMat.adj_smul, QMat.smul_mul,
         pick, QMat.mul_smul, smul_smul, τ, Real.sqrt_div a.step_pos.le, div_eq_mul_inv]

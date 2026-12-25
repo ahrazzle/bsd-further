@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Bill
 
 /-! # Refresh local windows and rates -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -25,8 +24,7 @@ def H (D : Type) [Fintype D] : ℕ → Alphabet
   | 0 => alphabet Unit
   | n + 1 => alphabet (Role D × H D n)
 
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 
 def here : (n : ℕ) → H D n
   | 0 => ()

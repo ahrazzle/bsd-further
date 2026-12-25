@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.BandFrame
@@ -14,7 +15,6 @@ fixed axes and fixed width ratio, so all losses may depend on these.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frame
 open CategoryTheory AG AG.Space Filter
@@ -23,16 +23,15 @@ variable {X : Space KB} [X.Group] [X.GalStable]
 
 /-- Local certificate at scale D. -/
 def Cert (E : Curve) (L : Line X) (g : ℕ) (d : ℚ) (C : ℝ) (D : ℕ) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (F : Frame X ι), F.Lax L iField d ∧
-    (∀ ⦃r : RP⦄ (v : Abs r), F.Loss v L (E.clip r (Real.exp (C * D)))) ∧
-    (Fintype.card ι : ℝ) ≤ C * D ^ (2*g)
+  ∃ (ι : Type) (_ : Fintype ι) (F : Frame X ι),
+    F.Lax L iField d ∧ (∀ ⦃r : RP⦄ (v : Abs r), F.Loss v L (E.clip r (Real.exp (C * D))))
+      ∧ (Fintype.card ι : ℝ) ≤ C * D ^ (2 * g)
 
 /-- Reconstruction factor attainable eventually. -/
 def Factor (E : Curve) (L : ℕ → Line X) (g : ℕ) (d : ℚ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ D in divFilter, Cert E (L D) g d C D
 
 variable {E : Curve} {L : ℕ → Line X} {g : ℕ} {d d' : ℚ}
-
 
 lemma Cert.good {M : Line X} {C : ℝ} {D : ℕ} (h : Cert E M g 1 C D) :
     ∃ F : FinFrame X, F.Good E M g C D := by
@@ -145,7 +144,6 @@ lemma Cert.iso [X.GalStableGroup] [X.ProperConnected] [X.ValProper]
       (fun _ _ _ hb _ => (e.size_canon_mul ..).trans_le (hb _))
       (fun _ _ hb _ => (e.symm.size_canon_mul ..).trans_le (hb _))
 
-
 /-- Transfer through a split projection. -/
 lemma Cert.along [X.ProperConnected] [X.ValProper]
     {Y : Space KB} [Y.Group] [Y.GalStable] [Y.ProperConnected] [Y.ValProper]
@@ -177,13 +175,12 @@ section Trace
 variable {X : Space KB} [X.Group]
 variable {g m : ℕ}
 
-
 noncomputable def tors (X : Space KB) [X.Group] (m : ℕ) : AddSubgroup (pt KB ⟶ X) where
   carrier := {t | m • t = 0}
   zero_mem' := smul_zero _
   add_mem' := by
     intro a b (ha : m • a = 0) (hb : m • b = 0)
-    exact show m • (a+b) = 0 by rw [smul_add, ha, hb, add_zero]
+    exact show m • (a + b) = 0 by rw [smul_add, ha, hb, add_zero]
   neg_mem' := by
     intro a (ha : m • a = 0)
     exact show m • -a = 0 by rw [smul_neg, ha, neg_zero]
@@ -201,14 +198,12 @@ lemma card_tors (h : Fibers X g m) : Nat.card K = m ^ (2*g) := by
 
 variable [Fintype (tors X m)]
 
-noncomputable def trace : X.Fn →ₗ[KB] X.Fn :=
-  ∑ t : K, (translate t.val).comap.toLinearMap
+noncomputable def trace : X.Fn →ₗ[KB] X.Fn := ∑ t : K, (translate t.val).comap.toLinearMap
 
 lemma trace_apply (s : X.Fn) : trace (m := m) s =
     ∑ t : K, (translate t.val).comap s := by
   rw [trace, LinearMap.sum_apply]
   rfl
-
 
 local notation "tr" => trace (X := X) (m := m)
 
@@ -236,7 +231,6 @@ lemma trace_invariant (s : X.Fn) (x y : X (.self KB)) (h : (f) x = (f) y) :
   change s (x + value t.val) = s (y + value (ofValue (x-y) + t.val))
   rw [value_add, value_ofValue, ← add_assoc, add_sub_cancel]
 
-
 lemma trace_over [X.GalStable] [X.GalStableGroup] {s : X.Fn} {F : NF}
     (hs : s.Over F) : (tr s).Over F := by
   intro σ hσ
@@ -263,7 +257,6 @@ lemma trace_size [X.ProperConnected] [X.ValProper] {L : Line X} (hL : L.Canonica
     Line.translate_nsmul (show m • t.val = 0 from t.property)] at hb
   rw [Line.size, hL.gauge_pull (Hom.Additive.id.nsmul m)]
   exact hb
-
 
 /-- Trace viewed downstairs (extended linearly from sections to all
 functions, with arbitrary values off the section space). -/

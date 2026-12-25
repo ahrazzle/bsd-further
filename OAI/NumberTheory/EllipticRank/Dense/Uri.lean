@@ -1,14 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Cursor
 
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Obj Dense
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)
@@ -28,7 +26,6 @@ variable {plain : Bool} (z : Plates plain)
 /-- Pack digits into an integer width. -/
 def parcel (k : ℕˢ) [z.G.Small (HFin k)] : (z.V 1).pow (HFin k) ⟶ₕ z.V k :=
   Hom.copi fun i => z.vx 1 k (z.parcelNo (hval i))
-@[legal] lemma legal_parcel : Legal z.parcel := by unfold parcel; legal
 
 end Plates
 

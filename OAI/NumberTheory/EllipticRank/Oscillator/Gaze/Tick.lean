@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Wind.Preview
 public import OAI.NumberTheory.EllipticRank.Oscillator.Concert.Word
@@ -8,9 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {E : EC.Env} {A : Arena topS} {V : A.Obj}
 
@@ -57,7 +55,4 @@ variable (b : Budget)
 @[brief] theorem brief_cutoff : Brief b cutoff := by unfold cutoff; brief
 @[brief] theorem brief_steps : Brief b steps := by unfold steps; brief
 @[brief] theorem brief_stamp : Brief b stamp := by unfold stamp; brief
-@[brief] theorem brief_tickDepth : Brief b tickDepth := by unfold tickDepth; brief
-@[brief] theorem brief_gain : Brief b gain := by unfold gain; brief
-@[brief] theorem brief_temp : Brief b temp := by unfold temp; brief
 @[brief] theorem brief_preview : Brief b Drift.preview := by unfold Drift.preview; brief

@@ -18,8 +18,7 @@ open Translation Mix Cones Cube
 
 section
 
-variable {n d : ℕ} {p : Fin d → Post n} (hp : Spread p)
-    {a c : ℚ} {Λ : Type*}
+variable {n d : ℕ} {p : Fin d → Post n} (hp : Spread p) {a c : ℚ} {Λ : Type*}
 
 include hp
 

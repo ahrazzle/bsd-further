@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.GradeGeometry
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -120,27 +120,5 @@ lemma disp_col_grade' {x : G C} (f : Value C (A ×ₑ B))
     have hh := hx.shift t
     rw [shift_anchor] at hh
     exact (hh.comp ((hy.mono (by linarith)).emit _) (by simp)).disp.le
-
-variable [EA G]
-
-lemma disp_row_grade {x : G (A ×ₑ B)} {a} (hx : Lower x a)
-    (f : Value A C) (g : Value B C) {y : G C} {b} (hy : Upper y b) :
-    disp (grade x).2 g y ≤ disp x (f.row g) y :=
-  disp_row_grade' f g (hx.emit_anchor _) hy
-
-lemma row_grade {x : G (A ×ₑ B)} {a} (hx : Lower x a)
-    (f : Value A C) (g : Value B C) {y : G C} {b} (hy : Upper y b)
-    (h : Emit x (f.row g) y) : Emit (grade x).2 g y :=
-  (disp_nonpos ..).mp ((disp_row_grade hx f g hy).trans h.disp.le)
-
-lemma disp_col_grade {x : G C} {a} (hx : Lower x a)
-    (f : Value C (A ×ₑ B)) {y : G (A ×ₑ B)} {b} (hy : Upper y b) :
-    disp x (Value.fst _ _ ∘ₑ f) (grade y).1 ≤ disp x f y :=
-  disp_col_grade' f (hx.emit_anchor _) hy
-
-lemma col_grade {x : G C} {a} (hx : Lower x a)
-    {f : Value C (A ×ₑ B)} {y : G (A ×ₑ B)} {b} (hy : Upper y b)
-    (h : Emit x f y) : Emit x (Value.fst _ _ ∘ₑ f) (grade y).1 :=
-  (disp_nonpos ..).mp ((disp_col_grade hx f hy).trans h.disp.le)
 
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof

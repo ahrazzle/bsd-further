@@ -79,32 +79,15 @@ theorem comp_plus (h : l.tgt = m.src) (h' : l'.tgt = m'.src) :
 section
 variable [F.PP] [G.PP]
 
-theorem mid_sub [C.Reg] [D.Reg] [E.Reg] (h : l.tgt = m.src)
-    (d : (G.comp F).Dom (l.src.sub U)) :
-    (l.sub U).tgt = (m.sub (l.cut U)).src := by
-  have : G.Dom (m.src.sub (l.cut U)) := by
-    rwₒ [← h, ← l.tgt_sub, ← comp_dom_iff, src_sub]
-    exact d
-  wt
-
 theorem comp_sub [C.Reg] [D.Reg] [E.Reg] (h : l.tgt = m.src)
     (d : (G.comp F).Dom (l.src.sub U)) :
     (m.comp l).sub U = (m.sub (l.cut U)).comp (l.sub U) := by
   have e : G.Dom (m.src.sub (l.cut U)) := by
     rwₒ [← h, ← l.tgt_sub, ← comp_dom_iff, src_sub]
     exact d
-  have k := mid_sub h d
   symm
   apply eq_sub (by wt)
   rwₒ [comp_arr, arr_incl_of, arr_incl_of, tgt_comp, comp_cut]
-
-theorem mid_quot [C.Coker] [D.Coker] [E.Coker] (h : l.tgt = m.src)
-    (d : (G.comp F).Dom (l.src.quot U)) :
-    (l.quot U).tgt = (m.quot (l.cut U)).src := by
-  have : G.Dom (m.src.quot (l.cut U)) := by
-    rwₒ [← h, ← l.tgt_quot, ← comp_dom_iff, src_quot]
-    exact d
-  wt
 
 theorem comp_quot [C.Coker] [D.Coker] [E.Coker] (h : l.tgt = m.src)
     (d : (G.comp F).Dom (l.src.quot U)) :
@@ -112,7 +95,6 @@ theorem comp_quot [C.Coker] [D.Coker] [E.Coker] (h : l.tgt = m.src)
   have e : G.Dom (m.src.quot (l.cut U)) := by
     rwₒ [← h, ← l.tgt_quot, ← comp_dom_iff, src_quot]
     exact d
-  have k := mid_quot h d
   symm
   apply eq_quot (by wt)
   rwₒ [comp_arr, arr_proj_of, arr_proj_of, tgt_comp, comp_cut]
@@ -177,15 +159,8 @@ theorem uniq_right (p' : l.Seq m' n) : m = m' := by
   exact i.epi.cancel (by rw [Map.tgt_arr, tgt_iso, p.mid, src_iso])
     (by rw [Map.tgt_arr, tgt_iso, p'.mid, src_iso]) (p.iso.symm.trans p'.iso)
 
-theorem plus (p' : l'.Seq m' n') : (l ⊞ l').Seq (m ⊞ m') (n ⊞ n') := by
-  refine ⟨by rw [tgt_plus, src_plus, p.mid, p'.mid], ?_⟩
-  rw [comp_plus p.mid p'.mid, p.comp, p'.comp]
 
 variable [C.Tensor] [D.Tensor] [E.Tensor]
-
-theorem tag [C.Tag] [D.Tag] [E.Tag] (r : ℝ) :
-    (l.tag r).Seq (m.tag r) (n.tag r) :=
-  ⟨by rw [tgt_tag, src_tag, p.mid], by rw [comp_tag p.mid, p.comp]⟩
 
 theorem mul [F.Sym] [G.Sym] (p' : l'.Seq m' n') :
     (l * l').Seq (m * m') (n * n') :=
@@ -216,11 +191,6 @@ theorem seq_factor (h : n.src = l.src) : l.Seq (n.factor l) n := by
   apply seq_of _ h
   · rwₒ [factor, iso_linkOf, comp_assoc, Iso.inv_comp, comp_id]
   · rwₒ [factor, src_linkOf]
-
-@[wt] theorem src_factor (h : n.src = l.src) : (n.factor l).src = l.tgt :=
-  (seq_factor h).mid.symm
-@[wt] theorem tgt_factor (h : n.src = l.src) : (n.factor l).tgt = n.tgt :=
-  (seq_factor h).tgt.symm
 
 end Link
 

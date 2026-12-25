@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Order.TeichmullerTukey
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Trick
 
 /-!
@@ -9,8 +10,8 @@ A bid is an upper bound on prospective price. A menu of bids is
 admissible if on products it bounds the floor from above.
 We maximize the admissible set of bids (a way to minimize prices).
 
-No finiteness-of-excess condition is used **in Zorn itself**;
-for maximal bids to determine actual prices, we will require a
+Maximizing a menu only uses the finite character of the list tests.
+For maximal bids to determine actual prices, we will require a
 finite-real-excess bid for every live pile. The layout identity trick
 will let us check it just for layout identities.
 -/
@@ -19,17 +20,29 @@ will let us check it just for layout identities.
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
 open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+/-- Each list tests only a finite subset of a menu. -/
+theorem maximal_list_test
+    {α : Type*} (P : List α → Prop) {s : Set α} (h : ∀ l, (∀ b ∈ l, b ∈ s) → P l)
+    : ∃ t, s ⊆ t ∧ Maximal (fun t : Set α => ∀ l, (∀ b ∈ l, b ∈ t) → P l) t := by
+  refine Order.IsOfFiniteCharacter.exists_maximal (F := {t | ∀ l, (∀ b ∈ l, b ∈ t) → P l}) ?_ h
+  intro x
+  exact ⟨
+    fun hx _ sub _ l hl => hx l fun b hb => sub (hl b hb),
+    fun hx l hl => hx _ (fun _ hb => hl _ hb) (List.finite_toSet l) l (fun _ hb => hb)
+  ⟩
 
-@[ext] structure Bid (s : Spec S) (D : Decor τ) where
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+
+@[ext]
+structure Bid (s : Spec S) (D : Decor τ) where
   pile : Pile S D
   val : Money s.u
 
@@ -37,7 +50,7 @@ namespace Bid
 
 instance : CommMonoid (Bid s D) where
   mul b c := ⟨b.pile * c.pile, b.val + c.val⟩
-  one := ⟨1,0⟩
+  one := ⟨1, 0⟩
   npow n b := ⟨b.pile ^ n, n • b.val⟩
   npow_zero _ := Bid.ext (pow_zero _) (zero_nsmul _)
   npow_succ _ _ := Bid.ext (pow_succ ..) (succ_nsmul ..)
@@ -63,33 +76,15 @@ end Bid
 
 namespace Hand
 
-variable [ScoreAPI] {E : Hand s D} {a : ℝ} {m : Set (Bid s D)}
+variable {E : Hand s D} {a : ℝ} {m : Set (Bid s D)}
 
-def Safe (E : Hand s D) (a : ℝ) (b : Bid s D) : Prop :=
-  E.floor a b.pile ≤ ↑b.val
+def Safe (E : Hand s D) (a : ℝ) (b : Bid s D) : Prop := E.floor a b.pile ≤ ↑b.val
 
 def Admissible (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
   ∀ l : List (Bid s D), (∀ b ∈ l, b ∈ m) → E.Safe a l.prod
 
 lemma Admissible.safe (h : Admissible E a m) {b : Bid s D} (hb : b ∈ m) : E.Safe a b := by
   simpa using h [b] (by simpa)
-
-lemma Admissible.maximize_within (h : Admissible E a m) {R : Set (Bid s D)}
-    (sub : m ⊆ R) :
-    ∃ n, m ⊆ n ∧ Maximal (fun n => Admissible E a n ∧ n ⊆ R) n := by
-  refine zorn_subset_nonempty {n | Admissible E a n ∧ n ⊆ R} ?_ m ⟨h,sub⟩
-  intro c hc ch ne
-  refine ⟨⋃₀ c, ⟨?_, Set.sUnion_subset fun t ht => (hc ht).2⟩,
-    fun _ ht => Set.subset_sUnion_of_mem ht⟩
-  intro l hl
-  have : ∀ b : {b // b ∈ l}, ∃ t : c, b.1 ∈ t.1 := by
-    intro b
-    obtain ⟨t,ht,hb⟩ := hl b.1 b.2
-    exact ⟨⟨t,ht⟩,hb⟩
-  choose f p using this
-  have := ne.coe_sort
-  obtain ⟨t,ht⟩ := ch.directedOn.directed_val.finite_le f
-  exact (hc t.property).1 l fun b hb => ht ⟨b,hb⟩ (p ⟨b,hb⟩)
 
 lemma admissible_range {ι : Type*} (f : ι → Bid s D) :
     Admissible E a (Set.range f) ↔ ∀ l : List ι, Safe E a (l.map f).prod := by
@@ -108,11 +103,10 @@ lemma admissible_range {ι : Type*} (f : ι → Bid s D) :
       exact ⟨i :: k, rfl⟩
 
 /-- Maximal on the full domain. -/
-def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
-  Maximal (Admissible E a) m
+def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop := Maximal (Admissible E a) m
 
 lemma Admissible.maximize (h : Admissible E a m) : ∃ n, m ⊆ n ∧ Full E a n := by
-  simpa [Full] using h.maximize_within (Set.subset_univ m)
+  exact maximal_list_test (fun l : List (Bid s D) => E.Safe a l.prod) h
 
 lemma Full.adm (h : Full E a m) : Admissible E a m := h.1
 
@@ -172,7 +166,6 @@ lemma Full.tight (h : Full E a m) (bad : b ∉ m) :
   · exact q _ (Nat.succ_pos n) _ hc
 
 section
-variable [WidthAPI]
 
 lemma Stage.unsafe_mul (stage : Stage E a)
     (hb : ¬ E.Safe a b) (hc : ¬ E.Safe a c) : ¬ E.Safe a (b * c) := by
@@ -216,7 +209,6 @@ lemma Full.up (h : Full E a m) (hx : (⟨x,u⟩ : Bid s D) ∈ m) (le : u ≤ v)
     (⟨x,v⟩ : Bid s D) ∈ m := by
   simpa using h.swap ((Swap.refl x).mono (sub_nonneg.mpr le)) hx
 
-omit [ScoreAPI] in
 lemma bot_le_of_eps {z : WithBot (Money s.u)} {v : Money s.u} (n : ℕ)
     (h : ∀ ε : ℝ, 0 < ε → z ≤ ↑(v + n • Money.cast s.u ε)) :
     z ≤ ↑v := by
@@ -297,13 +289,12 @@ lemma Full.minimum (stage : Stage E a) (h : Full E a m) (fund : Funded m) (hx : 
 
 /-! ## Prices read from a full menu -/
 
-structure Read (E : Hand s D) (a : ℝ) (m : Set (Bid s D))
-    (f : Pile S D → WithBot (Money s.u)) : Prop where
+structure Read (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) (f : Pile S D → WithBot (Money s.u))
+    : Prop where
   stage : Stage E a
   full : Full E a m
   ne_bot (x : Pile S D) : f x ≠ ⊥ ↔ x.Live
-  mem {x : Pile S D} (hx : x.Live) (v : Money s.u) :
-    (⟨x,v⟩ : Bid s D) ∈ m ↔ f x ≤ ↑v
+  mem {x : Pile S D} (hx : x.Live) (v : Money s.u) : (⟨x, v⟩ : Bid s D) ∈ m ↔ f x ≤ ↑v
 
 lemma Full.read (stage : Stage E a) (h : Full E a m) (fund : Funded m) :
     ∃ f, Read E a m f := by
@@ -346,8 +337,6 @@ lemma swap_zero (r : Read E a m f) (p : E.Swap a x y 0 ∧ E.Swap a y x 0) :
   · simpa using r.swap p.1
   · simpa using r.swap p.2
 
-variable [WidthAPI]
-
 lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
   by_cases h : (x*y).Live
   swap
@@ -376,7 +365,6 @@ lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
     sub_lt_iff_lt_add] at bad
   exact bad.le
 
-omit [WidthAPI] in
 lemma spectator (r : Read E a m f) (hx : x.Spectator) : f x = E.price x := by
   refine le_antisymm ?_ ((r.stage.le x).trans (r.lower x))
   rcases eq_or_ne (f x) ⊥ with h|h
@@ -418,7 +406,6 @@ lemma exists_hand (r : Read E a m f) : ∃ F : Hand s D, F.price = f := by
     exact (r.swap_zero (E.swap_erase a g.pile)).symm
 
 variable {F : Hand s D}
-omit [WidthAPI]
 
 lemma tight (r : Read E a m F.price) : Tight E F a := by
   intro x hx ε hε
@@ -457,7 +444,7 @@ structure Step (E : Hand s D) (a : ℝ) (F : Hand s D) : Prop where
   relay : F.Relay a
   picker : F.Picker
 
-lemma Admissible.extend [WidthAPI] (stage : Stage E a) (adm : Admissible E a m)
+lemma Admissible.extend (stage : Stage E a) (adm : Admissible E a m)
     (fund : ∀ n, m ⊆ n → Full E a n → Funded n) :
     ∃ F, Step E a F ∧ ∀ b ∈ m, F.price b.pile ≤ ↑b.val := by
   obtain ⟨n,sub,h⟩ := adm.maximize

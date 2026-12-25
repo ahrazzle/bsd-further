@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Jet
@@ -13,8 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open Device hiding X
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis Polynomial
 
-variable {S K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 namespace Device
 
@@ -51,11 +51,9 @@ end Device
 
 namespace Jet
 
-abbrev fine (s : S) (b : ℝ) {A : Type} (f : ℕ → A) :=
-  atom s (fun n : ℕ => b*n) f
+abbrev fine (s : S) (b : ℝ) {A : Type} (f : ℕ → A) := atom s (fun n : ℕ => b * n) f
 
-abbrev coarse (s : S) (b : ℝ) {A : Type} (f : Slot → A) :=
-  atom s (fun a => 2*b*a.1) f
+abbrev coarse (s : S) (b : ℝ) {A : Type} (f : Slot → A) := atom s (fun a => 2 * b * a.1) f
 
 lemma encode_le (s : S) {b : ℝ} (hb : b ≤ 0) :
     Le P (coarse s b encode) ((fine s b (fun n => (X:K[X])^n)).bonus (-b)) := by
@@ -72,7 +70,6 @@ lemma encode_le (s : S) {b : ℝ} (hb : b ≤ 0) :
     change 2*b*a.1 + _ ≤ b*n + _
     linarith [mul_le_mul_of_nonpos_left hn' hb]
 
-
 lemma radix_le (s : S) {b : ℝ} (hb : 0 ≤ b) :
     Le P (fine s b (fun n => atPair (radix n))) ((coarse s b (pulse (K:=K))).bonus b) := by
   choose F hF using fun n => decompose (atPair (radix n : K[X]))
@@ -87,7 +84,6 @@ lemma radix_le (s : S) {b : ℝ} (hb : 0 ≤ b) :
   have hn : (n:ℝ) ≤ 2*a.1+1 := by exact_mod_cast (show n ≤ 2*a.1+1 by omega)
   change b*n + _ ≤ 2*b*a.1 + b
   linarith [mul_le_mul_of_nonneg_left hn hb]
-
 
 lemma bill_pair_le (s : S) (D : Device S K[X]) :
     bill P (coarse s 0 (fun r => (read r).comp atPair.toLinearMap)) D ≤
@@ -111,29 +107,27 @@ lemma bill_pair_le (s : S) (D : Device S K[X]) :
       exact (atPair_X_tight P.ultra _).pow P.ultra _ _
     simpa using Real.log_nonpos (v.nonneg _) hl
 
-
-theorem bill_radix (s : S) {b : ℝ} (hb : b ≤ 0) :
-    ∃ r : ℕ → ((Bool → K[X]) →ₗ[K] K),
-      (∀ n p, p.natDegree ≤ n → r n (atPair p) = p.coeff n) ∧
-      ∀ D, bill P (fine s b r) D ≤ bill P (coarse s b read) D := by
+theorem bill_radix (s : S) {b : ℝ} (hb : b ≤ 0)
+    : ∃ r : ℕ → ((Bool → K[X]) →ₗ[K] K),
+      (∀ n p, p.natDegree ≤ n → r n (atPair p) = p.coeff n)
+        ∧ ∀ D, bill P (fine s b r) D ≤ bill P (coarse s b read) D := by
   choose w hw he using reconstruction P.ultra
-  refine ⟨_,he,fun D => ?_⟩
-  apply Device.bill_atom_le P D (fun _ => spot)
-    (fun n i => if i ≤ n then w n i else 0)
+  refine ⟨_, he, fun D => ?_⟩
+  apply Device.bill_atom_le P D (fun _ => spot) (fun n i => if i ≤ n then w n i else 0)
   · intro n f
-    refine ⟨Finset.range (n+1), ?_, fun i hi => ?_⟩
-    · rw [reconstruct,LinearMap.sum_apply]
+    refine ⟨Finset.range (n + 1), ?_, fun i hi => ?_⟩
+    · rw [reconstruct, LinearMap.sum_apply]
       exact Finset.sum_congr rfl fun i hi => by
-        rw [ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hi)),
-          LinearMap.smul_apply,smul_eq_mul,mul_comm]
-    · rw [ite_eq_right (by simpa [Nat.lt_succ_iff] using hi),mul_zero]
+        rw [ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), LinearMap.smul_apply,
+          smul_eq_mul, mul_comm]
+    · rw [ite_eq_right (by simpa [Nat.lt_succ_iff] using hi), mul_zero]
   · intro n i
     split
     case isFalse => simp
     rename_i hi
     intro _
     have hl := Real.log_nonpos (v.nonneg _) (hw n i)
-    have hai : (2:ℝ) * (spot i).1 ≤ n := by
+    have hai : (2 : ℝ) * (spot i).1 ≤ n := by
       dsimp [spot]
-      exact_mod_cast (show 2*(i/2) ≤ n by omega)
+      exact_mod_cast (show 2 * (i / 2) ≤ n by omega)
     linarith [mul_le_mul_of_nonpos_left hai hb]

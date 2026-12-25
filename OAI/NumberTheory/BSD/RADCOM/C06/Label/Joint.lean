@@ -16,15 +16,12 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
-open scoped ENNReal Topology
 open scoped Classical
 
-open scoped RankedRing symmDiff
-
 namespace Label
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-
 
 open MeasurableSpace
 variable {ι : Type*}
@@ -57,8 +54,7 @@ variable (p : ι → R)
 private def Sim (a : Finset ι) (x : ι → Bool) (z : R) : Prop :=
   ∀ i ∈ a, p i * z = if x i then z else 0
 
-variable (hi : ∀ i, IsIdempotentElem (p i))
-  (hc : Pairwise (fun i j ↦ Commute (p i) (p j)))
+variable (hi : ∀ i, IsIdempotentElem (p i)) (hc : Pairwise (fun i j ↦ Commute (p i) (p j)))
 
 include hi hc in
 private lemma eq_of_mul_sim (a : Finset ι) (b c : R)
@@ -120,8 +116,7 @@ private lemma Rep.inter (hb : Rep p s b) (hc' : Rep p t c) : Rep p (s ∩ t) (b 
   simp [ht]
 
 variable (p)
-private def alg : Set (Set (ι → Bool)) :=
-  {s | MeasurableSet s ∧ IsClopen s ∧ ∃ b, Rep p s b}
+private def alg : Set (Set (ι → Bool)) := {s | MeasurableSet s ∧ IsClopen s ∧ ∃ b, Rep p s b}
 
 private lemma bit_mem (i) : bit i ∈ alg p :=
   ⟨measurableSet_bit _, (isClopen_discrete {true}).preimage (continuous_apply i),
@@ -174,11 +169,9 @@ lemma exists_bit [RankedRing R] [CompleteSpace R]
   have hj : s j = ∅ := subset_empty_iff.mp ((ha hj).trans hi.subset)
   exact (hj ▸ g.bot).symm
 
-variable [RankedRing R] [CompleteSpace R]
-  [StandardBorelSpace α] [StandardBorelSpace β]
+variable [RankedRing R] [CompleteSpace R] [StandardBorelSpace α] [StandardBorelSpace β]
 
-private def bits (L : Label R α) (n : ℕ) :=
-  L.event (mapNatBool α ⁻¹' bit n)
+private def bits (L : Label R α) (n : ℕ) := L.event (mapNatBool α ⁻¹' bit n)
 
 omit [CompleteSpace R] in
 private lemma extract (hr : Nontrivial R) (L : Label R α)

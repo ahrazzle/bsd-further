@@ -21,23 +21,24 @@ open Set Filter MeasureTheory Bornology
 namespace OAI.NumberTheory.BSD.RADCOM
 
 /-- Measurable domain induction. -/
-theorem cell_induction {α β : Type*} [MeasurableSpace α]
-    [PseudoMetricSpace β] [MeasurableSpace β] [OpensMeasurableSpace β]
-    {s : Set α} (hs : MeasurableSet s) {f : α → β} (hf : Measurable f)
-    (hb : TotallyBounded (f '' s)) {ε : ℝ} (hε : 0 < ε)
+theorem cell_induction
+    {α β : Type*}
+    [MeasurableSpace α] [PseudoMetricSpace β] [MeasurableSpace β] [OpensMeasurableSpace β]
+    {s : Set α} (hs : MeasurableSet s)
+    {f : α → β} (hf : Measurable f) (hb : TotallyBounded (f '' s))
+    {ε : ℝ} (hε : 0 < ε)
     (P : Set α → Prop)
-    (union : ∀ ⦃a b⦄, a ⊆ s → b ⊆ s → MeasurableSet a → MeasurableSet b →
-      Disjoint a b → P a → P b → P (a ∪ b))
-    (small : ∀ ⦃a⦄, a ⊆ s → MeasurableSet a →
-      (∀ ⦃x⦄, x ∈ a → ∀ ⦃y⦄, y ∈ a → dist (f x) (f y) < ε) → P a) :
-    P s := by
-  obtain ⟨T,hT,h⟩ := Metric.totallyBounded_iff.mp hb (ε / 2) (half_pos hε)
-  suffices ∀ a ⊆ s, MeasurableSet a →
-      (∀ x ∈ a, ∃ t ∈ T, dist (f x) t < ε / 2) → P a by
+    (union : ∀ ⦃a b⦄,
+      a ⊆ s → b ⊆ s → MeasurableSet a → MeasurableSet b → Disjoint a b → P a → P b → P (a ∪ b))
+    (small
+      : ∀ ⦃a⦄, a ⊆ s → MeasurableSet a → (∀ ⦃x⦄, x ∈ a → ∀ ⦃y⦄, y ∈ a → dist (f x) (f y) < ε) → P a)
+    : P s := by
+  obtain ⟨T, hT, h⟩ := Metric.totallyBounded_iff.mp hb (ε / 2) (half_pos hε)
+  suffices ∀ a ⊆ s, MeasurableSet a → (∀ x ∈ a, ∃ t ∈ T, dist (f x) t < ε / 2) → P a by
     apply this _ le_rfl hs
     intro x hx
-    obtain ⟨i,hi,hxi⟩ := mem_iUnion₂.mp (h (mem_image_of_mem _ hx))
-    exact ⟨i,hi,hxi⟩
+    obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.mp (h (mem_image_of_mem _ hx))
+    exact ⟨i, hi, hxi⟩
   clear h
   induction T, hT using Set.Finite.induction_on with
   | empty =>
@@ -56,15 +57,14 @@ theorem cell_induction {α β : Type*} [MeasurableSpace α]
     apply union ha₁ ha₂ (hma.diff hm) (hma.inter hm) disjoint_sdiff_inter
     · apply ih _ ha₁ (hma.diff hm)
       intro x hx
-      obtain ⟨t',rfl|ht,hxt⟩ := hc x hx.1
+      obtain ⟨t', rfl | ht, hxt⟩ := hc x hx.1
       · exact (hx.2 hxt).elim
-      · exact ⟨t',ht,hxt⟩
+      · exact ⟨t', ht, hxt⟩
     · apply small ha₂ (hma.inter hm)
       intro x hx y hy
-      exact (dist_triangle_right _ _ t).trans_lt <| (add_lt_add
-        (show dist _ _ < ε / 2 from hx.2) (show dist _ _ < ε / 2 from hy.2)).trans_eq
+      exact (dist_triangle_right _ _ t).trans_lt <|
+        (add_lt_add (show dist _ _ < ε / 2 from hx.2) (show dist _ _ < ε / 2 from hy.2)).trans_eq
           (add_halves ε)
-
 
 /-- On a short log-shift a bounded thickness need increase only slightly
 to compensate for frequency. -/

@@ -26,8 +26,6 @@ lemma iff_poincare :
   rw [translate, E.pic_theta_add, comp_pic, pic_theta_pt, map_zero,
     add_zero, id_pic, ← add_assoc, sub_smul, one_smul, sub_add_cancel]
 
-variable [CubeLaw]
-
 lemma iff_sub_poincare :
     L.HasDiv d a ↔ L.pic = d • (E.theta F).pic -
       (E.poincare (𝟙 _) (toPt _ ≫ E.points F a)).pic := by
@@ -69,7 +67,7 @@ lemma sum {ι : Type*} {L : ι → Line (E.X F)} {d : ι → ℤ} {a : ι → E.
     exact add (h _ (Finset.mem_insert_self ..))
       (ih fun _ hmem => h _ (Finset.mem_insert_of_mem hmem))
 
-omit [E.Smooth F] [CubeLaw] in
+omit [E.Smooth F] in
 private lemma comp_toPt {X Y : Space F} (f : X ⟶ Y) : f ≫ toPt _ = toPt _ := rfl
 
 lemma pull_int (h : L.HasDiv d a) (n : ℤ) :

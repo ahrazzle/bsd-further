@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.BoxSpec
 public import OAI.NumberTheory.HeckeWeil.Flats.StampSpec
+import OAI.NumberTheory.HeckeWeil.Flats.Euc.Orientation
+import OAI.NumberTheory.HeckeWeil.Flats.Stamp
 
 @[expose] public section
 noncomputable section
@@ -44,9 +47,10 @@ attribute [oom_hint] Base.P_min Base.h_le Base.P_h Base.P_m Base.P_M Base.P_site
 
 attribute [scoped oom_hint] Euc.Frame.le
 
-lemma has_base [Euc.FrameAPI] (hk : 1 ≤ k) (fail : ¬ Euc.Flat (k + 1)) :
+lemma has_base (hk : 1 ≤ k) (fail : ¬ Euc.Flat (k + 1)) :
     Nonempty (Base k M) := by
-  obtain ⟨F, v⟩ := Euc.FrameAPI.orientation k hk fail _ (margin_pos (M := M))
+  have := Transcendence.Schanuel.TensorPrice.Laws.hwAssembled
+  obtain ⟨F, v⟩ := Euc.orientation hk fail (margin_pos (M := M))
   let d := F.h + F.m * F.h
   have md : d < 2 ^ d := Nat.lt_two_pow_self
   let h := 2 ^ d - F.m * F.h
@@ -204,14 +208,13 @@ structure Data (c : Scale) extends Base c.k c.M where
 attribute [oom_hint] Data.colors Data.N_small Data.B₁_small Data.B₂_small
 
 open Filter in
-theorem data_large [Euc.FrameAPI] [Stamp.API]
-    (hk : 1 ≤ k) (fail : ¬ Euc.Flat (k + 1)) :
+theorem data_large (hk : 1 ≤ k) (fail : ¬ Euc.Flat (k + 1)) :
     Scale.Large k fun c => Nonempty (Data c) := by
   unfold Scale.Large
   apply Eventually.of_forall
   intro M
   obtain ⟨g⟩ := has_base (M := M) hk fail
-  obtain ⟨N, _, st⟩ := Stamp.API.stamps g.market
+  obtain ⟨N, _, st⟩ := Stamp.stamps g.market
   filter_upwards [eventually_ge_atTop (g.P ^ ⌜100⌝), eventually_ge_atTop N,
     eventually_ge_atTop (Nat.card g.Color)] with R0 hP hN hC
   obtain ⟨B₁, _, off₁⟩ := st (Demand₁ k) ((2 ^ R0) ^ ⌜1000000000⌝)
@@ -235,7 +238,6 @@ see `capacity`. -/
 def layout : Layout c where
   M := g.F.M
   factor := 2 * (g.h + g.F.m * g.F.h) * (4 * radixD c.M)
-  M_pos := g.F.M_pos
   M_le := by oom
   factor_pos := by oom
   factor_le := by oom [g.P_small, g.P_radix]

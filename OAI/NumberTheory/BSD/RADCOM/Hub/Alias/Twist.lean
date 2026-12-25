@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.PressureIso
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Trans
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
 
 /-!
 # Twisting strong morphisms
@@ -21,7 +23,7 @@ open Sheet Arr Ob
 
 variable {W V : Coh} [W.Strict] [V.Strict]
 
-theorem twist [Strictifier] (F : Strong W V) {g : W.G.Map V.G}
+theorem twist (F : Strong W V) {g : W.G.Map V.G}
     [g.Total] [g.PP] [g.Sym] [g.Strict]
     (α : F.g.Trans g) (i : α.IsIso) (m : α.Monoidal) :
     ∃ F' : Strong W V, F'.toMap.Over g ∧
@@ -43,7 +45,7 @@ theorem twist [Strictifier] (F : Strong W V) {g : W.G.Map V.G}
       rwₒ [Map.ob_mul, m.app_mul, Map.split_id, Map.arr_id, Map.ob_mul,
         F.eta_ob, F.eta_ob, comp_id]
   }
-  obtain ⟨M, z, h, k, -, e⟩ := Strictifier.adjust a
+  obtain ⟨M, z, h, k, -, e⟩ := a.exists_map
   have t (A) (a : W.Bundle A) :
       V.Isom (F.c.ob A) (M.c.ob A) (α.app (W.η.ob A)) :=
     V.isom (F.bundle a) (z.on A) (by wt) (e A)

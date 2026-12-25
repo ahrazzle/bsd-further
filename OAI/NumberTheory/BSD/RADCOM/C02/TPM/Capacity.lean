@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fabric
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Tangent
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Resource
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.IceLimits
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Restrict
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
 /-!
 # Capacity theorem
@@ -18,8 +19,9 @@ open scoped Classical
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Tile
 
 variable {S I : Type} [Fintype I]
-variable (p : Ice S ℚ) (o : S) (f : I → S) (a b : ℕ) (c : ℝ)
-  (h : ∀ k : ℕ, Cap p o f (k*a) (k*b) (k*c))
+variable
+  (p : Ice S ℚ) (o : S) (f : I → S) (a b : ℕ) (c : ℝ)
+  (h : ∀ k : ℕ, Cap p o f (k * a) (k * b) (k * c))
 
 lemma bill_pull {T : Type} (q : Ice (T ⊕ I) ℚ) (g : S → T) :
     bill o f (q.pull (Sum.map g id)) a b = bill (g o) (g ∘ f) q a b := by
@@ -89,28 +91,31 @@ lemma cap_zero : Cap p o f 0 0 0 := by
 public theorem capacity : Capacity := by
   intro K S _ _ m hm p f hd c L h
   let e := Rat.castHom K
-  let p' : Ice S ℚ := Ice.ofPrice (p.price.restrict e (fun x => by simp [OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV_apply]))
+  let p' : Ice S ℚ :=
+    Ice.ofPrice (p.price.restrict e
+      (fun x => by simp [OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV_apply]))
   let n := Nat.card (Sign m)
-  let l := L+1
+  let l := L + 1
   have hl : 0 < l := Nat.succ_pos _
-  have caps (k : ℕ) : Cap p' (f 0) (f ∘ dir) (k*(l*n)) (k*(l*m)) (k*(l*c)) := by
-    rcases k.eq_zero_or_pos with rfl|hk
+  have caps (k : ℕ) : Cap p' (f 0) (f ∘ dir) (k * (l * n)) (k * (l * m)) (k * (l * c)) := by
+    rcases k.eq_zero_or_pos with rfl | hk
     · simpa using cap_zero p' (f 0) (f ∘ dir)
-    rw [← mul_assoc, ← mul_assoc k l, ← mul_assoc (k:ℝ), ← Nat.cast_mul]
+    rw [← mul_assoc, ← mul_assoc k l, ← mul_assoc (k : ℝ), ← Nat.cast_mul]
     intro C D _ _ _ _ hC hD v
     change p.real _ (e ∘ fabric v) ≤ _
     rw [show e ∘ fabric v = fabric (fun i x y => e (v i x y)) by ext; simp [fabric]]
     exact h _ ((Nat.le_succ L).trans (Nat.le_mul_of_pos_left l hk)) _ _ hC hD _
-  obtain ⟨q,w,d⟩ := dual _ _ _ _ _ _ caps (Nat.mul_pos hl Nat.card_pos)
+  obtain ⟨q, w, d⟩ := dual _ _ _ _ _ _ caps (Nat.mul_pos hl Nat.card_pos)
   have flat (x y) : q.dist (.inl (f x)) (.inl (f y)) = dist x y := by
-    rw [d, ← hd, QPrice.dist_eq,QPrice.dist_eq, Ice.ofPrice_width _ (Finset.insert_nonempty ..)]
+    rw [d, ← hd, QPrice.dist_eq, QPrice.dist_eq, Ice.ofPrice_width _ (Finset.insert_nonempty ..)]
   have u := Ice.cube_cost hm q _ flat Sum.inr
-  have eq : Finset.univ.image (star (f 0)) =
-      insert (.inl (f 0)) (Finset.univ.image (Sum.inr (β := Sign m))) := by
+  have eq
+      : Finset.univ.image (star (f 0))
+        = insert (.inl (f 0)) (Finset.univ.image (Sum.inr (β := Sign m))) := by
     ext
-    simp [star,Option.exists,eq_comm]
-  rw [bill,QPrice.pull_width,eq,Nat.cast_mul,Nat.cast_mul] at w
-  apply le_of_mul_le_mul_left _ (show 0 < (l:ℝ) by positivity)
+    simp [star, Option.exists, eq_comm]
+  rw [bill, QPrice.pull_width, eq, Nat.cast_mul, Nat.cast_mul] at w
+  apply le_of_mul_le_mul_left _ (show 0 < (l : ℝ) by positivity)
   simp only [Function.comp_apply] at w
   linear_combination (l * Real.log 2) * u + w
 

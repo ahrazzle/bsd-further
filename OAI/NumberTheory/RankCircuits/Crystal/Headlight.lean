@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 namespace Cab
 variable {k : NF} {I : NSA.Obj.{0}}
@@ -35,7 +34,7 @@ lemma lamp_mul [HFinite I] (w w' : Cab k I) (p) :
     (w*w').lamp p = w.lamp p * w'.lamp p := by standardize; rfl
 lemma lamp_one (p) : (1 : Cab k I).lamp p = 1 := by standardize; rfl
 
-lemma focus [PlaceAPI] (w : Cab k I) {p} (hp : ¬ k.Ram p) (v : k.fin p) (σ : k.Gal) :
+lemma focus (w : Cab k I) {p} (hp : ¬ k.Ram p) (v : k.fin p) (σ : k.Gal) :
     w.lamp p v σ = w.loToHi.lamp p v (k.asHigh v 1 σ) := by
   rw [lamp_apply,lamp_apply,NF.see_high,loToHi_apply]
   rw [show k.asHigh v 1 σ = (k.see v σ).up σ from ?_,NF.Iris.down_up]
@@ -67,7 +66,6 @@ lemma lamp_ok_of_ignites {w : z.Cabs} {p} (hw : w.Ignites p) : z.OkLocal (w.lamp
 lemma lamp_branch (A : z.branch) (p) :
     (Cab.branch A).lamp p = z.atPrime p A := by standardize; rfl
 
-variable [PlaceAPI]
 variable {p : HPrime} {w : z.Cabs}
 
 lemma flies_lamp (hp : ¬ z.k.Ram p) (hw : w.Ignites p) (s m) :

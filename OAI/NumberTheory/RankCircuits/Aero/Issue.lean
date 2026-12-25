@@ -9,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Asset
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 variable {S K A B C : Type} [Field K] {P : Market S K}
@@ -39,22 +40,22 @@ private lemma on_mint (D) :
 /-- Mapping signal algebras. -/
 def issue : Asset P A →+o Asset P B where
   toFun := on g
-  monotone' := fun _ _ h => asset_le fun R => by
-    rw [run_on,run_on]
-    exact run_le_run _ h
+  monotone' := fun _ _ h =>
+    asset_le fun R => by
+      rw [run_on, run_on]
+      exact run_le_run _ h
   map_zero' := by
-    rw [← mint_zero,on_mint,← mint_zero]
+    rw [← mint_zero, on_mint, ← mint_zero]
     exact mint_eq (.refl _) (fun _ _ _ h => h) (fun _ => map_one g) (fun _ => rfl)
   map_add' x y := by
-    obtain ⟨D,rfl⟩ := mint_surj P x
-    obtain ⟨E,rfl⟩ := mint_surj P y
+    obtain ⟨D, rfl⟩ := mint_surj P x
+    obtain ⟨E, rfl⟩ := mint_surj P y
     rw [← mint_prod, on_mint, on_mint, on_mint, ← mint_prod]
     exact mint_eq (.refl _) (fun _ _ _ h => h) (fun _ => map_mul g ..) (fun _ => rfl)
 
 @[simp] lemma issue_mint (D) :
     issue g (mint P D) = mint P (D.map g) :=
   on_mint ..
-
 
 lemma issue_issue (h : B →ₐ[K] C) (x : Asset P A) :
     issue h (issue g x) = issue (h.comp g) x := by
@@ -87,7 +88,6 @@ lemma run_scalar (R : Reader S K A) (D : Device S K) :
     rfl
   · simp
 
-
 lemma scalar_eq (A : Type) [CommSemiring A] [Algebra K A] {D : Device S K}
     {c : ℝ} (h : P.worth D = c) :
     mint P (D.map (algebraMap K A)) = coin c :=
@@ -113,7 +113,6 @@ lemma Stock.add (hx : Stock x) (hy : Stock y) : Stock (x+y) :=
 lemma Stock.issue (hx : Stock x) (g : A →ₐ[K] B) : Stock (issue g x) :=
   ⟨by simpa using OrderHomClass.monotone (Aero.issue g) hx.pos,
    by simpa using OrderHomClass.monotone (Aero.issue g) hx.clone⟩
-
 
 lemma Stock.combine (hx : Stock x) (hy : y ≤ x) (hz : z ≤ x) : y + z ≤ x :=
   (add_le_add hy hz).trans hx.clone

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Universal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Goal
@@ -14,8 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.CT
 
 open C02 Stamp Print
 
-variable {P τ : Type} {ν : P → ℝ}
-  {R : Rhythm ν} {D : Decor τ}
+variable {P τ : Type} {ν : P → ℝ} {R : Rhythm ν} {D : Decor τ}
 
 /-- Family of working printers realizing a venue. -/
 structure Concert (V : Venue R Coord D) where

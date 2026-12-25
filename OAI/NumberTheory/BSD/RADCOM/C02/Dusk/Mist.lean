@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Asset
 
@@ -10,8 +11,7 @@ open Filter Topology OAI.NumberTheory.RankCircuits
 open scoped ENNReal NNReal
 
 section
-variable {A : Type*} [AddCommMonoid A] [PartialOrder A] [Purse A]
-  [IsOrderedAddMonoid A]
+variable {A : Type*} [AddCommMonoid A] [PartialOrder A] [Purse A] [IsOrderedAddMonoid A]
 
 /-- Approximate either way with r cash. -/
 def Close (r : ℝ) (x y : A) := x ≤ y + cash r ∧ y ≤ x + cash r
@@ -32,7 +32,6 @@ lemma Close.eq (h : Close 0 x y) : x = y := by
 lemma Close.mono (h : Close r x y) (le : r ≤ s) : Close s x y :=
   ⟨h.1.trans (add_le_add_right (cash_le_cash le) _),
     h.2.trans (add_le_add_right (cash_le_cash le) _)⟩
-
 
 lemma Close.trans (h : Close r x y) (g : Close s y z) : Close (r+s) x z := by
   rw [Close, map_add]
@@ -57,9 +56,7 @@ lemma Close.cash_pair {c d : ℝ} (h : |c-d| ≤ r) : Close r (cash c : A) (cash
   rw [abs_le] at h
   constructor <;> apply cash_le_cash <;> linarith [h.1,h.2]
 
-
-def haze (x y : A) : ℝ≥0∞ :=
-  ⨅ r : ℝ≥0, ⨅ (_ : Close r x y), ↑r
+def haze (x y : A) : ℝ≥0∞ := ⨅ r : ℝ≥0, ⨅ (_ : Close r x y), ↑r
 
 lemma haze_le_iff {r : ℝ≥0} : haze x y ≤ r ↔ Close r x y := by
   constructor
@@ -87,24 +84,23 @@ lemma haze_add_bound {c : ℝ≥0∞} {z t : A}
   exact le_iInf₂ fun r hr => le_iInf₂ fun s hs => by
     simpa only [ENNReal.coe_add] using h r s hr hs
 
-@[instance_reducible] def mist : EMetricSpace A where
+@[instance_reducible]
+def mist : EMetricSpace A where
   edist := haze
-  edist_self x := le_zero_iff.mp (by
-    simpa using (haze_le_iff (r:=0)).mpr (Close.refl x))
-  edist_comm x y := le_antisymm
-    (haze_bound fun _ h => haze_le_iff.mpr h.symm)
-    (haze_bound fun _ h => haze_le_iff.mpr h.symm)
-  edist_triangle _ _ _ :=
-    haze_add_bound (fun _ _ h g => haze_le_iff.mpr (h.trans g))
+  edist_self x := le_zero_iff.mp (by simpa using (haze_le_iff (r := 0)).mpr (Close.refl x))
+  edist_comm x y :=
+    le_antisymm (haze_bound fun _ h => haze_le_iff.mpr h.symm)
+      (haze_bound fun _ h => haze_le_iff.mpr h.symm)
+  edist_triangle _ _ _ := haze_add_bound (fun _ _ h g => haze_le_iff.mpr (h.trans g))
   eq_of_edist_eq_zero h :=
-    ((haze_le_iff (r:=0)).mp ((show haze _ _ = 0 from h).le.trans bot_le)).eq
+    ((haze_le_iff (r := 0)).mp ((show haze _ _ = 0 from h).le.trans bot_le)).eq
 
 end
 
 section
-variable {ι : Type*} {l : Filter ι} {A : ι → Type*}
-  [∀ i, AddCommMonoid (A i)] [∀ i, PartialOrder (A i)] [∀ i, Purse (A i)]
-  [∀ i, IsOrderedAddMonoid (A i)]
+variable
+  {ι : Type*} {l : Filter ι} {A : ι → Type*} [∀ i, AddCommMonoid (A i)] [∀ i, PartialOrder (A i)]
+  [∀ i, Purse (A i)] [∀ i, IsOrderedAddMonoid (A i)]
 
 instance : EMetricSpace (Fog l A) := mist
 
@@ -117,7 +113,6 @@ lemma edist_real {r : ℝ} (hr : 0 ≤ r) :
   rw [ENNReal.ofReal,edist_le_iff,Real.coe_toNNReal _ hr]
 
 variable {J : Type*} {u : Filter J} {f : J → Fog l A}
-
 
 lemma tendsto_fog :
     Tendsto f u (𝓝 x) ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ j in u, Close ε (f j) x := by
@@ -142,7 +137,6 @@ lemma cauchy_fog [Nonempty J] [SemilatticeSup J] :
     obtain ⟨m,hm⟩ := h r (ENNReal.ofReal_pos.mp r0)
     exact ⟨m,fun _ hi _ hj => lt_of_le_of_lt ((edist_real hr).mpr (hm _ hi _ hj)) re⟩
 
-
 instance : ContinuousAdd (Fog l A) where
   continuous_add := by
     refine continuous_iff_continuousAt.mpr fun z => tendsto_fog.mpr fun ε he => ?_
@@ -163,13 +157,12 @@ instance : OrderClosedTopology (Fog l A) where
     change z.1 ≤ z.2
     apply Purse.closed
     intro ε he
-    obtain ⟨w,hw,ha,hb⟩ := (hz.and_eventually
-      ((tendsto_fog.mp (continuous_fst.tendsto z) _ (half_pos he)).and
-       (tendsto_fog.mp (continuous_snd.tendsto z) _ (half_pos he)))).exists
+    obtain ⟨w, hw, ha, hb⟩ :=
+      (hz.and_eventually ((tendsto_fog.mp (continuous_fst.tendsto z) _ (half_pos he)).and
+        (tendsto_fog.mp (continuous_snd.tendsto z) _ (half_pos he)))).exists
     change w.1 ≤ w.2 at hw
     refine ha.2.trans ((add_le_add_left (hw.trans hb.1) _).trans ?_)
-    rw [add_assoc,← map_add, add_halves]
-
+    rw [add_assoc, ← map_add, add_halves]
 
 lemma close_of {a b : ∀ i, A i} {r : ℝ} (h : ∀ᶠ i in l, Close r (a i) (b i)) :
     Close r (Fog.of l a) (Fog.of l b) := by
@@ -184,7 +177,6 @@ lemma close_out {r s : ℝ} (h : Close r x y) (hs : r < s) :
                   Fog.le_iff.mp h.2 _ (sub_pos.mpr hs)] with i a b
   rw [add_assoc, ← map_add, add_sub_cancel] at a b
   exact ⟨a,b⟩
-
 
 lemma complete_fog {n : ι → ℕ} (hn : Tendsto n l atTop) :
     CompleteSpace (Fog l A) := by
@@ -221,13 +213,12 @@ lemma complete_fog {n : ι → ℕ} (hn : Tendsto n l atTop) :
 
 end
 
-
 section
-variable {S : Scene} {p : Nat.Primes} {A B : Type}
+variable
+  {S : Scene} {p : Nat.Primes} {A B : Type}
   [CommRing A] [Algebra (Cp p) A] [CommRing B] [Algebra (Cp p) B]
 
-instance : CompleteSpace (Asset S p A) :=
-  complete_fog (tendsto_n S p)
+instance : CompleteSpace (Asset S p A) := complete_fog (tendsto_n S p)
 
 @[fun_prop] lemma continuous_issue (g : A →ₐ[Cp p] B) :
     Continuous (issue (S:=S) g) := by
@@ -242,7 +233,6 @@ instance : CompleteSpace (Asset S p A) :=
   continuous_issue _
 
 end
-
 
 lemma token_of_tendsto {I A : Type*} [AddCommMonoid A] [PartialOrder A]
     [TopologicalSpace A] [OrderClosedTopology A] [ContinuousAdd A]

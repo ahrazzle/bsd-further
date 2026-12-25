@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Grade.See
 public import OAI.NumberTheory.EllipticRank.XTR.Cube
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Stage
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 

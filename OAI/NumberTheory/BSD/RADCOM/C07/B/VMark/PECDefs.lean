@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Sound
@@ -19,8 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 variable {T : Tower} {W : Coh}
 
-abbrev specQ (F : Pen T W.C) (v : W.Place) (d : ℝ) (X : HMat ℕ → W.G.Cut) :
-    Pen T W.C :=
+abbrev specQ (F : Pen T W.C) (v : W.Place) (d : ℝ) (X : HMat ℕ → W.G.Cut) : Pen T W.C :=
   (F.red v d).quot (F.spec v d X)
 
 variable [W.Coords] (F : Pen T W.C) (D : Set (HMat ℕ)) (X : HMat ℕ → W.G.Cut)

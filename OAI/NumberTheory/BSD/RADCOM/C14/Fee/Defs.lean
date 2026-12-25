@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Flags
@@ -12,11 +13,9 @@ open scoped BigOperators
 namespace Coh
 variable (W : Coh)
 
-def fee (T : ℝ) (A : W.C.Ob) (X : W.G.Back.Cut) : ℝ :=
-  2 * W.cost A X / (T * W.r A)
+def fee (T : ℝ) (A : W.C.Ob) (X : W.G.Back.Cut) : ℝ := 2 * W.cost A X / (T * W.r A)
 
-def feeF [W.Metric] (T : ℝ) (A : W.C.Ob) (x : W.G.Back.NFlag) : ℝ :=
-  ∫ t, W.fee T A (x.cut t)
+def feeF [W.Metric] (T : ℝ) (A : W.C.Ob) (x : W.G.Back.NFlag) : ℝ := ∫ t, W.fee T A (x.cut t)
 
 def delta {ι : Type*} [Fintype ι] (T : ℝ) (A : W.C.Ob) (X : ι → W.G.Back.Cut) : ℝ :=
   𝔼 i, W.fee T A (X i)
@@ -45,8 +44,7 @@ variable {W : Coh} {ι : Type*} [Fintype ι] (Z : Sector W ι)
 def price (v : W.Place) (T : ℝ) (A : W.C.Ob) (X : ι → W.G.Back.Cut) : ℝ :=
   v.liftPrice T (A * Z.E) (v.bar T (A * Z.E) (Z.sum X)) + W.delta T A X
 
-def priceF [W.Metric] (v : W.Place) (T : ℝ) (A : W.C.Ob)
-    (x : ι → W.G.Back.NFlag) : ℝ :=
+def priceF [W.Metric] (v : W.Place) (T : ℝ) (A : W.C.Ob) (x : ι → W.G.Back.NFlag) : ℝ :=
   ∫ t, Z.price v T A (fun i => (x i).cut t)
 
 end C14.Sector

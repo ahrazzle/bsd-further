@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableTask
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableHigh
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
@@ -74,7 +74,7 @@ local notation "jc" => W.r C - h
 local notation "cyl" => Ob.full (W.η.ob C)
 
 section
-variable [EvalTheory] [KernelTheory] [LocalTheory] {R : Rotation (W.evalBase S) G}
+variable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
 
 private theorem estimate (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) (hh : 0 < B.h) {a} (ha : B.ell ≤ a) :
@@ -161,7 +161,7 @@ private theorem split (hs : B.Split boxes) :
 
 end Split
 
-private theorem stable [EvalTheory] [KernelTheory] [LocalTheory] {R : Rotation (W.evalBase S) G}
+private theorem stable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) :
     len (x w) * h ≤ len (U B w ⊓ x w * cyl) := by
@@ -188,7 +188,7 @@ private theorem stable [EvalTheory] [KernelTheory] [LocalTheory] {R : Rotation (
   rw [eq_sub_of_add_eq (len_val ..), hc.len_U, Cut.len_mul (hx.reg w).le le_rfl, show len cyl = W.r C from rfl]
   linear_combination k
 
-public theorem stableRankTheory [KernelTheory] [LocalTheory] : StableRankTheory where
+public theorem stableRankTheory [KernelTheory] : StableRankTheory where
   le hr _ _ _ _ hc := stable hr hc
 
 end

@@ -105,10 +105,6 @@ theorem Valid.freeze {e : Face → Prop} {F : Face} (h : τ.Valid d)
 section
 variable (τ W A)
 
-@[simp, wt] theorem domain_part (i) : (τ.domain W A).part i = W.X (τ.src i) A := rfl
-
-@[simp, wt] theorem range_part (j) : (τ.range W A).part j = W.X (τ.tgt j) A := rfl
-
 theorem matrix_on :
     τ.matrix W A :ₒ (τ.domain W A).total ⟶ (τ.range W A).total :=
   Stack.mat_on ..

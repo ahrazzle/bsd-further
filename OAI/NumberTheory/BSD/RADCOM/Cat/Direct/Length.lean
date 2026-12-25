@@ -76,6 +76,11 @@ lemma SupIndep.len_sup_of_bot (h : s.SupIndep U) (h0 : len (⊥ : L) = 0) :
     len (s.sup U) = ∑ i ∈ s, len (U i) :=
   h.val_below len le_rfl h0 (fun _ _ _ _ => len_val ..)
 
+lemma len_sup_le_of_bot (h0 : len (⊥ : L) = 0) (s : Finset ι) (U : ι → L) :
+    len (s.sup U) ≤ ∑ i ∈ s, len (U i) :=
+  val_sup_le_below len le_rfl h0 (fun _ _ _ _ => len_val ..)
+    (fun _ _ => h0.ge.trans (len_mono bot_le))
+
 lemma supIndep_of_len_le_of_bot [Strict L] (h0 : len (⊥ : L) = 0)
     (h : ∑ i ∈ s, len (U i) ≤ len (s.sup U)) : s.SupIndep U :=
   supIndep_of_val_le_below len le_rfl h0 (fun _ _ _ _ => len_val ..)
@@ -103,6 +108,10 @@ lemma _root_.Finset.SupIndep.gap_sup (h : s.SupIndep U)
     h.mono (fun i hi => inf_le_left.trans (ha i hi))
   unfold gap
   rw [h.sup_inf_sup ha hb, (h.mono ha).len_sup, hab.len_sup, Finset.sum_sub_distrib]
+
+lemma _root_.Finset.len_sup_le (s : Finset ι) (U : ι → C.Cut) :
+    len (s.sup U) ≤ ∑ i ∈ s, len (U i) :=
+  Finset.len_sup_le_of_bot (Length.charge C).zero s U
 
 lemma _root_.Finset.supIndep_of_len_le [C.Ranked]
     (h : ∑ i ∈ s, len (U i) ≤ len (s.sup U)) : s.SupIndep U :=

@@ -3,7 +3,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.HX.Pin
 public import OAI.NumberTheory.RankCircuits.HX.ObsOrder
-public import OAI.NumberTheory.RankCircuits.HX.Simp
 
 /-!
 # Zones: basic operations

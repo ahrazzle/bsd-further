@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Livery
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Present
@@ -181,28 +182,25 @@ theorem adm_generic (f : S.Arr) :
   rw [(F.arr_on u).src, (F.arr_on u).tgt, label_obj, label_obj, generic_arr]
   exact u.adm
 
-def map : S.Map G where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob X := L.η (label F X)
-  arr := generic F
-  src_arr f := (L.on (adm_generic F f)).src
-  tgt_arr f := (L.on (adm_generic F f)).tgt
-  arr_id' X _ := by
-    obtain ⟨A,rfl⟩ := F.obj_bij.2 X
-    rw [← F.arr_id, generic_arr, label_obj]
-    rfl
-  arr_add' f g h _ _ := by
-    obtain ⟨_, _, u, v, rfl, rfl⟩ := from_par F h
-    rw [← F.arr_add, generic_arr, generic_arr, generic_arr]
-    rfl
-  arr_comp' g f h _ _ _ := by
-    obtain ⟨_,_,u,rfl⟩ := from_any F f
-    obtain ⟨v,hv⟩ := F.full g
-      ⟨h.symm.trans (F.arr_on u).tgt, (obj_label F g.tgt).symm⟩
-    rw [← hv, ← F.arr_comp, generic_arr, generic_arr, generic_arr, arr_comp]
+def map : S.Map G :=
+  Sheet.Map.ofTotal
+    (fun X => L.η (label F X))
+    (generic F)
+    (fun f => (L.on (adm_generic F f)).src)
+    (fun f => (L.on (adm_generic F f)).tgt)
+    (fun X => by
+      obtain ⟨A,rfl⟩ := F.obj_bij.2 X
+      rw [← F.arr_id, generic_arr, label_obj]
+      rfl)
+    (fun f g h => by
+      obtain ⟨_, _, u, v, rfl, rfl⟩ := from_par F h
+      rw [← F.arr_add, generic_arr, generic_arr, generic_arr]
+      rfl)
+    (fun g f h => by
+      obtain ⟨_,_,u,rfl⟩ := from_any F f
+      obtain ⟨v,hv⟩ := F.full g
+        ⟨h.symm.trans (F.arr_on u).tgt, (obj_label F g.tgt).symm⟩
+      rw [← hv, ← F.arr_comp, generic_arr, generic_arr, generic_arr, arr_comp])
 
 theorem faithful : (map F).Faithful := by
   constructor

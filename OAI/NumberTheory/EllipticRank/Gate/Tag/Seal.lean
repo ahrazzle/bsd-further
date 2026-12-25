@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Ink
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Competition
@@ -6,16 +7,12 @@ public import OAI.NumberTheory.EllipticRank.Gate.Tag.Competition
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
-open Theater Frame
 variable {t : Theater} {r : Shard}
 
 open OAI.NumberTheory.RankCircuits.Spectrum
@@ -43,7 +40,7 @@ def Seal (A : t.Item) (x : F.Track (t.Pair r)) :=
   ∀ (i : t.RowLabel r) z,
     A.Ink F (t.area i z) t.face t.edge (t.block i z ∘ x.sig)
 
-lemma Item.Entry.seal [WAPI] (est : Estate t.kit) {A : t.Item} (p : A.Entry r)
+lemma Item.Entry.seal [WAPI] (est : XEstate t.kit) {A : t.Item} (p : A.Entry r)
     (w : p.x.Seat) (l : F.τ.Live F.deck w.note) :
     t.Seal A (F := F) ⟨w.note,w.tuned,l⟩ := by
   have m : A.Marked (fun _ => t.face) (fun _ => t.edge) p.x := fun i z =>
@@ -80,7 +77,7 @@ def Poster (A : t.Item) (x : F.Track (t.Pair r)) :=
       (t.block i z ∘ x.sig)
 
 /-- Publish sum and apply capacity guard. -/
-lemma Poster.fee [WAPI] [PrismAPI] (est : Estate t.kit)
+lemma Poster.fee [WAPI] [PrismAPI] (est : XEstate t.kit)
     {A : t.Item} {x y : F.Track (t.Pair r)} (hx : Poster A x) (hy : Seal A y)
     {b} (lim : t.Limit r A b) : (y+x).H ≤ b + t.eps^16 := by
   have m : A.Manuscript F (fun _ => (t.N:ℝ)^10) (fun _ => t.s^5) (y+x).sig := by

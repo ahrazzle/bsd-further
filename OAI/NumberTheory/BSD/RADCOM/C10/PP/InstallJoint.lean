@@ -23,14 +23,15 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet
 
-theorem Desk.core_eq (d : Desk) (s : Kit) [s.AtomLaw] :
-    d.core s = s.atom d.shade d.atom :=
+theorem Desk.core_eq (d : Desk) (s : Kit) [s.AtomLaw] : d.core s = s.atom d.shade d.atom :=
   inf_eq_left.mpr (s.atom_le ..)
 
-private theorem same_aux (s : Kit) [s.AtomLaw] {I J : Type} [Fintype I] [Fintype J]
+private theorem same_aux
+    (s : Kit) [s.AtomLaw]
+    {I J : Type} [Fintype I] [Fintype J]
     {A : Atom I} {B : Atom J} {f : I ↪ J} {e : AtomEmb f A B} {t : I ↪ ℕ} {t' : J ↪ ℕ}
-    (hc : ∀ i, t' (f i) = t i) (hf : Function.Surjective f) (he : e.Full) (hp : e.Preserving) :
-    s.atom t' B = s.atom t A := by
+    (hc : ∀ i, t' (f i) = t i) (hf : Function.Surjective f) (he : e.Full) (hp : e.Preserving)
+    : s.atom t' B = s.atom t A := by
   have hm : s.boardMap t t' e = (s.board t A).id := by
     change s.boardRetag t (f.trans t') A (e.spr.trans B.tint) (e.ind.trans B.ink) = _
     rw [show f.trans t' = t from Function.Embedding.ext hc,
@@ -49,12 +50,10 @@ namespace Joint
 variable {B : Atom I} {A A' : Atom d.I} (j : d.Joint f B A)
 include j
 
-theorem same (j' : d.Joint f B A') :
-    s.atom d.shade A = s.atom d.shade A' :=
+theorem same (j' : d.Joint f B A') : s.atom d.shade A = s.atom d.shade A' :=
   same_aux s (fun _ => rfl) Function.surjective_id (j'.full_iso j) (j'.preserving_iso j)
 
-theorem canonical :
-    s.atom d.shade A = s.atom d.shade (d.combine f B) :=
+theorem canonical : s.atom d.shade A = s.atom d.shade (d.combine f B) :=
   j.same s (d.joint _ _ j.sep)
 
 end Joint
@@ -64,26 +63,24 @@ namespace Adds
 variable {R : Pins I} {α : R.J ↪ ℕ} {d' : Desk} (k : d.Adds d' f R α)
 include k
 
-theorem core_eq_joint {A} (j : d.Joint f (R.atom (pinTint α)) A) :
-    d'.core s = s.atom d.shade A := by
+theorem core_eq_joint {A} (j : d.Joint f (R.atom (pinTint α)) A)
+    : d'.core s = s.atom d.shade A := by
   rw [d'.core_eq]
   exact same_aux s k.shade_eq k.anc_surj (k.full_jointIso j) (k.preserving_jointIso j)
 
-theorem core_eq :
-    d'.core s = s.atom d.shade (d.combine f (R.atom (pinTint α))) :=
+theorem core_eq : d'.core s = s.atom d.shade (d.combine f (R.atom (pinTint α))) :=
   k.core_eq_joint s k.joint
 
 variable {B : Atom I} {g : I ↪ d'.I}
 
-theorem atom_withPins_joint (hg : f.trans k.anc = g) {A A'}
-    (j' : d'.Joint g B A') (j : d.Joint f (B.withPins R (pinTint α)) A) :
-    s.atom d'.shade A' = s.atom d.shade A :=
-  same_aux s k.shade_eq k.anc_surj
-    (k.full_jointIsoWith j' hg j) (k.preserving_jointIsoWith j' hg j)
+theorem atom_withPins_joint
+    (hg : f.trans k.anc = g)
+    {A A'} (j' : d'.Joint g B A') (j : d.Joint f (B.withPins R (pinTint α)) A)
+    : s.atom d'.shade A' = s.atom d.shade A :=
+  same_aux s k.shade_eq k.anc_surj (k.full_jointIsoWith j' hg j) (k.preserving_jointIsoWith j' hg j)
 
-theorem atom_withPins (hg : f.trans k.anc = g) (hs : Sep (pinTint d'.paint) B.tint) :
-    s.atom d'.shade (d'.combine g B) =
-      s.atom d.shade (d.combine f (B.withPins R (pinTint α))) :=
+theorem atom_withPins (hg : f.trans k.anc = g) (hs : Sep (pinTint d'.paint) B.tint)
+    : s.atom d'.shade (d'.combine g B) = s.atom d.shade (d.combine f (B.withPins R (pinTint α))) :=
   k.atom_withPins_joint s hg (d'.joint _ _ hs) (d.joint _ _ (k.sep_withPins hs))
 
 end Adds
@@ -91,13 +88,15 @@ end Desk
 
 namespace PinSplit.Pair
 
-variable (s : Kit) [s.AtomLaw] {I : Type} [Finite I] {P R Q : Pins I}
-    {t : PinSplit P R Q} {α : R.J ↪ ℕ} {c : Ctx P} {d : Ctx Q} (k : t.Pair α c d)
+variable
+  (s : Kit) [s.AtomLaw]
+  {I : Type} [Finite I]
+  {P R Q : Pins I} {t : PinSplit P R Q} {α : R.J ↪ ℕ} {c : Ctx P} {d : Ctx Q} (k : t.Pair α c d)
 include k
 
-theorem atom_withPins {B : Atom I} (hs : Sep (pinTint d.paint) B.tint) :
-    s.atom d.shade (d.combine d.incl.anc B) =
-      s.atom c.shade (c.combine c.incl.anc (B.withPins R (pinTint α))) :=
+theorem atom_withPins {B : Atom I} (hs : Sep (pinTint d.paint) B.tint)
+    : s.atom d.shade (d.combine d.incl.anc B)
+      = s.atom c.shade (c.combine c.incl.anc (B.withPins R (pinTint α))) :=
   k.adds.atom_withPins s k.incl_anc hs
 
 end PinSplit.Pair

@@ -13,7 +13,6 @@ the prefix; later we use it to peel the base together with that prefix.
 -/
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Function
@@ -28,8 +27,7 @@ lemma ix_injective : Injective (ix (J := J)) :=
   Fin.val_injective.comp (Fintype.equivFin J).injective
 
 /-- Initial segment. -/
-def seg (J : Type) [Fintype J] (n : ℕ) : Finset J :=
-  Finset.univ.filter (ix · < n)
+def seg (J : Type) [Fintype J] (n : ℕ) : Finset J := Finset.univ.filter (ix · < n)
 
 lemma mem_seg {j : J} {n : ℕ} : j ∈ seg J n ↔ ix j < n := by
   simp [seg]
@@ -47,7 +45,7 @@ lemma incl_ne (j : J) (i : prior j) : incl j i ≠ j :=
 def step (j : J) : prior j ⊕ Unit ↪ J where
   toFun := Sum.elim (incl j) (fun _ => j)
   inj' := by
-    rintro (i|⟨⟩) (k|⟨⟩) h
+    rintro (i | ⟨⟩) (k | ⟨⟩) h
     · exact congrArg _ ((incl j).injective h)
     · exact (incl_ne j i h).elim
     · exact (incl_ne j k h.symm).elim
@@ -118,8 +116,7 @@ lemma ratio {I : Type} [Finite I] {M : HMat (I ⊕ Unit)} (h : M.PosDef)
 end Pivot
 open Pivot
 
-theorem pivots_pos (h : S.PosDef) (j : J) : 0 < pivots S j :=
-  div_pos (lead_pos h _) (lead_pos h _)
+theorem pivots_pos (h : S.PosDef) (j : J) : 0 < pivots S j := div_pos (lead_pos h _) (lead_pos h _)
 
 theorem pivots_le_diagonal (h : S.PosDef) (j : J) : pivots S j ≤ S.diagonal j := by
   let M := S.select (step j)
@@ -128,9 +125,10 @@ theorem pivots_le_diagonal (h : S.PosDef) (j : J) : pivots S j ≤ S.diagonal j 
     unfold M
     rw [← HMat.select_inl, HMat.select_select]
     exact det_step h j
-  have hle : M.ul.schur M.ur M.lr ≤ M.lr := HMat.schur_le (by
-    rw [← HMat.select_inl]
-    exact hM.select Sum.inl_injective)
+  have hle : M.ul.schur M.ur M.lr ≤ M.lr :=
+    HMat.schur_le (by
+      rw [← HMat.select_inl]
+      exact hM.select Sum.inl_injective)
   rw [ratio hM hr, ← HMat.select_inr] at hle
   simpa [M, step_inr] using HMat.diagonal_mono hle ()
 
@@ -138,7 +136,7 @@ theorem pivots_le_one (h : S.PosDef) (h' : S ≤ 1) (j : J) : pivots S j ≤ 1 :
   (pivots_le_diagonal h j).trans (by simpa using HMat.diagonal_mono h' j)
 
 theorem prod_pivots (h : S.PosDef) : ∏ j, pivots S j = S.det := by
-  let f (i : ℕ) := leadDet S (i+1) / leadDet S i
+  let f (i : ℕ) := leadDet S (i + 1) / leadDet S i
   have he (n : ℕ) : ∏ i ∈ Finset.range n, f i = leadDet S n := by
     induction n with
     | zero => simp [lead_zero]
@@ -148,15 +146,15 @@ theorem prod_pivots (h : S.PosDef) : ∏ j, pivots S j = S.det := by
   exact ((Fintype.equivFin J).prod_comp (fun i => f i.val)).trans <|
     (Fin.prod_univ_eq_prod_range f _).trans ((he _).trans (lead_card S))
 
-theorem pivots_smul_one {r : ℝ} (hr : 0 ≤ r) (j : J) :
-    pivots (r • 1) j = r := by
-  have h {I : Type} [Finite I] (e : I ↪ J) :
-      ((r • (1 : HMat J)).select e).det = r ^ Nat.card I := by
-    have : (1 : HMat J).select e = 1 := HMat.ext (by
-      rw [HMat.mat_select, HMat.mat_one, HMat.mat_one, QMat.mul_one, QMat.select_mul_adj e.injective])
+theorem pivots_smul_one {r : ℝ} (hr : 0 ≤ r) (j : J) : pivots (r • 1) j = r := by
+  have h {I : Type} [Finite I] (e : I ↪ J)
+      : ((r • (1 : HMat J)).select e).det = r ^ Nat.card I := by
+    have : (1 : HMat J).select e = 1 :=
+      HMat.ext (by
+        rw [HMat.mat_select, HMat.mat_one, HMat.mat_one, QMat.mul_one,
+          QMat.select_mul_adj e.injective])
     rw [HMat.smul_select, this, HMat.det_smul, HMat.det_one, mul_one, abs_of_nonneg hr]
-  change leadDet (r • (1 : HMat J)) (ix j + 1) /
-    ((r • (1 : HMat J)).select (incl j)).det = r
+  change leadDet (r • (1 : HMat J)) (ix j + 1) / ((r • (1 : HMat J)).select (incl j)).det = r
   rw [lead_succ, h, h, Nat.card_sum, (Nat.card_unique : Nat.card Unit = 1), pow_succ]
   rcases hr.eq_or_lt with h | h
   · rw [← h, mul_zero, zero_div]

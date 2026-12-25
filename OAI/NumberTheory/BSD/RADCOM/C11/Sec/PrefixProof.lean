@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Prefix
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.PrefixGlobal
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampLaw
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.CellLocal
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet
@@ -15,13 +17,12 @@ variable {V₁ V₂ V : C.Ob} {d₁ d₂ d : Deg C.Cut ℝ} {f : C.Arr}
 variable (h : PrefixCompat V₁ V₂ V f d₁ d₂ d)
 variable {a b x y : C.Cut} (l : d₁.Segment a b)
 
-noncomputable def edge (h : PrefixCompat V₁ V₂ V f d₁ d₂ d)
-    (a b x : C.Cut) :=
+noncomputable def edge (h : PrefixCompat V₁ V₂ V f d₁ d₂ d) (a b x : C.Cut) :=
   h.cyl₁ a ⊔ (h.cyl₁ b ⊓ h.cyl₂ x)
 
 include h l
 
-variable [C.PureRects] [C.ProductLength] [C.Complete] [Clamp]
+variable [C.PureRects] [C.ProductLength] [C.Complete]
 
 lemma edge_reg (hx : d₂.Reg x) : d.Reg (h.edge a b x) :=
   h.full.sup (h.left l.left) (h.full.inf (h.left l.right) (h.right hx))
@@ -38,7 +39,7 @@ lemma nest (r : d₂.Segment x y) :
   la := le_sup_left
   br := sup_le (h.mono₁ l.le) inf_le_left
 
-omit [C.ProductLength] [C.Complete] [Clamp] in
+omit [C.ProductLength] [C.Complete] in
 lemma edge_eq (hx : d₂.Reg x) :
     h.edge a b x = f.map (a * V₂.full ⊔ b * x) := by
   have hb := h.full₁.le l.right
@@ -53,12 +54,12 @@ include r
 lemma left_clamp {j} (hj : 0 ≤ j) :
     (d.penalizeSeg (h.cyl₂ x) (h.cyl₂ y) j).seg (h.cyl₁ a) (h.cyl₁ b) =
       (d₂.penalizeSeg x y j).slope * d₁.seg a b := by
-  have g := Clamp.penalizeSeg h.full (h.cyl₂ x) (h.cyl₂ y) hj
+  have g := Deg.FullOn.penalizeSeg h.full (h.cyl₂ x) (h.cyl₂ y) hj
   have k := h.outer l
   refine (Nest.whole h.full₁ l).mul
     (Nest.whole g (g.segment k.left k.right k.le)) _ ?_
   intro i hi
-  rw [(Clamp.penalizeSeg g _ _ hi).seg, (Clamp.penalizeSeg h.full₁ _ _ hi).seg, mul_comm]
+  rw [(Deg.FullOn.penalizeSeg g _ _ hi).seg, (Deg.FullOn.penalizeSeg h.full₁ _ _ hi).seg, mul_comm]
   exact h.slope_pen (h.full₁.le l.left) (h.full₁.le l.right)
     (h.full₂.le r.left) (h.full₂.le r.right) hi hj
 
@@ -69,14 +70,21 @@ lemma product :
   intro j hj
   unfold edge
   rw [← Deg.seg_penalizeSeg_project, h.left_clamp l r hj,
-    (Clamp.penalizeSeg h.full₂ _ _ hj).seg, mul_comm]
+    (Deg.FullOn.penalizeSeg h.full₂ _ _ hj).seg, mul_comm]
 
 end PrefixCompat
 
-public theorem prefixCell [Clamp] : PrefixCell where
-  convolution h _ _ _ _ le le' ha hb ha' hb' := by
-    have l := h.full₁.segment ha hb le
-    rw [← h.edge_eq l ha', ← h.edge_eq l hb']
-    exact ⟨h.edge_reg l ha', h.edge_reg l hb', h.product l (h.full₂.segment ha' hb' le')⟩
+/-- Slopes multiply along the final cell of a product. -/
+public theorem PrefixCompat.convolution
+    {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.PureRects] [C.ProductLength] [C.Complete]
+    {V₁ V₂ V : C.Ob} {f} {d₁ d₂ d} (h : PrefixCompat V₁ V₂ V f d₁ d₂ d)
+    {A B A' B'} (le : A ≤ B) (le' : A' ≤ B')
+    (ha : d₁.Reg A) (hb : d₁.Reg B) (ha' : d₂.Reg A') (hb' : d₂.Reg B') :
+    d.Reg (f.map (A * V₂.full ⊔ B * A')) ∧ d.Reg (f.map (A * V₂.full ⊔ B * B')) ∧
+    (d.interval (f.map (A * V₂.full ⊔ B * A')) (f.map (A * V₂.full ⊔ B * B'))).slope =
+      (d₁.interval A B).slope * (d₂.interval A' B').slope := by
+  have l := h.full₁.segment ha hb le
+  rw [← h.edge_eq l ha', ← h.edge_eq l hb']
+  exact ⟨h.edge_reg l ha', h.edge_reg l hb', h.product l (h.full₂.segment ha' hb' le')⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11

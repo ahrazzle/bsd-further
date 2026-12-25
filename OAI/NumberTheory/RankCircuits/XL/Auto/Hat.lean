@@ -16,10 +16,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-- The profinite integers as a product. -/
 abbrev ZHat := ∀ p : Primes, ℤ_[p]
@@ -28,7 +25,6 @@ abbrev ZHat := ∀ p : Primes, ℤ_[p]
 abbrev UnitHat := ∀ p : Primes, ℤ_[p]ˣ
 
 namespace ZHat
-
 
 lemma exists_res (N : ℕ) (h : N ≠ 0) :
     ∃ f : ZHat →+* ZMod N, Continuous f := by
@@ -47,8 +43,7 @@ lemma exists_res (N : ℕ) (h : N ≠ 0) :
 variable (N : ℕ) [NeZero N]
 
 /-- Residue modulo N. -/
-def res : ZHat →+* ZMod N :=
-  (exists_res N (NeZero.ne N)).choose
+def res : ZHat →+* ZMod N := (exists_res N (NeZero.ne N)).choose
 
 lemma continuous_res : Continuous (res N) :=
   (exists_res N (NeZero.ne N)).choose_spec
@@ -147,8 +142,7 @@ lemma continuous_val : Continuous val :=
 variable (N : ℕ) [NeZero N]
 
 /-- Reduction mod N. -/
-def res : UnitHat →* (ZMod N)ˣ :=
-  ((ZHat.res N).toMonoidHom.comp val).toHomUnits
+def res : UnitHat →* (ZMod N)ˣ := ((ZHat.res N).toMonoidHom.comp val).toHomUnits
 
 lemma val_res (u : UnitHat) : (res N u : ZMod N) = ZHat.res N (val u) := rfl
 

@@ -33,7 +33,7 @@ lemma soft_real [Nonempty I] {d : ℝ} (hd : 0 < d) (s : I → ℝ) :
 lemma cloud_dist (x y : Plane) : dist (cloud 1 x) (cloud 1 y) = dist x y := by
   simp [cloud]
 
-variable (f : Fare) [Price.ScoreRules] [WidthRules]
+variable (f : Fare)
 
 lemma score_diagonal {X : Type} [Finite X] {V : View Site X} (hV : V.Separates)
     {s} (hs : V.Score s) {T : X → ℚ} (x : I → X) (a b : Site)
@@ -51,14 +51,13 @@ lemma score_diagonal {X : Type} [Finite X] {V : View Site X} (hV : V.Separates)
   simp [width_pair]
   congr! 1
 
-variable [Nonempty I] [Law.VolRules]
+variable [Nonempty I]
 
 private abbrev signal (s : I → ℝ) : QBox Unit I where
   C := I
   s := s
   col i _ j := if j = i then 1 else 0
 
-omit [Price.ScoreRules] [WidthRules] [Law.VolRules] in
 private lemma full_signal (s : I → ℝ) : (signal s).Full := by
   obtain ⟨i⟩ := ‹Nonempty I›
   exact full_iff.mpr fun b hb _ => by simpa [signal] using hb i i
@@ -133,10 +132,11 @@ open scoped Classical
 
 variable {A E : Type} {x y : QBox A E}
 
-/-- Each row is individually lit up: we can make a column
-at score 0 with a slice singling it out. -/
-def Lit (x : QBox A E) : Prop :=
-  ∀ a : A, ∃ v, x.Has v 0 ∧ ∃ i, ∀ b, v b i = if b = a then 1 else 0
+/--
+Each row is individually lit up: we can make a column
+at score 0 with a slice singling it out.
+-/
+def Lit (x : QBox A E) : Prop := ∀ a : A, ∃ v, x.Has v 0 ∧ ∃ i, ∀ b, v b i = if b = a then 1 else 0
 
 lemma Lit.mono (hx : x.Lit) (h : x ≤ y) : y.Lit :=
   fun a => (hx a).imp fun _ hv => ⟨hv.1.mono h, hv.2⟩
@@ -153,7 +153,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 open OAI.NumberTheory.HeckeWeil T Real QBox
 open scoped Classical
 
-lemma w_add_units [Price.ScoreRules] [WidthRules] [Law.VolRules] (f : Fare)
+lemma w_add_units (f : Fare)
     {A E : Type} [Fintype A] [Nonempty A] [Fintype E] {x : QBox A E} (hx : x.Lit) (s : ℝ) :
     f.w (x.concat ((units A E).shift s)) ≤
       f.w x + f.h * ((Fintype.card E : ℝ)^2 * exp (s / f.h)) := by

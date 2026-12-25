@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Matrix
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Compression
@@ -26,11 +27,9 @@ lemma infM_zsmul [AddCommGroup R] (x : Port S A) (M : Matrix A A R) (z : ℤ) :
 
 variable {m : ℕ}
 
-def half (m : ℕ) : Port (Fin (2*m)) (Fin m) :=
-  (full (twinEquiv m).symm).sub snd
+def half (m : ℕ) : Port (Fin (2 * m)) (Fin m) := (full (twinEquiv m).symm).sub snd
 
-def coin (m : ℕ) : Port (Fin (2*m)) Bool :=
-  (full (twinEquiv m).symm).sub fst
+def coin (m : ℕ) : Port (Fin (2 * m)) Bool := (full (twinEquiv m).symm).sub fst
 
 lemma coin_orth_half (m : ℕ) : (coin m).Orth (half m) :=
   fst_orth_snd.inside _
@@ -43,8 +42,7 @@ lemma half_fst [Zero R] (N : Bool → Matrix (Fin m) (Fin m) R) (i j : Fin m) :
 variable [Fintype S] [DecidableEq S] [Ring R]
 
 /-- Twisted shift defect on a port. -/
-def portDefect (x : Port S (Fin m)) (L M : ℤ → R) (t : S → ℤ) :
-    Matrix S S R :=
+def portDefect (x : Port S (Fin m)) (L M : ℤ → R) (t : S → ℤ) : Matrix S S R :=
   let E := icast R (x.vary (fun s => shiftM m (t s)))
   diagonal (fun s => M (x.get s + t s)) * E * diagonal (fun s => L (x.get s)) - E
 
@@ -66,26 +64,25 @@ private lemma cut (m : ℕ) :
 
 def coinShift (m : ℕ) (b : Bool) : ℤ := if b then 0 else m
 
-theorem portDefect_compression (x : Port S (Fin (2*m))) (t : ℤ) :
-    ∃ A B : Matrix S S ℤ,
-    ∀ {R : Type u} [Ring R] {L M : ℤ → R},
-      IsMahler (m+1) L → IsMahler (m+1) M → (∀ z, M z * L z = 1) →
-      denom (2*m) • portDefect x L M (fun _ => t) =
-        icast R A * portDefect (x.sub (half m)) L M
-          (fun s => coinShift m ((x.sub (coin m)).get s)) * icast R B := by
-  obtain ⟨C,hC⟩ := cut.{u} m
-  obtain ⟨B,hB⟩ := twistDefect_compression.{u} m
-  obtain ⟨A,hA⟩ := hB t
-  refine ⟨x.infM (A*C), x.infM (Cᵀ*B), ?_⟩
+theorem portDefect_compression (x : Port S (Fin (2 * m))) (t : ℤ)
+    : ∃ A B : Matrix S S ℤ, ∀ {R : Type u} [Ring R] {L M : ℤ → R},
+      IsMahler (m + 1) L → IsMahler (m + 1) M → (∀ z, M z * L z = 1)
+        → denom (2 * m) • portDefect x L M (fun _ => t)
+          = icast R A
+            * portDefect (x.sub (half m)) L M (fun s => coinShift m ((x.sub (coin m)).get s))
+            * icast R B := by
+  obtain ⟨C, hC⟩ := cut.{u} m
+  obtain ⟨B, hB⟩ := twistDefect_compression.{u} m
+  obtain ⟨A, hA⟩ := hB t
+  refine ⟨x.infM (A * C), x.infM (Cᵀ * B), ?_⟩
   intro R _ L M hL hM hinv
   simp only [portDefect_vary, sub_get]
   let D b := twistDefect m L M (coinShift m b)
   let DA a := D ((coin m).get a)
-  rw [show x.vary (fun _ => twistDefect _ L M t) = x.infM _ from rfl,
-      x.vary_sub_vary (half m) DA,
-      infM_icast, infM_icast, infM_zsmul, ← infM_mul, ← infM_mul]
+  rw [show x.vary (fun _ => twistDefect _ L M t) = x.infM _ from rfl, x.vary_sub_vary (half m) DA,
+    infM_icast, infM_icast, infM_zsmul, ← infM_mul, ← infM_mul]
   apply congrArg
-  rw [hA hL hM hinv,icast_mul,icast_mul]
+  rw [hA hL hM hinv, icast_mul, icast_mul]
   have he : icast R C * (half m).vary DA * icast R Cᵀ = twistDefect m L M m := by
     rw [hC]
     ext i j

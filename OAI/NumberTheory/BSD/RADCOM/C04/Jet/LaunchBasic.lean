@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Launch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -13,8 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open Set Find OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)}
-    {W R : ℝ} {k : ℕ} {s : Sim E g} {c : Color E}
+variable
+  {T : First} {E : Curve} {g : ℕ}
+  {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ} {s : Sim E g} {c : Color E}
 
 namespace Page.Initial
 

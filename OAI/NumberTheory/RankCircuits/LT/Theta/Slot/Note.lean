@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Tremolo
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Sustain
@@ -21,7 +22,8 @@ open Auto GL2 MeasureTheory
 open scoped ComplexOrder
 variable (v : Spot K r)
 
-@[no_expose] def ping (d : v.F) (y x : t.J v) := v.ψ (- t.cross v y x / d)
+@[no_expose]
+def ping (d : v.F) (y x : t.J v) := v.ψ (- t.cross v y x / d)
 
 lemma ping_def (d : v.F) (y x : t.J v) :
     t.ping v d y x = v.ψ (- t.cross v y x / d) := by rfl
@@ -42,8 +44,8 @@ lemma ping_add (d : v.F) (y x z : t.J v) :
     t.ping v d y (x+z) = t.ping v d y x * t.ping v d y z := by
   simp only [ping_def,cross_add,neg_add,add_div, AddChar.map_add_eq_mul]
 
-@[no_expose] def whirl (d : v.F) (f : t.J v → ℂ) (y : t.J v) :=
-  ∫ x, t.ping v d y x * f x ∂(t.breath v)
+@[no_expose]
+def whirl (d : v.F) (f : t.J v → ℂ) (y : t.J v) := ∫ x, t.ping v d y x * f x ∂(t.breath v)
 
 lemma whirl_def (d : v.F) (f : t.J v → ℂ) (y : t.J v) :
     t.whirl v d f y = ∫ x, t.ping v d y x * f x ∂(t.breath v) := by rfl
@@ -54,11 +56,11 @@ structure Note where
   cont : Continuous (Function.uncurry play)
   integrable (g : GL2 v.F) : Integrable (play g) (t.breath v)
   play_diagA (u : v.Fˣ) (g : GL2 v.F) (x : t.J v) : play (diagA u * g) x = play g x
-  play_upper (u : v.F) (g : GL2 v.F) (x : t.J v) :
-    play (upper u * g) x = v.ψ (u * t.q v x / (det g : v.F)) * play g x
-  play_lower (u : v.F) (g : GL2 v.F) (y : t.J v) :
-    t.whirl v (det g) (play (lower u * g)) y =
-      v.ψ (-u * t.q v y / (det g : v.F)) * t.whirl v (det g) (play g) y
+  play_upper (u : v.F) (g : GL2 v.F) (x : t.J v)
+    : play (upper u * g) x = v.ψ (u * t.q v x / (det g : v.F)) * play g x
+  play_lower (u : v.F) (g : GL2 v.F) (y : t.J v)
+    : t.whirl v (det g) (play (lower u * g)) y
+      = v.ψ (-u * t.q v y / (det g : v.F)) * t.whirl v (det g) (play g) y
   nonneg (x : t.J v) : 0 ≤ play 1 x
   pos : 0 < play 1 1
 

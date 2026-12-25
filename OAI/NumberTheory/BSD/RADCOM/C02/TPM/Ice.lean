@@ -32,8 +32,7 @@ lemma triv_charge (c : K) :
   rw [trivAV_apply]
   split <;> simp
 
-def price : Price p.width (trivAV K) :=
-  p.toPrice (trivAV_ultra K) triv_charge
+def price : Price p.width (trivAV K) := p.toPrice (trivAV_ultra K) triv_charge
 
 def ofPrice {W : Finset S → ℝ} (q : Price W (trivAV K)) : Ice S K :=
   QPrice.ofPrice q le_rfl triv_charge
@@ -64,7 +63,7 @@ lemma radius (L : Layout I X) (T) (f : I → S) (z : S) :
   simpa [Layout.map_const, atom] using (abs_le.mp (p.move L T f (fun _ => z))).2
 
 def Between (t : ℝ) (x y z : S) : Prop :=
-  p.dist x z = t * p.dist x y ∧ p.dist z y = (1-t) * p.dist x y
+  p.dist x z = t * p.dist x y ∧ p.dist z y = (1 - t) * p.dist x y
 
 lemma refl (t : ℝ) (x : S) : p.Between t x x x := by simp [Between, dist_self]
 

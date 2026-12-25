@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Realization
@@ -124,8 +125,8 @@ lemma quantile {a b : ℝ} (hab : a ≤ b) (E : Ioc a b → Set Ω)
 
 /-! ## Prefix rectangles -/
 
-@[expose] public def pairs : Set (Set (ℝ × ℝ)) :=
-  image2 (· ×ˢ ·) (range Iio) (range Iio)
+@[expose]
+public def pairs : Set (Set (ℝ × ℝ)) := image2 (· ×ˢ ·) (range Iio) (range Iio)
 
 public lemma piSystem : IsPiSystem pairs := isPiSystem_Iio.prod isPiSystem_Iio
 
@@ -141,11 +142,9 @@ noncomputable section
 def X (B : Box) (s : Ioc B.lo B.hi) : Box :=
   B.withBand ⟨B.lo, s, s.property.1, (sub_le_sub s.property.2 le_rfl).trans B.small⟩
 
-def Y (B : Box) (t : Ioc 0 B.h) : Box :=
-  ⟨B.band, t, t.property.1.le⟩
+def Y (B : Box) (t : Ioc 0 B.h) : Box := ⟨B.band, t, t.property.1.le⟩
 
-def frame (B : Box) (s : Ioc B.lo B.hi) (t : Ioc 0 B.h) : Box :=
-  ⟨(X B s).band, t, t.property.1.le⟩
+def frame (B : Box) (s : Ioc B.lo B.hi) (t : Ioc 0 B.h) : Box := ⟨(X B s).band, t, t.property.1.le⟩
 
 lemma X_le (B s) : X B s ≤ B := ⟨⟨le_rfl, s.property.2⟩, le_rfl⟩
 lemma Y_le (B t) : Y B t ≤ B := ⟨le_rfl, t.property.2⟩
@@ -226,12 +225,10 @@ lemma prefix_mass (s t) :
   change t * (c.box.hi - s) ≤ _ at u
   linarith only [u]
 
-variable {f : Ω → ℝ × ℝ} (fm : Measurable f)
-    (fs : ∀ᵐ ω ∂μ, f ω ∈ support c.box)
-    (fx : ∀ s : Ioc c.box.lo c.box.hi,
-      {ω | (f ω).1 < s} =ᵐ[μ] event (clock (X c.box s)))
-    (fy : ∀ t : Ioc 0 c.box.h,
-      {ω | (f ω).2 < t} =ᵐ[μ] event (clock (Y c.box t)))
+variable
+  {f : Ω → ℝ × ℝ} (fm : Measurable f) (fs : ∀ᵐ ω ∂μ, f ω ∈ support c.box)
+  (fx : ∀ s : Ioc c.box.lo c.box.hi, {ω | (f ω).1 < s} =ᵐ[μ] event (clock (X c.box s)))
+  (fy : ∀ t : Ioc 0 c.box.h, {ω | (f ω).2 < t} =ᵐ[μ] event (clock (Y c.box t)))
 
 include fm fs fx fy
 

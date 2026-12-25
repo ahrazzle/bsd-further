@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Arena
@@ -59,7 +60,7 @@ theorem collision_of_seed [W.TensorCompat] [Coh.BackLocal] [Impact.{1}] [Nonempt
   rw [← stage.dist_send (b.spark_host ..) (b.spark_host ..),
     b.spark_image h, b.spark_image h, dist_dil b.beta_bounds.1]
   refine (mul_le_mul b.beta_bounds.2 close dist_nonneg (sq_nonneg _)).trans ?_
-  have : 0 < p.P := by money
+  have : 0 < p.P := p.P_pos
   exact le_of_eq (by field_simp)
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Board

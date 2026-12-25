@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Mist.Flux
 public import OAI.NumberTheory.EllipticRank.Apex.Prism.Bins
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -25,9 +24,11 @@ open Mist
 
 variable (B : Beacon A a)
 
-/-- Depth for reading literal input bit; makes vertical valuation target
-range from two to four beats on assigned band. -/
-def depth (i : A.Wire) := (2*beat) / B.T.minima i
+/--
+Depth for reading literal input bit; makes vertical valuation target
+range from two to four beats on assigned band.
+-/
+def depth (i : A.Wire) := (2 * beat) / B.T.minima i
 
 namespace Good
 
@@ -43,7 +44,7 @@ lemma depth_pos (i : A.Wire) : 0 < B.depth i :=
   div_pos (mul_pos (by norm_num) beat_pos) (g.base_pos i)
 
 def band (i : A.Wire) : Band :=
-  ⟨B.T.minima i,2*B.T.minima i,g.base_pos i,by linarith [g.base_pos i]⟩
+  ⟨B.T.minima i, 2 * B.T.minima i, g.base_pos i, by linarith [g.base_pos i]⟩
 
 lemma depth_start (i : A.Wire) : B.depth i * (g.band i).a = 2*beat :=
   div_mul_cancel₀ _ (g.base_pos i).ne'
@@ -71,10 +72,9 @@ variable {d : ℝ}
 /-- Inputs, windows and base threshold for bank. -/
 def desk (hd : 0 < d) : Desk (frame a) A.Wire B.G.Port where
   U := g.area d
-  win i := ⟨((frame a).slab_cell (g.band i)).inter (halo_cell _ hd),
-    g.band i,inter_subset_left⟩
+  win i := ⟨((frame a).slab_cell (g.band i)).inter (halo_cell _ hd), g.band i, inter_subset_left⟩
   tag := B.G.mark
-  d := 2*beat
+  d := 2 * beat
 
 lemma fits (hd : 0 < d) : B.J.Fits (g.desk hd) where
   cover s p hp := by

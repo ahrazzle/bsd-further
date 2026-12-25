@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls]
 variable {X Y : C.Obj} {U V : X.Sub} {B m n k : G.R}
@@ -23,8 +22,6 @@ def Sub.depth (U : X.Sub) (t : G.R) := U.dim - (U.roll t).dim
 
 /-- Self-depth: colength of roll. -/
 def depth (X : C.Obj) (t : G.R) := X.dim - (X.rollIm t).dim
-
-@[legal] theorem legal_depth : Legal (@depth G kx C _) := by unfold depth; legal
 
 theorem Sub.depth_top (t : G.R) : (⊤ : X.Sub).depth t = X.depth t := rfl
 

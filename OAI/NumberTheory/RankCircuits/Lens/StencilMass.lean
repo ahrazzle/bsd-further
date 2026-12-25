@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Coverage
@@ -7,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Lens.Cover
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 namespace HitSide
 variable {n : HitSide} {L H : Slot} {S : HFinset hPrimes}
@@ -83,7 +82,7 @@ private theorem width_of_bracket {d e f v full core V : ℝˢ}
     (gap : full-core ≼ V*e)
     (low : (d-f)*core ≤ v) (high : v ≤ (d+f)*full) :
     v-d*full ≼ V*d*e := by
-  trop +ring [f*core, f*full, d*(full-core)]
+  trop [f*core, f*full, d*(full-core)]
 
 include st
 

@@ -26,12 +26,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
 open CategoryTheory AG.Space
 
-/-- Fill a tuple in the world, at finitely many axes all of the same color.
-Values on other axes are zero. -/
-def atAxes (E : Curve) (a : Color) (t : Finset ℕ) (g : ℕ → (a.curve E).Point KB) :
-    pt KB ⟶ E.world :=
-  Hom.pi fun i => if i ∈ t then
-    (a.curve E).points KB (g i) ≫ E.colorId KB (color i) a else 0
+/--
+Fill a tuple in the world, at finitely many axes all of the same color.
+Values on other axes are zero.
+-/
+def atAxes (E : Curve) (a : Color) (t : Finset ℕ) (g : ℕ → (a.curve E).Point KB)
+    : pt KB ⟶ E.world :=
+  Hom.pi fun i =>
+    if i ∈ t then
+      (a.curve E).points KB (g i) ≫ E.colorId KB (color i) a
+    else
+      0
 
 variable (E : Curve) {a : Color} {t : Finset ℕ} {i : ℕ}
 
@@ -94,29 +99,16 @@ lemma matches_origin (a : Color) (t : Finset ℕ) (v : QRow ℕ) :
 
 variable {E} {v w : QRow ℕ} {P Q : (a.curve E).Point KB} {g : ℕ → (a.curve E).Point KB}
 
-lemma Matches.value (h : E.Matches a t v P g) (hc : ∀ i ∈ t, color i = a)
-    (hv : v.Cols t) {x : pt KB ⟶ E.world}
-    (hx : ∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) =
-      (a.curve E).points KB (g i)) :
-    x ≫ E.row kbI a color v = (a.curve E).points KB P := by
-  obtain ⟨y, hy, he⟩ := h
-  rw [← he, row_of_cols _ _ _ _ hv, Hom.comp_sum, Hom.comp_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hax : x ≫ E.axis KB color i = y ≫ E.axis KB color i := by
-    have hci := hc i hi
-    subst a
-    rw [← E.row_unitRow kbI color i, hx i hi, hy i hi]
-  rw [← Category.assoc, hax, Category.assoc]
-
 /-- A calculation on rows. -/
-structure RowHit (E : Curve) (a : Color) (t : Finset ℕ)
-    (g : ℕ → (a.curve E).Point KB) (v : QRow ℕ) (P : (a.curve E).Point KB) : Prop where
+structure RowHit
+    (E : Curve) (a : Color)
+    (t : Finset ℕ) (g : ℕ → (a.curve E).Point KB) (v : QRow ℕ) (P : (a.curve E).Point KB)
+    : Prop where
   integral : v.Integral True (fun _ => a) color
   cols : v.Cols t
-  value {x : pt KB ⟶ E.world} :
-    (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i)) →
-      x ≫ E.row kbI a color v = (a.curve E).points KB P
+  value {x : pt KB ⟶ E.world}
+    : (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i))
+      → x ≫ E.row kbI a color v = (a.curve E).points KB P
 
 lemma RowHit.matches (h : E.RowHit a t g v P) (hc : ∀ i ∈ t, color i = a) :
     E.Matches a t v P g :=

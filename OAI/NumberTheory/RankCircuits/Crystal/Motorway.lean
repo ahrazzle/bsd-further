@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Chauffeur
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
@@ -51,8 +51,6 @@ lemma mul (h : z.Street s u) (g : z.Street s v) : z.Street s (u*v) :=
 
 lemma counter' (h : z.Street s u) : z.Street s (counter u) := fun _ hp => (h _ hp).counter'
 end Street
-
-variable [PlaceAPI]
 
 /-- Pool action from a cab in low coordinates. -/
 abbrev poolDrive (s : Slot) (w : z.main.Cabs) : (z.Pool s).Aut :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Half
@@ -15,8 +16,8 @@ structure Chips where
   C : Type
   [finite : Fintype C]
   bucket : ℝ → ℂ → C
-  close {w x y} (hx : ‖x‖ ≤ exp w) (hy : ‖y‖ ≤ exp w)
-    (e : bucket w x = bucket w y) : ‖x-y‖ ≤ exp (w-1)
+  close {w x y} (hx : ‖x‖ ≤ exp w) (hy : ‖y‖ ≤ exp w) (e : bucket w x = bucket w y)
+    : ‖x-y‖ ≤ exp (w - 1)
 
 attribute [instance] Chips.finite
 
@@ -51,7 +52,8 @@ def chips := has_chips.some
 
 def Chip (z : Zoom K) := Bool × Bool × ({σ : Arch K // z.active σ} → chips.C)
 
-noncomputable instance [NumberField K] (z : Zoom K) : Fintype (Chip z) := by unfold Chip; exact Fintype.ofFinite _
+noncomputable instance [NumberField K] (z : Zoom K) : Fintype (Chip z) := by
+  unfold Chip; exact Fintype.ofFinite _
 
 lemma focus_count [NumberField K] (σ : Arch K) :
     Fintype.card (Chip (.focus σ)) = 4 * Fintype.card chips.C := by
@@ -110,14 +112,13 @@ lemma peel_one (z : Zoom K) (w : ℝ) (p : K) :
 structure Strip (z : Zoom K) (n : ℕ) (w : ℝ) where
   c : Fin n → Chip z → K
   tag : Fin n → K → Chip z
-  size i j : z.Bound (w-i.val) (c i j)
+  size i j : z.Bound (w - i.val) (c i j)
 
 namespace Strip
 
 variable {z : Zoom K} {w : ℝ} {n : ℕ}
 
-def error (s : Strip z n w) (x : K) : K :=
-  x - ∑ i, s.c i (s.tag i x)
+def error (s : Strip z n w) (x : K) : K := x - ∑ i, s.c i (s.tag i x)
 
 lemma peel (z : Zoom K) (w : ℝ) (p : Fin n → K) :
     ∃ s : Strip z n w, ∀ x, z.Bound w x →
@@ -150,8 +151,7 @@ lemma peel (z : Zoom K) (w : ℝ) (p : Fin n → K) :
     · exact fun h => e' (.inl (e _ h))
 
 open scoped Classical in
-def bit (s : Strip z n w) (i : Fin n) (j : Chip z) (x : K) : ℤ :=
-  if j = s.tag i x then 1 else 0
+def bit (s : Strip z n w) (i : Fin n) (j : Chip z) (x : K) : ℤ := if j = s.tag i x then 1 else 0
 
 lemma bits (s : Strip z n w) (i j x) : s.bit i j x = 0 ∨ s.bit i j x = 1 := by
   unfold bit

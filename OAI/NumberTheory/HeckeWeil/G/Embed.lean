@@ -64,32 +64,6 @@ abbrev refl (W : Web F) : Emb W W where
   ten _ _ := rfl
   act _ _ := rfl
 
-abbrev trans (e : Emb W V) (j : Emb V U) : Emb W U where
-  map x := j (e x)
-  zero _ := by simp
-  dist _ _ := by simp
-  ten _ _ := by rw [e.ten, j.ten]
-  act _ _ := by rw [e.act, j.act]
-
-/-- Pulling back an embedding. -/
-abbrev pull {G : Frame} (e : Emb W V) (r : Recode G F) :
-    Emb (W.pull r) (V.pull r) where
-  map x := e x
-  zero _ := e.zero _
-  dist := e.dist
-  ten := by
-    intro A B x y
-    exact (e.act (r.zip A B) (W.ten x y)).trans (congrArg _ (e.ten x y))
-  act g := e.act (r.map g)
-
-section
-variable {G : Frame} {Y : Web G} {r : Recode F G} (j : Emb W (Y.pull r))
-
-/-- Notation-friendly evaluation of an embedding into a pullback. -/
-abbrev run (x : W A) : Y (r A) := j x
-
-end
-
 /-- Canonical embedding of a subweb. -/
 abbrev sub (W : Web F) (s : ∀ A, Set (W A)) [∀ A, Region.Pointed (s A)] [Subweb s] :
     Emb (W.sub s) W where
@@ -120,10 +94,5 @@ lemma gap (x y : W A) : gap (e x) (e y) = gap x y := by
 
 lemma call (x y : W A) (t) : call (e x) (e y) t = call x y t := by
   rw [AR.call, ← h.shift, h.gap]; rfl
-
-lemma trans [Lat U] {j : Emb V U} (k : Law j) : Law (e.trans j) where
-  inf x y := (congrArg _ (h.inf x y)).trans (k.inf ..)
-  sup x y := (congrArg _ (h.sup x y)).trans (k.sup ..)
-  shift x t := (congrArg _ (h.shift x t)).trans (k.shift ..)
 
 end OAI.NumberTheory.HeckeWeil.G.Emb.Law

@@ -137,8 +137,7 @@ lemma dvd (k : ℕ) (hk : 0 < k) : ∀ᶠ i in U, k ∣ N i :=
   (Ultra.down.eventually (eventually_ge_atTop k)).mono fun _ => Nat.dvd_factorial hk
 
 lemma tends_div (k : ℕ) (hk : 0 < k) : Tendsto (fun i => N i / k) U atTop :=
-  tendsto_atTop.2 (fun n => (tends.eventually (eventually_ge_atTop (n * k))).mono
-    (fun _ => (Nat.le_div_iff_mul_le hk).mpr))
+  (Nat.tendsto_div_const_atTop hk.ne').comp tends
 
 variable [RescaleAPI.{1}] [ResetAPI] (S : Scene ν F)
 

@@ -23,8 +23,8 @@ variable {K : Type} [Field K]
 
 section Shuffle
 
-variable {X Y I I' B : Type} (L : Layout (Ray × I) X) (M : Layout (Ray × I) Y)
-    (p : Ray → Equiv.Perm B)
+variable
+  {X Y I I' B : Type} (L : Layout (Ray × I) X) (M : Layout (Ray × I) Y) (p : Ray → Equiv.Perm B)
 
 lemma shuffle_symm (x : B → X) :
     shuffle L (fun i => (p i).symm) (shuffle L p x) = x := by
@@ -99,13 +99,14 @@ variable (p : Ice S K) {X Y : Type} [Finite X] [Finite Y]
 lemma mono_res {L : Layout S X} {M : Layout S Y} {T U} (h : L.Res T M U) :
     p.real M U ≤ p.real L T := by
   by_cases hu : U = 0
-  · rw [hu,QPrice.real_zero]; exact p.nonneg ..
+  · rw [hu, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real_zero]; exact p.nonneg ..
   have ht := entry_ne.mp ((entry_res.mpr h).ne (entry_ne.mpr hu))
   rw [← WithBot.coe_le_coe, ← p.val_eq_real _ ht, ← p.val_eq_real _ hu]
   exact p.price.val_le_of_res h
 
 def bid : Obj K S → ℝ :=
-  Quotient.lift (fun r => p.real r.lay r.val)
+  Quotient.lift
+    (fun r => p.real r.lay r.val)
     (fun _ _ (h : Raw.Rel _ _) => le_antisymm (p.mono_res h.symm.res) (p.mono_res h.res))
 
 lemma bid_res {x y} (h : Obj.Res x y) : p.bid y ≤ p.bid x := by
@@ -141,7 +142,7 @@ lemma bid_pow {x} (hx : x ≠ 0) (n : ℕ) :
 lemma bid_edge [Nonempty X] (a b : S) :
     p.bid (Raw.edge K a b X).obj = p.dist a b * logsize X := by
   change p.real _ _ = _
-  rw [QPrice.real, QPrice.val_wire]; rfl
+  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, QPrice.val_wire]; rfl
 
 end Ice
 
@@ -178,8 +179,9 @@ namespace Bench
 variable [MetricSpace S] [Zero S] [SMul ℝ S]
 variable {P : Parent S K} (t : Bench P)
 variable {X Y : t.D → Type} [∀ d, Finite (X d)] [∀ d, Finite (Y d)]
-variable {L : ∀ d, Layout (Pages S) (X d)} {T : ∀ d, X d → K}
-    {M : ∀ d, Layout (Pages S) (Y d)} {U : ∀ d, Y d → K}
+variable
+  {L : ∀ d, Layout (Pages S) (X d)} {T : ∀ d, X d → K} {M : ∀ d, Layout (Pages S) (Y d)}
+  {U : ∀ d, Y d → K}
 
 omit [∀ d, Finite (X d)] in
 lemma twist_ne (L : ∀ d, Layout (Pages S) (X d)) :
@@ -282,10 +284,9 @@ lemma twist_single (i : Ray) (h : ∀ d s, s ∈ (M d).supp → s.1 = i) (x) :
     Fintype.prod_equiv (t.perm x.1 d i) _ _ fun b => ?_
   rw [shuffle_single _ _ (h d)]
 
-def unzip :
-    t.A × t.Zone (fun d => X d × Y d) ≃ (t.A × t.Zone X) × t.Zone Y where
-  toFun x := ((x.1,fun d b => (x.2 d b).1),fun d b => (x.2 d b).2)
-  invFun y := (y.1.1,fun d b => (y.1.2 d b,y.2 d b))
+def unzip : t.A × t.Zone (fun d => X d × Y d) ≃ (t.A × t.Zone X) × t.Zone Y where
+  toFun x := ((x.1, fun d b => (x.2 d b).1), fun d b => (x.2 d b).2)
+  invFun y := (y.1.1, fun d b => (y.1.2 d b, y.2 d b))
   left_inv _ := rfl
   right_inv _ := rfl
 

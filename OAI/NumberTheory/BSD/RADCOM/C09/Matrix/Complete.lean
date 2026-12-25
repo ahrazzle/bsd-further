@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Saturation
 import OAI.NumberTheory.BSD.RADCOM.HMat.Reduce
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 @[expose] public noncomputable section
 
@@ -15,7 +17,7 @@ open scoped Quaternion Topology Classical
 namespace Sky
 
 variable {G : QGroup} {a n : ℕ}
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 variable {I : Type} [Finite I]
 
 theorem center_scalar (d : ℝ) : S.center 0 (.scalar d) = max (a * d) 0 :=
@@ -44,78 +46,9 @@ theorem sat_smul_one {d : ℝ} (hd : 0 ≤ d) (i : I) :
     apply HMat.ext
     rw [HMat.mat_smul, HMat.mat_cov, QMat.select_mul_adj (eraseEquiv i).injective,
       HMat.aug, HMat.scalar_eq_smul]
-    hmat
+    hblock
   rw [e]
   exact S.sat_zero_aug _ hd
-
-theorem sat_block_inr {D : HMat I} {i : I} (h : S.Sat D i)
-    {J : Type} [Finite J] (D' : HMat J) :
-    S.Sat (D'.block 0 D) (.inr i) := by
-  apply (S.sat_select _ (Equiv.sumComm I J) (.inl i)).mp
-  rw [HMat.select_sumComm_block, QMat.adj_zero]
-  exact S.sat_block_inl h _
-
-private theorem split_auxiliary (ih : S.Through n) (hn : 2 ≤ n)
-    (D : HMat I) (x : QCol I) (j : I) (d : ℝ)
-    (h : (D.aug x d).PosDef)
-    (hd : ∀ i, i ≠ j → D i j = 0)
-    (hx : ∀ i, i ≠ j → x i () = 0) :
-    S.Sat (D.aug x d) (.inr ()) := by
-  let e := (Equiv.sumAssoc {r // r ≠ j} Unit Unit).symm.trans
-    (Equiv.sumCongr (eraseEquiv j) (Equiv.refl Unit))
-  let B := (HMat.scalar (D.diagonal j)).aug (QMat.scalar (x j ())) d
-  have hd' (i) (hi : i ≠ j) : D j i = 0 := by
-    rw [← HMat.star_apply, hd i hi, star_zero]
-  have he : (D.aug x d).select e = (cutMat D j).block 0 B := by
-    apply HMat.ext_apply
-    rintro (i|⟨⟩|⟨⟩) (k|⟨⟩|⟨⟩) <;>
-      simp [e, cutMat, B]
-    · exact hd i i.2
-    · exact hx i i.2
-    · exact hd' k k.2
-    · exact hx k k.2
-  apply (S.sat_select _ e (.inr (.inr ()))).mp
-  have hp := h.select e.injective
-  rw [he] at hp ⊢
-  have hb := hp.lr
-  rw [HMat.lr_block] at hb
-  exact S.sat_block_inr (ih (by simpa) _ hb _) _
-
-private theorem propagate_pair (ih : S.Through n) (hn : Nat.card I ≤ n+1)
-    {D : HMat I} (hpd : D.PosDef) {i j : I} (hij : i ≠ j)
-    (h : S.Sat D i) (x : QCol I)
-    (hd : ∀ k, k ≠ i → k ≠ j → D k j = 0)
-    (hx : ∀ k, k ≠ i → k ≠ j → x k () = 0) :
-    S.Sat (D + x.cov) j := by
-  have hp := hpd.of_le (le_add_of_nonneg_right x.cov_nonneg)
-  refine S.sat_switch ih hn hp (i := i) ?_ j
-  let j' : {k // k ≠ i} := ⟨j, hij.symm⟩
-  by_cases hn' : 2 ≤ n
-  · let t := (cutMat D i)⁻¹.quad (cutCol x i) + 1
-    have hp0 : ((cutMat D i).aug (cutCol x i) t).PosDef :=
-      (HMat.posDef_aug_iff ..).mpr
-        ⟨hpd.select Subtype.val_injective, lt_add_of_pos_right _ zero_lt_one⟩
-    have ht : 0 < t := HMat.posDef_scalar.mp hp0.lr
-    have ha : 0 < (a : ℝ) := by exact_mod_cast Basic.pos' S
-    refine S.sat_propagate h x (mul_nonneg ht.le ha.le) (fun u hu => ?_)
-    rw [mul_div_cancel_right₀ _ ha.ne']
-    have hle : D ≤ D + u • x.cov :=
-      le_add_of_nonneg_right (smul_nonneg hu.1.le x.cov_nonneg)
-    refine S.split_auxiliary ih hn' _ _ j' _ (hp0.of_le ?_) ?_ ?_
-    · exact (HMat.block_le_block _).mpr ⟨HMat.select_mono _ hle, le_rfl⟩
-    · intro k hk
-      have hj : (k : I) ≠ j := fun he => hk (Subtype.ext he)
-      rw [cutMat, HMat.select_apply]
-      simp [QMat.col_mul_row_apply, j', hd k k.2 hj, hx k k.2 hj]
-    · intro k hk
-      simpa [cutCol] using hx k k.2 (fun he => hk (Subtype.ext he))
-  · have : Subsingleton {k // k ≠ i} :=
-      Finite.card_le_one_iff_subsingleton.mp (by have := card_cut i; omega)
-    apply S.sat_propagate_two hpd h x hij
-    intro r
-    by_cases hr : r = i
-    · exact .inl hr
-    exact .inr (congrArg Subtype.val (Subsingleton.elim ⟨r,hr⟩ j'))
 
 private def Good (x : QCol I) : Prop :=
   ∀ B : HMat I, B.PosDef → ∃ d : ℝ, ∀ D : HMat I, B ≤ D →
@@ -140,7 +73,7 @@ private theorem good_zero : S.Good (0 : QCol I) := by
 
 private def Single (x : QCol I) (i : I) : Prop := ∀ k, k ≠ i → x k () = 0
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 private theorem good_add {p x : QCol I} {i : I} (hp : S.Good p) (hx : Single x i)
     (step : ∀ (D : HMat I) (d : ℝ), (D.aug p d).PosDef →
       S.Sat (D.aug p d) (.inr ()) →
@@ -162,7 +95,9 @@ private theorem good_add {p x : QCol I} {i : I} (hp : S.Good p) (hx : Single x i
       (D - (t • x).cov).aug p d + y.cov := by
     unfold HMat.aug y
     simp only [HMat.scalar_eq_smul]
-    hmat [ht.ne']
+    hblock
+    simp only [qmat_simp, mul_inv_cancel₀ ht.ne', inv_mul_cancel₀ ht.ne', sq]
+    abel
   rw [e]
   refine ⟨hpd.of_le (le_add_of_nonneg_right y.cov_nonneg), step _ _ hpd hs _ ?_⟩
   intro k hk
@@ -174,12 +109,43 @@ private theorem good_single (ih : S.Through n) (hn : Nat.card I ≤ n)
   rw [← zero_add x]
   refine S.good_add S.good_zero hx (fun D d hpd hs y hy => ?_)
   have hn' : Nat.card (I ⊕ Unit) ≤ n+1 := by simpa
-  refine S.propagate_pair ih hn' hpd (i := .inl i) (by simp)
-    (S.sat_switch ih hn' hpd hs _) y ?_ ?_
-  · rintro (k | ⟨⟩) <;> simp
-  · rintro (k | ⟨⟩)
-    · exact fun h _ => hy k (by simpa using h)
-    · simp
+  let j : I ⊕ Unit := .inl i
+  have hs' := S.sat_switch ih hn' hpd hs j
+  refine S.sat_switch ih hn' (hpd.of_le (le_add_of_nonneg_right y.cov_nonneg))
+    (i := j) ?_ _
+  by_cases hn2 : 2 ≤ n
+  · let B := D.aug 0 d
+    let t := (cutMat B j)⁻¹.quad (cutCol y j) + 1
+    have hp : ((cutMat B j).aug (cutCol y j) t).PosDef :=
+      (HMat.posDef_aug_iff ..).mpr
+        ⟨hpd.select Subtype.val_injective, lt_add_of_pos_right _ zero_lt_one⟩
+    have ht : 0 < t := HMat.posDef_scalar.mp hp.lr
+    have ha : 0 < (a : ℝ) := by exact_mod_cast Basic.pos' S
+    refine S.sat_propagate hs' y (mul_nonneg ht.le ha.le) (fun u hu => ?_)
+    rw [mul_div_cancel_right₀ _ ha.ne']
+    -- Deleting i leaves the probe and the new index in an isolated two-by-two block.
+    let e := (Equiv.sumComm (Unit ⊕ Unit) {k // k ≠ i}).trans
+      ((Equiv.sumAssoc _ Unit Unit).symm.trans
+        (Equiv.sumCongr (eraseInl i Unit) (Equiv.refl Unit)))
+    let Z := ((cutMat (B + u • y.cov) j).aug (cutCol y j) t).select e
+    have hle : B ≤ B + u • y.cov :=
+      le_add_of_nonneg_right (smul_nonneg hu.1.le y.cov_nonneg)
+    have hz : Z.PosDef := (hp.of_le ((HMat.block_le_block _).mpr
+      ⟨HMat.select_mono _ hle, le_rfl⟩)).select e.injective
+    have zero : Z.ur = 0 := by
+      apply QMat.ext
+      rintro (⟨⟩|⟨⟩) k <;>
+        simp [Z, B, e, cutMat, cutCol, j, QMat.col_mul_row_apply,
+          show y (.inl k.val) () = 0 from hy k k.2]
+    apply (S.sat_select _ e (.inl (.inr ()))).mp
+    change S.Sat Z _
+    rw [← HMat.block_parts Z, zero]
+    exact S.sat_block_inl (ih (by simpa) _ hz.ul _) _
+  · have : Subsingleton I := Finite.card_le_one_iff_subsingleton.mp (by omega)
+    refine S.sat_propagate_two hpd hs' y (j := .inr ()) (by simp [j]) ?_
+    rintro (k|⟨⟩)
+    · exact .inl (congrArg Sum.inl (Subsingleton.elim k i))
+    · exact .inr rfl
 
 private theorem good_add_single (ih : S.Through n) (hn : Nat.card I ≤ n)
     {p x : QCol I} {i : I} (hp : S.Good p) (hx : Single x i) :

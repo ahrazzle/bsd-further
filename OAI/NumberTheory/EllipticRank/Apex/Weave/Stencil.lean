@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Shape
 public import OAI.NumberTheory.RankCircuits.Spectrum.Test
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -19,8 +18,7 @@ variable {F : Fleet} {G I : Type} [Fintype I]
 namespace Fleet
 
 /-- The retained incidences at an output probe. -/
-def kept (j : F.Entry) (s t : F.Slot) :=
-  ∃ i, s = F.x j.1 i j.2.2 ∧ t = F.y j.1 j.2.1 i
+def kept (j : F.Entry) (s t : F.Slot) := ∃ i, s = F.x j.1 i j.2.2 ∧ t = F.y j.1 j.2.1 i
 
 end Fleet
 
@@ -58,14 +56,16 @@ structure Scores where
   b : F.Entry → C.M → ℝ
   cont_slot (s) : ContinuousOn (a s) (closure (J.D s))
   cont_out (j) : ContinuousOn (b j) (closure (J.Z j))
-  agree : ∀ j s t, Fleet.kept j s t → ∀ p ∈ J.D s, ∀ r ∈ J.D t,
-    a s p + a t r = b j (p+r)
-  gap : ∀ j s t, J.has j s t → ¬ Fleet.kept j s t →
-    ∀ p ∈ J.D s, ∀ r ∈ J.D t, p+r ∈ J.Z j →
-      b j (p+r) + 1 ≤ a s p + a t r
+  agree : ∀ j s t, Fleet.kept j s t → ∀ p ∈ J.D s, ∀ r ∈ J.D t, a s p + a t r = b j (p + r)
+  gap
+    : ∀ j s t,
+      J.has j s t → ¬ Fleet.kept j s t
+        → ∀ p ∈ J.D s, ∀ r ∈ J.D t, p + r ∈ J.Z j → b j (p + r) + 1 ≤ a s p + a t r
 
-/-- Adequate credit certificate. In particular, matrix-product terms
-are present and land inside the output window, and scores pick them out. -/
+/--
+Adequate credit certificate. In particular, matrix-product terms
+are present and land inside the output window, and scores pick them out.
+-/
 structure Good : Prop where
   compact_slot (s) : IsCompact (closure (J.D s))
   compact_out (j) : IsCompact (closure (J.Z j))
@@ -76,8 +76,10 @@ structure Good : Prop where
   wet : F.Wet J.R J.q
   rate (s) : J.R s < C.mass (J.D s)
 
-/-- Compatibility with old-symbol data: coverage by the right windows,
-and full threshold dominates output thresholds. -/
+/--
+Compatibility with old-symbol data: coverage by the right windows,
+and full threshold dominates output thresholds.
+-/
 structure Fits (L : Desk C I G) : Prop where
   cover (s) : ∀ p ∈ closure (J.D s), ∃ i, J.tag s = L.tag i ∧ p ∈ L.U i
   low (j) : J.h j ≤ L.d

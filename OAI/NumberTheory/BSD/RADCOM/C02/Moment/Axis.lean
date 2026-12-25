@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Pressure
 
@@ -64,8 +65,7 @@ private lemma dist_stack (x x' y y') :
   rw [integral_add (i ..) (i ..), integral_const_mul, integral_const_mul]
   ring
 
-private def pole (s : Split W A B C) (t : ℝ) : W A :=
-  s.stack (anchor (-2*t)) 0
+private def pole (s : Split W A B C) (t : ℝ) : W A := s.stack (anchor (-2 * t)) 0
 
 private lemma pole_size (t : ℝ) :
     size (f.see (pole s t)) ^ 2 = s.p * (2*t) ^ 2 := by
@@ -79,7 +79,7 @@ end
 variable [DisplAPI.{1}]
 
 private def diff (z : W A) : ℝ :=
-  s.p * size (f.see (s.proj z)) ^ 2 + (1-s.p) * size (f.see (s.ker z)) ^ 2
+  s.p * size (f.see (s.proj z)) ^ 2 + (1 - s.p) * size (f.see (s.ker z)) ^ 2
 
 private lemma pole_dist {t : ℝ} {z : W A} (hz : InCap (-t) t z) :
     dist (f.see z) (f.see (pole s t)) ^ 2 =
@@ -99,8 +99,7 @@ private lemma pole_dist {t : ℝ} {z : W A} (hz : InCap (-t) t z) :
   unfold diff
   linear_combination -k
 
-private def slope (z : W A) (t : ℝ) : ℝ :=
-  -pair (f.see z) (f.see (pole s t)) / (2*t)
+private def slope (z : W A) (t : ℝ) : ℝ := - pair (f.see z) (f.see (pole s t)) / (2 * t)
 
 private lemma slope_capped {z : W A} (hz : Capped z) :
     Tendsto (slope f s z) atTop (𝓝 (s.p * len (f.see (s.proj z)))) := by
@@ -186,8 +185,8 @@ private lemma proj_le (s : Split W A B C) (axis : Moment.Axis D pt s)
   linear_combination (1/(4*t)) * b
 
 public theorem tilt_len (z : W A) : len (f.see z) = len z := by
-  refine h.left.spanning (fun _ z => len (f.see z) = len z) ?_
-    (fun _ _ hz => h.len_tilt e hz) ?_ ?_ A z
+  refine
+    h.left.spanning (fun _ z => len (f.see z) = len z) ?_ (fun _ _ hz => h.len_tilt e hz) ?_ ?_ A z
   · exact fun _ => isClosed_eq (continuous_len.comp (f.continuous _)) continuous_len
   · intro A B C s axis x hx
     have l := h.proj_le e s axis hx
@@ -196,8 +195,7 @@ public theorem tilt_len (z : W A) : len (f.see z) = len z := by
   · intro A B C s z hz hp
     have k := f.grade s z
     rw [hp, hz] at k
-    have k' : len z = s.p * len (s.proj z) + (1-s.p) * len (s.ker z) :=
-      (Tilt.refl W).grade s z
+    have k' : len z = s.p * len (s.proj z) + (1 - s.p) * len (s.ker z) := (Tilt.refl W).grade s z
     exact mul_left_cancel₀ (sub_pos.mpr s.lt).ne' (add_left_cancel (k.symm.trans k'))
 
 end Pairing

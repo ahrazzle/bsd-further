@@ -23,8 +23,7 @@ variable {a : ℕ} {I : Type} [Fintype I] (S : FrameSet a I)
 /-- The space of fine values. -/
 abbrev Fine := S.Val × Rot a
 
-def frame (l : S.Fine) : QMat (Fin a) I :=
-  l.2.val * l.1.val
+def frame (l : S.Fine) : QMat (Fin a) I := l.2.val * l.1.val
 
 lemma bijective_frame (l : S.Fine) : Function.Bijective (S.frame l).vec := by
   have h : ⇑(S.frame l).vec = (QMat.unitaryCol l.2) ∘ (l.1.val.vec) :=
@@ -60,15 +59,13 @@ lemma read_surjective {z : ℍ} (hz : z ≠ 0) (l : S.Fine) :
   rw [read_apply, hx, QMat.mul_assoc, ← QMat.scalar_mul,
     inv_mul_cancel₀ hz, QMat.scalar_one, QMat.mul_one]
 
-def rough (p : S.Fine × S.Fine) : S.PairVal :=
-  ((p.1.1, p.2.1), p.1.2⁻¹ * p.2.2)
+def rough (p : S.Fine × S.Fine) : S.PairVal := ((p.1.1, p.2.1), p.1.2⁻¹ * p.2.2)
 
 lemma continuous_rough : Continuous S.rough :=
   (continuous_fst.fst.prodMk continuous_snd.fst).prodMk
     (continuous_fst.snd.inv.mul continuous_snd.snd)
 
 lemma measurable_rough : Measurable S.rough := S.continuous_rough.measurable
-
 
 lemma surjective_rough : Function.Surjective S.rough :=
   fun p => ⟨((p.1.1,1),(p.1.2,p.2)), by simp [rough]⟩

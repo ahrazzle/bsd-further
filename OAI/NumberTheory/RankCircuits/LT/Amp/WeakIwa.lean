@@ -62,8 +62,8 @@ private lemma clear (a b : B K r) :
 
 instance : GL.Pivot (B K r) where
   clear g := by
-    obtain ⟨x,y,_,_,e⟩ := clear g.c g.d
-    exact ⟨x,y,(GL.clear_iff ..).mpr e⟩
+    obtain ⟨x, y, _, _, e⟩ := clear g.c g.d
+    exact ⟨x, y, (GL.clear_iff ..).mpr e⟩
 
 end B
 
@@ -87,9 +87,9 @@ private lemma clear :
 
 instance : GL.Pivot (Ade K) where
   clear g := by
-    obtain ⟨_,_,h⟩ := clear (K := K)
-    obtain ⟨x,_,y,_,e⟩ := h g
-    exact ⟨x,y,e⟩
+    obtain ⟨_, _, h⟩ := clear (K := K)
+    obtain ⟨x, _, y, _, e⟩ := h g
+    exact ⟨x, y, e⟩
 
 lemma weak_iwasawa (K : Type) [Field K] [NumberField K] :
     ∃ s : Set (GL2 (Ade K)), IsCompact s ∧

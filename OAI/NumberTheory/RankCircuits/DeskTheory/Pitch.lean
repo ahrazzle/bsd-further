@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Palette
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
 open scoped Topology
 
@@ -20,25 +20,24 @@ variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
 
-
 open Real PNT
 
 structure Pitch where
   η : ℝ
   pos : 0 < η
-  small : η ≤ 1/4
+  small : η ≤ 1 / 4
 
 namespace Pitch
 
 variable (d : Pitch)
 
-def k := 1+d.η
+def k := 1 + d.η
 
 lemma wide : 1 < d.k := lt_add_of_pos_right _ d.pos
 
 lemma kp : 0 < d.k := zero_lt_one.trans d.wide
 
-def δ := log (1+d.η^2)
+def δ := log (1 + d.η ^ 2)
 
 lemma depth : 0 < d.δ := log_pos (lt_add_of_pos_right _ (sq_pos_of_pos d.pos))
 
@@ -47,7 +46,7 @@ lemma depth_le : d.δ ≤ d.η^2 := by
   linarith [log_le_sub_one_of_pos (show 0 < 1+d.η^2 by positivity)]
 
 def tube (t : ℝ) : Band :=
-  ⟨exp t,exp (t+d.δ),exp_pos _,exp_lt_exp.mpr (lt_add_of_pos_right _ d.depth)⟩
+  ⟨exp t, exp (t + d.δ), exp_pos _, exp_lt_exp.mpr (lt_add_of_pos_right _ d.depth)⟩
 
 lemma a (t : ℝ) : (d.tube t).a = exp t := rfl
 
@@ -56,7 +55,7 @@ lemma b (t : ℝ) : (d.tube t).b = exp t * (1+d.η^2) := by
 
 lemma ell (t : ℝ) : (d.tube t).ell = d.δ := by simp [tube,Band.ell_eq]
 
-def bill := 1+d.η^2+d.η/2
+def bill := 1 + d.η ^ 2 + d.η / 2
 
 lemma cost (t : ℝ) : factor (d.tube t) d.k = exp t * d.bill := by
   rw [factor,a,b,k,bill,add_sub_cancel_left]
@@ -100,10 +99,10 @@ lemma cofinite_all {g : Nat.Primes → Prop} (h : ∀ᶠ p in cofinite, g p) (x 
   have : logp p ≤ m := hm ⟨p,np,rfl⟩
   linarith
 
-def lx (a : Band) := log a.a + 2*d.η
-def ly (a : Band) := log a.b - 2*d.η
+def lx (a : Band) := log a.a + 2 * d.η
+def ly (a : Band) := log a.b - 2 * d.η
 
-def sky (a : Band) (t : ℝ) := primesOC (t + -d.ly a) (t + -d.lx a)
+def sky (a : Band) (t : ℝ) := primesOC (t + - d.ly a) (t + - d.lx a)
 
 def soil (a : Band) (t : ℝ) := primesOC (t + d.lx a) (t + d.ly a)
 
@@ -141,8 +140,8 @@ lemma sky_pay (pnt : Basic) (a : Entry K) :
     simp [empty]
 
 def limitPay (η : ℝ) (a : Entry K) : ℝ :=
-  (a.order:ℝ) * max 0
-    (exp (-(log a.band.a + 2*η)) - exp (-(log a.band.b - 2*η))) / (1+η^2+η/2)
+  (a.order : ℝ) * max 0 (exp (-(log a.band.a + 2 * η)) - exp (-(log a.band.b - 2 * η)))
+    / (1 + η ^ 2 + η / 2)
 
 lemma limitPay_zero (a : Entry K) :
     limitPay 0 a = (a.order:ℝ) * a.band.mu := by

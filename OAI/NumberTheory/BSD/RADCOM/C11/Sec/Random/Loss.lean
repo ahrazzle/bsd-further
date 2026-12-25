@@ -1,13 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Eval
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 open C11EC Sheet SectCode OAI.NumberTheory.HeckeWeil.AR Rand Filter Topology
 
-variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg] {V : C.Ob}
-  {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   {X Y : C.Cut}
 
@@ -51,8 +54,6 @@ private lemma loss_to_load {ι κ : Type} [Fintype κ] [Fintype ι] (le : X ≤ 
   rw [show L.deg = G.deg + T.card from rfl, Int.cast_add, Int.cast_natCast] at r
   linarith only [step, r, l']
 
-variable [Clamp]
-
 lemma loss_le_penalizeSeg (le : X ≤ Y) (hx : (δ).Reg X)
     (J : Finset Γ) (H : Twist) {r : ℝ} (hr : 0 ≤ r) :
     let t := (J.card : ℝ) - H.deg - 2
@@ -95,11 +96,9 @@ lemma loss_le_penalizeSeg (le : X ≤ Y) (hx : (δ).Reg X)
   refine le_trans ?_ (g.loss_to_load A _ le _ j inside T (H := U) (by simp [G]) q)
   linarith only [l, mul_le_mul_of_nonneg_right low (Cut.len_nonneg X)]
 
-theorem loss_le_interval (le : X ≤ Y) (hx : (δ).Reg X) (hy : (δ).Reg Y)
-    (J : Finset Γ) (H : Twist) :
-    (S H).loss J X Y ≤ ((δ).interval X Y).H (J.card - (H.deg : ℝ) - 2) :=
-  le_of_add_le_add_right (ge_of_tendsto
-    (Clamp.limit_full (g.delta_fullOn A x) le hx hy _)
+theorem loss_le_interval (le : X ≤ Y) (hx : (δ).Reg X) (hy : (δ).Reg Y) (J : Finset Γ) (H : Twist)
+    : (S H).loss J X Y ≤ ((δ).interval X Y).H (J.card - (H.deg : ℝ) - 2) :=
+  le_of_add_le_add_right (ge_of_tendsto (Deg.FullOn.tendsto_penalty (g.delta_fullOn A x) le hx hy _)
     ((eventually_ge_atTop 0).mono fun _ hr ↦ g.loss_le_penalizeSeg A x le hx J H hr))
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Grid

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Ratline
@@ -10,12 +11,11 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Crystal Deck Port Hearth Dynamo Harp Stencil
@@ -39,15 +39,13 @@ def Clef (l : Low s) (X : z.Z.Pt) (Y : (z.Pool s).Pt)
 
 variable {z} {X : z.Z.Pt} {Y : (z.Pool s).Pt}
 
-variable [z.RichHarp]
-
 lemma BackBeat.riff {m n y r t} (h : z.BackBeat l X Y m n y r t)
     (hr : Hub r) (ht : Hub t) {q} (neck : Neck z.E q)
     (g : z.Guarded X m (q/r^2)) (k : z.Guarded X n (q/t^2)) :
     z.Riff Y y q (z.toot X m (q/r^2)) := by
-  obtain ⟨_,_,_,_,x,b,w,g',k',breeze,rfl⟩ := h
+  obtain ⟨_,_,_,_,x,_,w,g',k',breeze,rfl⟩ := h
   rw [← (g' g).2]
-  exact Exploit.riff ⟨x,b,w,hr,ht,neck,(g' g).1,(k' k).1,breeze⟩
+  exact Exploit.riff ⟨x,w,hr,ht,neck,(g' g).1,(k' k).1,breeze⟩
 
 variable {a b : Duet} (adj : Adjacent a b) {c d : Clocks} {o : RealM} {j : Legs}
 

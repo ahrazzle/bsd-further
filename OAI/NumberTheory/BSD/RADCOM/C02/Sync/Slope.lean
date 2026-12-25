@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Units
 
@@ -22,7 +23,7 @@ section
 variable (R : Rhythm ν)
 
 /-- Simple tail majorant. -/
-def tail (i : ℕ) := R.rate i + 2 * R.rate (i+1)
+def tail (i : ℕ) := R.rate i + 2 * R.rate (i + 1)
 
 lemma tail_nonneg (i : ℕ) : 0 ≤ tail R i :=
   add_nonneg (R.pos _).le (mul_nonneg zero_le_two (R.pos _).le)
@@ -39,7 +40,6 @@ lemma tail_ratio : Tendsto (fun i => tail R i / R.rate i) atTop (𝓝 1) := by
   have h := (R.fast.const_mul 2).const_add 1
   rw [mul_zero, add_zero] at h
   exact h.congr (fun i => by rw [tail, add_div, div_self (R.pos i).ne', mul_div_assoc])
-
 
 lemma rate_small : Tendsto R.rate atTop (𝓝 0) := by
   refine Summable.tendsto_atTop_zero
@@ -75,12 +75,11 @@ def attainable (r : R.Beat → Room S) (z : Broadcast S A) (m : Cue A) : Set ℝ
   {d | ∃ t : ℝ, 0 < t ∧ ∀ᶠ i in atTop, ∀ v j, t*d ≤ (r ⟨i, v, j⟩).pairing z m t}
 
 /-- Common slope. -/
-def slope (r : R.Beat → Room S) (z : Broadcast S A) (m : Cue A) : ℝ :=
-  sSup (attainable r z m)
+def slope (r : R.Beat → Room S) (z : Broadcast S A) (m : Cue A) : ℝ := sSup (attainable r z m)
 
 /-- Zoomed excess. -/
-def excess (r : R.Beat → Room S) (s : ℕ → ℝ)
-    (z : Broadcast S A) (m : Cue A) (t : ℝ) (i : R.Beat) : ℝ :=
+def excess (r : R.Beat → Room S) (s : ℕ → ℝ) (z : Broadcast S A) (m : Cue A) (t : ℝ) (i : R.Beat)
+    : ℝ :=
   ((r i).zoom (s i.i)).pairing z m t - t * slope r z m
 
 open OAI.NumberTheory.RankCircuits

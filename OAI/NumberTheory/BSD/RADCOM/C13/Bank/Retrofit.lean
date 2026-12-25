@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
 public import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Base
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
@@ -189,7 +190,7 @@ theorem dyad {I} (hI : I ⊆ Y d) (n S) :
   exact packet h ha (hI k.2) _ _
 
 omit ha in
-public theorem ok_model [W.TorComplete] [PacketRF.RetrofitTheory] [PacketRF.Transport] :
+public theorem ok_model [JetLaw] :
     Model (model h) s.q d K (Vertical.base v o) o.J where
   eq := ⟨spectator h, rfl, rfl⟩
   full := full h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.MatrixSeed
@@ -28,7 +29,7 @@ namespace Coordinates
 
 abbrev one := Slots.of Unit
 
-variable {s : Seed preadd P} (m : Seed.Model.{1,0,1,1} s)
+variable {s : Seed preadd P} (m : Seed.Model.{1, 0, 1, 1} s)
 
 lemma act_act (f : Route J K) (g : Route I J) (x) :
     m.act f (m.act g x) = m.act (f.comp g) x := m.act_act f g x
@@ -44,12 +45,12 @@ local instance : Module ℚ (m.El one) where
     change m.act (scalar _ 1) x = x
     rw [scalar, one_smul, act_id]
   mul_smul r t x := by
-    change m.act (scalar _ (r*t)) x = m.act (scalar _ r) (m.act (scalar _ t) x)
-    have mul : scalar one (r*t) = (scalar one r).comp (scalar one t) :=
+    change m.act (scalar _ (r * t)) x = m.act (scalar _ r) (m.act (scalar _ t) x)
+    have mul : scalar one (r * t) = (scalar one r).comp (scalar one t) :=
       LinearMap.ext fun y => mul_smul r t y
     rw [act_act, mul]
   add_smul r t x := by
-    change m.act (scalar _ (r+t)) x = _
+    change m.act (scalar _ (r + t)) x = _
     rw [scalar, add_smul, m.act_add]
     rfl
   zero_smul x := by
@@ -127,9 +128,12 @@ def space (h : Fits s c) (u : P I) : Submodule ℚ (I → m.El one) where
   add_mem' := AddSubgroup.add_mem _
   zero_mem' := AddSubgroup.zero_mem _
   smul_mem' r := by
-    rintro _ ⟨x,hx,rfl⟩
-    exact ⟨m.act (scalar I r) x, m.sub_mono (h.stable I r u) (m.act_mem_map _ hx),
-      (coord_act m (scalar I r) x).trans (expand_scalar _ _)⟩
+    rintro _ ⟨x, hx, rfl⟩
+    exact ⟨
+      m.act (scalar I r) x,
+      m.sub_mono (h.stable I r u) (m.act_mem_map _ hx),
+      (coord_act m (scalar I r) x).trans (expand_scalar _ _)
+    ⟩
 
 lemma mem_space (x : m.El I) (u : P I) :
     coord m I x ∈ space m h u ↔ x ∈ m.sub u := by
@@ -180,7 +184,7 @@ lemma space_inf_fin {α : Type} (d : Finset α) (u : α → P I) :
   | insert _ _ _ ih => rw [Finset.inf_insert,space_inf,ih,Finset.inf_insert]
 
 /-- Read the seed model in coordinates. -/
-def realize (m : Seed.Model.{1,0,1,1} s) (h : Fits s c) : Model c where
+def realize (m : Seed.Model.{1, 0, 1, 1} s) (h : Fits s c) : Model c where
   V := m.El one
   read := space m h
   map := s.map
@@ -188,24 +192,24 @@ def realize (m : Seed.Model.{1,0,1,1} s) (h : Fits s c) : Model c where
   read_le := space_le m h
   read_bot I := by
     ext x
-    obtain ⟨x,rfl⟩ := (coord m I).surjective x
+    obtain ⟨x, rfl⟩ := (coord m I).surjective x
     simp [mem_space]
   read_top := space_top m h
   read_inf := space_inf m h
   read_sup {I} u v := by
     apply le_antisymm
-    · rintro _ ⟨x,hx,rfl⟩
+    · rintro _ ⟨x, hx, rfl⟩
       rw [m.sub_sup] at hx
-      obtain ⟨a,ha,b,hb,rfl⟩ := AddSubgroup.mem_sup.mp hx
-      exact Submodule.mem_sup.mpr ⟨_, (mem_space ..).mpr ha,_, (mem_space ..).mpr hb,
-        (map_add (coord m I) a b).symm⟩
+      obtain ⟨a, ha, b, hb, rfl⟩ := AddSubgroup.mem_sup.mp hx
+      exact Submodule.mem_sup.mpr
+        ⟨_, (mem_space ..).mpr ha, _, (mem_space ..).mpr hb, (map_add (coord m I) a b).symm⟩
     · exact sup_le ((space_le ..).mpr le_sup_left) ((space_le ..).mpr le_sup_right)
   read_map := space_map m h
   read_comap := space_comap m h
-  read_perm I J e u := by rw [h.perm,space_map,expand_relabel]
-  read_mix I g u := by rw [h.mix,space_map]
+  read_perm I J e u := by rw [h.perm, space_map, expand_relabel]
+  read_mix I g u := by rw [h.mix, space_map]
   read_stack K I u := by
-    rw [h.stack,space_inf_fin,striped_eq]
+    rw [h.stack, space_inf_fin, striped_eq]
     exact Finset.inf_congr rfl fun _ _ => space_comap ..
 
 end Coordinates
@@ -213,9 +217,9 @@ end Coordinates
 /-- Exact windows and common rectangular operations. -/
 public theorem exactTheory : ExactTheory where
   model win g := by
-    obtain ⟨_,_,_,⟨w⟩⟩ := win
-    obtain ⟨_,pb,h⟩ := w.exists_seed g
-    obtain ⟨m,_⟩ := pb.exists_model
+    obtain ⟨_, _, _, ⟨w⟩⟩ := win
+    obtain ⟨_, pb, h⟩ := w.exists_seed g
+    obtain ⟨m, _⟩ := pb.exists_model
     exact ⟨Coordinates.realize m h⟩
   sync m n s := s.routes m n
 

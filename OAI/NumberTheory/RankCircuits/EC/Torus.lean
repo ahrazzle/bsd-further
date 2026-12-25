@@ -25,8 +25,7 @@ instance : IsAddTorsionFree Z := inferInstanceAs (IsAddTorsionFree (ℝ × ℝ))
 instance : Infinite Z := inferInstanceAs (Infinite (ℝ × ℝ))
 instance : ProperSpace Z := inferInstanceAs (ProperSpace (ℝ × ℝ))
 
-def coord : Z ≃ₗᵢ[ℝ] ℝ × ℝ :=
-  LinearIsometryEquiv.refl _ _
+def coord : Z ≃ₗᵢ[ℝ] ℝ × ℝ := LinearIsometryEquiv.refl _ _
 
 def mk (u v : ℝ) : Z := (u, v)
 
@@ -73,8 +72,7 @@ instance : NormedAddCommGroup Pt :=
 
 namespace Pt
 
-def coord : Pt ≃+ UnitAddCircle × UnitAddCircle :=
-  AddEquiv.refl _
+def coord : Pt ≃+ UnitAddCircle × UnitAddCircle := AddEquiv.refl _
 
 instance : CompactSpace Pt := inferInstanceAs (CompactSpace (UnitAddCircle × UnitAddCircle))
 instance : ConnectedSpace Pt := inferInstanceAs (ConnectedSpace (UnitAddCircle × UnitAddCircle))
@@ -123,7 +121,7 @@ lemma pr_eq_zero_iff (z : Z) :
 
 /-- Lifting to a shortest vector. -/
 def Pt.up (x : Pt) : Z :=
-  let f := AddCircle.equivIco (1 : ℝ) (- (1 / 2))
+  let f := AddCircle.equivIco (1 : ℝ) (-(1 / 2))
   Z.mk (f (Pt.coord x).1) (f (Pt.coord x).2)
 
 @[simp]
@@ -138,10 +136,7 @@ lemma Pt.norm_up (x : Pt) : ‖x.up‖ = ‖x‖ := by
       ‖((AddCircle.equivIco (1 : ℝ) (- (1 / 2)) y).val)‖ ≤ 1 / 2 := by
     let u := AddCircle.equivIco (1 : ℝ) (- (1 / 2)) y
     exact abs_le.mpr ⟨u.property.1, u.property.2.le.trans (by norm_num)⟩
-  have hu : ‖x.up‖ ≤ 1 / 2 := by
-    rw [Z.norm_def]
-    exact max_le (hf _) (hf _)
-  rw [← norm_pr hu, pr_up]
+  rw [← norm_pr ((Z.norm_def _).le.trans (max_le (hf _) (hf _))), pr_up]
 
 @[simp]
 lemma Pt.up_zero : (0 : Pt).up = 0 := by rw [← norm_eq_zero, norm_up, norm_zero]
@@ -206,8 +201,7 @@ def pair : ZMod n × ZMod n →+ Grid n :=
     Pt.coord.symm.toAddMonoidHom.comp (ZMod.toAddCircle.prodMap ZMod.toAddCircle)
   q.codRestrict (grid n) fun (x, y) ↦ by
     rw [mem_grid, ← map_nsmul, Prod.smul_mk]
-    have hh (z : ZMod n) : n • z = 0 := by rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-    rw [hh, hh]
+    simp [nsmul_eq_mul]
     exact map_zero q
 
 lemma coord_pair (x : ZMod n × ZMod n) :

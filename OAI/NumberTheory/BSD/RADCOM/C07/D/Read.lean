@@ -37,7 +37,7 @@ private lemma clip {C : Sheet} [C.Length] {X Y : C.Ob} {p q f : C.Arr}
   rwₒ [sup_comm, ← sm.symm.comap, ← ker_comp, ← epi.len_comp, sub_eq_iff_eq_add,
     len_add_ker, src_comp, hf.src]
 
-variable {r} [Decoder] (hb : r.Built)
+variable {r} (hb : r.Built)
 include hb
 
 
@@ -147,7 +147,7 @@ private lemma masks {f : Film}
     hb.proj_wall ha (axis_step hk hx hx' 0) (axis_dp ha hk hx hx' 0) B u
       (hm.preimage i.measurable_label)
 
-private lemma readout [WallDetTheory] : ∃ f, r.Reads f := by
+public theorem readout [WallDetTheory] : ∃ f, r.Reads f := by
   choose f hf using film_exists hb
   exact ⟨f, {
     agrees := fun ha B u => hf _ (standard hb ha B u)
@@ -155,12 +155,5 @@ private lemma readout [WallDetTheory] : ∃ f, r.Reads f := by
     agrees_extra := fun ht B u => hf 0 (standard_extra hb ht B u)
     proj_extra := fun ht B u _ hm => hb.proj_extra ht B u hm
   }⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Trials.Rig
-
-namespace OAI.NumberTheory.BSD.RADCOM.Trials.Rig
-
-public theorem readThm [Decoder] [WallDetTheory] : ReadThm where
-  read h := readout h
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

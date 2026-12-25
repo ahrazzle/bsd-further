@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 open Square NSA Growth
 open scoped Igneous
 
-set_option synthInstance.maxSize 4096
-
 variable (C : Cabinet)
 
 
@@ -64,7 +62,6 @@ theorem Seed.add (a : Seed E z) (b : Seed E w) : Seed E (z+w) := by
   standardize with a b; rw [map_add]; exact add_mem a b
 theorem Seed.neg (a : Seed E z) : Seed E (-z) := by
   standardize with a; rw [map_neg]; exact neg_mem a
-
 theorem Paint.add (a : Paint E z) (b : Paint E w) : Paint E (z+w) := by
   standardize with a b; rw [map_add]; exact add_mem a b
 theorem Paint.neg (a : Paint E z) : Paint E (-z) := by

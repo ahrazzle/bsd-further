@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Schedule
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Quasi.Orbit
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
-
 
 open PowerSeries _root_.OAI.NumberTheory.RankCircuits.XL.Quasi.Frame
 
@@ -141,18 +141,17 @@ lemma cutoff_zero (fit : ∀ d ≥ h, g.Fits d) (ha : g.Anchor h) (hf : g.Price 
 
 open Filter
 
-theorem capacity (ha : g.Anchor h) {d : ℕ} (hf : g.Price v f d) :
-    ∃ (w : ℕ) (p : Pack), p.Homog v w ∧ p.Irred f := by
-  obtain ⟨r,hr⟩ := eventually_atTop.mp g.fits
+theorem capacity (ha : g.Anchor h) {d : ℕ} (hf : g.Price v f d)
+    : ∃ (w : ℕ) (p : Pack), p.Homog v w ∧ p.Irred f := by
+  obtain ⟨r, hr⟩ := eventually_atTop.mp g.fits
   let n := r + h + d
   have nr : r ≤ n := by unfold n; omega
   have a : g.Anchor n := ha.mono (by unfold n; omega)
-  obtain ⟨w,p,hw,-,-,price,low⟩ :=
-    tentative (hr n nr) a (hf.mono (by unfold n; omega))
+  obtain ⟨w, p, hw, -, -, price, low⟩ := tentative (hr n nr) a (hf.mono (by unfold n; omega))
   have nb : n ≤ boost n := Nat.le_self_pow (by decide) _
   have z := cutoff_zero (fun _ h => hr _ (nr.trans (nb.trans h))) (a.mono nb) price low
-  obtain ⟨q,sub,irr⟩ := Pack.extract z
-  exact ⟨w,q,fun x hx => hw x (sub hx),irr⟩
+  obtain ⟨q, sub, irr⟩ := Pack.extract z
+  exact ⟨w, q, fun x hx => hw x (sub hx), irr⟩
 
 end Gauge
 end OAI.NumberTheory.RankCircuits.XL.Quasi

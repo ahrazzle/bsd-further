@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.AtlasAPI
@@ -24,8 +25,7 @@ variable {W : Coh} {A : W.C.Ob} {u : Ultrafilter ℝ}
 variable {x y x' y' : ℝ → W.G.Cut} {q s : ℝ}
 
 /-- Approximating sequence at vanishing distance. -/
-structure Approximant (W : Coh) (u : Ultrafilter ℝ) (A : W.C.Ob)
-    (x x' : ℝ → W.G.Cut) : Prop where
+structure Approximant (W : Coh) (u : Ultrafilter ℝ) (A : W.C.Ob) (x x' : ℝ → W.G.Cut) : Prop where
   visible : W.VisibleSeq A x
   reg (n) : W.Reg A (x' n)
   close : Tendsto (fun n => dist (x n) (x' n)) u.toFilter (𝓝 0)

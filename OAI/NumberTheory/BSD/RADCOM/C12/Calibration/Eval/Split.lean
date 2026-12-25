@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Axis
@@ -15,9 +16,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Coh Sheet CategoryTheory Filter
 open scoped Quaternion
 
-variable {W D : Coh} {a : ℕ} {I : Type} [Fintype I] {Z Z' : Type*}
-  {c : CalBase W a I Z} {κ : Type*} {p : c.Germ κ}
-  {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
+variable
+  {W D : Coh} {a : ℕ} {I : Type} [Fintype I]
+  {Z Z' : Type*} {c : CalBase W a I Z} {κ : Type*}
+  {p : c.Germ κ} {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
   (T : Tower)
 
 namespace Germ
@@ -34,11 +36,9 @@ lemma swap_width (h : v.Width {3}) : (v.ren swap).Width {1} := by
 
 variable [T.Bridge]
 
-def unaryPen (p : c.Germ κ) (r : κ → Z' → Z) (i : I) (ρ : Setting Z') :=
-  p.pen r (p.unaryE T) i ρ
+def unaryPen (p : c.Germ κ) (r : κ → Z' → Z) (i : I) (ρ : Setting Z') := p.pen r (p.unaryE T) i ρ
 
-def pairPen (p : c.Germ κ) (r : κ → Z' → Z)
-    (i j : I) (ρ τ : Setting Z') (k : κ) :=
+def pairPen (p : c.Germ κ) (r : κ → Z' → Z) (i j : I) (ρ τ : Setting Z') (k : κ) :=
   (p.pairE T i j k).eval {1,3} (p.pairRow r ρ τ k)
 
 variable (i j : I)

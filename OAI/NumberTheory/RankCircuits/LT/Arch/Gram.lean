@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
@@ -33,9 +34,9 @@ namespace Arch
 
 namespace Gram
 
-variable {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X]
-  [OpensMeasurableSpace X] [SecondCountableTopology X]
-  [TopologicalSpace Y]
+variable
+  {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
+  [SecondCountableTopology X] [TopologicalSpace Y]
 variable (μ : Measure X) [IsFiniteMeasure μ] [μ.IsOpenPosMeasure]
 
 lemma compact_closure [CompactSpace Y] (V : Submodule ℂ C(Y,ℂ)) {F : X → C(Y,ℂ)}
@@ -60,7 +61,6 @@ lemma compact_closure [CompactSpace Y] (V : Submodule ℂ C(Y,ℂ)) {F : X → C
     unfold B
     rw [norm_smul, RCLike.norm_conj]
     exact mul_le_mul (db D x) (bd x) (norm_nonneg _) (by positivity)
-
   have van : (∫ x, B A x ∂μ) = 0 := by
     ext y
     obtain ⟨g,hg,e⟩ := hg y
@@ -70,8 +70,7 @@ lemma compact_closure [CompactSpace Y] (V : Submodule ℂ C(Y,ℂ)) {F : X → C
       rw [ContinuousMap.integral_apply (bi D), e t]
       rfl
     have za : A g = 0 := by
-      have : W.mkQL g = 0 := (Submodule.Quotient.mk_eq_zero W).mpr (subset_closure hg)
-      rw [show A g = L (W.mkQL g) by rfl, this, map_zero]
+      simp [A, (Submodule.Quotient.mk_eq_zero W).mpr (subset_closure hg)]
     rw [he, ← A.integral_comp_comm (bi D)] at za
     rw [ContinuousMap.integral_apply (bi A)]
     simpa [B, D, mul_comm, ← integral_conj] using congrArg (conj) za
@@ -81,8 +80,7 @@ lemma compact_closure [CompactSpace Y] (V : Submodule ℂ C(Y,ℂ)) {F : X → C
     unfold B
     rw [map_smul, smul_eq_mul, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   have i := (A.integrable_comp (bi A)).re
-  simp only [idn] at i
-  simp only [idn, integral_complex_ofReal, Complex.ofReal_eq_zero] at ha
+  simp only [idn, integral_complex_ofReal, Complex.ofReal_eq_zero] at i ha
   by_contra h
   exact (integral_pos_of_integrable_nonneg_nonzero (by fun_prop) i
     (fun _ => sq_nonneg _) (pow_ne_zero _ (norm_ne_zero_iff.mpr h))).ne' ha

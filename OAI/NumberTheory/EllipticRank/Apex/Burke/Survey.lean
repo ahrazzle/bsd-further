@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Geom
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Draw
 public import OAI.NumberTheory.EllipticRank.Apex.Register
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

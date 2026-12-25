@@ -25,15 +25,13 @@ variable {x y z w : L.TLink} {a b : L.BLink}
 variable {f : ∀ i, (W i).C.Arr} {f' g' : V.C.Arr}
 
 /-- Comparison for links with ae-equal sources. -/
-def cmp (x y : L.TLink) : V.C.Arr :=
-  x.arr y (fun i => (x.src i).id)
+def cmp (x y : L.TLink) : V.C.Arr := x.arr y (fun i => (x.src i).id)
 
 /-- Same link, up to presentation and ae changes. -/
 structure Same (x y : L.TLink) : Prop where
   id : x.Arr y (fun i => (x.src i).id) x.tgt.id
 
-theorem Same.src (h : x.Same y) : ∀ᶠ i in U, x.src i = y.src i :=
-  h.id.host.mono fun _ hi => hi.tgt
+theorem Same.src (h : x.Same y) : ∀ᶠ i in U, x.src i = y.src i := h.id.host.mono fun _ hi => hi.tgt
 
 theorem Same.tgt (h : x.Same y) : x.tgt = y.tgt := h.id.tgt
 
@@ -42,7 +40,7 @@ variable [L.ArrowLaws] (h : ∀ᶠ i in U, x.src i = y.src i)
 include h
 
 theorem arr_cmp : x.Arr y (fun i => (x.src i).id) (x.cmp y) :=
-  x.arr_self y (h.mono fun _ hi => ⟨rfl,hi⟩)
+  x.arr_self y (h.mono fun _ hi => ⟨rfl, hi⟩)
 
 variable [L.CutLaws]
 
@@ -55,9 +53,8 @@ theorem Same.cmp (h : x.Same y) : x.cmp y = x.tgt.id := h.id.eq
 theorem Same.refl (x : L.TLink) : x.Same x := ⟨Arr.id x⟩
 
 /-- Changing presentation data up to ae equality. -/
-theorem Same.of_pres (num : x.num.Same y.num)
-    (p : ∀ᶠ i in U, x.p i = y.p i) (q : x.q = y.q) :
-    x.Same y := by
+theorem Same.of_pres (num : x.num.Same y.num) (p : ∀ᶠ i in U, x.p i = y.p i) (q : x.q = y.q)
+    : x.Same y := by
   have k := (BLink.Arr.id x.num).same (.refl _) num
   have tx := x.q_on
   have ty := y.q_on
@@ -74,8 +71,7 @@ namespace Same
 
 theorem symm (h : x.Same y) : y.Same x := by
   constructor
-  refine h.id.of_epi (Ob.iso_id _).epi (h.src.mono fun _ hi => ⟨rfl, hi.symm⟩)
-    ⟨rfl, h.tgt.symm⟩ ?_
+  refine h.id.of_epi (Ob.iso_id _).epi (h.src.mono fun _ hi => ⟨rfl, hi.symm⟩) ⟨rfl, h.tgt.symm⟩ ?_
   rw [← h.tgt, id_comp (show x.tgt.id.tgt = x.tgt from rfl)]
   exact (Arr.id x).congr (h.src.mono fun _ hi => by simp [hi])
 
@@ -83,27 +79,21 @@ omit [L.CutLaws]
 
 end Same
 
-theorem Arr.same (h : x.Arr y f f') (s : x.Same z) (t : y.Same w) :
-    z.Arr w f f' := by
+theorem Arr.same (h : x.Arr y f f') (s : x.Same z) (t : y.Same w) : z.Arr w f f' := by
   have p := t.id.comp (h.comp s.symm.id)
   rw [comp_id (h.src.trans s.tgt), id_comp h.tgt] at p
-  exact p.congr ((h.host.and s.src).mono fun _ ⟨hi,si⟩ => by
+  exact p.congr ((h.host.and s.src).mono fun _ ⟨hi, si⟩ => by
     rw [comp_id (hi.src.trans si), id_comp hi.tgt])
 
 variable {A : ∀ i, (W i).C.Cut} {B : V.C.Cut}
 
-theorem Cut.map_cmp (h : x.Cut A B) (s : ∀ᶠ i in U, x.src i = y.src i) :
-    y.Cut A ((x.cmp y).map B) :=
-  ((arr_cmp s).map h).congr
-    (h.host.mono fun _ hi => by rw [Ob.map_id, inf_eq_left.mpr hi])
+theorem Cut.map_cmp (h : x.Cut A B) (s : ∀ᶠ i in U, x.src i = y.src i)
+    : y.Cut A ((x.cmp y).map B) :=
+  ((arr_cmp s).map h).congr (h.host.mono fun _ hi => by rw [Ob.map_id, inf_eq_left.mpr hi])
 
 theorem Cut.same (h : x.Cut A B) (s : x.Same y) : y.Cut A B := by
   have p := h.map_cmp s.src
   rwa [s.cmp, Ob.map_id, inf_eq_left.mpr h.le] at p
-
-theorem Same.cut (s : x.Same y) : x.cut = y.cut := funext fun A =>
-  ((x.cut_restrict A).same s).eq_of (y.cut_restrict A)
-    (s.src.mono fun _ hi => by rw [hi])
 
 end TLink
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

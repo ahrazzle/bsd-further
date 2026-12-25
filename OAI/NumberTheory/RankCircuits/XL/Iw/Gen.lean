@@ -16,8 +16,7 @@ open Auto
 variable (p : Primes)
 
 /-- Third root subgroup (conjugate upper triangular). -/
-def third (t : ℤ_[p]) : GL2 ℤ_[p] :=
-  ⟨1+t, t, -t, 1-t, by ring_nf; exact isUnit_one⟩
+def third (t : ℤ_[p]) : GL2 ℤ_[p] := ⟨1 + t, t, -t, 1 - t, by ring_nf; exact isUnit_one⟩
 
 /-- One-parameter subgroups, scaled by `p²`. -/
 def ray (i : Fin 3) (x : ℤ_[p]) : GL2 ℤ_[p] :=
@@ -28,8 +27,7 @@ def ray (i : Fin 3) (x : ℤ_[p]) : GL2 ℤ_[p] :=
 def gen (i : Fin 3) : GL2 ℤ_[p] := ray p i 1
 
 /-- Ordered powers coordinates. -/
-def genpow (v : Fin 3 → ℕ) : GL2 ℤ_[p] :=
-  gen p 0 ^ v 0 * gen p 1 ^ v 1 * gen p 2 ^ v 2
+def genpow (v : Fin 3 → ℕ) : GL2 ℤ_[p] := gen p 0 ^ v 0 * gen p 1 ^ v 1 * gen p 2 ^ v 2
 
 @[simp] lemma ray_zero (i) : ray p i 0 = 1 := by
   fin_cases i
@@ -50,8 +48,7 @@ lemma gen_pow (i) (n : ℕ) : gen p i ^ n = ray p i n := by
 
 /-- Span an additional central direction. -/
 def iris (s : ℤ_[p]) : ℤ_[p]ˣ :=
-  (show IsUnit (1 + (p.val : ℤ_[p]) ^ 2 * s) from
-    (padic_isUnit p _).mpr (by simp)).unit
+  (show IsUnit (1 + (p.val : ℤ_[p]) ^ 2 * s) from (padic_isUnit p _).mpr (by simp)).unit
 
 @[simp] lemma iris_val (s) : (iris p s : ℤ_[p]) = 1 + (p.val : ℤ_[p]) ^ 2 * s := rfl
 

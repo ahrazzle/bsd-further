@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C13.Axis
@@ -34,7 +35,6 @@ abbrev restricted (p : Fin d → Post n) (ta tw : ℚ) (F : Pen T D.C) :=
 structure Deck [D.Coords] (M : Mix T D n) (B : Box) (V : Pen T D.C)
     (p : Fin d → Post n) (F : Pen T D.C) : Prop where
   input : Match.Input (marks p).markers (marks p).free F
-  linear : F.Linear
   product : F.Product V (M.pen (frames p))
   rank {a w : Fin d → ℚ} : (∀ i, 0 < a i) → (∀ i, 0 < w i) → ∀ t,
     D.r (F.obj ((marks p).center a w t)) =
@@ -42,27 +42,50 @@ structure Deck [D.Coords] (M : Mix T D n) (B : Box) (V : Pen T D.C)
 
 end
 
-class Deal : Prop where
-  exists_deck
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W D : Coh} [W.Coords] [D.Coords]
-    [W.TorComplete] [D.TorComplete] [W.Scaled] [D.Scaled]
-    {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps]
-    [EvalTheory] {G : QGroup}
-    (i : W.Strong D) [i.Coords] (Q : Tests T W.N)
-    (R : Rotation (W.evalBase Ps) G) (K : ℝ)
-    {n : ℕ} (M : Mix T D n) [M.Core] [M.Energy]
-    (j : Fin n) (o : Renew.Output W D Ps G T)
-    {d : ℕ} (v : PhaseV T W Ps G) (V : Vertical T D)
-    (Q' : Tests T D.N) (s : PhaseV T D Ps G)
-    (p : Fin d → Post n) (B : Box) (ta tw : ℚ) :
-    Axis i Q R K M j o (d := d) v V Q' s →
-    (s.vertical B B.mass).gen = (v.vertical B B.mass).gen.push i.g →
-    Spread p → 0 < B.h → Balance d B (V.pen B B.mass) →
-    0 < ta → 0 < tw →
-    ∃ A F g,
-      Deck M B (V.pen B B.mass) p F ∧
-      Panel M (V.pen B B.mass) p ta tw A (restricted p ta tw F) ∧
-      Relay s M o.J p B ta tw A g
+section
+variable [EvalTheory]
+
+/-- The common data for building and grading a cube along a chosen axis. -/
+structure Inputs where
+  T : Tower
+  [laws : T.Laws]
+  [levels : T.Levels]
+  [bridge : T.Bridge]
+  W : Coh
+  D : Coh
+  [cw : W.Coords]
+  [cd : D.Coords]
+  [tw' : W.TorComplete]
+  [td : D.TorComplete]
+  [sw : W.Scaled]
+  [sd : D.Scaled]
+  Ps : GoodSet
+  [rw' : W.RRegular Ps]
+  [rd : D.RRegular Ps]
+  G : QGroup
+  i : W.Strong D
+  [ci : i.Coords]
+  Q : Tests T W.N
+  R : Rotation (W.evalBase Ps) G
+  K : ℝ
+  n : ℕ
+  M : Mix T D n
+  [core : M.Core]
+  [energy : M.Energy]
+  j : Fin n
+  o : Renew.Output W D Ps G T
+  d : ℕ
+  v : PhaseV T W Ps G
+  V : Vertical T D
+  Q' : Tests T D.N
+  s : PhaseV T D Ps G
+  p : Fin d → Post n
+
+attribute [scoped instance]
+  Inputs.laws Inputs.levels Inputs.bridge Inputs.cw Inputs.cd
+  Inputs.tw' Inputs.td Inputs.sw Inputs.sd
+  Inputs.rw' Inputs.rd Inputs.ci Inputs.core Inputs.energy
+
+end
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Cube

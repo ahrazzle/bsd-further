@@ -7,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Jamb.Auger
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Cipher.Strip
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 open Archive Tunnel Playbill Crystal.Deck
-open scoped Rack
 
 variable {E : EC.Env} {B : NSA.Obj.{0}}
   {S : Strip E B} {x : Packet E ⟶ᵢ B}

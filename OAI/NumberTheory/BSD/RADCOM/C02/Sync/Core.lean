@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Console
 
@@ -12,8 +13,10 @@ open OAI.NumberTheory.HeckeWeil AR G Filter
 open scoped Topology
 
 class Core : Prop where
-  solve {F : Frame} [Copies F] {P : Type} [Fintype P] [Nonempty P]
-    {ν : P → ℝ} {R : Rhythm ν} {S : Signals F} {r : R.Beat → Room S} :
-    Clear r → (∀ i, TrivialCenter (r i).W) → R.Transfers r → Nonempty (Console r)
+  solve
+    {F : Frame} [Copies F]
+    {P : Type} [Fintype P] [Nonempty P]
+    {ν : P → ℝ} {R : Rhythm ν} {S : Signals F} {r : R.Beat → Room S}
+    : Clear r → (∀ i, TrivialCenter (r i).W) → R.Transfers r → Nonempty (Console r)
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Sync

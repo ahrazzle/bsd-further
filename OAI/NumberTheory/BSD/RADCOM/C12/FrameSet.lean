@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Split
@@ -34,15 +35,19 @@ abbrev Val := ↥S.carrier
 /-- Coarse paired values. -/
 abbrev PairVal := (S.Val × S.Val) × Rot a
 
-/-- Pair reading at nonzero quaternion settings (or also at zero),
-using relative rotation of the second frame. -/
+/--
+Pair reading at nonzero quaternion settings (or also at zero),
+using relative rotation of the second frame.
+-/
 def pairRead (z w : ℍ) (p : S.PairVal) (x y : I → ℝ) : QCol (Fin a) :=
   p.1.1.val.vec x * QMat.scalar z + p.2.val * (p.1.2.val.vec y * QMat.scalar w)
 
 end FrameSet
 
-/-- Realization setting. `Z` stands for the parameter type
-for vertical translations; later translation sequences. -/
+/--
+Realization setting. `Z` stands for the parameter type
+for vertical translations; later translation sequences.
+-/
 inductive Setting (Z : Type*) where
   | hor (q : ℍˣ)
   | vert (q : ℍˣ) (t : Z)
@@ -61,8 +66,6 @@ def val (ρ : Setting Z) (s : Z → ℍ) : ℍ :=
   | .vert q t => q.val * s t
 
 variable (s : Z → ℍ)
-
-@[simp] lemma val_hor (q : ℍˣ) : (hor q).val s = q := rfl
 
 @[simp] lemma val_vert (q : ℍˣ) (t : Z) : (vert q t).val s = q.val * s t := rfl
 

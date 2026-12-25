@@ -10,9 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
-
 /-- Candidate VF output for a fixed archive.
 Slot flags and section flags; also legal families of outputs.
 Use together with `Dawn` for a coherent array. -/
@@ -50,9 +47,6 @@ instance : AllLegal (Output z) :=
   exact ho.2
 
 instance : Zero (Output z) := ⟨{ Y := fun _ => 0, K := fun _ => 0 }⟩
-
-@[simp] theorem Y_zero (s) : (0 : Output z).Y s = 0 := rfl
-@[simp] theorem K_zero (x) : (0 : Output z).K x = 0 := rfl
 
 instance : Inhabited (Output z) := ⟨0⟩
 

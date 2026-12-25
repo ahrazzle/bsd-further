@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Bell
 
@@ -28,18 +29,19 @@ lemma reed_reedBall (R : ℝ) (h : 0 < R) : t.Reed v (t.reedBall v R) :=
 
 variable [CFT.Post] (R : ℝ) (h : 0 < R)
 
-@[no_expose] def shawm (h : 0 < R) : t.Note v where
+@[no_expose]
+def shawm (h : 0 < R) : t.Note v where
   play := t.wail v (t.reedBall v R)
   cont := (t.reed_reedBall v R h).law.both.continuous
   integrable g := ((t.reed_reedBall v R h).wail g).integ
   play_diagA u g x := by rw [wail_diag]
-  play_upper u g x := by rw [wail_up,chirp,div_mul_eq_mul_div]
+  play_upper u g x := by rw [wail_up, chirp, div_mul_eq_mul_div]
   play_lower u g y := by
     have k := (t.reed_reedBall v R h).law.low u g y
-    rw [mul_one,chirp,div_mul_eq_mul_div] at k
+    rw [mul_one, chirp, div_mul_eq_mul_div] at k
     exact k
-  nonneg x := by rw [wail_one,reedBall,Set.indicator_apply]; split <;> simp
-  pos := by simp [wail_one,reedBall,h.le]
+  nonneg x := by rw [wail_one, reedBall, Set.indicator_apply]; split <;> simp
+  pos := by simp [wail_one, reedBall, h.le]
 
 lemma shawm_one {x : t.J v} :
     (t.shawm v R h).play 1 x ≠ 0 ↔ dist x 1 ≤ R := by

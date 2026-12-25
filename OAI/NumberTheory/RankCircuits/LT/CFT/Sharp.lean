@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Puff
@@ -9,11 +10,11 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    {t : Flight K L} {S : Parcel} {b : Breath L S}
-    {σ : Mark t b} {θ : Ide K →* Mint t b σ}
-    [Gust] [Ells]
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  {t : Flight K L} {S : Parcel} {b : Breath L S} {σ : Mark t b} {θ : Ide K →* Mint t b σ}
+  [Gust] [Ells]
 
 lemma Strike.size (h : Strike t b σ θ) : Nat.card (b.Mint (rotor t) σ) = Nat.card (rotor t) := by
   have m : ∀ᶠ p in cofinite, ∀ v : Spot K (some p), t.Split v → θ v.P = 1 :=

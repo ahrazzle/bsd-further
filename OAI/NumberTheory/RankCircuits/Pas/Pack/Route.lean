@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Pack.Sort
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Pack.Sort
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.View g} {X : C.Obj}
 variable {z : g.R} {S : Obj.{0}} [HIdx S]
 
@@ -23,10 +23,6 @@ namespace Route
 
 omit [HIdx S]
 variable {b : Board S X} {u v : X.Aut} {s t : S → X.Aut}
-
-lemma inv (h : Route b u s) : Route b u⁻¹ (fun i => (s i)⁻¹) := by
-  obtain ⟨R,l,h,rfl,rfl⟩ := h
-  exact ⟨fun d => (R d)⁻¹, by legal, fun _ _ _ a b => Board.semi_hom_inv (h a b), rfl,rfl⟩
 
 lemma mul (h : Route b u s) (k : Route b v t) :
     Route b (u*v) (fun i => s i * t i) := by

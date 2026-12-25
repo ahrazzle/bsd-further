@@ -136,13 +136,13 @@ lemma zeta_coord {u} (hu : pr u ≠ 0) :
   ring
 
 /-- The slope through P,Q (or zero if P,Q,P+Q contains zero). -/
-def slope (P Q : Pt) : ℂ := T.zeta (P+Q) - T.zeta P - T.zeta Q
+def slope (P Q : Pt) : ℂ := T.zeta (P + Q) - T.zeta P - T.zeta Q
 
 structure ChordData (P Q : Pt) : Prop where
   slope_eq : T.y P - T.y Q = T.slope P Q * (T.x P - T.x Q)
-  tangent : T.x P = T.x Q → 3*T.x P^2 + T.A = T.slope P Q * (2*T.y P)
-  x_add : T.x (P+Q) = T.slope P Q ^ 2 - T.x P - T.x Q
-  y_add : T.y (P+Q) = T.slope P Q * (T.x P - T.x (P+Q)) - T.y P
+  tangent : T.x P = T.x Q → 3 * T.x P ^ 2 + T.A = T.slope P Q * (2 * T.y P)
+  x_add : T.x (P + Q) = T.slope P Q ^ 2 - T.x P - T.x Q
+  y_add : T.y (P + Q) = T.slope P Q * (T.x P - T.x (P + Q)) - T.y P
 
 lemma chord {P Q} (hP : P ≠ 0) (hQ : Q ≠ 0) (h : P+Q ≠ 0) : T.ChordData P Q := by
   have c : IsChord T.pair.g₂ (T.x P) (2*T.y P) (T.x Q) (2*T.y Q)

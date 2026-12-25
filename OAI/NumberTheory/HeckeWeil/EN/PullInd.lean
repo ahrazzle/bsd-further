@@ -1,8 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
-public import OAI.NumberTheory.HeckeWeil.EN.RankFusion
-public import OAI.NumberTheory.HeckeWeil.AR.Ind
 
 /-!
 # Preservation of indicators
@@ -12,7 +10,6 @@ valuation then shows its lower truncation agrees with its shrink.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -49,7 +46,7 @@ lemma gap_indicator (U V : Obj X) : gap (ind U) (ind V) = gap U V := by
 
 end
 
-variable [EA G] [EmAPI] [ProjLaw G] [Conical G] {f : Value A B}
+variable [EA G] [ProjLaw G] [Conical G] {f : Value A B}
 
 lemma pull_dil_le (hf : Quasi f) (t : ℝ) (x : Em G B) :
     pull 0 f (dil t x) ≤ dil t (pull 0 f x) := by

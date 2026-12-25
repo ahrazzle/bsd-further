@@ -8,11 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Deck
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Square Pas
 open Igneous Igneous.Freeze
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 variable (z : Archive) (p : HPrime)
@@ -65,8 +63,6 @@ def helm : Board z.Spect X where
 
 lemma seat_eq (P) : K.helm.seat P = K.spin (z.hitch p P) := rfl
 
-@[legal] theorem legal_helm : Legal (@helm z) := by unfold helm; legal
-
 lemma covers : K.helm.Covers (fun _ => True) where
   cheap := fun _ => trivial
   add _ _ := by rw [seat_eq,z.hitch_add,K.spin_add (z.hitch_ok ..) (z.hitch_ok ..)]; rfl
@@ -78,7 +74,7 @@ lemma fueled : K.helm.Fueled :=
   ⟨K.covers.weaken (by intros; trop) (fun _ => trivial)⟩
 
 
-lemma retag_helm [PlaceAPI] (j) : (K.retag j).helm = K.helm := by
+lemma retag_helm (j) : (K.retag j).helm = K.helm := by
   unfold helm; congr 1
   · funext P; exact K.retag_vert ..
   · funext P Q; unfold unit
@@ -132,17 +128,11 @@ def gun : Dial z.Spect X := ⟨fun k => K.wind T (T.rock k), by legal⟩
 def mast : Dial z.Spect X := ⟨fun k => K.wind T (uniform (T.flag k)), by legal⟩
 def yaw : Dial z.Spect X := ⟨fun k => K.wind T (T.pivot k), by legal⟩
 
-@[legal] theorem legal_gun : Legal (@gun z T) := by unfold gun; legal
-@[legal] theorem legal_mast : Legal (@mast z T) := by unfold mast; legal
-@[legal] theorem legal_yaw : Legal (@yaw z T) := by unfold yaw; legal
 
 variable {m : ℕˢ} (x : HP z.Spect (HFin m))
 
 abbrev roll (k : Steps z) := K.helm.move (K.gun T) x k
 abbrev swing (w) := K.helm.glide (K.gun T) x w
-
-@[legal] theorem legal_roll : Legal (@roll z T) := by unfold roll; legal
-@[legal] theorem legal_swing : Legal (@swing z T) := by unfold swing; legal
 
 lemma trio : Trio K.helm (K.gun T) (K.mast T) (K.yaw T) :=
   (K.rigged T).trio T _ _ _ (fun _=>rfl) (fun _=>rfl) (fun _=>rfl)
@@ -181,12 +171,12 @@ lemma mast_hom (k) :
   rw [mast_eq,K.wind_hom T (T.flag_cooled K.test k),T.branch_uniform]
 
 
-lemma retag_mast [PlaceAPI] (j) : (K.retag j).mast T = K.mast T := by
+lemma retag_mast (j) : (K.retag j).mast T = K.mast T := by
   have h (k) : (K.retag j).mast T k = K.mast T k :=
     HX.Obj.Iso.hom_injective (by rw [mast_hom,mast_hom,retag_vert])
   unfold mast; congr 1; exact funext h
 
-lemma retag_tuned [PlaceAPI] (j) : K.helm.Tuned ((K.retag j).gun T) := by
+lemma retag_tuned (j) : K.helm.Tuned ((K.retag j).gun T) := by
   rw [← K.retag_helm j]
   exact ((K.retag j).trio T).gun
 

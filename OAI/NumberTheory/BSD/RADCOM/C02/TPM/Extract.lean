@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Almanac
@@ -22,14 +23,13 @@ namespace Extract
 
 variable {M : Type*} [CommMonoid M]
 
-def Thick (P : M → Prop) : Prop :=
-  ∀ s : Finset M, ∃ c, ∀ z ∈ s, P (c*z)
+def Thick (P : M → Prop) : Prop := ∀ s : Finset M, ∃ c, ∀ z ∈ s, P (c * z)
 
 structure Rate (M : Type*) [CommMonoid M] where
   f : M → ℝ
-  mul (x y) : f (x*y) ≤ f x + f y
-  mono (x y) : f y ≤ f (x*y)
-  sq (x) : f (x^2) = 2*f x
+  mul (x y) : f (x * y) ≤ f x + f y
+  mono (x y) : f y ≤ f (x * y)
+  sq (x) : f (x ^ 2) = 2 * f x
 
 variable (r : Rate M)
 
@@ -40,7 +40,7 @@ lemma power (x : M) (n : ℕ) : r.f (x^(2^n)) = (2^n : ℕ) * r.f x := by
     rw [pow_succ, pow_mul, r.sq, ih, Nat.cast_mul, Nat.cast_ofNat]
     ring
 
-def inc (r : Rate M) (c x : M) := r.f (c*x) - r.f c
+def inc (r : Rate M) (c x : M) := r.f (c * x) - r.f c
 
 lemma inc_le (c x : M) : inc r c x ≤ r.f x := sub_le_iff_le_add'.mpr (r.mul ..)
 
@@ -64,8 +64,7 @@ lemma contact (x z : M) :
     inc, mul_comm (x^n) z]
   ring
 
-def D (r : Rate M) (c x y : M) :=
-  inc r c (x*x) + inc r c (y*y) - 2 * inc r c (x*y)
+def D (r : Rate M) (c x y : M) := inc r c (x * x) + inc r c (y * y) - 2 * inc r c (x * y)
 
 lemma nn (c x y : M) : 0 ≤ D r c x y := by
   have h := r.mul (c*(x*x)) (c*(y*y))
@@ -73,7 +72,7 @@ lemma nn (c x y : M) : 0 ≤ D r c x y := by
   unfold D inc
   linarith only [h]
 
-def path (x y : M) (n i : ℕ) := x^i * y^(n-(i+1))
+def path (x y : M) (n i : ℕ) := x ^ i * y ^ (n - (i + 1))
 
 lemma path_sum (x y c z : M) (n : ℕ) :
     ∑ i ∈ Finset.range n, D r (c * path x y n i * z) x y ≤ r.f x + r.f y := by
@@ -183,17 +182,17 @@ public structure Window (a : Almanac S K) where
   u : Ultrafilter O
   nz : ∀ᶠ c in u.toFilter, c ≠ 0
   p : O → ℝ
-  lim {x} (hx : x ≠ 0) :
-    Tendsto (fun c => a.rate (c*x) - a.rate c) u (𝓝 (p x))
+  lim {x} (hx : x ≠ 0) : Tendsto (fun c => a.rate (c * x) - a.rate c) u (𝓝 (p x))
   zero : p 0 = 0
-  mul {x y} (hx : x ≠ 0) (hy : y ≠ 0) : p (x*y) = p x + p y
+  mul {x y} (hx : x ≠ 0) (hy : y ≠ 0) : p (x * y) = p x + p y
 
-public theorem Almanac.window (a : Almanac S K) {x} (hx : x ≠ 0) :
-    ∃ w : Window a, w.p x = a.rate x := by
+public theorem Almanac.window (a : Almanac S K) {x} (hx : x ≠ 0)
+    : ∃ w : Window a, w.p x = a.rate x := by
   let m : Submonoid O := {
     carrier := {x | x ≠ 0}
     one_mem' := one_ne_zero
-    mul_mem' := mul_ne_zero }
+    mul_mem' := mul_ne_zero
+  }
   let r : Extract.Rate m := {
     f := fun y => a.rate y
     mul := fun _ _ => a.mul ..
@@ -201,20 +200,26 @@ public theorem Almanac.window (a : Almanac S K) {x} (hx : x ≠ 0) :
     mono := fun y z => by
       have h := (Obj.Res.one y.2).mul (.refl z)
       rw [one_mul] at h
-      exact a.mono h }
-  obtain ⟨u,f,hf,hg,h⟩ := Extract.go r ⟨x,hx⟩
-  let p (y : O) := if hy : y ≠ 0 then f ⟨y,hy⟩ else 0
-  refine ⟨{
-    u := u.map Subtype.val
-    nz := eventually_map.mpr (.of_forall fun y => y.2)
-    p := p
-    lim := fun {y} hy => by
-      unfold p; rw [dite_eq_left hy]
-      exact tendsto_map'_iff.mpr (hf ⟨y,hy⟩)
-    zero := by simp [p]
-    mul := fun {y z} hy hz => by
-      simp only [p, dite_eq_left (mul_ne_zero hy hz), dite_eq_left hy, dite_eq_left hz]
-      exact hg ⟨y,hy⟩ ⟨z,hz⟩ }, ?_⟩
+      exact a.mono h
+  }
+  obtain ⟨u, f, hf, hg, h⟩ := Extract.go r ⟨x, hx⟩
+  let p (y : O) := if hy : y ≠ 0 then f ⟨y, hy⟩ else 0
+  refine ⟨
+    {
+      u := u.map Subtype.val
+      nz := eventually_map.mpr (.of_forall fun y => y.2)
+      p := p
+      lim := fun {y} hy => by
+        unfold p
+        rw [dite_eq_left hy]
+        exact tendsto_map'_iff.mpr (hf ⟨y, hy⟩)
+      zero := by simp [p]
+      mul := fun {y z} hy hz => by
+        simp only [p, dite_eq_left (mul_ne_zero hy hz), dite_eq_left hy, dite_eq_left hz]
+        exact hg ⟨y, hy⟩ ⟨z, hz⟩
+    },
+    ?_
+  ⟩
   change p x = _
   exact (dite_eq_left hx).trans h
 

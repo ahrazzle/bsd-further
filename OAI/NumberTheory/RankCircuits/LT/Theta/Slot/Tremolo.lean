@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Pulse
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Flute.Ade
@@ -15,7 +16,6 @@ variable {r : Row} {p : Nat.Primes}
 
 namespace Duet
 variable (t : Duet K L)
-
 
 lemma ψ_trace {x : Ade L} {a : Ade K}
     (h : Ade.map t.i a = x + t.flip x) : Ade.ψ a = Ade.ψ x := by

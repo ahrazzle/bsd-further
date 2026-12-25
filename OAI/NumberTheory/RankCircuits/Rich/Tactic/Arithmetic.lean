@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Primitives
 public import OAI.NumberTheory.RankCircuits.Rich.Tokens
@@ -30,9 +31,6 @@ variable {G : Scale} {I J : Obj} {f g : I → G.R}
   have : Legal (fun i => - m i) := by legal
   simpa only [m,neg_neg] using this
 
-@[rich_legal] theorem TwoWay.legal (h : TwoWay f) : Legal f :=
-  h.1.legal
-
 theorem Penalty.congr (h : Penalty f) (e : ∀ i, f i = g i) : Penalty g :=
   funext e ▸ h
 
@@ -46,8 +44,6 @@ theorem TwoWay.congr (h : TwoWay f) (e : ∀ i, f i = g i) : TwoWay g :=
 theorem Global.penalty (h : Global f) : Penalty f := h.neg.reward
 
 @[rich 200] theorem Global.twoWay (h : Global f) : TwoWay f := ⟨h.reward,h.penalty⟩
-
-@[rich 210] theorem TwoWay.mk (h : Reward f) (k : Penalty f) : TwoWay f := ⟨h,k⟩
 
 /-- Petit implies global by factoring along a small projection. -/
 @[rich 200] theorem Petit.global (h : Petit f) : Global f := by
@@ -68,9 +64,6 @@ attribute [rich] Reward.add Reward.max
   simpa only [Penalty,neg_neg]
 
 @[rich] theorem Penalty.reward_neg (h : Penalty f) : Reward (fun i => -f i) := h
-
-@[rich] theorem TwoWay.neg (h : TwoWay f) : TwoWay (fun i => -f i) :=
-  ⟨h.2.reward_neg,h.1.penalty_neg⟩
 
 @[rich] theorem Penalty.add (h : Penalty f) (k : Penalty g) : Penalty (fun i => f i + g i) := by
   simp only [Penalty,neg_add]
@@ -130,10 +123,6 @@ namespace RichRules
     (h : Reward f) : Reward (fun i => g i * f i) :=
   h.mul_left k n
 
-@[rich 1000] theorem mul_reward_right (n : ∀ i, 0 ≤ g i) (k : Global g)
-    (h : Reward f) : Reward (fun i => f i * g i) :=
-  h.mul_right k n
-
 @[rich] theorem div_reward (n : ∀ i, 0 ≤ g i)
     (k : Global (fun i => (g i)⁻¹))
     (h : Reward f) : Reward (fun i => f i / g i) := by
@@ -156,38 +145,6 @@ namespace RichRules
     (h : TwoWay f) : TwoWay (fun i => g i * f i) :=
   h.mul_left k
 
-@[rich 1000] theorem mul_twoway_right (k : Global g)
-    (h : TwoWay f) : TwoWay (fun i => f i * g i) :=
-  h.mul_right k
-
 @[rich] theorem div_twoway (k : Global (fun i => (g i)⁻¹))
     (h : TwoWay f) : TwoWay (fun i => f i / g i) := by
   simpa only [div_eq_mul_inv] using h.mul_right k
-
-@[rich 999] theorem mul_reward_left_nonpos (n : ∀ i, g i ≤ 0) (k : Global g)
-    (h : Penalty f) : Reward (fun i => g i * f i) := by
-  simpa only [neg_mul_neg] using h.reward_neg.mul_left k.neg (fun i => neg_nonneg.mpr (n i))
-
-@[rich 998] theorem mul_reward_right_nonpos (n : ∀ i, g i ≤ 0) (k : Global g)
-    (h : Penalty f) : Reward (fun i => f i * g i) := by
-  simpa only [neg_mul_neg] using h.reward_neg.mul_right k.neg (fun i => neg_nonneg.mpr (n i))
-
-@[rich 999] theorem mul_penalty_left_nonpos (n : ∀ i, g i ≤ 0) (k : Global g)
-    (h : Reward f) : Penalty (fun i => g i * f i) := by
-  simpa only [neg_mul_neg] using h.penalty_neg.mul_left k.neg (fun i => neg_nonneg.mpr (n i))
-
-@[rich 998] theorem mul_penalty_right_nonpos (n : ∀ i, g i ≤ 0) (k : Global g)
-    (h : Reward f) : Penalty (fun i => f i * g i) := by
-  simpa only [neg_mul_neg] using h.penalty_neg.mul_right k.neg (fun i => neg_nonneg.mpr (n i))
-
-@[rich 998] theorem div_reward_nonpos (n : ∀ i, g i ≤ 0)
-    (k : Global (fun i => (g i)⁻¹))
-    (h : Penalty f) : Reward (fun i => f i / g i) := by
-  simp only [div_eq_mul_inv]
-  exact mul_reward_right_nonpos (fun i => inv_nonpos.mpr (n i)) k h
-
-@[rich 998] theorem div_penalty_nonpos (n : ∀ i, g i ≤ 0)
-    (k : Global (fun i => (g i)⁻¹))
-    (h : Reward f) : Penalty (fun i => f i / g i) := by
-  simp only [div_eq_mul_inv]
-  exact mul_penalty_right_nonpos (fun i => inv_nonpos.mpr (n i)) k h

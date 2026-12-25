@@ -20,10 +20,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
-
 
 structure Obj.Iso (X Y : C.Obj) extends hom : Hom X Y where
   bijective : hom.Bijective
@@ -38,7 +36,6 @@ namespace Obj.Iso
 instance : Coe (X ≃ₕ Y) (X ⟶ₕ Y) := ⟨hom⟩
 instance : CoeFun (X ≃ₕ Y) (fun _ => ∀ {s}, X.El s → Y.El s) :=
   ⟨fun u => @Hom.apply _ _ _ _ _ u.hom⟩
-
 
 instance : Law (X ≃ₕ Y) C.zoneSpace := Law.pull hom
 instance : AllLegal (X ≃ₕ Y) := ⟨fun u => legal_all u.hom⟩
@@ -76,7 +73,6 @@ variable (u : X ≃ₕ Y)
 theorem injective : u.hom.Injective := u.bijective.1
 theorem surjective : u.hom.Surjective := u.bijective.2
 
-
 @[simp] theorem apply_inj {x y : X.El s} : u x = u y ↔ x = y := u.injective.eq_iff
 
 @[simp] theorem apply_eq_zero {x : X.El s} : u x = 0 ↔ x = 0 :=
@@ -98,8 +94,7 @@ theorem hom_trans (v : Y ≃ₕ Z) : (u.trans v).hom = v.hom.comp u := rfl
   ext x; simpa using (refl X).symm_apply_apply x
 
 @[simp] theorem symm_trans (v : Y ≃ₕ Z) : (u.trans v).symm = v.symm.trans u.symm := by
-  ext z; apply (u.trans v).injective; rw [apply_symm_apply]; simp
-
+  ext z; apply (u.trans v).injective; simp
 
 @[simp] theorem refl_trans : (refl X).trans u = u := by ext; simp
 @[simp] theorem trans_refl : u.trans (refl Y) = u := by ext; simp
@@ -132,7 +127,6 @@ theorem preimage_eq (V : Y.Sub) : u.preimage V = u.symm.image V :=
 @[simp] theorem image_symm_image (V : Y.Sub) :
     u.image (u.symm.image V) = V := by rw [image_symm,u.surjective.image_preimage]
 
-
 @[simp] theorem preimage_image (U : X.Sub) : u.preimage (u.image U) = U :=
   u.injective.preimage_image U
 @[simp] theorem image_preimage (V : Y.Sub) : u.image (u.preimage V) = V :=
@@ -155,7 +149,6 @@ theorem preimage_eq (V : Y.Sub) : u.preimage V = u.symm.image V :=
 @[simp] theorem image_trans (v : Y ≃ₕ Z) (U : X.Sub) :
     (u.trans v).image U = v.image (u.image U) :=
   Hom.image_comp ..
-
 
 theorem image_inf (U U' : X.Sub) :
     u.image (U ⊓ U') = u.image U ⊓ u.image U' := by
@@ -182,7 +175,6 @@ instance : Group X.Aut where
   mul_assoc _ _ _ := by ext; simp
   inv_mul_cancel _ := self_trans_symm _
 
-
 @[simp] theorem inv_apply_apply (x : X.El s) : u⁻¹ (u x) = x := symm_apply_apply ..
 @[simp] theorem apply_inv_apply (x : X.El s) : u (u⁻¹ x) = x := apply_symm_apply ..
 
@@ -205,7 +197,6 @@ instance : MulAction X.Aut X.Sub where
 
 end Obj.Iso
 
-
 namespace Hom
 
 instance : One X.End := ⟨id X⟩
@@ -224,11 +215,9 @@ instance : Ring X.End where
   left_distrib _ _ _ := by ext; simp
   right_distrib _ _ _ := by ext; simp
 
-@[legal] theorem legal_one : Legal (fun X : C.Obj => (1 : X.End)) := by legal
 @[legal] theorem legal_mul : Legal (fun (X : C.Obj) (f g : X.End) => f*g) := by legal
 
 end Hom
-
 
 namespace Obj.Iso
 
@@ -236,22 +225,17 @@ theorem hom_one : (1 : X.Aut).hom = 1 := rfl
 theorem hom_mul (u v : X.Aut) : (u*v).hom = u.hom * v.hom := rfl
 
 def unitsEquiv (X : C.Obj) : X.Aut ≃* X.Endˣ where
-  toFun u := ⟨u,u.symm, by ext; simp, by ext; simp⟩
+  toFun u := ⟨u, u.symm, congrArg hom u.symm_trans_self, congrArg hom u.self_trans_symm⟩
   invFun a := ⟨a, Hom.bijective_of_inverse ↑a⁻¹
-    (fun x => by rw [← Hom.mul_apply]; simp) (fun x => by rw [← Hom.mul_apply]; simp)⟩
+    (by simp [← Hom.mul_apply]) (by simp [← Hom.mul_apply])⟩
   left_inv _ := hom_injective rfl
   right_inv _ := Units.ext rfl
-  map_mul' a b := by apply Units.ext; exact hom_mul a b
-
-@[simp] theorem coe_unitsEquiv (u : X.Aut) : (unitsEquiv X u : X.End) = u.hom := rfl
-@[simp] theorem hom_unitsEquiv_symm (a : X.Endˣ) : ((unitsEquiv X).symm a).hom = a := rfl
+  map_mul' _ _ := Units.ext rfl
 
 end Obj.Iso
 
-theorem Hom.isUnit_iff {f : X.End} : IsUnit f ↔ f.Bijective := by
-  constructor
-  · rintro ⟨a,rfl⟩
-    exact ((Obj.Iso.unitsEquiv X).symm a).bijective
-  · intro h; exact ⟨Obj.Iso.unitsEquiv X ⟨f,h⟩,rfl⟩
+theorem Hom.isUnit_iff {f : X.End} : IsUnit f ↔ f.Bijective :=
+  ⟨fun h => ((Obj.Iso.unitsEquiv X).symm h.unit).bijective,
+   fun h => (Obj.Iso.unitsEquiv X ⟨f, h⟩).isUnit⟩
 
 end OAI.NumberTheory.RankCircuits.HX

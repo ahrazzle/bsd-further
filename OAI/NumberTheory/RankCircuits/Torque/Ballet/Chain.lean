@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -82,7 +82,7 @@ theorem Laws.perform [C.Compact] [w.Graded]
       exact (j.mono (mul_le_mul_of_nonneg_left (radius_final d q)
         (Nat.cast_nonneg _))).2
     · exact ((move r).mono (radius_final d q)).2
-  · rw [Fintype.sum_option, ← h.fit.compare_final, ← h.fit.compare_zero]
+  · rw [Fintype.sum_option, ← p.compare_final, ← h.fit.compare_zero]
     have tel := telescope (fun i => mem i (u i)) (fun i => main i (X i)) cap
     rw [e] at tel
     exact tel.mono (total_bill d q h.mp h.fit.one)

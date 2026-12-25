@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Flat
@@ -157,8 +158,7 @@ lemma Core.pair_sort (hx : R.Core x) (hy : R.Core y) (hz : R.Core z) :
 
 /-- Valid after refining a positive test. -/
 def Dense (R : Frame P) (p : P → Prop) : Prop :=
-  ∀ x, R.Core x → 0 < x → ∃ y, R.Core y ∧ 0 < y ∧ y ≤ x ∧
-    ∀ z, R.Core z → 0 < z → z ≤ y → p z
+  ∀ x, R.Core x → 0 < x → ∃ y, R.Core y ∧ 0 < y ∧ y ≤ x ∧ ∀ z, R.Core z → 0 < z → z ≤ y → p z
 
 lemma dense_of {p : P → Prop} (h : ∀ x, R.Core x → 0 < x → p x) :
     R.Dense p :=

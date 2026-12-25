@@ -11,9 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng.Tableau
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
@@ -93,7 +90,7 @@ structure Target (i) (Y : t.Flag i) : Prop where
 theorem good_anchor_f : t.a.Good k.f := t.game.good_f (anchor true)
 theorem good_f (i) : (t.s i).Good k.f := t.game.good_f (main i)
 
-variable {t} [Soundness]
+variable {t}
 
 theorem Pose.paid {j D} (h : t.Pose j D) : k.PaidFlag t.a D := by
   refine t.game.paid_face (anchor j) h.grid ?_
@@ -103,11 +100,9 @@ theorem Pose.paid {j D} (h : t.Pose j D) : k.PaidFlag t.a D := by
 
 variable {i : I} {T : t.Flag i}
 
-omit [Soundness] in
 theorem Target.box (h : t.Target i T) : T.box (12*t.m.v) :=
   (t.game.face (main i)).box h.grid
 
-omit [Soundness] in
 theorem Target.fits (h : t.Target i T) : T.Fits t.m := ⟨_,by xtrop,h.box⟩
 
 theorem Target.paid (h : t.Target i T) : k.PaidFlag (t.s i) T := by
@@ -119,11 +114,9 @@ theorem Target.afford (h : t.Target i T) : t.game.Affordable t.m (main i) T :=
   ⟨h.fits,h.paid,h.cost⟩
 
 variable (t)
-omit [Soundness] in
 theorem afford (j i) : t.game.Affordable t.m (main i) (t.row j i) :=
   ⟨t.row_fits j i, ((t.alignment j).main i).paid, (t.alignment j).cost i⟩
 
-omit [Soundness] in
 theorem link (i j) : t.game.DeepLink t.m (main i) (anchor j) :=
   ⟨t.ridge.link i j, by xtrop, t.good_m i,t.deep,t.valid.clear i⟩
 

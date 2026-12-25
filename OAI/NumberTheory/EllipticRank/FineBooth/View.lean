@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Oscillator.Closeup
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 namespace Film
 open NSA Growth ScaleSeq Arena Square HX
 
-set_option synthInstance.maxSize 4096
 variable {z : Archive}
 
 @[trop_unfold] abbrev S := QS 36000000
@@ -28,6 +28,7 @@ theorem down_below {x : (V z).Pt} (p : x.Fits gS) :
   exact (z.High.drop_rep (h := topS) (by trop) t h.fits).uniq h
 
 instance : Fact (S < Camp.main.G) := ⟨by trop⟩
+instance : Fact (topS ≤ S) := ⟨by trop⟩
 
 structure Shift (z : Archive) where
   P : z.k.mat z.Spect z.Spect

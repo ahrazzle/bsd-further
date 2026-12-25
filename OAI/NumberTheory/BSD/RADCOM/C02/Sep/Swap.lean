@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Leads
@@ -59,14 +60,13 @@ omit [Fintype J] in
 private abbrev shuffleFun (b : J → Bool) {X : Type} (v : (J → X) × (J → X)) :=
   ((fun j => if b j then v.2 j else v.1 j), (fun j => if b j then v.1 j else v.2 j))
 
-private def shuffle (b : J → Bool) (X : Type) :
-    Equiv.Perm ((J → X) × (J → X)) :=
-  Function.Involutive.toPerm (shuffleFun b) (by intro v; ext <;> dsimp [shuffleFun] <;> split <;> rfl)
+private def shuffle (b : J → Bool) (X : Type) : Equiv.Perm ((J → X) × (J → X)) :=
+  Function.Involutive.toPerm (shuffleFun b)
+    (by intro v; ext <;> dsimp [shuffleFun] <;> split <;> rfl)
 
 /-! ## Averaging the lesser of two score sums -/
 
-private def paired {X : Type} (s : ℝ → X → ℝ)
-    (v : (J → X) × (J → X)) (q t : ℝ) : ℝ :=
+private def paired {X : Type} (s : ℝ → X → ℝ) (v : (J → X) × (J → X)) (q t : ℝ) : ℝ :=
   (∑ j, s q (v.1 j)) + ∑ j, s t (v.2 j)
 
 private lemma avg {X : Type} (s : ℝ → X → ℝ) (bit : X → ℝ)
@@ -115,8 +115,8 @@ private lemma avg {X : Type} (s : ℝ → X → ℝ) (bit : X → ℝ)
 variable {A E : Type}
 
 /-- Bare u; tail v. -/
-@[instance_reducible] def trail (u v : QBox A E) (t : ℝ) : QBox A E :=
-  u.concat (v.shift (-t))
+@[instance_reducible]
+def trail (u v : QBox A E) (t : ℝ) : QBox A E := u.concat (v.shift (-t))
 
 variable (u v : QBox A E)
 
@@ -140,10 +140,9 @@ private lemma shuffle_iso (s : (couple u v J 0 0).C → ℝ) (b : J → Bool) :
   refine Finset.prod_congr rfl fun j _ => ?_
   split <;> first | rfl | exact mul_comm ..
 
-variable (f : Fare) [Price.ScoreRules] [WidthAPI] [VolAPI]
+variable (f : Fare)
 variable [Finite A] [Finite E] [Nonempty A] [Nonempty J]
 
-omit [WidthAPI] in
 private lemma w_jensen {B : Type} [Fintype B] [Nonempty B] {x : QBox A E}
     (hx : x.Full) (s : B → x.C → ℝ) (h : ∀ c, x.s c ≤ 𝔼 b, s b c)
     {r : ℝ} (hr : ∀ b, f.w (x.rescore (s b)) = r) :
@@ -180,8 +179,7 @@ private lemma gain_swap (p : A ≃ A) {x y : QBox A E} (hx : x.Full) (hy : y.Ful
   rw [gain_prod _ hx _ hy, hg] at h
   linarith
 
-def costAt (f : Fare) (u v : QBox A E) (J : Type) [Fintype J] (p : A ≃ A)
-    (t : ℝ) : ℝ :=
+def costAt (f : Fare) (u v : QBox A E) (J : Type) [Fintype J] (p : A ≃ A) (t : ℝ) : ℝ :=
   let z := trail u v t
   f.gain (z.power J) ((z.perm p).power J)
 
@@ -220,7 +218,7 @@ lemma step_raw (hu : u.Full) (p : A ≃ A) (q d : ℝ) :
     f.gain_swap ((Equiv.refl J).arrowCongr p) ((hf q).power J) ((hf (q+d)).power J)
   linear_combination h3 + 2*h2 + 2*h1
 
-omit [Price.ScoreRules] [WidthAPI] [Nonempty A] in
+omit [Nonempty A] in
 lemma trail_convex (hu : u.Full) :
     ConvexOn ℝ Set.univ (fun t => f.w (trail u v t)) := by
   refine ⟨convex_univ, ?_⟩
@@ -236,13 +234,11 @@ lemma trail_convex (hu : u.Full) :
   rw [he] at hw
   exact hw
 
-omit [WidthAPI] in
 lemma trail_anti (hu : u.Full) :
     Antitone (fun t => f.w (trail u v t)) :=
   fun _ _ h => f.w_mono (hu.concat _)
     (concat_mono le_rfl (shift_mono le_rfl (neg_le_neg h)))
 
-omit [WidthAPI] in
 lemma bound_bare (hu : u.Full) (p : A ≃ A) (q : ℝ) :
     f.gain (u.power J) ((u.perm p).power J) ≤ f.costAt u v J p q +
       Fintype.card J * (f.w (trail u v q) - f.w u) := by

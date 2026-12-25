@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Tick
 public import OAI.NumberTheory.EllipticRank.Oscillator.Track.Ports
@@ -8,9 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp.Track
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {E : EC.Env} {A : Arena topS} {V : A.Obj}
 
@@ -39,8 +37,6 @@ variable {k l : Keys E}
 
 theorem Cheap.joint (a : Cheap k) (b : Cheap l) : Cheap (k ⋈ l) :=
   ⟨by brief [a.name,b.name],fun j => by rw [joint_rate]; trop [a.small j,b.small j]⟩
-
-open Drift Stove
 
 theorem fits (b : Briefly k) (s : ∀ j, songS.Mod (rate k j)) : Playable k := by
   exact playable (fun j hj => ⟨by brief [terse_tick hj],s j⟩)
@@ -76,7 +72,6 @@ theorem play_radius (a : Playable k) :
   have r := c.leaf_le (a.ok _ hj)
   change (c.rise k).d c.center ≤ _ at e
   change _ ≤ₐ[sampleS.v] W * rate k j at r
-  have s : songS.Mod (rate k j) := (a.ok j hj).gentle
   exact ⟨j, by rtrop [pow_le_pow_left₀ (d_nonneg _ _) e 2]⟩
 
 theorem Cheap.mod (a : Cheap k) (b : Cheap l) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Cable
 public import OAI.NumberTheory.EllipticRank.XTR.Cross
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Cross
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Lab
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 variable {H : Scale} {κ' : HX.Sig H} {C' : HX H κ'} {D : Lab C'}
@@ -20,8 +20,6 @@ def sun (f : Curve G) : Curve G where
   mono := fun _ _ h => pow_le_pow_left₀ (le_max_right ..) (max_le_max (f.mono h) le_rfl) _
   mod := fun _ m => by trop only [f.mod m]
   legal := by legal
-
-@[legal] theorem legal_sun : Legal (@sun G) := by unfold sun; legal
 
 theorem Tame.sun {f : Curve G} (t : f.Tame p) : f.sun.Tame p := by
   intro x m

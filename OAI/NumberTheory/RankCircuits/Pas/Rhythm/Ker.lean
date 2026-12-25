@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Tag
 public import OAI.NumberTheory.RankCircuits.Freeze.Keys
@@ -15,11 +16,12 @@ variable {E : Env} (J : Job E) {p : Nat.Primes}
 structure Cycle (p : Nat.Primes) : Prop where
   test : J.Test p
   clean : Unram J.K p
-  small (w : FinEmb J.K p) {P : Pt} : P ∈ J.main →
-    let π := frobeniusAt w
-    E.rho (.fin (J.fin w))
-      ((p.val : ℤ) • P + (- E.tr p) • E.auto (J.act π) P + E.auto (J.act (π*π)) P)
-      ≤ (p.val : ℝ)⁻¹
+  small (w : FinEmb J.K p) {P : Pt}
+    : P ∈ J.main
+      → let π := frobeniusAt w
+        E.rho (.fin (J.fin w))
+            ((p.val : ℤ) • P + (- E.tr p) • E.auto (J.act π) P + E.auto (J.act (π * π)) P)
+          ≤ (p.val : ℝ)⁻¹
 
 abbrev Labels (E : Env) := Fin E.r → Z
 
@@ -29,11 +31,9 @@ def InKey (y : Labels E) : Prop := ∀ i, pr (y i) ∈ E.level J.d
 
 def lag (w : FinEmb J.K p) (P : Pt) : Grid J.d :=
   let π := frobeniusAt w
-  (-E.tr p) • J.drift π P + J.drift (π*π) P
+  (- E.tr p) • J.drift π P + J.drift (π * π) P
 
-
-def correction (y : Labels E) (w : FinEmb J.K p) : Pad J :=
-  fun i => lag J w (pr (y i))
+def correction (y : Labels E) (w : FinEmb J.K p) : Pad J := fun i => lag J w (pr (y i))
 
 namespace Cycle
 variable {J} (h : Cycle J p)
@@ -61,7 +61,6 @@ lemma lag_small (w : FinEmb J.K p) {P : Pt} (hP : P ∈ E.level J.d) :
   convert h.small w (E.level_mono J.d_dvd hP) using 2
   rw [neg_smul, neg_smul]; abel
 
-
 lemma drift_relation (w : FinEmb J.K p) {P : Pt} (hP : P ∈ E.level J.d)
     (τ : J.Gal) :
     let π := frobeniusAt w
@@ -81,7 +80,7 @@ lemma strained_relation (w : FinEmb J.K p) (x : Grid J.d) (τ : J.Gal) :
   rw [J.strain_mul _ τ, J.strain_mul _ τ]
   exact h.grid_kill w (J.strain τ x)
 
-lemma gauge_relation [PlaceAPI] {y} (hy : InKey J y) (v : FinEmb J.K p)
+lemma gauge_relation {y} (hy : InKey J y) (v : FinEmb J.K p)
     (σ : J.Gal) (j : ℤ) :
     (p.val : ℤ) • gauge J y (tag v j σ) +
       (-E.tr p) • gauge J y (tag v (j+1) σ) +
@@ -96,7 +95,7 @@ lemma gauge_relation [PlaceAPI] {y} (hy : InKey J y) (v : FinEmb J.K p)
   | inl i => exact h.drift_relation _ (hy i) _
   | inr i => exact h.strained_relation ..
 
-lemma correction_prime [PlaceAPI] {w w' : FinEmb J.K p} (he : SamePrime w w') (y : Labels E) :
+lemma correction_prime {w w' : FinEmb J.K p} (he : SamePrime w w') (y : Labels E) :
     correction J y w = correction J y w' := by
   unfold correction lag
   rw [he.frob h.clean]

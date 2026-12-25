@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Quotient.Pi
@@ -6,8 +7,9 @@ public import Mathlib.LinearAlgebra.Quotient.Pi
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-variable {R : Type} [CommRing R] {M N : Type}
-  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable
+  {R : Type} [CommRing R]
+  {M N : Type} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
   {X Y Z : Submodule R M}
 
 def rix (X Y : Submodule R M) : ℕ := X.toAddSubgroup.relIndex Y.toAddSubgroup
@@ -87,8 +89,7 @@ lemma rix_pi [Fintype ι] {V : ι → Type} [∀ i, AddCommGroup (V i)] [∀ i, 
     show y - y ∈ _ by rw [sub_self]; exact zero_mem _⟩
 
 /-- Lane power -/
-def lanes (ι : Type) (X : Submodule R M) : Submodule R (ι → M) :=
-  Submodule.pi Set.univ (fun _ => X)
+def lanes (ι : Type) (X : Submodule R M) : Submodule R (ι → M) := Submodule.pi Set.univ (fun _ => X)
 
 lemma mem_lanes {x : ι → M} : x ∈ lanes ι X ↔ ∀ i, x i ∈ X := by
   simp [lanes, Submodule.mem_pi]
@@ -100,7 +101,6 @@ lemma rix_lanes (ι : Type) [Finite ι] (X Y : Submodule R M) :
     rix (lanes ι X) (lanes ι Y) = rix X Y ^ Nat.card ι := by
   let := Fintype.ofFinite ι
   simp [lanes, rix_pi, Nat.card_eq_fintype_card]
-
 
 lemma rix_ne_zero_trans (h : rix X Y ≠ 0) (k : rix Y Z ≠ 0) : rix X Z ≠ 0 :=
   AddSubgroup.relIndex_ne_zero_trans h k

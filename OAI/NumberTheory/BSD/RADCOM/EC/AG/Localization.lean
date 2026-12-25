@@ -16,7 +16,6 @@ from such a product by annihilating the discrepancy on the double overlap.
  -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -35,7 +34,7 @@ variable {D : Type} [CommMonoid D]
 structure Denoms (X : Space A) (D : Type) [CommMonoid D] where
   L : D → Line X
   s : D →* X.Fn
-  mul (d e : D) : L (d*e) = L d + L e
+  mul (d e : D) : L (d * e) = L d + L e
   mem (d : D) : s d ∈ (L d).sects
 
 variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
@@ -44,10 +43,11 @@ namespace Denoms
 
 variable (w : Denoms X D)
 
-/-- Open defined by the denominators. Use arbitrary `U` in theorems
-to allow rewrite-free specialization. -/
-def Defines (U : X.Sub) : Prop :=
-  ∀ ⦃S⦄ (x : X S), U x ↔ ∀ d, IsUnit (w.s d x)
+/--
+Open defined by the denominators. Use arbitrary `U` in theorems
+to allow rewrite-free specialization.
+-/
+def Defines (U : X.Sub) : Prop := ∀ ⦃S⦄ (x : X S), U x ↔ ∀ d, IsUnit (w.s d x)
 
 def pull (u : Y ⟶ X) : Denoms Y D where
   L d := (w.L d).pull u
@@ -276,9 +276,5 @@ lemma exists_extend (b : X.Bounded) (hs : s ∈ L.sects)
   exact ⟨n,_,hg, Matrix.ext_iff.mpr e () ()⟩
 
 end Line
-
-namespace Bundle
-
-end Bundle
 
 end OAI.NumberTheory.BSD.RADCOM.AG

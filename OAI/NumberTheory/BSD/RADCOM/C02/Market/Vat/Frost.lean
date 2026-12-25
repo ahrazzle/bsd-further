@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Casting
 
@@ -24,17 +25,17 @@ variable (D : Deck) (d : Aero.Inner K L)
 
 /-- Admissible rep for NA rendering bounds. -/
 structure Frost extends PF.Rep D.S d.v true d.k where
-  fast (p q : Fan.Base) :
-    Tendsto (fun i =>
-      (i.price.dist (D.a.site p) (D.a.site q) - dist p q) * Real.log i.t)
+  fast (p q : Fan.Base)
+    : Tendsto
+      (fun i => (i.price.dist (D.a.site p) (D.a.site q) - dist p q) * Real.log i.t)
       u.toFilter (𝓝 0)
 
 variable {D}
 
 def castNA (i : d.State D.S) : Casting K D (d.market i) where
-  fire q c s j := (q.q.hit j).card.ledger d.σ _ ⟨i.t,i.pos⟩
-    ((q.q.hit j).sym ∘ Prod.snd)
-    (put D c s (q.q.hit j).col) (put D c s (q.q.hit j).row) s s
+  fire q c s j :=
+    (q.q.hit j).card.ledger d.σ _ ⟨i.t, i.pos⟩ ((q.q.hit j).sym ∘ Prod.snd)
+      (put D c s (q.q.hit j).col) (put D c s (q.q.hit j).row) s s
 
 variable {d}
 
@@ -42,8 +43,7 @@ namespace Frost
 variable (r : Frost D d)
 
 /-- Taking limits with exact base distances. -/
-def Solid : Prop :=
-  ∀ᶠ i in r.f, ∀ p q, i.price.dist (D.a.site p) (D.a.site q) = dist p q
+def Solid : Prop := ∀ᶠ i in r.f, ∀ p q, i.price.dist (D.a.site p) (D.a.site q) = dist p q
 
 lemma metric {p q : D.S.Site} {a} (h : Scene.Step p q a) :
     Tendsto (fun i => (d.market i).q.dist p q) r.f (𝓝 a) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bill
@@ -128,9 +129,9 @@ lemma diag_eq (h : (f.cell false true).T = 0) (h' : (f.cell true false).T = 0) :
   · exact (f.off_zero h i j a).symm
   · exact (f.off_zero h' i j a).symm
 
-variable [Finite A] [C.Full] [ScoreAPI]
+variable [Finite A]
 
-lemma cheaper [GetsAPI] (h : (f.cell false true).T = 0) : Gen.Cheaper C f.diag f.all 0 := by
+lemma cheaper (h : (f.cell false true).T = 0) : Gen.Cheaper C f.diag f.all 0 := by
   let v : Bool → ℝ := fun i => if i then 1 else 0
   have l : f.all.view.Score (fun t => v t.1.1) :=
     .site (f.move 0) (fun _ _ h => congrArg v (f.tag_l (Finset.mem_insert_self ..) h))
@@ -171,37 +172,37 @@ namespace OAI.NumberTheory.BSD.RADCOM.Print.Table
 open Stamp Filter OAI.NumberTheory.HeckeWeil.T PP Moment Layout
 open scoped Classical Topology
 
-variable {I : Type 1} {K τ : Type} [Field K] [CharZero K] {A B : Rows I} {L M : Layout τ}
-    {S : Setup K I} {s : Spec S} {D : Decor τ}
-    (T : Table S) (r : Ribbon s D) (J : ℝ)
+variable
+  {I : Type 1} {K τ : Type} [Field K] [CharZero K]
+  {A B : Rows I} {L M : Layout τ} {S : Setup K I} {s : Spec S} {D : Decor τ}
+  (T : Table S) (r : Ribbon s D)
+  (J : ℝ)
 
-variable [ScoreAPI] [GetsAPI]
-
-public theorem fee_block (hJ : 0 < J)
-    (u u' : T.X A) (v v' : T.Y D A L)
-    (h : T.fee r J u v' = ⊥) :
-    let p := T.fee r J (u ⊔ u') (v ⊔ v')
-    let q := Money.lse J (fun b : Bool => if b then T.fee r J u' v' else T.fee r J u v)
-    q ≤ p ∧ (T.fee r J u' v = ⊥ → p = q) := by
-  obtain ⟨x,hx,rfl,rfl⟩ := T.repr_two u u'
-  obtain ⟨y,hy,rfl,rfl⟩ := T.repr_two v v'
+public theorem fee_block (hJ : 0 < J) (u u' : T.X A) (v v' : T.Y D A L) (h : T.fee r J u v' = ⊥)
+    : let p := T.fee r J (u ⊔ u') (v ⊔ v')
+      let q := Money.lse J (fun b : Bool => if b then T.fee r J u' v' else T.fee r J u v)
+      q ≤ p ∧ (T.fee r J u' v = ⊥ → p = q) := by
+  obtain ⟨x, hx, rfl, rfl⟩ := T.repr_two u u'
+  obtain ⟨y, hy, rfl, rfl⟩ := T.repr_two v v'
   let f (i) : Frame K (A i) (D.Let L) := ⟨D.dir, J, fun a => x a i, fun b => y b i⟩
   let H := r.hand J
-  have single a b : Caged S.u (fun i => (f i).cell a b) :=
-    (hx a).caged.joint (hy b).caged J
-  have cost a b : T.fee r J (T.deck A (x a)) (T.deck (D.rows A L) (y b)) =
-      H.val (L := L) (fun i => (f i).cell a b) := T.fee_deck r J (hx a) (hy b)
+  have single a b : Caged S.u (fun i => (f i).cell a b) := (hx a).caged.joint (hy b).caged J
+  have cost a b
+      : T.fee r J (T.deck A (x a)) (T.deck (D.rows A L) (y b))
+        = H.val (L := L) (fun i => (f i).cell a b) :=
+    T.fee_deck r J (hx a) (hy b)
   have l : Near S.u (fun i => (f i).l) := .concat hx .empty
   have t : Near S.u (fun i => (f i).r) := .concat hy .empty
   have all : Caged S.u (fun i => (f i).all) := l.caged.joint t.caged J
   have d : Caged S.u (fun i => (f i).diag) := all
   have width_lim : Tendsto (fun i => width (f i).sites) S.u (𝓝 J) := by
     refine Metric.tendsto_nhds.mpr fun ε he => ?_
-    have he' : 0 < ε/8 := by positivity
+    have he' : 0 < ε / 8 := by positivity
     filter_upwards [l.uses_close _ he', t.uses_close _ he'] with i hl hr
     exact ((f i).narrow he'.le hl hr D.unit hJ.le).trans_lt (by linarith)
-  have block b : H.val (L := L) (fun i => (f i).diag.set ((f i).mat b)) =
-      T.fee r J (T.deck A (x b)) (T.deck (D.rows A L) (y b)) := by
+  have block b
+      : H.val (L := L) (fun i => (f i).diag.set ((f i).mat b))
+        = T.fee r J (T.deck A (x b)) (T.deck (D.rows A L) (y b)) := by
     rw [cost]
     have m : Caged S.u (fun i => (f i).diag.set ((f i).mat b)) := d
     apply le_antisymm
@@ -213,15 +214,15 @@ public theorem fee_block (hJ : 0 < J)
   have eq : q = H.val (L := L) (fun i => (f i).diag) := by
     unfold H q
     rw [← block, ← block]
-    exact (r.direct hJ d (Eventually.of_forall fun i =>
-      ⟨(f i).zero, (f i).spot, (f i).split⟩) width_lim).symm
+    exact (r.direct hJ d (Eventually.of_forall fun i => ⟨(f i).zero, (f i).spot, (f i).split⟩)
+      width_lim).symm
   have ep : p = H.val (L := L) (fun i => (f i).all) := by
     unfold p
     rw [← T.deck_concat x hx, ← T.deck_concat y hy]
     exact T.fee_deck r J l t
   rw [eq, ep]
-  have zero a b (k : T.fee r J (T.deck A (x a)) (T.deck (D.rows A L) (y b)) = ⊥) :
-      ∀ᶠ i in S.u, ((f i).cell a b).T = 0 := by
+  have zero a b (k : T.fee r J (T.deck A (x a)) (T.deck (D.rows A L) (y b)) = ⊥)
+      : ∀ᶠ i in S.u, ((f i).cell a b).T = 0 := by
     rw [cost] at k
     by_contra n
     rw [not_eventually, Ultrafilter.frequently_iff_eventually] at n

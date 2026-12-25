@@ -5,8 +5,8 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Glow
 public import OAI.NumberTheory.RankCircuits.XL.GK.Num
-import Mathlib.FieldTheory.IsAlgClosed.Classification
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+import OAI.NumberTheory.RankCircuits.EC.Extend
+import Mathlib.LinearAlgebra.Countable
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 @[expose] public section
@@ -21,29 +21,11 @@ open LaurentSeries (HasSumAt Represents)
 
 open IntermediateField
 
-/-- Two embeddings of a number field into ℂ differ by an automorphism.
-A transcendence basis over ℚ works for both algebra structures. -/
+/-- Two embeddings of a number field into ℂ differ by an automorphism. -/
 private lemma extend_embedding (K : Type) [Field K] [NumberField K] (f g : K →+* ℂ) :
     ∃ σ : Gal(ℂ/ℚ), ∀ x, σ (f x) = g x := by
-  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℚ ℂ
-  let v : s → ℂ := Subtype.val
-  have lift (j : K →+* ℂ) : letI := j.toAlgebra
-      IsTranscendenceBasis K v := by
-    let := j.toAlgebra
-    exact (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ K).mp hs
-  have compare {E D : Type} [Field E] [Field D] [Algebra K E] [Algebra K D]
-      [IsAlgClosed E] [IsAlgClosed D] {a : s → E} {b : s → D}
-      (ha : IsTranscendenceBasis K a) (hb : IsTranscendenceBasis K b) :
-      ∃ e : E ≃+* D, ∀ x, e (algebraMap K E x) = algebraMap K D x := by
-    let := IsAlgClosed.isAlgClosure_of_transcendence_basis a ha
-    let := IsAlgClosed.isAlgClosure_of_transcendence_basis b hb
-    let e := ha.1.aevalEquiv.symm.trans hb.1.aevalEquiv
-    refine ⟨IsAlgClosure.equivOfEquiv E D e.toRingEquiv, fun x => ?_⟩
-    have h := IsAlgClosure.equivOfEquiv_algebraMap E D e.toRingEquiv
-      (algebraMap K (Algebra.adjoin K (Set.range a)) x)
-    rw [AlgEquiv.coe_ringEquiv, e.commutes] at h
-    exact h
-  obtain ⟨e, he⟩ := @compare ℂ ℂ _ _ f.toAlgebra g.toAlgebra _ _ v v (lift f) (lift g)
+  have : Countable K := Finsupp.Countable.of_moduleFinite (R := ℚ)
+  obtain ⟨e, he⟩ := EC.extend_pair f g
   exact ⟨e.toRatAlgEquiv, he⟩
 
 lemma high_auto {x : ℂ} (hx : x ≠ 0) (hi : IsIntegral ℤ x) :
@@ -87,11 +69,10 @@ lemma uniform_tint {L : Subfield ℂ} [NumberField L] {g : ℂ⟦X⟧}
 variable {N : ℕ} [NeZero N]
 
 def Dimmer (N : ℕ) (u : ℂ) : Prop :=
-  u ≠ 0 ∧ ∀ σ : Gal(ℂ/ℚ), ‖σ u‖ ≤ Real.exp (1/(2*(N:ℝ)^4))
+  u ≠ 0 ∧ ∀ σ : Gal(ℂ/ℚ), ‖σ u‖ ≤ Real.exp (1 / (2 * (N : ℝ) ^ 4))
 
 lemma dimmer_of (hn : (10:ℝ) ≤ N) {p : Primes} (hp : p.val ≤ N)
     {u : ℂ} (hu : u ^ (N^10) = p.val ^ 2) : Dimmer N u := by
-  have np : (0:ℝ) < N := by linarith
   constructor
   · rintro rfl
     rw [zero_pow (NeZero.ne _)] at hu
@@ -116,7 +97,6 @@ lemma same_black (hn : (10:ℝ) ≤ N)
     (hz : ∀ i < A*N^5, IsIntegral ℤ (coeff i (rescale u g) / ↑((2:ℕ)^(2*A)))) :
     g = 0 := by
   classical
-  have np : (0:ℝ) < N := by linarith
   by_contra hne
   have ex : ∃ m, coeff m g ≠ 0 := by
     by_contra! h
@@ -156,7 +136,6 @@ lemma same_black (hn : (10:ℝ) ≤ N)
     _ < _ := by
       rw [← mul_one (A:ℝ),Real.exp_nat_mul]
       exact pow_lt_pow_left₀ (by linarith [Real.exp_one_lt_three]) (Real.exp_pos _).le ha.ne'
-
 
 /-- If differences are low-cost, distinct rows are distinguishable. -/
 lemma bright_rows (hn : (10:ℝ) ≤ N)

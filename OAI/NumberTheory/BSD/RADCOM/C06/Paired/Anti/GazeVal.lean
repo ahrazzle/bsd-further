@@ -119,8 +119,7 @@ private lemma thru {C : Sheet} {V K S R : C.Cut}
   rw [ℓ.gap_of_ge r, ℓ.gap_of_ge (sup_le k r)]
   exact sub_le_sub_left (sub_nonpos.mp hit) _
 
-variable {W : Coh} [W.Strict] [EvalTheory] {v : W.Place} (ω : v.Ev)
-  {A B C : W.C.Ob} {d : ℝ}
+variable {W : Coh} [W.Strict] [EvalTheory] {v : W.Place} (ω : v.Ev) {A B C : W.C.Ob} {d : ℝ}
 
 local notation "X" => v.red d A
 local notation "Y" => v.red d B

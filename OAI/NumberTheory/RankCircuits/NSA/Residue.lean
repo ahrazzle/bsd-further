@@ -6,13 +6,11 @@ public import OAI.NumberTheory.RankCircuits.NSA.Coefficient
 @[expose] public section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
 universe u v w
-open Filter
 
 open Growth
 

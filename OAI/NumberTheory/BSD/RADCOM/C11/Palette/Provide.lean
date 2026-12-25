@@ -1,10 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provider
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Dress
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Descent
+public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
-import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Descent
+import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Land
+import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Load
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Prefix
-import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Dress
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Build
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Amp
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
@@ -33,8 +39,7 @@ def mode : Dial G ι → WaveMode G ι PProbe
 
 abbrev unary (m : Dial G ι) : I → WaveMode G ι PProbe := fun _ => mode m
 
-abbrev dual (m n : Dial G ι) : I ⊕ I → WaveMode G ι PProbe :=
-  Sum.elim (unary m) (unary n)
+abbrev dual (m n : Dial G ι) : I ⊕ I → WaveMode G ι PProbe := Sum.elim (unary m) (unary n)
 
 lemma unary_h (m : Dial G ι) (h : m.IsH) (i : I) :
     (unary m i).IsH := by cases m <;> exact h
@@ -81,9 +86,10 @@ lemma dual_probe (m n : Dial G ι) :
 
 section Build
 
-variable {D : Coh} [D.Here] [D.Linear KB]
-  {β : Beta} {X : D.G.Ob} {w : Plane β X}
-  (hw : w.Valid) [Fintype I] [DecidableEq I] [Nonempty I]
+variable
+  {D : Coh} [D.Here] [D.Linear KB]
+  {β : Beta} {X : D.G.Ob} {w : Plane β X} (hw : w.Valid)
+  [Fintype I] [DecidableEq I] [Nonempty I]
 
 local notation "uc" q:arg => w.words.chart (unaryProbe (I := I) q)
 local notation "pc" q:arg r:arg => w.words.chart (pairProbe (I := I) q r)
@@ -91,24 +97,27 @@ local notation "US" => Ob.columnShell (X.word I)
 local notation "PS" => Ob.columnShell (X.word (I ⊕ I))
 local notation "box" => X.wordBox (Equiv.refl (I ⊕ I))
 
-include hw in lemma law (q) : (uc q).Law := hw.law.law _
+include hw in
+lemma law (q) : (uc q).Law := hw.law.law _
 
-include hw in lemma law2 (q q') : (pc q q').Law := hw.law.law _
+include hw in
+lemma law2 (q q') : (pc q q').Law := hw.law.law _
 
-include hw in lemma boxed (q q') : (uc q).Boxed (uc q') (pc q q') box :=
+include hw in
+lemma boxed (q q') : (uc q).Boxed (uc q') (pc q q') box :=
   by
     have h := hw.law.boxed (.refl (I ⊕ I)) (pairProbe q q')
     rw [show pairProbe q q' ∘ Equiv.refl (I ⊕ I) ∘ Sum.inl = unaryProbe q from rfl,
       show pairProbe q q' ∘ Equiv.refl (I ⊕ I) ∘ Sum.inr = unaryProbe q' from rfl] at h
     exact h
 
-variable [Chart.FreeTheory]
-
-include hw in lemma ok :
+include hw in
+lemma ok :
     (box).FreeOK (w.chart I).Reg (w.chart I).Reg (w.chart (I ⊕ I)).Reg :=
   Chart.FreeTheory.freeOK (law hw _) (law hw _) (law2 hw _ _) (boxed hw 0 0)
 
-include hw in lemma boxLaws :
+include hw in
+lemma boxLaws :
     w.BoxLaws (I := I) ((box).free (ok hw)) where
   boxed q q' :=
     Chart.FreeTheory.boxed (law hw _) (law hw _) (law2 hw _ _) (boxed hw q q') _
@@ -124,14 +133,14 @@ include hw in lemma boxLaws :
       exact hw.spectator.zero hy
     rw [Chart.free_deg, z hx, z ((law hw 0).sliced_free ha).lo, sub_zero]
 
-variable [UPTheory] [FreeUl U] [BareTheory.{1}] [ChartTheory]
+variable
+  [UPTheory] [FreeUl U]
   {W V : Coh} [W.Here] [V.Here]
-  {F : W.Strong V} [F.Here] {L : Joint U V D} [Shifted L]
+  {F : W.Strong V} [F.Here]
+  {L : Joint U V D} [Shifted L]
   {Φ : CoreAction W G} [Φ.Optimal]
-  {M : Rig F L Φ}
-  {r : Realize G F L PProbe} {p : Realize.Pad G F L PProbe}
-  (hr : r.Final w.words PProbe.translate)
-  (hp : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
+  {M : Rig F L Φ} {r : Realize G F L PProbe} {p : Realize.Pad G F L PProbe}
+  (hr : r.Final w.words PProbe.translate) (hp : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
 
 local notation "Q" => p.Root I
 local notation "uD" m:arg => p.column r (X := X) (unary (I := I) m)
@@ -142,7 +151,7 @@ local notation "pP" m:arg n:arg => p.pairInk r X (dual (I := I) m n)
 include hw hr hp
 
 section
-omit [Chart.FreeTheory] [F.Here] [Shifted L] [Φ.Optimal]
+omit [F.Here] [Shifted L] [Φ.Optimal]
 
 lemma showU (m : Dial G ι) : Display Q (uc (m.val U)) (uD m) ∧
     (m.IsH → Packed Q (uc (m.val U)) (uD m) (uP m)) :=
@@ -154,7 +163,7 @@ lemma showP (m n : Dial G ι) : Display (Q * Q) (pc (m.val U) (n.val U)) (pD m n
   let h := hp.pair_display hr hw.law (dual (I := I) m n) (dual_probe m n)
   ⟨h.1, fun hm hn => h.2 (dual_h m n hm hn)⟩
 
-omit hw [ChartTheory] [D.Linear KB] [DecidableEq I] [Nonempty I] in
+omit hw [D.Linear KB] [DecidableEq I] [Nonempty I] in
 lemma pairs (m n : Dial G ι) :
     Pairs Q Q box (uD m) (uD n) (pD m n) := by
   have := hp.pairs hr (dual (I := I) m n)
@@ -162,7 +171,7 @@ lemma pairs (m n : Dial G ι) :
     show dual (I := I) m n ∘ Sum.inr = unary n from rfl] at this
   exact this
 
-omit hw hp [ChartTheory] [D.Linear KB] [DecidableEq I] [Nonempty I] in
+omit hw hp [D.Linear KB] [DecidableEq I] [Nonempty I] in
 lemma packPairs (m n : Dial G ι) :
     PackPairs Q Q box (uP m) (uP n) (pP m n) := by
   have := Works.packPairs (p := p) hr (dual (I := I) m n)
@@ -223,19 +232,22 @@ lemma neutral (m : Dial G ι) :
 
 end
 
-lemma build [OutDescent F L] :
-    ∃ p' : Palette G F L (w.frameShell I) (w.frameShell (I ⊕ I)),
-      p'.Valid M (w.unaryChart I) (w.pairChart I) ((box).free (ok hw)) ∧
-      p'.Neutral (X.word I).familyBase := by
+/-- Construct the palette on the same free box used by the successful
+spectral summand. -/
+public theorem calibration [OutDescent F L] {P : WordOps X} (rich : P.Rich w.words)
+    {a : ℕ} {e : StageE X a I} (he : e.Valid w.words P) :
+    ∃ m : C12.CalBase D a I (ZSeq G ι), m.Valid M := by
+  obtain ⟨k, hk, hre⟩ := Load.loaded rich he (boxLaws hw)
   choose c hc using ready (I := I) hw hr hp
   have u := showU (I := I) hw hr hp
   have t := showP (I := I) hw hr hp
-  refine ⟨⟨Q,
+  let palette : Palette G F L (w.frameShell I) (w.frameShell (I ⊕ I)) :=
+    ⟨Q,
       fun m => extendObj US Q (uD m),
       fun m n => extendObj PS (Q * Q) (pD m n),
       fun m => extendPack US Q (uP m),
-      fun m n => extendPack PS (Q * Q) (pP m n), c⟩,
-    ?_, neutral hw hr hp⟩
+      fun m n => extendPack PS (Q * Q) (pP m n), c⟩
+  refine Land.realize (p := palette) ?_ hk hre (neutral hw hr hp)
   exact {
     unary m := (u m).1.extend (law hw _)
     pair m n := (t m n).1.extend (law2 hw _ _)
@@ -253,15 +265,5 @@ lemma build [OutDescent F L] :
   }
 
 end Build
-
-public theorem paletteProvider
-    [BareTheory.{1}] [ChartTheory] [Chart.FreeTheory] [TensorPressureTheory] :
-    PaletteProvider where
-  palette {_ _ _ _} _ _ _ _ {_} _ {_ δ} _ {_ _} _ {L} _ {_ _} _ {_ _ _ _}
-      hw {_} hr hp I _ _ _ := by
-    obtain ⟨p,hp⟩ := hp
-    have := outDescent_const δ L
-    obtain ⟨a,ha⟩ := build (I := I) hw hr hp
-    exact ⟨_,a, boxLaws hw, ha⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Ferry

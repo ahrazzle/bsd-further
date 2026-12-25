@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Rotor
@@ -18,11 +19,11 @@ lemma prime_inj {A : Type*} [Group A] (h : (Nat.card A).Prime) :
   exact ⟨(Units.coeHom _).comp ((rootsOfUnity _ ℂ).subtype.comp e.toMonoidHom),
     fun _ _ h => e.injective (Subtype.ext (Units.ext h))⟩
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    {M : Type} [Field M] [NumberField M]
-    (t : Flight K L)
-    (i : K →+* M)
+variable
+  {K : Type} [Field K] [NumberField K]
+  {L : Type} [Field L] [NumberField L]
+  {M : Type} [Field M] [NumberField M]
+  (t : Flight K L) (i : K →+* M)
 
 /-- An idèle detector on a totally complex auxiliary field. -/
 lemma scanner [Gust] [Ells] (tc : AllComplex M) :

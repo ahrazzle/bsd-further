@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.LimSub
@@ -22,18 +23,21 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink.Lim
 open Filter MeasureTheory Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {u : Ultrafilter ι} {C : ι → Sheet} {D : Sheet}
-  [∀ i, (C i).Length] [∀ i, (C i).Ranked] [∀ i, (C i).Reg]
-  [D.Length] [D.Ranked] [D.Reg]
+variable
+  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {u : Ultrafilter ι} {C : ι → Sheet} {D : Sheet}
+  [∀ i, (C i).Length] [∀ i, (C i).Ranked] [∀ i, (C i).Reg] [D.Length] [D.Ranked] [D.Reg]
   {F : (UP u C).Map D} [F.PP] [F.Total] [F.LengthPreserving]
 
-variable {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
-  [TopologicalSpace.PseudoMetrizableSpace α] [BorelSpace α] [Nonempty α]
-variable {l : F.UPLink} {X : ∀ i, (C i).Ob} {Y : D.Ob}
-  {L : ∀ i, Label (X i).End α} {M : Label Y.End α}
+variable
+  {α : Type*} [TopologicalSpace α] [MeasurableSpace α] [TopologicalSpace.PseudoMetrizableSpace α]
+  [BorelSpace α] [Nonempty α]
+variable
+  {l : F.UPLink} {X : ∀ i, (C i).Ob} {Y : D.Ob} {L : ∀ i, Label (X i).End α} {M : Label Y.End α}
 
-variable {V : Type*} [TopologicalSpace V] [AddCommGroup V] [IsTopologicalAddGroup V]
-  [PartialOrder V] [IsOrderedAddMonoid V]
+variable
+  {V : Type*} [TopologicalSpace V] [AddCommGroup V] [IsTopologicalAddGroup V] [PartialOrder V]
+  [IsOrderedAddMonoid V]
   {d e : ∀ i, Deg (C i).Cut V} {d' e' : Deg D.Cut V}
 
 lemma shifted {P : Type*} {g : P → α → ℝ}

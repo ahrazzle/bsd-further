@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Paired
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
@@ -356,7 +357,7 @@ def pairing : Pairing M.L M.R where
   Rel f g := ∃ x, T.Good x ∧ M.F x = f ∧ M.S x = g
   bounded := by
     rintro _ _ ⟨_, hx, rfl, rfl⟩
-    obtain ⟨_,_,h⟩ := hx.bounded
+    obtain ⟨_, _, h⟩ := hx.bounded
     exact ⟨⟨_, _, M.c.inCap_limF h⟩, ⟨_, _, M.cap h⟩⟩
   law := by
     rintro _ _ ⟨_, hx, rfl, rfl⟩
@@ -406,24 +407,26 @@ lemma paired : T.Paired M.c M.d M.pairing where
 
 end Model
 
-public theorem Sound.exists_pairing [l.NeBot] [StrikeAPI]
-    (S : T.Sound) {L R : Type 1} [RankLat L] [RankLat R] (c : T.LeftCone L) (d : T.RightCone R) :
-    ∃ p, T.Paired c d p :=
-  ⟨_, Model.paired ⟨S,L,R,c,d⟩⟩
+public theorem Sound.exists_pairing
+    [l.NeBot] [StrikeAPI]
+    (S : T.Sound)
+    {L R : Type 1} [RankLat L] [RankLat R]
+    (c : T.LeftCone L) (d : T.RightCone R)
+    : ∃ p, T.Paired c d p :=
+  ⟨_, Model.paired ⟨S, L, R, c, d⟩⟩
 
 namespace Sound
 variable {U : Ultrafilter ι} [FreeUl U] {T : Trial U k}
 variable (S : T.Sound)
 include S
 
-public theorem exists_left :
-    ∃ (L : Type 1) (_ : RankLat L) (c : T.LeftCone L), Function.Surjective c.lim :=
+public theorem exists_left
+    : ∃ (L : Type 1) (_ : RankLat L) (c : T.LeftCone L), Function.Surjective c.lim :=
   RankCone.exists_surjective' ⟨1, S.mass.mono fun _ h => h.le⟩
 
-public theorem exists_right :
-    ∃ (R : Type 1) (_ : RankLat R) (c : T.RightCone R), Function.Surjective c.lim :=
-  RankCone.exists_surjective_rank
-    (S.rank.mono fun _ h => inv_nonneg.mpr h.le)
+public theorem exists_right
+    : ∃ (R : Type 1) (_ : RankLat R) (c : T.RightCone R), Function.Surjective c.lim :=
+  RankCone.exists_surjective_rank (S.rank.mono fun _ h => inv_nonneg.mpr h.le)
     ⟨1, S.rank.mono fun _ h => (inv_mul_cancel₀ h.ne').le⟩
 
 lemma model : Nonempty (Model T) :=
@@ -431,19 +434,18 @@ lemma model : Nonempty (Model T) :=
   let ⟨_,_,d,_⟩ := S.exists_right
   ⟨⟨S,_,_,c,d⟩⟩
 
-public theorem good_anchor (t : ℝ) :
-    T.Good (fun _ => anchor t) := S.model.some.good_anchor t
+public theorem good_anchor (t : ℝ) : T.Good (fun _ => anchor t) := S.model.some.good_anchor t
 
 variable [StrikeAPI] {x y : T.Test}
 
-public theorem good_shift (hx : T.Good x) (t : ℝ) :
-    T.Good (fun n => shift (x n) t) := S.model.some.good_shift hx t
+public theorem good_shift (hx : T.Good x) (t : ℝ) : T.Good (fun n => shift (x n) t) :=
+  S.model.some.good_shift hx t
 
-public theorem good_dil (hx : T.Good x) {t : ℝ} (ht : 0 < t) :
-    T.Good (fun n => dil t (x n)) := S.model.some.good_dil hx ht
+public theorem good_dil (hx : T.Good x) {t : ℝ} (ht : 0 < t) : T.Good (fun n => dil t (x n)) :=
+  S.model.some.good_dil hx ht
 
-public theorem good_sup (hx : T.Good x) (hy : T.Good y) :
-    T.Good (fun n => x n ⊔ y n) := S.model.some.good_sup hx hy
+public theorem good_sup (hx : T.Good x) (hy : T.Good y) : T.Good (fun n => x n ⊔ y n) :=
+  S.model.some.good_sup hx hy
 
 end Sound
 

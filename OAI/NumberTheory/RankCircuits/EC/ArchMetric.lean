@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.MetricAt
 public import OAI.NumberTheory.RankCircuits.EC.Ratio
@@ -27,7 +28,7 @@ lemma archQuad : Quadratic E.archQ := by
   simp only [exp_archQ, ← norm_mul, ← norm_pow]
   congr 1
   simp only [expand_bichar]
-  mon_eq
+  field_simp
 
 def archD (P : Pt) := ‖E.T.sigma P.up‖ / Real.exp (E.archQ P)
 
@@ -74,7 +75,7 @@ private lemma bound_pos {α : Type*} [TopologicalSpace α] {s : Set α}
   simp only [Real.norm_eq_abs,Pi.inv_apply] at a b
   refine ⟨max 1 (max A B),le_max_left ..,fun x hx ↦ ?_⟩
   rw [Set.mem_Icc]
-  mist only [pos x hx,a x hx,b x hx]
+  xtrop +cash only [pos x hx,a x hx,b x hx]
 
 lemma arch_compare : ∃ A : ℝ, 1 ≤ A ∧ ∀ P,
     E.archD P ≤ A * ‖P‖ ∧ ‖P‖ ≤ A * E.archD P := by
@@ -89,7 +90,7 @@ lemma arch_compare : ∃ A : ℝ, 1 ≤ A ∧ ∀ P,
     exact zero_ne_one (eq.trans (by simp [n,z0])))
   let A := ‖E.T.chart.toContinuousLinearMap‖
   let B := ‖E.T.chart.symm.toContinuousLinearMap‖
-  refine ⟨C * max 1 (max A B),by mist only [one],fun P ↦ ?_⟩
+  refine ⟨C * max 1 (max A B),by cash only [one],fun P ↦ ?_⟩
   obtain ⟨l,r⟩ := h P.up (by simpa [Pt.norm_up] using P.norm_le)
   have s := e P.up; rw [pr_up] at s
 
@@ -98,7 +99,7 @@ lemma arch_compare : ∃ A : ℝ, 1 ≤ A ∧ ∀ P,
   have b : ‖E.T.chart.symm (E.T.chart P.up)‖ ≤ B * ‖E.T.chart P.up‖ :=
     E.T.chart.symm.toContinuousLinearMap.le_opNorm _
   rw [ContinuousLinearEquiv.symm_apply_apply] at b
-  mist only [a,b,l,r,s,P.norm_up,one,norm_nonneg P,norm_nonneg (E.T.chart P.up)]
+  constructor <;> lcash only [a,b,l,r,s,P.norm_up,one,norm_nonneg P,norm_nonneg (E.T.chart P.up)]
 
 lemma arch_chord {P Q} (hp : P ≠ 0) (hq : Q ≠ 0) :
     E.archD (P+Q) * E.archD (P-Q) =
@@ -106,7 +107,12 @@ lemma arch_chord {P Q} (hp : P ≠ 0) (hq : Q ≠ 0) :
   have a := congrArg (fun x ↦ ‖x‖) (E.T.add_sigma' (u := P.up) (v := Q.up)
     (by simpa) (by simpa))
   simp only [norm_mul,norm_pow,E.archMetric,map_add,map_sub,pr_up] at a
-  mist only [a,E.archQuad P Q]
+  have e : Real.exp (E.archQ (P+Q)) * Real.exp (E.archQ (P-Q)) =
+      (Real.exp (E.archQ P) * Real.exp (E.archQ Q)) ^ 2 := by
+    lcash only [E.archQuad P Q]
+  refine mul_right_cancel₀ (b := (Real.exp (E.archQ P) * Real.exp (E.archQ Q)) ^ 2)
+    (by positivity) ?_
+  linear_combination a - E.archD (P+Q) * E.archD (P-Q) * e
 
 lemma arch_x : ∃ C : ℝ, 1 ≤ C ∧ ∀ P, P ≠ 0 →
     E.archD P ^ 2 * max 1 ‖E.T.x P‖ ∈ Set.Icc (1/C) C := by
@@ -121,13 +127,13 @@ lemma arch_x : ∃ C : ℝ, 1 ≤ C ∧ ∀ P, P ≠ 0 →
   obtain ⟨C,one,h⟩ := bound_pos isCompact_univ c (by
     intro P _
     rcases ne_or_eq P 0 with ne|rfl
-    · mist only [pos ne]
+    · cash only [pos ne]
     · unfold f; rw [zero_add,zero_sub]
-      mist only [pos nq,pos (neg_ne_zero.mpr nq)])
+      cash only [pos nq,pos (neg_ne_zero.mpr nq)])
   refine ⟨C,one,fun P np ↦ ?_⟩
   have chord := E.arch_chord np nq
   rw [x,zero_sub,norm_neg] at chord
-  rw [show _ * max _ _ = f P by mist only [chord,pos nq]]
+  rw [show _ * max _ _ = f P by cash only [chord,pos nq]]
   exact h P (Set.mem_univ _)
 
 lemma arch_transport (g : ℂ ≃+* ℂ) : ∃ q : Pt → ℝ, Quadratic q ∧ ∀ z,
@@ -139,7 +145,8 @@ lemma arch_transport (g : ℂ ≃+* ℂ) : ∃ q : Pt → ℝ, Quadratic q ∧ �
   have q0 : q 0 = 0 := by simp [q]
   have eq (z) : v (E.T.sigma z) = d (pr z) * Real.exp (q (pr z)) := by
     unfold q v; rw [E.v_sigma_congr _ (pr_up _)]
-    mist +canonProp only [nz (pr z), E.archD_nonneg (E.auto g (pr z)), E.T.sigma_eq_zero z]
+    exact Mist.eq_mul_exp_log_div ((World.inf g).v.nonneg _) (E.archD_nonneg _)
+      ((World.inf g).v.eq_zero.trans ((E.T.sigma_eq_zero z).trans (nz _).symm))
 
   have matchQ (x : E.Match g) :
       Real.exp (q (E.point x)) = ‖E.ratio x‖ * Real.exp (E.archQ (E.auto g (E.point x))) := by
@@ -147,11 +154,11 @@ lemma arch_transport (g : ℂ ≃+* ℂ) : ∃ q : Pt → ℝ, Quadratic q ∧ �
     · rw [h,q0,map_zero,E.archQuad.zero]
       have a := congrArg (fun z ↦ ‖z‖) (E.ratio_sq h)
       simp only [norm_pow,norm_one] at a
-      mist only [a,norm_nonneg (E.ratio x)]
+      cash only [a,norm_nonneg (E.ratio x)]
     · have a := eq (E.first x)
       unfold v at a
       rw [World.v_inf,E.sigma_ratio,norm_mul,E.archMetric,E.pr_second,E.pr_first] at a
-      mist -zeta only [show d (E.point x) ≠ 0 from (nz _).not.mpr h,
+      cash -zeta only [show d (E.point x) ≠ 0 from (nz _).not.mpr h,
         show d (E.point x) = E.archD (E.auto g (E.point x)) from rfl,a]
   have quad (x y : E.Match g) :
       q (E.point x + E.point y) + q (E.point x - E.point y) =
@@ -162,7 +169,7 @@ lemma arch_transport (g : ℂ ≃+* ℂ) : ∃ q : Pt → ℝ, Quadratic q ∧ �
     rw [map_add,map_add] at plus
     have minus := matchQ (x-y)
     rw [map_sub,map_sub] at minus
-    mist -zeta only [plus,minus,matchQ x,matchQ y,a,
+    lcash -zeta only [plus,minus,matchQ x,matchQ y,a,
       E.archQuad (E.auto g (E.point x)) (E.auto g (E.point y))]
 
   refine ⟨q,fun P Q ↦ ?_,eq⟩
@@ -181,6 +188,6 @@ lemma arch_metric : ∃ C : ℝ, ∀ g, ∃ q d, E.MetricAt (.inf g) C q d := by
   · intro P np
     obtain ⟨l,r⟩ := x (E.auto g P) (by simpa)
     rw [World.v_inf,←E.auto_x,Set.mem_Icc]
-    mist only [l,r,b]
+    xtrop +cash only [l,r,b]
 
 end OAI.NumberTheory.RankCircuits.EC.Model

@@ -239,12 +239,6 @@ theorem add (hq : q.ProjOn X V) (hpq : V ≤ p.ker) (hqp : U ≤ q.ker) :
     rwₒ [add_apply, map_add, map_add, hp.fix hu, hq.fix hv, (mem_ker.mp (hpq hv)).2,
       (mem_ker.mp (hqp hu)).2, add_zero, zero_add]
 
-theorem plus (hq : q.ProjOn Y V) :
-    (p ⊞ q).ProjOn (X ⊞ Y) (X.box Y U V) := by
-  refine ⟨⟨by wt, ?_⟩, ?_⟩
-  · rwₒ [plus_comp_plus, hp.idem, hq.idem]
-  · rw [im_plus, hp.im, hq.im, hp.tgt, hq.tgt]
-
 end ProjOn
 
 theorem projOn_of_retract {i r : C.Arr} (hi : i :ₒ X ⟶ Y) (hr : r :ₒ Y ⟶ X)

@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Desk
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 
@@ -17,7 +17,7 @@ variable {I I' : Type} [Finite I] [Finite I']
 lemma pd_swap {A : HMat I} {M : QMat I I'} {B : HMat I'}
     (h : (A.block M B).PosDef) : (B.block M.adj A).PosDef := by
   have := h.select (Equiv.sumComm I' I).injective
-  rwa [show (A.block M B).select (Equiv.sumComm I' I) = B.block M.adj A by hmat] at this
+  rwa [show (A.block M B).select (Equiv.sumComm I' I) = B.block M.adj A by hblock] at this
 
 /-- PD criterion in both directions, packaged as equivalence. -/
 lemma pd_dual (A : HMat I) (M : QMat I I') (B : HMat I') :
@@ -38,8 +38,8 @@ lemma legal_iff_precision :
   rw [legal_iff, floor]
   have := pd_dual P.base (1 : QMat I I) X
   rw [show (1 : QMat I I).adj = 1 by simp] at this
-  rw [show X⁻¹.pull 1 = X⁻¹ by hmat,
-      show P.base⁻¹.pull 1 = P.base⁻¹ by hmat] at this
+  rw [show X⁻¹.pull 1 = X⁻¹ by apply HMat.ext; simp only [qmat_simp],
+      show P.base⁻¹.pull 1 = P.base⁻¹ by apply HMat.ext; simp only [qmat_simp]] at this
   exact this
 
 /-- Positivity after removing a precision contribution. -/
@@ -47,7 +47,9 @@ lemma precision_sub_iff {A : HMat I} :
     (A - R.mat.cov).PosDef ↔ A.PosDef ∧ (R.res A⁻¹).PosDef := by
   rw [res, pd_dual, and_iff_right HMat.posDef_one]
   rw [show (1 : HMat R.J)⁻¹.pull R.mat.adj = R.mat.cov by
-    hmat [(HMat.posDef_one (ι := R.J)).mul_inv]]
+    have h1 : (1 : HMat R.J)⁻¹.mat = 1 := by
+      simpa [qmat_simp] using (HMat.posDef_one (ι := R.J)).mul_inv
+    apply HMat.ext; simp only [qmat_simp, h1]]
 
 lemma precision_sub_pos (h : X.PosDef) (hR : (R.res X).PosDef) :
     (X⁻¹ - R.mat.cov).PosDef :=
@@ -90,7 +92,18 @@ lemma after_eq (h : X.PosDef) (hR : (R.res X).PosDef) :
   have h1 := hR.mul_inv
   change (X⁻¹ - R.mat.cov).mat * _ = _
   unfold res at h1 ⊢
-  hmat [h.inv_mul, h1]
+  have h1' : (1 - R.mat.adj * (X.mat * R.mat)) * (1 - X.pull R.mat)⁻¹.mat = 1 := by
+    simpa [qmat_simp, QMat.mul_assoc] using h1
+  simp only [qmat_simp, QMat.mul_assoc, h.inv_mul, QMat.mul_assoc_of_eq h.inv_mul]
+  have h2 : R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat)) -
+      R.mat * (R.mat.adj * (X.mat * (R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat))))) =
+      R.mat * (R.mat.adj * X.mat) := by
+    have := congrArg (fun M => R.mat * (M * (R.mat.adj * X.mat))) h1'
+    simpa [qmat_simp, QMat.mul_assoc] using this
+  calc _ = 1 + (R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat)) -
+        R.mat * (R.mat.adj * (X.mat * (R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat)))))) -
+        R.mat * (R.mat.adj * X.mat) := by abel
+    _ = 1 := by rw [h2, add_sub_cancel_right]
 
 lemma before_eq (h : Y.PosDef) :
     R.before Y = Y - (1 + Y.pull R.mat)⁻¹.push (Y.mat * R.mat) := by
@@ -98,14 +111,38 @@ lemma before_eq (h : Y.PosDef) :
     HMat.posDef_one.of_le (le_add_of_nonneg_right (HMat.pull_nonneg h.nonneg _))
   apply HMat.ext
   apply QMat.inv_eq_of_mul_eq_one
-  hmat [h.inv_mul, hR.mul_inv]
+  have h1' : (1 + R.mat.adj * (Y.mat * R.mat)) * (1 + Y.pull R.mat)⁻¹.mat = 1 := by
+    simpa [qmat_simp, QMat.mul_assoc] using hR.mul_inv
+  have h2 : R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat)) +
+      R.mat * (R.mat.adj * (Y.mat * (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat))))) =
+      R.mat * (R.mat.adj * Y.mat) := by
+    have := congrArg (fun M => R.mat * (M * (R.mat.adj * Y.mat))) h1'
+    simpa [qmat_simp, QMat.mul_assoc] using this
+  simp only [qmat_simp, QMat.mul_assoc, h.inv_mul, QMat.mul_assoc_of_eq h.inv_mul]
+  calc _ = 1 + R.mat * (R.mat.adj * Y.mat) -
+        (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat)) +
+          R.mat * (R.mat.adj * (Y.mat * (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat)))))) := by abel
+    _ = 1 := by rw [h2, add_sub_cancel_right]
 
 lemma res_before_eq (h : Y.PosDef) :
     R.res (R.before Y) = (1 + Y.pull R.mat)⁻¹ := by
   have hR : (1 + Y.pull R.mat).PosDef :=
     HMat.posDef_one.of_le (le_add_of_nonneg_right (HMat.pull_nonneg h.nonneg _))
   rw [res, R.before_eq h]
-  hmat [hR.mul_inv]
+  have h1' : (1 + Y.pull R.mat)⁻¹.mat + R.mat.adj * (Y.mat * (R.mat * (1 + Y.pull R.mat)⁻¹.mat)) = 1 := by
+    simpa [qmat_simp, QMat.mul_assoc] using hR.mul_inv
+  apply HMat.ext
+  have h2 : R.mat.adj * (Y.mat * (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat))))) =
+      R.mat.adj * (Y.mat * R.mat) - (1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat)) := by
+    have := congrArg (· * (R.mat.adj * (Y.mat * R.mat))) h1'
+    simp only [qmat_simp, QMat.mul_assoc] at this
+    exact eq_sub_of_add_eq' this
+  have h3 : (1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat)) = 1 - (1 + Y.pull R.mat)⁻¹.mat := by
+    have h1'' : (1 + Y.pull R.mat)⁻¹.mat + (1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat)) = 1 := by
+      simpa [qmat_simp, QMat.mul_assoc] using hR.inv_mul
+    exact eq_sub_of_add_eq' h1''
+  simp only [qmat_simp, QMat.mul_assoc]
+  rw [h2, h3]; abel
 
 omit [Finite I] in
 lemma res_le_one (h : 0 ≤ X) : R.res X ≤ 1 :=
@@ -123,7 +160,7 @@ omit [Finite I'] in
 lemma pull_map (X' : HMat I') :
     X'.pull (R.map f).mat = (X'.select f).pull R.mat := by
   change X'.pull ((QMat.select f).adj * R.mat) = _
-  hmat
+  apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]
 
 omit [Finite I'] in
 lemma res_map (X' : HMat I') : (R.map f).res X' = R.res (X'.select f) := by
@@ -134,14 +171,14 @@ lemma before_map (h : Y'.PosDef) :
   rw [before_eq _ h, R.before_eq (h.select f.injective), R.pull_map]
   change (_ - (1 + (Y'.select f).pull R.mat)⁻¹.push
     (_ * ((QMat.select f).adj * R.mat))).select f = _
-  hmat
+  apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]
 
 lemma after_map (h : X'.PosDef) (hR : (R.res (X'.select f)).PosDef) :
     ((R.map f).after X').select f = R.after (X'.select f) := by
   have h' : ((R.map f).res X').PosDef := by rwa [R.res_map]
   rw [after_eq _ h h', R.after_eq (h.select f.injective) hR, R.res_map]
   change (_ + (R.res (X'.select f))⁻¹.push (_ * ((QMat.select f).adj * R.mat))).select f = _
-  hmat
+  apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]
 
 end Map
 

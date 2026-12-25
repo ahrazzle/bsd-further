@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Piece
@@ -140,7 +141,7 @@ open NSA Piece
 
 open Lean Meta Elab Tactic in
 scoped elab "layer_legal" : tactic =>
-  withTransparency .default (NSA.evalLegal Syntax.missing)
+  withTransparency .default do evalTactic (← `(tactic| legal))
 /-- Try pulling/merging linear layer integrals throughout the goal
 (bottom up via simp). -/
 scoped macro "merge_layers" : tactic => `(tactic|

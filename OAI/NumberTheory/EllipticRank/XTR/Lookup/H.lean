@@ -7,8 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Tape
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XTR.Lookup
-open Equiv
-open scoped Classical
 
 open NSA
 variable {A S X Y : Obj.{0}} {m n : ℕˢ}
@@ -20,9 +18,6 @@ variable {A S X Y : Obj.{0}} {m n : ℕˢ}
 /-- Word for address. -/
 @[internal] def hproduct (f : HFin n ⟶ᵢ A ⟶ᵢ HPerm X) (a : A) : HPerm X :=
   ★(word fun i => f i a)
-
-@[internal] def hdirty (p : HPerm S) : HPerm (S ×ᵢ X) :=
-  ★(dirty p)
 
 @[internal] def hask (p : S ⟶ᵢ HPerm X) : HPerm (S ×ᵢ X) :=
   ★(ask p)

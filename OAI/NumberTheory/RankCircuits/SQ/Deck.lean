@@ -1,20 +1,21 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Tally.Val
-public import OAI.NumberTheory.RankCircuits.Tally.X
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.L.NSA
+public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 /-- Standard finite index deck. Bundled for coherent legality law. -/
 structure Deck where
@@ -139,14 +140,6 @@ scoped instance (k : K) : Ascend s.sum (AlmostEq k) where
 
 scoped instance {G : Scale} (k : ℝˢ) (m : G.R) : Val.SmallMass s.sum k m True where
   elim _ _ := small_nat k s.card
-
-scoped instance {G : Scale} {D : Obj} [Testable D] (μ : HMeasure D) [G.ModMass μ] :
-    Exchange s.sum (reval (G := G) μ) where
-  Side f := ∀ i, Legal (fun j => f j i)
-  swap h _ := by
-    constructor
-    · trivial
-    · exact (Sums.sum (reval μ) s (fun i _ => Sums.self _ _ (h i))).eq.symm
 
 end DeckSums
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Active
 
@@ -32,7 +33,6 @@ private lemma cutpoints (I : Band) : ∃ a b : ℤ,
     rw [L,R,Finset.mem_Ico]; omega
   · rw [← not_lt,L]; omega
   · rw [← not_lt,R]; omega
-
 
 private lemma telescopes (f : ℤ → ℝ) {a b : ℤ} (h : a ≤ b) :
     ∑ z ∈ Finset.Ico a b, (f (z+1) - f z) = f b - f a := by
@@ -77,7 +77,6 @@ lemma clip {I} (s : Slim p I) (f : ℝ → ℝ) {e : ℝ}
     exact ⟨sub_nonneg.mpr (mono I.pos I.lt.le), by
         linarith only [upper,mono (g.pt_pos _) (g.pt_strict.monotone h)]⟩
 
-
 lemma clip_ell {I} (s : Slim p I) :
     I.ell - ∑ i ∈ g.active I, (g.cell i).ell ∈ Set.Icc 0 (2*g.δ) := by
   rw [I.ell_eq]
@@ -102,7 +101,6 @@ lemma clip_mu {I} (s : Slim p I) :
     exact (mul_le_mul_of_nonneg_right hz (g.atom z).mu_pos.le).trans (g.atom_weight z).le
   · intro i _
     rw [neg_sub_neg, ← Band.mu, layer, Band.mu_scale _ (rho_pos ..)]
-
 
 lemma cell_ell (i) : (g.cell i).ell = g.δ := g.atom_ell _
 

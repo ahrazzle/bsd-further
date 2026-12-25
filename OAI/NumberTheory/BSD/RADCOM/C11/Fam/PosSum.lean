@@ -66,16 +66,13 @@ namespace Chart
 
 variable {S : Shell C} {B : Blocks} {v : Dims B} (c : Chart S (Form v))
 
-theorem free_test (X) : (c.test X).free = c.free.test X :=
-  (c.map_free _ (map_sub X.dot)).symm
+theorem free_test (X) : (c.test X).free = c.free.test X := (c.map_free _ (map_sub X.dot)).symm
 
 theorem free_probe (p) : (c.probe p).free = c.free.probe p := by
   refine (c.map_free (fun g => g.ev p.idx p.vec p.vec) ?_).symm
-  exact fun a b => by
-    rw [← Form.sq_dot, ← Form.sq_dot _ _ a, ← Form.sq_dot _ _ b, map_sub]
+  exact fun a b => by rw [← Form.sq_dot, ← Form.sq_dot _ _ a, ← Form.sq_dot _ _ b, map_sub]
 
-theorem matrixLaw_free_iff :
-    c.free.MatrixLaw ↔ ∀ p, (c.probe p).free.Law :=
+theorem matrixLaw_free_iff : c.free.MatrixLaw ↔ ∀ p, (c.probe p).free.Law :=
   forall_congr' fun p => by rw [c.free_probe]
 
 end Chart
@@ -87,25 +84,24 @@ variable {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 namespace Plane
 variable (w)
 
-theorem free_test (q : I → UQuat) (X) :
-    (w.test q X).free = (w.phase q).free.test X :=
+theorem free_test (q : I → UQuat) (X) : (w.test q X).free = (w.phase q).free.test X :=
   (w.phase q).free_test X
 
-theorem free_probe (q : I → UQuat) (x) :
-    (w.probe q x).free = (w.phase q).free.probe (β.probe x) :=
+theorem free_probe (q : I → UQuat) (x) : (w.probe q x).free = (w.phase q).free.probe (β.probe x) :=
   (w.phase q).free_probe (β.probe x)
 
 variable {w} {q : I → UQuat} {X : β.Form (I × Fin 2)}
 
-theorem free_blend (h : (w.phase q).free.MatrixLaw)
-    {ι : Type*} [Fintype ι] {x : ι → I × Fin 2 → ℝ}
-    (hX : X = ∑ i, β.sq (x i)) :
-    (w.test q X).free.Blend 1 (fun i => (w.probe q (x i)).free) := by
+theorem free_blend
+    (h : (w.phase q).free.MatrixLaw)
+    {ι : Type*} [Fintype ι]
+    {x : ι → I × Fin 2 → ℝ} (hX : X = ∑ i, β.sq (x i))
+    : (w.test q X).free.Blend 1 (fun i => (w.probe q (x i)).free) := by
   simp only [free_test, free_probe]
   exact h.blend hX
 
-theorem exists_free_blend (h : (w.phase q).free.MatrixLaw) (hX : 0 ≤ X) :
-    ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (x : ι → I × Fin 2 → ℝ),
+theorem exists_free_blend (h : (w.phase q).free.MatrixLaw) (hX : 0 ≤ X)
+    : ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (x : ι → I × Fin 2 → ℝ),
       (w.test q X).free.Blend 1 (fun i => (w.probe q (x i)).free) := by
   obtain ⟨ι, f, ne, x, hx⟩ := Beta.exists_sum_sq_ne hX
   exact ⟨ι, f, ne, x, free_blend h hx⟩
@@ -122,13 +118,12 @@ variable (h : P.Valid w.words) (q : I → UQuat)
 include h
 
 theorem matrixLaw : (w.phase q).free.MatrixLaw :=
-  (w.phase q).matrixLaw_free_iff.mpr fun p =>
-    (h.good (PProbe.arr q p.vec)).law
+  (w.phase q).matrixLaw_free_iff.mpr fun p => (h.good (PProbe.arr q p.vec)).law
 
 end Valid
 
-theorem Rich.test_robust (h : P.Rich w.words) (q : I → UQuat) (hX : 0 ≤ X) :
-    (P.point I).Robust (w.test q X).free (w.test q X).famShapes (W.word I).familyBase := by
+theorem Rich.test_robust (h : P.Rich w.words) (q : I → UQuat) (hX : 0 ≤ X)
+    : (P.point I).Robust (w.test q X).free (w.test q X).famShapes (W.word I).familyBase := by
   obtain ⟨_, _, _, x, b⟩ := Plane.exists_free_blend (h.matrixLaw q) hX
   exact b.op_robust fun i => h.robust (PProbe.arr q (x i))
 

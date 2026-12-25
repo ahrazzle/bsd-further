@@ -32,7 +32,7 @@ public theorem production (lux : Desk.Luxury) : Zeta.RH ℚ ∧ Desk.Arranges :=
   -- Prices to tensor geometry, inventory and uniform fees
   have host := Apex.hospitality BSD.RADCOM.TPM.supply
   have gate := Gate.fullAudience
-  obtain ⟨fees,rh⟩ := Casting.fees host
+  obtain ⟨fees, rh⟩ := Casting.fees host
 
   -- Phase sampling and veto
   have geo := Geo.relative (fun c V => SAM.sampling c V)

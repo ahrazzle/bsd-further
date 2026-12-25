@@ -16,7 +16,7 @@ open scoped Classical
 -- Large nested data types
 set_option synthInstance.maxSize 32768
 
-private theorem boxed [PairAPI] {c : Scale} (g : Data c) : Boxed c := by
+private theorem boxed {c : Scale} (g : Data c) : Boxed c := by
   refine ⟨g.layout, fun f => ⟨?_⟩⟩
   exact {
     coeff := g.coeff f
@@ -31,8 +31,8 @@ private theorem boxed [PairAPI] {c : Scale} (g : Data c) : Boxed c := by
     visited := g.visited f
   }
 
-public theorem boxAPI [PairAPI] [Stamp.API] [Euc.FrameAPI] : BoxAPI where
-  boxes _ hk fail :=
-    (data_large hk fail).mono fun _ _ ⟨g⟩ => boxed g
+public theorem boxes {k : ℕ} (hk : 1 ≤ k) (fail : ¬ Euc.Flat (k + 1)) :
+    Scale.Large k Boxed :=
+  (data_large hk fail).mono fun _ _ ⟨g⟩ => boxed g
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Box

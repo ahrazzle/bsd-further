@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.ConeCost
@@ -104,8 +105,7 @@ lemma pair_split (x : X) (t : ℝ) (p : X) :
 namespace BTCost
 
 /-- Equality in support. -/
-def Calibrated (f : X → WithTop ℝ) (x : X) : Prop :=
-  f x = ↑(-pair x (hn f) : ℝ)
+def Calibrated (f : X → WithTop ℝ) (x : X) : Prop := f x = ↑(- pair x (hn f) : ℝ)
 
 variable (hf : BTCost f)
 include hf

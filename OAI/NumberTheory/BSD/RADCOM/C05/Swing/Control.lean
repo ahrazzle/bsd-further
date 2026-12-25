@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Windup
@@ -24,8 +25,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Orchard.Trial
 
 open Energy Filter MeasureTheory
-variable {B : Blocks} {v : Dims B} {O : Orchard v}
-  {P : O.Path} {H : P.Hull} (A : Trial H)
+variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull} (A : Trial H)
 
 /-- The simple uniform bound from comparing. -/
 def speed : ℝ := A.S.cap A.D + A.loss
@@ -158,7 +158,6 @@ lemma close {ε : ℝ} (he : 0 < ε) :
     (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hb k hk t ht) A.budget_nn))
     R.pos.le).trans he))
 
-
 /-! Finally show that the run's optimizing value upper bounds scores
 on **all** limiting degrees up to a small error. This handles another
 uniformity, as the competitor is allowed to depend on the run. -/
@@ -217,7 +216,7 @@ lemma dominates {ε : ℝ} (he : 0 < ε) :
       A.prize.score A.D t x ≤ A.obj R.s R.stage t (R.pick t) + ε := by
   by_contra! hf
   obtain ⟨u, hu, h⟩ := ultra hf
-  obtain ⟨t, ht⟩ := pick h
+  obtain ⟨t, ht⟩ := h.choice
   obtain ⟨b, _, tb⟩ := extract isCompact_Icc (ht.mono fun _ h => h.1)
   obtain ⟨U, hU, challenge⟩ := A.challenger b (half_pos he)
   let c := A.prize.score A.D b (H.cut U, P.d U)

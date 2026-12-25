@@ -7,8 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
 open Filter MeasureTheory Set
-open scoped Topology ENNReal
-open Sheet.UP
 
 variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Ranked]
@@ -84,7 +82,8 @@ variable {κ : Type*} {A : κ → Type*} [∀ j, TopologicalSpace (A j)] [∀ j,
 variable [∀ j, BorelSpace (A j)]
 variable {J : ∀ i, Label (X i).End (∀ j, A j)} {K : Label Y.End (∀ j, A j)}
 
-variable [Countable κ] [∀ j, SecondCountableTopology (A j)] [∀ j, PseudoMetrizableSpace (A j)] [F.PP]
+variable
+  [Countable κ] [∀ j, SecondCountableTopology (A j)] [∀ j, PseudoMetrizableSpace (A j)] [F.PP]
 
 lemma of_coord (hx : ∀ᶠ i in U, l.src i = X i) (hy : l.tgt = Y)
     (h : ∀ j, l.Lim (fun i ↦ (J i).coord j) (K.coord j)) :

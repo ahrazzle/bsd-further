@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Regret.Slice
@@ -20,7 +21,7 @@ open Filter
 variable {L : Type*} [Lattice L] [BoundedOrder L] {k : ℕ}
 
 structure Loom (L : Type*) [Lattice L] [BoundedOrder L] (k : ℕ) where
-  wall : Fin (k+1) → L
+  wall : Fin (k + 1) → L
   mono : Monotone wall
   zero : wall 0 = ⊥
   last : wall (Fin.last _) = ⊤
@@ -31,7 +32,7 @@ namespace Loom
 variable (w : Loom L k) (x : Fin k → L)
 
 /-- Weave prefix. -/
-def row : Fin (k+1) → L := Fin.induction ⊥ (fun j a => a ⊔ (x j ⊓ w.wall j.succ))
+def row : Fin (k + 1) → L := Fin.induction ⊥ (fun j a => a ⊔ (x j ⊓ w.wall j.succ))
 
 lemma row_zero : w.row x 0 = ⊥ := by simp [row]
 lemma row_succ (j : Fin k) :
@@ -90,23 +91,23 @@ lemma charge (hx : Antitone x) {f} (hf : Submod f) :
 
 variable (X : Track L)
 
-def thread (z : ℝ) (j) := X (z + -w.shift j)
+def thread (z : ℝ) (j) := X (z + - w.shift j)
 
 lemma thread_anti (z) : Antitone (w.thread X z) :=
   fun _ _ h => X.anti (add_le_add_right (neg_le_neg (w.anti h)) z)
 
-@[simps] def shear : Track L where
+@[simps]
+def shear : Track L where
   atZ z := w.weave (w.thread X z)
   anti _ _ h := w.weave_mono (fun _ => X.anti (add_le_add_left h _))
-  finite := ((Set.Finite.pi' fun _ => X.finite).image w.weave).subset (by
-    rintro _ ⟨z,rfl⟩; exact ⟨_, fun _ => ⟨_,rfl⟩, rfl⟩)
+  finite :=
+    ((Set.Finite.pi' fun _ => X.finite).image w.weave).subset
+      (by rintro _ ⟨z, rfl⟩; exact ⟨_, fun _ => ⟨_, rfl⟩, rfl⟩)
   low := by
-    have h : ∀ᶠ z in atBot, ∀ j, w.thread X z j = ⊤ :=
-      eventually_all.mpr fun j => (X.later _).low
+    have h : ∀ᶠ z in atBot, ∀ j, w.thread X z j = ⊤ := eventually_all.mpr fun j => (X.later _).low
     exact h.mono fun _ e => (congrArg _ (funext e)).trans (w.weave_const _)
   high := by
-    have h : ∀ᶠ z in atTop, ∀ j, w.thread X z j = ⊥ :=
-      eventually_all.mpr fun j => (X.later _).high
+    have h : ∀ᶠ z in atTop, ∀ j, w.thread X z j = ⊥ := eventually_all.mpr fun j => (X.later _).high
     exact h.mono fun _ e => (congrArg _ (funext e)).trans (w.weave_const _)
 
 lemma shear_error (v : OAI.NumberTheory.HeckeWeil.AR.Val L) {t} (t0 : 0 ≤ t) (h : ∀ j, |w.shift j| ≤ t) :

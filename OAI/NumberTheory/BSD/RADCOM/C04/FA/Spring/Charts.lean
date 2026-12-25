@@ -20,9 +20,9 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 
 open Lift OAI.NumberTheory.HeckeWeil.AR
-open scoped ENNReal
 
-variable [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
+variable
+  [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
 
 namespace Station
 
@@ -178,8 +178,7 @@ public lemma ripe_pair {i j : ℕ} {n : ℤ}
 
 /-! ### Local transfer -/
 
-variable {x y : G.L} {x' y' : M.L} {l : Nat.Primes} {F : NF}
-  {σ : Sector F (some l)}
+variable {x y : G.L} {x' y' : M.L} {l : Nat.Primes} {F : NF} {σ : Sector F (some l)}
 
 /-- Matched cuts of finite cost above base. -/
 structure Link (x : G.L) (x' : M.L) : Prop where
@@ -336,7 +335,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 
 open OAI.NumberTheory.HeckeWeil.AR Budget
-open scoped ENNReal
 
 /-- Cover plus independence modulo x implies intersection pieces cover. -/
 lemma cover_meets {L : Type*} [RankLat L] {J : Type*} [Fintype J]
@@ -355,7 +353,8 @@ lemma cover_meets {L : Type*} [RankLat L] {J : Type*} [Fintype J]
   rw [gap_eq, inf_eq_right.mpr (hle.trans hc), ← hi, sup_eq_right.mpr hc] at h
   exact (sub_le_sub_iff_left _).mp h
 
-variable [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
+variable
+  [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
 
 namespace Station
 

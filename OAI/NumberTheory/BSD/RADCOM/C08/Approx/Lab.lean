@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.CylinderFacts
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Ring
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Regular
 import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Arr
 import Mathlib.Tactic.Linarith
@@ -21,63 +23,23 @@ variable {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle]
 
 /-- Additional hypotheses for the approximate commutation lemma. -/
 class Ready (C : Sheet) [C.Tensor] [C.Length] : Prop where
-  split : SplitEpi C
+  split : EpiLift C
   scale : ∀ r : ℝ, 0 < r → ∃ X : C.Ob, X.rk = r
   rational : Nonempty (ℚ →+* (1 : C.Ob).End)
 
-omit [C.Rectangle] in
-private lemma spectator_lift [C.Ab] [Ready C] {f g : C.Arr}
-    (e : f.tgt = g.tgt) (h : g.im ≤ f.im) :
-    ∃ (S : C.Ob), 0 < S.rk ∧
-      ∃ m, (m :ₒ g.src * S ⟶ f.src * S) ∧ f * S.id ⊚ m = g * S.id := by
-  let i := f.tgt.incl f.im
-  have ti : i.tgt = f.tgt := tgt_incl ..
-  have mi : i.Mono := mono_incl ..
-  have ii : f.im = i.im := (im_incl (by wt)).symm
-  have ef := comp_into mi ti.symm ii.le
-  have eg := comp_into mi (ti.trans e).symm (h.trans ii.le)
-  obtain ⟨S,p,s,ts,hs⟩ := Ready.split (f.into i) (epi_into mi ti.symm ii)
-  refine ⟨S,p, s ⊚ (g.into i) * S.id, by wt, ?_⟩
-  conv_lhs => lhs; lhs; rw [← ef]
-  rwₒ [comp_mul_id, comp_assoc, ← comp_assoc _ s, hs, id_comp, ← comp_mul_id, eg]
+variable [C.Ab] [C.ProductLength] [Ready C]
 
-omit [C.Tensor] [C.Length] [C.Rectangle] in
-private lemma projection {f p s : C.Arr}
-    (t : f.tgt = p.src) (h : f.im = p.ker)
-    (ts : s :ₒ p.tgt ⟶ p.src) (hs : p ⊚ s = p.tgt.id) :
-    ∃ g, (g :ₒ f.tgt ⟶ f.tgt) ∧ g.im ≤ f.im ∧ g ⊚ f = f := by
-  refine ⟨f.tgt.id - s ⊚ p, by wt, ?_, ?_⟩
-  · rw [h]
-    rintro _ ⟨x,hx,rfl⟩
-    exact mem_ker.mpr ⟨by wt, by rwₒ [sub_apply, map_sub, apply_id, comp_apply, ← comp_apply, hs,
-      id_apply, sub_self]⟩
-  · refine Arr.ext (by wt) (by wt) (fun x => ?_)
-    have zero := (mem_ker.mp (h.le (f.apply_mem_im x))).2
-    rwₒ [comp_apply, sub_apply, comp_apply, zero, map_zero, sub_zero, id_apply]
-
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [Ready C]
-
-omit [C.ProductLength] in
-private lemma spectator_proj (f : C.Arr) :
-    ∃ (S : C.Ob), 0 < S.rk ∧ ∃ g : C.Arr,
-      (g :ₒ (f * S.id).tgt ⟶ (f * S.id).tgt) ∧
-      g.im ≤ (f * S.id).im ∧ g ⊚ f * S.id = f * S.id := by
-  obtain ⟨S,h,s,ts,hs⟩ := Ready.split (f.tgt.proj f.im) (epi_proj ..)
-  refine ⟨S,h, projection (s := s) (p := f.tgt.proj f.im * S.id) (by wt) ?_ (by wt) (by rw [hs]; congr 1; wt)⟩
-  rwₒ [im_mul, im_id, ker_mul_id, ker_proj]
-
-private lemma spectator_regular {X : C.Ob} (f : X.End) :
-    ∃ S : C.Ob, 0 < S.rk ∧ let a := (Slot.right X S).op f; ∃ b, a*b*a = a := by
-  obtain ⟨S,sp,g,t,h,m⟩ := spectator_proj f.arr
-  obtain ⟨T,tp,b,u,k⟩ := spectator_lift t.tgt.symm h
-  refine ⟨S*T, by rw [rk_mul]; exact mul_pos sp tp, ⟨b,by wt⟩, Hom.ext ?_⟩
-  change (f.arr * (S*T).id ⊚ b) ⊚ f.arr * (S*T).id = f.arr * (S*T).id
-  rwₒ [Ob.id_mul, ← mul_assoc, k, ← comp_mul_id, m]
-
-private lemma cyl_regular {s : Set ℕ} {x : Cyl C} (h : Cyl.Local s x) (hs : s.Nonempty) :
+private lemma cyl_regular [C.Ranked] {s : Set ℕ} {x : Cyl C} (h : Cyl.Local s x) (hs : s.Nonempty) :
     ∃ y, Cyl.Local s y ∧ x*y*x = x := by
   obtain ⟨v,l,f,rfl⟩ := h
-  obtain ⟨S,p,b,k⟩ := spectator_regular f
+  obtain ⟨S, g, hS, hg, e⟩ := Lift.regular Ready.split f.arr
+  have p : 0 < S.rk := hS.symm ▸ one_pos
+  let a := (Slot.right v.ob S).op f
+  let b : (v.ob * S).End := ⟨g, by wt⟩
+  have k : a*b*a = a := by
+    apply Hom.ext
+    change (f.arr * S.id ⊚ g) ⊚ f.arr * S.id = f.arr * S.id
+    rwₒ [comp_assoc, e]
   obtain ⟨i,hi⟩ := hs
   obtain ⟨n,fresh⟩ := v.fresh S p i
   let w := Word.single (C := C) ⟨i,n,S,p⟩
@@ -89,7 +51,7 @@ private lemma cyl_regular {s : Set ℕ} {x : Cyl C} (h : Cyl.Local s x) (hs : s.
     exact congrArg _ k
 
 section
-omit [C.Tensor] [C.Rectangle] [C.Ab] [C.FlatRects] [C.ProductLength] [Ready C]
+omit [C.Tensor] [C.Rectangle] [C.Ab] [C.ProductLength] [Ready C]
 
 lemma nullity_end {X : C.Ob} (f g : X.End) :
     len (g*f).arr = len f.arr - len (f.arr.im ⊓ g.arr.ker) := by

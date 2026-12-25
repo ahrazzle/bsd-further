@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import Mathlib.SetTheory.Cardinal.Finsupp
 
 @[expose] public noncomputable section
@@ -151,14 +152,22 @@ private theorem supply (f : I → Label) (b : ℍ) (p : Bool)
     have hh : QMat.unitRow l.key * (QMat.unitRow l.key).adj = 1 := by
       rw [QMat.adj_unitRow, QMat.unitRow_mul_unitCol, ite_eq_left rfl]
     change (r • QMat.unitRow l.key).cov = (r ^ 2) • 1
-    hmat [hh]
+    apply HMat.ext; simp only [qmat_simp, hh, sq]
+  have hga : rows f * (rows f).adj = A.mat := congrArg HMat.mat hg
   have hx : rows f * l.row.adj = x := by
     change rows f * (x.adj * A⁻¹.mat * rows f + w).adj = x
-    hmat [hg, hz, hA.mul_inv]
+    simp only [qmat_simp, QMat.mul_assoc, hz, QMat.mul_assoc_of_eq hga,
+      QMat.mul_assoc_of_eq hA.mul_inv]
   have hd : l.row.cov = D := by
     change (x.adj * A⁻¹.mat * rows f + w).cov = D
     change w.cov = D - A⁻¹.pull x at hw
-    hmat [hg, hz, hw, hA.mul_inv]
+    have hw' : w * w.adj = D.mat - x.adj * (A⁻¹.mat * x) := by
+      simpa [qmat_simp, QMat.mul_assoc] using congrArg HMat.mat hw
+    have hza : w * (rows f).adj = 0 := by simpa [qmat_simp] using congrArg QMat.adj hz
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hga, QMat.mul_assoc_of_eq hA.mul_inv,
+      hz, QMat.mul_assoc_of_eq hza, hw']
+    abel
   refine ⟨l, rfl, rfl, fun i e => (hn i).ne (congrArg level e.symm), ?_, ?_⟩
   · rw [← hd]; rfl
   intro i

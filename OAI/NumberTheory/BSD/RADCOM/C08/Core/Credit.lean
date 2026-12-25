@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Pays
@@ -11,12 +12,11 @@ variable {W : Coh} {G : QGroup} {R : Rotor W G} {A : W.C.Ob}
 variable {u : Ultrafilter ℝ} {X : W.G.Cut} {q L M : ℝ}
 
 /-- Credit for a constraint: retain relaxed-objective bounds up to loss L. -/
-structure Credit (W : Coh) (A : W.C.Ob) (X : W.G.Cut) (q : ℝ)
-    (s : ℝ → W.G.Cut) (L : ℝ) : Prop where
+structure Credit (W : Coh) (A : W.C.Ob) (X : W.G.Cut) (q : ℝ) (s : ℝ → W.G.Cut) (L : ℝ) : Prop where
   visible : W.VisibleSeq A s
-  move {u : Ultrafilter ℝ} {y r} : u.toFilter ≤ atTop →
-    W.VisibleSeq A y → (∀ n, y n ≤ X) → Pays W u A q y r →
-    Pays W u A q (y ⊓ s) (r - L)
+  move {u : Ultrafilter ℝ} {y r}
+    : u.toFilter ≤ atTop → W.VisibleSeq A y → (∀ n, y n ≤ X) → Pays W u A q y r
+      → Pays W u A q (y ⊓ s) (r - L)
 
 namespace Credit
 variable {s t : ℝ → W.G.Cut}
@@ -130,18 +130,20 @@ private lemma leak_telescope (g : R.rotation.Germ)
   exact sup_le (pin_mono g hb (vz.inf vs) vs inf_le_right) hle
 
 /-- Descending chain with local certificates. -/
-structure Channel (R : Rotor W G) [R.Atlas] (A : W.C.Ob) (X : W.G.Cut)
-    (N : ℕ) (s : ℕ → ℝ → W.G.Cut) (rate err : Profile G) : Prop where
+structure Channel
+    (R : Rotor W G) [R.Atlas]
+    (A : W.C.Ob) (X : W.G.Cut) (N : ℕ) (s : ℕ → ℝ → W.G.Cut) (rate err : Profile G)
+    : Prop where
   base : W.Visible A X
   visible (i) : W.VisibleSeq A (s i)
   cheap (i) : W.Cheap A atTop (s i)
   start : s 0 = fun _ => (W.η.ob A).full
-  down (i) : s (i+1) ≤ s i
-  flow (g : R.rotation.Germ) : 0 < rate g.z →
-    ∃ (B : ℝ) (_ : rate g.z ≤ B) (U : Lat g B A),
-      gap (pin g B A (fun _ => X)) U ≤ err g.z ∧
-      ∀ i < N, shorter (rate g.z) (U ⊓ pin g B A (s i)) ≤
-        pin g (rate g.z) A (s (i+1))
+  down (i) : s (i + 1) ≤ s i
+  flow (g : R.rotation.Germ)
+    : 0 < rate g.z
+      → ∃ (B : ℝ) (_ : rate g.z ≤ B) (U : Lat g B A),
+        gap (pin g B A (fun _ => X)) U ≤ err g.z
+          ∧ ∀ i < N, shorter (rate g.z) (U ⊓ pin g B A (s i)) ≤ pin g (rate g.z) A (s (i + 1))
 
 namespace Channel
 variable {N : ℕ} {s : ℕ → ℝ → W.G.Cut} {rate err : Profile G}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Workshop.Kit
@@ -13,10 +14,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 
-open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
+open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
+  OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
-variable [IntegralAPI] [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}] [Enhanced]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
@@ -24,7 +26,7 @@ variable {N N' N'' : Modulus}
 namespace Env
 open OAI.NumberTheory.BSD.RADCOM.Witt hiding len
 
-variable {S} {C : ℝ} (E : Env S C K) [BoxAPI]
+variable {S} {C : ℝ} (E : Env S C K)
 
 lemma finite_slot (d w B g) : (E.T.arith d w).ht (E.T.slot d w B g) ≠ ⊤ :=
   E.t.ht_ne_top (E.req d B g) _
@@ -40,7 +42,7 @@ lemma drop_slot (d) {w u} (hw : u ≤ w) (B g) :
   rw [E.drop]
   exact E.t.pull_id (E.req d B g) (by rw [ws, ws]; gcongr)
 
-omit [IntegralAPI] [RecognitionAPI.{1}] [Enhanced] [BoxAPI] in
+omit [RecognitionAPI.{1}] [Enhanced] in
 lemma wrad {u s w : ℝ} (hu : 0 ≤ u) (hw : u+s ≤ w) :
     (standard u).width + s ≤ (standard w).width := by
   rw [ws_pos hu, ws]
@@ -95,7 +97,7 @@ lemma cross (d) (v : FinPlace F) (hp : Unram K v.1)
   obtain ⟨b, ha, hb'⟩ : ∃ b, Precise v.1 b A t ∧ Precise v.1 b B t := by
     simp only [Precise, ← max_lt_iff]; exact exists_gt _
   rw [← Win.val_le_val, E.beta_precise _ _ _ _ ht ha, E.beta_precise _ _ _ _ ht hb']
-  exact E.monotone_project _ _ _ _ _ (BoxAPI.box_cross hp (E.place v) g d b k hb hh ht hlt)
+  exact E.monotone_project _ _ _ _ _ (BoxLaws.box_cross d hp (E.place v) g b k hb hh ht hlt)
 
 lemma beta_le [AngleAPI.{1,0}] (d w B g v t) :
     E.T.beta d w B g v t ≤ (E.T.arith d w).red v t (E.T.slot d w B g) := by
@@ -137,7 +139,7 @@ lemma kill [AngleAPI.{1,0}] (d) (v : FinPlace F)
     E.arr_beta (Op.radix_bound _ hs) (wrad hu hs') _ _ hr.le hb, Win.val_bot,
     ← E.project_bot v K d u b]
   exact E.monotone_project _ _ _ _ _
-    (BoxAPI.pull_box_early (E.color v g) _ _ hs hr.le (hrt.trans_le hle))
+    (BoxLaws.pull_box_early (E.color v g) _ _ hr.le (hrt.trans_le hle))
 
 lemma period (d) (v : FinPlace F) (hp : Unram K v.1)
     {w} (hw : 0 ≤ w) {x} {ι : Type} [Finite ι] {f : ι → Band}

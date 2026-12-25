@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Wire
@@ -20,7 +21,7 @@ namespace Arch
 
 namespace Prism
 
-def realMark (g : GL2 ℝ) : ℝ × ℝ := (g.a+g.d,det g)
+def realMark (g : GL2 ℝ) : ℝ × ℝ := (g.a + g.d, det g)
 
 @[fun_prop] lemma realMark_cont : Continuous realMark := by unfold realMark; fun_prop
 
@@ -84,8 +85,7 @@ lemma real_moment (m n : ℕ) (l : List Knob) (ne : l ≠ []) :
       exact h.real_eval_odd c (fun g => by
         simpa only [(Nat.not_even_iff_odd.mp e).neg_one_pow,neg_one_mul] using sign g)
 
-def complexMark (g : GL2 ℂ) : ℝ × ℝ :=
-  (((g*conjG g).a + (g*conjG g).d).re, ‖(det g:ℂ)‖^2)
+def complexMark (g : GL2 ℂ) : ℝ × ℝ := (((g * conjG g).a + (g * conjG g).d).re, ‖(det g:ℂ)‖ ^ 2)
 
 @[fun_prop] lemma complexMark_cont : Continuous complexMark := by unfold complexMark; fun_prop
 
@@ -99,8 +99,7 @@ lemma mark_det (g : GL2 ℂ) :
     ((complexMark g).2 : ℂ) = det (g*conjG g) := by
   simp [complexMark,conjG,Complex.mul_conj,Complex.normSq_eq_norm_sq]
 
-private def loom (n : ℕ) (i : Index n × Index n) : ℂ :=
-  if i.2 = i.1 then (n.choose i.1 : ℂ) else 0
+private def loom (n : ℕ) (i : Index n × Index n) : ℂ := if i.2 = i.1 then (n.choose i.1 : ℂ) else 0
 
 private lemma loom_eq (n : ℕ) (g : GL2 ℂ) :
     ∑ i, loom n i * (mono i.1 g.c g.d * mono i.2 (conjG g).c (conjG g).d) =
@@ -159,14 +158,14 @@ lemma complex_moment (m n : ℕ) (l : List Knob) (ne : l ≠ []) :
     · subst i; rfl
     · simp [loom,h,Ne.symm h]
 
-theorem match_color (l : List Knob) :
-    (l.map Knob.complex).prod.push complexMark = (l.map Knob.real).prod.push realMark := by
+theorem match_color (l : List Knob)
+    : (l.map Knob.complex).prod.push complexMark = (l.map Knob.real).prod.push realMark := by
   rcases eq_or_ne l [] with rfl | ne
-  · simp only [List.map_nil,List.prod_nil]
+  · simp only [List.map_nil, List.prod_nil]
     ext f hf
     rw [Amp.push_apply _ complexMark_cont hf, Amp.push_apply _ realMark_cont hf,
       Amp.one_apply (by fun_prop), Amp.one_apply (by fun_prop)]
-    simp [realMark,complexMark]
+    simp [realMark, complexMark]
   exact stripe_ext fun m n => (complex_moment m n l ne).trans (real_moment m n l ne).symm
 
 end Prism

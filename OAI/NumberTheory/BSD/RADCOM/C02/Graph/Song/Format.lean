@@ -101,24 +101,22 @@ lemma tiny (A : frame) :
   simpa only [zero_div,div_div,H] using (A.small.tiny n).div_const (U P.M n)
 
 /-- Block-letter register. -/
-@[instance_reducible] def A : frame where
-  rows :=
-    { carrier := fun y => Block (P.D y)
-      ne := fun y => ⟨⟨0,pow_pos (P.D_pos y) _⟩⟩ }
+@[instance_reducible]
+def A : frame where
+  rows := { carrier := fun y => Block (P.D y), ne := fun y => ⟨⟨0, pow_pos (P.D_pos y) _⟩⟩ }
   small := by
     intro n
-    refine Asymptotics.isBigO_iff.mpr ⟨2,?_⟩
+    refine Asymptotics.isBigO_iff.mpr ⟨2, ?_⟩
     filter_upwards [P.D_ev n,
       tendsto_t.eventually (eventually_ge_atTop (U P.M n / P.r))] with t he ht
-    have g : (P.D ⟨n,t⟩ : ℝ)^2 ≤ (t : ℝ)^2 := by
-      rw [he,Nat.cast_mul]
+    have g : (P.D ⟨n, t⟩ : ℝ) ^ 2 ≤ (t : ℝ) ^ 2 := by
+      rw [he, Nat.cast_mul]
       refine (P.floor_sq _).trans ?_
-      rw [H,mul_div_assoc,pow_two]
+      rw [H, mul_div_assoc, pow_two]
       exact mul_le_mul_of_nonneg_left ht (by positivity)
-    have h : 1 ≤ (P.D ⟨n,t⟩ : ℝ)^2 :=
-      one_le_pow₀ (by exact_mod_cast P.D_pos _)
+    have h : 1 ≤ (P.D ⟨n, t⟩ : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast P.D_pos _)
     change ‖Real.log (Fintype.card (Fin _))‖ ≤ _
-    rw [Fintype.card_fin,Nat.cast_pow,Real.norm_of_nonneg (Real.log_nonneg h)]
+    rw [Fintype.card_fin, Nat.cast_pow, Real.norm_of_nonneg (Real.log_nonneg h)]
     refine (Real.log_le_log (by linarith) g).trans ?_
     rw [Real.log_pow]
     norm_num only [Nat.cast_ofNat]
@@ -134,8 +132,8 @@ def wd (y : Y) : (n : ℕ) → P.blank n y ≃ Word n (P.D y)
 abbrev read (y : Y) (I : Slots) (n : ℕ) : P.page I n y ≃ Ix I n (P.D y) :=
   (Equiv.refl _).prodCongr (P.wd y n)
 
-abbrev glue (n m k) (h : n + m = k) (y : Y) :
-    P.blank n y × P.blank m y ≃ P.blank k y := powGlue P.A n m k h y
+abbrev glue (n m k) (h : n + m = k) (y : Y) : P.blank n y × P.blank m y ≃ P.blank k y :=
+  powGlue P.A n m k h y
 
 lemma wd_glue (n m k) (h : n + m = k) (y : Y)
     (i : P.blank n y) (j : P.blank m y) :
@@ -162,8 +160,7 @@ lemma wd_flip (n m k) (h : n + m = k) (y : Y) (i) :
 
 variable {K : Type} [Field K] {I : Slots} {n : ℕ} (c : Code K I n)
 
-abbrev leaf (y : Y) (t : ℝ) : Flat K (P.page I n y) :=
-  (sheet c (P.D y) t).pull (P.read y I n)
+abbrev leaf (y : Y) (t : ℝ) : Flat K (P.page I n y) := (sheet c (P.D y) t).pull (P.read y I n)
 
 abbrev src (y : Y) (i : P.page I n y) := c.src i.1
 

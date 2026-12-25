@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -71,16 +70,25 @@ private theorem bounds_aux (f : I ⟶ᵢ ℝˢ) :
     · rw [← μ.eval_const]
       exact μ.mono_on hmax
 
-theorem heval_bounds (hf : Legal f) :
+omit [SlimSupport μ] in
+/-- Bounds for an integral only need an internal representative on the support.
+A legal function on a slim support and a globally internal function both have one. -/
+theorem heval_bounds_of_rep (a : I ⟶ᵢ ℝˢ) (ha : ∀ i ∈ supp μ, a i = f i) :
     (mass μ = 0 ∧ heval μ f = 0) ∨
     (0 < mass μ ∧ ∃ i ∈ supp μ, ∃ j ∈ supp μ,
       mass μ * f i ≤ heval μ f ∧ heval μ f ≤ mass μ * f j) := by
-  obtain ⟨a,ha⟩ := hf.on_supp μ
   rw [heval_eq_eval _ _ ha]
   rcases bounds_aux μ a with h | ⟨p,i,hi,j,hj,k⟩
   · exact Or.inl h
   · right
     exact ⟨p,i,hi,j,hj,by rwa [← ha i hi, ← ha j hj]⟩
+
+theorem heval_bounds (hf : Legal f) :
+    (mass μ = 0 ∧ heval μ f = 0) ∨
+    (0 < mass μ ∧ ∃ i ∈ supp μ, ∃ j ∈ supp μ,
+      mass μ * f i ≤ heval μ f ∧ heval μ f ≤ mass μ * f j) := by
+  obtain ⟨a, ha⟩ := hf.on_supp μ
+  exact heval_bounds_of_rep μ a ha
 
 theorem heval_mod [G.ModMass μ] (hf : Legal f) (h : ∀ i ∈ supp μ, G.Mod (f i)) :
     G.Mod (heval μ f) := by

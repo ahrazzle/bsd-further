@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Reel
@@ -19,8 +20,7 @@ attribute [local instance] ink_continuousSMul
 
 namespace Bay
 
-variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H}
-  {V : b.packets} {L : Level}
+variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H} {V : b.packets} {L : Level}
 
 lemma Eigen.script {x : b.sea} (e : b.Eigen V x) (f : Script p) :
     Wave.act (QL p) (play b.tr f) x = page V f • x :=
@@ -75,7 +75,7 @@ lemma res_smul {x : b.H} (h : p.val • x = 0) (g : GQ) :
   rw [residue_eq_iff, pow_one, ← Auto.toZMod_eq_zero]
   simp [resTr, b.bar_trace]
 
-variable [Chebot] [Cofree] [Sea] [Width]
+variable [Chebot] [Sea] [Width]
 
 lemma res_fixed {x : b.H} (e : Patch.Eigen b.tr (resTr b.anchor) x)
     (f : GQ) (hf : f ∈ b.anchor.bar.rho.ker) :

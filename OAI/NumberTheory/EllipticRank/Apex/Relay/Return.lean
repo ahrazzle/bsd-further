@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Ping
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Apart
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Relay.Bid
 public import OAI.NumberTheory.EllipticRank.ANG.May
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

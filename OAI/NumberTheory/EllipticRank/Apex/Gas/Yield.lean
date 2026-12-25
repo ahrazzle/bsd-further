@@ -1,17 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Long
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Cylinder
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Witness
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open MvPolynomial
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
 
 variable {S σ K I : Type} [Fintype σ] [Field K]
 variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
@@ -19,8 +20,7 @@ variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
 namespace Gas
 variable (g : Gas S σ) (P : Price W v)
 
-def shift (base : ℝ) (s : σ) (d : ℝ) (s' : σ) :=
-  base + if s = s' then d else 0
+def shift (base : ℝ) (s : σ) (d : ℝ) (s' : σ) := base + if s = s' then d else 0
 
 /-- Monomial gas price, center list all monomials with linear scores. -/
 def baseline (c : σ → ℝ) := (g.steam K id (linear c)).price P
@@ -31,16 +31,18 @@ lemma shift_total (base : ℝ) (s : σ) (d : ℝ) [Fintype I] {D : σ → ℕ}
       total (linear (fun _ => base)) m + d * D s := by
   simp [total_linear,shift,add_mul,Finset.sum_add_distrib]
 
-/-- Many-copy trial data: register totals in center leg and price lower
-bound valid even with uniform score addition r on register. -/
+/--
+Many-copy trial data: register totals in center leg and price lower
+bound valid even with uniform score addition r on register.
+-/
 structure Round (base x : ℝ) where
   I : Type
   [fin : Fintype I]
   [nz : Nonempty I]
   D : σ → ℕ
-  high (r : ℝ) (p : Reg I D → ℝ) :
-    (∀ m, p m = total (linear (fun _ => base)) m + r) →
-    (Fintype.card I * x + r : ℝ) < (g.reg K p).price P
+  high (r : ℝ) (p : Reg I D → ℝ)
+    : (∀ m, p m = total (linear (fun _ => base)) m + r)
+      → (Fintype.card I * x + r : ℝ) < (g.reg K p).price P
 
 attribute [instance] Round.fin Round.nz
 
@@ -69,8 +71,7 @@ lemma Round.slope (r : g.Round P base x) (s : σ) (d z : ℝ)
   rwa [EReal.coe_lt_coe_iff, mul_add, add_lt_add_iff_left,mul_left_comm] at gap
 
 /-- Linear scores plus monomial bonuses. -/
-def boosted (base : ℝ) (bonus : (σ →₀ ℕ) → ℝ) (a : σ →₀ ℕ) :=
-  linear (fun _ => base) a + bonus a
+def boosted (base : ℝ) (bonus : (σ →₀ ℕ) → ℝ) (a : σ →₀ ℕ) := linear (fun _ => base) a + bonus a
 
 /-- Improved price bound with bonuses: get a register-average
 bonus (less loss). Key: `flash` to uniformize register scores,
@@ -106,14 +107,11 @@ variable (G : Gas S F.Slot) (P)
 open Aero
 
 /-- Center taps on variables and matrix-product outputs. -/
-def pot (base : ℝ) (h : F.I → ℝ) :
-    Asset (sectorMarket P) (MvPolynomial F.Slot K) :=
-  (∑ s, port P ⟨G.core,base⟩ (X s)) +
-    ∑ j, port P ⟨G.core,2*base+h j.1⟩ (F.quad K j)
+def pot (base : ℝ) (h : F.I → ℝ) : Asset (sectorMarket P) (MvPolynomial F.Slot K) :=
+  (∑ s, port P ⟨G.core,base⟩ (X s)) + ∑ j, port P ⟨G.core,2*base+h j.1⟩ (F.quad K j)
 
 /-- Price with walls, variables and quadratics tapped. -/
-def gross (base : ℝ) (h : F.I → ℝ) :=
-  run (G.out K) (G.walls P + G.pot P base h)
+def gross (base : ℝ) (h : F.I → ℝ) := run (G.out K) (G.walls P + G.pot P base h)
 
 /-- Gross gas supplies polynomial witnesses with boosted scores;
 degenerate to monomial gas at these scores by `lead`. -/
@@ -137,44 +135,48 @@ lemma gross_lower (base : ℝ) (h : F.I → ℝ) :
   rw [scene_price]
   exact run_le_run _ (add_le_add le_rfl (fire (sx.add sz) _ _ fireable))
 
-local instance (priority := high) (a b : F.Slot) : Decidable (a=b) := Classical.propDecidable _
+local instance (priority := high) (a b : F.Slot) : Decidable (a = b) := Classical.propDecidable _
 
-/-- Gross price lower bound including bonus. Baseline estimate (`x`)
+/--
+Gross price lower bound including bonus. Baseline estimate (`x`)
 yields long round; shifted estimates (`upper`, `lower`) control
 totals via `slope`. Thus `loss` applies to the register, and
 `survey` puts register-average bonuses above any target strictly
 below `T * payoff` (pick length depending on target).
-Finish by `boost` and `gross_lower`. -/
-theorem yield_est (R : F.Slot → ℝ) (q : ℝ) (wet : F.Wet R q)
-    (T : ℝ) (pos : 0 < T) (high : ∀ s, 1/q ≤ T * R s)
+Finish by `boost` and `gross_lower`.
+-/
+theorem yield_est
+    (R : F.Slot → ℝ) (q : ℝ) (wet : F.Wet R q)
+    (T : ℝ) (pos : 0 < T) (high : ∀ s, 1 / q ≤ T * R s)
     (h : F.I → ℝ) (hn : ∀ i, 0 ≤ h i)
-    (base x : ℝ)
-    (hx : (x : EReal) < G.baseline P (fun _ => base))
-    (M : F.Slot → ℝ) (d : ℝ) (dp : 0 < d)
-    (upper : ∀ s, G.baseline P (shift base s d) ≤ (x + d * M s : ℝ))
-    (lower : ∀ s, G.baseline P (shift base s (-d)) ≤
-      (x + (-d) * (T * R s + 1) : ℝ))
+    (base x : ℝ) (hx : (x : EReal) < G.baseline P (fun _ => base))
+    (M : F.Slot → ℝ) (d : ℝ)
+    (dp : 0 < d) (upper : ∀ s, G.baseline P (shift base s d) ≤ (x + d * M s : ℝ))
+    (lower : ∀ s, G.baseline P (shift base s (-d)) ≤ (x + (-d) * (T * R s + 1) : ℝ))
     (e : ℝ)
     (loss : ∀ (J : Type) [Fintype J] (D : F.Slot → ℕ),
-      (∀ s, (D s : ℝ) ≤ M s * Fintype.card J) →
-      ∀ m : Reg J D, Real.exp (-(e * Fintype.card J)) ≤ v (m.mult : K)) :
-    (x + (T * F.payoff R q h - e) : ℝ) ≤ G.gross P base h := by
+      (∀ s, (D s : ℝ) ≤ M s * Fintype.card J)
+        → ∀ m : Reg J D, Real.exp (-(e * Fintype.card J)) ≤ v (m.mult : K))
+    : (x + (T * F.payoff R q h - e) : ℝ) ≤ G.gross P base h := by
   by_contra! short
-  obtain ⟨z,lo,hi⟩ := EReal.exists_between_coe_real short
+  obtain ⟨z, lo, hi⟩ := EReal.exists_between_coe_real short
   rw [EReal.coe_lt_coe_iff] at hi
   let b := z - x + e
-  obtain ⟨N,survey⟩ := wet.survey pos high hn (show b < _ by unfold b; linarith)
-  obtain ⟨r,len⟩ := G.round P hx N
+  obtain ⟨N, survey⟩ := wet.survey pos high hn (show b < _ by unfold b; linarith)
+  obtain ⟨r, len⟩ := G.round P hx N
   have small s : (r.D s : ℝ) ≤ M s * Fintype.card r.I := by
     rw [mul_comm]
     exact ((mul_lt_mul_iff_right₀ dp).mp (r.slope _ _ _ (upper s))).le
   have big s : Fintype.card r.I * (T * R s) + N ≤ (r.D s : ℝ) := by
     have gt := r.slope _ _ _ (lower s)
-    rw [neg_mul,neg_mul,neg_lt_neg_iff,mul_lt_mul_iff_right₀ dp,mul_add,mul_one] at gt
+    rw [neg_mul, neg_mul, neg_lt_neg_iff, mul_lt_mul_iff_right₀ dp, mul_add, mul_one] at gt
     exact le_trans (add_le_add le_rfl (Nat.cast_le.mpr len)) gt.le
-  have earn := (r.boost (fun a => F.income h a) b e (loss r.I r.D small)
-    (fun i => survey r.I i r.D big)).trans_le (G.gross_lower P base h)
-  rw [show x + (b-e) = z by unfold b; ring] at earn
+  have earn :=
+    (r.boost
+      (fun a => F.income h a)
+      b e (loss r.I r.D small)
+      (fun i => survey r.I i r.D big)).trans_le (G.gross_lower P base h)
+  rw [show x + (b - e) = z by unfold b; ring] at earn
   exact lo.not_ge earn.le
 
 end Gas

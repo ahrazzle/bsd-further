@@ -20,12 +20,9 @@ variable {L : Type}
 
 local notation "ΣK" => Gal(K/ℚ)
 
-
-
 abbrev Fork (K L : Type) [Field K] [NumberField K] := Gal(K/ℚ) → Matrix L L K
 
-def Denomu (a : Fork K L) (d : ℕ) :=
-  0 < d ∧ ∀ σ, Integral ((d : K) • a σ)
+def Denomu (a : Fork K L) (d : ℕ) := 0 < d ∧ ∀ σ, Integral ((d : K) • a σ)
 
 variable [Fintype L]
 

@@ -1,5 +1,5 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Buy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Stamp
 
 /-! # Repetition cancellation -/
@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
 open Filter Topology OAI.NumberTheory.RankCircuits
 variable {S : Scene} {p : Nat.Primes} {α : Type}
-
 
 def repeatBy (ι : Type) [Fintype ι] : Ledger S p α →+o Ledger S p (ι → α) :=
   Aero.combine fun i => pre (· i)
@@ -37,9 +36,7 @@ lemma repeatBy_apply (x : Ledger S p α) :
   simp only [repeatBy_apply, pre_stamp, stamp_sum]
   rfl
 
-instance (x : Ledger S p α) [hx : Token x] : Token (repeatBy ι x) :=
-  hx.map _ (repeatBy ι).monotone'
-
+instance (x : Ledger S p α) [hx : Token x] : Token (repeatBy ι x) := hx.map _ (repeatBy ι).monotone'
 
 variable [Finite α]
 
@@ -66,7 +63,6 @@ private lemma raw_reflect {T K : Type} [Field K] {P : Aero.Market T K}
   simpa only [← mul_assoc, ← EReal.coe_mul, inv_mul_cancel₀ hp.ne', EReal.coe_one,
       one_mul] using mul_le_mul_of_nonneg_left h'
     (EReal.coe_nonneg.mpr (inv_nonneg.mpr hp.le))
-
 
 lemma repeatBy_le_iff {x y : Ledger S p α} :
     repeatBy ι x ≤ repeatBy ι y ↔ x ≤ y := by

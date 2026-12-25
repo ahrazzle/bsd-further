@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-import OAI.NumberTheory.ShaFiniteness.Flags.LayeredEq
 public import OAI.NumberTheory.ShaFiniteness.Tensor.Block
 
 @[expose] public section
@@ -10,6 +9,65 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness
 
 open OAI.NumberTheory.HeckeWeil.AR MeasureTheory
+
+lemma pair_eq_of_cut {X Y : Type*} [Flags X] [Flags Y] [ScoreTheory Y] {x : X} {y z : Y} {c : ℝ}
+    (ht : pair (ind (⊤ : Obj Y)) z = total (Obj X) * c)
+    (h : ∀ t, pair (ind (cut y t)) z = len (cut x t) * c) :
+    pair y z = len x * c := by
+  rw [← integral_layer_pair, len_eq_cut, ← integral_mul_const]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+  dsimp only
+  rw [layer, h, ht, tailLen, sub_mul, ite_mul, zero_mul]
+
+section RotatesPair
+variable {X : Type*} [Cone X] {x x' y y' : X}
+  (hl : Rotates x x' y) (hl' : Rotates x x' y')
+  (hr : Rotates y y' x) (hr' : Rotates y y' (cadd x x'))
+include hl hl' hr hr'
+
+lemma rotates_cadd : Rotates (cadd x y) x' y' := by
+  rw [Rotates, move_cadd hl, hr'.cycle.cycle, hl', hr.cycle.cycle]
+  ring
+
+lemma cadd_interchange : cadd (cadd x y) (cadd x' y') = cadd (cadd x x') (cadd y y') := by
+  rw [← (rotates_cadd hl hl' hr hr').assoc, move_cadd hl, hr'.cycle.cycle.assoc]
+
+lemma pair_cadd_cadd :
+    pair (cadd x y) (cadd x' y') = pair x x' + pair y y' + pair x y' + pair y x' := by
+  rw [pair_comm, (rotates_cadd hl hl' hr hr').cycle,
+    pair_comm x', pair_comm y', hl.swap.cycle, hr.cycle.cycle, pair_comm y x']
+  ring
+
+end RotatesPair
+
+/-- Combine two cone-flat families whose cross pairings are linear. -/
+lemma coneFlat_cadd {X : Type*} [Cone X] {S T : Set X}
+    (hS : ConeFlat S) (hT : ConeFlat T)
+    (hrot : ∀ x ∈ S, ∀ x' ∈ S, ∀ y ∈ T, Rotates x x' y)
+    (hrot' : ∀ y ∈ T, ∀ y' ∈ T, ∀ x ∈ S, Rotates y y' x) :
+    ∃ Z : Set X, MaxFlat Z ∧ S ⊆ Z ∧ T ⊆ Z := by
+  let W := {z | ∃ x ∈ S, ∃ y ∈ T, cadd x y = z}
+  suffices hw : ConeFlat W by
+    obtain ⟨Z, hsub, hZ⟩ := hw.exists_max
+    exact ⟨Z, hZ, fun x hx => hsub ⟨x, hx, 0, hT.zero_mem, cadd_zero _⟩,
+      fun y hy => hsub ⟨0, hS.zero_mem, y, hy, zero_cadd _⟩⟩
+  have hi {x x' y y'} (hx : x ∈ S) (hx' : x' ∈ S) (hy : y ∈ T) (hy' : y' ∈ T) :=
+    cadd_interchange (hrot _ hx _ hx' _ hy) (hrot _ hx _ hx' _ hy')
+      (hrot' _ hy _ hy' _ hx) (hrot' _ hy _ hy' _ (hS.cadd_mem hx hx'))
+  have hp {x x' y y'} (hx : x ∈ S) (hx' : x' ∈ S) (hy : y ∈ T) (hy' : y' ∈ T) :=
+    pair_cadd_cadd (hrot _ hx _ hx' _ hy) (hrot _ hx _ hx' _ hy')
+      (hrot' _ hy _ hy' _ hx) (hrot' _ hy _ hy' _ (hS.cadd_mem hx hx'))
+  constructor
+  · exact ⟨0, hS.zero_mem, 0, hT.zero_mem, cadd_zero _⟩
+  · rintro _ ⟨x, hx, y, hy, rfl⟩ t
+    exact ⟨_, hS.dil_mem hx t, _, hT.dil_mem hy t, (dil_cadd ..).symm⟩
+  · rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
+    exact ⟨_, hS.cadd_mem hx hx', _, hT.cadd_mem hy hy', (hi hx hx' hy hy').symm⟩
+  · rintro _ _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩ ⟨u, hu, v, hv, rfl⟩
+    rw [hi hx hx' hy hy', hp (hS.cadd_mem hx hx') hu (hT.cadd_mem hy hy') hv,
+      hp hx hu hy hv, hp hx' hu hy' hv, hS.linear hx hx' hu, hT.linear hy hy' hv,
+      hrot _ hx _ hx' _ hv, hrot' _ hy _ hy' _ hu]
+    ring
 
 namespace BlockSystem
 
@@ -22,36 +80,33 @@ lemma normalized : rate (F L) = 1 := (rate_F L).trans S.total_eq
 variable {A B : Set ℕ} {x x' y y' : F L}
 
 lemma pair_eq (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y) :
-    pair x y = len x * len y :=
-  pair_eq_prod₂ S.normalized x y fun _ _ => S.indep h (hx _) (hy _)
+    pair x y = len x * len y := by
+  have ht (z : F L) : pair (ind (⊤ : Obj (F L))) z = total (Obj (F L)) * len z := by
+    rw [ind_top, pair_comm, pair_anchor, one_mul,
+      show total (Obj (F L)) = total L from rfl, S.total_eq, one_mul]
+  refine pair_eq_of_cut (ht y) fun s => ?_
+  rw [pair_comm, mul_comm, ← len_ind]
+  exact pair_eq_of_cut (ht _) fun t => by
+    rw [pair_ind, len_ind, inf_comm, S.indep h (hx s) (hy t), mul_comm]
 
 lemma rotates (h : Disjoint A B) (hx : S.On A x) (hx' : S.On A x') (hy : S.On B y) :
     Rotates x x' y := by
   rw [Rotates, S.pair_eq h (hx.cadd hx') hy, S.pair_eq h hx hy, S.pair_eq h hx' hy, len_cadd,
     add_mul]
 
-lemma rotates_rect (h : Disjoint A B)
-    (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
-    Rotates (cadd x y) x' y' := by
-  rw [Rotates, move_cadd (S.rotates h hx hx' hy),
-    (S.rotates h.symm hy hy' (hx.cadd hx')).cycle.cycle, S.rotates h hx hx' hy',
-    (S.rotates h.symm hy hy' hx).cycle.cycle]
-  ring
-
 lemma interchange (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
-    cadd (cadd x y) (cadd x' y') = cadd (cadd x x') (cadd y y') := by
-  rw [← (S.rotates_rect h hx hy hx' hy').assoc, move_cadd (S.rotates h hx hx' hy),
-    (S.rotates h.symm hy hy' (hx.cadd hx')).cycle.cycle.assoc]
+    cadd (cadd x y) (cadd x' y') = cadd (cadd x x') (cadd y y') :=
+  cadd_interchange (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
+    (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx'))
 
 lemma pair_rect (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
     pair (cadd x y) (cadd x' y') =
       pair x x' + pair y y' + len x * len y' + len y * len x' := by
-  rw [pair_comm, (S.rotates_rect h hx hy hx' hy').cycle,
-    pair_comm x', pair_comm y', (S.rotates h hx' hx hy).cycle,
-    (S.rotates h.symm hy hy' hx).cycle.cycle, S.pair_eq h hx hy', S.pair_eq h.symm hy hx']
-  ring
+  rw [pair_cadd_cadd (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
+      (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx')),
+    S.pair_eq h hx hy', S.pair_eq h.symm hy hx']
 
 /-- Squared distances add if the two flags in the first block have the same mean.
 No hypothesis on the means of the second block. -/
@@ -75,26 +130,15 @@ lemma flat (h : Disjoint A B) {X Y : Set (F L)} (hX : ConeFlat X) (hY : ConeFlat
     ∃ Z : Set (F L), MaxFlat Z ∧
       (∀ x ∈ X, S.On A x → x ∈ Z) ∧
       (∀ y ∈ Y, S.On B y → y ∈ Z) := by
-  let Z := {z | ∃ x ∈ X, S.On A x ∧ ∃ y ∈ Y, S.On B y ∧ cadd x y = z}
-  suffices ConeFlat Z by
-    obtain ⟨T, incl, hT⟩ := this.exists_max
-    exact ⟨T, hT,
-      fun x fx hx => incl ⟨x, fx, hx, 0, hY.zero_mem, S.on_zero B, cadd_zero _⟩,
-      fun y fy hy => incl ⟨0, hX.zero_mem, S.on_zero A, y, fy, hy, zero_cadd _⟩⟩
-  constructor
-  · exact ⟨0, hX.zero_mem, S.on_zero A, 0, hY.zero_mem, S.on_zero B, cadd_zero _⟩
-  · rintro _ ⟨x, fx, hx, y, fy, hy, rfl⟩ t
-    rw [dil_cadd]
-    exact ⟨_, hX.dil_mem fx t, hx.dil _, _, hY.dil_mem fy t, hy.dil _, rfl⟩
-  · rintro _ _ ⟨x, fx, hx, y, fy, hy, rfl⟩ ⟨x', fx', hx', y', fy', hy', rfl⟩
-    rw [S.interchange h hx hy hx' hy']
-    exact ⟨_, hX.cadd_mem fx fx', hx.cadd hx', _, hY.cadd_mem fy fy', hy.cadd hy', rfl⟩
-  · rintro _ _ _ ⟨x, fx, hx, y, fy, hy, rfl⟩ ⟨x', fx', hx', y', fy', hy', rfl⟩
-      ⟨u, fu, hu, v, fv, hv, rfl⟩
-    rw [S.interchange h hx hy hx' hy', S.pair_rect h (hx.cadd hx') (hy.cadd hy') hu hv,
-      S.pair_rect h hx hy hu hv, S.pair_rect h hx' hy' hu hv,
-      hX.linear fx fx' fu, hY.linear fy fy' fv, len_cadd, len_cadd]
-    ring
+  have sub {C : Set ℕ} {U : Set (F L)} (hU : ConeFlat U) :
+      ConeFlat (U ∩ {x | S.On C x}) :=
+    ⟨⟨hU.zero_mem, S.on_zero C⟩, fun hx t => ⟨hU.dil_mem hx.1 t, hx.2.dil t⟩,
+      fun hx hy => ⟨hU.cadd_mem hx.1 hy.1, hx.2.cadd hy.2⟩,
+      fun hx hy hz => hU.linear hx.1 hy.1 hz.1⟩
+  obtain ⟨Z, hZ, hAZ, hBZ⟩ := coneFlat_cadd (sub (C := A) hX) (sub (C := B) hY)
+    (fun _ hx _ hx' _ hy => S.rotates h hx.2 hx'.2 hy.2)
+    (fun _ hy _ hy' _ hx => S.rotates h.symm hy.2 hy'.2 hx.2)
+  exact ⟨Z, hZ, fun x fx hx => hAZ ⟨fx, hx⟩, fun y fy hy => hBZ ⟨fy, hy⟩⟩
 
 lemma flat_rect (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :

@@ -20,19 +20,13 @@ formulas computed via fresh tests need `[GramTheory]`.
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Eul
-open scoped RealInnerProductSpace
 
 namespace Eul.Blocks
 variable {s t : Finset ℕ} {P L R J : PSys} (b : Blocks s t P L R)
 include b
 
-lemma split_left {S} (hs : Fresh (s ∪ t) S) {W U : HMat ℕ}
-    (hw : W.On (s ∪ footprint S)) (hu : U.On t) :
-    P S (W+U) = L S W * R ∅ U := by
-  simpa using b hs (.empty _) (by simp) hw (by simpa using hu)
-
-variable [GramTheory] (h : Tensorial J (s ∪ t) P) (hj : Test J)
-  {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
+variable
+  [GramTheory] (h : Tensorial J (s ∪ t) P) (hj : Test J) {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
 include h hj hw hu
 
 end Eul.Blocks

@@ -8,12 +8,8 @@ public import OAI.NumberTheory.RankCircuits.Lens.Tiles
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Station
@@ -27,8 +23,6 @@ def widen (s t : Slot) : z.X t ⟶ₕ z.X s :=
     (z.res s t).epiDesc ((z.rad s).slice t.a t.b)
       (z.res_surj h.1 h.2.le) (z.ker_res h.1 h.2.le h.2.t).le
   else 0
-
-@[legal] theorem legal_widen : Legal z.widen := by unfold widen; legal
 
 variable {s t : Slot} (hs : z.Live s) (ht : t.RadSub s)
 include hs ht

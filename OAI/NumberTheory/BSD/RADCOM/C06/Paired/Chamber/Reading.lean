@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Play
@@ -11,15 +12,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 open SF Cones
 
 /-- Send y index to z index. -/
-def mate (i : ℕ) : ℕ :=
-  (Function.invFun Pos.b i).a
+def mate (i : ℕ) : ℕ := (Function.invFun Pos.b i).a
 
 /-- Pair all positions. -/
-def pairing {Λ : Type*} (p : Finset Pos) : Pairing Λ :=
-  .same (yAxes p) mate
+def pairing {Λ : Type*} (p : Finset Pos) : Pairing Λ := .same (yAxes p) mate
 
-variable {T : Tower} {h : Color} {W : Coh} [W.Coords]
-  {P : GoodSet} [W.RRegular P]
+variable {T : Tower} {h : Color} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
 
 /-- The position and marker hypotheses for a series of tests. -/
 structure Session (v : VMark T h W P) (p : Finset Pos) (K : ℝ) : Prop where
@@ -32,24 +30,20 @@ namespace Chamber
 variable (k : Chamber)
 
 /-- Constraint on a single position, indexed by its y index. -/
-def test (i : ℕ) : Cones.Test :=
-  .const {i} k.e k.B.nuHi
+def test (i : ℕ) : Cones.Test := .const {i} k.e k.B.nuHi
 
 /-- Event of requiring all indicated constraints. -/
 def event (q : Finset Pos) : Event :=
   (yAxes q).toList.foldr (fun i => PosExpr.inf (Event.cone (k.test i))) .top
 
 /-- Expansion matrix. -/
-def frame (p : Finset Pos) : QMat ℕ ℕ :=
-  (band p k.ry k.rz).mat
+def frame (p : Finset Pos) : QMat ℕ ℕ := (band p k.ry k.rz).mat
 
 /-- Change from normalized to physical widths. -/
-def expand (p : Finset Pos) (A : HMat ℕ) : HMat ℕ :=
-  A.pull (k.frame p)
+def expand (p : Finset Pos) (A : HMat ℕ) : HMat ℕ := A.pull (k.frame p)
 
 /-- Normalizing unit of rank in the joint slot pen. -/
-def unit (p : Finset Pos) : ℝ :=
-  k.B.mass * (k.s : ℝ) ^ p.card * (k.c : ℝ) ^ p.card
+def unit (p : Finset Pos) : ℝ := k.B.mass * (k.s : ℝ) ^ p.card * (k.c : ℝ) ^ p.card
 
 variable [T.CoreBridge] (v : VMark T h W P) (p : Finset Pos)
 

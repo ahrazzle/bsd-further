@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Seed
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Cloud
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Warmup
-import OAI.NumberTheory.HeckeWeil.T.Proof
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
@@ -26,8 +25,9 @@ public theorem TPM.assemble (h₁ : TPM.BoardTheorem) (h₂ : TPM.TableTheorem) 
 /-- Use the same deck and table existence theorems for both rank estimates. -/
 public theorem TPM.supply : TPM.Theorem :=
   @TPM.assemble
-    (@TPM.board_done (@TPM.Seed.done (@HeckeWeil.T.API.toTargetAPI HeckeWeil.T.api))
-      (@TPM.grow (@TPM.foundation (@TPM.Shear.bonus TPM.Tile.capacity))) TPM.warmup
-      TPM.symmetrize TPM.parity) @TPM.table_done
+    (@TPM.board_done TPM.Seed.done
+      (@TPM.grow (@TPM.foundation (@TPM.Shear.bonus TPM.Tile.capacity))) TPM.warmup TPM.symmetrize
+      TPM.parity)
+    @TPM.table_done
 
 end OAI.NumberTheory.BSD.RADCOM

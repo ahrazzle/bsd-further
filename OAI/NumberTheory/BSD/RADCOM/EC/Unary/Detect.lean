@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Mechanism
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Dense
@@ -8,10 +9,10 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.UnaryAux
 open AG AG.Space
 
-variable [UnaryCover] (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
+variable (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
 
 private lemma dense_curve : (E.X F).Dense Set.univ := by
-  have := UnaryCover.infinite E F
+  have := E.infinite_point F
   have := Infinite.of_injective _ (E.points F).injective
   exact Curve.dense_of_infinite Set.infinite_univ
 

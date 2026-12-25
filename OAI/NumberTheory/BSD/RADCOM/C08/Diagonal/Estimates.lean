@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
@@ -18,18 +19,20 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
 
-
 class StarEst (W : Coh) : Prop where
-  loss {A B f X U V} : W.Integral A B f → U ≤ V → X ≤ f.comap V → ∀ t,
-    W.cap A X t - W.cap A (X ⊓ f.comap U) t ≤ W.cap B V t - W.cap B U t
-  left {A B X Y} : W.Reg A X → W.Host B Y → ∀ s t,
-    W.cap (A*B) (X*Y) (s+t) ≤ len Y * W.cap A X s + len X * W.cap B Y t
-  right {A B X Y} : W.Host A X → W.Reg B Y → ∀ s t,
-    W.cap (A*B) (X*Y) (s+t) ≤ len Y * W.cap A X s + len X * W.cap B Y t
+  loss {A B f X U V}
+    : W.Integral A B f → U ≤ V → X ≤ f.comap V
+      → ∀ t, W.cap A X t - W.cap A (X ⊓ f.comap U) t ≤ W.cap B V t - W.cap B U t
+  left {A B X Y}
+    : W.Reg A X → W.Host B Y
+      → ∀ s t, W.cap (A * B) (X * Y) (s + t) ≤ len Y * W.cap A X s + len X * W.cap B Y t
+  right {A B X Y}
+    : W.Host A X → W.Reg B Y
+      → ∀ s t, W.cap (A * B) (X * Y) (s + t) ≤ len Y * W.cap A X s + len X * W.cap B Y t
 
 /-- Total absolute slope of a regular cut. -/
-@[expose] def kFee (W : Coh) (A : W.C.Ob) (X : W.G.Cut) :=
-  2 * W.cap A X 0 - W.deg A X
+@[expose]
+def kFee (W : Coh) (A : W.C.Ob) (X : W.G.Cut) := 2 * W.cap A X 0 - W.deg A X
 
 variable {W : Coh} {A B : W.C.Ob} {X Y : W.G.Cut}
 variable [W.Core]

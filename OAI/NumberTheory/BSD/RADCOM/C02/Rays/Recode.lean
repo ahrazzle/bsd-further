@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Time
 public import OAI.NumberTheory.HeckeWeil.EN.Frame
@@ -24,8 +25,7 @@ abbrev labels (A : Reg M.scale) : Rows ℕ where
 abbrev copies (d : ℕ → ℕ) (A : Rows ℕ) : Rows ℕ where
   carrier i := Fin (d i) → A i
 
-abbrev repeatRecode (M : Tape.WeightPlan) (d : ℕ → ℕ) :
-    Recode (Ent.frame M.scale) frame where
+abbrev repeatRecode (M : Tape.WeightPlan) (d : ℕ → ℕ) : Recode (Ent.frame M.scale) frame where
   obj A := rackReg (copies d (labels A))
   map g y := Equiv.piCongrRight (fun _ => g.down y.n)
   zip _ _ _ := Equiv.arrowProdEquivProdArrow _ _ _ |>.symm

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Hall
 
@@ -5,12 +6,10 @@ public import OAI.NumberTheory.EllipticRank.Low.Hall
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 attribute [local instance] topSmall
 
@@ -74,14 +73,7 @@ instance : Min (Film h a) :=
 @[legal] theorem legal_top : Legal (fun a => (⊤ : Film h a)) := by legal
 @[legal] theorem legal_inf : Legal (fun a (U V : Film h a) => U ⊓ V) := by legal
 
-@[simp] theorem still_bot (j) : (⊥ : Film h a).still j = ⊥ := rfl
-@[simp] theorem still_top (j) : (⊤ : Film h a).still j = ⊤ := rfl
-
-@[simp] theorem still_inf (U V : Film h a) (j) :
-    (U ⊓ V).still j = U.still j ⊓ V.still j := rfl
-
 @[simp] theorem frame_bot (j) : (⊥ : Film h a).frame j = h.d.get a j := rfl
-@[simp] theorem frame_top (j) : (⊤ : Film h a).frame j = h.n.get a j := rfl
 @[simp] theorem frame_inf (U V : Film h a) (j) :
     (U ⊓ V).frame j = U.frame j ⊓ V.frame j := rfl
 
@@ -110,10 +102,6 @@ def prod (U : Film h a) (V : Film h b) : Film h (Knobs.prod a b) :=
 
 section
 variable (U : Film h a) (V : Film h b) (f : r.sig.Arr a b) (j : h.J)
-
-@[simp] theorem still_image : (U.image f).still j = (h.step f j).image (U.still j) := rfl
-@[simp] theorem still_pre : (V.pre f).still j = (h.step f j).preimage (V.still j) := rfl
-@[simp] theorem still_ker : (U.ker f).still j = U.still j ⊓ (h.step f j).ker := rfl
 
 @[simp] theorem montage_image :
     (U.image f).montage = (h.shift f).image U.montage :=

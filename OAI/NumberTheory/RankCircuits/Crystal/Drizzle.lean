@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Parcel
 public import OAI.NumberTheory.RankCircuits.Crystal.Breeze
-import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -51,7 +51,6 @@ theorem tilt (q : i.p.num ≤ brim) (ha : bulk α ≤ brim) (hb : bulk β ≤ br
     {j : ℕˢ} (hj : j ≤ brim) :
     Crafted i j allowance allowance
       (opack fun xy => dew E (plaid i α β w xy) ^ j) := by
-  have := placeAPI
   have ha : bulk α ≤ flask := by xrtrop +cash only [ha]
   have hb : bulk β ≤ flask := by xrtrop +cash only [hb]
   have hj : j + 16*sealDepth ≤ flask ^ 2 := by xrtrop +cash only [hj]
@@ -79,7 +78,6 @@ theorem probe (q : i.p.num ≤ brim) (ha : bulk α ≤ brim) (hb : bulk β ≤ b
     (he : ((k : ℝˢ)^2 + (c : ℝˢ)^2)*2*(bulk β) + allowance ≤ e) :
     Crafted i 0 d e (opack fun xy =>
       pickRead (basicPick E s) (c • plaid i α β w xy)) := by
-  have := placeAPI
   have lo := slope_floor ha hd
   have hi := slope_floor hb he
   have ha : bulk α ≤ flask := by xrtrop +cash only [ha]

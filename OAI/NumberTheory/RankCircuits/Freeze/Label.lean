@@ -11,9 +11,6 @@ open NSA Growth ScaleSeq
 open EC
 
 scoped instance : SMul ℤˢ (Hy Z) := ⟨fun a x => ★(a • x)⟩
-scoped instance : SMul ℤˢ (Hy Pt) := ⟨fun a x => ★(a • x)⟩
-scoped instance : SMul ℕˢ (Hy Z) := ⟨fun a x => ★(a • x)⟩
-scoped instance : SMul ℕˢ (Hy Pt) := ⟨fun a x => ★(a • x)⟩
 
 variable (E : Env)
 

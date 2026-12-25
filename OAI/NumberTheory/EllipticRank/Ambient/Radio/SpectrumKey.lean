@@ -14,8 +14,8 @@ open NumberField WPrism DeskTheory Gate Gems FQ Spectrum
 open Flow (Test)
 
 namespace Production
-variable {P : Production} {p : Nat.Primes} {A : P.Port p}
-    {R S U : P.Shape} {x : P.Ore R} {r : Voice R}
+variable
+  {P : Production} {p : Nat.Primes} {A : P.Port p} {R S U : P.Shape} {x : P.Ore R} {r : Voice R}
 
 lemma heard_of_comp (f : U.Hom S) (g : R.Hom U) {i j : (P.floor x).Ω}
     (h : P.hear x g i = P.hear x g j) :
@@ -56,8 +56,7 @@ namespace Panel
 variable (F : P.Panel S) (D : P.Trial A x F.Seats)
 
 /-- A color at a trial (sample of replayed line). -/
-def wave (f : R.Hom S) : D.c.Vec P.L :=
-  D.val (fun i j => F.voiced x f i j.1 j.2)
+def wave (f : R.Hom S) : D.c.Vec P.L := D.val (fun i j => F.voiced x f i j.1 j.2)
 
 lemma wave_earth (f) : F.wave D f ∈ A.earth P.L D.c :=
   D.c.P.blend_O _ _
@@ -91,11 +90,9 @@ lemma wave_halyard (g : R.Hom F.Sock) (a) :
   refine congrArg D.val (funext fun i => funext fun j => ?_)
   exact P.encode.symm_apply_apply _
 
-abbrev left (g : R.Hom (F.Sock.prod F.Sock)) (a) :=
-  (F.spool a).comp ((LinearMap.fst ..).comp g)
+abbrev left (g : R.Hom (F.Sock.prod F.Sock)) (a) := (F.spool a).comp ((LinearMap.fst ..).comp g)
 
-abbrev right (g : R.Hom (F.Sock.prod F.Sock)) (a) :=
-  (F.spool a).comp ((LinearMap.snd ..).comp g)
+abbrev right (g : R.Hom (F.Sock.prod F.Sock)) (a) := (F.spool a).comp ((LinearMap.snd ..).comp g)
 
 lemma wave_zip (f g : R.Hom S) :
     D.val (fun i j => Sum.elim (F.voiced x f i j.1 j.2) (F.voiced x g i j.1 j.2)) =

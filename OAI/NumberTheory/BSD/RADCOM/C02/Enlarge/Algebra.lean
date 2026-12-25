@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Mark
 public import OAI.NumberTheory.HeckeWeil.G.Route
 
 /-!
 # Algebra of gates with extra legs
-
-Tactics patterned after `OAI.NumberTheory.HeckeWeil.G.Route`.
 -/
 
 @[expose] public section
@@ -74,42 +73,10 @@ lemma unit₂ : (Mark.frame F τ).unit.2 = empty := rfl
 lemma array₁ [Copies F] (I : Slots) (A : 𝓡) : (I ▤ A).1 = F.copy I ▣ A.1 := rfl
 lemma array₂ [Copies F] (I : Slots) (A : 𝓡) : (I ▤ A).2 = A.2 := rfl
 
-section
-
-open Lean
-
-/-- Simplify label computations. -/
-scoped syntax "mark_simp" (" [" Parser.Tactic.simpLemma,* "]")? : tactic
-macro_rules
-  | `(tactic| mark_simp $[[$args,*]]?) => do
-    let args := args.map (·.getElems) |>.getD #[]
-    `(tactic| simp [reg₁, reg₂, gate₁, gate₂, unit₁, unit₂, array₁, array₂,
-      rowOnly, bend, arrayZip, arrayMap, arrayAssoc, arrayPerm, arrayFuse,
-      Frame.shuffle,
-      Frame.forall_pack, Frame.forall_dot, forallWrite,
-      eval_inv_perm, eval_inv_ctrl, eval_inv_fuse,
-      forallAppend, $args,*])
-
-/-- Verify a marked gate equality by chasing labels. -/
-scoped syntax "mark_chase" (" [" Parser.Tactic.simpLemma,* "]")? : tactic
-macro_rules
-  | `(tactic| mark_chase $[[$args,*]]?) =>
-    `(tactic|
-      (apply equal
-       mark_simp $[[$args,*]]?))
-
-/-- Variant of HW's `reroute`. -/
-scoped syntax "mark_via" (ppSpace colGt term)?
-  (" using " "[" Parser.Tactic.simpLemma,* "]")? : tactic
-macro_rules
-  | `(tactic| mark_via $[$g]? $[using [$args,*]]?) => do
-    let g ← match g with
-      | some x => pure x
-      | none => `(Frame.id _ _)
-    `(tactic|
-      refine Route.changeGate $g (by mark_chase $[[$args,*]]?) ?_)
-
-end
+attribute [mark_simp] reg₁ reg₂ gate₁ gate₂ unit₁ unit₂ array₁ array₂
+  rowOnly bend arrayZip arrayMap arrayAssoc arrayPerm arrayFuse
+  Frame.shuffle Frame.forall_pack Frame.forall_dot forallWrite
+  eval_inv_perm eval_inv_ctrl eval_inv_fuse forallAppend
 
 /-- Swap first two factors. -/
 abbrev cross (A B C : F) : (A ▣ B ▣ C) ⟶ᵍ (B ▣ A ▣ C) :=
@@ -125,7 +92,7 @@ def arrayCross (I J : Slots) (A : 𝓡) : (I ▤ J ▤ A) ⟶ᵍ (J ▤ I ▤ A)
 lemma cross_gate (I J : Slots) (A : 𝓡) :
     arrayCross I J A =
       arrayFuse I J A ≫ᵍ arrayPerm _ _ A (Equiv.prodComm ..) ≫ᵍ (arrayFuse J I A)⁻¹ᵍ := by
-  mark_chase [arrayCross, cross]
+  apply equal; simp [mark_simp, arrayCross, cross]
   intro _ _ _
   rw [Copies.eval_perm, eval_inv_fuse]
   rfl
@@ -138,7 +105,7 @@ lemma float_gate (I : Slots) (A B : 𝓡) :
     float I A B =
       (Mark.frame F τ).swap _ _ ≫ᵍ arrayAssoc I B A ≫ᵍ
         arrayMap I ((Mark.frame F τ).swap _ _) := by
-  mark_chase [float, cross]
+  apply equal; simp [mark_simp, float, cross]
 
 open Loose Web
 variable {A B : Mark.frame F τ} {W : Web (Mark.frame F τ)} [Lat W] [Loose W]
@@ -281,7 +248,7 @@ lemma cross_const (I J : Slots) (x : W (I ▤ A)) :
       arrayMap I (arrayZip J A) ▷ᵍ float I _ _ ▷ᵍ (0 ⊗ᵍ x) := by
   rw [lstk_const, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [arrayCross, float]
+  apply equal; simp [mark_simp, arrayCross, float]
 
 lemma cross_mix [AllTight W] (I J : Slots) (g : I.GLQ) (x : J → W (I ▤ A)) :
     lmix I g (arrayCross J I A ▷ᵍ lstk J x) =

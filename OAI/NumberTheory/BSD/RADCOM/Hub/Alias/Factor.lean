@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TransLift
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Anchors
@@ -148,7 +149,7 @@ theorem rigid (c : A.Covers) (v : m.comparison.Via G.toMap) :
       rwₒ [v.mul, Map.arr_mul, Map.arr_mul]⟩
   · exact spans c
 
-theorem factor [ComparisonTheory] [Strictifier] (c : A.Covers) :
+theorem factor [ComparisonTheory] (c : A.Covers) :
     ∃ G : Strong Z W, F.comp G = H := by
   obtain ⟨G, ⟨v⟩⟩ := ComparisonTheory.strong _ c m.deep
   obtain ⟨α, i, n, a⟩ := m.rigid c v
@@ -167,7 +168,7 @@ theorem factor [ComparisonTheory] [Strictifier] (c : A.Covers) :
 
 end Match
 
-variable [ComparisonTheory] [Strictifier]
+variable [ComparisonTheory]
 
 theorem factor : ∃ G : Strong Z W, F.comp G = H := by
   let A : Z.Anchors {X // Z.Bundle X} := ⟨Subtype.val, Subtype.property⟩

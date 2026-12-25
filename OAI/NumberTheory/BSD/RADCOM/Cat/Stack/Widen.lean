@@ -16,17 +16,18 @@ variable {C : Sheet} {ι : Type*} [Finite ι]
 
 open Arr Ob Cut
 
-theorem Ob.sumAll_subtype_eq (X Y : C.Ob) (p : ι → Prop) (f : ι → C.Arr)
-    (hf : ∀ i, ¬ p i → ∀ x, f i x = 0) :
-    X.sumAll Y (fun i : {i // p i} => f i) = X.sumAll Y f := by
+theorem Ob.sumAll_subtype_eq
+    (X Y : C.Ob) (p : ι → Prop) (f : ι → C.Arr) (hf : ∀ i, ¬ p i → ∀ x, f i x = 0)
+    : X.sumAll Y (fun i : {i // p i} => f i) = X.sumAll Y f := by
   classical
   let := Fintype.ofFinite ι
   refine Arr.ext rfl rfl fun x => ?_
   rw [sumAll_apply', sumAll_apply']
   refine Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _ ?_ (fun _ => rfl)
   intro i hi
-  have h : ¬ p i := fun h => hi ⟨⟨i,h⟩,rfl⟩
-  rw [hf i h]; simp
+  have h : ¬ p i := fun h => hi ⟨⟨i, h⟩, rfl⟩
+  rw [hf i h]
+  simp
 
 namespace Stack
 
@@ -36,18 +37,20 @@ variable (s t : C.Stack {i // p i})
 /-- Extend by zero. -/
 def widen : C.Stack ι where
   total := s.total
-  part i := if h : p i then s.part ⟨i,h⟩ else 0
-  inc i := if h : p i then s.inc ⟨i,h⟩ else Ob.zero 0 s.total
-  pr i := if h : p i then s.pr ⟨i,h⟩ else s.total.zero 0
-  inc_on i := by split; exact s.inc_on _; exact ⟨rfl,rfl⟩
-  pr_on i := by split; exact s.pr_on _; exact ⟨rfl,rfl⟩
+  part i := if h : p i then s.part ⟨i, h⟩ else 0
+  inc i := if h : p i then s.inc ⟨i, h⟩ else Ob.zero 0 s.total
+  pr i := if h : p i then s.pr ⟨i, h⟩ else s.total.zero 0
+  inc_on i := by split; exact s.inc_on _; exact ⟨rfl, rfl⟩
+  pr_on i := by split; exact s.pr_on _; exact ⟨rfl, rfl⟩
   pr_inc i := by
     split
     · exact s.pr_inc _
     · rw [comp_zero, tgt_zero]
       refine Arr.ext rfl rfl fun x => ?_
-      have h : (0 : C.Ob).id x ∈ (0:C.Ob).full := Arr.apply_mem (0:C.Ob).id x
-      rw [zero_apply]; symm; simpa using h
+      have h : (0 : C.Ob).id x ∈ (0 : C.Ob).full := Arr.apply_mem (0 : C.Ob).id x
+      rw [zero_apply]
+      symm
+      simpa using h
   pr_inc_ne {i j} h := by
     split <;> split
     · exact s.pr_inc_ne (fun e => h (congrArg Subtype.val e))
@@ -62,55 +65,40 @@ def widen : C.Stack ι where
     · intro i hi x
       rw [dite_eq_right hi, dite_eq_right hi, comp_zero, zero_apply]
 
-@[simp] theorem widen_total : s.widen.total = s.total := rfl
+@[simp]
+theorem widen_total : s.widen.total = s.total := rfl
 
-theorem widen_part_of {i} (hi : p i) :
-    s.widen.part i = s.part ⟨i,hi⟩ := by
-  simp [widen, hi]
+theorem widen_part_of {i} (hi : p i) : s.widen.part i = s.part ⟨i, hi⟩ := by simp [widen, hi]
 
-@[simp] theorem widen_part (i : {i // p i}) :
-    s.widen.part i = s.part i :=
-  s.widen_part_of i.property
+@[simp]
+theorem widen_part (i : {i // p i}) : s.widen.part i = s.part i := s.widen_part_of i.property
 
-theorem widen_part_of_not {i} (hi : ¬ p i) :
-    s.widen.part i = 0 := by
-  simp [widen, hi]
+theorem widen_part_of_not {i} (hi : ¬ p i) : s.widen.part i = 0 := by simp [widen, hi]
 
-theorem widen_inc_of {i} (hi : p i) :
-    s.widen.inc i = s.inc ⟨i,hi⟩ := by
-  simp [widen, hi]
+theorem widen_inc_of {i} (hi : p i) : s.widen.inc i = s.inc ⟨i, hi⟩ := by simp [widen, hi]
 
-@[simp] theorem widen_inc (i : {i // p i}) :
-    s.widen.inc i = s.inc i :=
-  s.widen_inc_of i.property
+@[simp]
+theorem widen_inc (i : {i // p i}) : s.widen.inc i = s.inc i := s.widen_inc_of i.property
 
-theorem widen_inc_of_not {i} (hi : ¬ p i) :
-    s.widen.inc i = Ob.zero 0 s.total := by
-  simp [widen, hi]
+theorem widen_inc_of_not {i} (hi : ¬ p i) : s.widen.inc i = Ob.zero 0 s.total := by simp [widen, hi]
 
-theorem widen_pr_of {i} (hi : p i) :
-    s.widen.pr i = s.pr ⟨i,hi⟩ := by
-  simp [widen, hi]
+theorem widen_pr_of {i} (hi : p i) : s.widen.pr i = s.pr ⟨i, hi⟩ := by simp [widen, hi]
 
-@[simp] theorem widen_pr (i : {i // p i}) :
-    s.widen.pr i = s.pr i :=
-  s.widen_pr_of i.property
+@[simp]
+theorem widen_pr (i : {i // p i}) : s.widen.pr i = s.pr i := s.widen_pr_of i.property
 
-theorem widen_diag (f : ι → C.Arr) :
-    s.widen.diag t.widen f = s.diag t (fun i => f i) := by
+theorem widen_diag (f : ι → C.Arr) : s.widen.diag t.widen f = s.diag t (fun i => f i) := by
   rw [diag, diag, ← sumAll_subtype_eq _ _ p]
   · simp
   · intro i hi x
     rw [t.widen_inc_of_not hi]
     simp
 
-theorem widen_box (U : ι → C.Cut) :
-    s.widen.box U = s.box (fun i => U i) := by
-  refine le_antisymm (s.widen.box_le_iff.mpr fun i => ?_)
-    (s.box_le_iff.mpr fun i => ?_)
+theorem widen_box (U : ι → C.Cut) : s.widen.box U = s.box (fun i => U i) := by
+  refine le_antisymm (s.widen.box_le_iff.mpr fun i => ?_) (s.box_le_iff.mpr fun i => ?_)
   · by_cases hi : p i
     · rw [s.widen_inc_of hi]
-      exact s.map_inc_le_box (fun i => U i) ⟨i,hi⟩
+      exact s.map_inc_le_box (fun i => U i) ⟨i, hi⟩
     · rw [s.widen_inc_of_not hi, map_zero_arr]; exact bot_le
   · rw [← widen_inc]
     exact s.widen.map_inc_le_box U i

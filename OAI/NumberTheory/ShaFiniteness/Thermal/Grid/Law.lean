@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Grid.Slot
@@ -15,8 +16,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 variable (D)
 
@@ -39,10 +40,11 @@ structure Witness where
   μ : Measure (F L → ℝ)
   m : ScoreLaw S μ
 
-def wit : D.Witness l := Classical.choice (by
-  obtain ⟨S,hs,r,x⟩ := exists_maxFlat_pair (D.probe none) (D.probe l)
-  obtain ⟨μ,m⟩ := hs.scores
-  exact ⟨⟨S,hs,r,x,μ,m⟩⟩)
+def wit : D.Witness l :=
+  Classical.choice (by
+    obtain ⟨S, hs, r, x⟩ := exists_maxFlat_pair (D.probe none) (D.probe l)
+    obtain ⟨μ, m⟩ := hs.scores
+    exact ⟨⟨S, hs, r, x, μ, m⟩⟩)
 
 def readSlot (ω : F L → ℝ) : D.Ω := (D.slot (ω (D.probe none)), D.slot (ω (D.probe l)))
 

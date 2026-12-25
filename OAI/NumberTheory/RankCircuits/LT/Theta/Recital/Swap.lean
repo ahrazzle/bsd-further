@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Print
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
@@ -17,7 +18,8 @@ variable {r : Row} {p : Nat.Primes}
 open Auto GL2 MeasureTheory
 open scoped ComplexOrder
 
-variable {Y : Type} [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+variable
+  {Y : Type} [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
   {μ : Measure Y} {j : Y → ℂ} {f : Ade L → ℂ}
 
 lemma Print.integral (hf : Print f) {η : Y → Ade L} (c : Continuous η)
@@ -60,8 +62,9 @@ lemma Print.swap (hf : Print f) {η : Y → Ade L} (c : Continuous η)
     hf.continuous.comp (continuous_const.add continuous_id')),
       holoMean_shift hf.continuous (leaf_periodic _)]
 
-variable [AddCommGroup Y] [IsTopologicalAddGroup Y]
-  [LocallyCompactSpace Y] [T2Space Y] [Measure.IsAddHaarMeasure μ]
+variable
+  [AddCommGroup Y] [IsTopologicalAddGroup Y] [LocallyCompactSpace Y] [T2Space Y]
+  [Measure.IsAddHaarMeasure μ]
 
 /-- A local integral zero kills global period mean. -/
 lemma Print.mute (hf : Print f)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Ramp
 
@@ -7,15 +8,15 @@ namespace OAI.NumberTheory.EllipticRank.Gate
 
 open Gems OAI.NumberTheory.RankCircuits Flow
 
-abbrev Shard.dbl (r : Shard) := Shard.prod {label := Bool} r
+abbrev Shard.dbl (r : Shard) := Shard.prod { label := Bool } r
 abbrev Shard.two (r : Shard) : Lift r r.dbl := Lift.repeatBy r _
 
 namespace Stage
 variable (t : Stage) {r : Shard} (a : Shape (t.g r))
 
 abbrev enlist : (a.Label × a.Label) ≃+ (a.prod a).Label where
-  toFun p i := (p.1 i,p.2 i)
-  invFun x := (fun i => (x i).1,fun i => (x i).2)
+  toFun p i := (p.1 i, p.2 i)
+  invFun x := (fun i => (x i).1, fun i => (x i).2)
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -23,12 +24,12 @@ abbrev enlist : (a.Label × a.Label) ≃+ (a.prod a).Label where
 /-- Present a pair as a single label on double the shards. -/
 abbrev sheets : (a.Label × a.Label) ≃+ (t.adjust r.dbl a).Label where
   toFun p
-    | ((false,k),i) => p.1 (k,i)
-    | ((true,k),i) => p.2 (k,i)
-  invFun x := (fun i => x ((false,i.1),i.2), fun i => x ((true,i.1),i.2))
+    | ((false, k), i) => p.1 (k, i)
+    | ((true, k), i) => p.2 (k, i)
+  invFun x := (fun i => x ((false, i.1), i.2), fun i => x ((true, i.1), i.2))
   left_inv _ := rfl
-  right_inv _ := by funext ⟨⟨b,_⟩,_⟩; cases b <;> rfl
-  map_add' _ _ := by funext ⟨⟨b,_⟩,_⟩; cases b <;> rfl
+  right_inv _ := by funext ⟨⟨b, _⟩, _⟩; cases b <;> rfl
+  map_add' _ _ := by funext ⟨⟨b, _⟩, _⟩; cases b <;> rfl
 
 abbrev stretch := (t.enlist a).symm.trans (t.sheets a)
 
@@ -63,9 +64,9 @@ variable {t : Theater} {r : Shard} {a : Shape (t.g r)} (x : Pile t r (a.prod a))
 abbrev stretch : Pile t r.dbl (t.adjust _ a) where
   packet := x.packet.map (t.stretch a) (t.stretch a).injective
   tone := by
-    rintro ⟨⟨(_|_),k⟩,i⟩ z
-    · exact x.tone (k,i) (.inl z)
-    · exact x.tone (k,i) (.inr z)
+    rintro ⟨⟨(_ | _), k⟩, i⟩ z
+    · exact x.tone (k, i) (.inl z)
+    · exact x.tone (k, i) (.inr z)
 
 lemma stretch_pile : x.stretch.pile = x.pile.map (t.stretch a).toAddMonoidHom := rfl
 

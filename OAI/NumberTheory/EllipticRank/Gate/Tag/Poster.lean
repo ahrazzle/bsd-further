@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Seal
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Response
@@ -6,16 +7,12 @@ public import OAI.NumberTheory.EllipticRank.Gate.Song.Response
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
-open Theater Frame
 variable {t : Theater} {r : Shard}
 
 open OAI.NumberTheory.RankCircuits.Spectrum
@@ -47,7 +44,7 @@ lemma playBlock (b : F.Band) (a) (x : F.Duet) (i z) :
         Item.blot (t.area i z) (t.block i v.2 ∘ x.sig) (t.mic b.mic i v.1) := by
   let := Fintype.ofFinite t.stock.slot
   let := Fintype.ofFinite t.stock.Y
-  rw [FSum.prod]
+  rw [Housing.FS.prod]
   funext v j
   rcases j with k|k
   · change t.ear _ (i,z,k) (t.wave b.mic a x.fst.sig) v = _
@@ -71,7 +68,7 @@ lemma poster_slot (h : Seal A x) {s} (hs : Scalar t.stock s) :
 
 /-- Apply wave to a seal: still suitable for guard test against
 another seal. -/
-lemma poster_play [WAPI] (est : Estate t.kit)
+lemma poster_play [WAPI] (est : XEstate t.kit)
     (h : Seal A x) (b : F.Band) {a} (ha : Gate t.stock a) :
     Poster A (playPair b a x) := by
   intro i z

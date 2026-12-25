@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Render
 public import OAI.NumberTheory.EllipticRank.Low.Compiler
@@ -9,13 +10,12 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open OAI.NumberTheory.RankCircuits.Square
 
 structure Ask (z : Plates false) (r : Scope z.toParams) where
   grid : GridAction z.toSheets
-  pages : Pages z
+  pages : TrialPages z
   total : Total z
   W : ℕˢ
   mod : r.L.Mod W
@@ -38,7 +38,7 @@ variable {z : Plates false} {r : Scope z.toParams}
 
 structure Outcome (a : Ask z r) where
   b : KitParts r.drop
-  pages : Pages b.out
+  pages : TrialPages b.out
   render : Render z r b
   discount : b.out.rate.val ≺ₐ[b.out.h.v] 1
 
@@ -49,14 +49,7 @@ structure Outcome (a : Ask z r) where
     (z.restrict (a.menu i) x) (b.out.restrict (menu i) x)
   good (i) : GoodCut z a.grid (a.menu i) → GoodCut b.out grid (menu i)
 
-  top : b.out.C.Zone b.out.w
-  top_all (u) : u ≤ top
-  bounded : Bounded b.out grid a.W top
   total : Total b.out
-
-  strut (x y M) (h : Descends (z.V x) (z.V y) (a.grid.strut M)) :
-    ∃ h' : Descends (b.out.V x) (b.out.V y) (grid.strut M),
-      (render.V x).Maps (render.V y) h.hom h'.hom
 
   ht_MM (s x y A) :
     (b.out.height (b.out.MM s x y A)).val ≤ₐ[r.L.v] (z.height (z.MM s x y A) / z.unit).val

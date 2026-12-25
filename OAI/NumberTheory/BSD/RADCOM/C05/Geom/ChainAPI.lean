@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Chain
@@ -19,8 +20,7 @@ variable {w : ι → {r : ℝ // 0 < r}}
 def central (s : ι → ℝ) : F (WProd L w) := join fun i => anchor (s i)
 
 /-- Translation by block-scalar scores. -/
-def translate (s : ι → ℝ) (x : F (WProd L w)) : F (WProd L w) :=
-  cadd x (central s)
+def translate (s : ι → ℝ) (x : F (WProd L w)) : F (WProd L w) := cadd x (central s)
 
 end OAI.NumberTheory.ShaFiniteness.WProd
 
@@ -31,8 +31,7 @@ section
 variable {L : Type*} [RankLat L] (a b : L) [Fact (a ≤ b)]
 
 /-- Restrict a cut to an interval. -/
-def layerCut (U : L) : Set.Icc a b :=
-  ⟨a ⊔ b ⊓ U, le_sup_left, sup_le Fact.out inf_le_left⟩
+def layerCut (U : L) : Set.Icc a b := ⟨a ⊔ b ⊓ U, le_sup_left, sup_le Fact.out inf_le_left⟩
 
 /-- Restrict a flag to an interval. -/
 def layerFlag : F L → F (Set.Icc a b) := pushF (layerCut a b)
@@ -60,8 +59,7 @@ def AlignedF (x : F L) : Prop := ∀ t, c.Aligned (cut x t)
 abbrev center (s : c.ι → ℝ) : F c.Gr := WProd.central s
 
 /-- Componentwise admissible graded cuts. -/
-def grOn (D : Set L) : Set c.Gr :=
-  {U | ∀ i, (U i : L) ∈ D}
+def grOn (D : Set L) : Set c.Gr := {U | ∀ i, (U i : L) ∈ D}
 
 end FChain
 end OAI.NumberTheory.BSD.RADCOM

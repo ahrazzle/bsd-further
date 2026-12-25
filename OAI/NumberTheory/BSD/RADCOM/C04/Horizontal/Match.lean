@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 
@@ -14,10 +15,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open CategoryTheory AG.Space
 
 /-- Use at rows supported in `t`, with axes in `t` all of color `a`. -/
-def Matches (E : Curve) (a : Color) (t : Finset ℕ) (v : QRow ℕ)
-    (P : (a.curve E).Point KB) (g : ℕ → (a.curve E).Point KB) : Prop :=
+def Matches
+    (E : Curve) (a : Color)
+    (t : Finset ℕ) (v : QRow ℕ) (P : (a.curve E).Point KB) (g : ℕ → (a.curve E).Point KB)
+    : Prop :=
   ∃ x : pt KB ⟶ E.world,
-    (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i)) ∧
-      x ≫ E.row kbI a color v = (a.curve E).points KB P
+    (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i))
+      ∧ x ≫ E.row kbI a color v = (a.curve E).points KB P
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

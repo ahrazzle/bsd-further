@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
@@ -15,18 +16,14 @@ open CategoryTheory AG AG.Space
 variable {I J K : Type} {X Y : Space KB} {R : LR KB}
 
 variable [Fintype I] [Fintype J]
-variable [CubeLaw]
 
 namespace IsTwist
 
 variable {L : Line M} {d : ℤ} (h : IsTwist L d) (hd : 0 < d)
 variable (a : I → Γ) (w : I → ℤ)
-variable [Cohigher] [Curve.ThetaPositive] [UnaryRR]
 include h hd
 
 section
-
-variable [Unary] [JetDivision]
 
 lemma rows_left {S : Finset Γ} (hS : d < S.card) :
     Mat.SplitMono (pathRows a w L d S) :=
@@ -99,7 +96,6 @@ end IsTwist
 
 namespace IsMat
 
-variable [Unary] [JetDivision]
 variable {F : Type} [Field F] {L : Line (mp I)} {B} (h : IsMat L B)
 variable (q : FiberPt (mp I) F)
 include h
@@ -153,8 +149,7 @@ lemma grid_detect
 
 end IsMat
 
-lemma IsMat.rows_left [Unary] [JetDivision] [Cohigher] [Curve.ThetaPositive] [Curve.RR]
-    {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B)
+lemma IsMat.rows_left {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B)
     {S : Finset Tor2} {S₁ S₂ : Finset Γ}
     (h₁ : B 0 0 < S₁.card) (h₂ : B 1 1 < S₂.card)
     (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, ![x,y] ∈ S) :

@@ -26,26 +26,27 @@ variable {ι I : Type*} [Finite ι] [Fintype I] [DecidableEq I]
 variable {J : Type*} [Fintype J] [DecidableEq J]
 variable (P : PermObj C ι I) (τ : ι → Equiv.Perm J) (l r : J ↪ I)
 
-theorem dispersion_restrict_le
-    (h : ∀ s, 0 < (P.X.part s).rk → ∀ j, P.π s (l j) = r (τ s j)) :
-    (PermObj.mk P.X τ P.F).dispersion ≤ 16 * P.dispersion := by
+theorem dispersion_restrict_le (h : ∀ s, 0 < (P.X.part s).rk → ∀ j, P.π s (l j) = r (τ s j))
+    : (PermObj.mk P.X τ P.F).dispersion ≤ 16 * P.dispersion := by
   rw [dispersion]
   apply Finset.expect_le Finset.univ_nonempty
   intro z _
   change P.X.dispSign P.F (fun s => parity (τ s) z) ^ 2 ≤ _
   have e := P.parity_sq_le (extend l r z)
-  rwa [P.X.dispSign_congr P.F (b := fun s => parity (τ s) z)
-    (fun s hs => parity_extend l r (h s hs) z)] at e
+  rwa [P.X.dispSign_congr P.F
+      (b := fun s => parity (τ s) z)
+      (fun s hs => parity_extend l r (h s hs) z)]
+    at e
 
 variable (n : ℕ)
 
 /-- Loss bounded in terms of fraction omitted. -/
 theorem pooledWidth_le_restrict
-    (h : ∀ s, 0 < (P.X.part s).rk → ∀ j, P.π s (l j) = r (τ s j))
-    {L : ℝ} (hx : InCap (-L) L P.F) :
-    P.pooledWidth n ≤ (PermObj.mk P.X τ P.F).pooledWidth n +
-      2 * L * Real.sqrt (n * ((Fintype.card I : ℝ) - Fintype.card J) / Fintype.card I)
-        * P.X.total.rk := by
+    (h : ∀ s, 0 < (P.X.part s).rk → ∀ j, P.π s (l j) = r (τ s j)) {L : ℝ} (hx : InCap (-L) L P.F)
+    : P.pooledWidth n
+      ≤ (PermObj.mk P.X τ P.F).pooledWidth n
+        + 2 * L * Real.sqrt (n * ((Fintype.card I : ℝ) - Fintype.card J) / Fintype.card I)
+          * P.X.total.rk := by
   let keep := Finset.univ.map l
   let err (z : Fin n → Signs I) (s) := partialPooled (P.π s) keepᶜ z
   let rest (y : Fin n → Signs J) := P.X.width P.F (fun s => pooled (τ s) y)
@@ -62,8 +63,7 @@ theorem pooledWidth_le_restrict
         P.X.width P.F (err z)) := by
       refine Finset.expect_le_expect fun z _ => ?_
       let u (s) := pooled (τ s) (fun i => restrict l r (z i))
-      have he : P.X.width P.F (fun s => pooled (P.π s) z) =
-          P.X.width P.F (t • u + err z) := by
+      have he : P.X.width P.F (fun s => pooled (P.π s) z) = P.X.width P.F (t • u + err z) := by
         refine P.X.width_congr P.F fun s hs => ?_
         exact (partialPooled_add_compl (P.π s) keep z).symm.trans
           (congrArg₂ (· + ·) (partialPooled_restrict l r (h s hs) z) rfl)
@@ -77,9 +77,10 @@ theorem pooledWidth_le_restrict
       rw [← c]
       exact (expect_partialPooled_sq (P.π i) _).le
 
-private theorem loss_bound {K γ n a b : ℝ} (hK : 0 < K) (hg : 0 ≤ γ)
-    (hn : 0 ≤ n) (ha : 0 ≤ a) (h : (1 - (γ / (4 * K)) ^ 2) * a ≤ b) :
-    2 * (K * Real.sqrt n) * Real.sqrt (n * (a - b) / a) ≤ γ / 2 * n := by
+private theorem loss_bound
+    {K γ n a b : ℝ}
+    (hK : 0 < K) (hg : 0 ≤ γ) (hn : 0 ≤ n) (ha : 0 ≤ a) (h : (1 - (γ / (4 * K)) ^ 2) * a ≤ b)
+    : 2 * (K * Real.sqrt n) * Real.sqrt (n * (a - b) / a) ≤ γ / 2 * n := by
   have e : Real.sqrt ((a - b) / a) ≤ γ / (4 * K) := by
     rw [Real.sqrt_le_iff]
     refine ⟨by positivity, ?_⟩
@@ -93,22 +94,22 @@ private theorem loss_bound {K γ n a b : ℝ} (hK : 0 < K) (hg : 0 ≤ γ)
 
 variable {P n} {K γ : ℝ}
 
-theorem GoodWidth.restrict (hp : P.GoodWidth K γ n)
-    (hK : 0 < K) (hg : 0 ≤ γ)
+theorem GoodWidth.restrict
+    (hp : P.GoodWidth K γ n) (hK : 0 < K) (hg : 0 ≤ γ)
     (h : ∀ s, 0 < (P.X.part s).rk → ∀ j, P.π s (l j) = r (τ s j))
-    (card : (1 - (γ / (4 * K)) ^ 2) * Fintype.card I ≤ (Fintype.card J : ℝ)) :
-    (PermObj.mk P.X τ P.F).GoodWidth (4 * K) (γ / 2) n where
+    (card : (1 - (γ / (4 * K)) ^ 2) * Fintype.card I ≤ (Fintype.card J : ℝ))
+    : (PermObj.mk P.X τ P.F).GoodWidth (4 * K) (γ / 2) n where
   pos := hp.pos
   simple := hp.simple
   bound := by
     have he : K * Real.sqrt n ≤ 4 * K * Real.sqrt n :=
       mul_le_mul_of_nonneg_right (by linarith) (by positivity)
     exact hp.bound.mono (neg_le_neg he) he
-  dispersion_le := calc
-    _ ≤ 16 * P.dispersion := P.dispersion_restrict_le τ l r h
-    _ ≤ 16 * (K ^ 2 * P.X.total.rk) :=
-      mul_le_mul_of_nonneg_left hp.dispersion_le (by norm_num)
-    _ = (4 * K) ^ 2 * P.X.total.rk := by ring
+  dispersion_le :=
+    calc
+      _ ≤ 16 * P.dispersion := P.dispersion_restrict_le τ l r h
+      _ ≤ 16 * (K ^ 2 * P.X.total.rk) := mul_le_mul_of_nonneg_left hp.dispersion_le (by norm_num)
+      _ = (4 * K) ^ 2 * P.X.total.rk := by ring
   width_ge := by
     change γ / 2 * n * P.X.total.rk ≤ _
     have hb := loss_bound hK hg (Nat.cast_nonneg n) (by positivity) card

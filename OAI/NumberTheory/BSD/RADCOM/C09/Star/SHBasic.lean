@@ -123,26 +123,29 @@ structure Frame (q R K : ℝ) (B : W.C.Ob) : Prop where
   q_pos : 0 < q
   bundle : W.Bundle B
   rank : W.r B ≤ R
-  cap : (W.D B).H 0 ≤ q*K
+  cap : (W.D B).H 0 ≤ q * K
 
-/-- In a single step: background p, penalty on C with weight q*l, aux A, J.
-Normalized weight l at most h. -/
-structure Step (q R K h : ℝ) (B : W.C.Ob) (p : Pens ι W.G.Cut)
-    (l : ℝ) (C : W.G.Cut) (A : W.C.Ob) (J : W.G.Cut) : Prop extends Frame q R K B where
+/--
+In a single step: background p, penalty on C with weight q*l, aux A, J.
+Normalized weight l at most h.
+-/
+structure Step
+    (q R K h : ℝ) (B : W.C.Ob) (p : Pens ι W.G.Cut) (l : ℝ) (C : W.G.Cut) (A : W.C.Ob) (J : W.G.Cut)
+    : Prop
+    extends Frame q R K B where
   nonneg : p.Nonneg
   targets (i) : p.tgt i ≤ topCut B
   reg : W.Reg B C
-  deg : (W.D B).H 0 - W.deg B C ≤ q*K
+  deg : (W.D B).H 0 - W.deg B C ≤ q * K
   weight : 0 ≤ l
   mesh : l ≤ h
   cell : Cell q l A J
 
 /-- Coefficient in the step error. -/
-def rate (R K τ : ℝ) := K + (1 + max τ 0)*R
+def rate (R K τ : ℝ) := K + (1 + max τ 0) * R
 
 /-- Hard constraint over an upper domain. -/
-def gate (B : W.C.Ob) (C : W.G.Cut) (A : W.C.Ob) (J Y : W.G.Cut) :=
-  Y * topCut A ⊓ W.cyl B A C J
+def gate (B : W.C.Ob) (C : W.G.Cut) (A : W.C.Ob) (J Y : W.G.Cut) := Y * topCut A ⊓ W.cyl B A C J
 
 lemma gate_eq {C J} (hy : Y ≤ topCut B) (hc : C ≤ topCut B) (hj : J ≤ topCut A) :
     gate B C A J Y = (Y ⊓ C) * topCut A ⊔ Y * J := by

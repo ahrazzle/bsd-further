@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear.Book
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove.Updates
 import OAI.NumberTheory.HeckeWeil.T.Score.Reindex
 
@@ -17,9 +19,8 @@ section
 variable {R B : Type}
 
 /-- Separate one digit `R`; spectators include the remaining digits `B`. -/
-def cut (T : R × B → X → Z → K) :
-    R × (X × B) × (R × B) × Z → K
-  | (r, (x,b), d, z) => if d = (r,b) then T (r,b) x z else 0
+def cut (T : R × B → X → Z → K) : R × (X × B) × (R × B) × Z → K
+  | (r, (x, b), d, z) => if d = (r, b) then T (r, b) x z else 0
 
 lemma mobile [Finite R] [Finite B] [Finite Z] {T : R × B → X → Z → K}
     {t : Z → ℝ} {u : ℝ} (mv : ∀ b i j, Moves C t u (T (j,b)) (T (i,b))) :
@@ -57,20 +58,20 @@ end
 variable [Finite X] [Finite Z]
 variable {ι : Type} [Fintype ι] {D : ι → Type} [∀ i, Finite (D i)]
 
-@[expose] public def raw (P : Price Site C) (V : View Site X) (s : X → ℝ) (t : Z → ℝ)
-    (T : (∀ i, D i) → X → Z → K) (e : Site) (d : ι → ℝ) :=
+@[expose]
+public def raw
+    (P : Price Site C) (V : View Site X) (s : X → ℝ) (t : Z → ℝ) (T : (∀ i, D i) → X → Z → K)
+    (e : Site) (d : ι → ℝ) :=
   P.score
-    ((View.pi (fun i => View.atom (d i • e) (D i))).prod
-      (V.prod (View.atom 0 ((∀ i, D i) × Z))))
+    ((View.pi (fun i => View.atom (d i • e) (D i))).prod (V.prod (View.atom 0 ((∀ i, D i) × Z))))
     (fun p => s p.2.1 + t p.2.2.2)
     (fun p => if p.2.2.1 = p.1 then T p.1 p.2.1 p.2.2.2 else 0)
 
-def rearr {A R B : Type} (f : A ≃ R × B) :
-    (A × X × A × Z) ≃ (R × (X × B) × (R × B) × Z) where
-  toFun := fun (a,x,c,z) => ((f a).1,(x,(f a).2), f c, z)
-  invFun := fun (r,(x,b),d,z) => (f.symm (r,b),x,f.symm d,z)
-  left_inv := by rintro ⟨a,x,c,z⟩; simp
-  right_inv := by rintro ⟨r,⟨x,b⟩,d,z⟩; simp
+def rearr {A R B : Type} (f : A ≃ R × B) : (A × X × A × Z) ≃ (R × (X × B) × (R × B) × Z) where
+  toFun := fun (a, x, c, z) => ((f a).1, (x, (f a).2), f c, z)
+  invFun := fun (r, (x, b), d, z) => (f.symm (r, b), x, f.symm d, z)
+  left_inv := by rintro ⟨a, x, c, z⟩; simp
+  right_inv := by rintro ⟨r, ⟨x, b⟩, d, z⟩; simp
 
 def rest (D : ι → Type) (e : Site) (d : ι → ℝ) (i : ι) :=
   View.pi (fun j : {j // j ≠ i} => View.atom (d j • e) (D j))
@@ -112,9 +113,8 @@ lemma undoRent {x y : WithBot ℝ} {a b c d : ℝ}
       add_assoc y, ← WithBot.coe_add, add_assoc, ← WithBot.coe_add, e] at t
   exact t
 
-variable [CharZero K] [Shear.Estimate] [∀ i, Nonempty (D i)]
-variable {V : View Site X} {s : X → ℝ} {t : Z → ℝ}
-  {T : (∀ i, D i) → X → Z → K} {e : Site}
+variable [CharZero K] [∀ i, Nonempty (D i)]
+variable {V : View Site X} {s : X → ℝ} {t : Z → ℝ} {T : (∀ i, D i) → X → Z → K} {e : Site}
 
 lemma step (na : ¬ C.arch) (P : Price Site C)
     (sep : V.Separates) (hs : V.Score s) (unit : ‖e‖ = 1)
@@ -135,7 +135,7 @@ lemma step (na : ¬ C.arch) (P : Price Site C)
     refine mobile (fun c x y => (mv (f.symm (y,c)) (f.symm (x,c)) ?_).mono ?_)
     · intro j hj; simp [f, Equiv.piSplitAt, hj]
     · linarith only [nn]
-  have est := (Shear.Estimate.bound na P (sep.prod sep') hs' (by positivity) mob unit pos le).2
+  have est := (Shear.estimate P na (sep.prod sep') hs' mob unit pos le).2
   rw [← raw_cut P V s t T e hd,
       ← raw_cut P V s t T e (d := d') (fun _ _ => rfl)] at est
   exact undoRent est (by ring)

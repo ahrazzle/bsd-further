@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Lamp
@@ -11,13 +12,13 @@ namespace OAI.NumberTheory.RankCircuits.XL.EC
 
 open Reef
 
-theorem luminous [Ledge] [Geometry] {E : WeierstrassCurve ℚ}
-    [E.IsShortNF] [E.IsElliptic]
-    (n : ¬ Clear p3 E) (m : ¬ Clear p5 E) :
-    Beacon E := by
-  have := lowTide
+theorem luminous
+    [Ledge] [Geometry]
+    {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+    (n : ¬ Clear p3 E) (m : ¬ Clear p5 E)
+    : Beacon E := by
   intro F _ _ l
-  rcases treasure n m with ⟨a,r,b⟩|h|h
+  rcases treasure n m with ⟨a, r, b⟩ | h | h
   · exact shellLight a r b l
   · exact Garnet.light h l
   · exact Jasper.light h l

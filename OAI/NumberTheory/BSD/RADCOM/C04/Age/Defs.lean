@@ -13,12 +13,14 @@ open scoped Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- A relation between events and cuts in an interval of a rank lattice,
+/--
+A relation between events and cuts in an interval of a rank lattice,
 respecting the lattice operations on both sides and lengths inside the
 interval. Need not respect complement (and neither projection need be surjective).
 
 Used with finite measures μ; the overall factor `scale` for the chart is
-allowed to be 0. -/
+allowed to be 0.
+-/
 structure Prechart (L : Type*) [RankLat L] (μ : Measure Ω) where
   lo : L
   hi : L
@@ -32,25 +34,20 @@ structure Prechart (L : Type*) [RankLat L] (μ : Measure Ω) where
   has_union {e x f y} : Has e x → Has f y → Has (e ∪ f) (x ⊔ y)
   has_inter {e x f y} : Has e x → Has f y → Has (e ∩ f) (x ⊓ y)
 
-/-- A prechart closed under passage to limits, in particular nonempty countable
-unions/intersections and a.e. modification. See `Prechart.extend`. -/
+/--
+A prechart closed under passage to limits, in particular nonempty countable
+unions/intersections and a.e. modification. See `Prechart.extend`.
+-/
 structure EventChart (L : Type*) [RankLat L] (μ : Measure Ω) extends Prechart L μ where
-  closed {e : ℕ → Set Ω} {x : ℕ → L} {f y} :
-    (∀ n, Has (e n) (x n)) →
-    (∀ᵐ r ∂μ, ∀ᶠ n in atTop, r ∈ e n ↔ r ∈ f) →
-    Tendsto x atTop (𝓝 y) → Has f y
+  closed {e : ℕ → Set Ω} {x : ℕ → L} {f y}
+    : (∀ n, Has (e n) (x n)) → (∀ᵐ r ∂μ, ∀ᶠ n in atTop, r ∈ e n ↔ r ∈ f) → Tendsto x atTop (𝓝 y)
+      → Has f y
 
 variable {L : Type*} [RankLat L] {μ : Measure Ω}
-
-/-- Event represented on a chart. -/
-def Prechart.HasEvent (C : Prechart L μ) (e : Set Ω) : Prop :=
-  ∃ x, C.Has e x
 
 namespace Prechart.Has
 
 variable {C : Prechart L μ} {e f : Set Ω} {x y : L}
-
-lemma hasEvent (h : C.Has e x) : C.HasEvent e := ⟨x, h⟩
 
 lemma nullMeasurable (h : C.Has e x) : NullMeasurableSet e μ := C.nullMeasurable h
 
@@ -85,11 +82,13 @@ lemma congr {D : EventChart L μ} (h : D.Has e x)
 
 end Prechart.Has
 
-/-- Read a bounded nonnegative score on a chart as a flag, scoring 0 outside the patch.
+/--
+Read a bounded nonnegative score on a chart as a flag, scoring 0 outside the patch.
 The operations of the flag cone can then be done on representatives; in particular this
-presents joint coordinates on a patch. Here we use charts starting at bottom. -/
-structure EventChart.Score {X : Type*} [Flags X]
-    (C : EventChart (Obj X) μ) (z : Ω → ℝ) (f : X) : Prop where
+presents joint coordinates on a patch. Here we use charts starting at bottom.
+-/
+structure EventChart.Score {X : Type*} [Flags X] (C : EventChart (Obj X) μ) (z : Ω → ℝ) (f : X)
+    : Prop where
   lo_bot : C.lo = ⊥
   ae_nonneg : ∀ᵐ r ∂μ, 0 ≤ z r
   bounded : ∃ b, ∀ᵐ r ∂μ, z r ≤ b
@@ -116,8 +115,7 @@ lemma mem_rectangle {B : Box} {a : ι → ℝ} {r : Age ι} :
   Iff.rfl
 
 /-- Uniform probability on `(0,a]` (for a positive). -/
-def uniform (a : ℝ) : Measure ℝ :=
-  ENNReal.ofReal (a⁻¹) • volume.restrict (Ioc 0 a)
+def uniform (a : ℝ) : Measure ℝ := ENNReal.ofReal (a⁻¹) • volume.restrict (Ioc 0 a)
 
 instance (a : ℝ) : IsFiniteMeasure (uniform a) := by
   constructor
@@ -136,12 +134,10 @@ instance (B : Box) (a : ι → ℝ) : IsFiniteMeasure (law B a) := by
   infer_instance
 
 /-- Strict support event. -/
-def simplex (t : ℝ) (β : ι → ℝ) : Set (Age ι) :=
-  {r | r.u + ∑ i, β i * r.y i < t}
+def simplex (t : ℝ) (β : ι → ℝ) : Set (Age ι) := {r | r.u + ∑ i, β i * r.y i < t}
 
 /-- Raw simplex score (positive part). -/
-def score (t : ℝ) (β : ι → ℝ) (r : Age ι) : ℝ :=
-  max (t - r.u - ∑ i, β i * r.y i) 0
+def score (t : ℝ) (β : ι → ℝ) (r : Age ι) : ℝ := max (t - r.u - ∑ i, β i * r.y i) 0
 
 /-- Simplex score in unit coordinates. -/
 def normScore (h : ℝ) (a c : ι → ℝ) (r : Age ι) : ℝ :=

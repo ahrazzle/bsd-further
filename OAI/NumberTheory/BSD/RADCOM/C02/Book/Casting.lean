@@ -24,8 +24,7 @@ variable {W : Coh} [W.Core] {sh : P → ℝ → W.C.Ob → W.C.Ob}
 section
 variable {A : S.F} {B : W.C.Ob} (T : Item S sh A B)
 
-def label (u : Obj (S.X A)) : Set.Iic (W.η.ob B).full :=
-  ⟨T.cut (ind u), (T.host (isInd_ind _)).le⟩
+def label (u : Obj (S.X A)) : Set.Iic (W.η.ob B).full := ⟨T.cut (ind u), (T.host (isInd_ind _)).le⟩
 
 lemma embed (r : W.r B = 1) : Embed 1 (label T) := by
   have e (u v) : label T (u ⊓ v) = label T u ⊓ label T v := by
@@ -65,8 +64,8 @@ lemma ok (x : S.X A) (h : S.h x = 0) : W.BookClear B (push (label T) x) := by
   refine ⟨reg, le_antisymm (T.nonpos reg) ?_⟩
   simpa only [z, WithTop.untopD_zero, mul_zero, neg_zero] using T.le_deg (isInd_ind _) fin
 
-def realize (r : W.r B = 1) {I : Type} (p : Page I (S.X A) (fun x => S.h x = 0)) :
-    Page I (W.η.ob B).Flag (W.BookClear B) :=
+def realize (r : W.r B = 1) {I : Type} (p : Page I (S.X A) (fun x => S.h x = 0))
+    : Page I (W.η.ob B).Flag (W.BookClear B) :=
   p.map (push (label T)) ((embed T r).toPush.push_zero)
     (fun x y => by
       apply (sq_eq_sq₀ dist_nonneg dist_nonneg).mp

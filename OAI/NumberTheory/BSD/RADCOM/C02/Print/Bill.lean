@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Press
@@ -36,8 +37,6 @@ lemma le_eps {U : Ultrafilter I} {x y : WithBot (Money U)}
   · simpa only [WithBot.coe_le_coe] using
       Money.le_of_eps (by simpa only [← WithBot.coe_add, WithBot.coe_le_coe] using h)
 
-variable [ScoreAPI] [GetsAPI]
-
 lemma val_mono {x x' y y'} (hx : Near S.u x) (hx' : Near S.u x')
     (hy : Near S.u y) (hy' : Near S.u y')
     (h : T.deck A x ≤ T.deck A x') (k : T.deck (D.rows A L) y ≤ T.deck _ y') :
@@ -71,7 +70,7 @@ public lemma bill_mono {x x' : T.X A} {y y' : T.Y D A L}
   refine T.val_mono r J (T.near_back x) (T.near_back x')
     (T.near_back y) (T.near_back y') ?_ ?_ <;> simpa [T.deck_back]
 
-public lemma bill_origin [WidthAPI] (hJ : 0 ≤ J) :
+public lemma bill_origin (hJ : 0 ≤ J) :
     T.bill r J (T.X A).o (T.Y D A L).o = 0 := by
   rw [← T.deck_wire, ← T.deck_wire, T.bill_deck r J .wire .wire]
   exact (r.hand J).q_origin L hJ _
@@ -86,7 +85,6 @@ public lemma bill_rel (e : Hom L M) (x : T.X A) (y : T.Y D A L) :
     ← (r.hand J).rename (hx.caged.joint hy.caged J) e]
   rfl
 
-omit [GetsAPI] in
 lemma val_shift {x : Slip K A} {y : Slip K (D.rows A L)}
     (hx : Near S.u x) (hy : Near S.u y) (a b : ℝ) :
     (r.hand J).val (D.joint J (fun i => (x i).shift a) (fun i => (y i).shift b)) =
@@ -240,12 +238,9 @@ public lemma bill_roll (A : Rows I) {v} (hv : Tendsto v S.u (𝓝 0)) :
   change (∑ᶠ b : A i, (Gen.wire K _ 0).T b a * (record K _ (v i) 0).T b a) ≠ 0
   simp [finsum_eq_sum_of_fintype, Gen.wire_apply, record_T]
 
-omit [ScoreAPI] [GetsAPI] in
 lemma row_add (s : Spec S) (J J' : ℝ) (A : Rows I) :
     s.rowPrice (J+J') A = s.rowPrice J A + s.rowPrice J' A := by
   simp only [Spec.rowPrice, Spec.mkMoney, add_mul, Money.mk_add]
-
-variable [WidthAPI]
 
 public lemma bill_anti (x : T.X A) (y : T.Y D A L)
     {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :

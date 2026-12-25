@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 public import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Schur complements
@@ -33,12 +33,20 @@ theorem mat_schur (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
 theorem mat_schur_eq_add (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
     (A.schur B C).mat = C.mat + B.adj * A.correction B := by
   rw [mat_schur, correction]
-  qmat
+  simp only [qmat_simp, sub_eq_add_neg, QMat.mul_assoc]
 
 theorem pull_block (h : IsUnit A.mat) (X : QMat ι γ) (Y : QMat κ γ) :
     (A.block B C).pull (X.vcat Y) =
       A.pull (X - A.correction B * Y) + (A.schur B C).pull Y := by
-  hmat [mat_schur_eq_add A B C, mul_correction h B]
+  have hc := mul_correction h B
+  have hc' : (A.correction B).adj * A.mat = -B.adj := by
+    simpa [qmat_simp] using congrArg QMat.adj hc
+  have hsym : (A.correction B).adj * B = B.adj * A.correction B := by
+    simp [correction, qmat_simp, QMat.mul_assoc]
+  hblock
+  simp only [mat_schur_eq_add, qmat_simp, QMat.mul_assoc,
+    QMat.mul_assoc_of_eq hc, QMat.mul_assoc_of_eq hc', QMat.mul_assoc_of_eq hsym]
+  abel
 
 theorem quad_block (h : IsUnit A.mat) (x : QCol ι) (y : QCol κ) :
     (A.block B C).quad (x.vcat y) =
@@ -96,9 +104,12 @@ theorem schur_pull (Y : QMat κ γ) :
 theorem schur_eq_of_correction (h : IsUnit A.mat) (X : QMat ι κ)
     (hx : A.mat * X + B = 0) :
     (A.schur B C).mat = C.mat + B.adj * X := by
-  have hi : A.mat * A⁻¹.mat = 1 := QMat.mul_inv h
-  rw [mat_schur]
-  hmat [hi, hx]
+  have hX : X = -(A⁻¹.mat * B) := by
+    have h0 : A.mat * X = -B := by rw [← sub_eq_zero, sub_neg_eq_add, hx]
+    have h1 : A⁻¹.mat * (A.mat * X) = A⁻¹.mat * (-B) := by rw [h0]
+    simpa [qmat_simp, ← QMat.mul_assoc, mat_inv, QMat.inv_mul h] using h1
+  rw [mat_schur, hX]
+  simp only [qmat_simp, sub_eq_add_neg, QMat.mul_assoc]
 
 section Inverse
 
@@ -114,8 +125,16 @@ theorem inv_block (h : IsUnit A.mat) (hs : IsUnit (A.schur B C).mat) :
   apply QMat.inv_eq_of_mul_eq_one
   have hi : A.mat * A⁻¹.mat = 1 := QMat.mul_inv h
   have si : (A.schur B C).mat * (A.schur B C)⁻¹.mat = 1 := QMat.mul_inv hs
-  have hc : A.correction B = -(A⁻¹.mat * B) := rfl
-  hmat [hi, si, hc, mul_correction h B, mat_schur_eq_add A B C]
+  have hc := mul_correction h B
+  have hB : B.adj * A⁻¹.mat = -(A.correction B).adj := by
+    have : (A.correction B).adj = -(B.adj * A⁻¹.mat) := by simp [correction, qmat_simp]
+    rw [this, neg_neg]
+  have hC : C.mat = (A.schur B C).mat - B.adj * A.correction B := by
+    rw [mat_schur_eq_add]; abel
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, hi,
+    QMat.mul_assoc_of_eq hc, hB, hC, si, QMat.mul_assoc_of_eq si]
+  refine ⟨⟨?_, ?_⟩, ?_⟩ <;> first | trivial | abel
 
 theorem PosDef.lr_inv_block (h : (A.block B C).PosDef) :
     (A.block B C)⁻¹.lr = (A.schur B C)⁻¹ := by
@@ -135,8 +154,6 @@ theorem aug_nonneg_iff (h : A.PosDef) (b : QCol ι) (x : ℝ) :
 theorem posDef_aug_iff (A : HMat ι) (b : QCol ι) (x : ℝ) :
     (A.aug b x).PosDef ↔ A.PosDef ∧ A⁻¹.quad b < x := by
   rw [aug, posDef_block_iff, schur_scalar, posDef_scalar, sub_pos]
-
-open Filter Topology
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

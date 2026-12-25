@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Gleam
@@ -20,8 +21,7 @@ variable {N : ℕ} [NeZero N] {s : ZMod N}
 local notation "ζ" => ZMod.stdAddChar
 
 def matchesN (n : ℕ) : Finset (ℤ × ℤ) :=
-  ((Finset.Icc (-(n:ℤ)) n) ×ˢ Finset.Icc (-(n:ℤ)) n).filter
-    fun p => 0 < n ∧ p.1 * p.2 = n
+  ((Finset.Icc (-(n : ℤ)) n) ×ˢ Finset.Icc (-(n : ℤ)) n).filter fun p => 0 < n ∧ p.1 * p.2 = n
 
 private lemma mem_matchesN (n : ℕ) (p) :
     p ∈ matchesN n ↔ 0 < n ∧ p.1 * p.2 = n := by
@@ -128,7 +128,7 @@ lemma seed_coeff (s : ZMod N) (n : ℕ) :
     push_cast
     ring
 
-def wick (r b : ZMod N) := ζ (b * -r)/N
+def wick (r b : ZMod N) := ζ (b * -r) / N
 
 private lemma wick_ζ (r a : ZMod N) :
     ∑ b, wick r b * ζ (a*b) = if a = r then 1 else 0 := by

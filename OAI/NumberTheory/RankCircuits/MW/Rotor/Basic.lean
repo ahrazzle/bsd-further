@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,11 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.MW
 open NSA Growth HX HX.Obj Square Cabinet
 open scoped Square.CastFees Stage.Bounds
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
-
-variable [PlaceAPI] [SQ.Passage]
 
 /-- Parameters for interpolation at nominal EC leakage price `η`.
 The master grid size should outrun all powers of the working precision.
@@ -76,7 +73,6 @@ structure Ready (x : C.Loop) (F : S.V.Flag) : Prop where
 
 @[legal] theorem legal_charge : Legal R.charge := by unfold charge; legal
 @[legal] theorem legal_energy : Legal R.energy := by unfold energy; legal
-@[legal] theorem legal_pulse (x b) : Legal (R.pulse x b) := by unfold pulse; legal
 
 theorem high : 0 < R.p ∧ 1 ≺ₐ[R.B] R.p ∧ R.p ≼ₐ[S.D.r] 1 := by rtrop
 theorem pos : 0 < R.p := R.high.1

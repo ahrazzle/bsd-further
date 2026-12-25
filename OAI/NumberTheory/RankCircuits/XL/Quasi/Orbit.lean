@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.WrOrbit
@@ -26,9 +27,9 @@ local notation "F" => ℍ → ℂ
 
 /-- Homogeneous polynomial in bottom row with LogQ coefficients. -/
 inductive Poly (w : ℕ) : (G → F) → Prop
-  | term (i j : ℕ) (h : i+j=w) (g : F) (hg : LogQ 0 g) :
-      Poly w (fun γ => ((γ 1 0:ℂ)^i * (γ 1 1:ℂ)^j) • g)
-  | add {p q} (hp : Poly w p) (hq : Poly w q) : Poly w (p+q)
+  | term (i j : ℕ) (h : i + j = w) (g : F) (hg : LogQ 0 g)
+    : Poly w (fun γ => ((γ 1 0 : ℂ) ^ i * (γ 1 1 : ℂ) ^ j) • g)
+  | add {p q} (hp : Poly w p) (hq : Poly w q) : Poly w (p + q)
 
 variable {w w' : ℕ} {p q : G → F}
 
@@ -217,13 +218,14 @@ lemma Shows.log {s : PowerSeries ℂ} {f : ℍ → ℂ} (hf : Shows 1 s f)
   exact ht.mul' hp
 
 /-- Level-one quasimodular multiplicity bound. -/
-theorem qm_one_multiplicity {w : ℕ} {s : PowerSeries ℂ} (hs : s ∈ qm 1 w)
-    (h : ∀ i < (w+1)^2, coeff i s = 0) : s = 0 := by
-  obtain ⟨f,hf,ho⟩ := Wr.expansion_poly hs
+theorem qm_one_multiplicity
+    {w : ℕ} {s : PowerSeries ℂ} (hs : s ∈ qm 1 w) (h : ∀ i < (w + 1) ^ 2, coeff i s = 0)
+    : s = 0 := by
+  obtain ⟨f, hf, ho⟩ := Wr.expansion_poly hs
   have hz : f = 0 := by
     by_contra hne
     have := Wr.poly_order f ho hne (hf.log _ h)
-    have : 0 < (w+1)^2 := by positivity
+    have : 0 < (w + 1) ^ 2 := by positivity
     omega
   subst f
   exact hf.series_unique (.zero 1) one_pos

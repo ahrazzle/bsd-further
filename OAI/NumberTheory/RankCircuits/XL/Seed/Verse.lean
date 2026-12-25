@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Crisp
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 open Gal Function Dance
 
@@ -20,19 +19,15 @@ variable [Finite G] (S : Spy p G)
 
 /-- Suitable negative branch if needed. -/
 def Sight (e : Eye p G) :=
-  ∀ {A : Type} [AddCommGroup A] (r : Dance G A), Pale p A → S.Dimmed r →
-    ∀ x, e.blot r x = 0
+  ∀ {A : Type} [AddCommGroup A] (r : Dance G A), Pale p A → S.Dimmed r → ∀ x, e.blot r x = 0
 
 def Verse (r : Dance G A) :=
-  ∀ (Q : Subgroup G) (g), Subgroup.zpowers g = Q → Nat.card Q = p →
-    ∀ e, S.Sight e → e.Lucid r Q
+  ∀ (Q : Subgroup G) (g), Subgroup.zpowers g = Q → Nat.card Q = p → ∀ e, S.Sight e → e.Lucid r Q
 
 def Poem (r : Dance G A) :=
-  ∀ (Q : Subgroup G) (g), Subgroup.zpowers g = Q → Nat.card Q = p →
-    ∀ e, S.Sight e → e.Vivid r Q g
+  ∀ (Q : Subgroup G) (g), Subgroup.zpowers g = Q → Nat.card Q = p → ∀ e, S.Sight e → e.Vivid r Q g
 
-def Winged (p : Nat.Primes) (r : Dance G A) :=
-  ∀ (Q : Subgroup G), Nat.card Q = p → r.Airy Q
+def Winged (p : Nat.Primes) (r : Dance G A) := ∀ (Q : Subgroup G), Nat.card Q = p → r.Airy Q
 
 lemma Winged.verse (h : Winged p r) : S.Verse r :=
   fun Q _ _ ord e _ ↦ Eye.Lucid.of_airy e (h Q ord)
@@ -46,8 +41,7 @@ lemma Dimmed.verse {S : Spy p G} (h : S.Dimmed r) (pale : Pale p A) : S.Verse r 
 def sil (r : Dance G A) := (S.beat.duet r).still
 
 def Accurate (T : Test p G) :=
-  ∀ {A : Type} [AddCommGroup A] (r : Dance G A), Pale p A → S.Verse r →
-    T.val r = logSize (S.sil r)
+  ∀ {A : Type} [AddCommGroup A] (r : Dance G A), Pale p A → S.Verse r → T.val r = logSize (S.sil r)
 
 lemma broad_accurate (F : Broad p G) :
     F.toSpy.Accurate (F.fan.test.duet F.beat) := by
@@ -86,8 +80,9 @@ lemma Dance.Short.finite [Finite A] [Finite C]
   have cn := card_ses e.inj e.surj e.exact
   exact (Nat.card_pos_iff.mp (cn.symm ▸ Nat.mul_pos Nat.card_pos Nat.card_pos)).2
 
-variable {D E : Type} [AddCommGroup D] [AddCommGroup E]
-    {u : Dance G D} {w : Dance G E} {l : C →+ D} {q : D →+ E}
+variable
+  {D E : Type} [AddCommGroup D] [AddCommGroup E]
+  {u : Dance G D} {w : Dance G E} {l : C →+ D} {q : D →+ E}
 
 lemma Test.balanced [Finite B] [Finite D] (T : Test p G)
     (h1 : Short r s t i j) (h2 : Short t u w l q)
@@ -150,4 +145,3 @@ lemma verse_balance [Finite G] [Finite B] [Finite C]
   rw [Real.exp_add,logSize,logSize,logSize,
     Real.exp_log (pos _ pair.pale.1),Real.exp_log (pos _ pa),Real.exp_log (pos _ pe)] at c
   exact_mod_cast c
-

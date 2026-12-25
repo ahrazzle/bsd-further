@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
@@ -9,23 +10,24 @@ public import OAI.NumberTheory.RankCircuits.Bose.Basic
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
-variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-  (p : Price W v)
+variable {S K A α : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (p : Price W v)
 
 open Polynomial Chip
 variable (lo hi : Pair S)
 
-/-- Sensor device with plus at lower pair; requested powers at plus,
-readout at minus. Convention output legs are indexed in that order. -/
+/--
+Sensor device with plus at lower pair; requested powers at plus,
+readout at minus. Convention output legs are indexed in that order.
+-/
 abbrev scopeDev [CommRing A] (z : A) : Device S A :=
   (tap lo.site lo.score (C z + Polynomial.X)).row hi
 
 /-- Unnormalized asset. -/
-def scope [CommRing A] [Algebra K A] (z : A) :=
-  mint (sectorMarket p) (scopeDev lo hi z)
+def scope [CommRing A] [Algebra K A] (z : A) := mint (sectorMarket p) (scopeDev lo hi z)
 
 def pulse := hingeCost (p.d lo.site hi.site) (hi.score - lo.score)
 
@@ -52,7 +54,6 @@ lemma issue_scope {B : Type} [CommRing B] [Algebra K B] (g : A →ₐ[K] B) (z :
   rintro ⟨j,k⟩
   change g ((scopeDev _ _ z).val (j,k)) = (scopeDev _ _ (g z)).val (j,k)
   rw [scope_val,scope_val,map_mul,map_natCast,map_pow]
-
 
 variable {lo hi}
 
@@ -86,7 +87,6 @@ lemma scope_supply (h : Low lo hi) (x y : A) :
   rw [scope_mask,← bank_singleton,← bank_singleton _ lo,
     ← Finset.insert_empty (a := hi),bank,bank,← mint_prod]
   exact via_fee fun R => model_pulse p h ▸ mask_bill_free ..
-
 
 lemma scope_pay (h : Low lo hi) (z : A) :
     scope p lo hi z ≤ port p lo z + coin (pulse p lo hi) := by

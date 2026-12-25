@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.AffineRate
 
 /-!
 # Pinned strips and stable strips
@@ -189,29 +190,6 @@ theorem cost_nonneg (x : D.Pinned B U) (h : D.Good) (hw : B.mass ≤ w) :
 
 end Pinned
 
-omit [BackAPI] [DrumAPI] [BackLocal] in
-private theorem affine_aux (f : ℝ → ℝ) (m : Monotone f)
-    (h : ∀ s, 0 ≤ s → ∀ w u, f w - f (w-s) = f u - f (u-s)) (w) :
-    f w - f 0 = w * (f 1 - f 0) := by
-  let g : ℝ →+ ℝ := {
-    toFun a := f a - f 0
-    map_zero' := sub_self _
-    map_add' a b := by
-      rcases le_total 0 b with t|t
-      · have e := h b t (a+b) b
-        rw [add_sub_cancel_right, sub_self] at e
-        linarith only [e]
-      · have e := h (-b) (neg_nonneg.mpr t) a 0
-        rw [sub_neg_eq_add, sub_neg_eq_add, zero_add] at e
-        linarith only [e]
-  }
-  have gm : Monotone g := fun _ _ l => sub_le_sub_right (m l) _
-  have gc := g.continuous_of_isBounded_nhds_zero
-    (Icc_mem_nhds (show (-1 : ℝ) < 0 by norm_num) zero_lt_one)
-    (isCompact_Icc.isBounded.subset gm.image_Icc_subset)
-  have e := map_real_smul g gc w (1 : ℝ)
-  rwa [smul_eq_mul, mul_one] at e
-
 namespace Stable
 variable (x : D.Stable B U) (h : D.Good)
 include x h
@@ -224,10 +202,8 @@ private theorem kernel_eq_sub (w) {s} (hs : 0 ≤ s) {d} (hd : B.highDepth D.p s
   rw [sub_sub_cancel, drop, x.p (sub_le_self _ hs)] at e
   exact e
 
-private theorem affine (w) :
-    D.cost B U w - D.cost B U 0 = w * D.rate B U := by
-  refine affine_aux _ (x.cost_mono h) ?_ w
-  intro s hs v u
+private theorem cost_drop (s : ℝ) (hs : 0 ≤ s) (v u : ℝ) :
+    D.cost B U v - D.cost B U (v - s) = D.cost B U u - D.cost B U (u - s) := by
   rw [← kernel_eq_sub x h _ hs le_rfl, ← kernel_eq_sub x h _ hs le_rfl]
   wlog l : u ≤ v generalizing u v
   · exact (this _ _ (le_of_not_ge l)).symm
@@ -236,8 +212,16 @@ private theorem affine (w) :
     W.bmass.map_mono_arr (h.iso_q nn B l).mono]
 
 theorem cost_affine (w u) :
-    D.cost B U w = D.cost B U u + (w-u) * D.rate B U := by
-  rw [sub_mul, ← affine x h, ← affine x h]; abel
+    D.cost B U w = D.cost B U u + (w - u) * D.rate B U := by
+  refine sub_eq_iff_eq_add'.mp ?_
+  rw [mul_comm]
+  refine HasRate.of_incr (x.cost_mono h) ?_ u w
+  intro s hs a b
+  simpa only [add_sub_cancel_right] using x.cost_drop h s hs (a + s) (b + s)
+
+private theorem cost_gain (w) :
+    D.cost B U w - D.cost B U 0 = w * D.rate B U := by
+  rw [x.cost_affine h w 0, sub_zero, add_sub_cancel_left]
 
 theorem kernel (w) {s} (hs : 0 ≤ s) {d} (hd : B.highDepth D.p s ≤ d) :
     W.bmass (D.bar D.p d B w (U w) ⊓ D.ker D.p d B w s) = s * D.rate B U :=
@@ -248,24 +232,7 @@ theorem rate_nonneg : 0 ≤ D.rate B U :=
 
 end Stable
 
-omit [BackAPI] [DrumAPI] [BackLocal] in
-theorem slope_le {a r b s : ℝ}
-    (h : ∀ t : ℝ, 0 ≤ t → a + t*r ≤ b + t*s) : r ≤ s := by
-  by_contra! l
-  have ab : a ≤ b := by simpa using h 0 le_rfl
-  have pos := sub_pos.mpr l
-  have z : 0 < b-a+1 := by linarith
-  let t := (b-a+1)/(r-s)
-  have : t*(r-s) = b-a+1 := div_mul_cancel₀ _ pos.ne'
-  linarith only [this, h t (by unfold t; positivity)]
-
-omit [BackAPI] [DrumAPI] [BackLocal] in
-theorem slope_eq {a r b s : ℝ}
-    (h : ∀ t : ℝ, a + t*r ≤ b + t*s) : r = s := by
-  refine le_antisymm (slope_le (fun t _ => h t)) ?_
-  apply slope_le (a := a) (b := b)
-  intro t _
-  linarith only [h (-t)]
+export HasRate (slope_le slope_eq)
 
 namespace Stable
 variable (x : D.Stable B U) (h : D.Good)
@@ -274,7 +241,7 @@ include x h
 theorem nuLo_le_rate (w) : B.nuLo * len (U w) ≤ D.rate B U := by
   apply slope_le (a := -(B.h * logPrime D.q * (B.nuLo * len (U w)))) (b := 0)
   intro t ht
-  rw [zero_add, ← x.affine h, x.toPinned.cost_sub ht]
+  rw [zero_add, ← x.cost_gain h, x.toPinned.cost_sub ht]
   refine le_trans ?_ (h.low_le_drop h.q_mem ht (x.regular t))
   rw [sub_zero, x.len_eq h t w]
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (B.sub_le_lowDepth _) (len_nonneg _))
@@ -283,7 +250,7 @@ theorem nuLo_le_rate (w) : B.nuLo * len (U w) ≤ D.rate B U := by
 theorem rate_le_nuHi (w) : D.rate B U ≤ B.nuHi * len (U w) := by
   apply slope_le (a := 0) (b := B.h * logPrime D.q * (B.nuHi * len (U w)))
   intro t ht
-  rw [zero_add, ← x.affine h]
+  rw [zero_add, ← x.cost_gain h]
   refine le_trans (x.cost_sub_le h ht) ?_
   rw [sub_zero, x.len_eq h t w, Box.highDepth]
   exact le_of_eq (by ring)

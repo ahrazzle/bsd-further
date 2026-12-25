@@ -2,7 +2,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.STA.Transfer
-public import OAI.NumberTheory.RankCircuits.Square.WC.Budget
 
 @[expose] public section
 noncomputable section
@@ -10,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj Yard Curve Curve.Bundle
-
-set_option synthInstance.maxSize 4096
 
 namespace Slot
 

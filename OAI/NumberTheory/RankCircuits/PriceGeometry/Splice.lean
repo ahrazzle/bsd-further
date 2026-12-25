@@ -32,16 +32,20 @@ private lemma Near.err {d : S → S → ℝ} {site : Knot → S} {η : ℝ}
   exact mul_le_mul_of_nonneg_left (hn i j) ha
 
 section
-variable {K X Y : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable
+  {K X Y : Type} [Field K]
+  {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
   [Fintype X] [Fintype Y]
 
-/-- A four-terminal tensor allows both a stay and a pull bound, the
-latter with prescribed slope. -/
+/--
+A four-terminal tensor allows both a stay and a pull bound, the
+latter with prescribed slope.
+-/
 def Routes (V : Quad X Y → K) (site : Knot → S) (t s e : ℝ) (q : Knot) : Prop :=
-  ∀ (i j : Knot), j = i ∨ j = q →
-    p.val ((Layout.wire (site i) (site j) X).prod (Layout.wire (site R) (site L) Y)) V ≤
-      ↑(p.dist (site R) (site L) * vol Y + (coord t i - coord t j) * s + e)
+  ∀ (i j : Knot),
+    j = i ∨ j = q
+      → p.val ((Layout.wire (site i) (site j) X).prod (Layout.wire (site R) (site L) Y)) V
+        ≤ ↑(p.dist (site R) (site L) * vol Y + (coord t i - coord t j) * s + e)
 
 private lemma abs_LR (ht : t ∈ Set.Icc 0 1) (i : Knot) :
     |coord t L - coord t i| = coord t i ∧ |coord t R - coord t i| = 1 - coord t i := by

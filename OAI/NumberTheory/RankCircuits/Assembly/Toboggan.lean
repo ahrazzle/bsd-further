@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,9 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 open ScaleSeq St SQ
 
@@ -37,7 +36,6 @@ local notation "S" => F.move (q.slot ε) ε (std (G.east 0))
 
 local notation "body" => z.torque.body (q.slot ε) 0
 
-variable [Passage] [PassagePlus]
 variable (d : Recipe)
 
 /-- Exchange comparator without marker. -/

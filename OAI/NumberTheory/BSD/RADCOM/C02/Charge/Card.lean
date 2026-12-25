@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Aero.Inner
 public import OAI.NumberTheory.RankCircuits.Aero.Plain
@@ -18,8 +19,7 @@ def warm (t : ℝ) (P : Market S ℂ) (D : Device S (α → ℂ)) : Ledger P α 
   post P D.loc fun i a => (Real.exp (t * D.w i) : ℂ) * D.val i a
 
 /-- Width-positive formula. -/
-def lse {I : Type} [Fintype I] (d : ℝ) (a : I → ℝ) : ℝ :=
-  d * Real.log (∑ i, Real.exp (a i / d))
+def lse {I : Type} [Fintype I] (d : ℝ) (a : I → ℝ) : ℝ := d * Real.log (∑ i, Real.exp (a i / d))
 
 structure Card (K : Type) where
   X : Type
@@ -50,8 +50,7 @@ abbrev Mat (L : Type) (t : ℕ+) := Matrix (C.row t) (C.col t × C.X) L
 
 def meter (t : ℕ+) : ℝ := lse C.H (C.a t)
 
-abbrev render (t : ℕ+) (Z : C.Mat L t) (x : α → C.X)
-    (p q : S) (s r : ℝ) : Device S (α → L) where
+abbrev render (t : ℕ+) (Z : C.Mat L t) (x : α → C.X) (p q : S) (s r : ℝ) : Device S (α → L) where
   X := C.col t × C.row t
   loc := (Layout.atom p _).prod (Layout.atom q _)
   w ij := s * C.a t ij.1 + r * C.m t ij.2
@@ -65,35 +64,39 @@ abbrev dev (t : ℕ+) (x : α → C.X) (p q : S) (s r : ℝ) : Device S (α → 
   C.render t (C.Y t) x p q s r
 
 /-- Archimedean ledger, net of meter. -/
-def arch (P : Market S ℂ) (t : ℕ+) (Z : C.Mat ℂ t) (x : α → C.X)
-    (p q : S) (s : ℝ) : Ledger P α :=
+def arch (P : Market S ℂ) (t : ℕ+) (Z : C.Mat ℂ t) (x : α → C.X) (p q : S) (s : ℝ) : Ledger P α :=
   warm t P (C.render t Z x p q s s) + coin (-(s * C.meter t))
 
 variable [Field K]
 
-/-- Cold/finite ledger, net of meter. Takes any market but intended
-for a sector market (e.g. `Inner.market`). -/
-def ledger [Field L] (σ : K →+* L) (P : Market S L) (t : ℕ+) (x : α → C.X)
-    (p q : S) (s r : ℝ) : Ledger P α :=
+/--
+Cold/finite ledger, net of meter. Takes any market but intended
+for a sector market (e.g. `Inner.market`).
+-/
+def ledger [Field L] (σ : K →+* L) (P : Market S L) (t : ℕ+) (x : α → C.X) (p q : S) (s r : ℝ)
+    : Ledger P α :=
   mint P ((C.dev t x p q s r).map (fun f k => σ (f k))) + coin (-(s * C.meter t))
 
-/-- Arch comparison data. Throughout these comparisons, the sites are
-separated by the indicated width (logical distance `s * C.H`). -/
+/--
+Arch comparison data. Throughout these comparisons, the sites are
+separated by the indicated width (logical distance `s * C.H`).
+-/
 structure Ideal (σ : K →+* ℂ) where
   Z (t : ℕ+) : C.Mat ℂ t
   cap : ℝ
   ε (t : ℕ+) : ℝ
   tends : Tendsto ε atTop (𝓝 0)
-  compare {α S : Type} [Finite α] (t : ℕ+) (x : α → C.X)
-      (u : QPrice S (NormedField.toAbsoluteValue ℂ) false (1/(t : ℝ)))
-      (p q : S) (s : ℝ) (hs : 0 ≤ s) (hd : u.dist p q = s * C.H + 1/(t : ℝ)) :
-    let ctrl := stamp (plain u) q x
-    let better := C.arch (plain u) t (Z t) x p q s
-    let real := C.arch (plain u) t ((C.Y t).map σ) x p q s
-    ctrl ≤ real + coin (ε t) ∧
-    better ≤ ctrl + coin (s * C.Δ + ε t) ∧
-    better ≤ real + coin cap ∧ real ≤ better + coin cap ∧
-    (s = 1 → real ≤ better + coin (C.budget + ε t))
+  compare
+    {α S : Type} [Finite α]
+    (t : ℕ+)
+    (x : α → C.X)
+    (u : QPrice S (NormedField.toAbsoluteValue ℂ) false (1 / (t : ℝ))) (p q : S) (s : ℝ)
+    (hs : 0 ≤ s) (hd : u.dist p q = s * C.H + 1 / (t : ℝ))
+    : let ctrl := stamp (plain u) q x
+      let better := C.arch (plain u) t (Z t) x p q s
+      let real := C.arch (plain u) t ((C.Y t).map σ) x p q s
+      ctrl ≤ real + coin (ε t) ∧ better ≤ ctrl + coin (s * C.Δ + ε t) ∧ better ≤ real + coin cap
+        ∧ real ≤ better + coin cap ∧ (s = 1 → real ≤ better + coin (C.budget + ε t))
 
 /-- Admissible matrix cards. Sites are not part of the card. -/
 structure Good : Prop where
@@ -106,14 +109,14 @@ structure Good : Prop where
   integral (t j i) : IsIntegral ℤ (C.Y t j i)
   growth (σ : K →+* ℂ) : ∃ M : ℝ, ∀ t j i, ‖σ (C.Y t j i)‖ ≤ Real.exp (t * M)
   ideal (σ : K →+* ℂ) : Nonempty (C.Ideal σ)
-  inner {L : Type} [Field L] (d : Aero.Inner K L) : ∃ M : ℝ,
-    ∀ {S : Scene} (i : d.State S) {α : Type} (x : α → C.X) (t : ℕ+)
-      (p q : S.Site) (s r δ : ℝ) (_ : 0 ≤ s) (_ : 0 ≤ r)
-      (_ : |i.price.dist p q - s * C.H| ≤ δ),
-      let hit := C.ledger d.σ (d.market i) t x p q s r
-      let ctrl := stamp (d.market i) q x
-      let drift := δ * Real.log (Fintype.card (C.col t))
-      ctrl ≤ hit + coin (drift + d.k * M / i.t) ∧ hit ≤ ctrl + coin (drift + r * C.Δ)
+  inner {L : Type} [Field L] (d : Aero.Inner K L)
+    : ∃ M : ℝ,
+      ∀ {S : Scene} (i : d.State S) {α : Type} (x : α → C.X) (t : ℕ+) (p q : S.Site) (s r δ : ℝ)
+          (_ : 0 ≤ s) (_ : 0 ≤ r) (_ : |i.price.dist p q - s * C.H| ≤ δ),
+        let hit := C.ledger d.σ (d.market i) t x p q s r
+        let ctrl := stamp (d.market i) q x
+        let drift := δ * Real.log (Fintype.card (C.col t))
+        ctrl ≤ hit + coin (drift + d.k * M / i.t) ∧ hit ≤ ctrl + coin (drift + r * C.Δ)
 
 end Card
 end OAI.NumberTheory.BSD.RADCOM.Charge

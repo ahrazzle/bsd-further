@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
@@ -18,7 +19,6 @@ open scoped NNReal Topology
 
 namespace SLaw
 variable (a : SLaw) {f : ℝ → ℝ} {K : ℝ≥0}
-
 
 lemma lip_shift_integrable (h : LipschitzWith K f) (t : ℝ) :
     Integrable (fun z => f (t + z)) a.μ := by
@@ -55,8 +55,7 @@ lemma lip_shift_le (h : LipschitzWith K f) (m : Monotone f) (t u : ℝ) :
 end SLaw
 
 namespace Deg
-variable {L ι : Type*} [ValLat L] [OrderBot L] [LenZero L] [Fintype ι]
-  {D : Deg L ℝ}
+variable {L ι : Type*} [ValLat L] [OrderBot L] [LenZero L] [Fintype ι] {D : Deg L ℝ}
 
 namespace Feasible
 variable (h : D.Feasible) {x : L} (l : ∀ y, D.Reg y → y ≤ x)

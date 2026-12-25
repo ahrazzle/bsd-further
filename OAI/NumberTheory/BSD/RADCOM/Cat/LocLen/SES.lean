@@ -23,8 +23,7 @@ structure AdditiveOn (P : C.Ob → Prop) (d : C.Ob → ℝ) : Prop where
   plus (X Y) : P X → P Y → P (X ⊞ Y)
   sub (f : C.Arr) : f.Mono → P f.tgt → P f.src
   quot (f : C.Arr) : f.Epi → P f.src → P f.tgt
-  add (f g : C.Arr) : ShortExact f g → P g.src →
-    d f.src + d g.tgt = d g.src
+  add (f g : C.Arr) : ShortExact f g → P g.src → d f.src + d g.tgt = d g.src
 
 namespace AdditiveOn
 
@@ -32,12 +31,11 @@ variable {P : C.Ob → Prop} {d : C.Ob → ℝ} (h : AdditiveOn P d)
 variable {X Y : C.Ob} {U V : C.Cut}
 
 /-- The cut has the property on all fibres. -/
-@[expose] def On (P : C.Ob → Prop) (U : C.Cut) : Prop :=
-  ∀ X : C.Ob, P (X.sub U)
+@[expose]
+def On (P : C.Ob → Prop) (U : C.Cut) : Prop := ∀ X : C.Ob, P (X.sub U)
 
 /-- Sum value over all fibres. -/
-def eval (d : C.Ob → ℝ) (U : C.Cut) : ℝ :=
-  ∑ X ∈ U.support, d (X.sub U)
+def eval (d : C.Ob → ℝ) (U : C.Cut) : ℝ := ∑ X ∈ U.support, d (X.sub U)
 
 include h
 
@@ -175,7 +173,8 @@ variable (h : AdditiveOn P d) (hn : ∀ X, P X → 0 ≤ d X)
 
 include h hn in
 /-- From a nonnegative additive function on a class of objects. -/
-@[expose] def ofSES : C.LocLen where
+@[expose]
+def ofSES : C.LocLen where
   eval := AdditiveOn.eval d
   Local := AdditiveOn.On P
   local_bot := h.on_bot
@@ -213,7 +212,8 @@ lemma globalAdditiveOn : AdditiveOn (fun _ => True) d where
   add f g s _ := h f g s
 
 /-- From an additive function on objects. -/
-@[expose] def ofSES : C.Charge where
+@[expose]
+def ofSES : C.Charge where
   eval := AdditiveOn.eval d
   zero := AdditiveOn.eval_zero
   val _ _ := (globalAdditiveOn d h).eval_val (fun _ => trivial) (fun _ => trivial)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Resume
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -37,7 +37,6 @@ theorem score_zero (c X Z) : u.score c X Z 0 = 0 := by
   rw [f ((u.draw 0).map Z), f ((u.draw 0).map X)]
   simp [Curve.Bundle.dg,Flag.d]
 
-variable [Tight]
 variable {X Z : k.space.Flag} {A : (z.V w).Flag} {C : ℝˢ} {c : z.G.R}
 variable (center : k.Pilot w X A) (clean : k.CleanFlag C Z)
 variable (cn : 0 ≤ c) (cm : k.f.Mod c)

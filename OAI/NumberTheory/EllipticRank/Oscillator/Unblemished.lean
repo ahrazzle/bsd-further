@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Zip
 public import OAI.NumberTheory.EllipticRank.Oscillator.ReplayBook
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.EllipticRank.Desk.Album
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 

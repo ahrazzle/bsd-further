@@ -32,10 +32,9 @@ end OAI.NumberTheory.BSD.RADCOM.Coh
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck
 open Sheet Sheet.Arr OAI.NumberTheory.HeckeWeil.AR Filter FA
 
-variable {W : Coh} {E : Curve} {D : Deck W E} {Ps : GoodSet}
-  {v : QRow ℕ} {P : E.Point KB} {B : Box}
-  {C a β γ t u : ℝ}
-  {d : ℝ}
+variable
+  {W : Coh} {E : Curve}
+  {D : Deck W E} {Ps : GoodSet} {v : QRow ℕ} {P : E.Point KB} {B : Box} {C a β γ t u : ℝ} {d : ℝ}
 open Topology
 
 variable [W.Zonal]
@@ -137,7 +136,8 @@ lemma petal_along {D' : Deck W E} {a' : ℝ}
 end Ordinary
 
 namespace Paired
-variable {v' : QRow ℕ} {b : ℝ} (pair : D.Paired v v' a b)
+variable
+  {v' : QRow ℕ} {b : ℝ} (pair : D.Paired v v' a b)
   (h : D.Ordinary Ps C v a) (h' : D.Ordinary Ps C v' b)
   {Q : E.Point KB} {d' : ℝ}
   (hP : P ∈ E.labels) (hQ : Q ∈ E.labels) (hd : 0 ≤ d) (hd' : 0 ≤ d')

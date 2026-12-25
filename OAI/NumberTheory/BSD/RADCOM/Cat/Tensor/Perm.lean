@@ -14,7 +14,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Defs
 * `weave X l l'`: canonical permutation from one list word to the other,
   when lists are permutations and have no duplicate labels.
 * `Weave.of X` is the canonical Weave with slots `X`, object `s.ten X`.
-* `reTen`, `splitTen`, `groupTen`, `groupTen'` express reindexing and
+* `reTen`, `splitTen`, `groupTen` express reindexing and
   grouping for tensor products over all labels in a `Fintype`.
 
 Each arrow is well typed even with hypotheses missing for its laws.
@@ -65,7 +65,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open Ob Arr
 
 attribute [wt] List.ten_nil List.ten_cons List.ten_append List.ten_map List.ten_flatMap
-  List.ten_one Finset.ten_toList Finset.ten_singleton Finset.ten_empty Finset.ten_one
+  List.ten_one Finset.ten_toList Finset.ten_singleton Finset.ten_empty
 
 variable {C : Sheet} [C.Tensor] {ι κ ν : Type*}
 

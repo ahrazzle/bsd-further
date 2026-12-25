@@ -70,7 +70,7 @@ private theorem pays :
       ← Real.sqrt_mul (by positivity), ← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_le_sqrt (hb.trans_eq (by ring))
 
-variable [s.FirstVar] [s.EndpointLaw] [DecidableEq R] [G.Linear KB]
+variable [DecidableEq R] [G.Linear KB]
 
 private theorem payoff_le {gd : Guard G} {w : Quat A.lane.total (R × Bool)} {d : w.Display}
     (pass : g.S.Pass s.beta gd A.axis A.y A.s m d)
@@ -87,7 +87,7 @@ private theorem payoff_le {gd : Guard G} {w : Quat A.lane.total (R × Bool)} {d 
 
 end Valuation
 
-variable [s.FirstVar] [s.EndpointLaw] [s.Var] [s.N.FullScale]
+variable [s.N.FullScale]
   [G.Ab] [G.ProductLength] [G.Linear KB]
   [Φ.Total] [Φ.Rect] [Φ.LengthPreserving]
 

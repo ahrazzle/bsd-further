@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Defs
@@ -16,6 +17,30 @@ open OAI.NumberTheory.ShaFiniteness Sheet NFlag
 
 namespace C14.Gadget
 open OAI.NumberTheory.HeckeWeil.Information
+
+/-- For `k ≤ 10 ^ 100`, `2 ^ k ≤ 2 ^ t = X`, since `t ≥ 10 ^ 100`. -/
+theorem two_pow_le_X (p : Param) {k : ℕ} (hk : k ≤ 10 ^ 100) : (2 : ℝ) ^ k ≤ p.X :=
+  p.X_eq ▸ pow_le_pow_right₀ (by norm_num) (hk.trans p.t_ge)
+
+/-- `L = 100 log X ≥ 50`, since `X ≥ 2` and `log X ≥ 1 - 1 / X ≥ 1 / 2`. -/
+theorem fifty_le_L (p : Param) : 50 ≤ p.L := by
+  have hX : 2 ≤ p.X := by simpa using two_pow_le_X p (k := 1) (by norm_num)
+  have h := Real.one_sub_inv_le_log_of_pos p.X_pos
+  have hi : p.X⁻¹ ≤ 1 / 2 := by rw [← one_div]; exact one_div_le_one_div_of_le (by norm_num) hX
+  unfold Param.L Param.h
+  linarith
+
+/-- `L = 100 log X ≤ 100 (X - 1) ≤ 100 X`. -/
+theorem L_le_hundred_mul_X (p : Param) : p.L ≤ 100 * p.X := by
+  have := Real.log_le_sub_one_of_pos p.X_pos
+  unfold Param.L Param.h
+  linarith
+
+/-- `L = log P ≤ P - 1 ≤ P`. -/
+theorem L_le_P (p : Param) : p.L ≤ p.P := by
+  have := Real.log_le_sub_one_of_pos p.P_pos
+  rw [p.log_P] at this
+  linarith
 
 variable {W : Coh} [W.Metric]
 
@@ -110,13 +135,19 @@ theorem Good.motion_le (h : g.Good τ) (hτ : 1/p.L ≤ τ)
     (ht : Uniform t) (f : β → G)
     (hm : m.host = W.H b.box) (near : (b.read t).d₂ m ≤ 1 / p.L^3) :
     g.motion b ((p.L / 2) • m) (f ∘ t) ≤ 1.5 * τ := by
-  have hp : 0 ≤ p.L / 2 := by money
+  have hp : 0 ≤ p.L / 2 := (half_pos p.L_pos).le
   refine (motion_compare g b h.sep (by wt)
     (n := (p.L / 2) • b.read t) (by wt) _).trans ?_
   rwₒ [d₁_smul _ hp]
   refine (add_le_add (show g.motion .. ≤ τ from stable b ht f) (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left ((d₁_le_d₂ ..).trans near) hp) (by norm_num))).trans ?_
-  money only [hτ]
+  -- `2 * (L / 2 * (1 / L ^ 3)) = (1 / L) * (1 / L) ≤ τ / 2`, as `1 / L ≤ 1 / 2` and `1 / L ≤ τ`.
+  have hL := p.L_pos
+  have e : 2 * (p.L / 2 * (1 / p.L ^ 3)) = 1 / p.L * (1 / p.L) := by
+    field_simp
+  have h2 : 1 / p.L ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith [fifty_le_L p])
+  have := mul_le_mul h2 hτ (by positivity) (by norm_num)
+  linarith
 
 end C14.Gadget
 end OAI.NumberTheory.BSD.RADCOM

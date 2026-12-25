@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Leaf
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open scoped Classical
 
 open North Gal Filter Topology DirSeries
 
@@ -25,12 +24,15 @@ def Plays (E : Echo) (R : GQ →* Mat ℂ) {m : ℕ} (ν : DirichletCharacter �
 def Regular (A B : ℂ → ℂ) (s : ℂ) : Prop :=
   ∃ f : ℂ → ℂ, AnalyticAt ℂ f s ∧ ∀ᶠ z in 𝓝 s, A z = f z * B z
 
-/-- Meromorphic functional equation to holomorphy, for adequate
-octahedral lifts and twists. Interface for XL seed. Proof obligation. -/
+/--
+Meromorphic functional equation to holomorphy, for adequate
+octahedral lifts and twists. Interface for XL seed. Proof obligation.
+-/
 class Might : Prop where
-  extend {r R} (tiara : Tiara r R)
-    {m : ℕ} (m_pos : 0 < m) {ν : DirichletCharacter ℂ m}
-    {E : Echo} (nice : E ∈ Echo.organic) (plays : Plays E R ν)
+  extend
+    {r R} (tiara : Tiara r R)
+    {m : ℕ} (m_pos : 0 < m)
+    {ν : DirichletCharacter ℂ m} {E : Echo} (nice : E ∈ Echo.organic) (plays : Plays E R ν)
     {N μ A B} (reflected : Reflect E 1 N μ A B)
-    (s : ℂ) (right : 1/2 ≤ s.re) :
-    Regular A B s
+    (s : ℂ) (right : 1 / 2 ≤ s.re)
+    : Regular A B s

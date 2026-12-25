@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Samples
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch
-
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch.Proof
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
@@ -25,7 +24,7 @@ open Sheet
 variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : Type}
   (k : Case W Ps E ι)
 
-variable [SlotTheory] [SpectralSwitch.{0}]
+variable [SlotTheory]
   [Coh.MarkerAPI] [Coh.HJetAPI]
 
 private theorem switched (l : ℕ) :
@@ -37,7 +36,7 @@ private theorem switched (l : ℕ) :
   obtain ⟨d,comm,pow,shift⟩ := deck_shifts W E k.M k.p.horiz k.p.axes
     (n := 2 ^ k.n l) (by positivity)
     (k.shift (l := l)) (fun _ _ _ => k.label_mem ..)
-  obtain ⟨f,hf,hpole,hs⟩ := SpectralSwitch.switch
+  obtain ⟨f,hf,hpole,hs⟩ := Switch.spectral_switch
     k.bundleV' k.d_nonneg k.neutralH (k := k.cell l)
     (by rw [k.etaV']; exact k.cellPart _)
     (c := k.cellFee l) (by
@@ -58,13 +57,13 @@ private theorem switched (l : ℕ) :
   rw [xRect, k.vertical_eq]
   exact le_trans (mul_le_mul_left le_sup_right _) le_sup_left
 
-variable [W.TorComplete] [PacketRF.RetrofitTheory]
+variable [PacketRF.Shortening]
 
 private theorem arrow (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧
       W.pole (k.V * k.H) (k.V' * k.H) f ≤ W.r (k.V' * k.H) * k.P * (l+1 : ℝ)^2 ∧
       ∀ t (s : k.Sample l t), f.comap (k.xRect s) = k.yRect s := by
-  obtain ⟨r,hr,pull⟩ := PacketRF.RetrofitTheory.raise k.full k.retro
+  obtain ⟨r, hr, pull⟩ := k.full.raise k.retro
     k.p.dp k.p.enlarged k.le_enlarged k.B k.w
   obtain ⟨g,hg,pole,test⟩ := k.switched l
   have on : r :ₒ k.Vg ⟶ k.Vg' := by
@@ -79,15 +78,16 @@ private theorem arrow (l : ℕ) :
   rw [Arr.comap_comp (h.rational.on.tgt.trans hg.on.src.symm), test,
     comap_left on (k.vertical_bound ..) (k.horiz_bound _ _ s.ha), eq, k.yRect_eq]
 
-variable [LoomTheory] [PairedThm.{0,1}]
+variable [W.TorComplete] [LoomTheory]
 
 theorem arrows (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧
       W.pole (k.V * k.H) (k.V' * k.H) f ≤ W.r (k.V' * k.H) * k.P * (l+1 : ℝ)^2 ∧
       ∀ t, t + k.δ l ≤ k.T →
-        k.Y (t + k.δ l) ≤ f.comap (k.X t) ∧ f.comap (k.X t) ≤ k.Y (t - k.δ l) := by
+        k.Y (t + k.δ l) ≤ f.comap (k.X (min t k.T)) ∧ f.comap (k.X (min t k.T)) ≤ k.Y (t - k.δ l) := by
   obtain ⟨f,hf,pole,test⟩ := k.arrow l
   refine ⟨f,hf,pole,fun t ht => ?_⟩
+  rw [min_eq_left ((le_add_of_nonneg_right (k.δ_nn l)).trans ht)]
   have s := hf.on.src.trans k.etaY
   have u := hf.on.tgt.trans k.etaX
   constructor
@@ -102,19 +102,17 @@ theorem arrows (l : ℕ) :
     rw [← test]
     exact f.comap_mono (k.X_le r)
 
-theorem result [Coh.FeeTheory] :
+theorem result :
     W.MeanFee k.T (k.V * k.Z * k.M) k.Y
       (costBound k.K k.I k.B k.A k.A' k.T k.N k.F * W.r (k.V * k.Z * k.M)) := by
   rw [mul_assoc]
   refine Coh.MeanFee.mono ?_ k.p.pos.le k.final_bound
-  exact Coh.FeeTheory.compare
-    (k.bundleV'.mul k.neutralH.bundle)
+  exact Coh.Mean.comparison (X := fun t => k.X (min t k.T))
     (k.bundleV.mul k.neutralH.bundle)
-    k.X_qdeg_nonneg k.X_anti k.Y_anti k.p.pos
-    (mul_nonneg (W.r_nonneg _) k.P_nn)
-    (fun _ ht => by rw [k.X_nonpos ht, k.etaX])
+    (fun _ _ h => k.X_anti (min_le_min_right _ h)) k.Y_anti k.p.pos
+    (mul_nonneg (W.r_nonneg _) k.P_nn) k.X_qdeg_nonneg
+    (fun _ ht => by rw [k.X_nonpos ((min_le_left ..).trans ht), k.etaX])
     (fun _ ht => by rw [k.Y_nonpos ht, k.etaY])
-    (fun _ ht => k.X_fee ht)
-    k.arrows
+    (fun _ => k.X_fee (min_le_right ..)) k.arrows
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.CostProof.Case

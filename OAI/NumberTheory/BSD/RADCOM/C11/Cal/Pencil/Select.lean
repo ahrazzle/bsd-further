@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.StageA
@@ -10,8 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
-open Sheet
-
 variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Tensor] (A : StageA C)
 
 namespace StageA
@@ -21,8 +20,7 @@ abbrev Coord := A.I × Bool
 
 def coords := Grid.Selection.inl (α := A.Coord) (β := Unit)
 
-def paper : WordGrid A.W A.Coord A.Λ :=
-  A.grid.select A.coords
+def paper : WordGrid A.W A.Coord A.Λ := A.grid.select A.coords
 
 end StageA
 
@@ -43,8 +41,7 @@ variable {I Λ : Type} [Fintype I] [DecidableEq I] (p : Scheme I Λ)
 def test (z : PairVec I) : DForm (I × Bool) := (1 : Beta).sq (p.vector z)
 
 /-- Test of all axes. -/
-def tr : DForm (I × Bool) :=
-  (∑ i, p.test (Pi.single i 1, 0)) + ∑ i, p.test (0, Pi.single i 1)
+def tr : DForm (I × Bool) := (∑ i, p.test (Pi.single i 1, 0)) + ∑ i, p.test (0, Pi.single i 1)
 
 structure Hits (π : Λ → Equiv.Perm I) : Prop where
   value (l z) : (p.test z).dot (p.atlas.cost l) = PermCharge.slope (π l) z.1 z.2
@@ -89,17 +86,5 @@ structure Bounds (K γ ε : ℝ) : Prop where
 
 end Mixed
 
-namespace Pencil
-
-class Selection : Prop where
-  choose (K γ : ℝ) (hK : 1 ≤ K) (hγ : 0 < γ) :
-    ∃ (K' : ℝ) (N : ℕ), 1 ≤ K' ∧
-      ∀ {C : Sheet} [C.Ab] [C.Linear KB] [C.Length] [C.Complete]
-        [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength] [C.Compatible KB]
-        {A : StageA C} {β : Beta} {ε}, 0 ≤ ε → A.Valid β K γ ε →
-        ∃ m : Mixed A, m.Valid ∧
-          (N ≤ A.n → m.Bounds K' (γ/2) (K' * (ε + 1 / Real.sqrt A.n)))
-
-end Pencil
 end CAL
 end OAI.NumberTheory.BSD.RADCOM.C11

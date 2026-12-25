@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Geometry
 public import OAI.NumberTheory.RankCircuits.EC.Model
@@ -24,7 +25,9 @@ variable (b : Berth T E)
 
 open scoped Classical in
 def seat (b : Berth T E) (P : EC.Pt) : Pt E :=
-  if hp : P = 0 then 0 else
+  if hp : P = 0 then
+    0
+  else
     Pt.mk E (T.x P) (T.y P) (by rw [T.y_sq hp, b.a₁, b.a₂, b.a₃, b.a₄, b.a₆]; ring)
 
 @[simp] lemma seat_zero : b.seat 0 = 0 := by simp [seat]
@@ -79,9 +82,9 @@ lemma surj : Function.Surjective b.seat := by
   exact ⟨U,Pt.eq_of_xy (b.seat_ne hu) hp ((b.seat_x _).trans hx) ((b.seat_y _).trans hy)⟩
 
 def equiv (b : Berth T E) : EC.Pt ≃+ Pt E :=
-  let f : EC.Pt →+ Pt E := ⟨⟨b.seat,b.seat_zero⟩,b.seat_add⟩
-  AddEquiv.ofBijective f ⟨(injective_iff_map_eq_zero f).mpr (fun P => (b.seat_eq_zero P).mp),
-    b.surj⟩
+  let f : EC.Pt →+ Pt E := ⟨⟨b.seat, b.seat_zero⟩, b.seat_add⟩
+  AddEquiv.ofBijective f
+    ⟨(injective_iff_map_eq_zero f).mpr (fun P => (b.seat_eq_zero P).mp), b.surj⟩
 
 lemma x_equiv (P) : (b.equiv P).x = T.x P := b.seat_x P
 lemma y_equiv (P) : (b.equiv P).y = T.y P := b.seat_y P

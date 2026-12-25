@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,10 +10,8 @@ public import OAI.NumberTheory.RankCircuits.Echo.Diagnostic
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
-open Arena
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
 variable {X Y Z T : V.Flag}
 
@@ -35,7 +34,7 @@ lemma play_gap {X' Y' Z'} (x : z.Plays u X X') (y : z.Plays u Y Y') (k : z.Plays
   rw [gap,Scale.res_std,miss,sub_div,sub_div,add_div]
   simp only [mul_div_assoc, ← div_pow]
   have sc {a b : G.R} (c : G.R) (m : c ≼ 1) (e : a =ₐ[2] b) : c*a =ₐ[2] c*b := by
-    trop +ring only [m,e,c*(a-b)]
+    trop only [m,e,c*(a-b)]
   have m := (HasSt.ofReal G t).bdd
   trop only [d, sc (1-G.ofReal t) (by trop) (x.sq y p.symm),
     sc _ m (x.sq k q.symm), sc (G.ofReal t * (1-G.ofReal t)) (by trop) (y.sq k (p.trans q.symm))]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Console
 public import OAI.NumberTheory.BSD.RADCOM.C02.Buoy
@@ -80,7 +81,8 @@ def anchored (h : ∀ i, b.Holds (R.zoom r i)) : Anchored s c.g.stage where
   loc v := b.atRoom (c.localRoom v)
   gen_laws := by
     inhabit P
-    exact (c.g.d default).passage.laws (fun _ => (c.wire _).holds b h)
+    exact (c.g.d default).passage.laws
+      (fun _ => (c.wire _).holds b h)
       (fun A _ ht => (c.g.d default).rel_dil (b.anchor A) ht)
   loc_laws v := (c.wire v).holds b h
   solar v A _ ht := (c.g.d v).R_var _ ht

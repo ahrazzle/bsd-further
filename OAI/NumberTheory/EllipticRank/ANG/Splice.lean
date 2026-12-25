@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Enable
@@ -18,8 +19,7 @@ namespace Split
 variable {k : Sector ι} {f : Face ι} (s : Split k f)
 variable {m : ℕ} [NeZero m] {x : E.Ω → ZMod m}
 
-abbrev key (n : ℕ) (name : E.lex.Name n (s.kind m)) : E.lex.Key :=
-  ⟨n, s.kind m, name⟩
+abbrev key (n : ℕ) (name : E.lex.Name n (s.kind m)) : E.lex.Key := ⟨n, s.kind m, name⟩
 
 lemma cases (h : Typed k x) :
     ((∀ u v, x u = x v) ∧ ∀ u v, s.pad x u = s.pad x v) ∨

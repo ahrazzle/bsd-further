@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,11 +11,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Rotor
 open NSA Growth HX HX.Obj Square Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} (R : Rotor C S)
 
 open Tariff Stage Book
@@ -24,7 +23,6 @@ variable {R} {z w : Ink}
 @[internal] def stamp (C : Cabinet) (z : Ink) : Tariff C.k := arch (tint C.E z / 2)
 def label (S : Stage C.z) (z : Ink) := S.label (stamp C z)
 
-@[legal] theorem legal_label : Legal (label S) := by unfold label; legal
 @[simp] theorem stamp_zero : stamp C 0 = 0 := by simp [stamp]
 @[simp] theorem label_zero : label S 0 = baseLabel S := by simp [label]
 

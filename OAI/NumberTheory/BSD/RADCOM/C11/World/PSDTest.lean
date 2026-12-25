@@ -25,35 +25,33 @@ open Energy Sheet
 variable {I J : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 variable {β : Beta}
 
-theorem Beta.select_push_sq (β : Beta) (f : J → I) (x : I → ℝ) :
-    (β.select f).push (β.sq x) = β.sq (x ∘ f) := by
+theorem Beta.select_push_sq (β : Beta) (f : J → I) (x : I → ℝ)
+    : (β.select f).push (β.sq x) = β.sq (x ∘ f) := by
   calc
     _ = β.sq ((β.select f).act x) := (β.select f).push_sq () x
     _ = _ := congrArg β.sq (β.select_act f x)
 
-theorem Beta.exists_sum_sq_ne {X : β.Form I} (hX : 0 ≤ X) :
-    ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (x : ι → I → ℝ),
-      X = ∑ i, β.sq (x i) := by
+theorem Beta.exists_sum_sq_ne {X : β.Form I} (hX : 0 ≤ X)
+    : ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (x : ι → I → ℝ), X = ∑ i, β.sq (x i) := by
   obtain ⟨ι, f, ne, p, hp⟩ := Form.exists_sum_probe_ne hX
   exact ⟨ι, f, ne, fun i => (p i).vec, hp⟩
 
 variable {C : Sheet}
 
-theorem Chart.Blend.scalars {S : Shell C}
-    {ι : Type*} [Fintype ι] [Nonempty ι] {w : ι → ℝ}
-    {c : Chart S ℝ} {cs : ι → Chart S ℝ}
-    {F : Type*} [Field F] [C.Linear F]
-    (h : c.Blend w cs) (hs : ∀ i, (cs i).Scalars F) : c.Scalars F :=
-  fun _ a x => h.integral fun i => hs i a x
+theorem Chart.Blend.scalars
+    {S : Shell C} {ι : Type*} [Fintype ι] [Nonempty ι]
+    {w : ι → ℝ} {c : Chart S ℝ} {cs : ι → Chart S ℝ} {F : Type*} [Field F] [C.Linear F]
+    (h : c.Blend w cs) (hs : ∀ i, (cs i).Scalars F)
+    : c.Scalars F := fun _ a x =>
+  h.integral fun i => hs i a x
 
 namespace C11.Plane
 variable [C.Tensor] {W : C.Ob} {w : Plane β W} [Nonempty I]
 
-theorem phase_test (w : Plane β W) (q : I → UQuat) (X) :
-    (w.phase q).test X = w.test q X := rfl
+theorem phase_test (w : Plane β W) (q : I → UQuat) (X) : (w.phase q).test X = w.test q X := rfl
 
-theorem test_sq (w : Plane β W) (q : I → UQuat) (x) :
-    w.test q (β.sq x) = w.probe q x := (w.phase q).test_sq (β.probe x)
+theorem test_sq (w : Plane β W) (q : I → UQuat) (x) : w.test q (β.sq x) = w.probe q x :=
+  (w.phase q).test_sq (β.probe x)
 
 variable [C.Length] [C.Rectangle] [C.Linear KB]
 
@@ -62,35 +60,27 @@ variable (h : w.Law)
 include h
 variable (q : I → UQuat) {X : β.Form (I × Fin 2)}
 
-theorem matrixLaw : (w.phase q).MatrixLaw :=
-  fun p => h.law.law (PProbe.arr q p.vec)
+theorem matrixLaw : (w.phase q).MatrixLaw := fun p => h.law.law (PProbe.arr q p.vec)
 
 theorem phase_zero_total (A) : (w.phase q).d A = 0 := by
   refine Form.ext_quad fun x => ?_
   rw [← β.sq_dot _ 0, map_zero]
   exact h.total (PProbe.arr q x) A
 
-theorem test (hX : 0 ≤ X) : (w.test q X).Law :=
-  (h.matrixLaw q).test hX
+theorem test (hX : 0 ≤ X) : (w.test q X).Law := (h.matrixLaw q).test hX
 
 theorem test_columns (hX : 0 ≤ X) : (w.test q X).Columns :=
   (h.matrixLaw q).columns hX fun p => h.law.columns (PProbe.arr q p.vec)
 
 section
-variable {A B : (W.word I).Col} {f : C.Arr}
-
-end
-
-section
 variable {ι : Type*} [Fintype ι] {x : ι → I × Fin 2 → ℝ}
 
-theorem test_blend (hX : X = ∑ i, β.sq (x i)) :
-    (w.test q X).Blend 1 (fun i => w.probe q (x i)) :=
+theorem test_blend (hX : X = ∑ i, β.sq (x i)) : (w.test q X).Blend 1 (fun i => w.probe q (x i)) :=
   (h.matrixLaw q).blend (p := fun i => β.probe (x i)) hX
 
 omit [Nonempty I] in
-theorem test_blend_select [Nonempty J] (hX : X = ∑ i, β.sq (x i)) (f : J → I) :
-    (w.test (q ∘ f) ((β.select (Prod.map f id)).push X)).Blend 1
+theorem test_blend_select [Nonempty J] (hX : X = ∑ i, β.sq (x i)) (f : J → I)
+    : (w.test (q ∘ f) ((β.select (Prod.map f id)).push X)).Blend 1
       (fun i => w.probe (q ∘ f) (x i ∘ Prod.map f id)) := by
   apply h.test_blend
   simp only [hX, map_sum, β.select_push_sq]
@@ -103,12 +93,12 @@ theorem test_scalars (hX : 0 ≤ X) : (w.test q X).Scalars KB := by
 
 variable [Nonempty J]
 
-theorem test_rename (hX : 0 ≤ X) (e : J ≃ I) (A : (W.word J).Col) (hi) :
-    ((w.test q X).D (A.repart (W.wordRename_on e) hi)).Same
+theorem test_rename (hX : 0 ≤ X) (e : J ≃ I) (A : (W.word J).Col) (hi)
+    : ((w.test q X).D (A.repart (W.wordRename_on e) hi)).Same
       ((w.test (q ∘ e) ((β.select (Prod.map e id)).push X)).D A) := by
   obtain ⟨ι, f, ne, x, hx⟩ := Beta.exists_sum_sq_ne hX
-  exact (h.test_blend q hx).same_D (h.test_blend_select q hx e)
-    fun i => h.law.rename' e (PProbe.arr q (x i)) A hi
+  exact (h.test_blend q hx).same_D (h.test_blend_select q hx e) fun i =>
+    h.law.rename' e (PProbe.arr q (x i)) A hi
 
 end Law
 

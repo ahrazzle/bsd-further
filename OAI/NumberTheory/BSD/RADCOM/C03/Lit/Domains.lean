@@ -39,21 +39,6 @@ class Domains (ob : outParam (Mold → Prop)) (adm : {X Y : Mold} → X.Mat Y �
   copair {X Y Z} {A : Mat X Z} {B : Mat Y Z} : adm A → adm B → adm (A.copair B)
   move {X Y} (m : Move X Y) : ob X → ob Y → adm m.mat
 
-instance {g : Ground} : Domains (Good g) (fun A => A.Good g) where
-  src := Mat.Good.src
-  tgt := Mat.Good.tgt
-  good h := h.mono le_top
-  congr := Mat.Good.congr
-  id := Mat.good_id
-  zero := Mat.good_zero
-  add := Mat.Good.add
-  neg := Mat.Good.neg
-  comp := Mat.Good.comp
-  ten := Mat.Good.ten
-  pair := Mat.Good.pair
-  copair := Mat.Good.copair
-  move := Move.good
-
 namespace Domains
 
 variable {ob : Mold → Prop} {adm : {X Y : Mold} → X.Mat Y → Prop} [Domains ob @adm]

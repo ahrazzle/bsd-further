@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Tree
 
 /-! Private records in scratch storage. A tape read gives a uniform private path by projection. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -14,13 +14,15 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 open scoped Classical
 
 /-- Scratch bit index. -/
-@[oom_inline] abbrev SiteBit (c : Scale) := c.Inner × Fin c.q
+@[oom_inline]
+abbrev SiteBit (c : Scale) := c.Inner × Fin c.q
 
 /-- Scratch depth in page. -/
 def depth {c : Scale} (a : c.Inner) := a.2.val
 
 /-- All scratch bits (count). -/
-@[oom_hint] def volume (c : Scale) := Nat.card (SiteBit c)
+@[oom_hint]
+def volume (c : Scale) := Nat.card (SiteBit c)
 
 /-- Private guesses drawn from distinct scratch bits. -/
 structure Tape (c : Scale) (X : Type) where
@@ -63,7 +65,6 @@ lemma fee_le {d} (h : t.Before d) : t.fee ≤ c.pageCount * d * c.q := by
   simpa only [Nat.card_prod, Scale.Page, Nat.card_fin, fee] using
     Nat.card_le_card_of_injective f inj
 
-set_option backward.isDefEq.respectTransparency false in
 lemma fiber_eq (x y : X) : #{u | t.get u = x} = #{u | t.get u = y} := by
   let perm := Function.extend t.loc
     (fun i => Equiv.swap (t.project.symm x i) (t.project.symm y i))
@@ -113,7 +114,8 @@ def join (ht : t.Before d) (hs : s.After d) : Tape c (X × Y) where
       · exact congrArg _ (t.loc.injective e)
       · exact (h _ _ e).elim
       · exact (h _ _ e.symm).elim
-      · exact congrArg _ (s.loc.injective e) }
+      · exact congrArg _ (s.loc.injective e)
+  }
   project := (Equiv.sumArrowEquivProdArrow ..).trans (t.project.prodCongr s.project)
 
 lemma get_join (u) : (t.join s ht hs).get u = (t.get u, s.get u) := rfl

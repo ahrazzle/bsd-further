@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
@@ -19,10 +20,11 @@ open Sheet LitMult OAI.NumberTheory.HeckeWeil.AR
 
 section
 
-variable {T : Tower} [T.Laws] [T.CoreBridge] {W : Coh} [W.Coords] {a : ℕ}
-  (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] {b : Frame a} {Q : HMat ℕ} {i : ℕ}
-  [Coh.HJetAPI] [PacketAPI] [Arithmetic]
-
+variable
+  {T : Tower} [T.Laws] [T.CoreBridge]
+  {W : Coh} [W.Coords]
+  {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
+  {b : Frame a} {Q : HMat ℕ} {i : ℕ} [Coh.HJetAPI] [PacketAPI] [Arithmetic]
 
 omit [T.Laws] [M.Energy] [M.Transfer] [PacketAPI] in
 private lemma im_packet
@@ -37,7 +39,6 @@ private lemma im_packet
   rw [wallMult, M.mult_marker hf he (adm_wall _ (hf.valid.row_unitRow hi).integral hP hs),
     QMat.sq_unitRow]
   exact W.act_axis_im _ hd hi hc hP hs hl
-
 
 private lemma agreement (hb : b.Valid) (he : b.slots = ∅) (hd : Q.DP b.mark) (hi : i ∈ b.mark) :
     M.hpacket b Q i = W.hdy T.E .E Q i := by
@@ -87,8 +88,8 @@ private lemma agreement (hb : b.Valid) (he : b.slots = ∅) (hd : Q.DP b.mark) (
 
 end
 
-public theorem markerAPI [Coh.HJetAPI] [Coh.HorizontalAPI] [PacketAPI] [Arithmetic] :
-    MarkerAPI where
+public theorem markerAPI [Coh.HJetAPI] [Coh.HorizontalAPI] [PacketAPI] [Arithmetic]
+    : MarkerAPI where
   hpacket_marker M := agreement M
   obj_axis {T} _ {W} _ {a} M _ {i q} hi hq := by
     rw [M.obj_marker (by simp [hi]) rfl, W.horiz_axis _ i hq]

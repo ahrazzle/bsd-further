@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous
 open Igneous NSA Growth ScaleSeq Square
 
-
 /-- Acting lanes with dummy EPR spectator. -/
 abbrev Active (E : EC.Env) := Actor E ×ᵢ Leaf.EPR E
 
@@ -119,7 +118,6 @@ instance : Nonempty Radix := fin_ne (by trop)
 instance : Nonempty Scratch := fin_ne (by trop)
 instance : Nonempty (Extra E) := fin_ne (by trop)
 instance : Testable Radix := fin_test (by trop)
-instance : Testable Scratch := fin_test (by trop)
 instance : Testable (Extra E) := fin_test (by trop)
 
 theorem pack_card :

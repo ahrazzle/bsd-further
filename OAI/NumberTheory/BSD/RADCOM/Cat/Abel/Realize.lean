@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Tile
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.RawAPI
@@ -85,8 +86,7 @@ def wire (I J : Tile C) : AddSubgroup (B.G I →+ B.G J) where
     rintro f g ⟨a, h, ha⟩ ⟨b, k, hb⟩
     refine ⟨_, h.add k, fun x hx => ?_⟩
     change f _ + g _ = _
-    rw [ha _ hx, hb _ hx, add_apply (h.on.par k.on),
-      B.add (h.num hx) (k.num hx)]
+    rw [ha _ hx, hb _ hx, add_apply (h.on.par k.on), B.add (h.num hx) (k.num hx)]
   neg_mem' := by
     rintro f ⟨a, h, ha⟩
     refine ⟨_, h.neg, fun x hx => ?_⟩
@@ -176,13 +176,14 @@ def raw : Builder.Raw (Tile C) B.G where
     have ex : x = 0 := by simpa using hx
     have ey : y = 0 := by simpa using hy
     rw [ex, ey]
-  wire_id I :=
-    ⟨_, .id I, fun _ hx => by rw [id_apply (I.bound hx)]; rfl⟩
-
+  wire_id I := ⟨_, .id I, fun _ hx => by rw [id_apply (I.bound hx)]; rfl⟩
   wire_comp := by
     rintro I J K f g ⟨b, k, hb⟩ ⟨a, h, ha⟩
-    exact ⟨_, k.comp h, fun x hx => by
-      rw [AddMonoidHom.comp_apply, ha x hx, hb _ (h.num hx), comp_apply]⟩
+    exact ⟨
+      _,
+      k.comp h,
+      fun x hx => by rw [AddMonoidHom.comp_apply, ha x hx, hb _ (h.num hx), comp_apply]
+    ⟩
   wire_inl I J := by
     refine ⟨_, .inl I J, fun x hx => ?_⟩
     have e := B.zip_pr hx J.hi.zero_mem
@@ -196,8 +197,8 @@ def raw : Builder.Raw (Tile C) B.G where
   wire_fst I J := ⟨_, .fst I J, fun _ hz => congrArg Prod.fst (B.split_pr hz)⟩
   wire_snd I J := ⟨_, .snd I J, fun _ hz => congrArg Prod.snd (B.split_pr hz)⟩
   good_top I := ⟨I.hi, fun _ => ⟨fun h => ⟨h, trivial⟩, And.left⟩⟩
-  good_bot I := ⟨I.lo, fun _ =>
-    ⟨fun h => ⟨I.led h, (B.ker (I.led h)).mpr h⟩, fun h => (B.ker h.1).mp h.2⟩⟩
+  good_bot I :=
+    ⟨I.lo, fun _ => ⟨fun h => ⟨I.led h, (B.ker (I.led h)).mpr h⟩, fun h => (B.ker h.1).mp h.2⟩⟩
   good_inf := by
     rintro I U V ⟨S, hs⟩ ⟨T, ht⟩
     refine ⟨S ⊓ T, fun x => ?_⟩
@@ -211,20 +212,23 @@ end Boxes
 public theorem exists_realization (C : Sheet) : ∃ D, Nonempty (Realization C D) := by
   obtain ⟨B⟩ := boxes C
   let r := B.raw
-  refine ⟨r.sheet, ⟨{
-    obj := r.obj
-    bij := ⟨r.obj_injective, r.obj_surjective⟩
-    zero := r.obj_zero
-    plus := r.obj_plus
-    cls := fun I x => r.single I (B.pr I x)
-    mem := fun _ => r.single_mem _ _
-    surj := ?_
-    add := ?_
-    ker := ?_
-    zip := ?_
-    pull := ?_
-    induces := ?_
-  }⟩⟩
+  refine ⟨
+    r.sheet,
+    ⟨{
+      obj := r.obj
+      bij := ⟨r.obj_injective, r.obj_surjective⟩
+      zero := r.obj_zero
+      plus := r.obj_plus
+      cls := fun I x => r.single I (B.pr I x)
+      mem := fun _ => r.single_mem _ _
+      surj := ?_
+      add := ?_
+      ker := ?_
+      zip := ?_
+      pull := ?_
+      induces := ?_
+    }⟩
+  ⟩
   · intro I y hy
     obtain ⟨u, rfl⟩ := (r.mem_full _ _).mp hy
     obtain ⟨x, hx, rfl⟩ := B.surj I u

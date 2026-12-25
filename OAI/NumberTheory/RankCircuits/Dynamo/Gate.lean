@@ -43,11 +43,6 @@ structure OK (B : ℕ) (w C : ℝ) (g : Gate) : Prop where
 
 variable {B : ℕ} {w C C' : ℝ} {g : Gate}
 
-theorem OK.first (h : g.OK B w C) :
-    w ≤ g.edge 0 ∧ g.edge 0 ≤ 1 := by
-  obtain ⟨a,b,c,_⟩ := h.bounds 1 le_rfl (h.lo.trans_lt h.hi)
-  exact ⟨a.trans b, c⟩
-
 theorem OK.mono (h : g.OK B w C) (le : C ≤ C') : g.OK B w C' :=
   { h with
     bounds := fun j l r =>

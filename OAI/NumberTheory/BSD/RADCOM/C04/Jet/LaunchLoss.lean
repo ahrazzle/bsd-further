@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Screen
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
 
 /-!
 # Asymptotic specialization comparison on initial pages
@@ -15,27 +17,30 @@ open OAI.NumberTheory.HeckeWeil.AR Find Set Filter
 
 namespace Page.Initial
 
-variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)}
-    {W R : ℝ} {k : ℕ} {s : Sim E g}
+variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ} {s : Sim E g}
 
 variable {s' : Sim E g}
 
-/-- Data for matching a source generator with another in a component.
+/--
+Data for matching a source generator with another in a component.
 Geometrical shape equality (not requiring equality of lower frequencies);
-duration growth; active-width local level comparison. -/
-structure Coupling [AngleAPI.{1,0}]
-    (p : Page T E (Fin g)) (W R : ℝ) (k : ℕ) (v : T.Place)
-    (s s' : Sim E g) (α : ℝ) : Prop where
+duration growth; active-width local level comparison.
+-/
+structure Coupling
+    [AngleAPI.{1, 0}]
+    (p : Page T E (Fin g)) (W R : ℝ) (k : ℕ) (v : T.Place) (s s' : Sim E g) (α : ℝ)
+    : Prop where
   valid : s'.Valid W k
   deg : s'.color.degree = s.color.degree
   ell : s'.box.ell = s.box.ell
   thick : s'.box.h = s.box.h
   slope : slopes R s' = slopes R s
   grow : s.box.h * s.box.nuLo * logPrime v.1 ≤ α
-  push {w r t z : ℝ} (hw : s.box.h * logPrime v.1 ≤ w)
-      (hrt : r ≤ t) (ht : t ≤ s.box.h) (hz : z ≤ α / s.box.h * (t - r)) :
-    (p.A w).red v z (p.level w s.box (colorsOf T s.color) (horiz T s.P) (slopes R s) r) ≤
-    (p.A w).red v z (p.level w s'.box (colorsOf T s'.color) (horiz T s'.P) (slopes R s) t)
+  push
+    {w r t z : ℝ} (hw : s.box.h * logPrime v.1 ≤ w) (hrt : r ≤ t) (ht : t ≤ s.box.h)
+    (hz : z ≤ α / s.box.h * (t - r))
+    : (p.A w).red v z (p.level w s.box (colorsOf T s.color) (horiz T s.P) (slopes R s) r)
+      ≤ (p.A w).red v z (p.level w s'.box (colorsOf T s'.color) (horiz T s'.P) (slopes R s) t)
 
 variable {α w : ℝ}
 
@@ -63,8 +68,6 @@ private lemma len_width (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) :
   rw [h.cut_width hs hw hα ht.1, level, h.valid.geo.len_event (hs.mass.trans hw) _
     (h.named hs.rational) (lower_levelTest (h.slopes_nonneg hs) _), h.scale hs.depth]
 
-variable [JetRowThm]
-
 private lemma cut_drop (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) (t) (ht : 0 < t)
     (_ : t ≤ α) :
     (T.drop p.dim w W).map (cut (dil α ((p.tuner w R).sim s)) t) ≤
@@ -73,7 +76,7 @@ private lemma cut_drop (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) (t) (ht 
   exact (h.valid.drop_event hs.mass hw _ (h.named hs.rational)
     (desc (lower_levelTest (h.slopes_nonneg hs) _))).le
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 private lemma loss (hs : s.Valid W k) :
     ∃ C : ℝ, ∀ {v : T.Place}, E.PGood v.1 →
@@ -106,11 +109,11 @@ private lemma loss (hs : s.Valid W k) :
   · rw [p.drop_red_full (h.unram hv) h.width.le hw wide, T.len_iSup_slot _ (hs.mass.trans hw)]
     exact hC v (h.unram hv) α
 
-theorem eventually_close [Curve.PacketFields] (hs : s.Valid W k) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ q in cofinite, E.PGood q ∧
-      ∀ (v : OAI.NumberTheory.RankCircuits.FinEmb T.big q) {s' α}, Coupling p W R k ⟨q,v⟩ s s' α →
-        Close (p.A W) ⟨q,v⟩ ((p.tuner W R).sim s) ((p.tuner W R).sim s') α ε := by
-  obtain ⟨C,hC⟩ := h.loss hs
+theorem eventually_close (hs : s.Valid W k) {ε : ℝ} (hε : 0 < ε)
+    : ∀ᶠ q in cofinite, E.PGood q ∧
+        ∀ (v : OAI.NumberTheory.RankCircuits.FinEmb T.big q) {s' α}, Coupling p W R k ⟨q,v⟩ s s' α →
+          Close (p.A W) ⟨q,v⟩ ((p.tuner W R).sim s) ((p.tuner W R).sim s') α ε := by
+  obtain ⟨C, hC⟩ := h.loss hs
   have pos := mul_pos hs.pos s.box.nuLo_pos
   filter_upwards [E.eventually_pgood, (tendsto_logPrime.const_mul_atTop pos).eventually
     (eventually_ge_atTop (2*C/ε^2))] with q hq ge
@@ -118,7 +121,7 @@ theorem eventually_close [Curve.PacketFields] (hs : s.Valid W k) {ε : ℝ} (hε
   have hp : 0 < α := (mul_pos pos (logPrime_pos q)).trans_le link.grow
   apply le_of_pow_le_pow_left₀ (n := 2) (by decide) (mul_pos hε hp).le
   refine (hC hq link hp).trans ?_
-  have r := (div_le_iff₀ (by positivity : 0 < ε^2)).mp (ge.trans link.grow)
+  have r := (div_le_iff₀ (by positivity : 0 < ε ^ 2)).mp (ge.trans link.grow)
   exact (mul_le_mul_of_nonneg_left r hp.le).trans_eq (by ring)
 
 end Page.Initial

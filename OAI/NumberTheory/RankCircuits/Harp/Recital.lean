@@ -3,7 +3,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Register
-public import OAI.NumberTheory.RankCircuits.Harp.Fall
+public import OAI.NumberTheory.RankCircuits.Harp.Whistle
 public import OAI.NumberTheory.RankCircuits.Harp.PaysRow
 
 @[expose] public section
@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Arena.Loss
 
@@ -51,10 +50,7 @@ abbrev rowAx (r : Row) (t : ℝˢ) (x : Vec) := z.harp.dense (axial z.E r t x)
 abbrev rowQuery (r : Row) (v : Cols) (T : Pick z.E) (q : ℝˢ) :=
   z.peep (oneRow z.E r v) T q
 
-@[legal] theorem legal_rowBank : Legal z.rowBank := by unfold rowBank Instrument.dense; legal
-@[legal] theorem legal_rowSum : Legal z.rowSum := by unfold rowSum Instrument.dense; legal
 @[legal] theorem legal_rowAx : Legal z.rowAx := by unfold rowAx Instrument.dense; legal
-@[legal] theorem legal_rowQuery : Legal z.rowQuery := by unfold rowQuery; legal
 
 theorem register_plunk (r t) (u : Query z.E Col) :
     z.plunk (register z.E r t) u = z.rowQuery r u.vec u.test u.rate := by
@@ -75,13 +71,13 @@ theorem Venue.up (v : z.Venue registerScale Z) (c : Zone g) : z.Venue g Z :=
   let ⟨a,p,_,d⟩ := b
   ⟨⟨by trop,m.mono c.1,⟨a,p,by trop,d⟩,r⟩,v.gentle⟩
 
-theorem Venue.recital [z.PitchEngine] (v : z.Venue g Z) (c : Zone g) (ht : |t| ≤ clockCap)
+theorem Venue.recital (v : z.Venue g Z) (c : Zone g) (ht : |t| ≤ clockCap)
     (e : Loss.Exposed g z.sounds (z.rowBank r t) L) (w) :
     z.Recital g r t (L.prox w Z) := by
   refine ⟨v.resonates (register_ready c ht) ?_ w,c,ht⟩
   rw [z.register_load _ ht]; exact e.scale_left (by rtrop)
 
-theorem PaysRow.stage [z.PitchEngine] (h : z.PaysRow r t L)
+theorem PaysRow.stage (h : z.PaysRow r t L)
     (v : z.Venue registerScale Z) (w) :
     z.StageRow r t (L.prox w Z) := by
   refine ⟨fun c => (v.up c).recital c h.clock (h.exposed.up c.1) w,h.pen w ?_⟩
@@ -99,10 +95,6 @@ theorem recital (h : z.StageRow r t X) : z.Recital gS r t X := h.plays zone_gS
 
 theorem clock (h : z.StageRow r t X) : |t| ≤ clockCap := h.recital.clock
 
-theorem railed (h : z.StageRow r t X) : X.box rail := by
-  obtain ⟨_,_,b⟩ := (h.plays (show Zone registerScale by trop)).fits
-  exact b.mono (by rtrop)
-
 private theorem bassTiny {u : ℝˢ} (h : u ≺ₐ[S] 1) : bass.Tiny u := by trop
 
 theorem bassRow (h : z.StageRow r t X) :
@@ -112,9 +104,9 @@ theorem bassRow (h : z.StageRow r t X) :
   rw [register_root]
   exact (z.penLoss_zero _ _).mp h.pen i
 
-theorem leash [z.RichHarp] (h : z.StageRow r t X) (b : BassMod v) :
+theorem leash (h : z.StageRow r t X) (b : BassMod v) :
     gS.Tiny (z.leash (oneRow z.E r v) X).val := by
-  simpa only [register_rod] using h.bassRow.leash b
+  simpa only [register_rod] using z.cache_leash h.bassRow b
 
 end StageRow
 

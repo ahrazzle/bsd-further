@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -8,9 +9,16 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.ST.Haar
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Fuse
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBasic
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionRules
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernels
 
 set_option maxHeartbeats 60000
-namespace OAI.NumberTheory.BSD.RADCOM.Rotor.GainProof
+namespace OAI.NumberTheory.BSD.RADCOM.Rotor
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology Atlas CoreAction
 
 variable {W : Coh} {G : QGroup} {R : Rotor W G}
@@ -25,7 +33,7 @@ lemma subagree (h : R.Agree A F Q X Y D) (hle : P ≤ Q) :
   bound g u b hp hf hb hd := h.bound g u b (hp.trans_le (hle u)) hf hb
     (hd.trans_le (mul_le_mul_of_nonneg_left (add_le_add le_rfl (hle u)) (u*g.z).R_pos.le))
 
-variable [W.Core] [R.ActionRules] [R.KernelRules]
+variable [W.Core] [R.Law]
 variable (t : T.Normal R)
 include t
 
@@ -37,9 +45,6 @@ lemma drift_cyl (y : R.action.Core A Y) (g : R.rotation.Germ) (P : Profile G) :
   rw [drift, (t.toInput.core P).tr_cyl y, t.toInput.tr_ker]
   rfl
 
-variable [R.Atlas] [R.Passage]
-
-omit [R.KernelRules] in
 /-- Gap into a high-side buffer, by mismatch. -/
 lemma gap_buffer (y : R.action.Core A Y) (g : R.rotation.Germ)
     (vx : W.Visible A X) {H : Profile G} (hle : H ≤ F)
@@ -57,8 +62,6 @@ lemma gap_buffer (y : R.action.Core A Y) (g : R.rotation.Germ)
     ulen_const, t.rank_eq, t.len_eq]
   exact mul_le_mul (sub_le_comm.mp (le_max_left ..)) hm
     (leak_nonneg g hb vx.seq y.drift_visible) H.mass_nonneg
-
-variable [R.Fuse]
 
 /-- Transition of tests against buffer, by fusion. -/
 lemma transition (y : R.action.Core A Y) (g : R.rotation.Germ)
@@ -103,7 +106,6 @@ lemma channel (h : R.Agree A F Q X Y D)
     rw [Profile.scale_apply_of_nonneg _ (mul_nonneg h.nonneg (F.dripLoad_nonneg Q))]
     exact (mul_le_mul_of_nonneg_right area h.nonneg).trans_eq (by ring)
 
-variable [R.Audit]
 open scoped Profile
 
 lemma inner (hf : f ≪ₚ F) (hl : F.Lsc) (P : Profile G) :
@@ -126,8 +128,11 @@ lemma inner (hf : f ≪ₚ F) (hl : F.Lsc) (P : Profile G) :
       Profile.mass_scale_of_nonneg _ (mul_nonneg h.nonneg (F.dripLoad_nonneg Q)),
       Profile.mass_dripRate, mul_comm] at c
 
-lemma gain (h : R.Agree A F P X Y D) (hl : F.Lsc) :
-    R.Gain T A F X (W.cyl T.obj A (T.ker P) Y) (D * F.dripLoad P) := by
+omit t in
+/-- Cumulative gain lemma. -/
+public theorem Agree.gain (h : R.Agree A F P X Y D) (t : T.Normal R) (hl : F.Lsc) :
+    R.Gain T A F X (W.cyl T.obj A (T.ker P) Y)
+      (D * (P.mass + F.height * (kappa G).real P.support)) := by
   rw [gain_iff]
   obtain ⟨p,hp⟩ := hl.exhaust
   apply DriftCredit.of_tendsto (m := atTop) (fun i => inner t (hp.below i) hl P h)
@@ -135,37 +140,49 @@ lemma gain (h : R.Agree A F P X Y D) (hl : F.Lsc) :
     (tendsto_nhdsWithin_iff.mpr ⟨hp.tendsto, .of_forall fun i =>
       Profile.support_mono (hp.below i).le⟩)
 
-lemma nonpos (hl : F.Lsc) (hy : W.Reg T.obj Y) (hle : Y ≤ T.ker F) :
+omit t in
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Normal.nonpos
+    (t : T.Normal R) (hl : F.Lsc) (hy : W.Reg T.obj Y) (hle : Y ≤ T.ker F) :
     W.deg T.obj Y + F.comass * len Y ≤ 0 := by
   obtain ⟨P,-,hm⟩ := ST.exists_profile_mass G t.width_nonneg
-  have d := gain_iff.mp (gain t
-    ((W.neutral_one.core_bot R.action).agree_len W.neutral_one.bundle.visible_bot F P) hl)
+  have d := gain_iff.mp
+    (((W.neutral_one.core_bot R.action).agree_len W.neutral_one.bundle.visible_bot F P).gain t hl)
   simp only [mul_one, Coh.cyl_bot_right, W.η.ob_one, Ob.full_one, (t.ker_eq_bot P).mpr hm.ge,
     Cut.len_bot, zero_mul, mul_zero] at d
   simpa using d.bound F.comass_nonneg hy hle
 
 omit t
 
-public theorem provide : C08.CoreTasks.Gain := by
-  intro W _ G R _ _ _ _ _ _ _
-  exact {
-    gain h t := gain t h
-    gain_full t a _ _ := by
-      rw [gain_iff, mul_zero]
-      exact .full (t.neutral.mul a) _ _
-    inf h k := by
-      rw [gain_iff, mul_add]
-      exact (gain_iff.mp h).inf (gain_iff.mp k)
-    gain_closed _ _ _ _ _ := by
-      simp only [gain_iff]
-      exact DriftCredit.closed ..
-    bound {T A F _ _ _ _} h hy e := by
-      rw [mul_add]
-      exact (gain_iff.mp h).bound F.comass_nonneg hy e
-    clip h hy e c := by
-      rw [mul_add, ← add_assoc]
-      exact (gain_iff.mp h).clip hy e c
-    nonpos t := nonpos t
-  }
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Normal.gain_full (t : T.Normal R)
+    (a : W.Neutral A) (F X) : R.Gain T A F X (W.η.ob (T.obj * A)).full 0 := by
+  rw [gain_iff, mul_zero]
+  exact .full (t.neutral.mul a) _ _
 
-end OAI.NumberTheory.BSD.RADCOM.Rotor.GainProof
+public theorem gain_closed (T A F X L) : IsClosed {U | R.Gain T A F X U L} := by
+  simp only [gain_iff]
+  exact DriftCredit.closed ..
+
+namespace Gain
+variable {U V : W.G.Cut} {L M : ℝ}
+
+public theorem inf (h : R.Gain T A F X U L) (k : R.Gain T A F X V M) :
+    R.Gain T A F X (U ⊓ V) (L + M) := by
+  rw [gain_iff, mul_add]
+  exact (gain_iff.mp h).inf (gain_iff.mp k)
+
+public theorem bound (h : R.Gain T A F X U L) (hy : W.Reg (T.obj * A) Y)
+    (e : Y ≤ W.cyl T.obj A (T.ker F) X) :
+    W.deg (T.obj * A) Y + F.comass * len Y ≤ F.comass * (len U + L) := by
+  rw [mul_add]
+  exact (gain_iff.mp h).bound F.comass_nonneg hy e
+
+public theorem clip (h : R.Gain T A F X U L) (hy : W.Reg (T.obj * A) Y)
+    (e : Y ≤ W.cyl T.obj A (T.ker F) X) (c : W.Clear (T.obj * A) U) :
+    W.deg (T.obj * A) Y + F.comass * len Y
+      ≤ W.deg (T.obj * A) (Y ⊓ U) + F.comass * (len (Y ⊓ U) + L) := by
+  rw [mul_add, ← add_assoc]
+  exact (gain_iff.mp h).clip hy e c
+
+end Gain
+
+end OAI.NumberTheory.BSD.RADCOM.Rotor

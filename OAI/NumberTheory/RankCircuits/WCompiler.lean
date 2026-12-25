@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.World
@@ -103,20 +104,6 @@ lemma compile_pull (x : β → α) :
   congr 1
   ext n
   simp [ATest.pull,test,Word.map_map]
-
-lemma compile_shift (a : ℝ) :
-    (l.compile f j c h d).map (ATest.shift a) = l.compile f j (c+a) h d := by
-  unfold compile
-  rw [Multiset.map_map]
-  rfl
-
-lemma compile_held {K : Type} [Field K] (C : Config S K α)
-    (hf : C.Holds (S.core c) f) :
-    ∀ t ∈ l.compile f j c h d, t.Held C := by
-  intro t ht
-  obtain ⟨n,_,rfl⟩ := (mem_compile ..).mp ht
-  simp only [test,ATest.Held,Word.all_map]
-  exact Word.all_of_forall (fun g _ _ h => congrArg g (hf h)) _
 
 lemma compile_mix (t h₀ h₁ d₀ d₁ : ℝ) :
     ATest.Mix t (l.compile f j c h₀ d₀) (l.compile f j c h₁ d₁)

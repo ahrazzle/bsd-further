@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -58,17 +57,17 @@ lemma marker_small (e : Oval ε) (j t) :
   xtrop only [e,marker_bound d q j e.1.le t]
 
 def chime (ε : ℝˢ) (k : ℝ) :=
-  (tempo d ε * (std k + std (beat d 0 : ℝ))) • color d q
+  (tempo d ε * (std k + std (beat 0 : ℝ))) • color d q
 
-lemma pitch (e : Oval ε) (p : 0 < j) (u : j ≤ d.N) (k i t) :
+lemma pitch (e : Oval ε) (p : 0 < j) (k i t) :
     |(marker d q (reg j i) ε t : ℝˢ)/shearBase + cue d q ε j k i t - chime d q ε k t|
       ≤ (Q 0)⁻¹ := by
-  have h : (beat d (reg j i):ℝ) = beat d 0 + riff j i := by
+  have h : (beat (reg j i):ℝ) = beat 0 + riff j i := by
     cases i with
     | store => simp [reg,riff]
     | main =>
-      change (beat d j:ℝ) = _ + (_ + _)
-      exact_mod_cast show beat d j = beat d 0 + (j + 2) from by have := beat_diff d j p u; omega
+      change (beat j:ℝ) = _ + (_ + _)
+      exact_mod_cast show beat j = beat 0 + (j + 2) from by have := beat_diff j p; omega
   have eq : chime d q ε k t = ε/std (d.N:ℝ) * tune d q (reg j i) t + cue d q ε j k i t := by
     rw [cue_eq,tune_eq,h]
     rcases color_sign d q t with a|a <;> unfold chime <;> standardize with a <;> simp [a] <;> ring
@@ -88,7 +87,7 @@ private lemma schmutz {S T : NSA.Obj.{0}} [HIdx S] [HIdx T] {X : Paint S} {A B :
   · exact .inl ⟨t,a.symm⟩
   · exact .inr ⟨t,a.symm⟩
 
-variable [PlaceAPI] {z : Archive} {F : Cab z}
+variable {z : Archive} {F : Cab z}
 
 variable (F) {A : NSA.Obj.{0}}
 
@@ -128,7 +127,6 @@ lemma icing_strike (R : Card) :
   have e i : band d q (R.b i) (R.m i) = strokeLane d q R i := by standardize; rfl
   simp only [icing, braid, e]; rfl
 
-omit [PlaceAPI] in
 lemma smul_apply {S : NSA.Obj.{0}} (u : ℝˢ) (f : Paint S) (i) :
     (u • f) i = u * f i := by standardize; rfl
 

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
@@ -37,7 +37,7 @@ lemma tgt_ten : (s.ten P).tgt = s.ten (fun i => (P i).tgt) :=
 
 end
 
-variable [Theory.{u}] [FreeUl U] [W.Here] [V.Here] [D.Here]
+variable [FreeUl U] [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 
 lemma base_list_ten (l : List I) (P : I → Pack F L) :
@@ -47,14 +47,6 @@ lemma base_list_ten (l : List I) (P : I → Pack F L) :
 lemma base_ten (s : Finset I) (P : I → Pack F L) :
     (s.ten P).base = s.ten (fun i => (P i).base) :=
   base_list_ten s.toList P
-
-lemma Wit.one : (1 : Pack F L).Wit 1 := by
-  simpa only [base_one, Ob.full_one] using (1 : Pack F L).wit_full
-
-lemma Tight.one : (1 : Pack F L).Tight 1 1 := Isom.one.toTight
-
-lemma SliceOK.one : (1 : Pack F L).SliceOK 1 := Sliced.one.ok
-
 
 variable {P Q : I → Pack F L}
 variable {f : I → D.G.Arr} {a : I → D.C.Arr}
@@ -111,11 +103,6 @@ lemma Graph.ten_univ [Fintype I] (h : ∀ i, (P i).Graph (Q i) (f i)) :
 variable (P)
 
 section
-variable [Shifted L]
-
-end
-
-section
 
 lemma Isom.route {l k : List I} {g} (h : Route (fun i => (P i).base) l k g) :
     (l.ten P).Isom (k.ten P) g := by
@@ -131,7 +118,6 @@ lemma Isom.route {l k : List I} {g} (h : Route (fun i => (P i).base) l k g) :
     exact ih.mul jh
   | comp _ _ ih jh =>
     exact ih.comp jh
-
 
 variable {P} {X : I → D.G.Ob} (hx : ∀ i, (P i).base = X i)
 include hx

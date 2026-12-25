@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Table
@@ -37,8 +38,7 @@ def deck (A) (x : Slip K A) : Q S A :=
 
 variable {S} {A B : Rows I} {x y : Slip K A}
 
-instance : PartialOrder (Q S A) :=
-  PartialOrder.lift Q.carrier fun _ _ => Q.ext
+instance : PartialOrder (Q S A) := PartialOrder.lift Q.carrier fun _ _ => Q.ext
 
 lemma carrier (hx : Near S.u x) : (deck S A x).carrier = ideal S x := by simp [deck, hx]
 
@@ -91,8 +91,7 @@ instance : SemilatticeSup (Q S A) where
   le_sup_right _ _ := ((join_le ..).mp le_rfl).2
   sup_le _ _ _ ha hb := (join_le ..).mpr ⟨ha, hb⟩
 
-def lift (a : Q S A) (r : ℝ) : Q S A :=
-  deck S A (fun i => (repr a i).shift r)
+def lift (a : Q S A) (r : ℝ) : Q S A := deck S A (fun i => (repr a i).shift r)
 
 lemma deck_shift (hx : Near S.u x) (r) :
     deck S A (fun i => (x i).shift r) = lift (deck S A x) r :=
@@ -126,8 +125,9 @@ abbrev plate (A : Rows I) : Plate where
   lift := lift
   lift_zero := lift_zero
   lift_lift := lift_lift
-  lift_mono a := fun _ _ h => le ((Before.refl (near_repr a)).shift_le
-    fun _ hδ => .of_forall fun _ => h.trans (le_add_of_nonneg_right hδ.le))
+  lift_mono a := fun _ _ h =>
+    le ((Before.refl (near_repr a)).shift_le fun _ hδ =>
+      .of_forall fun _ => h.trans (le_add_of_nonneg_right hδ.le))
   lift_sup _ _ r := (adj r).l_sup
 
 def table : Table S where
@@ -149,7 +149,6 @@ def table : Table S where
 
 end Concrete
 
-public theorem table_exists (S : Setup K I) : Nonempty (Table S) :=
-  ⟨Concrete.table S⟩
+public theorem table_exists (S : Setup K I) : Nonempty (Table S) := ⟨Concrete.table S⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Print

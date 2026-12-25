@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Hydro
-public import OAI.NumberTheory.RankCircuits.Virtual.Implement
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -21,9 +21,9 @@ open Real (exp)
 
 /-- Engine at a fixed configuration; semantics in world `showAt` of a log. -/
 structure Theater (S : Scene) (v : K →+* L) (α : Type) where
-  c : Config S K α
+  c : XCfg S K α
   good : c.Good
-  E : Eng S v
+  E : XEng S v
 
 /-- Physical records. -/
 abbrev Log (S : Scene) (L α : Type) [NormedField L] :=
@@ -32,7 +32,7 @@ abbrev Log (S : Scene) (L α : Type) [NormedField L] :=
 namespace Theater
 variable (T : Theater S v α)
 
-def showAt (t : Log S L α) : World S v α :=
+def showAt (t : Log S L α) : XWorld S v α :=
   ⟨⟨T.c,T.good,t.1,t.2⟩,T.E⟩
 
 def cost (u : Tape S L α) := T.E.cost T.c u

@@ -24,8 +24,7 @@ namespace Sector
 variable {W : Coh} {ι : Type*} (Z : Sector W ι)
 
 /-- Specialization of a part. -/
-def bar (v : W.Place) (h : ℝ) (i : ι) : W.C.Back.Cut :=
-  v.bar h Z.E (Z.part i)
+def bar (v : W.Place) (h : ℝ) (i : ι) : W.C.Back.Cut := v.bar h Z.E (Z.part i)
 
 variable [Fintype ι]
 
@@ -45,13 +44,11 @@ structure Here (v : W.Place) : Prop where
   bar_direct {h : ℝ} : 0 ≤ h → Direct (v.bred h Z.E) (Z.bar v h)
 
 /-- Sum against the sectors. -/
-def sum (U : ι → W.G.Back.Cut) : W.G.Back.Cut :=
-  Finset.univ.sup fun i => U i * Z.part i
+def sum (U : ι → W.G.Back.Cut) : W.G.Back.Cut := Finset.univ.sup fun i => U i * Z.part i
 
 /-- Local sum against the sectors. -/
 def lsum (v : W.Place) (h : ℝ) (U : ι → W.C.Back.Cut) : W.C.Back.Cut :=
   Finset.univ.sup fun i => U i ⊛ Z.bar v h i
-
 
 lemma le_sum (U : ι → W.G.Back.Cut) (i : ι) :
     U i * Z.part i ≤ Z.sum U :=

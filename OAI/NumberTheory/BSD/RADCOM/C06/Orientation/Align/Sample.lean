@@ -20,8 +20,7 @@ open Eul Ori Sheet
 open Equiv (Perm swap)
 
 /-- Face carried by a frame position. -/
-def Pos.face (x : Pos) : Face :=
-  ⟨x.a,x.b,x.a_ne_b x⟩
+def Pos.face (x : Pos) : Face := ⟨x.a, x.b, x.a_ne_b x⟩
 
 @[simp] lemma Pos.shape (x : Pos) : x.face.shape = ⟨x.src,.M⟩ :=
   congrArg₂ Shape.mk (Pos.color_a x) (Pos.color_b x)
@@ -38,11 +37,12 @@ lemma marks_pair (x y : Pos) : marks {x,y} = x.face.supp ∪ y.face.supp := by
 lemma Pos.maps (x : Pos) (f) : x.face.Maps (f x).face (axisMap f) :=
   ⟨axisMap_a _ _,axisMap_b _ _⟩
 
-def axisPerm (f : Perm Pos) : Perm ℕ :=
-  { toFun := axisMap f
-    invFun := axisMap f.symm
-    left_inv := fun i => by rw [← Function.comp_apply (f:=axisMap _), ← axisMap_comp]; simp
-    right_inv := fun i => by rw [← Function.comp_apply (f:=axisMap _), ← axisMap_comp]; simp }
+def axisPerm (f : Perm Pos) : Perm ℕ := {
+  toFun := axisMap f
+  invFun := axisMap f.symm
+  left_inv := fun i => by rw [← Function.comp_apply (f := axisMap _), ← axisMap_comp]; simp
+  right_inv := fun i => by rw [← Function.comp_apply (f := axisMap _), ← axisMap_comp]; simp
+}
 
 @[simp] lemma coe_axisPerm (f) : (axisPerm f : ℕ → ℕ) = axisMap f := rfl
 
@@ -60,22 +60,25 @@ structure Reconstruction (p : Finset Pos) where
   get : Sample → Poly (HMat ℕ)
   shell (s : Sample) : (get s).Shell (marks p)
   cont (op : DiffOp (HMat ℕ)) : Continuous (fun s => (op • get s) 0)
-  exact (s : Sample) {P : Poly (HMat ℕ)} : P.Shell (marks p) →
-    (∀ U, U.PD (marks p) → P U = s.v (U - base p)) → get s = P
+  exact (s : Sample) {P : Poly (HMat ℕ)}
+    : P.Shell (marks p) → (∀ U, U.PD (marks p) → P U = s.v (U - base p)) → get s = P
 
 theorem recon (p : Finset Pos) : Nonempty (Reconstruction p) := by
-  obtain ⟨J,_,a,w,ha,hw,ex⟩ := (Pen.pd_cone (marks p)).quadrature
-  refine ⟨⟨fun s => ∑ j, s.v (a j - base p) • w j,
-    fun s => .sum (fun j _ => (hw j).smul _), fun op => ?_, fun s P hP e => ?_⟩⟩
-  · simp only [Finset.smul_sum,smul_comm op (_ : ℝ),Poly.sum_apply,Poly.smul_apply]
+  obtain ⟨J, _, a, w, ha, hw, ex⟩ := (Pen.pd_cone (marks p)).quadrature
+  refine ⟨⟨
+    fun s => ∑ j, s.v (a j - base p) • w j,
+    fun s => .sum (fun j _ => (hw j).smul _),
+    fun op => ?_,
+    fun s P hP e => ?_
+  ⟩⟩
+  · simp only [Finset.smul_sum, smul_comm op (_ : ℝ), Poly.sum_apply, Poly.smul_apply]
     exact continuous_finsetSum _ fun j _ => (continuous_v _).mul continuous_const
   · simpa only [e _ (ha _)] using (ex _ hP).symm
 
 def reconstruction (p : Finset Pos) := Classical.choice (recon p)
 
 /-- Sample polynomial. -/
-def poly (s : Sample) (p : Finset Pos) : Poly (HMat ℕ) :=
-  (reconstruction p).get s
+def poly (s : Sample) (p : Finset Pos) : Poly (HMat ℕ) := (reconstruction p).get s
 
 lemma shell (s : Sample) (p) : (s.poly p).Shell (marks p) :=
   (reconstruction p).shell s
@@ -86,8 +89,7 @@ lemma continuous_op (op : DiffOp (HMat ℕ)) (p) :
 
 /-- Basic properties of samples from pure frames. -/
 structure Regular (s : Sample) (Ω : Set Pos) : Prop where
-  eval {p : Finset Pos} {U} : (↑p : Set Pos) ⊆ Ω → U.PD (marks p) →
-    s.poly p U = s.v (U - base p)
+  eval {p : Finset Pos} {U} : (↑p : Set Pos) ⊆ Ω → U.PD (marks p) → s.poly p U = s.v (U - base p)
   sunny {p : Finset Pos} : (↑p : Set Pos) ⊆ Ω → (s.poly p).Sunny 0
   sw {x y U} : Sw Ω x y → Good Ω U → s.v (U.ren (swapAxes x y)) = s.v U
   mult : s.Multiplicative Ω
@@ -121,8 +123,7 @@ lemma Regular.split (h : Regular s Ω) (hp : (↑p : Set Pos) ⊆ Ω) (hq : (↑
   exact h.mult hp hq d (ok_sub_base.mpr ha) (ok_sub_base.mpr hb)
 
 /-- One-position diagonal normalization. -/
-def Diag (s : Sample) (x : Pos) : Prop :=
-  ∀ u v : ℝ, s.poly {x} (x.face.diag u v) = u+v
+def Diag (s : Sample) (x : Pos) : Prop := ∀ u v : ℝ, s.poly {x} (x.face.diag u v) = u + v
 
 /-- Bright sample. -/
 structure Bright (s : Sample) (Ω : Set Pos) : Prop extends Regular s Ω where

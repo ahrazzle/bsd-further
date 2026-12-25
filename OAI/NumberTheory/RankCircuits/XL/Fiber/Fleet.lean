@@ -121,14 +121,14 @@ lemma Mild.simultaneous (h : A.Mild n f) (pos : 0 < n)
       (fun v t => by
         have hv := cuts t.1
         obtain ⟨x,hx,e⟩ := h.root v hv
-        refine ⟨_,hx,v x, by mist only [e,pos], fun y hy close w _ u =>
+        refine ⟨_,hx,v x, by lcash only [e,pos], fun y hy close w _ u =>
           (u.unit A.safe (by silk [A.safe,h.mem])).mp ?_⟩
         have eq : v y = v x := by
           have : Mist.Ultra v := ⟨sky_na hv⟩
-          mist only [close]
+          cash only [close]
         simpa only [map_mul,map_pow,eq] using e)
     obtain ⟨_,u⟩ := nt
-    have z : f * y^n ≠ 0 := by mist only [k _ u]
+    have z : f * y^n ≠ 0 := by intro e; simpa [e] using k _ u
     refine ⟨_,m,fun v t => ?_⟩
     by_cases l : Live A.F v
     · exact k v ⟨t,l⟩
@@ -140,7 +140,7 @@ where
   dead {K : Span X} {v} (s : Safe K) (l : ¬ Live K v)
       {x} (m : x ∈ K) (z : x ≠ 0) : v x = 1 :=
     le_antisymm
-      (le_of_not_gt fun e => l ⟨_,s.inv m, inv_ne_zero z, by mist only [e]⟩)
+      (le_of_not_gt fun e => l ⟨_,s.inv m, inv_ne_zero z, by cash only [e]⟩)
       (le_of_not_gt fun e => l ⟨_,m,z,e⟩)
 
 lemma Mild.convoy (h : A.Mild n f) (pos : 0 < n) (l : j ≤ A.n) :

@@ -47,10 +47,6 @@ structure EchoRules (v : W.Place) (h : ℝ) : Prop where
       (price : v.liftPrice h (A*B) (v.bar h (A*B) C) < τ) :
       Echo v h B J (δ*h)
 
-class EchoTheory : Prop where
-  rules {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] {v : W.Place} {h : ℝ}
-    (n : v.Normal) (hh : 0 < h) : EchoRules v h
-
 /-! ## Readout -/
 
 structure Lens (W : Coh) (G : Type) where
@@ -74,7 +70,6 @@ variable (L : Lens W G) (M : Motion W G)
 
 structure Lens.Good (ray : I → ℤ) (w : ℝ) : Prop where
   fst : W.Register L.V
-  patch (g) : L.patch g ≤ (W.H L.V).full
   snd : W.Register L.Y
   jet (g) : W.Regular L.Y (L.jet g)
   rank (g) : w * W.r L.Y ≤ len (L.jet g)
@@ -100,22 +95,5 @@ structure Contrast (η : ℝ) (F : W.G.Back.Cut) : Prop where
   trace (g : G) : M.X g * L.patch g ≤ F
   visible : ∃ u, η * W.r (M.B * L.V) + len F ≤
     len (F ⊔ M.X u * (W.H L.V).full)
-
-class Readout : Prop where
-  /-- Uniform small-budget criterion for reading out a cheap echo. -/
-  test {I : Type} [Fintype I] [Nonempty I] (ray : I → ℤ)
-      {η w δ : ℝ} (he : 0 < η) (hw : 0 < w) (hd : 0 < δ) :
-    ∃ ε : ℝ, 0 < ε ∧
-    ∀ {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] {v : W.Place} {h : ℝ},
-      v.Normal → 0 < h →
-    ∀ {G Λ : Type} [AddCommGroup G] [Finite G] [Fintype Λ] [Nonempty Λ]
-      (L : Lens W G) (M : Motion W G) (F : W.G.Back.Cut)
-      (Z : Sector W Λ) (t : Λ → G),
-      L.Good ray w → M.Good → Contrast L M η F →
-      Z.Even → Z.Here v →
-      (∀ g, W.fee h L.Y (L.jet g) ≤ ε) →
-      W.fee h (M.B * L.V) F ≤ ε →
-      (∀ i, Z.price v h M.B (fun k => M.X (ray i • t k)) ≤ ε) →
-      Echo v h (L.Y * Z.E) (Z.sum fun k => L.pocket (t k)) (δ*h)
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

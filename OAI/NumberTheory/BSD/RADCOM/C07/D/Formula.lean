@@ -10,44 +10,38 @@ namespace OAI.NumberTheory.BSD.RADCOM
 universe u
 
 inductive PosExpr (α : Type u) : Type u
-| var (a : α)
-| top
-| bot
-| sup (e f : PosExpr α)
-| inf (e f : PosExpr α)
+  | var (a : α)
+  | top
+  | bot
+  | sup (e f : PosExpr α)
+  | inf (e f : PosExpr α)
 
 namespace PosExpr
 
 variable {α β γ : Type*}
 
 /-- The set of variable names actually used. -/
-@[simp] def vars : PosExpr α → Set α
-| var a => {a}
-| top | bot => ∅
-| sup e f | inf e f => e.vars ∪ f.vars
+@[simp]
+def vars : PosExpr α → Set α
+  | var a => {a}
+  | top | bot => ∅
+  | sup e f | inf e f => e.vars ∪ f.vars
 
 lemma finite_vars (e : PosExpr α) : e.vars.Finite := by
-  induction e with
-  | var => exact Set.finite_singleton _
-  | top | bot => exact Set.finite_empty
-  | sup _ _ he hf | inf _ _ he hf => exact he.union hf
+  induction e <;> simp [*]
 
 /-- Substitute for all variables. -/
-@[simp] def bind (f : α → PosExpr β) : PosExpr α → PosExpr β
-| var a => f a
-| top => top
-| bot => bot
-| sup e g => sup (bind f e) (bind f g)
-| inf e g => inf (bind f e) (bind f g)
+@[simp]
+def bind (f : α → PosExpr β) : PosExpr α → PosExpr β
+  | var a => f a
+  | top => top
+  | bot => bot
+  | sup e g => sup (bind f e) (bind f g)
+  | inf e g => inf (bind f e) (bind f g)
 
 /-- Relabel variables. -/
-def map (f : α → β) : PosExpr α → PosExpr β :=
-  bind fun a => var (f a)
+def map (f : α → β) : PosExpr α → PosExpr β := bind fun a => var (f a)
 
-@[simp] lemma map_var (f : α → β) (a : α) : (var a).map f = var (f a) := rfl
-
-@[simp] lemma map_top (f : α → β) : map f top = top := rfl
-@[simp] lemma map_bot (f : α → β) : map f bot = bot := rfl
 @[simp] lemma map_sup (f : α → β) (e g : PosExpr α) :
     (sup e g).map f = sup (e.map f) (g.map f) := rfl
 @[simp] lemma map_inf (f : α → β) (e g : PosExpr α) :
@@ -55,11 +49,7 @@ def map (f : α → β) : PosExpr α → PosExpr β :=
 
 lemma mem_vars_bind (f : α → PosExpr β) (e : PosExpr α) (b : β) :
     b ∈ (e.bind f).vars ↔ ∃ a ∈ e.vars, b ∈ (f a).vars := by
-  induction e with
-  | var => simp
-  | top | bot => simp
-  | sup _ _ he hg | inf _ _ he hg =>
-    simp only [bind, vars, Set.mem_union, he, hg, or_and_right, exists_or]
+  induction e <;> simp [*, or_and_right, exists_or]
 
 @[simp] lemma vars_map (f : α → β) (e : PosExpr α) :
     (e.map f).vars = f '' e.vars := by
@@ -71,12 +61,13 @@ section Eval
 variable {X : Type*} [Max X] [Min X]
 
 /-- Interpret with explicit bounds (not necessarily absolute top and bottom). -/
-@[simp] def eval (one zero : X) (p : α → X) : PosExpr α → X
-| var a => p a
-| top => one
-| bot => zero
-| sup e f => eval one zero p e ⊔ eval one zero p f
-| inf e f => eval one zero p e ⊓ eval one zero p f
+@[simp]
+def eval (one zero : X) (p : α → X) : PosExpr α → X
+  | var a => p a
+  | top => one
+  | bot => zero
+  | sup e f => eval one zero p e ⊔ eval one zero p f
+  | inf e f => eval one zero p e ⊓ eval one zero p f
 
 @[simp] lemma eval_bind (one zero : X) (p : β → X) (f : α → PosExpr β) (e : PosExpr α) :
     (e.bind f).eval one zero p = e.eval one zero (fun a => (f a).eval one zero p) := by
@@ -102,10 +93,11 @@ lemma eval_rel {Y : Type*} [Max Y] [Min Y] (R : X → Y → Prop) (e : PosExpr �
   | inf _ _ he hf =>
     exact hinf (he fun a ha => hp a (.inl ha)) (hf fun a ha => hp a (.inr ha))
 
-/-- Evaluate as vanishing conditions in primal. The first argument
-`hi` is the largest permitted primal kernel, the second the smallest. -/
-def kern (hi lo : X) (p : α → X) (e : PosExpr α) : X :=
-  e.eval (X := Xᵒᵈ) lo hi p
+/--
+Evaluate as vanishing conditions in primal. The first argument
+`hi` is the largest permitted primal kernel, the second the smallest.
+-/
+def kern (hi lo : X) (p : α → X) (e : PosExpr α) : X := e.eval (X := Xᵒᵈ) lo hi p
 
 variable (hi lo : X) (p : α → X)
 

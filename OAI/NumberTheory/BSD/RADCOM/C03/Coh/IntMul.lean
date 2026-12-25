@@ -57,23 +57,11 @@ theorem lift_swap (ha : W.Bundle A) (hb : W.Bundle B) :
     W.lift (A*B) (B*A) ((W.η.ob A).swap (W.η.ob B)) = A.swap B :=
   W.lift_eq (ha.mul hb) (hb.mul ha) (by wt) (by rwₒ [W.η.arr_swap])
 
-@[simp] theorem bundle_tag (r) :
-    W.Bundle (A.tag r) ↔ W.Bundle A :=
-  (W.bundle_iso (by wt) (iso_enter A r)).symm
-
 theorem isom_enter (ha : W.Bundle A) (r) :
     W.Isom A (A.tag r) ((W.η.ob A).enter r) :=
   W.isom ha (by wt) (iso_enter A r) (by rwₒ [W.η.arr_enter])
 
 variable {W}
-
-@[wt] theorem Bundle.tag (h : W.Bundle A) (r) : W.Bundle (A.tag r) :=
-  (W.bundle_tag r).mpr h
-
-theorem Below.tag (h : W.Below A B) (r) : W.Below (A.tag r) (B.tag r) := by
-  refine ((W.isom_enter h.left r).below_congr ?_).mp h
-  rw [h.eta]
-  exact W.isom_enter h.right r
 
 /-- Generic apartness lifts to bundles (swap is identity). -/
 theorem Bundle.apart (ha : W.Bundle A) (hb : W.Bundle B)

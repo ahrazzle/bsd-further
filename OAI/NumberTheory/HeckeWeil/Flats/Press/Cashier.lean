@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Cache
 
@@ -7,7 +8,6 @@ Second verification job family in layer; assumes true mixer choice and pattern a
 by survey.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

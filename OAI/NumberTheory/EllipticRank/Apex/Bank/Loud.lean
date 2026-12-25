@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Lift
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Lens
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Weave.Miss
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Book
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -23,7 +23,7 @@ variable {J : Stencil C F G} {L : Desk C I G}
 open Virtual Chip Filter Theater Sheet
 
 variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v : K →+* P}
-variable {W : World S v α} {T : Theater S v α}
+variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
 
@@ -39,7 +39,7 @@ lemma chord_kept {A : Type*} [CommRing A] (j : F.Entry) (x : F.Slot → A) :
     exact ⟨i,Finset.mem_univ _,rfl⟩
 
 /-- Use World.action rather than World.e for rewrites. -/
-abbrev helm (W : World S v α) (U : Set C.M) := (W.action 0).e C U
+abbrev helm (W : XWorld S v α) (U : Set C.M) := (W.action 0).e C U
 
 lemma High.cut {x : W.A 0} {a} (h : High a x) (c : IsCell U) :
     High a (helm W U x) :=
@@ -51,10 +51,10 @@ lemma High.inside {x : W.A 0} {a} (h : High a (helm W U x)) (c : IsCell U)
   rwa [helm,helm,(W.action 0).inter C d c, inter_eq_left.mpr l] at k
 
 /-- Semantics of a flat test as a single threshold condition. -/
-lemma body_iff (W : World S v α) (c : C.Window U) (w : Word S P α) (a : ℝ) :
+lemma body_iff (W : XWorld S v α) (c : C.Window U) (w : Word S P α) (a : ℝ) :
     Pass W.profile ⟨C,U,c,0,w,a,0⟩ ↔ High a (helm W U (W.value 0 w)) := by
   change Meets (W.profile 0) w C U (fun r => a+0*r) ↔ _
-  simp only [zero_mul,add_zero,Meets,World.profile,W.value_cut]
+  simp only [zero_mul,add_zero,Meets,XWorld.profile,W.value_cut]
   refine ⟨fun h => h U Subset.rfl c.cell a (by simp),fun k V l d b hb => ?_⟩
   rcases V.eq_empty_or_nonempty with rfl|⟨x,m⟩
   · change High b (helm W (∅ : Set C.M) (W.value 0 w))

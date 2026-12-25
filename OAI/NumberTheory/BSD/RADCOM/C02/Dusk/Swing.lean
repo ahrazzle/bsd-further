@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory
 open scoped RealInnerProductSpace Pointwise
 
-
 variable (p : Nat.Primes) (j : ℤ)
 
 lemma scale_pos : 0 < scale p j := by
@@ -43,7 +42,6 @@ lemma swing_pos (h : E → ℝ) (q : E) :
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-
 lemma swing_int {h : E → ℝ} (i : Integrable h (Λ E)) :
     Integrable (swing p j h) (Λ E) := by
   have m : Integrable h ((Λ E).map (scale p (-j) • ·)) := by
@@ -51,11 +49,9 @@ lemma swing_int {h : E → ℝ} (i : Integrable h (Λ E)) :
     exact i.smul_measure ENNReal.ofReal_ne_top
   exact (m.comp_measurable (by fun_prop)).const_mul _
 
-
 lemma Licit.swing {h : E → ℝ} (i : Licit h) : Licit (Dusk.swing p j h) := by
   simp only [Licit,Dusk.swing_pos]
   exact swing_int p j i
-
 
 lemma swing_integral (h : E → ℝ) :
     (∫ q, swing p j h q ∂Λ E) = ∫ q, h q ∂Λ E := by
@@ -66,5 +62,3 @@ lemma swing_integral (h : E → ℝ) :
     map_Λ E (scale_pos ..), integral_smul_measure, smul_eq_mul,
     ENNReal.toReal_ofReal (scale_pos ..).le, scale_neg,
     mul_inv_cancel_left₀ (scale_ne _ _)]
-
-

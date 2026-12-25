@@ -1,8 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Digit
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -48,8 +47,7 @@ lemma lowlow (hb : 0 < b) (hs : 0 < s) (hs' : 0 < b-s) (x y) :
   simp only [low, mem_half, inner_add_right] at *
   linarith
 
-def Good (k : ℕ) (x : W p M.A) : Prop :=
-  ∀ b > 0, Deep k b (M.wact.e F (t.high b) x)
+def Good (k : ℕ) (x : W p M.A) : Prop := ∀ b > 0, Deep k b (M.wact.e F (t.high b) x)
 
 variable {k : ℕ}
 
@@ -181,7 +179,7 @@ def goodRing (k : ℕ) : Subring (α → Ainf p) where
   add_mem' := by simp only [Set.mem_ofPred_eq, map_add]; exact fun hf hg => hf.add hg
   neg_mem' := by
     simp only [Set.mem_ofPred_eq, map_neg]
-    exact fun hf => (t.filtered M k).neg (h:=0) hf
+    exact fun hf => (t.filtered M k).neg (h := 0) hf
   mul_mem' := by simp only [Set.mem_ofPred_eq, map_mul]; exact fun hf hg => hf.mul hg
 
 variable [Finite α]

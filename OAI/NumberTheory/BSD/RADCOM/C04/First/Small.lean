@@ -72,7 +72,8 @@ end Algebra
 section Transfer
 
 /-- The entries of C are taken from the entries of A or B. -/
-@[expose] def Covers (A : IMat d e) (B : IMat f g) (C : IMat r s) : Prop :=
+@[expose]
+def Covers (A : IMat d e) (B : IMat f g) (C : IMat r s) : Prop :=
   ∀ᶠ i in limFilter, ∀ j k,
     (∃ j' k', C i j k = A i j' k') ∨ ∃ j' k', C i j k = B i j' k'
 

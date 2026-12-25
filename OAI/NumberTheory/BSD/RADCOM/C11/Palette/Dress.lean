@@ -1,5 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Translate
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Lift
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Amp
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Build
@@ -48,11 +51,11 @@ abbrev pairInk (m : I ⊕ I → WaveMode G ι PProbe)
 namespace Works
 
 variable {p r X}
-variable [FreeUl U] [Pack.Theory.{u}] {β : Beta} {w : Plane β X}
+variable [FreeUl U] {β : Beta} {w : Plane β X}
 variable (h : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
   (hr : r.Final w.words PProbe.translate)
 
-omit [FreeUl U] [Pack.Theory.{u}] [D.Here] in
+omit [FreeUl U] [D.Here] in
 include h in
 theorem rank_root : (p.Root I).rk = 1 := by
   unfold Root Ob.word Finset.ten
@@ -74,7 +77,7 @@ private theorem pairForm (m : I ⊕ I → WaveMode G ι PProbe) :
   (h.pairIso hr m).form_right
     ((p.base.wordSplit_on _).mul (show (X.word (I ⊕ I)).id :ₒ _ ⟶ _ from ⟨rfl,rfl⟩)).tgt
 
-omit h hr [FreeUl U] [Pack.Theory.{u}] [UPTheory] [D.Here] in
+omit h hr [FreeUl U] [UPTheory] [D.Here] in
 private theorem cancel {A B C : D.C.Ob} {f g k : D.G.Arr}
     (hf : D.Isom A B f) (hg : D.Isom A C g) (m : k.src = f.tgt) (e : k ⊚ f = g) :
     D.Isom B C k := by
@@ -119,7 +122,7 @@ theorem packPairs (m : I ⊕ I → WaveMode G ι PProbe) :
   rwa [comp_id (s.on.src.trans e.base.symm)] at k
 
 variable [DecidableEq I] [Nonempty I]
-  [ChartTheory] (hw : w.words.Law)
+  (hw : w.words.Law)
 include hw
 
 private theorem displays (m : I → WaveMode G ι PProbe) {P : Pack F L} {S : D.G.Ob}
@@ -145,8 +148,8 @@ private theorem displays (m : I → WaveMode G ι PProbe) {P : Pack F L} {S : D.
     have ex : (g * a.total.id).map ((p.Root I).full * x) = S.full * x := by
       rw [Arr.map_mul_id (by rw [hg.src]) (hc.le hx), eg]
     rw [← ex]
-    exact ⟨u.reg_map (hs.right hx), (u.deg_map (hs.right hx)).trans
-      ((hs.deg hx).trans (hr.agrees.eq a m hx).symm)⟩
+    exact ⟨u.reg_map ((hs.cut hx).right), (u.deg_map ((hs.cut hx).right)).trans
+      ((hs.cut hx).deg.trans (hr.agrees.eq a m hx).symm)⟩
   have disp : Display S c d :=
     Display.build hc rk (fun _ => fa.amp _) (fun hx => (transfer hx).1)
       (fun hx => (transfer hx).2) (fun _ _ => fa.amp_left_plus ..)

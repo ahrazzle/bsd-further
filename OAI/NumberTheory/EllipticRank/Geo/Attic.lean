@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Basket
@@ -9,9 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Geo
 
 open OAI.NumberTheory.RankCircuits NSA Growth HX HX.Obj
-open Housing
 open scoped Classical
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx}
 
@@ -45,8 +44,6 @@ variable {p : ★(Stage)} {V : C.Obj} (a : Console p V)
 
 /-- Seat subobject for a node mask. -/
 def seats (M : Masks p) := a.view ★(Seat M)
-
-@[legal] theorem legal_seats : Legal a.seats := by unfold seats; legal
 
 private def hubDim (s : Baskets p) := (a.view ★(Basket.roof s)).dim
 

@@ -1,20 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
-import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.PF
+import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Motion
 
 /-!
-# Buckets assembly
-
-Product formula and arch motion for scored tensors.
+# Arch motion for scored tensors
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits Config Filter
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {D : Deck E} {K : Type} [Field K] [NumberField K]
   {B : Board D K} {u : Ultrafilter ℕ+}
 
@@ -40,24 +40,27 @@ lemma toll {v : Flavor K} (s : Sample B u v) (A : Finset D.S.Site)
     (mul_le_mul_of_nonneg_left (le_abs_self f) (i.2.price.width_nonneg A)).trans
       ((mul_le_mul_of_nonneg_right hi (abs_nonneg f)).trans ((div_lt_iff₀ hδ).mp h).le)⟩
 
-public theorem serviceBuckets [ArchMotion] : Buckets := by
-  constructor
-  · intro _ _ _ _ _ _ _ _ _ _ pc _ _ _ _ _ l _ _ hw hT ht
-    exact netPF l pc hT hw ht
-  intro E _ _ _ D K _ _ B u hu σ s J _ τ hτ l r m hm C ε hC hε
+public theorem convex (hu : u.toFilter ≤ atTop) {σ : Arch K} (s : Sample B u (.arch σ))
+    {J : Type} [Fintype J] {τ : ℝ} (hτ : τ ∈ Set.Icc 0 1)
+    {l r m : J → D.S.Site} (hm : ∀ j, Scene.Mix τ (l j) (r j) (m j))
+    {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) :
+    ∀ᶠ i in s.f.toFilter, ∀ {X : Type} [Finite X] (N : Layout J X),
+      Mobile (D := D) C i.1 l r N → ∀ (w z : X → ℝ), N.IsScore w → N.IsScore z →
+        (∀ x y, w x - w y ≤ C) → (∀ x y, z x - z y ≤ C) → ∀ T : X → ℂ,
+          archNet i.2 (N.map m) (fun x => (1-τ)*w x + τ*z x) T ≤
+            (1-τ) * archNet i.2 (N.map l) w T + τ * archNet i.2 (N.map r) z T + ε := by
   classical
   let A := insert 0 (Finset.univ.image m)
-  have hδ : 0 < ε/3 := by positivity
+  have hδ : 0 < ε / 3 := by positivity
   obtain ⟨I, _, hI⟩ := uniform J C hδ
   obtain ⟨n, hn, htoll⟩ := toll s A (Real.log (Nat.card (I × I))) hδ
-  filter_upwards [htoll, ArchMotion.convex hu s hτ hm
+  filter_upwards [htoll, Motion.arch_motion hu s hτ hm
     (show 0 ≤ n*C by positivity) (show 0 < n*(ε/3) by positivity)] with i hi motion
   intro X _ N mob w z hw hz hb hb' T
   have hA : (N.map m).supp ⊆ A := by
     rw [Layout.supp_map]
     rintro _ ⟨j, -, rfl⟩
     exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ _))
-  exact convex_panel i.2 hε hI n hn hτ (Finset.insert_nonempty ..) hA hi
-    motion mob hw hz hb hb' T
+  exact convex_panel i.2 hε hI n hn hτ (Finset.insert_nonempty ..) hA hi motion mob hw hz hb hb' T
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing

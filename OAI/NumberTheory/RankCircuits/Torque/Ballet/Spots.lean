@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky St
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj} {a : w.Bundle V V'}
@@ -35,7 +35,14 @@ def spot (r : d.Run) (c : Spin V) :=
 lemma spot_prod (r c) : p.spot r c = (p.pin r c .main).prod (p.pin r c .store) := rfl
 
 /-- Storage comparator after k rounds. -/
-def compare (k : ℕ) := (p.M 0).move (p.X (std (φ d k)))
+def compare (k : ℕ) := (p.M 0).move (p.X (std (k : ℝ)))
+
+
+lemma compare_final : p.compare d.N = p.post none := by
+  rw [Play.compare,Play.post]
+  have e : tempo d ε * std (d.N:ℝ) = ε :=
+    div_mul_cancel₀ _ (by xrtrop +cash [d.casts])
+  rw [Play.X,e]
 
 end Play
 
@@ -79,7 +86,7 @@ lemma spot_zero (r D) : (p.sorted (nr r) D).npair (p.spot r c) ≺ 1 := by
   rw [show (-D.b Bin.store) = -(-D.b Bin.main) by rfl, cast_neg] at s
   rw [Play.sorted_duet,Play.spot,p.duet_pair _ _ _ hp.wide]
   rw [show (-D.b Bin.store) = -(-D.b Bin.main) by rfl]
-  trop +ring only [m,s]
+  trop only [m,s]
 
 
 lemma pin_span (r i) {u u₀} (hu : HasSt u u₀)
@@ -100,21 +107,14 @@ lemma pin_main (r : d.Run) :
   cash [air_abs d q l,d.jitter,d.small,(σ_sign d q l).abs]
 
 lemma pin_store (r : d.Run) {k} (hk : k = r.val ∨ k = nr r) :
-    Span ((p.M 0).move (p.turn c (std (φ d k)))) (p.pin r c .store)
+    Span ((p.M 0).move (p.turn c (std (k : ℝ)))) (p.pin r c .store)
       (4*room d q K) := by
   apply hp.pin_span live r .store (HasSt.of_std _)
-  intro l; rw [riff,φ]
+  intro l; rw [riff]
   have gap : (k:ℝ)+1 = nr r ∨ (k:ℝ) = nr r := by rcases hk with rfl|rfl <;> simp [nr]
 
-  split
-  · next h => rw [σ_rank d q h]; cash [d.jitter,d.small,air_abs d q l]
-  · next h =>
-      have e : nr r = 1 := by
-        unfold nr
-        have t := d.test (Bool.eq_false_iff.mpr h)
-        have := r.isLt
-        omega
-      rw [e]; push_cast; cash [d.jitter,d.small,air_abs d q l,(σ_sign d q l).abs]
+  rw [σ_one]
+  cash [d.jitter,d.small,air_abs d q l]
 
 omit live
 
@@ -126,38 +126,28 @@ lemma centered {r W} (gw : p.Gate (nr r) W) :
 
 lemma compare_zero : p.compare 0 = p.ante none := by
   change (p.M 0).move (p.turn p.x _) = (p.M 0).move p.x.base
-  simp [φ,hp.turn_zero p.live_x]
-
-lemma compare_final : p.compare d.N = p.post none := by
-  rw [Play.compare,Play.post,φ]
-  split
-  · have e : tempo d ε * std (d.N:ℝ) = ε :=
-      div_mul_cancel₀ _ (by xrtrop +cash [d.casts])
-    rw [Play.X,e]
-  · simp only [std_zero]
-    exact congrArg _ (hp.turn_zero p.live_x)
+  simp [hp.turn_zero p.live_x]
 
 lemma compare_span (r : d.Run) : Span (p.compare r.val) (p.compare (nr r)) (K*q.δ d) := by
   refine ((hp.turn_span p.live_x (HasSt.of_std _) (HasSt.of_std _)).move _).mono ?_
-  unfold φ nr
-  split <;> push_cast <;> cash [q.δ_pos d,hp.pos]
+  unfold nr
+  push_cast
+  cash [q.δ_pos d,hp.pos]
 
 
 /-- Storage switch transported to the actual reference. -/
 lemma compare_switch (r : d.Run) {F}
-    (close : Span F ((p.M 0).move (p.Y (std (φ d r.val)))) (20*room d q K)) :
+    (close : Span F ((p.M 0).move (p.Y (std (r.val : ℝ)))) (20*room d q K)) :
     Capped (F.nd (p.compare (nr r)) ^ 2 - F.nd (p.compare r.val) ^ 2)
       (41*room d q K * (K*q.δ d)) := by
   have c : Capped
-      (((p.M 0).move (p.Y (std (φ d r.val)))).nd (p.compare (nr r)) ^ 2 -
-        ((p.M 0).move (p.Y (std (φ d r.val)))).nd (p.compare r.val) ^ 2)
+      (((p.M 0).move (p.Y (std (r.val : ℝ)))).nd (p.compare (nr r)) ^ 2 -
+        ((p.M 0).move (p.Y (std (r.val : ℝ)))).nd (p.compare r.val) ^ 2)
       (K*q.δ d ^ 2) := by
-    rw [Play.compare,Play.compare,move_nd,move_nd,φ,φ]
-    split
-    · rw [show std (r.val:ℝ) = r.val by standardize; norm_num,
+    rw [Play.compare,Play.compare,move_nd,move_nd]
+    rw [show std (r.val:ℝ) = r.val by standardize; norm_num,
         show std (nr r:ℝ) = (r.val : ℝˢ)+1 by unfold nr; standardize; norm_num]
-      exact hp.angle.switch _ r.isLt
-    · rw [sub_self]; exact Capped.zero.mono (by cash [hp.pos])
+    exact hp.angle.switch _ r.isLt
   have h := (close.square (hp.compare_span r)).add c
   rw [sub_add_cancel] at h
   refine h.mono ?_

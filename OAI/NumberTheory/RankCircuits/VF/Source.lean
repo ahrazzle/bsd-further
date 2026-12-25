@@ -6,18 +6,11 @@ public import OAI.NumberTheory.RankCircuits.VF.Portrait
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
-open Tally
-
-variable [PlaceAPI] {z : Archive} {k : SQ.Setup z.main} {s : Slot} {g : Scale}
+variable {z : Archive} {k : SQ.Setup z.main} {s : Slot} {g : Scale}
 variable {x : ℝˢ}
 variable {o : Output z}
 namespace Dawn
@@ -43,8 +36,6 @@ theorem post_loss (r : Post z k) (rx : Regular x) (u) :
   rw [AlmostEq, sub_sub_sub_cancel_right]
   exact (((eq.mul_left xm).trans (xapprox.mul_right (o.density_bound u).2.2)).trans
     (d.densityK rx u).symm)
-
-variable [SQ.Tight]
 
 /-- Source preimage in smaller section = Dawn, absolutely through W. -/
 theorem post_source (r : Post z k) (rx : Regular x) (le : x ≤ 2*k.W.v) (u) :

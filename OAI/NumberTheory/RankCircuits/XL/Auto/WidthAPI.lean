@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.SymH
@@ -13,17 +14,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-- Finite width at fixed level and denominator, and torsion property. -/
 class Width : Prop where
-  torsion_symbol (p : Primes) (s : Symb (Divs p)) :
-    ∃ n : ℕ, (p.val ^ n : ℕ) • s = 0
-  finite_symbol (p : Primes) {L : Level} (h : L.Good) (n : ℕ) :
-    {s : Symb (Divs p) | Fixed L s ∧ (p.val ^ n : ℕ) • s = 0}.Finite
+  torsion_symbol (p : Primes) (s : Symb (Divs p)) : ∃ n : ℕ, (p.val ^ n : ℕ) • s = 0
+  finite_symbol (p : Primes) {L : Level} (h : L.Good) (n : ℕ)
+    : {s : Symb (Divs p) | Fixed L s ∧ (p.val ^ n : ℕ) • s = 0}.Finite
 
 lemma SymH.torsion [Width] {p : Primes} {t} (x : SymH p t) :
     ∃ n : ℕ, (p.val ^ n : ℕ) • x = 0 := by
@@ -37,15 +34,14 @@ lemma SymH.finite [Width] (p : Primes) (t) {L : Level} (h : L.Good) (n : ℕ) :
   rintro x ⟨u,e⟩
   exact ⟨(SymH.fixed_val ..).mpr u, by rw [← map_nsmul,e,map_zero]⟩
 
-
 /-- No localized vectors invariant under the determinant-one group at a place. -/
 class Ihara : Prop where
-  vanish {p : Primes} {t} (d : Diagnostic p t) (q : Primes)
-      (s : Symb (Divs p)) (l : Localized p t s)
-      (h : ∀ g : Gq q, g.det = 1 → hereG q g • s = s) : s = 0
-  inject {p : Primes} {t} (d : Diagnostic p t) (q : Primes)
-      {s u : Symb (Divs p)} (l : Localized p t s)
-      (hs : Sph q s) (hu : Sph q u) (e : s + Wq q 1 • u = 0) : s = 0 ∧ u = 0
+  inject
+    {p : Primes} {t} (d : Diagnostic p t)
+    (q : Primes)
+    {s u : Symb (Divs p)}
+    (l : Localized p t s) (hs : Sph q s) (hu : Sph q u) (e : s + Wq q 1 • u = 0)
+    : s = 0 ∧ u = 0
 
 lemma SymH.ihara [Ihara] {p : Primes} {t} (d : Diagnostic p t) (q : Primes)
     {x y : SymH p t} (hx : Sph q x) (hy : Sph q y)

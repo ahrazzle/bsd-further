@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Compression.Screen
@@ -7,12 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Torque.Probe.Denominator
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth Square Compression HX
 open Igneous Igneous.Freeze
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} (T : Torch z)
 
@@ -48,8 +46,6 @@ def fite (x : HP z.Spect (HFin m)) (t : Steps z) : X.Aut :=
   (K.gun T (fleckStep p (hpNode x + t)))⁻¹ *
     K.helm.shift x t * K.gun T (fleckStep p (hpNode x))
 
-
-@[legal] theorem legal_fite : Legal (@fite z T) := by unfold fite; legal
 
 open Obj.Iso in
 lemma spin_flaw (x : HP z.Spect (HFin m)) {t} (ht : hpFree x t) :
@@ -92,7 +88,6 @@ private lemma strand_den {S K : Type} [DecidableEq S] [Field K]
     letI := d
     strand I (icast K (Port.denMatrix S m)) =
       ((denom m).natAbs : K) • 1 := by
-  let := d
   classical
   rw [Port.denMatrix_cast]
   ext ⟨i,a⟩ ⟨j,b⟩

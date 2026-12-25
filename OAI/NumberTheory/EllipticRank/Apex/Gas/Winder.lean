@@ -1,16 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Vapor
 public import OAI.NumberTheory.RankCircuits.Aero.Spool
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open MvPolynomial
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
 
 variable {S σ K I : Type} [Fintype σ] [Field K]
 variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
@@ -22,8 +23,7 @@ variable {R α : Type}
 variable (f : σ → R)
 
 /-- Substitute row letters for gas variables. -/
-def insertVars : MvPolynomial σ K →ₐ[K] Wires R K α :=
-  aeval (fun i => y (f i))
+def insertVars : MvPolynomial σ K →ₐ[K] Wires R K α := aeval (fun i => y (f i))
 
 variable [Finite α] (inj : Function.Injective f)
 variable {Z : Set R} {x : Wires R K α}
@@ -76,28 +76,27 @@ lemma echo_mix (fresh : ∀ i, f i ∉ Z) (hx : Uses Z x)
 variable (g : Gas S σ) (P : Price W v)
 
 /-- Taps on inverses, supplying reader. -/
-def readerPorts : Rack (sectorMarket P) R α :=
-  ∑ i, port P ⟨g.row.site,-g.row.score⟩ (inv (f i))
+def readerPorts : Rack (sectorMarket P) R α := ∑ i, port P ⟨g.row.site,-g.row.score⟩ (inv (f i))
 
-/-- On fresh variables, rack price adds gas price. By sector product
+/--
+On fresh variables, rack price adds gas price. By sector product
 rule since echo on product factors into echo on old times reading new
-(`echo_mix`). -/
-theorem splice (fresh : ∀ i, f i ∉ Z)
+(`echo_mix`).
+-/
+theorem splice
+    (fresh : ∀ i, f i ∉ Z)
     {a : Rack (sectorMarket P) R α} (ha : Wound Z a)
-    (z : Asset (sectorMarket P) (MvPolynomial σ K)) :
-    play (a + (g.readerPorts f P + issue (insertVars f) z)) =
-      play a + run (g.out K) z := by
-  obtain ⟨A,rfl,hA⟩ := ha
-  obtain ⟨D,rfl⟩ := mint_surj _ z
+    (z : Asset (sectorMarket P) (MvPolynomial σ K))
+    : play (a + (g.readerPorts f P + issue (insertVars f) z)) = play a + run (g.out K) z := by
+  obtain ⟨A, rfl, hA⟩ := ha
+  obtain ⟨D, rfl⟩ := mint_surj _ z
   unfold readerPorts port
-  rw [issue_mint,←mint_pi,←mint_prod,←mint_prod,play_mint,play_mint,
-    run_mint,←(sectorMarket P).prod]
+  rw [issue_mint, ← mint_pi, ← mint_prod, ← mint_prod, play_mint, play_mint, run_mint,
+    ← (sectorMarket P).prod]
   exact (sectorMarket P).iso
-    (Equiv.prodCongr (.refl _) (Equiv.prodCongr
-      Finsupp.equivFunOnFinite.symm (.refl _)))
-    (fun _ _ _ h => ⟨h.1,fun e => Finsupp.ext (fun i => h.2.1 i e), h.2.2⟩)
-    (fun u => echo_mix f inj fresh (hA u.1)
-      (Finsupp.equivFunOnFinite.symm u.2.1) (D.val u.2.2))
+    (Equiv.prodCongr (.refl _) (Equiv.prodCongr Finsupp.equivFunOnFinite.symm (.refl _)))
+    (fun _ _ _ h => ⟨h.1, fun e => Finsupp.ext (fun i => h.2.1 i e), h.2.2⟩)
+    (fun u => echo_mix f inj fresh (hA u.1) (Finsupp.equivFunOnFinite.symm u.2.1) (D.val u.2.2))
     (fun _ => rfl)
 
 end Gas

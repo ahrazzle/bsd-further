@@ -19,7 +19,8 @@ structure Atlas (I Λ : Type) [Fintype I] where
 
 namespace Atlas
 
-variable {I Λ I₁ Λ₁ I₂ Λ₂ : Type} [Fintype I] [Fintype I₁] [Fintype I₂]
+variable
+  {I Λ I₁ Λ₁ I₂ Λ₂ : Type} [Fintype I] [Fintype I₁] [Fintype I₂]
   (A B : Atlas I Λ) (i : Λ) (x : I → ℤ)
 
 lemma symm : (A.T i).IsSymm := (A.isMat i).symm
@@ -49,10 +50,11 @@ instance : Sub (Atlas I Λ) :=
 instance : SMul ℕ (Atlas I Λ) := ⟨fun n A ↦ ⟨n • A.L, n • A.T, fun i ↦ (A.isMat i).nsmul _⟩⟩
 instance : SMul ℤ (Atlas I Λ) := ⟨fun n A ↦ ⟨n • A.L, n • A.T, fun i ↦ (A.isMat i).zsmul _⟩⟩
 
-instance : AddCommGroup (Atlas I Λ) := fast_instance%
-  Function.Injective.addCommGroup (fun A : Atlas I Λ ↦ (A.L, A.T))
-    (fun _ _ h ↦ Atlas.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
-    rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+instance : AddCommGroup (Atlas I Λ) :=
+  fast_instance%
+    Function.Injective.addCommGroup (fun A : Atlas I Λ ↦ (A.L, A.T))
+      (fun _ _ h ↦ Atlas.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
+      rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 def lHom (i : Λ) : Atlas I Λ →+ SymMat I where
   toFun A := A.l i
@@ -92,17 +94,11 @@ def LHom (i : Λ) : Atlas I Λ →+ Line (mp I) where
 @[simp] lemma sub_width : (A - B).width i x = A.width i x - B.width i x :=
   map_sub (widthHom i x) A B
 
-section reindex
-variable (A₁ : Atlas I₁ Λ₁) (e : I₁ ≃ I) (s : Λ → Λ₁)
-
-end reindex
-
 section prod
 variable (A₁ : Atlas I₁ Λ₁) (A₂ : Atlas I₂ Λ₂) (e : I₁ ⊕ I₂ ≃ I) (s : Λ → Λ₁ × Λ₂)
 
 def prod : Atlas I Λ where
-  L i := (A₁.L (s i).1).pull (rename (e ∘ Sum.inl)) +
-    (A₂.L (s i).2).pull (rename (e ∘ Sum.inr))
+  L i := (A₁.L (s i).1).pull (rename (e ∘ Sum.inl)) + (A₂.L (s i).2).pull (rename (e ∘ Sum.inr))
   T i := (Matrix.fromBlocks (A₁.T (s i).1) 0 0 (A₂.T (s i).2)).submatrix e.symm e.symm
   isMat i := isMat_outer_sum_block (A₁.isMat _) (A₂.isMat _) e (by ext; simp)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.QBar.Rebate
 
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 namespace HX.Zone
 

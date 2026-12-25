@@ -51,11 +51,6 @@ theorem pair (g : Bool → C.Arr) (hg : ∀ i, g i :ₒ X ⟶ Y)
 variable [Finite ι] [Finite κ] (h : StackRow X Y f)
 include h
 
-theorem on (i : ι) : f i :ₒ X ⟶ Y := by
-  obtain ⟨s,hs,rfl,hf⟩ := h
-  rw [← hf]
-  simpa only [hs] using s.inc_on i
-
 theorem desc {g : ι → C.Arr} (hg : ∀ i, g i :ₒ X ⟶ Z) :
     ∃ a : C.Arr, (a :ₒ Y ⟶ Z) ∧ ∀ i, a ⊚ f i = g i := by
   obtain ⟨s,hs,rfl,hf⟩ := h

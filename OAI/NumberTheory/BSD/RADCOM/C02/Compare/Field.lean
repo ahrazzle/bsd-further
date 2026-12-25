@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place.PadicAbsoluteValue
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Query
@@ -77,14 +78,18 @@ abbrev primeWorld (p : Nat.Primes) (M : Tape.WeightPlan) (i : ℕ) : World Coord
   K := Cp p
   setup := setup p M i
 
-abbrev world (F : NF) (M : Tape.WeightPlan) (A : Finset Nat.Primes)
-    (i : ℕ) (v : Tape.Local F A) : World Coord :=
+abbrev world (F : NF) (M : Tape.WeightPlan) (A : Finset Nat.Primes) (i : ℕ) (v : Tape.Local F A)
+    : World Coord :=
   primeWorld v.val.1 M i
 
-theorem world_cost (F : NF) (M : Tape.WeightPlan) (A : Finset Nat.Primes)
-    (i : ℕ) (v : Tape.Local F A) (c : Coord) (x : F) (hx : x ≠ 0) :
-    ((world F M A i v).setup.C c).scalar (v.val.2 x) =
-      ↑(Real.log ‖v.val.2 x‖ / ((c.t : ℝ) * roomUnit M i c.n)) :=
+theorem world_cost
+    (F : NF)
+    (M : Tape.WeightPlan)
+    (A : Finset Nat.Primes)
+    (i : ℕ) (v : Tape.Local F A) (c : Coord)
+    (x : F) (hx : x ≠ 0)
+    : ((world F M A i v).setup.C c).scalar (v.val.2 x)
+      = ↑(Real.log ‖v.val.2 x‖ / ((c.t : ℝ) * roomUnit M i c.n)) :=
   tariff_scalar _ _ _ _ _ ((map_ne_zero _).mpr hx)
 
 def Grammar.TakesPaid {F M A} (G : Grammar (world F M A)) : Prop :=

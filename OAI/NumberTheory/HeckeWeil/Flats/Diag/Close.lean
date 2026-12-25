@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Flats.Goal
+public import OAI.NumberTheory.HeckeWeil.Flats.TripSpec
+public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 public import OAI.NumberTheory.HeckeWeil.Flats.Diag.Dispatch
 
 /-!
@@ -154,11 +156,5 @@ theorem diagonal (c : Scale) (fb : c.Feedback) (speed : c.Speed) : c.Trip := by
   have h : Near (c.r * c.E) (v + returnRail r) (v + observe p d (plant u a r)) :=
     hp.trans (observe_two p near _) (by oom)
   simpa using h.add_left (-v)
-
-instance diagonalAPI : DiagonalAPI where
-  diagonal _ _ := Filter.Eventually.of_forall fun _ =>
-    Filter.Eventually.of_forall fun _ =>
-    Filter.Eventually.of_forall fun _ =>
-    Filter.Eventually.of_forall fun _ c _ _ _ _ _ => diagonal c
 
 end OAI.NumberTheory.HeckeWeil.Flats.Diag

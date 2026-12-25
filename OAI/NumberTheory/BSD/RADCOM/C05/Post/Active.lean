@@ -43,7 +43,6 @@ theorem On.res (h : W.On r t F A) (hG : W.IsFace (r.tail t) G)
     W.Active r t (.res F G A) :=
   ⟨h.axes, .res h.face hG hr h.valid⟩
 
-
 namespace Action
 
 variable [C.Tensor]
@@ -61,7 +60,6 @@ def Right (W : World T C) (r : Scope) (P : PadGrid T C) : Prop :=
     (P.grid (t ∪ u)).arrow (e.freeze G B) ⊚ P.mul t u e.srcF G e.srcA B
 
 variable {P : PadGrid T C}
-
 
 theorem comm_left (h : W.Action r P) : Left W r P := by
   intro _ _ _ _ _ hf he hd

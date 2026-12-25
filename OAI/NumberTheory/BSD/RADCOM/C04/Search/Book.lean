@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Leaf
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Single-factor deterministic interface.
 
@@ -53,13 +52,13 @@ lemma Env.desk_size (h : Env g n k) (i : Axis g) :
     (Fintype.card (Desk n k i) : ℝ) ≤ T g n ^ (0.2 : ℝ) := by
   simp only [Desk, Hist, Serial, Fintype.card_lex, Fintype.card_prod,
     Fintype.card_fun, Fintype.card_fin, Nat.cast_mul, Nat.cast_pow, cast_Nn]
-  money only [h.bank, h.T_lo, h.N_lo, i.isLt]
+  lcash only [h.kpow (i := i.val) i.isLt.le, h.T_lo, power h.huge h.N_lo, h.huge]
 
 lemma Env.pos_size (h : Env g n k) (i : Axis g) :
     (Fintype.card (Pos n k i) : ℝ) ≤ T g n ^ (0.3 : ℝ) := by
   unfold Pos
   rw [Fintype.card_lex, Fintype.card_prod, Fintype.card_fin]
-  money only [h.rich, h.desk_size i]
+  lcash only [h.big, h.reserve, h.desk_size i]
 
 lemma card_sigma {ι : Type*} [Fintype ι] {X : ι → Type*} [∀ i, Fintype (X i)]
     {c : ℝ} (b : ∀ i, (Fintype.card (X i) : ℝ) ≤ c) :
@@ -72,7 +71,7 @@ lemma Env.addr_size (h : Env g n k) :
   apply (card_sigma h.pos_size).trans
   unfold OAI.NumberTheory.BSD.RADCOM.Find.Axis
   rw [Fintype.card_fin]
-  money only [h.bank]
+  lcash only [h.bank]
 
 abbrev Role (n k : ℕ) (i : Axis g) := Option (Pos n k i)
 
@@ -119,9 +118,9 @@ lemma Env.cnt_lo (h : Env g n k) (i : Axis g) :
     T g n ^ 2 ≤ cnt g n i := by
   cases i using Fin.cases
   · rw [cast_cnt_zero]
-    money only [h.N_huge]
+    lcash only [h.N_huge]
   · rw [cast_cnt_succ]
-    money only [h.N_huge]
+    lcash only [h.N_huge]
 
 lemma Env.roles_inj (h : Env g n k) (i : Axis g) :
     Function.Injective (Frame.roles n k i) := by
@@ -129,7 +128,7 @@ lemma Env.roles_inj (h : Env g n k) (i : Axis g) :
     apply Function.Embedding.nonempty_of_card_le
     unfold Role Lab
     rw [Fintype.card_option, Fintype.card_fin]
-    money only [h.pos_size i, h.cnt_lo i, h.T_huge]
+    lcash only [h.pos_size i, h.cnt_lo i, h.T_huge]
   rw [Frame.roles, dite_eq_left ex]
   exact (Classical.choice ex).injective
 
@@ -222,13 +221,6 @@ structure Ok (B : Book L g n k) (j : Scale g) (f : Target g n L) : Prop
   lower (i b) : (1 - δ k 0.9) * η k * K n j i ≤ ∑ d, B.info i (.atDesk b d)
   runs {r : Frame g n k} {D : Demand g n k} :
     r.Valid → D.Fits r → ∃ t, B.Run j f r D t
-
-lemma Ok.valid {B : Book L g n k} {j : Scale g} {f} (h : B.Ok j f)
-    {r : Frame g n k} (v : r.Valid) (x) : (B.central r x).Valid := by
-  let D : Demand g n k := fun _ _ _ => False
-  have fits : D.Fits r := ⟨fun h => h.elim, fun h => h.elim, fun h => h.elim, fun h => h.elim⟩
-  obtain ⟨t, run⟩ := h.runs v fits
-  exact run.tracks.step (run.central x)
 
 end Book
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

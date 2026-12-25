@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -14,14 +15,11 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 section
 
-omit [PlaceAPI] in
 theorem std_has (z : Archive) (p : Nat.Primes) : z.main.Has (std p) :=
   Camp.main.standard_mem p
 
@@ -31,13 +29,11 @@ theorem std_pays (z : Archive) (p : Nat.Primes) : std p ∈ z.torque.roof.pays :
 variable {p : Nat.Primes} (h : p ∉ z.E.bad)
 include h
 
-omit [PlaceAPI] in
 theorem clean_test : TestPrime z.E (std p) := by
   have cap : std (p.val : ℝ) ≤ master z.E := by trop
   standardize with cap
   exact ⟨h, by exact_mod_cast cap⟩
 
-omit [PlaceAPI] in
 theorem clean_separate (q : Nat.Primes) (w : q.val < 11) : std p ≠ std q :=
   Archive.sepStd _ _ (w.trans_le (z.E.clean_large _ h)).ne'
 
@@ -55,7 +51,6 @@ theorem clean_coat : z.torque.coat (std p) = .canon := by
   simp [clean_not₀ h, n₁,n₂,g]
 
 
-omit [PlaceAPI] in
 theorem clean_landing {s} (l : z.main.Live s) :
     Landing z s (std p) .canon :=
   ⟨l,std_has _ _,clean_test h,by unfold Station.PilotMode; rw [show Mode.canon.shift = 0 by standardize; rfl, Params.load_zero]; trop⟩
@@ -80,7 +75,6 @@ lemma coat_barDy (hs : z.main.Live s) {p} (hp : z.main.Has p) (h) :
 
 variable {p : HPrime} {h : Camp.main.G.R}
 
-omit [PlaceAPI] in
 lemma thick_volume (hp : z.main.Has p) (hs : s.Good gS) (d : Thick z h) (m : Mode) :
     ((z.main.Y s p m).bar h).volumeUnit = h * (z.main.X s).volumeUnit := by
   have a : s.Good z.main.u := by trop
@@ -91,7 +85,6 @@ lemma thick_volume (hp : z.main.Has p) (hs : s.Good gS) (d : Thick z h) (m : Mod
   rtrop
 
 
-omit [PlaceAPI] in
 lemma thick_nd (hp : z.main.Has p) (hs : s.Good gS) (d : Thick z h) (m : Mode)
     (X Y : (z.main.X s).Flag) :
     (z.main.barDy s p m h X).nd (z.main.barDy s p m h Y) ≤ X.nd Y := by
@@ -134,7 +127,7 @@ theorem PAS.afterglow_slip (r : F.PAS) (land : Landing z s p .canon)
   trop [n a,n b,Arena.Pt.abs_d_sub_pair (j (u a)) (u (a.shear k)) (j (u b)) (u (b.shear k))]
 
 
-theorem Lit.afterglow [SQ.Passage] [SQ.PassagePlus] (r : F.Lit)
+theorem Lit.afterglow (r : F.Lit)
     {P : Nat.Primes} (hp : P ∉ z.E.bad) (hs : Limp s) (d : Thick z h)
     (sh : Sheet z.rankR (F.sky s)) :
     Sheet z.rankR (F.afterglow s (std P) h) := by

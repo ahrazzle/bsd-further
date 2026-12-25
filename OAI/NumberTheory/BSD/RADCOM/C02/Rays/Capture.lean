@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Sketch
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Area
@@ -6,13 +7,11 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Area
 # Algebra of sketches, including the scalar shift model
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open CT Dusk Fan Witt Filter MeasureTheory Set OAI.NumberTheory.RankCircuits.Momentum
 open Tape (PosLat)
 open OAI.NumberTheory.HeckeWeil Ent
-open scoped RealInnerProductSpace
 
 variable {p : Nat.Primes} {M : Tape.WeightPlan}
 
@@ -24,8 +23,7 @@ variable (l : Piece p G) (k : Piece p G')
 namespace Piece
 
 /-- Product. -/
-def prod : Piece p (G × G') :=
-  l.comp (AddMonoidHom.fst G G') ++ k.comp (AddMonoidHom.snd G G')
+def prod : Piece p (G × G') := l.comp (AddMonoidHom.fst G G') ++ k.comp (AddMonoidHom.snd G G')
 
 lemma eval_prod (r : ℝ) : (l.prod k).eval r = (l.eval r).prod (k.eval r) := by
   rw [prod, Folio.eval_append, Folio.eval_comp, Folio.eval_comp]
@@ -113,8 +111,7 @@ lemma Sketch.product {a : G.Pos} {x} (h : Sketch D a x)
 end
 
 /-- Uniform profile corresponding to a second stamp. -/
-def rise (p : Nat.Primes) (s : ℝ) : ℝ → ℝ :=
-  (dial p).indicator (fun r => s * r)
+def rise (p : Nat.Primes) (s : ℝ) : ℝ → ℝ := (dial p).indicator (fun r => s * r)
 
 lemma rise_ctl (p : Nat.Primes) {s} (hs : 0 ≤ s) :
     Control p (s * p.val) (rise p s) where

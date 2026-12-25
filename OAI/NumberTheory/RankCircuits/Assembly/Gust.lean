@@ -12,9 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 open ScaleSeq Param Filter Ballet St
 
@@ -30,7 +28,6 @@ local notation "T" => tempo d ε
 
 
 section
-omit [PlaceAPI]
 
 def wingK := 4 * Real.exp 2
 
@@ -106,7 +103,7 @@ lemma Flight.max_tail (u v : ℝˢ) {t : (g).R} (m : gS.Mod t) :
   change r (s) ≤ₐ[_] r ((s).sector a)
   trop only [e,show 0 ≤ r ((s).sector a) from Flag.ntail_nonneg ..]
 
-omit f [PlaceAPI] in
+omit f in
 private lemma cap_down {G : Scale} (gg : gS ≤ G)
     {x y : G.R} {r : ℝ} (p : Pace ε)
     (h : x ≤ₐ[G.res gS.v] y) (b : Capped (y.val / ε) r) :

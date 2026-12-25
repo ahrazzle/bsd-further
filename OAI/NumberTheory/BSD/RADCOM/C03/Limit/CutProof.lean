@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinkOps
 import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Shear
@@ -144,7 +145,7 @@ private theorem cutSquare {f f' g g'}
       exact liftGraph p.2.1 q.2.1 h t.1 t.2
     · exact liftGraph x.frac.on y.frac.on u.on on comm
 
-private theorem cuts : L.CutLaws where
+public theorem cutLaws : L.CutLaws where
   total x := cutTotal x
   mono {x _ _ _ _} h k e := by
     have m := h.lift.mono k.lift (e.mono fun _ p => Arr.comap_mono _ p)
@@ -167,13 +168,6 @@ private theorem cuts : L.CutLaws where
   }
   box := cutBox
   mul := cutMul
-  mul_left a {x _ _} h := {
-    host := h.host.mono fun _ p => Cut.mul_le_full le_rfl p
-    le := Cut.mul_le_full le_rfl h.le
-    lift := ((full a).mul h.lift).congr₂
-      ((x.frac.host.and (bound h)).mono fun _ p => (p.1.2.2.comap_id_mul _ p.2).symm)
-      (x.frac.epi.comap_id_mul _ (le_q h)).symm
-  }
   mul_right a {x _ _} h := {
     host := h.host.mono fun _ p => Cut.mul_le_full p le_rfl
     le := Cut.mul_le_full h.le le_rfl
@@ -184,9 +178,5 @@ private theorem cuts : L.CutLaws where
   square := cutSquare
 
 end
-
-public theorem cutTheory : CutTheory := by
-  intro _ _ _ _ _ _ _ _ _ _ _ _
-  exact cuts
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

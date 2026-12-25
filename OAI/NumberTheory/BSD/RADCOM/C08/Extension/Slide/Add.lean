@@ -15,7 +15,6 @@ Direct sum of slides; constant presentation.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Sheet Coh Filter
@@ -68,9 +67,9 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
-omit [FreeUl U] [Pack.Theory] [UPTheory] [Small.{1} ι] in
+omit [FreeUl U] [UPTheory] [Small.{1} ι] in
 theorem eq_pair {s t : ι → W.C.Slice}
     (hs : ∀ᶠ i in U, W.Sat (s i)) (ht : ∀ᶠ i in U, W.Sat (t i)) :
     ∀ᶠ i in U, F.g.slice (W.η.slice (s i ⊞ t i)) =

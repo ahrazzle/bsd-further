@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Hinge.Triad
 
@@ -82,8 +83,7 @@ lemma bend_pair (x z : F.Track a) (u v : F.Track b)
 
 end Gear
 
-abbrev gears {s} (f : t.Motor r) (m : f.root ∈ s) : (t.clean r s).Gear :=
-  ⟨f,L₀_mem _ m⟩
+abbrev gears {s} (f : t.Motor r) (m : f.root ∈ s) : (t.clean r s).Gear := ⟨f, L₀_mem _ m⟩
 
 end Theater.Frame
 

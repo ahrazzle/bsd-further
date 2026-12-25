@@ -15,15 +15,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 /-- Unit equal to q away from q and 1 at q. -/
-def primeHat (q : Primes) : UnitHat :=
-  fun l => if h : l = q then 1 else (padic_isUnit_prime h).unit
+def primeHat (q : Primes) : UnitHat := fun l => if h : l = q then 1 else (padic_isUnit_prime h).unit
 
 @[simp] lemma primeHat_self (q : Primes) : primeHat q q = 1 := by simp [primeHat]
 
@@ -44,8 +39,7 @@ lemma primeHat_res {q : Primes} {N : ℕ} [NeZero N] (h : ¬ q.val ∣ N) :
   rw [primeHat_ne e, map_natCast]
 
 /-- Unit q as a rational. -/
-def primeRat (q : Primes) : ℚˣ :=
-  Units.mk0 q.val (by exact_mod_cast q.property.ne_zero)
+def primeRat (q : Primes) : ℚˣ := Units.mk0 q.val (by exact_mod_cast q.property.ne_zero)
 
 @[simp] lemma val_primeRat (q : Primes) : (primeRat q : ℚ) = q.val := rfl
 

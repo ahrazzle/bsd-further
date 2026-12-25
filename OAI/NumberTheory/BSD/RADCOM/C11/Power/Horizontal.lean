@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Step
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Echelon
@@ -27,8 +28,6 @@ lemma echelon (hx : D.Reg B x) :
     D.Reg B (f.stack.echelon x) ∧ D.deg B x ≤ D.deg B (f.stack.echelon x) :=
   let ⟨_, _, hb⟩ := h.slicing
   hb.echelon hx
-
-variable [Coh.ChartTheory]
 
 lemma filters : (D.D A).Filters f :=
   let ⟨_, ha, _⟩ := h.slicing
@@ -68,7 +67,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
   {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
   {w : Words f.base P} {w' : Words f.gr P}
-  [Pack.Theory.{u}] [FreeUl U]
+  [FreeUl U]
 
 namespace PackGrade
 
@@ -91,8 +90,6 @@ lemma echelon (hn : Q'.NL) (hx : Q'.Wit x) : Q'.Wit (f.stack.echelon x) := by
 
 end PackGrade
 
-variable [Coh.ChartTheory]
-
 private lemma PairGrade.agrees {d d' : Deg D.G.Cut ℝ} {s : γ → ℝ} {H : Prop}
     {A A' : D.C.Ob} {Q Q' : Pack F L} (h : PairGrade f s H A A' Q Q')
     (hd : d'.Same (d.gradeFil f s)) (hf : d.Filters f)
@@ -109,7 +106,7 @@ private lemma PairGrade.agrees {d d' : Deg D.G.Cut ℝ} {s : γ → ℝ} {H : Pr
 
 namespace Words.Grades
 
-omit [UPTheory] [D.Here] [Zero P] [Pack.Theory.{u}] [Coh.ChartTheory]
+omit [UPTheory] [D.Here] [Zero P]
 variable (h : w.Grades f σ w') {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
   (p : I → P) (B : (f.gr.word I).Col)
 include h
@@ -133,26 +130,5 @@ lemma RealStep.agreement (h : RealStep f t σ w w' r r') : r'.Agrees w' t := by
   exact ⟨fun B m _ hx => (step B m _ hx).1,
     fun B m _ hx => (step B m _ hx).2.1,
     fun B m _ hm hx => (step B m _ hx).2.2 hm⟩
-
-omit [UPTheory] [D.Here] [Pack.Theory.{u}] [Coh.ChartTheory]
-
-@[expose] def Vis.grade (f : D.G.Fil γ) (v : Vis f.base) : Vis f.gr where
-  mem {I} _ _ _ B x := ((f.power I).toCol B).stack.Split x ∧
-    ∀ i, v.mem ((f.base.word I).colsCol B.I) (((f.power I).toCol B).pull i x)
-
-lemma Vis.Valid.grade {v : Vis f.base} (h : v.Valid w) (hg : w.Grades f σ w') :
-    (v.grade f).Valid w' where
-  reg {I} _ _ _ p B x hx :=
-    have hr := ((hg.toCol_same p B).iff x).mp hx
-    ⟨hr.1, fun i => h.reg (hr.2 i)⟩
-  le hx := hx.1.le_full
-  inf {I} _ _ _ B x y hx hy := by
-    refine ⟨hx.1.inf hy.1, fun i => ?_⟩
-    rw [(hg.toCol_filters 0 B).valid.pull_inf i hx.1 hy.1]
-    exact h.inf (hx.2 i) (hy.2 i)
-  sup {I} _ _ _ B x y hx hy := by
-    refine ⟨hx.1.sup hy.1, fun i => ?_⟩
-    rw [(hg.toCol_filters 0 B).valid.pull_sup]
-    exact h.sup (hx.2 i) (hy.2 i)
 
 end OAI.NumberTheory.BSD.RADCOM.C11

@@ -117,7 +117,8 @@ private theorem spotlight (M : Meter W) : Spotlight d M d.lights := by
 
 end State.Valid
 
-public theorem sight : Sight where
-  see M _ h := ⟨_, h.sharp, h.spotlight M⟩
+public theorem sight (M : Meter W) {d : State W P E} (h : d.Valid 1) :
+    ∃ π : Projections W E, π.Sharp d ∧ Spotlight d M π :=
+  ⟨_, h.sharp, h.spotlight M⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

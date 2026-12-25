@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Edge
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Liquidity
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Extension
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Support
 
 /-! Hiding the port of a spectator. -/
 
@@ -9,7 +10,7 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Liquidity
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-open Config Clock Filter
+open XCfg Clock Filter
 open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
@@ -34,14 +35,14 @@ lemma floor (h : Credit B m) {x} {r} (hB : ∀ z, r + B z ≤ B (x+z)) : r ≤ m
 
 end Credit
 
-namespace Reel
+namespace XReel
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
-variable {x : Reel C Ω α} {y : Reel C Ω' β}
+variable {x : XReel C Ω α} {y : XReel C Ω' β}
 
 lemma Roll.right_price (hx : x.Roll) (hy : y.Roll) (v : Flavor K)
-    {T : Config S K β} (g : T.Good) :
+    {T : XCfg S K β} (g : T.Good) :
     (x.prod y).price v (pull Prod.snd T) = x.price v 0 + y.price v T := by
-  simpa [Config.prod] using hx.price_prod hy v good_zero g
+  simpa [XCfg.prod] using hx.price_prod hy v good_zero g
 
 lemma Roll.budget_void [Unique α] (hx : x.Roll) (hy : y.Roll) :
     x.pot 0 + y.budget ≤ (x.prod y).budget := by
@@ -62,24 +63,24 @@ lemma Roll.budget_void [Unique α] (hx : x.Roll) (hy : y.Roll) :
 lemma Ready.ht_void [Unique α] (hx : x.Ready) : hx.ht = 0 := by
   apply le_antisymm _ hx.ht_nonneg
   apply sub_nonpos.mpr
-  apply Classes.credit.floor
+  apply XClasses.credit.floor
   intro z
-  obtain ⟨_,rfl⟩ := Classes.exists_rep z
+  obtain ⟨_,rfl⟩ := XClasses.exists_rep z
   rename_i b
   exact hx.roll.budget_void b.st.ready.roll
 
 /-- Replacing port without changing base shots. -/
-def screen (x : Reel C Ω α) (f : α → β) : Reel C Ω β :=
+def screen (x : XReel C Ω α) (f : α → β) : XReel C Ω β :=
   ⟨x.shot, f ∘ x.port⟩
 
-def blank (x : Reel C Ω α) := x.screen (fun _ => ())
+def blank (x : XReel C Ω α) := x.screen (fun _ => ())
 
 lemma Stock.blank (hx : x.Stock) : x.blank.Ready := by
   let f : α → Unit := fun _ => ()
   let d (a : ℝ) : Clock → ℝ := fun _ => -a
   have ex : x.rebase f (d 0) = x.blank := by
     ext1
-    · funext s; simp [d, Reel.blank, screen]
+    · funext s; simp [d, XReel.blank, screen]
     · rfl
   have onto : Function.Surjective f :=
     fun _ => ⟨x.port Classical.ofNonempty,rfl⟩
@@ -91,22 +92,22 @@ lemma Stock.blank (hx : x.Stock) : x.blank.Ready := by
       (fun _ _ _ => (mul_neg ..).symm)
   have m : Mobile x.blank (fun a => x.rebase f (d a)) 0 := by
     refine ⟨h,fun _ => .of_forall fun _ => ?_⟩
-    exact (RD.holds (fun _ _ _ => Subsingleton.elim ..)).cert
+    exact (XRD.holds (fun _ _ _ => Subsingleton.elim ..)).cert
   exact m.ready fun _ _ ne => (ne rfl).elim
 
 /-- Same increment prices. -/
-structure Echo (x : Reel C Ω α) (y : Reel C Ω' α) : Prop where
+structure Echo (x : XReel C Ω α) (y : XReel C Ω' α) : Prop where
   left : x.Ready
   right : y.Ready
   height : left.ht ≤ right.ht
-  up (v : Flavor K) {T : Config S K α} (g : T.Good) :
+  up (v : Flavor K) {T : XCfg S K α} (g : T.Good) :
     x.up v T = y.up v T
-  joint {Ω'' γ : Type} [Finite Ω''] [Nonempty Ω''] {z : Reel C Ω'' γ}
-    (hz : z.Roll) {T : Config S K (α × γ)} (g : T.Good) :
+  joint {Ω'' γ : Type} [Finite Ω''] [Nonempty Ω''] {z : XReel C Ω'' γ}
+    (hz : z.Roll) {T : XCfg S K (α × γ)} (g : T.Good) :
     (x.prod z).price .cold T = (y.prod z).price .cold T
 
 lemma Iso.echo {Γ δ : Type} [Finite Γ] [Nonempty Γ]
-    {z : Reel C Γ δ} {e E}
+    {z : XReel C Γ δ} {e E}
     (i : z.Iso (x.prod y) e E) (hx : x.Stock) (hy : y.Ready) :
     (z.screen (Prod.snd ∘ e)).Echo y := by
   let u := z.screen (Prod.snd ∘ e)
@@ -124,7 +125,7 @@ lemma Iso.echo {Γ δ : Type} [Finite Γ] [Nonempty Γ]
   · intro v T g
     have p := j.symm.up r.roll v g
     refine p.symm.trans ?_
-    unfold Reel.up
+    unfold XReel.up
     change (x.blank.prod y).price v (pull Prod.snd T) - _ = _
     rw [hx.blank.roll.right_price hy.roll v g,hx.blank.roll.base_prod hy.roll]
     ring
@@ -135,11 +136,11 @@ lemma Iso.echo {Γ δ : Type} [Finite Γ] [Nonempty Γ]
     rw [hx.blank.roll.right_price (hy.roll.prod hz) _ g,hx.blank.roll.cold_zero,zero_add]
 
 lemma price_screen {f : α → β} (hx : x.Roll) (hy : (x.screen f).Roll)
-    (v : Flavor K) {T : Config S K β} (g : T.Good) :
+    (v : Flavor K) {T : XCfg S K β} (g : T.Good) :
     (x.screen f).price v T = x.price v (pull f T) := by
   refine tendsto_nhds_unique (hy.tendsto v g)
     ((hx.tendsto v ((good_pull f).mpr g)).congr fun s => ?_)
-  simp [Shot.bill,pull_pull,screen]
+  simp [XShot.bill,pull_pull,screen]
 
-end Reel
+end XReel
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof

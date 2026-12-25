@@ -109,7 +109,4 @@ variable {p : HPri}
 lemma UnitAt.linv (h : B*A = 1) (g : k.IntegralAt p A) (f : k.IntegralAt p B) :
     k.UnitAt p A := ⟨(linv_full h).1,g,(linv_full h).2.symm ▸ f⟩
 
-lemma UnitAt.inv (h : k.UnitAt p A) : k.UnitAt p A⁻¹ :=
-  .linv h.1.mul_inv h.2.2 h.2.1
-
 end OAI.NumberTheory.RankCircuits.Square.NF

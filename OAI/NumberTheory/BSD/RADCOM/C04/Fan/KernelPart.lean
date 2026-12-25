@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
 public import Mathlib.Data.Set.Finite.Basic
@@ -18,12 +19,13 @@ namespace OAI.NumberTheory.BSD.RADCOM
 variable {L ι G : Type*} [Lattice L] [Finite G]
 
 /-- Meet of kernels for selected labels. -/
-def kerSet (hi : L) (x : G → L) (s : Set G) : L :=
-  fmeet hi (Set.toFinite s).toFinset x
+def kerSet (hi : L) (x : G → L) (s : Set G) : L := fmeet hi (Set.toFinite s).toFinset x
 
-/-- Partition: kernels are exactly independent, jointly faithful.
+/--
+Partition: kernels are exactly independent, jointly faithful.
 In a modular lattice this is equivalently (membership plus) the map `kerSet` is a lattice
-anti-homomorphism preserving endpoints. -/
+anti-homomorphism preserving endpoints.
+-/
 structure KernelPart (lo hi : L) (x : G → L) : Prop where
   le : lo ≤ hi
   mem (g) : x g ∈ Set.Icc lo hi

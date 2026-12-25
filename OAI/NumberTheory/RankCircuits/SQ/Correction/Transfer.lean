@@ -10,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Correction
 
 open Growth NSA Tally HX
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open Square Square.Curve
 open HX.Obj
@@ -42,7 +39,6 @@ theorem cost_map (g : a.port.Map b.port) (U : X.Sub) (V : Y.Sub)
   rw [← add_zero (a.cost U)]
   refine a.cost_image b (Hom.block g) U V 0 (fun s => ?_)
   have : Legal X' := a.legal_hot
-  have : Legal Y' := b.legal_hot
   refine le_of_eq (Sub.leak_eq_zero.mpr ?_)
   change Sub.pi (b.peek V s) ≤ (Hom.block g).image (Sub.pi (a.peek U s))
   rw [Hom.image_block_pi (g := g) (U := a.peek U s)]

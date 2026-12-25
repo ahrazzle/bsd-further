@@ -7,12 +7,10 @@ public import OAI.NumberTheory.EllipticRank.HX.ActZ
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}}
 
@@ -58,8 +56,6 @@ def onProd (A B : Wire D) :
     on h X (prod A B) ≃ₕ (on h X A ×ₕ on h X B) :=
   haveI : Fact (D ≤ G) := ⟨h⟩
   X.powSum A.ix B.ix
-
-@[legal] theorem legal_onProd : Legal (@onProd G kx C D) := by unfold onProd; legal
 
 @[simp] theorem run_fst (x : (on h X (prod A B)).El s) :
     run h X (fst A B) x = ((onProd h X A B) x).fst := by

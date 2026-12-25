@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -20,10 +21,10 @@ open scoped Matrix
 variable {G L : Type} [Group G] [Field L]
 variable (c h : G) (t : G → L)
 
-def a (g : G) : L := (t g + t (c*g))/2
-def d (g : G) : L := (t g - t (c*g))/2
-def hi (g : G) : L := a c t (g*h) - a c t g * a c t h
-def lo (g : G) : L := d c t (g*h) - d c t g * d c t h
+def a (g : G) : L := (t g + t (c * g)) / 2
+def d (g : G) : L := (t g - t (c * g)) / 2
+def hi (g : G) : L := a c t (g * h) - a c t g * a c t h
+def lo (g : G) : L := d c t (g * h) - d c t g * d c t h
 def test : Prop := hi c h t h ≠ 0 ∧ lo c h t h ≠ 0
 
 def frame (g : G) : Matrix (Fin 2) (Fin 2) L :=
@@ -70,7 +71,7 @@ variable (U : G →* End L M) (S : Submodule L M)
 structure Glass (χ : G → L) : Prop where
   two : (2 : L) ≠ 0
   bar : c * c = 1
-  flip : ∀ g, χ (c*g) = -χ g
+  flip : ∀ g, χ (c * g) = - χ g
   peg : test c h t
   move : ∀ g, ∀ x ∈ S, U g x ∈ S
   rule : ∀ g, ∀ x ∈ S, U g x + χ g • U g⁻¹ x = t g • x
@@ -148,9 +149,8 @@ private lemma low (g) {x} (hx : x ∈ S) (hcx : U c x = -x) :
 private lemma plus {B : Submodule L M} (hB : ∀ g, ∀ x ∈ B, U g x ∈ B) (hb : ¬S ≤ B) :
     ∃ x ∈ S, x ∉ B ∧ U c x = x := by
   by_contra hf
-  have hp (x) (hx : x ∈ S) : p c U x ∈ B := by
-    by_contra hno
-    exact hf ⟨_, p_mem r.move hx, hno, r.c_p _⟩
+  have hp (x) (hx : x ∈ S) : p c U x ∈ B :=
+    by_contra fun hno => hf ⟨_, p_mem r.move hx, hno, r.c_p _⟩
   refine hb (fun x hx => ?_)
   rw [← r.sum x]
   refine B.add_mem (hp x hx) ((B.smul_mem_iff r.peg.2).mp ?_)
@@ -176,15 +176,12 @@ private lemma clean {B : Submodule L M} (hB : ∀ g, ∀ x ∈ B, U g x ∈ B)
     rw [map_add, map_smul, map_smul, xc, yc]
     module
   rw [e, B.smul_mem_iff r.two] at h1
-  have e0 : z 0 = 0 := by
-    by_contra hn
-    exact xb ((B.smul_mem_iff hn).mp h1)
+  have e0 : z 0 = 0 := by_contra fun hn => xb ((B.smul_mem_iff hn).mp h1)
   rw [e0, zero_smul, zero_add] at hz
   ext i
   fin_cases i
   · exact e0
-  · by_contra hn
-    exact yb ((B.smul_mem_iff hn).mp hz)
+  · exact by_contra fun hn => yb ((B.smul_mem_iff hn).mp hz)
 
 /-- A copy detected modulo `B`. -/
 lemma copy {B : Submodule L M} (hB : ∀ g, ∀ x ∈ B, U g x ∈ B) (hb : ¬S ≤ B) :
@@ -201,9 +198,7 @@ lemma copy {B : Submodule L M} (hB : ∀ g, ∀ x ∈ B, U g x ∈ B) (hb : ¬S 
     rw [map_smul, map_smul, r.high _ hx xc]
     module
   have yp' : p c U (U h y) = x := by rw [yp, div_self r.peg.1, one_smul]
-  have yb : y ∉ B := by
-    intro hn
-    exact xb (yp' ▸ p_mem hB (hB h y hn))
+  have yb : y ∉ B := fun hn => xb (yp' ▸ p_mem hB (hB h y hn))
   have xn (g) : n c U (U g x) = lo c h t g • y := by
     conv => lhs; rw [← yp']
     exact r.low _ hy yc

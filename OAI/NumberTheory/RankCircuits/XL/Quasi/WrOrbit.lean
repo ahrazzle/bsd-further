@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Wronskian
@@ -23,8 +24,7 @@ open ModularGroup
 
 variable {V : Submodule ℂ (ℍ → ℂ)} {n : ℕ}
 
-def Stable (V : Submodule ℂ (ℍ → ℂ)) : Prop :=
-  ∀ γ : SL(2, ℤ), ∀ f ∈ V, f ∣[(0:ℤ)] γ ∈ V
+def Stable (V : Submodule ℂ (ℍ → ℂ)) : Prop := ∀ γ : SL(2, ℤ), ∀ f ∈ V, f ∣[(0:ℤ)] γ ∈ V
 
 /-- Total Wronskian weight. -/
 def total (n : ℕ) : ℤ := ∑ i : Fin n, weight i

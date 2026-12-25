@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Flap
@@ -15,11 +16,9 @@ open Filter Topology
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
-def sprint (m k : ℕ) : Amp (GL2 v.F) :=
-  Amp.sub v.iw * point (v.leadD m k) * Amp.sub v.iw
+def sprint (m k : ℕ) : Amp (GL2 v.F) := Amp.sub v.iw * point (v.leadD m k) * Amp.sub v.iw
 
 lemma sprint_bright (m k : ℕ) : (v.sprint m k).Bright := by
   have a : (Amp.sub v.iw).Bright :=
@@ -39,8 +38,7 @@ lemma sprint_mul (m k m' k' : ℕ) :
   exact ⟨y,z,e,sub_right hy.1, by rw [← mul_assoc, ← point_mul, u, point_mul, mul_assoc,
     sub_left hw]⟩
 
-def liftSprint (m k : ℕ) : Amp (GL2 (Ade K)) :=
-  (v.sprint m k).push v.place.postG
+def liftSprint (m k : ℕ) : Amp (GL2 (Ade K)) := (v.sprint m k).push v.place.postG
 
 private lemma liftSprint_mul (m k m' k' : ℕ) :
     v.liftSprint m k * v.liftSprint m' k' = v.liftSprint (m+m') (k+k') := by

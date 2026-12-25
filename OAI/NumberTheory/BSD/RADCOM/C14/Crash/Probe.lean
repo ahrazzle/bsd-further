@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Cluster
@@ -101,8 +102,15 @@ lemma Batch.mesh_radius (hx : g.Batch A c x) (hv : c.v = 1)
     (mesh p (T.row c x (some i))) (T.row c x (some i))
   rw [dist_comm (mesh ..) (T.row c x (some i))] at h
   have k := (abs_le.mp (hx.radius hv i)).1
-  have a : 8 * tol p ≤ 1 / p.P^1000 := by money
-  have b : 8 * δ p ≤ 1 / p.P^1000 := by money
+  -- `tol = 1 / P^12000` and `δ = 1 / P^3000` are both far below `1 / (8 P^1000)`
+  have a : 8 * tol p ≤ 1 / p.P ^ 1000 := by
+    have h : 8 / p.P ^ 12000 ≤ 1 / p.P ^ 1000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    unfold tol
+    linear_combination h
+  have b : 8 * δ p ≤ 1 / p.P ^ 1000 := by
+    have h : 8 / p.P ^ 3000 ≤ 1 / p.P ^ 1000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    unfold δ
+    linear_combination h
   have m := sq_nonneg (dist (mesh p (T.row c x none)) (mesh p (T.row c x (some i))) - 1)
   linarith only [h,k,a,b,m,(reg none).dist_mesh,(reg (some i)).dist_mesh]
 
@@ -111,7 +119,11 @@ lemma Batch.fresh (hx : g.Batch A c x) (hv : c.v = 1)
     ∀ᶠ w in 𝓝 (0:ℝ), 0 < w → g.Cluster A (w^2) (fun l => dil w (mesh p (T.row c x l))) := by
   have r (i) : dist (T.row c x none) (T.row c x (some i))^2 < 2 * (temp p / 2 * 10) := by
     have h := (abs_le.mp (hx.radius hv i)).2
-    have k : 2 * tol p ≤ 1 := by money
+    -- `2 · tol = 2 / P^12000 ≤ 1`
+    have k : 2 * tol p ≤ 1 := by
+      have h : 2 / p.P ^ 12000 ≤ 1 / p.P ^ 0 := p.div_P_pow_le (by norm_num) (by norm_num)
+      unfold tol
+      linear_combination h
     have u := pow_le_pow_left₀ dist_nonneg (show dist (T.row c x none) (T.row c x (some i)) ≤ 2
       by linarith) 2
     linarith [temp_half p]
@@ -184,7 +196,11 @@ lemma collision [Thermal.Packing.{u}] (g : T.Context p η) :
   refine ⟨A,c,x,i,j,hv,hx,hij,(dist_triangle4 _ (X (some i)) (X (some j)) _).trans
     ((add_le_add (add_le_add (reg (some i)).dist_mesh h)
       ((dist_comm ..).trans_le (reg (some j)).dist_mesh)).trans ?_)⟩
-  have k : 2 * δ p ≤ 1 / p.P^6 := by money
+  -- `2 · δ = 2 / P^3000 ≤ 1 / P^6`
+  have k : 2 * δ p ≤ 1 / p.P ^ 6 := by
+    have h : 2 / p.P ^ 3000 ≤ 1 / p.P ^ 6 := p.div_P_pow_le (by norm_num) (by norm_num)
+    unfold δ
+    linear_combination h
   linear_combination k
 
 end Context

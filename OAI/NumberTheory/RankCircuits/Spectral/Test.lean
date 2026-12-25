@@ -24,13 +24,12 @@ namespace Test
 
 variable {J : Job E}
 
-theorem eval (t : Test J) (p : Grid J.d) (x : Z) (hx : pr x = p) :
-    t.num x / t.den x = J.incl (t.read p) := by
+theorem eval (t : Test J) (p : Grid J.d) (x : Z) (hx : pr x = p)
+    : t.num x / t.den x = J.incl (t.read p) := by
   rw [← Pencil.val_pr, hx, t.agree]
 
-theorem reads {S : Type*} (t : Test J) (p : S → Grid J.d) (x : S → Z)
-    (hx : ∀ s, pr (x s) = p s) :
-    t.toPencil.Reads x (J.incl ∘ t.read ∘ p) := by
+theorem reads {S : Type*} (t : Test J) (p : S → Grid J.d) (x : S → Z) (hx : ∀ s, pr (x s) = p s)
+    : t.toPencil.Reads x (J.incl ∘ t.read ∘ p) := by
   intro s
   have eq := t.eval _ _ (hx s)
   have h : t.den (x s) ≠ 0 := fun hn => by
@@ -44,15 +43,12 @@ def flip (t : Test J) : Test J where
   read_ne p := t.read_ne _
   agree p := t.eval _ _ (by rw [map_neg, pr_up]; rfl)
 
-@[simp] lemma flip_label (t : Test J) : t.flip.label = -t.label := rfl
-@[simp] lemma flip_read (t : Test J) (p : Grid J.d) :
-    t.flip.read p = t.read (-p) := rfl
-
-/-- Cheap test on the master grid, in both directions. The
+/--
+Cheap test on the master grid, in both directions. The
 unnormalized bound is ample on the log scale (job index reads
-the exponent of the level). -/
-def Blue (t : Test J) : Prop :=
-  ∀ p, E.TwoWay ((J.k : ℝ)^100) (J.incl (t.read p))
+the exponent of the level).
+-/
+def Blue (t : Test J) : Prop := ∀ p, E.TwoWay ((J.k : ℝ) ^ 100) (J.incl (t.read p))
 
 end Test
 

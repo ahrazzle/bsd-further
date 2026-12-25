@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Bin
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
@@ -50,8 +52,7 @@ lemma prod_sum_ordered [Fintype ι] [DecidableEq ι] (t : ι → κ → R)
 end
 
 /-- Stretch a list to repeat each letter k times. -/
-def stretch (s : List ι) (k : ℕ) : List (Option ι) :=
-  s.flatMap fun i => List.replicate k (some i)
+def stretch (s : List ι) (k : ℕ) : List (Option ι) := s.flatMap fun i => List.replicate k (some i)
 
 lemma stretch_count [BEq (Option ι)] [LawfulBEq (Option ι)] (s : List ι) (k) (a) :
     (stretch s k).count a = (s.map some).count a * k := by

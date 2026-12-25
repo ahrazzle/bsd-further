@@ -31,8 +31,7 @@ structure Draft (W : Coh) [W.Core] where
   perm {n} : Equiv.Perm (Wire n) → W.C.Arr
   read {n} {α : Type} : (Wire n → α) → (W.η.ob (bit ^ n)).Flag
 
-def draft {W : Coh} [W.Core] (b : W.Book) : Draft W :=
-  ⟨b.bit, b.perm, fun {n} => (b.page n).read⟩
+def draft {W : Coh} [W.Core] (b : W.Book) : Draft W := ⟨b.bit, b.perm, fun {n} => (b.page n).read⟩
 
 variable {ι : Type*} [Small.{1} ι] [UPTheory]
 variable {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Core] {V : Coh}

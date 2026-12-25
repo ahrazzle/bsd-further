@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Exponential.ME.QOver
@@ -22,12 +23,10 @@ open scoped Manifold MatrixGroups Real Topology
 
 /-- Linear combination of monomials of weight w. -/
 inductive LevelPoly (R : Subring ℂ) (w : ℤ) : (ℍ → ℂ) → Prop
-| zero : LevelPoly R w 0
-| add {f g : ℍ → ℂ} (hf : LevelPoly R w f) (hg : LevelPoly R w g) :
-    LevelPoly R w (f + g)
-| term (a b c : ℕ) (hb : b ≤ 1) (hw : w = 4 * a + 6 * b + 12 * c)
-    (t : ℂ) (ht : t ∈ R) : LevelPoly R w
-      (fun z => t * E₄ z ^ a * E₆ z ^ b * discriminant z ^ c)
+  | zero : LevelPoly R w 0
+  | add {f g : ℍ → ℂ} (hf : LevelPoly R w f) (hg : LevelPoly R w g) : LevelPoly R w (f + g)
+  | term (a b c : ℕ) (hb : b ≤ 1) (hw : w = 4 * a + 6 * b + 12 * c) (t : ℂ) (ht : t ∈ R)
+    : LevelPoly R w (fun z => t * E₄ z ^ a * E₆ z ^ b * discriminant z ^ c)
 
 variable {R : Subring ℂ} {w : ℤ}
 
@@ -119,8 +118,8 @@ theorem level_poly (F : ModularForm 𝒮ℒ w) (hF : QOver R F) : LevelPoly R w 
     obtain ⟨a, b, hb, hw⟩ := decompose_weight F h
     obtain ⟨G, hPG, hG, hg⟩ := lead_form a b hb hw _ ((QOver.iff_coeff F).mp hF 0)
     have hz : (qExpansion 1 ⇑(F - G)).coeff 0 = 0 := by
-      rw [FunLike.coe_sub, ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
-        map_sub, hg, sub_self]
+      rw [FunLike.coe_sub, ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL, map_sub, hg,
+        sub_self]
     have hdiv := divide_delta (F - G) hz (hF.sub hG)
     have hd := ih (w - 12 + 1).toNat (by omega) _ hdiv rfl
     have hp : LevelPoly R w (⇑F - ⇑G) := by

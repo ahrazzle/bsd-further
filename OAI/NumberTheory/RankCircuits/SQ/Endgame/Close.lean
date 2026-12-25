@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -10,14 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness] [Tight]
 
 
 namespace Tableau
@@ -27,7 +24,6 @@ variable {t : Tableau k I} {R : t.Flags}
 theorem award (h : t.References R) :
     t.Award k t.m t.ε t.lam t.b t.τ t.X t.Y t.x t.y R where
   box i := (h i).box
-  cost i := (h i).cost
   near i := h.near i
   single i := (h i).single
   pay routes δ L ideal echo F test close := by

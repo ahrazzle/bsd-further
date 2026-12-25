@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Core
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Word
@@ -33,8 +34,8 @@ lemma Interpolated.core {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
 
 public theorem construction [Pen.WordService] : Construction where
   extend A h := by
-    obtain ⟨M,_,e⟩ := h.exists_preliminary
-    obtain ⟨N,eq,_⟩ := Lift.interpolate M
+    obtain ⟨M, _, e⟩ := h.exists_preliminary
+    obtain ⟨N, eq, _⟩ := Lift.interpolate M
     exact ⟨N, Interpolated.core N, eq.symm ▸ e⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

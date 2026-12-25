@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.CrossLower
@@ -23,23 +24,25 @@ namespace QBox
 variable {A B E F I J : Type}
 
 /-- Bare wire to center. -/
-@[instance_reducible] def coreWire (A : Type) [Fintype A] : QBox A Unit where
+@[instance_reducible]
+def coreWire (A : Type) [Fintype A] : QBox A Unit where
   C := A
   s _ := 0
   col c a _ := if a = c then 1 else 0
 
 /-- Bare wire to transverse. -/
-@[instance_reducible] def outer (E : Type) : QBox E E where
+@[instance_reducible]
+def outer (E : Type) : QBox E E where
   C := Unit
   s _ := 0
   col _ a i := if a = i then 1 else 0
 
-@[instance_reducible] def repeatOn (x : QBox A E) (I : Type) [Fintype I] : QBox (I × A) E :=
-  stack I (fun _ => x)
+@[instance_reducible]
+def repeatOn (x : QBox A E) (I : Type) [Fintype I] : QBox (I × A) E := stack I (fun _ => x)
 
 /-- Simple bare wire on repeated rows. -/
-@[instance_reducible] def band (I E : Type) [Fintype I] : QBox (I × E) E :=
-  (outer E).repeatOn I
+@[instance_reducible]
+def band (I E : Type) [Fintype I] : QBox (I × E) E := (outer E).repeatOn I
 
 lemma full_coreWire (A : Type) [Fintype A] : (coreWire A).Full :=
   Lit.full fun a => ⟨_, (coreWire A).column a, (), fun _ => rfl⟩
@@ -127,14 +130,14 @@ open QBox
 
 variable (f : Fare)
 
-lemma w_coreWire [Law.VolRules] (A : Type) [Fintype A] :
+lemma w_coreWire (A : Type) [Fintype A] :
     f.w (coreWire A) = 0 := by
   rw [w_def, ← Law.vol_wire (R := A) f.law 1 0]
   refine Law.vol_iso _ _ (e := Equiv.prodUnique A Unit) ⟨?_, fun _ => rfl, ?_⟩
   · exact fun _ _ _ => and_iff_left (fun _ => rfl)
   · simp [plant, coreWire, Gen.wire, Matrix.one_apply]
 
-lemma w_outer [Law.VolRules] (E : Type) [Finite E] :
+lemma w_outer (E : Type) [Finite E] :
     f.w (outer E) = 0 := by
   rw [w_def, ← Law.vol_wire (R := E) f.law 1 f.z]
   refine Law.vol_iso _ _ (e := Equiv.uniqueProd E Unit) ⟨?_, fun _ => rfl, ?_⟩
@@ -144,7 +147,7 @@ lemma w_outer [Law.VolRules] (E : Type) [Finite E] :
 variable {A E F : Type} {x : QBox A E}
 
 section
-variable [Law.VolRules] [Finite A] [Nonempty A] [Finite E]
+variable [Finite A] [Nonempty A] [Finite E]
 
 lemma w_repeat (hx : x.Full) (I : Type) [Fintype I] [Nonempty I] :
     f.w (x.repeatOn I) = f.w x := by
@@ -169,26 +172,26 @@ private structure Lead (x : QBox A E) where
   col : ∀ a b, x.col (c b) a (e b) = if a = b then 1 else 0
   cover : ∀ c' a i, x.col c' a i ≠ 0 → c' = c a ∧ i = e a
 
-private def pair [Finite E] [Finite F] {y : QBox A F} (l : Lead x) (r : Lead y) :
-    Routes ((x.tag y).plant f.z) where
+private def pair [Finite E] [Finite F] {y : QBox A F} (l : Lead x) (r : Lead y)
+    : Routes ((x.tag y).plant f.z) where
   x
     | false, a => (.inl (l.c a), .inl (l.e a))
     | true, a => (.inr (r.c a), .inr (r.e a))
   col := by
-    rintro (_|_)
+    rintro (_ | _)
     · exact l.col
     · exact r.col
   cover := by
-    rintro a ⟨c|c,i|i⟩ h
-    · obtain ⟨rfl,rfl⟩ := l.cover _ _ _ h
-      exact ⟨false,a,rfl⟩
+    rintro a ⟨c | c, i | i⟩ h
+    · obtain ⟨rfl, rfl⟩ := l.cover _ _ _ h
+      exact ⟨false, a, rfl⟩
     · exact (h rfl).elim
     · exact (h rfl).elim
-    · obtain ⟨rfl,rfl⟩ := r.cover _ _ _ h
-      exact ⟨true,a,rfl⟩
+    · obtain ⟨rfl, rfl⟩ := r.cover _ _ _ h
+      exact ⟨true, a, rfl⟩
   tag := by
     use 0
-    rintro (_|_) _ (_|_) _ h <;> first | rfl | cases h.1 rfl
+    rintro (_ | _) _ (_ | _) _ h <;> first | rfl | cases h.1 rfl
 
 private abbrev nearLead (A : Type) [Fintype A] : Lead (coreWire A) where
   c := id
@@ -202,11 +205,9 @@ private abbrev farLead (A : Type) : Lead (outer A) where
   col _ _ := rfl
   cover := by simp [outer]
 
-private abbrev shiftLead (l : Lead x) (s : ℝ) : Lead (x.shift s) :=
-  ⟨l.c,l.e,l.col,l.cover⟩
+private abbrev shiftLead (l : Lead x) (s : ℝ) : Lead (x.shift s) := ⟨l.c, l.e, l.col, l.cover⟩
 
 section
-variable [Price.ScoreRules] [Law.VolRules] [WidthAPI] [StripAPI]
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 
@@ -237,13 +238,14 @@ lemma gain_far (A : Type) [Fintype A] [Nonempty A] (t : ℝ) {J : ℝ} (hJ : 0 <
 end
 
 private abbrev bandLead (A : Type) [Fintype A] : Lead (band A A) where
-  c a := ⟨a.1,()⟩
+  c a := ⟨a.1, ()⟩
   e a := a.2
   col := by simp [band, repeatOn, outer, stack, ite_and]
   cover := by
-    rintro ⟨c,⟨⟩⟩ a i h
+    rintro ⟨c, ⟨⟩⟩ a i h
     simp [band, repeatOn, outer, stack] at h
-    rcases h with ⟨rfl,rfl⟩; exact ⟨rfl,rfl⟩
+    rcases h with ⟨rfl, rfl⟩
+    exact ⟨rfl, rfl⟩
 
 private abbrev permLead (l : Lead x) (p : A ≃ A) : Lead (x.perm p) where
   c a := l.c (p.symm a)
@@ -253,7 +255,7 @@ private abbrev permLead (l : Lead x) (p : A ≃ A) : Lead (x.perm p) where
 
 open Filter Real
 
-lemma gain_band_swap [Prism.WireAPI] [Law.VolRules] [Gen.GetsRules] :
+lemma gain_band_swap :
     ∀ᶠ t : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R], log (Nat.card R) = t →
       0.22 * f.h * √t ≤ f.gain (band R R) ((band R R).perm (.prodComm ..)) := by
   filter_upwards [f.cross_lower] with t ht R _ _ h
@@ -268,7 +270,7 @@ lemma gain_band_swap [Prism.WireAPI] [Law.VolRules] [Gen.GetsRules] :
   · exact fun _ => imp_congr_right fun _ =>
       ⟨fun e => congrArg Sigma.fst (Sum.inr.inj e), by intro e; rw [e]⟩
 
-lemma gain_big_swap [Prism.WireAPI] [Law.VolRules] [Gen.GetsRules]
+lemma gain_big_swap
     (E R : Type) [Fintype E] [Nonempty E] [Fintype R] [Nonempty R]
     (h : f.h * √(log (Fintype.card E)) = 0.5) :
     let u := (band E E).repeatOn R
@@ -326,9 +328,9 @@ end QBox
 namespace Sep.Fare
 open QBox Real
 
-variable (f : Fare) [Price.ScoreRules]
+variable (f : Fare)
 
-private lemma gain_outer_mix [Law.VolRules] {A E : Type} [Fintype A] [Nonempty A] [Finite E]
+private lemma gain_outer_mix {A E : Type} [Fintype A] [Nonempty A] [Finite E]
     (x : QBox A E) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.gain (outer A) (x.mix g) ≤ f.gain (outer A) x := by
   rw [← gain_mix _ (full_outer _) _ g.symm, mix_cancel, gain, gain,
@@ -336,7 +338,7 @@ private lemma gain_outer_mix [Law.VolRules] {A E : Type} [Fintype A] [Nonempty A
   obtain ⟨p,hp⟩ := pass_outer g.symm
   exact sub_le_sub_right (f.w_tag_pass ((full_outer A).mix _) p .id hp le_rfl) _
 
-lemma gain_gate [WidthAPI] [VolAPI] [StripAPI]
+lemma gain_gate
     (I E : Type) [Fintype I] [Nonempty I] [Fintype E] [Nonempty E]
     (g : (I × E → ℚ) ≃ₗ[ℚ] (I × E → ℚ)) (t : ℝ) {J : ℝ} (hJ : 0 < J) :
     f.gain (band I E) (((band I E).mix g).shift (-t)) ≤

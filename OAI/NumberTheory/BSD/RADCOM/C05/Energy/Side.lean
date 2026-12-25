@@ -41,9 +41,6 @@ lemma test_add : d.test (X+Y) = d.test X + d.test Y :=
 lemma test_smul : d.test (r • X) = r • d.test X :=
   Deg.ext (by simp) (by simp [deg_test])
 
-lemma Same.test {d e : Deg L (Form v)} (h : d.Same e) :
-    (d.test X).Same (e.test X) := h.map _
-
 end
 
 variable [RankLat L] {ι : Type*} [Fintype ι]
@@ -70,10 +67,6 @@ lemma side_smul (r : ℝ) : d.side f (r • a) = r • d.side f a :=
   charges_zero_left ..
 
 lemma side_empty [IsEmpty ι] : d.side f a = d.test a.1 := charges_empty ..
-
-@[simp] lemma finReg_test (x : F L) : (d.test X).FinReg x ↔ d.FinReg x := .rfl
-
-@[simp] lemma finReg_side (x : F L) : (d.side f a).FinReg x ↔ d.FinReg x := .rfl
 
 lemma slab_test (x : F L) : (d.test X).slab x = fun t => X.dot (d.slab x t) :=
   d.slab_map X.dot.toContinuousLinearMap _
@@ -258,9 +251,6 @@ lemma testPD (hX : X.PD) : (d.test X).EGood :=
 lemma sidePD (f : ι → F L) (ha : a.1.PD) (ha' : 0 ≤ a.2) :
     (d.side f a).EGood :=
   (h.testPD ha).charges f ha'
-
-lemma charge (x : F L) (hX : 0 ≤ X) : (d.charge x X).ESystem :=
-  ⟨h.toEGrowth.charge x hX, h.closed.charge ..⟩
 
 end ESystem
 

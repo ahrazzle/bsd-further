@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Arrange
@@ -23,15 +24,14 @@ abbrev E : Slots := Hall.fins r.D
 lemma card_E : Fintype.card r.E = r.D := Fintype.card_fin _
 
 /-- Originating box on D rows. -/
-def base : QBox r.E r.E :=
-  (outer r.E).concat ((units _ _).shift (-r.M))
+def base : QBox r.E r.E := (outer r.E).concat ((units _ _).shift (-r.M))
 
 lemma base_range : r.base.Range (-r.M) := by
   refine ⟨Dull.concat (fun _ => le_rfl) ?_,
     (spreads_shift_units _ _ _).mono (le_concat_right _ _)⟩
   intro c; change 0 + -r.M ≤ 0; linarith [r.M_pos]
 
-lemma base_w [Price.ScoreRules] [Law.VolRules] (f : Fare) : 0 ≤ f.w r.base := by
+lemma base_w (f : Fare) : 0 ≤ f.w r.base := by
   rw [← f.w_outer r.E]
   exact f.w_mono (full_outer _) (le_concat_left _ _)
 
@@ -39,18 +39,14 @@ structure Ticket extends Test r.D where
   s : ℝ
   nn : 0 ≤ s
 
-def star : Ticket r :=
-  { k := r.D
-    le := le_rfl
-    g := transpose r.D
-    s := 10
-    nn := by norm_num }
+def star : Ticket r := { k := r.D, le := le_rfl, g := transpose r.D, s := 10, nn := by norm_num }
 
-def ask (j : Menu r.p) : Ticket r :=
-  { (r.tests j.1) with
-    g := if j.2.1 then (r.tests j.1).g.symm else (r.tests j.1).g
-    s := strike j.2.2
-    nn := strike_nn _ }
+def ask (j : Menu r.p) : Ticket r := {
+  (r.tests j.1) with
+  g := if j.2.1 then (r.tests j.1).g.symm else (r.tests j.1).g
+  s := strike j.2.2
+  nn := strike_nn _
+}
 
 namespace Ticket
 variable {r} (t : Ticket r)
@@ -114,8 +110,6 @@ lemma invol (h : t.g = t.g.symm) : ((t.T 0).mix t.g).shift (-t.s) ≤ t.T 0 := b
     exact (shift_mono le_rfl (show -t.s + -t.s ≤ 0 by linarith [t.nn])).trans
       (shift_zero _).le
   · intro c; change 0 + -r.M + -t.s ≤ -r.M; linarith [t.nn]
-
-variable [Price.ScoreRules] [WidthAPI] [VolAPI] [StripAPI]
 
 lemma bound {f : Fare} (hf : f.h = r.h) (q : ℝ) :
     r.Bound t.k t.s q (f.w (t.T q)) := by

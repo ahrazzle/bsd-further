@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Budget.Minimum
@@ -85,6 +86,18 @@ lemma bill_small (k : Scales p) : r.bill n (scale k) ≤ 1 / p.P^850 := by
   refine (single_le_avg (fun i : Scales p => r.bill_nn n (scale_pos i)) k).trans
     ((mul_le_mul_of_nonneg_left h (N_pos _).le).trans ?_)
   simp only [N, Scales, Fintype.card_fin, Nat.cast_add, Nat.cast_one]
-  money
+  -- `steps + 1 ≤ 2 * P ^ 110`, `K ≥ 1 / θ = P ^ 80` and `δ = 1 / P ^ 1000`.
+  have hP := p.P_pos
+  have hK : p.P ^ 80 ≤ K p := by
+    have := one_div_pos.mpr (ρ_pos p)
+    unfold K θ; rw [one_div_one_div]; linarith
+  calc ((steps p : ℝ) + 1) * (5 * δ p / K p)
+      ≤ 2 * p.P ^ 110 * (5 * δ p / p.P ^ 80) :=
+        mul_le_mul (steps_le p) (div_le_div_of_nonneg_left (by have := δ_pos p; positivity)
+          (pow_pos hP 80) hK) (div_pos (by have := δ_pos p; positivity) (K_pos p)).le
+          (by positivity)
+    _ = 10 / p.P ^ 970 := by
+        unfold δ; field_simp; ring
+    _ ≤ 1 / p.P ^ 850 := p.div_P_pow_le (by norm_num) (by norm_num)
 
 end OAI.NumberTheory.ShaFiniteness.Thermal.Frame

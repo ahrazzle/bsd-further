@@ -1,18 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
-public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Basic
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Tally
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
@@ -79,11 +78,11 @@ theorem split (X : V.Flag) (s t) :
 theorem norm {X : V.Flag} (hx : X.Within a 0) (p : a ≤ 0) :
     dot X X / 2 = lineInt a 0 (fun t => weight a ma t * defect (X.cut t)) ma := by
   rw [dot_lift,lift_neg_window hx p _ ma]
-  simp only [tail a ma hx p,weight,lineInt]
+  simp only [tail a ma hx p,weight,lineInt,split X]
   have swap := reval_comm (G.line a 0 ma G.mod_zero) (G.line a 0 ma G.mod_zero)
     (f := fun s t => tri G s t * defect (X.cut s)) (by legal)
-  tally_cash only [swap, summed[reval (G.line a 0 ma G.mod_zero)] (fun s =>
-    summed[reval (G.line a 0 ma G.mod_zero)] (fun t => split X s t))]
+  atom_sum
+  cash only [atomized% swap]
 
 end Quad
 end OAI.NumberTheory.RankCircuits.MW

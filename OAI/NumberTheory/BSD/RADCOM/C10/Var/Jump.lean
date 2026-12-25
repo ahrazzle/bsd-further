@@ -6,7 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # The jump along positive rays
@@ -59,16 +59,16 @@ lemma use_append (A : G.Append a) (t : ℝ)
   refine ⟨v, ⟨fun j => ⟨j, rfl⟩, fun _ => rfl⟩, rfl, ?_, A.geo.zero_mem_dom, fun ω => ?_, fun ω => ?_⟩
   · change (G.B.vcat A.B).adj * v.col = _
     rw [hcol, ← hw]
-    hmat
+    hblock
   · rw [hc]
     change QMat.select Sum.inl * (((G.cov 0 ω).block A.cross A.bot).mat * v.col) = _
     rw [hcol, ← hx]
-    hmat
+    hblock
   · rw [Kit.M, hc]
     suffices ((G.cov 0 ω).block A.cross A.bot).quad v.col = A.bot.quad ones by
       rw [this]
     rw [hcol]
-    hmat
+    simp only [HMat.quad]; hblock
 
 lemma exists_link [Nonempty D] {Z} (hZ : Z ∈ G.dom)
     (x : QCol D) (t : ℝ) (w : QCol D) (b : ℝ) :
@@ -126,7 +126,7 @@ lemma jump_anti {A B : S.Tpl} (hle : A ≤ B)
   exact mul_le_mul_of_nonneg_left
     (T.antitoneOn_ρ (U B) hz (T.mem_dom_of_le hz hz') hz') hl.le
 
-lemma jumpLim_anti [s.CostLimit] {K T A B : S.Tpl} (hK : K ≤ T) (hle : A ≤ B)
+lemma jumpLim_anti {K T A B : S.Tpl} (hK : K ≤ T) (hle : A ≤ B)
     (x : QCol D) (t : ℝ) (w : QCol D) {Y : HMat D} (hy : 0 ≤ Y) :
     S.jumpLim K T p l A B (Z + Y) (x + Y.mat * w) (t - s.a * Y.quad w) ≤
       S.jumpLim K T p l A B Z x t := by

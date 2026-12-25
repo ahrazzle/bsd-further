@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Cloud
@@ -41,8 +42,8 @@ omit [Finite X] in
 lemma lift_smul {F : Type} [Field F] (e : K →+* F) (a : K) (T : X → K) :
     e ∘ (a • T) = e a • (e ∘ T) := by ext; simp
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {D : Deck E}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {D : Deck E}
 
 lemma Primer.cost_smul (P : Primer D K) (L : Layout D.S.Site X)
     {a : K} (ha : a ≠ 0) {T} (hT : T ≠ 0) :
@@ -69,7 +70,7 @@ lemma rate (r : ℕ+ → ℝ) (hr : ∀ t, 0 ≤ r t)
     (L : Layout D.S.Site X) (T : X → K) :
     Tendsto (fun i : B.Packet v => r i.1 * (i.2.cost L T - B.cost L T)) s.f (𝓝 0) := by
   by_cases hT : T = 0
-  · simp [hT, Panel.cost, Primer.cost, QPrice.real_zero]
+  · simp [hT, Panel.cost, Primer.cost, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real_zero]
   obtain ⟨a,ha,hi⟩ := clearing T
   have z := (s.typical.rate r hr hu L _ hi).sub
     (((hu.comp s.tendsto_u).mul_const v.k).mul_const (Real.log (v.av (v.emb B.σ₀ a))))

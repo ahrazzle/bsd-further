@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
@@ -11,12 +12,12 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Realize.Final
 open Sheet Diag C11
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Strict] [T.Strict] [D.Metric] [D.TensorCompat] [D.Strict]
-  {G : QGroup} {F : W.Strong T} {L : Joint U T D}
-  {P : Type} [Zero P] {r : Realize G F L P} {X : D.G.Ob}
-  {w : Words X P} {t : P → Z G → P}
-  (h : r.Final w t)
+variable
+  [UPTheory]
+  {ι : Type*} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Strict] [T.Strict] [D.Metric] [D.TensorCompat] [D.Strict]
+  {G : QGroup} {F : W.Strong T} {L : Joint U T D} {P : Type} [Zero P]
+  {r : Realize G F L P} {X : D.G.Ob} {w : Words X P} {t : P → Z G → P} (h : r.Final w t)
   {I : Type} [Fintype I]
 
 include h
@@ -28,8 +29,7 @@ theorem neutral_word (m : I → WaveMode G ι P) : D.Neutral (r.wordObj m) := by
   | nil => exact D.neutral_one
   | cons i _ ih => exact (h.neutral (m i)).mul ih
 
-theorem neutral_amp (m : I → WaveMode G ι P) (A : (X.word I).Col) :
-    D.Neutral (r.ampObj A m) := by
+theorem neutral_amp (m : I → WaveMode G ι P) (A : (X.word I).Col) : D.Neutral (r.ampObj A m) := by
   unfold ampObj Coh.Neutral
   have hf := h.valid.form_word m
   rw [(hf.amp A).bundle.semi_iff, hf.slope_amp]

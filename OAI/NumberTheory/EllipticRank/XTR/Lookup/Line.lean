@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Sequence
 import Mathlib.LinearAlgebra.Lagrange
@@ -17,24 +18,19 @@ open Polynomial
 variable {A K : Type} [Field K] {m : ℕ}
 abbrev V (K : Type) (m : ℕ) := Fin m → K
 
-def bits (K : Type) [Field K] (a : Fin m → Bool) : V K m :=
-  fun i => if a i then 1 else 0
+def bits (K : Type) [Field K] (a : Fin m → Bool) : V K m := fun i => if a i then 1 else 0
 
 /-- Multilinear cardinal polynomial. -/
-def del (a : Fin m → Bool) (x : V K m) :=
-  ∏ i, if a i then x i else 1 - x i
+def del (a : Fin m → Bool) (x : V K m) := ∏ i, if a i then x i else 1 - x i
 
 lemma delta (a b : Fin m → Bool) :
     del a (bits K b) = if a = b then 1 else 0 := by
-  unfold del
-  split
-  next h =>
-    subst b
-    exact Finset.prod_eq_one fun i _ => by cases e : a i <;> simp [bits,e]
-  next h =>
-    obtain ⟨i,hi⟩ := not_forall.mp (mt funext h)
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    cases x : a i <;> cases y : b i <;> simp_all [bits]
+  calc
+    del a (bits K b) = ∏ i, if a i = b i then (1 : K) else 0 := by
+      refine Finset.prod_congr rfl fun i _ => ?_
+      unfold bits
+      cases a i <;> cases b i <;> simp
+    _ = _ := by simp only [Fintype.prod_boole, ← funext_iff]
 
 lemma poly (a : Fin m → Bool) (x y : V K m) :
     ∃ p : K[X], p.natDegree ≤ m ∧ ∀ t, p.eval t = del a (x + t • y) := by
@@ -51,8 +47,7 @@ lemma poly (a : Fin m → Bool) (x y : V K m) :
     refine Finset.prod_congr rfl fun i _ => ?_
     cases e : a i <;> simp [v,u,e] <;> exact mul_comm ..
 
-def weight (t : Fin (m+1) → K) (i) :=
-  (Lagrange.basis Finset.univ t i).eval 0
+def weight (t : Fin (m + 1) → K) (i) := (Lagrange.basis Finset.univ t i).eval 0
 
 /-- Interpolate along line. -/
 lemma recover (t : Fin (m+1) → K) (inj : Function.Injective t)
@@ -67,8 +62,7 @@ lemma recover (t : Fin (m+1) → K) (inj : Function.Injective t)
 
 variable (T : Type)
 
-def shift (z : V K m) : Perm (V K m × T) :=
-  prodCongr (Equiv.addLeft z) (Equiv.refl _)
+def shift (z : V K m) : Perm (V K m × T) := prodCongr (Equiv.addLeft z) (Equiv.refl _)
 
 lemma shift_add (v w : V K m) : shift T (v+w) = shift T v * shift T w :=
   Equiv.ext fun _ => Prod.ext (add_assoc ..) rfl
@@ -78,19 +72,11 @@ lemma shift_zero : shift T (0 : V K m) = 1 :=
 
 lemma shift_steps (c : A → Fin m → Bool) (s : K) :
     Steps Click m (fun a => shift T (s • bits K (c a))) := by
-  let u (j : Fin m) : V K m := Pi.single j s
-  let v j a := if c a j then u j else 0
-  refine ⟨fun j a => shift T (v j a),
-    fun j => ⟨shift T (u j), fun a => ?_⟩, fun a => ?_⟩
-  · cases h : c a j <;> simp [v,h,shift_zero]
-  · rw [word_of_add _ (shift_add T) (shift_zero T)]
-    apply congrArg
-    funext i
-    rw [Finset.sum_apply, Finset.sum_eq_single i]
-    · cases h : c a i <;> simp [v,h,u,bits]
-    · intro j _ ne
-      cases h : c a j <;> simp [v,h,u,Ne.symm ne]
-    · simp
+  let v (a : A) := s • bits K (c a)
+  refine ⟨fun j a => shift T (Pi.single j (v a j)),
+    fun j => ⟨shift T (Pi.single j s), fun a => ?_⟩, fun a => ?_⟩
+  · cases h : c a j <;> simp [v, bits, h, shift_zero]
+  · rw [word_of_add _ (shift_add T) (shift_zero T), Finset.univ_sum_single (v a)]
 
 lemma shift_back (c : A → Fin m → Bool) (s : K) :
     Steps Click m (fun a => (shift T (s • bits K (c a)))⁻¹) := by
@@ -125,25 +111,25 @@ lemma field_mask [Module B K] (c : A ↪ (Fin m → Bool))
 end Line
 
 open Fintype in
-public theorem mask {A S : Type} [Finite A] [Finite S] {m : ℕ}
-    (a : Nat.card A ≤ 2^m)
-    (s : 2^(m*(m+1)) ∣ Nat.card S) :
-    Mask A S m (m+1) := by
+public theorem mask
+    {A S : Type} [Finite A] [Finite S]
+    {m : ℕ} (a : Nat.card A ≤ 2 ^ m) (s : 2 ^ (m * (m + 1)) ∣ Nat.card S)
+    : Mask A S m (m + 1) := by
   let := ofFinite A
   let := ofFinite S
   rw [Nat.card_eq_fintype_card] at a s
-  obtain ⟨k,kS⟩ := s
+  obtain ⟨k, kS⟩ := s
   obtain ⟨c⟩ : Nonempty (A ↪ (Fin m → Bool)) :=
     Function.Embedding.nonempty_of_card_le (by simpa using a)
-  let K := GaloisField 2 (m+1)
+  let K := GaloisField 2 (m + 1)
   let := ofFinite K
-  have q : card K = 2^(m+1) := by
+  have q : card K = 2 ^ (m + 1) := by
     rw [← Nat.card_eq_fintype_card]
-    exact GaloisField.card 2 (m+1) (by omega)
-  obtain ⟨e⟩ : Nonempty (Fin (m+1) ↪ Kˣ) :=
+    exact GaloisField.card 2 (m + 1) (by omega)
+  obtain ⟨e⟩ : Nonempty (Fin (m + 1) ↪ Kˣ) :=
     Function.Embedding.nonempty_of_card_le (by
-      rw [card_fin,card_units,q]
-      have := Nat.lt_two_pow_self (n := m+1)
+      rw [card_fin, card_units, q]
+      have := Nat.lt_two_pow_self (n := m + 1)
       omega)
   apply (Line.field_mask (Fin k) c e).frame
-  exact equivOfCardEq (by simp [Line.V,q,kS,pow_mul'])
+  exact equivOfCardEq (by simp [Line.V, q, kS, pow_mul'])

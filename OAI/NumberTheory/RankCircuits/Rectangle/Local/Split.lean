@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Axes
 
@@ -6,8 +7,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 lemma X_in (j) : P.X j ∈ box P.pi (P.U ^ (P.e j)) := by
   obtain ⟨a,b,_,_,e⟩ := P.X_eq j
@@ -20,7 +21,6 @@ lemma pi_in (j) : P.pi ∈ box (P.X j) (P.U ^ (P.e j)) := by
 lemma U_in (j) : P.U ^ (P.e j) ∈ box (P.X j) P.pi := by
   rw [P.box_switch (dvd_refl (P.X j))]
   exact box_right _ _
-
 
 variable {j k : Shift J}
 

@@ -9,20 +9,17 @@ public import OAI.NumberTheory.RankCircuits.Square.WC.Damage
 public import OAI.NumberTheory.RankCircuits.Square.WC.Tilt
 public import OAI.NumberTheory.RankCircuits.Square.WC.Reclip
 public import OAI.NumberTheory.RankCircuits.Square.WC.Free
-public import OAI.NumberTheory.RankCircuits.Tally.Val
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
 
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Growth NSA Tally HX
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open Square Square.Curve
 open HX.Obj

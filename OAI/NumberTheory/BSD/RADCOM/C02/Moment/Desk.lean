@@ -42,31 +42,28 @@ variable {X Y : Plate} (D : Desk X Y)
 def rev : Desk Y X := ⟨fun y x => D.Q x y⟩
 
 theorem rev_Q (x y) : D.rev.Q y x = D.Q x y := rfl
-@[simp] theorem rev_rev : D.rev.rev = D := rfl
+@[simp]
+theorem rev_rev : D.rev.rev = D := rfl
 
 class Laws (D : Desk X Y) : Prop where
   origin {J} (hJ : 0 < J) : D.Q X.o Y.o J = 1
-  lift_left {J} (hJ : 0 < J) (x y s) :
-    D.Q (X.lift x s) y J = ENNReal.ofReal (Real.exp (s / J)) * D.Q x y J
-  lift_right {J} (hJ : 0 < J) (x y s) :
-    D.Q x (Y.lift y s) J = ENNReal.ofReal (Real.exp (s / J)) * D.Q x y J
-  anti {J J'} (hJ : 0 < J) (hJJ' : J ≤ J') {x y t} :
-    D.Q x y J ≤ ENNReal.ofReal (Real.exp (t / J)) →
-    D.Q x y J' ≤ ENNReal.ofReal (Real.exp (t / J'))
-  half {J} (hJ : 0 < J) (x y) :
-    D.Q x y J ≤ max (D.Q x Y.o (J / 2)) (D.Q X.o y (J / 2))
-  mono {J} (hJ : 0 < J) {x x' y y'} (hx : x ≤ x') (hy : y ≤ y') :
-    D.Q x y J ≤ D.Q x' y' J
-  sub_left {J} (hJ : 0 < J) (x x' y) :
-    D.Q (x ⊔ x') y J ≤ D.Q x y J + D.Q x' y J
-  sub_right {J} (hJ : 0 < J) (x y y') :
-    D.Q x (y ⊔ y') J ≤ D.Q x y J + D.Q x y' J
-  dim_left {J} (hJ : 0 < J) {x x'} (hx : x ≤ x') (a y) :
-    D.Q (x' ⊔ a) y J + D.Q x y J ≤ D.Q (x ⊔ a) y J + D.Q x' y J
-  dim_right {J} (hJ : 0 < J) (x) {y y'} (hy : y ≤ y') (b) :
-    D.Q x (y' ⊔ b) J + D.Q x y J ≤ D.Q x (y ⊔ b) J + D.Q x y' J
-  super {J} (hJ : 0 < J) {x x' y y'} (hx : x ≤ x') (hy : y ≤ y') :
-    D.Q x y' J + D.Q x' y J ≤ D.Q x y J + D.Q x' y' J
+  lift_left {J} (hJ : 0 < J) (x y s)
+    : D.Q (X.lift x s) y J = ENNReal.ofReal (Real.exp (s / J)) * D.Q x y J
+  lift_right {J} (hJ : 0 < J) (x y s)
+    : D.Q x (Y.lift y s) J = ENNReal.ofReal (Real.exp (s / J)) * D.Q x y J
+  anti {J J'} (hJ : 0 < J) (hJJ' : J ≤ J') {x y t}
+    : D.Q x y J ≤ ENNReal.ofReal (Real.exp (t / J))
+      → D.Q x y J' ≤ ENNReal.ofReal (Real.exp (t / J'))
+  half {J} (hJ : 0 < J) (x y) : D.Q x y J ≤ max (D.Q x Y.o (J / 2)) (D.Q X.o y (J / 2))
+  mono {J} (hJ : 0 < J) {x x' y y'} (hx : x ≤ x') (hy : y ≤ y') : D.Q x y J ≤ D.Q x' y' J
+  sub_left {J} (hJ : 0 < J) (x x' y) : D.Q (x ⊔ x') y J ≤ D.Q x y J + D.Q x' y J
+  sub_right {J} (hJ : 0 < J) (x y y') : D.Q x (y ⊔ y') J ≤ D.Q x y J + D.Q x y' J
+  dim_left {J} (hJ : 0 < J) {x x'} (hx : x ≤ x') (a y)
+    : D.Q (x' ⊔ a) y J + D.Q x y J ≤ D.Q (x ⊔ a) y J + D.Q x' y J
+  dim_right {J} (hJ : 0 < J) (x) {y y'} (hy : y ≤ y') (b)
+    : D.Q x (y' ⊔ b) J + D.Q x y J ≤ D.Q x (y ⊔ b) J + D.Q x y' J
+  super {J} (hJ : 0 < J) {x x' y y'} (hx : x ≤ x') (hy : y ≤ y')
+    : D.Q x y' J + D.Q x' y J ≤ D.Q x y J + D.Q x' y' J
 
 def R (x : X) (y : Y) (J : ℝ) : ℝ := (D.Q x y J).toReal
 def q (x : X) (y : Y) (J : ℝ) : ℝ := J * Real.log (D.R x y J)
@@ -103,18 +100,14 @@ theorem R_nonneg (x y J) : 0 ≤ D.R x y J := ENNReal.toReal_nonneg
 
 theorem rev_T (x y) : D.rev.T y x = D.T x y := rfl
 
-theorem rev_err (x y) : D.rev.err y x = D.err x y := by
-  funext J
-  unfold err
-  rw [rev_T, rev_rev, add_comm (D.rev.v y)]
+theorem rev_err (x y) : D.rev.err y x = D.err x y := by funext J; simp [err, rev_T, add_comm]
 
 variable {D} {x x' : X} {y : Y} {J K : ℝ}
 
 theorem Align.rev (h : D.Align x y) : D.rev.Align y x := ⟨h.right, h.left, h.eq_one⟩
 theorem Align.good (h : D.Align x y) : D.Good x := ⟨h.left, x, y, le_rfl, h⟩
-theorem Control.good (h : D.Control K x) : D.Good x := by
-  obtain ⟨a, b, hax, hp, _⟩ := h.lower
-  exact ⟨h.fair, a, b, hax, hp⟩
+theorem Control.good (h : D.Control K x) : D.Good x :=
+  ⟨h.fair, h.lower.imp fun _ => .imp fun _ h => ⟨h.1, h.2.1⟩⟩
 
 variable [D.Laws]
 instance : D.rev.Laws where
@@ -139,11 +132,12 @@ theorem align_o (D : Desk X Y) [D.Laws] : D.Align X.o Y.o :=
 theorem good_o (D : Desk X Y) [D.Laws] : D.Good X.o := D.align_o.good
 
 theorem Fair.finite (hx : D.Fair x) (hy : D.rev.Fair y) (hJ : 0 < J) : D.Q x y J ≠ ⊤ :=
-  ((Laws.half hJ x y).trans_lt (max_lt (lt_top_iff_ne_top.mpr (hx (half_pos hJ)))
-    (lt_top_iff_ne_top.mpr (hy (half_pos hJ))))).ne
+  ((Laws.half hJ x y).trans_lt
+    (max_lt (lt_top_iff_ne_top.mpr (hx (half_pos hJ)))
+      (lt_top_iff_ne_top.mpr (hy (half_pos hJ))))).ne
 
-theorem Fair.down (hx : D.Fair x) (h : x' ≤ x) : D.Fair x' :=
-  fun _ hJ => ne_top_of_le_ne_top (hx hJ) (Laws.mono hJ h le_rfl)
+theorem Fair.down (hx : D.Fair x) (h : x' ≤ x) : D.Fair x' := fun _ hJ =>
+  ne_top_of_le_ne_top (hx hJ) (Laws.mono hJ h le_rfl)
 
 end Desk
 end OAI.NumberTheory.BSD.RADCOM.Moment

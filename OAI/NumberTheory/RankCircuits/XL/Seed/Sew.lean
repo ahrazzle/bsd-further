@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Score
@@ -10,7 +11,8 @@ open scoped Classical
 
 namespace Sew
 open UpperHalfPlane MatrixGroups CongruenceSubgroup ModularForm Classic
-open OAI.NumberTheory.Transcendence.MixedTate.Modular OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
+open OAI.NumberTheory.Transcendence.MixedTate.Modular
+  OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 
 /-! Sewing together weight-two forms, by reading one out of every t coefficients. -/
 
@@ -102,8 +104,7 @@ private lemma quilt_form (dvd : t^2 ∣ L)
 
 variable {m : ℕ} [NeZero m]
 
-private def bigger (hm : m ∣ L) (f : ModularForm (Gamma1 m) 1) :
-    ModularForm (Gamma1 L) 1 :=
+private def bigger (hm : m ∣ L) (f : ModularForm (Gamma1 m) 1) : ModularForm (Gamma1 L) 1 :=
   bundle ((fixed f).mono (gamma1_le hm)) f.holo' (bounded f)
 
 lemma sew [NeZero L] (hm : m ∣ L) (dvd : t^2 ∣ L)

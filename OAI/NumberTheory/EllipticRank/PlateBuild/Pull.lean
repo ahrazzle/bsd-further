@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.PlateBuild.Head
 public import OAI.NumberTheory.EllipticRank.Engine.EntailLinear
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.EntailLinear
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.PlateBuild
 open OAI.NumberTheory.RankCircuits NSA Growth Engine HX Little
-set_option synthInstance.maxSize 4096
 
 open Scale
 attribute [local implicit_reducible] Knobs.prod Knobs.pi font
@@ -43,7 +43,7 @@ lemma sol_pull (g k : File p) (l : Line R) (m : Line T)
     exact Hom.mem_preimage.mp (h c t)
 
 /-- Offset shift (semantically irrelevant here). -/
-def shift {d} (hd : D.Mod d) (g : File p) : File p := ⟨_,g.prop.shift hd⟩
+def shift {d} (hd : D.Mod d) (g : File p) : File p := ⟨_, g.prop.shift hd⟩
 
 lemma sol_shift {d} (hd : D.Mod d) (g : File p) (l : Line R) :
     sol l (shift hd g) = sol l g := by
@@ -61,12 +61,10 @@ lemma price_shift {d} (hd : D.Mod d) (g : File p) :
 variable {u v : Op letters}
 
 /-- Apply stable operation to expression. -/
-def act (s : Stable (budget p) u) (x : Sigil p A) : Sigil p A :=
-  ⟨_,s x.prop⟩
+def act (s : Stable (budget p) u) (x : Sigil p A) : Sigil p A := ⟨_, s x.prop⟩
 
 /-- Apply stable operation in guard. -/
-def load (s : Stable (budget p) u) (g : File p) : File p :=
-  ⟨_,s.load g.prop⟩
+def load (s : Stable (budget p) u) (g : File p) : File p := ⟨_, s.load g.prop⟩
 
 lemma sol_load (s : Stable (budget p) u) (g : File p) (l : Line R) (m : Line T)
     (f : Arr R T)
@@ -78,14 +76,13 @@ lemma sol_load (s : Stable (budget p) u) (g : File p) (l : Line R) (m : Line T)
 
 /-- Row transformer. -/
 def RowsMap (s : Stable (budget p) u) :=
-  ∀ ⦃R : Wire D⦄ (l : Line R), ∃ (m : Line R) (f : Arr R R),
-    ∀ {A} (x : Sigil p A), scan l (act s x) = (scan m x).comp (run h X f)
+  ∀ ⦃R : Wire D⦄ (l : Line R), ∃ (m : Line R) (f : Arr R R), ∀ {A} (x : Sigil p A),
+    scan l (act s x) = (scan m x).comp (run h X f)
 
 /-- Row transformer on a fixed rack (allows adding rows). -/
 def Spread (s : Stable (budget p) u) :=
-  ∀ ⦃R : Wire D⦄ (l : Line R) (t : Rack D), ∃ f : Arr R (span t),
-    ∀ {A} (x : Sigil p A), keysOf x ≤ t →
-      scan l (act s x) = (scan (line t) x).comp (run h X f)
+  ∀ ⦃R : Wire D⦄ (l : Line R) (t : Rack D), ∃ f : Arr R (span t), ∀ {A} (x : Sigil p A),
+    keysOf x ≤ t → scan l (act s x) = (scan (line t) x).comp (run h X f)
 
 variable {s : Stable (budget p) u} {t : Stable (budget p) v}
 

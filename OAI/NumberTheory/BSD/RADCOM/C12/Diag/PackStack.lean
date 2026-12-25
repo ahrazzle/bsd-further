@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Finset
 universe u
 
-variable [UPTheory] [Theory.{u}]
+variable [UPTheory]
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
@@ -56,13 +56,23 @@ variable {p : I → Pack F L} {q : J → Pack F L}
 
 namespace Stable
 
-omit [Theory.{u}] [FreeUl U] [D.Here] in
+omit [FreeUl U] [D.Here] in
 theorem reindex (h : Stable s p P) (e : J ≃ I) :
     Stable (s.reindex e) (fun j => p (e j)) P where
   total := h.total
   part _ := h.part _
   inc _ := h.inc _
   pr _ := h.pr _
+
+theorem sigma {κ : I → Type} [∀ i, Finite (κ i)]
+    {t : ∀ i, D.G.Stack (κ i)} {q : ∀ i, κ i → Pack F L}
+    {e : ∀ i, s.part i = (t i).total}
+    (h : Stable s p P) (k : ∀ i, Stable (t i) (q i) (p i)) :
+    Stable (s.sigma t e) (fun x => q x.1 x.2) P where
+  total := h.total
+  part x := (k x.1).part x.2
+  inc x := (h.inc _).comp ((k x.1).inc x.2)
+  pr x := ((k x.1).pr x.2).comp (h.pr _)
 
 theorem tensor (h : Stable s p P) (k : Stable t q Q) :
     Stable (s.tensor t) (fun x => p x.1 * q x.2) (P * Q) where
@@ -122,11 +132,6 @@ theorem repart (h : Stable s p P) {q : I → Pack F L} {Y : I → D.G.Ob} {f : I
   inc i := (h.inc i).comp (k i).graph
   pr i := (k i).inv.graph.comp (h.pr i)
 
-section Slice
-
-variable {t : D.G.Stack I} {q : I → Pack F L} {c : I → D.G.Slice} {d : D.G.Slice}
-
-end Slice
 end Stable
 
 theorem Same.total {q : I → Pack F L} (s : D.G.Stack I)

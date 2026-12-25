@@ -31,12 +31,12 @@ private lemma band (n x) :
     (E.axisInsert i).comap ((E.axisFrame i n).synth x) = ((color i).curve E).bandSec KB n x := by
   rw [E.axisFrame_synth, ← comp_comap, E.axisInsert_axis, id_comap]
 
-private lemma zero_of_band [BandBasis] {n x} (h : ((color i).curve E).bandSec KB n x = 0) : x = 0 := by
+private lemma zero_of_band {n x} (h : ((color i).curve E).bandSec KB n x = 0) : x = 0 := by
   have e := (E.axisFrame i n).proj_mulVec x
   rwa [E.axisFrame_proj, Matrix.one_mulVec, E.axisFrame_synth, h, map_zero, map_zero] at e
 
 variable {E i} {P : ((color i).curve E).Point KB} {w r : ℚ}
-variable [FrameAPI] [Kit] [Arithmetic]
+variable [Kit] [Arithmetic]
 variable (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) (hw : r < w)
 include hp hr hw
 
@@ -48,8 +48,6 @@ private lemma goodWall : Valid E (axis i p) (axis i w) (HFrame.mul m) := by
   apply valid_mul (pd_axis _ (sub_pos.mpr hw)) (pd_axis _ (hr.trans_lt hw))
   rw [axis, axis, ← sub_smul, sub_sub_cancel, ← QMat.sq_unitRow]
   exact adm_wall E (hv i) hp hr
-
-variable [BandBasis]
 
 private lemma eval_wall :
     ∀ᶠ D in divFilter, ∀ x, Associated
@@ -68,7 +66,7 @@ private lemma global : (M).Global ⊤ :=
 
 local notation "T" => Color.curve (color i) E
 
-private lemma mono [JetDivision] : (W.lit.map M).Mono := by
+private lemma mono : (W.lit.map M).Mono := by
   apply W.lit.mono_map (global hp hr hw)
   filter_upwards [eval_wall hp hr hw] with D h x hx
   have e := (h x).dvd
@@ -77,7 +75,6 @@ private lemma mono [JetDivision] : (W.lit.map M).Mono := by
   rw [zero_of_band E i z, Matrix.mulVec_zero]
 
 open Mold
-variable [JetRowThm] [JetDivision]
 
 private lemma jet_zero {F : NF} (hf : P ∈ (T).rational F) :
     ((T).jetMat F ∅ w P r).comp M ≈ₘ 0 := by
@@ -103,7 +100,7 @@ private lemma im_le {F : NF} (hf : P ∈ (T).rational F) :
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-private lemma result [Curve.WidthRank] :
+private lemma result :
     (W.act E (axis i p) (axis i w) m).im = W.jet T i w P r := by
   change (W.hsend E (axis i p) (axis i w) (HFrame.mul m)).im = _
   have hw₀ := hr.trans_lt hw
@@ -126,8 +123,7 @@ end OAI.NumberTheory.BSD.RADCOM.HFrame
 
 namespace OAI.NumberTheory.BSD.RADCOM.HFrame
 
-public theorem axisImageAPI [FrameAPI] [BandBasis] [Kit] [Curve.WidthRank]
-    [LitMult.Arithmetic] [JetDivision] [JetRowThm] :
+public theorem axisImageAPI [Kit] [LitMult.Arithmetic] :
     Coh.AxisImageAPI where
   act_wall_singleton := by
     intro W _ E a i w r P e hp hr hw

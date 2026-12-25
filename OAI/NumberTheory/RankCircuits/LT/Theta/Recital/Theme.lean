@@ -18,12 +18,11 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 
-
 def gain : (Ade L)ˣ →* ℂ where
   toFun h := Real.sqrt (Ade.mass h) * b.χ h
   map_one' := by simp
   map_mul' x y := by
-    rw [Ade.mass_mul,Real.sqrt_mul (Ade.mass_pos _).le,map_mul,Complex.ofReal_mul]
+    rw [Ade.mass_mul, Real.sqrt_mul (Ade.mass_pos _).le, map_mul, Complex.ofReal_mul]
     ring
 
 lemma gain_def (h : (Ade L)ˣ) : b.gain h = Real.sqrt (Ade.mass h) * b.χ h := by rfl
@@ -37,18 +36,17 @@ lemma gain_prin (a : Lˣ) : b.gain (Ade.diagU a) = 1 := by
 variable [CFT.Post]
 
 /-- The summand at a single rational point. -/
-@[no_expose] def string (g : GL2 (Ade K)) (h : (Ade L)ˣ) (x : L) :=
-  b.gain h * b.packet g (h.val * Ade.diag x)
+@[no_expose]
+def string (g : GL2 (Ade K)) (h : (Ade L)ˣ) (x : L) := b.gain h * b.packet g (h.val * Ade.diag x)
 
 lemma string_def (g : GL2 (Ade K)) (h : (Ade L)ˣ) (x : L) :
     b.string g h x = b.gain h * b.packet g (h.val * Ade.diag x) := by rfl
 
-@[no_expose] def harp (g : GL2 (Ade K)) (h : (Ade L)ˣ) :=
-  ∑' x, b.string g h x
+@[no_expose]
+def harp (g : GL2 (Ade K)) (h : (Ade L)ˣ) := ∑' x, b.string g h x
 
 lemma harp_def (g : GL2 (Ade K)) (h : (Ade L)ˣ) :
     b.harp g h = ∑' x, b.string g h x := by rfl
-
 
 lemma score {X : Type} [TopologicalSpace X] {g : X → GL2 (Ade K)} {h : X → (Ade L)ˣ}
     (cg : Continuous g) (ch : Continuous h) :
@@ -77,8 +75,8 @@ lemma harp_prin (g : GL2 (Ade K)) (h : (Ade L)ˣ) (a : Lˣ) :
   rfl
 
 /-- Dihedral theta function. -/
-@[no_expose] def theta (g : GL2 (Ade K)) :=
-  t.pickup (det g) (b.harp g)
+@[no_expose]
+def theta (g : GL2 (Ade K)) := t.pickup (det g) (b.harp g)
 
 variable {g : GL2 (Ade K)} {h : (Ade L)ˣ}
 

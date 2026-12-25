@@ -89,15 +89,17 @@ lemma entry01 (V : Packet a) (g : GQ) :
   rw [← entry_cross, mul_assoc, mul_inv_cancel₀ V.lower, mul_one]
 
 /-- Trace generation of matrix entries on finite samples. -/
-theorem trace_gen [Finite ι] (z : ι → Packet a)
-    {R : Subalgebra ℤ_[p] (ι → QL p)} (ht : ∀ g, (fun i => (z i).tr g) ∈ R) :
-    EntriesIn R (fun i => (z i).toLifting) := by
+theorem trace_gen
+    [Finite ι]
+    (z : ι → Packet a)
+    {R : Subalgebra ℤ_[p] (ι → QL p)} (ht : ∀ g, (fun i => (z i).tr g) ∈ R)
+    : EntriesIn R (fun i => (z i).toLifting) := by
   have h00 (g) : (fun i => (z i).rho g 0 0) ∈ R := by
     simp only [entry00]
-    exact R.mul_mem (R.add_mem (ht g) (ht (conjInf*g))) (mem_half a.three_le R)
+    exact R.mul_mem (R.add_mem (ht g) (ht (conjInf * g))) (mem_half a.three_le R)
   have h10 (g) : (fun i => (z i).rho g 1 0) ∈ R := by
     simp only [entry10]
-    exact R.sub_mem (h00 (a.h*g)) (R.mul_mem (h00 a.h) (h00 g))
+    exact R.sub_mem (h00 (a.h * g)) (R.mul_mem (h00 a.h) (h00 g))
   have hu : (fun i => ((z i).rho a.h 1 0)⁻¹) ∈ R :=
     inv_mem_sample (h10 a.h) fun i => ((z i).reduction _ _ _).norm_eq a.lower
   intro g i j
@@ -105,7 +107,7 @@ theorem trace_gen [Finite ι] (z : ι → Packet a)
   · exact h00 _
   · change (fun i => (z i).rho g 0 1) ∈ R
     simp only [entry01]
-    exact R.mul_mem (R.sub_mem (h00 (g*a.h)) (R.mul_mem (h00 g) (h00 a.h))) hu
+    exact R.mul_mem (R.sub_mem (h00 (g * a.h)) (R.mul_mem (h00 g) (h00 a.h))) hu
   · exact h10 _
   · change (fun i => (z i).rho g 1 1) ∈ R
     simp only [entry11]

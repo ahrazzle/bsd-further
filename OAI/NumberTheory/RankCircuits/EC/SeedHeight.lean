@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Prepare
 public import OAI.NumberTheory.RankCircuits.EC.Metric
@@ -109,7 +110,7 @@ lemma log_fin (p) (e : ℂ ≃+* Cp p) (x) :
     have eq := H.norm y hy p e
     rw [S.pr_lift] at pos
     rw [E.metric,S.pr_lift,← H.delta_fin] at eq
-    mist only [pos,eq]
+    lcash only [pos,eq]
   exact ((E.quad _).comp S.point).vanishes
     (fun _ => aux _ (.one _)) (fun _ _ ne => aux _ (.pair _ _ ne)) x
 
@@ -119,14 +120,14 @@ lemma log_arch (g k : Aut.G) (x) :
   have bd y : Real.exp (E.logN (.inf g) (S.point y) - E.logN (.inf k) (S.point y)) ≤ C := by
     unfold C
     rcases eq_or_ne (S.point y) 0 with h|h
-    · rw [h, logN_zero, logN_zero]; mist only
+    · rw [h, logN_zero, logN_zero]; lcash only
     have eq : (World.inf g).v (E.T.sigma (S.lift y)) =
         (World.inf k).v (E.T.sigma (S.lift y)) := by
       rw [World.v_inf,World.v_inf,H.sigma_fixed,H.sigma_fixed]
     rw [E.metric,E.metric,S.pr_lift] at eq
     have dist : E.rho (.inf g) (S.point y) = E.rho (.inf k) (S.point y) := by
       rw [rho_inf,rho_inf,H.rat y g,H.rat y k]
-    mist only [eq,h,dist]
+    lcash only [eq,dist,E.rho_pos (.inf g) h,E.delta_pos (.inf g) h,E.delta_pos (.inf k) h]
   by_contra! lt
   obtain ⟨n,hn⟩ := exists_nat_gt (Real.log C /
     (E.logN (.inf g) (S.point x) - E.logN (.inf k) (S.point x)))
@@ -165,13 +166,14 @@ lemma northcott (C : ℝ) : {x | E.logN (.inf 1) (S.point x) ≤ C}.Finite := by
     have v : (World.fin e).v (s x) = E.rho (.fin e) (S.point x) := by
       unfold s
       rw [E.metric,S.pr_lift,H.delta_fin,H.log_fin,Real.exp_zero,mul_one]
-    mist only [v,E.rho_x (.fin e) ne,E.rho_y (.fin e) ne]
+    refine ⟨?_, ?_, ?_⟩ <;> lcash only [v,E.rho_x (.fin e) ne,E.rho_y (.fin e) ne]
   have arch :
       (World.inf 1).v (s x) ≤ B ∧ (World.inf 1).v (X x) ≤ B ∧ (World.inf 1).v (Y x) ≤ B := by
     unfold X Y s B
     have eq := E.metric (.inf 1) (S.lift x)
     rw [S.pr_lift] at eq
-    mist only [eq,E.delta_xy (.inf 1) (S.point x),h,le_max_left C 0,le_max_right C 0]
+    have xy := E.delta_xy (.inf 1) (S.point x)
+    refine ⟨?_, ?_, ?_⟩ <;> lcash only [eq,xy,h,le_max_left C 0,le_max_right C 0]
   refine ⟨⟨fun g => H.sigma_fixed g x,fun p e => (pad p e).1,arch.1⟩,
     ⟨?_,fun p e => (pad p e).2.1,arch.2.1⟩,⟨?_,fun p e => (pad p e).2.2,arch.2.2⟩⟩
   · intro g

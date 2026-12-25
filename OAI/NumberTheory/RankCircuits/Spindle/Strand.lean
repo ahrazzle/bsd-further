@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Surface
-import Mathlib.RingTheory.Filtration
+import Mathlib.RingTheory.Noetherian.Basic
 
 @[expose] public section
 
@@ -56,38 +56,38 @@ lemma peel (x : R) (hx : ¬ IsUnit x) : ∃ a b, x = u * a + ξ * b := by
   obtain ⟨a,ha⟩ := (u_dvd (x - ξ * inB c)).mpr (by simp [h])
   exact ⟨a,inB c,sub_eq_iff_eq_add.mp ha⟩
 
+omit H in
+/-- Removing a factor of `u` modulo `ξ` strictly enlarges the ideal
+when the remaining factor is nonzero modulo `ξ`. -/
+private lemma peel_lt {a : R} (ha : ¬ ξ ∣ a) :
+    Ideal.span {u * a, ξ} < Ideal.span {a, ξ} := by
+  refine lt_of_le_not_ge ?_ (fun h => ?_)
+  · rw [Ideal.span_insert, Ideal.span_insert a]
+    exact sup_le_sup (Ideal.span_singleton_le_span_singleton.mpr (dvd_mul_left _ _)) le_rfl
+  have mem : a ∈ Ideal.span {a, ξ} := Ideal.subset_span (by simp)
+  obtain ⟨c, d, e⟩ := Ideal.mem_span_pair.mp (h mem)
+  have hu : IsUnit (1 - c * u) :=
+    isUnit_one_sub_self_of_mem_nonunits _ (fun h =>
+      u_prime.not_isUnit (isUnit_of_mul_isUnit_right h))
+  apply ha
+  apply hu.dvd_mul_left.mp
+  rw [sub_mul, one_mul, mul_assoc, sub_eq_iff_eq_add'.mpr e.symm]
+  exact dvd_mul_left _ _
 
 lemma form (x : R) (hx : ¬ ξ ∣ x) :
     ∃ (n : ℕ) (a : R), IsUnit a ∧ ξ ∣ x - u^n * a := by
-  let S := R ⧸ Ideal.span {ξ}
-  let π : R →+* S := Ideal.Quotient.mk _
-  have hn : π x ≠ 0 := by
-    rwa [Ne,Ideal.Quotient.eq_zero_iff_mem,Ideal.mem_span_singleton]
-  have : Nontrivial S := ⟨_,_,hn⟩
-  have : IsLocalRing S := .of_surjective' π Ideal.Quotient.mk_surjective
-  have := IsLocalHom.of_surjective π Ideal.Quotient.mk_surjective
-  have hu : Ideal.span {π u} ≠ ⊤ := by
-    rw [Ne,Ideal.span_singleton_eq_top,isUnit_map_iff]
-    exact u_prime.not_isUnit
-  have hh : ¬ ∀ n : ℕ, (π u)^n ∣ π x := by
-    intro d
-    apply hn
-    rw [← Ideal.mem_bot,← Ideal.iInf_pow_eq_bot_of_isLocalRing _ hu,Ideal.mem_iInf]
-    intro n
-    rw [Ideal.span_singleton_pow,Ideal.mem_span_singleton]
-    exact d n
-
-
-  have hd (z : S) (hz : ¬ IsUnit z) : π u ∣ z := by
-    obtain ⟨y,rfl⟩ := Ideal.Quotient.mk_surjective z
-    obtain ⟨a,b,rfl⟩ := H.peel y (mt (isUnit_map_iff π y).mpr hz)
-    have h0 : π ξ = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr dvd_rfl)
-    change π u ∣ π _
-    simp [h0]
-  obtain ⟨n,z,hz,e⟩ := factor _ _ hh hd
-  obtain ⟨a,rfl⟩ := Ideal.Quotient.mk_surjective z
-  exact ⟨n,a,(isUnit_map_iff π _).mp hz,Ideal.mem_span_singleton.mp
-    (Ideal.Quotient.eq.mp (show π x = π _ from by rw [map_mul,map_pow]; exact e))⟩
+  induction e : Ideal.span {x, ξ} using IsNoetherian.induction generalizing x with
+  | hgt I ih =>
+    by_cases h : IsUnit x
+    · exact ⟨0, x, h, by simp⟩
+    obtain ⟨a, b, rfl⟩ := H.peel x h
+    have ha : ¬ ξ ∣ a := fun d =>
+      hx (dvd_add (dvd_mul_of_dvd_right d _) (dvd_mul_right _ _))
+    rw [Ideal.span_pair_add_right_mul] at e
+    obtain ⟨n, c, hc, hd⟩ := ih _ (e ▸ peel_lt ha) a ha rfl
+    refine ⟨n + 1, c, hc, ?_⟩
+    rw [pow_succ', mul_assoc, add_sub_right_comm, ← mul_sub]
+    exact dvd_add (dvd_mul_of_dvd_right hd _) (dvd_mul_right _ _)
 
 lemma kills {x} (h : ξ ∣ x) : ζ x = 0 := by
   obtain ⟨_,rfl⟩ := h
@@ -100,7 +100,6 @@ lemma dvd (x : R) : ξ ∣ x ↔ ζ x = 0 := by
   have e' := H.kills e
   rw [map_sub,sub_eq_zero,h,map_mul,map_pow] at e'
   exact mul_ne_zero (pow_ne_zero _ (norm_pos_iff.mp H.pos)) (ha.map _).ne_zero e'.symm
-
 
 lemma unit_norm (x : R) : IsUnit x ↔ ‖ζ x‖ = 1 := by
   constructor
@@ -123,40 +122,47 @@ lemma normalized (x : R) (hx : ζ x ≠ 0) :
 
 lemma equation (e : ℕ) (he : e ≠ 0) (hv : ‖ζ u‖^e = ‖(p.val:Cp p)‖) :
     ∃ a b : R, IsUnit a ∧ IsUnit b ∧ ξ = (p.val:R) * a - u^e * b := by
-  obtain ⟨n,c,hc,h⟩ := H.normalized (p.val:R) (by simpa using (W.p_unit p).ne_zero)
+  have hp : ζ (p.val : R) ≠ 0 := by simpa using (W.p_unit p).ne_zero
+  obtain ⟨n, c, hc, hd⟩ := H.form (p.val : R) (mt H.kills hp)
+  have h := H.kills hd
+  rw [map_sub, sub_eq_zero, map_mul, map_pow] at h
   have en := congrArg norm h
-  rw [norm_mul,norm_pow,(H.unit_norm _).mp hc,mul_one,map_natCast,← hv] at en
-
-
+  rw [norm_mul, norm_pow, (H.unit_norm _).mp hc, mul_one, map_natCast, ← hv] at en
   obtain rfl := (pow_right_strictAnti₀ H.pos H.lt).injective en.symm
-  obtain ⟨d,hd⟩ : ξ ∣ (p.val:R) - u^n * c :=
-    (H.dvd _).mpr (by rw [map_sub,h,map_mul,map_pow,sub_self])
+
+  -- Taking constant terms gives p = p * (y * con d).
+  obtain ⟨d, hd⟩ := hd
   have g := congrArg con hd
-  obtain ⟨y,-,hy⟩ := H.pivot
-  rw [map_sub,map_natCast,map_mul,map_pow,con_u,zero_pow he,zero_mul,sub_zero,map_mul,hy,mul_assoc] at g
-  have du : IsUnit d := (unit _).mpr (isUnit_of_dvd_one ⟨y,mul_left_cancel₀
-    Base.p_prime.ne_zero (by rw [mul_one,mul_comm (con d) y]; exact g)⟩)
-  obtain ⟨a,ea⟩ := du.exists_right_inv
-  have ha := isUnit_of_dvd_one (show a ∣ 1 from ea ▸ dvd_mul_left ..)
-  exact ⟨a,c*a,ha,hc.mul ha,by rw [← mul_assoc,← sub_mul,hd,mul_assoc,ea,mul_one]⟩
+  obtain ⟨y, -, hy⟩ := H.pivot
+  rw [map_sub, map_natCast, map_mul, map_pow, con_u, zero_pow he, zero_mul,
+    sub_zero, map_mul, hy, mul_assoc] at g
+  have hinv : y * con d = 1 := by
+    apply mul_left_cancel₀ Base.p_prime.ne_zero
+    rw [mul_one, ← g]
+  have du := (unit d).mpr (IsUnit.of_mul_eq_one_right y hinv)
+  obtain ⟨a, ea⟩ := du.exists_right_inv
+  have ha := IsUnit.of_mul_eq_one_right d ea
+  exact ⟨a, c * a, ha, hc.mul ha, by rw [← mul_assoc, ← sub_mul, hd, mul_assoc, ea, mul_one]⟩
+
+/-- A norm inequality gives an integral multiplier, even when both values vanish. -/
+lemma mul_of_norm_le (x y : R) (h : ‖ζ x‖ ≤ ‖ζ y‖) : ∃ c, ζ x = ζ c * ζ y := by
+  by_cases hx : ζ x = 0
+  · exact ⟨0, by simp [hx]⟩
+  have hy := norm_pos_iff.mp ((norm_pos_iff.mpr hx).trans_le h)
+  obtain ⟨m, a, ha, ea⟩ := H.normalized x hx
+  obtain ⟨n, b, hb, eb⟩ := H.normalized y hy
+  rw [ea, eb, norm_mul, norm_mul, norm_pow, norm_pow,
+    (H.unit_norm _).mp ha, (H.unit_norm _).mp hb, mul_one, mul_one] at h
+  have hnm : n ≤ m := (pow_right_strictAnti₀ H.pos H.lt).le_iff_ge.mp h
+  obtain ⟨c, hc⟩ := mul_dvd_mul (pow_dvd_pow (u : R) hnm) (hb.dvd : b ∣ a)
+  refine ⟨c, ?_⟩
+  rw [ea, eb, mul_comm (ζ c), ← map_pow, ← map_mul, hc, map_mul, map_mul, map_pow]
 
 lemma quotient (x y : R) (h : ‖ζ x‖ ≤ ‖ζ y‖) : ζ x / ζ y ∈ ζ.range := by
-  by_cases hx : ζ x = 0
-  · simp [hx]
-  have hy := norm_pos_iff.mp ((norm_pos_iff.mpr hx).trans_le h)
-  obtain ⟨m,a,ha,ea⟩ := H.normalized x hx
-  obtain ⟨n,b,hb,eb⟩ := H.normalized y hy
-  rw [ea,eb,norm_mul,norm_mul,norm_pow,norm_pow,
-    (H.unit_norm _).mp ha,(H.unit_norm _).mp hb,mul_one,mul_one] at h
-
-
-  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le (show n ≤ m from le_of_not_gt
-    (fun e => (pow_right_strictAnti₀ H.pos H.lt e).not_ge h))
-  obtain ⟨c,e⟩ := hb.exists_right_inv
-  have hz : ζ b * ζ c = 1 := by rw [← map_mul,e,map_one]
-  refine ⟨u^k * a * c,(eq_div_iff hy).mpr ?_⟩
-  rw [ea,eb,map_mul,map_mul,map_pow,pow_add]
-  linear_combination (ζ u)^n * (ζ u)^k * ζ a * hz
+  by_cases hy : ζ y = 0
+  · simp [hy]
+  obtain ⟨c, hc⟩ := H.mul_of_norm_le x y h
+  exact ⟨c, (eq_div_iff hy).mpr hc.symm⟩
 
 open IntermediateField
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Flag
@@ -12,10 +13,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 lemma units_of_flag {q : Primes} {n : ℕ} (hn : n ≠ 0)
     {k : Kq q} (h : k ∈ flag q n) : IsUnit k.a ∧ IsUnit k.d := by

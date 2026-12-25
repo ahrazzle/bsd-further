@@ -11,12 +11,11 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele] [z.RichHarp]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Harp Dynamo Crystal.Port

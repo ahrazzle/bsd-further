@@ -15,8 +15,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR Filter Set
 open scoped Topology
 
-variable {L : Type*} [ValLat L] [OrderBot L] [LenZero L]
-  [PseudoMetricSpace L] [DistRank L] {D : Deg L ℝ} {x : L}
+variable
+  {L : Type*} [ValLat L] [OrderBot L] [LenZero L] [PseudoMetricSpace L] [DistRank L]
+  {D : Deg L ℝ} {x : L}
 
 variable {α : Type*} {l : Filter α} {t s : α → ℝ}
 

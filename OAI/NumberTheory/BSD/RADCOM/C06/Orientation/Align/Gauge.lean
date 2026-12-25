@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Deck
 
@@ -27,8 +28,7 @@ def compass (i : c) : Compass (Kind c) where
 
 def flag (i : c) := (compass i).token
 
-def beta (s : Sample) (i : c) :=
-  (flag i).val (s.tr c) (flag i).b
+def beta (s : Sample) (i : c) := (flag i).val (s.tr c) (flag i).b
 
 structure Oriented (s : Sample) (c : Set ℕ) (β : ℍ) : Prop extends Bright s (cloud c) where
   live (i : c) : (flag i).Live (s.tr c)
@@ -69,7 +69,7 @@ lemma Oriented.recopy (h : Oriented s c β) (σ : Perm ℕ)
 
 open Classical in
 def gauge (c : Set ℕ) (i j : ℕ) (s : Sample) : Gauge :=
-  if h : i ∈ c ∧ j ∈ c then transport (s.tr c) (flag ⟨i,h.1⟩) (flag ⟨j,h.2⟩) else 1
+  if h : i ∈ c ∧ j ∈ c then transport (s.tr c) (flag ⟨i, h.1⟩) (flag ⟨j, h.2⟩) else 1
 
 lemma gauge_apply (hi : i ∈ c) (hj : j ∈ c) (s : Sample) :
     gauge c i j s = transport (s.tr c) (flag ⟨i,hi⟩) (flag ⟨j,hj⟩) :=
@@ -101,31 +101,30 @@ end Sample
 
 /-- Three gap channels. -/
 inductive Channel
-| plain (src : Color)
-| phased
+  | plain (src : Color)
+  | phased
 deriving DecidableEq
 
 namespace Channel
 
-instance : Fintype Channel :=
-  ⟨{plain .E,plain .M,phased}, by rintro (⟨_ | _⟩|_) <;> simp⟩
+instance : Fintype Channel := ⟨{plain .E,plain .M,phased}, by rintro (⟨_ | _⟩ | _) <;> simp⟩
 
-@[simp] def src : Channel → Color
+@[simp]
+def src : Channel → Color
   | plain z => z
   | phased => .M
 
-@[simp] def phase : Channel → ℍ
+@[simp]
+def phase : Channel → ℍ
   | plain _ => 1
   | phased => qi
 
 variable (r : Channel)
 
 /-- Position. -/
-def point (i n : ℕ) : Pos := ⟨i,r.src,n⟩
+def point (i n : ℕ) : Pos := ⟨i, r.src, n⟩
 
-@[simp] lemma copy_point (i n) : (r.point i n).copy = i := rfl
 @[simp] lemma src_point (i n) : (r.point i n).src = r.src := rfl
-@[simp] lemma n_point (i n) : (r.point i n).n = n := rfl
 
 lemma probes (i j m) :
     (r.point i 0).face.Probes (r.point j m).face r.phase := by
@@ -133,10 +132,11 @@ lemma probes (i j m) :
   · exact .one (by simp)
   · exact .i (by simp) (by simp)
 
-/-- Channel gap readout, between position 0 on one copy
-and position m on the other. -/
-def pulse (i j m : ℕ) (f : HMat ℕ → ℝ) : ℝ :=
-  (r.point i 0).face.test (r.point j m).face r.phase f
+/--
+Channel gap readout, between position 0 on one copy
+and position m on the other.
+-/
+def pulse (i j m : ℕ) (f : HMat ℕ → ℝ) : ℝ := (r.point i 0).face.test (r.point j m).face r.phase f
 
 /-- Expected second-copy B-value, given gauge. -/
 def moved (β : ℍ) (g : Gauge) := g β * star (g 1)
@@ -161,9 +161,9 @@ variable {α : Type*} [Moves α]
 
 def word (S T : Token α) : List α :=
   match r with
-  | plain .E => [rv T.x,S.x]
-  | plain .M => [rv T.b,S.b]
-  | phased => [rv T.b,S.i,S.b,rv S.i]
+  | plain .E => [rv T.x, S.x]
+  | plain .M => [rv T.b, S.b]
+  | phased => [rv T.b, S.i, S.b, rv S.i]
 
 lemma walk (S T : Token α) : Walk r.src (r.word S T) r.src := by
   rcases r with ⟨_ | _⟩|_ <;> simp [word]
@@ -197,7 +197,7 @@ namespace Sample
 
 variable {c : Set ℕ} {s : Sample} {β : ℍ}
 
-def pin (i : c) (z : Color) (n : ℕ) : Tile (Kind c) := ⟨⟨i,z⟩,n⟩
+def pin (i : c) (z : Color) (n : ℕ) : Tile (Kind c) := ⟨⟨i, z⟩, n⟩
 
 lemma pin_disjoint (i j : c) (z) {m} (d : (i:ℕ) ≠ j ∨ 0 ≠ m) :
     Disjoint (pin i z 0).supp (pin j z m).supp :=

@@ -181,11 +181,11 @@ lemma letter_blue (b q x) :
     exact (J.dab_quote J.paint_zero _ (P.input_mem ..)).div (J.dab_inv _ (P.input_mem ..))
   have c : J.coin w ^ 6 ≤ E.allow w ((J.k:ℝ)^100) :=
     (pow_le_pow_right₀ (J.one_le_coin w) (by decide : 6 ≤ 100)).trans
-     ((J.coin_pow _).trans (E.allow_mono w (by mist only [J.k_large])))
+     ((J.coin_pow _).trans (E.allow_mono w (by lcash only [J.k_large])))
   have lo := inv.bound w
   have hi := (P.letter_quote J.paint_zero b q x).bound w
   simp only [map_zero,Base.height_zero,zero_div] at lo hi
-  constructor <;> mist +canonProp only [c,lo,hi,inv.ne]
+  constructor <;> lcash only [c,lo,hi,w.v.pos inv.ne]
 
 def sign (s : P.Sheet) (q : P.Word) :=
   J.read (Grid.chi P.m q.val s)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Ready
@@ -31,17 +32,17 @@ def group : Grouping A where
 
 theorem valid : (group A).Valid := by
   intro a b c
-  refine ⟨fun h => ⟨_,_,_,rfl,rfl,rfl,h⟩, ?_⟩
-  rintro ⟨a',b',c',ha,hb,hc,h⟩
+  refine ⟨fun h => ⟨_, _, _, rfl, rfl, rfl, h⟩, ?_⟩
+  rintro ⟨a', b', c', ha, hb, hc, h⟩
   change z A c' = z A c at hc
   change y A b' = y A b at hb
   change x A a' = x A a at ha
-  change (a,b) ∈ z A c
-  rw [←hc]
-  change (a,c') ∈ y A b
-  rw [←hb]
-  change (b',c') ∈ x A a
-  rw [←ha]
+  change (a, b) ∈ z A c
+  rw [← hc]
+  change (a, c') ∈ y A b
+  rw [← hb]
+  change (b', c') ∈ x A a
+  rw [← ha]
   exact h
 
 end Canon

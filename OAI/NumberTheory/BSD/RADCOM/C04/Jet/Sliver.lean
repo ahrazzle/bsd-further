@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Harvest
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Paired
@@ -12,20 +13,20 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open First OAI.NumberTheory.HeckeWeil.AR C04.FA Tape Set Filter Topology
-open scoped ENNReal
 
 namespace Bargain
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
-def Rig.flake (R : Rig a) (P : Label E k) (e : ℝ) : Motif E k :=
-  { R.piece P with
-    test := fun u y => R.hit u y ∧ ¬ y ≤ e
-    down := fun le => And.imp ((R.piece P).down le) id }
+def Rig.flake (R : Rig a) (P : Label E k) (e : ℝ) : Motif E k := {
+  R.piece P with
+  test := fun u y => R.hit u y ∧ ¬ y ≤ e
+  down := fun le => And.imp ((R.piece P).down le) id
+}
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) (R : Rig a) (hw : R.B.mass ≤ w) (P : Label E k)
+variable (G : Stage C D a c w) (R : Rig a) (hw : R.B.mass ≤ w) (P : Label E k)
 include hw
 
 private lemma flake_sup {e} (hed : e ≤ R.d) :
@@ -38,7 +39,6 @@ private lemma flake_sup {e} (hed : e ≤ R.d) :
   change R.hit u (y G.i) ↔ y G.i ≤ e ∨ R.hit u (y G.i) ∧ ¬ y G.i ≤ e
   have : y G.i ≤ e → R.hit u (y G.i) := fun he => R.hit_inside hu.2 (he.trans hed)
   tauto
-
 
 private lemma flake_len {e} (hed : e ≤ R.d) :
     len (G.run (R.piece P)) =
@@ -64,8 +64,7 @@ lemma piece_len_upper (hf : R.d + R.B.h / R.β ≤ a) :
   rw [← G.len_brim P hw ⟨hf0,hf⟩]
   exact len_mono (G.run_le _ _ rfl le_rfl hw fun _ hu _ => R.hit_limit hu.1)
 
-
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma flake (hf : R.d + R.B.h / R.β ≤ a) {e} (he : 0 ≤ e) (hed : e ≤ R.d) :
     G.amt w (R.piece P) - len (G.run (R.piece P)) * deal R.B w ≤
@@ -121,9 +120,6 @@ lemma allocate (f : κ → Label E k) (card : Fintype.card κ * R.d = a)
     rw [add_sub_cancel_left, ← mul_assoc _ _ (deal R.B w), ← mul_div_assoc _ R.d,
       card, div_self G.pos.ne', one_mul]
 
-
-variable [Koszul] [RowSplitThm] [Curve.PacketFields]
-
 omit hw in
 lemma invoice (f : κ → Label E k) (card : Fintype.card κ * R.d = a)
     (hf : R.d + R.B.h / R.β ≤ a)
@@ -138,7 +134,6 @@ lemma invoice (f : κ → Label E k) (card : Fintype.card κ * R.d = a)
     (R.B.h / R.β / a) * ∑ j, std D a R.B (f j) R.B.mass)
   let ε := R.B.mass * slack / (Fintype.card κ + 1)
   have hb : 0 < R.B.mass := mul_pos R.thick R.B.ell_pos
-  have hsla : 0 < slack := sub_pos.mpr hm
   have hε : 0 < ε := by unfold ε; positivity
   filter_upwards [eventually_ge_atTop R.B.mass,
     increment (C := C) (D := D) (c := c) (a := a) (bare R.B) hs hε,

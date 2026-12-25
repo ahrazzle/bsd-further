@@ -7,15 +7,13 @@ import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Finset.Sort
 
 noncomputable section
-set_option autoImplicit false
 
 open Filter Set Topology MeasureTheory Real
 open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST.Density
 
-local instance : LinearOrder Nat.Primes :=
-  inferInstanceAs (LinearOrder {n : ℕ // n.Prime})
+local instance : LinearOrder Nat.Primes := inferInstanceAs (LinearOrder {n : ℕ // n.Prime})
 
 private lemma center_grows : Tendsto (fun n : ℕ => 2 * log n) atTop atTop :=
   (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by norm_num)
@@ -34,7 +32,6 @@ private lemma many {d : ℝ} (hd : 0 < d) (k : ℕ) :
   have hn' : 0 < (n : ℝ) := by positivity
   have he : exp (2 * log n - d) = (n : ℝ)^2 / exp d := by
     rw [exp_sub, two_mul, exp_add, exp_log hn', sq]
-  have nonneg : 0 ≤ log n := log_nonneg (by exact_mod_cast hn)
   by_contra! h
   refine hmass.not_ge (le_trans ?_ hsmall.le)
   change ∑ p ∈ S, pWeight p ≤ 2 * k * exp d * (log n / n)

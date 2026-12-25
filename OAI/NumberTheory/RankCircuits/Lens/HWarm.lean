@@ -7,11 +7,9 @@ public import OAI.NumberTheory.RankCircuits.Lens.HSlice
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 open RateGrid
 open scoped Tally
@@ -29,7 +27,7 @@ theorem hl_slice_at (p : P.On s.a s.b) (hs : s.Warm g G)
     y⁻¹ * U.dim.val ≤ₐ[g.v] (P.hl' s U).val ∧
     (P.hl s U).val ≤ₐ[g.v] x⁻¹ * U.dim.val := by
   obtain ⟨h,j⟩ := p.hl_slice hs.inRange c hu
-  rtrop +ring [((G.res y⁻¹).val - y⁻¹) * U.dim.val, ((G.res x⁻¹).val - x⁻¹) * U.dim.val]
+  rtrop [((G.res y⁻¹).val - y⁻¹) * U.dim.val, ((G.res x⁻¹).val - x⁻¹) * U.dim.val]
 
 theorem hl_mod (p : P.On s.a s.b) (hs : s.Warm g G) (m : g.Mod U.dim.val) :
     g.Mod (P.hl s U).val := by

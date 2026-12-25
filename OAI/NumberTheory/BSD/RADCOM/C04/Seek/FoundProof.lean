@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
-public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Launch
-public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Required
+public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Found
+public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
+public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Sound
-public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Catalog
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.CatalogProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Basic
 
 /-!
@@ -20,7 +21,7 @@ variable {E : Curve} {g : ℕ} {e : Expedition E g}
 
 /-- Actual call in clipped lift, in trial units. -/
 private def tender (e : Expedition E g) (z : ℝ) (f : Target E g) (u : ℝ) (i : SeekIdx g) : ℝ :=
-  gap ((e.trial z).roll (e.test z f) 0 (u+1) i) (anchor u) / len ((e.trial z).C i)
+  gap ((e.trial z).roll (e.test z f) 0 (u + 1) i) (anchor u) / len ((e.trial z).C i)
 
 private lemma watch_eq (z : ℝ) (f : Target E g) {u : ℝ} (hu : 0 ≤ u) (i : SeekIdx g)
     (hp : 0 < len ((e.trial z).C i)) :
@@ -36,15 +37,15 @@ namespace Ok
 variable (h : e.Ok) {f : Target E g}
 include h
 
-private lemma gen_call [Catalog] (hf : f.Allowed e.W) (z : ℝ) {u : ℝ} (hu : 0 ≤ u) :
+private lemma gen_call (hf : f.Allowed e.W) (z : ℝ) {u : ℝ} (hu : 0 ≤ u) :
     ∀ᶠ i in seekFilter g, gap (e.test z f i.2) (anchor u) = f.call e.W u := by
   filter_upwards [h.ready, h.fits hf] with i hi hfit
   trans gap (canonical (f.val (e.stage i.2).S)) (canonical (anchor u))
   · rw [canonical_anchor]; rfl
   rw [gap_canonical]
-  exact Catalog.call _ hi.toBasic f hf hfit u hu
+  exact target_gap _ hi.toBasic f hf hfit u hu
 
-variable [Navigate]
+variable [AngleAPI.{1,0}] [LogChebot]
 
 private lemma gen_cap (hf : f.Allowed e.W) (z : ℝ) :
     (e.trial z).bounds (e.test z f) 0 1 :=
@@ -54,8 +55,6 @@ private lemma gen_band (hf : f.Allowed e.W) (z : ℝ) {u : ℝ} (hu : 0 ≤ u) :
     (e.trial z).bounds (e.test z f) 0 (u+1) :=
   (h.gen_cap hf z).mono le_rfl (le_add_of_nonneg_left hu)
 
-variable [Advance] [Bins] [Search.Required]
-
 private lemma rank_pos (z : ℝ) :
     ∀ᶠ i in seekFilter g, 0 < e.rank i z :=
   (h.rank_limit z).eventually (lt_mem_nhds (exp_pos _))
@@ -63,8 +62,6 @@ private lemma rank_pos (z : ℝ) :
 private lemma scale_le (z : ℝ) {a b : SeekIdx g → ℝ} (le : a ≤ᵃ[seekFilter g] b) :
     (fun i => e.rank i z * a i) ≤ᵃ[seekFilter g] (fun i => e.rank i z * b i) :=
   le.mul_of_bdd ((h.rank_pos z).mono fun _ hi => hi.le) (h.rank_limit z).isBoundedUnder_le
-
-variable [Orders]
 
 private lemma glue {a b : Target E g} (hf : f.Allowed e.W)
     (ha : a.Allowed e.W) (hb : b.Allowed e.W) {u : ℝ} (hu : 0 ≤ u)
@@ -88,8 +85,6 @@ private lemma glue {a b : Target E g} (hf : f.Allowed e.W)
   rw [watch_eq z _ hu i hp, watch_eq z _ hu i hp, watch_eq z _ hu i hp]
   exact le_of_eq (by ring)
 
-variable [Catalog]
-
 private lemma sharp (hf : f.Allowed e.W) {u : ℝ} (hu : 0 ≤ u) :
     Offer (seekFilter g) (g+1) (e.watch f u) (1 - f.call e.W u) := by
   have t : Tendsto (fun k : ℕ => 1 - exp (-f.width / 2^k) * f.call e.W u)
@@ -106,7 +101,7 @@ private lemma sharp (hf : f.Allowed e.W) {u : ℝ} (hu : 0 ≤ u) :
   | succ k ih =>
     rcases f.width_nonneg.eq_or_lt with zero | pos
     · simpa [← zero] using h.first_offer hf hu
-    obtain ⟨a,b,ha,hb,wa,wb,add,sum⟩ := Catalog.halves f hf pos
+    obtain ⟨a,b,ha,hb,wa,wb,add,sum⟩ := hf.halves pos
     rw [show 1 - _ * _ = (1 - exp (-a.width / 2^k) * a.call e.W u) +
                  (1 - exp (-b.width / 2^k) * b.call e.W u) + (-1) from ?_]
     · refine (((ih ha).add (ih hb)).add (Offer.exponential _)).of_ale fun z =>
@@ -164,9 +159,11 @@ private lemma found : Found e.p e.W e.ε (e.U 0) := by
 end Ok
 end Expedition
 
-public theorem foundAPI [Navigate] [Advance] [Bins] [Search.Required]
-    [Orders] [Catalog] [Launch] : FoundAPI where
-  find p R W C hR hW hp ε hε :=
-    Expedition.reduce p R W C hR hW hp ε hε fun _ he => he.found
+/-- The search finds a common cut for every admissible input sequence. -/
+public theorem exists_found [AngleAPI.{1,0}] [LogChebot] {E : Curve} {g : ℕ} (p : ℕ → Input E g)
+    (R W C : ℝ) (hR : 1 ≤ R) (hW : 1 ≤ W)
+    (hp : ∀ᶠ n in hyperfilter ℕ, (p n).Ok R W C (torStage g n))
+    (ε : SeekIdx g → ℝ) (hε : ∀ i, 0 < ε i) : ∃ c, Found p W ε c :=
+  Expedition.reduce p R W C hR hW hp ε hε fun _ he => he.found
 
 end OAI.NumberTheory.BSD.RADCOM.Find

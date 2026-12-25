@@ -54,11 +54,11 @@ def curve : Curve a b ℂ Pt where
   x0 := T.x_zero
   y0 := T.y_zero
   on := h.on
-  exists_pt hxy := T.xy_surj (by rw [h.A,h.B]; exact hxy)
+  exists_pt hxy := T.xy_surj (by rw [h.A, h.B]; exact hxy)
   inj := T.xy_inj
   x_neg := T.x_neg
   y_neg := T.y_neg
-  add hp hq ne := ⟨_,h.chord hp hq ne⟩
+  add hp hq ne := ⟨_, h.chord hp hq ne⟩
 
 lemma bijective (g : ℂ ≃+* ℂ) : Function.Bijective (h.curve.map h.curve g.toRingHom) :=
   ⟨h.curve.map_injective .., fun P ↦

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Rows
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Correct
@@ -35,18 +36,26 @@ lemma mass_pos (A : Corner R) : 0 < mass A.cut := by
   rw [cut,mass_im]; exact A.pos
 lemma loc (A : Corner R) : A.cut.Local A.zone := A.on.im
 
-def move (A : Corner R) (σ : Equiv.Perm ℕ) : Corner R :=
-  ⟨σ '' A.zone, ren σ A.p, A.fin.image _, A.on.rename _, A.idem.map _,
-   by rw [Lab.rk_ren]; exact A.pos⟩
+def move (A : Corner R) (σ : Equiv.Perm ℕ) : Corner R := ⟨
+  σ '' A.zone,
+  ren σ A.p,
+  A.fin.image _,
+  A.on.rename _,
+  A.idem.map _,
+  by rw [Lab.rk_ren]; exact A.pos
+⟩
 
 lemma cut_move (A : Corner R) (σ : Equiv.Perm ℕ) :
     (A.move σ).cut = A.cut.move σ := (Cut.move_im ..).symm
 
-def join (A B : Corner R) (d : Disjoint A.zone B.zone) : Corner R :=
-  ⟨A.zone ∪ B.zone, A.p*B.p, A.fin.union B.fin,
-    (A.on.mono subset_union_left).mul (B.on.mono subset_union_right),
-    commute_idem A.idem B.idem (A.on.comm B.on d),
-    by rw [A.on.rk_mul B.on d]; exact mul_pos A.pos B.pos⟩
+def join (A B : Corner R) (d : Disjoint A.zone B.zone) : Corner R := ⟨
+  A.zone ∪ B.zone,
+  A.p * B.p,
+  A.fin.union B.fin,
+  (A.on.mono subset_union_left).mul (B.on.mono subset_union_right),
+  commute_idem A.idem B.idem (A.on.comm B.on d),
+  by rw [A.on.rk_mul B.on d]; exact mul_pos A.pos B.pos
+⟩
 
 variable {A B : Corner R}
 
@@ -82,11 +91,9 @@ variable [LinearOrder I]
 structure Nice (W : Arena E G) (good : I → Prop) (A : Corner R) (s : I → ℕ) : Prop where
   inj : Function.Injective s
   mem : ∀ i, s i ∈ A.zone
-  low {x y i} : good i → Away A.zone x y →
-    W.cost s x y A.cut i - mass A.cut ≤ t.z * mass A.cut
+  low {x y i} : good i → Away A.zone x y → W.cost s x y A.cut i - mass A.cut ≤ t.z * mass A.cut
 
-variable {W : Arena E G} {good : I → Prop} {A B : Corner R}
-  {s : I → ℕ} {x y : ℕ} {i : I}
+variable {W : Arena E G} {good : I → Prop} {A B : Corner R} {s : I → ℕ} {x y : ℕ} {i : I}
 
 lemma Arena.cost_same (W : Arena E G) (hs : ∀ i, s i ∈ A.zone)
     {x' y'} (h : Away A.zone x y) (h' : Away A.zone x' y') (i) :

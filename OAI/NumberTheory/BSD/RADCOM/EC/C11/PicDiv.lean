@@ -46,8 +46,6 @@ lemma pointS_eq (a : Γ) : pointS a = Curve.aux.zAt (torpt a) := by
 lemma hasDiv_pointL (a : Γ) : (pointL a).HasDiv 1 a.val := by
   rw [pointL_eq]; exact .thetaAt a.val
 
-variable [CubeLaw]
-
 lemma IsTwist.hasDiv (h : IsTwist L d) : ∃ a : Γ, L.HasDiv d a.val := by
   obtain ⟨b,hb⟩ := h.exists_pic
   exact ⟨-b,(hasDiv_iff (-b)).mpr (by rw [neg_neg, hb])⟩
@@ -78,9 +76,6 @@ lemma IsTwist.boost (h : IsTwist L d) (hd : 2 ≤ d) (S : Finset Γ) :
   have : IsUnit (evalT u x) := hu'.map (Fn.eval (torpt x))
   rw [map_mul, Pi.mul_apply, this.mul_right_eq_zero, evalT_divS_zero]
 
-variable [Unary]
-
-omit [CubeLaw] in
 lemma pic_P_injective :
     Function.Injective (fun a => (P (tor a) (𝟙 M)).pic) := by
   intro a b h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Hook
@@ -58,20 +59,20 @@ def hook (x : sl p) : d.Hook T (w.goal x) where
   χ t := flash (w.c t) x
   start q g t m := by
     have e := w.move d x q g t
-    rwa [(d.ker _).mpr m,Dance.one,d.den_cycl m,Units.val_one,one_mul] at e
+    rwa [(d.ker _).mpr m, Dance.one, d.den_cycl m, Units.val_one, one_mul] at e
   finish q g h := by
     have e : w.shape q (g * loc q.val h) = w.shape q g := by
-      rw [shape,mul,w.framed.2.2 q h,map_mul,Module.End.mul_apply,map_sub,shape]; abel
-    rw [goal,e]; rfl
+      rw [shape, mul, w.framed.2.2 q h, map_mul, Module.End.mul_apply, map_sub, shape]; abel
+    rw [goal, e]
+    rfl
   quiet := by
     have e : ∀ᶠ t in 𝓝 1, w.c t = 0 :=
       w.framed.1.1.continuousAt ((isOpen_discrete {0}).mem_nhds w.one)
-    exact e.mono fun t h ↦ by rw [h,map_zero]; rfl
+    exact e.mono fun t h ↦ by rw [h, map_zero]; rfl
   usual q m h n g := by
     have ms : q ∉ S := fun e ↦ m (Finset.mem_union_left _ e)
-    rw [mul_assoc,mul,mul (g := loc q h),w.framed.2.1 q m h n,d.spin (loc q h),
-      d.unram ms h n,map_one,map_one,Module.End.one_apply,zero_add,← mul,inv_mul_cancel,
-      one,map_zero]
+    rw [mul_assoc, mul, mul (g := loc q h), w.framed.2.1 q m h n, d.spin (loc q h), d.unram ms h n,
+      map_one, map_one, Module.End.one_apply, zero_add, ← mul, inv_mul_cancel, one, map_zero]
     rfl
 
 variable {s : Salvo K S p}

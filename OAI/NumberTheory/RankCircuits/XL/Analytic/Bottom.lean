@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Shield
@@ -28,8 +29,7 @@ variable {N k : ℕ} {x y : X} {F G : ℍ → ℂ}
 
 namespace FieldChart
 
-def Cover (x : X) (B : ℝ) : Prop :=
-  ∀ γ, far (sgAct γ x) ≤ B
+def Cover (x : X) (B : ℝ) : Prop := ∀ γ, far (sgAct γ x) ≤ B
 
 lemma cover_exists (x : X) : ∃ B, 1 ≤ B ∧ Cover x B := by
   obtain ⟨B,hB⟩ := ((finite_sg_orbit x).image far).bddAbove
@@ -163,11 +163,9 @@ private lemma mass_cancel {a b} (ha : 0 < mass a) (h : mass a = mass b) :
   exact leadingCoeff_eq_zero.not.mpr (mass_ne (ha.trans_eq t.symm))
     (by rw [leadingCoeff_eq,← mass_order ha t.symm,coeff_sub,e,sub_self])
 
-private def toneSeries (N : ℕ) [NeZero N] (F : ℍ → ℂ) : Series :=
-  widen N (expansion N F)
+private def toneSeries (N : ℕ) [NeZero N] (F : ℍ → ℂ) : Series := widen N (expansion N F)
 
-private def burden (N : ℕ) [NeZero N] (F : ℍ → ℂ) : ℝ :=
-  mass (toneSeries N F)
+private def burden (N : ℕ) [NeZero N] (F : ℍ → ℂ) : ℝ := mass (toneSeries N F)
 
 private lemma Lace.series_sub (h : Lace N F) (g : Lace N G) (c : ℂ) :
     toneSeries N (F - c • G) = toneSeries N F - C c * toneSeries N G := by

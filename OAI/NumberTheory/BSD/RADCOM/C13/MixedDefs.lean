@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 
@@ -18,22 +19,25 @@ namespace OAI.NumberTheory.BSD.RADCOM
 def mixedDom (m u : Finset ℕ) (tail : HMat ℕ) : Set (HMat ℕ) :=
   {W | W.Width (m ∪ u) ∧ (W-tail).PosDefOn m}
 
-theorem mem_mixedDom {m u : Finset ℕ} {tail W : HMat ℕ} :
-    W ∈ mixedDom m u tail ↔ W.Width (m ∪ u) ∧ (W-tail).PosDefOn m := Iff.rfl
+theorem mem_mixedDom {m u : Finset ℕ} {tail W : HMat ℕ}
+    : W ∈ mixedDom m u tail ↔ W.Width (m ∪ u) ∧ (W - tail).PosDefOn m :=
+  Iff.rfl
 
 variable {ι : Type*} [Fintype ι]
 
 /-- A diagonal collection of widths. -/
-def diagWidth (y : ι → ℕ) (a : ι → ℚ) : HMat ℕ :=
-  ∑ i, a i • (QMat.unitRow (y i)).sq
+def diagWidth (y : ι → ℕ) (a : ι → ℚ) : HMat ℕ := ∑ i, a i • (QMat.unitRow (y i)).sq
 
-/-- The same width collection with centers t, pairing each marker y with
-an auxiliary mark r. -/
+/--
+The same width collection with centers t, pairing each marker y with
+an auxiliary mark r.
+-/
 def centerWidth (y r : ι → ℕ) (a t : ι → ℚ) : HMat ℕ :=
   ∑ i, a i • (QMat.unitRow (y i) - t i • QMat.unitRow (r i)).sq
 
-@[simp] theorem centerWidth_zero (y r : ι → ℕ) (a : ι → ℚ) :
-    centerWidth y r a 0 = diagWidth y a := by simp [centerWidth, diagWidth]
+@[simp]
+theorem centerWidth_zero (y r : ι → ℕ) (a : ι → ℚ) : centerWidth y r a 0 = diagWidth y a := by
+  simp [centerWidth, diagWidth]
 
 namespace C13
 
@@ -72,19 +76,17 @@ structure Valid : Prop where
   disjoint : Disjoint M.markers M.free
   color : ∀ j ∈ M.all, color j = .E
 
-def diag (a w : Fin d → ℚ) : HMat ℕ :=
-  diagWidth M.Y a + diagWidth M.Z w
+def diag (a w : Fin d → ℚ) : HMat ℕ := diagWidth M.Y a + diagWidth M.Z w
 
 def center (a w t : Fin d → ℚ) : HMat ℕ :=
   centerWidth M.Y (fun _ => M.vl) a t + centerWidth M.Z M.vr w t
 
-@[simp] theorem center_zero (a w : Fin d → ℚ) :
-    M.center a w 0 = M.diag a w := by simp [center, diag]
+@[simp]
+theorem center_zero (a w : Fin d → ℚ) : M.center a w 0 = M.diag a w := by simp [center, diag]
 
 def tail (ta tw : ℚ) : HMat ℕ := M.diag (fun _ => ta) (fun _ => tw)
 
-def dom (ta tw : ℚ) : Set (HMat ℕ) :=
-  mixedDom M.markers M.free (M.tail ta tw)
+def dom (ta tw : ℚ) : Set (HMat ℕ) := mixedDom M.markers M.free (M.tail ta tw)
 
 end Marks
 end C13

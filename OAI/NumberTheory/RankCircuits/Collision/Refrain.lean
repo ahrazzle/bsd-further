@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,35 +10,33 @@ public import OAI.NumberTheory.RankCircuits.Collision.Booth
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 open Square.Prism
 namespace Compass
-variable (P Q : Phrase) (χ : Color)
+variable (P Q : Phrase)
 
 /-- Comparator on this side of the chamber. -/
 def song (κ : Aperture) (s : Slot) :=
   (adjoin
-    (κ.φ z.main s ((F.twist χ s).move (R.spin P s (iid lane))))
+    (κ.φ z.main s (R.spin P s (iid lane)))
     P.amp (Skylight.pennon z.main κ)).scale ε R.zoom.2.1
 
 /-- Common echoed ramp. -/
 def shaft (κ : Aperture) :=
   (hum P Q (Skylight.pennon z.main κ)).scale ε R.zoom.2.1
 
-@[legal] lemma legal_song : Legal (R.song P χ) := by unfold song adjoin; legal
+@[legal] lemma legal_song : Legal (R.song P) := by unfold song adjoin; legal
 @[legal] lemma legal_shaft : Legal (R.shaft P Q) := by unfold shaft; legal
 
 /-- The Low-high echo diagnostic reel. -/
 def reel (p : HPrime) : Reel z.main p where
-  A w s _ := R.song P χ (aperture p w s) s
-  B w s t := R.song Q χ (aperture p w s) t
+  A w s _ := R.song P (aperture p w s) s
+  B w s t := R.song Q (aperture p w s) t
   P w s _ := R.shaft P Q (aperture p w s)
   legalA := by legal
   legalB := by legal

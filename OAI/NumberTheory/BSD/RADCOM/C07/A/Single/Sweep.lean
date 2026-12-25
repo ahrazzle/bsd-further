@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Strip
 
@@ -76,8 +77,9 @@ private lemma gap_inc {lo hi x y k k' : L} {r : L → ℝ} (v : IsValOn lo hi r)
 
 namespace Frame.Steady
 
-variable [SupSet L] [InfSet L] {F : Frame Λ L} {B : Box} {r : L → ℝ} {g : Λ}
-  (h : F.Steady B r m a c) (hD : D.box ≤ B)
+variable
+  [SupSet L] [InfSet L]
+  {F : Frame Λ L} {B : Box} {r : L → ℝ} {g : Λ} (h : F.Steady B r m a c) (hD : D.box ≤ B)
 include h hD
 
 private lemma local_inc (hp : P.Valid D.band) (hq : Q.Valid D.band)
@@ -119,36 +121,34 @@ private lemma miss_add {l r'} (sp : D.HSplit l r') :
 
 open Filter Topology
 
-theorem sweep (hp : P.Valid D.band) (hq : Q.Valid D.band)
-    (bp : Balance P D a c) (bq : Balance Q D a c)
-    (pq : ∀ x, P.surplus x ≤ Q.surplus x)
-    (hd : 0 ≤ d) (small : ∀ t ∈ D.cc, s.scale t * d < c/2) :
-    F.miss r (F.cone P) (F.triangle (bump P s d) g) D -
-      F.miss r (F.cone Q) (F.triangle (bump P s d) g) D ≤
-        d * (rate Q s D m a c - rate P s D m a c) := by
+theorem sweep
+    (hp : P.Valid D.band) (hq : Q.Valid D.band) (bp : Balance P D a c) (bq : Balance Q D a c)
+    (pq : ∀ x, P.surplus x ≤ Q.surplus x) (hd : 0 ≤ d) (small : ∀ t ∈ D.cc, s.scale t * d < c / 2)
+    : F.miss r (F.cone P) (F.triangle (bump P s d) g) D
+        - F.miss r (F.cone Q) (F.triangle (bump P s d) g) D
+      ≤ d * (rate Q s D m a c - rate P s D m a c) := by
   have lim : Tendsto (fun x : ℝ => x) (𝓝[>] d) (𝓝 d) :=
     tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
   apply ge_of_tendsto (lim.mul_const _)
   filter_upwards [self_mem_nhdsWithin] with z (dz : d < z)
   let Good (E : Cell) :=
-    F.miss r (F.cone P) (F.triangle (bump P s d) g) E -
-      F.miss r (F.cone Q) (F.triangle (bump P s d) g) E ≤
-        z * (rate Q s E m a c - rate P s E m a c)
+    F.miss r (F.cone P) (F.triangle (bump P s d) g) E
+        - F.miss r (F.cone Q) (F.triangle (bump P s d) g) E
+      ≤ z * (rate Q s E m a c - rate P s E m a c)
   refine Band.patch (I := D.band) (P := fun J => Good (D.withBand J)) ?_ ?_
   · intro J L R le bin hl hr
     have hB := (Cell.withBand_le (c := D) le).1.trans hD
     have sp : (D.withBand J).HSplit (D.withBand L) (D.withBand R) :=
       Cell.hsplit_withBand (c := D.withBand J) bin
     unfold Good
-    rw [h.miss_add hB sp,h.miss_add hB sp,
-      rate_add sp.split h.a_pos h.c_pos (hq.mono le),
-      rate_add sp.split h.a_pos h.c_pos (hp.mono le),
-      add_sub_add_comm, add_sub_add_comm (rate ..), mul_add]
+    rw [h.miss_add hB sp, h.miss_add hB sp, rate_add sp.split h.a_pos h.c_pos (hq.mono le),
+      rate_add sp.split h.a_pos h.c_pos (hp.mono le), add_sub_add_comm, add_sub_add_comm (rate ..),
+      mul_add]
     exact add_le_add hl hr
   · intro t ht
-    obtain ⟨b,l,u⟩ := exists_rat_btwn
-      (lt_min (small t ht) (mul_lt_mul_of_pos_left dz (s.scale_pos _)))
-    obtain ⟨bc,u⟩ := lt_min_iff.mp u
+    obtain ⟨b, l, u⟩ :=
+      exists_rat_btwn (lt_min (small t ht) (mul_lt_mul_of_pos_left dz (s.scale_pos _)))
+    obtain ⟨bc, u⟩ := lt_min_iff.mp u
     have op : IsOpen {x | s.scale x * d < b} :=
       isOpen_lt (s.continuous_scale.mul continuous_const) continuous_const
     have op' : IsOpen {x | b < s.scale x * z} :=
@@ -156,10 +156,9 @@ theorem sweep (hp : P.Valid D.band) (hq : Q.Valid D.band)
     refine ⟨_, inter_mem (op.mem_nhds l) (op'.mem_nhds u), ?_⟩
     intro J le _ sub
     have le' := Cell.withBand_le (c := D) le
-    exact h.local_inc (le'.1.trans hD) (hp.mono le) (hq.mono le)
-      (bp.mono le') (bq.mono le') pq ⟨b,rfl⟩
-      ((mul_nonneg (s.scale_pos _).le hd).trans l.le) bc.le
-      (fun x hx => ⟨le_of_lt (sub hx).1,le_of_lt (sub hx).2⟩)
+    exact h.local_inc (le'.1.trans hD) (hp.mono le) (hq.mono le) (bp.mono le') (bq.mono le') pq
+      ⟨b, rfl⟩ ((mul_nonneg (s.scale_pos _).le hd).trans l.le) bc.le
+      (fun x hx => ⟨le_of_lt (sub hx).1, le_of_lt (sub hx).2⟩)
 
 end Frame.Steady
 end OAI.NumberTheory.BSD.RADCOM.Cones.Single

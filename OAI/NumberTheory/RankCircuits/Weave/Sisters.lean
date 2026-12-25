@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.Weave.Intervals
+public import OAI.NumberTheory.RankCircuits.NSA.RSum
 public import OAI.NumberTheory.RankCircuits.Lens.Tiles
 
 @[expose] public section
@@ -8,8 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
-set_option synthInstance.maxSize 4096
-
 
 namespace Slot
 
@@ -46,7 +44,6 @@ def radCDF (s : Slot) (F : Slot → G.R) (x : ℝˢ) :=
 @[legal] theorem legal_radCDF : Legal (@radCDF G) := by unfold radCDF; legal
 
 theorem radCDF_a (s : Slot) (F : Slot → G.R) : s.radCDF F s.a = 0 := by simp [radCDF]
-
 namespace RadMass
 variable {g : Scale} {F E : Slot → G.R}
 
@@ -78,8 +75,6 @@ theorem increment (h : s.RadMass g F) (t : m.RadSub s) :
   have p : (s.trim s.a m.b).Sisters (s.trim s.a m.a) m :=
     ⟨x.trans u.symm,y,v.symm,by rw [trim_t,trim_t],by rw [trim_t,t.t]⟩
   trop only [h.sisters (RadSub.trim ..) p]
-
-variable {I : NSA.Obj} [Testable I]
 
 end RadMass
 end Slot

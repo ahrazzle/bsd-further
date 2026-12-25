@@ -1,6 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Packet
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Foundations
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.CompleteCongr
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Packet
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ResTest
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Solve
 
 /-!
@@ -19,6 +23,27 @@ open scoped Classical
 variable {T : Tower} {C : Sheet} {k : Kinds}
   {W : Grid T C} {s : Shape k} {rw : Bool} {m : ℝ}
   {F G P : Face} {A : HMat ℕ}
+
+section Nodes
+variable (W)
+
+/-- Agreement at nodes. -/
+public theorem agree_sections (s : Shape k) : (W.sections s).AgreeNodes s.Node W :=
+  W.agreeNodes_complete _
+
+public theorem sections_X (hf : s.Node F) : (W.sections s).X F = W.X F :=
+  (W.agree_sections s).X hf
+
+public theorem sections_d (hf : s.Node F) : (W.sections s).d F = W.d F :=
+  (W.agree_sections s).d_eq hf
+
+public theorem sections_mark (hf : s.Node F) : (W.sections s).mark F = W.mark F :=
+  (W.agree_sections s).mark hf
+
+public theorem sections_res (hf : s.Node F) : (W.sections s).res F = W.res F :=
+  (W.agree_sections s).res hf
+
+end Nodes
 
 /-! ## Limit cone conventions -/
 
@@ -75,7 +100,7 @@ theorem star_of_exists (a : s.Valid rw A) {X p}
         rwa [w.res_self f a, Ob.id_apply hx, Ob.id_apply hy] at e }
   exact Classical.epsilon_spec (p := W.Limit (Star s.Node F) A) ⟨⟨X,p⟩, l⟩
 
-variable [HMat.RegionTheory] [C.Complete]
+variable [C.Complete]
 
 theorem closed {d x y} (a : s.Valid rw A) (sub : d ≤ s.Node)
     (hx : W.Compatible d A x) (hy : W.Compatible d A y) :
@@ -157,14 +182,14 @@ theorem star_ok (f : s.IsFace F) (a : s.Valid rw A) :
   obtain ⟨q⟩ := sequence f
   exact (w.solution q a).1
 
-theorem solved (f : s.IsFace F) (a : s.Valid rw A) :
+public theorem isLimit (f : s.IsFace F) (a : s.Valid rw A) :
     W.IsLimit (Star s.Node F) A ((W.sections s).X F A)
       (fun G => (W.sections s).res F G A) :=
   IsLimit.congr (w.star_ok f a) sections_X_eq (fun _ g => sections_res_eq g.1)
 
-theorem mono_large (l : s.Large F P A) (a : s.Valid rw A) :
+public theorem res_mono (l : s.Large F P A) (a : s.Valid rw A) :
     ((W.sections s).res F P A).Mono := by
-  have L := w.solved l.face a
+  have L := w.isLimit l.face a
   rw [Arr.mono_iff, (L.on ⟨l.point.node, l.refines⟩).src]
   intro x hx e
   have cl := w.closed a (fun _ g => g.1) (L.compatible x) (L.compatible 0)
@@ -175,16 +200,32 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Grid
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 
-public theorem volumeTheory [HMat.RegionTheory] : VolumeTheory where
-  exists_tests f :=
-    let ⟨q⟩ := Exhaust.sequence f
-    ⟨{
-      test := fun n => equations (q.stage n)
-      threshold := q.threshold
-      M := q.M
-      d := q.d
-      valid := fun _ => Equations.valid fun _ g => (q.star g).1
-      estimate := fun w a => (w.solution q a).2 }⟩
+namespace Exhaust.Sequence
+open Sheet Filter Topology
+variable {k : Kinds} {s : Shape k} {F : Face} (q : Sequence s F)
+
+/-- The finite kernel test at one stage of the exhaustion. -/
+public def test (n : ℕ) : ResTest := equations (q.stage n)
+
+public theorem valid (n : ℕ) : (q.test n).Valid s.Node :=
+  Equations.valid fun _ g => (q.star g).1
+
+variable {T : Tower} {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
+  {W : Grid T C} {rw : Bool} {m : ℝ} {A : HMat ℕ}
+
+public theorem tendsto (w : W.IsGrid s rw m) (ha : s.Valid rw A)
+    : Tendsto (fun n => (q.test n).len W A) atTop (𝓝 (W.vol s F A)) :=
+  (w.solution q ha).2.1
+
+public theorem lower (w : W.IsGrid s rw m) (ha : s.Valid rw A) {n} (hn : q.threshold A ≤ n)
+    : W.vol s F A ≤ (q.test n).len W A :=
+  (w.solution q ha).2.2.1 _ hn
+
+public theorem len_bound (w : W.IsGrid s rw m) (ha : s.Valid rw A) (n)
+    : (q.test n).len W A ≤ m * (q.M * (1 + ‖A‖) ^ q.d) :=
+  (w.solution q ha).2.2.2 _
+
+end Exhaust.Sequence
 
 /-! ## Action on sections -/
 
@@ -218,7 +259,7 @@ theorem Raised.eval {u v} (r : Raised W s F A B u v) (g : Star s.Node F G) (x : 
 
 namespace IsGrid
 
-variable [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [HMat.RegionTheory]
+variable [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
   (w : W.IsGrid s rw m)
 
 local notation "V" => Grid.sections W s
@@ -273,8 +314,8 @@ theorem raised_res (f : s.IsFace F) (g : s.IsFace G) (r : G.Refines F) (a : s.Va
   have sub : Star s.Node G ≤ Star s.Node F := fun _ h => ⟨h.1, h.2.trans r⟩
   by_cases gn : s.Node G
   · rw [W.sections_X gn, W.sections_res gn]
-    exact ⟨(w.solved f a).on ⟨gn, r⟩, fun _ h =>
-      (w.solved f a).res ⟨gn, r⟩ (sub _ h) h.2⟩
+    exact ⟨(w.isLimit f a).on ⟨gn, r⟩, fun _ h =>
+      (w.isLimit f a).res ⟨gn, r⟩ (sub _ h) h.2⟩
   have fn : ¬ s.Node F := fun h => gn (h.of_refines g r)
   have defn : (V).res F G A =
       (W.starCone s.Node G A).lift (Star s.Node G) (W.starCone s.Node F A).X
@@ -296,14 +337,14 @@ theorem raised_laws [T.BasicLaws] : (V).Laws (s.all rw) := by
     | mark f a l hx => exact (w.raise_mark f a l hx).on
     | res f g r a => exact (w.raised_res f g r a).1
   refine Laws.of_anchor (s.all_closed rw) typed (N := s.Node) w.toLaws (V).res
-    (fun _ _ _ f g r a => (w.solved f a).on ⟨g,r⟩)
+    (fun _ _ _ f g r a => (w.isLimit f a).on ⟨g,r⟩)
     (fun _ _ _ _ f g r a p => (w.raise_d f a p).square ⟨g,r⟩)
     (fun _ _ _ _ _ f g r a l hx => (w.raise_mark f a l hx).square ⟨g,r⟩)
     (fun _ _ _ _ f g h r u a => (w.raised_res f g r a).2 ⟨h,u⟩) ?_
   intro F A f a _ _ _ o p eq
   apply o.ext p
   intro x _
-  refine (w.solved f a).ext (o.apply_mem x) (p.apply_mem x) (fun _ i => ?_)
+  refine (w.isLimit f a).ext (o.apply_mem x) (p.apply_mem x) (fun _ i => ?_)
   rw [← Arr.comp_apply, eq i.1 i.2, Arr.comp_apply]
 
 theorem raised_kills : (V).KillsMembers (s.all rw) := by
@@ -312,8 +353,8 @@ theorem raised_kills : (V).KillsMembers (s.all rw) := by
   have r := w.raise_d f a t
   obtain ⟨P, l⟩ := Shape.IsFace.exists_large f b
   have node : Star s.Node F P := ⟨l.point.node,l.refines⟩
-  have on := (w.solved f b).on node
-  apply (w.mono_large l b).inj _ (Cut.zero_mem _)
+  have on := (w.isLimit f b).on node
+  apply (w.res_mono l b).inj _ (Cut.zero_mem _)
   · rw [r.eval node, w.mem l.point.node a t (l.subset m), Ob.zero_apply, map_zero]
   · rw [on.src]; exact r.on.apply_mem x
 
@@ -330,7 +371,7 @@ theorem raised_pullback {D E : HMat ℕ} {i j u v r t x y}
   · apply (u'.on.comp i'.on).ext (v'.on.comp j'.on)
     intro z _
     rw [Arr.comp_apply, Arr.comp_apply]
-    refine (w.solved f e).ext (u'.on.apply_mem _) (v'.on.apply_mem _) (fun G g => ?_)
+    refine (w.isLimit f e).ext (u'.on.apply_mem _) (v'.on.apply_mem _) (fun G g => ?_)
     rw [u'.eval g, i'.eval g, v'.eval g, j'.eval g,
       ← Arr.comp_apply, (pb g.1).comm, Arr.comp_apply]
   · rw [Arr.mono_iff, Arr.src_pair, i'.on.src]
@@ -338,17 +379,17 @@ theorem raised_pullback {D E : HMat ℕ} {i j u v r t x y}
     rw [← map_zero (r.pair t).run, i'.on.pair_apply j'.on, i'.on.pair_apply j'.on,
       Ob.zip_eq_iff (i'.on.apply_mem _) (j'.on.apply_mem _)
         (i'.on.apply_mem _) (j'.on.apply_mem _)] at zero
-    refine (w.solved f a).ext hz (Cut.zero_mem _) (fun G g => ?_)
+    refine (w.isLimit f a).ext hz (Cut.zero_mem _) (fun G g => ?_)
     have mem z : (V).res F G A z ∈ (i G).src.full := by
-      rw [(i'.node g.1).src]; exact ((w.solved f a).on g).apply_mem z
+      rw [(i'.node g.1).src]; exact ((w.isLimit f a).on g).apply_mem z
     apply (pb g.1).inj (mem _) (mem _)
     · rw [← i'.eval g, ← i'.eval g, zero.1]
     · rw [← j'.eval g, ← j'.eval g, zero.2]
   · intro m n hm hn eq
     rw [u'.on.src] at hm
     rw [v'.on.src] at hn
-    have lb := w.solved f b
-    have ld := w.solved f d
+    have lb := w.isLimit f b
+    have ld := w.isLimit f d
     have lift_node G (g : Star s.Node F G) : ∃ z, z ∈ (i G).src.full ∧
         i G z = (V).res F G B m ∧ j G z = (V).res F G D n := by
       apply (pb g.1).lift_el
@@ -367,14 +408,14 @@ theorem raised_pullback {D E : HMat ℕ} {i j u v r t x y}
           gz G g, gz H h, (ld.compatible n).res g h ref]
       rw [(i'.node h.1).src]
       exact on.apply_mem _
-    obtain ⟨p, hp, ep⟩ := (w.solved f a).lift cz
+    obtain ⟨p, hp, ep⟩ := (w.isLimit f a).lift cz
     rw [i'.on.src]
     refine ⟨p, hp, lb.ext (i'.on.apply_mem p) hm (fun G g => ?_),
       ld.ext (j'.on.apply_mem p) hn (fun G g => ?_)⟩
     · rw [i'.eval g, ep g, ez G g]
     · rw [j'.eval g, ep g, gz G g]
 
-theorem raised_regular [T.BasicLaws] : (V).Regular (s.all rw) := by
+public theorem sections_regular [T.BasicLaws] : (V).Regular (s.all rw) := by
   have d := s.all_closed rw
   apply w.raised_kills.regular d w.raised_laws
   · intro F f A p q a hp hq alt
@@ -393,11 +434,5 @@ theorem raised_regular [T.BasicLaws] : (V).Regular (s.all rw) := by
       (fun _ g => w.markLex g a h hs pencil)
 
 end IsGrid
-
-public theorem sectionsTheory [HMat.RegionTheory] : SectionsTheory where
-  spec w := {
-    regular := w.raised_regular
-    limit := w.solved
-    mono := w.mono_large }
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Grid

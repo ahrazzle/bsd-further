@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Moments
@@ -70,8 +71,7 @@ lemma re_crossing {tr : Nat.Primes → ℤ} {R : Rotation B G} (hR : R.Trace tr)
 variable (w v : Wave)
 
 /-- Directed interval of overlap on translation. -/
-def inter (y : ℝ) : Set ℝ :=
-  w.I ∩ Ioo (v.left - y) (v.right - y)
+def inter (y : ℝ) : Set ℝ := w.I ∩ Ioo (v.left - y) (v.right - y)
 
 lemma mem_inter {y t : ℝ} :
     t ∈ inter w v y ↔ t ∈ w.I ∧ t+y ∈ v.I := by
@@ -99,7 +99,6 @@ lemma harmonic_overlap (hG : G.Full) (g : G) :
   rw [w.integral_harmonic_mul hG, inner_right_mul w.q v.q (g : ℍ)]
   simp [y, Z.s, QGroup.inv_coe_eq_star]
 
-
 lemma overlap_wave (hG : G.Full) (x : Z G) :
     overlap (w.profile G) (v.profile G) x =
       len w v x.t * (Real.exp (-x.t/2) / (w.L * v.L)) *
@@ -126,7 +125,6 @@ lemma overlap_wave (hG : G.Full) (x : Z G) :
     integral_indicator (measurableSet_inter ..), setIntegral_const, smul_eq_mul, len,
     harmonic_overlap w v hG]
 
-
 lemma integral_overlap_twist (hG : G.Full) (z : Z G) :
     ∫ x, overlap (w.profile G) (v.profile G) (twist x z) ∂G.haar =
       len w v z.t * (Real.exp (-z.t/2) / (w.L * v.L)) *
@@ -152,7 +150,7 @@ lemma avgSave_wave {tr : Nat.Primes → ℤ} {R : Rotation B G} (hG : G.Full) (h
 
 /-- Four-corner difference on intervals of waves w and v, evaluated at time differences. -/
 def rect (f : ℝ → ℝ) : ℝ :=
-  f (w.right-v.left) - f (w.right-v.right) - f (w.left-v.left) + f (w.left-v.right)
+  f (w.right - v.left) - f (w.right - v.right) - f (w.left - v.left) + f (w.left - v.right)
 
 lemma rect_add (f g : ℝ → ℝ) :
     rect w v (fun x => f x + g x) = rect w v f + rect w v g := by

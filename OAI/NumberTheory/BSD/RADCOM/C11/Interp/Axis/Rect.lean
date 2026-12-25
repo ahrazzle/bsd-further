@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Surface
 
@@ -35,15 +36,13 @@ lemma rect_pull (d) (i c) :
   · intro j _ ne
     rw [Line.pull_zsmul, ← Line.pull_comp, across ne, pull_theta_tor, smul_zero]
 
-
 section
 variable {Λ : Type}
 
 /-- A uniform rectangle threshold. -/
 structure Long (T : Λ → BMat) (b : ℕ) : Prop where
   one_le : 1 ≤ b
-  well (t : Λ) {d : Size} (hd : ∀ i, b ≤ d i) :
-    Well T (thetaMat (rect d - T t)) (rect d - T t)
+  well (t : Λ) {d : Size} (hd : ∀ i, b ≤ d i) : Well T (thetaMat (rect d - T t)) (rect d - T t)
 
 open Filter
 
@@ -96,11 +95,9 @@ lemma high_test (A : BMat) (b : ℕ) {w : BVec}
 
 end
 
-def axL (A : BMat) (i : Fin 2) (c : Γ) (n : ℕ) : Line M :=
-  n • theta - adj (anchor i c) (dir i) A
+def axL (A : BMat) (i : Fin 2) (c : Γ) (n : ℕ) : Line M := n • theta - adj (anchor i c) (dir i) A
 
-def axD (A : BMat) (i : Fin 2) (n : ℕ) : ℤ :=
-  n - qval A (dir i)
+def axD (A : BMat) (i : Fin 2) (n : ℕ) : ℤ := n - qval A (dir i)
 
 lemma ax_pull (d A i c) :
     (thetaMat (rect d - A)).pull (path (anchor i c) (dir i)) =
@@ -150,7 +147,7 @@ lemma ax_sep (i c) {n} (hn : b ≤ n) {S : Finset Γ} (hc : S.card = n) (t) :
   h.curve_sep _ (dir_prim i) (ax_twist (h.symm t) ..)
     (hb.ax_pos hn i t) t (by rw [axD, sub_add_cancel, hc])
 
-variable [GaugeOp.SecService]
+variable [C11EC.PathFacts]
 
 lemma ax_perfect (i c) {n} (hn : b ≤ n) (t) :
     Perfect sel (h.ax i c n t) (Large T (dir i) (axD (T t) i n))

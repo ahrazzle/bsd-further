@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.EN.Circuit
 public import OAI.NumberTheory.HeckeWeil.EN.Value
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -216,11 +215,6 @@ lemma chord (h' : Emit x' f y') (r : I) :
 lemma dil [Conical G] (t : ℝ) : Emit (dil t x) f (dil t y) := by
   rw [← dil_max_zero t x, ← dil_max_zero t y,
     ← disp_eq_zero, disp_dil _ _ _ (le_max_right ..), h.disp, mul_zero]
-
-lemma act (p : Gate A C) : Emit (p.act x) (f ∘ₑ p.symm.val) y := by
-  rw [← disp_eq_zero, disp_act,
-    show (f ∘ₑ p.symm.val) ∘ₑ p.val = f from by funext; simp]
-  exact h.disp
 
 lemma fst (z : G C) : Emit (x ⊗ₑ z) (f ∘ₑ Value.fst _ _) y :=
   (disp_eq_zero ..).mp ((disp_fst ..).trans h.disp)

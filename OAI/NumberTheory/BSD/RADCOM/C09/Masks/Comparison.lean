@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Fan
@@ -43,10 +44,11 @@ def select (d : ℝ → ℝ → W.G.Cut) (j : J) := d (p.l j) (p.r j)
 def trial (T : Kernel W G) (d : ℝ → ℝ → W.G.Cut) (M : W.G.Cut) (C : J → W.G.Cut) :=
   len (v.play T (p.select d) M C)
 
-/-- True pressure, using opposite domain with shift z and
-the corresponding scale. -/
-def target (M : W.G.Cut) (C : J → W.G.Cut) (t : ℝ) (z : Z G) :=
-  p.value z.R v.obj (v.domain M z) C t
+/--
+True pressure, using opposite domain with shift z and
+the corresponding scale.
+-/
+def target (M : W.G.Cut) (C : J → W.G.Cut) (t : ℝ) (z : Z G) := p.value z.R v.obj (v.domain M z) C t
 
 variable [L.Ready] (a : Reel R T n)
 
@@ -79,8 +81,6 @@ private lemma cap_late [SoftHard.Service.{0}]
     hz.eventually (eventually_all.mpr fun j => eventually_light (hc j))]
   exact fun t => p.cap_le v a hm _
 
-variable [C08.AlgebraTheory]
-
 omit [Fintype J] in
 private lemma rank_eq (hm : W.Reg v.obj M) (hc : ∀ j, W.Reg v.obj (C j)) :
     p.trial v T a.mask M C =
@@ -90,7 +90,7 @@ private lemma rank_eq (hm : W.Reg v.obj M) (hc : ∀ j, W.Reg v.obj (C j)) :
   rw [a.net_diag v he]
   exact a.len_play v p hm.le (fun j => (hc j).le)
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [C08.StarTheory.{0}]
+variable [W.Scaled] [R.Law] [R.HasTapes]
 
 omit [Fintype J] in
 private lemma cap_tendsto (hL : L.Normal R) (hx : W.Bundle v.X)

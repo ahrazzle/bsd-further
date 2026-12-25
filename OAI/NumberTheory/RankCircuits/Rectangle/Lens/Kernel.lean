@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Lens.Sight
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open HX
 
@@ -33,7 +33,7 @@ lemma fourth_slits :
 
 lemma ker_Hi_above {e : ℕˢ} (l : (s.t + t.t / p.num^k) * p.log ≤ₐ[z.G.v] z.fare p e) :
     (z.rowPower t p .canon e).range ≤ (z.sightHi s t p).ker := by
-  obtain ⟨g,c,a⟩ := h.slit_high_above
+  obtain ⟨g, c, a⟩ := h.slit_high.1
   exact (z.rowPower_anti h.has h.high z.valid_canon
     (e := g) (by trop)).trans
       ((z.marks_power h.has h.high z.valid_canon g).le h.marks_Hi
@@ -41,7 +41,7 @@ lemma ker_Hi_above {e : ℕˢ} (l : (s.t + t.t / p.num^k) * p.log ≤ₐ[z.G.v] 
 
 lemma ker_Hi_below {e : ℕˢ} (l : z.fare p e ≤ₐ[z.G.v] (s.t - t.t / p.num^k) * p.log) :
     (z.sightHi s t p).ker ≤ (z.rowPower t p .canon e).range := by
-  obtain ⟨g,c,a⟩ := h.slit_high_below
+  obtain ⟨g, c, a⟩ := h.slit_high.2
   exact (h.marks_Hi.le (z.marks_power h.has h.high z.valid_canon g)
     (Wind.mono _ (a.trans le_sup_right))).trans
       (z.rowPower_anti h.has h.high z.valid_canon (by trop))

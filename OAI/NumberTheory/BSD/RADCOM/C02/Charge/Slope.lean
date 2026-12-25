@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Counters
 
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Charge
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.RankCircuits Bose Aero
 open Real Matrix
-
 
 variable {S : Type} {t : ℝ} (u : Arch S t)
 variable {p : S} {X : Type} [Finite X] {L : Layout S X} {f : X → ℝ}

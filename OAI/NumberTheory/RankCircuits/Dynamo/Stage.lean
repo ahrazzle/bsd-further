@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Prefix
@@ -8,12 +9,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA hiding Solo
 open Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
-set_option synthInstance.maxSize 4096
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
 
-variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (D : Instrument E V)
+variable {G : Scale} [Fact (topS ≤ G)] {A : Arena G} [A.BoxCompact] {E : EC.Env} {V : A.Obj}
+variable (D : Instrument E V)
 
 /-- Activation stage on fuel f from X. -/
 def stage (f : Fuel) (X : V.Pt) :=
@@ -27,7 +28,7 @@ def single (r : Row) (x : Solo) (X : V.Pt) :=
   D.run Zoom.final 0 (.one r x.time) X x.site
 
 def duoseg (r : Row) (y : Duo) (X : V.Pt) :=
-  (D.single r y.a X).seg (D.single r y.b X) (ρ y.ratio)
+  (D.single r y.a X).seg (D.single r y.b X) (G.res y.ratio)
 
 open Classical in
 /-- Move according to a command, with i the pulse axis. -/
@@ -36,16 +37,16 @@ def advance (i : Marker) (c : Cmd) (X : V.Pt) :=
     D.pulse c.row c.time i (D.stage (.one c.row c.time) X)
   else D.duoseg c.row c.duo X
 
-@[legal] theorem legal_stage : Legal (@stage A _ E V) := by unfold stage; legal
-@[legal] theorem legal_pulse : Legal (@pulse A _ E V) := by unfold pulse; legal
-@[legal] theorem legal_single : Legal (@single A _ E V) := by unfold single; legal
+@[legal] theorem legal_stage : Legal (@stage G _ A _ E V) := by unfold stage; legal
+@[legal] theorem legal_pulse : Legal (@pulse G _ A _ E V) := by unfold pulse; legal
+@[legal] theorem legal_single : Legal (@single G _ A _ E V) := by unfold single; legal
 
-@[legal] theorem legal_duoseg : Legal (@duoseg A _ E V) := by
+@[legal] theorem legal_duoseg : Legal (@duoseg G _ A _ E V) := by
   change Legal (fun (D : Instrument E V) r (y : Duo) X =>
-    (D.single r y.a X).seg (D.single r y.b X) (topS.res' y.ratio (by trop)))
+    (D.single r y.a X).seg (D.single r y.b X) (G.res' y.ratio (by trop)))
   legal
 
-@[legal] theorem legal_advance : Legal (@advance A _ E V) := by unfold advance; legal
+@[legal] theorem legal_advance : Legal (@advance G _ A _ E V) := by unfold advance; legal
 
 variable (i : Marker) (r : Row) (X Y : V.Pt)
 
@@ -58,7 +59,7 @@ theorem single_last {t} (h : |t| ≤ horizon) :
   D.single_mk r X h _
 
 theorem duoseg_mk (x y) {u} (p : 0 ≤ u) (q : u ≤ 1) :
-    D.duoseg r (.mk x y u) X = (D.single r x X).seg (D.single r y X) (ρ u) := by
+    D.duoseg r (.mk x y u) X = (D.single r x X).seg (D.single r y X) (G.res u) := by
   simp [duoseg,Duo.ratio_mk x y p q]
 
 @[simp] theorem duoseg_duo (x : Solo) :
@@ -88,8 +89,8 @@ theorem pulse_d (t) : (D.pulse r t i X).d (D.pulse r t i Y) ≤ X.d Y := by
     ((D.cost (.pulse r t i)).stable .unary).d (fun _ => X) (fun _ => Y)
 
 theorem duoseg_d (y) : (D.duoseg r y X).d (D.duoseg r y Y) ≤ X.d Y := by
-  have p : 0 ≤ ρ y.ratio := by rtrop
-  have q : ρ y.ratio ≤ 1 := by rtrop
+  have p : 0 ≤ G.res y.ratio := by rtrop
+  have q : G.res y.ratio ≤ 1 := by rtrop
   refine (Pt.d_seg_diag _ _ _ _ p q).trans ?_
   cash [D.single_d r X Y y.a,D.single_d r X Y y.b]
 

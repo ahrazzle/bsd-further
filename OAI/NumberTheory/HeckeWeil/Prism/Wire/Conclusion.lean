@@ -13,13 +13,8 @@ variable {R : Type} [Fintype R] [Nonempty R]
 variable (v : Studio R)
 
 /-- Universal comparison constant. -/
-def universal := 26 + 2 * readingC + 2 * moment
+def universal := 42 + 2 * (10 + 3 * tiltError) * moment
 
-lemma universal_nonneg : 0 ≤ universal := by
-  unfold universal
-  linarith [readingC_nonneg, moment_nonneg]
-
-variable [WidthRules] [SaleAPI] [Price.ScoreRules] [Law.VolRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 lemma wire_pair (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
@@ -29,7 +24,7 @@ lemma wire_pair (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y
   have w : v.W ≤ v.b := le_mul_of_one_le_right pos.le v.D_one
   unfold universal
   linarith [v.range P pos hx hy, v.readout_le hx hy,
-    mul_le_mul_of_nonneg_right t pos.le, mul_le_mul_of_nonneg_right w readingC_nonneg]
+    mul_le_mul_of_nonneg_right t pos.le, w]
 
 lemma wire :
     |V (R := R) P v.a - quoteAt v.a √v.L| ≤ universal * v.b := by
@@ -40,18 +35,5 @@ lemma wire :
     simp [b, ← e]
   · rw [abs_le]
     constructor <;> linarith [v.wire_pair P pos v.self v.home, v.wire_pair P pos v.home v.self]
-
-instance wireAPI : WireAPI where
-  vol_sub_call := by
-    refine ⟨2 * universal, mul_nonneg (by norm_num) universal_nonneg, ?_⟩
-    intro R fin ne P a
-    let := Fintype.ofFinite R
-    let v : Studio R := ⟨a⟩
-    have h := v.wire P
-    rw [V, quote_call] at h
-    refine h.trans_eq ?_
-    unfold b D L d
-    rw [v.W_eq]
-    ring
 
 end OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio

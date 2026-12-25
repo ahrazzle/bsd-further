@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
@@ -92,17 +93,24 @@ structure Lex : Prop extends Domain F.supp F.dom, F.Act where
 structure Ex : Prop extends F.Lex where
   epi {u d s t} : u ∈ F.dom → d.On F.supp → d.Step → T.Pencil d s t → (F.row u d s t).Epi
 
+/-- Along each axis some pencil satisfies `P` from every width of the domain. -/
+def Axes (P : HMat ℕ → HMat ℕ → T.A → T.A → Prop) : Prop :=
+  ∀ ⦃i⦄, i ∈ F.supp → ∃ (q : ℚ) (s t : T.A), 0 < q ∧ T.Pencil (q • HMat.diagId {i}) s t ∧
+    ∀ u ∈ F.dom, P u (q • HMat.diagId {i}) s t
+
+variable {F} in
+theorem Axes.imp {P Q : HMat ℕ → HMat ℕ → T.A → T.A → Prop} (h : F.Axes P)
+    (hPQ : ∀ {u d s t}, u ∈ F.dom → P u d s t → Q u d s t) : F.Axes Q := fun _ hi =>
+  let ⟨q, s, t, hq, hp, hj⟩ := h hi
+  ⟨q, s, t, hq, hp, fun u hu => hPQ hu (hj u hu)⟩
+
 /-- On-grid input sufficient to complete to Lex on all widths. -/
 structure RawLex : Prop extends Grid F.supp F.dom, F.Act where
-  exists_lex {i} : i ∈ F.supp →
-    ∃ (q : ℚ) (s t : T.A), 0 < q ∧ T.Pencil (q • HMat.diagId {i}) s t ∧
-    ∀ u, u ∈ F.dom → F.LexAt u (q • HMat.diagId {i}) s t
+  exists_lex : F.Axes F.LexAt
 
 /-- On-grid input sufficient to complete to Ex on upper closure. -/
 structure RawEx : Prop extends Grid F.supp F.dom, F.Act where
-  exists_ex {i} : i ∈ F.supp →
-    ∃ (q : ℚ) (s t : T.A), 0 < q ∧ T.Pencil (q • HMat.diagId {i}) s t ∧
-    ∀ u, u ∈ F.dom → F.ExAt u (q • HMat.diagId {i}) s t
+  exists_ex : F.Axes F.ExAt
 
 /-- Transformation on D (typically used with `D ⊆ F.dom ∩ G.dom`). -/
 structure HomOn (a : HMat ℕ → C.Arr) (D : Set (HMat ℕ)) : Prop where

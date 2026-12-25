@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Base
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.BaseRaw
@@ -19,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Alias
 
 open Sheet
 
-theorem provideBase [Strictifier] [FreeReplacement] [Reflection] : Base where
+theorem provideBase [FreeReplacement] [Reflection] : Base where
   aliasing {V W} _ _ _ _ H := by
     obtain ⟨G, _, _, _, _, _, p, _, _, _, _, _, _, h, _, _, _, _, fib, α, a⟩ :=
       FreeReplacement.aliasing H.g
@@ -33,8 +34,8 @@ theorem provideBase [Strictifier] [FreeReplacement] [Reflection] : Base where
 
     -- Section from triangle lift (using H.g composed identity).
     obtain ⟨q, _, _, _, _, e, -⟩ :=
-      a.lift (Map.Trans.refl (H.g.comp V.G.idMap))
-        (Map.Trans.isId_refl _).isIso (Map.Trans.monoidal_refl _)
+      a.lift (Map.Trans.refl (H.g.comp V.G.idMap)) (Map.Trans.isId_refl _).isIso
+        (Map.Trans.monoidal_refl _)
     obtain ⟨O, strict, rawMap, o, eqv⟩ := raw_base p q e
     let F := rawMap.changeG p o
     have : F.c.IsEquiv := eqv

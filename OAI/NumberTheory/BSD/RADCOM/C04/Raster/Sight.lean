@@ -19,7 +19,6 @@ open OAI.NumberTheory.HeckeWeil.AR Filter Topology First OAI.NumberTheory.ShaFin
 
 variable {s : Study} {x : TI} {β : ℝ} {B : Box}
 
-
 private lemma divide_gate {t u β δ : ℝ} (h : δ ≤ (u - t) / β) (r v : ℝ) :
     (r - u - v) / β + δ ≤ (r - t - v) / β :=
   (add_le_add le_rfl h).trans_eq (by ring)
@@ -69,7 +68,7 @@ end Study
 namespace Hatch
 variable (h : Hatch s x)
 
-lemma map_strict [ProjectionAPI] {m : s.Mesh} (hm : s.MeshOK m)
+lemma map_strict {m : s.Mesh} (hm : s.MeshOK m)
     (t : ℝ) (f : ℝ → ∀ i, (s.sourceAt i).L (h.wide i))
     (hd : ∀ u, t < u → ∀ᶠ i in s.U,
       (h.drop i).map (f u i) = strictCut (s.meshAt m i) u) :
@@ -87,7 +86,8 @@ lemma scale_le (i) (C : Set (s.tape i).Color) :
     (h.page i).dim.ratio_nonneg
 
 /-- Levelwise mask readout in the residual. -/
-@[expose] def atLevel (B : Box) (c : Find.Color s.E) (a : s.Patch) (β t : ℝ) : h.Y.L :=
+@[expose]
+def atLevel (B : Box) (c : Find.Color s.E) (a : s.Patch) (β t : ℝ) : h.Y.L :=
   h.Y.cone.lim (fun i => a.level (h.page i) (s.p.w x) B (colorsOf _ c) β (B.h - t))
 
 variable [GeometryAPI] {a : s.Patch} {q : s.Addr}
@@ -115,7 +115,7 @@ private lemma eventually_small (q : s.Addr) {b} (hb : 0 < b) :
   exact ((ho.neg.add s.tendsto_slack).eventually_le_const (by simpa)).and
     ((ho.add s.tendsto_slack).eventually_le_const (by simpa))
 
-lemma map_profile [ProjectionAPI] (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E)
+lemma map_profile (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E)
     (hq : q.Test) (ha : q.Attached h.r a) (hb : 0 < β) {t} (ht : 0 ≤ t) :
     h.p.map (strictCut (s.profile B c q β) t) = h.atLevel B c a β t := by
   have hw' := hw.trans h.width_le

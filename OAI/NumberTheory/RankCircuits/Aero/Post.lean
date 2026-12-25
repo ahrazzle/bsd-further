@@ -9,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Issue
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 variable {S K A B C : Type} [Field K] {P : Market S K}
@@ -19,8 +20,7 @@ variable [CommSemiring C] [Algebra K C]
 variable {X Y : Type} {L : Layout S X} {M : Layout S Y} {f : X → A} {g : Y → A}
 
 /-- Post an asset on a layout, no scores. -/
-def post (P : Market S K) (L : Layout S X) (f : X → A) : Asset P A :=
-  mint P (baseDev L f)
+def post (P : Market S K) (L : Layout S X) (f : X → A) : Asset P A := mint P (baseDev L f)
 
 lemma post_eq (e : X ≃ Y) (he : L.Local M e) (hf : ∀ x, f x = g (e x)) :
     post P L f = post P M g :=
@@ -37,7 +37,6 @@ lemma post_add (L : Layout S X) (M : Layout S Y) (f : X → A) (g) :
   unfold post
   rw [← mint_prod]
   exact mint_eq (.refl _) (fun _ _ _ h => h) (fun _ => rfl) (fun _ => zero_add _)
-
 
 lemma post_sum {I : Type} [Fintype I] {X : I → Type}
     (L : ∀ i, Layout S (X i)) (f : ∀ i, X i → A) :
@@ -63,7 +62,6 @@ lemma post_kernel [Fintype X] [Fintype Y] (G : X × Y → K)
   asset_le fun R => by
     rw [post, post, run_mint, run_mint]
     exact P.kernel G hp hc hg R
-
 
 lemma post_forward [Fintype X] [Finite Y] (G : X × Y → K)
     (hp : (L.prod M).Pure G) (hc : ∀ p, P.v (G p) ≤ 1)

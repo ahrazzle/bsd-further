@@ -11,8 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.W
 
 open Filter Topology Real
 
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-  [NormedAlgebra (Cp p) A]
+variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
 -- For scalar facts not involving A
 local notation "pW" => (p.val : W p A)
@@ -55,7 +54,6 @@ private lemma continuous_delta : Continuous (delta p (A := A)) := by
   refine continuous_pi fun i => ?_
   show Continuous fun x : ℤ → A => (p.val : Cp p)⁻¹ • (x i - x (i + -1)^ p.val)
   fun_prop
-
 
 private lemma ghost_limit (f : ℕ → W p A)
     (hf : ∀ n : ℕ, pW ^ n ∣ f (n+1) - f n) :

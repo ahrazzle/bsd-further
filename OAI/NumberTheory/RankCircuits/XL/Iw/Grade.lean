@@ -11,13 +11,14 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
 /-- Commutation on graded. -/
 def Grade (D : ι → End ℤ_[p] H) : Prop :=
-  ∀ ⦃d x⦄, Cool D d x → ∀ i j, Cool D (d-3) (D i (D j x) - D j (D i x))
+  ∀ ⦃d x⦄, Cool D d x → ∀ i j, Cool D (d - 3) (D i (D j x) - D j (D i x))
 
 lemma Cool.trans {z : H} (hxy : Cool D d (x-y)) (hyz : Cool D d (y-z)) :
     Cool D d (x-z) := by
@@ -46,8 +47,7 @@ lemma Grade.perm (gr : Grade D) (hx : Cool D d x) (e : l.Perm l') :
     rwa [e1.length_eq]
 
 /-- Symbol operator (only canonical at leading degree). -/
-def ink (D : ι → End ℤ_[p] H) (a : Multiset (Option ι)) : End ℤ_[p] H :=
-  word D a.toList
+def ink (D : ι → End ℤ_[p] H) (a : Multiset (Option ι)) : End ℤ_[p] H := word D a.toList
 
 @[simp] lemma ink_zero (D : ι → End ℤ_[p] H) : ink D 0 = 1 := by simp [ink]
 

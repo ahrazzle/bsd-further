@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Loud
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -20,7 +20,7 @@ variable {J : Stencil C F G} {L : Desk C I G}
 open Virtual Chip Filter Theater Sheet
 
 variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v : K →+* P}
-variable {W : World S v α} {T : Theater S v α}
+variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
 
@@ -71,7 +71,7 @@ lemma tone_fixed (s : N.Fine) :
 
 lemma old_shape (i) : D.old i u =
     helm (T.showAt u) (L.U i) ((T.showAt u).value 0 (.leaf (D.f i))) :=
-  World.value_cut _ _ _ _
+  XWorld.value_cut _ _ _ _
 
 lemma diff_shape (i) : D.diff i u = D.old i u - D.share i u := by
   unfold diff share
@@ -90,9 +90,9 @@ lemma pass_full : T.Passes (Full L D.f) u ↔ ∀ i, High L.d (D.old i u) := by
 lemma old_chord (j) :
     (T.showAt u).value 0 (song J L D.f j) =
       chord (edges J L j) (fun i => D.old i u) := by
-  have z : (T.showAt u).value 0 (.leaf 0) = 0 := by simp [World.value,Room.eval]
-  rw [song,read_total _ _ z (World.value_add _ _)]
-  exact Finset.sum_congr rfl (fun _ _ => World.value_mul _ _ _ _)
+  have z : (T.showAt u).value 0 (.leaf 0) = 0 := by simp [XWorld.value,Room.eval]
+  rw [song,read_total _ _ z (XWorld.value_add _ _)]
+  exact Finset.sum_congr rfl (fun _ _ => XWorld.value_mul _ _ _ _)
 
 lemma pass_ask : T.Passes (Ask J L D.f) u ↔
     ∀ j, High (J.h j.1) (helm (T.showAt u) (J.Z j)
@@ -141,8 +141,8 @@ lemma sound {c : Cage J.D} (le : c.ignite D.w ≤ u.1) (unit : ∀ i k, ‖D.f i
   old i := by
     rw [old_shape]
     apply High.cut _ (L.win i).cell
-    rw [High,neg_zero,Real.exp_zero,World.value,Room.eval]
-    exact World.norm_leaf _ _ _ 1 zero_le_one (unit i)
+    rw [High,neg_zero,Real.exp_zero,XWorld.value,Room.eval]
+    exact XWorld.norm_leaf _ _ _ 1 zero_le_one (unit i)
   tone s := (sw_high le _).cut (N.win s).cell
   weave s := (sw_cut le s).symm.trans ((N.x s).view ((T.showAt u).action 0) (T.sw D.w s u))
 

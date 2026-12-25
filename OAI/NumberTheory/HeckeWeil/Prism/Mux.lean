@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Feature
@@ -11,8 +12,7 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 variable {S A : Type}
 
 /-- Binary switch relation. -/
-def sr {α β : Type} (r : α → α → Prop) (s : β → β → Prop) :
-    α ⊕ β → α ⊕ β → Prop
+def sr {α β : Type} (r : α → α → Prop) (s : β → β → Prop) : α ⊕ β → α ⊕ β → Prop
   | .inl x, .inl y => r x y
   | .inr x, .inr y => s x y
   | _, _ => False
@@ -20,8 +20,7 @@ def sr {α β : Type} (r : α → α → Prop) (s : β → β → Prop) :
 namespace Feature
 
 /-- Sites to see switch. -/
-def lamps (F G : Feature S A) (s : Finset S) : Set S :=
-  F.v.supp ∪ G.v.supp ∪ s
+def lamps (F G : Feature S A) (s : Finset S) : Set S := F.v.supp ∪ G.v.supp ∪ s
 
 /-- Switch observations. -/
 def panels (F G : Feature S A) (s : Finset S) : View S (F.X ⊕ G.X) where

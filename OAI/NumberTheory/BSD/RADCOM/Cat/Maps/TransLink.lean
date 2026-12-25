@@ -39,10 +39,6 @@ theorem cmp_eq {a : D.Arr} (t : a.src = l.tgt)
   apply l.isIso.epi.cancel (by wt) (by wt)
   rw [cmp_iso, e]
 
-@[wt] theorem iso_cmp (h : l.src = m.src) (i : (η.app l.src).Iso) : (η.cmp l m).Iso := by
-  rw [cmp]
-  wt
-
 theorem cmp_natural (h : l.src = m.src) (_h' : l'.src = m'.src)
     (t : f :ₒ l.src ⟶ l'.src) :
     m.arr m' f ⊚ η.cmp l m = η.cmp l' m' ⊚ l.arr l' f := by
@@ -133,24 +129,6 @@ theorem cmp : η.cmp l m = l.tgt.id := by
   rwₒ [id_comp]
   exact p.iso
 
-theorem app : η.app l.src = m.iso.inv ⊚ l.iso := by
-  have := p.src
-  rwₒ [p.iso, ← comp_assoc, Iso.inv_comp, id_comp]
-
-theorem iso_app : (η.app l.src).Iso := by
-  have := p.tgt
-  rw [p.app]
-  wt
-
-theorem left (p' : η.Rel l' m) : l = l' :=
-  Link.ext (p.src.trans p'.src.symm) (by rw [p.iso, p'.iso, p.src, p'.src])
-
-theorem right (p' : η.Rel l m') : m = m' := by
-  apply Link.ext (p.src.symm.trans p'.src)
-  exact p.iso_app.epi.cancel (by rw [tgt_app, Link.src_iso, p.src])
-    (by rw [tgt_app, Link.src_iso, p'.src])
-    (p.iso.symm.trans p'.iso)
-
 theorem arr (p' : η.Rel l' m') (t : f :ₒ l.src ⟶ l'.src) :
     l.arr l' f = m.arr m' f := by
   have := p.tgt
@@ -228,8 +206,6 @@ include d i
 theorem rel_pull : η.Rel (η.pull m) m :=
   ⟨src_pull d i, by rwₒ [src_pull, pull, iso_linkOf]⟩
 
-@[wt] theorem tgt_pull : (η.pull m).tgt = m.tgt := (rel_pull d i).tgt
-
 end
 
 theorem IsIso.rel_pull (k : η.IsIso) (d : F.Dom m.src) : η.Rel (η.pull m) m :=
@@ -250,14 +226,10 @@ theorem rel_send : η.Rel l (η.send l) := by
   refine ⟨(src_send i).symm, ?_⟩
   rwₒ [send, iso_linkOf _ (η.dom l.dom), comp_assoc, Iso.inv_comp, comp_id]
 
-@[wt] theorem tgt_send : (η.send l).tgt = l.tgt := (rel_send i).tgt.symm
 end
 
 theorem IsIso.rel_send (k : η.IsIso) (l : F.Link) : η.Rel l (η.send l) :=
   Trans.rel_send (k _ l.dom)
-
-theorem Rel.pull (p : η.Rel l m) : η.pull m = l :=
-  (rel_pull (p.src ▸ l.dom) (p.src ▸ p.iso_app)).left p
 
 /-- F-model on G's output at X, if in domain and component is iso. -/
 def link (η : F.Trans G) (X : C.Ob) : F.Link :=

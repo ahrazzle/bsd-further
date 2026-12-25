@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Pile
 
@@ -14,7 +15,7 @@ variable {a : Shape (t.g r)}
 
 open Flow (Test)
 
-def Stage.rise (t : Stage) (i : t.Row) : ℝ := 5 * (2*t.N - i.val)
+def Stage.rise (t : Stage) (i : t.Row) : ℝ := 5 * (2 * t.N - i.val)
 
 lemma Stage.rise_nn (t : Stage) (i : t.Row) : 0 ≤ t.rise i := by
   unfold rise

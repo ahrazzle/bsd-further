@@ -32,7 +32,6 @@ private lemma low_of_bound {X Y : Mold} {M : X.Mat Y} {c : ℝ} {v : Abs (some p
   rw [dsq, mul_comm c]
   exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right he.le) (sq_nonneg _)
 
-variable [FrameAPI]
 variable {ι : Type} [Fintype ι] {d : HMat ℕ} {m : LitMult E}
   {c : ι → HMat ℕ} {t : ι → LitMult E}
 
@@ -80,8 +79,6 @@ private lemma loc (S : Zone p) (ha : A.PD s) (hb : B.PD s) (hm : Adm (B-A) m) :
   obtain ⟨x, h⟩ := hm
   have i := (Kit.mul ha hb h).2
   simpa [Bill.atRP_apply] using i.pays.low i.based v
-
-variable [Curve.WidthRank]
 
 private lemma special (p : Nat.Primes) (hh : 0 ≤ h)
     (ha : A.PD s) (hb : B.PD s) (hm : Adm (B-A) m) :
@@ -140,7 +137,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.HFrame
 private lemma act (W : Coh) [W.Coords] (E : Curve) (A B m) :
     W.act E A B m = W.hsend E A B (mul m) := rfl
 
-public theorem horizontalAPI [FrameAPI] [Kit] [BandBasis] [Curve.WidthRank] :
+public theorem horizontalAPI [Kit] :
     Coh.HorizontalAPI where
   neutral_horiz := fun W _ E => neutral_horiz W E
   r_horiz := fun W _ E => r_horiz W E

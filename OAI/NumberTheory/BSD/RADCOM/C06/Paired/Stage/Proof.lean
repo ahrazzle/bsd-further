@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
@@ -50,32 +49,25 @@ lemma high_split {p : Finset Pos} {A : HMat ℕ} (ha : A ∈ high p) :
   exact ⟨B,C,f,e ▸ high,e ▸ le⟩
 
 section
-variable {T : Tower} {h : Color} {W : Coh} {P : GoodSet}
-  [W.Coords] [W.RRegular P] {v : VMark T h W P} {K : ℝ}
-  [T.Laws] [T.Levels] [T.Bridge]
-  {k : Chamber} {p : Finset Pos} {A : HMat ℕ}
-  {r : Nat.Primes}
+variable
+  {T : Tower} {h : Color} {W : Coh} {P : GoodSet} [W.Coords] [W.RRegular P]
+  {v : VMark T h W P} {K : ℝ} [T.Laws] [T.Levels] [T.Bridge]
+  {k : Chamber} {p : Finset Pos} {A : HMat ℕ} {r : Nat.Primes}
 
 section
 variable (v k p r)
 
-abbrev base :=
-  v.vertex (zAxes p) (.tape k.B.mass)
+abbrev base := v.vertex (zAxes p) (.tape k.B.mass)
 
-abbrev tape :=
-  (base v k p).over (zone v k p p)
+abbrev tape := (base v k p).over (zone v k p p)
 
-abbrev shadow (A : HMat ℕ) :=
-  (shine k r (family v p A)).comap (kernel v k p p A)
+abbrev shadow (A : HMat ℕ) := (shine k r (family v p A)).comap (kernel v k p p A)
 
-abbrev expanded :=
-  (tape v k p).pull (marks p) (k.frame p) 0
+abbrev expanded := (tape v k p).pull (marks p) (k.frame p) 0
 
-abbrev finalTape :=
-  (expanded v k p).over (high p)
+abbrev finalTape := (expanded v k p).over (high p)
 
-def finalShadow (A : HMat ℕ) :=
-  shadow v k p r (k.expand p A + 0)
+def finalShadow (A : HMat ℕ) := shadow v k p r (k.expand p A + 0)
 end
 
 omit [T.Laws] [T.Levels] in
@@ -84,8 +76,7 @@ lemma tape_obj (v : VMark T h W P) (k : Chamber) (p A) :
   change (family v p (_+0)).T _ = _
   rw [add_zero]; rfl
 
-variable [W.TorComplete] [VMark.PECTheory] [VMark.JointTheory]
-  (S : Session v p K)
+variable [W.TorComplete] [VMark.PECTheory] [VMark.JointTheory] (S : Session v p K)
 include S
 
 lemma tape_sound (k : Chamber) :
@@ -141,8 +132,8 @@ lemma shadow_read (g : k.Good) (hr : r ∈ P) (ha : A ∈ high p) :
   exact (congrArg (· / k.unit p) e).trans
     (measure_eq S g (Finset.Subset.refl p) ar).symm
 
-variable [Coh.HorizontalAPI] [Pen.Steps]
-  [Coh.HJetAPI] [JetLaw] [LoomTheory] [PacketRF.Pricing] [PairedThm.{0,1}]
+variable
+  [Coh.HorizontalAPI] [Pen.Steps] [Coh.HJetAPI] [JetLaw] [LoomTheory] [PacketRF.Pricing]
   {k : ℕ → Chamber}
 
 lemma clearing {L : Filter ℕ} (w : Chamber.Shrinks L k) (hr : r ∈ P) :
@@ -178,10 +169,10 @@ lemma displays [W.Dense] [W.Trimmed] [W.Monster] [W.Scaled] [ClearTheory]
 end
 
 public theorem proveTheory
-    [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair]
-    [LoomTheory] [PairedThm.{0,1}] [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw]
-    [SlotTheory] [PacketRF.Pricing] [Pen.Steps] [ClearTheory] :
-    StageTheory where
+    [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair] [LoomTheory]
+    [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw] [SlotTheory] [PacketRF.Pricing] [Pen.Steps]
+    [ClearTheory]
+    : StageTheory where
   stage S w := ⟨series S w, displays S w⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Paired.Stage

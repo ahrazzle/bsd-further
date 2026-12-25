@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Cuts
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Reach
@@ -26,7 +27,7 @@ lemma stiff {x y : F} (nx : x ≠ 0) (hx : x ∈ R) (hy : y ∈ R)
   cancel a ha h := by
     have : a / x ∈ R := c.mem.mpr ⟨by silk [c.safe,c.le], fun v hv => by
       obtain ⟨b,hb,e⟩ := mem_mul_atom.mp h
-      mist only [congrArg v e,disjoint v hv,c.bound hv ha,c.bound hv hb]⟩
+      cash only [congrArg v e,disjoint v hv,c.bound hv ha,c.bound hv hb]⟩
     silk
 
 lemma affine_patch {u b : F} (hu : u ∈ K) (nu : u ≠ 0)
@@ -41,12 +42,12 @@ lemma affine_patch {u b : F} (hu : u ∈ K) (nu : u ≠ 0)
   have le := c.le
   have box := c.box
   let I := Span.ofPred (fun s => s ∈ R ∧ ∃ f ∈ K, ok s f)
-    ⟨zero_mem _,0,zero_mem _,fun _ _ _ _ => by rw [zero_mul,sub_zero]; mist only⟩ (by
+    ⟨zero_mem _,0,zero_mem _,fun _ _ _ _ => by rw [zero_mul,sub_zero]; cash only⟩ (by
       rintro x y ⟨hx,f,hf,h⟩ ⟨hy,g,hg,k⟩
       refine ⟨sub_mem hx hy,f-g,sub_mem hf hg,fun v hv a ha => ?_⟩
       have : Mist.Ultra v := ⟨c.ultra v hv⟩
       rw [sub_mul, sub_sub_sub_comm]
-      mist only [h v hv a ha,k v hv a ha])
+      cash only [h v hv a ha,k v hv a ha])
   have mi (s) : s ∈ I ↔ s ∈ R ∧ ∃ f ∈ K, ok s f := Span.mem_ofPred
   have i : Pocket R I := by
     refine ⟨Span.mul_le.mpr ?_,fun _ h => ((mi _).mp h).1⟩
@@ -54,7 +55,7 @@ lemma affine_patch {u b : F} (hu : u ∈ K) (nu : u ≠ 0)
     obtain ⟨hs,f,hf,h⟩ := (mi _).mp hs
     refine (mi _).mpr ⟨box.mul_mem hr hs,r*f,by silk,fun v hv a ha => ?_⟩
     rw [mul_assoc, ← mul_sub]
-    mist only [c.bound hv hr,h v hv a ha]
+    cash only [c.bound hv hr,h v hv a ha]
   suffices 1 ≤ I by
     obtain ⟨_,f,hf,h⟩ := (mi _).mp (Span.one_le.mp this)
     exact ⟨f,hf,by simpa only [ok,one_mul] using h⟩
@@ -67,9 +68,9 @@ lemma affine_patch {u b : F} (hu : u ∈ K) (nu : u ≠ 0)
   obtain ⟨r,off⟩ := den.mul hs ht
   refine off (le ((mi _).mpr ⟨r,s*t*f,by silk [c.le],fun v hv a ha => ?_⟩))
   by_cases inc : v ∈ incident V (surround R m)
-  · rw [← mul_sub]; mist only [k v inc a ha,c.bound hv r]
+  · rw [← mul_sub]; cash only [k v inc a ha,c.bound hv r]
   · have : Mist.Ultra v := ⟨c.ultra v hv⟩
-    mist only [nu,sf v hv inc,tb v hv inc,bound v hv a ha,
+    lcash only [v.pos nu,sf v hv inc,tb v hv inc,bound v hv a ha,
       c.bound hv hs.1,c.bound hv ht.1]
 
 end OAI.NumberTheory.RankCircuits.XL.Fiber

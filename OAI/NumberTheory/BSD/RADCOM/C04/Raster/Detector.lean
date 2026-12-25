@@ -54,11 +54,17 @@ private structure Screen (I : Band) (k : ℕ) where
 
 attribute [instance] Screen.small
 
-private def screen (k : ℕ) : Screen d.band k := Classical.choice (by
-  obtain ⟨ι, hf, f, h, h'⟩ := d.band.exists_subdivision_fine
-    (div_pos (one_div_pos.mpr (tall_pos k)) (tall_pos k))
-  exact ⟨⟨ι, fun b => ⟨f b, tall k, (tall_pos k).le⟩, h, fun _ => rfl,
-    fun b => (le_div_iff₀' (tall_pos k)).mp (h' b)⟩⟩)
+private def screen (k : ℕ) : Screen d.band k :=
+  Classical.choice (by
+    obtain ⟨ι, hf, f, h, h'⟩ :=
+      d.band.exists_subdivision_fine (div_pos (one_div_pos.mpr (tall_pos k)) (tall_pos k))
+    exact ⟨⟨
+      ι,
+      fun b => ⟨f b, tall k, (tall_pos k).le⟩,
+      h,
+      fun _ => rfl,
+      fun b => (le_div_iff₀' (tall_pos k)).mp (h' b)
+    ⟩⟩)
 
 private lemma usable {w} (hw : 0 < w) :
     ∀ᶠ k in atTop, ∀ b, ((d.screen k).box b).mass ≤ w := by
@@ -66,23 +72,20 @@ private lemma usable {w} (hw : 0 < w) :
     spread_top_real).eventually_le_const hw] with k hk
   exact fun b => ((d.screen k).size b).trans hk
 
-private def slope (k : ℕ) (a : d.ι k) : ℝ :=
-  d.charge k a / tall k
+private def slope (k : ℕ) (a : d.ι k) : ℝ := d.charge k a / tall k
 
-private def zoom (k : ℕ) (a : d.ι k) : ℝ :=
-  tall k ^ 2 / d.slope k a
+private def zoom (k : ℕ) (a : d.ι k) : ℝ := tall k ^ 2 / d.slope k a
 
-private def sensor (w : ℝ) (k n : ℕ) (a : d.ι k) (b : (d.screen k).cell) :
-    (s.source n).X w :=
-  dil (d.slope k a) ((s.spray k).plate (s.source n) w
-    ((d.screen k).box b) Set.univ (d.q k a) (d.zoom k a))
+private def sensor (w : ℝ) (k n : ℕ) (a : d.ι k) (b : (d.screen k).cell) : (s.source n).X w :=
+  dil (d.slope k a)
+    ((s.spray k).plate (s.source n) w ((d.screen k).box b) Set.univ (d.q k a) (d.zoom k a))
 
-private def mesh : s.Mesh := fun k n =>
-  pond (fun a => pond (d.sensor s.p.W k n a))
+private def mesh : s.Mesh := fun k n => pond (fun a => pond (d.sensor s.p.W k n a))
 
 def field : OAI.NumberTheory.ShaFiniteness.F s.L := s.read d.mesh
 
-@[expose] def cut : s.L := strictCut d.field 0
+@[expose]
+def cut : s.L := strictCut d.field 0
 
 variable {d}
 
@@ -122,8 +125,8 @@ variable (d)
 private def threshold (k) (a : d.ι k) (t u : ℝ) : ℝ :=
   (d.charge k a - t - d.slope k a * u) / tall k ^ 2
 
-private abbrev strip (i : s.Ω) (w : ℝ) (a : d.ι (s.k i))
-    (b : (d.screen (s.k i)).cell) (t : ℝ) : (s.sourceAt i).L w :=
+private abbrev strip (i : s.Ω) (w : ℝ) (a : d.ι (s.k i)) (b : (d.screen (s.k i)).cell) (t : ℝ)
+    : (s.sourceAt i).L w :=
   strictCut (d.sensor w (s.k i) (s.n i) a b) t
 
 variable {d}
@@ -150,11 +153,8 @@ private lemma strip_stencil (hd : d.Valid) {i : s.Ω} {w : ℝ} (a b)
   rw [he, strip, sensor, strictCut_dil hp]
   exact s.stencil_panel hw _ hs (hd.zoom_pos _ a) (div_nonneg ht hp.le)
 
-private def marks (d : Detector s) (h : Hatch s x) (i : s.Ω) (t : ℝ) :
-    (h.page i).L (s.p.w x) :=
+private def marks (d : Detector s) (h : Hatch s x) (i : s.Ω) (t : ℝ) : (h.page i).L (s.p.w x) :=
   ⨆ a, ⨆ b, (h.down i).map (d.strip i (h.wide i) a b t)
-
-variable [ProjectionAPI]
 
 private lemma expose_marks (hd : d.Valid) (h : Hatch s x) :
     h.p.map d.cut = ⨆ t > 0, h.Y.cone.lim (fun i => d.marks h i t) := by
@@ -194,7 +194,7 @@ lemma Valid.kill (hd : d.Valid) (h : Hatch s x)
 
 variable {B : Box}
 
-omit [GeometryAPI] [ProjectionAPI] in
+omit [GeometryAPI] in
 private lemma named (hd : d.Valid) (h : Hatch s x) (a : ∀ k, d.ι k → s.Patch)
     (ha : ∀ k j, (d.q k j).Attached h.r (a k j)) :
     ∀ᶠ i in s.U, ∀ j, s.IsNamed i (a (s.k i) j) :=
@@ -202,7 +202,7 @@ private lemma named (hd : d.Valid) (h : Hatch s x) (a : ∀ k, d.ι k → s.Patc
     (fun k => eventually_all.mpr (fun j =>
       s.mask_eventually ((hd.test k j).attached (ha k j))))
 
-omit [GeometryAPI] [ProjectionAPI] in
+omit [GeometryAPI] in
 private lemma eventually_room (hd : d.Valid) (x : TI) {T : ℝ}
     (hc : ∀ᶠ k in atTop, ∀ j, s.bill x.1 k (d.q k j) + T ≤ d.charge k j)
     (B : Box) {t e : ℝ} (he : t < T - e) :

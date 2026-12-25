@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Play
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Hearth.Play
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Instrument
 open Tally NSA Igneous Hearth Growth ScaleSeq Arena

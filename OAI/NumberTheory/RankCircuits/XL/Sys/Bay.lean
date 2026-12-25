@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Packet
@@ -11,10 +12,12 @@ open Nat (Primes)
 open North Gal Module Filter
 open scoped Topology
 
-/-- An anchored localization.
+/--
+An anchored localization.
 
 The field `seed` is used for trace labels, not as a matrix-normalized lift.
-In particular `seed.bar` needn't literally be `anchor.bar`. -/
+In particular `seed.bar` needn't literally be `anchor.bar`.
+-/
 structure Bay (p : Primes) where
   anchor : Anchor p
   seed : GRep p

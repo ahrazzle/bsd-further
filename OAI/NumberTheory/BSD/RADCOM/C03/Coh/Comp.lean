@@ -9,30 +9,27 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Ext
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
-open Sheet
 
 variable {U W V Z : Coh} [U.Strict] [W.Strict] [V.Strict] [Z.Strict]
 
 theorem ext' {F G : W.Map V} (hc : F.c = G.c) (hg : F.g = G.g) : F = G := by
   rcases F with @⟨c, g, ct, cp, cs, cs', gt, gp, gs, gs', _⟩
   rcases G with @⟨d, h, dt, dp, ds, ds', ht, hp, hs, hs', _⟩
-  cases hc; cases hg
+  cases hc
+  cases hg
   have ec := Sheet.Map.Sym.unique_strict cs ds cs'.toStrictMul ds'.toStrictMul
   have eg := Sheet.Map.Sym.unique_strict gs hs gs'.toStrictMul hs'.toStrictMul
   have pc := Sheet.Map.PP.unique cp dp
   have pg := Sheet.Map.PP.unique gp hp
-  cases ec; cases eg; cases pc; cases pg
+  cases ec
+  cases eg
+  cases pc
+  cases pg
   rfl
 
-theorem ext {F G : W.Map V}
-    (hc : ∀ f, F.c.arr f = G.c.arr f)
-    (hg : ∀ f, F.g.arr f = G.g.arr f) :
-    F = G :=
+theorem ext {F G : W.Map V} (hc : ∀ f, F.c.arr f = G.c.arr f) (hg : ∀ f, F.g.arr f = G.g.arr f)
+    : F = G :=
   ext' (Sheet.Map.ext_total hc) (Sheet.Map.ext_total hg)
-
-theorem Over.g_eq {F : W.Map V} {g : W.G.Map V.G}
-    [g.Total] [g.PP] (h : F.Over g) : F.g = g :=
-  Sheet.Map.ext_total h.arr
 
 /-- Identity. -/
 def id (W : Coh) [W.Strict] : W.Map W where
@@ -55,23 +52,5 @@ def comp (G : W.Map V) (F : U.Map W) : U.Map V where
   d _ := (G.d _).trans (F.d _)
   bundle h := G.bundle (F.bundle h)
   roof _ := (congrArg G.c.arr (F.roof _)).trans (G.roof _)
-
-variable (W)
-
-@[simp] theorem id_c_ob (x) : (id W).c.ob x = x := rfl
-@[simp] theorem id_c_arr (x) : (id W).c.arr x = x := rfl
-@[simp] theorem id_c_cut (x) : (id W).c.cut x = x := rfl
-@[simp] theorem id_g_ob (x) : (id W).g.ob x = x := rfl
-@[simp] theorem id_g_arr (x) : (id W).g.arr x = x := rfl
-@[simp] theorem id_g_cut (x) : (id W).g.cut x = x := rfl
-
-variable {W} (H : V.Map Z) (G : W.Map V) (F : U.Map W)
-
-@[simp] theorem comp_c_ob (x) : (G.comp F).c.ob x = G.c.ob (F.c.ob x) := rfl
-@[simp] theorem comp_c_arr (x) : (G.comp F).c.arr x = G.c.arr (F.c.arr x) := rfl
-@[simp] theorem comp_c_cut (x) : (G.comp F).c.cut x = G.c.cut (F.c.cut x) := rfl
-@[simp] theorem comp_g_ob (x) : (G.comp F).g.ob x = G.g.ob (F.g.ob x) := rfl
-@[simp] theorem comp_g_arr (x) : (G.comp F).g.arr x = G.g.arr (F.g.arr x) := rfl
-@[simp] theorem comp_g_cut (x) : (G.comp F).g.cut x = G.g.cut (F.g.cut x) := rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Map

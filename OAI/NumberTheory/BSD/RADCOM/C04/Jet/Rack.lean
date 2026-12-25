@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Slot
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Base
@@ -18,7 +19,6 @@ variable {ι : Type} (s : Shape ι)
 /-- Valid jet coordinates at internal scale `n`. -/
 structure Valid : Prop where
   pos (i) : 0 < s.span i
-  dvd (i) : ∀ᶠ k in limFilter, 8 ∣ s.deg k i
   tendsto (i) : Tendsto (fun k => (s.deg k i : ℝ) / n k) limFilter (𝓝 (s.span i))
 
 variable {s}
@@ -36,13 +36,11 @@ lemma Valid.tendsto_deg (hs : s.Valid) (i : ι) :
 variable (s) [Fintype ι]
 
 /-- Normalized non-degree contribution to coordinate count. -/
-def slack (M : WeightPlan) (k : ℕ) : ℝ :=
-  (s.aux k : ℝ) * n k ^ Fintype.card ι / M.val k
+def slack (M : WeightPlan) (k : ℕ) : ℝ := (s.aux k : ℝ) * n k ^ Fintype.card ι / M.val k
 
 variable [DecidableEq ι]
 
-def ratio (M : WeightPlan) (k : ℕ) : ℝ :=
-  (Fintype.card (s.slot k).idx : ℝ) / M.val k
+def ratio (M : WeightPlan) (k : ℕ) : ℝ := (Fintype.card (s.slot k).idx : ℝ) / M.val k
 
 lemma ratio_eq (M : WeightPlan) (k : ℕ) :
     s.ratio M k = s.slack M k * ∏ i, ((s.deg k i : ℝ) / n k) := by
@@ -56,8 +54,7 @@ lemma tendsto_ratio {M : WeightPlan} {u : ℝ}
     Tendsto (s.ratio M) limFilter (𝓝 (u * ∏ i, s.span i)) :=
   (h.mul (tendsto_finsetProd _ fun i _ => h' i)).congr fun k => (s.ratio_eq M k).symm
 
-def Bd (M : WeightPlan) : Prop :=
-  ∃ C : ℝ, ∀ᶠ k in limFilter, s.ratio M k ≤ C
+def Bd (M : WeightPlan) : Prop := ∃ C : ℝ, ∀ᶠ k in limFilter, s.ratio M k ≤ C
 
 lemma bd_of_tendsto {M : WeightPlan} {u : ℝ} (h : Tendsto (s.ratio M) limFilter (𝓝 u)) :
     s.Bd M :=
@@ -79,11 +76,12 @@ abbrev dim : Dim M where
 lemma dim_ratio {u : ℝ} (h : Tendsto (r.ratio M) limFilter (𝓝 u)) : r.dim.ratio = u :=
   tendsto_nhds_unique r.dim.tendsto_ratio h
 
-instance : Inhabited (Rack M ι) :=
-  ⟨{ span := fun _ => 0
-     deg := fun _ _ => 0
-     aux := fun _ => 0
-     bd := ⟨0, Eventually.of_forall fun k => by simp [Shape.ratio, Shape.slot]⟩ }⟩
+instance : Inhabited (Rack M ι) := ⟨{
+  span := fun _ => 0
+  deg := fun _ _ => 0
+  aux := fun _ => 0
+  bd := ⟨0, Eventually.of_forall fun k => by simp [Shape.ratio, Shape.slot]⟩
+}⟩
 
 end Rack
 

@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Inspection
+public import OAI.NumberTheory.RankCircuits.SQ.Passage
 public import OAI.NumberTheory.RankCircuits.SQ.Carrier
 
 @[expose] public section
@@ -9,10 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
-
-variable [PlaceAPI]
 
 /-- Smaller SQ setup for downstream use. -/
 structure Post (z : Archive) (k : SQ.Setup z.main) : Prop where
@@ -28,7 +26,6 @@ theorem vbPost (z : Archive) : Post z z.vb :=
 
 variable {z : Archive} {k : SQ.Setup z.main} {s : Slot} {g : Scale}
 
-omit [PlaceAPI] in
 lemma regular_slot (hs : s.Good gS) : Regular s.mu := by trop
 
 namespace Post
@@ -50,14 +47,12 @@ lemma base : k.base = z.fixture.base := by rw [r.same]
 
 end Post
 
-omit [PlaceAPI] in
 lemma allowance_mod (le : QS 4400 ≤ g) (hs : s.Good g) : g.Mod (allowance s) := by trop
 
 variable {o : Output z}
 namespace Dawn
 variable (d : Dawn o)
 include d
-variable [SQ.Passage]
 
 theorem base_budget (hs : s.Good pin) (u) :
     - ((z.main.slot s 0 z.fixture.base).d ((o.Y s).cut u)).val ≤ₐ[pin.v] allowance s := by
@@ -89,7 +84,7 @@ theorem post_base_mod (r : Post z k) (hs : s.Good k.f) (u) :
 theorem post_budget_eq (r : Post z k) (hs : s.Good k.f) (u) :
     ((k.body s 0).d ((o.Y s).cut u)).val =ₐ[k.f.v]
       ((z.main.slot s 0 k.base).d ((o.Y s).cut u)).val :=
-  k.body_strong hs k.f.mod_zero
+  k.body_strong hs
     ((d.stable (good_pin (r.good hs)) u).weaken (r.small.trans gS_pin.le))
     (d.post_base_mod r hs u)
 

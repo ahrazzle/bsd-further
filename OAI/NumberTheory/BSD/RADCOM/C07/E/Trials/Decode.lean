@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Cell
@@ -9,14 +10,14 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.ProjectorDefs
 
 The concrete outputs (`Cell.mask`, `Cell.proj`, `Cell.law`) are deterministic
 functions of the cell, defined using epsilon choice for a joint measure and phase
-satisfying moment identities. The `Decoder` service asserts properties of these
-functions for good cells.
+satisfying moment identities. Properties of these functions
+for good cells are proved in `Cell.Good.decoded` and `Cell.Match.simultaneous`.
 -/
 
 @[expose] public section
 
 open MeasureTheory Set Filter
-open scoped Quaternion RealInnerProductSpace symmDiff
+open scoped Quaternion RealInnerProductSpace Topology symmDiff
 
 noncomputable section
 
@@ -80,10 +81,11 @@ def model : Model := Classical.epsilon c.Laws
 
 def μ : Measure Ω := c.model.μ
 
-def Represents (E : Set Ω) (X : C.Cut) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ e, c.μ.real (event e ∆ E) < ε ∧ dist (c.kern e) X < ε
+/-- Expressions whose events approximate `E` in measure. -/
+def near (E : Set Ω) : Filter Expr := comap (fun e => c.μ.real (event e ∆ E)) (𝓝 0)
 
-def cut (E : Set Ω) : C.Cut := Classical.epsilon (c.Represents E)
+/-- Extension by continuity of the kernel map from expressions to the events they approximate. -/
+def cut (E : Set Ω) : C.Cut := limUnder (c.near E) c.kern
 
 def maskEvent (M : Set Zraw) : Set Ω :=
   (fun ω => (c.model.label ω).1) ⁻¹' M
@@ -132,10 +134,7 @@ structure Decoded : Prop where
   proj_compl {M} (h : MeasurableSet M) : c.proj Mᶜ = c.host.id - c.proj M
   proj_inter {M N} (h : MeasurableSet M) (h' : MeasurableSet N) :
     c.proj (M ∩ N) = c.proj M ⊚ c.proj N
-  map_kern {M} (h : MeasurableSet M) (e : Expr) :
-    (c.proj M).map (c.kern e) ≤ c.kern e
   finite : IsFiniteMeasure c.law
-  bounded : ∃ K : Set Sample, IsCompact K ∧ ∀ᵐ s ∂c.law, s ∈ K
   base_law : MeasurePreserving base c.law (volume.restrict (rect c.box))
   len_proj {M} (h : MeasurableSet M) :
     len (c.proj M) = c.ρ * c.law.real (Prod.fst ⁻¹' M)
@@ -174,14 +173,5 @@ structure Match (c : Cell C) (c' : Cell D) (R : Expr → Expr → Prop) (l u : �
         ∀ i s, R (success ⟨a, e, l⟩ i s) (success ⟨b, e+u, l⟩ i s)
 
 end Cell
-
-/-- Decoding theorem. -/
-class Decoder : Prop where
-  decoded {C : Sheet} [C.Length] [C.Complete] {c : Cell C} (hc : c.Good) : c.Decoded
-  simultaneous {C D : Sheet} [C.Length] [C.Complete] [D.Length] [D.Complete]
-      {c : Cell C} {c' : Cell D} (hc : c.Good) (hc' : c'.Good)
-      {R l u} (hm : c.Match c' R l u) {M} (h : MeasurableSet M) :
-    (c.mask M, c'.mask M) ∈
-      closure ((fun p : Expr × Expr => (c.kern p.1, c'.kern p.2)) '' {p | R p.1 p.2})
 
 end OAI.NumberTheory.BSD.RADCOM.Trials

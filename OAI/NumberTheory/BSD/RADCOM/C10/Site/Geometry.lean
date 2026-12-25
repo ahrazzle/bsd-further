@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Word
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Site geometry
@@ -142,10 +142,11 @@ theorem U_U : (U C).adj * U C = 1 := by
   exact fun _ _ h => congrArg Prod.fst h
 
 theorem E_B : (E C).adj * B C = 0 := by
-  unfold B; hmat [E_U C]
+  unfold B; simp only [qmat_simp, E_U C]
 
 theorem P_B : (P C).mat.adj * B C = (R C).adj := by
-  unfold B; hmat [P_mat C, U_U C]
+  rw [P_mat C]; unfold B; simp only [qmat_simp, QMat.mul_assoc, U_U C]
+  module
 
 private theorem pair_at (b b' : Bool) :
     QMat.select (fun i : C => (i, b)) * (HMat.blockDiag (fun _ : C => x0)).mat *
@@ -166,20 +167,30 @@ variable {C}
 theorem E_pull (S : HMat C) : (X S).pull (E C) = (8 : ℝ) • 1 := by
   have h : (E C).adj * (HMat.blockDiag (fun _ : C => x0)).mat * E C = (8 : ℝ) • (1 : QMat C C) := by
     simpa [E] using pair_at C false false
-  unfold X; hmat [h, E_B C]
+  unfold X
+  apply HMat.ext
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (E_B C)]
+  simpa [QMat.mul_assoc] using h
 
 theorem EP (S : HMat C) : (E C).adj * (X S).mat * (P C).mat = R C := by
   have h : (E C).adj * (HMat.blockDiag (fun _ : C => x0)).mat * U C =
       (2 : ℝ) • (1 : QMat C C) := by
     simpa [E, U] using pair_at C false true
-  rw [P_mat]; unfold X; hmat [h, E_B C]
+  rw [P_mat]; unfold X
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (E_B C),
+    QMat.mul_assoc3_of_eq h]
+  module
 
 theorem P_pull (S : HMat C) :
     1 + (X S).pull (P C).mat = S.pull (R C) := by
   have h : (U C).adj * (HMat.blockDiag (fun _ : C => x0)).mat * U C =
       (8 : ℝ) • (1 : QMat C C) := by
     simpa [U] using pair_at C true true
-  rw [P_mat]; unfold X base B; hmat [h, Radj_mul C, U_U C]
+  rw [P_mat]; unfold X base B
+  apply HMat.ext
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq h, Radj_mul C,
+    QMat.mul_assoc_of_eq (U_U C)]
+  module
 
 variable {D : Type} [Fintype D]
 
@@ -201,7 +212,7 @@ theorem X_select (e : D ↪ C) (S : HMat C) :
     (X S).select (post.repeatEmb e).anc = X (S.select e) := by
   classical
   have h : (base C).select e = base D := by
-    unfold base; hmat [QMat.select_mul_adj e.injective]
+    unfold base; apply HMat.ext; simp only [qmat_simp, QMat.select_mul_adj e.injective]
   rw [X, X, HMat.add_select]
   congr 1
   · apply HMat.ext_apply

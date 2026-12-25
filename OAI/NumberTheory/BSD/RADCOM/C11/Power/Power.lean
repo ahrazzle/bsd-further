@@ -13,23 +13,21 @@ Peeling the head: the power filtration is literally the lex product
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open Finset
 
-variable {C : Sheet} [C.Tensor] {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
-  {e : J ⊕ K ≃ I}
+variable {C : Sheet} [C.Tensor] {I J K : Type} [Fintype I] [Fintype J] [Fintype K] {e : J ⊕ K ≃ I}
 
 namespace Stack
 variable {γ : I → Type*} [∀ i, Finite (γ i)] (s : ∀ i, C.Stack (γ i))
 
-theorem tensors_unique [Unique I] :
-    tensors s = (s default).reindex (Equiv.piUnique γ) := by
-  refine Stack.ext (funext fun _ => ?_) ?_ (funext fun _ => ?_) (funext fun _ => ?_) <;>
-    simp [univ_unique]
+theorem tensors_unique [Unique I] : tensors s = (s default).reindex (Equiv.piUnique γ) := by
+  refine Stack.ext (funext fun _ => ?_) ?_ (funext fun _ => ?_) (funext fun _ => ?_)
+    <;> simp [univ_unique]
 
-theorem tensors_good (h : GoodSplit e) :
-    tensors s =
-      ((tensors fun j => s (e (.inl j))).tensor
-        (tensors fun k => s (e (.inr k)))).reindex (splitPi e γ) := by
-  refine Stack.ext (funext fun _ => ?_) ?_ (funext fun _ => ?_) (funext fun _ => ?_) <;>
-    simp [h.ten]
+theorem tensors_good (h : GoodSplit e)
+    : tensors s
+      = ((tensors fun j => s (e (.inl j))).tensor (tensors fun k => s (e (.inr k)))).reindex
+        (splitPi e γ) := by
+  refine Stack.ext (funext fun _ => ?_) ?_ (funext fun _ => ?_) (funext fun _ => ?_)
+    <;> simp [h.ten]
 
 end Stack
 
@@ -37,17 +35,16 @@ namespace Slice
 
 theorem lexList_singleton (s : C.Slice) : lexList [s] = s := by rw [lexList]; simp
 
-theorem lexList_unique [Unique I] (s : I → C.Slice) :
-    lexList (univ.toList.map s) = s default := by
+theorem lexList_unique [Unique I] (s : I → C.Slice) : lexList (univ.toList.map s) = s default := by
   rw [univ_unique, toList_singleton, List.map_singleton, lexList_singleton]
 
-theorem lexList_good [Nonempty K] (s : I → C.Slice) (h : GoodSplit e) :
-    lexList (univ.toList.map s) =
-      (lexList (univ.toList.map fun j => s (e (.inl j)))).lex
+theorem lexList_good [Nonempty K] (s : I → C.Slice) (h : GoodSplit e)
+    : lexList (univ.toList.map s)
+      = (lexList (univ.toList.map fun j => s (e (.inl j)))).lex
         (lexList (univ.toList.map fun k => s (e (.inr k)))) := by
   obtain ⟨_⟩ := Fintype.card_eq_one_iff_nonempty_unique.mp h.card
-  rw [h.list, List.map_append, List.map_map, List.map_map,
-    univ_unique, toList_singleton, List.map_singleton, List.singleton_append, lexList]
+  rw [h.list, List.map_append, List.map_map, List.map_map, univ_unique, toList_singleton,
+    List.map_singleton, List.singleton_append, lexList]
   simp [univ_nonempty.ne_empty, lexList_singleton, Function.comp_def]
 
 end Slice
@@ -61,36 +58,32 @@ theorem power_base : (f.power I).base = (univ.ten fun _ : I => f.base) := rfl
 theorem power_stack : (f.power I).stack = f.stack.word I := rfl
 theorem thin_base : (f.thin I).base = (univ.ten fun _ : I => f.base) := rfl
 
-theorem power_unique [Unique I] :
-    f.power I = f.reindex (Equiv.piUnique _) := by
+theorem power_unique [Unique I] : f.power I = f.reindex (Equiv.piUnique _) := by
   refine Fil.ext ?_ (funext fun x => ?_) (Stack.tensors_unique _)
   · simp [power_base, univ_unique]
   · exact Slice.lexList_unique _
 
-theorem thin_unique [Unique I] :
-    f.thin I = f.reindex (Equiv.piUnique _) := by
+theorem thin_unique [Unique I] : f.thin I = f.reindex (Equiv.piUnique _) := by
   refine Fil.ext ?_ (funext fun x => ?_) (Stack.tensors_unique _)
   · simp [thin_base, univ_unique]
   · simp [thin, univ_unique]
 end
 
-theorem power_good [Nonempty K] (h : GoodSplit e) :
-    f.power I = ((f.power J).lex (f.power K)).reindex (splitPi e _) :=
-  Fil.ext (h.ten (fun _ => f.base))
-    (funext fun x => Slice.lexList_good (fun i => f.cell (x i)) h)
+theorem power_good [Nonempty K] (h : GoodSplit e)
+    : f.power I = ((f.power J).lex (f.power K)).reindex (splitPi e _) :=
+  Fil.ext (h.ten (fun _ => f.base)) (funext fun x => Slice.lexList_good (fun i => f.cell (x i)) h)
     (Stack.tensors_good (fun _ => f.stack) h)
 
-theorem thin_good (h : GoodSplit e) :
-    f.thin I = ((f.thin J).tensor (f.thin K)).reindex (splitPi e _) :=
-  Fil.ext (h.ten (fun _ => f.base))
-    (funext fun x => h.ten (fun i => f.cell (x i)))
+theorem thin_good (h : GoodSplit e)
+    : f.thin I = ((f.thin J).tensor (f.thin K)).reindex (splitPi e _) :=
+  Fil.ext (h.ten (fun _ => f.base)) (funext fun x => h.ten (fun i => f.cell (x i)))
     (Stack.tensors_good (fun _ => f.stack) h)
 
 variable {f} [C.Biexact] [C.Reg]
 
 /-- Comparison between rectangular cells and lex power, over identities. -/
-theorem Valid.over_power (hf : f.Valid) :
-    ∀ (I : Type) [Fintype I] [Nonempty I],
+theorem Valid.over_power (hf : f.Valid)
+    : ∀ (I : Type) [Fintype I] [Nonempty I],
       (f.thin I).Over (f.power I) (f.thin I).base.id (f.thin I).gr.id := by
   refine GoodSplit.induction _ ?_ ?_
   · intro I _ _
@@ -110,8 +103,8 @@ theorem Valid.power (hf : f.Valid) (I : Type) [Fintype I] [Nonempty I] : (f.powe
 theorem Valid.thin (hf : f.Valid) (I : Type) [Fintype I] [Nonempty I] : (f.thin I).Valid :=
   (hf.over_power I).src
 
-theorem Chainable.power [C.Rectangle] (hf : f.Chainable) :
-    ∀ (I : Type) [Fintype I] [Nonempty I], (f.power I).Chainable := by
+theorem Chainable.power [C.Rectangle] (hf : f.Chainable)
+    : ∀ (I : Type) [Fintype I] [Nonempty I], (f.power I).Chainable := by
   refine GoodSplit.induction _ ?_ ?_
   · intro I _ _
     rw [power_unique]

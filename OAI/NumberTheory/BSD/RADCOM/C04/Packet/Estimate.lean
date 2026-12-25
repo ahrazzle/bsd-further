@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
@@ -29,9 +30,10 @@ regularity at this width as well.
 namespace OAI.NumberTheory.BSD.RADCOM.PacketRF
 open Sheet PacketGrid WallDom
 
-variable {E : Curve} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
-  {q : PacketRF W P E} {s : Finset ℕ} {A : HMat ℕ} {v : QRow ℕ}
-  {c K : ℝ}
+variable
+  {E : Curve} {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {q : PacketRF W P E} {s : Finset ℕ} {A : HMat ℕ} {v : QRow ℕ} {c K : ℝ}
 
 public lemma level_spec (g : E.dyadic) (x : ℝ) :
     0 < level g x ∧ g.1 ∈ E.grid (2 ^ level g x) ∧
@@ -170,8 +172,9 @@ public lemma Core.reg_by_tests (h : q.Core s c) (a : (rat s).Valid A)
   exact (h.compare a hv B g b rt nt r).1
 
 namespace Full
-variable (h : q.Full s c K) (a : (rat s).Valid A) (pd : A.PosDefOn s)
-    (hv : PacketRow s v) (B : Box) (g : E.dyadic)
+variable
+  (h : q.Full s c K) (a : (rat s).Valid A) (pd : A.PosDefOn s) (hv : PacketRow s v) (B : Box)
+  (g : E.dyadic)
 include h a pd hv
 
 lemma rat_bound (x : ℝ) {b} (rb : RatReal b) (le : b ≤ A.span s v)

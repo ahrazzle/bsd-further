@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -13,8 +14,6 @@ using scaled length valuation at evaluations. Projection along shorter
 duration induces contraction of these lattices.
 -/
 
-set_option maxHeartbeats 60000
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rotor
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
@@ -23,15 +22,16 @@ section Abstract
 variable {ι : Type 1} {C : Sheet}
 variable (u : Ultrafilter ι) (ℓ : ι → C.LocLen) (d : ι → ℝ)
 
-/-- Interface for limits at one scale with the same underlying cuts and
-lengths, within a top cut. -/
+/--
+Interface for limits at one scale with the same underlying cuts and
+lengths, within a top cut.
+-/
 structure Chart where
   top : ι → C.Cut
   Lat : Type 1
   [rank : RankLat Lat]
   lim : (ι → C.Cut) → Lat
-  tendsto_len {x} : x ≤ top →
-    Tendsto (fun i => ℓ i (x i) / d i) u.toFilter (𝓝 (len (lim x)))
+  tendsto_len {x} : x ≤ top → Tendsto (fun i => ℓ i (x i) / d i) u.toFilter (𝓝 (len (lim x)))
   surj (X : Lat) : ∃ x ≤ top, lim x = X
   lim_top : lim top = ⊤
   lim_inf {x y} : x ≤ top → y ≤ top → lim (x ⊓ y) = lim x ⊓ lim y
@@ -109,8 +109,7 @@ lemma lim_repr (X) : c.lim (c.repr X) = X := (c.surj X).choose_spec.2
 variable (c' : Chart u ℓ d) (f : ι → C.Arr)
 
 /-- Action by arrows descends to limits if it respects the framespace. -/
-def map (X : c.Lat) : c'.Lat :=
-  c'.lim (fun i => (f i).map (c.repr X i))
+def map (X : c.Lat) : c'.Lat := c'.lim (fun i => (f i).map (c.repr X i))
 
 structure Fits : Prop where
   local_source (i) : (ℓ i).Local (c.top i)
@@ -176,7 +175,7 @@ lemma window_chart [W.Strict] [R.Law] (g : R.rotation.Germ) (b : ℝ) (A : W.C.O
     (fun _ => ⊥) (fun _ => LocLen.local_bot _) 0 (fun _ => by simp)
   exact ⟨c, fun hb a => (h ⟨hb,a⟩).elim⟩
 
-lemma construct [W.Strict] [R.Law] : Nonempty R.Atlas := by
+private theorem exists_atlas [W.Strict] [R.Law] : Nonempty R.Atlas := by
   choose c hc using window_chart (R := R)
   let cut (b : ℝ) (A) (x : ℝ → W.G.Cut) (i : ℝ × R.base.Site) :=
     R.spec i.2.1 b A (x i.1)
@@ -235,7 +234,6 @@ lemma construct [W.Strict] [R.Law] : Nonempty R.Atlas := by
       ← gap_eq_zero]
     exact ⟨tendsto_nhds_unique t, fun e => t.trans (le_of_eq (congrArg _ e))⟩
 
-public theorem atlas_task : C08.CoreTasks.Atlas :=
-  fun _ _ _ _ _ => construct
+@[no_expose] public instance atlas [W.Strict] [R.Law] : R.Atlas := Classical.choice exists_atlas
 
 end OAI.NumberTheory.BSD.RADCOM.Rotor

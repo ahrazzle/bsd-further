@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.EmClosure
 public import OAI.NumberTheory.HeckeWeil.EN.Defect
@@ -12,7 +13,6 @@ by signed swap.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -105,12 +105,6 @@ lemma delta_inv_inr (f : Value B A) :
   simp [delta_eq]
 
 variable [ProjLaw G]
-
-lemma disp_join (z : G B) (f : Value B A) (x y : G A) :
-    disp z f (sorter x y).2 ≤ disp z f x + disp z f y := by
-  apply (disp_target2 ..).trans
-  rw [disp_iso_rev, delta_inv_inr]
-  exact disp_pair ..
 
 variable {x y : G A} (hx : Member x) (hy : Member y)
 include hx hy

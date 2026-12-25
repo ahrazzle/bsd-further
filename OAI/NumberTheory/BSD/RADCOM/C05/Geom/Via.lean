@@ -26,13 +26,15 @@ structure Via (c : ℝ) (f : C.Cut → D.Cut) (F : U.Flag → V.Flag) : Prop whe
   nonneg : 0 ≤ c
   bot : f ⊥ = ⊥
   top : f U = V
-  gap_f {A B} : A ≤ U → B ≤ U → OAI.NumberTheory.HeckeWeil.AR.gap (f A) (f B) ≤ c * OAI.NumberTheory.HeckeWeil.AR.gap A B
+  gap_f {A B}
+    : A ≤ U → B ≤ U
+      → OAI.NumberTheory.HeckeWeil.AR.gap (f A) (f B) ≤ c * OAI.NumberTheory.HeckeWeil.AR.gap A B
   eq (x) : F x = V.ofCuts fun t => f (x.atCut t)
 
 /-- Push scaling length exactly. -/
-structure ViaGrade (c : ℝ) (f : C.Cut → D.Cut) (F : U.Flag → V.Flag) : Prop
-    extends Via c f F where
-  len_f {A} : A ≤ U → OAI.NumberTheory.HeckeWeil.AR.len (f A) = c * OAI.NumberTheory.HeckeWeil.AR.len A
+structure ViaGrade (c : ℝ) (f : C.Cut → D.Cut) (F : U.Flag → V.Flag) : Prop extends Via c f F where
+  len_f {A}
+    : A ≤ U → OAI.NumberTheory.HeckeWeil.AR.len (f A) = c * OAI.NumberTheory.HeckeWeil.AR.len A
 
 /-- Push along a homothety of the cut lattices. -/
 structure ViaEmbed (c : ℝ) (f : C.Cut → D.Cut) (F : U.Flag → V.Flag) : Prop
@@ -51,11 +53,9 @@ theorem mono_f {A B} (ab : A ≤ B) (b : B ≤ U) : f A ≤ f B := by
   rw [gap_eq_zero.mpr ab, mul_zero] at k
   exact gap_eq_zero.mp (k.antisymm (gap_nonneg ..))
 
-theorem le {A} (a : A ≤ U) : f A ≤ V :=
-  (h.mono_f a le_rfl).trans h.top.le
+theorem le {A} (a : A ≤ U) : f A ≤ V := (h.mono_f a le_rfl).trans h.top.le
 
-def cutMap (A : Set.Iic U) : Set.Iic V :=
-  ⟨f A, h.le A.2⟩
+def cutMap (A : Set.Iic U) : Set.Iic V := ⟨f A, h.le A.2⟩
 
 theorem push : Push c h.cutMap where
   nonneg := h.nonneg
@@ -64,8 +64,7 @@ theorem push : Push c h.cutMap where
   gap_le A B := h.gap_f A.2 B.2
 
 theorem function_eq : F = pushF h.cutMap :=
-  funext fun x => (h.eq x).trans <| Cut.ofCuts_eq fun t => by
-    rw [atCut_pushF h.push]; rfl
+  funext fun x => (h.eq x).trans <| Cut.ofCuts_eq fun t => by rw [atCut_pushF h.push]; rfl
 
 theorem cut (x : U.Flag) (t : ℝ) : (F x).atCut t = f (x.atCut t) := by
   rw [h.function_eq, atCut_pushF h.push]
@@ -107,11 +106,9 @@ theorem simple {x : U.Flag} (hx : Simple x) : Simple (F x) := by
   rw [h.function_eq]; exact hx.pushF h.push
 
 theorem inCap {x : U.Flag} {a b : ℝ} (hx : InCap a b x) : InCap a b (F x) :=
-  ⟨(h.map_anchor _).symm.le.trans (h.map_mono hx.1),
-    (h.map_mono hx.2).trans (h.map_anchor _).le⟩
+  ⟨(h.map_anchor _).symm.le.trans (h.map_mono hx.1), (h.map_mono hx.2).trans (h.map_anchor _).le⟩
 
-theorem map_indic {A : Set.Iic U} {B : Set.Iic V} (he : f A = B) :
-    F (indic A) = indic B := by
+theorem map_indic {A : Set.Iic U} {B : Set.Iic V} (he : f A = B) : F (indic A) = indic B := by
   rw [h.function_eq, h.push.pushF_indic]
   exact congrArg indic (Subtype.ext he)
 
@@ -136,8 +133,7 @@ theorem size_map_sq (x : U.Flag) : size (F x) ^ 2 = c * size x ^ 2 := by
   rw [h.function_eq]
   apply h.grade.size_pushF_sq
 
-theorem le_pair_map (x y : U.Flag) :
-    c * pair x y ≤ pair (F x) (F y) := by
+theorem le_pair_map (x y : U.Flag) : c * pair x y ≤ pair (F x) (F y) := by
   rw [h.function_eq]
   apply h.grade.le_pair_pushF
 
@@ -152,38 +148,31 @@ theorem embed : Embed c h.cutMap where
   toGrade := h.grade
   inf A B := Subtype.ext (h.inf_f A.2 B.2)
 
-theorem displ_map (x y : U.Flag) :
-    displ (F x) (F y) = ENNReal.ofReal c • displ x y := by
+theorem displ_map (x y : U.Flag) : displ (F x) (F y) = ENNReal.ofReal c • displ x y := by
   rw [h.function_eq]
   apply h.embed.displ_pushF
 
-theorem dist_map_sq (x y : U.Flag) :
-    dist (F x) (F y) ^ 2 = c * dist x y ^ 2 := by
+theorem dist_map_sq (x y : U.Flag) : dist (F x) (F y) ^ 2 = c * dist x y ^ 2 := by
   rw [h.function_eq]
   apply h.embed.dist_pushF_sq
 
-theorem pair_map (x y : U.Flag) :
-    pair (F x) (F y) = c * pair x y := by
+theorem pair_map (x y : U.Flag) : pair (F x) (F y) = c * pair x y := by
   rw [h.function_eq]
   apply h.embed.pair_pushF
 
-theorem map_chord (x y : U.Flag) (t : I) :
-    F (chord x y t) = chord (F x) (F y) t := by
+theorem map_chord (x y : U.Flag) (t : I) : F (chord x y t) = chord (F x) (F y) t := by
   rw [h.function_eq]
   apply h.embed.pushF_chord
 
-theorem map_cadd (x y : U.Flag) :
-    F (cadd x y) = cadd (F x) (F y) := by
+theorem map_cadd (x y : U.Flag) : F (cadd x y) = cadd (F x) (F y) := by
   rw [h.function_eq]
   apply h.embed.pushF_cadd
 
-theorem map_inf (x y : U.Flag) :
-    F (x ⊓ y) = F x ⊓ F y := by
+theorem map_inf (x y : U.Flag) : F (x ⊓ y) = F x ⊓ F y := by
   rw [h.function_eq]
   apply h.embed.pushF_inf
 
-theorem map_sup (x y : U.Flag) :
-    F (x ⊔ y) = F x ⊔ F y := by
+theorem map_sup (x y : U.Flag) : F (x ⊔ y) = F x ⊔ F y := by
   rw [h.function_eq]
   apply h.embed.pushF_sup
 
@@ -194,8 +183,5 @@ theorem Via.dist_map_le (h : Via 1 f F) (x y : U.Flag) : dist (F x) (F y) ≤ di
 
 theorem ViaEmbed.dist_map (h : ViaEmbed 1 f F) (x y : U.Flag) : dist (F x) (F y) = dist x y :=
   (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ((h.dist_map_sq x y).trans (one_mul _))
-
-variable {E : Sheet} [E.Length] [E.Complete] {W : E.Cut}
-variable {d : ℝ} {g : D.Cut → E.Cut} {G : V.Flag → W.Flag}
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring.Arena
@@ -18,7 +19,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 open Lift OAI.NumberTheory.HeckeWeil.AR
 open scoped ENNReal
 
-variable [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
+variable
+  [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
 
 namespace Station
 

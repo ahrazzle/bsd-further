@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.Interpolation
 public import OAI.NumberTheory.RankCircuits.W.Shell
 public import OAI.NumberTheory.RankCircuits.W.Xi
 
@@ -33,7 +35,6 @@ lemma unit_int {x : ℤ} (hx : ¬(p.val:ℤ) ∣ x) : IsUnit (x : Ainf p) := by
     simpa using congrArg (Int.cast : ℤ → Ainf p) e
   exact isUnit_of_mul_isUnit_right (show IsUnit ((b:Ainf p) * x) by
     rw [e']; exact unit_one_add (by simp))
-
 
 /-- Separation of residues by δ iterates. -/
 lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) :
@@ -72,43 +73,6 @@ namespace Spectrum
 
 open W
 
-/-- Elementary finite interpolation. -/
-lemma interpolate {R α : Type*} [CommRing R] [Finite α] (B : Subring (α → R))
-    (hc : ∀ r, (fun _ => r) ∈ B) (f : α → R)
-    (sep : ∀ i j, f i ≠ f j → ∃ g ∈ B, IsUnit (g i - g j)) :
-    f ∈ B := by
-  classical
-  let := Fintype.ofFinite α
-  have localize (i : α) : ∃ g ∈ B, g i = 1 ∧ ∀ j, f i ≠ f j → g j = 0 := by
-    have pair (j : α) : ∃ g ∈ B, g i = 1 ∧ (f i ≠ f j → g j = 0) := by
-      by_cases h : f i = f j
-      · exact ⟨1,B.one_mem,rfl,fun e => False.elim (e h)⟩
-      obtain ⟨g,hg,u⟩ := sep i j h
-      obtain ⟨r,e⟩ := isUnit_iff_exists_inv.mp u
-      exact ⟨_,B.mul_mem (B.sub_mem hg (hc (g j))) (hc r), e,fun _ => by simp⟩
-
-    choose g hg hi hj using pair
-    refine ⟨∏ j, g j, B.prod_mem fun _ _ => hg _, by simp [hi], ?_⟩
-    intro j h
-    rw [Finset.prod_apply]
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (hj j h)
-  have aux (s : Finset α) : ∃ z ∈ B, ∀ i ∈ s, z i = f i := by
-    induction s using Finset.induction_on with
-    | empty => exact ⟨0,B.zero_mem,by simp⟩
-    | @insert i s _ ih =>
-      obtain ⟨z,hz,h⟩ := ih
-      obtain ⟨g,hg,hi,e⟩ := localize i
-      refine ⟨_,B.add_mem hz (B.mul_mem hg (B.sub_mem (hc (f i)) hz)),?_⟩
-      simp only [Pi.add_apply,Pi.mul_apply,Pi.sub_apply,Finset.mem_insert]
-      rintro j (rfl|hj)
-      · simp [hi]
-      rw [h j hj]
-      by_cases h : f i = f j
-      · simp [h]
-      · simp [e j h]
-  obtain ⟨z,hz,h⟩ := aux Finset.univ
-  rwa [← show z = f from funext fun _ => h _ (Finset.mem_univ _)]
-
 variable {S : Scene} {p : Nat.Primes} {α : Type}
 
 lemma Model.Symbol.wval_D {M : Model S (Cp p)} (x : M.Symbol α) (f) :
@@ -117,7 +81,6 @@ lemma Model.Symbol.wval_D {M : Model S (Cp p)} (x : M.Symbol α) (f) :
   beta_reduce
   rw [D_spec,phi_wval,← map_pow,← map_sub,← map_natCast x.wval,← map_mul]
   exact congrArg _ (funext fun i => by simp [D_spec])
-
 
 lemma Model.Symbol.wval_iter {M : Model S (Cp p)} (x : M.Symbol α) (f) (i : ℕ) :
     x.wval (fun a => D^[i] (f a)) = D^[i] (x.wval f) := by
@@ -135,22 +98,20 @@ private lemma slope_const (r : Ainf p) :
   rw [AlgHom.commutes,w.M.algebraMap_apply]
   exact Model.slope_scalar r
 
-private def slopeRing (w : World S p α) (F : Frame S) (k : ℕ) (d : ℝ) :
-    Subring (α → Ainf p) where
+private def slopeRing (w : World S p α) (F : Frame S) (k : ℕ) (d : ℝ) : Subring (α → Ainf p) where
   carrier := {f | w.M.Slope F k d 0 (w.x.wval f)}
   zero_mem' := slope_const 0
   one_mem' := slope_const 1
   add_mem' := by
-    simp only [Set.mem_ofPred_eq,map_add]
+    simp only [Set.mem_ofPred_eq, map_add]
     exact fun hf hg => Model.Slope.add hf hg
   neg_mem' := by
-    simp only [Set.mem_ofPred_eq,map_neg]
+    simp only [Set.mem_ofPred_eq, map_neg]
     exact fun hf => (w.M.slope_filtered ..).neg hf
   mul_mem' := by
-    simp only [Set.mem_ofPred_eq,map_mul]
+    simp only [Set.mem_ofPred_eq, map_mul]
     intro f g hf hg
     simpa using hf.mul hg
-
 
 /-- Integer digits slope readout on finite alphabets. -/
 lemma finite_digit [Finite α] (hw : w.Forward) (x : α → ℤ)
@@ -174,7 +135,6 @@ lemma Forward.mapped_digit {β : Type} (hw : w.Forward) (f : α → β) :
   intro F U h g v
   rw [proj_map]
   exact hw F U h g _
-
 
 lemma slope_dvd (hw : w.Forward) (f : α → Ainf p) (hf : ∀ i, (p.val:Ainf p)^k ∣ f i) :
     w.M.Slope F k d 0 (w.x.wval f) := by

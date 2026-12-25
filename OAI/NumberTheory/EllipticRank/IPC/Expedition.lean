@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Machine
@@ -24,7 +25,7 @@ structure Expedition (E : Env) (P : Palette) where
   y : E.Root
   leak : ℝ
   Base : P.C.Slot → Type
-  raw (s : P.C.Slot) : Station E.C (Base s)
+  raw (s : P.C.Slot) : XStation E.C (Base s)
   issue (s) (x : E.Seat (raw s)) : E.Ω → P.C.Sym s
 
 namespace Expedition
@@ -38,7 +39,7 @@ lemma ports (v) : P.K.ports v = E.port (D.mode v) := by
   · rfl
   · exact D.ports_eq _
 
-def test {Ω : Type} (v : Option P.K.V) (T : Test (P.K.ports v) Ω) :
+def test {Ω : Type*} (v : Option P.K.V) (T : Test (P.K.ports v) Ω) :
     Test (E.port (D.mode v)) Ω :=
   cast (congrArg (Test · Ω) (D.ports v)) T
 
@@ -66,7 +67,6 @@ def Pay (τ : E.Trace) (G : Exact E.Ω) (d : Coupon P.C P.roll) (fee : ℝ) : Pr
 
 /-- IPC hypotheses. -/
 structure Ready : Prop where
-  weights (v) : P.K.wt v = DeskTheory.wt E.K
   works : D.machine.Works
   forward (α : Shape P.g) (h : α.vol ≤ P.s.H) :
     D.machine.Forward α P.s.dust
@@ -109,10 +109,6 @@ def Reads (τ : E.Trace)
     let T := widen (tap D.y.sym) + side + (D.test v (c.reveals s + t)).pull x
     τ.Valid (D.mode v) T ∧ p ⟨c, v, s, t⟩ = τ.q (D.mode v) T - base
 
-def type : (s : P.C.tokens.Slot) → (E.Ω → P.C.tokens.Sym s) → Prop
-  | .key k => D.machine.Typed k.shape
-  | .aux _ => fun _ => True
-
 structure Quote (m : P.Menu) (p : P.Table) : Prop where
   fresh (v : Option P.K.V) :
     ∃ (τ : E.Trace) (side : Test (E.port (D.mode v)) E.Ω),
@@ -125,15 +121,6 @@ structure Quote (m : P.Menu) (p : P.Table) : Prop where
         ∀ (z : D.Fresh c.toSlotList), Disjoint τ.roots z.roots →
           D.Reads (τ.enlarge z.roots) p v side (τ.q _ (widen (tap D.y.sym) + side))
             (P.C.offer.ctx c) (D.label c z)
-  realization (v : Option P.K.V) (c : Ctx P.C.tokens.Sym) (h : m.fits c.toSlotList) :
-    ∃ (τ : E.Trace) (side : Test (E.port (D.mode v)) E.Ω) (base : ℝ) (x : E.Ω → c.Ω),
-      D.y ∈ τ.roots ∧
-      (∀ i, D.type _ (c.sym i ∘ x)) ∧
-      D.Reads τ p v side base c x ∧
-      ∀ (b : Ctx P.C.Sym), m.fits ((P.C.offer.ctx b).prod c).toSlotList →
-        ∀ (z : D.Fresh b.toSlotList), Disjoint τ.roots z.roots →
-          D.Reads (τ.enlarge z.roots) p v side base
-            ((P.C.offer.ctx b).prod c) (fun w => (D.label b z w, x w))
 
 def extra : P.Extra := fun m => {p | D.Quote m p}
 

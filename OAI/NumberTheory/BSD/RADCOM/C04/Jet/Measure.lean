@@ -19,8 +19,7 @@ open Set MeasureTheory Filter Topology
 variable {ι : Type*} [Fintype ι]
 
 /-- Independent axes, uniform on `(0, a i]`. -/
-abbrev axes (a : ι → ℝ) : Measure (ι → ℝ) :=
-  Measure.pi fun i => Age.uniform (a i)
+abbrev axes (a : ι → ℝ) : Measure (ι → ℝ) := Measure.pi fun i => Age.uniform (a i)
 
 /-- Measure on the thickness coordinate times axes. -/
 abbrev fiber (h : ℝ) (a : ι → ℝ) : Measure (ℝ × (ι → ℝ)) :=

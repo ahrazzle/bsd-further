@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Step
@@ -11,15 +12,14 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
 
 namespace Trace
-variable {τ : E.Trace} {A B : Exact E.Ω} {F G : Type} {f : E.Ω → F} {h : E.Ω → G}
-  {v : E.Mode} {T U : Test (E.port v) E.Ω}
+variable
+  {τ : E.Trace} {A B : Exact E.Ω} {F G : Type}
+  {f : E.Ω → F} {h : E.Ω → G} {v : E.Mode} {T U : Test (E.port v) E.Ω}
 
 namespace Good
 

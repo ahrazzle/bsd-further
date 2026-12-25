@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Parcel
-public import OAI.NumberTheory.RankCircuits.Harp.Mouthpiece
+public import OAI.NumberTheory.RankCircuits.Harp.CacheTuned
 
 @[expose] public section
 noncomputable section
@@ -9,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
 
@@ -32,8 +32,6 @@ lemma fare_noise {a b : Line z.E} (ha : Vivid a) (hb : Vivid b) (X : z.Z.Pt) (t 
   rw [z.noise_sound (ha.div hb), Pt.owe_shift_right, zero_sub,
     ← (z.sound b).owe (z.sound _ X), ← Arena.Obj.Iso.mul_apply, ← z.sound_mul hb (ha.div hb), e]
   rfl
-
-variable [z.RichHarp]
 
 private theorem bump {q d : ℝˢ} (mq : gS.Tiny q)
     (nd : 0 ≤ d) (m : gS.Mod (d*q)) :
@@ -64,7 +62,7 @@ theorem coupon_prime {p : HPrime} {v : Roving z.E} {d e q r : ℝˢ} {j : ℕˢ}
   rw [fare_noise ha hb]
   obtain ⟨mD,aD⟩ := bump (by trop [hm.fine]) pd md
   obtain ⟨mE,aE⟩ := bump (by trop [hn.fine]) pe me
-  have w := z.sharp_erosion mild fits hm.paid hn.paid (.inr ⟨hm.leash,hn.leash⟩)
+  have w := z.cache_erosion mild fits hm.paid hn.paid (.inr ⟨hm.leash, hn.leash⟩)
     vouch (ha.div hb) mD mE (by push_cast; trop) (by push_cast; trop)
   rw [show ((j + 16*sealDepth : ℕˢ) : ℝˢ) - ((16*sealDepth : ℕˢ) : ℝˢ) = j by
     standardize; simp] at w

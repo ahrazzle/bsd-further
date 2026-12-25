@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Cast
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
@@ -84,7 +85,7 @@ private def edge (i : M.S.Edge y y) {A} {p : Wall ℤ}
 
 end
 
-variable [PacketRF.Transport] [WallDetTheory]
+variable [WallDetTheory]
 variable [C.Ab] [C.Length] [C.Ranked]
 
 private theorem lane_propagation (hd : d.Valid 1) (ids : IdEdges M.coeff)

@@ -23,17 +23,18 @@ namespace OAI.NumberTheory.RankCircuits.XL.North
 /-- Global Qbar. -/
 def QB : Type := AlgebraicClosure ℚ
 
-@[no_expose] instance : Field QB := inferInstanceAs (Field (AlgebraicClosure ℚ))
+@[no_expose]
+instance : Field QB := inferInstanceAs (Field (AlgebraicClosure ℚ))
 instance : CharZero QB := inferInstanceAs (CharZero (AlgebraicClosure ℚ))
-instance : IsAlgClosure ℚ QB := by
-  convert! AlgebraicClosure.instIsAlgClosure ℚ
+instance : IsAlgClosure ℚ QB := by convert! AlgebraicClosure.instIsAlgClosure ℚ
 instance : IsAlgClosed QB := IsAlgClosure.isAlgClosed ℚ
 
 open Cardinal in
-instance : Countable QB := mk_le_aleph0_iff.mp <| by
-  simpa using Algebra.IsAlgebraic.cardinalMk_le_max ℚ QB
+instance : Countable QB :=
+  mk_le_aleph0_iff.mp <| by simpa using Algebra.IsAlgebraic.cardinalMk_le_max ℚ QB
 
-@[no_expose] instance : Algebra QB ℂ := (IsAlgClosed.lift : QB →ₐ[ℚ] ℂ).toRingHom.toAlgebra
+@[no_expose]
+instance : Algebra QB ℂ := (IsAlgClosed.lift : QB →ₐ[ℚ] ℂ).toRingHom.toAlgebra
 
 abbrev arch : QB →+* ℂ := algebraMap QB ℂ
 
@@ -42,17 +43,18 @@ def QL (p : Nat.Primes) : Type := PadicAlgCl p
 
 variable (p : Nat.Primes)
 
-@[no_expose] instance : NontriviallyNormedField (QL p) :=
+@[no_expose]
+instance : NontriviallyNormedField (QL p) :=
   inferInstanceAs (NontriviallyNormedField (PadicAlgCl p))
 instance : CharZero (QL p) := inferInstanceAs (CharZero (PadicAlgCl p))
-@[no_expose] instance : NormedAlgebra ℚ_[p] (QL p) :=
-  inferInstanceAs (NormedAlgebra ℚ_[p] (PadicAlgCl p))
+@[no_expose]
+instance : NormedAlgebra ℚ_[p] (QL p) := inferInstanceAs (NormedAlgebra ℚ_[p] (PadicAlgCl p))
 instance : IsAlgClosure ℚ_[p] (QL p) := inferInstanceAs (IsAlgClosure ℚ_[p] (PadicAlgCl p))
 instance : IsAlgClosed (QL p) := IsAlgClosure.isAlgClosed ℚ_[p]
 instance : IsUltrametricDist (QL p) := inferInstanceAs (IsUltrametricDist (PadicAlgCl p))
 
-@[no_expose] instance : Algebra ℤ_[p] (QL p) :=
-  Algebra.compHom (QL p) (algebraMap ℤ_[p] ℚ_[p])
+@[no_expose]
+instance : Algebra ℤ_[p] (QL p) := Algebra.compHom (QL p) (algebraMap ℤ_[p] ℚ_[p])
 
 instance : IsScalarTower ℤ_[p] ℚ_[p] (QL p) := IsScalarTower.of_algebraMap_eq fun _ => rfl
 
@@ -88,7 +90,7 @@ lemma sky_isomorphism {K : Type} [Field K] [IsAlgClosed K] [CharZero K]
 
 def beam : ℂ ≃ₐ[ℚ] QL p := (sky_isomorphism (mk_QL p)).some
 
-@[no_expose] instance : Algebra QB (QL p) :=
-  ((beam p).toAlgHom.toRingHom.comp arch).toAlgebra
+@[no_expose]
+instance : Algebra QB (QL p) := ((beam p).toAlgHom.toRingHom.comp arch).toAlgebra
 
 abbrev via : QB →+* QL p := algebraMap QB (QL p)

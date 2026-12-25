@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Bill
 
 /-! # Allocate motion classes in shrinking, then prove savings -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -27,9 +26,8 @@ each direction's share marked with that direction (if total forecast positive).
 -/
 structure FairMotion (s : Finset I) (μ : D → ℝ) (m : I → Option D) : Prop where
   few : (∑ i ∈ s, moved (m i)) ≤ s.card / 4
-  enough (w : Option D → ℝ) (wn : ∀ a, 0 ≤ w a) (wnone : w none = 0) :
-    (s.card : ℝ) / 8 * (∑ d, μ d * w (some d)) ≤
-      (∑ d, μ d) * ∑ i ∈ s, w (m i)
+  enough (w : Option D → ℝ) (wn : ∀ a, 0 ≤ w a) (wnone : w none = 0)
+    : (s.card : ℝ) / 8 * (∑ d, μ d * w (some d)) ≤ (∑ d, μ d) * ∑ i ∈ s, w (m i)
 
 lemma realization (s : Finset I) (n : D → ℕ) (h : (∑ d, n d) ≤ s.card) :
     ∃ m : I → Option D, ∀ w : Option D → ℝ, w none = 0 →
@@ -76,8 +74,7 @@ lemma exists_motion (s : Finset I) (μ : D → ℝ)
     exact Nat.le_ceil _
 
 /-- Choose motion labels from local forecasts. -/
-def paint (s : Finset I) (μ : D → ℝ) : I → Option D :=
-  Classical.epsilon (FairMotion s μ)
+def paint (s : Finset I) (μ : D → ℝ) : I → Option D := Classical.epsilon (FairMotion s μ)
 
 lemma painted {s : Finset I} {μ : D → ℝ}
     (size : 8 * Fintype.card D ≤ s.card) (μn : ∀ d, 0 ≤ μ d) :

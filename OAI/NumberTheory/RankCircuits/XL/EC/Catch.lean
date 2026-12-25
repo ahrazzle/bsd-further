@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Grotto
@@ -15,8 +16,7 @@ open scoped Matrix
 
 namespace Catch
 
-variable {p : Primes} {E : WeierstrassCurve ℚ} {V : GRep p}
-  (t : Realization E V)
+variable {p : Primes} {E : WeierstrassCurve ℚ} {V : GRep p} (t : Realization E V)
 
 def basis (i : Fin 2) : Pt (spread E QB) := t.residue (Pi.single i 1)
 
@@ -71,27 +71,26 @@ lemma x_three {V : GRep p3} (t : Realization E V) {i j} {g : GQ}
   rw [e,basis]
   rcases sq_eq_one_iff.mp (z3sq u n) with rfl|rfl <;> simp
 
-theorem three_cases [Ledge] [E.IsElliptic] [E.IsShortNF] (nc : ¬Clear p3 E) :
-    Coral E ∨ ∃ x, psi E.a₄ E.a₆ x = 0 := by
-  obtain ⟨V,⟨t⟩,fr,bad⟩ := rig (by decide) nc
+theorem three_cases [Ledge] [E.IsElliptic] [E.IsShortNF] (nc : ¬ Clear p3 E)
+    : Coral E ∨ ∃ x, psi E.a₄ E.a₆ x = 0 := by
+  obtain ⟨V, ⟨t⟩, fr, bad⟩ := rig (by decide) nc
   have fl (i) := flex (basis_ne t i) (basis_kill t i)
   by_cases ir : V.Irred
-  · have fixed (g : GQ) :
-        g ((basis t 0).x + (basis t 1).x) = ((basis t 0).x + (basis t 1).x) := by
+  · have fixed (g : GQ) : g ((basis t 0).x + (basis t 1).x) = ((basis t 0).x + (basis t 1).x) := by
       rw [map_add]
-      rcases three fr bad ir g with d|⟨a,b⟩
+      rcases three fr bad ir g with d | ⟨a, b⟩
       · rw [x_three t (diagonal d 0), x_three t (diagonal d 1)]
       · rw [x_three t (j := 1), x_three t (j := 0), add_comm]
         all_goals intro k n; fin_cases k <;> first | contradiction | assumption
-    obtain ⟨s,e⟩ := rational fixed
-    refine .inl ⟨s,Rat.cast_injective (α := QB) ?_⟩
+    obtain ⟨s, e⟩ := rational fixed
+    refine .inl ⟨s, Rat.cast_injective (α := QB) ?_⟩
     push_cast
     rw [e]
     simpa [spread] using coral (distinct t) (fl 0) (fl 1)
-  · obtain ⟨i,h⟩ := stay (axial (by decide) fr ir)
-    obtain ⟨x,e⟩ := rational fun g => x_three t (h g)
-    refine .inr ⟨x,(Rat.castHom QB).injective ?_⟩
-    rw [map_psi,map_zero,show (Rat.castHom QB) x = _ from e]
+  · obtain ⟨i, h⟩ := stay (axial (by decide) fr ir)
+    obtain ⟨x, e⟩ := rational fun g => x_three t (h g)
+    refine .inr ⟨x, (Rat.castHom QB).injective ?_⟩
+    rw [map_psi, map_zero, show (Rat.castHom QB) x = _ from e]
     exact fl i
 
 lemma x_five {V : GRep p5} (t : Realization E V) {i} {g : GQ}
@@ -115,33 +114,35 @@ lemma x_five {V : GRep p5} (t : Realization E V) {i} {g : GQ}
   dsimp only [P] at key e
   rcases key with (k|k)|(k|k) <;> simp [k,e]
 
-theorem five_golden [Ledge] [E.IsElliptic] [E.IsShortNF] (nc : ¬Clear p5 E) :
-    Rich E.a₄ E.a₆ := by
-  obtain ⟨V,⟨t⟩,fr,bad⟩ := rig (by decide) nc
-  obtain ⟨i,h⟩ : ∃ i, ∀ g, amber g = 1 → Hits (V.bar.rho g) i i := by
+theorem five_golden [Ledge] [E.IsElliptic] [E.IsShortNF] (nc : ¬ Clear p5 E) : Rich E.a₄ E.a₆ := by
+  obtain ⟨V, ⟨t⟩, fr, bad⟩ := rig (by decide) nc
+  obtain ⟨i, h⟩ : ∃ i, ∀ g, amber g = 1 → Hits (V.bar.rho g) i i := by
     by_cases ir : V.Irred
-    · exact ⟨0,fun _ e => diagonal (fivePos fr bad ir Grotto.amber_swap e) 0⟩
-    · obtain ⟨i,h⟩ := stay (axial (by decide) fr ir)
-      exact ⟨i,fun g _ => h g⟩
+    · exact ⟨0, fun _ e => diagonal (fivePos fr bad ir Grotto.amber_swap e) 0⟩
+    · obtain ⟨i, h⟩ := stay (axial (by decide) fr ir)
+      exact ⟨i, fun g _ => h g⟩
   have p := basis_ne t i
   have k : 5 • basis t i = 0 := basis_kill t i
   let x := (basis t i).x
   let z := (2 • basis t i).x
-  have act (g) (w : amber g = 1) :
-      (g x = x ∧ g z = z) ∨ (g x = z ∧ g z = x) :=
-    x_five t (h g w)
+  have act (g) (w : amber g = 1) : (g x = x ∧ g z = z) ∨ (g x = z ∧ g z = x) := x_five t (h g w)
   let f := Grotto.goldfield.subtype
   have u : Twice (f E.a₄) (f E.a₆) x z := by
-    rw [map_ratCast,map_ratCast]
+    rw [map_ratCast, map_ratCast]
     exact twice_of_point p (turn_ne p k)
   have v : Twice (f E.a₄) (f E.a₆) z x := by
-    rw [map_ratCast,map_ratCast]
+    rw [map_ratCast, map_ratCast]
     exact reverse_twice p k
-  refine ⟨_,inferInstance,inferInstance,⟨Grotto.gold⟩,
-    descendGyre f (whirl (turn_apart p k) u v) ?_ ?_⟩
-  · refine ⟨⟨x+z, (Grotto.mem _).mpr fun g w => ?_⟩,rfl⟩
-    rcases act g w with h|h <;> simp [h,add_comm]
-  · refine ⟨⟨x*z, (Grotto.mem _).mpr fun g w => ?_⟩,rfl⟩
-    rcases act g w with h|h <;> simp [h,mul_comm]
+  refine ⟨
+    _,
+    inferInstance,
+    inferInstance,
+    ⟨Grotto.gold⟩,
+    descendGyre f (whirl (turn_apart p k) u v) ?_ ?_
+  ⟩
+  · refine ⟨⟨x + z, (Grotto.mem _).mpr fun g w => ?_⟩, rfl⟩
+    rcases act g w with h | h <;> simp [h, add_comm]
+  · refine ⟨⟨x * z, (Grotto.mem _).mpr fun g w => ?_⟩, rfl⟩
+    rcases act g w with h | h <;> simp [h, mul_comm]
 
 end Catch

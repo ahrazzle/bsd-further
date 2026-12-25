@@ -17,13 +17,12 @@ variable {r : Row} {p : Nat.Primes}
 namespace Duet
 variable (t : Duet K L)
 
-
 open MeasureTheory
-open scoped ENNReal
 
 variable (v : Spot K r)
 
-@[no_expose] def breath : Measure (t.J v) := Measure.pi (fun _ => Measure.addHaar)
+@[no_expose]
+def breath : Measure (t.J v) := Measure.pi (fun _ => Measure.addHaar)
 
 instance : Measure.IsAddHaarMeasure (t.breath v) := by unfold breath; infer_instance
 

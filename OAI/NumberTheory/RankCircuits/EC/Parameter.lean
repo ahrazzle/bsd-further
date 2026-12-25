@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Disk
 
@@ -28,7 +29,7 @@ private lemma param_bound {a b : ℤ} {x y u v X Y m : ℂ}
     (hx : 1 ≤ r^2 * V x) (hu : 1 ≤ r^2 * V u) (hX : 1 ≤ r^2 * V X)
     (hy : V y ^2 = V x^3) (hv : V v ^2 = V u^3) (hY : V Y ^2 = V X^3) :
     V (x/y + u/v - X/Y) ≤ r^5 := by
-  obtain ⟨ny,nv,nY⟩ : y ≠ 0 ∧ v ≠ 0 ∧ Y ≠ 0 := by mist +canonProp only [hx,hu,hX,hy,hv,hY]
+  obtain ⟨ny,nv,nY⟩ : y ≠ 0 ∧ v ≠ 0 ∧ Y ≠ 0 := by xtrop +cash +canonProp only [hx,hu,hX,hy,hv,hY]
   obtain ⟨t,ht⟩ : ∃ t, t = y-m*x := ⟨_,rfl⟩
   rw [show x/y + u/v - X/Y = -(2*a*m*t - 3*b*m^2)/(y*v*Y) by
     rw [←param_key h hxy ht]
@@ -36,10 +37,10 @@ private lemma param_bound {a b : ℤ} {x y u v X Y m : ℂ}
   have prod := h.prod hxy
   rw [←ht] at prod
   obtain ⟨p,q⟩ : V (y*v*Y) = V t^3 ∧ V t^2 = V x*V u*V X := by
-    mist only [congrArg V prod,hx,hu,hX,hy,hv,hY,hr,hr0]
+    constructor <;> lcash only [congrArg V prod,hx,hu,hX,hy,hv,hY,hr,hr0]
   obtain ⟨b1,b2⟩ : V m ≤ r^2 * V t ∧ 1 ≤ r^3 * V t := by
-    mist only [congrArg V h.sum,q,hx,hu,hX,hr0]
-  mist only [p,b1,b2,hr,hr0]
+    constructor <;> lcash only [congrArg V h.sum,q,hx,hu,hX,hr0]
+  lcash only [p,b1,b2,hr,hr0]
 
 variable (E : Model) (w : World)
 
@@ -55,7 +56,7 @@ variable [Mist.Ultra w.v]
 lemma v_param {P} (hp : E.rho w P < 1) : w.v (E.param P) = E.rho w P := by
   rcases eq_or_ne P 0 with rfl|ne
   · simp
-  unfold param; mist only [E.rho_x w ne,E.rho_y w ne,hp]
+  unfold param; lcash only [E.rho_x w ne,E.rho_y w ne,hp]
 
 lemma param_add {P Q} {r : ℝ} (hp : E.rho w P ≤ r) (hq : E.rho w Q ≤ r) (hr : r < 1) :
     w.v (E.param P + E.param Q - E.param (P+Q)) ≤ r^5 := by
@@ -69,10 +70,10 @@ lemma param_add {P Q} {r : ℝ} (hp : E.rho w P ≤ r) (hq : E.rho w Q ≤ r) (h
     simpa using pow_nonneg hr0 5
   have bounds {S} (h : E.rho w S ≤ r) (n : S ≠ 0) :
       1 ≤ r^2 * w.v (E.T.x S) ∧ w.v (E.T.y S)^2 = w.v (E.T.x S)^3 := by
-    mist only [E.rho_x w n,E.rho_y w n,h,hr]
+    constructor <;> lcash only [E.rho_x w n,E.rho_y w n,h,hr]
   obtain ⟨x,y⟩ := bounds hp np
   obtain ⟨u,v⟩ := bounds hq nq
-  obtain ⟨X,Y⟩ := bounds (by mist only [hp,hq]) ne
+  obtain ⟨X,Y⟩ := bounds (by cash only [hp,hq]) ne
   exact param_bound (E.chord np nq ne) (E.on np) _ _ hr0 hr x u X y v Y
 
 lemma param_nsmul {P} (hp : E.rho w P < 1) (n : ℕ) :
@@ -89,18 +90,18 @@ lemma param_nsmul {P} (hp : E.rho w P < 1) (n : ℕ) :
 
 lemma rho_exact {P} (n : ℕ) (h : E.rho w P ^ 4 < w.v (n:ℂ)) :
     E.rho w (n • P) = w.v (n:ℂ) * E.rho w P := by
-  have hp : E.rho w P < 1 := by mist only [h]
-  mist only [E.v_param w hp,E.v_param w ((E.rho_nsmul_le w n P).trans_lt hp),
+  have hp : E.rho w P < 1 := by lcash only [h]
+  cash only [E.v_param w hp,E.v_param w ((E.rho_nsmul_le w n P).trans_lt hp),
     E.param_nsmul w hp n,h]
 
 lemma rho_unit {P} (hp : E.rho w P < 1) {n : ℕ} (hn : w.v (n:ℂ) = 1) :
     E.rho w (n • P) = E.rho w P := by
-  rw [E.rho_exact w n (by mist only [hp,hn]),hn,one_mul]
+  rw [E.rho_exact w n (by lcash only [hp,hn]),hn,one_mul]
 
 lemma rho_grid_unit {P} {n : ℕ} (hn : w.v (n:ℂ) = 1) (h : P ∈ grid n) (ne : P ≠ 0) :
     E.rho w P = 1 := by
   by_contra b
-  mist +canonProp only [E.rho_unit w (by mist only [b]) hn (P := P),ne,mem_grid.mp h]
+  xtrop +cash only [E.rho_unit w (by cash only [b]) hn (P := P),ne,mem_grid.mp h]
 
 end
 
@@ -114,7 +115,8 @@ lemma rho_grid {P} {n : ℕ} (hn : 0 < n) (h : P ∈ grid n) (ne : P ≠ 0) :
   | fin e =>
     by_contra b
     have unit := (World.fin e).v_nat_both n hn.ne'
-    mist +canonProp only [E.rho_exact (.fin e) n (P := P) (by mist only [unit,b]),mem_grid.mp h,ne,unit]
+    xtrop +cash only [E.rho_exact (.fin e) n (P := P) (by lcash only [unit,b]),
+      mem_grid.mp h,ne,unit]
 
 variable {p : Nat.Primes} (e : ℂ ≃+* Cp p)
 
@@ -129,14 +131,14 @@ lemma rho_exact_deep {P} (hp : E.rho (.fin e) P ^ 4 < (p.val:ℝ)⁻¹) (n : ℕ
     · obtain ⟨m,rfl⟩ := d
       have lt : m < p.val*m := lt_mul_of_one_lt_left (Nat.pos_of_mul_pos_left hn) pp
       rw [mul_smul, rho_exact, ih m lt,Nat.cast_mul,map_mul,mul_assoc]
-      mist only [hp]
-    · exact E.rho_exact _ _ (by mist only [hp,(World.v_nat_unit e n).mpr d,pp])
+      lcash only [hp]
+    · exact E.rho_exact _ _ (by cash only [hp,(World.v_nat_unit e n).mpr d,pp])
 
 lemma rho_tors {P} (ne : P ≠ 0) (ht : IsOfFinAddOrder P) :
     (p.val:ℝ)⁻¹ ≤ E.rho (.fin e) P ^ 4 := by
   by_contra! lt
   have h := E.rho_exact_deep e lt (addOrderOf P)
   rw [addOrderOf_nsmul_eq_zero,rho_zero] at h
-  mist only [h,ne,(World.fin e).v_nat_both _ ht.addOrderOf_pos.ne']
+  xtrop +cash only [h,ne,(World.fin e).v_nat_both _ ht.addOrderOf_pos.ne']
 
 end OAI.NumberTheory.RankCircuits.EC.Model

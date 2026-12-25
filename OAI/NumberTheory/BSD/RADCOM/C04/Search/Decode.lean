@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Partition
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Plane
@@ -13,7 +14,8 @@ indicator endpoint keys) have formulas here to support later Gaussian tests.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.M.Gauss MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.M.Gauss
+  MeasureTheory
 open scoped BigOperators
 
 universe u
@@ -96,8 +98,7 @@ structure Decoder (L : Type u) [RankLat L] (ι : Type*) where
 namespace Decoder
 variable (D : Decoder L ι)
 
-def keys : Set (Keys L ι) :=
-  {k | ∃ i f, Obs (D.p i) D.targets f ∧ k = single i f}
+def keys : Set (Keys L ι) := {k | ∃ i f, Obs (D.p i) D.targets f ∧ k = single i f}
 
 def score (f : F L) : RV (Keys L ι) :=
   ∑ i, ∑ s ∈ D.p i,

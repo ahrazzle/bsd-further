@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: sparse seam.
 public import OAI.NumberTheory.RankCircuits.Lantern.Seed
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Carillon.Unison
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 open NSA Growth ScaleSeq Igneous Square Ramp Tunnel Arena.Pt

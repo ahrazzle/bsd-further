@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Petit
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Attr
@@ -16,15 +17,8 @@ automation. `Congr` can automate even dependent composition across binders. -/
 
 variable {I : Obj} {α : I → Sort u} {x : ∀ i, α i}
 
-@[rich_pull] theorem Knotted.pull {J : Obj} (h : Knotted x)
-    (f : J → I) (hf : IsInternal f) :
-    Knotted (fun j => x (f j)) := OnKernel.pull h hf
-
 @[rich high] theorem Knotted.const {A : Sort u} (x : A) :
     Knotted (fun _ : I => x) := OnKernel.all fun _ _ => .refl _
-
-@[rich 300] theorem Knotted.domain [Testable I] : Knotted x :=
-  (OnKernel.test (f := fun i : I => i) (by is_internal)).mp (by rintro i _ rfl; rfl)
 
 namespace RichMeta.Knot
 

@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Valid
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Ops
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FunctorsLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
@@ -143,29 +143,39 @@ lemma across_push [RFTransport] (v : VMark T h W P) (f : W.Strong U) [f.Coords] 
   d _ _ := rfl
   axes _ _ _ _ _ _ := rfl
 
-section
-variable [T.Laws] [PacketRF.Transport] {v : VMark T h W P}
+end OAI.NumberTheory.BSD.RADCOM.PhaseV.Move
 
-lemma valid_right (hv : v.Valid y c K) (N : W.N.Ob) :
+namespace OAI.NumberTheory.BSD.RADCOM
+open PhaseV Move
+
+variable {T : Tower} {h : Color} {W U : Coh} [W.Coords] [U.Coords]
+  {P : GoodSet} [W.RRegular P] [U.RRegular P] {G : QGroup}
+  {y : Finset ℕ} {c K : ℝ}
+
+namespace VMark.Valid
+variable [T.Laws] [JetLaw] {v : VMark T h W P}
+
+lemma right (hv : v.Valid y c K) (N : W.N.Ob) :
     (v.right N).Valid y (c * N.rk) K :=
   (across_right v N).valid hv (hv.full.right N)
 
-lemma valid_push [RFTransport] (hv : v.Valid y c K) (f : W.Strong U) [f.Coords] :
+lemma push [RFTransport] (hv : v.Valid y c K) (f : W.Strong U) [f.Coords] :
     (v.push f).Valid y c K :=
   (across_push v f).valid hv (hv.full.map f)
 
-end
+end VMark.Valid
 
-variable [PhaseRF.MoveTheory] {v : PhaseV T W P G}
+namespace PhaseV.Masks
+variable {v : PhaseV T W P G}
 
-lemma masks_right (hm : v.Masks y) (hv : v.Valid y c K) {N : W.N.Ob} (hN : 0 < N.rk) :
+lemma right (hm : v.Masks y) (hv : v.Valid y c K) {N : W.N.Ob} (hN : 0 < N.rk) :
     (v.right N).Masks y := by
   refine (across_right v.toVMark N).masks hv hm (by intros; rfl) ?_
   intro A ha
   rw [right_phase]
   exact (hm.phase ha).right N.property ((W.r_widen N).symm ▸ hN)
 
-lemma masks_push [RFTransport] (hm : v.Masks y) (hv : v.Valid y c K)
+lemma push [RFTransport] (hm : v.Masks y) (hv : v.Valid y c K)
     (f : W.Strong U) [f.Coords] :
     (v.push f).Masks y := by
   refine (across_push v.toVMark f).masks hv hm (by intros; rfl) ?_
@@ -173,4 +183,5 @@ lemma masks_push [RFTransport] (hm : v.Masks y) (hv : v.Valid y c K)
   rw [push_phase]
   exact (hm.phase ha).push f
 
-end OAI.NumberTheory.BSD.RADCOM.PhaseV.Move
+end PhaseV.Masks
+end OAI.NumberTheory.BSD.RADCOM

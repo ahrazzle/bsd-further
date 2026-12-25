@@ -5,8 +5,6 @@ module
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Equivariant
 public import OAI.NumberTheory.RankCircuits.Flags.Envelope
 
-public import OAI.NumberTheory.RankCircuits.Rich.Epi
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.MW.Stage
@@ -14,11 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.MW.Stage
 open NSA Growth HX HX.Obj Square
 open scoped Square.CastFees Bounds
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {z : Station} (S : Stage z)
 
 variable {S} {g : Scale}
@@ -56,14 +52,21 @@ theorem Lens.walk (h : S.Lens g) {c : ℝˢ} (m : g.Mod c) (n : 0 ≤ c)
     rw [e,← L.envelope_P_map _ _ _ iso]
     exact L.envelope.d₁ ..
 
-/-- Max-loss test for epigraph closure. -/
+/-- For epigraph closure we only have to compare with a sequence of witnesses. -/
 theorem Lens.select (h : S.Lens g) {c : ℝˢ} (m : g.Mod c) (n : 0 ≤ c)
-    {r : z.G.R} (k : g.Mod r.val) {X : S.V.Flag} (x : X.Fits g) :
-    ∃ Y : S.V.Flag, Y.box c ∧ ∀ Z : S.V.Flag, Z.box c →
-      max (S.height Y - r) (sqDist Y X) ≤ₐ[z.G.res g.v] max (S.height Z - r) (sqDist Z X) := by
+    {r : z.G.R} (k : g.Mod r.val) {X : S.V.Flag} (x : X.Fits g)
+    (T : ℕ → S.V.Flag) (b : ∀ i, (T i).box c) :
+    ∃ Y : S.V.Flag, Y.box c ∧ ∀ i,
+      max (S.height Y - r) (sqDist Y X) ≤ₐ[z.G.res g.v]
+        max (S.height (T i) - r) (sqDist (T i) X) := by
   let : Fact (g < z.G) := ⟨h.below⟩
   have s := Shade.read h.below.le k
-  obtain ⟨q,b,a⟩ := h.loss.epi_min (h.view.project X x) (g.res r) (g.res c) (by rtrop only [m,n])
-  obtain ⟨Y,y,p,rfl⟩ := h.view.exists_project_box m n b
+  have p : 0 ≤ g.res c := by rtrop only [m,n]
+  obtain ⟨⟨q,bq⟩,a⟩ :=
+    (Arena.stocked_box (fun _ : fixed Unit => h.view) (fun _ => g.res c)
+      (by legal) (by legal) (fun _ => p)).listed_min
+    (fun z => max (h.loss z.1 - g.res r) (z.1.d (h.view.project X x) ^ 2)) (by legal)
+    (fun i => ⟨h.view.project (T i) ((b i).fits m),h.view.box_project m (b i)⟩)
+  obtain ⟨Y,y,w,rfl⟩ := h.view.exists_project_box m n bq
   have sh {F : S.V.Flag} (f : F.Fits g) := ((h.shade f).sub s).max (h.dist f x)
-  exact ⟨Y,p,fun _ w => ((sh y).le (sh (w.fits m))).mp (a _ (h.view.box_project m w))⟩
+  exact ⟨Y,w,fun i => ((sh y).le (sh ((b i).fits m))).mp (a i)⟩

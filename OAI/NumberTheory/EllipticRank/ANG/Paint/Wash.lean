@@ -11,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits Spectrum DeskTheory Wind
@@ -142,10 +141,8 @@ lemma add (h : Wash a k T r d x s) (j : Wash a k T r d y t) :
 
 end Wash
 
-open LEX
-
 lemma tint_lit [WAPI] {E : Studio ι} [IsGalois ℚ E.K]
-    {T : SKU E.K A} {c : E.lex.Chart} {f : E.Ω → α} {g : E.Ω → β} {d : DeskTheory.Proof.Station E.C α}
+    {T : SKU E.K A} {c : E.lex.Chart} {f : E.Ω → α} {g : E.Ω → β} {d : DeskTheory.Proof.XStation E.C α}
     (h : c.Tints f g d)
     (x : α → A → ℤ) (s : β → A → ℤ)
     (j : Wash E.a k T r c.gallery (x ∘ f ∘ c.emb) (s ∘ g ∘ c.emb)) :

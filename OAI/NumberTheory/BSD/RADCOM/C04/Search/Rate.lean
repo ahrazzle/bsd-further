@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Tree
 
@@ -53,24 +54,21 @@ namespace Layout
 variable (p : Layout g n k L) (c : L → ℝ) (i : Axis g) (x : Hist k i.val)
 
 /-- Pile through b blocks (blocks 0 to b-1). -/
-def pileB (b : ℕ) (r : Frame g n k) : L :=
-  p.pile r i x (through b)
+def pileB (b : ℕ) (r : Frame g n k) : L := p.pile r i x (through b)
 
 /-- Marginal rent at the pile from the first b blocks, at label a. -/
 def onMargin (b : ℕ) (s : Shape n i) (r : Frame g n k) (a : Lab n i) : ℝ :=
   c (p.pileB i x b r ⊔ (p.win r x).view (p.A.onLabel r a s)) - c (p.pileB i x b r)
 
 /-- Marginal rent, at the selected label. -/
-def ask (b : ℕ) (s : Shape n i) (d : Draw g n k) : ℝ :=
-  p.onMargin c i x b s d.frame (d.frame.lab i)
+def ask (b : ℕ) (s : Shape n i) (d : Draw g n k) : ℝ := p.onMargin c i x b s d.frame (d.frame.lab i)
 
-def rate (b : ℕ) (s : Shape n i) : ℝ :=
-  (𝔼 d, p.ask c i x b s d) / (p.ρ i.val * s.amount)
+def rate (b : ℕ) (s : Shape n i) : ℝ := (𝔼 d, p.ask c i x b s d) / (p.ρ i.val * s.amount)
 
 /-- Probe shapes have low rate compared to any bin and tick. -/
 def Greedy : Prop :=
-  ∀ (i : Axis g) (x : Hist k i.val) (b : Fin k) (z : Bin n) (t : ℕ), t ≤ k →
-    p.rate c i x b (p.plan i b x) ≤ p.rate c i x b ((p.rule i).pre z t) + η k
+  ∀ (i : Axis g) (x : Hist k i.val) (b : Fin k) (z : Bin n) (t : ℕ),
+    t ≤ k → p.rate c i x b (p.plan i b x) ≤ p.rate c i x b ((p.rule i).pre z t) + η k
 
 variable {p}
 
@@ -119,8 +117,7 @@ variable {i : Axis g} (d : Draw g n k) (p : Pos n k i)
 def flip : Perms g n :=
   Function.update 1 i (Equiv.swap (Frame.roles n k i none) (Frame.roles n k i (some p)))
 
-def exchange : Draw g n k ≃ Draw g n k :=
-  Equiv.prodCongr (Equiv.refl _) (Equiv.mulRight (flip p))
+def exchange : Draw g n k ≃ Draw g n k := Equiv.prodCongr (Equiv.refl _) (Equiv.mulRight (flip p))
 
 lemma exchange_role (j z) :
     (exchange p d).frame.role j z = d.2 j (flip p j (Frame.roles n k j z)) := rfl
@@ -204,7 +201,7 @@ namespace Layout
 variable (p : Layout g n k L) (c : L → ℝ) (i : Axis g) (x : Hist k i.val)
 
 def actualAsk (t : ℕ) (d : Draw g n k) : ℝ :=
-  p.ask c i x ((d.frame.block i).val+1) ((p.rule i).pre d.frame.bin t) d
+  p.ask c i x ((d.frame.block i).val + 1) ((p.rule i).pre d.frame.bin t) d
 
 lemma resample (h : Env g n k) (t : ℕ) :
     𝔼 d, p.actualAsk c i x t d =
@@ -240,16 +237,13 @@ lemma Rent.marginal_stack {c : L → ℝ} {w} (h : Rent c w)
 
 namespace Layout
 
-variable (p : Layout g n k L) (c : L → ℝ)
-    (i : Axis g) (x : Hist k i.val)
+variable (p : Layout g n k L) (c : L → ℝ) (i : Axis g) (x : Hist k i.val)
 
 /-- Rate for the actual block probe shape. -/
-def price (b : Fin k) : ℝ :=
-  p.rate c i x b (p.plan i b x)
+def price (b : Fin k) : ℝ := p.rate c i x b (p.plan i b x)
 
 /-- Mean rent at a pile. -/
-def balance (b : ℕ) : ℝ :=
-  𝔼 d : Draw g n k, c (p.pileB i x b d.frame)
+def balance (b : ℕ) : ℝ := 𝔼 d : Draw g n k, c (p.pileB i x b d.frame)
 
 lemma pileB_le (r : Frame g n k) (b : Fin k) :
     p.pileB i x (b.val+1) r ≤

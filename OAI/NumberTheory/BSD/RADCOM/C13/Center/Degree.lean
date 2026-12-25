@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Center.Double
 import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
@@ -111,7 +112,7 @@ public lemma degree (ha : Pos a) (t r) :
     · intro b hb q
       rw [width, centerWidth_zero]
       exact e.deg hb q
-    · exact fun _ _ _ h _ ih _ hb q => e.neighbor h ih hb q
+    · exact fun _ _ _ h ih _ hb q => e.neighbor h ih hb q
   exact all t a ha r
 
 public lemma degree_half (ha : Pos a) (i t r) :

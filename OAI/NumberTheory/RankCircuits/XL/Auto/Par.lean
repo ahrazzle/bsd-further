@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Algebra.Group.Pi.Units
@@ -18,11 +19,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 lemma GL2.exists_lower_isUnit_c_zmod {M : ℕ} [NeZero M] (g : GL2 (ZMod M)) :
     ∃ w : ZMod M, IsUnit (GL2.lower w * g).c := by
@@ -102,9 +101,11 @@ lemma gamma_induction {N : ℕ} (hN : N ≠ 0) {R : QG → Prop}
   rw [← inv_mul_eq_iff_eq_mul.mpr e.symm]
   simp [mul_assoc]
 
-theorem par_ext {N : ℕ} (hN : N ≠ 0) {W : Type*} [AddCommGroup W]
-    {f g : QG → W} (hf : Par N f) (hg : Par N g) (e : GermEq f g) :
-    ∀ x ∈ GammaQ N, f x = g x := by
+theorem par_ext
+    {N : ℕ} (hN : N ≠ 0)
+    {W : Type*} [AddCommGroup W]
+    {f g : QG → W} (hf : Par N f) (hg : Par N g) (e : GermEq f g)
+    : ∀ x ∈ GammaQ N, f x = g x := by
   apply gamma_induction hN e
   · intro x hx ex y hy ey
     rw [hf.mul x hx y hy, hg.mul x hx y hy, ex, ey]

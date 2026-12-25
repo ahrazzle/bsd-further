@@ -16,14 +16,12 @@ variable {G H : QGroup} {W : Coh} {P : GoodSet}
 
 namespace CosetGauge
 
-def relabel (s : CosetGauge G H) : Relabel G H :=
-  ⟨s.map, s.measurable_map, fun _ => rfl⟩
+def relabel (s : CosetGauge G H) : Relabel G H := ⟨s.map, s.measurable_map, fun _ => rfl⟩
 
-@[simp] theorem relabel_apply (s : CosetGauge G H) (z : Z G) :
-    s.relabel z = s.map z := rfl
+@[simp]
+theorem relabel_apply (s : CosetGauge G H) (z : Z G) : s.relabel z = s.map z := rfl
 
-def event (s : CosetGauge G H) (m : Set G) : Set (Z G) :=
-  Z.g ⁻¹' (s.r ⁻¹' m)
+def event (s : CosetGauge G H) (m : Set G) : Set (Z G) := Z.g ⁻¹' (s.r ⁻¹' m)
 
 end CosetGauge
 
@@ -31,8 +29,9 @@ namespace PhaseRF
 
 /-- Each mask about the adjusting element acts integrally on the whole restriction family. -/
 def HasTurns (F : PhaseRF W P G) (s : CosetGauge G H) : Prop :=
-  ∀ m : Set G, MeasurableSet m → ∃ f, F.fam.IsHom F.fam f ∧
-    ∀ B w, W.η.arr (f (.slot B w)) = F.proj B w (s.event m)
+  ∀ m : Set G,
+    MeasurableSet m
+      → ∃ f, F.fam.IsHom F.fam f ∧ ∀ B w, W.η.arr (f (.slot B w)) = F.proj B w (s.event m)
 
 end PhaseRF
 

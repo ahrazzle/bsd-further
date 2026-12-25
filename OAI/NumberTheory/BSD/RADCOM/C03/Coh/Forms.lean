@@ -17,8 +17,6 @@ on each lattice component, inducing metric `W.formDist`.
 We work unpacked throughout.
 -/
 
-set_option maxHeartbeats 60000
-
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
@@ -225,26 +223,12 @@ namespace Rational
 variable (r : W.Rational A B f)
 include r
 
-theorem change_left (h : W.Comm A C) : W.Rational C B f := by
-  have k := r.comp h.symm.toRational
-  rwa [Arr.comp_id (r.on.src.trans h.eta)] at k
-
-theorem change_right (h : W.Comm B C) : W.Rational A C f := by
-  have k := h.toRational.comp r
-  rwa [Arr.id_comp r.on.tgt] at k
-
-theorem change (h : W.Comm A C) (k : W.Comm B D) : W.Rational C D f :=
-  (r.change_left h).change_right k
-
 end Rational
 
 namespace Comm
 
 variable (h : W.Comm A B)
 include h
-
-theorem host_iff : W.Host A X ↔ W.Host B X :=
-  h.meet_left.host_iff.symm.trans h.meet_right.host_iff
 
 theorem reg_iff : W.Reg A X ↔ W.Reg B X :=
   h.meet_left.reg_iff.symm.trans h.meet_right.reg_iff

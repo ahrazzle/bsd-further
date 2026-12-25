@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Firing
 public import OAI.NumberTheory.EllipticRank.Engine.Index
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Index
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 open FiniteEnum Classical
 

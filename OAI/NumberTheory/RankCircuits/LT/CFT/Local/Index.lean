@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.ZMod.QuotientGroup
@@ -9,8 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT.Local
 
 open Subgroup
 
-variable {X : Type} [CommGroup X]
-    (D N : X →* X)
+variable {X : Type} [CommGroup X] (D N : X →* X)
 
 lemma step (P : Subgroup X) (hP : P.index ≠ 0)
     (hD : P.comap D = P ⊔ D.ker) (h : N.ker = D.range)
@@ -55,8 +55,7 @@ lemma norm_index (h : N.ker = D.range) (hN : N.range ≤ D.ker)
     N.range.relIndex D.ker = d := by
   let P := U ⊔ zpowers x
   have up : U ≤ P := le_sup_left
-  have xp : zpowers x ≤ P := le_sup_right
-  have xp' : x ∈ P := xp (mem_zpowers _)
+  have xp' : x ∈ P := mem_sup_right (mem_zpowers _)
   have pp : P.map N ≤ P :=
     map_le_iff_le_comap.mpr (sup_le
       (fun _ hy ↦ up (dry.downN _ hy))
@@ -71,25 +70,22 @@ lemma norm_index (h : N.ker = D.range) (hN : N.range ≤ D.ker)
     have n : N (D y) = 1 := N.mem_ker.mp (h.symm ▸ ⟨y, rfl⟩)
     have je : (d : ℤ) * j = 0 := by
       apply small
-      have n' := n
       change u * (x ^ j) = D y at e
-      rw [← e, map_mul, map_zpow, hxN] at n'
-      rw [zpow_mul, zpow_natCast, eq_inv_of_mul_eq_one_right n']
+      rw [← e, map_mul, map_zpow, hxN] at n
+      rw [zpow_mul, zpow_natCast, eq_inv_of_mul_eq_one_right n]
       exact U.inv_mem (dry.downN _ hu)
     have hyU : D y ∈ U := by
       simpa [← e, (mul_eq_zero.mp je).resolve_left (by exact_mod_cast hd)]
     rw [← comap_map_eq]
     exact map_mono up (dry.upD _ hyU n)
-
   have eig : P ⊓ D.ker = P.map N ⊔ zpowers x := by
     refine le_antisymm ?_ (sup_le (le_inf pp ((P.map_le_range _).trans hN))
-      (le_inf xp (zpowers_le.mpr hx)))
+      (le_inf (zpowers_le.mpr xp') (zpowers_le.mpr hx)))
     rintro y ⟨hy, dy⟩
     obtain ⟨u, hu, j, hj, rfl⟩ := mem_sup.mp hy
     have dj : D j = 1 := show j ∈ D.ker from (zpowers_le.mpr hx) hj
     have du : D u = 1 := by simpa [dj] using D.mem_ker.mp dy
     exact mem_sup.mpr ⟨_, map_mono up (dry.upN _ hu du), _, hj, rfl⟩
-
   rw [step D N P fin hcom h hN pp, eig, relIndex_sup_left]
   refine span_relIndex _ _ _ (fun i ↦ ?_)
   constructor

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Beam
@@ -25,8 +26,7 @@ def fuel (S : D.Stage) := (Seat.exists_fresh D.machine.fuel S.τ.roots).choose
 lemma fuel_fresh (S : D.Stage) : S.fuel.root ∉ S.τ.roots :=
   (Seat.exists_fresh _ _).choose_spec
 
-def wireAt (S : D.Stage) (f : E.Seat D.machine.fuel)
-    (x y : E.Ω → I.Label) :=
+def wireAt (S : D.Stage) (f : E.Seat D.machine.fuel) (x y : E.Ω → I.Label) :=
   (S.Fueled f).H (S.burner f) (y - D.machine.T f I x)
 
 variable {x y x' y' : E.Ω → I.Label} {π : E.Perm}
@@ -90,7 +90,7 @@ def wallet (S : D.Stage) : P.Wallet where
   shelf := S.shelf
   ink := S.ink
   spent := D.spent S.τ
-  q q := S.value (fun T => T.price q.v ⟨q.c,q.s,q.t⟩)
+  q q := S.value (fun T => T.price q.v ⟨q.c, q.s, q.t⟩)
   wire a c := S.value (channel a c)
 
 lemma wallet_has (S : D.Stage) (l) : S.wallet.Has l ↔ Enough S.box l := .rfl

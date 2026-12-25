@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.Age.Measure
@@ -116,10 +117,9 @@ lemma Sim.score_mono {a f : Sim E g} (box : a.box ≤ f.box) (coeff : f.c ≤ a.
 
 namespace Stage.Basic
 
-variable {s : Stage E g} (h : s.Basic) {a f : Sim E g}
-    (ha : a.Valid s.W s.k) (hf : f.Valid s.W s.k)
-    (box : a.box ≤ f.box) (color : a.color.colors ⊆ f.color.colors)
-    (labels : ∀ i, 0 < f.c i → f.P i = a.P i)
+variable {s : Stage E g} (h : s.Basic)
+  {a f : Sim E g} (ha : a.Valid s.W s.k) (hf : f.Valid s.W s.k) (box : a.box ≤ f.box)
+  (color : a.color.colors ⊆ f.color.colors) (labels : ∀ i, 0 < f.c i → f.P i = a.P i)
 include h ha hf box color labels
 
 private lemma compare :

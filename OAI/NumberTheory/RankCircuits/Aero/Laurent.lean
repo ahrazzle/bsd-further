@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
@@ -9,7 +10,8 @@ public import OAI.NumberTheory.RankCircuits.Chip.Syntax
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Spool
@@ -23,15 +25,14 @@ abbrev Wires (R L α : Type) [Field L] := α → AddMonoidAlgebra L (R → ℤ)
 def y (r : R) : Wires R L α := fun _ => single (Pi.single r 1) 1
 
 /-- Inverse variable. -/
-def inv (r : R) : Wires R L α := fun _ => single (-Pi.single r 1) 1
+def inv (r : R) : Wires R L α := fun _ => single (- Pi.single r 1) 1
 
 def feed : (α → L) →ₐ[L] Wires R L α :=
   AlgHom.pi (fun a => (Algebra.ofId L _).comp (Pi.evalAlgHom _ _ a))
 
 lemma feed_apply (z : α → L) (a : α) : feed (R:=R) z a = single 0 (z a) := rfl
 
-def route : Signal R L α →+* Wires R L α :=
-  MvPolynomial.eval₂Hom feed.toRingHom fun r => -y r
+def route : Signal R L α →+* Wires R L α := MvPolynomial.eval₂Hom feed.toRingHom fun r => - y r
 
 @[simp] lemma route_ofFun (z : α → L) :
     route (R:=R) (ofFun z) = feed z := by simp [route,ofFun]
@@ -39,8 +40,7 @@ def route : Signal R L α →+* Wires R L α :=
 @[simp] lemma route_variableAt (r : R) :
     route (variableAt r : Signal R L α) = -y r := by simp [route,variableAt]
 
-def link (f : β → α) : Wires R L α →ₐ[L] Wires R L β :=
-  AlgHom.pi fun b => Pi.evalAlgHom _ _ (f b)
+def link (f : β → α) : Wires R L α →ₐ[L] Wires R L β := AlgHom.pi fun b => Pi.evalAlgHom _ _ (f b)
 
 @[simp] lemma link_y (f : β → α) (r : R) : link (L:=L) f (y r) = y r := rfl
 @[simp] lemma link_inv (f : β → α) (r : R) : link (L:=L) f (inv r) = inv r := rfl
@@ -55,8 +55,7 @@ lemma route_pull (f : β → α) (z : Signal R L α) :
     simp [route,signalPull]
 
 /-- Uses only these row variables. -/
-def Uses (s : Set R) (x : Wires R L α) :=
-  ∀ r ∉ s, ∀ a m, m r ≠ 0 → (x a).coeff m = 0
+def Uses (s : Set R) (x : Wires R L α) := ∀ r ∉ s, ∀ a m, m r ≠ 0 → (x a).coeff m = 0
 
 variable {s t : Set R} {x z : Wires R L α}
 
@@ -117,8 +116,9 @@ lemma uses_route {p : Signal R L α} (h : vars p ⊆ s) : Uses s (route p) := by
 /-- Evaluation: total constant coefficient. -/
 def echo [Finite α] : Wires R L α →ₗ[L] L where
   toFun x := ∑ᶠ a, (x a).coeff 0
-  map_add' x z := by let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype,Finset.sum_add_distrib]
-  map_smul' c x := by let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype,Finset.mul_sum]
+  map_add' x z := by
+    let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype, Finset.sum_add_distrib]
+  map_smul' c x := by let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype, Finset.mul_sum]
 
 lemma echo_sum [Fintype α] (x : Wires R L α) :
     echo x = ∑ a, (x a).coeff 0 := finsum_eq_sum_of_fintype _

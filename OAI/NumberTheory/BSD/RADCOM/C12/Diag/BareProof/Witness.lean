@@ -17,9 +17,11 @@ open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
-  {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G}
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {G : QGroup} {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G}
 variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
 variable {s : Slide F L G}
 
@@ -30,13 +32,8 @@ lemma moveSlice (h : s.Shows Φ c P B) (z) :
     with i e a f b l u l' u'
   exact ⟨⟨a, e, l, u⟩, b, f, l', u'⟩
 
-public lemma slopeInterval [Φ.Optimal] (h : s.Shows Φ c P B) (z) :
-    ∀ᶠ i in U, W.slope (s.slice z i).obj =
-      (W.slope (s.slice 1 i).obj).dilate (z i).R :=
-  (moveSlice h z).mono fun _ m => m.slope
-
-structure Stance (h : s.Shows Φ c P B) (x : D.G.Cut)
-    (u : ι → W.G.Cut) (v : ZSeq G ι → ι → W.G.Cut) : Prop where
+structure Stance (h : s.Shows Φ c P B) (x : D.G.Cut) (u : ι → W.G.Cut) (v : ZSeq G ι → ι → W.G.Cut)
+    : Prop where
   clear : ∀ᶠ i in U, W.Clear (s.clear i).obj (u i)
   cut : s.shadow.g.Cut (fun i => F.g.cut (u i)) x
   dancing : Dancing Φ U s.host (fun z i => (s.interval z i).pull (v z i))
@@ -178,8 +175,9 @@ lemma moveOptimizer (s t : ℝ) (A : W.C.Ob) (p : Pens Unit W.G.Cut) :
   rw [Deg.PHi, ← e.hi, Deg.hi_shift, Deg.PHi, neg_add', sub_eq_add_neg]
 
 /-- Pin at the scaled cost, around a moving target v. -/
-def optimize (s : Slide F L G) (c : ι → ℝ) (v : ZSeq G ι → ι → W.G.Cut) (t : ι → ℝ)
-    (z : ZSeq G ι) (i : ι) : W.G.Cut :=
+def optimize
+    (s : Slide F L G) (c : ι → ℝ) (v : ZSeq G ι → ι → W.G.Cut) (t : ι → ℝ) (z : ZSeq G ι) (i : ι)
+    : W.G.Cut :=
   (W.D (s.terms c z i)).PHi (.single ((z i).R * (t i + t i)) (v z i)) ((z i).R * t i)
 
 lemma optimize_eq (t : ι → ℝ) (z : ZSeq G ι) (i : ι) :

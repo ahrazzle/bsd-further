@@ -10,8 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 # The unary register
 -/
 
-set_option maxHeartbeats 70000
-
 public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -95,8 +93,6 @@ theorem Map.unary {W : Coh} [W.Coords] (F : W.Map V) [F.Coords] (t w : ℝ) :
 
 @[wt, simp] theorem tgt_unaryIn : (W.unaryIn t w).tgt = W.unary t w :=
   Ob.tgt_enter ..
-
-theorem unaryIn_on : W.unaryIn t w :ₒ W.lit.obj (.unary w) ⟶ W.unary t w := by wt
 
 @[wt] theorem iso_unaryIn : (W.unaryIn t w).Iso :=
   Ob.iso_enter ..

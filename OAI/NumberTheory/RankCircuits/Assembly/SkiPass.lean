@@ -12,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
-omit [PlaceAPI] in
 private theorem ski_relative_core {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {c : Curve C H t}
     {V : C.Obj} {V' W' : HPrime → H.Obj} [C.Compact] [c.Graded]
     (a : c.Bundle V V') (b : c.Bundle V W')
@@ -68,7 +65,7 @@ lemma ski_delta (Y A : (z.main.X s).Flag) (y : Y.Fits deskScale) (n : A.Nudged Y
   exact ski_relative_core (sec) (raw) (by trop only) kp km y n (ski_pole hs)
 
 
-variable [Passage] [PassagePlus] {o : Output z}
+variable {o : Output z}
 
 lemma ski_transfer (h : Dawn o) (A : (z.main.X s).Flag) (n : A.Nudged (o.K s.mu) k)
     (m : deskScale.Mod ((body).dg A).val) :

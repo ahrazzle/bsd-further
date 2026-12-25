@@ -48,8 +48,7 @@ lemma weight_mul (a b : K) : weight (a*b) ≤ weight a * weight b := by
     ((norm_mul_le ..).trans (mul_le_mul (norm_weight _) (norm_weight _) (norm_nonneg _) (weight_nn _)))
 
 /-- Log bound for nonzero entry count and norm. -/
-def Guard (u : ℝ) (A : Matrix I J K) : Prop :=
-  ∀ i, ∑' j, weight (A i j) ≤ exp u
+def Guard (u : ℝ) (A : Matrix I J K) : Prop := ∀ i, ∑' j, weight (A i j) ≤ exp u
 
 namespace Guard
 variable {A B : Matrix I J K}

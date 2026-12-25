@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Slope
 
@@ -7,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
-open ScaleSeq
 
 namespace Span
 variable {z : Plates true} [Rooted z] (b : Span z)
@@ -27,13 +26,13 @@ theorem angle_bound : b.amount * z.G.res (s.t * t.nu * p.log) ≤ b.angle s t p 
   let f (m : Slot) := s.trim (m.a / d) (m.b / d)
   have a : t.a / d = s.a := (div_eq_iff pos.ne').mpr (h.left.trans (mul_comm ..))
   have c : t.b / d = s.b := (div_eq_iff pos.ne').mpr (h.right.trans (mul_comm ..))
-  have ft : f t = s := by unfold f; rw [a,c,(Slot.Carve.refl s).trim_eq_self]
+  have ft : f t = s := by unfold f; rw [a,c,(Slot.RadSub.refl s).trim_eq_self]
   have wt (m) : (f m).t = s.t := s.trim_t ..
-  have ends {m : Slot} (i : m.Carve t) : (f m).a = m.a / d ∧ (f m).b = m.b / d := by
+  have ends {m : Slot} (i : m.RadSub t) : (f m).a = m.a / d ∧ (f m).b = m.b / d := by
     have l := div_lt_div_of_pos_right m.lt pos
     exact Slot.Cell.trim
       ⟨a ▸ div_le_div_of_nonneg_right i.1 pos.le,l.le,c ▸ div_le_div_of_nonneg_right i.2.1 pos.le⟩ l
-  have pair {m} (i : Slot.Carve m t) : z.Pairing (f m) m p k := by
+  have pair {m} (i : Slot.RadSub m t) : z.Pairing (f m) m p k := by
     refine ⟨sl.mono (s.trim_le ..),tl.mono i.le,hp,h.pos,?_,?_⟩
     · rw [(ends i).1]; exact (mul_div_cancel₀ _ pos.ne').symm
     · rw [(ends i).2]; exact (mul_div_cancel₀ _ pos.ne').symm
@@ -44,8 +43,8 @@ theorem angle_bound : b.amount * z.G.res (s.t * t.nu * p.log) ≤ b.angle s t p 
   · intro m l r i j
     have il := j.left.then_sub i
     have ir := j.right.then_sub i
-    have g : (f m).SplitCell (f l) (f r) := by
-      unfold Slot.SplitCell
+    have g : (f m).Sisters (f l) (f r) := by
+      unfold Slot.Sisters
       rw [wt,wt,wt,(ends i).1,(ends i).2,(ends il).1,(ends il).2,(ends ir).1,(ends ir).2,
         j.1,j.2.1,j.2.2.1]
       simp

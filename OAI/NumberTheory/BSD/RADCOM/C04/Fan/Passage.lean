@@ -14,8 +14,7 @@ ultralimit notions.
 namespace OAI.NumberTheory.BSD.RADCOM
 open Filter
 
-variable {ι : Type*} {L : ι → Type*} {M : Type*}
-  [∀ i, Lattice (L i)] [Lattice M]
+variable {ι : Type*} {L : ι → Type*} {M : Type*} [∀ i, Lattice (L i)] [Lattice M]
 
 /-- Lattice limit relation. -/
 structure LatPass (l : Filter ι) (R : (∀ i, L i) → M → Prop) : Prop where
@@ -24,9 +23,9 @@ structure LatPass (l : Filter ι) (R : (∀ i, L i) → M → Prop) : Prop where
   sup {x x' y y'} : R x x' → R y y' → R (fun i => x i ⊔ y i) (x' ⊔ y')
 
 namespace LatPass
-variable {l : Filter ι} {R : (∀ i, L i) → M → Prop}
-  (p : LatPass l R) {x y u lo hi : ∀ i, L i} {x' y' u' lo' hi' : M}
-  {Λ κ : Type*}
+variable
+  {l : Filter ι} {R : (∀ i, L i) → M → Prop} (p : LatPass l R)
+  {x y u lo hi : ∀ i, L i} {x' y' u' lo' hi' : M} {Λ κ : Type*}
 include p
 
 lemma eq (hx : R x x') (hy : R y y') (h : ∀ᶠ i in l, x i = y i) : x' = y' :=
@@ -72,8 +71,7 @@ lemma isComplOn (hx : R x x') (hy : R y y')
   sup := p.eq (p.sup hx hy) hhi (h.mono fun _ h => h.sup)
 
 section
-variable {P : ∀ i, Λ → ℝ → L i} {Q : Λ → ℝ → M} {a : ℝ}
-  (hq : ∀ g b, R (fun i => P i g b) (Q g b))
+variable {P : ∀ i, Λ → ℝ → L i} {Q : Λ → ℝ → M} {a : ℝ} (hq : ∀ g b, R (fun i => P i g b) (Q g b))
 include hq
 
 omit hlo in
@@ -108,7 +106,8 @@ lemma fanStable (hu : R u u') (h : ∀ᶠ i in l, FanStable (lo i) (hi i) a (P i
     exact p.splitsAt hx hy hu (h.mono fun i h => h.splits (hxy i))
 
 end
-variable {P : ∀ i, κ → Λ → ℝ → L i} {Q : κ → Λ → ℝ → M} {a : κ → ℝ} {s : Set κ}
+variable
+  {P : ∀ i, κ → Λ → ℝ → L i} {Q : κ → Λ → ℝ → M} {a : κ → ℝ} {s : Set κ}
   (hq : ∀ j ∈ s, ∀ g b, R (fun i => P i j g b) (Q j g b))
 include hq
 

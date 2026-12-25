@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Diffraction
 public import OAI.NumberTheory.RankCircuits.Freeze.Bow
@@ -12,11 +13,11 @@ open Real EC Spectral
 variable {E : Env} {J : Job E} {m c : ℕ}
 
 /-- Push spectrum grid to a subgroup. -/
-def compressGrid (e : J.d = m*c) (x : Grid J.d) : Grid m :=
-  ⟨c • (x:Pt), mem_grid.mpr (by rw [←mul_smul, ←e, Grid.val_killed])⟩
+def compressGrid (e : J.d = m * c) (x : Grid J.d) : Grid m :=
+  ⟨c • (x : Pt), mem_grid.mpr (by rw [← mul_smul, ← e, Grid.val_killed])⟩
 
 def subBow (h : m ∣ J.d) : Bichar (Grid m) J.K where
-  toFun x y := ⟨_,J.chi_mem (h.trans (J.d_dvd.trans J.main_dvd)) x y⟩
+  toFun x y := ⟨_, J.chi_mem (h.trans (J.d_dvd.trans J.main_dvd)) x y⟩
   nz x y e := (Grid.chi m).nz x y (congrArg J.incl e)
   left _ _ _ := J.incl.injective ((Grid.chi m).left ..)
   right _ _ _ := J.incl.injective ((Grid.chi m).right ..)
@@ -49,10 +50,8 @@ lemma kernel_axis (h : m ∣ J.d) (g : Arch J.K) (f : Grid m → J.K) (x y : Gri
     rw [←neg_sub x y,Bichar.neg_left, Grid.chi_swap, inv_inv]
   simp only [mirror,EC.fourier]
 
-
-def beam (h : m ∣ J.d) (g : Arch J.K) (f : Grid m → J.K) :
-    Matrix (Grid m) (Grid m) ℂ :=
-  Matrix.of fun x y => g (kern (subBow h) f (y-x))
+def beam (h : m ∣ J.d) (g : Arch J.K) (f : Grid m → J.K) : Matrix (Grid m) (Grid m) ℂ :=
+  Matrix.of fun x y => g (kern (subBow h) f (y - x))
 
 lemma beam_lantern [DecidableEq (Grid m)] (h : m ∣ J.d) (g : Arch J.K) (f : Grid m → J.K)
     {N d : ℕ} (np : 100 ≤ N) (gap : 2*(E.Cgeo:ℝ)^3 < N)

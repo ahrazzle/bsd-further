@@ -11,35 +11,31 @@ public import OAI.NumberTheory.RankCircuits.Aero.Decode
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 
-open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 namespace Inner
 
 variable (d : Inner K L) (i : d.State S)
 
+def drag (z : Sensor K α) (x y : ℝ) : ℝ := z.size * (z.band.a * x + z.band.b * y)
 
-def drag (z : Sensor K α) (x y : ℝ) : ℝ :=
-  z.size * (z.band.a*x + z.band.b*y)
-
-abbrev block (z : Sensor K α) (n : ℕ) :
-    Device S.Site ((Fin n → α) → L) where
+abbrev block (z : Sensor K α) (n : ℕ) : Device S.Site ((Fin n → α) → L) where
   X := (Fin n → ℕ) × (Fin n → ℕ)
   loc := pair (S.core z.plus) (S.core z.minus)
-  w x := -drag z (weight x.1/i.t) (weight x.2/i.t) - n * d.trim i z
+  w x := - drag z (weight x.1 / i.t) (weight x.2 / i.t) - n * d.trim i z
   val x a := brick (d.signal z ∘ a) x.1 x.2
   isScore := by
-    let p (j : Fin n → ℕ) := -drag z (weight j/i.t) 0 - n * d.trim i z
-    let q (k : Fin n → ℕ) := -drag z 0 (weight k/i.t)
+    let p (j : Fin n → ℕ) := - drag z (weight j / i.t) 0 - n * d.trim i z
+    let q (k : Fin n → ℕ) := - drag z 0 (weight k / i.t)
     convert (Layout.isScore_atom _ p).prod (Layout.isScore_atom _ q) using 1
-    funext; dsimp [p,q,drag]; ring
-
+    funext
+    dsimp [p, q, drag]
+    ring
 
 lemma mint_block (z : Sensor K α) (n : ℕ) :
     mint (d.market i) (d.block i z n) = repeatBy (Fin n) (d.lens i z) := by

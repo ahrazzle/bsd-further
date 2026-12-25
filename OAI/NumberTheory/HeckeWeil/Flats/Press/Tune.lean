@@ -1,10 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Protocol
+import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Strategy
+import OAI.NumberTheory.HeckeWeil.Flats.Stamp
 
 /-! Parameter ordering: fix stamp inflation rates before geometric strategy, strategy bounds
 before M, and stamp precision and tax before dS. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -56,16 +58,17 @@ def Armed (c : Scale) : Prop :=
 
 open Filter in
 /-- Setting parameters in order under flat failure. -/
-theorem armed [Technique] [Stamp.API] (k : ℕ) (fail : ¬ Euc.Flat (k + 1)) :
+theorem armed (k : ℕ) (fail : ¬ Euc.Flat (k + 1)) :
     Scale.Large k Armed := by
-  let r := fun m : Market => (Stamp.API.stamps m.listing).choose
-  obtain ⟨s⟩ := Technique.exists_strategy (by omega) fail r
+  have := Transcendence.Schanuel.TensorPrice.Laws.hwAssembled
+  let r := fun m : Market => (Stamp.stamps m.listing).choose
+  obtain ⟨s⟩ := Geo.exists_strategy (by omega) fail r
   unfold Scale.Large
   filter_upwards [eventually_ge_atTop (complexity s ^ 8)] with M hM
   refine Eventually.of_forall fun _ => Eventually.of_forall fun R => ?_
   have h (i) : ∃ tax, Stamp.Offers (s.move i).shape.market.listing (Demand s.k (s.D i))
       (r (s.move i).shape.market) (low (2 ^ R)) (high (2 ^ R)) tax := by
-    obtain ⟨B, _, q⟩ := (Stamp.API.stamps (s.move i).shape.market.listing).choose_spec.2
+    obtain ⟨B, _, q⟩ := (Stamp.stamps (s.move i).shape.market.listing).choose_spec.2
       (Demand s.k (s.D i)) (low (2 ^ R)) (high (2 ^ R)) (by oom) (by oom)
     exact ⟨B, q⟩
   choose B q using h

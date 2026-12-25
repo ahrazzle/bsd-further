@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Climb
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
@@ -224,9 +225,13 @@ theorem Route.place [W.Here] [BackAPI] [DrumAPI] [Duo.API] [Infinite Λ]
     exact (mul_le_mul' le_rfl (rte.site.contains rte.lg r le_rfl)).trans
       (rte.lift_age mesh hb.1 hj (fine.deep he (hj.trans hb.1)) r s)
 
-public theorem climb [BackAPI] [DrumAPI] [Duo.API] : Climb := by
-  constructor
-  intro W _ Λ R _ _ _ _ p L pr lg lp H a site matched
+public theorem climb [BackAPI] [DrumAPI] [Duo.API] {W : Coh} [W.Here]
+    {Λ R : Type} [AddCommGroup Λ] [Infinite Λ] [Fintype R] [AddCommGroup R]
+    {p : Param} {L : Lodge W R} {pr : Nat.Primes} (lg : L.Good (W.place pr))
+    (lp : logPrime pr ≤ p.T * p.P) (H : Hz W p Λ) (a : R →+ Sites p Λ) (site : Site L H a)
+    (matched : ∀ w : ℚ, 0 < w → ∃ V : Vt W p Λ,
+      Cliff V L.rel a pr w ∧ ∀ ⦃c h : ℝ⦄, Wide p w c h → ∃ e, Summit L V H a w c e) :
+    L.Escarp p pr := by
   refine ⟨lg, lp, ?_⟩
   intro s hne hs h hh
   -- One wide width and one mesh.

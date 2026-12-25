@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FixedAdd
@@ -36,8 +37,7 @@ def ratioD : (flag q 1) →* ZMod q where
       rw [← castHom_residue_prime q 1 one_ne_zero, (mem_flag ..).mp k.2, map_zero]
     simp [e]
 
-def ratio : (flag q 1) →* (ZMod q)ˣ :=
-  (ratioA q).toHomUnits / (ratioD q).toHomUnits
+def ratio : (flag q 1) →* (ZMod q)ˣ := (ratioA q).toHomUnits / (ratioD q).toHomUnits
 
 lemma ratio_diag {k : Kq q} (hk : k ∈ flag q 1)
     (e : PadicInt.toZMod k.a = PadicInt.toZMod k.d) :
@@ -52,12 +52,10 @@ lemma ratio_diamond : ratio q ⟨diamond q, diamond_mem q⟩ = gem q := by
 
 variable (d : ℕ)
 
-def facets : (flag q 1) →* (ZMod q)ˣ :=
-  ratio q ^ (((q : ℕ)-1)/d)
+def facets : (flag q 1) →* (ZMod q)ˣ := ratio q ^ (((q : ℕ) - 1) / d)
 
 /-- Refinement. -/
-def cut : Subgroup (Kq q) :=
-  (facets q d).ker.map (flag q 1).subtype
+def cut : Subgroup (Kq q) := (facets q d).ker.map (flag q 1).subtype
 
 lemma mem_cut {k : Kq q} :
     k ∈ cut q d ↔ ∃ h : k ∈ flag q 1, facets q d ⟨k,h⟩ = 1 := by
@@ -122,12 +120,11 @@ lemma cut_pow (hd : d ∣ (q : ℕ) - 1) {k : Kq q} (hk : k ∈ flag q 1) :
   exact pow_card_eq_one
 
 /-- Chosen powers are exactly a transversal. -/
-theorem cut_reps (hd : d ∣ (q : ℕ) - 1)
-    (ord : orderOf (gem q) = (q : ℕ) - 1)
-    (k : Kq q) (hk : k ∈ flag q 1) :
-    ∃! i : Fin d, (diamond q ^ (i : ℕ))⁻¹ * k ∈ cut q d := by
-  let a : flag q 1 := ⟨diamond q,diamond_mem q⟩
-  let b : flag q 1 := ⟨k,hk⟩
+theorem cut_reps
+    (hd : d ∣ (q : ℕ) - 1) (ord : orderOf (gem q) = (q : ℕ) - 1) (k : Kq q) (hk : k ∈ flag q 1)
+    : ∃! i : Fin d, (diamond q ^ (i : ℕ))⁻¹ * k ∈ cut q d := by
+  let a : flag q 1 := ⟨diamond q, diamond_mem q⟩
+  let b : flag q 1 := ⟨k, hk⟩
   have ha : ratio q a = gem q := ratio_diamond _
   let r := facets q d
   have q1 : (q : ℕ) - 1 ≠ 0 := (Nat.sub_pos_of_lt q.property.one_lt).ne'
@@ -136,26 +133,27 @@ theorem cut_reps (hd : d ∣ (q : ℕ) - 1)
     have dv := Nat.div_dvd_of_dvd hd
     dsimp only [r]
     rw [facets, MonoidHom.pow_apply, ha,
-      orderOf_pow_of_dvd (ne_zero_of_dvd_ne_zero q1 dv) (by rwa [ord]),
-      ord, Nat.div_div_self hd q1]
+      orderOf_pow_of_dvd (ne_zero_of_dvd_ne_zero q1 dv) (by rwa [ord]), ord, Nat.div_div_self hd q1]
   have bij : Function.Bijective (fun n : Fin (orderOf (gem q)) => gem q ^ (n : ℕ)) :=
-    (Fintype.bijective_iff_injective_and_card _).mpr
-      ⟨fun i j h => Fin.ext (pow_injOn_Iio_orderOf i.isLt j.isLt h),
-        by rw [Fintype.card_fin, ord, ZMod.card_units_eq_totient, Nat.totient_prime q.property]⟩
-  obtain ⟨⟨n,_⟩, hn⟩ := bij.2 (ratio q b)
+    (Fintype.bijective_iff_injective_and_card _).mpr ⟨
+      fun i j h => Fin.ext (pow_injOn_Iio_orderOf i.isLt j.isLt h),
+      by rw [Fintype.card_fin, ord, ZMod.card_units_eq_totient, Nat.totient_prime q.property]
+    ⟩
+  obtain ⟨⟨n, _⟩, hn⟩ := bij.2 (ratio q b)
 
-  let i : Fin d := ⟨n % d,Nat.mod_lt _ dp⟩
+  let i : Fin d := ⟨n % d, Nat.mod_lt _ dp⟩
   have hm := pow_mod_orderOf (r a) n
   rw [o] at hm
-  have eq : r a ^ (i : ℕ) = r b := hm.trans <| by
-    change gem q ^ n = _ at hn
-    dsimp only [r]
-    rw [facets, MonoidHom.pow_apply, MonoidHom.pow_apply, ha, ← hn, ← pow_mul,
-      ← pow_mul, mul_comm]
+  have eq : r a ^ (i : ℕ) = r b :=
+    hm.trans <| by
+      change gem q ^ n = _ at hn
+      dsimp only [r]
+      rw [facets, MonoidHom.pow_apply, MonoidHom.pow_apply, ha, ← hn, ← pow_mul, ← pow_mul,
+        mul_comm]
   have iff (j : Fin d) : (diamond q ^ (j : ℕ))⁻¹ * k ∈ cut q d ↔ r a ^ (j : ℕ) = r b :=
     (cut_mem_iff (k := (a ^ (j : ℕ))⁻¹ * b) ..).trans <| by
       rw [map_mul, map_inv, map_pow, inv_mul_eq_one]
-  refine ⟨i,(iff i).mpr eq, fun j e => Fin.ext ?_⟩
+  refine ⟨i, (iff i).mpr eq, fun j e => Fin.ext ?_⟩
   have sm (j : Fin d) : (j : ℕ) < orderOf (r a) := by rw [o]; exact j.isLt
   exact pow_injOn_Iio_orderOf (sm j) (sm i) (((iff j).mp e).trans eq.symm)
 

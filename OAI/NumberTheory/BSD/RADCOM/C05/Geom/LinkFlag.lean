@@ -14,7 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
-
 variable {C D : Sheet} [C.Length] [D.Length] {X : C.Ob} {Y : D.Ob}
 variable {M : C.Map D} [M.PP] {c : ℝ}
 
@@ -31,33 +30,29 @@ namespace ScaleLen
 variable (h : M.ScaleLen c)
 include h
 
-theorem measured : M.Measured (Length.charge D) c :=
-  fun _ _ d u => (h.len_cut d u).trans (mul_comm ..)
+theorem measured : M.Measured (Length.charge D) c := fun _ _ d u =>
+  (h.len_cut d u).trans (mul_comm ..)
 
-theorem gap_cut {U V} (d : M.Dom X) (u : U ≤ X.full) (v : V ≤ X.full) :
-    gap (M.cut U) (M.cut V) = c * gap U V :=
+theorem gap_cut {U V} (d : M.Dom X) (u : U ≤ X.full) (v : V ≤ X.full)
+    : gap (M.cut U) (M.cut V) = c * gap U V :=
   (h.measured.gap d u v).trans (mul_comm ..)
 
-theorem len_link (l : M.Link) {U} (u : U ≤ l.src.full) :
-    len (l.cut U) = c * len U :=
+theorem len_link (l : M.Link) {U} (u : U ≤ l.src.full) : len (l.cut U) = c * len U :=
   (Preserves.link h.measured l u).trans (mul_comm ..)
 
 theorem rk_tgt (l : M.Link) : l.tgt.rk = c * l.src.rk :=
   (Preserves.link_obj h.measured l).trans (mul_comm ..)
 
-theorem gap_link (l : M.Link) {U} (u : U ≤ l.src.full) (V) :
-    gap (l.cut U) (l.cut V) = c * gap U V := by
-  rw [gap_eq, gap_eq, ← l.cut_inf, h.len_link l u,
-    h.len_link l (inf_le_left.trans u), mul_sub]
+theorem gap_link (l : M.Link) {U} (u : U ≤ l.src.full) (V)
+    : gap (l.cut U) (l.cut V) = c * gap U V := by
+  rw [gap_eq, gap_eq, ← l.cut_inf, h.len_link l u, h.len_link l (inf_le_left.trans u), mul_sub]
 
 end ScaleLen
 
 variable [C.Complete] [D.Complete]
 
 /-- Transport, flexible object endpoints. -/
-def Link.flagTo (l : M.Link) (Y : D.Ob) (x : X.Flag) : Y.Flag :=
-  Y.ofCuts fun t => l.cut (x.atCut t)
-
+def Link.flagTo (l : M.Link) (Y : D.Ob) (x : X.Flag) : Y.Flag := Y.ofCuts fun t => l.cut (x.atCut t)
 
 namespace ScaleLen
 variable (h : M.ScaleLen c)
@@ -81,8 +76,8 @@ theorem via_link (l : M.Link) : ViaEmbed c l.cut l.flag where
   len_f := h.len_link l
   inf_f _ _ := l.cut_inf ..
 
-theorem via_flagTo {l : M.Link} (s : l.src = X) (t : l.tgt = Y) :
-    ViaEmbed c l.cut (l.flagTo Y : X.Flag → Y.Flag) := by
+theorem via_flagTo {l : M.Link} (s : l.src = X) (t : l.tgt = Y)
+    : ViaEmbed c l.cut (l.flagTo Y : X.Flag → Y.Flag) := by
   subst X Y
   exact h.via_link l
 

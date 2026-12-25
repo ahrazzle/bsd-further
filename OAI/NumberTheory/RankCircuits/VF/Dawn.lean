@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Archive.Lift
@@ -12,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 /-- Also register lightness at the top HX precision for both camps. -/
 instance campLight (c : Camp) : c.G.Light c.primes := by
@@ -36,8 +35,6 @@ structure Junction (o : Output z) (b : Slot → HPrime → z.main.G.R) : Prop wh
     let lo := (z.main.loOn s t L p).image (z.main.paint L p .canon ((o.Y L).cut u))
     let hi := (z.main.hiOn s t H p).image (z.main.paint H p .canon ((o.Y H).cut u))
     lo.leak hi ≤ b L p ∧ hi.leak lo ≤ b H p
-
-variable [PlaceAPI]
 
 /-- VF output properties. Slot scope `s.Good pin`. Sections: `Sized` for
 map landings, `Wide` for full precision laws. -/

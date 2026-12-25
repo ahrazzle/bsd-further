@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Wind
 public import OAI.NumberTheory.RankCircuits.XL.DL.Scores
 public import OAI.NumberTheory.RankCircuits.XL.Auto.CofreeAPI
+import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 
 /-!
 # Typhoon: changing tame labels on symbols
@@ -11,12 +13,10 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.CofreeAPI
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.XL.DL
 open Nat (Primes)
 open Module Auto Auto.GL2 Finset Sys North Fiber Gal
-
 
 namespace Harp
 
@@ -31,9 +31,9 @@ private theorem normalizes : A.openL.Normalizes A.L := by
     rw [A.principal _ h,@Subgroup.normalizer_eq_top _ _ _ (pool_normal _)]
   next => exact Subgroup.le_normalizer
 
-theorem split [Current] [Cofree] (d : p ∉ A.slots) (h : Calm p A.L) :
+theorem split [Current] (d : p ∉ A.slots) (h : Calm p A.L) :
     SplitDeck A.kernel (A.deck ℤ_[p] b.H) := by
-  have laws := Cofree.laws
+  have laws := Cross.cofree
     (p.prop.odd_of_ne_two (Nat.ne_of_gt b.anchor.three_le)) b.flow.diagnostic
   have k := A.calm_openL h d
   obtain ⟨_,_,g,r⟩ := k.good.reps h.good
@@ -51,7 +51,7 @@ theorem split [Current] [Cofree] (d : p ∉ A.slots) (h : Calm p A.L) :
       InvMemClass.coe_inv,map_inv]
     exact e _ x.prop
 
-theorem live [Sea] [Current] [Cofree]
+theorem live [Sea] [Current]
     (d : p ∉ A.slots) (h : Calm p A.L)
     (ns : ∀ q ∈ A.slots, ¬ b.anchor.bar.ScalarI q) :
     A.Live p b.H := by
@@ -67,14 +67,13 @@ theorem live [Sea] [Current] [Cofree]
   exact C.scalar (snow b away)
     (fun v => Stable.mono (hC v).1 (fun _ => det_one_evenPool))
 
-
 variable {b}
 
 /-- The spectral component on tides at the level. -/
 abbrev stageSea (V : b.packets) : Submodule (QL p) b.sea :=
   A.space (QL p) b.sea ⊓ b.deck V
 
-theorem concert [Inertia] (d : p ∉ A.slots)
+theorem concert (d : p ∉ A.slots)
     {S : A.StringsAll} (keys : ∀ q, Keyed p b.H (S q)) (V : b.packets) :
     A.Plays S (A.stageSea V) (fun q => inertiaTone V q) where
   over _ hx := Bay.pier_over.mpr hx.1
@@ -88,7 +87,6 @@ theorem concert [Inertia] (d : p ∉ A.slots)
 theorem post_score (h : A.L.Good) (S : A.StringsAll) (t : A.slots → ℤ_[p]) :
     b.Post (A.score b.H S t) :=
   ⟨⟨_,h,A.chord_le _⟩,fun g _ => A.chord_map _ (b.tr_ga g)⟩
-
 
 variable {A}
 
@@ -104,7 +102,6 @@ private theorem cubic [Current] {D : Submodule ℤ_[p] b.H}
     rw [e,map_smul,e,smul_smul,map_smul,e,smul_smul,mul_assoc,← pow_three, test, mul_smul,
       Nat.cast_smul_eq_nsmul]
   exact DFunLike.congr_fun h 1
-
 
 private theorem quadratic [Current] {D : Submodule ℤ_[p] b.H}
     (post : b.Post D) (sp : Spills D) (k : GQ) :
@@ -165,7 +162,7 @@ private theorem pair {q : Primes} (S : Strings q)
 variable (A)
 
 /-- Move between congruent scores and read off the target tones. -/
-theorem move [Sea] [Current] [Cofree] [Inertia]
+theorem move [Sea] [Current]
     {f : Primes → QL p} {k : GQ} {V : b.packets}
     (h : Typhoon A.slots A.L f k V) (o : b.Hears A.L V) :
     ∃ W, b.Hears A.L W ∧ After A.slots f k W := by
@@ -191,8 +188,7 @@ theorem move [Sea] [Current] [Cofree] [Inertia]
 
 end Harp
 
-
-theorem typhoonLaw [Sea] [Current] [Cofree] [Inertia] : TyphoonLaw where
+theorem typhoonLaw [Sea] [Current] : TyphoonLaw where
   crosswind := crosswind
   typhoon t h := Harp.move ⟨_,_,t.pool⟩ t h
 

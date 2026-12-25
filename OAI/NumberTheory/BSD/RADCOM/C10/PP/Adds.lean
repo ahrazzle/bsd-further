@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Joint
@@ -29,8 +30,7 @@ variable {I : Type} [Finite I]
 namespace Desk
 
 /-- Installation at the level of desks. -/
-structure Adds (d d' : Desk) (f : I ↪ d.I) (R : Pins I) (α : R.J ↪ ℕ)
-    extends Emb d d' where
+structure Adds (d d' : Desk) (f : I ↪ d.I) (R : Pins I) (α : R.J ↪ ℕ) extends Emb d d' where
   anc_surj : Function.Surjective anc
   new : PinEmb R d'.P
   new_anc : new.anc = f.trans anc
@@ -52,8 +52,7 @@ theorem sep : Sep d.paint α := by
   exact d'.paint.injective.ne (k.split.disj i j)
 
 include k in
-theorem tint_sep : Sep (pinTint d.paint) (pinTint α) :=
-  fun _ _ => Sum.inl_injective.ne (k.sep _ _)
+theorem tint_sep : Sep (pinTint d.paint) (pinTint α) := fun _ _ => Sum.inl_injective.ne (k.sep _ _)
 
 def joint : d.Joint f (R.atom (pinTint α)) (d.combine f (R.atom (pinTint α))) :=
   d.joint _ _ k.tint_sep
@@ -67,8 +66,8 @@ def jointIso : AtomEmb k.anc A d'.atom :=
   j.glue k.toEmb.atom (k.new.atom _ _) k.new_anc.symm k.split.disj
 
 theorem preserving_jointIso : (k.jointIso j).Preserving :=
-  j.preserving_glue (l := k.toEmb.atom) (r := k.new.atom _ _) k.new_anc.symm k.split.disj k.toEmb.preserving_atom
-    (k.new.preserving_atom fun i => congrArg Sum.inl (k.paint_new i))
+  j.preserving_glue (l := k.toEmb.atom) (r := k.new.atom _ _) k.new_anc.symm k.split.disj
+    k.toEmb.preserving_atom (k.new.preserving_atom fun i => congrArg Sum.inl (k.paint_new i))
 
 theorem full_jointIso : (k.jointIso j).Full :=
   j.full_glue k.new_anc.symm k.split Function.surjective_id
@@ -87,8 +86,8 @@ theorem sep_new (h : Sep (pinTint d'.paint) B.tint) : Sep (pinTint α) B.tint :=
   exact h _ _
 
 include k in
-theorem sep_withPins (h : Sep (pinTint d'.paint) B.tint) :
-    Sep (pinTint d.paint) (B.withPins R (pinTint α)).tint := by
+theorem sep_withPins (h : Sep (pinTint d'.paint) B.tint)
+    : Sep (pinTint d.paint) (B.withPins R (pinTint α)).tint := by
   rintro i (j | j) <;> change Sum.inl _ ≠ stitch' (pinTint α) B.tint _
   · rw [stitch'_inl]
     exact k.tint_sep i j
@@ -97,10 +96,9 @@ theorem sep_withPins (h : Sep (pinTint d'.paint) B.tint) :
 
 variable (j' : d'.Joint g B A')
 
-def pinsJoint (hg : f.trans k.anc = g) :
-    AtomEmb g (B.withPins R (pinTint α)) A' :=
-  ((k.new.atom (pinTint α) _).trans j'.desk).sumPins j'.atomEmb
-    (k.new_anc.trans hg) (fun _ _ => j'.split.disj _ _)
+def pinsJoint (hg : f.trans k.anc = g) : AtomEmb g (B.withPins R (pinTint α)) A' :=
+  ((k.new.atom (pinTint α) _).trans j'.desk).sumPins j'.atomEmb (k.new_anc.trans hg)
+    (fun _ _ => j'.split.disj _ _)
 
 variable (hg : f.trans k.anc = g)
 
@@ -109,23 +107,24 @@ theorem preserving_pinsJoint : (k.pinsJoint j' hg).Preserving := by
   · exact (k.new.preserving_atom fun i => congrArg Sum.inl (k.paint_new i)).trans j'.desk_colors
   · exact j'.atom_colors
 
-theorem split_pinsJoint :
-    Split (k.toEmb.atom.trans j'.desk).spr (k.pinsJoint j' hg).spr := by
+theorem split_pinsJoint : Split (k.toEmb.atom.trans j'.desk).spr (k.pinsJoint j' hg).spr := by
   constructor
   · rintro i (r | b)
     · exact j'.desk.spr.injective.ne (k.split.disj i r)
     · exact j'.split.disj _ _
   · intro a
-    rcases j'.split.cover a with ⟨i,rfl⟩ | ⟨b,rfl⟩
-    · rcases k.split.cover i with ⟨i,rfl⟩ | ⟨r,rfl⟩
-      · exact .inl ⟨i,rfl⟩
-      · exact .inr ⟨.inl r,rfl⟩
-    · exact .inr ⟨.inr b,rfl⟩
+    rcases j'.split.cover a with ⟨i, rfl⟩ | ⟨b, rfl⟩
+    · rcases k.split.cover i with ⟨i, rfl⟩ | ⟨r, rfl⟩
+      · exact .inl ⟨i, rfl⟩
+      · exact .inr ⟨.inl r, rfl⟩
+    · exact .inr ⟨.inr b, rfl⟩
 
 variable {A : Atom d.I} (j : d.Joint f (B.withPins R (pinTint α)) A)
 
-/-- Joint with pins + test atom = joint on new desk with test atom,
-up to color-preserving reindexing. -/
+/--
+Joint with pins + test atom = joint on new desk with test atom,
+up to color-preserving reindexing.
+-/
 def jointIsoWith : AtomEmb k.anc A A' :=
   j.glue (k.toEmb.atom.trans j'.desk) (k.pinsJoint j' hg) hg (k.split_pinsJoint j' hg).disj
 
@@ -143,9 +142,10 @@ end Adds
 
 section Compare
 
-variable {J : Type} [Finite J] {u : J ↪ d.I} {v : J ↪ d'.I}
-    {B : Atom J} {A : Atom d.I} {A' : Atom d'.I}
-    (j : d.Joint u B A) (j' : d'.Joint v B A')
+variable
+  {J : Type} [Finite J]
+  {u : J ↪ d.I} {v : J ↪ d'.I} {B : Atom J} {A : Atom d.I} {A' : Atom d'.I}
+  (j : d.Joint u B A) (j' : d'.Joint v B A')
 
 namespace Emb
 
@@ -162,16 +162,16 @@ theorem preserving_compare : (e.compare j j' h).Preserving := by
   · exact e.preserving_atom.trans j'.desk_colors
   · exact j'.atom_colors
 
-@[simp] theorem compare_spr_left (i) :
-    (e.compare j j' h).spr (j.desk.spr i) = j'.desk.spr (e.pin i) := by
+@[simp]
+theorem compare_spr_left (i) : (e.compare j j' h).spr (j.desk.spr i) = j'.desk.spr (e.pin i) := by
   rw [compare, Joint.glue_spr_left]; rfl
 
-@[simp] theorem compare_spr_right (i) :
-    (e.compare j j' h).spr (j.atomEmb.spr i) = j'.atomEmb.spr i := by
+@[simp]
+theorem compare_spr_right (i) : (e.compare j j' h).spr (j.atomEmb.spr i) = j'.atomEmb.spr i := by
   rw [compare, Joint.glue_spr_right]
 
-@[simp] theorem compare_ind (i) :
-    (e.compare j j' h).ind (j.atomEmb.ind i) = j'.atomEmb.ind i := by
+@[simp]
+theorem compare_ind (i) : (e.compare j j' h).ind (j.atomEmb.ind i) = j'.atomEmb.ind i := by
   rw [compare, Joint.glue_ind]
 
 theorem surj_compare : Function.Surjective (e.compare j j' h).ind := by
@@ -179,8 +179,8 @@ theorem surj_compare : Function.Surjective (e.compare j j' h).ind := by
   obtain ⟨i, rfl⟩ := j'.surj a
   exact ⟨_, e.compare_ind j j' h i⟩
 
-theorem split_compare {K : Type} {w : K ↪ d'.P.J} (sp : Split e.pin w) :
-    Split (e.compare j j' h).spr (w.trans j'.desk.spr) := by
+theorem split_compare {K : Type} {w : K ↪ d'.P.J} (sp : Split e.pin w)
+    : Split (e.compare j j' h).spr (w.trans j'.desk.spr) := by
   constructor
   · intro i k
     induction i using j.split.eliminate with
@@ -204,14 +204,12 @@ end Desk
 
 namespace PinSplit.Pair
 
-variable {P R Q : Pins I} {t : PinSplit P R Q} {α : R.J ↪ ℕ}
-    {c : Ctx P} {d : Ctx Q} (j : t.Pair α c d)
+variable
+  {P R Q : Pins I} {t : PinSplit P R Q} {α : R.J ↪ ℕ} {c : Ctx P} {d : Ctx Q} (j : t.Pair α c d)
 
-theorem incl_anc : c.incl.anc.trans j.anc = d.incl.anc := by
-  simpa using congrArg PinEmb.anc j.comm
+theorem incl_anc : c.incl.anc.trans j.anc = d.incl.anc := by simpa using congrArg PinEmb.anc j.comm
 
-theorem pin_incl (k) :
-    j.pin (c.incl.pin k) = d.incl.pin (t.left.pin k) :=
+theorem pin_incl (k) : j.pin (c.incl.pin k) = d.incl.pin (t.left.pin k) :=
   congrArg (fun e => e.pin k) j.comm
 
 def adds : c.toDesk.Adds d.toDesk c.incl.anc R α where
@@ -223,16 +221,10 @@ def adds : c.toDesk.Adds d.toDesk c.incl.anc R α where
   split := j.split
 
 include j in
-theorem fresh : c.Fresh α := j.adds.sep
-
-include j in
 theorem colors_left : c.colors = t.left.pin.trans d.colors := by
   ext k
   change c.paint _ = d.paint (d.incl.pin (t.left.pin k))
   rw [← j.pin_incl k, j.paint_eq]
-
-include j in
-theorem sep : Sep c.colors α := fun _ _ => j.fresh _ _
 
 end PinSplit.Pair
 

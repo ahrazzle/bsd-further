@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelDefs
@@ -24,7 +25,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Sheet
 
 variable {W : Coh} {S : GoodSet} {G : QGroup}
-  (F : PhaseRF W S G) (hv : F.fam.Valid) (B : Box) (P : Profile G) (A : Box) (Q : Profile G) (w : ℝ)
+  (F : PhaseRF W S G) (hv : F.fam.Valid) (B : Box) (P : Profile G) (w : ℝ)
 
 /-- Integral kernel for the profile inside this box, lifting `slotKer`. -/
 def prKer : W.C.Cut :=
@@ -45,10 +46,6 @@ def prExit : W.C.Arr :=
 def prEval : W.C.Arr :=
   F.prExit B P w ⊚ F.fam.eval B w
 
-/-- Restrict profile slot `P` in `B` to `Q` in `A` (`A ≤ B`, `Q ≤ P`). -/
-def prRes : W.C.Arr :=
-  (F.fam.res B A w).quotMap (F.prKer B P w) (F.prKer A Q w)
-
 theorem PS_eq :
     F.PS B P w = W.post (F.fam.S B w) (F.slotKer B w P) := rfl
 
@@ -67,11 +64,5 @@ include hv
 theorem prEval_on :
     F.prEval B P w :ₒ F.fam.T w ⟶ F.PS B P w :=
   (F.prExit_on ..).comp (hv.eval ..)
-
-theorem prRes_on :
-    F.prRes B P A Q w :ₒ F.PS B P w ⟶ F.PS A Q w := by
-  constructor
-  · rw [prRes, Arr.src_quotMap, (hv.res ..).1]; rfl
-  · rw [prRes, Arr.tgt_quotMap, (hv.res ..).2]; rfl
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

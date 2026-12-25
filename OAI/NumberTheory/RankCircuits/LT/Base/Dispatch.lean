@@ -6,7 +6,6 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 open XL Seed North Filter Topology
-open scoped Classical
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 namespace Ade
@@ -19,8 +18,9 @@ lemma compact_late {s : Set (Ade K)} (h : IsCompact s) :
   exact mem_of_superset ht fun r hr x hx => hut (a:=(x,r)) ⟨subset_of_mem_nhdsSet hu hx,hr⟩
 
 def send (r : Row) : B K r →ₙ+* Ade K where
-  toFun x := mk (Pi.single r x)
-    ((eventually_cofinite_ne r).mono fun _ h => by rw [Pi.single_eq_of_ne h]; exact zero_mem _)
+  toFun x :=
+    mk (Pi.single r x)
+      ((eventually_cofinite_ne r).mono fun _ h => by rw [Pi.single_eq_of_ne h]; exact zero_mem _)
   map_zero' := ext (by simp)
   map_add' _ _ := ext (by simp [Pi.single_add])
   map_mul' _ _ := ext (by simp [Pi.single_mul])
@@ -33,8 +33,9 @@ lemma send_apply_of_ne {q : Row} (h : q ≠ r) (x : B K r) :
     send r x q = 0 := by rw [send_eq, Pi.single_eq_of_ne h]
 
 def post (r : Row) : B K r →* Ade K where
-  toFun x := mk (Pi.mulSingle r x)
-    ((eventually_cofinite_ne r).mono fun _ h => by rw [Pi.mulSingle_eq_of_ne h]; exact one_mem _)
+  toFun x :=
+    mk (Pi.mulSingle r x)
+      ((eventually_cofinite_ne r).mono fun _ h => by rw [Pi.mulSingle_eq_of_ne h]; exact one_mem _)
   map_one' := ext (by simp)
   map_mul' _ _ := ext (by simp [Pi.mulSingle_mul])
 
@@ -70,20 +71,24 @@ structure Place (K : Type) [Field K] [NumberField K] where
   row : Row
   spot : Spot K row
 
-abbrev Spot.place (v : Spot K r) : Place K := ⟨r,v⟩
+abbrev Spot.place (v : Spot K r) : Place K := ⟨r, v⟩
 
 namespace Place
 
 variable (v : Place K)
 abbrev F := v.spot.F
+abbrev deg := v.spot.deg
 abbrev int := v.spot.int
 
-@[expose] def under (f : K →+* L) (w : Place L) : Place K :=
-  (w.spot.under f).place
+@[expose]
+def under (f : K →+* L) (w : Place L) : Place K := (w.spot.under f).place
 
-@[expose] def read : Ade K →+* v.F := v.spot.read.comp (Ade.get v.row)
-@[expose] def send : v.F →ₙ+* Ade K := (Ade.send v.row).comp v.spot.send
-@[expose] def post : v.F →* Ade K := (Ade.post v.row).comp v.spot.post
+@[expose]
+def read : Ade K →+* v.F := v.spot.read.comp (Ade.get v.row)
+@[expose]
+def send : v.F →ₙ+* Ade K := (Ade.send v.row).comp v.spot.send
+@[expose]
+def post : v.F →* Ade K := (Ade.post v.row).comp v.spot.post
 
 lemma read_def (x : Ade K) : v.read x = v.spot.read (x v.row) := by rfl
 lemma send_def (x : v.F) : v.send x = Ade.send v.row (v.spot.send x) := by rfl
@@ -126,7 +131,7 @@ lemma read_post_of_ne {w : Place K} (h : w ≠ v) (x : v.F) : w.read (v.post x) 
 @[simp] lemma spot_eta (v : Place K) : v.spot.place = v := rfl
 
 def equiv : Place K ≃ (Σ r, Spot K r) where
-  toFun v := ⟨v.row,v.spot⟩
+  toFun v := ⟨v.row, v.spot⟩
   invFun s := s.2.place
   left_inv _ := rfl
   right_inv _ := rfl

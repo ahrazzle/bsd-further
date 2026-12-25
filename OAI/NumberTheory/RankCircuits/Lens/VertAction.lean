@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable (z : Station) {X : z.C.Obj}
 
@@ -37,10 +36,8 @@ theorem Station.action {s} (hs : z.Live s) :
   full := z.ver_full hs
   comm := z.rad_ver hs
 
-variable {z} {X₂ : z.C.Obj}
+variable {z}
 variable {P : RadialView X} {v : z.mat → X ⟶ₕ X} {A : z.mat}
-variable {Q : RadialView X₂} {w : z.mat → X₂ ⟶ₕ X₂}
-
 theorem VertAction.scalar_comm (h : VertAction z v)
     (a : z.Cheap A) {c} (hc : z.Cheap (z.scalar c)) :
     (v (z.scalar c)).comp (v A) = (v A).comp (v (z.scalar c)) := by

@@ -58,7 +58,6 @@ def link (X : Z.G.Ob) : L.g.UPLink where
   iso_on := by rw [← D.law.src, ← D.law.tgt]; exact (D.l X).iso_on
   isIso := (D.l X).isIso
 
-@[simp] theorem src_link (X) : (D.link X).src = fun i => (F i).g.ob X := rfl
 @[simp] theorem tgt_link (X) : (D.link X).tgt = D.g.ob X := rfl
 
 theorem l_eq_link : D.l = D.link :=
@@ -85,8 +84,6 @@ def blink {A} (h : Z.Bundle A) : L.BLink where
   g := D.link (Z.η.ob A)
   pass := D.l_eq_link ▸ D.passes h
 
-@[simp] theorem src_blink {A} (h : Z.Bundle A) : (D.blink h).src = fun i => (F i).c.ob A := rfl
-@[simp] theorem tgt_blink {A} (h : Z.Bundle A) : (D.blink h).tgt = D.c.ob A := rfl
 @[simp] theorem g_blink {A} (h : Z.Bundle A) : (D.blink h).g = D.link (Z.η.ob A) := rfl
 
 theorem blink_arr {A B f} (ha : Z.Bundle A) (hb : Z.Bundle B) (hf : f :ₒ A ⟶ B) :
@@ -118,30 +115,3 @@ theorem const_blink {A B f} (ha : Z.Bundle A) (hb : Z.Bundle B) (hf : f :ₒ A �
 end Const
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
-
-namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
-open Sheet
-universe u
-
-/-- Service to construct diagonal extensions. -/
-class DiagTheory : Prop where
-  nonempty {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
-    {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core]
-    (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) :
-    Nonempty (L.Diag F)
-  given {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
-    {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core]
-    (L : Limit U W V) {F : ∀ i, Z.Strong (W i)}
-    {g : Z.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict] {l} :
-    L.DiagLaw F g l → ∃ D : L.Diag F, D.Over g ∧ D.link = l
-
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
-    {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core] [DiagTheory.{u}]
-
-def diag (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) : L.Diag F :=
-  (DiagTheory.nonempty L F).some
-
-def const (L : Limit U (fun _ => Z) V) : L.Const :=
-  L.diag _
-
-end OAI.NumberTheory.BSD.RADCOM.Coh.Limit

@@ -22,8 +22,10 @@ structure HasFlags (L : Type u) [RankLat L] where
 class FlagTheory : Prop extends CutAPI.{u}, DisplAPI.{u}, ScoreAPI.{u} where
   has (L : Type u) [RankLat L] : Nonempty (HasFlags L)
 
-/-- Type-indexed synonym (delays universe instantiation). Usually it suffices to
-assume `[FlagTheory.{u}]` in downstream proofs. -/
+/--
+Type-indexed synonym (delays universe instantiation). Usually it suffices to
+assume `[FlagTheory.{u}]` in downstream proofs.
+-/
 class FTh (X : Type u) : Prop where
   theory : FlagTheory.{u}
 
@@ -31,8 +33,7 @@ instance (X : Type u) [FlagTheory.{u}] : FTh X := ⟨inferInstance⟩
 
 variable (L : Type u) [RankLat L] [FTh L]
 
-theorem hasFlags_nonempty : Nonempty (HasFlags L) :=
-  (FTh.theory L).has L
+theorem hasFlags_nonempty : Nonempty (HasFlags L) := (FTh.theory L).has L
 
 /-- The cone of flags on L. `Obj (F L)` is definitionally L. -/
 def F : Type u := (hasFlags_nonempty L).some.X

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeLaw
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
@@ -12,7 +13,7 @@ the endpoints form a chain. In particular all the shape operations
 produce tight maps.
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+namespace OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory
 open Sheet Sheet.Ob Sheet.Arr
 
 variable {G : Sheet} {S : Shell G} {c : Chart S ℝ}
@@ -144,4 +145,4 @@ public theorem closed [G.Length] [G.Ranked] (g : c.Closed) : c.free.Closed := by
   · obtain ⟨K,b⟩ := g'.bdd
     exact ⟨K - δ,fun X hx => sub_le_sub_right (b hx.2.2) _⟩
 
-end OAI.NumberTheory.BSD.RADCOM.Chart.FreeProof
+end OAI.NumberTheory.BSD.RADCOM.Chart.FreeTheory

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Tour
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Frost
@@ -20,7 +21,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery
 open OAI.NumberTheory.RankCircuits Aero XCfg
 open Filter Topology
 
-open Corner OAI.NumberTheory.Transcendence.Tensor ScoreSector Bose OAI.NumberTheory.ExtendedRiemannHypothesis
+open Corner OAI.NumberTheory.Transcendence.Tensor ScoreSector Bose
+  OAI.NumberTheory.ExtendedRiemannHypothesis
 open scoped Classical
 
 variable {K U L S X α : Type} [Field K] [Field U] [Field L] {D : Deck} {t : ℕ+}
@@ -66,8 +68,7 @@ lemma cost_arch (p : ArchPrice S t) (σ : U →+* ℂ) :
   · rw [p.val_eq_real _ (mt u.mp ‹_›)]; rfl
 
 def Bounded (b : Burner U S) : Prop :=
-  ∀ {X α : Type} [Finite X] [Fintype α] (N : Layout S X) {w} (hw : N.IsScore w)
-    (a : X → α → U),
+  ∀ {X α : Type} [Finite X] [Fintype α] (N : Layout S X) {w} (hw : N.IsScore w) (a : X → α → U),
     cost (b.burn N hw a) ≠ ⊤
 
 lemma bounded_na {v : AbsoluteValue L ℝ} {W : Finset S → ℝ} (p : Price W v) (σ : U →+* L) :
@@ -113,8 +114,7 @@ section
 
 variable (d : Aero.Inner K L) (M : Mesh) (n : ℕ) (i : d.State D.S)
 
-def naJar : Jar K D (d.market i) :=
-  ⟨d.σ,M,n,⟨i.t,i.pos⟩, castNA d i⟩
+def naJar : Jar K D (d.market i) := ⟨d.σ, M, n, ⟨i.t, i.pos⟩, castNA d i⟩
 
 lemma naJar_eq :
     naJar d M n i =
@@ -138,16 +138,14 @@ variable (p : Press K ℂ) (r : Burner.ArchPrice D.S.Site t) (M : Mesh) (n : ℕ
 def Press.archCast : Casting K D (plain r) where
   fire q c s j :=
     let h := q.q.hit j
-    h.card.arch (plain r) t (p.Z q j t) (h.sym ∘ Prod.snd)
-      (put D c s h.col) (put D c s h.row) s
+    h.card.arch (plain r) t (p.Z q j t) (h.sym ∘ Prod.snd) (put D c s h.col) (put D c s h.row) s
 
 lemma Press.archCast_eq :
     p.archCast r = p.cast t (Burner.arch r (.id ℂ)) := by
   simp only [archCast, cast, Burner.arch_burn]
   rfl
 
-def archJar : Jar K D (plain r) :=
-  ⟨σ,M,n,t,(Press.truePress σ).archCast r⟩
+def archJar : Jar K D (plain r) := ⟨σ, M, n, t, (Press.truePress σ).archCast r⟩
 
 lemma archJar_eq :
     archJar r M n σ = (purePress K).jar M n t (Burner.arch r σ) := by
@@ -190,16 +188,14 @@ lemma burner_bounded (p : B.Panel v t) : (burner p).Bounded := by
   simp only [cost_burner]
   split <;> simp
 
-abbrev panelJar (M : Mesh) (n : ℕ) (p : B.Panel v t) :=
-  (purePress K).jar M n t (burner p)
+abbrev panelJar (M : Mesh) (n : ℕ) (p : B.Panel v t) := (purePress K).jar M n t (burner p)
 
 lemma panel_good (M : Mesh) {n : ℕ} (hn : 0 < n) (p : B.Panel v t) : (panelJar M n p).Good :=
   press_good _ _ hn _ (burner_bounded p)
 
 variable [Finite α] (M : Mesh) (n : ℕ)
 
-def high (p : B.Panel v t) (x : XCfg D.S K α) :=
-  (panelJar M n p).peak x
+def high (p : B.Panel v t) (x : XCfg D.S K α) := (panelJar M n p).peak x
 
 lemma high_cold (p : B.Panel .cold t) (x : XCfg D.S K α) :
     high M n p x = (naJar (Inner.cold B.σ₀) M n p.state).peak x := by rw [naJar_eq]; rfl

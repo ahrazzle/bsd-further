@@ -91,16 +91,16 @@ theorem sliced : (c.D A).Sliced s (c.D B) where
     fun h => (hs.pull_iff hc h.1).mp h.2⟩
   deg := hs.deg hc
 
-theorem change_tgt {Z : G.Ob} (e : c.Isom B D Z.id) :
-    c.Sliced A s D :=
-  let ⟨_, hi, hp⟩ := hs.tight
-  ⟨hs.valid, _, hi, hp.change_tgt hc e⟩
-
 theorem plus (ht : c.Sliced C t D) :
     c.Sliced (S.plus A C) (s ⊞ t) (S.plus B D) :=
   let ⟨_, hi, hp⟩ := hs.tight
   let ⟨_, hi', hp'⟩ := ht.tight
   ⟨hs.valid.plus ht.valid, _, hi.plus hc hi', hp.plus hc hp'⟩
+
+theorem tight_p {M : S.F} (hi : c.Tight M A s.i) :
+    c.Tight M B s.p := by
+  obtain ⟨_, hi', hp'⟩ := hs.tight
+  exact hp'.change_src hc (hi'.isom_src hc hi hs.valid.mono rfl)
 
 section
 variable (ht : c.Sliced C t D)
@@ -154,12 +154,6 @@ theorem tight_of_le (w : s.Over t f g) (hf : c.Tight A C f)
     hf.deg_map hc (hs.hi hc) ker, hf.deg_comap hc (ht.lo hc) (lo.trans (map_le_im ..))]
   abel
 
-theorem isom (w : s.Over t f g) (hf : c.Isom A C f)
-    (lo : f.map s.lo = t.lo) (hi : f.map s.hi = t.hi) :
-    c.Isom B D g :=
-  ⟨hs.tight_of_le hc ht w hf.toTight (by rw [hf.iso.mono.ker]; exact bot_le)
-    (by rw [hi]; exact t.lo_le_hi), w.iso hf.iso.mono lo hi⟩
-
 end
 
 section
@@ -202,6 +196,20 @@ include hc
 theorem sliced_whole (oa : S.Ok A) :
     c.Sliced A (S.η A).whole A :=
   ⟨valid_whole _, A, (hc.isom_id oa).toTight, (hc.isom_id oa).toTight⟩
+
+theorem sliced_iff (v : s.Valid) {M} (hi : c.Tight M A s.i) :
+    c.Sliced A s B ↔ c.Tight M B s.p :=
+  ⟨fun hs => hs.tight_p hc hi, fun hp => ⟨v, M, hi, hp⟩⟩
+
+/-- To certify a slice once the middle is framed, it suffices to check
+the projection integral and the overall degree equation. -/
+theorem sliced (v : s.Valid) {M} (hi : c.Tight M A s.i)
+    (hp : c.Integral M B s.p) (d : c.d B = c.deg A s.hi - c.deg A s.lo) :
+    c.Sliced A s B := by
+  rw [hc.sliced_iff v hi]
+  apply hp.tight_epi hc v.epi
+  rw [d, s.hi_eq, hi.deg_im_mono hc v.mono,
+    s.lo_eq, hi.deg_map_mono hc v.mono (hp.ker hc), add_sub_cancel]
 
 end Law
 
@@ -279,17 +287,6 @@ theorem postHost (h : c.Tight A C f) (m : f.Mono) :
     c.Sliced C (s.postHost f) B :=
   let ⟨_, hi, hp⟩ := hs.tight
   ⟨hs.valid.postHost (h.on.src.trans hs.host.symm) m, _, h.comp_mono hc m hi, hp⟩
-
-theorem transfer [G.Ab] {q : S.Shapes} (full : c.Full q)
-    (w : s.Over t f g) (hf : c.Isom A C f)
-    (lo : f.map s.lo = t.lo) (hi : f.map s.hi = t.hi) :
-    c.Sliced C t D ↔ c.Isom B D g := by
-  refine ⟨fun ht => hs.isom hc ht w hf lo hi, fun e => ?_⟩
-  have ht := full.slice hc
-    (show c.SliceOK C t from ⟨w.tgt, w.arr.tgt.symm.trans hf.on.tgt,
-      lo ▸ hf.map hc (hs.lo hc), hi ▸ hf.map hc (hs.hi hc)⟩)
-  have eg := hs.isom hc ht w hf lo hi
-  exact ht.change_tgt hc (eg.isom_tgt hc e.toTight e.iso.epi rfl)
 
 end Sliced
 end OAI.NumberTheory.BSD.RADCOM.Chart

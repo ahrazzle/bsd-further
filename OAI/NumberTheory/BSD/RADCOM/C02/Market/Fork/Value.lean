@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Band
@@ -22,8 +23,6 @@ open Real (exp)
 variable {S : Scene} {L : Type} [NormedField L]
 
 open scoped Pointwise
-
-open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
@@ -87,7 +86,7 @@ lemma band_cross {D} (h : Tandem false F G U D) :
 
 lemma band_one (h : 0 ∈ U) : (1 : W.A x) ∈ W.band x F U := by
   intro s hs
-  refine ⟨1,W.eval_one x,W.val_one x,fun f hf => ?_⟩
+  refine ⟨1,(W.yard x).eval_one,(W.yard x).val_one,fun f hf => ?_⟩
   simpa using W.steep_scalar x 1 ((f.zero_mem.mp (hs h _ hf)).le)
 
 lemma e_fixed (h : IsCell U) {a} : W.e x F U a = a ↔ a ∈ W.band x F U :=
@@ -126,8 +125,6 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-open Chip
-
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
 
@@ -146,7 +143,7 @@ lemma trail_keeps (g : W.Tapped F z (trail T x h s)) :
 structure Run (W : XWorld S v α) (T : Lines F) (x h : ℝ) (z : Sig S L α)
     (U : Set F.M) (s : Gates F) (w : Sig S L α) : Prop where
   trail_ok : W.Tapped F w (trail T x h s)
-  val {y a : ℝ} : axis F y a ∈ T → W.val y w = W.e y F U (W.val y z)
+  val {y a : ℝ} : axis F y a ∈ T → (W.yard y).value w = W.e y F U ((W.yard y).value z)
 
 lemma Run.keeps (r : W.Run T x h z U s w) : W.Keeps w x s := trail_keeps r.trail_ok
 
@@ -182,26 +179,26 @@ lemma execute (p : Path U s) (ax : axis F x h ∈ T) (g : W.Tapped F z T) :
 
 lemma contraction (W : XWorld S v α) (x) (F : Frame S) {U}
     (hU : IsCell U) (a) : ‖W.e x F U a‖ ≤ ‖a‖ := by
-  obtain ⟨z,hz,rfl⟩ := W.exists_eval x a
+  obtain ⟨z,hz,rfl⟩ := (W.yard x).exists_eval a
   refine exp_test (norm_nonneg _) fun b hb => ?_
   obtain ⟨s,p⟩ := path hU
   have ax := Finset.mem_singleton_self (axis F x b)
   obtain ⟨w,r⟩ := execute (W := W) (z := z) p ax
-    (tapped_singleton.mpr (by rw [plot_axis]; exact hz.tap hb))
+    (tapped_singleton.mpr (by rw [plot_axis]; exact Eval.tap hz hb))
   rw [← r.val ax]
   exact (r.tapped.on_axis ax).norm_le
 
 def room (W : XWorld S v α) (x) : Room S L (W.A x) where
   act := W.action x
   contraction := W.contraction x
-  unit := W.norm_unit x
-  power := W.power x
-  ultra := W.ultra x
+  unit := (W.yard x).fiber_unit
+  power := (W.yard x).fiber_power
+  ultra := (W.yard x).fiber_ultra
 
 lemma Tap.lower_bound (hU : IsCell U) (hz : W.Eval x z)
     {u : F.M} (tap : W.Tap z (rod (F.site u) a))
     (d : ℝ) (hd : ∀ k ∈ U, d+x*k.fst ≤ a+⟪u,k⟫) :
-    ‖W.e x F U (W.val x z)‖ ≤ exp (-d) := by
+    ‖W.e x F U ((W.yard x).value z)‖ ≤ exp (-d) := by
   obtain ⟨b,hb⟩ := hz
   obtain ⟨s,p⟩ := path hU
   have g : W.Tapped F z {rod u a} := tapped_singleton.mpr tap
@@ -217,8 +214,8 @@ lemma Tap.lower_bound (hU : IsCell U) (hz : W.Eval x z)
 /-- Project jointly at two centers; still represented by a common signal. -/
 lemma joint (p : Path U s) (hx : W.Eval x z) (hy : W.Eval y z) :
     ∃ w, W.Keeps w x s ∧
-      W.Eval x w ∧ W.val x w = W.e x F U (W.val x z) ∧
-      W.Eval y w ∧ W.val y w = W.e y F U (W.val y z) := by
+      W.Eval x w ∧ (W.yard x).value w = W.e x F U ((W.yard x).value z) ∧
+      W.Eval y w ∧ (W.yard y).value w = W.e y F U ((W.yard y).value z) := by
   obtain ⟨a,hx⟩ := hx
   obtain ⟨b,hy⟩ := hy
   have g : W.Tapped F z {axis F y b} := tapped_singleton.mpr (by rwa [plot_axis])
@@ -230,9 +227,9 @@ lemma joint (p : Path U s) (hx : W.Eval x z) (hy : W.Eval y z) :
 
 /-- Valuation transport across horizontal centers. -/
 lemma transport_bound (hx : W.Eval x z) (hy : W.Eval y z) (hU : IsCell U)
-    {a} (ha : ‖W.e x F U (W.val x z)‖ ≤ exp (-a))
+    {a} (ha : ‖W.e x F U ((W.yard x).value z)‖ ≤ exp (-a))
     {b} (hb : ∀ k ∈ U, b+(y-x)*k.fst ≤ a) :
-    ‖W.e y F U (W.val y z)‖ ≤ exp (-b) := by
+    ‖W.e y F U ((W.yard y).value z)‖ ≤ exp (-b) := by
   obtain ⟨s,p⟩ := path hU
   obtain ⟨w,g,ex,hx,ey,hy⟩ := joint p hx hy
   rw [← hx] at ha; rw [← hy]
@@ -246,7 +243,7 @@ lemma transport_bound (hx : W.Eval x z) (hy : W.Eval y z) (hU : IsCell U)
 
 lemma transport (hx : W.Eval x z) (hy : W.Eval y z) (hU : IsCell U)
     {d} (hd : ∀ k ∈ U, (y-x)*k.fst ≤ d) :
-    ‖W.e y F U (W.val y z)‖ ≤ exp d * ‖W.e x F U (W.val x z)‖ := by
+    ‖W.e y F U ((W.yard y).value z)‖ ≤ exp d * ‖W.e x F U ((W.yard x).value z)‖ := by
   refine exp_close (P := fun r => _ ≤ exp d * r) (norm_nonneg _)
     (isClosed_le continuous_const (continuous_const.mul continuous_id')) fun a ha => ?_
   rw [← Real.exp_add,show d + -a = -(a-d) by ring]
@@ -268,12 +265,9 @@ end OAI.NumberTheory.RankCircuits.Virtual.XWorld
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
@@ -286,13 +280,12 @@ variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
 lemma recover (hx : W.Eval x z) (hy : W.Eval y z)
     (h : F.Window U) {b : ℝ}
     (known : ∀ V, IsCell V → V ⊆ U → ∀ t : ℝ, (∀ k ∈ V, t ≤ b+(y-x)*k.fst) →
-      ‖W.e x F V (W.val x z)‖ ≤ exp (-t)) :
-    ‖W.e y F U (W.val y z)‖ ≤ exp (-b) := by
+      ‖W.e x F V ((W.yard x).value z)‖ ≤ exp (-t)) :
+    ‖W.e y F U ((W.yard y).value z)‖ ≤ exp (-b) := by
   refine le_exp_slack fun ε he => ?_
   obtain ⟨i,hi⟩ := h.bounded
   obtain ⟨T,m⟩ := mesh F i (by cash : 0 < (ε/2)/(|y-x|+1))
-  let := W.ultra y
-  refine m.use (glue (W.action y) F (W.val y z) _) h.cell hi ?_
+  refine m.use (glue (W.action y) F ((W.yard y).value z) _) h.cell hi ?_
   intro j hj V hV vu vj
   have osc (k) (hk : k ∈ V) : |(y-x)*(k.fst - j.a)| ≤ ε/2 := by
     cash [(m.tiny j hj).2.2,(vj hk).1,(vj hk).2]
@@ -357,9 +350,9 @@ def picked (x) : (α → L) →ₐ[L] (W.yard x).Part :=
     (AlgHom.pi fun i => Pi.evalAlgHom L (fun _ => L) (W.pick x i))).codRestrict
       (W.yard x).bounded (fun f => W.eval_leaf (f := f ∘ W.pick x) ((W.holds_pick x).comp f))
 
-def leaf (x) : (α → L) →ₐ[L] W.A x := (W.point x).comp (W.picked x)
+def leaf (x) : (α → L) →ₐ[L] W.A x := ((W.yard x).point).comp (W.picked x)
 
-lemma leaf_eq (x) (f) : W.leaf x f = W.val x (ofFun (f ∘ W.pick x)) :=
+lemma leaf_eq (x) (f) : W.leaf x f = (W.yard x).value (ofFun (f ∘ W.pick x)) :=
   (W.eval_leaf (f := f ∘ W.pick x) ((W.holds_pick x).comp f)).val.symm
 
 lemma norm_leaf (x) (f) (c) (hc : 0 ≤ c) (g : ∀ i, ‖f i‖ ≤ c) : ‖W.leaf x f‖ ≤ c := by
@@ -377,7 +370,7 @@ lemma realistic (x) : Realizable.{1} (W.profile x) :=
   realize_lift ((W.room x).realizes _ (W.norm_leaf x))
 
 lemma value_leaf {f : α → L} (h : W.c.Holds (S.core x) f) :
-    W.value x (.leaf f) = W.val x (ofFun f) := by
+    W.value x (.leaf f) = (W.yard x).value (ofFun f) := by
   have hr : f ∘ W.pick x = f := (W.selector x).choose_spec.2 _ h
   rw [value,Room.eval,leaf_eq,hr]
 
@@ -392,7 +385,8 @@ lemma value_cut (x) (h : IsCell U) (u) :
 
 lemma joint_value {u : Word S L α} (hx : u.All (W.c.Holds (S.core x)))
     (hy : u.All (W.c.Holds (S.core y))) :
-    ∃ z, W.Eval x z ∧ W.val x z = W.value x u ∧ W.Eval y z ∧ W.val y z = W.value y u := by
+    ∃ z, W.Eval x z ∧ (W.yard x).value z = W.value x u ∧
+      W.Eval y z ∧ (W.yard y).value z = W.value y u := by
   induction u with
   | leaf => exact ⟨_, W.eval_leaf hx, (W.value_leaf hx).symm,
       W.eval_leaf hy, (W.value_leaf hy).symm⟩

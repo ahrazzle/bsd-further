@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Eigen
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
@@ -32,9 +33,6 @@ def ride (A B : C.Ob) (f : Λ → C.Arr) : C.Arr :=
 
 theorem ride_on (A B : C.Ob) (f : Λ → C.Arr) :
     X.ride A B f :ₒ A * X.total ⟶ B * X.total := diag_on ..
-
-@[wt] theorem src_ride (A B : C.Ob) (f : Λ → C.Arr) :
-    (X.ride A B f).src = A * X.total := rfl
 
 @[wt] theorem tgt_ride (A B : C.Ob) (f : Λ → C.Arr) :
     (X.ride A B f).tgt = B * X.total := rfl

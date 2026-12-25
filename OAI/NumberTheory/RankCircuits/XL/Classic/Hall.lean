@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Volume
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Action
@@ -16,8 +17,9 @@ open MeasureTheory Set TopologicalSpace Topology Auto UpperHalfPlane ModularGrou
 open scoped ENNReal
 
 scoped instance : Countable QG :=
-  Function.Injective.countable (f := fun g i j => (rational g).val i j) fun _ _ h =>
-    QG.ext (GL2.toGL.injective (Units.ext h))
+  Function.Injective.countable
+    (f := fun g i j => (rational g).val i j)
+    fun _ _ h => QG.ext (GL2.toGL.injective (Units.ext h))
 
 theorem secondKA : SecondCountableTopology KA := by
   have (q : Nat.Primes) : SecondCountableTopology (Kq q) := by
@@ -45,30 +47,32 @@ abbrev μ : Measure X := volume.prod MeasureTheory.Measure.haar
 
 scoped instance : SMul QG X := ⟨fun g x => (arch g • x.1, irat g * x.2)⟩
 
-@[simp] theorem fst_smul (g : QG) (x : X) : (g • x).1 = arch g • x.1 := rfl
-@[simp] theorem snd_smul (g : QG) (x : X) : (g • x).2 = irat g * x.2 := rfl
+@[simp]
+theorem fst_smul (g : QG) (x : X) : (g • x).1 = arch g • x.1 := rfl
+@[simp]
+theorem snd_smul (g : QG) (x : X) : (g • x).2 = irat g * x.2 := rfl
 
 scoped instance : MulAction QG X where
   one_smul x := by apply Prod.ext <;> simp
   mul_smul g h x := by apply Prod.ext <;> simp [mul_assoc, mul_smul]
 
 scoped instance : ContinuousConstSMul QG X :=
-  ⟨fun g => (continuous_fst.const_smul (arch g)).prodMk
-    (continuous_const.mul continuous_snd)⟩
+  ⟨fun g => (continuous_fst.const_smul (arch g)).prodMk (continuous_const.mul continuous_snd)⟩
 
-theorem free (x : X) : Function.Injective (fun g : QG => g • x) :=
-  fun _ _ h => irat_injective <| mul_right_cancel (congrArg Prod.snd h)
+theorem free (x : X) : Function.Injective (fun g : QG => g • x) := fun _ _ h =>
+  irat_injective <| mul_right_cancel (congrArg Prod.snd h)
 
 scoped instance : SMulInvariantMeasure QG X μ := by
   have h (g : QG) : MeasurePreserving (g • ·) μ μ :=
-    (measurePreserving_smul (arch g) volume).prod
-      (measurePreserving_smul (irat g) Measure.haar)
-  constructor; intro g s hs
+    (measurePreserving_smul (arch g) volume).prod (measurePreserving_smul (irat g) Measure.haar)
+  constructor
+  intro g s hs
   exact (h g).measure_preimage hs.nullMeasurableSet
 
 scoped instance : μ.IsOpenPosMeasure := by
   have := volume_open
-  unfold μ; infer_instance
+  unfold μ
+  infer_instance
 
 def box : Set X := fd ×ˢ range ig
 
@@ -80,8 +84,8 @@ theorem finiteBox : μ box < ∞ := by
   exact ENNReal.mul_lt_top volume_fd (isCompact_range continuous_ig).measure_lt_top
 
 theorem coverBox (x : X) : ∃ g : QG, g • x ∈ box := by
-  obtain ⟨g,k,h⟩ := factor_irat_ig x.2
-  obtain ⟨γ,hγ⟩ := exists_smul_mem_fd (g⁻¹ • x).1
+  obtain ⟨g, k, h⟩ := factor_irat_ig x.2
+  obtain ⟨γ, hγ⟩ := exists_smul_mem_fd (g⁻¹ • x).1
   refine ⟨sgQ γ * g⁻¹, ?_⟩
   rw [mul_smul]
   constructor
@@ -90,8 +94,9 @@ theorem coverBox (x : X) : ∃ g : QG, g • x ∈ box := by
     rw [map_mul, snd_smul, snd_smul, irat_sgQ, map_inv, ← h, inv_mul_cancel_left]
 
 private theorem finite_fd (z : ℍ) (hz : z ∈ fd) : Set.Finite {g : SG | g • z ∈ fd} := by
-  have aux : ∀ {P : SG → Prop}, (∀ g : SG, g • z ∈ fd → P g) →
-      Set.Finite {g | P g} → Set.Finite {g : SG | g • z ∈ fd} :=
+  have aux
+      : ∀ {P : SG → Prop},
+        (∀ g : SG, g • z ∈ fd → P g) → Set.Finite {g | P g} → Set.Finite {g : SG | g • z ∈ fd} :=
     fun {_} h fin => fin.subset h
   refine aux (fun g => cases_of_mem_fd_smul_mem_fd hz) ?_
   simp only [Set.ofPred_or, Set.ofPred_and, Set.ofPred_eq_eq_singleton]
@@ -99,12 +104,12 @@ private theorem finite_fd (z : ℍ) (hz : z ∈ fd) : Set.Finite {g : SG | g •
 
 theorem finiteReturns {x : X} (hx : x ∈ box) : Set.Finite {g : QG | g • x ∈ box} := by
   refine ((finite_fd x.1 hx.1).image sgQ).subset ?_
-  rintro g ⟨h1,h2⟩
+  rintro g ⟨h1, h2⟩
   have h := ig.range.mul_mem h2 (ig.range.inv_mem hx.2)
   rw [snd_smul, mul_inv_cancel_right] at h
-  obtain ⟨γ,rfl⟩ := (irat_mem_range_ig g).mp h
+  obtain ⟨γ, rfl⟩ := (irat_mem_range_ig g).mp h
   rw [fst_smul, arch_sgQ] at h1
-  exact ⟨γ,h1,rfl⟩
+  exact ⟨γ, h1, rfl⟩
 
 end Floor
 end OAI.NumberTheory.RankCircuits.XL.Classic

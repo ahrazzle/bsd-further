@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.GroundFloor
@@ -15,28 +16,27 @@ variable {K : Type} [Field K] [NumberField K] {s : ℝ}
 
 local notation "G" => GL2 (Ade K)
 
-/-- Parabolic killer. Continuous functions invariant by
+/--
+Parabolic killer. Continuous functions invariant by
 adelic upper unipotents, principal diagonals, and the discrete split center
-lie in the kernel. -/
-@[expose] def Kills (s : ℝ) (D : Amp G) : Prop :=
-  ∀ f : G → ℂ, Continuous f →
-    (∀ t x, f (upper t * x) = f x) →
-    (∀ u x, f (diagA (Ade.diagU u) * x) = f x) →
-    (∀ u x, f (scalar (Ade.diagU u) * x) = f x) →
-    (∀ x, f (scalar (Ade.dial K s) * x) = f x) →
-    D.act f = 0
+lie in the kernel.
+-/
+@[expose]
+def Kills (s : ℝ) (D : Amp G) : Prop :=
+  ∀ f : G → ℂ,
+    Continuous f → (∀ t x, f (upper t * x) = f x) → (∀ u x, f (diagA (Ade.diagU u) * x) = f x)
+      → (∀ u x, f (scalar (Ade.diagU u) * x) = f x) → (∀ x, f (scalar (Ade.dial K s) * x) = f x)
+      → D.act f = 0
 
-/-- Records the spectral side of a kernel trace.
+/--
+Records the spectral side of a kernel trace.
 For parabolic killer `D`, knobs `S`, and high even power `N`.
 -/
 structure Tape (s : ℝ) (σ : G → G) (D : Amp G) (S : Set (Amp G)) (N : ℕ) where
   /-- Trace as linear functional. -/
   τ : Amp G →ₗ[ℂ] ℂ
-  read {B : Amp G} {φ : G → ℂ} (h : (B * D ^ N).Has φ) :
-    τ B = tr s σ φ
-  cyclic {A : Amp G} (hc : Commute A D) (hσ : A.push σ = A) (B : Amp G) :
-    τ (A * B) = τ (B * A)
-
+  read {B : Amp G} {φ : G → ℂ} (h : (B * D ^ N).Has φ) : τ B = tr s σ φ
+  cyclic {A : Amp G} (hc : Commute A D) (hσ : A.push σ = A) (B : Amp G) : τ (A * B) = τ (B * A)
   /-- States. -/
   I : Type
   v : I → G → ℂ
@@ -44,7 +44,6 @@ structure Tape (s : ℝ) (σ : G → G) (D : Amp G) (S : Set (Amp G)) (N : ℕ) 
   t : I → ℂ
   /-- Twining factor. -/
   ξ : I → ℂ
-
   cont (i) : Continuous (v i)
   bounded (i) : ∃ b : ℝ, ∀ x, ‖v i x‖ ≤ b
   periodic (i) : Periodic s (v i)
@@ -53,20 +52,20 @@ structure Tape (s : ℝ) (σ : G → G) (D : Amp G) (S : Set (Amp G)) (N : ℕ) 
   separate {i j} {c : ℂ} (h : v i = c • v j) : i = j
   tone (i) : D.act (v i) = t i • v i
   tone_ne (i) : t i ≠ 0
-  eigen {A : Amp G} (hA : A ∈ S) (i) :
-    ∃ b : ℂ, A.act (v i) = b • v i ∧ (star A).act (v i) = star b • v i
+  eigen {A : Amp G} (hA : A ∈ S) (i)
+    : ∃ b : ℂ, A.act (v i) = b • v i ∧ (star A).act (v i) = star b • v i
   fixed {i} (h : ∀ x, v i (σ x) = v i x) : ξ i = 1
-
   /-- All nonzero eigendata occur among states. -/
-  covers {f : G → ℂ} {u : ℂ} (hc : Continuous f) (hb : ∃ b : ℝ, ∀ x, ‖f x‖ ≤ b)
-    (hp : Periodic s f) (hne : f ≠ 0) (he : D.act f = u • f) (hu : u ≠ 0) :
-    ∃ i, t i = u ∧ ∀ A ∈ S, ∀ b : ℂ, A.act f = b • f → A.act (v i) = b • v i
-
+  covers
+    {f : G → ℂ} {u : ℂ} (hc : Continuous f) (hb : ∃ b : ℝ, ∀ x, ‖f x‖ ≤ b) (hp : Periodic s f)
+    (hne : f ≠ 0) (he : D.act f = u • f) (hu : u ≠ 0)
+    : ∃ i, t i = u ∧ ∀ A ∈ S, ∀ b : ℂ, A.act f = b • f → A.act (v i) = b • v i
   /-- Trace expansion when the states diagonalize the test. -/
-  plays {B : Amp G} {b : I → ℂ} (h : ∀ i, B.act (v i) = b i • v i) :
-    HasSum (fun i => ξ i * t i ^ N * b i) (τ B)
+  plays {B : Amp G} {b : I → ℂ} (h : ∀ i, B.act (v i) = b i • v i)
+    : HasSum (fun i => ξ i * t i ^ N * b i) (τ B)
 
-variable {σ : GL2 (Ade K) → GL2 (Ade K)} {D : Amp (GL2 (Ade K))} {S : Set (Amp (GL2 (Ade K)))} {N : ℕ}
+variable
+  {σ : GL2 (Ade K) → GL2 (Ade K)} {D : Amp (GL2 (Ade K))} {S : Set (Amp (GL2 (Ade K)))} {N : ℕ}
 
 lemma Tape.summable (w : Tape s σ D S N) :
     Summable (fun i : w.I => w.ξ i * w.t i ^ N) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Parallel
@@ -33,10 +34,10 @@ structure Link (D : Finset Γ) where
   mem j : c j ∈ (divL D - P.Z.pull (Q.g j)).sects
   mul j : divS D = c j * (Q.g j).comap P.z
   coeff : Matrix (Sample Q D) (Sample P D) KB
-  row (j : Fin Q.k) (x : D) :
-    (evalT (c j) x = 0 ∧ ∀ y, coeff ⟨j,x⟩ y = 0) ∨
-      ∃ y, site P y = site Q ⟨j,x⟩ ∧ coeff ⟨j,x⟩ y = evalT (c j) x ∧
-        ∀ z, z ≠ y → coeff ⟨j,x⟩ z = 0
+  row (j : Fin Q.k) (x : D)
+    : (evalT (c j) x = 0 ∧ ∀ y, coeff ⟨j, x⟩ y = 0)
+      ∨ ∃ y,
+        site P y = site Q ⟨j, x⟩ ∧ coeff ⟨j, x⟩ y = evalT (c j) x ∧ ∀ z, z ≠ y → coeff ⟨j, x⟩ z = 0
 
 variable {P Q} {D : Finset Γ}
 
@@ -92,7 +93,7 @@ structure Pos (P : Parallel u) (D : Finset Γ) (B : BMat) : Prop where
 
 structure Neg (Q : Parallel v) (D : Finset Γ) (B : BMat) : Prop where
   val_neg : qval B v < 0
-  large : -qval B v < D.card
+  large : - qval B v < D.card
   ample : BinPos (-(B - Q.weight))
 
 variable {p q : Bool → BVec}

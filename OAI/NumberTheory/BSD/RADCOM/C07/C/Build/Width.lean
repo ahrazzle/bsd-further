@@ -10,8 +10,8 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Braid.Setup.Pin
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
-  [W.RRegular P] {Γ : Setup T W P}
+variable
+  [EvalTheory] {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {Γ : Setup T W P}
 
 variable (s : Γ.Pin)
 

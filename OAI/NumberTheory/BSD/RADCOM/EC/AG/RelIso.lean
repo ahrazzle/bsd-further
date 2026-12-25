@@ -13,7 +13,6 @@ A space presented over a different base. Properties may be checked there.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -26,11 +25,9 @@ variable {X : Space A} {Y : Space B} {φ : A →+* B}
 
 namespace Space
 
-def Hom.relComap (f : Y ⟶ X.base φ) : X.Fn →+* Y.Fn :=
-  f.comap.toRingHom.comp (X.extend φ)
+def Hom.relComap (f : Y ⟶ X.base φ) : X.Fn →+* Y.Fn := f.comap.toRingHom.comp (X.extend φ)
 
-def Hom.relReg (f : Y ⟶ X.base φ) : X.Reg →+* Y.Reg :=
-  f.reg.toRingHom.comp (X.extendReg φ)
+def Hom.relReg (f : Y ⟶ X.base φ) : X.Reg →+* Y.Reg := f.reg.toRingHom.comp (X.extendReg φ)
 
 @[simp] lemma Hom.relReg_val (f : Y ⟶ X.base φ) (s : X.Reg) :
     (f.relReg s).val = f.relComap s.val := rfl
@@ -127,9 +124,8 @@ lemma Γ_bijective (hf : IsRelIso f) (V : Bundle X m) :
     Bijective (fun s => (V.base φ).Γpull f (V.Γbase φ s)) :=
   hf.hom_bijective (Bundle.free X Unit) V
 
-private def subEquiv (U : X.Sub) :
-    (Σ R, U.space R) ≃ {p : Σ R, X R // U p.2} where
-  toFun p := ⟨⟨p.1,p.2.1⟩,p.2.2⟩
+private def subEquiv (U : X.Sub) : (Σ R, U.space R) ≃ {p : Σ R, X R // U p.2} where
+  toFun p := ⟨⟨p.1, p.2.1⟩, p.2.2⟩
   invFun p := ⟨p.1.1, p.1.2, p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -140,10 +136,9 @@ lemma pullHom (hf : IsRelIso f) (U : X.Sub) :
   exact isRelIso_iff.mpr ((subEquiv ((U.base φ).pull f)).trans
     ((d.subtypeEquiv fun _ => Iff.rfl).trans (subEquiv U).symm)).bijective
 
-private def prodEquiv (X T : Space A) :
-    (Σ R, X.prod T R) ≃ Σ p : Σ R, X R, T p.1 where
-  toFun p := ⟨⟨p.1,p.2.1⟩,p.2.2⟩
-  invFun p := ⟨p.1.1,p.1.2,p.2⟩
+private def prodEquiv (X T : Space A) : (Σ R, X.prod T R) ≃ Σ p : Σ R, X R, T p.1 where
+  toFun p := ⟨⟨p.1, p.2.1⟩, p.2.2⟩
+  invFun p := ⟨p.1.1, p.1.2, p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -177,27 +172,27 @@ attribute [local instance] Bare.ring Bare.loc
 
 private def bare (R : LR A) : Bare := ⟨R⟩
 
-private def bareEquiv (A : Type) (D : Type*) [CommRing A] [CommRing D] [Algebra A D] :
-    (Σ R : LR A, D →ₐ[A] R) ≃ Σ R : Bare, D →+* R.carrier where
+private def bareEquiv (A : Type) (D : Type*) [CommRing A] [CommRing D] [Algebra A D]
+    : (Σ R : LR A, D →ₐ[A] R) ≃ Σ R : Bare, D →+* R.carrier where
   toFun p := ⟨bare p.1, p.2.toRingHom⟩
-  invFun p := ⟨(LR.self p.1.carrier).restrict (p.2.comp (algebraMap A D)),
-    p.2, fun _ => rfl⟩
+  invFun p := ⟨(LR.self p.1.carrier).restrict (p.2.comp (algebraMap A D)), p.2, fun _ => rfl⟩
   right_inv _ := rfl
   left_inv := by
-    rintro ⟨R,g⟩
+    rintro ⟨R, g⟩
     induction R using LR.induction_self with
     | step R ψ =>
       suffices ∀ (u : D →+* R) (h : ∀ a, u (algebraMap A D a) = ψ a),
-          (⟨(LR.self R).restrict (u.comp (algebraMap A D)), u, fun _ => rfl⟩ :
-            Σ R : LR A, D →ₐ[A] R) =
-          ⟨(LR.self R).restrict ψ, u, h⟩ from this g.toRingHom g.commutes
+          (⟨(LR.self R).restrict (u.comp (algebraMap A D)), u, fun _ => rfl⟩
+              : Σ R : LR A, D →ₐ[A] R)
+            = ⟨(LR.self R).restrict ψ, u, h⟩ from
+        this g.toRingHom g.commutes
       intro u h
       have e : ψ = u.comp (algebraMap A D) := RingHom.ext fun a => (h a).symm
       subst ψ
       rfl
 
-private def bareEval (X : Space A) : (Σ R, X R) → Σ R : Bare, X.Reg →+* R.carrier :=
-  fun p => ⟨bare p.1, (evalReg p.2).toRingHom⟩
+private def bareEval (X : Space A) : (Σ R, X R) → Σ R : Bare, X.Reg →+* R.carrier := fun p =>
+  ⟨bare p.1, (evalReg p.2).toRingHom⟩
 
 private lemma sigmaBij {I : Type*} {P Q : I → Type*} (g : ∀ i, P i → Q i) :
     Bijective (fun p : Σ i, P i => (⟨p.1,g p.1 p.2⟩ : Σ i, Q i)) ↔ ∀ i, Bijective (g i) := by
@@ -220,8 +215,8 @@ private lemma isAffine_bare :
   rw [isAffine_iff, ← sigmaBij]
   exact and_congr Iff.rfl ((bareEquiv A X.Reg).bijective.of_comp_iff' _).symm
 
-private def precomp {D E : Type*} [CommRing D] [CommRing E] (e : D ≃+* E) (R : Bare) :
-    (E →+* R.carrier) ≃ (D →+* R.carrier) where
+private def precomp {D E : Type*} [CommRing D] [CommRing E] (e : D ≃+* E) (R : Bare)
+    : (E →+* R.carrier) ≃ (D →+* R.carrier) where
   toFun h := h.comp e.toRingHom
   invFun h := h.comp e.symm.toRingHom
   left_inv h := RingHom.ext fun x => congrArg h (e.apply_symm_apply x)

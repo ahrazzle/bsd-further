@@ -17,17 +17,15 @@ namespace Over
 
 variable {K R S T ι : Type*} [Field K] [CommRing R] [CommRing S] [CommRing T]
 
-
 variable (K) in
-@[expose] def ofL : R →+* Over K R := algebraMap R (Over K R)
+@[expose]
+def ofL : R →+* Over K R := algebraMap R (Over K R)
 
 variable (R) in
-def ofR : 𝓞 K →+* Over K R :=
-  Algebra.TensorProduct.includeRight.toRingHom
+def ofR : 𝓞 K →+* Over K R := Algebra.TensorProduct.includeRight.toRingHom
 
 def lift (f : R →+* S) (g : 𝓞 K →+* S) : Over K R →+* S :=
-  (Algebra.TensorProduct.lift f.toIntAlgHom g.toIntAlgHom fun _ _ =>
-    Commute.all _ _).toRingHom
+  (Algebra.TensorProduct.lift f.toIntAlgHom g.toIntAlgHom fun _ _ => Commute.all _ _).toRingHom
 
 lemma ofL_apply (x : R) : ofL K x = x ⊗ₜ 1 := by rfl
 lemma ofR_apply (x : 𝓞 K) : ofR R x = 1 ⊗ₜ x := by rfl
@@ -44,9 +42,7 @@ lemma ofR_apply (x : 𝓞 K) : ofR R x = 1 ⊗ₜ x := by rfl
 lemma ofL_mul_ofR (x : R) (y : 𝓞 K) : ofL K x * ofR R y = x ⊗ₜ y := by
   simp [ofL_apply,ofR_apply]
 
-def map (f : R →+* S) : Over K R →+* Over K S :=
-  lift ((ofL K).comp f) (ofR S)
-
+def map (f : R →+* S) : Over K R →+* Over K S := lift ((ofL K).comp f) (ofR S)
 
 @[simp] lemma map_ofL (f : R →+* S) (x : R) : map f (ofL K x) = ofL K (f x) := by
   simp [map]
@@ -78,7 +74,6 @@ lemma ext {x y : Over K R} (h : ∀ i, coord b i x = coord b i y) : x = y :=
     coord b i (x ⊗ₜ y) = x * (b.repr y i : R) := by
   rw [coord_apply,Basis.baseChange_repr_tmul,zsmul_eq_mul,mul_comm]
 
-
 @[simp] lemma coord_ofR (i) (y : 𝓞 K) :
     coord b i (ofR R y) = (b.repr y i : R) := by simp [ofR_apply]
 
@@ -92,7 +87,6 @@ lemma ext {x y : Over K R} (h : ∀ i, coord b i x = coord b i y) : x = y :=
 
 lemma surj [Finite ι] (c : ι → R) : ∃ x, ∀ i, coord b i x = c i := by
   classical
-  let := Fintype.ofFinite ι
   obtain ⟨x,h⟩ := (b.baseChange R).equivFun.surjective c
   exact ⟨x,fun i => by simpa [coord_apply] using congrFun h i⟩
 
@@ -100,7 +94,6 @@ lemma expand [Fintype ι] (x : Over K R) :
     ∑ i, ofL K (coord b i x) * ofR R (b i) = x := by
   simpa only [Basis.baseChange_apply, coord_apply,ofR_apply,ofL, ← Algebra.smul_def]
     using (b.baseChange R).sum_repr x
-
 
 lemma ofL_dvd [Finite ι] (r : R) (x : Over K R) :
     ofL K r ∣ x ↔ ∀ i, r ∣ coord b i x := by
@@ -134,9 +127,7 @@ private lemma pi_bijective : Function.Bijective
     rfl
 
 variable (K R α) in
-def pi : Over K (α → R) ≃+* (α → Over K R) :=
-  RingEquiv.ofBijective _ pi_bijective
-
+def pi : Over K (α → R) ≃+* (α → Over K R) := RingEquiv.ofBijective _ pi_bijective
 
 lemma pi_apply (x : Over K (α → R)) (a : α) :
     (pi K R α) x a = map (Pi.evalRingHom _ a) x := by rfl

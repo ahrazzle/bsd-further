@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Freeze
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Witness
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reading
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
@@ -24,18 +25,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Filter Topology QMat
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  {G : Sheet} [G.Length] {A : G.Cut}
+variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} {G : Sheet} [G.Length] {A : G.Cut}
 
 namespace Run
 
 def Limit (r : Run s Ω a G.Cut) (A : G.Cut) (Q : HMat D) : Prop :=
-  ∃ (q : ℕ → HMat D) (ε : ℕ → ℝ), (∀ n, r.Witness A (q n) (ε n)) ∧
-    Tendsto q atTop (𝓝 Q) ∧ Tendsto ε atTop (𝓝 0)
+  ∃ (q : ℕ → HMat D) (ε : ℕ → ℝ),
+    (∀ n, r.Witness A (q n) (ε n)) ∧ Tendsto q atTop (𝓝 Q) ∧ Tendsto ε atTop (𝓝 0)
 
 variable {r : Run s Ω a G.Cut} {Q : HMat D} {h : QCol D → Deg G.Cut ℝ}
 
-lemma Model.exists_limit [s.Law] [s.WingLift] [s.Freeze]
+lemma Model.exists_limit [s.Law]
     [Fintype D] [Nonempty D] [Finite C] (hr : r.Model h A)
     (ha : ∀ d, (h (unitCol d)).Reg A) :
     ∃ Q, r.Limit A Q ∧ ∑ d, (h (unitCol d)).deg A ≤ Q.tr := by
@@ -126,8 +126,6 @@ lemma Law.model (hr : r.Law R host) (ha : R.Visible A) : r.Model R.h A where
     obtain ⟨j, hij, e, he⟩ := hr.directed i k
     exact ⟨j, e.lift V, hij, by rw [he, dist_comm]; exact hd⟩
 
-variable [s.CostLimit]
-
 lemma Witness.bound {ε} (hw : r.Witness A Q ε) (hr : r.Model h A)
     (x) {t : ℝ} (ht : 0 ≤ t) :
     (h x).pinCost A t t ≤ -Q.quad x + t * ε := by
@@ -149,7 +147,7 @@ lemma Limit.minor (hl : r.Limit A Q) (hr : r.Model h A)
     (fun n => (hw n).bound hr x ht)
   simpa using hi
 
-variable [s.WingLift] [s.Freeze] [Finite D] [Nonempty D] [Finite C]
+variable [Finite D] [Nonempty D] [Finite C]
 
 lemma Model.exists_contact (hr : r.Model h A) (ha : ∀ d, (h (unitCol d)).Reg A) :
     ∃ Q, r.Limit A Q ∧ Contact (fun x => (h x).deg A) Q := by
@@ -162,21 +160,20 @@ lemma Model.exists_contact (hr : r.Model h A) (ha : ∀ d, (h (unitCol d)).Reg A
     ((Finset.sum_le_sum (fun i _ => hm (unitCol i))).antisymm ht) d (Finset.mem_univ _)
 
 lemma Model.complete (hr : r.Model h A) (ha : ∀ d, (h (unitCol d)).Reg A) :
-    (∀ x, (h x).Reg A) ∧
-      ∃ Q, r.Limit A Q ∧ ∀ x, Q.quad x = (h x).deg A := by
+    ∃ Q, r.Limit A Q ∧ ∀ x, Q.quad x = (h x).deg A := by
   obtain ⟨Q, hl, hc⟩ := hr.exists_contact ha
   have hreg (x) := (hl.minor hr x).1
   have hz : (h 0).deg A = 0 :=
     (hr.nonpos (hreg 0)).antisymm (by simpa using hc.minor 0)
-  refine ⟨hreg, Q, hl, hc.eq hz ?_⟩
+  refine ⟨Q, hl, hc.eq hz ?_⟩
   intro E _ _ M
   obtain ⟨Q', -, hc'⟩ := (hr.reprobe M).exists_contact (fun _ => hreg _)
   exact ⟨Q', hc'⟩
 
-lemma recovery (hr : r.Law R host) : r.Recovery R host := by
+public theorem Law.recovery (hr : r.Law R host) : r.Recovery R host := by
   have hq {A} (ha : R.OK A) :
       r.Limit A (R.q A) ∧ ∀ x, (R.q A).quad x = (R.h x).deg A := by
-    obtain ⟨Q, hl, he⟩ := ((hr.model ha.visible).complete (fun _ => ha.reg _)).2
+    obtain ⟨Q, hl, he⟩ := (hr.model ha.visible).complete (fun _ => ha.reg _)
     rw [Reading.q_eq he]
     exact ⟨hl, he⟩
   have hin : R.Law host := {
@@ -191,7 +188,6 @@ lemma recovery (hr : r.Law R host) : r.Recovery R host := by
     toLaw := hin
     ok := hr.ok
     deg := hr.deg
-    of_axes := fun ha ha' => ⟨ha, ((hr.model ha).complete ha').1⟩
     recover := ?_
   }
   intro A ha
@@ -205,10 +201,5 @@ lemma recovery (hr : r.Law R host) : r.Recovery R host := by
   exact (hs n).le_h (r.stage _).zero_mem_dom x
 
 end Run
-
-public theorem recoveryService [FreezeService] : RecoveryService where
-  out s _ _ _ := by
-    have := FreezeService.out s
-    exact ⟨Run.recovery⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

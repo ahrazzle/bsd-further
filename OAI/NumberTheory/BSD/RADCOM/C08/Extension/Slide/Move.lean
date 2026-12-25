@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Graph
@@ -13,7 +14,6 @@ Retargeting presentations and moving shifts.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Sheet Coh Filter Topology
@@ -80,7 +80,7 @@ public theorem Bare.moveDiag [Shifted L] [F.Here] (h : Bare Φ c P B) {r}
     rw [one_mul]
     exact hs.align z
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 public theorem Pack.linkTightNL (hp : P.NL) (hq : Q.NL)
     {fs : ι → W.G.Arr} {f}
@@ -92,7 +92,7 @@ public theorem Pack.linkTightNL (hp : P.NL) (hq : Q.NL)
   rw [h₁,h₂]
   exact F.integral h₃
 
-public theorem Bare.isoDiag [ChartTheory] (h : Bare Φ c P B) (hq : Q.NL) {f}
+public theorem Bare.isoDiag (h : Bare Φ c P B) (hq : Q.NL) {f}
     (hf : P.Isom Q f)
     (he : ∀ z, D.chart.Isom (B z) (C z) f) :
     Bare Φ c Q C := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Head
@@ -9,8 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {S : Parcel}
+variable {K : Type} [Field K] [NumberField K] {S : Parcel}
 
 lemma soft_iff {x : Kˣ} {d} :
     Soft S d ((x:K) - 1) ↔ ∀ p ∈ S,

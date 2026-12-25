@@ -50,8 +50,7 @@ lemma swap_recopyAxes (x y : Pos) :
   rw [← axisMap_comp, ← axisMap_comp, swap_recopy]
 
 /-- Recopy at sample level. -/
-def Sample.recopy (s : Sample) (g : Perm ℕ) : Sample :=
-  fun w => s.v (w.val.ren (recopyAxes g))
+def Sample.recopy (s : Sample) (g : Perm ℕ) : Sample := fun w => s.v (w.val.ren (recopyAxes g))
 
 @[fun_prop] lemma Sample.continuous_recopy :
     Continuous (fun s : Sample => s.recopy g) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Rod
@@ -13,8 +14,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Bin
 
@@ -52,13 +52,15 @@ private lemma hasTrace (x : Bin L s) :
   choose y hy using fun p => t.trace_exists (atRow p x)
   exact ⟨pack y, ext fun p => by simp [hy, t.deckB]⟩
 
-@[no_expose] def trace : Bin L s →+ Bin K s where
+@[no_expose]
+def trace : Bin L s →+ Bin K s where
   toFun x := (hasTrace t x).choose
   map_zero' := (map_isometry s t.i).injective (by rw [(hasTrace t _).choose_spec]; simp)
-  map_add' x y := (map_isometry s t.i).injective (by
-    rw [map_add, (hasTrace t _).choose_spec, (hasTrace t _).choose_spec,
-      (hasTrace t _).choose_spec]
-    simp [map_add, Finset.sum_add_distrib])
+  map_add' x y :=
+    (map_isometry s t.i).injective (by
+      rw [map_add, (hasTrace t _).choose_spec, (hasTrace t _).choose_spec,
+        (hasTrace t _).choose_spec]
+      simp [map_add, Finset.sum_add_distrib])
 
 lemma map_trace (x : Bin L s) :
     map s t.i (trace t x) = ∑ j ∈ Finset.range t.d, map s (t.deck j) x :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.StageRight
 
@@ -15,8 +16,7 @@ variable (P : Production) {B : P.Shape} (x : P.Ore B)
 abbrev Row := Desk P.theater.P (P.floor x).Ω
 
 /-- This row carries all parts of its physical floor. -/
-def Attends (d : P.Row x) :=
-  ∀ i, ((P.floor x).desk i).2.Carries id d ((P.floor x).sym i)
+def Attends (d : P.Row x) := ∀ i, ((P.floor x).desk i).2.Carries id d ((P.floor x).sym i)
 
 namespace Panel
 variable {P} {S : P.Shape} (F : P.Panel S)
@@ -24,16 +24,16 @@ variable {P} {S : P.Shape} (F : P.Panel S)
 /-- Swab of colors on the physical floor. -/
 abbrev Swab := F.T → (P.floor x).Ω → P.Chord P.shard
 
-/-- Array of colors produced by a listener (`voiced` replays its signal in the box
- situation; see `Headset`). -/
-def dye (f : B.Hom S) : F.Swab x :=
-  fun j t => P.sing (F.voiced x f t j)
+/--
+Array of colors produced by a listener (`voiced` replays its signal in the box
+situation; see `Headset`).
+-/
+def dye (f : B.Hom S) : F.Swab x := fun j t => P.sing (F.voiced x f t j)
 
 variable {x}
 
 /-- Branch matrix action on arrays. -/
-def belt (A : P.Col) (c : F.Swab x) : F.Swab x :=
-  fun j t => P.play A (c j t)
+def belt (A : P.Col) (c : F.Swab x) : F.Swab x := fun j t => P.play A (c j t)
 
 variable [PrismAPI]
 

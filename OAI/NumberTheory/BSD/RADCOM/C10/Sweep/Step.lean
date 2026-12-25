@@ -1,24 +1,22 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Dup
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {I J K : Type} {n : ℕ}
 variable (f : I ↪ J) (q : J) (i : Fin n)
 
 def stepMap : LeavesPlus I K i → (J × Fin n) ⊕ K :=
-  Sum.elim (Sum.elim
-    (fun j => Sum.inl (f j.1, j.2))
-    (fun k => Sum.inl (q, k.castLE i.isLt.le)))
+  Sum.elim (Sum.elim (fun j => Sum.inl (f j.1, j.2)) (fun k => Sum.inl (q, k.castLE i.isLt.le)))
     (Sum.elim Sum.inr (fun _ => Sum.inl (q, i)))
 
 def last : LeavesPlus I K i := .inr (.inr ())

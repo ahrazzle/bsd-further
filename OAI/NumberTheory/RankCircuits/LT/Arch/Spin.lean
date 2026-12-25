@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Triangle
@@ -106,11 +107,15 @@ lemma spin_tri_pair (z t u : ℝ) :
   have : (Real.exp z : ℂ) ≠ 0 := by simp
   field_simp; ring
 
-def minus : rots ℝ :=
-  ⟨scalar (-1), rots_iff.mpr ⟨orth_iff.mpr (by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]),
-    pos_iff.mpr (by rw [det_scalar, Units.val_pow_eq_pow_val]; exact ⟨_, sq _⟩)⟩⟩
+def minus : rots ℝ := ⟨
+  scalar (-1),
+  rots_iff.mpr ⟨
+    orth_iff.mpr (by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]),
+    pos_iff.mpr (by rw [det_scalar, Units.val_pow_eq_pow_val]; exact ⟨_, sq _⟩)
+  ⟩
+⟩
 
 lemma minus_coe : (minus : GL2 ℝ) = scalar (-1) := rfl
 

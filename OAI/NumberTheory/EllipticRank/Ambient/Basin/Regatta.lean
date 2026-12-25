@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Basin.Fair
@@ -8,16 +9,14 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Gauges
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
-open NSA Growth
-
-open NumberField WPrism
-set_option synthInstance.maxSize 4096
-
-/-- Sweep target: complete the printing on every fair boat.
-See OAI.NumberTheory.RankCircuits/Rectangle/Install/Bind. -/
+/--
+Sweep target: complete the printing on every fair boat.
+See OAI.NumberTheory.RankCircuits/Rectangle/Install/Bind.
+-/
 def Regatta [PrismAPI] : Prop :=
-  ∀ z : Boat, Fair z →
-    ∃ h : Printing z.toSheets, Pages (z.hoist h) ∧ Gauges (z.hoist h) ∧
-      ∃ a : Air (z.hoist h), AirPage a
+  ∀ z : Boat,
+    Fair z
+      → ∃ h : Printing z.toSheets,
+        Pages (z.hoist h) ∧ Gauges (z.hoist h) ∧ ∃ a : Air (z.hoist h), AirPage a
 
 end OAI.NumberTheory.RankCircuits.Square

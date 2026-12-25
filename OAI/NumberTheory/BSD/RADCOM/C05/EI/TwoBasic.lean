@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Two
@@ -14,7 +15,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Energy.Two
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
-variable {β : Beta} {R S : Type} [Fintype R] [DecidableEq R] [Fintype S] [DecidableEq S]
+variable
+  {β : Beta} {R S : Type} [Fintype R] [DecidableEq R] [Fintype S] [DecidableEq S]
   {L : Type*} [RankLat L]
   {d : Deg L (β.Form R)} {g : Deg L ((1 : Beta).Form S)}
 

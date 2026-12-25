@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Reeded
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -80,7 +80,7 @@ theorem charted (a : f.Face l) (x : t.Presents l X) (m : p ≼ 1) :
   exact Intoned.add (.mul w (intoned a x)) (.const a.good b)
 
 
-theorem refrain [Soundness] {Y}
+theorem refrain {Y}
     (pair : f.Pair l r) (x : t.Presents l X) (y : t.Presents r Y)
     (nn : 0 ≤ p) (le : p ≤ 1/4) :
     0 ⪯ₒ[z.G.res f.ε * z.G.res f.h]

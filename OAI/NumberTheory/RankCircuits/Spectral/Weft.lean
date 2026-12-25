@@ -17,39 +17,40 @@ variable {E : Env}
 /-- Admissible shift label: full but avoids main. -/
 def Fresh (J : Job E) (a : Z) : Prop := pr a ∈ J.full ∧ pr a ∉ J.main
 
-/-- Four shifts; numerator roots disjoint from denominator roots.
+/--
+Four shifts; numerator roots disjoint from denominator roots.
 Use period phase to reconcile any mismatch in the label sums on the
-cover. -/
+cover.
+-/
 structure Weft (J : Job E) where
   (a b c d : Z)
   ha : Fresh J a
   hb : Fresh J b
   hc : Fresh J c
   hd : Fresh J d
-  eqn : pr (a+b) = pr (c+d)
+  eqn : pr (a + b) = pr (c + d)
   disj₁ : pr a ≠ pr c
   disj₂ : pr a ≠ pr d
 
 variable {J : Job E} {a : Z}
 
-theorem grid_le_main (J : Job E) : grid J.d ≤ J.main :=
-  (grid_mono J.d_dvd).trans (E.grid_level _)
+theorem grid_le_main (J : Job E) : grid J.d ≤ J.main := (grid_mono J.d_dvd).trans (E.grid_level _)
 
-theorem Fresh.nonzero (h : Fresh J a) (x : Grid J.d) :
-    E.T.psi a x.up ≠ 0 := by
+theorem Fresh.nonzero (h : Fresh J a) (x : Grid J.d) : E.T.psi a x.up ≠ 0 := by
   intro hz
   apply h.2
   rw [eq_neg_of_add_eq_zero_right ((E.T.psi_eq_zero _ _).mp hz)]
   exact J.main.neg_mem (grid_le_main J x.up_mem)
 
-theorem fresh_multiple (J : Job E) (n : ℤ) (hn : n ≠ 0) (hn' : n.natAbs ≤ 100) :
-    Fresh J (n • J.b.up) := by
+theorem fresh_multiple (J : Job E) (n : ℤ) (hn : n ≠ 0) (hn' : n.natAbs ≤ 100)
+    : Fresh J (n • J.b.up) := by
   rw [Fresh, map_zsmul, pr_up]
-  exact ⟨J.full.zsmul_mem J.b_full _, J.b_zsmul hn (hn'.trans <|
-    J.d_large.trans <| Nat.le_self_pow (by decide) _)⟩
+  exact ⟨
+    J.full.zsmul_mem J.b_full _,
+    J.b_zsmul hn (hn'.trans <| J.d_large.trans <| Nat.le_self_pow (by decide) _)
+  ⟩
 
-theorem Fresh.neg (h : Fresh J a) : Fresh J (-a) := by
-  simpa [Fresh] using h
+theorem Fresh.neg (h : Fresh J a) : Fresh J (-a) := by simpa [Fresh] using h
 
 namespace Weft
 
@@ -67,12 +68,11 @@ def pencil : Pencil E.T where
   num_sec := ((E.T.sec_psi _).mul (E.T.sec_psi _)).relabel w.eqn
   cover x := by
     by_contra! h
-    rw [mul_eq_zero, mul_eq_zero, mul_eq_zero, or_iff_left
-      (pow_ne_zero _ (phase.ne_zero _ _))] at h
+    rw [mul_eq_zero, mul_eq_zero, mul_eq_zero, or_iff_left (pow_ne_zero _ (phase.ne_zero _ _))] at h
     simp only [E.T.psi_eq_zero] at h
     have eqn := w.eqn
     rw [map_add, map_add] at eqn
-    rcases h with ⟨(ha|hb),(hc|hd)⟩
+    rcases h with ⟨(ha | hb), (hc | hd)⟩
     · exact w.disj₁ (add_left_cancel (ha.trans hc.symm))
     · exact w.disj₂ (add_left_cancel (ha.trans hd.symm))
     · rw [add_left_cancel (hb.trans hc.symm), add_comm (pr w.c)] at eqn

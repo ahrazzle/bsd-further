@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Stack.Defs
@@ -14,8 +15,8 @@ variable {T : Tower} {C : Sheet}
 
 def Projected (F : Pen T C) (X : HMat ℕ → C.Cut) : Prop :=
   ∃ (G : Pen T C) (Y : HMat ℕ → C.Cut) (a : HMat ℕ → C.Arr),
-    G.Ex ∧ G.supp = F.supp ∧ G.dom = F.dom ∧ G.LexCut Y ∧ G.HomOn F a F.dom ∧
-      ∀ u ∈ F.dom, (a u).map (Y u) = X u
+    G.Ex ∧ G.supp = F.supp ∧ G.dom = F.dom ∧ G.LexCut Y ∧ G.HomOn F a F.dom
+      ∧ ∀ u ∈ F.dom, (a u).map (Y u) = X u
 
 variable {F G : Pen T C} {X Y : HMat ℕ → C.Cut}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Width
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Ten
@@ -36,7 +37,6 @@ lemma obj_sum {s : Finset ι} {f : ι → Frame a} {q : ι → HMat ℕ}
 
 end
 
-
 variable (p : ι → Post a)
 
 /-- Configuration of posts with disjoint axes and lanes. -/
@@ -74,8 +74,6 @@ lemma Spread.lane_injective (h : Spread p) : Function.Injective (fun i => (p i).
 lemma Spread.ok (hp : Spread p) {w} (hw : 0 < w) :
     (frames p).OK (rays p c w) :=
   Frame.OK.sum (fun i _ => ((p i).ok_ray _ hw).ok) (fun _ _ _ _ e => hp e)
-
-
 
 lemma Spread.sq_sum (hp : Spread p) :
     ∑ i, (p i).sq = HMat.diagId (frames p).mark := by

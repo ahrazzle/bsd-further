@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -17,9 +18,11 @@ open scoped Kronecker
 
 variable {I J : Type} [Fintype I] [Fintype J]
 
-/-- Put a matrix into normalized form by a cheap triangular change of columns.
+/--
+Put a matrix into normalized form by a cheap triangular change of columns.
 Col lengths have controlled logs (`w`, in comparison units).
-Covariance with score is at most `f`. -/
+Covariance with score is at most `f`.
+-/
 public structure Peel [DecidableEq I] (A : Matrix I I ℂ) (z : I → ℝ) (τ f b e : ℝ) where
   U : Matrix I I ℂ
   V : Matrix I I ℂ

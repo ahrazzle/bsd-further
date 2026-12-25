@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectrum.Model
@@ -104,9 +105,6 @@ def Meets
 
 namespace ATest
 
-def Held (t : ATest S L α) (c : Config S K α) :=
-  t.word.All (c.Holds (S.core t.center))
-
 def shift (a : ℝ) (t : ATest S L α) : ATest S L α :=
   { t with center := t.center + a }
 
@@ -124,11 +122,6 @@ inductive Mix (t : ℝ) : Multiset (ATest S L α) → Multiset (ATest S L α) �
         {⟨F,U,W,c,w,(1-t)*h₀+t*h₁,(1-t)*d₀+t*d₁⟩}
 
 end ATest
-
-/-- Valid test context. -/
-structure Valid (c : Config S K α) (ts : Multiset (ATest S L α)) : Prop where
-  config : c.Valid
-  held : ∀ t ∈ ts, t.Held c
 
 end Spectrum
 end OAI.NumberTheory.RankCircuits

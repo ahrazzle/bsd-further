@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Law
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 @[expose] public section
 noncomputable section
@@ -9,45 +11,45 @@ namespace OAI.NumberTheory.RankCircuits.Velo
 
 open MeasureTheory Filter Topology
 
-def hinge (x : ℝ) : ℝ := (max x 0)^2
+def hinge (x : ℝ) : ℝ := (max x 0) ^ 2
 lemma hinge_mono : Monotone hinge :=
   fun _ _ h => pow_le_pow_left₀ (le_max_right ..) (max_le_max_right 0 h) 2
 lemma hinge_split (x y : ℝ) : hinge (x-y) + hinge (y-x) = (x-y)^2 := by
+  have neg : max (y - x) 0 = -min (x - y) 0 := by
+    simpa using max_neg_neg (x - y) 0
   unfold hinge
-  rcases le_total x y with h|h
-  · rw [max_eq_right (sub_nonpos.mpr h),max_eq_left (sub_nonneg.mpr h)]
-    ring
-  · rw [max_eq_right (sub_nonpos.mpr h),max_eq_left (sub_nonneg.mpr h)]
-    ring
+  rw [neg, neg_sq]
+  calc
+    _ = (x - y) ^ 2 + 0 ^ 2 := fn_max_add_fn_min (fun t : ℝ => t ^ 2) (x - y) 0
+    _ = _ := by norm_num
+
 lemma hinge_taylor (x c : ℝ) :
     |hinge (x+c) - hinge x - 2*c*max x 0| ≤ c^2 := by
-  unfold hinge
-  rw [abs_le]
-  rcases le_total x 0 with h|h
-  · rw [max_eq_right h]
-    rcases le_total (x+c) 0 with k|k
-    · rw [max_eq_right k]
-      constructor <;> nlinarith
-    · rw [max_eq_left k]
-      constructor <;> nlinarith
-  · rw [max_eq_left h]
-    rcases le_total (x+c) 0 with k|k
-    · rw [max_eq_right k]
-      constructor <;> nlinarith [sq_nonneg (x+c)]
-    · rw [max_eq_left k]
-      constructor <;> nlinarith
+  -- The remainder dominates the squared change in the positive part.
+  have lower (u v : ℝ) :
+      (max v 0 - max u 0) ^ 2 ≤ hinge v - hinge u - 2 * (v - u) * max u 0 := by
+    unfold hinge
+    rcases le_total u 0 with hu | hu
+    · simp [max_eq_right hu]
+    · rw [max_eq_left hu]
+      linear_combination 2 * u * le_max_left v 0
+  have nonneg : 0 ≤ hinge (x + c) - hinge x - 2 * c * max x 0 := by
+    simpa only [add_sub_cancel_left] using (sq_nonneg _).trans (lower x (x + c))
+  rw [abs_of_nonneg nonneg]
+  -- Reverse the endpoints and complete the square for the upper bound.
+  linear_combination lower (x + c) x + sq_nonneg (max (x + c) 0 - max x 0 - c)
 
 lemma quadratic_zero (d : ℝ → ℝ → ℝ) (add : ∀ s t u, d s u = d s t + d t u)
-    {C : ℝ} (bound : ∀ s t, |d s t| ≤ C*(t-s)^2) (s t : ℝ) : d s t = 0 := by
-  have g (n : ℕ) : |d s t| ≤ (1/2)^n*(C*(t-s)^2) := by
-    induction n generalizing s t with
-    | zero => simpa using bound s t
-    | succ n ih =>
-      rw [add s ((s+t)/2) t,pow_succ]
-      exact (abs_add_le ..).trans ((add_le_add (ih ..) (ih ..)).trans (le_of_eq (by ring)))
-  have h : Tendsto (fun n : ℕ => (1/2 : ℝ)^n) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  simpa using ge_of_tendsto' (h.mul_const _) g
+    {C : ℝ} (bound : ∀ s t, |d s t| ≤ C * (t - s) ^ 2) (s t : ℝ) : d s t = 0 := by
+  -- Two half-length increments cost half the original quadratic bound.
+  let good (r : ℝ) := ∀ u v, |d u v| ≤ r * (C * (v - u) ^ 2)
+  have start : good 1 := by simpa only [good, one_mul] using bound
+  have half (r) (h : good r) : good (r / 2) := by
+    intro u v
+    rw [add u ((u + v) / 2) v]
+    exact (abs_add_le ..).trans ((add_le_add (h ..) (h ..)).trans (le_of_eq (by ring)))
+  exact abs_nonpos_iff.mp
+    (OAI.NumberTheory.BSD.RADCOM.nonpos_of_halving start half fun _ h => h s t)
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → ℝ} {a : ℝ}
@@ -127,11 +129,11 @@ lemma mean_hinge (h : PL f) (k : PL g) :
   · have L := (tail_limit (A.render f) (A.render g)).const_sub (Q 0)
     rwa [sub_zero] at L
 
-theorem distance (h : PL f) (k : PL g) :
-    HasMean A.law (fun z => (f z - g z)^2) (D (A.render f) (A.render g)) := by
+theorem distance (h : PL f) (k : PL g)
+    : HasMean A.law (fun z => (f z - g z) ^ 2) (D (A.render f) (A.render g)) := by
   have p := (A.mean_hinge h k).add (A.mean_hinge k h)
   simp only [hinge_split] at p
-  rw [sup_comm (A.render g),D_sym _ (A.render f),add_comm,D_top] at p
+  rw [sup_comm (A.render g), D_sym _ (A.render f), add_comm, D_top] at p
   exact p
 
 lemma square (h : PL f) :

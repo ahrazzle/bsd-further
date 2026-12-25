@@ -12,20 +12,22 @@ open Filter Topology
 
 open MeasureTheory
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
-  [MeasurableSpace G] [BorelSpace G]
+variable
+  {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G]
+  [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
 
-variable {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
-  [T2Space H] [LocallyCompactSpace H] [SecondCountableTopology H]
-  [MeasurableSpace H] [BorelSpace H]
+variable
+  {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H] [T2Space H]
+  [LocallyCompactSpace H] [SecondCountableTopology H] [MeasurableSpace H] [BorelSpace H]
 
 set_option linter.unusedSectionVars false
 
 abbrev Has (A : Amp G) (φ : G → ℂ) : Prop := A.Density Measure.haar φ
 
-/-- Admits a compactly supported continuous density against Haar.
-No differentiability is asserted. -/
+/--
+Admits a compactly supported continuous density against Haar.
+No differentiability is asserted.
+-/
 def Smooth (A : Amp G) : Prop := ∃ φ, A.Has φ
 
 variable {A B : Amp G} {φ : G → ℂ}
@@ -96,7 +98,6 @@ lemma compact_kernel (A : Amp G) : HasCompactSupport A.kernel := by
   by_cases h : A.Smooth
   · exact h.has.compact
   rw [kernel,dite_eq_right h]; exact HasCompactSupport.zero
-
 
 /-- Amp of a test function against the default Haar. -/
 def test (φ : G → ℂ) : Amp G := ofDensity Measure.haar φ

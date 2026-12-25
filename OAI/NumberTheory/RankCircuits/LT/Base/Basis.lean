@@ -37,7 +37,6 @@ def trace (r : Row) : B K r →ₗ[Ground r] Ground r where
 lemma trace_eq (x : B K r) :
     algebraMap _ (Air r) (trace r x) = ∑ a : Emb K, x a := (find_trace x).choose_spec
 
-
 lemma trace_diag (r : Row) (x : K) :
     trace r (diag r x) = (Algebra.trace ℚ K x : Ground r) := by
   apply (algebraMap _ (Air r)).injective
@@ -94,7 +93,6 @@ private lemma coords_bijective : Function.Bijective (coords r b) := by
 def basis : Basis ι (Ground r) (B K r) :=
   Basis.ofEquivFun (LinearEquiv.ofBijective _ (coords_bijective r b))
 
-
 lemma basis_apply (i : ι) : basis r b i = diag r (b i) := by
   apply (basis r b).repr.injective
   ext j
@@ -102,12 +100,11 @@ lemma basis_apply (i : ι) : basis r b i = diag r (b i) := by
   exact (coords_diag r b i j).symm
 end
 
-instance : FiniteDimensional (Ground r) (B K r) :=
-  Module.Finite.of_basis (basis r (finBasis ℚ K))
+instance : FiniteDimensional (Ground r) (B K r) := Module.Finite.of_basis (basis r (finBasis ℚ K))
 
-instance : FiniteDimensional ℝ (B K none) := instFiniteDimensionalGround (r:=none)
+instance : FiniteDimensional ℝ (B K none) := instFiniteDimensionalGround (r := none)
 instance {p : Nat.Primes} : FiniteDimensional ℚ_[p] (B K (some p)) :=
-  instFiniteDimensionalGround (r:=some p)
+  instFiniteDimensionalGround (r := some p)
 
 instance : ProperSpace (B K r) := FiniteDimensional.proper (Ground r) _
 

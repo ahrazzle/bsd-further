@@ -17,7 +17,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 
 open Analytic North Silk Auto
-open North.Over
 open Nat (Primes)
 open Analytic.FieldChart (stopDelta stopDelta_eq)
 
@@ -98,8 +97,7 @@ lemma chart_gust (x : Gq q) :
   ⟨_, helm_harbor ⟨k,d⟩, by rw [ev_helm]; exact h⟩
 
 /-- Global sail with given index (read on first column). -/
-def pennon (x : Gq q) : Sail q :=
-  (mast q).push (chart_gust x).choose_spec.1
+def pennon (x : Gq q) : Sail q := (mast q).push (chart_gust x).choose_spec.1
 
 variable {x y z : Gq q}
 

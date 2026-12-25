@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Site
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Board
 open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
@@ -92,10 +91,10 @@ theorem tests_zero (c r a) : b.Tests c 0 r a := by
   · intro i
     simp only [root, gen, meld_zero, cadd_zero, endpt, Load.zero_s, hit_empty, run_one,
       Load.v_zero, mul_zero]
-    exact Bnd.self b.blk.normalized (by money) _
+    exact Bnd.self b.blk.normalized (bodyTemp_pos p) _
   · intro i k _
     simp only [endpt, Load.zero_s, hit_empty, run_one, Load.v_zero, mul_zero]
-    exact Bnd.self b.blk.normalized (by money) _
+    exact Bnd.self b.blk.normalized (dropTemp_pos p) _
 
 theorem tests_single (r) {j a} (ha : 0 ≤ a) (eq : c.s = {j})
     (site : b.SiteTests j (a * c.w j)) : b.Tests c c r a := by
@@ -145,16 +144,16 @@ theorem code_cost (p : Param) (v x y : ℝ) (hv : v ≤ p.P^2000)
     bodyRate p * v + bodyTemp p * x + (dropTemp p * v + dropTemp p * y)
       ≤ v/2 + p.P := by
   have a : bodyTemp p * x ≤ p.P / 2 :=
-    (mul_le_mul_of_nonneg_left hx (by money)).trans
-      (mul_le_of_le_one_left (by money) (by
-        unfold bodyTemp temp
-        have : 0 ≤ dropTemp p := by money
-        change 1 - 2 * dropTemp p - dropTemp p ≤ 1
-        linarith))
+    (mul_le_mul_of_nonneg_left hx (bodyTemp_pos p).le).trans
+      (mul_le_of_le_one_left (half_pos p.P_pos).le (bodyTemp_le_one p))
+  -- `dropTemp = 1 / P ^ 3000` absorbs `P ^ 2000` and `P ^ 105`, leaving at most `1 ≤ P / 20`.
+  have h20 : (20 : ℝ) ≤ p.P := le_trans (by norm_num) (p.two_pow_le_P (k := 5) (by norm_num))
   have b : dropTemp p * v ≤ p.P / 20 :=
-    (mul_le_mul_of_nonneg_left hv (by money)).trans (by money)
+    (mul_le_mul_of_nonneg_left hv (dropTemp_pos p).le).trans
+      ((dropTemp_mul_P_pow_le p (by norm_num)).trans (by linarith))
   have c : dropTemp p * y ≤ p.P / 4 :=
-    (mul_le_mul_of_nonneg_left hy (by money)).trans (by money)
+    (mul_le_mul_of_nonneg_left hy (dropTemp_pos p).le).trans
+      ((dropTemp_mul_P_pow_le p (by norm_num)).trans (by linarith))
   unfold bodyRate
   linear_combination a + 5*b + c
 
@@ -194,7 +193,18 @@ theorem tag_dist (r) (c : Load) :
     rw [b.tag_single eq, ← dil_zero (c.w j), dist_dil (c.nonneg _), mul_pow,
       c.v_single eq, mul_comm (p.X^20)]
     refine mul_le_mul_of_nonneg_left
-      ((pow_le_pow_left₀ dist_nonneg le 2).trans (by money)) (sq_nonneg _)
+      ((pow_le_pow_left₀ dist_nonneg le 2).trans ?_) (sq_nonneg _)
+    -- With `L ≤ 100 X` and `10 ^ 5 ≤ X`: `9 L ^ 4 ≤ 9 * 10 ^ 8 X ^ 4 ≤ X ^ 6 ≤ X ^ 20`.
+    have hX : (9 * 10 ^ 8 : ℝ) ≤ p.X ^ 2 :=
+      le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (ten_pow_five_le_X p) 2)
+    calc (3 * p.L ^ 2) ^ 2 = 9 * p.L ^ 4 := by ring
+      _ ≤ 9 * (100 * p.X) ^ 4 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ p.L_pos.le (L_le_hundred_X p) 4)
+            (by norm_num)
+      _ = 9 * 10 ^ 8 * p.X ^ 4 := by ring
+      _ ≤ p.X ^ 2 * p.X ^ 4 := mul_le_mul_of_nonneg_right hX (pow_nonneg p.X_pos.le 4)
+      _ = p.X ^ 6 := by ring
+      _ ≤ p.X ^ 20 := pow_le_pow_right₀ p.one_lt_X.le (by norm_num)
   | add c d dj ih jh =>
     rw [b.tag_add dj, ← cadd_zero (0 : F M),
       b.blk.dist_sq_add (zone_disj (disjoint_coe.mpr dj)) (b.tag_on c r) (b.tag_on d r)

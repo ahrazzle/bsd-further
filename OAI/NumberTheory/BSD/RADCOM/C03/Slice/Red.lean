@@ -23,7 +23,6 @@ variable (v : W.Place) (h : ℝ) (s : W.C.Slice)
 def redSlice : W.C.Slice := (v.tape h).whole * s
 
 @[simp] theorem redSlice_host : (v.redSlice h s).host = v.red h s.host := rfl
-@[simp] theorem redSlice_mid : (v.redSlice h s).mid = v.red h s.mid := rfl
 @[simp] theorem redSlice_obj : (v.redSlice h s).obj = v.red h s.obj := rfl
 @[simp] theorem redSlice_i : (v.redSlice h s).i = v.redArr h s.i := rfl
 @[simp] theorem redSlice_p : (v.redSlice h s).p = v.redArr h s.p := rfl
@@ -50,7 +49,6 @@ theorem red_over (ht : W.Sat t) {f g} (k : s.Over t f g) :
   refine ⟨hs.red v h, ht.red v h, v.redArr_on h k.arr, v.redArr_on h k.obj, _, v.redArr_on h o, ?_, ?_⟩
   · rwₒ [Place.redSlice_i, Place.redSlice_i, ← v.redArr_comp, i, v.redArr_comp]
   · rwₒ [Place.redSlice_p, Place.redSlice_p, ← v.redArr_comp, p, v.redArr_comp]
-
 
 theorem red_plus (ht : W.Sat t) :
     v.redSlice h (s ⊞ t) = v.redSlice h s ⊞ v.redSlice h t := by

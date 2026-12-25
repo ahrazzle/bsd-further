@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Laws
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
@@ -47,9 +49,10 @@ lemma Ok.exists_add_of_diagonal {v : HMat ℕ} (h : Ok (p ∪ q) v) (hd : v.Diag
 
 namespace Frame
 
-variable {T : Tower} [T.Laws] {C : Sheet} [C.Linear KB] [C.Tensor] [C.Length]
-  [Laws T C] {F G : Frame T C} {Ω : Set Pos}
-  {w z d : HMat ℕ}
+variable
+  {T : Tower} [T.Laws]
+  {C : Sheet} [C.Linear KB] [C.Tensor] [C.Length] [Laws T C]
+  {F G : Frame T C} {Ω : Set Pos} {w z d : HMat ℕ}
 
 private lemma half_diff (hf : F.Ready Ω)
     (hpq : Disjoint p q) (hp : (↑p : Set Pos) ⊆ Ω) (hq : (↑q : Set Pos) ⊆ Ω)
@@ -71,29 +74,6 @@ private lemma half_diff (hf : F.Ready Ω)
   push_cast
   linarith only [h]
 
-private lemma exists_low (hf : F.Ready Ω) (hg : G.Ready Ω)
-    (hpq : Disjoint p q) (hp : (↑p : Set Pos) ⊆ Ω) (hq : (↑q : Set Pos) ⊆ Ω)
-    (hc : p.card = 1) (hw : Ok p w) (hz : Ok q z)
-    (hon : d.On (marks p)) (hd : d.Step)
-    (n : ℕ) :
-    ∃ u, Ok (p ∪ q) u ∧ u ≤ w+z ∧
-      F.r (u+d) - F.r u = F.r (w+z+d) - F.r (w+z) ∧
-      2^n * G.r u = G.r (w+z) := by
-  induction n generalizing w with
-  | zero => exact ⟨_, hw.add hz hpq, le_rfl, rfl, by simp⟩
-  | succ n ih =>
-    have hpos : (0:ℚ) < 1/2 := by norm_num
-    obtain ⟨u, hu, hle, hF, hG⟩ := ih (hw.scale hpos)
-    have hlow : scale p w (1/2) ≤ w := by
-      rw [scale, sub_le_iff_le_add]
-      simpa using smul_le_smul_of_nonneg_right (show (1:ℚ)/2 ≤ 1 by norm_num) hw.pdf.nonneg
-    refine ⟨_, hu, hle.trans (add_le_add hlow le_rfl),
-      hF.trans (half_diff hf hpq hp hq hc hw hz hon hd), ?_⟩
-    rw [pow_succ', mul_assoc, hG, Laws.rank_scale hg hp hq hpq hw hz hpos,
-      hc, pow_one]
-    push_cast
-    ring
-
 open OAI.NumberTheory.HeckeWeil.AR
 
 variable [Pen.Laws] [C.Reg] {a : HMat ℕ → C.Arr}
@@ -103,20 +83,39 @@ private lemma ker_diagonal_aux (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Rea
     (hc : p.card = 1) (hw : Ok p w) (hz : Ok q z)
     (hon : d.On (marks p)) (hd : d.Step) :
     len (a (w+z)).ker + len (a (w+z+d+d)).ker ≤ 2 * len (a (w+z+d)).ker := by
-  let δ := len (a (w+z)).ker + len (a (w+z+d+d)).ker - 2 * len (a (w+z+d)).ker
-  by_contra! hh
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (G.r (w+z) / δ) one_lt_two
-  obtain ⟨u, hu, hle, hF, hG⟩ := exists_low hf hg hpq hp hq hc hw hz hon hd n
-  have hs := union_sub hp hq
-  have ha' : (F.pen (p ∪ q)).HomOn (G.pen (p ∪ q)) a (F.pen (p ∪ q)).dom := by
-    simpa only [Pen.Hom, pen_dom, Set.inter_self] using ha.pen hs
-  have h : δ ≤ (F.r (w+z+d) - F.r (w+z)) - (F.r (u+d) - F.r u) + G.r u :=
-    ha'.ker_defect_le rfl rfl (hf.ex hs) (hg.ex hs).toLex
-      (Pen.isLocal_loc _) (Pen.isLocal_loc _) hu (hw.add hz hpq) hle
-      (hon.mono (marks_mono Finset.subset_union_left)) hd
-  rw [hF, sub_self, zero_add] at h
-  rw [div_lt_iff₀ (show 0 < δ from sub_pos.mpr hh), ← hG] at hn
-  exact hn.not_ge (mul_le_mul_of_nonneg_left h (by positivity))
+  let δ := len (a (w + z)).ker + len (a (w + z + d + d)).ker - 2 * len (a (w + z + d)).ker
+  -- Among smaller inputs with the same rank increment, the defect is a
+  -- common lower bound for the target rank.
+  let lower (r : ℝ) := ∀ u, Ok p u → u ≤ w →
+    F.r (u + z + d) - F.r (u + z) = F.r (w + z + d) - F.r (w + z) → r ≤ G.r (u + z)
+  have defect : lower δ := by
+    intro u hu hle hF
+    have hs := union_sub hp hq
+    have ha' : (F.pen (p ∪ q)).HomOn (G.pen (p ∪ q)) a (F.pen (p ∪ q)).dom := by
+      simpa only [Pen.Hom, pen_dom, Set.inter_self] using ha.pen hs
+    have h : δ ≤ (F.r (w + z + d) - F.r (w + z)) -
+        (F.r (u + z + d) - F.r (u + z)) + G.r (u + z) :=
+      ha'.ker_defect_le rfl rfl (hf.ex hs) (hg.ex hs).toLex
+        (Pen.isLocal_loc _) (Pen.isLocal_loc _) (hu.add hz hpq) (hw.add hz hpq)
+        (add_le_add hle le_rfl) (hon.mono (marks_mono Finset.subset_union_left)) hd
+    rwa [hF, sub_self, zero_add] at h
+  -- Halving the input doubles every common lower bound. Evaluating at w
+  -- bounds them all from above, so none can be positive.
+  apply sub_nonpos.mp
+  refine le_of_double (P := lower) (f := id) (B := G.r (w + z))
+    (fun r hr => hr w hw le_rfl rfl) ?_ defect
+  intro r hr
+  refine ⟨2 * r, ?_, (add_zero _).ge⟩
+  intro u hu hle hF
+  have hpos : (0 : ℚ) < 1 / 2 := by norm_num
+  have small : scale p u (1 / 2) ≤ u := by
+    rw [scale, sub_le_iff_le_add]
+    simpa using smul_le_smul_of_nonneg_right (show (1 : ℚ) / 2 ≤ 1 by norm_num) hu.pdf.nonneg
+  have half := hr _ (hu.scale hpos) (small.trans hle)
+    ((half_diff hf hpq hp hq hc hu hz hon hd).trans hF)
+  rw [Laws.rank_scale hg hp hq hpq hu hz hpos, hc, pow_one] at half
+  push_cast at half
+  linarith only [half]
 
 lemma Hom.ker_diagonal (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (hp : (↑p : Set Pos) ⊆ Ω) (hw : Ok p w) (hwd : w.Diagonal)
@@ -132,7 +131,6 @@ lemma Hom.ker_diagonal (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (by simpa using hp hx)
     (fun _ hu => hp (Finset.mem_of_mem_erase hu))
     (by simp) hy hz (hon.mono (by simpa)) hd
-
 
 lemma Hom.kernel_flat [C.Ranked] (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (hp : (↑p : Set Pos) ⊆ Ω) :

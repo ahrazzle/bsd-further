@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tone
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Solo
@@ -48,12 +49,10 @@ def nil : Pile t r a where
     inj := fun _ _ _ => rfl}
   tone := by
     intro i z p _
-    rw [solo, tap, ← zero_add (Config.record ..)]
-    apply (Reel.Roll.record_free (Kit.st _).ready.roll _ Config.good_zero _).trans
-      (Kit.st _).ready.roll.cold_zero
-    exact Filter.Eventually.of_forall fun _ => RD.holds (fun _ _ _ => rfl)
-
-instance : Nonempty (Pile t r a) := ⟨nil ..⟩
+    rw [solo, tap, ← zero_add (XCfg.record ..)]
+    apply (XReel.Roll.record_free (XKit.st _).ready.roll _ XCfg.good_zero _).trans
+      (XKit.st _).ready.roll.cold_zero
+    exact Filter.Eventually.of_forall fun _ => XRD.holds (fun _ _ _ => rfl)
 
 lemma nil_pile : (nil t r a).pile = 0 :=
   Deck.mk_const ..

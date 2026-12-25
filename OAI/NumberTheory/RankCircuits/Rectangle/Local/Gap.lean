@@ -7,12 +7,12 @@ public import OAI.NumberTheory.RankCircuits.Prism
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
-variable {R : Type} [CommRing R] {M N : Type}
-  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable
+  {R : Type} [CommRing R]
+  {M N : Type} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
   {X Y Z : Submodule R M}
 
 /-- Commensurable submodules -/
@@ -68,7 +68,6 @@ lemma len_add (k : rix X Z ≠ 0) (h : X ≤ Y) (i : Y ≤ Z) :
 lemma len_lanes (ι : Type) [Finite ι] (X Y : Submodule R M) :
     P.len (lanes ι X) (lanes ι Y) = Nat.card ι * P.len X Y := by
   rw [len, rix_lanes, Nat.cast_pow, Real.log_pow, mul_assoc, len]
-
 
 /-- Signed gap; additive between linked submodules. -/
 def gap (X Y : Submodule R M) := P.len X Y - P.len Y X

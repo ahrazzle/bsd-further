@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Grid
 
@@ -161,7 +162,7 @@ structure Data (M : Braid Q) (c : Rep Q C) (b : Bi C C C) : Prop
   pure : Pure b
   unit : (c.ob 1).rk = 1
 
-lemma Raw.data [C.Ranked] [R.Ranked] [AbelTheory] {e : Rep Q R}
+lemma Raw.data [C.Ranked] [R.Ranked] {e : Rep Q R}
     (h : Raw e c) (co : M.Coherent e) (unit : (e.ob 1).rk = 1)
     (grid : ∀ {B : Sheet} [B.Ab] [B.Length] [B.Ranked] {d : Rep Q B},
       Free e d → M.Grid e d) :

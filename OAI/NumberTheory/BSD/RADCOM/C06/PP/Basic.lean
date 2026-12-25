@@ -16,13 +16,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.PP
 
 open OAI.NumberTheory.HeckeWeil.AR Sheet
 
-set_option autoImplicit false
-
 variable {Q : Shape} {C D : Sheet} {X Y Z : Tree Q}
 
 namespace Rep
 variable {a b c : Rep Q C} {m n : Q.Lane → C.Arr}
-
 
 @[simp] theorem map_ob (e : Rep Q C) (F : C.Map D) (x) :
     (e.map F).ob x = F.ob (e.ob x) := rfl

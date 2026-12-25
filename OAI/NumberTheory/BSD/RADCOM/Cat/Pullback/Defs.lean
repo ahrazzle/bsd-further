@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
 
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 
 variable {C : Sheet}
 
-/-- Pullback square, with directions
+/--
+Pullback square, with directions
 
 ```
     f    h
@@ -21,7 +23,8 @@ variable {C : Sheet}
     g    k
 ```
 
-We mean a pullback in the abelian envelope, i.e. exact also on elements. -/
+We mean a pullback in the abelian envelope, i.e. exact also on elements.
+-/
 structure IsPullback (f g h k : C.Arr) : Prop where
   left : f.src = g.src
   right : h.tgt = k.tgt

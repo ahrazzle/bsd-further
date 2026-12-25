@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Part
 
@@ -22,8 +23,7 @@ variable {J : Type} [Fintype J]
 section
 variable {g : Grid}
 
-abbrev plant (a : J → Shape g) (j : J) :
-    (a j).Label →+ (Shape.pi a).Label :=
+abbrev plant (a : J → Shape g) (j : J) : (a j).Label →+ (Shape.pi a).Label :=
   along (AddMonoidHom.single (fun j => (a j).Sig) j)
 
 lemma plant_same (a : J → Shape g) (j : J) (x) (r) :
@@ -34,21 +34,23 @@ lemma plant_same (a : J → Shape g) (j : J) (x) (r) :
 lemma plant_off (a : J → Shape g) (j : J) (x) (r) {k} (h : k ≠ j) :
     plant a j x r k = 0 := Pi.single_eq_of_ne h _
 
-abbrev pick (a : J → Shape g) (j : J) :
-    (Shape.pi a).Label →+ (a j).Label :=
+abbrev pick (a : J → Shape g) (j : J) : (Shape.pi a).Label →+ (a j).Label :=
   along (Pi.evalAddMonoidHom _ j)
 
 end
 
-/-- Combined problem: independent noises, joint test at common
-roll, allow coupled input. -/
+/--
+Combined problem: independent noises, joint test at common
+roll, allow coupled input.
+-/
 abbrev pi (q : J → Receipt t r R) : Receipt t r R where
   src := Shape.pi fun j => (q j).src
   dst i := Shape.pi fun j => (q j).dst i
   beam i := {
     toFun x j := (q j).beam i (x j)
     map_zero' := funext (fun j => map_zero ((q j).beam i))
-    map_add' x y := funext (fun j => map_add ((q j).beam i) (x j) (y j)) }
+    map_add' x y := funext (fun j => map_add ((q j).beam i) (x j) (y j))
+  }
   mist i := ∑ j, ((q j).mist i).map (plant (fun k => (q k).dst i) j)
 
 variable (q : J → Receipt t r R)
@@ -72,7 +74,7 @@ lemma pi_lift (u : Shard.Lift r s) :
 abbrev spot (j : J) : Part (pi q) (q j) where
   src := pick _ j
   dst _ := pick _ j
-  wire z := ⟨⟨j,z⟩,rfl,fun _ _ => rfl⟩
+  wire z := ⟨⟨j, z⟩, rfl, fun _ _ => rfl⟩
   square _ := rfl
 
 lemma spot_noise (j : J) (i) :
@@ -131,33 +133,32 @@ abbrev subpart : Part (pi q) (pi fun j : Subtype p => q j.val) where
   src := select _ p
   dst _ := select _ p
   wire
-   | ⟨j,z⟩ => ⟨⟨j.val,z⟩, rfl, fun _ _ => rfl⟩
+    | ⟨j, z⟩ => ⟨⟨j.val, z⟩, rfl, fun _ _ => rfl⟩
   square _ := rfl
 
-theorem compatible : Compatible (subpart q p) (subpart q (fun j => ¬p j)) where
+theorem compatible : Compatible (subpart q p) (subpart q (fun j => ¬ p j)) where
   inj x y h := by
     funext r j
     by_cases hj : p j
-    · exact congrFun (congrFun (congrArg Prod.fst h) r) ⟨j,hj⟩
-    · exact congrFun (congrFun (congrArg Prod.snd h) r) ⟨j,hj⟩
+    · exact congrFun (congrFun (congrArg Prod.fst h) r) ⟨j, hj⟩
+    · exact congrFun (congrFun (congrArg Prod.snd h) r) ⟨j, hj⟩
   noise i := by
-    rw [Deck.prod_eq,pi_mist,pi_mist,pi_mist,Deck.sum_map,Deck.sum_map,Deck.sum_map,
-      add_comm,← Fintype.sum_subtype_add_sum_subtype p]
+    rw [Deck.prod_eq, pi_mist, pi_mist, pi_mist, Deck.sum_map, Deck.sum_map, Deck.sum_map, add_comm,
+      ← Fintype.sum_subtype_add_sum_subtype p]
     let a j := (q j).dst i
     congr 1
     · refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Deck.map_map,Deck.map_map]
+      rw [Deck.map_map, Deck.map_map]
       congr 1
       apply AddMonoidHom.ext
       intro x
       exact Prod.ext
-        (DFunLike.congr_fun (select_off a (fun j => ¬p j) (not_not.mpr j.property)) x).symm
+        (DFunLike.congr_fun (select_off a (fun j => ¬ p j) (not_not.mpr j.property)) x).symm
         (DFunLike.congr_fun (select_on a p j) x).symm
     · refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Deck.map_map,Deck.map_map]
+      rw [Deck.map_map, Deck.map_map]
       congr 1
       apply AddMonoidHom.ext
       intro x
-      exact Prod.ext
-        (DFunLike.congr_fun (select_on a (fun j => ¬p j) j) x).symm
+      exact Prod.ext (DFunLike.congr_fun (select_on a (fun j => ¬ p j) j) x).symm
         (DFunLike.congr_fun (select_off a p j.property) x).symm

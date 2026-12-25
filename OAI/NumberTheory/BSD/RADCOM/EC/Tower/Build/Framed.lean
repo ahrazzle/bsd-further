@@ -87,8 +87,8 @@ end Framed
 
 structure Compatible where
   get : ∀ D : ℕ, 0 < D → Framed X
-  compatible {D n : ℕ} (hD : 0 < D) (hn : 0 < n) :
-    get D hD = (get (D*n) (Nat.mul_pos hD hn)).map (.nsmul .id n)
+  compatible {D n : ℕ} (hD : 0 < D) (hn : 0 < n)
+    : get D hD = (get (D * n) (Nat.mul_pos hD hn)).map (.nsmul .id n)
 
 /-- Ambient large function algebra. -/
 abbrev Large := Compatible X → K

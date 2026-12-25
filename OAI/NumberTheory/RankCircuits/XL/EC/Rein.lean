@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Astrolabe
@@ -12,8 +13,8 @@ namespace Star
 
 open Reef Polynomial
 
-variable {F : Type*} [Field F] [CharZero F] {E : WeierstrassCurve F}
-  [E.IsShortNF] [E.IsElliptic] {a b : F}
+variable
+  {F : Type*} [Field F] [CharZero F] {E : WeierstrassCurve F} [E.IsShortNF] [E.IsElliptic] {a b : F}
 
 lemma Pose.another (p : Pose E a b) {z : F} (ρ : IsPrimitiveRoot z 5)
     (d : F) (n : d ≠ 0) :

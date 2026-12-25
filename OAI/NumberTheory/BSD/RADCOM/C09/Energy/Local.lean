@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Input
@@ -57,8 +58,8 @@ end Local
 section Square
 
 /-- Monotone continuous zero-preserving transformation. -/
-def post (f : ℝ → ℝ) (hf : Continuous f) (hm : Monotone f) (hz : f 0 = 0)
-    (P : Profile G) : Profile G where
+def post (f : ℝ → ℝ) (hf : Continuous f) (hm : Monotone f) (hz : f 0 = 0) (P : Profile G)
+    : Profile G where
   toFun z := f (P z)
   nonneg z := hz.ge.trans (hm (P.nonneg z))
   measurable := hf.measurable.comp P.measurable
@@ -73,8 +74,11 @@ def root : Profile G → Profile G :=
   post Real.sqrt Real.continuous_sqrt Real.sqrt_monotone Real.sqrt_zero
 
 def square : Profile G → Profile G :=
-  post (fun t => max t 0 ^ 2) (by fun_prop)
-    (fun _ _ h => pow_le_pow_left₀ (le_max_right _ _) (max_le_max_right _ h) _) (by simp)
+  post
+    (fun t => max t 0 ^ 2)
+    (by fun_prop)
+    (fun _ _ h => pow_le_pow_left₀ (le_max_right _ _) (max_le_max_right _ h) _)
+    (by simp)
 
 lemma Local.root (hP : Local I P) : Local I (Energy.root P) :=
   hP.post _ _ _

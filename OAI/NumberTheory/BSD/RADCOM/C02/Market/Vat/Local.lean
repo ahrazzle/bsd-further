@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Blend
 public import OAI.NumberTheory.RankCircuits.Aero.Wire
@@ -27,7 +28,6 @@ variable {d : Aero.Inner K L}
 
 section
 variable {S : Scene}
-
 
 lemma shift_mix (x : XCfg S K α) (t r s) :
     Mix t (shift r x) (shift s x) (shift ((1-t)*r+t*s) x) := by
@@ -125,41 +125,10 @@ lemma price_prod [Finite β] [Nonempty β] {y : XCfg D.S K β} (hx : x.Valid) (h
   rw [single, prod, map_add, rawX_pull, rawX_pull, cost_prod,
     h, g, ← EReal.coe_add, EReal.toReal_coe]
 
-lemma record_trade {p q : D.S.Site} {a} (h : Scene.Step p q a) (f : α → β) :
-    r.Trade (a * rangeLog f) (fun i => rawX d i (record q f)) (fun i => rawX d i (record p f)) :=
-  ⟨_, (r.metric h).mul_const (rangeLog f), .of_forall fun i => by
-    simp only [rawX_record]
-    exact stamp_move ..⟩
-
 omit [Finite α] [Nonempty α] in
 lemma context {a} (h : r.Trade a (fun i => rawX d i x) (fun i => rawX d i y)) (z) :
     r.Trade a (fun i => rawX d i (z+x)) (fun i => rawX d i (z+y)) := by
   simpa using h.context (fun i => rawX d i z)
-
-lemma move {p q : D.S.Site} {a} (h : Scene.Step p q a) {f : α → β} (hx : (x + record p f).Valid) :
-    r.price (x + record q f) ≤ r.price (x + record p f) + a * rangeLog f :=
-  r.transfer ((valid_move_record q).mp hx) hx (r.context (r.record_trade h f) x)
-
-lemma zero_sensor_trade (b : Band) (f : α → 𝓞 K) (c) :
-    let y := mask (S:=D.S) b f c 0
-    let recd := record (K:=K) (D.S.core c) f
-    r.Trade 0 (fun i => rawX d i y) (fun i => rawX d i recd) ∧
-    r.Trade 0 (fun i => rawX d i recd) (fun i => rawX d i y) := by
-  let z : Sensor K α := ⟨b,f,c,0⟩
-  have hz : 0 ≤ z.size := le_rfl
-  have e : z.plus = c := add_zero _
-  simp only [mask, rawX_sensor, rawX_record]
-  constructor
-  · exact .of_le fun i => by simpa only [e] using d.lens_le i hz
-  have t := d.spill_tendsto hz r.toRep
-  rw [show d.tollLoss z = 0 from loss_zero _] at t
-  exact ⟨_, t, .of_forall fun i => by simpa only [e] using d.decode_lens i hz⟩
-
-lemma mask_zero (hx : x.Valid) (b : Band) (f : α → 𝓞 K) (c) :
-    r.price (x + mask b f c 0) = r.price (x + record (D.S.core c) f) := by
-  obtain ⟨a,e⟩ := r.zero_sensor_trade b f c
-  exact le_antisymm (r.compare (hx.add (by simp)) hx.record (r.context a x))
-    (r.compare hx.record (hx.add (by simp)) (r.context e x))
 
 /-! Wire formulas as in RC Aero.Wire. -/
 
@@ -177,14 +146,10 @@ private lemma wire {I : Type} [Fintype I] [Nonempty I] (a : I → D.S.Site) {w}
     fun i => d.width i (Finset.univ_nonempty.image a)]
   exact t.mul_const _
 
-lemma pair {p q : D.S.Site} {w} (h : Scene.Step p q w) :
-    r.price (record p (@id α) + record q id) = w * Real.log (Nat.card α) := by
-  let a (b : Bool) := if b then p else q
-  simpa [a] using r.wire (α:=α) a (w:=w)
-    (by simpa [a, QPrice.dist] using r.good.step h)
-
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] (a : D.S.Apt E)
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  (a : D.S.Apt E)
   {s g : Finset (FloorSpace E)}
 
 lemma diag (hs : s.Nonempty) :

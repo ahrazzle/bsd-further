@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Bounds
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Residual
@@ -45,9 +46,10 @@ public lemma norm_slot (x : QCol (R × Bool)) (i : R) :
 
 def entry (s : Bool) (i j : R) : HMat (R × Bool) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap {
-    toFun X := (X (i,s) (j,s)).re
+    toFun X := (X (i, s) (j, s)).re
     map_add' := by simp
-    map_smul' := by simp }
+    map_smul' := by simp
+  }
 
 def diagSum (i : R) := entry false i i + entry true i i
 
@@ -60,14 +62,11 @@ lemma diagSum_cov (x : QCol (R × Bool)) (i : R) :
     diagSum i x.cov = ‖QMat.slot Bool i * x‖^2 := by
   simp only [diagSum, add_apply, entry_cov, real_inner_self_eq_norm_sq, norm_slot]
 
-def massForm : QEuler (R × Bool) :=
-  ∑ i, (diagSum i).smulRight (diagSum i)
+def massForm : QEuler (R × Bool) := ∑ i, (diagSum i).smulRight (diagSum i)
 
-def transferForm (s t : Bool) : QEuler (R × Bool) :=
-  ∑ i, ∑ j, (entry s i j).smulRight (entry t i j)
+def transferForm (s t : Bool) : QEuler (R × Bool) := ∑ i, ∑ j, (entry s i j).smulRight (entry t i j)
 
-def penaltyForm : QEuler (R × Bool) :=
-  massForm + transferForm false true + transferForm true false
+def penaltyForm : QEuler (R × Bool) := massForm + transferForm false true + transferForm true false
 
 lemma massForm_apply (X Y : HMat (R × Bool)) :
     massForm X Y = ∑ i, diagSum i X * diagSum i Y := by
@@ -89,8 +88,7 @@ lemma penaltyForm_symm : (penaltyForm (R := R)).IsSymm := by
 
 /-- The additive correction. -/
 public def corrected (P : PairData β) (M : Match R Λ) : QEuler (R × Bool) :=
-  P.corr M - (2^18 * P.err) • av M.wt (fun l =>
-    QEuler.pull (QMat.select (M.place l)) penaltyForm)
+  P.corr M - (2 ^ 18 * P.err) • av M.wt (fun l => QEuler.pull (QMat.select (M.place l)) penaltyForm)
 
 public lemma corrected_cov [Finite Λ] (P : PairData β) (M : Match R Λ)
     (x y : QCol (R × Bool)) :
@@ -119,8 +117,7 @@ lemma transfer_tensor (x y : QCol (R × Bool)) (s t : Bool) :
   iterate 4 refine Finset.sum_congr rfl fun _ _ => ?_
   exact mul_mul_mul_comm ..
 
-def crossSq (x y : QCol (R × Bool)) (a b : Side) : ℝ :=
-  if a.1 = b.1 then 0 else tensor x y a b ^ 2
+def crossSq (x y : QCol (R × Bool)) (a b : Side) : ℝ := if a.1 = b.1 then 0 else tensor x y a b ^ 2
 
 lemma penalty_split (x y : QCol (R × Bool)) :
     penalty x y = mass x y + ∑ a, ∑ b, crossSq x y a b := by
@@ -151,9 +148,9 @@ lemma tensor_same (M : Match R Λ) (l : Λ) (x y : QCol (R × Bool))
 
 variable [Finite Λ]
 
-def moment (M : Match R Λ) (l : Λ) (a b : Side) :
-    QCol (R × Bool) →ₗ[ℝ] QCol (R × Bool) →ₗ[ℝ] ℝ :=
-  LinearMap.mk₂ ℝ (fun x y => tensor (matched M l x) (matched M l y) a b)
+def moment (M : Match R Λ) (l : Λ) (a b : Side) : QCol (R × Bool) →ₗ[ℝ] QCol (R × Bool) →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ
+    (fun x y => tensor (matched M l x) (matched M l y) a b)
     (by simp [matched, tensor, comp, QMat.mul_add, add_mul, Finset.sum_add_distrib])
     (by simp [matched, tensor, comp, mul_assoc, Finset.mul_sum])
     (by simp [matched, tensor, comp, QMat.mul_add, mul_add, Finset.sum_add_distrib])
@@ -162,7 +159,7 @@ def moment (M : Match R Λ) (l : Λ) (a b : Side) :
 def residual (P : PairData β) (M : Match R Λ) : Residual (R × Bool) where
   ι := Side × Side
   tensor p := av M.wt fun l => moment M l p.1 p.2
-  coeff := 2^18 * P.err
+  coeff := 2 ^ 18 * P.err
 
 lemma moment_av (M : Match R Λ) (x y : QCol (R × Bool)) (a b : Side) :
     (av M.wt fun l => moment M l a b) x y =
@@ -242,15 +239,15 @@ lemma corrected_word (P : PairData β) (M : Match R Λ) (x y : WordVec) :
   simp only [QEuler.word_cov, corrected_cov, pay, part, QMat.slot, Finset.sum_sub_distrib,
     Finset.mul_sum]
 
-public theorem corrected_coverage [Nonempty R] {P : PairData β}
-    (hp : P.Laws) (hc : P.Control) (hm : M.Valid) :
-    ∃ r : Residual (R × Bool), ∀ J : Type, ∀ [Fintype J] [Nonempty J],
+public theorem corrected_coverage
+    [Nonempty R] {P : PairData β} (hp : P.Laws) (hc : P.Control) (hm : M.Valid)
+    : ∃ r : Residual (R × Bool), ∀ J : Type, ∀ [Fintype J] [Nonempty J],
       r.Covers (P.corrected M) (P.raw M J) := by
   refine ⟨residual P M, ?_⟩
   intro J _ _ x y
   rw [raw_cov _ _ hm, corrected_word, cost_eq, sub_sub, ← mul_add, sub_eq_add_neg, ← neg_mul]
   refine add_le_add le_rfl ?_
-  have h : 0 ≤ 2^18 * P.err := mul_nonneg (by norm_num) hp.err_nonneg
+  have h : 0 ≤ 2 ^ 18 * P.err := mul_nonneg (by norm_num) hp.err_nonneg
   refine (mul_le_mul_of_nonpos_left (cost_bound hm x y) (neg_nonpos.mpr h)).trans ?_
   rw [← av_mul]
   refine av_mono hm.weight_nonneg fun _ => ?_

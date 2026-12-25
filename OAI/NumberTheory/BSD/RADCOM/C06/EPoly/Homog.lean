@@ -23,8 +23,15 @@ variable {E F : Type*}
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-@[expose] def Homog (p : Poly E) (k : ℕ) : Prop :=
-  ∀ (r : ℝ) (x : E), p (r • x) = r^k * p x
+@[expose]
+def tangent (p : Poly E) (x : E) : E →L[ℝ] ℝ where
+  toFun v := (d v • p) x
+  map_add' v w := by rw [map_add, add_smul, add_apply]
+  map_smul' r v := by rw [map_smul, smul_assoc, smul_apply]; rfl
+  cont := (p.isPoly_d (fun _ => .const _) IsPoly.lin).continuous
+
+@[expose]
+def Homog (p : Poly E) (k : ℕ) : Prop := ∀ (r : ℝ) (x : E), p (r • x) = r ^ k * p x
 
 variable {p q : Poly E} {k l : ℕ}
 
@@ -51,18 +58,8 @@ lemma line_zero (hp : p.Homog k) (x : E) : line 0 x p = X^k * C (p x) :=
 
 lemma const (hp : p.Homog 0) (x : E) : p x = p 0 := by simpa using (hp 0 x).symm
 
-lemma eq_algebraMap (hp : p.Homog 0) : p = algebraMap ℝ _ (p 0) := by
-  ext x
-  rw [algebraMap_apply]
-  exact hp.const x
-
 lemma at_zero (hp : p.Homog k) (hk : k ≠ 0) : p 0 = 0 := by
   simpa [zero_pow hk] using hp 0 0
-
-lemma zero : (0 : Poly E).Homog k := fun _ _ => by simp
-
-lemma d_eq_zero (hp : p.Homog 0) (v : E) : d v • p = 0 := by
-  rw [hp.eq_algebraMap, d_const]
 
 lemma d (hp : p.Homog (k+1)) (v : E) : (d v • p).Homog k := by
   apply homog_of_infinite (Set.Ioi_infinite (0 : ℝ))
@@ -76,11 +73,6 @@ lemma d (hp : p.Homog (k+1)) (v : E) : (d v • p).Homog k := by
   rw [smul_comp, DiffOp.push_d, comp_apply, smul_comm, smul_apply, show L v = r • v from rfl,
     map_smul, smul_assoc, smul_apply, pow_succ', mul_assoc] at he'
   exact he'
-
-lemma d' (hp : p.Homog k) (v : E) : (Eul.d v • p).Homog (k-1) := by
-  cases k with
-  | zero => rw [hp.d_eq_zero]; exact .zero
-  | succ k => exact hp.d v
 
 lemma d_self (hp : p.Homog k) (x : E) : (Eul.d x • p) x = k * p x := by
   have : (Eul.d x • p) x = (line 0 x (Eul.d x • p)).eval 1 := by simp

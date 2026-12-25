@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Weak
@@ -35,7 +36,6 @@ lemma coord_int_le (p : Nat.Primes) (x : 𝓞 K) (i : Index K) :
   rw [integralBasis_repr_apply, eq_intCast, Rat.cast_intCast]
   exact cp_norm_int_le_one ..
 
-
 lemma coord_le {x : K} (hx : ∀ v : FinEmb K p, ‖v x‖ ≤ 1) (i : Index K) :
     ‖((integralBasis K).repr x i : Cp p)‖ ≤ 1 := by
   obtain ⟨z,hz,h⟩ := clear_p _ hx
@@ -53,9 +53,7 @@ lemma det_le {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℚ)
   rw [← RingHom.map_det]
   exact N.det.prop
 
-def IsDual (p : Nat.Primes) (y : K) : Prop :=
-  ∀ x : 𝓞 K, ‖(Algebra.trace ℚ K (x * y) : Cp p)‖ ≤ 1
-
+def IsDual (p : Nat.Primes) (y : K) : Prop := ∀ x : 𝓞 K, ‖(Algebra.trace ℚ K (x * y) : Cp p)‖ ≤ 1
 
 lemma dual_norm {y : K} (h : IsDual p y) :
     ‖(discr K : Cp p)‖ * ‖(Algebra.norm ℚ y : Cp p)‖ ≤ 1 := by

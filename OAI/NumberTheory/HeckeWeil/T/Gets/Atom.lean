@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Product
 public import OAI.NumberTheory.HeckeWeil.T.Score.Slot
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Score.Slot
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
@@ -17,67 +17,13 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open scoped Classical
 
-variable {K R X Y : Type} [Field K] [Finite R] [Finite X] [Finite Y]
+variable {K R X : Type} [Field K] [Finite R] [Finite X]
 
 namespace Gen
 
 variable {C : Tariff K} {r : ℝ} {s : Finset Plane} {g h : Gen K R} {c : ℝ}
 
 namespace Ctx
-
-/-- Generator with just one leg. -/
-def atom (a : Plane) (w : X → ℝ) (T : Matrix R X K) : Gen K R where
-  X := X
-  view := View.atom a X
-  sep := View.separates_atom ..
-  s := w
-  hs := .site a fun _ _ e => congrArg _ (e rfl)
-  T := T
-
-omit [Field K] [Finite R] in
-lemma atomIn {a} (ha : a ∈ live s) (w : X → ℝ) (T : Matrix R X K) :
-    (atom a w T).In s := by
-  rintro b ⟨x, y, n⟩
-  have e : b = a := by_contra fun k => n (fun he => (k he).elim)
-  rw [e]; exact ha
-
-/-- Unit for testing optional leg. -/
-def flag := wire K Unit 0
-
-lemma flagIn : (flag (K := K)).In s := in_wire (by simp)
-
-/-- Test tensor, copying activity flag. -/
-def liveArr (A : Matrix X R K) (B : X → K) (g : Gen K R)
-    (i : (X × Option Unit) × Option g.X) :=
-  if i.1.2 = i.2.map (fun _ => ()) then arr A B g (i.1.1, i.2) else 0
-
-lemma test_atom (P : Price Site C) (r : ℝ) (s : Finset Plane)
-    (V : View Site X) u A B {a} (ha : a ∈ live s) (w : Y → ℝ) (T : Matrix R Y K) c :
-    test P r s V u A B (atom a w T) c =
-      P.score ((vw r s V (flag (K := K))).prod (View.atom (cloud r a) (Option Y)))
-        (pairScore (wgt u (flag (K := K)) 0) (opWgt w c)) (liveArr A B (atom a w T)) := by
-  rw [test_eq]
-  refine P.sc_embed (fun i => ((i.1, i.2.map (fun _ => ())), i.2))
-    (Function.LeftInverse.injective (g := fun i => (i.1.1, i.2)) (fun _ => rfl))
-    ?_ ?_ (fun _ => (ite_eq_left rfl).symm) ?_
-  · rintro b ⟨_, _ | x⟩ ⟨_, _ | y⟩
-    · simp [vw]
-    · exact ⟨fun h => ⟨h, fun e => False.elim (opt_rel.mp (h.2 a e.symm) ha)⟩,
-        fun h => h.1⟩
-    · exact ⟨fun h => ⟨h, fun e => False.elim (opt_rel.mp (h.2 a e.symm) ha)⟩,
-        fun h => h.1⟩
-    · constructor
-      · rintro ⟨e, h⟩
-        exact ⟨⟨e, fun _ _ _ _ => rfl⟩,
-          fun f => congrArg some (opt_rel.mp (h a f.symm) ha rfl)⟩
-      · rintro ⟨⟨e, _⟩, h⟩
-        refine ⟨e, ?_⟩
-        rintro _ f _ rfl
-        exact Option.some.inj (h f.symm)
-  · rintro ⟨_, _ | _⟩ <;> simp [wgt, pairScore, atom, flag, wire, opWgt]
-  · rintro ⟨⟨z, f⟩, y⟩ ne
-    have e : f = y.map (fun _ => ()) := by_contra fun n => ne (ite_eq_right n)
-    subst f; exact ⟨(z, y), rfl⟩
 
 lemma slotScore (a : Site) (w : X → ℝ) :
     (Layout.atom a X).view.Score w :=
@@ -89,49 +35,41 @@ open Ctx
 
 namespace Gets
 
-lemma k_atom {a} (ha : a ∈ live s)
-    {u : X → ℝ} {v : Y → ℝ} {T : Matrix R X K} {U : Matrix R Y K}
-    {M : Matrix Y X K} (h : C.toll u v M ≤ ↑c)
-    (get : ∀ i y, U i y = mv M (T i) y) :
-    Gets C r s c (atom a v U) (atom a u T) := by
-  refine ⟨atomIn ha .., atomIn ha .., ?_⟩
-  intro P Z _ V w hv hw A B t ht d
-  replace ha := live_mono ht ha
-  rw [test_atom _ _ _ _ _ _ _ ha, test_atom _ _ _ _ _ _ _ ha]
-  refine (P.sc_slot (Ctx.sep hv flagIn _) (hwgt hw flagIn ..)
-    (slotScore _ (opWgt u d)) (slotScore (cloud r a) _)
-    (IsLocal.atom _ (opMat M)) (T := liveArr A B (atom a u T)) ?_).trans
-      (add_le_of_nonpos_right (C.toll_op h d))
-  rintro ⟨z, f⟩ (_ | y)
-  · rw [op_none]; rfl
-  · let := Fintype.ofFinite R
-    let := Fintype.ofFinite X
-    rw [op_some]
-    cases f
-    · simp [liveArr, atom, Function.comp_def, mv_apply]
-    · rename_i flagVal
-      cases flagVal
-      suffices ∑ j, ∑ x, A z j * (M y x * T j x) =
-          ∑ x, ∑ j, M y x * (A z j * T j x) from by
-        simpa [liveArr, flag, wire, atom, arr, get, finsum_eq_sum_of_fintype, mv_apply,
-          Finset.mul_sum] using this
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
-      exact mul_left_comm ..
-
 lemma k_scale (hg : g.In s) (a : K) (hc : C.scalar a ≤ ↑c) :
     Gets C r s c (g.set (a • g.T)) g := by
-  let f (a : K) := atom 0 0 (Matrix.of fun _ _ : Unit => a)
-  have h := (C.feeOp_diagonal (fun _ : Unit => hc))
-  rw [C.feeOp_eq] at h
-  have p : Gets C r s c (f a) (f 1) :=
-    k_atom (zero_live _) h (by intro i y; rw [mv_diagonal]; exact (mul_one _).symm)
-  refine ((p.k_prodL hg).k_rows (fun i => ((), i))).k_recog
-    (Equiv.uniqueProd g.X Unit).symm (Equiv.uniqueProd g.X Unit).symm ?_ ?_
-  · exact ⟨fun _ _ _ => (and_iff_right (by exact fun _ => rfl)).symm,
-      fun _ => (zero_add _).symm, fun _ _ => rfl⟩
-  · exact ⟨fun _ _ _ => (and_iff_right (by exact fun _ => rfl)).symm,
-      fun _ => (zero_add _).symm, fun _ _ => (one_mul _).symm⟩
+  refine ⟨hg, hg, ?_⟩
+  intro P Z _ V w hv hw A B t ht d
+  let I := Z × Option g.X
+  let f (i : I) := i.2.isSome
+  let L := Layout.atom (cloud r 0) Bool
+  let D (b : Bool) := if b then a else 1
+  let u (b : Bool) := if b then c else 0
+  let v := wgt w g (d - c)
+  let F (T : I → K) (i : I × Bool) := if f i.1 = i.2 then T i.1 else 0
+  have embed (T : I → K) (b : Bool → ℝ) (v' : I → ℝ) (e : ∀ i, v' i = v i + b (f i)) :
+      P.score (vw r t V g) v' T =
+      P.score ((vw r t V g).prod L.view) (pairScore v b) (F T) := by
+    refine P.sc_embed (fun i => (i, f i)) (fun _ _ h => (Prod.mk.inj h).1) ?_
+      (fun i _ => e i) (fun _ => (ite_eq_left rfl).symm) ?_
+    · refine fun b i j => (and_iff_left_of_imp ?_).symm
+      intro h hb
+      have l := opt_rel.mp (h.2 0 hb.symm) (zero_live _)
+      rcases i with ⟨_, _ | _⟩ <;> rcases j with ⟨_, _ | _⟩ <;> first | rfl | contradiction
+    · rintro ⟨i, y⟩ ne
+      exact ⟨i, Prod.ext rfl (by_contra fun n => ne (ite_eq_right n))⟩
+  let h := g.set (a • g.T)
+  change P.score (vw r t V g) v (arr A B h) ≤
+    P.score (vw r t V g) (wgt w g d) (arr A B g)
+  rw [embed _ 0 _ (by simp), embed _ u _ (by
+    rintro ⟨_, _ | _⟩ <;> simp [v, wgt, u, f]; ring)]
+  refine (P.sc_slot (Ctx.sep hv (hg.mono ht) r) (hwgt hw (hg.mono ht) r (d - c))
+    (slotScore _ u) (slotScore _ 0) (IsLocal.atom _ (Matrix.diagonal D))
+    (T := F (arr A B g)) ?_).trans (add_le_of_nonpos_right ?_)
+  · let := Fintype.ofFinite R
+    rintro ⟨i, _ | x⟩ b <;> cases b <;> rw [mv_diagonal] <;>
+      simp [F, f, h, D, set, arr, finsum_eq_sum_of_fintype, Finset.mul_sum, mul_left_comm]
+  · refine C.toll_diagonal _ _ _ fun x => ?_
+    cases x <;> simp [D, u, hc]
 
 lemma k_piece (hg : g.In s) (hh : h.In s)
     {Z : Type} (x : Z → g.X) (y : Z → h.X) (a : K)

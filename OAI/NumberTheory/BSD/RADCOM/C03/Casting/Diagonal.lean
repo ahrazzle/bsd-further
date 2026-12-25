@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Fork
 
@@ -163,12 +164,12 @@ lemma deg_cross [DecidableEq τ] (h : Fork l r) (d : Dye S A ι) (y : Chip S A �
     rw [deg_empty,deg_empty]
   | inr i => exact deg_cross_slots (tray _ i) (tray _ (i.map l)) h d y
 
-theorem deg_diagonal (h : Fork l r) (d : Dye S A ι) {x : Chip S A ι} (hx : x.Reg) :
-    deg (Dye.pair h d d) (map (fwd A l + fwd A r) x) = deg d x := by
+theorem deg_diagonal (h : Fork l r) (d : Dye S A ι) {x : Chip S A ι} (hx : x.Reg)
+    : deg (Dye.pair h d d) (map (fwd A l + fwd A r) x) = deg d x := by
   classical
   have e : (1 + fwd A r * back A l) * fwd A l = fwd A l + fwd A r := by
-    rw [Matrix.add_mul,Matrix.one_mul,Matrix.mul_assoc,h.ll,Matrix.mul_one]
-  rw [← e,map_mul,deg_cross,← pair_bot h,deg_pair h d d hx reg_bot,deg_bot,add_zero]
+    rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_assoc, h.ll, Matrix.mul_one]
+  rw [← e, map_mul, deg_cross, ← pair_bot h, deg_pair h d d hx reg_bot, deg_bot, add_zero]
 
 end Chip
 end OAI.NumberTheory.BSD.RADCOM.C03.Casting

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Raw
@@ -20,10 +21,6 @@ def scale : SlotV → ℝ
 
 @[simp] theorem scale_tape (w : ℝ) : scale (.tape w) = max w 0 := rfl
 @[simp] theorem scale_slot (B : Box) (w : ℝ) : scale (.slot B w) = B.mass := rfl
-
-theorem scale_nonneg : ∀ i, 0 ≤ scale i
-  | .tape _ => le_max_right ..
-  | .slot B _ => B.mass_nonneg
 
 end SlotV
 

@@ -7,11 +7,8 @@ public import OAI.NumberTheory.EllipticRank.Arrow.Hall
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Casting.Performance
 open OAI.NumberTheory.RankCircuits NSA Growth
-open Gate Gems Arrow
-set_option synthInstance.maxSize 4096
 
 open HX Obj
 attribute [local implicit_reducible] Knobs.prod
@@ -56,7 +53,6 @@ abbrev returnTo (j : z.Pad) : z.booth m ⟶ₕ z.hall m := (z.booth m).byMap _ (
   exact Hom.id_apply x
 
 @[legal] theorem legal_solo : Legal (z.solo m) := by unfold solo; legal
-@[legal] theorem legal_returnTo : Legal (z.returnTo m) := by unfold returnTo; legal
 
 theorem solos_bijective : (Hom.pi (z.solo m)).Bijective := by
   obtain ⟨g,hg,gh⟩ := z.inverse_exists

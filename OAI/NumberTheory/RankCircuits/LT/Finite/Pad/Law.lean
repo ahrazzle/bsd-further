@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Couple
@@ -12,8 +13,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 lemma tandems {t : Flight K L} (r : Rod t) (C : Carpet K s) :
     ∃ seq : ℕ → Tandem t C (r.lift C),
@@ -43,18 +43,27 @@ lemma tandems {t : Flight K L} (r : Rod t) (C : Carpet K s) :
 
 end Pad
 
-theorem padLaw : PadLaw where
-  paired := by
-    intro K L _ _ _ _ t hg S hs
-    have hf : Sᶜ.Finite := hs
-    let s := hf.toFinset
-    rw [show S = (s : Set Nat.Primes)ᶜ from by rw [show (s : Set _) = Sᶜ from hf.coe_toFinset,
-      compl_compl]]
-    obtain ⟨C⟩ := Pad.carpet_exists K s
-    obtain ⟨r⟩ := Pad.rod_exists t hg
-    obtain ⟨seq,hd,hu⟩ := Pad.tandems r C
-    exact ⟨_,_,Pad.Surface.pads (fun n => (seq n).up) hu,
-      Pad.Surface.pads (fun n => (seq n).down) hd,
-      fun n => (seq n).matches_pair, fun n => (seq n).stable⟩
+/-- A guided flight has matching pads at both ends, stable under its job. -/
+theorem exists_pads
+    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+    (t : Flight F E) (ht : t.Guided) {S : Set Nat.Primes} (hS : S ∈ cofinite)
+    : ∃ (W : ℕ → Amp (GL2 (Ade E))) (V : ℕ → Amp (GL2 (Ade F))),
+      Pads S W ∧ Pads S V ∧ (∀ n, t.Matches (W n) (V n))
+        ∧ (∀ n, (W n).push (GL2.map (Ade.map t.job)) = W n) := by
+  have hf : Sᶜ.Finite := hS
+  let s := hf.toFinset
+  rw [show S = (s : Set Nat.Primes)ᶜ from by
+    rw [show (s : Set _) = Sᶜ from hf.coe_toFinset, compl_compl]]
+  obtain ⟨C⟩ := Pad.carpet_exists F s
+  obtain ⟨r⟩ := Pad.rod_exists t ht
+  obtain ⟨seq, hd, hu⟩ := Pad.tandems r C
+  exact ⟨
+    _,
+    _,
+    Pad.Surface.pads (fun n => (seq n).up) hu,
+    Pad.Surface.pads (fun n => (seq n).down) hd,
+    fun n => (seq n).matches_pair,
+    fun n => (seq n).stable
+  ⟩
 
 end OAI.NumberTheory.RankCircuits.LT

@@ -122,8 +122,7 @@ private lemma identify_contract {cp : Compass κ} (h : LivePage P cp)
 end
 
 section
-private abbrev shift (x : QRow ℕ) (s : Finset ℕ) (n : ℕ) :=
-  eps n • HMat.diagId s + (eps n)⁻¹ • x.sq
+private abbrev shift (x : QRow ℕ) (s : Finset ℕ) (n : ℕ) := eps n • HMat.diagId s + (eps n)⁻¹ • x.sq
 
 variable {x : QRow ℕ} {c : Color} {s t : Finset ℕ}
 
@@ -156,8 +155,9 @@ end
 variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
 local notation "K" => Kind T C
 local notation "TK" => Tile K
-variable [T.Laws] [Pen.Laws] [UPTheory] [PDClosure] [C.Ab] [C.Tensor]
-  [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
+variable
+  [T.Laws] [Pen.Laws] [UPTheory] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
+  [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
 
 private lemma compose_pair {cp : Compass K} (h : LivePage page cp)
     {c d f : Color} {x y u w : TK}

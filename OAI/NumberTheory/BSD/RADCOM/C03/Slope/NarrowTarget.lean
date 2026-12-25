@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowMap
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
@@ -33,12 +34,6 @@ def narrowTarget : C.Map (D.narrow P) where
 
 -- The construction doesn't require totality yet.
 
-@[simp] theorem widen_ob_narrowTarget (X) :
-    ((F.narrowTarget h).ob X).widen = F.ob X := rfl
-
-@[simp] theorem widen_arr_narrowTarget (f) :
-    ((F.narrowTarget h).arr f).widen = F.arr f := rfl
-
 instance [F.StrictAdd] : (F.narrowTarget h).StrictAdd where
   zero := Ob.widen_injective (StrictAdd.zero (F := F))
   fst X Y d e := Arr.widen_injective (StrictAdd.fst (F := F) X Y d e)
@@ -67,9 +62,6 @@ instance : (F.narrowTarget h).PP where
   inf _ _ _ d u v := Cut.widen_injective (F.cut_inf d u v)
   map f U d e u := Cut.widen_injective (PP.map (F := F) f U d e u)
   comap f U d e u := Cut.widen_injective (PP.comap (F := F) f U d e u)
-
-@[simp] theorem widen_cut_narrowTarget (U) :
-    ((F.narrowTarget h).cut U).widen = F.cut U := rfl
 
 instance [F.StrictSub] : (F.narrowTarget h).StrictSub where
   incl X U d e u := Arr.widen_injective (StrictSub.incl (F := F) X U d e u)
@@ -103,11 +95,6 @@ instance : (F.narrowTarget h).Sym where
   split_assoc X Y Z d e k := Arr.widen_injective (F.splits.split_assoc X Y Z d e k)
   natural f g d e k l := Arr.widen_injective (Sym.natural (F := F) f g d e k l)
   swap X Y d e := Arr.widen_injective (Sym.swap (F := F) X Y d e)
-
-@[simp] theorem widen_unit_narrowTarget : (F.narrowTarget h).unit.widen = F.unit := rfl
-
-@[simp] theorem widen_split_narrowTarget (X Y) :
-    ((F.narrowTarget h).split X Y).widen = F.split X Y := rfl
 
 instance [F.StrictMul] : (F.narrowTarget h).StrictMul where
   unit_one := Arr.widen_injective (StrictMul.unit_one (F := F))

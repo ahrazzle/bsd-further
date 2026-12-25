@@ -102,7 +102,7 @@ lemma matrix_dir (j) : p.matrix *ᵥ p.dir j = p.slope j := by
   ring
 
 /-- Number of crossings between different graphs -/
-def cross (j l : J) : ℤ := (p.r j - p.r l)^2
+def cross (j l : J) : ℤ := (p.r j - p.r l) ^ 2
 
 @[simp] lemma cross_self (j) : p.cross j j = 0 := by simp [cross]
 

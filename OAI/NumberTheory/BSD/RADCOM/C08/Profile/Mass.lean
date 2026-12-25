@@ -192,54 +192,8 @@ lemma dist_mono {P Q T U : Profile G}
   exact integral_mono (P.integrable.sub Q.integrable).abs
     (T.integrable.sub U.integrable).abs h
 
-instance : IsIsometricVAdd (Profile G) (Profile G) where
-  isometry_vadd p :=
-    Isometry.of_dist_eq fun x y => by
-      change dist (p + x) (p + y) = _
-      rw [dist_eq, dist_eq]
-      simp
-
-private lemma continuous_bin (op : Profile G → Profile G → Profile G)
-    (hl : ∀ x y z, dist (op x z) (op y z) ≤ dist x y)
-    (hr : ∀ x y z, dist (op z x) (op z y) ≤ dist x y) :
-    Continuous fun p : Profile G × Profile G => op p.1 p.2 :=
-  continuous_prod_of_continuous_lipschitzWith' _ 1
-    (fun z => LipschitzWith.of_dist_le_mul fun x y => by simpa using hr x y z)
-    (fun z => (LipschitzWith.of_dist_le_mul (K := 1) fun x y => by simpa using hl x y z).continuous)
-
-instance : ContinuousAdd (Profile G) :=
-  ⟨continuous_bin _ (fun _ _ _ => (dist_add_right ..).le) (fun _ _ _ => (dist_add_left ..).le)⟩
-
-lemma dist_sup_right_le : dist (P ⊔ T) (Q ⊔ T) ≤ dist P Q :=
-  dist_mono fun _ => abs_sup_sub_sup_le_abs ..
-
-lemma dist_sup_left_le : dist (T ⊔ P) (T ⊔ Q) ≤ dist P Q := by
-  rw [sup_comm T P, sup_comm T Q]; exact dist_sup_right_le ..
-
-instance : ContinuousSup (Profile G) :=
-  ⟨continuous_bin _ dist_sup_right_le dist_sup_left_le⟩
-
 lemma dist_inf_right_le : dist (P ⊓ T) (Q ⊓ T) ≤ dist P Q :=
   dist_mono fun _ => abs_inf_sub_inf_le_abs ..
-
-lemma dist_inf_left_le : dist (T ⊓ P) (T ⊓ Q) ≤ dist P Q := by
-  rw [inf_comm T P, inf_comm T Q]; exact dist_inf_right_le ..
-
-instance : ContinuousInf (Profile G) :=
-  ⟨continuous_bin _ dist_inf_right_le dist_inf_left_le⟩
-
-lemma dist_sub_right_le : dist (P - T) (Q - T) ≤ dist P Q := by
-  refine dist_mono fun z => ?_
-  rw [sub_apply, sub_apply]
-  simpa using abs_max_sub_max_le_abs (P z - T z) (Q z - T z) 0
-
-lemma dist_sub_left_le : dist (T - P) (T - Q) ≤ dist P Q := by
-  refine dist_mono fun z => ?_
-  rw [sub_apply, sub_apply, abs_sub_comm (P z)]
-  simpa using abs_max_sub_max_le_abs (T z - P z) (T z - Q z) 0
-
-instance : ContinuousSub (Profile G) :=
-  ⟨continuous_bin _ dist_sub_right_le dist_sub_left_le⟩
 
 lemma tendsto_of_dominated {s : ℕ → Profile G} (B : Profile G)
     (h : ∀ n, s n ≤ B) (ht : ∀ z, Tendsto (fun n => s n z) atTop (𝓝 (P z))) :

@@ -16,7 +16,7 @@ structure CosetGauge (G H : QGroup) where
   r : G → G
   measurable : Measurable r
   mem (g : G) : ((r g * g : G) : ℍ) ∈ H
-  invariant (g y : G) (hy : (y : ℍ) ∈ H) : r (g*y) = r g
+  invariant (g y : G) (hy : (y : ℍ) ∈ H) : r (g * y) = r g
 
 namespace CosetGauge
 variable {G H : QGroup} (s : CosetGauge G H)

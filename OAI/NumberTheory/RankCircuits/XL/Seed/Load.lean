@@ -17,11 +17,12 @@ namespace Echo
 
 variable {E F : Echo} {z w : ℂ}
 
-/-- A continuous remainder on the closed half-plane keeps the information
-needed for prime counts in intervals, as well as the residue at one. -/
+/--
+A continuous remainder on the closed half-plane keeps the information
+needed for prime counts in intervals, as well as the residue at one.
+-/
 def Load (E : Echo) (z : ℂ) :=
-  ∃ F : ℂ → ℂ, ContinuousOn F {s | 1 ≤ s.re} ∧
-    ∀ s : ℂ, 1 < s.re → E.slope s = F s + z / (s - 1)
+  ∃ F : ℂ → ℂ, ContinuousOn F {s | 1 ≤ s.re} ∧ ∀ s : ℂ, 1 < s.re → E.slope s = F s + z / (s - 1)
 
 lemma Load.limit (h : E.Load z) :
     Tendsto (fun x : ℝ ↦ (x - 1 : ℂ) * E.slope x) (𝓝[>] 1) (𝓝 z) := by

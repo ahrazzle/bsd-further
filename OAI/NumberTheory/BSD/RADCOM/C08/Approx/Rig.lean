@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Shadow
@@ -46,11 +47,9 @@ variable {g : Grid K} {t : Tune g L}
 variable [Lab R]
 variable {E : Input t R} {G : Web I t.d}
 
-
 namespace Input
 
-def digit (E : Input t R) (q : K → Fin g.n) (x y : ℕ) :=
-  weighted (E.p x y) fun l ↦ (q (E.k l)).val
+def digit (E : Input t R) (q : K → Fin g.n) (x y : ℕ) := weighted (E.p x y) fun l ↦ (q (E.k l)).val
 
 lemma digit_on (E : Input t R) {s} {x y} (hx : x ∈ s) (hy : y ∈ s) (q) :
     On s (E.digit q x y) := on_weighted (E.on hx hy) _
@@ -114,8 +113,7 @@ def sq : Square W P.good where
   n₂ := H.nice.join_right H.apart
   pin := H.pin
   inj := by
-    have hx a : H.c a ≠ P.x := fun he ↦
-      disjoint_left.mp H.fresh (.inl (.inl he)) (mem_range_self a)
+    have hx a : H.c a ≠ P.x := fun he ↦ disjoint_left.mp H.fresh (.inl (.inl he)) (mem_range_self a)
     intro a b
     unfold pin
     split <;> split
@@ -182,8 +180,7 @@ lemma aux_on (i v) : On (H.wing ∪ P.zone) (H.aux D i v) := by
 
 /-- Insert before the row; auxiliary information only. -/
 def ins (i : I) : Sel L t.d → R
-  | .inl a => H.B.p * weighted (H.aux D i)
-      fun (r,u,s,v) ↦ (D.guess i (a,r,u) s v).val
+  | .inl a => H.B.p * weighted (H.aux D i) fun (r, u, s, v) ↦ (D.guess i (a, r, u) s v).val
   | .inr _ => 0
 
 lemma ins_on (i k) : On (H.wing ∪ P.zone) (H.ins D i k) := by

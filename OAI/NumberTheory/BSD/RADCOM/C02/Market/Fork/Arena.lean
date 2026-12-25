@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Block
 public import OAI.NumberTheory.RankCircuits.Virtual.Mix
-public import OAI.NumberTheory.RankCircuits.Virtual.Pool
 
 @[expose] public section
 noncomputable section
@@ -35,11 +35,11 @@ variable [Finite α] [Nonempty α] {W : XWorld S v α}
 depths of the test. -/
 def Output (W : XWorld S v α) (t : Test S L α) (z : Sig S L α) :=
   (∀ x, W.Eval x z) ∧
-  W.val t.center z = W.e t.center t.F t.U (W.value t.center t.word) ∧
+  (W.yard t.center).value z = W.e t.center t.F t.U (W.value t.center t.word) ∧
   ∃ s, Path t.U s ∧ W.Keeps z t.center s ∧ Away s
 
 lemma Output.sub (o : W.Output t z) {V : Set t.F.M} (h : IsCell V) (sub : V ⊆ t.U) :
-    W.e t.center t.F V (W.val t.center z) = W.value t.center (t.word.cut t.F V h) := by
+    W.e t.center t.F V ((W.yard t.center).value z) = W.value t.center (t.word.cut t.F V h) := by
   rw [o.2.1,e_smaller h t.window.cell sub,value_cut]
 
 end XWorld
@@ -119,7 +119,7 @@ lemma Output.pass (o : W.Output t z) (mem : finalTape t z ≤ W.tape) :
   rw [real_inner_smul_left,t.F.inner_H]
   cash [hb k hk]
 
-/-- Logic-to-price for one final tap. -/
+/-- Logic-to-cost for one final tap. -/
 lemma Output.buy (o : W.Output t z) (physical : vars z ⊆ rows S L)
     {a b} (g : Accept t a b) (near : Near W.profile t a b) :
     W.eng.cost W.c (W.tape + finalTape t z) ≤ W.eng.cost W.c W.tape + ↑(fee t.F t.U a b) := by
@@ -153,7 +153,6 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
@@ -300,12 +299,10 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-open Chip
 variable {K α β : Type} [Field K] {v : K →+* L}
   {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
   {ts us : Multiset (Test S L α)} {c : XCfg S K α}
@@ -385,7 +382,6 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
@@ -432,7 +428,6 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
@@ -452,17 +447,12 @@ structure XPool (C : XCfg.Costs S K) (v : FinEmb K p) where
     ∃ f : I → ℝ, (∀ i, (eng i).cost c 0 = f i) ∧
       Mean.Bounded f ∧ C.cost (.fin ⟨p,v⟩) c = E.avg f
 
-lemma poolX (a : XAgree C v) : Nonempty (XPool C v) := by
-  let : Infinite (Row S (Cp p)) := ⟨fun _ => rows_infinite S (Cp p) (toFinite _)⟩
-  obtain ⟨I,eng,E,h⟩ := a (Row S (Cp p))
-  exact ⟨⟨I,eng,E,h⟩⟩
-
 namespace XPool
 variable (P : XPool C v) [Finite α] [Nonempty α]
 
 def bill (c : XCfg S K α) (ts) (i) := (quoteX (P.eng i) c ts).toReal
 
-def price (c : XCfg S K α) (ts) := P.E.avg (P.bill c ts)
+def cost (c : XCfg S K α) (ts) := P.E.avg (P.bill c ts)
 
 lemma info (hc : XValid c ts) :
     Mean.Bounded (P.bill c ts) ∧ ∀ i, quoteX (P.eng i) c ts = P.bill c ts i := by
@@ -477,38 +467,38 @@ lemma info (hc : XValid c ts) :
   · intro i; rw [← EReal.coe_le_coe_iff, ← eq]; exact lo i
   · intro i; rw [← EReal.coe_le_coe_iff, ← eq]; exact hi i
 
-lemma cost (j : XImpl v ts t) (hc : XValid c ts) (i) :
+lemma paid (j : XImpl v ts t) (hc : XValid c ts) (i) :
     (P.eng i).cost c t = P.bill c ts i :=
   (j.quoteX _ hc).symm.trans ((P.info hc).2 i)
 
-lemma base (hc : c.Valid) : P.price c 0 = C.cost (.fin ⟨p,v⟩) c := by
+lemma base (hc : c.Valid) : P.cost c 0 = C.cost (.fin ⟨p,v⟩) c := by
   obtain ⟨f,h,-,a⟩ := P.agree c hc
   have e : P.bill c 0 = f := funext fun i =>
-    EReal.coe_injective ((P.cost .zero ⟨hc,by simp⟩ i).symm.trans (h i))
-  rw [price,e,a]
+    EReal.coe_injective ((P.paid .zero ⟨hc,by simp⟩ i).symm.trans (h i))
+  rw [cost,e,a]
 
 variable [Finite β] [Nonempty β]
 
 lemma le_fee (hc : XValid c ts) (hd : XValid d us) {b : ℝ}
     (h : ∀ E : XEng S v, quoteX E c ts ≤ quoteX E d us + b) :
-    P.price c ts ≤ P.price d us + b := by
-  rw [price,price, ← P.E.const b, ← P.E.add]
+    P.cost c ts ≤ P.cost d us + b := by
+  rw [cost,cost, ← P.E.const b, ← P.E.add]
   refine P.E.mono (P.info hc).1 ((P.info hd).1.add (.const b)) (fun i => ?_)
   rw [← EReal.coe_le_coe_iff,EReal.coe_add, ← (P.info hc).2, ← (P.info hd).2]
   exact h _
 
 lemma le_tape (hc : XValid c ts) (hd : XValid d us) (j : XImpl v ts t) (k : XImpl v us u) {b : ℝ}
     (h : ∀ E : XEng S v, E.cost c t ≤ E.cost d u + b) :
-    P.price c ts ≤ P.price d us + b :=
+    P.cost c ts ≤ P.cost d us + b :=
   P.le_fee hc hd fun E => by rw [j.quoteX E hc,k.quoteX E hd]; exact h E
 
 lemma eq_tape (hc : XValid c ts) (hd : XValid d us) (j : XImpl v ts t) (k : XImpl v us u)
-    (h : ∀ E : XEng S v, E.cost c t = E.cost d u) : P.price c ts = P.price d us := by
-  unfold price
+    (h : ∀ E : XEng S v, E.cost c t = E.cost d u) : P.cost c ts = P.cost d us := by
+  unfold cost
   apply congrArg _
   funext i
   apply EReal.coe_injective
-  rw [← P.cost j hc, ← P.cost k hd]
+  rw [← P.paid j hc, ← P.paid k hd]
   exact h _
 
 end XPool
@@ -517,18 +507,16 @@ end OAI.NumberTheory.RankCircuits.Virtual
 /-! ## Source: RC Virtual.Prices -/
 
 /-!
-# Products, interpolation and more price rules
+# Products, interpolation and more cost rules
 -/
 
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-open Chip
 variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
   {C : XCfg.Costs S K}
   {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
@@ -560,31 +548,31 @@ namespace XPool
 variable (P : XPool C v) [Finite α] [Nonempty α] [Finite β] [Nonempty β]
 
 lemma pull (hc : XValid c ts) (e : β ≃ α) :
-    P.price (XCfg.pull e c) (ts.map (ATest.pull e)) = P.price c ts := by
+    P.cost (XCfg.pull e c) (ts.map (ATest.pull e)) = P.cost c ts := by
   obtain ⟨t,j⟩ := implementX v ts
   exact P.eq_tape ⟨hc.config.pull e.injective,fun _ => pull_memberX hc e⟩ hc
     (j.copy e.surjective) j (fun E => E.pull hc.config.good e)
 
 lemma prod (hc : XValid c ts) (hd : XValid d us) :
-    P.price (c.prod d) (ts.map (ATest.pull Prod.fst) + us.map (ATest.pull Prod.snd)) =
-      P.price c ts + P.price d us := by
+    P.cost (c.prod d) (ts.map (ATest.pull Prod.fst) + us.map (ATest.pull Prod.snd)) =
+      P.cost c ts + P.cost d us := by
   obtain ⟨t,j⟩ := implementX v ts
   obtain ⟨u,k,g⟩ := implement_freshX v us (used_fin t)
   have f : Function.Surjective (@Prod.fst α β) := fun a => ⟨(a,Classical.ofNonempty),rfl⟩
   have s : Function.Surjective (@Prod.snd α β) := fun b => ⟨(Classical.ofNonempty,b),rfl⟩
   have m := (j.copy f).add (k.copy s) (by rwa [Apart,used_copy f,used_copy s])
-  rw [price,price,price, ← P.E.add]
+  rw [cost,cost,cost, ← P.E.add]
   apply congrArg _
   funext i
   apply EReal.coe_injective
-  rw [← P.cost m (valid_prodX hc hd)]
-  exact (P.eng i).prod hc.config.good hd.config.good g _ _ (P.cost j hc i) (P.cost k hd i)
+  rw [← P.paid m (valid_prodX hc hd)]
+  exact (P.eng i).prod hc.config.good hd.config.good g _ _ (P.paid j hc i) (P.paid k hd i)
 
 lemma mono (hc : XValid c ts) {d : XCfg S K α} {us} (hd : XValid (c+d) (ts+us)) :
-    P.price c ts ≤ P.price (c+d) (ts+us) := by
+    P.cost c ts ≤ P.cost (c+d) (ts+us) := by
   obtain ⟨t,j⟩ := implementX v ts
   obtain ⟨u,k,g⟩ := implement_freshX v us (used_fin t)
-  rw [← add_zero (P.price _ (ts+us))]
+  rw [← add_zero (P.cost _ (ts+us))]
   apply P.le_tape hc hd j (j.add k g)
   intro E
   rw [EReal.coe_zero,add_zero]
@@ -595,40 +583,20 @@ lemma mono (hc : XValid c ts) {d : XCfg S K α} {us} (hd : XValid (c+d) (ts+us))
 lemma convex (hc : XValid c ts)
     {d e : XCfg S K α} {us ws} (hd : XValid d us) (he : XValid e ws)
     {x : ℝ} (hx : x ∈ Set.Icc 0 1) (hm : XCfg.Mix x c d e) (hw : ATest.Mix x ts us ws) :
-    P.price e ws ≤ (1-x)*P.price c ts + x*P.price d us := by
+    P.cost e ws ≤ (1-x)*P.cost c ts + x*P.cost d us := by
   obtain ⟨t,u,w,j,k,l,g,-⟩ := mix_implX v hw finite_empty
-  rw [price,price,price,← P.E.const_mul,← P.E.const_mul,← P.E.add]
+  rw [cost,cost,cost,← P.E.const_mul,← P.E.const_mul,← P.E.add]
   refine P.E.mono (P.info he).1
     (((P.info hc).1.const_mul _).add ((P.info hd).1.const_mul _)) fun i => ?_
-  rw [← EReal.coe_le_coe_iff,← P.cost l he]
+  rw [← EReal.coe_le_coe_iff,← P.paid l he]
   exact (P.eng i).convex hc.config.good hd.config.good he.config.good hx hm g _ _
-    (P.cost j hc i) (P.cost k hd i)
+    (P.paid j hc i) (P.paid k hd i)
 
 lemma free (hc : XValid c ts) {x : S.Site} {B : Type} {f : α → B} (h : c.Holds x f) :
-    P.price (c + XCfg.record x f) ts = P.price c ts := by
+    P.cost (c + XCfg.record x f) ts = P.cost c ts := by
   obtain ⟨t,j⟩ := implementX v ts
   exact P.eq_tape (valid_addX hc XCfg.good_record) hc j j
     (fun E => E.free hc.config.good h)
-
-lemma move {x y : S.Site} {d} (h : Scene.Step x y d) {B : Type} {f : α → B}
-    (hx : XValid (c + XCfg.record x f) ts) (hy : XValid (c + XCfg.record y f) ts) :
-    P.price (c + XCfg.record y f) ts ≤ P.price (c + XCfg.record x f) ts + d * XCfg.rangeLog f := by
-  obtain ⟨t,j⟩ := implementX v ts
-  exact P.le_tape hy hx j j (fun E => E.move (XCfg.good_add.mp hx.config.good).1 h f)
-
-lemma copy (hc : XValid c ts) (F : Frame S) {s r : Finset F.M} (hs : s.Nonempty) (hr : s ⊆ r)
-    {B : Type} {f : α → B} (h : ∀ x ∈ s, c.Holds (F.site x) f) :
-    P.price (c + ∑ x ∈ r, XCfg.record (F.site x) f) ts ≤
-      P.price c ts + (gwidth r - gwidth s) * XCfg.rangeLog f := by
-  obtain ⟨t,j⟩ := implementX v ts
-  exact P.le_tape (valid_addX hc (by simp)) hc j j
-    (fun E => E.copy hc.config.good F hs hr h)
-
-lemma mask_zero (hc : XValid c ts) (b f x) :
-    P.price (c + XCfg.mask b f x 0) ts = P.price (c + XCfg.record (S.core x) f) ts := by
-  obtain ⟨t,j⟩ := implementX v ts
-  exact P.eq_tape (valid_addX hc (by simp)) (valid_addX hc XCfg.good_record) j j
-    (fun E => E.mask_zero hc.config.good b f x)
 
 end XPool
 end OAI.NumberTheory.RankCircuits.Virtual
@@ -642,12 +610,10 @@ end OAI.NumberTheory.RankCircuits.Virtual
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-open Chip
 variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
   {C : XCfg.Costs S K}
   {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
@@ -660,14 +626,14 @@ variable (P : XPool C v) [Finite α] [Nonempty α]
 lemma add_test (hc : XValid c ts)
     {t : Test S (Cp p) α} (ht : t.XHeld c)
     (a b : ℝ) (ok : Accept t a b) (near : Near (worst v c.base ts) t a b) :
-    P.price c (ts + {t}) ≤ P.price c ts + fee t.F t.U a b :=
+    P.cost c (ts + {t}) ≤ P.cost c ts + fee t.F t.U a b :=
   P.le_fee (valid_testX hc ht) hc (fun E => quote_testX E (intV v) hc ht ok near)
 
 lemma add_sensor (hc : XValid c ts)
     (z : Sensor K α) {x} (hx : Interior z x) (hr : c.Holds (S.core x) z.read)
     (F : Frame S)
     (hm : Slabs (worst v c.base ts x) (readWord S v z) F (z.lo x) (z.hi x) (z.tent x)) :
-    P.price (c + XCfg.sensor z) ts = P.price c ts := by
+    P.cost (c + XCfg.sensor z) ts = P.cost c ts := by
   obtain ⟨t,j⟩ := implementX v ts
   apply P.eq_tape (valid_addX hc (XCfg.good_sensor.mpr hx.size.le)) hc j j
   intro E
@@ -675,22 +641,22 @@ lemma add_sensor (hc : XValid c ts)
   apply XWorld.install_sensor (W:=j.site E hc) (F:=F) (intV v) hx hr
   exact fun i l r a h => (model.le x _).trans (hm i l r a h)
 
-lemma add_shift (hc : XValid c ts)
+lemma add_shift_sensor (hc : XValid c ts)
     {z} (hz : z ∈ c.sensors)
     {x} (hx : Interior z x) (hr : c.Holds (S.core x) z.read)
     {d : ℝ} (hd : 0 ≤ d) (hy : Interior (slide z d) x) :
-    P.price (c + XCfg.sensor (slide z d)) ts ≤
-      P.price c ts + d * max 0 (Real.log ((slide z d).hi x / (slide z d).lo x)) := by
+    P.cost (c + XCfg.sensor (slide z d)) ts ≤
+      P.cost c ts + d * max 0 (Real.log ((slide z d).hi x / (slide z d).lo x)) := by
   obtain ⟨t,j⟩ := implementX v ts
   exact P.le_tape (valid_addX hc (XCfg.good_sensor.mpr hy.size.le)) hc j j
     (fun E => XWorld.shift_sensor (W:=j.site E hc) (intV v) hz hx hr hd hy)
 
-lemma bit (F : Frame S) (d ε : ℝ) (hd : 0 < d) (he : 0 < ε) :
+lemma copy_bit (F : Frame S) (d ε : ℝ) (hd : 0 < d) (he : 0 < ε) :
     ∃ T, ∀ {α : Type} [Finite α] [Nonempty α]
       {c : XCfg S K α} {ts}, XValid c ts →
       ∀ {x} {z : α → Bool}, c.Holds (S.core x) z →
       Quiet F d ε T (worst v c.base ts x) z →
-      P.price (c + XCfg.record (S.core (x+d)) z) ts ≤ P.price c ts + ε := by
+      P.cost (c + XCfg.record (S.core (x+d)) z) ts ≤ P.cost c ts + ε := by
   obtain ⟨T,h⟩ := copy_bitX (intV v) F d ε hd he
   refine ⟨T, ?_⟩
   intro α _ _ c ts hc x z hz q
@@ -700,33 +666,26 @@ lemma bit (F : Frame S) (d ε : ℝ) (hd : 0 < d) (he : 0 < ε) :
   have model := j.theory (W:=j.site E hc) (intV v) le_rfl hc
   exact h (j.site E hc) hz (fun i m => (model.le x _).trans (q i m))
 
-def arenaX : XArena C v where
-  cost := P.price
-  N c ts := worst v c.base ts
-  compact := compact _ _
-  stable := stable _ _
-  base := P.base
-  prod hc _ _ := P.prod hc
-  pull := P.pull
-  mono := P.mono
-  free := P.free
-  convex := P.convex
-  move := P.move
-  copy := P.copy
-  mask_zero := P.mask_zero
-  model _ _ _ _ _ := ((worst_theory v _ _).model _).map _
-  extend := by
-    intro α β _ _ _ _ c ts _ m f _ x w _ d us _
-    exact ((worst_theory v _ _).restrict (c:=c.base) (d:=d.base) (us:=us) m f).le x w
-  transport {α} _ _ {c ts} _ := (worst_theory v c.base ts).transport
-  wall {α} _ _ {c ts} _ := (worst_theory v c.base ts).wall
-  test _ := (worst_theory v _ _).test
-  add_test := P.add_test
-  sensor {α} _ _ {c ts} _ := (worst_theory v c.base ts).sensor
-  add_sensor := P.add_sensor
-  add_shift_sensor := P.add_shift
-  copy_bit := P.bit
+/-- At every finite place, the spectral norms come from the canonical profile. -/
+abbrev N (_ : XPool C v) (c : XCfg S K α) (ts : Multiset (ATest S (Cp p) α)) :=
+  worst v c.base ts
+
+omit [Nonempty α] in
+lemma theory (_ : XValid c ts) : Theory v c.base ts (P.N c ts) :=
+  worst_theory _ _ _
 
 end XPool
 
 end OAI.NumberTheory.RankCircuits.Virtual
+
+namespace OAI.NumberTheory.RankCircuits.Spectrum
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
+
+/-- Test costs at a single finite place. -/
+abbrev XArena (C : XCfg.Costs S K) (v : FinEmb K p) := Virtual.XPool C v
+
+/-- XArena choices for finite places. -/
+def XArenas (C : XCfg.Costs S K) := ∀ (p : Nat.Primes) (v : FinEmb K p), XArena C v
+
+end OAI.NumberTheory.RankCircuits.Spectrum

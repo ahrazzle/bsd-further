@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -9,12 +10,10 @@ public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Part
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 variable {I A : NSA.Obj.{0}} {g : Scale}
@@ -80,8 +79,5 @@ theorem plunk_literal (P : Pool z.E I) (l : Literal z.E u.rate) :
 /-- Cost of a linear combination of queries. -/
 def yieldSum [topS.Small A] (P : Pool z.E I) (X) (a : QPack z.E I A) (c : A ⟶ᵢ ℝˢ) :=
   Scale.sum (fun i => tuning (c i) * z.plunk P (a i) X)
-
-@[legal] theorem legal_yieldSum [topS.Small A] : Legal (z.yieldSum (I:=I) (A:=A)) := by
-  unfold yieldSum; legal
 
 end OAI.NumberTheory.RankCircuits.Archive

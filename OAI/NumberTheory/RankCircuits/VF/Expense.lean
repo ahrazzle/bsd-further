@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Ranges
@@ -9,11 +10,8 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 namespace Region
 
-variable [PlaceAPI]
 variable {z : Archive} {a : Flank} (r : Region z a)
 
 @[simp] theorem expense_bot : r.expense ⊥ = 0 := by
@@ -48,8 +46,6 @@ theorem Brisk.mod {r : Region z a} {U} (h : r.Brisk U) :
     z.vf.f.Mod (r.body.d U).val := by
   unfold Brisk expense at h
   rtrop -triggers only [h,r.base_pin.1,r.base_pos,brisk_pin,pin_f z]
-
-variable [SQ.Passage]
 
 theorem expense_nonneg (U) :
     0 ≤ₐ[z.main.G.res brisk.v] r.expense U := by

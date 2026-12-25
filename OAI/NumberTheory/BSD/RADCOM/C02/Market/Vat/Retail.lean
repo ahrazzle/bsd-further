@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Temper
 
@@ -37,7 +38,7 @@ def retail (v : Flavor K) (x : XCfg D.S K α) : ℝ :=
 
 namespace Retail
 
-variable [TPM.Buckets] [Nonempty α] {x : XCfg D.S K α}
+variable [Nonempty α] {x : XCfg D.S K α}
 
 lemma cold (hx : x.Valid) (s : TPM.Sample B u .cold) :
     retail T .cold x = (coldRep s).price x :=

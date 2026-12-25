@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.PaintProof
@@ -61,8 +62,6 @@ public theorem weigh_tint (L : Layout τ) (i : Slots) {x : QBox i (D.Let L)} (hx
       ↑(Money.cast s.u (f J)) from hq J hJ,
     Money.ruler_cast hJ, ENNReal.toReal_ofReal (Real.exp_pos _).le]
 
-variable [Gen.GetsRules] [WidthRules]
-
 private theorem strike_eq (L : Layout τ) (i : Slots) {x : QBox i (D.Let L)}
     (hx : x.Good) (y : QBox i (D.Let L)) (t : ℝ) :
     b.strike L i x y t =
@@ -96,7 +95,6 @@ public theorem tends_cube (L : Layout τ) (i : Slots)
   exact Core.cubeLimit (F := F) (A := shelf (Rows.copy I i) L)
     (F.tint_hot _ _ _ hx) (F.tint_hot _ _ _ hy)
 
-omit [Gen.GetsRules] [WidthRules] in
 public theorem weigh_paint (L : Layout τ) (i : Slots) {x : QBox i (D.Let L)} (hx : x.Good) :
     b.weigh L i x = len (F.paint L i x) + b.tax L := by
   rw [weigh_tint hm ht _ _ hx, ← Core.len_pt (F.tint_hot _ _ _ hx)]
@@ -133,7 +131,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Print
 
 open OAI.NumberTheory.HeckeWeil.T Filter
 
-public theorem paintDistAPI [GetsAPI] [WidthAPI] : PaintDistAPI where
+public theorem paintDistAPI : PaintDistAPI where
   dist b := by
     refine ⟨fun L i x y => Real.sqrt (limUnder atTop (fun n => b.cube n L i x y) * 2), ?_⟩
     intro I _ K _ _ S F _ _ _ s r hm ht L i x y hx hy

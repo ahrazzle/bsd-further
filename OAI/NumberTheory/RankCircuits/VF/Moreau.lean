@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Bridge
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} {s t : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 open Square.Curve
 
@@ -19,7 +18,6 @@ namespace Dawn
 variable (d : Dawn o)
 include d
 
-variable [SQ.Soundness]
 variable {k k' : SQ.Setup z.main} {c b : z.main.G.R}
 
 lemma prologue_bound (p : Post z k) (hs : s.Good k.f)
@@ -54,8 +52,6 @@ lemma prologue_bound (p : Post z k) (hs : s.Good k.f)
   have tr := dist.ntr.mul_left (z:=2*c*b) (by trop -triggers only [cm',bm',sz])
   have u := dist.unit.mul_left (z:=c*b^2) (by trop -triggers only [cm',bm',sz])
   trop -triggers only [n,tr,u,vr,sz]
-
-variable [SQ.Tight]
 
 theorem post_moreau (p : Post z k) (p' : Post z k') (gap : k.Ω ≤ k'.f)
     (hs : s.Good k.f) (rx : Regular x)

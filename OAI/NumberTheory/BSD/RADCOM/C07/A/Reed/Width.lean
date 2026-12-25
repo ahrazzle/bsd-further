@@ -16,7 +16,7 @@ Two summands, δ and η, to be added to low width. Rational depths.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Reed
 
-def pair : Finset ℕ := {0,2}
+def pair : Finset ℕ := {0, 2}
 
 def x : QRow ℕ := QMat.unitRow 0
 def y : QRow ℕ := QMat.unitRow 2

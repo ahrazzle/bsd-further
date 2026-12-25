@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Reader
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -44,8 +44,7 @@ def Brownian (S : Model ι) : Prop :=
 variable (h : ℝ)
 
 /-- Walk stays above or on the boundary at every test tick. -/
-def pass : Set (Sample ι) :=
-  {ω | ∀ k ∈ w.ticks, w.time k / 2 - h ≤ w.X k ω}
+def pass : Set (Sample ι) := {ω | ∀ k ∈ w.ticks, w.time k / 2 - h ≤ w.X k ω}
 
 /-- First failure at tick k. -/
 def reject (k : ℕ) : Set (Sample ι) :=
@@ -176,56 +175,39 @@ lemma overshoot (hw : w.Brownian S) (h0 : 0 ≤ h) (ε0 : 0 ≤ ε) (hk : k ∈ 
       rw [RV.sub_eval]
       linarith [r.2 k hkm (Nat.lt_succ_self k)]
 
-/-- For small drift α, lower bound likelihood at rejection (absent large overshoot) by
-affine function of rejection time. -/
-private lemma cost_piece {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
-    (ε0 : 0 ≤ ε) (α0 : 0 ≤ α) (α1 : α ≤ 1) (hk : k ∈ w.ticks) :
-    (1 - α * (h + ε + w.dt / 2) + α * (1 - α) / 2 * w.time k) * S.P.real (w.reject h k) ≤
-      S.P.real (S.shift (α • w.X w.n) ⁻¹' w.reject h k) +
-      (1 + w.time w.n) * exp (-ε ^ 2 / (2 * w.dt)) := by
-  let A := {ω | w.time k / 2 - (h + ε + w.dt / 2) ≤ w.X k ω}
-  have m : MeasurableSet A := measurableSet_le measurable_const (by fun_prop)
-  rw [← measureReal_inter_add_sdiff m, mul_add]
-  apply add_le_add
-  · rw [shift_reject _ hw α hk]
-    let z := -(α * (h + ε + w.dt / 2)) + α * (1 - α) / 2 * w.time k
-    calc
-      _ ≤ exp z * S.P.real (w.reject h k ∩ A) := mul_le_mul_of_nonneg_right
-        (by apply le_trans _ (add_one_le_exp z); unfold z; exact le_of_eq (by ring))
-        measureReal_nonneg
-      _ ≤ _ := by
-        rw [← le_inv_mul_iff₀ (exp_pos _), ← exp_neg]
-        apply S.upper (α • w.X k) ((w.reject_meas _ hk (by fun_prop)).inter m) _ (fun _ h => h.1)
-        rintro ω ⟨_, hA⟩
-        rw [S.c_smul_left, S.c_smul_right, hw _ hk _ hk le_rfl, RV.smul_eval]
-        unfold z
-        simp only [A, mem_ofPred_eq] at hA
-        linear_combination α * hA
-  · have := w.dt_pos
-    refine mul_le_mul ?_ (overshoot hw h0 ε0 hk) measureReal_nonneg
-      (add_nonneg zero_le_one (w.time_pos w.last).le)
-    have a : α * (1 - α) / 2 ≤ 1 := by nlinarith
-    have b : 0 ≤ α * (h + ε + w.dt / 2) := by positivity
-    linarith [mul_le_of_le_one_left (w.time_pos hk).le a, w.time_mono (w.mem_ticks.mp hk).2]
-
-/-- Bound expected cost by summing `cost_piece` (drifted rejection probabilities sum to at
-most one). Later take α=h. -/
-lemma cost {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
-    (ε0 : 0 ≤ ε) (α0 : 0 ≤ α) (α1 : α ≤ 1) :
-    α * (1 - α) / 2 * ∑ k ∈ w.ticks, w.time k * S.P.real (w.reject h k) ≤
-      α * (h + ε + w.dt / 2) + S.P.real (w.pass h) +
-      w.n * ((1 + w.time w.n) * exp (-ε ^ 2 / (2 * w.dt))) := by
-  have hp (k) (hk : k ∈ w.ticks) := cost_piece hw h0 ε0 α0 α1 hk
-  simp only [add_mul, mul_assoc] at hp
-  have hsum := Finset.sum_le_sum hp
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, reject_sum,
-    Finset.sum_add_distrib, reject_sum_pull _ _ _ _ (S.shift_meas _),
-    Finset.sum_const, nsmul_eq_mul, show w.ticks.card = w.n by simp [ticks]] at hsum
-  have := w.dt_pos
-  have a : 0 ≤ α * (h + ε + w.dt / 2) * S.P.real (w.pass h) :=
-    mul_nonneg (by positivity) measureReal_nonneg
-  have b : 0 ≤ S.P.real (S.shift (α • w.X w.n) ⁻¹' w.pass h) := measureReal_nonneg
-  linear_combination hsum + a + b
+/-- Keep the exponential likelihood at rejection. In units of the drift, the
+overshoot, half-step and quadratic correction each cost at most `ε` outside
+the exceptional event. The shifted rejection events are disjoint. -/
+lemma exp_cost {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
+    (ε0 : 0 ≤ ε) (α0 : 0 ≤ α) (step : w.dt / 2 ≤ ε) (small : α * w.time w.n / 2 ≤ ε) :
+    ∑ k ∈ w.ticks, exp (α * (w.time k / 2 - (h + 3 * ε))) * S.P.real (w.reject h k) ≤
+      1 + w.n * exp (ε - ε ^ 2 / (2 * w.dt)) := by
+  let shift := S.shift (α • w.X w.n)
+  have piece (k) (hk : k ∈ w.ticks) :
+      exp (α * (w.time k / 2 - (h + 3 * ε))) * S.P.real (w.reject h k) ≤
+        S.P.real (shift ⁻¹' w.reject h k) + exp (ε - ε ^ 2 / (2 * w.dt)) := by
+    have corr : α * w.time k / 2 ≤ ε :=
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (w.time_mono (w.mem_ticks.mp hk).2) α0) (by norm_num)).trans small
+    let A := {ω | w.time k / 2 - (h + ε + w.dt / 2) ≤ w.X k ω}
+    have m : MeasurableSet A := measurableSet_le measurable_const (by fun_prop)
+    rw [← measureReal_inter_add_sdiff m, mul_add]
+    apply add_le_add
+    · unfold shift
+      rw [shift_reject _ hw α hk, ← le_inv_mul_iff₀ (exp_pos _), ← exp_neg]
+      apply S.upper (α • w.X k) ((w.reject_meas _ hk (by fun_prop)).inter m) _ (fun _ h => h.1)
+      rintro ω ⟨_, hA⟩
+      rw [S.c_smul_left, S.c_smul_right, hw _ hk _ hk le_rfl, RV.smul_eval]
+      simp only [A, mem_ofPred_eq] at hA
+      linear_combination α * (hA + step + corr)
+    · rw [sub_eq_add_neg ε, exp_add, ← neg_div]
+      refine mul_le_mul (exp_le_exp.mpr ?_) (overshoot hw h0 ε0 hk) measureReal_nonneg (exp_pos _).le
+      linear_combination corr + α * h0 + 3 * α * ε0
+  have bound := Finset.sum_le_sum piece
+  unfold shift at bound
+  rw [Finset.sum_add_distrib, reject_sum_pull _ _ _ _ (S.shift_meas _),
+    Finset.sum_const, nsmul_eq_mul, show w.ticks.card = w.n by simp [ticks]] at bound
+  exact bound.trans (add_le_add (sub_le_self _ measureReal_nonneg) le_rfl)
 
 /-- If the signal event typically carries enough positive regression in
 the walk, it has (approximately) the unit-drift pass bound, relatively to

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,9 +14,8 @@ open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 structure Take (F : Cab z) (ξ ε : ℝˢ) : Prop extends Span F ξ ε where
@@ -27,7 +27,7 @@ structure Take (F : Cab z) (ξ ε : ℝˢ) : Prop extends Span F ξ ε where
 
 open Filter
 
-theorem Oath.take [SQ.Passage] [SQ.PassagePlus] (o : Oath F) :
+theorem Oath.take (o : Oath F) :
     ∀ᶠ ξ in Slow, ∀ᶠ ε in Slow, Take F ξ ε := by
   have ok : ∀ᶠ x in Slow, Step x := by
     filter_upwards [slow_lt (QS 1000) (by trop),slow_pos,slow_tiny] with x _ _ _

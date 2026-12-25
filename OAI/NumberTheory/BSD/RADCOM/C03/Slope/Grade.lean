@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
-public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Telesc
+public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainOrder
 
 /-!
 # Weighted products and grading of degrees
@@ -16,8 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Set OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 section Product
-variable {ι : Type*} [Fintype ι] {L : ι → Type*} {V : Type*}
-    (w : ι → {r : ℝ // 0 < r})
+variable {ι : Type*} [Fintype ι] {L : ι → Type*} {V : Type*} (w : ι → {r : ℝ // 0 < r})
 
 section
 variable [AddCommMonoid V] [SMul ℝ V]
@@ -79,11 +78,7 @@ structure ChainReg (d : Deg L V) (c : FChain L) : Prop where
 section
 variable [AddCommGroup V] [Module ℝ V] (d : Deg L V) (c : FChain L)
 
-def grade : Deg c.Gr V :=
-  wprod _ (fun i => d.interval (c.lo i) (c.hi i))
-
-@[simp] lemma reg_grade (x : c.Gr) :
-    (d.grade c).Reg x ↔ ∀ i, d.Reg (x i) := Iff.rfl
+def grade : Deg c.Gr V := wprod _ (fun i => d.interval (c.lo i) (c.hi i))
 
 lemma deg_grade (x : c.Gr) :
     (d.grade c).deg x = ∑ i, (d.deg (x i) - d.deg (c.lo i)) := by
@@ -118,7 +113,7 @@ lemma Law.grade_gain (h : d.Law) (r : d.ChainReg c) (hx : d.Reg x) (i : c.ι) :
 
 lemma Law.le_grade (h : d.Law) (r : d.ChainReg c) (hx : d.Reg x) :
     d.deg x ≤ (d.grade c).deg (c.grade x) := by
-  have ht := c.telesc_add (fun U => d.deg (U ⊓ x))
+  have ht := c.telesc' (fun U => d.deg (U ⊓ x))
   rw [top_inf_eq, bot_inf_eq, h.deg_bot, sub_zero] at ht
   rw [← ht, deg_grade]
   exact Finset.sum_le_sum fun i _ => h.grade_gain r hx i
@@ -137,7 +132,7 @@ private lemma tr_sum (f : b.Refine c) (U : b.Gr) :
       ∑ j : b.ι, (d.deg (U j) - d.deg (b.lo j)) := by
   rw [← Finset.sum_fiberwise _ f.parent]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have ht := f.telesc_add j (fun X => d.deg (X ⊓ U j))
+  have ht := FChain.telesc_children f.lo_le f.le_hi j (fun X => d.deg (X ⊓ U j))
   rw [inf_of_le_right (U j).property.2, inf_of_le_left (U j).property.1] at ht
   rw [← ht]
   exact Finset.sum_congr rfl fun i hi => by rw [(Finset.mem_filter.mp hi).2]
@@ -163,7 +158,7 @@ lemma grade_gain_eq (i : c.ι) (a : c.lo i ≤ x ∨ x ≤ c.lo i) :
 
 lemma grade_eq (hb : d.deg ⊥ = 0) (a : ∀ i, c.lo i ≤ x ∨ x ≤ c.lo i) :
     (d.grade c).deg (c.grade x) = d.deg x := by
-  have ht := c.telesc_add (fun U => d.deg (U ⊓ x))
+  have ht := c.telesc' (fun U => d.deg (U ⊓ x))
   rw [top_inf_eq, bot_inf_eq, hb, sub_zero] at ht
   rw [deg_grade, ← ht]
   exact Finset.sum_congr rfl fun i _ => grade_gain_eq i (a i)
@@ -185,11 +180,9 @@ variable (d : Deg L V)
 
 def avg [SMul ℝ V] : V := (total L)⁻¹ • d.deg ⊤
 
-abbrev layerD [Sub V] (c : FChain L) (i : c.ι) : Deg (c.Layer i) V :=
-  d.interval (c.lo i) (c.hi i)
+abbrev layerD [Sub V] (c : FChain L) (i : c.ι) : Deg (c.Layer i) V := d.interval (c.lo i) (c.hi i)
 
-def means [Sub V] [SMul ℝ V] (c : FChain L) (i : c.ι) : V :=
-  (d.layerD c i).avg
+def means [Sub V] [SMul ℝ V] (c : FChain L) (i : c.ι) : V := (d.layerD c i).avg
 
 lemma means_def [Sub V] [SMul ℝ V] (c : FChain L) (i : c.ι) :
     d.means c i = (c.mass i)⁻¹ • (d.deg (c.hi i) - d.deg (c.lo i)) :=
@@ -208,7 +201,7 @@ lemma mass_smul_means (c : FChain L) (i : c.ι) :
 
 lemma sum_mass_smul_means (hb : d.deg ⊥ = 0) (c : FChain L) :
     ∑ i, c.mass i • d.means c i = d.deg ⊤ := by
-  simp only [mass_smul_means, c.telesc_add, hb, sub_zero]
+  simp only [mass_smul_means, c.telesc', hb, sub_zero]
 
 end Average
 end OAI.NumberTheory.BSD.RADCOM.Deg

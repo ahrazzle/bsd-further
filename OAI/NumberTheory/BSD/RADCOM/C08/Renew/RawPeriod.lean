@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Stack
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Period test on raw renewal
@@ -77,21 +78,20 @@ theorem slice (X : W.C.Ob) {d : ℝ} (hd : 0 < d) :
   linarith
 
 theorem extend {f : W.C.Arr} {C : ℝ}
-    (h : ∀ᶠ d in 𝓝[>] (0:ℝ), corank v d f ≤ d*C) :
+    (h : ∀ᶠ d in 𝓝[>] (0:ℝ), corank v d f ≤ d * C) :
     corank v 1 f ≤ C := by
-  let r : ℕ → ℝ := fun n => (1/2)^n
-  have lim : Tendsto r atTop (𝓝[>] 0) := tendsto_nhdsWithin_iff.mpr
-    ⟨tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num),
-      Eventually.of_forall fun n => show 0 < r n by unfold r; positivity⟩
-  obtain ⟨n,hn⟩ := (lim.eventually h).exists
-  rw [coker] at hn ⊢
-  induction n with
-  | zero => simpa [r] using hn
-  | succ n ih =>
-    apply ih
-    apply (slice v _ (show 0 < r n by unfold r; positivity)).trans
-    rw [show r (n+1) = r n / 2 by unfold r; rw [pow_succ]; ring] at hn
-    linarith
+  -- A failure at unit length would persist on arbitrarily short reductions.
+  by_contra! large
+  let bad (d : ℝ) := 0 < d ∧ d * C < corank v d f
+  have start : bad 1 := ⟨zero_lt_one, by simpa using large⟩
+  have half (d) (hd : bad d) : bad (d / 2) := by
+    refine ⟨half_pos hd.1, ?_⟩
+    have fail := hd.2
+    rw [coker] at fail ⊢
+    linarith only [fail, slice v (f.tgt.quot f.im) hd.1]
+  obtain ⟨ε, hε, short⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp h
+  obtain ⟨d, small, pos, fail⟩ := exists_lt_of_halving start half hε
+  exact fail.not_ge (short ⟨pos, small⟩)
 
 end
 
@@ -201,7 +201,7 @@ end Renew.RawProof
 open Renew.RawProof
 namespace PhaseRF.Ready
 variable [EvalTheory] [W.Here] [W.Scaled] [W.TorComplete]
-    [InputThm] [KernelTheory] [PrSlotTheory] [C08.SectionTheory] [HatTheory]
+    [InputThm] [KernelTheory] [PrSlotTheory] [HatTheory]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)

@@ -7,9 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Local.CRT
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 /-- Lattice on xy from relaxing gluing; recover y by restriction. -/
 def double (x y : P.T) := P.lat x ⊓ P.lat y
@@ -55,16 +54,6 @@ lemma rix_double :
   symm
   exact rix_via ((P.focusOn x y) • LinearMap.id)
     (fun _ _ => h.lands.symm) (fun _ => h.goes) (fun _ => h.onto)
-
-/-- Gap equality is the criterion for joint lift of two inputs. -/
-lemma joint :
-    P.focusOn x y * a + P.focusOn y x * b ∈ P.lat (x*y) ↔
-      ∃ z ∈ P.lat (x*y), P.atX x z = P.atX x a ∧ P.atX y z = P.atX y b := by
-  constructor
-  · exact fun e => ⟨_,e, by simp [h.focus,h.symm.focus]⟩
-  · rintro ⟨z,g,l,r⟩
-    exact (P.on_lat _).of_eq (h.combine (by simp [h.focus,h.symm.focus,l])
-      (by simp [h.focus,h.symm.focus,r])) g
 
 lemma rix_relax (k : P.lat y ≤ L) :
     rix (P.lat (x*y)) (P.lat x ⊓ L) = mult x y * rix (P.lat y) L := by

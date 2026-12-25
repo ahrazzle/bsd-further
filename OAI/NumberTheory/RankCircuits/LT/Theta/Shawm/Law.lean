@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Gauss
 import OAI.NumberTheory.RankCircuits.LT.Amp.Pivot
@@ -27,11 +28,11 @@ right argument and rescaling the slot.
 structure Law (d : v.Fˣ) (F : GL2 v.F → t.J v → ℂ) : Prop where
   reed (g : GL2 v.F) : t.Reed v (F g)
   dia (a : v.Fˣ) (g : GL2 v.F) : F (diagA a * g) = F g
-  up (a : v.F) (g : GL2 v.F) (x : t.J v) :
-    F (upper a * g) x = t.chirp v (a / (det g * d : v.Fˣ).val) x * F g x
-  flip (g : GL2 v.F) (y : t.J v) :
-    t.whirl v (det g * d : v.Fˣ).val (F g) y =
-      t.strike v (det g * d : v.Fˣ).val⁻¹ * F (turn * g) y
+  up (a : v.F) (g : GL2 v.F) (x : t.J v)
+    : F (upper a * g) x = t.chirp v (a / (det g * d : v.Fˣ).val) x * F g x
+  flip (g : GL2 v.F) (y : t.J v)
+    : t.whirl v (det g * d : v.Fˣ).val (F g) y
+      = t.strike v (det g * d : v.Fˣ).val⁻¹ * F (turn * g) y
 
 lemma law_zero (d : v.Fˣ) : t.Law v d (fun _ _ => 0) :=
   ⟨fun _ => t.reed_zero v, fun _ _ => rfl, by simp, by simp [whirl_zero]⟩
@@ -99,7 +100,6 @@ lemma Law.fixed (h : t.Law v d F) (k : GL2 v.F) (hk : det k = 1) (e : F k = F 1)
   rw [hk,one_mul] at r
   exact congrFun (r.uniq h (by simpa)) g
 
-
 lemma Law.scale (h : t.Law v d F) (u : (t.J v)ˣ) {b : v.Fˣ} (e : b * t.qU v u = d) :
     t.Law v b (fun g x => F g (u.val * x)) := by
   have val (g) : (det g * d : v.Fˣ).val =
@@ -124,7 +124,6 @@ lemma Law.scale (h : t.Law v d F) (u : (t.J v)ˣ) {b : v.Fˣ} (e : b * t.qU v u 
   rw [ping_def,ping_def,cross_mul,val]
   congr 2
   field_simp
-
 
 end Duet
 end Theta

@@ -13,8 +13,6 @@ We use fixed mesh step data on [1,p), with mesh spacing 1/n, sample
 at left endpoints. The `avg` functional integrates with respect to dr/r².
 -/
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -31,8 +29,7 @@ lemma card_pos : 0 < (p.val - 1) * n i :=
   Nat.mul_pos (Nat.sub_pos_of_lt p.property.one_lt) (n_pos i)
 
 /-- Index of mesh interval containing x (for x in the integration interval). -/
-def snap (x : ℝ) : Mesh p i :=
-  ⟨⌊(x-1) * n i⌋₊ % _, Nat.mod_lt _ (card_pos p i)⟩
+def snap (x : ℝ) : Mesh p i := ⟨⌊(x-1) * n i⌋₊ % _, Nat.mod_lt _ (card_pos p i)⟩
 
 lemma measurable_snap : Measurable (snap p i) :=
   (measurable_of_countable (fun k : ℕ => (⟨k % _, Nat.mod_lt _ (card_pos p i)⟩ : Mesh p i))).comp
@@ -101,8 +98,7 @@ lemma tendsto_snap {x : ℝ} (hx : x ∈ Ico 1 (p.val : ℝ)) :
   exact sub_le_iff_le_add.mpr (snap_mem i hx).2.le
 
 /-- Mesh average with dr/r² (not normalized to mass 1). -/
-def avg (f : Mesh p i → ℝ) : ℝ :=
-  ∫ x in Ico 1 (p.val : ℝ), f (snap p i x) / x^2
+def avg (f : Mesh p i → ℝ) : ℝ := ∫ x in Ico 1 (p.val : ℝ), f (snap p i x) / x^2
 
 lemma measurable_step (f : Mesh p i → ℝ) : Measurable (fun x => f (snap p i x)) :=
   (measurable_of_countable f).comp (measurable_snap p i)

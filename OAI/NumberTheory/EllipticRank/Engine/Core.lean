@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Syntax
 public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 abbrev AlphabetH := Hy Alphabet
 variable (s : AlphabetH)
@@ -71,5 +71,4 @@ variable (k : Tag s) (a b : Target s)
 liftAdd (Coef k a)
 liftAdd (Expr a)
 liftAdd (Op s)
-liftAdd (WireMap a b)
 end

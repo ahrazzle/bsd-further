@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -11,14 +12,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
 
 namespace Archive
 
 open Arena Dynamo Harp Hearth ScaleSeq
 variable
-  (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer] [z.Weld]
+  (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
 
 private theorem price_fire {f : Fuel} (ok : f.OK) {X}
     (eq : X = (z.harp.dense (f.mock z.E)).prox .unary (fun _ => z.seed)) :

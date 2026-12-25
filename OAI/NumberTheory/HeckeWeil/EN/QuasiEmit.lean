@@ -1,10 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.PromoteBasic
+public import OAI.NumberTheory.HeckeWeil.EN.EmLaws
 public import OAI.NumberTheory.HeckeWeil.EN.Tiny
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -84,7 +83,7 @@ lemma eqcomp {g : Value B C} (hg : Quasi g) {x : Em G A} {y : Em G B} {z : Em G 
     Emit x.val (g ∘ₑ f) z.val :=
   qcomp hg (emBot _) (emBot _) (emTop _) h k
 
-variable [EmAPI] [ProjLaw G]
+variable [ProjLaw G]
 
 lemma qport (x : Em G (A ×ₑ B)) {g : Value A C} (hg : Quasi g) (z : Em G C) :
     Emit x.port.val g z.val ↔ Emit x.val (g ∘ₑ Value.fst _ _) z.val := by

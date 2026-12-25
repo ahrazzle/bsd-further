@@ -13,7 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
   {S : Set Nat.Primes} {t : Flight F E}
 
 namespace Key
@@ -81,7 +82,7 @@ def down : Side p.score F where
   short h := ite_eq_left h
   size j := by
     unfold Spot.size
-    rw [t.deg (w:=j.v) rfl, pow_mul]
+    rw [t.deg (w := j.v) rfl, pow_mul]
     rfl
   σ := RingHom.id F
   stable := by simp
@@ -90,7 +91,7 @@ def down : Side p.score F where
   H := Set.range t.NAU
   C := carry t p.C
   cap := p.carried
-  reach j := ⟨_, t.NAU_P (w:=j.v) rfl⟩
+  reach j := ⟨_, t.NAU_P (w := j.v) rfl⟩
   W := p.V
   pad := p.padDown
   good j := (p.good j.mem).under t.i

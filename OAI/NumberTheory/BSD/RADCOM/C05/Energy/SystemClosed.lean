@@ -20,11 +20,10 @@ open scoped unitInterval Topology ENNReal
 
 open Energy
 
-variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
-  {d : Deg L (Form v)} {e : Euler v}
-  {ι : Type*} [Fintype ι]
-  {f : ι → F L} {a b c z : Side v ι} {k : ℝ}
-  {X Y : Form v} {x y : F L}
+variable
+  {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
+  {d : Deg L (Form v)} {e : Euler v} {ι : Type*} [Fintype ι]
+  {f : ι → F L} {a b c z : Side v ι} {k : ℝ} {X Y : Form v} {x y : F L}
 
 lemma _root_.OAI.NumberTheory.BSD.RADCOM.Energy.Form.exists_sub_pd (X : Form v) :
     ∃ Y Z : Form v, Y.PD ∧ Z.PD ∧ X = Y - Z := by

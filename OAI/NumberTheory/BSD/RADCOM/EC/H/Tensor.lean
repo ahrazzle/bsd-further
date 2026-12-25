@@ -16,21 +16,20 @@ both flat change of base ring and Künneth with a flat module of sections.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 open Function TensorProduct
 
 section
 
-variable (R : Type*) [CommRing R] {M U V : Type*}
-  [AddCommGroup M] [Module R M]
-  [AddCommGroup U] [Module R U] [AddCommGroup V] [Module R V]
+variable
+  (R : Type*) [CommRing R]
+  {M U V : Type*}
+  [AddCommGroup M] [Module R M] [AddCommGroup U] [Module R U] [AddCommGroup V] [Module R V]
 variable {U' V' : Type*} [AddCommGroup U'] [AddCommGroup V']
 
 /-- Tensor-product property. -/
-def Paired (u : M → U → U') : Prop :=
-  ∃ e : M ⊗[R] U ≃+ U', ∀ x y, e (x ⊗ₜ y) = u x y
+def Paired (u : M → U → U') : Prop := ∃ e : M ⊗[R] U ≃+ U', ∀ x y, e (x ⊗ₜ y) = u x y
 
 namespace Paired
 
@@ -213,7 +212,7 @@ lemma paired_h [Module.Flat R M] (a : M → A.Map φ B)
 
 private def scaleMap (a : A.Map φ B) (s : S) : A.Map φ B where
   f n := s • a.f n
-  commute x := by rw [LinearMap.smul_apply,map_smul,a.commute]; rfl
+  commute x := by rw [LinearMap.smul_apply, map_smul, a.commute]; rfl
 
 lemma Map.bc [Algebra R S] [Module.Flat R S] (a : A.Map (algebraMap R S) B)
     (h : ∀ n, IsBC (a.f n)) (n : ℕ) : IsBC (a.h n) := by

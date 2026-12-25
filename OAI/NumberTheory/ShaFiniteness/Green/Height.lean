@@ -35,7 +35,7 @@ variable {E : Geo} {P Q : Pt}
 lemma cofinite_green (h : P ∈ Algebraic E) :
     ∀ᶠ p : Nat.Primes in cofinite, ∀ e : ℂ ≃+* Cp p, green E (.fin e) P = 1 := by
   filter_upwards [cofinite_good E, cofinite_v_le_one (mem_defined.mp h).1] with p hp h' e
-  mist only [green_xy E (.fin e) P, E.slack_good e hp, h' e]
+  cash only [green_xy E (.fin e) P, E.slack_good e hp, h' e]
 
 lemma WFinite.log_green (h : P ∈ Algebraic E) :
     WFinite (fun w => log (green E w P)) := by

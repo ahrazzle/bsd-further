@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.DigitAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Rows
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Jet
-
 
 /-! # Branch and row profile demands -/
 
@@ -10,12 +10,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Jet
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
-
 open Filter OAI.NumberTheory.RankCircuits Spectrum Momentum MeasureTheory NumberField Witt
 open scoped RealInnerProductSpace
 
-abbrev Folio (p : Nat.Primes) (D : Type) [AddCommGroup D] (E : Type) :=
-  List (Row p D × (E → ℝ))
+abbrev Folio (p : Nat.Primes) (D : Type) [AddCommGroup D] (E : Type) := List (Row p D × (E → ℝ))
 
 variable {S : Scene} {p : Nat.Primes} {α : Type} {D : Type} [AddCommGroup D]
 
@@ -23,25 +21,23 @@ namespace Folio
 variable {E : Type}
 
 /-- Rows at one point. -/
-def eval (l : Folio p D E) (u : E) : Rows p D :=
-  l.map fun r => (r.1,r.2 u)
+def eval (l : Folio p D E) (u : E) : Rows p D := l.map fun r => (r.1, r.2 u)
 
 /-- Uniform profile. -/
-def uniform (l : List (Row p D)) (h : E → ℝ) : Folio p D E :=
-  l.map fun r => (r,h)
+def uniform (l : List (Row p D)) (h : E → ℝ) : Folio p D E := l.map fun r => (r, h)
 
 /-- Full rows. -/
 def full (p : Nat.Primes) (D : Type) [AddCommGroup D] (h : E → ℝ) : Folio p D E :=
   uniform (Rows.coords p D) h
 
 /-- All profiles licit. -/
-def OK [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E]
-    (l : Folio p D E) : Prop :=
+def OK
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+    (l : Folio p D E)
+    : Prop :=
   ∀ r ∈ l, Licit r.2
 
 end Folio
-
 
 variable (F : Frame S)
 
@@ -49,13 +45,11 @@ variable (F : Frame S)
 def ask (x : F.M) (f : α → D) (l : Folio p D F.M) : Ledger S p α :=
   stamp S p (F.site x) f + (l.map fun r => digit F x (r.1.val ∘ f) r.1.k r.2).sum
 
-
 section
 variable (x : F.M) (f : α → D)
 
 @[simp] lemma ask_nil : ask F x f ([] : Folio p D F.M) = stamp S p (F.site x) f := by
   simp [ask]
-
 
 @[simp] lemma ask_cons (r) (l : Folio p D F.M) :
     ask F x f (r :: l) = digit F x (r.1.val ∘ f) r.1.k r.2 + ask F x f l := by
@@ -87,7 +81,6 @@ lemma digit_le_ask {l : Folio p D F.M} {r} (hr : r ∈ l) :
     digit F x (r.1.val ∘ f) r.1.k r.2 ≤ ask F x f l :=
   ((ask_le_iff ..).mp le_rfl).2 _ hr
 
-
 lemma ask_mono {l k : Folio p D F.M} (h : l ⊆ k) :
     ask F x f l ≤ ask F x f k :=
   (ask_le_iff ..).mpr ⟨stamp_le_ask ..,fun _ hr => digit_le_ask _ _ _ (h hr)⟩
@@ -102,38 +95,41 @@ end
 section
 variable {K : Type} [Field K]
 
-/-- Branch demand through order q with depth profile h (taking positive part).
+/--
+Branch demand through order q with depth profile h (taking positive part).
 Includes stamp f at x.
 
 Defined as the supremum of uniform row demands which realize the jet kernel on
 some smaller profile. Intended for nonempty finite α, Galois number field, and
 licit h.
 -/
-def branch (σ : K →+* Cp p) (x : F.M) (f : α → 𝓞 K) (q : ℕ)
-    (h : F.M → ℝ) : Ledger S p α :=
-  chooseToken (IsLUB {l | ∃ rs g, Licit g ∧
-    (∀ᵐ u ∂Λ F.M, g u ≤ (h u)⁺ ∧ (Rows.uniform rs (g u)).ker = jet σ 0 q (g u)) ∧
-    l = ask F x f (Folio.uniform rs g)})
+def branch (σ : K →+* Cp p) (x : F.M) (f : α → 𝓞 K) (q : ℕ) (h : F.M → ℝ) : Ledger S p α :=
+  chooseToken (IsLUB
+    {l | ∃ rs g, Licit g ∧
+      (∀ᵐ u ∂Λ F.M, g u ≤ (h u)⁺ ∧ (Rows.uniform rs (g u)).ker = jet σ 0 q (g u)) ∧
+      l = ask F x f (Folio.uniform rs g)})
 
-instance (σ : K →+* Cp p) (x : F.M) (f : α → 𝓞 K) (q : ℕ)
-    (h : F.M → ℝ) : Token (branch F σ x f q h) := by
+instance (σ : K →+* Cp p) (x : F.M) (f : α → 𝓞 K) (q : ℕ) (h : F.M → ℝ)
+    : Token (branch F σ x f q h) := by
   unfold branch; infer_instance
 
-
-structure BranchLaws (σ : K →+* Cp p)
-    (α : Type) [Finite α] [Nonempty α] : Prop
+structure BranchLaws (σ : K →+* Cp p) (α : Type) [Finite α] [Nonempty α] : Prop
     extends DemandLaws α (fun x f q h => branch F σ x f q h) where
-
-  conversion (x : F.M) (f : α → 𝓞 K) (q) {h} (i : Licit h) (rs)
-      (hc : ∀ᵐ u ∂Λ F.M, (Rows.uniform rs (h u)).ker = jet σ 0 q (h u)) :
-    branch F σ x f q h = ask F x f (Folio.uniform rs h)
+  conversion
+    (x : F.M) (f : α → 𝓞 K)
+    (q)
+    {h} (i : Licit h)
+    (rs) (hc : ∀ᵐ u ∂Λ F.M, (Rows.uniform rs (h u)).ker = jet σ 0 q (h u))
+    : branch F σ x f q h = ask F x f (Folio.uniform rs h)
 
 end
 
 class BranchAPI : Prop where
-  branchLaw {S : Scene} (F : Frame S) {p : Nat.Primes}
-      {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-      (σ : K →+* Cp p) {α} [Finite α] [Nonempty α] :
-    BranchLaws F σ α
+  branchLaw
+    {S : Scene} (F : Frame S)
+    {p : Nat.Primes} {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+    (σ : K →+* Cp p)
+    {α} [Finite α] [Nonempty α]
+    : BranchLaws F σ α
 
 export BranchAPI (branchLaw)

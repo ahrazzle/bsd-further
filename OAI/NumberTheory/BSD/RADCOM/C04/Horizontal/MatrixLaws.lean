@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.MatOps
@@ -62,7 +63,7 @@ private lemma emp_sec : 1 ∈ (E.dLine D 0).sects := by
   rw [E.dLine_zero]
   exact Line.one_mem
 
-variable [FrameAPI] [Kit]
+variable [Kit]
 
 /-! ## Global admissibility -/
 
@@ -101,7 +102,7 @@ lemma global_unit : (unit E).Global ⊤ := by
 section
 omit [Kit]
 
-lemma range_join [Curve.WidthRank] (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
+lemma range_join (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
     ∀ᶠ D in divFilter,
       LinearMap.range ((sh E (A+B)).id D).mulVecLin ≤
       LinearMap.range (join E A B (A+B) D).mulVecLin := by
@@ -123,7 +124,6 @@ lemma range_join [Curve.WidthRank] (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t
   rw [proj, Matrix.mulVecLin_apply, Frame.proj_mulVec]
   exact le (fc.synth_mem v)
 
-omit [FrameAPI] in
 lemma range_unit :
     ∀ᶠ D in divFilter,
       LinearMap.range ((sh E 0).id D).mulVecLin ≤

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Exponential.ME.Order
@@ -30,7 +31,7 @@ def weight (i : ℕ) : ℤ := 2 * i
 /-- Successive Serre jets from weight zero. -/
 def jet : ℕ → (ℍ → ℂ) → (ℍ → ℂ)
   | 0, f => f
-  | i+1, f => serreDerivative (weight i) (jet i f)
+  | i + 1, f => serreDerivative (weight i) (jet i f)
 
 variable {f : ℍ → ℂ} {N : ℕ}
 
@@ -88,8 +89,7 @@ def Space.jetLin (hV : Space V) (i : ℕ) : V →ₗ[ℂ] ℍ → ℂ where
   map_add' f g := by
     induction i with
     | zero => rfl
-    | succ i ih =>
-        simp only [jet, ih, serreDerivative_add _ (hV.jet_diff f i) (hV.jet_diff g i)]
+    | succ i ih => simp only [jet, ih, serreDerivative_add _ (hV.jet_diff f i) (hV.jet_diff g i)]
   map_smul' c f := by
     rw [RingHom.id_apply]
     induction i with
@@ -102,8 +102,7 @@ def Space.evalJets (hV : Space V) (z : ℍ) (n : ℕ) : V →ₗ[ℂ] Fin n → 
 variable {n : ℕ}
 
 /-- The Wronskian matrix, column per given function. -/
-def rows (f : Fin n → V) : Matrix (Fin n) (Fin n) (ℍ → ℂ) :=
-  Matrix.of fun i j => jet i (f j)
+def rows (f : Fin n → V) : Matrix (Fin n) (Fin n) (ℍ → ℂ) := Matrix.of fun i j => jet i (f j)
 
 lemma rows_apply (f : Fin n → V) (i j) : rows f i j = jet i (f j) := rfl
 

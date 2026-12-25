@@ -279,18 +279,6 @@ lemma dilate (hf : UI2 f l) (h : ∀ᶠ i in l, |x i| ≤ C) :
   simp_rw [ms_dilate]
   exact (ht.pow 2).mul hma
 
-lemma dirac (h : ∀ᶠ i in l, |x i| ≤ C) : UI2 (fun i => SLaw.dirac (x i)) l := by
-  apply of_ultra
-  intro u hu
-  obtain ⟨b, -, ht⟩ := extract (h.filter_mono hu)
-  refine of_tendsto (a := SLaw.dirac b) (continuous_dirac.continuousAt.tendsto.comp ht)
-    (.of_forall fun _ => square_dirac _) ?_
-  simp_rw [ms_dirac]
-  exact ht.pow 2
-
-lemma shift (hf : UI2 f l) (h : ∀ᶠ i in l, |x i| ≤ C) :
-    UI2 (fun i => (f i).shift (x i)) l := hf.mul (dirac h)
-
 end UI2
 end SLaw
 

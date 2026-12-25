@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,11 +12,9 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open scoped Square.CastFees
-set_option synthInstance.maxSize 4096
 
 namespace SQ.Setup
 
-variable [Passage] [PassagePlus]
 variable {z : Station} (k : Setup z)
 variable {s : Slot} (hs : s.Good k.f)
 variable {F : (z.X s).Flag} {r : ℝˢ} (v : k.Voucher s F r) (mr : k.f.Mod r)

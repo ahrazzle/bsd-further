@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Scan
 public import OAI.NumberTheory.EllipticRank.Inv.API.DPI
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Press.Project
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Press
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow
-set_option synthInstance.maxSize 4096
 
 variable {z : Input} (ω : Oracle.Eye) {c d : Stage z}
 

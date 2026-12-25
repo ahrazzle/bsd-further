@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
@@ -160,7 +161,7 @@ omit [EvalTheory] in
 @[simp] lemma back_zero (a : Z G) (U : Set (Z G)) : back a 0 U = U := by
   simp [back]
 
-variable {F} {R : Rotation (W.evalBase S) G} [LocalTheory] {U : Set (Z G)}
+variable {F} {R : Rotation (W.evalBase S) G} {U : Set (Z G)}
 
 local notation "a" => R.α (Sigma.mk p ω)
 
@@ -230,7 +231,6 @@ lemma feed (q : Fit p.val M D B D n) (hU : MeasurableSet U)
 end Seeded
 
 
-omit [LocalTheory]
 namespace Valid
 
 variable (h : F.Valid)

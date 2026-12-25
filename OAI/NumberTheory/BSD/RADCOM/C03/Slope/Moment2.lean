@@ -16,14 +16,14 @@ open scoped ENNReal NNReal
 
 public noncomputable section
 
-@[expose] def moment2 (a : SLaw) : ℝ≥0∞ :=
-  ∫⁻ x, ENNReal.ofReal (x ^ 2) ∂a.μ
+@[expose]
+def moment2 (a : SLaw) : ℝ≥0∞ := ∫⁻ x, ENNReal.ofReal (x ^ 2) ∂a.μ
 
-@[expose] def ms (a : SLaw) : ℝ :=
-  ∫ x, x ^ 2 ∂a.μ
+@[expose]
+def ms (a : SLaw) : ℝ := ∫ x, x ^ 2 ∂a.μ
 
-@[expose] def Square (a : SLaw) : Prop :=
-  Integrable (fun x ↦ x ^ 2) a.μ
+@[expose]
+def Square (a : SLaw) : Prop := Integrable (fun x ↦ x ^ 2) a.μ
 
 variable {a b : SLaw}
 
@@ -196,12 +196,14 @@ lemma ms_of_bounds {M : ℝ} (hs : a.Lower (-M)) (ht : a.Upper M) :
   filter_upwards [hs,ht] with x hx hx'
   exact abs_le.mpr ⟨hx,hx'⟩
 
-/-- Given mean and variance bound, in normalized units.
-Also valid at zero mass, where these parameters are vacuous. -/
+/--
+Given mean and variance bound, in normalized units.
+Also valid at zero mass, where these parameters are vacuous.
+-/
 structure VarGood (a : SLaw) (δ m : ℝ) : Prop where
   square : a.Square
   mean : a.moment = a.mass * m
-  bound : a.ms ≤ a.mass * (δ + m^2)
+  bound : a.ms ≤ a.mass * (δ + m ^ 2)
 
 variable {δ δ' m m' : ℝ}
 
@@ -265,9 +267,6 @@ lemma VarGood.prod {d u : ι → ℝ} (h : ∀ i ∈ s, (f i).VarGood (d i) (u i
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi, Finset.sum_insert hi]
     exact (h i (by simp)).mul (ih (fun j hj => h j (by simp [hj])))
-
-lemma VarGood.shift (h : a.VarGood δ m) (t : ℝ) : (a.shift t).VarGood δ (m+t) := by
-  simpa only [SLaw.shift, add_zero] using h.mul (varGood_dirac t)
 
 /-- Variance via a single call at the mean; no lower variance input. -/
 lemma varGood_of_call {l u : ℝ} (hl : a.Lower l) (hu : a.Upper u)

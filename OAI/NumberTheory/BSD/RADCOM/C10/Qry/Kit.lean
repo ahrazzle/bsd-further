@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Atom
@@ -11,10 +12,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open C09 Sheet
 open scoped Quaternion
 
-/-- Width-cost functions incident to each anchor.
+/--
+Width-cost functions incident to each anchor.
 
 `sprFee` is per leaf of the spread query vertex, accumulated over
-all leaves of a given anchor. `indFee` takes the varying signal as-is. -/
+all leaves of a given anchor. `indFee` takes the varying signal as-is.
+-/
 structure Fees where
   sprFee : ℍ → NW → ℝ
   indFee : Signal → NW → ℝ
@@ -27,19 +30,15 @@ namespace Fees
 
 variable (s : Fees) {I : Type} [Fintype I]
 
-def sprWidth (P : Pins I) (j : P.J) : NW → ℝ :=
-  1 + ∑ i, s.sprFee (P.mat i j)
+def sprWidth (P : Pins I) (j : P.J) : NW → ℝ := 1 + ∑ i, s.sprFee (P.mat i j)
 
-def indWidth (v : Ind I) : NW → ℝ :=
-  (fun _ => v.b) + ∑ i, s.indFee (v.ask i)
+def indWidth (v : Ind I) : NW → ℝ := (fun _ => v.b) + ∑ i, s.indFee (v.ask i)
 
 /-- Spread plug at parameter `r` (`0 < r ≤ 1`). Full exit at 1. -/
-def sprPlug (P : Pins I) (j : P.J) (r : ℝ) : Plug :=
-  .spr (s.sprWidth P j) r
+def sprPlug (P : Pins I) (j : P.J) (r : ℝ) : Plug := .spr (s.sprWidth P j) r
 
 /-- Individual plug at portion `[l, r)`. Full exit at `[0, v.h)`. -/
-def indPlug (v : Ind I) (l r : ℝ) : Plug :=
-  .ind (s.indWidth v) l r
+def indPlug (v : Ind I) (l r : ℝ) : Plug := .ind (s.indWidth v) l r
 
 end Fees
 
@@ -66,8 +65,10 @@ structure Kit extends Fees where
   exit (c : Hue) (p p' : Plug) : N.Arr
   /-- The atom cut, on `board t A`. -/
   atom {I : Type} [Fintype I] (t : I ↪ ℕ) (A : Atom I) : N.Cut
-  /-- Edge cut on two passive individual vertex slots, with widths given,
-  full exit lengths equal to those widths. -/
+  /--
+  Edge cut on two passive individual vertex slots, with widths given,
+  full exit lengths equal to those widths.
+  -/
   passive (tag tag' : ℕ) (b b' : ℝ) (p : Packet) : N.Cut
   /-- Spread-volume (used in limiting kit). -/
   vol {J K : Type} [Fintype J] [Fintype K] (bg : Edges K Packet) (D : HMat (J ⊕ K)) : ℝ
@@ -80,12 +81,10 @@ attribute [instance] biexact ranked
 variable (s : Kit) {I : Type} [Fintype I]
 
 /-- Object for the individual vertex exit with a given portion. -/
-def window (v : Ind I) (k : ℕ) (l r : ℝ) : s.N.Ob :=
-  s.plug (.ind k) (s.indPlug v l r)
+def window (v : Ind I) (k : ℕ) (l r : ℝ) : s.N.Ob := s.plug (.ind k) (s.indPlug v l r)
 
 /-- Individual vertex full exit object. -/
-def full (v : Ind I) (k : ℕ) : s.N.Ob :=
-  s.window v k 0 v.h
+def full (v : Ind I) (k : ℕ) : s.N.Ob := s.window v k 0 v.h
 
 /-- Further exit of an individual vertex (from full exit to portion). -/
 def project (v : Ind I) (k : ℕ) (l r : ℝ) : s.N.Arr :=
@@ -96,29 +95,23 @@ def pinWindows (P : Pins I) (t : P.J ↪ Shade) (r : P.J → ℝ) : s.N.Ob :=
   Finset.univ.ten fun j => s.plug (.spr (t j)) (s.sprPlug P j (r j))
 
 /-- Pin plate, i.e. full exit object of a pin list. -/
-def plate (P : Pins I) (t : P.J ↪ Shade) : s.N.Ob :=
-  s.pinWindows P t (fun _ => 1)
+def plate (P : Pins I) (t : P.J ↪ Shade) : s.N.Ob := s.pinWindows P t (fun _ => 1)
 
 /-- Exit on a plate. -/
 def pinProject (P : Pins I) (t : P.J ↪ Shade) (r : P.J → ℝ) : s.N.Arr :=
-  Finset.univ.ten fun j =>
-    s.exit (.spr (t j)) (s.sprPlug P j 1) (s.sprPlug P j (r j))
+  Finset.univ.ten fun j => s.exit (.spr (t j)) (s.sprPlug P j 1) (s.sprPlug P j (r j))
 
 /-- Product of individual vertex full exit objects. -/
-def tray (A : Atom I) : s.N.Ob :=
-  Finset.univ.ten fun k => s.full (A.ind k) (A.ink k)
+def tray (A : Atom I) : s.N.Ob := Finset.univ.ten fun k => s.full (A.ind k) (A.ink k)
 
 /-- Exit object of an atom (full exits). -/
-def panel (A : Atom I) : s.N.Ob :=
-  s.plate A.spr A.tint * s.tray A
+def panel (A : Atom I) : s.N.Ob := s.plate A.spr A.tint * s.tray A
 
 /-- Anchor tensor product. -/
-def anc (t : I ↪ ℕ) : s.N.Ob :=
-  Finset.univ.ten fun i => s.plug (.anc (t i)) .anc
+def anc (t : I ↪ ℕ) : s.N.Ob := Finset.univ.ten fun i => s.plug (.anc (t i)) .anc
 
 /-- Board, or ambient for atom semantics. -/
-def board (t : I ↪ ℕ) (A : Atom I) : s.N.Ob :=
-  s.anc t * s.panel A
+def board (t : I ↪ ℕ) (A : Atom I) : s.N.Ob := s.anc t * s.panel A
 
 end Kit
 

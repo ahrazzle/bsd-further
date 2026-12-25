@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Diagonal
@@ -19,8 +20,7 @@ open Trace
 namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
-theorem Stage.State.sound {S : D.Stage} (R : D.Ready) (g : S.State) :
-    S.wallet.Sound D.extra where
+theorem Stage.State.sound {S : D.Stage} (R : D.Ready) (g : S.State) : S.wallet.Sound D.extra where
   spent := g.spent R
   ink := g.ink
   invariant := g.invariant R
@@ -32,11 +32,9 @@ theorem Stage.State.sound {S : D.Stage} (R : D.Ready) (g : S.State) :
   wire_nil := g.wire_nil R
   wire_pi := g.wire_pi R
   cash b len _ := g.cash R b len
-  honors _ _ _ _ ink _ has agrees :=
-    Stage.AGREEMENT.quote ⟨g.model R,ink,has,agrees⟩
+  honors _ _ _ _ ink _ has agrees := Stage.AGREEMENT.quote ⟨g.model R, ink, has, agrees⟩
 
-def empty (D : Expedition E P) : D.Stage :=
-  ⟨start {D.y}, ∅, 0⟩
+def empty (D : Expedition E P) : D.Stage := ⟨start {D.y}, ∅, 0⟩
 
 theorem empty_state : (empty D).State where
   y := by simp [empty]
@@ -49,11 +47,10 @@ theorem empty_state : (empty D).State where
   ink := le_refl 0
   earned := by simp [empty]
   leak := by simpa [empty] using (price_single D.y (-1) none).le
-  stored := by simp [Stage.Stored,empty]
+  stored := by simp [Stage.Stored, empty]
 
 /-- Wallet bank state predicate. -/
-def GoodWallet (D : Expedition E P) (w : P.Wallet) : Prop :=
-  ∃ S : D.Stage, S.State ∧ w = S.wallet
+def GoodWallet (D : Expedition E P) (w : P.Wallet) : Prop := ∃ S : D.Stage, S.State ∧ w = S.wallet
 
 lemma Stage.State.wallet_good {S : D.Stage} (g : S.State) :
     D.GoodWallet S.wallet := ⟨S,g,rfl⟩

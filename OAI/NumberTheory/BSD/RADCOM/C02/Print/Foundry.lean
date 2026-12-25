@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Factory
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Block
 
 /-!
@@ -18,9 +19,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Print.Table
 open Stamp Filter OAI.NumberTheory.HeckeWeil.T PP Moment Layout
 open scoped Classical Topology ENNReal
 
-variable {I : Type 1} {K τ : Type} [Field K] [CharZero K] {A B : Rows I} {L M : Layout τ}
-    {S : Setup K I} {s : Spec S} {D : Decor τ}
-    (T : Table S) (r : Ribbon s D) (J : ℝ)
+variable
+  {I : Type 1} {K τ : Type} [Field K] [CharZero K]
+  {A B : Rows I} {L M : Layout τ} {S : Setup K I} {s : Spec S} {D : Decor τ}
+  (T : Table S) (r : Ribbon s D)
+  (J : ℝ)
 
 lemma ruler_double {U : Ultrafilter I} (x : WithBot (Money U)) (hJ : 0 < J) :
     Money.ruler J (x+x) = Money.ruler (J/2) x := by
@@ -43,11 +46,9 @@ lemma ruler_half {U : Ultrafilter I} (x y : WithBot (Money U)) (hJ : 0 < J) :
 
 variable [Nonempty I]
 
-def bond : T.Bond D :=
-  ⟨fun _ _ => ⟨fun x y J => Money.ruler J (T.bill r J x y)⟩⟩
+def bond : T.Bond D := ⟨fun _ _ => ⟨fun x y J => Money.ruler J (T.bill r J x y)⟩⟩
 
-def weight (s : Spec S) (J : ℝ) (A : Rows I) : Money s.u :=
-  Money.cast s.u (J * Real.log (mass A))
+def weight (s : Spec S) (J : ℝ) (A : Rows I) : Money s.u := Money.cast s.u (J * Real.log (mass A))
 
 lemma weight_prod :
     weight s J (A.prod B) = weight s J A + weight s J B := by
@@ -72,22 +73,19 @@ variable (g : Money s.u)
 def rate (x : T.X A) (y : T.Y D A L) :=
   Money.ruler (U := s.u) J (T.bill r J x y + ↑(weight s J A + g))
 
-def gauge : Scale (T.left τ) (T.right D) :=
-  fun _ _ x y => T.rate r J g x y
+def gauge : Scale (T.left τ) (T.right D) := fun _ _ x y => T.rate r J g x y
 
 lemma rate_zero (hJ : 0 < J) (x : T.X A) (y : T.Y D A L) :
     T.rate r J 0 x y = ENNReal.ofReal (mass A) * Money.ruler J (T.bill r J x y) := by
   rw [rate, add_zero, weight, Money.ruler_add_cast hJ, mul_div_cancel_left₀ _ hJ.ne',
     Real.exp_log (mass_pos _), mul_comm]
 
-variable [ScoreAPI] [GetsAPI]
-
 lemma rate_lift (hJ : 0 < J) (x : T.X A) (y : T.Y D A L) (a b : ℝ) :
     T.rate r J g ((T.X A).lift x a) ((T.Y D A L).lift y b) =
       ENNReal.ofReal (Real.exp ((a+b)/J)) * T.rate r J g x y := by
   rw [rate, rate, T.bill_lift, add_right_comm, Money.ruler_add_cast hJ, mul_comm]
 
-omit [ScoreAPI] [GetsAPI] [Nonempty I] in
+omit [Nonempty I] in
 lemma ruler_block {U : Ultrafilter I} (hJ : 0 < J) (a b c d e : WithBot (Money U)) :
     Money.ruler J (Money.lse J (fun i : Bool => if i then b else a) + c + d + e) =
       Money.ruler J (a+c+d+e) + Money.ruler J (b+c+d+e) := by
@@ -131,8 +129,6 @@ lemma boost [Glue.API] (z : T.Y D B M) (h : ∀ J, T.bill r J (T.X B).o z ≠ �
     add_assoc, ← WithBot.coe_add, rate]
   rw [show c + (weight s J A + weight s J B + d) = weight s J A + 0 by unfold d; abel]
 
-variable [WidthAPI]
-
 lemma bond_laws : (T.bond r).Laws where
   scale {J} hJ := by
     have e : (T.bond r).scale J = T.gauge r J 0 := by
@@ -169,7 +165,7 @@ end OAI.NumberTheory.BSD.RADCOM.Print.Table
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print.Table
 open Moment OAI.NumberTheory.HeckeWeil.T
-variable [ScoreAPI] [GetsAPI] [WidthAPI] [Glue.API]
+variable [Glue.API]
 
 public theorem factory : Factory where
   press r T := ⟨_, T.bond_press r⟩

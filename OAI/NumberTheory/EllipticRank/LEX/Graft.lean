@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Roll
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.ReelProduct
 
 /-! Blocking clock ticks. -/
 
@@ -8,7 +9,7 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Roll
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-open Config Clock Filter
+open XCfg Clock Filter
 open scoped Topology NumberField
 
 namespace Clock

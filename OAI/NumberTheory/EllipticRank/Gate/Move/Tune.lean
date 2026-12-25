@@ -18,18 +18,17 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
 variable (t : Theater) {r : Shard} (a : Shape (t.g r))
 
 /-- One wire signal. -/
-abbrev ear (x : t.Wire a) (f : t.Ω r → a.Label) : t.Ω r → t.R :=
-  fun u => t.see a (f u) x
+abbrev ear (x : t.Wire a) (f : t.Ω r → a.Label) : t.Ω r → t.R := fun u => t.see a (f u) x
 
-/-- Sector typing on each wire in the lab (contrast `Tone` on
-ordinary packets, `Tuned` which additionally concerns SKUs). -/
-def Tune (f : t.Ω r → a.Label) : Prop :=
-  ∀ x, Typed (t.air a x) (t.ear a x f)
+/--
+Sector typing on each wire in the lab (contrast `Tone` on
+ordinary packets, `Tuned` which additionally concerns SKUs).
+-/
+def Tune (f : t.Ω r → a.Label) : Prop := ∀ x, Typed (t.air a x) (t.ear a x f)
 
 variable {t a} {f g : t.Ω r → a.Label} {τ : (t.lab r).Trace} {G : Exact (t.Ω r)}
 
@@ -112,4 +111,3 @@ lemma prod {g : t.Ω r → b.Label} (h : t.Tune a f) (i : t.Tune b g) :
   rintro ⟨w,x|y⟩
   · exact h (w,x)
   · exact i (w,y)
-

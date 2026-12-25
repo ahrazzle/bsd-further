@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Query
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Restrict
@@ -28,8 +29,7 @@ open C02 Stamp Print Enlarge
 open OAI.NumberTheory.HeckeWeil G AR T
 open MeasureTheory
 
-variable {P τ : Type} {ν : P → ℝ}
-  {R : Rhythm ν} {w : ℕ → P → World Coord} {D : Decor τ}
+variable {P τ : Type} {ν : P → ℝ} {R : Rhythm ν} {w : ℕ → P → World Coord} {D : Decor τ}
 
 /-- Family of printers. -/
 abbrev Band (R : Rhythm ν) (w : ℕ → P → World Coord) (D : Decor τ) :=
@@ -45,13 +45,14 @@ abbrev base (a : R.Beat) := Mark.base (U.web a)
 
 abbrev Song (A : frame) := ∀ a, ℝ → U.base a A
 
-
 /-- The exactness property on the left partner, at one world. -/
-structure Note {K : Type} [Field K] [CharZero K] {S : Setup K Coord}
-    (F : Printer S D) (A : Rows Coord) (x : F.X A) (z : Mark.base F.W A) : Prop where
+structure Note
+    {K : Type} [Field K] [CharZero K]
+    {S : Setup K Coord} (F : Printer S D)
+    (A : Rows Coord) (x : F.X A) (z : Mark.base F.W A)
+    : Prop where
   align : ∃ y, (F.bare A).Align x y ∧ F.point y = z
-  exact (J : ℝ) (hJ : 0 < J) :
-    (F.bare A).R x (F.X A).o J = ∫ s, Real.exp (s / J) ∂(displ z 0)
+  exact (J : ℝ) (hJ : 0 < J) : (F.bare A).R x (F.X A).o J = ∫ s, Real.exp (s / J) ∂(displ z 0)
 
 /-- An eligible left route sponsoring the physical signal. -/
 structure Surf {A : frame} (fee : ℝ) (z : U.Song A) (x : Route w A) : Prop where
@@ -59,8 +60,8 @@ structure Surf {A : frame} (fee : ℝ) (z : U.Song A) (x : Route w A) : Prop whe
   ok : G.OK A fee x
   near (i v) {t} : 0 < t → Near (w i v).setup.u (x i v t)
   live (i v) {t} : 0 < t → Live (w i v).setup.u (x i v t)
-  note (a : R.Beat) {t} (ht : 0 < t) :
-    Note (U a) (input A) ((U a).deck (input A) (x a.i a.v t)) (z a t)
+  note (a : R.Beat) {t} (ht : 0 < t)
+    : Note (U a) (input A) ((U a).deck (input A) (x a.i a.v t)) (z a t)
 
 /-- Verified signal with declared fee. -/
 structure Wave (A : frame) where
@@ -71,13 +72,9 @@ structure Wave (A : frame) where
 /-- Universal palette. -/
 abbrev signals : Signals frame := ⟨U.Wave G, Wave.fee⟩
 
+abbrev meter (a : R.Beat) : Meter (U.signals G) τ := { W := U.web a, play := fun x => x.song a }
 
-abbrev meter (a : R.Beat) : Meter (U.signals G) τ :=
-  { W := U.web a
-    play := fun x => x.song a }
-
-abbrev room (a : R.Beat) : Room (U.signals G) :=
-  (U.meter G a).room
+abbrev room (a : R.Beat) : Room (U.signals G) := (U.meter G a).room
 
 variable {U G} {A : frame}
 

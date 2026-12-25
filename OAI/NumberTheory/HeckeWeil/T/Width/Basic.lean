@@ -2,7 +2,7 @@
 module
 public import Mathlib.Analysis.InnerProductSpace.Convex
 public import Mathlib.Analysis.Convex.StrictConvexBetween
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Compare
 public import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
 
 /-!
@@ -97,15 +97,6 @@ lemma le_sum (s : Finset E) : width s ≤ ∑ x ∈ s, ‖x‖ := by
     rw [Finset.insert_comm, Finset.sum_insert hx]
     refine (insert_le (Finset.mem_insert_self 0 s) _).trans ?_
     rw [dist_zero_right]; gcongr
-
-lemma rules : WidthRules where
-  width_nonneg := nonneg
-  width_mono := mono
-  width_singleton := singleton
-  width_pair := pair
-  width_smul := smul
-  width_isometry := isometry
-  width_le_sum := le_sum
 
 lemma ball {s : Finset E} {R : ℝ} (hr : 0 ≤ R) (h : ∀ x ∈ s, ‖x‖ ≤ R) :
     width s ≤ 2 * Module.finrank ℝ E * R := by

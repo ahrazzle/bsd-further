@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Rail
@@ -12,12 +13,13 @@ namespace OAI.NumberTheory.RankCircuits.Prism
 open Pas Matrix
 
 def binCell (m : ℕ) (g : ℤ) : Matrix (Twin m) (Twin m) ℤ :=
-  (binM (2*m) (twinZ (m := m) g)).submatrix id (twinEquiv m)
+  (binM (2 * m) (twinZ (m := m) g)).submatrix id (twinEquiv m)
 
 /-- Scaled inverse in original coefficient indexing. -/
-def decoder (m k : ℕ) (g : ℤ) : Matrix (Fin (2*m)) (Twin m) ℤ :=
+def decoder (m k : ℕ) (g : ℤ) : Matrix (Fin (2 * m)) (Twin m) ℤ :=
   Classical.epsilon fun B =>
-    binM (2*m) (twinZ (m := m) g) * B = denom k • 1 ∧ B * binM (2*m) (twinZ (m := m) g) = denom k • 1
+    binM (2 * m) (twinZ (m := m) g) * B = denom k • 1
+      ∧ B * binM (2 * m) (twinZ (m := m) g) = denom k • 1
 
 lemma decoder_spec {m k} {g : ℤ} (h : m ≤ g.natAbs ∧ g.natAbs + 2*m ≤ k) :
     binM (2*m) (twinZ (m := m) g) * decoder m k g = denom k • 1 ∧
@@ -42,7 +44,6 @@ private lemma vary_scalar_one {S A : Type*} (p : Port S A) [DecidableEq S] [Deci
   · rw [p.vary_of_not _ h]
     have : s ≠ t := by rintro rfl; exact h (p.fiber_refl _)
     simp [one_apply, this]
-
 
 namespace Rail
 
@@ -70,9 +71,8 @@ lemma decode_encode {k} (hk : R.Fits k) : R.decode k * R.encode = denom k • 1 
 
 end Rail
 private def triangular {m k : ℕ} (g : ℤ) (r : Route) (U B : Matrix (Twin m) (Twin m) ℤ) : Prop :=
-  (∀ i j, U i j ≠ 0 → twinEquiv m i ≤ r.pos j) ∧
-  (∀ i j, (binCell m g * U) i j ≠ 0 → r.pos j ≤ r.pos i) ∧
-  (binCell m g * U) * B = denom k • 1
+  (∀ i j, U i j ≠ 0 → twinEquiv m i ≤ r.pos j)
+    ∧ (∀ i j, (binCell m g * U) i j ≠ 0 → r.pos j ≤ r.pos i) ∧ (binCell m g * U) * B = denom k • 1
 
 private lemma triangular_exists (m k : ℕ) (g : ℤ) (r : Route)
     (h : m ≤ g.natAbs ∧ g.natAbs + 2*m ≤ k) :
@@ -94,7 +94,6 @@ private lemma triangular_exists (m k : ℕ) (g : ℤ) (r : Route)
     intro hij
     simpa [Route.pos] using D.lower _ _ hij
   · rw [submatrix_mul_equiv, submatrix_id_id, D.right]
-
 
 namespace Rail
 

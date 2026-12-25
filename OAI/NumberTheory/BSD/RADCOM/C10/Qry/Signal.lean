@@ -51,7 +51,8 @@ instance : FreeUl ul := by unfold ul; infer_instance
 end NW
 
 /-- A query pulse. Window left endpoint `NW.w + offset` if active. -/
-@[ext] structure Pulse where
+@[ext]
+structure Pulse where
   q : ℍ
   offset : ℝ
   zero_offset : q = 0 → offset = 0
@@ -66,8 +67,7 @@ instance : Zero Pulse := ⟨⟨0, 0, fun _ => rfl⟩⟩
 lemma q_eq_zero {p : Pulse} : p.q = 0 ↔ p = 0 :=
   ⟨fun h => Pulse.ext h (p.zero_offset h), fun h => h ▸ rfl⟩
 
-def make (q : ℍ) (offset : ℝ) : Pulse :=
-  ⟨q, if q = 0 then 0 else offset, fun h => ite_eq_left h⟩
+def make (q : ℍ) (offset : ℝ) : Pulse := ⟨q, if q = 0 then 0 else offset, fun h => ite_eq_left h⟩
 
 @[simp] lemma q_make (q : ℍ) (s : ℝ) : (make q s).q = q := rfl
 lemma offset_make {q : ℍ} (h : q ≠ 0) (s : ℝ) : (make q s).offset = s := ite_eq_right h
@@ -76,7 +76,8 @@ lemma offset_make {q : ℍ} (h : q ≠ 0) (s : ℝ) : (make q s).offset = s := i
 end Pulse
 
 /-- Bounded query signal; allows windows moving farther right. -/
-@[ext] structure Signal where
+@[ext]
+structure Signal where
   val : NW → Pulse
   norm_bdd : ∃ C : ℝ, ∀ x, ‖(val x).q‖ ≤ C
   offset_bdd : ∃ C : ℝ, ∀ x, C ≤ (val x).offset
@@ -88,11 +89,8 @@ def const (p : Pulse) : Signal := ⟨fun _ => p, ⟨_, fun _ => le_rfl⟩, ⟨_,
 instance : Zero Signal := ⟨const 0⟩
 
 @[simp] lemma val_zero (x) : val 0 x = 0 := rfl
-@[simp] lemma val_const (p : Pulse) (x) : (const p).val x = p := rfl
-@[simp] lemma const_zero : const 0 = 0 := rfl
 
 def std (q : ℍ) : Signal := const ⟨q, 0, fun _ => rfl⟩
-@[simp] lemma std_zero : std 0 = 0 := rfl
 
 /-- Limiting mixed quaternion. -/
 def q (s : Signal) : ℍ := limUnder NW.ul fun x => (s.val x).q

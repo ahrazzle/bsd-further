@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Gulf
 
@@ -46,14 +47,17 @@ lemma Quiet.chord (hp : Quiet P) (hq : Quiet Q) {m} (h : Pt.Chord P Q m) : Still
 /-- p-power torsion. -/
 def sprayTor (p : Nat.Primes) (W : WeierstrassCurve ℤ_[q]) : AddSubgroup (Pt (gulf W)) where
   carrier := {P | ∃ k : ℕ, (p.val^k : ℕ) • P = 0}
-  zero_mem' := ⟨0,smul_zero _⟩
+  zero_mem' := ⟨0, smul_zero _⟩
   add_mem' := by
-    rintro P Q ⟨k,hk⟩ ⟨l,hl⟩
-    exact ⟨l+k,by rw [pow_add,smul_add,mul_smul,hk,smul_zero,
-      zero_add,mul_comm,mul_smul,hl,smul_zero]⟩
+    rintro P Q ⟨k, hk⟩ ⟨l, hl⟩
+    exact ⟨
+      l + k,
+      by
+        rw [pow_add, smul_add, mul_smul, hk, smul_zero, zero_add, mul_comm, mul_smul, hl, smul_zero]
+    ⟩
   neg_mem' := by
-    rintro P ⟨k,hk⟩
-    exact ⟨k,by rw [smul_neg,hk,neg_zero]⟩
+    rintro P ⟨k, hk⟩
+    exact ⟨k, by rw [smul_neg, hk, neg_zero]⟩
 
 lemma ride_tor (h : P ∈ sprayTor p W) (g : GLoc q) : ride g P ∈ sprayTor p W :=
   let ⟨k,hk⟩ := h
@@ -62,10 +66,9 @@ lemma ride_tor (h : P ∈ sprayTor p W) (g : GLoc q) : ride g P ∈ sprayTor p W
 /-- Unramified p-power torsion. -/
 def cove (p : Nat.Primes) (W : WeierstrassCurve ℤ_[q]) : AddSubgroup (Pt (gulf W)) where
   carrier := {P | P ∈ sprayTor p W ∧ Quiet P}
-  zero_mem' := ⟨AddSubgroup.zero_mem _,fun _ _ => map_zero _⟩
-  add_mem' h k := ⟨AddSubgroup.add_mem _ h.1 k.1,fun g hg =>
-    by rw [map_add,h.2 g hg,k.2 g hg]⟩
-  neg_mem' h := ⟨AddSubgroup.neg_mem _ h.1,fun g hg => by rw [map_neg,h.2 g hg]⟩
+  zero_mem' := ⟨AddSubgroup.zero_mem _, fun _ _ => map_zero _⟩
+  add_mem' h k := ⟨AddSubgroup.add_mem _ h.1 k.1, fun g hg => by rw [map_add, h.2 g hg, k.2 g hg]⟩
+  neg_mem' h := ⟨AddSubgroup.neg_mem _ h.1, fun g hg => by rw [map_neg, h.2 g hg]⟩
 
 lemma ride_cove (h : P ∈ cove p W) (g : GLoc q) : ride g P ∈ cove p W :=
   ⟨ride_tor h.1 g,h.2.act g⟩

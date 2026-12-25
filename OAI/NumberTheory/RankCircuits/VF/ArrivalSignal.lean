@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.ArrivalMass
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 lemma wick_decay : 0 < wickRatio ∧ gS.Tiny wickRatio ∧ pin.Mod wickRatio⁻¹ := by trop
 
@@ -59,8 +58,6 @@ theorem block (j : Junction o b) {H : Slot} (h : H.Good gS) :
   trop -triggers only [r,f,wick_decay,pin_G z,gS_G z]
 end Junction
 
-open Tally
-
 variable {z : Archive} {L T H : Slot} {p : HPrime} {k : ℕˢ}
 
 /-- Lens agreement between a high slot and all its low arrivals at p.
@@ -71,7 +68,7 @@ structure Signal (o : Output z) (H : Slot) (p : HPrime) : Prop where
     let hi := a.hi ((o.Y H).cut u)
     (lo.leak hi + hi.leak lo) / (z.main.Lens L T p).dim =ₐ[z.main.G.res gS.v] 0
 
-variable [PlaceAPI] {o : Output z}
+variable {o : Output z}
 
 /-- Lens agreement as normalized flag d₁. -/
 theorem Signal.nd₁ (s : Signal o H p) (d : Dawn o) (a : Arrival z L T H p k) :

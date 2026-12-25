@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
@@ -5,8 +6,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
-open scoped Classical
 
 open North Filter Topology
 
@@ -49,11 +48,10 @@ lemma cyclic_of_phase {G : Type*} [Group G] {Q : Subgroup G} [Finite Q]
   exact ⟨k, by dsimp only; rw [zpow_natCast]; exact congrArg Subtype.val eq.symm⟩
 
 namespace Hum
-variable {K L : Type} [Field K] [NumberField K] (χ : Hum K)
-  [Field L] [NumberField L]
+variable {K L : Type} [Field K] [NumberField K] (χ : Hum K) [Field L] [NumberField L]
 
 def pitch (a : Emb K) : a.den →* Multiplicative χ.tones where
-  toFun g := .ofAdd ⟨_,χ.tone g.prop⟩
+  toFun g := .ofAdd ⟨_, χ.tone g.prop⟩
   map_one' := Multiplicative.toAdd.injective (Subtype.ext (χ.one a))
   map_mul' g h := Multiplicative.toAdd.injective (Subtype.ext (χ.mul g.prop h.prop))
 
@@ -91,7 +89,7 @@ lemma amplify :
     rw [b.den_smul,e,Emb.smul_comp,ei,χ.hush_smul]
 
 instance tones_finite : Finite χ.tones :=
-  let ⟨_,_,_,_,_,h⟩ := χ.amplify
+  let ⟨_, _, _, _, _, h⟩ := χ.amplify
   Finite.of_equiv _ (h.iso.some.toEquiv.trans Multiplicative.toAdd)
 
 lemma order_pos : 0 < χ.order := Nat.card_pos

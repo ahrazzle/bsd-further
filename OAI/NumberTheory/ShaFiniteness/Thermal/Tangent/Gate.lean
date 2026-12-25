@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Tangent.Rank
@@ -18,8 +19,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 namespace Bin
 variable (b : Bin D) (n : ℕ) {U : L}
@@ -119,8 +120,7 @@ lemma ν_gate (l) (hu : U ∈ D.base) :
   rw [r.val_gate n hu, b.m_gate n hu, Tan.val_top]
 
 /-- The segment is supported strictly before the probe register. -/
-def Early (I : Seg r.Tan) := ∀ b,
-  (r.raw I b).fst ∈ D.box (b.j n) ∧ (r.raw I b).snd ∈ D.box (b.j n)
+def Early (I : Seg r.Tan) := ∀ b, (r.raw I b).fst ∈ D.box (b.j n) ∧ (r.raw I b).snd ∈ D.box (b.j n)
 
 lemma eventually_early (I : Seg r.Tan) : ∀ᶠ n in atTop, r.Early n I :=
   (I.fst.depth.and I.snd.depth).mono fun _ h b => ⟨h.1 b, h.2 b⟩

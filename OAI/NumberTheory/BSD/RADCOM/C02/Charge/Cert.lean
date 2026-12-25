@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Card
 
@@ -21,8 +22,7 @@ namespace Card
 variable {K : Type} [Field K] (C : Card K)
 
 /-- Archimedean normalization, single temperature. -/
-structure Normal (σ : K →+* ℂ) (t : ℕ+) [DecidableEq C.X] [DecidableEq (C.col t)]
-    (b e : ℝ) where
+structure Normal (σ : K →+* ℂ) (t : ℕ+) [DecidableEq C.X] [DecidableEq (C.col t)] (b e : ℝ) where
   Z : C.Mat ℂ t
   V : Matrix (C.col t × C.X) (C.row t) ℂ
   R : Matrix (C.col t) (C.col t) ℂ
@@ -37,12 +37,12 @@ structure Normal (σ : K →+* ℂ) (t : ℕ+) [DecidableEq C.X] [DecidableEq (C
   triT (i j) : T i j ≠ 0 → C.a t j ≤ C.a t i
   rt : R * T = 1
   vz : V * Z = 1
-  eqn (x) : slab ((C.Y t).map σ) x =
-    slab Z x * diagonal (fun i => (exp (t * w i) : ℂ)) * R
-  lower {s d} (hs : 0 ≤ s) (hd : 0 < d) :
-    lse d (fun i => s * C.a t i) ≤ lse d (fun i => s * C.a t i + w i)
-  upper : (∀ i, w i = 0) ∨ ∃ u : ℝ, 1 ≤ u ∧
-    lse C.H (fun i => C.a t i + u * w i) - lse C.H (C.a t) + C.Δ ≤ u * C.budget
+  eqn (x) : slab ((C.Y t).map σ) x = slab Z x * diagonal (fun i => (exp (t * w i) : ℂ)) * R
+  lower {s d} (hs : 0 ≤ s) (hd : 0 < d)
+    : lse d (fun i => s * C.a t i) ≤ lse d (fun i => s * C.a t i + w i)
+  upper
+    : (∀ i, w i = 0)
+      ∨ ∃ u : ℝ, 1 ≤ u ∧ lse C.H (fun i => C.a t i + u * w i) - lse C.H (C.a t) + C.Δ ≤ u * C.budget
 
 /-- Data sufficient to certify a matrix card, not involving ledgers. -/
 structure Cert : Prop where
@@ -53,12 +53,14 @@ structure Cert : Prop where
   bounded : ∃ M : ℝ, ∀ t i, |C.a t i| ≤ M
   range (t j) : C.m t j ∈ Set.Icc 0 C.Δ
   integral (t j i) : IsIntegral ℤ (C.Y t j i)
-  clears : ∃ d : ℕ+, ∀ (t : ℕ+) [DecidableEq C.X] [DecidableEq (C.col t)],
-    ∃ V : Matrix (C.col t × C.X) (C.row t) K,
-      V * C.Y t = 1 ∧ ∀ i j, IsIntegral ℤ (d.val * V i j)
-  norm (σ : K →+* ℂ) : ∃ (b : ℝ) (e : ℕ+ → ℝ), (∀ t, 0 ≤ e t) ∧
-    Tendsto (fun t => e t / t) atTop (𝓝 0) ∧
-    ∀ (t : ℕ+) [DecidableEq C.X] [DecidableEq (C.col t)], Nonempty (C.Normal σ t b (e t))
+  clears
+    : ∃ d : ℕ+, ∀ (t : ℕ+) [DecidableEq C.X] [DecidableEq (C.col t)],
+      ∃ V : Matrix (C.col t × C.X) (C.row t) K,
+        V * C.Y t = 1 ∧ ∀ i j, IsIntegral ℤ (d.val * V i j)
+  norm (σ : K →+* ℂ)
+    : ∃ (b : ℝ) (e : ℕ+ → ℝ),
+      (∀ t, 0 ≤ e t) ∧ Tendsto (fun t => e t / t) atTop (𝓝 0)
+        ∧ ∀ (t : ℕ+) [DecidableEq C.X] [DecidableEq (C.col t)], Nonempty (C.Normal σ t b (e t))
 
 variable {C}
 
@@ -87,8 +89,7 @@ lemma pnat_upper {f : ℕ+ → ℝ} {x : ℝ} (h : Tendsto f atTop (𝓝 x)) :
   exact hM ⟨n, rfl⟩
 
 lemma pnat_top : Tendsto (fun t : ℕ+ => (t : ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop.comp (tendsto_atTop.2 fun b =>
-    (eventually_ge_atTop b.succPNat).mono fun _ h => (Nat.le_succ b).trans h)
+  tendsto_natCast_atTop_atTop.comp tendsto_PNat_val_atTop_atTop
 
 lemma Cert.col_lim (c : C.Cert) :
     Tendsto (fun t => log (Fintype.card (C.col t)) / t) atTop (𝓝 0) :=

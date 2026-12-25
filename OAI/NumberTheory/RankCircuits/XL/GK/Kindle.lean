@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Wick
@@ -18,7 +19,6 @@ open OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 
 variable {p : Primes} {N : ℕ} [NeZero N] {L : Subfield ℂ}
 variable {x : X}
-
 
 private lemma adjust {F G : Series} (hg : G ≠ 0) (e : F^p.val = G^p.val) :
     ∃ c : ℂ, F = HahnSeries.C c * G := by
@@ -70,7 +70,6 @@ private lemma hue {Y : ℂ⟦X⟧} (hx : x ≠ 0) (e : qxp x = (puff N Y)^p.val)
   change f _ = _
   rw [← coeff_map, puff_inj eq]
 
-
 variable [Candles]
 
 private lemma peel (hn : 3 ≤ N)
@@ -92,7 +91,6 @@ private lemma peel (hn : 3 ≤ N)
       rw [LaurentSeries.coeff_coe_powerSeries,coeff_mk]
   exact ⟨Y,by rw [h.reads, ey,map_pow,puff_apply]⟩
 
-
 private lemma bloom (hn : 3 ≤ N)
     (hx : Horiz (full N) p.val x) (hl : Light x) {Y}
     (e : qxp x = (puff N Y)^p.val) : ∃ A, Glow N Y A := by
@@ -110,13 +108,12 @@ private lemma bloom (hn : 3 ≤ N)
     exact (LaurentSeries.HasSumAt.C c).mul (h.sum τ) (q_ne _ _)
   · rw [h.skew _ skew_gamma rfl]
 
-
 private structure Bud (L : Subfield ℂ) (N : ℕ) (w : V p) (x : X) : Prop where
   rep : Rep p.val w x
   horiz : Horiz (full N) p.val x
   based : x ∈ based L
   light : Light x
-  shine : ∃ a ∈ L, shine x = a^p.val
+  shine : ∃ a ∈ L, shine x = a ^ p.val
 
 variable {w : V p}
 
@@ -166,7 +163,6 @@ private lemma kindle (hn : 3 ≤ N)
       HahnSeries.coeff_single_mul,sub_zero,← Nat.sub_add_cancel p.prop.pos,
       pow_succ,mul_assoc]
     exact ((isIntegral_intCast d).pow _).mul (hi _)
-
 
 open Filter Topology
 

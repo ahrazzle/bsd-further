@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Mast
@@ -8,8 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
-open scoped Performance
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 section
@@ -25,9 +24,6 @@ variable {X : H.Zone A} {f : sigX.Arr A B} {Y : H.Zone B}
   (h : SpanIso X f Y)
 
 include h
-
-lemma act {x : H.Pin o A} (m : x ∈ₕ X) : H.act f x ∈ₕ Y := by
-  rw [← h.onto]; exact Zone.act_mem_image _ m
 
 lemma lift {y : H.Pin o B} (m : y ∈ₕ Y) : ∃ x ∈ₕ X, H.act f x = y := by
   rw [← h.onto] at m; exact Zone.mem_image.mp m

@@ -10,11 +10,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Bose
 
-open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B C K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B C K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 namespace Device
 
@@ -71,12 +69,5 @@ lemma Scalar.left (h : Scalar P D a) (R) (E : Device S A) :
 
 lemma Scalar.same (h : Scalar P D a) (i : Same P D E) : Scalar P E a :=
   ⟨fun _ => by rw [← i.test,h.bill]⟩
-
-lemma Scalar.map [CommRing B] [Algebra K B] (h : Scalar P D a) (f : A →ₐ[K] B) :
-    Scalar P (D.map f) a := by
-  refine ⟨fun R => ?_⟩
-  rw [← (show Same P ((pure 1).map f) (pure 1) from
-    same_equiv (.refl _) (fun _ _ _ h => h) (fun _ => map_one f) (fun _ => rfl)).test]
-  exact h.bill (R.map fun l => l.comp f.toLinearMap)
 
 end Device

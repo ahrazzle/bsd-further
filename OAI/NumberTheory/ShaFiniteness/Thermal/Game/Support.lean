@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Game.Basic
@@ -77,15 +78,13 @@ lemma Game.exists_opt (g : Game p L) (I : Seg L) (z : ℝ) (hc : Continuous (g.o
 
 end
 
-
 section
 
 universe u
 variable [FlagTheory.{u}] {L : Type u} [RankLat L] (D : CompleteSublattice L)
 
 /-- Level projection of a cut. -/
-def projCut (x : L) (t : ℝ) : L :=
-  cut (livesProj D (indic x)) t
+def projCut (x : L) (t : ℝ) : L := cut (livesProj D (indic x)) t
 
 lemma projCut_mem {I : Seg L} (ha : I.fst ∈ D) (hb : I.snd ∈ D)
     {x : L} (hx : x ∈ I) {t : ℝ} (ht : t ∈ Ioc 0 1) :

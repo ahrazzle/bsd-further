@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,14 +10,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes
 
 variable {z : Station} (k : Setup z) {s : Slot}
-variable [Soundness]
 
 
 variable {m : Scale} (le : m ≤ k.f) (ok : s.Good m)
@@ -49,12 +46,10 @@ theorem energy_lower {Y : (z.X s).Flag} (y : Y.Fits m) :
 
 end
 
-omit [Soundness] in
 theorem energy_degree (ok : s.Good k.f) (Y : (z.X s).Flag) :
     s.mu * (k.energy s Y).val =ₐ[z.G.v] -((k.body s 0).dg Y).val := by
   unfold energy; xrtrop +cash only [ok]
 
-omit [Soundness] in
 theorem horiz_degree (ok : s.Good k.f) (Y : (z.X s).Flag) :
     s.nu * (k.hEnergy s Y).val =ₐ[z.G.v] -((k.body s 0).dg Y).val := by
   unfold hEnergy; xrtrop +cash only [ok]
@@ -63,7 +58,6 @@ namespace Sweep
 
 variable {k} {I : Deck} (q : k.Sweep I) (i : I)
 
-omit [Soundness] in
 /-- Round arbitrary input to grid without worsening either energy. -/
 theorem round {Y : q.Card i} (b : Y.box (q.wall i)) :
     ∃ T : q.Card i, T.On (q.face i).grid ∧ T.Nudged Y q.η ∧

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Play
@@ -43,11 +44,14 @@ lemma boxes_insert [DecidableEq I] (s : Finset I) (i) :
     x.boxes (insert i s) = (x.nth i).box ∪ x.boxes s := by simp [boxes]
 
 def slice (f : J ↪ I) : D.Draw (.pi fun _ : J => l) :=
-  x.pick (fun p => ⟨f p.1,p.2⟩)
+  x.pick
+    (fun p => ⟨f p.1, p.2⟩)
     (by
-      rintro ⟨i,a⟩ ⟨j,b⟩ h
-      obtain ⟨u,v⟩ := Sigma.mk.inj h
-      cases f.injective u; cases eq_of_heq v; rfl)
+      rintro ⟨i, a⟩ ⟨j, b⟩ h
+      obtain ⟨u, v⟩ := Sigma.mk.inj h
+      cases f.injective u
+      cases eq_of_heq v
+      rfl)
     (fun _ => rfl)
 
 lemma slice_nth (f : J ↪ I) (j) : (x.slice f).nth j = x.nth (f j) := rfl

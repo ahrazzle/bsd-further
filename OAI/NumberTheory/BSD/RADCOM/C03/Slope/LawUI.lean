@@ -179,9 +179,6 @@ lemma dirac {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
   of_compact (isCompact_Icc.image continuous_dirac)
     (h.mono fun _ hi ↦ mem_image_of_mem _ (abs_le.mp hi))
 
-lemma shift (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
-    UI (fun i ↦ (f i).shift (x i)) l := hf.mul (dirac h)
-
 lemma scale (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, x i ≤ C) :
     UI (fun i ↦ (f i).scale (x i)) l := by
   have H : UI (fun i ↦ (1 : SLaw).scale (max (x i) 0)) l :=

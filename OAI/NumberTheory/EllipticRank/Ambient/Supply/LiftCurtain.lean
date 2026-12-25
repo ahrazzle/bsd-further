@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Supply.Roller
@@ -13,8 +14,7 @@ namespace Rect
 
 open Frost Real NumberField Module DeskTheory Usher
 
-variable {K L J : Type} [Field K] [NumberField K] {S : Scene}
-  {P : Setup K S} {α : Type}
+variable {K L J : Type} [Field K] [NumberField K] {S : Scene} {P : Setup K S} {α : Type}
 
 local notation "D" => (finrank ℚ K : ℝ)
 local notation "C" => (D * Nat.card L)
@@ -26,14 +26,12 @@ variable {s : Stamp} {n : ℕ} {c g v top : ℝ} {u : J → ℝ}
 namespace Roller
 variable (r : Roller P L J)
 
-def output (t : r.α) (i : r.I) (σ : ΣK) : Rod K L :=
-  r.pads t i σ - form a d σ (r.rods t i)
+def output (t : r.α) (i : r.I) (σ : ΣK) : Rod K L := r.pads t i σ - form a d σ (r.rods t i)
 
 /-- Its coordinate chart. -/
 abbrev coords := r.I × ΣK × L × Arch K
 
-def value (t : r.α) (j : r.coords) : ℤ :=
-  k.coord L (r.output a d t j.1 j.2.1) j.2.2
+def value (t : r.α) (j : r.coords) : ℤ := k.coord L (r.output a d t j.1 j.2.1) j.2.2
 
 lemma output_eq {t t'} (h : ∀ j, r.value a d k t j = r.value a d k t' j) :
     r.output a d t = r.output a d t' :=
@@ -55,8 +53,10 @@ lemma card_coords : (Nat.card r.coords : ℝ) = Nat.card r.I * (C * D) := by
 end Roller
 
 /-- Roller setting for a stamp, columns and denominator. -/
-structure Loom (P : Setup K S) (k : Kit K) (s : Stamp) (n : ℕ) (c g : ℝ) (u : J → ℝ) (v top : ℝ)
-    (a : Cols K L J) (d : 𝓞 K) extends Roller P L J where
+structure Loom
+    (P : Setup K S) (k : Kit K) (s : Stamp) (n : ℕ) (c g : ℝ) (u : J → ℝ) (v top : ℝ)
+    (a : Cols K L J) (d : 𝓞 K)
+    extends Roller P L J where
   room : Room a d u v top
   ample : g ≤ curtain k J top g
   ready : toRoller.Ready k s n c g u v (curtain k J top g)
@@ -90,8 +90,7 @@ lemma diameter (t t') (j : r.toRoller.coords) :
   apply exp_le_exp.mpr
   linarith
 
-def supplement (m : ℕ) t j :=
-  chunk m (W+exp (-g)) (r.coord t j)
+def supplement (m : ℕ) t j := chunk m (W + exp (-g)) (r.coord t j)
 
 lemma det {m} (hm : 0 < m) {t t'} (e : r.supplement m t = r.supplement m t')
     (h : ∀ j, (r.coord t j : ZMod m) = r.coord t' j) : r.z t = r.z t' :=
@@ -105,8 +104,7 @@ lemma supply (m : ℕ) (h : g ≤ W - log m) :
   rw [← r.toRoller.card_coords]
   exact chunk_cost _ _ h _
 
-def gap : ℝ :=
-  C*D*(W + 2*exp (-g)) - r.x.H r.z / Nat.card r.I
+def gap : ℝ := C * D * (W + 2 * exp (-g)) - r.x.H r.z / Nat.card r.I
 
 lemma gap_nonneg : 0 ≤ r.gap := by
   rw [gap, sub_nonneg, div_le_iff₀' (Nat.cast_pos.mpr Nat.card_pos),← mul_assoc]
@@ -126,8 +124,9 @@ def load : Batch P k n s a d u v where
   tag i := by
     intro σ j
     let m := hue P n s σ
-    have pad := m.carry (show m.check _ _ from r.ready.tag i σ j)
-      (r.readout.kernel.carry.comp (fun t => r.pads t i σ j))
+    have pad :=
+      m.carry (show m.check _ _ from r.ready.tag i σ j)
+        (r.readout.kernel.carry.comp (fun t => r.pads t i σ j))
     have erased := r.readout.kernel.vanish.comp (fun z => z i σ j)
     have tag := m.sub pad (m.vanish erased)
     change m.check r.readout.k (fun t => form a d σ (r.rods t i) j)

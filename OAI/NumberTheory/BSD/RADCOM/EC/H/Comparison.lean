@@ -12,7 +12,6 @@ Naturality for refinements, bundle morphisms, pullbacks and base change.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -20,10 +19,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Cech
 
@@ -113,8 +111,7 @@ end
 
 theorem toH_bijective (h : Atlas T) (n : ℕ) : Bijective (toH V T n) := by
   have := h.admissible
-  exact (toH_bijective_iff h.toBasicCover).mpr
-    (ref_bijective_inr_atlas V h (basic_fam X) n)
+  exact (toH_bijective_iff h.toBasicCover).mpr (ref_bijective_inr_atlas V h (basic_fam X) n)
 
 /-- The comparison is an isomorphism on every atlas. -/
 def toHEquiv (h : Atlas T) (n : ℕ) : HC V T n ≃ₗ[A] V.H n :=
@@ -129,14 +126,17 @@ lemma exactOn_iff (h : Atlas T) {U : X.Sub} (hu : U.Basic) :
     ExactOn V T U ↔ (V.pull U.ι).Acyclic :=
   exactCover_iff (atlas_pull h hu.chartAffine)
 
-/-- Acyclic-cover theorem: comparison is an isomorphism if there is
-no positive (intrinsic) cohomology on the intersections. -/
-theorem toH_bijective_of_acyclic [X.Admissible] (h : BasicCover T)
-    (k : ∀ {d} (w : Word ι (d+1)), (V.pull (meet T w).ι).Acyclic)
-    (n : ℕ) : Bijective (toH V T n) :=
-  (toH_bijective_iff h).mpr <|
-    ref_bijective_inr V h (basic_fam X)
-      (fun w => (exactOn_iff (atlas_fam X) (basic_meet h.basic w)).mpr (k w)) n
+/--
+Acyclic-cover theorem: comparison is an isomorphism if there is
+no positive (intrinsic) cohomology on the intersections.
+-/
+theorem toH_bijective_of_acyclic
+    [X.Admissible]
+    (h : BasicCover T) (k : ∀ {d} (w : Word ι (d + 1)), (V.pull (meet T w).ι).Acyclic) (n : ℕ)
+    : Bijective (toH V T n) :=
+  (toH_bijective_iff h).mpr <| ref_bijective_inr V h (basic_fam X)
+    (fun w => (exactOn_iff (atlas_fam X) (basic_meet h.basic w)).mpr (k w))
+    n
 
 end Cech
 end OAI.NumberTheory.BSD.RADCOM.AG

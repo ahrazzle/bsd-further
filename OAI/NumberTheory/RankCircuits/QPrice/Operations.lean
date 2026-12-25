@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Diagonal
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 variable {X : Type} [Finite X]
 
@@ -26,11 +26,10 @@ def pull : QPrice S' v na k where
   val_eq_bot := p.val_eq_bot
   val_tmul := by intros; rw [Layout.map_prod, p.val_tmul]
   val_smul := by intros; rw [p.val_smul]
-  mono_kernel hf hi h :=
-    p.mono_kernel (by rw [← Layout.map_prod]; exact hf.map f) hi h
+  mono_kernel hf hi h := p.mono_kernel (by rw [← Layout.map_prod]; exact hf.map f) hi h
   binary s hs := by
     classical
-    obtain ⟨c,h⟩ := p.binary (s.image f) (hs.image f)
+    obtain ⟨c, h⟩ := p.binary (s.image f) (hs.image f)
     refine ⟨c, fun L hL => h (L.map f) ?_⟩
     rw [L.supp_map, Finset.coe_image]
     exact Set.image_mono hL
@@ -64,15 +63,15 @@ section
 
 variable {r : ℝ}
 
-def scale (hr : 0 ≤ r) : QPrice S v na (r*k) where
+def scale (hr : 0 ≤ r) : QPrice S v na (r * k) where
   val L T := scaleBot r (p.val L T)
   val_eq_bot := scaleBot_eq_bot.trans p.val_eq_bot
   val_tmul := by intros; rw [p.val_tmul, scaleBot_add]
   val_smul := by intros; rw [p.val_smul, scaleBot_add, scaleBot_scaleBot]
   mono_kernel hf hi h := scaleBot_mono hr (p.mono_kernel hf hi h)
   binary s hs := by
-    obtain ⟨c,h⟩ := p.binary s hs
-    refine ⟨r*c, fun L hL T U => ?_⟩
+    obtain ⟨c, h⟩ := p.binary s hs
+    refine ⟨r * c, fun L hL T U => ?_⟩
     rw [← scaleBot_coe, ← (scaleBot_mono hr).map_max, ← scaleBot_add]
     exact scaleBot_mono hr (h L hL T U)
 
@@ -83,7 +82,7 @@ lemma scale_val (L : Layout S X) (T) :
 
 lemma scale_real (L : Layout S X) (T) :
     (p.scale hr).real L T = r * p.real L T := by
-  unfold real
+  unfold PriceCore.real
   rw [scale_val]
   cases p.val L T
   · exact (mul_zero _).symm

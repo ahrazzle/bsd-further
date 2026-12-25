@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Dial
@@ -10,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 
 open Square NSA Growth
 open scoped Igneous
-
-set_option synthInstance.maxSize 4096
 
 variable (C : Cabinet)
 
@@ -72,7 +71,7 @@ private theorem listed (x : C.Loop) (n : ℕˢ) (i : tickets n) :
 private theorem tickets_card (n : ℕˢ) :
     (hcard (tickets n) : ℝˢ) = (n+1 : ℝˢ)*2 := by standardize; simp
 
-variable {C} [PlaceAPI]
+variable {C}
   {s : Slot} {X : (C.z.X s).Flag} {r g : Scale}
   {x y : C.Loop} {u : C.Line} {n m : ℕˢ}
 

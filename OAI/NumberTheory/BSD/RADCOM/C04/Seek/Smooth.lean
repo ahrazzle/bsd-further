@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.SmoothDef
 public import OAI.NumberTheory.BSD.RADCOM.ALE
-import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -128,16 +129,8 @@ private lemma sweep_exp (hb : 0 < b) (p : ℝ) :
 private lemma factor_tendsto :
     Tendsto factor atTop (𝓝 1) := by
   have h : Tendsto (fun b : ℕ => (1/(b:ℝ))/(exp (1/b)-1)) atTop (𝓝 1) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-      (g := fun b : ℕ => exp (-(1/(b:ℝ)))) _ tendsto_const_nhds
-    · filter_upwards [eventually_gt_atTop 0] with b hb
-      rw [le_div_iff₀ (sub_pos.mpr (one_lt_exp_iff.mpr (by positivity))),
-          mul_sub, ← exp_add, neg_add_cancel, exp_zero, mul_one]
-      linarith only [add_one_le_exp (-(1/(b:ℝ)))]
-    · filter_upwards [eventually_gt_atTop 0] with b hb
-      exact (div_le_one (sub_pos.mpr (one_lt_exp_iff.mpr (by positivity)))).mpr
-        (le_sub_iff_add_le.mpr (add_one_le_exp _))
-    · simpa using ((tendsto_const_nhds (x := 1)).div_atTop tendsto_natCast_atTop_atTop).neg.rexp
+    simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using
+      (((hasDerivAt_exp 0).hasFDerivAt.lim_real 1).inv₀ (by simp)).comp tendsto_natCast_atTop_atTop
   unfold factor
   simpa using ((tendsto_const_nhds (x := (1:ℝ))).sub
     (tendsto_exp_neg_atTop_nhds_zero.comp tendsto_natCast_atTop_atTop)).mul h

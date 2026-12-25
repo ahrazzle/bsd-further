@@ -10,7 +10,6 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.SLaw
 open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology
 
 variable (a b : SLaw) {s t : ℝ}
 
@@ -59,6 +58,9 @@ lemma call_mul_int (t) : Integrable (fun x ↦ b.call (t - x)) a.μ := by
 lemma put_mul (t) : (a * b).put t = ∫ x, b.put (t - x) ∂a.μ := by
   rw [put, a.integral_mul_iter b ((a * b).put_int t)]
   simp only [put, ← sub_sub]
+
+lemma put_mul_int (t) : Integrable (fun x ↦ b.put (t - x)) a.μ := by
+  simpa only [put, ← sub_sub] using (a.prod_int b ((a * b).put_int t)).integral_prod_left
 
 lemma call_mul_le (s t) :
     (a * b).call (s + t) ≤ a.call s * b.mass + a.mass * b.call t := by
@@ -135,12 +137,18 @@ lemma mul_right (h : a.CallLE b) (c : SLaw) : (a * c).CallLE (b * c) := by
 
 end CallLE
 
+lemma PutLE.mul_left {a b : SLaw} (h : a.PutLE b) (c : SLaw) : (c * a).PutLE (c * b) := by
+  intro t; rw [put_mul, put_mul]
+  exact integral_mono (c.put_mul_int ..) (c.put_mul_int ..) (fun _ ↦ h _)
+
 namespace PutLE
 variable {a b : SLaw} {c d : SLaw}
 
 lemma rfl : a.PutLE a := fun _ ↦ le_rfl
 lemma trans (h : a.PutLE b) (h' : b.PutLE c) : a.PutLE c :=
   fun _ ↦ le_trans (h _) (h' _)
+lemma mul_right (h : a.PutLE b) (c : SLaw) : (a * c).PutLE (b * c) := by
+  rw [mul_comm a, mul_comm b]; exact h.mul_left _
 
 end PutLE
 
@@ -149,9 +157,6 @@ variable {a b}
 
 lemma CallLE.reflect (h : a.CallLE b) : a.reflect.PutLE b.reflect := by
   intro t; simpa only [put_reflect] using h (-t)
-lemma PutLE.reflect (h : a.PutLE b) : a.reflect.CallLE b.reflect := by
-  intro t; simpa only [call_reflect] using h (-t)
-
 lemma callLE_iff_putLE (hm : a.mass = b.mass) (hM : a.moment = b.moment) :
     a.CallLE b ↔ a.PutLE b := by
   unfold CallLE PutLE
@@ -173,9 +178,6 @@ lemma CallLE.moment (h : a.CallLE b) (hm : a.mass = b.mass) : a.moment ≤ b.mom
   rw [hm] at this
   linarith [h t, b.parity t]
 
-lemma PutLE.mass (h : a.PutLE b) : a.mass ≤ b.mass := by
-  simpa using h.reflect.mass
-
 end
 
 @[simp] lemma mass_shift (s) : (a.shift s).mass = a.mass := by simp [shift]
@@ -189,11 +191,7 @@ end
 @[simp] lemma shift_zero : a.shift 0 = a := by simp [shift]
 @[simp] lemma shift_shift (s t) : (a.shift s).shift t = a.shift (s + t) := by
   simp [shift, mul_assoc]
-
 @[simp] lemma μ_shift (t) : (a.shift t).μ = a.μ.map (· + t) := Measure.conv_dirac ..
-
-instance : NoZeroDivisors SLaw where
-  eq_zero_or_eq_zero_of_mul_eq_zero h := by simpa using congrArg mass h
 
 lemma scale_mul_scale {s t : ℝ} (h : 0 ≤ s) :
     a.scale s * b.scale t = (a * b).scale (s * t) := by

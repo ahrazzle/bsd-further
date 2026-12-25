@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Ceiling
@@ -200,8 +201,7 @@ structure Optimal (H : P.Hull) (x : H.L) (d : Form v) : Prop where
 
 open Classical in
 /-- The degree: choose a trace optimum. Only used on regular cuts. -/
-def degree (H : P.Hull) (x : H.L) : Form v :=
-  if h : ∃ d, H.Optimal x d then h.choose else 0
+def degree (H : P.Hull) (x : H.L) : Form v := if h : ∃ d, H.Optimal x d then h.choose else 0
 
 include h
 
@@ -230,7 +230,7 @@ lemma Optimal.near (hx : H.Optimal x d) {r : ℝ} (hr : Form.dot 1 d < r) :
     ∀ᶠ y in 𝓝 x, ∀ m, H.Limits y m → Form.dot 1 m ≤ r := by
   by_contra! w
   obtain ⟨u, hu, he⟩ := ultra w
-  obtain ⟨m, hm⟩ := pick he
+  obtain ⟨m, hm⟩ := he.choice
   have high : ∀ᶠ y in (u : Filter H.L), r ≤ Form.dot 1 (m y) := hm.mono fun _ hy => hy.2.le
   obtain ⟨a, ha, ht⟩ := H.extract_trace h (tendsto_id'.mpr hu)
     (hm.mono fun _ hy => hy.1) high
@@ -239,11 +239,14 @@ lemma Optimal.near (hx : H.Optimal x d) {r : ℝ} (hr : Form.dot 1 d < r) :
 
 omit h
 
-/-- Best-degree property: uniform upper semicontinuity on all limiting degrees,
-relative to the value of our chosen degree at any regular cut. -/
+/--
+Best-degree property: uniform upper semicontinuity on all limiting degrees,
+relative to the value of our chosen degree at any regular cut.
+-/
 structure Best (H : P.Hull) : Prop extends O.Basic where
-  near {x : H.L} : H.Regular x → ∀ {ε : ℝ}, 0 < ε →
-    ∀ᶠ y in 𝓝 x, ∀ m, H.Limits y m → m ≤ H.degree x + ε • (1 : Form v)
+  near {x : H.L}
+    : H.Regular x
+      → ∀ {ε : ℝ}, 0 < ε → ∀ᶠ y in 𝓝 x, ∀ m, H.Limits y m → m ≤ H.degree x + ε • (1 : Form v)
 
 namespace Best
 

@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Interval
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Clamped
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Indic
@@ -91,28 +92,6 @@ lemma restrict_le_of_clamp (hk : k.Feasible)
     (hk.restrict_le_clampCharge ne t n).trans (sub_le_sub_right (hle n hn _) _)
 
 end Weak
-
-lemma Feasible.H_interval_score (h : d.Feasible)
-    (ha : d.Reg a) (hab : a ≤ b) (t : ℝ) :
-    (d.interval a b).H t = (d.restrict (· ∈ Icc a b)).H t - d.score t a := by
-  let : Fact (a ≤ b) := ⟨hab⟩
-  obtain ⟨B,hB⟩ := h.bdd
-  have h₁ : (d.interval a b).Feasible :=
-    { nonempty := ⟨⊥,ha⟩
-      bdd := ⟨B - d.deg a, fun _ hx => sub_le_sub_right (hB hx) _⟩ }
-  have h₂ := h.restrict (r := (· ∈ Icc a b)) ⟨a,ha,le_rfl,hab⟩
-  have e (x : Icc a b) :
-      (d.interval a b).score t x =
-        (d.restrict (· ∈ Icc a b)).score t x - d.score t a := by
-    simp only [score, deg_interval, deg_restrict, len_Icc]
-    ring
-  refine eq_of_forall_ge_iff (fun c => ?_)
-  rw [sub_le_iff_le_add, h₁.H_le_iff, h₂.H_le_iff]
-  constructor
-  · rintro h' x ⟨hx,hix⟩
-    exact sub_le_iff_le_add.mp ((e ⟨x,hix⟩).ge.trans (h' ⟨x,hix⟩ hx))
-  · intro h' x hx
-    exact (e x).le.trans (sub_le_iff_le_add.mpr (h' x ⟨hx,x.2⟩))
 
 lemma H_restrict_singleton (ha : d.Reg a) (t : ℝ) :
     (d.restrict (· ∈ Icc a a)).H t = d.score t a := by

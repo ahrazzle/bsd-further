@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.PrimeHat
@@ -18,11 +19,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 namespace GL2
 
@@ -33,8 +30,7 @@ def dial : Rˣ →* GL2 R where
   toFun u := diagA u * diagD (u⁻¹)
   map_one' := by simp
   map_mul' a b := by
-    rw [mul_inv, map_mul,map_mul, mul_assoc, ← mul_assoc (diagA b),
-      (commute_diagA_diagD ..).eq]
+    rw [mul_inv, map_mul, map_mul, mul_assoc, ← mul_assoc (diagA b), (commute_diagA_diagD ..).eq]
     simp [mul_assoc]
 
 variable (u v : Rˣ)
@@ -119,8 +115,7 @@ section
 variable {X : Type*} [MulAction GA X]
 
 /-- Local SL-invariance. -/
-def SLFixed (x : X) : Prop :=
-  ∀ g : Gq q, g.det = 1 → hereG q g • x = x
+def SLFixed (x : X) : Prop := ∀ g : Gq q, g.det = 1 → hereG q g • x = x
 
 variable {q} {x : X}
 

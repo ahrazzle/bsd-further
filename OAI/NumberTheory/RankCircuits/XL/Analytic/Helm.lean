@@ -60,7 +60,7 @@ lemma sight : ∃ τ, Transcendental ℚ (j τ) ∧ ∃ ι : Xcyc →+* ℂ,
     by_contra! h
     have := Complex.ofReal_injective.uncountable
     exact Set.not_countable_univ ((Algebraic.countable ℚ ℂ).mono (fun a _ => not_not.mp (h a)))
-  obtain ⟨τ,rfl⟩ := j_surj a
+  obtain ⟨τ,rfl⟩ := surj_j a
   choose r hr using fun x => spot_residue (spot_cyc ha x)
   have hv := spot_place τ
   have un {x c} (h : spot τ ((x : Xcyc) - constX c) < 1) : r x = c :=
@@ -95,8 +95,7 @@ open OAI.NumberTheory.Transcendence (tatePeriod tatePeriod_ne_zero)
 structure WeightField (ι : Xcyc →+* ℂ) (τ : ℍ) (a : ℂ) : Prop where
   transcendental : Transcendental ℚ (j τ)
   ne : a ≠ 0
-  sweep {N : ℕ} [NeZero N] (k : ℕ) {f} (hf : Wired N cycConst k f) :
-    f τ / a ^ k ∈ ι.fieldRange
+  sweep {N : ℕ} [NeZero N] (k : ℕ) {f} (hf : Wired N cycConst k f) : f τ / a ^ k ∈ ι.fieldRange
 
 lemma weight_field : ∃ ι τ a, WeightField ι τ a := by
   obtain ⟨τ,ht,ι,hι⟩ := sight
@@ -113,10 +112,8 @@ structure Fleet (ι : Xcyc →+* ℂ) (T : EC.Theta) : Prop where
   transcendental : Transcendental ℚ (pairJ T.pair)
   a : T.A ∈ ι.fieldRange
   b : T.B ∈ ι.fieldRange
-  coords {N : ℕ} [NeZero N] (P : Col N) :
-    T.x (EC.Grid.pair P) ∈ ι.fieldRange ∧ T.y (EC.Grid.pair P) ∈ ι.fieldRange
-
-open PeriodPair
+  coords {N : ℕ} [NeZero N] (P : Col N)
+    : T.x (EC.Grid.pair P) ∈ ι.fieldRange ∧ T.y (EC.Grid.pair P) ∈ ι.fieldRange
 
 lemma fleet : ∃ ι T, Fleet ι T := by
   obtain ⟨ι,τ,a,h⟩ := weight_field
@@ -210,8 +207,5 @@ lemma generic_of_fleet : Generic where
       exact h.inject E b n
 
 end FieldChart
-
-theorem generic [OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted] : Generic :=
-  FieldChart.generic_of_fleet
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

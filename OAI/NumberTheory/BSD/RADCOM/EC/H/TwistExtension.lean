@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
@@ -10,15 +11,14 @@ import OAI.NumberTheory.BSD.RADCOM.EC.H.KoszulSections
 /-! Lifting and extending bundle maps after a high twist. -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
 open Bundle Filter
 
 variable {A : Type} [CommRing A] {X : Space A}
-variable {a b c : Type} [Fintype a] [DecidableEq a]
-  [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
+variable
+  {a b c : Type} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
   {U : Bundle X a} {V : Bundle X b}
 
 namespace Line.Polar

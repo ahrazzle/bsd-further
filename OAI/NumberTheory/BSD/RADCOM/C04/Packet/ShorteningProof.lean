@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
@@ -22,26 +23,31 @@ namespace OAI.NumberTheory.BSD.RADCOM.PacketRF
 open Sheet WallDom
 variable {E : Curve}
 
-/-- One label's worth of packet cuts through all valid widths, with the
+/--
+One label's worth of packet cuts through all valid widths, with the
 determinant shape shifted along a ray. Actually we assume all dyadic
-labels at once to derive their lengths from fan axioms. -/
-structure Strand {C : Sheet} (Z : WallRep C ℤ) (ℓ : C.LocLen)
-    (s : Finset ℕ) (κ : ℝ) (v : QRow ℕ) (U : HMat ℕ → E.dyadic → ℝ → C.Cut) :
-    Prop extends Z.IsDet (.rat s) ℓ s κ where
+labels at once to derive their lengths from fan axioms.
+-/
+structure Strand
+    {C : Sheet} (Z : WallRep C ℤ) (ℓ : C.LocLen)
+    (s : Finset ℕ) (κ : ℝ) (v : QRow ℕ) (U : HMat ℕ → E.dyadic → ℝ → C.Cut)
+    : Prop
+    extends Z.IsDet (.rat s) ℓ s κ where
   ray : (rat s).Ray v
   le {A} : (rat s).Valid A → ∀ g b, U A g b ≤ (Z.X A).full
-  fan {A} : (rat s).Valid A → A.PosDefOn s →
-    IsFan ⊥ (Z.X A).full (A.span s v) (U A)
-  map {A} {k : Wall ℤ} : (rat s).Valid A → (rat s).Step k → ∀ g b,
-    (Z.d k A).map (U A g b) ≤ U (A + k.wt) g b
-  inf {A t} : (rat s).Valid A → A.PosDefOn s → RatReal t → 0 ≤ t → t ≤ A.span s v →
-    ∀ g, U A g (A.span s v - t) ⊓ (Z.into ⟨v,0,t⟩ A).im = ⊥
+  fan {A} : (rat s).Valid A → A.PosDefOn s → IsFan ⊥ (Z.X A).full (A.span s v) (U A)
+  map {A} {k : Wall ℤ}
+    : (rat s).Valid A → (rat s).Step k → ∀ g b, (Z.d k A).map (U A g b) ≤ U (A + k.wt) g b
+  inf {A t}
+    : (rat s).Valid A → A.PosDefOn s → RatReal t → 0 ≤ t → t ≤ A.span s v
+      → ∀ g, U A g (A.span s v - t) ⊓ (Z.into ⟨v, 0, t⟩ A).im = ⊥
 
 variable {s : Finset ℕ} {A : HMat ℕ} {v : QRow ℕ} {t : ℝ}
 namespace Strand
-variable {C : Sheet} {Z : WallRep C ℤ} {ℓ : C.LocLen} {κ : ℝ}
-    {U : HMat ℕ → E.dyadic → ℝ → C.Cut}
-    [ℓ.Strict] (h : Strand Z ℓ s κ v U) (a : (rat s).Valid A)
+variable
+  {C : Sheet} {Z : WallRep C ℤ} {ℓ : C.LocLen} {κ : ℝ} {U : HMat ℕ → E.dyadic → ℝ → C.Cut}
+  [ℓ.Strict]
+  (h : Strand Z ℓ s κ v U) (a : (rat s).Valid A)
 include h a
 
 lemma rank (g b) :
@@ -138,8 +144,10 @@ end Strand
 variable {W : Coh} {P : GoodSet} {c : ℝ}
 
 section
-variable [W.Zonal] [W.RRegular P] {q : PacketRF W P E}
-    (h : q.Core s c) (hv : PacketRow s v) (B : Box) (w : ℝ)
+variable
+  [W.Zonal] [W.RRegular P]
+  {q : PacketRF W P E} (h : q.Core s c)
+  (hv : PacketRow s v) (B : Box) (w : ℝ)
 include h hv
 
 lemma generic :
@@ -174,36 +182,35 @@ end
 
 public theorem shortening [WallTheory] : Shortening where
   shorten h a hv r ht B w g b := (generic h hv B w).comap a r ht g b
-  shorten_spec h a hv r ht hp hd B w g b := by
-    simpa only [WallRep.map_d, Coh.arr_localV] using
-      (special h hv B w hp hd).comap a r ht g b
   through h hv hb B w g := by
     rename_i b
     have z := generic h hv B w
     have st := z.strip g b
-    refine ⟨_, _, z.laws.sub (axes_closed ..) st.toSubsys,
-      st.cover z.toIsDet (axes_on ..), ?_, st.incl z.typed,
-      fun _ a => Ob.im_incl (st.le a)⟩
+    refine ⟨
+      _,
+      _,
+      z.laws.sub (axes_closed ..) st.toSubsys,
+      st.cover z.toIsDet (axes_on ..),
+      ?_,
+      st.incl z.typed,
+      fun _ a => Ob.im_incl (st.le a)
+    ⟩
     intro A a
     rw [WallRep.sub_X, Ob.rk_sub (st.le a), ← sub_eq_neg_add]
     simpa only [max_eq_left hb] using! st.len a
   detect {W} _ {P} _ {_ _ _} _ {m s _ _ _ _ _ _} h M a hv hH hS pen B w g b := by
     have z := generic h hv B w
     have pc := markClosed_rat false (Finset.Subset.refl s)
-    exact (z.strip g b).detect (m := m.map (W.gv P (.slot B w)))
-      z.toIsDet (axes_on ..) pc (markSteps_axes ..)
-      (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed)
-      (M.cover.map _)
+    exact (z.strip g b).detect (m := m.map (W.gv P (.slot B w))) z.toIsDet (axes_on ..) pc
+      (markSteps_axes ..) (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed) (M.cover.map _)
       (fun _ _ _ x y f => M.map_cut x y f hv trivial ..)
       a hH hS pen
-  detect_spec {W} _ {P} _ {_ _ _} _ {m s _ _ _ _ _ _} {p d}
-      h M a hv hH hS pen hp hd B w g b := by
+  detect_spec {W} _ {P} _ {_ _ _} _ {m s _ _ _ _ _ _} {p d} h M a hv hH hS pen hp hd B w g b := by
     have z := special h hv B w hp hd
     have pc := markClosed_rat false (Finset.Subset.refl s)
     simpa only [MarkMap.map_apply, W.arr_localV] using
-      (z.strip g b).detect (m := m.map (W.localV P (.slot B w) (W.place p) d))
-        z.toIsDet (axes_on ..) pc (markSteps_axes ..)
-        (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed)
+      (z.strip g b).detect (m := m.map (W.localV P (.slot B w) (W.place p) d)) z.toIsDet
+        (axes_on ..) pc (markSteps_axes ..) (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed)
         (M.cover.map _)
         (by
           intro _ _ _ x y f

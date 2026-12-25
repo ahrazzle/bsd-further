@@ -156,8 +156,7 @@ protected lemma one : IsInk (1 : QL p) := (ink p).range.one_mem
 
 end IsInk
 
-def MatRed (X : Mat (QL p)) (A : Mat (ZMod p)) : Prop :=
-  ∀ i j, Reduces (X i j) (A i j)
+def MatRed (X : Mat (QL p)) (A : Mat (ZMod p)) : Prop := ∀ i j, Reduces (X i j) (A i j)
 
 namespace MatRed
 

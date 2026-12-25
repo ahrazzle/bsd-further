@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.Defs
@@ -28,19 +29,5 @@ def Grid.EvalShape (A : Atlas I Λ) (x : I → ℤ)
 def evalScore [C.Length] [C.Complete]
     (h : ℕ) (c : V.Col) (X : c.total.Lat) (P : F V.Lat) : ℝ :=
   pair (pushF c.rep P) (indic X) - h * pair P (indic ⊤)
-
-class SectionEval : Prop where
-  criterion
-    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-    (g : Grid V I Λ) (A : Atlas I Λ)
-    (P : F V.Lat) (b : (I → ℤ) → ℝ)
-    (test : ∀ (x : I → ℤ) (h : ℕ) (c : V.Col) [Nonempty c.I] (X : c.total.Lat),
-      g.EvalShape A x h c X →
-      (∀ Q, (g.dLat A).Adm Q →
-        ((1 : Beta).sq (fun i ↦ x i)).dot ((g.dLat A).fd Q) ≤ evalScore h c X Q) →
-      b x ≤ evalScore h c X P) :
-    (g.dLat A).Adm P ∧ ∀ x : I → ℤ,
-      b x ≤ ((1 : Beta).sq (fun i ↦ x i)).dot ((g.dLat A).fd P)
 
 end OAI.NumberTheory.BSD.RADCOM.C11

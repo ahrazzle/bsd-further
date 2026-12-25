@@ -25,8 +25,7 @@ def rp : Place K → RP
   | .fin v => some v.1
 
 /-- Keep the prime and embedding explicit when comparing the two absolute values. -/
-def finiteAV (p : Nat.Primes) (σ : FinEmb K p) : AV K (some p) :=
-  Emb.av σ
+def finiteAV (p : Nat.Primes) (σ : FinEmb K p) : AV K (some p) := Emb.av σ
 
 lemma finiteAV_abs (p : Nat.Primes) (σ : FinEmb K p) :
     (finiteAV p σ).abs = (Place.fin ⟨p, σ⟩).abs := by
@@ -123,7 +122,7 @@ def principal (x : KB) : Bill where
   fn _ v := log (v.abs x)
   cofinite := cofinite_log_abs x
   field := by
-    obtain ⟨F,hx⟩ := NF.exists_mem x
+    obtain ⟨F, hx⟩ := NF.exists_mem x
     exact ⟨F, fun _ _ _ h => congrArg log (AV.restr_eq_iff.mp h x hx)⟩
 
 @[simp] lemma principal_apply (x : KB) (v : Abs r) : principal x v = log (v.abs x) := rfl
@@ -134,7 +133,6 @@ lemma over_principal (hx : x ∈ F) : (principal x).Over F :=
   fun _ _ _ h => congrArg log (AV.restr_eq_iff.mp h x hx)
 
 @[simp] lemma principal_zero : principal 0 = 0 := by ext; simp
-@[simp] lemma principal_inv (x : KB) : principal x⁻¹ = -principal x := by ext; simp
 
 @[simp] lemma deg_principal (x : KB) : (principal x).deg = 0 := by
   obtain ⟨F,hx⟩ := NF.exists_mem x

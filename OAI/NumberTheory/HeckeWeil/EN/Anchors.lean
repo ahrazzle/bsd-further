@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Frame
 public import OAI.NumberTheory.HeckeWeil.EN.Geometry
 public import OAI.NumberTheory.HeckeWeil.G.Center
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -149,14 +149,5 @@ lemma fits {x : W (r A)} (hx : D.Fits x) : D'.Fits (j.i x) := by
   exact hx.defect t
 
 end AnchorInc
-
-/-- Decode a smaller anchored geometry. -/
-def Decode.pull [CompleteCat W] {G : Geo s} (d : Decode D' G) (j : AnchorInc D D') :
-    Decode D G where
-  get x := d.get (j.i x)
-  anchor A t := by rw [j.line, d.anchor]
-  act g _ hx := by rw [j.act g hx.center, d.act g (j.fits hx)]
-  ten hx hy := by rw [j.ten hx.center hy.center, d.ten (j.fits hx) (j.fits hy)]
-  dist hx hy := by rw [d.dist (j.fits hx) (j.fits hy), j.dist hx.center hy.center]
 
 end OAI.NumberTheory.HeckeWeil.Ent

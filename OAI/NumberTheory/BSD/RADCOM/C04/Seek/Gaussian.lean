@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.ShapeLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Plane
 public import OAI.NumberTheory.HeckeWeil.M.Scan
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 
 /-!
 # Gaussian planes and spike probabilities
@@ -45,7 +46,6 @@ lemma read_cluster {c} (hc : s.Legal c) :
   obtain ⟨A,flt,r⟩ := h.flat hc
   obtain ⟨M,rfl⟩ := h.link.gauss.plane flt
   exact ⟨M,r⟩
-
 
 variable {M : s.Model} {a f : s.A.X}
 
@@ -106,7 +106,7 @@ variable {z : ℝ}
 lemma exp_half_le :
     exp (-(T g s.n ^ 2) / 2) ≤ 4 * T g s.n * s.q := by
   rw [Play.q, q0, dens_eq]
-  money only [h.Tp]
+  lcash only [h.Tp, Real.two_le_pi, Real.pi_le_four]
 
 /-- Windowed estimates. -/
 lemma tz_sq (z : ℝ) :
@@ -118,7 +118,7 @@ lemma tz_sq (z : ℝ) :
 
 lemma tz_lo (hz : Window s.n z) : T g s.n / 2 ≤ tz g s.n z := by
   unfold tz
-  pmoney h only [hz]
+  lcash only [h.huge, h.g_le, h.T_lo, h.T_hi, h.N_lo, hz] unfold [Window]
 
 lemma tz_pos (hz : Window s.n z) : 0 < tz g s.n z :=
   (half_pos h.Tp).trans_le (h.tz_lo hz)
@@ -126,18 +126,18 @@ lemma tz_pos (hz : Window s.n z) : 0 < tz g s.n z :=
 lemma exp_tz (hz : Window s.n z) :
     exp (-(tz g s.n z ^ 2) / 2) ≤ s.q * T g s.n * N s.n ^ (0.002:ℝ) := by
   rw [h.tz_sq]
-  pmoney h only [hz, h.exp_half_le]
+  lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, hz, h.exp_half_le] unfold [Window]
 
 lemma dens_tz (hz : Window s.n z) :
     dens (tz g s.n z) ≤ s.q * T g s.n * N s.n ^ (0.002:ℝ) := by
   apply le_trans _ (h.exp_tz hz)
   rw [dens_eq]
-  money only
+  lcash only [Real.pi_pos, Real.two_le_pi, Real.pi_le_four]
 
 lemma tail_tz (hz : Window s.n z) :
     tail (tz g s.n z) ≤ s.q * N s.n ^ (0.003:ℝ) := by
   apply (tail_upper (h.tz_pos hz)).trans
-  pmoney h only [h.tz_lo hz, h.dens_tz hz]
+  lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.tz_lo hz, h.dens_tz hz] unfold [Window]
 
 lemma hit_le (ha : s.IsSmall a) (hz : Window s.n z) :
     len (s.hit z a) ≤ s.q * N s.n ^ (0.003:ℝ) :=
@@ -151,9 +151,12 @@ lemma mills_tz (hz : Window s.n z) :
     rw [div_le_div_iff₀ h.Tp (by positivity)]
     have e : tz g s.n z - T g s.n ≤ 1 := by
       unfold tz
-      pmoney h only [hz]
+      lcash only [h.huge, h.g_le, h.T_lo, h.T_hi, h.N_lo, hz] unfold [slack, Window]
     have b : tz g s.n z + 1 ≤ slack s.n * (tz g s.n z ^ 2 + 1) := by
-      pmoney h only [h.tz_lo hz]
+      have a : 2 ≤ slack s.n * tz g s.n z := by
+        lcash only [h.tz_lo hz, h.T_lo, h.N_huge] unfold [slack]
+      have b : 1 ≤ tz g s.n z := by lcash only [h.tz_lo hz, h.T_huge]
+      lcash only [a, b]
     have t := h.tz_pos hz
     linear_combination tz g s.n z * e + b
   rw [show 1 + slack s.n = (1 - slack s.n) + 2 * slack s.n by ring, mul_add]
@@ -161,7 +164,7 @@ lemma mills_tz (hz : Window s.n z) :
   · apply le_trans _ (tail_lower _)
     rw [div_mul_eq_mul_div, mul_div_assoc, mul_div_assoc]
     exact mul_le_mul_of_nonneg_left a (dens_pos _).le
-  · pmoney h only [h.dens_tz hz]
+  · lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.dens_tz hz] unfold [slack, Window]
 
 end Ready
 end OAI.NumberTheory.BSD.RADCOM.Find.Play

@@ -13,16 +13,15 @@ namespace Stock
 
 variable {d : ℕ} (S : Stock d)
 
-theorem weight_univ : S.weight Set.univ = ∑ᶠ x, (S.place x).payload := by
-  simp [weight]
+theorem weight_univ : S.weight Set.univ = ∑ᶠ x, (S.place x).payload := by simp [weight]
 
 theorem weight_sum (X : Set S.slot) : S.weight X = ∑ᶠ x : X, (S.place x).payload := by
-  rw [finsum_set_coe_eq_finsum_mem (f:=fun x => (S.place x).payload)]
+  rw [finsum_set_coe_eq_finsum_mem (f := fun x => (S.place x).payload)]
   exact finsum_congr fun x => (finsum_eq_indicator_apply _ _ x).symm
 
-theorem weight_const {X : Set S.slot} {c : ℝ} (h : ∀ x ∈ X, (S.place x).payload = c) :
-    S.weight X = Nat.card X * c := by
-  rw [weight_sum,←FS.const]
+theorem weight_const {X : Set S.slot} {c : ℝ} (h : ∀ x ∈ X, (S.place x).payload = c)
+    : S.weight X = Nat.card X * c := by
+  rw [weight_sum, ← FS.const]
   exact finsum_congr fun x => h _ x.2
 
 end Stock
@@ -34,15 +33,14 @@ include hf v
 
 theorem payload_pos (x) : 0 < (S.place x).payload := (hf.cells _).payload_pos v
 
-theorem indicator_nonneg (X : Set S.slot) (x) :
-    0 ≤ X.indicator (fun x => (S.place x).payload) x := by
+theorem indicator_nonneg (X : Set S.slot) (x)
+    : 0 ≤ X.indicator (fun x => (S.place x).payload) x := by
   by_cases hx : x ∈ X
   · rw [Set.indicator_of_mem hx]
     exact (hf.payload_pos v x).le
   rw [Set.indicator_of_notMem hx]
 
-theorem weight_nonneg (X : Set S.slot) : 0 ≤ S.weight X :=
-  FS.nonneg (hf.indicator_nonneg v X)
+theorem weight_nonneg (X : Set S.slot) : 0 ≤ S.weight X := FS.nonneg (hf.indicator_nonneg v X)
 
 theorem weight_mono : Monotone S.weight := by
   intro X Y h
@@ -53,14 +51,15 @@ theorem weight_mono : Monotone S.weight := by
   rw [Set.indicator_of_notMem hx]
   exact hf.indicator_nonneg v _ _
 
-theorem weight_cover {ι : Type*} [Finite ι] {X : Set S.slot} {Y : ι → Set S.slot}
-    (h : ∀ x ∈ X, ∃ i, x ∈ Y i) : S.weight X ≤ ∑ᶠ i, S.weight (Y i) := by
+theorem weight_cover
+    {ι : Type*} [Finite ι] {X : Set S.slot} {Y : ι → Set S.slot} (h : ∀ x ∈ X, ∃ i, x ∈ Y i)
+    : S.weight X ≤ ∑ᶠ i, S.weight (Y i) := by
   unfold Stock.weight
   rw [FS.comm]
   apply FS.le
   intro x
   by_cases hx : x ∈ X
-  · obtain ⟨i,hi⟩ := h x hx
+  · obtain ⟨i, hi⟩ := h x hx
     have hi' := FS.single_le (fun j => hf.indicator_nonneg v (Y j) x) i
     rw [Set.indicator_of_mem hi] at hi'
     rw [Set.indicator_of_mem hx]

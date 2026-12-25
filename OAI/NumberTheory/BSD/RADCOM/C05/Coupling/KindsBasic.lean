@@ -25,18 +25,17 @@ variable {k : Kinds} {s t : Finset ℕ} {c d : Bool} {i : ℕ}
 @[simp]
 theorem mem_part : i ∈ k.part c s ↔ i ∈ s ∧ k i = c := Finset.mem_filter
 
-theorem part_subset (k : Kinds) (c : Bool) (s : Finset ℕ) : k.part c s ⊆ s :=
-  fun _ hi => (mem_part.mp hi).1
+theorem part_subset (k : Kinds) (c : Bool) (s : Finset ℕ) : k.part c s ⊆ s := fun _ hi =>
+  (mem_part.mp hi).1
 
 theorem kind_of_mem_part (hi : i ∈ k.part c s) : k i = c := (mem_part.mp hi).2
 
-theorem part_mono (k : Kinds) (c : Bool) : Monotone (k.part c) :=
-  fun _ _ h _ hi => mem_part.mpr ⟨h (mem_part.mp hi).1, (mem_part.mp hi).2⟩
+theorem part_mono (k : Kinds) (c : Bool) : Monotone (k.part c) := fun _ _ h _ hi =>
+  mem_part.mpr ⟨h (mem_part.mp hi).1, (mem_part.mp hi).2⟩
 
 variable (k c s)
 
-theorem mono_part : k.Mono c (k.part c s) :=
-  fun _ hi => kind_of_mem_part hi
+theorem mono_part : k.Mono c (k.part c s) := fun _ hi => kind_of_mem_part hi
 
 @[simp]
 theorem part_empty : k.part c ∅ = ∅ := by ext; simp
@@ -51,14 +50,12 @@ theorem part_union_part : k.part false s ∪ k.part true s = s := by
 
 variable {k c s}
 
-theorem Mono.subset (hs : k.Mono c s) (h : t ⊆ s) : k.Mono c t :=
-  fun _ hi => hs (h hi)
+theorem Mono.subset (hs : k.Mono c s) (h : t ⊆ s) : k.Mono c t := fun _ hi => hs (h hi)
 
-theorem Mono.union (hs : k.Mono c s) (ht : k.Mono c t) : k.Mono c (s ∪ t) :=
-  fun _ hi => (Finset.mem_union.mp hi).elim (fun h => hs h) (fun h => ht h)
+theorem Mono.union (hs : k.Mono c s) (ht : k.Mono c t) : k.Mono c (s ∪ t) := fun _ hi =>
+  (Finset.mem_union.mp hi).elim (fun h => hs h) (fun h => ht h)
 
-theorem Mono.disjoint (hs : k.Mono c s) (ht : k.Mono d t) (h : c ≠ d) :
-    Disjoint s t :=
+theorem Mono.disjoint (hs : k.Mono c s) (ht : k.Mono d t) (h : c ≠ d) : Disjoint s t :=
   Finset.disjoint_left.mpr fun _ hi hj => h ((hs hi).symm.trans (ht hj))
 
 theorem Mono.part_eq_self (hs : k.Mono c s) : k.part c s = s :=
@@ -69,7 +66,8 @@ theorem Mono.part_eq_empty (hs : k.Mono c s) (h : d ≠ c) : k.part d s = ∅ :=
   simp only [mem_part, Finset.notMem_empty, iff_false, not_and]
   exact fun hi hj => h (hj.symm.trans (hs hi))
 
-@[simp] theorem mono_singleton : k.Mono c {i} ↔ k i = c := by simp [Mono]
+@[simp]
+theorem mono_singleton : k.Mono c {i} ↔ k i = c := by simp [Mono]
 
 theorem Mono.insert (hs : k.Mono c s) (hi : k i = c) : k.Mono c (insert i s) := by
   intro j hj
@@ -77,8 +75,8 @@ theorem Mono.insert (hs : k.Mono c s) (hi : k i = c) : k.Mono c (insert i s) := 
   · exact hi
   · exact hs hj
 
-theorem disjoint_part (k : Kinds) (h : c ≠ d) (s t : Finset ℕ) :
-    Disjoint (k.part c s) (k.part d t) :=
+theorem disjoint_part (k : Kinds) (h : c ≠ d) (s t : Finset ℕ)
+    : Disjoint (k.part c s) (k.part d t) :=
   (mono_part ..).disjoint (mono_part ..) h
 
 /-! ## Widths -/
@@ -87,8 +85,7 @@ variable {rw : Bool} {A B : HMat ℕ}
 
 theorem Width.entries (h : k.Width rw A) : A.EntriesIn (WallDom.field rw) := h.mem
 
-theorem Width.ofRat (rw : Bool) (h : k.Width false A) : k.Width rw A :=
-  h.mono fun _ => qRat_le _
+theorem Width.ofRat (rw : Bool) (h : k.Width false A) : k.Width rw A := h.mono fun _ => qRat_le _
 
 theorem Width.real (h : k.Width rw A) : k.Width true A := by
   cases rw
@@ -101,8 +98,8 @@ private theorem scalar_mem {r : ℝ} (hr : WallDom.scalar rw r) : (r : ℍ) ∈ 
     exact mem_qRat.mpr ⟨q, (qcoe_ratCast q).symm⟩
   · exact coe_mem_qReal r
 
-theorem Width.smul_scalar (h : k.Width rw A) {r : ℝ} (hr : WallDom.scalar rw r) :
-    k.Width rw (r • A) :=
+theorem Width.smul_scalar (h : k.Width rw A) {r : ℝ} (hr : WallDom.scalar rw r)
+    : k.Width rw (r • A) :=
   h.smul_of_mem fun _ => scalar_mem hr
 
 namespace Valid
@@ -111,11 +108,9 @@ theorem entries (h : k.Valid s rw A) : A.EntriesIn (WallDom.field rw) := h.width
 
 theorem mono (h : k.Valid s rw A) (hst : s ⊆ t) : k.Valid t rw A := ⟨h.on.mono hst, h.width⟩
 
-theorem ofRat (rw : Bool) (h : k.Valid s false A) : k.Valid s rw A :=
-  ⟨h.on, h.width.ofRat _⟩
+theorem ofRat (rw : Bool) (h : k.Valid s false A) : k.Valid s rw A := ⟨h.on, h.width.ofRat _⟩
 
-theorem real (h : k.Valid s rw A) : k.Valid s true A :=
-  ⟨h.on, h.width.real⟩
+theorem real (h : k.Valid s rw A) : k.Valid s true A := ⟨h.on, h.width.real⟩
 
 theorem real_entries (h : k.Valid s rw A) : A.EntriesIn qReal := h.real.entries
 
@@ -133,15 +128,13 @@ theorem neg (h : k.Valid s rw A) : k.Valid s rw (-A) := ⟨h.on.neg, h.width.neg
 theorem sub (h : k.Valid s rw A) (g : k.Valid s rw B) : k.Valid s rw (A - B) :=
   ⟨h.on.sub g.on, h.width.sub g.width⟩
 
-theorem add_union (h : k.Valid s rw A) (g : k.Valid t rw B) :
-    k.Valid (s ∪ t) rw (A + B) :=
+theorem add_union (h : k.Valid s rw A) (g : k.Valid t rw B) : k.Valid (s ∪ t) rw (A + B) :=
   (h.mono Finset.subset_union_left).add (g.mono Finset.subset_union_right)
 
 theorem smul (h : k.Valid s rw A) {r} (hr : WallDom.scalar rw r) : k.Valid s rw (r • A) :=
   ⟨h.on.smul _, h.width.smul_scalar hr⟩
 
-theorem real_smul (h : k.Valid s true A) (r : ℝ) : k.Valid s true (r • A) :=
-  h.smul trivial
+theorem real_smul (h : k.Valid s true A) (r : ℝ) : k.Valid s true (r • A) := h.smul trivial
 
 theorem rat_smul (h : k.Valid s rw A) (r : ℚ) : k.Valid s rw (r • A) :=
   ⟨h.on.rat_smul _, h.width.rat_smul _⟩
@@ -149,8 +142,8 @@ theorem rat_smul (h : k.Valid s rw A) (r : ℚ) : k.Valid s rw (r • A) :=
 theorem nsmul (h : k.Valid s rw A) (n : ℕ) : k.Valid s rw (n • A) := by
   simpa only [Int.cast_smul_eq_zsmul, Nat.cast_smul_eq_nsmul] using h.rat_smul (n : ℚ)
 
-theorem sum {ι : Type*} {f : ι → HMat ℕ} {I : Finset ι} (h : ∀ i ∈ I, k.Valid s rw (f i)) :
-    k.Valid s rw (∑ i ∈ I, f i) :=
+theorem sum {ι : Type*} {f : ι → HMat ℕ} {I : Finset ι} (h : ∀ i ∈ I, k.Valid s rw (f i))
+    : k.Valid s rw (∑ i ∈ I, f i) :=
   Finset.sum_induction _ _ (fun _ _ => add) zero h
 
 end Valid
@@ -172,14 +165,11 @@ theorem Ray.sq (h : k.Ray v) : k.Width false v.sq := by
   obtain ⟨_, hc⟩ := h.2
   exact hc.sq
 
-theorem Ray.unitRow : k.Ray (QMat.unitRow i) :=
-  ⟨norm_ne_zero_iff.mp (by simp), _, .unitRow _⟩
+theorem Ray.unitRow : k.Ray (QMat.unitRow i) := ⟨norm_ne_zero_iff.mp (by simp), _, .unitRow _⟩
 
-theorem RayOn.unitRow (hi : i ∈ s) : k.RayOn s (QMat.unitRow i) :=
-  ⟨QMat.cols_unitRow hi, .unitRow⟩
+theorem RayOn.unitRow (hi : i ∈ s) : k.RayOn s (QMat.unitRow i) := ⟨QMat.cols_unitRow hi, .unitRow⟩
 
-theorem RayOn.mono (h : k.RayOn s v) (hst : s ⊆ t) : k.RayOn t v :=
-  ⟨h.cols.mono hst, h.ray⟩
+theorem RayOn.mono (h : k.RayOn s v) (hst : s ⊆ t) : k.RayOn t v := ⟨h.cols.mono hst, h.ray⟩
 
 theorem RayOn.ne (h : k.RayOn s v) : v ≠ 0 := h.ray.ne
 
@@ -188,8 +178,7 @@ theorem RayOn.entries (h : k.RayOn s v) : v.EntriesIn qRat := h.ray.entries
 theorem RayOn.axes (rw : Bool) (h : k.RayOn s v) : (WallDom.axes s rw).Ray v :=
   ⟨h.cols, h.entries, h.ne⟩
 
-theorem RayOn.sq (h : k.RayOn s v) : k.Valid s false v.sq :=
-  ⟨h.cols.sq, h.ray.sq⟩
+theorem RayOn.sq (h : k.RayOn s v) : k.Valid s false v.sq := ⟨h.cols.sq, h.ray.sq⟩
 
 theorem Mono.rayOn (hs : k.Mono c s) (h : (WallDom.axes s rw).Ray v) : k.RayOn s v :=
   ⟨h.1, h.2.2, c, fun _ _ nz => (hs (h.1 nz)).symm, h.2.1⟩
@@ -216,8 +205,7 @@ theorem dom_mono (k : Kinds) (rw : Bool) (hst : s ⊆ t) : k.dom s rw ≤ k.dom 
   ray h := h.mono hst
   scalar := id
 
-theorem dom_le_axes (k : Kinds) (s : Finset ℕ) (rw : Bool) :
-    k.dom s rw ≤ WallDom.axes s rw where
+theorem dom_le_axes (k : Kinds) (s : Finset ℕ) (rw : Bool) : k.dom s rw ≤ WallDom.axes s rw where
   valid h := h.axes
   ray h := h.axes rw
   scalar := id
@@ -234,14 +222,13 @@ theorem Mono.dom_eq (rw : Bool) (hs : k.Mono c s) : k.dom s rw = WallDom.axes s 
 
 variable {J : Type} {p : Wall J}
 
-theorem valid_wt (h : (k.dom s rw).Step p) : k.Valid s rw p.wt :=
-  (h.ray.sq.ofRat rw).smul h.scalar
+theorem valid_wt (h : (k.dom s rw).Step p) : k.Valid s rw p.wt := (h.ray.sq.ofRat rw).smul h.scalar
 
-theorem Valid.add_wt (h : k.Valid s rw A) (hp : (k.dom s rw).Step p) :
-    k.Valid s rw (A + p.wt) := h.add (valid_wt hp)
+theorem Valid.add_wt (h : k.Valid s rw A) (hp : (k.dom s rw).Step p) : k.Valid s rw (A + p.wt) :=
+  h.add (valid_wt hp)
 
-theorem Valid.sub_wt (h : k.Valid s rw A) (hp : (k.dom s rw).Step p) :
-    k.Valid s rw (A - p.wt) := h.sub (valid_wt hp)
+theorem Valid.sub_wt (h : k.Valid s rw A) (hp : (k.dom s rw).Step p) : k.Valid s rw (A - p.wt) :=
+  h.sub (valid_wt hp)
 
 /-! ## Marker grades -/
 
@@ -255,10 +242,10 @@ theorem kind' (h : k.Mark H) {i j} (nz : H i j ≠ 0) : k i = true := by
 theorem width (h : k.Mark H) : k.Width false H :=
   ⟨fun _ _ nz => (h.kind' nz).trans (h.kind nz).symm, h.entries⟩
 
-private theorem iff_graded :
-    k.Mark H ↔ H.mat.Graded (fun _ => qRat) (fun _ => true) k :=
-  ⟨fun h => ⟨fun _ _ nz => (h.kind nz).symm, h.entries⟩,
-   fun h => ⟨h.mem, fun _ _ nz => (h.color nz).symm⟩⟩
+private theorem iff_graded : k.Mark H ↔ H.mat.Graded (fun _ => qRat) (fun _ => true) k := ⟨
+  fun h => ⟨fun _ _ nz => (h.kind nz).symm, h.entries⟩,
+  fun h => ⟨h.mem, fun _ _ nz => (h.color nz).symm⟩
+⟩
 
 theorem zero : k.Mark 0 := iff_graded.mpr .zero
 
@@ -277,15 +264,17 @@ namespace Allows
 
 theorem entries (h : k.Allows s H) : H.EntriesIn qRat := h.mark.entries
 
-theorem valid (rw : Bool) (h : k.Allows s H) : k.Valid s rw H :=
-  ⟨h.on, h.mark.width.ofRat rw⟩
+theorem valid (rw : Bool) (h : k.Allows s H) : k.Valid s rw H := ⟨h.on, h.mark.width.ofRat rw⟩
 
-theorem mono (h : k.Allows s H) (hst : s ⊆ t) : k.Allows t H :=
-  ⟨h.on.mono hst, h.mark⟩
+theorem mono (h : k.Allows s H) (hst : s ⊆ t) : k.Allows t H := ⟨h.on.mono hst, h.mark⟩
 
-theorem part (h : k.Allows s H) : k.Allows (k.part true s) H :=
-  ⟨⟨fun _ _ nz => mem_part.mpr ⟨h.on.rows nz, h.mark.kind' nz⟩,
-    fun _ _ nz => mem_part.mpr ⟨h.on.cols nz, h.mark.kind nz⟩⟩, h.mark⟩
+theorem part (h : k.Allows s H) : k.Allows (k.part true s) H := ⟨
+  ⟨
+    fun _ _ nz => mem_part.mpr ⟨h.on.rows nz, h.mark.kind' nz⟩,
+    fun _ _ nz => mem_part.mpr ⟨h.on.cols nz, h.mark.kind nz⟩
+  ⟩,
+  h.mark
+⟩
 
 theorem zero : k.Allows s 0 := ⟨by simp, .zero⟩
 
@@ -299,8 +288,8 @@ theorem axes (h : k.Allows s H) : (WallDom.rat s).Valid H := ⟨h.on, h.entries�
 
 end Allows
 
-theorem Valid.add_mark (h : k.Valid s rw A) (g : k.Allows s H) :
-    k.Valid s rw (A + H) := h.add (g.valid rw)
+theorem Valid.add_mark (h : k.Valid s rw A) (g : k.Allows s H) : k.Valid s rw (A + H) :=
+  h.add (g.valid rw)
 
 theorem Mono.allows (hs : k.Mono true s) (h : (WallDom.rat s).Valid H) : k.Allows s H :=
   ⟨h.1, h.2, fun _ _ nz => hs (h.1.cols nz)⟩

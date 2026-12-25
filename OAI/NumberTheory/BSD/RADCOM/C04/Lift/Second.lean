@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
@@ -26,7 +27,7 @@ def restrictedCost (Λ : ℝ) (C : A.L) (x : Set.Iic C) : ℝ≥0∞ :=
   ENNReal.ofReal (Λ * len C)⁻¹ * A.eht x
 
 /-- Sector data on a restriction, before scaling lengths. -/
-def restrictedDelta (Λ : ℝ) (C : A.L) : SectorData (Set.Iic C) :=
-  fun p F s t x y => A.delta p F s (Λ * t) x y / Λ
+def restrictedDelta (Λ : ℝ) (C : A.L) : SectorData (Set.Iic C) := fun p F s t x y =>
+  A.delta p F s (Λ * t) x y / Λ
 
 end OAI.NumberTheory.HeckeWeil.AR.Arith

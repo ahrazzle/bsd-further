@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Helm
@@ -9,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Site.SmoothModel
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
 
 /-!
 # Tips under noise
@@ -52,7 +54,6 @@ private theorem rise_cov (a : D ↪ C) {Y} (T : p.r.Tpl C Y)
   congrArg T.rk (p.n.word_cov ..)
 
 theorem score [s.Law] : p.r.Score p.n.ξ where
-  measurable := p.n.measurable
   mem := p.n.square
   deriv {D C} _ _ a {Y} T i := by
     have h (t : ℝ) : (p.r.stage a Y).ρ (t • (QMat.unitCol i).cov) T =
@@ -139,7 +140,7 @@ theorem tone_layer (T : p.r.Tpl C 1) (η : ℝ) (w : p.n.Ω.power C → ℝ) :
   rw [Root.layer, h]
   rfl
 
-variable [s.Law] [s.FirstVar] [s.OfSky] [s.Calib]
+variable [s.Law] [s.OfSky] [s.Calib]
   {T : p.r.Tpl C 1} {η : ℝ} (ht : T.steady) (hp : 0 < η) (hl : η ≤ 1)
 include ht hp hl
 
@@ -150,10 +151,8 @@ theorem helm_zero (i : C) :
       ∫ ω, p.r.layer T η ω * p.n.first i ω ∂(p.r.Ω.power C).μ := by
   rw [p.n.helm_diag ht hp hl (Geo.zero_mem_dom _), add_zero, tone_layer]
 
-variable [s.EndpointLaw]
-
 theorem reg : Hess.Reg (p.tip T η).mass :=
-  (Kit.EndpointLaw.out (p.profile ht hp hl)).reg
+  (p.profile ht hp hl).out.reg
 
 theorem mixed (i j : C) :
     Hess.atZero (p.tip T η).mass (axis i) (axis j) =
@@ -165,7 +164,7 @@ theorem mixed (i j : C) :
       (Geo.isOpen_dom _).mem_nhds (Geo.zero_mem_dom _)
     have he : (fun Z => fderiv ℝ (p.tip T η).mass Z (axis j)) =ᶠ[𝓝 0]
         fun Z => p.n.tone (T.swell η) (p.n.first j) (base C + Z) := by
-      filter_upwards [near, (Kit.EndpointLaw.out (p.profile ht hp hl)).grad] with Z hz hd
+      filter_upwards [near, (p.profile ht hp hl).out.grad] with Z hz hd
       exact (hd _).trans ((dot_axis _ j).trans (p.n.helm_diag ht hp hl hz j))
     filter_upwards [near, he.eventually_nhds] with Z hz he'
     refine HasLineDerivAt.congr_of_eventuallyEq ?_ he'

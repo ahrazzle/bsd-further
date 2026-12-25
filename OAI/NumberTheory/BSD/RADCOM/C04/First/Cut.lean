@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.RadBasic
 
@@ -109,9 +110,9 @@ lemma len_pcut (d : Dim T.M) (p) (hs : 0 ≤ s) (hw : 0 ≤ w) :
     ring
 
 class PCIndependent : Prop where
-  disj (d : Dim T.M) {p q : Nat.Primes} (h : p ≠ q)
-      {s t w} (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : s+t ≤ w) :
-    Disjoint (T.pcut d p s w) (T.pcut d q t w)
+  disj
+    (d : Dim T.M) {p q : Nat.Primes} (h : p ≠ q) {s t w} (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : s + t ≤ w)
+    : Disjoint (T.pcut d p s w) (T.pcut d q t w)
 
 omit [Act T] [Drawing T] in
 instance [RadixLaws T] : PCIndependent T := ⟨T.disjoint_pcut⟩

@@ -169,8 +169,6 @@ lemma score_le (hx : D.Opt t x) (hy : D.Reg y) :
     D.score t y ≤ D.score t x :=
   hx.2.symm ▸ h.score_le_H t hy
 
-variable [ContinuousLen L]
-
 end Good
 
 end
@@ -200,9 +198,11 @@ lemma score_shift (D : Deg L ℝ) (c t : ℝ) (x : L) :
 @[simp] lemma hi_shift [Nonempty L] (D : Deg L ℝ) (c t : ℝ) :
     (D.shift c).hi t = D.hi (t-c) := by simp only [hi, opt_shift]
 
-theorem H_eq_of_scores {M : Type*} [Len M] {E : Deg M ℝ} {s t : ℝ}
-    (f : ∀ x, D.Reg x → ∃ y, E.Reg y ∧ D.score s x = E.score t y)
-    (g : ∀ y, E.Reg y → ∃ x, D.Reg x ∧ D.score s x = E.score t y) : D.H s = E.H t := by
+theorem H_eq_of_scores
+    {M : Type*} [Len M]
+    {E : Deg M ℝ} {s t : ℝ} (f : ∀ x, D.Reg x → ∃ y, E.Reg y ∧ D.score s x = E.score t y)
+    (g : ∀ y, E.Reg y → ∃ x, D.Reg x ∧ D.score s x = E.score t y)
+    : D.H s = E.H t := by
   unfold H
   congr 1
   apply Subset.antisymm
@@ -213,8 +213,8 @@ theorem H_eq_of_scores {M : Type*} [Len M] {E : Deg M ℝ} {s t : ℝ}
     obtain ⟨x, hx, e⟩ := g y hy
     exact ⟨x, hx, e⟩
 
-theorem slope_eq_of_H {M : Type*} [Len M] {E : Deg M ℝ} (eq : D.H = E.H) :
-    D.slope = E.slope := by rw [slope, slope, eq]
+theorem slope_eq_of_H {M : Type*} [Len M] {E : Deg M ℝ} (eq : D.H = E.H) : D.slope = E.slope := by
+  rw [slope, slope, eq]
 
 namespace Same
 variable {E : Deg L ℝ} (e : D.Same E)
@@ -239,7 +239,6 @@ lemma opt : D.Opt = E.Opt := by
   exact and_congr_right fun hx => by rw [e.score t hx]
 
 lemma hi [Nonempty L] : D.hi = E.hi := by unfold Deg.hi; rw [e.opt]
-lemma lo [Nonempty L] : D.lo = E.lo := by unfold Deg.lo; rw [e.opt]
 
 end Same
 end Deg

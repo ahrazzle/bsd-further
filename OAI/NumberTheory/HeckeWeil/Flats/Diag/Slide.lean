@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Diag.Clauses
@@ -27,8 +28,7 @@ lemma zbit_add (x y : ZMod 2) : zbit (x + y) = xor (zbit x) (zbit y) := by
 
 /-- Lanes as binary numbers. -/
 def laneCode (c : Scale) : c.Lane ≃ Fin c.H :=
-  ((Equiv.arrowCongr (.refl _) zbit).trans (bitsEquiv c.dH).symm).trans
-    (finCongr c.H_eq.symm)
+  ((Equiv.arrowCongr (.refl _) zbit).trans (bitsEquiv c.dH).symm).trans (finCongr c.H_eq.symm)
 
 lemma laneBit (l : c.Lane) (i : Fin c.dH) :
     (laneCode c l).val.testBit i.val = zbit (l i) := by
@@ -66,8 +66,7 @@ instance (x : σ × c.Lane → α) : Slides (D.add x) where
   pid_cost := Slides.pid_cost.weaken _
 
 /-- Read a signal from shifted lane. -/
-def slide (d : c.Lane) (x : σ × c.Lane → α) (s : σ × c.Lane) : α :=
-  x (s.1, s.2 + d)
+def slide (d : c.Lane) (x : σ × c.Lane → α) (s : σ × c.Lane) : α := x (s.1, s.2 + d)
 
 @[wire_rule]
 lemma slide_cost [Finite (Pin α)] (d : c.Lane) {x : σ × c.Lane → α} {k : ℕ}

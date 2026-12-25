@@ -12,9 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 
 open Growth NSA Arena
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 

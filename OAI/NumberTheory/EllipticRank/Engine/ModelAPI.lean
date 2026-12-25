@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.HX.ZoneDim
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 open HX Motor Market
 variable {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}
@@ -59,17 +58,6 @@ def pin (o : Obs G) (x : H.Signal A) : H.model.Pin o A := H.snap o x
 theorem rep_pin (p : H.model.Pin o A) :
     ∃ x, H.Live o x ∧ H.pin o x = p :=
   Point.rep p
-
-theorem present_pin {I : NSA.Obj} [Testable I] {W : I → K.Wire}
-    {p : ∀ i, H.model.Pin o (W i)} (h : Legal p) :
-    ∃ x : ∀ i, H.Signal (W i), Legal x ∧ (∀ i, H.Live o (x i)) ∧
-      p = fun i => H.pin o (x i) :=
-  rep_point h
-
-theorem legal_pin {I : NSA.Obj} {W : I → K.Wire} {x : ∀ i, H.Signal (W i)}
-    (h : ∀ i, H.Live o (x i)) (l : Legal x := by legal) :
-    Legal (fun i => H.pin o (x i)) :=
-  legal_snap h l
 
 /-- Membership via socket solution. -/
 theorem mem_zone {E : H.Ticket A} {p : H.model.Pin o A} :

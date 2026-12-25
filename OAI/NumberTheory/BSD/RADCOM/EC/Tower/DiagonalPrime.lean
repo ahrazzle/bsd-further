@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Diagonalize
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Integral
@@ -18,41 +19,16 @@ open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
-private def DivR (R : QSubring) (x y : ℍ) : Prop := ∃ z ∈ R, x * z = y
+/-- Right multiples of `x` by elements of `R`. -/
+private def multiples (R : QSubring) (x : ℍ) : AddSubgroup ℍ :=
+  (AddSubgroup.ofClass R).map (AddMonoidHom.mulLeft x)
 
 variable {R : QSubring} {x y z : ℍ}
 
-private lemma DivR.trans (h : DivR R x y) (k : DivR R y z) : DivR R x z := by
-  obtain ⟨u,hu,rfl⟩ := h
-  obtain ⟨v,hv,rfl⟩ := k
-  exact ⟨_, mul_mem hu hv, (mul_assoc ..).symm⟩
-
-private lemma DivR.mul (h : DivR R x y) (hz : z ∈ R) : DivR R x (y * z) :=
-  h.trans ⟨z,hz,rfl⟩
-
-private lemma DivR.add (h : DivR R x y) (k : DivR R x z) : DivR R x (y+z) := by
-  obtain ⟨u,hu,rfl⟩ := h
-  obtain ⟨v,hv,rfl⟩ := k
-  exact ⟨_, add_mem hu hv, mul_add ..⟩
-
-private lemma DivR.sub (h : DivR R x y) (k : DivR R x z) : DivR R x (y-z) := by
-  obtain ⟨u,hu,rfl⟩ := h
-  obtain ⟨v,hv,rfl⟩ := k
-  exact ⟨_, sub_mem hu hv, mul_sub ..⟩
-
-private lemma divr_zero : DivR R x 0 := ⟨0,zero_mem _,mul_zero _⟩
-
-private lemma divr_abs (m : ℤ) :
-    DivR R m m.natAbs ∧ DivR R m.natAbs m := by
-  rcases Int.natAbs_eq m with h|h
-  · have : (m:ℍ) = m.natAbs := by
-      simpa only [Int.cast_neg,Int.cast_natCast] using congrArg (fun x : ℤ => (x:ℍ)) h
-    rw [this]
-    exact ⟨⟨1,one_mem _,mul_one _⟩,⟨1,one_mem _,mul_one _⟩⟩
-  · have : (m:ℍ) = -(m.natAbs:ℍ) := by
-      simpa only [Int.cast_neg,Int.cast_natCast] using congrArg (fun x : ℤ => (x:ℍ)) h
-    rw [this]
-    exact ⟨⟨-1, neg_mem (one_mem _), by simp⟩, ⟨-1, neg_mem (one_mem _), by simp⟩⟩
+private lemma mul_mem_multiples (h : y ∈ multiples R x) (hz : z ∈ R) :
+    y * z ∈ multiples R x := by
+  obtain ⟨u, hu, rfl⟩ := h
+  exact ⟨u * z, mul_mem (S := QSubring) hu hz, (mul_assoc ..).symm⟩
 
 variable {p : ℕ}
 
@@ -61,67 +37,65 @@ private def den (hp : p.Prime) : Submonoid ℕ where
   one_mem' := hp.not_dvd_one
   mul_mem' ha hb := by simpa [hp.dvd_mul] using And.intro ha hb
 
-private lemma cast_ne {hp : p.Prime} {n} (hn : n ∈ den hp) : (n : ℍ) ≠ 0 :=
-  Nat.cast_ne_zero.mpr (fun h => hn (h.symm ▸ dvd_zero _))
-
 variable (hp : p.Prime) (g : Prop) (c : Color)
 
 local notation "L" => QSubring.denom (Color.intCoeff g c) (den hp)
 
-private lemma den_cancel {n} (hn : n ∈ den hp) (h : x * (n:ℍ) = y) :
-    DivR L x y ∧ DivR L y x := by
-  have hz := cast_ne hn
-  subst y
-  refine ⟨⟨_,natCast_mem _ _,rfl⟩, ⟨(n:ℍ)⁻¹, ⟨n,hn,?_⟩, by rw [mul_assoc,mul_inv_cancel₀ hz,mul_one]⟩⟩
-  rw [nsmul_eq_mul,mul_inv_cancel₀ hz]; exact one_mem _
+private lemma inv_mem_local {u : ℤ} (hu : ¬(p : ℤ) ∣ u) : (u : ℍ)⁻¹ ∈ L := by
+  have u0 : (u : ℍ) ≠ 0 := Int.cast_ne_zero.mpr fun h => hu (h ▸ dvd_zero _)
+  refine ⟨u.natAbs, mt Int.natCast_dvd.mpr hu, ?_⟩
+  rw [nsmul_eq_mul, Nat.cast_natAbs]
+  rcases abs_choice u with h | h
+  · rw [h, mul_inv_cancel₀ u0]; exact one_mem _
+  · rw [h, Int.cast_neg, neg_mul, mul_inv_cancel₀ u0]; exact neg_mem (one_mem _)
 
-private lemma associate {a : ℝ} (ha : (a:ℍ) ∈ L) (nz : a ≠ 0) :
-    ∃ k : ℕ, DivR L a ((p:ℍ)^k) ∧ DivR L ((p:ℍ)^k) a := by
-  obtain ⟨n,hn,hm⟩ := ha
-  obtain ⟨m,h⟩ : ∃ m : ℤ, (a:ℍ)*(n:ℍ) = m := by
-    rw [nsmul_eq_mul, ← Quaternion.coe_natCast, ← Quaternion.coe_mul,
-      Color.ofReal_mem_intCoeff] at hm
-    obtain ⟨m,he⟩ := hm
-    exact ⟨m, by rw [← Quaternion.coe_natCast, ← Quaternion.coe_mul,
-      mul_comm, ← he, Quaternion.coe_intCast]⟩
-  have az : (a:ℍ) ≠ 0 := fun e => nz (congrArg (fun x : ℍ => x.re) e)
-  have mz : m ≠ 0 := Int.cast_ne_zero.mp (h ▸ mul_ne_zero az (cast_ne hn))
-  obtain ⟨k,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd
-    (Int.natAbs_pos.mpr mz).ne' p hp.ne_one
-  obtain ⟨d₁,d₁'⟩ := den_cancel hp g c hn h
-  obtain ⟨d₂,d₂'⟩ := divr_abs (R := L) m
-  obtain ⟨d₃,d₃'⟩ := den_cancel hp g c (n := u) hu
-    (show (p:ℍ)^k*u = m.natAbs by rw [he,Nat.cast_mul,Nat.cast_pow])
-  exact ⟨k, (d₁.trans d₂).trans d₃', (d₃.trans d₂').trans d₁'⟩
+private lemma exists_fraction {a : ℝ} (ha : (a : ℍ) ∈ L) :
+    ∃ n : ℤ, ¬(p : ℤ) ∣ n ∧ ∃ m : ℤ, a * n = m := by
+  obtain ⟨n, hn, hm⟩ := ha
+  rw [nsmul_eq_mul, ← Quaternion.coe_natCast, ← Quaternion.coe_mul,
+    Color.ofReal_mem_intCoeff] at hm
+  obtain ⟨m, hm⟩ := hm
+  exact ⟨n, mt Int.natCast_dvd_natCast.mp hn, m, by rw [mul_comm, hm, Int.cast_natCast]⟩
 
-private lemma least_divisor (D : Set ℝ) (hD : D.Nonempty) (hm : ∀ a ∈ D, (a:ℍ) ∈ L) :
-    ∃ d ∈ D, ∀ a ∈ D, DivR L d a := by
-  classical
-  by_cases hn : ∃ a ∈ D, a ≠ 0
-  swap
-  · push Not at hn
-    obtain ⟨d,hd⟩ := hD
-    refine ⟨d,hd,fun a ha => ?_⟩
-    rw [hn a ha,Quaternion.coe_zero]
-    exact divr_zero
-  have he : ∃ k : ℕ, ∃ d ∈ D, DivR L d ((p:ℍ)^k) := by
-    obtain ⟨a,ha,az⟩ := hn
-    obtain ⟨k,h,_⟩ := associate hp g c (hm a ha) az
-    exact ⟨k,a,ha,h⟩
-  obtain ⟨d,hd,h⟩ := Nat.find_spec he
-  refine ⟨d,hd,fun a ha => ?_⟩
-  by_cases hz : a = 0
-  · rw [hz,Quaternion.coe_zero]
-    exact divr_zero
-  obtain ⟨k,ha₁,ha₂⟩ := associate hp g c (hm a ha) hz
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le (Nat.find_min' he (m := k) ⟨a,ha,ha₁⟩)
-  rw [pow_add] at ha₂
-  exact (h.mul (pow_mem (natCast_mem _ _) j)).trans ha₂
+/-- A numerator with the fewest factors `p` divides every other one, up to a unit. -/
+private lemma least_divisor (D : Set ℝ) (hD : D.Nonempty) (hm : ∀ a ∈ D, (a : ℍ) ∈ L) :
+    ∃ d ∈ D, ∀ a ∈ D, (a : ℍ) ∈ multiples L d := by
+  choose! n hn m hm using fun a ha => exists_fraction hp g c (hm a ha)
+  have n0 {a} (ha : a ∈ D) : (n a : ℝ) ≠ 0 :=
+    Int.cast_ne_zero.mpr fun h => hn a ha (h ▸ dvd_zero _)
+  obtain ⟨d, hd, hmin⟩ :=
+    exists_minimalFor_of_wellFoundedLT (· ∈ D) (fun a => emultiplicity (p : ℤ) (m a)) hD
+  refine ⟨d, hd, fun a ha => ?_⟩
+  have hle : emultiplicity (p : ℤ) (m d) ≤ emultiplicity (p : ℤ) (m a) :=
+    (le_total _ _).elim id (hmin ha)
+  have hda := hm d hd
+  have haa := hm a ha
+  by_cases hf : FiniteMultiplicity (p : ℤ) (m d)
+  · obtain ⟨u, hu, hpu⟩ := hf.exists_eq_pow_mul_and_not_dvd
+    obtain ⟨w, hw⟩ := pow_dvd_of_le_emultiplicity (hf.emultiplicity_eq_multiplicity ▸ hle)
+    have u0 : (u : ℝ) ≠ 0 := Int.cast_ne_zero.mpr fun h => hpu (h ▸ dvd_zero _)
+    refine ⟨((w * n d * (u : ℝ)⁻¹ * (n a : ℝ)⁻¹ : ℝ) : ℍ), ?_, ?_⟩
+    · change _ ∈ L
+      push_cast
+      exact mul_mem (mul_mem (mul_mem (intCast_mem _ w) (intCast_mem _ _))
+        (inv_mem_local hp g c hpu)) (inv_mem_local hp g c (hn a ha))
+    · refine (Quaternion.coe_mul ..).symm.trans (congrArg _ ?_)
+      rw [hu, Int.cast_mul] at hda
+      rw [hw, Int.cast_mul] at haa
+      field_simp [n0 hd, n0 ha]
+      linear_combination (w : ℝ) * hda - u * haa
+  · have hz : m a = 0 := by
+      rw [emultiplicity_eq_top.mpr hf, top_le_iff, emultiplicity_eq_top,
+        Int.finiteMultiplicity_iff, Int.natAbs_natCast] at hle
+      exact of_not_not fun h => hle ⟨hp.ne_one, h⟩
+    rw [hz, Int.cast_zero, mul_eq_zero, or_iff_left (n0 ha)] at haa
+    rw [haa, Quaternion.coe_zero]
+    exact zero_mem _
 
 private lemma split (hx : x ∈ L) :
     x = (x.re:ℍ) ∨ (qi ∈ L ∧ x = x.re + x.imI * qi) := by
   obtain ⟨n,hn,hm⟩ := hx
-  have nz : (n:ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.cast_ne_zero.mp (cast_ne hn))
+  have nz : (n:ℝ) ≠ 0 := Nat.cast_ne_zero.mpr fun h => hn (h.symm ▸ dvd_zero _)
   rw [nsmul_eq_mul, Color.mem_intCoeff, mem_qIntI_iff] at hm
   obtain ⟨⟨_,_,hj,hk⟩,hi⟩ := hm
   simp [nz] at hj hk hi
@@ -139,18 +113,19 @@ private lemma hasPivots_local (h2 : p ≠ 2) : HasPivots L := by
   refine ⟨d,hd,fun x hx _ hpair => ?_⟩
   have h2' : 2 ∈ den hp := mt (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
   have h4 : 4 ∈ den hp := mul_mem h2' h2'
-  have pair (y) (hy : y ∈ L) : DivR L d (x*y).re := by
+  have pair (y) (hy : y ∈ L) : ((x * y).re : ℍ) ∈ multiples L d := by
     obtain ⟨a,ha,b,hb,e⟩ := hpair y hy
-    refine ((h a ha).sub (h b hb)).trans (den_cancel hp g c h4 ?_).2
-    rw [← Quaternion.coe_sub,e,mul_comm (4:ℝ),Quaternion.coe_mul]
-    rw [← Quaternion.coe_natCast]; norm_num
-  have real : DivR L d x.re := by simpa only [mul_one] using pair 1 (one_mem _)
-  change DivR L d x
+    have := mul_mem_multiples (sub_mem (h a ha) (h b hb))
+      (inv_mem_local hp g c (mt Int.natCast_dvd_natCast.mp h4))
+    rwa [← Quaternion.coe_sub, e, mul_comm (4 : ℝ), Quaternion.coe_mul, mul_assoc,
+      show ((4 : ℝ) : ℍ) = ((4 : ℕ) : ℤ) from rfl, mul_inv_cancel₀ (by norm_num), mul_one] at this
+  have real : (x.re : ℍ) ∈ multiples L d := by simpa only [mul_one] using pair 1 (one_mem _)
+  change x ∈ multiples L d
   rcases split hp g c hx with he | ⟨hq,he⟩
   · rwa [he]
-  · have imag : DivR L d x.imI := by simpa using pair (-qi) (neg_mem hq)
+  · have imag : (x.imI : ℍ) ∈ multiples L d := by simpa using pair (-qi) (neg_mem hq)
     rw [he]
-    exact real.add (imag.mul hq)
+    exact add_mem real (mul_mem_multiples imag hq)
 
 variable {ι : Type} {g : Prop} {col : ι → Color} {A : HMat ι}
 

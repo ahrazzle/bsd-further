@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Swap
@@ -7,8 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Swap
 
 Track gain along a trajectory, with small cost per step even for
 large powers. Estimate the paired-swap bound using convexity and
-rapid decay of volume excess; amortize the subgradient drop by a
-small potential.
+rapid decay of volume excess. Use the next volume difference to pay
+for the midpoint error.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
@@ -17,148 +18,122 @@ open Real
 noncomputable section
 
 /-- Small tail bound on volume excess before taking powers. -/
-@[expose] public def Decay (v : ℝ → ℝ) : Prop :=
-  ∀ q : ℝ, -1 ≤ q → (2 + q)^4 * v q ≤ 10^(-8 : ℤ)
+@[expose]
+public def Decay (v : ℝ → ℝ) : Prop := ∀ q : ℝ, -1 ≤ q → (2 + q) ^ 4 * v q ≤ 10 ^ (-8 : ℤ)
 
 namespace Pay
 
-/-- Potential inputs. m ≥ 1 is power, b ∈ [√m,2√m]. -/
+/-- The power is positive and the volume excess decays along the trajectory. -/
 private structure Law (m : ℝ) (v k : ℝ → ℝ) : Prop where
   one_le : 1 ≤ m
   nn (q) : 0 ≤ v q
   decay : Decay v
   cv : ConvexOn ℝ Set.univ v
   anti : Antitone v
-  step (q d : ℝ) :
-    k (q+d) ≤ k q + 0.0002 + 2*m*(v q + v (q+d) - 2*v (q + d/2 + 1000*d^2))
+  step (q d : ℝ)
+    : k (q + d) ≤ k q + 0.0002 + 2 * m * (v q + v (q + d) - 2 * v (q + d / 2 + 1000 * d ^ 2))
 
 namespace Law
 
 variable {m : ℝ} {v k : ℝ → ℝ} (l : Law m v k)
 
-private def p (_l : Law m v k) (q : ℝ) : ℝ :=
-  -sSup ((fun x => (v q - v x)/(q - x)) '' Set.Iio q)
+include l
 
-private lemma subgrad (q t : ℝ) : v q - (t-q) * l.p q ≤ v t := by
-  let s := (fun x => (v q - v x)/(q - x)) '' Set.Iio q
-  have hb (y) (hy : q < y) : (v y - v q)/(y-q) ∈ upperBounds s := by
-    rintro _ ⟨x,(hx : x < q),rfl⟩
-    exact l.cv.slope_mono_adjacent trivial trivial hx hy
-  change v q - (t-q) * -sSup s ≤ v t
-  rcases lt_trichotomy t q with h|rfl|h
-  · have hm : (v q - v t)/(q-t) ≤ sSup s :=
-      le_csSup ⟨_,hb _ (lt_add_one q)⟩ ⟨_,h,rfl⟩
-    rw [div_le_iff₀ (sub_pos.mpr h)] at hm
-    linarith
+private lemma slide {q x d : ℝ} (hx : q ≤ x) (hd : 0 ≤ d) :
+    v x ≤ v (x+d) + d * v (q-1) := by
+  rcases hd.eq_or_lt with rfl | hd
   · simp
-  · have hm : sSup s ≤ (v t - v q)/(t-q) :=
-      csSup_le ((Set.nonempty_Iio).image _) (fun _ hx => hb _ h hx)
-    rw [le_div_iff₀ (sub_pos.mpr h)] at hm
-    linarith
+  have h := l.cv.slope_mono_adjacent trivial trivial (sub_one_lt x) (lt_add_of_pos_right x hd)
+  rw [sub_sub_cancel, div_one, add_sub_cancel_left, le_div_iff₀ hd] at h
+  linear_combination h + d * l.anti (sub_le_sub_right hx 1) + d * l.nn x
 
-private lemma pnn (q : ℝ) : 0 ≤ l.p q := by
-  linarith [l.subgrad q (q+1), l.anti (le_add_of_nonneg_right (a := q) zero_le_one)]
+/-- The second forward difference pays the midpoint error. Increasing the
+next step by at most four times the squared step only costs a slide. -/
+private lemma pay_step {q d y : ℝ} (hq : 0 ≤ q) (hd : 0 ≤ d)
+    (he : m * d^2 ≤ 4*(1+q)^4) (hy : y ≤ q + 2*d + 4*d^2) :
+    k (q+d) + 2*m*(v (q+d) - v y) ≤ k q + 2*m*(v q - v (q+d)) + 0.0004 := by
+  have hm := zero_le_one.trans l.one_le
+  have mid := l.cv.2 (Set.mem_univ (q+d/2)) (Set.mem_univ (q+2*d))
+    (by norm_num : (0:ℝ) ≤ 2/3) (by norm_num : (0:ℝ) ≤ 1/3) (by norm_num)
+  simp only [smul_eq_mul, show 2/3*(q+d/2) + 1/3*(q+2*d) = q+d by ring] at mid
+  have err : m * d^2 * v (q-1) ≤ 4 * 0.00000001 := by
+    refine (mul_le_mul_of_nonneg_right he (l.nn _)).trans ?_
+    have hv := l.decay (q-1) (by linarith)
+    rw [show 2+(q-1) = 1+q by ring] at hv
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hv.trans (by norm_num)) (by norm_num)
+  have h₁ := l.slide (show q ≤ q + d/2 by linarith) (by positivity : 0 ≤ 1000*d^2)
+  have h₂ := l.slide (show q ≤ q + 2*d by linarith) (by positivity : 0 ≤ 4*d^2)
+  linear_combination l.step q d + 6*m*mid + 4*m*h₁ + 2*m*h₂ + 2*m*l.anti hy + 4008*err
 
-private lemma panti : Antitone l.p := by
-  intro x y h
-  rcases h.eq_or_lt with rfl|h
-  · exact le_rfl
-  · apply le_of_mul_le_mul_left _ (sub_pos.mpr h)
-    linear_combination l.subgrad x y + l.subgrad y x
+private def strike (b : ℝ) (n : ℕ) : ℝ := b / (n + 1) - 1
 
-private lemma pdecay {q : ℝ} (h : 0 ≤ q) :
-    (1+q)^4 * l.p q ≤ 0.00000001 := by
-  have he := l.decay (q-1) (by linarith)
-  rw [show 2 + (q-1) = 1 + q by ring] at he
-  have hv : l.p q ≤ v (q - 1) := by linarith [l.subgrad q (q-1), l.nn q]
-  exact (mul_le_mul_of_nonneg_left hv (by positivity)).trans (he.trans (by norm_num))
-
-private def pot (b q : ℝ) : ℝ :=
-  4*b*(1+q)^2 * l.p q
-
-private lemma pay_step {b q d : ℝ} (hb : 0 ≤ b) (hm : m ≤ b^2)
-    (hq : 0 ≤ q) (hd : 0 ≤ d) (he : b*d ≤ 2*(1+q)^2) :
-    k (q+d) + l.pot b (q+d) ≤ k q + l.pot b q + 0.0004 := by
-  have hm0 : 0 ≤ m := zero_le_one.trans l.one_le
-  have hd2 : m * d^2 ≤ 4*(1+q)^4 := calc
-    _ ≤ b^2 * d^2 := by gcongr
-    _ ≤ _ := by
-      rw [← mul_pow, show 4*(1+q)^4 = (2*(1+q)^2)^2 by ring]
-      gcongr
-  have hd1 : m * d ≤ 2*b*(1+q)^2 := by
-    linear_combination d * hm + b * he
-  have hpay₁ : m * d^2 * l.p q ≤ 4 * 0.00000001 :=
-    (mul_le_mul_of_nonneg_right hd2 (l.pnn q)).trans (by
-      rw [mul_assoc]; gcongr; exact l.pdecay hq)
-  have hpay₂ := mul_le_mul_of_nonneg_right hd1 (sub_nonneg.mpr
-    (l.panti (show q ≤ q+d by linarith)))
-  have hpay₃ : b * ((1+(q+d))^2 - (1+q)^2) * l.p (q+d) ≤ 4 * 0.00000001 := by
-    have hp : 1 ≤ 1+(q+d) := by linarith
-    have he' : b*d ≤ 2 * (1+(q+d))^2 := he.trans (by gcongr; linarith)
-    have hs : 2*(1+q) + d ≤ 2 * (1+(q+d))^2 := by nlinarith
-    calc
-      _ = b*d * (2*(1+q) + d) * l.p (q+d) := by ring
-      _ ≤ 2 * (1+(q+d))^2 * (2 * (1+(q+d))^2) * l.p (q+d) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul he' hs (by positivity) (by positivity)) (l.pnn _)
-      _ ≤ _ := by linear_combination 4*l.pdecay (add_nonneg hq hd)
-  unfold pot
-  linear_combination l.step q d + 4*m*l.subgrad q (q + d/2 + 1000*d^2)
-    + 2*m*l.subgrad (q+d) q + 4000*hpay₁ + 2*hpay₂ + 4*hpay₃
-
-private lemma ladder {b : ℝ} (hb : 0 ≤ b) (hm : m ≤ b^2)
-    (n : ℕ) (hn : n+1 ≤ b) :
-    k (b-1) ≤ k (b/(n+1)-1) + l.pot b (b/(n+1)-1) + n * 0.0004 := by
+private lemma ladder {b : ℝ} (hm : m ≤ b^2) (n : ℕ) (hn : n+2 ≤ b) :
+    k (strike b 1) ≤ k (strike b (n+1)) +
+      2*m*(v (strike b (n+1)) - v (strike b n)) + n * 0.0004 := by
   induction n with
   | zero =>
-    have : 0 ≤ l.pot b (b-1) := by
-      unfold pot
-      exact mul_nonneg (by positivity) (l.pnn _)
-    simpa using this
+    have h := l.anti (show strike b 1 ≤ strike b 0 by
+      norm_num [strike]; norm_num at hn; linarith)
+    simpa using mul_nonneg (show 0 ≤ 2*m by linarith [l.one_le]) (sub_nonneg.mpr h)
   | succ n ih =>
-    push_cast at hn ⊢
-    let q := b/(n+1+1)-1
-    let d := b/((n+1)*(n+1+1))
-    have hq : 0 ≤ q := sub_nonneg.mpr ((one_le_div (by positivity)).mpr hn)
-    have he : b*d ≤ 2*(1+q)^2 := by
-      rw [show 1+q = b/(n+1+1) by unfold q; ring]
-      unfold d
-      have : 0 < b := by linarith
-      field_simp
-      linarith
-    have eq : q+d = b/(n+1)-1 := by unfold q d; field_simp; ring
-    have hs := l.pay_step hb hm hq (by unfold d; positivity) he
-    rw [eq] at hs
-    change k (b-1) ≤ k q + l.pot b q + _
-    linear_combination ih (by linarith) + hs
+    have hb : 0 < b := lt_of_lt_of_le (by positivity) hn
+    let q := strike b (n+1+1)
+    let d := b/(((n:ℝ)+1+1)*(n+1+1+1))
+    push_cast at hn
+    have hq : 0 ≤ q := by unfold q strike; push_cast; rw [sub_nonneg, one_le_div (by positivity)]; linarith
+    have he : m * d^2 ≤ 4*(1+q)^4 := by
+      rw [show 4*(1+q)^4 = (2*(1+q)^2)^2 by ring]
+      apply le_trans (mul_le_mul_of_nonneg_right hm (sq_nonneg _))
+      rw [← mul_pow]
+      apply pow_le_pow_left₀ (by unfold d; positivity)
+      rw [show 1+q = b/(n+1+1+1) by unfold q strike; push_cast; ring]
+      unfold d; field_simp; linarith
+    have eq : q+d = strike b (n+1) := by unfold q d strike; push_cast; field_simp; ring
+    have hy : strike b n ≤ q + 2*d + 4*d^2 := by
+      have h : 0 ≤ 2*b*(n+1) - (n+2)*(n+3) := by nlinarith [mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg n)]
+      rw [← sub_nonneg, show q + 2*d + 4*d^2 - strike b n =
+          2*b*(2*b*(n+1) - (n+2)*(n+3)) / ((n+1)*(n+2)^2*(n+3)^2) by
+        unfold q d strike; push_cast; field_simp; ring]
+      positivity
+    have h := l.pay_step hq (by unfold d; positivity) he hy
+    rw [eq] at h
+    rw [Nat.cast_succ]
+    linear_combination ih (by linarith) + h
 
-include l in
 private lemma close : ∃ q, k q + m * v q ≤ k 0 + 0.001 * √m := by
   let n := ⌊√m⌋₊
-  let b := (n:ℝ)+1
-  have hb : 0 < b := by unfold b; positivity
+  let b := (n:ℝ)+2
   have hn : (n:ℝ) ≤ √m := Nat.floor_le (by positivity)
-  have hm : m ≤ b^2 := (sqrt_le_iff.mp (Nat.lt_floor_add_one _).le).2
+  have hm : m ≤ ((n:ℝ)+1)^2 := (sqrt_le_iff.mp (Nat.lt_floor_add_one _).le).2
   have hs : 1 ≤ √m := by simpa using sqrt_le_sqrt l.one_le
-  have hk := l.ladder hb.le hm n le_rfl
-  rw [show b / (n+1) - 1 = 0 by rw [div_self hb.ne', sub_self]] at hk
-  have hv : m * v (b-1) ≤ 0.00000001 := by
-    refine le_trans (mul_le_mul_of_nonneg_right ?_ (l.nn _))
-      ((l.decay _ (by linarith)).trans (by norm_num))
-    rw [show 2 + (b - 1) = b + 1 by ring]
-    exact hm.trans ((sq_le_sq' (by linarith) (by linarith : b ≤ b+1)).trans
-      (pow_le_pow_right₀ (by linarith) (by norm_num)))
-  have hp : l.pot b 0 ≤ 4*b * 0.00000001 := by
-    unfold pot
-    linear_combination 4*b*l.pdecay le_rfl
-  refine ⟨b-1, ?_⟩
-  linarith
+  have hk := l.ladder (b := b) (hm.trans (by unfold b; gcongr; norm_num)) n le_rfl
+  rw [show strike b (n+1) = 0 by unfold strike b; push_cast; field_simp; ring,
+    show strike b n = ((n:ℝ)+1)⁻¹ by unfold strike b; field_simp; ring] at hk
+  have hv : m * v (strike b 1) ≤ 0.00000016 := by
+    have a : strike b 1 = (n:ℝ)/2 := by norm_num [strike,b]; ring
+    rw [a]
+    have e := pow_le_pow_right₀ (show 1 ≤ 2 + (n:ℝ)/2 by linarith) (show 2 ≤ 4 by decide)
+    have h := l.decay ((n:ℝ)/2) (by linarith)
+    norm_num at h
+    exact (mul_le_mul_of_nonneg_right (show m ≤ 16 * (2 + (n:ℝ)/2)^4 by nlinarith)
+      (l.nn _)).trans (by linear_combination 16*h)
+  have h₁ := l.slide (q := 0) le_rfl (inv_nonneg.mpr (show (0:ℝ) ≤ n+1 by positivity))
+  have h₂ := l.decay (-1) le_rfl
+  norm_num at h₁ h₂
+  have h₃ : m*((n:ℝ)+1)⁻¹ ≤ n+1 := by
+    rwa [← div_eq_mul_inv, div_le_iff₀ (by positivity : (0:ℝ) < n+1), ← sq]
+  have nn := zero_le_one.trans l.one_le
+  refine ⟨strike b 1, ?_⟩
+  linear_combination hk + hv + 2*m*h₁ + 2*m*((n:ℝ)+1)⁻¹*h₂ + 0.00000002*h₃ +
+    0.00040002*hn + 0.00059998*hs
 
 end Law
 end Pay
 
 open OAI.NumberTheory.HeckeWeil T QBox Filter
 
-variable (f : Fare) [Price.ScoreRules] [WidthAPI] [VolAPI]
+variable (f : Fare)
 
 private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
     {u : QBox A E} (hu : u.Full) (hw : f.w u = 0)
@@ -187,7 +162,7 @@ private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
   linarith [f.w_tag_le (hf.power J) ((x.perm p).power J)]
 
 /-- The crossed lower bound survives adding a tail of rapid cost decay. -/
-public lemma power_pay [Prism.WireAPI] [Gen.GetsRules]
+public lemma power_pay
     {E R : Type} [Fintype E] [Nonempty E] [Fintype R] [Nonempty R]
     (v : QBox (R × E × E) E)
     (he : f.h * √(log (Fintype.card E)) = 0.5)

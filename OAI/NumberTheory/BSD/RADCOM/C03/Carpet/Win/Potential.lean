@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Marker
 
@@ -64,10 +65,8 @@ def err (i : Ticket P) (x : W.Q.Cut H) := W.Q.error x (W.vote i.req)
 def F (i : Ticket P) (s : Tint (W.Q.Cut H)) (x) :=
   let y := W.vote i.req
   let t := W.tint i.req
-  (W.Q.joint s t).deg (W.Q.box x y) -
-    len y * (W.Q.dyed s).deg x -
-    len x * (W.Q.dyed t).deg y +
-    (2 * i.req.beta * len y - i.req.strike) * W.err i x
+  (W.Q.joint s t).deg (W.Q.box x y) - len y * (W.Q.dyed s).deg x - len x * (W.Q.dyed t).deg y
+    + (2 * i.req.beta * len y - i.req.strike) * W.err i x
 
 lemma F_bot (i : Ticket P) (s : Tint (W.Q.Cut H)) : W.F i s ⊥ = 0 := by
   unfold F
@@ -106,8 +105,10 @@ lemma local_bound (i : Ticket P) {s : Tint (W.Q.Cut H)} (m : W.Step s) (u : ℝ)
     (show len m.q.x - len m.p.x = L.width from rfl)
     (L.len_dot y) L.price_mul grade u
 
-/-- Compatibility with scores on earlier tickets. This is the
-input from earlier steps of the induction when conditioning. -/
+/--
+Compatibility with scores on earlier tickets. This is the
+input from earlier steps of the induction when conditioning.
+-/
 def Earlier (i : Ticket P) (s : Tint (W.Q.Cut H)) : Prop :=
   ∀ (m : W.Step s) j, j < i → W.score j ≤ (m.ballot hw).score j
 
@@ -208,10 +209,9 @@ lemma step_good (h : Earlier hw i s) (nonpos : ∀ p : W.Mark s, W.err i p.x ≤
 /-- (I) and (II) of the first induction. -/
 structure Stable (hw : W.Winner) (i : Ticket P) : Prop where
   sign {N} (x : W.Q.Cut N) : (∀ j < i, W.err j x = 0) → W.err i x ≤ 0
-  protect {N} {s : Tint (W.Q.Cut N)} :
-    (∀ j ≤ i, W.err j s.u = 0 ∧ W.err j s.v = 0) →
-    (∀ p : W.Mark s, W.err i p.x = 0) ∧
-    (∀ m : W.Step s, W.score i ≤ (m.ballot hw).score i)
+  protect {N} {s : Tint (W.Q.Cut N)}
+    : (∀ j ≤ i, W.err j s.u = 0 ∧ W.err j s.v = 0)
+      → (∀ p : W.Mark s, W.err i p.x = 0) ∧ (∀ m : W.Step s, W.score i ≤ (m.ballot hw).score i)
 
 lemma earlier_of_stable (ih : ∀ j < i, Stable hw j)
     (refs : ∀ j < i, W.err j s.u = 0 ∧ W.err j s.v = 0) :

@@ -2,10 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Controls
-import all OAI.NumberTheory.RankCircuits.PriceGeometry.Landscape
+import OAI.NumberTheory.RankCircuits.PriceGeometry.Landscape
 import all OAI.NumberTheory.RankCircuits.PriceGeometry.Grid
-
-set_option autoImplicit false
 
 noncomputable section
 
@@ -18,8 +16,7 @@ variable {J : Type}
 
 section Induction
 
-variable {τ P Q cost : ℝ}
-    (OK : (Grid J → ℝ) → ℝ → Prop)
+variable {τ P Q cost : ℝ} (OK : (Grid J → ℝ) → ℝ → Prop)
 
 private lemma avg_mono (hτ : τ ∈ Set.Ioo 0 1)
     {F G : Grid J → ℝ} (h : F ≤ G) (s : Finset J) :
@@ -31,7 +28,6 @@ private lemma avg_const (τ a : ℝ) (s : Finset J) :
     avg τ s (fun _ => a) = a := by
   unfold avg
   ring
-
 
 private lemma induction (hτ : τ ∈ Set.Ioo 0 1) (hPQ : P ≤ Q)
     (base : ∀ F b, F (fun _ => M) ≤ b → OK F b)
@@ -79,15 +75,15 @@ private lemma induction (hτ : τ ∈ Set.Ioo 0 1) (hPQ : P ≤ Q)
 
 end Induction
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-    (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 /-- Existence of route pairs, uniformly in the slope. -/
-@[expose] public def CanSplit (site : Knot → S) (τ cap err : ℝ) : Prop :=
-  ∀ (s : ℝ) {X : Type} [Fintype X] [Nonempty X], vol X ≤ cap →
-    ∃ (Y : Type) (_ : Fintype Y) (_ : Nonempty Y) (V V' : Quad X Y → K),
-      V + V' = tmul (wire X K) (wire Y K) ∧
-      Routes p V site τ s err L ∧ Routes p V' site τ s err R
+@[expose]
+public def CanSplit (site : Knot → S) (τ cap err : ℝ) : Prop :=
+  ∀ (s : ℝ) {X : Type} [Fintype X] [Nonempty X],
+    vol X ≤ cap
+      → ∃ (Y : Type) (_ : Fintype Y) (_ : Nonempty Y) (V V' : Quad X Y → K),
+        V + V' = tmul (wire X K) (wire Y K) ∧ Routes p V site τ s err L ∧ Routes p V' site τ s err R
 
 private lemma pull_split {S' : Type} (f : S' → S) (site : Knot → S') {τ cap err : ℝ}
     (h : CanSplit p (f ∘ site) τ cap err) :
@@ -102,12 +98,11 @@ private lemma pull_split {S' : Type} (f : S' → S) (site : Knot → S') {τ cap
     exact hW i j hj
   exact ⟨Y, inferInstance, inferInstance, V, V', he, aux _ _ hv, aux _ _ hv'⟩
 
-variable [Fintype J] {τ D A err : ℝ} {n : ℕ}
-    {X : Type} [Finite X]
+variable [Fintype J] {τ D A err : ℝ} {n : ℕ} {X : Type} [Finite X]
 
 /-- Uniform toll bound for the finite restriction given an origin-distance bound D. -/
-@[expose] public def tollCap (J : Type) (D : ℝ) : ℝ :=
-  (D + Nat.card (Option (J × Knot)) * D) * log 2
+@[expose]
+public def tollCap (J : Type) (D : ℝ) : ℝ := (D + Nat.card (Option (J × Knot)) * D) * log 2
 
 /-- Quantitative grid interpolation from splices for the n²-amplified legs. -/
 public lemma grid (site : J → Knot → S) (hτ : τ ∈ Set.Ioo 0 1)

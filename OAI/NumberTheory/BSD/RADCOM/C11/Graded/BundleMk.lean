@@ -106,11 +106,4 @@ theorem Valid.amp_single (hf : f.Valid) :
   inc _ := hf.over_id
   pr _ := hf.over_id
 
-namespace Bundle
-
-variable {m : ι → C.Fil γ} (hb : Bundle m f a b)
-include hb
-
-end Bundle
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Fil

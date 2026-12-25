@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
-set_option synthInstance.maxSize 4096
 variable {z : Archive} [z.Ukulele]
 
 variable {I : NSA.Obj.{0}} {g : Scale}
@@ -75,20 +74,5 @@ theorem PaidTap.price (p : z.PaidTap X s q) :
 theorem Guarded.price (p : z.Guarded X s q) :
     gS.Mod (z.toot X s q) ∧ 0 ≤ₐ[gS.v] z.toot X s q :=
   p.paid.price
-
-/-- Single-axis leakage, no dew variables. -/
-theorem static_erosion [z.RichHarp] {c : ToneSpace z.E ⟶ᵢ I} {k : ℕˢ} {u}
-    (mild : z.Mellow c X) (fits : X.Fits gS) (p : z.PaidTap X s q)
-    (v : Voucher c s 0 k 0 0 0 u) (w : Vivid u) (d : gS.Mod (k*q)) :
-    (z.noise u X X).val ≤ₐ[gS.v] k*q*z.toot X s q := by
-  have zero : z.PaidTap X 0 (octaveTotal z.E q 0) := by
-    refine ⟨p.fine.total, fun i => ?_⟩
-    rw [bite_price _ _ _ _ p.fine.literal_total,bite]
-    rw [(mild.transmits (dyed_probe_zero _ _) (basic_blue _ _ |>.soft _)).noise,mul_zero]
-    rtrop
-  have hz : ((0:ℕˢ):ℝˢ) = 0 := by standardize; simp
-  have t := z.sharp_erosion mild fits p zero (.inl ⟨rfl,rfl⟩) v w d (by rw [hz]; trop) (by rw [hz]; trop) (by rw [hz]; trop)
-  rwa [show ((0:ℕˢ):ℝˢ) = 0 by standardize; simp, sub_self,zero_div,Scale.res_zero,
-    Pt.shift_zero,zero_mul,zero_mul,mul_zero,add_zero] at t
 
 end OAI.NumberTheory.RankCircuits.Archive

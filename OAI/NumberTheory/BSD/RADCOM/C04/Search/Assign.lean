@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Book
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Assigning candidates to positions; labels; transcripts. -/
 
@@ -37,18 +37,21 @@ lemma pop_lo (i) :
     (1 - δ k 0.6) * K n j i ≤ pop n k j i := by
   unfold pop
   apply le_trans _ (Nat.sub_one_lt_floor _).le
-  have e : δ k 0.7 * K n j i + 1 ≤ δ k 0.6 * K n j i := by money only [h.rich, h.K_lo i]
+  have e : δ k 0.7 * K n j i + 1 ≤ δ k 0.6 * K n j i := by
+    apply add_le_halves
+    · lcash only [h.big, K_pos h.pos j i] unfold [δ]
+    · lcash only [h.big, h.reserve, h.K_lo i] unfold [δ]
   linear_combination e
 
 lemma pop_cap (i) :
     (pop n k j i : ℝ) ≤ (1 - δ k 0.7) * K n j i :=
-  Nat.floor_le (by money only [h.big, K_pos h.pos j i])
+  Nat.floor_le (by lcash only [h.big, K_pos h.pos j i] unfold [η, δ])
 
 lemma pop_hi (i) : (pop n k j i : ℝ) ≤ K n j i :=
-  (h.pop_cap i).trans (mul_le_of_le_one_left (K_pos h.pos j i).le (by money only [h.big]))
+  (h.pop_cap i).trans (mul_le_of_le_one_left (K_pos h.pos j i).le (by lcash only [h.big] unfold [η, δ]))
 
 lemma pop_pos (i) : 0 < pop n k j i := by
-  money only [h.pop_lo i, h.big, K_pos h.pos j i]
+  lcash only [h.pop_lo i, h.big, K_pos h.pos j i] unfold [η, δ]
 
 lemma labels : Nonempty (Labels n k j) := by
   apply Classical.nonempty_pi.mpr
@@ -57,7 +60,13 @@ lemma labels : Nonempty (Labels n k j) := by
   unfold Cand Lab
   rw [Fintype.card_sum, Fintype.card_lex, Fintype.card_prod,
     Fintype.card_fin, Fintype.card_fin, Fintype.card_fin]
-  money only [h.bank, h.ratio_lo i, h.K_lo i, h.pos_size i, h.pop_hi i]
+  apply Nat.cast_le (α := ℝ) |>.mp
+  push_cast
+  have a : (n:ℝ)^3 * K n j i ≤ cnt g n i := (le_div_iff₀ (K_pos h.pos j i)).mp (h.ratio_lo i)
+  apply le_trans _ a
+  apply add_le_halves
+  · lcash only [h.big, h.gap, h.pop_hi i, K_pos h.pos j i]
+  · lcash only [h.T_huge, h.pos_size i, h.K_lo i, h.three]
 
 end EnvJ
 
@@ -121,12 +130,15 @@ lemma seat_count (i b) :
   refine le_trans (h.pop_cap i) <| le_trans ?_ (Finset.sum_le_sum fun d _ => h.seats_lo _)
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   refine le_trans ?_ (sub_le_sub (mul_le_mul_of_nonneg_left (ok.lower i b)
-    (by money only [h.big])) le_rfl)
+    (by lcash only [h.big] unfold [η, δ])) le_rfl)
   have slack :
       2 * δ k 0.9 * K n j i + (Fintype.card (Desk n k i) : ℝ) * T g n ^ (1.6 : ℝ) ≤
-        δ k 0.7 * K n j i := by money only [h.rich, h.K_lo i, h.desk_size i]
+        δ k 0.7 * K n j i := by
+      apply add_le_halves
+      · lcash only [h.big, K_pos h.pos j i] unfold [δ]
+      · lcash only [h.big, h.reserve, h.K_lo i, h.desk_size i] unfold [δ]
   have nn : 0 ≤ δ k 0.9 ^ 2 * K n j i := mul_nonneg (sq_nonneg _) (K_pos h.pos j i).le
-  have inv : η k * k = 1 := by money only [h.big]
+  have inv : η k * k = 1 := by lcash only [h.big] unfold [η, δ]
   linear_combination slack + nn - (1 - δ k 0.9)^2 * K n j i * inv
 
 lemma assign : ∃ a : Assign n k j, a.Cap B := by
@@ -153,7 +165,7 @@ lemma lost_card (h : EnvJ n k j) :
     (Fintype.card s.Lost : ℝ) ≤ T g n ^ 6 := by
   obtain ⟨l⟩ := h.labels
   apply le_trans (card_sigma (c := T g n ^ 3) ?_)
-  · unfold OAI.NumberTheory.BSD.RADCOM.Find.Axis; rw [Fintype.card_fin]; money only [h.bank]
+  · unfold OAI.NumberTheory.BSD.RADCOM.Find.Axis; rw [Fintype.card_fin]; lcash only [h.bank] unfold [η, δ]
   · intro i
     have le := Fintype.card_le_of_injective
       (fun c : {c // c < s.win i} => l i (.inl c.val))
@@ -187,14 +199,14 @@ def info (d : s.Lost) := B.info d.fst (a.pos d.fst d.snd.val)
 
 def prob (t : s.Time) : ℝ := Load.mass k (s.info a B) t
 
-lemma total_prob [FlagTheory.{1}] [RankLat L] {f} (ok : B.Ok j f)
+lemma total_prob_ge [FlagTheory.{1}] [RankLat L] {f} (ok : B.Ok j f)
     (cap : a.Cap B) (h : EnvJ n k j) :
-    (∑ t : Subtype (s.Fit a), s.prob a B t.val) ∈ Set.Icc (1 - η k) 1 := by
+    1 - η k ≤ ∑ t : Subtype (s.Fit a), s.prob a B t.val := by
   have tr d : Trial g n (s.info a B d) := ok.trial cap _ _
-  refine ⟨Load.fit tr h.toEnv (s.lost_card h) h.addr_size
+  refine Load.fit tr h.toEnv (s.lost_card h) h.addr_size
     (fun p => s.pool a p.1 p.2) (fun p => B.info p.1 p.2) ?_
     (fun p => (s.pool_card a p.1 p.2).trans (cap _ _)) (s.Fit a)
-    (fun _ e i p => e ⟨i,p⟩), Load.mass_hi tr k _⟩
+    (fun _ e i p => e ⟨i, p⟩)
   rintro ⟨i,p⟩ d hd
   obtain ⟨c, hc, rfl⟩ := Finset.mem_map.mp hd
   exact congrArg (B.info i) (Finset.mem_filter.mp hc).2

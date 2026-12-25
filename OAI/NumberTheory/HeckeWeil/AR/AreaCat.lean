@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Area
@@ -157,8 +158,7 @@ end CN
 namespace AreaMetric
 open CN
 
-variable {X : Type*} [ShiftLat X] [MetricSpace X]
-    (H : AreaMetric X)
+variable {X : Type*} [ShiftLat X] [MetricSpace X] (H : AreaMetric X)
 
 include H
 

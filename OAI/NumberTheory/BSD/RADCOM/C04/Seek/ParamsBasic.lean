@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Params
-import OAI.NumberTheory.HeckeWeil.Money
+import OAI.NumberTheory.RankCircuits.Cash.L
 
 public section
 noncomputable section
+@[local lcash_rule lhs] private lemma big_num : (1e100 : ℝ) = 10^100 := by norm_num
 namespace OAI.NumberTheory.BSD.RADCOM.Find
 
 /-! ### Identities -/
@@ -151,15 +153,17 @@ include hn'
 
 theorem binWidth_pos : 0 < binWidth n := by
   rw [binWidth]
-  money only [hn']
+  lcash only [hn']
 
 theorem binWidth_le : binWidth n ≤ 1 / n := by
   rw [binWidth]
-  money only [hn']
+  exact div_le_div_of_nonneg_right (sub_le_self _ (by positivity))
+    (le_trans (by norm_num : (0:ℝ) ≤ 3) (by exact_mod_cast hn'))
 
 theorem binL_nonneg (b : ℕ) : 0 ≤ binL n b := by
   rw [binL]
-  money only [hn']
+  exact mul_nonneg (by positivity) (sub_nonneg.mpr (one_div_le_one_div_of_le
+    (by norm_num : (0:ℝ) < 3) (by exact_mod_cast hn') |>.trans (by norm_num)))
 
 theorem binL_lt (b : ℕ) : binL n b < binU n b := by
   exact lt_add_of_pos_right _ (binWidth_pos hn')
@@ -173,17 +177,20 @@ theorem bin_gap {b b' : ℕ} (h : b < b') :
       ring
     _ ≤ _ := by
       unfold binL
-      money only [hn', h]
+      exact mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right (by exact_mod_cast h : ((b+1:ℕ):ℝ) ≤ b') (by positivity))
+        (sub_nonneg.mpr ((one_div_le_one_div_of_le (by norm_num : (0:ℝ) < 3)
+          (by exact_mod_cast hn')).trans (by norm_num)))
 
 theorem binU_le (b : Fin n) : binU n b ≤ 1 - 1 / n := by
   have h := bin_gap hn' b.isLt
   rw [binL] at h
-  money only [hn', h]
+  lcash only [hn', h]
 
 theorem off_mem (b : ℕ) (t : Fin (grids g n)) :
     off g n b t ∈ Set.Ioc (binL n b) (binU n b) := by
   rw [off, binU]
-  constructor <;> money only [t.isLt, binWidth_pos hn']
+  constructor <;> lcash only [t.isLt, binWidth_pos hn']
 
 theorem off_mem' (b : Fin n) (t : Fin (grids g n)) :
     off g n b t ∈ Set.Ioc (0 : ℝ) (1 - 1 / n) :=
@@ -209,7 +216,7 @@ theorem exists_off (g b : ℕ) {x : ℝ} (hx : x ∈ Set.Ioc (binL n b) (binU n 
     apply Nat.ceil_le.mpr
     rw [div_le_iff₀ hs]
     unfold s
-    money only [hx, h, p]
+    lcash only [hx.2, h, p]
   refine ⟨⟨a-1, by omega⟩, ?_⟩
   change off g n b (a-1) ∈ Set.Icc x (x + s)
   rw [show off g n b (a-1) = binL n b + a * s from by

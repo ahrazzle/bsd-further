@@ -23,8 +23,6 @@ variable {k : ℕ} {B : Box} {P : s.Pt} {a : ℝ}
 
 private abbrev room := h.Y.arena (s.p.ρ x)
 
-variable [ProjectionAPI]
-
 private lemma len_sub (y z) :
     len (h.p.comap y) - len (h.p.comap z) = len y - len z := by
   rw [h.epi.len_comap, h.epi.len_comap, add_sub_add_left_eq_sub]
@@ -35,7 +33,7 @@ private lemma r_comap [GeometryAPI] (y) :
   rw [← h.ker]
   exact h.len_sub y ⊥
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 private lemma cost (y) :
     (s.arena x).cost (h.p.comap y) = h.room.cost y :=
@@ -74,7 +72,7 @@ namespace Focus
 variable {h} {v : QRow ℕ} {j : s.Ax} (hf : h.Focus j v) {C : ℝ}
 include hf
 
-omit [ProjectionAPI] [GeometryAPI] [AngleAPI.{1,0}] in
+omit [GeometryAPI] [AngleAPI.{1, 0}] in
 private lemma setup (hc : ∀ n, (s.T n).Price C) :
     Setup s.U h.page j C (s.p.ρ x) (s.p.span x v) where
   valid := .of_forall fun _ => inferInstance

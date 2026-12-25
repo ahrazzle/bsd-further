@@ -23,7 +23,8 @@ variable (v : Spot K (some p))
 
 def hueSign (a : v.Fˣ) : ℂ := if a ∈ (t.qU v).range then 1 else -1
 
-@[no_expose] def swell (a : v.F) : ℂ := t.strike v a / t.strike v 1
+@[no_expose]
+def swell (a : v.F) : ℂ := t.strike v a / t.strike v 1
 
 lemma swell_one : t.swell v 1 = 1 := div_self (t.strike_ne v one_ne_zero)
 

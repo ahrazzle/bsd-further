@@ -29,17 +29,17 @@ namespace QBox
 
 def putL (E F : Type) : (E → ℚ) →ₗ[ℚ] (E ⊕ F → ℚ) where
   toFun v := Sum.elim v 0
-  map_add' := by intros; ext (_|_) <;> simp
-  map_smul' := by intros; ext (_|_) <;> simp
+  map_add' := by intros; ext (_ | _) <;> simp
+  map_smul' := by intros; ext (_ | _) <;> simp
 
 def putR (E F : Type) : (F → ℚ) →ₗ[ℚ] (E ⊕ F → ℚ) where
   toFun v := Sum.elim 0 v
-  map_add' := by intros; ext (_|_) <;> simp
-  map_smul' := by intros; ext (_|_) <;> simp
+  map_add' := by intros; ext (_ | _) <;> simp
+  map_smul' := by intros; ext (_ | _) <;> simp
 
 /-- Tagged switch. -/
-@[instance_reducible] def tag (x : QBox A E) (y : QBox A F) :
-    QBox A (E ⊕ F) :=
+@[instance_reducible]
+def tag (x : QBox A E) (y : QBox A F) : QBox A (E ⊕ F) :=
   (x.pass (putL E F)).concat (y.pass (putR E F))
 
 lemma Has.like {u v s} (h : x.Has u s) (e : ∀ a i, v a i = u a i) : x.Has v s := by
@@ -103,17 +103,18 @@ lemma Has.sub {u v r} (hu : x.Has u r) (hv : x.Has v r) : x.Has (u - v) r := by
 namespace Surgery
 
 /-- Two direct sums. -/
-private abbrev source (x : QBox A E) (y : QBox A F) (z : QBox A G) :=
-  (x.tag y).plus (y.tag z)
-private abbrev target (x : QBox A E) (y : QBox A F) (z : QBox A G) :=
-  (x.tag z).plus y
+private abbrev source (x : QBox A E) (y : QBox A F) (z : QBox A G) := (x.tag y).plus (y.tag z)
+private abbrev target (x : QBox A E) (y : QBox A F) (z : QBox A G) := (x.tag z).plus y
 
 /-- Before taking face, z still speaks to second row block. -/
 private abbrev stage (x : QBox A E) (y : QBox A F) (z : QBox A G) :=
   let t := target x y z
-  { t with col := fun c a =>
-      t.col c (Sum.elim (Sum.elim (fun _ => a)
-        (fun _ => Sum.inl (Sum.elim id id a))) (fun _ => a) c) }
+  {
+    t with
+    col := fun c a =>
+      t.col c
+        (Sum.elim (Sum.elim (fun _ => a) (fun _ => Sum.inl (Sum.elim id id a))) (fun _ => a) c)
+  }
 
 private lemma stage_full [Finite A] (hx : x.Full) (hy : y.Full) :
     (stage x y z).Full := by
@@ -128,18 +129,17 @@ private lemma stage_full [Finite A] (hx : x.Full) (hy : y.Full) :
 private def shear (A : Type) : (A ⊕ A → ℚ) ≃ₗ[ℚ] (A ⊕ A → ℚ) where
   toFun v := Sum.elim (fun a => v (.inl a) + v (.inr a)) (fun a => v (.inr a))
   invFun v := Sum.elim (fun a => v (.inl a) - v (.inr a)) (fun a => v (.inr a))
-  map_add' := by intros; ext (_|_) <;> simp; abel
-  map_smul' := by intros; ext (_|_) <;> simp [mul_add]
-  left_inv v := by ext (_|_) <;> simp
-  right_inv v := by ext (_|_) <;> simp
+  map_add' := by intros; ext (_ | _) <;> simp; abel
+  map_smul' := by intros; ext (_ | _) <;> simp [mul_add]
+  left_inv v := by ext (_ | _) <;> simp
+  right_inv v := by ext (_ | _) <;> simp
 
-private def fold (E F G : Type) :
-    ((E ⊕ F) ⊕ (F ⊕ G) → ℚ) →ₗ[ℚ] ((E ⊕ G) ⊕ F → ℚ) where
-  toFun v := Sum.elim
-    (Sum.elim (fun i => v (.inl (.inl i))) (fun i => v (.inr (.inr i))))
-    (fun i => v (.inl (.inr i)) + v (.inr (.inl i)))
-  map_add' := by intros; ext ((_ | _)|_) <;> simp; abel
-  map_smul' := by intros; ext ((_ | _)|_) <;> simp [mul_add]
+private def fold (E F G : Type) : ((E ⊕ F) ⊕ (F ⊕ G) → ℚ) →ₗ[ℚ] ((E ⊕ G) ⊕ F → ℚ) where
+  toFun v :=
+    Sum.elim (Sum.elim (fun i => v (.inl (.inl i))) (fun i => v (.inr (.inr i))))
+      (fun i => v (.inl (.inr i)) + v (.inr (.inl i)))
+  map_add' := by intros; ext ((_ | _) | _) <;> simp; abel
+  map_smul' := by intros; ext ((_ | _) | _) <;> simp [mul_add]
 
 private lemma obtain_stage :
     stage x y z ≤ ((source x y z).mix (shear A)).pass (fold E F G) := by
@@ -154,7 +154,7 @@ private lemma obtain_stage :
       dsimp [w, source, stage, target, plus, tag, concat, pass, mix, fold, shear, putL, putR] <;>
       simp
 
-private lemma w_triangle (f : Sep.Fare) [Law.VolRules] [Price.ScoreRules]
+private lemma w_triangle (f : Sep.Fare)
     [Finite A] [Nonempty A] [Finite E] [Finite F] [Finite G]
     (hx : x.Full) (hy : y.Full) : f.w (target x y z) ≤ f.w (source x y z) := by
   have hs : (source x y z).Full := (hx.tag y).plus (hy.tag z)
@@ -173,10 +173,9 @@ open QBox
 variable (f : Fare) [Finite A] [Finite E] [Finite F] [Finite G]
 
 /-- Gain upon concatenation, fully tagged. -/
-def gain (x : QBox A E) (y : QBox A F) : ℝ :=
-  f.w (x.tag y) - f.w x
+def gain (x : QBox A E) (y : QBox A F) : ℝ := f.w (x.tag y) - f.w x
 
-lemma gain_triangle [Price.ScoreRules] [WidthRules] [VolAPI] [Nonempty A]
+lemma gain_triangle [Nonempty A]
     (hx : x.Full) (hy : y.Full) (z : QBox A G) :
     f.gain x z ≤ f.gain x y + f.gain y z := by
   have h := Surgery.w_triangle (z := z) f hx hy
@@ -185,7 +184,7 @@ lemma gain_triangle [Price.ScoreRules] [WidthRules] [VolAPI] [Nonempty A]
   unfold gain
   linarith
 
-variable [Law.VolRules] [Finite B] [Finite H]
+variable [Finite B] [Finite H]
 
 lemma gain_iso {z : QBox B G} {w : QBox B H} {e i j}
     (hx : x.Iso z e i) (hy : y.Iso w e j) :
@@ -211,11 +210,10 @@ lemma gain_shift (hx : x.Full) (y : QBox A F) (s : ℝ) :
   rw [gain, gain, ← f.w_iso (x.iso_tag_shift ..), w_shift _ (hx.tag _), w_shift _ hx]
   ring
 
+omit [Nonempty A] in
 lemma gain_mix (hx : x.Full) (y : QBox A F) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.gain (x.mix g) (y.mix g) = f.gain x y := by
   rw [gain, gain, ← f.w_iso (x.iso_tag_mix ..), w_mix _ (hx.tag _), w_mix _ hx]
-
-variable [Price.ScoreRules]
 
 lemma w_from_tag {w : QBox A G} (hw : w.Full)
     (p : (E → ℚ) →ₗ[ℚ] (G → ℚ)) (q : (F → ℚ) →ₗ[ℚ] (G → ℚ))

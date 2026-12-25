@@ -3,12 +3,12 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.Derivative
 public import OAI.NumberTheory.Transcendence.Exponential.ME.Columns
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+import Mathlib.NumberTheory.ModularForms.RamanujanFormula
 
 /-! # Eisenstein series and Ramanujan's differential equations
 
-Connect our ME disk functions to Mathlib modular forms. Prove Ramanujan's equations
-by observing that the differences would be level-one cusp forms of small weight.
+Connect our ME disk functions to Mathlib modular forms and re-export Mathlib's
+Ramanujan differential equations for `E2`, `E₄`, and `E₆`.
 Also some preliminaries on analytic functions on the upper half-plane expressed via q.
 -/
 
@@ -40,7 +40,6 @@ lemma hasDerivAt_qmap (z : ℂ) : HasDerivAt qmap (ω * qmap z) z := by
   rw [funext qmap_apply]
   simpa [mul_comm (ω)] using ((hasDerivAt_id' z).const_mul (ω)).cexp
 
-
 lemma tendsto_qmap : Tendsto (fun z : ℍ => qmap z) atImInfty (𝓝 0) :=
   qParam_tendsto_atImInfty one_pos
 
@@ -67,9 +66,6 @@ lemma diff (h : InQ f g) : InQ (D f) (fun q => q * deriv g q) := by
     ((h.an (norm_qmap_lt z)).differentiableAt.hasDerivAt.comp _ (hasDerivAt_qmap z)).deriv]
   rw [← div_eq_inv_mul, div_eq_iff two_pi_I_ne_zero]
   ring
-
-lemma tendsto_diff (h : InQ f g) : Tendsto (D f) atImInfty (𝓝 0) := by
-  simpa only [zero_mul] using h.diff.tendsto
 
 end InQ
 
@@ -118,78 +114,17 @@ lemma sum_E6 (z : ℍ) :
     HasSum (fun n => (eisCoeff 5 (-504) n : ℂ) * qmap z ^ n) (E₆ z) := by
   simpa only [qexp_E6] using sum_modular E₆ z
 
-lemma eis_zero (p : ℕ) (c : ℤ) : eis p c 0 = 1 := by
-  rw [eis, tsum_eq_single 0 (by intros; rw [zero_pow (by assumption), mul_zero])]
-  simp [eisCoeff]
-
 lemma inQ_E2 : InQ E2 eq2 := inQ_ofHasSum sum_E2
-lemma tendsto_E2 : Tendsto E2 atImInfty (𝓝 1) := by
-  simpa only [eq2, eis_zero] using inQ_E2.tendsto
-
-lemma inQ_E4 : InQ E₄ eq4 := inQ_ofHasSum sum_E4
-lemma tendsto_E4 : Tendsto E₄ atImInfty (𝓝 1) := by
-  simpa only [eq4, eis_zero] using inQ_E4.tendsto
-
-lemma inQ_E6 : InQ E₆ eq6 := inQ_ofHasSum sum_E6
-lemma tendsto_E6 : Tendsto E₆ atImInfty (𝓝 1) := by
-  simpa only [eq6, eis_zero] using inQ_E6.tendsto
 
 lemma modular_slash {k : ℤ} (f : ModularForm 𝒮ℒ k) (γ : SL(2,ℤ)) :
     ⇑f ∣[k] γ = ⇑f :=
   SlashInvariantForm.slash_action_eqn f _ ⟨γ,rfl⟩
 
-lemma sub_slash (k : ℤ) (γ : SL(2,ℤ)) (f g : ℍ → ℂ) :
-    (f - g) ∣[k] γ = f ∣[k] γ - g ∣[k] γ := by
-  ext z
-  simp [SL_slash_apply, sub_mul]
-
-private lemma low {k : ℤ} (hk : k < 12) {f : ℍ → ℂ} {a : ℂ}
-    (g : ModularForm 𝒮ℒ k) (hg : Tendsto g atImInfty (𝓝 1))
-    (hf : MDiff f) (hs : ∀ γ : SL(2,ℤ), f ∣[k] γ = f)
-    (ha : Tendsto f atImInfty (𝓝 a)) (z : ℍ) : f z = a * g z := by
-  have s (γ : SL(2,ℤ)) : (f - a • ⇑g) ∣[k] γ = f - a • ⇑g := by
-    rw [sub_slash, hs, SL_smul_slash, modular_slash]
-  let F : CuspForm 𝒮ℒ k :=
-    { toFun := f - a • ⇑g
-      slash_action_eq' := fun _ ⟨γ,hγ⟩ => hγ ▸ s γ
-      holo' := hf.sub ((ModularFormClass.holo g).const_smul _)
-      zero_at_cusps' := by
-        intro _ hc
-        apply (OnePoint.isZeroAt_iff_forall_SL2Z hc).mpr
-        intro γ _
-        rw [s]
-        change Tendsto _ atImInfty (𝓝 (0 : ℂ))
-        simpa using! ha.sub (hg.const_mul a) }
-  apply sub_eq_zero.mp
-  change F z = 0
-  rw [rank_zero_iff_forall_zero.mp (CuspForm.rank_eq_zero_of_weight_lt_twelve hk) F]
-  rfl
-
-private lemma low_serre {k : ℤ} (hk : k + 2 < 12)
-    (f : ModularForm 𝒮ℒ k) (hf : Tendsto f atImInfty (𝓝 1))
-    (hf' : Tendsto (D f) atImInfty (𝓝 0))
-    (g : ModularForm 𝒮ℒ (k + 2)) (hg : Tendsto g atImInfty (𝓝 1))
-    (z : ℍ) :
-    serreDerivative k f z = (-(k : ℂ) * 12⁻¹) * g z := by
-  have hd := ModularFormClass.holo f
-  refine low hk g hg (serreDerivative_mdifferentiable _ hd)
-    (fun γ => serreDerivative_slash_invariant hd (modular_slash f γ)) ?_ z
-  rw [serreDerivative_eq]
-  simpa using hf'.sub ((tendsto_E2.const_mul ((k : ℂ) * 12⁻¹)).mul hf)
-
 theorem diff_E4 (z : ℍ) : D E₄ z = (E2 z * E₄ z - E₆ z) / 3 := by
-  have h := low_serre (k := 4) (by decide) E₄ tendsto_E4 inQ_E4.tendsto_diff E₆ tendsto_E6 z
-  rw [serreDerivative_apply] at h
-  push_cast at h
-  linear_combination h
+  simpa [div_eq_inv_mul] using congrFun normalizedDerivOfComplex_E₄ z
 
 theorem diff_E6 (z : ℍ) : D E₆ z = (E2 z * E₆ z - E₄ z ^ 2) / 2 := by
-  have hg : Tendsto (fun z => E₄ z * E₄ z) atImInfty (𝓝 1) := by simpa using tendsto_E4.mul tendsto_E4
-  have h := low_serre (k := 6) (by decide) E₆ tendsto_E6 inQ_E6.tendsto_diff (E₄.mul E₄) hg z
-  change _ = _ * (E₄ z * E₄ z) at h
-  rw [serreDerivative_apply] at h
-  push_cast at h
-  linear_combination h
+  simpa [div_eq_inv_mul] using congrFun normalizedDerivOfComplex_E₆ z
 
 lemma denom_SL (γ : SL(2,ℤ)) (z : ℂ) :
     denom γ z = (γ 1 0 : ℂ) * z + (γ 1 1 : ℂ) := by
@@ -204,40 +139,7 @@ lemma E2_slash (γ : SL(2,ℤ)) (z : ℍ) :
   rw [I_sq]
   ring
 
-private lemma diff_E2_slash (γ : SL(2,ℤ)) (z : ℍ) :
-    D (E2 ∣[(2 : ℤ)] γ) z = D E2 z - 12 * ((ω)⁻¹ * ((γ 1 0 : ℂ) / denom γ z)) ^ 2 := by
-  have he : (E2 ∣[(2 : ℤ)] γ) ∘ ofComplex =ᶠ[𝓝 (z : ℂ)]
-      fun w => (E2 ∘ ofComplex) w + 12 * (ω)⁻¹ * ((γ 1 0 : ℂ) / denom γ w) := by
-    filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds z.im_pos] with w hw
-    rw [Function.comp_apply, E2_slash, Function.comp_apply, ofComplex_apply_of_im_pos hw]
-  have hd : HasDerivAt (denom γ) (γ 1 0 : ℂ) z := by
-    rw [funext (denom_SL γ)]
-    simpa using ((hasDerivAt_id' (z : ℂ)).const_mul (γ 1 0 : ℂ)).add_const (γ 1 1 : ℂ)
-  have he2 := (mdifferentiableAt_iff.mp (E2_mdifferentiable z)).hasDerivAt
-  rw [normalizedDerivOfComplex, normalizedDerivOfComplex, he.deriv_eq,
-    (he2.fun_add (((hasDerivAt_const _ (γ 1 0 : ℂ)).fun_div hd (denom_ne_zero γ z)).const_mul _)).deriv]
-  ring
-
 theorem diff_E2 (z : ℍ) : D E2 z = (E2 z ^ 2 - E₄ z) / 12 := by
-  have hd := E2_mdifferentiable
-  let f := D E2 - ((12 : ℂ)⁻¹) • (E2 * E2)
-  have hfd : MDiff f :=
-    (normalizedDerivOfComplex_mdifferentiable hd).sub ((hd.mul hd).const_smul _)
-  have hs (γ : SL(2,ℤ)) : f ∣[(4 : ℤ)] γ = f := by
-    funext w
-    have h := diff_E2_slash γ w
-    rw [normalizedDerivOfComplex_SL_slash hd, Pi.sub_apply, E2_slash] at h
-    push_cast at h
-    change (f ∣[(2 + 2 : ℤ)] γ) w = f w
-    dsimp only [f]
-    rw [sub_slash, SL_smul_slash, mul_slash_SL2]
-    simp only [Pi.sub_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, E2_slash]
-    rw [show (2 + 2 : ℤ) = 4 by decide]
-    linear_combination h
-  have ht : Tendsto f atImInfty (𝓝 (-(12 : ℂ)⁻¹)) := by
-    simpa using! inQ_E2.tendsto_diff.sub ((tendsto_E2.mul tendsto_E2).const_mul (12 : ℂ)⁻¹)
-  have h := low (by decide) E₄ tendsto_E4 hfd hs ht z
-  change D E2 z - 12⁻¹ * (E2 z * E2 z) = _ at h
-  linear_combination h
+  simpa [div_eq_inv_mul] using congrFun normalizedDerivOfComplex_E₂ z
 
 end OAI.NumberTheory.Transcendence.Exponential.ME.Modular

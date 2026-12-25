@@ -10,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 open Obj
@@ -51,7 +50,6 @@ end OAI.NumberTheory.RankCircuits.HX
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 open NSA Growth HX HX.Obj HX.Chart
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ} (V : (C.views g).Obj)
 
 /-- Project a flag to a point. -/
@@ -168,7 +166,6 @@ end OAI.NumberTheory.RankCircuits.Arena.Obj
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ} (V : C.Obj)
 
@@ -177,9 +174,11 @@ abbrev fine : C.View G := ⟨V,1,zero_lt_one,by rtrop,le_rfl⟩
 
 @[legal] theorem legal_fine : Legal (@fine G κ C) := by unfold fine; legal
 
-@[simp] theorem carrier_fine : V.fine.carrier = V := rfl
-@[simp] theorem unit_fine : V.fine.unit = 1 := rfl
 @[simp] theorem read_fine (a) : V.fine.read a = a := by simp [Chart.read,Chart.rel]
 @[simp] theorem mass_fine : V.fine.mass = V.dim := by rw [Arena.Obj.mass_eq,read_fine]
+
+/-- Probability view on nonzero object. -/
+abbrev prob (g : Scale) (le : g ≤ G) (d : 0 < V.dim) : C.View g :=
+  ⟨V,V.dim,d,by rw [div_self d.ne']; rtrop,le⟩
 
 end OAI.NumberTheory.RankCircuits.HX.Obj

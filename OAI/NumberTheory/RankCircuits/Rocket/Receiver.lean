@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (owe-letter realization). -/
 module
 public import OAI.NumberTheory.RankCircuits.Harp.Instrument
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Growth ScaleSeq Igneous Arena
-set_option synthInstance.maxSize 4096
 variable {E : EC.Env} {G : Scale} {A B : Arena G} {V : A.Obj} {W : B.Obj}
 
 /-- Instrument playing notes via prescribed isometries. -/

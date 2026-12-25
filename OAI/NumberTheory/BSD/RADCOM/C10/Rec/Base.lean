@@ -19,9 +19,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Run
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} {L : Type*}
-  {r : Run s Ω a L} {i j k : r.Idx}
-  {S T : Stage s Ω a} {f : S.Tpl → L}
+variable
+  {s : Kit} {Ω : Samples} {D C : Type}
+  {a : D → C} {L : Type*} {r : Run s Ω a L} {i j k : r.Idx} {S T : Stage s Ω a} {f : S.Tpl → L}
 
 lemma Fits.refl (i : r.Idx) : r.Fits i i (.refl _) :=
   fun t => by rw [Stage.Ext.refl_lift]
@@ -41,7 +41,6 @@ lemma contains_eval (r : Run s Ω a L) (i : r.Idx) : r.Contains (r.stage i) (r.e
 lemma Contains.realized (h : r.Contains S f) (t) : r.Realized (f t) :=
   let ⟨i, _, h⟩ := h
   ⟨i, _, h t⟩
-
 
 lemma Contains.comp (h : r.Contains S f) (e : T.Ext S) : r.Contains T (f ∘ e.lift) :=
   let ⟨i, e', he⟩ := h
@@ -70,7 +69,6 @@ lemma Base.directed_finite (hr : r.Base R host) {ι : Type*} [Finite ι] (I : ι
     · exact hnj
     · exact (hi m h).trans hij
 
-
 lemma Base.mono (hr : r.Base R host) (i : r.Idx) : Monotone (r.eval i) :=
   fun _ _ h => inf_eq_left.mp (by rw [← hr.inf, inf_eq_left.mpr h])
 
@@ -82,14 +80,6 @@ namespace Contains
 
 variable (h : r.Contains S f) (hr : r.Law R host)
 include h hr
-
-lemma bot : f ⊥ = ⊥ := by
-  obtain ⟨i, e, he⟩ := h
-  rw [← he, e.lift_bot, hr.bot]
-
-lemma top : f ⊤ = host := by
-  obtain ⟨i, e, he⟩ := h
-  rw [← he, e.lift_top, hr.top]
 
 lemma sup (t u) : f (t ⊔ u) = f t ⊔ f u := by
   obtain ⟨i, e, he⟩ := h
@@ -107,7 +97,6 @@ lemma visible (t) : R.Visible (f t) := by
   rw [← he]
   exact hr.visible _ _
 
-
 variable [s.PPRank]
 
 lemma rank (t) : len (f t) = S.ρ 0 t := by
@@ -123,8 +112,8 @@ end OAI.NumberTheory.BSD.RADCOM.C10.Run
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Stage
 open Filter Topology
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  {S T : Stage s Ω a} {Z Q : HMat D} {U : S.Tpl}
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} {S T : Stage s Ω a} {Z Q : HMat D} {U : S.Tpl}
 
 lemma reached_lift (e : S.Ext T) {x : QCol D} {ω : Ω} {d : ℝ}
     (h : U.BReached (S.cov Z ω) (S.B * x) d) :

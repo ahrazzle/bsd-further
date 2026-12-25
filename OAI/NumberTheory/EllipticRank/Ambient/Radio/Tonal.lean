@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Radio.SpectrumKey
@@ -14,14 +15,13 @@ open Flow (Test)
 
 namespace Production.Panel
 set_option synthInstance.maxSize 4096
-variable {P : Production} {S R : P.Shape} (F : P.Panel S)
-    {p : Nat.Primes} {A : P.Port p} {x : P.Ore R}
-    (D : P.Trial A x F.Seats)
+variable
+  {P : Production} {S R : P.Shape} (F : P.Panel S)
+  {p : Nat.Primes} {A : P.Port p} {x : P.Ore R} (D : P.Trial A x F.Seats)
 
 private abbrev line (f : R.Hom S) (i) := F.voiced x f i D.seat.1 D.seat.2
 
-private abbrev spectro (i : (P.floor x).Ω) (d : F.Swab x) : P.L → P.K :=
-  d D.seat.1 i D.seat.2 1
+private abbrev spectro (i : (P.floor x).Ω) (d : F.Swab x) : P.L → P.K := d D.seat.1 i D.seat.2 1
 
 lemma wave_diff {f g h} (e : F.dye x h = F.dye x f - F.dye x g) :
     F.wave D h = F.wave D f - F.wave D g := by

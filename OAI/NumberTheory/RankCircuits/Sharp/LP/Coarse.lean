@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP.Seed
@@ -12,8 +13,7 @@ namespace Coarse
 
 variable {C y t M X K : ℝ} {R : Region}
 
-def fee (C t M g d : ℝ) :=
-  C*g^4*(d + exp (-g) + M⁻¹) + C*(t+g)
+def fee (C t M g d : ℝ) := C * g ^ 4 * (d + exp (-g) + M⁻¹) + C * (t + g)
 
 lemma step (law : Hard R M C (fun g => C*(t+g))) (hC : 1 ≤ C)
     {x d g : ℝ} (r : Reach R x d) (hg : C ≤ g) (hd : 0 ≤ d) :
@@ -59,7 +59,7 @@ lemma third (h : Large C y) (hyt : y ≤ t) (ht : y^4=t) (hm : M⁻¹ ≤ exp (-
   unfold fee
   linear_combination C*(10*t)^4*he + C*(10*t)^4*hm + 3*C*hprod
 
-def factor (C : ℝ) := 122*C + 406*C^6
+def factor (C : ℝ) := 122 * C + 406 * C ^ 6
 
 lemma run (h : Large C y) (ht : y^4=t) (hm : exp (t/10) ≤ M)
     (hx : 0 ≤ X) (hk : 1 ≤ K) (hxt : X ≤ C*t) (hkt : K ≤ C*t)
@@ -88,17 +88,18 @@ lemma run (h : Large C y) (ht : y^4=t) (hm : exp (t/10) ≤ M)
   unfold factor
   linarith only [first ci (cy.trans hyt) hm1, second ci cy hyt ht hm1, third h hyt ht hm']
 
-theorem main (C : ℝ) (hC : 1 ≤ C) :
-    ∃ D : ℝ, 1 ≤ D ∧
-      ∀ᶠ t : ℝ in atTop, ∀ M : ℝ, exp (t/10) ≤ M →
-      ∀ R X K, 0 ≤ X → X ≤ C*t → 1 ≤ K → K ≤ C*t →
-      Seed R X K →
-      Hard R M C (fun g => C * (t + g)) →
-      Reach R (D*t) (exp (-10*t)) := by
+theorem main (C : ℝ) (hC : 1 ≤ C)
+    : ∃ D : ℝ,
+      1 ≤ D
+        ∧ ∀ᶠ t : ℝ in atTop, ∀ M : ℝ, exp (t/10) ≤ M →
+          ∀ R X K, 0 ≤ X → X ≤ C*t → 1 ≤ K → K ≤ C*t →
+          Seed R X K →
+          Hard R M C (fun g => C * (t + g)) →
+          Reach R (D*t) (exp (-10*t)) := by
   refine ⟨factor C, by unfold factor; linarith [show 0 ≤ C^6 by positivity], ?_⟩
   have large : ∀ᶠ t in atTop, Large C (sqrt (sqrt t)) :=
     (tendsto_sqrt_atTop.comp tendsto_sqrt_atTop).eventually (large_eventually hC)
   filter_upwards [large,eventually_ge_atTop 0] with t h ht
   intro M hm R X K hx hxt hk hkt seed law
-  exact run h (by rw [show 4=2*2 by rfl, pow_mul, sq_sqrt (sqrt_nonneg t), sq_sqrt ht])
-    hm hx hk hxt hkt seed law
+  exact run h (by rw [show 4 = 2 * 2 by rfl, pow_mul, sq_sqrt (sqrt_nonneg t), sq_sqrt ht]) hm hx hk
+    hxt hkt seed law

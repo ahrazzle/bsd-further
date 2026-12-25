@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
@@ -9,9 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 open scoped Classical
 
-variable {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
+variable {K : Type} [Field K] [NumberField K] {L : Type} [Field L] [NumberField L] (t : Flight K L)
 
 def motor : Deck L := { t.σ with commutes' := fun _ => by simp }
 lemma motor_apply (x : L) : motor t x = t.job x := by rfl
@@ -29,11 +28,13 @@ lemma motor_order : orderOf (motor t) = t.d := by
   · have a : t.σ = 1 := RingEquiv.ext (fun x => congrArg (fun g : Deck L => g x) e)
     exact t.prime.ne_one (by rw [← t.order, a, orderOf_one])
 
-@[expose] def rotor := Subgroup.zpowers (motor t)
+@[expose]
+def rotor := Subgroup.zpowers (motor t)
 lemma motor_mem : motor t ∈ rotor t := Subgroup.mem_zpowers _
 lemma rotor_card : Nat.card (rotor t) = t.d := (Nat.card_zpowers _).trans (motor_order t)
 
-@[expose] def turn (j : ℕ) : rotor t := ⟨_, pow_mem (motor_mem t) j⟩
+@[expose]
+def turn (j : ℕ) : rotor t := ⟨_, pow_mem (motor_mem t) j⟩
 lemma turn_bijective : Function.Bijective (fun j : Fin t.d => turn t j.val) := by
   let := Fintype.ofFinite (rotor t)
   refine (Fintype.bijective_iff_injective_and_card _).mpr

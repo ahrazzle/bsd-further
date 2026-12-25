@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad
 public import OAI.NumberTheory.RankCircuits.LT.Match.Post
@@ -12,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
-  {S : Set Nat.Primes}
+variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E] {S : Set Nat.Primes}
 
 structure Key (K : Type) [Field K] [NumberField K] (S : Set Nat.Primes) where
   p : Nat.Primes
@@ -50,7 +50,7 @@ lemma sub_away {s : Set (Place K)} (h : Disjoint s {j.loc}) : s ⊆ j.away :=
 
 lemma disjoint_away : Disjoint ({j.loc} : Set _) j.away := disjoint_compl_right
 
-def under (f : K →+* E) (j : Key E S) : Key K S := ⟨j.p,j.mem,j.v.under f⟩
+def under (f : K →+* E) (j : Key E S) : Key K S := ⟨j.p, j.mem, j.v.under f⟩
 
 lemma under_surj (f : K →+* E) : Function.Surjective (under f (S:=S)) := by
   rintro ⟨p,h,v⟩
@@ -59,8 +59,7 @@ lemma under_surj (f : K →+* E) : Function.Surjective (under f (S:=S)) := by
 
 end Key
 
-def finPlaces (K : Type) [Field K] [NumberField K] : Set (Place K) :=
-  {v | v.row ≠ none}
+def finPlaces (K : Type) [Field K] [NumberField K] : Set (Place K) := {v | v.row ≠ none}
 
 lemma fin_arch (v : Spot K none) : Disjoint (finPlaces K) {v.place} :=
   Set.disjoint_right.mpr (by rintro _ rfl h; exact h rfl)

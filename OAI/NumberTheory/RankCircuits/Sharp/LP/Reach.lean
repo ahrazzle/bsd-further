@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP
@@ -68,7 +69,7 @@ structure Large (C y : ℝ) : Prop where
   ci : 1 ≤ C
   cy : C ≤ y
   ten : 10 ≤ y
-  rate : y^20 ≤ exp y
+  rate : y ^ 20 ≤ exp y
 
 lemma large_eventually (hC : 1 ≤ C) : ∀ᶠ y in atTop, Large C y := by
   filter_upwards [eventually_ge_atTop C, eventually_ge_atTop 10,

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Projection
@@ -17,24 +18,24 @@ open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 
 section Fresh
 variable {S : Scene} {K : Type} [Field K] [NumberField K]
-    (C : Config.Costs S K) (a : Chart S ι) (k : Sector ι)
+    (C : XCfg.Costs S K) (a : Chart S ι) (k : Sector ι)
     (A : Type) [Finite A] [Nonempty A]
 
 lemma fresh_hue :
     Hue a (sectorStation C a k A) k id :=
   Hue.of_faces fun _ m =>
-    (Aperture.stock A (frame a) C _ k.zero_notMem_normals).promote_ray
-      (Aperture.free _ _ _ _ k.zero_notMem_normals (Finset.mem_image_of_mem (dual ι) m))
+    (XAperture.stock A (frame a) C _ k.zero_notMem_normals).promote_ray
+      (XAperture.free _ _ _ _ k.zero_notMem_normals (Finset.mem_image_of_mem (dual ι) m))
 
 lemma fresh_e :
     (sectorStation C a k A).reel.e = k.mass * Real.log (Nat.card A) := by
   rw [← weight_eq_mass a]
-  exact (Aperture.stock A (frame a) C _ k.zero_notMem_normals).promote_e.trans
-    (Aperture.entropy _ _ _ _ k.zero_notMem_normals)
+  exact (XAperture.stock A (frame a) C _ k.zero_notMem_normals).promote_e.trans
+    (XAperture.entropy _ _ _ _ k.zero_notMem_normals)
 
 lemma fresh_ht :
     (sectorStation C a k A).ready.ht = 0 :=
-  Aperture.height A (frame a) C _ k.zero_notMem_normals
+  XAperture.height A (frame a) C _ k.zero_notMem_normals
 
 end Fresh
 

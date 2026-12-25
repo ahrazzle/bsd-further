@@ -9,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Meter
 
 open Growth NSA Tally HX HX.Obj
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 
@@ -26,8 +23,6 @@ variable (s : Grain G)
 
 def atMark (u : IPred s.cell) (t : ℝˢ) : Prop :=
   ∀ i, i ∈ u ↔ s.right i ≤ t
-
-@[legal] theorem legal_atMark : Legal (atMark s) := by unfold atMark; legal
 
 private theorem le {t v u} (m : t ∈ s) (n : v ∈ s)
     (p : atMark s u t) (q : atMark s u v) : t ≤ v := by

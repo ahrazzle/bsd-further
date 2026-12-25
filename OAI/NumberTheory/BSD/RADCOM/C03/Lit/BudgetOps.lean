@@ -23,8 +23,7 @@ open Filter Real
 open scoped Pointwise
 
 /-- At most exp(o(D²)). -/
-def Subexp (n : ℕ → ℕ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ D in divFilter, (n D : ℝ) ≤ exp (dsq D * ε)
+def Subexp (n : ℕ → ℕ) : Prop := ∀ ε : ℝ, 0 < ε → ∀ᶠ D in divFilter, (n D : ℝ) ≤ exp (dsq D * ε)
 
 lemma tendsto_dsq_mul {ε : ℝ} (h : 0 < ε) :
     Tendsto (fun D => dsq D * ε) divFilter atTop :=
@@ -90,7 +89,7 @@ class HasOne (P : Test) : Prop where
   bone : P (fun _ => {1})
 
 class Times (P Q : Test) (R : outParam Test) : Prop where
-  bmul {s t} : P s → Q t → R (s*t)
+  bmul {s t} : P s → Q t → R (s * t)
 
 export Stable (bzero bsubset bunion bneg bsums)
 export HasOne (bone)
@@ -134,8 +133,7 @@ lemma stable_via [∀ i, Stable (p i)] (hp : ∀ x, P x ↔ ∀ᶠ i in l, p i x
 
 end
 
-def Within (r : Set KB) : Test :=
-  fun s => ∀ᶠ D in divFilter, s D ⊆ r
+def Within (r : Set KB) : Test := fun s => ∀ᶠ D in divFilter, s D ⊆ r
 
 section
 variable {S : Type*} [SetLike S KB] [SubringClass S KB] {R : S}
@@ -145,16 +143,18 @@ instance : Stable (Within R) where
   bsubset h e := (e.and h).mono fun _ p => p.1.trans p.2
   bunion h k := (h.and k).mono fun _ p => Set.union_subset p.1 p.2
   bneg h := h.mono fun _ h _ hx => neg_mem_iff.mp (h hx)
-  bsums h _ := h.mono fun _ h => by
-    rintro _ ⟨m,-,f,hf,rfl⟩
-    exact sum_mem fun i _ => h (hf i)
+  bsums h _ :=
+    h.mono fun _ h => by
+      rintro _ ⟨m, -, f, hf, rfl⟩
+      exact sum_mem fun i _ => h (hf i)
 
 instance : HasOne (Within R) := ⟨by simp [Within]⟩
 
 instance : Times (Within R) (Within R) (Within R) where
-  bmul h k := (h.and k).mono fun _ p => by
-    rintro _ ⟨x,hx,y,hy,rfl⟩
-    exact mul_mem (p.1 hx) (p.2 hy)
+  bmul h k :=
+    (h.and k).mono fun _ p => by
+      rintro _ ⟨x, hx, y, hy, rfl⟩
+      exact mul_mem (p.1 hx) (p.2 hy)
 
 end
 
@@ -211,17 +211,15 @@ instance : Stable (Low v u) where
       (mul_le_of_le_one_right (mul_nonneg (dsq_nonneg _) (half_pos he).le) this))
     exact le_of_eq (by ring)
 
-instance : HasOne (Low v 0) := ⟨low_one⟩
-
 lemma abs_mul_le (hx : v.abs x ≤ exp u) (hy : v.abs y ≤ exp w) :
     v.abs (x*y) ≤ exp (u+w) := by
   rw [map_mul, exp_add]
   exact mul_le_mul hx hy (v.abs.nonneg _) (exp_nonneg _)
 
-instance : Times (Low v u) (Low v w) (Low v (u+w)) where
+instance : Times (Low v u) (Low v w) (Low v (u + w)) where
   bmul h k ε he := by
     filter_upwards [h _ (half_pos he), k _ (half_pos he)] with D h k
-    rintro _ ⟨x,hx,y,hy,rfl⟩
+    rintro _ ⟨x, hx, y, hy, rfl⟩
     rw [← add_halves ε, add_add_add_comm, mul_add]
     exact abs_mul_le (h x hx) (k y hy)
 
@@ -236,14 +234,18 @@ instance : Stable (Pays a) where
   bunion := Pays.union
   bneg h _ he := by
     filter_upwards [h _ he] with D h
-    obtain ⟨e,he,p,k⟩ := h
-    exact ⟨e,he,p,fun x hx => covers_neg.mp (k _ hx)⟩
+    obtain ⟨e, he, p, k⟩ := h
+    exact ⟨e, he, p, fun x hx => covers_neg.mp (k _ hx)⟩
   bsums h hn ε he := by
     filter_upwards [h _ (half_pos he), hn _ (half_pos he)] with D h hm
-    obtain ⟨e,he0,p,h⟩ := h
-    refine ⟨e + (ε/2) • Bill.atRP none, add_nonneg he0
-      (smul_nonneg (half_pos he).le (Bill.atRP_nonneg _)), ?_, ?_⟩
-    · simpa using (add_le_add p (le_refl (ε/2))).trans_eq (add_halves ε)
+    obtain ⟨e, he0, p, h⟩ := h
+    refine ⟨
+      e + (ε / 2) • Bill.atRP none,
+      add_nonneg he0 (smul_nonneg (half_pos he).le (Bill.atRP_nonneg _)),
+      ?_,
+      ?_
+    ⟩
+    · simpa using (add_le_add p (le_refl (ε / 2))).trans_eq (add_halves ε)
 
     · intro x hx r v
       rw [← add_assoc, smul_add, Bill.add_apply, smul_smul]
@@ -251,15 +253,15 @@ instance : Stable (Pays a) where
 
 instance : HasOne (Pays 0) := ⟨pays_one⟩
 
-instance : Times (Pays a) (Pays b) (Pays (a+b)) where
+instance : Times (Pays a) (Pays b) (Pays (a + b)) where
   bmul h k ε he := by
     filter_upwards [h _ (half_pos he), k _ (half_pos he)] with D h k
-    obtain ⟨e,he0,p,h⟩ := h
-    obtain ⟨f,hf0,q,k⟩ := k
-    refine ⟨e+f, add_nonneg he0 hf0, ?_, ?_⟩
+    obtain ⟨e, he0, p, h⟩ := h
+    obtain ⟨f, hf0, q, k⟩ := k
+    refine ⟨e + f, add_nonneg he0 hf0, ?_, ?_⟩
     · rw [Bill.deg_add]
       exact (add_le_add p q).trans_eq (add_halves ε)
-    · rintro _ ⟨x,hx,y,hy,rfl⟩
+    · rintro _ ⟨x, hx, y, hy, rfl⟩
       rw [add_add_add_comm, smul_add]
       exact (h x hx).mul (k y hy)
 
@@ -270,15 +272,15 @@ lemma Pays.paid (h : Pays a s) : Paid s := ⟨_,h⟩
 
 instance : Stable Paid := by
   refine stable_via (l := atTop) (p := Pays) (fun _ => ⟨?_, Eventually.exists⟩)
-  rintro ⟨d,h⟩
+  rintro ⟨d, h⟩
   exact (eventually_ge_atTop d).mono fun _ => h.mono
 
 instance : HasOne Paid := ⟨pays_one.paid⟩
 
 instance : Times Paid Paid Paid where
   bmul h k := by
-    obtain ⟨_,h⟩ := h
-    obtain ⟨_,k⟩ := k
+    obtain ⟨_, h⟩ := h
+    obtain ⟨_, k⟩ := k
     exact (bmul h k).paid
 
 section Values

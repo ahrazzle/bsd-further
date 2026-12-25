@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Stage
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -42,7 +42,6 @@ theorem verse_sum [Fintype I] :
   rw [Finset.sum_add_distrib, Finset.mul_sum,Finset.sum_mul]
   rfl
 
-variable [Soundness]
 include h
 
 theorem verses (p : ∀ i, t.Presents (side Q t.y L i) (P i)) (i : I) :
@@ -75,7 +74,7 @@ theorem concert (p : ∀ i, t.Presents (side Q t.y L i) (P i)) :
   xtrop only [e,shares h]
 
 omit [Fintype I] in
-theorem presents [Tight] {c} (clean : k.CleanFlag c t.Z)
+theorem presents {c} (clean : k.CleanFlag c t.Z)
     (ps : ∀ i, k.Portrait (Q.s i) t.Z (P i)) (boxes : ∀ i, (P i).box (20*f.m.v))
     (i) : t.Presents (side Q t.y L i) (P i) :=
   ⟨rfl,h.still (ps i) ((boxes i).fits (by xtrop only)),ps i,
@@ -85,7 +84,7 @@ end Play
 
 namespace Stage
 
-variable [Soundness] [Tight] [Fintype I] {y : ∀ s, (z.X s).Flag} {X Y : k.space.Flag}
+variable [Fintype I] {y : ∀ s, (z.X s).Flag} {X Y : k.space.Flag}
 
 theorem echo (h : f.Stage Q y L Y) {lam b}
     (lit : k.LitFrom f.m f.ε lam X Y)

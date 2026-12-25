@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -17,7 +18,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ballet
 open NSA ScaleSeq Growth HX Square Assembly Pas Sticky
 open Prism (lane)
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {w : Curve C H t}
   {V : C.Obj} {V' : HPrime → H.Obj}
@@ -66,7 +66,7 @@ def center (r : d.Reg) : V.Flag := (p.M (no r)).move p.y.base
 def ante (r : d.Reg) : V.Flag := (p.M (no r)).move p.x.base
 
 def post : d.Reg → V.Flag
-| .none => if d.rank then (p.M 0).move (p.x.run (iconst lane ε)) else p.ante none
+| .none => (p.M 0).move (p.x.run (iconst lane ε))
 | .some j => p.ante (some j)
 
 def goal (j : d.Run) : V.Flag :=
@@ -197,7 +197,6 @@ structure Floor (t : Roof G) (V : C.Obj) (ε : ℝˢ) : Prop where
   inv : t.h.Mod ε⁻¹
   large : QS 400000 < G
   dim_pos : 0 < V.dim
-  dim : V.dim ≼ₐ[G.res t.h.v] 1
   inv_dim : 1 ≼ₐ[G.res t.h.v] V.dim
 
 /-- SK abstract implication. Constants uniform in slots, designs, tangent

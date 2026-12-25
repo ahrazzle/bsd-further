@@ -1,49 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT.Kernel
 
-open Filter Topology
 open scoped InnerProductSpace
 
-variable {E H J : Type} [AddCommGroup E] [Module ℂ E]
-  [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable
+  {E H J : Type}
+  [AddCommGroup E] [Module ℂ E] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 open Module Module.End
-
-/-- Minimal stable subspace gives a common eigenvector. -/
-private lemma common {B : J → End ℂ E} {S : Set J}
-    (comm : ∀ i ∈ S, ∀ j ∈ S, ∀ x, B i (B j x) = B j (B i x))
-    (W : Submodule ℂ E) [FiniteDimensional ℂ W] (ne : ∃ x ∈ W, x ≠ 0)
-    (stable : ∀ i ∈ S, ∀ x ∈ W, B i x ∈ W) :
-    ∃ x ∈ W, x ≠ 0 ∧ ∀ i ∈ S, ∃ c : ℂ, B i x = c • x := by
-  let candidates : Set (Submodule ℂ E) :=
-    {M | M ≤ W ∧ (∃ x ∈ M, x ≠ 0) ∧ ∀ i ∈ S, ∀ x ∈ M, B i x ∈ M}
-  obtain ⟨M,⟨sub,⟨x,hx,nx⟩,st⟩,minimal⟩ :=
-    (measure (fun M : Submodule ℂ E => finrank ℂ M)).wf.has_min candidates
-      ⟨W,le_rfl,ne,stable⟩
-  have := Submodule.finiteDimensional_of_le sub
-  have : Nontrivial M := ⟨⟨⟨x,hx⟩, 0, fun e => nx (congrArg Subtype.val e)⟩⟩
-  refine ⟨x, sub hx, nx, fun i hi => ?_⟩
-  let A : End ℂ M := (B i).restrict (fun {y} => st i hi y)
-  obtain ⟨c,hc⟩ := exists_eigenvalue A
-  obtain ⟨z,hz,nz⟩ := hc.exists_hasEigenvector
-  let N := M ⊓ eigenspace (B i) c
-  have candidate : N ∈ candidates := by
-    refine ⟨inf_le_left.trans sub,
-      ⟨z, ⟨z.2, mem_eigenspace_iff.mpr
-        (congrArg Subtype.val (mem_eigenspace_iff.mp hz))⟩, fun e => nz (Subtype.ext e)⟩,
-      fun j hj y hy => ⟨st j hj y hy.1, mem_eigenspace_iff.mpr ?_⟩⟩
-    rw [comm i hi j hj, mem_eigenspace_iff.mp hy.2, map_smul]
-  have eqn : N = M := Submodule.eq_of_le_of_finrank_le inf_le_left
-    (le_of_not_gt (minimal N candidate))
-  exact ⟨c, mem_eigenspace_iff.mp (show x ∈ N from eqn.symm ▸ hx).2⟩
 
 /-- Orthonormal joint eigenfamily lifting through L and seeing P fully. -/
 structure Chorus (L : E →ₗ[ℂ] H) (B : J → End ℂ E) (S : Set J) (P : H →L[ℂ] H) where
@@ -54,21 +25,7 @@ structure Chorus (L : E →ₗ[ℂ] H) (B : J → End ℂ E) (S : Set J) (P : H 
   live (i) : P (L (v i)) ≠ 0
   full (x : H) (h : ∀ i, ⟪L (v i), x⟫_ℂ = 0) : P x = 0
 
-private lemma maximal_family {α : Type} (U : Set α) (rel : α → α → Prop) :
-    ∃ s ⊆ U, s.Pairwise rel ∧
-      ∀ x ∈ U, (∀ y ∈ s, rel x y ∧ rel y x) → x ∈ s := by
-  obtain ⟨s,⟨sub,pw⟩,h⟩ := zorn_subset {s | s ⊆ U ∧ s.Pairwise rel} (by
-    intro c sub chain
-    refine ⟨⋃₀ c, ⟨Set.sUnion_subset (fun _ h => (sub h).1), ?_⟩,
-      fun _ h => Set.subset_sUnion_of_mem h⟩
-    rintro x ⟨s,hs,hx⟩ y ⟨t,ht,hy⟩ ne
-    obtain st | ts := chain.total hs ht
-    · exact (sub ht).2 (st hx) hy ne
-    · exact (sub hs).2 hx (ts hy) ne)
-  refine ⟨s,sub,pw,fun x hx e =>
-    h ⟨Set.insert_subset hx sub, pw.insert (fun y hy _ => e y hy)⟩
-      (Set.subset_insert _ _) (Set.mem_insert _ _)⟩
-
+open Submodule Complex in
 /-- Build a chorus when the compact symmetric operator P sends H into
 the lift, and on the lift comes from one of our commuting operators. -/
 lemma chorus {L : E →ₗ[ℂ] H} (inj : Function.Injective L)
@@ -80,84 +37,99 @@ lemma chorus {L : E →ₗ[ℂ] H} (inj : Function.Injective L)
       ⟪L x, L (B i y)⟫_ℂ = ⟪L (B j x), L y⟫_ℂ)
     {p : J} (pm : p ∈ S) (pull : ∀ x, P (L x) = L (B p x)) :
     Nonempty (Chorus L B S P) := by
-  let U := {x : E | ‖L x‖ = 1 ∧ P (L x) ≠ 0 ∧ ∀ i ∈ S, ∃ c : ℂ, B i x = c • x}
-  obtain ⟨s,u,orth,maximal⟩ := maximal_family U (fun x y => ⟪L x,L y⟫_ℂ = 0)
-  refine ⟨s, Subtype.val,
-    ⟨fun x => (u x.2).1, fun x y ne => orth x.2 y.2 (fun e => ne (Subtype.ext e))⟩,
-    fun x => (u x.2).2.2, fun x => (u x.2).2.1, ?_⟩
+  choose ai hai using fun i : S => adj i.1 i.2
+  let ad (i : S) : S := ⟨ai i, (hai i).1⟩
+  have decomp (μ : {μ : ℂ // μ ≠ 0}) :
+      ∃ (ι : Type) (v : ι → E), Orthonormal ℂ (fun i => L (v i)) ∧
+        (∀ i, P (L (v i)) = μ.1 • L (v i)) ∧
+        (∀ i j, j ∈ S → ∃ c : ℂ, B j (v i) = c • v i) ∧
+        ∀ y, (∀ i, ⟪L (v i), y⟫_ℂ = 0) → ∀ z ∈ eigenspace P.toLinearMap μ.1, ⟪z, y⟫_ℂ = 0 := by
+    let R := eigenspace P.toLinearMap μ.1
+    have : FiniteDimensional ℂ R := ContinuousLinearMap.finite_dimensional_eigenspace compact μ.1 μ.2
+    let e : R.comap L ≃ₗ[ℂ] R := LinearEquiv.ofBijective (L.restrict fun _ h => h)
+      ⟨fun _ _ h => Subtype.ext (inj (congrArg Subtype.val h)), fun z => by
+        obtain ⟨x, hx⟩ := rg (μ.1⁻¹ • z.1)
+        have hL : L x = z.1 := by
+          rw [hx, map_smul, show P z.1 = μ.1 • z.1 from mem_eigenspace_iff.mp z.2,
+            smul_smul, inv_mul_cancel₀ μ.2, one_smul]
+        exact ⟨⟨x, show L x ∈ R from hL.symm ▸ z.2⟩, Subtype.ext hL⟩⟩
+    have eL (z : R) : L (e.symm z).1 = z.1 := congrArg Subtype.val (e.apply_symm_apply z)
+    have st (i : S) : ∀ x ∈ R.comap L, B i.1 x ∈ R.comap L := fun x hx => by
+      have hp : B p x = μ.1 • x := inj (by rw [← pull, map_smul]; exact mem_eigenspace_iff.mp hx)
+      exact mem_eigenspace_iff.mpr (show P (L (B i.1 x)) = μ.1 • L (B i.1 x) by
+        rw [pull, comm p pm i.1 i.2, hp, map_smul, map_smul])
+    let f (i : S) : End ℂ R := e.toLinearMap ∘ₗ (B i.1).restrict (st i) ∘ₗ e.symm.toLinearMap
+    have fc (a b : S) (x : R) : f a (f b x) = f b (f a x) := by
+      simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      exact Subtype.ext (congrArg L (comm a.1 a.2 b.1 b.2 (e.symm x).1))
+    let T : S × Bool → End ℂ R := fun ⟨i, b⟩ =>
+      if b then I • (f (ad i) - f i) else f i + f (ad i)
+    have Ts (k) : (T k).IsSymmetric := by
+      rcases k with ⟨i, b⟩; intro x y
+      have fa (u v : R) : ⟪u, f i v⟫_ℂ = ⟪f (ad i) u, v⟫_ℂ := by
+        change ⟪u.1, L (B i.1 (e.symm v).1)⟫_ℂ = ⟪L (B (ad i).1 (e.symm u).1), v.1⟫_ℂ
+        rw [← eL u, ← eL v]; exact (hai i).2 _ _
+      have h1 : ⟪f i x, y⟫_ℂ = ⟪x, f (ad i) y⟫_ℂ := by
+        rw [← inner_conj_symm, fa y x, inner_conj_symm]
+      cases b <;> simp [T, inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,
+        inner_smul_left, inner_smul_right, h1, (fa x y).symm] <;> ring
+    have Tc : Pairwise (Function.onFun Commute T) := fun ⟨i, bi⟩ ⟨j, bj⟩ _ =>
+      LinearMap.ext fun x => by
+        change T (i, bi) (T (j, bj) x) = T (j, bj) (T (i, bi) x)
+        cases bi <;> cases bj <;> simp [T, map_add, map_sub, map_smul] <;>
+          rw [fc i j, fc i (ad j), fc (ad i) j, fc (ad i) (ad j)] <;> module
+    let Q (χ : S × Bool → ℂ) := ⨅ k, eigenspace (T k) (χ k)
+    let b (χ) := stdOrthonormalBasis ℂ (Q χ)
+    refine ⟨Σ χ, Fin (finrank ℂ (Q χ)), fun i => (e.symm (b i.1 i.2).1).1,
+      ⟨fun i => by dsimp only; rw [eL]; exact (b i.1).orthonormal.1 i.2, ?_⟩,
+      fun i => by dsimp only; rw [eL]; exact mem_eigenspace_iff.mp (b i.1 i.2).1.2, ?_, ?_⟩
+    · rintro ⟨χ, a⟩ ⟨ψ, c⟩ ne; dsimp only; rw [eL, eL]
+      by_cases hχ : χ = ψ
+      · subst hχ; exact (b χ).orthonormal.2 fun h => ne (by subst h; rfl)
+      · exact LinearMap.IsSymmetric.orthogonalFamily_iInf_eigenspaces Ts hχ (b χ a) (b ψ c)
+    · rintro ⟨χ, a⟩ j hj
+      let i : S := ⟨j, hj⟩; let z := (b χ a).1
+      let c := (χ (i, false) + I * χ (i, true)) / 2
+      have he (t) : T (i, t) z = χ (i, t) • z :=
+        mem_eigenspace_iff.mp ((mem_iInf _).mp (b χ a).2 (i, t))
+      refine ⟨c, inj ?_⟩
+      dsimp only; rw [map_smul, eL]
+      refine congrArg Subtype.val (smul_right_injective R (two_ne_zero : (2 : ℂ) ≠ 0) (show (2 : ℂ) • f i z = (2 : ℂ) • (c • z) by
+        rw [show (2 : ℂ) • f i z = T (i, false) z + I • T (i, true) z by
+              simp [T, smul_smul]; module, he false, he true, smul_smul, ← add_smul, smul_smul]
+        congr 1; ring))
+    · intro y hy z hz
+      have hle : ⨆ χ, Q χ ≤ (ℂ ∙ y)ᗮ.comap R.subtype := iSup_le fun χ w hw => by
+        rw [mem_comap, coe_subtype, mem_orthogonal_singleton_iff_inner_left,
+          show w.1 = ∑ a, ⟪(b χ a).1.1, w.1⟫_ℂ • (b χ a).1.1 by
+            simpa using congrArg (fun u : Q χ => u.1.1) ((b χ).sum_repr' ⟨w, hw⟩).symm, sum_inner]
+        exact Finset.sum_eq_zero fun a _ => by
+          rw [inner_smul_left, ← eL (b χ a).1, hy ⟨χ, a⟩, mul_zero]
+      rw [LinearMap.IsSymmetric.iSup_iInf_eq_top_of_commute Ts Tc] at hle
+      exact mem_orthogonal_singleton_iff_inner_left.mp (hle (trivial : (⟨z, hz⟩ : R) ∈ ⊤))
+  choose ι v orth ev sing full using decomp
+  refine ⟨Σ μ : {μ : ℂ // μ ≠ 0}, ι μ, fun i => v i.1 i.2, ⟨fun i => (orth i.1).1 i.2, ?_⟩,
+    fun i => sing i.1 i.2, fun i => by
+      rw [ev i.1 i.2]
+      exact smul_ne_zero i.1.2 (norm_ne_zero_iff.mp (((orth i.1).1 i.2).symm ▸ one_ne_zero)),
+    fun y hy => ?_⟩
+  · rintro ⟨μ, a⟩ ⟨ν, b⟩ ne
+    by_cases h : μ = ν
+    · subst h; exact (orth μ).2 fun h => ne (by subst h; rfl)
+    · exact symm.orthogonalFamily_eigenspaces (fun e => h (Subtype.ext e))
+        ⟨L (v μ a), mem_eigenspace_iff.mpr (ev μ a)⟩
+        ⟨L (v ν b), mem_eigenspace_iff.mpr (ev ν b)⟩
+  · have hpy : P y ∈ (⨆ μ, eigenspace P.toLinearMap μ)ᗮ := by
+      rw [← iInf_orthogonal, mem_iInf]; intro μ z hz
+      rw [show ⟪z, P y⟫_ℂ = ⟪P z, y⟫_ℂ from (symm z y).symm,
+        show P z = μ • z from mem_eigenspace_iff.mp hz, inner_smul_left]
+      by_cases hμ : μ = 0
+      · simp [hμ]
+      · exact mul_eq_zero_of_right _ (full ⟨μ, hμ⟩ y (fun a => hy ⟨⟨μ, hμ⟩, a⟩) z hz)
+    rwa [ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot compact symm,
+      mem_bot] at hpy
 
-  -- Restrict to the perpendicular. Only need exclude nonzero eigenvalues there.
-  let V := ⨅ x : s, (ℂ ∙ L x.val)ᗮ
-  have mem y : y ∈ V ↔ ∀ x : s, ⟪L x.val, y⟫_ℂ = 0 := by
-    simp [V, Submodule.mem_orthogonal_singleton_iff_inner_right]
-  have cl : IsClosed (V : Set H) := by
-    simp only [V, Submodule.coe_iInf]
-    exact isClosed_iInter fun _ => Submodule.isClosed_orthogonal _
-  have := cl.completeSpace_coe
-  have stable y (hy : y ∈ V) : P y ∈ V := by
-    refine (mem _).mpr fun x => ?_
-    obtain ⟨c,e⟩ := (u x.2).2.2 p pm
-    calc
-      _ = ⟪P (L x.val), y⟫_ℂ := (symm _ _).symm
-      _ = 0 := by rw [pull, e, map_smul, inner_smul_left, (mem _).mp hy x, mul_zero]
-  let T := P.restrict stable
-  have ct : IsCompactOperator T :=
-    IsCompactOperator.restrict (f := P.toLinearMap) compact stable cl
-  have st : T.IsSymmetric := fun x y => symm x.val y.val
-  suffices T = 0 by
-    intro y hy
-    exact congrArg Subtype.val (DFunLike.congr_fun this ⟨y,(mem _).mpr hy⟩)
-  apply (ContinuousLinearMap.eq_zero_of_forall_hasEigenvalue_eq_zero ct st).mp
-  intro μ hμ
-  by_contra nz
-
-  -- Pull back this eigenspace; finite, stable and nonzero.
-  let R := eigenspace P.toLinearMap μ
-  let W := (V ⊓ R).comap L
-  have memR z : z ∈ R ↔ P z = μ • z := mem_eigenspace_iff
-  have : FiniteDimensional ℂ R :=
-    ContinuousLinearMap.finite_dimensional_eigenspace compact μ nz
-  have : FiniteDimensional ℂ W :=
-    FiniteDimensional.of_injective
-      (L.restrict (p := W) (q := R) (fun _ hx => hx.2))
-      (fun _ _ e => Subtype.ext (inj (congrArg Subtype.val e)))
-  have stableW i (hi : i ∈ S) x (hx : x ∈ W) : B i x ∈ W := by
-    refine ⟨(mem _).mpr (fun y => ?_), (memR _).mpr ?_⟩
-    · obtain ⟨j,hj,a⟩ := adj i hi
-      obtain ⟨c,e⟩ := (u y.2).2.2 j hj
-      rw [a,e,map_smul,inner_smul_left,(mem _).mp hx.1 y,mul_zero]
-    · have eigen : B p x = μ • x := inj (by
-        rw [← pull,map_smul]
-        exact (memR _).mp hx.2)
-      rw [pull, comm p pm i hi, eigen, map_smul, map_smul]
-  have nonzero : ∃ x ∈ W, x ≠ 0 := by
-    obtain ⟨y,ym,yn⟩ := hμ.exists_hasEigenvector
-    have e : P y.val = μ • y.val :=
-      congrArg Subtype.val (mem_eigenspace_iff.mp ym)
-    obtain ⟨x,hx⟩ := rg y.val
-    rw [e] at hx
-    refine ⟨x,⟨hx.symm ▸ V.smul_mem μ y.2, hx.symm ▸ R.smul_mem μ ((memR _).mpr e)⟩, ?_⟩
-    intro xe
-    rw [xe, map_zero] at hx
-    exact yn (Subtype.ext ((smul_eq_zero.mp hx.symm).resolve_left nz))
-
-  -- A unit joint eigenvector would contradict maximality.
-  obtain ⟨x,xm,xn,eigen⟩ := common comm W nonzero stableW
-  let c := (‖L x‖ : ℂ)⁻¹
-  let w := c • x
-  have wm : w ∈ W := W.smul_mem _ xm
-  have unit : ‖L w‖ = 1 := by
-    have lx : L x ≠ 0 := (map_ne_zero_iff L inj).mpr xn
-    simp [w,c,norm_smul,lx]
-  have wn : L w ≠ 0 := norm_ne_zero_iff.mp (unit.symm ▸ one_ne_zero)
-  have ort y (hy : y ∈ s) : ⟪L y,L w⟫_ℂ = 0 := (mem _).mp wm.1 ⟨y,hy⟩
-  have ws : w ∈ s := by
-    refine maximal w ⟨unit, ?_, fun i hi => ?_⟩
-      (fun y hy => ⟨inner_eq_zero_symm.mp (ort y hy), ort y hy⟩)
-    · rw [(memR _).mp wm.2]; exact smul_ne_zero nz wn
-    · obtain ⟨b,e⟩ := eigen i hi
-      exact ⟨b, by unfold w; rw [map_smul,e,smul_comm]⟩
-  exact wn (inner_self_eq_zero.mp (ort w ws))
+open Filter Topology
 
 /-- Parseval when y pairs to zero against the perpendicular. -/
 lemma listen_sum {v : J → H} (hv : Orthonormal ℂ v) (x y : H)

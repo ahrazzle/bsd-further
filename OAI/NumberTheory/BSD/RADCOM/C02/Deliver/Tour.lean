@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Form
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Theory
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
 import OAI.NumberTheory.BSD.RADCOM.C02.BoxSquare
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Light
@@ -248,7 +249,7 @@ lemma tickets_valid (i p l v) :
     exact ⟨b,mul_pos hp (clock.j_pos _),
       (hv _ _).caged hp, (hv _ _).live hp, (hv _ _).close⟩
 
-theorem ready [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [TradeAPI] (reg : TicketRegularity) (hA : A.Nonempty)
+theorem ready [TradeAPI] (reg : TicketRegularity) (hA : A.Nonempty)
     (fund : ∀ i p, Fund G g i (tickets w C i p).one ((tour w C).toll i p)) :
     (tour w C).Ready where
   covers := Fixed.covers
@@ -262,7 +263,7 @@ theorem ready [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [TradeAPI] (reg : TicketRe
       obtain ⟨p,_,rfl⟩ := List.mem_map.mp ht
       exact tickets_valid w C i p l v)) v d
 
-public theorem delivery [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [TradeAPI] [Charge.Theory]
+public theorem delivery [TradeAPI] [Charge.Theory]
     (reg : TicketRegularity) : Delivery := by
   constructor
   intro F M A _ c _ hA G g Z normal closed τ D dir common

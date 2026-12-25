@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -13,11 +14,11 @@ Perron–Frobenius. Applies to a cone with compact normalized slice,
 closed under a family of shifts, orbit coordinates uniformly bounded
 by multiples of the normalizing coordinate.
 
-The trick used here: impose the closed tests “shift by x is ≥ scalar
-b throughout, or is ≤ throughout”. To add such a test, pass to
-Cesàro sums of iterates (shifted and divided by b), and normalize.
-Commutation preserves older tests. If normalizers before division
-tend to infinity, compactness gives the ≥ side; otherwise we get ≤.
+For each shift and positive threshold b, let T be the shift divided by b.
+Minimize a in [0,1] subject to q normalized and a p + T q - q in the cone,
+keeping all half-tests already satisfied by p. At a = 0 we have T q ≥ q.
+Otherwise minimality forces q = a p + T q, so T q ≤ q and the normalized
+orbit of p tends to zero.
 
 Requesting ≥ for a single target shift at all growth rates seen
 infinitely often from a given input, then adding the tests for all
@@ -57,13 +58,11 @@ def slice : Set (X → ℝ) := {p | E.ok p ∧ p E.e = 1}
 lemma compact : IsCompact E.slice := by
   choose C h using E.bound
   have K := isCompact_univ_pi (fun x => isCompact_Icc (a := (0:ℝ)) (b := C x))
-  refine K.of_isClosed_subset (E.closed.inter (isClosed_eq (continuous_apply E.e) continuous_const)) ?_
-  intro p hp x _
-  exact ⟨E.nonneg hp.1 x, by simpa [hp.2] using h x p hp.1⟩
+  refine K.of_isClosed_subset (E.closed.inter (isClosed_eq (continuous_apply E.e) continuous_const))
+    fun p hp x _ => ⟨E.nonneg hp.1 x, by simpa [hp.2] using h x p hp.1⟩
 
 /-- A closed half-test. -/
-def half (x : X) (a b : ℝ) : Set (X → ℝ) :=
-  {p | ∀ z, a * p z ≤ b * p (E.act x z)}
+def half (x : X) (a b : ℝ) : Set (X → ℝ) := {p | ∀ z, a * p z ≤ b * p (E.act x z)}
 
 def split (x : X) (a : ℝ) := E.half x a 1 ∪ E.half x (-a) (-1)
 
@@ -92,147 +91,134 @@ lemma keeps_shift {p q : X → ℝ} (hq : E.ok q) (h : E.keeps p q) (y : X) :
   rw [Function.comp_apply, Function.comp_apply, E.commute hq y x]
   exact h x a b hp _
 
-def growth (p : X → ℝ) (x : X) (b : ℝ) : Prop :=
-  ∃ᶠ n in atTop, b ^ n ≤ p ((E.act x)^[n] E.e)
+def growth (p : X → ℝ) (x : X) (b : ℝ) : Prop := ∃ᶠ n in atTop, b ^ n ≤ p ((E.act x)^[n] E.e)
 
 lemma step {p} (hp : p ∈ E.slice) (x : X) {b : ℝ} (hb : 0 < b) :
     ∃ q ∈ E.slice, E.keeps p q ∧ q ∈ E.split x b ∧
       (E.growth p x b → q ∈ E.half x b 1) := by
-  let f (n : ℕ) (y : X) := p ((E.act x)^[n] y) / b ^ n
-  have f0 : f 0 = p := by ext; simp [f]
-  have fs (n) : f (n+1) = b⁻¹ • (f n ∘ E.act x) := by
-    ext; simp only [f, Function.iterate_succ_apply, pow_succ, Pi.smul_apply,
-      Function.comp_apply, smul_eq_mul, div_mul_eq_div_div, ← div_eq_inv_mul]
-  have fo (n) : E.ok (f n) ∧ E.keeps p (f n) := by
-    induction n with
-    | zero => rw [f0]; exact ⟨hp.1, fun _ _ _ => id⟩
-    | succ n ih =>
-      rw [fs]
-      exact ⟨E.smul (E.shift ih.1 x) _ (by positivity),
-        E.keeps_smul (E.keeps_shift ih.1 ih.2 x) _ (by positivity)⟩
-  have fn n := E.nonneg (fo n).1
-
-  let t (n : ℕ) := ∑ i ∈ Finset.range (n+1), f i
-  have t0 : t 0 = p := by simp [t, f0]
-  have ts (n) : t (n+1) = t n + f (n+1) := Finset.sum_range_succ _ _
-  have t1 (n) : 1 ≤ t n E.e := by
-    induction n with
-    | zero => rw [t0, hp.2]
-    | succ n ih => rw [ts, Pi.add_apply]; exact ih.trans (le_add_of_nonneg_right (fn _ _))
-  have toK (n) : E.ok (t n) ∧ E.keeps p (t n) := by
-    induction n with
-    | zero => rw [t0]; exact ⟨hp.1, fun _ _ _ => id⟩
-    | succ n ih =>
-      rw [ts]
-      exact ⟨E.add ih.1 (fo _).1, E.keeps_add ih.2 (fo _).2⟩
-  have tel (n) (y) : t n (E.act x y) = b * (t n y + f (n+1) y - p y) := by
-    have fact (m) : f m (E.act x y) = b * f (m+1) y := by
-      simp [fs, mul_inv_cancel_left₀ hb.ne']
-    induction n with
-    | zero => simpa [t0, f0] using fact 0
-    | succ n ih =>
-      rw [ts, Pi.add_apply, Pi.add_apply, ih, fact]
+  -- Minimize the source needed for a normalized subsolution of q = a p + T q.
+  let T (q : X → ℝ) := b⁻¹ • (q ∘ E.act x)
+  have tok {q} (h : E.ok q) : E.ok (T q) :=
+    E.smul (E.shift h x) _ (by positivity)
+  let K : Set (ℝ × (X → ℝ)) := (Set.Icc 0 1 ×ˢ E.slice) ∩
+    {v | E.keeps p v.2 ∧ E.ok (v.1 • p + T v.2 - v.2)}
+  have compact : IsCompact K := by
+    apply (isCompact_Icc.prod E.compact).inter_right
+    have hk : IsClosed {q | E.keeps p q} := by
+      change IsClosed {q | ∀ y a c, p ∈ E.half y a c → q ∈ E.half y a c}
+      simp only [Set.ofPred_forall]
+      exact isClosed_iInter fun y => isClosed_iInter fun a => isClosed_iInter fun c =>
+        isClosed_iInter fun _ => E.closed_half y a c
+    exact (hk.preimage continuous_snd).inter (E.closed.preimage
+      (f := fun v : ℝ × (X → ℝ) => v.1 • p + T v.2 - v.2) (by unfold T; fun_prop))
+  have init : ((1 : ℝ), p) ∈ K :=
+    ⟨⟨Set.right_mem_Icc.mpr zero_le_one, hp⟩, fun _ _ _ => id, by simpa using tok hp.1⟩
+  obtain ⟨⟨a, q⟩, ⟨⟨ha, hq⟩, hk, hr⟩, hmin⟩ :=
+    compact.exists_isMinOn ⟨_, init⟩ continuous_fst.continuousOn
+  have qe : q E.e = 1 := hq.2
+  let r := a • p + T q
+  change E.ok (r - q) at hr
+  refine ⟨q, hq, hk, ?_⟩
+  rcases (show 0 ≤ a from ha.1).eq_or_lt with h | h
+  · have inc : q ∈ E.half x b 1 := by
+      intro y
+      simpa [r, T, ← h, sub_nonneg, le_inv_mul_iff₀ hb] using E.nonneg hr y
+    exact ⟨Or.inl inc, fun _ => inc⟩
+  -- One more step sends the residual to T of itself. If it is nonzero,
+  -- normalization strictly decreases a, contradicting minimality.
+  have eq : r = q := by
+    have re : 1 ≤ r E.e := by simpa [sub_nonneg, qe] using E.nonneg hr E.e
+    let c := (r E.e)⁻¹
+    have cp : 0 < c := inv_pos.mpr (zero_lt_one.trans_le re)
+    have ro := E.add (E.smul hp.1 a h.le) (tok hq.1)
+    have rk : E.keeps p r := E.keeps_add (E.keeps_smul (fun _ _ _ => id) a h.le)
+      (E.keeps_smul (E.keeps_shift hq.1 hk x) _ (by positivity))
+    have next : (c * a, c • r) ∈ K := by
+      refine ⟨⟨⟨(mul_pos cp h).le, (mul_le_of_le_one_left h.le
+        (inv_le_one_of_one_le₀ re)).trans ha.2⟩, E.smul ro _ cp.le,
+        inv_mul_cancel₀ (zero_lt_one.trans_le re).ne'⟩, E.keeps_smul rk _ cp.le, ?_⟩
+      convert E.smul (tok hr) c cp.le using 1
+      ext y
+      simp [r, T]
       ring
-
-  let g (n) := (t n E.e)⁻¹ • t n
-  have tp (n) := zero_lt_one.trans_le (t1 n)
-  have gm n : g n ∈ E.slice :=
-    ⟨E.smul (toK n).1 _ (inv_pos.mpr (tp n)).le, inv_mul_cancel₀ (tp n).ne'⟩
-  have gk n := E.keeps_smul (toK n).2 _ (inv_pos.mpr (tp n)).le
-
-  let u := Ultrafilter.of (atTop : Filter ℕ)
-  have ul : (u : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
-  obtain ⟨q,hq,hq'⟩ := E.compact.ultrafilter_le_nhds (u.map g)
-    (le_principal_iff.mpr (show ∀ᶠ n : ℕ in u, g n ∈ E.slice from .of_forall gm))
-  have tend : Tendsto g u (𝓝 q) := hq'
-  have tq := tendsto_pi_nhds.mp tend
-  refine ⟨q, hq, fun x a c h => (E.closed_half ..).mem_of_tendsto tend
-    (.of_forall fun n => gk n x a c h), ?_⟩
-
-  by_cases hs : Summable (fun n => f n E.e)
-  · have hng : ¬E.growth p x b := by
-      intro hg
-      obtain ⟨n,hl,hr⟩ := (hg.and_eventually
-        (hs.tendsto_atTop_zero.eventually (gt_mem_nhds zero_lt_one))).exists
-      exact (not_lt_of_ge ((le_div_iff₀ (pow_pos hb n)).mpr (by simpa using hl))) hr
-    refine ⟨Or.inr ?_, fun h => (hng h).elim⟩
-    intro y
-    rw [neg_mul, neg_mul, one_mul, neg_le_neg_iff, ← add_zero (q y)]
-    obtain ⟨C,hC⟩ := E.bound y
-    have fz : Tendsto (fun n => f (n+1) y) u (𝓝 0) := by
-      refine squeeze_zero (fun n => fn _ _) (fun n => hC _ (fo _).1) ?_
-      simpa using (hs.tendsto_atTop_zero.comp ((tendsto_add_atTop_nat 1).mono_left ul)).const_mul C
-    refine le_of_tendsto_of_tendsto (tq _) (((tq y).add fz).const_mul b) (.of_forall fun n => ?_)
-    simp only [g, Pi.smul_apply, smul_eq_mul]
-    rw [tel, mul_left_comm]
-    gcongr
-    rw [mul_sub, mul_add]
-    exact (sub_le_self _ (mul_nonneg (inv_pos.mpr (tp n)).le (E.nonneg hp.1 y))).trans
-      (add_le_add le_rfl (mul_le_of_le_one_left (fn _ _) (inv_le_one_of_one_le₀ (t1 n))))
-  · suffices h : q ∈ E.half x b 1 from ⟨Or.inl h, fun _ => h⟩
-    have ts' : Tendsto (fun n => t n E.e) u atTop := by
-      simp only [t, Finset.sum_apply]
-      exact ((not_summable_iff_tendsto_nat_atTop_of_nonneg (fun n => fn n E.e)).mp hs).comp
-        ((tendsto_add_atTop_nat 1).mono_left ul)
-    intro y
-    rw [one_mul, ← sub_zero (q y), ← zero_mul (p y)]
-    refine le_of_tendsto_of_tendsto (((tq y).sub
-      (ts'.inv_tendsto_atTop.mul_const (p y))).const_mul b) (tq _) (.of_forall fun n => ?_)
-    simp only [g, Pi.smul_apply, smul_eq_mul, Pi.inv_apply]
-    rw [tel, ← mul_sub, mul_left_comm b]
-    gcongr
-    · exact (inv_pos.mpr (tp n)).le
-    · exact le_add_of_nonneg_right (fn _ _)
+    have he : r E.e = 1 := by
+      exact le_antisymm ((one_le_inv₀ (zero_lt_one.trans_le re)).mp
+        ((le_mul_iff_one_le_left h).mp (show a ≤ c * a from hmin next))) re
+    ext y
+    obtain ⟨C, hC⟩ := E.bound y
+    exact sub_eq_zero.mp (le_antisymm (by simpa [he, qe] using hC _ hr) (E.nonneg hr y))
+  have rel (y) : q (E.act x y) = b * (q y - a * p y) := by
+    rw [← eq_sub_of_add_eq' (show a * p y + b⁻¹ * q (E.act x y) = q y from congrFun eq y),
+      mul_inv_cancel_left₀ hb.ne']
+  refine ⟨Or.inr (fun y => ?_), fun hg => False.elim ?_⟩
+  · rw [neg_mul, neg_one_mul, neg_le_neg_iff, rel]
+    exact mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg h.le (E.nonneg hp.1 y))) hb.le
+  -- Growth would force infinitely many drops of size at least a.
+  let s (n : ℕ) := q ((E.act x)^[n] E.e) / b ^ n
+  have drop (n) : s n - s (n+1) = a * p ((E.act x)^[n] E.e) / b ^ n := by
+    simp only [s, Function.iterate_succ_apply', rel, pow_succ]
+    field_simp
+    ring
+  have lim := tendsto_atTop_ciInf (f := s)
+    (antitone_nat_of_succ_le fun n => sub_nonneg.mp (by
+      rw [drop]; exact div_nonneg (mul_nonneg h.le (E.nonneg hp.1 _)) (by positivity)))
+    ⟨0, by rintro _ ⟨n, rfl⟩; exact div_nonneg (E.nonneg hq.1 _) (by positivity)⟩
+  have hz := lim.sub (lim.comp (tendsto_add_atTop_nat 1))
+  rw [sub_self] at hz
+  obtain ⟨n, hn, hn'⟩ := (hg.and_eventually (hz.eventually (gt_mem_nhds h))).exists
+  apply hn'.not_ge
+  rw [Function.comp_apply, drop, le_div_iff₀ (pow_pos hb _)]
+  exact mul_le_mul_of_nonneg_left hn h.le
 
 lemma split_to_mul {q} (hq : q ∈ E.slice)
     (h : ∀ x b, 0 < b → q ∈ E.split x b) (x y : X) : q (E.act x y) = q x * q y := by
+  -- At this threshold the discrepancies at e and y sum to zero. The split
+  -- forces them to have the same sign, hence both vanish.
+  let b := (q x + q (E.act x y)) / (1 + q y)
   have qn := E.nonneg hq.1
-  apply le_antisymm
-  · refine le_of_tendsto_of_tendsto tendsto_const_nhds
-      ((tendsto_id'.mpr (nhdsWithin_le_nhds (s := Set.Ioi (q x)))).mul_const _) ?_
-    filter_upwards [self_mem_nhdsWithin] with b (hb : q x < b)
-    rcases h x b ((qn _).trans_lt hb) with inc|dec
-    · have := inc E.e
-      rw [E.unit hq.1, hq.2, one_mul, mul_one] at this
-      exact (hb.not_ge this).elim
-    · simpa using dec y
-  · rcases (qn x).eq_or_lt with hx | hx
-    · simpa [← hx] using qn (E.act x y)
-    refine le_of_tendsto_of_tendsto
-      ((tendsto_id'.mpr (nhdsWithin_le_nhds (s := Set.Iio (q x)))).mul_const _) tendsto_const_nhds ?_
-    filter_upwards [Ioo_mem_nhdsLT hx] with b hb
-    rcases h x b hb.1 with inc|dec
-    · simpa using inc y
-    · have := dec E.e
-      rw [E.unit hq.1, hq.2, neg_one_mul, mul_one, neg_le_neg_iff] at this
-      exact (hb.2.not_ge this).elim
+  have hb : 0 ≤ b := div_nonneg (add_nonneg (qn _) (qn _)) (by linarith [qn y])
+  have balance : b + b * q y = q x + q (E.act x y) := by
+    simpa [mul_add] using div_mul_cancel₀ (q x + q (E.act x y))
+      (show 1 + q y ≠ 0 by linarith [qn y])
+  have test : q ∈ E.split x b := hb.eq_or_lt.elim
+    (fun hz => Or.inl fun z => by simpa [← hz] using qn (E.act x z)) (h x b)
+  have eq : b = q x := by
+    rcases test with ht | ht <;>
+      have he := ht E.e <;> rw [E.unit hq.1, hq.2] at he <;> linarith [ht y]
+  rw [← eq]
+  linarith
 
 /-- Multiplicative extraction, preserving orbit growth. -/
-theorem find {p} (hp : p ∈ E.slice) (x : X) :
-    ∃ q ∈ E.slice, (∀ y z, q (E.act y z) = q y * q z) ∧
-      ∀ b, q x < b → ∀ᶠ n in atTop, p ((E.act x)^[n] E.e) < b ^ n := by
+theorem find {p} (hp : p ∈ E.slice) (x : X)
+    : ∃ q ∈ E.slice,
+      (∀ y z, q (E.act y z) = q y * q z)
+        ∧ ∀ b, q x < b → ∀ᶠ n in atTop, p ((E.act x)^[n] E.e) < b ^ n := by
   classical
   let B := {r : ℝ // 0 < r ∧ E.growth p x r}
   let target := ⋂ b : B, E.half x b.1 1
   have nt : (E.slice ∩ target).Nonempty := by
     refine E.compact.inter_iInter_nonempty _ (fun _ => E.closed_half ..) (fun s => ?_)
-    rcases s.eq_empty_or_nonempty with rfl|hne
-    · exact ⟨p,hp,by simp⟩
+    rcases s.eq_empty_or_nonempty with rfl | hne
+    · exact ⟨p, hp, by simp⟩
     let b := s.max' hne
-    obtain ⟨q,hq,_,_,h⟩ := E.step hp x b.property.1
-    refine ⟨q,hq,Set.mem_iInter₂.mpr fun a ha z => ?_⟩
-    exact (mul_le_mul_of_nonneg_right (show a.1 ≤ b.1 from s.le_max' a ha)
-      (E.nonneg hq.1 _)).trans (h b.property.2 z)
+    obtain ⟨q, hq, _, _, h⟩ := E.step hp x b.property.1
+    refine ⟨q, hq, Set.mem_iInter₂.mpr fun a ha z => ?_⟩
+    exact (mul_le_mul_of_nonneg_right (show a.1 ≤ b.1 from s.le_max' a ha) (E.nonneg hq.1 _)).trans
+      (h b.property.2 z)
   have ct : IsCompact (E.slice ∩ target) :=
     E.compact.inter_right (isClosed_iInter fun _ => E.closed_half ..)
-  refine Exists.elim (ct.inter_iInter_nonempty
-    (fun a : X × {r : ℝ // 0 < r} => E.split a.1 a.2.1) (fun _ => E.closed_split ..) ?_) ?_
+  refine Exists.elim
+    (ct.inter_iInter_nonempty
+      (fun a : X × {r : ℝ // 0 < r} => E.split a.1 a.2.1)
+      (fun _ => E.closed_split ..)
+      ?_)
+    ?_
   swap
-  · rintro q ⟨⟨hq,ht⟩,hs⟩
-    refine ⟨q,hq,E.split_to_mul hq (fun y a ha => Set.mem_iInter.mp hs ⟨y,a,ha⟩), ?_⟩
+  · rintro q ⟨⟨hq, ht⟩, hs⟩
+    refine ⟨q, hq, E.split_to_mul hq (fun y a ha => Set.mem_iInter.mp hs ⟨y, a, ha⟩), ?_⟩
     intro b hb
     by_contra! hg
-    have := Set.mem_iInter.mp ht ⟨b,(E.nonneg hq.1 x).trans_lt hb,hg⟩ E.e
+    have := Set.mem_iInter.mp ht ⟨b, (E.nonneg hq.1 x).trans_lt hb, hg⟩ E.e
     change b * _ ≤ _ at this
     rw [hq.2, E.unit hq.1, mul_one, one_mul] at this
     exact hb.not_ge this
@@ -240,11 +226,14 @@ theorem find {p} (hp : p ∈ E.slice) (x : X) :
     induction s using Finset.induction with
     | empty => simpa using nt
     | @insert a s _ ih =>
-      obtain ⟨q', ⟨hq',ht'⟩, hs'⟩ := ih
-      obtain ⟨q,hq,hk,hs,_⟩ := E.step hq' a.1 a.2.2
-      refine ⟨q, ⟨hq, Set.mem_iInter.mpr fun b => hk _ _ _ (Set.mem_iInter.mp ht' b)⟩,
-        Set.mem_iInter₂.mpr fun z hz => ?_⟩
-      rcases Finset.mem_insert.mp hz with rfl|hz
+      obtain ⟨q', ⟨hq', ht'⟩, hs'⟩ := ih
+      obtain ⟨q, hq, hk, hs, _⟩ := E.step hq' a.1 a.2.2
+      refine ⟨
+        q,
+        ⟨hq, Set.mem_iInter.mpr fun b => hk _ _ _ (Set.mem_iInter.mp ht' b)⟩,
+        Set.mem_iInter₂.mpr fun z hz => ?_
+      ⟩
+      rcases Finset.mem_insert.mp hz with rfl | hz
       · exact hs
       · exact Or.imp (hk _ _ _) (hk _ _ _) (Set.mem_iInter₂.mp hs' z hz)
 

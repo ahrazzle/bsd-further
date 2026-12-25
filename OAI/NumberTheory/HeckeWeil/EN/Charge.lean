@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Charge
 public import OAI.NumberTheory.HeckeWeil.EN.Tensor
@@ -12,7 +13,6 @@ tensor (also tensoring references).
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

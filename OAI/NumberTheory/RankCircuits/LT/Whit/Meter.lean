@@ -17,11 +17,9 @@ namespace Verse
 
 def zen : Spot ℚ none := default
 
-def crown : GL2 ℝ →* GL2 (Ade ℚ) :=
-  zen.place.postG.comp (GL2.map (algebraMap ℝ zen.F))
+def crown : GL2 ℝ →* GL2 (Ade ℚ) := zen.place.postG.comp (GL2.map (algebraMap ℝ zen.F))
 
-def crest : ℝˣ →* (Ade ℚ)ˣ :=
-  zen.place.postU.comp (Units.map (algebraMap ℝ zen.F))
+def crest : ℝˣ →* (Ade ℚ)ˣ := zen.place.postU.comp (Units.map (algebraMap ℝ zen.F))
 
 abbrev liftU : ℚˣ →* ℝˣ := Units.map (Rat.castHom ℝ)
 
@@ -90,8 +88,7 @@ lemma mode_chime (x) (n : ℕ) :
   push_cast
   ring_nf
 
-def note (f : GL2 (Ade ℚ) → ℂ) (a : ℚˣ) (g) :=
-  voice f (diagA (staff a) * crown g)
+def note (f : GL2 (Ade ℚ) → ℂ) (a : ℚˣ) (g) := voice f (diagA (staff a) * crown g)
 
 lemma note_coeff {f : GL2 (Ade ℚ) → ℂ} (hf : Continuous f) (rf : LyricRoot f) (a) (g) :
     note f a (diagA (liftU a) * g) =

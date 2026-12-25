@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -87,7 +87,7 @@ private lemma launch (s : Slot) (x : ℝ)
 @[trop_unfold] def faces {S : NSA.Obj.{0}} (s : Slot) (k : Shift S) (v : ℝ) :=
   ∀ i, HasSt (phase s.a (k i)) v
 
-lemma head [PlaceAPI]
+lemma head
     {z : Archive} (F : Cab z) (h : taut s) (v w : ℝ) :
     ∃ m, ∃ f : Fan z s m, Cut F f ∧ f.rotor.bill ≺ s.a ∧ f.b = hpSub F.air.mix hpSnd ∧
       faces s f.left v ∧ faces s f.right w := by

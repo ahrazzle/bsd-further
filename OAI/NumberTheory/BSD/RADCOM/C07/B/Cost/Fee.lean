@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -27,9 +28,9 @@ structure Fee (W : Coh) (A : W.C.Ob) (X : W.G.Cut) (M : ℝ) : Prop where
 
 /-- Average cost estimate on interval (0,T]. -/
 def MeanFee (W : Coh) (T : ℝ) (A : W.C.Ob) (X : ℝ → W.G.Cut) (M : ℝ) : Prop :=
-  ∃ f : ℝ → ℝ, (∀ t, 0 ≤ f t) ∧ IntegrableOn f (Set.Ioc 0 T) ∧
-    (∫ t in Set.Ioc 0 T, f t) ≤ T * M ∧
-    ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 T)), W.Fee A (X t) (f t)
+  ∃ f : ℝ → ℝ,
+    (∀ t, 0 ≤ f t) ∧ IntegrableOn f (Set.Ioc 0 T) ∧ (∫ t in Set.Ioc 0 T, f t) ≤ T * M
+      ∧ ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 T)), W.Fee A (X t) (f t)
 
 variable {W : Coh} {T : ℝ} {A : W.C.Ob} {X : ℝ → W.G.Cut} {M M' : ℝ}
 

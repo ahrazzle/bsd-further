@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Listen
@@ -62,13 +63,15 @@ private lemma bochner_gram {H : Type} [NormedAddCommGroup H] [InnerProductSpace 
       rw [rankOne_apply, inner_smul_right, mul_comm, ← inner_conj_symm]
       rfl)
 
-private def pickup (a : Soft s A) (v : Ear K s) : voices K s :=
-  ⟨fun x => ⟪a.tap x,v⟫_ℂ, by
-    obtain ⟨M,h⟩ := a.tap_sq
+private def pickup (a : Soft s A) (v : Ear K s) : voices K s := ⟨
+  fun x => ⟪a.tap x,v⟫_ℂ,
+  by
+    obtain ⟨M, h⟩ := a.tap_sq
     refine ⟨a.tap_cont.inner continuous_const, fun γ x => ?_, √M * ‖v‖, fun x => ?_⟩
     · exact congrArg (fun z => ⟪z,v⟫_ℂ) (a.tap_period γ x)
     · exact (norm_inner_le_norm ..).trans
-        (mul_le_mul_of_nonneg_right (Real.le_sqrt_of_sq_le (h x)) (norm_nonneg _))⟩
+        (mul_le_mul_of_nonneg_right (Real.le_sqrt_of_sq_le (h x)) (norm_nonneg _))
+⟩
 
 /-- Gram of a soft amplitude as a compact symmetric operator on all L².
 Its range lives in bounded continuous periodic voices; there it realizes

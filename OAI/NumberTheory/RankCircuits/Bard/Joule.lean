@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -9,18 +10,16 @@ public import OAI.NumberTheory.RankCircuits.Harp.Peep
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Archive
 
 open MW Arena ScaleSeq
-variable [PlaceAPI] [SQ.Passage] (z : Archive) [z.Ukulele]
+variable (z : Archive) [z.Ukulele]
 
 open scoped Square.CastFees
 local notation "ρ" => topS.res

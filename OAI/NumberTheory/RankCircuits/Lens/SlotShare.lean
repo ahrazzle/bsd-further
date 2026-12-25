@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Tiles
 
@@ -6,7 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 namespace Slot
 
@@ -38,12 +38,12 @@ theorem TightShare.at_left (t : s.TightShare g m p) (b : s.ShareBracket g m p q 
     s.a*w - p ≼ s.mu * (s.ell+q) := by
   have := t.cost b
   rcases t with ⟨_,_,_,_⟩
-  trop +ring [s.b_le,s.nu_bounds,s.rel_width,(s.b-s.a)*w,q*p,q*m]
+  trop [s.b_le,s.nu_bounds,s.rel_width,(s.b-s.a)*w,q*p,q*m]
 
 theorem TightShare.compare (t : s.TightShare g m p) (b : s.ShareBracket g m p q w)
     {w' : ℝˢ} (b' : s.ShareBracket g m p 0 w') :
     w - w' ≼ s.nu * (s.ell+q) := by
-  trop +ring [t.at_left b,t.at_left b',s.b_le,s.nu_bounds,s.a*(w-w')]
+  trop [t.at_left b,t.at_left b',s.b_le,s.nu_bounds,s.a*(w-w')]
 
 /-- Convert an ordinary length target into a horizontal share witness. -/
 theorem ShareBracket.from_rank {r : ℝˢ} (nr : 0 ≤ r) (l : m ≤ r) (u : r ≤ p) :

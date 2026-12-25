@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Mesh
@@ -15,6 +16,8 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Hard
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
 
 /-!
 # Extremal optimizers are codes
@@ -29,18 +32,18 @@ to get cancellation also in the soft case.
 namespace OAI.NumberTheory.BSD.RADCOM.CoreAction
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {R : Rotor W G}
-  {A : W.C.Ob} {X : W.G.Cut}
+variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {R : Rotor W G} {A : W.C.Ob} {X : W.G.Cut}
 
 section Hard
 variable {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut} {t w : ℝ}
 
 /-- Last hypothesis of `Rotor.orbit_of_cancellation`. -/
 def Cancels (Φ : CoreAction W G) (A : W.C.Ob) (x : Z G → W.G.Cut) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ (S : W.C.Ob) (K B : W.G.Cut),
-    Φ.Core S K ∧ Φ.Core (S * A) B ∧ len K < W.r S ∧
-    ∀ z, dist (W.cyl S A (Φ.tr S K z) (x z)) (Φ.tr (S * A) B z)
-      ≤ ε * (W.r S - len K)
+  ∀ ε : ℝ,
+    0 < ε
+      → ∃ (S : W.C.Ob) (K B : W.G.Cut),
+        Φ.Core S K ∧ Φ.Core (S * A) B ∧ len K < W.r S
+          ∧ ∀ z, dist (W.cyl S A (Φ.tr S K z) (x z)) (Φ.tr (S * A) B z) ≤ ε * (W.r S - len K)
 
 variable [W.Core]
 
@@ -56,7 +59,7 @@ private lemma bot_opt (n : W.Neutral A) (hp : p.Nonneg) (hw : w ≤ 0) :
 
 /-- To get code closure for both extremal optimizers, it suffices
 to prove cancellation at positive differentiability widths. -/
-lemma Core.code_of_cancel [R.ActionRules] (hx : R.action.Core A X) (hp : p.Nonneg)
+lemma Core.code_of_cancel [R.Law] (hx : R.action.Core A X) (hp : p.Nonneg)
     (hc : ∀ i, R.action.Core A (p.tgt i))
     (cancel : ∀ w : ℝ, 0 < w → DifferentiableAt ℝ (((W.D A).restrict (· ≤ X)).P p) w →
       ∀ x : Z G → W.G.Cut,
@@ -114,8 +117,9 @@ private lemma two_small {a b : ℝ} (h : a < b) (M N : ℝ) :
     simpa using ((t.mul_const M).const_add a).add_const (N*η)
   exact (pos.and ((t.eventually (ge_mem_nhds hσ)).and (l.eventually (ge_mem_nhds e)))).exists
 
-variable [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory]
-  [W.Scaled] [R.Law] [R.HasTapes] [R.action.PScaling]
+variable
+  [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes]
+  [R.action.PScaling]
 
 /-- Hard optimizer: spectator is a tape of the optimizer's width. The
 cylinder base of small colength is the focused kernel; the approximating core is
@@ -174,10 +178,9 @@ private lemma hard_cancel (hx : R.action.Code A X)
   have m := f.mass_pos
   linear_combination F.mass*z.R*small
 
-lemma Code.hard_ends (hx : R.action.Code A X) (t : ℝ) :
-    R.action.Code A (((W.D A).restrict (· ≤ X)).PHi Pens.empty t) ∧
-    R.action.Code A (((W.D A).restrict (· ≤ X)).PLo Pens.empty t) := by
-  refine hx.core.code_of_cancel Pens.empty_nonneg (fun i => isEmptyElim i) ?_ t
+lemma Code.hard_upper (hx : R.action.Code A X) (t : ℝ) :
+    R.action.Code A (((W.D A).restrict (· ≤ X)).PHi Pens.empty t) := by
+  refine (hx.core.code_of_cancel Pens.empty_nonneg (fun i => isEmptyElim i) ?_ t).1
   intro w hw hd H opt
   have e : ((W.D A).restrict (· ≤ X)).P Pens.empty = W.cap A X :=
     funext fun _ => Deg.P_empty _ _
@@ -240,8 +243,9 @@ lemma MeshApprox.compare [Φ.PScaling] (hx : Φ.Code A X) (hp : p.Nonneg)
   refine le_of_mul_le_mul_left ?_ zp
   linear_combination o + ew + ep + em + sort + z.R*t*tri
 
-variable [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory]
-  [C09.SoftHard.Service.{0}] [W.Scaled] [R.Law] [R.HasTapes] [R.action.PScaling]
+variable
+  [TensorPressureTheory] [C09.SoftHard.Service.{0}] [W.Scaled]
+  [R.Law] [R.HasTapes] [R.action.PScaling]
 
 /-- Soft optimizer: spectator is the mesh product; approximating core
 is the hard optimizer in its constraint domain. -/
@@ -257,7 +261,7 @@ lemma Code.soft_lower (hx : R.action.Code A X) (hp : p.Nonneg)
   obtain ⟨ε, hε, _, e⟩ := k 1 one_pos
   rw [zero_mul, add_zero] at e
   obtain ⟨S, D, m⟩ := hx.exists_mesh hp hc {w, w+t, w-t} hε
-  have v := (m.code.hard_ends w).1
+  have v := m.code.hard_upper w
   have s := m.code.core.neutral.bundle.good
   refine ⟨_, _, m.neutral, m.rank, v.core, fun z => le_of_mul_le_mul_left ?_ ht⟩
   have a := (m.code.popt_tr_le Pens.empty_nonneg (by simp) v z w).mpr
@@ -267,10 +271,9 @@ lemma Code.soft_lower (hx : R.action.Code A X) (hp : p.Nonneg)
 
 open Set
 
-lemma Code.interval_ends {a b} (ha : R.action.Code A a) (hb : R.action.Code A b)
+lemma Code.interval_upper {a b} (ha : R.action.Code A a) (hb : R.action.Code A b)
     (l : a ≤ b) (hp : p.Nonneg) (hc : ∀ i, R.action.Code A (p.tgt i)) (s : ℝ) :
-    R.action.Code A (((W.D A).restrict (· ∈ Icc a b)).PHi p s) ∧
-    R.action.Code A (((W.D A).restrict (· ∈ Icc a b)).PLo p s) := by
+    R.action.Code A (((W.D A).restrict (· ∈ Icc a b)).PHi p s) := by
   let D := (W.D A).restrict (· ≤ b)
   have e : (W.D A).restrict (· ∈ Icc a b) = D.restrict (a ≤ ·) := by
     ext
@@ -287,7 +290,7 @@ lemma Code.interval_ends {a b} (ha : R.action.Code A a) (hb : R.action.Code A b)
     refine (hb.soft_lower (hp.push hw a) ?_ _).core
     rw [Pens.tgt_push]
     exact fun | .inl j => hc j | .inr _ => ha
-  refine ⟨⟨?_, (i.PHi_reg hp s).1.1⟩, lower s, (i.PLo_reg hp s).1.1⟩
+  refine ⟨?_, (i.PHi_reg hp s).1.1⟩
   exact cl.mem_of_tendsto
     (i.popt_right hp tendsto_id (Eventually.of_forall (i.PLo_opt hp))) (Eventually.of_forall lower)
 
@@ -296,11 +299,12 @@ end OAI.NumberTheory.BSD.RADCOM.CoreAction
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
-public theorem optimizerTheory [TensorPressureTheory] [CoreTheory] [SectionTheory]
-    [C09.SoftHard.Service.{0}] : OptimizerTheory where
-  optimal R := by
-    intro _ _
-    let := CoreAction.mesh_scaling R
-    exact { ends := fun ha hb l _ _ hp hc t => ha.interval_ends hb l hp hc t }
+attribute [local instance] tensorPressureTheory C09.SoftHard.service
+
+public instance optimal {W : Coh} [W.Core] [W.Scaled] {G : QGroup} (R : Rotor W G)
+    [R.Law] [R.HasTapes] : R.action.Optimal :=
+  let scaling := CoreAction.mesh_scaling R
+  { toPScaling := scaling
+    upper := fun ha hb l _ _ hp hc t => ha.interval_upper hb l hp hc t }
 
 end OAI.NumberTheory.BSD.RADCOM.C08

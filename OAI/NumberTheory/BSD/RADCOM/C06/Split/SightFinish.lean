@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Sight
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.SightAPI
@@ -10,9 +11,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Split.Sight.Coupled
 open Coh Sheet OAI.NumberTheory.HeckeWeil.AR Filter
 open scoped Topology
 
-variable {W : Coh} {p : Scale} {u : ℕ → W.G.Cut}
-  {B C D P Q : W.C.Ob} {L : Sight B} {R : Sight C} {x x' y y' : W.G.Cut}
-  (h : L.Coupled R D u p)
+variable
+  {W : Coh} {p : Scale} {u : ℕ → W.G.Cut} {B C D P Q : W.C.Ob} {L : Sight B} {R : Sight C}
+  {x x' y y' : W.G.Cut} (h : L.Coupled R D u p)
 include h
 
 lemma old (hx : W.Reg P x) :
@@ -156,7 +157,6 @@ lemma grid (v : L.Window P x x') (m : (L.retain R p).Keep Q y) (k : (L.retain R 
 lemma good : (L.retain R p).Good where
   anchor := h.left.anchor
   slope := h.left.slope
-  bundle := by rintro _ _ ⟨_, a⟩; exact h.left.bundle a.left
   reg := by rintro _ _ ⟨_, a⟩; exact h.left.reg a.left
   old hx := ⟨_, h.old hx⟩
   inf := by rintro _ _ _ ⟨_, a⟩ ⟨_, b⟩; exact ⟨_, h.inf a b⟩
@@ -171,11 +171,8 @@ lemma good : (L.retain R p).Good where
     exact ⟨⟨_, o.1.2⟩, ⟨_, h.compare_peak a b v w t⟩, (d.seg.opt_interval _).mpr o⟩
   grid := by rintro _ _ _ _ _ _ ⟨_, a⟩ ⟨_, b⟩ l; exact h.grid ⟨a.left, b.left, l⟩
 
+/-- Coupled sights scale lengths, and the cuts seen from both sides form a good retention. -/
+public theorem retention : L.Scales p ∧ R.Scales p ∧ (L.retain R p).Good :=
+  ⟨h.exLeft.scales, h.exRight.scales, h.good⟩
+
 end OAI.NumberTheory.BSD.RADCOM.Split.Sight.Coupled
-
-namespace OAI.NumberTheory.BSD.RADCOM.Split
-
-public theorem sightTheory : SightTheory where
-  apply h := ⟨h.exLeft.scales, h.exRight.scales, h.good⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Split

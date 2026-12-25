@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-! Two-axis quaternionic quadratic form. -/
 
@@ -17,7 +18,10 @@ lemma quad_column_scalar (A : HMat ι) (x : QCol ι) (q : ℍ) :
   have h : QMat.scalar q * (QMat.scalar q).adj = ‖q‖^2 • 1 := by
     rw [QMat.adj_scalar, ← QMat.scalar_mul, Quaternion.self_mul_star, QMat.scalar_real,
       Quaternion.normSq_eq_norm_mul_self, ← sq]
-  hmat [h]
+  rw [quad, quad, QMat.adj_mul, QMat.mul_assoc (QMat.scalar q).adj,
+    QMat.mul_assoc (QMat.scalar q).adj, QMat.tr_mul_comm (QMat.scalar q).adj,
+    ← QMat.mul_assoc (x.adj * A.mat) x, QMat.mul_assoc _ (QMat.scalar q), h,
+    QMat.mul_smul, QMat.mul_one, QMat.tr_smul]
 
 lemma quad_axis_pair (A : HMat ι) (i j : ι) (r : ℝ) (q : ℍ) :
     A.quad (r • QMat.unitCol i - QMat.unitCol j * QMat.scalar (star q)) =

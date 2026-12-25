@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Point
 
@@ -49,8 +50,8 @@ lemma C_adj (A : Terrace q) : A.C ≤ adj A.O A.z⁻¹ := by
   intro x hx
   rw [mem_adj_inv A.nz (by silk [A.boxO,A.integers.rz])]
   obtain ⟨n,s⟩ := exists_pow_lt_of_lt_one
-    (show 0 < (max 1 (glow q x))⁻¹ by mist only) A.small_z
-  exact ⟨n,A.integers.mem.mpr ⟨by silk [A.safeC,A.zc],by mist only [s]⟩⟩
+    (show 0 < (max 1 (glow q x))⁻¹ by cash only) A.small_z
+  exact ⟨n,A.integers.mem.mpr ⟨by silk [A.safeC,A.zc],by cash only [s]⟩⟩
 
 lemma saturated (h : A ≤ E) {S T : Span X} (a : Over A.O S) (e : Over E.O T)
     (le : S ≤ T) (sat : S ⊓ (T * ⌜E.z⌝) ≤ S * ⌜A.z⌝)
@@ -86,8 +87,8 @@ lemma vanishingB (A : Page q) {t : X} {x} (hx : x ∈ A.B t)
   have : x / A.z ∈ A.B t := by
     refine A.mem_B.mpr ⟨by silk [A.safe,A.zf], fun w h => ?_⟩
     rcases h.1 with ⟨r,rfl⟩|⟨s,rfl⟩
-    · mist only [b _ h,r.z A.toTerrace]
-    · mist only [(A.tick s).bound xf (small s)]
+    · cash only [b _ h,r.z A.toTerrace]
+    · cash only [(A.tick s).bound xf (small s)]
   silk [A.nz]
 
 variable {A E : Page q}
@@ -104,7 +105,7 @@ lemma extendB (h : A ≤ E) (m : A.M = E.M) {t} (p : BaseParam q t) :
     obtain ⟨f,k⟩ := Span.mem_inf.mp hx
     obtain ⟨y,g,rfl⟩ := mem_mul_atom.mp k
     exact A.vanishingB f fun s => by
-      mist only [(E.mem_B.mp g).2 _ (p.roof s),s.small E.toTerrace]
+      cash only [(E.mem_B.mp g).2 _ (p.roof s),s.small E.toTerrace]
   have desc : E.B t ≤ E.C * hush A.guard (E.B t) :=
     Terrace.descent (fun _ g => E.coeff (E.B_le _ g))
       (fun _ u _ g => smul_B (A.guard_le u) (p.guard _ u) g

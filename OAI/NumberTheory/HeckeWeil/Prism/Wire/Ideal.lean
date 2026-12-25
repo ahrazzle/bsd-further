@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Recenter
-import OAI.NumberTheory.HeckeWeil.Window.Density
 
 @[expose] public noncomputable section
 
@@ -14,39 +13,13 @@ open scoped RealInnerProductSpace
 variable {R : Type}
 variable (v : Studio R)
 
-open ProbabilityTheory
+open ProbabilityTheory OAI.NumberTheory.RankCircuits.Momentum
 
-lemma ideal_eval (f : Plane → ℝ) (hf : Integrable f (stdGaussian Plane)) :
-    Integrable (fun p => idealPDF p * f p.2) coneVolume ∧
-    (∫ p, idealPDF p * f p.2 ∂coneVolume) = ∫ z, f z ∂stdGaussian Plane := by
-  let g (x : ℝ) := rexp (-x)
-  let h z := Win.Phys.rho z * f z
-  have eq (p) : idealPDF p * f p.2 = g p.1 * h p.2 := by
-    simp only [idealPDF, U, g, h, Win.Phys.rho, neg_add, exp_add, neg_div]; ring
-  have e : ∫ x in Set.Ioi 0, g x = 1 := by unfold g; rw [integral_exp_neg_Ioi]; simp
-  have ig : IntegrableOn g (Set.Ioi 0) :=
-    of_not_not fun i => one_ne_zero (e.symm.trans (integral_undef i))
-  simp only [eq, coneVolume]
-  refine ⟨ig.integrable.mul_prod (Win.Phys.integrable_rho_iff.mpr hf), ?_⟩
-  rw [integral_prod_mul, e, one_mul]
-  exact Win.Phys.integral_rho _
+def moment := ∫ z, z⁺ ∂gaussianReal 0 1
 
-/-- Tape maximum test. -/
-def test (x : Plane) (s : ℝ) (z : Plane) := (s * ⟪x, z⟫)⁺
+lemma moment_nonneg : 0 ≤ moment := integral_nonneg fun _ => posPart_nonneg _
 
-/-- Expected maximum after scaling. -/
-def quoteAt (x : Plane) (s : ℝ) := ∫ z, test x s z ∂stdGaussian Plane
-
-lemma field_eq (x y : Plane) (p) :
-    v.fieldTest x y (v.focus p) =
-      test x √v.δ p.2 - test y √v.δ p.2 + 2 * v.B := by
-  have c (a : Plane) : chart a (v.focus p) = test a √v.δ p.2 := by
-    simp [chart, pair, posn, dest, cloud, focus, WithLp.prod_inner_apply,
-      real_inner_smul_right, test, posPart_def]
-  simp [fieldTest, signal, c]; ring
-
-lemma test_int (x : Plane) (s : ℝ) : Integrable (test x s) (stdGaussian Plane) :=
-  ((IsGaussian.integrable_id.const_inner x).const_mul s).sup (integrable_const 0)
+def quoteAt (x : Plane) (s : ℝ) := s * gain x
 
 lemma projection (a : Plane) :
     Measure.map (innerSL ℝ a) (stdGaussian Plane) =
@@ -57,89 +30,108 @@ lemma projection (a : Plane) :
   congr 1
   ext; simp
 
-lemma quote_call (x : Plane) (s : ℝ) :
-    quoteAt x s = ∫ z, (‖x‖ * s * z)⁺ ∂gaussianReal 0 1 := by
-  let f (t : ℝ) := (s * t)⁺
-  calc
-    _ = ∫ z, f z ∂(stdGaussian Plane).map (innerSL ℝ x) := by
-      rw [integral_map (by fun_prop) (by unfold f; fun_prop)]; rfl
-    _ = _ := by
-      rw [projection, integral_map (by fun_prop) (by unfold f; fun_prop)]
-      refine integral_congr_ae (.of_forall fun z => ?_)
-      unfold f; ring_nf
+lemma gain_eq (x : Plane) : gain x = ‖x‖ * moment := by
+  have h := congrArg (fun μ : Measure ℝ => ∫ z, z⁺ ∂μ) (projection x)
+  rw [integral_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop)] at h
+  rw [gain, moment, ← integral_const_mul]
+  simpa [posPart_def, mul_max_of_nonneg _ _ (norm_nonneg x)] using h
 
-lemma quote_home (s : ℝ) : quoteAt 0 s = 0 := by simp [quote_call]
-
-variable [WidthRules]
-
-lemma W_nonneg : 0 ≤ v.W := width_nonneg _
-
-lemma norm_le {x : Plane} (hx : v.Covers x) : ‖x‖ ≤ v.W := by
-  rw [v.W_eq]
-  rcases hx with rfl | rfl <;> simp
-
-lemma test_spread {x : Plane} (hx : v.Covers x) (s t : ℝ) (z : Plane) :
-    |test x s z - test x t z| ≤ |s - t| * (v.W * ‖z‖) := by
-  refine (abs_max_sub_max_le_max _ 0 _ 0).trans (max_le ?_ ?_)
-  · rw [← sub_mul, abs_mul]
-    gcongr
-    exact (abs_real_inner_le_norm ..).trans
-      (mul_le_mul_of_nonneg_right (v.norm_le hx) (norm_nonneg _))
-  · simpa using mul_nonneg (abs_nonneg (s - t)) (mul_nonneg v.W_nonneg (norm_nonneg z))
+lemma quote_home (s : ℝ) : quoteAt 0 s = 0 := by simp [quoteAt, gain_eq]
 
 variable [Finite R] [Nonempty R]
 
-lemma field_bound {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) (p) :
-    |v.fieldTest x y (v.focus p)| ≤ (2 * v.W) * v.δ * (1 + ‖p‖) := by
-  have w := v.W_nonneg
-  have d := v.δ_pos
-  have s {a : Plane} (ha : v.Covers a) : |test a √v.δ p.2| ≤ v.δ * (v.W * ‖p‖) := by
-    have h0 : test a 0 p.2 = 0 := by simp [test]
-    rw [← sub_zero (test a _ _), ← h0]
-    refine (v.test_spread ha _ _ _).trans ?_
-    rw [sub_zero, abs_of_nonneg (sqrt_nonneg _)]
-    gcongr
-    · rw [sqrt_le_iff]; constructor <;> nlinarith [v.δ_one]
-    · exact le_max_right _ _
-  rw [field_eq, abs_le, B]
-  constructor <;> linarith [abs_le.mp (s hx), abs_le.mp (s hy), mul_nonneg w d.le]
+lemma exp_R : rexp v.Rlog ≤ 1 + 4 * v.ν := by
+  have h := Real.add_one_le_exp (-v.Rlog)
+  rw [exp_neg, ← one_div, le_div_iff₀ (exp_pos _)] at h
+  have t : 2 * v.ν ≤ 1 / 2 := by linarith [v.ν_le]
+  refine le_of_mul_le_mul_left ?_ (show 0 < -v.Rlog + 1 by linarith [v.R_bulk.2])
+  refine h.trans ?_
+  nlinarith [v.R_bulk.2, v.ν_pos]
 
-/-- Gaussian norm mean. -/
-def moment := ∫ z : Plane, ‖z‖ ∂stdGaussian Plane
+def quoteScale : ℝ := rexp (v.Rlog + v.δ) * amountFactor v.δ
 
-omit [WidthRules] in
-lemma moment_nonneg : 0 ≤ moment := integral_nonneg fun _ => norm_nonneg _
+def baseMass : ℝ := rexp v.Rlog / (1 - rexp (-v.δ))
 
-lemma quote_spread {x : Plane} (hx : v.Covers x) :
-    |quoteAt x √v.δ - quoteAt x √v.L| ≤ v.b * moment := by
+lemma baseMass_le : v.baseMass ≤ 1 + 8 * v.ν := by
+  rw [baseMass, div_le_iff₀ (sub_pos.mpr v.exp_lt)]
+  have m : 0 ≤ 1 + 8*v.ν := by linarith [v.ν_pos]
+  nlinarith [v.exp_R, v.ν_pos, v.ν_le,
+    mul_le_mul_of_nonneg_left v.exp_small m]
+
+lemma quoteScale_bound : |v.quoteScale - √v.L| ≤ (10 + 3*tiltError)*v.D := by
   have e : |√v.δ - √v.L| ≤ v.D := by
     rw [δ, abs_of_nonneg (sub_nonneg.mpr
       (sqrt_le_sqrt (le_add_of_nonneg_right v.D_pos.le))), sub_le_iff_le_add]
     rw [sqrt_le_iff]
     constructor <;> nlinarith [sqrt_nonneg v.L, v.D_one, sq_sqrt v.L_nonneg]
-  rw [quoteAt, quoteAt, ← integral_sub (test_int ..) (test_int ..), moment,
-    ← integral_const_mul, ← Real.norm_eq_abs]
-  refine norm_integral_le_of_norm_le (IsGaussian.integrable_id.norm.const_mul _) ?_
-  refine .of_forall fun z => (v.test_spread hx _ _ z).trans ?_
-  change _ ≤ v.W * v.D * ‖z‖
-  rw [mul_comm v.W v.D, mul_assoc]
-  exact mul_le_mul_of_nonneg_right e (mul_nonneg v.W_nonneg (norm_nonneg _))
+  have hk : 0 ≤ tiltError := by unfold tiltError; positivity
+  obtain ⟨hn, lo, hi⟩ := factor_bounds v.δ_one
+  have hp : 1 ≤ rexp v.Rlog := one_le_exp_iff.mpr v.R_bulk.1
+  have h₁ : √v.δ - tiltError ≤ v.quoteScale := by
+    rw [quoteScale, exp_add, mul_assoc]
+    refine le_trans ?_ (le_mul_of_one_le_left (mul_nonneg (exp_pos _).le hn) hp)
+    have t := mul_le_mul_of_nonneg_left lo (exp_pos v.δ).le
+    rw [mul_left_comm, ← exp_add, add_neg_cancel, exp_zero, mul_one] at t
+    exact t
+  have h₂ : v.quoteScale ≤ (√v.δ + tiltError) * (1 + 8*v.ν) := by
+    refine (mul_le_mul_of_nonneg_left hi (exp_pos (v.Rlog+v.δ)).le).trans
+      (le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left v.baseMass_le (by positivity)))
+    rw [baseMass, exp_add]
+    have he : rexp v.δ * rexp (-v.δ) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+    linear_combination ((√v.δ + tiltError) * rexp v.Rlog / (1-rexp (-v.δ))) * he
+  have h₃ := (mul_le_mul_of_nonneg_right (Real.sqrt_le_self_iff.mpr (Or.inr v.δ_one)) v.ν_pos.le).trans v.δν
+  rw [abs_le]
+  constructor <;> linarith [abs_le.mp e, mul_le_mul_of_nonneg_left v.ν_le hk,
+    le_mul_of_one_le_right (by positivity : (0:ℝ) ≤ 9 + 3*tiltError) v.D_one]
+
+lemma normalized (x y : Plane) :
+    v.readout x y = quoteAt x v.quoteScale - quoteAt y v.quoteScale + 2*v.B*v.baseMass := by
+  have mass : bose.real v.cut = rexp (-v.δ)/(1-rexp (-v.δ)) := by
+    have hc : v.cut = {z | v.δ < ⟪hub (-1),z⟫} := by ext; simp [cut,focal]
+    rw [hc, Measure.real, ν_halfspace _ v.δ_pos one_pos]
+    simp only [show ‖hub (-1)‖ = 1 by simp [hub], one_mul, div_one]
+    exact ENNReal.toReal_ofReal (div_nonneg (exp_pos _).le (sub_pos.mpr v.exp_lt).le)
+  have : IsFiniteMeasure (bose.restrict v.cut) := by
+    refine ⟨?_⟩
+    rw [Measure.restrict_apply_univ]
+    by_contra! h
+    rw [Measure.real, top_unique h, ENNReal.toReal_top] at mass
+    exact (div_pos (exp_pos _) (sub_pos.mpr v.exp_lt)).ne mass
+  rw [readout, fieldTest, quoteAt, quoteAt]
+  simp only [Pi.sub_apply]
+  rw [integral_sub (v.integrableOn_cut _ _) (v.integrableOn_cut _ _)]
+  simp only [signal]
+  rw [integral_add (v.int_chart x) (integrable_const _), integral_add (v.int_chart y) (integrable_const _),
+    v.transverse, v.transverse, setIntegral_const, setIntegral_const, mass,
+    quoteScale, baseMass, exp_add]
+  simp only [smul_eq_mul]
+  have he : rexp v.δ * rexp (-v.δ) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+  linear_combination (2*v.B*rexp v.Rlog / (1-rexp (-v.δ))) * he
+
+omit [Finite R] [Nonempty R] in
+lemma W_nonneg : 0 ≤ v.W := width_nonneg _
+
+omit [Finite R] [Nonempty R] in
+lemma norm_le {x : Plane} (hx : v.Covers x) : ‖x‖ ≤ v.W := by
+  rw [v.W_eq]
+  rcases hx with rfl | rfl <;> simp
+
+lemma quote_spread {x : Plane} (hx : v.Covers x) :
+    |quoteAt x v.quoteScale - quoteAt x √v.L| ≤ (10+3*tiltError) * v.b * moment := by
+  rw [quoteAt, quoteAt, gain_eq, ← sub_mul, abs_mul, abs_of_nonneg
+    (mul_nonneg (norm_nonneg x) moment_nonneg)]
+  refine (mul_le_mul v.quoteScale_bound (mul_le_mul_of_nonneg_right (v.norm_le hx) moment_nonneg)
+    (mul_nonneg (norm_nonneg x) moment_nonneg) ((abs_nonneg _).trans v.quoteScale_bound)).trans_eq ?_
+  rw [b]
+  ring
 
 lemma readout_le {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
     v.readout x y ≤ quoteAt x √v.L - quoteAt y √v.L + 2 * v.B +
-      2 * v.W * readingC + 2 * v.b * moment := by
-  let f z := test x √v.δ z - test y √v.δ z
-  have i : Integrable f (stdGaussian Plane) := (test_int ..).sub (test_int ..)
-  obtain ⟨j, e⟩ := ideal_eval (fun z => f z + 2 * v.B) (i.add (integrable_const _))
-  rw [recenter]
-  simp only [field_eq]
-  refine (v.reading (by unfold f test; fun_prop) j
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) v.W_nonneg)
-    (fun p => (v.field_eq x y p) ▸ v.field_bound hx hy p)).trans ?_
-  change (∫ p, idealPDF p * (f p.2 + 2 * v.B) ∂coneVolume) + _ ≤ _
-  rw [e, integral_add i (integrable_const _), integral_sub (test_int ..) (test_int ..),
-    integral_const, probReal_univ, one_smul]
-  change quoteAt x √v.δ - quoteAt y √v.δ + _ + _ ≤ _
-  linarith [abs_le.mp (v.quote_spread hx), abs_le.mp (v.quote_spread hy)]
+      16 * v.W + 2 * (10+3*tiltError) * v.b * moment := by
+  rw [normalized]
+  have h := mul_le_mul_of_nonneg_left v.baseMass_le (mul_nonneg v.W_nonneg v.δ_pos.le)
+  rw [B]
+  linarith [abs_le.mp (v.quote_spread hx), abs_le.mp (v.quote_spread hy),
+    mul_le_mul_of_nonneg_left v.δν v.W_nonneg]
 
 end OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio

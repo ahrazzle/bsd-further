@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.ANG.Studio
 public import OAI.NumberTheory.EllipticRank.LEX.Gain
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -40,7 +39,7 @@ def far : Exact E.Ω := ∑ i, tap (P.wire i) (B.depth i / E.D)
 def Legal : Prop := ∀ q, ANG.Typed (C.color q) (P.send q)
 
 private def report (c : E.lex.Chart) (u : ℝ) :
-    Exact E.Ω →+ Config E.S E.K c.ctx.Ω where
+    Exact E.Ω →+ XCfg E.S E.K c.ctx.Ω where
   toFun := c.manifestAt u
   map_zero' := by simp [Chart.manifestAt]
   map_add' := by simp [Chart.manifestAt]
@@ -50,25 +49,25 @@ variable (c : E.lex.Chart) (u : ℝ)
 local notation "m" => -(E.D * u)
 
 private lemma report_tap {α : Type} (f : E.Ω → α) (d) :
-    report c u (tap f (d / E.D)) = Config.record (E.S.core (d+m)) (f ∘ c.emb) := by
+    report c u (tap f (d / E.D)) = XCfg.record (E.S.core (d+m)) (f ∘ c.emb) := by
   simp [report,Chart.manifestAt,tap]
   rw [mul_div_cancel₀ _ E.D_pos.ne']
 
 private lemma report_near :
-    report c u P.near = Config.shift (m) ((P.comp c.emb).Out E.K) := by
+    report c u P.near = XCfg.shift (m) ((P.comp c.emb).Out E.K) := by
   simp [near,Out,report_tap,air_comp]
 
 private lemma report_far :
-    report c u P.far = Config.shift (m) ((P.comp c.emb).In E.K) := by
+    report c u P.far = XCfg.shift (m) ((P.comp c.emb).In E.K) := by
   simp [far,In,report_tap,comp]
 
 private lemma report_held (q) :
     (report c u P.shore).Holds (E.S.core (m)) ((P.comp c.emb).send q) := by
   rw [shore,map_sum,send_comp]
-  apply Config.holds_sum (Finset.mem_univ q)
+  apply XCfg.holds_sum (Finset.mem_univ q)
   have h := report_tap c u (P.send q) 0
   rw [zero_div,zero_add] at h
-  rw [h]; exact Config.holds_record
+  rw [h]; exact XCfg.holds_record
 
 /-- Comparison up to charts. -/
 private lemma raw_relay (r : Radar E.C v C)
@@ -79,11 +78,11 @@ private lemma raw_relay (r : Radar E.C v C)
   rw [c.up,c.up]
   change c.reel.up (fl v) (report c u _) / E.Z + _ ≤ c.reel.up (fl v) (report c u _) / E.Z
   rw [← add_div, div_le_div_iff_of_pos_right E.Z_pos,
-    Reel.up, Reel.up, sub_add_eq_add_sub, sub_le_sub_iff_right,
+    XReel.up, XReel.up, sub_add_eq_add_sub, sub_le_sub_iff_right,
     ← add_assoc X, ← add_assoc X,
     map_add _ (X + _),map_add _ (X + _),report_far,report_near]
   exact station_price r E.kit _ _ col _ (x := report c u (X + P.shore))
-    (good_manifest _ _ _) (fun q => by rw [map_add]; exact (P.report_held c u q).add_left)
+    (good_manifestX _ _ _) (fun q => by rw [map_add]; exact (P.report_held c u q).add_left)
 end
 
 /-- Warm bid transfer, retaining shore data. -/

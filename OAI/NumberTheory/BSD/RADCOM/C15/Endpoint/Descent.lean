@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Desk
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
@@ -242,8 +243,11 @@ lemma bound [M.Energy] : b.energy (A+L) ≤ h+C := by
 
 end Rig
 
-public theorem descent [Tower.BaseMultAPI] : Descent where
-  bound t k hs hw h4 hf :=
-    Rig.bound (show Rig t k from ⟨hs,hw,h4,hf⟩)
+public theorem descent [Tower.BaseMultAPI] [T.Laws] [T.Levels] [W.Coords]
+    [M.Core] [M.Energy] [M.Transfer]
+    (t : Ticket M b A h) (k : Pair T (A.onSet b.mark) L d m C)
+    (hs : L.Step) (hw : L.Width b.mark) (h4 : b.Fits A ((4 : ℚ) • L))
+    (hf : ∀ i, t.Support (d i) (m i)) : b.energy (A + L) ≤ h + C :=
+  Rig.bound (show Rig t k from ⟨hs, hw, h4, hf⟩)
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint

@@ -19,10 +19,6 @@ open Sheet Arr Ob OAI.NumberTheory.HeckeWeil.AR
 
 variable {W : Coh} [W.Strict] {A B C : W.C.Ob} {X Y : W.G.Cut}
 
-theorem Comm.dom_iff {v : W.Place} (h : W.Comm A B) : v.Dom A X ↔ v.Dom B X :=
-  ⟨fun x => ⟨h.host_iff.mp x.toHost, (or_congr Iff.rfl h.reg_iff).mp x.ok⟩,
-   fun x => ⟨h.host_iff.mpr x.toHost, (or_congr Iff.rfl h.reg_iff).mpr x.ok⟩⟩
-
 namespace Place
 
 variable (v : W.Place) {l m u : ℝ} {U V : W.C.Cut}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Sparse
@@ -38,10 +39,11 @@ structure Pair (L H : HMat ℕ → W.G.Cut) : Prop where
   hi : Lex F H
   le {b} : b ∈ F.dom → L b ≤ H b
 
-/-- First energy hypothesis: increments along free steps don't depend on
-free or cross blocks. -/
+/--
+First energy hypothesis: increments along free steps don't depend on
+free or cross blocks.
+-/
 def Powered (m u : Finset ℕ) : Prop :=
-  ∀ ⦃X⦄, Lex F X → ∀ ⦃y⦄, Step u y →
-    FibreConst F.dom (shifts m u) (fun b => diff (F.cutDeg X) b y)
+  ∀ ⦃X⦄, Lex F X → ∀ ⦃y⦄, Step u y → FibreConst F.dom (shifts m u) (fun b => diff (F.cutDeg X) b y)
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

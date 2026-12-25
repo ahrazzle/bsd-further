@@ -16,10 +16,8 @@ goodness, calls and slope measure vary continuously.
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Sheet OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.AR Filter
-open scoped Topology DistRank
 
-variable {C : Sheet} [C.Length] [C.Complete] {U : C.Cut} {ι κ : Type*}
-  [Fintype ι] [Fintype κ]
+variable {C : Sheet} [C.Length] [C.Complete] {U : C.Cut} {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 variable (D : Deg C.Cut ℝ) (x y : ι → U.Flag)
 

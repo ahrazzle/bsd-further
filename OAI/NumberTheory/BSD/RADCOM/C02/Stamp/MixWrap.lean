@@ -35,12 +35,17 @@ open Money
 variable {I : Type*} {A : Type*} {u : Ultrafilter A} {v : A → Ultrafilter I}
 
 /-- Prices converge to a price on the combined sample. -/
-def Flows (u : Ultrafilter A) (v : A → Ultrafilter I)
-    (x : ∀ a, WithBot (Money (v a))) (X : WithBot (Money (u.bind v))) : Prop :=
-  ∃ p : I → WithBot ℝ, bill (u.bind v) p = X ∧
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ a in u,
-      x a ≤ bill (v a) p + ↑(Money.cast (v a) ε) ∧
-      bill (v a) p ≤ x a + ↑(Money.cast (v a) ε)
+def Flows
+    (u : Ultrafilter A) (v : A → Ultrafilter I)
+    (x : ∀ a, WithBot (Money (v a))) (X : WithBot (Money (u.bind v)))
+    : Prop :=
+  ∃ p : I → WithBot ℝ,
+    bill (u.bind v) p = X
+      ∧ ∀ ε : ℝ,
+        0 < ε
+          → ∀ᶠ a in u,
+            x a ≤ bill (v a) p + ↑(Money.cast (v a) ε) ∧
+            bill (v a) p ≤ x a + ↑(Money.cast (v a) ε)
 
 lemma flow_bill (p : I → WithBot ℝ) : Flows u v (fun a => bill (v a) p) (bill (u.bind v) p) :=
   ⟨p,rfl,fun ε hε => Eventually.of_forall fun _ => by
@@ -143,8 +148,9 @@ lemma Flows.excess {x y : ∀ a, WithBot (Money (v a))} {X}
 
 end Flow
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable {A : Type*} {u : Ultrafilter A} {s' : A → Spec S}
 
@@ -155,13 +161,13 @@ lemma flow_ordinary (g : I → Card K D L) :
 namespace Hand
 
 def Mixes (e : ∀ a, Hand (s' a) D) (E : Hand (Spec.mix u s') D) : Prop :=
-  ∀ {L : Layout τ} {g : I → Card K D L}, Caged S.u g →
-    Flows u (fun a => (s' a).u) (fun a => (e a).val g) (E.val g)
+  ∀ {L : Layout τ} {g : I → Card K D L},
+    Caged S.u g → Flows u (fun a => (s' a).u) (fun a => (e a).val g) (E.val g)
 
 def TaxBounded (e : ∀ a, Hand (s' a) D) : Prop :=
   ∀ L, ∃ c : ℝ, ∀ a, (e a).tax L ≤ Money.cast (s' a).u c
 
-lemma mix_exists [ScoreAPI] (u : Ultrafilter A) (e : ∀ a, Hand (s' a) D)
+lemma mix_exists (u : Ultrafilter A) (e : ∀ a, Hand (s' a) D)
     (bounded : TaxBounded e) : ∃ E : Hand (Spec.mix u s') D, Mixes e E := by
   let s := Spec.mix u s'
   have p {L : Layout τ} (g : I → Card K D L) :
@@ -200,7 +206,7 @@ lemma mix_exists [ScoreAPI] (u : Ultrafilter A) (e : ∀ a, Hand (s' a) D)
 
 variable {e : ∀ a, Hand (s' a) D} {E : Hand (Spec.mix u s') D}
 
-lemma Mixes.direct [WidthAPI] (mix : Mixes e E) {J : ℝ}
+lemma Mixes.direct (mix : Mixes e E) {J : ℝ}
     (p : ∀ a, (e a).Direct J) : E.Direct J := by
   intro L g X Y sites w hg split t
   refine (mix hg).eq ?_ (Eventually.of_forall fun a => p a hg split t)
@@ -214,8 +220,6 @@ lemma Mixes.tax (mix : Mixes e E) (L) :
     Flows u (fun a => (s' a).u) (fun a => ↑((e a).tax L)) (↑(E.tax L) : WithBot (Money (Spec.mix u s').u)) := by
   simp only [← val_tax]
   exact mix (caged_idCard ..)
-
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
 
 lemma Mixes.adjusted (mix : Mixes e E) {q : Ticket D K I} {b} (p : q.Valid S b) :
     Tendsto (fun a => q.adjusted (e a)) u (𝓝 (q.adjusted E)) := by

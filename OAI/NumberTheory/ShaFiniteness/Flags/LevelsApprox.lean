@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
@@ -32,8 +33,7 @@ lemma mesh_le {r} (hr : 0 ≤ r) (h : ∀ i, g.jump i ≤ r) : g.mesh ≤ r := b
 def uniform (n : ℕ) (a d : ℝ) (hd : 0 < d) : Levels where
   n := n
   val i := a + i.val * d
-  strictMono := fun _ _ h => add_lt_add_right
-    (mul_lt_mul_of_pos_right (Nat.cast_lt.mpr h) hd) a
+  strictMono := fun _ _ h => add_lt_add_right (mul_lt_mul_of_pos_right (Nat.cast_lt.mpr h) hd) a
 
 section
 variable (n : ℕ) (a d : ℝ) (hd : 0 < d)

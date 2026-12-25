@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Extend
 import OAI.NumberTheory.RankCircuits.Cash
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Buy
 
 /-! # Moving and joining digit demands -/
 
@@ -90,7 +90,7 @@ lemma digit_move_simple (l : List (Block F.M))
     (j : Licit g)
     (he : ∀ᵐ q ∂Λ F.M, g q ≤ (profile l q - ⟪y-x,q⟫)⁺) :
     digit F y f k g ≤ simple F x f k l + stamp S p (F.site y) f := by
-  refine digit_local _ _ _ _ j (by buy) ?_
+  refine digit_local _ _ _ _ j (le_add_of_nonneg_left (token_nn _)) ?_
   filter_upwards [ae_ne_zero, he] with q hq ge c hc cg
   have b : ⟪y-x,q⟫ < profile l q - c := by cash
   have loc := (show Continuous (inner ℝ (y-x)) by fun_prop).continuousAt.eventually_lt_const b
@@ -125,7 +125,9 @@ lemma digit_move_ext (i : Licit h) (j : Licit g)
   have err : gap g t ≤ error h (profile l) :=
     integral_mono (j.gap_int lt) (i.err_int ll) (fun q => by dsimp [t]; cash)
   rw [← digit_profile] at move
-  buy [digit_gap F x f k ll i, move, digit_gap F y f k j lt]
+  have moved := move.trans (add_le_add_left (digit_gap F x f k ll i) _)
+  rw [add_right_comm _ (cash _)] at moved
+  refine (le_cash_trans (digit_gap F y f k j lt) moved).trans (add_le_add_right (cash_le_cash ?_) _)
   apply le_trans _ (add_halves ε).le
   exact add_le_add
     ((mul_le_mul_of_nonneg_left ((rev_gap_le_error i ll).trans dl.le)

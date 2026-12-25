@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Batch
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Laws
 
 /-!
 # Box-copy price
@@ -14,17 +16,14 @@ is controlled by the batch size. At the end send both indices to
 infinity.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
 open Filter MeasureTheory OAI.NumberTheory.RankCircuits Spectrum Momentum Topology
-open scoped RealInnerProductSpace
 
 open NumberField Height
 
-variable (p : Nat.Primes) (K : Type) [Field K] [NumberField K]
-  (q B : ℕ)
+variable (p : Nat.Primes) (K : Type) [Field K] [NumberField K] (q B : ℕ)
 
 def lanes (N : ℕ) := q + ⌈N * (Real.log B / Real.log p.val)⌉₊
 
@@ -88,13 +87,13 @@ lemma rate_limit (hb : 0 < B) {Ω : Set F.M} (sh : Shell p Ω) (v : F.M)
     (((aim sh v).spill_limit ((tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ)<2)).atTop_mul_const
       (W.log_pos p))).const_mul _)
 
-variable [DigitAPI] [BranchAPI]
-
 section
-variable {p K q B} [IsGalois ℚ K] {α : Type} [Finite α] [Nonempty α]
+variable
+  {p K q B} [IsGalois ℚ K]
+  {α : Type} [Finite α] [Nonempty α]
   (σ : K →+* Cp p) (f : α → 𝓞 K)
-  {Ω : Set F.M} (sh : Shell p Ω) (x y : F.M)
-  (g b : Height F.M)
+  {Ω : Set F.M} (sh : Shell p Ω)
+  (x y : F.M) (g b : Height F.M)
 
 lemma transport (q k : ℕ) :
     axes F p y f k (g.remains sh (y-x)) + branch F σ y f q (b.remains sh (y-x)) ≤
@@ -105,8 +104,6 @@ lemma transport (q k : ℕ) :
     ((branchLaw F σ).move x y f q b.lic (b.remains sh _).lic
       (.of_forall fun u => remains_le ..))).trans ?_
   rw [add_add_add_comm, token_sq]
-
-variable [ResidueAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowAPI]
 
 lemma bisect (hb : 0 < B) {N : ℕ} (hn : 0 < N)
     (fit : Fits (p.val ^ q * B) f) (n : ℕ) :
@@ -129,20 +126,24 @@ lemma bisect (hb : 0 < B) {N : ℕ} (hn : 0 < N)
 
 end
 
-
-public theorem boxCopyService [ResidueAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowAPI] :
-    BoxCopyAPI where
-  boxCopy F p K _ _ _ σ M q dvd Ω sh x y _ _ i j _ hε := by
-    rcases Nat.eq_zero_or_pos M with rfl|pos
-    · exact ⟨0,fun _ fit => False.elim (lt_irrefl 0 fit.pos)⟩
-    obtain ⟨B,rfl⟩ := dvd
-    have hb : 0 < B := Nat.pos_of_mul_pos_left pos
-    obtain ⟨N,hn,s⟩ := ((eventually_gt_atTop 0).and
-      ((rate_limit p K q B F hb sh (y-x) i j).eventually
+public theorem boxCopy {S : Scene} (F : Frame S)
+    {p : Nat.Primes} {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (σ : K →+* Cp p)
+    {M q : ℕ} (dvd : p.val ^ q ∣ M) {Ω} (sh : Shell p Ω) (x y : F.M)
+    {g b} (i : Licit g) (j : Licit b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ k : ℕ, ∀ {α : Type} [Finite α] [Nonempty α] (f : α → 𝓞 K) (_fit : Fits M f),
+      stamp S p (F.site y) f
+        ≤ axes F p x f k g + branch F σ x f q b + cash (bill p K M q Ω (y - x) g b + ε) := by
+  rcases Nat.eq_zero_or_pos M with rfl | pos
+  · exact ⟨0, fun _ fit => False.elim (lt_irrefl 0 fit.pos)⟩
+  obtain ⟨B, rfl⟩ := dvd
+  have hb : 0 < B := Nat.pos_of_mul_pos_left pos
+  obtain ⟨N, hn, s⟩ :=
+    ((eventually_gt_atTop 0).and
+      ((rate_limit p K q B F hb sh (y - x) i j).eventually
         (ge_mem_nhds (lt_add_of_pos_right _ hε)))).exists
-    refine ⟨lanes p q B N, fun f fit => ?_⟩
-    exact ((bisect F σ f sh x y (ofPos i) (ofPos j) hb hn fit N).before (add_le_add
-      (axes_mono F p x f _ (ofPos i).lic i (.of_forall fun _ => le_rfl))
+  refine ⟨lanes p q B N, fun f fit => ?_⟩
+  exact ((bisect F σ f sh x y (ofPos i) (ofPos j) hb hn fit N).before
+    (add_le_add (axes_mono F p x f _ (ofPos i).lic i (.of_forall fun _ => le_rfl))
       ((branchLaw F σ).mono x f q (ofPos j).lic j (.of_forall fun _ => le_rfl)))).more s
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Down

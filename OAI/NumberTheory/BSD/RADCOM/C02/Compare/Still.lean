@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Production
 
@@ -9,8 +10,6 @@ Records, cash, duo and matrix hit protocols.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.RankCircuits Filter Topology
-
 namespace OAI.NumberTheory.BSD.RADCOM.CT
 open Fan Rostrum Dusk
 
@@ -21,8 +20,7 @@ namespace Sketch
 
 variable {I : Type} [Fintype I] (n : I → Note (α × ξ))
 
-def notes (F : NF) (n : I → Note (α × ξ)) : Sketch F α ξ :=
-  ⟨Empty, I, Empty.elim, n⟩
+def notes (F : NF) (n : I → Note (α × ξ)) : Sketch F α ξ := ⟨Empty, I, Empty.elim, n⟩
 
 lemma notes_submit (P : Package D F α) (v t) :
     (notes F n).submit P v t = ∑ i, record P v t (n i) := by
@@ -31,8 +29,7 @@ lemma notes_submit (P : Package D F α) (v t) :
 lemma notes_charge : (notes F n).charge = 0 := by
   simp [charge, notes]
 
-def letter (b : Base) (x : ξ → β) : Note (α × ξ) :=
-  ⟨b, β, x ∘ Prod.snd⟩
+def letter (b : Base) (x : ξ → β) : Note (α × ξ) := ⟨b, β, x ∘ Prod.snd⟩
 
 lemma letter_record (P : Package D F α) (v t) (b : Base) (x : ξ → β) :
     record P v t (letter b x) = badge D v.1 (t • b) (x ∘ Prod.snd) := rfl
@@ -43,8 +40,7 @@ lemma letter_eq {a b} (h : (notes F n).Blurs a b)
   rw [hi] at j
   exact of_not_not (fun h' => j (fun _ _ => h'))
 
-def one (z : Hit F ξ) : Sketch F α ξ :=
-  ⟨Unit, Empty, fun _ => z, Empty.elim⟩
+def one (z : Hit F ξ) : Sketch F α ξ := ⟨Unit, Empty, fun _ => z, Empty.elim⟩
 
 lemma one_submit (P : Package D F α) (z : Hit F ξ) (v t) :
     (one z).submit P v t = strike P v t z := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Supply.LiftCurtain
@@ -13,8 +14,7 @@ namespace Rect
 
 open Frost Real NumberField Module DeskTheory Usher
 
-variable {K L J : Type} [Field K] [NumberField K] {S : Scene}
-  {P : Setup K S} {α : Type}
+variable {K L J : Type} [Field K] [NumberField K] {S : Scene} {P : Setup K S} {α : Type}
 
 local notation "D" => (finrank ℚ K : ℝ)
 local notation "C" => (D * Nat.card L)
@@ -23,17 +23,17 @@ local notation "ΣK" => Gal(K/ℚ)
 variable [Fintype L] [Fintype J]
 variable {s : Stamp} {n : ℕ} {c g v top : ℝ} {u : J → ℝ} {a : Cols K L J} {k : Kit K}
 
-abbrev nilcol (K : Type) [Field K] [NumberField K] (L : Type) :
-    Gal(K/ℚ) → Matrix L L K := 0
+abbrev nilcol (K : Type) [Field K] [NumberField K] (L : Type) : Gal(K/ℚ) → Matrix L L K := 0
 
 namespace Loom
 
 variable (r : Loom P k s n c g u v top a 1)
 
-/-- Revealed signal minus column contribution; mask qualifying
-for the nil discount. -/
-def scratch (i : r.I) (t : r.α) (σ : ΣK) : Rod K L :=
-  r.z t i σ - columns a 1 σ (r.rods t i).1
+/--
+Revealed signal minus column contribution; mask qualifying
+for the nil discount.
+-/
+def scratch (i : r.I) (t : r.α) (σ : ΣK) : Rod K L := r.z t i σ - columns a 1 σ (r.rods t i).1
 
 lemma masked (i : r.I) :
     Sale.Masked s.toBand (s.m n) (nilcol K L) r.x (r.scratch i) := by
@@ -58,7 +58,7 @@ variable [Grading P] [IsGalois ℚ K]
 open Flow (Test)
 
 def refund (h : ℝ) (p : Nat.Primes) (j : FinEmb K p) :=
-  h * r.x.H r.z - r.x.ctx.Q (some ⟨p,j⟩) 0 (Test.exact h r.z)
+  h * r.x.H r.z - r.x.ctx.Q (some ⟨p, j⟩) 0 (Test.exact h r.z)
 
 local notation "W" => (curtain k J top g)
 

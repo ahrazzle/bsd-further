@@ -58,20 +58,18 @@ variable (p : Portions J)
 
 abbrev fee (C : J → W.G.Cut) : Pens J W.G.Cut := Weaver.fees p.l p.r C
 
-def targets (n : ℕ) (B : W.C.Ob) (C : J → W.G.Cut) : Spot n → W.G.Cut :=
-  p.spread (host B) C
+def targets (n : ℕ) (B : W.C.Ob) (C : J → W.G.Cut) : Spot n → W.G.Cut := p.spread (host B) C
 
 private def cells (n : ℕ) (B : W.C.Ob) (C : J → W.G.Cut) : Pens (Spot n) W.G.Cut :=
   ⟨fun _ => step n, p.targets n B C⟩
 
-private def rounded (n : ℕ) (C : J → W.G.Cut) : Pens J W.G.Cut :=
-  ⟨p.round n, C⟩
+private def rounded (n : ℕ) (C : J → W.G.Cut) : Pens J W.G.Cut := ⟨p.round n, C⟩
 
 variable [Fintype J]
 
 /-- Pressure at scale `q`. -/
 def value (q : ℝ) (B : W.C.Ob) (Y : W.G.Cut) (C : J → W.G.Cut) (t : ℝ) : ℝ :=
-  ((W.D B).restrict (· ≤ Y)).P ((p.fee C).scale q) (q*t) / q
+  ((W.D B).restrict (· ≤ Y)).P ((p.fee C).scale q) (q * t) / q
 
 omit [W.Core] in
 lemma value_one (B : W.C.Ob) (Y : W.G.Cut) (C : J → W.G.Cut) (t : ℝ) :

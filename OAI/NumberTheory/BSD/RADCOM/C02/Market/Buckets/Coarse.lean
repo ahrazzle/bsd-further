@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Slices
@@ -101,12 +102,12 @@ lemma uniform (J : Type) [Fintype J] (C : ℝ) (hε : 0 < ε) :
 def Bin.join {I : Type} (c c' : Bin N I) : Bin N (I × I) where
   code x := (c.code x, c'.code x)
   rect i := by
-    rintro ⟨a,ha⟩ x h
+    rintro ⟨a, ha⟩ x h
     exact Prod.ext
-      (c.rect i.1 ⟨a,congrArg Prod.fst ha⟩ x fun j => by
-        obtain ⟨y,hy,r⟩ := h j; exact ⟨y,congrArg Prod.fst hy,r⟩)
-      (c'.rect i.2 ⟨a,congrArg Prod.snd ha⟩ x fun j => by
-        obtain ⟨y,hy,r⟩ := h j; exact ⟨y,congrArg Prod.snd hy,r⟩)
+      (c.rect i.1 ⟨a, congrArg Prod.fst ha⟩ x fun j => by
+        obtain ⟨y, hy, r⟩ := h j; exact ⟨y, congrArg Prod.fst hy, r⟩)
+      (c'.rect i.2 ⟨a, congrArg Prod.snd ha⟩ x fun j => by
+        obtain ⟨y, hy, r⟩ := h j; exact ⟨y, congrArg Prod.snd hy, r⟩)
 
 variable {I : Type} {n : ℕ} [Nonempty X]
 

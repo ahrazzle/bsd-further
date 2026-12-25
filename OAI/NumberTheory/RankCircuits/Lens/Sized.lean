@@ -9,16 +9,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx}
 
 namespace RadialView
 
-variable {X Y : C.Obj}
+variable {X : C.Obj}
 
-/-- Exact length law, allowing products (finite multiplicity).
-Used with s moderate. -/
+/-- Exact length law with multiplicity k on a moderate slot. -/
 structure Sized (P : RadialView X) (s : Slot) (k : G.R := 1)
     : Prop extends On P s.a s.b where
   k0 : 0 ≤ k
@@ -26,24 +24,9 @@ structure Sized (P : RadialView X) (s : Slot) (k : G.R := 1)
   rank {l r : ℝˢ} (c : s.Cell l r) :
     (P.slice l r).rank = k * G.res (s.muOn l r)
 
-theorem slice_prod (P : RadialView X) (Q : RadialView Y) (l r : ℝˢ) :
-    (P.prod Q).slice l r = (P.slice l r).prod (Q.slice l r) := by
-  ext <;> simp [slice,prod]
-
 namespace Sized
 
-variable {s : Slot} {P : RadialView X} {Q : RadialView Y} {k j : G.R}
-
-theorem prod (p : P.Sized s k) (q : Q.Sized s j) :
-    (P.prod Q).Sized s (k+j) := by
-  refine ⟨p.toOn.prod q.toOn, add_nonneg p.k0 q.k0, by rtrop [p.klim,q.klim], ?_⟩
-  intro l r c
-  rw [slice_prod,add_mul,← p.rank c,← q.rank c]
-  unfold Hom.rank
-  rw [← Obj.Sub.dim_prod]
-  congr 1
-  apply Obj.Sub.ext; rw [Obj.El.forall_pair]
-  simp [hx_mem,Obj.El.exists_pair]
+variable {s : Slot} {P : RadialView X} {k : G.R}
 
 theorem dim (p : P.Sized s k) : X.dim = k * G.res s.mu := by
   have := p.rank s.full

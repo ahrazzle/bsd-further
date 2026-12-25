@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.PlateBuild.Currency
 public import OAI.NumberTheory.EllipticRank.Engine.ModelAPI
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.ModelAPI
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.PlateBuild
 open OAI.NumberTheory.RankCircuits NSA Growth Engine HX Little
-set_option synthInstance.maxSize 4096
 
 open Scale
 attribute [local implicit_reducible] Knobs.prod Knobs.pi font

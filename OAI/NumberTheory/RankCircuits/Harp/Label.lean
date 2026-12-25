@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Costs
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Pool
 
@@ -116,7 +114,7 @@ theorem value (r : z.Resonates g P X) :
     intro k
     unfold l d; split_ifs <;> subst_vars <;> ring
   rw [u]
-  trop +ring only [s b i j]
+  trop only [s b i j]
 
 end Resonates
 

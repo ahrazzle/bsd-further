@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Harvest
@@ -112,8 +113,8 @@ private lemma clipper : H.Clipper r.toRequest (s.pt r.E r.base) where
 
 end Harvest
 
-public lemma works [Price.ScoreRules] [WidthAPI] [VolAPI] [StripAPI]
-    [Prism.WireAPI] [Gen.GetsRules] (r : Plan) {f : Fare} (hf : f.h = r.h) :
+public lemma works
+    (r : Plan) {f : Fare} (hf : f.h = r.h) :
     r.panel.Works r.toRequest f where
   gain := r.panel_gain hf
   clipper h := ⟨_, (r.harvest hf h).clipper⟩

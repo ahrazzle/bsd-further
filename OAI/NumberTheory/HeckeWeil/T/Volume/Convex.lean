@@ -13,17 +13,16 @@ namespace OAI.NumberTheory.HeckeWeil.T
 open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open Filter
-open scoped Classical
 
 variable {K R X : Type} [Field K] [Finite R] [Finite X]
 
 open Gen
 
-variable {C : Tariff K} {r : ℝ} {g h : Gen K R}
+variable {C : Tariff K} {g h : Gen K R}
 
 namespace Law
 
-variable (L : Law Site C) (r)
+variable (L : Law Site C) (r : ℝ)
 
 lemma v_cvx {j : Gen K R} (hg : g.Full) (hh : h.Full) (hj : j.Full)
     {a b : ℝ} (hab : a + b = 1)
@@ -34,7 +33,7 @@ lemma v_cvx {j : Gen K R} (hg : g.Full) (hh : h.Full) (hj : j.Full)
   obtain rfl : a = 1 - b := by linarith
   unfold net hubReal; linarith [hyp L.price J]
 
-lemma v_convex (hg : g.Full)
+lemma vol_convex (hg : g.Full)
     {s t u} (hs : g.view.Score s) (ht : g.view.Score t) (hu : g.view.Score u)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
     (he : u = a • s + b • t) :

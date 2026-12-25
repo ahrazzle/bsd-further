@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
@@ -126,7 +127,7 @@ theorem rack_box (h : F.Ready R) (B : Box) :
     F.prRack R B B.profile = F.boxRack R B := by
   rw [prRack, h.ps.slot_box]; rfl
 
-variable [HatTheory] [C08.CoreTheory] [W.Scaled] [W.TorComplete]
+variable [HatTheory] [W.Scaled] [W.TorComplete]
 
 omit [UPTheory] in
 theorem prValid (h : F.Ready R) {B P} (hp : F.Mark B P) :
@@ -143,8 +144,6 @@ theorem valid_spool [RawTheory.{u}] (C : Clock L S G) (h : F.Ready C.R)
     {B P} (hp : F.Mark B P) (w) :
     (C.spool (F.prRack C.R B P) w).Valid C.R.rotor.action C.c
       (C.i.c.ob (F.PS B P w)) F.fam.ρ P where
-  bundle := C.i.bundle (h.ps.bundle hp.regular B w)
-  rank := (C.i.r _).trans (h.rank_PS hp w)
   eta_src := by rw [(C.winds w (h.prValid hp)).src]; exact .of_forall fun _ => rfl
   eta_tgt := (C.i.eta_ob _).trans (C.winds w (h.prValid hp)).tgt.symm
   d k := by rw [C.i.d]; exact (h.d_PS hp w (C.c k) : _)

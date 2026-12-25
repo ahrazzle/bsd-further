@@ -23,14 +23,11 @@ namespace Duo
 variable {z : L}
 
 /-- Two pairs split each other (one direction suffices). -/
-def Fits (a b : Duo z) : Prop :=
-  Split a.l a.r b.l ∧ Split a.l a.r b.r
+def Fits (a b : Duo z) : Prop := Split a.l a.r b.l ∧ Split a.l a.r b.r
 
-def swap (a : Duo z) : Duo z :=
-  ⟨a.r, a.l, a.disj.symm, (sup_comm ..).trans a.total⟩
+def swap (a : Duo z) : Duo z := ⟨a.r, a.l, a.disj.symm, (sup_comm ..).trans a.total⟩
 
 lemma l_le (a : Duo z) : a.l ≤ z := le_sup_left.trans_eq a.total
-
 variable [IsModularLattice L] {a b : Duo z}
 
 lemma fits_of_nested (hl : a.l ≤ b.l) (hr : b.r ≤ a.r) : a.Fits b :=

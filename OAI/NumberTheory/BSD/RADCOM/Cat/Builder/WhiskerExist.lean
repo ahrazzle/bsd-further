@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskerLift
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Extend
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Extend
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder
@@ -32,22 +32,19 @@ def link (Y X : C.Ob) : (h.action Y).extend.Link where
   isIso := h.iso_braid ..
 
 /-- Right action via conjugation. -/
-def rightMap (h : t.Laws w) (Y : C.Ob) : C.Map C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob X := t.prod X Y
-  arr f := (h.link Y f.src).arr (h.link Y f.tgt) f
-  src_arr _ := Map.Link.src_arr ..
-  tgt_arr _ := Map.Link.tgt_arr ..
-  arr_id' X _ := (h.link Y X).arr_id
-  arr_add' f g p _ _ := by
-    rw [← p.src, ← p.tgt]
-    exact Map.Link.arr_add _ _ f.on_self p.symm
-  arr_comp' g f mid _ _ _ := by
-    rw [← mid]
-    exact Map.Link.arr_comp _ _ _ f.on_self ⟨mid.symm,rfl⟩
+def rightMap (h : t.Laws w) (Y : C.Ob) : C.Map C :=
+  Sheet.Map.ofTotal
+    (fun X => t.prod X Y)
+    (fun f => (h.link Y f.src).arr (h.link Y f.tgt) f)
+    (fun _ => Map.Link.src_arr ..)
+    (fun _ => Map.Link.tgt_arr ..)
+    (fun X => (h.link Y X).arr_id)
+    (fun f g p => by
+      rw [← p.src, ← p.tgt]
+      exact Map.Link.arr_add _ _ f.on_self p.symm)
+    (fun g f mid => by
+      rw [← mid]
+      exact Map.Link.arr_comp _ _ _ f.on_self ⟨mid.symm,rfl⟩)
 
 instance (Y) : (h.rightMap Y).Total := ⟨fun _ => trivial⟩
 

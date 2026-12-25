@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Ear
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Integral
@@ -16,11 +17,9 @@ open North
 namespace Music
 variable {p q : Primes} {f : Music} (l : Ear p)
 
-def echo : Music →+ Symb (Divs p) :=
-  (Symb.push (listen l)).comp periods.toAddMonoidHom
+def echo : Music →+ Symb (Divs p) := (Symb.push (listen l)).comp periods.toAddMonoidHom
 
-theorem echo_tuning (a : ℤ_[p]) (f : Music) :
-    echo l (tuning p a • f) = a • echo l f := by
+theorem echo_tuning (a : ℤ_[p]) (f : Music) : echo l (tuning p a • f) = a • echo l f := by
   simp only [echo, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, map_smul]
   ext
   simp [listen_tuning]
@@ -49,8 +48,8 @@ theorem echo_stable (hf : Cusp f) {U} (h : Stable q U f) : Stable q U (echo l f)
   intro g hg
   rw [← echo_move l hf, h _ hg]
 
-theorem echo_fixed (hf : Cusp f) {L : Level} (h : Fixed L f) : Fixed L (echo l f) :=
-  fun _ => hf.echo_stable l (h _)
+theorem echo_fixed (hf : Cusp f) {L : Level} (h : Fixed L f) : Fixed L (echo l f) := fun _ =>
+  hf.echo_stable l (h _)
 
 theorem echo_new (hf : Cusp f) {n : ℕ} (h : New q n f) : New q n (echo l f) := by
   refine ⟨hf.echo_stable l h.stable, ?_, ?_⟩

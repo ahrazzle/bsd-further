@@ -15,30 +15,29 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 variable {A B D : Type}
 
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
-open LEX.Env Filter
 
 variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
-abbrev modSignal {α : Type} (m : ℕ) (x : α → ℤ) : α → ZMod m :=
+abbrev modSignal {α : Type*} (m : ℕ) (x : α → ℤ) : α → ZMod m :=
   fun u => (x u : ZMod m)
 
-abbrev onPaper {m : ℕ} {α : Type} (x : α → ZMod m) : α → ℤ :=
+abbrev onPaper {m : ℕ} {α : Type*} (x : α → ZMod m) : α → ℤ :=
   fun u => ((x u).val : ℤ)
 
-def fits {α : Type} (x : α → ℤ) (w : ℝ) : Prop :=
+def fits {α : Type*} (x : α → ℤ) (w : ℝ) : Prop :=
   ∀ u, |(x u : ℝ)| ≤ w
 
-lemma onPaper_fits {α : Type} (x : α → ZMod m) : fits (onPaper x) m :=
+lemma onPaper_fits {α : Type*} (x : α → ZMod m) : fits (onPaper x) m :=
   fun u => by
     rw [onPaper,Int.cast_natCast,abs_of_nonneg (by positivity)]
     exact_mod_cast (x u).val_lt.le
 
-lemma fits.mono {α : Type} {x : α → ℤ} {w v} (h : fits x w) (l : w ≤ v) :
+lemma fits.mono {α : Type*} {x : α → ℤ} {w v} (h : fits x w) (l : w ≤ v) :
     fits x v :=
   fun u => (h u).trans l
 
 omit [NeZero m] in
-lemma fits.mod_eq {α : Type} {x : α → ℤ} {w} (h : fits x w)
+lemma fits.mod_eq {α : Type*} {x : α → ℤ} {w} (h : fits x w)
     (l : 2 * w < m) (u v : α) (eq : modSignal m x u = modSignal m x v) :
     x u = x v := by
   have b : |x u - x v| < m := by
@@ -54,7 +53,7 @@ lemma fits.mod_eq {α : Type} {x : α → ℤ} {w} (h : fits x w)
 
 lemma fits.rangeLog {α : Type} [Finite α] [Nonempty α]
     {x : α → ℤ} {H : ℝ} (h : fits x (m/H^2)) (hh : 0 < H) (y : α → ZMod m) :
-    Config.rangeLog (x - onPaper y) ≤ Real.log m + 2/H^2 := by
+    XCfg.rangeLog (x - onPaper y) ≤ Real.log m + 2/H^2 := by
   let r := ⌊(m:ℝ)/H^2⌋
   have rp : 0 ≤ r := Int.floor_nonneg.mpr (by positivity)
   have mp : 0 < (m:ℝ) := by exact_mod_cast Nat.pos_of_neZero m
@@ -104,8 +103,8 @@ private lemma see {c : E.lex.Chart} (hh : 2 ≤ H) (j : fits x (m/H^2))
     (tl : Hue E.a (gallery c) s.l (s.L (modSignal m x) ∘ c.emb))
     (tr : Hue E.a (gallery c) s.r (s.R (modSignal m x) ∘ c.emb)) :
     ∃ z : ℝ, 0 ≤ z ∧
-      (gallery c).reel.price .cold (send 1 (s.spill m x ∘ c.emb) +
-        send z (modSignal m (s.spill m x ∘ c.emb))) ≤
+      (gallery c).reel.price .cold (sendX 1 (s.spill m x ∘ c.emb) +
+        sendX z (modSignal m (s.spill m x ∘ c.emb))) ≤
         spillage (Real.log m) H + z * (k.mass * Real.log m) := by
   let l := s.L (modSignal m x) ∘ c.emb
   let r := s.R (modSignal m x) ∘ c.emb
@@ -138,7 +137,6 @@ lemma spill_fee {τ : E.lex.Trace} {X : Exact E.Ω}
   · rw [g.H_zero (fun u v => by
       simp only [spill,minus,plus,onPaper,L,R,Function.comp_apply,Pi.sub_apply]
       rw [d u v, j.mod_eq sm u v (c u v)])]
-    have := Real.log_nonneg b
     have := div_pos E.D_pos E.Z_pos
     unfold spillage
     positivity
@@ -151,7 +149,7 @@ lemma spill_fee {τ : E.lex.Trace} {X : Exact E.Ω}
     unfold L R
     rw [← p,← a]
     rfl
-  rw [eq,Kit.Q_cold,map_add,manifest_exact,manifest_exact]
+  rw [eq,XKit.Q_cold,map_add,manifest_exactX,manifest_exactX]
   exact k.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left (s.budget E m) hz))
 
 end Split

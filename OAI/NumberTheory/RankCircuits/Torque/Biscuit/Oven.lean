@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
@@ -20,7 +20,7 @@ namespace Ink
 @[trop_unfold] def Oven (ε : ℝˢ) (s : Slot) :=
   Oval ε ∧ Batch ε⁻¹ s
 
-variable [PlaceAPI] {z : Archive} {F : Cab z} {ε : ℝˢ} {s : Slot}
+variable {z : Archive} {F : Cab z} {ε : ℝˢ} {s : Slot}
   {m : ℕˢ} {D : Rotor z.Spect m}
 
 namespace Oven
@@ -28,18 +28,14 @@ namespace Oven
 variable (e : Oven ε s)
 include e
 
-omit [PlaceAPI] in
 lemma good : s.Good gS := by xtrop
 
-omit [PlaceAPI] in
 lemma live : z.main.Live s := Ink.live e.good
 
-omit [PlaceAPI] in
 lemma mass : (z.main.X s).unitView.mass = 1 := by
   rw [mass_unitView, z.main.dim_X e.live, ← z.main.volumeUnit_X (by xtrop)]
   exact div_self (volumeUnit_pos _).ne'
 
-omit [PlaceAPI] in
 lemma wire : (z.helm s).Covers LoadsMat := z.wire e.live
 
 variable (F)
@@ -76,7 +72,6 @@ lemma gate_box (v : D.Valid s.t) :
     (D.gate F.torch s).box 2 :=
   (v.gate_box e.live _).mono (by linarith [v.a])
 
-omit [PlaceAPI] in
 lemma sorted_box (v : D.Valid s.t) (o) :
     (D.sorted z s o).box 2 :=
   (v.sorted_box e.live o).mono (by linarith [v.a])

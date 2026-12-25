@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Croon
 
@@ -102,7 +103,7 @@ lemma mem_dust {x} : x ∈ s.dust ↔ s.w x < 1 := mem_core s.na
 lemma center_ring : Local s.heart s.dust := local_disk s.na
 
 lemma heart_root : RootClosed ⊤ s.heart :=
-  fun _ _ _ p h => s.mem_heart.mpr (by mist only [p,s.mem_heart.mp h])
+  fun _ _ _ p h => s.mem_heart.mpr (by lcash only [p,s.mem_heart.mp h])
 
 lemma dust_move {a} (g : a ∈ harbor q) :
     Sends a s.dust (s.push g).dust := by

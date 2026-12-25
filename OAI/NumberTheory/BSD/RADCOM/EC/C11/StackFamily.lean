@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Stage
@@ -20,12 +21,10 @@ variable [Fintype I] {F : Type} [CommRing F]
 variable {w : I → ℤ} (s : Stack w) (T : Matrix I I ℤ)
 variable (L : Fin s.k → Line (M.prod (mp I)))
 
-abbrev sections :=
-  LinFam.pi fun i => (L i).sectionFam
+abbrev sections := LinFam.pi fun i => (L i).sectionFam
 
 abbrev samples :=
-  LinFam.pi fun i => LinFam.pi fun x : s.S i =>
-    ((L i).restrictFam (tor (X := pt KB) x)).sectionFam
+  LinFam.pi fun i => LinFam.pi fun x : s.S i => ((L i).restrictFam (tor (X := pt KB) x)).sectionFam
 
 /-- Stack used with a particular presentation of its lines. -/
 structure Tests : Prop where

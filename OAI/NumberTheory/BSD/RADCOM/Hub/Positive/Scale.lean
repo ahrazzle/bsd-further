@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Step
+import Mathlib.SetTheory.Cardinal.Regular
 
 /-!
 # Positive diagram lemma, part II
@@ -13,8 +15,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Positive
 open Set Cardinal
 universe u
 
-/-- Stages growing at least like beths, with room for μ before any
-expansion, and no cofinality problem with sets of μ names. -/
+/--
+Stages growing at least like beths, with room for μ before any
+expansion, and no cofinality problem with sets of μ names.
+-/
 structure Scale (μ : Cardinal.{u}) (X : Type u) where
   I : Type u
   [order : LinearOrder I]
@@ -39,8 +43,7 @@ lemma mono : Monotone S.s := monotone_iff_forall_lt.mpr fun i _ h =>
   (S.forward i).trans (S.later h)
 
 instance : Nonempty S.I := by
-  obtain ⟨i,_⟩ := S.bound (PEmpty.elim : PEmpty → X)
-    (mk_le_aleph0.trans S.infinite)
+  obtain ⟨i, _⟩ := S.bound (PEmpty.elim : PEmpty → X) (mk_le_aleph0.trans S.infinite)
   exact ⟨i⟩
 
 lemma cover (x : X) : ∃ i, x ∈ S.s i := by
@@ -88,28 +91,14 @@ lemma exists_index (h : ℵ₀ ≤ μ) :
     ∃ (I : Type u) (_ : LinearOrder I) (_ : WellFoundedLT I) (_ : Nonempty I),
       ∀ {A : Type u} (g : A → I), #A ≤ μ → ∃ i, ∀ a, g a < i := by
   let I := (Order.succ μ).ord.ToType
-  have hI : μ < #I := by
-    unfold I
-    rw [mk_toType, card_ord]
-    exact Order.lt_succ _
-  have := aleph0_le_mk_iff.mp (h.trans hI.le)
-  have hcard (i : I) : #(Iic i) ≤ μ := by
-    rw [← Iio_union_right]
-    refine (mk_union_le ..).trans (add_le_of_le h ?_ (mk_le_aleph0.trans h))
-    have h' := Ordinal.typein_lt_type LT.lt i
-    unfold I at h'
-    rw [Ordinal.type_toType] at h'
-    have hb := lt_ord.mp h'
-    rw [Ordinal.card_typein] at hb
-    exact Order.lt_succ_iff.mp hb
-  refine ⟨I,inferInstance,inferInstance,inferInstance, ?_⟩
-  intro A g hA
+  have reg := isRegular_succ h
+  have cof : Order.cof I = Order.succ μ := (Ordinal.cof_toType _).trans reg.cof_ord
+  have : Nonempty I := Order.cof_ne_zero_iff.mp (cof.symm ▸ reg.ne_zero)
+  refine ⟨I,inferInstance,inferInstance,inferInstance, fun g hA => ?_⟩
   by_contra! hc
-  have eq : (⋃ a, Iic (g a)) = Set.univ :=
-    eq_univ_of_forall fun i => mem_iUnion.mpr (hc i)
-  apply hI.not_ge
-  rw [← mk_univ (α := I), ← eq]
-  exact (mk_iUnion_le _).trans (mul_le_of_le h hA (ciSup_le' fun _ => hcard _))
+  have le := Order.cof_le (s := Set.range g) fun i =>
+    (hc i).elim fun a ha => ⟨g a, Set.mem_range_self a, ha⟩
+  exact (Order.succ_le_iff.mp (cof ▸ le.trans mk_range_le)).not_ge hA
 
 lemma exists_scale (h : ℵ₀ ≤ μ) : ∃ X, Nonempty (Scale μ X) := by
   obtain ⟨I,o,w,n,reg⟩ := exists_index h

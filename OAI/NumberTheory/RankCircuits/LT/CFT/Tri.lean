@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Data.Nat.Prime.Factorial
@@ -54,8 +55,7 @@ private lemma bill_p (p : Nat.Primes) :
 
 private def ratio (q p : Nat.Primes) : ℚˣ := (-1) * rock q / rock p
 
-private def sweep (a : ℚˣ) : Ide ℚ :=
-  Ade.diagU a / Ade.postU none (B.diagU none a)
+private def sweep (a : ℚˣ) : Ide ℚ := Ade.diagU a / Ade.postU none (B.diagU none a)
 
 private lemma bill_ratio (q p : Nat.Primes) :
     bill (sweep (ratio q p)) = bill ((dot q).P / (dot p).P) := by
@@ -109,9 +109,7 @@ private lemma sweep_tip (S : Parcel) (q : Nat.Primes → Nat.Primes)
     simpa only [Function.comp_def,eq,map_one,Units.val_one] using
       ((continuous_algebraMap ℚ_[s] (B ℚ (some s))).tendsto 1).comp (ratio_limit s q h)
 
-variable (θ : Ide ℚ →* ℂ)
-    (prin : ∀ a, θ (Ade.diagU a) = 1)
-    (quad : ∀ x, θ x ^ 2 = 1)
+variable (θ : Ide ℚ →* ℂ) (prin : ∀ a, θ (Ade.diagU a) = 1) (quad : ∀ x, θ x ^ 2 = 1)
 
 include quad prin
 

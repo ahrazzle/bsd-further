@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Packet
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Feather
@@ -17,7 +18,6 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
-
 
 omit [CFT.Post] in
 private lemma ake (t : Duet K L) (r : Row) (x : Ade L) :
@@ -42,7 +42,6 @@ private lemma last :
   split at ne
   · rename_i l; exact ⟨ite_eq_left l,l⟩
   · exact (ne rfl).elim
-
 
 private lemma span (v : Spot K (some p)) :
     ∃ C, IsCompact C ∧ ∀ g ∈ S, ∀ x, b.packet g x ≠ 0 → t.ear v x ∈ C := by

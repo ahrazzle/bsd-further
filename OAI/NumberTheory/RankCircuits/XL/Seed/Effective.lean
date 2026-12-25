@@ -14,7 +14,6 @@ open scoped Classical
 
 variable {K : Type*} [Field K] [NumberField K]
 
-
 abbrev deg (K : Type*) [Field K] [NumberField K] := Module.finrank ℚ K
 namespace D
 
@@ -72,8 +71,7 @@ lemma shelf_finite (n : ℕ) : {I : D K | 0 ≤ I ∧ I.size = n}.Finite := by
         obtain ⟨v,hv,J,hj,eq,e'⟩ := peel (p := ⟨p,hp⟩) h d
         exact Set.mem_iUnion₂.mpr ⟨v,hv,J,⟨hj,eq⟩,e'.symm⟩)
 
-def shelf (K : Type*) [Field K] [NumberField K] (n : ℕ) : Finset (D K) :=
-  (shelf_finite n).toFinset
+def shelf (K : Type*) [Field K] [NumberField K] (n : ℕ) : Finset (D K) := (shelf_finite n).toFinset
 
 @[simp] lemma mem_shelf {n : ℕ} : I ∈ shelf K n ↔ 0 ≤ I ∧ I.size = n := by simp [shelf]
 

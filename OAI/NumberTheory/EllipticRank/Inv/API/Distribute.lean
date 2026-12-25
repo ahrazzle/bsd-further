@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Mix
@@ -13,26 +14,29 @@ namespace Ctx.Reindex
 
 variable [Fintype ι]
 
-def distribute (c d : ι → Ctx α) :
-    ((Ctx.pi c).prod (Ctx.pi d)).Reindex (.pi fun i => (c i).prod (d i)) where
+def distribute (c d : ι → Ctx α)
+    : ((Ctx.pi c).prod (Ctx.pi d)).Reindex (.pi fun i => (c i).prod (d i)) where
   a := {
     toFun
-      | .inl ⟨i,j⟩ => ⟨i,.inl j⟩
-      | .inr ⟨i,j⟩ => ⟨i,.inr j⟩
+      | .inl ⟨i, j⟩ => ⟨i, .inl j⟩
+      | .inr ⟨i, j⟩ => ⟨i, .inr j⟩
     invFun
-      | ⟨i,.inl j⟩ => .inl ⟨i,j⟩
-      | ⟨i,.inr j⟩ => .inr ⟨i,j⟩
-    left_inv := by rintro (_|_) <;> rfl
-    right_inv := by rintro ⟨_,(_|_)⟩ <;> rfl }
+      | ⟨i, .inl j⟩ => .inl ⟨i, j⟩
+      | ⟨i, .inr j⟩ => .inr ⟨i, j⟩
+    left_inv := by rintro (_ | _) <;> rfl
+    right_inv := by rintro ⟨_, (_ | _)⟩ <;> rfl
+  }
   b := {
-    toFun x i := (x.1 i,x.2 i)
+    toFun x i := (x.1 i, x.2 i)
     invFun x := (fun i => (x i).1, fun i => (x i).2)
-    left_inv _ := rfl, right_inv _ := rfl }
-  ha := by rintro (_|_) <;> rfl
-  hb := by rintro (_|_) x <;> rfl
+    left_inv _ := rfl
+    right_inv _ := rfl
+  }
+  ha := by rintro (_ | _) <;> rfl
+  hb := by rintro (_ | _) x <;> rfl
 
-def mapPi (ρ : Rename α β) (c : ι → Ctx α) :
-    (ρ.ctx (.pi c)).Reindex (.pi fun i => ρ.ctx (c i)) where
+def mapPi (ρ : Rename α β) (c : ι → Ctx α)
+    : (ρ.ctx (.pi c)).Reindex (.pi fun i => ρ.ctx (c i)) where
   a := Equiv.refl (Σ i, (c i).I)
   b := Equiv.refl (∀ i, (c i).Ω)
   ha _ := rfl

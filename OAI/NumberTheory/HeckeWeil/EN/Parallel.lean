@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Busemann
 
@@ -11,7 +12,6 @@ Busemann flows towards the two ends realize translation.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -179,7 +179,8 @@ abbrev axial : Axial X where
     apply le_antisymm (l.upper full ..)
     have h := l.upper full (l.slide x t) y (-t)
     rw [coord_slide _ full, slide_slide _ full, add_neg_cancel,
-      show l.slide x 0 = x by simp [slide]] at h
+        show l.slide x 0 = x by simp [slide]]
+      at h
     linarith
 
 end Line

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepGrid
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Power
@@ -19,9 +20,9 @@ open OAI.NumberTheory.HeckeWeil AR G OAI.NumberTheory.ShaFiniteness C03.Casting 
 
 namespace Chart
 
-variable {P : Type} {ν : P → ℝ} {W : Coh} {S : Stage ν}
-  {sh : P → ℝ → W.C.Ob → W.C.Ob}
-  {A : S.F} {B : W.C.Ob} (T : Item S sh A B)
+variable
+  {P : Type} {ν : P → ℝ} {W : Coh} {S : Stage ν} {sh : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F}
+  {B : W.C.Ob} (T : Item S sh A B)
 
 include T in
 lemma neutral : W.Neutral B :=
@@ -34,8 +35,7 @@ lemma clear {x} (h : IsInd x) (h0 : S.h x = 0) : W.Clear B (T.cut x) := by
 
 variable [RecognitionAPI.{1}]
 
-def chart (p : ℕ) (x : S.X A) (i : Fin (steps p)) : W.G.Cut :=
-  T.cut (ind ((grid p).sample x i))
+def chart (p : ℕ) (x : S.X A) (i : Fin (steps p)) : W.G.Cut := T.cut (ind ((grid p).sample x i))
 
 variable [CutAPI.{1}] (p : ℕ)
 

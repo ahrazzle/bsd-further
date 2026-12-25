@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Spectrum
@@ -11,7 +12,6 @@ open UpperHalfPlane PowerSeries CongruenceSubgroup ModularForm
 open scoped MatrixGroups Manifold
 
 variable {N : ℕ} [NeZero N] {s : ZMod N}
-
 
 open Analytic
 
@@ -40,8 +40,7 @@ private lemma make (N : ℕ) [NeZero N] (w : ℕ)
   }
   exact ⟨F, rfl, (shows_qExpansion F one_pos (by simp)).series_unique hs one_pos⟩
 
-private def seedFunc (s : ZMod N) : ℍ → ℂ :=
-  if s = 0 then 0 else (-(N:ℂ)) • gleam s 0 0
+private def seedFunc (s : ZMod N) : ℍ → ℂ := if s = 0 then 0 else (-(N : ℂ)) • gleam s 0 0
 
 private lemma seed_covary (s : ZMod N) (γ : SL(2,ℤ)) (e : γ ∈ Gamma0 N) (τ : ℍ) :
     seedFunc s (γ • τ) = denom γ τ * seedFunc ((γ 0 0 : ZMod N)*s) τ := by
@@ -68,13 +67,13 @@ private lemma seed_make (s : ZMod N) :
 theorem lantern : Lantern where
   form N _ r s hr hs i := by
     rw [torch_spectrum s r hr, ← Nat.cast_add_one]
-    apply AddSubgroup.sum_mem (qExpansionAddHom (Γ := Gamma1 (N^2))
-      one_pos (by simp) ((i+1:ℕ):ℤ)).range
+    apply AddSubgroup.sum_mem (qExpansionAddHom (Γ := Gamma1 (N ^ 2)) one_pos (by simp)
+      ((i + 1 : ℕ) : ℤ)).range
     intro b _
-    refine Exists.imp (fun F ⟨_,e⟩ => e) (make _ _
-      (((shows_gleam hs b i).sub (shows_gleam hs 0 i)).smul (wick r b))
-      (((moderate_gleam hs b i).sub (moderate_gleam hs 0 i)).smul _)
-      (fun γ e τ => ?_))
+    refine Exists.imp
+      (fun F ⟨_, e⟩ => e)
+      (make _ _ (((shows_gleam hs b i).sub (shows_gleam hs 0 i)).smul (wick r b))
+        (((moderate_gleam hs b i).sub (moderate_gleam hs 0 i)).smul _) (fun γ e τ => ?_))
     simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     rw [gleam_diff γ τ e hs b i, mul_left_comm]
   seed N _ := by

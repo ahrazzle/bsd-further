@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Kummer
 public import OAI.NumberTheory.RankCircuits.EC.Fiber
@@ -19,8 +20,7 @@ open Curve Polynomial
 
 namespace Curve
 
-variable {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G] (E : Curve a b F G)
-  {L U V D : F[X]}
+variable {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G] (E : Curve a b F G) {L U V D : F[X]}
 
 lemma rank_one (mon : L.Monic) (e : L*D = U*V) :
     ∃ A B Y T : F[X], A.Monic ∧ Y.Monic ∧ L=A*Y ∧ U=A*T ∧ V=B*Y ∧ D=B*T := by

@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
 
 /-! # Basic facts on small simplex shapes -/
 
@@ -35,14 +35,14 @@ include h
 
 lemma shape (c : Cluster E g) (r : ℝ) :
     Dimensions (s.shape c r).box (c.x + r*s.radius) s.radius s.radius :=
-  dimensions_region _ (by pmoney h only) h.radp.le
+  dimensions_region _ (by constructor <;> lcash only [h.radp, h.rad.2, h.N_huge]) h.radp.le
 
 lemma span (x : ℝ) : Dimensions (s.span x) x (2*s.radius) s.radius :=
-  dimensions_region _ (by pmoney h only) h.radp.le
+  dimensions_region _ (by constructor <;> lcash only [h.radp, h.rad.2, h.N_huge]) h.radp.le
 
 lemma span_mass (x : ℝ) : (s.span x).mass ≤ s.W := by
   rw [(h.span x).mass]
-  pmoney h only
+  lcash only [h.huge, h.g_le, h.rad.1, h.rad.2, h.Wbox.1, h.Wbox.2, h.N_lo]
 
 lemma span_pos (x : ℝ) : 0 < (s.span x).h := by
   rw [(h.span x).height]
@@ -52,12 +52,12 @@ lemma le_span (c : Cluster E g) {r : ℝ} (hr : r ∈ Set.Icc 0 1) :
     (s.shape c r).box ≤ s.span c.x := by
   rw [Box.le_def, Band.le_def, (h.shape c r).lo, (h.shape c r).hi, (h.shape c r).height,
     (h.span _).lo, (h.span _).hi, (h.span _).height]
-  money only [hr, h.radp]
+  refine ⟨⟨?_,?_⟩, le_rfl⟩ <;> lcash only [hr.1, hr.2, h.radp]
 
 lemma valid {c : Cluster E g} (hc : s.Legal c) (r : ℝ) :
     (s.shape c r).Valid s.W s.k where
   pos := by rw [(h.shape c r).height]; exact h.radp
-  mass := by rw [(h.shape c r).mass]; pmoney h only
+  mass := by rw [(h.shape c r).mass]; lcash only [h.huge, h.g_le, h.rad.1, h.rad.2, h.Wbox.1, h.Wbox.2, h.N_lo]
   depth := h.depth_le
   rational := hc
   coeff i := (inv_pos.mpr (h.vp i.succ)).le
@@ -120,14 +120,35 @@ lemma Ready.budget (h : s.Ready) (c : Cluster E g) (r : ℝ) :
     have one : 1 ≤ (s.shape c r).c i := (one_le_inv₀ (h.vp _)).mpr (h.v_le_one _)
     dsimp only [fee, d]
     rw [max_eq_left one, aperture]
-    pmoney h only
+    have p := h.vp i.succ
+    rw [show s.R / (s.R * v s.n s.j i.succ) = (v s.n s.j i.succ)⁻¹ by
+      have := h.Rp; field_simp]
+    have b := Real.log_le_log (inv_pos.mpr p) (inv_le_of_inv_le₀ h.Np (h.v_succ_lo i))
+    have a := Real.log_nonneg ((one_le_inv₀ p).mpr (h.v_le_one _))
+    have d : 1 + log (v s.n s.j i.succ)⁻¹ ≤ N s.n ^ (0.01:ℝ) := by
+      apply le_trans (add_le_add le_rfl (b.trans (growth h.N_huge).2))
+      apply add_le_halves <;> lcash only [h.N_huge]
+    rw [abs_of_nonneg (by have := h.Rp; positivity)]
+    lcash only [d, h.Rbox.2, h.Rp, h.v_hi i.succ, p, h.n_pow, h.huge]
   have sum : |∑ i, fee i| ≤ g * N s.n ^ (-0.8 : ℝ) := by
     refine (Finset.abs_sum_le_sum_abs ..).trans ((Finset.sum_le_sum (fun i _ => term i)).trans ?_)
     simp
   refine add_le_add le_rfl ?_
   rw [(h.shape c r).height, (h.shape c r).ell]
   change _ * (_ + ∑ i, fee i) ≤ _
-  pmoney h only [sum]
+  have a : log (2/s.radius) ≤ N s.n ^ (0.01:ℝ) := by
+    have b : 2/s.radius ≤ N s.n ^ 3 := by lcash only [h.rad.1, h.N_huge]
+    apply le_trans (Real.log_le_log (div_pos (by norm_num) h.radp) b)
+    rw [Real.log_pow]
+    push_cast
+    lcash only [h.N_huge, (growth h.N_huge).2]
+  have b : 0 ≤ log (2/s.radius) := Real.log_nonneg (by lcash only [h.radp, h.rad.2, h.N_huge])
+  have d : (s.k:ℝ) + 1 ≤ (s.n:ℝ)^3 := by
+    apply add_le_halves <;> lcash only [h.k_hi, h.huge]
+  rw [mul_add]
+  apply add_le_halves
+  · lcash only [a, b, d, h.cost, h.n_pow, h.huge, h.radp, h.rad.2] unfold [slack]
+  · lcash only [sum, h.cost, h.g_le.trans (growth h.huge).2, h.n_pow, h.huge] unfold [slack]
 
 lemma Ready.rate (h : s.Ready) (c : Cluster E g) {P r : ℝ}
     (hp : 1 ≤ P) (hc : s.principal c ≤ P * (1 + slack s.n / 8))
@@ -137,7 +158,9 @@ lemma Ready.rate (h : s.Ready) (c : Cluster E g) {P r : ℝ}
   have hs : 0 ≤ slack s.n := by unfold slack; exact rpow_nonneg h.Np.le _
   have hdr : exp (2*s.radius) ≤ 1 + slack s.n / 4 := by
     rw [← sub_le_iff_le_add']
-    exact (le_abs_self _).trans ((abs_exp_sub_one_le (by pmoney h only)).trans (by pmoney h only))
+    apply (le_abs_self _).trans
+    apply (abs_exp_sub_one_le (by lcash only [h.radp, h.rad.2, h.N_huge])).trans
+    lcash only [h.radp, h.rad.2, h.N_huge] unfold [slack]
   have hb : (s.shape c r).budget s.R s.W s.C s.k ≤ P * (1 + slack s.n / 4) := by
     refine (h.budget c r).trans ?_
     nlinarith only [hc, hp, hs]
@@ -147,9 +170,9 @@ lemma Ready.rate (h : s.Ready) (c : Cluster E g) {P r : ℝ}
   rw [mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans hp)
   have he : exp (r*s.radius+s.radius) ≤ 1 + slack s.n / 4 :=
-    (exp_le_exp.mpr (by money only [hr, h.radp])).trans hdr
+    (exp_le_exp.mpr (by lcash only [hr, h.radp])).trans hdr
   refine (mul_le_mul_of_nonneg_right he (by positivity)).trans ?_
-  have hs' : slack s.n ≤ 1 := by pmoney h only
+  have hs' : slack s.n ≤ 1 := by lcash only [h.huge, h.g_le, h.N_lo] unfold [slack]
   nlinarith only [hs, hs']
 
 end Play

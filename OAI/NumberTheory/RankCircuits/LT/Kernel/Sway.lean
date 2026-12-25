@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Playback
@@ -81,7 +82,8 @@ lemma cold_congr {g h : G} (e : ∀ p, Ade.getG (some p) g = Ade.getG (some p) h
   · rw [cold_none, cold_none]
   · rw [cold_some, cold_some, e]
 
-@[expose] def Quiet (D : Amp G) (g : G) : Prop := point (cold g) * D = D
+@[expose]
+def Quiet (D : Amp G) (g : G) : Prop := point (cold g) * D = D
 
 variable {D : Amp (GL2 (Ade K))}
 

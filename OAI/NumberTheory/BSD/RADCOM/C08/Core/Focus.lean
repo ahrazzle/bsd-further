@@ -2,11 +2,19 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionRules
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Fuse
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Gain
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernels
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Bill
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBasic
 
 /-!
 # Focus estimates
@@ -25,8 +33,7 @@ variable {W : Coh} {G : QGroup} {R : Rotor W G}
 variable {T : Kernel W G} {F P Q : Profile G} {z : Z G}
 variable {M Y : W.G.Cut} {ε : ℝ}
 
-private def fee (F : Profile G) (z : Z G) (ε : ℝ) :=
-  ε / 8 * z.R * F.mass
+private def fee (F : Profile G) (z : Z G) (ε : ℝ) := ε / 8 * z.R * F.mass
 
 private structure Batch (T : Kernel W G) (F : Profile G) (z : Z G) (ε : ℝ) : Prop where
   lsc : F.Lsc
@@ -38,11 +45,10 @@ private structure Batch (T : Kernel W G) (F : Profile G) (z : Z G) (ε : ℝ) : 
   close : |F.comass - z.R * F.mass| ≤ ε * z.R * F.mass
   reg : W.Reg T.obj (T.ker F)
   rank : len (T.ker F) = T.width - F.mass
-  cost : -W.deg T.obj (T.ker F) ≤ z.R * T.width * F.mass + fee F z ε
-  cash (u : ℝ) : 0 ≤ u → u ≤ T.width →
-    z.R * u * F.mass ≤ F.comass * (u - F.mass) + fee F z ε
-  ceiling {Y : W.G.Cut} : W.Reg T.obj Y → T.ker F ≤ Y →
-    z.R * T.width * (T.width - len Y) + W.deg T.obj Y ≤ fee F z ε
+  cost : - W.deg T.obj (T.ker F) ≤ z.R * T.width * F.mass + fee F z ε
+  cash (u : ℝ) : 0 ≤ u → u ≤ T.width → z.R * u * F.mass ≤ F.comass * (u - F.mass) + fee F z ε
+  ceiling {Y : W.G.Cut}
+    : W.Reg T.obj Y → T.ker F ≤ Y → z.R * T.width * (T.width - len Y) + W.deg T.obj Y ≤ fee F z ε
 
 /-- Thinness controls mass (by a local step) and comass ratio. Arrange
 all these errors at once. -/
@@ -77,7 +83,7 @@ private lemma raw (t : T.Normal R) (hw : 0 < T.width) (z : Z G) {r : ℝ} (hr : 
   · rw [t.unit, one_mul] at hcost
     exact hcost.trans (by gcongr)
 
-private lemma batch [W.Metric] [R.Atlas] [R.Fuse] [R.Audit]
+private lemma batch [W.Core] [R.Law]
     (t : T.Normal R) (hw : 0 < T.width) (z : Z G)
     (he : 0 < ε) {a : ℝ} (ha : 0 < a) :
     ∃ F : Profile G, F.ThinAt z a ∧ F.mass ≤ a ∧ Batch T F z ε := by
@@ -138,7 +144,7 @@ private lemma narrow_seg [W.Metric] {A : W.C.Ob} {N : W.G.Cut} {p E : ℝ}
 private lemma Batch.fee_pos (h : Batch T F z ε) : 0 < fee F z ε :=
   mul_pos (mul_pos (div_pos (h.pos.trans_le h.mass) (by norm_num)) z.R_pos) h.pos
 
-variable [W.Metric] [R.GainRules]
+variable [W.Core] [R.Law]
 
 private lemma Batch.good (h : Batch T F z ε) (t : T.Normal R)
     (hm : W.Reg T.obj M) (sup : M ⊔ T.ker F = (W.η.ob T.obj).full)
@@ -199,14 +205,16 @@ private lemma Batch.full (h : Batch T F z ε) (t : T.Normal R) :
       sub_self, mul_zero, zero_mul, surplus]
     linear_combination W.supermod hx h.reg + h.fee_pos.le
 
-variable [W.Strict] [R.Atlas] [R.Audit] [R.Fuse] [R.KernelRules]
+public theorem Normal.exists_focus (t : T.Normal R) (hw : 0 < T.width) (z : Z G) (ε : ℝ)
+    (he : 0 < ε) : ∃ F, T.GoodFocus F z (W.η.ob T.obj).full ε := by
+  obtain ⟨F,_,_,h⟩ := batch t hw z he he
+  exact ⟨F, h.full t⟩
 
-private lemma focus_rules : R.FocusRules := by
-  constructor
-  · intro T t hw z ε he
-    obtain ⟨F,_,_,h⟩ := batch t hw z he he
-    exact ⟨F, h.full t⟩
-  intro _ T P t hpw hp reg z ε he
+public theorem Normal.exists_focus_mask [R.action.Scaling] (t : T.Normal R)
+    (hpw : P.mass < T.width) (hp : P.Lsc) (reg : W.Reg T.obj (T.ker P)) (z : Z G) (ε : ℝ)
+    (he : 0 < ε) :
+    ∃ F, T.GoodFocus F z (W.η.ob T.obj).full ε
+      ∧ ∀ᶠ n in atTop, T.GoodFocus F z (T.ker (P.rt (Z.tau (-n)))) ε := by
   have hw := P.mass_nonneg.trans_lt hpw
   obtain ⟨δ,hd,b⟩ := t.billing hp z (show 0 < ε / 8 by positivity)
   obtain ⟨F,thin,mass,h⟩ := batch t hw z he (lt_min hd (sub_pos.mpr hpw))
@@ -231,11 +239,3 @@ private lemma focus_rules : R.FocusRules := by
     exact hb hx hxle
 
 end OAI.NumberTheory.BSD.RADCOM.Kernel
-
-namespace OAI.NumberTheory.BSD.RADCOM.C08.CoreTasks
-
-public theorem focus : Focus := by
-  intro W _ G R _ _ _ _ _ _ _ _
-  exact Kernel.focus_rules
-
-end OAI.NumberTheory.BSD.RADCOM.C08.CoreTasks

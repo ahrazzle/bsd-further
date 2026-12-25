@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Region
 import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 
@@ -90,8 +91,6 @@ theorem invert_invert (hon : R.On p) : invert p (invert p R) = R :=
 
 end Cult
 
-variable [HMat.RegionTheory]
-
 namespace Cult
 namespace PD
 
@@ -131,7 +130,7 @@ theorem decode (h : H.Regular p) : (H.decode p).Flowable p :=
 
 theorem chart_decode (h : H.Regular p) : (H.decode p).chart p = H := by
   have e : H.U * (invert p H.R).mat * H.R.mat = H.U := by
-    qmat [h.pd.mul' h.cols.adj]
+    simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj (h.pd.mul' h.cols.adj)
   simp only [Border.chart, Chart.decode, invert_invert h.pd.on, e,
     add_sub_cancel_right, mul_div_cancel_right₀ _ h.pd.vol_pos.ne']
 
@@ -149,7 +148,7 @@ theorem chart (h : B.Flowable p) : (B.chart p).Regular p :=
 
 theorem decode_chart (h : B.Flowable p) : (B.chart p).decode p = B := by
   have e : B.C * (invert p B.D).mat * B.D.mat = B.C := by
-    qmat [h.pd.mul' h.cols.adj]
+    simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj (h.pd.mul' h.cols.adj)
   simp only [Chart.decode, Border.chart, invert_invert h.pd.on, e,
     sub_add_cancel, div_mul_cancel₀ _ h.pd.inv.vol_pos.ne']
 
@@ -170,7 +169,6 @@ end Border.Flowable
 namespace Border
 
 section
-omit [HMat.RegionTheory]
 variable (B p X)
 
 theorem flow_D :
@@ -216,14 +214,21 @@ theorem D_res (h : B.Flowable p) (hx : Input p X) (hy : Input p Y) :
 theorem C_res (h : B.Flowable p) (hx : Input p X) (hy : Input p Y) :
     (B.flow p X).C - (B.flow p Y).C =
       (B.flow p X).C * (Y.mat - X.mat) * (B.flow p Y).D.mat := by
-  rw [flow_C, flow_C]
-  qmat [h.D_res hx hy]
+  rw [flow_C, flow_C, ← QMat.mul_sub, h.D_res hx hy]
+  simp only [QMat.mul_assoc]
 
 theorem A_res (h : B.Flowable p) (hx : Input p X) (hy : Input p Y) :
     (B.flow p X).A.mat - (B.flow p Y).A.mat =
       (B.flow p X).C * (Y.mat - X.mat) * (B.flow p Y).C.adj := by
   rw [flow_A, flow_A, flow_C, flow_C]
-  hmat [h.D_res hx hy]
+  simp only [qmat_simp]
+  have hd := h.D_res hx hy
+  have h1 : (B.chart p).U * (B.flow p X).D.mat * (B.chart p).U.adj -
+      (B.chart p).U * (B.flow p Y).D.mat * (B.chart p).U.adj =
+      (B.chart p).U * ((B.flow p X).D.mat - (B.flow p Y).D.mat) * (B.chart p).U.adj := by
+    simp only [qmat_simp]
+  rw [add_sub_add_left_eq_sub, h1, hd]
+  simp only [qmat_simp, QMat.mul_assoc]
 
 end Flowable
 
@@ -235,7 +240,6 @@ structure Update (b c : Border) (q : QCol ℕ) (t : ℝ) : Prop where
   Cq : (1 + t * b.D.quad q) • (c.C * q) = b.C * q
   Dq : (1 + t * b.D.quad q) * c.D.quad q = b.D.quad q
 
-omit [HMat.RegionTheory] in
 private theorem mkUpdate (b c : Border) (q : QCol ℕ) (t : ℝ)
     (pos : 0 < 1 + t * b.D.quad q)
     (hm : c.μ = b.μ * (1 + t * b.D.quad q))
@@ -243,13 +247,36 @@ private theorem mkUpdate (b c : Border) (q : QCol ℕ) (t : ℝ)
     (hc : c.C - b.C = c.C * (-(t • q.cov).mat) * b.D.mat)
     (ha : c.A.mat - b.A.mat = c.C * (-(t • q.cov).mat) * b.C.adj) :
     b.Update c q t := by
+  have hq : q.adj * (b.D.mat * q) = b.D.quad q • 1 := by
+    rw [← QMat.mul_assoc, b.D.quad_mat q]
   have d : (1 + t * b.D.quad q) • (c.D.mat * q) = b.D.mat * q := by
-    hmat [hd, b.D.pull_col q]
+    have h1 := congrArg (· * q) hd
+    simp only [qmat_simp, QMat.mul_assoc, hq] at h1
+    rw [add_smul, one_smul, ← sub_eq_zero,
+      show c.D.mat * q + (t * b.D.quad q) • (c.D.mat * q) - b.D.mat * q =
+        (c.D.mat * q - b.D.mat * q) + (t * b.D.quad q) • (c.D.mat * q) by abel, h1]
+    abel
   have c' : (1 + t * b.D.quad q) • (c.C * q) = b.C * q := by
-    hmat [hc, b.D.pull_col q]
+    have h1 := congrArg (· * q) hc
+    simp only [qmat_simp, QMat.mul_assoc, hq] at h1
+    rw [add_smul, one_smul, ← sub_eq_zero,
+      show c.C * q + (t * b.D.quad q) • (c.C * q) - b.C * q =
+        (c.C * q - b.C * q) + (t * b.D.quad q) • (c.C * q) by abel, h1]
+    abel
   refine ⟨pos, hm, ?_, c', ?_⟩
-  · hmat [ha, pos, c']
-  · hmat [d]
+  · apply HMat.ext
+    have hc'' : c.C * q = (1 + t * b.D.quad q)⁻¹ • (b.C * q) := by
+      rw [← c', inv_smul_smul₀ pos.ne']
+    have ha' : c.A.mat = b.A.mat - t • ((c.C * q) * (b.C * q).adj) := by
+      rw [eq_add_of_sub_eq' ha]
+      simp only [qmat_simp, QMat.mul_assoc]
+      abel
+    rw [ha', hc'']
+    simp only [qmat_simp, QMat.mul_assoc, div_eq_mul_inv]
+  · calc (1 + t * b.D.quad q) * c.D.quad q
+        = (q.adj * ((1 + t * b.D.quad q) • (c.D.mat * q))).tr := by
+          rw [QMat.mul_smul, QMat.tr_smul, ← QMat.mul_assoc]; rfl
+      _ = b.D.quad q := by rw [d, ← QMat.mul_assoc]; rfl
 
 theorem Flowable.update (h : B.Flowable p) (hx : Input p X) (hy : Input p Y)
     {q : QCol ℕ} (hq : q.Rows p) {t : ℝ} (e : Y = X + t • q.cov) :
@@ -328,7 +355,6 @@ structure Cult.Push (k : Kinds) (p : Finset ℕ) (X : HMat ℕ) : Prop where
   nonneg : 0 ≤ X
 
 section
-omit [HMat.RegionTheory]
 
 theorem Cult.Push.input (hx : Push k p X) : Input p X :=
   ⟨hx.valid.on, hx.nonneg⟩
@@ -354,11 +380,6 @@ variable {I : Stage}
 
 def flow (I : Stage) (p : Finset ℕ) (X : HMat ℕ) : Stage :=
   ⟨I.axes, I.border.flow p X⟩
-
-omit [HMat.RegionTheory] in
-@[simp] theorem flow_axes : (I.flow p X).axes = I.axes := rfl
-omit [HMat.RegionTheory] in
-@[simp] theorem flow_border : (I.flow p X).border = I.border.flow p X := rfl
 
 namespace Valid
 

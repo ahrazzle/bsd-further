@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Patch
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Patch operations -/
 
@@ -29,7 +28,12 @@ lemma patch_zero (S : Zone r) (p : 0 ≤ h) (c : ℝ)
   have z : (0 : X.Mat Y).Local S c := local_zero hx hy e
   have i := W.patch_add p z z
   rw [add_zero] at i
-  chase only [i,W.patch_on S h c (0 : X.Mat Y)]
+  apply Arr.ext (by wt) (by wt)
+  intro x
+  have e := Arr.congr_apply i x
+  rw [Arr.add_apply ((W.patch_on S h c _).par (W.patch_on S h c _))] at e
+  rw [Ob.zero_apply]
+  exact (add_left_cancel (e.symm.trans (add_zero _).symm))
 
 lemma patch_eq_zero (p : 0 ≤ h) (ha : A.Local S (c-h)) :
     W.patch S h c A =

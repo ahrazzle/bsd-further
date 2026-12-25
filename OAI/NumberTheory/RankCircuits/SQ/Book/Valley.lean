@@ -11,9 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ
 open Growth NSA HX
 
-set_option synthInstance.maxSize 4096
-set_option autoImplicit false
-
 variable {G : Scale}
 
 theorem peak {κ : HX.Sig G} {C : HX G κ} [C.FullStock] {X : C.Obj}

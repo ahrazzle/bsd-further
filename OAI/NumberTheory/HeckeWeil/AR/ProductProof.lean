@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Slab
@@ -99,18 +100,21 @@ lemma sq : (∫ t, u t ^ 2 ∂μ) = dist o x ^ 2 := by
 
 end Draw
 
-/-- Two embedded factors with a common point, orthogonal modulo length:
-the cross-distance identity here is at rate one. -/
+/--
+Two embedded factors with a common point, orthogonal modulo length:
+the cross-distance identity here is at rate one.
+-/
 structure Axes (o : X) (r : Y) (f : X → Z) (g : Y → Z) : Prop where
   left : Beam f
   right : Beam g
   corner : f o = g r
-  mixed x y : dist (f x) (g y) ^ 2 = dist o x ^ 2 + dist r y ^ 2 -
-    2 * ((len x - len o) * (len y - len r))
+  mixed x y
+    : dist (f x) (g y) ^ 2 = dist o x ^ 2 + dist r y ^ 2 - 2 * ((len x - len o) * (len y - len r))
 
 namespace Axes
 
-variable {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+variable
+  {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
   {o x : X} {r y : Y} {f : X → Z} {g : Y → Z} (k : Axes o r f g)
   {u v : ℝ → ℝ} (d : Draw μ o x u) (e : Draw ν r y v)
 

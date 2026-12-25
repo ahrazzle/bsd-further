@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Line
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.Line
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 open Tally Growth
@@ -158,22 +158,6 @@ theorem integral_mix :
 
 end
 
-private theorem support2 {I : Probe} {K : I → Obj} [∀ i, Testable (K i)]
-    (x : ∀ i, K i → Piece G) (lK : Legal K) (lx : Legal x) :
-    ∃ b, G.Mod b ∧ ∀ i j, (x i j).On (-b) b := by
-  obtain ⟨K,rfl⟩ := lK.internal
-  obtain ⟨_,b,n,s⟩ := (legal_iff (fun p : ISigma K => x (ISigma.fst p) (ISigma.snd p))).mp (by legal)
-  exact ⟨b,n,fun i j => by rw [← ISigma.apply_mk x i j]; exact s _⟩
-
-@[legal] theorem legal_mix : Legal (@mix G) := by
-  legal_intro I k hk μ hμ m _hm h _hh x hx lx _hl
-  have : ∀ i, Testable (SupportObj (μ i)) := fun _ => SlimSupport.test
-  obtain ⟨b,n,s⟩ := support2 (fun i (j : SupportObj (μ i)) => x i (ival j)) (by legal) (by legal)
-  rw [plot_iff_legal,legal_iff (I := I)]
-  refine ⟨?_,b,n,fun i => mix_on _ _ _ fun j hj => ?_⟩
-  · simp only [mix]; legal
-  · simpa only [ival_isub] using s i (isub j (HFinset.mem_pred.mpr hj))
-
 /-! ## Linearity -/
 
 instance : Zero (Piece G) :=
@@ -220,8 +204,6 @@ theorem On.add (s : F.On a b) (t : H.On a b) : (F+H).On a b :=
   fun _ r => by rw [add_val,s _ r,t _ r,add_zero]
 theorem On.smul (s : F.On a b) (y : G.R) : (y • F).On a b :=
   fun _ r => by rw [smul_val,s _ r,mul_zero]
-theorem On.neg (s : F.On a b) : (-F).On a b := s.smul _
-theorem On.sub (s : F.On a b) (t : H.On a b) : (F-H).On a b := s.add t.neg
 
 @[legal] theorem legal_add : Legal (fun F H : Piece G => F + H) := by
   legal_intro I x hx y hy

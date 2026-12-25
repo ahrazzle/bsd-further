@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box.Coeff
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Hide
@@ -140,7 +141,7 @@ private lemma see₁ (i : Slot f) (a : Demand₁ c.k) (t : Bool) :
     funext j
     exact congrFun eq _
 
-variable [PairAPI] (K : g.Book₁ f) (H : g.Book₂ f)
+variable (K : g.Book₁ f) (H : g.Book₂ f)
 
 /-- Phase 2 pins local. In particular a diagonal endpoint
 coincides with the bridge endpoint used. -/
@@ -197,7 +198,6 @@ lemma insert_price (s : BoxScore f) : Paid (boxView g.layout f)
     · simp [eq, Paid.zero]
   · simp [g.raw_zero f π K H v, Paid.zero]
 
-omit [PairAPI] in
 private lemma rad (q) (h : q ∈ (boxView g.layout f).supp) :
     dist q 0 ≤ g.layout.M := by
   rw [dist_zero_right]
@@ -212,7 +212,6 @@ private lemma rad (q) (h : q ∈ (boxView g.layout f).supp) :
     rw [Layout.contact_norm] at far
     exact False.elim (lt_irrefl _ far)
 
-omit [PairAPI] in
 private lemma tax : (8 * (c.k : ℝ) * g.layout.M) *
     Nat.clog 2 (Nat.card (Perm f × g.Book₁ f × g.Book₂ f)) ≤ f.hop := by
   have pi : Nat.card (Perm f) ≤ 2 ^ width (Slot f → Slot f) :=

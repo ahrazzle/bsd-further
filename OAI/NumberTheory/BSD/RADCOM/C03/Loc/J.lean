@@ -116,12 +116,6 @@ theorem J_inc (y : v.Dom A Y) (b : v.Bound l u A B) (le : X ≤ Y) :
   rw [e, f] at h k
   constructor <;> linarith only [h, k]
 
-/-! ## Change of lattice -/
-
-theorem lat (b : v.Lat A B) : v.Dom B X := b.comm.dom_iff.mp x
-
-variable {s t : ℝ}
-
 end Dom
 end Place
 
@@ -155,13 +149,6 @@ theorem deg_modif {h} {U} (p : 0 ≤ h) (u : U ≤ (v.red h A).full) :
 
 end Reg
 
-namespace Place.Lat
-
-variable {v : W.Place} (b : v.Lat A B)
-include b
-
-end Place.Lat
-
 namespace Map
 variable {V : Coh} [V.Strict] {F : W.Map V} {v : W.Place} {w : V.Place} {X : W.G.Cut}
 
@@ -169,14 +156,6 @@ theorem Places.panel_reg (p : F.Places v w) (x : W.Reg A X) {l u} (e : l ≤ u) 
     F.c.ob (v.panel l u A X) = w.panel l u (F.c.ob A) (F.g.cut X) := by
   unfold Place.panel
   rw [p.latticeOf ((x.dom v).winSpec_le e), p.winSpec_reg e x]
-
-theorem SpecPlaces.J (p : F.SpecPlaces v w) (x : W.Host A X) (b : v.Lat A B) :
-    w.J (F.c.ob A) (F.c.ob B) (F.g.cut X) = v.J A B X := by
-  obtain ⟨l,u,b⟩ := b
-  have d := p.left.dom x
-  apply mul_left_cancel₀ w.pos.ne'
-  rw [(p.dom d).J_gap (p.bound b), p.weight, d.J_gap b, F.len_cut x.le, ← p.panel b.le x,
-      F.formGap ((d.hi_panel b.le).comm_left b.hi)]
 
 end Map
 end OAI.NumberTheory.BSD.RADCOM.Coh

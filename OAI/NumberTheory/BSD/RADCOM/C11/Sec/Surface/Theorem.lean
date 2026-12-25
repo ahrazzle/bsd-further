@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
@@ -6,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Scores
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Estimate
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Integral
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Mask
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 /-!
 # Surface bound
@@ -18,8 +20,10 @@ full-cut scalar degrees.
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open C11EC Sheet OAI.NumberTheory.HeckeWeil.AR Energy Rand Grid Filter MeasureTheory
 
-variable {I J Λ : Type} [Fintype I] [Fintype J]
-  {C : Sheet} [C.Linear KB] {V : C.Ob}
+variable
+  {I J Λ : Type} [Fintype I] [Fintype J]
+  {C : Sheet} [C.Linear KB]
+  {V : C.Ob}
   (p : SitePlane I J) (g : Grid V I Λ) (A : Atlas I Λ)
 
 namespace SitePlane
@@ -71,7 +75,7 @@ private lemma accounting (F : J → C.Cut) (hF : ∀ j, F j ≤ V.full)
     Ob.rk]
   ring
 
-private lemma bound [Clamp] (F : J → C.Cut) (hF : ∀ j, (g.d A).Reg (F j))
+private lemma bound (F : J → C.Cut) (hF : ∀ j, (g.d A).Reg (F j))
     (a : J → ℝ) (ha : ∀ j, 0 ≤ a j)
     (T : Trial A p.y) (hk : T.H.deg + 4 ≤ p.k)
     (hp : p.Positive A) (ht : p.Tall A a) :
@@ -79,7 +83,7 @@ private lemma bound [Clamp] (F : J → C.Cut) (hF : ∀ j, (g.d A).Reg (F j))
     g.payment A p.x p.y F a p.r + p.k * p.cap g A F a T V.full + p.k * D.deg V.full ≤
       ∫ t in Set.Ico (-(p.k : ℝ)) p.k, p.cap g A F a T (D.hi t) := by
   intro D
-  have hd : D.FullOn V.full := Clamp.addCuts (g.delta_fullOn A _) _ ha
+  have hd : D.FullOn V.full := Deg.FullOn.addCuts (g.delta_fullOn A _) _ ha
   have anti : Antitone (fun t ↦ p.cap g A F a T (D.hi t)) :=
     (p.cap_mono g A F a ha T (by omega)).comp_antitone hd.antitone_hi
   let K := p.k.toNat
@@ -119,13 +123,21 @@ private lemma exists_k (x y) (r : J → ℤ) (a : J → ℝ) (B : ℝ) (d : ℤ)
 
 end SitePlane
 
-public theorem surfaceTheorem [CodeFacts] [Clamp] : SurfaceTheorem where
-  surface g A := by
-    choose T hT using fun x ↦ Trial.exists_seq g A x
-    refine ⟨fun x ↦ g.delta_fullOn A x, fun x _ hY m ↦ g.deg_zsmul A x m (hY x),
-      _, trial_scores g T hT, ?_⟩
-    intro x y n J _ F hF a ha r B
-    obtain ⟨k,hB,hk,hp,ht⟩ := SitePlane.exists_k A x y r a B ((T y n).H.deg + 4)
-    exact ⟨k,k,hB, SitePlane.bound ⟨x,y,k,r⟩ g A F hF a ha (T y n) hk hp ht⟩
+public theorem Grid.surface [CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    (g : Grid V I Λ) (A : Atlas I Λ)
+    : g.Surface A := by
+  choose T hT using fun x ↦ Trial.exists_seq g A x
+  refine ⟨
+    fun x ↦ g.delta_fullOn A x,
+    fun x _ hY m ↦ g.deg_zsmul A x m (hY x),
+    _,
+    trial_scores g T hT,
+    ?_
+  ⟩
+  intro x y n J _ F hF a ha r B
+  obtain ⟨k, hB, hk, hp, ht⟩ := SitePlane.exists_k A x y r a B ((T y n).H.deg + 4)
+  exact ⟨k, k, hB, SitePlane.bound ⟨x, y, k, r⟩ g A F hF a ha (T y n) hk hp ht⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11

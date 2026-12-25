@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.OnRing
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
@@ -7,7 +8,6 @@ public import Mathlib.RingTheory.Ideal.Quotient.Basic
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Silk
-
 
 universe u
 variable {F : Type u} [Field F]
@@ -58,15 +58,7 @@ lemma MaxAt.projects (m : MaxAt R I) :
 
 lemma OnRing.subring (a : OnRing R π) (T : Subring A) :
     ∃ S, Box S ∧ ∀ x, x ∈ S ↔ x ∈ R ∧ π x ∈ T := by
-  let S := Span.ofPred (fun x => x ∈ R ∧ π x ∈ T)
-    ⟨zero_mem _,by rw [a.zero]; exact T.zero_mem⟩ (by
-      rintro _ _ ⟨x,h⟩ ⟨y,k⟩
-      exact ⟨sub_mem x y,by rw [a.sub x y]; exact T.sub_mem h k⟩)
-  have m x : x ∈ S ↔ x ∈ R ∧ π x ∈ T := Span.mem_ofPred
-  refine ⟨S,⟨Span.one_le.mpr ((m _).mpr
-    ⟨a.box.one_mem,by rw [a.one]; exact T.one_mem⟩), Span.mul_le.mpr ?_⟩,m⟩
-  simp only [m]
-  rintro _ _ ⟨x,h⟩ ⟨y,k⟩
-  exact ⟨a.box.mul_mem x y,by rw [a.mul x y]; exact T.mul_mem h k⟩
+  simpa only [Subring.mem_comap, hom_apply, Subtype.coe_mk, exists_prop] using
+    a.box.subring_span (T.comap a.hom)
 
 end OAI.NumberTheory.RankCircuits.XL.Silk

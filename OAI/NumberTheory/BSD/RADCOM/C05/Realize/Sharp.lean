@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Spectator
 
@@ -16,8 +17,9 @@ Reductions: general case to matrix kernels with nonzero probe.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 open scoped Classical
@@ -25,7 +27,6 @@ open scoped Classical
 variable {s : Finset ℕ} {l : Loc} {F : Face} {d e : Drum}
 
 namespace Patch
-
 
 lemma first_glass :
     (P.glass F).h (d.pencil W l).fst =
@@ -80,8 +81,9 @@ end Patch
 namespace Experiment
 
 variable {E : Experiment W G}
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma chi_zero (hz : E.q = 0) (w : W.Valid E.r A) (nn : 0 ≤ A.quad E.x)
@@ -146,11 +148,12 @@ end Experiment
 
 namespace Experiment
 
-/-- Sharpness at a width. Any prescribed tolerance is met eventually
-by a single competitor, possibly at a further stabilization. -/
+/--
+Sharpness at a width. Any prescribed tolerance is met eventually
+by a single competitor, possibly at a further stabilization.
+-/
 def Sharp (E : Experiment W G) (A : HMat ℕ) (i : G.Tree W) (P : Patch W) : Prop :=
-  ∀ ⦃ε : ℝ⦄, 0 < ε →
-    ∃ j ≥ i, ∃ u, P.Sub j.axes u ∧ ∀ᶠ n in atTop, E.miss j P u A n < ε
+  ∀ ⦃ε : ℝ⦄, 0 < ε → ∃ j ≥ i, ∃ u, P.Sub j.axes u ∧ ∀ᶠ n in atTop, E.miss j P u A n < ε
 
 variable {E : Experiment W G}
 
@@ -165,8 +168,9 @@ lemma sharp_bottom (p : P.Valid i.axes) (z : ∀ᶠ n in atTop, E.h i P A n = 0)
   filter_upwards [z] with n hn
   rwa [miss_lo, hn]
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma sharp_zero (hz : E.q = 0) (p : P.Valid i.axes) (w : W.Valid E.r A) :

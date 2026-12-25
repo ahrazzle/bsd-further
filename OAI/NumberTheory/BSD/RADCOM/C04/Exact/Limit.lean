@@ -36,14 +36,13 @@ structure RFPackage where
   [total : functor.Total]
   [pp : functor.PP]
   [lp : functor.LengthPreserving]
-  cover (l : functor.UPLink) :
-    L.Cover (fun i => W.rf (l.src i)) (V.rf l.tgt)
-  arr {l m : functor.UPLink} {f g} (h : l.Arr m f g) (j : SlotV) :
-    ((cover l).pt j).Arr ((cover m).pt j)
-      (fun i => (W.vertex P j).arr (f i)) ((V.vertex P j).arr g)
-  surj {X : ι → (W.R P).Ob} {Y : (V.R P).Ob}
-      (a : L.Cover (fun i => W.rf (X i)) (V.rf Y)) :
-    ∃ b : functor.Bind X Y, cover b.link = a
+  cover (l : functor.UPLink) : L.Cover (fun i => W.rf (l.src i)) (V.rf l.tgt)
+  arr {l m : functor.UPLink} {f g} (h : l.Arr m f g) (j : SlotV)
+    : ((cover l).pt j).Arr ((cover m).pt j)
+      (fun i => (W.vertex P j).arr (f i))
+      ((V.vertex P j).arr g)
+  surj {X : ι → (W.R P).Ob} {Y : (V.R P).Ob} (a : L.Cover (fun i => W.rf (X i)) (V.rf Y))
+    : ∃ b : functor.Bind X Y, cover b.link = a
 
 class RFRegular : Prop where
   pack : Nonempty (L.RFPackage P)
@@ -56,8 +55,7 @@ namespace Coh.Limit
 
 def rfPackage : L.RFPackage P := Classical.choice RFRegular.pack
 
-def rf : (UP U (fun _ => W.R P)).Map (V.R P) :=
-  (L.rfPackage P).functor
+def rf : (UP U (fun _ => W.R P)).Map (V.R P) := (L.rfPackage P).functor
 
 instance : (L.rf P).Total := (L.rfPackage P).total
 instance : (L.rf P).PP := (L.rfPackage P).pp
@@ -68,8 +66,7 @@ end Coh.Limit
 namespace Sheet.Map.UPLink
 variable {L P}
 
-def coverRF (l : (L.rf P).UPLink) :
-    L.Cover (fun i => W.rf (l.src i)) (V.rf l.tgt) :=
+def coverRF (l : (L.rf P).UPLink) : L.Cover (fun i => W.rf (l.src i)) (V.rf l.tgt) :=
   (L.rfPackage P).cover l
 
 variable (l : (L.rf P).UPLink)
@@ -102,8 +99,7 @@ end Sheet.Map.UPLink
 
 namespace Coh.Limit
 
-def rfSquare (j : SlotV) :
-    UP.Square id (L.rf P) L.g (fun _ => W.gv P j) (V.gv P j) where
+def rfSquare (j : SlotV) : UP.Square id (L.rf P) L.g (fun _ => W.gv P j) (V.gv P j) where
   tendsto := Filter.tendsto_id
   bind l := (l.coverRF.bind j).bind
   natural h := (h.vertex j).eta
@@ -111,8 +107,7 @@ def rfSquare (j : SlotV) :
 @[simp] lemma rfSquare_send (j) (l : (L.rf P).UPLink) :
     (L.rfSquare P j).send l = (l.vertex j).g := rfl
 
-variable {P} {X : ι → (W.R P).Ob} {Y : (V.R P).Ob}
-  (a : L.Cover (fun i => W.rf (X i)) (V.rf Y))
+variable {P} {X : ι → (W.R P).Ob} {Y : (V.R P).Ob} (a : L.Cover (fun i => W.rf (X i)) (V.rf Y))
 
 include a
 

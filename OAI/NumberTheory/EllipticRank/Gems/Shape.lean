@@ -31,11 +31,13 @@ instance (g : Grid) : NeZero g.m := ⟨ne_of_gt (lt_trans Nat.zero_lt_one g.m_bi
 abbrev Grid.R (g : Grid) := ZMod g.m
 abbrev Grid.𝕜 (g : Grid) := g.C → ℤ
 
-/-- A finite family of slots, each with a cell. The (single-layer)
+/--
+A finite family of slots, each with a cell. The (single-layer)
 signal group is abstract so finite products can use literal tuples;
 it is equipped with coordinates indexed by slots.
 Shape mappings are plain linear maps for the ring of integer-valued
-functions on cells, i.e. additive maps respecting the cells. -/
+functions on cells, i.e. additive maps respecting the cells.
+-/
 structure Shape (g : Grid) where
   slot : Type
   [finite : Finite slot]
@@ -51,7 +53,8 @@ attribute [instance] Shape.finite Shape.add Shape.mod
 variable {g : Grid}
 
 /-- Tag a group by a cell (for coherent instance search). -/
-@[ext] structure Layer {C : Type} (c : C) (A : Type) where
+@[ext]
+structure Layer {C : Type} (c : C) (A : Type) where
   val : A
 
 namespace Layer
@@ -72,8 +75,8 @@ instance : Module (C → ℤ) (Layer c A) := Module.compHom _ (Pi.evalRingHom _ 
 variable {c A}
 theorem smul_def (r : C → ℤ) (x : Layer c A) : r • x = r c • x := rfl
 
-@[simp] theorem get_smul (r : C → ℤ) (x : Layer c A) :
-    get c A (r • x) = r c • get c A x := by
+@[simp]
+theorem get_smul (r : C → ℤ) (x : Layer c A) : get c A (r • x) = r c • get c A x := by
   rw [smul_def, map_zsmul]
 
 end Layer
@@ -104,8 +107,9 @@ abbrev prod (α β : Shape g) : Shape g where
   slot := α.slot ⊕ β.slot
   cell := Sum.elim α.cell β.cell
   Sig := α.Sig × β.Sig
-  coord := (α.coord.prodCongr β.coord).trans
-    (LinearEquiv.sumPiEquivProdPi ℤ _ _ (fun _ => g.R)).symm.toAddEquiv
+  coord :=
+    (α.coord.prodCongr β.coord).trans
+      (LinearEquiv.sumPiEquivProdPi ℤ _ _ (fun _ => g.R)).symm.toAddEquiv
   coord_smul r x s := by
     cases s with
     | inl t => exact α.coord_smul r x.1 t
@@ -116,8 +120,9 @@ abbrev pi {ι : Type} [Finite ι] (α : ι → Shape g) : Shape g where
   slot := (i : ι) × (α i).slot
   cell s := (α s.1).cell s.2
   Sig := (i : ι) → (α i).Sig
-  coord := (AddEquiv.piCongrRight fun i => (α i).coord).trans
-    (LinearEquiv.piCurry ℤ (fun _ _ => g.R)).symm.toAddEquiv
+  coord :=
+    (AddEquiv.piCongrRight fun i => (α i).coord).trans
+      (LinearEquiv.piCurry ℤ (fun _ _ => g.R)).symm.toAddEquiv
   coord_smul r x s := (α s.1).coord_smul r (x s.1) s.2
 
 /-- Shape volume. -/
@@ -125,17 +130,18 @@ def vol (α : Shape g) : ℝ := ∑ᶠ s, g.mass (α.cell s)
 
 theorem vol_nonneg (α : Shape g) : 0 ≤ α.vol := finsum_nonneg fun _ => g.mass_nonneg _
 
-@[simp] theorem vol_empty : (empty g).vol = 0 := by
-  simp [vol, finsum_eq_sum_of_fintype]
+@[simp]
+theorem vol_empty : (empty g).vol = 0 := by simp [vol, finsum_eq_sum_of_fintype]
 
-@[simp] theorem vol_prod (α β : Shape g) : (α.prod β).vol = α.vol + β.vol := by
+@[simp]
+theorem vol_prod (α β : Shape g) : (α.prod β).vol = α.vol + β.vol := by
   let := Fintype.ofFinite α.slot
   let := Fintype.ofFinite β.slot
   simp only [vol, finsum_eq_sum_of_fintype]
   exact Fintype.sum_sum_type _
 
-@[simp] theorem vol_pi {ι : Type} [Finite ι] (α : ι → Shape g) :
-    (pi α).vol = ∑ᶠ i, (α i).vol := by
+@[simp]
+theorem vol_pi {ι : Type} [Finite ι] (α : ι → Shape g) : (pi α).vol = ∑ᶠ i, (α i).vol := by
   let := Fintype.ofFinite ι
   let := fun i => Fintype.ofFinite (α i).slot
   simp only [vol, finsum_eq_sum_of_fintype]
@@ -143,8 +149,7 @@ theorem vol_nonneg (α : Shape g) : 0 ≤ α.vol := finsum_nonneg fun _ => g.mas
 
 variable {α β : Shape g}
 
-theorem vol_eq (e : α.slot ≃ β.slot) (h : ∀ s, β.cell (e s) = α.cell s) :
-    α.vol = β.vol :=
+theorem vol_eq (e : α.slot ≃ β.slot) (h : ∀ s, β.cell (e s) = α.cell s) : α.vol = β.vol :=
   (finsum_congr fun s => congrArg g.mass (h s).symm).trans
     (finsum_comp_equiv e (f := fun s => g.mass (β.cell s)))
 
@@ -165,55 +170,56 @@ structure Code (g : Grid) where
 
 def Code.shape (c : Code g) : Shape g := of g c.cell
 
-def code (α : Shape g) : Code g :=
-  ⟨_, fun i => α.cell ((Finite.equivFin _).symm i)⟩
+def code (α : Shape g) : Code g := ⟨_, fun i => α.cell ((Finite.equivFin _).symm i)⟩
 
-def codeIso (α : Shape g) : α.Iso α.code.shape :=
-  (iso (Finite.equivFin _).symm (fun _ => rfl)).symm
+def codeIso (α : Shape g) : α.Iso α.code.shape := (iso (Finite.equivFin _).symm (fun _ => rfl)).symm
 
-@[simp] theorem vol_code (α : Shape g) : α.code.shape.vol = α.vol :=
+@[simp]
+theorem vol_code (α : Shape g) : α.code.shape.vol = α.vol :=
   vol_eq (Finite.equivFin _).symm (fun _ => rfl)
 
-theorem card_le (f : α.Hom β) (hf : Function.Injective f) (c : g.C) :
-    Nat.card {s // α.cell s = c} ≤ Nat.card {s // β.cell s = c} := by
-  classical
-  let X := {s // α.cell s = c} → g.R
-  let Y := {s // β.cell s = c} → g.R
-  let input (x : X) : α.Sig := α.coord.symm fun s =>
-    if h : α.cell s = c then x ⟨s, h⟩ else 0
-  have recov (x : X) (s : {s // α.cell s = c}) :
-      α.coord (input x) s.val = x s := by simp [input, s.2]
-  let send (x : X) : Y := fun s => β.coord (f (input x)) s
-  let r : g.𝕜 := fun c' => if c' = c then 1 else 0
-  have cut (x : X) : r • input x = input x := by
-    apply α.coord.injective
-    funext s
-    by_cases h : α.cell s = c <;> simp [coord_smul, input, r, h]
-  have key : Function.Injective send := by
-    intro x y h
-    have H : input x = input y := by
-      apply hf
-      rw [← cut x, ← cut y, map_smul, map_smul]
-      apply β.coord.injective
+open scoped Classical in
+/--
+The signals living on cell `c`, i.e. those fixed by the indicator function of `c`,
+are arbitrary labelings of the slots of `c`. So their number determines the number of slots.
+-/
+theorem card_fixed (α : Shape g) (c : g.C) :
+    Nat.card {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} =
+      g.m ^ Nat.card {s // α.cell s = c} := by
+  let restrict : {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} ≃
+      ({s // α.cell s = c} → g.R) := {
+    toFun x s := α.coord x.val s
+    invFun y := ⟨α.coord.symm fun s => if h : α.cell s = c then y ⟨s, h⟩ else 0, by
+      apply α.coord.injective
       funext s
-      rw [coord_smul, coord_smul]
-      by_cases hs : β.cell s = c
-      · exact congrArg (_ • ·) (congrFun h ⟨s,hs⟩)
-      · simp [r, hs]
-    funext s
-    rw [← recov x s, ← recov y s, H]
-  apply (Nat.pow_le_pow_iff_right g.m_big).mp
-  simpa only [X, Y, Grid.R, Nat.card_fun, Nat.card_eq_fintype_card, ZMod.card]
-    using Nat.card_le_card_of_injective send key
+      by_cases h : α.cell s = c <;> simp [coord_smul, h]⟩
+    left_inv x := by
+      apply Subtype.ext
+      apply α.coord.injective
+      funext s
+      by_cases h : α.cell s = c
+      · simp [h]
+      · -- A fixed signal vanishes off `c`.
+        rw [← x.property]
+        simp [coord_smul, h]
+    right_inv y := by
+      funext s
+      simp [s.property]
+  }
+  rw [Nat.card_congr restrict, Nat.card_fun, Nat.card_zmod]
 
 /-- Isomorphic shapes have the same number of slots of each color. -/
-theorem relabel_of_iso (e : α.Iso β) :
-    ∃ i : α.slot ≃ β.slot, ∀ s, β.cell (i s) = α.cell s := by
-  let r (c : g.C) : {s // α.cell s = c} ≃ {s // β.cell s = c} :=
-    (Finite.equivFin _).trans <| (finCongr (le_antisymm
-      (card_le e.toLinearMap e.injective c)
-      (card_le e.symm.toLinearMap e.symm.injective c))).trans (Finite.equivFin _).symm
-  exact ⟨_, Equiv.ofFiberEquiv_map r⟩
+theorem relabel_of_iso (e : α.Iso β) : ∃ i : α.slot ≃ β.slot, ∀ s, β.cell (i s) = α.cell s := by
+  classical
+  -- A linear isomorphism matches the signals fixed by any given scalar.
+  have fixed (c : g.C) : {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} ≃
+      {y : β.Sig // (Pi.single c 1 : g.𝕜) • y = y} :=
+    e.toEquiv.subtypeEquiv fun x => by
+      simp [← map_smul]
+  have count (c : g.C) : Nat.card {s // α.cell s = c} = Nat.card {s // β.cell s = c} :=
+    Nat.pow_right_injective g.m_big <| by
+      simpa only [card_fixed] using Nat.card_congr (fixed c)
+  exact ⟨_, Equiv.ofFiberEquiv_map fun c => (Finite.card_eq.mp (count c)).some⟩
 
 theorem vol_eq_of_iso (e : α.Iso β) : α.vol = β.vol := by
   obtain ⟨i, hi⟩ := relabel_of_iso e

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Roll
@@ -21,10 +22,10 @@ namespace Prism
 
 open Polynomial
 
-abbrev Index (n : ℕ) := Fin (n+1)
+abbrev Index (n : ℕ) := Fin (n + 1)
 variable {n : ℕ}
 
-def mono (i : Index n) (x y : ℂ) : ℂ := x^i.val * y^(n-i.val)
+def mono (i : Index n) (x y : ℂ) : ℂ := x ^ i.val * y ^ (n - i.val)
 
 lemma mono_one (i : Index n) (x : ℂ) : mono i x 1 = x ^ i.val := by simp [mono]
 
@@ -33,10 +34,9 @@ lemma mono_scale (i : Index n) (z x y : ℂ) : mono i (z*x) (z*y) = z^n * mono i
     Nat.add_sub_of_le (show i.val ≤ n by omega)]
 
 def coeffPoly (n j : ℕ) (a b c d : ℂ) : Polynomial ℂ :=
-  (C a * X + C c)^j * (C b * X + C d)^(n-j)
+  (C a * X + C c) ^ j * (C b * X + C d) ^ (n - j)
 
-def grid (i j : Index n) (a b c d : ℂ) : ℂ :=
-  (coeffPoly n j a b c d).coeff i
+def grid (i j : Index n) (a b c d : ℂ) : ℂ := (coeffPoly n j a b c d).coeff i
 
 lemma coeffPoly_degree {j : ℕ} (h : j ≤ n) (a b c d : ℂ) :
     (coeffPoly n j a b c d).natDegree ≤ n := by

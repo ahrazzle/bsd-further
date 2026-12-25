@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Model
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SymSpan
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Square
+import OAI.NumberTheory.BSD.RADCOM.EC.H.TwistExtension
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Lift
@@ -16,35 +16,41 @@ open AG CategoryTheory C11EC Energy Filter
 
 variable {I : Type} [Fintype I] {ι : Type} [Fintype ι] [DecidableEq ι]
 
-@[expose] def sq (v : I → ℤ) := SymMat.sq (fun i => (v i : ℝ))
+@[expose]
+def sq (v : I → ℤ) := SymMat.sq (fun i => (v i : ℝ))
 
-abbrev L (n : ℕ) (v : I → ℤ) : Line (mp I) :=
-  (curveL n).pull (row 0 v)
+abbrev L (n : ℕ) (v : I → ℤ) : Line (mp I) := (curveL n).pull (row 0 v)
 
 variable [DecidableEq I]
 
 abbrev e (i : I) : I → ℤ := Pi.single i 1
 
 structure Weight (I : Type) [Fintype I] [DecidableEq I] where
-  D {ι : Type} [Fintype ι] [DecidableEq ι] {U : Bundle (mp I) ι} :
-    Embed U → SymMat I
+  D {ι : Type} [Fintype ι] [DecidableEq ι] {U : Bundle (mp I) ι} : Embed U → SymMat I
   dir : (I → ℤ) → Prop
   basis (i) : dir (e i)
   shear (i) : ∃ j, i ≠ j ∧ dir (e i + e j) ∧ dir (e i + Pi.single j 2)
-  compare {ι : Type} [Fintype ι] [DecidableEq ι] {U V : Bundle (mp I) ι}
-    (A : Embed U) (B : Embed V) {f : Matrix ι ι (mp I).Fn} :
-    f ∈ U.hom V → IsUnit f →
-    (∃ C : Matrix B.α A.α KB, B.j * f = scalar (mp I) C * A.j) → D A ≤ D B
-  change {ι : Type} [Fintype ι] [DecidableEq ι] {U : Bundle (mp I) ι}
-    (A : Embed U) {n : ℕ} (r : Powers n) {v : I → ℤ} :
-    dir v → D A - D (r.twist (row 0 v) A) ∈ ℝ ∙ sq v
+  compare
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    {U V : Bundle (mp I) ι} (A : Embed U) (B : Embed V)
+    {f : Matrix ι ι (mp I).Fn}
+    : f ∈ U.hom V → IsUnit f → (∃ C : Matrix B.α A.α KB, B.j * f = scalar (mp I) C * A.j)
+      → D A ≤ D B
+  change
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    {U : Bundle (mp I) ι} (A : Embed U)
+    {n : ℕ} (r : Powers n)
+    {v : I → ℤ}
+    : dir v → D A - D (r.twist (row 0 v) A) ∈ ℝ ∙ sq v
 
 namespace Weight
 
 variable (w : Weight I) {U V : Bundle (mp I) ι}
 
 section Iter
-variable {n : ℕ} (r : Powers n) (d : I → I → ℤ) (hd : ∀ i, w.dir (d i))
+variable
+  {n : ℕ} (r : Powers n)
+  (d : I → I → ℤ) (hd : ∀ i, w.dir (d i))
   (m : SymMat I →ₗ[ℝ] ℝ) (hm : ∀ i, m (sq (d i)) = 0)
 
 include r hd hm
@@ -66,7 +72,7 @@ private lemma iter (A : Embed U) (t : Finset I) :
     · rw [Finset.prod_insert hi]
       exact mul_gen (hgen s) (r.twist_gen _ B _)
 
-variable [AmpleFacts] [IsIso (axes (fun i => row 0 (d i)))]
+variable [IsIso (axes (fun i => row 0 (d i)))]
 
 private lemma whole (A : Embed U) :
     let H := n • boxL (fun i => row 0 (d i))
@@ -82,16 +88,16 @@ private lemma whole (A : Embed U) :
   obtain ⟨B,hB,hgen⟩ := it
   refine ⟨B,hB, ?_⟩
   change (n • boxL (fun i => row 0 (d i))).sects.restrictScalars KB ≤ gen A.j B.j
-  rw [AmpleFacts.span, Submodule.span_le]
+  rw [box_span, Submodule.span_le]
   rintro _ ⟨s,rfl⟩
   exact hgen s
 
 omit r in
 private lemma read_eq (A B : Embed U) :
     m (w.D A) = m (w.D B) := by
-  obtain ⟨n,hA,hB⟩ := ((AmpleFacts.extend (fun i => row 0 (d i))
+  obtain ⟨n,hA,hB⟩ := (((polar (fun i => row 0 (d i))).eventually_extend
     (.free _ Unit) A.mem A.mono).and
-    (AmpleFacts.extend (fun i => row 0 (d i)) (.free _ Unit) B.mem B.mono)).exists
+    ((polar (fun i => row 0 (d i))).eventually_extend (.free _ Unit) B.mem B.mono)).exists
   obtain ⟨r⟩ := powers_exists n
   obtain ⟨A',hA',gA⟩ := w.whole r d hd m hm A
   obtain ⟨B',hB',gB⟩ := w.whole r d hd m hm B
@@ -142,8 +148,6 @@ private lemma axes_shear {i j : I} (h : i ≠ j) :
         sub_add_cancel]
     next hki => rw [row_axis, axes_axis, ite_eq_right hki]
 
-variable [AmpleFacts]
-
 theorem unique (A B : Embed U) : w.D A = w.D B := by
   have off {i j : I} (h : i ≠ j) : entry i j (w.D A) = entry i j (w.D B) := by
     have := axes_e (I := I)
@@ -157,7 +161,7 @@ theorem unique (A B : Embed U) : w.D A = w.D B := by
   by_cases h : i = j
   · subst j
     change entry i i (w.D A) = entry i i (w.D B)
-    obtain ⟨j,hij,hd,_⟩ := w.shear i
+    obtain ⟨j, hij, hd, _⟩ := w.shear i
     have := axes_shear hij
     have h : (entry i i - entry i j) (w.D A) = (entry i i - entry i j) (w.D B) := by
       refine w.read_eq (fun k => if k = i then e i + e j else e k) ?_ _ ?_ A B
@@ -198,8 +202,7 @@ lemma val_iso {f : Matrix ι ι (mp I).Fn} (hf : f ∈ U.hom V) (hu : IsUnit f) 
       hv ⟨h.some.pre hi (.of_unit iu)⟩
     rw [val, val, dite_eq_right hv, dite_eq_right hn]
 
-def diff (U : Bundle (mp I) ι) (n : ℕ) (v : I → ℤ) :=
-  w.val U - w.val (U.twist (-L n v))
+def diff (U : Bundle (mp I) ι) (n : ℕ) (v : I → ℤ) := w.val U - w.val (U.twist (- L n v))
 
 lemma diff_iso {f : Matrix ι ι (mp I).Fn} (hf : f ∈ U.hom V) (hu : IsUnit f)
     (n : ℕ) (v : I → ℤ) :
@@ -244,7 +247,6 @@ lemma diff_transport (H K : Line (mp I)) {s : (mp I).Fn} (hs : s ∈ (K-H).sects
   rw [Algebra.smul_def, mul_one]
   exact hu.map _
 
-omit [AmpleFacts] in
 private lemma square (n : ℕ) (i j : I) :
     let V := L n (e i)
     let W := L n (e i + Pi.single j 2)
@@ -299,10 +301,9 @@ lemma second (A : Embed U) (n : ℕ) (i : I) :
     (w.mixed B n i hu hij h₁).trans <|
     w.mixed A n i hu hij h₁
 
-theorem pencil (A : Embed U) (n : ℕ) (i : I) :
-    let H := -L n (e i)
-    w.val (U.twist H) + w.val (U.twist H) =
-      w.val ((U.twist H).twist H) + w.val U := by
+theorem pencil (A : Embed U) (n : ℕ) (i : I)
+    : let H := - L n (e i)
+      w.val (U.twist H) + w.val (U.twist H) = w.val ((U.twist H).twist H) + w.val U := by
   have h := w.second A n i
   unfold diff at h
   rw [sub_eq_sub_iff_add_eq_add] at h

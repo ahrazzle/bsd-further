@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Voice
 public import OAI.NumberTheory.EllipticRank.FQ.Qualified
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Qualified
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank
 open Gems OAI.NumberTheory.RankCircuits Flow NSA
-set_option synthInstance.maxSize 4096
 
 namespace FQ.Frame.Valid
 

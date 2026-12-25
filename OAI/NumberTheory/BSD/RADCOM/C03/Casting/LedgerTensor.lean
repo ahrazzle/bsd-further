@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.ChipTensor
@@ -20,14 +21,13 @@ variable {c : Loom} {X Y Z : Shape c} {a b d : c.g.G}
 
 namespace Ledger
 
-abbrev Bin (X Y : Shape c) :=
-  ∀ a b d : c.g.G, a*b=d → Chip c.S (c.g.R d) (X.Slot a × Y.Slot b)
+abbrev Bin (X Y : Shape c) := ∀ a b d : c.g.G, a * b = d → Chip c.S (c.g.R d) (X.Slot a × Y.Slot b)
 
-def Packed (f : Bin X Y) (x : Ledger (X*Y)) :=
-  ∀ ⦃a b d⦄ (h : a*b=d), Chip.Part (X.cat Y h) (f a b d h) (x d)
+def Packed (f : Bin X Y) (x : Ledger (X * Y)) :=
+  ∀ ⦃a b d⦄ (h : a * b = d), Chip.Part (X.cat Y h) (f a b d h) (x d)
 
 namespace Packed
-variable {f g : Bin X Y} {x y : Ledger (X*Y)}
+variable {f g : Bin X Y} {x y : Ledger (X * Y)}
 
 lemma unique (p : Packed f x) (q : Packed f y) : x = y := by
   apply Ledger.ext
@@ -87,16 +87,16 @@ end Packed
 
 variable [Cell.ExactTheory]
 
-def assemble (f : Bin X Y) : Ledger (X*Y) :=
+def assemble (f : Bin X Y) : Ledger (X * Y) :=
   mk fun d => Chip.pack (X.divides Y d) (fun p => f _ _ _ p.2)
 
 lemma packed (f : Bin X Y) : Packed f (assemble f) :=
   fun a b d h => Chip.part_pack (X.divides Y d) (fun p => f _ _ _ p.2) ⟨(a,b),h⟩
 
-def right (x : Ledger X) (Y : Shape c) : Ledger (X*Y) :=
+def right (x : Ledger X) (Y : Shape c) : Ledger (X * Y) :=
   assemble fun a b _ h => Chip.right (c.g.zip h) (Y.Slot b) (x a)
 
-def left (X : Shape c) (y : Ledger Y) : Ledger (X*Y) :=
+def left (X : Shape c) (y : Ledger Y) : Ledger (X * Y) :=
   assemble fun a b _ h => Chip.left (c.g.zip h) (X.Slot a) (y b)
 
 lemma packed_right (x : Ledger X) (Y : Shape c) :
@@ -129,14 +129,14 @@ lemma len_grid (x : Ledger X) (y : Ledger Y) :
   ((packed_right x Y).inf (packed_left X y)).tally_len.same
     ((tally_len x).mul (tally_len y)) (fun _ => Chip.mass_grid ..)
 
-theorem grid [Stage.GridTheory] (u : Palette X) (v : Palette Y)
-    {x : Ledger X} {y : Ledger Y} (hx : x.Reg) (hy : y.Reg) :
-    let d := deg (Palette.tensor u v)
-    let s := right x Y
-    let t := left X y
-    (s ⊓ t).Reg ∧
-    d (s ⊓ t) = deg u x * len y + len x * deg v y ∧
-    d (s ⊔ t) = d s + d t - d (s ⊓ t) := by
+theorem grid
+    (u : Palette X) (v : Palette Y)
+    {x : Ledger X} {y : Ledger Y} (hx : x.Reg) (hy : y.Reg)
+    : let d := deg (Palette.tensor u v)
+      let s := right x Y
+      let t := left X y
+      (s ⊓ t).Reg ∧ d (s ⊓ t) = deg u x * len y + len x * deg v y
+        ∧ d (s ⊔ t) = d s + d t - d (s ⊓ t) := by
   have p := packed_right x Y
   have q := packed_left X y
   have hp := p.reg fun _ _ _ _ => (hx _).right _
@@ -145,12 +145,13 @@ theorem grid [Stage.GridTheory] (u : Palette X) (v : Palette Y)
   have hs : (right x Y ⊔ left X y).Reg := fun _ => (hp _).sup (hq _)
   have ti := (p.inf q).tally_deg hi u v
   have g (a b) := Chip.deg_grid (c.g.zip rfl) c.robust (u a) (v b) (hx a) (hy b)
-  exact ⟨hi,
+  exact ⟨
+    hi,
     ti.same (((tally_deg u x).mul (tally_len y)).add ((tally_len x).mul (tally_deg v y)))
       (fun i => (g i.1 i.2).1),
-    ((p.sup q).tally_deg hs u v).same
-      (((p.tally_deg hp u v).add (q.tally_deg hq u v)).sub ti)
-      (fun i => (g i.1 i.2).2)⟩
+    ((p.sup q).tally_deg hs u v).same (((p.tally_deg hp u v).add (q.tally_deg hq u v)).sub ti)
+      (fun i => (g i.1 i.2).2)
+  ⟩
 
 end Ledger
 end OAI.NumberTheory.BSD.RADCOM.C03.Casting

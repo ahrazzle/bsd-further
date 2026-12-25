@@ -26,8 +26,8 @@ namespace Map
 
 variable (F : W.Map V)
 
-theorem loss_cut {B : W.G.Ob} (hle : ∀ i, p.tgt i ≤ B.full) (hx : X ≤ B.full) :
-    (p.map F.g.cut).loss (F.g.cut X) = p.loss X := by
+theorem loss_cut {B : W.G.Ob} (hle : ∀ i, p.tgt i ≤ B.full) (hx : X ≤ B.full)
+    : (p.map F.g.cut).loss (F.g.cut X) = p.loss X := by
   unfold Pens.loss
   apply Finset.sum_congr rfl
   intro i _
@@ -40,15 +40,8 @@ namespace Strong
 
 variable (F : W.Strong V)
 
-theorem hmap (ha : W.Bundle A) : (W.D A).HMap (V.D (F.c.ob A)) F.g.cut where
-  reg := F.reg
-  deg := F.deg
-  length hx := F.len_cut (show W.Reg A _ from hx).le
-  H := F.H ha
-
-theorem hmap_penalize (ha : W.Bundle A) (hp : p.Nonneg)
-    (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full) :
-    ((W.D A).penalize p).HMap ((V.D (F.c.ob A)).penalize (p.map F.g.cut)) F.g.cut where
+theorem hmap_penalize (ha : W.Bundle A) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
+    : ((W.D A).penalize p).HMap ((V.D (F.c.ob A)).penalize (p.map F.g.cut)) F.g.cut where
   reg := F.reg
   deg hx := congrArg₂ (· - ·) (F.deg hx) (F.loss_cut hle (show W.Reg A _ from hx).le)
   length hx := F.len_cut (show W.Reg A _ from hx).le
@@ -56,18 +49,13 @@ theorem hmap_penalize (ha : W.Bundle A) (hp : p.Nonneg)
     funext s
     simpa only [Deg.P, neg_neg] using F.P ha hp hle (-s)
 
-theorem popt (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
-    (hx : (W.D A).POpt p t X) :
-    (V.D (F.c.ob A)).POpt (p.map F.g.cut) t (F.g.cut X) := by
+theorem popt (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full) (hx : (W.D A).POpt p t X)
+    : (V.D (F.c.ob A)).POpt (p.map F.g.cut) t (F.g.cut X) := by
   have ha := (show W.Reg A X from hx.1).bundle
   rw [Deg.popt_iff_opt] at hx ⊢
   exact (F.hmap_penalize ha hp hle).opt hx
 
 variable [W.Metric] [V.Metric]
-
-theorem hi (ha : W.Bundle A) (t : ℝ) :
-    V.hi (F.c.ob A) t = F.g.cut (W.hi A t) :=
-  (F.hmap ha).hi ha.good.closedLaw (F.bundle ha).good.closedLaw t
 
 end Strong
 end OAI.NumberTheory.BSD.RADCOM.Coh

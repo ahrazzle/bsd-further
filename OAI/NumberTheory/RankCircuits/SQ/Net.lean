@@ -8,14 +8,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Travel
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {z : Station} (k : Setup z)
 
@@ -85,9 +82,6 @@ theorem _root_.OAI.NumberTheory.RankCircuits.HX.Obj.Flag.On.mod_cut_of_upper
   rw [Grain.mass_eq] at mi
   rtrop only [mi, hw i, mb, lo, hi]
 
-variable [Soundness]
-
-omit [Soundness] in
 theorem mod_tax {s : Slot} {m : Scale} (h : s.Mod m) : m.Mod (k.tax s) := by xtrop only [h]
 
 theorem paidFlag_of_on {s : Slot} (hs : s.Good k.f) {T : Grain z.G}
@@ -97,8 +91,7 @@ theorem paidFlag_of_on {s : Slot} (hs : s.Good k.f) {T : Grain z.G}
   refine ⟨h.within.fits lo hi, fun t => ?_⟩
   have tx : k.f.Mod (k.tax s) := k.mod_tax (by trop only [hs])
   have upper (V) : (k.body s 0).d V ≤ z.G.res (k.tax s+1) := by
-    open scoped Foam in foam only [tx]
-    trop only [k.body_upper hs k.f.mod_zero V]
+    rtrop only [tx, k.body_upper hs k.f.mod_zero V]
   exact h.mod_cut_of_upper lo hi width (fun V => (k.body s 0).d V)
     (k.paid_bot s) (k.paid_top hs) upper (by rtrop only [tx]) m t
 

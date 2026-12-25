@@ -14,13 +14,14 @@ open TopologicalSpace
 namespace Label
 
 /-- The labels jointly satisfy the equation `L * M = N`. Use for measurable multiplication. -/
-def IsProd {R G : Type*} [Ring R] [MetricSpace R] [Mul G] [MeasurableSpace G]
-    (L M N : Label R G) : Prop :=
+def IsProd {R G : Type*} [Ring R] [MetricSpace R] [Mul G] [MeasurableSpace G] (L M N : Label R G)
+    : Prop :=
   ∃ J : Label R (G × G), J.fst = L ∧ J.snd = M ∧ J.map (fun x => x.1 * x.2) = N
 
 /-- Label of inverses. Use for measurable inversion. -/
-def inv {R G : Type*} [Ring R] [MetricSpace R] [Inv G] [MeasurableSpace G]
-    (L : Label R G) : Label R G := L.map (fun x => x⁻¹)
+def inv {R G : Type*} [Ring R] [MetricSpace R] [Inv G] [MeasurableSpace G] (L : Label R G)
+    : Label R G :=
+  L.map (fun x => x⁻¹)
 
 section
 variable {R G : Type*} [Ring R] [MetricSpace R] [MeasurableSpace G]
@@ -38,20 +39,25 @@ theorem IsProd.commutes_right [Mul G] (h : IsProd L M N) : M.Commutes N := by
   obtain ⟨J, -, rfl, rfl⟩ := h
   exact J.commutes_map _ _
 
-theorem isProd_map [Mul G] [MeasurableMul₂ G] {α : Type*} [MeasurableSpace α]
-    (J : Label R α) {f g k : α → G} (hf : Measurable f) (hg : Measurable g)
-    (h : ∀ x, f x * g x = k x) :
-    IsProd (J.map f) (J.map g) (J.map k) :=
-  ⟨J.map (fun x => (f x, g x)),
-   J.map_map measurable_fst (hf.prodMk hg),
-   J.map_map measurable_snd (hf.prodMk hg),
-   (J.map_map measurable_mul (hf.prodMk hg)).trans (congrArg J.map (funext h))⟩
+theorem isProd_map
+    [Mul G] [MeasurableMul₂ G]
+    {α : Type*} [MeasurableSpace α]
+    (J : Label R α)
+    {f g k : α → G} (hf : Measurable f) (hg : Measurable g) (h : ∀ x, f x * g x = k x)
+    : IsProd (J.map f) (J.map g) (J.map k) := ⟨
+  J.map (fun x => (f x, g x)),
+  J.map_map measurable_fst (hf.prodMk hg),
+  J.map_map measurable_snd (hf.prodMk hg),
+  (J.map_map measurable_mul (hf.prodMk hg)).trans (congrArg J.map (funext h))
+⟩
 
-theorem IsProd.map [Mul G] [MeasurableMul₂ G] {H : Type*} [MeasurableSpace H]
-    [Mul H] [MeasurableMul₂ H] (h : IsProd L M N)
-    {f g k : G → H} (hf : Measurable f) (hg : Measurable g) (hk : Measurable k)
-    (he : ∀ x y, f x * g y = k (x * y)) :
-    IsProd (L.map f) (M.map g) (N.map k) := by
+theorem IsProd.map
+    [Mul G] [MeasurableMul₂ G]
+    {H : Type*} [MeasurableSpace H] [Mul H] [MeasurableMul₂ H]
+    (h : IsProd L M N)
+    {f g k : G → H}
+    (hf : Measurable f) (hg : Measurable g) (hk : Measurable k) (he : ∀ x y, f x * g y = k (x * y))
+    : IsProd (L.map f) (M.map g) (N.map k) := by
   obtain ⟨J, rfl, rfl, rfl⟩ := h
   rw [fst, snd, map_map _ hf measurable_fst, map_map _ hg measurable_snd,
     map_map _ hk measurable_mul]
@@ -87,41 +93,39 @@ variable {C : Sheet} [C.Length] [C.Ranked] [C.Tensor] {X Y Z : C.Ob}
 variable {G : Type*} [MeasurableSpace G]
 
 /-- Insert a spectator by tensoring between factors. -/
-def insertFactor [Nonempty G] (N : Label (X * Z).End G) (Y : C.Ob) :
-    Label (X * Y * Z).End G :=
+def insertFactor [Nonempty G] (N : Label (X * Z).End G) (Y : C.Ob) : Label (X * Y * Z).End G :=
   (N.tensorRight Y).push _ (X.id * Z.swap Y)
 
 variable [Group G]
 
 /-- The directed edge labels satisfy the cocycle equation `L₁₂ * M₂₃ = N₁₃`. -/
-def Triangle (L : Label (X * Y).End G) (M : Label (Y * Z).End G)
-    (N : Label (X * Z).End G) : Prop :=
+def Triangle (L : Label (X * Y).End G) (M : Label (Y * Z).End G) (N : Label (X * Z).End G) : Prop :=
   IsProd (L.tensorRight Z) ((M.tensorLeft X).rehost _) (N.insertFactor Y)
 
 /-- Cocycle condition. -/
-def IsCocycle (L : Label (X * X).End G) : Prop :=
-  L.Triangle L L
+def IsCocycle (L : Label (X * X).End G) : Prop := L.Triangle L L
 
 /-- `U` witnesses splitting of `L`: `U₁ * L₁₂ = U₂`. -/
 def Splits (L : Label (X * X).End G) (U : Label X.End G) : Prop :=
   IsProd (U.tensorRight X) L (U.tensorLeft X)
 
-theorem splits_iff [MeasurableMul₂ G] [MeasurableInv G]
-    (L : Label (X * X).End G) (U : Label X.End G) :
-    L.Splits U ↔ IsProd (U.tensorRight X).inv (U.tensorLeft X) L :=
+theorem splits_iff
+    [MeasurableMul₂ G] [MeasurableInv G] (L : Label (X * X).End G) (U : Label X.End G)
+    : L.Splits U ↔ IsProd (U.tensorRight X).inv (U.tensorLeft X) L :=
   isProd_inv_left_iff.symm
 
 end Label
 
 /-- Splitting and quantitative descent on a rank category with tensor. -/
 class Splitting (C : Sheet) [C.Length] [C.Ranked] [C.Tensor] [C.Rectangle] : Prop where
-  splits {G : Type} [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G]
-    [MetrizableSpace G] [MeasurableSpace G] [BorelSpace G] {X : C.Ob}
-    (h : 0 < X.rk) (L : Label (X * X).End G) (hL : L.IsCocycle) :
-    ∃ U : Label X.End G, L.Splits U
-  descent {X A : C.Ob} {u : C.Cut} (hu : u ≤ (X * A).full) :
-    ∃ v : C.Cut, v ≤ X.full ∧
-      dist u (v * A.full) * A.rk ≤
-        dist (u * A.full) ((X.id * A.swap A).map (u * A.full))
+  splits
+    {G : Type} [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G]
+    [MetrizableSpace G] [MeasurableSpace G] [BorelSpace G]
+    {X : C.Ob} (h : 0 < X.rk) (L : Label (X * X).End G) (hL : L.IsCocycle)
+    : ∃ U : Label X.End G, L.Splits U
+  descent {X A : C.Ob} {u : C.Cut} (hu : u ≤ (X * A).full)
+    : ∃ v : C.Cut,
+      v ≤ X.full
+        ∧ dist u (v * A.full) * A.rk ≤ dist (u * A.full) ((X.id * A.swap A).map (u * A.full))
 
 end OAI.NumberTheory.BSD.RADCOM

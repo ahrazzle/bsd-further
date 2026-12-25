@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Echo.Neutral
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -88,7 +86,7 @@ theorem grows (s : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) :
 theorem image_fits (a b) : (f.image a b).Fits m :=
   f.fits.map (viewer_surj z (pane a b)).cutMap
 
-theorem tiny (s : Shell p a b) (t : m.Tiny (fraction p a b)) :
+theorem tiny (s : Shell p a b) (t : m.Tiny (Square.Aperture.fraction p a b)) :
     f.grant a b =ₐ[z.G.res m.v] 0 := by
   let V := (pane a b).chamber z
   have d : m.Tiny V.dim.val := by

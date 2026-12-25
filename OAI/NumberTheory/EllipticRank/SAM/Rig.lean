@@ -7,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.HX.SumHom
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.SAM
 open OAI.NumberTheory.RankCircuits NSA Growth HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : HX.Sig G} {C : HX G kx} {V : C.Obj}
 
@@ -75,7 +73,6 @@ structure Rig (I D : NSA.Obj.{0}) (c : Clock G) (X Z : C.Obj) where
   u : Beat c X
   v : Beat c Z
   stable_x (p) : u.Stable (sx.atSet p)
-  stable_z (p) : v.Stable (sz.atSet p)
   shift : D → (B ⟶ᵢ fixed ℤ) → IPred B → (X ⟶ₕ Z)
   legal_shift : Legal shift
   lock (d s p) : u.Locks v (shift d s p)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Far
@@ -20,8 +21,8 @@ open Polynomial hiding X
 
 abbrev baseOf (z : X) := IntermediateField.adjoin ℂ ({z} : Set X)
 
-def LowDegree (F : Type*) {S : Type*} [Field F] [Field S] [Algebra F S] (x : S) (d : ℕ) :
-    Prop := ∃ p : Polynomial F, p ≠ 0 ∧ p.natDegree ≤ d ∧ aeval x p = 0
+def LowDegree (F : Type*) {S : Type*} [Field F] [Field S] [Algebra F S] (x : S) (d : ℕ) : Prop :=
+  ∃ p : Polynomial F, p ≠ 0 ∧ p.natDegree ≤ d ∧ aeval x p = 0
 
 lemma LowDegree.trans (F : Type*) {K S : Type*} [Field F] [Field K] [Field S]
     [Algebra F K] [Algebra F S] [Algebra K S] [IsScalarTower F K S] [FiniteDimensional F K]

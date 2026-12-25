@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Gate.Measure
@@ -38,8 +39,8 @@ variable (r)
 
 lemma gateWeight :
     z.stage.W = z.rods * (∑ᶠ a, z.stage.ω (z.stock.color a)) := by
-  rw [Stage.W,FSum.prod]
-  simp only [FSum.const, ← mul_finsum]
+  rw [Stage.W,Housing.FS.prod]
+  simp only [Housing.FS.const, ← mul_finsum]
   have e : (Nat.card z.stage.D : ℝ) = z.stage.ratio * z.rods := by
     change (Nat.card (z.Pad × z.Rows) : ℝ) = _
     rw [Nat.card_prod,Nat.card_fin,Nat.cast_mul,rows]; rfl
@@ -48,7 +49,7 @@ lemma gateWeight :
 
 lemma audience_weight :
     z.audience r * z.rods = Nat.card (z.stage.RowLabel r) * z.stage.W := by
-  rw [gateWeight,audience,FSum.prod,FSum.comm]
+  rw [gateWeight,audience,Housing.FS.prod,Housing.FS.comm]
   simp only [aperture,z.stage.labs_mass,← mul_finsum]
   ring
 

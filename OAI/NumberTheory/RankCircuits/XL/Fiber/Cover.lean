@@ -198,16 +198,16 @@ end Cover
 lemma Mild.normalize (h : A.Mild n f) (pos : 0 < n) :
     ∃ y ∈ A.F, y ≠ 0 ∧ Shine q (f * y^n) := by
   choose g b e using fun i : A.Panel => h.root _ i.sail.cut
-  obtain ⟨y,a,k⟩ := A.approximate g b (fun i => i.sail.w (g i)) (fun i => by mist only [pos,e i])
+  obtain ⟨y,a,k⟩ := A.approximate g b (fun i => i.sail.w (g i)) (fun i => by lcash only [pos,e i])
   have fF : f*y^n ∈ A.F := by silk [h.mem,A.safe]
   have z : Shine q (f*y^n) := by
     intro s
     rw [(A.same ..).mp (A.panel s).back.symm fF]
     have k := k (A.panel s).sail
     rw [Panel.back] at k
-    have t : (A.panel s).sail.w y = (A.panel s).sail.w (g (A.panel s)) := by mist only [k]
+    have t : (A.panel s).sail.w y = (A.panel s).sail.w (g (A.panel s)) := by cash only [k]
     simpa only [map_mul,map_pow,t] using e (A.panel s)
-  exact ⟨_,a,by mist only [pos,z (mast q)],z⟩
+  exact ⟨_,a,by rintro rfl; simpa [pos.ne'] using z (mast q),z⟩
 
 lemma Cover.normalize (h : A.Cover n f) (pos : 0 < n) :
     ∃ y ∈ A.F, y ≠ 0 ∧ A.Bark n (f * y^n) :=
@@ -239,7 +239,7 @@ lemma Point.split (x : A.Point) (hf : f ∈ x.R) (pos : 0 < n) :
   refine ⟨_,x.fine.snowO u t,?_⟩
   rw [← sub_add_sub_cancel f (constX c),← map_pow, ← map_sub]
   refine add_mem k ((x.const_small (A.snow_le (sub_mem a (pow_mem u _)))).mpr ?_)
-  exact (rem_eq_iff q s (by mist only [t])).mp (by rw [rem_pow,p])
+  exact (rem_eq_iff q s (by lcash only [t])).mp (by rw [rem_pow,p])
 
 lemma tamed (A : Page q) (c : Cool q n) : A.fabric.Tame n :=
   ⟨c.pos, fun x => x.fine.nat_unit c, fun i => i.fine.nat_unit c,

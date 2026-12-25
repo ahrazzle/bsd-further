@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Eng.Tableau
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
@@ -63,8 +61,6 @@ variable {t} {i : I} {R : t.Flag i}
 theorem Reference.solo (h : t.Reference i R) :
     (t.solo i).References (fun _ => R) :=
   fun _ => ⟨h.grid,h.minimizes⟩
-
-variable [Soundness] [Tight]
 
 theorem Reference.single (h : t.Reference i R) (T) (n : T.Nudged R (t.d i / 3)) :
     t.score k t.ε t.lam i (t.x i) R T ≤ₐ[2] t.τ + 1000 * t.blemish k t.ε i := by

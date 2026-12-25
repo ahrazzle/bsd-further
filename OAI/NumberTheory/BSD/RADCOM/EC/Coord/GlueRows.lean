@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.LocalRows
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandJets
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandStack
 
 /-! # Gluing local jet rows
 
@@ -13,8 +15,6 @@ is controlled thanks to adelic approximation.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 open Real
-open scoped Matrix
-set_option autoImplicit false
 
 variable {E : Curve} {F : NF} {P : E.Point KB} {τ : KB}
 variable {S : Finset Nat.Primes} {n i j : ℕ} {C D : ℝ}
@@ -33,8 +33,7 @@ public lemma descend_rows {I J : Type*} [Fintype J] {u : I → J → KB}
   rw [← fix k, ← hx k, dotProduct, dotProduct, map_sum]
   exact Finset.sum_congr rfl fun l _ => (map_smul f (⟨u k l, hu k l⟩ : F) (x l)).symm
 
-private lemma pivot [BandStack] (hp : P ∈ E.rational F)
-    (hτ : Scale F S P n τ) (hj : j+1 < n) :
+private lemma pivot (hp : P ∈ E.rational F) (hτ : Scale F S P n τ) (hj : j+1 < n) :
     ∃ x : Fin n → KB, (∀ l, x l ∈ F) ∧ E.Van P.toProj j (E.bandSec KB n x) ∧
       E.jet P.toProj j (E.bandSec KB n x) = τ⁻¹ := by
   let J := E.bandJets P.toProj n (j+1)
@@ -79,14 +78,13 @@ private lemma addFamily (hC : 0 ≤ C) (hi : i < n) (hj : j < i)
       (t.σ.av.abs.nonneg _) ((t.σ.av.abs.nonneg _).trans (ha _))
 
 private def Matches (P : E.Point KB) (j : ℕ) (u : Seat F → Fin n → KB) : Prop :=
-  ∀ x, E.Van P.toProj j (E.bandSec KB n x) →
-    ∀ s t, u s ⬝ᵥ x = u t ⬝ᵥ x
+  ∀ x, E.Van P.toProj j (E.bandSec KB n x) → ∀ s t, u s ⬝ᵥ x = u t ⬝ᵥ x
 
 -- Rows u(s) already agree on the tail j+1; now
 -- a(s) = u(s) · z ∈ F is to be matched for a pivot column
 -- z in tail j. Row w(s) pairs to one with z, so we add the
 -- needed multiple y - a(s) of w(s).
-private lemma match_step [BandStack] (hp : P ∈ E.rational F)
+private lemma match_step (hp : P ∈ E.rational F)
     (hτ : Scale F S P n τ) (hC : 0 ≤ C) (hi : i < n) (hj : j < i)
     (hu : Family F P τ i C D m u) (hw : Family F P τ j C D 1 w)
     (eq : Matches P (j+1) u) :
@@ -128,35 +126,34 @@ public lemma many_fee (hn : 0 < n) {c : ℝ} (hc : 0 ≤ c) :
       ((le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp _))
 
 /-- Integral row with envelope estimates. -/
-public structure Global (F : NF) (P : E.Point KB) (i : ℕ) (C D : ℝ)
-    (a : Fin n → KB) : Prop where
+public structure Global (F : NF) (P : E.Point KB) (i : ℕ) (C D : ℝ) (a : Fin n → KB) : Prop where
   field (l) : a l ∈ F
   integral (l) : IsIntegral ℤ (a l)
   arch (t : Trial E n) : t.σ.av.abs (a ⬝ᵥ t.x) ≤ t.allow P C D i
 
-public theorem Global.mono {a : Fin n → KB} (h : Global F P i C D a) (hi : i ≤ n)
-    {C' D' : ℝ} (hc : C ≤ C') (hd : D ≤ D') :
-    Global F P i C' D' a :=
-  ⟨h.field,h.integral,fun t => (h.arch t).trans (t.allow_le hi hc hd)⟩
+public theorem Global.mono
+    {a : Fin n → KB} (h : Global F P i C D a) (hi : i ≤ n) {C' D' : ℝ} (hc : C ≤ C') (hd : D ≤ D')
+    : Global F P i C' D' a :=
+  ⟨h.field, h.integral, fun t => (h.arch t).trans (t.allow_le hi hc hd)⟩
 
-private theorem glue [BandStack] (hp : P ∈ E.rational F)
-    (hτ : Scale F S P n τ) (hC : 0 ≤ C) (hi : i < n)
-    (h : ∀ j < n, ∃ u : Seat F → Fin n → KB, Family F P τ j C D 1 u) :
-    ∃ a : Fin n → KB, Global F P i C (D + (fee F ∅ + 2)) a ∧ Leading P τ i a := by
-  let m (j : ℕ) := 1 + ((i:ℝ)-j)*exp (fee F ∅)
-  have aux (j) (hj : j ≤ i) :
-      ∃ u : Seat F → Fin n → KB, Family F P τ i C D (m j) u ∧ Matches P j u := by
+private theorem glue
+    (hp : P ∈ E.rational F) (hτ : Scale F S P n τ) (hC : 0 ≤ C) (hi : i < n)
+    (h : ∀ j < n, ∃ u : Seat F → Fin n → KB, Family F P τ j C D 1 u)
+    : ∃ a : Fin n → KB, Global F P i C (D + (fee F ∅ + 2)) a ∧ Leading P τ i a := by
+  let m (j : ℕ) := 1 + ((i : ℝ) - j) * exp (fee F ∅)
+  have aux (j) (hj : j ≤ i)
+      : ∃ u : Seat F → Fin n → KB, Family F P τ i C D (m j) u ∧ Matches P j u := by
     induction hj using Nat.decreasingInduction with
     | self =>
       rw [show m i = 1 by simp [m]]
-      obtain ⟨u,hu⟩ := h i hi
-      exact ⟨u,hu,fun x hx s t => (hu.lead s x hx).trans (hu.lead t x hx).symm⟩
+      obtain ⟨u, hu⟩ := h i hi
+      exact ⟨u, hu, fun x hx s t => (hu.lead s x hx).trans (hu.lead t x hx).symm⟩
     | of_succ j hj ih =>
-      obtain ⟨u,hu,eq⟩ := ih
-      obtain ⟨w,hw⟩ := h j (hj.trans hi)
-      rw [show m j = m (j+1) + exp (fee F ∅) by unfold m; push_cast; ring]
+      obtain ⟨u, hu, eq⟩ := ih
+      obtain ⟨w, hw⟩ := h j (hj.trans hi)
+      rw [show m j = m (j + 1) + exp (fee F ∅) by unfold m; push_cast; ring]
       exact match_step hp hτ hC hi hj hu hw eq
-  obtain ⟨u,hu,eq⟩ := aux 0 (Nat.zero_le _)
+  obtain ⟨u, hu, eq⟩ := aux 0 (Nat.zero_le _)
   obtain ⟨s⟩ := (inferInstance : Nonempty (Seat F))
   have he (t) : u s = u t := by
     funext l
@@ -169,21 +166,25 @@ private theorem glue [BandStack] (hp : P ∈ E.rational F)
     refine (hu.arch t).trans (mul_le_mul_of_nonneg_right ?_ (t.allow_nonneg ..))
     refine le_trans ?_ (many_fee (by omega) (fee_nonneg F ∅))
     have he1 := one_le_exp (fee_nonneg F ∅)
-    have he2 : (i:ℝ)+1 ≤ n := by exact_mod_cast hi
+    have he2 : (i : ℝ) + 1 ≤ n := by exact_mod_cast hi
     simp only [m, Nat.cast_zero, sub_zero]
     linarith only [he1, mul_le_mul_of_nonneg_right he2 (exp_nonneg (fee F ∅))]
 
-public theorem globals [CubeLaw] [BandAPI] [BandStack] (E : Curve) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ, 0 ≤ D ∧
-      ∀ P ∈ E.rational F, ∀ {n : ℕ}, 0 < n →
-      ∃ τ, Scale F S P n τ ∧ ∀ i < n,
-        ∃ a : Fin n → KB, Global F P i C D a ∧ Leading P τ i a := by
-  obtain ⟨C,hC,h⟩ := families E
-  refine ⟨C,hC, fun F S => ?_⟩
-  obtain ⟨D,hD,f⟩ := h F S
+public theorem globals (E : Curve) : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ,
+          0 ≤ D
+            ∧ ∀ P ∈ E.rational F, ∀ {n : ℕ},
+              0 < n
+                → ∃ τ,
+                  Scale F S P n τ
+                    ∧ ∀ i < n, ∃ a : Fin n → KB, Global F P i C D a ∧ Leading P τ i a := by
+  obtain ⟨C, hC, h⟩ := families E
+  refine ⟨C, hC, fun F S => ?_⟩
+  obtain ⟨D, hD, f⟩ := h F S
   refine ⟨D + (fee F ∅ + 2), add_nonneg hD (add_nonneg (fee_nonneg ..) (by norm_num)), ?_⟩
   intro P hp n hn
-  obtain ⟨τ,hτ,k⟩ := f P hp hn
-  exact ⟨τ,hτ,fun i hi => glue hp hτ hC hi k⟩
+  obtain ⟨τ, hτ, k⟩ := f P hp hn
+  exact ⟨τ, hτ, fun i hi => glue hp hτ hC hi k⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Curve.RowAux

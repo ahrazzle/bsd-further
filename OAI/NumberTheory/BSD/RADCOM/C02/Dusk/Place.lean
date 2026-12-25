@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Banding
 
@@ -11,13 +12,11 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
 variable {r : S.Site} {T : Scene}
-
 
 namespace Window
 variable (W : Window r E)
@@ -59,15 +58,15 @@ structure Place (r : S.Site) (T : Scene) where
   put_zero : put 0 = r
   chart (F : Frame T) : IsChart (fun x => put (F.site x))
 
-@[simps] def Place.window (q : Place r T) (F : Frame T) : Window r F.M :=
+@[simps]
+def Place.window (q : Place r T) (F : Frame T) : Window r F.M :=
   ⟨fun x => q.put (F.site x), 0, q.chart F, by simpa [Frame.site] using q.put_zero⟩
 
 def home {h : ℝ} (e : S.core h = r) : Place r S where
   put := Scene.shift h
   put_zero := by simpa [← Scene.core_zero, Scene.shift, Scene.core] using e
   chart F := by
-    have g : (fun x => Scene.shift h (F.site x)) =
-        (fun x => F.site (h • F.H + x)) :=
+    have g : (fun x => Scene.shift h (F.site x)) = (fun x => F.site (h • F.H + x)) :=
       funext fun x => by rw [add_comm]; exact (F.apt.site_shift x h).symm
     rw [g]
     exact (frame_isChart F).shift _
@@ -96,7 +95,6 @@ lemma band_cross {F G : Frame T} {U V}
     rw [zero_add, zero_add, G.apt.site_smul (by positivity), F.apt.site_smul (by positivity)]
     exact congrArg q.put (congrArg ((n:ℝ) • ·) e.symm)
 
-
 lemma proj_fix_iff [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
     (W : Window r E) {U} (h : IsCell U) {a} :
     s.proj W U a = a ↔ a ∈ s.band W U :=
@@ -110,25 +108,26 @@ def action : Action T (Cp p) (s.D r) where
   inter _ _ _ h g := (s.grains _).e_inter h g
   one _ _ h g := (s.grains _).fixes h (band_one _ g)
   one_zero _ _ h g := (s.grains _).kills_away (fun _ => band_one _) h g
-  mul _ _ _ _ h g i j _ _ ha hb := (s.grains _).fixes i
-    (band_mul h g j ((s.proj_fix_iff _ h).mp ha) ((s.proj_fix_iff _ g).mp hb))
-  cross h _ ha := (s.grains _).fixes h.symm.cell
-    (s.band_cross q h ((s.proj_fix_iff _ h.cell).mp ha))
+  mul _ _ _ _ h g i j _ _ ha hb :=
+    (s.grains _).fixes i (band_mul h g j ((s.proj_fix_iff _ h).mp ha) ((s.proj_fix_iff _ g).mp hb))
+  cross h _ ha :=
+    (s.grains _).fixes h.symm.cell (s.band_cross q h ((s.proj_fix_iff _ h.cell).mp ha))
 
 def room : Room T (Cp p) (s.D r) where
   act := s.action q
   contraction _ _ h := norm_proj _ h
-  unit := s.norm_unit _
-  power := s.power _
-  ultra := s.ultra _
+  unit := (s.yard _).fiber_unit
+  power := (s.yard _).fiber_power
+  ultra := (s.yard _).fiber_ultra
 
 def model := (s.room q).model
 
-
 open UniformSpace Completion
 
-def dense : s.D r →ₐ[Cp p] (s.model q).A :=
-  { coeRingHom with commutes' := fun x => (algebraMap_def _ _ x).symm }
+def dense : s.D r →ₐ[Cp p] (s.model q).A := {
+  coeRingHom with
+  commutes' := fun x => (algebraMap_def _ _ x).symm
+}
 
 @[simp] lemma norm_dense (x : s.D r) : ‖s.dense q x‖ = ‖x‖ := norm_coe x
 
@@ -142,15 +141,15 @@ end Sat
 variable (F : Frame S)
 
 /-- The direct window. -/
-@[simps] def direct (x : F.M) (e : F.site x = r) : Window r F.M :=
-  ⟨F.site,x,frame_isChart F,e⟩
+@[simps]
+def direct (x : F.M) (e : F.site x = r) : Window r F.M := ⟨F.site, x, frame_isChart F, e⟩
 
 /-- A placement including chart F at x. -/
 structure View (x : F.M) (r : S.Site) where
   T : Scene
   place : Place r T
   apt : T.Apt F.E
-  site (z : F.M) : place.put (apt.site z) = F.site (x+z)
+  site (z : F.M) : place.put (apt.site z) = F.site (x + z)
 
 namespace View
 variable {F} {x : F.M} (v : View F x r)
@@ -186,28 +185,26 @@ def homeView (h : ℝ) (e : S.core h = r) : View F (h • F.H) r where
 
 /-! ## Existence at arbitrary centers -/
 
-
 private abbrev solo (F : Frame S) [Nontrivial F.E] : Scene where
   Y := F.E
   IsApt {E} _ _ _ a := ∃ f : E →ₗᵢ[ℝ] F.E, a = f
-  map_zero := by rintro _ _ _ _ _ ⟨f,rfl⟩; exact map_zero f
-  map_smul := by rintro _ _ _ _ _ ⟨f,rfl⟩ t _ x; exact map_smul f t x
+  map_zero := by rintro _ _ _ _ _ ⟨f, rfl⟩; exact map_zero f
+  map_smul := by rintro _ _ _ _ _ ⟨f, rfl⟩ t _ x; exact map_smul f t x
   sub := by
-    rintro _ _ _ _ _ _ _ _ _ ⟨f,rfl⟩ g
-    exact ⟨f.comp g,rfl⟩
+    rintro _ _ _ _ _ _ _ _ _ ⟨f, rfl⟩ g
+    exact ⟨f.comp g, rfl⟩
   cover y := by
-    obtain ⟨z,hz,h⟩ : ∃ z : F.E, z ≠ 0 ∧ (y = 0 ∨ y = z) := by
+    obtain ⟨z, hz, h⟩ : ∃ z : F.E, z ≠ 0 ∧ (y = 0 ∨ y = z) := by
       by_cases e : y = 0
-      · exact let ⟨_,h⟩ := exists_ne (0:F.E); ⟨_,h,.inl e⟩
-      · exact ⟨_,e,.inr rfl⟩
+      · exact let ⟨_, h⟩ := exists_ne (0 : F.E); ⟨_, h, .inl e⟩
+      · exact ⟨_, e, .inr rfl⟩
     have n : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-    have g : ‖‖z‖⁻¹ • z‖ = 1 := by simp [norm_smul,n]
-    refine ⟨_,⟨LinearIsometry.toSpanSingleton _ _ g,rfl⟩,‖y‖,?_⟩
+    have g : ‖‖z‖⁻¹ • z‖ = 1 := by simp [norm_smul, n]
+    refine ⟨_, ⟨LinearIsometry.toSpanSingleton _ _ g, rfl⟩, ‖y‖, ?_⟩
     change ‖y‖ • ‖z‖⁻¹ • z = y
-    rcases h with h|h
+    rcases h with h | h
     · simp [h]
-    · rw [h,smul_inv_smul₀ n]
-
+    · rw [h, smul_inv_smul₀ n]
 
 lemma exists_view (x : F.M) (e : F.site x = r) : Nonempty (View F x r) := by
   rcases subsingleton_or_nontrivial F.E with h|h
@@ -234,5 +231,4 @@ lemma exists_view (x : F.M) (e : F.site x = r) : Nonempty (View F x r) := by
   }
   exact ⟨⟨_,q,⟨id,⟨LinearIsometry.id,rfl⟩⟩,fun _ => rfl⟩⟩
 
-instance (x : F.M) : Nonempty (View F x (F.site x)) :=
-  exists_view _ _ rfl
+instance (x : F.M) : Nonempty (View F x (F.site x)) := exists_view _ _ rfl

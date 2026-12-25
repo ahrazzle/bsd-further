@@ -28,7 +28,6 @@ variable [C.Tensor] {s' t' u' : C.Slice} {f' g' : C.Arr}
 @[simp] theorem p_mul (s t : C.Slice) :
     (s * t).p = s.p * t.p := rfl
 
-
 @[simp] theorem host_one :
     (1 : C.Slice).host = 1 := rfl
 
@@ -43,7 +42,6 @@ variable [C.Tensor] {s' t' u' : C.Slice} {f' g' : C.Arr}
 
 @[simp] theorem p_one :
     (1 : C.Slice).p = 1 := rfl
-
 
 attribute [wt] host_mul mid_mul obj_mul host_one mid_one obj_one
 
@@ -94,6 +92,13 @@ theorem SubFlat.mul_of_valid (l : SubFlat s t u) (r : SubFlat s' t' u')
   · exact lg.mul_of_valid lk valid vs
   · exact rg.mul_of_valid rk valid vt
 
+theorem Same.mul_of_valid (l : Same s t) (r : Same s' t')
+    (vs : (s*s').Valid) (vt : (t*t').Valid) : Same (s*s') (t*t') := by
+  have h := l.over.mul_of_valid r.over vs vt
+  have k := l.symm.over.mul_of_valid r.symm.over vt vs
+  rw [← Ob.id_mul,← Ob.id_mul] at h k
+  exact h.same (le_antisymm h.hi k.hi)
+
 section
 variable [C.Biexact]
 
@@ -104,9 +109,15 @@ theorem Over.mul (l : Over s t f g) (r : Over s' t' f' g') :
     Over (s*s') (t*t') (f*f') (g*g') :=
   l.mul_of_valid r (by wt) (by wt)
 
+theorem Span.mul (l : Span s t f) (r : Span s' t' f') : Span (s*s') (t*t') (f*f') :=
+  (l.over.mul r.over).span
+
 theorem SubFlat.mul (l : SubFlat s t u) (r : SubFlat s' t' u') :
     SubFlat (s*s') (t*t') (u*u') :=
   l.mul_of_valid r (l.fst.mul r.fst) (l.snd.mul r.snd) (l.tot.mul r.tot)
+
+theorem Same.mul (l : Same s t) (r : Same s' t') : Same (s*s') (t*t') :=
+  l.mul_of_valid r (l.src.mul r.src) (l.tgt.mul r.tgt)
 
 theorem Flatten.over_mul (l : Flatten s t u) (r : Flatten s' t' u') {v : C.Slice}
     (vflat : Flatten (s*s') (t*t') v) :
@@ -190,7 +201,6 @@ end
 
 end
 
-
 theorem Valid.over_mulPlus_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
     (a : (u*(s ⊞ t)).Valid) (b : (u*s ⊞ u*t).Valid) :
     Over (u*(s ⊞ t)) (u*s ⊞ u*t)
@@ -203,6 +213,5 @@ theorem Valid.over_mulPlus_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
   · exact ⟨a,b,by wt,by wt,_,by wt,e,Ob.mulPlus_nat_on hs.p ht.p hu.p⟩
   · rw [hi,← Arr.im_comp,e,Arr.Epi.im_comp (by wt) (by wt)]
     rfl
-
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Slice

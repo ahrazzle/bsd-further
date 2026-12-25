@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Field.Basic
@@ -16,15 +17,19 @@ namespace OAI.NumberTheory.RankCircuits.Growth
 
 variable {K : Type*} [Field K] [LinearOrder K]
 
-/-- Comparison up to arbitrary polynomial in parameter g.
-At bounded g (such as 2) this is the big-O comparison. -/
+/--
+Comparison up to arbitrary polynomial in parameter g.
+At bounded g (such as 2) this is the big-O comparison.
+-/
 def Grow (g x y : K) : Prop := ∃ n : ℕ, |x| ≤ max 2 |g| ^ n * |y|
 
 scoped notation:50 x:51 " ≼ₐ[" g "] " y:51 => Grow g x y
 scoped notation:50 x:51 " ≼ " y:51 => Grow 2 x y
 
-/-- Strict comparison: smaller even after multiplying by any polynomial in g.
-At bounded g this is little-o *and* y ≠ 0. -/
+/--
+Strict comparison: smaller even after multiplying by any polynomial in g.
+At bounded g this is little-o *and* y ≠ 0.
+-/
 def Much (g x y : K) : Prop := ¬ y ≼ₐ[g] x
 
 scoped notation:50 x:51 " ≺ₐ[" g "] " y:51 => Much g x y

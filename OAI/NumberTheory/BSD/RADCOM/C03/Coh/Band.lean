@@ -16,8 +16,6 @@ The forms between A and B correspond to cuts of a torsion object
 `W.band A B`; its charge counts the degree rise.
 -/
 
-set_option maxHeartbeats 60000
-
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
@@ -32,9 +30,6 @@ structure FullCut (A : W.C.Ob) (U : W.C.Cut) : Prop where
   eta : W.η.cut U = (W.η.ob A).full
 
 variable {W}
-
-@[wt] theorem Bundle.fullCut (a : W.Bundle A) : W.FullCut A A.full :=
-  ⟨a, le_rfl, W.η.cut_fullT _⟩
 
 namespace FullCut
 

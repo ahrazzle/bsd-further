@@ -2,10 +2,12 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Reduction
-public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import OAI.NumberTheory.RankCircuits.Cash
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
+public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
 public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 import OAI.NumberTheory.Transcendence.Modularity.GalEC.Model
 
@@ -15,7 +17,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HW
 
-open WeierstrassCurve Filter
+open WeierstrassCurve Filter BSD.RADCOM
 
 abbrev pFact (p : Nat.Primes) : Fact p.val.Prime := ⟨p.property⟩
 
@@ -38,48 +40,50 @@ private lemma clear_denom (x y : ℚ) :
     rw [← Rat.mul_den_eq_num]
     ring
 
-
+/-- Clear denominators after completing the square and the cube. The resulting
+short equation keeps its discriminant condition for every later use. -/
 theorem exists_short (E : WeierstrassCurve ℚ) [E.IsElliptic] :
-    ∃ (W : WeierstrassCurve ℤ), EC.Admissible W ∧
-      ∃ c : VariableChange ℚ, c • E = W.map (Int.castRingHom ℚ) := by
-  let : Invertible (2:ℚ) := invertibleOfNonzero (by norm_num)
-  let : Invertible (3:ℚ) := invertibleOfNonzero (by norm_num)
+    ∃ (W : Curve) (c : VariableChange ℚ), c • E = W.weier ℚ := by
+  let : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
+  let : Invertible (3 : ℚ) := invertibleOfNonzero (by norm_num)
   obtain ⟨c, hc⟩ := E.exists_variableChange_isShortNF
   obtain ⟨u, a, b, ha, hb⟩ := clear_denom (c • E).a₄ (c • E).a₆
-  let s : VariableChange ℚ := ⟨u⁻¹,0,0,0⟩
+  let s : VariableChange ℚ := ⟨u⁻¹, 0, 0, 0⟩
   let W := EC.shortCurve a b
   have e : (s * c) • E = W.map (Int.castRingHom ℚ) := by
     rw [mul_smul]
     generalize h : c • E = F at *
-    ext <;> simp [variableChange_def, W, EC.shortCurve, s,
-      a₂_of_isShortNF, ha, hb]
-  refine ⟨W, ⟨rfl, rfl, rfl, fun h => ?_⟩, _, e⟩
-  exact ((s*c) • E).isUnit_Δ.ne_zero (by rw [e, map_Δ, h, map_zero])
+    ext <;> simp [variableChange_def, W, EC.shortCurve, s, a₂_of_isShortNF, ha, hb]
+  have hd : W.Δ ≠ 0 := fun h =>
+    ((s * c) • E).isUnit_Δ.ne_zero (by rw [e, map_Δ, h, map_zero])
+  have : W.IsShortNF := ⟨rfl, rfl, rfl⟩
+  rw [Δ_of_isShortNF] at hd
+  exact ⟨⟨a, b, right_ne_zero_of_mul hd⟩, s * c, e⟩
 
-
-lemma eventually_large (n : ℕ) : ∀ᶠ p : Nat.Primes in cofinite, n < p.val :=
-  (Set.finite_Iic n).preimage Subtype.val_injective.injOn |>.subset
-    (fun p hp => show p.val ≤ n from not_lt.mp hp)
-
+/-- A nonzero integer is a unit away from the prime factors of its absolute value. -/
 private lemma eventually_unit (n : ℤ) (hn : n ≠ 0) :
     ∀ᶠ p : Nat.Primes in cofinite, IsUnit (n : PadicInt p.val) := by
-  filter_upwards [eventually_large n.natAbs] with p hp
-  rw [← IsLocalRing.notMem_maximalIdeal, ← IsLocalRing.residue_eq_zero_iff]
-  intro he
-  have h := congrArg PadicInt.residueField he
-  rw [map_intCast, map_intCast, map_zero, ZMod.intCast_zmod_eq_zero_iff_dvd] at h
-  exact hp.not_ge (Nat.le_of_dvd (Int.natAbs_pos.mpr hn)
-    (by simpa using Int.natAbs_dvd_natAbs.mpr h))
+  refine (n.natAbs.primeFactors.finite_toSet.preimage Subtype.val_injective.injOn).subset ?_
+  intro (p : Nat.Primes) hp
+  let := pFact p
+  have hd : (p.val : ℤ) ∣ n :=
+    PadicInt.norm_intCast_lt_one_iff.mp (PadicInt.not_isUnit_iff.mp hp)
+  exact p.property.mem_primeFactors (by simpa using Int.natAbs_dvd_natAbs.mpr hd)
+    (Int.natAbs_ne_zero.mpr hn)
 
-
-open OAI.NumberTheory.Transcendence.Modularity.EC (IsModel economical_good localPolynomial_eq redPair) in
+open OAI.NumberTheory.Transcendence.Modularity.EC
+  (IsModel economical_good localPolynomial_eq redPair) in
 open Polynomial in
-theorem eventually_lp {E : WeierstrassCurve ℚ} {W : WeierstrassCurve ℤ} (hW : W.Δ ≠ 0)
-    (c : VariableChange ℚ) (e : c • E = W.map (Int.castRingHom ℚ)) :
+theorem eventually_lp {E : WeierstrassCurve ℚ} {W : Curve}
+    (c : VariableChange ℚ) (e : c • E = W.weier ℚ) :
     ∀ᶠ p in cofinite, lp E p =
-      1 - C (EC.curveTrace W p) * X + C (p.val : ℤ) * X^2 := by
+      1 - C (W.tr p) * X + C (p.val : ℤ) * X^2 := by
+  have hW : W.integral.Δ ≠ 0 := by
+    rw [Curve.integral_delta]
+    exact mul_ne_zero (by norm_num) W.disc
+  unfold Curve.weier at e
   filter_upwards [eventually_unit _ hW] with p h
-  let V := W.map (Int.castRingHom (PadicInt p.val))
+  let V := W.integral.map (Int.castRingHom (PadicInt p.val))
   have : V.IsElliptic := by simpa [V, isElliptic_iff] using h
   let v := c.map (algebraMap ℚ (Padic p.val))
   have hv : v • E.baseChange (Padic p.val) = V.map (algebraMap _ (Padic p.val)) := by
@@ -90,11 +94,11 @@ theorem eventually_lp {E : WeierstrassCurve ℚ} {W : WeierstrassCurve ℤ} (hW 
   have : (E.baseChange (Padic p.val)).IsElliptic := by
     rw [← inv_smul_smul v (E.baseChange (Padic p.val)), hv]
     infer_instance
-  have hm : IsModel (E.baseChange (Padic p.val)) V := ⟨⟨v,hv⟩, economical_good _ _ V⟩
+  have hm : IsModel (E.baseChange (Padic p.val)) V := ⟨⟨v, hv⟩, economical_good _ _ V⟩
   have hd := (V.map (IsLocalRing.residue (PadicInt p.val))).isUnit_Δ.ne_zero
   rw [lp, localPolynomial_eq, hm.localPair_eq, redPair, ite_eq_left hd]
   simp only [res_card, VC.point_card_congr PadicInt.residueField]
-  unfold V EC.curveTrace
+  unfold V Curve.tr Curve.Point Curve.weier
   rw [WeierstrassCurve.map_map, WeierstrassCurve.map_map,
     Subsingleton.elim (RingHom.comp _ _) (Int.castRingHom _)]
 

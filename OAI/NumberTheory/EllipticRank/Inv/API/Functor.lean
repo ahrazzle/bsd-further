@@ -14,26 +14,44 @@ variable {P : Ports}
 
 namespace Pile
 
+/-- Forget starts/tests. -/
+def bag : Pile α P →+ Multiset W where
+  toFun := Quotient.lift (fun A => A.slots.bag) (fun _ _ h => Block.Same.bag h)
+  map_zero' := SlotList.bag_nil
+  map_add' x y := induction x fun A => induction y fun B => SlotList.bag_prod A.slots B.slots
+
 end Pile
 
 namespace Block
 
 variable (ρ : Rename α β)
 
-theorem map_prod (A B : Block α P) :
-    Same ((A.prod B).map ρ) ((A.map ρ).prod (B.map ρ)) :=
+theorem map_prod (A B : Block α P) : Same ((A.prod B).map ρ) ((A.map ρ).prod (B.map ρ)) :=
   Same.of_eq
-    ⟨Equiv.refl (A.c.I ⊕ B.c.I), Equiv.refl (A.c.Ω × B.c.Ω),
-     by rintro (_|_) <;> rfl, by rintro (_|_) x <;> rfl⟩
-    (fun _ => rfl) (Test.pull_id _).symm
+    ⟨
+      Equiv.refl (A.c.I ⊕ B.c.I),
+      Equiv.refl (A.c.Ω × B.c.Ω),
+      by rintro (_ | _) <;> rfl,
+      by rintro (_ | _) x <;> rfl
+    ⟩
+    (fun _ => rfl)
+    (Test.pull_id _).symm
 
 theorem map_nil : Same ((nil : Block α P).map ρ) nil :=
   Same.of_eq
-    ⟨Equiv.refl Empty,
-      ⟨fun _ i => Empty.elim i, fun _ i => Empty.elim i,
-       fun _ => funext fun i => Empty.elim i, fun _ => funext fun i => Empty.elim i⟩,
-      fun i => Empty.elim i, fun i => Empty.elim i⟩
-    (fun i => Empty.elim i) rfl
+    ⟨
+      Equiv.refl Empty,
+      ⟨
+        fun _ i => Empty.elim i,
+        fun _ i => Empty.elim i,
+        fun _ => funext fun i => Empty.elim i,
+        fun _ => funext fun i => Empty.elim i
+      ⟩,
+      fun i => Empty.elim i,
+      fun i => Empty.elim i
+    ⟩
+    (fun i => Empty.elim i)
+    rfl
 
 end Block
 
@@ -41,21 +59,20 @@ namespace Pile
 
 /-- Renaming acts additively on piles. -/
 def map (ρ : Rename α β) : Pile α P →+ Pile β P where
-  toFun := Quotient.lift (fun A => (A.map ρ).pile)
-    (fun _ _ h => Block.pile_eq.mpr (Block.Same.map h ρ))
+  toFun :=
+    Quotient.lift (fun A => (A.map ρ).pile) (fun _ _ h => Block.pile_eq.mpr (Block.Same.map h ρ))
   map_zero' := Block.pile_eq.mpr (Block.map_nil ρ)
-  map_add' x y := induction x fun A => induction y fun B =>
-    Block.pile_eq.mpr (Block.map_prod ρ A B)
+  map_add' x y := induction x fun A => induction y fun B => Block.pile_eq.mpr (Block.map_prod ρ A B)
 
 end Pile
 
 namespace Block
 
-@[simp] theorem map_pile (ρ : Rename α β) (A : Block α P) :
-    (A.map ρ).pile = Pile.map ρ A.pile := rfl
+@[simp]
+theorem map_pile (ρ : Rename α β) (A : Block α P) : (A.map ρ).pile = Pile.map ρ A.pile := rfl
 
-theorem map_pi (ρ : Rename α β) [Fintype ι] (A : ι → Block α P) :
-    Same ((pi A).map ρ) (pi (fun i => (A i).map ρ)) := by
+theorem map_pi (ρ : Rename α β) [Fintype ι] (A : ι → Block α P)
+    : Same ((pi A).map ρ) (pi (fun i => (A i).map ρ)) := by
   rw [← pile_eq]
   simp
 

@@ -1,9 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.AlgebraTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
@@ -16,15 +20,41 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.C08
+namespace OAI.NumberTheory.BSD.RADCOM
+
+public section
+open OAI.NumberTheory.HeckeWeil.AR
+
+namespace Rotor
+
+variable {W : Coh} {G : QGroup}
+
+/-- Properties of the universal price, and symmetry behind them. -/
+structure PriceSpec (R : Rotor W G) : Prop where
+  /--
+  Two-tape symmetry: normalized length is symmetric by reversing.
+  Written here without denominators.
+  -/
+  len_diag {T S : Kernel W G} (hT : T.Input R) (hS : S.Input R) {P : Profile G} (hP : P.Lsc)
+    : len (T.diag S P) = T.ρ * W.cap S.obj (S.ker P) T.width
+  /-- Universality. -/
+  cost
+    {T : Kernel W G} (hT : T.Input R) {P : Profile G} (hP : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
+    : T.cost P = R.price.cost w P
+  basic : R.price.Basic
+
+end Rotor
+
+end
+
+namespace C08
 open Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 section
-variable [AlgebraTheory] [CoreTheory] [SectionTheory] [StarTheory.{0}]
-  {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
-  {T S : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes]
+variable
+  {W : Coh} [W.Core] [W.Scaled]
+  {G : QGroup} {T S : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes]
   {P Q : Profile G}
-
 
 set_option linter.unusedSectionVars false
 
@@ -121,35 +151,6 @@ private lemma deficit_scale (w : ℝ) (hp : P.Lsc) {r : ℝ} (hr : 0 < r) (hv : 
       ← deficit_right, Profile.rev_rt, Profile.rev_rev, ltv,
       Profile.rt_scale, Profile.rt_inv_cancel']
 
-private lemma deficit_ltv (w : ℝ) (hp : P.Lsc) (z : Z G) (hv : 0 ≤ v) :
-    deficit R w (P.ltv z) (z.R * v) = z.R * deficit R w P v := by
-  have e := deficit_scale R (z⁻¹.R * w) ((hp.rev.rt z⁻¹).rev) z.R_pos hv
-  rw [deficit_left R w hp _ hv, Profile.rev_rt, Profile.rev_rev, inv_inv,
-      Profile.scale_scale _ (Z.R_pos _).le z.R_pos.le, Z.R_inv,
-      mul_inv_cancel₀ z.R_ne_zero, Profile.scale_one,
-      mul_inv_cancel_left₀ z.R_ne_zero, sq, mul_assoc, mul_inv_cancel_left₀ z.R_ne_zero] at e
-  exact e
-
-private lemma cost_lsc (hT : T.Basic) : LowerSemicontinuous T.cost := by
-  rw [lowerSemicontinuous_iff_isClosed_preimage]
-  intro c
-  induction c with
-  | top => simp
-  | bot =>
-    convert isClosed_empty (X := Profile G) using 1
-    ext
-    simp [T.cost_ne_bot]
-  | coe c =>
-    have h := Coh.Metric.closed hT.neutral.bundle
-    convert h.preimage (hT.continuous_ker.prodMk
-      (continuous_const (y := -(c * T.ρ)))) using 1
-    ext P
-    change T.cost P ≤ c ↔ W.Reg T.obj (T.ker P) ∧ -(c * T.ρ) ≤ W.deg T.obj (T.ker P)
-    unfold Kernel.cost
-    split
-    · rw [EReal.coe_le_coe_iff, div_le_iff₀ hT.ρ_pos, neg_le, and_iff_right ‹_›]
-    · simp [*]
-
 private lemma cost_zero_of_clear {w : ℝ}
     (h : W.Clear (R.tape w).obj ((R.tape w).ker P)) : R.price.cost w P = 0 := by
   change (R.tape w).cost P = _
@@ -177,13 +178,12 @@ private lemma cost_lower (hp : P.Lsc) (w : ℝ) :
   · exact le_top
 
 private structure DeficitLaw : Prop where
-  tendsto {P : Profile G} {T : Kernel W G} (hT : T.Input R) (hp : P.Lsc)
-      {w : ℝ} (hw : T.width = max w 0) :
-    Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (T.cost P))
-  nonneg (w : ℝ) (P : Profile G) {v : ℝ} (hv : 0 ≤ v) :
-    0 ≤ deficit R w P v
-  concave {P : Profile G} (hp : P.Lsc) {v : ℝ} (hv : 0 ≤ v) :
-    ConcaveOn ℝ (Set.Ici P.mass) (fun w => deficit R w P v)
+  tendsto
+    {P : Profile G} {T : Kernel W G} (hT : T.Input R) (hp : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
+    : Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (T.cost P))
+  nonneg (w : ℝ) (P : Profile G) {v : ℝ} (hv : 0 ≤ v) : 0 ≤ deficit R w P v
+  concave {P : Profile G} (hp : P.Lsc) {v : ℝ} (hv : 0 ≤ v)
+    : ConcaveOn ℝ (Set.Ici P.mass) (fun w => deficit R w P v)
 
 namespace DeficitLaw
 variable {R} (h : DeficitLaw R)
@@ -233,13 +233,10 @@ private lemma fin_iff : R.price.cost w P ≠ ⊤ ↔
   Kernel.cost_ne_top _
 
 private lemma basic : R.price.Basic where
-  nonneg _ w := (R.tape_normal w).cost_nonneg _
-  eq_zero _ := cost_zero _
   zero w := cost_zero_of_clear _ (by
     rw [(R.tape_normal w).ker_zero]; exact (R.tape_normal w).neutral.clear_full)
   lower := cost_lower _
   rt hp w z := h.shift hp (hp.rt z) z.R_pos fun _ => deficit_right R w _ z _
-  ltv hp w z := h.shift hp (hp.ltv z) z.R_pos fun hv => deficit_ltv R w hp z hv
   scale hp w _ hr := h.shift hp (hp.scale _) hr fun hv => deficit_scale R w hp hr hv
   regular hp := h.regular hp
   regular_sup hp hq := by
@@ -263,7 +260,6 @@ private lemma priceSpec : R.PriceSpec where
   len_diag hT hS := pair hT hS
   cost hT _ hp _ hw := tendsto_nhds_unique (h.tendsto hT hp hw) (h.limit hp _)
   basic := h.basic
-  lsc w := cost_lsc (R.tape_normal w).toBasic
 
 end DeficitLaw
 
@@ -299,8 +295,42 @@ private lemma deficitLaw : DeficitLaw R where
 
 end
 
-public theorem priceTheory
-    [AlgebraTheory] [CoreTheory] [SectionTheory] [StarTheory.{0}] : PriceTheory where
-  spec R := (deficitLaw R).priceSpec
+end C08
 
-end OAI.NumberTheory.BSD.RADCOM.C08
+public section
+open OAI.NumberTheory.HeckeWeil.AR
+
+variable {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {R : Rotor W G} [R.Law] [R.HasTapes]
+
+theorem Rotor.price_spec (R : Rotor W G) [R.Law] [R.HasTapes] : R.PriceSpec :=
+  (C08.deficitLaw R).priceSpec
+
+instance Rotor.price_basic : R.price.Basic := R.price_spec.basic
+
+namespace Kernel.Input
+
+variable {T : Kernel W G} {P : Profile G}
+
+theorem cost_eq_of_width (hT : T.Input R) (hP : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
+    : T.cost P = R.price.cost w P :=
+  R.price_spec.cost hT hP hw
+
+theorem cost_eq (hT : T.Input R) (hP : P.Lsc) : T.cost P = R.price.cost T.width P :=
+  hT.cost_eq_of_width hP (max_eq_left hT.width_nonneg).symm
+
+theorem reg (hT : T.Input R) (hP : R.price.Regular P) : W.Reg T.obj (T.ker P) := by
+  rw [← T.cost_ne_top, hT.cost_eq hP.lsc]
+  exact hP.finite _
+
+theorem regular (hT : T.Input R) (hP : P.Lsc) (hw : P.mass < T.width) (h : W.Reg T.obj (T.ker P))
+    : R.price.Regular P :=
+  KernelPrice.Basic.regular hP hw (by rw [← hT.cost_eq hP, T.cost_ne_top]; exact h)
+
+theorem len_diag (hT : T.Input R) {S : Kernel W G} (hS : S.Input R) (hP : P.Lsc)
+    : len (T.diag S P) = T.ρ * W.cap S.obj (S.ker P) T.width :=
+  R.price_spec.len_diag hT hS hP
+
+end Kernel.Input
+
+end
+end OAI.NumberTheory.BSD.RADCOM

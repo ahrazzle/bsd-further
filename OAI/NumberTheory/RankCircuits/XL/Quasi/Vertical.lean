@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Serre
@@ -37,8 +38,7 @@ structure Vertical (δ : Derivation ℤ QField QField) : Prop where
 namespace Vertical
 open Polynomial
 open Matrix in
-private def route (a b : ℤ) : SL(2,ℤ) :=
-  ⟨!![1, b; a, 1 + a*b], by simp [det_fin_two]; ring⟩
+private def route (a b : ℤ) : SL(2,ℤ) := ⟨!![1, b; a, 1 + a*b], by simp [det_fin_two]; ring⟩
 
 private lemma route_mem (N : ℕ) (a b : ℤ) (ha : (N:ℤ) ∣ a) (hb : (N:ℤ) ∣ b) :
     route a b ∈ Γ(N) := by
@@ -46,13 +46,18 @@ private lemma route_mem (N : ℕ) (a b : ℤ) (ha : (N:ℤ) ∣ a) (hb : (N:ℤ)
   simp [route, (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr ha,
     (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr hb]
 
-private def factor : ℂ := 12 * (2*π*I)⁻¹
+private def factor : ℂ := 12 * (2 * π * I)⁻¹
 
 private def Interp (f g : ℍ → ℂ) : Prop :=
-  ∃ N : ℤ, N ≠ 0 ∧ ∀ z, ∃ P : ℂ[X],
-    P.eval 0 = f z ∧ (derivative P).eval 0 = factor * g z ∧
-    ∀ a : ℤ, N ∣ a → ∃ Q : ℂ[X], Q.eval (-(z:ℂ)) = P.eval (a:ℂ) ∧
-      ∀ b : ℤ, N ∣ b → Q.eval (b:ℂ) = f (route a b • z)
+  ∃ N : ℤ,
+    N ≠ 0
+      ∧ ∀ z, ∃ P : ℂ[X],
+        P.eval 0 = f z ∧ (derivative P).eval 0 = factor * g z
+          ∧ ∀ a : ℤ,
+            N ∣ a
+              → ∃ Q : ℂ[X],
+                Q.eval (-(z : ℂ)) = P.eval (a : ℂ)
+                  ∧ ∀ b : ℤ, N ∣ b → Q.eval (b : ℂ) = f (route a b • z)
 
 private lemma interp_const (c : ℂ) : Interp (fun _ => c) 0 :=
   ⟨1, one_ne_zero, fun _ => ⟨C c, by simp, by simp,
@@ -118,7 +123,7 @@ private lemma Interp.of_zero (hg : Interp 0 g) : g = 0 := by
   have hn : factor ≠ 0 := mul_ne_zero (by norm_num) (inv_ne_zero two_pi_I_ne_zero)
   exact (mul_eq_zero.mp d.symm).resolve_left hn
 
-private def dpoly (a : ℤ) (z : ℍ) : ℂ[X] := 1 + C (a:ℂ) * (C (z:ℂ) + X)
+private def dpoly (a : ℤ) (z : ℍ) : ℂ[X] := 1 + C (a : ℂ) * (C (z : ℂ) + X)
 private lemma eval_shift (a : ℤ) (z : ℍ) : (dpoly a z).eval (-(z:ℂ)) = 1 := by
   simp [dpoly]
 private lemma eval_int (a b : ℤ) (z : ℍ) :
@@ -163,18 +168,22 @@ theorem exists_vertical : ∃ δ, Vertical δ := by
   let J (s t : PowerSeries ℂ) := ∃ f g : ℍ → ℂ, Shows 1 s f ∧ Shows 1 t g ∧ Interp f g
   have z := Shows.zero 1
   have := qchar
-  obtain ⟨δ,hδ⟩ := extend_jet incl incl_injective J ⟨_,_,z,z,interp_const 0⟩
-    ⟨_,_,Shows.one _,z,interp_const 1⟩
-    (fun ⟨_,_,s,t,i⟩ ⟨_,_,s',t',i'⟩ => ⟨_,_,s.add s',t.add t',i.add i'⟩)
-    (fun ⟨_,_,s,t,i⟩ => ⟨_,_,s.neg,t.neg,i.neg⟩)
-    (fun ⟨_,_,s,t,i⟩ ⟨_,_,s',t',i'⟩ => ⟨_,_,s.mul s',(s.mul t').add (t.mul s'),i.mul i'⟩)
-    (fun ⟨f,g,s,t,i⟩ => by
-      obtain rfl := s.unique z
-      obtain rfl := i.of_zero
-      exact t.series_unique z one_pos)
-  exact ⟨δ,
-    (fun hn ⟨f,hf⟩ => (hδ ⟨_,_,hf,z,interp_hol hn f⟩).trans (map_zero incl)),
-    (hδ ⟨_,_,shows_e2, Shows.one _, interp_e2⟩).trans (map_one incl)⟩
+  obtain ⟨δ, hδ⟩ :=
+    extend_jet incl incl_injective J ⟨_, _, z, z, interp_const 0⟩
+      ⟨_, _, Shows.one _, z, interp_const 1⟩
+      (fun ⟨_, _, s, t, i⟩ ⟨_, _, s', t', i'⟩ => ⟨_, _, s.add s', t.add t', i.add i'⟩)
+      (fun ⟨_, _, s, t, i⟩ => ⟨_, _, s.neg, t.neg, i.neg⟩)
+      (fun ⟨_, _, s, t, i⟩ ⟨_, _, s', t', i'⟩ =>
+        ⟨_, _, s.mul s', (s.mul t').add (t.mul s'), i.mul i'⟩)
+      (fun ⟨f, g, s, t, i⟩ => by
+        obtain rfl := s.unique z
+        obtain rfl := i.of_zero
+        exact t.series_unique z one_pos)
+  exact ⟨
+    δ,
+    (fun hn ⟨f, hf⟩ => (hδ ⟨_, _, hf, z, interp_hol hn f⟩).trans (map_zero incl)),
+    (hδ ⟨_, _, shows_e2, Shows.one _, interp_e2⟩).trans (map_one incl)
+  ⟩
 
 end Vertical
 end OAI.NumberTheory.RankCircuits.XL.Quasi

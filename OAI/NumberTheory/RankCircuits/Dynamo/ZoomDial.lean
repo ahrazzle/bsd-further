@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: adapt to Qbits opacity. -/
 module
 import all OAI.NumberTheory.RankCircuits.ScaleSeq
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Dynamo.Zoom
 open NSA Growth Tally Igneous ScaleSeq
-set_option synthInstance.maxSize 4096
 
 private theorem bits : Qbits 0 = 2 ^ idx := by simp [Qbits_def]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Blank
@@ -12,8 +13,6 @@ namespace OAI.NumberTheory.EllipticRank.LEX
 open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
-open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -27,7 +26,7 @@ variable [DecidableEq E.Spot] (g : Disjoint c d)
 
 lemma join_iso :
     ∃ L, (c.reel.prod d.reel).Iso (reel (c ∪ d)) (join g).send L :=
-  ⟨_, (Kit.prod_zero_iso c.ctx d.ctx).symm.trans ((join g).iso 0)⟩
+  ⟨_, (XKit.prod_zero_iso c.ctx d.ctx).symm.trans ((join g).iso 0)⟩
 end
 
 /-- Keeping the c-port on d. Useful when wanting total height
@@ -63,19 +62,21 @@ lemma ht {s : Finset E.Root} (w : c.Within s) (g : c.Sound) :
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right
       (fun p _ _ => p.st.ready.ht_nonneg)
   have claim : c.reel_ready.ht ≤ ∑ p ∈ c, f p := by
-    let h (i) := (Kit.item c.ctx i).ready
-    rw [c.reel_ready.ht_iso (Reel.Ready.pi h) (Kit.rig_zero_iso _), ← Finset.sum_attach]
-    exact Reel.ht_pi h
+    let h (i) := (XKit.item c.ctx i).ready
+    rw [c.reel_ready.ht_iso (XReel.Ready.pi h) (XKit.rig_zero_iso _), ← Finset.sum_attach,
+      Finset.attach_eq_univ, ← Equiv.sum_comp c.enum]
+    exact XReel.ht_pi h
   refine (div_le_div_of_nonneg_right (claim.trans le) E.Z_pos.le).trans_eq ?_
   rw [roots,Finset.sum_map,Finset.sum_div]
   rfl
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 
 lemma rate_eq (c : E.Chart) : c.reel.e * (E.D / E.Z) = ∑ p ∈ c, p.e := by
-  rw [Reel.e, reel, ← Kit.ent_eq, c.ctx.ent_id, Finset.sum_mul, ← Finset.sum_attach c]
+  rw [XReel.e, reel, ← XKit.ent_eq, c.ctx.ent_id, Finset.sum_mul, ← Finset.sum_attach c,
+    Finset.attach_eq_univ, ← Equiv.sum_comp c.enum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Kit.flow_e]
+  rw [XKit.flow_e]
   rfl
 
 lemma roots_rate (s : Finset E.Root) :

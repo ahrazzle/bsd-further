@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Patrol
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
@@ -10,17 +11,16 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive) [z.Ukulele]
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable {s : Slot} {l : Low s}
 variable {z} [z.Printer] [z.Weld]
 variable {a : (z.Pool s).Aut} {f : z.k.Iris → HPerm (Actor z.E)} {g : z.k.Iris → ActorMat z.E}
 
-omit [PlaceAPI] [Rails] [z.Printer] [z.Weld] in
+omit [Rails] [z.Printer] [z.Weld] in
 @[internal] def Treads (z : Archive) (A : ActorMat z.E) (i j) := A i j ≠ 0
 
 theorem Badge.cast {x y : z.Cast}

@@ -14,8 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 namespace Film
 open NSA Growth ScaleSeq Arena Square HX HX.Obj VF
 
-set_option synthInstance.maxSize 4096
-variable {z : Archive} [PlaceAPI]
+variable {z : Archive}
 
 abbrev Slate (z : Archive) := (z.main.X hiSlot).Flag
 
@@ -46,7 +45,6 @@ private theorem shift_deg {X : Slate z} (b : X.box amplitude) (s : Shift z) :
   have e := h.dg_aut_lower b (by trop) (by trop)
   rtrop only [e,s.price]
 
-omit [PlaceAPI] in
 private theorem from_half {G : Scale} {a b c s t : G.R} (p : 2 ≤ s) (q : s ≤ t)
     (h : a ≤ₐ[s] b) (k : (1-1/2)*a + (1/2)*b ≤ₐ[t] c) :
     a ≤ₐ[s] c := by

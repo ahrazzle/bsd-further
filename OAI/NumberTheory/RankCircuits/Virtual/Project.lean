@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectrum.Arena
@@ -30,15 +31,16 @@ structure Grains (R : Set E → Submodule L A) : Prop where
   all (a) : a ∈ R univ
   hit_empty {a} (h : a ∈ R ∅) : a = 0
   mono : Monotone R
-  split {U : Set E} {x b} (h : IsCut U x b) {a} (ha : a ∈ R U) :
-    ∃ l ∈ R (U ∩ half x b), ∃ r ∈ R (U ∩ half (-x) (-b)), l+r = a
-  disj {U : Set E} {x b} (h : IsCut U x b) {a}
-      (hl : a ∈ R (U ∩ half x b)) (hr : a ∈ R (U ∩ half (-x) (-b))) : a = 0
+  split {U : Set E} {x b} (h : IsCut U x b) {a} (ha : a ∈ R U)
+    : ∃ l ∈ R (U ∩ half x b), ∃ r ∈ R (U ∩ half (-x) (-b)), l + r = a
+  disj
+    {U : Set E} {x b} (h : IsCut U x b)
+    {a} (hl : a ∈ R (U ∩ half x b)) (hr : a ∈ R (U ∩ half (-x) (-b)))
+    : a = 0
 
 namespace Grains
 
-variable {R : Set E → Submodule L A} (G : Grains R)
-    {U V : Set E} {x : E} {b : ℝ}
+variable {R : Set E → Submodule L A} (G : Grains R) {U V : Set E} {x : E} {b : ℝ}
 
 include G
 
@@ -102,8 +104,7 @@ lemma exists_projects (h : IsCell U) : ∃ p, Projects R U p := by
       rw [unique a y (G.mono inter_subset_right hy) z (G.mono inter_subset_right hz) eq]
       exact hy
 
-def e (U : Set E) : A →ₗ[L] A :=
-  if h : IsCell U then (G.exists_projects h).choose else 0
+def e (U : Set E) : A →ₗ[L] A := if h : IsCell U then (G.exists_projects h).choose else 0
 
 lemma projects (h : IsCell U) : Projects R U (G.e U) := by
   rw [e,dite_eq_left h]

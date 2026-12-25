@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Center.Width
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Row
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BundleDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Doubling

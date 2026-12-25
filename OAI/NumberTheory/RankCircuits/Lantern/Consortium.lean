@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lantern.Projectionist
 public import OAI.NumberTheory.RankCircuits.Lantern.Codon
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Playbill
 open NSA ScaleSeq Ramp Growth
 
-set_option synthInstance.maxSize 4096
 variable {E : EC.Env} {I : Obj.{0}}
 
 /-- Clip with brief recodings in the controlled case. -/

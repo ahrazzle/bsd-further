@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Stages
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
@@ -11,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Compactness for splitting
@@ -122,8 +124,9 @@ private lemma unit_align (L : Limit U (fun _ ↦ W) V) (h : ∀ n, W.Bundle (A n
   rw [Neutral, a.bundle_tgt.semi_iff, e]
   simp [SLaw.lower_iff, SLaw.upper_iff]
 
-variable {G : Type} [MeasurableSpace G] [TopologicalSpace G] [MetrizableSpace G]
-  [CompactSpace G] [BorelSpace G]
+variable
+  {G : Type}
+  [MeasurableSpace G] [TopologicalSpace G] [MetrizableSpace G] [CompactSpace G] [BorelSpace G]
 
 omit [W.Core] in
 private lemma label_limit (a : L.BLink) (ha : V.Neutral a.tgt)
@@ -147,8 +150,7 @@ private lemma edge_limit (ha : Align a A A') (hb : Align b B B')
   obtain ⟨rfl, rfl, k⟩ := hb
   exact label_limit (a*b) (n.mul k) (gen_mul _ _).symm h
 
-variable [Group G] [ContinuousMul G] [StandardBorelSpace G]
-  {o : Root W G} {p : Root V G}
+variable [Group G] [ContinuousMul G] [StandardBorelSpace G] {o : Root W G} {p : Root V G}
 
 private lemma shore (hp : p.Valid) (ha : Align a (fun _ ↦ o.A) p.A)
     (z : (a.g*a.g).Lim (fun _ ↦ o.Z) p.Z)
@@ -215,12 +217,12 @@ private lemma get [FreeUl U] [W.Scaled] (D : L.Const) (ret : Returns D.toStrong)
 
 end
 
-public theorem compactTheory [UPTheory] [Limit.Theory.{0}] [Limit.DiagTheory.{0}]
-    [ReturnTheory.{0}] : CompactTheory where
-  compact W _ _ _ _ _ := by
-    let U : Ultrafilter ℕ := Ultrafilter.of atTop
-    have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ ↦ W)
-    exact get L.const (ReturnTheory.returns _ _)
+public theorem compact
+    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    (W : Coh) [W.Here] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster] : Compactness W := by
+  let U : Ultrafilter ℕ := Ultrafilter.of atTop
+  have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
+  obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ ↦ W)
+  exact get L.const (ReturnTheory.returns _ _)
 
 end OAI.NumberTheory.BSD.RADCOM.Split.Round

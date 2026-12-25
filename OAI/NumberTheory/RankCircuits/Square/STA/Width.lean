@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj Yard Curve Curve.Bundle
 
-set_option synthInstance.maxSize 4096
-
 open scoped CastFees
 namespace Curve.Bundle
 
@@ -31,7 +29,6 @@ theorem Shrink.bill {b : z.curve.Bundle X Y'} {i} (h : a.Shrink b i) :
 end Curve.Bundle
 
 namespace Station
-open Params Chassis Sheets Plates Trial Factory
 
 variable (z : Station)
   {s t : Slot} {x y : ℝˢ} {p : HPrime} {M N : Swatch}
@@ -80,7 +77,6 @@ section
 
 /-- Small self-penalty unit at a slot. -/
 @[trop_unfold] def tax (z : Station) (s : Slot) := (z.K0 + 2) * s.self
-@[legal] theorem legal_tax : Legal z.tax := by unfold tax; legal
 
 theorem tax_covers (s : Slot) : z.K0 * s.self + s.mu * s.nu ≤ z.tax s := by
   rw [tax,add_mul]

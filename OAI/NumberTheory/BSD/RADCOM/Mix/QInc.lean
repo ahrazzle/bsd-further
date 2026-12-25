@@ -18,34 +18,28 @@ variable {a : ℕ} (b : Frame a)
 
 /-- Quaternionic version of `incidence`. -/
 def qinc : QMat ℕ (Fin a) :=
-  b.incidence * QMat.ofMatrix (Matrix.of fun (p : Fin a × Fin 4) t =>
-    if p.1 = t then qb p.2 else 0)
+  b.incidence * QMat.ofMatrix (Matrix.of fun (p : Fin a × Fin 4) t => if p.1 = t then qb p.2 else 0)
 
-theorem qinc_μ {l : Lane a} (h : l ∈ b.slots) (j t) :
-    b.qinc (μ l j) t = if l.1 = t then qb j else 0 := by
-  rw [qinc, ← QMat.unitRow_mul_apply _ _ (), ← QMat.mul_assoc,
-    unitRow_mul_incidence _ h, QMat.unitRow_mul_apply]
+theorem qinc_μ {l : Lane a} (h : l ∈ b.slots) (j t)
+    : b.qinc (μ l j) t = if l.1 = t then qb j else 0 := by
+  rw [qinc, ← QMat.unitRow_mul_apply _ _ (), ← QMat.mul_assoc, unitRow_mul_incidence _ h,
+    QMat.unitRow_mul_apply]
   rfl
 
-theorem rows_qinc : b.qinc.Rows b.aux :=
-  b.rows_incidence.mul _
+theorem rows_qinc : b.qinc.Rows b.aux := b.rows_incidence.mul _
 
-theorem cov_qinc_on : b.qinc.cov.On b.aux :=
-  b.rows_qinc.cov
+theorem cov_qinc_on : b.qinc.cov.On b.aux := b.rows_qinc.cov
 
-theorem cov_qinc_μ_μ {l l' : Lane a} (h : l ∈ b.slots) (h' : l' ∈ b.slots) (j j') :
-    b.qinc.cov (μ l j) (μ l' j') =
-      if l.1 = l'.1 then qb j * star (qb j') else 0 := by
+theorem cov_qinc_μ_μ {l l' : Lane a} (h : l ∈ b.slots) (h' : l' ∈ b.slots) (j j')
+    : b.qinc.cov (μ l j) (μ l' j') = if l.1 = l'.1 then qb j * star (qb j') else 0 := by
   change (b.qinc * b.qinc.adj) _ _ = _
-  simp [QMat.mul_apply_fintype, b.qinc_μ h, b.qinc_μ h',
-    apply_ite (star : _ → _)]
+  simp [QMat.mul_apply_fintype, b.qinc_μ h, b.qinc_μ h', apply_ite (star : _ → _)]
 
-theorem re_cov_qinc (i j : ℕ) :
-    (b.qinc.cov i j).re = (b.gram i j).re := by
+theorem re_cov_qinc (i j : ℕ) : (b.qinc.cov i j).re = (b.gram i j).re := by
   by_cases hi : i ∈ b.aux
   · by_cases hj : j ∈ b.aux
-    · obtain ⟨l,h,j,rfl⟩ := mem_μsupp.mp hi
-      obtain ⟨l',h',j',rfl⟩ := mem_μsupp.mp hj
+    · obtain ⟨l, h, j, rfl⟩ := mem_μsupp.mp hi
+      obtain ⟨l', h', j', rfl⟩ := mem_μsupp.mp hj
       rw [b.gram_apply_μ_μ h h', b.cov_qinc_μ_μ h h']
       by_cases he : l.1 = l'.1
       · rw [ite_eq_left he, ← Quaternion.inner_def, qb.inner_eq_ite]

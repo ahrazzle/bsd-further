@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Tiles
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
-open scoped Topology
 open Window MeasureTheory
 
 namespace Cell
@@ -35,35 +35,23 @@ private theorem stitch (F : ℝ → ℝ) (f : Strip → ℝ → ℝ)
   · exact fun u v hv => Set.disjoint_left.mpr fun _ hu h => hv (C.strip_sep _ _ _ _ hu h)
   · exact fun u => (hc _).integrableOn_Ioc.congr_fun (h u) measurableSet_Ioc
 
-private theorem mass_mean (P : Palette) (a : Style) :
-    ∫ x in band, P.f (P.atStyle x a).1 = width := by
-  let f (x) := P.f (P.atStyle x a).1
-  have hm : Measurable f := by unfold f; fun_prop
-  have hi (b c) : IntervalIntegrable f volume b c := by
-    rw [intervalIntegrable_iff, Set.uIoc]
-    exact intable_c hm.aestronglyMeasurable 2 (fun x => by
-      unfold f; rw [abs_of_pos (P.f_pos _)]; exact P.f_le _)
-  have h : Function.Periodic f P.period := by
-    intro x
-    dsimp [f,Palette.atStyle,Palette.wrap]
-    rw [add_right_comm,toIocMod_add_right]
-  have h₁ : ∫ x, f x ∂P.unif = 1 := by
-    simpa [f,Palette.atStyle,add_comm a.1,P.int_f] using P.int_rotate a.1 P.f
-  rw [P.int_unif] at h₁
-  have h₂ : ∫ x in (0:ℝ)..P.period, f x = P.period := by cash [P.period_pos]
-  have h₃ := h.intervalIntegral_add_zsmul_eq (P.n : ℤ) 0 hi
-  simpa [band,zsmul_eq_mul,h₂,Tile.nper,intervalIntegral.integral_of_le width_pos.le] using h₃
+private theorem mass_mean (a : Style) :
+    ∫ x in band, Palette.f (Palette.atStyle x a) = width := by
+  have h := Palette.int_rotate a Palette.f
+  rw [Palette.int_f, Palette.int_law, inv_mul_eq_one₀ width_pos.ne',
+    intervalIntegral.integral_of_le width_pos.le] at h
+  simpa only [Palette.atStyle, band, add_comm a] using h.symm
 
 theorem mass :
     ∑ u, (C.strip S t u).mass = C.m * width := by
   unfold Strip.mass
-  rw [stitch _ _ _ (fun x => C.m * S.P.f (S.P.atStyle (x-(t+C.x)) C.a).1) Strip.f]
+  rw [stitch _ _ _ (fun x => C.m * Palette.f (Palette.atStyle (x-(t+C.x)) C.a)) Strip.f]
   · simp [integral_const_mul,mass_mean]
   · intro; unfold Strip.f; fun_prop
   · exact fun _ _ hx => (C.profiles _ _ _ hx).1
 
 /-- Unit cell moment profile (no weight or position exponential). -/
-def factor (h : ℝ) := S.P.moment S.X C.a (fun z => exp (h*z))
+def factor (h : ℝ) := Palette.moment S.X C.a (fun z => exp (h*z))
 
 def moment (h : ℝ) := C.m * exp (h*C.x) * C.factor S h
 
@@ -71,7 +59,7 @@ theorem moment_total (h : ℝ) :
     ∑ u, (C.strip S t u).moment h = exp (h*t) * C.moment S h := by
   unfold Strip.moment
   rw [C.stitch S t
-    (fun x => C.m * S.P.fb S.X (S.P.atStyle (x-(t+C.x)) C.a) * exp (h*x))
+    (fun x => C.m * Palette.fb S.X (Palette.atStyle (x-(t+C.x)) C.a) * exp (h*x))
     (fun q x => q.f x * q.bankAt x * exp (h*x))]
   · rw [moment,factor, Palette.moment,← integral_const_mul,← integral_const_mul]
     apply setIntegral_congr_fun measurableSet_Ioc
@@ -88,7 +76,7 @@ theorem moment_total (h : ℝ) :
 
 theorem factor_nonneg (h : ℝ) : 0 ≤ C.factor S h :=
   integral_nonneg fun _ =>
-    mul_nonneg (mul_nonneg (Palette.f_pos _ _).le (Palette.b_nonneg ..)) (exp_pos _).le
+    mul_nonneg (mul_nonneg (Palette.f_pos _).le (Palette.b_nonneg ..)) (exp_pos _).le
 
 theorem factor_le {h : ℝ} (hh : h ≤ 1) : C.factor S h ≤ bank S.X := by
   have hp := bank_nonneg S.X
@@ -100,11 +88,11 @@ theorem factor_le {h : ℝ} (hh : h ≤ 1) : C.factor S h ≤ bank S.X := by
   · rw [Real.volume_real_Ioc_of_le width_pos.le]
     cash unfold [width]
   · rintro z ⟨hz,hz'⟩
-    generalize S.P.atStyle z C.a = a
+    generalize Palette.atStyle z C.a = a
     have he : exp (h*z) ≤ 2 := exp_two (by cash)
-    cash [S.P.f_le a.1, S.P.f_pos a.1, S.P.abs_b S.X a,
-      exp_pos (h*z), S.P.f a.1 * S.P.b S.X a - 4*bank S.X,
-      S.P.b_nonneg S.X a] unfold [Palette.fb]
+    cash [Palette.f_le a, Palette.f_pos a, Palette.abs_b S.X a,
+      exp_pos (h*z), Palette.f a * Palette.b S.X a - 4*bank S.X,
+      Palette.b_nonneg S.X a] unfold [Palette.fb]
 
 theorem echo_left (e : Return) :
     (C.echo e).moment S (-1/2) = C.moment S (-1/2) := by
@@ -120,7 +108,7 @@ theorem echo_right (e : Return) :
   cash
 
 theorem charge (D : Cell) :
-    C.m * D.m * S.P.charge S.X (D.x-C.x) (C.a,D.a) =
+    C.m * D.m * Palette.charge S.X (D.x-C.x) (C.a,D.a) =
       C.moment S (-1/2) * D.moment S (1/2) + D.moment S (-1/2) * C.moment S (1/2) := by
   simp only [Palette.charge,moment,factor]
   rw [show (D.x-C.x)/2 = -1/2*C.x+1/2*D.x by cash,
@@ -140,21 +128,20 @@ theorem mem_stripe (q : PPIdx) (x : ℝ) :
   · intro h; exact ⟨by cash,by cash⟩
 
 variable (d : Recipe) (hd : d.η = jitter S.X)
-  {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} (R : Tracks A θ) (χ : Color)
+  {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} (R : Tracks A θ)
 include hd
 
 theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
-    ∑ uv : C.Tiles S × D.Tiles S,
-      (C.strip S t uv.1).reward (D.strip S t uv.2) d R χ q =
+    ∑ uv : C.Tiles × D.Tiles,
+      (C.strip S t uv.1).reward (D.strip S t uv.2) d R q =
     C.m * D.m *
-      (Window.weight q * S.P.reward S.X R χ q C.x D.x (C.σ*D.σ) t (C.a,D.a)) := by
-  let h := C.σ * D.σ * hue χ q
+      (Window.weight q * Palette.reward S.X R q C.x D.x 1 t (C.a,D.a)) := by
   let F (z : RailPoint) :=
-    S.P.payoff S.X h
-      (S.P.atStyle (z.1-(t+C.x)) C.a, S.P.atStyle (z.1+shift q-(t+D.x)) D.a)
+    Palette.payoff S.X 1
+      (Palette.atStyle (z.1-(t+C.x)) C.a, Palette.atStyle (z.1+shift q-(t+D.x)) D.a)
       z.2.1 (rot (ppAngle θ q) z.2).1
   let b := stripe C.x D.x q t
-  let M (uv : C.Tiles S × D.Tiles S) : Set RailPoint :=
+  let M (uv : C.Tiles × D.Tiles) : Set RailPoint :=
     Prod.fst ⁻¹' (C.strip S t uv.1).meet (D.strip S t uv.2) q
   have hb (uv) : M uv ⊆ Prod.fst ⁻¹' b :=
     fun _ ⟨hl,hr⟩ => (mem_stripe ..).mpr ⟨C.strip_sub _ _ _ hl,D.strip_sub _ _ _ hr⟩
@@ -174,7 +161,7 @@ theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
     rintro z ⟨hi,hi'⟩ ⟨hj,hj'⟩
     exact hij (Prod.ext (C.strip_sep _ _ _ _ hi hj) (D.strip_sep _ _ _ _ hi' hj'))
   have hint : IntegrableOn F (Prod.fst ⁻¹' b) (R.rail q.1 hq).μ := by
-    obtain ⟨B,hB⟩ := S.P.payoff_bdd S.X h
+    obtain ⟨B,hB⟩ := Palette.payoff_bdd S.X 1
     change Integrable F ((R.rail q.1 hq).strip b)
     have : IsFiniteMeasure ((R.rail q.1 hq).strip b) := by unfold b stripe; infer_instance
     exact intable_c (Measurable.aestronglyMeasurable (by unfold F; fun_prop)) B (fun _ => hB ..)
@@ -191,7 +178,6 @@ theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
   obtain ⟨lf,lb,lc⟩ := C.profiles S t _ hl
   obtain ⟨rf,rb,rc⟩ := D.profiles S t _ hr
   simp only [F, Strip.pay,Palette.payoff,Palette.ff,lf,lb,lc,rf,rb,rc,hd,jitWeight]
-  rw [show (C.strip S t uv.1).σ * (D.strip S t uv.2).σ * hue χ q = h from rfl,
-      ← mul_assoc (C.m * D.m)]
+  rw [one_mul, ← mul_assoc (C.m * D.m)]
   congr 1
   cash

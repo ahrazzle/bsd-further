@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
@@ -14,8 +15,8 @@ open Cones
 
 section
 
-variable {y : Finset ℕ} {B : Box} {i j : ℕ} {e l : ℝ} {A : HMat ℕ}
-  (p : CalPair y B i j e l A) {Λ : Type*}
+variable
+  {y : Finset ℕ} {B : Box} {i j : ℕ} {e l : ℝ} {A : HMat ℕ} (p : CalPair y B i j e l A) {Λ : Type*}
 
 namespace CalPair
 include p
@@ -52,8 +53,7 @@ lemma mem_tail :
 
 end CalPair
 
-variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
-  {G} (v : PhaseV T W P G)
+variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {G} (v : PhaseV T W P G)
 
 /-- Ambient pen for calibration, in bundles. -/
 abbrev calSlot [T.CoreBridge] (B : Box) (w : ℝ) (i j : ℕ) (e l : ℝ) :=
@@ -75,7 +75,8 @@ lemma mem_q [T.CoreBridge] (hv : v.Valid y c K) (w U) :
     A ∈ (v.calQ B w i j e l U).dom :=
   p.mem_slot hv w
 
-variable [MaskTheory] [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
+variable
+  [MaskTheory] [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
   (hv : v.Valid y c K) (hm : v.Masks y) (good : ∀ p ∈ P, T.E.Good p)
 
 include hv hm good

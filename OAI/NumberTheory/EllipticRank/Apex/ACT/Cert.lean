@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Angular
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -10,9 +10,11 @@ namespace OAI.NumberTheory.EllipticRank.Apex
 
 open Wind
 
-/-- Single activation problem. Inputs x,y outputs z. Output z reads sum of
+/--
+Single activation problem. Inputs x,y outputs z. Output z reads sum of
 products along edge projected to its sector. y the multiplier inputs (may be shared
-across repetitions). -/
+across repetitions).
+-/
 structure Problem (ι : Type) [Fintype ι] where
   X : Type
   Y : Type
@@ -31,12 +33,15 @@ variable {ι : Type} [Fintype ι]
 
 /-- Equilibrium range for propagating costs. -/
 def Problem.Range (A : Problem ι) (a b : ℝ) : Prop :=
-  ∀ x y z, A.edge x y z →
-  ∀ p ∈ (A.sx x).cone, ∀ q ∈ (A.sy y).cone,
-    p + q ∈ (A.sz z).cone → (p + q) none = 1 → q none ∈ Set.Icc a b
+  ∀ x y z,
+    A.edge x y z
+      → ∀ p ∈ (A.sx x).cone, ∀ q ∈ (A.sy y).cone,
+        p + q ∈ (A.sz z).cone → (p + q) none = 1 → q none ∈ Set.Icc a b
 
-/-- Group inputs (for forming sums) and outputs
-(with same raw polynomial before angular projection). -/
+/--
+Group inputs (for forming sums) and outputs
+(with same raw polynomial before angular projection).
+-/
 structure Grouping (A : Problem ι) where
   X : Type
   Y : Type
@@ -53,22 +58,20 @@ attribute [instance] Grouping.xfin Grouping.yfin Grouping.zfin
 
 variable {A : Problem ι}
 
-def Grouping.Valid (G : Grouping A) : Prop :=
-  ∀ x y z, A.edge x y z ↔ G.E (G.gx x) (G.gy y) (G.gz z)
+def Grouping.Valid (G : Grouping A) : Prop := ∀ x y z, A.edge x y z ↔ G.E (G.gx x) (G.gy y) (G.gz z)
 
-def Grouping.CoverX (G : Grouping A) (g : G.X) (p : Mom ι) :=
-  ∃ x, G.gx x = g ∧ p ∈ (A.sx x).cone
+def Grouping.CoverX (G : Grouping A) (g : G.X) (p : Mom ι) := ∃ x, G.gx x = g ∧ p ∈ (A.sx x).cone
 
-def Grouping.CoverY (G : Grouping A) (g : G.Y) (p : Mom ι) :=
-  ∃ y, G.gy y = g ∧ p ∈ (A.sy y).cone
+def Grouping.CoverY (G : Grouping A) (g : G.Y) (p : Mom ι) := ∃ y, G.gy y = g ∧ p ∈ (A.sy y).cone
 
-def Grouping.CoverZ (G : Grouping A) (g : G.Z) (p : Mom ι) :=
-  ∃ z, G.gz z = g ∧ p ∈ (A.sz z).cone
+def Grouping.CoverZ (G : Grouping A) (g : G.Z) (p : Mom ι) := ∃ z, G.gz z = g ∧ p ∈ (A.sz z).cone
 
 namespace ACT
 
-/-- Common parameters: slack `q`, bin width `h`, y-share `δ`, supply scale
-`P` (including for the microscopic grid) and mutable `axes`. -/
+/--
+Common parameters: slack `q`, bin width `h`, y-share `δ`, supply scale
+`P` (including for the microscopic grid) and mutable `axes`.
+-/
 structure Spec (ι : Type) where
   q : ℝ
   h : ℝ
@@ -78,7 +81,7 @@ structure Spec (ι : Type) where
 
 structure Spec.Valid (s : Spec ι) : Prop where
   q_pos : 0 < s.q
-  q_le : s.q ≤ 1 / 10^6
+  q_le : s.q ≤ 1 / 10 ^ 6
   h_pos : 0 < s.h
   h_le : s.h ≤ s.q
   δ_pos : 0 < s.δ
@@ -90,10 +93,12 @@ structure Spec.Valid (s : Spec ι) : Prop where
 /-- Closed box, full widths. -/
 def box (c w : Mom ι) : Set (Mom ι) := {p | ∀ k, |p k - c k| ≤ w k / 2}
 
-/-- One rectangular product with x, y and z group labels and box geometry.
+/--
+One rectangular product with x, y and z group labels and box geometry.
 `w` are x widths; `t` controls y widths and the row requirement;
 `Rx`, `Ry` bound radii on x and y; `χ` for binning; scores `fx` etc.
-for selecting products. -/
+for selecting products.
+-/
 structure Block (G : Grouping A) where
   I : Type -- columns
   R : Type -- rows
@@ -121,12 +126,10 @@ namespace Block
 
 variable {G : Grouping A} (B : Block G)
 
-def wz (s : Spec ι) (k : Option ι) : ℝ :=
-  if k ∈ s.axes then B.w k else (1+B.t) * B.w k
+def wz (s : Spec ι) (k : Option ι) : ℝ := if k ∈ s.axes then B.w k else (1 + B.t) * B.w k
 
 /-- Generous y-envelope in mutable dimensions. -/
-def wy (s : Spec ι) (k : Option ι) : ℝ :=
-  if k ∈ s.axes then 6 * B.w k / s.P else B.t * B.w k
+def wy (s : Spec ι) (k : Option ι) : ℝ := if k ∈ s.axes then 6 * B.w k / s.P else B.t * B.w k
 
 def bx (j : B.J) := box (B.C j) B.w
 def by' (s : Spec ι) := box B.D (B.wy s)
@@ -154,14 +157,17 @@ structure Valid (s : Spec ι) (M : ℝ) : Prop where
   cover_y : ∀ r i, ∀ p ∈ B.by' s, G.CoverY (B.y r i) p
   cover_z : ∀ r j, ∀ p ∈ B.bz s j, G.CoverZ (B.z r j) p
   cols : s.P ^ 200 * Nat.card B.J * M ≤ Nat.card B.I
-  rows : Nonempty B.J →
-    (1 - s.q) * Nat.card B.I * (1+B.t)^s.axes.card *
-      (1 + (B.Ry/B.Rx)^(dim ι+1) / B.t^dim ι) ≤ Nat.card B.R
+  rows
+    : Nonempty B.J
+      → (1 - s.q) * Nat.card B.I * (1 + B.t) ^ s.axes.card
+          * (1 + (B.Ry / B.Rx) ^ (dim ι + 1) / B.t ^ dim ι)
+        ≤ Nat.card B.R
   fx_cont (i j) : Continuous (B.fx i j)
   fy_cont (r i) : Continuous (B.fy r i)
   fz_cont (r j) : Continuous (B.fz r j)
-  score_eq : ∀ i r j, ∀ p ∈ B.bx j, ∀ q ∈ B.by' s, p + q ∈ B.bz s j →
-    B.fx i j p + B.fy r i q = B.fz r j (p+q)
+  score_eq
+    : ∀ i r j, ∀ p ∈ B.bx j, ∀ q ∈ B.by' s,
+      p + q ∈ B.bz s j → B.fx i j p + B.fy r i q = B.fz r j (p + q)
 
 end Block
 
@@ -179,8 +185,7 @@ namespace Cert
 variable (T : Cert A)
 
 /-- Claimed lower bound on standalone activation. -/
-def claim : ℝ :=
-  (1 - 10^4 * T.s.q) * Real.log 2 * ∑ᶠ k, (T.B k).claim
+def claim : ℝ := (1 - 10 ^ 4 * T.s.q) * Real.log 2 * ∑ᶠ k, (T.B k).claim
 
 /-- Inter-block compatibility of `χ` and strict score gap on nonmatches. -/
 structure Valid (M : ℝ) : Prop where
@@ -188,22 +193,26 @@ structure Valid (M : ℝ) : Prop where
   spec : T.s.Valid
   grouping : T.G.Valid
   block : ∀ k, (T.B k).Valid T.s M
-  chi : ∀ a b c i j r i' r' j',
-    T.G.E ((T.B a).x i j) ((T.B b).y r i') ((T.B c).z r' j') →
-      (T.B a).χ = (T.B c).χ ∧ (T.B b).χ = (T.B c).χ
-  select : ∀ a b c i j r i' r' j',
-    T.G.E ((T.B a).x i j) ((T.B b).y r i') ((T.B c).z r' j') →
-    ∀ p ∈ (T.B a).bx j, ∀ q ∈ (T.B b).by' T.s, p+q ∈ (T.B c).bz T.s j' →
-    (T.B a).fx i j p + (T.B b).fy r i' q ≤ (T.B c).fz r' j' (p+q) →
-      a = c ∧ b = c ∧ HEq i i' ∧ HEq r r' ∧ HEq j j'
+  chi
+    : ∀ a b c i j r i' r' j',
+      T.G.E ((T.B a).x i j) ((T.B b).y r i') ((T.B c).z r' j')
+        → (T.B a).χ = (T.B c).χ ∧ (T.B b).χ = (T.B c).χ
+  select
+    : ∀ a b c i j r i' r' j',
+      T.G.E ((T.B a).x i j) ((T.B b).y r i') ((T.B c).z r' j')
+        → ∀ p ∈ (T.B a).bx j, ∀ q ∈ (T.B b).by' T.s,
+          p + q ∈ (T.B c).bz T.s j'
+            → (T.B a).fx i j p + (T.B b).fy r i' q ≤ (T.B c).fz r' j' (p + q)
+            → a = c ∧ b = c ∧ HEq i i' ∧ HEq r r' ∧ HEq j j'
 
 end Cert
 
-/-- Activation certificate. Designed to give standalone activation ≥ claim
+/--
+Activation certificate. Designed to give standalone activation ≥ claim
 per copy on horizontal repetition by any number of copies through M (real).
-Claim in unscaled entropy units (not angular: includes log 2). -/
-def Activates (A : Problem ι) (M claim : ℝ) : Prop :=
-  ∃ T : Cert A, T.Valid M ∧ claim ≤ T.claim
+Claim in unscaled entropy units (not angular: includes log 2).
+-/
+def Activates (A : Problem ι) (M claim : ℝ) : Prop := ∃ T : Cert A, T.Valid M ∧ claim ≤ T.claim
 
 end ACT
 end OAI.NumberTheory.EllipticRank.Apex

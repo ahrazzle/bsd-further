@@ -64,6 +64,6 @@ lemma typed {x : E.Ω → A} [Finite A] {k : Sector ι} (h : Typed k x) :
     refine May.cap τ ?_ le
     filter_upwards [h.hue] with c hc
     apply mul_le_mul_of_nonneg_right _ (div_pos E.D_pos E.Z_pos).le
-    rw [Kit.ent_eq]
+    rw [XKit.ent_eq]
     refine hc.capacity.trans (mul_le_mul_of_nonneg_left ?_ MeasureTheory.measureReal_nonneg)
     exact Real.log_le_log (by exact_mod_cast Nat.card_pos) (by exact_mod_cast Nat.card_le_card_of_injective _ Subtype.val_injective)

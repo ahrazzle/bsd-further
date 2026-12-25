@@ -91,9 +91,6 @@ namespace Col
 variable (h : l.Col m a A)
 include h
 
-theorem base : l.Endpoints x X :=
-  h.choose_spec.base
-
 theorem ends : m.Endpoints (fun i => (a i).total) A.total :=
   h.choose_spec.ends
 

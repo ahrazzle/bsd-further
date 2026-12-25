@@ -16,43 +16,35 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 namespace Hecke
 
 variable (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
 
-def alg : Subalgebra ℤ (Module.End ℤ X) :=
-  Algebra.adjoin ℤ (Set.range (fun q => HecL q ℤ))
+def alg : Subalgebra ℤ (Module.End ℤ X) := Algebra.adjoin ℤ (Set.range (fun q => HecL q ℤ))
 
 instance : IsMulCommutative (alg X) := by
   unfold alg
   apply Algebra.isMulCommutative_adjoin
-  rintro _ ⟨p,rfl⟩ _ ⟨q,rfl⟩
+  rintro _ ⟨p, rfl⟩ _ ⟨q, rfl⟩
   intro _
   show (HecL p ℤ : Module.End ℤ X) * HecL q ℤ = HecL q ℤ * HecL p ℤ
   apply LinearMap.ext
   intro x
   exact Hec_comm p q x
 
-def generator (q : Primes) : alg X :=
-  ⟨HecL q ℤ,Algebra.subset_adjoin (Set.mem_range_self q)⟩
+def generator (q : Primes) : alg X := ⟨HecL q ℤ, Algebra.subset_adjoin (Set.mem_range_self q)⟩
 
 open scoped IsMulCommutative in
-def polyTerm (n : ℕ) : alg X :=
-  Euler.term (generator X) (fun q => q.val) n
+def polyTerm (n : ℕ) : alg X := Euler.term (generator X) (fun q => q.val) n
 
 def op (n : ℕ) : Module.End ℤ X := curtain (polyTerm X n).val
 
 end Hecke
 
-variable {X Y : Type*}
-  [AddCommGroup X] [DistribMulAction GA X]
-  [AddCommGroup Y] [DistribMulAction GA Y]
+variable
+  {X Y : Type*} [AddCommGroup X] [DistribMulAction GA X] [AddCommGroup Y] [DistribMulAction GA Y]
 
 open Hecke
 
@@ -131,8 +123,7 @@ end
   (map_HecN n (DistribSMul.toAddMonoidHom X r)
     (fun g y => (smul_comm g r y).symm) x).symm
 
-def HecNL (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X] :
-    Module.End R X where
+def HecNL (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X] : Module.End R X where
   toFun := HecN n
   map_add' := HecN_add n
   map_smul' := HecN_smul n

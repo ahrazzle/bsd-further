@@ -11,16 +11,18 @@ open Tensor
 open OAI.NumberTheory.Transcendence.Schanuel TensorPrice
 open scoped Classical
 
-/-- The width argument uses ordinary product and restriction laws and
-the normalization on shared labels. -/
+/--
+The width argument uses ordinary product and restriction laws and
+the normalization on shared labels.
+-/
 structure LabelPrice (K S : Type) [Field K] where
   val : Obj K S → ℝ
   zero : val 0 = 0
   nonneg (x) : 0 ≤ val x
   mul {x y} : x ≠ 0 → y ≠ 0 → val (x * y) = val x + val y
   res {x y} : x.Res y → val y ≤ val x
-  label_eq {I X : Type} [Finite I] [Nonempty I] [Finite X] [Nonempty X] (g : I → S) :
-    val (Raw.label K g X).obj = val (Raw.label K g (Fin 2)).obj * bits X
+  label_eq {I X : Type} [Finite I] [Nonempty I] [Finite X] [Nonempty X] (g : I → S)
+    : val (Raw.label K g X).obj = val (Raw.label K g (Fin 2)).obj * bits X
 
 namespace LabelPrice
 
@@ -39,10 +41,6 @@ def ofPrice (p : Price K S) : LabelPrice K S where
 variable (p : LabelPrice K S)
 
 attribute [simp] LabelPrice.zero
-
-@[simp] lemma one : p 1 = 0 := by
-  have := p.mul (x := 1) (y := 1) one_ne_zero one_ne_zero
-  rwa [one_mul, eq_comm, add_eq_left] at this
 
 lemma mul_le (x y) : p (x*y) ≤ p x + p y := by
   by_cases hx : x = 0

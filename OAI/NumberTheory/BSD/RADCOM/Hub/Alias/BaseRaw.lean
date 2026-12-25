@@ -1,12 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.BaseInverse
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
 
 /-!
 # Raw coherent base change
 
 Given strict generic p and strict section q preserving length, form raw
 coherent category keeping C and taking generic functor qη. Present anew
-by Strictifier, and construct map back over p.
+by a strict replacement, and construct map back over p.
 -/
 
 @[expose] public section
@@ -47,7 +49,7 @@ def raw : Over G where
     exact W.d_mul h B
 end
 
-theorem raw_base [Strictifier]
+theorem raw_base
     (p : G.Map W.G) [p.Total] [p.PP] [p.Sym] [p.Strict] [p.LengthPreserving]
     (q : W.G.Map G) [q.Total] [q.PP] [q.Sym] [q.Strict]
     (e : p.comp q = W.G.idMap) :
@@ -56,7 +58,7 @@ theorem raw_base [Strictifier]
   have arr (f) : p.arr (q.arr f) = f := congrArg (fun t => t.arr f) e
   have : q.LengthPreserving :=
     .of_rk fun X _ => by rwₒ [← p.rk_ob (X := q.ob X), obj]
-  obtain ⟨R⟩ := Strictifier.present (raw q).coh
+  obtain ⟨R⟩ := (raw q).coh.exists_replacement
   refine ⟨R.o, R.strict, ?_⟩
   let := R.strict
   let J : W.C.Map R.o.coh.C := R.c

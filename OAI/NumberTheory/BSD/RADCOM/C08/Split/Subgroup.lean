@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.LabelProd
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
@@ -11,28 +12,25 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet Label MeasureTheory
 
-variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Complete]
-  {X : C.Ob}
-  {G K : Type*} [Group G] [Group K] [MeasurableSpace G] [MeasurableSpace K]
-  [MeasurableMul₂ G] [MeasurableMul₂ K] [MeasurableInv G] [MeasurableInv K]
-  [StandardBorelSpace G] [StandardBorelSpace K]
+variable
+  {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Complete]
+  {X : C.Ob} {G K : Type*}
+  [Group G] [Group K] [MeasurableSpace G] [MeasurableSpace K] [MeasurableMul₂ G] [MeasurableMul₂ K]
+  [MeasurableInv G] [MeasurableInv K] [StandardBorelSpace G] [StandardBorelSpace K]
 
-def ratio (U : Label X.End G) : Label (X * X).End G :=
-  (U.tensor U).map fun p => p.1⁻¹ * p.2
+def ratio (U : Label X.End G) : Label (X * X).End G := (U.tensor U).map fun p => p.1⁻¹ * p.2
 
 omit [StandardBorelSpace G] in
 private theorem meas : Measurable (fun p : G × G => p.1⁻¹ * p.2) :=
   measurable_fst.inv.mul measurable_snd
 
-
 theorem ratio_splits (U : Label X.End G) : (ratio U).Splits U := by
-  have h := (U.tensor U).isProd_map measurable_fst meas (k := Prod.snd)
-    (fun _ => mul_inv_cancel_left ..)
+  have h :=
+    (U.tensor U).isProd_map measurable_fst meas (k := Prod.snd) (fun _ => mul_inv_cancel_left ..)
   rw [← Label.fst, ← Label.snd, fst_tensor, snd_tensor] at h
   exact h
 
-theorem splits_ratio (L : Label (X * X).End G) (U : Label X.End G) :
-    L.Splits U ↔ L = ratio U := by
+theorem splits_ratio (L : Label (X * X).End G) (U : Label X.End G) : L.Splits U ↔ L = ratio U := by
   constructor
   · intro h
     obtain ⟨J, hj₁, hj₂, hj⟩ := (splits_iff _ _).mp h
@@ -41,33 +39,32 @@ theorem splits_ratio (L : Label (X * X).End G) (U : Label X.End G) :
     exact ratio_splits _
 
 omit [StandardBorelSpace K] in
-theorem map_ratio (ψ : G →* K) (m : Measurable ψ) (U : Label X.End G) :
-    (ratio U).map ψ = ratio (U.map ψ) := by
-  rw [ratio, ratio, ← map_tensor _ _ m m, map_map _ m meas,
-    map_map _ meas (m.prodMap m)]
+theorem map_ratio (ψ : G →* K) (m : Measurable ψ) (U : Label X.End G)
+    : (ratio U).map ψ = ratio (U.map ψ) := by
+  rw [ratio, ratio, ← map_tensor _ _ m m, map_map _ m meas, map_map _ meas (m.prodMap m)]
   congr 1
   ext
   simp
 
-theorem ratio_left (a : G) (U : Label X.End G) :
-    ratio (U.map (a * ·)) = ratio U := by
+theorem ratio_left (a : G) (U : Label X.End G) : ratio (U.map (a * ·)) = ratio U := by
   have m : Measurable (a * ·) := measurable_const.mul (f := fun _ => a) measurable_id'
   rw [ratio, ratio, ← map_tensor _ _ m m, map_map _ meas (m.prodMap m)]
   congr 1
   ext
   simp
 
-
 omit [MeasurableInv G] [MeasurableInv K] [StandardBorelSpace G] [StandardBorelSpace K] in
-theorem cocycle_map (ψ : G →* K) (m : Measurable ψ) {L : Label (X * X).End G}
-    (h : L.IsCocycle) : (L.map ψ).IsCocycle := by
+theorem cocycle_map (ψ : G →* K) (m : Measurable ψ) {L : Label (X * X).End G} (h : L.IsCocycle)
+    : (L.map ψ).IsCocycle := by
   rw [IsCocycle, Slot.triangle] at h ⊢
   rw [Slot.lab_map _ _ m, Slot.lab_map _ _ m, Slot.lab_map _ _ m]
   exact h.map m m m fun _ _ => (map_mul ..).symm
 
-theorem of_group_embedding (ψ : G →* K) (e : MeasurableEmbedding ψ)
-    (hx : 0 < X.rk) {L : Label (X * X).End G}
-    (h : ∃ U, (L.map ψ).Splits U) : ∃ V, L.Splits V := by
+theorem of_group_embedding
+    (ψ : G →* K) (e : MeasurableEmbedding ψ)
+    (hx : 0 < X.rk)
+    {L : Label (X * X).End G} (h : ∃ U, (L.map ψ).Splits U)
+    : ∃ V, L.Splits V := by
   obtain ⟨U, h⟩ := h
   rw [splits_ratio] at h
   have r : ∀ᵐ x ∂(ratio U).law, ∃ y, ψ y = x := by

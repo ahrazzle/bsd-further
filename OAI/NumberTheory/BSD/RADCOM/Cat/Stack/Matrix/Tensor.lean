@@ -113,7 +113,5 @@ theorem tensorJoin_opMat_rows {Z : C.Ob} {f : C.Arr} (hf : f :ₒ X * Y ⟶ Z)
   rintro i ⟨j,k⟩
   exact h i j k
 
-variable (f : ι' → ι) (g : κ' → κ)
-
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

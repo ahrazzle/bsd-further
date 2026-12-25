@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagNeutral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Replace
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Transfer
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Returning Remote actions
@@ -34,8 +35,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 
 open Sheet Pen Filter Topology
 open scoped Quaternion
-
-set_option maxHeartbeats 60000
 
 namespace Bridge
 
@@ -166,7 +165,7 @@ def voyages (u : Ultrafilter ℕ) (Y : Tests T W.G) (r : Recipe) (U : W.N.Ob) :
   comap Trip.D W.near
 
 lemma nonempty [T.Laws] [Laws] [FreeUl u] [W.Monster]
-    [Coh.Limit.Theory.{0}] [Coh.Limit.DiagTheory.{0}] [Coh.ReturnTheory.{0}]
+    [Coh.Limit.Theory.{0}] [Coh.ReturnTheory.{0}]
     (hy : Y.Valid) :
     (voyages u Y r U).NeBot := by
   obtain ⟨V, _, ⟨L⟩⟩ := Coh.Limit.Theory.exists_limit u (fun _ => W)
@@ -233,7 +232,7 @@ end ToPortal
 open ToPortal
 
 public theorem exists_portal [UPTheory] [Coh.ReturnTheory.{0}]
-    [Coh.Limit.Theory.{0}] [Coh.Limit.DiagTheory.{0}]
+    [Coh.Limit.Theory.{0}]
     {W : Coh} [W.Core] [W.Monster] [W.Linear KB]
     {T : Tower} [T.Laws] [Laws]
     (u : Ultrafilter ℕ) [FreeUl u] {Y : Tests T W.G} (hy : Y.Valid)

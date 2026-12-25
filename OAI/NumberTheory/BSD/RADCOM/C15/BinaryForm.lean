@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Algebra.MvPolynomial.CommRing
 public import OAI.NumberTheory.BSD.RADCOM.C15.SmallPolynomial
@@ -17,7 +18,8 @@ open Polynomial Finset
 variable {R : Type*} [CommRing R]
 
 /-- Evaluate the degree-h binary form from f, homogenizing in x. -/
-@[expose] public noncomputable def binary (f : ℤ[X]) (h : ℕ) (x y : R) : R :=
+@[expose]
+public noncomputable def binary (f : ℤ[X]) (h : ℕ) (x y : R) : R :=
   ∑ ij ∈ antidiagonal h, (f.coeff ij.1 : R) * (y^ij.1 * x^ij.2)
 
 private lemma binary_eval (f : ℤ[X]) (h : ℕ) (x y : R) :
@@ -27,35 +29,35 @@ private lemma binary_eval (f : ℤ[X]) (h : ℕ) (x y : R) :
   rw [MvPolynomial.eval₂Hom_monomial, Finsupp.prod_fintype _ _ (by simp)]
   simp [Fin.prod_univ_two]
 
-public theorem binary_val {S : Type*} [CommRing S]
-    {D : Type*} [AddCommGroup D] {v : SectionEval D R S}
-    {d : D} {x y : R} {x' y' : S} (hx : v.Val d x x') (hy : v.Val d y y')
-    (f : ℤ[X]) (h : ℕ) :
-    v.Val (h • d) (binary f h x y) (binary f h x' y') := by
+public theorem binary_val
+    {S : Type*} [CommRing S]
+    {D : Type*} [AddCommGroup D]
+    {v : SectionEval D R S} {d : D} {x y : R} {x' y' : S} (hx : v.Val d x x') (hy : v.Val d y y')
+    (f : ℤ[X]) (h : ℕ)
+    : v.Val (h • d) (binary f h x y) (binary f h x' y') := by
   refine v.sum fun ij hij => ?_
   exact ((v.intCast _).mul ((hy.pow _).mul (hx.pow _))).cast
     (by rw [zero_add, ← add_nsmul, mem_antidiagonal.mp hij])
 
 /-- Zero-test consequence of the Frobenius congruence over any ring. -/
-public theorem SmallPolynomial.binary_pow {f : ℤ[X]} {S L h} (hf : SmallPolynomial S L h f)
+public theorem SmallPolynomial.binary_pow
+    {f : ℤ[X]} {S L h} (hf : SmallPolynomial S L h f)
     {q} (hq : q ∈ S)
-    {x y : R} {a b k : ℕ}
-    (ha : (x * y^q.val - y * x^q.val)^a = 0) (hb : (q.val : R)^b = 0)
-    (hk : a + b ≤ (h / (q.val * L)) * k) :
-    binary f h x y ^ k = 0 := by
-  obtain ⟨A,B,hAB⟩ := hf.congruence q hq
+    {x y : R} {a b k : ℕ} (ha : (x * y ^ q.val - y * x ^ q.val) ^ a = 0) (hb : (q.val : R) ^ b = 0)
+    (hk : a + b ≤ (h / (q.val * L)) * k)
+    : binary f h x y ^ k = 0 := by
+  obtain ⟨A, B, hAB⟩ := hf.congruence q hq
   rw [binary_eval, hAB]
   simp only [map_add, map_sub, map_mul, map_pow, map_natCast, MvPolynomial.eval₂Hom_X',
     Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [add_pow]
   apply sum_eq_zero
   intro i _
-  rw [mul_pow, mul_pow _ _ (k-i), ← pow_mul, ← pow_mul (q.val : R)]
+  rw [mul_pow, mul_pow _ _ (k - i), ← pow_mul, ← pow_mul (q.val : R)]
   by_cases hie : a ≤ (h / (q.val * L)) * i
   · rw [pow_eq_zero_of_le hie ha]
     simp
-  · have hkb : b ≤ (h / (q.val * L)) * (k-i) := by
-      rw [Nat.mul_sub]; omega
+  · have hkb : b ≤ (h / (q.val * L)) * (k - i) := by rw [Nat.mul_sub]; omega
     rw [pow_eq_zero_of_le hkb hb]
     simp
 
@@ -92,19 +94,22 @@ private lemma factorAux {K : Type*} [Field K] [IsAlgClosed K] (ι : K →+* R)
   simp
   ring
 
-/-- Factorization in the raw section ring with prescribed scaled linear forms.
+/--
+Factorization in the raw section ring with prescribed scaled linear forms.
 For shortening, we need only this direction of divisibility (monomial product
-in the ideal of the binary form), so even allow scaling by zero. -/
-public theorem SmallPolynomial.binary_factor {f : ℤ[X]} {S L h} (hf : SmallPolynomial S L h f)
-    {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] (ι : K →+* R)
-    (x y : R) (ℓ : Option K → R)
-    (h0 : ℓ none = x) (ha : ∀ a, ∃ c, ℓ (some a) = ι c * (y - ι a * x)) :
-    ∃ (l : List (Option K)) (c : K), l.length = h ∧ (l.map ℓ).prod = ι c * binary f h x y := by
+in the ideal of the binary form), so even allow scaling by zero.
+-/
+public theorem SmallPolynomial.binary_factor
+    {f : ℤ[X]} {S L h} (hf : SmallPolynomial S L h f)
+    {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
+    (ι : K →+* R) (x y : R) (ℓ : Option K → R)
+    (h0 : ℓ none = x) (ha : ∀ a, ∃ c, ℓ (some a) = ι c * (y - ι a * x))
+    : ∃ (l : List (Option K)) (c : K), l.length = h ∧ (l.map ℓ).prod = ι c * binary f h x y := by
   have hinj : Function.Injective (Int.castRingHom K) := Int.cast_injective
   have hne : f.map (Int.castRingHom K) ≠ 0 := fun he =>
     hf.ne_zero (map_injective _ hinj (he.trans (Polynomial.map_zero _).symm))
-  obtain ⟨l,c,hl,hc⟩ := factorAux ι x y ℓ h0 ha hne (natDegree_map_le.trans hf.degree)
-  refine ⟨l,c,hl,?_⟩
+  obtain ⟨l, c, hl, hc⟩ := factorAux ι x y ℓ h0 ha hne (natDegree_map_le.trans hf.degree)
+  refine ⟨l, c, hl, ?_⟩
   rw [hc, homogenize_map, MvPolynomial.eval₂Hom_map_hom, binary_eval,
     Subsingleton.elim (ι.comp _) (Int.castRingHom R)]
 

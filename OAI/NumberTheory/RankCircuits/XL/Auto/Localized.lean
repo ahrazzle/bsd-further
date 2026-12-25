@@ -18,36 +18,32 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
-open scoped Topology
 
 variable (p : Primes) (t : Primes → ℤ_[p])
 
 /-- Diagnostic for non-Eisenstein system of eigenvalues. -/
 def Diagnostic : Prop :=
-  ∀ N : ℕ, N ≠ 0 → ∃ᶠ q : Primes in cofinite,
-    (q.val ≡ 1 [MOD N]) ∧ IsUnit (t q - (q.val+1 : ℤ_[p]))
+  ∀ N : ℕ,
+    N ≠ 0
+      → ∃ᶠ q : Primes in cofinite,
+        (q.val ≡ 1 [MOD N]) ∧ IsUnit (t q - (q.val+1 : ℤ_[p]))
 
-variable {X Y : Type*}
-  [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
+variable
+  {X Y : Type*} [AddCommGroup X] [DistribMulAction GA X] [Module ℤ_[p] X] [SMulCommClass GA ℤ_[p] X]
   [AddCommGroup Y] [DistribMulAction GA Y] [Module ℤ_[p] Y] [SMulCommClass GA ℤ_[p] Y]
 
-def deviation (q : Primes) : Module.End ℤ_[p] X :=
-  HecL q ℤ_[p] - t q • LinearMap.id
+def deviation (q : Primes) : Module.End ℤ_[p] X := HecL q ℤ_[p] - t q • LinearMap.id
 
 lemma deviation_apply (q : Primes) (x : X) :
     deviation p t q x = Hec q x - t q • x := rfl
 
 /-- Generalized eigen condition. -/
-def nilAt (q : Primes) (x : X) : Prop :=
-  ∃ n : ℕ, (deviation p t q ^ n) x = 0
+def nilAt (q : Primes) (x : X) : Prop := ∃ n : ℕ, (deviation p t q ^ n) x = 0
 
 /-- Tail support. -/
-def Localized (x : X) : Prop :=
-  ∀ᶠ q in cofinite, nilAt p t q x
-
+def Localized (x : X) : Prop := ∀ᶠ q in cofinite, nilAt p t q x
 
 variable {p t} {q : Primes} {x y : X}
 

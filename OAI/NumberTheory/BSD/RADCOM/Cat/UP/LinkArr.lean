@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 @[expose] public section
 noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
 variable {ι : Type*} {U : Ultrafilter ι}
@@ -193,7 +192,6 @@ theorem eq_of_mono (h : l.src = m.src) (i : l.Arr n f a) (j : m.Arr n f a)
   · exact (tgt_iso m).trans j.src.symm
 
 section
-open Sheet.Arr Ob
 
 theorem cmp_iso (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
     l.cmp m ⊚ l.iso = m.iso := Link.cmp_iso _ _ (src_ae_iff.mp h)
@@ -307,30 +305,25 @@ theorem arr_id_cmp : l.arr m (fun i => (l.src i).id) = l.cmp m := by
   rw [arr_def, UP.arr_id l.fits]
   exact Link.arr_id_cmp _ _ rfl
 
-include e
-theorem Arr.id_cmp : l.Arr m (fun i => (l.src i).id) (l.cmp m) where
-  host := e.mono fun _ hi => ⟨rfl, hi⟩
-  eq := l.arr_id_cmp m
-
 end
 
 theorem Arr.cmp_left (h : l.Arr m f a) (e : ∀ᶠ i in (U : Filter ι), n.src i = l.src i) :
     n.Arr m f (a ⊚ n.cmp l) :=
-  (h.comp (.id_cmp n l e)).congr (by
+  (h.comp (arr_cmp e)).congr (by
     filter_upwards [e, h.host] with i ei hi
     rw [ei, ← hi.src]
     simp)
 
 theorem Arr.cmp_right (h : l.Arr m f a) (e : ∀ᶠ i in (U : Filter ι), m.src i = n.src i) :
     l.Arr n f (m.cmp n ⊚ a) :=
-  ((Arr.id_cmp m n e).comp h).congr (by
+  ((arr_cmp e).comp h).congr (by
     filter_upwards [h.host] with i hi
     rw [← hi.tgt]
     simp)
 
 theorem Cut.map_cmp [F.PP] (h : l.Cut A u) (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i) :
     m.Cut A ((l.cmp m).map u) :=
-  ((Arr.id_cmp l m e).map h).congr
+  ((arr_cmp e).map h).congr
     (h.host.mono fun _ hi => by rw [Ob.map_id, inf_eq_left.mpr hi])
 
 /-- Equivalence up to AE equality. -/
@@ -341,6 +334,8 @@ namespace Same
 theorem refl (l : F.UPLink) : Same l l := rfl
 
 theorem symm (h : l.Same m) : m.Same l := Eq.symm h
+
+theorem trans (h : l.Same m) (k : m.Same n) : l.Same n := Eq.trans h k
 
 theorem toLink (h : l.Same m) : l.toLink = m.toLink := h
 
@@ -376,16 +371,6 @@ theorem eq (h : l.Same m) (e : l.src = m.src) : l = m :=
 theorem arr (h : l.Same m) (k : n.Same p) : l.arr n = m.arr p := by
   funext f
   rw [arr_def, arr_def, h.toLink, k.toLink]
-
-theorem plus (h : l.Same m) (k : n.Same p) : (l.plus n).Same (m.plus p) := by
-  unfold Same
-  rw [toLink_plus, toLink_plus, h.toLink, k.toLink]
-
-theorem cut [F.PP] (h : l.Same m) : l.cut = m.cut := by
-  funext A
-  unfold UPLink.cut
-  rw [h.toLink]
-  exact congrArg _ (UP.cut_congr (h.src.mono fun i ei => by rw [ei]))
 
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 variable [∀ i, (C i).Reg] [D.Tensor] [F.Sym]
@@ -442,7 +427,7 @@ def post : F.UPLink :=
   exact l.isIso.epi.cancel (by wt) (by wt) this
 
 theorem arr_post : l.Arr (l.post h j) (fun i => (l.src i).id) a := by
-  have t := Arr.id_cmp l (l.post h j) (.of_forall fun _ => rfl)
+  have t := arr_cmp (l := l) (m := l.post h j) (.of_forall fun _ => rfl)
   rwa [l.cmp_post] at t
 
 end

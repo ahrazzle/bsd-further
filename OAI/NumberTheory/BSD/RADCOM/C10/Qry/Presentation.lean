@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RawPress
 public import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Weighs
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Descending to pressure by link
@@ -85,7 +86,7 @@ theorem sum_pad {H : Type} [Finite H] {e : PinEmb P Q} {f : H ↪ J}
 theorem select_pad (e : PinEmb P Q) :
     QMat.select (e.pad K).anc = QMat.block (QMat.select e.anc) 0 0 1 := by
   change QMat.select (fun i => Sum.map e.anc id i) = _
-  hmat
+  hblock
 
 end PinEmb
 
@@ -116,13 +117,33 @@ private theorem splits_diff {e : PinEmb P Q} {f : K ↪ J}
   refine ⟨QMat.hcat
       (QMat.select e.anc * X.mat * (QMat.select f).adj * QMat.select f)
       (-(QMat.select e.anc * (X.mat * u))), ?_, ?_, ?_⟩
-  · hmat [hs.orthogonal]
-  · hmat [hz, hs.resolution]
+  · have ho : QMat.select f * (QMat.select e.anc).adj = 0 := by
+      simpa [qmat_simp] using congrArg QMat.adj hs.orthogonal
+    hblock; simp only [qmat_simp, QMat.mul_assoc, ho]
+  · have hr : (QMat.select e.anc).adj * QMat.select e.anc + (QMat.select f).adj * QMat.select f = 1 :=
+      hs.resolution
+    have h1 : (QMat.select f).adj * (QMat.select f * u) = u := by
+      have := congrArg (· * u) hr
+      simp only [qmat_simp, QMat.mul_assoc, hz] at this
+      exact this
+    hblock; simp only [qmat_simp, QMat.mul_assoc, h1]
   · unfold Split.block
     rw [PinEmb.select_pad]
     change (X.pull (QMat.select Sum.inl) + (HMat.scalar d).pull (QMat.select Sum.inr)).mat -
       (_ + (X.select f).pull (QMat.select (fun i => Sum.inl (f i)))).mat = _
-    hmat [hs.resolution]
+    have hr := hs.resolution
+    have htop : X.mat - ((QMat.select e.anc).adj * (QMat.select e.anc * (X.mat * ((QMat.select e.anc).adj * QMat.select e.anc))) +
+        (QMat.select f).adj * (QMat.select f * (X.mat * ((QMat.select f).adj * QMat.select f)))) =
+        (QMat.select e.anc).adj * (QMat.select e.anc * (X.mat * ((QMat.select f).adj * QMat.select f))) +
+        (QMat.select f).adj * (QMat.select f * (X.mat * ((QMat.select e.anc).adj * QMat.select e.anc))) := by
+      have h1 : X.mat = ((QMat.select e.anc).adj * QMat.select e.anc + (QMat.select f).adj * QMat.select f) *
+          X.mat * ((QMat.select e.anc).adj * QMat.select e.anc + (QMat.select f).adj * QMat.select f) := by
+        rw [hr, QMat.one_mul, QMat.mul_one]
+      conv_lhs => arg 1; rw [h1]
+      simp only [qmat_simp, QMat.mul_assoc]; abel
+    hblock
+    simp only [qmat_simp, QMat.mul_assoc]
+    repeat (first | apply And.intro | trivial | exact htop | abel)
 
 variable {ι : Type} [Fintype ι] {s : Kit} {Y : s.N.Ob}
 
@@ -142,7 +163,7 @@ theorem unitSig_aug (X : HMat I) (z : QCol I) (d : ℝ) :
     (X.aug z d).select Sum.inl = X ∧
     QMat.select (Sum.inl : I → I ⊕ Unit) * ((X.aug z d).mat * sigCol (unitSig I)) = z := by
   rw [sigCol_unitSig]
-  hmat
+  exact ⟨by hblock, by hblock⟩
 
 variable [s.RawPress] [s.PPRank] [s.PPLL]
 
@@ -156,7 +177,7 @@ private theorem raw_eq_unit {X : HMat J} (hx : Q.Legal X)
       s.R (Z.aug z d) (unitSig I) (p.map (·.lift (P.mapEmb .inl))) t := by
   obtain ⟨K, _, f, hs⟩ := exists_split e.anc
   have hd : (Pins.empty Unit).Legal (.scalar d) := by
-    rw [← show (Z.aug z d).select Sum.inr = .scalar d by hmat]
+    rw [← show (Z.aug z d).select Sum.inr = .scalar d by hblock]
     exact ha.select (PinEmb.noPin _ .inr)
   have hrest : (Pins.empty K).Legal (X.select f) :=
     hx.select (PinEmb.noPin _ f)
@@ -189,7 +210,7 @@ private theorem raw_eq_unit {X : HMat J} (hx : Q.Legal X)
     (show g.Free from hf.free.trans (Q.free_mapEmb _)) B _ hb _ hdiff hp
   · rw [hcol]
     change QMat.select (fun i => Sum.inl (e.anc i)) * ((sigCol q).vcat (1 : QCol Unit)) = 0
-    hmat [hz0]
+    hblock; exact hz0
   · rwa [hcol]
 
 theorem W_unit {X : HMat I} (hx : P.Legal X) {z d}
@@ -230,7 +251,7 @@ theorem raw_W_lift [s.PPLaw] [s.PlugLaw] {X' : HMat J}
       (X'.select e.anc).aug (QMat.select e.anc * z') d := by
     unfold HMat.select
     rw [PinEmb.select_pad]
-    hmat
+    hblock; simp only [qmat_simp]
   have ha' := ha.select (e.pad Unit)
   rw [haug] at ha'
   rw [W_unit hx ha hp', W_unit (hx.select e) ha' hp, ← haug]

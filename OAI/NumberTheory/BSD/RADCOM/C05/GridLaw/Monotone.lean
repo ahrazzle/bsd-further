@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Cloud
@@ -12,17 +13,18 @@ open scoped ENNReal
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.GridLaw
 
-public theorem integrable_majorant {X : Type*} [MeasurableSpace X] {μ : Measure X} {B : ℝ}
-    (f : ℕ → X → ℝ) (hn : ∀ n x, 0 ≤ f n x) (hm : Monotone f)
-    (hi : ∀ n, Integrable (f n) μ) (hb : ∀ n, ∫ x, f n x ∂μ ≤ B) :
-    ∃ F, Integrable F μ ∧ (∫ x, F x ∂μ) ≤ B ∧ ∀ᵐ x ∂μ, ∀ n, f n x ≤ F x := by
+public theorem integrable_majorant
+    {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} {B : ℝ}
+    (f : ℕ → X → ℝ) (hn : ∀ n x, 0 ≤ f n x) (hm : Monotone f) (hi : ∀ n, Integrable (f n) μ)
+    (hb : ∀ n, ∫ x, f n x ∂μ ≤ B)
+    : ∃ F, Integrable F μ ∧ (∫ x, F x ∂μ) ≤ B ∧ ∀ᵐ x ∂μ, ∀ n, f n x ≤ F x := by
   let g (n : ℕ) x := ENNReal.ofReal (f n x)
   let G x := ⨆ n, g n x
   have hg n : AEMeasurable (g n) μ := (hi n).aemeasurable.ennreal_ofReal
   have hG : AEMeasurable G μ := AEMeasurable.iSup hg
   have h : (∫⁻ x, G x ∂μ) ≤ ENNReal.ofReal B := by
-    rw [lintegral_iSup' hg (by
-      filter_upwards with x i j h using ENNReal.ofReal_le_ofReal (hm h x))]
+    rw [lintegral_iSup' hg (by filter_upwards with x i j h using ENNReal.ofReal_le_ofReal (hm h x))]
     refine iSup_le fun n ↦ ?_
     rw [← ofReal_integral_eq_lintegral_ofReal (hi n) (Eventually.of_forall (hn n))]
     exact ENNReal.ofReal_le_ofReal (hb n)

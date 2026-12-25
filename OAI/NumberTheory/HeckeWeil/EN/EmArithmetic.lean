@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.AugGrading
 public import OAI.NumberTheory.HeckeWeil.EN.EmLaws
@@ -12,7 +13,6 @@ so `aug_grade` suffices.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -23,8 +23,6 @@ open AR
 variable {s : Scale} {G : Geo s} {A : Reg s}
 
 variable {ι : Type} {ν : ι → ℝ} (S : Sys s ν)
-
-variable [EmAPI]
 
 lemma val_pair [ProjLaw G] (x y : Em G A) : pair x.val y.val = pair x y := by
   simp [pair]
@@ -46,7 +44,6 @@ lemma val_aug (V : Finset ι) (p : ∀ v, Em (S.L v) A) (f x : Em S.G A) :
     aug ν S.emR S.emH V p f x = aug ν S.R S.h V (fun v => (p v).val) f.val x.val := by
   simp only [aug, reward, val_charge, val_pair, Sys.emH]
 
-omit [EmAPI] in
 lemma fix_diff (x : Em G A) :
     (Gate.difference (Value.id A)).act (x.val ⊗ₑ x.val) = x.val ⊗ₑ x.val := by
   have e : Gate.difference (Value.id A) =

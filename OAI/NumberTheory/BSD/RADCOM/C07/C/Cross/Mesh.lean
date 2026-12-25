@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Pay
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Wire
@@ -13,11 +14,13 @@ open scoped Quaternion
 open Sheet MeasureTheory Filter
 
 /-- The four coarse neighborhoods. -/
-def coarse (s : Fin 4 → ℍ) (r : ℝ) : Tile :=
-  fun j => ⟨Metric.ball (s j) (r/2), Metric.isOpen_ball.measurableSet⟩
+def coarse (s : Fin 4 → ℍ) (r : ℝ) : Tile := fun j =>
+  ⟨Metric.ball (s j) (r / 2), Metric.isOpen_ball.measurableSet⟩
 
-/-- Refine each of the four coarse masks into k pieces, all with rational
-approximants still in the fit neighborhood. -/
+/--
+Refine each of the four coarse masks into k pieces, all with rational
+approximants still in the fit neighborhood.
+-/
 structure Mesh (s : Fin 4 → ℍ) (r ε : ℝ) (k : ℕ) where
   pos : 0 < k
   piece : Fin 4 → Fin k → {m : Mask // MeasurableSet m}
@@ -50,57 +53,53 @@ private lemma centers (hr : 0 < r) (he : 0 < ε) :
   refine ⟨e ⟨x,hx⟩, ?_⟩
   simpa using (dist_add_right (t-u) x u).trans_lt h
 
-theorem refine (s) (hr : 0 < r) (he : 0 < ε) (her : ε ≤ r) :
-    ∃ k, Nonempty (Mesh s r ε k) := by
-  obtain ⟨k,hk,f,bnd,cov⟩ := centers hr he
-  let P j l := (coarse s r j).1 ∩ Metric.ball (f l + s j) (ε/2)
-  have pm j l : MeasurableSet (P j l) :=
-    (coarse s r j).2.inter Metric.isOpen_ball.measurableSet
+theorem refine (s) (hr : 0 < r) (he : 0 < ε) (her : ε ≤ r) : ∃ k, Nonempty (Mesh s r ε k) := by
+  obtain ⟨k, hk, f, bnd, cov⟩ := centers hr he
+  let P j l := (coarse s r j).1 ∩ Metric.ball (f l + s j) (ε / 2)
+  have pm j l : MeasurableSet (P j l) := (coarse s r j).2.inter Metric.isOpen_ball.measurableSet
   have meas j l : MeasurableSet (disjointed (P j) l) :=
     disjointedRec (fun _ _ h => h.diff (pm _ _)) (pm j l)
   choose q rat near using fun j l => RankVar.approx (f l + s j) (half_pos he)
-  refine ⟨k,⟨⟨hk, fun j l => ⟨_, meas j l⟩, q, rat, ?_, ?_, ?_, fun j => disjoint_disjointed _⟩⟩⟩
+  refine ⟨k, ⟨⟨hk, fun j l => ⟨_, meas j l⟩, q, rat, ?_, ?_, ?_, fun j => disjoint_disjointed _⟩⟩⟩
   · intro j l t ht
     have a : dist _ _ < _ := (disjointed_subset (P j) l ht).2
-    exact (dist_triangle_right ..).trans
-      ((add_lt_add (near j l) a).trans_eq (add_halves _)).le
+    exact (dist_triangle_right ..).trans ((add_lt_add (near j l) a).trans_eq (add_halves _)).le
   · intro j l
-    have a : dist (f l + s j) (s j) ≤ r/2 := by simpa using bnd l
-    exact (dist_triangle ..).trans_lt
-      ((add_lt_add_of_lt_of_le (near j l) a).trans_le (by linarith))
+    have a : dist (f l + s j) (s j) ≤ r / 2 := by simpa using bnd l
+    exact (dist_triangle ..).trans_lt ((add_lt_add_of_lt_of_le (near j l) a).trans_le (by linarith))
   · intro j
     rw [iUnion_disjointed]
     apply Set.Subset.antisymm (Set.iUnion_subset fun _ => Set.inter_subset_left)
     intro t ht
-    obtain ⟨l,h⟩ := cov _ _ ht
-    exact Set.mem_iUnion.mpr ⟨l,ht,h⟩
+    obtain ⟨l, h⟩ := cov _ _ ht
+    exact Set.mem_iUnion.mpr ⟨l, ht, h⟩
 
 variable (m : Mesh s r ε k)
 
 def fine (i : BoxIx k) : Tile := fun j => m.piece j (i.idx j)
 
 theorem away {i i'} (hne : i ≠ i') : (m.fine i).Away (m.fine i') := by
-  obtain ⟨j,hj⟩ := Function.ne_iff.mp (BoxIx.idx_injective.ne hne)
-  exact ⟨j,m.apart j hj⟩
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp (BoxIx.idx_injective.ne hne)
+  exact ⟨j, m.apart j hj⟩
 
 def domain : Edge k → Set Tile
-| none => Set.univ
-| some (j,l) => {n | (n j).1 = (m.piece j l).1}
+  | none => Set.univ
+  | some (j, l) => {n | (n j).1 = (m.piece j l).1}
 
 theorem accepts {i : BoxIx k} {e} (he : e ∈ starEdges i) : m.fine i ∈ m.domain e := by
-  obtain ⟨j,-,rfl⟩ := Finset.mem_map.mp he
-  rcases j with _|j
+  obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp he
+  rcases j with _ | j
   · trivial
   · rfl
 
 variable (μ : Fin 4 → Measure ℍ) (K : Fin 4 → ℝ)
 
 def fee : Edge k → ℝ
-| none => 0
-| some (j,l) => K j * (μ j).real (m.piece j l).1 * ε^2
+  | none => 0
+  | some (j, l) => K j * (μ j).real (m.piece j l).1 * ε ^ 2
 
-theorem total [∀ j, IsFiniteMeasure (μ j)] :
-    ∑ e, m.fee μ K e = (∑ j, K j * (μ j).real (coarse s r j).1) * ε^2 := by
+theorem total [∀ j, IsFiniteMeasure (μ j)]
+    : ∑ e, m.fee μ K e = (∑ j, K j * (μ j).real (coarse s r j).1) * ε ^ 2 := by
   rw [Fintype.sum_option, Fintype.sum_prod_type]
   simp only [fee, zero_add]
   rw [Finset.sum_mul]

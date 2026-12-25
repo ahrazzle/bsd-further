@@ -63,9 +63,7 @@ theorem preRen_shift (q : PacketRF W P E) (A) (f : ℕ → ℕ) :
 private theorem plus_shift (q q' : PacketRF W P E) (A) :
     (q.plus q').shift A = (q.shift A).plus (q'.shift A) := rfl
 
-variable [PacketRF.Transport]
-
-theorem plus (h : Chorus q c K) (h' : Chorus q' c' K) :
+theorem plus [JetLaw] (h : Chorus q c K) (h' : Chorus q' c' K) :
     Chorus (q.plus q') (c+c') K where
   nonneg := add_nonneg h.nonneg h'.nonneg
   full s := by rw [plus_shift]; exact (h.full s).plus (h'.full s)
@@ -74,7 +72,7 @@ theorem plus (h : Chorus q c K) (h' : Chorus q' c' K) :
     exact (h.triangle s).plus (rw := false) (h'.triangle s)
       (h.full s).typed.wall (h'.full s).typed.wall
 
-theorem right (h : Chorus q c K) (Y : W.N.Ob) :
+theorem right [JetLaw] (h : Chorus q c K) (Y : W.N.Ob) :
     Chorus (q.right Y) (c * Y.rk) K where
   nonneg := mul_nonneg h.nonneg Y.rk_nonneg
   full s := (h.full s).right Y

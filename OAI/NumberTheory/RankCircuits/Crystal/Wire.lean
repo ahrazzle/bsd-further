@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: pointed observation in Pod, spare signals.
 public import OAI.NumberTheory.RankCircuits.Igneous.Packet
@@ -74,7 +75,7 @@ abbrev Note (u : Job E) (a : StdDuet r) := Fin 2 → r.Letter u a.1
 variable (a : StdDuet r)
 
 def block : r.Registry u →+ Cord r u where
-  toFun x j i := x (a.slot i,j)
+  toFun x j i := x (a.slot i, j)
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -85,9 +86,12 @@ lemma in_or_out (k : r.Row) : (∃ i, a.slot i = k) ∨ Outside a k :=
 
 def thread : Cord r u →+ r.Registry u where
   toFun x j :=
-    if j.1 = a.slot 0 then x j.2 0
-    else if j.1 = a.slot 1 then x j.2 1
-    else 0
+    if j.1 = a.slot 0 then
+      x j.2 0
+    else if j.1 = a.slot 1 then
+      x j.2 1
+    else
+      0
   map_zero' := by ext; split_ifs <;> rfl
   map_add' x y := by funext j; simp only [Pi.add_apply]; split_ifs; rfl; rfl; simp
 
@@ -143,8 +147,7 @@ def lid (x : r.Packet u) : Lid r u := (x.1, x.2.1, x.2.2.2.2)
 def lines (x : r.Packet u) : r.Letters u := x.2.2.1
 def drum (x : r.Packet u) : r.Dummy u := x.2.2.2.1
 
-def kit (l : Lid r u) (s : r.Letters u) (d : r.Dummy u) : r.Packet u :=
-  (l.1, l.2.1, s, d, l.2.2)
+def kit (l : Lid r u) (s : r.Letters u) (d : r.Dummy u) : r.Packet u := (l.1, l.2.1, s, d, l.2.2)
 
 lemma packet_ext {x y : r.Packet u}
     (hl : lid x = lid y) (hs : lines x = lines y) (hd : drum x = drum y) : x = y := by
@@ -159,8 +162,7 @@ lemma note_ext {x y : r.Packet u}
     (hout : ∀ k, Outside a k → lines x k = lines y k) : x = y :=
   packet_ext hl (notes_ext a h hout) hd
 
-def buzz (l : Lid r u) : r.Registry u →+ r.Letters u :=
-  Rack.modulate l.1 l.2.1
+def buzz (l : Lid r u) : r.Registry u →+ r.Letters u := Rack.modulate l.1 l.2.1
 
 def play (l : Lid r u) : Cord r u →+ (Fin 2 → Grid u.d) where
   toFun z := ∑ j, Rack.signal l.1 l.2.1 j • z j

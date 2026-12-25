@@ -117,9 +117,6 @@ theorem symm (h : F.IsoOn G a D) : G.IsoOn F (fun u => (a u).inv) D where
       comp_assoc, h.natural hu hv hs, ← comp_assoc, (h.isIso hv).inv_comp, id_comp]
   isIso hu := (h.isIso hu).inv
 
-theorem inv (h : F.IsoOn G a D) : G.IsoOn F (fun u => (a u).inv) D :=
-  h.symm
-
 theorem map_eq (h : F.IsoOn G a D) (hu : u ∈ D) (hv : v ∈ D) (hs : s ∈ T.H (v-u)) :
     G.map u v s = a v ⊚ F.map u v s ⊚ (a u).inv := by
   rw [← comp_assoc, ← h.natural hu hv hs, comp_assoc,
@@ -181,10 +178,6 @@ theorem ex (h : F.IsoOn G a F.dom) (hg : G.Ex) (hs : F.supp ⊆ G.supp)
       rw [h.row_epi hv (hw.add_step hv hon hd') hp]
       exact hg.epi (hd hu) (hon.mono hs) hd' hp }
 
-theorem act_congr (h : F.IsoOn G a F.dom) (hg : G.Act) (hs : F.supp = G.supp)
-    (hd : F.dom = G.dom) : F.Act :=
-  h.act hg (le_of_eq hd) (by rw [hs, hd]; exact hg.toWidths)
-
 theorem lex_congr (h : F.IsoOn G a F.dom) (hg : G.Lex) (hs : F.supp = G.supp)
     (hd : F.dom = G.dom) : F.Lex :=
   h.lex hg (le_of_eq hs) (le_of_eq hd) (by rw [hs, hd]; exact hg.toDomain)
@@ -216,9 +209,6 @@ theorem Iso.toHom (h : F.Iso G a) : F.Hom G a := h.toHomOn
 theorem Hom.left (h : F.Hom G a) (hd : F.dom ⊆ G.dom) : F.HomOn G a F.dom :=
   h.mono fun _ hu => ⟨hu, hd hu⟩
 
-theorem Hom.right (h : F.Hom G a) (hd : G.dom ⊆ F.dom) : F.HomOn G a G.dom :=
-  h.mono fun _ hu => ⟨hd hu, hu⟩
-
 theorem Iso.left (h : F.Iso G a) (hd : F.dom ⊆ G.dom) : F.IsoOn G a F.dom :=
   h.mono fun _ hu => ⟨hu, hd hu⟩
 
@@ -230,9 +220,6 @@ theorem Iso.refl (F : Pen T C) : F.Iso F F.id := IsoOn.refl ..
 
 theorem Iso.symm (h : F.Iso G a) : G.Iso F (fun u => (a u).inv) :=
   (IsoOn.symm h).mono (Set.inter_comm ..).subset
-
-theorem Iso.inv (h : F.Iso G a) : G.Iso F (fun u => (a u).inv) :=
-  h.symm
 
 /-! ## Relabeling -/
 

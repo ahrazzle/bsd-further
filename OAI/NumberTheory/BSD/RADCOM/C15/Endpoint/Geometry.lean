@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Align
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Width
@@ -13,7 +14,7 @@ open scoped RealInnerProductSpace
 
 variable {a : ℕ}
 
-def depth (a : ℕ) := 8*a
+def depth (a : ℕ) := 8 * a
 
 def mass (v : Fin a → ℤ) := ∑ i, (v i).natAbs ^ 2
 
@@ -47,20 +48,15 @@ lemma fresh {G : Type*} [AddCommGroup G]
       ((Nat.le_mul_of_pos_right _ (mass_pos hne)).trans
         (Nat.le_mul_of_pos_left _ (mul_pos (by decide) (depth_pos ha))))
 
-def fr (a : ℕ) : Frame a :=
-  Finset.univ.sup fun i : Fin a => (startPost i).fr
+def fr (a : ℕ) : Frame a := Finset.univ.sup fun i : Fin a => (startPost i).fr
 
-def row (v : Fin a → ℤ) : QRow ℕ :=
-  ∑ i, (v i : ℚ) • QMat.unitRow (startPost i).z
+def row (v : Fin a → ℤ) : QRow ℕ := ∑ i, (v i : ℚ) • QMat.unitRow (startPost i).z
 
-def S (v : Fin a → ℤ) : HMat ℕ :=
-  (depth a : ℚ) • (row v).sq
+def S (v : Fin a → ℤ) : HMat ℕ := (depth a : ℚ) • (row v).sq
 
-def yi (m : Fin a → ℕ) (c : Fin a → ℚ) (i : Fin a) : HMat ℕ :=
-  (m i : ℚ) • (startPost i).ray (c i)
+def yi (m : Fin a → ℕ) (c : Fin a → ℚ) (i : Fin a) : HMat ℕ := (m i : ℚ) • (startPost i).ray (c i)
 
-def Q (m : Fin a → ℕ) (c : Fin a → ℚ) : HMat ℕ :=
-  ∑ i, yi m c i
+def Q (m : Fin a → ℕ) (c : Fin a → ℚ) : HMat ℕ := ∑ i, yi m c i
 
 lemma apart {i j : Fin a} (hne : i ≠ j) :
     (startPost i).fr.Apart (startPost j).fr := by

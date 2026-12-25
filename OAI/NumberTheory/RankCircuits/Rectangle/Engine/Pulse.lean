@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable [PrismAPI] (z : Params) {p : HPrime}
@@ -78,7 +77,7 @@ lemma beats_rhythm (r : ℕˢ) (hr : z.G.Mod (r : ℝˢ)) :
       r * c.height (z.pulse p (z.bar/4) c) by
     standardize; push_cast; unfold Atlas.Chip.beat; ring]
   have := z.beats_pulse (h := z.bar/4) (by trop) p c
-  trop +ring [(r : ℝˢ) * (c.height (z.pulse p (z.bar/4) c) - z.bar/4)]
+  trop [(r : ℝˢ) * (c.height (z.pulse p (z.bar/4) c) - z.bar/4)]
 
 lemma beats_full (p) : z.Beats (p := p) (z.rhythm 8) (2*z.bar) := by
   convert z.beats_rhythm (p := p) 8 (by norm_num; trop) using 1

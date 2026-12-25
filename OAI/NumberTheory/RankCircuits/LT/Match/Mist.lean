@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Head
 public import OAI.NumberTheory.RankCircuits.LT.Match.Tickets
@@ -13,14 +14,13 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
-def skyList (K : Type) [Field K] [NumberField K] : List (Spot K none) :=
-  Finset.univ.toList
+def skyList (K : Type) [Field K] [NumberField K] : List (Spot K none) := Finset.univ.toList
 
-def fog (h : Knob) (l : List (Spot K none)) : Parcel K :=
-  (l.map h.ade).prod
+def fog (h : Knob) (l : List (Spot K none)) : Parcel K := (l.map h.ade).prod
 
 namespace Side
 variable (P : Side m K)
@@ -41,8 +41,7 @@ lemma rough_fog (h : Knob) {v} {l : List (Spot K none)} (hv : v ∈ l) :
     rw [((P.gate_knob w h).comm (P.gate_fog h l).quiet).eq]
     exact (ih hv).mul _
 
-def Mist (A : Parcel K) : Prop :=
-  ∃ h X, P.Gate X 1 ∧ A = fog h (skyList K) * X
+def Mist (A : Parcel K) : Prop := ∃ h X, P.Gate X 1 ∧ A = fog h (skyList K) * X
 
 variable {P} {A : Parcel K}
 
@@ -58,7 +57,7 @@ lemma Mist.rough (a : P.Mist A) (v : Spot K none) :
 end Side
 
 namespace Setup
-variable {t : Flight K E} [FiniteLaw] [Arch.Law] (p : Setup t S)
+variable {t : Flight K E} [Arch.Law] (p : Setup t S)
 
 lemma mist_pair :
     ∃ A B, p.up.Mist A ∧ p.down.Mist B ∧ p.desk.Safe ∅ A B := by

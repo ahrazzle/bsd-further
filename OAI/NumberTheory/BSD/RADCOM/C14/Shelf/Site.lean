@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Input
@@ -9,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Atlas.FlipExist
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Board
 open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
@@ -65,7 +65,6 @@ theorem site_radius (j r i) :
 
 theorem site_coh (j) {r i k} (h : t.code r i = t.code r k) :
     dist (b.tip j r i) (b.tip j r k) ≤ tol p := by
-  have := b.torch.tags.test r
   have := b.torch.on i
   have := b.torch.on k
   rwₒ [tip_eq, tip_eq, dist_dil (inv_pos.mpr b.size_pos).le,
@@ -73,9 +72,37 @@ theorem site_coh (j) {r i k} (h : t.code r i = t.code r k) :
   exact (mul_le_of_le_one_left (NFlag.d₂_nonneg ..)
     (inv_le_one_of_one_le₀ b.size_lb)).trans (b.torch.coh r i k h)
 
-@[money_unfold] def dropTemp (p : Param) := 1 / p.P^3000
-@[money_unfold] def bodyTemp (p : Param) := temp p - dropTemp p
-@[money_unfold] def bodyRate (p : Param) := 1/2 + 4 * dropTemp p
+def dropTemp (p : Param) := 1 / p.P^3000
+def bodyTemp (p : Param) := temp p - dropTemp p
+def bodyRate (p : Param) := 1/2 + 4 * dropTemp p
+
+omit [BackAPI] in
+theorem dropTemp_pos (p : Param) : 0 < dropTemp p := one_div_pos.mpr (pow_pos p.P_pos _)
+
+omit [BackAPI] in
+/-- `dropTemp = 1 / P ^ 3000` absorbs any power `P ^ k` with `k ≤ 3000`. -/
+theorem dropTemp_mul_P_pow_le (p : Param) {k : ℕ} (hk : k ≤ 3000) :
+    dropTemp p * p.P ^ k ≤ 1 := by
+  rw [dropTemp, one_div_mul_eq_div, div_le_iff₀ (pow_pos p.P_pos _), one_mul]
+  exact pow_le_pow_right₀ p.one_lt_P.le hk
+
+omit [BackAPI] in
+/-- `bodyTemp = 1 - 3 dropTemp ≥ 1 / 4`, using `4 dropTemp = 4 / P ^ 3000 ≤ 1`. -/
+theorem bodyTemp_pos (p : Param) : 0 < bodyTemp p := by
+  have h : 4 * dropTemp p ≤ 1 := by
+    have h₄ : 4 / p.P ^ 3000 ≤ 1 / p.P ^ 0 := p.div_P_pow_le (by norm_num) (by norm_num)
+    unfold dropTemp
+    linear_combination h₄
+  unfold bodyTemp temp
+  change 0 < 1 - 2 * dropTemp p - dropTemp p
+  linarith
+
+omit [BackAPI] in
+theorem bodyTemp_le_one (p : Param) : bodyTemp p ≤ 1 := by
+  have := dropTemp_pos p
+  unfold bodyTemp temp
+  change 1 - 2 * dropTemp p - dropTemp p ≤ 1
+  linarith
 
 structure SiteTests (j : ℕ) (w : ℝ) : Prop where
   body (r i) : Bnd (dil w (b.wick j r)) (dil w (b.tip j r i))
@@ -89,7 +116,16 @@ def Small (η : ℝ) : Prop :=
 
 omit [BackAPI] in
 private theorem body_margin (p : Param) : (tol p + 1)^2 < 2 * (bodyTemp p * bodyRate p) := by
-  have e : (tol p)^2 + 2 * tol p + 24 * (dropTemp p)^2 < 5 * dropTemp p := by money
+  -- Each of `tol ^ 2 = 1 / P ^ 24000`, `2 tol = 2 / P ^ 12000` and
+  -- `24 dropTemp ^ 2 = 24 / P ^ 6000` is at most `dropTemp = 1 / P ^ 3000`,
+  -- and `0 < dropTemp` covers the remaining `2 dropTemp`.
+  have e : (tol p)^2 + 2 * tol p + 24 * (dropTemp p)^2 < 5 * dropTemp p := by
+    have h₁ : 1 / p.P ^ 24000 ≤ 1 / p.P ^ 3000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    have h₂ : 2 / p.P ^ 12000 ≤ 1 / p.P ^ 3000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    have h₃ : 24 / p.P ^ 6000 ≤ 1 / p.P ^ 3000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    have h₀ := dropTemp_pos p
+    unfold tol dropTemp at *
+    linear_combination h₁ + h₂ + h₃ + 2 * h₀
   unfold bodyTemp bodyRate temp
   change _ < 2 * ((1 - 2 * dropTemp p - dropTemp p) * _)
   linear_combination e
@@ -103,13 +139,18 @@ private theorem tests_eventually (j) : ∀ᶠ (w : ℝ) in nhds 0, 0 ≤ w → b
   have body r i := Bnd.eventually_of_capped
     (show Capped (b.wick j r) from (t_cap r).cadd (b.single_cap j))
     (c r i) b.blk.normalized (by rw [len_tip, wick, len_cadd, single_mean, singleTag_mean, add_zero])
-    (by money) (lt_of_le_of_lt
+    (bodyTemp_pos p) (lt_of_le_of_lt
       (pow_le_pow_left₀ dist_nonneg (b.site_radius j r i) 2) (body_margin p))
   have drop r i k (h : t.code r i = t.code r k) := Bnd.eventually_of_capped
     (c r i) (c r k) b.blk.normalized (by rw [len_tip, len_tip])
-    (by money) (lt_of_le_of_lt
+    (dropTemp_pos p) (lt_of_le_of_lt
       (pow_le_pow_left₀ dist_nonneg (b.site_coh j h) 2)
-      (show tol p ^ 2 < 2 * (dropTemp p * dropTemp p) by money))
+      (show tol p ^ 2 < 2 * (dropTemp p * dropTemp p) by
+        -- `tol ^ 2 = 1 / P ^ 24000 ≤ 1 / P ^ 6000 = dropTemp ^ 2`, and `dropTemp ^ 2 > 0`.
+        have h : 1 / p.P ^ 24000 ≤ 1 / p.P ^ 6000 := p.div_P_pow_le (by norm_num) (by norm_num)
+        have h₀ : 0 < 1 / p.P ^ 6000 := one_div_pos.mpr (pow_pos p.P_pos _)
+        unfold tol dropTemp
+        linear_combination h + h₀))
   filter_upwards [eventually_all.mpr (fun r => eventually_all.mpr (body r)),
     eventually_all.mpr (fun r => eventually_all.mpr (fun i =>
       eventually_all.mpr (fun k => eventually_all.mpr (drop r i k))))] with w h g hw
@@ -125,7 +166,6 @@ private theorem transport {j w} (h : b.SiteTests j w) (k) : b.SiteTests k w := b
     have := b.torch.test
     rwₒ [wick_eq, wick_eq, run_dil, run, F.send (b.loc_pair j), pair]
   have tip r i : run F.act (b.tip j r i) = b.tip k r i := by
-    have := b.torch.tags.test r
     have := b.torch.on i
     rwₒ [tip_eq, tip_eq, Torch.hit, run_dil, run, F.send (b.loc_pair j), pair]
   exact ⟨fun r i => by simpa only [run_dil, wick, tip] using (h.body r i).run F.act,

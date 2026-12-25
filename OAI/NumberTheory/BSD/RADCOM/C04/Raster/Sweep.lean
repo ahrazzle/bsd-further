@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Detector
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Clouds
@@ -34,7 +35,8 @@ variable (s : Study)
 abbrev Drops (l : Wall) (k : ℕ) := {P // P ∈ cloud s.E k l}
 
 /-- A batch with one sensor per member of one wall cloud. -/
-@[expose] def sweep (I : Band) (l : Wall) (D : ℝ) : Detector s where
+@[expose]
+def sweep (I : Band) (l : Wall) (D : ℝ) : Detector s where
   band := I
   ι := s.Drops l
   q _ P := .ray l.1 P
@@ -50,15 +52,14 @@ lemma sweep_bill (w : WI) (l : Wall) :
   filter_upwards [cloud_through (E := s.E) s.p.g w l.1 l.2] with k hk P
   exact hk P P.prop
 
-abbrev Known (i : s.Ω) (l : Wall) :=
-  ∀ P : s.Drops l (s.k i), P.val ∈ s.E.rational (s.tape i).K
+abbrev Known (i : s.Ω) (l : Wall) := ∀ P : s.Drops l (s.k i), P.val ∈ s.E.rational (s.tape i).K
 
 lemma known (l : Wall) : ∀ᶠ i in s.U, s.Known i l := by
   filter_upwards [s.tall (fun k => (k+1)+(k+1))] with i hi P
   exact s.E.rational_mono hi (s.E.grid_le_packetField _ (cloud_grid P.prop))
 
 /-- Depth requested at each point of a cloud. -/
-abbrev layer (i : s.Ω) (t : ℝ) := t / (s.Lk i : ℝ)^2
+abbrev layer (i : s.Ω) (t : ℝ) := t / (s.Lk i : ℝ) ^ 2
 
 lemma layer_nonneg (i) (ht : 0 ≤ t) : 0 ≤ s.layer i t :=
   div_nonneg ht (sq_nonneg _)
@@ -74,12 +75,13 @@ namespace Hatch
 variable (h : Hatch s x)
 
 /-- Full colors, join across one cloud tested on one axis. -/
-@[expose] def sheet (i : s.Ω) (B : Box) (l : Wall) (j : s.Ax) (t : ℝ) :
-    (h.page i).L (s.p.w x) :=
+@[expose]
+def sheet (i : s.Ω) (B : Box) (l : Wall) (j : s.Ax) (t : ℝ) : (h.page i).L (s.p.w x) :=
   ⨆ P : s.Drops l (s.k i),
     (h.page i).front (s.p.w x) B Set.univ j (fun _ => P) (s.layer i t)
 
-@[expose] def veil (B : Box) (l : Wall) (j : s.Ax) (t : ℝ) : h.Y.L :=
+@[expose]
+def veil (B : Box) (l : Wall) (j : s.Ax) (t : ℝ) : h.Y.L :=
   h.Y.cone.lim (fun i => h.sheet i B l j t)
 
 lemma layer_le (i l) {j} (ht : t ≤ h.r.a j) :
@@ -133,8 +135,6 @@ private lemma veil_le (hw : B.mass ≤ s.p.w x) {j} {y : h.Y.L}
       intro r hr hrt
       simpa only [Pi.mul_apply, id_eq, h.len_veil hw l j hr (hrt.le.trans ha)] using
         len_mono (le_inf (h.veil_mono hw l j hrt.le) (hy r hrt))
-
-variable [ProjectionAPI]
 
 lemma sweep_kill (I) (hr : Ray s.p.g l.1) (hd : 0 < D) (hx : D ≤ x.1 l) :
     (s.sweep I l D).cut ≤ h.p.ker := by

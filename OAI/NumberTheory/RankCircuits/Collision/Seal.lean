@@ -10,8 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Register
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth HX HX.Obj Square Igneous Freeze VF ScaleSeq Pas Prism Assembly Collision
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} (F : Cab z)
 
 
@@ -52,7 +50,7 @@ def «seal» (he : Eps ε) : Marker z.main (QS 30000) where
 
 lemma main_seal (k : d.Run) (he : Eps ε) (q' : Strip) :
     (F.seal d q (some k) he).atSlot = F.mark d q' (k.val + 1) ε :=
-  F.mark_independent _ _ (k.val+1) _ (Or.inl (by omega)) _
+  rfl
 
 end Assembly.Cab
 end OAI.NumberTheory.RankCircuits

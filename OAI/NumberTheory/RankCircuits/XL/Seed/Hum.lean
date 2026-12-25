@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Nest
@@ -14,10 +15,8 @@ open North Filter Topology
 /-- A finite character of Galois over K, presented at all embeddings. -/
 structure Hum (K : Type) [Field K] where
   val : Emb K → GQ → Phase
-  mul {a : Emb K} {g h : GQ} (hg : g ∈ a.den) (hh : h ∈ a.den) :
-    val a (g*h) = val a g + val a h
-  move {a : Emb K} (h : GQ) {g} (hg : g ∈ (h • a).den) :
-    val (h • a) g = val a (h⁻¹*g*h)
+  mul {a : Emb K} {g h : GQ} (hg : g ∈ a.den) (hh : h ∈ a.den) : val a (g * h) = val a g + val a h
+  move {a : Emb K} (h : GQ) {g} (hg : g ∈ (h • a).den) : val (h • a) g = val a (h⁻¹ * g * h)
   quiet (a : Emb K) : ∀ᶠ g in 𝓝 1, g ∈ a.den → val a g = 0
 
 namespace Hum
@@ -31,9 +30,9 @@ lemma inv {a : Emb K} {g} (hg : g ∈ a.den) : χ.val a g⁻¹ = -χ.val a g :=
 instance : Sub (Hum K) where
   sub χ η := {
     val a g := χ.val a g - η.val a g
-    mul hg hh := by rw [χ.mul hg hh,η.mul hg hh]; abel
-    move h _ hg := by rw [χ.move h hg,η.move h hg]
-    quiet a := ((χ.quiet a).and (η.quiet a)).mono fun _ m hg ↦ by rw [m.1 hg,m.2 hg,sub_self]
+    mul hg hh := by rw [χ.mul hg hh, η.mul hg hh]; abel
+    move h _ hg := by rw [χ.move h hg, η.move h hg]
+    quiet a := ((χ.quiet a).and (η.quiet a)).mono fun _ m hg ↦ by rw [m.1 hg, m.2 hg, sub_self]
   }
 
 lemma sub_val (a g) : (χ-η).val a g = χ.val a g - η.val a g := rfl
@@ -41,8 +40,9 @@ lemma sub_val (a g) : (χ-η).val a g = χ.val a g - η.val a g := rfl
 def hush (a : Emb K) : Subgroup GQ where
   carrier := {g | g ∈ a.den ∧ χ.val a g = 0}
   one_mem' := ⟨one_mem _, χ.one _⟩
-  mul_mem' hg hh := ⟨a.den.mul_mem hg.1 hh.1, (χ.mul hg.1 hh.1).trans (by rw [hg.2,hh.2,zero_add])⟩
-  inv_mem' hg := ⟨a.den.inv_mem hg.1, (χ.inv hg.1).trans (by rw [hg.2,neg_zero])⟩
+  mul_mem' hg hh :=
+    ⟨a.den.mul_mem hg.1 hh.1, (χ.mul hg.1 hh.1).trans (by rw [hg.2, hh.2, zero_add])⟩
+  inv_mem' hg := ⟨a.den.inv_mem hg.1, (χ.inv hg.1).trans (by rw [hg.2, neg_zero])⟩
 
 lemma hush_smul (a : Emb K) (h g : GQ) :
     g ∈ χ.hush (h • a) ↔ h⁻¹*g*h ∈ χ.hush a := by
@@ -50,8 +50,7 @@ lemma hush_smul (a : Emb K) (h g : GQ) :
   rw [← Emb.den_smul]
   exact and_congr_right fun e ↦ by rw [χ.move h e]
 
-def Pure (p : Nat.Primes) :=
-  ∀ g ∈ inertia p, ∀ a : Emb K, loc p g ∈ χ.hush a
+def Pure (p : Nat.Primes) := ∀ g ∈ inertia p, ∀ a : Emb K, loc p g ∈ χ.hush a
 
 def On (S : Finset Nat.Primes) := ∀ p ∉ S, χ.Pure p
 
@@ -112,12 +111,12 @@ lemma across (a b : Emb K) {g} (hg : g ∈ b.den) :
 
 def tones : AddSubgroup Phase where
   carrier := {x | ∀ a, ∃ t ∈ a.den, χ.val a t = x}
-  zero_mem' a := ⟨_,one_mem _,χ.one a⟩
+  zero_mem' a := ⟨_, one_mem _, χ.one a⟩
   add_mem' hx hy a :=
-    let ⟨g,hg,e⟩ := hx a; let ⟨h,hh,f⟩ := hy a
-    ⟨_,a.den.mul_mem hg hh,by rw [χ.mul hg hh,e,f]⟩
-  neg_mem' hx a :=
-    let ⟨g,hg,e⟩ := hx a; ⟨_,a.den.inv_mem hg,by rw [χ.inv hg,e]⟩
+    let ⟨g, hg, e⟩ := hx a
+    let ⟨h, hh, f⟩ := hy a
+    ⟨_, a.den.mul_mem hg hh, by rw [χ.mul hg hh, e, f]⟩
+  neg_mem' hx a := let ⟨g, hg, e⟩ := hx a; ⟨_, a.den.inv_mem hg, by rw [χ.inv hg, e]⟩
 
 lemma tone {a : Emb K} {g} (hg : g ∈ a.den) : χ.val a g ∈ χ.tones :=
   fun b ↦ χ.across b a hg

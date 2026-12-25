@@ -101,8 +101,7 @@ lemma map_div_uniform {a : ℝ} (ha : 0 < a) :
     ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ ha.ne', ENNReal.ofReal_one, one_smul]
 
 /-- Normalize both kinds of age coordinates to the unit interval, forgetting the offset. -/
-def normalize (h : ℝ) (a : ι → ℝ) (r : Age ι) : ℝ × (ι → ℝ) :=
-  (r.u / h, fun i => r.y i / a i)
+def normalize (h : ℝ) (a : ι → ℝ) (r : Age ι) : ℝ × (ι → ℝ) := (r.u / h, fun i => r.y i / a i)
 
 omit [Fintype ι] in
 lemma measurable_normalize (h : ℝ) (a : ι → ℝ) : Measurable (normalize h a) := by
@@ -125,7 +124,7 @@ lemma map_normalize (B : Box) (ha : ∀ i, 0 < a i) :
 
 variable {g : ℕ}
 
-def unitCoords (h : ℝ) (a : Fin g → ℝ) (r : Age (Fin g)) : Fin (g+1) → ℝ :=
+def unitCoords (h : ℝ) (a : Fin g → ℝ) (r : Age (Fin g)) : Fin (g + 1) → ℝ :=
   Fin.cons (r.u / h) fun i => r.y i / a i
 
 lemma unitCoords_eq (h : ℝ) (a : Fin g → ℝ) :

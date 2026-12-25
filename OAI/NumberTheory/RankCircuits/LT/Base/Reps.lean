@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Base.Scale
 public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
-open XL Seed North Filter Topology
 open scoped Classical
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
@@ -18,7 +17,13 @@ variable {p : Nat.Primes} (v : Spot K (some p))
 
 open Metric IsUltrametricDist
 
-private def pick (s : Set v.F) : v.F := if 0 ∈ s then 0 else if h : s.Nonempty then h.choose else 0
+private def pick (s : Set v.F) : v.F :=
+  if 0 ∈ s then
+    0
+  else if h : s.Nonempty then
+    h.choose
+  else
+    0
 
 def round (x : v.F) : v.F := v.pick (ball x 1)
 

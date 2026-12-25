@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Base
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Depth
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
-set_option synthInstance.maxSize 4096
 
 
 namespace Pas
@@ -32,7 +32,7 @@ lemma MantleStd.ok {A} (h : MantleStd (K:=K) (S:=S) (I:=I) (p:=p) A) :
   · simp
 
 
-lemma MantleStd.lift [PlaceAPI] [Finite S] [Nonempty S] [Finite I]
+lemma MantleStd.lift [Finite S] [Nonempty S] [Finite I]
     {A} (h : MantleStd (K:=K) (S:=S) (I:=I) (p:=p) A) (d : ℕ) :
     let c := adelicCost K + d * Real.log p.val + Real.log (Nat.card S)
     ∃ M : Matrix S S K, Integral (strand I M) ∧
@@ -67,7 +67,7 @@ lemma Mantle.ok (h : Mantle A) : z.main.OkLocal A := by
 
 local notation "hang" => z.k.strand (Rest z)
 
-lemma Mantle.lift [PlaceAPI] (h : Mantle A) (e : ℕˢ) :
+lemma Mantle.lift (h : Mantle A) (e : ℕˢ) :
     let c := z.k.adelic + e * p.log + hlog (hcard z.Spect)
     ∃ M : z.k.mat z.Spect z.Spect, z.main.OK (hang M) ∧ NF.price M ≤ c ∧
       NF.price (hang M) ≤ c ∧
@@ -82,7 +82,6 @@ lemma Mantle.lift [PlaceAPI] (h : Mantle A) (e : ℕˢ) :
 end Pas
 
 namespace Assembly.Cab.Boiler
-variable [PlaceAPI]
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 variable {A : z.main.localMat p}
 

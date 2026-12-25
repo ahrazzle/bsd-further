@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Readout
@@ -15,18 +16,17 @@ open Flow (Test)
 namespace Production
 variable (P : Production) {R : P.Shape} {p : Nat.Primes}
 
-abbrev dialFee (p : Nat.Primes) (a : FinEmb P.K p → ℝ) :=
-  (∑ v, wt P.K * a v) / P.stage.Z P.shard
+abbrev dialFee (p : Nat.Primes) (a : FinEmb P.K p → ℝ) := (∑ v, wt P.K * a v) / P.stage.Z P.shard
 
 variable (x : P.Ore R) {r : FQ.Voice R}
 
 open Classical in
 /-- The sheet heard at a physical place after shift, time conversion and decoded input. -/
-def earshot (t : P.frame.Cmd r) (v : FinEmb P.K p) :
-    Sheet P.scene p (P.floor x).Ω :=
+def earshot (t : P.frame.Cmd r) (v : FinEmb P.K p) : Sheet P.scene p (P.floor x).Ω :=
   if h : p ∈ P.primes then
     (((t (P.emb h v)).shift P.frame.depth).retime (P.n * ·)).pull (r.code ∘ P.call x)
-  else 0
+  else
+    0
 
 lemma earshot_add (t u : P.frame.Cmd r) (v : FinEmb P.K p) :
     P.earshot x (t+u) v = P.earshot x t v + P.earshot x u v := by
@@ -67,8 +67,7 @@ lemma dial_mono {a b} (h : ∀ v, a v ≤ b v) : P.dialFee p a ≤ P.dialFee p b
 
 /-- Making a second command free after one. -/
 def Bonus (x : P.Ore R) (p : Nat.Primes) (t u : P.frame.Cmd r) :=
-  ∀ v : FinEmb P.K p,
-    Pays (P.floor x) v (P.earshot x t v) (P.earshot x u v) 0
+  ∀ v : FinEmb P.K p, Pays (P.floor x) v (P.earshot x t v) (P.earshot x u v) 0
 
 lemma bonus_le {t u : P.frame.Cmd r} (h : P.Bonus x p t u) :
     P.fee x p (t+u) ≤ P.fee x p t := by

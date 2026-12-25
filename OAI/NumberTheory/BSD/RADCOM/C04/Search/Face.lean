@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Tree
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-!
 A **face** at some axis uses all other axes.
@@ -89,7 +89,11 @@ lemma Fine.credit_half (h : Fine g k) :
     | inr => rfl
   rw [eq, Finset.sum_const, Finset.card_univ, Face.card, nsmul_eq_mul]
   change 1/2 ≤ max (1 - 2 * (g+1:ℝ) * η k - (g:ℝ) * ((((0:ℕ):ℝ)+1)/k)) 0
-  money only [h.axes, h.big]
+  apply le_max_of_le_left
+  have a : 2 * ((g:ℝ)+1) * η k ≤ 1/4 := by lcash only [h.axis_bound, h.big] unfold [η]
+  have b : (g:ℝ) * (1/k) ≤ 1/4 := by lcash only [h.axes.trans (growth h.big).2, h.big]
+  push_cast
+  linarith only [a,b]
 
 namespace Layout
 
@@ -300,7 +304,7 @@ lemma intel_upper (i q) : p.intel i q ≤ T g n ^ (2.5:ℝ) := by
     _ ≤ p.coeff i := mul_le_of_le_one_right (h.coeff_nn _) (h.tailSum_le ..)
     _ ≤ _ := by
       unfold coeff K
-      money only [h.bank, h.N_lo, h.T_lo, h.fact, h.v_lo i]
+      lcash only [h.bank, h.N_lo, h.T_lo, h.fact, h.v_lo i] unfold [η, δ]
 
 lemma marker_lower (b) :
     T g n ^ (-0.3:ℝ) ≤
@@ -310,7 +314,11 @@ lemma marker_lower (b) :
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left amt
     (h.margin_pos _).le) (by positivity))
   rw [← mul_div_assoc, h.margin_cell, p.ρ_all, p.volume_eq]
-  money only [h.bank, h.mass_lo, Nat.factorial_pos (g+2)]
+  have a : (n:ℝ)^10000 ≤ T g n := power h.huge h.bank.2.2.1
+  have b : 1 / (n:ℝ) ≤ η k ^ (g+1) := by
+    rw [η, div_pow, one_pow]
+    exact one_div_le_one_div_of_le (pow_pos (Nat.cast_pos.mpr h.kpos) _) (h.kpow le_rfl)
+  lcash only [a, b, h.huge, h.mass_lo, Nat.factorial_pos (g+2)]
 
 end Valid
 end Layout

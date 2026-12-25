@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Spectrum
@@ -23,8 +24,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 open OAI.NumberTheory.RankCircuits.HW OAI.NumberTheory.RankCircuits.DirSeries
 
 /-- Full prime power ramp transform. -/
-def transform (A : PP → ℝ) (x : ℝ) :=
-  ∑' q, A q * max (x-q.y) 0
+def transform (A : PP → ℝ) (x : ℝ) := ∑' q, A q * max (x-q.y) 0
 
 lemma transform_summable (A : PP → ℝ) (x : ℝ) :
     Summable (fun q => A q * max (x-q.y) 0) := by
@@ -50,9 +50,9 @@ lemma transform_lap (T : Table) {s : ℝ} (hs : 1 < s) :
   refine mul_le_mul_of_nonneg_left (max_le ?_ (exp_pos _).le) (abs_nonneg _)
   exact le_trans (by linarith [le_abs_self x]) (add_one_le_exp _)
 
-def polar (x : ℝ) := 4 * (exp (x/2) + exp (-x/2))
+def polar (x : ℝ) := 4 * (exp (x / 2) + exp (-x / 2))
 
-def poles (s : ℝ) := 1/(s-1/2) + 1/(s+1/2)
+def poles (s : ℝ) := 1 / (s - 1 / 2) + 1 / (s + 1 / 2)
 
 lemma polar_abs (x : ℝ) : polar |x| = polar x := by
   rcases abs_choice x with e|e
@@ -97,19 +97,17 @@ lemma coarse_linear_abs (b : ℝ) : Coarse (fun x => b * |x|) := by
 
 /-- Completed log-derivative input. At positive even integers only. -/
 def Completion (T : Table) (η : ℝ) (m : ℕ) : Prop :=
-  ∃ (X : ℂ → ℂ) (C c d : ℝ), Spectral X m ∧ 0 < c ∧ (d = 1 ∨ d = 2) ∧
-    ∀ s, Grid s →
-      (T.tone s).re = C + arch c d s + η * poles s - (logDeriv X s).re
+  ∃ (X : ℂ → ℂ) (C c d : ℝ),
+    Spectral X m ∧ 0 < c ∧ (d = 1 ∨ d = 2)
+      ∧ ∀ s, Grid s → (T.tone s).re = C + arch c d s + η * poles s - (logDeriv X s).re
 
-
-theorem coarse_full {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m) :
-    Coarse (fun x => transform T.ampl |x| - η * polar x + m*x^2/2) := by
-  obtain ⟨X,C,c,d,hX,hc,hd,hdx⟩ := h
-  obtain ⟨f,A,hf,hf'⟩ := arch_remainder hc hd
-  obtain ⟨g,B,hg,hg'⟩ := hX.zeros_remainder
+theorem coarse_full {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)
+    : Coarse (fun x => transform T.ampl |x| - η * polar x + m * x ^ 2 / 2) := by
+  obtain ⟨X, C, c, d, hX, hc, hd, hdx⟩ := h
+  obtain ⟨f, A, hf, hf'⟩ := arch_remainder hc hd
+  obtain ⟨g, B, hg, hg'⟩ := hX.zeros_remainder
   let b := C + arch c d 0
-  let F (x : ℝ) :=
-    b*x + f x + η*(polar x - 8) - g x - m*(x^2/2)
+  let F (x : ℝ) := b * x + f x + η * (polar x - 8) - g x - m * (x ^ 2 / 2)
   have lap (s) (hs : Grid s) : Lap s F (T.tone s).re := by
     convert (((((Lap.linear hs.pos).const_mul b).add (hf' s hs)).add
       ((polar_lap hs.gt_one).const_mul η)).sub (hg' s hs)).sub
@@ -118,14 +116,14 @@ theorem coarse_full {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m) :
     unfold b
     ring
   have eq (x : ℝ) : transform T.ampl |x| = F |x| := by
-    refine sub_eq_zero.mp (Lap.zero_of_moments
-      (f := fun t => transform T.ampl t - F t) (fun n => ?_) (abs_nonneg x))
-    have hs : Grid (2*((n:ℝ)+1)) := ⟨n,rfl⟩
+    refine sub_eq_zero.mp
+      (Lap.zero_of_moments (f := fun t => transform T.ampl t - F t) (fun n => ?_) (abs_nonneg x))
+    have hs : Grid (2 * ((n : ℝ) + 1)) := ⟨n, rfl⟩
     simpa only [sub_self] using (transform_lap T hs.gt_one).sub (lap _ hs)
 
-  have cst : Coarse (fun _ => -(η*8)) := Coarse.of_bounded (fun _ => le_rfl)
+  have cst : Coarse (fun _ => -(η * 8)) := Coarse.of_bounded (fun _ => le_rfl)
   have cf : Coarse (fun x => f |x|) := Coarse.of_bounded (fun x => hf _)
-  have cg : Coarse (fun x => -g |x|) := Coarse.of_bounded (C := B) (by simpa using fun x => hg |x|)
+  have cg : Coarse (fun x => - g |x|) := Coarse.of_bounded (C := B) (by simpa using fun x => hg |x|)
   convert (((coarse_linear_abs b).add cst).add cf).add cg using 1
   ext x
   rw [eq]
@@ -154,9 +152,7 @@ lemma coarse_summable {A : PP → ℝ} (h : Summable A) :
 
 /-- Amplitude with power cutoff 2. -/
 def cut (S : Set Nat.Primes) (b : Nat.Primes → ℕ → ℝ) : PP → ℝ :=
-  {q : PP | q.p ∈ S ∧ q.k ≤ 2}.indicator
-    (fun q => logPrime q.p * exp (-q.y/2) * b q.p q.k)
-
+  {q : PP | q.p ∈ S ∧ q.k ≤ 2}.indicator (fun q => logPrime q.p * exp (-q.y / 2) * b q.p q.k)
 
 lemma transform_cut (S : Set Nat.Primes) (b : Nat.Primes → ℕ → ℝ) (x : ℝ) :
     transform (cut S b) |x| = ramps S b x := by
@@ -193,33 +189,54 @@ lemma transform_cut (S : Set Nat.Primes) (b : Nat.Primes → ℕ → ℝ) (x : �
 def Agrees (T : Table) (b : Nat.Primes → ℕ → ℝ) : Prop :=
   ∀ᶠ p in cofinite, ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = b p j.val
 
+/-- Outside the first two powers the coefficients already give absolute
+convergence at 2 / 5. Differentiating still leaves room before 1 / 2. -/
+private lemma summable_tail (T : Table) :
+    Summable (fun q : PP => if q.k ≤ 2 then 0 else T.ampl q) := by
+  let tail : Table := {
+    a := fun q => if q.k ≤ 2 then 0 else T.a q
+    bound := fun q => by
+      split
+      · norm_num
+      · exact T.bound q }
+  have ht : Abs tail.coeff (2 / 5) := by
+    refine abs_of_power_bound 3 (by norm_num) (by norm_num) 2 (by norm_num) ?_
+    intro q hq
+    have hk : ¬ q.k ≤ 2 := fun h => hq (by simp [Table.coeff, tail, h])
+    exact ⟨by exact_mod_cast Nat.lt_of_not_ge hk, tail.coeff_norm q⟩
+  have h := (ampl_sum tail (s := 0) (ht.diff (by norm_num))).summable
+  refine h.congr fun q => ?_
+  by_cases hk : q.k ≤ 2 <;> simp [Table.ampl, tail, hk]
+
+/-- The cutoff changes the tail only at the first two powers of finitely
+many primes, whether excluded from the set or exceptional for agreement. -/
 lemma summable_correction {T : Table} {b : Nat.Primes → ℕ → ℝ} (h : Agrees T b)
     {S : Set Nat.Primes} (hS : Sᶜ.Finite) :
     Summable (cut S b - T.ampl) := by
-  have hi := (ampl_sum (T.hi S) (s := 0) ((T.hi_abs S hS).diff (by norm_num))).summable
-  simp only [neg_zero, zero_mul, exp_zero, mul_one] at hi
-  refine hi.neg.congr_cofinite ?_
   let good := {p : Nat.Primes | ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = b p j.val}
-  have hf : {q : PP | q.p ∉ good ∧ q.k ≤ 2}.Finite :=
-    (show goodᶜ.Finite from h).prod ((finite_Iic 2).preimage Subtype.val_injective.injOn)
+  have bad : (S ∩ good)ᶜ.Finite := by
+    rw [compl_inter]
+    exact hS.union h
+  have hf : {q : PP | q.p ∉ S ∩ good ∧ q.k ≤ 2}.Finite :=
+    bad.prod ((finite_Iic 2).preimage Subtype.val_injective.injOn)
+  refine (summable_tail T).neg.congr_cofinite ?_
   filter_upwards [hf.compl_mem_cofinite] with q hq
-  change -((T.hi S).ampl q) = cut S b q - T.ampl q
-  by_cases hs : q.p ∈ S ∧ q.k ≤ 2
-  · have e : T.a q = b q.p q.k :=
-      (show q.p ∈ good from by_contra fun hn => hq ⟨hn, hs.2⟩) q.2 hs.2
-    have e' : (T.hi S).a q = 0 :=
-      indicator_of_notMem (show q ∉ {q : PP | q.p ∈ S ∧ q.k ≤ 2}ᶜ from not_not_intro hs) T.a
-    rw [Table.ampl, e', cut, indicator_of_mem (by exact hs), Table.ampl, e]
+  change -(if q.k ≤ 2 then 0 else T.ampl q) = cut S b q - T.ampl q
+  by_cases hk : q.k ≤ 2
+  · have hp : q.p ∈ S ∩ good := by_contra fun hn => hq ⟨hn, hk⟩
+    have he : T.a q = b q.p q.k := hp.2 q.2 hk
+    rw [ite_eq_left hk, cut, indicator_of_mem (show q ∈ {r : PP | r.p ∈ S ∧ r.k ≤ 2}
+      from ⟨hp.1, hk⟩), Table.ampl, he]
     unfold logPrime OAI.NumberTheory.RankCircuits.Window.logp
     ring
-  · have e : (T.hi S).a q = T.a q :=
-      indicator_of_mem (show q ∈ {q : PP | q.p ∈ S ∧ q.k ≤ 2}ᶜ from hs) T.a
-    rw [Table.ampl, e, cut, indicator_of_notMem (by exact hs), Table.ampl, zero_sub]
+  rw [ite_eq_right hk, cut, indicator_of_notMem (show q ∉ {r : PP | r.p ∈ S ∧ r.k ≤ 2}
+    from fun h => hk h.2), zero_sub]
 
-theorem coarse_ramps {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)
+theorem coarse_ramps
+    {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)
     {b : Nat.Primes → ℕ → ℝ} (hb : Agrees T b)
-    {S : Set Nat.Primes} (hS : Sᶜ.Finite) :
-    Coarse (fun x => ramps S b x - η * polar x + m*x^2/2) := by
+    {S : Set Nat.Primes} (hS : Sᶜ.Finite)
+    : Coarse (fun x => ramps S b x - η * polar x + m * x ^ 2 / 2) := by
   convert (coarse_full h).add (coarse_summable (summable_correction hb hS)) using 1
   ext x
   rw [transform_sub, transform_cut]

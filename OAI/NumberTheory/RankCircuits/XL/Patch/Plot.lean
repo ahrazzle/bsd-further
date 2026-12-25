@@ -35,8 +35,8 @@ open Classical in
 def packet (Z : P.s) : P.sites :=
   ⟨actual S Z.val, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ Z.property)⟩
 
-theorem all {c : Site a S → Prop} (hy : c P.y) (hz : ∀ Z ∈ P.s, c (actual S Z)) :
-    ∀ i : P.sites, c i.val := by
+theorem all {c : Site a S → Prop} (hy : c P.y) (hz : ∀ Z ∈ P.s, c (actual S Z))
+    : ∀ i : P.sites, c i.val := by
   classical
   rintro ⟨z, h⟩
   rcases Finset.mem_insert.mp h with rfl | h
@@ -54,29 +54,30 @@ def extra (j : Fin e) (i : P.sites) := i.val.extra (P.gs j)
 def ring : Subalgebra ℤ_[p] (P.sites → QL p) :=
   Algebra.adjoin ℤ_[p] ({x | ∃ q g a b, x = fun i => (P.slice q i).rho g a b} ∪ Set.range P.extra)
 
-theorem slice_mem (q) : EntriesIn P.ring (P.slice q) :=
-  fun g a b => Algebra.subset_adjoin (.inl ⟨q, g, a, b, rfl⟩)
+theorem slice_mem (q) : EntriesIn P.ring (P.slice q) := fun g a b =>
+  Algebra.subset_adjoin (.inl ⟨q, g, a, b, rfl⟩)
 
-theorem extra_mem (j) : P.extra j ∈ P.ring :=
-  Algebra.subset_adjoin (.inr ⟨j, rfl⟩)
+theorem extra_mem (j) : P.extra j ∈ P.ring := Algebra.subset_adjoin (.inr ⟨j, rfl⟩)
 
-theorem ring_le {D : Subalgebra ℤ_[p] (P.sites → QL p)}
-    (he : ∀ q, EntriesIn D (P.slice q)) (hx : ∀ j, P.extra j ∈ D) : P.ring ≤ D := by
+theorem ring_le
+    {D : Subalgebra ℤ_[p] (P.sites → QL p)}
+    (he : ∀ q, EntriesIn D (P.slice q)) (hx : ∀ j, P.extra j ∈ D)
+    : P.ring ≤ D := by
   refine Algebra.adjoin_le ?_
-  rintro _ (⟨q, g, a, b, rfl⟩|⟨j, rfl⟩)
+  rintro _ (⟨q, g, a, b, rfl⟩ | ⟨j, rfl⟩)
   · exact he q g a b
   · exact hx j
 
 /-- Root value lies in ℤp; all values have the same reduction. -/
-theorem control {x} (hx : x ∈ P.ring) :
-    IsInk (x P.root) ∧ ∃ r, ∀ i, Reduces (x i) r := by
+theorem control {x} (hx : x ∈ P.ring) : IsInk (x P.root) ∧ ∃ r, ∀ i, Reduces (x i) r := by
   induction hx using Algebra.adjoin_induction with
   | mem x hm =>
     rcases hm with ⟨q, g, a', b', rfl⟩ | ⟨j, rfl⟩
-    · exact ⟨(b q).slice_solid (P.solid.here q) g a' b',
-        _, fun i => (P.slice q i).reduction g a' b'⟩
+    · exact
+        ⟨(b q).slice_solid (P.solid.here q) g a' b', _, fun i => (P.slice q i).reduction g a' b'⟩
     · exact ⟨P.solid.extra _, _, fun i => i.val.red _⟩
-  | algebraMap => exact ⟨isInk_ink _, _, fun _ => ink_reduces _⟩
+  | algebraMap =>
+    exact ⟨isInk_ink _, _, fun _ => ink_reduces _⟩
   | add _ _ _ _ h h' =>
     obtain ⟨h, _, r⟩ := h
     obtain ⟨h', _, r'⟩ := h'
@@ -88,8 +89,7 @@ theorem control {x} (hx : x ∈ P.ring) :
 
 def value (x : P.ring) : ℤ_[p] := unink (x.val P.root)
 
-theorem ink_value (x : P.ring) : ink p (P.value x) = x.val P.root :=
-  (P.control x.property).1.eq
+theorem ink_value (x : P.ring) : ink p (P.value x) = x.val P.root := (P.control x.property).1.eq
 
 def eval : P.ring →ₐ[ℤ_[p]] ℤ_[p] where
   toFun := P.value
@@ -99,13 +99,13 @@ def eval : P.ring →ₐ[ℤ_[p]] ℤ_[p] where
   map_mul' _ _ := ink_injective p (by rw [ink_value, map_mul, ink_value, ink_value]; rfl)
   commutes' _ := ink_injective p (by rw [ink_value]; rfl)
 
-theorem ink_eval (x : P.ring) : ink p (P.eval x) = x.val P.root :=
-  P.ink_value x
+theorem ink_eval (x : P.ring) : ink p (P.eval x) = x.val P.root := P.ink_value x
 
 theorem red (x : P.ring) (i) : Reduces (x.val i) (PadicInt.toZMod (P.eval x)) := by
   obtain ⟨_, r, h⟩ := P.control x.property
   have : PadicInt.toZMod (P.eval x) = r := ink_reduces_iff.mp (by rw [ink_eval]; exact h _)
-  rw [this]; exact h i
+  rw [this]
+  exact h i
 
 def view : (P.sites → QL p) →ₐ[ℤ_[p]] (P.s → QL p) :=
   AlgHom.pi fun Z => Pi.evalAlgHom _ _ (P.packet Z)
@@ -115,11 +115,12 @@ def proj := P.view.comp P.ring.val
 def Exact : Prop := P.proj.range = Pages P.s
 
 /-- Generation by local slices plus extras, in both directions. -/
-theorem exact_of_power [Loom] {Q} (hp : Anchor.Power b Q P.gs)
-    (hu : ∀ Z ∈ P.s, ∀ q ∉ S ∪ Q, Z.Ur q) : P.Exact := by
+theorem exact_of_power [Loom] {Q} (hp : Anchor.Power b Q P.gs) (hu : ∀ Z ∈ P.s, ∀ q ∉ S ∪ Q, Z.Ur q)
+    : P.Exact := by
   apply le_antisymm
   · have h : P.ring ≤ (Pages P.s).comap P.view :=
-      P.ring_le (fun q g a b' => pages_slice P.s b q g a b')
+      P.ring_le
+        (fun q g a b' => pages_slice P.s b q g a b')
         (fun j => (Pages_le _).mp le_rfl (P.gs j))
     rintro _ ⟨x, rfl⟩
     exact h x.property

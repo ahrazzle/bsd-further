@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Mayday
@@ -11,7 +12,6 @@ open OAI.NumberTheory.RankCircuits Square
 open Gate Gems FQ NSA Growth HX ScaleSeq
 open scoped Performance OAI.NumberTheory.EllipticRank.FQ
 attribute [local legal] plot_push_index
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pairShape FQ.Input.reg
   snapshot sceneOf

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Boiler
@@ -19,25 +20,24 @@ open scoped Pointwise Classical
 
 variable {K S : Type} [Field K] [NumberField K] [Ports K]
 
-/-- Finance a lower target via an upper budget at arbitrarily
-negative mass, via an extended menu. -/
+/--
+Finance a lower target via an upper budget at arbitrarily
+negative mass, via an extended menu.
+-/
 def Facility (lo hi : Price K S → ℝ) : Prop :=
-  ∀ a : ℝ,
-    ∃ (J : ℕ) (_ : 0 < J),
+  ∀ a : ℝ, ∃ (J : ℕ) (_ : 0 < J),
     ∃ (T : Type) (_ : Finite T) (i : S → T) (_ : Function.Injective i),
-    ∃ (P : Policy K T (Price K S)) (_ : ∀ p, (P.price p).pull i = p),
-    ∃ U : Menu K T, Fund P U (J * a) (fun p => J * hi p) ∧
-      ∀ q : Price K T, J * lo (q.pull i) ≤ q.pay U
+      ∃ (P : Policy K T (Price K S)) (_ : ∀ p, (P.price p).pull i = p), ∃ U : Menu K T,
+        Fund P U (J * a) (fun p => J * hi p) ∧ ∀ q : Price K T, J * lo (q.pull i) ≤ q.pay U
 
 /-- Finance one menu within another's price budget. -/
-def Finance (D Y : Menu K S) : Prop :=
-  Facility (fun p => p.pay D) (fun p => p.pay Y)
+def Finance (D Y : Menu K S) : Prop := Facility (fun p => p.pay D) (fun p => p.pay Y)
 
 universe u
 
 /-- Crude finance of a menu, with no discount. -/
-theorem crude (d : Menu K S) :
-    ∃ a, ∀ {T} {I : Type u} (P : Policy K T I) (i : S → T),
+theorem crude (d : Menu K S)
+    : ∃ a, ∀ {T} {I : Type u} (P : Policy K T I) (i : S → T),
       Fund P (Menu.map i d) a (fun p => ((P.price p).pull i).pay d) := by
   choose mass h using fun x : d => Bond.crude.{u} x.val
   obtain ⟨y, hy⟩ := Finite.exists_max mass

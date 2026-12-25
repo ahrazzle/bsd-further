@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Aim
 public import OAI.NumberTheory.EllipticRank.Oscillator.Clay.Glost
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 open Hearth
 
@@ -33,6 +31,9 @@ theorem hears_beacon (F) :
   standardize; intro p q e
   have h := (Prod.mk.inj e).2
   simp [h]
+
+@[brief] theorem brief_markerGL (b : Budget) : Brief b (HGL Marker ℝ) := by brief
+@[brief] theorem brief_frame (b : Budget) : Brief b frame := by brief
 
 abbrev Enamel := FuelObj ⟶ᵢ Schema E ⟶ᵢ Tile ⟶ᵢ Sheet E
 

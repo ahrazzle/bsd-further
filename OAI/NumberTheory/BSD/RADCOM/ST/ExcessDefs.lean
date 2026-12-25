@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Rotation
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
@@ -5,7 +6,6 @@ public import Mathlib.MeasureTheory.Measure.Support
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rotation
@@ -32,11 +32,14 @@ lemma mem_excess {U : Ultrafilter ℝ} {w : ℝ} {P : Profile G} {z : Z G} :
 
 /-- Cheap enlargement for profile kernels of rank `r` at width `w`. -/
 def Cheap (U : Ultrafilter ℝ) (w : ℝ) (r : Profile G → ℝ) : Prop :=
-  ∀ (P : Profile G), Continuous P →
-    ∀ (b : Profile G), (∀ z, b z ≤ 1) → closure b.support ⊆ R.Excess U w P →
-    ∀ ε : ℝ, 0 < ε →
-    ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ᶠ n in U.toFilter,
-      r P - r (P ⊔ (b.rt (Z.tau n)).scale h) ≤ ε * h
+  ∀ (P : Profile G),
+    Continuous P
+      → ∀ (b : Profile G),
+        (∀ z, b z ≤ 1) → closure b.support ⊆ R.Excess U w P
+          → ∀ ε : ℝ,
+            0 < ε
+              → ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ᶠ n in U.toFilter,
+                  r P - r (P ⊔ (b.rt (Z.tau n)).scale h) ≤ ε * h
 
 /-- Annihilation in case of full-band excess. -/
 def BandKill (U : Ultrafilter ℝ) (w : ℝ) (r : Profile G → ℝ) : Prop :=
@@ -48,7 +51,8 @@ def ExcessKill (U : Ultrafilter ℝ) (w : ℝ) (r : Profile G → ℝ) : Prop :=
 
 /-- Support of *each* limit measure generates. -/
 def Generates : Prop :=
-  ∀ (U : Ultrafilter ℝ), U.toFilter ≤ atTop →
-  ∀ (H : Subgroup (Z G)), IsClosed (H : Set (Z G)) → (R.σ U).support ⊆ (H : Set _) → H = ⊤
+  ∀ (U : Ultrafilter ℝ),
+    U.toFilter ≤ atTop
+      → ∀ (H : Subgroup (Z G)), IsClosed (H : Set (Z G)) → (R.σ U).support ⊆ (H : Set _) → H = ⊤
 
 end OAI.NumberTheory.BSD.RADCOM.Rotation

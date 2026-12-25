@@ -46,7 +46,6 @@ theorem quot_freeze [C.Coker] (W : Grid T C) (U) (F A) :
 variable [C.Length] [C.Linear KB]
 
 section Freeze
-variable [HMat.RegionTheory]
 
 theorem IsGrid.freeze (g : W.IsGrid (s+t) rw m)
     (h : s.Apart t) (hf : s.Point F) (ha : s.Valid rw A) :

@@ -75,7 +75,6 @@ variable {C : Sheet} [C.Tensor] (a : I → C.Ob)
 lemma on_eval (f : Hom x y) : eval a f :ₒ x.eval a ⟶ y.eval a :=
   ⟨src_eval .., tgt_eval ..⟩
 
-
 end OAI.NumberTheory.BSD.RADCOM.Log.Hom
 
 namespace OAI.NumberTheory.BSD.RADCOM.Log
@@ -89,8 +88,6 @@ def Expr.rename (f : I → J) (x : Expr I) : Expr J :=
 namespace Expr
 variable (f : I → J)
 
-@[simp] lemma rename_atom (i : I) : rename f (atom i) = atom (f i) := rfl
-@[simp] lemma rename_zero : rename f 0 = 0 := rfl
 @[simp] lemma rename_one : rename f 1 = 1 := rfl
 @[simp] lemma rename_plus (x y : Expr I) :
     rename f (x ⊞ y) = x.rename f ⊞ y.rename f := eval_plus ..

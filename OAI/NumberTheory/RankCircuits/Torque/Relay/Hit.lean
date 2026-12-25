@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Torque.Relay.Coupon
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace HX.Obj.Flag
 
@@ -57,7 +56,6 @@ namespace Ink.Fly
 
 open scoped HX.Sizes
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot}
 variable [Keeps z]
 variable {m : ℕˢ} {D : Rotor z.Spect m} (f : Fly z s D) {T : Torch z}

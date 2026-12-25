@@ -46,6 +46,10 @@ lemma call_shift_right (x y : X) (s t : ℝ) :
     call x (shift y s) t = call x y (t - s) := by
   rw [call, gap_shift_left, shift_shift, call, sub_eq_add_neg]
 
+@[simp] lemma call_shift (x y : X) (s t : ℝ) :
+    call (shift x s) (shift y s) t = call x y t := by
+  rw [call_shift_left, call_shift_right, add_sub_cancel_left]
+
 lemma call_self_nonneg (x : X) {s : ℝ} (h : 0 ≤ s) : call x x s = 0 :=
   gap_of_le (le_shift x h)
 
@@ -89,6 +93,20 @@ variable {X : Type*} [WBT X]
 @[fun_prop] lemma continuous_call : Continuous (fun p : X × X × ℝ => call p.1 p.2.1 p.2.2) :=
   (continuous_fst.comp continuous_snd).gap
     (continuous_fst.shift (continuous_snd.comp continuous_snd))
+
+lemma _root_.Filter.Tendsto.call {ι : Type*} {l : Filter ι}
+    {f : ι → X} {g : ι → X} {h : ι → ℝ} {a : X} {b : X} {c : ℝ}
+    (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b)) (hh : Tendsto h l (𝓝 c)) :
+    Tendsto (fun i => call (f i) (g i) (h i)) l (𝓝 (call a b c)) :=
+  let hh := (continuous_call.tendsto _).comp (hf.prodMk_nhds (hg.prodMk_nhds hh))
+  hh
+
+@[fun_prop] lemma _root_.Continuous.call {ι : Type*} [TopologicalSpace ι]
+    {f : ι → X} {g : ι → X} {h : ι → ℝ}
+    (hf : Continuous f) (hg : Continuous g) (hh : Continuous h) :
+    Continuous (fun i => call (f i) (g i) (h i)) :=
+  let hh := continuous_call.comp (hf.prodMk (hg.prodMk hh))
+  hh
 
 lemma gap_chord_le (x y z w : X) (u : I) :
     gap (chord x y u) (chord z w u) ≤ (1 - (u : ℝ)) * gap x z + u * gap y w := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Residue
@@ -74,8 +75,8 @@ lemma exists_module (p : Primes) (h : ∀ x : M, ∃ k : ℕ, (p.val ^ k : ℕ) 
   }⟩
 
 /-- A ℤp-module structure on a p-primary group. -/
-abbrev module (p : Primes) (h : ∀ x : M, ∃ k : ℕ, (p.val ^ k : ℕ) • x = 0) :
-    Module ℤ_[p] M := Classical.choice (exists_module p h)
+abbrev module (p : Primes) (h : ∀ x : M, ∃ k : ℕ, (p.val ^ k : ℕ) • x = 0) : Module ℤ_[p] M :=
+  Classical.choice (exists_module p h)
 
 variable [Module ℤ_[p] M] [Module ℤ_[p] N]
 

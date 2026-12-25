@@ -36,7 +36,6 @@ lemma wrap₀ {y} (hy : y ∈ E.level J.d) : r.Wrap 1 y (r.lamp₀ y) :=
 
 namespace Winter
 variable {r} (w : Winter r)
-open scoped SumMist
 
 variable {y : Pt}
 
@@ -103,6 +102,8 @@ lemma pi_effect (s : r.Span U) (hn : n ≤ U^2) :
 lemma corr_pow (hy : y ∈ E.level J.d) (s : r.Span U) (hn : n ≤ U^2) :
     (r.soft n).Fr (U^80) (fun t => w.corr y t ^ w.N) := by
   obtain ⟨c,hc,fc⟩ := w.vert_grid hy
+  have hq : r.q.val ≤ U := s.2.1
+  have hN : w.N ≤ 2*U := by have := w.N_spec.2.1; omega
   have top := ((r.wrap₀ hy).pow w.N).div (Wrap.wrap_chi r c)
   have bot := ((w.wrap₁ hy).pow w.N).div (Wrap.wrap_chi r (w.pi c))
   have top' := (top.fr_deep s hn (by rw [←neg_sub,←hc];exact (w.vert_deep hy).neg)).pow r.q.val
@@ -111,9 +112,18 @@ lemma corr_pow (hy : y ∈ E.level J.d) (s : r.Span U) (hn : n ≤ U^2) :
     (bot'.pull ((w.pi_effect s hn).current ?_))
     (fun t => bot.unit _)).inflate ?_).congr fun t => ?_
   · simp only
-    spade [s,hn,w.N_spec.2.1]
+    calc
+      _ ≤ 2*U*1 + 0 + 1 + 2 + U^10 + 2 + U^2*4 := by gcongr
+      _ ≤ U^11 := by spade [s,s.absorb 10]
+      _ < J.d^2 := by spade [s]
   · simp only [smul_eq_mul]
-    spade [s,hn,w.N_spec.2.1]
+    calc
+      _ ≤ U * (2*U*1 + 0 + 1 + 2 + U^10) +
+          ((2*U*1 + 0 + 1 + 2 + U^10 + 2 + U^2*4) * U + U^60) := by gcongr
+      _ ≤ U^80 := by
+        ring_nf
+        linarith only [s.reach 79 1, s.reach 79 2, s.reach 79 3, s.reach 79 11,
+          s.reach 79 60, s.absorb 79, Nat.zero_le (U^79)]
   · simp only [Function.comp_apply,Pi.pow_apply,corr,div_pow,w.chi_pi]
     rw [div_div_div_cancel_right₀ (pow_ne_zero _ ((Grid.chi _).ne_zero t c)), pow_right_comm]
 
@@ -131,10 +141,15 @@ lemma cross (hy : y ∈ E.level J.d) (s : r.Span U) (hn : n ≤ U^2)
   have inv := (w.wrap₁ hy).inv
   rw [← neg_one_smul ℤ (w.F y)] at inv
   have low : 2*w.tr^2*1 + ((w.tr.natAbs^2*1:ℕ):ℤ) + 2 ≤ ((U^10:ℕ):ℤ) := by
-    spade [s,w.tr_bd]
+    have hq : r.q.val ≤ U := s.2.1
+    have small : 12*U + 2 ≤ U^10 := by
+      ring_nf
+      linarith only [s.reach 9 0, s.reach 9 1, s.absorb 9, Nat.zero_le (U^9)]
+    obtain ⟨a,b⟩ := w.tr_bd
+    omega
   have h := hh.split a b (hh.pull w.tr) inv low (j:=5) (by decide)
   have hp := p (U^10) 5 (by change _ < J.d^2;spade [s]) (by change _ < J.d^2;spade [s])
-  refine ((h.pull hp).inflate (by spade [s])).congr fun t => ?_
+  refine ((h.pull hp).inflate (by spade [s,s.absorb 79])).congr fun t => ?_
   rw [w.bar_apply]
   simp [sub_eq_add_neg]
 
@@ -155,7 +170,11 @@ theorem bridge (hy : y ∈ E.level J.d) (s : r.Span U) (hn : n ≤ U)
   refine (((c.mul b).mul u).inflate ?_).congr fun t => ?_
   · rw [add_comm _ d,add_assoc d,add_assoc d,add_assoc d,add_left_comm _ d]
     apply Nat.add_le_add_left
-    spade [s,hn,w.tr_bd]
+    have hq : r.q.val ≤ U := s.2.1
+    have ht : w.tr.natAbs^2 ≤ 4*U := w.tr_bd.1.trans (by omega)
+    calc
+      _ ≤ U^80 + U * U^80 + (4*U*1 + U*1 + 1 + 2 + U^10) := by gcongr
+      _ ≤ U^100 := by spade [s,s.absorb 99]
   · simp only [Pi.mul_apply,corr]
     field_simp [hh.ne, hg.ne, (r.wrap₀ hy).ne,(w.wrap₁ hy).ne]
 
@@ -181,7 +200,7 @@ theorem join {m k : ℤ} {i j d e l h f g}
   have h₂ := w.bridge hy s hn u hg
   refine ((h₁.mul (h₂.pull (pull_snd (d:=0)).soft)).inflate ?_).congr fun t => ?_
   · rw [Prod.mk_add_mk,mul_one,add_zero,add_zero,add_add_add_comm]
-    exact ⟨le_rfl,Nat.add_le_add le_rfl (by spade [s])⟩
+    exact ⟨le_rfl,Nat.add_le_add le_rfl (by spade [s,s.absorb 109])⟩
   · simp only [Pi.mul_apply,Function.comp_apply,id_eq]
     field_simp [hf.ne,hg.ne,u.ne]
 

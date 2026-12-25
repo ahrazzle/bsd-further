@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Exhibit
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Loom
@@ -16,9 +17,11 @@ open Gal North Iw Auto
 noncomputable section
 variable {p : Primes} {a : Anchor p} {S : Finset Primes}
 
-/-- Locals together with arbitrary extra values, lifting the
+/--
+Locals together with arbitrary extra values, lifting the
 residual traces, indexed here by the whole group for convenience.
-Only a subset of extra indices of uniformly bounded size will be used. -/
+Only a subset of extra indices of uniformly bounded size will be used.
+-/
 structure Site (a : Anchor p) (S : Finset Primes) where
   here (q : S) : Lifting (a.bar.here q.val)
   extra : GQ → QL p
@@ -35,8 +38,8 @@ def localize (z : ∀ q : S, Lifting (a.bar.here q.val)) : Site a S where
   extra g := ink p (resTr a g)
   red _ := ink_reduces_iff.mpr (resTr_val _ _)
 
-theorem localize_solid {z : ∀ q : S, Lifting (a.bar.here q.val)}
-    (h : ∀ q, (z q).Solid) : (localize z).Solid :=
+theorem localize_solid {z : ∀ q : S, Lifting (a.bar.here q.val)} (h : ∀ q, (z q).Solid)
+    : (localize z).Solid :=
   ⟨h, fun _ => isInk_ink _⟩
 end Site
 
@@ -65,12 +68,11 @@ variable {ι : Type} (s : Finset (Packet a))
 theorem pages_packets [Loom] : EntriesIn (Pages s) (fun Z => Z.val.toLifting) :=
   Loom.trace_gen _ ((Pages_le s).mp le_rfl)
 
-theorem pages_here [Loom] (q : Primes) :
-    EntriesIn (Pages s) (fun Z => Z.val.here q) :=
-  fun g => pages_packets s (loc q g)
+theorem pages_here [Loom] (q : Primes) : EntriesIn (Pages s) (fun Z => Z.val.here q) := fun g =>
+  pages_packets s (loc q g)
 
-theorem pages_slice [Loom] (b : Gauges a S) (q : S) :
-    EntriesIn (Pages s) (fun Z => (b q).slice (Z.val.here q.val)) :=
+theorem pages_slice [Loom] (b : Gauges a S) (q : S)
+    : EntriesIn (Pages s) (fun Z => (b q).slice (Z.val.here q.val)) :=
   (b q).entries_slice (pages_here s _)
 
 namespace Bed
@@ -82,24 +84,25 @@ def mark (y : Site a S) : QL p := ∏ q, (d q).mark (y.here q)
 
 def marker (Z : Packet a) : QL p := mark d (actual S Z)
 
-theorem mark_ne {y : Site a S} :
-    mark d y ≠ 0 ↔ ∀ q, (d q).mark (y.here q) ≠ 0 := by
+theorem mark_ne {y : Site a S} : mark d y ≠ 0 ↔ ∀ q, (d q).mark (y.here q) ≠ 0 := by
   simp [mark, Finset.prod_ne_zero_iff]
 
 theorem ink {y : Site a S} (h : y.Solid) : IsInk (d.mark y) :=
   (⊥ : Subalgebra ℤ_[p] (QL p)).prod_mem (fun q _ => (d q).gen.ink (h.here q))
 
-theorem gen [Finite ι] {D : Subalgebra ℤ_[p] (ι → QL p)} {z : ι → Site a S}
-    (h : ∀ q, EntriesIn D (fun i => (b q).slice ((z i).here q))) :
-    d.mark ∘ z ∈ D := by
+theorem gen
+    [Finite ι]
+    {D : Subalgebra ℤ_[p] (ι → QL p)} {z : ι → Site a S}
+    (h : ∀ q, EntriesIn D (fun i => (b q).slice ((z i).here q)))
+    : d.mark ∘ z ∈ D := by
   have hm := D.prod_mem (t := Finset.univ) (fun q _ => (d q).gen (h q))
   convert hm using 1
   funext i
-  rw [Finset.prod_apply]; rfl
+  rw [Finset.prod_apply]
+  rfl
 
 /-- Interpolation on any finite packet sample. -/
-theorem script [Loom] :
-    ∃ f, ∀ Z ∈ s, page Z f = d.marker Z := by
+theorem script [Loom] : ∃ f, ∀ Z ∈ s, page Z f = d.marker Z := by
   obtain ⟨f, hf⟩ := d.gen (z := fun Z : s => actual S Z.val) (pages_slice s b)
   exact ⟨f, fun Z hZ => congrFun hf ⟨Z, hZ⟩⟩
 

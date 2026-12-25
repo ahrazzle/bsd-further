@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Relay
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PilePi
@@ -17,8 +18,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open scoped Topology Classical
 
-variable {K : Type} [Field K] {I : Type 1}
-  {τ : Type} {D : Decor τ} {L : Layout τ}
+variable {K : Type} [Field K] {I : Type 1} {τ : Type} {D : Decor τ} {L : Layout τ}
 
 /-- A sufficiently high power absorbs a logarithmic loss. -/
 lemma power (B : ℝ) (N : ℕ) {ε : ℝ} (he : 0 < ε) :
@@ -47,8 +47,6 @@ private lemma norm_cloud (x : Plane) : ‖cloud 1 x‖ = ‖x‖ := by simp [clo
 
 section Raw
 
-variable [ScoreAPI] [WidthAPI]
-
 private lemma pick_one {C : Tariff K} (na : ¬ C.arch)
     (P : Price Site C) (g : Card K D L)
     {B : ℝ} (hB : 0 ≤ B) (lay : ∀ j, ‖D.site (L.tag j)‖ ≤ B)
@@ -56,7 +54,6 @@ private lemma pick_one {C : Tariff K} (na : ¬ C.arch)
     (w : g.X → ℕ) (N : ℕ) (hw : ∀ x, w x ≤ N) :
     ∃ k ≤ N, D.quote P g ≤ D.quote P (g.slice w k)
         + ↑(10*B * Real.log (N+1)) := by
-  have : C.Full := ⟨fun h => (na h).elim⟩
   let v := (D.view L).prod g.view
   let V := v.map (cloud 1)
   let u := insert 0 V.finite_supp.toFinset
@@ -92,40 +89,41 @@ private lemma pick_one {C : Tariff K} (na : ¬ C.arch)
   exact WithBot.coe_le_coe.mpr
     (mul_le_mul_of_nonneg_right hub (Real.log_nonneg (by simp)))
 
-theorem picker [CharZero K] {S : Setup K I} {s : Spec S} {F : Hand s D}
-    (raw : ∀ {L : Layout τ} (g : I → Card K D L), F.val g = s.ordinary D g) :
-    F.Picker := by
+theorem picker
+    [CharZero K]
+    {S : Setup K I} {s : Spec S} {F : Hand s D}
+    (raw : ∀ {L : Layout τ} (g : I → Card K D L), F.val g = s.ordinary D g)
+    : F.Picker := by
   intro L g cg _ w hw ε he
-  obtain ⟨N,hN⟩ := hw
-  obtain ⟨R,hR⟩ := cg
-  obtain ⟨T,hT⟩ := (Set.finite_range (fun j => ‖D.site (L.tag j)‖)).bddAbove
+  obtain ⟨N, hN⟩ := hw
+  obtain ⟨R, hR⟩ := cg
+  obtain ⟨T, hT⟩ := (Set.finite_range (fun j => ‖D.site (L.tag j)‖)).bddAbove
   let B := max 0 (max R T)
-  obtain ⟨n,hn,loss⟩ := power (10*B) N he
+  obtain ⟨n, hn, loss⟩ := power (10 * B) N he
   let G := fun i => D.pi (fun _ : Fin n => g i)
   let f : ∀ i, (G i).X → ℕ := fun i x => ∑ j, w i (x j)
-  let cost (A : I → Card K D (Layout.join (fun _ : Fin n => L))) (t : S.Pair) :=
-    D.quote t.2 (A t.1)
-  have ev : ∀ᶠ t in s.u, ∃ k ∈ Set.Iic (n*N),
-      cost G t ≤ cost (fun i => (G i).slice (f i) k) t + ↑(n*ε) := by
+  let cost (A : I → Card K D (Layout.join (fun _ : Fin n => L))) (t : S.Pair) := D.quote t.2 (A t.1)
+  have ev
+      : ∀ᶠ t in s.u, ∃ k ∈ Set.Iic (n*N),
+        cost G t ≤ cost (fun i => (G i).slice (f i) k) t + ↑(n*ε) := by
     filter_upwards [s.eventually_fst.mpr hR] with t ht
-    refine (pick_one (S.na t.1) t.2 (G t.1)
-      (show 0 ≤ B from le_max_left ..) ?_ ?_ (f t.1) (n*N) ?_).imp ?_
+    refine (pick_one (S.na t.1) t.2 (G t.1) (show 0 ≤ B from le_max_left ..) ?_ ?_ (f t.1) (n * N)
+      ?_).imp ?_
     rotate_left 3
-    · rintro k ⟨hk,h⟩
-      refine ⟨hk,h.trans (add_le_add le_rfl (WithBot.coe_le_coe.mpr ?_))⟩
+    · rintro k ⟨hk, h⟩
+      refine ⟨hk, h.trans (add_le_add le_rfl (WithBot.coe_le_coe.mpr ?_))⟩
       simpa using loss
-    · rintro ⟨_,j⟩
+    · rintro ⟨_, j⟩
       exact (hT (Set.mem_range_self j)).trans ((le_max_right ..).trans (le_max_right ..))
     · intro p hp
-      obtain ⟨_,h⟩ := Set.mem_iUnion.mp
-        (View.supp_pi (fun _ : Fin n => (g t.1).view) hp)
+      obtain ⟨_, h⟩ := Set.mem_iUnion.mp (View.supp_pi (fun _ : Fin n => (g t.1).view) hp)
       exact (ht p h).trans ((le_max_left ..).trans (le_max_right ..))
     · intro x
       exact (Finset.sum_le_card_nsmul _ _ _ (fun j _ => hN t.1 (x j))).trans (by simp)
-  obtain ⟨k,-,pick⟩ := (Ultrafilter.eventually_exists_mem_iff (Set.finite_Iic _)).mp ev
-  refine ⟨n,hn,k,?_⟩
+  obtain ⟨k, -, pick⟩ := (Ultrafilter.eventually_exists_mem_iff (Set.finite_Iic _)).mp ev
+  refine ⟨n, hn, k, ?_⟩
   have eqn : F.val G = n • F.val g := by
-    simpa using F.val_pi (g := fun _ : Fin n => g) fun _ => ⟨R,hR⟩
+    simpa using F.val_pi (g := fun _ : Fin n => g) fun _ => ⟨R, hR⟩
   rw [← eqn, raw, raw]
   have h := Money.bill_mono pick
   rw [Money.bill_add, Money.bill_coe] at h
@@ -137,26 +135,27 @@ end Raw
 
 abbrev Word (n : ℕ) := Fin n → Bool
 
-def count {n : ℕ} (b : Word n) : Fin (n+1) :=
-  ⟨∑ j, (b j).toNat, by
+def count {n : ℕ} (b : Word n) : Fin (n + 1) := ⟨
+  ∑ j, (b j).toNat,
+  by
     have h (j : Fin n) : (b j).toNat ≤ 1 := by cases b j <;> decide
-    exact Nat.lt_succ_of_le
-      ((Finset.sum_le_card_nsmul _ _ _ (fun j _ => h j)).trans (by simp))⟩
+    exact Nat.lt_succ_of_le ((Finset.sum_le_card_nsmul _ _ _ (fun j _ => h j)).trans (by simp))
+⟩
 
-abbrev Words {n : ℕ} (k : Fin (n+1)) := {b : Word n // count b = k}
+abbrev Words {n : ℕ} (k : Fin (n + 1)) := {b : Word n // count b = k}
 
 -- also construct a word of given count, to avoid empty
-theorem exists_word {n : ℕ} (k : Fin (n+1)) : Nonempty (Words k) := by
-  obtain ⟨s,-,hs⟩ := Finset.exists_subset_card_eq
-    (s := (Finset.univ : Finset (Fin n))) (show k.val ≤ _ by simpa using Nat.le_of_lt_succ k.isLt)
+theorem exists_word {n : ℕ} (k : Fin (n + 1)) : Nonempty (Words k) := by
+  obtain ⟨s, -, hs⟩ :=
+    Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n)))
+      (show k.val ≤ _ by simpa using Nat.le_of_lt_succ k.isLt)
   refine ⟨fun j => decide (j ∈ s), Fin.ext ?_⟩
   dsimp [count]
   simp [Bool.toNat, Bool.cond_eq_ite, hs]
 
-
 variable {n : ℕ}
 
-def model (k : Fin (n+1)) : Words k := (exists_word k).some
+def model (k : Fin (n + 1)) : Words k := (exists_word k).some
 
 lemma fiber_card {k : Fin (n+1)} (b : Words k) (c : Bool) :
     Fintype.card {j // b.val j = c} = if c then k.val else n - k.val := by
@@ -169,9 +168,9 @@ lemma fiber_card {k : Fin (n+1)} (b : Words k) (c : Bool) :
   · simp [e]
 
 /-- Sorting permutation: move position j to corresponding slot of the model word. -/
-def sort {k : Fin (n+1)} (b : Words k) : Equiv.Perm (Fin n) :=
-  Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq
-    ((fiber_card b c).trans (fiber_card (model k) c).symm)
+def sort {k : Fin (n + 1)} (b : Words k) : Equiv.Perm (Fin n) :=
+  Equiv.ofFiberEquiv fun c =>
+    Fintype.equivOfCardEq ((fiber_card b c).trans (fiber_card (model k) c).symm)
 
 lemma key {k : Fin (n+1)} (b : Words k) (j : Fin n) :
     (model k).val (sort b j) = b.val j :=
@@ -180,12 +179,10 @@ lemma key {k : Fin (n+1)} (b : Words k) (j : Fin n) :
 variable {U : Ultrafilter I} {w : ℝ}
 
 /-- Predicted price of a type: product cost + number-of-words rent. -/
-def rate (w : ℝ) (p : Bool → WithBot (Money U)) (k : Fin (n+1)) :=
-  (∑ j, p ((model k).val j)) +
-    ↑(Money.cast U (w * Real.log (Nat.card (Words k))))
+def rate (w : ℝ) (p : Bool → WithBot (Money U)) (k : Fin (n + 1)) :=
+  (∑ j, p ((model k).val j)) + ↑(Money.cast U (w * Real.log (Nat.card (Words k))))
 
-private def billHom (U : Ultrafilter I) :
-    (I → WithBot ℝ) →+ WithBot (Money U) where
+private def billHom (U : Ultrafilter I) : (I → WithBot ℝ) →+ WithBot (Money U) where
   toFun := Money.bill U
   map_zero' := by
     change Money.bill U (fun _ => 0) = 0

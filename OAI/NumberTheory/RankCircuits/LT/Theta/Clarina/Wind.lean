@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Matrices
 
@@ -9,15 +10,13 @@ open MeasureTheory Filter Topology XL.Auto GL2
 open scoped Real ComplexConjugate ComplexOrder
 namespace Theta.Clarina
 
-def size (v : ℂ × ℂ) := ‖v.1‖^2 + ‖v.2‖^2
+def size (v : ℂ × ℂ) := ‖v.1‖ ^ 2 + ‖v.2‖ ^ 2
 
-def row (v : ℂ × ℂ) (g : GL2 ℂ) : ℂ × ℂ :=
-  (v.1*g.a + v.2*g.c, v.1*g.b + v.2*g.d)
+def row (v : ℂ × ℂ) (g : GL2 ℂ) : ℂ × ℂ := (v.1 * g.a + v.2 * g.c, v.1 * g.b + v.2 * g.d)
 
-def R (g : GL2 ℂ) := ‖g.c‖^2 + ‖g.d‖^2
+def R (g : GL2 ℂ) := ‖g.c‖ ^ 2 + ‖g.d‖ ^ 2
 
-def Z (g : GL2 ℂ) : ℂ :=
-  (g.a*conj g.c + g.b*conj g.d) / (det g : ℂ) / R g
+def Z (g : GL2 ℂ) : ℂ := (g.a * conj g.c + g.b * conj g.d) / (det g : ℂ) / R g
 
 @[fun_prop] lemma continuous_size : Continuous size := by unfold size; fun_prop
 

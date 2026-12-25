@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,12 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.SQ
 open Growth NSA Tally HX HX.Obj Square Square.Curve Setup
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 namespace Setup.Bank
 
@@ -51,14 +49,5 @@ theorem singleton (b : Bank k I) (i : I) (all : ∀ j, j = i)
   xrtrop only [val,up,b.pot_lower h.toRegular,h.small,h.mod_debt,b.ν_bounds i,b.μ_bounds i]
 
 end Setup.Bank
-
-theorem tight : Tight where
-  loss_nonneg h _ lo hi := Short.loss_nonneg ⟨lo,hi⟩ h
-  loss_le h _ lo hi := loss_debt lo hi h
-  source_upper h _ lo hi := (Bank.empty _).source_ceiling h ⟨lo,hi⟩
-  source_lower h _ lo hi := h.below ⟨lo,hi⟩
-  spec_enter k _ hs _ hp := k.enter_spec hs hp
-  loose hs _ _ h := ((Bank.single hs).singleton () (fun _ => rfl) h).1
-  loose_rebate hs _ _ h := ((Bank.single hs).singleton () (fun _ => rfl) h).2
 
 end OAI.NumberTheory.RankCircuits.SQ

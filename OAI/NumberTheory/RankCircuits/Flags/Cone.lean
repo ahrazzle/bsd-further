@@ -12,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 instance : Add V.Flag := ⟨fun X Y =>
@@ -68,9 +67,6 @@ theorem box.add (h : X.box a) (k : Y.box b) : (X + Y).box (a+b) := by
 
 theorem shift_mono (h : X ≤ X') (k : a ≤ b) : X.shift a ma ≤ X'.shift b mb :=
   fun t => by rw [cut_shift,cut_shift]; exact (h _).trans (X'.antitone (by trop))
-
-theorem On.shift (hx : X.On s) (h : ∀ x ∈ s, x + a ∈ r) :
-    (X.shift a ma).On r := hx.rescore h
 
 theorem Within.shift (hx : X.Within c d) (a) (ma : G.Mod a := by score_mod) :
     (X.shift a ma).Within (c+a) (d+a) := hx.rescore

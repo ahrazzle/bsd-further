@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Mesh
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Cross
@@ -65,18 +66,16 @@ variable (p : Post a)
 def hull (w : ℚ) := S.v.flagMod (S.aob p w) (S.grid p w)
 
 /-- Cheap dual prefix at width w and price Rs. -/
-def H (w : ℚ) (s : ℝ) :=
-  (W.η.ob (S.hull p w)).perp (W.hi (S.hull p w) (S.R*s))
+def H (w : ℚ) (s : ℝ) := (W.η.ob (S.hull p w)).perp (W.hi (S.hull p w) (S.R * s))
 
 /-- The winning bid. -/
-def prize (w : ℚ) (s : ℝ) :=
-  S.R*s*len (S.H p w s) - W.cost (S.hull p w) (S.H p w s)
+def prize (w : ℚ) (s : ℝ) := S.R * s * len (S.H p w s) - W.cost (S.hull p w) (S.H p w s)
 
 /-- Prefix used in two-scale comparison. -/
-abbrev offer (w : ℚ) := S.H p w (β*w)
+abbrev offer (w : ℚ) := S.H p w (β * w)
 
 /-- First cheap price. -/
-def first := 4*returnPrecision*S.b
+def first := 4 * returnPrecision * S.b
 
 abbrev seed := S.H S.r S.b S.first
 

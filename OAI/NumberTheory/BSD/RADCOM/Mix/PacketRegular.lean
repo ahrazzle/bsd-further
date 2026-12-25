@@ -15,8 +15,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet OAI.NumberTheory.HeckeWeil.AR LitMult Filter Topology
 
 variable {a : ℕ} {b : Frame a} {Q : HMat ℕ} {v : QRow ℕ}
-variable [Arithmetic] {T : Tower} {W : Coh} (M : Mix T W a)
-  [W.Zonal] [M.Action] [M.Transfer] [M.Energy] (P : T.E.dyadic) {r : ℝ}
+variable
+  [Arithmetic]
+  {T : Tower} {W : Coh} (M : Mix T W a) [W.Zonal] [M.Action] [M.Transfer] [M.Energy]
+  (P : T.E.dyadic)
+  {r : ℝ}
 
 lemma len_packet' (hq : b.OK Q) (hv : b.Row v) :
     len (M.packet b Q v P r) = b.mass Q v (max r 0) := by

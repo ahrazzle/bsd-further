@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Scope
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
@@ -71,7 +72,7 @@ variable {c : Chart S ℝ} {f : C.Fil γ} {A : S.F}
 
 def cellFrame (A : S.F) (f : C.Fil γ) (i : γ) : S.Free := ⟨A, f.cell i⟩
 
-theorem GradeFrame.shiftStack [C.Ab] [FreeTheory] {T : Shell C} {d : Chart T ℝ} {B : T.F}
+theorem GradeFrame.shiftStack {T : Shell C} {d : Chart T ℝ} {B : T.F}
     {s : γ → ℝ} (h : c.GradeFrame s d f A B) (hc : c.Law) :
     c.free.ShiftStack f.stack (cellFrame A f) s (d.D B) := by
   have ok i := (FreeTheory.ok_iff hc (cellFrame A f i)).mpr

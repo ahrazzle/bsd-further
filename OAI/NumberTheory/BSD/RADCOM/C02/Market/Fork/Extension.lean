@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Budget
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -42,15 +42,15 @@ structure XBundle (C : Costs S K) where
 
 namespace XBundle
 
-def prod (x y : XBundle C) : XBundle C :=
-  ⟨_, (x.st.ready.prod y.st.ready).box⟩
+def prod (x y : XBundle C) : XBundle C := ⟨_, (x.st.ready.prod y.st.ready).box⟩
 
 instance : Setoid (XBundle C) where
   r x y := ∃ e E, x.st.reel.Iso y.st.reel e E
-  iseqv :=
-    ⟨fun _ => ⟨_, _, XReel.Iso.refl _⟩,
-     by rintro _ _ ⟨_,_,h⟩; exact ⟨_, _, h.symm⟩,
-     by rintro _ _ _ ⟨_,_,h⟩ ⟨_,_,g⟩; exact ⟨_, _, h.trans g⟩⟩
+  iseqv := ⟨
+    fun _ => ⟨_, _, XReel.Iso.refl _⟩,
+    by rintro _ _ ⟨_, _, h⟩; exact ⟨_, _, h.symm⟩,
+    by rintro _ _ _ ⟨_, _, h⟩ ⟨_, _, g⟩; exact ⟨_, _, h.trans g⟩
+  ⟩
 
 end XBundle
 
@@ -65,11 +65,11 @@ lemma exists_rep (t : XClasses C) : ∃ b, mk b = t := Quotient.exists_rep _
 lemma congr {x y : XBundle C} {e E} (i : x.st.reel.Iso y.st.reel e E) :
     mk x = mk y := Quotient.sound ⟨_,_,i⟩
 
-instance : Zero (XClasses C) := ⟨mk ⟨_,XReel.ready_unit.box⟩⟩
+instance : Zero (XClasses C) := ⟨mk ⟨_, XReel.ready_unit.box⟩⟩
 instance : Add (XClasses C) :=
   ⟨Quotient.map₂ XBundle.prod (by
-    rintro _ _ ⟨_,_,h⟩ _ _ ⟨_,_,k⟩
-    exact ⟨_,_,h.prod k⟩)⟩
+    rintro _ _ ⟨_, _, h⟩ _ _ ⟨_, _, k⟩
+    exact ⟨_, _, h.prod k⟩)⟩
 
 lemma zero_eq : (0 : XClasses C) = mk ⟨_,XReel.ready_unit.box⟩ := rfl
 lemma add_eq (x y : XBundle C) : mk x + mk y = mk (x.prod y) := rfl
@@ -90,24 +90,23 @@ instance : AddCommMonoid (XClasses C) where
   add_comm := comm
   zero_add _ := (comm ..).trans (ident _)
   add_assoc a b c := by
-    obtain ⟨x,rfl⟩ := exists_rep a
-    obtain ⟨y,rfl⟩ := exists_rep b
-    obtain ⟨z,rfl⟩ := exists_rep c
+    obtain ⟨x, rfl⟩ := exists_rep a
+    obtain ⟨y, rfl⟩ := exists_rep b
+    obtain ⟨z, rfl⟩ := exists_rep c
     simp only [add_eq]
     exact congr (XReel.prod_assoc_iso x.st.reel y.st.reel z.st.reel)
   nsmul := nsmulRec
 
 def budget : XClasses C → ℝ :=
   Quotient.lift (fun x : XBundle C => x.st.reel.budget) (by
-    rintro x y ⟨_,_,i⟩
+    rintro x y ⟨_, _, i⟩
     exact i.budget y.st.ready.roll)
 
 lemma budget_nonneg (a : XClasses C) : 0 ≤ a.budget := by
   obtain ⟨x,rfl⟩ := exists_rep a
   exact x.st.ready.roll.budget_nonneg
 
-def cap : XClasses C → ℝ :=
-  (Credit.exists_credit budget_nonneg).choose
+def cap : XClasses C → ℝ := (Credit.exists_credit budget_nonneg).choose
 
 lemma credit : Credit (budget (C := C)) cap :=
   (Credit.exists_credit budget_nonneg).choose_spec
@@ -122,7 +121,7 @@ variable {T U : XCfg S K α}
 
 namespace Ready
 
-def cls (hx : x.Ready) : XClasses C := XClasses.mk ⟨_,hx.box⟩
+def cls (hx : x.Ready) : XClasses C := XClasses.mk ⟨_, hx.box⟩
 
 lemma unit_cls : (ready_unit (C := C)).cls = 0 := rfl
 lemma prod_cls (hx : x.Ready) (hy : y.Ready) :
@@ -191,7 +190,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -229,8 +227,7 @@ lemma Rail.rebase (h : Rail x M r) {f : α → β} (hf : Function.Surjective f)
   q := h.q
 
 /-- Residual reel: attach a record in the far positive direction. -/
-def residual (x : XReel C Ω α) (f : α → β) :=
-  x.attach (sendX 1 f)
+def residual (x : XReel C Ω α) (f : α → β) := x.attach (sendX 1 f)
 
 lemma Stock.residual (hx : x.Stock) (f : α → β) :
     (x.residual f).Stock :=
@@ -247,7 +244,7 @@ lemma residual_cfg (f : α → β) {s : Clock} (hs : 0 ≤ s.now) :
 section Line
 
 private def script (x : XReel C Ω α) (f : α → β) (b t : ℝ) : XShot C α :=
-  ⟨shift b (scale t (sendX 1 f)), (t+b)*x.H f⟩
+  ⟨shift b (scale t (sendX 1 f)), (t + b) * x.H f⟩
 
 variable (f : α → β)
 
@@ -311,8 +308,10 @@ lemma Ready.residual_result (hx : x.Ready) :
 
 end Line
 
-/-- Extend by a suffix at the old port, then fly to the far end of the
-edge (rebasing the coordinate system). -/
+/--
+Extend by a suffix at the old port, then fly to the far end of the
+edge (rebasing the coordinate system).
+-/
 def flight (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) :=
   ((x.residual f).attach T).rebase f (fun s => -s.rest.now)
 
@@ -347,15 +346,12 @@ lemma Stock.flight_behind (hx : x.Stock) (f : α → β) (T : XCfg S K α) :
 
 section
 
-private def extending (x : XReel C Ω α) (f : α → β) (T : XCfg S K α)
-    (a : ℝ) : XReel C Ω α :=
-  (x.install (script x f a)).install
-    (fun t => XShot.scale t ((x.residual f).tariff T))
+private def extending (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) (a : ℝ) : XReel C Ω α :=
+  (x.install (script x f a)).install (fun t => XShot.scale t ((x.residual f).tariff T))
 
-private def rear (a : ℝ) (s : Clock) := -(s.rest.now+a)
+private def rear (a : ℝ) (s : Clock) := -(s.rest.now + a)
 
-private def soaring (x : XReel C Ω α) (f : α → β) (T : XCfg S K α)
-    (a : ℝ) : XReel C Ω β :=
+private def soaring (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) (a : ℝ) : XReel C Ω β :=
   (extending x f T a).rebase f (rear a)
 
 private lemma soaring_cfg (a : ℝ) {s : Clock} (hs : 0 ≤ s.rest.now) :
@@ -429,15 +425,19 @@ variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
 variable {T U : XCfg S K α}
 
-/-- One desk extends another: joint entropy decreases, budget increases.
-Both comparisons allow independent spectators. -/
+/--
+One desk extends another: joint entropy decreases, budget increases.
+Both comparisons allow independent spectators.
+-/
 structure Extension (x : XReel C Ω α) (y : XReel C Ω' β) (f : α → β) : Prop where
   onto : Function.Surjective f
-  dom {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁] {z : XReel C Ω₁ γ} (hz : z.Ready)
-    {A : Type} (g : β × γ → A) :
-      (y.prod z).H g ≤ (x.prod z).H (g ∘ Prod.map f id)
-  mono {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁] {z : XReel C Ω₁ γ} (hz : z.Ready) :
-    (x.prod z).budget ≤ (y.prod z).budget
+  dom
+    {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁]
+    {z : XReel C Ω₁ γ} (hz : z.Ready)
+    {A : Type} (g : β × γ → A)
+    : (y.prod z).H g ≤ (x.prod z).H (g ∘ Prod.map f id)
+  mono {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁] {z : XReel C Ω₁ γ} (hz : z.Ready)
+    : (x.prod z).budget ≤ (y.prod z).budget
 
 variable {f : α → β}
 
@@ -450,11 +450,6 @@ lemma Extension.trans {Ω'' γ : Type} [Finite Ω''] [Nonempty Ω'']
 
 lemma Extension.cap (h : x.Extension y f) (hx : x.Ready) (hy : y.Ready) :
     hx.cap ≤ hy.cap := hx.cap_mono hy (fun _ hz => h.mono hz)
-
-lemma Extension.H (h : x.Extension y f) (hx : x.Roll) (hy : y.Roll)
-    {A : Type} (g : β → A) : y.H g ≤ x.H (g ∘ f) := by
-  rw [← (prod_unit_iso x).H hx (g ∘ f), ← (prod_unit_iso y).H hy g]
-  exact h.dom ready_unit _
 
 /-- Trial with independent clocks in a product. -/
 def duet (x : XReel C Ω α) (y : XReel C Ω' β) (T : XCfg S K (α × β)) (s t : Clock) :=
@@ -517,7 +512,7 @@ structure OpenScript (x : XReel C Ω α) (y : XReel C Ω β) (m : Script S K α)
 structure Scripted (x : XReel C Ω α) (y : XReel C Ω β) (f : α → β) : Prop where
   port : y.port = f ∘ x.port
   cover {t : Clock} : 0 ≤ t → ∃ m, OpenScript x y m ∧ ∃ s, 0 ≤ s ∧ Play x y m s t
-  zero : ∃ A, OpenScript x y ⟨scale 0 A,0,0⟩
+  zero : ∃ A, OpenScript x y ⟨scale 0 A, 0, 0⟩
 
 variable {m : Script S K α} {γ : Type} {z : XReel C Ω' γ} {s t : Clock}
 

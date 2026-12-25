@@ -181,21 +181,10 @@ theorem map_cut (h : P.Intertwines Q f) (s) :
   rw [← inf_eq_right.mpr (P.cut_le_full s), h.map_inf P.stable_full, ← h.on.src]
   rfl
 
-theorem map_cut_of_epi (h : P.Intertwines Q f) (e : f.Epi) (s) :
-    f.map (P.cut s) = Q.cut s := by
-  rw [h.map_cut, e.im, h.on.tgt, inf_eq_right.mpr (Q.cut_le_full s)]
-
 theorem stable_im (h : P.Intertwines Q f) : Q.Stable f.im := by
   have k := h.stable_map P.stable_full
   rw [← h.on.src] at k
   exact k
-
-theorem inv (h : P.Intertwines Q f) (e : f.Iso) : Q.Intertwines P f.inv := by
-  have hf := h.on
-  apply (Q.intertwines_iff P (by wt)).mpr
-  intro s
-  rw [← h.map_cut_of_epi e.epi, ← Arr.map_comp, e.inv_comp, Ob.map_id]
-  exact inf_le_left
 
 end Intertwines
 end Intertwine

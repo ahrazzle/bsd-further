@@ -9,14 +9,12 @@ public import OAI.NumberTheory.RankCircuits.Flags.Via
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 
 
 namespace OAI.NumberTheory.RankCircuits.Pas.Board
 
 open NSA Growth HX HX.Obj IPred
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {S : NSA.Obj.{0}} [HIdx S]
 variable {V : C.Obj}
@@ -110,11 +108,6 @@ lemma Match.plus (k : b.Match c X Y) (l : b.Match c Z W) :
     b.Match c (X+Z) (Y+W) :=
   ⟨k.1.plus l.1,k.2.plus l.2⟩
 
-lemma Match.shift (k : b.Match c X Y) (x mx) :
-    b.Match c (X.shift x mx) (Y.shift x mx) :=
-  ⟨fun _ => by rw [Flag.cut_shift,Flag.cut_shift]; exact k.1 _,
-   fun _ => by rw [Flag.cut_shift,Flag.cut_shift]; exact k.2 _⟩
-
 /-- Invariant under all color masks. -/
 def Split (b : Board S V) (X : V.Flag) :=
   ∀ c, X.Via (b.mask c) X
@@ -133,6 +126,9 @@ lemma Striped.agree (h : b.Covers ok) {f g : Paint S}
     b.Match c X Y :=
   ⟨k.image h l (h.ok_mask c) (fits_mask same),
     l.image h k (h.ok_mask c) (fits_mask (fun i a => (same i a).symm))⟩
+
+lemma Striped.split (h : b.Covers ok) {f} (k : b.Striped f X) :
+    b.Split X := fun _ => (k.agree h k (fun _ _ => rfl)).1
 
 namespace Covers
 variable (h : b.Covers ok) [Nonempty S] {f : Paint S}

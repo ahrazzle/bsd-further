@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Echo
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Groove
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Reel
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 open NSA HX Growth ScaleSeq
 open scoped Performance

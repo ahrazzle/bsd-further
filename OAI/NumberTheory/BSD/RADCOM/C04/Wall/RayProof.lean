@@ -14,7 +14,6 @@ row known to be monic.
 
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace WallRep.OneRay
-open Sheet Sheet.Arr Sheet.Ob
 
 variable {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom}
   {A G H : HMat ℕ} {p q : Wall J} {ℓ : C.LocLen} {v : QRow ℕ}
@@ -77,8 +76,6 @@ public theorem wall_ray_theory : WallRayTheory where
   pullback := WallRep.OneRay.pullback
   split := WallRep.OneRay.split
   cover := WallRep.OneRay.wallCover
-  mark_mono := WallRep.OneRay.markMono
   markLex := WallRep.OneRay.markLex
-  markCover := WallRep.OneRay.markCover
 
 end OAI.NumberTheory.BSD.RADCOM

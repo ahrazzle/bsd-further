@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.FieldTheory.AlgebraicClosure
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Geometry
 import OAI.NumberTheory.RankCircuits.XL.Reef.Uniform
-import OAI.NumberTheory.RankCircuits.EC.Extend
+import OAI.NumberTheory.ShaFiniteness.Green.Galois
 
 @[expose] public section
 noncomputable section
@@ -33,34 +34,20 @@ private lemma embedding (F : Type) [Field F] [CharZero F] [Countable F] :
 
 variable [IsAlgClosed F]
 
--- Adapting EC.Extend.exists_of_fixed.
-open Cardinal Polynomial IntermediateField in
+open IntermediateField ShaFiniteness in
 omit [CharZero F] in
-private lemma orbit [Countable F] (i : F →+* ℂ)
-    {z : ℂ} {s : Set ℂ} (hs : s.Finite)
+/-- A complex number with finitely many conjugates over an algebraically closed subfield
+is algebraic over it, hence lies in it. -/
+private lemma orbit (i : F →+* ℂ) {z : ℂ} {s : Set ℂ} (hs : s.Finite)
     (h : ∀ g : ℂ ≃+* ℂ, (∀ x, g (i x) = i x) → g z ∈ s) :
     z ∈ Set.range i := by
-  let := i.toAlgebra
-  have hb : algebraicClosure F ℂ = ⊥ :=
-    IntermediateField.eq_bot_of_isAlgClosed_of_isAlgebraic _
-  change z ∈ (⊥ : IntermediateField F ℂ)
-  rw [← hb, mem_algebraicClosure_iff]
-  by_contra hz
-  apply Set.infinite_range_of_injective (f := fun n : ℕ => z + (n : ℂ))
-    (fun _ _ e => Nat.cast_injective (add_left_cancel e))
-  apply hs.subset
-  rintro _ ⟨n,rfl⟩
-  have ht : Transcendental F (z+n) :=
-    fun ha => hz (by simpa using ha.sub (isAlgebraic_natCast n))
-  have : Countable F[X] := mk_le_aleph0_iff.mp
-    (Polynomial.cardinalMk_le_max.trans (max_le mk_le_aleph0 le_rfl))
-  obtain ⟨g,hg⟩ := EC.extend_pair_inj
-    (aeval (R:=F) z).toRingHom (aeval (R:=F) (z+n)).toRingHom
-    (transcendental_iff_injective.mp hz) (transcendental_iff_injective.mp ht)
-    mk_complex mk_complex
-  change z + n ∈ s
-  rw [← show g z = z+n from by simpa using hg X]
-  exact h g (fun x => by simpa using! hg (C x))
+  let K : Amb := i.fieldRange.toIntermediateField fun q => ⟨q, by simp⟩
+  have hz : IsAlgebraic K z :=
+    isAlgebraic_of_finite_orbit hs fun g hg => h g fun x => hg _ ⟨x, rfl⟩
+  have : IsAlgClosed K := .of_ringEquiv F K i.rangeRestrictFieldEquiv
+  rw [← mem_algebraicClosure_iff, eq_bot_of_isAlgClosed_of_isAlgebraic (algebraicClosure K ℂ)] at hz
+  obtain ⟨⟨_, x, rfl⟩, rfl⟩ := hz
+  exact ⟨x, rfl⟩
 
 private lemma countable_fiber [Countable F] (E : WeierstrassCurve F) [E.IsElliptic] :
     Fibrous (Pt E) := by

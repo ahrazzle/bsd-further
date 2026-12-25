@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Helpers
@@ -54,15 +55,14 @@ namespace Run
 variable [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
     (x : Run r B ta tw e L)
 
-theorem start [Deal] [Grade] [RFTransport]
+theorem start [Grade] [RFTransport]
     (h : Safe B ta tw e L) (ht : 0 < B.h) (v : ta < r.w) (z : tw < r.A) :
     Nonempty (Run r B ta tw e L) := by
-  obtain ⟨P,F,g,d,p,l⟩ := Deal.exists_deck r.i r.Q r.R r.K r.M r.j r.o r.v r.V r.Q' r.s
-    r.p B ta tw r.stock.toAxis (r.stock.gen_eq ..) r.spread ht (r.balance B)
-    h.ta_pos h.tw_pos
-  obtain ⟨f,hf⟩ := r.opened.opens B B.mass
-  exact ⟨P,F,g,f,h,ht,v,z,hf,d,p,l,Grade.stable r.i r.Q r.R r.K r.M r.j r.o r.v r.V r.Q' r.s
-    r.p B ta tw P _ g r.stock.toAxis r.posts h.ta_pos h.tw_pos ht p l⟩
+  obtain ⟨P, F, g, d, p, l, stable⟩ :=
+    Grade.prepare r.toInputs B ta tw r.stock.toAxis (r.stock.gen_eq ..) r.posts ht
+      (r.balance B) h.ta_pos h.tw_pos
+  obtain ⟨f, hf⟩ := r.opened.opens B B.mass
+  exact ⟨P, F, g, f, h, ht, v, z, hf, d, p, l, stable⟩
 
 /-- F on the tail. -/
 abbrev F₀ := restricted r.p ta tw x.F
@@ -111,18 +111,5 @@ lemma token_gen : r.D.η.ob (r.token B a c) = r.D.η.ob ((r.src a c).obj B B.mas
   rfl
 
 end Run
-
-class Boxing : Prop where
-  pack [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
-    (x : Run r B ta tw e L) {a c τ} :
-    ta < a → tw < c →
-    r.D.Reg (r.token B a c) (r.bid B e L a c τ) →
-    ∃ X, x.Cargo τ X
-
-class Receiving : Prop where
-  move [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
-    (x : Run r B ta tw e L) {τ X} :
-    x.Cargo τ X →
-    (r.D.η.arr x.ender).map (X r.ctr) = cone r.p r.aim B e L τ
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Trial

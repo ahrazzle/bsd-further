@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Meter
@@ -16,8 +17,8 @@ open Gal Function North NumberField Filter Topology
 variable {p : Nat.Primes} {K : Type} [Field K] [NumberField K]
 variable {a : Gal.Anchor p} {S : Finset Nat.Primes}
 
-structure Dispatcher (a : Gal.Anchor p) (S : Finset Nat.Primes)
-    (K : Type) [Field K] [NumberField K] where
+structure Dispatcher
+    (a : Gal.Anchor p) (S : Finset Nat.Primes) (K : Type) [Field K] [NumberField K] where
   b : Emb K
   send : GQ →* Deck K
   sends (g) : b.Sends g (send g)
@@ -196,19 +197,20 @@ def meter {n T} (h : ∀ q ∈ T, d.Good n q) : d.L.Meter T where
   arch := d.b.air
   noon := d.noon
   day := d.send conjInf
-  flip := by rw [d.bar,a.sigma]
+  flip := by rw [d.bar, a.sigma]
   atNoon := d.atNoon
   times := d.times
-  spot q := ⟨post q.val d.b,by rw [mem_over,post_p]; exact q.prop⟩
+  spot q := ⟨post q.val d.b, by rw [mem_over, post_p]; exact q.prop⟩
   ring q := d.send (fr q.val)
   clear q := (h _ q.prop).crisp
-  toll q := Subtype.ext (by
-    have e := d.step (fr q.val) q.val
-    rw [fr,post_loc] at e
-    exact (congrArg (ports _) e.symm).trans (ports.act_inv ..))
-  reach v := let ⟨t,e⟩ := d.visit v.val; ⟨⟨_,mem_over.mp v.prop⟩,t,Subtype.ext e⟩
+  toll q :=
+    Subtype.ext (by
+      have e := d.step (fr q.val) q.val
+      rw [fr, post_loc] at e
+      exact (congrArg (ports _) e.symm).trans (ports.act_inv ..))
+  reach v := let ⟨t, e⟩ := d.visit v.val; ⟨⟨_, mem_over.mp v.prop⟩, t, Subtype.ext e⟩
   rims_free Q hp v := by
-    obtain ⟨F,f,n,tc,i,h,-⟩ := d.subcover Q (d.order_p Q hp)
+    obtain ⟨F, f, n, tc, i, h, -⟩ := d.subcover Q (d.order_p Q hp)
     exact h.rims_free _
   patch_free Q hp v t m e :=
     let u := h _ (mem_over.mp v.prop)

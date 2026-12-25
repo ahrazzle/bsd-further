@@ -16,12 +16,11 @@ abbrev Vec (q : Primes) := ℤ_[q] × ℤ_[q]
 
 variable {q : Primes}
 
-def e₁ : Vec q := (1,0)
-def e₂ : Vec q := (0,1)
+def e₁ : Vec q := (1, 0)
+def e₂ : Vec q := (0, 1)
 
 /-- Action on columns (not registered to avoid instance clashes). -/
-def act (g : Kq q) (x : Vec q) : Vec q :=
-  (g.a*x.1 + g.b*x.2, g.c*x.1 + g.d*x.2)
+def act (g : Kq q) (x : Vec q) : Vec q := (g.a * x.1 + g.b * x.2, g.c * x.1 + g.d * x.2)
 
 @[simp] lemma act_one (x : Vec q) : act 1 x = x := by simp [act]
 
@@ -38,8 +37,7 @@ lemma act_e₁ (g : Kq q) : act g e₁ = (g.a,g.c) := by simp [act,e₁]
 lemma act_e₂ (g : Kq q) : act g e₂ = (g.b,g.d) := by simp [act,e₂]
 
 /-- Finite-level vertical label as sublattice. -/
-def line (n : ℕ) (g : Kq q) : Set (Vec q) :=
-  {x | residue q n (act g⁻¹ x).2 = 0}
+def line (n : ℕ) (g : Kq q) : Set (Vec q) := {x | residue q n (act g⁻¹ x).2 = 0}
 
 variable {n : ℕ} {g h : Kq q}
 
@@ -92,10 +90,9 @@ lemma line_eq_of_res (hh : Kq.res q n g = Kq.res q n h) : line n g = line n h :=
   rw [line_eq,←Kq.res_c,map_mul,map_inv,hh,inv_mul_cancel,one_c]
 
 /-- Labels at depth n. -/
-def Labels (q : Primes) (n : ℕ) : Type :=
-  Set.range (line (q := q) n)
+def Labels (q : Primes) (n : ℕ) : Type := Set.range (line (q := q) n)
 
-def label (n : ℕ) (g : Kq q) : Labels q n := ⟨_,g,rfl⟩
+def label (n : ℕ) (g : Kq q) : Labels q n := ⟨_, g, rfl⟩
 
 lemma label_eq : label n g = label n h ↔ line n g = line n h :=
   Subtype.ext_iff
@@ -114,14 +111,15 @@ def rep (x : Labels q n) : Kq q := (exists_rep x).choose
 lemma det_rep (x : Labels q n) : x.rep.det = 1 := (exists_rep x).choose_spec.2
 
 instance instFinite : Finite (Labels q n) :=
-  Finite.of_injective (fun x => Kq.res q n x.rep) fun x y h => by
-    simpa using label_eq.mpr (line_eq_of_res h)
+  Finite.of_injective
+    (fun x => Kq.res q n x.rep)
+    fun x y h => by simpa using label_eq.mpr (line_eq_of_res h)
 
 instance : Fintype (Labels q n) := Fintype.ofFinite _
 
 end Labels
 
-abbrev Dig (q : Primes) (n : ℕ) := ZMod (q.val^n)
+abbrev Dig (q : Primes) (n : ℕ) := ZMod (q.val ^ n)
 
 lemma a_unit (hc : residue q n g.c = 0) : IsUnit (residue q n g.a) := by
   have u := g.unit.map (residue q n)
@@ -146,10 +144,12 @@ lemma rep_upper : residue q n ((label n g).rep⁻¹ * g).c = 0 := by
   rw [← line_eq,← label_eq]
   simp
 
-/-- Elementary coding; designed so the code-space size also occurs
-in our colength *lower* bound computation at supersingular points. -/
+/--
+Elementary coding; designed so the code-space size also occurs
+in our colength *lower* bound computation at supersingular points.
+-/
 def encode (n : ℕ) (g : Kq q) : Labels q n × (Dig q n)ˣ × Dig q n :=
-  (label n g,(a_unit (rep_upper (g := g))).unit,residue q n ((label n g).rep⁻¹ * g).b)
+  (label n g, (a_unit (rep_upper (g := g))).unit, residue q n ((label n g).rep⁻¹ * g).b)
 
 lemma encode_separates (gd : g.det = 1) (hd : h.det = 1) (e : encode n g = encode n h) :
     Kq.res q n g = Kq.res q n h := by
@@ -167,8 +167,10 @@ lemma encode_separates (gd : g.det = 1) (hd : h.det = 1) (e : encode n g = encod
   rw [map_mul,map_mul] at h
   exact mul_left_cancel h
 
-/-- Labels transverse to the two standard axes, parametrized by
-a digit which is a unit. -/
+/--
+Labels transverse to the two standard axes, parametrized by
+a digit which is a unit.
+-/
 def third (u : (Dig q n)ˣ) : Kq q := upper ((u : Dig q n).val : ℤ_[q]) * turn
 
 lemma third_c (u : (Dig q n)ˣ) : (third u).c = 1 := by simp [third]

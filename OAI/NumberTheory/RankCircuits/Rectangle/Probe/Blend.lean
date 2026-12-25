@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Crate
 
@@ -11,8 +12,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 variable [Fintype α]
@@ -21,8 +21,7 @@ open Classical
 namespace Ray
 variable (R : Ray P S) {h : ℝ}
 
-def soot (h : ℝ) (w : World S p α) :=
-  R.hears h w (fun a => Pi.single a (1 : ℤ))
+def soot (h : ℝ) (w : World S p α) := R.hears h w (fun a => Pi.single a (1 : ℤ))
 
 lemma soot_mem {w : World S p α} {s} :
     s ∈ R.soot h w ↔ w.Hit R.label 0 h (P.map ∘ s) := by
@@ -68,8 +67,7 @@ variable {L : Type}
 def ink (P : WPrism ν J) (c : α → P.R) (x : α → L → 𝓞 K) : L → P.T :=
   ∑ a, c a • (fun i => Over.ofR _ (x a i))
 
-def blend (P : WPrism ν J) (c : α → P.R) (x : α → L → 𝓞 K) : L → P.F :=
-  P.push (P.ink c x)
+def blend (P : WPrism ν J) (c : α → P.R) (x : α → L → 𝓞 K) : L → P.F := P.push (P.ink c x)
 
 variable (P)
 
@@ -78,7 +76,6 @@ lemma ink_coord (b : Module.Basis ι ℤ (𝓞 K)) (c : α → P.R) (x : α → 
   simp only [ink,map_sum,map_smul]
   congr! 2
   ext; simp [xray_apply,stave]
-
 
 lemma blend_apply (c : α → P.R) (x : α → L → 𝓞 K) (i) :
     P.blend c x i =

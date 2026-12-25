@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Mill.Length
@@ -6,13 +7,10 @@ public import OAI.NumberTheory.RankCircuits.MW.Mill.Length
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale}
 open Tally Book Book.Label IPred
@@ -69,7 +67,7 @@ theorem chi_past :
     nth_rw 2 [avg_avg z.pairPart]
     focus_sum; intro i; focus_sum
     exact z.parts i
-  rw [← h]; tally_cash only
+  rw [← h]; atom_sum; cash only
 
 theorem past_size (i k) : z.pastCharge i k ≼ₐ[z.b] 1 := by
   unfold pastCharge; split <;> trop
@@ -93,11 +91,11 @@ theorem record_fee (i k : z.I) (e) (V Y)
   rw [leak_sup, sup_comm] at pen_start
   have a : (z.pastCharge i k * B.kol V (z.A i) - z.pastCharge i k * (1 - B.len Y)) / z.T ≤ₐ[B.r]
       (z.label i).pen e V Y - (z.label i).pen e V (z.A i) := by
-    unfold kol; trop +ring only [pen_top, pen_pass, pen_start]
+    unfold kol; trop only [pen_top, pen_pass, pen_start]
   have b : z.pairPart i k =ₐ[z.b] z.pastCharge i k * B.kol V (z.A i) := by
     unfold pairPart
     by_cases h : k ∈ past i
-    · trop +ring only [ko h,z.past_size i k,
+    · trop only [ko h,z.past_size i k,
         z.pastCharge i k * (B.kol V (z.A i) - B.kol (z.refCut k) (z.refCut i))]
     · simp [pastCharge,h]; trop only
 
@@ -116,7 +114,7 @@ theorem record_cost (i : z.I) (Y : X.Sub) :
       z.p * (z.r i * (1 - B.len (z.A i))) - z.a.d (z.A i) := by
   have h := (Good.expand i).bounds Y
   rw [Good.len z] at h
-  trop +ring only [h,Good.d_upper (z:=z) Y,(Good.expand i).twist (z.label_A i)]
+  trop only [h,Good.d_upper (z:=z) Y,(Good.expand i).twist (z.label_A i)]
 
 theorem record_step (i : z.I) (α : z.Ω) :
     z.s.d (z.run ⊤ (past i) α) - z.s.d (z.run ⊤ (plus i (past i)) α)
@@ -158,7 +156,7 @@ theorem record_delta (i : z.I) :
     unfold delta
     focus_sum
     exact z.record_step i
-  trop +ring only [h,z.pass_full i,avg_grow (z.past_size i),
+  trop only [h,z.pass_full i,avg_grow (z.past_size i),
     z.M * (avg (z.pastCharge i) * avg (fun α => 1 - B.len (z.pass ⊤ i α)))]
 
 
@@ -173,7 +171,7 @@ theorem F_top : z.chi ≤ₐ[z.b] z.F ⊤ := by
   have e : z.corr ⊤ / z.T ≤ₐ[z.b] 0 := by
     trop only [div_le_div_of_nonneg_right (z.corr_le ⊤) z.T_pos.le]
   rw [F, focus_top, R, sub_div]
-  trop +ring only [grade, e, Good.s_top (z:=z),
+  trop only [grade, e, Good.s_top (z:=z),
     z.bid_top.mul_left (Good.p_mod (z:=z)), z.chi_past]
 
 end Mill

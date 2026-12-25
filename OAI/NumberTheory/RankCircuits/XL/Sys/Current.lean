@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Nat (Primes)
 open North Gal Auto Module Filter
-open scoped Topology
 
 variable {p : Primes}
 
@@ -21,18 +20,18 @@ structure Flow (b : Bay p) : Prop where
   diagnostic : Diagnostic p b.seed.trFr
   floats (x : b.H) : Floats p x
   spills {L : Level} (h : Calm p L) : Spills (b.pier L)
-  es {q : Primes} (h : q ≠ p) {x : b.H} (hx : Sph q x) :
-    b.tr (loc q (frob q)) x = Hec q x
+  es {q : Primes} (h : q ≠ p) {x : b.H} (hx : Sph q x) : b.tr (loc q (frob q)) x = Hec q x
   ringing : Ringing b.current (chi p)
   alt {q : Primes} {x : b.H} : Fiber.Inert q x → x ∈ Fiber.Alt q b.H
-  spectral {S : Submodule ℤ_[p] b.H} (h : b.Post S) (B : Submodule (QL p) b.sea)
-    (hit : ∀ V, ∀ x ∈ Wave.over (QL p) S, x ≠ 0 → b.Eigen V x → x ∈ B) :
-    Wave.over (QL p) S ≤ B
+  spectral
+    {S : Submodule ℤ_[p] b.H} (h : b.Post S)
+    (B : Submodule (QL p) b.sea) (hit : ∀ V, ∀ x ∈ Wave.over (QL p) S, x ≠ 0 → b.Eigen V x → x ∈ B)
+    : Wave.over (QL p) S ≤ B
 
 class Current : Prop where
   flow {p : Primes} (b : Bay p) : Flow b
-  plays {p : Primes} {V : GRep p} {x} (h : Plays V x) :
-    ∃ (b : Bay p) (W : b.packets) (y : b.sea),
+  plays {p : Primes} {V : GRep p} {x} (h : Plays V x)
+    : ∃ (b : Bay p) (W : b.packets) (y : b.sea),
       W.Fits V ∧ y ≠ 0 ∧ b.Eigen W y ∧ ∀ z, (y z).val = x z
 
 namespace Bay

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact
 
@@ -24,28 +25,30 @@ def idx (p : Port I K) (i : I) : K := p.place (p.here, i)
 def comp (q : Port J K) (p : Port I J) : Port I K where
   rows := q.rows.prod p.rows
   here := (q.here, p.here)
-  place := (Equiv.prodAssoc ..).trans
-    ((Equiv.prodCongr (.refl q.rows) p.place).trans q.place)
+  place := (Equiv.prodAssoc ..).trans ((Equiv.prodCongr (.refl q.rows) p.place).trans q.place)
 
 @[simp] lemma idx_comp (q : Port J K) (p : Port I J) (i : I) :
     (q.comp p).idx i = q.idx (p.idx i) := rfl
 
-theorem diamond (p : Port I J) (q : Port I K) :
-    ∃ (M : Slots) (a : Port J M) (b : Port K M),
-      (a.comp p).idx = (b.comp q).idx := by
-  refine ⟨(q.rows.prod p.rows).prod I,
-    ⟨q.rows, q.here, (Equiv.prodCongr (.refl _) p.place.symm).trans
-      (Equiv.prodAssoc ..).symm⟩,
-    ⟨p.rows, p.here, (Equiv.prodCongr (.refl _) q.place.symm).trans
-      ((Equiv.prodAssoc ..).symm.trans (Equiv.prodCongr (.prodComm ..) (.refl _)))⟩,
-    ?_⟩
+theorem diamond (p : Port I J) (q : Port I K)
+    : ∃ (M : Slots) (a : Port J M) (b : Port K M), (a.comp p).idx = (b.comp q).idx := by
+  refine ⟨
+    (q.rows.prod p.rows).prod I,
+    ⟨q.rows, q.here, (Equiv.prodCongr (.refl _) p.place.symm).trans (Equiv.prodAssoc ..).symm⟩,
+    ⟨
+      p.rows,
+      p.here,
+      (Equiv.prodCongr (.refl _) q.place.symm).trans
+        ((Equiv.prodAssoc ..).symm.trans (Equiv.prodCongr (.prodComm ..) (.refl _)))
+    ⟩,
+    ?_
+  ⟩
   funext i
   rw [idx_comp, idx_comp]
   simp [idx]
 
 /-- Padding the lattice element. -/
-def put (p : Port I K) (c : Cell P) (x : P I) : P K :=
-  c.perm _ _ p.place (c.pad _ _ p.here x)
+def put (p : Port I K) (c : Cell P) (x : P I) : P K := c.perm _ _ p.place (c.pad _ _ p.here x)
 
 variable (V) in
 def inRow (J I : Slots) (j : J) : (I → V) →ₗ[ℚ] J × I → V where
@@ -78,8 +81,7 @@ variable (p : Port I K)
 
 variable (V) in
 /-- Padding vectors. -/
-def inc : (I → V) →ₗ[ℚ] K → V :=
-  (relabel V p.place).toLinearMap.comp (inRow V p.rows I p.here)
+def inc : (I → V) →ₗ[ℚ] K → V := (relabel V p.place).toLinearMap.comp (inRow V p.rows I p.here)
 
 @[simp] lemma inc_idx (x : I → V) (i : I) : p.inc V x (p.idx i) = x i := by
   simp [idx, inc]

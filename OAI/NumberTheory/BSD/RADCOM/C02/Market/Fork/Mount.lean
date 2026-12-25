@@ -2,17 +2,164 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Budget
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Meter
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+open Flow (Ports Test Read)
+variable {P : Ports} {v : Flavor K}
+
+structure Query (P : Ports) (α : Type) where
+  d : ℝ
+  l : P.Label
+  f : α → P.Val l
+
+abbrev Tape (P : Ports) (α : Type) := Multiset (Query P α)
+
+namespace Tape
+
+def pull (g : β → α) : Tape P α →+ Tape P β where
+  toFun := Multiset.map (fun q => ⟨q.d,q.l,q.f ∘ g⟩)
+  map_zero' := rfl
+  map_add' _ _ := Multiset.map_add _ _ _
+
+def prod (w : Tape P α) (u : Tape P β) : Tape P (α × β) :=
+  pull Prod.fst w + pull Prod.snd u
+
+abbrev read (d : ℝ) (l : P.Label) (f : α → P.Val l) : Tape P α := {⟨d,l,f⟩}
+
+inductive Mix (s : ℝ) : Tape P α → Tape P α → Tape P α → Prop where
+  | refl (w) : Mix s w w w
+  | add {w₁ w₂ w₃ u₁ u₂ u₃} :
+      Mix s w₁ w₂ w₃ → Mix s u₁ u₂ u₃ → Mix s (w₁+u₁) (w₂+u₂) (w₃+u₃)
+  | read (d e : ℝ) (l : P.Label) (f : α → P.Val l) :
+      Mix s (read d l f) (read e l f) (read ((1-s)*d+s*e) l f)
+
+lemma pull_mem (w : Tape P α) (g : β → α) (q : Query P β) :
+    q ∈ pull g w ↔ ∃ t ∈ w, (⟨t.d,t.l,t.f ∘ g⟩ : Query P β) = q :=
+  Multiset.mem_map
+
+lemma pull_read (g : β → α) (d l f) :
+    pull g (read (P := P) d l f) = read d l (f ∘ g) := rfl
+
+lemma pull_pull {w : Tape P α} (f : β → α) (g : Ω → β) :
+    pull g (pull f w) = pull (f ∘ g) w :=
+  Multiset.map_map _ _ _
+
+lemma Mix.pull {s} {w₁ w₂ w₃ : Tape P α} (h : Mix s w₁ w₂ w₃) (g : β → α) :
+    Mix s (pull g w₁) (pull g w₂) (pull g w₃) := by
+  induction h with
+  | refl => exact .refl _
+  | add _ _ a b => simpa using a.add b
+  | read d e l f => exact .read d e l (f ∘ g)
+
+end Tape
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config
+open Flow (Ports Test Read)
+
+variable {P : Ports} {α β : Type}
+
+@[elab_as_elim] lemma test_cases (R : Test P α → Prop)
+    (zero : R 0)
+    (add : ∀ t u, R t → R u → R (t+u))
+    (exact : ∀ (d : ℝ) {A : Type} (f : α → A), R (.exact d f))
+    (probe : ∀ d l f, R (.probe d l f)) (t) : R t := by
+  induction t using Test.induction with
+  | zero => exact zero
+  | step r t ih =>
+    apply add _ _ _ ih
+    rcases r with ⟨d,_|l,f⟩
+    · exact exact d f
+    · exact probe d l f
+
+lemma test_contains {t : Test P α} {r} (hr : r ∈ t) : ∃ u, t = {r} + u := by
+  obtain ⟨u,h⟩ := Multiset.exists_cons_of_mem (show _ ∈ t.reads from hr)
+  exact ⟨u,h.trans (Multiset.singleton_add ..).symm⟩
+
+def foldTest {M : Type*} [AddCommMonoid M] (F : Read P α → M) :
+    Test P α →+ M where
+  toFun t := (t.reads.map F).sum
+  map_zero' := rfl
+  map_add' t u := by
+    rw [show (t+u).reads = t.reads + u.reads from rfl,
+      Multiset.map_add, Multiset.sum_add]
+
+lemma fold_single {M : Type*} [AddCommMonoid M] (F : Read P α → M) (r) :
+    foldTest F {r} = F r := Multiset.sum_singleton _
+
+/-- Probe queries. -/
+def tape : Test P α →+ Tape P α :=
+  foldTest fun
+    | ⟨_,.exact _,_⟩ => 0
+    | ⟨d,.probe l,f⟩ => Tape.read d l f
+
+@[simp] lemma tape_exact (d : ℝ) (f : α → β) : tape (P := P) (.exact d f) = 0 := by
+  rw [tape, Test.exact, fold_single]; rfl
+
+@[simp] lemma tape_probe (d l) (f : α → P.Val l) :
+    tape (.probe d l f) = Tape.read d l f := by
+  rw [tape, Test.probe, fold_single]; rfl
+
+lemma tape_pull (t : Test P α) (f : β → α) :
+    tape (t.pull f) = Tape.pull f (tape t) := by
+  induction t using test_cases <;> simp [*, Tape.pull_read]
+
+lemma tape_contains {t : Test P α} {d l f} (h : Read.probe d l f ∈ t) :
+    (⟨d,l,f⟩ : Query P α) ∈ tape t := by
+  obtain ⟨u,e⟩ := test_contains h
+  rw [show t = Test.probe d l f + u from e, map_add, tape_probe]
+  simp [Tape.read]
+
+lemma plain_tape (t : Exact α) : tape t = 0 := by
+  induction t using test_cases with
+  | probe _ l => exact l.elim
+  | _ => simp [*]
+
+lemma widen_tape (t : Exact α) : tape (P := P) (widen t) = 0 := by
+  induction t using test_cases with
+  | probe _ l => exact l.elim
+  | _ => simp [*]
+
+lemma tape_mix (t : Test P α) (s a b : ℝ) :
+    Tape.Mix s (tape (t.shift a)) (tape (t.shift b)) (tape (t.shift ((1-s)*a+s*b))) := by
+  induction t using test_cases with
+  | probe d l f =>
+    simp only [Test.probe_shift,tape_probe]
+    rw [show d + ((1-s)*a+s*b) = (1-s)*(d+a)+s*(d+b) by ring]
+    exact .read ..
+  | add _ _ x y => simpa using x.add y
+  | _ => simp [Tape.Mix.refl]
+
+namespace Lab
+
+variable {Ω : Type} {t : Test P α}
+
+lemma tape_has (p : Ω → α) {d l f} (hf : Read.probe d l f ∈ t) :
+    (⟨d,l,f ∘ p⟩ : Query P Ω) ∈ Tape.pull p (tape t) :=
+  (Tape.pull_mem ..).mpr ⟨_,tape_contains hf,rfl⟩
+
+end Lab
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Lab -/
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -81,12 +228,6 @@ variable {h : ℝ} {x y : XCfg S K α} {w u : Tape P α}
 
 lemma add_cfg (a : XLegit h x w) (hy : y.Good) : XLegit h (x+y) w :=
   ⟨a.valid.add hy, fun q hq => (a.held q hq).add⟩
-
-lemma left (a : XLegit h x (w+u)) : XLegit h x w :=
-  ⟨a.valid, fun q hq => a.held q (Multiset.mem_add.mpr (.inl hq))⟩
-
-lemma right (a : XLegit h x (w+u)) : XLegit h x u :=
-  ⟨a.valid, fun q hq => a.held q (Multiset.mem_add.mpr (.inr hq))⟩
 
 end XLegit
 
@@ -193,7 +334,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XLab
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}

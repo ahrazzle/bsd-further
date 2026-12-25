@@ -14,8 +14,7 @@ namespace Split
 
 variable {f : I ↪ K} {g : J ↪ K}
 
-theorem inl_inr (I J : Type) :
-    Split (.inl : I ↪ I ⊕ J) (.inr : J ↪ I ⊕ J) := by
+theorem inl_inr (I J : Type) : Split (.inl : I ↪ I ⊕ J) (.inr : J ↪ I ⊕ J) := by
   constructor
   · intro i j; simp
   · rintro (i | j)
@@ -26,60 +25,59 @@ theorem symm (h : Split f g) : Split g f :=
   ⟨fun j i => (h.disj i j).symm, fun k => (h.cover k).symm⟩
 
 @[elab_as_elim]
-theorem eliminate (h : Split f g) {motive : K → Prop} (k : K)
-    (left : ∀ i, motive (f i)) (right : ∀ j, motive (g j)) : motive k := by
+theorem eliminate
+    (h : Split f g)
+    {motive : K → Prop}
+    (k : K) (left : ∀ i, motive (f i)) (right : ∀ j, motive (g j))
+    : motive k := by
   rcases h.cover k with ⟨i, rfl⟩ | ⟨j, rfl⟩
   · exact left _
   · exact right _
 
 def equiv (h : Split f g) : I ⊕ J ≃ K :=
-  Equiv.ofBijective (stitch f g h.disj)
-    ⟨(stitch f g h.disj).injective, fun k => h.eliminate k
-      (fun i => ⟨.inl i, rfl⟩)
-      (fun j => ⟨.inr j, rfl⟩)⟩
-
-@[simp] theorem equiv_inl (h : Split f g) (i : I) : h.equiv (.inl i) = f i := rfl
-@[simp] theorem equiv_inr (h : Split f g) (j : J) : h.equiv (.inr j) = g j := rfl
+  Equiv.ofBijective (stitch f g h.disj) ⟨
+    (stitch f g h.disj).injective,
+    fun k => h.eliminate k (fun i => ⟨.inl i, rfl⟩) (fun j => ⟨.inr j, rfl⟩)
+  ⟩
 
 /-- Glue injections. -/
 def glue (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) : K ↪ L :=
   h.equiv.symm.toEmbedding.trans (stitch u v sep)
 
-@[simp] theorem glue_left (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) (i) :
-    h.glue u v sep (f i) = u i := by
+@[simp]
+theorem glue_left (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) (i)
+    : h.glue u v sep (f i) = u i := by
   change stitch u v sep (h.equiv.symm (h.equiv (.inl i))) = _
   rw [Equiv.symm_apply_apply, stitch_inl]
 
-@[simp] theorem glue_right (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) (j) :
-    h.glue u v sep (g j) = v j := by
+@[simp]
+theorem glue_right (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) (j)
+    : h.glue u v sep (g j) = v j := by
   change stitch u v sep (h.equiv.symm (h.equiv (.inr j))) = _
   rw [Equiv.symm_apply_apply, stitch_inr]
 
-theorem orthogonal (h : Split f g) [Finite I] [Finite J] :
-    QMat.select f * (QMat.select g).adj = 0 := by
+theorem orthogonal (h : Split f g) [Finite I] [Finite J]
+    : QMat.select f * (QMat.select g).adj = 0 := by
   classical
   ext i j : 1
   rw [QMat.mul_adj_select_apply, QMat.select_apply, ite_eq_right (h.disj i j)]
   rfl
 
-theorem resolution (h : Split f g) [Finite I] [Finite J] [Finite K] :
-    (QMat.select f).adj * QMat.select f +
-    (QMat.select g).adj * QMat.select g = 1 := by
+theorem resolution (h : Split f g) [Finite I] [Finite J] [Finite K]
+    : (QMat.select f).adj * QMat.select f + (QMat.select g).adj * QMat.select g = 1 := by
   ext k k' : 1
   induction k using h.eliminate with
   | left i =>
-    rw [← QMat.select_mul_apply, ← QMat.select_mul_apply f 1, QMat.mul_add,
-      ← QMat.mul_assoc, QMat.select_mul_adj f.injective, QMat.one_mul,
-      ← QMat.mul_assoc, h.orthogonal, QMat.zero_mul, add_zero, QMat.mul_one]
+    rw [← QMat.select_mul_apply, ← QMat.select_mul_apply f 1, QMat.mul_add, ← QMat.mul_assoc,
+      QMat.select_mul_adj f.injective, QMat.one_mul, ← QMat.mul_assoc, h.orthogonal, QMat.zero_mul,
+      add_zero, QMat.mul_one]
   | right j =>
-    rw [← QMat.select_mul_apply, ← QMat.select_mul_apply g 1, QMat.mul_add,
-      ← QMat.mul_assoc, h.symm.orthogonal, QMat.zero_mul, zero_add,
-      ← QMat.mul_assoc, QMat.select_mul_adj g.injective, QMat.one_mul, QMat.mul_one]
+    rw [← QMat.select_mul_apply, ← QMat.select_mul_apply g 1, QMat.mul_add, ← QMat.mul_assoc,
+      h.symm.orthogonal, QMat.zero_mul, zero_add, ← QMat.mul_assoc, QMat.select_mul_adj g.injective,
+      QMat.one_mul, QMat.mul_one]
 
-theorem cov_decomp (h : Split f g) [Finite I] [Finite J] [Finite K] (A : QMat L K) :
-    A.cov =
-      (A * (QMat.select f).adj).cov +
-      (A * (QMat.select g).adj).cov := by
+theorem cov_decomp (h : Split f g) [Finite I] [Finite J] [Finite K] (A : QMat L K)
+    : A.cov = (A * (QMat.select f).adj).cov + (A * (QMat.select g).adj).cov := by
   apply HMat.ext
   simp only [HMat.mat_add, HMat.mat_cov, QMat.adj_mul, QMat.adj_adj]
   calc
@@ -98,9 +96,6 @@ def Pins.split (P R : Pins I) : PinSplit P R (P.cat R) where
   right_anc := rfl
   pin := Split.inl_inr _ _
 
-@[simp] theorem Pins.split_left (P R : Pins I) : (P.split R).left = P.inl R := rfl
-@[simp] theorem Pins.split_right (P R : Pins I) : (P.split R).right = P.inr R := rfl
-
 namespace PinSplit
 
 def flip (t : PinSplit P R Q) : PinSplit R P Q :=
@@ -115,19 +110,23 @@ theorem right_adj (t : PinSplit P R Q) : Q.mat * (QMat.select t.right.pin).adj =
 theorem cov (t : PinSplit P R Q) : Q.mat.cov = P.mat.cov + R.mat.cov := by
   rw [t.pin.cov_decomp Q.mat, t.left_adj, t.right_adj]
 
-@[simp] theorem mat_left (t : PinSplit P R Q) (i j) : Q.mat i (t.left.pin j) = P.mat i j := by
+@[simp]
+theorem mat_left (t : PinSplit P R Q) (i j) : Q.mat i (t.left.pin j) = P.mat i j := by
   rw [← QMat.mul_adj_select_apply, t.left_adj]
 
-@[simp] theorem mat_right (t : PinSplit P R Q) (i j) : Q.mat i (t.right.pin j) = R.mat i j :=
+@[simp]
+theorem mat_right (t : PinSplit P R Q) (i j) : Q.mat i (t.right.pin j) = R.mat i j :=
   t.flip.mat_left i j
 
 variable (t : PinSplit P R Q)
-variable {Q' : Pins J} (u : PinEmb P Q') (v : PinEmb R Q')
-  (ha : u.anc = v.anc) (hp : Sep u.pin v.pin)
+variable
+  {Q' : Pins J} (u : PinEmb P Q') (v : PinEmb R Q') (ha : u.anc = v.anc) (hp : Sep u.pin v.pin)
 
 /-- Combine two embeddings along a pin split. -/
-def glue (t : PinSplit P R Q) (u : PinEmb P Q') (v : PinEmb R Q')
-    (ha : u.anc = v.anc) (hp : Sep u.pin v.pin) : PinEmb Q Q' where
+def glue
+    (t : PinSplit P R Q)
+    (u : PinEmb P Q') (v : PinEmb R Q') (ha : u.anc = v.anc) (hp : Sep u.pin v.pin)
+    : PinEmb Q Q' where
   anc := u.anc
   pin := t.pin.glue u.pin v.pin hp
   compat := by
@@ -142,9 +141,11 @@ def glue (t : PinSplit P R Q) (u : PinEmb P Q') (v : PinEmb R Q')
       | left => rw [Split.glue_left]; exact u.mat_off hi _
       | right => rw [Split.glue_right]; exact v.mat_off (ha ▸ hi) _
 
-@[simp] theorem glue_anc : (t.glue u v ha hp).anc = u.anc := rfl
+@[simp]
+theorem glue_anc : (t.glue u v ha hp).anc = u.anc := rfl
 
-@[simp] theorem left_glue : t.left.trans (t.glue u v ha hp) = u := by
+@[simp]
+theorem left_glue : t.left.trans (t.glue u v ha hp) = u := by
   apply PinEmb.ext
   · simp
   · ext j
@@ -155,8 +156,8 @@ end PinSplit
 variable [Finite J] {P' R' Q' : Pins J}
 
 /-- Installing the same pins after extending the initial pin list. -/
-structure PinSplit.Square (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
-    (left : PinEmb P P') (full : PinEmb Q Q') where
+structure PinSplit.Square
+    (t : PinSplit P R Q) (t' : PinSplit P' R' Q') (left : PinEmb P P') (full : PinEmb Q Q') where
   right : PinEmb R R'
   left_full : t.left.trans full = left.trans t'.left
   right_full : t.right.trans full = right.trans t'.right
@@ -164,17 +165,17 @@ structure PinSplit.Square (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
 
 namespace PinSplit.Square
 
-variable {t : PinSplit P R Q} {t' : PinSplit P' R' Q'}
-  {e : PinEmb P P'} {f : PinEmb Q Q'}
+variable {t : PinSplit P R Q} {t' : PinSplit P' R' Q'} {e : PinEmb P P'} {f : PinEmb Q Q'}
 
-theorem full_pin_right (p : t.Square t' e f) (j) :
-    f.pin (t.right.pin j) = t'.right.pin (p.right.pin j) :=
+theorem full_pin_right (p : t.Square t' e f) (j)
+    : f.pin (t.right.pin j) = t'.right.pin (p.right.pin j) :=
   congrArg (fun k => k.pin j) p.right_full
 
-def restrict (p : t.Square t' e f)
+def restrict
+    (p : t.Square t' e f)
     {α' : R'.J ↪ ℕ} {c' : Ctx P'} {d' : Ctx Q'} (j : t'.Pair α' c' d')
-    {α : R.J ↪ ℕ} (ht : α = p.right.pin.trans α') :
-    t.Pair α (c'.restrict e) (d'.restrict f) where
+    {α : R.J ↪ ℕ} (ht : α = p.right.pin.trans α')
+    : t.Pair α (c'.restrict e) (d'.restrict f) where
   toEmb := j.toEmb
   anc_surj := j.anc_surj
   comm := by
@@ -199,12 +200,5 @@ def restrict (p : t.Square t' e f)
     exact congrArg (fun z => d'.paint (d'.incl.pin z)) (p.full_pin_right k).symm
 
 end PinSplit.Square
-
-namespace PinSplit
-
-variable (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
-    (u : PinEmb P P') (v : PinEmb R R') (ha : u.anc = v.anc)
-
-end PinSplit
 
 end OAI.NumberTheory.BSD.RADCOM.C10

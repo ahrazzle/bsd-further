@@ -116,11 +116,6 @@ namespace SortLe
 section
 omit [OrderBot L] [LenZero L]
 
-lemma refl (h : D.Sortable) : D.SortLe D 0 where
-  inf := h.inf
-  sup := h.sup
-  le hx hy := by simpa using h.supermod hx hy
-
 lemma of_increment (hd : D.Sortable) (e : ∀ x, D.Reg x ↔ E.Reg x)
     (inc : ∀ ⦃x y⦄, D.Reg x → D.Reg y → x ≤ y →
       b * (len y - len x) ≤ E.deg y - D.deg y - (E.deg x - D.deg x)) :
@@ -148,6 +143,11 @@ end
 section
 variable (h : D.SortLe E b) (hd : D.Feasible) (he : E.Feasible)
 include h hd he
+
+lemma gap_le (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
+    (s+b-t) * gap x y ≤ D.H s - D.score s x + (E.H t - E.score t y) := by
+  linear_combination h.sort hx hy s t + hd.score_le_H s (h.inf hx hy)
+    + he.score_le_H t (h.sup hx hy)
 
 lemma opt (hx : D.Opt s x) (hy : E.Opt t y) (le : t ≤ s+b) :
     D.Opt s (x ⊓ y) ∧ E.Opt t (x ⊔ y) := by
@@ -185,37 +185,6 @@ lemma lo (hd : D.ClosedLaw) (he : E.ClosedLaw) (le : t ≤ s+b) :
   h.lo_le hd he.toFeasible (he.lo_opt t) le
 
 end SortLe
-
-namespace Increment
-
-lemma symm {M : Type*} [LE M] [Len M] {D E : Deg M ℝ} (h : D.Increment E l u) :
-    E.Increment D (-u) (-l) where
-  iff x := (h.iff x).symm
-  lower hx hy le := by
-    linear_combination h.upper ((h.iff _).mpr hx) ((h.iff _).mpr hy) le
-  upper hx hy le := by
-    linear_combination h.lower ((h.iff _).mpr hx) ((h.iff _).mpr hy) le
-
-variable (h : D.Increment E l u)
-include h
-
-omit [OrderBot L] [LenZero L] in
-lemma sortLe (hd : D.Sortable) : D.SortLe E l :=
-  SortLe.of_increment hd h.iff fun _ _ ↦ h.lower
-
-variable [MetricSpace L] [DistRank L] [IicComplete L]
-
-lemma hi (hd : D.Good) (he : E.Good) (t : ℝ) :
-    D.hi t ≤ E.hi (t+l) ∧ E.hi (t+u) ≤ D.hi t :=
-  ⟨(h.sortLe hd.sortable).hi hd.closedLaw he.closedLaw le_rfl,
-   (h.symm.sortLe he.sortable).hi he.closedLaw hd.closedLaw (by simp)⟩
-
-lemma lo (hd : D.Good) (he : E.Good) (t : ℝ) :
-    D.lo t ≤ E.lo (t+l) ∧ E.lo (t+u) ≤ D.lo t :=
-  ⟨(h.sortLe hd.sortable).lo hd.closedLaw he.closedLaw le_rfl,
-   (h.symm.sortLe he.sortable).lo he.closedLaw hd.closedLaw (by simp)⟩
-
-end Increment
 
 variable [MetricSpace L] [DistRank L] [IicComplete L]
 

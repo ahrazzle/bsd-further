@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Compass
@@ -55,12 +56,9 @@ lemma shock_ne : shock A B ≠ 0 :=
   t.power.trans_ne (pow_ne_zero _ t.sharp_ne)
 
 omit [CharZero K] in
-private lemma mult (x : K) {p : K[X]} (n : p ≠ 0) (k : ℕ) :
+private lemma mult (x : K) (p : K[X]) (k : ℕ) :
     rootMultiplicity x (p^k) = k * rootMultiplicity x p := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ,rootMultiplicity_mul
-      (mul_ne_zero (pow_ne_zero _ n) n),ih, Nat.succ_mul]
+  classical rw [← count_roots, roots_pow, Multiset.count_nsmul, count_roots]
 
 include t
 
@@ -73,7 +71,7 @@ lemma cusp {x : K} (r : (shock A B).eval x = 0) :
   rw [e] at m
   simp [derivative_mul] at m
   refine ⟨n,?_⟩
-  rw [t.power,mult x t.sharp_ne,e,
+  rw [t.power,mult x,e,
     rootMultiplicity_mul (e.symm.trans_ne t.sharp_ne),rootMultiplicity_X_sub_C_self,
     rootMultiplicity_eq_zero m]
 
@@ -99,7 +97,7 @@ lemma no_cube (p : K[X]) : p^3 ≠ shock A B := by
   have n : p ≠ 0 := fun h => t.shock_ne (by simp [← e,h])
   obtain ⟨x,r⟩ := t.wreck
   have k := (t.cusp r).2
-  rw [← e,mult x n] at k
+  rw [← e,mult x] at k
   omega
 
 omit [IsAlgClosed K] in
@@ -123,7 +121,7 @@ private lemma dry (p u b w : K[X]) (u' : u = 3*p) (b' : b = 3*p^2+A)
   have m := l.symm.trans_ne n
   have bn : b ≠ 0 := fun h => m (by simp [h])
   have o := congrArg (rootMultiplicity x) l
-  rw [rootMultiplicity_mul n,rootMultiplicity_mul m,mult x un,mult x bn,k,
+  rw [rootMultiplicity_mul n,rootMultiplicity_mul m,mult x,mult x,k,
     rootMultiplicity_eq_zero y,rootMultiplicity_eq_zero z] at o
   omega
 

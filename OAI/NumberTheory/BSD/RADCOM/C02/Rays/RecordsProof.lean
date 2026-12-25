@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Material
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
@@ -10,7 +11,6 @@ Calibrate using exponentials of a single prime,
 to transfer exact limiting price formulas to all records.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Filter Topology OAI.NumberTheory.RankCircuits CT Fan Dusk
@@ -42,10 +42,9 @@ section
 variable (D : TPM.Deck E) (t u : ℝ) (n : ℕ) (ι : Tilt) (H : ℝ)
 
 def widthTerm (i : State D.S p) : ℝ :=
-  frameCost i (D.a.site (-H • z ι))
-      (D.a.site (-H • z ι + ((Tape.n n : ℝ) * t) • r ι))
-      (D.a.site 0) (D.a.site (0 + ((Tape.n n : ℝ) * u) • r ι)) -
-    Tape.n n * (t + u) / 2
+  frameCost i (D.a.site (-H • z ι)) (D.a.site (-H • z ι + ((Tape.n n : ℝ) * t) • r ι)) (D.a.site 0)
+      (D.a.site (0 + ((Tape.n n : ℝ) * u) • r ι))
+    - Tape.n n * (t + u) / 2
 
 lemma price_widthTerm (A : Rows ℕ) (d : Day D.S p) :
     Tendsto (fun i => ((widthTerm D t u n ι H i * logCard (A n) : ℝ) : EReal)) d.f
@@ -109,9 +108,9 @@ public theorem deliverRecords [Material] [Witt.DigitAPI] : Records where
   good D M p A := by
     refine ⟨fun _ => close_record _, like_record_zero, ?_, fun _ => stamped_record _⟩
     intro t u ht hu
-    obtain ⟨G,hG⟩ := exists_digit M p
+    obtain ⟨G, hG⟩ := exists_digit M p
     apply record_calibrate A G.reg hG
-    obtain ⟨_,h,_⟩ := Material.has D M
+    obtain ⟨_, h, _⟩ := Material.has D M
     have c := (h p).cross ((h p).scalar G ht) ((h p).scalar G hu)
     rwa [d2_shift _ ht hu] at c
 

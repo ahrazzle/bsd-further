@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
@@ -29,53 +30,60 @@ namespace Chimes
 
 variable {ι : Type}
 
-private theorem product_aux (l : List (ι → ℤ)) :
-    ∃ (J : Type) (_ : Fintype J) (c : J → ℝ) (n : J → ℕ) (x : J → (ι → ℤ)),
-      ∑ j, (c j : ℂ) * (-2)^n j ≠ 0 ∧
-      ∀ s ∈ l, ∀ Z : ℕ → (ι → ℤ) → ℂ,
-        (∀ m a, Z (m+1) a = Z m (a+s) + Z m (a-s)) →
-        ∑ j, c j * Z (n j) (x j) = 0 := by
+private theorem product_aux (l : List (ι → ℤ))
+    : ∃ (J : Type) (_ : Fintype J) (c : J → ℝ) (n : J → ℕ) (x : J → (ι → ℤ)),
+      ∑ j, (c j : ℂ) * (-2)^n j ≠ 0
+        ∧ ∀ s ∈ l, ∀ Z : ℕ → (ι → ℤ) → ℂ,
+          (∀ m a, Z (m + 1) a = Z m (a + s) + Z m (a - s)) → ∑ j, c j * Z (n j) (x j) = 0 := by
   induction l with
-  | nil => exact ⟨Unit,inferInstance, fun _ => 1,fun _ => 0,fun _ => 0,by simp⟩
+  | nil => exact ⟨Unit, inferInstance, fun _ => 1, fun _ => 0, fun _ => 0, by simp⟩
   | cons e l ih =>
-    obtain ⟨J,f,c,n,x,nz,h⟩ := ih
-    refine ⟨J ⊕ J ⊕ J, inferInstance, Sum.elim c (Sum.elim (-c) (-c)),
+    obtain ⟨J, f, c, n, x, nz, h⟩ := ih
+    refine ⟨
+      J ⊕ J ⊕ J,
+      inferInstance,
+      Sum.elim c (Sum.elim (-c) (-c)),
       Sum.elim (fun j => n j + 1) (Sum.elim n n),
-      Sum.elim x (Sum.elim (fun j => x j + e) (fun j => x j - e)), ?_, ?_⟩
-    · refine ne_of_eq_of_ne ?_ (mul_ne_zero nz (show (-4:ℂ) ≠ 0 by norm_num))
-      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.neg_apply,
-        Complex.ofReal_neg, ← Finset.sum_add_distrib, Finset.sum_mul]
+      Sum.elim x (Sum.elim (fun j => x j + e) (fun j => x j - e)),
+      ?_,
+      ?_
+    ⟩
+    · refine ne_of_eq_of_ne ?_ (mul_ne_zero nz (show (-4 : ℂ) ≠ 0 by norm_num))
+      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.neg_apply, Complex.ofReal_neg,
+        ← Finset.sum_add_distrib, Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ => by ring
     · intro s hs Z recur
-      let D m a := Z (m+1) a - (Z m (a+e) + Z m (a-e))
+      let D m a := Z (m + 1) a - (Z m (a + e) + Z m (a - e))
       suffices ∑ j, c j * D (n j) (x j) = 0 by
         rw [← this]
         simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.neg_apply,
           Complex.ofReal_neg, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun _ _ => by unfold D; ring
       rcases List.mem_cons.mp hs with rfl | hs
-      · exact Finset.sum_eq_zero fun _ _ => by simp [D,recur]
+      · exact Finset.sum_eq_zero fun _ _ => by simp [D, recur]
       refine h s hs D (fun m a => ?_)
       unfold D
-      rw [recur (m+1),recur m (a+e),recur m (a-e)]
+      rw [recur (m + 1), recur m (a + e), recur m (a - e)]
       simp only [sub_eq_add_neg]
-      rw [add_right_comm a e, add_right_comm a e, add_right_comm a (-e),
-        add_right_comm a (-e)]
+      rw [add_right_comm a e, add_right_comm a e, add_right_comm a (-e), add_right_comm a (-e)]
       ring
 
 open Classical in
 def tooth (i : ι) (m : ℤ) : ι → ℤ := fun j => if j = i then m else 0
 
-/-- Vanishes whenever the beat and shift equations hold on a generator.
-`Z A x` evaluates word `A` on the generator with an extra Laurent shift `x`. -/
+/--
+Vanishes whenever the beat and shift equations hold on a generator.
+`Z A x` evaluates word `A` on the generator with an extra Laurent shift `x`.
+-/
 def Killer (b : Chimes ι) (step : ι → ℝ) : Prop :=
   ∀ {M : Type} [Monoid M] (B : M) (A : ι × Knob → M) (Z : M → (ι → ℤ) → ℂ),
-    (∀ k, Commute B (A k)) → (∀ k j, Commute (A k) (A j)) →
-    (∀ P x, Z (P * B) x = Z P (x+1) + Z P (x-1)) →
-    (∀ P x i (m : ℤ) h' h, Shifted h' h (m * step i) →
-      Z (P * A (i,h')) x = (Z (P * A (i,h)) (x + tooth i m) +
-        Z (P * A (i,h)) (x - tooth i m)) / 2) →
-    ∑ j, b.coeff j * Z (B ^ b.exponent j * ((b.plays j).map A).prod) 0 = 0
+    (∀ k, Commute B (A k)) → (∀ k j, Commute (A k) (A j))
+      → (∀ P x, Z (P * B) x = Z P (x + 1) + Z P (x - 1))
+      → (∀ P x i (m : ℤ) h' h,
+        Shifted h' h (m * step i)
+          → Z (P * A (i, h')) x
+            = (Z (P * A (i, h)) (x + tooth i m) + Z (P * A (i, h)) (x - tooth i m)) / 2)
+      → ∑ j, b.coeff j * Z (B ^ b.exponent j * ((b.plays j).map A).prod) 0 = 0
 
 lemma exists_killer [Finite ι] (step : ι → ℝ) :
     ∃ b : Chimes ι, b.response ≠ 0 ∧ b.Killer step := by

@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Image
+public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.LinkedFlag
 
 /-!
@@ -80,8 +82,5 @@ theorem HasPerm.send [M.Total] (h : HasPerm C) (g : M.ScaleLen c) (hc : 0 < c) :
   have l := M.linkedStack_send P.X (fun _ => by wt)
   refine ⟨R, hR, Λ, f, _, w.send l g hc, fun i => ?_⟩
   exact (l.rk_part g i).symm ▸ mul_pos hc (p i)
-
-theorem HasPerm.mapService : HasPerm.MapService where
-  transfer F _ _ _ h := h.send F.scaleLen_one one_pos
 
 end OAI.NumberTheory.BSD.RADCOM

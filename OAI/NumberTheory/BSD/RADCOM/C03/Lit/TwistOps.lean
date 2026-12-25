@@ -23,13 +23,6 @@ lemma comm (hd : d.Over g) (he : e.Over g) : W.Comm (T.line d) (T.line e) :=
   (T.monotone hd (hd.sup he) le_sup_left).comm_left
     (T.monotone he (hd.sup he) le_sup_right)
 
-lemma comm_one (hd : d.Over g) : W.Comm (T.line d) 1 := by
-  simpa using T.comm hd Bill.over_zero
-
-lemma comm_mul (hd : d.Over g) (a : W.Bundle A) :
-    W.Comm (T.line d * A) A := by
-  simpa using (T.comm_one hd).mul a.comm
-
 lemma join_one (hd : d.Over g) (he : e.Over g) (h : d ⊔ e = 0) :
     W.join (T.line d) (T.line e) = 1 := by
   have a := T.line_nonpos hd (h ▸ le_sup_left)
@@ -45,14 +38,9 @@ lemma line_sup (hd : d.Over g) (he : e.Over g) :
     T.join_one (hd.sub hm) (he.sub hm) h0] at k
   simpa using k.symm
 
-lemma near (hd : d.Over g) (he : e.Over g) (h : W.Comm A B) :
-    W.Comm (T.line d * A) (T.line e * B) :=
-  (T.comm hd he).mul h
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Twist
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Twist
-open Sheet
 
 variable {W : Coh} (T : W.Twist ⊤)
 

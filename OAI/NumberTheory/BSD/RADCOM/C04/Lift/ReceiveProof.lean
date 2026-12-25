@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveComponent
@@ -30,16 +31,14 @@ open scoped ENNReal
 
 namespace Receiver
 
-variable {L : Type*} [RankLat L] {h : L → ℝ≥0∞}
-  {V : Coh} [V.Core] (r : Receiver V h)
+variable {L : Type*} [RankLat L] {h : L → ℝ≥0∞} {V : Coh} [V.Core] (r : Receiver V h)
 
 section
-variable {W : Coh} [W.Core] [W.Dense] [W.Trimmed]
-  (F : Strong W V) [F.Trim]
+variable {W : Coh} [W.Core] [W.Dense] [W.Trimmed] (F : Strong W V) [F.Trim]
 
 lemma trim :
     ∃ q : Receiver W h, ∀ v w, F.Places v w → ∀ δ, r.Matches w δ → q.Matches v δ := by
-  obtain ⟨A, a, e⟩ := F.liftBundle r.neutral.bundle
+  obtain ⟨A, -, e⟩ := F.liftBundle r.neutral.bundle
   choose! f reg eq using fun x (hx : V.Reg r.obj (r.cut x)) =>
     F.liftReg (e.symm ▸ hx : V.Reg (F.c.ob A) (r.cut x))
   have R {x} (hx : h x ≠ ⊤) := reg x (r.reg hx)
@@ -48,7 +47,7 @@ lemma trim :
   have U {x u} (hu : W.Reg A u) (he : F.g.cut u = r.cut x) : f x = u := by
     have hx : V.Reg r.obj (r.cut x) := by rw [← e, ← he]; exact F.reg hu
     exact (F.g.cut_inj d (reg x hx).le hu.le).mp ((eq x hx).trans he.symm)
-  refine ⟨⟨A, F.neutral_of (e.symm ▸ r.neutral), ?_, f, @R, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨A, F.neutral_of (e.symm ▸ r.neutral), ?_, f, @R, ?_, ?_, ?_, ?_⟩, ?_⟩
   · rw [← F.r, e, r.rank]
   · intro x hx
     rw [← F.deg (R hx), e, E hx]
@@ -62,10 +61,6 @@ lemma trim :
   · intro x y hx hy
     apply U ((R hx).sup (R hy))
     rw [F.g.cut_sup, E hx, E hy, r.cut_inf hx hy]
-  · apply U a.reg_full
-    rw [F.g.cut_full d, ← F.eta_ob, e, r.cut_bot]
-  · apply U a.reg_bot
-    rw [F.g.cut_bot, r.cut_top]
   · intro v w p δ m t x y ht hx hy
     have lx := ((R hx).dom v).spec_le ht.le
     have ly := ((R hy).dom v).spec_le ht.le
@@ -77,8 +72,7 @@ lemma trim :
 
 end
 
-variable {W : Coh} [W.Coords] [W.Dense] [W.Trimmed]
-  (F : Strong W V) [F.Trim]
+variable {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] (F : Strong W V) [F.Trim]
 
 lemma trim_tuned (δ : SectorData L) (S : V.Lit ⊤) (l : F.PreservesLit W.lit S)
     (m : ∀ p K s, r.Matches (S.sectorPlace s) (δ p K s)) :
@@ -100,10 +94,10 @@ end Receiver
 /-! ## Receiver on each restriction -/
 
 section
-variable {K : NF} {B : Arith.{1} (Tape.weight K)}
-  {W : Coh} [W.Core] {L : W.Lit K}
-  {Λ ε : ℝ} (hΛ : 0 < Λ) {C : B.L} (hc : 0 < len C)
-  (ht : B.ht C ≤ ↑(ε * Λ * len C : ℝ))
+variable
+  {K : NF} {B : Arith.{1} (Tape.weight K)} {W : Coh} [W.Core]
+  {L : W.Lit K} {Λ ε : ℝ} (hΛ : 0 < Λ)
+  {C : B.L} (hc : 0 < len C) (ht : B.ht C ≤ ↑(ε * Λ * len C : ℝ))
 
 include hΛ hc ht
 
@@ -137,8 +131,7 @@ lemma restrictedRx (hs : W.Scaled) (recHere : ReceivesHere B Λ L) :
   exact g.matches_scale a rk r e (q.matches_restrict cf (hq p F s hf))
 
 omit hc ht
-variable {p : Nat.Primes} {F : NF} (s : Sector F (some p)) (hf : F ≤ K)
-  {t : ℝ} (ht' : 0 < t)
+variable {p : Nat.Primes} {F : NF} (s : Sector F (some p)) (hf : F ≤ K) {t : ℝ} (ht' : 0 < t)
 
 include hf ht'
 
@@ -161,11 +154,14 @@ end
 
 section
 
-variable {ι : Type} {U : Ultrafilter ι} [FreeUl U]
-  {K : ι → NF} {B : ∀ i, Arith.{1} (Tape.weight (K i))} {Λ : ι → ℝ}
-  [UPTheory] {W : ι → Coh} [∀ i, (W i).Core] {L : ∀ i, (W i).Lit (K i)}
-  {V : Coh} [V.Core] (D : Limit U W V) {S : V.Lit ⊤}
-  {Z : Coh} [Z.Coords] [Z.Dense] [Z.Trimmed] (F : Strong Z V) [F.Trim]
+variable
+  {ι : Type} {U : Ultrafilter ι} [FreeUl U]
+  {K : ι → NF} {B : ∀ i, Arith.{1} (Tape.weight (K i))} {Λ : ι → ℝ} [UPTheory]
+  {W : ι → Coh} [∀ i, (W i).Core]
+  {L : ∀ i, (W i).Lit (K i)} {V : Coh} [V.Core]
+  (D : Limit U W V)
+  {S : V.Lit ⊤} {Z : Coh} [Z.Coords] [Z.Dense] [Z.Trimmed]
+  (F : Strong Z V) [F.Trim]
 
 lemma receives_trim
     (hg : Ultra.Exhaust U (fun i => (K i : Ground)))
@@ -178,12 +174,11 @@ lemma receives_trim
       (h : (B i).ht (C i) ≤ ↑(ε i * Λ i * len (C i) : ℝ)) =>
       restrictedRx hc h (scale i) (hr i hi)
     have s : RawRx.Series d r (fun i => (B i).restrictedCost (Λ i) (C i)) := by
-      refine ⟨hd, ?_, .of_forall fun i x y => ?_, .of_forall fun i => ?_, ?_⟩
+      refine ⟨hd, ?_, .of_forall fun i x y => ?_, ?_⟩
       · filter_upwards [hΛ, rk, ht] with i hi hc h using g i hi hc h
       · unfold Arith.restrictedCost
         rw [← mul_add, ← mul_add]
         exact mul_le_mul_right ((B i).eht_submod x y) _
-      · simp [Arith.restrictedCost, Arith.eht_bot]
       · have h := ENNReal.tendsto_ofReal hε
         rw [ENNReal.ofReal_zero] at h
         refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
@@ -201,9 +196,10 @@ lemma receives_trim
 
 end
 
-public theorem receive_service [ReceiveComponent] [CoordTheory] [TrimTheory]
-    [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
-    [BookData.Compact.{0}] [BookData.Keep] : Receive where
+public theorem receive_service
+    [ReceiveComponent] [TrimTheory] [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
+    [BookData.Compact.{0}] [BookData.Keep]
+    : Receive where
   receive U _ D₀ K hK T href hprod hpaged Λ hΛ := by
     let l i := if 0 < Λ i then Λ i else 1
     have pos i : 0 < l i := by
@@ -214,8 +210,8 @@ public theorem receive_service [ReceiveComponent] [CoordTheory] [TrimTheory]
     choose W core lin L scale book sep rx using fun i =>
       ReceiveComponent.receive D₀ (K i) (T i) (href i) (hprod i) (hpaged i) (l i) (pos i)
     obtain ⟨V, _, ⟨D⟩⟩ := Limit.Theory.exists_limit U W
-    have hg : Ultra.Exhaust U (fun i => (K i : Ground)) :=
-      fun E => by simpa using hK.eventually (eventually_ge_atTop E)
+    have hg : Ultra.Exhaust U (fun i => (K i : Ground)) := fun E => by
+      simpa using hK.eventually (eventually_ge_atTop E)
     obtain ⟨Z, c, _, _, F, S, ready, _, t, p⟩ := inner_trim D scale book sep hg L
     refine ⟨Z, c, ready, fun A => receives_trim D F hg hΛ scale (fun i hi => ?_) t p⟩
     simpa only [l, ite_eq_left hi] using rx i (A i)

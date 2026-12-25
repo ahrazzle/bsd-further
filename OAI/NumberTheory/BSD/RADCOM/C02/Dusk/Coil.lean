@@ -15,9 +15,9 @@ namespace Coil
 structure Layers (L : ℝ → A → Prop) : Prop where
   zero (c) : L c 0
   one : L 0 1
-  add {c x y} : L c x → L c y → L c (x+y)
+  add {c x y} : L c x → L c y → L c (x + y)
   neg {c x} : L c x → L c (-x)
-  mul {c d x y} : L c x → L d y → L (c+d) (x*y)
+  mul {c d x y} : L c x → L d y → L (c + d) (x * y)
 
 namespace Layers
 variable {L : ℝ → A → Prop} (h : Layers L) {c : ℝ} {x y : A}
@@ -44,8 +44,7 @@ lemma sum {ι : Type*} {s : Finset ι} {f : ι → A} (hx : ∀ i ∈ s, L c (f 
 
 end Layers
 
-
-def tail (x : ℕ → A) (n : ℕ) := x (n+1)
+def tail (x : ℕ → A) (n : ℕ) := x (n + 1)
 
 variable (p)
 
@@ -55,7 +54,7 @@ def tick (a : A) (n : ℕ) := a ^ (p.val ^ n)
 
 def V (x : ℕ → A) : ℕ → A
   | 0 => 0
-  | n+1 => p.val * x n
+  | n + 1 => p.val * x n
 
 variable [Algebra (Cp p) A] [Algebra (Cp p) B]
 
@@ -67,7 +66,7 @@ local notation "q" => (p.val : ℝ)
 
 def Prec (L : ℝ → A → Prop) : ℕ → ℝ → (ℕ → A) → Prop
   | 0, _, _ => True
-  | k+1, c, x => L c (x 0) ∧ Prec L k (q*c) (step p x)
+  | k + 1, c, x => L c (x 0) ∧ Prec L k (q * c) (step p x)
 
 lemma step_apply (x : ℕ → A) (n) :
     step p x n = (p.val : Cp p)⁻¹ • (x (n+1) - x n ^ p.val) := rfl
@@ -80,7 +79,6 @@ lemma map_step (φ : A →ₐ[Cp p] B) (x : ℕ → A) :
 
 lemma map_tick (φ : A →ₐ[Cp p] B) (x : A) :
     φ ∘ tick p x = tick p (φ x) := by ext; simp [tick]
-
 
 lemma map_strip (φ : A →ₐ[Cp p] B) (x : ℕ → A) :
     φ ∘ strip p x = strip p (φ ∘ x) := by ext; simp [strip_apply]
@@ -115,7 +113,6 @@ lemma step_add (x y : ℕ → A) :
   rw [step_spec,mul_sub,mul_add,step_spec,step_spec,add_pow_prime_eq' p.prop]
   rw [show tail (x+y) = tail x + tail y by rfl, defect]
   ring
-
 
 lemma step_mul (x y : ℕ → A) :
     step p (x*y) = step p x * tail y + x ^ p.val * step p y := by
@@ -176,7 +173,6 @@ lemma Layers.prec_tick (h : Layers L) (k) {a} (ha : L c a) : Prec p L k c (tick 
   rw [prec_succ,tick_zero,step_tick]
   exact ⟨ha,(h.prec ..).zero _⟩
 
-
 variable (p) in
 lemma step_v (x : ℕ → A) :
     step p (V p x) = x - (p.val : ℕ → A) ^ (p.val-2) * V p (x ^ p.val) := by
@@ -189,7 +185,6 @@ lemma step_v (x : ℕ → A) :
   | succ n =>
     simp only [Pi.pow_apply,V,mul_pow,Pi.mul_apply,Pi.natCast_apply]
     rw [← mul_assoc, ← mul_assoc, ← pow_succ', ← pow_succ, Nat.sub_add_cancel p.prop.two_le]
-
 
 lemma Layers.prec_v (h : Layers L) :
     Prec p L (k+1) c (V p x) ↔ Prec p L k (q*c) x := by
@@ -211,7 +206,6 @@ lemma Layers.prec_v (h : Layers L) :
 lemma Layers.prec_strip (h : Layers L) (hx : x 0 = 0) :
     Prec p L k (q*c) (strip p x) ↔ Prec p L (k+1) c x := by
   rw [← h.prec_v, V_strip p x hx]
-
 
 variable (p) in
 /-- Update after splitting the head. -/
@@ -246,8 +240,6 @@ lemma prec_steps : Prec p L k c x ↔
       rw [← mul_assoc, ← pow_succ, ← Function.iterate_succ_apply]
       exact h _ (by omega)
 
-
-
 variable {A : Type*} [NormedCommRing A] [WBase A]
 open Real (exp)
 
@@ -264,7 +256,7 @@ lemma layers_deep : Layers (Height (A:=A)) where
 
 variable [NormedAlgebra (Cp p) A]
 
-def ghosts (j : ℤ) (a : W p A) (n : ℕ) := W.ghost (j+n) a
+def ghosts (j : ℤ) (a : W p A) (n : ℕ) := W.ghost (j + n) a
 
 lemma step_ghosts (j : ℤ) (a : W p A) :
     step p (ghosts j a) = ghosts (j+1) (W.D a) := by
@@ -273,7 +265,6 @@ lemma step_ghosts (j : ℤ) (a : W p A) :
   simp only [ghosts,W.ghost_eq,W.seq_D]
   rw [show j + n = j + 1 + n + -1 by omega, show j + (↑(n+1) : ℤ) = j+1+n by omega]
   rfl
-
 
 lemma iter_ghosts (j : ℤ) (a : W p A) (n : ℕ) :
     (step p)^[n] (ghosts j a) 0 = W.ghost (j+n) (W.D^[n] a) := by

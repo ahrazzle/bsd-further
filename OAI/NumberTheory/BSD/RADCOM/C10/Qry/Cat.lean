@@ -13,7 +13,6 @@ separation hypotheses only.
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
-open C09
 open scoped Classical
 
 /-! ## Embedding pairs, colors -/
@@ -28,13 +27,15 @@ def Sep (f : ι → σ) (g : κ → σ) : Prop := ∀ i j, f i ≠ g j
 lemma Sep.symm {f : ι → σ} {g : κ → σ} (h : Sep f g) : Sep g f := fun _ _ => (h _ _).symm
 
 /-- Stitch two embeddings on disjoint colors. -/
-def stitch (f : ι ↪ σ) (g : κ ↪ σ) (h : Sep f g) : ι ⊕ κ ↪ σ :=
-  ⟨Sum.elim f g, by
+def stitch (f : ι ↪ σ) (g : κ ↪ σ) (h : Sep f g) : ι ⊕ κ ↪ σ := ⟨
+  Sum.elim f g,
+  by
     rintro (i | j) (k | l) eq
     · exact congrArg _ (f.injective eq)
     · exact False.elim (h i l eq)
     · exact False.elim (h k j eq.symm)
-    · exact congrArg _ (g.injective eq)⟩
+    · exact congrArg _ (g.injective eq)
+⟩
 
 @[simp] lemma stitch_inl (f : ι ↪ σ) (g : κ ↪ σ) (h : Sep f g) (i) :
     stitch f g h (.inl i) = f i := rfl
@@ -56,8 +57,10 @@ lemma exists_sep (f : ι → σ) : ∃ g : κ ↪ σ, Sep f g := by
 
 /-- Stitch with fresh right colors in case of conflict. -/
 def stitch' (f : ι ↪ σ) (g : κ ↪ σ) : ι ⊕ κ ↪ σ :=
-  if h : Sep f g then stitch f g h
-  else stitch f (exists_sep f).choose (exists_sep f).choose_spec
+  if h : Sep f g then
+    stitch f g h
+  else
+    stitch f (exists_sep f).choose (exists_sep f).choose_spec
 
 @[simp] lemma stitch'_inl (f : ι ↪ σ) (g : κ ↪ σ) (i) :
     stitch' f g (.inl i) = f i := by rw [stitch']; split <;> rfl
@@ -77,32 +80,33 @@ namespace Pins
 @[instance_reducible]
 def cat (P R : Pins I) : Pins I := ⟨P.J ⊕ R.J, P.mat.hcat R.mat⟩
 
-@[simp] theorem cat_mat_inl (P R : Pins I) (i j) :
-    (P.cat R).mat i (.inl j) = P.mat i j := rfl
+@[simp]
+theorem cat_mat_inl (P R : Pins I) (i j) : (P.cat R).mat i (.inl j) = P.mat i j := rfl
 
-@[simp] theorem cat_mat_inr (P R : Pins I) (i j) :
-    (P.cat R).mat i (.inr j) = R.mat i j := rfl
+@[simp]
+theorem cat_mat_inr (P R : Pins I) (i j) : (P.cat R).mat i (.inr j) = R.mat i j := rfl
 
 variable [Finite I]
 
-def inl (P R : Pins I) : PinEmb P (P.cat R) :=
-  ⟨.refl _, .inl, by
+def inl (P R : Pins I) : PinEmb P (P.cat R) := ⟨
+  .refl _,
+  .inl,
+  by
     rw [select_emb_refl, QMat.adj_one, QMat.one_mul]
     ext i j : 1
     rw [QMat.mul_adj_select_apply]
-    rfl⟩
+    rfl
+⟩
 
-def inr (P R : Pins I) : PinEmb R (P.cat R) :=
-  ⟨.refl _, .inr, by
+def inr (P R : Pins I) : PinEmb R (P.cat R) := ⟨
+  .refl _,
+  .inr,
+  by
     rw [select_emb_refl, QMat.adj_one, QMat.one_mul]
     ext i j : 1
     rw [QMat.mul_adj_select_apply]
-    rfl⟩
-
-@[simp] theorem inl_anc (P R : Pins I) : (P.inl R).anc = .refl _ := rfl
-@[simp] theorem inr_anc (P R : Pins I) : (P.inr R).anc = .refl _ := rfl
-@[simp] theorem inl_pin_apply (P R : Pins I) (j) : (P.inl R).pin j = .inl j := rfl
-@[simp] theorem inr_pin_apply (P R : Pins I) (j) : (P.inr R).pin j = .inr j := rfl
+    rfl
+⟩
 
 end Pins
 
@@ -110,23 +114,25 @@ namespace PinEmb
 
 variable [Finite I]
 
-theorem push_at {J : Type} (A : QMat I J) (f : I ↪ I') (i j) :
-    ((QMat.select f).adj * A) (f i) j = A i j := by
+theorem push_at {J : Type} (A : QMat I J) (f : I ↪ I') (i j)
+    : ((QMat.select f).adj * A) (f i) j = A i j := by
   rw [← QMat.select_mul_apply, ← QMat.mul_assoc, QMat.select_mul_adj f.injective, QMat.one_mul]
 
-theorem push_off {J : Type} (A : QMat I J) (f : I ↪ I') (i j) (h : i ∉ Set.range f) :
-    ((QMat.select f).adj * A) i j = 0 := by
+theorem push_off {J : Type} (A : QMat I J) (f : I ↪ I') (i j) (h : i ∉ Set.range f)
+    : ((QMat.select f).adj * A) i j = 0 := by
   have ne (i') : f i' ≠ i := fun p => h ⟨_, p⟩
   simp [QMat.mul_apply, QMat.adj_apply, QMat.select_apply, ne]
 
-theorem compat_iff {J J' : Type} [Finite J] {f : I ↪ I'} {g : J → J'}
-    {A : QMat I J} {B : QMat I' J'} :
-    B * (QMat.select g).adj = (QMat.select f).adj * A ↔
-    (∀ i j, B (f i) (g j) = A i j) ∧ (∀ i ∉ Set.range f, ∀ j, B i (g j) = 0) := by
+theorem compat_iff
+    {J J' : Type} [Finite J] {f : I ↪ I'} {g : J → J'} {A : QMat I J} {B : QMat I' J'}
+    : B * (QMat.select g).adj = (QMat.select f).adj * A
+      ↔ (∀ i j, B (f i) (g j) = A i j) ∧ (∀ i ∉ Set.range f, ∀ j, B i (g j) = 0) := by
   constructor
   · intro h
-    exact ⟨fun i j => by rw [← QMat.mul_adj_select_apply, h, push_at],
-      fun i hi j => by rw [← QMat.mul_adj_select_apply, h, push_off _ _ _ _ hi]⟩
+    exact ⟨
+      fun i j => by rw [← QMat.mul_adj_select_apply, h, push_at],
+      fun i hi j => by rw [← QMat.mul_adj_select_apply, h, push_off _ _ _ _ hi]
+    ⟩
   · rintro ⟨hp, hq⟩
     ext i j : 1
     rw [QMat.mul_adj_select_apply]
@@ -139,13 +145,12 @@ variable {P R : Pins I} {Q : Pins I'}
 theorem mat_at (e : PinEmb P Q) (i j) : Q.mat (e.anc i) (e.pin j) = P.mat i j :=
   (compat_iff.mp e.compat).1 i j
 
-theorem mat_off (e : PinEmb P Q) {i} (hi : i ∉ Set.range e.anc) (j) :
-    Q.mat i (e.pin j) = 0 :=
+theorem mat_off (e : PinEmb P Q) {i} (hi : i ∉ Set.range e.anc) (j) : Q.mat i (e.pin j) = 0 :=
   (compat_iff.mp e.compat).2 i hi j
 
 /-- Combine pin embeddings on the same anchor embedding. -/
-def sum (e : PinEmb P Q) (g : PinEmb R Q) (ha : e.anc = g.anc) (hs : Sep e.pin g.pin) :
-    PinEmb (P.cat R) Q where
+def sum (e : PinEmb P Q) (g : PinEmb R Q) (ha : e.anc = g.anc) (hs : Sep e.pin g.pin)
+    : PinEmb (P.cat R) Q where
   anc := e.anc
   pin := stitch _ _ hs
   compat := by
@@ -176,21 +181,13 @@ def cat (A B : Atom I) : Atom I where
 
 /-- Prepend pins to atom. Keeps tags if separate (pins priority). -/
 @[instance_reducible]
-def withPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) : Atom I :=
-  { A with spr := P.cat A.spr, tint := stitch' t A.tint }
-
-/-- Append individual to atom. Keeps tags if separate (atom priority). -/
-@[instance_reducible]
-def withInd (A : Atom I) (v : Ind I) (k : ℕ) : Atom I :=
-  { A with
-    K := A.K ⊕ Unit
-    fin := inferInstance
-    ind := Sum.elim A.ind (fun _ => v)
-    ink := stitch' A.ink (v.atom k).ink
-    bg := A.bg.block 0 0 }
+def withPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) : Atom I := {
+  A with
+  spr := P.cat A.spr
+  tint := stitch' t A.tint
+}
 
 end Atom
-
 
 namespace Ind
 
@@ -201,7 +198,6 @@ lemma ask_off (v : Ind I) (f : I ↪ I') {i} (h : i ∉ Set.range f) :
     (v.map f).ask i = 0 := Function.extend_apply' _ _ _ h
 
 @[simp] lemma b_map (v : Ind I) (f : I ↪ I') : (v.map f).b = v.b := rfl
-@[simp] lemma h_map (v : Ind I) (f : I ↪ I') : (v.map f).h = v.h := rfl
 
 @[simp] lemma map_refl (v : Ind I) : v.map (.refl _) = v :=
   Ind.ext (funext fun i => ask_map v (.refl _) i) rfl rfl
@@ -229,52 +225,29 @@ namespace Atom
 
 variable [Finite I]
 
-/-- Either side embeds in concatenation. -/
-def inl (A B : Atom I) : AtomEmb (.refl _) A (A.cat B) where
-  spr := .inl
-  ind := .inl
-  cols := (A.spr.inl B.spr).compat
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
-
-def inr (A B : Atom I) : AtomEmb (.refl _) B (A.cat B) where
-  spr := .inr
-  ind := .inr
-  cols := (A.spr.inr B.spr).compat
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
-
-def inclPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) :
-    AtomEmb (.refl _) (P.atom t) (A.withPins P t) where
+def inclPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade)
+    : AtomEmb (.refl _) (P.atom t) (A.withPins P t) where
   spr := .inl
   ind := show Empty ↪ _ from Function.Embedding.ofIsEmpty
   cols := (P.inl A.spr).compat
   verts k := Empty.elim k
   edges k := Empty.elim k
 
-def toWithPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) :
-    AtomEmb (.refl _) A (A.withPins P t) where
+def toWithPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade)
+    : AtomEmb (.refl _) A (A.withPins P t) where
   spr := .inr
   ind := .refl _
   cols := (P.inr A.spr).compat
   verts _ := (Ind.map_refl _).symm
   edges _ _ := rfl
 
-theorem preserving_inclPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) :
-    (A.inclPins P t).Preserving :=
+theorem preserving_inclPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade)
+    : (A.inclPins P t).Preserving :=
   ⟨stitch'_inl t A.tint, fun k => Empty.elim k⟩
 
-theorem preserving_toWithPins {A : Atom I} {P : Pins I} {t : P.J ↪ Shade} (h : Sep t A.tint) :
-    (A.toWithPins P t).Preserving :=
+theorem preserving_toWithPins {A : Atom I} {P : Pins I} {t : P.J ↪ Shade} (h : Sep t A.tint)
+    : (A.toWithPins P t).Preserving :=
   ⟨stitch'_inr h, fun _ => rfl⟩
-
-def toWithInd (A : Atom I) (v : Ind I) (k : ℕ) :
-    AtomEmb (.refl _) A (A.withInd v k) where
-  spr := .refl _
-  ind := .inl
-  cols := (PinEmb.refl A.spr).compat
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
 
 /-- Lift with no other changes. -/
 def mapEmb (A : Atom I) (f : I ↪ I') : AtomEmb f A (A.map f) where
@@ -306,11 +279,9 @@ def refl (A : Atom I) : AtomEmb (.refl _) A A where
   verts _ := (Ind.map_refl _).symm
   edges _ _ := rfl
 
-theorem preserving_refl (A : Atom I) : (refl A).Preserving :=
-  ⟨fun _ => rfl, fun _ => rfl⟩
+theorem preserving_refl (A : Atom I) : (refl A).Preserving := ⟨fun _ => rfl, fun _ => rfl⟩
 
-theorem full_refl (A : Atom I) : (refl A).Full :=
-  ⟨Function.surjective_id, Function.surjective_id⟩
+theorem full_refl (A : Atom I) : (refl A).Full := ⟨Function.surjective_id, Function.surjective_id⟩
 
 section
 
@@ -325,12 +296,8 @@ def trans (e : AtomEmb f A B) (b : AtomEmb g B C) : AtomEmb (f.trans g) A C wher
 
 variable {e : AtomEmb f A B} {b : AtomEmb g B C}
 
-theorem Preserving.trans (he : e.Preserving) (hb : b.Preserving) :
-    (e.trans b).Preserving :=
+theorem Preserving.trans (he : e.Preserving) (hb : b.Preserving) : (e.trans b).Preserving :=
   ⟨fun _ => (hb.tint _).trans (he.tint _), fun _ => (hb.ink _).trans (he.ink _)⟩
-
-theorem Full.trans (he : e.Full) (hb : b.Full) : (e.trans b).Full :=
-  ⟨hb.spr.comp he.spr, hb.ind.comp he.ind⟩
 
 end
 
@@ -339,8 +306,6 @@ structure Apart {A' : Atom I} (e : AtomEmb f A B) (e' : AtomEmb f A' B) : Prop w
   spread : Sep e.spr e'.spr
   individuals : Sep e.ind e'.ind
   cross : ∀ k l, B.bg (e.ind k) (e'.ind l) = 0
-
-variable {A' : Atom I} {e : AtomEmb f A B} {e' : AtomEmb f A' B}
 
 end AtomEmb
 

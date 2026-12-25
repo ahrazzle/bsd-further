@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.ChorusSum
 public import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
@@ -65,7 +66,7 @@ private theorem regular_rep
         (hg _ mn).2 i hi, mul_inv_rev, mul_assoc, FPerm.coe_mul, HMat.ren_ren]
     · exact ((hg τ n).1.on A).src
 
-theorem symmetrize [PacketRF.Transport] [W.Scaled]
+theorem symmetrize [JetLaw] [W.Scaled]
     (h : Chorus q 1 K) (H : Subgroup FPerm) [Finite H] :
     ∃ d : State W P E, d.Symmetric 1 H ∧ ∀ s, (d.window s).Full s 1 K := by
   have fin : (H : Set FPerm).Finite := Set.toFinite _

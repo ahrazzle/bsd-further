@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square
-
-set_option synthInstance.maxSize 4096
 
 namespace Assembly
 
@@ -117,7 +116,7 @@ theorem good [C.Compact] [w.Graded]
   simp only [Bundle.height, div_eq_mul_inv] at v zf ⊢
   have e := zf.mul_left_nonneg kn km
   have vp : G.res k * (a.vol * V.volumeUnit⁻¹) ≺ 1 := by trop only [v,km]
-  rtrop +ring only [j,e,vp,g]
+  rtrop only [j,e,vp,g]
 
 
 end Exchange

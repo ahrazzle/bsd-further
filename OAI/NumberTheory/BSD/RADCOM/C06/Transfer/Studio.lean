@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Movie
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Coefficients
@@ -64,16 +65,5 @@ def HasStudio (d : State W P E) (r : Rep M.Q C) : Prop :=
   (∃ k, Pads d r k) ∧
   ∀ k, Pads d r k →
     ∃ π, ∃ (x : Movie k E), Records d r π x ∧ ∀ S, x.Star M (d.cash M) S
-
-class Studio : Prop where
-  make
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed]
-    {P : GoodSet} [W.RRegular P] {E : Curve} {M : Meter W} {d : State W P E}
-    {C : Sheet} [C.Ab] [C.Length] [C.Ranked] {r : Rep M.Q C} :
-    (∀ p : Nat.Primes, p ∈ P → E.Good p) →
-    d.Valid 1 → Optimization.Extreme (attainable W P E M) (d.cash M) →
-    IdEdges M.coeff →
-    Free (d.play M) r →
-    HasStudio d r
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

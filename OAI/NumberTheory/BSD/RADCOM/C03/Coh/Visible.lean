@@ -16,8 +16,6 @@ Map preservation is in `Map`, invariance of visible cuts under
 commensurability in `Forms`.
 -/
 
-set_option maxHeartbeats 60000
-
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Filter Topology
@@ -109,11 +107,6 @@ theorem Integral.visible_map (h : W.Integral A B f) (x : W.Visible A X) :
 
 theorem Integral.visible_comap (h : W.Integral A B f) (y : W.Visible B Y) :
     W.Visible A (f.comap Y) := h.rational.visible_comap y
-
-@[wt] theorem Visible.box (h : W.Visible A X) (k : W.Visible B Y) :
-    W.Visible (A ⊞ B) ((W.η.ob A).box (W.η.ob B) X Y) :=
-  ((W.integral_inl h.bundle k.bundle).visible_map h).sup
-    ((W.integral_inr h.bundle k.bundle).visible_map k)
 
 end
 

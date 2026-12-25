@@ -34,7 +34,6 @@ def retained := p.band ^ p.e.d
 @[scoped lcash_rule lhs] theorem swing_eq : p.swing = p.cut / 5 := rfl
 
 instance : NeZero p.K := ⟨by grows⟩
-instance : NeZero p.tests := ⟨by grows⟩
 instance : NeZero p.samples := ⟨by grows⟩
 
 theorem cut_pos : 0 < p.cut := by grows
@@ -49,15 +48,6 @@ theorem band_close : Close (2*p.cut) p.band 1 :=
 theorem retained_close : Close (1/(p.A : ℝ)^195) p.retained 1 := by
   simpa only [retained,one_pow] using
     (p.band_close.pow p.e.d).widen (b := 1/(p.A : ℝ)^195) (by grows)
-
-theorem retained_ge : 1 - 1/(p.A : ℝ)^195 ≤ p.retained := by
-  simpa using p.retained_close.down.lower
-
-@[scoped lcash_rule] theorem retained_rule : 1/2 ≤ p.retained ∧ p.retained ≤ 1 := by
-  constructor
-  · have : 1/(p.A : ℝ)^195 ≤ 1/2 := by grows
-    cash only [this,p.retained_ge]
-  · exact pow_le_one₀ (by grows) p.band_rule.2
 
 end Stage
 

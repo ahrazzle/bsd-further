@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagLattice
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -10,11 +11,12 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.AR
 
-theorem Sheet.Ob.mul_le_tensorFlag {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length]
-    [C.ProductLength] [C.Complete] (X Y : C.Ob) (x : X.Flag) (y : Y.Flag) (s t : ℝ) :
-    x.atCut s * y.atCut t ≤ (X.tensorFlag Y x y).atCut (s+t) := by
-  have h : (X.lFlag Y x).atCut s ⊓ (X.rFlag Y y).atCut t ≤
-      (X.tensorFlag Y x y).atCut (s+t) :=
+theorem Sheet.Ob.mul_le_tensorFlag
+    {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Complete]
+    (X Y : C.Ob) (x : X.Flag) (y : Y.Flag)
+    (s t : ℝ)
+    : x.atCut s * y.atCut t ≤ (X.tensorFlag Y x y).atCut (s + t) := by
+  have h : (X.lFlag Y x).atCut s ⊓ (X.rFlag Y y).atCut t ≤ (X.tensorFlag Y x y).atCut (s + t) :=
     inf_le_cut_cadd (X.lFlag Y x) (X.rFlag Y y) s t
   rw [atCut_lFlag, atCut_rFlag] at h
   apply le_trans _ h
@@ -22,8 +24,7 @@ theorem Sheet.Ob.mul_le_tensorFlag {C : Sheet} [C.Tensor] [C.Rectangle] [C.Lengt
 
 namespace Coh
 
-variable {W : Coh} [W.Metric] {X Y : W.G.Ob}
-    {A B : W.C.Ob} {x : X.Flag} {y : Y.Flag}
+variable {W : Coh} [W.Metric] {X Y : W.G.Ob} {A B : W.C.Ob} {x : X.Flag} {y : Y.Flag}
 
 lemma Bundle.rFlag_zero (a : W.Bundle A) (he : W.η.ob A = X) :
     W.RFlag A (0 : X.Flag) where

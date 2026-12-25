@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Stencil
 
@@ -20,7 +21,7 @@ abbrev Square (n D) (K : Type) := Matrix (Word n D) (Word n D) K
 abbrev Vec (n D) (K : Type) := Word n D → K
 
 def brick (c : Code K I n) (D) (i j : I) : Square n D K :=
-  Matrix.of fun x y => c.mat D (i,x) (j,y)
+  Matrix.of fun x y => c.mat D (i, x) (j, y)
 
 lemma brick_from {c : Code K I n} {i j : I} (hi : c.src i) :
     brick c D i j = 0 := by
@@ -204,11 +205,13 @@ def thin (c : Code K I n) (j : I) (hj : c.src j) : Code K I n where
       simp [z, h]
     · simp
   integral D a b := by
-    rw [Matrix.of_apply]; split
+    rw [Matrix.of_apply]
+    split
     · exact c.integral ..
     · exact isIntegral_zero
   bound D a b σ := by
-    rw [Matrix.of_apply]; split
+    rw [Matrix.of_apply]
+    split
     · exact c.bound ..
     · simp [(Real.exp_pos _).le]
 

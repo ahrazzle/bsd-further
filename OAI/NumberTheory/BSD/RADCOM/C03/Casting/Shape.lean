@@ -39,14 +39,14 @@ structure Slot (X : Shape c) (a : c.g.G) : Type where
   val : List ℕ
   mem : (val, a) ∈ X.keys
 
-instance (a) : DecidableEq (X.Slot a) :=
-  fun _ _ => decidable_of_iff _ (Slot.ext_iff.symm)
+instance (a) : DecidableEq (X.Slot a) := fun _ _ => decidable_of_iff _ (Slot.ext_iff.symm)
 
 instance (a) : Fintype (X.Slot a) :=
   have : Finite X.keys := X.fin
   have : Finite (X.Slot a) :=
-    Finite.of_injective (fun i => (⟨(i.val,a),i.mem⟩ : X.keys)) (fun _ _ e =>
-      Slot.ext (congrArg (fun k : X.keys => k.val.1) e))
+    Finite.of_injective
+      (fun i => (⟨(i.val, a), i.mem⟩ : X.keys))
+      (fun _ _ e => Slot.ext (congrArg (fun k : X.keys => k.val.1) e))
   Fintype.ofFinite _
 
 def live : Finset c.g.G := (X.fin.image Prod.snd).toFinset
@@ -65,33 +65,27 @@ lemma live_slot (a : X.live) : Nonempty (X.Slot a) :=
 def castSlot {X Y : Shape c} (h : X = Y) (a) : X.Slot a ≃ Y.Slot a :=
   Equiv.cast (congrArg (Slot · a) h)
 
-@[simp] lemma cast_rfl (a) : castSlot (rfl : X = X) a = .refl _ := rfl
-
 @[simp] lemma cast_val {X Y : Shape c} (h : X = Y) (a) (i : X.Slot a) :
     (castSlot h a i).val = i.val := by subst Y; rfl
 
-instance : Zero (Shape c) :=
-  ⟨⟨∅,Set.finite_empty,fun _ h => h.elim⟩⟩
+instance : Zero (Shape c) := ⟨⟨∅, Set.finite_empty, fun _ h => h.elim⟩⟩
 
-instance (a : c.g.G) : IsEmpty ((0 : Shape c).Slot a) :=
-  ⟨fun i => i.mem⟩
+instance (a : c.g.G) : IsEmpty ((0 : Shape c).Slot a) := ⟨fun i => i.mem⟩
 
-def tag (n : ℕ) (x : List ℕ × c.g.G) := (n :: x.1,x.2)
+def tag (n : ℕ) (x : List ℕ × c.g.G) := (n :: x.1, x.2)
 
 def plus : Shape c where
   keys := tag 0 '' X.keys ∪ tag 1 '' Y.keys
   fin := (X.fin.image _).union (Y.fin.image _)
   parse := by
-    rintro _ (⟨x,hx,rfl⟩|⟨x,hx,rfl⟩) _ (⟨y,hy,rfl⟩|⟨y,hy,rfl⟩) l m h
+    rintro _ (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩) _ (⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩) l m h
     all_goals simp [tag] at h
     · rw [X.parse x hx y hy l m h]
     · rw [Y.parse x hx y hy l m h]
 
-def inl (a) (i : X.Slot a) : (X.plus Y).Slot a :=
-  ⟨0 :: i.val,.inl ⟨_,i.mem,rfl⟩⟩
+def inl (a) (i : X.Slot a) : (X.plus Y).Slot a := ⟨0 :: i.val, .inl ⟨_, i.mem, rfl⟩⟩
 
-def inr (a) (i : Y.Slot a) : (X.plus Y).Slot a :=
-  ⟨1 :: i.val,.inr ⟨_,i.mem,rfl⟩⟩
+def inr (a) (i : Y.Slot a) : (X.plus Y).Slot a := ⟨1 :: i.val, .inr ⟨_, i.mem, rfl⟩⟩
 
 lemma fork (a) : Fork (X.inl Y a) (X.inr Y a) where
   left _ _ e := Slot.ext (List.cons.inj (congrArg Slot.val e)).2
@@ -103,11 +97,13 @@ lemma fork (a) : Fork (X.inl Y a) (X.inr Y a) where
     · cases e; exact .inr ⟨⟨v,h⟩,rfl⟩
 
 /-- Singleton at a single grade. -/
-def dot (a : c.g.G) : Shape c :=
-  ⟨{([],a)},Set.finite_singleton _,fun _ hx _ hy _ _ _ =>
-    (Set.mem_singleton_iff.mp hx).trans (Set.mem_singleton_iff.mp hy).symm⟩
+def dot (a : c.g.G) : Shape c := ⟨
+  {([], a)},
+  Set.finite_singleton _,
+  fun _ hx _ hy _ _ _ => (Set.mem_singleton_iff.mp hx).trans (Set.mem_singleton_iff.mp hy).symm
+⟩
 
-def spot (a : c.g.G) : (dot a).Slot a := ⟨[],rfl⟩
+def spot (a : c.g.G) : (dot a).Slot a := ⟨[], rfl⟩
 
 lemma slot_dot (i : (dot a).Slot b) : b = a :=
   congrArg Prod.snd (Set.mem_singleton_iff.mp i.mem)
@@ -115,14 +111,14 @@ lemma slot_dot (i : (dot a).Slot b) : b = a :=
 lemma spot_eq (i : (dot a).Slot a) : spot a = i :=
   Slot.ext (congrArg Prod.fst (Set.mem_singleton_iff.mp i.mem)).symm
 
-def catKey (x y : List ℕ × c.g.G) := (x.1 ++ y.1,x.2 * y.2)
+def catKey (x y : List ℕ × c.g.G) := (x.1 ++ y.1, x.2 * y.2)
 
 def tensor : Shape c where
   keys := Set.image2 catKey X.keys Y.keys
   fin := X.fin.image2 catKey Y.fin
   parse := by
-    rintro _ ⟨x,hx,y,hy,rfl⟩ _ ⟨s,hs,t,ht,rfl⟩ l m e
-    simp only [catKey,List.append_assoc] at e
+    rintro _ ⟨x, hx, y, hy, rfl⟩ _ ⟨s, hs, t, ht, rfl⟩ l m e
+    simp only [catKey, List.append_assoc] at e
     obtain rfl := X.parse _ hx _ hs _ _ e
     rw [Y.parse _ hy _ ht _ _ (List.append_cancel_left e)]
 
@@ -136,16 +132,15 @@ instance : Monoid (Shape c) where
   one_mul X := by
     apply Shape.ext
     have e : catKey ([], (1 : c.g.G)) = id := funext fun x => by simp [catKey]
-    rw [keys_mul,keys_one,Set.image2_singleton_left,e,Set.image_id]
+    rw [keys_mul, keys_one, Set.image2_singleton_left, e, Set.image_id]
   mul_one X := by
     apply Shape.ext
-    have e : (fun x => catKey x ([], (1 : c.g.G))) = id :=
-      funext fun x => by simp [catKey]
-    rw [keys_mul,keys_one,Set.image2_singleton_right,e,Set.image_id]
+    have e : (fun x => catKey x ([], (1 : c.g.G))) = id := funext fun x => by simp [catKey]
+    rw [keys_mul, keys_one, Set.image2_singleton_right, e, Set.image_id]
   mul_assoc X Y Z := by
     apply Shape.ext
     simp only [keys_mul]
-    exact Set.image2_assoc (by simp [catKey,mul_assoc])
+    exact Set.image2_assoc (by simp [catKey, mul_assoc])
 
 lemma dot_mul (h : a * b = d) : dot a * dot b = dot d := by
   subst d
@@ -159,8 +154,8 @@ abbrev Fib (d : c.g.G) := {p : c.g.G × c.g.G // p.1 * p.2 = d}
 namespace Fib
 
 def flip (d : c.g.G) : Fib d ≃ Fib d := by
-  let f (p : Fib d) : Fib d := ⟨p.1.swap,(mul_comm ..).trans p.2⟩
-  exact ⟨f,f,fun _ => rfl,fun _ => rfl⟩
+  let f (p : Fib d) : Fib d := ⟨p.1.swap, (mul_comm ..).trans p.2⟩
+  exact ⟨f, f, fun _ => rfl, fun _ => rfl⟩
 
 end Fib
 

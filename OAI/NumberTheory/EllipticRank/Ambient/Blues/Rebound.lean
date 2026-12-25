@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Readout
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 open DeskTheory
 namespace Production
@@ -48,7 +47,7 @@ theorem StepsTo.bounds (h : P.StepsTo x f d) (g : R.Hom T) :
     P.heardEnt x LinearMap.id +
       P.heardEnt x (show R.Hom (Gems.Shape.prod S T) from f.prod g)
       ≤ P.heardEnt x f + P.crowd x + P.tOh x d g := by
-  have : Flow.Laws P.script.P.flow := DeskTheory.Proof.Kit.flow_laws P.script.kit
+  have : Flow.Laws P.script.P.flow := DeskTheory.Proof.XKit.flow_laws P.script.kit
   simp only [heardEnt,crowd,tOh,←add_div]
   apply div_le_div_of_nonneg_right _ (P.stage.E_pos _).le
   change (P.floor x).ent (P.call x) + _ ≤ _

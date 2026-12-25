@@ -37,9 +37,6 @@ theorem n_exists (X : Z.N.Ob) :
 def nlink (X : Z.N.Ob) : L.neutral.UPLink :=
   (D.n_exists X).choose.link
 
-@[simp] theorem src_nlink (X) : (D.nlink X).src = fun i => (F i).n.ob X := rfl
-@[simp] theorem tgt_nlink (X) : (D.nlink X).tgt = D.n.ob X := rfl
-
 @[simp] theorem nSquare_nlink (X) :
     L.nSquare.send (D.nlink X) = D.link (Z.νη.ob X) :=
   (D.n_exists X).choose_spec
@@ -89,10 +86,6 @@ def nViaIso (K : Z.N.Map (UP U (fun i => (W i).N))) [K.Total] [K.Sym] [K.StrictM
         Sheet.Arr.id_comp t, L.neutral.arr_idT, Sheet.Arr.comp_id, o, o]
       rw [← Sheet.Map.UPLink.iso_toLink, Sheet.Map.UPLink.toLink_mul, Sheet.Map.Link.iso_mul]
       rfl
-
-/-- Diagonal comparison. -/
-def nIso : (L.neutral.comp ((UP.map U (fun i => (F i).n)).comp (UP.diag U Z.N))).MonIso D.n :=
-  D.nViaIso _ (fun _ => UP.map_ob _ (.const ..)) (fun _ => UP.map_arr _ (.const ..))
 
 end Diag
 

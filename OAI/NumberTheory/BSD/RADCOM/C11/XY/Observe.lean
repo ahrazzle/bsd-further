@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Step
@@ -24,14 +25,14 @@ def Actual (v : Γ → P.A) : Prop :=
   ∃ f ∈ (actual P a w (d • theta)).sects, ∀ r,
     (atPoint (tor r)).comap f = P.base (pathT a w r) * c (v r)
 
-def gauged (v : Γ → P.A) (r : Γ) : W.End :=
-  P.gauge (pathT a w r) * P.act (v r)
+def gauged (v : Γ → P.A) (r : Γ) : W.End := P.gauge (pathT a w r) * P.act (v r)
 
 /-- Observing algebra: reads all interpolation in this degree and path. -/
 def Observes (S : Subalgebra KB W.End) : Prop :=
-  ∀ (D : Finset Γ), D.card = d → ∀ t, ∃ h : D → W.End,
-    (∀ i, h i ∈ S) ∧ ∀ v, Actual P a w d v →
-      gauged P a w v t = ∑ i : D, h i * gauged P a w v i
+  ∀ (D : Finset Γ),
+    D.card = d
+      → ∀ t, ∃ h : D → W.End,
+        (∀ i, h i ∈ S) ∧ ∀ v, Actual P a w d v → gauged P a w v t = ∑ i : D, h i * gauged P a w v i
 
 variable {P a w d} {S : Subalgebra KB W.End}
 
@@ -112,7 +113,7 @@ lemma tor_separate {Z : Space KB} {R : LR KB} (p : Z R) {r t : Γ}
   rw [a,a,evalT_pointS_one hn,(evalT_pointS_zero t t).mpr rfl,map_one,map_zero] at e
   exact one_ne_zero e
 
-lemma Observes.avoids [CodeFacts] [CubeLaw] [PathFacts] [IsDedekindFiniteMonoid W.End]
+lemma Observes.avoids [CodeFacts] [PathFacts] [IsDedekindFiniteMonoid W.End]
     (obs : Observes P a w d S)
     (hp : P.Reflects) (hd : 4 ≤ d) :
     Avoids (walk P w) := by

@@ -34,10 +34,12 @@ private def ice : ValuationSubring (QL p) where
 /-- Integers in QL. -/
 def OL : Type := ice p
 
-@[no_expose] instance : NormedCommRing (OL p) := inferInstanceAs (NormedCommRing (ice p).toSubring)
+@[no_expose]
+instance : NormedCommRing (OL p) := inferInstanceAs (NormedCommRing (ice p).toSubring)
 instance : IsDomain (OL p) := inferInstanceAs (IsDomain (ice p))
 instance : ValuationRing (OL p) := inferInstanceAs (ValuationRing (ice p))
-@[no_expose] instance : Algebra (OL p) (QL p) := inferInstanceAs (Algebra (ice p) (QL p))
+@[no_expose]
+instance : Algebra (OL p) (QL p) := inferInstanceAs (Algebra (ice p) (QL p))
 instance : IsFractionRing (OL p) (QL p) := inferInstanceAs (IsFractionRing (ice p) (QL p))
 instance : Coe (OL p) (QL p) := ⟨algebraMap (OL p) (QL p)⟩
 
@@ -59,10 +61,10 @@ lemma norm_p_lt_one : ‖((p : ℕ) : QL p)‖ < 1 := by
   rw [← map_natCast (algebraMap ℚ_[p] (QL p)), norm_ratQL]
   exact Padic.norm_p_lt_one
 
-instance : NormSMulClass ℤ_[p] (QL p) :=
-  ⟨fun _ _ => by rw [Algebra.smul_def, norm_mul, norm_intQL]⟩
+instance : NormSMulClass ℤ_[p] (QL p) := ⟨fun _ _ => by rw [Algebra.smul_def, norm_mul, norm_intQL]⟩
 
-@[no_expose] instance : Algebra ℤ_[p] (OL p) :=
+@[no_expose]
+instance : Algebra ℤ_[p] (OL p) :=
   ((algebraMap ℤ_[p] (QL p)).codRestrict (ice p).toSubring (bound_intQL p)).toAlgebra
 
 instance : IsScalarTower ℤ_[p] (OL p) (QL p) := IsScalarTower.of_algebraMap_eq fun _ => rfl
@@ -70,7 +72,7 @@ instance : IsScalarTower ℤ_[p] (OL p) (QL p) := IsScalarTower.of_algebraMap_eq
 namespace OL
 variable {p}
 
-def mk (x : QL p) (h : ‖x‖ ≤ 1) : OL p := ⟨x,h⟩
+def mk (x : QL p) (h : ‖x‖ ≤ 1) : OL p := ⟨x, h⟩
 
 @[simp] lemma coe_mk (x : QL p) (h : ‖x‖ ≤ 1) : (mk x h : QL p) = x := by rfl
 
@@ -94,14 +96,13 @@ instance : CharZero (OL p) := by
 
 instance : IsUltrametricDist (OL p) := inferInstanceAs (IsUltrametricDist (ice p))
 
-instance : NormMulClass (OL p) :=
-  ⟨fun x y => norm_mul (x : QL p) y⟩
+instance : NormMulClass (OL p) := ⟨fun x y => norm_mul (x : QL p) y⟩
 
-instance : NormSMulClass ℤ_[p] (OL p) := ⟨fun a x => by
-  rw [Algebra.smul_def, norm_mul, ← norm_coe (algebraMap _ _ a), coe_int, norm_intQL]⟩
+instance : NormSMulClass ℤ_[p] (OL p) :=
+  ⟨fun a x => by
+    rw [Algebra.smul_def, norm_mul, ← norm_coe (algebraMap _ _ a), coe_int, norm_intQL]⟩
 
-instance : NormSMulClass (OL p) (QL p) :=
-  ⟨fun a x => norm_mul (a : QL p) x⟩
+instance : NormSMulClass (OL p) (QL p) := ⟨fun a x => norm_mul (a : QL p) x⟩
 
 lemma dvd_iff {x y : OL p} : x ∣ y ↔ ‖y‖ ≤ ‖x‖ := by
   constructor
@@ -130,11 +131,13 @@ open IsLocalRing
 /-- Residue field. -/
 def kL : Type := ResidueField (OL p)
 
-@[no_expose] instance : Field (kL p) := inferInstanceAs (Field (ResidueField (OL p)))
+@[no_expose]
+instance : Field (kL p) := inferInstanceAs (Field (ResidueField (OL p)))
 instance : TopologicalSpace (kL p) := ⊥
 instance : DiscreteTopology (kL p) := ⟨rfl⟩
 
-@[no_expose] instance : Algebra (OL p) (kL p) := (residue (OL p)).toAlgebra
+@[no_expose]
+instance : Algebra (OL p) (kL p) := (residue (OL p)).toAlgebra
 
 abbrev red : OL p →+* kL p := algebraMap (OL p) (kL p)
 
@@ -150,7 +153,8 @@ lemma red_eq_iff {x y : OL p} : red p x = red p y ↔ ‖x - y‖ < 1 := by
   rw [← sub_eq_zero, ← map_sub, red_zero_iff]
 
 instance : CharP (kL p) p := by
-  rw [CharP.charP_iff_prime_eq_zero p.2, ← map_natCast (red p), red_zero_iff, ← OL.norm_coe, map_natCast]
+  rw [CharP.charP_iff_prime_eq_zero p.2, ← map_natCast (red p), red_zero_iff, ← OL.norm_coe,
+    map_natCast]
   exact norm_p_lt_one p
 
 instance : Algebra (ZMod p) (kL p) := ZMod.algebra _ _
@@ -245,8 +249,7 @@ lemma small_of_close {x y : QL p} (h : ‖x - y‖ < 1) : small p x = small p y 
   · exact (small_eq_iff p (trans x y h hy) hy).mpr h
   rw [small_out p (mt (trans y x (by rwa [norm_sub_rev])) hy), small_out p hy]
 
-instance : IsLocalHom (red p) :=
-  inferInstanceAs (IsLocalHom (residue (OL p)))
+instance : IsLocalHom (red p) := inferInstanceAs (IsLocalHom (residue (OL p)))
 
 lemma OL.norm_int (x : ℤ_[p]) : ‖algebraMap _ (OL p) x‖ = ‖x‖ := norm_intQL p x
 
@@ -282,8 +285,9 @@ instance : IsAlgClosed (kL p) := by
   intro f hf hir
   have hl : f ∈ lifts (red p) := (lifts_iff_coeff_lifts _).mpr fun _ => red_surjective p _
   obtain ⟨g, he, hd, hg⟩ := lifts_and_degree_eq_and_monic hl hf
-  obtain ⟨x, hx⟩ := IsAlgClosed.exists_aeval_eq_zero_of_injective (k := QL p) OL.coe_injective g
-    (by rw [hd]; exact hir.degree_pos.ne')
+  obtain ⟨x, hx⟩ :=
+    IsAlgClosed.exists_aeval_eq_zero_of_injective (k := QL p) OL.coe_injective g
+      (by rw [hd]; exact hir.degree_pos.ne')
   have hint : IsIntegral (OL p) x := ⟨g, hg, hx⟩
   obtain ⟨x, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
   have hx0 : g.eval x = 0 := by simpa using hx
@@ -292,6 +296,5 @@ instance : IsAlgClosed (kL p) := by
 instance : IsAlgClosure (ZMod p) (kL p) := by
   refine ⟨inferInstance, ⟨fun x => ?_⟩⟩
   obtain ⟨x, rfl⟩ := red_surjective p x
-  exact (IsIntegral.map_of_comp_eq PadicInt.toZMod (red p)
-    (RingHom.ext fun x => (red_int p x).symm)
+  exact (IsIntegral.map_of_comp_eq PadicInt.toZMod (red p) (RingHom.ext fun x => (red_int p x).symm)
     (Algebra.IsIntegral.isIntegral x)).isAlgebraic

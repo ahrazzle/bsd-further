@@ -37,10 +37,11 @@ def Direct (Y : L) : Prop := W.step.grade Y = W.view Y
 
 def root : Window L := ⟨⊥, ⊤⟩
 
-/-- A new window: include the extra cut E, then view through H over L₀.
-Note L₀ needn't be contained in H. -/
-def zoom (E L₀ H : L) : Window L :=
-  ⟨E ⊔ W.view L₀, W.cap ⊓ H⟩
+/--
+A new window: include the extra cut E, then view through H over L₀.
+Note L₀ needn't be contained in H.
+-/
+def zoom (E L₀ H : L) : Window L := ⟨E ⊔ W.view L₀, W.cap ⊓ H⟩
 
 lemma valid : W.step.Valid := le_sup_left
 lemma le_roof : W.base ≤ W.roof := W.valid
@@ -125,14 +126,14 @@ end Window
 variable {g n : ℕ} {L : Type 1} [RankLat L]
 
 /-- The event rule in a window, after restricting to a cell. -/
-structure Chart (A : Atlas g n L) (l : Labs g n) (W : Window L)
-    (c : Set (Coord g n)) : Prop where
+structure Chart (A : Atlas g n L) (l : Labs g n) (W : Window L) (c : Set (Coord g n)) : Prop where
   atlas : A.Ok
   mono {e f X Y} : A.Has l e X → A.Has l f Y → c ∩ e ⊆ f → W.view X ≤ W.view Y
   inf {e f X Y} : A.Has l e X → A.Has l f Y → W.view (X ⊓ Y) = W.view X ⊓ W.view Y
   sup {e f X Y} : A.Has l e X → A.Has l f Y → W.view (X ⊔ Y) = W.view X ⊔ W.view Y
-  rect {e f X Y} : A.Has l e X → A.Has l f Y →
-    ∀ {b : Rect g}, b.Ok n → ((c ∩ e) \ f = b.event) → gap (W.view X) (W.view Y) = b.vol
+  rect {e f X Y}
+    : A.Has l e X → A.Has l f Y
+      → ∀ {b : Rect g}, b.Ok n → ((c ∩ e) \ f = b.event) → gap (W.view X) (W.view Y) = b.vol
 
 /-- Cell fills the window. May not hold at the root. -/
 def Full (A : Atlas g n L) (l : Labs g n) (W : Window L) (c : Set (Coord g n)) : Prop :=
@@ -178,8 +179,9 @@ lemma Chart.direct_clean (h : Chart A l W c)
   exact W.view_le_grade _
 
 /-- Consequences of zooming within component z. -/
-structure Descent (A : Atlas g n L) (l : Labs g n) (W : Window L) (z : L)
-    (W' : Window L) (c' : Set (Coord g n)) : Prop where
+structure Descent
+    (A : Atlas g n L) (l : Labs g n) (W : Window L) (z : L) (W' : Window L) (c' : Set (Coord g n))
+    : Prop where
   chart : Chart A l W' c'
   full : Full A l W' c'
   rank {b : Rect g} : b.Ok n → c' = b.event → W'.step.rank = b.vol
@@ -187,11 +189,10 @@ structure Descent (A : Atlas g n L) (l : Labs g n) (W : Window L) (z : L)
 
 namespace Chart
 
-variable {E z L₀ H : L} {d u c' : Set (Coord g n)}
-  (h : Chart A l W c) (r : W.Room E z)
-  (dHas : A.Has l d L₀) (uHas : A.Has l u H)
-  (db : W.view L₀ ≤ z) (ub : W.view H ≤ z)
-  (eq : c' = (c ∩ u) \ d)
+variable
+  {E z L₀ H : L} {d u c' : Set (Coord g n)}
+  (h : Chart A l W c) (r : W.Room E z) (dHas : A.Has l d L₀) (uHas : A.Has l u H)
+  (db : W.view L₀ ≤ z) (ub : W.view H ≤ z) (eq : c' = (c ∩ u) \ d)
 
 include h dHas uHas
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FixedAdd
@@ -11,32 +12,25 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 namespace Hecke
 
 variable (q : Primes)
 
 /-- w = [[0,1],[-q^n,0]]. -/
-def w (n : ℕ) : Gq q :=
-  GL2.turn⁻¹ * GL2.diagA (uniformizer q ^ n)
+def w (n : ℕ) : Gq q := GL2.turn⁻¹ * GL2.diagA (uniformizer q ^ n)
 
-def alpha (i : Fin q.val) : Gq q :=
-  GL2.upper (i.val : ℚ_[q]) * GL2.diagA (uniformizer q)
+def alpha (i : Fin q.val) : Gq q := GL2.upper (i.val : ℚ_[q]) * GL2.diagA (uniformizer q)
 
-def beta : Gq q :=
-  GL2.diagD (uniformizer q)
+def beta : Gq q := GL2.diagD (uniformizer q)
 
 /-- Coset representatives k∞=1, k_i=[[i,-1],[1,0]]. -/
 def neighbor : Option (Fin q.val) → Kq q
   | none => 1
   | some i => GL2.upper (i.val : ℤ_[q]) * GL2.turn
 
-def lower (n : ℕ) (i : Fin q.val) : Kq q :=
-  GL2.lower ((i.val : ℤ_[q]) * (q.val : ℤ_[q]) ^ n)
+def lower (n : ℕ) (i : Fin q.val) : Kq q := GL2.lower ((i.val : ℤ_[q]) * (q.val : ℤ_[q]) ^ n)
 
 end Hecke
 
@@ -51,7 +45,6 @@ def Zq : GA := hereG q (GL2.scalar (uniformizer q))
 lemma Zq_mem_center : Zq q ∈ Subgroup.center GA :=
   hereG_mem_center _ (GL2.scalar_mem_center _)
 
-
 /-- Generic finite sum of translates at q. -/
 structure Batch where
   ι : Type
@@ -62,25 +55,24 @@ attribute [instance] Batch.fin
 
 namespace Hecke
 
-def upBatch : Batch q := {ι := Fin q.val, term := alpha q}
+def upBatch : Batch q := { ι := Fin q.val, term := alpha q }
 
 def transfer : Option (Fin q.val) → Gq q
   | none => beta q
   | some i => alpha q i
 
-def batch : Batch q := {ι := Option (Fin q.val), term := transfer q}
+def batch : Batch q := { ι := Option (Fin q.val), term := transfer q }
 
 def lowerBatch : ℕ → Batch q
-  | 0 => {ι := Empty, term := Empty.elim}
-  | 1 => {ι := Option (Fin q.val), term := fun i => kin q (neighbor q i)}
-  | n + 2 => {ι := Fin q.val, term := fun i => kin q (lower q (n+1) i)}
+  | 0 => { ι := Empty, term := Empty.elim }
+  | 1 => { ι := Option (Fin q.val), term := fun i => kin q (neighbor q i) }
+  | n + 2 => { ι := Fin q.val, term := fun i => kin q (lower q (n + 1) i) }
 
 end Hecke
 
 variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
 
-def Batch.act {q : Primes} (b : Batch q) : X → X :=
-  curtain (fun x => ∑ i, hereG q (b.term i) • x)
+def Batch.act {q : Primes} (b : Batch q) : X → X := curtain (fun x => ∑ i, hereG q (b.term i) • x)
 
 lemma Batch.act_eq {q : Primes} (b : Batch q) (x : X) :
     b.act x = ∑ i, hereG q (b.term i) • x :=

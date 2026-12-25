@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Ready
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Primary
@@ -19,8 +21,8 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
 
-structure OK (P : Program C) (v : HV P.D.W P.D.σ) {J : Deck}
-    (p : Ticket (group P.D J)) (t : Time) : Prop where
+structure OK (P : Program C) (v : HV P.D.W P.D.σ) {J : Deck} (p : Ticket (group P.D J)) (t : Time)
+    : Prop where
   valid : p.Valid
   ready : p.Ready
   e (x y) : p.e x y = bill t (fun s => (P.p s).e x y)
@@ -30,8 +32,9 @@ structure OK (P : Program C) (v : HV P.D.W P.D.σ) {J : Deck}
 def holds (P : Program C) (v : HV P.D.W P.D.σ) (l : Lot) (t : Time) : Prop :=
   ∃ (J : Deck) (p : Ticket (group P.D J)), p.lot = l ∧ OK P v p t
 
-variable {P : Program C} {J : Deck} {β : Beta} {G : Guard C} (hG : G.Valid β)
-  (hP : P.Valid β G) {v : HV P.D.W P.D.σ} (hv : v.Valid P.D.r β)
+variable
+  {P : Program C} {J : Deck} {β : Beta} {G : Guard C} (hG : G.Valid β) (hP : P.Valid β G)
+  {v : HV P.D.W P.D.σ} (hv : v.Valid P.D.r β)
 include hG hP hv
 
 variable [C.ProductLength]
@@ -41,7 +44,7 @@ lemma claim {l t} (h : holds P v l t) : P.Claim β G l t := by
   exact ⟨_,p,desk hP.desk hG J, hp.valid, hp.ready, rfl, hp.e,
     fun x => (vh_le _ hP.desk hp.valid hv x).trans (hp.h x), hp.d⟩
 
-variable [C.Ab] [SectionBasic]
+variable [C.Ab] [C11EC.CodeFacts]
 
 lemma start : ∃ l, holds P v l 0 ∧ l.Valid ∧ ∀ i x a, l.g i x a = 0 := by
   let J : Deck := { I := Unit, start := () }
@@ -83,7 +86,7 @@ lemma start : ∃ l, holds P v l 0 ∧ l.Valid ∧ ∀ i x a, l.g i x a = 0 := b
     exact (p.g_smul i 0 x a).trans (by simp)
 
 open Energy Deg in
-omit hG hP hv [SectionBasic] in
+omit hG hP hv [C11EC.CodeFacts] in
 lemma bound {t : Time} {f : Spot → ℝ} {l : Lot} (hl : l.Valid)
     {b : l.ι → Spot} {q : ℝ} {x : EReal} {y : l.ι → EReal}
     (hx : x ≤ bill t f) (hy : ∀ i, y i ≤ ((q^4 * f (b i) : ℝ) : EReal)) :
@@ -93,7 +96,7 @@ lemma bound {t : Time} {f : Spot → ℝ} {l : Lot} (hl : l.Valid)
   rw [mul_left_comm (q^4), EReal.coe_mul]
   exact mul_le_mul_of_nonneg_left (hy i) (EReal.coe_nonneg.mpr (hl.nonneg i))
 
-variable [C.Biexact] [C.PureRects] [C.Compatible KB] [SectionProduct]
+variable [C.Biexact] [C.PureRects]
 
 lemma step (s : Step P J) {t} (h : OK P v s.p t) :
     holds P v s.next.lot (s.p.lot.pay t s.spot s.q) ∧
@@ -127,12 +130,16 @@ lemma step (s : Step P J) {t} (h : OK P v s.p t) :
 end ProdStep
 open ProdStep
 
-public theorem products [SectionBasic] [SectionProduct] : Products where
-  run {C} _ _ _ _ _ _ _ _ _ _ {P G β} hg hp := by
-    obtain ⟨v,hv⟩ := hg.hv hp.desk.raw hp.desk.guard
-    refine ⟨holds P v, ⟨start hg hp hv, ?_⟩, fun _ _ => claim hg hp hv⟩
-    rintro _ t ⟨J,p,rfl,h⟩ m b q _
-    let s : Step P J := ⟨p,m,b,q⟩
-    exact ⟨_,step hg hp hv s h⟩
+public theorem Program.Valid.exists_open [C11EC.CodeFacts]
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
+    [C.ProductLength] [C.Complete] [C.Linear KB]
+    {P : Program C} {G : Guard C} {β}
+    (hp : P.Valid β G) (hg : G.Valid β)
+    : ∃ R, P.menu.Open R ∧ ∀ l t, R l t → P.Claim β G l t := by
+  obtain ⟨v, hv⟩ := hg.hv hp.desk.raw hp.desk.guard
+  refine ⟨holds P v, ⟨start hg hp hv, ?_⟩, fun _ _ => claim hg hp hv⟩
+  rintro _ t ⟨J, p, rfl, h⟩ m b q _
+  let s : Step P J := ⟨p, m, b, q⟩
+  exact ⟨_, step hg hp hv s h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Run
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Exposure
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Lens
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
@@ -25,7 +26,7 @@ the zone dev estimate.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -53,7 +54,7 @@ variable (ν o)
 def Shot (r : Room W G a) (d : Desk) (q : d.I → Cfg G NW)
     (e : o.g.Link) (f : r.limit.N.Arr) (B : D.C.Ob) (P : Pack δ.toStrong L) : Prop :=
   ∃ x j g A, Mount r d e.src f x j ∧ Lit r d q x j g A ∧ Run ν o e x g A B ∧
-    ((∀ i, (q i).IsH) → P.tgt = B ∧ Dive ν o e x g A P)
+    ((∀ i, (q i).IsH) → Dive ν o e x g A P)
 
 variable {ν o}
 variable {e : o.g.Link} {x : NW → W.N.Ob} {P : Pack δ.toStrong L}
@@ -78,12 +79,6 @@ omit [r.Good] in
 theorem Shot.form (h : Shot ν o r d q e f B P) : D.Form B e.tgt :=
   let ⟨_,_,_,_,_,_,rn,_⟩ := h
   ⟨rn.bundle.1, rn.bundle.2⟩
-
-omit [r.Good] in
-theorem Shot.pack_tgt (h : Shot ν o r d q e f B P) (hq : ∀ i, (q i).IsH) :
-    P.tgt = B :=
-  let ⟨_,_,_,_,_,_,_,k⟩ := h
-  (k hq).1
 
 theorem Shot.retag {d' : Desk} (w : d.Iso d') {q : d'.I → Cfg G NW}
     (h : Shot ν o r d (fun i => q (w.anc i)) e f B P) :
@@ -126,10 +121,7 @@ theorem Shot.mul {d₁ d₂ : Desk} (w : Desk.Sum d₁ d₂ d)
     · rfl
     · rw [(m.table _).on.src]; exact (l.exposed _).on.tgt
     · rw [(m'.table _).on.src]; exact (l'.exposed _).on.tgt
-  · intro hq
-    obtain ⟨rfl,b⟩ := k fun _ => hq _
-    obtain ⟨rfl,b'⟩ := k' fun _ => hq _
-    exact ⟨rfl,b.mul b'⟩
+  · exact fun hq => (k fun _ => hq _).mul (k' fun _ => hq _)
 
 namespace Lit
 
@@ -146,33 +138,32 @@ theorem rk_eq (ij) : (W.η.ob (A ij)).rk = len (r.zCut d q ij) := by
   rw [← (l.inside m ij).on.src, ← l.range]
   exact (l.inside m ij).mono.len_eq.symm
 
-variable [r.Seq] (U : Ultrafilter ℕ) [FreeUl U]
+variable (U : Ultrafilter ℕ)
 
 theorem rk :
     Tendsto (fun ij => (W.η.ob (A ij)).rk) (NW.total U) (𝓝 X.rk) := by
   rw [← m.limit.len_core]
-  exact (r.zLen U d q).congr fun ij => (l.rk_eq m ij).symm
+  exact (r.toLen U d q).congr fun ij => (l.rk_eq m ij).symm
 
-omit [r.Good] in
-theorem rk_H (hq : ∀ i, (q i).IsH) (i) :
-    Tendsto (fun j => (W.η.ob (A (i,j))).rk) U (𝓝 (x i).rk) := by
+theorem rk_H [FreeUl U] (hq : ∀ i, (q i).IsH) (i) :
+    Tendsto (fun j => (W.η.ob (A (i, j))).rk) U (𝓝 (x i).rk) := by
   rw [← (m.table i).len_core]
-  exact (r.zLen_H U d hq i).congr fun j => (l.rk_eq m _).symm
+  exact (r.toLen_H U d hq i).congr fun j => (l.rk_eq m _).symm
 
 omit [r.Good] in
-theorem dev :
+theorem dev [r.Moments] :
     Tendsto (fun ij => (W.slope (A ij)).dev 0) (NW.total U) (𝓝 0) := by
-  refine (r.zDev U d m.pos q (y := fun _ => 1) UP.fits_one).congr fun ij => ?_
+  refine (r.toDev U d m.pos q (y := fun _ => 1) UP.fits_one).congr fun ij => ?_
   rw [(l.inside m ij).slope, l.range, Room.zDeg, W.νη.ob_one, Ob.full_one, mul_one, mul_one]
   rfl
 
-theorem adm : Coh.Adm (NW.total U) (fun _ => W) A :=
+theorem adm [r.Moments] : Coh.Adm (NW.total U) (fun _ => W) A :=
   adm_dev (l.rk m U) (l.dev m U) fun ij => (l.exposed ij).bundle
 
 end Lit
 
 omit [r.Good] in
-theorem Shot.neutral [r.Seq] [FreeUl U] (h : Shot ν o r d q e f B P) :
+theorem Shot.neutral [D.Metric] [r.Moments] (h : Shot ν o r d q e f B P) :
     D.Neutral B :=
   let ⟨_,_,_,_,m,l,rn,_⟩ := h
   rn.neutral (l.dev m U)

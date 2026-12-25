@@ -10,7 +10,6 @@ Shift each of the finitely many parts of the band into a single dial.
 Estimate the error to the ideal mesh dot.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 
@@ -20,12 +19,11 @@ namespace Lamp
 variable {I : Band} (L : Lamp I) (p : Nat.Primes) (j : ℤ)
 open scoped Classical
 
-abbrev zoom (p : Nat.Primes) (j : ℤ) : ℝ := (p.val : ℝ)^j
+abbrev zoom (p : Nat.Primes) (j : ℤ) : ℝ := (p.val : ℝ) ^ j
 
 lemma zoom_pos : 0 < zoom p j := zpow_pos (prime_pos p) _
 
-def panel (p : Nat.Primes) (j : ℤ) : Set ℝ :=
-  {r | r / zoom p j ∈ dial p}
+def panel (p : Nat.Primes) (j : ℤ) : Set ℝ := {r | r / zoom p j ∈ dial p}
 
 lemma covers_panel {r} (hr : r ∈ beam I) :
     ∃ j ∈ shifts p I, r ∈ panel p j := by
@@ -41,14 +39,11 @@ lemma covers_panel {r} (hr : r ∈ beam I) :
     exact Ioo_subset_Ico_self hr
   exact ⟨_, h.mem_shifts (Ico_subset_Icc_self hx), hx⟩
 
-def slice (t : ℝ) (n : ℕ) :=
-  (panel p j).indicator (L.depth t n)
+def slice (t : ℝ) (n : ℕ) := (panel p j).indicator (L.depth t n)
 
-def lens (n : ℕ) (r : ℝ) : ℝ :=
-  L.ψ n (zoom p j * r) / zoom p j
+def lens (n : ℕ) (r : ℝ) : ℝ := L.ψ n (zoom p j * r) / zoom p j
 
-def image (t : ℝ) (n : ℕ) : ℝ → ℝ :=
-  (dial p).indicator fun r => Tape.n n * t * L.lens p j n r
+def image (t : ℝ) (n : ℕ) : ℝ → ℝ := (dial p).indicator fun r => Tape.n n * t * L.lens p j n r
 
 lemma radial_slice {t} (ht : 0 ≤ t) (n) : Radial (L.slice p j t n) :=
   (L.radial ht n).indicator ((measurable_id'.div_const _)
@@ -97,8 +92,7 @@ lemma swing_slice (t) (n) (ι) :
 def shadow (p : Nat.Primes) (j : ℤ) (I : Band) (n : ℕ) (r : ℝ) : ℝ :=
   if Active p I (Mesh.snap p n r).r j then r else 0
 
-def blur (n : ℕ) (r : ℝ) : ℝ :=
-  |L.lens p j n r - shadow p j I n r|
+def blur (n : ℕ) (r : ℝ) : ℝ := |L.lens p j n r - shadow p j I n r|
 
 lemma blur_meas (n) : Measurable (L.blur p j n) := by
   have q : MeasurableSet {r | Active p I (Mesh.snap p n r).r j} :=
@@ -162,8 +156,7 @@ lemma blur_loss {t} (ht : 0 ≤ t) :
     have := Tape.n_pos_real n
     field_simp
 
-def fog (t : ℝ) (n : ℕ) (r : ℝ) :=
-  meshLoss p t n + ∑ k ∈ shifts p I, Tape.n n * t * L.blur p k n r
+def fog (t : ℝ) (n : ℕ) (r : ℝ) := meshLoss p t n + ∑ k ∈ shifts p I, Tape.n n * t * L.blur p k n r
 
 lemma fog_loss {t} (ht : 0 ≤ t) : Loss p (L.fog p t) :=
   (mesh_loss p ht).add (Loss.sum (fun k _ => L.blur_loss p k ht))

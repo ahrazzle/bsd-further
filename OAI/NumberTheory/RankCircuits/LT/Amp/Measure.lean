@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Haar
@@ -10,13 +11,13 @@ open Filter Topology
 
 open MeasureTheory
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
-  [MeasurableSpace G] [BorelSpace G]
+variable
+  {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G]
+  [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
 
-variable {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
-  [T2Space H] [LocallyCompactSpace H] [SecondCountableTopology H]
-  [MeasurableSpace H] [BorelSpace H]
+variable
+  {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H] [T2Space H]
+  [LocallyCompactSpace H] [SecondCountableTopology H] [MeasurableSpace H] [BorelSpace H]
 
 set_option linter.unusedSectionVars false
 

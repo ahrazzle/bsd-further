@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pile
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pi
@@ -116,7 +117,7 @@ lemma pile_pi_const (g : Scroll S D) (n : ℕ) :
 
 end Scroll
 
-lemma Hand.val_pi [ScoreAPI] (F : Hand s D) {L : ι → Layout τ}
+lemma Hand.val_pi (F : Hand s D) {L : ι → Layout τ}
     {g : ∀ j, I → Card K D (L j)} (h : ∀ j, Caged S.u (g j)) :
     F.val (fun i => D.pi (fun j => g j i)) = ∑ j, F.val (g j) := by
   have e := congrArg F.price (Scroll.pile_pi (fun j => Scroll.plain (h j)))

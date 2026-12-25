@@ -17,8 +17,8 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 namespace Price
 
@@ -39,17 +39,18 @@ def restrict : Price E (Tariff.cold K) where
     intro X Y _ _ L M A h T
     by_cases z : A = 0
     · have : f ∘ mv A T = 0 := by ext; simp [z]
-      rw [P.val_eq_bot.mpr this]; exact bot_le
+      rw [P.val_eq_bot.mpr this]
+      exact bot_le
     let := Fintype.ofFinite X
     rw [show f ∘ mv A T = mv (A.map f) (f ∘ T) by ext; simp [mv_apply]]
     refine (P.val_mv (h.hom f) _).trans (add_le_add le_rfl ?_)
-    rw [← Tariff.feeOp, ← Tariff.feeOp, Tariff.cold_feeOp z]
+    rw [← Tariff.columnFee, ← Tariff.columnFee, Tariff.cold_feeOp z]
     exact Tariff.cold_feeOp_nonpos _
   direct := by
     intro X I _ _ s L T hs hL hT
     rw [show f ∘ (∑ i, T i) = ∑ i, f ∘ T i by ext; simp]
-    exact P.direct hs hL (fun a ha i j x y r hx hy =>
-      hT a ha i j x y r (by simpa using hx) (by simpa using hy))
+    exact P.direct hs hL
+      (fun a ha i j x y r hx hy => hT a ha i j x y r (by simpa using hx) (by simpa using hy))
   move L a b T := P.move L a b _
 
 end Price

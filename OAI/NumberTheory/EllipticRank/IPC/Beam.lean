@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Observe
 
 @[expose] public section
 noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.EllipticRank.IPC
 open Gems _root_.OAI.NumberTheory.EllipticRank.Inv LEX LEX.Env
@@ -23,8 +22,8 @@ variable {g : Grid} {α β : Shape g}
 
 abbrev left (x : E.Ω → (α.prod β).Label) : E.Ω → α.Label := fun w r => (x w r).1
 abbrev right (x : E.Ω → (α.prod β).Label) : E.Ω → β.Label := fun w r => (x w r).2
-abbrev zip (x : E.Ω → α.Label) (y : E.Ω → β.Label) : E.Ω → (α.prod β).Label :=
-  fun w r => (x w r,y w r)
+abbrev zip (x : E.Ω → α.Label) (y : E.Ω → β.Label) : E.Ω → (α.prod β).Label := fun w r =>
+  (x w r, y w r)
 
 lemma live_left {τ : E.Trace} {A} {x : E.Ω → (α.prod β).Label} (l : τ.Live A x) :
     τ.Live A (left x) := Live.map l (fun z r => (z r).1)
@@ -79,8 +78,8 @@ lemma typed_beam (R : D.Ready) (g : S.Safe) (x : D.Draw a.slots) (m : x.box ⊆ 
 lemma sends_beam {x y : D.Draw a.slots} {π} (t : S.Sends x y π) :
     x.beam a ∘ π.act = y.beam a := sends a.ctx t
 
-def duo (x : D.Draw a.slots) (y : D.Draw b.slots) (d : Disjoint x.box y.box) :
-    D.Draw (a.prod b).slots where
+def duo (x : D.Draw a.slots) (y : D.Draw b.slots) (d : Disjoint x.box y.box)
+    : D.Draw (a.prod b).slots where
   atSlot := Sum.rec x.atSlot y.atSlot
   inj := by
     intro i j h

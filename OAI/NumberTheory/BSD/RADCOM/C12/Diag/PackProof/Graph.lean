@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Price
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
@@ -94,14 +95,11 @@ theorem graph_of_link {fs : ι → W.G.Arr}
   · simp only [Map.cut_graphT]
     exact P.b.d.congr' (iv.mono fun _ h => (int_deg_graph h).symm)
 
-variable [Price.Laws F L]
-
-omit [Pack.Laws F L] in
 theorem graph_price (hf : P.Graph Q f) (hx : P.Price x s) (hy : Q.Price y t) :
     ∃ u v, P.Price (x ⊓ f.comap y) u ∧ Q.Price (f.map x ⊔ y) v ∧ s + t ≤ u + v := by
-  obtain ⟨a,b,pa,pb,h⟩ := hf.price_d.inf_sup (hx.box hy)
-  obtain ⟨u,c,pu,pc,ha⟩ := pa.project
-  obtain ⟨d,v,pd,pv,hb⟩ := pb.project
+  obtain ⟨a,b,pa,pb,h⟩ := price_inf_sup hf.price_d (price_box hx hy)
+  obtain ⟨u,c,pu,pc,ha⟩ := price_project pa
+  obtain ⟨d,v,pd,pv,hb⟩ := price_project pb
   obtain ⟨e1,e2,e3,e4⟩ := Sheet.Arr.graph_box hf.on hx.host hy.host
   rw [e1] at pu
   rw [e2] at pc
@@ -111,7 +109,6 @@ theorem graph_price (hf : P.Graph Q f) (hx : P.Price x s) (hy : Q.Price y t) :
   have hd : d ≤ D.d P.tgt := pd.le.trans (D.deg_full _).le
   exact ⟨_, _, pu, pv, by linarith only [h,ha,hb,hc,hd]⟩
 
-omit [Pack.Laws F L] in
 theorem graph_exchange (hf : P.Graph Q f) (hx : P.Wit x) (hy : Q.Wit y)
     (le : D.deg P.tgt (x ⊓ f.comap y) + D.deg Q.tgt (f.map x ⊔ y) ≤
       D.deg P.tgt x + D.deg Q.tgt y) :
@@ -121,7 +118,7 @@ theorem graph_exchange (hf : P.Graph Q f) (hx : P.Wit x) (hy : Q.Wit y)
 
 theorem Graph.price_map (hf : P.Graph Q f) (hx : P.Price x s) :
     Q.Price (f.map x) (s - D.deg P.tgt (x ⊓ f.ker)) := by
-  obtain ⟨u,v,pu,pv,h⟩ := graph_price hf hx Q.price_bot
+  obtain ⟨u,v,pu,pv,h⟩ := graph_price hf hx (price_bot_pf Q)
   rw [sup_bot_eq] at pv
   rw [add_zero] at h
   exact pv.mono (sub_le_iff_le_add'.mpr (h.trans (add_le_add pu.le le_rfl)))
@@ -136,7 +133,7 @@ theorem Graph.price_map_of_mono (hf : P.Graph Q f) (hx : P.Price x s) (hm : f.Mo
 
 theorem Graph.price_comap (hf : P.Graph Q f) (hy : Q.Price y t) :
     P.Price (f.comap y) (D.d P.tgt + t - D.deg Q.tgt (f.im ⊔ y)) := by
-  obtain ⟨u,v,pu,pv,h⟩ := graph_price hf P.price_full hy
+  obtain ⟨u,v,pu,pv,h⟩ := graph_price hf (price_full_pf P) hy
   rw [inf_eq_right.mpr (by rw [← hf.on.src]; exact f.comap_le_full y)] at pu
   rw [Sheet.Arr.map_full hf.on.src] at pv
   exact pu.mono (sub_le_iff_le_add.mpr (h.trans (add_le_add le_rfl pv.le)))
@@ -218,13 +215,6 @@ theorem neg (hf : P.Linkable Q f) : P.Linkable Q (-f) := by
   filter_upwards [h] with i h
   exact ⟨h.1.neg,h.2.1.neg,by rw [F.g.arr_negT,h.2.2]⟩
 
-theorem smul {K : Type} [Field K] [W.Linear K] [V.Linear K] [D.Linear K]
-    [F.Linear K] [L.Linear K] (hf : P.Linkable Q f) (k : K) : P.Linkable Q (k • f) := by
-  obtain ⟨x,_,a,h⟩ := hf
-  refine ⟨fun i => k • (x i),_,a.smul k,?_⟩
-  filter_upwards [h] with i h
-  exact ⟨h.1.smul k,h.2.1.smul k,by rw [F.g.arr_smulT,h.2.2]⟩
-
 variable [Pack.Laws F L]
 
 theorem graph (hf : P.Linkable Q f) : P.Graph Q f := by
@@ -284,15 +274,6 @@ theorem inr : Q.Linkable (P + Q) (P.base.inr Q.base) := by
   have h := (zero Q P).pair (id Q)
   rwₒ [pair_zero_left,comp_id] at h
   exact h
-
-theorem line_mono [Shifted L] {u v} (le : u ≤ v) :
-    (line F L u).Linkable (line F L v) 1 := by
-  refine ⟨fun _ => 1,fun _ => 1,Map.UPLink.Arr.one,Eventually.of_forall fun _ => ?_⟩
-  have h := W.integral_id W.bundle_one
-  have k := ((V.place none).mono le).toIntegral
-  rw [W.η.ob_one, Ob.id_one] at h
-  rw [((V.place none).isLine u).eta, Ob.id_one] at k
-  exact ⟨h,k,F.g.arr_one⟩
 
 end Linkable
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack
@@ -354,7 +335,7 @@ variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {R S : Pack F L}
-variable [Pack.Laws F L] [Price.Laws F L]
+variable [Pack.Laws F L]
 variable {f g : D.G.Arr}
 
 open Sheet.Arr
@@ -362,7 +343,7 @@ open Sheet.Arr
 omit [Pack.Laws F L] in
 public theorem Price.sup_of_disjoint {x y} {s t} (hx : P.Price x s) (hy : P.Price y t)
     (hd : x ⊓ y = ⊥) : P.Price (x ⊔ y) (s + t) := by
-  obtain ⟨_,_,a,b,h⟩ := hx.inf_sup hy
+  obtain ⟨_,_,a,b,h⟩ := price_inf_sup hx hy
   rw [hd] at a
   exact b.mono (h.trans (add_le_of_nonpos_left (a.le.trans P.bundle.deg_bot.le)))
 
@@ -387,7 +368,7 @@ private theorem graph_mul_id (hf : P.Graph Q f) (R : Pack F L) :
   have pm : ((P + Q)*R).Graph (P*R + Q*R) (P.base.plusMul Q.base R.base) :=
     (((Linkable.fst P Q).mul (Linkable.id R)).pair
       ((Linkable.snd P Q).mul (Linkable.id R))).graph
-  have h := pm.price_map_of_mono (hf.price_d.mul R.price_full) (by wt)
+  have h := pm.price_map_of_mono (price_mul hf.price_d (price_full_pf R)) (by wt)
   rw [Sheet.Arr.graph_mul_id hf.on,len_graph,hf.on.src] at h
   rw [graph_price_iff,base_mul,base_mul,tgt_mul,D.d_mul P.bundle, add_comm (_ * D.d _)]
   exact ⟨hf.on.mul (by wt), h⟩
@@ -446,11 +427,7 @@ public theorem lawsGraph : Graph.Laws F L where
   copair {P Q R f g} hf hg := by
     have h := graph_comp ((Linkable.id R).copair (Linkable.id R)).graph (graph_plus hf hg)
     rwa [copair_plus hf.on.tgt hg.on.tgt,id_comp hf.on.tgt,id_comp hg.on.tgt] at h
-  smul {_ _ _ _ _ _ _ P _ _} hf k := by
-    have h := graph_comp hf ((Linkable.id P).smul k).graph
-    rwa [comp_smul, comp_id hf.on.src] at h
   shift hf u := by
-    simpa only [base_line,Ob.id_one,one_mul,shift] using graph_id_mul (line F L u) hf
-  line_mono le := (Linkable.line_mono le).graph
+    simpa only [base_line_pf,Ob.id_one,one_mul,shift] using graph_id_mul (line F L u) hf
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

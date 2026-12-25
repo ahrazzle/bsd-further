@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Reflect
@@ -9,12 +10,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 open Function
 
-variable {C : Sheet} {V : C.Ob} {I Λ Ξ k : Type} [Fintype I] [DecidableEq I]
-  [Field k] [Algebra k V.End]
+variable
+  {C : Sheet} {V : C.Ob} {I Λ Ξ k : Type} [Fintype I] [DecidableEq I] [Field k] [Algebra k V.End]
 
 /-- Choice at the left coordinate matching j. -/
-def tag (π : Λ → Equiv.Perm I) (t : I → Bool) (j : I) (l : Λ) : Bool :=
-  t ((π l).symm j)
+def tag (π : Λ → Equiv.Perm I) (t : I → Bool) (j : I) (l : Λ) : Bool := t ((π l).symm j)
 
 namespace Probe
 
@@ -43,8 +43,7 @@ variable {P : Probe V I Λ Ξ k} {π : Λ → Equiv.Perm I}
 def sign (b : Bool) : ℤ := cond b 1 (-1)
 
 /-- Accumulated sign sum (s labels still to process; σ normalization factor). -/
-def bias (σ : ℝ) (s : Finset I) (t : I → Bool) : ℝ :=
-  ∑ i ∈ sᶜ, (sign (t i) : ℝ) * σ
+def bias (σ : ℝ) (s : Finset I) (t : I → Bool) : ℝ := ∑ i ∈ sᶜ, (sign (t i) : ℝ) * σ
 
 @[simp] lemma bias_univ (σ : ℝ) (t : I → Bool) : bias σ Finset.univ t = 0 := by simp [bias]
 
@@ -72,8 +71,7 @@ lemma sync_mark (D : Beam P π) {t x} (h : D.Sync ∅ t x) (j) :
   rw [rightMask_empty] at k
   exact k
 
-def Opposite (D E : Beam P π) : Prop :=
-  ∀ i w, (E.f i w).proj = 1 - (D.f i w).proj
+def Opposite (D E : Beam P π) : Prop := ∀ i w, (E.f i w).proj = 1 - (D.f i w).proj
 
 variable {D E : Beam P π}
 
@@ -138,23 +136,26 @@ variable (g : Game P π)
 
 structure Law : Prop where
   opposite : (g.D false).Opposite (g.D true)
-  width (o i) {y} : StableF ((g.D o).mask i).p y →
-    let f := (g.D o).fork i
-    g.W (f.outF false y) + g.W (f.outF true y) = 2 * g.W y
-  step {o s t x i} : g.legal o s t x → i ∈ s →
-    let f := (g.D o).fork i
-    (∀ b, g.legal o (s.erase i) (update t i b) (f.outF b x)) ∧
-    2 * g.score o s t x ≤
-      g.score o (s.erase i) (update t i false) (f.outF false x) +
-      g.score o (s.erase i) (update t i true) (f.outF true x)
-  finish {o t x} : g.legal o ∅ t x → ∀ j,
-    let x' := (P.mark π t j).gradeF x
-    g.legal o ∅ t x' ∧ g.score o ∅ t x ≤ g.score o ∅ t x'
+  width (o i) {y}
+    : StableF ((g.D o).mask i).p y
+      → let f := (g.D o).fork i
+        g.W (f.outF false y) + g.W (f.outF true y) = 2 * g.W y
+  step {o s t x i}
+    : g.legal o s t x → i ∈ s
+      → let f := (g.D o).fork i
+        (∀ b, g.legal o (s.erase i) (update t i b) (f.outF b x))
+          ∧ 2 * g.score o s t x
+            ≤ g.score o (s.erase i) (update t i false) (f.outF false x)
+              + g.score o (s.erase i) (update t i true) (f.outF true x)
+  finish {o t x}
+    : g.legal o ∅ t x
+      → ∀ j,
+        let x' := (P.mark π t j).gradeF x
+        g.legal o ∅ t x' ∧ g.score o ∅ t x ≤ g.score o ∅ t x'
 
 variable (b c σ : ℝ)
 
-private def drift (s : Finset I) (t : I → Bool) :=
-  bias σ s t ^ 2 + s.card * σ ^ 2
+private def drift (s : Finset I) (t : I → Bool) := bias σ s t ^ 2 + s.card * σ ^ 2
 
 private lemma drift_step {s : Finset I} {i} (hi : i ∈ s) (t : I → Bool) :
     drift σ (s.erase i) (update t i false) + drift σ (s.erase i) (update t i true) =
@@ -165,8 +166,8 @@ private lemma drift_step {s : Finset I} {i} (hi : i ∈ s) (t : I → Bool) :
   ring
 
 private def potential (o : Bool) (s : Finset I) (t : I → Bool) (x y : V.Flag) :=
-  g.W y - b * (dist x y ^ 2 + P.disp π x + drift σ s t) +
-    c * (g.score o s t x - (g.D o).forecast σ s t y)
+  g.W y - b * (dist x y ^ 2 + P.disp π x + drift σ s t)
+    + c * (g.score o s t x - (g.D o).forecast σ s t y)
 
 variable {g b c}
 
@@ -245,33 +246,35 @@ private lemma absorb (hb : 0 ≤ b) (hc : 0 ≤ c) (hc' : c ≤ b)
     ((dist x y)^2 + (bias σ ∅ t)^2)/2 * hc' +
     b/2 * (sq_nonneg (bias σ ∅ t))
 
-/-- There is a play with bounded loss, including the bias-times-mean
+/--
+There is a play with bounded loss, including the bias-times-mean
 correction at the end. D is the initial dispersion `P.disp π x`.
-We pay at most `b * ((2 n² + 1) * D + 2)`, n the parity cost. -/
-theorem play [CharZero k] (hg : g.Law) (hb : 0 ≤ b) (hc : 0 ≤ c) (hc' : c ≤ b)
-    (hmass : V.rk = 1) (hσ : (Fintype.card I : ℝ) * σ ^ 2 ≤ 1)
-    (hlip : ∀ x y, g.W y ≤ g.W x + b * dist x y)
+We pay at most `b * ((2 n² + 1) * D + 2)`, n the parity cost.
+-/
+theorem play
+    [CharZero k]
+    (hg : g.Law) (hb : 0 ≤ b) (hc : 0 ≤ c) (hc' : c ≤ b) (hmass : V.rk = 1)
+    (hσ : (Fintype.card I : ℝ) * σ ^ 2 ≤ 1) (hlip : ∀ x y, g.W y ≤ g.W x + b * dist x y)
     {n} (hcost : (g.D false).LowCost n)
     {x} (hseed : P.Seed x)
-    {z : ℝ} (hstart : ∀ o t,
-      g.legal o Finset.univ t x ∧ z ≤ g.score o Finset.univ t x) :
-    ∃ o t x', g.legal o ∅ t x' ∧ (∀ j, StableF (P.mark π t j).p x') ∧
-      g.W x + c * z - b * ((2 * (n:ℝ)^2 + 1) * P.disp π x + 2) ≤
-      g.W x' - b * P.disp π x' + c * (g.score o ∅ t x' - bias σ ∅ t * len x') := by
+    {z : ℝ} (hstart : ∀ o t, g.legal o Finset.univ t x ∧ z ≤ g.score o Finset.univ t x)
+    : ∃ o t x',
+      g.legal o ∅ t x' ∧ (∀ j, StableF (P.mark π t j).p x')
+        ∧ g.W x + c * z - b * ((2 * (n : ℝ) ^ 2 + 1) * P.disp π x + 2)
+          ≤ g.W x' - b * P.disp π x' + c * (g.score o ∅ t x' - bias σ ∅ t * len x') := by
   obtain ⟨y, hy, hdist⟩ := (g.D false).exists_sync hcost hseed
   let t := fun _ : I => false
-  obtain ⟨o, hsync, hf⟩ : ∃ o, (g.D o).Sync Finset.univ t y ∧
-      (g.D o).forecast σ Finset.univ t y ≤ 0 := by
-    rcases le_total ((g.D false).forecast σ Finset.univ t y) 0 with h|h
+  obtain ⟨o, hsync, hf⟩
+      : ∃ o, (g.D o).Sync Finset.univ t y ∧ (g.D o).forecast σ Finset.univ t y ≤ 0 := by
+    rcases le_total ((g.D false).forecast σ Finset.univ t y) 0 with h | h
     · exact ⟨false, hy t, h⟩
-    · exact ⟨true, hg.opposite.sync (hy t),
-        by rwa [hg.opposite.forecast_univ, neg_nonpos]⟩
+    · exact ⟨true, hg.opposite.sync (hy t), by rwa [hg.opposite.forecast_univ, neg_nonpos]⟩
   obtain ⟨hx, hz⟩ := hstart o t
   obtain ⟨t', x', y', hx', hmark, hp⟩ := run σ hg hb hc hx hsync
   refine ⟨o, t', x', hx', hmark, ?_⟩
-  rw [← add_le_add_iff_right (b/2)]
+  rw [← add_le_add_iff_right (b / 2)]
   refine le_trans ?_ (hp.trans (absorb σ hb hc hc' hmass hlip ..))
-  have hd : dist x y ^ 2 ≤ (n:ℝ)^2 * P.disp π x := by
+  have hd : dist x y ^ 2 ≤ (n : ℝ) ^ 2 * P.disp π x := by
     rw [← Real.sq_sqrt (P.disp_nonneg π x), ← mul_pow]
     exact (sq_le_sq₀ dist_nonneg (by positivity)).mpr hdist
   have h := hlip y x

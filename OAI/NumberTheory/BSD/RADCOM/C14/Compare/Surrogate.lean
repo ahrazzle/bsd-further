@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Prism
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
@@ -10,19 +11,23 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Compare
 open OAI.NumberTheory.HeckeWeil.AR Finset
 
-/-- A grid with first-axis packets as prescribed and a cut per label
-(multiple occurrences allowed) on the other axis. -/
-@[expose] public def weft {L Λ ι : Type*} [Lattice L] [OrderBot L]
-    (P : Λ → ℝ → L) (t : ℝ) (s : Finset ι) (g : ι → Λ) (X : ι → L) : L :=
+/--
+A grid with first-axis packets as prescribed and a cut per label
+(multiple occurrences allowed) on the other axis.
+-/
+@[expose]
+public def weft
+    {L Λ ι : Type*} [Lattice L] [OrderBot L]
+    (P : Λ → ℝ → L) (t : ℝ) (s : Finset ι) (g : ι → Λ) (X : ι → L)
+    : L :=
   s.sup fun i => P (g i) t ⊓ X i
 
-variable {L Λ ι ι' : Type*} [ValLat L] [OrderBot L]
-  {hi d w : L} {P Q : Λ → ℝ → L}
-  {s : Finset ι} {g : ι → Λ} {X : ι → L} {s' : Finset ι'} {g' : ι' → Λ} {X' : ι' → L}
-  {t : Finset Λ}
+variable
+  {L Λ ι ι' : Type*} [ValLat L] [OrderBot L]
+  {hi d w : L} {P Q : Λ → ℝ → L} {s : Finset ι} {g : ι → Λ} {X : ι → L} {s' : Finset ι'}
+  {g' : ι' → Λ} {X' : ι' → L} {t : Finset Λ}
 
-private def aux (P : Λ → ℝ → L) (t : Finset Λ) :=
-  t.sup fun i => P i pack
+private def aux (P : Λ → ℝ → L) (t : Finset Λ) := t.sup fun i => P i pack
 
 private lemma tsum (ht : t.card = 20) : (∑ _i ∈ t, pack) = 1 - σ := by
   rw [sum_const, ht, nsmul_eq_mul]
@@ -132,27 +137,25 @@ private lemma small (hz : len (⊥ : L) = 0)
   rw [gap_eq]
   linear_combination hp.cost + hl + hv + lower hz h hp ht
 
-/-- Transfer an inclusion from grids on the surrogate fan `Q` to grids
+/--
+Transfer an inclusion from grids on the surrogate fan `Q` to grids
 on the vertical fan `P`, at the expense of a tiny error and smaller
-vertical depth. -/
+vertical depth.
+-/
 public theorem surrogate
-    (hz : len (⊥ : L) = 0)
-    (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q d)
-    (hw : DFanStable hi 1 P w) (hw' : DFanStable hi 1 Q w)
-    (hxp : ∀ i ∈ s, DFanStable hi 1 P (X i))
-    (hxq : ∀ i ∈ s, DFanStable hi 1 Q (X i))
-    (hxp' : ∀ i ∈ s', DFanStable hi 1 P (X' i))
-    (hxq' : ∀ i ∈ s', DFanStable hi 1 Q (X' i))
-    (he : weft Q σ s g X ⊓ weft Q σ s' g' X' ≤ w) :
-    gap (weft P δ s g X ⊓ weft P δ s' g' X') w ≤ tol * len hi := by
-  obtain ⟨t, ha, ht⟩ := ((s.finite_toSet.image g).union
-    (s'.finite_toSet.image g')).infinite_compl.exists_subset_card_eq 20
+    (hz : len (⊥ : L) = 0) (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q d)
+    (hw : DFanStable hi 1 P w) (hw' : DFanStable hi 1 Q w) (hxp : ∀ i ∈ s, DFanStable hi 1 P (X i))
+    (hxq : ∀ i ∈ s, DFanStable hi 1 Q (X i)) (hxp' : ∀ i ∈ s', DFanStable hi 1 P (X' i))
+    (hxq' : ∀ i ∈ s', DFanStable hi 1 Q (X' i)) (he : weft Q σ s g X ⊓ weft Q σ s' g' X' ≤ w)
+    : gap (weft P δ s g X ⊓ weft P δ s' g' X') w ≤ tol * len hi := by
+  obtain ⟨t, ha, ht⟩ :=
+    ((s.finite_toSet.image g).union (s'.finite_toSet.image g')).infinite_compl.exists_subset_card_eq
+      20
   apply le_of_mul_le_mul_left _ σ_pos
   rw [← gap_aux hz h.right ((stable h hxq _ _).inf (stable h hxq' _ _)) hw' ht]
-  refine (slip
-    (ride h hp hxq ht (fun i hi hm => ha hm (Or.inl ⟨i, hi, rfl⟩)))
-    (ride h hp hxq' ht (fun i hi hm => ha hm (Or.inr ⟨i, hi, rfl⟩)))
-    ?_ (spectator h hp hw hw' ht)).trans ?_
+  refine (slip (ride h hp hxq ht (fun i hi hm => ha hm (Or.inl ⟨i, hi, rfl⟩)))
+    (ride h hp hxq' ht (fun i hi hm => ha hm (Or.inr ⟨i, hi, rfl⟩))) ?_
+    (spectator h hp hw hw' ht)).trans ?_
   · obtain ⟨a, ha⟩ := t.finite_toSet.infinite_compl.nonempty
     have hc := pair h.left ht ha
     rw [← (((stable h.symm hxp g σ).splits hc).symm.inf_sup

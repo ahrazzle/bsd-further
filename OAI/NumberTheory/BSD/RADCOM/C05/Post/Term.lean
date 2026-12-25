@@ -124,10 +124,6 @@ theorem stack_part (s F A i) :
 
 variable {ι : Type} [Fintype ι]
 
-@[simp] theorem X_single (l : Lane C) : l.single.X W = l.X W := rfl
-
-@[simp] theorem X_zero : (0 : Carrier C).X W = fun _ _ _ => 0 := rfl
-
 @[simp] theorem X_plus (d : Carrier C) (s F A) :
     (c ⊞ d).X W s F A = c.X W s F A ⊞ d.X W s F A := rfl
 

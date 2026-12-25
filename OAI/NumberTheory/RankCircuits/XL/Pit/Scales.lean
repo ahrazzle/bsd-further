@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Dust
 public import Mathlib.Algebra.Module.ZMod
@@ -21,8 +22,7 @@ variable (D : Dust p M)
 variable {K : Type} [AddCommGroup K] [Module (F p) K]
 variable {actn : G p → K → K} {P Q : (D.L.H → F p) → Prop}
 
-def Scales (actn : G p → K → K) (v : B →ₗ[F p] K) : Prop :=
-  ∀ g b, v (D.wind g b) = actn g (v b)
+def Scales (actn : G p → K → K) (v : B →ₗ[F p] K) : Prop := ∀ g b, v (D.wind g b) = actn g (v b)
 
 lemma mark (π : D.L.Pin P Q actn) {x} (hx : D.Layer P x) :
     ∃ v : Subtype (D.Scales actn), ∀ b, π.mark (D.ray x b) (v.val b) := by

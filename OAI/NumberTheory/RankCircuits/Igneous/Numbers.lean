@@ -56,16 +56,10 @@ abbrev breadthN : ℕˢ := powerN 500 5
 /-- Signal buffer in ramp/MS marker shear. -/
 @[trop_unfold] abbrev noiseCut : ℝˢ := Q 0 ^ 10
 
-/-- Bound for scores of seeds/ignitions. -/
-@[trop_unfold] abbrev seedCap : ℝˢ := Q 1000
-
 /-- Carrier bit-length in main slots (n). -/
 @[trop_unfold] abbrev pencilWidth : ℝˢ := Q 1000000000
 abbrev pencilWidthN : ℕˢ := QN 1000000000
 theorem pencilWidthN_cast : (pencilWidthN : ℝˢ) = pencilWidth := QN_cast ..
-
-/-- Frame-entry allowance. -/
-@[trop_unfold] abbrev frameCap : ℝˢ := Q 700
 
 /-- Long clock range allowance. -/
 @[trop_unfold] abbrev clockCap : ℝˢ := W ^ 4
@@ -97,7 +91,7 @@ theorem log_gap_lt {x y : ℝˢ} (hx : 0 < x) (hy : 0 < y)
 /-- Ē(i) = exp(U ^ (i+1)). Later sizes grow on the deck-depth base. -/
 def expU (i : ℕ) : ℝˢ := hexp (U ^ (i+1))
 
-/-- Ġ(i) = exp(J ^ (i+1)). -/
+/-- `expJ i = exp(J ^ (i+1))`. -/
 def expJ (i : ℕ) : ℝˢ := hexp (J ^ (i+1))
 
 private theorem rising (x : ℝˢ) (p : 0 < x) (b : 1 ≺ x) (i : ℕ) :

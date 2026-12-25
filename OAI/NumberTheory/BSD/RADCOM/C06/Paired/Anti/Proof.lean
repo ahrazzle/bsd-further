@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Link
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Detector
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.ClashProof
@@ -26,12 +25,12 @@ open SF Coh
 
 namespace Leg
 
-variable {p : Finset Pos} {T : Tower} {W : Coh} [W.Coords] [EvalTheory]
-  {P : GoodSet} [W.RRegular P] {v : VMark T .M W P} {m : Matchup T W Site}
-  {L U : Leg v p m} {K : ℝ} {u w : HMat ℕ}
+variable
+  {p : Finset Pos} {T : Tower} {W : Coh} [W.Coords] [EvalTheory]
+  {P : GoodSet} [W.RRegular P]
+  {v : VMark T .M W P} {m : Matchup T W Site} {L U : Leg v p m} {K : ℝ} {u w : HMat ℕ}
 
-def Route (L : Leg v p m) (u : HMat ℕ) :=
-  u.Width (yAxes p) ∧ L.seat.first ≤ u ∧ u ≤ L.seat.last
+def Route (L : Leg v p m) (u : HMat ℕ) := u.Width (yAxes p) ∧ L.seat.first ≤ u ∧ u ≤ L.seat.last
 
 variable [T.CoreBridge] in
 def glow (L : Leg v p m) := L.seat.signal L.q L.reading
@@ -92,13 +91,14 @@ lemma bill_motion [Pen.Steps]
 end Ready
 end
 
-variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
-  [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory]
-  [LitMult.Arithmetic] [Tower.BaseMultAPI] [Cones.PairedThm.{0,1}]
+variable
+  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI]
+  [WallDetTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI]
   [VMark.PECTheory] [VMark.JointTheory]
 
 namespace Ready
-variable (H : L.Ready K) (beam : Beam (marks p) (arena p) L.reading)
+variable
+  (H : L.Ready K) (beam : Beam (marks p) (arena p) L.reading)
   (low : L.glow ≤ 2 * level * L.seat.vol)
 include H beam low
 
@@ -156,32 +156,40 @@ lemma Duel.lower_bound (d : L.Duel U K)
 
 end Leg
 
-public theorem proveAntiTheory [EvalTheory]
-    [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory]
-    [LitMult.Arithmetic] [Tower.BaseMultAPI] [Cones.PairedThm.{0,1}]
-    [VMark.PECTheory] [VMark.JointTheory] : AntiTheory := by
+public theorem proveAntiTheory
+    [EvalTheory] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory] [LitMult.Arithmetic]
+    [Tower.BaseMultAPI] [VMark.PECTheory] [VMark.JointTheory]
+    : AntiTheory := by
   constructor
   intro T _ _ _ W P _ _ _ _ _ _ _ v p K k k' q σ A sess g g' dub good inert sound sound' fit
-  obtain ⟨y,z,sp,rfl⟩ := fit.split
-  let s : Seat p := ⟨σ,y,z⟩
-  have h : s.OK := ⟨sp,sess.color⟩
-  obtain ⟨d,pos,aligned⟩ := dub.duration g
-  let m : Matchup T W Site :=
-    ⟨q, d, Classical.ofNonempty, k.s • s.middle, k.s • s.last⟩
-  let l : Leg v p m := ⟨s,k,-qi,plusSite⟩
-  let u : Leg v p m := ⟨s,k',qi,minusSite⟩
-  have duel : l.Duel u K :=
-    { lo := ⟨sess, h, g, h.plus_gaussian _, good, pos, rfl, rfl⟩
-      hi := ⟨sess, h, g', h.minus_gaussian _, good, pos,
-        congrArg (· • s.middle) dub.scale.symm, congrArg (· • s.last) dub.scale.symm⟩
-      seat := rfl
-      lower := rfl
-      upper := rfl
-      plus := rfl
-      minus := rfl
-      inert := inert
-      double := dub
-      aligned := aligned }
+  obtain ⟨y, z, sp, rfl⟩ := fit.split
+  let s : Seat p := ⟨σ, y, z⟩
+  have h : s.OK := ⟨sp, sess.color⟩
+  obtain ⟨d, pos, aligned⟩ := dub.duration g
+  let m : Matchup T W Site := ⟨q, d, Classical.ofNonempty, k.s • s.middle, k.s • s.last⟩
+  let l : Leg v p m := ⟨s, k, -qi, plusSite⟩
+  let u : Leg v p m := ⟨s, k', qi, minusSite⟩
+  have duel : l.Duel u K := {
+    lo := ⟨sess, h, g, h.plus_gaussian _, good, pos, rfl, rfl⟩
+    hi := ⟨
+      sess,
+      h,
+      g',
+      h.minus_gaussian _,
+      good,
+      pos,
+      congrArg (· • s.middle) dub.scale.symm,
+      congrArg (· • s.last) dub.scale.symm
+    ⟩
+    seat := rfl
+    lower := rfl
+    upper := rfl
+    plus := rfl
+    minus := rfl
+    inert := inert
+    double := dub
+    aligned := aligned
+  }
   have probe : σ.probe (y + z) = s.last + s.Z 100 := (s.join _ _).symm
   rw [Anti, probe]
   exact duel.lower_bound (sound.pair σ) (sound'.pair σ)

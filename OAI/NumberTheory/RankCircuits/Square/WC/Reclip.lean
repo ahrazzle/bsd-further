@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX HX.Obj
 open scoped HX.Sizes
 
-set_option synthInstance.maxSize 4096
-
 namespace Curve.Bundle
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {W : Curve C H t}
@@ -24,8 +22,6 @@ variable (a b) [C.Compact] {k l : t.Speed}
 /-- Change of normalising constant from `l` (default fastest) to `k`. -/
 def bump (k : t.Speed) (l : t.Speed := t.fast) : G.R :=
   a.clip ⊥ k - a.clip ⊥ l
-
-@[legal] theorem legal_bump : Legal (@bump G _ C _ H t W) := by unfold bump; legal
 
 theorem clip_mono (h : k.rate ≤ l.rate) (U : X.Sub) :
     a.clip U l ≤ a.clip U k := by

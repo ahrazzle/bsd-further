@@ -153,7 +153,6 @@ lemma dist_map_iso (h : S.IsIso f) (x y) :
 
 end Wire
 
-
 section Transport
 variable (e : A = B)
 
@@ -179,7 +178,6 @@ lemma map_transport_inf (x y) :
   P.map_inf (S.transport_iso e) x y
 
 end Transport
-
 
 namespace Move
 

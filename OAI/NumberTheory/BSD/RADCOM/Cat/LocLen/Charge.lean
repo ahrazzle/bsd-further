@@ -21,30 +21,28 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Charge
 
 variable {C : Sheet} {q : C.Charge} {U V : C.Cut}
 
-@[simp] theorem strict_bot (q : C.Charge) : q.Strict ⊥ :=
-  fun _ _ _ hy h => (not_lt_bot (h.trans_le hy)).elim
+@[simp]
+theorem strict_bot (q : C.Charge) : q.Strict ⊥ := fun _ _ _ hy h =>
+  (not_lt_bot (h.trans_le hy)).elim
 
 namespace Strict
 
 theorem of_le (h : q.Strict V) (le : U ≤ V) : q.Strict U :=
   StrictMonoOn.mono h (Iic_subset_Iic.mpr le)
 
-
-theorem mono_lt (h : q.Strict U) {x y : C.Cut} (hy : y ≤ U) (hxy : x < y) :
-    q x < q y :=
+theorem mono_lt (h : q.Strict U) {x y : C.Cut} (hy : y ≤ U) (hxy : x < y) : q x < q y :=
   h (hxy.le.trans hy) hy hxy
 
-theorem mono_le (h : q.Strict U) {x y : C.Cut} (hy : y ≤ U) (hxy : x ≤ y) :
-    q x ≤ q y :=
+theorem mono_le (h : q.Strict U) {x y : C.Cut} (hy : y ≤ U) (hxy : x ≤ y) : q x ≤ q y :=
   StrictMonoOn.monotoneOn h (hxy.trans hy) hy hxy
 
-theorem of_strictMonoOn (h : q.Strict U) (le : U ≤ V)
-    (h' : StrictMonoOn q (Icc U V)) : q.Strict V := by
+theorem of_strictMonoOn (h : q.Strict U) (le : U ≤ V) (h' : StrictMonoOn q (Icc U V))
+    : q.Strict V := by
   intro x hx y hy hxy
   rw [← add_lt_add_iff_right (q U), ← q.val x, ← q.val y]
   have hxs : x ⊔ U ∈ Icc U V := ⟨le_sup_right, sup_le hx le⟩
   have hys : y ⊔ U ∈ Icc U V := ⟨le_sup_right, sup_le hy le⟩
-  rcases (show x ⊓ U ≤ y ⊓ U from inf_le_inf_right _ hxy.le).eq_or_lt with eq|lt
+  rcases (show x ⊓ U ≤ y ⊓ U from inf_le_inf_right _ hxy.le).eq_or_lt with eq | lt
   · rw [eq]
     exact add_lt_add_right (h' hxs hys (sup_lt_sup_of_lt_of_inf_le_inf hxy eq.ge)) _
   · exact add_lt_add_of_lt_of_le (h.mono_lt inf_le_right lt)
@@ -54,8 +52,8 @@ theorem sup (hu : q.Strict U) (hv : q.Strict V) : q.Strict (U ⊔ V) := by
   apply hv.of_strictMonoOn le_sup_right
   intro x hx y hy hxy
   rw [← add_lt_add_iff_left (q U), ← q.val U x, ← q.val U y,
-      show U ⊔ x = U ⊔ V from le_antisymm (sup_le le_sup_left hx.2) (sup_le_sup le_rfl hx.1),
-      show U ⊔ y = U ⊔ V from le_antisymm (sup_le le_sup_left hy.2) (sup_le_sup le_rfl hy.1)]
+    show U ⊔ x = U ⊔ V from le_antisymm (sup_le le_sup_left hx.2) (sup_le_sup le_rfl hx.1),
+    show U ⊔ y = U ⊔ V from le_antisymm (sup_le le_sup_left hy.2) (sup_le_sup le_rfl hy.1)]
   exact add_lt_add_left (hu.mono_lt inf_le_left (inf_strictMonoOn_Icc_sup hx hy hxy)) _
 
 theorem map (hU : q.Strict U) (f : C.Arr) : q.Strict (f.map U) := by
@@ -70,8 +68,8 @@ theorem map (hU : q.Strict U) (f : C.Arr) : q.Strict (f.map U) := by
   have e' := congrArg f.map e
   rwa [f.map_inf_comap, f.map_inf_comap, inf_eq_right.mpr hx, inf_eq_right.mpr hy] at e'
 
-theorem comap_of_ker (hU : q.Strict U) {f : C.Arr} (hf : q.Strict f.ker) :
-    q.Strict (f.comap U) := by
+theorem comap_of_ker (hU : q.Strict U) {f : C.Arr} (hf : q.Strict f.ker)
+    : q.Strict (f.comap U) := by
   apply hf.of_strictMonoOn (f.ker_le_comap _)
   intro x hx y hy hxy
   have hx' := hx.2.trans (f.comap_le_full U)
@@ -114,9 +112,8 @@ theorem CompleteOn.loc (h : q.CompleteOn U) : q.loc.CompleteOn U where
     apply completeSpace_coe_iff_isComplete.mp
     apply Metric.complete_of_cauchySeq_tendsto
     intro a ha
-    obtain ⟨x,hx,h'⟩ := h.complete (fun n => (a n).val.val) (fun n => (a n).2)
-      (Metric.cauchySeq_iff.mp ha)
-    exact ⟨⟨⟨x,loc_local.mpr (h.strict.of_le hx)⟩,hx⟩,
-      tendsto_iff_dist_tendsto_zero.mpr h'⟩
+    obtain ⟨x, hx, h'⟩ :=
+      h.complete (fun n => (a n).val.val) (fun n => (a n).2) (Metric.cauchySeq_iff.mp ha)
+    exact ⟨⟨⟨x, loc_local.mpr (h.strict.of_le hx)⟩, hx⟩, tendsto_iff_dist_tendsto_zero.mpr h'⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Charge

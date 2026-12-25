@@ -46,12 +46,6 @@ lemma center (x : W.scaled c A) : Center x ↔ Center x.val := by
   rw [size_eq, size_eq x, val_ten, mul_pow, mul_pow, mul_left_comm 2,
       mul_right_inj' (pow_ne_zero _ (factor_pos c).ne')]
 
-instance [Curved W] : Curved (W.scaled c) where
-  ambient A := by
-    obtain ⟨X, cat, f, h⟩ := Curved.ambient (W := W) A
-    exact ⟨Rescale c X, inferInstance, fun x => rescale _ (f x.val),
-      Isometry.of_dist_eq fun x y => congrArg (factor c * ·) (h.dist_eq x.val y.val)⟩
-
 instance [CompleteCat W] : CompleteCat (W.scaled c) where
   comparison A := inferInstanceAs (OAI.NumberTheory.Transcendence.Schanuel.CAT.Space (Rescale c (W A)))
   complete A := inferInstanceAs (CompleteSpace (Rescale c (W A)))
@@ -64,7 +58,6 @@ instance : Lat (W.scaled c) where
   act_inf g x y := Rescale.ext (Lat.act_inf g x.val y.val)
   act_shift g x _ := Rescale.ext (Lat.act_shift g x.val _)
   inf_ten x y z := Rescale.ext (Lat.inf_ten x.val y.val z.val)
-  sup_ten x y z := Rescale.ext (Lat.sup_ten x.val y.val z.val)
   shift_ten x _ y := Rescale.ext (Lat.shift_ten x.val _ y.val)
 
 lemma len_eq (x : W.scaled c A) : len x = factor c * len x.val := rfl
@@ -117,8 +110,6 @@ lemma val_stack_only (I : Slots) (i : I) (x u : W.scaled c A) :
 
 instance : Blocks (W.scaled c) where
   stack_inf I _ x y := Rescale.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val))
-  stack_sup I _ x y := Rescale.ext (Blocks.stack_sup I (fun i => (x i).val) (fun i => (y i).val))
-  stack_shift I _ x _ := Rescale.ext (Blocks.stack_shift I (fun i => (x i).val) _)
   dist_stack I _ x y := by
     simp only [dist_eq, val_stack, mul_pow, Blocks.dist_stack, ← Finset.mul_sum, mul_div_assoc]
   stack_const I _ x := Rescale.ext (Blocks.stack_const I x.val)
@@ -129,7 +120,6 @@ instance : Blocks (W.scaled c) where
   mix_id I _ x := Rescale.ext (Blocks.mix_id I x.val)
   mix_trans I _ g h x := Rescale.ext (Blocks.mix_trans I g h x.val)
   mix_inf I _ g x y := Rescale.ext (Blocks.mix_inf I g x.val y.val)
-  mix_shift I _ g x _ := Rescale.ext (Blocks.mix_shift I g x.val _)
   dist_mix I _ g x y := congrArg (factor c * ·) (Blocks.dist_mix I g x.val y.val)
   mix_act I _ _ g e x := Rescale.ext (Blocks.mix_act I g e x.val)
   mix_ten I _ _ g x y := Rescale.ext (Blocks.mix_ten I g x.val y.val)

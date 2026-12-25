@@ -7,7 +7,6 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -20,8 +19,7 @@ variable {K ι : Type} [Field K]
 variable (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v) (p : ι → ℝ)
 
 /-- Weighted sup with weights exp(-p) is at most exp(-t). -/
-def Bound (x : ι → K) (t : ℝ) : Prop :=
-  ∀ i, v (x i) ≤ exp (p i - t)
+def Bound (x : ι → K) (t : ℝ) : Prop := ∀ i, v (x i) ≤ exp (p i - t)
 
 variable {v p}
 
@@ -109,8 +107,7 @@ structure Spin (Γ : Type) where
 variable {v} (s : Spin (ι := ι) v Γ)
 
 /-- Affine constraints specifying lead position. -/
-def Leads (i : ι) (x : ι → K) : Prop :=
-  (s.A *ᵥ x) i = 1 ∧ ∀ j, s.wt j < s.wt i → (s.A *ᵥ x) j = 0
+def Leads (i : ι) (x : ι → K) : Prop := (s.A *ᵥ x) i = 1 ∧ ∀ j, s.wt j < s.wt i → (s.A *ᵥ x) j = 0
 
 lemma leads_col (i : ι) : Leads s i (s.B.col i) := by
   have e (j) : (s.A *ᵥ s.B.col i) j = if j = i then 1 else 0 := by
@@ -118,9 +115,11 @@ lemma leads_col (i : ι) : Leads s i (s.B.col i) := by
     rw [s.inv, Matrix.one_apply]
   exact ⟨by rw [e, ite_eq_left rfl], fun j h => by rw [e, ite_eq_right (ne_of_apply_ne _ h.ne)]⟩
 
-/-- Pivot scores: maximize each outgoing score independently
+/--
+Pivot scores: maximize each outgoing score independently
 (`exists_step`) subject to A*C lower unitriangular and weighted sup
-bounds on columns of C. -/
+bounds on columns of C.
+-/
 structure Step (q : ι → ℝ) (C : Matrix ι ι K) : Prop where
   leads i : Leads s i (C.col i)
   bound i : Bound v p (C.col i) (q i)
@@ -286,27 +285,28 @@ private lemma strict_energy (ne : p ≠ q)
 end Gini
 
 /-- A spin sends the admissible scores to themselves (set-wise inclusion). -/
-def Stable (u : Set (ι → ℝ)) (s : Spin (ι := ι) v Γ) : Prop :=
-  ∀ p q C, Step p s q C → p ∈ u → q ∈ u
+def Stable (u : Set (ι → ℝ)) (s : Spin (ι := ι) v Γ) : Prop := ∀ p q C, Step p s q C → p ∈ u → q ∈ u
 
 include hv in
-/-- We can reach scores jointly fixed by any spins preserving
+/--
+We can reach scores jointly fixed by any spins preserving
 a closed convex admissible set. The key is that pivoting contracts
 at each truncation, hence going halfway strictly decreases Gini-spread
-unless already fixed. -/
-theorem fixed [Nonempty ι] {u : Set (ι → ℝ)} (cl : IsClosed u)
-    (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u) (hp : p ∈ u) :
-    ∃ r ∈ u, ∑ i, r i = ∑ i, p i ∧
-      ∀ {G : Type} [LinearOrder G] (s : Spin (ι := ι) v G),
-        Stable u s → ∃ C, Step r s r C := by
+unless already fixed.
+-/
+theorem fixed
+    [Nonempty ι]
+    {u : Set (ι → ℝ)}
+    (cl : IsClosed u) (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u) (hp : p ∈ u)
+    : ∃ r ∈ u,
+      ∑ i, r i = ∑ i, p i
+        ∧ ∀ {G : Type} [LinearOrder G] (s : Spin (ι := ι) v G), Stable u s → ∃ C, Step r s r C := by
   let a := univ.inf' univ_nonempty p
   let b := univ.sup' univ_nonempty p
-  let U := (Set.Icc (fun _ : ι => a) (fun _ => b) ∩ u) ∩
-    {x | ∑ i, x i = ∑ i, p i}
+  let U := (Set.Icc (fun _ : ι => a) (fun _ => b) ∩ u) ∩ {x | ∑ i, x i = ∑ i, p i}
   have K : IsCompact U :=
     (isCompact_Icc.inter_right cl).inter_right (isClosed_eq (by fun_prop) continuous_const)
-  have pU : p ∈ U := ⟨⟨⟨fun _ => inf'_le _ (mem_univ _),
-    fun _ => le_sup' _ (mem_univ _)⟩, hp⟩, rfl⟩
+  have pU : p ∈ U := ⟨⟨⟨fun _ => inf'_le _ (mem_univ _), fun _ => le_sup' _ (mem_univ _)⟩, hp⟩, rfl⟩
   obtain ⟨r, ⟨⟨⟨al, bu⟩, ru⟩, tot⟩, hr⟩ :=
     K.exists_isMinOn ⟨_, pU⟩ (f := energy) (by unfold energy; fun_prop)
   change ∑ i, r i = ∑ i, p i at tot
@@ -319,7 +319,8 @@ theorem fixed [Nonempty ι] {u : Set (ι → ℝ)} (cl : IsClosed u)
   have qb i : q i ≤ b := by
     by_contra! gt
     apply (h.truncate hv b).not_gt
-    exact sum_lt_sum (fun j _ => by rw [max_eq_right (bu j)]; exact le_max_right ..)
+    exact sum_lt_sum
+      (fun j _ => by rw [max_eq_right (bu j)]; exact le_max_right ..)
       ⟨i, mem_univ _, by rw [max_eq_right (bu i), max_eq_left gt.le]; exact gt⟩
   exfalso
   apply (strict_energy e (h.truncate hv)).not_ge
@@ -328,20 +329,24 @@ theorem fixed [Nonempty ι] {u : Set (ι → ℝ)} (cl : IsClosed u)
   · linarith [al i, h.min a al i]
   · linarith [bu i, qb i]
   · change ∑ i, (r i + q i) / 2 = ∑ i, p i
-    rw [← sum_div, sum_add_distrib, h.total hv, tot]; ring
+    rw [← sum_div, sum_add_distrib, h.total hv, tot]
+    ring
 
 include hv in
-/-- Two-spin lower bound. At fixed scores, first spin ensures
+/--
+Two-spin lower bound. At fixed scores, first spin ensures
 score at o at least average; second spin spreads it to every
-index (less loss e from valuation). -/
-theorem two {u : Set (ι → ℝ)} (cl : IsClosed u)
-    (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u) (hp : p ∈ u)
+index (less loss e from valuation).
+-/
+theorem two
+    {u : Set (ι → ℝ)}
+    (cl : IsClosed u) (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u) (hp : p ∈ u)
     {G : Type} [LinearOrder G]
-    (t : Spin (ι := ι) v G) (st : Stable u s) (tt : Stable u t)
-    (o : ι) (first : ∀ j, s.wt o ≤ s.wt j) (ones : ∀ j, s.A o j = 1)
-    (last : ∀ j, t.wt j ≤ t.wt o)
-    (e : ℝ) (coeff : ∀ j, exp (-e) ≤ v (t.B j o)) :
-    ∃ r ∈ u, ∀ j, (∑ i, p i) / Fintype.card ι - e ≤ r j := by
+    (t : Spin (ι := ι) v G)
+    (st : Stable u s) (tt : Stable u t)
+    (o : ι) (first : ∀ j, s.wt o ≤ s.wt j) (ones : ∀ j, s.A o j = 1) (last : ∀ j, t.wt j ≤ t.wt o)
+    (e : ℝ) (coeff : ∀ j, exp (-e) ≤ v (t.B j o))
+    : ∃ r ∈ u, ∀ j, (∑ i, p i) / Fintype.card ι - e ≤ r j := by
   have : Nonempty ι := ⟨o⟩
   obtain ⟨r, ru, tot, fix⟩ := fixed hv cl mid hp
   obtain ⟨_, h⟩ := fix s st

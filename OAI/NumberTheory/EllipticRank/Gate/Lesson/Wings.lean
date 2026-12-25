@@ -86,7 +86,7 @@ lemma L₀_iff : L₀ s f ↔ On s f :=
 lemma L₀_sub (e : s ⊆ t) (l : L₀ s f) : L₀ t f :=
   L₀_iff.mpr ((L₀_iff.mp l).mono e)
 
-variable {I : Type} {X : I → Type} {x : ∀ i, Station E.C (X i)} (w : E.Batch x)
+variable {I : Type} {X : I → Type} {x : ∀ i, XStation E.C (X i)} (w : E.Batch x)
 
 lemma Hw_batch [Finite I] (h : τ.Good A) (d : Disjoint τ.roots w.roots)
     (l : Lw τ A w.roots f) :
@@ -106,7 +106,7 @@ lemma H₀_batch_rate [Fintype I] :
   · rw [← w.sum_rate]
     simpa using price_roots w.roots 1 none
 
-variable {y : Station E.C G} (z : E.Seat y)
+variable {y : XStation E.C G} (z : E.Seat y)
 
 lemma L₀_mem (m : z.root ∈ s) : L₀ s z.sym :=
   L₀_iff.mpr (z.support m)

@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Reef
 open WeierstrassCurve
 variable {R S : Type*} [CommRing R] [CommRing S]
 
-def slide (x y : R) : VariableChange R := ⟨1,x,0,y⟩
+def slide (x y : R) : VariableChange R := ⟨1, x, 0, y⟩
 
 abbrev move (E : WeierstrassCurve R) (x y : R) := slide x y • E
 

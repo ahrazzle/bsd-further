@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Housing.Ratio
 
 @[expose] public section
 noncomputable section
-open scoped Classical
 namespace OAI.NumberTheory.EllipticRank.Housing
 
 open OAI.NumberTheory.EllipticRank.Wind MeasureTheory Set
@@ -101,72 +100,88 @@ private theorem mass_of_close {ι : Type} [Fintype ι] (K : Sector ι) {a M : �
     exact (h q hq).down.trans_le (angular_lower K.compact.measurableSet
       _ (hp q) (fun _ g => u g))
 
+/-- The logarithmic errors from the density, the d ballast widths and the six
+tag widths add. Each trim fraction must lie between zero and one half. -/
+theorem trimmed_mass (v : e.Valid) {r R V s t : ℝ}
+    (hd : Close (e.s ^ 498) r R) (hV : 0 ≤ V)
+    (hs : s ∈ Icc (0 : ℝ) (1 / 2)) (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
+    Close (e.s ^ 498 + (e.d * (2 * s) + 6 * (2 * t)))
+      (r * ((1 - s) ^ e.d * V * ((1 - t) * e.eps) ^ 6)) (R * (V * e.eps ^ 6)) := by
+  have trim {u : ℝ} (hu : u ∈ Icc (0 : ℝ) (1 / 2)) : Close (2 * u) (1 - u) 1 := by
+    apply Close.of_unit (by linarith only [hu.2])
+    rw [abs_le]
+    constructor <;> linarith only [hu.1]
+  have ballast := ((trim hs).pow e.d).mul_right hV
+  have tags := ((trim ht).mul_right v.eps_pos.le).pow 6
+  simpa only [one_pow, one_mul, Nat.cast_ofNat] using hd.mul (ballast.mul tags)
+
 namespace GoodCell
 
 variable (hx : GoodCell e x) (v : e.Valid)
 include hx v
 
-/-- Tight model mass approximation. -/
-theorem mass_close : Close (e.s^498) (cellSector e x).mass (e.factor * x.payload) := by
+private theorem core_mass_close {s t : ℝ}
+    (hs : s ∈ Icc (0 : ℝ) (1 / 2)) (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
+    Close (e.s ^ 498 + (e.d * (2 * s) + 6 * (2 * t)))
+      (cellSector e (x.core s) t).mass (e.factor * x.payload) := by
+  have hs' := hs.2.trans_lt one_half_lt_one
+  have ht' := ht.2.trans_lt one_half_lt_one
+  have sub := (hx.solid v).core_le v ⟨hs.1, hs'⟩ ⟨ht.1, ht'⟩
   apply mass_of_close
   intro q hq
-  rw [Cell.payload, factor_eq, (hx.solid v).volume v zero_lt_one, sub_zero, one_mul]
-  exact (dens_close v (hx.radius v hq)).mul_right
-    (mul_nonneg (hx.vol_pos v).le (pow_pos v.eps_pos _).le)
+  rw [Cell.payload, factor_eq, ((hx.solid v).core hs').volume v ht']
+  change Close _ (_ * ((x.box.core s).vol * _)) _
+  rw [Rect.core_vol]
+  exact trimmed_mass v (dens_close v (hx.radius v (sub hq))) (hx.vol_pos v).le hs ht
+
+/-- Tight model mass approximation. -/
+theorem mass_close : Close (e.s ^ 498) (cellSector e x).mass (e.factor * x.payload) := by
+  have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) := ⟨le_rfl, by norm_num⟩
+  simpa [Cell.core, Rect.core] using hx.core_mass_close v h0 h0
 
 theorem mass :
     |(cellSector e x).mass - e.factor * x.payload| ≤ e.s^490 * (e.factor * x.payload) :=
   (hx.mass_close v).abs (pow_pos v.s_pos _).le (by housing v) (by housing v)
+
 theorem core_mass {s t : ℝ} (hs : s ∈ Icc (0:ℝ) e.guard) (ht : t ∈ Icc (0:ℝ) e.guard) :
     (1 - e.s^3) * (cellSector e x).mass ≤ (cellSector e (x.core s) t).mass := by
-  have hs' := hs.2.trans_lt v.guard_lt
-  have ht' := ht.2.trans_lt v.guard_lt
-  have hclose :
-      Close (e.s ^ 4) (cellSector e (x.core s) t).mass (e.factor * x.payload) := by
-    apply mass_of_close
-    intro q hq
-    have hc := dens_close v (hx.radius v
-      ((hx.solid v).core_le v ⟨hs.1,hs'⟩ ⟨ht.1,ht'⟩ hq))
-    have tr {t : ℝ} (h : t ∈ Icc (0:ℝ) e.guard) : Close (2 * e.guard) (1-t) 1 :=
-      .of_unit (by housing v) (by cash only [h.1,h.2])
-    rw [Cell.payload, factor_eq, ((hx.solid v).core hs').volume v ht']
-    change Close _ (_ * ((x.box.core s).vol * _)) _
-    rw [Rect.core_vol]
-    have H := hc.mul ((((tr hs).pow e.d).mul_right (hx.vol_pos v).le).mul
-      (((tr ht).mul_right v.eps_pos.le).pow 6))
-    rw [one_pow, one_mul, one_mul] at H
-    exact H.widen (by housing v)
-  exact (((hx.mass_close v).up.trans hclose.down).widen (by housing v)).lower
+  have small : e.guard ≤ 1 / 2 := by housing v
+  have core := hx.core_mass_close v ⟨hs.1, hs.2.trans small⟩ ⟨ht.1, ht.2.trans small⟩
+  have bound := (hx.mass_close v).up.trans core.down
+  exact (bound.widen (by housing v [hs.1, hs.2, ht.1, ht.2])).lower
 
 theorem mass_lower (h : e.M ^ (100000 * e.d) ≤ e.eps⁻¹) :
     e.eps^100 ≤ (cellSector e x).mass := by
-  have powest {a : ℝ} {n : ℕ} (ha : 0 < a) (ham : a ≤ e.M) (hn : n ≤ 100000*e.d) :
-      0 < a^n ∧ a^n ≤ e.eps⁻¹ :=
-    ⟨pow_pos ha _, (pow_le_pow_left₀ ha.le ham _).trans
-      ((pow_le_pow_right₀ (by housing v) hn).trans h)⟩
-  have hplus : e.d+8 ≤ 100000*e.d := by cash [v.d_pos]
-  have hz := powest (hx.z_pos v) hx.z_hi hplus
+  -- Each reciprocal power in the model contributes at least one factor of ε.
+  have reciprocal {a : ℝ} {n : ℕ} (ha : 0 < a) (ham : a ≤ e.M) (hn : n ≤ e.d + 8) :
+      e.eps ≤ (a ^ n)⁻¹ := by
+    have limit : e.d + 8 ≤ 100000 * e.d := by
+      have := v.d_pos
+      omega
+    rw [le_inv_comm₀ v.eps_pos (pow_pos ha n)]
+    exact (pow_le_pow_left₀ ha.le ham n).trans
+      ((pow_le_pow_right₀ (by housing v) (hn.trans limit)).trans h)
   have hw : e.eps ≤ x.box.vol := by
-    have hprod : (e.M^e.d)⁻¹ ≤ x.box.vol := by
-      rw [←inv_pow, ←one_div]
-      simpa [Rect.vol] using
-        Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ => (one_div_pos.mpr v.M_pos).le)
-          (fun i _ => hx.lo i)
-    apply le_trans _ hprod
-    mcash only [v.eps_pos, powest v.M_pos le_rfl (Nat.le_add_right e.d 8 |>.trans hplus)]
-  have hp : e.eps^2 ≤ x.payload := by
-    mcash only [hw,hz,v.eps_pos] unfold [Cell.payload]
-  have hn : e.eps ≤ normalizer (e.d+7) := by
+    apply (reciprocal v.M_pos le_rfl (Nat.le_add_right e.d 8)).trans
+    rw [← inv_pow, ← one_div]
+    simpa [Rect.vol] using
+      Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ => (one_div_pos.mpr v.M_pos).le)
+        (fun i _ => hx.lo i)
+  have hn : e.eps ≤ normalizer (e.d + 7) := by
     apply le_trans _ (normalizer_lower _)
     rw [one_div, inv_pow]
-    have hten := powest (a := 10) (by norm_num) (by housing v) hplus
-    change e.eps ≤ (10^(e.d+8))⁻¹
-    mcash only [hten,v.eps_pos]
+    exact reciprocal (by norm_num) (by housing v) le_rfl
+  have ratio {a b : ℝ} (ha : e.eps ≤ a) (hb : e.eps ≤ b⁻¹) : e.eps ^ 2 ≤ a / b := by
+    rw [sq, div_eq_mul_inv]
+    exact mul_le_mul ha hb v.eps_pos.le (v.eps_pos.le.trans ha)
+  have hp : e.eps ^ 2 ≤ x.payload :=
+    ratio hw (reciprocal (hx.z_pos v) hx.z_hi le_rfl)
   have hf : e.eps^8 ≤ e.factor := by
-    have hr := powest (Real.sqrt_pos.mpr v.d_real_pos) (by housing v) hplus
+    have hr := reciprocal (Real.sqrt_pos.mpr v.d_real_pos) (by housing v) le_rfl
     rw [Env.factor, dens, axis_dim]
-    change e.eps^8 ≤ _ / _ ^ (e.d+8) * _
-    mcash only [hn,hr,v.eps_pos]
+    calc
+      e.eps ^ 8 = e.eps ^ 2 * e.eps ^ 6 := pow_add e.eps 2 6
+      _ ≤ _ := mul_le_mul_of_nonneg_right (ratio hn hr) (pow_nonneg v.eps_pos.le 6)
   apply le_trans _ (hx.mass_close v).down.lower
   housing v [hf,hp]
 

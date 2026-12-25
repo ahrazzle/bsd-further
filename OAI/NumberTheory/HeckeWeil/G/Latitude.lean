@@ -47,11 +47,6 @@ lemma ten_sup (x : W A) (y y' : W B) :
 lemma ten_mono (hx : x ≤ x') (hy : y ≤ y') : x ⊗ᵍ y ≤ x' ⊗ᵍ y' :=
   ((le_ten_iff ..).mpr hx).trans ((le_ten_iff' ..).mpr hy)
 
-lemma ten_shift (x : W A) (y : W B) (s : ℝ) :
-    x ⊗ᵍ shift y s = shift (x ⊗ᵍ y) s := by
-  apply (W.act_isometry (F.swap A B)).injective
-  simp [Lat.act_shift, Lat.shift_ten]
-
 lemma shift_ten_shift (x : W A) (y : W B) (s t : ℝ) :
     shift x s ⊗ᵍ shift y t = shift (x ⊗ᵍ y) (s + t) := by
   rw [ten_shift, Lat.shift_ten, shift_shift]
@@ -59,9 +54,6 @@ lemma shift_ten_shift (x : W A) (y : W B) (s t : ℝ) :
 @[simp] lemma anchor_ten_anchor (s t : ℝ) :
     (anchor s : W A) ⊗ᵍ (anchor t : W B) = anchor (s + t) := by
   simp [anchor, shift_ten_shift]
-
-@[simp] lemma act_anchor (g : A ⟶ᵍ B) (s : ℝ) :
-    g ▷ᵍ (anchor s : W A) = anchor s := by simp [anchor, Lat.act_shift]
 
 @[simp] lemma len_act (g : A ⟶ᵍ B) (x : W A) : len (g ▷ᵍ x) = len x := by
   simpa using pair_act g x (anchor 1)

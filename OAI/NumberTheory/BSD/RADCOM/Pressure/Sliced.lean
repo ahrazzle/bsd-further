@@ -55,9 +55,6 @@ lemma push (hy : D.Reg y) (hlo : s.lo ≤ y) (hhi : y ≤ s.hi) : E.Reg (s.push 
 
 lemma bot : E.Reg ⊥ := (h.reg _).mpr ⟨bot_le,h.lo⟩
 
-lemma full : E.Reg s.obj.full :=
-  (h.reg _).mpr ⟨le_rfl, by rw [h.valid.pull_full]; exact h.hi⟩
-
 end
 
 section Law
@@ -161,16 +158,6 @@ lemma penalize_pull (q : Pens ι C.Cut) :
       h.valid.loss_map_pull bot_le, Pens.loss_bot]
     abel
 
-lemma shift (c : ℝ) : (D.shift c).Sliced s (E.shift c) where
-  valid := h.valid
-  lo := h.lo
-  hi := h.hi
-  reg := h.reg
-  deg {x} hx := by
-    change E.Reg x at hx
-    simp only [Deg.shift, plus, h.deg hx, h.valid.len_pull (h.le hx)]
-    ring
-
 lemma score (hx : E.Reg x) (t : ℝ) :
     E.score t x = D.score t (s.pull x) - D.score t s.lo := by
   simp only [Deg.score, h.deg hx, h.valid.len_pull (h.le hx)]
@@ -215,7 +202,6 @@ lemma cover_le (b : C.Cut) (t : ℝ) :
     (D.restrict (· ∈ Icc s.lo (s.pull b))).ScoreCover
       (E.restrict (· ≤ b)) s.push t t 1 (-D.score t s.lo) := by
   simpa using h.cover_Icc bot_le b t
-
 
 section
 variable (hd : D.Feasible)

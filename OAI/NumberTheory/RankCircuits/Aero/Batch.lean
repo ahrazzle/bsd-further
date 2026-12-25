@@ -9,14 +9,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Trim
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 
 open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 /-- Total request. -/
 def weight (x : Fin n → ℕ) : ℝ := ∑ i, x i
@@ -28,7 +27,6 @@ lemma weight_nn (x : Fin n → ℕ) : 0 ≤ weight x := Finset.sum_nonneg (fun _
 lemma le_weight (x : Fin n → ℕ) (i) : (x i : ℝ) ≤ weight x :=
   Finset.single_le_sum (f:=fun j => (x j:ℝ)) (fun _ _ => Nat.cast_nonneg _) (Finset.mem_univ i)
 
-
 /-- Sequence of requests within the total threshold. -/
 abbrev Batch (n : ℕ) (m : ℝ) := {x : Fin n → ℕ // weight x ≤ max 0 m}
 
@@ -39,23 +37,22 @@ instance (m) : Zero (Batch n m) := ⟨0, by simp⟩
 lemma batch_le {m} (x : Batch n m) (hm : 0 ≤ m) : weight x.1 ≤ m :=
   x.property.trans (max_le hm le_rfl)
 
-
 /-- Requests through threshold. -/
-abbrev Segment (m : ℝ) := Fin (⌊m⌋₊+1)
-
+abbrev Segment (m : ℝ) := Fin (⌊m⌋₊ + 1)
 
 lemma seg_le {m} (hm : 0 ≤ m) (i : Segment m) : (i.val : ℝ) ≤ m :=
   (Nat.le_floor_iff hm).mp (Nat.le_of_lt_succ i.isLt)
 
 noncomputable def readBatch {m m' : ℝ} (h : max 0 m ≤ m') : Batch n m ↪ (Fin n → Segment m') where
-  toFun x i := ⟨x.val i, Nat.lt_succ_iff.mpr (Nat.le_floor ((le_weight _ i).trans (x.property.trans h)))⟩
+  toFun x i :=
+    ⟨x.val i, Nat.lt_succ_iff.mpr (Nat.le_floor ((le_weight _ i).trans (x.property.trans h)))⟩
   inj' _ _ e := Subtype.ext (funext fun i => congrArg Fin.val (congrFun e i))
 
 instance (m) : Finite (Batch n m) := Finite.of_injective _ (readBatch le_rfl).injective
 
-instance : Unique (Batch n 0) := Unique.mk ⟨0⟩ (fun x => Subtype.ext (funext fun i => by
-  simpa using (le_weight x.val i).trans (batch_le x le_rfl)))
-
+instance : Unique (Batch n 0) :=
+  Unique.mk ⟨0⟩ (fun x =>
+    Subtype.ext (funext fun i => by simpa using (le_weight x.val i).trans (batch_le x le_rfl)))
 
 /-- Logarithmic volume. -/
 def mass (X : Type) := Real.log (Nat.card X)
@@ -68,7 +65,6 @@ lemma mass_nn (X) : 0 ≤ mass X := Real.log_natCast_nonneg _
 @[simp] lemma mass_pi {I : Type} [Fintype I] (X : I → Type) [∀ i, Finite (X i)] [∀ i, Nonempty (X i)] :
     mass (∀ i, X i) = ∑ i, mass (X i) := by
   simp [mass,Nat.card_pi,Real.log_prod,Nat.card_pos.ne']
-
 
 lemma mass_inj [Finite α] [Finite β] [Nonempty α] (e : α ↪ β) : mass α ≤ mass β :=
   Real.log_le_log (by exact_mod_cast Nat.card_pos)
@@ -100,4 +96,3 @@ lemma mass_limit {a b : ℝ} {T : ℝ → Type}
 lemma seg_limit {d : ℝ} (hd : 0 ≤ d) :
     Tendsto (fun t : ℝ => mass (Segment (d*t)) / t) atTop (𝓝 0) :=
   mass_limit (a:=1) (b:=_) (fun _ h => by rw [one_mul]; exact mass_segment hd h)
-

@@ -22,7 +22,6 @@ via an integral arrow. Then:
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Masks
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
-open scoped Classical
 
 variable {W : Coh} {G : QGroup} {L : Weaver W G} {I J : Type}
 variable [W.Core] {R : Rotor W G} {T : Kernel W G} {n : ℕ}
@@ -116,7 +115,7 @@ private lemma swap_bigger {A B H : W.G.Ob} (h : H.Apart A) :
   rwₒ [swap_mul_right, h.symm.swap, ← id_mul, h.symm.commute.eq,
     mul_assoc, comp_id]
 
-lemma net_diag [C08.AlgebraTheory] (he : ∀ i, W.Reg v.obj (E i)) :
+lemma net_diag (he : ∀ i, W.Reg v.obj (E i)) :
     (a.net v M E).diag T (host T.obj) (a.profiles v) = a.augmented v M E := by
   unfold KNet.diag augmented
   rw [meets_sum]

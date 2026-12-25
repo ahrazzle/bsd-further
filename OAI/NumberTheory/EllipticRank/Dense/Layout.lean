@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Shrink
 public import OAI.NumberTheory.RankCircuits.Glaze.Trim
@@ -6,11 +7,9 @@ public import OAI.NumberTheory.RankCircuits.Glaze.Trim
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.HX.Dense
 open NSA Growth Glaze Matrix
 open scoped Classical
-set_option synthInstance.maxSize 4096
 
 /-- Partial permutation widget. -/
 structure Mic (I : Type) where
@@ -61,8 +60,10 @@ lemma mat_guard' : Guard 0 (pushZ m.matᵀ) := by
 
 end Mic
 
-/-- Label the coordinates by sector (false for primary) and word of `k` bits; primary sector
-full. -/
+/--
+Label the coordinates by sector (false for primary) and word of `k` bits; primary sector
+full.
+-/
 structure Layout (I : Type) (k : ℕ) where
   side : I → Bool
   code : I → List Bool
@@ -115,11 +116,16 @@ lemma low_succ {d} (hd : d < k) (i) :
   unfold low tone
   rw [List.take_succ_eq_append_getElem h,List.getElem?_eq_getElem h,List.reverse_append]; rfl
 
-/-- Use `A` as matrix on the low `d` bits, primary sector only, copied for each high-bit
-string. -/
-def run (d : ℕ) (A : Letter) : Matrix I I ℤ := .of fun i j =>
-  if l.side i = false ∧ l.side j = false ∧ l.high d i = l.high d j
-  then A (l.low d i) (l.low d j) else 0
+/--
+Use `A` as matrix on the low `d` bits, primary sector only, copied for each high-bit
+string.
+-/
+def run (d : ℕ) (A : Letter) : Matrix I I ℤ :=
+  .of fun i j =>
+    if l.side i = false ∧ l.side j = false ∧ l.high d i = l.high d j then
+      A (l.low d i) (l.low d j)
+    else
+      0
 
 lemma run_add (d) (A B) : l.run d (A+B) = l.run d A + l.run d B := by
   ext; simp [run]; split <;> simp
@@ -131,8 +137,8 @@ lemma run_smul (d) (x : ℤ) (A) : l.run d (x • A) = x • l.run d A := by
 def endMic (s : Bool) : Mic I where
   picks i := l.side i = s
   point i := l.find (l.code i)
-  inj {i j} hi hj eq := l.inj (hi.trans hj.symm) (by
-    rw [← (l.found _ (l.len i)).2, eq, (l.found _ (l.len j)).2])
+  inj {i j} hi hj eq :=
+    l.inj (hi.trans hj.symm) (by rw [← (l.found _ (l.len i)).2, eq, (l.found _ (l.len j)).2])
 
 lemma run_zero (A) :
     l.run 0 A = (A [] []) • (l.endMic false).mat := by
@@ -153,14 +159,14 @@ def flipMic (d : ℕ) (s a : Bool) : Mic I where
     apply l.inj (hi.1.trans hj.1.symm)
     have g u : ((l.code u).set d a).length = k := by simp [l.len]
     have e : (l.code i).set d a = (l.code j).set d a := by
-      rw [← (l.found _ (g i)).2,eq,(l.found _ (g j)).2]
+      rw [← (l.found _ (g i)).2, eq, (l.found _ (g j)).2]
     have b u (hu : l.tone d u = s) : ((l.code u).set d a).set d s = l.code u := by
       rw [List.set_set]
       rcases lt_or_ge d (l.code u).length with h | h
-      · rw [← hu,tone,List.getElem?_eq_getElem h]
+      · rw [← hu, tone, List.getElem?_eq_getElem h]
         exact List.set_getElem_self h
       · rw [List.set_eq_of_length_le h]
-    rw [← b i hi.2,e,b j hj.2]
+    rw [← b i hi.2, e, b j hj.2]
 
 lemma flipped {d} (hd : d < k) (s a) (i) :
     let j := (l.flipMic d s a).point i
@@ -200,8 +206,7 @@ lemma input_eq (i) : l.input (l.side i) (l.code i).reverse = i := by
   · exact l.inj h.choose_spec.1 (h.choose_spec.2.trans (by simp))
   · exact (h ⟨i,rfl,by simp⟩).elim
 
-def spanLetter (M : Matrix I I ℤ) (s t : Bool) : Letter :=
-  fun u v => M (l.input s u) (l.input t v)
+def spanLetter (M : Matrix I I ℤ) (s t : Bool) : Letter := fun u v => M (l.input s u) (l.input t v)
 
 /-- Compose arbitrary matrix from the letters of its four sector blocks. -/
 lemma span (M : Matrix I I ℤ) :

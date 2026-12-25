@@ -12,8 +12,6 @@ open T OAI.NumberTheory.Transcendence.Tensor Filter Topology Real MeasureTheory
 variable {R : Type}
 variable (v : Studio R)
 
-variable [WidthRules]
-
 lemma w_min (J) : J ≤ v.w J := by
   calc
     J ≤ |J| := le_abs_self J
@@ -38,7 +36,6 @@ lemma ratio : Tendsto (fun J => J / v.w J) atTop (𝓝 1) := by
   · filter_upwards [eventually_gt_atTop 0] with J hj
     exact (div_le_one (hj.trans_le (v.w_min J))).mpr (v.w_min J)
 
-omit [WidthRules] in
 private lemma slope {w : ℝ} (hw : 0 < w) (x y : ℝ) :
     rexp (y / w) * (x - y) ≤ w * (rexp (x / w) - rexp (y / w)) := by
   rw [← div_le_iff₀' hw, mul_div_assoc, sub_div]
@@ -69,8 +66,7 @@ variable [Nonempty R]
 def fieldTest (x y) := signal x v.B - signal y (-v.B)
 
 /-- Comparison integral. -/
-def readout (x y) :=
-  rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose 0
+def readout (x y) := rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose
 
 lemma throw_limit [Finite R] (x y) :
     Tendsto (fun J =>
@@ -78,20 +74,19 @@ lemma throw_limit [Finite R] (x y) :
       (𝓝 (v.ν * (v.readout x y + 12 * rexp v.Rlog * v.W))) := by
   have ang z c l :
       Tendsto (fun J => amount (R := R) z J (v.t J + c) + l - J * v.Rlog) atTop
-        (𝓝 (v.d * (∫ a in v.cut, signal z c a ∂bose 0) + l)) :=
+        (𝓝 (v.d * (∫ a in v.cut, signal z c a ∂bose) + l)) :=
     ((v.amount_limit z c).add_const l).congr fun J => by ring
   unfold throw
   convert v.slopes (ang x v.B v.toll) (ang y (-v.B) (-v.toll)) using 2
   unfold readout toll fieldTest
   have e : v.ν * rexp (v.Rlog + v.δ) = v.d * rexp v.Rlog := by
     rw [← v.density, mul_assoc, ← exp_add]; ring_nf
-  simp only [PL.sub_apply]
-  rw [integral_sub (v.integrableOn_cut _) (v.integrableOn_cut _), mul_add,
+  simp only [Pi.sub_apply]
+  rw [integral_sub (v.integrableOn_cut _ _) (v.integrableOn_cut _ _), mul_add,
      ← mul_assoc, e]
   ring
 
 variable [Fintype R]
-variable [Law.VolRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 /-- Switch volume. -/
@@ -108,7 +103,7 @@ lemma catch_limit (x y : Plane) (k l : ℝ) :
     unfold t δ L d; ring
   exact v.slopes (h x k) (h y l)
 
-lemma range [SaleAPI] [Price.ScoreRules]
+lemma range
     (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
     V (R := R) P x - V (R := R) P y + 2 * (v.B - v.b) ≤ v.readout x y + 12 * rexp v.Rlog * v.W := by
   have lim := le_of_tendsto_of_tendsto (v.catch_limit P x y (v.B - v.b) (-v.B - -v.b))

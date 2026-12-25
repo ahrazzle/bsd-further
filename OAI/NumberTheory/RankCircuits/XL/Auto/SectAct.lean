@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Duo
@@ -20,11 +21,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 namespace Sect
 
@@ -37,8 +36,7 @@ variable (χ : B →* UnitHat) (X : Type*) [MulAction QG X] [MulAction (Duo χ) 
 /-- Compatibility needed for descent. -/
 structure Linked : Prop where
   rat : ∀ γ (x : X), Duo.rat χ γ • x = γ • x
-  base_one : ∀ (a : Duo χ), a.base = 1 → ∀ (s : Sect X) g,
-    s (a.ga * g) = a • s g
+  base_one : ∀ (a : Duo χ), a.base = 1 → ∀ (s : Sect X) g, s (a.ga * g) = a • s g
 
 end
 
@@ -92,10 +90,11 @@ lemma Linked.congr (h : Linked χ X) {a b : Duo χ} (e : a.base = b.base)
 
 def pull (h : Linked χ X) (a : Duo χ) (s : Sect X) : Sect X where
   toFun g := a • s (a.ga⁻¹ * g)
-  smooth := s.smooth.mono (by
-    intro u hu g
-    rw [← mul_assoc]
-    exact congrArg (a • ·) (hu _))
+  smooth :=
+    s.smooth.mono (by
+      intro u hu g
+      rw [← mul_assoc]
+      exact congrArg (a • ·) (hu _))
   equivariance γ g := by
     have e : a.base = (Duo.rat χ γ * a).base := by simp
     rw [h.congr e, mul_smul, h.rat, Duo.mul_ga, Duo.rat_ga]
@@ -103,9 +102,10 @@ def pull (h : Linked χ X) (a : Duo χ) (s : Sect X) : Sect X where
 
 end
 
-variable (R : Type*) [Semiring R] (χ : B →* UnitHat) (X : Type*)
-    [AddCommGroup X] [DistribMulAction QG X] [DistribMulAction (Duo χ) X]
-    [Module R X] [SMulCommClass QG R X] [SMulCommClass (Duo χ) R X]
+variable
+  (R : Type*) [Semiring R]
+  (χ : B →* UnitHat) (X : Type*) [AddCommGroup X] [DistribMulAction QG X]
+  [DistribMulAction (Duo χ) X] [Module R X] [SMulCommClass QG R X] [SMulCommClass (Duo χ) R X]
 
 def pullL (h : Linked χ X) (a : Duo χ) : Module.End R (Sect X) where
   toFun := pull h a
@@ -118,8 +118,8 @@ lemma pullL_apply (h : Linked χ X) (a : Duo χ) (s : Sect X) (g : GA) :
 def pullHom (h : Linked χ X) : Duo χ →* Module.End R (Sect X) where
   toFun := pullL R χ X h
   map_one' := LinearMap.ext fun s => Sect.ext fun g => by simp [pullL_apply]
-  map_mul' _ _ := LinearMap.ext fun s => Sect.ext fun g => by
-    simp [pullL_apply,mul_smul,mul_assoc]
+  map_mul' _ _ :=
+    LinearMap.ext fun s => Sect.ext fun g => by simp [pullL_apply, mul_smul, mul_assoc]
 
 open scoped Classical in
 /-- Action on sections; trivial if not linked. -/

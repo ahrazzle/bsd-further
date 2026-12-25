@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Rod.Resonance
@@ -6,11 +7,10 @@ public import OAI.NumberTheory.RankCircuits.Pas.Rod.Resonance
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 
 namespace Assembly.Cab
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} (F : Cab z) (K : Deck z p X)
 
 
@@ -158,7 +158,6 @@ lemma hum_neg (hi : i < 8) (j) (hb : g.Fits b) :
 
 end
 
-omit [PlaceAPI] in
 private lemma swap {s t : X.Aut} (e : Commute s t) (Z : X.Flag) :
     s • t • Z = t • s • Z := by rw [← mul_smul,e.eq,mul_smul]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Aggregate
 
@@ -14,13 +15,13 @@ open scoped Classical
 
 variable {m p : ℕ} {I J : Type} [Fintype I] [Fintype J]
 
-/-- The same two guarantees follow the coefficients all the way up to
-the public cut: exact weighted sum, and two-phase balance. -/
-structure Contract (c : Scale) (mass : ℕ) (score : I → Score m p)
-    (f : I → ℚ) (x : ℚ) : Prop where
+/--
+The same two guarantees follow the coefficients all the way up to
+the public cut: exact weighted sum, and two-phase balance.
+-/
+structure Contract (c : Scale) (mass : ℕ) (score : I → Score m p) (f : I → ℚ) (x : ℚ) : Prop where
   total : ∑ i, 2 ^ (score i).exp.val * f i = x
-  balance : Twin c mass (fun i => (score i).meter)
-    (fun i => 2 ^ (score i).exp.val * f i)
+  balance : Twin c mass (fun i => (score i).meter) (fun i => 2 ^ (score i).exp.val * f i)
 
 namespace Contract
 

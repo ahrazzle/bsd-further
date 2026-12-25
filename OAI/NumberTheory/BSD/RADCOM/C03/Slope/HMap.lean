@@ -13,7 +13,6 @@ needed.
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR
-open scoped DistRank
 
 variable {L M : Type*} {D : Deg L ℝ} {E : Deg M ℝ} {f : L → M} {x : L} {t : ℝ}
 
@@ -37,8 +36,7 @@ theorem score (hx : D.Reg x) (t : ℝ) : E.score t (f x) = D.score t x := by
 theorem opt_iff (hx : D.Reg x) : E.Opt t (f x) ↔ D.Opt t x := by
   rw [Opt, Opt, and_iff_right (h.reg hx), and_iff_right hx, h.score hx, h.H]
 
-theorem opt (hx : D.Opt t x) : E.Opt t (f x) :=
-  (h.opt_iff hx.1).mpr hx
+theorem opt (hx : D.Opt t x) : E.Opt t (f x) := (h.opt_iff hx.1).mpr hx
 
 end
 
@@ -47,14 +45,6 @@ variable [ValLat M] [OrderBot M] [LenZero M] [MetricSpace M] [DistRank M] [IicCo
 
 variable (h : D.HMap E f) (hd : D.ClosedLaw) (he : E.ClosedLaw)
 include h hd he
-
-theorem hi (t : ℝ) : E.hi t = f (D.hi t) := by
-  symm
-  refine eq_of_len_eq (he.le_hi (h.opt (hd.hi_opt t))) ?_
-  rw [h.length (hd.hi_reg t)]
-  have lim := he.H_secant_left t
-  rw [h.H] at lim
-  exact tendsto_nhds_unique (hd.H_secant_left t) lim
 
 end HMap
 end OAI.NumberTheory.BSD.RADCOM.Deg

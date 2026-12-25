@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Balance
@@ -132,15 +133,5 @@ def Offers (M : Market) (D : Type) [Fintype D] (N L H B : ℕ) : Prop :=
   ∀ (r : Request M.S D) (w b : ℕ),
     N * r.mass ≤ w → B * r.mass ≤ b →
     ∃ F : Form M.S M.A r.width w b, Sound M r N L H B F
-
-/--
-N chosen structurally before demand index type (important since
-the number of demands can depend on pack size) and before accuracy.
-Can pad capacities arbitrarily.
--/
-class API : Prop where
-  stamps (M : Market) : ∃ N, 0 < N ∧
-    ∀ (D : Type) [Fintype D] (L H : ℕ), 0 < L → 0 < H →
-      ∃ B, 0 < B ∧ Offers M D N L H B
 
 end OAI.NumberTheory.HeckeWeil.Flats.Stamp

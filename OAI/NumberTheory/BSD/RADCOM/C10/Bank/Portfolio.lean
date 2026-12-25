@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Portfolio
 public import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
@@ -66,15 +67,6 @@ theorem Sim.words {u v : Fat X Y} (h : u.Sim v) :
   rwₒ [comp_assoc,id_ten,zip_nat I (id_on X) hi,
     ← comp_assoc,words_zip,words_zip,ten_comp_ten,e]
 
-theorem words_refl (X : S.Ob) : (refl X).words I = refl t[X:I] := by
-  apply Fat.ext
-  · simp [words_W,refl_W]
-  · apply (zip_epi I X (refl X).W).cancel (by wt) ?_
-    · rw [words_zip,refl_f,refl_f,refl_W,unzipTen_one_right]
-      rwₒ [id_comp,id_ten]
-    · rw [refl_f,refl_W]
-      wt
-
 theorem words_trans (u : Fat X Y) (v : Fat Y Z) :
     ((u.trans v).words I).Sim ((u.words I).trans (v.words I)) := by
   refine ⟨z[u.W,v.W:I], by rw [trans_W,words_W,trans_W]; wt, by wt, ?_⟩
@@ -132,11 +124,6 @@ def whisk (u : Fat X Y) (U : S.Ob) : Fat (X * U) (Y * U) where
 theorem whisk_f (u : Fat X Y) (U : S.Ob) :
     (u.whisk U).f = u.f * U.id ⊚ slide X U u.W := rfl
 
-theorem whisk_refl (X U : S.Ob) : (refl X).whisk U = refl (X * U) := by
-  apply Fat.ext
-  · rfl
-  · rwₒ [whisk_f,refl_W,refl_f,refl_f,slide,swap_one_right,← id_mul,comp_id]
-
 theorem whisk_trans (u : Fat X Y) (v : Fat Y Z) (U : S.Ob) :
     (u.trans v).whisk U = (u.whisk U).trans (v.whisk U) := by
   apply Fat.ext
@@ -180,9 +167,6 @@ def letter (u : Fat X Y) (U : S.Ob) : Fat (X.letter I U) (Y.letter I U) :=
 
 theorem letter_f (u : Fat X Y) (U : S.Ob) :
     (u.letter I U).f = (u.words I).f * U.id ⊚ slide t[X:I] U t[u.W:I] := rfl
-
-theorem letter_refl (X U : S.Ob) : (refl X).letter I U = refl (X.letter I U) := by
-  unfold letter; rw [words_refl,whisk_refl]; rfl
 
 theorem letter_trans (u : Fat X Y) (v : Fat Y Z) (U : S.Ob) :
     ((u.trans v).letter I U).Sim ((u.letter I U).trans (v.letter I U)) := by
@@ -353,14 +337,6 @@ def grow (h : p ≤ q) : Fat (P.obj p) (P.obj q) where
   f_on := by simpa only [Finset.union_sdiff_of_subset h] using gP.mul_on p (q \ p)
   f_iso := gP.mul_iso disjoint_sdiff_self_right
 
-theorem grow_refl (p) : (grow gP (le_refl p)).Sim (.refl _) := by
-  symm
-  refine ⟨P.unit,?_,gP.unit_iso,?_⟩
-  · simp only [grow,Fat.refl_W,Finset.sdiff_self]
-    exact gP.unit_on
-  · simp only [grow,Finset.sdiff_self]
-    exact gP.mul_unit p
-
 theorem grow_trans (h : p ≤ q) (k : q ≤ r) :
     ((grow gP h).trans (grow gP k)).Sim (grow gP (h.trans k)) := by
   have d : Disjoint q (r \ q) := disjoint_sdiff_self_right
@@ -404,12 +380,12 @@ theorem divides (W : s.N.Ob) (C : Type) [Fintype C] [Nonempty C] :
   have a := Nonempty.intro w
   simpa using a
 
-structure Tag (s : Kit) where
+public structure Tag (s : Kit) where
   obj : s.N.Ob
   pos : 0 < obj.rk
   stamp : ℕ
 
-abbrev Idx (s : Kit) := Geo.Tower.Idx × Finset (Tag s)
+public abbrev Idx (s : Kit) := Geo.Tower.Idx × Finset (Tag s)
 abbrev bank (s : Kit) := Weave.of (@Tag.obj s)
 
 open scoped Classical
@@ -425,7 +401,7 @@ def bankStep {p q : Finset (Tag s)} (h : p ≤ q) :
     Fat ((bank s).obj p) ((bank s).obj q) :=
   grow (Weave.of_good _) h
 
-def portfolio (s : Kit) (t : Geo.Tower Ω) : Portfolio s Ω (Idx s) where
+public def portfolio (s : Kit) (t : Geo.Tower Ω) : Portfolio s Ω (Idx s) where
   prog := prog t
   step h := step (bankStep h.2) (t.ext h.1)
 
@@ -443,14 +419,8 @@ theorem fresh (p : Finset (Tag s)) (W : s.N.Ob) (pos : 0 < W.rk) :
   simp only [bankStep,grow,e,Weave.of_obj, Finset.ten_singleton]
   rfl
 
-theorem law (s : Kit) (t : Geo.Tower Ω) : (portfolio s t).Law where
+public theorem law (s : Kit) (t : Geo.Tower Ω) : (portfolio s t).Law where
   natural {i j} h := natural (g := prog t i) (g' := prog t j) (bankStep h.2) (t.ext h.1)
-  refl {C _} _ _ a Y i := by
-    constructor
-    · exact congrArg (fun x => x.word a) (t.ext_refl i.1)
-    · have h := (grow_refl (Weave.of_good Tag.obj) i.2).letter C Y
-      rw [Fat.letter_refl] at h
-      exact h
   trans {C _} _ _ a Y _ _ _ h k := by
     constructor
     · exact congrArg (fun x => x.word a) (t.ext_trans h.1 k.1)
@@ -476,19 +446,13 @@ theorem prog_ext {g g' : Prog s Ω} (h : g.geo = g'.geo) (k : g.Cf = g'.Cf) : g 
     rw [g.wt_eq,g'.wt_eq,k]
   cases g; cases g'; cases h; cases k; cases w; rfl
 
+/-- The amplifier bank realizes the prescribed program at the root of its tower. -/
+public theorem atRoot (g : Prog s Ω) (t : Geo.Tower Ω) (h : t.site ⊥ = g.geo) :
+    ∃ i, (portfolio s t).prog i = g := by
+  let a : Tag s := ⟨g.Cf, g.pos, 0⟩
+  refine ⟨(⊥, {a}), prog_ext h ?_⟩
+  change (bank s).obj {a} = g.Cf
+  rw [bank, Weave.of_obj, Finset.ten_singleton]
+
 end Bank
-
-open Bank in
-/-- Geometry towers plus a universal amplifier bank. -/
-public theorem hasPortfolios [Geo.HasTowers] : HasPortfolios where
-  exists_portfolios s := by
-    classical
-    refine ⟨Idx s,inferInstance,inferInstance,inferInstance,?_⟩
-    intro Ω g
-    obtain ⟨t,h⟩ := Geo.HasTowers.exists_tower g.geo
-    let a : Tag s := ⟨g.Cf,g.pos,0⟩
-    refine ⟨portfolio s t,law s t,(⊥,{a}),prog_ext h ?_⟩
-    change (bank s).obj {a} = g.Cf
-    rw [bank,Weave.of_obj,Finset.ten_singleton]
-
 end OAI.NumberTheory.BSD.RADCOM.C10

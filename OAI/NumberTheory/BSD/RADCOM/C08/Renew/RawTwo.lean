@@ -18,8 +18,6 @@ using the put `Renew.hiLaw` of that endpoint.
 
 public section
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 open OAI.NumberTheory.BSD.RADCOM Sheet OAI.NumberTheory.HeckeWeil.AR Coh Renew PhaseRF
 
@@ -157,7 +155,7 @@ end Sheet.Slice.Over
 
 namespace PhaseRF.Ready
 variable [EvalTheory] [W.Here] [W.Scaled] [W.TorComplete]
-    [InputThm] [KernelTheory] [PrSlotTheory] [C08.SectionTheory] [HatTheory]
+    [InputThm] [KernelTheory] [PrSlotTheory] [HatTheory]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)

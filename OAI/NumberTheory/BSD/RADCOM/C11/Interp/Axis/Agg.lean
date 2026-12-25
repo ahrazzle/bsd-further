@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Matrix.Diagonal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Tuple
@@ -18,7 +19,6 @@ open Sheet
 open scoped Classical
 
 variable {I J Λ : Type} {D : Sheet} {W : D.Ob}
-
 
 def Agg (sel : Selector W.End Λ) (K : Λ → Finset I → D.Cut) (x : I → W.End) : Prop :=
   ∀ t, OpTuple sel (K t) t (fun i => sel {t} * x i)

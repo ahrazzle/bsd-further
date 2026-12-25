@@ -12,7 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -28,16 +27,18 @@ namespace GA
 open scoped Classical in
 /-- Keep specified components; replace others with 1. -/
 def keep (S : Set Primes) : GA →* GA where
-  toFun g := GA.of (fun q => if q ∈ S then evG q g else 1) (by
-    filter_upwards [g.eventually_integral] with q h
-    split
-    · exact h
-    · exact Subgroup.one_mem _)
+  toFun g :=
+    GA.of (fun q => if q ∈ S then evG q g else 1) (by
+      filter_upwards [g.eventually_integral] with q h
+      split
+      · exact h
+      · exact Subgroup.one_mem _)
   map_one' := GA.ext (by simp)
-  map_mul' _ _ := GA.ext (by
-    intro q
-    simp only [evG_of, map_mul]
-    split <;> simp)
+  map_mul' _ _ :=
+    GA.ext (by
+      intro q
+      simp only [evG_of, map_mul]
+      split <;> simp)
 
 variable {q : Primes} {S : Set Primes}
 
@@ -46,7 +47,6 @@ variable {q : Primes} {S : Set Primes}
 
 @[simp] lemma evG_keep_notMem (h : q ∉ S) (g : GA) :
     evG q (keep S g) = 1 := by simp [keep,h]
-
 
 @[simp] lemma keep_empty (g : GA) : keep ∅ g = 1 :=
   GA.ext (by simp)

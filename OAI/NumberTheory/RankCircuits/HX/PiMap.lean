@@ -11,11 +11,9 @@ public import OAI.NumberTheory.RankCircuits.HX.Meet
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I : NSA.Obj.{0}} [G.Small I]
 variable {X Y Z : C.Obj} {A B : I → C.Obj}
@@ -81,6 +79,7 @@ theorem pi_ext {f g : X ⟶ₕ Πₕ i, A i}
     (h : ∀ i, (eval A i).comp f = (eval A i).comp g) : f = g := by
   ext x i
   simpa using congrArg (fun k => k x) (h i)
+
 
 /-- Coordinatewise (block diagonal) map. -/
 def block (f : ∀ i, A i ⟶ₕ B i) : (Πₕ i, A i) ⟶ₕ (Πₕ i, B i) :=

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Kernels
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Operations
+public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SplitDP
 import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Submodule
@@ -137,49 +138,30 @@ private lemma gram_relation [L.Linear KB]
   exact (hy.good_g.valid.iso_gram_rank ((p.fine hv hm good hs w).pushT L)
     (p.fine hu hm' good hs w) (h.supp.trans h'.supp.symm) r _).symm
 
-variable [PacketRF.Transport] [PhaseRF.MoveTheory] {Y : Tests T W.N}
+end
+end OAI.NumberTheory.BSD.RADCOM.PhaseV.Move
 
-private lemma calibration_right (hc : v.Calibration Y y c)
-    (hv : v.Valid y c K) (hm : v.Masks y)
-    (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good)
-    {N : W.N.Ob} (hN : 0 < N.rk) :
-    (v.right N).Calibration Y y (c * N.rk) where
-  cross {B i j e l A S} p hs w := by
-    have scale : Scaler (fun _ => True) Ob.rk (W.νη.ob N) N.rk :=
-      .of_flat (Biexact.flat _) (by intros; trivial)
-        (by intros; rw [Ob.rk_mul, W.νη.rk_ob (by wt)])
-    rw [gram_relation hv (valid_right hv N) hm (masks_right hm hv hN) good
-          (tail_right T _) (fiber_right N v) hy p hs w
-          ((across_right v.toVMark N).vertical B w) (fun _ => rfl),
-      ← tensR_eq, hy.tuned_g.gram_tensR (p.fine hv hm good hs w).sound_true scale]
-    change N.rk • (v.calGram Y B w i j e l S A i j) = _
-    rw [hc.cross p hs, smul_smul, mul_comm c N.rk, mul_assoc]
-    rfl
+namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
+open Cones Move
 
-private lemma calibration_push [Coh.MarkerAPI] [RFTransport] (hc : v.Calibration Y y c)
-    (hv : v.Valid y c K) (hm : v.Masks y)
+/-- Calibration is preserved by pushforward. -/
+theorem Calibration.push [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
+    [Coh.HJetAPI] [Coh.MarkerAPI] [JetLaw] [RFTransport]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W U : Coh} [W.Coords] [U.Coords] {P : GoodSet} [W.RRegular P] [U.RRegular P]
+    [W.TorComplete] [U.TorComplete] {G : QGroup}
+    {v : PhaseV T W P G} {Y : Tests T W.N} {y : Finset ℕ} {c K : ℝ}
+    (hc : v.Calibration Y y c) (hv : v.Valid y c K) (hm : v.Masks y)
     (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good)
     (f : W.Strong U) [f.Coords] :
     (v.push f).Calibration (Y.push f.n) y c where
   cross {B i j e l A S} p hs w := by
     have g : (Y.push f.n).g = Y.g.push f.g :=
       congrArg Y.push f.νη_comp_n
-    rw [gram_relation hv (valid_push hv f) hm (masks_push hm hv f) good
+    rw [gram_relation hv (hv.push f) hm (hm.push hv f) good
           (tail_push T f) (fiber_push f v) (hy.pushT f.n) p hs w
           ((across_push v.toVMark f).vertical B w) (fun _ => rfl),
       g, hy.good_g.valid.gram_rank_pushT f.g (p.fine hv hm good hs w)]
     exact hc.cross p hs w
 
-end
-
-lemma operation [Pen.Laws] [PacketRF.Transport] [PhaseRF.MoveTheory]
-    [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI] [Coh.MarkerAPI] :
-    OperationTheory where
-  valid_right hv N := valid_right hv N
-  valid_push hv f := valid_push hv f
-  masks_right hm hv _ hN := masks_right hm hv hN
-  masks_push hm hv f := masks_push hm hv f
-  calibration_right hc hv hm good hy _ hN := calibration_right hc hv hm good hy hN
-  calibration_push hc hv hm good hy f := calibration_push hc hv hm good hy f
-
-end OAI.NumberTheory.BSD.RADCOM.PhaseV.Move
+end OAI.NumberTheory.BSD.RADCOM.PhaseV

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Subspace
@@ -5,8 +6,6 @@ public import OAI.NumberTheory.HeckeWeil.AR.Register
 
 /-!
 # Bounded local wrapper
-
-In particular `Bnd X` is a `WindowLat` when `X` is WBT.
 -/
 
 @[expose] public section
@@ -35,8 +34,6 @@ end
 
 variable {X : Type*} [WBT X]
 
-lemma tight (x : Bnd X) : Tight x.val := (capped x).tight
-
 lemma exists_lub (s : Set (Bnd X)) (ne : s.Nonempty) (bd : BddAbove s) :
     ∃ x, IsLUB s x := by
   have h {b} (hb : b ∈ upperBounds s) : b.val ∈ upperBounds (Region.val '' s) := by
@@ -60,14 +57,11 @@ lemma exists_glb (s : Set (Bnd X)) (ne : s.Nonempty) (bd : BddBelow s) :
     fun y hy => hx.1 ⟨y, hy, rfl⟩, fun _ hy => hx.2 (h hy)⟩
 
 open Classical in
-instance : WindowLat (Region (cappedSet X)) where
+instance : ConditionallyCompleteLattice (Region (cappedSet X)) where
   sSup s := epsilon (IsLUB s)
   sInf s := epsilon (IsGLB s)
   isLUB_csSup s ne bd := epsilon_spec (exists_lub s ne bd)
   isGLB_csInf s ne bd := epsilon_spec (exists_glb s ne bd)
-  capped x := capped x
-  strict := ⟨fun {x y} h =>
-    lt_of_not_ge fun k => h.ne (Region.ext ((tight x).eq_of_len (tight y) h.le k))⟩
 
 end Bnd
 

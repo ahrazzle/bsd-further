@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Chill
 public import OAI.NumberTheory.RankCircuits.XL.Seed.NFBridge
@@ -58,12 +59,15 @@ omit [NumberField K] in
 private lemma p_mem (a : Emb K) : ((p : ℕ) : 𝓞 K) ∈ RingHom.ker (spot p a) := by
   rw [RingHom.mem_ker, map_natCast, CharP.cast_eq_zero]
 
-def label (a : Emb K) : V K :=
-  ⟨RingHom.ker (spot p a), RingHom.ker_isPrime _, by
+def label (a : Emb K) : V K := ⟨
+  RingHom.ker (spot p a),
+  RingHom.ker_isPrime _,
+  by
     intro h
     have := p_mem p a
     rw [h, Ideal.mem_bot] at this
-    exact Nat.cast_ne_zero.mpr p.2.ne_zero this⟩
+    exact Nat.cast_ne_zero.mpr p.2.ne_zero this
+⟩
 
 lemma label_ideal (a : Emb K) : (label p a).asIdeal = RingHom.ker (spot p a) := by rfl
 
@@ -95,9 +99,8 @@ lemma unit (a : Emb K) {x : K} (hx : x ≠ 0) (h : (label p a).ord x = 0) :
     · simp [e0, h]
   rwa [map_mul, norm_mul, wy, mul_one] at wx
 
-theorem norm_pow_p (a : Emb K) {x : K} (hx : x ≠ 0) :
-    ‖here p a x‖ ^ (label p a).e =
-      ‖((p : ℕ) : QL p)‖ ^ (label p a).ord x := by
+theorem norm_pow_p (a : Emb K) {x : K} (hx : x ≠ 0)
+    : ‖here p a x‖ ^ (label p a).e = ‖((p : ℕ) : QL p)‖ ^ (label p a).ord x := by
   let v := label p a
   have he : divisor ((p : ℕ) : K) v = v.e := by
     have := ord_p (label p a)
@@ -105,9 +108,10 @@ theorem norm_pow_p (a : Emb K) {x : K} (hx : x ≠ 0) :
     exact this
   have h₁ := pow_ne_zero v.e hx
   have h₂ := zpow_ne_zero (v.ord x) (show ((p : ℕ) : K) ≠ 0 from Nat.cast_ne_zero.mpr p.2.ne_zero)
-  have u := unit p a (div_ne_zero h₁ h₂) (by
-    change divisor _ v = 0
-    rw [divisor_div h₁ h₂, divisor_pow, divisor_zpow]
-    simp [he, V.ord, mul_comm])
+  have u :=
+    unit p a (div_ne_zero h₁ h₂) (by
+      change divisor _ v = 0
+      rw [divisor_div h₁ h₂, divisor_pow, divisor_zpow]
+      simp [he, V.ord, mul_comm])
   rw [map_div₀, map_pow, map_zpow₀, map_natCast, norm_div, norm_pow, norm_zpow] at u
   exact (div_eq_one_iff_eq (zpow_ne_zero _ (norm_p_pos p).ne')).mp u

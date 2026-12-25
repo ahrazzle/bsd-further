@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Defs
@@ -16,8 +17,9 @@ open MeasureTheory
 
 /-- All moments finite; strongly measurable. -/
 @[fun_prop]
-structure HasMom {X E : Type*} [MeasurableSpace X]
-    [PseudoMetricSpace E] [Zero E] (μ : Measure X) (f : X → E) : Prop where
+structure HasMom
+    {X E : Type*} [MeasurableSpace X] [PseudoMetricSpace E] [Zero E] (μ : Measure X) (f : X → E)
+    : Prop where
   stronglyMeasurable : StronglyMeasurable f
   moments (n : ℕ) : Integrable (fun x ↦ (1 + dist (f x) 0) ^ n) μ
 

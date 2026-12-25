@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA Obj
 
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y : C.Obj}
 
 namespace Sizes
@@ -72,7 +71,6 @@ def stop (U : X.Sub) (V : Y.Sub) : X.Sub := U ⊓ f.preimage V
 /-- Image-side cut. -/
 def pass (U : X.Sub) (V : Y.Sub) : Y.Sub := f.image U ⊔ V
 
-@[legal] theorem legal_stop : Legal (@stop G _ C) := by unfold stop; legal
 @[legal] theorem legal_pass : Legal (@pass G _ C) := by unfold pass; legal
 
 theorem dim_stop_pass : (f.stop U V).dim + (f.pass U V).dim = U.dim + V.dim := by

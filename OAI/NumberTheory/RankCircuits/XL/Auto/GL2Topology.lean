@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.GL2
@@ -11,7 +12,6 @@ public import Mathlib.Topology.Algebra.Group.Matrix
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Topology
 
@@ -30,27 +30,22 @@ lemma continuous_toGL : Continuous (toGL (R := R)) :=
 def homeomorph : GL2 R ≃ₜ Matrix.GeneralLinearGroup (Fin 2) R where
   toEquiv := toGL.toEquiv
   continuous_toFun := continuous_toGL
-  continuous_invFun := inducing_toGL.continuous_iff.mpr (by
-    simpa [Function.comp_def] using continuous_id')
+  continuous_invFun :=
+    inducing_toGL.continuous_iff.mpr (by simpa [Function.comp_def] using continuous_id')
 
 lemma continuous_mat : Continuous (mat (R := R)) :=
   Units.continuous_val.comp continuous_toGL
 
+instance [T2Space R] : T2Space (GL2 R) := homeomorph.symm.t2Space
 
-instance [T2Space R] : T2Space (GL2 R) :=
-  homeomorph.symm.t2Space
+instance [IsTopologicalRing R] : IsTopologicalGroup (GL2 R) := inducing_toGL.isTopologicalGroup toGL
 
-instance [IsTopologicalRing R] : IsTopologicalGroup (GL2 R) :=
-  inducing_toGL.isTopologicalGroup toGL
-
-instance [IsTopologicalRing R] [T1Space R] [CompactSpace R] :
-    CompactSpace (GL2 R) := by
+instance [IsTopologicalRing R] [T1Space R] [CompactSpace R] : CompactSpace (GL2 R) := by
   let : CompactSpace (Matrix (Fin 2) (Fin 2) R) :=
     inferInstanceAs (CompactSpace (Fin 2 → Fin 2 → R))
   exact homeomorph.symm.compactSpace
 
-instance [DiscreteTopology R] : DiscreteTopology (GL2 R) :=
-  homeomorph.symm.discreteTopology
+instance [DiscreteTopology R] : DiscreteTopology (GL2 R) := homeomorph.symm.discreteTopology
 
 lemma continuous_a : Continuous (a (R := R)) := continuous_mat.matrix_elem 0 0
 lemma continuous_b : Continuous (b (R := R)) := continuous_mat.matrix_elem 0 1

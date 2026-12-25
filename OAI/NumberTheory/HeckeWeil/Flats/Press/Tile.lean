@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Row
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Fee
 
 /-! Network with layout, before (tiles) and after (sheets) transactions. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -43,8 +43,10 @@ def eval (e : PackExt k J) (x : Request k D) : ℤ := ∏ i, t.slotSign e x i
 
 end Tile
 
-/-- After transaction (one ticket): fee plus integral node tables (one per site) seeing
-socket data, old cable pins and supplies. -/
+/--
+After transaction (one ticket): fee plus integral node tables (one per site) seeing
+socket data, old cable pins and supplies.
+-/
 structure Sheet (g : Shape) (k : ℕ) (D J : Type) where
   fee : Fee g
   node : g.S → PackExt k J → Request k D → (Port g.A → ℕ) → ℤ
@@ -55,15 +57,17 @@ namespace Sheet
 def eval (s : Sheet g k D J) (e : PackExt k J) (x : Request k D) : ℤ :=
   ∑ y ∈ page s.fee.width, ∏ a, s.node a e x (fun p => y p.1)
 
-/-- Magnitude bound; locality of each node (sockets at bodies, old pins at exits, both ends
-of supplies at their sites). -/
+/--
+Magnitude bound; locality of each node (sockets at bodies, old pins at exits, both ends
+of supplies at their sites).
+-/
 structure OK [Fintype D] (t : Tile g k D J) (s : Sheet g k D J) : Prop where
   bound (a e x y) : |s.node a e x y| ≤ 2 ^ mass t.req
-  loc {a e e' x x' y y'} :
-    (∀ i, t.layout.active i → t.layout.body i = a → e i = e' i) →
-    (∀ i d, t.layout.active i → t.layout.exit i d = a → x i d = x' i d) →
-    (∀ i p, g.market.endpt i p = a → y (i, p) = y' (i, p)) →
-    s.node a e x y = s.node a e' x' y'
+  loc {a e e' x x' y y'}
+    : (∀ i, t.layout.active i → t.layout.body i = a → e i = e' i)
+      → (∀ i d, t.layout.active i → t.layout.exit i d = a → x i d = x' i d)
+      → (∀ i p, g.market.endpt i p = a → y (i, p) = y' (i, p))
+      → s.node a e x y = s.node a e' x' y'
 
 end Sheet
 
@@ -74,22 +78,20 @@ def coord (b : Box g B Y) (i : Vec k) : B × Y × Vec k := (b.1.1, b.2, i)
 abbrev Packed (k : ℕ) (D B Y J : Type) := Row D B (Y × Vec k) J
 
 /-- Pack socket data at box. -/
-def exts (e : B × Y × Vec k → J → ℕ) (b : Box g B Y) : PackExt k J :=
-  fun i => e (coord b i)
+def exts (e : B × Y × Vec k → J → ℕ) (b : Box g B Y) : PackExt k J := fun i => e (coord b i)
 
 /-- Pack pin data at box. -/
-def Row.cables [AddCommGroup Y] (r : Packed k D B Y J)
-    (x : Cable D B (Y × Vec k) → ℕ) (b : Box g B Y) : Request k D :=
-  fun i => r.graph.feed x (coord b i)
+def Row.cables
+    [AddCommGroup Y] (r : Packed k D B Y J) (x : Cable D B (Y × Vec k) → ℕ) (b : Box g B Y)
+    : Request k D := fun i =>
+  r.graph.feed x (coord b i)
 
 namespace Pattern
 
-variable (p : Pattern g k D D' B Y)
-    (r : Packed k D B Y J)
+variable (p : Pattern g k D D' B Y) (r : Packed k D B Y J)
 
 /-- Equip box with pack's gates. -/
-def tile (b : Box g B Y) : Tile g k D J :=
-  ⟨p.layout b.1, fun i => r.gate (coord b i)⟩
+def tile (b : Box g B Y) : Tile g k D J := ⟨p.layout b.1, fun i => r.gate (coord b i)⟩
 
 lemma small (h : r.Small) (b) : (p.tile r b).Small := fun _ => h _
 
@@ -139,9 +141,10 @@ lemma tile_eval {f} (h : p.Valid f) (e) :
 end Pattern
 
 /-- As in `tile_eval` but using sheets instead of tiles. -/
-def Row.contract [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
-    (r : Packed k D B Y J) (s : Box g B Y → Sheet g k D J)
-    (e : B × Y × Vec k → J → ℕ) : ℤ :=
+def Row.contract
+    [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+    (r : Packed k D B Y J) (s : Box g B Y → Sheet g k D J) (e : B × Y × Vec k → J → ℕ)
+    : ℤ :=
   ∑ x ∈ r.input, ∏ b, (s b).eval (exts e b) (r.cables x b)
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press

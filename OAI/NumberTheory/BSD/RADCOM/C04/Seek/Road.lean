@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Starting
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 
 /-!
 # Intermediate panels on a route
@@ -100,25 +101,26 @@ variable (h : s.Ready)
 include h
 
 lemma road_dims (c a) : Dimensions (s.roadTest c a).box c.x (2*s.radius) (1/N s.n) :=
-  dimensions_region _ (by pmoney h only) (by pmoney h only)
+  dimensions_region _ (by constructor <;> lcash only [h.radp, h.rad.2, h.N_huge])
+    (by exact one_div_nonneg.mpr h.Np.le)
 
 lemma span_road (c a) : s.span c.x ≤ (s.roadTest c a).box := by
   rw [Box.le_def,Band.le_def,(h.road_dims ..).lo,(h.road_dims ..).hi,
     (h.road_dims ..).height,(h.span _).lo,(h.span _).hi,(h.span _).height]
-  exact ⟨⟨le_rfl,le_rfl⟩,by pmoney h only⟩
+  exact ⟨⟨le_rfl, le_rfl⟩, by lcash only [h.huge, h.g_le, h.rad.1, h.rad.2, h.N_lo]⟩
 
 variable {c : Cluster E g} {β : Axis g → ℝ}
 
 lemma road_valid (hc : s.Legal c) {a} (nn : ∀ i, 0 ≤ a i) :
     (s.roadTest c a).Valid s.W s.k :=
-  ⟨by rw [(h.road_dims ..).height]; pmoney h only,
-   by rw [(h.road_dims ..).mass]; pmoney h only,
+  ⟨by rw [(h.road_dims ..).height]; lcash only [h.huge, h.g_le, h.N_lo],
+   by rw [(h.road_dims ..).mass]; lcash only [h.huge, h.g_le, h.rad.1, h.rad.2, h.Wbox.1, h.Wbox.2, h.N_lo],
    h.depth_le,hc,nn⟩
 
 lemma via_ok (hb : s.Fares β) (i) :
     s.via β i ∈ Set.Ioc (0:ℝ) (2*s.n) := by
   rw [via]
-  pmoney h only [hb i.succ]
+  constructor <;> lcash only [(hb i.succ).1, (hb i.succ).2, h.pos]
 
 lemma via_valid (hc : s.Legal c) (hb : s.Fares β) :
     (s.roadTest c (s.via β)).Valid s.W s.k :=
@@ -175,13 +177,15 @@ lemma pred_high {c} (hc : s.Legal c) {r : ℝ} (hr : r ∈ Set.Icc 0 1)
     have ax : t.y i / s.R < Find.v s.n s.j i.succ :=
       (y_strict v (inv_pos.mpr (h.vp i.succ)) p).trans_eq (inv_inv _)
     apply (mul_le_mul_of_nonneg_left ax.le (valid.coeff i)).trans
-    pmoney h only [bound i]
+    lcash only [h.vp i.succ, h.v_hi i.succ, h.n_pow, h.huge, bound i]
   rw [Sim.score,Set.indicator_of_mem (rect_mono le _ mem),Age.normScore]
   apply le_max_of_le_left
   rw [sub_sub,sub_le_sub_iff_left]
   apply (add_le_add le_rfl (Finset.sum_le_sum (fun i _ => fee i))).trans
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  pmoney h only [age,thick]
+  apply add_le_halves
+  · lcash only [age, thick, h.rad.2, h.N_huge] unfold [slack]
+  · lcash only [h.g_le.trans (growth h.huge).2, h.n_pow, h.huge] unfold [slack]
 
 lemma road_high {c} (hc : s.Legal c) (todo : Finset (Axis g))
     {f : Sim E g} (valid : f.Valid s.W s.k)

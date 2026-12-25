@@ -20,19 +20,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 variable {T : Tower} [T.Laws] {C : Sheet} {F : Pen T C} {ℓ : C.LocLen}
 variable {X : HMat ℕ → C.Cut} {m u : Finset ℕ} {t A B : HMat ℕ}
 
-theorem Ex.sqConcave (hf : F.Ex) (hl : F.IsLocal ℓ) :
-    SqConcave F.supp F.dom (fun A => ℓ.obj (F.obj A)) where
+theorem Ex.sqConcave (hf : F.Ex) (hl : F.IsLocal ℓ)
+    : SqConcave F.supp F.dom (fun A => ℓ.obj (F.obj A)) where
   nonneg := hl.rank_nonneg
   midpoint ha hon hd := (hf.rank_affine hl ha hon hd).le
 
-theorem LexCut.sqConcave_corank [C.Reg] (hx : F.LexCut X)
-    (hf : F.Ex) (hl : F.IsLocal ℓ) :
-    SqConcave F.supp F.dom (fun A => ℓ.obj (F.obj A) - ℓ (X A)) where
+theorem LexCut.sqConcave_corank [C.Reg] (hx : F.LexCut X) (hf : F.Ex) (hl : F.IsLocal ℓ)
+    : SqConcave F.supp F.dom (fun A => ℓ.obj (F.obj A) - ℓ (X A)) where
   nonneg ha := sub_nonneg.mpr (hl.cut_le hx.toStable ha)
   midpoint ha hon hd := by
     rw [sub_add_sub_comm, mul_sub]
-    exact sub_le_sub (hf.rank_affine hl ha hon hd).le
-      (hx.rank_convex hf.toLex hl ha hon hd)
+    exact sub_le_sub (hf.rank_affine hl ha hon hd).le (hx.rank_convex hf.toLex hl ha hon hd)
 
 variable [C.Linear KB]
 

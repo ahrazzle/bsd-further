@@ -1,5 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
@@ -7,8 +11,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
 /-!
 # Extension up to isomorphism
 
-Consequences of abelization and its universal property. Under
-`[AbelTheory]`, proves `AbelTheory.extendUpToIso`: given total
+Theorem `Abel.extendUpToIso` applies the universal property to a total
 monoidal abelization `j` of a flat rectangle source, without
 assuming object injectivity, can extend any total PP monoidal functor
 (with rectangle and flat-image hypotheses) to a PP monoidal functor,
@@ -83,7 +86,6 @@ theorem essSurj_of_generators [D.Ab] [H.CutSurj] (k : C.Map E) [k.Spans]
   refine spanning_induction k _ h ?_ ?_
   · rintro i m ⟨l,e⟩
     let f := l.iso.inv ⊚ i
-    have t : f :ₒ i.src ⟶ H.ob l.src := by unfold f; wt
     have mf : f.Mono := by unfold f; wt
     obtain ⟨U,u,d⟩ := H.cut_surj (H.dom_all l.src) (W := f.im) (by wt)
     refine ⟨⟨l.src.sub U,i.src,by wt,(H.arr (l.src.incl U)).into f,by wt,
@@ -91,7 +93,6 @@ theorem essSurj_of_generators [D.Ab] [H.CutSurj] (k : C.Map E) [k.Spans]
     rw [← H.cut_imT, im_incl u, d]
   · rintro p m ⟨l,e⟩
     let f := p ⊚ l.iso
-    have t : f :ₒ H.ob l.src ⟶ p.tgt := by unfold f; wt
     have mf : f.Epi := by unfold f; wt
     obtain ⟨U,u,d⟩ := H.cut_surj (H.dom_all l.src) (W := f.ker) (by wt)
     refine ⟨⟨l.src.quot U,p.tgt,by wt,f.outOf (H.arr (l.src.proj U)),by wt,
@@ -211,11 +212,11 @@ end Sim
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet.AbelTheory
+namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
 
 /-- Universal property without object-injectivity hypothesis, for
 total monoidal abelizations. -/
-theorem extendUpToIso [AbelTheory] {C D E : Sheet}
+theorem extendUpToIso {C D E : Sheet}
     [C.Tensor] [C.Rectangle] [C.FlatRects]
     [D.Ab] [D.Tensor] [D.Rectangle] [D.RightExact]
     [E.Ab] [E.Tensor] [E.Rectangle] [E.RightExact]
@@ -233,4 +234,4 @@ theorem extendUpToIso [AbelTheory] {C D E : Sheet}
   exact (Map.IsoCompatible.assoc K G.quasi j).trans <|
     ((g.isoCompatible gs).quasi_comp.post K).trans (k.isoCompatible ks)
 
-end OAI.NumberTheory.BSD.RADCOM.Sheet.AbelTheory
+end OAI.NumberTheory.BSD.RADCOM.Sheet.Abel

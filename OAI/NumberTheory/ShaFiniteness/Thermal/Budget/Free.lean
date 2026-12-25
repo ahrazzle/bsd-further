@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Regret.Cell
@@ -14,8 +15,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 omit [FlagTheory.{u}] in
 lemma exp_second {B : Type*} {u : Filter B} {s : B → ℝ}
@@ -65,7 +66,7 @@ lemma lim_E {f : Bin D → D.Ω → ℝ} {g} (h : ∀ w, Tendsto (fun b => f b w
   exact tendsto_avg fun i => (r.lim_ν (some i) ⊤).mul ((D.law _).limit h)
 
 /-- Limiting second-order gain even for classical probe information. -/
-def baseline := r.E (fun w => (D.X w - D.R w)^2 / 2)
+def baseline := r.E (fun w => (D.X w - D.R w) ^ 2 / 2)
 
 lemma baseline_ge : (1 - δ p) / 2 ≤ r.baseline := by
   rw [baseline, ← r.E_const ((1 - δ p) / 2), E_run, E_run]

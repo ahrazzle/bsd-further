@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Ray
 
@@ -11,8 +12,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 namespace Ray
@@ -31,12 +31,10 @@ lemma generators (D : P.Pane) {X : Subspace P ι} (hx : D.floor ι ≤ X) :
   rintro A x B _ _ _ ⟨s,k⟩
   exact ⟨insert x s, fun Y => by rw [k, annex_le]; simp [and_assoc]⟩
 
-def gens (D : P.Pane) (X : Subspace P ι) :=
-  (generators D (X := D.floor ι ⊔ X) le_sup_left).choose
+def gens (D : P.Pane) (X : Subspace P ι) := (generators D (X := D.floor ι ⊔ X) le_sup_left).choose
 
 def radio (h : ℝ) (x : α → ι → ℤ) (X : Subspace P ι) : Sheet S p α :=
   ∑ r : (gens R.D X), Test.probe h R.label (P.tone x r.val)
-
 
 lemma radio_pull {β : Type} (h : ℝ) (x : α → ι → ℤ) (X) (g : β → α) :
     (R.radio h x X).pull g = R.radio h (x ∘ g) X := by
@@ -49,20 +47,16 @@ lemma radio_shift (h : ℝ) (x : α → ι → ℤ) (X) (e : ℝ) :
 lemma radio_bounded (h : ℝ) (x : α → ι → ℤ) (X) :
     (R.radio h x X).Bounded h := by simp [radio, Test.bounded_sum]
 
-
 def toneHom [AddCommGroup α] (x : α →+ (ι → ℤ)) (r : ι → P.R) : α →+ Ainf p where
   toFun := P.tone x r
-  map_zero' := by simp [tone,dotProduct]
-  map_add' a b := by
-    simp [tone,dotProduct,mul_add,Finset.sum_add_distrib]
+  map_zero' := by simp [tone, dotProduct]
+  map_add' a b := by simp [tone, dotProduct, mul_add, Finset.sum_add_distrib]
 
 lemma radio_additive [AddCommGroup α] (h : ℝ) (x : α →+ (ι → ℤ)) (X) :
     (R.radio h x X).Additive :=
   Test.additive_sum (fun r _ => Test.additive_probe (P := port S p) h R.label (toneHom x r.val))
 
-
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
 lemma checks [Flow.Laws G.flow] (fit : R.Fits h) (x : C.Ω → ι → ℤ) (X) :
     Checks C v (R.radio h x X) (fun w => X ≤ R.hears h w x) := by

@@ -67,8 +67,7 @@ lemma roots_mul {K : Subfield ℂ} {m n : ℕ}
   rw [← zpow_one x,e,zpow_add₀ x0,zpow_mul,zpow_mul,zpow_natCast,zpow_natCast]
   exact mul_mem (zpow_mem a _) (zpow_mem b _)
 
-def frostK (q : Primes) (n : ℕ) :=
-  snow q ⊔ Subfield.closure {arch (zeta (q.val ^ n))}
+def frostK (q : Primes) (n : ℕ) := snow q ⊔ Subfield.closure {arch (zeta (q.val ^ n))}
 
 lemma snow_frostK (q n) : snow q ≤ frostK q n := le_sup_left
 
@@ -85,7 +84,7 @@ lemma frost_stable (q n τ) :
 /-- Minimal terrace for depth n. -/
 def frost (q) (n : ℕ) : Terrace q where
   K := frostK q n
-  small := ⟨_,Set.finite_singleton _,rfl⟩
+  small := ⟨_, Set.finite_singleton _, rfl⟩
   inert _ := frost_stable _ _ _
 
 lemma frost_le {n} {A : Terrace q} (h : HasRoots A.K (q.val ^ n)) :
@@ -149,7 +148,7 @@ lemma depth (k : ℕ) : q.val ^ k ∣ A.M ↔ k ≤ A.n := by
 
 instance : Preorder (Page q) where
   le a b := a.M ∣ b.M ∧ a.toTerrace ≤ b.toTerrace
-  le_refl _ := ⟨dvd_rfl,le_rfl⟩
+  le_refl _ := ⟨dvd_rfl, le_rfl⟩
   le_trans _ _ _ h k := ⟨h.1.trans k.1, h.2.trans k.2⟩
 
 lemma mono_n {A B : Page q} (h : A ≤ B) : A.n ≤ B.n :=
@@ -167,13 +166,12 @@ lemma cofinal (q) (m : ℕ) (hm : m ≠ 0) (T : Terrace q) :
 
 instance : IsDirectedOrder (Page q) where
   directed a b := by
-    obtain ⟨T,s,t⟩ := exists_ge_ge a.toTerrace b.toTerrace
-    obtain ⟨c,d,u⟩ := cofinal q (a.M*b.M) (NeZero.ne _) T
-    exact ⟨c,⟨(dvd_mul_right ..).trans d,s.trans u⟩,(dvd_mul_left ..).trans d,t.trans u⟩
+    obtain ⟨T, s, t⟩ := exists_ge_ge a.toTerrace b.toTerrace
+    obtain ⟨c, d, u⟩ := cofinal q (a.M * b.M) (NeZero.ne _) T
+    exact ⟨c, ⟨(dvd_mul_right ..).trans d, s.trans u⟩, (dvd_mul_left ..).trans d, t.trans u⟩
 
 /-- A smallest page at depth n. -/
-def first (q) (n : ℕ) : Page q :=
-  ⟨frost q n,_,tame_plinth q,dvd_rfl,n,le_rfl⟩
+def first (q) (n : ℕ) : Page q := ⟨frost q n, _, tame_plinth q, dvd_rfl, n, le_rfl⟩
 
 instance : Nonempty (Page q) := ⟨first q 0⟩
 
@@ -186,15 +184,14 @@ lemma minK (h : A.Minimal) : A.K = frostK q A.n :=
   le_antisymm (Terrace.mono h) (Terrace.mono A.ground)
 
 /-- Drop to minimal constants. -/
-def bottom : Page q :=
-  ⟨frost q A.n,A.N,A.tame,A.step,A.n,le_rfl⟩
+def bottom : Page q := ⟨frost q A.n, A.N, A.tame, A.step, A.n, le_rfl⟩
 
 lemma bottom_min : A.bottom.Minimal := le_rfl
 lemma bottom_le : A.bottom ≤ A := ⟨dvd_rfl,A.ground⟩
 
 /-- Keep constants, but drop the level to the tame part. -/
 def plain : Page q :=
-  ⟨A.toTerrace,A.N,A.tame,A.step,0,(frost_mono (Nat.zero_le A.n)).trans A.ground⟩
+  ⟨A.toTerrace, A.N, A.tame, A.step, 0, (frost_mono (Nat.zero_le A.n)).trans A.ground⟩
 
 lemma plain_M : A.plain.M = A.N := by simp [plain,M_eq]
 

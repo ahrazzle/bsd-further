@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Det
 
 /-!
 # Arranging the permanent trial axes
@@ -18,14 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Trials
 open HMat Filter
 
 variable {A : HMat ℕ} {s : Finset ℕ}
-
-public lemma volume_product (ha : A.DP s) :
-    (A.restr s).detP = ∏ i ∈ s, A.diagonal i := by
-  rw [ha.pd.restr.detP_eq, ha.diag.restr_eq, HMat.det_diag]
-  calc
-    _ = ∏ i : s, A.diagonal i :=
-      Finset.prod_congr rfl fun i _ => abs_of_pos (ha.pos i.property)
-    _ = _ := Finset.prod_attach ..
 
 namespace Draw
 
@@ -55,9 +48,12 @@ namespace Rig
 
 public section
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] (r : Rig T W P)
-    {j : ℕ}
+variable
+  {T : Tower} [T.CoreBridge]
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  (r : Rig T W P)
+  {j : ℕ}
 
 lemma axes_mono (j) : r.y j ⊆ r.y (j+1) := by
   rw [r.insert_axis]
@@ -105,7 +101,7 @@ lemma game (ha : A.DP (r.y j)) (B w) :
 lemma rho (ha : A.DP (r.y j)) :
     ((r.q j).rf A).ρ = ∏ i ∈ r.y j, A.diagonal i := by
   have h : (r.q j).Full (r.y j) 1 r.K := (r.armed j).full
-  rw [PacketRF.rf, W.rho_rf, h.wall.rk ha.wallPD.valid, one_mul, volume_product ha]
+  rw [PacketRF.rf, W.rho_rf, h.wall.rk ha.wallPD.valid, one_mul, ha.detP_restr]
 
 lemma draw_injective : Function.Injective r.draw := by
   intro n m he
@@ -138,53 +134,61 @@ lemma has_extra (ha : A.DP (r.y 0)) {i k} (hi : i ∈ r.y 0) (hk : k % 8 = 0)
 
 end
 
-public theorem supplyThm
-    [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed] : SupplyThm where
-  supply {T} _ _ _ {W} _ _ _ {P} _ _ _ _ {Y K} h {s} hs := by
-    -- Engine and schedule
-    obtain ⟨o, ho⟩ := BatchService.engine P K (h.primes .E) h.good h.tagged
-    obtain ⟨d, hd⟩ := exists_run s
-    let y : ℕ → Finset ℕ := Nat.rec s fun j => insert (d j).y
-    have ins (j) : y (j+1) = insert (d j).y (y j) := rfl
-    have mono (j) : y j ⊆ y (j+1) := Finset.subset_insert ..
-    have ne (j) : (y j).Nonempty := by
-      cases j with
-      | zero => exact hs.nonempty
-      | succ j => exact Finset.insert_nonempty ..
-    have axes (j) : ∀ i ∈ y j, color i = .E := by
-      induction j with
-      | zero =>
-          intro i hi
-          have := hs.mod i hi
-          exact ite_eq_left (by omega)
-      | succ j ih =>
-          rw [ins, Finset.forall_mem_insert]
-          exact ⟨(d j).ey, ih⟩
-    have fresh (j) : y (j+1) \ y j = {(d j).y} := by
-      have hj : (d j).y ∉ y j :=
-        Finset.disjoint_right.mp (ahead_aux hd ins (le_refl j)) (d j).y_supp
-      rw [ins]
-      ext
-      simp
-      grind
-    -- Apply unfreezing to the input packet supply
-    have fit (j) :
-        let t := y (j+1) \ y j
+public theorem supply [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P] [W.Dense] [W.Trimmed] [W.Monster]
+    {Y : Tests T W.N} {K : ℝ} (h : C07.Input P Y K) {s} (hs : PhaseV.Axes s)
+    : ∃ r : Rig T W P, r.Y = Y ∧ r.K = K ∧ r.y 0 = s := by
+  -- Engine and schedule
+  obtain ⟨o, ho⟩ := BatchService.engine P K (h.primes .E) h.good h.tagged
+  obtain ⟨d, hd⟩ := exists_run s
+  let y : ℕ → Finset ℕ := Nat.rec s fun j => insert (d j).y
+  have ins (j) : y (j + 1) = insert (d j).y (y j) := rfl
+  have mono (j) : y j ⊆ y (j + 1) := Finset.subset_insert ..
+  have ne (j) : (y j).Nonempty := by
+    cases j with
+    | zero => exact hs.nonempty
+    | succ j => exact Finset.insert_nonempty ..
+  have axes (j) : ∀ i ∈ y j, color i = .E := by
+    induction j with
+    | zero =>
+      intro i hi
+      have := hs.mod i hi
+      exact ite_eq_left (by omega)
+    | succ j ih =>
+      rw [ins, Finset.forall_mem_insert]
+      exact ⟨(d j).ey, ih⟩
+  have fresh (j) : y (j + 1) \ y j = {(d j).y} := by
+    have hj : (d j).y ∉ y j :=
+      Finset.disjoint_right.mp (ahead_aux hd ins (le_refl j)) (d j).y_supp
+    rw [ins]
+    ext
+    simp
+    grind
+  -- Apply unfreezing to the input packet supply
+  have fit (j)
+      : let t := y (j + 1) \ y j
         let B := (d j).vertical
-        (WallDom.rat t).Valid B ∧ B.PosDefOn t ∧ B.Diagonal ∧
-          (B.restr t).detP * (ho.toExtern.bundle (d j)).rk = 1 := by
-      rw [fresh]
-      have hp := (d j).dp_vertical
-      refine ⟨hp.wallPD.valid, hp.pd, hp.diag, ?_⟩
-      rw [volume_product hp, Finset.prod_singleton, Draw.vertical_y, ← W.r_widen]
-      change _ * W.r (o.x (d j)) = _
-      rw [ho.rank, one_div, mul_inv_cancel₀ (Rat.cast_pos.mpr (d j).w.a_pos).ne']
-    obtain ⟨q, m, wake, tower⟩ := C06.Transfer.Unfreeze.tower T
-      (fun j => (d j).vertical) (fun j => ho.toExtern.bundle (d j)) (h.primes .E)
-      mono fit fun j => h.supply _ (ne j) (axes j)
+        (WallDom.rat t).Valid B ∧ B.PosDefOn t ∧ B.Diagonal
+          ∧ (B.restr t).detP * (ho.toExtern.bundle (d j)).rk = 1 := by
+    rw [fresh]
+    have hp := (d j).dp_vertical
+    refine ⟨hp.wallPD.valid, hp.pd, hp.diag, ?_⟩
+    rw [hp.detP_restr, Finset.prod_singleton, Draw.vertical_y, ← W.r_widen]
+    change _ * W.r (o.x (d j)) = _
+    rw [ho.rank, one_div, mul_inv_cancel₀ (Rat.cast_pos.mpr (d j).w.a_pos).ne']
+  obtain ⟨q, m, wake, tower⟩ :=
+    C06.Transfer.Unfreeze.tower T
+      (fun j => (d j).vertical)
+      (fun j => ho.toExtern.bundle (d j))
+      (h.primes .E) mono fit
+      fun j => h.supply _ (ne j) (axes j)
 
-    exact ⟨{
-      Y, K
+  exact ⟨
+    {
+      Y
+      K
       input := h
       o
       furnished := ho
@@ -193,13 +197,18 @@ public theorem supplyThm
       run := hd
       axes := hs
       insert_axis := ins
-      q, m
+      q
+      m
       marked j := (tower j).2.1
       armed j := ⟨(tower j).1.vmark_strong (tower j).2.1, axes j⟩
       wake
       iso j := (tower j).2.2.1
       intertwine j := (tower j).2.2.2
-    }, rfl, rfl, rfl⟩
+    },
+    rfl,
+    rfl,
+    rfl
+  ⟩
 
 end Rig
 

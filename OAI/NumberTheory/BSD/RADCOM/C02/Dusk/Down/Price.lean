@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Saturate
@@ -10,7 +11,6 @@ Upper bound by payment oracle. Lower bound by saturation (see `Saturate`);
 copy to the far stamps by the same payment oracle.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
@@ -42,9 +42,11 @@ lemma sat_tail (l : Rows p D) :
     (fun _ hr => (hR ⟨_,hr,rfl⟩).trans ha))]
   rfl
 
-variable {S : Scene} (F : Frame S) (d : Day S p) {Ω : Set F.M}
-  (sh : Shell p Ω) (x : F.M) {l : Folio p D F.M}
-  (ok : l.OK) (w : l.On Ω)
+variable
+  {S : Scene} (F : Frame S) (d : Day S p)
+  {Ω : Set F.M} (sh : Shell p Ω)
+  (x : F.M)
+  {l : Folio p D F.M} (ok : l.OK) (w : l.On Ω)
 
 section
 variable [PayAPI]

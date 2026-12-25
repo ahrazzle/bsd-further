@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Flatten
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Width
@@ -14,8 +15,7 @@ variable {A : Atom I} {A' : Atom I'} {B : Atom J} {f : I ↪ J} {f' : I' ↪ J}
 variable (h : Hut W G a) (x : NW) (t : I ↪ ℕ) (u : J ↪ ℕ) (e : AtomEmb f A B)
 
 /-- Inclusion of leaves. -/
-def lift : A.Leaf x.n ↪ B.Leaf x.n :=
-  ((f.sumMap e.spr).prodMap (.refl _)).sumMap e.ind
+def lift : A.Leaf x.n ↪ B.Leaf x.n := ((f.sumMap e.spr).prodMap (.refl _)).sumMap e.ind
 
 section
 omit [Fintype J]

@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Por
 open Growth NSA St MeasureTheory Velo
 
 open Arena HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y Z : C.Obj}
 
@@ -69,13 +68,6 @@ end
 
 def Match (g : Scale) (A B : X.Flag) :=
   ∀ t, A.cut t ≡ₐ[g] B.cut t
-
-namespace Match
-variable {g : Scale} {A B K : X.Flag}
-
-lemma push (h : Match g A B) {u : X ⟶ₕ Y} (e : u.Surjective) :
-    Match g (e.push A) (e.push B) := fun t => ee_image u (h t)
-end Match
 
 lemma Board.near (P : Board G) (s : P.Sized X) {A B : X.Flag}
     (h : Match P.g A B) (a : A.Fits P.g) (b : B.Fits P.g) :

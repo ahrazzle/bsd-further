@@ -8,7 +8,6 @@ public import Mathlib.Data.Fintype.BigOperators
 /-! Refining stacks: nested decompositions flattened into one. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
@@ -100,6 +99,12 @@ theorem prod_box (U : (ι × κ) → C.Cut) :
     (s.prod t h).box U = s.box fun i => (t i).box fun j => U ⟨i,j⟩ :=
   eq_of_forall_ge_iff fun W => by
     simp only [box_le_iff, map_box_le_iff, prod_inc, Prod.forall]
+
+theorem prod_diag (s' : C.Stack ι) (t' : ι → C.Stack κ)
+    (h' : ∀ i, s'.part i = (t' i).total) (f : (ι × κ) → C.Arr) :
+    (s.prod t h).diag (s'.prod t' h') f =
+      s.diag s' fun i => (t i).diag (t' i) fun j => f ⟨i,j⟩ :=
+  Arr.ext rfl rfl fun x => by simp only [diag_apply, prod_pack, prod_pr, comp_apply]
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Projection
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -17,8 +18,7 @@ section Slice
 variable {ι : Type*} [DecidableEq ι]
 
 /-- Evaluate at a threshold, resulting event ignores this axis. -/
-def slice (i : ι) (d : ℝ) (U : Event ι) : Event ι :=
-  {z | (z.1, Function.update z.2 i d) ∈ U}
+def slice (i : ι) (d : ℝ) (U : Event ι) : Event ι := {z | (z.1, Function.update z.2 i d) ∈ U}
 
 lemma readsOnly_slice (i : ι) (d : ℝ) (U : Event ι) : ReadsOnly (slice i d U) {i}ᶜ := by
   intro u y z e
@@ -57,9 +57,9 @@ lemma subset_slice_union (i : ι) (d : ℝ) {U : Event ι} (h : IsLowerSet U) :
 
 end Slice
 
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} {w : ℝ} {B : Box} {C : Set T.Color}
-    {P Q R : Labels T E ι} {U : Event ι}
+variable
+  {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
+  {p : Page T E ι} {w : ℝ} {B : Box} {C : Set T.Color} {P Q R : Labels T E ι} {U : Event ι}
 
 namespace Page.Geometry
 
@@ -136,11 +136,9 @@ namespace Axis
 
 variable (m n : Axis p C P Q)
 
-def left (w : ℝ) (B : Box) : p.L w :=
-  p.front w B C m.i (fun g => P g m.i) m.d
+def left (w : ℝ) (B : Box) : p.L w := p.front w B C m.i (fun g => P g m.i) m.d
 
-def right (w : ℝ) (B : Box) : p.L w :=
-  p.front w B C m.i (fun g => Q g m.i) (p.span m.i - m.d)
+def right (w : ℝ) (B : Box) : p.L w := p.front w B C m.i (fun g => Q g m.i) (p.span m.i - m.d)
 
 lemma right_ok : p.span m.i - m.d ∈ Icc 0 (p.span m.i) :=
   ⟨sub_nonneg.mpr m.hd.2, sub_le_self _ m.hd.1⟩
@@ -183,14 +181,16 @@ lemma split (hU : IsLowerSet U) :
       ← inter_union_distrib_left,
       inter_eq_self_of_subset_left (subset_slice_union m.i m.d hU)]
 
-def duo (m : Axis p C P Q) (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P)
-    (hQ : Named T Q) : Duo (p.packet w B C) where
+def duo (m : Axis p C P Q) (h : p.Geometry) (hw : B.mass ≤ w) (hP : Named T P) (hQ : Named T Q)
+    : Duo (p.packet w B C) where
   l := m.left w B
   r := m.right w B
   disj := m.disjoint h hw hP hQ
   total := by
-    refine le_antisymm (sup_le (h.front_le_packet hw C m.i (fun g => hP g m.i) _)
-      (h.front_le_packet hw C m.i (fun g => hQ g m.i) _)) ?_
+    refine le_antisymm
+      (sup_le (h.front_le_packet hw C m.i (fun g => hP g m.i) _)
+        (h.front_le_packet hw C m.i (fun g => hQ g m.i) _))
+      ?_
     rw [← h.event_univ hw C P]
     exact (m.split h hw hP hQ isLowerSet_univ).le
 

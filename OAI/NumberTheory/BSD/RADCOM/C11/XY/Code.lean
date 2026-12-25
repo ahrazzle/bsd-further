@@ -19,10 +19,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.XY
 variable {T V W R : Type*} {d : ℕ}
 
 structure MDS (d : ℕ) (U : Set (T → V)) : Prop where
-  ext {f g : T → V} (hf : f ∈ U) (hg : g ∈ U)
-    {D : Finset T} (hd : D.card = d) (h : ∀ t ∈ D, f t = g t) : f = g
-  onto {D : Finset T} (hd : D.card = d) (a : T → V) :
-    ∃ f ∈ U, ∀ t ∈ D, f t = a t
+  ext
+    {f g : T → V} (hf : f ∈ U) (hg : g ∈ U)
+    {D : Finset T} (hd : D.card = d) (h : ∀ t ∈ D, f t = g t)
+    : f = g
+  onto {D : Finset T} (hd : D.card = d) (a : T → V) : ∃ f ∈ U, ∀ t ∈ D, f t = a t
 
 lemma exists_avoiding [Infinite T] (x : T) (d : ℕ) :
     ∃ D : Finset T, D.card = d ∧ x ∉ D := by

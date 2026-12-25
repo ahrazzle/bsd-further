@@ -8,8 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
-
 
 namespace Aperture
 
@@ -31,20 +29,8 @@ variable {r : Aperture}
 
 @[internal] def paired (z : Params) (s t : Slot) (p : HPrime) := ∃ k, z.Pairing s t p k
 
-@[legal] theorem legal_paired (z : Params) : Legal (paired z) := by
-  legal_intro I s hs t ht p hp
-  obtain ⟨s,rfl⟩ := hs.internal
-  obtain ⟨t,rfl⟩ := ht.internal
-  obtain ⟨p,rfl⟩ := hp.internal
-  rw [plot_prop]
-  unfold IsPredicate
-  standardize
-  exact ⟨_,fun _ => Iff.rfl⟩
-
 def Sees (r : Aperture) (z : Station) (s t : Slot) :=
   r.Fits z s ∧ r.Fits z t ∧ paired z.toParams s t r.p
-
-@[legal] theorem legal_Sees : Legal (fun r => Sees r z) := by unfold Sees; legal
 
 theorem Sees.matched (h : r.Sees z s t) {i : Obs z.G}
     {a : (z.Y s r.p .canon).El i} {b : (z.Y t r.p .canon).El i}
@@ -71,8 +57,6 @@ theorem Sees.lo_surj (h : r.Sees z s t) : (z.lo s t r.p).Surjective := by
 open Classical in
 def iris (r : Aperture) (z : Station) (s t : Slot) : z.Lens s t r.p ⟶ₕ r.chamber z :=
   if h : r.Sees z s t then (z.lo s t r.p).epiDesc (r.shutter z s) h.lo_surj h.descends else 0
-
-@[legal] theorem legal_iris : Legal (fun r => iris r z) := by unfold iris; legal
 
 theorem Sees.iris_lo (h : r.Sees z s t) :
     (r.iris z s t).comp (z.lo s t r.p) = r.shutter z s := by

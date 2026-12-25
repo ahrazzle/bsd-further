@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Rational
@@ -154,8 +155,7 @@ lemma sgAct_full (hx : x ∈ full N) (γ : SG) : sgAct γ x ∈ full N := by
 open Polynomial hiding X
 
 /-- The orbit polynomial (distinct conjugates). -/
-def conjugates (x : X) : Polynomial X :=
-  ∏ y ∈ shell x, (Polynomial.X - C y)
+def conjugates (x : X) : Polynomial X := ∏ y ∈ shell x, (Polynomial.X - C y)
 
 lemma monic_conjugates (x : X) : (conjugates x).Monic :=
   monic_prod_of_monic _ _ fun _ _ => monic_X_sub_C _

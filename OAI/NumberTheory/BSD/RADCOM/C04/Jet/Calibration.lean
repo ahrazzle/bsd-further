@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Semilocal
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Period
@@ -57,8 +58,8 @@ private lemma saturate {L : Type*} [RankLat L] {s x y a b : L}
 
 namespace Page
 
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-  {p : Page T E ι} {v : T.Place}
+variable
+  {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} {v : T.Place}
 
 structure Germ (p : Page T E ι) (v : T.Place) : Prop extends valid : Page.Valid p where
   good : E.Good v.1
@@ -71,7 +72,6 @@ def ray (p : Page T E ι) (w B g) (v : T.Place) (t I P S) :=
 lemma slice_add (p : Page T E ι) (q I P S) :
     p.slice q I P S + p.slice q I P Sᶜ = p.frame q I P :=
   funext fun _ => mask_compl ..
-
 
 lemma slice_ratio_add (p : Page T E ι) (q I P S) :
     (p.slice q I P S).row.ratio + (p.slice q I P Sᶜ).row.ratio = p.dim.ratio := by
@@ -100,8 +100,7 @@ lemma beta_le_pair (hw : Wide v.1 t w B) (g I P S) :
     (T.radial_beta v h.unram hw.gt (p.unframe_int h.good I P) g))
   rw [← T.radial_mul v (p.unframe_int h.good ..) (p.frame_int ..), unframe_mul, T.radial_one]
 
-
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma beta_mono (hw : B.h * logPrime v.1 ≤ w) (s : A ≤ B) (g t) :
     T.beta p.dim w A g v t ≤ T.beta p.dim w B g v t := by
@@ -125,8 +124,7 @@ lemma radial_le_red (hw : Wide v.1 t w B) (g) {M : IMat p.dim p.dim} {d}
     ← T.map_slot hm hw.fit hu g]
   exact (T.mat M u w).loc_red ..
 
-
-variable [JetRowThm] {P : ι → E.Point KB}
+variable {P : ι → E.Point KB}
 
 lemma calibrate (hw : Wide v.1 t w B) (g I) (hP : ∀ i, P i ∈ E.rational T.K) (S) :
     p.ray w B g v t I P S = (p.A w).red v t (T.cyl w B g (p.slice v.1 I P S).row) ∧
@@ -147,7 +145,6 @@ lemma ray_inf_beta (hw : Wide v.1 t w B) (s : A ≤ B) (g I)
   rw [← (h.calibrate (hw.sub s) g I hP S).2.2, inf_comm, sup_inf_assoc_of_le _ (h.ray_mono hw s ..),
     d.symm.eq_bot, sup_bot_eq]
 
-
 variable {I : Finset ι} {U : Event ι}
 
 lemma ray_pick (hw : Wide v.1 t w B) (g) (hP : ∀ i, P i ∈ E.rational T.K)
@@ -162,8 +159,7 @@ lemma len_ray (hw : Wide v.1 t w B) (g) (hP : ∀ i, P i ∈ E.rational T.K)
   rw [h.ray_pick hw g hP hU hi, Arith.len_red _ _ _ hw.nonneg,
     T.len_cyl hw.fit g (h.rows_good hP ..)]
 
-
-omit h [AngleAPI] [JetRowThm] in
+omit h [AngleAPI] in
 private lemma support {L : Type*} [RankLat L] (f : ℝ → ℝ) (x y : ℝ → L) {d : ℝ}
     (hf : Antitone f) (hd : 0 ≤ d) (hy : MonotoneOn y (Icc 0 d))
     (hx : ∀ b ∈ Ioc 0 d, x b ≤ y b)
@@ -179,7 +175,6 @@ private lemma support {L : Type*} [RankLat L] (f : ℝ → ℝ) (x y : ℝ → L
   have e : x b ≤ z := le_iSup₂_of_le b hm le_rfl
   refine (inc a b ha h hb).trans ((gap_mono_left (le_inf e (hx b hm)) _).trans ?_)
   rw [gap_eq, inf_assoc, inf_eq_right.mpr (hy ⟨ha,hab.trans hb⟩ ⟨ha.trans hab,hb⟩ hab)]
-
 
 lemma red_paint (hw : Wide v.1 t w B) (g) (hP : ∀ i, P i ∈ E.rational T.K)
     (hU : IsLowerSet U) (hi : ReadsOnly U I) :
@@ -230,7 +225,6 @@ lemma red_rays (hw : Wide v.1 t w B) (C) {P : Labels T E ι}
   rw [h.red_event hw.active C hP hU]
   exact iSup_congr fun g => iSup_congr fun _ => h.red_paint hw g (hP g) hU hi
 
-
 end Germ
 
 variable [T.Valid] {u : ℝ} {U : Event ι} {P : Labels T E ι}
@@ -255,9 +249,6 @@ lemma len_drop_full [AngleAPI.{1,0}] (p : Page T E ι) (hv : Unram T.K v.1)
   rw [← T.red_iSup_slot p.dim v hv hu, Arith.len_red', Arith.len_red',
     T.len_iSup_slot _ f, T.len_iSup_slot _ (f.trans hw)]
 
-
-variable [JetRowThm]
-
 lemma Valid.event_le_full (h : p.Valid) (hw : B.mass ≤ w) (C) (hP : Named T P) (hU : Desc U) :
     p.event w B C P U ≤ ⨆ g, T.slot p.dim w B g :=
   iSup₂_le fun g _ => le_iSup_of_le g (T.paint_le hw g (h.portrait (hP g) hU _))
@@ -268,7 +259,7 @@ lemma Valid.drop_event (h : p.Valid) (hu : B.mass ≤ u) (hw : u ≤ w)
   unfold event
   simp only [Pull.map_iSup, T.drop_paint hu hw _ (h.portrait (hP _) hU _)]
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma Germ.drop_red_event (h : p.Germ v) (hu : B.h * logPrime v.1 ≤ u) (hw : u ≤ w)
     (C) (hP : Named T P) (hU : Desc U) (t) :

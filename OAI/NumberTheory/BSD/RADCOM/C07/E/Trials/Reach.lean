@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.MeasuredSets
@@ -26,11 +27,9 @@ open scoped symmDiff Topology
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-def cup (x y : MeasuredSets μ) : MeasuredSets μ :=
-  ⟨(x : Set α) ∪ y, x.2.union y.2⟩
+def cup (x y : MeasuredSets μ) : MeasuredSets μ := ⟨(x : Set α) ∪ y, x.2.union y.2⟩
 
-def cap (x y : MeasuredSets μ) : MeasuredSets μ :=
-  ⟨(x : Set α) ∩ y, x.2.inter y.2⟩
+def cap (x y : MeasuredSets μ) : MeasuredSets μ := ⟨(x : Set α) ∩ y, x.2.inter y.2⟩
 
 structure Seeds (s : Set (MeasuredSets μ)) : Prop where
   top : ⟨univ, MeasurableSet.univ⟩ ∈ s
@@ -148,7 +147,8 @@ lemma iInter [Countable ι] {f : ι → Set α} (h : ∀ i, Reach s (f i)) : Rea
     filter_upwards [eventually_finset_mem_atTop i] with t ht using
       iff_of_false (fun k => hi (k _ ht)) ha
 
-@[instance_reducible] def fields : MeasurableSpace α where
+@[instance_reducible]
+def fields : MeasurableSpace α where
   MeasurableSet' x := Reach s x ∧ Reach s xᶜ
   measurableSet_empty := ⟨hs.empty, by simpa using hs.all⟩
   measurableSet_compl _ h := ⟨h.2, by simpa using h.1⟩
@@ -157,8 +157,7 @@ lemma iInter [Countable ι] {f : ι → Set α} (h : ∀ i, Reach s (f i)) : Rea
 
 end Seeds
 
-def Seen (s : Set (MeasuredSets μ)) (f : α → ℝ) : Prop :=
-  ∀ t, Reach s {a | t < f a}
+def Seen (s : Set (MeasuredSets μ)) (f : α → ℝ) : Prop := ∀ t, Reach s {a | t < f a}
 
 namespace Seeds
 

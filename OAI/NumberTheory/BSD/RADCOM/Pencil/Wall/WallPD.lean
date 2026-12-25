@@ -15,8 +15,6 @@ variable {A B : HMat ℕ} {s t : Finset ℕ}
 
 namespace HMat
 
-lemma WallPD.real (ha : A.WallPD s) : A.EntriesIn qReal := ha.rat.mono (qRat_le _)
-
 lemma PD.wallPD (ha : A.PD s) (hr : A.EntriesIn qReal) : A.WallPD s :=
   ⟨ha, fun i j => (ha.allowed.graded_qRat hr).mem i j⟩
 
@@ -33,11 +31,11 @@ lemma WallPD.lower (ha : A.WallPD s) :
   obtain ⟨q, hq, h⟩ := ha.toPD.lower
   exact ⟨q, hq, h, ha.rat.sub ((DP.diagId _).wallPD.rat.rat_smul q)⟩
 
+lemma WallPD.diagId (s : Finset ℕ) : (diagId s).WallPD s := (DP.diagId s).wallPD
+
 end HMat
 
 namespace Pen
-
-open HMat
 
 lemma dpDom_subset_wallDom : dpDom s ⊆ wallDom s :=
   fun _ h => (mem_dpDom.mp h).wallPD

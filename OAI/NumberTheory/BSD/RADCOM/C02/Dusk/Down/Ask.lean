@@ -1,14 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Folio
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
 open Filter MeasureTheory Witt OAI.NumberTheory.RankCircuits Spectrum Momentum
 open scoped RealInnerProductSpace
 
-variable {S : Scene} (F : Frame S) {p : Nat.Primes} {D : Type} [AddCommGroup D]
+variable
+  {S : Scene} (F : Frame S)
+  {p : Nat.Primes} {D : Type} [AddCommGroup D]
   {α : Type} [Finite α] [Nonempty α]
 
 lemma row_neg (r : Row p D) (x : D) :
@@ -70,8 +72,7 @@ lemma ask_const (d : D) {l : Folio p D F.M} (ok : l.OK) :
   rw [ask_le_iff]
   exact ⟨(stamp_const ..).le, fun r hr => ((digitLaw F).const x _ _ (ok r hr)).le⟩
 
-abbrev roll (f : α → D) (rs : List (Row p D)) (h : F.M → ℝ) :=
-  ask F x f (Folio.uniform rs h)
+abbrev roll (f : α → D) (rs : List (Row p D)) (h : F.M → ℝ) := ask F x f (Folio.uniform rs h)
 
 variable (f : α → D) (rs : List (Row p D))
 

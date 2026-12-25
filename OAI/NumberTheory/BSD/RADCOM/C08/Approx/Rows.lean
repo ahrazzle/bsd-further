@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Input
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Web
@@ -27,8 +28,7 @@ namespace Arena
 
 variable (W : Arena E G)
 
-def test (i j : I) (a c b : L) : Prop :=
-  dist (E.k a * E.k c) (W.label i j * E.k b) ≤ 2*g.δ
+def test (i j : I) (a c b : L) : Prop := dist (E.k a * E.k c) (W.label i j * E.k b) ≤ 2 * g.δ
 
 variable [LinearOrder I]
 
@@ -39,7 +39,9 @@ def penalty (s : I → ℕ) (x y : ℕ) (i : I) : Pen L t.d → R
   | .join b c => cm (E.p (s i) y b) (E.p x y c)
   | .bad o a c b =>
     let j := G.nbr i o
-    if W.test i j a c b then 0 else
+    if W.test i j a c b then
+      0
+    else
       E.p (s i) x a * E.p x y c * E.p (s j) y b
 
 def row (s : I → ℕ) (x y : ℕ) (i : I) : Sel L t.d → R
@@ -72,10 +74,11 @@ lemma ren_row (s x y i k) (σ : Equiv.Perm ℕ) :
     cases c <;>
       simp [row, penalty, cm, E.rename, apply_ite (ren σ)]
 
-/-- Site cost. Its excess above input mass simultaneously bounds
-the ordinary leaks and penalty output ranks. -/
-def cost (s : I → ℕ) (x y : ℕ) (U : Cut R) (i : I) :=
-  ∑ k, out (W.row s x y i k) U
+/--
+Site cost. Its excess above input mass simultaneously bounds
+the ordinary leaks and penalty output ranks.
+-/
+def cost (s : I → ℕ) (x y : ℕ) (U : Cut R) (i : I) := ∑ k, out (W.row s x y i k) U
 
 lemma cost_eq (s x y U i) :
     W.cost s x y U i =
@@ -120,11 +123,9 @@ lemma feasible {s x y U i}
 section
 variable [Fintype I]
 
-def rows (s : I → ℕ) (x y : ℕ) (k : I × Sel L t.d) :=
-  W.row s x y k.1 k.2
+def rows (s : I → ℕ) (x y : ℕ) (k : I × Sel L t.d) := W.row s x y k.1 k.2
 
-def mean (s : I → ℕ) (x y : ℕ) (U : Cut R) :=
-  𝔼 k, out (W.rows s x y k) U
+def mean (s : I → ℕ) (x y : ℕ) (U : Cut R) := 𝔼 k, out (W.rows s x y k) U
 
 lemma cost_mean (s x y U) :
     size (Sel L t.d) * W.mean s x y U = 𝔼 i, W.cost s x y U i := by

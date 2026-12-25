@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Takeoff
@@ -56,7 +57,7 @@ abbrev bit (x : Fin (len t)) (u : (space t).Ω) : ℤ :=
 
 abbrev strokeAt (x) := stroke F.Z (2^t.k) (letter P j.1 x) (F.bit j x)
 
-private lemma applySum {I M N : Type} [Finite I] [AddCommMonoid N] (f : I → M → N) (x : M) :
+private lemma applySum {I M N : Type*} [Finite I] [AddCommMonoid N] (f : I → M → N) (x : M) :
     (∑ᶠ i, f i) x = ∑ᶠ i, f i x := by
   have := Fintype.ofFinite I
   simp [finsum_eq_sum_of_fintype, Finset.sum_apply]

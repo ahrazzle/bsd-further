@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WireTests
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

@@ -67,12 +67,6 @@ lemma scale_mono_right (h : a ≤ b) : P.scale a ≤ P.scale b :=
 
 @[simp] lemma scale_zero : P.scale 0 = 0 := by ext; simp [scale_apply]
 
-lemma scale_scale (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    (P.scale a).scale b = P.scale (b * a) := by
-  ext
-  rw [scale_apply_of_nonneg _ hb, scale_apply_of_nonneg _ ha,
-    scale_apply_of_nonneg _ (mul_nonneg hb ha), mul_assoc]
-
 lemma support_scale (ha : 0 < a) : (P.scale a).support = P.support := by
   ext; simp [scale_apply_of_nonneg _ ha.le, mul_pos_iff_of_pos_left ha]
 
@@ -102,8 +96,6 @@ lemma rt_sub (x : Z G) : (P - Q).rt x = P.rt x - Q.rt x := rfl
 lemma rt_sup (x : Z G) : (P ⊔ Q).rt x = P.rt x ⊔ Q.rt x := rfl
 
 lemma rt_inf (x : Z G) : (P ⊓ Q).rt x = P.rt x ⊓ Q.rt x := rfl
-
-@[simp] lemma ltv_zero (x : Z G) : (0 : Profile G).ltv x = 0 := rfl
 
 lemma rev_mono {P Q : Profile G} (h : P ≤ Q) : P.rev ≤ Q.rev :=
   fun z => mul_le_mul_of_nonneg_left (h _) z⁻¹.R_pos.le
@@ -261,7 +253,6 @@ lemma weight (h : P.Lsc) {w : Z G → ℝ} (hw : Continuous w) (h0 : ∀ x, 0 �
 
 lemma scale (h : P.Lsc) (c : ℝ) : (P.scale c).Lsc := h.weight _ _
 lemma rt (h : P.Lsc) (x : Z G) : (P.rt x).Lsc := h.pull _
-lemma ltv (h : P.Lsc) (x : Z G) : (P.ltv x).Lsc := h.pull _
 lemma rev (h : P.Lsc) : P.rev.Lsc := (h.weight _ _).pull _
 
 end Lsc

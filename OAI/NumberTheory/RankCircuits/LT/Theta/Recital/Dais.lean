@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Opening
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Balance
@@ -18,7 +19,6 @@ namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
-
 
 omit [CFT.Post] in
 private lemma dial_norm (t : Duet K L) (r : ℝ) :

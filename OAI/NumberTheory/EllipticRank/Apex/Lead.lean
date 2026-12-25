@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.MvPolynomial.Basic
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -29,9 +29,8 @@ lemma lower (h : Lead w p a) {b} (nz : p.coeff b ≠ 0) : w a ≤ w b :=
 lemma coeff_match (h : Lead w p a) {b} (le : w b ≤ w a) :
     p.coeff b = (monomial a 1).coeff b := by
   rw [coeff_monomial]
-  split
-  · subst b; exact h.one
-  · exact h.vanish _ (Ne.symm ‹_›) le
+  split_ifs with e
+  exacts [e ▸ h.one, h.vanish _ (Ne.symm e) le]
 
 lemma mon (w : Weight σ) (a : σ →₀ ℕ) : Lead w (monomial a (1 : K)) a :=
   ⟨by simp [coeff_monomial], fun _ ne _ => by rw [coeff_monomial, ite_eq_right (Ne.symm ne)]⟩
@@ -47,13 +46,10 @@ lemma mul (hp : Lead w p a) (hq : Lead w q b) : Lead w (p * q) (a + b) := by
     exact ne (Prod.ext (by
       by_contra e; exact left_ne_zero_of_mul nz (hp.vanish _ e (by omega))) (by
       by_contra e; exact right_ne_zero_of_mul nz (hq.vanish _ e (by omega))))
-  constructor
-  · rw [coeff_mul, sum_eq_single_of_mem (a,b) (by simp) (off _ le_rfl)]
-    simp [hp.one, hq.one]
-  · intro c ne le
-    rw [coeff_mul]
-    exact sum_eq_zero fun d mem => off _ le d mem (by
-      rintro rfl; exact ne (mem_antidiagonal.mp mem).symm)
+  refine ⟨?_, fun c ne le => ?_⟩
+  · simp [coeff_mul, sum_eq_single_of_mem (a,b) (by simp) (off _ le_rfl), hp.one, hq.one]
+  · exact (coeff_mul ..).trans (sum_eq_zero fun d mem => off _ le d mem (by
+      rintro rfl; exact ne (mem_antidiagonal.mp mem).symm))
 
 lemma prod {ι : Type} (u : Finset ι) {p : ι → MvPolynomial σ K} {a : ι → σ →₀ ℕ}
     (h : ∀ i ∈ u, Lead w (p i) (a i)) :

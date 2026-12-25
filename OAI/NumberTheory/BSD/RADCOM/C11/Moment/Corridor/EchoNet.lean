@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
@@ -92,7 +93,7 @@ private theorem free_score (d : Chart S ℝ) (A : S.Free) (hv : A.slice.Valid)
   unfold Chart.deg
   ring
 
-theorem free [Chart.FreeTheory] [C.Ab] :
+theorem free :
     EchoNet d.free e.free (FreeLift S T L) where
   law := Chart.FreeTheory.law h.law
   law' := Chart.FreeTheory.law h.law'

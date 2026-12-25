@@ -119,20 +119,11 @@ variable (W e) (S : HMat ℕ)
 @[simp] theorem Edge.shift_tgtA : (e.shift S).tgtA = S + e.tgtA :=
   by cases e <;> simp [Edge.shift, reindex, add_assoc]
 
-@[simp] theorem Edge.shift_wall (F p A) :
-    (Edge.wall F p A : Edge T).shift S = Edge.wall F p (S + A) := rfl
-
 @[simp] theorem shift_d (F p A) :
     (W.shift S).d F p A = W.d F p (S + A) := rfl
 
-@[simp] theorem Edge.shift_mark (F B A t) :
-    (Edge.mark F B A t : Edge T).shift S = Edge.mark F B (S + A) t := rfl
-
 @[simp] theorem shift_mark (F B A t) :
     (W.shift S).mark F B A t = W.mark F B (S + A) t := rfl
-
-@[simp] theorem Edge.shift_res (F G A) :
-    (Edge.res F G A : Edge T).shift S = Edge.res F G (S + A) := rfl
 
 @[simp] theorem shift_res (F G A) :
     (W.shift S).res F G A = W.res F G (S + A) := rfl

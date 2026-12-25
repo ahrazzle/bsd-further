@@ -16,17 +16,18 @@ open OAI.NumberTheory.HeckeWeil.AR
 variable {P : Type} {ν : P → ℝ} [RescaleAPI.{1}]
 
 /-- Uniform scaling; height scales quadratically. -/
-@[implicit_reducible] def Stage.scaled (S : Stage ν) (c : ℝ) : Stage ν where
+@[implicit_reducible]
+def Stage.scaled (S : Stage ν) (c : ℝ) : Stage ν where
   toBare := S.toBare.scaled c
   h := Rescale.cost c S.h
   isHeight := {
     arith := Rescale.arithmetic c S.arith
     h_act := fun g x => congrArg (_ * ·) (S.isHeight.h_act g x.val)
-    h_ten := fun x y =>
-      (congrArg (_ * ·) (S.isHeight.h_ten x.val y.val)).trans (WT.mul_add ..)
-    h_stack := fun I x => (congrArg (_ * ·) (S.isHeight.h_stack I (fun i => (x i).val))).trans (by
-      rw [mul_left_comm, WT.mul_sum]
-      rfl)
+    h_ten := fun x y => (congrArg (_ * ·) (S.isHeight.h_ten x.val y.val)).trans (WT.mul_add ..)
+    h_stack := fun I x =>
+      (congrArg (_ * ·) (S.isHeight.h_stack I (fun i => (x i).val))).trans (by
+        rw [mul_left_comm, WT.mul_sum]
+        rfl)
     h_mix := fun I g x => congrArg (_ * ·) (S.isHeight.h_mix I g x.val)
   }
 

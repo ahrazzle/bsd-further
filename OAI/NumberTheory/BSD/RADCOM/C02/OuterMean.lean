@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Mean
 public import Mathlib.Order.Filter.Ultrafilter.Basic
@@ -17,8 +18,7 @@ variable (u : Ultrafilter J) (M : J → Mean I)
 
 open Classical
 
-def prob (A : Set (J × I)) (j : J) : ℝ :=
-  (M j).avg fun i => if (j, i) ∈ A then 1 else 0
+def prob (A : Set (J × I)) (j : J) : ℝ := (M j).avg fun i => if (j, i) ∈ A then 1 else 0
 
 lemma ibdd (A : Set (J × I)) (j : J) :
     Mean.Bounded fun i => if (j, i) ∈ A then 1 else 0 := by
@@ -122,8 +122,8 @@ variable (u M)
 def Test (b : Fiber I u → ℝ) : Prop :=
   ∃ (s : ℕ → J → I → ℝ) (C : ℝ),
     (∀ᶠ n in atTop, ∀ᶠ j in u, Mean.Bounded (s n j) ∧
-      (∀ i, s n j i ≤ C) ∧ 0 ≤ (M j).avg (s n j)) ∧
-    ∀ v x, b v < x → ∀ᶠ n in atTop, ∀ᶠ (p : J × I) in v.1, s n p.1 p.2 ≤ x
+      (∀ i, s n j i ≤ C) ∧ 0 ≤ (M j).avg (s n j))
+      ∧ ∀ v x, b v < x → ∀ᶠ n in atTop, ∀ᶠ (p : J × I) in v.1, s n p.1 p.2 ≤ x
 
 lemma test_zero : Test u M 0 := by
   refine ⟨fun _ _ _ => 0, 0, ?_, fun v x hx => ?_⟩
@@ -175,22 +175,22 @@ lemma test_high (b) (hb : Test u M b) (d : ℝ) (hd : ∀ v, b v ≤ d) : 0 ≤ 
   obtain ⟨p, hp, hp'⟩ := (hn.and hn').exists
   exact hp'.not_gt hp
 
-/-- Outer mean with reverse Fatou property, for the fiber of ultrafilters above `u`.
+/--
+Outer mean with reverse Fatou property, for the fiber of ultrafilters above `u`.
 
 The eventual finite bound in the first hypothesis is one-sided and
 uniform (`C`). Absolute boundedness on each row need not be uniform.
 All limit inequalities are phrased in terms of strict upper bounds
-to permit extended limits. -/
+to permit extended limits.
+-/
 public abbrev Fatou (N : Mean (Fiber I u)) : Prop :=
   ∀ (s : ℕ → J → I → ℝ) (b : Fiber I u → ℝ) (C : ℝ),
-    (∀ᶠ n in atTop, ∀ᶠ j in u, Mean.Bounded (s n j) ∧ ∀ i, s n j i ≤ C) →
-    Mean.Bounded b →
-    (∀ v x, b v < x → ∀ᶠ n in atTop, ∀ᶠ (p : J × I) in v.1, s n p.1 p.2 ≤ x) →
-    ∀ y, N.avg b < y → ∀ᶠ n in atTop, ∀ᶠ j in u, (M j).avg (s n j) ≤ y
+    (∀ᶠ n in atTop, ∀ᶠ j in u, Mean.Bounded (s n j) ∧ ∀ i, s n j i ≤ C) → Mean.Bounded b
+      → (∀ v x, b v < x → ∀ᶠ n in atTop, ∀ᶠ (p : J × I) in v.1, s n p.1 p.2 ≤ x)
+      → ∀ y, N.avg b < y → ∀ᶠ n in atTop, ∀ᶠ j in u, (M j).avg (s n j) ≤ y
 
 public theorem exists_fatou : ∃ N, Fatou u M N := by
-  obtain ⟨N, hN⟩ := Mean.exists_by_tests _ (test_zero u M)
-    (test_add u M) (test_high u M)
+  obtain ⟨N, hN⟩ := Mean.exists_by_tests _ (test_zero u M) (test_add u M) (test_high u M)
   refine ⟨N, fun s b C hs hb h y hy => ?_⟩
   by_contra hbad
   obtain ⟨ψ, hψ, hbad⟩ := extraction_of_frequently_atTop (not_eventually.mp hbad)
@@ -199,9 +199,13 @@ public theorem exists_fatou : ∃ N, Fatou u M N := by
     · filter_upwards [hψ.tendsto_atTop.eventually hs] with n hn
       have g := Ultrafilter.frequently_iff_eventually.mp (not_eventually.mp (hbad n))
       filter_upwards [hn, g] with j hj hj'
-      exact ⟨hj.1.sub (.const y), fun i => sub_le_sub_right (hj.2 i) _, by
-        rw [Mean.sub, Mean.const]
-        exact sub_nonneg.mpr (lt_of_not_ge hj').le⟩
+      exact ⟨
+        hj.1.sub (.const y),
+        fun i => sub_le_sub_right (hj.2 i) _,
+        by
+          rw [Mean.sub, Mean.const]
+          exact sub_nonneg.mpr (lt_of_not_ge hj').le
+      ⟩
     · filter_upwards [hψ.tendsto_atTop.eventually (h v (x+y) (by linarith))]
         with n hn
       exact hn.mono fun _ hp => by linarith
@@ -210,17 +214,20 @@ public theorem exists_fatou : ∃ N, Fatou u M N := by
   linarith
 
 /-- A property verified on every fiber element holds uniformly row-wise, eventually. -/
-public theorem fiber_uniform {g : J → I → Prop}
-    (h : ∀ v : Fiber I u, ∀ᶠ (p : J × I) in v.1, g p.1 p.2) :
-    ∀ᶠ j in u, ∀ i, g j i := by
+public theorem fiber_uniform
+    {g : J → I → Prop} (h : ∀ v : Fiber I u, ∀ᶠ (p : J × I) in v.1, g p.1 p.2)
+    : ∀ᶠ j in u, ∀ i, g j i := by
   by_contra he
   have hx : ∀ᶠ j in u, ∃ i, ¬ g j i := by
-    simpa only [not_forall] using
-      Ultrafilter.frequently_iff_eventually.mp (not_eventually.mp he)
+    simpa only [not_forall] using Ultrafilter.frequently_iff_eventually.mp (not_eventually.mp he)
   obtain ⟨f, hf⟩ := hx.choice
-  have hh := h ⟨u.map (fun j => (j, f j)), by
-    rw [Ultrafilter.map_map]
-    exact Ultrafilter.map_id u⟩
+  have hh :=
+    h ⟨
+      u.map (fun j => (j, f j)),
+      by
+        rw [Ultrafilter.map_map]
+        exact Ultrafilter.map_id u
+    ⟩
   change ∀ᶠ j in u, g j (f j) at hh
   obtain ⟨_, hj, hj'⟩ := (hf.and hh).exists
   exact hj hj'

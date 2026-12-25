@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
@@ -29,16 +30,5 @@ structure PrefixCompat (V₁ V₂ V : C.Ob) (f : C.Arr)
       (d.addCuts
         (Sum.elim (fun i ↦ f.map (F i * V₂.full)) (fun j ↦ f.map (V₁.full * G j)))
         (Sum.elim a b)).hi (s + t)
-
-class PrefixCell : Prop where
-  convolution
-      {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length]
-      [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [C.Complete]
-      {V₁ V₂ V : C.Ob} {f} {d₁ d₂ d} (h : PrefixCompat V₁ V₂ V f d₁ d₂ d)
-      {A B A' B'} (le : A ≤ B) (le' : A' ≤ B')
-      (ha : d₁.Reg A) (hb : d₁.Reg B) (ha' : d₂.Reg A') (hb' : d₂.Reg B') :
-    d.Reg (f.map (A * V₂.full ⊔ B * A')) ∧ d.Reg (f.map (A * V₂.full ⊔ B * B')) ∧
-    (d.interval (f.map (A * V₂.full ⊔ B * A')) (f.map (A * V₂.full ⊔ B * B'))).slope =
-      (d₁.interval A B).slope * (d₂.interval A' B').slope
 
 end OAI.NumberTheory.BSD.RADCOM.C11

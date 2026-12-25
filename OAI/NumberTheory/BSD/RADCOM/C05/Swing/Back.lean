@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
@@ -35,8 +36,7 @@ lemma dom_compact (S : O.Shift) : IsCompact S.dom := by
     simpa [Metric.mem_closedBall] using (Form.norm_le_dot_one h.1).trans h.2
 
 /-- Pace bound. -/
-def pace (S : O.Shift) : ℝ :=
-  1 + max 0 (sSup ((fun Z => ∑ a, ‖S.g Z a‖) '' S.dom))
+def pace (S : O.Shift) : ℝ := 1 + max 0 (sSup ((fun Z => ∑ a, ‖S.g Z a‖) '' S.dom))
 
 lemma pace_pos (S : O.Shift) : 0 < S.pace :=
   add_pos_of_pos_of_nonneg zero_lt_one (le_max_left _ _)
@@ -202,8 +202,8 @@ structure Small (S : O.Shift) (s : ℝ) (D : Form v) : Prop where
   pos : 0 < s
   le : s ≤ 1
   nonneg : 0 ≤ D
-  dom : s • (D+D) ∈ S.dom
-  fee : S.fee (s • (D+D)) ≤ 1/2
+  dom : s • (D + D) ∈ S.dom
+  fee : S.fee (s • (D + D)) ≤ 1 / 2
 
 lemma Fits.small (h : S.Fits) {D : Form v} (hD : 0 ≤ D) :
     ∀ᶠ s in 𝓝[>] (0 : ℝ), S.Small s D := by
@@ -216,7 +216,7 @@ lemma Fits.small (h : S.Fits) {D : Form v} (hD : 0 ≤ D) :
   exact ⟨hs.1, hs.2, hD, hd, by rwa [S.fee_smul]⟩
 
 /-- Maximum gain per s along any segment in the range. -/
-def cap (S : O.Shift) (D : Form v) : ℝ := S.fee (D+D) * 2
+def cap (S : O.Shift) (D : Form v) : ℝ := S.fee (D + D) * 2
 
 variable {s : ℝ} {D : Form v}
 

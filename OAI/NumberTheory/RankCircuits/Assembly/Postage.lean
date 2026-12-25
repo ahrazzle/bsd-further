@@ -15,16 +15,13 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 namespace Cab
 open SQ Eng Pas Collision
 
 section
-omit [PlaceAPI]
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y : C.Obj}
 
 private lemma epi_bijective (a : X.Aut) {f : X ⟶ₕ Y} (e : f.Surjective) {b : Y.End}
@@ -44,7 +41,6 @@ end
 
 variable {I : Type} {Q : Board z.main I} {k : Setup z.main}
 
-omit [PlaceAPI] in
 lemma rate_mast (e : Q.Edge k) (hp : TestPrime z.E e.p) (T : Torch z)
     {w : Steps z} (h : LoadsRaw w) (y L : Q.Flags) (r) :
     e.rate (fun i => T.mast (Q.s i) w • y i) (fun i => T.mast (Q.s i) w • L i) r =

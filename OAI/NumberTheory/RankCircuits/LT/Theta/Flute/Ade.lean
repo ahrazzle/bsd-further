@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Flute.Dual
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Flute.Reprise
@@ -12,14 +13,14 @@ open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Nat.Primes}
 
-
 namespace Ade
 
 lemma late_ψ (x : Ade K) : ∀ᶠ r in cofinite, B.ψ (x r) = 1 := by
   rw [cofinite_row]
   exact (cofinite_row.mp x.late).mono fun _ h => B.ψ_of_norm_le_one (B.mem_int.mp h)
 
-@[no_expose] def ψ : AddChar (Ade K) ℂ where
+@[no_expose]
+def ψ : AddChar (Ade K) ℂ where
   toFun x := ∏ᶠ r, B.ψ (x r)
   map_zero_eq_one' := by simp
   map_add_eq_mul' x y := by
@@ -44,7 +45,6 @@ lemma norm_ψ (x : Ade K) : ‖ψ x‖ = 1 := by
   rcases yr with ⟨y,(_|p)⟩
   · exact False.elim (e rfl)
   · exact B.ψ_of_norm_le_one (B.mem_int.mp h)
-
 
 lemma ψ_diag (x : K) : ψ (diag x) = 1 := by
   obtain ⟨s,hs,h,h0⟩ := ((Flute.head (diag x).late_ψ).and
@@ -76,7 +76,6 @@ lemma ψ_principal_aux
   Flute.self_dual diag hc ψ continuous_ψ ψ_diag zero_of_ψ x h
 
 end Ade
-
 
 abbrev Place.ψ (v : Place K) : AddChar v.F ℂ := v.spot.ψ
 

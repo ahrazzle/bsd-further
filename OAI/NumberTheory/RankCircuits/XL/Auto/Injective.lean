@@ -13,11 +13,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 lemma baer_of_divisible {R M : Type*} [Ring R] [IsPrincipalIdealRing R]
     [AddCommGroup M] [Module R M]
@@ -40,15 +36,14 @@ namespace Divs
 
 variable (p : Primes)
 
-instance : Module.Injective ℤ_[p] (Divs p) :=
-  (baer_of_divisible (divisible p)).injective
+instance : Module.Injective ℤ_[p] (Divs p) := (baer_of_divisible (divisible p)).injective
 
 instance : Module.Injective ℤ (Divs p) :=
   (baer_of_divisible fun (a : ℤ) h (x : Divs p) => by
-    simpa only [Int.cast_smul_eq_zsmul] using divisible p (a : ℤ_[p]) (by exact_mod_cast h) x).injective
+    simpa only [Int.cast_smul_eq_zsmul] using
+      divisible p (a : ℤ_[p]) (by exact_mod_cast h) x).injective
 
-variable {X Y : Type*} [AddCommGroup X] [Module ℤ_[p] X]
-  [AddCommGroup Y] [Module ℤ_[p] Y]
+variable {X Y : Type*} [AddCommGroup X] [Module ℤ_[p] X] [AddCommGroup Y] [Module ℤ_[p] Y]
 
 lemma extend (f : X →ₗ[ℤ_[p]] Y) (g : X →ₗ[ℤ_[p]] Divs p)
     (h : ∀ x, f x = 0 → g x = 0) :

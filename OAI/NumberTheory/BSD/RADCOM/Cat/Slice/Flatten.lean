@@ -159,4 +159,40 @@ theorem Valid.flatten_whole (h : s.Valid) : Flatten s s.obj.whole s := by
   simp only [Ob.rel_whole_iff]
   exact ⟨fun r => ⟨z, r, rfl, h.obj_mem r⟩, by rintro ⟨_,r,rfl,_⟩; exact r⟩
 
+/-- A nested interval factors as two slices. -/
+theorem Valid.exists_flatten [C.Reg] (hs : s.Valid) (hu : u.Valid)
+    (e : u.host = s.host) (lo : s.lo ≤ u.lo) (hi : u.hi ≤ s.hi) :
+    ∃ t, Flatten s t u := by
+  have sp : Span u.mid.whole s u.i :=
+    ⟨Ob.valid_whole _, hs, ⟨hu.i.src,hu.i.tgt.trans e⟩, by simp,
+      (u.i.map_le_im _).trans hi⟩
+  obtain ⟨g,hg⟩ := sp.exists_over
+  have kg : g.ker ≤ u.p.ker := by
+    rw [hg.ker, Ob.push_whole, ← hu.comap_lo]
+    exact inf_le_left.trans (u.i.comap_mono lo)
+  let j := s.obj.incl g.im
+  have jmono : j.Mono := Ob.mono_incl _ _
+  have ji : j.im = g.im := Ob.im_incl (by rw [← hg.obj.tgt]; exact g.im_le_full)
+  have jt : j.tgt = s.obj := Ob.tgt_incl _ _
+  obtain ⟨b, bt, epi, bg⟩ :=
+    jmono.exists_epi_over (hg.obj.tgt.trans jt.symm) ji.symm
+  have bs : b.src = u.mid := by
+    rw [← Arr.src_comp j b, bg, hg.obj.src, Ob.obj_whole]
+  have kb : b.ker ≤ u.p.ker := by
+    rw [← jmono.ker_comp bt, bg]
+    exact kg
+  obtain ⟨p,hp,bp⟩ := (Arr.exists_eq_comp_iff epi (hu.p.src.trans bs.symm)).mpr kb
+  have pe : p.Epi := Arr.Epi.of_comp (f := b) (by rw [bp]; exact hu.epi)
+  let t : C.Slice := ⟨s.obj,j.src,u.obj,j,p⟩
+  have ht : t.Valid :=
+    ⟨⟨rfl,jt⟩,⟨hp.src.trans bt,hp.tgt.trans hu.p.tgt⟩,jmono,pe⟩
+  have r : Over u.mid.whole t g u.p :=
+    ⟨Ob.valid_whole _, ht, hg.obj, hu.p, b, ⟨bs,bt⟩,
+      (Arr.comp_id (show g.src = u.mid from hg.obj.src)).trans bg.symm,
+      (Arr.comp_id hu.p.src).trans bp.symm⟩
+  refine ⟨t, (SubFlat.of_witness hu hg r).flat ?_⟩
+  change s.pull j.im ≤ u.hi
+  rw [ji, hg.pull_im]
+  exact sup_le (u.i.map_le_im _) (lo.trans u.lo_le_hi)
+
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Slice

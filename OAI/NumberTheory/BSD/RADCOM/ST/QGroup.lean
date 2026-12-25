@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Quaternion
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
@@ -11,15 +12,14 @@ Basic API for closed subgroups of the unit quaternions and their Haar probabilit
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
-
 open scoped Quaternion
 open MeasureTheory
 
 namespace OAI.NumberTheory.BSD.RADCOM
-attribute [fun_prop] Quaternion.continuous_coe Quaternion.continuous_normSq
-  Quaternion.continuous_re Quaternion.continuous_imI Quaternion.continuous_imJ
-  Quaternion.continuous_imK Quaternion.continuous_im
+attribute [fun_prop]
+  Quaternion.continuous_coe Quaternion.continuous_normSq Quaternion.continuous_re
+  Quaternion.continuous_imI Quaternion.continuous_imJ Quaternion.continuous_imK
+  Quaternion.continuous_im
 
 instance : MeasurableSpace ℍ := borel ℍ
 instance : BorelSpace ℍ := ⟨rfl⟩
@@ -38,8 +38,6 @@ namespace QGroup
 instance : SetLike QGroup ℍ where
   coe := carrier
   coe_injective := by rintro ⟨⟩ ⟨⟩ rfl; rfl
-
-@[ext] lemma ext {G H : QGroup} (h : ∀ q, q ∈ G ↔ q ∈ H) : G = H := SetLike.ext h
 
 instance : PartialOrder QGroup := .ofSetLike QGroup ℍ
 
@@ -72,11 +70,14 @@ variable {G H : QGroup}
   simp [← norm_ne_zero_iff]
 
 instance : Group G where
-  __ := Subtype.val_injective.divInvMonoid _ rfl (fun _ _ => rfl) (fun _ => rfl)
-    (fun _ _ => rfl) (fun _ _ => rfl) fun _ _ => rfl
+  __ :=
+    Subtype.val_injective.divInvMonoid _ rfl
+      (fun _ _ => rfl)
+      (fun _ => rfl)
+      (fun _ _ => rfl)
+      (fun _ _ => rfl)
+      fun _ _ => rfl
   inv_mul_cancel q := Subtype.ext (inv_mul_cancel₀ (coe_ne_zero q))
-
-@[simp, norm_cast] lemma coe_div (x y : G) : ↑(x / y : G) = (x : ℍ) / (y : ℍ) := rfl
 
 @[simp, norm_cast] lemma coe_inv (x : G) : ↑(x⁻¹ : G) = (x : ℍ)⁻¹ := rfl
 
@@ -104,24 +105,26 @@ lemma isCompact : IsCompact (G : Set ℍ) :=
 
 instance : CompactSpace G := isCompact_iff_compactSpace.mp G.isCompact
 
-instance : IsIsometricSMul G G := ⟨fun g => Isometry.of_dist_eq fun x y => by
-  change dist ((g : ℍ) * x) ((g : ℍ) * y) = dist (x : ℍ) y
-  simp [dist_eq_norm, ← mul_sub]⟩
+instance : IsIsometricSMul G G :=
+  ⟨fun g =>
+    Isometry.of_dist_eq fun x y => by
+      change dist ((g : ℍ) * x) ((g : ℍ) * y) = dist (x : ℍ) y
+      simp [dist_eq_norm, ← mul_sub]⟩
 
-instance : IsIsometricSMul Gᵐᵒᵖ G := ⟨fun g => Isometry.of_dist_eq fun x y => by
-  change dist ((x : ℍ) * g.unop) ((y : ℍ) * g.unop) = dist (x : ℍ) y
-  simp [dist_eq_norm, ← sub_mul]⟩
+instance : IsIsometricSMul Gᵐᵒᵖ G :=
+  ⟨fun g =>
+    Isometry.of_dist_eq fun x y => by
+      change dist ((x : ℍ) * g.unop) ((y : ℍ) * g.unop) = dist (x : ℍ) y
+      simp [dist_eq_norm, ← sub_mul]⟩
 
 instance : IsTopologicalGroup G where
   continuous_mul :=
     ((continuous_subtype_val.comp continuous_fst).mul
       (continuous_subtype_val.comp continuous_snd)).subtype_mk _
-  continuous_inv :=
-    (continuous_subtype_val.inv₀ coe_ne_zero).subtype_mk _
+  continuous_inv := (continuous_subtype_val.inv₀ coe_ne_zero).subtype_mk _
 
 /-- Haar probability measure on a phase group. -/
-def haar : Measure G :=
-  Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, by simp⟩
+def haar : Measure G := Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, by simp⟩
 
 instance : G.haar.IsHaarMeasure := by unfold haar; infer_instance
 
@@ -132,8 +135,7 @@ lemma eq_haar (μ : Measure G) [μ.IsMulLeftInvariant] [IsProbabilityMeasure μ]
   ((Measure.haarMeasure_eq_iff _ μ).mpr (measure_univ (μ := μ))).symm
 
 instance : G.haar.IsMulRightInvariant where
-  map_mul_right_eq_self _ :=
-    eq_haar _ _
+  map_mul_right_eq_self _ := eq_haar _ _
 
 instance : G.haar.IsInvInvariant where
   inv_eq_self :=

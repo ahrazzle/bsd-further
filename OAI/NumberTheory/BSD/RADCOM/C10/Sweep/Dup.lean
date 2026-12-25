@@ -1,19 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Bill
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {I J K : Type}
 
@@ -42,19 +41,30 @@ omit [Fintype K] in
 lemma schur_dup (s : Interval) (A : HMat I) (B : QMat I (K ⊕ Unit)) (C : HMat (K ⊕ Unit)) :
     A.schur (dupEdge s B) (dup r s C) = dup r s (A.schur B C) := by
   simp only [dupEdge, dup, HMat.schur]
-  hmat [Real.sq_sqrt s.prop.1]
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, Real.mul_self_sqrt s.prop.1]
+  repeat (first | apply And.intro | trivial | module)
 
-omit [S.MatrixLaw] in
+omit [S.Laws] in
 lemma spreadVol_dup (s : Interval) {c : ℝ} (hc : 0 < c) (b : QCol K) (C : HMat K) :
     S.spreadVol 0 (dup r s (C.aug b c)) = path c s ^ a * S.center 0 (test r c b C s) := by
   have hg := path_pos hc s.prop
   simp only [dup, HMat.aug, HMat.lr_block, HMat.ur_block, HMat.ul_block, S.spreadVol_block]
-  rw [show 1 + s.val • (HMat.scalar c - 1) = .scalar (path c s) by unfold path; hmat,
+  rw [show 1 + s.val • (HMat.scalar c - 1) = .scalar (path c s) by
+      unfold path; apply HMat.ext; simp only [qmat_simp, HMat.scalar_eq_smul]; module,
     HMat.detP_scalar, max_eq_left hg.le]
   congr 2
   rw [HMat.schur, HMat.inv_scalar_of_ne_zero hg.ne', test]
-  simp only [rate, path] at *
-  hmat [hg, Real.sq_sqrt s.prop.1]
+  have hs : (s : ℝ) = √(s : ℝ) ^ 2 := (Real.sq_sqrt s.prop.1).symm
+  have hne : 1 + (s : ℝ) * (c - 1) ≠ 0 := hg.ne'
+  generalize rate r s = ρ
+  simp only [rate, path]
+  hblock
+  simp only [qmat_simp]
+  generalize √(s : ℝ) = q at *
+  rw [hs] at hne ⊢
+  have hne' : 1 + (c - 1) * q ^ 2 ≠ 0 := by rwa [mul_comm]
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> match_scalars <;> field_simp <;> ring
 
 lemma doubled_zero (D : HMat (I ⊕ (K ⊕ Unit))) (i : (I ⊕ Unit) ⊕ (K ⊕ Unit)) :
     (doubled r 0 D - 1) (.inl (.inr ())) i = 0 := by

@@ -29,13 +29,6 @@ lemma Sheet.LocLen.additiveOn (ℓ : C.LocLen) :
   kernel m e h _ := ℓ.local_of_mono m (e.mid.symm ▸ h)
   shortExact e _ h _ := e.mid.symm ▸ (ℓ.shortExact e (e.mid ▸ h)).symm
 
-namespace Pen.Ex
-variable [T.Laws] {F : Pen T C} {ℓ : C.LocLen} {u : HMat ℕ}
-  (h : F.Ex) (hl : F.IsLocal ℓ)
-include h hl
-
-end Pen.Ex
-
 namespace Coh
 
 namespace Place
@@ -50,14 +43,5 @@ include v
 
 end Place
 end Coh
-
-namespace Tests.Good
-variable [T.Laws] {W : Coh} [W.Linear KB] [W.Metric] [W.TensorCompat]
-variable {Y : Tests T W.N} (h : Y.Good)
-include h
-
-variable [W.Strict] (v : W.Place)
-
-end Tests.Good
 
 end OAI.NumberTheory.BSD.RADCOM

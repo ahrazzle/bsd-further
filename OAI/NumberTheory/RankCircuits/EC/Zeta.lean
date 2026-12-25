@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Coord
 
@@ -20,7 +21,7 @@ variable (T : Theta)
 def tail : ℂ →+ ℂ where
   toFun t := 2 * Real.pi * Complex.I * Z.v (T.chart.symm t) / T.s
   map_zero' := by simp
-  map_add' := by intros; simp [mul_add,add_div]
+  map_add' := by intros; simp [mul_add, add_div]
 
 lemma zeta_near (P) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ ∀ᶠ t in 𝓝 (0:ℂ),
@@ -105,13 +106,6 @@ lemma withZeta_of_ne (T : Theta) (d z f) {n : ℤ} {P : Pt} {u}
 lemma Sec.withZeta (hf : T.Sec d z f) (n : ℤ) (P : Pt)
     (hv : ∀ u, n • pr u + P = 0 → f u = 0) :
     T.Mild d z (T.withZeta d z f n P) (fun u ↦ n * f u) := by
-  rcases eq_or_ne n 0 with rfl|hn
-
-  · have e : T.withZeta d z f 0 P = fun u ↦ f u * T.zeta P := by
-      funext u
-      by_cases h : P = 0 <;> simp [Theta.withZeta,h]
-    rw [e]
-    simpa using (hf.mul_const (T.zeta P)).mild
   constructor
   · intro l hl x
     simp only [Theta.withZeta,map_add,hl,zero_add]
@@ -124,6 +118,7 @@ lemma Sec.withZeta (hf : T.Sec d z f) (n : ℤ) (P : Pt)
   have an : AnalyticAt ℂ (fun t : ℂ ↦ n • t) 0 := by
     simp only [zsmul_eq_mul]; fun_prop
   have tr := (hf.hol x).ana
+  -- For Q = 0 and n ≠ 0, the trace vanishes at zero and cancels the pole of 1 / (n * t).
   have ha := (tr.mul (hg.comp_of_eq an (smul_zero _))).add
     ((analyticAt_const (v := if Q = 0 then (n:ℂ)⁻¹ else 0)).mul (ana_dslope tr))
   refine ha.congr ?_
@@ -131,38 +126,43 @@ lemma Sec.withZeta (hf : T.Sec d z f) (n : ℤ) (P : Pt)
   have shift (t) : n • pr (x + T.chart.symm t) + P =
       Q + pr (T.chart.symm (n • t)) := by
     dsimp [Q]; rw [map_add, smul_add,map_zsmul,map_zsmul]; abel
-  have tn : Tendsto (fun t : ℂ ↦ n • t) (𝓝 0) (𝓝 0) := by simpa using an.continuousAt.tendsto
-  rw [←nhdsNE_sup_pure, eventually_sup]
-
-  constructor
-  · have tm : Tendsto (fun t : ℂ ↦ n • t) (𝓝[≠] 0) (𝓝[≠] 0) :=
-      tn.inf <| tendsto_principal_principal.mpr fun _ ht ↦ smul_ne_zero hn ht
-    have ne := tm.eventually ((T.tends_inc_ne 0).eventually (eventually_pr_ne 0 (-Q)))
-    filter_upwards [ne, (tn.eventually eg).filter_mono nhdsWithin_le_nhds,
-      self_mem_nhdsWithin] with t ht e ht'
-    simp only [zero_add] at ht
-    have hv' : n • pr (x + T.chart.symm t) + P ≠ 0 := by
-      rw [shift]; exact fun h ↦ ht (eq_neg_of_add_eq_zero_right h)
-    rw [dslope_of_ne _ (show t ≠ 0 from ht'), slope_def_field, trace_zero, sub_zero]
-    conv => rhs; lhs; rw [trace, T.withZeta_of_ne _ _ _ hv', shift, sub_eq_iff_eq_add.mp e,
-      map_zsmul]
-    split
-    · rename_i h
-      rw [hv x h]
-      simp only [trace,zsmul_eq_mul]; ring
-    · simp only [trace,zsmul_eq_mul]; ring
-  · rw [eventually_pure]
-    rw [dslope_same,trace_zero,trace_zero,map_zero,zero_mul,sub_zero,smul_zero]
-    split
-    · rename_i h
-      rw [hv x h, Theta.withZeta, ite_eq_left h,diff]; ring
-    · rename_i h
-      have e : T.zeta Q = g 0 := by simpa [h] using eg.self_of_nhds
-      rw [T.withZeta_of_ne _ _ _ h,show n • pr x + P = Q from rfl,e,zero_mul,add_zero]
+  have tn : Tendsto (fun t : ℂ ↦ n • t) (𝓝 0) (𝓝 0) := by
+    simpa using an.continuousAt.tendsto
+  -- Near zero the only chart increment that can reach the pole is n • t = 0.
+  have isolated := eventually_nhdsWithin_iff.mp
+    ((T.tends_inc_ne 0).eventually (eventually_pr_ne 0 (-Q)))
+  filter_upwards [tn.eventually eg, tn.eventually isolated] with t e away
+  by_cases pole : n • pr (x + T.chart.symm t) + P = 0
+  · have ht : n • t = 0 := by
+      by_contra h
+      rw [shift] at pole
+      exact away h (by rw [zero_add, eq_neg_of_add_eq_zero_right pole])
+    rcases smul_eq_zero.mp ht with rfl | rfl
+    · simp at pole
+      subst P
+      simp at hv
+      simp [Theta.withZeta, trace, hv]
+    rw [map_zero, add_zero] at pole
+    rw [dslope_same, trace_zero, trace_zero, map_zero, zero_mul, sub_zero,
+      hv x pole, Theta.withZeta, ite_eq_left pole, ite_eq_left (show Q = 0 from pole), diff]
+    ring
+  conv_rhs =>
+    lhs
+    rw [trace, T.withZeta_of_ne _ _ _ pole, shift, sub_eq_iff_eq_add.mp e, map_zsmul]
+  split
+  · rename_i h
+    have ht : t ≠ 0 := by
+      rintro rfl
+      apply pole
+      rwa [map_zero, add_zero]
+    rw [dslope_of_ne _ ht, slope_def_field, trace_zero, hv x h]
+    simp only [trace, zsmul_eq_mul]
+    ring
+  · simp only [trace, zsmul_eq_mul]
+    ring
 
 /-- Translation case. -/
-noncomputable def residue (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (P : Pt) :=
-  T.withZeta d z f 1 P
+noncomputable def residue (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (P : Pt) := T.withZeta d z f 1 P
 
 lemma residue_eq (T : Theta) (d z f P x) :
     T.residue d z f P x =
@@ -172,13 +172,6 @@ lemma residue_eq (T : Theta) (d z f P x) :
 lemma Sec.residue (hf : T.Sec d z f) (P : Pt) (hv : ∀ u, pr u + P = 0 → f u = 0) :
     T.Mild d z (T.residue d z f P) f := by
   simpa [Theta.residue] using hf.withZeta 1 P (by simpa)
-
-lemma Sec.diff_mul (hf : T.Sec d z f) {e w} (hg : T.Sec e w g) (x) :
-    T.diff (d+e) (z+w) (fun u ↦ f u * g u) x =
-      T.diff d z f x * g x + f x * T.diff e w g x := by
-  unfold diff
-  rw [trace_mul, deriv_fun_mul (hf.hol x).ana.differentiableAt
-    (hg.hol x).ana.differentiableAt, trace_zero, trace_zero]
 
 lemma diff_psi (T : Theta) (a) : T.diff 1 a (T.psi a) (-a) = 1 := by
   rw [diff, (T.deriv_trace_psi_period (by simp)).deriv]

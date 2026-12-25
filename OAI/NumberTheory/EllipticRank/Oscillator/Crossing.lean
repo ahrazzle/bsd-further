@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Pliable
 public import OAI.NumberTheory.EllipticRank.Oscillator.Medoid
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Medoid
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Butterfly.Rig
 open NSA Growth HX HX.Obj HX.Swatch Dice
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx ky kz : Sig G} {C : HX G kx} {D : HX G ky} {E : HX G kz}
   {X : C.Obj} {Y : D.Obj} {Z : E.Obj} {n : ℕˢ}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Tuple
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -18,9 +19,7 @@ open scoped Classical
 
 variable {I J Λ : Type} {D : Sheet} {W : D.Ob}
 
-
-def FinSep (sel : Selector W.End Λ) (K : Finset I → D.Cut) (t : Λ)
-    (S T : Finset I) : Prop :=
+def FinSep (sel : Selector W.End Λ) (K : Finset I → D.Cut) (t : Λ) (S T : Finset I) : Prop :=
   ∀ ⦃f⦄, Here sel K t T f → (∀ i ∈ S, f i = 0) → ∀ i ∈ T, f i = 0
 
 variable {sel : Selector W.End Λ} {K : Finset I → D.Cut}
@@ -54,8 +53,9 @@ lemma len_eq [D.Ranked] {U V : D.Cut} (h : U ≤ V) (e : len U = len V) :
 variable [Fintype Λ]
 
 /-- Consistent system, with total length given by label costs. -/
-structure Coherent (sel : Selector W.End Λ) (K : Finset I → D.Cut)
-    (Big : Finset I → Prop) (cost : Λ → ℤ) : Prop where
+structure Coherent
+    (sel : Selector W.End Λ) (K : Finset I → D.Cut) (Big : Finset I → Prop) (cost : Λ → ℤ)
+    : Prop where
   cofinal (S : Finset I) : ∃ T, S ⊆ T ∧ Big T
   stable (S : Finset I) : (sel.cols S).Stable (K S)
   res {S T : Finset I} (a : S ⊆ T) : (W.colsRes a).map (K T) ≤ K S

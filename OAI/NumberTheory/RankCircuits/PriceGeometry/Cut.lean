@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.QPrice.Movement
 public import OAI.NumberTheory.RankCircuits.QPrice.Operations
 public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
-public import OAI.NumberTheory.RankCircuits.QPrice.Bounds
 import OAI.Algebra.Order.MultiplicationBounds
 
 /-!
@@ -28,7 +27,7 @@ abbrev Quad (X Y : Type) := (X × X) × (Y × Y)
 variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
 variable {X Y R I : Type}
 
-def flipY (q : Quad X Y) : Quad X Y := (q.1,q.2.swap)
+def flipY (q : Quad X Y) : Quad X Y := (q.1, q.2.swap)
 
 structure Cut (v : AbsoluteValue K ℝ) (X Y R : Type) where
   left : X → Y → R → K
@@ -88,10 +87,11 @@ lemma estimate_flip (f : Cut v X Y R) (x y z w a b : S) :
 end estimate
 
 omit [Fintype Y] in
-/-- Splice four-terminal tensor V into a leg of type X, yielding a tensor
-with that external leg still and two new legs of type Y. -/
-def join (T : X × I → K) (V : Quad X Y → K)
-    (r : (X × I) × Y × Y) : K :=
+/--
+Splice four-terminal tensor V into a leg of type X, yielding a tensor
+with that external leg still and two new legs of type Y.
+-/
+def join (T : X × I → K) (V : Quad X Y → K) (r : (X × I) × Y × Y) : K :=
   ∑ j, T (j,r.1.2) * V ((r.1.1,j),r.2)
 
 omit [Fintype Y] in

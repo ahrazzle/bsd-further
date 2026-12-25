@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Walsh
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -15,10 +15,11 @@ open Walsh
 
 variable {n h k l : ℕ}
 
-/-- Penalty at level `u` on a Walsh character: size of packet if character trivial on packet
-subspace, else zero. -/
-def loss (m : Mix n h k l) (u : ℕ) (w : Lane n l) : ℝ :=
-  ∑ i ∈ packet u 0, ch w (m.get (0, i))
+/--
+Penalty at level `u` on a Walsh character: size of packet if character trivial on packet
+subspace, else zero.
+-/
+def loss (m : Mix n h k l) (u : ℕ) (w : Lane n l) : ℝ := ∑ i ∈ packet u 0, ch w (m.get (0, i))
 
 /-- Total penalty on character. -/
 def total (m : Mix n h k l) (w : Lane n l) : ℝ := ∑ u ∈ range (k + 1), m.loss u w
@@ -45,22 +46,19 @@ private abbrev L (h l k : ℕ) := Lane h l × Vec k
 
 variable (i : Fin k)
 
-private def shear (a x : L h l k) : L h l k :=
-  if x.2 i = 0 then x else x + a
+private def shear (a x : L h l k) : L h l k := if x.2 i = 0 then x else x + a
 
 private lemma sqL (x : L h l k) : x + x = 0 := Prod.ext (lane_sq _) (vec_sq _)
 
 private def shearE (a : L h l k) (ha : a.2 i = 0) : L h l k ≃+ L h l k where
   toFun := shear i a
   invFun := shear i a
-  left_inv x := by
-    by_cases h : x.2 i = 0 <;> simp [shear, h, ha, add_assoc, sqL]
-  right_inv x := by
-    by_cases h : x.2 i = 0 <;> simp [shear, h, ha, add_assoc, sqL]
+  left_inv x := by by_cases h : x.2 i = 0 <;> simp [shear, h, ha, add_assoc, sqL]
+  right_inv x := by by_cases h : x.2 i = 0 <;> simp [shear, h, ha, add_assoc, sqL]
   map_add' x y := by
-    rcases bit_cases (x.2 i) with h | h <;> rcases bit_cases (y.2 i) with g | g <;>
-      simp [shear, h, g, CharTwo.add_self_eq_zero, add_assoc,
-        add_left_comm a y, add_comm a y, sqL]
+    rcases bit_cases (x.2 i) with h | h <;> rcases bit_cases (y.2 i) with g | g
+      <;> simp [shear, h, g, CharTwo.add_self_eq_zero, add_assoc, add_left_comm a y, add_comm a y,
+        sqL]
 
 /-- When adding bit `i` to packet, choose its basis image as `m.get b`. Extending the packet
 level multiplies penalty by `1` plus the character on this vector. -/
@@ -102,7 +100,6 @@ private lemma half {w : Lane n l} (hw : w ≠ 0) :
     ch_positive _ (by intro b hb x; simp [(mem_filter.mp hb).2]) _ (by simp [ch_add])
   exact (le_add_of_nonneg_left hp).trans ((sum_filter_add_sum_filter_not _ _ _).trans eq).le
 
-open scoped Classical in
 /-- Nonzero frequencies. -/
 def freqs (n l : ℕ) : Finset (Lane n l) := univ.erase 0
 
@@ -128,12 +125,14 @@ private lemma step :
   obtain ⟨m', old, now⟩ := m.modify i b ((bit_cases _).resolve_left hb)
   exact ⟨m', old, by simp_rw [now, mul_add, mul_one, ← mul_assoc, sum_add_distrib]; linarith⟩
 
-/-- Weighted average total penalty at most `k+1`, for any nonnegative weights on nonzero
-frequencies. -/
-theorem greedy (eq : n = h + k) : ∃ m : Mix n h k l,
-    ∑ w ∈ freqs n l, p w * m.total w ≤ (∑ w ∈ freqs n l, p w) * (k + 1) := by
-  have aux (r) (hr : r ≤ k) : ∃ m : Mix n h k l, ∀ u ≤ r,
-      ∑ w ∈ freqs n l, p w * m.loss u w ≤ ∑ w ∈ freqs n l, p w := by
+/--
+Weighted average total penalty at most `k+1`, for any nonnegative weights on nonzero
+frequencies.
+-/
+theorem greedy (eq : n = h + k)
+    : ∃ m : Mix n h k l, ∑ w ∈ freqs n l, p w * m.total w ≤ (∑ w ∈ freqs n l, p w) * (k + 1) := by
+  have aux (r) (hr : r ≤ k)
+      : ∃ m : Mix n h k l, ∀ u ≤ r, ∑ w ∈ freqs n l, p w * m.loss u w ≤ ∑ w ∈ freqs n l, p w := by
     induction r with
     | zero =>
       obtain ⟨m⟩ := nonempty (l := l) eq
@@ -143,10 +142,13 @@ theorem greedy (eq : n = h + k) : ∃ m : Mix n h k l,
     | succ r ih =>
       obtain ⟨m, hm⟩ := ih (by omega)
       obtain ⟨m', old, new⟩ := m.step ⟨r, hr⟩ p hp
-      exact ⟨m', fun u hu => by
-        rcases hu.eq_or_lt with rfl | h
-        · exact new.trans (hm r le_rfl)
-        · rw [old u (Nat.le_of_lt_succ h)]; exact hm u (by omega)⟩
+      exact ⟨
+        m',
+        fun u hu => by
+          rcases hu.eq_or_lt with rfl | h
+          · exact new.trans (hm r le_rfl)
+          · rw [old u (Nat.le_of_lt_succ h)]; exact hm u (by omega)
+      ⟩
   obtain ⟨m, hm⟩ := aux k le_rfl
   use m
   simp only [total, mul_sum]

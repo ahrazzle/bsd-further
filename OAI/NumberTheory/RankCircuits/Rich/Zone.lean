@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Wealth
 public import OAI.NumberTheory.RankCircuits.Rich.Hoist
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.Wealth] {I : NSA.Obj.{3}}
 
 namespace Zone
@@ -17,27 +17,23 @@ variable {A B : I → κ.Wire} {U V : ∀ i, C.Zone (A i)} {W : ∀ i, C.Zone (B
 
 @[rich 100] theorem rich_petit (ha : Petit A) (hu : Petit U) :
     Richly U := by
-  small_hoist A U with P r g
-  have h : Richly (fun j => U (r j)) :=
+  obtain ⟨_,g,A,U,_,_,_,rfl,rfl⟩ := ha.factor₂ hu
+  have h : Richly U :=
     rich_zone_iff.mpr ⟨by rich, (Wealth.probe (by rich)).mpr (by rich)⟩
   exact h.pull g
 
 @[rich] theorem twoway_dim (hu : Richly U) : TwoWay (fun i => (U i).dim) := by
   obtain ⟨ha,hu⟩ := rich_zone_iff.mp hu
-  revert U
-  small_hoist A with P r g
-  exact fun _ h => Wealth.length (a := fun j => A (r j)) g (by rich) (by rich) h
+  obtain ⟨_,g,A,lA,rfl⟩ := ha.factor
+  exact Wealth.length g (by rich) lA hu
 
 @[rich] theorem rich_prod (hu : Richly U) (hw : Richly W) :
     Richly (fun i => (U i).prod (W i)) := by
   obtain ⟨ha,hu⟩ := rich_zone_iff.mp hu
   obtain ⟨hb,hw⟩ := rich_zone_iff.mp hw
   refine rich_zone_iff.mpr ⟨by rich,?_⟩
-  revert U W
-  small_hoist A B with P r g
-  intros
-  exact Wealth.prod (a := fun j => A (r j)) (b := fun j => B (r j))
-    g (by rich) (by rich) (by rich) (by assumption) (by assumption)
+  obtain ⟨_,g,A,B,lA,lB,_,rfl,rfl⟩ := ha.factor₂ (β := fun _ => κ.Wire) hb
+  exact Wealth.prod g (by rich) lA lB hu hw
 
 theorem rich_both (hu : Richly U) (hb : Petit B) (hf : Petit f) :
     Richly (fun i => (U i).image (f i)) ∧ Richly (fun i => (U i).ker (f i)) := by
@@ -45,10 +41,8 @@ theorem rich_both (hu : Richly U) (hb : Petit B) (hf : Petit f) :
   rw [rich_zone_iff,rich_zone_iff]
   simp only [ha,hb,true_and]
   clear hu
-  revert U
-  small_hoist A B f with P r g
-  exact fun {_} h => Wealth.imageKer g (fun j => f (r j))
-    (by rich) (by rich) (by rich) (by rich) h
+  obtain ⟨_,g,A,B,f,lA,lB,lf,rfl,rfl,rfl⟩ := ha.factor₃ hb hf
+  exact Wealth.imageKer g f (by rich) lA lB lf h
 
 @[rich] theorem rich_image (hu : Richly U) (hb : Petit B) (hf : Petit f) :
     Richly (fun i => (U i).image (f i)) := (rich_both hu hb hf).1

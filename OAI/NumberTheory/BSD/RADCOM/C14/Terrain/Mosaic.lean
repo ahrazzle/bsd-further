@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.DFan.Defs
@@ -10,19 +11,19 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Mosaic
 
 open Set
 
-variable {L I Λ : Type*} [Lattice L]
-    (M : L) (P : I → Λ → ℝ → L) (g : I → Λ) (w : ℝ)
+variable {L I Λ : Type*} [Lattice L] (M : L) (P : I → Λ → ℝ → L) (g : I → Λ) (w : ℝ)
 
 /-- The positive rectangle at a given tuple of depths. -/
-def rect [Fintype I] (x : I → ℝ) : L :=
-  fmeet M Finset.univ fun i => P i (g i) (x i)
+def rect [Fintype I] (x : I → ℝ) : L := fmeet M Finset.univ fun i => P i (g i) (x i)
 
-/-- The cut meets the single-site tests distributively, as witnessed by
-its splitting against complementary pairs using an alternate site. -/
+/--
+The cut meets the single-site tests distributively, as witnessed by
+its splitting against complementary pairs using an alternate site.
+-/
 structure Clear (U : L) : Prop where
   le : U ≤ M
-  splits (i : I) (a : Λ) (hne : a ≠ g i) (t : ℝ) (ht : t ∈ Icc 0 w) :
-    SplitsAt (P i (g i) t) (P i a (w-t)) U
+  splits (i : I) (a : Λ) (hne : a ≠ g i) (t : ℝ) (ht : t ∈ Icc 0 w)
+    : SplitsAt (P i (g i) t) (P i a (w - t)) U
 
 variable {M P g w} {U V : L}
 
@@ -160,11 +161,9 @@ variable {ι : Type*}
 /-- Inclusion-exclusion value of the join. -/
 def massList (vol : (I → ℝ) → ℝ) : List ι → (ι → I → ℝ) → ℝ
   | [], _ => 0
-  | i :: s, x => vol (x i) + massList vol s x -
-      massList vol s (fun j => x i ⊓ x j)
+  | i :: s, x => vol (x i) + massList vol s x - massList vol s (fun j => x i ⊓ x j)
 
-def mass (vol : (I → ℝ) → ℝ) (s : Finset ι) (x : ι → I → ℝ) : ℝ :=
-  massList vol s.toList x
+def mass (vol : (I → ℝ) → ℝ) (s : Finset ι) (x : ι → I → ℝ) : ℝ := massList vol s.toList x
 
 omit [OrderBot L] in
 lemma rect_le [Fintype I] (x : I → ℝ) : rect M P g x ≤ M :=

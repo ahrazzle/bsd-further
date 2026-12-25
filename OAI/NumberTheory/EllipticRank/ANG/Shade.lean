@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.SKU
@@ -42,10 +43,10 @@ structure Wash (a : Chart S ι) (k : Sector ι) (T : SKU K A) (trim : ℝ)
     ((∀ q ∈ U, mom ι q ∉ k.cone) →
       (d.world v).Tag (frame a) U (v.2.comp c.emb) c.m (c.form ∘ x))
 
-def Fits (T : SKU K A) (side : ℝ) (x : α → A → ℤ) : Prop :=
+def Fits {α : Type*} (T : SKU K A) (side : ℝ) (x : α → A → ℤ) : Prop :=
   ∀ u i, |(x u i : ℝ)| ≤ side * Real.exp (T.width i)
 
-abbrev castLetter (m : ℕ) (x : α → A → ℤ) : α → A → ZMod m :=
+abbrev castLetter {α : Type*} (m : ℕ) (x : α → A → ℤ) : α → A → ZMod m :=
   fun u i => x u i
 
 /-- A clear input letter on the universal stock. -/

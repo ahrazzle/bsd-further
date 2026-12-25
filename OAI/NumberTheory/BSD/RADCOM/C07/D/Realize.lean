@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
@@ -406,10 +407,12 @@ lemma built_extra (ht : r.Extra A t) :
       · change k+1 < n at hk
         exact p.cell k (by omega) e l i s
 
-public theorem builtThm : BuiltThm where
-  built _ := {
-    cell ha _ _ := built_cell _ _ ha
-    extra ht _ _ := built_extra _ _ ht
-  }
+public theorem built
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    (r : Rig T W P) : r.Built where
+  cell ha _ _ := built_cell _ _ ha
+  extra ht _ _ := built_extra _ _ ht
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

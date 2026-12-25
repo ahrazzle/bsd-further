@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton
 import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Subst
@@ -402,14 +403,14 @@ theorem Skeleton.traced (hp : Skeleton P) : Traced P where
   read := hp.trace_eq
   nil := hp.trace_eq (l := []) pattern_nil
   cyc {a b u v} _ _ := by
-    obtain ⟨l,m,rfl,rfl,q⟩ := mark_pair u v
+    obtain ⟨l, m, rfl, rfl, q⟩ := mark_pair u v
     rw [← blue_append, ← blue_append, hp.trace_eq q, hp.trace_eq q.rot]
     exact hp.read_cyc q
   skein {a u v} hu hv := by
-    obtain ⟨l,m,rfl,rfl,q⟩ := mark_pair u v
-    obtain ⟨pl,pm,-⟩ := pattern_append.mp (tiles_append l m ▸ q)
-    rw [← blue_rev, ← blue_append, ← blue_append,
-      hp.trace_eq q, hp.trace_eq (q.perm (perm_rev_right ..)), hp.trace_eq pl, hp.trace_eq pm]
+    obtain ⟨l, m, rfl, rfl, q⟩ := mark_pair u v
+    obtain ⟨pl, pm, -⟩ := pattern_append.mp (tiles_append l m ▸ q)
+    rw [← blue_rev, ← blue_append, ← blue_append, hp.trace_eq q,
+      hp.trace_eq (q.perm (perm_rev_right ..)), hp.trace_eq pl, hp.trace_eq pm]
     exact hp.read_skein (walk_blue.mp hu) (walk_blue.mp hv) q
 
 end OAI.NumberTheory.BSD.RADCOM.Ori

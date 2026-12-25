@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathDivisor
@@ -103,8 +104,7 @@ def offsets : Fin P.k ↪ Γ where
   inj' := fun _ _ h => P.inj (sub_left_inj.mp h)
 
 /-- Crossings with this positive divisor, as coordinates on a given path. -/
-def crossings : Finset Γ :=
-  Γ.zpull (perp w ⬝ᵥ v) (Finset.univ.map (P.offsets b))
+def crossings : Finset Γ := Γ.zpull (perp w ⬝ᵥ v) (Finset.univ.map (P.offsets b))
 
 include hv
 

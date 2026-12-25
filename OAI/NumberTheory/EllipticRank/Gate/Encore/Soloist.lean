@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Trip.Direct
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Festival
@@ -13,13 +14,9 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
 open Theater Frame
 
-open OAI.NumberTheory.RankCircuits.Spectrum
-
-open IPC
 namespace Script.Play
 variable {t : Script} {r : Shard} (q : Play t r)
 
@@ -35,20 +32,23 @@ abbrev marks (c : Ctx (Names t r)) := (rename t r).ctx c
 
 abbrev Casts (c : Ctx (Names t r)) := (t.lab r).Roster (q.cast.cues (marks c))
 abbrev roleSeat (a) := q.Seat (.key (.mark a))
-abbrev part (a) (x : q.roleSeat a) : t.Ω r → (t.Pair r).Label :=
-  q.issue (.key (.mark a)) x
+abbrev part (a) (x : q.roleSeat a) : t.Ω r → (t.Pair r).Label := q.issue (.key (.mark a)) x
 
-def line (c : Ctx (Names t r)) (z : q.Casts c) : t.Ω r → c.Ω :=
-  fun u => c.symbols.symm fun i => q.part (c.slot i) (z.seat i) u
+def line (c : Ctx (Names t r)) (z : q.Casts c) : t.Ω r → c.Ω := fun u =>
+  c.symbols.symm fun i => q.part (c.slot i) (z.seat i) u
 
-/-- Setting for gate estimates. Entropy queries on marks come from
-issues on fresh seats, mic still live and nearly full. -/
+/--
+Setting for gate estimates. Entropy queries on marks come from
+issues on fresh seats, mic still live and nearly full.
+-/
 structure Chorus (p : t.Price r) (F : t.Frame r) : Prop where
   live : F.τ.Live F.deck (horn t r).sym
   rich : (t.lab r).rate (t.pump r) ≤ F.τ.H F.deck (horn t r).sym + t.I.H * t.leak
-  ent (c : Ctx (Names t r)) (len : c.size ≤ t.I.M^5)
-    (z : q.Casts c) (d : Disjoint F.τ.roots z.roots) {A : Type} (f : c.Ω → A) :
-    (t.lyr r p).ent c f = Hw F.τ F.deck z.roots (f ∘ q.line c z)
+  ent
+    (c : Ctx (Names t r)) (len : c.size ≤ t.I.M ^ 5) (z : q.Casts c)
+    (d : Disjoint F.τ.roots z.roots)
+    {A : Type} (f : c.Ω → A)
+    : (t.lyr r p).ent c f = Hw F.τ F.deck z.roots (f ∘ q.line c z)
 
 variable {F : t.Frame r}
 
@@ -60,8 +60,7 @@ lemma part_live (l : F.τ.Live F.deck (horn t r).sym)
 
 variable (c : Ctx (Names t r)) (z : q.Casts c)
 
-abbrev startRead : Exact (t.Ω r) :=
-  ∑ i, tap (q.part (c.slot i) (z.seat i))
+abbrev startRead : Exact (t.Ω r) := ∑ i, tap (q.part (c.slot i) (z.seat i))
 
 lemma read_reveal :
     (((t.read r).ctx c).reveals 0).pull (q.line c z) = q.startRead c z := by

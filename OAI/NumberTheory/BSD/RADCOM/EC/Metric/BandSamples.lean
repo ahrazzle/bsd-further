@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandForward
 import Mathlib.LinearAlgebra.Vandermonde
@@ -19,7 +20,7 @@ variable {E : Curve} {r : RP} {v : Abs r} {M : ℝ} {h : ℕ} {P T : E.Point KB}
 
 structure Test (P : E.Point KB) (h : ℕ) : Prop where
   grid : P ∈ net E h
-  double : (2:ℕ) • P ≠ 0
+  double : (2 : ℕ) • P ≠ 0
 
 namespace Test
 
@@ -117,11 +118,10 @@ end Ready
 open Matrix
 
 /-- Triangular interpolation tests. -/
-def shape (d i : ℕ) (x y : KB) : KB :=
-  if i ≤ d%4 then x^i else x^i - 4*y*x^(i-1)
+def shape (d i : ℕ) (x y : KB) : KB := if i ≤ d % 4 then x ^ i else x ^ i - 4 * y * x ^ (i - 1)
 
 private def tri (d : ℕ) (y : KB) : Matrix (Fin 4) (Fin 4) KB :=
-  1 - Matrix.of fun i j : Fin 4 => if d%4 < (j:ℕ) ∧ (i:ℕ)+1 = j then 4*y else 0
+  1 - Matrix.of fun i j : Fin 4 => if d % 4 < (j : ℕ) ∧ (i : ℕ) + 1 = j then 4 * y else 0
 
 private lemma tri_det (d y) : (tri d y).det = 1 := by
   rw [det_of_isUpperTriangular]

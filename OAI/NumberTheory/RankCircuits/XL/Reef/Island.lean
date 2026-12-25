@@ -13,13 +13,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Reef
 
 open WeierstrassCurve
-variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val))
-  (K : Type*) [Field K] [CharP K q.val]
+variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val)) (K : Type*) [Field K] [CharP K q.val]
 
 def echo : ℤ := (q.val : ℤ) + 1 - Nat.card (Pt D)
 
-abbrev surf (q : Nat.Primes) (K : Type*) [Field K] [CharP K q.val] :
-    ZMod q.val →+* K := ZMod.castHom dvd_rfl _
+abbrev surf (q : Nat.Primes) (K : Type*) [Field K] [CharP K q.val] : ZMod q.val →+* K :=
+  ZMod.castHom dvd_rfl _
 
 abbrev island := D.map (surf q K)
 
@@ -36,8 +35,7 @@ lemma frob_ok : (island D K).map (frobenius K q.val) = island D K := by
   exact congrArg D.map (Subsingleton.elim ..)
 
 /-- Arithmetic Frobenius. -/
-def fr : Pt (island D K) →+ Pt (island D K) :=
-  Pt.map _ (frob_ok D K)
+def fr : Pt (island D K) →+ Pt (island D K) := Pt.map _ (frob_ok D K)
 
 def plus : Set (Pt (island D K)) := {P | fr D K P = P}
 def minus : Set (Pt (island D K)) := {P | fr D K P = -P}
@@ -203,15 +201,15 @@ private lemma echo_hasse_short [D.IsElliptic] [D.IsShortNF] (hq : 5 ≤ q.val) :
   rw [← e]
   exact hg.hasse
 
-theorem echo_hasse [D.IsElliptic] : (echo D)^2 ≤ 4 * (q.val : ℤ) := by
+theorem echo_hasse [D.IsElliptic] : (echo D) ^ 2 ≤ 4 * (q.val : ℤ) := by
   by_cases hq : 5 ≤ q.val
-  · have hn (n : ℕ) (h : 0 < n) (h' : n < q.val) : (n : ZMod q.val) ≠ 0 :=
-      fun he => h'.not_ge (Nat.le_of_dvd h ((CharP.cast_eq_zero_iff _ q.val n).mp he))
+  · have hn (n : ℕ) (h : 0 < n) (h' : n < q.val) : (n : ZMod q.val) ≠ 0 := fun he =>
+      h'.not_ge (Nat.le_of_dvd h ((CharP.cast_eq_zero_iff _ q.val n).mp he))
     let : Invertible (2 : ZMod q.val) :=
       invertibleOfNonzero (by exact_mod_cast hn 2 (by decide) (by omega))
     let : Invertible (3 : ZMod q.val) :=
       invertibleOfNonzero (by exact_mod_cast hn 3 (by decide) (by omega))
-    obtain ⟨c,hc⟩ := D.exists_variableChange_isShortNF
+    obtain ⟨c, hc⟩ := D.exists_variableChange_isShortNF
     unfold echo
     rw [Nat.card_congr (Pt.change c rfl).toEquiv]
     exact echo_hasse_short _ hq
@@ -222,8 +220,6 @@ theorem echo_hasse [D.IsElliptic] : (echo D)^2 ≤ 4 * (q.val : ℤ) := by
     (Set.ncard_pos (Island.minus_finite D L)).mpr ⟨0, by show Island.fr D L 0 = -0; simp⟩
   have hp : 0 < Nat.card (Pt D) := Nat.card_pos
   have hup : echo D ≤ (q.val : ℤ) := by unfold echo; omega
-  have hlo : -(q.val : ℤ) ≤ echo D := by omega
-  have h4 : (q.val : ℤ) ≤ 4 := by omega
   nlinarith
 
 end OAI.NumberTheory.RankCircuits.XL.Reef

@@ -17,10 +17,9 @@ open scoped Classical
 open scoped RankedRing symmDiff
 
 namespace Label
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-
-
 
 open MeasurableSpace
 
@@ -181,8 +180,7 @@ lemma pair_map_map (L : Label R γ) {f : γ → α} {g : γ → β}
 end Prod
 
 section Pi
-variable {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
-    (J : Label R (∀ i, X i))
+variable {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)] (J : Label R (∀ i, X i))
 
 omit [RankedRing R] in
 lemma event_coord (i : ι) {s : Set (X i)} (hs : MeasurableSet s) :

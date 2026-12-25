@@ -20,14 +20,12 @@ variable {ι κ A B : Type*} [Monoid A] [Monoid B]
 variable {s t : Finset ι} {f g : ι → A}
 
 /-- Product, ordered via `s.toList`. -/
-def ten (s : Finset ι) (f : ι → A) : A :=
-  (s.toList.map f).prod
+def ten (s : Finset ι) (f : ι → A) : A := (s.toList.map f).prod
 
 lemma ten_congr (hst : s = t) (h : ∀ i ∈ t, f i = g i) :
     s.ten f = t.ten g := by
   subst s
-  unfold ten
-  rw [List.map_congr_left (g := g) (fun i hi => h i (mem_toList.mp hi))]
+  exact congrArg List.prod (List.map_congr_left fun i hi => h i (mem_toList.mp hi))
 
 lemma ten_congr' (h : ∀ i ∈ s, f i = g i) :
     s.ten f = s.ten g := ten_congr rfl h
@@ -37,13 +35,6 @@ lemma ten_congr' (h : ∀ i ∈ s, f i = g i) :
 
 @[simp] lemma ten_singleton (i : ι) (f : ι → A) :
     ({i} : Finset ι).ten f = f i := by simp [ten]
-
-lemma ten_const (s : Finset ι) (a : A) : s.ten (fun _ => a) = a ^ s.card := by
-  simp [ten, List.map_const']
-
-@[simp] lemma ten_one (s : Finset ι) : s.ten (fun _ => (1 : A)) = 1 := by
-  rw [ten_const, one_pow]
-
 
 /-- Induct on `s.toList` using nodup and membership.
 
@@ -97,9 +88,8 @@ lemma commute_ten (a : A) (h : ∀ i ∈ s, Commute a (f i)) :
 lemma ten_eq_noncommProd (hc : (s : Set ι).Pairwise (Commute on f)) :
     s.ten f = s.noncommProd f hc := by
   classical
-  symm
-  exact (noncommProd_congr (show s = s.toList.toFinset by simp)
-    (fun _ _ => rfl) hc).trans (noncommProd_toFinset _ _ _ (nodup_toList _))
+  exact ((noncommProd_congr (show s = s.toList.toFinset by simp)
+    (fun _ _ => rfl) hc).trans (noncommProd_toFinset _ _ _ (nodup_toList _))).symm
 
 lemma ten_eq_prod {M : Type*} [CommMonoid M] (s : Finset ι) (f : ι → M) :
     s.ten f = s.prod f :=
@@ -108,10 +98,8 @@ lemma ten_eq_prod {M : Type*} [CommMonoid M] (s : Finset ι) (f : ι → M) :
 lemma ten_of_perm {l : List ι} (hc : (s : Set ι).Pairwise (Commute on f))
     (hl : s.toList.Perm l) :
     s.ten f = (l.map f).prod := by
-  apply (hl.map f).prod_eq'
-  apply List.pairwise_map.mpr
-  exact (nodup_toList s).imp_of_mem fun h₁ h₂ =>
-    hc (mem_toList.mp h₁) (mem_toList.mp h₂)
+  exact (hl.map f).prod_eq' (List.pairwise_map.mpr ((nodup_toList s).imp_of_mem fun h₁ h₂ =>
+    hc (mem_toList.mp h₁) (mem_toList.mp h₂)))
 
 lemma ten_cons {i : ι} (h : i ∉ s) (hc : (cons i s h : Set ι).Pairwise (Commute on f)) :
     (cons i s h).ten f = f i * s.ten f := by
@@ -147,10 +135,8 @@ lemma ten_bijOn {t : Finset κ} {g : κ → A} {e : ι → κ}
   have heq : s.toList.map f = s.toList.map (g ∘ e) :=
     List.map_congr_left fun i hi => h i (mem_toList.mp hi)
   rw [← heq] at hp
-  apply hp.prod_eq'
-  apply List.pairwise_map.mpr
-  exact (nodup_toList s).imp_of_mem fun h₁ h₂ =>
-    hc (mem_toList.mp h₁) (mem_toList.mp h₂)
+  exact hp.prod_eq' (List.pairwise_map.mpr ((nodup_toList s).imp_of_mem fun h₁ h₂ =>
+    hc (mem_toList.mp h₁) (mem_toList.mp h₂)))
 
 lemma toList_perm_biUnion [DecidableEq ι] {s : Finset κ} {t : κ → Finset ι}
     (h : (s : Set κ).PairwiseDisjoint t) :

@@ -1,7 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Bake
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
+public import OAI.NumberTheory.BSD.RADCOM.C12.BasisWitness
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Visible
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
+public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 
 /-!
@@ -16,17 +20,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Sheet Coh Diag Filter
 open scoped Quaternion
 
+@[expose] public def row {ι κ : Type*} {G : QGroup} (k : κ) (z : ZSeq G (κ × ι)) : ZSeq G ι :=
+  z.comp (Prod.mk k)
+
 namespace Germ
 namespace Usable
 
-variable [UPTheory] {T : Tower}
-  {ι κ : Type 1} {U : Ultrafilter ι} {H : Ultrafilter κ}
-  {W V D₀ D : Coh} [D₀.Here]
-  {G : QGroup}
-  {a : ℕ} {I : Type} [Fintype I]
-  {c : CalBase D₀ a I (ZSeq G ι)}
-  {p : c.Germ κ} {e : I → κ → Stencil T c.X}
-  (h : p.Usable row e H)
+variable
+  [UPTheory]
+  {T : Tower} {ι κ : Type 1} {U : Ultrafilter ι} {H : Ultrafilter κ} {W V D₀ D : Coh} [D₀.Here]
+  {G : QGroup} {a : ℕ} {I : Type} [Fintype I]
+  {c : CalBase D₀ a I (ZSeq G ι)} {p : c.Germ κ} {e : I → κ → Stencil T c.X} (h : p.Usable row e H)
   (M : Joint H D₀ D)
 include h
 
@@ -39,17 +43,16 @@ lemma pass (i ρ) {u} (hu : u ∈ all {1}) :
   rw [(h.adm i ρ).src M.toUltra hu] at hp
   exact hp
 
-variable [FlatTheory.{1,1,1}] [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
-  {F : W.Strong V} {Φ : CoreAction W G}
-  {L : Joint U V D₀} {R₀ : Rig F L Φ}
-  {M} {N : Joint (fubiniOn H (fun _ => U) Prod.mk) V D}
-  (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N)
-  (vis : ∀ k, Visible R₀ (p.unary k))
+variable
+  [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
+  {F : W.Strong V} {Φ : CoreAction W G} {L : Joint U V D₀} {R₀ : Rig F L Φ} {M}
+  {N : Joint (fubiniOn H (fun _ => U) Prod.mk) V D}
+  (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N) (vis : ∀ k, Visible R₀ (p.unary k))
 include ν vis
 
 open Pen
 
-lemma horizontal (i q) : BakeH F N ((p.stage row e M).F i (.hor q)) := by
+public lemma horizontal (i q) : BakeH F N ((p.stage row e M).F i (.hor q)) := by
   choose P tgt graph using fun k => (vis k).hor q
   let ρ : Setting (ZSeq G (κ × ι)) := .hor q
   let m u := (links M.toUltra (p.pen row e i ρ) u).g
@@ -68,7 +71,7 @@ lemma horizontal (i q) : BakeH F N ((p.stage row e M).F i (.hor q)) := by
   filter_upwards [h.secure i hu hv hs] with k hk
   exact graph k _ _ _ hk
 
-lemma vertical {R : Rig F N Φ} (hr : Rig.Flat ν (fun _ => R₀) R)
+public lemma vertical {R : Rig F N Φ} (hr : Rig.Flat ν (fun _ => R₀) R)
     (i q) : BakeV R (fun z => (p.stage row e M).F i (.vert q z)) := by
   choose d P ready graph using fun k => (vis k).vert q
   let ρ (z : ZSeq G (κ × ι)) : Setting _ := .vert q z
@@ -111,11 +114,5 @@ lemma vertical {R : Rig F N Φ} (hr : Rig.Flat ν (fun _ => R₀) R)
 
 end Usable
 end Germ
-
-public theorem bake [FlatTheory.{1,1,1}] : BakeThm where
-  bake := by
-    intros
-    rename_i ν vis h good
-    exact ⟨_, good, h.horizontal ν vis, h.vertical ν vis (Rig.flat_flatten ν _)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

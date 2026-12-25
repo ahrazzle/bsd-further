@@ -18,7 +18,7 @@ namespace AG.Line.HasDiv
 lemma thetaAt (a : E.Point F) : (E.thetaAt a.toProj).HasDiv 1 a :=
   translate_theta_neg a
 
-lemma sum_thetaAt [CubeLaw] (S : Finset ι) (x : ι → E.Point F) :
+lemma sum_thetaAt (S : Finset ι) (x : ι → E.Point F) :
     (∑ i ∈ S, E.thetaAt (x i).toProj).HasDiv S.card (∑ i ∈ S, x i) := by
   simpa using sum (S := S) (fun i _ => thetaAt (x i))
 

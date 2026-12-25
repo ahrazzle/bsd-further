@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Rail.Gaussian
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 
 open Filter MeasureTheory Real
 open scoped Topology
-
 
 private lemma quarter_avg {α : Type*} [MeasurableSpace α] {μ ν : Measure α}
     [IsFiniteMeasure μ]

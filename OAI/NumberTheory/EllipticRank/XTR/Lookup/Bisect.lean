@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Factors
 import Mathlib.Combinatorics.Hall.Finite
@@ -18,71 +19,74 @@ lemma cases' : ∀ x : B, x=0 ∨ x=1 := by decide
 
 section
 def toggle (z : X → B) : Perm (X × B) where
-  toFun x := (x.1,x.2 + z x.1)
-  invFun x := (x.1,x.2 + z x.1)
+  toFun x := (x.1, x.2 + z x.1)
+  invFun x := (x.1, x.2 + z x.1)
   left_inv _ := Prod.ext rfl (twice ..)
   right_inv _ := Prod.ext rfl (twice ..)
 
-theorem toggle_twice (z : X → B) (x) : toggle z (toggle z x) = x :=
-  (toggle z).left_inv _
+theorem toggle_twice (z : X → B) (x) : toggle z (toggle z x) = x := (toggle z).left_inv _
 
 variable [Fintype X]
 
 /-- By Hall: can toggle before and after so as to preserve halves. -/
-theorem pairing (p : Perm (X × B)) :
-    ∃ l r : X → B, ∀ x, (toggle r (p (toggle l x))).2 = x.2 := by
+theorem pairing (p : Perm (X × B)) : ∃ l r : X → B, ∀ x, (toggle r (p (toggle l x))).2 = x.2 := by
   classical
   let U := (Finset.univ : Finset B)
-  let near (x : X) := U.image fun b => (p (x,b)).1
+  let near (x : X) := U.image fun b => (p (x, b)).1
   have hall (s : Finset X) : s.card ≤ (s.biUnion near).card := by
     have h : (s ×ˢ U).card ≤ (s.biUnion near ×ˢ U).card := by
       refine Finset.card_le_card_of_injOn p ?_ p.injective.injOn
-      rintro ⟨x,b⟩ hb
-      obtain ⟨hx,_⟩ := Finset.mem_product.mp hb
-      exact Finset.mem_product.mpr ⟨Finset.mem_biUnion.mpr ⟨x,hx,
-        Finset.mem_image.mpr ⟨b,Finset.mem_univ _,rfl⟩⟩, Finset.mem_univ _⟩
+      rintro ⟨x, b⟩ hb
+      obtain ⟨hx, _⟩ := Finset.mem_product.mp hb
+      exact Finset.mem_product.mpr ⟨
+        Finset.mem_biUnion.mpr ⟨x, hx, Finset.mem_image.mpr ⟨b, Finset.mem_univ _, rfl⟩⟩,
+        Finset.mem_univ _
+      ⟩
     simpa [U] using h
-  obtain ⟨f,i,t⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' near).mp hall
+  obtain ⟨f, i, t⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' near).mp hall
   let g := Equiv.ofBijective f (Finite.injective_iff_bijective.mp i)
   choose l _ m using fun x => Finset.mem_image.mp (t x)
-  let out x := p (x,l x)
+  let out x := p (x, l x)
   have fst (x) : (out x).1 = g x := m x
   let r (y) := (out (g.symm y)).2
   let core := (toggle l).trans (p.trans (toggle r))
-  have first (x) : core (x,0) = (g x,0) := by
-    change toggle r (p (x,0 + l x)) = _
+  have first (x) : core (x, 0) = (g x, 0) := by
+    change toggle r (p (x, 0 + l x)) = _
     rw [zero_add]
-    change ((out x).1,(out x).2 + r (out x).1) = _
-    simp [r,fst,self]
-  refine ⟨l,r,?_⟩
+    change ((out x).1, (out x).2 + r (out x).1) = _
+    simp [r, fst, self]
+  refine ⟨l, r, ?_⟩
   change ∀ x, (core x).2 = x.2
 
-  rintro ⟨x,b⟩
-  rcases cases' b with rfl|rfl
+  rintro ⟨x, b⟩
+  rcases cases' b with rfl | rfl
   · rw [first]
   refine (cases' _).resolve_left ?_
   intro h
-  let y := (core (x,1)).1
-  have : (x,(1:B)) = (g.symm y,0) := core.injective (by
-    rw [first (g.symm y),apply_symm_apply]; apply Prod.ext; · rfl
-    exact h)
+  let y := (core (x, 1)).1
+  have : (x, (1 : B)) = (g.symm y, 0) :=
+    core.injective (by
+      rw [first (g.symm y), apply_symm_apply]
+      apply Prod.ext
+      · rfl
+      exact h)
   exact (one_ne_zero (α := B)) (congrArg Prod.snd this)
 end
 
 variable (P : X × B → Prop)
 
-def whole (x : X) := ∀ b, P (x,b)
+def whole (x : X) := ∀ b, P (x, b)
 
 def mask (v : X → B) (x : X) := if whole P x then v x else 0
 
 /-- Toggle masked to complete pairs. -/
 def flap (v : X → B) : Perm (Subtype P) :=
   (toggle (mask P v)).subtypePerm (by
-    rintro ⟨x,b⟩
+    rintro ⟨x, b⟩
     change P (x, b + mask P v x) ↔ _
     by_cases h : whole P x
     · exact iff_of_true (h _) (h _)
-    simp [mask,h])
+    simp [mask, h])
 
 lemma sq (v) : flap P v * flap P v = 1 :=
   Equiv.ext fun _ => Subtype.ext (toggle_twice ..)

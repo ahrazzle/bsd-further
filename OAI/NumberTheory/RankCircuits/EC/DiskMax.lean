@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Sampling
 public import OAI.NumberTheory.RankCircuits.EC.Regular
@@ -20,8 +21,8 @@ lemma World.exists_between (w : World) {a b : ℝ} (ha : 0 < a) (h : a < b) :
     ∃ z, a < w.v z ∧ w.v z < b := by
   obtain ⟨c,u⟩ : ∃ c, 1 < w.v c := by
     cases w with
-    | inf g => exact ⟨2,by mist only⟩
-    | @fin p e => exact ⟨(p.val:ℂ)⁻¹,by mist only [p.prop.one_lt]⟩
+    | inf g => exact ⟨2,by cash only⟩
+    | @fin p e => exact ⟨(p.val:ℂ)⁻¹,by cash only [p.prop.one_lt]⟩
   obtain ⟨n,hn⟩ := pow_unbounded_of_one_lt (w.v c) (one_lt_div ha |>.mpr h)
   have n0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; rw [pow_zero] at hn; exact u.not_gt hn)
   rw [div_pow,lt_div_iff₀ (pow_pos ha _)] at hn
@@ -39,11 +40,11 @@ lemma Model.exists_between (E : Model) (w : World) [Mist.Ultra w.v]
     {a b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (h : a < b) :
     ∃ P, a < E.rho w P ∧ E.rho w P < b := by
   obtain ⟨z,l,r⟩ := w.exists_between (a := max a (b/2)) (b := b)
-    (by mist only [hb]) (by mist only [h,hb])
+    (by cash only [hb]) (by cash only [h,hb])
   obtain ⟨P,np,x⟩ := E.T.x_surj (z⁻¹ ^ 2)
   have m := E.rho_x w np
   rw [x] at m
-  exact ⟨P,by mist only [m,l,r,hb1,hb]⟩
+  exact ⟨P,by constructor <;> lcash only [m,l,r,hb1,hb]⟩
 
 namespace Geo
 
@@ -72,9 +73,9 @@ lemma rim_delta (good : E.slack w = 1) {P} (hp : E.rho w P < r) (Q) :
     ∀ᶠ x in E.rim w r, E.delta w (P-Q) ≤ E.delta w (pr x - Q) := by
   rcases lt_or_ge (E.rho w Q) r with h|h
   · filter_upwards [E.rim_gt w h,E.rim_gt w hp] with x a b
-    mist only [a,b,good,World.loss_ultra w 2]
+    cash only [a,b,good,World.loss_ultra w 2]
   · filter_upwards [E.rim_lt w r] with x a
-    mist only [a,h,hp,good]
+    cash only [a,h,hp,good]
 
 variable {d : ℤ} {z : Z} {f : Z → ℂ}
 
@@ -100,7 +101,7 @@ lemma cost_constant (good : E.slack w = 1) (hf : E.T.Sec d z f)
     obtain ⟨u,hu⟩ := pr_surjective (P i)
     apply hn u (by rwa [hu])
     rw [←E.cost_zero w d z u,e,Finset.prod_eq_zero hi (by simp [hu]),mul_zero]
-  mist only [hx,hy,far,good]
+  cash only [hx,hy,far,good]
 
 lemma rim_regular (good : E.slack w = 1)
     (hf : E.T.Regular d z {x | E.rho w (pr x) < r} f) {x} (hx : E.rho w (pr x) < r) :
@@ -109,7 +110,9 @@ lemma rim_regular (good : E.slack w = 1)
   obtain ⟨k,t,n,b,hn,hb,e⟩ := hf
   filter_upwards [E.rim_sec w good hn hx,E.rim_lt w r] with y h hy
   rw [(e x hx).2,(e y hy).2,E.weight_add,E.weight_add] at h
-  mist +canonProp only [h,(e x hx).1,E.cost_constant w good hb (fun u hu ↦ (e u hu).1) hx hy]
+  rw [map_mul,map_mul,mul_div_mul_comm,mul_div_mul_comm,
+    ← E.cost_constant w good hb (fun u hu ↦ (e u hu).1) hx hy] at h
+  exact le_of_mul_le_mul_right h (div_pos (w.v.pos (e x hx).1) (E.weight_pos ..))
 
 end Geo
 
@@ -143,13 +146,13 @@ lemma schwarz (hf : E.T.Regular d z {x | E.rho w (pr x) < r} f)
     have a := E.weight_sub w d 1 z 0 y
     rw [sub_zero,weight_zero,Int.cast_one,one_mul] at a
     rw [e y hy,map_mul,metric]
-    mist only [good,a]
+    lcash only [good,a]
   have t : r * v x ≤ B := by
     apply le_of_tendsto ((E.rim_lim w r).mul_const (v x))
     filter_upwards [E.rim_regular w good hg hx,b,E.rim_lt w r] with y h l hy
     rw [m y hy] at l
     exact (mul_le_mul_of_nonneg_left h (E.rho_nonneg ..)).trans l
-  mist -zeta only [m x hx,t,hr]
+  cash -zeta only [m x hx,t,hr]
 
 lemma ell_schwarz {g : Pt → ℂ} (hg : E.T.Ell {P | E.rho w P < r} g) (h0 : g 0 = 0) {B : ℝ}
     (b : ∀ P, E.rho w P < r → w.v (g P) ≤ B) {P} (hp : E.rho w P < r) :
@@ -161,10 +164,10 @@ lemma ell_schwarz {g : Pt → ℂ} (hg : E.T.Ell {P | E.rho w P < r} g) (h0 : g 
 lemma ell_lipschitz {g : Pt → ℂ} (hg : E.T.Ell {P | E.rho w P < r} g) {B : ℝ}
     (b : ∀ P, E.rho w P < r → w.v (g P) ≤ B) {P Q} (hp : E.rho w P < r) (hq : E.rho w Q < r) :
     w.v (g P - g Q) ≤ B * (E.rho w (P-Q) / r) := by
-  have add (X) (h : E.rho w X < r) : E.rho w (X+Q) < r := by mist only [h,hq]
+  have add (X) (h : E.rho w X < r) : E.rho w (X+Q) < r := by cash only [h,hq]
   have e := E.ell_schwarz w good hr hr1
     ((hg.translate Q (s' := {P | E.rho w P < r}) add).sub (E.T.ell_const (g Q))) (by simp)
-    (B := B) (fun X h ↦ by mist only [b Q hq,b _ (add X h)]) (P := P-Q) (by mist only [hp,hq])
+    (B := B) (fun X h ↦ by cash only [b Q hq,b _ (add X h)]) (P := P-Q) (by cash only [hp,hq])
   simpa using e
 
 end Geo

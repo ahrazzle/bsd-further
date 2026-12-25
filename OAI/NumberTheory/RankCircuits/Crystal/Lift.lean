@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: pointed observation in Pod.
 public import OAI.NumberTheory.RankCircuits.Crystal.Swap
@@ -19,7 +20,7 @@ variable {V X : Type*} [AddCommGroup V]
 /-- Action transmitting the clock ("tick"). -/
 structure Tether (t : X → V) where
   act : V → Perm X
-  add : ∀ u v, act (u+v) = act u * act v
+  add : ∀ u v, act (u + v) = act u * act v
   tick : ∀ v x, t (act v x) = v + t x
 
 variable {t : X → V} (A B : Tether t) (P : Perm X)
@@ -32,7 +33,7 @@ lemma Tether.zero (x) : A.act 0 x = x :=
   (A.act 0).injective (by rw [← A.add_apply, add_zero])
 
 /-- Promote a map on the central tick equivariantly. -/
-def carry (x : X) := B.act (t x) (P (A.act (-t x) x))
+def carry (x : X) := B.act (t x) (P (A.act (- t x) x))
 
 lemma carry_tick (h : ∀ x, t (P x) = t x) (x) :
     t (carry A B P x) = t x := by
@@ -49,8 +50,8 @@ def promote (h : ∀ x, t (P x) = t x) : Perm X where
   toFun := carry A B P
   invFun := carry B A P⁻¹
   left_inv := carry_cancel _ _ _ h
-  right_inv x := carry_cancel B A P⁻¹
-    (fun y => (h (P⁻¹ y)).symm.trans (congrArg t (P.right_inv _))) x
+  right_inv x :=
+    carry_cancel B A P⁻¹ (fun y => (h (P⁻¹ y)).symm.trans (congrArg t (P.right_inv _))) x
 
 lemma promote_act (v) :
     promote A B P h * A.act v = B.act v * promote A B P h := by
@@ -76,8 +77,7 @@ end
 
 def tick (b : StdDuet r) (x : r.Cell u) := block b x.1
 
-def flex {a : StdDuet r} (w : Perm (Note u a)) : Perm (r.Cell u) :=
-  relay 1 (warp a w)
+def flex {a : StdDuet r} (w : Perm (Note u a)) : Perm (r.Cell u) := relay 1 (warp a w)
 
 lemma flex_obs {a : StdDuet r} (w : Perm (Note u a)) (x) :
     observe (flex w x) = Rack.hearPod (warp a w) (observe x) :=
@@ -89,24 +89,24 @@ def send (a b : StdDuet r) (U : Duo u →+ Duo u) (v : Cord r u) : Perm (r.Cell 
 variable {a b : StdDuet r} (h : a.Next b)
 variable (U : Duo u →+ Duo u) (w : Perm (Note u a))
 
-def sends (h : a.Next b) (U : Duo u →+ Duo u) : Tether (tick (u:=u) b) where
+def sends (h : a.Next b) (U : Duo u →+ Duo u) : Tether (tick (u := u) b) where
   act := send a b U
   add _ _ := by
     unfold send
     rw [map_add, map_add, map_add, shift_add, hush_add]
     exact (hush_comm ..).symm.mul_mul_mul_comm ..
   tick _ _ := by
-    rw [send, Equiv.Perm.mul_apply, tick, shift_fst, hush_fst, map_add, map_add,
-      block_ab h, block_thread, zero_add]; rfl
+    rw [send, Equiv.Perm.mul_apply, tick, shift_fst, hush_fst, map_add, map_add, block_ab h,
+      block_thread, zero_add]
+    rfl
 
-def receives (b : StdDuet r) : Tether (tick (u:=u) b) where
+def receives (b : StdDuet r) : Tether (tick (u := u) b) where
   act v := cellShift (thread b v)
   add _ _ := by rw [map_add, shift_add]
   tick v x := by rw [tick, shift_fst, map_add, block_thread]; rfl
 
 /-- Step map. -/
-def vault : Perm (r.Cell u) :=
-  promote (sends h U) (receives b) (swing h u * flex w) (fun _ => rfl)
+def vault : Perm (r.Cell u) := promote (sends h U) (receives b) (swing h u * flex w) (fun _ => rfl)
 
 lemma vault_apply (x) :
     vault h U w x =
@@ -154,8 +154,7 @@ variable (h U w)
 
 /-- Recoding witness at the current clock. Observation is now via `hearPod`. -/
 def code (v : Cord r u) : Perm (r.Packet u) :=
-  advance (thread b v) * swingPacket h u * warp a w *
-    (advance (thread a (onCord U v)))⁻¹
+  advance (thread b v) * swingPacket h u * warp a w * (advance (thread a (onCord U v)))⁻¹
 
 private lemma act_four {X Y : Type*} (f : Perm X →* Perm Y)
     (a b c d : Perm X) (x y : Y) (h : f d x = y) :

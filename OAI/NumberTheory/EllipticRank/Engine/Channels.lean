@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Capacity
 public import OAI.NumberTheory.EllipticRank.Engine.Regions
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Engine.Regions
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {s : AlphabetH} {I : NSA.Obj.{0}}
 

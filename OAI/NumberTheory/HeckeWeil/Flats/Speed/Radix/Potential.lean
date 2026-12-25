@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Coin
 import OAI.Algebra.Order.MultiplicationBounds
@@ -77,11 +78,16 @@ private lemma drift [Nonempty I] :
 
 private lemma delta {t D D' : ℝ} (ht : 0 < t) (ht' : t ≤ 1) (hi : |D' - D| ≤ 1) :
     exp (t * D') - exp (t * D) ≤ exp (t * D) * (t * (D' - D) + t ^ 2) := by
-  have h1 := (abs_le.mp (abs_exp_sub_one_sub_id_le (x := t * (D' - D)) (by money))).2
+  have hx : |t * (D' - D)| ≤ 1 := by
+    rw [abs_mul, abs_of_pos ht]
+    simpa using mul_le_mul ht' hi (abs_nonneg _) zero_le_one
+  have h1 := (abs_le.mp (abs_exp_sub_one_sub_id_le hx)).2
+  have hsq : (D' - D) ^ 2 ≤ 1 := by
+    rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) hi
   conv_lhs =>
     rw [show t * D' = t * D + t * (D' - D) by ring, exp_add, ← mul_sub_one]
   gcongr
-  money
+  nlinarith [mul_le_mul_of_nonneg_left hsq (sq_nonneg t)]
 
 /-- Exponential price for one cut drifts back when high enough. -/
 private lemma delta_sum [Nonempty I] {t : ℝ} (ht : 0 < t) (ht' : t ≤ 1) :

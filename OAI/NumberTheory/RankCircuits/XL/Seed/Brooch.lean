@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Silk
@@ -18,8 +19,7 @@ variable {G : Type} [Group G] [Fintype G] (a : G)
 
 abbrev song := Cant (Subgroup.zpowers a)
 
-def Chant (ν : song a) (g : G) : ℂ :=
-  (∑ y, ν.pulse glow (y⁻¹*g*y)) / (orderOf a : ℂ)
+def Chant (ν : song a) (g : G) : ℂ := (∑ y, ν.pulse glow (y⁻¹*g*y)) / (orderOf a : ℂ)
 
 private def fog (g x : G) : ℂ := ∑ y : G, if y⁻¹*g*y = x then 1 else 0
 
@@ -83,15 +83,14 @@ private lemma duo (g) :
   simp only [map_div₀,map_sub,map_mul,bar_fog,map_ofNat,gem_bar]
   ring
 
-theorem chant_pair (g : G) :
-    Chant 1 0 g - Chant z 0 g - 2*(Chant u 0 g - Chant v 0 g) =
-      2*(θ g + conj (θ g)) := by
-  rw [duo,tally_chant,tally_chant,tally_chant,tally_chant,
-    orderOf_one,order_z,order_u,order_v]
-  simp only [Cant.zero_val,glow_zero,one_mul,Finset.sum_range_succ,Finset.sum_range_zero,
+theorem chant_pair (g : G)
+    : Chant 1 0 g - Chant z 0 g - 2 * (Chant u 0 g - Chant v 0 g) = 2 * (θ g + conj (θ g)) := by
+  rw [duo, tally_chant, tally_chant, tally_chant, tally_chant, orderOf_one, order_z, order_u,
+    order_v]
+  simp only [Cant.zero_val, glow_zero, one_mul, Finset.sum_range_succ, Finset.sum_range_zero,
     zero_add]
   norm_num only [pow_zero,pow_one]
-  rw [v_sq,v_cube,v_four,← bv,← bu,turn,turn]
+  rw [v_sq, v_cube, v_four, ← bv, ← bu, turn, turn]
   ring
 
 private lemma spin_chant {a : G} (p : Phase) (h : addOrderOf p = orderOf a) :
@@ -154,8 +153,7 @@ private lemma oct_chant :
     show x^7 = -x^3 by linear_combination x^3*a,a,← r]
   ring
 
-theorem chant_main :
-    ∃ (ν : song v) (μ : song t), ∀ g, Chant v ν g - Chant t μ g = θ g := by
-  obtain ⟨ν,h⟩ := hex_chant
-  obtain ⟨μ,e⟩ := oct_chant
-  exact ⟨ν,μ,fun g ↦ by rw [h,e,theta]; ring⟩
+theorem chant_main : ∃ (ν : song v) (μ : song t), ∀ g, Chant v ν g - Chant t μ g = θ g := by
+  obtain ⟨ν, h⟩ := hex_chant
+  obtain ⟨μ, e⟩ := oct_chant
+  exact ⟨ν, μ, fun g ↦ by rw [h, e, theta]; ring⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Param
@@ -70,14 +71,15 @@ private theorem exists_align (q : Param) {H w : ℝ} (hh : H < J r q * w) :
   obtain ⟨s,hs⟩ := coeff_max q
   have hf : Continuous fun t => r * exp q.c * coeff q t * w :=
     (continuous_const.mul (coeff_continuous q)).mul continuous_const
-  have hn : ∀ᶠ t in 𝓝 s, H < r * exp q.c * coeff q t * w :=
-    (hf.tendsto s).eventually (lt_mem_nhds (by rw [hs]; exact hh))
-  have ht : ∀ᶠ t in 𝓝[≠] s, t ≠ 0 := by
-    by_cases h : s = 0
-    · rw [h]; exact self_mem_nhdsWithin
-    · exact (eventually_ne_nhds h).filter_mono nhdsWithin_le_nhds
-  obtain ⟨t,hz,hb⟩ := (ht.and (hn.filter_mono nhdsWithin_le_nhds)).exists
-  exact ⟨_,inv_ne_zero hz,by rw [L_align _ _ hz]; exact hb⟩
+  have hs' : H < r * exp q.c * coeff q s * w := by
+    rw [hs]
+    exact hh
+  obtain ⟨t, ht, hb⟩ := (dense_compl_singleton (0 : ℝ)).exists_mem_open
+    (isOpen_lt continuous_const hf) ⟨s, hs'⟩
+  have hz : t ≠ 0 := ht
+  refine ⟨t⁻¹, inv_ne_zero hz, ?_⟩
+  rw [L_align _ _ hz]
+  exact hb
 
 private theorem dsq_align (hr : 0 < r) (q : Param) (a : ℝ) :
     ∃ C : ℝ, ∀ u ≥ (0:ℝ), dsq r q (step r (align q a) u) ≤ b r * u^2 + C := by
@@ -112,17 +114,15 @@ theorem shoot (hr : 0 < r) (q : Param) {H D : ℝ} (hD : 0 ≤ D)
   obtain ⟨a,ha,hp⟩ := exists_align q hh
   refine ⟨step r (align q a) (-s), ha, by rwa [L_step], ?_⟩
   obtain ⟨C,hC⟩ := dsq_align hr q a
-  obtain ⟨u,hu,hlarge⟩ :=
-    ((eventually_ge_atTop (0:ℝ)).and
-      ((tendsto_id.atTop_mul_const (show 0 < 2 * √(b r) * (√(b r) * s - D) by cash)).eventually
-        (eventually_gt_atTop C))).exists
-  change C < u * _ at hlarge
+  -- After squaring, the linear term in u only needs to exceed C.
+  have hlin : 0 < 2 * √(b r) * (√(b r) * s - D) := by cash
+  obtain ⟨u, hu, hlarge⟩ := exists_pos_lt_mul hlin C
   refine ⟨s+u,by cash,?_⟩
   rw [step_add,show -s + (s+u) = u by cash]
   suffices ρ r q (step r (align q a) u) < √(b r)*u + (√(b r)*s-D) by cash
   apply lt_of_pow_lt_pow_left₀ 2 (by cash)
   rw [sq_ρ hr]
-  apply lt_of_le_of_lt (hC u hu)
+  apply lt_of_le_of_lt (hC u hu.le)
   cash
 
 /-- The cone gives the desired horizontal minimum. -/

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Square
 
@@ -112,8 +113,8 @@ namespace Labelling
 variable {S : Square W good} (D : Labelling S)
 
 def probe (i : I) : Obs L → R :=
-  let x := D.pt (i,false)
-  let y := D.pt (i,true)
+  let x := D.pt (i, false)
+  let y := D.pt (i, true)
   both (E.p (S.s i) x) (both (E.p (S.s' i) y) (E.p x y))
 
 lemma separator (i) : Readout.Separator (D.probe i) :=
@@ -143,10 +144,10 @@ lemma comm : ∀ ⦃i j⦄, i ≠ j → ∀ a b, Commute (D.probe i a) (D.probe 
     exact h (congrArg Prod.fst (D.inj hb.symm))
 
 private def idx (i j : I) : Pin → I × Bool
-  | .x => (i,false)
-  | .r => (i,true)
-  | .y => (j,false)
-  | .s => (j,true)
+  | .x => (i, false)
+  | .r => (i, true)
+  | .y => (j, false)
+  | .s => (j, true)
 
 lemma rename {i j} (h : i ≠ j) :
     ∃ σ : Equiv.Perm ℕ, S.A.cut.move σ = S.A.cut ∧
@@ -197,22 +198,33 @@ lemma shadow (sep : ∀ i j, S.s i ≠ S.s' j) :
       exact ⟨j,fun _ hv ↦ mem_ker.mpr ((pick l).2.kill hj hv)⟩
     · exact ⟨i,fun _ hv ↦ mem_ker.mpr ((pick l).1.kill hi hv)⟩
 
-theorem predict [Nonempty I] [Bi K] (sep : ∀ i j, S.s i ≠ S.s' j)
-    (hits : G.Hits t.τ) (most : 𝔼 i, mark (¬good i) ≤ t.ξ) :
-    ∃ D : Rule g L I, good D.j ∧
-      ∃ r : I → ℝ, (∀ i, 0 ≤ r i) ∧ (𝔼 i, r i ≤ 2*g.ρ) ∧
-        ∀ i, good i → i ≠ D.j → ∀ s : Finset (Tag → L),
-          (∀ l ∈ s, D.error E.k i (obs₁ l) (obs₂ l)) →
-          ∑ l ∈ s, mass (S.joint i D.j l) ≤ r i * mass S.A.cut := by
-  obtain ⟨P,h⟩ := S.shadow sep
-  obtain ⟨D,hj,herr⟩ := t.rule hits good most P E.k (by
-    intro i j hi hj hlt hn
-    refine ⟨W.label i j, le_of_mul_le_mul_right ?_ S.A.mass_pos⟩
-    exact (S.heavy_bound hi hj).trans (h i j hlt.ne _ _ fun l hl ↦
-      S.heavy_sync hi ⟨hlt.le,hn⟩ hl))
-  exact ⟨D,hj,_,fun i ↦ P.nonneg fun _ ↦ mark.nn, herr,
-    fun i hi ne s he ↦ h i _ ne (fun x y ↦ good i ∧ D.error E.k i x y) s
-      (fun l hl ↦ ⟨hi,he l hl⟩)⟩
+theorem predict
+    [Nonempty I] [Bi K]
+    (sep : ∀ i j, S.s i ≠ S.s' j) (hits : G.Hits t.τ) (most : 𝔼 i, mark (¬good i) ≤ t.ξ)
+    : ∃ D : Rule g L I,
+      good D.j
+        ∧ ∃ r : I → ℝ,
+          (∀ i, 0 ≤ r i) ∧ (𝔼 i, r i ≤ 2 * g.ρ)
+            ∧ ∀ i,
+              good i → i ≠ D.j
+                → ∀ s : Finset (Tag → L),
+                  (∀ l ∈ s, D.error E.k i (obs₁ l) (obs₂ l))
+                    → ∑ l ∈ s, mass (S.joint i D.j l) ≤ r i * mass S.A.cut := by
+  obtain ⟨P, h⟩ := S.shadow sep
+  obtain ⟨D, hj, herr⟩ :=
+    t.rule hits good most P E.k (by
+      intro i j hi hj hlt hn
+      refine ⟨W.label i j, le_of_mul_le_mul_right ?_ S.A.mass_pos⟩
+      exact (S.heavy_bound hi hj).trans
+        (h i j hlt.ne _ _ fun l hl ↦ S.heavy_sync hi ⟨hlt.le, hn⟩ hl))
+  exact ⟨
+    D,
+    hj,
+    _,
+    fun i ↦ P.nonneg fun _ ↦ mark.nn,
+    herr,
+    fun i hi ne s he ↦ h i _ ne (fun x y ↦ good i ∧ D.error E.k i x y) s (fun l hl ↦ ⟨hi, he l hl⟩)
+  ⟩
 
 end Square
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx

@@ -20,15 +20,13 @@ variable {R S : Type} [CommRing R] [CommRing S]
 
 /-- Tangent cone polynomial detecting split multiplicative reduction. -/
 def tangentPoly (W : WeierstrassCurve R) : R[X] :=
-  C W.c₄ * X ^ 2 + C (W.a₁ * W.c₄) * X -
-    C (54 * W.b₆ - 3 * W.b₂ * W.b₄ + W.a₂ * W.c₄)
+  C W.c₄ * X ^ 2 + C (W.a₁ * W.c₄) * X - C (54 * W.b₆ - 3 * W.b₂ * W.b₄ + W.a₂ * W.c₄)
 
 lemma tangentPoly_map (W : WeierstrassCurve R) (i : R →+* S) :
     tangentPoly (W.map i) = (tangentPoly W).map i := by
   simp [tangentPoly, map_ofNat]
 
-def slope (v : VariableChange R) (r : R) : R :=
-  (v.u⁻¹ : Rˣ) * (r - v.s)
+def slope (v : VariableChange R) (r : R) : R := (v.u⁻¹ : Rˣ) * (r - v.s)
 
 lemma tangentPoly_eval_change (W : WeierstrassCurve R) (v : VariableChange R) (r : R) :
     (tangentPoly (v • W)).eval (slope v r) =
@@ -62,7 +60,8 @@ def redPair : ℤ × ℤ :=
     ((Nat.card k : ℤ) + 1 - Nat.card W.toAffine.Point, Nat.card k)
   else if W.c₄ ≠ 0 then
     ((if (tangentPoly W).Splits then 1 else -1), 0)
-  else (0, 0)
+  else
+    (0, 0)
 
 lemma redPair_change (v : VariableChange k) :
     redPair (v • W) = redPair W := by

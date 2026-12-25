@@ -26,18 +26,28 @@ variable {K S S' I X : Type} [Field K]
 variable {A B C : Alpha K S} {r : ℝ} {m : ℕ} {x : Obj K S}
 
 def Rate (A : Alpha K S) (m : ℕ) (x : Obj K S) (r : ℝ) : Prop :=
-  ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
-    ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧
-      ∀ᶠ n in atTop,
-        DualBound (Words D (m*n)) (c * (m*n : ℕ)) ((r+ε) * (m*n : ℕ)) (x^n)
+  ∀ c : ℝ,
+    0 < c
+      → ∀ ε : ℝ,
+        0 < ε
+          → ∃ D : Alpha K S,
+            D.Finite ∧ D ⊆ A
+              ∧ ∀ᶠ n in atTop,
+                  DualBound (Words D (m*n)) (c * (m*n : ℕ)) ((r+ε) * (m*n : ℕ)) (x^n)
 
-/-- Replace all words in B: charge r per copy, plus slack, with
-precision budget permitted to increase on short words. -/
+/--
+Replace all words in B: charge r per copy, plus slack, with
+precision budget permitted to increase on short words.
+-/
 def Elastic (A B : Alpha K S) (r : ℝ) : Prop :=
-  ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
-    ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧
-      ∀ᶠ N : ℕ in atTop, ∀ n ≤ N, ∀ x ∈ Words B n,
-        DualBound (Words D n) (c*N) (r*n + ε*N) x
+  ∀ c : ℝ,
+    0 < c
+      → ∀ ε : ℝ,
+        0 < ε
+          → ∃ D : Alpha K S,
+            D.Finite ∧ D ⊆ A
+              ∧ ∀ᶠ N : ℕ in atTop, ∀ n ≤ N, ∀ x ∈ Words B n,
+                  DualBound (Words D n) (c*N) (r*n + ε*N) x
 
 lemma Elastic.empty (A : Alpha K S) (r : ℝ) : Elastic A ∅ r := by
   intro c _ ε he
@@ -265,8 +275,7 @@ lemma AsymptoticSpan.res (h : ∃ y ∈ V, y.Res x) : AsymptoticSpan x V := by
   exact show ∃ y ∈ V ^ 1, y.Res x by simpa
 
 /-- Scale lengths in an alphabet. -/
-def pad (k : ℕ) (A : Alpha K S) : Alpha K S :=
-  (fun p => (k*p.1,p.2)) '' A
+def pad (k : ℕ) (A : Alpha K S) : Alpha K S := (fun p => (k * p.1, p.2)) '' A
 
 lemma words_pad {k : ℕ} (hk : 0 < k) : Words A m ⊆ Words (pad k A) (k*m) := by
   rintro x ⟨I,_,l,w,hl,hw,rfl,rfl⟩
@@ -312,8 +321,6 @@ lemma splice (x : Obj K S) (V : Set (Obj K S)) (hl : Live V)
 lemma Live.mono (h : Live U) (g : U ⊆ V) : Live V :=
   let ⟨_,a,b⟩ := h; ⟨_,g a,b⟩
 
-lemma Live.one : Live (1 : Set (Obj K S)) := ⟨1,rfl,one_ne_zero⟩
-
 lemma Live.singleton (h : x ≠ 0) : Live ({x} : Set (Obj K S)) := ⟨_,rfl,h⟩
 
 lemma Live.mul (h : Live U) (g : Live V) : Live (U*V) :=
@@ -322,8 +329,7 @@ lemma Live.mul (h : Live U) (g : Live V) : Live (U*V) :=
 lemma Live.pow (h : Live U) (n : ℕ) : Live (U^n) :=
   let ⟨_,a,b⟩ := h; ⟨_,Set.pow_mem_pow a,pow_ne_zero n b⟩
 
-def Dominated (U V : Set (Obj K S)) : Prop :=
-  ∀ ⦃x⦄, x ∈ U → ∃ y ∈ V, y.Res x
+def Dominated (U V : Set (Obj K S)) : Prop := ∀ ⦃x⦄, x ∈ U → ∃ y ∈ V, y.Res x
 
 lemma Dominated.map (h : Dominated U V) (f : S → S') :
     Dominated (Obj.map f '' U) (Obj.map f '' V) := by
@@ -367,9 +373,6 @@ lemma AsymptoticOrder.run (h : AsymptoticOrder U V) [Finite S] [Nonempty S] (hx 
   have e : ⇑(Obj.map id) = id (α := Obj K S) := funext Obj.map_id
   rw [e, Set.image_id, pow_one] at h
   simpa using h hx _ _ g
-
-lemma AsymptoticOrder.buy (h : AsymptoticOrder U V) [Finite S] [Nonempty S] (hx : x ∈ U) : AsymptoticSpan x V := by
-  simpa using h.run hx (s := 1) (z := x) (by rw [one_mul])
 
 lemma AsymptoticOrder.trans (h : AsymptoticOrder U V) (g : AsymptoticOrder V W) (l : Live W) : AsymptoticOrder U W := by
   intro T _ _ f m x hx s z r
@@ -429,10 +432,12 @@ lemma AsymptoticOrder.union (h : AsymptoticOrder U W) (g : AsymptoticOrder V W) 
 
 /-- Express x as sum of restrictions, with controlled bit count. -/
 def Supplied (x : Obj K S) (V : Set (Obj K S)) (p : ℝ) : Prop :=
-  ∃ (r : Raw K S), r.obj = x ∧
-    ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J), bits J ≤ p ∧
-      ∃ t : J → r.X → K, (∀ i, r.val i = ∑ j, t j i) ∧
-        ∀ j, ∃ y ∈ V, y.Res (Raw.of r.lay (t j)).obj
+  ∃ (r : Raw K S),
+    r.obj = x
+      ∧ ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J),
+        bits J ≤ p
+          ∧ ∃ t : J → r.X → K,
+            (∀ i, r.val i = ∑ j, t j i) ∧ ∀ j, ∃ y ∈ V, y.Res (Raw.of r.lay (t j)).obj
 
 namespace Supplied
 

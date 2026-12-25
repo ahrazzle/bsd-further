@@ -1,12 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Bundle
 
 @[expose] public section
 noncomputable section
-
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
-set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.RankCircuits.XTR.AEP
 open Equiv Leaf Finset
@@ -15,8 +12,7 @@ open scoped Classical
 variable {S I J A C : Type} [Finite S] [Nonempty S] [Finite I] {B : ℕ} {q : ℝ}
 
 /-- Fit with rate near entropy. -/
-def Match (B : ℕ) (q : ℝ) (X : S → A) (c : Code I) : Prop :=
-  Fits B q X c ∧ H X ≤ weight B c + 4/q
+def Match (B : ℕ) (q : ℝ) (X : S → A) (c : Code I) : Prop := Fits B q X c ∧ H X ≤ weight B c + 4 / q
 
 lemma Match.same {X : S → A} {Y : S → C} {c : Code I}
     (m : Match B q X c) (e : Same X Y) : Match B q Y c :=
@@ -42,8 +38,8 @@ section
 variable (X : S → J → A) (Y : S → C)
 
 private def family : Option J → S → S → Prop
-| none => row Y
-| some j => row fun x => X x j
+  | none => row Y
+  | some j => row fun x => X x j
 
 private lemma mutual_family (m : Mutual (fun j x => X x j)) (f : Indep X Y) :
     Mutual (family X Y) := by
@@ -80,16 +76,20 @@ end
 def stack [Finite J] (s : J → Finset I) (P : J → Prop) : Finset I :=
   (Set.toFinite (Set.ofPred P)).toFinset.biUnion s
 
-/-- Single frame with disjoint masks for X-coordinates and Y,
-matching all faces of X. -/
-structure Slots [Finite J] (B : ℕ) (q : ℝ)
-    (X : S → J → A) (Y : S → C)
-    (s : J → Finset I) (t : Finset I) (g : Perm (Bits I)) : Prop where
+/--
+Single frame with disjoint masks for X-coordinates and Y,
+matching all faces of X.
+-/
+structure Slots
+    [Finite J]
+    (B : ℕ) (q : ℝ) (X : S → J → A) (Y : S → C) (s : J → Finset I) (t : Finset I)
+    (g : Perm (Bits I))
+    : Prop where
   d : Pairwise (Function.onFun Disjoint s)
   dj j : Disjoint (s j) t
-  hit j : Match B q (fun x => X x j) (g,s j)
-  endpt : Match B q Y (g,t)
-  face (P : J → Prop) : Match B q (fun x (j : Subtype P) => X x j.val) (g,stack s P)
+  hit j : Match B q (fun x => X x j) (g, s j)
+  endpt : Match B q Y (g, t)
+  face (P : J → Prop) : Match B q (fun x (j : Subtype P) => X x j.val) (g, stack s P)
 
 omit [Finite S] [Nonempty S] [Finite I] in
 lemma Ready.margin (r : Ready S I B q) : 4/q^2 ≤ 4/q :=
@@ -154,13 +154,13 @@ lemma Ready.duo (r : Ready S I B q) {X : S → A} {Y : S → C} (f : Indep X Y) 
 variable [Finite J]
 
 /-- Temperature assignment (intended on disjoint masks). -/
-def drive (s : J → Finset I) (a : J → ℝ) (i : I) :=
-  ∑' j, if i ∈ s j then a j else (0:ℝ)
+def drive (s : J → Finset I) (a : J → ℝ) (i : I) := ∑' j, if i ∈ s j then a j else (0:ℝ)
 
 namespace Slots
 
-variable {X : S → J → A} {Y : S → C} {s : J → Finset I} {t : Finset I}
-  {g : Perm (Bits I)} (k : Slots B q X Y s t g)
+variable
+  {X : S → J → A} {Y : S → C} {s : J → Finset I} {t : Finset I} {g : Perm (Bits I)}
+  (k : Slots B q X Y s t g)
 
 include k
 

@@ -25,8 +25,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 open Sheet Pen Filter Topology
 open scoped Quaternion
 
-set_option maxHeartbeats 60000
-
 variable {T : Tower} {G N : Sheet}
 
 abbrev Price := HMat ℕ → ℕ → ℍ → Prop
@@ -48,8 +46,7 @@ structure Stage [G.Linear KB] (F : Pen T G) : Prop where
 variable [G.Tensor]
 
 @[expose]
-def image [G.Ab] (F : Pen T G) : Pen T G :=
-  ((c.pair F).quot c.cut).up
+def image [G.Ab] (F : Pen T G) : Pen T G := ((c.pair F).quot c.cut).up
 
 structure Exhibits [G.Linear KB] (F Q : Pen T G) : Prop where
   fine : Q.Fine
@@ -57,8 +54,7 @@ structure Exhibits [G.Linear KB] (F Q : Pen T G) : Prop where
   subset : c.D ⊆ Q.dom
   presents : ∃ a, (c.pair F).Presents c.cut Q a
 
-structure Accepts [G.Ab] [G.Length] (Y : Tests T G) (x : ℕ) (F : Pen T G) (p : Price) :
-    Prop where
+structure Accepts [G.Ab] [G.Length] (Y : Tests T G) (x : ℕ) (F : Pen T G) (p : Price) : Prop where
   flat : c.Flat F
   price : ∀ d ∈ c.D, ∀ z ∈ c.Z.supp, p d z (c.gram Y F d x z)
 
@@ -139,7 +135,6 @@ variable {r : Recipe}
 
 structure Loose (c : Coupon T G) (η : N.Map G) (v : Voter T N r) : Prop where
   stage : c.Stage (v.pen.push η)
-  card : c.Z.supp.card ≤ 1
   axes {z} : z ∈ c.Z.supp → color z = .E ∧ z ≠ r.x ∧ z ≠ r.a ∧ z ≠ r.b
   flat : c.Flat (v.pen.push η)
 
@@ -149,7 +144,7 @@ lemma Valid.loose [N.Linear KB] {η : N.Map G} [η.Linear KB] [η.Total] [η.Exa
   ⟨⟨hc.fine, hv.toFine.pushT η, Finset.disjoint_left.mpr fun _ hz hz' =>
      (hc.axes hz).2.1 (Finset.mem_singleton.mp (hv.supp ▸ hz')),
      hc.grid, hc.nonempty, hc.subset⟩,
-   hc.card, hc.axes, hc.flat⟩
+   hc.axes, hc.flat⟩
 
 omit [G.Tensor] in
 lemma Stage.change {F' : Pen T G} (h : c.Stage F) (hf : F'.Fine)
@@ -196,8 +191,10 @@ def Natural (R : Reset T r U) (v w : Voter T N r) (f : HMat ℕ → G.Arr) : Pro
   (R.g η v).Hom (R.g η w) (fun d => f d * (η.ob U).id)
 
 @[expose]
-def Owns [G.Rectangle] [G.Ab] [G.Length] (Y : Tests T G)
-    (R : Reset T r U) (v : Voter T N r) (c : Coupon T G) (p : Price) : Prop :=
+def Owns
+    [G.Rectangle] [G.Ab] [G.Length]
+    (Y : Tests T G) (R : Reset T r U) (v : Voter T N r) (c : Coupon T G) (p : Price)
+    : Prop :=
   (c.spect (η.ob U)).Accepts Y r.x (R.g η v) p
 
 omit [G.Tensor] in
@@ -218,16 +215,16 @@ namespace Coupon
 variable [G.Ab] [G.Length] (Y : Tests T G)
 
 @[expose]
-def rotatedPrice (v : Voter T N r) (c : Coupon T G) (q : ℍ) : Price :=
-  fun d z s => s = q * c.gram Y (v.pen.push η) d r.x z
+def rotatedPrice (v : Voter T N r) (c : Coupon T G) (q : ℍ) : Price := fun d z s =>
+  s = q * c.gram Y (v.pen.push η) d r.x z
 
 @[expose]
-def patchPrice (v : Voter T N r) (c : Coupon T G) (j : ℕ) : Price :=
-  fun d z s => s = c.patch η Y v d z j
+def patchPrice (v : Voter T N r) (c : Coupon T G) (j : ℕ) : Price := fun d z s =>
+  s = c.patch η Y v d z j
 
 @[expose]
-def finalPrice (v : Voter T N r) (c : Coupon T G) : Price :=
-  fun d z s => ∀ t, Tendsto (c.patch η Y v d z) atTop (𝓝 t) → s = t
+def finalPrice (v : Voter T N r) (c : Coupon T G) : Price := fun d z s =>
+  ∀ t, Tendsto (c.patch η Y v d z) atTop (𝓝 t) → s = t
 
 end Coupon
 

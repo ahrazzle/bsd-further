@@ -1,15 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.HeckeWeil.Flats.Euc.MeshProof
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.ShrinkMove
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.RefreshMove
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Press.Geo
 
@@ -67,11 +64,11 @@ lemma size_le i : size a i ≤ (max 2 a.d) ^ (10 * 4 ^ i) := by
 Given length `i`, can close back up with ample room for refresh:
 number of mesh ports can beat any fixed power of the degree.
 -/
-lemma batch_exists [Euc.MeshAPI] {n : ℕ} (npos : 0 < n) (fail : ¬ Euc.Flat n) (i : ℕ) :
+lemma batch_exists [Laws] {n : ℕ} (npos : 0 < n) (fail : ¬ Euc.Flat n) (i : ℕ) :
     ∃ a : Batch, Refresh.Room a (dirs a i) := by
   let r := (10 * 4 ^ i) * 2
   have rp : 0 < r := by unfold r; positivity
-  obtain ⟨e, re, d, de, ⟨mesh⟩⟩ := Euc.MeshAPI.mesh n npos fail r rp r
+  obtain ⟨e, re, d, de, ⟨mesh⟩⟩ := Euc.Box.mesh_exists npos fail rp r
   let a : Batch := ⟨2 ^ e, d, (Nat.le_self_pow (by omega) _), mesh⟩
   have big : size a i ^ 2 ≤ a.M := by
     refine (Nat.pow_le_pow_left (size_le a i) 2).trans ?_
@@ -92,8 +89,8 @@ def rise : ℝ := 1000001 / 1000000
 
 lemma rise_gt : 1 < rise := by unfold rise; norm_num
 
-variable {a} {cost : Market → ℕ} {last : ℕ}
-  (shrink : ∀ i, Series cost 0 (dirs a i) (dirs a (i + 1)))
+variable
+  {a} {cost : Market → ℕ} {last : ℕ} (shrink : ∀ i, Series cost 0 (dirs a i) (dirs a (i + 1)))
   (refresh : Series cost 1 (dirs a last) (dirs a 0))
 
 /-- Weight on V: drops rapidly during shrink to cover amplification. -/
@@ -145,20 +142,21 @@ lemma step (high : 10000 ≤ rise ^ last) (i : Fin (last + 1)) :
       rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
       linarith only [coeff_pos shrink refresh i]
 
-instance [Euc.MeshAPI] [Laws] : Technique where
-  exists_strategy npos fail cost := by
-    -- Order: length, mesh, series with fixed amplification,
-    -- then phase weights, finally pack size.
-    obtain ⟨last, high⟩ := pow_unbounded_of_one_lt 10000 rise_gt
-    obtain ⟨a, room⟩ := batch_exists npos fail last
-    have shr (i) : Nonempty (Series cost 0 (dirs a i) (dirs a (i + 1))) := by
-      have := nonempty_dir a i
-      exact Shrink.exists_series (dirs a i) cost
-    let shrink i := Classical.choice (shr i)
-    obtain ⟨refresh⟩ : Nonempty (Series cost 1 (dirs a last) (dirs a 0)) :=
-      Refresh.exists_series a (dirs a last) room cost
-    obtain ⟨k, h⟩ := (eventually_all.mpr (step shrink refresh high.le)).exists
-    choose move sound using h
-    exact ⟨⟨k, last, fun i => dirs a i, starts a, fun i => weight shrink refresh i, move, sound⟩⟩
+/-- Geometric contraction strategy available under dimension failure. -/
+theorem exists_strategy [Laws] {n : ℕ} (npos : 0 < n) (fail : ¬ Euc.Flat n)
+    (cost : Market → ℕ) : Nonempty (Strategy cost) := by
+  -- Order: length, mesh, series with fixed amplification,
+  -- then phase weights, finally pack size.
+  obtain ⟨last, high⟩ := pow_unbounded_of_one_lt 10000 rise_gt
+  obtain ⟨a, room⟩ := batch_exists npos fail last
+  have shr (i) : Nonempty (Series cost 0 (dirs a i) (dirs a (i + 1))) := by
+    have := nonempty_dir a i
+    exact Shrink.exists_series (dirs a i) cost
+  let shrink i := Classical.choice (shr i)
+  obtain ⟨refresh⟩ : Nonempty (Series cost 1 (dirs a last) (dirs a 0)) :=
+    Refresh.exists_series a (dirs a last) room cost
+  obtain ⟨k, h⟩ := (eventually_all.mpr (step shrink refresh high.le)).exists
+  choose move sound using h
+  exact ⟨⟨k, last, fun i => dirs a i, starts a, fun i => weight shrink refresh i, move, sound⟩⟩
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press.Geo

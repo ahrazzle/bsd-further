@@ -40,35 +40,4 @@ lemma Deg.penalizeSeg_deg {L : Type*} [ValLat L] (d : Deg L ℝ) (A B : L) (r : 
   simp [penalizeSeg, shift, addCuts, plus, gap, inf_comm Y A]
   ring
 
-namespace C11
-open Filter Topology
-
-class Clamp : Prop where
-  addCuts
-      {C : Sheet} [C.Length]
-      {d : Deg C.Cut ℝ} {V} (hd : d.FullOn V)
-      {ι : Type} [Fintype ι] (F : ι → C.Cut) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
-    (d.addCuts F a).FullOn V
-
-  penalizeSeg
-      {C : Sheet} [C.Length]
-      {d : Deg C.Cut ℝ} {V} (hd : d.FullOn V) (A B : C.Cut) {r} (hr : 0 ≤ r) :
-    (d.penalizeSeg A B r).FullOn V
-
-  limit
-      {C : Sheet} [C.Length]
-      {d D : Deg C.Cut ℝ} {V} (hd : d.Law) (hD : D.FullOn V)
-      (h : ∀ Y, d.Reg Y → D.Reg Y ∧ D.deg Y = d.deg Y)
-      {A B} (le : A ≤ B) (ha : d.Reg A) (hb : d.Reg B) (t : ℝ) :
-    Tendsto (fun r ↦ (d.penalizeSeg A B r).H t - r * len A) atTop
-      (𝓝 ((d.interval A B).H t + d.score t A))
-
-lemma Clamp.limit_full [Clamp] {C : Sheet} [C.Length]
-    {d : Deg C.Cut ℝ} {V} (hd : d.FullOn V)
-    {A B} (le : A ≤ B) (ha : d.Reg A) (hb : d.Reg B) (t : ℝ) :
-    Tendsto (fun r ↦ (d.penalizeSeg A B r).H t - r * len A) atTop
-      (𝓝 ((d.interval A B).H t + d.score t A)) :=
-  Clamp.limit hd.toLaw hd (fun _ hy ↦ ⟨hy,rfl⟩) le ha hb t
-
-end C11
 end OAI.NumberTheory.BSD.RADCOM

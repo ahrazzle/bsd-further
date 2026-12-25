@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Trop.Tactic
+public import OAI.NumberTheory.RankCircuits.XTrop.Tactic
 
 public section
 
@@ -31,13 +32,13 @@ theorem AlmostLE.add (h : x ≤ₐ[g] y) (j : z ≤ₐ[g] w) : x+z ≤ₐ[g] y+w
 theorem AlmostEq.add (h : x =ₐ[g] y) (j : z =ₐ[g] w) : x+z =ₐ[g] y+w := by trop
 
 theorem AlmostLE.mul_right_nonneg (h : x ≤ₐ[g] y) (p : 0 ≤ z) (b : z ≼ₐ[g] 1) :
-    x*z ≤ₐ[g] y*z := by trop +ring [(x-y)*z]
+    x*z ≤ₐ[g] y*z := by trop [(x-y)*z]
 
 theorem AlmostLE.mul_left_nonneg (h : x ≤ₐ[g] y) (p : 0 ≤ z) (b : z ≼ₐ[g] 1) :
     z*x ≤ₐ[g] z*y := by rw [mul_comm z, mul_comm z]; exact h.mul_right_nonneg p b
 
 theorem AlmostEq.mul_right (h : x =ₐ[g] y) (b : z ≼ₐ[g] 1) : x*z =ₐ[g] y*z :=
-  by trop +ring [(x-y)*z]
+  by trop [(x-y)*z]
 
 theorem AlmostEq.mul_left (h : x =ₐ[g] y) (b : z ≼ₐ[g] 1) : z*x =ₐ[g] z*y :=
   by rw [mul_comm z, mul_comm z]; exact h.mul_right b
@@ -53,11 +54,6 @@ theorem AlmostEq.pow (h : x =ₐ[g] y) (a : x ≼ₐ[g] 1) (n : ℕ) :
   | succ n ih =>
     rw [pow_succ, pow_succ]
     exact ih.mul h (by simpa using a.pow n) a
-
-scoped instance : Trans (Grow g) (Grow g) (Grow g) := ⟨Grow.trans⟩
-scoped instance : Trans (Grow g) (Much g) (Much g) := ⟨Grow.trans_much⟩
-scoped instance : Trans (Much g) (Grow g) (Much g) := ⟨Much.trans_grow⟩
-scoped instance : Trans (Much g) (Much g) (Much g) := ⟨Much.trans⟩
 
 scoped instance : Trans (AlmostLE g) (AlmostLE g) (AlmostLE g) := ⟨AlmostLE.trans⟩
 scoped instance : Trans (AlmostEq g) (AlmostEq g) (AlmostEq g) := ⟨AlmostEq.trans⟩

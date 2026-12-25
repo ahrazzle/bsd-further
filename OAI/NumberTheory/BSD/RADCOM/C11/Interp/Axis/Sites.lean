@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Axes
 
@@ -20,8 +21,7 @@ open scoped Classical
 lemma pair_form (z : Tor2) : ![z 0,z 1] = z := by
   funext i; fin_cases i <;> rfl
 
-def boxSites (X Y : Finset Γ) : Finset Tor2 :=
-  (X ×ˢ Y).image (fun p => ![p.1,p.2])
+def boxSites (X Y : Finset Γ) : Finset Tor2 := (X ×ˢ Y).image (fun p => ![p.1,p.2])
 
 lemma mem_boxSites {X Y : Finset Γ} {z} :
     z ∈ boxSites X Y ↔ z 0 ∈ X ∧ z 1 ∈ Y := by
@@ -49,9 +49,9 @@ lemma Dom.pos {B : BMat} (h : Dom B) : BinPos B :=
   .of_diag_dom h.symm (h.lt 0) (h.lt 1)
 
 def Spreads (B : BMat) (van : Tor2 → Prop) : Prop :=
-  ∀ a w, IsCoprime (w 0) (w 1) → ∀ S : Finset Γ, qval B w ≤ S.card →
-    (∀ x ∈ S, van (pathT a w x)) →
-      ∀ x, van (pathT a w x)
+  ∀ a w,
+    IsCoprime (w 0) (w 1)
+      → ∀ S : Finset Γ, qval B w ≤ S.card → (∀ x ∈ S, van (pathT a w x)) → ∀ x, van (pathT a w x)
 
 namespace Spreads
 variable {B : BMat} {van : Tor2 → Prop} (h : Spreads B van)

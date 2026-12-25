@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
@@ -76,7 +74,7 @@ theorem of_invariant {P} (h : ∀ d : k.Drift, d.act P ⊆ₐ[k.J] P) : k.Fixed 
 
 end Drift
 
-variable [Soundness] {s : Slot}
+variable {s : Slot}
 
 def cog (h : s.Good k.f) : Correction.Wheel (k.port s) :=
   (k.car h).wheel.choose
@@ -126,7 +124,10 @@ theorem Quiet.pay (h : b.Quiet M) (d : k.Drift) (c P) :
     b.pay M c (d.act P) =ₐ[k.J.v] b.pay M c P := by
   unfold Bank.pay
   rw [d.dim_act]
-  xrtrop only [d.sky P,vsummed[Finset.univ.sum] (h.charge d P)]
+  have charges : (∑ i, b.charge M (d.act P) i).val =ₐ[k.J.v] (∑ i, b.charge M P i).val := by
+    vfocus_sum
+    exact h.charge d P
+  xrtrop only [d.sky P,charges]
 
 end Bank
 

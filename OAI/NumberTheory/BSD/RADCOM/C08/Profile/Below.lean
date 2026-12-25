@@ -8,12 +8,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Intensity
 
 @[expose] public section
 open Set Filter
-open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Profile
 
 variable {G : QGroup} {P Q R S : Profile G}
-
 
 /-- Open strict hypograph allowing negative heights. -/
 lemma Lsc.isOpen_under (h : P.Lsc) :
@@ -52,15 +50,9 @@ lemma le (h : P ≪ₚ Q) : P ≤ Q := hypo_subset_iff.mp (subset_closure.trans 
 lemma trans_le (h : P ≪ₚ Q) (hle : Q ≤ R) : P ≪ₚ R :=
   Set.Subset.trans h (hypo_mono hle)
 
-lemma trans (h : P ≪ₚ Q) (h' : Q ≪ₚ R) : P ≪ₚ R := h.trans_le h'.le
-
 lemma sup_left (h : P ≪ₚ R) (h' : Q ≪ₚ R) : P ⊔ Q ≪ₚ R := by
   rw [CompactlyBelow, hypo_sup, closure_union]
   exact union_subset h h'
-
-lemma inf_right (h : P ≪ₚ Q) (h' : P ≪ₚ R) : P ≪ₚ Q ⊓ R := by
-  rw [CompactlyBelow, hypo_inf]
-  exact subset_inter h h'
 
 lemma slack (h : P ≪ₚ Q) (hl : Q.Lsc) :
     ∃ δ > 0, ∀ ⦃x y⦄, 0 < P x → dist x y ≤ δ → P x + δ ≤ Q y := by

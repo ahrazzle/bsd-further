@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Walk
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Glaze.Walk
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open Square Real
-set_option synthInstance.maxSize 4096
 
 namespace Glaze
 

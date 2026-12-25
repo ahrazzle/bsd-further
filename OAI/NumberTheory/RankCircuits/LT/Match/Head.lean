@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Panel
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
@@ -12,7 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 namespace Side
@@ -106,8 +108,7 @@ lemma gate_beat {j} (hj : m.plain j) :
     have b := (n.add s).smul (2:ℂ)⁻¹
     rwa [← two_mul, inv_mul_cancel_left₀ (by norm_num : (2:ℂ) ≠ 0)] at b
 
-def chime (b : Arch.Chimes (Spot E none)) (j : Key E S) : Parcel K :=
-  b.total P.arch (P.dest j).v
+def chime (b : Arch.Chimes (Spot E none)) (j : Key E S) : Parcel K := b.total P.arch (P.dest j).v
 
 lemma gate_chime {j} (hj : m.plain j) (freq : m.freq j = -2) (b) :
     P.Gate (P.chime b j) b.response := by

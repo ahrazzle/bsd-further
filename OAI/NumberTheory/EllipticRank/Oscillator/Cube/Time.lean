@@ -9,9 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {n : ℕˢ}
 
@@ -70,4 +67,3 @@ theorem coat_of (s : Sheet E) (t : ℕˢ → V.Pt) (lt : Legal t)
   have d := fall_total (breaths_mod le_rfl) (fun i => (v i).d (t i)) (by legal) e
   rw [o,z,c,d_self] at d
   exact (d_eq_zero ..).mp (le_antisymm d (d_nonneg ..))
-

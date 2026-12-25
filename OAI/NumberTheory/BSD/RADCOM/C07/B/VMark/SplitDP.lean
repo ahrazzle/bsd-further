@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Cuts
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -40,12 +41,12 @@ lemma boxDom_dpDom (hd : Disjoint s t) :
     obtain ⟨A, B, ha, hb, rfl⟩ := HMat.DP.split h hd
     exact mem_boxDom ha hb
 
-variable {T : Tower} [T.BasicLaws] {C : Sheet} {F G : Pen T C}
-  {a : HMat ℕ → HMat ℕ → C.Arr}
+variable {T : Tower} [T.BasicLaws] {C : Sheet} {F G : Pen T C} {a : HMat ℕ → HMat ℕ → C.Arr}
 
-theorem HomBox.splitDP (ha : F.HomBox G a (dpDom s) (dpDom t)) (hd : Disjoint s t)
-    (hf : F.Act) (hg : G.Act) (hD : dpDom (s ∪ t) ⊆ F.dom ∩ G.dom) :
-    F.HomOn G (splitDP s t a) (dpDom (s ∪ t)) := by
+theorem HomBox.splitDP
+    (ha : F.HomBox G a (dpDom s) (dpDom t)) (hd : Disjoint s t) (hf : F.Act) (hg : G.Act)
+    (hD : dpDom (s ∪ t) ⊆ F.dom ∩ G.dom)
+    : F.HomOn G (splitDP s t a) (dpDom (s ∪ t)) := by
   rw [← boxDom_dpDom hd] at hD ⊢
   have hs := (dp_grid s).toWidths
   have ht := (dp_grid t).toWidths

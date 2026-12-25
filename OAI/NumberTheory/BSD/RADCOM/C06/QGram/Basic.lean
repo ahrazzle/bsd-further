@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Eul
 open GramAux Filter Topology
 open scoped Quaternion
 
-set_option maxHeartbeats 60000
-
 variable {ι : Type*} {s : Finset ℕ} {P Q : PSys}
 
 lemma GramAux.edge_spec (s c d k) : Disjoint s (edge s c d k).supp ∧
@@ -81,10 +79,10 @@ def gramLinear (s : Finset ℕ) (W : HMat ℕ) : PSys →ₗ[ℝ] HMat ℕ where
     simp only [gram, raw, Pi.add_apply, smul_add, Poly.add_apply, add_smul, Finset.sum_add_distrib,
       single_add, herm_add]
   map_smul' r P := by
-    have h (A : DiffOp (HMat ℕ)) (p : Poly (HMat ℕ)) :
-        (A • (r • p)) W = r * (A • p) W := by rw [smul_comm A, Poly.smul_apply]
-    simp only [RingHom.id_apply, gram, raw, Pi.smul_apply, h, mul_smul r,
-      ← Finset.smul_sum, smul_comm (-(1/2:ℝ)) r, single_smul, herm_smul]
+    have h (A : DiffOp (HMat ℕ)) (p : Poly (HMat ℕ)) : (A • (r • p)) W = r * (A • p) W := by
+      rw [smul_comm A, Poly.smul_apply]
+    simp only [RingHom.id_apply, gram, raw, Pi.smul_apply, h, mul_smul r, ← Finset.smul_sum,
+      smul_comm (-(1 / 2 : ℝ)) r, single_smul, herm_smul]
 
 @[simp]
 lemma gramLinear_apply (s P W) : gramLinear s W P = gram s P W := rfl

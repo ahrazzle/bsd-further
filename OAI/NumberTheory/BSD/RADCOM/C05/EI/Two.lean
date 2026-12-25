@@ -15,9 +15,6 @@ abbrev blocks : Blocks where
   pos := Bool.rec β.pos one_pos
   le := Bool.rec β.le le_rfl
 
-@[simp] lemma κ_false : (blocks β).κ false = β.val := rfl
-@[simp] lemma κ_true : (blocks β).κ true = 1 := rfl
-
 abbrev dims : Dims (blocks β) where
   dim := Bool.rec R S
   instFinite := Bool.rec (inferInstanceAs (Fintype R)) (inferInstanceAs (Fintype S))
@@ -39,8 +36,7 @@ def fst : J →L[ℝ] L₁ :=
 def snd : J →L[ℝ] L₂ :=
   ((1 : Beta).form.toLinearMap.comp (Form.proj (dims β R S) true)).toContinuousLinearMap
 
-def both (x : L₁) (y : L₂) : J :=
-  ⟨Bool.rec (x ()) (y ())⟩
+def both (x : L₁) (y : L₂) : J := ⟨Bool.rec (x ()) (y ())⟩
 
 lemma ext {x y : J} (hl : fst x = fst y) (hr : snd x = snd y) : x = y := by
   apply Form.ext
@@ -125,8 +121,8 @@ section
 variable (e : β.Euler R) (f : (1 : Beta).Euler S) (m : Mix β R S)
 
 def euler : Euler (dims β R S) :=
-  e.bilinearComp fst fst + f.bilinearComp snd snd +
-  m.bilinearComp fst snd + m.flip.bilinearComp snd fst
+  e.bilinearComp fst fst + f.bilinearComp snd snd + m.bilinearComp fst snd
+    + m.flip.bilinearComp snd fst
 
 lemma euler_apply (x y : J) : euler e f m x y =
     e (fst x) (fst y) + f (snd x) (snd y) + m (fst x) (snd y) + m (fst y) (snd x) := rfl
@@ -149,8 +145,7 @@ lemma euler_symm (he : e.IsSymm) (hf : f.IsSymm) :
 end
 
 def Mix.simple (a : L₁) (b : L₂) : Mix β R S :=
-  ContinuousLinearMap.smulRight
-    (LinearMap.toContinuousLinearMap (Form.dot.flip a))
+  ContinuousLinearMap.smulRight (LinearMap.toContinuousLinearMap (Form.dot.flip a))
     (LinearMap.toContinuousLinearMap (Form.dot.flip b))
 
 lemma Mix.simple_apply (a x : L₁) (b y : L₂) :

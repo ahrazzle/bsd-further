@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Base
@@ -16,37 +17,30 @@ section
 variable [Nonempty E]
 
 theorem fence_flat {K} [Field K] [NumberField K] [Ports K] (H : Price K E)
-    (h : ∀ {S} [Finite S] [Nonempty S] (f : S → E), Fence K S (H.pull f)) :
-    Fence K E H := by
-  intro X tX L v hn hv a ha δ hd fail
-  -- As in Tensor/Flat/Complete
+    (h : ∀ {S} [Finite S] [Nonempty S] (f : S → E), IsEmpty (Discount (H.pull f))) :
+    IsEmpty (Discount H) := by
   classical
-  let A := insert (Classical.ofNonempty : E) L.supp
-  have : Finite A := (L.finite_supp.insert _).to_subtype
-  have : Nonempty A := ⟨⟨_, Set.mem_insert _ _⟩⟩
-  let f : A → E := Subtype.val
-  obtain ⟨g, hg⟩ := (Subtype.val_injective (p := fun x => x ∈ A)).hasLeftInverse
-  have eg (x : E) (hx : x ∈ L.supp) : f (g x) = x :=
-    congrArg f (hg ⟨x, .inr hx⟩)
-  let M := L.map g
-  have e : M.map f = L := by
-    rw [← Layout.map_comp]
-    exact (L.map_congr (g := id) (fun x => eg x)).trans L.map_id
-  apply h f M v hn hv a ha δ hd
-  have eq : H.pull f (Raw.of M v).obj = H (Raw.of L v).obj := by rw [← e]; rfl
-  apply fail.mono
-  intro n g₀
-  have en : (M.pow n).map f = L.pow n := by
-    simp only [Layout.pow, Layout.map_pi, e]
-  intro t
-  obtain ⟨w, hw, g⟩ := g₀ t
-  refine ⟨w, hw, ?_⟩
-  rw [eq]
-  intro nz
-  have mapnz : Obj.map f (Raw.of (M.pow n) (tpow v n - w)).obj ≠ 0 := by
-    simpa using nz
-  rw [← en] at g
-  exact g mapnz
+  constructor
+  intro d
+  let D := insert d.tile d.tests
+  let S := insert (Classical.arbitrary E) (⋃ x ∈ D, x.supp)
+  have : Finite S := ((D.finite_toSet.biUnion fun x _ => x.finite_supp).insert _).to_subtype
+  have : Nonempty S := ⟨⟨_, Set.mem_insert ..⟩⟩
+  let f : S → E := Subtype.val
+  let g := Function.invFun f
+  have eq x (hx : x ∈ D) : Obj.map f (Obj.map g x) = x := by
+    rw [Obj.map_map, Obj.map_congr (f := f ∘ g) (g := id) (fun y hy => Function.invFun_eq
+      (show y ∈ Set.range f from ⟨⟨_, Or.inr (Set.mem_iUnion₂.mpr ⟨x, hx, hy⟩)⟩, rfl⟩)), Obj.map_id]
+  have live := eq d.tile (Finset.mem_insert_self ..)
+  refine (h f).false ⟨Obj.map g d.tile, fun e => d.live ?_, d.tests.image (Obj.map g),
+    d.slope, d.nonneg, ?_⟩
+  · rwa [e, map_zero, eq_comm] at live
+  intro T I u P scale err nn sl low
+  rw [Price.pull_apply, live, Obj.map_map]
+  apply d.bond _ _ _ _ nn sl
+  intro i x hx
+  have test := low i _ (Finset.mem_image_of_mem _ hx)
+  rwa [Price.pull_apply, eq x (Finset.mem_insert_of_mem hx), Obj.map_map] at test
 
 end
 
@@ -54,7 +48,7 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Nontrivial E]
 
 public theorem exists_fence [Laws] (K : Type) [Field K] [NumberField K]
     (seed : ∃ h : Price ℚ E, h.d = dist) :
-    ∃ H : Price K E, H.d = dist ∧ Homog H ∧ ∀ [Ports K], Fence K E H := by
+    ∃ H : Price K E, H.d = dist ∧ Homog H ∧ ∀ [Ports K], IsEmpty (Discount H) := by
   obtain ⟨u, hu⟩ := seed
   obtain ⟨q, g⟩ := extend_field (Rat.castHom K) u
   let := Cube.Geodesic.geometry (Classical.arbitrary (K →+* ℂ))

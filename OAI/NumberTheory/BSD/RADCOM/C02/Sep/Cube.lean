@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Leaf
@@ -26,12 +27,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep.Panel
 open OAI.NumberTheory.HeckeWeil G T Stamp Filter Layout AR
 open scoped Classical
 
-variable {τ : Type} {D : Decor τ} {t : τ}
-  {b : Book D} {d : Book.Distances D} {f : Fare}
-  {p : Panel (D.Let (.one t))}
+variable
+  {τ : Type} {D : Decor τ} {t : τ}
+  {b : Book D} {d : Book.Distances D} {f : Fare} {p : Panel (D.Let (.one t))}
 
-private structure Pair (b : Book D) (p : Panel (D.Let (.one t))) (f : Fare)
-    (L : Layout τ) (i : Slots) (x y : QBox i (D.Let L)) : Prop where
+private structure Pair
+    (b : Book D) (p : Panel (D.Let (.one t))) (f : Fare)
+    (L : Layout τ) (i : Slots) (x y : QBox i (D.Let L))
+    : Prop where
   gx : x.Good
   gy : y.Good
   wx : b.weigh L i x = Fintype.card L.idx * f.w p.P
@@ -66,10 +69,10 @@ private lemma Pair.prod (h : Pair b p f L i x y) (k : Pair b p f L i u v)
       ((p.Q.iso_power_sum L.idx L.idx).trans (c.prod cv)).trans
         ((y.prod v).iso_relabel (pack L L D.alpha))⟩
 
-variable [Law.VolRules]
+variable
   (s : b.Sound d)
-  (dom : ∀ (L : Layout τ), (∀ j, L.tag j = t) →
-    ∀ (i : Slots) (x : QBox i (D.Let L)), x.Good → f.w x ≤ b.weigh L i x)
+  (dom : ∀ (L : Layout τ),
+    (∀ j, L.tag j = t) → ∀ (i : Slots) (x : QBox i (D.Let L)), x.Good → f.w x ≤ b.weigh L i x)
 
 include s dom
 
@@ -101,33 +104,42 @@ private lemma cube_lower {m : ℕ}
     rw [Book.cube]
     linarith
 
-public theorem lower (gain : p.Gain f)
-    (eq : f.w p.P = b.weigh (.one t) p.i p.P) :
-    0.02 ≤ d (.one t) p.i p.P p.Q ^ 2 / 2 := by
+public theorem lower (gain : p.Gain f) (eq : f.w p.P = b.weigh (.one t) p.i p.P)
+    : 0.02 ≤ d (.one t) p.i p.P p.Q ^ 2 / 2 := by
   have hc : Fintype.card (one t).idx = 1 := by simp [one]
   have h : Pair b p f (.one t) p.i p.P p.Q := by
-    refine ⟨p.good,p.good',by rw [hc, Nat.cast_one, one_mul, eq], ?_, fun _ => rfl, ⟨()⟩,
-      ⟨_,_,p.P.iso_power_one Unit, p.Q.iso_power_one Unit⟩⟩
+    refine ⟨
+      p.good,
+      p.good',
+      by rw [hc, Nat.cast_one, one_mul, eq],
+      ?_,
+      fun _ => rfl,
+      ⟨()⟩,
+      ⟨_, _, p.P.iso_power_one Unit, p.Q.iso_power_one Unit⟩
+    ⟩
     rw [Q, s.perm _ _ p.good, hc, Nat.cast_one, one_mul, eq]
   apply ge_of_tendsto (s.tends _ _ p.good p.good')
-  have ht : Tendsto (fun n : ℕ => (2:ℕ)^n) atTop atTop := tendsto_pow_atTop_atTop_of_one_lt one_lt_two
+  have ht : Tendsto (fun n : ℕ => (2 : ℕ) ^ n) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt one_lt_two
   filter_upwards [ht.eventually gain] with n hn
-  have := cube_lower s dom hn n (by rw [hc,mul_one]) h
+  have := cube_lower s dom hn n (by rw [hc, mul_one]) h
   rwa [hc, Nat.cast_one, mul_one] at this
 
-public theorem wins [SegmentAPI] {q : Request} (hw : p.Works q f)
-    (eq : f.w p.P = b.weigh (.one t) p.i p.P) :
-    Wins q (d (.one t)) := by
+public theorem wins
+    [SegmentAPI] {q : Request} (hw : p.Works q f) (eq : f.w p.P = b.weigh (.one t) p.i p.P)
+    : Wins q (d (.one t)) := by
   intro H pt real hd
   let scene : Scene H (D.Let (.one t)) := ⟨pt, b.tax (.one t)⟩
-  have val (i : Slots) (x : QBox i (D.Let (.one t))) (hx : x.Good) :
-      b.weigh (.one t) i x = scene.val i x := by
-    have h : d (.one t) i (x.shift 1) (QBox.units ..) ^ 2 =
-        d (.one t) i x (QBox.units ..) ^ 2 + 2 * (b.weigh (.one t) i x - b.tax (.one t)) + 1 := by
+  have val (i : Slots) (x : QBox i (D.Let (.one t))) (hx : x.Good)
+      : b.weigh (.one t) i x = scene.val i x := by
+    have h
+        : d (.one t) i (x.shift 1) (QBox.units ..) ^ 2
+          = d (.one t) i x (QBox.units ..) ^ 2 + 2 * (b.weigh (.one t) i x - b.tax (.one t))
+            + 1 := by
       convert s.axial _ i hx
-    rw [← hd _ _ _ (hx.shift _) (QBox.good_units ..),
-      ← hd _ _ _ hx (QBox.good_units ..), real.shift _ _ hx,
-      real.units, dist_sq_shift, len_zero, H.rate_one] at h
+    rw [← hd _ _ _ (hx.shift _) (QBox.good_units ..), ← hd _ _ _ hx (QBox.good_units ..),
+        real.shift _ _ hx, real.units, dist_sq_shift, len_zero, H.rate_one]
+      at h
     change _ = len (pt i x) + b.tax (.one t)
     linarith
   have r : scene.Renders f p := by
@@ -139,7 +151,7 @@ public theorem wins [SegmentAPI] {q : Request} (hw : p.Works q f)
       rw [← hd _ _ _ p.good p.good'] at h
       change 0.2 ≤ dist (pt _ p.P) (pt _ p.Q)
       nlinarith [dist_nonneg (x := pt _ p.P) (y := pt _ p.Q)]
-  obtain ⟨_,c⟩ := hw.clipper r
+  obtain ⟨_, c⟩ := hw.clipper r
   exact SegmentAPI.segment c
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Panel

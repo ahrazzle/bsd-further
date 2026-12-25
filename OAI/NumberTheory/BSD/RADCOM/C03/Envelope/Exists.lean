@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Signature
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Frame
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Port
@@ -202,7 +202,7 @@ theorem realize : ∃ r : Realization W c P I, r.Onto := by
 end Port
 
 /-- The full case. -/
-theorem realize_onto [AbelTheory] [Coh.Strictifier]
+theorem realize_onto
     [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.StrictZero] [G.Tag]
     [G.Length] [G.Ranked] [G.ProductLength]
     {S : Shell G} {c : Chart S ℝ} {P : S.Box S S} {I : S.F} {q : S.Shapes}
@@ -218,7 +218,7 @@ theorem realize_onto [AbelTheory] [Coh.Strictifier]
 open Chart.FreeTheory
 
 /-- Restrict a realization of the free chart. -/
-theorem restrict [Chart.FreeTheory]
+theorem restrict
     {W : Coh} [W.Strict] {S : Shell W.G} {c : Chart S ℝ}
     {P : S.Box S S} {I : S.F} {f : P.FreeOK c.Reg c.Reg c.Reg} (hc : c.Law)
     (r : Realization W c.free (P.free f) (S.embed I)) (h : r.Onto) :
@@ -246,7 +246,7 @@ theorem restrict [Chart.FreeTheory]
 
 public section
 
-theorem available [AbelTheory] [Coh.Strictifier] [Chart.FreeTheory] : Available where
+theorem available : Available where
   realize_onto := realize_onto
   realize hc m := by
     obtain ⟨O, _, build, r, h⟩ :=

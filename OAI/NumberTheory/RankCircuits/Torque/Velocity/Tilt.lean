@@ -13,7 +13,7 @@ variable {P : Type*} [Lattice P] [Zero P] [Kit P] {f g : Label}
 /-- Linearity on PL labels. -/
 structure LL (L : Label → ℝ) : Prop where
   add {f g : Label} : PL f → PL g → L (fun z => f z + g z) = L f + L g
-  scale {f : Label} : PL f → ∀ a : ℝ, L (fun z => a*f z) = a * L f
+  scale {f : Label} : PL f → ∀ a : ℝ, L (fun z => a * f z) = a * L f
 
 namespace LL
 
@@ -21,6 +21,7 @@ variable {L M : Label → ℝ} (h : LL L)
 
 include h
 
+lemma zero : L (fun _ => 0) = 0 := by simpa using h.scale PL.first 0
 lemma neg (p : PL f) : L (fun z => -f z) = -L f := by simpa using h.scale p (-1)
 lemma sub (p : PL f) (q : PL g) :
     L (fun z => f z - g z) = L f - L g := by
@@ -29,6 +30,14 @@ lemma sub (p : PL f) (q : PL g) :
 lemma sort (p : PL f) (q : PL g) :
     L (fun z => min (f z) (g z)) + L (fun z => max (f z) (g z)) = L f + L g := by
   simp only [← h.add (p.inf q) (p.sup q),min_add_max,h.add p q]
+
+lemma plus (k : LL M) : LL (fun f => L f + M f) where
+  add p q := by rw [h.add p q,k.add p q]; ring
+  scale p a := by rw [h.scale p,k.scale p]; ring
+
+lemma minus (k : LL M) : LL (fun f => L f - M f) where
+  add p q := by rw [h.add p q,k.add p q]; ring
+  scale p a := by rw [h.scale p,k.scale p]; ring
 
 lemma times (a : ℝ) : LL (fun f => a*L f) where
   add p q := by rw [h.add p q]; ring
@@ -43,10 +52,8 @@ end LL
 /-- A support functional. -/
 structure Tilt (b : P → ℝ) : Prop where
   zero : b 0 = 0
-  conc (x y : P) {t} : UnitSeg t →
-    (1-t)*b x + t*b y ≤ b (seg x y t)
-  modular (x y : P) :
-    b x + b y ≤ b (x ⊓ y) + b (x ⊔ y)
+  conc (x y : P) {t} : UnitSeg t → (1 - t) * b x + t * b y ≤ b (seg x y t)
+  modular (x y : P) : b x + b y ≤ b (x ⊓ y) + b (x ⊔ y)
 
 /-- Linear response on a plane. -/
 abbrev Plane.Active (A : Plane P) (b : P → ℝ) : Prop := LL (fun f => b (A.render f))

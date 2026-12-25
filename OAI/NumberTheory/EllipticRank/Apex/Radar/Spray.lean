@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Receiver
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Surface
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -36,21 +36,21 @@ lemma sound {M : Model.{1} S (Cp two)} (x : M.Symbol α) (P : Cabin C α) (i) :
     High 0 (x.val (P.pin i)) :=
   .value x fun k => by simpa [High] using P.unit i k
 
-lemma Shield.pin {P : Cabin C α} {d : ℝ} {c : Config S K α}
+lemma Shield.pin {P : Cabin C α} {d : ℝ} {c : XCfg S K α}
     (h : P.Shield d c) (i) : c.Holds (S.core 0) (P.pin i) :=
   (h.held (.inl i)).comp val
 
-variable [NumberField K] [Finite α] [Nonempty α] {P : Cabin C α} {d : ℝ}
-variable {H : Config.Costs S K} {v : FinEmb K two} {R : Arena H v}
+variable [NumberField K] [Finite α] {P : Cabin C α} {d : ℝ}
+variable {H : XCfg.Costs S K} {v : FinEmb K two} {R : XArena H v}
 variable {M : Model.{1} S (Cp two)} {x : M.Symbol α}
-variable {c : Config S K α} {ts : Multiset (ATest S (Cp two) α)}
+variable {c : XCfg S K α} {ts : Multiset (ATest S (Cp two) α)}
 
 local notation "F" => frame a
 local notation "e" => M.act.e (frame a)
 local notation "L" => Real.log 2
 
 /-- Halo confinement modulo log 2, by successively cutting along faces. -/
-lemma Shield.clear (h : P.Shield d c) (hd : 0 < d) (acc : Accepts R c ts x) (ok : Valid c ts)
+lemma Shield.clear (h : P.Shield d c) (hd : 0 < d) (acc : Accepts R c ts x) (ok : XValid c ts)
     (q : C.Port) :
     let y := x.val (val ∘ P.send q)
     High L (y - e (halo (C.color q) d) y) := by
@@ -80,7 +80,7 @@ lemma Shield.clear (h : P.Shield d c) (hd : 0 < d) (acc : Accepts R c ts x) (ok 
     ext t; change _ ↔ ∀ f ∈ _, ⟪dual ι _,t⟫ < L; simp only [halo_iff _ hd,dual_inner]]
   exact (aux _ (Finset.Subset.refl _)).2
 
-lemma Shield.focal (h : P.Shield d c) (hd : 0 < d) (acc : Accepts R c ts x) (ok : Valid c ts)
+lemma Shield.focal (h : P.Shield d c) (hd : 0 < d) (acc : Accepts R c ts x) (ok : XValid c ts)
     (i) :
     High L (x.val (P.pin i) - e (halo (A.color i) d) (x.val (P.pin i))) :=
   h.clear hd acc ok (.inl i)

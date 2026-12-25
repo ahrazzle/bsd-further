@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Cue
 public import OAI.NumberTheory.EllipticRank.Gate.Unwrap
 public import OAI.NumberTheory.EllipticRank.FQ.Good
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Current
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 
 @[expose] public section
 noncomputable section
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Production
@@ -38,7 +38,7 @@ lemma cold {x : P.Ore R} (h : P.Plain x) {w} (hw : P.frame.Good w)
       (P.floor x).ent (f ∘ P.call x) / P.entryUnit := by
   rw [P.fresh h hw]
   simp only [Cast.physical,Pi.zero_apply,zero_mul,Finset.sum_const_zero,add_zero]
-  have e := Kit.cold_scale (P.floor x) 0 (Test.exact 1 (f ∘ P.call x)) P.stage.n_pos.le
+  have e := XKit.cold_scale (P.floor x) 0 (Test.exact 1 (f ∘ P.call x)) P.stage.n_pos.le
   calc
     _ = (P.stage.n : ℝ) * (P.floor x).ent (f ∘ P.call x) / P.stage.Z P.shard :=
       congrArg (· / P.stage.Z P.shard) e

@@ -22,14 +22,12 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Build.Route
 open Sheet Diag Filter Topology
 
-private theorem neutral_lat {D : Coh} [D.Metric]
-    {A : D.C.Ob} {X : D.G.Ob} (ha : D.Form A X) :
-    let d := (D.D A).comap (Subtype.val : X.Lat → _)
-    d.EFin → d.s ≤ 0 → D.Neutral A := by
-  obtain ⟨ha,rfl⟩ := ha
+private theorem neutral_lat {D : Coh} [D.Metric] {A : D.C.Ob} {X : D.G.Ob} (ha : D.Form A X)
+    : let d := (D.D A).comap (Subtype.val : X.Lat → _)
+      d.EFin → d.s ≤ 0 → D.Neutral A := by
+  obtain ⟨ha, rfl⟩ := ha
   intro d hd h
-  have hz : d.sigma = 0 := by
-    simp [Deg.sigma, h.antisymm hd.s_nonneg]
+  have hz : d.sigma = 0 := by simp [Deg.sigma, h.antisymm hd.s_nonneg]
   refine Coh.neutral_iff.mpr ⟨ha, ?_, fun x hx => ?_⟩
   · rw [← D.deg_full]
     have hh : |d.deg ⊤| ≤ 0 := by simpa [hz] using hd.abs_deg_top_le
@@ -38,19 +36,18 @@ private theorem neutral_lat {D : Coh} [D.Metric]
     rw [hz, zero_mul] at hh
     exact hh
 
-variable [UPTheory]
-  {W T D D' : Coh} [W.Here] [T.Here] [D.Here] [D'.Here]
-  [D.G.Linear KB] [D'.G.Linear KB] [D'.G.Linear ℂ]
+variable
+  [UPTheory]
+  {W T D D' : Coh}
+  [W.Here] [T.Here] [D.Here] [D'.Here] [D.G.Linear KB] [D'.G.Linear KB] [D'.G.Linear ℂ]
   {ι : Type 1} {U : Ultrafilter ι} {u : Ultrafilter ℕ}
-variable {β : Beta} {G : QGroup} {F : W.Strong T}
-  {L : Joint U T D} {M : Joint u D D'}
+variable
+  {β : Beta} {G : QGroup} {F : W.Strong T} {L : Joint U T D} {M : Joint u D D'}
   {b : Route β G F L M}
-variable {N : Joint (jointU u U) T D'}
-  {ν : Coh.Limit.Flatten Prod.mk (fun _ => T) (fun _ => L) M N}
+variable {N : Joint (jointU u U) T D'} {ν : Coh.Limit.Flatten Prod.mk (fun _ => T) (fun _ => L) M N}
 
 namespace Pair
-variable {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-  (c : b.Pair I) (s : b.Landing ν)
+variable {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (c : b.Pair I) (s : b.Landing ν)
 variable (m : I → WaveMode G (ℕ × ι) PProbe)
 
 theorem flow : Deg.Flow u (c.d m) (c.dlim m) := by
@@ -62,9 +59,8 @@ theorem tendsto_s : Tendsto (fun i => (c.d m i).s) u (𝓝 (c.dlim m).s) := by
   rw [← funext (c.matrix_test m)]
   exact (c.tight m).test (c.limit m).toEINet (c.tendsto_test m) (c.test_nonneg m)
 
-theorem neutral [Deg.CompareLimit] [FreeUl u]
-    (hh : (c.dlim m).s = 0) (hc : 0 ≤ c.corrLim m) :
-    D'.Neutral (s.r.ampObj c.A m) := by
+theorem neutral [FreeUl u] (hh : (c.dlim m).s = 0) (hc : 0 ≤ c.corrLim m)
+    : D'.Neutral (s.r.ampObj c.A m) := by
   have hd := (c.flow m).fin
   have ha := s.valid.form_amp m c.A
   have hb : (c.horLim s m).EBase := ha.eBaseLat
@@ -72,7 +68,7 @@ theorem neutral [Deg.CompareLimit] [FreeUl u]
   have h₁ : ⊤ ∈ c.S := c.vis_reg m hd.top
   obtain ⟨q, _⟩ := c.comparison s m
   refine neutral_lat ha (q.eFin β.pos h₀ h₁ hd hb) ?_
-  apply nonpos_of_mul_nonpos_right _ (mul_pos (by norm_num : (0:ℝ) < 2) β.pos)
+  apply nonpos_of_mul_nonpos_right _ (mul_pos (by norm_num : (0 : ℝ) < 2) β.pos)
   have h := q.s_le β.pos h₀ h₁ hd hb
   rw [hh, mul_zero] at h
   exact (le_add_of_nonneg_left hc).trans h
@@ -82,19 +78,19 @@ theorem corrLim_zero (h : b.E = 0) : c.corrLim m = 0 := by
 
 end Pair
 
-theorem vanish_s (b : Route β G F L M)
-    (hv : Plane.Vanish u b.w) (m : Unit → WaveMode G (ℕ × ι) PProbe) :
-    (b.unitPair.dlim m).s = 0 := by
+theorem vanish_s
+    (b : Route β G F L M) (hv : Plane.Vanish u b.w) (m : Unit → WaveMode G (ℕ × ι) PProbe)
+    : (b.unitPair.dlim m).s = 0 := by
   let p := WaveCfg.probes (jointU u U) PProbe.translate m
   change (b.unitPair.dlim (fun i => .H (p i))).s = 0
   apply tendsto_nhds_unique (b.unitPair.tendsto_s _)
   rw [← EReal.toReal_zero]
   exact (EReal.tendsto_toReal (by simp) (by simp)).comp (hv p)
 
-theorem Landing.neutral [Deg.CompareLimit] [FreeUl u] (s : b.Landing ν)
-    (he : b.E = 0) (hv : Plane.Vanish u b.w)
-    (m : WaveMode G (ℕ × ι) PProbe) :
-    D'.Neutral (s.r.obj m) := by
+theorem Landing.neutral
+    [FreeUl u]
+    (s : b.Landing ν) (he : b.E = 0) (hv : Plane.Vanish u b.w) (m : WaveMode G (ℕ × ι) PProbe)
+    : D'.Neutral (s.r.obj m) := by
   have eq : s.r.ampObj b.unitPair.A (fun _ => m) = s.r.obj m :=
     (s.valid.ampObj_oneCol _).trans (s.r.wordObj_unary _ ())
   rw [← eq]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeAPI
@@ -30,7 +31,6 @@ variable {U : Ultrafilter ι} {T : ι → First}
 variable {d e : ∀ i, Dim (T i).M} {w u : ℝ}
 variable (X : World U T d w) (Y : World U T e u)
 
-
 abbrev cost := X.cone.relax (fun i => ((T i).arith (d i) w).eht)
 
 abbrev delta : SectorData X.L := X.cone.delta (fun i => ((T i).arith (d i) w).delta)
@@ -38,7 +38,6 @@ abbrev delta : SectorData X.L := X.cone.delta (fun i => ((T i).arith (d i) w).de
 theorem cost_lim (x) : X.cost (X.cone.lim x) = fee U T x := by
   unfold cost RankCone.relax fee
   simp only [X.cone.eq_iff_dist']
-
 
 def rep := Function.invFun X.cone.lim
 
@@ -50,29 +49,32 @@ private def pull : Pull X.L Y.L where
   map x := Y.cone.lim (fun i => ((T i).mat (A i) w u).map (X.rep x i))
   comap y := X.cone.lim (fun i => ((T i).mat (A i) w u).comap (Y.rep y i))
   gap_map x y := by
-    have hx := X.cone.tendsto_gap' (X.rep x)
-      (fun i => ((T i).mat (A i) w u).comap (Y.rep y i))
-    have hy := Y.cone.tendsto_gap'
-      (fun i => ((T i).mat (A i) w u).map (X.rep x i)) (Y.rep y)
+    have hx := X.cone.tendsto_gap' (X.rep x) (fun i => ((T i).mat (A i) w u).comap (Y.rep y i))
+    have hy := Y.cone.tendsto_gap' (fun i => ((T i).mat (A i) w u).map (X.rep x i)) (Y.rep y)
     rw [X.lim_rep] at hx
     rw [Y.lim_rep] at hy
     simp_rw [Pull.gap_map] at hy
     exact tendsto_nhds_unique hy hx
 
-private theorem pull_map (x) :
-    (X.pull Y A).map (X.cone.lim x) = Y.cone.lim (fun i => ((T i).mat (A i) w u).map (x i)) :=
+private theorem pull_map (x)
+    : (X.pull Y A).map (X.cone.lim x) = Y.cone.lim (fun i => ((T i).mat (A i) w u).map (x i)) :=
   (Y.cone.eq_iff_dist' ..).mpr
-    (squeeze_zero (fun _ => dist_nonneg) (fun _ => Pull.dist_map_le ..)
+    (squeeze_zero
+      (fun _ => dist_nonneg)
+      (fun _ => Pull.dist_map_le ..)
       ((X.cone.eq_iff_dist' _ x).mp (X.lim_rep _)))
 
-private theorem pull_comap (y) :
-    (X.pull Y A).comap (Y.cone.lim y) = X.cone.lim (fun i => ((T i).mat (A i) w u).comap (y i)) :=
+private theorem pull_comap (y)
+    : (X.pull Y A).comap (Y.cone.lim y) = X.cone.lim (fun i => ((T i).mat (A i) w u).comap (y i)) :=
   (X.cone.eq_iff_dist' ..).mpr
-    (squeeze_zero (fun _ => dist_nonneg) (fun _ => Pull.dist_comap_le ..)
+    (squeeze_zero
+      (fun _ => dist_nonneg)
+      (fun _ => Pull.dist_comap_le ..)
       ((Y.cone.eq_iff_dist' _ y).mp (Y.lim_rep _)))
 
 /-- Integral action of a matrix. -/
-@[no_expose, irreducible] def mat : Paid X.cost Y.cost where
+@[no_expose, irreducible]
+def mat : Paid X.cost Y.cost where
   toPull := X.pull Y A
   pay x y := by
     obtain ⟨x, rfl⟩ := X.surj x
@@ -81,13 +83,14 @@ private theorem pull_comap (y) :
     simp only [X.cost_lim, Y.cost_lim]
     exact fee_pay U (fun i => ((T i).mat (A i) w u).toPaid) x y
 
-theorem map_lim (x) :
-    (X.mat Y A).map (X.cone.lim x) = Y.cone.lim (fun i => ((T i).mat (A i) w u).map (x i)) := by
+theorem map_lim (x)
+    : (X.mat Y A).map (X.cone.lim x) = Y.cone.lim (fun i => ((T i).mat (A i) w u).map (x i)) := by
   unfold mat
   exact X.pull_map Y A x
 
-theorem comap_lim (y) :
-    (X.mat Y A).comap (Y.cone.lim y) = X.cone.lim (fun i => ((T i).mat (A i) w u).comap (y i)) := by
+theorem comap_lim (y)
+    : (X.mat Y A).comap (Y.cone.lim y)
+      = X.cone.lim (fun i => ((T i).mat (A i) w u).comap (y i)) := by
   unfold mat
   exact X.pull_comap Y A y
 

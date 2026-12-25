@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Run
 import OAI.NumberTheory.BSD.RADCOM.C13.StockAPI
@@ -25,16 +26,12 @@ lemma split_ctr : r.ctr = r.tip + r.ray := rfl
 lemma valid : r.mkrs.Valid := marks_valid r.spread
 
 lemma frame : Match.Frame r.mkrs.markers r.mkrs.free (r.ctr - r.pin) where
-  disjoint := r.valid.disjoint
+  nonempty := (Y_nonempty r.stock.pos).mono Finset.subset_union_left
   color := r.valid.color
   width := (r.valid.width_center ..).sub (r.mkrs.width_diag_all ..)
   marker := by
     rw [HMat.onSet_sub, (r.mkrs.width_tail ..).on.onSet_eq, r.valid.center_onSet_markers]
     exact sub_self _
-  markerless := by
-    have nz : r.mkrs.markers.Nonempty :=
-      (Y_nonempty r.stock.pos).mono Finset.subset_union_left
-    exact fun h => (nz.ne_empty h).elim
 
 variable (B : Box)
 

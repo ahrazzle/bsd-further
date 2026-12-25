@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Band
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ModelWidth
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Model
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 /-!
 # The recursive list is already a basis over the good model
@@ -16,10 +18,12 @@ over all smooth bases.
 -/
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Curve.BandChange
+namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open AG AG.Space Matrix
 
 variable (E : Curve) (A : Type) [CommRing A]
+
+namespace BandChange
 
 section
 variable [h : E.Smooth A]
@@ -103,7 +107,7 @@ lemma det_unit_iff :
   rfl
 
 section
-variable [BandAPI] {p : Nat.Primes} (hp : E.Good p) (v : Abs (some p))
+variable {p : Nat.Primes} (hp : E.Good p) (v : Abs (some p))
 include hp v
 
 lemma kb_unit : IsUnit (changeMatrix E KB e) := by
@@ -141,28 +145,58 @@ lemma v_unit : IsUnit (changeMatrix E v.V e) := by
 
 end
 
-lemma smooth_unit [BandAPI] [E.Smooth A] : IsUnit (changeMatrix E A e) := by
+lemma smooth_unit [E.Smooth A] : IsUnit (changeMatrix E A e) := by
   rw [← det_unit_iff]
   refine unit E A (fun p hp => ?_)
   obtain ⟨v⟩ := (inferInstance : Nonempty (Abs (some p)))
   rw [← v.V_int_unit, det_unit_iff]
   exact v_unit E e hp v
 
-def reindex (hn : 0 < n) : Fin n ≃ Pole n :=
-  (Fintype.equivFinOfCardEq (Pole.card_of_pos hn)).symm
+def reindex (hn : 0 < n) : Fin n ≃ Pole n := (Fintype.equivFinOfCardEq (Pole.card_of_pos hn)).symm
 
-public theorem basis [BandAPI] : BandBasis where
-  injective E A _ _ n := by
-    intro x y h
-    by_cases hn : 0 < n
-    · let e := reindex hn
-      rw [bandSec_eq E A e, bandSec_eq E A e] at h
-      exact mulVec_injective_of_isUnit (smooth_unit E A e) (monoSum_injective E A e h)
-    · exact funext fun i => (hn i.pos).elim
-  surj E A _ _ n hn s hs := by
-    let e := reindex hn
-    obtain ⟨y,rfl⟩ := exists_monoSum E A e hs
-    obtain ⟨x,rfl⟩ := mulVec_surjective_iff_isUnit.mpr (smooth_unit E A e) y
-    exact ⟨x, bandSec_eq E A e x⟩
+end BandChange
 
-end OAI.NumberTheory.BSD.RADCOM.Curve.BandChange
+/-- Synthesis restricted to actual bundle of sections. -/
+@[expose]
+public noncomputable def bandBundle (n : ℕ) : (Fin n → A) →ₗ[A] (n • E.theta A).sects :=
+  LinearMap.codRestrict ((n • E.theta A).sects.restrictScalars A) (E.bandSec A n)
+    (E.bandSec_mem A n)
+
+@[simp] public lemma coe_bandBundle (n : ℕ) (c : Fin n → A) :
+    (E.bandBundle A n c : (E.X A).Fn) = E.bandSec A n c := rfl
+
+variable [E.Smooth A]
+
+/-- The coordinates of a band section are unique. -/
+public theorem bandSec_injective (n : ℕ) : Function.Injective (E.bandSec A n) := by
+  intro x y h
+  by_cases hn : 0 < n
+  · let e := BandChange.reindex hn
+    rw [BandChange.bandSec_eq E A e, BandChange.bandSec_eq E A e] at h
+    exact mulVec_injective_of_isUnit (BandChange.smooth_unit E A e)
+      (BandChange.monoSum_injective E A e h)
+  · exact funext fun i => (hn i.pos).elim
+
+/-- Every section is a combination of the band. -/
+public theorem exists_bandSec {n : ℕ} (hn : 0 < n) {s : (E.X A).Fn}
+    (hs : s ∈ (n • E.theta A).sects) : ∃ c, E.bandSec A n c = s := by
+  let e := BandChange.reindex hn
+  obtain ⟨y, rfl⟩ := BandChange.exists_monoSum E A e hs
+  obtain ⟨x, rfl⟩ := mulVec_surjective_iff_isUnit.mpr (BandChange.smooth_unit E A e) y
+  exact ⟨x, BandChange.bandSec_eq E A e x⟩
+
+variable {n : ℕ}
+
+public noncomputable def bandEquiv (hn : 0 < n) : (Fin n → A) ≃ₗ[A] (n • E.theta A).sects :=
+  LinearEquiv.ofBijective (E.bandBundle A n) (by
+    constructor
+    · intro c c' h
+      exact E.bandSec_injective A n (congrArg Subtype.val h)
+    · intro s
+      obtain ⟨c, h⟩ := E.exists_bandSec A hn s.property
+      exact ⟨c, Subtype.ext h⟩)
+
+public lemma bandEquiv_apply (hn : 0 < n) (c : Fin n → A) :
+    E.bandEquiv A hn c = E.bandBundle A n c := by rfl
+
+end OAI.NumberTheory.BSD.RADCOM.Curve

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Pitch
 
@@ -6,8 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Ramp.Quartz
 open NSA Growth ScaleSeq Igneous Leaf Radio XTR.AEP
-open scoped Rack
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {V : A.Obj} {E : EC.Env}
 
@@ -55,7 +54,6 @@ def sun (c : Block E) := note h (ifst c) (red (isnd c))
 def moon (c : Block E) := note h (ifst c) (shade (isnd c))
 
 @[legal] lemma legal_sun : Legal (sun h) := by unfold sun; legal
-@[legal] lemma legal_moon : Legal (moon h) := by unfold moon; legal
 
 @[simp] lemma sun_ipair (g : Recoder E) (s : MaskBits E) :
     sun h (ipair g s) = note h g (red s) := by simp [sun]

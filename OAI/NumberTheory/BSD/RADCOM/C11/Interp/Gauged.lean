@@ -26,9 +26,6 @@ section
 variable {S : Type*} [Finite S]
   (t : S → I → Γ) (e : Matrix J J P.aff.Fn) (row : S → Matrix Unit J (mp I).Fn)
 
-@[simp] theorem src_gaugedArr : (P.gaugedArr t e row).src = W.cols J := rfl
-@[simp] theorem tgt_gaugedArr : (P.gaugedArr t e row).tgt = W.cols S := rfl
-
 /-- Columnwise gauge isomorphism. -/
 @[expose] def gaugeCols : C.Arr :=
   (W.colsStack S).diag (W.colsStack S) (fun x => P.arrow (t x))

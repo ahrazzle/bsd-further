@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rig
 import OAI.NumberTheory.BSD.RADCOM.Pencil.MapAdd
@@ -16,7 +17,6 @@ Used for fusion (batch vs singleton) and vertical naturality.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Pen Arr

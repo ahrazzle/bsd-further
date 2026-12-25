@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Exchange
 
 /-! Path reindexing by outgoing pin labels. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -23,8 +23,7 @@ variable (x : Exchange g k D D' B Y J)
 def loops := page fun z => (x.batch z).width false none
 
 /-- Bundle data (emitted × internal). -/
-abbrev Ride (g : Shape) (D' B Y : Type) :=
-  (Cable D' (CellBase g B) Y → ℕ) × (Cell g B Y → ℕ)
+abbrev Ride (g : Shape) (D' B Y : Type) := (Cable D' (CellBase g B) Y → ℕ) × (Cell g B Y → ℕ)
 
 /-- New cable assignments plus internal bundle assignments. -/
 def rides : Finset (Ride g D' B Y) := x.raw.input ×ˢ x.loops
@@ -76,8 +75,7 @@ def rideOld (r : Ride g D' B Y) (i : Cable D B (Y × Vec k)) :=
   x.sock r false (x.oldAt i.1 (i.2, false))
 
 /-- Decode supplies. -/
-def rideSale (r : Ride g D' B Y) (b : Box g B Y) (a) :=
-  x.sock r false (x.saleAt b a false)
+def rideSale (r : Ride g D' B Y) (b : Box g B Y) (a) := x.sock r false (x.saleAt b a false)
 
 /-- Old cable assignments plus supply assignments. -/
 def pairs := x.row.input ×ˢ (grid fun b => page (x.fee b).width)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Recognition
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Transmitter
@@ -72,7 +73,7 @@ lemma scale_exact (hx : Paid C x) (he : ExactAt x m) (hne : v.1 ≠ q)
   symm
   apply eq_of_len
   · rw [β, ← m.pull_other_beta _ _ hne hs hw _ ht, ← β, ← he t ht]
-    exact S.include_spec (Op.quasi ..) _ _ ht
+    exact S.specialization (Op.quasi ..) _ _ _
   · rw [spec_len _ _ _ ht, length m hu ht]
     exact mul_le_mul_of_nonneg_left (step_short _ _ hx).1 ht
 
@@ -261,7 +262,7 @@ def transmitter : Transmitter F M C S where
     obtain ⟨P,h,hw,hp⟩ := width_for R N.width {v.1}
     rw [s₀.clip_eq h hw, ← (s₀.model v).pull_id_beta _ _ hw, ← β,
       ← s₀.exactAt R P h v (hp _ (by simp)) t ht]
-    exact S.include_spec (Op.quasi ..) _ _ ht
+    exact S.specialization (Op.quasi ..) _ _ _
   ht_loss R N hr V t ht := by
     classical
     let := R.ok.gal

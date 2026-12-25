@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Face
 
@@ -44,11 +45,9 @@ abbrev bp (j : Slots) (x : j → H.Pt (d.prod i)) : H.Pt (d.prod (j.prod i)) :=
 abbrev ap (k : Slots) (x : H.Pt (d.prod i)) : H.Pt ((k.prod d).prod i) :=
   H.perm (Equiv.prodAssoc ..).symm (H.rep k x)
 
-abbrev cross (i : Slots) (x : H.Pt d) : H.Pt (d.prod i) :=
-  H.perm (Equiv.prodComm ..) (H.rep i x)
+abbrev cross (i : Slots) (x : H.Pt d) : H.Pt (d.prod i) := H.perm (Equiv.prodComm ..) (H.rep i x)
 
-abbrev flip (x : H.Pt (k.prod (d.prod i))) : H.Pt (d.prod (k.prod i)) :=
-  H.perm (swapOut ..) x
+abbrev flip (x : H.Pt (k.prod (d.prod i))) : H.Pt (d.prod (k.prod i)) := H.perm (swapOut ..) x
 
 lemma dp_eq (k d i : Slots) (g : (k.prod d).GLQ) (x : H.Pt (d.prod i)) :
     H.dp k d i g x = dist (H.ap k x) (H.act _ g (H.ap k x)) := rfl
@@ -117,8 +116,7 @@ lemma mem_rack_expand (d : Slots) (B : Submodule ℚ (i → U)) (g : d.GLQ)
 end
 
 /-- Repetition at the window level. -/
-def Passive (x : H.Pt (d.prod i)) : Prop :=
-  ∃ B : H.Shapes i, H.Face x (fun n => rack d (B n))
+def Passive (x : H.Pt (d.prod i)) : Prop := ∃ B : H.Shapes i, H.Face x (fun n => rack d (B n))
 
 lemma passive_rep (d : Slots) (x : H.Pt i) : H.Passive (H.rep d x) :=
   ⟨_, (H.faces _).rep d⟩
@@ -239,8 +237,6 @@ lemma dist_act_le (D : ℕ) [NeZero D] (g : (fins D).GLQ)
   refine add_le_add (dist_comm ..).le ?_
   exact le_of_eq (((congrArg (fun u => dist u _) ((H.passive_rep _ x).act g)).symm.trans
     ((H.actRow _ g).dist_eq _ _)))
-
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
 
 variable {H} in
 lemma Passive.dp_chord {x : H.Pt (d.prod i)} (hx : H.Passive x)

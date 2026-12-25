@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Bill
 
 /-! # Energy: bounding new V via occupancy and box squared mass -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -20,12 +19,12 @@ def delta (k : ℕ) : ℝ := √(8 * (9 * ((k : ℝ) + 1)) / 2 ^ k)
 
 lemma delta0 k : 0 ≤ delta k := Real.sqrt_nonneg _
 
-variable {g : Shape} {k : ℕ} {D D' B Y : Type}
+variable
+  {g : Shape} {k : ℕ} {D D' B Y : Type}
   [Fintype D] [Fintype D'] [Fintype B] [Fintype Y] [AddCommGroup Y]
-  {f : Fabric D B (Y × Vec k)} {p : Pattern g k D D' B Y}
-  {r G : ℝ} (bill : Bill f p r G) (good : f.Good) (mix : f.Mixed)
-  {fee : Box g B Y → Fee g} {A tax : ℕ}
-  (fair : ∀ z, Fair A tax (p.layout z.1) (p.ask f z) (fee z))
+  {f : Fabric D B (Y × Vec k)} {p : Pattern g k D D' B Y} {r G : ℝ}
+  (bill : Bill f p r G) (good : f.Good) (mix : f.Mixed)
+  {fee : Box g B Y → Fee g} {A tax : ℕ} (fair : ∀ z, Fair A tax (p.layout z.1) (p.ask f z) (fee z))
   {f' : Fabric D' (CellBase g B) Y} (outcome : p.Outcome f fee f')
 
 lemma sq_sum {α : Type} (s : Finset α) (x : α → ℝ) :

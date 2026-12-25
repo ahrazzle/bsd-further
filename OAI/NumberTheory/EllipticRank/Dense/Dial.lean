@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Budget
 public import OAI.NumberTheory.EllipticRank.Dense.Seam
@@ -6,10 +7,8 @@ public import OAI.NumberTheory.EllipticRank.Dense.Seam
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Obj Dense
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)

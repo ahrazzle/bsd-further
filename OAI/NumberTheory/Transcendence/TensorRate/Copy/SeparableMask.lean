@@ -18,11 +18,10 @@ namespace OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask
 open Tensor
 open scoped Classical
 
-def SeparableMask (K : Type) [Field K] {S X : Type}
-    (L : Layout S X) (P : X → Prop) (c : ℝ) : Prop :=
+def SeparableMask (K : Type) [Field K] {S X : Type} (L : Layout S X) (P : X → Prop) (c : ℝ)
+    : Prop :=
   ∃ (D : Type) (_ : Fintype D) (_ : Nonempty D) (f : D → X → K),
-    bits D ≤ c ∧ (∀ i, L.Pure (f i)) ∧
-      ∀ x, ∑ i, f i x = if P x then 1 else 0
+    bits D ≤ c ∧ (∀ i, L.Pure (f i)) ∧ ∀ x, ∑ i, f i x = if P x then 1 else 0
 
 variable {K S X I : Type} [Field K]
 

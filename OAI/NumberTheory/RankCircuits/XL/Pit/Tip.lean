@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Spark
 
@@ -13,7 +14,7 @@ variable {σ : G p →* F p}
 /-- Continuous cocycle, normalized if possible. -/
 structure Tip (σ : G p →* F p) (x : G p → F p) : Prop where
   cont : Continuous x
-  law (g h) : x (g*h) = x g + σ g * x h
+  law (g h) : x (g * h) = x g + σ g * x h
   pinned : σ (tau p) ≠ 1 → x (tau p) = 0
 
 namespace Tip

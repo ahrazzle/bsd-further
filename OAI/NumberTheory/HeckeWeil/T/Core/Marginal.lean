@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Words
 
@@ -75,8 +76,7 @@ def margSetoid (V : View S X) (n : ℕ) : Setoid (Fin n → X) :=
 def Marginal (V : View S X) (n : ℕ) := Quotient (margSetoid V n)
 
 /-- Marginal type of a word. -/
-def marginal (V : View S X) (x : Fin n → X) : Marginal V n :=
-  Quotient.mk _ x
+def marginal (V : View S X) (x : Fin n → X) : Marginal V n := Quotient.mk _ x
 
 namespace Marginal
 
@@ -98,11 +98,9 @@ def embed (V : View S X) (n : ℕ) : Marginal V n ↪ Counts X n where
     intro x y e
     simpa using eq_iff.mpr (Same.of_type (V := V) e)
 
-instance [Finite X] : Finite (Marginal V n) :=
-  Finite.of_injective _ (embed V n).injective
+instance [Finite X] : Finite (Marginal V n) := Finite.of_injective _ (embed V n).injective
 
-instance [Finite X] : Fintype (Marginal V n) :=
-  Fintype.ofFinite _
+instance [Finite X] : Fintype (Marginal V n) := Fintype.ofFinite _
 
 lemma log_le [Finite X] (V : View S X) (n : ℕ) :
     Real.log (Fintype.card (Marginal V n)) ≤ Real.log (Nat.card (Counts X n)) := by

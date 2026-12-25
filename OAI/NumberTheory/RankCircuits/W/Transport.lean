@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Slope
@@ -10,8 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.Spectrum.World
 open Set Filter Topology W
 open scoped Pointwise
 
-variable {S : Scene} {p : Nat.Primes} {α : Type}
-  {w w' : World S p α} {l : WLabel S} {j : ℤ} {h d e : ℝ}
+variable
+  {S : Scene} {p : Nat.Primes} {α : Type} {w w' : World S p α} {l : WLabel S} {j : ℤ} {h d e : ℝ}
 
 lemma clears_accepts (hj : l.Ready p j h d) (f) (i) :
     w.M.Clears l.F l.U 1 h d (D^[i] (w.proj l.F l.U f)) ↔ l.Accepts w.N f j h d i := by
@@ -62,7 +63,6 @@ lemma hit_accepts (hj : l.Ready p j h d) (f) :
   rw [Hit, Model.clears_iff l.cell l.pos]
   simp only [← clears_accepts hj]
   rfl
-
 
 lemma Shift.shear (hs : w.Shift w' e) {F : Frame S} {U : Set F.M} (hb : HBd U)
     {v : Word S (Cp p) α} {g : ℝ → ℝ} (hv : Meets w.N v F U g) :

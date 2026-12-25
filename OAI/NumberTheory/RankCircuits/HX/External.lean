@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Sub
@@ -15,7 +16,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
@@ -60,9 +60,6 @@ theorem neg (h : Descends X Y f) : Descends X Y (-f) := by
   apply mk' <;> intro p hp <;> simp
   · exact h.num hp
   · exact h.den hp
-
-theorem sub {g : kx.Arr X.wire Y.wire} (hf : Descends X Y f) (hg : Descends X Y g) :
-    Descends X Y (f-g) := sub_eq_add_neg f g ▸ hf.add hg.neg
 
 end Descends
 

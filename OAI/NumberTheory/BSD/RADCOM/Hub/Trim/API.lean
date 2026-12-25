@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Comp
@@ -27,12 +28,6 @@ lemma compEq_iff {G : Strong W V} {F : Strong Z W} {H : Strong Z V} :
 end
 
 variable [Z.Core] [W.Core] [V.Core] [Z.Dense] [Z.Trimmed] [W.Dense] [W.Trimmed]
-
-instance trim_id (W : Coh) [W.Core] [W.Dense] [W.Trimmed] : (id W).Trim where
-  equiv := inferInstanceAs W.C.idMap.IsEquiv
-  surj := fun A => ⟨A,rfl⟩
-  liftCut _ h := ⟨_,h.le,rfl⟩
-  liftIso h i := ⟨_,h,i,rfl⟩
 
 instance trim_comp (G : Strong W V) (F : Strong Z W) [F.Trim] [G.Trim] :
     (G.comp F).Trim where

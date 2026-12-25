@@ -32,8 +32,7 @@ open Sheet Pen Finset Mix Translation Conservation
 variable {T : Tower} {D : Coh}
 
 section General
-variable {C : Sheet} [C.Linear KB] {F G H : Pen T C}
-    {m u n v : Finset ℕ} {t s : HMat ℕ}
+variable {C : Sheet} [C.Linear KB] {F G H : Pen T C} {m u n v : Finset ℕ} {t s : HMat ℕ}
 
 lemma board (f : F.IsMixed m u t) : Board F.supp F.dom := by
   rw [f.supp, f.dom]
@@ -166,9 +165,9 @@ lemma z_mem (M : Mix T D n) [M.Laws] {p : Fin d → Post n} (hp : Spread p)
   (M.mem_dom (apart_frames p).left).mpr (zWidth_ok hp hw)
 
 namespace Full
-variable {M : Mix T D n} {p : Fin d → Post n}
-    {V A F : Pen T D.C} (h : Full M p V A F)
-    {ta tw : ℚ} (ta0 : 0 < ta) (tw0 : 0 < tw)
+variable
+  {M : Mix T D n} {p : Fin d → Post n} {V A F : Pen T D.C} (h : Full M p V A F)
+  {ta tw : ℚ} (ta0 : 0 < ta) (tw0 : 0 < tw)
 
 include h ta0 tw0
 
@@ -211,8 +210,7 @@ end Full
 
 /-! ## Numerical verification of Deck and Panel -/
 
-abbrev horiz (p : Fin d → Post n) (w t : Fin d → ℚ) :=
-  ∑ i, w i • (p i).ray (t i)
+abbrev horiz (p : Fin d → Post n) (w t : Fin d → ℚ) := ∑ i, w i • (p i).ray (t i)
 
 lemma horizontal (M : Mix T D n) [M.Laws] [M.Energy]
     {p : Fin d → Post n} (hp : Spread p) {w : Fin d → ℚ} (hw : ∀ i, 0 < w i) (t) :
@@ -242,8 +240,9 @@ lemma card {p : Fin d → Post n} (hp : Spread p) : (marks p).markers.card = d+d
 
 namespace Full
 
-variable {M : Mix T D n} [M.Laws] [M.Energy] {B : Box} {p : Fin d → Post n}
-    {V A F : Pen T D.C} (h : Full M p V A F) (bal : Balance d B V)
+variable
+  {M : Mix T D n} [M.Laws] [M.Energy]
+  {B : Box} {p : Fin d → Post n} {V A F : Pen T D.C} (h : Full M p V A F) (bal : Balance d B V)
 include h bal
 
 lemma numbers {a w : Fin d → ℚ} (ha : ∀ i, 0 < a i) (hw : ∀ i, 0 < w i) (t) :
@@ -271,7 +270,6 @@ lemma deck : Deck M B V p F where
       rw [← (marks_valid h.spread).tail_same, Marks.tail, ← Marks.center_zero,
         (h.numbers bal (fun _ => hq) (fun _ => hq) 0).1]
       simp [card h.spread, pow_add, mul_assoc]⟩
-  linear := h.right.linear
   product := h.snd
   rank ha hw t := (h.numbers bal ha hw t).1
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
@@ -40,8 +41,11 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L} (r : Frame D) (n : ℕ)
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  {D : Input p ι L} (r : Frame D)
+  (n : ℕ)
 
 def wall (j : D.Edge) := r.gate n (D.wall j)
 
@@ -52,7 +56,8 @@ lemma wall_mono : Monotone (r.wall n) := (r.gate_mono n).comp D.wall_mono
 
 @[simp] lemma h_wall (j) : r.h (r.wall n j) = 0 := r.h_gate ..
 
-def pane (j : D.Slot) : Seg r.Tan := Seg.mk (r.wall_mono n (show j.castSucc < j.succ from Fin.castSucc_lt_succ).le)
+def pane (j : D.Slot) : Seg r.Tan :=
+  Seg.mk (r.wall_mono n (show j.castSucc < j.succ from Fin.castSucc_lt_succ).le)
 
 lemma pane_snd (j : D.Slot) :
     (r.pane n j).snd = r.strike n none (D.score j) := by
@@ -88,8 +93,7 @@ lemma tails_dominates (hc : 0 < c) (z) (I : Seg r.Tan) :
   exact avg_le fun _ => r.tail_dominates n _ hc z I
 
 /-- Cell tail. -/
-def ribbon (j : D.Slot) (s : ℝ) :=
-  r.E (fun w => if w.1 = j then max (D.X w - s) 0 else 0)
+def ribbon (j : D.Slot) (s : ℝ) := r.E (fun w => if w.1 = j then max (D.X w - s) 0 else 0)
 
 lemma ribbon_cont (j) : Continuous (r.ribbon j) := by
   refine r.E.continuous fun w => ?_

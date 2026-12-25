@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TestFacts
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
@@ -28,8 +29,9 @@ structure Cylinders (E : Curve) (L : Type*) where
 
 namespace Cylinders
 
-variable {L M : Type*} [Lattice L] [Lattice M] {lo hi : L} {lo' hi' : M}
-    {x : Cylinders E L} {y : Cylinders E M}
+variable
+  {L M : Type*} [Lattice L] [Lattice M]
+  {lo hi : L} {lo' hi' : M} {x : Cylinders E L} {y : Cylinders E M}
 
 def expr (x : Cylinders E L) (r : DBTest E) : L :=
   fmeet (x.res r.u) r.tests (fun t => x.res t.h ⊔ x.packet t.g t.y ⊔ x.jet t.g t.z)
@@ -75,9 +77,11 @@ lemma expr_prod (x : Cylinders E L) (y : Cylinders E M) (r) :
 
 end Cylinders
 
-variable {W U : Coh} [W.Coords] [U.Coords]
-    {P : GoodSet} [W.RRegular P] [U.RRegular P]
-    (q : PacketRF W P E) {q' : PacketRF U P E} {s : Finset ℕ}
+variable
+  {W U : Coh} [W.Coords] [U.Coords]
+  {P : GoodSet} [W.RRegular P] [U.RRegular P]
+  (q : PacketRF W P E)
+  {q' : PacketRF U P E} {s : Finset ℕ}
 
 abbrev vx (r : DBTest E) : W.G.Ob := q.gS r.A r.B r.w
 abbrev hx (W : Coh) [W.Coords] (r : DBTest E) : W.G.Ob := W.η.ob (W.unary 0 r.c)

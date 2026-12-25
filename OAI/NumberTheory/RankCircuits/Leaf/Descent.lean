@@ -53,12 +53,6 @@ abbrev HTree := Hy Tree
 abbrev HWeight := Hy (Set.Icc (0:ℝ) 1)
 
 @[internal] def HWeight.val (w : HWeight) : ℝˢ := ★(w.val)
-def HWeight.res (w : HWeight) (g : Scale) : g.R := g.res w.val
-theorem HWeight.bounds (w : HWeight) : 0 ≤ w.val ∧ w.val ≤ 1 := by
-  standardize; exact w.property
-
-@[legal] theorem HWeight.legal_res : Legal (fun w : HWeight => w.res g) := by
-  exact Scale.legal_res_of_mod (by legal) (fun w => by trop [HWeight.bounds w])
 
 namespace HTree
 
@@ -73,7 +67,6 @@ namespace HTree
 /-- Address reindex for leaves. -/
 abbrev Map := ℕˢ ⟶ᵢ ℕˢ
 
-@[internal] def left (k : Map) : Map := ★(fun i => k (2*i))
 @[internal] def right (k : Map) : Map := ★(fun i => k (2*i+1))
 
 end HTree

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
@@ -28,10 +29,11 @@ namespace Desk
 variable [Grading P] (x : Desk P α) (y : Desk P β)
 
 /-- A chosen reveal. -/
-@[irreducible] def reveal (f : α → A) : Reveal x f :=
+@[irreducible]
+def reveal (f : α → A) : Reveal x f :=
   Classical.choice (show Nonempty _ from by
-    obtain ⟨k,r,h,b⟩ := Grading.reveal x f
-    exact ⟨⟨k,r,h,fun ε h => Classical.choice (b ε h)⟩⟩)
+    obtain ⟨k, r, h, b⟩ := Grading.reveal x f
+    exact ⟨⟨k, r, h, fun ε h => Classical.choice (b ε h)⟩⟩)
 
 section Pair
 
@@ -74,8 +76,7 @@ section Pi
 variable {I : Type} [Fintype I] {A : I → Type} (z : ∀ i, Desk P (A i))
 
 /-- Merge a family independently. -/
-def pi : Desk P (∀ i, A i) :=
-  (Grading.merge (.ofFamily fun i => (z i).bundle)).choose
+def pi : Desk P (∀ i, A i) := (Grading.merge (.ofFamily fun i => (z i).bundle)).choose
 
 lemma merge_pi : Merge (.ofFamily fun i => (z i).bundle) (pi z) :=
   (Grading.merge _).choose_spec

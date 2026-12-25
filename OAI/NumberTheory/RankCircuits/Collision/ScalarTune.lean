@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -8,12 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Collision.Tuning
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable {R} {r : Grove} {S : Session R r}
@@ -77,16 +76,16 @@ lemma counter (S : Session R r) {P Q : Phrase} (e : Assembly.Return)
     (prime : e.p = r.prime) (pair : e.Pair Q.q P.q) (d : P.d = Q.d)
     {x y : ℝ} (xy : x = y - e.gap) (hy : Q.q.x ≤ y)
     {n m : ℤ} (nm : n = m - 2*e.k) :
-    Counter S n m P Q x y (8*e.error Q.d z.E.θ * min P.D Q.D) := by
+    Counter S n m P Q x y (8*e.error z.E.θ * min P.D Q.D) := by
   intro i
   have t := (chord_ok P Q).compl
   have eq := chord_balance P Q
   have h := e.echo_paint pair Q.d (fun _ => r.θ z) S.vane y hy m
-    (show |sign Q.d i| ≤ 1 by cash only [sign_val Q.d i]) (jit_abs i) t.1 t.2
+    (show |(1 : ℝ)| ≤ 1 by simp) (jit_abs i) t.1 t.2
     (by rw [sub_sub_cancel, show P.q.D Q.d = P.D by rw [← d]; rfl]; exact eq.symm)
   rw [sub_sub_cancel, min_comm,
       show P.q.D Q.d = P.D by rw [← d]; rfl,
-      show e.error Q.d (fun _ => r.θ z) = e.error Q.d z.E.θ by unfold Assembly.Return.error; rw [prime]] at h
+      show e.error (fun _ => r.θ z) = e.error z.E.θ by unfold Assembly.Return.error; rw [prime]] at h
   rw [xy,nm]
   convert h using 1
   · simp [Phrase.tone,note,d,add_comm]

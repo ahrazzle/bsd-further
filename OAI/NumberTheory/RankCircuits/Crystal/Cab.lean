@@ -50,6 +50,7 @@ lemma ext {w w' : Cab k I} (h : ∀ i σ, w i σ = w' i σ) : w = w' := by
   intro i σ; rw [loToHi_apply,hiToLo_apply,NF.Iris.up_down]
 
 @[simp] lemma branch_apply (A : k.Gal ⟶ᵢ k.mat I I) : branch A i σ = A σ := by standardize; rfl
+@[simp] lemma rove_apply (u : k.irises ⟶ᵢ k.mat I I) : rove u i σ = u i := by standardize; rfl
 @[simp] lemma vert_apply (A : k.mat I I) : vert A i σ = A := by standardize; rfl
 
 lemma one_apply : (1 : Cab k I) i σ = 1 := by standardize; rfl
@@ -102,7 +103,6 @@ lemma mul_apply : (w * w') i σ = w i σ * w' i σ := by standardize; rfl
 @[legal] theorem legal_Ignites : Legal (Ignites (k := k) (I := I)) := by
   legal_intro J w hw hs _hs p hp
   change Plot fun i => (w i).Ignites (p i)
-  clear _hs hs
   apply (plot_prop _).mpr
   obtain ⟨w,rfl⟩ := hw.internal
   obtain ⟨p,rfl⟩ := hp.internal

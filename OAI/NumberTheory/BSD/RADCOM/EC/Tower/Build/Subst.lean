@@ -20,15 +20,17 @@ public abbrev Ax (E : Curve) := E.powX KB color
 
 variable {E : Curve} {D D' : ℕ} {P Q B : QMat ℕ ℕ}
 
-private def shift (p : Compatible (Ax E)) {n : ℕ} (hn : 0 < n)
-    {f : Ax E ⟶ Ax E} (hf : f.Additive) : Compatible (Ax E) where
-  get D hD := (p.get (D*n) (Nat.mul_pos hD hn)).map hf
+private def shift (p : Compatible (Ax E)) {n : ℕ} (hn : 0 < n) {f : Ax E ⟶ Ax E} (hf : f.Additive)
+    : Compatible (Ax E) where
+  get D hD := (p.get (D * n) (Nat.mul_pos hD hn)).map hf
   compatible := by
     intro D m hD hm
     rw [p.compatible (Nat.mul_pos hD hn) hm, Framed.map_map, Framed.map_map]
     have e : D * n * m = D * m * n := mul_right_comm ..
-    have e' : p.get _ (Nat.mul_pos (Nat.mul_pos hD hn) hm) =
-        p.get _ (Nat.mul_pos (Nat.mul_pos hD hm) hn) := by congr 1
+    have e'
+        : p.get _ (Nat.mul_pos (Nat.mul_pos hD hn) hm)
+          = p.get _ (Nat.mul_pos (Nat.mul_pos hD hm) hn) := by
+      congr 1
     rw [e']
     apply Framed.map_congr
     rw [hf.nsmul_comp, Hom.comp_nsmul, Category.id_comp, Category.comp_id]

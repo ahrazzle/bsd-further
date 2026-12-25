@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Restrict
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Laws
@@ -41,26 +42,18 @@ namespace Grid
 
 variable {W W' : Grid T C} {f : Face → HMat ℕ → C.Arr}
 
-theorem Typed.restrict (L : W.Typed E) (h : D ≤ E) : W.Typed D :=
-  fun _ he => L (h.active he)
+theorem Typed.restrict (L : W.Typed E) (h : D ≤ E) : W.Typed D := fun _ he => L (h.active he)
 
-theorem Hom.restrict (L : W.Hom E W' f) (h : D ≤ E) :
-    W.Hom D W' f where
+theorem Hom.restrict (L : W.Hom E W' f) (h : D ≤ E) : W.Hom D W' f where
   on hf hv := L.on (h.node hf) (h.valid hv)
   comm he := L.comm (h.active he)
 
-theorem Iso.restrict (L : W.Iso E W' f) (h : D ≤ E) :
-    W.Iso D W' f where
+theorem Iso.restrict (L : W.Iso E W' f) (h : D ≤ E) : W.Iso D W' f where
   toHom := L.toHom.restrict h
   iso hf hv := L.iso (h.node hf) (h.valid hv)
 
-theorem Stable.restrict {U} (L : W.Stable E U) (h : D ≤ E) :
-    W.Stable D U where
-  le hf hv := L.le (h.node hf) (h.valid hv)
-  map he := L.map (h.active he)
-
-theorem Cuts.restrict (L : W.Cuts E) (h : D ≤ E) : W.Cuts D :=
-  fun _ _ _ hf hfp hv hp => L (h.node hf) (h.node hfp) (h.valid hv) (h.step hp)
+theorem Cuts.restrict (L : W.Cuts E) (h : D ≤ E) : W.Cuts D := fun _ _ _ hf hfp hv hp =>
+  L (h.node hf) (h.node hfp) (h.valid hv) (h.step hp)
 
 variable [C.Linear KB]
 
@@ -70,12 +63,9 @@ theorem Laws.restrict (L : W.Laws E) (h : D ≤ E) : W.Laws D where
   linear hf := (L.linear (h.node hf)).restrict h.wall
   res_on hf hg hr hv := L.res_on (h.node hf) (h.node hg) hr (h.valid hv)
   res_self hf hv := L.res_self (h.node hf) (h.valid hv)
-  res_trans hf hg hi hr hs hv :=
-    L.res_trans (h.node hf) (h.node hg) (h.node hi) hr hs (h.valid hv)
-  res_d hf hg hr hv hp :=
-    L.res_d (h.node hf) (h.node hg) hr (h.valid hv) (h.step hp)
-  res_mark hf hg hr hv hp :=
-    L.res_mark (h.node hf) (h.node hg) hr (h.valid hv) (h.allows hp)
+  res_trans hf hg hi hr hs hv := L.res_trans (h.node hf) (h.node hg) (h.node hi) hr hs (h.valid hv)
+  res_d hf hg hr hv hp := L.res_d (h.node hf) (h.node hg) hr (h.valid hv) (h.step hp)
+  res_mark hf hg hr hv hp := L.res_mark (h.node hf) (h.node hg) hr (h.valid hv) (h.allows hp)
 
 theorem Regular.restrict (L : W.Regular E) (h : D ≤ E) : W.Regular D where
   toLaws := L.toLaws.restrict h

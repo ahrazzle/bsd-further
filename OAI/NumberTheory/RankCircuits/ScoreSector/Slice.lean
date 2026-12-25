@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Basic
@@ -10,9 +11,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 @[expose] public section
 noncomputable section
 open scoped Classical
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits.ScoreSector
-variable {S S' I K X Y : Type} {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y}
-  {w w' : X → ℝ} {T : X → K}
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.RankCircuits.ScoreSector
+variable
+  {S S' I K X Y : Type}
+  {W : Finset S → ℝ} {L : Layout S X} {M : Layout S Y} {w w' : X → ℝ} {T : X → K}
 
 open Filter
 
@@ -60,7 +63,7 @@ variable {n : ℕ}
 
 abbrev Bins (L : Layout S X) := (s : L.supp) × L.Leg s
 
-def counts (L : Layout S X) (x : Fin n → X) (b : Bins L) : Fin (n+1) :=
+def counts (L : Layout S X) (x : Fin n → X) (b : Bins L) : Fin (n + 1) :=
   wordType (fun i => L.coord b.1 (x i)) b.2
 
 lemma sameHist_of_counts {x y : Fin n → X} (h : counts L x = counts L y) :
@@ -72,7 +75,7 @@ lemma sameHist_of_counts {x y : Fin n → X} (h : counts L x = counts L y) :
     exact ⟨σ, fun i => (L.coord_eq_iff ..).mp (hσ i).symm⟩
   · exact ⟨.refl _, fun _ => L.rel_of_notMem hs _ _⟩
 
-def countsFiber (b : Bins L → Fin (n+1)) : Set (Fin n → X) := {x | counts L x = b}
+def countsFiber (b : Bins L → Fin (n + 1)) : Set (Fin n → X) := {x | counts L x = b}
 
 lemma rectangle_part (b : Bins L → Fin (n+1)) : (L.pow n).Rectangle (countsFiber b) :=
   fun _ x hx => funext fun ⟨s,j⟩ => by
@@ -85,7 +88,7 @@ lemma rectangle_part (b : Bins L → Fin (n+1)) : (L.pow n).Rectangle (countsFib
 
 variable [Finite X]
 
-def trial [NeZero n] (b : Bins L → Fin (n+1)) : Trial L where
+def trial [NeZero n] (b : Bins L → Fin (n + 1)) : Trial L where
   I := Fin n
   A := countsFiber b
   M := (rectangle_part b).layout

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Pair
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -20,12 +21,6 @@ def ApproxSplit : Prop :=
   ∃ S : C.Ob, S.rk = 1 ∧ ∃ U : C.Cut, U ≤ (f.src * S).full ∧
     len (U ⊓ (f * S.id).ker) +
       ((f.tgt * S).rk - len ((f * S.id).map U)) ≤ ε * (f.src * S).rk
-
-/-- Exact split epi property, used as assumption. -/
-def SplitEpi : Prop :=
-  ∀ f : C.Arr, f.Epi →
-  ∃ S : C.Ob, 0 < S.rk ∧ ∃ g : C.Arr, (g :ₒ f.tgt * S ⟶ f.src * S) ∧
-    (f * S.id) ⊚ g = (f.tgt * S).id
 
 end
 
@@ -64,7 +59,6 @@ def LowComm (η : ℝ) (B H : C.Ob) (d : (B * B * H).End) : Prop :=
 
 /-- Approximate commutation lemma. -/
 def ApproxComm (C : Sheet) [C.Tensor] [C.Length] [C.Rectangle] : Prop :=
-  SplitEpi C →
   ∀ (G : Type) [MetricSpace G] [CompactSpace G] [Group G],
     (∀ a b c : G, dist (a * b) (a * c) = dist b c) →
     (∀ a b c : G, dist (a * c) (b * c) = dist a b) →

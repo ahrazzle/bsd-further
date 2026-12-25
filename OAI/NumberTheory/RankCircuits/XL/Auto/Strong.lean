@@ -19,11 +19,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 lemma mem_of_dpos_one (H : Subgroup GA) (c : IsClosed (H : Set GA))
     (rat : ∀ x, irat x ∈ H) (g : GA) (h : dpos g = 1) : g ∈ H := by

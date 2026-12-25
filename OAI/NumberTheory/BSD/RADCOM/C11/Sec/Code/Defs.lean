@@ -26,7 +26,6 @@ variable {T : Type} {V : C.Ob} (s : SectCode V T)
 @[simp] theorem tgt_ev (t) : (s.ev t).tgt = V := (s.on_ev t).tgt
 
 def eval (t : T) : s.obj.Hom V := ⟨s.ev t, s.on_ev t⟩
-@[simp] theorem arr_eval (t) : (s.eval t).arr = s.ev t := rfl
 
 variable {ι : Type*}
 

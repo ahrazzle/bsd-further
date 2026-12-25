@@ -1,8 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.CapAt
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Tape
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
@@ -13,12 +16,39 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 
-namespace OAI.NumberTheory.BSD.RADCOM.C08
+namespace OAI.NumberTheory.BSD.RADCOM
+open scoped Profile
+
+public section
+namespace Rotor
+variable {W : Coh} {G : QGroup}
+
+structure RectangleSpec (R : Rotor W G) : Prop where
+  clear_diag {T S : Kernel W G} (hT : T.Input R) (hS : S.Input R) (P : Profile G) :
+    W.Clear (T.obj*S.obj) (T.diag S P)
+  increment {T S : Kernel W G} (hT : T.Input R) (hS : S.Input R)
+      {P F H : Profile G} (h : P.Rect F H) (M N : Profile G) :
+    T.diag S P ⊓ (T.ker M * S.ker N) ≤ T.rect S (M+F) (N+H)
+  /-- Reverse cutter rule: intersecting the thin rectangle with the
+  diagonal at a smaller profile is free at the indicated width. -/
+  cutter {P Q : Profile G} (hP : P.Lsc) (hQ : Q.Lsc) (h : Q ≪ₚ P) :
+    ∃ δ : ℝ, 0 < δ ∧
+    ∀ {T S : Kernel W G}, T.Normal R → S.Input R →
+      ∀ {E : Profile G}, E.Lsc → E.ThinAt 1 δ → ∀ z : Z G,
+        let U := T.rect S (E.rt z) (P.rt z)
+        W.capAt z.R (T.obj*S.obj) (U ⊓ T.diag S Q) E.comass =
+          W.capAt z.R (T.obj*S.obj) U E.comass
+
+end Rotor
+
+end
+
+namespace C08
 open Sheet Ob Arr Profile OAI.NumberTheory.HeckeWeil.AR
 
 section
 variable {W : Coh} [W.Core] {G : QGroup}
-variable [CoreTheory] {R : Rotor W G} [R.Law]
+variable {R : Rotor W G} [R.Law]
 variable {T S : Kernel W G}
 
 /-- Cumulative gain for intersections with diagonal at compactly lower profile. -/
@@ -78,7 +108,7 @@ private theorem core_diag (P) :
     R.action.Core (T.obj*S.obj) (T.diag S P) :=
   CoreAction.core_iInf (fun _ : P.Box => core_rect hT hS ..)
 
-private theorem clear_diag (P) :
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.clear_diag (P) :
     W.Clear (T.obj*S.obj) (T.diag S P) := by
   have hc := core_diag hT hS P
   apply hc.clear
@@ -126,15 +156,16 @@ private theorem gain_cap {A F X U} (h : R.Gain T A F X U 0)
     rw [add_zero] at k
     exact k
 
-private theorem rectangleSpec [R.action.CapScaling] : R.RectangleSpec where
-  clear_diag hT hS P := clear_diag hT hS P
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Rotor.rectangle_spec
+    [W.Scaled] (R : Rotor W G) [R.Law] [R.HasTapes] : R.RectangleSpec where
+  clear_diag hT hS P := hT.clear_diag hS P
   increment hT hS _ _ _ h M N := diag_increment hT hS h M N
   cutter {P Q} hP _ h := by
     obtain ⟨δ, hδ, hd⟩ := gain_diag (R := R) hP h
     refine ⟨δ, hδ, fun {T S} hT hS {E} hE he z => ?_⟩
     dsimp only
     have hu := core_rect hT.toInput hS E P
-    have hc := clear_diag hT.toInput hS Q
+    have hc := hT.toInput.clear_diag hS Q
     rw [← tr_rect hT.toInput hS E P z]
     have k := (hu.inf (hc.core R.action)).cap_tr z E.comass
     rw [hu.tr_inf (hc.core R.action), hc.tr] at k
@@ -143,7 +174,5 @@ private theorem rectangleSpec [R.action.CapScaling] : R.RectangleSpec where
 
 end
 
-public theorem rectangleTheory [CoreTheory] [SectionTheory] : RectangleTheory where
-  spec _ := rectangleSpec
-
-end OAI.NumberTheory.BSD.RADCOM.C08
+end C08
+end OAI.NumberTheory.BSD.RADCOM

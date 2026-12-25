@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Template
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Train
@@ -22,10 +23,12 @@ variable (r : Request S D) {n : ℕ}
 
 instance small [Fintype D] [Finite S] (q : ℕ) : Finite {r : Request S D // r.mass ≤ q} :=
   Finite.of_injective
-    (fun r => (r.val.edge,
-      (fun i => (⟨r.val.width i, Nat.lt_succ_of_le ((r.val.width_le i).trans r.prop)⟩
-        : Fin (q + 1))),
-      (⟨r.val.mark, Nat.lt_succ_of_le (r.val.mark_le.trans r.prop)⟩ : Fin (q + 1))))
+    (fun r => (
+      r.val.edge,
+      (fun i =>
+        (⟨r.val.width i, Nat.lt_succ_of_le ((r.val.width_le i).trans r.prop)⟩ : Fin (q + 1))),
+      (⟨r.val.mark, Nat.lt_succ_of_le (r.val.mark_le.trans r.prop)⟩ : Fin (q + 1))
+    ))
     (by
       rintro ⟨⟨_, _, _⟩, _⟩ ⟨⟨_, _, _⟩, _⟩
       simp [funext_iff])
@@ -34,19 +37,16 @@ lemma tiny [Fintype D] (h : r.mass = 0) : r.width = 0 :=
   funext fun i => Nat.eq_zero_of_le_zero (h ▸ r.width_le i)
 
 /-- Single demand bit. -/
-def unit (e : D → Bool → S) [DecidableEq D] (i : D) : Request S D :=
-  ⟨e, Pi.single i 1, 0⟩
+def unit (e : D → Bool → S) [DecidableEq D] (i : D) : Request S D := ⟨e, Pi.single i 1, 0⟩
 
 lemma unit_mass [Fintype D] (e : D → Bool → S) [DecidableEq D] (i : D) :
     (unit e i).mass = 1 := by simp [unit, mass, Pi.single_apply]
 
 /-- Scale down rounding widths and mark down. -/
-def base (n : ℕ) : Request S D :=
-  ⟨r.edge, fun i => r.width i / n, r.mark / n⟩
+def base (n : ℕ) : Request S D := ⟨r.edge, fun i => r.width i / n, r.mark / n⟩
 
 /-- Remainder request for per-bit fallback. -/
-def rest (n : ℕ) : Request S D :=
-  ⟨r.edge, fun i => r.width i % n, 0⟩
+def rest (n : ℕ) : Request S D := ⟨r.edge, fun i => r.width i % n, 0⟩
 
 lemma grid (n : ℕ) :
     n • (r.base n).width + (r.rest n).width = r.width :=
@@ -150,10 +150,13 @@ lemma slots (C ε : ℝ) (hε : 0 < ε) :
     linarith only [mul_le_mul_of_nonneg_left e.le (show (0 : ℝ) ≤ t * n by positivity),
       mul_le_mul_of_nonneg_left a hε.le]
 
-theorem all_ships [Laws] (M : Market) :
-    ∃ N, 0 < N ∧ ∀ (D : Type) [Fintype D] (L H : ℕ), 0 < L →
-      ∃ s : ℕ, ∀ r : Request M.S D,
-        Ships M N L H s r (M.minimum r + (M.ε : ℝ) * r.mass + s) := by
+theorem all_ships [Laws] (M : Market)
+    : ∃ N,
+      0 < N
+        ∧ ∀ (D : Type) [Fintype D] (L H : ℕ),
+          0 < L
+            → ∃ s : ℕ, ∀ r : Request M.S D,
+              Ships M N L H s r (M.minimum r + (M.ε : ℝ) * r.mass + s) := by
   obtain ⟨k, ck⟩ := M.cushion_exists
   let N := bump M k
   refine ⟨N, by unfold N bump; omega, fun D _ L H hL => ?_⟩
@@ -169,8 +172,7 @@ theorem all_ships [Laws] (M : Market) :
   obtain ⟨t, ht, le, e⟩ := hq n r.mass hn
   have hm : 0 < t * n := by positivity
   refine (grid_use lim hm ?_ fallback).mono ?_
-  · have b := base (r.base (t * n)) (le_of_mul_le_mul_left
-      ((r.base_mass (t * n)).trans le) hm)
+  · have b := base (r.base (t * n)) (le_of_mul_le_mul_left ((r.base_mass (t * n)).trans le) hm)
     rw [← Request.scale_scale, Nat.cast_mul, mul_assoc]
     exact b.scale t
   · rw [add_assoc (M.minimum _), Nat.cast_mul]

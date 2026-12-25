@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Reed.Approx
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Jet
@@ -41,8 +42,7 @@ private lemma canopy_det {C : Sheet} {J : Type} {R : WallRep C J}
     cover_det h (ht.step hv j) (hu.step hv l) ⟨rfl,ne⟩
       (by rw [Wall.wt_mk,Wall.wt_mk]; exact ha)
 
-variable {W : Coh} [W.Coords] {Ps : GoodSet}
-  (s : CombStage W Ps) (E : Curve)
+variable {W : Coh} [W.Coords] {Ps : GoodSet} (s : CombStage W Ps) (E : Curve)
 
 def plane : WallRep s.S E.dyadic :=
   match s with
@@ -74,8 +74,7 @@ lemma canopy [HWallsAPI] : Canopy (plane s E) := by
   | gen => exact canopy_det (C := W.G) (W.hwalls_det E .E pair)
   | loc p d hp hd => exact canopy_det (C := W.C) (W.hwallsAt_det E .E pair (good p hp) hd)
 
-variable [HJetAPI]
-  (ha : Bulk a) (hc : Bulk c)
+variable [HJetAPI] (ha : Bulk a) (hc : Bulk c)
 include ha hc
 
 lemma fans :

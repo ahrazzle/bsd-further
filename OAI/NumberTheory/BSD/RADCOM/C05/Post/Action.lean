@@ -75,6 +75,7 @@ theorem comm_right (he : W.TestEdge s t e) (hg : W.At u G B) (hd : Disjoint t u)
   rwₒ [mul_eq, arrow_eq, arrow_eq, mul_eq, Grid.Edge.freeze_comm _ G, mul_assoc,
     ← Arr.id_mul_comp, ← Arr.id_mul_comp, k]
 
+
 end Lane.Valid
 
 namespace Carrier.Valid

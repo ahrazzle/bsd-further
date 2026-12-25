@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Rates
@@ -5,8 +6,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.ShrinkRoutes
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Discount
 
 /-! # Compose the shrink certificate -/
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -19,8 +18,7 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 
 namespace Shrink
 
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Nonempty D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Nonempty D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 
 lemma head_shift (u : ℕ) (v : Vec k) (m : Vec k → ℝ) :
     (∑ i ∈ heads k u, m (top u v + i)) = ∑ i ∈ heads k u, m i := by
@@ -87,8 +85,7 @@ lemma quoted (f : Fabric D B (Y × Vec k)) (u : ℕ)
 
 variable (D)
 
-theorem exists_series (cost : Market → ℕ) :
-    Nonempty (Series cost 0 D (Edge D)) := by
+theorem exists_series (cost : Market → ℕ) : Nonempty (Series cost 0 D (Edge D)) := by
   -- Use fixed number of packets `2^b`. Thus fixed surcharge.
   obtain ⟨b, hb⟩ := pow_unbounded_of_one_lt (8 * Fintype.card D) (show 1 < 2 by decide)
   let size : ℝ := Fintype.card D * ((2 ^ b : ℕ) : ℝ)
@@ -102,8 +99,17 @@ theorem exists_series (cost : Market → ℕ) :
   refine ⟨⟨shape D k, stencil u⟩, rfl, ?_⟩
   intro B Y _ _ _ f good
   change Bill f (pattern u f) 0 size
-  refine ⟨.inl rfl, by unfold size; positivity, rfl, valid u f good, ?_, ?_,
-    fun h => (zero_ne_one h).elim, fun _ _ _ _ _ => rfl, charge u f⟩
+  refine ⟨
+    .inl rfl,
+    by unfold size; positivity,
+    rfl,
+    valid u f good,
+    ?_,
+    ?_,
+    fun h => (zero_ne_one h).elim,
+    fun _ _ _ _ _ => rfl,
+    charge u f
+  ⟩
   · rw [count]
     exact le_mul_of_one_le_left (by positivity) (by norm_num)
   · intro z _

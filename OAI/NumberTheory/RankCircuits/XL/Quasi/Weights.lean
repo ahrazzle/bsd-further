@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Theta
@@ -34,13 +35,13 @@ private def slopes : LambertData where
   recur_R {q u} hu := by
     have ne := P_ne hu.1 hu.2
     obtain ⟨h1, h2⟩ := ne_next hu.1 ne
-    refine cancel (g := fun z ↦ 1/(1-z)^2 + q * deriv (H q) (z*q))
-      (H_joint hu.1 ne).deriv.slice
-      ?_ ?_
+    refine cancel
+      (g := fun z ↦ 1 / (1 - z) ^ 2 + q * deriv (H q) (z * q))
+      (H_joint hu.1 ne).deriv.slice ?_ ?_
     · apply AnalyticAt.add
       · apply AnalyticAt.div (by fun_prop) (by fun_prop); exact pow_ne_zero _ h1
-      · exact analyticAt_const.mul ((H_joint hu.1 h2).deriv.slice.comp
-          (f := fun z => z*q) (by fun_prop))
+      · exact analyticAt_const.mul
+          ((H_joint hu.1 h2).deriv.slice.comp (f := fun z => z * q) (by fun_prop))
     filter_upwards [(P_joint hu.1 u).slice.continuousAt.eventually_ne ne] with z hz
     calc
       _ = _ := R_rec hu.1 hz
@@ -48,13 +49,13 @@ private def slopes : LambertData where
   recur_S {q u} hu := by
     have ne := P_ne hu.1 hu.2
     obtain ⟨h1, h2⟩ := ne_next hu.1 ne
-    refine cancel (g := fun z ↦ (1+z)/(1-z)^3 + q * deriv (R q) (z*q))
-      (R_joint hu.1 ne).deriv.slice
-      ?_ ?_
+    refine cancel
+      (g := fun z ↦ (1 + z) / (1 - z) ^ 3 + q * deriv (R q) (z * q))
+      (R_joint hu.1 ne).deriv.slice ?_ ?_
     · apply AnalyticAt.add
       · apply AnalyticAt.div (by fun_prop) (by fun_prop); exact pow_ne_zero _ h1
-      · exact analyticAt_const.mul ((R_joint hu.1 h2).deriv.slice.comp
-          (f := fun z => z*q) (by fun_prop))
+      · exact analyticAt_const.mul
+          ((R_joint hu.1 h2).deriv.slice.comp (f := fun z => z * q) (by fun_prop))
     filter_upwards [(P_joint hu.1 u).slice.continuousAt.eventually_ne ne] with z hz
     calc
       _ = _ := S_rec hu.1 hz
@@ -68,13 +69,14 @@ theorem weighted : Weighted where
     intro τ t q u v hq hu e huv hv
     change ex τ = q at hq
     change ex t = u at hu
-    subst hq; subst hu
-    have eh : v = ex (τ-t) := by rw [ex_sub, eq_div_iff (ex_ne _), mul_comm, e]
+    subst hq
+    subst hu
+    have eh : v = ex (τ - t) := by rw [ex_sub, eq_div_iff (ex_ne _), mul_comm, e]
     subst v
     have h : t ∉ lat τ := by
       rw [← theta_zero_iff]
-      exact div_ne_zero (mul_ne_zero (mul_ne_zero (ex_ne _) (P_ne huv.1 huv.2))
-        (P_ne hv.1 hv.2)) (theta_den τ)
+      exact div_ne_zero (mul_ne_zero (mul_ne_zero (ex_ne _) (P_ne huv.1 huv.2)) (P_ne hv.1 hv.2))
+        (theta_den τ)
     refine ⟨h, ?_, ?_⟩
     · rw [weierX, X_formula h, eta_diag, div_eq_iff (pow_ne_zero _ tatePeriod_ne_zero)]
       simp only [R, LambertData.X, slopes]

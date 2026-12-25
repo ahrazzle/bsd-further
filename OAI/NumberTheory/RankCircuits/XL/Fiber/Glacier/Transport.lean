@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Case
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Runoff
@@ -22,7 +23,6 @@ variable {F : Type*} [FunLike F M N] [AddMonoidHomClass F M N]
 variable (j : F)
 variable (aj : ∀ (g : GA) (x : M), j (g • x) = g • j x)
 variable (gj : ∀ (s : GQ) (x : M), j (s • x) = s • j x)
-
 
 section
 include aj gj

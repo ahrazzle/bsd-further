@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Station
@@ -11,8 +12,9 @@ namespace OAI.NumberTheory.RankCircuits.Sharp
 open DeskTheory Encoder Spectrum NumberField
 open Flow (Test Read)
 
-variable {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
-    {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
+variable
+  {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
+  {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
 
 namespace Purchase
 
@@ -24,7 +26,7 @@ variable (z : Desk P γ) (v : FinPlace F)
 
 /-- Free read, even after reading u too. -/
 def Gift (t q : Test (ports S (some v)) γ) :=
-  ∀ u, z.ctx.Q (some v) 0 (t + u + q) ≤ z.ctx.Q (some v) 0 (t+u)
+  ∀ u, z.ctx.Q (some v) 0 (t + u + q) ≤ z.ctx.Q (some v) 0 (t + u)
 
 variable {z v} {t q r : Test (ports S (some v)) γ}
 
@@ -92,11 +94,13 @@ namespace Station
 
 variable {y : Desk P β} {v : FinPlace F}
 
-/-- A station has paid for all reads in t (with all integral
-payloads). -/
+/--
+A station has paid for all reads in t (with all integral
+payloads).
+-/
 def Funded (s : Station K T y v) (t : Exact β) (σ anchor : ℝ) :=
-  ∀ ⦃A : Type⦄ ⦃g : β → A⦄ ⦃d : ℝ⦄, Read.exact d g ∈ t →
-    ∀ l : A → 𝓞 K, s.u.Paid (σ*d-anchor) (l ∘ g ∘ s.sym)
+  ∀ ⦃A : Type⦄ ⦃g : β → A⦄ ⦃d : ℝ⦄,
+    Read.exact d g ∈ t → ∀ l : A → 𝓞 K, s.u.Paid (σ * d - anchor) (l ∘ g ∘ s.sym)
 
 end Station
 
@@ -106,44 +110,46 @@ open Filter
 
 variable [Flow.Laws P.flow] [Probing P]
 
-/-- Cold output read is free by checking payment at
-funded stations. -/
-theorem free {y : Desk P β} {t : Exact β}
-    {N : Type} {Y : β → N → 𝓞 K} {d : ℝ}
+/--
+Cold output read is free by checking payment at
+funded stations.
+-/
+theorem free
+    {y : Desk P β} {t : Exact β} {N : Type} {Y : β → N → 𝓞 K} {d : ℝ}
     (h : ∀ v (s : Station K T y v) (σ anchor : ℝ),
-      0 < σ → s.Funded t σ anchor →
-        ∀ n, s.u.Paid (σ*d-anchor) (fun a => Y (s.sym a) n)) :
-    Free y t Y d := by
+      0 < σ → s.Funded t σ anchor → ∀ n, s.u.Paid (σ * d - anchor) (fun a => Y (s.sym a) n))
+    : Free y t Y d := by
   intro γ z f carry r hr
   have := z.finite
   let t' := t.pull f + r
   refine (z.ctx.Q_mono _ _ (add_le_add (show r ≤ t' from Test.snd_le) le_rfl)).trans ?_
-  refine le_trans ?_ (z.ctx.Q_mono _ _ (show t' ≤ r from Test.add_le.mpr ⟨hr,le_rfl⟩))
+  refine le_trans ?_ (z.ctx.Q_mono _ _ (show t' ≤ r from Test.add_le.mpr ⟨hr, le_rfl⟩))
   let v : FinPlace F := Classical.ofNonempty
 
   refine le_of_tendsto_of_tendsto (Probing.cold z.ctx v _ _) (Probing.cold z.ctx v _ _) ?_
   apply (eventually_gt_atTop 0).mono
   intro σ hσ
   apply div_le_div_of_nonneg_right _ hσ.le
-  rw [smul_zero,Test.add_retime,Test.exact_retime,map_add,widen_exact]
+  rw [smul_zero, Test.add_retime, Test.exact_retime, map_add, widen_exact]
   let q : Test (ports S (some v)) γ := widen (t'.retime (σ * ·))
-  let anchor := min 0 (σ*d)
-  obtain ⟨w,hs⟩ := Probing.sound z.ctx v 0 q anchor (fun _ => min_le_left ..)
-  let s : Station K T y v :=
-    { Sym := γ
-      w := w
-      pos := hs.forward
-      sym := f
-      carry := (carry v).trans ((hs.carry ()).comp f) }
+  let anchor := min 0 (σ * d)
+  obtain ⟨w, hs⟩ := Probing.sound z.ctx v 0 q anchor (fun _ => min_le_left ..)
+  let s : Station K T y v := {
+    Sym := γ
+    w := w
+    pos := hs.forward
+    sym := f
+    carry := (carry v).trans ((hs.carry ()).comp f)
+  }
   have bill : s.Funded t σ anchor := by
     intro A g e read l
-    have rq : Read.exact (σ*e) (g ∘ f) ∈ q := by
+    have rq : Read.exact (σ * e) (g ∘ f) ∈ q := by
       apply Multiset.mem_map.mpr
-      refine ⟨Read.exact _ _,Test.mem_retime.mpr ?_,rfl⟩
-      exact ⟨_,Test.mem_add.mpr (.inl (Test.mem_pull.mpr ⟨_,read,rfl⟩)),rfl⟩
+      refine ⟨Read.exact _ _, Test.mem_retime.mpr ?_, rfl⟩
+      exact ⟨_, Test.mem_add.mpr (.inl (Test.mem_pull.mpr ⟨_, read, rfl⟩)), rfl⟩
     exact (s.u.paid_hit ..).mpr fun i label =>
       hs.exact (Test.mem_add.mpr (.inl rq)) (fun v => Radio.coeff i (l v)) label
-  have e : Gift z v q (Test.exact (σ*d) (Y ∘ f)) :=
+  have e : Gift z v q (Test.exact (σ * d) (Y ∘ f)) :=
     paid_gift (u := s.u) hs (min_le_right ..) (h _ s _ _ hσ bill)
   simpa only [add_zero] using e 0
 

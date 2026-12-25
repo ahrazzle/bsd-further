@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -8,12 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Tilt
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Arena Harp Dynamo Tally
-set_option synthInstance.maxSize 4096
 
 /-- A top-moderate number of doublings with top-moderate endpoint. -/
 structure Span where

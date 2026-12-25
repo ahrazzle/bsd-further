@@ -15,8 +15,9 @@ open Module
 open Filter
 open scoped Topology
 
-variable {R L M : Type} [CommRing R] [Field L] [Algebra R L]
-  [AddCommGroup M] [Module R M] [TopologicalSpace R] [TopologicalSpace L]
+variable
+  {R L M : Type} [CommRing R] [Field L] [Algebra R L] [AddCommGroup M] [Module R M]
+  [TopologicalSpace R] [TopologicalSpace L]
 
 /-- Condition on the support of any waves we're sensing. -/
 structure Sense (S : Submodule R M) : Prop where
@@ -66,8 +67,7 @@ lemma Sense.small (hS : Sense S) (l : End R S →ₗ[R] L) {U : Set L} (hU : U �
 attribute [local instance] Wave.deck Wave.tower Wave.deck_comm Wave.deck_comm'
 
 /-- Endomorphism orbit of a wave in finite level. -/
-def strokes (x : Wave R L M) (hx : x ∈ Wave.over L S) :
-    End R S →ₗ[R] Wave R L M where
+def strokes (x : Wave R L M) (hx : x ∈ Wave.over L S) : End R S →ₗ[R] Wave R L M where
   toFun f := Wave.send L S.subtype (Wave.act L f (Wave.restr x hx))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Drops
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fast
@@ -11,7 +12,6 @@ using normalized prices compatible by landing and taking
 trims as innermost limit.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open OAI.NumberTheory.RankCircuits Filter Topology
@@ -20,8 +20,7 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 namespace Flight
 
 /-- Close by contracting rows (trace for a one-input Flight). -/
-abbrev trace {S K α : Type} [Field K] [Finite α]
-    (x : Flight S (α → K)) : Flight S K :=
+abbrev trace {S K α : Type} [Field K] [Finite α] (x : Flight S (α → K)) : Flight S K :=
   x.map (Aero.readAll α)
 
 end Flight
@@ -29,10 +28,10 @@ end Flight
 namespace TPM
 open Dusk
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {D : Deck E}
-  {K : Type} [Field K] [NumberField K] {B : Board D K} {u : Ultrafilter ℕ+}
-  {v : FinPlace K}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {D : Deck E} {K : Type} [Field K] [NumberField K]
+  {B : Board D K} {u : Ultrafilter ℕ+} {v : FinPlace K}
 
 namespace Sample
 variable (s : Sample B u (.fin v))

@@ -40,9 +40,11 @@ end Samples
 
 variable {Ω : Samples} {D C : Type} {a : D → C}
 
-/-- Geometry on finitely many anchors, split by color at center.
+/--
+Geometry on finitely many anchors, split by color at center.
 Use a single color for unsplit arguments.
-`D` = probe axes; we only *use* finite probe sets. -/
+`D` = probe axes; we only *use* finite probe sets.
+-/
 structure Geo (Ω : Samples) {D C : Type} (a : D → C) where
   I : Type
   [fin : Fintype I]
@@ -52,7 +54,7 @@ structure Geo (Ω : Samples) {D C : Type} (a : D → C) where
   X : HMat I
   noise : Ω → HMat I
   B : QMat I D
-  pins : P.mat = (1/2 : ℝ) • (QMat.select pos).adj
+  pins : P.mat = (1 / 2 : ℝ) • (QMat.select pos).adj
   X_color : X.mat.Colored c c
   B_color : B.Colored c a
   noise_nonneg : ∀ ω, 0 ≤ noise ω
@@ -75,13 +77,14 @@ def cov (Z : HMat D) (ω : Ω) : HMat G.I := G.base Z + G.noise ω
 def dom : Set (HMat D) := {Z | G.P.Legal (G.base Z)}
 
 /-- Explicit covariance floor: 4/3 on pinned axes, 1 on the rest. -/
-def floor : HMat G.I := 1 + (1/3 : ℝ) • (QMat.select G.pos).sq
+def floor : HMat G.I := 1 + (1 / 3 : ℝ) • (QMat.select G.pos).sq
 
 /-- Center margin (positive definite). -/
 def margin : HMat G.I := G.X - G.floor
 
 /-- Free extension compatibility, including absence of any extra noise. -/
-@[ext] structure Ext (G H : Geo Ω a) where
+@[ext]
+structure Ext (G H : Geo Ω a) where
   pe : PinEmb G.P H.P
   free : pe.Free
   color : H.c ∘ pe.anc = G.c
@@ -106,8 +109,6 @@ def refl : Ext G G where
     apply HMat.ext
     simp [select_emb_refl]
 
-@[simp] theorem refl_pe : (refl G).pe = .refl _ := rfl
-
 variable {G} {H I J : Geo Ω a}
 
 /-- Composite extension. -/
@@ -119,10 +120,10 @@ def trans (e : Ext G H) (f : Ext H I) : Ext G I where
     rw [← e.X_eq, ← f.X_eq, PinEmb.trans_anc]
     apply HMat.ext
     simp only [HMat.mat_select]
-    have hv : QMat.select (e.pe.anc.trans f.pe.anc) =
-        QMat.select e.pe.anc * QMat.select f.pe.anc :=
+    have hv : QMat.select (e.pe.anc.trans f.pe.anc) = QMat.select e.pe.anc * QMat.select f.pe.anc :=
       (QMat.select_mul e.pe.anc f.pe.anc).symm
-    rw [hv, QMat.adj_mul]; simp only [QMat.mul_assoc]
+    rw [hv, QMat.adj_mul]
+    simp only [QMat.mul_assoc]
   B_eq := by
     change QMat.select (f.pe.anc ∘ e.pe.anc) * I.B = _
     rw [← QMat.select_mul, QMat.mul_assoc, f.B_eq, e.B_eq]
@@ -131,11 +132,6 @@ def trans (e : Ext G H) (f : Ext H I) : Ext G I where
     rw [f.noise_eq, e.noise_eq, ← QMat.select_mul]
     apply HMat.ext
     simp only [HMat.mat_pull, QMat.adj_mul, QMat.mul_assoc]
-
-@[simp] theorem trans_pe (e : Ext G H) (f : Ext H I) :
-    (e.trans f).pe = e.pe.trans f.pe := rfl
-@[simp] theorem trans_refl (e : Ext G H) : e.trans (.refl H) = e := rfl
-@[simp] theorem refl_trans (e : Ext G H) : (refl G).trans e = e := rfl
 
 end Ext
 

@@ -194,11 +194,6 @@ theorem comap_of_mono (hm : f.Mono) (i b) :
 
 end Packet
 
-section Meet
-
-variable [Infinite Λ]
-
-end Meet
 end FanMap
 
 namespace FanFamMap

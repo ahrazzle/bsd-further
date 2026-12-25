@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.CoeffField
 
@@ -46,8 +47,8 @@ lemma shift (t : Grid J.d) (y) :
   have h : pr (J.d • t.up) = 0 := by rw [map_nsmul]; exact t.up_mem
   unfold detect W
   rw [smul_add,E.T.psi_period h,E.T.psi_period h,E.T.sec_X.per h,phase.add_right,
-    phase.neg_left,phase.nsmul_left,phase_swap x.up t.up,Grid.chi_def,pow_mul]
-  mon_eq
+    phase.neg_left,phase.nsmul_left,phase_swap x.up t.up,Grid.chi_def,pow_mul,inv_pow]
+  field_simp
 
 lemma W_sec : E.T.Sec (deg J) 0 (W J x) := by
   have h : pr (-(J.d • x.up)) = 0 := by
@@ -86,12 +87,12 @@ lemma W_v (y) :
 
 lemma W_bound (y) : v (W J x y) / E.weight w (deg J) 0 y ≤ 1 := by
   rw [W_v]
-  mist only [E.slack_good e E.ell_good]
+  cash only [E.slack_good e E.ell_good]
 
 lemma X_unit {z} (h : pr z ∈ E.seed) : v (E.T.X z) = 1 := by
   have xb := E.X_bounds w z
   dsimp only at xb
-  mist only [E.fin_seed e _ h, E.slack_good e E.ell_good, E.metric w z,
+  lcash only [E.fin_seed e _ h, E.slack_good e E.ell_good, E.metric w z,
     E.ell_seed e _ h, xb]
 
 lemma weight_unit {y} (h : pr y ∈ E.level J.d) :
@@ -108,7 +109,7 @@ lemma detect_unit {y} (h : pr y ∈ E.level J.d) : v (detect J x y) = 1 := by
     obtain ⟨k,hk⟩ := J.d_odd
     rw [hk,add_smul,mul_comm,mul_smul,mem_grid.mp grid_tau,smul_zero,one_smul,zero_add]
   rw [smul_add,mem_grid.mp x.up_mem,db,zero_add,vb] at a
-  mist only [vb,a, W_v J x e y,weight_unit J e h,E.slack_good e E.ell_good,
+  lcash only [vb,a, W_v J x e y,weight_unit J e h,E.slack_good e E.ell_good,
     E.ell_seed e (J.d • pr y) h]
 
 lemma mon_bound (i : Weight (deg J)) {y} (h : pr y ∈ E.level J.d) :

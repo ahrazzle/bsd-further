@@ -9,9 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 open Arena.Pt
 
@@ -41,11 +38,9 @@ variable (w : Wick g X Y)
 
 include w in
 theorem small_type : topS.Small I := by
-  have : 0 ≤ (hcard I : ℝˢ) := by standardize; positivity
   constructor <;> first | assumption | trop [w.small]
 
 include w in
-open HMeasure in
 theorem sum_mod (ha : InBox a) (hb : InBox b) :
     topS.Mod (W * hsum fun i => a i * b i * hH (coord X i)) := by
   have := w.small_type

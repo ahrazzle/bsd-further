@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Leaf.NormalSum
 public import OAI.NumberTheory.RankCircuits.Mac.Contracts
@@ -9,22 +10,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Igneous Growth ScaleSeq Hearth Arena Dynamo
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {E : EC.Env} {V : A.Obj} [A.BoxCompact]
 
 variable {D : Instrument E V} {p : Permit} {S X : V.Pt}
-
-theorem Trail.liftOff (h : D.Trail p S X) (lift : D.LiftOff S)
-    (cool : D.Cooling) : D.LiftOff X := by
-  intro f g hfg a ha
-  obtain ⟨Y,Z,hy,hz,d,t⟩ := lift hfg ha
-  obtain ⟨Y',Z',y₁,y₂,z₁,z₂,d',t'⟩ :=
-    h.passengers (D.fire f) (D.fire g)
-      (fun _ _ _ _ => ⟨cool ..,cool ..⟩) Y Z a
-  refine ⟨Y',Z',?_,?_,d'.trans d,t'.trans t⟩
-  · unfold CheapSpark debt at hy ⊢; cash only [hy,y₁,y₂,Y'.d_nonneg X]
-  · unfold CheapSpark debt at hz ⊢; cash only [hz,z₁,z₂,Z'.d_nonneg X]
 
 theorem Trade.lower {q Y f c} (t : D.Trade S) (h : D.Trail p S X) (fr : p.Fresh f)
     (y : D.Fired q S (.burn f c) Y) : -2 ≤ debt E f X Y := by
@@ -43,23 +32,21 @@ theorem Trade.spark_vs {f : Fuel} (t : D.Trade S) (h : D.Trail p S X) (fr : p.Fr
   unfold debt at lo ⊢
   cash [D.spark_gap f X Y,(D.fire f).nonneg (D.spark f X)]
 
-private theorem spark_cheap (l : D.LiftOff X) {f : Fuel} (ok : f.OK) :
-    D.CheapSpark f X (D.spark f X) := by
+theorem Trail.spark_cheap (h : D.Trail p S X) (l : D.LiftOff S) (cool : D.Cooling)
+    {f : Fuel} (ok : f.OK) : D.CheapSpark f X (D.spark f X) := by
   obtain ⟨Y,_,hy,_⟩ := l ok.swing (a:=0) (by rtrop)
+  obtain ⟨A,B,le⟩ := h.passengers (D.fire f) (D.fire f)
+    (fun _ _ _ _ => ⟨cool ..,cool ..⟩) (fun _ _ => 0) (by legal) (by rich)
+    (fun _ _ w _ _ => by simp [Weights.E_const]) Y Y
   unfold CheapSpark debt at hy ⊢
-  cash [D.spark_gap f X Y]
+  cash [D.spark_gap f X A,D.spark_gap f X B]
 
-private theorem spark_debt (l : D.LiftOff X) {f : Fuel} (ok : f.OK) :
+private theorem spark_debt (h : D.Trail p S X) (l : D.LiftOff S) (cool : D.Cooling)
+    {f : Fuel} (ok : f.OK) :
     debt E f X (D.spark f X) ≤ topS.res (U^1620) := by
-  have h := spark_cheap l ok
-  unfold CheapSpark at h
+  have k := h.spark_cheap l cool ok
+  unfold CheapSpark at k
   cash [(D.fire f).nonneg (D.spark f X)]
-
-private theorem close (t : D.Trade S) (h : D.Trail p S X)
-    {f Y} (fr : p.Fresh f) (ok : f.OK) (cheap : D.CheapSpark f X Y) :
-    (D.spark f X).d Y ≤ topS.res (U ^ 812) := by
-  have := (t.spark_vs h fr ok Y).trans cheap
-  xrtrop
 
 private theorem form {f : Fuel} (ok : f.OK) :
     |topS.res (f.debit E) / 2 - f.base E| ≤ topS.res (2 * W^5) := by
@@ -70,7 +57,6 @@ private theorem root {s d : topS.R} (ps : 0 ≤ s) (pd : 0 ≤ d)
     s ≤ d + (s / topS.res (U^55) + topS.res (U^820)) := by
   xrtrop [s+d,s-d]
 
-
 private theorem eps_le {s : ℝˢ} (p : 0 ≤ s) (m : topS.Mod s) :
     topS.res s / topS.res (U^55) + 2 * topS.res (U^820) ≤
       topS.res (s/U^50 + U^840) := by xrtrop
@@ -78,14 +64,14 @@ private theorem eps_le {s : ℝˢ} (p : 0 ≤ s) (m : topS.Mod s) :
 variable {f g : Fuel}
 
 private theorem cold_step (t : D.Trade S) (h : D.Trail p S X)
-    (l : D.LiftOff X) (fr : p.Fresh f) (sg : f.Swing g)
+    (l : D.LiftOff S) (cool : D.Cooling) (fr : p.Fresh f) (sg : f.Swing g)
     {q Y b} (y : D.Fired q S (.burn g b) Y)
     (cold : ∀ i a b, f.Has i a → g.Has i b → b ≤ a) :
     topS.res (f.sigma g) ≤ (D.spark f X).d Y + topS.res (f.sigma g/U^50 + U^840) := by
   have p := f.sigma_nonneg g; have m := sg.sigma_bound
   have r := t h fr sg (h.spark_full sg.left) y 0 (.inr ⟨rfl,cold⟩)
   rw [zero_mul,add_zero] at r
-  have b := spark_debt l sg.left
+  have b := spark_debt h l cool sg.left
   have bound : topS.res (U^1620) + 4 ≤ topS.res (U^1622) := by rtrop only
   have k := root (s:=topS.res (f.sigma g)) (by rtrop only [p,m]) ((D.spark f X).d_nonneg Y)
     (by cash only [b,r,bound])
@@ -95,36 +81,79 @@ private theorem fresh (fr : p.Fresh f) (sg : f.Swing g) : p.Fresh g :=
   fun _ u => fr _ ((sg.uses _).mpr u)
 
 private theorem motion_lo (t : D.Trade S) (h : D.Trail p S X)
-    (l : D.LiftOff X) (fr : p.Fresh f) (sg : f.Swing g) :
+    (l : D.LiftOff S) (cool : D.Cooling) (fr : p.Fresh f) (sg : f.Swing g) :
     topS.res (f.sigma g) ≤ (D.spark f X).d (D.spark g X)
       + (topS.res (f.sigma g) / topS.res (U^55) + topS.res (U^820)) := by
   have r := t h fr sg (h.spark_full sg.left) (h.spark_full sg.right) 1 (.inl rfl)
   apply root (by rtrop only [f.sigma_nonneg g, sg.sigma_bound]) (Pt.d_nonneg ..)
   have bound : 2*topS.res (U^1620) + 4 ≤ topS.res (U^1622) := by rtrop only
-  cash only [spark_debt l sg.left,spark_debt l sg.right,r,bound]
+  cash only [spark_debt h l cool sg.left,spark_debt h l cool sg.right,r,bound]
+
+/-- Price a single observable together with both proximal costs. Completing
+the two squares pays for the movement from the transported points to the
+actual sparks. Price the square of the observable with the tangent
+slope calibrated at its initial value plus one. -/
+private theorem transport (t : D.Trade S) (h : D.Trail p S X) (cool : D.Cooling)
+    (fr : p.Fresh f) (sg : f.Swing g) {Y Z} (hy : D.CheapSpark f S Y) (hz : D.CheapSpark g S Z)
+    (K : V.Pt → V.Pt → topS.R) (lk : Legal K) (nn : ∀ a b, 0 ≤ K a b)
+    (pk : ∀ (I : NSA.Obj.{3}) (x z : I → V.Pt), Richly x → Richly z →
+      Penalty (fun i => K (x i) (z i) ^ 2))
+    (step : ∀ d w x z,
+      K ((D.cost d).prox w x) ((D.cost d).prox w z) ≤ w.E (fun i => K (x i) (z i)))
+    (lip : ∀ A B, K (D.spark f X) (D.spark g X) ≤
+      K A B + (D.spark f X).d A + (D.spark g X).d B) :
+    K (D.spark f X) (D.spark g X) ≤ K Y Z + topS.res (U^812) := by
+  let c := topS.res (U^810)
+  have cn : 0 < c := by unfold c; rtrop
+  let k := c / (2 * (K Y Z + 1))
+  have den : 0 < 2 * (K Y Z + 1) := by
+    have hK : 0 ≤ K Y Z := nn Y Z
+    positivity
+  have kp := (div_pos cn den).le
+  obtain ⟨A,B,le⟩ := h.passengers (D.fire f) (D.fire g)
+    (fun _ _ _ _ => ⟨cool ..,cool ..⟩) (fun a b => k * K a b ^ 2) (by legal)
+    (fun I x z hx hz => (pk I x z hx hz).mul_left (Global.const _) (fun _ => kp))
+    (fun d _ w x z => (mul_le_mul_of_nonneg_left (sq_avg (nn ..) (step d w x z)) kp).trans_eq
+      (by unfold Weights.E; ring)) Y Z
+  have hf := t.spark_vs h fr sg.left A
+  have hg := t.spark_vs h (fresh fr sg) sg.right B
+  unfold CheapSpark debt at hy hz
+  unfold debt at hf hg
+  have tan : c * (K A B - K Y Z - 1) ≤ k * (K A B^2 - K Y Z^2) := by
+    rw [show c = k * (2 * (K Y Z + 1)) from (div_mul_cancel₀ _ den.ne').symm,mul_assoc]
+    exact mul_le_mul_of_nonneg_left (by nlinarith [nn Y Z,sq_nonneg (K A B - K Y Z - 1)]) kp
+  have cost : 2 * topS.res (U^1620) + 4 + c^2/2 + c ≤ c * topS.res (U^812) := by
+    unfold c; xrtrop
+  apply (mul_le_mul_iff_right₀ cn).mp
+  linarith only [hy,hz,hf,hg,le,tan,cost,mul_le_mul_of_nonneg_left (lip A B) cn.le,
+    sq_nonneg ((D.spark f X).d A - c/2),sq_nonneg ((D.spark g X).d B - c/2)]
 
 private theorem motion (t : D.Trade S) (h : D.Trail p S X)
-    (l : D.LiftOff X) (fr : p.Fresh f) (sg : f.Swing g) :
+    (l : D.LiftOff S) (cool : D.Cooling) (fr : p.Fresh f) (sg : f.Swing g) :
     |(D.spark f X).d (D.spark g X) - topS.res (f.sigma g)| ≤
       topS.res (f.sigma g/U^50 + U^840) := by
   obtain ⟨Y,Z,hy,hz,r,_⟩ := l sg (a:=0) (by rtrop)
-  cash [motion_lo t h l fr sg,
+  have hi := transport t h cool fr sg hy hz (fun a b => a.d b) (by legal)
+    (fun _ _ => Pt.d_nonneg ..) (by rich)
+    (fun d w x z => ((D.cost d).stable w).d x z) (fun A B => by
+      cash [(D.spark f X).d_triangle A (D.spark g X),A.d_triangle B (D.spark g X),
+        B.d_comm (D.spark g X)])
+  cash [motion_lo t h l cool fr sg,
     eps_le (f.sigma_nonneg g) (by trop [sg.sigma_bound,f.sigma_nonneg g]),
-    close t h fr sg.left hy, close t h (fresh fr sg) sg.right hz,
-    show 2*topS.res (U^812) ≤ topS.res (U^820) by rtrop,
-    (D.spark f X).d_triangle Y (D.spark g X),Y.d_triangle Z (D.spark g X), Z.d_comm (D.spark g X),
+    show topS.res (U^812) ≤ topS.res (U^820) by rtrop,
     show 0 ≤ topS.res (U^820) by rtrop]
 
 private theorem normal_hi (t : D.Trade S) (h : D.Trail p S X)
-    (l : D.LiftOff X) (fr : p.Fresh f) (sg : f.Swing g) {a}
+    (l : D.LiftOff S) (cool : D.Cooling) (fr : p.Fresh f) (sg : f.Swing g) {a}
     (ha : |a| ≤ topS.res (U^930)) :
     (D.spark f X).tail (D.spark g X) a ≤
       Normal.rtail (topS.res (f.sigma g)) a + topS.res (U^870) := by
   obtain ⟨Y,Z,hy,hz,_,r⟩ := l sg ha
-  cash [close t h fr sg.left hy, close t h (fresh fr sg) sg.right hz,
-    show topS.res (U^868) + 2*topS.res (U^812) ≤ topS.res (U^870) by rtrop,
-    (D.spark f X).abs_tail_sub (D.spark g X) Y Z a]
-
+  have hi := transport t h cool fr sg hy hz (fun x y => x.tail y a) (by legal)
+    (fun _ _ => Pt.tail_nonneg ..) (by rich)
+    (fun d w x z => ((D.cost d).stable w).tail x z a)
+    (fun A B => by cash [(D.spark f X).abs_tail_sub (D.spark g X) A B a])
+  cash [show topS.res (U^868) + topS.res (U^812) ≤ topS.res (U^870) by rtrop]
 
 private theorem dual
     {s d a b c e k : topS.R}
@@ -159,7 +188,7 @@ theorem launch_of_contracts (t : D.Trade S) (l : D.LiftOff S)
     cash unfold [debt]
   upper := by
     intro p X h f fr ok
-    have b := spark_cheap (h.liftOff l cool) ok
+    have b := h.spark_cheap l cool ok
     have k := form (E:=E) ok
     have : topS.res (U^1620) / 2 + topS.res (2*W^5) ≤ topS.res (3*W^5) := by xrtrop only
     cash unfold [CheapSpark,debt]
@@ -171,18 +200,17 @@ theorem launch_of_contracts (t : D.Trade S) (l : D.LiftOff S)
       (Fuel.swing_one ..).mpr ⟨by simpa, ((Tag.ok_burn ..).mp y.ok).1,by cash⟩
     have cold : ∀ i a b, f.Has i a → g.Has i b → b ≤ a := by
       intro i a b hf hg; simp [f,g] at hf hg; cash
-    have b := cold_step t h (h.liftOff l cool) (by simpa [f]) sg y cold
+    have b := cold_step t h l cool (by simpa [f]) sg y cold
     rwa [show f.sigma g = u from (Fuel.sigma_one ..).trans (by cash)] at b
   motion := by
     intro p X h f g fr sg
-    exact motion t h (h.liftOff l cool) fr sg
+    exact motion t h l cool fr sg
   normal := by
     intro p X h f g fr sg a ha
-    have k : D.LiftOff X := h.liftOff l cool
-    have hi := normal_hi t h k fr sg ha
-    have rev := normal_hi t h k (fresh fr sg) sg.symm (a:=-a) (by rwa [abs_neg])
+    have hi := normal_hi t h l cool fr sg ha
+    have rev := normal_hi t h l cool (fresh fr sg) sg.symm (a:=-a) (by rwa [abs_neg])
     rw [Fuel.sigma_symm] at rev
-    have lo := motion_lo t h k fr sg
+    have lo := motion_lo t h l cool fr sg
     have e := (D.spark f X).tail_sum (D.spark g X) a
     rw [Pt.d_shift_sq,spark_tr,spark_tr,mass,mul_one,sub_self,mul_zero,add_zero] at e
     rw [abs_sub_le_iff]

@@ -45,12 +45,6 @@ private def Reach (T : Tower) (m u : Finset ℕ) (d : HMat ℕ) : Prop :=
 
 variable [T.Laws]
 
-private theorem Reach.zero : Reach T m u 0 := by
-  refine ⟨1,.zero, le_rfl, T.one_mem, ?_⟩
-  intro C F ℓ _ c hf hl det A ha
-  rw [add_zero, hf.map_one ha]
-  exact Sheet.Ob.mono_id _
-
 private theorem Reach.add (hd : Reach T m u d) (he : Reach T m u e) :
     Reach T m u (d+e) := by
   obtain ⟨s,h⟩ := hd
@@ -128,12 +122,7 @@ end Walk
 
 theorem Frame.plan (h : Frame m u D) (T : Tower) [T.Laws] [Pen.Steps] :
     Nonempty (Plan T m u D) := by
-  rcases m.eq_empty_or_nonempty with he | ⟨i,hi⟩
-  · have hz := h.markerless he
-    subst D
-    obtain ⟨s, hs⟩ : Reach T m u 0 := .zero
-    exact ⟨⟨h, fun _ => 0, by simp,
-      fun _ => s, fun _ => s, fun _ => hs, fun _ => by simpa⟩⟩
+  obtain ⟨i, hi⟩ := h.nonempty
   let v := QMat.unitRow i
   have col : OAI.NumberTheory.BSD.RADCOM.color i = .E := h.color i (Finset.mem_union_left _ hi)
   have vr : v.Ray .E := by rw [← col]; exact .unitRow i

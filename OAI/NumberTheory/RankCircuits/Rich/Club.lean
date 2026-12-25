@@ -46,9 +46,6 @@ def space (s : Club α) : Space where
 
 variable {X : α → Type v}
 
-private def imp (s t : Club (Σ a, X a)) (x : I → α) :=
-  ∀ y : (i : I) → X (x i), s.member (fun i => ⟨_,y i⟩) → t.member (fun i => ⟨_,y i⟩)
-
 /-- Family preserves a condition from one club to another. -/
 def Preserves (s t : Club (Σ a, X a)) (x : I → α) :=
   ∀ (J : Obj.{3}) (u : J → I), IsInternal u →
@@ -60,22 +57,15 @@ def guard (s t : Club (Σ a, X a)) : Club α where
   empty _ e _ u _ _ _ := t.empty _ (fun ⟨j⟩ => e ⟨u j⟩)
   pull _ h f _ _ g := h _ _ (IsInternal.comp f g)
   split := by
-    intro I x p l r J u w
-    obtain ⟨u,rfl⟩ := w
-    intro y hy
-    apply t.split (icomp p u)
-
-    · obtain ⟨v,e⟩ : ∃ v : ISub (icomp p u) ⟶ᵢ ISub p, ∀ j, ival (v j) = u (ival j) := by
-        standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
-      have a := l _ v (by is_internal)
-      have b := (congrArg (fun f : _ → I => imp s t (fun j => x (f j))) (funext e)).mp a
-      exact b _ (s.pull (fun j => ival j) hy (by is_internal))
-    · obtain ⟨v,e⟩ : ∃ v : ISub (otherSide (icomp p u)) ⟶ᵢ ISub (otherSide p),
-          ∀ j, ival (v j) = u (ival j) := by
-        standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
-      have a := r _ v (by is_internal)
-      have b := (congrArg (fun f : _ → I => imp s t (fun j => x (f j))) (funext e)).mp a
-      exact b _ (s.pull (fun j => ival j) hy (by is_internal))
+    intro I x p l r J u hu y hy
+    -- Split `J` along the pullback of `p`; on each half, `u` factors
+    -- through the matching half of `p`, where preservation is known.
+    obtain ⟨q,a,b⟩ := split_after (M := fun g =>
+      ∀ y : (k : _) → X (x (g k)),
+        s.member (fun k => ⟨_,y k⟩) → t.member (fun k => ⟨_,y k⟩)) p
+      (fun v hv => l _ v hv) (fun v hv => r _ v hv) hu
+    exact t.split q (a _ (s.pull (fun j => ival j) hy (by is_internal)))
+      (b _ (s.pull (fun j => ival j) hy (by is_internal)))
 
 end Club
 

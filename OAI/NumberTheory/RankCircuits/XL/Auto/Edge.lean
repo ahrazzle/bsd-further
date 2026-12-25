@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Paths
@@ -11,8 +12,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Integral
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
-
 
 open scoped OnePoint
 

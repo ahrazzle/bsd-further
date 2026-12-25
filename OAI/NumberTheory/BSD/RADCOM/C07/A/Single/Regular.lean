@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
@@ -33,8 +34,8 @@ structure Grid.Carries (F : Grid L) (G : Grid M) (B : Box) (f : L → M) : Prop 
 
 namespace Single
 
-structure Frame.Carries (F : Frame Λ L) (G : Frame Λ M)
-    (B : Box) (f : L → M) : Prop extends F.toGrid.Carries G.toGrid B f where
+structure Frame.Carries (F : Frame Λ L) (G : Frame Λ M) (B : Box) (f : L → M) : Prop
+    extends F.toGrid.Carries G.toGrid B f where
   y (g : Λ) (x : ℝ) : f (F.y g x) = G.y g x
   z (g : Λ) (x : ℝ) : f (F.z g x) = G.z g x
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Budget.Free
@@ -15,14 +16,15 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
   {D : Input p ι L} (b : Bin D)
 
-def leftPrice (p : Param) (s z r : ℝ) := exp ((z - s*r)/ρ p)
-def rightPrice (p : Param) (s z x : ℝ) := exp ((s*x - z)/θ p)
+def leftPrice (p : Param) (s z r : ℝ) := exp ((z - s * r) / ρ p)
+def rightPrice (p : Param) (s z x : ℝ) := exp ((s * x - z) / θ p)
 
-def classical (s z : ℝ) :=
-  b.E fun w => min (leftPrice p s z (D.R w)) (rightPrice p s z (D.X w))
+def classical (s z : ℝ) := b.E fun w => min (leftPrice p s z (D.R w)) (rightPrice p s z (D.X w))
 
 lemma classical_int (s) : Integrable (b.classical s) :=
   b.E.integrable fun _ => integrable_tent ..
@@ -87,8 +89,8 @@ lemma classical_fst (hs : 0 < s) (z) :
   exact b.E.mono fun _ => min_le_right ..
 
 /-- Shock at a common threshold. -/
-def play (c z : ℝ) := b.shock n c (shift (D.probe none) (-z))
-  (fun i => shift (D.probe (some i)) (-z))
+def play (c z : ℝ) :=
+  b.shock n c (shift (D.probe none) (-z)) (fun i => shift (D.probe (some i)) (-z))
 
 lemma play_eq (hc : 0 < c) (z x) :
     b.play n c z x =
@@ -106,12 +108,10 @@ lemma play_eq (hc : 0 < c) (z x) :
 
 /-- Normalized call on classical prices (bottom excess). -/
 def cash (s z : ℝ) :=
-  b.E fun w => max ((rightPrice p s (s*z) (D.X w) - leftPrice p s (s*z) (D.R w)) /
-    (K p * s)) 0
+  b.E fun w => max ((rightPrice p s (s * z) (D.X w) - leftPrice p s (s * z) (D.R w)) / (K p * s)) 0
 
 /-- Normalized excess at scaled threshold. -/
-def excess (s z : ℝ) :=
-  ((b.test n s).risk b.I (s*z) - b.classical s (s*z)) / (K p * s)
+def excess (s z : ℝ) := ((b.test n s).risk b.I (s * z) - b.classical s (s * z)) / (K p * s)
 
 lemma cash_eq (hs : 0 < s) (z) :
     b.cash s z =
@@ -158,8 +158,7 @@ lemma excess_integral (hs : 0 < s) :
   field_simp
 
 /-- Localized gain (cash plus excess, on the bounded window for the latter). -/
-def gain (s : ℝ) :=
-  (b.free s - 1) / s^2 + K p * ∫ z in Set.Icc (-(2*M p)) (2*M p), b.excess n s z
+def gain (s : ℝ) := (b.free s - 1) / s ^ 2 + K p * ∫ z in Set.Icc (-(2*M p)) (2*M p), b.excess n s z
 
 lemma gain_le (hs : 0 < s) (ht : b.t^4 ≤ s*M p) :
     b.gain n s ≤ ((b.test n s).value b.I - b.X.game.value b.I) / s^2 := by

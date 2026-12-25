@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Plank
@@ -19,8 +20,9 @@ variable {E : Env} {P : Palette} {D : Expedition E P}
 
 namespace Stage
 
-variable {T : D.Stage} {K I : Shape P.g} (a : Bundle P.W (K.prod I))
-  (nh : a.l.All fun t => t.stamp.hero = false)
+variable
+  {T : D.Stage} {K I : Shape P.g}
+  (a : Bundle P.W (K.prod I)) (nh : a.l.All fun t => t.stamp.hero = false)
 include nh
 
 lemma Sound.shadow (R : D.Ready) (g : T.Sound) (v : (K.prod I).vol ≤ P.s.M)

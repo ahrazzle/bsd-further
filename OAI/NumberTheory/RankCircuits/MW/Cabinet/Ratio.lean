@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.MW.Cabinet
 open Square NSA Growth
 open scoped Igneous
 
-set_option synthInstance.maxSize 4096
-
 variable (C : Cabinet)
 
 
@@ -121,4 +119,3 @@ theorem Ratio.unary (a : Ratio d 0 f) (dn : d ≤ 2*n) (x : C.Loop) :
 theorem Ratio.binary (a : Ratio d z f) (dn : 3*d ≤ 2*n) (x y : C.Loop) :
     C.Binary x y n n (C.draw (x+y) f / (C.draw x f * C.draw y f)) := by
   standardize with a dn; exact Raw.add a dn _ _
-

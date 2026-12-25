@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Leaf
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Stage
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Realizing the transcript as a winning scene with packet weight. -/
 
@@ -11,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.M.Gauss MeasureTheory Set
-open scoped BigOperators
 
 variable [FlagTheory.{1}] {g n k : ℕ} {j : Scale g} {L R : Type 1}
   [RankLat L] [RankLat R] {C : Type}
@@ -95,7 +93,7 @@ lemma beacon : (r.packet S D).toBeacon.Law W.toModel k S.price where
     rw [Model.c_smul_right]
     have c := (h.markers b).solid W hw (h.target m) (h.lit b yes m)
     rw [Fintype.card_fin] at c
-    money only [c, (h.marker b).1, S.env.sd_hi, sd_pos S.pos j, S.env.rich]
+    lcash only [c, (h.marker b).1, S.env.sd_hi, sd_pos S.pos j, S.env.rich] unfold [η, δ]
   low b no m := by
     simp only [packet]
     rw [Model.c_smul_right, (h.markers b).dark W hw (h.target m) (h.dim b no m), mul_zero]
@@ -170,13 +168,15 @@ lemma cap [Fintype C] {v} (le : v ≤ S.f₁ ⊔ S.f₂) :
   rfl
 
 lemma earn_le : r.earn j S.rent ≤ S.b - S.a := by
+  -- Apply the same tax bound to the constant lower test.
   let m : Offset g n := ⟨0, S.grid_pos⟩
   unfold earn
   apply Finset.expect_le Finset.univ_nonempty
   intro i _
-  exact S.pays.tax_le S.pos (fun x => (D.tracks i).step (h.cells i x))
-    (((D.tracks i).captured (h.target m) (h.inj i) (h.cells i) (credit_mem g)
-      (fun x => h.solid i x m)).trans_eq (S.input.avg ..))
+  have bound := (D.tracks i).tax_bound S.pos (h.target m) (S.input.avg ..)
+    (h.inj i) (h.cells i) (fun x => h.solid i x m) S.cap.1 S.cap.2
+  rw [(D.tracks i).sum_earn_anchor (h.target m), S.input.avg, mul_comm S.a] at bound
+  exact le_sub_comm.mp (le_of_mul_le_mul_left bound (mass_pos S.pos j))
 
 end Ready
 

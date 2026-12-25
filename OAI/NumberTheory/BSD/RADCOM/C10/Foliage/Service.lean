@@ -1,26 +1,30 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.LeafService
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
+import OAI.NumberTheory.BSD.RADCOM.C10.Actual.LimitAtom
+import OAI.NumberTheory.BSD.RADCOM.C10.Calib.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Code
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Grow
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open C09 Weaver
 
-variable [C08.CoreTheory] [C08.StarTheory.{0}]
-
-private theorem Hut.actual {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {a : ℕ}
-    (h : Hut W G a) : h.room.Actual where
-  toQueryLaw := h.queryLaw
-  toTrialLaw := h.trialLaw
-  toRounded := h.rounded
-  stable := h.stable
-  diag _ _ _ _ _ _ _ := rfl
-
-public theorem Room.leafService : Room.LeafService where
-  actual {W} _ _ {G} _ {a} R _ _ L _ S _ link :=
+public theorem Room.service : Room.Service where
+  exists_room := by
+    intro _ W _ _ G _ a R _ _ L _ S hS link
     let h : Hut W G a := { R, L, S, link, short := Cloth.shortening link }
-    ⟨h.room, rfl, rfl, h.actual⟩
+    have := h.queryLaw
+    have := h.rounded
+    have : h.room.sky.Laws := hS
+    exact ⟨h.room, rfl, {
+      toQueryLaw := h.queryLaw
+      toTrialLaw := h.trialLaw
+      toSecants := Calib.secants h.room
+      skyLaw := hS
+      atomLaw := h.room.limit_atomLaw h.stable (fun _ _ _ _ _ _ _ => rfl)
+      calib := Calib.calibration h.room
+    }⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -38,12 +38,11 @@ lemma mul_box (a : R) (h : z ∈ box x y) : a*z ∈ box x (a*y) := by
   obtain ⟨b,c,rfl⟩ := mem_box.mp h
   exact mem_box.mpr ⟨a*b,c,by ring⟩
 
-
 /-- Bi-regular pair -/
 structure Bi (x y : R) : Prop where
   left : IsRegular x
   right : IsRegular y
-  cancel {z : R} : x ∣ y*z → x ∣ z
+  cancel {z : R} : x ∣ y * z → x ∣ z
 
 @[symm] lemma Bi.symm (h : Bi x y) : Bi y x := by
   refine ⟨h.right,h.left,?_⟩
@@ -86,7 +85,6 @@ lemma bi_prod (hx : IsRegular x) (h : ∀ i ∈ s, Bi x (f i)) :
     rw [Finset.prod_insert hi]
     rw [Finset.forall_mem_insert] at h
     exact h.1.mul (ih h.2)
-
 
 def mult (x y : R) := rix (box x y) ⊤
 

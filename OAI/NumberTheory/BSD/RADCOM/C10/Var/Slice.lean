@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Div
@@ -15,12 +16,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Slice
 open Set Filter Topology MeasureTheory
 open DivBound
 
-variable {D : Type} [Finite D] {U : Ultrafilter (HMat D)}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {D : Type} [Finite D]
+  {U : Ultrafilter (HMat D)} {E : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Set E}
 
 local notation "𝕌" => (U : Filter (HMat D))
-
 
 open TopologicalSpace in
 lemma ae_diff (f : E → ℝ) [MeasurableSpace E] [BorelSpace E]
@@ -52,13 +54,9 @@ lemma ae_joint (hU : Hess.Generic U) (f : HMat D × E → ℝ) :
   subst m
   exact hZ.filter_mono (Measure.absolutelyContinuous_isAddHaarMeasure μ ν).ae_le
 
-
-variable {I : Type*} [Fintype I]
-  {δ g : I → HMat D × E → ℝ}
-  {φ ψ : HMat D × E → ℝ}
-  {v : I → E}
-  {wind : E → E}
-  {Y : HMat D} {c : ℝ}
+variable
+  {I : Type*} [Fintype I]
+  {δ g : I → HMat D × E → ℝ} {φ ψ : HMat D × E → ℝ} {v : I → E} {wind : E → E} {Y : HMat D} {c : ℝ}
 
 /-- A first-order upper bound on each step, at differentiability points,
 leads to a divergence bound costing the sum minus the common drift of

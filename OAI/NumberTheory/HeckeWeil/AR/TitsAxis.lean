@@ -24,14 +24,15 @@ lemma len_eq (a : Tits X) : len a = len (a 1) := rfl
 
 instance : Shift (Tits X) where
   rate := rate X
-  shift a r :=
-    { path := fun t => shift (a t) (max t 0 * r)
-      nonpos := fun _ ht => by simp [a.nonpos ht, ht]
-      isRay := by
-        refine isRay_of_radial (fun t ht s hs hst => ?_)
-        rw [chord_shift, a.at_zero, a.chord_fraction hs hst,
-          max_eq_left ht.le, max_eq_left hs, ← mul_assoc _ t, fraction_mul hs hst]
-        simp }
+  shift a r := {
+    path := fun t => shift (a t) (max t 0 * r)
+    nonpos := fun _ ht => by simp [a.nonpos ht, ht]
+    isRay := by
+      refine isRay_of_radial (fun t ht s hs hst => ?_)
+      rw [chord_shift, a.at_zero, a.chord_fraction hs hst, max_eq_left ht.le, max_eq_left hs,
+        ← mul_assoc _ t, fraction_mul hs hst]
+      simp
+  }
 
 @[simp] lemma rate_eq : rate (Tits X) = rate X := rfl
 
@@ -64,18 +65,13 @@ lemma Heads.shift {x : ℝ → X} {a} (hx : Heads x a) (r : ℝ) :
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [Tits.shift_apply _ _ ht, dist_shift]
 
-lemma Rayed.shift {x : ℝ → X} (hx : Rayed x) (r : ℝ) :
-    Rayed (fun t => shift (x t) (t * r)) :=
-  (hx.heading.shift r).rayed
-
 namespace Tits
 
 instance : Axial (Tits X) where
   dist_sq_shift a b r := by
     rw [rate_eq]
     apply tendsto_nhds_unique_of_eventuallyEq (((shift a r).tends b).pow 2)
-      ((((a.tends b).pow 2).add ((a.heads.len.sub b.heads.len).const_mul _)).add
-        tendsto_const_nhds)
+      ((((a.tends b).pow 2).add ((a.heads.len.sub b.heads.len).const_mul _)).add tendsto_const_nhds)
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
     rw [shift_apply _ _ ht.le, div_pow, dist_sq_shift]
     field_simp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Tower
@@ -80,17 +81,21 @@ theorem groundFloor : GroundFloor := by
   refine {
     toRoomSpec := room_spec K ?_
     discrete := wall_discrete hs
-    injective := wall_injective K hs
     siegel := tower K hs
-    depart := dial_depart hs }
+    depart := dial_depart hs
+  }
   have := countableLatch K
   obtain ⟨c⟩ := Carpet.exists_carpet (wall K s) (fun _ => wall_discrete hs)
-  refine ⟨c.area Measure.haar, {
-    light := ⟨?_⟩
-    openPos := c.positive _
-    unfolds := fun hc h => c.unfolds _ hc.measurable (hc.integrable_of_hasCompactSupport h)
-    right := fun hc hp _ => c.right _ hc.measurable hp }⟩
-  obtain ⟨F,hF,h,dom⟩ := majorant (K := K) hs
+  refine ⟨
+    c.area Measure.haar,
+    {
+      light := ⟨?_⟩
+      openPos := c.positive _
+      unfolds := fun hc h => c.unfolds _ hc.measurable (hc.integrable_of_hasCompactSupport h)
+      right := fun hc hp _ => c.right _ hc.measurable hp
+    }
+  ⟩
+  obtain ⟨F, hF, h, dom⟩ := majorant (K := K) hs
   rw [← c.unfold_nonneg _ hF] at h
   have := lt_of_le_of_lt (lintegral_mono dom) h
   simpa using this

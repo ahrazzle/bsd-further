@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Model
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Substitution
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
@@ -123,7 +123,7 @@ private lemma bpf : ∀ᶠ D in divFilter, AG.Bpf (T.baseMult d x D) (T.baseMult
 
 omit [T.Laws]
 
-private lemma mono [Kit] [FrameAPI] [Curve.WidthRank] (ha : A.PD s) (hb : (A+d).PD s) :
+private lemma mono [Kit] (ha : A.PD s) (hb : (A+d).PD s) :
     ((W.marker T s).gen.col A d x y).Mono := by
   have e : A+d-A = d := by abel
   have hx : x ∈ T.H (A+d-A) := e.symm ▸ hp.left
@@ -134,11 +134,11 @@ private lemma mono [Kit] [FrameAPI] [Curve.WidthRank] (ha : A.PD s) (hb : (A+d).
   filter_upwards [bpf T hp] with D h z _ ex ey
   exact h.cancel (ex.trans (mul_zero _).symm) (ey.trans (mul_zero _).symm)
 
-private lemma epi [LitMult.Pencil] (ha : A.PD s) (hb : (A+d).PD s) (hc : (A+d+d).PD s)
+private lemma epi (ha : A.PD s) (hb : (A+d).PD s) (hc : (A+d+d).PD s)
     (hd : d.Width s) : ((W.marker T s).gen.row A d x y).Epi := by
   have hx := T.adm_baseMult hd.allowed hp.left
   have hy := T.adm_baseMult hd.allowed hp.right
-  have cover := LitMult.Pencil.cover hc.width hd hd (by simpa using ha.pd) hx.mem hy.mem
+  have cover := LitKernel.cover hc.width hd hd (by simpa using ha.pd) hx.mem hy.mem
     ((bpf T hp).mono fun _ h z => (h z).imp IsUnit.ne_zero IsUnit.ne_zero)
   have k := W.act_image_le hc (d := 0) (by rwa [sub_zero])
     (by intro i; fin_cases i <;> simpa using hb)
@@ -161,7 +161,7 @@ private lemma gen_rk (ha : A.PD s) :
   W.r_horiz T.E ha
 
 section
-variable [Kit] [FrameAPI] [Curve.WidthRank] [LitMult.Pencil]
+variable [Kit]
 
 private lemma gen_ex (s) : (W.marker T s).gen.Ex := by
   have dm := Pen.pd_domain s
@@ -221,7 +221,7 @@ private lemma arr_mark {W V : Coh} [W.Coords] [V.Coords] (F : W.Map V) [F.Coords
 
 open CategoryTheory AG.Space Curve
 
-variable [Kit] [FrameAPI] [Curve.WidthRank] [CubeLaw] [LitMult.Arithmetic]
+variable [Kit] [LitMult.Arithmetic]
 
 omit [T.Laws] in
 private lemma deck_mark {t : pt KB ⟶ T.E.world} (ha : A.PD s) (hb : B.PD s)
@@ -253,8 +253,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.HFrame.MarkerProof
 open Curve
 
 public theorem markerAPI
-    [Coh.HorizontalAPI] [Kit] [FrameAPI] [WidthRank] [CubeLaw]
-    [LitMult.Arithmetic] [LitMult.Pencil] [Tower.BaseMultAPI] :
+    [Coh.HorizontalAPI] [Kit] [LitMult.Arithmetic] [Tower.BaseMultAPI] :
     Coh.MarkerAPI where
   marker_pd := by
     intro W _ T _ _ _ s
@@ -283,9 +282,6 @@ public theorem markerAPI
   hpull_diagId := by
     intro W _ E s A
     exact hpull_diagId W E
-  hpull_tensor := by
-    intro W _ E s t s' t' A B P
-    exact hpull_tensor W E
   hpull_act := by
     intro W _ E s t A B P m
     exact hpull_act W E
@@ -298,21 +294,9 @@ public theorem markerAPI
   deck_iso := by
     intro W _ E s A t
     exact deck_iso W E
-  deck_hpull := by
-    intro W _ E A P t
-    exact deck_hpull W E
-  deck_tensor := by
-    intro W _ E s u A B t
-    exact deck_tensor W E
   deck_act := by
     intro W _ E s A B m t
     exact deck_act W E
-  arr_hpull := by
-    intro W V _ _ F _ E A P
-    exact arr_hpull E F
-  arr_deck := by
-    intro W V _ _ F _ E s A t
-    exact fun h => arr_deck E F h
   toHorizontalAPI := inferInstance
 
 end OAI.NumberTheory.BSD.RADCOM.HFrame.MarkerProof

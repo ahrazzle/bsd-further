@@ -9,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 /-- Choice of a side in a lens pair, often the narrow side. -/
 inductive HitSide
@@ -33,7 +31,6 @@ def flip : HitSide → HitSide
 | lo => hi
 | hi => lo
 
-@[simp] theorem flip_lo : lo.flip = hi := rfl
 @[simp] theorem flip_hi : hi.flip = lo := rfl
 
 end HitSide
@@ -63,10 +60,8 @@ theorem card_le {s : HFinset hPrimes} {x : ℝˢ} (hx : 0 ≤ x)
 end HPrime
 end OAI.NumberTheory.RankCircuits
 
-
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 /-- Central frequency-ratio N in aggregate crossing. -/
 @[internal, trop_unfold] def hitRatio (L H : Slot) : ℝˢ := H.a / L.a
@@ -107,7 +102,6 @@ abbrev wide := n.flip.pick L H
 @[internal] def dim (p : HPrime) : ℝˢ :=
   hitDim (n.low L H p) (n.high L H p) p
 
-
 @[internal] def left : ℝˢ := n.pick (hitRatio L H) (H.b / L.b)
 @[internal] def right : ℝˢ := n.pick (H.b / L.b) (hitRatio L H)
 
@@ -138,8 +132,6 @@ structure Stencil : Prop where
   g.Mod H.t ∧ g.Mod H.t⁻¹ ∧
   g.Mod (n.nar L H).ell⁻¹
 
-
-
 /-- Select tiles inside a radial interval. -/
 @[internal] def inside (l r : ℝˢ) : HFinset hPrimes :=
   HFinset.filter (opack fun p => truthData (l ≤ (n.tile L H p).a ∧ (n.tile L H p).b ≤ r)) S
@@ -161,17 +153,6 @@ theorem mem_across {q} :
     p ∈ n.across L H S q ↔ p ∈ S ∧ (n.tile L H p).a ≤ q ∧ q ≤ (n.tile L H p).b := by
   rw [across, HFinset.mem_filter]
   standardize; rfl
-
-@[legal] theorem legal_inside (n : HitSide) : Legal (n.inside) := by
-  obtain ⟨f,h⟩ : ∃ f : fixed Stamp ⟶ᵢ fixed Stamp ⟶ᵢ HFinset hPrimes ⟶ᵢ fixed ℝ ⟶ᵢ fixed ℝ ⟶ᵢ HFinset hPrimes,
-      ∀ L H S a b, f L H S a b = n.inside L H S a b := by standardize; exact ⟨_,fun L H S a b => rfl⟩
-  rw [show n.inside = (fun L H S a b => f L H S a b) by funext; rw [h]]
-  legal
-@[legal] theorem legal_across (n : HitSide) : Legal (n.across) := by
-  obtain ⟨f,h⟩ : ∃ f : fixed Stamp ⟶ᵢ fixed Stamp ⟶ᵢ HFinset hPrimes ⟶ᵢ fixed ℝ ⟶ᵢ HFinset hPrimes,
-      ∀ L H S a, f L H S a = n.across L H S a := by standardize; exact ⟨_,fun L H S a => rfl⟩
-  rw [show n.across = (fun L H S a => f L H S a) by funext; rw [h]]
-  legal
 
 end HitSide
 end OAI.NumberTheory.RankCircuits.Square

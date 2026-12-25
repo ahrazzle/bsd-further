@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Surface
@@ -11,8 +12,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Surface
 open GL2 Amp
@@ -26,8 +26,8 @@ def aim (x : C.grid) := Bin.postG (S.chart x)
 lemma aim_col (x y : C.grid) : S.aim (S.col x y) = S.aim x * S.aim y := by
   rw [aim,chart_col,map_mul]; rfl
 
-@[no_expose] def W : Amp (GL2 (Ade K)) :=
-  ((flat C.grid).weigh (fun x => star (S.χ x))).push S.aim
+@[no_expose]
+def W : Amp (GL2 (Ade K)) := ((flat C.grid).weigh (fun x => star (S.χ x))).push S.aim
 
 lemma eval (hf : Continuous f) :
     S.W f = flat C.grid (fun x => star (S.χ x) * f (S.aim x)) := by

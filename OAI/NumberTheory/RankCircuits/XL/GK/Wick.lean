@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Shade
@@ -67,8 +68,7 @@ lemma puff_tint (σ : Gal(ℂ/ℚ)) {P} (hp : qxp x = puff N P) :
   ext i; rw [diagAct_coeff,hp,puff_map]; rfl
 
 def Glint (b : ℕ) [NeZero b] (K : Subfield ℂ) : Prop :=
-  ∃ x, Light x ∧ x ∈ fiber b K ∧ x ≠ 0 ∧ far x < 1 ∧
-    ∀ i, IsIntegral ℤ ((qxp x).coeff i)
+  ∃ x, Light x ∧ x ∈ fiber b K ∧ x ≠ 0 ∧ far x < 1 ∧ ∀ i, IsIntegral ℤ ((qxp x).coeff i)
 
 lemma glint_exists {K : Subfield ℂ} [NumberField K]
     (hl : Light x) (hx : x ∈ fiber N K) (hn : x ≠ 0) (hf : far x < 1) :

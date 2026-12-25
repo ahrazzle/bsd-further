@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Context
@@ -16,8 +17,7 @@ abbrev Width := HMat ℕ × ℝ
 def Allowed (X : Width) : Prop := X.1.EntriesIn qRat
 
 /-- Allowed step. -/
-def AllowedStep (P : GoodSet) (e : TI) : Prop :=
-  ∃ s, TI.Legal (· ∈ P) s e
+def AllowedStep (P : GoodSet) (e : TI) : Prop := ∃ s, TI.Legal (· ∈ P) s e
 
 /-- Arrow between padded widths. -/
 structure Edge (P : GoodSet) (X Y : Width) (e : TI) : Prop where
@@ -44,18 +44,19 @@ def idx (b : Plan) (X : Width) (j : b.Slots X) : TI := j.val.1
 
 /-- Plan works at this padded width. -/
 def Fits (b : Plan) (P : GoodSet) (X : Width) : Prop :=
-  ∀ k ∈ b.keys X, TI.Legal (· ∈ P) b.t.axes k.1 ∧
-    b.t.A k.1 = HMat.diagId b.t.axes + X.1 ∧ b.t.w k.1 = X.2
+  ∀ k ∈ b.keys X,
+    TI.Legal (· ∈ P) b.t.axes k.1 ∧ b.t.A k.1 = HMat.diagId b.t.axes + X.1 ∧ b.t.w k.1 = X.2
 
 /-- Plan matches across this arrow. -/
-def Covers (b : Plan) (X Y : Width) (e : TI) : Prop :=
-  ∀ k ∈ b.keys X, (k.1 - e, k.2) ∈ b.keys Y
+def Covers (b : Plan) (X Y : Width) (e : TI) : Prop := ∀ k ∈ b.keys X, (k.1 - e, k.2) ∈ b.keys Y
 
 open Classical in
 /-- Shift summands along arrow. -/
 def shift (b : Plan) (X Y : Width) (e : TI) (k : b.Slots X) : b.Slots Y :=
-  if h : _ then ⟨(k.val.1 - e, k.val.2), h⟩
-  else ⟨_, (b.nonempty Y).choose_spec⟩
+  if h : _ then
+    ⟨(k.val.1 - e, k.val.2), h⟩
+  else
+    ⟨_, (b.nonempty Y).choose_spec⟩
 
 variable {b : Plan} {X Y Z : Width} {e f : TI}
 
@@ -111,10 +112,6 @@ structure Pace (P : GoodSet) (U : Ultrafilter Plan) : Prop where
   axes (s : Finset ℕ) : ∀ᶠ b : Plan in U, s ⊆ b.t.axes
   fits {X} : Allowed X → ∀ᶠ b : Plan in U, b.Fits P X
   covers {X Y e} : Edge P X Y e → ∀ᶠ b : Plan in U, b.Covers X Y e
-  volume {X} : Allowed X →
-    Tendsto (fun b : Plan => ((b.keys X).card : ℝ) * b.t.scale) U (𝓝 1)
-
-class Pacer : Prop where
-  pace (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P U
+  volume {X} : Allowed X → Tendsto (fun b : Plan => ((b.keys X).card : ℝ) * b.t.scale) U (𝓝 1)
 
 end OAI.NumberTheory.BSD.RADCOM.C04.FA

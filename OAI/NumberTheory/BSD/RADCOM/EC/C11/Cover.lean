@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
@@ -12,15 +13,14 @@ open CategoryTheory AG AG.Space
 
 variable (n : ℕ) [NeZero n]
 
-private def enumFiber (t : Tor2) :
-    Fin (n^4) ≃ ∀ i, ↥(Γ.zfiber (n : ℤ) (t i)) :=
+private def enumFiber (t : Tor2) : Fin (n ^ 4) ≃ ∀ i, ↥(Γ.zfiber (n : ℤ) (t i)) :=
   Fintype.equivOfCardEq (by
     simp [Fintype.card_pi, Γ.card_zfiber (Nat.cast_ne_zero.mpr (NeZero.ne n))]
     ring)
 
 /-- Enumerate torsion lifts above t. -/
-@[no_expose] def branch (t : Tor2) (i : Fin (n^4)) : Tor2 :=
-  fun j => (enumFiber n t i j).val
+@[no_expose]
+def branch (t : Tor2) (i : Fin (n ^ 4)) : Tor2 := fun j => (enumFiber n t i j).val
 
 private lemma mem_fiber {x y : Γ} :
     y ∈ Γ.zfiber (n : ℤ) x ↔ n • y = x := by
@@ -55,14 +55,13 @@ lemma pathT_injective (a : Tor2) {w : BVec} (h : IsCoprime (w 0) (w 1)) :
   have := congrArg (rowT 0 ![u,v]) h
   rwa [rowT_pathT, rowT_pathT, e, one_smul, one_smul, add_right_inj] at this
 
-private def enumGrid : Fin (n^2) ≃ Γ.grid n :=
-  (Fintype.equivFinOfCardEq (Γ.card_grid n)).symm
+private def enumGrid : Fin (n ^ 2) ≃ Γ.grid n := (Fintype.equivFinOfCardEq (Γ.card_grid n)).symm
 
 variable (a : Tor2) (w : BVec)
 
 /-- Starts of the upstairs paths above the base path (a,w). -/
-@[no_expose] def start (c : Fin (n^2)) : Tor2 :=
-  pathT (branch n a 0) (companion w) (enumGrid n c).val
+@[no_expose]
+def start (c : Fin (n ^ 2)) : Tor2 := pathT (branch n a 0) (companion w) (enumGrid n c).val
 
 lemma start_spec (c : Fin (n^2)) : n • start n a w c = a := by
   rw [start, nsmul_pathT, branch_spec,
@@ -73,8 +72,8 @@ private lemma exists_slot (c : Fin (n^2)) (s : Γ) :
   exact branch_surjective_to n (by rw [nsmul_pathT, start_spec])
 
 /-- On upstairs path c at parameter s, which branch? -/
-@[no_expose] def slot (c : Fin (n^2)) (s : Γ) : Fin (n^4) :=
-  (exists_slot n a w c s).choose
+@[no_expose]
+def slot (c : Fin (n ^ 2)) (s : Γ) : Fin (n ^ 4) := (exists_slot n a w c s).choose
 
 lemma branch_slot (c : Fin (n^2)) (s : Γ) :
     branch n (pathT a w (n • s)) (slot n a w c s) = pathT (start n a w c) w s :=
@@ -119,18 +118,14 @@ component lie in the expected section code. Using dimensions and
 injectivity one can then identify whole measurement spaces.
 -/
 structure GaugeCover (L : Line surf) (n : ℕ) [NeZero n] where
-  y : Fin (n^4) → Tor2
-  F : Tor2 → Matrix (Fin (n^4)) (Fin (n^4)) KB
+  y : Fin (n ^ 4) → Tor2
+  F : Tor2 → Matrix (Fin (n ^ 4)) (Fin (n ^ 4)) KB
   unitF (t) : IsUnit (F t)
-  to_code {H d} (h : IsTwist H d) (hd : 0 < d) (a : Tor2) (w : BVec)
-      (j : Fin (n^4)) (l : Fin d.toNat) (c : Fin (n^2)) :
-    (fun s =>
-      F (pathT a w (n • s)) (slot n a w c s) j *
-        pathRow a w H d (n • s) () l (torspt (y j))) ∈
-    code (L.pull (path (start n a w c) w) + H.pull (stepM 0 n))
-
-class CoverFacts : Prop where
-  exists_cover {L : Line surf} (h : IsMat L 0) (n : ℕ) [NeZero n] :
-    Nonempty (GaugeCover L n)
+  to_code
+    {H d} (h : IsTwist H d) (hd : 0 < d)
+    (a : Tor2) (w : BVec) (j : Fin (n ^ 4)) (l : Fin d.toNat) (c : Fin (n ^ 2))
+    : (fun s =>
+        F (pathT a w (n • s)) (slot n a w c s) j * pathRow a w H d (n • s) () l (torspt (y j)))
+      ∈ code (L.pull (path (start n a w c) w) + H.pull (stepM 0 n))
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

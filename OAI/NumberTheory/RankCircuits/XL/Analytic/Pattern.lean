@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Whirl
@@ -31,8 +32,7 @@ namespace FieldChart
 def Pattern (N : ℕ) (f : QG → Divs p) (F : ℍ → ℂ) : Prop :=
   ∀ γ ∈ GammaQ N, ∀ τ : ℍ, F (γ • τ) = chime (f γ) * F τ
 
-def Low (N k : ℕ) (f : QG → Divs p) : Prop :=
-  ∀ γ ∈ GammaQ N, (p.val^k : ℕ) • f γ = 0
+def Low (N k : ℕ) (f : QG → Divs p) : Prop := ∀ γ ∈ GammaQ N, (p.val ^ k : ℕ) • f γ = 0
 
 lemma Pattern.sub (h : Pattern N f F) (h' : Pattern N f G) :
     Pattern N f (F-G) := by

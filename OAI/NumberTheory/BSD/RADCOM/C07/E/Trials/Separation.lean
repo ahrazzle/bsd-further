@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Rate
@@ -21,8 +22,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
-def shape (x y p : ℝ) :=
-  (2+4*δ+δ^2)/8 * (x+y) + δ^2/16 * Real.sqrt (x*y) * p
+def shape (x y p : ℝ) := (2 + 4 * δ + δ ^ 2) / 8 * (x + y) + δ ^ 2 / 16 * Real.sqrt (x * y) * p
 
 lemma shape_pos {x y p} (hx : 0 < x) (hy : 0 < y) (hp : -1 ≤ p) : 0 < shape x y p := by
   have b : Real.sqrt (x*y) ≤ x+y := by
@@ -96,8 +96,7 @@ lemma formula (he : 0 < e) (l t u) (hp : -1 ≤ p) :
   field_simp
   ring
 
-def height (w : Width) (e l r t p : ℝ) :=
-  (e - (r / w.peak e t p) * e) / l
+def height (w : Width) (e l r t p : ℝ) := (e - (r / w.peak e t p) * e) / l
 
 lemma lt_iff {l r} (he : 0 < e) (hl : 0 < l) (hr : 0 ≤ r)
     (t u) (hp : -1 ≤ p) :
@@ -108,13 +107,12 @@ lemma lt_iff {l r} (he : 0 < e) (hl : 0 < l) (hr : 0 ≤ r)
 
 end Width
 
-def region : Set ℝ := Icc (1/101) (2/100)
+def region : Set ℝ := Icc (1 / 101) (2 / 100)
 
 lemma region_pos {x} (hx : x ∈ region) : 0 < x := lt_of_lt_of_le (by norm_num) hx.1
 
 def Spread (s t ℓ : ℝ) : Prop :=
-  ∀ x ∈ region, ∀ y ∈ region,
-    shape x y s + ℓ < (1 - ℓ) * shape (x * Real.exp (-ℓ)) y t
+  ∀ x ∈ region, ∀ y ∈ region, shape x y s + ℓ < (1 - ℓ) * shape (x * Real.exp (-ℓ)) y t
 
 lemma spread {s t} (h : s < t) : ∀ᶠ ℓ in 𝓝 (0 : ℝ), Spread s t ℓ := by
   have k : IsCompact region := isCompact_Icc
@@ -131,8 +129,7 @@ lemma spread {s t} (h : s < t) : ∀ᶠ ℓ in 𝓝 (0 : ℝ), Spread s t ℓ :=
 
 variable {G : QGroup}
 
-def cap (q : G) (s : ℝ) : Set G :=
-  {g | s < ⟪(q : ℍ),(g : ℍ)⟫}
+def cap (q : G) (s : ℝ) : Set G := {g | s < ⟪(q : ℍ),(g : ℍ)⟫}
 
 lemma open_cap (q : G) (s) : IsOpen (cap q s) :=
   isOpen_lt continuous_const (by fun_prop)

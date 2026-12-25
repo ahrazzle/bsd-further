@@ -22,10 +22,10 @@ namespace Hue
 
 variable {R : Stage K}
 
-def zero (R : Stage K) : R.Hue := ⟨⊥,Port.bot_all,Port.bot_ideal⟩
+def zero (R : Stage K) : R.Hue := ⟨⊥, Port.bot_all, Port.bot_ideal⟩
 
 /-- Equivalence on positive slices. -/
-def Like (h : R.Hue) (x y : R.A) := h.ink.On (x-y)
+def Like (h : R.Hue) (x y : R.A) := h.ink.On (x - y)
 
 namespace Like
 
@@ -68,15 +68,17 @@ lemma dif (p : h.Like x y) (u : R.Point) : h.ink (u.e x - u.e y) := by
 end Like
 end Hue
 
-/-- A rule for tracking products according to token count and rate.
+/--
+A rule for tracking products according to token count and rate.
 E.g., for tags count tokens; for cold depth deduct from baseline
-depth (proportional to rate) a discount times tokens. -/
+depth (proportional to rate) a discount times tokens.
+-/
 structure Track (R : Stage K) where
   port : ℕ → ℝ → R.Port
   free (x) : port 0 0 x
   all k r : (port k r).All
   scalar k r : (port k r).Scalar
-  prod j k a b : (port j a).Product (port k b) (port (j+k) (a+b))
+  prod j k a b : (port j a).Product (port k b) (port (j + k) (a + b))
 
 namespace Track
 
@@ -85,8 +87,7 @@ open Real
 variable {R : Stage K} {T : R.Track}
 
 /-- Tracking at positive slices. -/
-def On (T : R.Track) (k : ℕ) (x : R.A) :=
-  ∀ p : R.Point, T.port k p.r (p.e x)
+def On (T : R.Track) (k : ℕ) (x : R.A) := ∀ p : R.Point, T.port k p.r (p.e x)
 
 /-- Tracking at a log-rate with precision window. -/
 def Window (T : R.Track) (k : ℕ) (z ε : ℝ) (x : R.A) :=

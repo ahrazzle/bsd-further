@@ -100,9 +100,9 @@ private lemma freq :
   rw [mul_inv]
   linear_combination h / 2
 
-lemma offset_abs (hj : 0 < j) (hj' : j ≤ d.N) (u : Bool) :
+lemma offset_abs (hj : 0 < j) (u : Bool) :
     |((offset d q 0 u - offset d q j u : ℤ) : ℝ)| = (j+2)/(2*d.η) := by
-  rw [offset,offset, ← sub_mul, ← mul_sub, ← neg_sub (beat d j), beat_diff d j hj hj']
+  rw [offset,offset, ← sub_mul, ← mul_sub, ← neg_sub (beat j), beat_diff j hj]
   push_cast
   rw [abs_mul, abs_mul, freq, σz_cast]
   cash [eSig_sign d q u,d.jitter]
@@ -110,7 +110,7 @@ lemma offset_abs (hj : 0 < j) (hj' : j ≤ d.N) (u : Bool) :
 lemma offset_bounds (hj : 0 < j) (hj' : j ≤ d.N) (u : Bool) :
     let a := |((offset d q 0 u - offset d q j u : ℤ) : ℝ)|
     1 ≤ a ∧ a ≤ Real.exp (q.taxLog d) := by
-  rw [offset_abs d q j hj hj', tax_exp]; dsimp only
+  rw [offset_abs d q j hj, tax_exp]; dsimp only
   have : (j:ℝ) ≤ d.N := by exact_mod_cast hj'
   constructor
   · rw [le_div_iff₀ (by cash [d.jitter])]

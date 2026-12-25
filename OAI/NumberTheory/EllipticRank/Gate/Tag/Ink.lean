@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Print
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Fuel
@@ -16,9 +17,7 @@ open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 
-open Theater Frame
 variable {t : Theater} {r : Shard}
 
 open OAI.NumberTheory.RankCircuits.Spectrum
@@ -40,7 +39,7 @@ structure Ink (F : t.Frame r) (k : Sector (Housing.Axis t.d)) (w m : ℝ)
 
 variable {A} [WAPI] {F : t.Frame r}
 
-lemma Marked.ink (est : Estate t.kit) {p} {w m : t.Row → ℝ} (h : A.Marked w m p)
+lemma Marked.ink (est : XEstate t.kit) {p} {w m : t.Row → ℝ} (h : A.Marked w m p)
     (c : ∀ i, w i ≤ (t.N:ℝ)^10)
     (x : p.Seat) (l : F.τ.Live F.deck x.note) (i z) :
     A.Ink F (t.area i z) (w i.2) (m i.2) (t.block i z ∘ x.note) where
@@ -69,7 +68,7 @@ lemma Ink.draft (h : A.Ink F k w m x) :
   exact ⟨_,_,g⟩
 
 /-- Beam gives shaded block at cost in width, trim and fee. -/
-lemma Ink.dye (h : A.Ink F k w m x) (est : Estate t.kit)
+lemma Ink.dye (h : A.Ink F k w m x) (est : XEstate t.kit)
     {y : t.Ω r → Dig} {l}
     (fl : Flake l (fun u => ((y u).val : ℤ))) (live : F.τ.Live F.deck y)
     {i c} (g : Grazes k l (t.site i c) t.eps) :

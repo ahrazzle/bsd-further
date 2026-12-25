@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Sheets
 public import OAI.NumberTheory.RankCircuits.Glaze.Trim
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX Glaze NumberField
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)
@@ -36,12 +36,9 @@ instance : Add z.realGrid := ⟨fun A B => ★(A+B)⟩
 instance : _root_.Sub z.realGrid := ⟨fun A B => ★(A-B)⟩
 instance : Mul z.realGrid :=
   ⟨fun A B => ★[fin := z.finite](letI := @Fintype.ofFinite _ fin; A*B)⟩
-instance : SMul ℕˢ z.realGrid :=
-  ⟨fun a A => ★(a • A)⟩
 instance : Zero z.intGrid := ⟨★(0)⟩
 open Classical in
 instance : One z.intGrid := ⟨★(1)⟩
-instance : Neg z.intGrid := ⟨fun A => ★(-A)⟩
 instance : Add z.intGrid := ⟨fun A B => ★(A+B)⟩
 instance : _root_.Sub z.intGrid := ⟨fun A B => ★(A-B)⟩
 instance : Mul z.intGrid :=

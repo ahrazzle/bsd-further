@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station trial signatures. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
@@ -109,17 +110,8 @@ theorem vert_zero : z.vert 0 = 0 := by standardize; rfl
 @[simp,trop_trigger priceB] theorem priceB_one : z.priceB 1 = 0 := by
   rw [← z.vert_one, priceB_vert, price_one]
 
-@[simp,trop_trigger htB] theorem htB_one : z.htB 1 = 0 := by
-  rw [← z.vert_one, htB_vert, ht_one]
-
-variable {z} in
-theorem Cheap.add {A B} (h : z.Cheap A) (j : z.Cheap B) : z.Cheap (A+B) := by trop
-
 variable {z} in
 theorem Cheap.mul {A B} (h : z.Cheap A) (j : z.Cheap B) : z.Cheap (A*B) := by trop
-
-variable {z} in
-theorem Cheap.neg {A} (h : z.Cheap A) : z.Cheap (-A) := by trop
 
 variable {z} in
 theorem CheapB.add {A B} (h : z.CheapB A) (j : z.CheapB B) : z.CheapB (A+B) := by trop
@@ -127,13 +119,7 @@ theorem CheapB.add {A B} (h : z.CheapB A) (j : z.CheapB B) : z.CheapB (A+B) := b
 variable {z} in
 theorem CheapB.mul {A B} (h : z.CheapB A) (j : z.CheapB B) : z.CheapB (A*B) := by trop
 
-variable {z} in
-theorem CheapB.neg {A} (h : z.CheapB A) : z.CheapB (-A) := by trop
-
 variable {z}
-
-theorem Pass.neg {x y A} (h : z.Pass x y A) : z.Pass x y (-A) :=
-  ⟨h.left, h.right, h.ok.neg, by rw [ht_neg]; exact h.covers⟩
 
 theorem Pass.add {x y A B} (h : z.Pass x y A) (j : z.Pass x y B) : z.Pass x y (A+B) :=
   ⟨h.left, h.right, h.ok.add j.ok, by trop [h.covers, j.covers]⟩

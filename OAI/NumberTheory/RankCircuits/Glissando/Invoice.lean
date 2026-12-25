@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Glissando
 
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous VF Pas Tally
-set_option synthInstance.maxSize 4096
 attribute [local trop_trigger hintCast] hintCast_hnatCast
 
 variable {z : Archive} {s : Slot} {p : HPrime} {r : ℝˢ} {S : HFinset hPrimes}
@@ -22,14 +22,11 @@ local notation "γ" => rr pin.v
 local notation "D" => Q 10000000
 
 
-variable [PlaceAPI] [SQ.Passage]
-
 local notation "X" => z.main.X s
 local notation "A" => z.main.slot s 0 z.fixture.base
 local notation "V(" p ")" => z.main.vault s p (shallow r p)
 local notation "enc(" p ")" => z.main.engrave s p (shallow r p)
 
-omit [SQ.Passage] in
 private theorem upper (hs : s.Good gS) (L) : ((A).d L : ℝˢ) ≤ₐ[pin.v] D := by
   have h := z.fixture.base_upper (s := s) (by trop) (x := 0) (by trop) L
   trop only [h,hs]
@@ -104,7 +101,7 @@ theorem invoice :
   dsimp only [Ticket.hot]
   rw [Flag.ntail_sq_pond,mul_div_cancel₀ _ (V(p)).volumeUnit_pos.ne']
 
-omit room hf [SQ.Passage] [PlaceAPI] in
+omit room hf in
 theorem hotvol :
     Scale.sumOn S (fun p => (V(p)).dim) =ₐ[γ] pot z r S * rr s.nu := by
   have card := card_mod z pool

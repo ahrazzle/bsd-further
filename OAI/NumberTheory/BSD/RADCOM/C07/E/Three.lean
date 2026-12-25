@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Stain
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
+import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 
 /-!
 # Three aligned cells
@@ -110,31 +112,32 @@ lemma beam_exists (p : Nat.Primes) (I : Band) {D : ℝ} (hD : 0 ≤ D) (H : ℝ)
 
 namespace Prefull
 
-variable [EvalTheory] [KernelTheory] [LocalTheory] [SlotTheory]
-variable {W : Coh} [W.Here] [W.TorComplete] {S : GoodSet}
-  {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
-  {p : S} (ω : (W.place p.val).Ev) (w : ℝ)
+variable [EvalTheory] [KernelTheory] [SlotTheory]
+variable
+  {W : Coh} [W.Here] [W.TorComplete]
+  {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
+  {p : S} (ω : (W.place p.val).Ev)
+  (w : ℝ)
 
 local notation "L" => logPrime (p : Nat.Primes)
 local notation "α" => R.α (Sigma.mk p ω)
 
 include h
 
-/-- Three-cell lower bound. H is any thickness allowance for all
-three pieces combined. -/
-public theorem three {D H} (hD : 0 ≤ D) (I : Band)
-    (dur : H * (L * (I.translate L).nuHi) ≤ D)
+/--
+Three-cell lower bound. H is any thickness allowance for all
+three pieces combined.
+-/
+public theorem three
+    {D H} (hD : 0 ≤ D)
+    (I : Band) (dur : H * (L * (I.translate L).nuHi) ≤ D)
     (hU : MeasurableSet U)
     {A : Box} (high : A.band = I.translate (2 * L))
-    {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (ch : c ≤ A.h)
-    (total : a + b + c ≤ H)
+    {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (ch : c ≤ A.h) (total : a + b + c ≤ H)
     {P Q : Profile G}
-    (ga : ∀ z ∈ U, a ≤ P z)
-    (gb : ∀ z ∈ U, b ≤ P (z * α))
-    (gc : ∀ z ∈ U, c ≤ Q (z * α^2)) :
-    L * (F.fam.ρ * ∫ z in U ∩ I.strip, z.R ∂kappa G) *
-        (a + p.val.val * b) * c ≤
-      F.stain p ω w D (F.specKer p w D P) A (Q.piece (back α (-2) U)) := by
+    (ga : ∀ z ∈ U, a ≤ P z) (gb : ∀ z ∈ U, b ≤ P (z * α)) (gc : ∀ z ∈ U, c ≤ Q (z * α ^ 2))
+    : L * (F.fam.ρ * ∫ z in U ∩ I.strip, z.R ∂kappa G) * (a + p.val.val * b) * c
+      ≤ F.stain p ω w D (F.specKer p w D P) A (Q.piece (back α (-2) U)) := by
   let J := I.translate L
   obtain ⟨M, fit⟩ := beam_exists p.val I hD H
 
@@ -142,26 +145,25 @@ public theorem three {D H} (hD : 0 ≤ D) (I : Band)
   have f1 : Fit p M D (J.box H) D (-1) := by simpa [J] using fit 1 (by decide)
   have f2 : Fit p M D (A.band.box H) D (-2) := by simpa [high] using fit 2 (by decide)
   have jk : A.band = J.translate L := by simp [high, J, Band.translate_translate, two_mul]
-  have cols := ω.len.proj_colengths (F.localLS w ω hD M)
-    (((h.toValid.local p.property hD).masks M w).proj hU)
-  apply le_trans (SlotTheory.threeCollision h.rf p.property w
-    (I := I) (J := J) rfl jk ha hb hc total dur f0.cross f1.cross f2.cross
-    (mask_weighted h.ρ_pos.le I hU) cols ?_)
+  have cols :=
+    ω.len.proj_colengths (F.localLS w ω hD M) (((h.toValid.local p.property hD).masks M w).proj hU)
+  apply le_trans (SlotTheory.threeCollision h.rf p.property w (I := I) (J := J) rfl jk ha hb hc
+    total dur f0.cross f1.cross f2.cross (mask_weighted h.ρ_pos.le I hU) cols ?_)
   · let C := A.band.box c
     have ca : C ≤ A := ⟨le_rfl, (A.band.h_box_of_nonneg hc).trans_le ch⟩
     apply le_trans (h.common_le_stain ω w
       (f0.thinner (a' := a) (by linarith only [total, hb, hc]) hD le_rfl)
       (f1.thinner (a' := b) (by linarith only [total, ha, hc]) hD le_rfl)
-      (f2.thinner (a' := c) (by linarith only [total, ha, hb]) hD le_rfl)
-      hU (P := P)
+      (f2.thinner (a' := c) (by linarith only [total, ha, hb]) hD le_rfl) hU (P := P)
       ((piece_le hU α 0 _ ha (by simpa using ga)).trans P.piece_le)
       ((piece_le hU α (-1) _ hb (by simpa using gb)).trans P.piece_le))
 
     rw [← h.stain_box ω w hD _ ca C.profile.piece_le]
     exact h.stain_mono ω w hD _ A (piece_le hU α (-2) _ hc (by simpa [zpow_ofNat] using gc))
   · intro j hj I' he t ht d hd
-    have q := (fit j hj).weaker (A := (I'.translate (j * L)).box t)
-      ⟨(Band.translate_le_translate_iff _).mpr he, max_le_max ht.2 le_rfl⟩ hd.1 hd.2
+    have q :=
+      (fit j hj).weaker (A := (I'.translate (j * L)).box t)
+        ⟨(Band.translate_le_translate_iff _).mpr he, max_le_max ht.2 le_rfl⟩ hd.1 hd.2
     apply h.mask_tight ω w q hU
     have e := piece_mass hU α I' j ht.1
     rw [show (α).t = L from rfl] at e
@@ -173,42 +175,6 @@ end Prefull
 /-! ## From cells to integrals -/
 
 open Filter Topology
-
-/-- A finitely additive goal on a measurable domain can be proved locally
-over a compact range. -/
-lemma patch {X : Type*} [MeasurableSpace X] {Y : Type*} [TopologicalSpace Y]
-    [MeasurableSpace Y] [OpensMeasurableSpace Y]
-    {s : Set X} (hs : MeasurableSet s) {f : X → Y} (hf : Measurable f)
-    {K : Set Y} (hK : IsCompact K) (h : s ⊆ f ⁻¹' K)
-    {p : Set X → Prop} (emp : p ∅)
-    (add : ∀ u v : Set X, MeasurableSet u → MeasurableSet v →
-      u ⊆ s → v ⊆ s → Disjoint u v → p u → p v → p (u ∪ v))
-    (loc : ∀ y ∈ K, ∃ t ∈ 𝓝 y, ∀ u, MeasurableSet u → u ⊆ s → u ⊆ f ⁻¹' t → p u) :
-    p s := by
-  have : ∃ o, IsOpen o ∧ K ⊆ o ∧ ∀ u, MeasurableSet u → u ⊆ s → u ⊆ f ⁻¹' o → p u := by
-    refine hK.induction_on ?_ ?_ ?_ ?_
-    · exact ⟨∅, isOpen_empty, Subset.rfl,
-        fun _ _ _ h => (subset_empty_iff.mp h).symm ▸ emp⟩
-    · rintro _ _ hst ⟨o, ho, hto, h⟩
-      exact ⟨o, ho, hst.trans hto, h⟩
-
-    · rintro _ _ ⟨o, ho, hso, h⟩ ⟨o', ho', hto', h'⟩
-      refine ⟨o ∪ o', ho.union ho', union_subset_union hso hto', fun u hu hus hf' => ?_⟩
-      have m := hu.inter (hf ho.measurableSet)
-      have n := hu.diff (hf ho.measurableSet)
-      have ms := (inter_subset_left (t := f ⁻¹' o)).trans hus
-      have ns := (sdiff_subset (t := f ⁻¹' o)).trans hus
-      rw [← inter_union_sdiff u (f ⁻¹' o)]
-      exact add _ _ m n ms ns (disjoint_sdiff_right.mono_left inter_subset_right)
-        (h _ m ms inter_subset_right)
-        (h' _ n ns (fun x hx => (hf' hx.1).resolve_left hx.2))
-    · intro y hy
-      obtain ⟨t, ht, H⟩ := loc y hy
-      obtain ⟨o, hot, ho, hy⟩ := mem_nhds_iff.mp ht
-      exact ⟨o, mem_nhdsWithin_of_mem_nhds (ho.mem_nhds hy), o, ho, Subset.rfl,
-        fun u hu hus h => H u hu hus (h.trans (preimage_mono hot))⟩
-  obtain ⟨o, _, hKo, H⟩ := this
-  exact H s hs Subset.rfl (h.trans (preimage_mono hKo))
 
 lemma corner {g : ℝ × ℝ × ℝ → ℝ} (hg : Continuous g)
     {y m : ℝ × ℝ × ℝ} (hy : y ∈ Icc 0 m) {ε : ℝ} (hε : 0 < ε) :
@@ -258,8 +224,8 @@ lemma cell_integral_le {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
   have bound (ε : ℝ) (hε : 0 < ε) :
       ∫ x in s, w x * g (f x) ∂μ ≤ v s + (∫ x in s, w x ∂μ) * ε := by
-    refine patch hs hf hk (fun x _ => h x)
-      (p := fun u => ∫ x in u, w x * g (f x) ∂μ ≤ v u + (∫ x in u, w x ∂μ) * ε)
+    refine C12.of_local_preimage hf hk hs (fun x _ => h x)
+      (fun u => ∫ x in u, w x * g (f x) ∂μ ≤ v u + (∫ x in u, w x ∂μ) * ε)
       (by simpa using emp) ?_ ?_
     · intro s t ms mt ss ts d a b
       rw [setIntegral_union d mt (hj.mono_set ss) (hj.mono_set ts),
@@ -297,10 +263,12 @@ lemma inf_piece (P : Profile G) {s t : Set (Z G)}
 
 namespace Prefull
 
-variable [EvalTheory] [KernelTheory] [LocalTheory] [SlotTheory]
-variable {W : Coh} [W.Here] [W.TorComplete] {S : GoodSet}
-  {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
-  {p : S} (ω : (W.place p.val).Ev) (w : ℝ)
+variable [EvalTheory] [KernelTheory] [SlotTheory]
+variable
+  {W : Coh} [W.Here] [W.TorComplete]
+  {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
+  {p : S} (ω : (W.place p.val).Ev)
+  (w : ℝ)
 
 local notation "L" => logPrime (p : Nat.Primes)
 local notation "α" => R.α (Sigma.mk p ω)
@@ -308,44 +276,46 @@ local notation "α" => R.α (Sigma.mk p ω)
 include h
 
 /-- Local collision bound in low coordinates. -/
-public theorem integral_le_stain (I : Band) {A : Box}
-    (high : A.band = I.translate (2 * L)) (P : Profile G)
+public theorem integral_le_stain
+    (I : Band)
+    {A : Box} (high : A.band = I.translate (2 * L))
+    (P : Profile G)
     {Q : Profile G} (hq : Q ≤ A.profile)
-    {D} (hD : 0 ≤ D)
-    (dur : (P.height + P.height + A.h) * (L * (I.translate L).nuHi) ≤ D) :
-    (∫ z in I.strip, z.R *
-        (L * F.fam.ρ * (P z + p.val.val * P (z * α)) * Q (z * α^2)) ∂kappa G) ≤
-      F.stain p ω w D (F.specKer p w D P) A Q := by
-  let f (z) := (P z, P (z * α), Q (z * α^2))
+    {D} (hD : 0 ≤ D) (dur : (P.height + P.height + A.h) * (L * (I.translate L).nuHi) ≤ D)
+    : (∫ z in I.strip, z.R *
+          (L * F.fam.ρ * (P z + p.val.val * P (z * α)) * Q (z * α^2)) ∂kappa G)
+      ≤ F.stain p ω w D (F.specKer p w D P) A Q := by
+  let f (z) := (P z, P (z * α), Q (z * α ^ 2))
   let g (t : ℝ × ℝ × ℝ) := L * F.fam.ρ * (t.1 + p.val.val * t.2.1) * t.2.2
   let v (u) := F.stain p ω w D (F.specKer p w D P) A (Q.piece (back α (-2) u))
   let m := (P.height, P.height, A.h)
 
   apply le_trans (b := v I.strip) _ (h.stain_mono ω w hD _ _ Q.piece_le)
-  have hf (z) : f z ∈ Icc 0 m :=
-    ⟨⟨P.nonneg _, P.nonneg _, Q.nonneg _⟩,
-      P.le_height _, P.le_height _, (hq _).trans (A.profile_le _)⟩
-  have emp : 0 ≤ v ∅ :=
-    ω.len.gap_nonneg (F.localLS w ω hD A) _
-  refine cell_integral_le I.measurableSet_strip
-    (w := Z.R) (f := f) (g := g) (v := v)
-    ?_ hf (by unfold g; fun_prop)
-    (fun z => (Real.exp_pos _).le) (on_strip I Z.continuous_R) emp ?_ ?_
+  have hf (z) : f z ∈ Icc 0 m := ⟨
+    ⟨P.nonneg _, P.nonneg _, Q.nonneg _⟩,
+    P.le_height _,
+    P.le_height _,
+    (hq _).trans (A.profile_le _)
+  ⟩
+  have emp : 0 ≤ v ∅ := ω.len.gap_nonneg (F.localLS w ω hD A) _
+  refine cell_integral_le I.measurableSet_strip (w := Z.R) (f := f) (g := g) (v := v) ?_ hf
+    (by unfold g; fun_prop)
+    (fun z => (Real.exp_pos _).le)
+    (on_strip I Z.continuous_R) emp ?_ ?_
   · exact P.measurable.prodMk ((P.measurable.comp (by fun_prop)).prodMk
       (Q.measurable.comp (by fun_prop)))
   · intro s t hs ht dst
     apply (h.stain_supermod ω w hD _ _ _ _).trans
     have ms := measurableSet_back α (-2) hs
     have mt := measurableSet_back α (-2) ht
-    rw [union_piece _ ms mt, inf_piece _ ms mt (dst.preimage _),
-      h.stain_zero ω w hD, add_zero]
+    rw [union_piece _ ms mt, inf_piece _ ms mt (dst.preimage _), h.stain_zero ω w hD, add_zero]
     exact le_rfl
-  · rintro u hu us ⟨a,b,c⟩ ⟨⟨ha,hb,hc⟩,a',b',c'⟩ hu'
-    apply le_trans _ (h.three ω w hD I dur hu high ha hb hc c'
-      (add_le_add (add_le_add a' b') c')
-      (fun z hz => (hu' z hz).1)
-      (fun z hz => (hu' z hz).2.1)
-      (fun z hz => (hu' z hz).2.2))
+  · rintro u hu us ⟨a, b, c⟩ ⟨⟨ha, hb, hc⟩, a', b', c'⟩ hu'
+    apply le_trans _
+      (h.three ω w hD I dur hu high ha hb hc c' (add_le_add (add_le_add a' b') c')
+        (fun z hz => (hu' z hz).1)
+        (fun z hz => (hu' z hz).2.1)
+        (fun z hz => (hu' z hz).2.2))
     rw [inter_eq_left.mpr us]
     dsimp [g]
     exact le_of_eq (by ring)

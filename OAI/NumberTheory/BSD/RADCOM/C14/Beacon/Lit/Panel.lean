@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Illuminate
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Chain
@@ -11,18 +12,19 @@ open Real Polar Coh Sheet
 
 variable {W : Coh} [W.Zonal] {G : Type} [AddCommGroup G] {D d : ℕ} {σ : Type}
 
-def price (J w t : ℝ) : ℝ := J*t*log (2*w/t)
+def price (J w t : ℝ) : ℝ := J * t * log (2 * w / t)
 
 /-- `Shines` blocks for a lens, at additive source price. -/
-structure Lens.Panel (L : Lens W G d) (J w : ℝ) (Z : σ → Zone none)
-    (c : σ → Chart G D) : Prop where
+structure Lens.Panel (L : Lens W G d) (J w : ℝ) (Z : σ → Zone none) (c : σ → Chart G D) : Prop where
   reg : W.Register L.L
-  blocks : ∃ (ι : Type) (_ : Fintype ι) (B : Blocks W Z L.L ι)
-    (P : (Fin d → G) → ι → Prop),
-    (∀ j g h, P g j → P h j → ∀ i,
-      dist ((c (B.parent j)).val (g i)) ((c (B.parent j)).val (h i)) ≤ J / √w) ∧
-    ∀ g (t : Fin d → ℝ), (∀ i, t i ∈ Set.Ioc 0 0.1) →
-      Nonempty (Source L.L B.op (P g) (L.rect g t) (∑ i, price J w (t i)))
+  blocks
+    : ∃ (ι : Type) (_ : Fintype ι) (B : Blocks W Z L.L ι) (P : (Fin d → G) → ι → Prop),
+      (∀ j g h,
+          P g j → P h j
+            → ∀ i, dist ((c (B.parent j)).val (g i)) ((c (B.parent j)).val (h i)) ≤ J / √w)
+        ∧ ∀ g (t : Fin d → ℝ),
+          (∀ i, t i ∈ Set.Ioc 0 0.1)
+            → Nonempty (Source L.L B.op (P g) (L.rect g t) (∑ i, price J w (t i)))
 
 lemma Lens.Panel.illuminates [BackAPI] [Affordable.API] [Fintype G]
     {L : Lens W G d} {J w : ℝ} {Z : σ → Zone none} {p : Polar W G D σ}

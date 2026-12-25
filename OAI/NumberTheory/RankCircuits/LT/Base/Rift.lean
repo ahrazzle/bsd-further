@@ -188,9 +188,15 @@ section
 variable (hs : ¬ t.Split v)
 
 def localσ : w.F ≃+* w.F :=
-  RingEquiv.ofBijective (t.localJob h hs) ⟨(t.localJob h hs).injective,
-    fun x => ⟨(t.localJob h hs)^[t.d.pred] x, by
-      rw [← Function.iterate_succ_apply' (t.localJob h hs), Nat.succ_pred_eq_of_pos t.prime.pos, localJob_d]⟩⟩
+  RingEquiv.ofBijective (t.localJob h hs) ⟨
+    (t.localJob h hs).injective,
+    fun x => ⟨
+      (t.localJob h hs)^[t.d.pred] x,
+      by
+        rw [← Function.iterate_succ_apply' (t.localJob h hs), Nat.succ_pred_eq_of_pos t.prime.pos,
+          localJob_d]
+    ⟩
+  ⟩
 
 lemma localσ_apply (x : w.F) : t.localσ h hs x = t.localJob h hs x := by rfl
 

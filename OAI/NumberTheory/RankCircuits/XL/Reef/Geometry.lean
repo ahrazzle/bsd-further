@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Transport
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -6,27 +7,23 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Reef
 
-open WeierstrassCurve
-
 variable {G : Type} [AddCommGroup G]
-
 
 /-- Solutions of nP = Q. -/
 abbrev Pull (n : ℕ) (Q : G) := {P : G // n • P = Q}
 
 def Fibrous (G : Type) [AddCommGroup G] : Prop :=
-  ∀ n : ℕ, n ≠ 0 → ∀ Q : G, Nat.card (Pull n Q) = n^2
+  ∀ n : ℕ, n ≠ 0 → ∀ Q : G, Nat.card (Pull n Q) = n ^ 2
 
 /-- Characteristic-zero torsion result. Discharged in Reef. -/
 class Geometry : Prop where
-  fibrous {F : Type} [Field F] [CharZero F] [IsAlgClosed F]
-    (E : WeierstrassCurve F) [E.IsElliptic] : Fibrous (Pt E)
+  fibrous {F : Type} [Field F] [CharZero F] [IsAlgClosed F] (E : WeierstrassCurve F) [E.IsElliptic]
+    : Fibrous (Pt E)
 
 namespace Pull
 variable {H : Type} [AddCommGroup H] {n : ℕ} {Q : G}
 
-def map (f : G →+ H) (P : Pull n Q) : Pull n (f Q) :=
-  ⟨f P, by rw [← map_nsmul, P.prop]⟩
+def map (f : G →+ H) (P : Pull n Q) : Pull n (f Q) := ⟨f P, by rw [← map_nsmul, P.prop]⟩
 
 lemma map_injective {f : G →+ H} (hf : Function.Injective f) :
     Function.Injective (map (n := n) (Q := Q) f) :=

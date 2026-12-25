@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Refraction
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Composite
@@ -16,7 +17,6 @@ tracing and length-pricing errors therefore have no role in proving the
 shear).
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Witt Fan Dusk Filter OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil
@@ -27,8 +27,7 @@ variable {p : Nat.Primes} {G : Type} [AddCommGroup G]
 namespace Piece
 variable (l : Piece p G) (J : Type) [Fintype J]
 
-def copies : Piece p (J → G) :=
-  bindAll Finset.univ fun j => l.comp (Pi.evalAddMonoidHom _ j)
+def copies : Piece p (J → G) := bindAll Finset.univ fun j => l.comp (Pi.evalAddMonoidHom _ j)
 
 variable {l}
 
@@ -70,8 +69,7 @@ namespace Lamp
 variable {I : Band} (L : Lamp I)
 
 def screen (rs : List (Row p G)) (t : ℝ) (n : ℕ) : Piece p G :=
-  Piece.bindAll (shifts p I) fun j =>
-    Folio.uniform (rs.map fun r => r.phi (-j)) (L.image p j t n)
+  Piece.bindAll (shifts p I) fun j => Folio.uniform (rs.map fun r => r.phi (-j)) (L.image p j t n)
 
 lemma screen_good (rs : List (Row p G)) {t} (ht : 0 ≤ t) (n) :
     Piece.Good (Tape.n n * (t * p.val)) (L.screen rs t n) :=
@@ -112,12 +110,12 @@ lemma ask_screen [Finite G] [Density] [Dusk.DigitAPI]
 end Lamp
 
 namespace Lamp
-variable {K : Type} [Field K] [NumberField K]
+variable
+  {K : Type} [Field K] [NumberField K]
   {σ : K →+* Cp p} {B : Box} (L : Lamp B.band)
   {t : ℝ} {n w : ℕ} {rs : List (Row p (Tile.Box K w))}
 
-abbrev cap (p : Nat.Primes) (B : Box) (t : ℝ) (n : ℕ) :=
-  max (nominal p t n) (Tape.n n * t) / B.nuLo
+abbrev cap (p : Nat.Primes) (B : Box) (t : ℝ) (n : ℕ) := max (nominal p t n) (Tape.n n * t) / B.nuLo
 
 lemma cap_nn (p : Nat.Primes) (B : Box) (t : ℝ) (n : ℕ) :
     0 ≤ cap p B t n := by
@@ -125,8 +123,7 @@ lemma cap_nn (p : Nat.Primes) (B : Box) (t : ℝ) (n : ℕ) :
   unfold cap
   positivity
 
-abbrev Ready (σ : K →+* Cp p) (B : Box) (t : ℝ) (n : ℕ)
-    (rs : List (Row p (Tile.Box K w))) :=
+abbrev Ready (σ : K →+* Cp p) (B : Box) (t : ℝ) (n : ℕ) (rs : List (Row p (Tile.Box K w))) :=
   Converts σ (layers B n) (cap p B t n) rs
 
 lemma ready_exists [JetRowAPI] [IsGalois ℚ K] (σ : K →+* Cp p)
@@ -145,8 +142,7 @@ lemma depth_cap' (ht : 0 ≤ t) (r) :
 abbrev kernel (σ : K →+* Cp p) (B : Box) (t : ℝ) (w : ℕ) (m : Mesh p n) :=
   (boxCoord σ B t m).map (ambMap p (Tile.code K w))
 
-private abbrev spot (I : Band) (rs : List (Row p (Tile.Box K w))) (t : ℝ)
-    (m : Mesh p n) (j : ℤ) :=
+private abbrev spot (I : Band) (rs : List (Row p (Tile.Box K w))) (t : ℝ) (m : Mesh p n) (j : ℤ) :=
   (Witt.Rows.uniform (rs.map fun r => r.phi (-j)) (dot p j I t m)).ker
 
 variable [RowAPI]

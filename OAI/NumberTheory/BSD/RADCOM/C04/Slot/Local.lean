@@ -58,6 +58,12 @@ theorem LocalIso.plus (hf : v.LocalIso f) (hg : v.LocalIso g) : v.LocalIso (f �
 theorem LocalEpi.of_epi (v : W.Place) (i : f.Epi) : v.LocalEpi f :=
   fun d _ ↦ v.epi_redArr d i
 
+theorem LocalEpi.comp (hg : v.LocalEpi g) (hf : v.LocalEpi f) (mid : f.tgt = g.src) :
+    v.LocalEpi (g ⊚ f) := by
+  intro d hd
+  rw [v.redArr_comp d mid]
+  exact (hg d hd).comp (hf d hd) (by wt)
+
 theorem LocalEpi.of_comp (h : v.LocalEpi (g ⊚ f)) (mid : f.tgt = g.src) :
     v.LocalEpi g :=
   fun d hd ↦ Epi.of_comp (v.redArr_comp d mid ▸ h d hd)

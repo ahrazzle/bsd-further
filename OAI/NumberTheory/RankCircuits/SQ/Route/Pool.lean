@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,14 +10,11 @@ public import OAI.NumberTheory.RankCircuits.Flags.Pi
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sweep
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 
@@ -25,7 +23,7 @@ abbrev pool (i j) := z.pool (q.s j) (q.s i)
 abbrev poolH (i j) : CutMap (z.X (q.s i)) (q.pool i j) := z.poolHigh _ _
 abbrev poolL (i j) : CutMap (z.X (q.s j)) (q.pool i j) := z.poolLow _ _
 
-variable [Soundness] {q}
+variable {q}
 
 namespace Run
 variable (u : q.Run) (d : I → q.game.D)
@@ -48,7 +46,7 @@ private theorem product {i j : I} {J : NSA.Obj.{0}} [z.G.Small J] (X : J → z.H
   focus_sum
   exact fun _ => rfl
 
-variable [Tight] (pd : u.Paid) {i j : I}
+variable (pd : u.Paid) {i j : I}
 include pd
 
 theorem signal_down (l : q.Link i j) :

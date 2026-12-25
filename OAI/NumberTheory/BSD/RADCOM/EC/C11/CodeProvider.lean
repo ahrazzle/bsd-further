@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
@@ -26,7 +26,7 @@ variable {I J K : Type} {X Y : Space KB} {R : LR KB}
 
 section
 
-variable [JetDivision] [CubeLaw] [Unary] {L : Line M} {d : ℤ}
+variable {L : Line M} {d : ℤ}
 
 lemma code_detect (h : IsTwist L d) {u} (hu : u ∈ code L)
     {S : Finset Γ} (hS : d < S.card) (hz : ∀ x ∈ S, u x = 0) : u = 0 := by
@@ -39,16 +39,6 @@ lemma code_detect (h : IsTwist L d) {u} (hu : u ∈ code L)
       rw [value_tor]; exact hz _ x.2)
   rw [show s = 0 from congrArg Subtype.val e, map_zero]
 
-lemma code_surj (h : IsTwist L d) {S : Finset Γ} (hS : (S.card : ℤ) < d) (v : S → KB) :
-    ∃ u ∈ code L, ∀ x : S, u x = v x := by
-  obtain ⟨_,ha⟩ := h.hasDiv
-  have hd : Degree (.id KB) L d := ⟨_,ha⟩
-  obtain ⟨s,hs⟩ := hd.surj hS v
-  refine ⟨_,evalT_mem s.property, fun x => ?_⟩
-  rw [evalT_apply, ← value_tor]
-  exact congrFun hs x
-
-omit [CubeLaw] [Unary] in
 lemma divide_divS {s : M.Fn} (hs : s ∈ L.sects) {D : Finset Γ}
     (hz : ∀ x ∈ D, evalT s x = 0) :
     ∃ a ∈ (L - divL D).sects, s = divS D * a := by
@@ -79,12 +69,9 @@ lemma code_div (h : IsTwist L d) {D : Finset Γ} (hD : (D.card : ℤ) = d)
 end
 
 public theorem provide_codeFacts
-    [Cohigher] [Curve.ThetaPositive] [Curve.RR]
-    [CubeLaw] [UnaryRR] [Unary] [JetDivision] [UnaryDeck] : CodeFacts where
+    : CodeFacts where
   evalT_injective L := (evalTLin_bijective L).1
-  evalTs_injective L := (evalTsLin_bijective L).1
   code_detect := code_detect
-  code_surj := code_surj
   code_finite {L _} h :=
     let := h.finite
     Module.Finite.of_surjective _ (evalTLin_surjective L)
@@ -92,9 +79,6 @@ public theorem provide_codeFacts
     (LinearEquiv.ofBijective _ (evalTLin_bijective L)).finrank_eq.symm.trans (h.finrank_sects hd)
   code_div := code_div
   boost := IsTwist.boost
-  codeP_finite {_} _ {L _} _ :=
-    let := Line.GoodBaseChange.finite_sects (Cohigher.field L.bundle)
-    Module.Finite.of_surjective _ (evalTsLin_surjective L)
   surf_finrank {L _} h hp :=
     (LinearEquiv.ofBijective _ (evalTsLin_bijective L)).finrank_eq.symm.trans
       (L.equivH0.finrank_eq.trans (h.pos hp).2)

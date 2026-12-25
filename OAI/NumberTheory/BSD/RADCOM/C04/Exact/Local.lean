@@ -9,8 +9,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable (W : Coh) [W.Here] (P : GoodSet) [W.RRegular P]
-    (i : SlotV) (v : W.Place) (h : ℝ)
+variable (W : Coh) [W.Here] (P : GoodSet) [W.RRegular P] (i : SlotV) (v : W.Place) (h : ℝ)
 
 /-- Evaluation on reduction at v, duration h, vertex i. -/
 abbrev localV : (W.R P).Map W.C :=

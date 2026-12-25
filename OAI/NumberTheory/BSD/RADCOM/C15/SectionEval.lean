@@ -28,7 +28,8 @@ universe u v w
 @[expose] public section
 
 /-- Evaluation on some elements in some degrees. -/
-structure SectionEval (D : Type*) (R : Type*) (S : Type*) [AddCommGroup D] [CommRing R] [CommRing S] where
+structure SectionEval
+    (D : Type*) (R : Type*) (S : Type*) [AddCommGroup D] [CommRing R] [CommRing S] where
   Val : D → R → S → Prop
   unique : ∀ {d x a b}, Val d x a → Val d x b → a = b
   zero : ∀ d, Val d 0 0
@@ -121,43 +122,40 @@ variable (A : D → AddSubgroup R) [SetLike.GradedMonoid A]
 local notation "η" => DirectSum.of (fun d => A d)
 
 /-- Evaluate from a hom on the whole graded ring. -/
-private def ofHom [DecidableEq D] {S : Type*} [CommRing S]
-    (f : (⨁ d, A d) →+* S) : SectionEval D R S where
+private def ofHom [DecidableEq D] {S : Type*} [CommRing S] (f : (⨁ d, A d) →+* S)
+    : SectionEval D R S where
   Val d x s := ∃ hx, f (η d ⟨x, hx⟩) = s
   unique := by
     rintro d x _ _ ⟨hx, rfl⟩ ⟨_, rfl⟩
     rfl
-  zero d := by
-    refine ⟨zero_mem _, ?_⟩
-    change f (η d 0) = _
-    rw [map_zero, map_zero]
+  zero d := ⟨zero_mem _, (congrArg f (map_zero (η d))).trans (map_zero f)⟩
   one := ⟨SetLike.one_mem_graded A, map_one f⟩
   neg := by
     rintro d x _ ⟨hx, rfl⟩
-    refine ⟨neg_mem hx, ?_⟩
-    rw [← map_neg, ← map_neg]
-    rfl
+    exact ⟨neg_mem hx, (congrArg f (map_neg (η d) ⟨x, hx⟩)).trans (map_neg f _)⟩
   add := by
     rintro d x y _ _ ⟨hx, rfl⟩ ⟨hy, rfl⟩
-    refine ⟨add_mem hx hy, ?_⟩
-    rw [← map_add, ← map_add]
-    rfl
+    exact ⟨add_mem hx hy, (congrArg f (map_add (η d) ⟨x, hx⟩ ⟨y, hy⟩)).trans (map_add f _ _)⟩
   mul := by
     rintro d e x y _ _ ⟨hx, rfl⟩ ⟨hy, rfl⟩
-    refine ⟨SetLike.GradedMul.mul_mem hx hy, ?_⟩
-    rw [← map_mul, DirectSum.of_mul_of]
-    rfl
+    exact ⟨
+      SetLike.GradedMul.mul_mem hx hy,
+      (congrArg f (DirectSum.of_mul_of ⟨x, hx⟩ ⟨y, hy⟩).symm).trans (map_mul f _ _)
+    ⟩
 
-private theorem consequent {S : Type w} [CommRing S] {ι : Type*} [Fintype ι]
-    (g : ι → S) (p : S →+ R) {x : R}
-    (h : ∀ (T : Type w) [CommRing T] (f : S →+* T),
-      (∀ i, f (g i) = 0) → ∃ a, p a = x ∧ f a = 0) :
-    ∃ r : ι → S, x = ∑ i, p (g i * r i) := by
+private theorem consequent
+    {S : Type w} [CommRing S]
+    {ι : Type*} [Fintype ι]
+    (g : ι → S) (p : S →+ R)
+    {x : R}
+    (h : ∀ (T : Type w) [CommRing T] (f : S →+* T), (∀ i, f (g i) = 0) → ∃ a, p a = x ∧ f a = 0)
+    : ∃ r : ι → S, x = ∑ i, p (g i * r i) := by
   let I : Ideal S := Submodule.span S (Set.range g)
-  obtain ⟨a, ha, h0⟩ := h _ (Ideal.Quotient.mk I) fun i =>
-    Ideal.Quotient.eq_zero_iff_mem.mpr (Submodule.subset_span ⟨i,rfl⟩)
-  obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp
-    (Ideal.Quotient.eq_zero_iff_mem.mp h0)
+  obtain ⟨a, ha, h0⟩ :=
+    h _ (Ideal.Quotient.mk I) fun i =>
+      Ideal.Quotient.eq_zero_iff_mem.mpr (Submodule.subset_span ⟨i, rfl⟩)
+  obtain ⟨r, hr⟩ :=
+    (Submodule.mem_span_range_iff_exists_fun _).mp (Ideal.Quotient.eq_zero_iff_mem.mp h0)
   refine ⟨r, ?_⟩
   rw [← ha, ← hr, map_sum]
   exact Finset.sum_congr rfl (fun i _ => congrArg p (mul_comm _ _))
@@ -168,56 +166,62 @@ private def coeff (d : D) : (⨁ d, A d) →+ R where
   map_zero' := rfl
   map_add' _ _ := rfl
 
-private theorem factor_homogeneous [DecidableEq D] (d e : D) (y : R) [Decidable (y ∈ A e)]
-    (r : ⨁ d, A d) :
-    ∃ z, z ∈ A (d-e) ∧
-      coeff A d ((if h : y ∈ A e then η e ⟨y,h⟩ else 0) * r) = y * z := by
+private theorem factor_homogeneous
+    [DecidableEq D] (d e : D) (y : R) [Decidable (y ∈ A e)] (r : ⨁ d, A d)
+    : ∃ z, z ∈ A (d - e) ∧ coeff A d ((if h : y ∈ A e then η e ⟨y, h⟩ else 0) * r) = y * z := by
   by_cases hy : y ∈ A e
-  · refine ⟨_, (r (d-e)).property, ?_⟩
+  · refine ⟨_, (r (d - e)).property, ?_⟩
     rw [dite_eq_left hy]
-    have h := DirectSum.coe_of_mul_apply_add A (i := e) ⟨y,hy⟩ r (d-e)
+    have h := DirectSum.coe_of_mul_apply_add A (i := e) ⟨y, hy⟩ r (d - e)
     rw [add_sub_cancel] at h
     exact h
   · exact ⟨0, zero_mem _, by rw [dite_eq_right hy, zero_mul, map_zero, mul_zero]⟩
 
 private theorem decomposeAux
-    {d : D} {x : R} {ι : Type*} [Fintype ι] {e : ι → D} {y : ι → R}
+    {d : D} {x : R} {ι : Type*} [Fintype ι]
+    {e : ι → D} {y : ι → R}
     (htest : ∀ (S : Type (max u v)) [CommRing S] (v : SectionEval D R S),
-      v.Covers (fun t a => a ∈ A t) →
-      (∀ (i : ι) {a}, v.Val (e i) (y i) a → a = 0) →
-      v.Val d x 0) :
-    ∃ z : ι → R, (∀ i, z i ∈ A (d - e i)) ∧ x = ∑ i, y i * z i := by
+      v.Covers (fun t a => a ∈ A t) → (∀ (i : ι) {a}, v.Val (e i) (y i) a → a = 0) → v.Val d x 0)
+    : ∃ z : ι → R, (∀ i, z i ∈ A (d - e i)) ∧ x = ∑ i, y i * z i := by
   classical
   -- Invalid generators have no assigned values; replace by zero.
   let g (i : ι) : ⨁ d, A d := if h : y i ∈ A (e i) then η _ ⟨y i, h⟩ else 0
-  obtain ⟨r, hr⟩ := consequent g (coeff A d) (x := x) (by
-    intro S _ f hf
-    obtain ⟨hx,h0⟩ := htest S (ofHom A f) (fun _ _ h => ⟨_, h, rfl⟩) (by
-      rintro i _ ⟨hi,rfl⟩
-      simpa only [g, hi, dite_true] using hf i)
-    refine ⟨η d ⟨x,hx⟩, ?_, h0⟩
-    change (η d ⟨x,hx⟩ d).val = x
-    rw [DirectSum.of_eq_same])
+  obtain ⟨r, hr⟩ :=
+    consequent g (coeff A d) (x := x) (by
+      intro S _ f hf
+      obtain ⟨hx, h0⟩ :=
+        htest S (ofHom A f) (fun _ _ h => ⟨_, h, rfl⟩) (by
+          rintro i _ ⟨hi, rfl⟩
+          simpa only [g, hi, dite_true] using hf i)
+      refine ⟨η d ⟨x, hx⟩, ?_, h0⟩
+      change (η d ⟨x, hx⟩ d).val = x
+      rw [DirectSum.of_eq_same])
   have hi := fun i => factor_homogeneous A d (e i) (y i) (r i)
-  exact ⟨fun i => (hi i).choose, fun i => (hi i).choose_spec.1,
-    hr.trans (Finset.sum_congr rfl fun i _ => (hi i).choose_spec.2)⟩
+  exact ⟨
+    fun i => (hi i).choose,
+    fun i => (hi i).choose_spec.1,
+    hr.trans (Finset.sum_congr rfl fun i _ => (hi i).choose_spec.2)
+  ⟩
 
 end
 
-/-- It suffices for homogeneous ideal membership that an assigned zero value
-can be deduced whenever all assigned values at the generators are zero. -/
-public theorem decompose {H : D → R → Prop} (hc : Closed H)
-    {d : D} {x : R} {ι : Type*} [Fintype ι] {e : ι → D} {y : ι → R}
+/--
+It suffices for homogeneous ideal membership that an assigned zero value
+can be deduced whenever all assigned values at the generators are zero.
+-/
+public theorem decompose
+    {H : D → R → Prop} (hc : Closed H)
+    {d : D} {x : R} {ι : Type*} [Fintype ι]
+    {e : ι → D} {y : ι → R}
     (htest : ∀ (S : Type (max u v)) [CommRing S] (v : SectionEval D R S),
-      v.Covers H →
-      (∀ (i : ι) {a}, v.Val (e i) (y i) a → a = 0) →
-      v.Val d x 0) :
-    ∃ z : ι → R, (∀ i, H (d - e i) (z i)) ∧ x = ∑ i, y i * z i := by
-  let A (t : D) : AddSubgroup R :=
-    { carrier := {x | H t x}
-      zero_mem' := hc.zero t
-      add_mem' := hc.add
-      neg_mem' := hc.neg }
+      v.Covers H → (∀ (i : ι) {a}, v.Val (e i) (y i) a → a = 0) → v.Val d x 0)
+    : ∃ z : ι → R, (∀ i, H (d - e i) (z i)) ∧ x = ∑ i, y i * z i := by
+  let A (t : D) : AddSubgroup R := {
+    carrier := {x | H t x}
+    zero_mem' := hc.zero t
+    add_mem' := hc.add
+    neg_mem' := hc.neg
+  }
   have : SetLike.GradedMonoid A := { one_mem := hc.one, mul_mem := fun {_ _} => hc.mul }
   exact decomposeAux A htest
 

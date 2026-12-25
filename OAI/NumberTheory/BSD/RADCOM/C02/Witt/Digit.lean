@@ -6,8 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Mesh
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Positive
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Radix
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -21,11 +19,12 @@ structure Digit (p : Nat.Primes) (M : WeightPlan) where
 
 variable {p : Nat.Primes} {M : WeightPlan}
 
-/-- Depth of scalar shift s (using the same integer approximations as for
+/--
+Depth of scalar shift s (using the same integer approximations as for
 the radix powers; only its effect as a shift is relevant, not coherence
-of chosen pure elements). -/
-def Mesh.depth {i : ℕ} (m : Mesh p i) (s : ℝ) : ℝ :=
-  m.r * (lg p * radixExp p s i)
+of chosen pure elements).
+-/
+def Mesh.depth {i : ℕ} (m : Mesh p i) (s : ℝ) : ℝ := m.r * (lg p * radixExp p s i)
 
 namespace Digit
 
@@ -35,22 +34,24 @@ variable (D E : Digit p M)
 abbrev prod : Digit p M where
   reg := D.reg.prod E.reg
   primary i := by
-    rintro ⟨x,y⟩
-    obtain ⟨k,hk⟩ := D.primary i x
-    obtain ⟨l,hl⟩ := E.primary i y
-    refine ⟨k+l, Prod.ext ?_ ?_⟩
-    · change p.val^(k+l) • x = 0
+    rintro ⟨x, y⟩
+    obtain ⟨k, hk⟩ := D.primary i x
+    obtain ⟨l, hl⟩ := E.primary i y
+    refine ⟨k + l, Prod.ext ?_ ?_⟩
+    · change p.val ^ (k + l) • x = 0
       rw [pow_add, mul_comm, mul_smul, hk, smul_zero]
-    · change p.val^(k+l) • y = 0
-      rw [pow_add,mul_smul,hl,smul_zero]
+    · change p.val ^ (k + l) • y = 0
+      rw [pow_add, mul_smul, hl, smul_zero]
 
 /-- Raw step data. -/
 abbrev Raw := ∀ (i : ℕ), Mesh p i → Lat p (D.reg i)
 
 /-- Validity: uniformly bounded depth; finitely presented colength. -/
 def Valid (f : D.Raw) : Prop :=
-  ∃ s : ℝ, 0 ≤ s ∧ ∀ᶠ i in limFilter, ∀ m : Mesh p i,
-    shift ⊤ (m.depth s) ≤ f i m ∧ Tight (f i m) ⊤
+  ∃ s : ℝ,
+    0 ≤ s
+      ∧ ∀ᶠ i in limFilter, ∀ m : Mesh p i,
+        shift ⊤ (m.depth s) ≤ f i m ∧ Tight (f i m) ⊤
 
 /-- Model lattice. -/
 structure Pos where
@@ -63,11 +64,11 @@ namespace Pos
 
 def origin : D.Pos where
   val _ _ := ⊤
-  valid := ⟨0, le_rfl, Eventually.of_forall fun _ _ =>
-    ⟨le_top, ⟨_,.refl⟩⟩⟩
+  valid := ⟨0, le_rfl, Eventually.of_forall fun _ _ => ⟨le_top, ⟨_, .refl⟩⟩⟩
 
 /-- Guarded constructor; if invalid, returns origin. -/
-@[no_expose] def of (f : D.Raw) : D.Pos := by
+@[no_expose]
+def of (f : D.Raw) : D.Pos := by
   classical
   exact if h : D.Valid f then ⟨f, h⟩ else origin
 
@@ -76,7 +77,7 @@ lemma val_of {f : D.Raw} (h : D.Valid f) : (of f).val = f := by
 
 /-- Normalized colength at i. -/
 def nlen (x : D.Pos) (i : ℕ) : ℝ :=
-  Mesh.avg (fun m => colength (x.val i m)) / ((n i : ℝ)^2 * M.val i)
+  Mesh.avg (fun m => colength (x.val i m)) / ((n i : ℝ) ^ 2 * M.val i)
 
 /-- PosLat structure data. -/
 instance : PosLat D.Pos where
@@ -96,15 +97,17 @@ lemma le_iff (x y : D.Pos) :
 
 lemma val_bot (i) (m) : (⊥ : D.Pos).val i m = ⊤ := rfl
 
-/-- Preimage on model lattices. Argument D explicit since generally not inferred
-from f. -/
+/--
+Preimage on model lattices. Argument D explicit since generally not inferred
+from f.
+-/
 def pull (D : Digit p M) (f : RHom D.reg E.reg) (x : E.Pos) : D.Pos :=
   of fun i m => (x.val i m).comap (ambMap p (f i))
 
 /-- Product of lattices, defined by preimage. -/
 def prod (x : D.Pos) (y : E.Pos) : (D.prod E).Pos :=
-  pull (D.prod E) (fun i => AddMonoidHom.fst (D.reg i) (E.reg i)) x ⊔
-    pull (D.prod E) (fun i => AddMonoidHom.snd (D.reg i) (E.reg i)) y
+  pull (D.prod E) (fun i => AddMonoidHom.fst (D.reg i) (E.reg i)) x
+    ⊔ pull (D.prod E) (fun i => AddMonoidHom.snd (D.reg i) (E.reg i)) y
 
 end Pos
 end Digit

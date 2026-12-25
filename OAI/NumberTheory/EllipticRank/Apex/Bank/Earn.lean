@@ -1,12 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.API
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Ticket
-public import OAI.NumberTheory.RankCircuits.Virtual.Arena
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -22,15 +20,13 @@ variable {J : Stencil C F G} {L : Desk C I G}
 open Virtual Chip Filter Theater Sheet
 
 variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v : K →+* P}
-variable {W : World S v α} {T : Theater S v α}
+variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
 
-open Topology
-
 /-- Bank for one engine's endpoint prices: send tune error to zero. -/
 lemma earn_literal (good : J.Good) (fit : J.Fits L) (e : Hydro T.E)
-    {ts} (g : Valid T.c ts) (finite : ⊥ < T.cost 0)
+    {ts} (g : XValid T.c ts) (finite : ⊥ < T.cost 0)
     {f : I → α → P} (held : ∀ i, T.c.Holds (S.core 0) (f i))
     (unit : ∀ i k, ‖f i k‖ ≤ 1)
     (q p : ℝ) (eq : T.endpoint ts (Ask J L f) = q) (ep : T.endpoint ts (Full L f) = p) :
@@ -51,13 +47,12 @@ lemma earn_literal (good : J.Good) (fit : J.Fits L) (e : Hydro T.E)
   exact rig.settle a good fit (fun i => sub_nonneg.mpr (gt i).le)
 
 /-- Average over engines. -/
-theorem pool_bank [NumberField K] {B : Config.Costs S K}
-    {p : Nat.Primes} {w : FinEmb K p} (O : Pool B w)
-    (h : ∀ i, Hydro (O.eng i)) : Bank O.arena := by
+theorem pool_bank [NumberField K] {B : XCfg.Costs S K}
+    {p : Nat.Primes} {w : FinEmb K p} (O : XPool B w)
+    (h : ∀ i, Hydro (O.eng i)) : Bank O := by
   refine ⟨?_⟩
   intro C F I G _ J L good fit α _ _ c ts g f held unit
-  change O.price c _ + _ ≤ O.price c _ + _
-  unfold Pool.price
+  unfold XPool.cost
   rw [←O.E.const J.credit,←O.E.const L.cap,←O.E.add,←O.E.add]
   have a := O.info (ask_valid J L held g)
   have b := O.info (full_valid L held g)

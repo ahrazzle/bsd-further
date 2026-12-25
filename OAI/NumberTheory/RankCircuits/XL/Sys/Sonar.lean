@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Current
@@ -5,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Sys.Clapper
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Mist
 public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
 public import OAI.NumberTheory.RankCircuits.XL.Auto.CofreeAPI
+import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 
 @[expose] public section
 noncomputable section
@@ -77,10 +79,10 @@ lemma tr_conj_smul (f g : GQ) (x : b.H) :
   simp only [tr_apply, this, mul_inv_rev, inv_inv, mul_smul, inv_smul_smul, smul_add]
   rw [smul_comm f (chi p g)]
 
-variable [Chebot] [Cofree]
+variable [Chebot]
 
 lemma cofree : CofreeLaws p b.seed.trFr :=
-  Cofree.laws b.odd b.diagnostic
+  Cross.cofree b.odd b.diagnostic
 
 lemma spills (c : Calm p L) : Spills (b.pier L) :=
   fun _ hx => by simpa only [pow_one] using! b.cofree.divisible c.tame 1 hx

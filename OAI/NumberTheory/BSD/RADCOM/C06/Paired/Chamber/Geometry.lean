@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Const
@@ -23,7 +24,7 @@ open Filter Topology Cones
 structure Balance (x y : ℝ) : Prop where
   left : 0 < x
   right : 0 < y
-  add_le_mul : x+y ≤ x*y
+  add_le_mul : x + y ≤ x * y
 
 lemma Balance.harm {x y} (h : Balance x y) : 1 ≤ harm x y :=
   (le_div_iff₀ (add_pos h.left h.right)).mpr (by simpa using h.add_le_mul)

@@ -116,32 +116,6 @@ theorem le_iff (hu : U ≤ X.full) (hv : V ≤ X.full) :
 theorem bot_iff (hu : U ≤ X.full) : U = ⊥ ↔ ∀ i, (R.pt i).cut U = ⊥ := by
   simp only [← le_bot_iff, R.le_iff hu bot_le, Map.cut_bot]
 
-theorem full_iff (hu : U ≤ X.full) :
-    U = X.full ↔ ∀ i, (R.pt i).cut U = ((R.pt i).ob X).full := by
-  constructor
-  · rintro rfl i
-    exact (R.pt i).cut_full (by wt)
-  · intro h
-    exact R.ext_cut hu le_rfl (fun i => (h i).trans ((R.pt i).cut_full (by wt)).symm)
-
-theorem mono_iff (f : R.cat.Arr) : f.Mono ↔ ∀ i, ((R.pt i).arr f).Mono := by
-  unfold Mono
-  rw [R.bot_iff f.ker_le_full]
-  apply forall_congr'
-  intro i
-  rwₒ [Map.cut_ker]
-
-theorem epi_iff (f : R.cat.Arr) : f.Epi ↔ ∀ i, ((R.pt i).arr f).Epi := by
-  unfold Epi
-  rw [R.full_iff f.im_le_full]
-  apply forall_congr'
-  intro i
-  rwₒ [Map.cut_im, Map.tgt_arr]
-
-theorem iso_iff (f : R.cat.Arr) : f.Iso ↔ ∀ i, ((R.pt i).arr f).Iso := by
-  unfold Iso
-  rw [R.mono_iff, R.epi_iff, forall_and]
-
 theorem exists_cut {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
     (hp : P ((R.table X).sub S)) : ∃ U, U ≤ X.full ∧ R.slice U = S := by
   have h := hs.isHom_incl (R.valid X)

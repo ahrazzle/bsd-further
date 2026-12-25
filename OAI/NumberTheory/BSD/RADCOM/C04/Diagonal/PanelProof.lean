@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Panel
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.ArcProof
-import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Forcing
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.SliceCross
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
@@ -59,7 +59,7 @@ lemma vertical {P Q h y δ} (hP : P ∈ E.labels) (hQ : Q ∈ E.labels)
   rw [add_div, mul_div_cancel_left₀ _ ν.ne'] at b
   exact b
 
-lemma anchorProof : I.AnchorLaw := by
+public theorem anchorLaw : I.AnchorLaw := by
   intro P Q h y z z' δ X hP hQ hh hz hδ hz' ht x le p hp F s l rP rQ hl el Z
   have hd : 0 ≤ Z.d := (mul_pos hδ hl).le
   refine (Z.take_mono hd x (I.reg_block hQ z') le).trans ?_
@@ -70,16 +70,12 @@ lemma anchorProof : I.AnchorLaw := by
   exact (Z.take_le_iff hd).mp
     (D.h.contact (D.v.good hp) s rP rQ hl el hδ hz rfl)
 
-lemma cloudProof : I.CloudLaw := by
+public theorem cloudLaw : I.CloudLaw := by
   intro R k P h y z d e hR hP hh _ hz zd dk he ht p hp F s l rR rP hl c
   exact Slice.force_cross _ (mul_pos (hz.trans zd) hl).le
     ((D.v.reg_age hh).sup (D.v.reg hR y)) (D.h.reg R z)
     (fun i => I.reg_vert (hP i)) (fun i => D.h.reg (P i) e)
     (fun i => I.vertical hR (hP i) hh (hz.trans zd) ht hp s rR (rP i) hl (c.one i))
     (fun _ => D.h.interpolate (D.v.good hp) s rR rP hl c hz zd dk he rfl)
-
-public theorem providePanelTheory : PanelTheory where
-  anchor := anchorProof
-  cloud := cloudProof
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Duo.Panel

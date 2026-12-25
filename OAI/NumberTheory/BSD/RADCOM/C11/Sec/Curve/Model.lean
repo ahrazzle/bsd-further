@@ -28,28 +28,26 @@ lemma exists_superset_large {α ι : Type*} [Infinite α] [Finite ι] (S : Finse
   refine ⟨S ∪ T, Finset.subset_union_left, fun i ↦ lt_of_lt_of_le (hT i) ?_⟩
   exact_mod_cast Finset.card_le_card (Finset.subset_union_right (s₁ := S) (s₂ := T))
 
-variable {C : Sheet} [C.Linear KB] {V : C.Ob} {I Λ : Type}
-  (g : Grid V I Λ)
+variable {C : Sheet} [C.Linear KB] {V : C.Ob} {I Λ : Type} (g : Grid V I Λ)
 
 lemma Grid.lane_eq_mask (S : Set Λ) :
     g.lane S = g.mask (Prod.fst ⁻¹' S) := rfl
 
-variable [Fintype I] (A : Atlas I Λ) (x : I → ℤ) (a : I → Γ)
-  {H : Line M} {h : ℤ} [CodeFacts]
+variable [Fintype I] (A : Atlas I Λ) (x : I → ℤ) (a : I → Γ) {H : Line M} {h : ℤ} [CodeFacts]
 
 namespace Atlas
 
-theorem curve_separates (hH : IsTwist H h) {S : Finset Γ} (hS : ∀ i, h + A.width i x < S.card) :
-    Separates (A.curveCode x a H) S :=
-  fun w _ hu ↦ CodeFacts.code_detect (A.curveLine_twist x a hH w) hu (hS w.1)
+theorem curve_separates (hH : IsTwist H h) {S : Finset Γ} (hS : ∀ i, h + A.width i x < S.card)
+    : Separates (A.curveCode x a H) S := fun w _ hu ↦
+  CodeFacts.code_detect (A.curveLine_twist x a hH w) hu (hS w.1)
 
-theorem curve_separable [Finite Λ] (hH : IsTwist H h) :
-    ∃ S, S.Finite ∧ Separates (A.curveCode x a H) S := by
+theorem curve_separable [Finite Λ] (hH : IsTwist H h)
+    : ∃ S, S.Finite ∧ Separates (A.curveCode x a H) S := by
   obtain ⟨S, -, hs⟩ := exists_finset_large (α := Γ) Set.infinite_univ (fun i ↦ h + A.width i x)
   exact ⟨S, S.finite_toSet, A.curve_separates x a hH hs⟩
 
-theorem curve_finrank (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x) (w) :
-    (Module.finrank KB (A.curveCode x a H w) : ℝ) = h + (A.width w.1 x : ℝ) := by
+theorem curve_finrank (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x) (w)
+    : (Module.finrank KB (A.curveCode x a H w) : ℝ) = h + (A.width w.1 x : ℝ) := by
   rw [curveCode, CodeFacts.code_finrank (A.curveLine_twist x a hH w) (hp w.1)]
   exact_mod_cast Int.toNat_of_nonneg (hp w.1).le
 
@@ -62,17 +60,17 @@ variable [C.Reg]
 section
 variable [Finite Λ]
 
-theorem curve_model (hH : IsTwist H h) :
-    (g.curve A x a H).IsModel g.B (g.curveReturn x a) (A.curveCode x a H) := by
+theorem curve_model (hH : IsTwist H h)
+    : (g.curve A x a H).IsModel g.B (g.curveReturn x a) (A.curveCode x a H) := by
   obtain ⟨S, hS, hd⟩ := A.curve_separable x a hH
   exact isModel _ (fun _ ↦ g.σ_unit _) hS hd
 
-theorem curve_detects (hH : IsTwist H h) {S : Finset Γ} (hS : ∀ i, h + A.width i x < S.card) :
-    (g.curve A x a H).Detects S :=
+theorem curve_detects (hH : IsTwist H h) {S : Finset Γ} (hS : ∀ i, h + A.width i x < S.card)
+    : (g.curve A x a H).Detects S :=
   (g.curve_model A x a hH).detects_of_finite S.finite_toSet (A.curve_separates x a hH hS)
 
-theorem curve_detects_of_infinite (hH : IsTwist H h) {S : Set Γ} (hS : S.Infinite) :
-    (g.curve A x a H).Detects S := by
+theorem curve_detects_of_infinite (hH : IsTwist H h) {S : Set Γ} (hS : S.Infinite)
+    : (g.curve A x a H).Detects S := by
   obtain ⟨T, hT, ht⟩ := exists_finset_large hS (fun i ↦ h + A.width i x)
   exact fun _ hy hy' ↦ g.curve_detects A x a hH ht hy (fun t h ↦ hy' t (hT h))
 
@@ -82,19 +80,24 @@ open OAI.NumberTheory.HeckeWeil.AR
 
 variable [Fintype Λ] [C.Length] [C.Complete]
 
-theorem curve_rk (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x) :
-    (g.curve A x a H).obj.rk = ∑ i, (h + (A.width i x : ℝ)) * len (g.lane.cut {i}) := by
+theorem curve_rk (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x)
+    : (g.curve A x a H).obj.rk = ∑ i, (h + (A.width i x : ℝ)) * len (g.lane.cut {i}) := by
   obtain ⟨S, hS, hd⟩ := A.curve_separable x a hH
   exact (g.curve_model A x a hH).rk_obj hS hd _ _ Prod.fst_surjective g.lane_eq_mask
-    (fun i ↦ _) (A.curve_finrank x a hH hp)
+    (fun i ↦ _)
+    (A.curve_finrank x a hH hp)
 
-theorem curve_through_im (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x)
-    {p : V.End} (hc : g.Commutes p) (he : p * p = p) :
-    len ((g.curve A x a H).through p.arr.im) =
-      ∑ i, (h + (A.width i x : ℝ)) * len (p.arr.im ⊓ g.lane.cut {i}) := by
+theorem curve_through_im
+    (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x)
+    {p : V.End} (hc : g.Commutes p) (he : p * p = p)
+    : len ((g.curve A x a H).through p.arr.im)
+      = ∑ i, (h + (A.width i x : ℝ)) * len (p.arr.im ⊓ g.lane.cut {i}) := by
   obtain ⟨S, hS, hd⟩ := A.curve_separable x a hH
   exact (g.curve_model A x a hH).len_through_im hS hd _ _ Prod.fst_surjective g.lane_eq_mask
-    (fun i ↦ _) (A.curve_finrank x a hH hp) hc.B (fun _ ↦ hc.σ _) he
+    (fun i ↦ _)
+    (A.curve_finrank x a hH hp) hc.B
+    (fun _ ↦ hc.σ _)
+    he
 
 end Grid
 end OAI.NumberTheory.BSD.RADCOM.C11

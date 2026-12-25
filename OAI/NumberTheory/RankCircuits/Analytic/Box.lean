@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Hartley
@@ -101,8 +102,7 @@ def approx (c : Arch K → ℝ) : 𝓞 K := (exists_har_close c).choose
 lemma approx_close (c : Arch K → ℝ) (σ) :
     |har σ (approx c) - c σ| ≤ rad K := (exists_har_close c).choose_spec σ
 
-theorem box_finite (c s : Arch K → ℝ) :
-    Set.Finite {x : 𝓞 K | ∀ σ, |har σ x - c σ| ≤ s σ / 2} := by
+theorem box_finite (c s : Arch K → ℝ) : Set.Finite {x : 𝓞 K | ∀ σ, |har σ x - c σ| ≤ s σ / 2} := by
   obtain ⟨b, hb⟩ := (Set.finite_range (fun σ ↦ s σ / 2 + |c σ|)).bddAbove
   have hi : Function.Injective (fun x : 𝓞 K ↦ (x : K)) := Subtype.val_injective
   apply ((Embeddings.finite_of_norm_le K ℂ b).preimage hi.injOn).subset

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Spark
 
@@ -11,8 +12,8 @@ variable {p : Nat.Primes}
 structure Loop (p : Nat.Primes) where
   e : ℕ
   d : ℕ
-  size : e = d * ((p : ℕ)-1)
-  tame : ¬(p : ℕ) ∣ e
+  size : e = d * ((p : ℕ) - 1)
+  tame : ¬ (p : ℕ) ∣ e
 
 namespace Loop
 variable (L : Loop p)
@@ -35,11 +36,11 @@ def H : Subgroup (G p) where
   carrier := {g | g ∈ inertia p ∧ North.tame p L.e g = 0}
   one_mem' := ⟨one_mem _, tame_one _ _⟩
   mul_mem' := by
-    rintro g h ⟨gi,hg⟩ ⟨hi,hh⟩
-    exact ⟨mul_mem gi hi, by rw [tame_mul gi hi,hg,hh,zero_add]⟩
+    rintro g h ⟨gi, hg⟩ ⟨hi, hh⟩
+    exact ⟨mul_mem gi hi, by rw [tame_mul gi hi, hg, hh, zero_add]⟩
   inv_mem' := by
-    rintro g ⟨gi,hg⟩
-    exact ⟨inv_mem gi, by rw [tame_inv gi,hg,neg_zero]⟩
+    rintro g ⟨gi, hg⟩
+    exact ⟨inv_mem gi, by rw [tame_inv gi, hg, neg_zero]⟩
 
 lemma wild_le : wild p ≤ L.H :=
   fun _ hg => ⟨wild_le_inertia p hg, tame_wild hg _⟩
@@ -55,13 +56,13 @@ lemma ω_eq {g : G p} (hg : g ∈ L.H) : ω p g = 1 := by
 
 instance : L.H.Normal where
   conj_mem h hh g := by
-    have hi : g*h*g⁻¹ ∈ inertia p := Subgroup.Normal.conj_mem inferInstance _ hh.1 _
-    refine ⟨hi,?_⟩
-    obtain ⟨x,hx⟩ := exists_radical p L.ne
+    have hi : g * h * g⁻¹ ∈ inertia p := Subgroup.Normal.conj_mem inferInstance _ hh.1 _
+    refine ⟨hi, ?_⟩
+    obtain ⟨x, hx⟩ := exists_radical p L.ne
     have hy : (g⁻¹) x ^ L.e = (p : ℕ) := by rw [← map_pow, hx, map_natCast]
-    rw [tame_eq_iff hi L.tame hx, ZMod.val_zero, pow_zero, one_mul,
-      AlgEquiv.mul_apply, AlgEquiv.mul_apply, tame_action hh.1 L.tame hy, hh.2,
-      ZMod.val_zero, pow_zero, one_mul, ← AlgEquiv.mul_apply, mul_inv_cancel]
+    rw [tame_eq_iff hi L.tame hx, ZMod.val_zero, pow_zero, one_mul, AlgEquiv.mul_apply,
+      AlgEquiv.mul_apply, tame_action hh.1 L.tame hy, hh.2, ZMod.val_zero, pow_zero, one_mul,
+      ← AlgEquiv.mul_apply, mul_inv_cancel]
     rfl
 
 /-- Refine to kill a finite tame action. -/

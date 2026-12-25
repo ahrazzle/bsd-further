@@ -9,7 +9,6 @@ import Mathlib.RingTheory.Localization.BaseChange
 /-! Vector families and linear algebra for their realization. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -35,8 +34,8 @@ structure Vector (M : LinFam Y) (m : Type) : Prop where
   bc : M.Cartesian
   finite {R : Type} [CommRing R] (q : FiberPt Y R) : Module.Finite R (M q)
   proj {R : Type} [CommRing R] (q : FiberPt Y R) : Module.Projective R (M q)
-  free {R : Type} [CommRing R] [IsLocalRing R] (q : FiberPt Y R) :
-    Nonempty (M q ≃ₗ[R] Matrix m Unit R)
+  free {R : Type} [CommRing R] [IsLocalRing R] (q : FiberPt Y R)
+    : Nonempty (M q ≃ₗ[R] Matrix m Unit R)
 
 end LinFam
 
@@ -56,8 +55,9 @@ variable (s : Submonoid R) (P : Type*) [AddCommGroup P] [Module R P]
 
 private def loc : P →ₛₗ[algebraMap R (Localization s)] LocalizedModule s P where
   __ := LocalizedModule.mkLinearMap s P
-  map_smul' r x := (map_smul (LocalizedModule.mkLinearMap s P) r x).trans
-    (algebraMap_smul (Localization s) r _).symm
+  map_smul' r x :=
+    (map_smul (LocalizedModule.mkLinearMap s P) r x).trans
+      (algebraMap_smul (Localization s) r _).symm
 
 private lemma locBC : IsBC (loc s P) := by
   apply IsBC.of_equiv (LocalizedModule.isBaseChange s P).equiv
@@ -119,8 +119,7 @@ end IsBC
 
 namespace Mat
 
-def columnEquiv (m R : Type*) [CommRing R] :
-    Matrix m Unit R ≃ₗ[R] (m → R) where
+def columnEquiv (m R : Type*) [CommRing R] : Matrix m Unit R ≃ₗ[R] (m → R) where
   toFun x i := x i ()
   invFun x := Matrix.of fun i _ => x i
   left_inv _ := rfl

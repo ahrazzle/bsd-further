@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Passive
@@ -11,7 +12,6 @@ open Nat (Primes)
 open Analytic Polynomial IntermediateField
 
 noncomputable abbrev dim (L : Subfield ℂ) := Module.finrank ℚ L
-
 
 lemma adjoin_root (L : Subfield ℂ) [NumberField L] {n : ℕ} (hn : n ≠ 0) {x : ℂ}
     (hx : x^n ∈ L) :
@@ -37,7 +37,8 @@ lemma adjoin_mu (L : Subfield ℂ) [NumberField L] (N : ℕ) [NeZero N] :
   exact ⟨E,hE,le,.of_primitive h hx,d⟩
 
 def view (L : Subfield ℂ) : IntermediateField ℚ ℂ :=
-  L.toIntermediateField (fun q => by rw [eq_ratCast,Rat.cast_def]; exact div_mem (intCast_mem ..) (natCast_mem ..))
+  L.toIntermediateField (fun q => by
+    rw [eq_ratCast, Rat.cast_def]; exact div_mem (intCast_mem ..) (natCast_mem ..))
 
 lemma common (K L : Subfield ℂ) [NumberField K] [NumberField L] :
     ∃ E : Subfield ℂ, NumberField E ∧ K ≤ E ∧ L ≤ E := by
@@ -46,7 +47,6 @@ lemma common (K L : Subfield ℂ) [NumberField K] [NumberField L] :
   have : FiniteDimensional ℚ (view L) := inferInstanceAs (FiniteDimensional ℚ L)
   exact ⟨E.toSubfield, NumberField.of_module_finite ℚ E,
     show view K ≤ E from le_sup_left, show view L ≤ E from le_sup_right⟩
-
 
 lemma field_image (L : Subfield ℂ) [NumberField L] (σ : ℂ →+* ℂ) :
     ∃ E : Subfield ℂ, NumberField E ∧ ∀ x ∈ L, σ x ∈ E := by

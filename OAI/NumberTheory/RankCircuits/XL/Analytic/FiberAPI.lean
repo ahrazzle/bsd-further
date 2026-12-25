@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Wave
@@ -35,8 +36,10 @@ namespace OAI.NumberTheory.RankCircuits.XL.Analytic
 open Auto North
 open Nat (Primes)
 
-/-- Unit horizontally except possibly at cusps, and unit for all
-translates of the Gauss place. -/
+/--
+Unit horizontally except possibly at cusps, and unit for all
+translates of the Gauss place.
+-/
 structure Flake (v : AbsoluteValue ℂ ℝ) (x : X) : Prop where
   horiz (w) (hw : XPlace w) (hc : ¬ Cusp w) : w x = 1
   vert (a : CX) : gaussV v (a • x) = 1
@@ -46,45 +49,59 @@ def column {R : Type*} [CommRing R] (g : GL2 R) (T : R × R) : R × R :=
   (g.a * T.1 + g.b * T.2, g.c * T.1 + g.d * T.2)
 
 /-- A test at the chosen cusp. -/
-structure Riser (v : AbsoluteValue ℂ ℝ) (N : ℕ) (K : Subfield ℂ)
-    (t : X) (w : AbsoluteValue X ℝ) (f R : X) : Prop where
+structure Riser
+    (v : AbsoluteValue ℂ ℝ) (N : ℕ) (K : Subfield ℂ) (t : X) (w : AbsoluteValue X ℝ) (f R : X)
+    : Prop where
   mem : f ∈ fiber N K
   flake : Flake v f
   bounds (u) (hu : XPlace u) (h : u t < 1) : u f ≤ 1 ∧ u R ≤ 1
   good : ∃ c ∈ K, v c = 1 ∧ w (R - constX c) < 1
 
 /-- A packet of cusp tests. -/
-structure Sprue (v : AbsoluteValue ℂ ℝ) (b N : ℕ) [NeZero N]
-    (K : Subfield ℂ) (t : X) (w : AbsoluteValue X ℝ) (k₀ : KA) : Prop where
+structure Sprue
+    (v : AbsoluteValue ℂ ℝ)
+    (b N : ℕ) [NeZero N]
+    (K : Subfield ℂ) (t : X) (w : AbsoluteValue X ℝ) (k₀ : KA)
+    : Prop where
   place : XPlace w
   above : w t < 1
   det : KA.det k₀ = 1
-  test (a : CX) (h : a.base = 1) (k : KA) (ha : a.ga = ig k)
-      (hk : k ∈ (Level.full b).ka) :
-    ∃ f R, R = f ^ (N/b) / t ∧
-      Riser v N K t w f R ∧
-      (1 ≤ w (a • R) → ∃ x, KA.res N (k₀*k*k₀⁻¹) = GL2.upper x)
+  test (a : CX) (h : a.base = 1) (k : KA) (ha : a.ga = ig k) (hk : k ∈ (Level.full b).ka)
+    : ∃ f R,
+      R = f ^ (N / b) / t ∧ Riser v N K t w f R
+        ∧ (1 ≤ w (a • R) → ∃ x, KA.res N (k₀ * k * k₀⁻¹) = GL2.upper x)
 
 class FiberAPI : Prop extends Candles where
-  edge_gauss {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
-      {t} (ht : Edge b t) (a : CX) :
-    gaussV v (a • t) = 1 ∧ ∀ c, 1 ≤ gaussV v (a • t - constX c)
-  cusp_packet {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
-      {N} [NeZero N] (d : b ∣ N) {K} (hK : HasRoots K N) {t} (ht : Edge b t) :
-    ∃ w k₀, Sprue v b N K t w k₀
-
-  tame {b} (hb : Pedestal b) {v q} (hv : Reduces v q)
-      {N} (d : b ∣ N) (hq : ¬ q.val ∣ N) {K} (hK : HasRoots K N)
-      {a : CX} (ha : a.ga ∈ (Level.full b).ga) (h : a.ga ∉ (Level.full N).ga) :
-    ∃ f ∈ fiber N K, a • f ∈ fiber N K ∧ Flake v f ∧ Flake v (a • f - f)
-
-  tooth_action {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b)
-      (n : ℕ) (T) {a : CX} {k} (ha : a.ga = ig k) (hk : k ∈ (Level.full b).ka) :
-    a • tooth b q n T = tooth b q n (column (k q) T)
-  tooth_gauss {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
-      (n : ℕ) (S T) {a : CX} {k} (ha : a.ga = ig k) :
-    gaussV v (a • (tooth b q n S - tooth b q n T)) =
-      v (dew q n (column (k q) (S - T)))
+  edge_gauss
+    {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b) {t} (ht : Edge b t) (a : CX)
+    : gaussV v (a • t) = 1 ∧ ∀ c, 1 ≤ gaussV v (a • t - constX c)
+  cusp_packet
+    {b} (hb : Pedestal b)
+    {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
+    {N} [NeZero N]
+    (d : b ∣ N)
+    {K} (hK : HasRoots K N)
+    {t} (ht : Edge b t)
+    : ∃ w k₀, Sprue v b N K t w k₀
+  tame
+    {b} (hb : Pedestal b)
+    {v q} (hv : Reduces v q)
+    {N} (d : b ∣ N) (hq : ¬ q.val ∣ N)
+    {K} (hK : HasRoots K N)
+    {a : CX} (ha : a.ga ∈ (Level.full b).ga) (h : a.ga ∉ (Level.full N).ga)
+    : ∃ f ∈ fiber N K, a • f ∈ fiber N K ∧ Flake v f ∧ Flake v (a • f - f)
+  tooth_action
+    {b} (hb : Pedestal b)
+    {q : Primes} (hq : ¬ q.val ∣ b)
+    (n : ℕ) (T)
+    {a : CX} {k} (ha : a.ga = ig k) (hk : k ∈ (Level.full b).ka)
+    : a • tooth b q n T = tooth b q n (column (k q) T)
+  tooth_gauss
+    {b} (hb : Pedestal b)
+    {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
+    (n : ℕ) (S T)
+    {a : CX} {k} (ha : a.ga = ig k)
+    : gaussV v (a • (tooth b q n S - tooth b q n T)) = v (dew q n (column (k q) (S - T)))
 
 namespace Flake
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Ticket
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
@@ -21,24 +22,22 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
-lemma Pushes.cheaper [ScoreAPI] [GetsAPI] [WidthAPI]
+lemma Pushes.cheaper
     [Finite R] {g h : Gen K R} {c : ℝ} (p : Pushes C h g c) (na : ¬ C.arch) :
     Cheaper C g h c :=
-  let : C.Full := ⟨fun h => (na h).elim⟩
   (p.gets na).cheaper
 
-lemma Pushes.contract_cheaper [ScoreAPI] [GetsAPI] [WidthAPI]
+lemma Pushes.contract_cheaper
     [Fintype R] [Finite A] {y z : Gen K (R × A)} {c : ℝ}
     (p : Pushes C z y c) (na : ¬ C.arch) (dir : Plane) (J : ℝ) (x : Gen K R) :
     Cheaper C (contract dir J x y) (contract dir J x z) c := by
-  let : C.Full := ⟨fun h => (na h).elim⟩
   simpa using (Cheaper.refl x).contract (p.cheaper na) na dir J
 
 /-- Expose row at zero. -/
-@[instance_reducible] def peel [Finite R] (dir : Plane) (J : ℝ) (x : Gen K R) : Gen K Unit :=
+@[instance_reducible]
+def peel [Finite R] (dir : Plane) (J : ℝ) (x : Gen K R) : Gen K Unit :=
   socket (View.separates_atom 0 _) (x.move (· - J • dir))
 
 lemma peel_ne_iff [Finite R] (dir : Plane) (J : ℝ) (x : Gen K R) :
@@ -84,8 +83,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 lemma Ride.Valid.ticket {r : Ride D K I} {b J t : ℝ}
     (p : r.Valid S b) (hJ : 0 < J) (ht : 0 < t) :
@@ -110,7 +110,7 @@ lemma Caged.peel {u : Ultrafilter I} (p : Caged u x) (dir : Plane) (J : ℝ) :
     Caged u (fun i => Gen.peel dir J (x i)) :=
   (caged_wire K u R 0).prod (p.translate (J • dir))
 
-lemma Hand.val_origin_right [ScoreAPI] (F : Hand s D) (L : Layout τ) (hx : Caged S.u x) (J : ℝ) :
+lemma Hand.val_origin_right (F : Hand s D) (L : Layout τ) (hx : Caged S.u x) (J : ℝ) :
     F.val (D.joint J x (origin K (fun i => R i × D.Let L))) =
       s.ask (fun i => Gen.peel D.dir J (x i)) + ↑(F.tax L) := by
   rw [← F.val_tax, ← F.val_attach (hx.peel ..) (caged_idCard ..)]
@@ -131,12 +131,9 @@ lemma Valid.card_live (p : t.Valid S b) : Live S.u t.card := by
   obtain ⟨c,hc⟩ := exists_gt b
   exact ((p.close c hc).and p.live).mono fun _ hi => hi.1.fwd.contract_ne _ _ hi.2
 
-def peel (t : Ticket D K I) : I → Gen K Unit :=
-  fun i => Gen.peel D.dir t.H (t.x i)
+def peel (t : Ticket D K I) : I → Gen K Unit := fun i => Gen.peel D.dir t.H (t.x i)
 
 lemma Valid.peel_caged (p : t.Valid S b) : Caged S.u t.peel := p.caged.peel ..
-
-variable [ScoreAPI]
 
 lemma Valid.ask_peel (p : t.Valid S b) (s : Spec S) :
     s.ask t.peel = ↑(t.baseCash s) :=
@@ -148,8 +145,6 @@ lemma Valid.val_origin (p : t.Valid S b) (F : Hand s D) :
       ↑(t.baseCash s) + ↑(F.tax t.L) := by
   rw [← p.ask_peel]
   exact F.val_origin_right _ p.caged _
-
-variable [GetsAPI] [WidthAPI]
 
 lemma Valid.bound (p : t.Valid S b) (F : Hand s D) :
     |F.cash t.card - t.baseCash s - F.tax t.L| ≤ Money.cast s.u b := by

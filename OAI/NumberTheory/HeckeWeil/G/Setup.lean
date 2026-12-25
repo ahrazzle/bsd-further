@@ -65,9 +65,4 @@ structure Setup where
   h : HeightFn (beam.bare pos)
   isHeight : IsHeight (beam.bare pos) h
 
-@[implicit_reducible] def Setup.stage (s : Setup X Y ν) : Stage ν where
-  toBare := s.beam.bare s.pos
-  h := s.h
-  isHeight := s.isHeight
-
 end OAI.NumberTheory.HeckeWeil.G

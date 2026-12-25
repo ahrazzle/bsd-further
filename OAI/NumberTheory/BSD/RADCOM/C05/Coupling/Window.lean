@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Cells
 
@@ -20,8 +21,7 @@ def scale : ℝ := (w.F.card : ℝ)⁻¹
 theorem pos : 0 < w.scale := inv_pos.mpr (by exact_mod_cast w.ne.card_pos)
 
 open scoped Classical in
-def loss (H : HMat ℕ) : ℝ :=
-  (w.F.filter fun i => i + H ∉ w.F).card * w.scale
+def loss (H : HMat ℕ) : ℝ := (w.F.filter fun i => i + H ∉ w.F).card * w.scale
 
 end Window
 end OAI.NumberTheory.BSD.RADCOM.C05.PairData

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Batch
@@ -81,9 +82,6 @@ lemma Good.test (hx : T.Good p η c x) (hs : T.Sound)
       (Finset.sup'_le _ _ fun k _ => by rw [endpoint,h,hs.hit_empty,run_one])
   simpa using (hx.pass c (.refl _) h).bnd zero_lt_one (by simpa) (by simpa)
 
-lemma temp_half (p) : 1/2 ≤ temp p := by money
-lemma temp_le (p) : temp p ≤ 1 := by money
-
 namespace Context
 
 variable {g : T.Context p η}
@@ -105,15 +103,48 @@ lemma Batch.test (hx : g.Batch A c x)
     refine (mul_le_mul_of_nonneg_right (add_le_add ((T.dist_root_le ..).trans k)
       ((T.join_dist ..).trans h)) (exp_pos _).le).trans ?_
     rw [← two_mul]
-    money
+    -- `exp (P^105) · dust · exp (P^4000) = exp (P^105 + P^4000 - P^5000) ≤ exp (-P) ≤ 1 / P^1001`,
+    -- since `P^105 + P^4000 + P ≤ 3 P^4999 ≤ P^5000`; then `6 P^1000 ≤ P^1001`
+    have hs : p.P ^ 105 + p.P ^ 4000 + p.P ^ 1 ≤ p.P ^ 5000 := by
+      have h₁ := pow_le_pow_right₀ p.one_lt_P.le (show 105 ≤ 4999 by norm_num)
+      have h₂ := pow_le_pow_right₀ p.one_lt_P.le (show 4000 ≤ 4999 by norm_num)
+      have h₃ := pow_le_pow_right₀ p.one_lt_P.le (show 1 ≤ 4999 by norm_num)
+      have h₄ := p.mul_P_pow_le (c := 3) (a := 4999) (b := 5000) (by norm_num) (by norm_num)
+      linear_combination h₁ + h₂ + h₃ + h₄
+    have hE : exp (p.P ^ 105) * dust p * exp (p.P ^ 4000) ≤ 1 / p.P ^ 1001 :=
+      calc exp (p.P ^ 105) * dust p * exp (p.P ^ 4000)
+          = exp (-(p.P ^ 5000 - p.P ^ 105 - p.P ^ 4000)) := by
+            rw [dust, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
+        _ ≤ exp (-p.P) := Real.exp_le_exp.mpr (by linear_combination hs)
+        _ = 1 / exp p.P := by rw [Real.exp_neg, one_div]
+        _ ≤ 1 / p.P ^ 1001 :=
+            one_div_le_one_div_of_le (pow_pos p.P_pos _) (p.P_pow_le_exp (by norm_num))
+    calc 2 * (exp (p.P ^ 105) * (3 * dust p * p.P ^ 1000)) * exp (p.P ^ 4000)
+        = 6 * p.P ^ 1000 * (exp (p.P ^ 105) * dust p * exp (p.P ^ 4000)) := by ring
+      _ ≤ 6 * p.P ^ 1000 * (1 / p.P ^ 1001) :=
+          mul_le_mul_of_nonneg_left hE (mul_pos (by norm_num) (pow_pos p.P_pos _)).le
+      _ = 6 * p.P ^ 1000 / p.P ^ 1001 := by ring
+      _ ≤ 1 := by
+        rw [div_le_iff₀ (pow_pos p.P_pos _), one_mul]
+        exact p.mul_P_pow_le (by norm_num) (by norm_num)
   · rw [Nat.card_eq_fintype_card]
     have r := (half_pos (temp_pos p)).le
     refine (add_le_add (mul_le_mul_of_nonneg_left hv (by norm_num))
       (mul_le_mul_of_nonneg_left g.card.2 r)).trans ?_
     refine le_add_of_nonneg_of_le (add_nonneg (div_nonneg c.v_nonneg (by norm_num)) p.P_pos.le) ?_
-    money
+    -- `temp / 2 ≥ 1/4` and `40 P^2000 + P^105 ≤ 41 P^2000 ≤ P^4000`
+    have h₁ := pow_le_pow_right₀ p.one_lt_P.le (show 105 ≤ 2000 by norm_num)
+    have h₂ := p.mul_P_pow_le (c := 41) (a := 2000) (b := 4000) (by norm_num) (by norm_num)
+    have h₃ := pow_le_pow_right₀ p.one_lt_P.le (show 105 ≤ 4000 by norm_num)
+    have h₄ := mul_le_mul_of_nonneg_right (temp_half p) (sub_nonneg.mpr h₃)
+    linear_combination (1 / 2 : ℝ) * h₄ + (1 / 4 : ℝ) * h₁ + (1 / 4 : ℝ) * h₂
 
 variable {V W : ℝ} {X Y : Option ι → F L}
+
+/-- `δ = 1 / P^3000` absorbs any power `P^k` with `k ≤ 3000`. -/
+lemma δ_mul_P_pow_le (p : Param) {k : ℕ} (hk : k ≤ 3000) : δ p * p.P ^ k ≤ 1 := by
+  rw [δ, one_div_mul_eq_div, div_le_iff₀ (pow_pos p.P_pos _), one_mul]
+  exact pow_le_pow_right₀ p.one_lt_P.le hk
 
 /-- Thermal admissibility invariant on slot pool A. -/
 structure Cluster (g : T.Context p η) (A : Set ℕ) (V : ℝ) (X : Option ι → F L) : Prop where
@@ -189,9 +220,12 @@ lemma Cluster.witness (hX : g.Cluster A V X) (hv : V ≤ p.P^2000) :
   apply m.weaken
   have h₁ := mul_le_mul_of_nonneg_left hv (δ_pos p).le
   have h₂ := mul_le_mul_of_nonneg_left g.card.2 (δ_pos p).le
-  have a : δ p * p.P^2000 ≤ 1 := by money
-  have b : δ p * p.P^105 ≤ 1 := by money
-  have c : p.P + 5 ≤ p.P^2 := by money
+  -- `δ = 1 / P^3000` absorbs `P^2000` and `P^105`; `P + 5 ≤ 6P ≤ P^2`
+  have a := δ_mul_P_pow_le p (k := 2000) (by norm_num)
+  have b := δ_mul_P_pow_le p (k := 105) (by norm_num)
+  have c : p.P + 5 ≤ p.P ^ 2 := by
+    have h := p.mul_P_pow_le (c := 6) (a := 1) (b := 2) (by norm_num) (by norm_num)
+    linear_combination h + 5 * p.one_lt_P.le
   linear_combination 2 * h₁ + h₂ + 2 * a + b + c
 
 end Context

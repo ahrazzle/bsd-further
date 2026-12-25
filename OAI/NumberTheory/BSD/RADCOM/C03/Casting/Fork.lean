@@ -33,8 +33,7 @@ def side (ι κ : Type) : Bool → Type
   | false => ι
   | true => κ
 
-def both {M : Bool → Sort*} (x : M false) (y : M true) (b) : M b :=
-  Bool.rec x y b
+def both {M : Bool → Sort*} (x : M false) (y : M true) (b) : M b := Bool.rec x y b
 
 instance [Fintype ι] [Fintype κ] : ∀ b, Fintype (side ι κ b) :=
   both (inferInstanceAs (Fintype ι)) (inferInstanceAs (Fintype κ))
@@ -80,18 +79,15 @@ end Fork
 
 open Fork
 variable {P : Type} {ν : P → ℝ} {S : Stage ν} {A : S.F}
-variable [Fintype ι] [Fintype κ] [Fintype τ]
-  {l : ι → τ} {r : κ → τ} (h : Fork l r)
+variable [Fintype ι] [Fintype κ] [Fintype τ] {l : ι → τ} {r : κ → τ} (h : Fork l r)
 
 namespace Dye
 
-def sides (a : Dye S A ι) (b : Dye S A κ) : ∀ i, Dye S A (side ι κ i) :=
-  both a b
+def sides (a : Dye S A ι) (b : Dye S A κ) : ∀ i, Dye S A (side ι κ i) := both a b
 
 variable [∀ v, Polished (S.Y v)]
 
-def pair (h : Fork l r) (a : Dye S A ι) (b : Dye S A κ) : Dye S A τ :=
-  pack h.divides (sides a b)
+def pair (h : Fork l r) (a : Dye S A ι) (b : Dye S A κ) : Dye S A τ := pack h.divides (sides a b)
 
 lemma pair_left (a : Dye S A ι) (b : Dye S A κ) :
     Part l a (pair h a b) := part_pack h.divides (sides a b) false
@@ -131,8 +127,7 @@ end Dye
 namespace Chip
 open Wire
 
-def sides (x : Chip S A ι) (y : Chip S A κ) : ∀ i, Chip S A (side ι κ i) :=
-  both x y
+def sides (x : Chip S A ι) (y : Chip S A κ) : ∀ i, Chip S A (side ι κ i) := both x y
 
 variable [Polished S.X] [Cell.ExactTheory]
 
@@ -152,8 +147,7 @@ lemma pack_finite {D : Type*} [Fintype D] {I : D → Type} [∀ p, Fintype (I p)
     exact Finset.le_sup (f := fun p => map (fwd A (e p)) (x p))
       ((he.mem_live p).mpr hp)
 
-def pair (h : Fork l r) (x : Chip S A ι) (y : Chip S A κ) : Chip S A τ :=
-  pack h.divides (sides x y)
+def pair (h : Fork l r) (x : Chip S A ι) (y : Chip S A κ) : Chip S A τ := pack h.divides (sides x y)
 
 lemma part_pair (x : Chip S A ι) (y : Chip S A κ) (b) :
     Part (ends l r b) (sides x y b) (pair h x y) :=

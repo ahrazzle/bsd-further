@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Decision
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Quality
@@ -15,7 +16,7 @@ open Split Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
 
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle]
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 variable {K L : Type} [MetricSpace K] [Group K] [Fintype L]
   {g : Grid K} {t : Tune g L}

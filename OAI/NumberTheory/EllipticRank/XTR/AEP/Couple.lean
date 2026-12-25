@@ -18,8 +18,7 @@ variable {P A B C D : Type} [Finite P] [Nonempty P]
 def miss (x y : P → A) := (unif P).event (fun p => x p ≠ y p)
 
 /-- x is approximately a function of y. -/
-def Costs (x : P → A) (y : P → B) (ε : ℝ) :=
-  ∃ f : B → A, miss x (f ∘ y) ≤ ε
+def Costs (x : P → A) (y : P → B) (ε : ℝ) := ∃ f : B → A, miss x (f ∘ y) ≤ ε
 
 section
 variable (x y z : P → A)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Trace
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Loss
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Crossing
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Material
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -15,8 +15,7 @@ open Tape (limFilter PosLat)
 
 variable {p : Nat.Primes} {M : Tape.WeightPlan} {G : Digit p M}
 
-structure Specimen (a : G.Pos) (n : ℕ) (l : Piece p (G.reg n))
-    (e : ℝ → ℝ) (C : ℝ) : Prop where
+structure Specimen (a : G.Pos) (n : ℕ) (l : Piece p (G.reg n)) (e : ℝ → ℝ) (C : ℝ) : Prop where
   good : Piece.Good (Tape.n n * C) l
   trace {r} : r ∈ dial p → Trace (l.eval r) (a.val n (Mesh.snap p n r)) (e r)
 
@@ -29,11 +28,9 @@ structure Draws (a : G.Pos) (l : Roll G) (e : ℕ → ℝ → ℝ) (C : ℝ) : P
 
 structure Sketch (D : TPM.Deck E) (a : G.Pos) (x : Vox p (labels G.reg)) : Prop where
   close : x.Close
-  has : ∃ l e C, Draws a l e C ∧
-    ∀ᶠ n in limFilter, ∀ ι q, x.bill D n ι q = (l n).ticket D ι q
+  has : ∃ l e C, Draws a l e C ∧ ∀ᶠ n in limFilter, ∀ ι q, x.bill D n ι q = (l n).ticket D ι q
 
-def sketch (D : TPM.Deck E) (M : Tape.WeightPlan) (p : Nat.Primes) : Draft M p :=
-  fun _ => Sketch D
+def sketch (D : TPM.Deck E) (M : Tape.WeightPlan) (p : Nat.Primes) : Draft M p := fun _ => Sketch D
 
 lemma tendsto_weight (G : Digit p M) :
     Tendsto (fun n => weight p (G.reg n) / ((Tape.n n : ℝ) * M.val n))

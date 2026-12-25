@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Collision.Venue
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Pas Tally
@@ -37,7 +37,7 @@ lemma mul {a : G.R} (m : a ≼ 1) : Track (fun j => a * x j) := by
   have lx := p.reg
   refine ⟨by legal,?_⟩
   rw [rexpect,reval_mul _ _ p.rail,← rexpect]
-  trop +ring only [m,p.fold,a * (x (iid S) - rexpect (HDist.unif S) (fun i => x (iconst _ i)))]
+  trop only [m,p.fold,a * (x (iid S) - rexpect (HDist.unif S) (fun i => x (iconst _ i)))]
 
 variable (q : Track y)
 include q

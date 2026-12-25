@@ -1,13 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Kite
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthDefs
 
 /-!
-# Three-point estimate interface
+# Families of kites for the three-point estimate
 
 For a family of kites over boxes with subdivision and prefix
-compatibility, all moving packet rectangles are light.
+compatibility, all moving packet rectangles are light. This is
+`Series.light`, proved in `Subdivide`.
 -/
 
 public noncomputable section
@@ -30,10 +32,5 @@ structure Series (K : Box → Kite W E) (Ps : GoodSet) (a : ℝ) : Prop where
         (∀ X, X ≤ (K B).gen.full → (∀ i, X ≤ (W.η.arr (f i)).ker) → X = ⊥) ∧
         ∀ i, ∀ P ∈ E.labels, ∀ y,
           (W.η.arr (f i)).map ((K B).pkt P y) ≤ (K (A i)).pkt P y
-
-
-class ThreePoint : Prop where
-  light {W : Coh} [W.Zonal] {E K Ps a} : Series (W := W) (E := E) K Ps a →
-    ∀ B, (K B).Light B a
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

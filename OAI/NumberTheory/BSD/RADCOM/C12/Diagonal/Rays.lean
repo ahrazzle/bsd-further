@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Semi
 
-
 /-! # Change of curve, special rays -/
 
 set_option linter.unusedSectionVars false
@@ -14,9 +13,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {u : HMat ℕ} {c t : ℚ}
 open QMat hiding mul_one one_mul
@@ -78,11 +77,9 @@ abbrev axis (i : ℕ) : HMat ℕ := HMat.diagId {i}
 lemma axis_width {S : Finset ℕ} {i : ℕ} (h : i ∈ S) : (axis i).Width S :=
   (HMat.Width.diagId _).mono (Finset.singleton_subset_iff.mpr h)
 
-def base (u : HMat ℕ) (c : ℚ) : HMat ℕ :=
-  u + c • (axis l.e.b - axis l.e.a)
+def base (u : HMat ℕ) (c : ℚ) : HMat ℕ := u + c • (axis l.e.b - axis l.e.a)
 
-def point (u : HMat ℕ) (c t : ℚ) : HMat ℕ :=
-  l.base u c + t • l.D
+def point (u : HMat ℕ) (c t : ℚ) : HMat ℕ := l.base u c + t • l.D
 
 lemma shift_point (u : HMat ℕ) (c t : ℚ) :
     l.point u c t + l.D = l.point u c (t+1) := by
@@ -95,7 +92,7 @@ lemma width (hu : u ∈ l.F.dom) (c t : ℚ) : (l.point u c t).Width l.P.supp :=
 
 private def shrink (u : HMat ℕ) (d : ℚ) := u - d • axis l.i
 
-private def test (c d : ℚ) := (d/2-c) • axis l.e.a + c • axis l.e.b
+private def test (c d : ℚ) := (d / 2 - c) • axis l.e.a + c • axis l.e.b
 
 private lemma shrink_mem (hu : u ∈ l.F.dom) (d : ℚ) : l.shrink u d ∈ l.F.dom :=
   l.based.mem ((l.based.width hu).sub ((axis_width l.hi).rat_smul _))

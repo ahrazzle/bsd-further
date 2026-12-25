@@ -1,11 +1,34 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Mount
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Support
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
+import OAI.NumberTheory.RankCircuits.DeskTheory.Gaussian
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+lemma rangeLog_comp (f : α → β) {g : Ω → α} (hg : Function.Surjective g) :
+    rangeLog (f ∘ g) = rangeLog f := by
+  unfold rangeLog
+  rw [Set.range_comp,hg.range_eq,Set.image_univ]
+
+@[reducible] def flavor : Option (FinPlace K) → Flavor K
+  | none => .cold
+  | some v => .fin v
+
+omit [NumberField K] in
+lemma flavor_na (v : Option (FinPlace K)) : (flavor v).NA := by cases v <;> constructor
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Fresh -/
 
@@ -29,10 +52,20 @@ def germ (C : Costs S K) (α : Type) : XReel C α α :=
 
 variable [Finite α] [Nonempty α]
 
+private lemma width_one (u : FloorSpace ℝ) : gwidth {u} = 0 := by
+  classical
+  simpa using Gaussian.width_pair u u
+
+private lemma unit_dist : dist (Scene.xy 1 (0 : ℝ)) 0 = 1 := by
+  simp [Scene.xy]
+
+private lemma unit_ne : Scene.xy 1 (0 : ℝ) ≠ 0 :=
+  dist_pos.mp (by rw [unit_dist]; exact zero_lt_one)
+
 lemma cost_full (C : Costs S K) (v : Flavor K) (p : S.Site) :
     C.cost v (record p (@id α)) = 0 := by
-  have h := C.pair v α (Scene.Step.refl p)
-  rwa [C.free v valid_id holds_record, zero_mul] at h
+  obtain ⟨a,u,rfl⟩ := Scene.exists_site p
+  simpa [width_one] using C.diag v α a (Finset.singleton_nonempty u)
 
 lemma germ_bill (s) (v : Flavor K) : ((germ C α).shot s).bill v = 0 := by
   rw [XShot.bill, germ_cfg, germ_q, sub_zero]
@@ -63,9 +96,13 @@ lemma germ_base (v : Flavor K) : (germ C α).price v 0 = 0 := by
   exact cost_full ..
 
 lemma germ_e : (germ C α).e = Real.log (Nat.card α) := by
-  have step : Scene.Step (S.core 0) (S.core 1) 1 := by
-    simpa using Scene.Step.core (S := S) 0 1
-  rw [e,H,germ_price _ good_sendX,C.pair _ α step,one_mul]
+  classical
+  let a : S.Apt ℝ := Classical.ofNonempty
+  have h := C.diag .cold α a (Finset.insert_nonempty (0 : FloorSpace ℝ) {Scene.xy 1 0})
+  rw [Finset.sum_pair unit_ne.symm, Gaussian.width_pair, dist_comm, unit_dist,
+    one_mul, a.site_zero, a.site_xy_zero] at h
+  rw [e,H,germ_price _ good_sendX]
+  exact h
 
 def fresh (C : Costs S K) (α : Type) [Finite α] [Nonempty α] := (germ C α).promote
 
@@ -145,9 +182,14 @@ lemma XReel.Stock.size [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} (hx : x.Sto
   apply le_of_tendsto_of_tendsto (hx.roll.tendsto _ good_sendX)
     ((hx.roll.tendsto_base _).add_const _)
   filter_upwards [Clock.eventually_ge 0] with s hs
-  have p := C.move .cold (Scene.Step.core 0 1)
-    ((hx.valid hs).record (f := f ∘ x.port))
-  rw [rangeLog_comp f hx.onto, Scene.core_zero, C.free _ (hx.valid hs) ((hx.ported hs).comp f)] at p
+  classical
+  let a : S.Apt ℝ := Classical.ofNonempty
+  have p := C.copy (v := .cold) .cold (hx.valid hs) a (Finset.singleton_nonempty 0)
+    (Finset.subset_insert (Scene.xy 1 0) _) (f := f ∘ x.port)
+    (by simpa using (hx.ported hs).comp f)
+  rw [Finset.sum_pair unit_ne, Gaussian.width_pair, unit_dist, width_one,
+    sub_zero, one_mul, rangeLog_comp f hx.onto, a.site_zero, a.site_xy_zero, ← add_assoc,
+    C.free _ ((hx.valid hs).add good_record) ((hx.ported hs).comp f).add] at p
   rw [XShot.bill, trial_cfg, pull_sendX, trial_q, XShot.bill, sub_add_eq_add_sub]
   exact sub_le_sub (by simpa using p) le_rfl
 
@@ -471,7 +513,6 @@ def setup (k : XKit C) : Setup K S where
   liquid x t := x.ready.liquid (fun w => manifestX S K (t w))
   cost v _ _ _ x _ e s t := (k.lab v).pay
     ((XReel.pi fun i => (x i).reel.placeAt (s i)).rename e (.refl _)) t
-  ray x := x.reel.ray
   world := k.world
 
 abbrev flow (k : XKit C) := k.setup.flow

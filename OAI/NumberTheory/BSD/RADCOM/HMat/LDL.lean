@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Ordered LDL
@@ -97,7 +97,13 @@ theorem peel_quad (h : 0 ≤ A) (i) (x : QCol ι) :
     ext1
     simp [QMat.one_apply]
     exact pivotRow_self ..
-  hmat [smul_pivotRow h i, QMat.adj_unitCol i, e]
+  have h1 : QMat.unitRow i * A.mat = A.diagonal i • A.pivotRow i := (smul_pivotRow h i).symm
+  have h2 : A.mat * QMat.unitCol i = A.diagonal i • (A.pivotRow i).adj := by
+    simpa [qmat_simp, QMat.adj_unitCol] using congrArg QMat.adj h1
+  have e' : QMat.unitRow i * (A.pivotRow i).adj = 1 := by
+    simpa [qmat_simp, QMat.adj_unitCol] using congrArg QMat.adj e
+  simp only [qmat_simp, QMat.adj_unitCol, QMat.mul_assoc, QMat.mul_assoc_of_eq h1,
+    QMat.mul_assoc_of_eq h2, QMat.mul_assoc_of_eq e']
 
 theorem peel_nonneg (h : 0 ≤ A) (i) : 0 ≤ A.peel i := by
   refine nonneg_iff.mpr fun x => ?_

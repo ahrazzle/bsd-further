@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 
@@ -19,10 +20,6 @@ theorem lower_add : (W+V).lower n = W.lower n + V.lower n :=
 theorem lower_nsmul : (k • W).lower n = k • W.lower n :=
   smul_comm ..
 
-theorem lower_pull (B : QMat ι κ) :
-    (W.pull B).lower n = (W.lower n).pull B :=
-  by apply HMat.ext; simp [lower]
-
 theorem lower_mul : W.lower (n*k) = (W.lower n).lower k := by
   simp only [lower, Nat.cast_mul, mul_pow, mul_inv_rev, mul_smul]
 
@@ -39,11 +36,6 @@ variable {W} {g : Prop} {c : ι → Color}
 
 theorem Standard.raise (h : (W.lower n).Standard g c) (hn : 0 < n) :
     W.Standard g c := by
-  rw [← W.sq_lower hn]
-  exact h.nsmul _
-
-theorem Doubled.raise (h : (W.lower n).Doubled g c) (hn : 0 < n) :
-    W.Doubled g c := by
   rw [← W.sq_lower hn]
   exact h.nsmul _
 

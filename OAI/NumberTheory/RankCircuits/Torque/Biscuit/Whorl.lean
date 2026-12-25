@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,11 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
-set_option synthInstance.maxSize 4096
 
 namespace Ink
 
-variable [PlaceAPI] {z : Archive} {F : Cab z} {ε : ℝˢ} {s : Slot}
+variable {z : Archive} {F : Cab z} {ε : ℝˢ} {s : Slot}
   {m : ℕˢ} {D : Rotor z.Spect m}
 
 namespace Oven
@@ -23,7 +23,6 @@ variable (e : Oven ε s)
 include e
 
 section
-omit [PlaceAPI]
 
 lemma via_ramp {P : zMat z.Spect} (l : LoadsMat P) :
     (z.main.rampX s).Via ((z.helm s).seat P) (z.main.rampX s) :=

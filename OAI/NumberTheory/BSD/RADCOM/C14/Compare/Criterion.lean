@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Bands
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Catch
@@ -103,17 +104,15 @@ public theorem map {q h A B} (dn : P.D.Down q h A B) :
   rw [← Arr.ker_comp (by rw [P.D.tgt_cross, ((W.place q).bredArr_on h (K.on B)).src]),
     K.down dn]
 
-private theorem bound [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
+private theorem atThreshold [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
     (a : Positive A) (b : W.Neutral B) (hf : f :ₒ A.back ⟶ B.back)
     (hs : len (W.Harr f).ker ≤ 0.0012 * W.r A)
     {ρ : ℝ} (hp : 0 < ρ) :
-    ∀ᶠ q : Nat.Primes in cofinite,
+    ∀ q : Nat.Primes,
+      W.cost A (W.H A).full - W.cost A (W.Harr f).ker ≤
+        (ρ * logPrime q) * (0.0001 * W.r A) →
       len ((W.place q).bredArr (ρ * logPrime q) f).ker ≤ 0.0013 := by
-  let c := W.cost A (W.H A).full - W.cost A (W.Harr f).ker
-  have lim : Tendsto (fun q => (ρ * logPrime q) * (0.0001 * W.r A)) cofinite atTop :=
-    (tendsto_logPrime.const_mul_atTop hp).atTop_mul_const
-      (mul_pos (by norm_num) a.pos)
-  filter_upwards [lim.eventually (eventually_ge_atTop c)] with q hq
+  intro q hq
   have hh := mul_pos hp (logPrime_pos q)
   have n := Drum.normal (W := W) q
   have l := a.bred n hh
@@ -125,9 +124,20 @@ private theorem bound [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
     (by rwa [(W.place q).bar_full hh.le a.bundle]) le_rfl
   rw [inf_eq_right.mpr (by rw [← (W.Harr_on hf).src]; exact Arr.ker_le_full _)] at g
   rw [l.len_eq le, div_le_iff₀ l.bmass_pos, n.bmass_bred hh.le a.bundle]
-  change c ≤ _ at hq
-  dsimp only [c] at hq
   linarith only [mul_le_mul_of_nonneg_left hs hh.le,g,hq]
+
+private theorem bound [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
+    (a : Positive A) (b : W.Neutral B) (hf : f :ₒ A.back ⟶ B.back)
+    (hs : len (W.Harr f).ker ≤ 0.0012 * W.r A)
+    {ρ : ℝ} (hp : 0 < ρ) :
+    ∀ᶠ q : Nat.Primes in cofinite,
+      len ((W.place q).bredArr (ρ * logPrime q) f).ker ≤ 0.0013 := by
+  let c := W.cost A (W.H A).full - W.cost A (W.Harr f).ker
+  have lim : Tendsto (fun q => (ρ * logPrime q) * (0.0001 * W.r A)) cofinite atTop :=
+    (tendsto_logPrime.const_mul_atTop hp).atTop_mul_const
+      (mul_pos (by norm_num) a.pos)
+  filter_upwards [lim.eventually (eventually_ge_atTop c)] with q hq
+  exact atThreshold a b hf hs hp q hq
 
 public theorem eventually [BackLocal] {B} (a : Positive (P.D.S B (width d)))
     (h : B.mass ≤ width d) {ρ : ℝ} (hp : 0 < ρ) :
@@ -140,5 +150,24 @@ omit [BackAPI] in
 public theorem Trim.positive {n B} (t : Trim P.D d n B) (g : P.Good 1) :
     Positive (P.D.S B (width d)) :=
   ⟨g.drum.bundle_S .., by rw [g.drum.rank_S]; exact mul_pos g.drum.pos (B.mass_pos.mpr t.pos)⟩
+
+/-- A single prime works for all trimmed boxes up to an explicit frequency. -/
+public theorem Criterion.inWindow [BackLocal] [DrumAPI] {n ρ : ℝ} {B : Box}
+    (K : Criterion P d) (g : P.Good 1)
+    (l : Large C d) (t : Trim P.D d n B) (hp : 0 < ρ) (q : Nat.Primes)
+    (hq : 9001 * d * n ≤ ρ * logPrime q) :
+    len (K.cut q (ρ * logPrime q) B) ≤ 0.0013 := by
+  have a := t.positive g
+  apply Criterion.atThreshold a K.neutral (K.on B) (K.small t.small) hp q
+  -- Dropping the nonnegative kernel cost leaves only the full cost.
+  have hk := g.drum.cost_nonneg t.small (a.bundle.regular_ker (K.on B).src)
+  rw [a.bundle.cost_full]
+  refine (sub_le_self _ hk).trans (t.full.trans ?_)
+  rw [← mul_assoc (ρ * logPrime q)]
+  apply mul_le_mul_of_nonneg_right _ a.pos.le
+  unfold price width
+  have hn := t.toThin.npos
+  -- 9001 leaves room for the small extra term in the full cost.
+  linarith only [hq, hn, mul_pos l.pos hn]
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

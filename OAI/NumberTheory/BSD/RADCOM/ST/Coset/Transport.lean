@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Form
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
@@ -29,7 +30,7 @@ private lemma Integral.loc_cross {m : Set (Z G)} (i : Integral F m) (h : F.Valid
   rw [l, l]
   exact h.rf.cross_nat hp hd hc h.rf hf w
 
-variable [EvalTheory] [LocalTheory]
+variable [EvalTheory]
   {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
   {p} (hp : p ∈ S) (ω : (W.place p).Ev)
 include h

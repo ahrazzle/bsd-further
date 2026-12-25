@@ -18,7 +18,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run)
 
@@ -121,8 +120,6 @@ omit l
 /-- Expected gain conditioned on engagement with j (unnormalized). -/
 def gain (i j p x y) := q.game.avg fun e =>
   if q.game.active j e then u.capture i p e y - u.capture i p e x else 0
-
-@[legal] theorem legal_gain : Legal u.gain := by unfold gain; legal
 
 include l
 

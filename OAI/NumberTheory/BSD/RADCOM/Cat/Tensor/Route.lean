@@ -220,6 +220,10 @@ theorem Route.substitute (r : Route X l k f) (m : ι → List κ)
   | mul _ _ h g => rw [List.flatMap_append, List.flatMap_append]; exact h.mul g
   | comp _ _ h g => exact h.comp g
 
+theorem Route.flatMap {m : ι → List κ} (r : Route (fun i => (m i).ten Z) l k f) :
+    Route Z (l.flatMap m) (k.flatMap m) f :=
+  r.substitute m (fun _ _ => rfl)
+
 theorem Route.rename (r : Route X l k f) (e : ι → κ)
     (hx : ∀ i ∈ l, X i = Z (e i)) :
     Route Z (l.map e) (k.map e) f := by

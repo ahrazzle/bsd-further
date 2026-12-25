@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeTheory
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Ops
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.HereComp
@@ -16,7 +17,7 @@ open Sheet Coh
 set_option linter.unusedSectionVars false
 
 section
-variable [BareTheory.{1}] [ChartTheory] [UPTheory]
+variable [UPTheory]
 variable {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
 variable {W D : Coh} [W.Here] [D.Here] {G : QGroup}
 variable {L : Joint U W D} [Shifted L] (i : L.Const)
@@ -86,7 +87,8 @@ private theorem stable : (M.vertical T).Stable (fun z => (z.lim U).s) := by
   have iso w := D.d_iso (k.on w) (k.iso w)
   rw [← iso z, ← iso 1, ready.d z, ← Z.norm_s_sq, eq, one_pow, one_mul]
 
-private theorem ready [Pen.Laws] [T.Laws] [D.Linear KB] :
+variable (T) in
+public theorem readyOvens [Pen.Laws] [T.Laws] [D.Linear KB] :
     ReadyOvens T i M where
   hor := Flavor.oven_laws T _
   vert := Flavor.oven_laws T _
@@ -95,9 +97,5 @@ private theorem ready [Pen.Laws] [T.Laws] [D.Linear KB] :
   stable := stable M
 
 end
-
-public theorem bakeTheory [BareTheory.{1}] [ChartTheory] [Pen.Laws] :
-    BakeTheory where
-  ready := by intros; apply ready
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

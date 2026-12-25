@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.NSA
 
 universe u v
 open Function
-set_option synthInstance.maxSize 512
 
 variable {I J : Obj}
 
@@ -98,33 +97,6 @@ theorem max (ha : Covered α)
   let ⟨x,lx,h⟩ := ha.min (fun i y => -f i y) (by legal)
   ⟨x,lx,fun i y => neg_le_neg_iff.mp (h i y)⟩
 
-theorem zeros (ha : Covered α) (f : ∀ i, α i → G.R) (hf : Legal f)
-    (ex : ∀ i, ∃ y, f i y = 0) :
-    ∃ x : ∀ i, α i, Legal x ∧ ∀ i, f i (x i) = 0 := by
-  obtain ⟨x,lx,h⟩ := ha.min (fun i y => |f i y|) (by legal)
-  refine ⟨x,lx,fun i => ?_⟩
-  obtain ⟨y,hy⟩ := ex i
-  simpa [hy] using h i y
-
 end Covered
 
-/-- Legal scalar defect detecting equality, no metric axioms needed. -/
-def Detectable (G : Scale) (α : I → Type u) {S : Space} [∀ i, Law (α i) S] : Prop :=
-  ∃ d : ∀ i, α i → α i → G.R, Legal d ∧ ∀ i x y, d i x y = 0 ↔ x = y
-
-namespace Covered
-variable {G : Scale}
-
-theorem lift [Testable I] {α : I → Type u} {β : I → Type v} {S T : Space}
-    [∀ i, Law (α i) S] [∀ i, Law (β i) T]
-    (ha : Covered α) (db : Detectable G β)
-    (f : ∀ i, α i → β i) (lf : Legal f) (z : ∀ i, β i) (lz : Legal z)
-    (ex : ∀ i, ∃ y, f i y = z i) :
-    ∃ x : ∀ i, α i, Legal x ∧ ∀ i, f i (x i) = z i := by
-  obtain ⟨d,_,det⟩ := db
-  simpa only [det] using ha.zeros (fun i y => d i (f i y) (z i)) (by legal)
-    (by simpa only [det] using ex)
-
-
-end Covered
 end OAI.NumberTheory.RankCircuits.NSA

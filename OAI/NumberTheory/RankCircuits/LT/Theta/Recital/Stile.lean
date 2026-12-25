@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Pitch
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Theme
@@ -12,7 +13,6 @@ open scoped Classical ComplexOrder
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Primes}
-
 
 namespace Theta.Duet
 
@@ -74,7 +74,6 @@ private lemma factor (v : Spot K r) (s : v.F) (X : Ade L) (y : t.J v) :
   refine b.rest_congr v fun w hw => ?_
   rw [map_add,t.ear_send_ne (v':=w.spot) hw,map_mul,map_lower,Place.read_send_of_ne hw]
   simp
-
 
 lemma pitch_slot (a : L) (v : Spot K r) (s : v.F) :
     pitch (b.lull (lower (v.place.send s) * g) h) a =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Cell
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Horizontal
@@ -12,9 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Engine
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR C11 Word Cfg
 open scoped Quaternion
 
-set_option linter.unusedSectionVars false
-
-variable [UPTheory] [Pack.Theory.{1}] [Coh.ChartTheory]
+variable [UPTheory]
 namespace Letter
 variable {E : Engine} (L : Letter E)
 variable {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
@@ -40,17 +39,15 @@ theorem base : (L.display.cell A).Base where
 
 theorem variant (m) : (L.display.cell A).Variant (L.coord m) (L.realize.horizontalLat A m) where
   full := (L.full_horizontal A m).full_lat
-  top :=
-    (L.degree (L.full A) m).symm.trans (L.deg (L.full A) _).symm
+  top := (L.degree (L.full A) m).symm.trans (L.deg (L.full A) _).symm
   pressure n v t := by
     have h := L.frame A
     rw [L.horizontal_P, L.cell_P_h, h.horizontal, h.hor]
     exact h.live.at_P (L.center I) (n.map Subtype.val) v (L.at_configs m) t
 
-theorem compared {e} (h : L.display.Success L.β e) :
-    L.realize.Compared L.quat.words Quat.translate L.β.val e.correction L.vis where
-  cmp A m :=
-    (h.cell A).compare (L.coord m) (L.variant A m) (L.dense A)
+theorem compared {e} (h : L.display.Success L.β e)
+    : L.realize.Compared L.quat.words Quat.translate L.β.val e.correction where
+  cmp A m := (h.cell A).compare (L.coord m) (L.variant A m) subset_closure
 
 end Letter
 end OAI.NumberTheory.BSD.RADCOM.C10.Engine

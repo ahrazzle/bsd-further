@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
-public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenProof
 import OAI.NumberTheory.BSD.RADCOM.C11.World.TestPD
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Product
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -13,7 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 
 For a tight SES, if the middle object is neutral and the
 subobject has trace zero, both subobject and quotient are neutral.
-Use HiddenEI at the two-leaf tree: both leaves automatically
+Use `HiddenEI.grade` at the two-leaf tree: both leaves automatically
 have uncharged energy zero for every PSD test, whence the product
 gives EI on each leaf by charging only there.
 
@@ -28,18 +29,17 @@ variable {b : Blocks} {v : Dims b} {c : Chart S (Form v)} {q : S.Shapes}
 variable {A B D : S.F} {f g : C.Arr}
 
 omit [C.Ab] in
-public theorem Neutral.nonpos_test (h : Neutral c B) {X : Form v} (hX : 0 ≤ X)
-    {x} (hx : c.Reg B x) : (c.test X).deg B x ≤ 0 := by
+public theorem Neutral.nonpos_test (h : Neutral c B) {X : Form v} (hX : 0 ≤ X) {x} (hx : c.Reg B x)
+    : (c.test X).deg B x ≤ 0 := by
   have he := Form.monotone_dot hX (h.nonpos hx)
   rwa [map_zero] at he
 
 namespace Neutral
 section
-variable (h : Setup c q) (hB : Neutral c B)
-  (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
+variable
+  (h : Setup c q) (hB : Neutral c B) (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
   (ex : ShortExact f g) (hd : (c.test 1).d A = 0)
 include h hB
-
 
 include hf in
 private theorem sub_nonpos (m : f.Mono) {x} (hx : c.Reg A x) : c.deg A x ≤ 0 := by
@@ -51,16 +51,13 @@ private theorem sub_nonpos (m : f.Mono) {x} (hx : c.Reg A x) : c.deg A x ≤ 0 :
 
 include hf hd in
 private theorem sub_total (m : f.Mono) : c.d A = 0 :=
-  Form.pd_one.eq_of_le_of_dot
-    (sub_nonpos h hB hf m (h.law.full hf.ok_src))
+  Form.pd_one.eq_of_le_of_dot (sub_nonpos h hB hf m (h.law.full hf.ok_src))
     (by rw [map_zero]; exact hd.ge)
 
 include hf ex hd in
-private theorem ker_zero {X : Form v} (hX : X.PD) :
-    (c.test X).deg B g.ker = 0 := by
-  rw [← ex.eq, (h.law.tight_of_pd Form.pd_one hf X).deg_im_mono
-    (h.law.test hX.nonneg) ex.mono, Chart.d_test, sub_total h hB hf hd ex.mono, map_zero]
-
+private theorem ker_zero {X : Form v} (hX : X.PD) : (c.test X).deg B g.ker = 0 := by
+  rw [← ex.eq, (h.law.tight_of_pd Form.pd_one hf X).deg_im_mono (h.law.test hX.nonneg) ex.mono,
+    Chart.d_test, sub_total h hB hf hd ex.mono, map_zero]
 
 include hf hg ex hd
 
@@ -89,12 +86,10 @@ private theorem base (h : Setup c q) (ok : S.Ok A) : (c.lat A).EBase where
   supermod := h.law.supermod
   top := h.law.full ok
 
-variable [HiddenEI]
-
-public theorem exact (h : Setup c q) (hB : Neutral c B)
-    (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
-    (ex : ShortExact f g) (hd : (c.test 1).d A = 0) :
-    Neutral c A ∧ Neutral c D := by
+public theorem exact
+    (h : Setup c q) (hB : Neutral c B) (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
+    (ex : ShortExact f g) (hd : (c.test 1).d A = 0)
+    : Neutral c A ∧ Neutral c D := by
   have na {x} := sub_nonpos h hB hf ex.mono (x := x)
   have nd {x} := quot_nonpos h hB hf hg ex hd (x := x)
   have ta := sub_total h hB hf hd ex.mono
@@ -109,14 +104,16 @@ public theorem exact (h : Setup c q) (hB : Neutral c B)
     rw [e, Multiset.map_cons, Multiset.map_cons, Multiset.map_zero]
     exact Chart.Tree.split hf hg ex (.single hf.ok_src) (.single hg.ok_tgt)
 
-  have product := (HiddenEI.grade F (fun _ => h.law.test) hB.ei tree).2
-    1 Form.pd_one (fun x => (seated x).small Form.pd_one.nonneg)
+  have product :=
+    (HiddenEI.grade F (fun _ => h.law.test) hB.ei tree).2 1 Form.pd_one
+      (fun x => (seated x).small Form.pd_one.nonneg)
   have factors := Deg.Seated.of_prod seated product
-  exact ⟨⟨hf.ok_src,ta,na,factors false⟩, ⟨hg.ok_tgt,td,nd,factors true⟩⟩
+  exact ⟨⟨hf.ok_src, ta, na, factors false⟩, ⟨hg.ok_tgt, td, nd, factors true⟩⟩
 
-public theorem of_mono (h : Setup c q) (hB : Neutral c B)
-    (hf : (c.test 1).Tight A B f) (m : f.Mono) (hd : (c.test 1).d A = 0) :
-    Neutral c A := by
+public theorem of_mono
+    (h : Setup c q) (hB : Neutral c B) (hf : (c.test 1).Tight A B f) (m : f.Mono)
+    (hd : (c.test 1).d A = 0)
+    : Neutral c A := by
   have im := hf.im (h.law.test Form.pd_one.nonneg)
   have hg := (h.full Form.pd_one.nonneg).proj im
   suffices ShortExact f ((S.η B).proj f.im) from (exact h hB hf hg this hd).1
@@ -124,9 +121,8 @@ public theorem of_mono (h : Setup c q) (hB : Neutral c B)
   · rw [Ob.ker_proj (h.law.le im)]
   · exact Ob.epi_proj ..
 
-
-public theorem of_isom (h : Setup c q) (hB : Neutral c B)
-    (hf : (c.test 1).Isom A B f) : Neutral c A := by
+public theorem of_isom (h : Setup c q) (hB : Neutral c B) (hf : (c.test 1).Isom A B f)
+    : Neutral c A := by
   apply of_mono h hB hf.toTight hf.iso.mono
   rw [← hf.d_eq (h.law.test Form.pd_one.nonneg), Chart.d_test, hB.total, map_zero]
 
@@ -135,27 +131,27 @@ end Neutral
 namespace Strong
 
 omit [C.Complete] in
-private theorem exists_amp (h : Setup c q) (ok : S.Ok A)
-    (ι : Type) [Fintype ι] :
-    ∃ (s : C.Stack ι) (A' : S.F), (c.test 1).Stable s (fun _ => A) A' :=
-  ⟨stack fun _ => S.η A, _, (h.full Form.pd_one.nonneg).amp
-    (h.law.test Form.pd_one.nonneg) ok (fun _ => rfl)⟩
-
-variable [HiddenEI]
+private theorem exists_amp (h : Setup c q) (ok : S.Ok A) (ι : Type) [Fintype ι]
+    : ∃ (s : C.Stack ι) (A' : S.F), (c.test 1).Stable s (fun _ => A) A' := ⟨
+  stack fun _ => S.η A,
+  _,
+  (h.full Form.pd_one.nonneg).amp (h.law.test Form.pd_one.nonneg) ok (fun _ => rfl)
+⟩
 
 section
-variable (h : Setup c q) (hB : Strong c B)
-  (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
+variable
+  (h : Setup c q) (hB : Strong c B) (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
   (ex : ShortExact f g) (hd : (c.test 1).d A = 0)
 include h hB hf hg ex hd
 
-private theorem exact_amp {ι : Type} [Fintype ι] {s u : C.Stack ι} {A' D'}
-    (hs : (c.test 1).Stable s (fun _ => A) A') (hu : (c.test 1).Stable u (fun _ => D) D') :
-    Neutral c A' ∧ Neutral c D' := by
+private theorem exact_amp
+    {ι : Type} [Fintype ι]
+    {s u : C.Stack ι} {A' D'}
+    (hs : (c.test 1).Stable s (fun _ => A) A') (hu : (c.test 1).Stable u (fun _ => D) D')
+    : Neutral c A' ∧ Neutral c D' := by
   obtain ⟨t, _, ht⟩ := exists_amp h hB.ok ι
   have l := h.law.test Form.pd_one.nonneg
-  refine Neutral.exact h (hB.amp ht)
-    (hs.tight_diag l ht (fun _ => hf))
+  refine Neutral.exact h (hB.amp ht) (hs.tight_diag l ht (fun _ => hf))
     (ht.tight_diag l hu (fun _ => hg)) ?_ ?_
   · refine (s.shortExact_diag_iff t u (fun i => ?_) (fun i => ?_)).mpr (fun _ => ex)
     · rw [hs.part, ht.part]
@@ -177,15 +173,14 @@ public theorem exact : Strong c A ∧ Strong c D := by
 
 end
 
-public theorem sub (h : Setup c q) (hA : Strong c A)
-    {x} (hx : c.Reg A x) (hd : c.deg A x = 0) :
-    Strong c (q.sub A x) ∧ Strong c (q.quot A x) := by
+public theorem sub (h : Setup c q) (hA : Strong c A) {x} (hx : c.Reg A x) (hd : c.deg A x = 0)
+    : Strong c (q.sub A x) ∧ Strong c (q.quot A x) := by
   have fq := h.full Form.pd_one.nonneg
   have hf := fq.incl hx
   have ex := (S.η A).shortExact x
   apply exact h hA hf (fq.proj hx) ex
-  rw [← hf.deg_im_mono (h.law.test Form.pd_one.nonneg) ex.mono,
-    Ob.im_incl (h.law.le hx), Chart.deg_test, hd, map_zero]
+  rw [← hf.deg_im_mono (h.law.test Form.pd_one.nonneg) ex.mono, Ob.im_incl (h.law.le hx),
+    Chart.deg_test, hd, map_zero]
 
 end Strong
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

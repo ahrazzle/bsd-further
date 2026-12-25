@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Cover
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
+public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PicDiv
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Basis
 
@@ -15,25 +16,24 @@ open CategoryTheory AG AG.Space
 
 section Deck
 
-variable [CubeLaw] [Unary] [UnaryDeck] (n : ℕ) [NeZero n]
+variable (n : ℕ) [NeZero n]
 
 private abbrev deckLine (i : Γ.grid n) : Line M := P (tor i.val) (𝟙 M)
 
-omit [NeZero n] [Unary] [UnaryDeck] in
+omit [NeZero n] in
 private lemma deckLine_pic_pull (i : Γ.grid n) :
     ((deckLine n i).pull (n • 𝟙 M)).pic = 0 := by
   rw [deckLine, pull_P, comp_tor, Category.comp_id, pic_P_nsmul_right,
     ← pic_P_nsmul_left, ← tor_nsmul, Γ.mem_grid.mp i.property]
   simp
 
-omit [CubeLaw] in
 private lemma deckLine_matrix [DecidableEq Γ] (u : Γ.grid n → M.Fn)
     (hu : ∀ i, u i ∈ (0 - (deckLine n i).pull (n • 𝟙 M)).sects)
     (hu' : ∀ i, IsUnit (u i)) (x : Γ) :
     let A := Matrix.of (fun (y : Γ.zfiber n x) i => evalT (u i) y.val)
     ∃ v : Matrix (Γ.grid n) (Γ.zfiber n x) KB, v * A = 1 ∧ A * v = 1 := by
   have hn : (n : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
-  exact (UnaryDeck.curve Curve.aux KB).matrix (n := n) (by exact_mod_cast hn)
+  exact (Curve.aux.deckFacts KB).matrix (n := n) (by exact_mod_cast hn)
     (by simp [Γ.card_grid]) (by simp [Γ.card_zfiber hn])
     0 (deckLine n) (pic_P_injective.comp Subtype.val_injective) u
     (by rw [natCast_zsmul]; exact hu) hu'
@@ -106,14 +106,12 @@ private lemma upstairs_code [PathFacts] {y : Tor2} {u : Tor2 → KB}
   simp only [branch_slot]
   exact hm
 
-variable [CubeLaw] [Unary] [UnaryDeck]
-
 private lemma gauge_unit (y : Fin (n^4) → Tor2) (hy : Function.Injective y)
     (u : Fin (n^4) → surf.Fn)
     (hu : ∀ i, u i ∈ (L - (torLine (y i)).pull (n • 𝟙 surf)).sects)
     (hu' : ∀ i, IsUnit (u i)) (t : Tor2) :
     IsUnit (Matrix.of (fun i j => evalTs (u j) (branch n t i))) := by
-  have deck := UnaryDeck.pi (fun _ : Fin 2 => Curve.aux) KB
+  have deck := Curve.deckFacts_pi (fun _ : Fin 2 => Curve.aux) KB
   rw [Nat.card_eq_fintype_card, Fintype.card_fin] at deck
   have card : (Fintype.card (Fin (n^4)) : ℤ) = ((n:ℤ)^2)^2 := by simp [← pow_mul]
   obtain ⟨v,hv,hv'⟩ := deck.matrix (n := n) (by exact_mod_cast NeZero.ne n)
@@ -123,7 +121,7 @@ private lemma gauge_unit (y : Fin (n^4) → Tor2) (hy : Function.Injective y)
     (fun j => by rw [natCast_zsmul, ← torspt_nsmul, branch_spec])
   exact ⟨⟨_,v,hv',hv⟩,rfl⟩
 
-private lemma exists_gauge [PathFacts] (h : IsMat L 0) :
+lemma exists_gaugeCover [PathFacts] (h : IsMat L 0) :
     Nonempty (GaugeCover L n) := by
   obtain ⟨b,hb⟩ := h.exists_torLine
   let y := branch n b
@@ -138,8 +136,5 @@ private lemma exists_gauge [PathFacts] (h : IsMat L 0) :
     unitF := gauge_unit n y (branch_injective n b) u hu hu'
     to_code := fun h hd a w j => upstairs_code n (evalTs_mem (hu j)) h hd a w
   }⟩
-
-theorem coverFacts [PathFacts] : CoverFacts where
-  exists_cover h n := exists_gauge n h
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

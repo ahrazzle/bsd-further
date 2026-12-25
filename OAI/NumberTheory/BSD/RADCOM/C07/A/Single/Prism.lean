@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.AxisTest
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
@@ -18,25 +19,22 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single.Prism
 open Set
 
-variable {Λ L : Type*} [Lattice L] {lo hi : L} {r : L → ℝ}
-  {P Y J Z : Λ → ℝ → L} {ε c : ℝ} {p q : Λ}
+variable {Λ L : Type*} [Lattice L] {lo hi : L} {r : L → ℝ} {P Y J Z : Λ → ℝ → L} {ε c : ℝ} {p q : Λ}
 
 def spark (Y J : Λ → ℝ → L) (ε : ℝ) : Set L :=
-  range (fun i => Y i ε ⊔ J i (ε^2)) ∪ range (fun i => Y i (ε^2) ⊔ J i ε)
+  range (fun i => Y i ε ⊔ J i (ε ^ 2)) ∪ range (fun i => Y i (ε ^ 2) ⊔ J i ε)
 
-def ker [InfSet L] (Y J : Λ → ℝ → L) (ε : ℝ) : L :=
-  sInf (spark Y J ε)
+def ker [InfSet L] (Y J : Λ → ℝ → L) (ε : ℝ) : L := sInf (spark Y J ε)
 
-def stub (ε : ℝ) := (1 - ε)/2
+def stub (ε : ℝ) := (1 - ε) / 2
 
-def mask (P : Λ → ℝ → L) (ε : ℝ) (p q : Λ) : L :=
-  P p (stub ε) ⊓ P q (stub ε)
+def mask (P : Λ → ℝ → L) (ε : ℝ) (p q : Λ) : L := P p (stub ε) ⊓ P q (stub ε)
 
 def slice (k m x : L) : L := k ⊔ (x ⊓ m)
 
 structure Small (ε : ℝ) : Prop where
   pos : 0 < ε
-  le : ε ≤ 1/20
+  le : ε ≤ 1 / 20
 
 lemma Small.stub_mem (h : Small ε) : stub ε ∈ Icc 0 (1/2) := by
   unfold stub
@@ -84,14 +82,12 @@ lemma needle_inf [IsModularLattice L]
     (inf_le_left.trans ((tiny i).trans (sup_comm ..).le))
     (inf_le_right.trans le_sup_right)
 
-structure Window (lo hi : L) (r : L → ℝ) (P : Λ → ℝ → L)
-    (k m : L) (ε : ℝ) : Prop where
+structure Window (lo hi : L) (r : L → ℝ) (P : Λ → ℝ → L) (k m : L) (ε : ℝ) : Prop where
   k_mem : k ∈ Icc lo hi
   m_mem : m ∈ Icc lo hi
   inf : k ⊓ m = lo
   pair : ∃ x, FanPair hi 1 P m x
-  rank ⦃x⦄ : FanStable lo hi 1 P x →
-    r (slice k m x) - r k = ε * (r x - r lo)
+  rank ⦃x⦄ : FanStable lo hi 1 P x → r (slice k m x) - r k = ε * (r x - r lo)
 
 variable [IsModularLattice L]
 
@@ -147,20 +143,20 @@ end Window
 def three (Y J : Λ → ℝ → L) (p q i : Λ) (d u e v : ℝ) : L :=
   (Y p d ⊔ J p e) ⊓ (Y q d ⊔ J q e) ⊓ (Y i u ⊔ J i v)
 
-/-- For the shortening label pair and any third label, cost of the tiny
-rectangles and three anchors. -/
+/--
+For the shortening label pair and any third label, cost of the tiny
+rectangles and three anchors.
+-/
 def Budget (lo hi : L) (r : L → ℝ) (Y J : Λ → ℝ → L) (ε : ℝ) : Prop :=
-  ∀ ⦃p q i : Λ⦄, p ≠ q → p ≠ i → q ≠ i → ∀ u ∈ Icc 0 (1/2 : ℝ),
-  ∃ e ∈ Icc 0 (stub ε), ∃ v ∈ Icc 0 u, ∃ x,
-    lo ≤ x ∧ (∀ z ∈ spark Y J ε, x ≤ z) ∧
-    x ≤ three Y J p q i (stub ε) u e v ∧
-    r hi - r x ≤ (r hi - r lo) *
-      (2 * (stub ε * e) + u * v + ε * (1-u) + 32 * ε^2)
+  ∀ ⦃p q i : Λ⦄,
+    p ≠ q → p ≠ i → q ≠ i
+      → ∀ u ∈ Icc 0 (1 / 2 : ℝ), ∃ e ∈ Icc 0 (stub ε), ∃ v ∈ Icc 0 u, ∃ x,
+        lo ≤ x ∧ (∀ z ∈ spark Y J ε, x ≤ z) ∧ x ≤ three Y J p q i (stub ε) u e v
+          ∧ r hi - r x ≤ (r hi - r lo) * (2 * (stub ε * e) + u * v + ε * (1 - u) + 32 * ε ^ 2)
 
 variable [SupSet L] [InfSet L] {i : Λ}
 
-structure Valid (lo hi : L) (r : L → ℝ) (Y J Z : Λ → ℝ → L)
-    (ε c : ℝ) : Prop where
+structure Valid (lo hi : L) (r : L → ℝ) (Y J Z : Λ → ℝ → L) (ε c : ℝ) : Prop where
   rank : IsRankOn lo hi r
   yj : CompatibleFans lo hi 1 1 Y J
   yz : CompatibleFans lo hi 1 c Y Z
@@ -291,16 +287,18 @@ lemma gap_spectator (hpq : p ≠ q) (hp : p ≠ i) (hq : q ≠ i) (z) :
   refine (h.rank.gap_inf_le (h.left hpq).slice_mem m (h.right hpq).slice_mem m).trans ?_
   rwa [rankGap_self,add_zero]
 
-theorem compare (g : Λ) {d : ℝ} {s : Finset Λ} {y z : Λ → ℝ}
-    (hd : d ∈ Icc 0 (1/2)) (hy : ∀ i ∈ s, y i ∈ Icc 0 (1/2)) :
-    r (axisTest Y Z g d s y z) - r (axisTest J Z g d s y z) ≤
-      (r hi - r lo) * (32 * ε * (2*s.card + 1)) := by
+theorem compare
+    (g : Λ)
+    {d : ℝ} {s : Finset Λ} {y z : Λ → ℝ}
+    (hd : d ∈ Icc 0 (1 / 2)) (hy : ∀ i ∈ s, y i ∈ Icc 0 (1 / 2))
+    : r (axisTest Y Z g d s y z) - r (axisTest J Z g d s y z)
+      ≤ (r hi - r lo) * (32 * ε * (2 * s.card + 1)) := by
   classical
-  obtain ⟨q,hq⟩ := Infinite.exists_notMem_finset (insert g s)
-  obtain ⟨p,hp⟩ := Infinite.exists_notMem_finset (insert q (insert g s))
+  obtain ⟨q, hq⟩ := Infinite.exists_notMem_finset (insert g s)
+  obtain ⟨p, hp⟩ := Infinite.exists_notMem_finset (insert q (insert g s))
   simp only [Finset.mem_insert, not_or] at hp hq
-  obtain ⟨hpq,hpg,hp⟩ := hp
-  obtain ⟨hqg,hq⟩ := hq
+  obtain ⟨hpq, hpg, hp⟩ := hp
+  obtain ⟨hqg, hq⟩ := hq
   have L := h.left hpq
   have R := h.right hpq
   have sl (i) := (h.yj.stable_left i (y i)).sup (h.jz.stable_right i (z i))
@@ -310,8 +308,8 @@ theorem compare (g : Λ) {d : ℝ} {s : Finset Λ} {y z : Λ → ℝ}
     fmeet_mem (fun _ _ => FanStable.inf) (h.yj.stable_left ..) (fun i _ => sl i)
   have jr : FanStable lo hi 1 Y (axisTest J Z g d s y z) :=
     fmeet_mem (fun _ _ => FanStable.inf) (h.yj.stable_right ..) (fun i _ => sr i)
-  rw [← sub_sub_sub_cancel_right _ _ (r lo), mul_sub,
-    ← L.rank yl, ← R.rank jr, sub_sub_sub_cancel_right]
+  rw [← sub_sub_sub_cancel_right _ _ (r lo), mul_sub, ← L.rank yl, ← R.rank jr,
+    sub_sub_sub_cancel_right]
   clear yl jr
   refine (h.rank.sub_le_gap L.slice_mem R.slice_mem).trans ?_
   unfold axisTest
@@ -320,16 +318,16 @@ theorem compare (g : Λ) {d : ℝ} {s : Finset Λ} {y z : Λ → ℝ}
     rw [fmeet_empty, fmeet_empty, Finset.card_empty, Nat.cast_zero]
     exact (h.gap_unit hpq hpg hqg hd).trans (le_of_eq (by ring))
   | @insert i s ne ih =>
-    rw [fmeet_insert,fmeet_insert, L.map_inf (sl i).mem.1, R.map_inf (sr i).mem.1]
+    rw [fmeet_insert, fmeet_insert, L.map_inf (sl i).mem.1, R.map_inf (sr i).mem.1]
     refine (h.rank.gap_inf_le L.slice_mem L.slice_mem R.slice_mem R.slice_mem).trans ?_
     rw [L.map_sup (h.yj.stable_left ..) (h.jz.stable_right ..),
       R.map_sup (h.yj.stable_right ..) (h.yz.stable_right ..)]
     simp only [Finset.mem_insert, not_or] at hp hq
     rw [Finset.forall_mem_insert] at hy
-    apply (add_le_add ((h.rank.gap_sup_le L.slice_mem L.slice_mem
-      R.slice_mem R.slice_mem).trans (add_le_add
-        (h.gap_unit hpq hp.1 hq.1 hy.1)
-        (h.gap_spectator hpq hp.1 hq.1 _))) (ih hy.2 hp.2 hq.2)).trans
+    apply (add_le_add
+      ((h.rank.gap_sup_le L.slice_mem L.slice_mem R.slice_mem R.slice_mem).trans
+        (add_le_add (h.gap_unit hpq hp.1 hq.1 hy.1) (h.gap_spectator hpq hp.1 hq.1 _)))
+      (ih hy.2 hp.2 hq.2)).trans
     rw [Finset.card_insert_of_notMem ne, Nat.cast_add, Nat.cast_one]
     exact le_of_eq (by ring)
 

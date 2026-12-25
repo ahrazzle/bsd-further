@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Div
@@ -14,8 +15,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.DivBound
 open Set Topology Filter MeasureTheory
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {Ω s : Set E} {F G : E → E} {c d φ : E → ℝ}
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω s : Set E} {F G : E → E} {c d φ : E → ℝ}
 
 lemma pair_out {x : E} (hx : x ∉ tsupport φ) : pairing φ F c x = 0 := by
   simp [pairing, fderiv_of_notMem_tsupport ℝ hx, image_eq_zero_of_notMem_tsupport hx]
@@ -97,8 +98,8 @@ lemma smul (h : DivBound Ω F c) {a : ℝ} (ha : 0 ≤ a) :
 variable {ι : Type*} {l : Filter ι}
 
 section
-variable {X Y : Type*} [TopologicalSpace X] [PseudoMetricSpace Y]
-  {f : X → Y} {g : ι → X → Y} {s : Set X}
+variable
+  {X Y : Type*} [TopologicalSpace X] [PseudoMetricSpace Y] {f : X → Y} {g : ι → X → Y} {s : Set X}
 
 lemma continuousOn_of_joint [l.NeBot]
     (h : ∀ x ∈ s, Tendsto (fun p => g p.1 p.2) (l ×ˢ 𝓝[s] x) (𝓝 (f x))) :

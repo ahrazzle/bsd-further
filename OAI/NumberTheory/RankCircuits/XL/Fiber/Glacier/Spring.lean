@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Surge
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Edge
@@ -47,8 +48,7 @@ lemma LowPoint.add (p : LowPoint q R C b v y) (p' : LowPoint q R C b v' y') :
     exact R.add_mem p.residue p'.residue
 
 variable (q R C b) in
-def lowerPoint (v : W) : W :=
-  Classical.epsilon (LowPoint q R C b v)
+def lowerPoint (v : W) : W := Classical.epsilon (LowPoint q R C b v)
 
 include h
 

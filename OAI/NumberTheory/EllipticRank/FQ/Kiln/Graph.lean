@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Cut
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Cut
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 open HX HX.Knobs
 
@@ -33,13 +33,10 @@ def reflect {g : Grid} {a b : Shape g} (f : a.Hom b) :
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pairShape FQ.Input.reg
-open HX.Knobs
 
 variable {z : Input} {a b : z.sig.Wire}
 
 namespace Batch
-
-open HX
 
 variable (x : Batch a) (f : z.sig.Arr a b)
 

@@ -97,7 +97,7 @@ theorem pack {z : g.R} (ha : PackLog z A) {F : (A ⟶ᵢ I) → g.R} (hf : Legal
         rtrop only [hs p x y,hG _ hx,hG _ hy,hG _ ha,hG _ hb,he]
     have m : 0 < max 1 B := lt_of_lt_of_le zero_lt_one (le_max_left ..)
     have t : 2 * (max 1 B * ε) = |D| := by unfold ε; field_simp
-    trop +ring over ℝˢ only [t,m,e,he,(B-max 1 B)*ε]
+    trop over ℝˢ only [t,m,e,he,(B-max 1 B)*ε]
   have m : hexpect (HDist.unif A) (fun a => G (iconst A (f a))) =ₐ[g.v]
       (rexpect (HDist.unif A) (fun a => F (iconst A (f a)))).val :=
     reval_approx (HDist.measure (HDist.unif A))

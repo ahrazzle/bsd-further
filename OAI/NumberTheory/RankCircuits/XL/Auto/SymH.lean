@@ -14,15 +14,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable (p : Primes) (t : Primes → ℤ_[p])
 
-/-- A copy of the subrepresentation. We use this to keep implementation
-details opaque to reduction. -/
+/--
+A copy of the subrepresentation. We use this to keep implementation
+details opaque to reduction.
+-/
 structure SymModel where
   carrier : Type
   [group : AddCommGroup carrier]
@@ -54,9 +53,7 @@ lemma exists_symModel : Nonempty (SymModel p t) := by
     image := fun _ => ⟨by rintro ⟨x,rfl⟩; exact x.property, fun h => ⟨⟨_,h⟩,rfl⟩⟩
   }⟩
 
-
-def symModel : SymModel p t :=
-  Classical.choice (exists_symModel p t)
+def symModel : SymModel p t := Classical.choice (exists_symModel p t)
 
 /-- Localized centered module. -/
 def SymH := (symModel p t).carrier
@@ -80,18 +77,16 @@ lemma val_injective : Function.Injective (val (t := t)) := (symModel p t).inj
   val_injective h
 
 instance : SMulCommClass GA ℤ_[p] (SymH p t) where
-  smul_comm g r x := val_injective (by
-    rw [val_shift, map_smul, map_smul, val_shift, smul_comm g r])
+  smul_comm g r x := val_injective (by rw [val_shift, map_smul, map_smul, val_shift, smul_comm g r])
 
-instance : AdSmooth (SymH p t) :=
-  AdSmooth.of_injective val val_shift val_injective
+instance : AdSmooth (SymH p t) := AdSmooth.of_injective val val_shift val_injective
 
 lemma exists_val (s : Symb (Divs p)) :
     (∃ x : SymH p t, val x = s) ↔ Centered s ∧ Localized p t s :=
   (symModel p t).image s
 
 def of (s : Symb (Divs p)) (c : Centered s) (l : Localized p t s) : SymH p t :=
-  ((exists_val s).mpr ⟨c,l⟩).choose
+  ((exists_val s).mpr ⟨c, l⟩).choose
 
 @[simp] lemma val_of (s : Symb (Divs p)) (c : Centered s) (l : Localized p t s) :
     val (of s c l) = s :=

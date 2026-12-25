@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -11,9 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Sail
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees
 
@@ -67,7 +65,7 @@ private theorem floor_estimate {f W T u r : Scale}
     (lo : f.Mod low) (hi : f.Mod high) (top : high =ₐ[u.v] ν) :
     low ≤ₐ[W.v] mass / span := by
   have l : W.Mod (max (span*low-mass) 0) := by
-    trop +ring [span*(high-ν), W.v*(high-low)]
+    trop [span*(high-ν), W.v*(high-low)]
   xtrop only [gaps,bounds,l]
 
 /-- First lower bound on screen mass: via the cheaper hl' side. -/

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Bell
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Flute.Reply
@@ -57,8 +58,7 @@ private lemma flags (q : ℂ) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
   by_cases h : a < 1 ∧ b ≤ 1 <;> by_cases k : b < 1 ∧ a ≤ 1 <;> simp [h,k,mul_add]
 
 def peal (g : GL2 v.F) (x : t.J v) :=
-  (∑ s ∈ v.reps, t.clang v (g * (upper s * diagA v.pi)) x) +
-    t.clang v (g * diagD v.pi) x
+  (∑ s ∈ v.reps, t.clang v (g * (upper s * diagA v.pi)) x) + t.clang v (g * diagD v.pi) x
 
 variable [CFT.Post]
 

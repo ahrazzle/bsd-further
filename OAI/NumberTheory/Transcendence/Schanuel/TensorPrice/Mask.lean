@@ -29,9 +29,9 @@ variable {Y : Type}
 
 /-- Mask restriction, given by a pure integer 0/1 kernel. -/
 def Mask (r s : Raw K S) : Prop :=
-  ∃ k : r.X × s.X → ℤ, (r.lay.prod s.lay).Pure k ∧
-    (∀ p, k p = 0 ∨ k p = 1) ∧
-    ∀ j, s.val j = ∑ᶠ i, r.val i * (k (i,j) : K)
+  ∃ k : r.X × s.X → ℤ,
+    (r.lay.prod s.lay).Pure k ∧ (∀ p, k p = 0 ∨ k p = 1)
+      ∧ ∀ j, s.val j = ∑ᶠ i, r.val i * (k (i,j) : K)
 
 lemma Mask.res {r s : Raw K S} (h : Mask r s) : r.obj.Res s.obj :=
   let ⟨_,hk,_,e⟩ := h
@@ -48,12 +48,16 @@ lemma mask_basis (r : Raw K S) (hz : r.obj ≠ 0) [Finite X] (L : Layout S X) (i
     change (if j = i then _ else _) = _
     simp [finsum_eq_sum_of_fintype, ite_and]
 
-/-- An alphabet that contains enough mask outputs.
+/--
+An alphabet that contains enough mask outputs.
 For each primitive input word, choose a representative
-such that masks on its powers contribute packets. -/
+such that masks on its powers contribute packets.
+-/
 def Receives (A : Alpha K S) (V : Set (Obj K S)) : Prop :=
-  ∀ m : ℕ, 0 < m → ∀ x ∈ V^m, ∃ r : Raw K S, r.obj = x ∧
-    ∀ (n : ℕ), 0 < n → ∀ s : Raw K S, Mask (r.power n) s → (m*n,s.obj) ∈ A
+  ∀ m : ℕ,
+    0 < m
+      → ∀ x ∈ V ^ m, ∃ r : Raw K S,
+        r.obj = x ∧ ∀ (n : ℕ), 0 < n → ∀ s : Raw K S, Mask (r.power n) s → (m * n, s.obj) ∈ A
 
 section
 variable {A : Alpha K S} {V : Set (Obj K S)}
@@ -177,7 +181,7 @@ lemma Raw.base_power (r : Raw K S) (n : ℕ) :
 
 variable {V : Set (Obj K S)}
 
-def basePkt (p : ℕ × Obj K S) : ℕ × Obj F S := (p.1,Obj.base σ p.2)
+def basePkt (p : ℕ × Obj K S) : ℕ × Obj F S := (p.1, Obj.base σ p.2)
 
 lemma receives_base :
     Receives (basePkt σ '' Packets V) (Obj.base σ '' V) := by
@@ -242,11 +246,12 @@ lemma AsymptoticOrder.unbase {U : Set (Obj K S)}
   exact k.base σ
 
 def Menu.base : Menu K S →* Menu F S where
-  toFun m := ⟨_,m.finite.image _,m.live.base σ⟩
-  map_one' := SetLike.coe_injective (by
-    change _ '' (1 : Set (Obj K S)) = 1
-    rw [Set.image_one,map_one]
-    rfl)
+  toFun m := ⟨_, m.finite.image _, m.live.base σ⟩
+  map_one' :=
+    SetLike.coe_injective (by
+      change _ '' (1 : Set (Obj K S)) = 1
+      rw [Set.image_one, map_one]
+      rfl)
   map_mul' _ _ := SetLike.coe_injective (Set.image_mul _)
 
 lemma Menu.base_single {x : Obj K S} (hx : x ≠ 0) :

@@ -1,9 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Technique
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Facts
-
-set_option autoImplicit false
 
 @[expose] public section
 noncomputable section
@@ -24,29 +23,29 @@ lemma rate0 : 0 ≤ rate := by unfold rate; norm_num
 
 lemma epsPos : 0 < epsilon := by unfold epsilon; norm_num
 
-variable {g : Shape} {k : ℕ} {D D' B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable
+  {g : Shape} {k : ℕ} {D D' B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
   (f : Fabric D B (Y × Vec k)) (p : Pattern g k D D' B Y)
 
 /-- Full pack size × level. -/
 def xscale : ℝ := 2 ^ k * (f.level : ℝ)
 
-/-- Load and all error signals indexed by one representative slot.
-Choose representative the packet head itself. -/
+/--
+Load and all error signals indexed by one representative slot.
+Choose representative the packet head itself.
+-/
 def power (b : B) (y : Y) (i : Vec k) : ℝ :=
-  (f.load (b, y, i) : ℝ) ^ 2 +
-    ∑ role, ∑ u ∈ range (k + 1),
-      if i ∈ heads k u then (f.err b role u y i) ^ 2 else 0
+  (f.load (b, y, i) : ℝ) ^ 2
+    + ∑ role, ∑ u ∈ range (k + 1),
+        if i ∈ heads k u then (f.err b role u y i) ^ 2 else 0
 
 def slots (b : BoxBase g B) : Finset (Vec k) := {i | (p.layout b).active i}
 
 /-- Drift, enough to pay deviations from forecast. -/
-def drift (z : Box g B Y) : ℝ :=
-  √(∑ i ∈ slots p z.1, power f z.1.1 z.2 i)
+def drift (z : Box g B Y) : ℝ := √(∑ i ∈ slots p z.1, power f z.1.1 z.2 i)
 
 /-- Occupancy (independent of lane in `Y`). -/
-def Busy (b : BoxBase g B) : Prop :=
-  f.live b.1 ∧ (slots p b).Nonempty
+def Busy (b : BoxBase g B) : Prop := f.live b.1 ∧ (slots p b).Nonempty
 
 def occ (z : Box g B Y) : ℝ := if Busy f p z.1 then 1 else 0
 
@@ -55,12 +54,10 @@ def N : ℝ := ∑ z, occ f p z
 
 -- Box mass / outgoing volume.
 def wt (z : Box g B Y) : ℝ := mass (p.ask f z)
-def ow (z : Box g B Y) : ℝ :=
-  ∑ i, ∑ d, (p.ask f z i (d, false) : ℝ)
+def ow (z : Box g B Y) : ℝ := ∑ i, ∑ d, (p.ask f z i (d, false) : ℝ)
 
 /-- Does a supply count toward retention? -/
-def routed (r : Routes g k D D') (a : g.A) : ℝ :=
-  if (r.supply a).1.isSome then 1 else 0
+def routed (r : Routes g k D D') (a : g.A) : ℝ := if (r.supply a).1.isSome then 1 else 0
 
 /-- Certificate; flag `refresh` is 0 for shrink and 1 for refresh. -/
 structure Bill (refresh surcharge : ℝ) : Prop where
@@ -69,15 +66,14 @@ structure Bill (refresh surcharge : ℝ) : Prop where
   market : g.market.ε = epsilon
   valid : p.Valid f.graph
   count : N f p * 2 ^ k ≤ 8 * (f.n : ℝ)
-  quoted (z : Box g B Y) (busy : Busy f p z.1) :
-    Quote (p.layout z.1) (p.ask f z)
+  quoted (z : Box g B Y) (busy : Busy f p z.1)
+    : Quote (p.layout z.1) (p.ask f z)
       (rate * ow f p z + surcharge * drift f p z + 100 * refresh * xscale f)
-  cap (hr : refresh = 1) (z : Box g B Y) (busy : Busy f p z.1) :
-    wt f p z ≤ xscale f + drift f p z
+  cap (hr : refresh = 1) (z : Box g B Y) (busy : Busy f p z.1) : wt f p z ≤ xscale f + drift f p z
   old (hr : refresh = 0) (m b i d) : (((p.plan m).routes b).old i (d, false)).1 = none
-  cost (b a) :
-    routed ((p.plan false).routes b) a + routed ((p.plan true).routes b) a ≤
-      2 * (g.market.cost a : ℝ)
+  cost (b a)
+    : routed ((p.plan false).routes b) a + routed ((p.plan true).routes b) a
+      ≤ 2 * (g.market.cost a : ℝ)
 
 /-! ## Local estimates -/
 

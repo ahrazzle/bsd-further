@@ -81,7 +81,7 @@ theorem lamp_image_le (U : Term s P X)
   intro c
   have hu := U.eval_le_full c
   rwₒ [eval_map, eval_amp, eval_amp, ← mul_assoc, ← id_mul, map_id_mul]
-  exact PP.rectangle_mono le_rfl (by wt)
+  exact mul_le_mul' le_rfl (by wt)
 
 /-! ## Comparing at colored contexts -/
 

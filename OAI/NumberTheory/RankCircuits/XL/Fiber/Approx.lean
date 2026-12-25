@@ -56,11 +56,11 @@ lemma Twins.le (e : Twins K v w) {x} (hx : x ∈ K) :
 
 lemma Twins.lt (e : Twins K v w) (h : Safe K) {x} (hx : x ∈ K) :
     v x < 1 ↔ w x < 1 := by
-  mist only [e.le (h.inv hx)]
+  xtrop +cash only [e.le (h.inv hx)]
 
 lemma Twins.unit (e : Twins K v w) (h : Safe K) {x} (hx : x ∈ K) :
     v x = 1 ↔ w x = 1 := by
-  mist only [e.le hx, e.lt h hx]
+  xtrop +cash only [e.le hx, e.lt h hx]
 
 private lemma twins_restr (h : Safe K) :
     Twins K v w ↔ (restr h v).IsEquiv (restr h w) :=
@@ -79,6 +79,8 @@ lemma Like.twins (e : Like K v w) : Twins K v w :=
   twins_iff.mpr fun _ hx => by rw [e hx]
 
 lemma Like.symm (e : Like K v w) : Like K w v := fun _ hx => (e hx).symm
+lemma Like.trans (e : Like K v w) {u} (h : Like K w u) : Like K v u :=
+  fun _ hx => (e hx).trans (h hx)
 
 private lemma weak {ι : Type*} [Finite ι] {v : ι → AV F}
     (h : ∀ i, (v i).IsNontrivial) (sep : Pairwise (fun i j => ¬(v i).IsEquiv (v j)))
@@ -198,7 +200,7 @@ lemma Rolls.conjugate (h : Rolls H K) (hk : Safe K) (stay : Stays H K)
         exact ⟨sm'.le, iff_of_true sm' e⟩
       · refine ⟨1, hk.box.one_mem, 1, zero_lt_one, fun y hy sm' a _ eq => ?_⟩
         rw [← (show cutBall K u = _ from eq), ← eq.le hy, ← eq.lt hk hy]
-        mist only [sm',e]
+        xtrop +cash only [sm',e]
   obtain ⟨t,mem,quiet⟩ := quiet_product (h.orbit hf)
   let d := ∏ y ∈ t, y
   have hd : d ∈ K := box_prod_mem hk.box fun y hy => by
@@ -221,6 +223,6 @@ lemma Rolls.conjugate (h : Rolls H K) (hk : Safe K) (stay : Stays H K)
   have wd : w d = 1 := prod_abs_one fun y hy => by
     obtain ⟨g,hg,rfl⟩ := (mem hy).2
     rw [← slide_inv, unit _ (H.inv_mem hg)]
-  mist only [vf,vd,vw,wf,wd]
+  cash only [vf,vd,vw,wf,wd]
 
 end OAI.NumberTheory.RankCircuits.XL.Fiber

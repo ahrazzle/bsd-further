@@ -15,22 +15,6 @@ public section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-open Set
-
-/-- The finite case does not require completeness. -/
-lemma Sheet.meets_eq_fmeet {C : Sheet} {ι : Type*} [Fintype ι] (x : C.Cut) (f : ι → C.Cut) :
-    meets x f = fmeet x Finset.univ f := by
-  have h : IsGLB (insert x (range f)) (fmeet x Finset.univ f) := by
-    constructor
-    · obtain ⟨h₁, h₂⟩ := le_fmeet_iff.mp (le_refl (fmeet x Finset.univ f))
-      rintro _ (rfl | ⟨i, rfl⟩)
-      · exact h₁
-      · exact h₂ i (Finset.mem_univ _)
-    · intro _ hlo
-      exact le_fmeet_iff.mpr ⟨hlo (mem_insert ..), fun i _ => hlo (.inr ⟨i, rfl⟩)⟩
-  have hs : IsGLB (insert x (range f)) (meets x f) := Classical.epsilon_spec ⟨_, h⟩
-  exact hs.unique h
-
 private lemma template {L : Type*} {Λ : Type} [Lattice L] [OrderBot L]
     {hi : L} {p : Λ → ℝ → L} {r : L → ℝ} {w : ℝ}
     (hr : IsStrictOn ⊥ hi r) (hz : r ⊥ = 0) (hw : 0 < w) (c : ℝ)
@@ -75,7 +59,7 @@ lemma fan_jet (hw : 0 < w) : IsFan ⊥ (W.η.ob (W.unary t w)).full w (W.jet E t
   refine template (.ofLen bot_le) Sheet.Cut.len_bot hw 1
     (fun i b => (W.reg_jet E t w i b).le) (W.jet_antitone E t w) ?_
   intro ι _ f hf d
-  rw [one_mul, ← Sheet.meets_eq_fmeet]
+  rw [one_mul]
   exact W.len_meets_jet E t w hf d
 
 lemma fan_jet_dyadic (hw : 0 < w) :
@@ -92,7 +76,6 @@ lemma fan_spec_jet {p : Nat.Primes} {h : ℝ} (hp : E.Good p) (hh : 0 ≤ h) (hw
     (fun i b => (dom i b).spec_le hh)
     (fun i _ _ hle => (dom i _).mono hh (dom i _) (W.jet_antitone E t w i hle)) ?_
   intro ι _ f hf d
-  rw [← Sheet.meets_eq_fmeet]
   exact W.charge_meets_spec_jet E t w hp hh (Subtype.val_injective.comp hf)
     (fun i => (f i).property) d
 

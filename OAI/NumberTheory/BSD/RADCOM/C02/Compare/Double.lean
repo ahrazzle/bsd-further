@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Weather
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Hit
@@ -51,7 +52,10 @@ section Raw
 open Aero
 
 variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {W : Finset S → ℝ}
-variable (q : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v) (α : Type) [Finite α] [Nonempty α] (x y z : S)
+variable
+  (q : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v)
+  (α : Type) [Finite α] [Nonempty α]
+  (x y z : S)
 
 lemma cost_triple :
     Aero.cost (Aero.stamp (sectorMarket q) x (@id α) + Aero.stamp _ y id + Aero.stamp _ z id) =
@@ -116,8 +120,8 @@ lemma dcopy_triple (x y z : Base) :
 
 public theorem doubleAPI : DoubleAPI where
   price g α _ _ o d e s k hs hk := by
-    rw [double, add_comm, ← add_assoc, ← add_assoc, tab_cash, dcost_triple,
-      resize _ _ _ _ hs hk, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]
+    rw [double, add_comm, ← add_assoc, ← add_assoc, tab_cash, dcost_triple, resize _ _ _ _ hs hk,
+      ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]
   copy D p α _ _ o d e k hk := by
     nth_rw 2 [← one_smul ℝ o]
     rw [double, cash_move, neg_neg, ← resize α o d e zero_lt_one hk]

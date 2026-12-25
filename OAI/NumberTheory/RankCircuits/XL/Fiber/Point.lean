@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Roof
 
@@ -315,7 +316,7 @@ lemma mem (hf : f ∈ A.F)
 
 lemma small (hm : f ∈ x.m) : ∃ w ∈ beams q x.R, w f < 1 := by
   by_contra! k
-  have n : f ≠ 0 := by mist only [k _ (x.seat_beam.mpr x.lands)]
+  have n : f ≠ 0 := by xtrop +cash only [k _ (x.seat_beam.mpr x.lands)]
   have r := x.ring.pocket.le hm
   have := x.cuts.unit_iff.mpr ⟨n,x.le r,fun _ h => (x.cuts.bound h r).antisymm (k _ h)⟩
   silk [x.ring]
@@ -347,7 +348,7 @@ lemma scale {g} (hg : g ∈ A.F) (n : g ≠ 0) (hf : f ∈ A.F)
     f ∈ x.R * ⌜g⌝ := by
   have : f / g ∈ x.R :=
     x.mem (by silk [A.safe])
-      (fun _ e => by mist only [h _ e,n]) (fun _ e => by mist only [k _ e,n])
+      (fun _ e => by cash only [h _ e,n]) (fun _ e => by cash only [k _ e,n])
   silk
 
 lemma detect (n : ℕ) (hf : f ∈ x.R)

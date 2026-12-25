@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.H.Witness
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -15,15 +14,15 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Bundle
 
-variable {m' p' q' : Type} [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p']
-  [Fintype q'] [DecidableEq q']
+variable
+  {m' p' q' : Type}
+  [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p'] [Fintype q'] [DecidableEq q']
 variable {V : Bundle X m} {P : Bundle X p} {V' : Bundle Y m'} {P' : Bundle Y p'}
 variable {a : Matrix p m X.Fn} {a' : Matrix p' m' Y.Fn}
 variable {ha : a ∈ V.hom P} {ha' : a' ∈ V'.hom P'}

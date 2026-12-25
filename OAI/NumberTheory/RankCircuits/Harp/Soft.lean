@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Shield
 public import OAI.NumberTheory.RankCircuits.Grid.Adelic
 public import OAI.NumberTheory.RankCircuits.Igneous.Huge
 import OAI.NumberTheory.RankCircuits.Spectral.Price
-import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -98,7 +97,6 @@ theorem play_price (u : Line E) {t : ℝˢ} (h : ∀ p, NF.weil (u p) ≤ t) :
   standardize with h; exact Rack.play_price u h
 
 theorem Soft.price {u : Line E} (h : Soft u) : heightS.Mod (NF.price (play u)) := by
-  have := placeAPI
   obtain ⟨t,ht,g⟩ := h.bound
   trop [play_price u g,field_rd E,NF.price_nonneg (play u)]
 

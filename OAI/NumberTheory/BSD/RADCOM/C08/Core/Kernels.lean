@@ -12,15 +12,19 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Saturation
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Fuse
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBasic
 
 /-!
 # From fusion to kernel action; transporting kernels
 -/
 
-set_option maxHeartbeats 60000
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Rotor.KernelProof
-open Sheet OAI.NumberTheory.HeckeWeil.AR Coh Kernel Atlas Filter Topology
+namespace OAI.NumberTheory.BSD.RADCOM.Kernel.Input
+open Sheet OAI.NumberTheory.HeckeWeil.AR Coh Rotor Atlas Filter Topology
 
 variable {W : Coh} {G : QGroup} {R : Rotor W G}
 variable {T : Kernel W G}
@@ -59,9 +63,9 @@ lemma transform (h : T.Input R) {S : Kernel W G} {d : ℝ}
     rw [← neg_mul, hr, hw, mul_right_comm]
     exact mul_le_mul_of_nonneg_right hd' hd
 
-variable [W.Strict] [R.Passage]
+variable [W.Core] [R.Law]
 
-lemma map (h : T.Input R) (i : W.Integral T.obj B f) (iso : f.Iso) (bn : W.Neutral B) :
+public theorem map (h : T.Input R) (i : W.Integral T.obj B f) (iso : f.Iso) (bn : W.Neutral B) :
     (T.map B f).Input R := by
   refine transform h (d := 1) ?_ rfl (mul_one _).symm zero_le_one (fun _ => i.reg_map)
     (fun _ hp => by rw [mul_one]; exact h.neutral.le_deg_map hp i)
@@ -79,11 +83,9 @@ lemma map (h : T.Input R) (i : W.Integral T.obj B f) (iso : f.Iso) (bn : W.Neutr
     exact Passage.relay_map hb hl h.neutral bn i iso.mono
       (h.visible _).seq (h.visible_sweep g _) (h.visible _).seq (h.visible_sweep g _)
 
-lemma tag (h : T.Input R) (r : ℝ) : (T.tag r).Input R :=
+public theorem tag (h : T.Input R) (r : ℝ) : (T.tag r).Input R :=
   map h (W.isom_enter h.neutral.bundle r).toIntegral (Ob.iso_enter ..)
     (h.neutral.of_iso (by wt) (T.obj.iso_enter r))
-
-variable [W.Metric] [W.TensorCompat]
 
 lemma amplifyRight (h : T.Input R) (a : W.Neutral A) (ha : 0 < W.r A) :
     (T.amplifyRight A).Input R := by
@@ -112,7 +114,7 @@ lemma amplifyRight (h : T.Input R) (a : W.Neutral A) (ha : 0 < W.r A) :
     simp only [Coh.cyl_bot_right] at e
     exact e
 
-lemma amplify (h : T.Input R) (a : W.Neutral A) (ha : 0 < W.r A) :
+public theorem amplify (h : T.Input R) (a : W.Neutral A) (ha : 0 < W.r A) :
     (T.amplify A).Input R := by
   have e : (T.amplifyRight A).map (A * T.obj) ((W.η.ob T.obj).swap (W.η.ob A)) =
       T.amplify A :=
@@ -154,7 +156,7 @@ lemma shaving (h : T.Input R) (P : Profile G) (ε : ℝ) (hε : 0 < ε) :
     rw [Q.mass_scale_of_nonneg hδ.le, mul_comm δ, ← mul_assoc]
     exact small.le
 
-variable [R.Atlas] [R.Audit] [R.Fuse]
+variable [W.Core] [R.Law]
 
 lemma orbit (h : T.Input R) (P : Profile G) :
     R.action.Orbit T.obj (fun z => T.ker (P.rt z)) := by
@@ -179,7 +181,7 @@ lemma orbit (h : T.Input R) (P : Profile G) :
     rw [h.gap_low g hb, h.gap_high g hb, ← mul_add, mul_comm]
     exact mul_le_mul_of_nonneg_right ((add_le_add hd hd).trans_eq (add_halves _)) hb.le
 
-lemma collapse (h : T.Input R) (M P : Profile G) :
+public theorem collapse (h : T.Input R) (M P : Profile G) :
     R.Collapse T.obj (fun n => T.ker M ⊓ T.ker (P.rt (Z.tau (-n)))) (T.ker (M + P)) := by
   let x (n : ℝ) := T.ker M ⊓ T.ker (P.rt (Z.tau (-n)))
   have hx : W.VisibleSeq T.obj x := fun _ => (h.visible _).inf (h.visible _)
@@ -203,23 +205,21 @@ lemma collapse (h : T.Input R) (M P : Profile G) :
     rw [h.gap_high g hb, mul_comm]
     exact mul_lt_mul_of_pos_right (hd.trans_lt (half_lt_self ht)) hb
 
-lemma core (h : T.Input R) (P : Profile G) :
+public theorem core (h : T.Input R) (P : Profile G) :
     R.action.Core T.obj (T.ker P) :=
   ⟨_, orbit h P, by simp⟩
 
-variable [R.ActionRules]
-
-lemma tr (h : T.Input R) (P : Profile G) (z : Z G) :
+public theorem tr_ker (h : T.Input R) (P : Profile G) (z : Z G) :
     R.action.tr T.obj (T.ker P) z = T.ker (P.rt z) :=
   (orbit h P).tr_eq (by simp) z
 
-lemma agree (h : T.Input R) {F P D Q : Profile G}
+public theorem agree_zero (h : T.Input R) {F P D Q : Profile G}
     (hd : ∀ (θ x y : Z G), 0 < P x → 0 < F (x * θ) → 0 < Q y →
       (x * θ).R * (F (x * θ) + P x) + (y * θ).R * Q y ≤ (y * θ).R * D (y * θ)) :
     R.Agree T.obj F P (T.ker D) (T.ker Q) 0 := by
   refine ⟨h.visible _, core h Q, le_rfl, ?_⟩
   intro g u b hp hf hb hl
-  simp only [tr h]
+  simp only [tr_ker h]
   rw [← T.sweep_rt g Q, ← gap_pin g hb (h.visible _).seq (h.visible_sweep g _), mul_zero]
   refine (gap_of_le (h.high_le_low g hb ?_)).le
   intro z hz
@@ -229,8 +229,4 @@ lemma agree (h : T.Input R) {F P D Q : Profile G}
       add_comm]
   exact (add_le_add hl.le le_rfl).trans e
 
-public theorem provide : C08.CoreTasks.Kernels := by
-  intro W _ G R _ _ _ _ _ _
-  exact ⟨amplify, amplifyRight, map, tag, core, tr, collapse, fun h => agree h⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Rotor.KernelProof
+end OAI.NumberTheory.BSD.RADCOM.Kernel.Input

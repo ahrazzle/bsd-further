@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Mesh
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Tensor
@@ -51,8 +52,10 @@ private lemma Splits.refine {M : Type*} [Add M] {f : Masks → M}
     rw [hf.right hi ha hb h]
     exact sub ⟨hi,ha⟩ ⟨hi,hb⟩
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {J : Type}
-    {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
+variable
+  [EvalTheory]
+  {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
+  {J : Type} {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 
 def Bench.glow (F : Bench T W.C J) (ω : v.Ev) (m : Tile) (c : Widths) : ℝ :=
   ω.len.arr (F.L.act m.left c * F.R.act m.right c)
@@ -68,12 +71,13 @@ lemma glow_local (hc : Above 0 c) {m n} (hm : Borel m) :
   rw [Arr.tgt_mul, ((h.left.act hm).on hc).tgt]
   exact ω.local_full ((h.left.out.all hc).killed.isLocal.mul_right _)
 
-theorem glow_mesh (hc : Above 1 c) (m : Mesh s r ε k) :
-    F.glow ω (coarse s r) c ≤ ∑ i, F.glow ω (m.fine i) c := by
+theorem glow_mesh (hc : Above 1 c) (m : Mesh s r ε k)
+    : F.glow ω (coarse s r) c ≤ ∑ i, F.glow ω (m.fine i) c := by
   have hc' := hc.mono zero_le_one
   rw [Fintype.sum_prod_type]
-  refine ((h.left.add hc).refine
-    (fun a => ω.len.arr (a * F.R.act (coarse s r).right c)) ?_ m 0 1).trans ?_
+  refine
+    ((h.left.add hc).refine (fun a => ω.len.arr (a * F.R.act (coarse s r).right c)) ?_ m 0 1).trans
+      ?_
   · intro a b ha hb
     rw [Arr.add_mul_arr (((h.left.act ha).on hc').par ((h.left.act hb).on hc'))]
     exact ω.len.arr_add_le (h.glow_local hc' ha) (h.glow_local hc' hb)
@@ -91,12 +95,10 @@ lemma yw : F.x.y ≠ F.x.w := by
   simp at hn
   exact hn.1.1
 
-variable [EvalFlatTheory] [T.Laws] [Pen.Laws] [W.C.Compatible KB]
-  (e : Engine d ω Y)
+variable [EvalFlatTheory] [T.Laws] [Pen.Laws] [W.C.Compatible KB] (e : Engine d ω Y)
 include e
 
-theorem scales (m) :
-    Scales F.x.y (F.glow ω m) ∧ Scales F.x.w (F.glow ω m) := by
+theorem scales (m) : Scales F.x.y (F.glow ω m) ∧ Scales F.x.w (F.glow ω m) := by
   have hd : Disjoint ({F.x.y} : Finset ℕ) {F.x.w} := by simp [h.yw]
   have y : F.x.y ∉ ({F.x.w} : Finset ℕ) := by simp [h.yw]
   have w : F.x.w ∉ ({F.x.y} : Finset ℕ) := by simp [Ne.symm h.yw]
@@ -104,33 +106,32 @@ theorem scales (m) :
   have out := h.left.out.mul h.right.out e.pos.le hd
   have hom := (h.left.act m.bleft).mul (h.right.act m.bright)
   have loc : ∀ ⦃A⦄, v.Flat d A → ω.len.Local A.full := fun _ h => ω.local_full h.killed.isLocal
-  exact ⟨hom.scales e.closed loc src out (by simp)
-    (h.left.src_grows.mul_right h.left.src h.right.src y)
-    (h.left.out_grows.mul_right h.left.out h.right.out y),
-    hom.scales e.closed loc src out (by simp)
-    (h.right.src_grows.mul_left h.left.src h.right.src w)
-    (h.right.out_grows.mul_left h.left.out h.right.out w)⟩
+  exact ⟨
+    hom.scales e.closed loc src out (by simp) (h.left.src_grows.mul_right h.left.src h.right.src y)
+      (h.left.out_grows.mul_right h.left.out h.right.out y),
+    hom.scales e.closed loc src out (by simp) (h.right.src_grows.mul_left h.left.src h.right.src w)
+      (h.right.out_grows.mul_left h.left.out h.right.out w)
+  ⟩
 
 theorem glow_pos
-    (left : F.L.Visible ω F.x.y (s 0) (s 1))
-    (right : F.R.Visible ω F.x.w (s 2) (s 3))
-    (hr : 0 < r) (hc : Above 0 c) :
-    0 < F.glow ω (coarse s r) c := by
+    (left : F.L.Visible ω F.x.y (s 0) (s 1)) (right : F.R.Visible ω F.x.w (s 2) (s 3)) (hr : 0 < r)
+    (hc : Above 0 c)
+    : 0 < F.glow ω (coarse s r) c := by
   let m := coarse s r
-  obtain ⟨sy,sw⟩ := h.scales e m
-  obtain ⟨a,ha,left⟩ := left
-  obtain ⟨b,hb,right⟩ := right
+  obtain ⟨sy, sw⟩ := h.scales e m
+  obtain ⟨a, ha, left⟩ := left
+  obtain ⟨b, hb, right⟩ := right
   refine Scales.positive h.yw sy sw ha hb ?_ hc
   intro c hc hy hw
   have op (j) : IsOpen (m j).1 := Metric.isOpen_ball
   have mem (j) : s j ∈ (m j).1 := Metric.mem_ball_self (half_pos hr)
-  obtain ⟨f,ft,fe,fl,fp⟩ := left hc hy (op _) (op _) (mem 0) (mem 1)
-  obtain ⟨g,gt,ge,gl,gp⟩ := right hc hw (op _) (op _) (mem 2) (mem 3)
+  obtain ⟨f, ft, fe, fl, fp⟩ := left hc hy (op _) (op _) (mem 0) (mem 1)
+  obtain ⟨g, gt, ge, gl, gp⟩ := right hc hw (op _) (op _) (mem 2) (mem 3)
   change 0 < ω.len.arr (F.L.act m.left c * F.R.act m.right c)
-  refine lt_of_lt_of_le ?_ (ω.len.arr_comp_le_right (f*g) (h.glow_local hc m.bleft))
+  refine lt_of_lt_of_le ?_ (ω.len.arr_comp_le_right (f * g) (h.glow_local hc m.bleft))
   unfold Tile.left Tile.right
-  rw [← Arr.comp_mul_comp ft.symm gt.symm, ω.len.arr_of_epi (fe.mul ge),
-    Arr.tgt_mul, Arr.tgt_comp, Arr.tgt_comp]
+  rw [← Arr.comp_mul_comp ft.symm gt.symm, ω.len.arr_of_epi (fe.mul ge), Arr.tgt_mul, Arr.tgt_comp,
+    Arr.tgt_comp]
   exact ω.len_mul_pos fl gl fp gp
 
 end Bench.Valid

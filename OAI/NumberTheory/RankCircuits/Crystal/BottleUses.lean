@@ -19,7 +19,6 @@ open Series Sheet Deck
 local notation "G" => Grid J.d
 
 open Brew Spectral
-open scoped SumMist
 
 lemma tight_iff (x : J.K) : r.p.Tight 0 (J.incl x) ↔ ‖r.emb x‖ = 1 := by
   rw [r.p.teq,← J.fin_incl r.emb]; rfl
@@ -70,7 +69,7 @@ theorem probe (span : r.Span U) (hn : 16*n ≤ U^2)
       (w.effect span hn hb) (r.tile_basic s a) (-l) m e
       (by push_cast; rw [neg_sq]) (by push_cast; exact le_rfl) h₁ h₂)
 
-lemma drop_repr [PlaceAPI] (a : G) :
+lemma drop_repr (a : G) :
     ∃ c : ℂ, r.p.B 0 c ∧ ∀ t, r.page.bead (r.pin.shift a) t + c =
       r.s * J.incl (J.drop (t+a)) := by
   refine ⟨r.s * J.incl J.float,?_,?_⟩
@@ -80,7 +79,7 @@ lemma drop_repr [PlaceAPI] (a : G) :
   · intro t; rw [J.incl_drop, mul_add]
     simp [Sheet.bead,η,pin,add_assoc]
 
-theorem tilt [PlaceAPI] (span : r.Span U)
+theorem tilt (span : r.Span U)
     {α β : w.b.Order} (ha : w.b.size α ≤ U) (hb : w.b.size β ≤ U)
     (a : G) (j : ℕ) (hj : j+16*n ≤ U^2) :
     Prepared r j n (U^110) (U^110)
@@ -91,7 +90,13 @@ theorem tilt [PlaceAPI] (span : r.Span U)
     (by change 5 < J.d^2; spade [span]) (r.pin.shift a)
   refine (((h.add (fr_c b)).pow j).inflate ?_).congr fun t => ?_
   · rw [add_zero]; constructor <;> simp only [Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
-    all_goals spade [span,ha,hb,hj]
+    all_goals
+      have hj' : j ≤ U^2 := by omega
+      calc
+        _ ≤ U^2 * (5*U + U^100) := by gcongr
+        _ ≤ U^110 := by
+          ring_nf
+          linarith only [span.reach 109 3, span.reach 109 102, span.absorb 109, Nat.zero_le (U^109)]
   · simp only [map_pow,Pi.pow_apply,Pi.add_apply,e,mul_pow]
 
 end Winter

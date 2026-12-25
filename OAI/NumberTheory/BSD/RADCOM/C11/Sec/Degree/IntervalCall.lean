@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
@@ -11,23 +12,23 @@ open Set
 
 variable {C : Sheet} [C.Length] [C.Complete]
 
-theorem Deg.H_interval_Iic_cut (D : Deg C.Cut ℝ) {W : C.Cut} (X Y : Iic W) :
-    ((D.comap Subtype.val).interval X Y).H = (D.interval X Y).H := by
+theorem Deg.H_interval_Iic_cut (D : Deg C.Cut ℝ) {W : C.Cut} (X Y : Iic W)
+    : ((D.comap Subtype.val).interval X Y).H = (D.interval X Y).H := by
   funext t
   unfold Deg.H
   refine congrArg sSup (Set.Subset.antisymm ?_ ?_)
-  · rintro _ ⟨z,hz,rfl⟩
-    exact ⟨⟨z.val.val,z.property⟩,hz,rfl⟩
-  · rintro _ ⟨z,hz,rfl⟩
-    exact ⟨⟨⟨z.val, z.property.2.trans Y.property⟩, z.property⟩,hz,rfl⟩
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨⟨z.val.val, z.property⟩, hz, rfl⟩
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨⟨⟨z.val, z.property.2.trans Y.property⟩, z.property⟩, hz, rfl⟩
 
 namespace C11.Grid
 
 variable [C.Linear KB] {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I]
 variable (g : Grid V I Λ) (A : Atlas I Λ)
 
-theorem H_dLat (X Y : Iic V.full) (p) :
-    (((g.dLat A).test p).interval X Y).H = (((g.d A).test p).interval X Y).H :=
+theorem H_dLat (X Y : Iic V.full) (p)
+    : (((g.dLat A).test p).interval X Y).H = (((g.d A).test p).interval X Y).H :=
   Deg.H_interval_Iic_cut ((g.d A).test p) X Y
 
 end C11.Grid

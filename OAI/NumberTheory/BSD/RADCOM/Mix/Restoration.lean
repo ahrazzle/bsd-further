@@ -216,11 +216,13 @@ private lemma reach_add [T.Laws] [M.Action] [M.Energy] [W.Linear ℂ] [Pen.Steps
     rw [(iso hu).inv.iso.epi.im_comp (by wt)] at hk
     exact hk (Arr.mem_im.mpr ⟨x i, by rw [(onL i).src]; exact hx i, rfl⟩)
 
-public theorem restoration [Pen.Steps] [BackAPI] : RestorationThm where
-  restores M _ _ _ lin := by
-    obtain ⟨_⟩ := lin
-    constructor
-    intro b Q P D hQ hP hD hon hz hle
-    simpa only [sub_add_cancel] using reach_add M hQ (hP.sub_aux (hD.width hon)) hD hon hz hle
+public theorem restores [Pen.Steps] [BackAPI]
+    {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [W.Here]
+    (M : Mix T W a) [M.Laws] [M.Action] [M.Energy]
+    (lin : Nonempty (W.Linear ℂ)) : M.Restores := by
+  obtain ⟨_⟩ := lin
+  constructor
+  intro b Q P D hQ hP hD hon hz hle
+  simpa only [sub_add_cancel] using reach_add M hQ (hP.sub_aux (hD.width hon)) hD hon hz hle
 
 end OAI.NumberTheory.BSD.RADCOM.Mix.Restoration

@@ -1,20 +1,21 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.CenterLaw
-import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Moving
+public import OAI.NumberTheory.BSD.RADCOM.ALE
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Potential
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Attain
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Centering
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleService
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Sky
-namespace Tangent
 
 open Filter
 open scoped Topology
+
+namespace Tangent
 
 variable {G : QGroup} {a : ℕ} {ι : Type}
 
@@ -22,8 +23,7 @@ structure Series (r : ι → ℕ) (p : ℕ → ι → Packet) (x : QCol ι) : Pr
   q (n : ℕ) (i : ι) : star (p n i).q = x i ()
   error (i : ι) : Tendsto (fun n => (p n i).δ) atTop (𝓝 0)
   charge (i j : ι) : Tendsto (fun n => (p n i).b * (p n j).δ) atTop (𝓝 0)
-  cross (i j : ι) (h : r i < r j) :
-    Tendsto (fun n => (p n i).comass * (p n j).mass) atTop (𝓝 0)
+  cross (i j : ι) (h : r i < r j) : Tendsto (fun n => (p n i).comass * (p n j).mass) atTop (𝓝 0)
 
 lemma series_exists (G : QGroup) (r : ι → ℕ) (x : QCol ι) :
     ∃ p, Series r p x := by
@@ -91,7 +91,7 @@ lemma Series.tendsto_reserve (hp : Series r p x) :
   simpa using tendsto_finsetSum Finset.univ
     (fun i _ => tendsto_finsetSum Finset.univ (fun j _ => hpair i j))
 
-lemma Series.tendsto_energyMat (hp : Series r p x) (S : Sky G a) [S.BaseLaw]
+lemma Series.tendsto_energyMat (hp : Series r p x) (S : Sky G a) [S.Laws]
     (W : ℕ → ℝ) (hw : ∀ n, 0 < remW (W n) (p n)) :
     Tendsto (fun n => energyMat S (W n) (p n)) atTop (𝓝 x.cov) := by
   have hq n i : (p n i).q = star (x i ()) := by rw [← hp.q n i,star_star]
@@ -114,8 +114,7 @@ lemma Series.tendsto_energyMat (hp : Series r p x) (S : Sky G a) [S.BaseLaw]
     Quaternion.normSq_eq_norm_mul_self, sq] using
     (Quaternion.continuous_coe.tendsto _).comp hd
 
-variable {S : Sky G a} {B : Edges ι Packet}
-    (T : Tangent S B r)
+variable {S : Sky G a} {B : Edges ι Packet} (T : Tangent S B r)
 
 lemma shrink_q (p : ι → Packet) (n : ℕ) (i : ι) :
     (T.shrinkProbe p n i).q = (p i).q := by simp [shrinkProbe]
@@ -155,7 +154,7 @@ lemma series_floor {D : HMat ι} {σ c α : ℝ} (hα : 0 < α) (hp : Series r p
     (fun i => by rw [T.shrink_q]; exact hp.q m i)
     (fun i => by rw [T.shrink_δ]; exact hm i) hcn hwn
 
-variable [S.BaseLaw]
+variable [S.Laws]
 
 lemma lin_bound (hr : r.Injective) {q : ℕ → ι → Packet} {y : QCol ι} {c : ℝ}
     (hp : Series r p x) (hq : Series r (fun m => p m + q m) y)
@@ -201,8 +200,11 @@ lemma endpoint_bound (hr : r.Injective) {σ c α : ℝ} {D : HMat ι}
 
 end Tangent
 
-lemma localSlope {G : QGroup} {a : ℕ} (S : Sky G a) [S.LossLaw] : S.LocalSlope := by
-  intro ι _ B D x σ c hs
+/-- The local signed slope estimate. -/
+public theorem localSlope {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws] {ι : Type} [Finite ι]
+    (B : Edges ι Packet) (D : HMat ι) (x : QCol ι) (σ c : ℝ) (hs : S.Signed B D x σ c) :
+    (fun _ => c) ≤ᵃ[𝓝[≠] (0:ℝ)] fun t =>
+      (S.center B (D + t • (σ • x.cov)) - S.center B D) / t := by
   let := Fintype.ofFinite ι
   obtain ⟨r, hr⟩ := exists_injective_rank ι
   apply (S.centered B hr).ale_secant
@@ -212,12 +214,5 @@ lemma localSlope {G : QGroup} {a : ℕ} (S : Sky G a) [S.LossLaw] : S.LocalSlope
   have hσ : σ = 1 ∨ σ = -1 := hs.imp And.left And.left
   refine ⟨α,hα,fun t hd he => ?_⟩
   exact lt_of_lt_of_le hbb ((show Tangent S B r from ⟨t⟩).endpoint_bound hr hσ hα hf hd he)
-
-public theorem finish [MiddleService] : CenterService where
-  proveCenter S _ := by
-    let := S.base
-    let := MiddleService.proveMiddle S
-    let := S.solveLoss
-    exact S.localSlope.solve
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Sky

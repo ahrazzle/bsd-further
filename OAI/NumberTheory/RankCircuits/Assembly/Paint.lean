@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Layout
@@ -9,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
-open scoped Topology
 
 
 open Window MeasureTheory
@@ -33,7 +33,7 @@ theorem D_pos : 0 < q.D d := by cash [q.bank_one,q.δ_pos d] unfold [D]
 log frequency x, normalized velocity v. -/
 def paint (i u x v : ℝ) :=
   let V := exp ((q.x-x)/2)*v
-  q.δ d * (-(q.σ*i)*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V)
+  q.δ d * (-i*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V)
 
 theorem paint_abs (i u x v : ℝ) :
     |q.paint d i u x v| ≤ q.δ d * (q.C * (|i|+|u|)) := by
@@ -44,10 +44,10 @@ theorem paint_abs (i u x v : ℝ) :
   dsimp only [paint]
   rw [abs_mul, abs_of_pos (q.δ_pos d)]
   apply mul_le_mul_of_nonneg_left _ (q.δ_pos d).le
-  change |-(q.σ*i)*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V| ≤ _
+  change |-i*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V| ≤ _
   apply (abs_sub _ _).trans
-  rw [abs_mul,abs_neg,abs_mul,abs_mul,abs_mul]
-  rw [abs_of_pos hη,show |q.σ| = 1 by cash [q.sign], one_mul]
+  rw [abs_mul,abs_neg,abs_mul,abs_mul]
+  rw [abs_of_pos hη]
   rw [abs_of_pos q.clip] at h
   rw [abs_of_pos (by cash [q.clip] : 0 < q.C/d.η)] at h'
   have hh := (le_div_iff₀ hη).mp h'
@@ -77,7 +77,7 @@ private theorem clip_norm (x : ℝ) :
 
 theorem paint_band (i u x v : ℝ) :
     q.paint d i u x v = exp (-x/2)/d.N *
-      (-(q.σ*i)*Window.clip (q.clipAt x) v -
+      (-i*Window.clip (q.clipAt x) v -
         d.η*u*Window.clip (q.clipAt x/d.η) v) := by
   have a := clip_scale (exp_pos ((q.x-x)/2)).le
   have h := a (q.clipAt x) v
@@ -94,16 +94,15 @@ theorem D_band (x : ℝ) :
     show (q.x-x)/2+(x-q.x)/2=0 by ring,exp_zero]
   ring
 
-private def P₀ (r : Strip) (h x y v w : ℝ) :=
-  q.D d * r.D d + q.paint d 1 0 x v * r.paint d h 0 y w +
+private def P₀ (r : Strip) (x y v w : ℝ) :=
+  q.D d * r.D d + q.paint d 1 0 x v * r.paint d 1 0 y w +
     (q.paint d 0 1 x v * r.paint d 0 1 y w)/3
 
-private lemma pair₀ (r : Strip) (h x y v w : ℝ) :
-    q.P₀ d r h x y v w =
+private lemma pair₀ (r : Strip) (x y v w : ℝ) :
+    q.P₀ d r x y v w =
       exp (-x/2) / d.N * (exp (-y/2) / d.N) *
       (q.bankAt x * r.bankAt y +
-       (q.σ * r.σ * h) *
-        (Window.clip (q.clipAt x) v * Window.clip (r.clipAt y) w) +
+       (Window.clip (q.clipAt x) v * Window.clip (r.clipAt y) w) +
        d.η^2/3 *
         (Window.clip (q.clipAt x/d.η) v * Window.clip (r.clipAt y/d.η) w)) := by
   unfold P₀
@@ -114,10 +113,10 @@ private lemma pair₀ (r : Strip) (h x y v w : ℝ) :
 private def factor (r : Strip) (p : PPIdx) (y : ℝ) :=
   q.m*q.s * (r.m*r.s) * (logp p.1 * exp (-y))
 
-private lemma pair_pay (r : Strip) (h x y : ℝ) (p : PPIdx)
+private lemma pair_pay (r : Strip) (x y : ℝ) (p : PPIdx)
     (hxy : y = x + shift p) (v w : ℝ) :
-    q.factor r p y * q.P₀ d r h x y v w =
-      Window.weight p / d.N^2 * q.pay r d (q.σ*r.σ*h) x y v w := by
+    q.factor r p y * q.P₀ d r x y v w =
+      Window.weight p / d.N^2 * q.pay r d x y v w := by
   rw [pair₀,pay,← mul_assoc,← mul_assoc (Window.weight p / _)]
   congr 1
   simp only [factor,s,Window.weight,f, div_eq_mul_inv,← mul_assoc]
@@ -150,51 +149,47 @@ lemma paint_prod_int (r : Strip) (i u i' u' x y : ℝ)
 
 /-- Payoff coefficient at a sector. After packing lane coordinates,
 the terms with coefficients A,B have zero mean. -/
-theorem polar_paint (r : Strip) (p : PPIdx) (h x y : ℝ)
+theorem polar_paint (r : Strip) (p : PPIdx) (x y : ℝ)
     (hxy : y = x + shift p) (hv : Measurable V) (hw : Measurable W) :
-    ∃ A B : ℝ, ∀ i u : ℝ, i = 1 ∨ i = -1 →
+    ∃ A B : ℝ, ∀ u : ℝ,
       q.m*q.s * (r.m*r.s) * (logp p.1 * exp (-y)) *
       (q.D d * r.D d +
-        ∫ z, q.paint d i u x (V z) * r.paint d (h*i) u y (W z) ∂μ) =
+        ∫ z, q.paint d 1 u x (V z) * r.paint d 1 u y (W z) ∂μ) =
       Window.weight p / d.N^2 *
-        (∫ z, q.pay r d (q.σ*r.σ*h) x y (V z) (W z) ∂μ) +
-      i*u * A + (u^2 - 1/3)*B := by
+        (∫ z, q.pay r d x y (V z) (W z) ∂μ) +
+      u * A + (u^2 - 1/3)*B := by
   let D := q.D d * r.D d
   let F := q.factor r p y
   let g (i u i' u' : ℝ) (z : Ω) :=
     q.paint d i u x (V z) * r.paint d i' u' y (W z)
   have hg (i u i' u') : Integrable (g i u i' u') μ :=
     q.paint_prod_int d r i u i' u' x y hv hw
-  let P z := D + g 1 0 h 0 z + g 0 1 0 1 z/3
+  let P z := D + g 1 0 1 0 z + g 0 1 0 1 z/3
   let Y z := g 0 1 0 1 z
-  let X z := g 1 0 0 1 z + g 0 1 h 0 z
+  let X z := g 1 0 0 1 z + g 0 1 1 0 z
   have hP : Integrable P μ := ((integrable_const _).add (hg ..)).add ((hg ..).div_const _)
   have hY : Integrable Y μ := hg ..
   have hX : Integrable X μ := (hg ..).add (hg ..)
 
   refine ⟨F * ∫ z, X z ∂μ, F * ∫ z, Y z ∂μ, ?_⟩
-  intro i u hi
+  intro u
   have ep :
       Window.weight p / d.N^2 *
-        (∫ z, q.pay r d (q.σ*r.σ*h) x y (V z) (W z) ∂μ) =
+        (∫ z, q.pay r d x y (V z) (W z) ∂μ) =
       F * ∫ z, P z ∂μ := by
     rw [← integral_const_mul,← integral_const_mul]
-    exact integral_congr_ae (Eventually.of_forall fun z => (q.pair_pay d r h x y p hxy ..).symm)
+    exact integral_congr_ae (Eventually.of_forall fun z => (q.pair_pay d r x y p hxy ..).symm)
   have eg z :
-      D + g i u (h*i) u z = P z + i*u * X z + (u^2 - 1/3)*Y z := by
-    have e (v : ℝ) :
-        r.paint d (h*i) u y v = i * r.paint d h 0 y v + u * r.paint d 0 1 y v := by
-      unfold paint
-      ring
+      D + g 1 u 1 u z = P z + u * X z + (u^2 - 1/3)*Y z := by
     unfold P X Y g
-    rw [q.paint_linear d i u,e]
-    rcases hi with rfl|rfl <;> ring
-  have ec : D + ∫ z, g i u (h*i) u z ∂μ =
-      (∫ z, P z ∂μ) + i*u * (∫ z, X z ∂μ) + (u^2 - 1/3)*(∫ z, Y z ∂μ) := by
+    rw [q.paint_linear d 1 u,r.paint_linear d 1 u]
+    ring
+  have ec : D + ∫ z, g 1 u 1 u z ∂μ =
+      (∫ z, P z ∂μ) + u * (∫ z, X z ∂μ) + (u^2 - 1/3)*(∫ z, Y z ∂μ) := by
     have e := integral_congr_ae (μ:=μ) (Eventually.of_forall eg)
     rwa [integral_add (integrable_const _) (hg ..), integral_const, probReal_univ,one_smul,
-      integral_add (show Integrable (fun z => P z + i*u*X z) μ from hP.add (hX.const_mul _)) (hY.const_mul _),
+      integral_add (show Integrable (fun z => P z + u*X z) μ from hP.add (hX.const_mul _)) (hY.const_mul _),
       integral_add hP (hX.const_mul _), integral_const_mul, integral_const_mul] at e
   rw [ep]
-  change F * (D + ∫ z, g i u (h*i) u z ∂μ) = _
+  change F * (D + ∫ z, g 1 u 1 u z ∂μ) = _
   rw [ec]; ring

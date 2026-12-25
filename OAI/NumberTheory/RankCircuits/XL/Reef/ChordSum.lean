@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Miller
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Island
@@ -7,8 +8,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Reef
 
 open WeierstrassCurve
-variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val))
-  (K : Type*) [Field K] [CharP K q.val]
+variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val)) (K : Type*) [Field K] [CharP K q.val]
 
 namespace Island
 
@@ -17,8 +17,7 @@ variable {D K}
 local notation "G" => Pt (island D K)
 local notation "F" => fr D K
 
-private def beacon (T W : G) : RingOf (island D K) :=
-  xc W ^ q.val * yc T - xc T * yc W ^ q.val
+private def beacon (T W : G) : RingOf (island D K) := xc W ^ q.val * yc T - xc T * yc W ^ q.val
 
 private lemma wt_beacon (T W : G) :
     wt (beacon T W) = ((2 + q.val * 3 : ℕ) : WithBot ℕ) := by
@@ -165,15 +164,20 @@ private lemma weighted_sum {T V W : G} (hV : V + F V + T = 0) (hW : F W = T)
   rw [smul_add,smul_add,smul_add,sn,zero_add,rn,smul_zero] at e'
   rw [smul_add,smul_add,e']
 
-/-- A pointwise characteristic equation with mild nondegeneracy
-conditions, doubled to ignore 2-torsion. -/
-theorem characteristic (U T : G) (hT : T = F U + F (F U))
-    (ht : F T ≠ T) (h₁ : T + F T + T ≠ 0) (h₂ : T + F T + F T ≠ 0) :
-    (2 : ℕ) • (F (F U) - (echo D) • F U + q.val • U) = 0 := by
-  have h := weighted_sum (V := -F U) (W := U + F U)
-    (by rw [map_neg,hT]; abel) (by rw [map_add,hT]) ht h₁ h₂
-  rw [hT,smul_add q.val, smul_neg, ← natCast_zsmul (F U) (minus D K).ncard,
-    card_minus,add_smul,add_smul,one_smul, natCast_zsmul] at h
+/--
+A pointwise characteristic equation with mild nondegeneracy
+conditions, doubled to ignore 2-torsion.
+-/
+theorem characteristic
+    (U T : G)
+    (hT : T = F U + F (F U)) (ht : F T ≠ T) (h₁ : T + F T + T ≠ 0) (h₂ : T + F T + F T ≠ 0)
+    : (2 : ℕ) • (F (F U) - (echo D) • F U + q.val • U) = 0 := by
+  have h :=
+    weighted_sum (V := - F U) (W := U + F U) (by rw [map_neg, hT]; abel) (by rw [map_add, hT]) ht h₁
+      h₂
+  rw [hT, smul_add q.val, smul_neg, ← natCast_zsmul (F U) (minus D K).ncard, card_minus, add_smul,
+      add_smul, one_smul, natCast_zsmul]
+    at h
   rw [← h]
   congr 1
   abel

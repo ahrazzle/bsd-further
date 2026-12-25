@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Vest
 
@@ -16,11 +17,11 @@ lemma Noeth.vmax (r : Box R) (h : Noeth R M)
   have : Nonempty s := ne.to_subtype
   have : Mist.Ultra v := ⟨na⟩
   let A (x : s) := Span.ofPred (fun y => y ∈ M ∧ v y ≤ v x)
-    ⟨by silk, by mist only⟩ (by rintro _ _ ⟨_,a⟩ ⟨_,b⟩; exact ⟨by silk, by mist only [a,b]⟩)
+    ⟨by silk, by cash only⟩ (by rintro _ _ ⟨_,a⟩ ⟨_,b⟩; exact ⟨by silk, by cash only [a,b]⟩)
   have mem {x y} : y ∈ A x ↔ y ∈ M ∧ v y ≤ v (x : F) := Span.mem_ofPred
   have o (x) : Over R (A x) := Span.mul_le.mpr fun _ _ g w =>
     let ⟨_,b⟩ := mem.mp w
-    mem.mpr ⟨by silk, by mist only [b,(mem_disk na).mp (le g)]⟩
+    mem.mpr ⟨by silk, by cash only [b,(mem_disk na).mp (le g)]⟩
   have mono (x y : s) (g : v x ≤ v y) : A x ≤ A y :=
     fun _ w => mem.mpr ⟨(mem.mp w).1,(mem.mp w).2.trans g⟩
   have d : Directed (· ≤ ·) A := by
@@ -65,7 +66,7 @@ lemma isolated_clear (h : Noeth R R) (hz : z ∈ K) (hv : v ∈ V) (big : 1 < v 
   obtain ⟨d,⟨hd,sub⟩,max⟩ := h.vmax c.box (c.ultra _ hv) (c.le_disk hv)
     (show s.Nonempty from ⟨b,bs⟩) (fun _ g => g.1)
   refine ⟨d,hd,sub,?_⟩
-  have pd : 0 < v d := by mist only [max b bs, nb]
+  have pd : 0 < v d := by xtrop +cash only [max b bs, nb]
   have stubborn (k : ℕ) : 1 < v (z * d ^ k) := by
     induction k with
     | zero => simpa
@@ -74,15 +75,15 @@ lemma isolated_clear (h : Noeth R R) (hz : z ∈ K) (hv : v ∈ V) (big : 1 < v 
       by_contra! w
       have y : z * d ^ k * d ∈ R := by
         refine restore _ (by silk [c.le,c.safe]) (flip.mpr fun u vu t => ?_) w
-        mist only [t,c.bound vu hd, c.bound vu (c.box.pow_mem hd k)]
+        cash only [t,c.bound vu hd, c.bound vu (c.box.pow_mem hd k)]
       have t : z * d ^ k * d ∈ s := by
         refine ⟨y,flip.mpr fun u vu t => ?_⟩
         rw [mul_assoc]
-        mist only [t,c.bound vu (c.box.pow_mem hd k), flip.mp sub u vu t]
-      mist only [max _ t, ih, pd]
+        cash only [t,c.bound vu (c.box.pow_mem hd k), flip.mp sub u vu t]
+      cash only [max _ t, ih, pd]
   refine (c.bound hv hd).eq_or_lt.resolve_right fun lt => ?_
-  obtain ⟨k,w⟩ := exists_pow_lt_of_lt_one (show 0 < (v z)⁻¹ by mist only [big]) lt
-  mist only [stubborn k, w]
+  obtain ⟨k,w⟩ := exists_pow_lt_of_lt_one (show 0 < (v z)⁻¹ by cash only [big]) lt
+  cash only [stubborn k, w]
 
 /-- Maximize cuts where an element has value 1, caring only about a
 specified subset. Use noetherianity of the ring. -/
@@ -93,7 +94,7 @@ lemma maximize_units (h : Noeth R R) {ι : Type*} [Nonempty ι]
   let p := fun M => Pocket R M ∧ ∃ i, ∀ v ∈ U, v (f i) ≠ 1 → M ≤ core v
   obtain ⟨a⟩ := ‹Nonempty ι›
   have init : p 0 := ⟨by silk,a,fun _ _ _ => bot_le⟩
-  obtain ⟨M,⟨m,i,e⟩,max⟩ := (h.acc c.box).maximal (p := p)
+  obtain ⟨M,⟨m,i,e⟩,max⟩ := h.maximal c.box (p := p)
     (fun _ g => ⟨g.1.over,g.1.le⟩) ⟨0,init⟩
   refine ⟨i,fun j g v vu w => ?_⟩
   have gain : p (M + R * ⌜f j⌝) := by
@@ -112,8 +113,8 @@ private lemma takes (hv : v ∈ V)
   have : Mist.Ultra v := ⟨c.ultra _ hv⟩
   have w : v y < v x := by
     by_contra! g
-    mist only [unit, lt, pow_le_pow_left₀ (v.nonneg x) g n]
-  have e : v (x+y) = v x := by mist only [w]
+    cash only [unit, lt, pow_le_pow_left₀ (v.nonneg x) g n]
+  have e : v (x+y) = v x := by cash only [w]
   rwa [map_mul,map_pow,e, ← map_pow, ← map_mul]
 
 /-- Uncovered zeros of f carry no poles singly supported there. -/
@@ -135,7 +136,7 @@ lemma sweep (h : Noeth R R) (hn : 0 < n)
   let x := d*b
   have xk : x ∈ K := by silk [c.safe,c.le]
   have ux : v (f * x ^ n) = 1 := by
-    have e : v x = v b := by mist only [vd]
+    have e : v x = v b := by cash only [vd]
     rwa [map_mul,map_pow,e, ← map_pow, ← map_mul]
   have power (u : AbsoluteValue F ℝ) (b : u x ≤ 1) : u (x ^ n) ≤ 1 := by
     rw [map_pow]
@@ -144,12 +145,12 @@ lemma sweep (h : Noeth R R) (hn : 0 < n)
     refine (mem _).mpr ⟨xk,restore _ (by silk only [c.safe,r.mem,xk]) ?_ ux.le⟩
     rintro u ⟨hu,l⟩
     refine s ⟨hu, lt_of_not_ge fun b => ?_⟩
-    mist only [l,c.bound hu hf,power u b]
+    cash only [l,c.bound hu hf,power u b]
   have gain u (hu : u ∈ U) (prev : u (f * y ^ n) = 1) :
       u (f * (y+x) ^ n) = 1 := by
     have b : u x ≤ 1 := le_of_not_gt fun l =>
       (miss u (sub (s ⟨hu.1,l⟩))).2.ne prev
-    exact c.takes hu.1 prev (by mist only [hu.2,power u b])
+    exact c.takes hu.1 prev (by cash only [hu.2,power u b])
   obtain ⟨hvf,lt⟩ := miss v (sub ⟨hv,big⟩)
   refine lt.ne (max ⟨y+x,add_mem hy xj⟩ gain v ⟨hv,hvf⟩ ?_)
   change v (f * (y+x) ^ n) = 1
@@ -165,7 +166,7 @@ lemma probe (h : Noeth R R) (hn : 0 < n)
   rintro v ⟨hv,p⟩
   have w := c.bound hv (c.box.pow_mem g n)
   rw [mul_pow] at w
-  mist only [p,w,c.bound hv (c.box.pow_mem ha n)]
+  constructor <;> cash only [p,w,c.bound hv (c.box.pow_mem ha n)]
 
 end Cuts
 

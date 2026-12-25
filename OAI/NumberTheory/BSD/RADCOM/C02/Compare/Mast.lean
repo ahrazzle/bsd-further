@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Form
 import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Grid
@@ -22,12 +23,12 @@ variable (M : Tape.WeightPlan)
 structure Fine (C : ℝ) (g : ℕ → Grid) : Prop where
   ge : 1 ≤ C
   small : Tendsto (fun n => Real.log (g n).n / Tape.n n) limFilter (𝓝 0)
-  aperture {e k : ℝ} : e ∈ Set.Ioc (0:ℝ) (1/4) → 0 < k →
-    ∃ a : ℕ → Ap,
-      (∀ n, (a n).eps = e) ∧
-      Tendsto (fun n => (a n).v) limFilter (𝓝 0) ∧
-      (∀ᶠ n in limFilter, (a n).v = Tape.n n / U M n * k) ∧
-      (∀ᶠ n in limFilter, (g n).Fits C (a n))
+  aperture {e k : ℝ}
+    : e ∈ Set.Ioc (0 : ℝ) (1 / 4) → 0 < k
+      → ∃ a : ℕ → Ap,
+        (∀ n, (a n).eps = e) ∧ Tendsto (fun n => (a n).v) limFilter (𝓝 0)
+          ∧ (∀ᶠ n in limFilter, (a n).v = Tape.n n / U M n * k)
+          ∧ (∀ᶠ n in limFilter, (g n).Fits C (a n))
 
 private lemma grows :
     Tendsto (fun n => Real.sqrt (Tape.n n * M.val n * (N n : ℝ) / 2))
@@ -173,7 +174,7 @@ def slide (i : ℕ) (t H : ℝ) (n : ℕ) (u : ℝ) (a : Ap) (g : Grid) (j : Fin
   tilt := g.tilt j
   ap := a
   d := roomUnit M i n * H
-  T := Tape.n n * (t/rate i)
+  T := Tape.n n * (t / rate i)
   u := u
   band := R.B.band
   psi := ψ n
@@ -192,15 +193,15 @@ lemma slide_valid (i : ℕ) {t H z : ℝ} (hH : 0 < H) (hz : t/rate i ≤ z)
   dvd := pad_dvd ..
 
 /-- Angle payment for clearing, covering all rows. -/
-def pay (m : ℝ) (i : ℕ) (t H : ℝ) (n : ℕ) (u : ℝ) (a : Ap) (g : Grid) (j : Fin g.n)
-    (o : Offer) : ℝ :=
+def pay (m : ℝ) (i : ℕ) (t H : ℝ) (n : ℕ) (u : ℝ) (a : Ap) (g : Grid) (j : Fin g.n) (o : Offer)
+    : ℝ :=
   pounds R i n * (slide R W ψ i t H n u a g j).fee R.K m o
 
 /-- Upper bound on angular-average payment. -/
 def invoice (m C : ℝ) (i : ℕ) (e t H z : ℝ) (n : ℕ) (δ : ℝ) : ℝ :=
-  rate i * (t/H) * (Fintype.card (R.d.idx n) / (M.val n : ℝ)) *
-    ((ceiling R.K C R.B e W.width + δ) / m + 256 * z * δ +
-      4 * (layers R.B n / (Tape.n n : ℝ)) * (t/rate i) * |(ψ n).error|)
+  rate i * (t / H) * (Fintype.card (R.d.idx n) / (M.val n : ℝ))
+    * ((ceiling R.K C R.B e W.width + δ) / m + 256 * z * δ
+      + 4 * (layers R.B n / (Tape.n n : ℝ)) * (t / rate i) * |(ψ n).error|)
 
 lemma invoice_event {m C : ℝ} (hm : 0 < m) (hC : 0 ≤ C)
     (hψ : Tendsto (fun n => (ψ n).error) limFilter (𝓝 0))

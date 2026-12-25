@@ -7,8 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square.Prism
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
-
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
@@ -31,7 +29,6 @@ theorem add (h : x ⪯ₒ[e] y) (i : u ⪯ₒ[e] v) : x + u ⪯ₒ[e] y + v := b
 theorem mul (h : x ⪯ₒ[e] y) (p : 0 ≤ z) (m : z*e ≼ f) : z*x ⪯ₒ[f] z*y := by xtrop
 
 theorem mul_bounded (h : x ⪯ₒ[e] y) (p : 0 ≤ z) (m : z ≼ 1) : z*x ⪯ₒ[e] z*y := by xtrop
-
 
 theorem sum {I : Type*} (s : Finset I) {f g : I → K}
     (h : ∀ i ∈ s, f i ⪯ₒ[e] g i) :

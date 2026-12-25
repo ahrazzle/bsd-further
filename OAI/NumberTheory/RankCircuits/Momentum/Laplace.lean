@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Defect
@@ -14,15 +15,13 @@ namespace OAI.NumberTheory.RankCircuits.Momentum
 open MeasureTheory ProbabilityTheory Set Real Filter
 open scoped ENNReal RealInnerProductSpace Topology
 
-def logLaw (b : ℝ) : Measure ℝ :=
-  intervalLaw.map (fun u => b * log u)
+def logLaw (b : ℝ) : Measure ℝ := intervalLaw.map (fun u => b * log u)
 
 instance (b) : IsProbabilityMeasure (logLaw b) :=
   (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance
 
 /-- Symmetric exponential distribution with scale parameter |b|. -/
-def laplace (b : ℝ) : Measure ℝ :=
-  ENNReal.ofReal (1/2) • (logLaw b + logLaw (-b))
+def laplace (b : ℝ) : Measure ℝ := ENNReal.ofReal (1 / 2) • (logLaw b + logLaw (-b))
 
 instance (b) : IsFiniteMeasure (laplace b) := by
   constructor
@@ -73,29 +72,25 @@ lemma charFun_laplace (b t : ℝ) : charFun (laplace b) t = 1 / (↑(b*t)^2 + (1
 
 lemma laplace_tail {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     laplace b (Ioi a) = ENNReal.ofReal (1/2 * exp (-(a/b))) := by
-  have tail (c) : logLaw c (Ioi a) =
-      volume ({u | a < c * log u} ∩ Ioo 0 1) := by
-    rw [logLaw, Measure.map_apply (by fun_prop) measurableSet_Ioi, intervalLaw_eq,
-      Measure.restrict_apply (measurableSet_Ioi.preimage (by fun_prop))]
-    rfl
-  have p : {u | a < b * log u} ∩ Ioo 0 1 = ∅ := by
-    refine eq_empty_iff_forall_notMem.mpr ?_
-    rintro u ⟨hu,hu0,hu1⟩
-    exact not_lt.mpr ((mul_neg_of_pos_of_neg hb (log_neg hu0 hu1)).trans ha).le hu
-  have n : {u | a < -b * log u} ∩ Ioo 0 1 = Ioo 0 (exp (-(a/b))) := by
-    ext u
-    simp only [mem_inter_iff, mem_ofPred_eq, mem_Ioo]
-    rw [neg_mul, ← mul_neg, ← div_lt_iff₀' hb,
-      show a/b < -log u ↔ log u < -(a/b) by constructor <;> intro <;> linarith]
-    constructor
-    · exact fun ⟨h,hu,_⟩ => ⟨hu,(log_lt_iff_lt_exp hu).mp h⟩
-    · exact fun ⟨hu,h⟩ => ⟨(log_lt_iff_lt_exp hu).mpr h,hu,
-        h.trans (exp_lt_one_iff.mpr (neg_neg_of_pos (div_pos ha hb)))⟩
-  rw [laplace, Measure.smul_apply, Measure.add_apply, tail, tail, p, n, measure_empty,
-    zero_add, volume_Ioo, sub_zero, smul_eq_mul, ENNReal.ofReal_mul (by norm_num)]
+  have left : logLaw b (Ioi a) = 0 := by
+    rw [logLaw, ← ENNReal.ofReal_zero]
+    refine intervalLaw_map_tail (by fun_prop) zero_le_one ?_
+    intro u hu
+    have hneg := mul_neg_of_pos_of_neg hb (log_neg hu.1 hu.2)
+    exact iff_of_false (hneg.trans ha).not_gt hu.1.not_gt
+  have right : logLaw (-b) (Ioi a) = ENNReal.ofReal (exp (-(a / b))) := by
+    have h := exp_le_one_iff.mpr (neg_nonpos.mpr (div_pos ha hb).le)
+    rw [logLaw]
+    refine intervalLaw_map_tail (by fun_prop) h ?_
+    intro u hu
+    rw [neg_mul, ← mul_neg, ← div_lt_iff₀' hb, ← neg_lt_neg_iff, neg_neg,
+      log_lt_iff_lt_exp hu.1]
+  rw [laplace, Measure.smul_apply, Measure.add_apply, left, right, zero_add,
+    smul_eq_mul, ENNReal.ofReal_mul (by norm_num)]
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 lemma rayleigh_laplace (x : E) (c : ℝ) :
     ((stdGaussian E).prod intervalLaw).map

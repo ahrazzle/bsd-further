@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.System
 public import OAI.NumberTheory.HeckeWeil.EN.Frame
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -40,9 +40,5 @@ structure Hosting (S : Sys s ν) (T : Stage ν) where
   loc (v) : Site (S.L v) (T.Y v) r
   solar {A} (v) (x : S.G A) : loc v (S.R v x) = T.R v (gen x)
   height {A} (x : S.G A) : T.h (gen x) ≤ S.h x
-
-/-- Entropy system hosted somewhere. -/
-def Hosted (S : Sys s ν) : Prop :=
-  ∃ T : Stage ν, Nonempty (Hosting S T)
 
 end OAI.NumberTheory.HeckeWeil.Ent

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Play
 public import OAI.NumberTheory.RankCircuits.Mac.Base
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Harp.Instrument
 open NSA Igneous Growth ScaleSeq Hearth Arena Dynamo
-set_option synthInstance.maxSize 4096
 
 variable {A : Arena topS} {E : EC.Env} {V : A.Obj} [A.BoxCompact]
 

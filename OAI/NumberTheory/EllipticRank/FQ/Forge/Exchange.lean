@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Slide
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Forge.Slide
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 namespace Firing
 variable {z : Input} {x : Bed z} {ω : Oracle.Eye} {v : Mode z}

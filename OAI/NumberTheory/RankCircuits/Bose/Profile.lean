@@ -17,7 +17,7 @@ open scoped Classical RealInnerProductSpace
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Homogenized term and profile gain over row, at score weight a. -/
-def linear (p : Pair E) (k : E) (a : ℝ) := ⟪p.site,k⟫ + p.score*a
+def linear (p : Pair E) (k : E) (a : ℝ) := ⟪p.site,k⟫ + p.score * a
 
 def excess (r : Pair E) (F : Finset (Pair E)) (k : E) (a : ℝ) :=
   (insert r F).sup' (by simp) fun p => linear p k a - linear r k a
@@ -86,13 +86,12 @@ lemma Good.cone (hf : Good r F) : ∃ C : ℝ, 0 < C ∧
 
 namespace Heat
 
-variable {ι : Type*} {K S : Type} [Field K] (L : Heat ι E K S) [Price.Geometry]
+variable {ι : Type*} {K S : Type} [Field K] (L : Heat ι E K S)
 
 private def free (r : Pair E) (F : Finset (Pair E)) (p : Pair E) : Prop :=
-  (p.score < r.score ∨ p = r) ∧
-  ∀ G, Good r G → F ⊆ G → L.U r (insert p G) ≤ L.U r G
+  (p.score < r.score ∨ p = r) ∧ ∀ G, Good r G → F ⊆ G → L.U r (insert p G) ≤ L.U r G
 
-omit [InnerProductSpace ℝ E] [Price.Geometry] in
+omit [InnerProductSpace ℝ E] in
 private lemma free_mem (hf : Good r F) (hp : p ∈ insert r F) : L.free r F p := by
   refine ⟨hf.insert _ hp,fun G _ h => ?_⟩
   rcases Finset.mem_insert.mp hp with rfl | h'
@@ -187,7 +186,6 @@ lemma U_excess_mono {G : Finset (Pair E)} (hf : Good r F) (hg : Good r G)
       (ih hh fun q hq => h q (Finset.mem_insert_of_mem hq))
 
 end Heat
-
 
 lemma excess_sweep (hr : r ∈ F) (u : Pair E) (k : E) (a : ℝ) :
     excess r (F ∪ F.image (sweep u 1)) k a =

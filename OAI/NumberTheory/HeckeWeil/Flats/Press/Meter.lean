@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Bench
 
@@ -9,7 +10,6 @@ to scan lanes and multiply, guaranteeing correctness when per-lane and total tim
 Evaluate.lean).
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

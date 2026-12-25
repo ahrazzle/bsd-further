@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Block
@@ -40,7 +41,7 @@ theorem hj : p.j ∈ p.axes := p.mem.mpr (.inr rfl)
 
 theorem mono : k.Mono c p.axes := by
   intro t ht
-  rcases p.mem.mp ht with rfl|rfl
+  rcases p.mem.mp ht with rfl | rfl
   · exact p.ki
   · exact p.kj
 
@@ -67,32 +68,27 @@ theorem ray_sub : p.s.Ray (unitRow p.i - unitRow p.j) := by
   have := congrArg (fun v => v () p.i) e
   simp [unitRow_apply, p.ne] at this
 
-theorem scalar {rw : Bool} {t : ℝ} (h : t ∈ (cond rw ⊤ ⊥ : Subfield ℝ)) :
-    WallDom.scalar rw t := by
+theorem scalar {rw : Bool} {t : ℝ} (h : t ∈ (cond rw ⊤ ⊥ : Subfield ℝ)) : WallDom.scalar rw t := by
   cases rw
   · exact (show t ∈ (Rat.castHom ℝ).fieldRange from (bot_le (α := Subfield ℝ)) h)
   · trivial
 
 def mat (U : Block) : HMat ℕ :=
-  U 0 • (unitRow p.i).sq + U 1 • (unitRow p.j).sq +
-    U 2 • (unitRow p.i + unitRow p.j).sq
+  U 0 • (unitRow p.i).sq + U 1 • (unitRow p.j).sq + U 2 • (unitRow p.i + unitRow p.j).sq
 
 theorem add (U V) : p.mat (U + V) = p.mat U + p.mat V := by
   simp only [mat, Pi.add_apply, add_smul]
   abel
 
-theorem smul (t : ℝ) (U) : p.mat (t • U) = t • p.mat U := by
-  simp [mat, smul_add, smul_smul]
+theorem smul (t : ℝ) (U) : p.mat (t • U) = t • p.mat U := by simp [mat, smul_add, smul_smul]
 
 theorem zero : p.mat 0 = 0 := by simp [mat]
 
 theorem valid {rw} {U : Block} (h : U.In (cond rw ⊤ ⊥)) : p.s.Valid rw (p.mat U) :=
-  (((p.ray_i.sq.ofRat rw).smul (scalar (h _))).add
-    ((p.ray_j.sq.ofRat rw).smul (scalar (h _)))).add
+  (((p.ray_i.sq.ofRat rw).smul (scalar (h _))).add ((p.ray_j.sq.ofRat rw).smul (scalar (h _)))).add
     ((p.ray_add.sq.ofRat rw).smul (scalar (h _)))
 
-theorem real (U) : p.s.Valid true (p.mat U) :=
-  p.valid fun _ => trivial
+theorem real (U) : p.s.Valid true (p.mat U) := p.valid fun _ => trivial
 
 theorem ii (U) : p.mat U p.i p.i = U.a := by
   simp [mat, mul_apply_fintype, unitRow_apply, p.ne, Block.a, unitCol_apply,
@@ -126,9 +122,8 @@ theorem of_ray (d : Ray) : ∃ v, p.s.Ray v ∧ p.mat d.vec = v.sq := by
       QMat.mul_add, QMat.sub_mul, QMat.mul_sub]
     abel
 
-theorem step (rw : Bool) (d : Ray) {t : ℝ} (ht : t ∈ (cond rw ⊤ ⊥ : Subfield ℝ))
-    (nn : 0 ≤ t) :
-    ∃ w, p.s.Step rw w ∧ p.mat (t • d.vec) = w.wt := by
+theorem step (rw : Bool) (d : Ray) {t : ℝ} (ht : t ∈ (cond rw ⊤ ⊥ : Subfield ℝ)) (nn : 0 ≤ t)
+    : ∃ w, p.s.Step rw w ∧ p.mat (t • d.vec) = w.wt := by
   obtain ⟨v, hv, e⟩ := p.of_ray d
   exact ⟨⟨v, 0, t⟩, ⟨hv, scalar ht, nn⟩, by rw [p.smul, e]; rfl⟩
 
@@ -161,8 +156,7 @@ open scoped Classical
 
 variable (e : Scale)
 
-def half (x : ℕ) (b : Bool) : Face :=
-  cond b ∅ {⟨unitRow x, 0, e.L⟩}
+def half (x : ℕ) (b : Bool) : Face := cond b ∅ {⟨unitRow x, 0, e.L⟩}
 
 theorem half_face (k : Kinds) (x : ℕ) (b : Bool) : (k.coord {x}).IsFace (half e x b) := by
   cases b
@@ -171,61 +165,55 @@ theorem half_face (k : Kinds) (x : ℕ) (b : Bool) : (k.coord {x}).IsFace (half 
       ⟨v, scalar (rw := false) (e.mem _), e.pos.le⟩ e.pos (by simpa using v.ne)
   · exact Shape.face_empty _
 
-theorem half_cost (x : ℕ) : (half e x false).cost = e.L • (unitRow x).sq :=
-  Face.cost_singleton _
+theorem half_cost (x : ℕ) : (half e x false).cost = e.L • (unitRow x).sq := Face.cost_singleton _
 
 private theorem half_card (x : ℕ) (b : Bool) : (half e x b).card + b.toNat = 1 := by
   cases b <;> simp [half]
 
 private theorem half_anti (x : ℕ) : Antitone (half e x) := by
-  rintro (_|_) (_|_) h <;> try exact le_rfl
+  rintro (_ | _) (_ | _) h <;> try exact le_rfl
   · exact Finset.empty_subset _
-  · exact ((by decide : ¬true ≤ false) h).elim
+  · exact ((by decide : ¬ true ≤ false) h).elim
 
 def face (m : Mask) : Face := half e p.i m.1 ∪ half e p.j m.2
 
-theorem anti : Antitone (p.face e) :=
-  fun _ _ h => Finset.union_subset_union (half_anti _ _ h.1) (half_anti _ _ h.2)
+theorem anti : Antitone (p.face e) := fun _ _ h =>
+  Finset.union_subset_union (half_anti _ _ h.1) (half_anti _ _ h.2)
 
-theorem subset (m : Mask) : p.face e m ⊆ p.face e .pin :=
-  p.anti e bot_le
+theorem subset (m : Mask) : p.face e m ⊆ p.face e .pin := p.anti e bot_le
 
 theorem isFace (m : Mask) : p.s.IsFace (p.face e m) := by
   rw [p.split]
   exact (k.apart_coord p.dis).face (half_face ..) (half_face ..)
 
 theorem card (m : Mask) : (p.face e m).card + m.free = 2 := by
-  rw [face, Finset.card_union_of_disjoint
-    ((k.apart_coord p.dis).disjoint (half_face ..) (half_face ..)), Mask.free,
-    add_add_add_comm, half_card, half_card]
+  rw [face,
+    Finset.card_union_of_disjoint ((k.apart_coord p.dis).disjoint (half_face ..) (half_face ..)),
+    Mask.free, add_add_add_comm, half_card, half_card]
 
-theorem point : p.s.Point (p.face e .pin) :=
-  ⟨p.isFace e _, (p.card e .pin).trans p.dim.symm⟩
+theorem point : p.s.Point (p.face e .pin) := ⟨p.isFace e _, (p.card e .pin).trans p.dim.symm⟩
 
 theorem pin_cost : (p.face e .pin).cost = e.L • p.s.I := by
   simp only [face, Mask.pin]
-  rw [(k.apart_coord p.dis).cost_union (half_face ..) (half_face ..),
-    half_cost, half_cost, p.reference, smul_add]
+  rw [(k.apart_coord p.dis).cost_union (half_face ..) (half_face ..), half_cost, half_cost,
+    p.reference, smul_add]
 
 /-! ## Encoding and decoding -/
 
 def enc (U : Block) : HMat ℕ := e.L • p.mat U
 
-theorem enc_valid {rw} {U : Block} (h : U.In (cond rw ⊤ ⊥)) :
-    p.s.Valid rw (p.enc e U) :=
+theorem enc_valid {rw} {U : Block} (h : U.In (cond rw ⊤ ⊥)) : p.s.Valid rw (p.enc e U) :=
   (p.valid h).smul (scalar (e.mem _))
 
-theorem enc_real (U) : p.s.Valid true (p.enc e U) :=
-  p.enc_valid e fun _ => trivial
+theorem enc_real (U) : p.s.Valid true (p.enc e U) := p.enc_valid e fun _ => trivial
 
 theorem enc_add (U V) : p.enc e (U + V) = p.enc e U + p.enc e V := by
   simp only [enc, p.add, smul_add]
 
 theorem enc_zero : p.enc e 0 = 0 := by simp [enc, p.zero]
 
-theorem enc_step (rw : Bool) (d : Ray) {t : ℝ} (ht : t ∈ (cond rw ⊤ ⊥ : Subfield ℝ))
-    (nn : 0 ≤ t) :
-    ∃ w, p.s.Step rw w ∧ p.enc e (t • d.vec) = w.wt := by
+theorem enc_step (rw : Bool) (d : Ray) {t : ℝ} (ht : t ∈ (cond rw ⊤ ⊥ : Subfield ℝ)) (nn : 0 ≤ t)
+    : ∃ w, p.s.Step rw w ∧ p.enc e (t • d.vec) = w.wt := by
   rw [enc, ← p.smul, smul_smul]
   exact p.step rw d (mul_mem (e.mem _) ht) (mul_nonneg e.pos.le nn)
 
@@ -233,18 +221,15 @@ theorem enc_le {U : Block} (h : U.Small 1) : p.enc e U ≤ (p.face e .pin).cost 
   rw [p.pin_cost]
   exact smul_le_smul_of_nonneg_left (p.le h) e.pos.le
 
-def read (A : HMat ℕ) : Block :=
-  Block.ofEntries (A.diagonal p.i) (A.diagonal p.j) (A p.i p.j).re
+def read (A : HMat ℕ) : Block := Block.ofEntries (A.diagonal p.i) (A.diagonal p.j) (A p.i p.j).re
 
-def dec (A : HMat ℕ) : Block :=
-  e.L⁻¹ • p.read A
+def dec (A : HMat ℕ) : Block := e.L⁻¹ • p.read A
 
-theorem roundtrip {A : HMat ℕ} (h : A.EntriesIn qReal)
-    {i j : ℕ} (hi : i ∈ p.axes) (hj : j ∈ p.axes) :
-    p.enc e (p.dec e A) i j = A i j := by
+theorem roundtrip {A : HMat ℕ} (h : A.EntriesIn qReal) {i j : ℕ} (hi : i ∈ p.axes) (hj : j ∈ p.axes)
+    : p.enc e (p.dec e A) i j = A i j := by
   rw [enc, dec, p.smul, smul_smul, mul_inv_cancel₀ e.pos.ne', one_smul, read]
   obtain ⟨x, hx⟩ := mem_qReal.mp (h p.i p.j)
-  rcases p.mem.mp hi with rfl|rfl <;> rcases p.mem.mp hj with rfl|rfl
+  rcases p.mem.mp hi with rfl | rfl <;> rcases p.mem.mp hj with rfl | rfl
   · rw [p.ii, Block.of_a, HMat.coe_diagonal]
   · rw [p.ij, Block.of_x, ← hx, Quaternion.re_coe]
   · rw [p.ji, Block.of_x, ← hx, Quaternion.re_coe]

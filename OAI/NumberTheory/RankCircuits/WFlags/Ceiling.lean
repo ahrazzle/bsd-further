@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 
 namespace Square.Curve.Bundle
@@ -45,7 +45,7 @@ lemma Fixture.ceiling_base (a : Fixture z)
   · rtrop [a.base_vol_lower (s:=s) (by trop) x',a.base_vol_upper s' x']
 
 
-lemma Setup.ceiling_body [Passage] (k : Setup z)
+lemma Setup.ceiling_body (k : Setup z)
     (hg : g ≤ k.f) (hs : s.Good g) (hx : g.Mod x) :
     Ceiling g (fun U => (k.body s x).d U) := by
   have s' : s.Good k.f := by trop

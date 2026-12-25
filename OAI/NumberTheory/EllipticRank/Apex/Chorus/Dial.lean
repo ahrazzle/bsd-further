@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.High
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Base
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -20,15 +20,15 @@ variable [Finite α] [Nonempty α] {v : K →+* L} {I : Type}
 open Real (exp)
 
 /-- Guarded representative, center zero. -/
-structure Guarded (W : World S v α) (z : Sig S L α) (x : W.A 0)
+structure Guarded (W : XWorld S v α) (z : Sig S L α) (x : W.A 0)
     (s : Gates C) : Prop where
   eval : W.Eval 0 z
-  val : W.val 0 z = x
+  val : (W.yard 0).value z = x
   guard : W.Guard z s
   away : Away s
 
 namespace Guarded
-variable {W : World S v α} {z : Sig S L α} {x : W.A 0} {s : Gates C}
+variable {W : XWorld S v α} {z : Sig S L α} {x : W.A 0} {s : Gates C}
 
 /-- Guard lets us convert semantic valuation into free literal tap by
 `Guard.improve`. -/
@@ -36,7 +36,7 @@ lemma free (h : Guarded W z x s) {a : ℝ} (ha : High a x) :
     W.Tap z (rod (S.core 0) a) := by
   have tap := h.eval.weak (h.val ▸ ha)
   rw [←site_core C] at tap
-  simpa only [World.Tap,MeasureTheory.integral_zero] using h.guard.improve h.eval tap tap a
+  simpa only [XWorld.Tap,MeasureTheory.integral_zero] using h.guard.improve h.eval tap tap a
     (.inl h.away) (fun _ => 0) (MeasureTheory.integrable_zero ..)
     (fun _ => le_rfl) (by simp)
 
@@ -70,7 +70,7 @@ lemma cmd_guarded {z : Sig S L α} {x : T.Voice} (o : Own base.1 z)
   footprint := by rwa [rodTap,used_single,Extra.vars]
   mono _ := T.E.mono_tap T.good _ _
   achieve u hu h := by
-    have tap := World.tap_mem (W := T.showAt u)
+    have tap := XWorld.tap_mem (W := T.showAt u)
       (Multiset.mem_of_le h (Multiset.mem_singleton_self _))
     rw [←(g u hu).val]
     exact tap.norm_le

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Scale
 import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Error
@@ -23,8 +24,7 @@ namespace Desk
 variable {X Y X' Y' : Plate} {D : Desk X Y} {D' : Desk X' Y'}
 variable {f : X → X'} {g : Y → Y'}
 
-private structure Sync (D : Desk X Y) (D' : Desk X' Y')
-    (f : X → X') (g : Y → Y') : Prop where
+private structure Sync (D : Desk X Y) (D' : Desk X' Y') (f : X → X') (g : Y → Y') : Prop where
   mono : Monotone f
   left : f X.o = X'.o
   right : g Y.o = Y'.o

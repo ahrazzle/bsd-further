@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Grid.Law
@@ -14,9 +15,8 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
-
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 section Exp
 omit [FlagTheory.{u}]
@@ -47,11 +47,9 @@ def after (T : F L) := cadd (b.X.x l) (dil s (D.send (b.j n) T))
 
 def post (T : F L) := mass (α p l) (b.after n l s T)
 
-def postM (T : F L) (x : L) :=
-  b.post n l s T x - b.post n l s T b.I.fst
+def postM (T : F L) (x : L) := b.post n l s T x - b.post n l s T b.I.fst
 
-def reply (T : F L) (x : L) :=
-  (b.postM n l s T x - b.m l x) / (α p l * s)
+def reply (T : F L) (x : L) := (b.postM n l s T x - b.m l x) / (α p l * s)
 
 @[simp] lemma reply_zero (x) : b.reply n l s 0 x = 0 := by
   simp [reply, postM, post, after, Input.send_zero, m, Lab.μ]
@@ -128,13 +126,12 @@ lemma reply_gate (hs : 0 < s) (c : Capped T) (ht : Lives D.base T) (hu : U ∈ D
   rw [pulse_div (α_ne p l) hs.ne']
   ring
 
-
 lemma postM_eq (hs : 0 < s) (T x) :
     b.postM n l s T x = b.m l x + (α p l * s) * b.reply n l s T x := by
   rw [reply, mul_div_cancel₀ _ (mul_ne_zero (α_ne p l) hs.ne'), add_sub_cancel]
 
 def shock (c : ℝ) (R : F L) (X : ι → F L) (x : L) :=
-  (b.postM n none (b.t*c) R x - 𝔼 i, b.postM n (some i) (b.t*c) (X i) x) / (K p * (b.t*c))
+  (b.postM n none (b.t * c) R x - 𝔼 i, b.postM n (some i) (b.t*c) (X i) x) / (K p * (b.t * c))
 
 lemma shock_eq {c : ℝ} (hc : 0 < c) (R X x) :
     b.shock n c R X x = b.charge x / c - θ p * b.reply n none (b.t*c) R x -

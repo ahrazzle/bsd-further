@@ -9,8 +9,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory
 universe u
 
-/-- Endpoints for an interval; the ordering hypothesis is kept separate
-for convenience (often only holds for sufficiently large indices). -/
+/--
+Endpoints for an interval; the ordering hypothesis is kept separate
+for convenience (often only holds for sufficiently large indices).
+-/
 structure Step (L : Type*) where
   lo : L
   hi : L
@@ -156,8 +158,7 @@ lemma B01.high (h : B01 f) {t} (ht : ¬t ≤ 1) : cut f t = ⊥ := by
   simpa only [cut_anchor, ite_eq_right ht, le_bot_iff] using this
 
 /-- A small unit-interval integration notation. -/
-def Area (f : ℝ → ℝ) (x : ℝ) : Prop :=
-  IntegrableOn f UnitBand volume ∧ (∫ t in UnitBand, f t) = x
+def Area (f : ℝ → ℝ) (x : ℝ) : Prop := IntegrableOn f UnitBand volume ∧ (∫ t in UnitBand, f t) = x
 
 namespace Area
 
@@ -236,14 +237,11 @@ lemma full_diff (f : F L) : full.diff (bill f) = len f := by
   simp [full, diff, bill_top, bill_bot]
 
 /-- Full grade on every positive level through a. -/
-def Solid (s : Step L) (f : F L) (a : ℝ) : Prop :=
-  ∀ t ∈ UnitBand, t ≤ a → s.grade (cut f t) = s.hi
+def Solid (s : Step L) (f : F L) (a : ℝ) : Prop := ∀ t ∈ UnitBand, t ≤ a → s.grade (cut f t) = s.hi
 
-def Dark (s : Step L) (f : F L) : Prop :=
-  ∀ t ∈ UnitBand, s.grade (cut f t) = s.lo
+def Dark (s : Step L) (f : F L) : Prop := ∀ t ∈ UnitBand, s.grade (cut f t) = s.lo
 
-def Same (s : Step L) (f g : F L) : Prop :=
-  ∀ t ∈ UnitBand, s.grade (cut f t) = s.grade (cut g t)
+def Same (s : Step L) (f g : F L) : Prop := ∀ t ∈ UnitBand, s.grade (cut f t) = s.grade (cut g t)
 
 lemma Solid.diff {a : ℝ} (h : s.Solid f a) (ha : a ∈ Set.Icc (0 : ℝ) 1)
     (v : s.Valid) (hf : B01 f) :
@@ -273,8 +271,7 @@ lemma Dark.diff (h : s.Dark f) (v : s.Valid) (hf : B01 f) :
     _ = 0 := by simp
 
 /-- A graded flag, with a high score inserted at the bottom. -/
-def piece (s : Step L) (f : F L) : F L :=
-  indic s.lo ⊔ (indic s.hi ⊓ f)
+def piece (s : Step L) (f : F L) : F L := indic s.lo ⊔ (indic s.hi ⊓ f)
 
 lemma b01_piece (s : Step L) (hf : B01 f) : B01 (s.piece f) :=
   (b01_indic _).sup ((b01_indic _).inf hf)
@@ -285,8 +282,7 @@ lemma cut_piece (s : Step L) (f) {t} (ht : t ∈ UnitBand) :
   rfl
 
 /-- Covariance with the increment of the graded score. -/
-def earn (s : Step L) (f g : F L) : ℝ :=
-  pair (s.piece f) g - bill g s.lo
+def earn (s : Step L) (f g : F L) : ℝ := pair (s.piece f) g - bill g s.lo
 
 lemma earn_mono (s : Step L) (f : F L) {g g'} (h : g ≤ g') : s.earn f g ≤ s.earn f g' :=
   pair_mono_diff le_sup_left h
@@ -295,8 +291,7 @@ def Exact (s : Step L) (f g : F L) : Prop :=
   ∀ t ∈ UnitBand, ∀ u ∈ UnitBand, s.Clean (cut f t) (cut g u)
 
 /-- g has cuts (through (0,1]) comparable with step bottom. -/
-def Sorted (s : Step L) (g : F L) : Prop :=
-  ∀ t ∈ UnitBand, s.lo ≤ cut g t ∨ cut g t ≤ s.lo
+def Sorted (s : Step L) (g : F L) : Prop := ∀ t ∈ UnitBand, s.lo ≤ cut g t ∨ cut g t ≤ s.lo
 
 lemma exact_sorted (v : s.Valid) (h : s.Sorted g) (f) : s.Exact f g := by
   intro _ _ u hu

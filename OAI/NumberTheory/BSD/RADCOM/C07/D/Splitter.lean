@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Actions
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
@@ -121,7 +122,7 @@ private lemma motion_splitter (B u i z z' b c) :
 
 variable {r}
 
-public lemma Built.proj_packet [Decoder] (hb : r.Built) (ha : A.DP (r.y j))
+public lemma Built.proj_packet (hb : r.Built) (ha : A.DP (r.y j))
     (B u) {M} (hm : MeasurableSet M) (hi : i ∈ r.y j) (z b) :
     (r.proj j A B u M).map ((r.q j).axes A i B u z b) ≤ (r.q j).axes A i B u z b := by
   have F : IsFan _ _ _ ((r.q j).axes A i B u) := (r.fan ha B u).fan hi

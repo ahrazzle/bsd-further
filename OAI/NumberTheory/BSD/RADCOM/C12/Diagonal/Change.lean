@@ -7,8 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Row
 
 /-! # Change of curve via link identity with spectator -/
 
-set_option linter.unusedSectionVars false
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk.Travel
@@ -16,9 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk.Travel
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {y : Desk T W} (l : y.Travel)
 variable {u : HMat ℕ} {f g : T.A}

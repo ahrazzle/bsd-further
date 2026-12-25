@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Bisq.Fife.Air
 
@@ -5,11 +6,9 @@ public import OAI.NumberTheory.EllipticRank.Bisq.Fife.Air
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Bisque
 open Square Igneous NSA Growth ScaleSeq HX HX.Obj Archive Tally
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive}
 open Igneous.Radio Ramp
@@ -51,9 +50,6 @@ def lick (s : SongChip z.E) : Spot z := ⟨fun i => n.dot (s i), by legal⟩
 def chip (s) := (n.lick s).play
 
 @[legal] theorem legal_chip : Legal n.chip := by unfold chip; legal
-
-theorem box_chip (s) : (n.chip s).box cueBox :=
-  (n.lick s).pile.plant_box _ (by decide) fun _ => n.box_dot _
 
 theorem hit_chip (k) (soft : Soft (select k)) : n.chip (hit k) = n.air (select k) := by
   unfold chip air

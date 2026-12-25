@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.SQ.Eng.Board
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly.Layout
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Square Igneous Freeze SQ Eng
@@ -63,14 +62,14 @@ lemma board_fair (leg : L.Legal S) (he : 0 < ε) : (L.board z j ε).Fair ε wher
     trop
 
 
-variable [PlaceAPI] {z}
+variable {z}
 
 /-- Baseline flags at origin, unmarked. -/
 abbrev center (F : Cab z) (j : L.d.Reg) (ε : ℝˢ) : (L.board z j ε).Flags :=
   fun i => F.lamp ((L.slot i).slot ε) y₀
 
 /-- Ideals, unmarked. -/
-abbrev ideals (F : Cab z) (j : L.d.Run) (ε : ℝˢ) (χ : Window.Color) : (L.board z j ε).Flags :=
-  fun i => F.ideal L.d (L.slot i) j ε χ
+abbrev ideals (F : Cab z) (j : L.d.Run) (ε : ℝˢ) : (L.board z j ε).Flags :=
+  fun i => F.ideal L.d (L.slot i) j ε
 
 end OAI.NumberTheory.RankCircuits.Assembly.Layout

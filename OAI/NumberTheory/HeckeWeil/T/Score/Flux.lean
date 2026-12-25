@@ -11,11 +11,10 @@ public import OAI.NumberTheory.HeckeWeil.T.Score.Direct
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 
@@ -70,14 +69,7 @@ lemma bound (h : Flux P V W c) (T) : P.book.vval W T ≤ P.book.vval V T + ↑c 
 
 lemma score (h : Flux P V W c) {s} (hs : V.Score s) (T) :
     P.score W s T ≤ P.score V s T + ↑c := by
-  obtain ⟨u, hu, hv⟩ := finite_cover W.fin
-  have g := P.fold hu
-  refine le_of_thin fun ε he => ?_
-  filter_upwards [eventually_gt_atTop 0, marginal_light V g.nonneg he] with n hn l
-  refine (P.sc_nsmul_le _ _ _ hn).trans ?_
-  nth_rw 1 [← sum_cut V T]
-  refine (P.sc_cover g ((W.supp_pow n).trans hv) _ _ (fun m => m.mono hs _)).trans
-    (l.bound g.nonneg fun m => ?_)
+  refine P.le_of_cuts hs fun n hn m => ?_
   refine (add_le_add ((h.pow n).bound _) le_rfl).trans ?_
   rw [add_right_comm, nsmul_add, WithBot.coe_nsmul]
   exact add_le_add (P.cut_le hn hs m T) le_rfl
@@ -96,11 +88,11 @@ lemma flux_atom [Finite X] (a b : E) :
     Flux P (View.atom a X) (View.atom b X) (dist a b * Real.log (Nat.card X)) :=
   P.flux_copy id a b
 
-lemma flux_erase (hc : ¬ C.arch) (V : View E X) : Flux P V ⊥ 0 :=
-  fun _ _ g => P.rules.ultra_drop hc (V.comap g)
+lemma flux_erase (V : View E X) : Flux P V ⊥ 0 :=
+  fun _ _ g => P.rules.drop (V.comap g)
 
-lemma flux_ultra (hc : ¬ C.arch) {V W : View E X} (hw : W ≤ V) : Flux P V W 0 := by
-  simpa [sup_eq_left.mpr hw] using (P.flux_erase hc V).sup_right W
+lemma flux_ultra (_hc : ¬ C.arch) {V W : View E X} (hw : W ≤ V) : Flux P V W 0 := by
+  simpa [sup_eq_left.mpr hw] using (P.flux_erase V).sup_right W
 
 variable [Finite X]
 

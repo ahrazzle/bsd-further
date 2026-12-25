@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Whisk.Test
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Whisk.Test
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -109,28 +109,9 @@ variable {p r : ℝˢ → Prop} {ι : Sort u} {s : ℝˢ → ι → Prop}
     mk (fun q => p q → r q) = either (neg p) (mk r) := by
   ext; exact imp_iff_not_or
 
-@[whisk_ops] theorem mk_nn : neg (fun q => ¬p q) = mk p := by ext; exact not_not
-
 @[whisk_ops] theorem mk_nand :
     neg (fun q => (p q ∧ r q)) = either (neg p) (neg r) := by
   ext; exact not_and_or
-
-@[whisk_ops] theorem mk_nor :
-    neg (fun q => (p q ∨ r q)) = both (neg p) (neg r) := by
-  ext; exact not_or
-
-
-@[whisk_ops] theorem mk_nall :
-    neg (fun q => ∀ i, s q i) = some (fun i => neg fun q => s q i) := by
-  ext; exact not_forall
-
-@[whisk_ops] theorem mk_nsome :
-    neg (fun q => ∃ i, s q i) = all (fun i => neg fun q => s q i) := by
-  ext; exact not_exists
-
-@[whisk_ops high] theorem mk_nimp :
-    neg (fun q => (p q → r q)) = both (mk p) (neg r) := by
-  ext; exact Classical.not_imp
 
 variable {x y : ℝˢ}
 

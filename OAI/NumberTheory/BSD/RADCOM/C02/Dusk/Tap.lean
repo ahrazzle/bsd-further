@@ -11,9 +11,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology
 open scoped Classical
 
-variable {S : Scene} {p : Nat.Primes} {A B : Type}
+variable
+  {S : Scene} {p : Nat.Primes} {A B : Type}
   [CommRing A] [Algebra (Cp p) A] [CommRing B] [Algebra (Cp p) B]
-
 
 variable {r : Asset S p A} {l : Line S.Site} {x y : A}
 
@@ -27,13 +27,11 @@ lemma Free.push {x : Asset S p A} (h : Free x r) (φ : A →ₐ[Cp p] B) :
 namespace State
 variable (i : State S p)
 
-abbrev warm : Pair S.Site → Pair S.Site :=
-  fun l => ⟨l.site, l.score / i.t⟩
+abbrev warm : Pair S.Site → Pair S.Site := fun l => ⟨l.site, l.score / i.t⟩
 
 def port (l : Pair S.Site) (x : A) := Aero.port i.price (i.warm l) x
 
-instance (l : Pair S.Site) (x : A) : Token (i.port l x) :=
-  token_stock (Aero.stock_port ..)
+instance (l : Pair S.Site) (x : A) : Token (i.port l x) := token_stock (Aero.stock_port ..)
 
 lemma port_weaken (x : A) {l m} (h : Pair.Fits l m) : i.port l x ≤ i.port m x :=
   Aero.port_fit (u:=i.warm l) (v':=i.warm m) _ ⟨h.1, div_le_div_of_nonneg_right h.2 i.t_pos.le⟩ x
@@ -42,7 +40,6 @@ end State
 
 lemma tap_pack (l : Line S.Site) (x : A) :
     tap p l x = pack (fun i => i.port (l i.n) x) := rfl
-
 
 @[simp] lemma issue_tap (φ : A →ₐ[Cp p] B) (l : Line S.Site) (x : A) :
     issue φ (tap p l x) = tap p l (φ x) := by simp only [tap, issue_pack, Aero.issue_port]
@@ -97,7 +94,6 @@ lemma State.port_stamp (i : State S p) (l : Pair S.Site) (x : α → Cp p)
   rw [← add_div]
   apply div_nonpos_of_nonpos_of_nonneg _ i.t_pos.le
   linarith [(Real.log_le_iff_le_exp (norm_pos_iff.mpr ha)).mpr (h a)]
-
 
 lemma tap_stamp (s : S.Site) {a : ℝ} (x : α → Cp p)
     (h : ∀ i, ‖x i‖ ≤ Real.exp (-a)) :
@@ -169,7 +165,6 @@ lemma bank_le {x : A} {r : Aero.Asset i.market A} [Token r]
     Aero.issue φ (i.bank D x) = i.bank D (φ x) := by
   simp only [bank, Aero.bank_sum, map_sum, Aero.issue_port]
 
-
 @[simp] lemma bank_neg (x : A) : i.bank D (-x) = i.bank D x := by
   simp only [bank, Aero.bank_sum, Aero.port_neg]
 
@@ -179,8 +174,8 @@ abbrev Web (X : Type) := ℕ → Book X
 
 variable (w : Web S.Site)
 
-def bank (p : Nat.Primes) {A : Type} [CommRing A] [Algebra (Cp p) A]
-    (w : Web S.Site) (x : A) : Asset S p A :=
+def bank (p : Nat.Primes) {A : Type} [CommRing A] [Algebra (Cp p) A] (w : Web S.Site) (x : A)
+    : Asset S p A :=
   pack fun i => i.bank (w i.n) x
 
 instance (x : A) : Token (bank p w x) := by unfold bank; infer_instance
@@ -193,7 +188,6 @@ instance (x : A) : Token (bank p w x) := by unfold bank; infer_instance
 lemma tap_bank (x : A) (h : ∀ᶠ n in atTop, ∃ m ∈ (w n).pairs, (l n).Fits m) :
     tap p l x ≤ bank p w x :=
   pack_mono (((tendsto_n S p).eventually h).mono fun i ⟨_,hm,hf⟩ => i.port_bank _ hf hm x)
-
 
 lemma bank_taps (x : A) {ι : Type*} (s : Finset ι) (f : ι → Line S.Site)
     (h : ∀ᶠ n in atTop, ∀ m ∈ (w n).pairs, ∃ j ∈ s, m.Fits (f j n)) :
@@ -213,7 +207,6 @@ lemma free_bank {ι : Type*} (s : Finset ι) (f : ι → Line S.Site)
     Free (bank p w x) r :=
   (free_sum hx).weaken (bank_taps w x s f h)
 
-
 /-! ## Closing a row -/
 
 open Polynomial
@@ -223,8 +216,7 @@ namespace State
 variable (i : State S p) (m : Pair S.Site)
 
 /-- Feedback polynomial variable via a row leg. -/
-def row (r : Aero.Asset i.market A[X]) : Aero.Asset i.market A :=
-  Aero.mint _ (r.dev.row (i.warm m))
+def row (r : Aero.Asset i.market A[X]) : Aero.Asset i.market A := Aero.mint _ (r.dev.row (i.warm m))
 
 lemma run_row (r : Aero.Asset i.market A[X]) (R) :
     Aero.run R (i.row m r) = Aero.run (Device.rowRead R (i.warm m)) r := by
@@ -244,7 +236,6 @@ lemma row_mint (D : Device S.Site A[X]) :
   Aero.asset_ext fun R => by
     rw [run_row, Aero.run_mint, Aero.run_mint]
     exact (Device.bill_row ..).symm
-
 
 lemma row_issue_add (r : Aero.Asset i.market A) (s : Aero.Asset i.market A[X]) :
     i.row m (Aero.issue CAlgHom r + s) = r + i.row m s := by

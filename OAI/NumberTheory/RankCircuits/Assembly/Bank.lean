@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,9 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 namespace Cab
 open ScaleSeq St Filter SQ Eng Collision
@@ -61,7 +60,7 @@ lemma Clutch.bank_of (c : F.Clutch G ε K)
 
 end
 
-theorem Clutch.bank [Soundness] [Engine] [Fintype I]
+theorem Clutch.bank [Engine] [Fintype I]
     (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (i : I × Bool) :
     ∃ R, Bank (ε:=ε) L.d (L.slot i) F G K R := by
   obtain ⟨_,_,R,a⟩ := (c.prize L (L.slot i) none leg).exists

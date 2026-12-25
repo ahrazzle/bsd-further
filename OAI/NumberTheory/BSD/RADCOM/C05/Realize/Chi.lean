@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Stamp
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Profile
@@ -15,8 +16,9 @@ characteristics tend to zero. On points they vanish outright.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 open scoped Classical
@@ -26,8 +28,9 @@ variable {F H : Face} {s : Stamp} {z : Sat.Trial T}
 namespace Lab
 variable (L : Lab W G)
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma sample_point (f : L.shape.Point F) (p : P.Valid i.axes)
@@ -51,7 +54,7 @@ lemma chi_zero (f : L.shape.Point F) (p : P.Valid i.axes) (hs : s.Balanced L.D F
       L.sample_point f p u x,L.sample_point f p u y]
     ring
 
-lemma lex_point (f : L.shape.Point F) (p : P.Valid i.axes) (h : z.Valid L.D F) :
+lemma lex_point [C.Ab] (f : L.shape.Point F) (p : P.Valid i.axes) (h : z.Valid L.D F) :
     (z.line (L.canvas i P) F).Lex := by
   apply (h.complex L.closed (L.smooth p)).lex
   obtain ⟨s,b,m⟩ := L.stamped p h
@@ -73,7 +76,7 @@ def shift (n : ℕ) : HMat ℕ := (E.drum n).w
 
 lemma valid_shift (n) : E.D.Valid (E.shift n) := (E.valid_drum n).w.coord
 
-lemma factor_insert [HMat.RegionTheory] {p : Wall ℤ} (n : p ∉ E.F)
+lemma factor_insert {p : Wall ℤ} (n : p ∉ E.F)
     (g : E.shape.Point (insert p E.F)) :
     E.factor (insert p E.F) = E.factor E.F * p.wt.quad E.x := by
   have w : E.F.cost.quad E.x = 0 := by
@@ -84,8 +87,9 @@ lemma factor_insert [HMat.RegionTheory] {p : Wall ℤ} (n : p ∉ E.F)
     max_eq_left (HMat.nonneg_iff.mp g.face.cost_nonneg _),
     Face.cost_insert n, HMat.add_quad,w,add_zero]
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma sample_diff (p : P.Valid i.axes) (a : E.D.Valid A) (b : E.D.Valid B) :
@@ -128,7 +132,7 @@ lemma stamp_inf (p : P.Valid i.axes) (hs : s.Balanced E.D E.F) :
     rw [Stamp.chi,E.sample_point pt p (E.valid_shift n) a]
     ring
 
-lemma trial (p : P.Valid i.axes) (h : z.Valid E.D E.F) :
+lemma trial [C.Ab] (p : P.Valid i.axes) (h : z.Valid E.D E.F) :
     Tendsto (fun n => (z.line ((E.canvas i P).shift (E.shift n)) E.F).defect)
       atTop (𝓝 0) := by
   obtain ⟨s,b,m⟩ := E.stamped p h

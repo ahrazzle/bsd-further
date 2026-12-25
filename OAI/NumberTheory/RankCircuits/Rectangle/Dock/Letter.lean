@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Cabin
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Stylus
@@ -10,11 +11,10 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 namespace Cabin
 variable {P} (X : Cabin P)
@@ -27,8 +27,7 @@ local notation "Endo" => ((ι → P.F) →ₗ[P.T] (ι → P.F))
 def Letter (r : Endo) (M : Msg) :=
   ∃ A, penNib A = r ∧ ∀ i j, P.Represents X.j X.m (A i j) (fun σ => M σ i j)
 
-def poem (M : Msg) : Endo :=
-  penNib (Matrix.of (fun i j => P.portray X.j X.m (fun σ => M σ i j)))
+def poem (M : Msg) : Endo := penNib (Matrix.of (fun i j => P.portray X.j X.m (fun σ => M σ i j)))
 
 lemma letter_poem (M : Msg) : X.Letter (X.poem M) M :=
   ⟨_,rfl,fun _ _ => P.represents_portray _ _ _⟩
@@ -49,7 +48,6 @@ lemma add (h : X.Letter r M) (k : X.Letter s N) :
   obtain ⟨A,rfl,a⟩ := h; obtain ⟨B,rfl,b⟩ := k
   refine ⟨_,penNib_add ..,fun i j σ => ?_⟩
   simp [a i j σ,b i j σ]
-
 
 lemma sub (h : X.Letter r M) (k : X.Letter s N) :
     X.Letter (r-s) (M-N) := by
@@ -76,7 +74,6 @@ lemma agree (h : X.Letter r M) (k : X.Letter s M) (x) :
   rw [mul_comm,Matrix.sub_apply]
   exact P.I_mul _ (P.mem_I.mpr (by rw [code,map_sub,P.combine_B _ _
     (fun σ => (a i j σ).trans (b i j σ).symm),sub_self]))
-
 
 lemma stable [PrismAPI] (h : X.Letter r M) (a : Gauge)
     (int : ∀ (σ : Gal(K/ℚ)) i j, ‖v (σ (M σ i j))‖ ≤ 1)

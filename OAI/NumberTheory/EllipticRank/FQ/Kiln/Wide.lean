@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Red
 public import OAI.NumberTheory.EllipticRank.Oracle.Context
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Oracle.Context
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pairShape FQ.Input.reg
 open HX.Knobs
@@ -24,9 +24,6 @@ theorem Framed.pack (ha : Framed a) :
 
 theorem local_frame [Testable I] (ha : Legal a) : Framed a :=
   (show Legal (fun i => (a i).val) by legal).internal
-
-theorem Framed.legal (ha : Framed a) : Legal a := by
-  exact legal_fun fun _ _ hr => (plot_internal _).mpr (ha.comp hr.internal)
 
 theorem Framed.pull (ha : Framed a) {J : Obj} {g : J → I} (hg : IsInternal g) :
     Framed (fun j => a (g j)) :=
@@ -146,7 +143,3 @@ theorem ker (hb : Framed b) (h : Wide E) {f : ∀ i, z.sig.Arr (a i) (b i)} (hf 
 
 theorem lockup (h : Wide E) : IsInternal (fun i => (E i).lockup) :=
   both_guard h.g (eye ha h.x (d := fun _ => 0) (by is_internal))
-
-theorem lost (h : Wide E) {d : I → Tick z.G} (hd : IsInternal (fun i => -(d i).val)) :
-    Wide (fun i => (E i).lost (d i)) :=
-  ⟨both_guard h.g (eye ha h.x hd),h.x⟩

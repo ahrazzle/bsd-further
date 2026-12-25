@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Level
@@ -11,24 +12,23 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
 
-/-- Non-redundant representatives for a set modulo right multiplication by V.
-We do not require saturation of the set. -/
-structure Reps {G : Type*} [Group G] (S : Set G) (V : Subgroup G)
-    {ι : Type*} (g : ι → G) : Prop where
+/--
+Non-redundant representatives for a set modulo right multiplication by V.
+We do not require saturation of the set.
+-/
+structure Reps {G : Type*} [Group G] (S : Set G) (V : Subgroup G) {ι : Type*} (g : ι → G)
+    : Prop where
   mem (i : ι) : g i ∈ S
   cover (x : G) (hx : x ∈ S) : ∃ i, (g i)⁻¹ * x ∈ V
   unique (i j : ι) : (g i)⁻¹ * g j ∈ V → i = j
 
 namespace Reps
 
-variable {G : Type*} [Group G] {S : Set G} {V U : Subgroup G}
-  {ι κ : Type*} {g : ι → G} {h : κ → G}
-
+variable {G : Type*} [Group G] {S : Set G} {V U : Subgroup G} {ι κ : Type*} {g : ι → G} {h : κ → G}
 
 lemma exists_equiv (r : Reps S V g) (s : Reps S V h) :
     ∃ e : ι ≃ κ, ∀ i, (g i)⁻¹ * h (e i) ∈ V := by

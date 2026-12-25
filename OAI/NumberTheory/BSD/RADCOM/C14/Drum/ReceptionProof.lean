@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.TraceGap
 import OAI.NumberTheory.BSD.RADCOM.ST.PNT
@@ -18,8 +19,8 @@ private abbrev F : Filter (ℕ × ℝ) := atTop.curry atBot
 
 variable {s t : ℝ}
 
-private def band : Band := .ofEll 0 (1/2) (by norm_num) (by norm_num)
-private def lower (t : ℝ) (n : ℕ) := band.box (n*(t*2))
+private def band : Band := .ofEll 0 (1 / 2) (by norm_num) (by norm_num)
+private def lower (t : ℝ) (n : ℕ) := band.box (n * (t * 2))
 
 private lemma ell (t n) : (lower t n).ell = 1/2 := by simp [lower,band]
 
@@ -33,7 +34,7 @@ private def surplus (A : Box) (p : Nat.Primes) (w : ℝ) (B : Box) :=
   (∑ q ∈ B.window A, B.windowDepth A q) - A.highDepth p w
 
 private def Thin (s t : ℝ) (A : Box) : Prop :=
-  A.ell ≤ 1/2 ∧ s * Real.exp A.ell < (1/2-A.ell) * (t*2)
+  A.ell ≤ 1 / 2 ∧ s * Real.exp A.ell < (1 / 2 - A.ell) * (t * 2)
 
 private lemma surplus_top (ht : 0 < t) (A : Box) (ha : Thin s t A) (p : Nat.Primes) :
     Tendsto (fun x : ℕ × ℝ => surplus A p (x.1*s) ((lower t x.1).translate x.2)) F atTop := by
@@ -59,8 +60,7 @@ private lemma surplus_top (ht : 0 < t) (A : Box) (ha : Thin s t A) (p : Nat.Prim
     linarith only [hn]
   exact (l.eventually (lt_mem_nhds he)).mono (fun _ h => le_sub_iff_add_le.mpr h.le)
 
-variable {W : Coh} [W.Here] [BackAPI] [BackLocal] [DrumAPI]
-  {D : Drum W}
+variable {W : Coh} [W.Here] [BackAPI] [BackLocal] [DrumAPI] {D : Drum W}
 
 private def sbox (t : ℝ) (x : ℕ × ℝ) := (lower t x.1).translate x.2
 
@@ -134,18 +134,18 @@ end
 
 public theorem reception [BackAPI] [BackLocal] [DrumAPI] : Reception where
   least h V w s := by
-    obtain ⟨X,x,_⟩ := h.receiver_compact V w s
-    exact ⟨X,x⟩
+    obtain ⟨X, x, _⟩ := h.receiver_compact V w s
+    exact ⟨X, x⟩
   upper {W _ D} h {V a} v {s} hs := by
-    obtain ⟨X,x,l⟩ := h.receiver_compact V s s
-    refine ⟨X,x.1,?_⟩
+    obtain ⟨X, x, l⟩ := h.receiver_compact V s s
+    refine ⟨X, x.1, ?_⟩
     have c : Continuous (fun t => D.ρ * t * a) := by fun_prop
     refine ge_of_tendsto (c.continuousWithinAt (s := Set.Ioi s)) ?_
     filter_upwards [self_mem_nhdsWithin] with t ht
-    obtain ⟨_,m,r⟩ := approximants h v hs ht
+    obtain ⟨_, m, r⟩ := approximants h v hs ht
     refine le_of_not_gt fun e => ?_
-    obtain ⟨_,k⟩ := (eventually_curry_iff.mp (r.and (m.eventually (l _ e)))).exists
-    obtain ⟨_,u,w⟩ := k.exists
+    obtain ⟨_, k⟩ := (eventually_curry_iff.mp (r.and (m.eventually (l _ e)))).exists
+    obtain ⟨_, u, w⟩ := k.exists
     exact u.not_gt w
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum

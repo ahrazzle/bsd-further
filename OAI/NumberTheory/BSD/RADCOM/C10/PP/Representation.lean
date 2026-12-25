@@ -16,15 +16,6 @@ variable {s : Kit} {I J : Type} [Fintype I] [Fintype J]
 
 namespace Represented
 
-theorem well (hu : Represented s Y u) : Well s Y u :=
-  ⟨hu.bound, hu.equivariant⟩
-
-theorem of_well (hu : Well s Y u)
-    (hr : ∀ α : P.J ↪ ℕ, ∃ v, Form s (s.plate P (pinTint α) * Y) v ∧
-      ∀ c d, (PinSplit.all P).Pair α c d → v c = u d) :
-    Represented s Y u :=
-  ⟨hu.bound, hu.equivariant, hr⟩
-
 theorem congr (hu : Represented s Y u) (e : ∀ c, u c = v c) :
     Represented s Y v :=
   (funext e : u = v) ▸ hu
@@ -68,7 +59,7 @@ theorem of_form {w : Ctx (Pins.empty I) → s.N.Cut} (hw : Form s Y w) :
 variable (s P) in
 theorem atom {B : Atom I} (hb : B.Clean) :
     Represented s (s.panel B) (fun c : Ctx P => c.sectionCut s c.incl.anc B) :=
-  of_form P (.sectionCut s hb)
+  of_form P (.sectionCut _ hb)
 
 variable (P) in
 theorem external {a : s.N.Cut} (h : a ≤ Y.full) :
@@ -95,7 +86,7 @@ end
 
 theorem inf [s.PlugLaw] (hu : Represented s Y u) (hv : Represented s Y v) :
     Represented s Y (u ⊓ v) := by
-  refine of_well (hu.well.inf hv.well) fun α => ?_
+  refine ⟨hu.well.inf hv.well, fun α => ?_⟩
   obtain ⟨x, hx, ex⟩ := hu.formula α
   obtain ⟨y, hy, ey⟩ := hv.formula α
   exact ⟨_, hx.inf hy, fun c d j => by
@@ -103,7 +94,7 @@ theorem inf [s.PlugLaw] (hu : Represented s Y u) (hv : Represented s Y v) :
 
 theorem sup (hu : Represented s Y u) (hv : Represented s Y v) :
     Represented s Y (u ⊔ v) := by
-  refine of_well (hu.well.sup hv.well) fun α => ?_
+  refine ⟨hu.well.sup hv.well, fun α => ?_⟩
   obtain ⟨x, hx, ex⟩ := hu.formula α
   obtain ⟨y, hy, ey⟩ := hv.formula α
   exact ⟨_, hx.sup hy, fun c d j => by
@@ -111,13 +102,13 @@ theorem sup (hu : Represented s Y u) (hv : Represented s Y v) :
 
 theorem amp [s.PlugLaw] (hu : Represented s Y u) (Z : s.N.Ob) :
     Represented s (Y * Z) (fun c => u c * Z.full) := by
-  refine of_well (hu.well.amp Z) fun α => ?_
+  refine ⟨hu.well.amp Z, fun α => ?_⟩
   obtain ⟨x, hx, ex⟩ := hu.formula α
   exact ⟨_, (hx.amp Z).cast (mul_assoc ..), fun c d j => congrArg (· * Z.full) (ex c d j)⟩
 
 theorem map [s.PlugLaw] (hu : Represented s Y u) {f : s.N.Arr} (hf : f :ₒ Y ⟶ Z) :
     Represented s Z (fun c => ((c.board s).id * f).map (u c)) := by
-  refine of_well (hu.well.map hf) fun α => ?_
+  refine ⟨hu.well.map hf, fun α => ?_⟩
   obtain ⟨x, hx, ex⟩ := hu.formula α
   let T := s.plate P (pinTint α)
   have ht : T.id * f :ₒ T * Y ⟶ T * Z := by wt
@@ -234,7 +225,7 @@ theorem pack : ∃ U : Term s P Y, ∀ c d, (PinSplit.all P).Pair α c d →
     rw [Ctx.Iso.refl_toIso, Desk.Iso.retag_refl, ← id_mul, map_id,
       inf_eq_left.mpr (hu.bound_full d)]
   have hr : Represented s Y u := by
-    refine .of_well hu fun β => ?_
+    refine ⟨hu, fun β => ?_⟩
     have ht : s.plateRetag P (pinTint α) (pinTint β) * Y.id :ₒ
         s.plate P (pinTint α) * Y ⟶ s.plate P (pinTint β) * Y := by wt
     obtain ⟨v, hv, hv'⟩ := (Represented.external P (le_refl Y.full)).formula β
@@ -318,18 +309,16 @@ end
 variable (s) in
 /-- The non-rank PP laws follow from the atom laws. -/
 theorem law : s.PPLaw where
-  laws _ _ := {
-    represented U := Represented.of_term U
-    atom {P _ B} hb {_} j := by
-      have h : ∃ U : Term s P (s.panel B), ∀ c A, c.toDesk.Joint c.incl.anc B A →
-          U.eval c = s.atom c.shade A :=
-        ⟨⟨_, .represented (Represented.atom s P hb)⟩, fun _ _ k => k.sectionCut_eq s⟩
-      exact Classical.epsilon_spec h _ _ j
-    promote j _ U := Classical.epsilon_spec (exists_promote _ _ U) _ _ j
-    demote j _ V := Classical.epsilon_spec (exists_demote _ _ V) _ _ j
-    install {_ _ _ t _ c d} j {_} U :=
-      (Represented.of_term U).adds_le (c := c) (d := d.restrict t.left) j.adds j.comm
-    product k h _ U := (Represented.of_term U).product k h
-  }
+  represented U := Represented.of_term U
+  atom {_} _ {P _ B} hb {_} j := by
+    have h : ∃ U : Term s P (s.panel B), ∀ c A, c.toDesk.Joint c.incl.anc B A →
+        U.eval c = s.atom c.shade A :=
+      ⟨⟨_, .represented (Represented.atom s P hb)⟩, fun _ _ k => k.sectionCut_eq s⟩
+    exact Classical.epsilon_spec h _ _ j
+  eval_promote j _ U := Classical.epsilon_spec (exists_promote _ _ U) _ _ j
+  eval_demote j _ V := Classical.epsilon_spec (exists_demote _ _ V) _ _ j
+  eval_lift_le {_} _ {_ _ _ t _ c d} j {_} U :=
+    (Represented.of_term U).adds_le (c := c) (d := d.restrict t.left) j.adds j.comm
+  eval_right k h _ U := (Represented.of_term U).product k h
 
 end OAI.NumberTheory.BSD.RADCOM.C10.PP

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -6,7 +7,6 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 /-!
 We isolate an abstract monoid LP. The monoid will be product of
@@ -19,12 +19,12 @@ variable {R : Type*} [AddCommMonoid R]
 structure Admissible (B m : R → ℝ) : Prop where
   nonneg (x) : 0 ≤ m x
   le (x) : m x ≤ B x
-  add (x y) : m x + m y ≤ m (x+y)
+  add (x y) : m x + m y ≤ m (x + y)
 
 /-- A nonnegative superadditive credit under ceiling B, tight up to blocking. -/
 structure Credit (B m : R → ℝ) : Prop extends Admissible B m where
-  tight (x : R) (ε : ℝ) (hε : 0 < ε) :
-    ∃ (n : ℕ) (y : R), 0 < n ∧ B (n • x + y) < n * (m x + ε) + m y
+  tight (x : R) (ε : ℝ) (hε : 0 < ε)
+    : ∃ (n : ℕ) (y : R), 0 < n ∧ B (n • x + y) < n * (m x + ε) + m y
 
 namespace Credit
 
@@ -47,12 +47,9 @@ private lemma envelope (P : R → ℝ → Prop)
     obtain ⟨t,pos,h⟩ := nonneg x
     exact pos.trans (hi h)
   · intro x y
-    apply add_le_of_le_sub_right
-    apply lo
-    intro t ht
+    refine add_le_of_le_sub_right (lo fun t ht => ?_)
     rw [le_sub_iff_add_le, ← le_sub_iff_add_le']
-    apply lo
-    intro s hs
+    refine lo fun s hs => ?_
     rw [le_sub_iff_add_le']
     obtain ⟨_,h,h'⟩ := add ht hs
     exact h.trans (hi h')
@@ -85,46 +82,44 @@ private lemma of_maximal (h : Maximal (Admissible B) m) : Credit B m := by
 
 theorem exists_credit (hB : ∀ x, 0 ≤ B x) : ∃ m, Credit B m := by
   let s := {m | Admissible B m}
-  have chain (c) (sub : c ⊆ s) (ord : IsChain (· ≤ ·) c) (m₀) (h₀ : m₀ ∈ c) :
-      ∃ u ∈ s, ∀ v ∈ c, v ≤ u := by
+  have chain (c) (sub : c ⊆ s) (ord : IsChain (· ≤ ·) c) (m₀) (h₀ : m₀ ∈ c)
+      : ∃ u ∈ s, ∀ v ∈ c, v ≤ u := by
     let P (x : R) (t) := ∃ m ∈ c, t = m x
-    obtain ⟨u,h,g⟩ := envelope (B := B) P
-      (fun x => ⟨_, (sub h₀).nonneg x, m₀, h₀, rfl⟩)
-      (by rintro x _ ⟨m,hm,rfl⟩; exact (sub hm).le x)
-      (by
-        rintro x y _ _ ⟨m,hm,rfl⟩ ⟨m',hm',rfl⟩
-        obtain ⟨k,hk,h,j⟩ := ord.directedOn _ hm _ hm'
-        exact ⟨_,(add_le_add (h x) (j y)).trans ((sub hk).add x y),k,hk,rfl⟩)
-    exact ⟨u,h,fun m hm _ => g ⟨m,hm,rfl⟩⟩
-  obtain ⟨m,_,h⟩ := zorn_le_nonempty₀ s chain (fun _ => 0)
-    ⟨fun _ => le_rfl,hB,by simp⟩
-  exact ⟨m,of_maximal h⟩
+    obtain ⟨u, h, g⟩ :=
+      envelope (B := B) P
+        (fun x => ⟨_, (sub h₀).nonneg x, m₀, h₀, rfl⟩)
+        (by rintro x _ ⟨m, hm, rfl⟩; exact (sub hm).le x)
+        (by
+          rintro x y _ _ ⟨m, hm, rfl⟩ ⟨m', hm', rfl⟩
+          obtain ⟨k, hk, h, j⟩ := ord.directedOn _ hm _ hm'
+          exact ⟨_, (add_le_add (h x) (j y)).trans ((sub hk).add x y), k, hk, rfl⟩)
+    exact ⟨u, h, fun m hm _ => g ⟨m, hm, rfl⟩⟩
+  obtain ⟨m, _, h⟩ := zorn_le_nonempty₀ s chain (fun _ => 0) ⟨fun _ => le_rfl, hB, by simp⟩
+  exact ⟨m, of_maximal h⟩
 
-theorem nsmul (h : Credit B m) (x : R) (n : ℕ) :
-    n * m x ≤ m (n • x) := by
+theorem nsmul (h : Credit B m) (x : R) (n : ℕ) : n * m x ≤ m (n • x) := by
   induction n with
   | zero => simpa using h.nonneg 0
   | succ n ih =>
-    rw [Nat.cast_succ,add_mul,one_mul,succ_nsmul]
+    rw [Nat.cast_succ, add_mul, one_mul, succ_nsmul]
     exact (add_le_add ih le_rfl).trans (h.add ..)
 
 /-- Contextual ceiling monotonicity implies credit monotonicity. -/
-theorem mono (h : Credit B m) {x y} (hB : ∀ z, B (x+z) ≤ B (y+z)) :
-    m x ≤ m y := by
+theorem mono (h : Credit B m) {x y} (hB : ∀ z, B (x + z) ≤ B (y + z)) : m x ≤ m y := by
   have L (n : ℕ) (z : R) : B (n • x + z) ≤ B (n • y + z) := by
     induction n generalizing z with
     | zero => simp
     | succ n ih =>
-      rw [succ_nsmul,add_assoc,succ_nsmul,add_assoc]
-      refine (ih (x+z)).trans ?_
-      rw [add_left_comm,add_left_comm _ y]
+      rw [succ_nsmul, add_assoc, succ_nsmul, add_assoc]
+      refine (ih (x + z)).trans ?_
+      rw [add_left_comm, add_left_comm _ y]
       exact hB _
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨n,z,pos,t⟩ := h.tight y ε hε
-  refine le_of_mul_le_mul_left ?_ (Nat.cast_pos.mpr pos : (0:ℝ) < n)
-  apply le_of_add_le_add_right (a := m z)
-  exact le_trans (add_le_add (h.nsmul x n) le_rfl) <|
-    (h.add ..).trans ((h.le _).trans ((L n z).trans t.le))
+  obtain ⟨n, z, pos, t⟩ := h.tight y ε hε
+  exact le_of_mul_le_mul_left
+    (le_of_add_le_add_right (a := m z) <| le_trans (add_le_add (h.nsmul x n) le_rfl) <|
+      (h.add ..).trans ((h.le _).trans ((L n z).trans t.le)))
+    (Nat.cast_pos.mpr pos : (0 : ℝ) < n)
 
 end Credit
 

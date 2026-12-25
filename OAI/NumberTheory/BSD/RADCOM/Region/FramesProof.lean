@@ -2,12 +2,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Positive
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.HMat.RegionProof
-open Filter Topology
 open scoped Quaternion
 
 variable {ι κ η : Type} {I J C D W Z : HMat ι}
@@ -107,13 +106,6 @@ theorem tle_iff {ι : Type} {I C W Z : HMat ι} (h : I.IsCost C)
   rw [QMat.mul_assoc] at hu
   rw [quad_eq_support hw hu, quad_eq_support hz hu, ← pull_quad, ← pull_quad]
   exact quad_le hh u
-
-theorem teq_iff {ι : Type} {I C W Z : HMat ι} (h : I.IsCost C)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE I.mat)
-    {κ : Type} [Finite κ] {Y : QMat ι κ} (hy : I.IsTFrame C Y) :
-    C.TEq W Z ↔ W.pull Y = Z.pull Y := by
-  refine ⟨fun hh => hh.pull_eq hy.tangent, fun hh => ?_⟩
-  exact ((tle_iff h hw hz hy).mpr hh.le).antisymm ((tle_iff h hz hw hy).mpr hh.ge)
 
 theorem strict_quad (h : I.Strict W) {x : QCol ι} (hx : 0 < I.quad x) : 0 < W.quad x := by
   obtain ⟨ε, hε, h⟩ := h
@@ -255,12 +247,16 @@ theorem getFS (hi : 0 ≤ I) (hj : 0 ≤ J) (d : Disjoint I.mat.rowSpace J.mat.r
 
 theorem pull_hcat (W : HMat ι) (X : QMat ι κ) (Y : QMat ι η) :
     W.pull (X.hcat Y) = (W.pull X).block (X.adj * W.mat * Y) (W.pull Y) := by
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]
 
 theorem pull_split {X : QMat ι κ} {Y : QMat ι η}
     (hx : Z.mat * X = 0) (hy : W.mat * Y = 0) :
     (W + Z).pull (X.hcat Y) = (W.pull X).block 0 (Z.pull Y) := by
-  hmat [hx, hy]
+  have hx' : X.adj * Z.mat = 0 := by simpa [qmat_simp] using congrArg QMat.adj hx
+  have hy' : Y.adj * W.mat = 0 := by simpa [qmat_simp] using congrArg QMat.adj hy
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, hx, hy,
+    QMat.mul_assoc_of_eq hx', QMat.mul_assoc_of_eq hy']
 
 theorem disjoint_mono (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
     (h : C.mat.RowLE I.mat) (k : D.mat.RowLE J.mat) :
@@ -269,7 +265,7 @@ theorem disjoint_mono (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
 
 theorem mul_hcat_zero {ν : Type} {A : QMat ν ι} {X : QMat ι κ} {Y : QMat ι η}
     (hx : A * X = 0) (hy : A * Y = 0) : A * X.hcat Y = 0 := by
-  hmat [hx, hy]
+  hblock; exact ⟨hx, hy⟩
 
 theorem sum_tframe {ι : Type} {I J C D : HMat ι} (h : I.IsCost C)
     (k : J.IsCost D) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
@@ -311,14 +307,6 @@ theorem change_ref (hj : 0 ≤ J) (hs : I.mat.rowSpace = J.mat.rowSpace)
     {Y : QMat ι κ} (hy : I.IsTFrame C Y) : J.IsTFrame C Y := by
   have h : I.Strict J := exists_smul_le_of_rowLE hj (rowLE_of_eq hs)
   exact ⟨by rw [hy.card, rank_of_eq hs], posDef_of_tstrict (h.tstrict C) hy, hy.tangent⟩
-
-theorem change_frame (hj : 0 ≤ J) (hs : I.mat.rowSpace = J.mat.rowSpace)
-    {X : QMat ι κ} (hx : I.IsFrame X) : J.IsFrame X :=
-  isTFrame_zero.mp (change_ref hj hs (isTFrame_zero.mpr hx))
-
-theorem change_cost (hs : C.mat.rowSpace = D.mat.rowSpace)
-    {Y : QMat ι κ} (hy : I.IsTFrame C Y) : I.IsTFrame D Y :=
-  ⟨by rw [hy.card, rank_of_eq hs], hy.posDef, (rowLE_of_eq hs.symm).mul_eq_zero hy.tangent⟩
 
 theorem rank_pull_cost (h : I.IsCost C) {X : QMat ι κ}
     (hx : (I.pull X).mat.rank = I.mat.rank) :

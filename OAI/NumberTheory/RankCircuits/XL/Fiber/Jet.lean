@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Twine
 
@@ -49,7 +50,7 @@ lemma factor : x.twist ∈ x.R ∧ Shine q x.twist ∧
     have k := x.reads.pair.resolve_left h
     refine ⟨k,(inverse_axis q).one,fun _ hw d => ?_⟩
     rw [weight_inv (x.cuts.bound hw k),inv_pow]
-    mist only [(axis_param q).ne]
+    xtrop +cash only [(axis_param q).ne]
 
 lemma twist_mem : x.twist ∈ A.F := x.le x.factor.1
 lemma twist_ne : x.twist ≠ 0 := x.factor.2.1.ne
@@ -60,7 +61,7 @@ lemma twist_unit (i : A.Panel) : UnitAt i.W x.twist :=
 lemma twisted (hf : f ∈ A.L d) : f * x.twist ^ d ∈ x.R := by
   obtain ⟨ff,b⟩ := A.mem_L.mp hf
   exact x.cuts.mem.mpr ⟨by silk [A.safe,x.twist_mem],
-    fun w hw => by mist only [b w hw.1,x.factor.2.2 w hw d]⟩
+    fun w hw => by cash only [b w hw.1,x.factor.2.2 w hw d]⟩
 
 end Point
 
@@ -77,7 +78,7 @@ lemma twisted : f ∈ A.L d ↔ (∀ i : A.Panel, f ∈ i.W) ∧
   refine A.mem_L.mpr ⟨(A.tick (mast q)).le (a _),?_⟩
   rintro w (⟨r,rfl⟩|⟨s,rfl⟩)
   · have h := ((A.land r).seat_beam (r := r)).mpr rfl
-    mist only [(A.land r).cuts.bound h (b _),(A.land r).factor.2.2 _ h d]
+    cash only [(A.land r).cuts.bound h (b _),(A.land r).factor.2.2 _ h d]
   · rw [s.weight]
     exact (A.tick s).val (a _)
 
@@ -126,7 +127,7 @@ lemma bundle {e k} (high : A.gap ≤ k) {D} (sec : D ∈ A.L e) (nz : D ≠ 0)
         rintro _ j _ (⟨t,rfl,rfl⟩|⟨s,rfl,rfl⟩)
         · rw [h.single i j.2]
           have wx := (A.land t).factor.2.2 _ (landing t) k
-          rw [sub_self]; mist only [wx]
+          rw [sub_self]; cash only [wx]
         rw [s.weight,mul_one]
         exact compat _ _ ⟨s.cut,(h.least i).trans j.2⟩
       obtain ⟨f,hf,k⟩ := A.matchD df nz a af
@@ -142,7 +143,7 @@ lemma bundle {e k} (high : A.gap ≤ k) {D} (sec : D ∈ A.L e) (nz : D ≠ 0)
   rcases x.beam_cases wx with ⟨r,rfl,rfl⟩|⟨s,j,rfl⟩
   · exact h _ r.cut _ (.inl ⟨r,rfl,rfl⟩)
   rw [s.weight,← sub_sub_sub_cancel_right f (b x) (a (A.panel s))]
-  mist only [sail s,compat x s j]
+  cash only [sail s,compat x s j]
 
 lemma jets {D d e} (high : e + A.gap ≤ d) (sec : D ∈ A.L e) (nz : D ≠ 0)
     (b : A.Point → X) (hb : ∀ x, b x ∈ x.R)
@@ -158,19 +159,19 @@ lemma jets {D d e} (high : e + A.gap ≤ d) (sec : D ∈ A.L e) (nz : D ≠ 0)
     (div_mul_cancel₀ _ (pow_ne_zero _ x.twist_ne)).symm
   obtain ⟨f,hf,h,i⟩ := A.bundle (show A.gap ≤ k by omega) sec nz c
     (fun x => by silk [A.safe,x.twist_mem,x.le (hb x)])
-    (fun x w j => by mist only [x.factor.2.2 w j (e+k),x.cuts.bound j (hb x)])
+    (fun x w j => by cash only [x.factor.2.2 w j (e+k),x.cuts.bound j (hb x)])
     a ha (by
       intro x s j
       have h := compat x _ ((x.on_panel s).mp j)
       rw [eq x,← sub_mul,← neg_sub,(A.tick s).scale df] at h
-      mist only [h.2,x.factor.2.1 s])
+      lcash only [h.2,x.factor.2.1 s])
   refine ⟨_,hf,fun x => ?_,h⟩
   have ff := (A.mem_L.mp hf).1
   have tf := x.twist_mem
   have val w (j : w ∈ beams q x.R) :
       w (f * x.twist ^ (e+k) - b x) ≤ w (D * x.twist ^ e) := by
     rw [eq x,← sub_mul,pow_add]
-    mist only [i x w j,x.factor.2.2 w j k]
+    cash only [i x w j,x.factor.2.2 w j k]
   exact x.scale (by silk [A.safe]) (by silk [x.twist_ne])
     (by silk [A.safe,x.le (hb x)])
     (fun _ e => val _ (x.seat_beam.mpr e)) (fun _ j => val _ j)

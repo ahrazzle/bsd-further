@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Trace
@@ -11,20 +12,17 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 open Bin
 
-def liftLattice (t : Flight K L) (b : L) (A : AddSubgroup (Bin K s)) :
-    AddSubgroup (Bin L s) where
+def liftLattice (t : Flight K L) (b : L) (A : AddSubgroup (Bin K s)) : AddSubgroup (Bin L s) where
   carrier := {x | ∀ j < t.d, trace t (x * map s (t.deck j) (diag s b)) ∈ A}
   zero_mem' := by simp
   add_mem' hx hy j hj := by rw [add_mul, map_add]; exact A.add_mem (hx j hj) (hy j hj)
-  neg_mem' hx j hj := by rw [neg_mul,map_neg]; exact A.neg_mem (hx j hj)
+  neg_mem' hx j hj := by rw [neg_mul, map_neg]; exact A.neg_mem (hx j hj)
 
-variable {t : Flight K L} {a b : L}
-    {A : AddSubgroup (Bin K s)}
+variable {t : Flight K L} {a b : L} {A : AddSubgroup (Bin K s)}
 
 lemma job_mem_lift {x : Bin L s} (hx : x ∈ liftLattice t b A) :
     map s t.job x ∈ liftLattice t b A := by
@@ -91,12 +89,10 @@ def Rod.lift (r : Rod t) (C : Carpet K s) : Carpet L s where
     exact h _ (r.crossed.2.mem_lift_deck hy _)
 
 /-- Relations needed for surjective lattice differential. -/
-structure Links (r : Rod t) (A : AddSubgroup (Bin K s))
-    (D : AddSubgroup (Bin L s)) : Prop where
+structure Links (r : Rod t) (A : AddSubgroup (Bin K s)) (D : AddSubgroup (Bin L s)) : Prop where
   job_mem {y} : y ∈ D → map s t.job y ∈ D
   lift_mem {x} : x ∈ A → diag s r.e * map s t.i x ∈ D
-  cover {z} : z ∈ D → ∃ x ∈ A, ∃ y ∈ D,
-    diag s r.e * map s t.i x + (map s t.job y - y) = z
+  cover {z} : z ∈ D → ∃ x ∈ A, ∃ y ∈ D, diag s r.e * map s t.i x + (map s t.job y - y) = z
 
 lemma Crossed.links (h : Crossed t a b) (r : Rod t) (n : ℕ)
     (hn : r.e = a + n • (t.job a - a)) :

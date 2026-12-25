@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Rain
-public import OAI.NumberTheory.RankCircuits.Crystal.SumMist
 public import OAI.NumberTheory.RankCircuits.EC.Reserve
 
 @[expose] public section
@@ -11,8 +11,6 @@ open EC
 namespace Stave
 variable {E : Env} (J : Job E)
 local notation "G" => Grid J.d
-
-open scoped SumMist
 
 def index (d : ℕ) : Fin d → G :=
   if h : d ≤ J.d^2 then
@@ -47,7 +45,7 @@ lemma count (hd : d ≤ J.d^2) (he : e ≤ J.d^2) (hk : k ≤ J.d^2) :
   have lim : Fintype.card (Pair k) ≤ (k+1)*(k+1) :=
     (Fintype.card_subtype_le _).trans (by simp)
   simp only [Cluster,Leaf,Fintype.card_prod,Fintype.card_option,Fintype.card_fin]
-  mist only [lim,hd,he,hk,J.d_large]
+  lcash +allPairs only [lim,hd,he,hk,J.d_large]
 
 lemma vine_grid (x : G) : x.val + J.b ∈ grid J.fullN :=
   (grid _).add_mem (Rain.gridL x) J.b_full_grid
@@ -83,7 +81,7 @@ lemma clear (i : Cluster d e k) (t) : E.Clear (twine J k) (cluster J i t) := by
   push_cast
   rw [add_mul 4]
   refine add_le_add ?_ (mul_le_mul_of_nonneg_right (by exact_mod_cast h) (by positivity))
-  linarith only [show 1 ≤ (J.k:ℝ)^4 by mist only [J.k_large]]
+  linarith only [show 1 ≤ (J.k:ℝ)^4 by lcash only [J.k_large]]
 
 def read {d e k} (i : Cluster d e k) (t) := J.read (cluster J i t)
 

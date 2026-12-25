@@ -13,8 +13,7 @@ quadratic forms.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Variation
 
-variable {Λ α : Type*} {U V : Type*} [AddCommGroup U] [Module ℝ U]
-  [AddCommGroup V] [Module ℝ V]
+variable {Λ α : Type*} {U V : Type*} [AddCommGroup U] [Module ℝ U] [AddCommGroup V] [Module ℝ V]
 
 variable (w : Λ → ℝ)
 
@@ -193,127 +192,120 @@ open scoped Quaternion RealInnerProductSpace
 
 namespace PairData
 
-variable {R Λ I : Type} {β : ℝ} (P : PairData β) [Finite R]
-  (M : Match R Λ)
+variable {R Λ I : Type} {β : ℝ} (P : PairData β) [Finite R] (M : Match R Λ)
 
 theorem mean_eq_av : P.mean M = av M.wt (P.slope M) := rfl
 
-theorem wordSlope_eq_block [Finite I] (l : I → Λ) :
-    P.wordSlope M l = HMat.blockDiag (fun i => P.slope M (l i)) := by
+theorem wordSlope_eq_block [Finite I] (l : I → Λ)
+    : P.wordSlope M l = HMat.blockDiag (fun i => P.slope M (l i)) := by
   cases nonempty_fintype R
   cases nonempty_fintype I
-  simp only [wordSlope, slope, diag, HMat.blockDiag_eq_sum, HMat.sum_pull,
-    ← HMat.pull_mul, QMat.slot, Match.proj, QMat.select_mul]
+  simp only [wordSlope, slope, diag, HMat.blockDiag_eq_sum, HMat.sum_pull, ← HMat.pull_mul,
+    QMat.slot, Match.proj, QMat.select_mul]
   rw [Fintype.sum_prod_type]
   rfl
 
-private theorem av_pull [Finite Λ] {D E : Type} (w : Λ → ℝ) (A : QMat D E)
-    (f : Λ → HMat D) :
-    av w (fun l => (f l).pull A) = (av w f).pull A :=
+private theorem av_pull [Finite Λ] {D E : Type} (w : Λ → ℝ) (A : QMat D E) (f : Λ → HMat D)
+    : av w (fun l => (f l).pull A) = (av w f).pull A :=
   av_map w (HMat.pullL A).toLinearMap f
 
-theorem wordMean_eq_av [Finite Λ] [Finite I] (h : M.Valid) :
-    P.wordMean M I = av M.weight (P.wordSlope M) := by
+theorem wordMean_eq_av [Finite Λ] [Finite I] (h : M.Valid)
+    : P.wordMean M I = av M.weight (P.wordSlope M) := by
   cases nonempty_fintype I
   simp_rw [wordMean, funext (P.wordSlope_eq_block M), HMat.blockDiag_eq_sum]
 
   rw [av_sum]
   simp only [av_pull, h.av_proj, mean_eq_av]
 
-theorem wordMean_eq_sum [Fintype Λ] [Fintype I] [DecidableEq I] (h : M.Valid) :
-    P.wordMean M I = ∑ l, M.weight l • P.wordSlope M l := by
+theorem wordMean_eq_sum [Fintype Λ] [Fintype I] [DecidableEq I] (h : M.Valid)
+    : P.wordMean M I = ∑ l, M.weight l • P.wordSlope M l := by
   rw [wordMean_eq_av P M h, av_eq_sum]
 
-theorem wordHess_eq_sum [Nonempty R] (I : Type)
-    [Fintype Λ] [Fintype I] [DecidableEq I] [Nonempty I] :
-    P.wordHess M I =
-      ∑ l, M.weight l • QEuler.pull (M.proj l) (P.hess (I × R)) :=
+theorem wordHess_eq_sum [Nonempty R] (I : Type) [Fintype Λ] [Fintype I] [DecidableEq I] [Nonempty I]
+    : P.wordHess M I = ∑ l, M.weight l • QEuler.pull (M.proj l) (P.hess (I × R)) :=
   finsum_eq_sum_of_fintype _
 
 /-- One-letter covariance. -/
-def corr : QEuler (R × Bool) :=
-  av M.wt (fun l => QEuler.corr β (P.centered M l))
+def corr : QEuler (R × Bool) := av M.wt (fun l => QEuler.corr β (P.centered M l))
 
-private def half {D : Type} (β : ℝ) (X Y : HMat D) :
-    HMat D →ₗ[ℝ] HMat D →ₗ[ℝ] ℝ :=
-  LinearMap.mk₂ ℝ (fun g h =>
-    ⟪g,X⟫ * ⟪h,Y⟫ - β * (g.mat * X.mat * h.mat * Y.mat).tr)
+private def half {D : Type} (β : ℝ) (X Y : HMat D) : HMat D →ₗ[ℝ] HMat D →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ
+    (fun g h => ⟪g,X⟫ * ⟪h,Y⟫ - β * (g.mat * X.mat * h.mat * Y.mat).tr)
     (by simp [inner_add_left, QMat.add_mul]; intros; ring)
     (by simp [real_inner_smul_left]; intros; ring)
     (by simp [inner_add_left, QMat.add_mul, QMat.mul_add]; intros; ring)
     (by simp [real_inner_smul_left]; intros; ring)
 
-private theorem half_self {D : Type} (β : ℝ) (X Y g : HMat D) :
-    half β X Y g g = QEuler.corr β g X Y := by rw [QEuler.corr_apply]; rfl
+private theorem half_self {D : Type} (β : ℝ) (X Y g : HMat D)
+    : half β X Y g g = QEuler.corr β g X Y := by
+  rw [QEuler.corr_apply]; rfl
 
 end PairData
 
-theorem av_euler {D : Type} [Finite Λ] (f : Λ → QEuler D) (X Y : HMat D) :
-    (av w f) X Y = av w (fun l => f l X Y) := by
+theorem av_euler {D : Type} [Finite Λ] (f : Λ → QEuler D) (X Y : HMat D)
+    : (av w f) X Y = av w (fun l => f l X Y) := by
   cases nonempty_fintype Λ
   simp [av_eq_sum]
 
-theorem av_isSymm {D : Type} [Finite Λ] {f : Λ → QEuler D}
-    (h : ∀ i, (f i).IsSymm) : (av w f).IsSymm := by
+theorem av_isSymm {D : Type} [Finite Λ] {f : Λ → QEuler D} (h : ∀ i, (f i).IsSymm)
+    : (av w f).IsSymm := by
   cases nonempty_fintype Λ
   rw [av_eq_sum]
   exact QEuler.isSymm_sum (fun i _ => (h i).smul _)
 
 namespace PairData
 
-variable {R Λ I : Type} {β : ℝ} (P : PairData β) [Finite R]
-  (M : Match R Λ) [Finite Λ]
+variable {R Λ I : Type} {β : ℝ} (P : PairData β) [Finite R] (M : Match R Λ) [Finite Λ]
 
-theorem corr_apply (X Y : HMat (R × Bool)) :
-    P.corr M X Y = av M.wt (fun l => QEuler.corr β (P.centered M l) X Y) :=
+theorem corr_apply (X Y : HMat (R × Bool))
+    : P.corr M X Y = av M.wt (fun l => QEuler.corr β (P.centered M l) X Y) :=
   av_euler ..
 
-theorem corr_isSymm : (P.corr M).IsSymm :=
-  av_isSymm _ (fun _ => QEuler.corr_isSymm _ _)
+theorem corr_isSymm : (P.corr M).IsSymm := av_isSymm _ (fun _ => QEuler.corr_isSymm _ _)
 
 /-- Exact variance identity over words. -/
-theorem variance [Fintype I] (h : M.Valid) :
-    av M.weight (fun l => QEuler.corr β (P.wordSlope M l)) -
-      QEuler.corr β (P.wordMean M I) =
-        (P.corr M).word I := by
+theorem variance [Fintype I] (h : M.Valid)
+    : av M.weight (fun l => QEuler.corr β (P.wordSlope M l)) - QEuler.corr β (P.wordMean M I)
+      = (P.corr M).word I := by
   apply QEuler.ext
   intro X Y
   have id := h.av_bilinear (half β X Y) (fun i l => (P.slope M l).pull (QMat.slot _ i))
-  simp only [half_self, av_pull, ← HMat.sub_pull,
-    ← HMat.blockDiag_eq_sum, ← wordSlope_eq_block,
-    ← mean_eq_av] at id
+  simp only [half_self, av_pull, ← HMat.sub_pull, ← HMat.blockDiag_eq_sum, ← wordSlope_eq_block,
+      ← mean_eq_av]
+    at id
   rw [sub_apply, sub_apply]
   rw [av_euler, wordMean, id, QEuler.word_apply]
   simp only [corr_apply, centered, ← QEuler.pull_corr, QEuler.pull_apply, QMat.slot, HMat.select]
 
 variable [Nonempty R]
 
-theorem raw_eq [Fintype I] [Nonempty I] (h : M.Valid) :
-    P.raw M I = (P.corr M).word I +
-      av M.weight (fun l => QEuler.pull (M.proj l) (P.diff (I × R))) := by
+theorem raw_eq [Fintype I] [Nonempty I] (h : M.Valid)
+    : P.raw M I
+      = (P.corr M).word I + av M.weight (fun l => QEuler.pull (M.proj l) (P.diff (I × R))) := by
   rw [← variance P M h]
   unfold raw
   change av M.weight (fun l => QEuler.pull (M.proj l) (P.hess (I × R))) - _ = _
-  have h' (l : I → Λ) : QEuler.pull (M.proj l) (P.diff (I × R)) =
-      QEuler.pull (M.proj l) (P.hess (I × R)) - QEuler.corr β (P.wordSlope M l) := by
+  have h' (l : I → Λ)
+      : QEuler.pull (M.proj l) (P.diff (I × R))
+        = QEuler.pull (M.proj l) (P.hess (I × R)) - QEuler.corr β (P.wordSlope M l) := by
     rw [wordSlope, ← QEuler.pull_corr]
     exact QEuler.ext fun _ _ => rfl
   simp_rw [h', av_sub]
   refine QEuler.ext fun X Y => ?_
   rw [sub_apply, sub_apply, add_apply, add_apply, sub_apply, sub_apply, sub_apply, sub_apply,
-      add_comm, sub_add_sub_cancel]
+    add_comm, sub_add_sub_cancel]
 
-theorem raw_cov [Fintype I] [Nonempty I] (h : M.Valid) (x y : QCol (I × R × Bool)) :
-    P.raw M I x.cov y.cov =
-      (P.corr M).word I x.cov y.cov +
-        av M.weight (fun l : I → Λ => P.diff (I × R) (M.proj l * x).cov (M.proj l * y).cov) := by
+theorem raw_cov [Fintype I] [Nonempty I] (h : M.Valid) (x y : QCol (I × R × Bool))
+    : P.raw M I x.cov y.cov
+      = (P.corr M).word I x.cov y.cov
+        + av M.weight (fun l : I → Λ => P.diff (I × R) (M.proj l * x).cov (M.proj l * y).cov) := by
   rw [raw_eq _ _ h, add_apply, add_apply, av_euler]
   simp only [QEuler.pull_cov]
 
-theorem raw_isSymm (hP : P.Laws) (I : Type) [Finite I] [Nonempty I] :
-    (P.raw M I).IsSymm := by
+theorem raw_isSymm (hP : P.Laws) (I : Type) [Finite I] [Nonempty I] : (P.raw M I).IsSymm := by
   unfold raw wordHess
-  exact (av_isSymm M.weight (fun l => (hP.symm (I×R)).pull (M.proj l))).sub (QEuler.corr_isSymm _ _)
+  exact (av_isSymm M.weight (fun l => (hP.symm (I × R)).pull (M.proj l))).sub
+    (QEuler.corr_isSymm _ _)
 
 end PairData
 end OAI.NumberTheory.BSD.RADCOM.Variation

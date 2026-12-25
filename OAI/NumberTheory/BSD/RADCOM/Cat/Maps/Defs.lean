@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
 
@@ -22,7 +23,28 @@ structure Map (C D : Sheet) where
 
 namespace Map
 
-variable {C D : Sheet} (F : C.Map D)
+variable {C D : Sheet}
+
+/-- Construct an additive map defined on every source object. -/
+abbrev ofTotal (ob : C.Ob → D.Ob) (arr : C.Arr → D.Arr)
+    (src_arr : ∀ f, (arr f).src = ob f.src) (tgt_arr : ∀ f, (arr f).tgt = ob f.tgt)
+    (arr_id : ∀ X, arr X.id = (ob X).id)
+    (arr_add : ∀ f g : C.Arr, f.Par g → arr (f + g) = arr f + arr g)
+    (arr_comp : ∀ g f : C.Arr, f.tgt = g.src → arr (g ⊚ f) = arr g ⊚ arr f) :
+    C.Map D where
+  Dom _ := True
+  dom_zero := trivial
+  dom_plus _ _ := trivial
+  dom_iso _ _ := trivial
+  ob := ob
+  arr := arr
+  src_arr := src_arr
+  tgt_arr := tgt_arr
+  arr_id' X _ := arr_id X
+  arr_add' f g p _ _ := arr_add f g p
+  arr_comp' g f m _ _ _ := arr_comp g f m
+
+variable (F : C.Map D)
 
 /-- The functor has full domain. -/
 class Total : Prop where

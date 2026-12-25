@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Bubbles
 public import OAI.NumberTheory.RankCircuits.Crystal.Frost
@@ -16,8 +17,6 @@ local notation "ε" => r.w.v r.s
 
 open Series Sheet Multiset
 local notation "G" => Grid J.d
-
-open scoped SumMist
 
 /-- Halo based at any outer pole. Argument order matches univariate arrays. -/
 def lamp (a : r.page.Pole) (y : Pt) (x : G) := E.T.halo x a.val y

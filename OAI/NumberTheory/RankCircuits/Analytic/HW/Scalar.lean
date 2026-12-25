@@ -28,7 +28,7 @@ lemma tone (s : ℂ) : one.tone s = Zeta.pitch ℚ (s+1/2) := by
   rw [Table.tone, h]
   rfl
 
-def X (s : ℂ) := Zeta.xi ℚ (s+1/2)
+def X (s : ℂ) := Zeta.xi ℚ (s + 1 / 2)
 
 lemma X_diff : Differentiable ℂ X :=
   (Zeta.xi_entire ℚ).comp (differentiable_id.add_const _)

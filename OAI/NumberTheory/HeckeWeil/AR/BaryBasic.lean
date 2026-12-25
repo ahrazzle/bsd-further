@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Expect
@@ -18,16 +19,15 @@ open scoped BigOperators
 
 variable {ι κ X : Type*} [Fintype ι] [Fintype κ] [Cat X]
 
-def barCost (x : ι → X) (p : X) : ℝ :=
-  𝔼 i, dist (x i) p ^ 2
+def barCost (x : ι → X) (p : X) : ℝ := 𝔼 i, dist (x i) p ^ 2
 
 private def argmin (F : X → ℝ) : X := by
   classical
   exact if h : ∃ p, IsMinOn F Set.univ p then h.choose else 0
 
 /-- For a nonempty family, the unique minimizer of average squared distance. -/
-@[no_expose] def bar (x : ι → X) : X :=
-  argmin (barCost x)
+@[no_expose]
+def bar (x : ι → X) : X := argmin (barCost x)
 
 lemma bar_eq_of_test {x : ι → X} {y : κ → X}
     (h : ∀ f : X → ℝ, (𝔼 i, f (x i)) = 𝔼 i, f (y i)) :

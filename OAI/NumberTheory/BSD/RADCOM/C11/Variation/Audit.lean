@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Pipeline
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variance
@@ -16,11 +17,9 @@ variable {C : Sheet} [C.Tensor] [C.Length] [C.Complete] {W : C.Ob}
 variable {β : Beta} {P : PairData β.val}
 variable {I : Type} [Fintype I] [Nonempty I]
 
-
 abbrev σ := Unit × Bool
 
-def expand (x : QCol (I × Bool)) : QCol (I × σ) :=
-  QMat.select (fun p : I × σ => (p.1,p.2.2)) * x
+def expand (x : QCol (I × Bool)) : QCol (I × σ) := QMat.select (fun p : I × σ => (p.1, p.2.2)) * x
 
 omit [Nonempty I] in
 lemma expand_norm (x : QCol (I × Bool)) :
@@ -53,12 +52,12 @@ lemma raw_audit (hp : P.Laws) (hm : M.Valid) (x y : QCol (I × Bool)) :
 variable {w : Quat W σ} {d : w.Display}
 
 lemma strong (var : Variational.{1}) (hp : P.Laws)
-    (hd : d.Good β P M) (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] :
-    (d.one I).Strong β (P.raw M I) := by
+    (hd : d.Good β P M) {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (B : (W.word I).Col) (hB : Nat.card B.I = 1) :
+    (d.cell B).Strong β (P.raw M I) := by
   have hs := P.raw_isSymm M hp I
-  have h : (d.one I).Dual β ((Nat.card (W.word I).oneCol.I : ℝ) • P.raw M I) := hd.dual (W.word I).oneCol
-  rw [show Nat.card (W.word I).oneCol.I = 1 by simp [Sheet.Ob.oneCol],
-      Nat.cast_one, one_smul] at h
+  have h : (d.cell B).Dual β ((Nat.card B.I : ℝ) • P.raw M I) := hd.dual B
+  rw [hB, Nat.cast_one, one_smul] at h
   exact (var (hd.base _) (hd.fit _) hs h).strong (hd.base _) (hd.fit _) hs
 
 lemma stable (var : Variational.{1}) (hp : P.Laws) (hm : M.Valid) (hd : d.Good β P M)
@@ -83,7 +82,7 @@ lemma stable (var : Variational.{1}) (hp : P.Laws) (hm : M.Valid) (hd : d.Good �
     have : Nonempty J := ⟨⟨j,hj⟩⟩
     have : Nonempty K := ⟨⟨i,not_not.mpr rfl⟩⟩
     let e : J ⊕ K ≃ I := Equiv.sumCompl _
-    obtain ⟨f,cyl⟩ := (hd.toBase.cyl hd.toFit e).1
+    obtain ⟨B, ⟨f, cyl⟩, hB⟩ := hd.toBase.cyl_one hd.toFit e
     let s : J × σ → I × σ := fun p => (p.1,p.2)
     have inj : Function.Injective s := by
       intro p q h
@@ -111,27 +110,26 @@ lemma stable (var : Variational.{1}) (hp : P.Laws) (hm : M.Valid) (hd : d.Good �
     refine ⟨((d.one J).h (A * expand x)).sigma * ((d.one J).h (A * expand y)).sigma, fun t => ?_⟩
     rw [raw_audit hp hm, ← eqt t]
     conv_lhs => rw [← eq]
-    exact cyl.upper_lift (strong var hp hd J) (strong var hp hd I) (QMat.select_mul_adj inj) _ _
+    exact cyl.upper_lift (strong var hp hd (W.word J).oneCol (by simp [Sheet.Ob.oneCol]))
+      (strong var hp hd B hB) (QMat.select_mul_adj inj) _ _
 
 public theorem auditBound (var : Variational.{1}) : AuditBound := by
   intro C _ _ _ β P hp aud
-  obtain ⟨M,W,w,d,hm,hd,ha⟩ := aud
+  obtain ⟨M, W, w, d, hm, hd, ha⟩ := aud
   constructor
   · intro I _ _ x y
     classical
     cases nonempty_fintype I
-    have hu (z) : (d.letterLaw z).ms ≤ P.err * ‖z‖^4 := by
+    have hu (z) : (d.letterLaw z).ms ≤ P.err * ‖z‖ ^ 4 := by
       rw [show 4 = 2 * 2 by rfl, pow_mul, ← letter_norm_sq, ← pow_mul]
       exact ha _
-    have hb (z : QCol (I × Bool)) :
-        ((d.one I).h (expand z)).sigma ≤ √P.err * ‖z‖^2 := by
+    have hb (z : QCol (I × Bool)) : ((d.one I).h (expand z)).sigma ≤ √P.err * ‖z‖ ^ 2 := by
       have g := (hd.base _).good_h (hd.fit (W.word I).oneCol) (expand z)
       refine le_of_sq_le_sq ?_ (by positivity)
-      rw [mul_pow, Real.sq_sqrt hp.err_nonneg, g.sigma_sq, ← g.slope_ms,
-        ← expand_norm, ← pow_mul]
+      rw [mul_pow, Real.sq_sqrt hp.err_nonneg, g.sigma_sq, ← g.slope_ms, ← expand_norm, ← pow_mul]
       exact hd.toBase.ms_bound hd.toFit hp.err_nonneg hu (expand z)
     rw [raw_audit hp hm]
-    have h := strong var hp hd I
+    have h := strong var hp hd (W.word I).oneCol (by simp [Sheet.Ob.oneCol])
     refine (h.euler _ _).trans ((h.upper _ _).trans ?_)
     refine (mul_le_mul (hb _) (hb _) (Deg.sigma_nonneg _) (by positivity)).trans ?_
     apply le_of_eq

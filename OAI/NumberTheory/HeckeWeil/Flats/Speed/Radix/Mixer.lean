@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Bag
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Potential
@@ -75,15 +76,44 @@ private lemma cuts_exists (ht : 256 ≤ t) (hb : b = t ^ 128) :
     rw [Nat.card_fun, Nat.card_prod,
       show Nat.card Prop = 2 by rw [Nat.card_eq_fintype_card, Fintype.card_prop], Nat.cast_pow]
     apply pow_le_pow_left₀ (by positivity)
-    money [initial_le (b := b), add_one_le_exp (t : ℝ)]
+    -- `Nat.card (Initial b) * 2 ≤ (b + 1) * 2 ≤ t ^ 129 ≤ exp t ^ 129`.
+    have hb1 : Nat.card (Initial b) * 2 ≤ t ^ 129 := by
+      have := initial_le (b := b)
+      have : 1 ≤ t ^ 128 := Nat.one_le_pow _ _ (by omega)
+      calc Nat.card (Initial b) * 2 ≤ 4 * t ^ 128 := by rw [hb] at *; linarith
+        _ ≤ t * t ^ 128 := by gcongr; omega
+        _ = t ^ 129 := by ring
+    calc ((Nat.card (Initial b) * 2 : ℕ) : ℝ) ≤ (t : ℝ) ^ 129 := by exact_mod_cast hb1
+      _ ≤ exp t ^ 129 := by gcongr; linarith [add_one_le_exp (t : ℝ)]
+      _ = exp (129 * t) := by rw [← exp_nat_mul]; norm_num
+      _ ≤ exp (256 * t) := by gcongr; norm_num
   obtain ⟨σ, h⟩ := potential
     (fun k : K => fun ij : I × Fin b => (k ij.1).1.1 ij.2)
-    (fun k ij => (k ij.1).2) (t := 1 / (t : ℝ) ^ 32) (by money) (by money) card
+    (fun k ij => (k ij.1).2) (t := 1 / (t : ℝ) ^ 32) (by positivity)
+    (div_le_one_of_le₀ (one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ t))) (by positivity)) card
   refine ⟨σ, fun p z hp => ?_⟩
   specialize h (fun i => (⟨_, hp i⟩, z i))
   change 1 / (t : ℝ) ^ 32 * gap p (fun ij => z ij.1) σ ≤ _ at h
   rw [Nat.card_prod, Nat.card_fin] at h ⊢
-  money only [ht, hb, h]
+  -- Multiply `h` by `t ^ 32`; then `256 * t ^ 33 + t ^ 96 / 2 ≤ t ^ 112` since `256 ≤ t`.
+  subst hb
+  push_cast at h ⊢
+  have t1 : (256 : ℝ) ≤ t := by exact_mod_cast ht
+  have t0 : (0 : ℝ) < t := by linarith
+  have key : 256 * (t : ℝ) ^ 33 + t ^ 96 / 2 ≤ t ^ 112 := by
+    have a : 256 * (t : ℝ) ^ 33 ≤ t ^ 96 / 2 := by
+      have : (256 : ℝ) * 2 ≤ t ^ 63 :=
+        le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) t1 63)
+      nlinarith [pow_pos t0 33]
+    have b : (t : ℝ) ^ 96 ≤ t ^ 112 := pow_le_pow_right₀ (by linarith) (by norm_num)
+    linarith
+  rw [one_div, inv_mul_le_iff₀ (by positivity)] at h
+  calc gap p (fun ij => z ij.1) σ
+      ≤ (t : ℝ) ^ 32 * (Nat.card I * (256 * t) + ((t : ℝ) ^ 32)⁻¹ ^ 2 *
+          (Nat.card I * (t : ℝ) ^ 128) / 2) := h
+    _ = Nat.card I * (256 * t ^ 33 + t ^ 96 / 2) := by field_simp
+    _ ≤ Nat.card I * t ^ 112 := by gcongr
+    _ = Nat.card I * (t : ℝ) ^ 128 / t ^ 16 := by field_simp
 
 omit [Nonempty I] in
 private lemma hamming (x y z : I → Prop) (eq : pop x = pop y)
@@ -108,7 +138,10 @@ private lemma prediction (hb : 0 < b) (y : Fin b → Prop) (z : I → Prop) :
   simp only [true_and, pop_univ] at left
   rw [left, pop_lift, show pop (fun ij : I × Fin b => y ij.2 ∧ z ij.1) = pop z * pop y from by
     simpa [and_comm] using pop_prod z y, Nat.card_prod, Nat.card_fin]
-  money [Nat.card_pos (α := I)]
+  have : (0 : ℝ) < Nat.card I := by exact_mod_cast Nat.card_pos
+  have : (0 : ℝ) < b := by exact_mod_cast hb
+  push_cast
+  field_simp
 
 /-- The binary case: discrepancies become Hamming errors.
 The row mask `z` indicates rows where set inclusion goes one way;
@@ -154,6 +187,18 @@ lemma mixer (ht : 256 ≤ t) (hb : b = t ^ 128) :
       (fun i => (row i).map (· ≤ v)) (eq.pop (· ≤ v))
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at high
   rw [Nat.le_div_iff_mul_le (by oom)]
-  money only [low, high, ht]
+  -- `pop ≤ 2 * t * N / t ^ 16`, and `2 / t ^ 7 ≤ 1`.
+  have t1 : (256 : ℝ) ≤ t := by exact_mod_cast ht
+  have hl : (pop (fun ij => y ij ≠ u ij.2) : ℝ) ≤
+      t * (2 * (Nat.card (I × Fin b) / (t : ℝ) ^ 16)) := (Nat.cast_le.mpr low).trans high
+  have : (pop (fun ij => y ij ≠ u ij.2) : ℝ) * t ^ 8 ≤ Nat.card (I × Fin b) :=
+    calc _ ≤ t * (2 * (Nat.card (I × Fin b) / (t : ℝ) ^ 16)) * t ^ 8 := by gcongr
+      _ = Nat.card (I × Fin b) * (2 / t ^ 7) := by field_simp
+      _ ≤ Nat.card (I × Fin b) * 1 := by
+        gcongr
+        rw [div_le_one (by positivity)]
+        exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) t1 7)
+      _ = Nat.card (I × Fin b) := mul_one _
+  exact_mod_cast this
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix

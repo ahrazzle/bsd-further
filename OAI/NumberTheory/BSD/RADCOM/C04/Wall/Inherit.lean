@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayPencil
 
@@ -108,19 +109,6 @@ theorem cover (dc : D.Closed)
     (fun _ a => ⟨h.incl.comm a hp, h.incl.comm a hq⟩)
     (fun _ a => ⟨h.out.comm a hp, h.out.comm a hq⟩)
     hA (wx hA hp hq ha) (zx hA hp hq ha)
-
-theorem markCover (dc : D.Closed) (pc : D.MarkClosed P) (ps : D.MarkSteps P)
-    (vl : V.MarkLaws D P n) (wl : W.MarkLaws D P m) (zl : Z.MarkLaws D P k)
-    (i : n.Intertwine D P m f) (j : m.Intertwine D P k g)
-    (vr : V.Regular D ℓ) (wx : m.Lex D P) (zx : k.Lex D P) :
-    V.MarkCover D P n := by
-  apply vr.markCover dc pc ps vl
-  intro A H x y hA hH hS pen
-  exact h.pb (L := Pencil.mark pc vl hH pen) (K := Pencil.mark pc wl hH pen)
-    (M := Pencil.mark pc zl hH pen)
-    (fun _ a => ⟨i a hH pen.left, i a hH pen.right⟩)
-    (fun _ a => ⟨j a hH pen.left, j a hH pen.right⟩)
-    hA (wx hA hH hS pen) (zx hA hH hS pen)
 
 end Kernel
 end OAI.NumberTheory.BSD.RADCOM.WallRep.Inheritance

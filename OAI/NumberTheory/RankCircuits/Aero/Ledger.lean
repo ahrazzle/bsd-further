@@ -9,7 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Post
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 variable {S K α β γ : Type} [Field K] {P : Market S K}
@@ -17,12 +18,10 @@ variable {S K α β γ : Type} [Field K] {P : Market S K}
 /-- An asset whose signals are functions of a label. -/
 abbrev Ledger (P : Market S K) (α : Type) := Asset P (α → K)
 
-def along (f : β → α) : (α → K) →ₐ[K] (β → K) :=
-  AlgHom.pi fun b => Pi.evalAlgHom _ _ (f b)
+def along (f : β → α) : (α → K) →ₐ[K] (β → K) := AlgHom.pi fun b => Pi.evalAlgHom _ _ (f b)
 
 /-- Pullback along label map. -/
-def pre (f : β → α) : Ledger P α →+o Ledger P β :=
-  issue (along f)
+def pre (f : β → α) : Ledger P α →+o Ledger P β := issue (along f)
 
 @[simp] lemma pre_mint (f : β → α) (D) :
     pre f (mint P D) = mint P (D.map (fun g => g ∘ f)) :=
@@ -43,18 +42,18 @@ lemma pre_pre (f : β → α) (g : γ → β) (x : Ledger P α) :
   obtain ⟨D,rfl⟩ := mint_surj P x
   simp only [pre_mint]; rfl
 
-
-def combine {X Y I : Type*} [Fintype I] [AddZeroClass X] [Preorder X]
-    [AddCommMonoid Y] [PartialOrder Y] [IsOrderedAddMonoid Y]
-    (f : I → X →+o Y) : X →+o Y where
+def combine
+    {X Y I : Type*} [Fintype I] [AddZeroClass X] [Preorder X] [AddCommMonoid Y] [PartialOrder Y]
+    [IsOrderedAddMonoid Y]
+    (f : I → X →+o Y)
+    : X →+o Y where
   toFun x := ∑ i, f i x
   map_zero' := by simp
   map_add' := by intros; simp [Finset.sum_add_distrib]
   monotone' := fun _ _ h => Finset.sum_le_sum fun i _ => (f i).monotone' h
 
 /-- Replicate at independent labels. -/
-def repeatBy (I : Type) [Fintype I] : Ledger P α →+o Ledger P (I → α) :=
-  combine fun i => pre (· i)
+def repeatBy (I : Type) [Fintype I] : Ledger P α →+o Ledger P (I → α) := combine fun i => pre (· i)
 
 lemma repeatBy_apply (I : Type) [Fintype I] (x : Ledger P α) :
     repeatBy I x = ∑ i, pre (· i) x := rfl
@@ -66,16 +65,15 @@ lemma repeatBy_mint (I : Type) [Fintype I] (D : Device S (α → K)) :
 
 def readAll (α : Type) [Finite α] : (α → K) →ₗ[K] K where
   toFun f := ∑ᶠ a, f a
-  map_add' f g := by let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype,Finset.sum_add_distrib]
-  map_smul' c f := by let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype,Finset.mul_sum]
+  map_add' f g := by
+    let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype, Finset.sum_add_distrib]
+  map_smul' c f := by let := Fintype.ofFinite α; simp [finsum_eq_sum_of_fintype, Finset.mul_sum]
 
 lemma readAll_sum [Fintype α] (f : α → K) : readAll α f = ∑ a, f a :=
   finsum_eq_sum_of_fintype _
 
 /-- Cost: sum label coefficients to form the tensor. -/
-def cost [Finite α] : Ledger P α →o EReal :=
-  charge (readAll α)
-
+def cost [Finite α] : Ledger P α →o EReal := charge (readAll α)
 
 lemma cost_mint [Finite α] (D : Device S (α → K)) :
     cost (mint P D) = P.worth (D.map (readAll α)) :=
@@ -111,7 +109,6 @@ lemma cost_ext [Finite α] {x y : Ledger P α}
   rw [← e,← e]
   exact h _
 
-
 variable [Finite α] [Finite β]
 
 @[gcongr] lemma cost_mono {x y : Ledger P α} (h : x ≤ y) : cost x ≤ cost y := cost.monotone h
@@ -126,7 +123,6 @@ variable [Finite α] [Finite β]
   rw [pre_mint,cost_mint',cost_mint']
   exact P.iso (.refl _) (fun _ _ _ h => h) (fun i => e.sum_comp (D.val i)) (fun _ => rfl)
 
-
 lemma cost_prod (x : Ledger P α) (y : Ledger P β) :
     cost (pre Prod.fst x + pre Prod.snd y) = cost x + cost y := by
   let := Fintype.ofFinite α
@@ -137,18 +133,17 @@ lemma cost_prod (x : Ledger P α) (y : Ledger P β) :
   exact P.iso (.refl _) (fun _ _ _ h => h)
     (by simp [Fintype.sum_prod_type, Finset.sum_mul_sum]) (fun _ => rfl)
 
-
 lemma Market.worth_pure (P : Market S K) : P.worth (Device.pure 1) = 0 := by
   change P.worth (baseDev _ _) = _
   rw [P.base,P.q.val_one,map_zero]
 
 private def sell (P : Market S K) : Asset P K →+ EReal where
   toFun := charge LinearMap.id
-  map_zero' := by rw [← mint_zero,charge_mint]; exact P.worth_pure
+  map_zero' := by rw [← mint_zero, charge_mint]; exact P.worth_pure
   map_add' x y := by
-    obtain ⟨D,rfl⟩ := mint_surj P x
-    obtain ⟨E,rfl⟩ := mint_surj P y
-    rw [← mint_prod,charge_mint,charge_mint,charge_mint]
+    obtain ⟨D, rfl⟩ := mint_surj P x
+    obtain ⟨E, rfl⟩ := mint_surj P y
+    rw [← mint_prod, charge_mint, charge_mint, charge_mint]
     exact P.prod D E
 
 lemma Market.worth_pi (P : Market S K) {I : Type} [Fintype I] (D : I → Device S K) :

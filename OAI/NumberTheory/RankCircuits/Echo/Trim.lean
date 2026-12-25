@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace Aperture
@@ -19,8 +18,6 @@ abbrev crop (r : Aperture) (w h : ℝˢ) := {r with w,h}
 
 @[trop_unfold] def CanTrim (r : Aperture) (z : Station) (w h : ℝˢ) :=
   r.OK z ∧ 0 ≤ w ∧ w ≤ r.w ∧ 0 ≤ h ∧ h ≤ r.h
-
-@[legal] theorem legal_CanTrim : Legal (fun r => CanTrim r z) := by unfold CanTrim; legal
 
 theorem CanTrim.crop_ok (t : r.CanTrim z w h) : (r.crop w h).OK z := by
   unfold OK crop
@@ -56,8 +53,6 @@ def trim (r : Aperture) (z : Station) (w h : ℝˢ) :
   if t : r.CanTrim z w h then
     (r.panel z).epiDesc (((r.crop w h).panel z).comp (z.cut r.p r.w w)) (r.panel_surj z) t.descends
   else 0
-
-@[legal] theorem legal_trim : Legal (fun r => trim r z) := by unfold trim; legal
 
 theorem CanTrim.trim_panel (t : r.CanTrim z w h) :
     (r.trim z w h).comp (r.panel z) = ((r.crop w h).panel z).comp (z.cut r.p r.w w) := by

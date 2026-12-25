@@ -12,28 +12,23 @@ open Matrix
 variable {ι κ : Type*} {m : ℕ}
 
 /-- Binomial evaluation matrix. -/
-def binM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ :=
-  of fun i j => Ring.choose (z i) j
+def binM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ := of fun i j => Ring.choose (z i) j
 
 /-- Binomial evaluation at consecutive natural points. -/
-def pasM (m : ℕ) : Matrix (Fin m) (Fin m) ℤ :=
-  binM m (fun i => i)
+def pasM (m : ℕ) : Matrix (Fin m) (Fin m) ℤ := binM m (fun i => i)
 
 /-- Inverse of `pasM`. -/
 def diffM (m : ℕ) : Matrix (Fin m) (Fin m) ℤ :=
-  of fun i j => (-1)^(i.val-j.val) * i.val.choose j
+  of fun i j => (-1) ^ (i.val - j.val) * i.val.choose j
 
 /-- Interpolation from consecutive natural points to nodes `z`. -/
-def interpM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ :=
-  binM m z * diffM m
+def interpM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ := binM m z * diffM m
 
 /-- Action translating row locations: value at `i` becomes previous value at `i+t`. -/
-def shiftM (m : ℕ) (t : ℤ) : Matrix (Fin m) (Fin m) ℤ :=
-  interpM m (fun i => i+t)
+def shiftM (m : ℕ) (t : ℤ) : Matrix (Fin m) (Fin m) ℤ := interpM m (fun i => i + t)
 
 /-- Column fundamental polynomials. -/
-def cardPoly (j : Fin m) (x : ℤ) : ℤ :=
-  ∑ i : Fin m, Ring.choose x i * diffM m i j
+def cardPoly (j : Fin m) (x : ℤ) : ℤ := ∑ i : Fin m, Ring.choose x i * diffM m i j
 
 /-- Cast integer matrix. -/
 def icast (R : Type*) [Ring R] (P : Matrix ι κ ℤ) : Matrix ι κ R := P.map (↑)
@@ -127,8 +122,6 @@ lemma shiftM_add (s t : ℤ) :
 lemma shiftM_zero (m : ℕ) : shiftM m 0 = 1 := by
   ext i j; rw [shiftM_apply, add_zero, cardPoly_nat, Matrix.one_apply]
 
-open fwdDiff
-
 lemma isMahler_matrix {A : Type*} [AddCommGroup A] (f : ℤ → Matrix ι κ A) :
     IsMahler m f ↔ ∀ i j, IsMahler m (fun x => f x i j) := by
   refine ⟨fun h i j => h.map (entryAddMonoidHom A i j), fun h => ?_⟩
@@ -139,5 +132,9 @@ lemma isMahler_shiftM (m : ℕ) : IsMahler m (shiftM m) := by
   rw [isMahler_matrix]
   intro i j
   exact ((isMahler_cardPoly j).shift i).congr (fun t => by rw [shiftM_apply, add_comm])
+
+lemma IsMahler.icast {f : ℤ → Matrix ι κ ℤ} (h : IsMahler m f) (R : Type*) [Ring R] :
+    IsMahler m (fun x => icast R (f x)) :=
+  h.post _ (fun _ _ => by ext; simp [icast_apply])
 
 end OAI.NumberTheory.RankCircuits.Pas

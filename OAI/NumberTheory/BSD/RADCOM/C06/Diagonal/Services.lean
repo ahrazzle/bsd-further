@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
@@ -50,15 +51,6 @@ def HasSpectator [UPTheory] [C.Length] [C.Tensor] [C.Rectangle]
     (r t : Finset ℕ) (Y : TensorWalls C) : Prop :=
   ∃ U : Ultrafilter (ℕ × ℕ), FreeUl U ∧
   ∃ S m n, Spectator (T := T) r t (Y.map (UP.diag U C)) S m n
-
-class First [UPTheory] : Prop where
-  transfer {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab]
-    [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
-    [C.Linear KB] [C.Compatible KB]
-    {l r t : Finset ℕ} {Y : TensorWalls C} {pool : Set ℕ}
-    {U : Ultrafilter ℕ} {W : C05.Padded T (UP U (fun _ => C))} :
-    Pairable l r → Disjoint l t → Disjoint r t → ↑(r ∪ t) ⊆ pool → Y.IsStd pool false →
-    W.IsExtension l (r ∪ t) (Y.map (UP.diag U C)) → HasSpectator T r t Y
 
 end Coupling
 
@@ -126,14 +118,5 @@ structure Transfer [C.Ab] [C.Linear KB] (U : Ultrafilter ℕ)
       UP.cut U (fun i => (f i (thin l i + (A + H))).im)
 
 end Narrow
-
-/-- Final diagonal transfer to the rank ultrapower, preserving images of
-translated systems. -/
-class Second [UPTheory] : Prop where
-  transfer {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
-    (U : Ultrafilter ℕ) [FreeUl U] {l r : Finset ℕ}
-    {W : ℕ → WallRep C ℤ} {m : ℕ → MarkMap T C} :
-    Pairable l r → (∀ i, (W i).IsRat (l ∪ r) (scale l i)) →
-    (∀ i, Acts (l ∪ r) l (W i) (m i)) → ∃ n, Transfer U l r W m n
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Diagonal

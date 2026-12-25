@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Stove.Pan
 public import OAI.NumberTheory.RankCircuits.Ramp.Echo
@@ -8,9 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 namespace Stove
 open Arena.Pt
@@ -39,7 +37,7 @@ theorem warp_dip (w : stoveS.Tiny (warp a b c d).val)
   let s := (mid a b).d (mid c d)
   have h' : stoveS.Tiny (s - a.d c).val ∧ stoveS.Tiny (s - b.d d).val := by unfold s; rtrop
   unfold dip; change stoveS.Tiny (_ - s^2).val
-  rtrop +ring [(s - a.d c)*(s + a.d c), (s - b.d d)*(s + b.d d)]
+  rtrop [(s - a.d c)*(s + a.d c), (s - b.d d)*(s + b.d d)]
 
 theorem warp_echo (w : stoveS.Tiny (warp a b c d).val)
     (m : stoveS.Mod (a.d c).val) :

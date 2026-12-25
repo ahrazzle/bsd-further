@@ -28,17 +28,14 @@ variable {k : Kinds} {s t : Finset ℕ} {A : HMat ℕ}
 
 theorem diag_mem (k : Kinds) (t) : HMat.diagId t ∈ widths k t := Kinds.Valid.diagId
 
-theorem dominates (h : k.Valid t true A) {x : ℝ} (hx : ‖A‖ < x) :
-    0 ≤ x • HMat.diagId t - A :=
-  sub_nonneg.mpr (h.on.le_norm_smul_diagId.trans
-    (smul_le_smul_of_nonneg_right hx.le (HMat.diagId_nonneg t)))
+theorem dominates (h : k.Valid t true A) {x : ℝ} (hx : ‖A‖ < x) : 0 ≤ x • HMat.diagId t - A :=
+  sub_nonneg.mpr (h.on.le_norm_smul_diagId.trans (smul_le_smul_of_nonneg_right hx.le
+    (HMat.diagId_nonneg t)))
 
-
-theorem Fills.dominates (f : Fills k s t) (h : k.Valid t true A)
-    {x : ℝ} (hx : ‖A‖ < x) : Rich k s t (x • HMat.diagId t - A) := by
-  obtain ⟨y,hy,hx⟩ := exists_between hx
-  have z := f ((Kinds.Valid.diagId.real_smul y).sub h)
-    (Post.dominates h hy) _ (sub_pos.mpr hx)
+theorem Fills.dominates (f : Fills k s t) (h : k.Valid t true A) {x : ℝ} (hx : ‖A‖ < x)
+    : Rich k s t (x • HMat.diagId t - A) := by
+  obtain ⟨y, hy, hx⟩ := exists_between hx
+  have z := f ((Kinds.Valid.diagId.real_smul y).sub h) (Post.dominates h hy) _ (sub_pos.mpr hx)
   rwa [sub_smul, add_comm, ← add_sub_assoc, sub_add_cancel] at z
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Post

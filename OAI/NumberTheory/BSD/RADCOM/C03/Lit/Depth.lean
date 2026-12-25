@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchOps
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-! # Exact-depth lemma for patch -/
 
@@ -34,7 +33,7 @@ lemma ker_outgoing_red (p : 0 ≤ t) (le : t ≤ h) (a : W.Bundle A) :
     have : h-t-h = -t := by ring
     wt
   rw [v.outgoing_red p le]
-  chase only [m,n]
+  exact m.ker_comp n
 
 end Place
 
@@ -48,7 +47,7 @@ lemma ker_down_le_ker_patch (p : 0 ≤ t) (le : t ≤ h) (ha : A.Local S (-t)) :
     W.patch_step (p.trans le) ha (neg_nonpos.mpr p),
     Place.step_eq_outgoing, zero_sub, neg_neg,
     (W.place r).outgoing_nat t (W.patch_shift_on ..)]
-  chase
+  exact Arr.ker_le_ker_comp ..
 
 /-- Partial converse. -/
 lemma ker_patch_le_ker_down (p : 0 ≤ t) (le : t ≤ h)
@@ -63,9 +62,18 @@ lemma ker_patch_le_ker_down (p : 0 ≤ t) (le : t ≤ h)
   rw [W.patch_same q m left, W.patch_step q i p, W.patch_id S q ha.src,
     Place.step_eq_outgoing, sub_zero, Place.shift_zero] at k
   rw [← (W.place r).ker_outgoing_red p le (W.lit.bundle ha.src)]
-  chase only [k,W.project_on S ((W.place r).red h (W.lit.obj X)), W.project_idem l S,
-    W.patch_zero_on S h A, W.patch_on S h t B,
-    (W.place r).outgoing_on t ((W.place r).red h (W.lit.obj X))]
+  intro x hx
+  obtain ⟨y, _, hy⟩ := Arr.mem_im.mp hx.2
+  have eq := Arr.congr_apply k x
+  have z := (Arr.mem_ker.mp hx.1).2
+  simp only [Arr.comp_apply, z, map_zero] at eq
+  refine Arr.mem_ker.mpr ⟨?_, ?_⟩
+  · simpa using (Arr.mem_ker.mp hx.1).1
+  · rw [← hy] at eq ⊢
+    have idem := Arr.congr_apply (W.project_idem l S) y
+    rw [Arr.comp_apply] at idem
+    rw [idem] at eq
+    exact eq
 
 /-- Exact-depth kernel test on zoned cuts. -/
 lemma le_ker_patch_iff (p : 0 ≤ t) (le : t ≤ h)

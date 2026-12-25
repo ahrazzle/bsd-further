@@ -16,20 +16,21 @@ variable {p : Stage}
 namespace Node
 
 def change (x : Node p) (u : Celluloid p) : Node p :=
-  if h : On x.s u then run x.s ⟨u,h⟩ x.phase x.grid else x
+  if h : On x.s u then run x.s ⟨u, h⟩ x.phase x.grid else x
 
-@[simp] theorem s_change (x : Node p) (u) : (x.change u).s = x.s := by
-  unfold change; split <;> rfl
+@[simp]
+theorem s_change (x : Node p) (u) : (x.change u).s = x.s := by unfold change; split <;> rfl
 
-@[simp] theorem phase_change (x : Node p) (u) : (x.change u).phase = x.phase := by
+@[simp]
+theorem phase_change (x : Node p) (u) : (x.change u).phase = x.phase := by
   unfold change; split <;> rfl
 
 theorem tape_change (x : Node p) {u} (h : On x.s u) : (x.change u).tape = u := by
-  rw [change,dite_eq_left h]
+  rw [change, dite_eq_left h]
 
 theorem change_back (x : Node p) (u) : (x.change u).change x.tape = x := by
   conv_lhs => arg 1; unfold change
-  split <;> rw [change,dite_eq_left x.on]
+  split <;> rw [change, dite_eq_left x.on]
 
 end Node
 
@@ -38,7 +39,8 @@ namespace Slot
 def change (x : Slot p) (u : Celluloid p) : Slot p :=
   Sum.elim Sum.inl (fun v => stageSlot v.1 (v.2.change u)) x
 
-@[simp] theorem booth_change (x : Slot p) (u) : (x.change u).booth = x.booth := by
+@[simp]
+theorem booth_change (x : Slot p) (u) : (x.change u).booth = x.booth := by
   cases x with
   | inl => rfl
   | inr v =>
@@ -46,28 +48,33 @@ def change (x : Slot p) (u : Celluloid p) : Slot p :=
     unfold Node.change
     split <;> rfl
 
-@[simp] theorem s_change (x : Slot p) (u) : (x.change u).node.s = x.node.s := by
-  cases x; exact rfl
+@[simp]
+theorem s_change (x : Slot p) (u) : (x.change u).node.s = x.node.s := by
+  cases x
+  exact rfl
   exact Node.s_change ..
 
-@[simp] theorem ph_change (x : Slot p) (u) : (x.change u).ph = x.ph := by
-  cases x; exact rfl
+@[simp]
+theorem ph_change (x : Slot p) (u) : (x.change u).ph = x.ph := by
+  cases x
+  exact rfl
   exact Node.phase_change ..
 
-@[simp] theorem house_change (x : Slot p) (u) : (x.change u).house = x.house := by
-  cases x <;> rfl
+@[simp]
+theorem house_change (x : Slot p) (u) : (x.change u).house = x.house := by cases x <;> rfl
 
-@[simp] theorem resident_change (b : Batch p) s (x : Slot p) (u) :
-    Resident b s (x.change u) ↔ Resident b s x := by
-  simp only [Resident,s_change]
+@[simp]
+theorem resident_change (b : Batch p) s (x : Slot p) (u)
+    : Resident b s (x.change u) ↔ Resident b s x := by
+  simp only [Resident, s_change]
   cases x with
   | inl => rfl
   | inr v =>
-    rcases v with ⟨_,_⟩
-    simp [change,Batch.Owns,stageSlot,node]
+    rcases v with ⟨_, _⟩
+    simp [change, Batch.Owns, stageSlot, node]
 
-theorem tape_change (x : Slot p) (hx : x.house = false) {u} (h : On x.node.s u) :
-    (x.change u).tape = u := by
+theorem tape_change (x : Slot p) (hx : x.house = false) {u} (h : On x.node.s u)
+    : (x.change u).tape = u := by
   cases x
   · contradiction
   · exact Node.tape_change _ h
@@ -79,22 +86,20 @@ theorem change_back (x : Slot p) (u) : (x.change u).change x.tape = x := by
 
 end Slot
 
-def band (i w k : ℕ) := i ≤ k ∧ k-i < w
+def band (i w k : ℕ) := i ≤ k ∧ k - i < w
 
 theorem band_zero {w k} : band 0 w k ↔ k < w := by simp [band]
 
 /-- Within a state seat, band mask on one block. -/
-def ribbon (s : Board p) (a : Block) (i w : ℕ) : Scope p :=
-  fun x => Seat (scene s) x ∧ band i w (a.read x.tape)
+def ribbon (s : Board p) (a : Block) (i w : ℕ) : Scope p := fun x =>
+  Seat (scene s) x ∧ band i w (a.read x.tape)
 
-theorem ribbon_zero (f : Step p) s w :
-    ribbon s f.a 0 w = Seat (f.clip s w) := by
+theorem ribbon_zero (f : Step p) s w : ribbon s f.a 0 w = Seat (f.clip s w) := by
   funext x
-  simp [ribbon,band_zero,Seat,scene,and_assoc,Step.clip,Slot.tape]
+  simp [ribbon, band_zero, Seat, scene, and_assoc, Step.clip, Slot.tape]
 
 /-- Block digit exposed and requested band fits. -/
-def FitsBand (s : Board p) (a : Block) (i w : ℕ) :=
-  ∃ n pool, Cylinder s a n pool ∧ i+w ≤ n
+def FitsBand (s : Board p) (a : Block) (i w : ℕ) := ∃ n pool, Cylinder s a n pool ∧ i + w ≤ n
 
 namespace Band
 
@@ -102,32 +107,28 @@ variable {s : Board p} {a : Block} {i j w : ℕ} {x : Slot p}
 
 def key (a : Block) (i j : ℕ) (x : Slot p) := j + (a.read x.tape - i)
 
-def go (a : Block) (i j : ℕ) (x : Slot p) :=
-  x.change (a.put (key a i j x) x.tape)
+def go (a : Block) (i j : ℕ) (x : Slot p) := x.change (a.put (key a i j x) x.tape)
 
-theorem goes (h : FitsBand s a j w) (hx : ribbon s a i w x) :
-    (go a i j x).tape = a.put (key a i j x) x.tape ∧
-    a.read (go a i j x).tape = key a i j x := by
-  obtain ⟨n,pool,c,le⟩ := h
+theorem goes (h : FitsBand s a j w) (hx : ribbon s a i w x)
+    : (go a i j x).tape = a.put (key a i j x) x.tape ∧ a.read (go a i j x).tape = key a i j x := by
+  obtain ⟨n, pool, c, le⟩ := h
   have lt : key a i j x < n := lt_of_lt_of_le (Nat.add_lt_add_left hx.2.2 _) le
   unfold go
   rw [x.tape_change hx.1.1]
-  · exact ⟨rfl,a.read_put (lt.trans_le c.bound) _⟩
+  · exact ⟨rfl, a.read_put (lt.trans_le c.bound) _⟩
   · have e : x.node.s = s := hx.1.2
     rw [e]
     exact c.put c (e ▸ x.node.on) lt
 
-theorem maps (h : FitsBand s a j w) (hx : ribbon s a i w x) :
-    ribbon s a j w (go a i j x) := by
-  refine ⟨by simpa [go,Seat,scene] using hx.1,?_⟩
+theorem maps (h : FitsBand s a j w) (hx : ribbon s a i w x) : ribbon s a j w (go a i j x) := by
+  refine ⟨by simpa [go, Seat, scene] using hx.1, ?_⟩
   rw [(goes h hx).2]
-  simpa [key,band] using hx.2.2
+  simpa [key, band] using hx.2.2
 
-theorem back (h : FitsBand s a j w) (hx : ribbon s a i w x) :
-    go a j i (go a i j x) = x := by
+theorem back (h : FitsBand s a j w) (hx : ribbon s a i w x) : go a j i (go a i j x) = x := by
   have key' : key a j i (go a i j x) = a.read x.tape := by
-    rw [key,(goes h hx).2,key,Nat.add_sub_cancel_left,Nat.add_sub_of_le hx.2.1]
-  rw [go,key',(goes h hx).1,Block.put_put,Block.put_read]
+    rw [key, (goes h hx).2, key, Nat.add_sub_cancel_left, Nat.add_sub_of_le hx.2.1]
+  rw [go, key', (goes h hx).1, Block.put_put, Block.put_read]
   exact x.change_back _
 
 end Band
@@ -145,13 +146,13 @@ def ferry (h : FitsBand s a i w) (e : FitsBand s a j w) : Switch p where
   left_inv' _ hx := Band.back e hx
   right_inv' _ hx := Band.back h hx
   booth _ := Slot.booth_change ..
-theorem band_part {k : ℕ} (h : band (i*w) w k) : k/w = i := by
-  obtain ⟨e,l⟩ := h
+theorem band_part {k : ℕ} (h : band (i * w) w k) : k / w = i := by
+  obtain ⟨e, l⟩ := h
   have pos : 0 < w := Nat.zero_le _ |>.trans_lt l
   conv_lhs => rw [← Nat.add_sub_of_le e,mul_comm i,add_comm (w*i),Nat.add_mul_div_left _ _ pos]
-  rw [mul_comm w,Nat.div_eq_of_lt l,zero_add]
+  rw [mul_comm w, Nat.div_eq_of_lt l, zero_add]
 
-theorem band_fit (m : ℕ) (i : Fin m) : i.val*w + w ≤ m*w := by
-  rw [←Nat.succ_mul]; exact Nat.mul_le_mul_right _ i.isLt
+theorem band_fit (m : ℕ) (i : Fin m) : i.val * w + w ≤ m * w := by
+  rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ i.isLt
 
 end OAI.NumberTheory.EllipticRank.Geo

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open EC Crystal.Deck Harp Square
-
-set_option synthInstance.maxSize 4096
 
 variable {E : Env} {z : Archive}
 
@@ -97,8 +96,6 @@ theorem Admits.belt (h : C.Admits c) : Clearance (z.main.vert (C.beltMat c)) := 
 theorem Admits.clearance (h : C.Admits c) : Clearance (C.board c) :=
   C.landing_pm.clearance.mul h.belt
 
-open HX
-
 variable {s : Slot}
 
 theorem Admits.belt_freight (h : C.Admits c) (hs : s.Mod z.main.u) :
@@ -106,7 +103,7 @@ theorem Admits.belt_freight (h : C.Admits c) (hs : s.Mod z.main.u) :
   rw [belt_branch]
   exact (C.signal h.1).freight_uniform _ hs h.2
 
-theorem Admits.freight [PlaceAPI] (h : C.Admits c) (hs : s.Mod z.main.u) :
+theorem Admits.freight (h : C.Admits c) (hs : s.Mod z.main.u) :
     z.main.Freight s (z.main.pilot s (C.board c)).hom
       (C.cost c * s.nu + z.main.frostFee s) := by
   rw [board,C.landing_pm.clearance.pilot_mul h.belt (by trop)]

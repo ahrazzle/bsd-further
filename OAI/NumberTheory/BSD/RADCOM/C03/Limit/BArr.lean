@@ -222,9 +222,6 @@ theorem copair (h : a.Arr b f f') (k : c.Arr b g g') :
 
 end Arr
 
-theorem Arr.one : (1 : L.BLink).Arr 1 (fun _ => 1) 1 := by
-  simpa only [src_one,Pi.one_apply,tgt_one,Ob.id_one] using Arr.id (1 : L.BLink)
-
 /-- Comparison on changing links with the same bundle family. -/
 def cmp (a b : L.BLink) : V.C.Arr :=
   a.arr b (fun i => (a.src i).id)
@@ -241,10 +238,6 @@ namespace Same
 
 theorem refl (a : L.BLink) : a.Same a :=
   ⟨.of_forall fun _ => rfl, rfl, rfl⟩
-
-theorem arr (h : a.Same c) (k : b.Same d) : a.arr b = c.arr d := by
-  unfold BLink.arr
-  rw [h.tgt,k.tgt,h.g.arr k.g]
 
 end Same
 

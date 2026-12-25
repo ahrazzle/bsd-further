@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.PeakWidth
@@ -11,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 
 open Square.Curve
@@ -46,7 +45,7 @@ lemma fixed : k.Fixed U := by
   exact Bundle.duct _ _ w (by trop only [t.post.J_gS]) t.c0 (t.cm.mono fJ) fit fit
     (fun u => (t.dawn.fixed t.post u n hn).tiny) (k.global_ver hn).2
 
-omit t [PlaceAPI] in
+omit t in
 def rate (c w : z.main.G.R) := 2*c*z.main.G.res amplitude + |w|
 
 lemma regular : k.Regular (rate c w).val U := by
@@ -98,7 +97,7 @@ lemma proportion (rx : Regular x)
   rwa [← mul_assoc, ← inv_div (z.main.G.res k.len), inv_mul_cancel₀ (div_ne_zero rp.ne' rxp.ne'),
     one_mul,inv_div,div_mul_eq_mul_div,mul_div_assoc] at j
 
-lemma clean [SQ.Tight] : k.Clean (rate c w).val U := by
+lemma clean : k.Clean (rate c w).val U := by
   have rx : Regular k.W.v := by trop -triggers only [t.post.range,k.W.two_le]
   have le : k.W.v ≤ k.len := by trop
   obtain ⟨V,mx⟩ := (z.main.sec k.W.v).peak_attain (o.K k.W.v) c w
@@ -110,7 +109,7 @@ lemma clean [SQ.Tight] : k.Clean (rate c w).val U := by
   refine ⟨t.regular,?_⟩
   rtrop -triggers only [SQ.Setup.debt_nonneg t.fixed,eq,t.post.range,edge_v (gS_G z)]
 
-lemma stable [SQ.Soundness] [SQ.Tight] (hs : s.Good k.f) {V}
+lemma stable (hs : s.Good k.f) {V}
     (mx : (z.main.sec s.mu).pressure (o.K s.mu) c w V = (z.main.sec s.mu).peak (o.K s.mu) c w) :
     z.main.Stable s k.f V := by
   have rx := regular_slot (t.post.good hs)

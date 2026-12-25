@@ -50,37 +50,36 @@ theorem push_layerCut : Push 1 (layerCut a b) where
 
 variable {a b}
 
-theorem layerCut_inf (V : L) (u : Set.Icc a b) :
-    layerCut a b (V ⊓ u) = layerCut a b V ⊓ u := by
+theorem layerCut_inf (V : L) (u : Set.Icc a b) : layerCut a b (V ⊓ u) = layerCut a b V ⊓ u := by
   apply Subtype.ext
   rw [coe_layerCut, Set.Icc.coe_inf, coe_layerCut, sup_inf_assoc_of_le _ u.2.1, inf_assoc]
 
-theorem len_layerCut_inf (V : L) (u : Set.Icc a b) :
-    len (layerCut a b V ⊓ u) = len (V ⊓ u) - len (V ⊓ a) := by
-  rw [← layerCut_inf, len_layerCut, inf_eq_right.mpr (inf_le_right.trans u.2.2),
-      inf_left_comm a V, inf_eq_left.mpr u.2.1]
+theorem len_layerCut_inf (V : L) (u : Set.Icc a b)
+    : len (layerCut a b V ⊓ u) = len (V ⊓ u) - len (V ⊓ a) := by
+  rw [← layerCut_inf, len_layerCut, inf_eq_right.mpr (inf_le_right.trans u.2.2), inf_left_comm a V,
+    inf_eq_left.mpr u.2.1]
 
-theorem layerCut_layerCut {l h : L} [Fact (l ≤ h)] (hl : a ≤ l) (he : h ≤ b) (V : L) :
-    layerCut l h (layerCut a b V : L) = layerCut l h V := by
+theorem layerCut_layerCut {l h : L} [Fact (l ≤ h)] (hl : a ≤ l) (he : h ≤ b) (V : L)
+    : layerCut l h (layerCut a b V : L) = layerCut l h V := by
   apply Subtype.ext
-  rw [coe_layerCut, coe_layerCut', ← inf_assoc, inf_eq_left.mpr he,
-      sup_comm a, ← inf_sup_assoc_of_le _ (hl.trans Fact.out), sup_comm _ a,
-      ← sup_assoc, sup_eq_left.mpr hl, coe_layerCut]
+  rw [coe_layerCut, coe_layerCut', ← inf_assoc, inf_eq_left.mpr he, sup_comm a,
+    ← inf_sup_assoc_of_le _ (hl.trans Fact.out), sup_comm _ a, ← sup_assoc, sup_eq_left.mpr hl,
+    coe_layerCut]
 
 variable (a b)
 
 theorem cut_layerFlag (x : F L) (t : ℝ) : cut (layerFlag a b x) t = layerCut a b (cut x t) :=
   (push_layerCut a b).cut_pushF x t
 
-theorem pair_layerFlag_indic (x : F L) (u : Set.Icc a b) :
-    pair (layerFlag a b x) (indic u) = pair x (indic (u : L)) - pair x (indic a) := by
+theorem pair_layerFlag_indic (x : F L) (u : Set.Icc a b)
+    : pair (layerFlag a b x) (indic u) = pair x (indic (u : L)) - pair x (indic a) := by
   rw [← integral_layer_pair, ← integral_layer_pair x, ← integral_layer_pair x (indic a),
-      ← integral_sub (integrable_layer_pair ..) (integrable_layer_pair ..)]
+    ← integral_sub (integrable_layer_pair ..) (integrable_layer_pair ..)]
   congr 1
   funext t
-  have k (V : L) :
-      pair (indic (layerCut a b V)) (indic u) =
-      pair (indic V) (indic (u : L)) - pair (indic V) (indic a) := by
+  have k (V : L)
+      : pair (indic (layerCut a b V)) (indic u)
+        = pair (indic V) (indic (u : L)) - pair (indic V) (indic a) := by
     simp only [indic, pair_ind]
     exact len_layerCut_inf V u
   simp only [layer]
@@ -95,8 +94,8 @@ end
 section
 variable {a b : L} [Fact (a ≤ b)] {l h : L} [Fact (l ≤ h)]
 
-theorem push_layerCut_restrict (hl : a ≤ l) (he : h ≤ b) :
-    Push 1 (fun u : Set.Icc a b => layerCut l h u) where
+theorem push_layerCut_restrict (hl : a ≤ l) (he : h ≤ b)
+    : Push 1 (fun u : Set.Icc a b => layerCut l h u) where
   nonneg := zero_le_one
   bot := layerCut_of_lo _ _ hl
   top := layerCut_of_hi _ _ he
@@ -104,26 +103,17 @@ theorem push_layerCut_restrict (hl : a ≤ l) (he : h ≤ b) :
 
 end
 
-section
-variable {a b : L} [Fact (a ≤ b)] (l h : Set.Icc a b)
-variable [Fact (l ≤ h)]
-
-end
-
 namespace RProd
 
 variable {ι : Type*} [Fintype ι] {M : ι → Type*} [∀ i, RankLat (M i)]
 
-theorem len_eq (x : RProd M) :
-    len x = ∑ i, len (x i) := by
+theorem len_eq (x : RProd M) : len x = ∑ i, len (x i) := by
   simpa only [one_mul] using WProd.len_eq x
 
-theorem dist_eq (x y : RProd M) :
-    dist x y = ∑ i, dist (x i) (y i) := by
+theorem dist_eq (x y : RProd M) : dist x y = ∑ i, dist (x i) (y i) := by
   simpa only [one_mul] using WProd.dist_eq x y
 
-theorem pair_get (x y : F (RProd M)) :
-    pair x y = ∑ i, pair (WProd.get x i) (WProd.get y i) := by
+theorem pair_get (x y : F (RProd M)) : pair x y = ∑ i, pair (WProd.get x i) (WProd.get y i) := by
   simpa only [one_mul] using WProd.pair_get x y
 
 end RProd
@@ -132,8 +122,7 @@ namespace FChain
 
 variable (c : FChain L)
 
-theorem mass_nonneg (i) : 0 ≤ c.mass i :=
-  sub_nonneg.mpr (len_mono (c.le i))
+theorem mass_nonneg (i) : 0 ≤ c.mass i := sub_nonneg.mpr (len_mono (c.le i))
 
 theorem Strict.mass_pos {c : FChain L} (h : c.Strict) (i) : 0 < c.mass i :=
   sub_pos.mpr (strictMono_len (h i))
@@ -143,11 +132,9 @@ theorem sum_mass : ∑ i, c.mass i = total L := by
 
 theorem total_layer (i) : total (c.Layer i) = c.mass i := rfl
 
-theorem grade_apply (U : L) (i) :
-    c.grade U i = layerCut (c.lo i) (c.hi i) U := rfl
+theorem grade_apply (U : L) (i) : c.grade U i = layerCut (c.lo i) (c.hi i) U := rfl
 
-theorem len_grade_apply (U : L) (i) :
-    len (c.grade U i) = len (c.hi i ⊓ U) - len (c.lo i ⊓ U) :=
+theorem len_grade_apply (U : L) (i) : len (c.grade U i) = len (c.hi i ⊓ U) - len (c.lo i ⊓ U) :=
   len_layerCut ..
 
 theorem len_grade (U : L) : len (c.grade U) = len U := by
@@ -166,14 +153,12 @@ theorem push_grade : Push 1 c.grade := c.grade_grade.toPush
 theorem grade_top : c.grade ⊤ = ⊤ := c.push_grade.top
 theorem grade_bot : c.grade ⊥ = ⊥ := c.push_grade.bot
 
-theorem total_gr : total c.Gr = total L := by
-  rw [total, ← c.grade_top, len_grade]; rfl
+theorem total_gr : total c.Gr = total L := by rw [total, ← c.grade_top, len_grade]; rfl
 
 theorem cut_gradeF (x : F L) (t : ℝ) : cut (c.gradeF x) t = c.grade (cut x t) :=
   c.push_grade.cut_pushF ..
 
-theorem get_gradeF (x : F L) (i) :
-    WProd.get (c.gradeF x) i = layerFlag (c.lo i) (c.hi i) x := by
+theorem get_gradeF (x : F L) (i) : WProd.get (c.gradeF x) i = layerFlag (c.lo i) (c.hi i) x := by
   refine cut_ext fun t => ?_
   rw [WProd.cut_get, cut_gradeF, cut_layerFlag]
   rfl
@@ -182,18 +167,15 @@ theorem len_gradeF (x : F L) : len (c.gradeF x) = len x :=
   (c.grade_grade.len_pushF x).trans (one_mul _)
 
 theorem size_gradeF (x : F L) : size (c.gradeF x) = size x :=
-  (sq_eq_sq₀ (size_nonneg _) (size_nonneg _)).mp
-    ((c.grade_grade.size_pushF_sq x).trans (one_mul _))
+  (sq_eq_sq₀ (size_nonneg _) (size_nonneg _)).mp ((c.grade_grade.size_pushF_sq x).trans (one_mul _))
 
 theorem le_pair_gradeF (x y : F L) : pair x y ≤ pair (c.gradeF x) (c.gradeF y) :=
   (one_mul _).symm.trans_le (c.grade_grade.le_pair_pushF x y)
 
 theorem dist_gradeF_le (x y : F L) : dist (c.gradeF x) (c.gradeF y) ≤ dist x y :=
-  (sq_le_sq₀ dist_nonneg dist_nonneg).mp
-    ((c.push_grade.dist_pushF_sq_le x y).trans_eq (one_mul _))
+  (sq_le_sq₀ dist_nonneg dist_nonneg).mp ((c.push_grade.dist_pushF_sq_le x y).trans_eq (one_mul _))
 
-theorem gradeF_anchor (s : ℝ) : c.gradeF (anchor s) = anchor s :=
-  c.push_grade.pushF_anchor _
+theorem gradeF_anchor (s : ℝ) : c.gradeF (anchor s) = anchor s := c.push_grade.pushF_anchor _
 
 theorem gradeF_shift (x : F L) (s : ℝ) : c.gradeF (shift x s) = shift (c.gradeF x) s :=
   c.push_grade.pushF_shift _ _
@@ -201,13 +183,12 @@ theorem gradeF_shift (x : F L) (s : ℝ) : c.gradeF (shift x s) = shift (c.grade
 theorem gradeF_dil (x : F L) (s : ℝ) : c.gradeF (dil s x) = dil s (c.gradeF x) :=
   c.push_grade.pushF_dil _ _
 
-theorem gradeF_indic (U : L) : c.gradeF (indic U) = indic (c.grade U) :=
-  c.push_grade.pushF_indic U
+theorem gradeF_indic (U : L) : c.gradeF (indic U) = indic (c.grade U) := c.push_grade.pushF_indic U
 
 /-- Pairing a graded component with an indicator is a difference of pairings. -/
-theorem pair_get_gradeF_indic (x : F L) (i) (u : c.Layer i) :
-    pair (WProd.get (c.gradeF x) i) (indic u) =
-      pair x (indic (u : L)) - pair x (indic (c.lo i)) := by
+theorem pair_get_gradeF_indic (x : F L) (i) (u : c.Layer i)
+    : pair (WProd.get (c.gradeF x) i) (indic u)
+      = pair x (indic (u : L)) - pair x (indic (c.lo i)) := by
   rw [get_gradeF, pair_layerFlag_indic]
 
 namespace Refine
@@ -215,14 +196,11 @@ namespace Refine
 variable {c} {d e : FChain L} (r : Refine c d)
 
 /-- Cut restriction within a child layer. -/
-def child (i) (u : c.Layer (r.parent i)) : d.Layer i :=
-  layerCut (d.lo i) (d.hi i) (u : L)
+def child (i) (u : c.Layer (r.parent i)) : d.Layer i := layerCut (d.lo i) (d.hi i) (u : L)
 
-theorem push_child (i) : Push 1 (r.child i) :=
-  push_layerCut_restrict (r.lo_le i) (r.le_hi i)
+theorem push_child (i) : Push 1 (r.child i) := push_layerCut_restrict (r.lo_le i) (r.le_hi i)
 
-theorem sum_len_tr (U : c.Gr) (j) :
-    ∑ i with r.parent i = j, len (r.tr U i) = len (U j) := by
+theorem sum_len_tr (U : c.Gr) (j) : ∑ i with r.parent i = j, len (r.tr U i) = len (U j) := by
   refine Eq.trans (Finset.sum_congr rfl ?_) ((r.telesc j (fun V => len (V ⊓ U j))).trans ?_)
   · intro i hi
     obtain rfl := (Finset.mem_filter.mp hi).2
@@ -245,11 +223,10 @@ theorem push_tr : Push 1 r.tr := r.grade_tr.toPush
 theorem tr_grade (U : L) : r.tr (c.grade U) = d.grade U :=
   WProd.ext fun i => layerCut_layerCut (r.lo_le i) (r.le_hi i) U
 
-theorem cut_trF (x : F c.Gr) (t : ℝ) : cut (r.trF x) t = r.tr (cut x t) :=
-  r.push_tr.cut_pushF ..
+theorem cut_trF (x : F c.Gr) (t : ℝ) : cut (r.trF x) t = r.tr (cut x t) := r.push_tr.cut_pushF ..
 
-theorem get_trF (x : F c.Gr) (i) :
-    WProd.get (r.trF x) i = pushF (r.child i) (WProd.get x (r.parent i)) := by
+theorem get_trF (x : F c.Gr) (i)
+    : WProd.get (r.trF x) i = pushF (r.child i) (WProd.get x (r.parent i)) := by
   refine cut_ext fun t => ?_
   rw [WProd.cut_get, cut_trF, (r.push_child i).cut_pushF, WProd.cut_get]
   rfl
@@ -261,7 +238,7 @@ theorem trF_center (s : c.ι → ℝ) : r.trF (c.center s) = d.center (s ∘ r.p
   refine WProd.get_ext fun i => ?_
   rw [get_trF]
   simp only [center, WProd.central, WProd.get_join, (r.push_child i).pushF_anchor,
-             Function.comp_apply]
+    Function.comp_apply]
 
 end Refine
 end FChain

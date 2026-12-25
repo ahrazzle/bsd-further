@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Still
@@ -34,13 +35,11 @@ open ModularGroup
 
 structure Rod (b : ℕ) (γ δ : SG) (x : X) : Prop extends Bright x where
   mem {K} (hK : HasRoots K b) : x ∈ fiber b K
-  profile (u : SG) :
-    far (sgAct u x) = charge b (u*γ⁻¹) / charge b (u*δ⁻¹)
-  gauss_turn {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b) (u : SG) :
-    gaussV v (sgAct u x) = 1
+  profile (u : SG) : far (sgAct u x) = charge b (u * γ⁻¹) / charge b (u * δ⁻¹)
+  gauss_turn {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b) (u : SG) : gaussV v (sgAct u x) = 1
 
 structure Bar (b : ℕ) (γ δ : SG) (x : X) : Prop extends Rod b γ δ x where
-  separates : ¬ Still b (γ*δ⁻¹)
+  separates : ¬ Still b (γ * δ⁻¹)
 
 variable {b : ℕ} {γ δ η : SG} {x y : X}
 
@@ -141,7 +140,8 @@ lemma any_bar (hb : Pedestal b) (h : ¬ Still b (γ * δ⁻¹)) :
 
 namespace Bar
 
-omit [Weighted] in section
+omit [Weighted] in
+section
 
 lemma inv (h : Bar b γ δ x) : Bar b δ γ x⁻¹ :=
   ⟨h.toRod.inv,

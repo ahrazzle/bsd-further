@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Exposure
 
@@ -8,7 +9,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Carpet.Product
 open OAI.NumberTheory.HeckeWeil.AR
 
 variable {S : Studio} {Q : Carpet S} (p : Q.Product)
-variable {A B : S.Obj} {x x' : Q.Cut A} {y y' : Q.Cut B} {z : Q.Cut (A*B)}
+variable {A B : S.Obj} {x x' : Q.Cut A} {y y' : Q.Cut B} {z : Q.Cut (A * B)}
 include p
 
 lemma row_anchor (t : Tint (Q.Cut B)) (u) (hx : Q.Reg x) :
@@ -144,10 +145,3 @@ lemma upper : Q.Upper where
     linarith only [mod, step]
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet.Product
-
-namespace OAI.NumberTheory.BSD.RADCOM.Carpet
-
-theorem peeling : Win.Peeling where
-  peel _ p := ⟨p.grid,p.upper⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Carpet

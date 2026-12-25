@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rhythm
 public import OAI.NumberTheory.HeckeWeil.G.Scaled
@@ -17,8 +18,8 @@ abbrev Room.zoom (r : Room S) (t : ℝ) : Room S where
   play x u := rescale t⁻¹ (r.play x (t * u))
 
 /-- Rooms in final units. -/
-abbrev Rhythm.zoom {P : Type} {ν : P → ℝ} (R : Rhythm ν)
-    (r : R.Beat → Room S) (a : R.Beat) : Room S :=
+abbrev Rhythm.zoom {P : Type} {ν : P → ℝ} (R : Rhythm ν) (r : R.Beat → Room S) (a : R.Beat)
+    : Room S :=
   (r a).zoom (R.rate a.i)
 
 end OAI.NumberTheory.BSD.RADCOM.C02

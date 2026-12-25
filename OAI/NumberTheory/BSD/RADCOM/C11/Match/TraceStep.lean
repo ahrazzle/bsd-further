@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
-public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Choose
-public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Install
+public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Selection
+public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.InstallProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceBounds
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
@@ -72,8 +73,6 @@ theorem estimate_trace {L : Type*} [RankLat L]
 
 end Scale
 
-variable [WordGrid.InstallService]
-
 section Arena
 
 variable {C N : Sheet} {Φ : N.Map C} {J Λ : Type}
@@ -82,21 +81,6 @@ variable {C N : Sheet} {Φ : N.Map C} {J Λ : Type}
   {P : PairData β.val} {B : Backdrop C} {A : Arena Φ J (Fin r) Λ}
   {w : Raw A.lane.total (Slots r)} {F : A.lane.total.Flag}
   [C.Ab] [C.Biexact] [C.ProductLength] [C.Compatible KB] [N.Linear KB] [Φ.Linear KB]
-
-omit [Φ.PP] in
-/-- Transfer install lemma along an arbitrary object equality. -/
-theorem install_of_eq {W : C.Ob} {α U : Type}
-    (l : Φ.Link) (g₀ : WordGrid l.src α Unit) (valid : g₀.Valid)
-    (s : C.Stack Λ) (e : W = s.total * l.tgt)
-    (d : Words W U) (law : d.Law) (spec : d.Spectates s.total l)
-    (lane : ∀ (i : Λ) (x : U), (d.letter x).Integral W.oneCol W.oneCol
-      ((s.inc i ⊚ s.pr i) * l.tgt.id)) :
-    ∃ g : WordGrid W α Λ, g.Valid ∧ g.Integral d ∧
-      (∀ i, (g.letter.lane {i}).arr = (s.inc i ⊚ s.pr i) * l.tgt.id) ∧
-      (∀ f, ∃ a : l.tgt.End, (g.letter.zone f).arr = s.total.id * a.arr) ∧
-      (∀ v, ∃ a : l.tgt.End, (g.letter.σ v).arr = s.total.id * a.arr) := by
-  subst W
-  exact WordGrid.InstallService.install l g₀ valid s d law spec lane
 
 theorem Response.install (hr : Response P D δ B A w)
     (hs : Choose.Spectator B A F) :
@@ -108,7 +92,7 @@ theorem Response.install (hr : Response P D δ B A w)
   obtain ⟨y₀, z, s₀, g₀, m, ey, vs, host, es, em, ew, valid, lane, stable⟩ := hs
   have spec : w.words.Spectates m.total z := em ▸ hr.spectator y₀ z s₀ ey vs host es
   obtain ⟨g, vg, ig, el, ez, eσ⟩ :=
-    install_of_eq z g₀ valid m ew w.words hr.valid.law spec fun i x => by
+    WordGrid.install_of_eq z g₀ valid m ew w.words hr.valid.law spec fun i x => by
       rw [← lane]
       exact hr.integral x i
   refine ⟨g, vg, ig, fun l => (el l).trans (lane l).symm, ?_, ?_⟩
@@ -163,20 +147,30 @@ theorem Response.stage [DecidableEq Λ] {ε : ℝ} {G : Guard C}
 
 end Arena
 
-public theorem goodStep [Choose.Selection] : GoodStep where
-  exists_stage C N _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp hg := by
-    classical
-    obtain ⟨K, γ, hK, hγ, h⟩ := Choose.Selection.choose C N hp hg
-    refine ⟨K, γ, hK, hγ, ?_⟩
-    intro β ε G hε req n₀
-    obtain ⟨Φ, tot, pp, sym, rect, len, lin, B, P, D, δ,
-      hB, hoff, herr, hD, hδ, hup, response⟩ := req
-    have hK0 := zero_le_one.trans hK
-    obtain ⟨η, hη, acc⟩ := exists_accuracy hε hoff hD hK0
-    obtain ⟨n, hn, J, Λ, fJ, nJ, fΛ, nΛ, r, nr, A, F, hq, hs⟩ :=
-      h Φ B hB η hη (n₀ + 1)
-    obtain ⟨w, hr, guard⟩ := response hq.valid
-    obtain ⟨S, e, v, g⟩ := hr.stage guard hq hs (by omega) hK0 hD hδ hoff hη acc hup herr
-    exact ⟨S, e.symm ▸ Nat.le_of_lt hn, v, g⟩
+public theorem exists_stage [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+    (C N : Sheet)
+    [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
+    [C.ProductLength] [C.Linear KB] [C.Compatible KB]
+    [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact] [N.Length] [N.Complete]
+    [N.ProductLength] [N.Linear KB] [N.Compatible KB]
+    [C.Catalytic]
+    (hp : HasPerm N) (hg : GridRich N) :
+    ∃ K γ : ℝ, 1 ≤ K ∧ 0 < γ ∧
+      ∀ {β : Beta} {ε : ℝ} {G : Guard C},
+      0 < ε → Request C N β ε G → ∀ n₀ : ℕ,
+      ∃ A : StageA C, n₀ ≤ A.n ∧ A.Valid β K γ ε ∧ G.Holds A.raw := by
+  classical
+  obtain ⟨K, γ, hK, hγ, h⟩ := Choose.exists_chosen C N hp hg
+  refine ⟨K, γ, hK, hγ, ?_⟩
+  intro β ε G hε req n₀
+  obtain ⟨Φ, tot, pp, sym, rect, len, lin, B, P, D, δ,
+    hB, hoff, herr, hD, hδ, hup, response⟩ := req
+  have hK0 := zero_le_one.trans hK
+  obtain ⟨η, hη, acc⟩ := exists_accuracy hε hoff hD hK0
+  obtain ⟨n, hn, J, Λ, fJ, nJ, fΛ, nΛ, r, nr, A, F, hq, hs⟩ :=
+    h Φ B hB η hη (n₀ + 1)
+  obtain ⟨w, hr, guard⟩ := response hq.valid
+  obtain ⟨S, e, v, g⟩ := hr.stage guard hq hs (by omega) hK0 hD hδ hoff hη acc hup herr
+  exact ⟨S, e.symm ▸ Nat.le_of_lt hn, v, g⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.StageA

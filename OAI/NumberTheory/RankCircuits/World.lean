@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.WAction
@@ -37,15 +38,15 @@ structure WLabel (S : Scene) where
   pos : PosBand U
   k : ℕ
 
-
 namespace Model
 
-/-- Slope valuation criterion on U with affine target
-`h + r * d`, r = horizontal momentum. -/
-def Clears (M : Model S (Cp p)) (F : Frame S) (U : Set F.M)
-    (k : ℕ) (h d : ℝ) (x : W p M.A) : Prop :=
-  ∀ V : Set F.M, IsCell V → V ⊆ U → ∀ b, (∀ q ∈ V, b ≤ h + q.fst * d) →
-    W.Deep k b (M.wact.e F V x)
+/--
+Slope valuation criterion on U with affine target
+`h + r * d`, r = horizontal momentum.
+-/
+def Clears (M : Model S (Cp p)) (F : Frame S) (U : Set F.M) (k : ℕ) (h d : ℝ) (x : W p M.A)
+    : Prop :=
+  ∀ V : Set F.M, IsCell V → V ⊆ U → ∀ b, (∀ q ∈ V, b ≤ h + q.fst * d) → W.Deep k b (M.wact.e F V x)
 
 end Model
 
@@ -68,20 +69,15 @@ lemma proj_map (f : α → β) (F : Frame S) (U : Set F.M) (g) :
   congrArg (w.M.wact.e F U) (w.x.wval_map f g)
 
 def Forward : Prop :=
-  ∀ (F : Frame S) (U : Set F.M), IsCell U →
-    (∃ a < 0, ∀ q ∈ U, q.fst < a) → ∀ f, w.proj F U f = 0
-
+  ∀ (F : Frame S) (U : Set F.M), IsCell U → (∃ a < 0, ∀ q ∈ U, q.fst < a) → ∀ f, w.proj F U f = 0
 
 /-- Probe achieved through the label precision, with optional intercept h. -/
-def Hit (l : WLabel S) (h d : ℝ) (f : α → Ainf p) : Prop :=
-  w.M.Clears l.F l.U l.k h d (w.x.wval f)
+def Hit (l : WLabel S) (h d : ℝ) (f : α → Ainf p) : Prop := w.M.Clears l.F l.U l.k h d (w.x.wval f)
 
 def QuietThrough (f : α → Ainf p) (k : ℕ) : Prop :=
-  ∀ (F : Frame S) (U : Set F.M), IsCell U → PosBand U →
-    ∃ h > 0, W.Deep k h (w.proj F U f)
+  ∀ (F : Frame S) (U : Set F.M), IsCell U → PosBand U → ∃ h > 0, W.Deep k h (w.proj F U f)
 
-def Quiet {X : Type*} (f : α → X) : Prop :=
-  ∀ (l : X → Ainf p) (k : ℕ), w.QuietThrough (l ∘ f) k
+def Quiet {X : Type*} (f : α → X) : Prop := ∀ (l : X → Ainf p) (k : ℕ), w.QuietThrough (l ∘ f) k
 
 def Xi (n : ℕ) (F : Frame S) (U : Set F.M) (f : α → Ainf p) : Prop :=
   W.scalar w.M.A (W.xi p) ^ n ∣ w.proj F U f
@@ -90,17 +86,15 @@ variable {X Y : Type*}
 
 /-- Persistence on a signal. -/
 structure Carries (f : α → X) (w' : World S p β) (g : β → X) : Prop where
-  zero (F : Frame S) (U : Set F.M) : IsCell U → HBd U → ∀ (l : X → Ainf p),
-    w.proj F U (l ∘ f) = 0 → w'.proj F U (l ∘ g) = 0
-  xi (n : ℕ) (F : Frame S) (U : Set F.M) : IsCell U → HBd U → ∀ (l : X → Ainf p),
-    w.Xi n F U (l ∘ f) → w'.Xi n F U (l ∘ g)
-
+  zero (F : Frame S) (U : Set F.M)
+    : IsCell U → HBd U → ∀ (l : X → Ainf p), w.proj F U (l ∘ f) = 0 → w'.proj F U (l ∘ g) = 0
+  xi (n : ℕ) (F : Frame S) (U : Set F.M)
+    : IsCell U → HBd U → ∀ (l : X → Ainf p), w.Xi n F U (l ∘ f) → w'.Xi n F U (l ∘ g)
 
 lemma Carries.refl (f : α → X) : w.Carries f w f :=
   ⟨fun _ _ _ _ _ => id, fun _ _ _ _ _ _ => id⟩
 
-variable {w} {w' : World S p β} {w'' : World S p γ}
-    {f : α → X} {g : β → X} {h : γ → X}
+variable {w} {w' : World S p β} {w'' : World S p γ} {f : α → X} {g : β → X} {h : γ → X}
 
 lemma Carries.trans (h₁ : w.Carries f w' g) (h₂ : w'.Carries g w'' h) :
     w.Carries f w'' h where

@@ -10,14 +10,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
-set_option linter.unusedSectionVars false
 
 namespace Archive
 
 open Arena Dynamo Harp Hearth ScaleSeq
 variable
-  (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer] [z.Weld]
+  (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
 
 open ScaleSeq Stencil MatTrop
 variable {g : Scale} {r : Row} {t : ℝˢ} {X Y : z.Z.Pt}

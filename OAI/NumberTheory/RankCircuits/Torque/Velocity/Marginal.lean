@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Distance
@@ -13,7 +14,7 @@ open Filter MeasureTheory Topology
 variable {μ ν : Measure ℝ}
 
 private def cut (d x : ℝ) : ℝ :=
-  (hinge x - hinge (x-d) - hinge (x-d) + hinge (x-2*d)) / (2*d^2)
+  (hinge x - hinge (x - d) - hinge (x - d) + hinge (x - 2 * d)) / (2 * d ^ 2)
 
 private lemma cut_bound {d : ℝ} (p : 0 < d) (x : ℝ) : |cut d x| ≤ 1 := by
   unfold cut
@@ -25,7 +26,7 @@ private lemma cut_bound {d : ℝ} (p : 0 < d) (x : ℝ) : |cut d x| ≤ 1 := by
   rw [show x-d + -d = x-2*d by ring,abs_le] at n
   exact ⟨by linear_combination m.1+n.1, by linear_combination m.2+n.2⟩
 
-private def d (n : ℕ) : ℝ := 1 / (n+1)
+private def d (n : ℕ) : ℝ := 1 / (n + 1)
 private lemma dpos (n : ℕ) : 0 < d n := by unfold d; positivity
 
 private lemma cut_lim (x a : ℝ) :
@@ -57,11 +58,10 @@ private lemma cut_lim (x a : ℝ) :
     simp
 
 /-- Squared positive-part transform of a (probability) measure. -/
-def TailTest (μ : Measure ℝ) (q : ℝ → ℝ) : Prop :=
-  ∀ c : ℝ, HasMean μ (fun x => hinge (x+c)) (q c)
+def TailTest (μ : Measure ℝ) (q : ℝ → ℝ) : Prop := ∀ c : ℝ, HasMean μ (fun x => hinge (x + c)) (q c)
 
 private def diff (q : ℝ → ℝ) (c s : ℝ) :=
-  (2*s^2)⁻¹ * (q c - q (c-s) - q (c-s) + q (c-2*s))
+  (2 * s ^ 2)⁻¹ * (q c - q (c - s) - q (c - s) + q (c - 2 * s))
 
 variable {q : ℝ → ℝ}
 
@@ -79,18 +79,20 @@ private lemma test_lim [IsProbabilityMeasure μ] (h : TailTest μ q) (a : ℝ) :
   rw [integral_indicator measurableSet_Ioi,setIntegral_const,smul_eq_mul,mul_one] at t
   exact t.congr (fun n => (m (-a) (d n)).val)
 
-theorem TailTest.unique [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (h : TailTest μ q) (k : TailTest ν q) : μ = ν := by
+theorem TailTest.unique
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (h : TailTest μ q) (k : TailTest ν q)
+    : μ = ν := by
   refine Measure.ext_of_Iic _ _ (fun a => ?_)
   have r := tendsto_nhds_unique (test_lim h a) (test_lim k a)
   have e : μ (Set.Ioi a) = ν (Set.Ioi a) :=
     (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp r
-  rw [← Set.compl_Ioi,prob_compl_eq_one_sub measurableSet_Ioi,
-    prob_compl_eq_one_sub measurableSet_Ioi,e]
+  rw [← Set.compl_Ioi, prob_compl_eq_one_sub measurableSet_Ioi,
+    prob_compl_eq_one_sub measurableSet_Ioi, e]
 
 section
-variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {m : Measure X} {φ : X → Y} {g : Y → ℝ} {a : ℝ}
+variable
+  {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+  {m : Measure X} {φ : X → Y} {g : Y → ℝ} {a : ℝ}
 lemma hasMean_map (p : Measurable φ) (k : Measurable g) :
     HasMean (m.map φ) g a ↔ HasMean m (fun x => g (φ x)) a := by
   have eqn := integral_map (μ := m) p.aemeasurable k.aestronglyMeasurable
@@ -98,12 +100,10 @@ lemma hasMean_map (p : Measurable φ) (k : Measurable g) :
   exact ⟨fun h => ⟨i.mp h.1,eqn.symm.trans h.2⟩,fun h => ⟨i.mpr h.1,eqn.trans h.2⟩⟩
 end
 
-def tailCurve {P : Type*} [Lattice P] [Zero P] [Kit P] (x y : P) (c : ℝ) : ℝ :=
-  D (shift x c ⊔ y) y
+def tailCurve {P : Type*} [Lattice P] [Zero P] [Kit P] (x y : P) (c : ℝ) : ℝ := D (shift x c ⊔ y) y
 
 namespace Plane
-variable {P : Type*} [Lattice P] [Zero P] [Kit P] (A : Plane P)
-    {f g : Label}
+variable {P : Type*} [Lattice P] [Zero P] [Kit P] (A : Plane P) {f g : Label}
 
 lemma tail_difference (h : PL f) (k : PL g) :
     TailTest (A.law.map (fun z => f z - g z))
@@ -118,9 +118,8 @@ lemma tail_label (h : PL f) :
     TailTest (A.law.map f) (tailCurve (A.render f) 0) := by
   simpa using A.tail_difference h (PL.const 0)
 
-theorem marginal [IsProbabilityMeasure μ] (h : PL f)
-    (k : TailTest μ (tailCurve (A.render f) 0)) :
-    A.law.map f = μ := by
+theorem marginal [IsProbabilityMeasure μ] (h : PL f) (k : TailTest μ (tailCurve (A.render f) 0))
+    : A.law.map f = μ := by
   have : IsProbabilityMeasure (A.law.map f) :=
     (Measure.isProbabilityMeasure_map_iff h.cont.measurable.aemeasurable).2 inferInstance
   exact (A.tail_label h).unique k

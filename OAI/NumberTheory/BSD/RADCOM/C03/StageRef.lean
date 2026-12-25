@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 
@@ -18,14 +19,11 @@ structure Valid (z : S.Ref A) : Prop where
   cap (v) : Capped (z v)
 
 /-- Total volume. -/
-def vol (z : S.Ref A) : ℝ :=
-  ∑ᶠ v, ν v * len (z v)
+def vol (z : S.Ref A) : ℝ := ∑ᶠ v, ν v * len (z v)
 
 /-- Local term in degree. -/
-def prize (z : S.Ref A) (x : S.X A) : ℝ :=
-  ∑ᶠ v, ν v * charge (S.R v) x (z v)
+def prize (z : S.Ref A) (x : S.X A) : ℝ := ∑ᶠ v, ν v * charge (S.R v) x (z v)
 
-def val (z : S.Ref A) (x : S.X A) : ℝ :=
-  S.prize z x - (S.h x).untopD 0
+def val (z : S.Ref A) (x : S.X A) : ℝ := S.prize z x - (S.h x).untopD 0
 
 end OAI.NumberTheory.HeckeWeil.G.Stage

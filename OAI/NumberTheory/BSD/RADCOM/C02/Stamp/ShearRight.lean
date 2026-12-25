@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Normalization
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear.Book
 import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
 
 @[expose] public noncomputable section
@@ -11,14 +12,12 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open Filter
 open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
-open OAI.NumberTheory.BSD.RADCOM.Layout
 
 open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Shear
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type} [Fintype R] [Fintype A] {b : ℝ}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type} [Fintype R] [Fintype A] {b : ℝ}
 
 def columns (z : Gen K A) (g : Gen K (R × A)) (p : R × z.X × g.X) : K :=
   ∑ a, z.T a p.2.1 * g.T (p.1,a) p.2.2
@@ -54,7 +53,7 @@ lemma mobile_columns (na : ¬ C.arch) {g : Gen K (R × A)}
     · simp [columns,mul_comm]
     · simp
 
-lemma q_pin [ScoreAPI] [C.Full] (P : Price Site C) (dir : Plane) (J : ℝ)
+lemma q_pin (P : Price Site C) (dir : Plane) (J : ℝ)
     (z : Gen K A) {g : Gen K (R × A)} (center : g.Centered) :
     q P (z.view.map (cloud 1)) z.s g.s (columns z g) (cloud 1 (-dir)) J =
       Gen.pin P z (Gen.contract dir J (Gen.wire K R 0) g) +
@@ -99,8 +98,8 @@ lemma fees {G : Type*} [AddCommGroup G] [PartialOrder G] [IsOrderedAddMonoid G]
     add_assoc, ← WithBot.coe_add, neg_add_cancel, WithBot.coe_zero, add_zero,
     add_assoc y, ← WithBot.coe_add, add_assoc y, ← WithBot.coe_add]
 
-lemma cheaper_pair [Estimate] [ScoreAPI] [CharZero K] [Nonempty R]
-    (na : ¬ C.arch) {g : Gen K (R × A)} (hb : 0 ≤ b)
+lemma cheaper_pair [CharZero K] [Nonempty R]
+    (na : ¬ C.arch) {g : Gen K (R × A)}
     (close : Gen.Close C g (Gen.wire K _ 0) b)
     {dir : Plane} (unit : ‖dir‖ = 1) {J H : ℝ} (hJ : 0 < J) (h : J ≤ H) :
     let x t := Gen.contract dir t (Gen.wire K R 0) g
@@ -108,11 +107,10 @@ lemma cheaper_pair [Estimate] [ScoreAPI] [CharZero K] [Nonempty R]
     Gen.Cheaper C (x H) (x J) (-u J + 0 + u H) ∧
       Gen.Cheaper C (x J) (x H) (-u H + 8*b^2/J + u J) := by
   intro x u
-  let : C.Full := ⟨fun h => (na h).elim⟩
   have e : ‖cloud 1 (-dir)‖ = 1 := by simp [cloud, unit]
   constructor <;> intro P z
   all_goals
-    have p := Estimate.bound na P (z.sep.map (cloud 1)) (z.hs.map _) hb
+    have p := estimate P na (z.sep.map (cloud 1)) (z.hs.map _)
       (mobile_columns na close z) e hJ h
     rw [q_pin P dir _ z close.fwd.left, q_pin P dir _ z close.fwd.left] at p
     rw [← fees]
@@ -123,8 +121,9 @@ end OAI.NumberTheory.BSD.RADCOM.Stamp.Shear
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 /-- Right input convertible at the center to the right origin. -/
 structure Reed (S : Setup K I) (D : Decor τ) where
@@ -139,22 +138,18 @@ namespace Reed
 
 variable (g : Reed S D) (F : Hand s D) {J H : ℝ}
 
-@[instance_reducible] def ticket (J : ℝ) : Ticket D K I :=
-  ⟨g.lay, g.rows, J, origin K _, g.y⟩
+@[instance_reducible]
+def ticket (J : ℝ) : Ticket D K I := ⟨g.lay, g.rows, J, origin K _, g.y⟩
 
 def adj (J : ℝ) : ℝ := (g.ticket J).adjusted F
 
 lemma valid (hJ : 0 < J) : (g.ticket J).Valid S g.b :=
   ⟨hJ,caged_origin,live_origin,g.close⟩
 
-variable [ScoreAPI] [WidthAPI]
-
 lemma base (hJ : 0 < J) : (g.ticket J).baseCash s = s.rowPrice J g.rows := by
   apply WithBot.coe_injective
   rw [← (g.valid hJ).ask_peel s]
   exact s.ask_peel_origin D hJ.le _
-
-variable [GetsAPI]
 
 lemma q (hJ : 0 < J) :
     F.q J (origin K g.rows) g.y = ↑(Money.cast s.u (g.adj F J)) := by
@@ -186,8 +181,6 @@ lemma adj_le (hJ : 0 < J) (hH : 0 < H) (c : ℝ)
   apply le_of_eq
   unfold adj; simp only [ticket]; abel
 
-variable [Shear.Estimate]
-
 lemma shear (hJ : 0 < J) (h : J ≤ H) :
     g.adj F H ≤ g.adj F J ∧ g.adj F J ≤ g.adj F H + 8*g.b^2/J := by
   constructor
@@ -195,7 +188,7 @@ lemma shear (hJ : 0 < J) (h : J ≤ H) :
     rw [← add_zero (g.adj F J)]
     apply g.adj_le F (hJ.trans_le h) hJ
     filter_upwards [g.close c hc] with i p
-    exact (Shear.cheaper_pair (S.na i) (g.nonneg.trans hc.le) p D.unit hJ h).1
+    exact (Shear.cheaper_pair (S.na i) p D.unit hJ h).1
   · have t : Tendsto (fun c => g.adj F H + 8*c^2/J) (𝓝[>] g.b) (𝓝 (g.adj F H + 8*g.b^2/J)) :=
       tendsto_const_nhds.add ((tendsto_const_nhds.mul (tendsto_nhdsWithin_of_tendsto_nhds
         tendsto_id |>.pow 2)).div_const J)
@@ -203,11 +196,10 @@ lemma shear (hJ : 0 < J) (h : J ≤ H) :
     filter_upwards [self_mem_nhdsWithin] with c (hc : g.b < c)
     apply g.adj_le F hJ (hJ.trans_le h)
     filter_upwards [g.close c hc] with i p
-    exact (Shear.cheaper_pair (S.na i) (g.nonneg.trans hc.le) p D.unit hJ h).2
+    exact (Shear.cheaper_pair (S.na i) p D.unit hJ h).2
 
 def limit : ℝ := limUnder atTop (g.adj F)
 
-omit [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate] in
 lemma tendsto_helper {u : ℝ → ℝ} {b : ℝ} (anti' : ∀ x, 0 < x → ∀ y, x ≤ y → u y ≤ u x)
     (lower : ∀ x, 0 < x → b ≤ u x) :
     Tendsto u atTop (𝓝 (limUnder atTop u)) := by

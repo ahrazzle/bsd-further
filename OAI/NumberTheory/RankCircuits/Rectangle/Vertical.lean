@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open HX
-set_option synthInstance.maxSize 4096
 
 namespace Plates
 open Params
@@ -25,11 +24,6 @@ theorem br_zero {s} (hs : z.Live s) : z.br s 0 = 0 := by
   have h := z.br_add hs h₀ h₀
   rw [show (0:z.branch)+0 = 0 by standardize; simp] at h
   exact add_left_cancel ((h.symm).trans (add_zero _).symm)
-
-theorem br_neg {s A} (hs : z.Live s) (hA : z.CheapB A) :
-    z.br s (-A) = -(z.br s A) := by
-  rw [eq_neg_iff_add_eq_zero, ← z.br_add hs hA.neg hA,
-    show -A+A = 0 by standardize; simp, z.br_zero hs]
 
 theorem ver_zero {s} (hs : z.Live s) : z.ver s 0 = 0 := by
   rw [ver, vert_zero, z.br_zero hs]

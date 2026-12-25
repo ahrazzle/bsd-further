@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Defs
 public meta import Lean.Meta.Basic
@@ -18,7 +19,8 @@ variable {F : Type*} [Field F]
 variable (A B C D E T : Span F)
 
 /-- Basic judgement, named to keep replay light. -/
-@[expose] def M (A B C : Span F) : Prop := A * B ≤ C
+@[expose]
+def M (A B C : Span F) : Prop := A * B ≤ C
 
 lemma m_zero : M 0 A B := by
   unfold M
@@ -83,8 +85,7 @@ structure Fiber where
   field : Expr
 deriving Inhabited
 
-def Fiber.atF (f : Fiber) (n : Name) : Expr :=
-  mkApp2 (mkConst n [f.level]) f.F f.field
+def Fiber.atF (f : Fiber) (n : Name) : Expr := mkApp2 (mkConst n [f.level]) f.F f.field
 
 structure Triple where
   a : Nat
@@ -92,7 +93,7 @@ structure Triple where
   c : Nat
 deriving Inhabited, BEq, Hashable, Repr
 
-def Triple.flip (t : Triple) : Triple := ⟨t.b,t.a,t.c⟩
+def Triple.flip (t : Triple) : Triple := ⟨t.b, t.a, t.c⟩
 
 structure Space extends Fiber where
   nodes : Array Expr
@@ -101,11 +102,9 @@ deriving Inhabited
 def Space.tri (s : Space) (n : Name) (t : Triple) : Expr :=
   mkApp3 (s.atF n) s.nodes[t.a]! s.nodes[t.b]! s.nodes[t.c]!
 
-def Space.typeM (s : Space) (t : Triple) : Expr :=
-  s.tri ``M t
+def Space.typeM (s : Space) (t : Triple) : Expr := s.tri ``M t
 
-def Space.swap (s : Space) (t : Triple) (pr : Expr) : Expr :=
-  mkApp (s.tri ``m_swap t) pr
+def Space.swap (s : Space) (t : Triple) (pr : Expr) : Expr := mkApp (s.tri ``m_swap t) pr
 
 /-- Rule certificate; see proof lemmas. -/
 structure Edge where

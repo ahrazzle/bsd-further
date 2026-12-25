@@ -8,9 +8,7 @@ public import OAI.NumberTheory.RankCircuits.Pas.Close.Wheel
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 namespace Assembly.Cab
-variable [PlaceAPI]
 open Shore
 variable {z : Archive} {s : Slot} {p : HPrime} {q r : HParam}
 variable {m e : ℕˢ} {t : ℤˢ}
@@ -21,7 +19,6 @@ local notation "unitCost" => Q 9000000
 local notation "width" => widthBill (turnRate m)
 
 
-omit [PlaceAPI] in
 private lemma shift_cost (x : Axis m) (hm : Range m) (ht : Turn t) :
     z.main.ht (z.hawser.map (hpShift x (iconst _ t))) ≤ width := by
   let u := hlog (cost ^ (6:ℕ))
@@ -51,7 +48,6 @@ abbrev Billed {s : Slot} (m : ℕˢ) (f : (z.main.X s).Aut) (c) :=
     (z.main.slot s (widthBill (turnRate m)) z.fixture.base) f.hom c
 
 
-omit [PlaceAPI] in
 private lemma width_mod (z : Archive) (hm : Range m) :
     z.main.u.Mod width := by trop
 

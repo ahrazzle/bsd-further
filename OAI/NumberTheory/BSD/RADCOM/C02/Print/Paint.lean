@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Printer
@@ -23,13 +24,12 @@ variable {S : Setup K I} {D : Decor τ} (F : Printer S D)
 def tint (L : Layout τ) (i : Slots) (x : QBox i (D.Let L)) : F.Y (Rows.copy I i) L :=
   F.deck _ (fun _ => x.toGen K)
 
-theorem tint_hot [F.Warm] (L : Layout τ) (i : Slots) (x : QBox i (D.Let L))
-    (hx : x.Good) : F.Hot (F.tint L i x) :=
+theorem tint_hot [F.Warm] (L : Layout τ) (i : Slots) (x : QBox i (D.Let L)) (hx : x.Good)
+    : F.Hot (F.tint L i x) :=
   Warm.hot (QBox.seqClose_origin S hx)
 
 /-- Points for rational comparison boxes. -/
-def paint : Enlarge.Paint F.W D.alpha :=
-  fun L i x => F.pt _ _ (F.tint L i x)
+def paint : Enlarge.Paint F.W D.alpha := fun L i x => F.pt _ _ (F.tint L i x)
 
 def paintDist (L : Layout τ) (i : Slots) (x y : QBox i (D.Let L)) : ℝ :=
   dist (F.paint L i x) (F.paint L i y)

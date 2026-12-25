@@ -9,14 +9,8 @@ public import OAI.NumberTheory.RankCircuits.Aero.Case
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
-
-open Filter Topology Config NumberField
-open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 section replicate
 
@@ -37,7 +31,6 @@ lemma pre_repeatBy (g : β → α) (x : Ledger P α) :
   simp [repeatBy_apply, pre_pre,Function.comp_def]
 
 end replicate
-
 
 variable {P : Market S.Site L} {σ : K →+* L} {M : Mesh} {t : ℝ}
 

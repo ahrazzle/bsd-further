@@ -11,22 +11,19 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Spectral
 
-variable {X Y : Type*}
-    {U V W : Submodule ℂ (X → ℂ)}
+variable {X Y : Type*} {U V W : Submodule ℂ (X → ℂ)}
 
 /-- Image of a system under pullback by a grid map. -/
 def pull (p : Y → X) : Submodule ℂ (X → ℂ) →+* Submodule ℂ (Y → ℂ) :=
   Submodule.mapHom (AlgHom.pi (fun y => Pi.evalAlgHom ℂ (fun _ => ℂ) (p y)))
 
-theorem mem_pull {p : Y → X} {u} :
-    u ∈ pull p U ↔ ∃ f ∈ U, (fun y => f (p y)) = u := Iff.rfl
+theorem mem_pull {p : Y → X} {u} : u ∈ pull p U ↔ ∃ f ∈ U, (fun y => f (p y)) = u := Iff.rfl
 
-theorem pull_mem (p : Y → X) {f} (hf : f ∈ U) :
-    (fun y => f (p y)) ∈ pull p U := mem_pull.mpr ⟨_, hf, rfl⟩
+theorem pull_mem (p : Y → X) {f} (hf : f ∈ U) : (fun y => f (p y)) ∈ pull p U :=
+  mem_pull.mpr ⟨_, hf, rfl⟩
 
 theorem pull_mono (p : Y → X) (h : U ≤ V) : pull p U ≤ pull p V := by
-  intro u hu
-  obtain ⟨f,hf,rfl⟩ := mem_pull.mp hu
+  rintro _ ⟨f, hf, rfl⟩
   exact pull_mem p (h hf)
 
 private def pullFn (p : Y → X) : (X → ℂ) →ₗ[ℂ] (Y → ℂ) where
@@ -34,15 +31,14 @@ private def pullFn (p : Y → X) : (X → ℂ) →ₗ[ℂ] (Y → ℂ) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-theorem pull_span (p : Y → X) (s : Set (X → ℂ)) :
-    pull p (Submodule.span ℂ s) = Submodule.span ℂ ((fun f => f ∘ p) '' s) := by
+theorem pull_span (p : Y → X) (s : Set (X → ℂ))
+    : pull p (Submodule.span ℂ s) = Submodule.span ℂ ((fun f => f ∘ p) '' s) := by
   calc
     _ = Submodule.map (pullFn p) (Submodule.span ℂ s) := by ext; rfl
     _ = _ := Submodule.map_span _ _
 
 /-- Containment up to scalar system. -/
-def Below (U V : Submodule ℂ (X → ℂ)) : Prop :=
-  ∃ k, (∀ x, k x ≠ 0) ∧ ∀ u ∈ U, k*u ∈ V
+def Below (U V : Submodule ℂ (X → ℂ)) : Prop := ∃ k, (∀ x, k x ≠ 0) ∧ ∀ u ∈ U, k * u ∈ V
 
 namespace Below
 
@@ -52,16 +48,16 @@ theorem of_le (h : U ≤ V) : Below U V :=
 theorem refl (U : Submodule ℂ (X → ℂ)) : Below U U := of_le le_rfl
 
 theorem trans (h : Below U V) (h' : Below V W) : Below U W := by
-  obtain ⟨k,n,e⟩ := h
-  obtain ⟨k',n',e'⟩ := h'
-  exact ⟨k'*k, fun x => mul_ne_zero (n' x) (n x), fun u hu =>
-    by rw [mul_assoc]; exact e' _ (e u hu)⟩
+  obtain ⟨k, n, e⟩ := h
+  obtain ⟨k', n', e'⟩ := h'
+  exact
+    ⟨k' * k, fun x => mul_ne_zero (n' x) (n x), fun u hu => by rw [mul_assoc]; exact e' _ (e u hu)⟩
 
-theorem mul {U' V' : Submodule ℂ (X → ℂ)} (h : Below U V) (h' : Below U' V') :
-    Below (U * U') (V * V') := by
-  obtain ⟨k,n,e⟩ := h
-  obtain ⟨k',n',e'⟩ := h'
-  refine ⟨k*k', fun x => mul_ne_zero (n x) (n' x), fun u hu => ?_⟩
+theorem mul {U' V' : Submodule ℂ (X → ℂ)} (h : Below U V) (h' : Below U' V')
+    : Below (U * U') (V * V') := by
+  obtain ⟨k, n, e⟩ := h
+  obtain ⟨k', n', e'⟩ := h'
+  refine ⟨k * k', fun x => mul_ne_zero (n x) (n' x), fun u hu => ?_⟩
   induction hu using Submodule.mul_induction_on' with
   | mem_mul_mem _ h₁ _ h₂ =>
     rw [mul_mul_mul_comm]
@@ -70,14 +66,14 @@ theorem mul {U' V' : Submodule ℂ (X → ℂ)} (h : Below U V) (h' : Below U' V
     rw [mul_add]
     exact Submodule.add_mem _ h₁ h₂
 
-theorem pow (h : Below U V) (n : ℕ) : Below (U^n) (V^n) := by
+theorem pow (h : Below U V) (n : ℕ) : Below (U ^ n) (V ^ n) := by
   induction n with
   | zero => rw [pow_zero, pow_zero]; exact refl _
   | succ n ih => rw [pow_succ, pow_succ]; exact ih.mul h
 
-theorem prod {I : Type*} {s : Finset I} {U V : I → Submodule ℂ (X → ℂ)}
-    (h : ∀ i ∈ s, Below (U i) (V i)) :
-    Below (∏ i ∈ s, U i) (∏ i ∈ s, V i) := by
+theorem prod
+    {I : Type*} {s : Finset I} {U V : I → Submodule ℂ (X → ℂ)} (h : ∀ i ∈ s, Below (U i) (V i))
+    : Below (∏ i ∈ s, U i) (∏ i ∈ s, V i) := by
   classical
   induction s using Finset.induction_on with
   | empty => rw [Finset.prod_empty, Finset.prod_empty]; exact refl _
@@ -85,9 +81,8 @@ theorem prod {I : Type*} {s : Finset I} {U V : I → Submodule ℂ (X → ℂ)}
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
     exact (h i (by simp)).mul (ih (fun j hj => h j (by simp [hj])))
 
-theorem of_span {s : Set (X → ℂ)} {k : X → ℂ}
-    (n : ∀ x, k x ≠ 0) (h : ∀ u ∈ s, k*u ∈ V) :
-    Below (Submodule.span ℂ s) V := by
+theorem of_span {s : Set (X → ℂ)} {k : X → ℂ} (n : ∀ x, k x ≠ 0) (h : ∀ u ∈ s, k * u ∈ V)
+    : Below (Submodule.span ℂ s) V := by
   refine ⟨k, n, fun u hu => ?_⟩
   induction hu using Submodule.span_induction with
   | mem u hu => exact h u hu
@@ -103,16 +98,15 @@ def cell (u : X → ℂ) := Submodule.span ℂ {1,u}
 theorem one_mem_cell (u : X → ℂ) : 1 ∈ cell u := Submodule.subset_span (by simp)
 theorem mem_cell (u : X → ℂ) : u ∈ cell u := Submodule.subset_span (by simp)
 
-theorem below_cell {u : X → ℂ} :
-    Below (cell u) V ↔ ∃ k : X → ℂ, (∀ x, k x ≠ 0) ∧ k ∈ V ∧ k*u ∈ V := by
+theorem below_cell {u : X → ℂ}
+    : Below (cell u) V ↔ ∃ k : X → ℂ, (∀ x, k x ≠ 0) ∧ k ∈ V ∧ k * u ∈ V := by
   constructor
   · rintro ⟨k, n, h⟩
     exact ⟨k, n, by simpa using h _ (one_mem_cell u), h _ (mem_cell u)⟩
   · rintro ⟨k, n, h₁, h₂⟩
     exact Below.of_span n (by simp [h₁, h₂])
 
-theorem pull_cell (p : Y → X) (u : X → ℂ) :
-    pull p (cell u) = cell (u ∘ p) := by
+theorem pull_cell (p : Y → X) (u : X → ℂ) : pull p (cell u) = cell (u ∘ p) := by
   rw [cell, pull_span, Set.image_pair]; rfl
 
 end OAI.NumberTheory.RankCircuits.Spectral

@@ -4,13 +4,15 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.StarLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.KernelLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.OfSky
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Kit
 
 public class Law (s : Kit) : Prop where
   toAtomLaw : AtomLaw s
   toRankLaw : RankLaw s
-  toKernelLaw : KernelLaw s
+  toOfSky : OfSky s
+  toCalib : Calib s
   toPPLaw : PPLaw s
   toPPRank : PPRank s
   toPPLL : PPLL s
@@ -18,7 +20,7 @@ public class Law (s : Kit) : Prop where
 
 attribute [instance 100] Law.toAtomLaw
 attribute [instance 100] Law.toRankLaw
-attribute [instance 100] Law.toKernelLaw
+attribute [instance 100] Law.toOfSky Law.toCalib
 attribute [instance 100] Law.toPPLaw
 attribute [instance 100] Law.toPPRank
 attribute [instance 100] Law.toPPLL

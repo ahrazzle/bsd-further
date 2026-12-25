@@ -95,7 +95,7 @@ end
 
 namespace Line.Build
 
-variable [EvalTheory] [W.Scaled] [W.TorComplete] [HatTheory] [C08.CoreTheory]
+variable [EvalTheory] [W.Scaled] [W.TorComplete] [HatTheory]
   [PhaseRF.PrSlotTheory] [PhaseRF.KernelTheory] {S : GoodSet} {G : QGroup}
   {C : Clock L S G} {l : Line C}
   {F : PhaseRF W S G} {Y : D.C.RF}
@@ -144,14 +144,6 @@ theorem recover :
   rw [← ker, ← gen]
   exact (x.bundle_tgt.sat_ker on).symm
 
-omit hp in
-theorem upper (test : F.Test P) (le : P ≤ B.profile) (w : ℝ) :
-    let X := C.i.g.cut (F.slotKer B w P) * (D.η.ob l.j.tgt).full
-    D.Reg (Y.S B (w+l.t)) X ∧
-    D.qdeg (Y.S B (w+l.t)) X ≤ W.d (F.PS B P (w+l.t)) := by
-  have r := h.recover ⟨test,le⟩ w
-  exact ⟨r.1,r.2.1⟩
-
 omit h hp in
 theorem layer {F' : PhaseRF D S G} {a : L.Cover (l.raw F) F'.fam}
     (h : Build a) (p : Protect C.i.toMap l.j.tgt l.t F F') (hp : F.Mark B P) (w : ℝ) :
@@ -161,7 +153,7 @@ theorem layer {F' : PhaseRF D S G} {a : L.Cover (l.raw F) F'.fam}
   rw [← p.slotKer] at reg r
   obtain ⟨x,q,pin,src,d,on,epi,ker,gen⟩ :=
     r (reg.d_post.symm.trans (p.d_PS hp.toTest B _))
-  refine ⟨x, ⟨x.bundle_tgt, x.eta_tgt.trans pin.tgt, ⟨q,on,epi,ker,gen⟩,
+  refine ⟨x, ⟨x.eta_tgt.trans pin.tgt, ⟨q,on,epi,ker,gen⟩,
     d.trans (h.ready.d_PS hp w l.t), ?_⟩, _, pin.thread src⟩
   intro e
   rw [e, h.ready.rack_box] at pin src

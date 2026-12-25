@@ -30,11 +30,11 @@ private def Pays (f : ℝ → ℝ) (c : ℝ) : Prop :=
     c = a * f a + (∫ x in a..b, f x) - b * f b
 
 private theorem Pays.unique (h : Pays f c) (h' : Pays f d) : c = d := by
-  obtain ⟨_,h,h'⟩ := (Eventually.and h h').exists
-  obtain ⟨_,⟨-,h⟩,-,h'⟩ := (h.and h').exists
+  obtain ⟨_, h, h'⟩ := (Eventually.and h h').exists
+  obtain ⟨_, ⟨-, h⟩, -, h'⟩ := (h.and h').exists
   exact h.trans h'.symm
 
-private theorem Pays.add (hf : Pays f c) (hg : Pays g d) : Pays (f+g) (c+d) := by
+private theorem Pays.add (hf : Pays f c) (hg : Pays g d) : Pays (f + g) (c + d) := by
   unfold Pays at *
   filter_upwards [hf,hg] with a hf hg
   filter_upwards [hf,hg] with b hf hg
@@ -52,26 +52,31 @@ private theorem Pays.smul (hf : Pays f c) (r : ℝ) : Pays (r • f) (r • c) :
   rw [intervalIntegral.integral_const_mul, hf.2]
   ring
 
-private theorem exists_pay :
-    ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c⦄, Pays f c → p f = c := by
-  let S : Submodule ℝ (ℝ → ℝ) :=
-    { carrier := {f | ∃ c, Pays f c}
-      add_mem' := by
-        rintro f g ⟨c,hf⟩ ⟨d,hg⟩
-        exact ⟨_, hf.add hg⟩
-      smul_mem' := by
-        rintro r f ⟨c,hf⟩
-        exact ⟨_, hf.smul r⟩
-      zero_mem' := by
-        refine ⟨0, .of_forall fun _ => .of_forall fun _ => ⟨show IntervalIntegrable
-          (fun _ => (0:ℝ)) _ _ _ from intervalIntegrable_const, ?_⟩⟩
-        simp }
+private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c⦄, Pays f c → p f = c := by
+  let S : Submodule ℝ (ℝ → ℝ) := {
+    carrier := {f | ∃ c, Pays f c}
+    add_mem' := by
+      rintro f g ⟨c, hf⟩ ⟨d, hg⟩
+      exact ⟨_, hf.add hg⟩
+    smul_mem' := by
+      rintro r f ⟨c, hf⟩
+      exact ⟨_, hf.smul r⟩
+    zero_mem' := by
+      refine ⟨
+        0,
+        .of_forall fun _ =>
+          .of_forall fun _ =>
+            ⟨show IntervalIntegrable (fun _ => (0 : ℝ)) _ _ _ from intervalIntegrable_const, ?_⟩
+      ⟩
+      simp
+  }
   choose v hv using show ∀ f : S, ∃ c, Pays f c from fun f => f.property
-  let p0 : S →ₗ[ℝ] ℝ :=
-    { toFun := v
-      map_add' := fun f g => (hv _).unique ((hv f).add (hv g))
-      map_smul' := fun r f => (hv _).unique ((hv f).smul r) }
-  obtain ⟨p,hp⟩ := p0.exists_extend
+  let p0 : S →ₗ[ℝ] ℝ := {
+    toFun := v
+    map_add' := fun f g => (hv _).unique ((hv f).add (hv g))
+    map_smul' := fun r f => (hv _).unique ((hv f).smul r)
+  }
+  obtain ⟨p, hp⟩ := p0.exists_extend
   refine ⟨p, fun f c h => ?_⟩
   let x : S := ⟨f, c, h⟩
   change (p.comp S.subtype) x = c
@@ -99,29 +104,29 @@ theorem pay_mul_const (f : ℝ → ℝ) (c : ℝ) : pay (fun t => f t * c) = pay
 theorem pay_div (f : ℝ → ℝ) (c : ℝ) : pay (fun t => f t / c) = pay f / c := by
   simp only [div_eq_mul_inv, pay_mul_const]
 
-theorem pay_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) :
-    pay (fun t => ∑ i ∈ s, f i t) = ∑ i ∈ s, pay (f i) :=
+theorem pay_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ)
+    : pay (fun t => ∑ i ∈ s, f i t) = ∑ i ∈ s, pay (f i) :=
   (pay_congr (g := ∑ i ∈ s, f i) fun _ => (Finset.sum_apply _ _ _).symm).trans
     (map_sum exists_pay.choose _ _)
 
 variable {a b : ℝ}
 
-theorem integral_congr_Ioc (hab : a ≤ b) (h : EqOn f g (Ioc a b)) :
-    ∫ x in a..b, f x = ∫ x in a..b, g x := by
+theorem integral_congr_Ioc (hab : a ≤ b) (h : EqOn f g (Ioc a b))
+    : ∫ x in a..b, f x = ∫ x in a..b, g x := by
   simp only [intervalIntegral.integral_of_le hab]
   exact setIntegral_congr_fun measurableSet_Ioc h
 
-theorem integral_flat (hab : a ≤ b) (h : EqOn f (fun _ => c) (Ioc a b)) :
-    ∫ x in a..b, f x = (b-a)*c :=
+theorem integral_flat (hab : a ≤ b) (h : EqOn f (fun _ => c) (Ioc a b))
+    : ∫ x in a..b, f x = (b - a) * c :=
   (integral_congr_Ioc hab h).trans (intervalIntegral.integral_const c)
 
-theorem integrable_flat (hab : a ≤ b) (h : EqOn f (fun _ => c) (Ioc a b)) :
-    IntervalIntegrable f volume a b :=
+theorem integrable_flat (hab : a ≤ b) (h : EqOn f (fun _ => c) (Ioc a b))
+    : IntervalIntegrable f volume a b :=
   IntervalIntegrable.congr (by rw [uIoc_of_le hab]; exact h.symm) intervalIntegrable_const
 
-theorem pay_eq (hi : IntervalIntegrable f volume a b)
-    (ha : ∀ t ≤ a, f t = c) (hb : ∀ t, b < t → f t = d) :
-    pay f = a * c + (∫ t in a..b, f t) - b * d := by
+theorem pay_eq
+    (hi : IntervalIntegrable f volume a b) (ha : ∀ t ≤ a, f t = c) (hb : ∀ t, b < t → f t = d)
+    : pay f = a * c + (∫ t in a..b, f t) - b * d := by
   apply exists_pay.choose_spec
   unfold Pays
   filter_upwards [eventually_le_atBot a] with x hx
@@ -132,28 +137,30 @@ theorem pay_eq (hi : IntervalIntegrable f volume a b)
   have i2 := integrable_flat hy.le h2
   refine ⟨i1.trans (hi.trans i2), ?_⟩
   rw [← intervalIntegral.integral_add_adjacent_intervals i1 (hi.trans i2),
-    ← intervalIntegral.integral_add_adjacent_intervals hi i2,
-    integral_flat hx h1, integral_flat hy.le h2, ha _ hx, hb _ hy]
+    ← intervalIntegral.integral_add_adjacent_intervals hi i2, integral_flat hx h1,
+    integral_flat hy.le h2, ha _ hx, hb _ hy]
   ring
 
-@[simp] theorem pay_const (c : ℝ) : pay (fun _ => c) = 0 := by
+@[simp]
+theorem pay_const (c : ℝ) : pay (fun _ => c) = 0 := by
   rw [pay_eq (a := 0) (b := 0) intervalIntegrable_const (fun _ _ => rfl) (fun _ _ => rfl)]
   simp
 
-@[simp] theorem pay_le_ite (a c : ℝ) : pay (fun t => if t ≤ a then c else 0) = a * c := by
+@[simp]
+theorem pay_le_ite (a c : ℝ) : pay (fun t => if t ≤ a then c else 0) = a * c := by
   rw [pay_eq (a := a) (b := a) (c := c) (d := 0) IntervalIntegrable.refl
-    (fun _ h => ite_eq_left h) (fun _ h => ite_eq_right h.not_ge)]
+    (fun _ h => ite_eq_left h)
+    (fun _ h => ite_eq_right h.not_ge)]
   simp
 
-theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGrid s f)
-    (k : α → ℝ) :
-    pay (fun t => k (f t)) = ∑ t ∈ s, t * (k (f t) - k (after f t)) := by
-  obtain ⟨b,hb⟩ := hf.stepped.has_atTop
+theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGrid s f) (k : α → ℝ)
+    : pay (fun t => k (f t)) = ∑ t ∈ s, t * (k (f t) - k (after f t)) := by
+  obtain ⟨b, hb⟩ := hf.stepped.has_atTop
   rw [pay_congr (hf.expand hb k), pay_add, pay_const, zero_add, pay_sum]
   simp only [pay_le_ite]
 
 theorem Stepped.ii (hf : Stepped f) : IntervalIntegrable f volume a b := by
-  obtain ⟨c,hc⟩ := hf.has_atTop
+  obtain ⟨c, hc⟩ := hf.has_atTop
   let g (t : ℝ) := (Iic t).indicator (fun _ => f t - after f t)
   have h : f = (fun _ => c) + ∑ t ∈ jumps f, g t := by
     funext x
@@ -166,56 +173,60 @@ theorem Stepped.ii (hf : Stepped f) : IntervalIntegrable f volume a b := by
   exact intervalIntegrable_iff.mpr (Integrable.indicator
     (intervalIntegrable_iff.mp intervalIntegrable_const) measurableSet_Iic)
 
-theorem pay_compact (hi : ∀ a b, IntervalIntegrable f volume a b)
-    (h₁ : ∀ᶠ t in atBot, f t = 0) (h₂ : ∀ᶠ t in atTop, f t = 0) :
-    Integrable f ∧ pay f = ∫ t, f t := by
-  obtain ⟨x,hx⟩ := eventually_atBot.mp h₁
-  obtain ⟨y,hy⟩ := eventually_atTop.mp (h₂.and (eventually_ge_atTop x))
+theorem pay_compact
+    (hi : ∀ a b, IntervalIntegrable f volume a b) (h₁ : ∀ᶠ t in atBot, f t = 0)
+    (h₂ : ∀ᶠ t in atTop, f t = 0)
+    : Integrable f ∧ pay f = ∫ t, f t := by
+  obtain ⟨x, hx⟩ := eventually_atBot.mp h₁
+  obtain ⟨y, hy⟩ := eventually_atTop.mp (h₂.and (eventually_ge_atTop x))
   have hxy := (hy y le_rfl).2
   have h (t : ℝ) (ht : t ∉ Ioc x y) : f t = 0 := by
     rcases le_or_gt t x with h | h
     · exact hx _ h
-    · exact (hy t (le_of_not_ge (fun h' => ht ⟨h,h'⟩))).1
+    · exact (hy t (le_of_not_ge (fun h' => ht ⟨h, h'⟩))).1
   constructor
   · have e : (Ioc x y).indicator f = f := by
       ext t
       by_cases ht : t ∈ Ioc x y <;> simp [ht, h]
     rw [← e]
     exact (integrable_indicator_iff measurableSet_Ioc).mpr (hi x y).1
-  · rw [pay_eq (hi x y) hx (fun t ht => (hy t ht.le).1),
-      intervalIntegral.integral_of_le hxy, setIntegral_eq_integral_of_forall_compl_eq_zero h]
+  · rw [pay_eq (hi x y) hx (fun t ht => (hy t ht.le).1), intervalIntegral.integral_of_le hxy,
+      setIntegral_eq_integral_of_forall_compl_eq_zero h]
     ring
 
-theorem pay_nonneg (hi : ∀ a b, IntervalIntegrable f volume a b)
-    (h₁ : ∀ᶠ t in atBot, f t = 0) (h₂ : ∀ᶠ t in atTop, f t = 0)
-    (h : ∀ t, 0 ≤ f t) : 0 ≤ pay f :=
+theorem pay_nonneg
+    (hi : ∀ a b, IntervalIntegrable f volume a b) (h₁ : ∀ᶠ t in atBot, f t = 0)
+    (h₂ : ∀ᶠ t in atTop, f t = 0) (h : ∀ t, 0 ≤ f t)
+    : 0 ≤ pay f :=
   (integral_nonneg h).trans_eq (pay_compact hi h₁ h₂).2.symm
 
-theorem pay_le (hf : ∀ a b, IntervalIntegrable f volume a b)
-    (hg : ∀ a b, IntervalIntegrable g volume a b)
-    (h₁ : ∀ᶠ t in atBot, f t = g t) (h₂ : ∀ᶠ t in atTop, f t = g t)
-    (h : ∀ t, f t ≤ g t) : pay f ≤ pay g := by
+theorem pay_le
+    (hf : ∀ a b, IntervalIntegrable f volume a b) (hg : ∀ a b, IntervalIntegrable g volume a b)
+    (h₁ : ∀ᶠ t in atBot, f t = g t) (h₂ : ∀ᶠ t in atTop, f t = g t) (h : ∀ t, f t ≤ g t)
+    : pay f ≤ pay g := by
   rw [← sub_nonneg, ← pay_sub]
-  exact pay_nonneg (fun _ _ => (hg _ _).sub (hf _ _))
-    (h₁.mono fun _ e => sub_eq_zero.mpr e.symm)
-    (h₂.mono fun _ e => sub_eq_zero.mpr e.symm)
+  exact pay_nonneg
+    (fun _ _ => (hg _ _).sub (hf _ _))
+    (h₁.mono fun _ e => sub_eq_zero.mpr e.symm) (h₂.mono fun _ e => sub_eq_zero.mpr e.symm)
     (fun _ => sub_nonneg.mpr (h _))
 
-theorem Stepped.pay_integral (hf : Stepped f)
-    (h₁ : ∀ᶠ t in atBot, f t = 0) (h₂ : ∀ᶠ t in atTop, f t = 0) :
-    pay f = ∫ t, f t := (pay_compact (fun _ _ => hf.ii) h₁ h₂).2
+theorem Stepped.pay_integral
+    (hf : Stepped f) (h₁ : ∀ᶠ t in atBot, f t = 0) (h₂ : ∀ᶠ t in atTop, f t = 0)
+    : pay f = ∫ t, f t :=
+  (pay_compact (fun _ _ => hf.ii) h₁ h₂).2
 
-theorem Stepped.pay_le (hf : Stepped f) (hg : Stepped g)
-    (h₁ : ∀ᶠ t in atBot, f t = g t) (h₂ : ∀ᶠ t in atTop, f t = g t)
-    (h : ∀ t, f t ≤ g t) : pay f ≤ pay g :=
+theorem Stepped.pay_le
+    (hf : Stepped f) (hg : Stepped g) (h₁ : ∀ᶠ t in atBot, f t = g t)
+    (h₂ : ∀ᶠ t in atTop, f t = g t) (h : ∀ t, f t ≤ g t)
+    : pay f ≤ pay g :=
   OAI.NumberTheory.BSD.RADCOM.C14.pay_le (fun _ _ => hf.ii) (fun _ _ => hg.ii) h₁ h₂ h
 
-theorem Stepped.pay_shift (hf : Stepped f)
-    (h₁ : ∀ᶠ t in atBot, f t = c) (h₂ : ∀ᶠ t in atTop, f t = d) (r : ℝ) :
-    pay (fun t => f (t-r)) = pay f + r*(c-d) := by
-  obtain ⟨x,hx⟩ := eventually_atBot.mp h₁
-  obtain ⟨y,hy⟩ := eventually_atTop.mp h₂
-  rw [pay_eq (a := x+r) (b := y+r) (c := c) (d := d) (hf.shift r).ii
+theorem Stepped.pay_shift
+    (hf : Stepped f) (h₁ : ∀ᶠ t in atBot, f t = c) (h₂ : ∀ᶠ t in atTop, f t = d) (r : ℝ)
+    : pay (fun t => f (t - r)) = pay f + r * (c - d) := by
+  obtain ⟨x, hx⟩ := eventually_atBot.mp h₁
+  obtain ⟨y, hy⟩ := eventually_atTop.mp h₂
+  rw [pay_eq (a := x + r) (b := y + r) (c := c) (d := d) (hf.shift r).ii
       (fun _ h => hx _ (sub_le_iff_le_add.mpr h))
       (fun _ h => hy _ (le_sub_iff_add_le.mpr h.le)),
     intervalIntegral.integral_comp_sub_right, add_sub_cancel_right, add_sub_cancel_right,

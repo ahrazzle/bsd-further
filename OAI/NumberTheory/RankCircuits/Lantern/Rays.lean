@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lantern.Seed
 public import OAI.NumberTheory.EllipticRank.Oscillator.Terse
@@ -6,11 +7,9 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Terse
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Igneous
 open NSA Growth ScaleSeq
-open scoped Rack
 
 variable {E : EC.Env}
 
@@ -34,7 +33,6 @@ end Igneous
 
 namespace Archive
 open NSA Growth ScaleSeq Igneous Square Ramp Tunnel Arena.Pt Leaf
-open scoped Rack
 
 variable (z : Archive) [z.Printer]
 

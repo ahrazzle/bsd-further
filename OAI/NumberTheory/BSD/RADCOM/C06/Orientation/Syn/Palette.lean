@@ -117,8 +117,9 @@ private lemma identify {κ : Type*} [Deck κ] {P : Page κ} {a : Compass κ}
 
 variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
 local notation "K" => Kind T C
-variable [T.Laws] [Pen.Laws] [UPTheory] [PDClosure] [C.Ab] [C.Tensor]
-  [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
+variable
+  [T.Laws] [Pen.Laws] [UPTheory] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
+  [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
 
 lemma has_mm {a : Compass K} (h : LivePage page a) {q : ℍ} (hq : ‖q‖ = 1) :
     Has a .M .M q := by

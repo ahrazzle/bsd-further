@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Swing
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Reading
@@ -11,16 +12,13 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
 variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
-
-
 
 section
 variable {v : Store S p A} {φ : u.B →ₐ[Cp p] v.B}
@@ -46,7 +44,6 @@ end
 
 lemma chart_zero : chart F x 0 = F.site x := by simp [chart]
 
-
 variable {U : Set F.M} (s : Sat u)
 
 lemma Bound.sat {z} (h : Bound u.r (chart F x) U z) (here : F.site x = r) :
@@ -70,7 +67,6 @@ lemma Splinter.reads (v : View F x r) {y z} (h : Splinter u.r (chart F x) U z y)
   obtain ⟨e,_,p,g⟩ := h.sat s v.here
   exact ⟨e,_,_,p,d.symm,g⟩
 
-
 namespace Sat
 
 lemma Keeps.bound {t z} (plan : Plan U t) (k : s.Keeps F.site x t z)
@@ -82,7 +78,6 @@ lemma Keeps.bound {t z} (plan : Plan U t) (k : s.Keeps F.site x t z)
   obtain ⟨a,h⟩ := h
   exact (hk.and h).mono fun i hi =>
     ⟨⟨a,by rw [chart_zero,here]; exact hi.2⟩,_,plan,hi.1⟩
-
 
 lemma Reads.splinter (v : View F x r) (hU : IsCell U) {z a} (hz : s.Reads v.place z a) :
     ∃ y, s.Reads v.place y ((v.model s).act.e v.base U a) ∧
@@ -102,15 +97,13 @@ lemma Reads.splinter (v : View F x r) (hU : IsCell U) {z a} (hz : s.Reads v.plac
   obtain ⟨w,hw,rfl⟩ := List.mem_map.mp hm
   exact hi' _ (List.mem_toFinset.mpr hw)
 
-
 end Sat
 
 /-! ## Ghost iteration -/
 
 section
 
-variable {A B : Type*} [CommRing A] [CommRing B]
-    [Algebra (Cp p) A] [Algebra (Cp p) B]
+variable {A B : Type*} [CommRing A] [CommRing B] [Algebra (Cp p) A] [Algebra (Cp p) B]
 
 lemma map_diff (φ : A →ₐ[Cp p] B) (g) :
     φ ∘ diff p g = diff p (φ ∘ g) := by
@@ -134,7 +127,6 @@ lemma ghost_D {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
   rw [W.ghost_eq,W.seq_D,W.ghost_eq,W.ghost_eq]
   rfl
 
-
 lemma Sat.reads_diff_iter {q : Place r T} (n : ℕ) (j : ℤ) {g : ℤ → s.R} {a : W p (s.model q).A}
     (h : ∀ i ∈ Set.Icc (j-(n:ℤ)) j, s.Reads q (g i) (W.ghost i a)) :
     s.Reads q ((diff p)^[n] g j) (W.ghost j (W.D^[n] a)) := by
@@ -157,7 +149,6 @@ lemma iter_supp (M : Model S (Cp p)) (F : Frame S) {U} (hU : IsCell U) {a : W p 
   induction n with
   | zero => exact ha
   | succ n ih => rw [Function.iterate_succ_apply']; exact M.D_support F hU ih
-
 
 /-- Transport between jointly readable Witt ghost values. -/
 lemma Sat.notch {y : F.M} {r' : S.Site} (v : View F x r) (w : View F y r')
@@ -184,7 +175,6 @@ lemma Sat.notch {y : F.M} {r' : S.Site} (v : View F x r) (w : View F y r')
   unfold scale
   rw [← mul_add]
   exact mul_le_mul_of_nonneg_left (dom q hq) (W.qpow_pos p j).le
-
 
 namespace View
 variable {α : Type} [Finite α] [Nonempty α] {u : Store S p (α → Cp p)} {s : Sat u}

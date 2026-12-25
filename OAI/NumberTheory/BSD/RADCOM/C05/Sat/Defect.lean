@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Line
 import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 
 /-!
 # Lex defect estimates
@@ -62,9 +61,10 @@ theorem Hom.fork {X Y W Z X' Y' W' Z' : C.Ob} {i j k l i' j' k' l' w : C.Arr}
 monicity at right needed. -/
 theorem Hom.complex (h : Hom P Q x y z) (q : Q.Complex) (m : z.Mono) :
     P.Complex := by
-  obtain ⟨_, _, _, _, _, _⟩ := h
-  obtain ⟨_, _⟩ := q
-  exact ⟨by wt, by chase⟩
+  refine ⟨by wt, ?_⟩
+  rw [← m.ker_comp h.right.src.symm, h.cg, ker_comp h.mid'.tgt,
+    ← map_le_iff_le_comap (by wt), ← im_comp, h.cf, im_comp]
+  exact (Q.f.map_le_im _).trans q.le
 
 def plus (P Q : Line C) : Line C := ⟨P.f ⊞ Q.f, P.g ⊞ Q.g⟩
 
@@ -110,8 +110,9 @@ theorem defect_eq (P : Line C) :
 
 theorem Hom.left_le (h : Hom P Q x y z) (m : x.Mono) : len P.f.ker ≤ len Q.f.ker := by
   rw [← m.len_map (U := P.f.ker) (by wt)]
-  obtain ⟨_, _, _, _, _, _⟩ := h
-  exact len_mono (by chase)
+  apply len_mono
+  rw [map_le_iff_le_comap (by wt), ← ker_comp h.left.tgt, ← h.cf]
+  exact ker_le_ker_comp ..
 
 /-- For a map Q → R between complexes, the loss of length passing to
 the kernel complex at left is at most the loss at middle-kernel plus
@@ -119,9 +120,8 @@ the left-kernel length in R: here computed via images. -/
 theorem Hom.len_im_le (h : Hom Q R x y z) (q : Q.Complex) :
     len x.im ≤ len (y.map Q.g.ker) + len R.f.ker := by
   rw [← len_map_add R.f (U := x.im) (by wt)]
-  obtain ⟨_, _, _, _, _, _⟩ := h
-  obtain ⟨_, _⟩ := q
-  exact add_le_add (len_mono (by chase)) (len_mono inf_le_right)
+  rw [← im_comp, ← h.cf, im_comp]
+  exact add_le_add (len_mono (y.map_mono q.le)) (len_mono inf_le_right)
 
 theorem defect_ker_le (h : Hom P Q x y z) (h' : Hom Q R x' y' z')
     (q : Q.Complex) (r : R.Complex)
@@ -133,8 +133,10 @@ theorem defect_ker_le (h : Hom P Q x y z) (h' : Hom Q R x' y' z')
   have mid : len (y'.map Q.g.ker) + len P.g.ker ≤ len Q.g.ker := by
     refine (add_le_add le_rfl ?_).trans (y'.len_map_add (U := Q.g.ker) (by wt)).le
     rw [← my.len_map (U := P.g.ker) (by wt)]
-    obtain ⟨_, _, _, _, _, _⟩ := h
-    exact len_mono (by chase)
+    apply len_mono
+    refine le_inf ?_ ((y.map_le_im _).trans ey.eq.le)
+    rw [map_le_iff_le_comap (by wt), ← ker_comp h.mid'.tgt, ← h.cg]
+    exact ker_le_ker_comp ..
   rw [defect_eq P, defect_eq Q, defect]
   linarith only [h.left_le mx, h'.len_im_le q, left, mid, len_mono r.le]
 

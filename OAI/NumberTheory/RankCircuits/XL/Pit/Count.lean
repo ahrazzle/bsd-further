@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Pile
 
@@ -96,16 +97,16 @@ lemma thin_bare : Thin p (finrank (F p) M) (Subtype D.Bare) := by
     (fun x y he => z x.property y.property (congrArg Subtype.val he))
 
 /-- Dimension upper bound, by tracing Kummer grades. -/
-theorem count {h : ℕ} (top : Thin p h (Subtype D.Top)) :
-    Thin p (h + 2 * finrank (F p) M) (Subtype D.Fleck) := by
+theorem count {h : ℕ} (top : Thin p h (Subtype D.Top))
+    : Thin p (h + 2 * finrank (F p) M) (Subtype D.Fleck) := by
   rw [two_mul]
   exact D.pay_all D.thin_bare top
 
-theorem count_no_top (h : ∀ z, D.Top z → z = 0) :
-    Thin p (2 * finrank (F p) M) (Subtype D.Fleck) := by
-  have : Subsingleton (Subtype D.Top) := ⟨fun x y =>
-    Subtype.ext ((h _ x.property).trans (h _ y.property).symm)⟩
-  rw [← zero_add (2*_)]
+theorem count_no_top (h : ∀ z, D.Top z → z = 0)
+    : Thin p (2 * finrank (F p) M) (Subtype D.Fleck) := by
+  have : Subsingleton (Subtype D.Top) :=
+    ⟨fun x y => Subtype.ext ((h _ x.property).trans (h _ y.property).symm)⟩
+  rw [← zero_add (2 * _)]
   exact D.count (thin_zero ..)
 
 end Dust

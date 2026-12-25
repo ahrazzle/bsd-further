@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
@@ -11,8 +12,10 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable (W : Coh)
 
-/-- Degree on a bundle in the abstract slope framework. Domain on the
-global cut lattice (regularity includes typing). -/
+/--
+Degree on a bundle in the abstract slope framework. Domain on the
+global cut lattice (regularity includes typing).
+-/
 def D (A : W.C.Ob) : Deg W.G.Cut ℝ := ⟨W.Reg A, W.deg A⟩
 
 @[simp] lemma D_Reg (A : W.C.Ob) : (W.D A).Reg = W.Reg A := rfl
@@ -22,7 +25,7 @@ def slope (A : W.C.Ob) : SLaw := (W.D A).slope
 
 /-- Untilted tensor compatibility on all bundles. Used under `W.Metric`. -/
 class TensorCompat : Prop where
-  mul {A B} : W.Bundle A → W.Bundle B → W.slope (A*B) = W.slope A * W.slope B
+  mul {A B} : W.Bundle A → W.Bundle B → W.slope (A * B) = W.slope A * W.slope B
 
 lemma slope_mul [W.TensorCompat] {A B} (hA : W.Bundle A) (hB : W.Bundle B) :
     W.slope (A*B) = W.slope A * W.slope B :=

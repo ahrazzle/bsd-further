@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Web
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Stacks
@@ -78,25 +79,6 @@ lemma array_inf : ∀ x y : I → Space E A L,
       ((continuous_array I).comp continuous_snd)
   · intro P Q
     simp only [← put_inf, array_put, Obj.stack_inf]
-
-lemma array_sup : ∀ x y : I → Space E A L,
-    array I (fun j => x j ⊔ y j) = array I x ⊔ array I y := by
-  refine extend₂ (denseArray I) (denseArray I) (isClosed_eq ?_ ?_) ?_
-  · exact continuous_pack I (fun j => ((continuous_apply j).comp continuous_fst).sup
-      ((continuous_apply j).comp continuous_snd))
-  · exact ((continuous_array I).comp continuous_fst).sup
-      ((continuous_array I).comp continuous_snd)
-  · intro P Q
-    simp only [← put_sup, array_put, Obj.stack_sup]
-
-lemma array_shift (x : I → Space E A L) (t) :
-    array I (fun j => shift (x j) t) = shift (array I x) t := by
-  revert x
-  refine extend_array I (isClosed_eq ?_ ?_) ?_
-  · exact continuous_pack I (fun j => (continuous_apply j).shift continuous_const)
-  · exact (continuous_array I).shift continuous_const
-  · intro P
-    simp only [← put_lift, array_put, Obj.stack_lift]
 
 lemma array_dist : ∀ x y : I → Space E A L,
     dist (array I x) (array I y) ^ 2 = (∑ j, dist (x j) (y j) ^ 2) / Fintype.card I := by

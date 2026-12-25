@@ -101,29 +101,4 @@ lemma Short.drift_ten {y y' : W B} (hx : Short x x') (hy : Short y y') :
   simpa [drift_ten_l, drift_ten_r] using
     (hx.ten hy).drift_triangle (hx.ten (.refl y)) ((Short.refl x').ten hy)
 
-/-- A centered point with midpoint to the origin. In complete CAT webs
-the second condition is redundant. -/
-structure Radial (x : W A) : Prop where
-  center : Center x
-  short : Short x 0
-
-namespace Radial
-
-lemma ten {y : W B} (hx : Radial x) (hy : Radial y) : Radial (x ⊗ᵍ y) := by
-  have h := hx.short.ten hy.short
-  rw [ten_zero] at h
-  refine ⟨h.center (le_antisymm ?_ (drift_nonneg ..)), h⟩
-  simpa [hx.center.drift_zero, hy.center.drift_zero] using hx.short.drift_ten hy.short
-
-lemma drift_eq_zero (hx : Radial x) (hx' : Radial x') (h : Short x x') :
-    drift x x' = 0 := by
-  refine le_antisymm ((h.drift_triangle hx.short hx'.short.symm).trans ?_) (drift_nonneg ..)
-  rw [drift_comm 0, hx.center.drift_zero, hx'.center.drift_zero, add_zero]
-
-lemma dist_sq_ten (hx : Radial x) (hx' : Radial x') (h : Short x x') (y y' : W B) :
-    dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 :=
-  h.dist_sq_ten_of_drift (hx.drift_eq_zero hx' h) y y'
-
-end Radial
-
 end OAI.NumberTheory.HeckeWeil.G

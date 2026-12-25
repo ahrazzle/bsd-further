@@ -11,15 +11,12 @@ public import OAI.NumberTheory.RankCircuits.MW.Kite.Split
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Square Square.Curve
 open scoped Square.CastFees
 
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Stage
@@ -27,8 +24,6 @@ open Tariff
 open scoped Bounds
 
 variable {z : Station} (S : Stage z)
-variable [PlaceAPI]
-variable [SQ.Passage]
 
 
 open Desk
@@ -36,8 +31,6 @@ open Desk
 /-- Normalized height on the corrected bundle. -/
 def invoice (F : S.V.Flag) :=
   -(S.D.mult * F.lift (fun U => (S.k.body S.s 0).d U))
-
-@[legal] theorem legal_invoice : Legal S.invoice := by unfold invoice; legal
 
 theorem invoice_eq (F) : S.invoice F = S.base.cost F := by
   unfold invoice Label.cost

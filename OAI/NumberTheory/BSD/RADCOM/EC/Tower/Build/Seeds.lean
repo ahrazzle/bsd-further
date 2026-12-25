@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.BridgeAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.StrictN
@@ -14,22 +15,19 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 
 open CategoryTheory AG AG.Space Filter
 
-abbrev Valid (D : ℕ) (W : HMat ℕ) : Prop :=
-  0 < D ∧ (D ^ 2 • W).Standard True color
+abbrev Valid (D : ℕ) (W : HMat ℕ) : Prop := 0 < D ∧ (D ^ 2 • W).Standard True color
 
 class Seeds (T : Tower) [T.CoreBridge] : Prop where
   valid {D W s} : s ∈ T.level D W → s ≠ 0 → Valid D W
   mem {W s} : s ∈ T.H W ↔ ∀ᶠ D in divFilter, s ∈ T.level D W
   pts_ext {s t : T.A} : (∀ p ∈ T.pts, p s = p t) → s = t
   pull_pts {P : QMat ℕ ℕ} {p} : P.Allowed → p ∈ T.pts → p.comp (T.pull P) ∈ T.pts
-  pull_pull {P Q : QMat ℕ ℕ} (hQ : Q.Allowed) (hP : P.Allowed) (s) :
-    T.pull Q (T.pull P s) = T.pull (P * Q) s
-  sx (i) : T.sx i = T.ofLevel 1 ((2:ℕ) • HMat.diagId {i})
-    ((T.E.axis KB color i).comap ((T.curve i).sx KB))
-  sy (i) : T.sy i = T.ofLevel 1 ((3:ℕ) • HMat.diagId {i})
-    ((T.E.axis KB color i).comap ((T.curve i).sy KB))
-  sz (i) : T.sz i = T.ofLevel 1 (HMat.diagId {i})
-    ((T.E.axis KB color i).comap ((T.curve i).sz KB))
+  pull_pull {P Q : QMat ℕ ℕ} (hQ : Q.Allowed) (hP : P.Allowed) (s)
+    : T.pull Q (T.pull P s) = T.pull (P * Q) s
+  sx (i)
+    : T.sx i
+      = T.ofLevel 1 ((2 : ℕ) • HMat.diagId {i}) ((T.E.axis KB color i).comap ((T.curve i).sx KB))
+  sz (i) : T.sz i = T.ofLevel 1 (HMat.diagId {i}) ((T.E.axis KB color i).comap ((T.curve i).sz KB))
 
 variable {D n : ℕ} {W : HMat ℕ}
 
@@ -62,12 +60,11 @@ lemma Strict.ready (h : T.Strict L) (k : T.Strict M) (e : L.pic = M.pic) :
   h.elim fun _ h => k.elim fun _ k =>
     Line.ready_sub.mpr ⟨h.rigidified.trans k.rigidified.symm, e⟩
 
-lemma Strict.pull [CubeLaw] {B : QMat ℕ ℕ} (h : T.Strict L)
-    (hB : B.Integral True color color) :
+lemma Strict.pull {B : QMat ℕ ℕ} (h : T.Strict L) (hB : B.Integral True color color) :
     T.Strict (L.pull (T.E.lin kbI color color B)) :=
   h.elim fun _ h => ⟨_, h.pull hB⟩
 
-lemma Strict.pull_nsmul [CubeLaw] (h : T.Strict L) (n : ℕ) :
+lemma Strict.pull_nsmul (h : T.Strict L) (n : ℕ) :
     T.Strict (L.pull (n • 𝟙 T.X)) :=
   h.elim fun _ h => ⟨_, h.pull_nsmul n⟩
 

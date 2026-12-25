@@ -10,19 +10,18 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive) [z.Ukulele]
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Hearth Dynamo Harp
 variable [z.Printer]
 
 variable {a : Duet} {p : Permit}
-omit [PlaceAPI] [Rails] [z.Printer] in
+omit [Rails] [z.Printer] in
 lemma FreshPair.away (h : FreshPair p a) {k} (m : k ∈ p.rows) : Away a k :=
   fun i e => h i (e.symm ▸ m)
 
@@ -88,10 +87,8 @@ end OAI.NumberTheory.RankCircuits.Crystal.Deck
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Igneous Square Crystal.Deck
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive)
-variable [PlaceAPI]
 variable {s : Slot} (l : Low s)
 variable {a : Duet} {r : Row}
 include l

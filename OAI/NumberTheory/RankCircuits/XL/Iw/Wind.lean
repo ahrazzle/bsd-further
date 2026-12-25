@@ -13,15 +13,12 @@ open Nat (Primes)
 open Module (End)
 open Auto
 
-variable {p : Primes}
-  {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
-  {ι κ : Type}
+variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {ι κ : Type}
 
 variable (W : Kq p →* End ℤ_[p] H) (J : ι → End ℤ_[p] H)
 
 /-- Three augmentation operators. -/
-def kPieces (i : Fin 3) : End ℤ_[p] H :=
-  W (gen p i) - 1
+def kPieces (i : Fin 3) : End ℤ_[p] H := W (gen p i) - 1
 
 /-- Fixed under congruence subgroup. -/
 def FixedBall (n : ℕ) (x : H) : Prop := ∀ g ∈ ball p n, W g x = x
@@ -32,8 +29,7 @@ structure Spin : Prop where
   center (u : ℤ_[p]ˣ) (x : H) : W (GL2.scalar u) x = x
 
 /-- Add commuting diamond differences. -/
-def gust : Fin 3 ⊕ ι → End ℤ_[p] H :=
-  Sum.elim (kPieces W) (fun i => J i - 1)
+def gust : Fin 3 ⊕ ι → End ℤ_[p] H := Sum.elim (kPieces W) (fun i => J i - 1)
 
 structure Diamonds : Prop where
   pair (i j) : Commute (J i) (J j)
@@ -42,8 +38,7 @@ structure Diamonds : Prop where
 @[simp] lemma gust_inl (i) : gust W J (.inl i) = kPieces W i := rfl
 @[simp] lemma gust_inr (i) : gust W J (.inr i) = J i - 1 := rfl
 
-variable {W J} {n d : ℕ} {x y : H} {M : Submodule ℤ_[p] H}
-  {δ : End ℤ_[p] H}
+variable {W J} {n d : ℕ} {x y : H} {M : Submodule ℤ_[p] H} {δ : End ℤ_[p] H}
 
 lemma FixedBall.mono (hx : FixedBall W n x) {m} (e : n ≤ m) : FixedBall W m x :=
   fun g hg => hx g (ball_anti p e hg)

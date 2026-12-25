@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Interface
@@ -82,11 +83,10 @@ lemma mixture_run (f) : mixture F h f = 𝔼 i, w i * F i f := by
 
 end
 
-variable [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
-  {A : Type*} [MeasurableSpace A] (μ : Measure A)
+variable
+  [MeasurableSpace Ω] [MeasurableSingletonClass Ω] {A : Type*} [MeasurableSpace A] (μ : Measure A)
 
-def ofMap (f : A → Ω) : Read Ω :=
-  ⟨fun x => (μ.map f).real {x}, fun _ => measureReal_nonneg⟩
+def ofMap (f : A → Ω) : Read Ω := ⟨fun x => (μ.map f).real {x}, fun _ => measureReal_nonneg⟩
 
 lemma ofMap_run [IsFiniteMeasure μ] {f : A → Ω} (h : Measurable f) (g) :
     ofMap μ f g = ∫ x, g (f x) ∂μ := by

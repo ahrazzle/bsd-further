@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.AmpDefs
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
@@ -18,46 +19,26 @@ variable {M : Marks d} {B : Pen T W.C} {N : HMat ℕ → W.G.Cut}
 variable {ta tw : ℚ} {ν ρ : ℝ}
 
 /-- Combined hypotheses for amplification. -/
-structure Context (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) (ν ρ : ℝ)
-    (N : HMat ℕ → W.G.Cut) : Prop extends Background M B ta tw ν ρ where
+structure Context (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) (ν ρ : ℝ) (N : HMat ℕ → W.G.Cut) : Prop
+    extends Background M B ta tw ν ρ where
   joint : Joint M B ta tw N
   conservedN : Conserved M ta tw (B.cutDeg N)
 
-lemma Joint.induct [W.Metric] {P : (HMat ℕ → W.G.Cut) → Prop}
-    (full : P B.gen.full)
-    (primary : ∀ X, Primary M B ta tw X → P X)
-    (inf : ∀ X Y, P X → P Y → P (X ⊓ Y))
-    (congr : ∀ X Y, B.dom.EqOn X Y → P X → P Y)
-    (h : Joint M B ta tw N) : P N := by
-  obtain ⟨ι,hι,X,hx,he⟩ := h
-  refine congr _ _ (fun _ hu => (he _ hu).symm) ?_
-  clear he
-  revert X
-  let motive := fun (ι : Type) => ∀ (X : ι → HMat ℕ → W.G.Cut),
-    (∀ i, Primary M B ta tw (X i)) → P (fun u => meets (B.gen.full u) (fun i => X i u))
-  refine Finite.induction_empty_option (P := motive) ?_ ?_ ?_ ι
-  · intro _ _ e ih X hx
-    exact congr _ _ (fun u _ => meets_comp_surjective _ (fun i => X i u) e.surjective)
-      (ih (X ∘ e) (fun _ => hx _))
-  · intro X hx; simpa only [meets_empty] using full
-  · intro _ _ ih X hx
-    refine congr _ _ ?_ (inf _ _ (ih (X ∘ some) (fun _ => hx _)) (primary _ (hx none)))
-    intro u _
-    simp only [Pi.inf_apply, meets_option, Function.comp_apply]
-    rw [inf_comm (B.gen.full u), meets_inf_left, inf_comm]
+lemma Joint.reg (h : Joint M B ta tw N) (bun : B.Bun) : B.RegCut N := by
+  induction h with
+  | full => exact bun.regCut_full
+  | step _ y ih => exact ih.inf y.reg
 
 namespace Context
 
 variable (h : Context M B ta tw ν ρ N)
 include h
 
-lemma reg [W.Metric] : B.RegCut N :=
-  h.joint.induct h.bun.regCut_full (fun _ hp => hp.reg) (fun _ _ => RegCut.inf)
-    (fun _ _ he hx => hx.congr he)
+lemma reg : B.RegCut N := h.joint.reg h.bun
 
-lemma lex [W.Metric] : B.gen.LexCut N :=
-  h.joint.induct B.gen.lexCut_full (fun _ hp => hp.flat.toLexCut)
-    (fun _ _ => LexCut.inf) (fun _ _ he hx => hx.congr fun _ hu => he hu)
+lemma lex : B.gen.LexCut N :=
+  Joint.rec (motive := fun X _ => B.gen.LexCut X) B.gen.lexCut_full
+    (fun _ y ih => ih.inf y.flat.toLexCut) h.joint
 
 lemma ex : B.gen.Ex := h.toEx.gen
 

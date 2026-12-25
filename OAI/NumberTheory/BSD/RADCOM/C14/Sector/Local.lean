@@ -40,9 +40,9 @@ private lemma cyl_sup (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A) (b : W.Bu
   exact fun _ _ => e.bar_rmul_sup hh ⟨a,le_rfl⟩ b
 
 omit [Fintype ι] [BackLocal] [W.Strict] in
-private theorem local_below (u : ∀ i, U i ≤ (v.bred h A).full) :
-    ∀ i, U i ⊛ Z.bar v h i ≤ (v.bred h A).full ⊛ Z.bar v h i :=
-  fun i => rmul_mono (u i) le_rfl
+private theorem local_below (u : ∀ i, U i ≤ (v.bred h A).full)
+    : ∀ i, U i ⊛ Z.bar v h i ≤ (v.bred h A).full ⊛ Z.bar v h i := fun i =>
+  rmul_mono (u i) le_rfl
 
 namespace Frame
 variable {Z}
@@ -90,11 +90,12 @@ lemma d1_lsum (z : Z.Frame v h) (a : W.Bundle A)
   simp only [Charge.d1, z.gap_lsum a u w, z.gap_lsum a w u, add_mul, Finset.sum_add_distrib]
 
 omit [BackAPI] [BackLocal] in
-private theorem eq_of_le {C : Sheet} {q : C.Charge} {X Y Z : C.Cut} (s : q.Strict Z)
-    (hy : Y ≤ Z) (l : X ≤ Y) (e : q Y ≤ q X) : X = Y := by
+private theorem eq_of_le
+    {C : Sheet} {q : C.Charge} {X Y Z : C.Cut}
+    (s : q.Strict Z) (hy : Y ≤ Z) (l : X ≤ Y) (e : q Y ≤ q X)
+    : X = Y := by
   by_contra h
   exact (s (l.trans hy) hy (l.lt_of_ne h)).not_ge e
-
 
 lemma lsum_const (z : Z.Frame v h) (a : W.Bundle A) {P : W.C.Back.Cut}
     (u : P ≤ (v.bred h A).full) :

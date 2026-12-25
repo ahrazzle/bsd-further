@@ -20,8 +20,7 @@ structure Bill (μ : Measure ℝ) (f : ℝ → ℝ) (a : ℝ) : Prop where
   bound : ∫ x, f x ∂μ ≤ a
 
 /-- Bound on moment-generating function at slope `t`. -/
-def Moment (μ : Measure ℝ) (t c : ℝ) : Prop :=
-  Bill μ (fun x => exp (t*x)) (exp c)
+def Moment (μ : Measure ℝ) (t c : ℝ) : Prop := Bill μ (fun x => exp (t * x)) (exp c)
 
 variable {μ ν : Measure ℝ} {a b : ℝ}
 

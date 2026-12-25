@@ -44,10 +44,6 @@ instance : (s : CombStage W Ps) → s.S.Tensor
   | gen => W.gTensor
   | loc .. => inferInstanceAs W.C.Tensor
 
-instance : (s : CombStage W Ps) → s.S.Ab
-  | gen => W.gAb
-  | loc .. => inferInstanceAs W.C.Ab
-
 instance : (s : CombStage W Ps) → s.S.Rectangle
   | gen => W.gRectangle
   | loc .. => inferInstanceAs W.C.Rectangle

@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.View
-public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Game
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.CellGame
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Cylinder
+import OAI.NumberTheory.BSD.RADCOM.C06.Split.GameFinish
 
 /-!
 # Coupled views
@@ -195,17 +196,17 @@ lemma cross_mixed (h : d.l.domain.Sees P x) (k : d.r.domain.Sees Q y) (n) :
 variable [W.Metric] [W.TensorCompat]
   [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MetrizableSpace G] [BorelSpace G]
 
-lemma coupled (play : o.Play) (v : d.Base) (hF : ∀ n, MeasurableSet (F n))
+public theorem coupled (v : d.Base) (hF : ∀ n, MeasurableSet (F n))
     {p : Scale} (hp : ∀ n, p.mass n = o.game.prob d (F n)) :
     (d.leftSight F).Coupled (d.rightSight F) (d.l.B * d.r.B) (d.cap F) p where
   cap n := v.integral.reg _
   left := left_good v.toValid v.slopeL
   right := right_good v.toValid v.slopeR
   law {P Q x x' y y'} h h' hx k k' hy n := by
-    obtain ⟨valid, scale⟩ := play.pad v.toValid h.1 k.1
+    obtain ⟨valid, scale⟩ := v.toValid.root.play.pad v.toValid h.1 k.1
     have m := (o.game.matches_prob d).smul _ scale
     rw [hp]
-    have target := play.region v.max valid m h.2 h'.2 hx k.2 k'.2 hy (hF n)
+    have target := v.toValid.root.play.region v.max valid m h.2 h'.2 hx k.2 k'.2 hy (hF n)
     simp only [pad_l, pad_r, Shore.pad_B] at target
     refine Eq.trans ?_ target
     have b : Box ((d.pad P Q).l.B * (d.pad P Q).r.B) (x*y' ⊔ x'*y) (x'*y') :=
@@ -216,8 +217,5 @@ lemma coupled (play : o.Play) (v : d.Base) (hF : ∀ n, MeasurableSet (F n))
       Arr.map_sup, cross_mixed h k' n, cross_mixed h' k n, cross_mixed h' k' n]
 
 end Duel
-
-public theorem viewTheory [GameTheory] : ViewTheory where
-  coupled v _ hF _ hp := Duel.coupled (GameTheory.play v.toValid.root) v hF hp
 
 end OAI.NumberTheory.BSD.RADCOM.Split

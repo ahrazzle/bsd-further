@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Channel
@@ -12,7 +13,8 @@ open Spectrum NumberField
 
 namespace Radio
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
   {S : Scene} {p : Nat.Primes} {α : Type} [Finite α]
   (u : Radio K S p α)
 
@@ -21,17 +23,17 @@ variable [PrismAPI] (v : FinEmb K p)
 def tags (n : ℕ) : u.Channel where
   I := W.branch v 0 ^ n
   stable F U _ x hx := by
-    obtain ⟨P,_⟩ := PrismAPI.fine v 0 1 one_pos
-    obtain ⟨y,rfl⟩ := (P.mem_branch_self ⟨0,le_rfl⟩ n x).mp hx
-    apply (P.mem_branch_self ⟨0,le_rfl⟩ n _).mpr
-    rw [← map_pow,P.overMap_eq,u.w.M.oe_scalar_mul]
+    obtain ⟨P, _⟩ := PrismAPI.fine v 0 1 one_pos
+    obtain ⟨y, rfl⟩ := (P.mem_branch_self ⟨0, le_rfl⟩ n x).mp hx
+    apply (P.mem_branch_self ⟨0, le_rfl⟩ n _).mpr
+    rw [← map_pow, P.overMap_eq, u.w.M.oe_scalar_mul]
     exact dvd_mul_right ..
   sat m hm x hx := by
-    obtain ⟨P,_⟩ := PrismAPI.fine v 0 1 one_pos
-    apply (P.mem_branch_self ⟨0,le_rfl⟩ n _).mpr
+    obtain ⟨P, _⟩ := PrismAPI.fine v 0 1 one_pos
+    apply (P.mem_branch_self ⟨0, le_rfl⟩ n _).mpr
     refine P.beta_cancel _ m (by rw [map_natCast]; exact_mod_cast hm.ne') n x ?_
     rw [map_natCast, ← nsmul_eq_mul]
-    exact (P.mem_branch_self ⟨0,le_rfl⟩ n _).mp hx
+    exact (P.mem_branch_self ⟨0, le_rfl⟩ n _).mp hx
 
 lemma tag_free (x) : (u.tags v 0).port x :=
   (u.tags v 0).full (show W.branch v 0 ^ 0 = _ by simp) x
@@ -45,8 +47,7 @@ def tagTrack : u.R.Track where
 
 /-- Tagging throughout an open band. -/
 def Tagged (b : Band) (n : ℕ) (x : α → 𝓞 K) :=
-  ∀ o : u.R.Point, b.a < o.r → o.r < b.b →
-    (u.tagTrack v).port n o.r (o.e (u.hear x))
+  ∀ o : u.R.Point, b.a < o.r → o.r < b.b → (u.tagTrack v).port n o.r (o.e (u.hear x))
 
 lemma tagged_iff (b : Band) (n : ℕ) (x : α → 𝓞 K) :
     u.Tagged v b n x ↔

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Display
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
@@ -15,9 +16,8 @@ open scoped RealInnerProductSpace
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Complete]
 variable {σ : Type} [Finite σ]
 variable {W : C.Ob} {w : Quat W σ} {d : w.Display} {β : Beta}
-variable {I J K : Type}
-  [Fintype I] [DecidableEq I] [Nonempty I]
-  [Fintype J] [DecidableEq J] [Nonempty J]
+variable
+  {I J K : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype J] [DecidableEq J] [Nonempty J]
   [Fintype K] [DecidableEq K] [Nonempty K]
 
 abbrev law (d : w.Display) (x : QCol (I × σ)) := ((d.one I).h x).slope
@@ -45,11 +45,14 @@ namespace Base
 variable (hb : d.Base) (hf : d.Fit β)
 include hb hf
 
-lemma cyl (e : J ⊕ K ≃ I) :
-    d.HasCylinder e (W.word J).oneCol (W.word I).oneCol ∧
-      ∀ A, ∃ B, d.HasCylinder e A B ∧ Nat.card B.I = Nat.card A.I := by
-  obtain ⟨h₁,h₂⟩ := hb.cylinder e hf.mass_one (hf.fit _).top
-  exact ⟨h₁, fun A => (h₂ A).imp fun _ => And.symm⟩
+lemma cyl (e : J ⊕ K ≃ I) (A : (W.word J).Col) :
+    ∃ B, d.HasCylinder e A B ∧ Nat.card B.I = Nat.card A.I :=
+  hb.cylinder e hf.mass_one (hf.fit _).top A
+
+lemma cyl_one (e : J ⊕ K ≃ I) :
+    ∃ B, d.HasCylinder e (W.word J).oneCol B ∧ Nat.card B.I = 1 := by
+  obtain ⟨B, h, hc⟩ := hb.cyl hf e (W.word J).oneCol
+  exact ⟨B, h, by simpa [Sheet.Ob.oneCol] using hc⟩
 
 lemma law_mass (x : QCol (I × σ)) : (d.law x).mass = 1 :=
   ((hb.base _).full x).mass.trans hf.mass_one
@@ -75,10 +78,10 @@ lemma letter_ms_le (x : QCol σ) :
 lemma law_split (e : J ⊕ K ≃ I) (x : I → QCol σ) :
     d.law (combine x) =
       d.law (combine fun j => x (e (.inl j))) * d.law (combine fun k => x (e (.inr k))) := by
-  obtain ⟨f, hf⟩ := (hb.cyl hf e).1
+  obtain ⟨B, ⟨f, hf⟩, hB⟩ := hb.cyl_one hf e
   have h := hf.horizontal (p := Pens.empty) (fun i => i.elim) (fun i => i.elim) (combine x)
   rw [Pens.map_empty, Deg.penalize_empty, Deg.penalize_empty] at h
-  rw [law, h]
+  rw [law, ← hb.slope_one B hB, h]
   unfold law
   congr 3 <;> ext1 <;> simp
 

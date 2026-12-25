@@ -14,11 +14,9 @@ namespace QMat
 
 variable {ι κ γ : Type}
 
-def rowsScale (s : Set ι) (r : ℚ) (A : QMat ι κ) : QMat ι κ :=
-  A.rowsOn sᶜ + r • A.rowsOn s
+def rowsScale (s : Set ι) (r : ℚ) (A : QMat ι κ) : QMat ι κ := A.rowsOn sᶜ + r • A.rowsOn s
 
-def colsScale (t : Set κ) (r : ℚ) (A : QMat ι κ) : QMat ι κ :=
-  A.colsOn tᶜ + r • A.colsOn t
+def colsScale (t : Set κ) (r : ℚ) (A : QMat ι κ) : QMat ι κ := A.colsOn tᶜ + r • A.colsOn t
 
 variable (s : Set ι) (t : Set κ) (u : Set γ) (r : ℚ) (A : QMat ι κ) (B : QMat κ γ)
 
@@ -29,8 +27,8 @@ theorem colsScale_mul : (A * B).colsScale u r = A * B.colsScale u r := by
   simp only [colsScale, colsOn_mul, mul_add, ← Rat.cast_smul_eq_qsmul ℝ, mul_smul]
 
 theorem mul_rowsScale : A * B.rowsScale t r = A.colsScale t r * B := by
-  simp only [rowsScale, colsScale, mul_add, add_mul, ← Rat.cast_smul_eq_qsmul ℝ,
-    mul_smul, smul_mul, mul_rowsOn]
+  simp only [rowsScale, colsScale, mul_add, add_mul, ← Rat.cast_smul_eq_qsmul ℝ, mul_smul, smul_mul,
+    mul_rowsOn]
 
 theorem adj_rowsScale : (A.rowsScale s r).adj = A.adj.colsScale s r := by
   simp only [rowsScale, colsScale, ← Rat.cast_smul_eq_qsmul ℝ, adj_add, adj_smul, adj_rowsOn]
@@ -38,13 +36,13 @@ theorem adj_rowsScale : (A.rowsScale s r).adj = A.adj.colsScale s r := by
 theorem adj_colsScale : (A.colsScale t r).adj = A.adj.rowsScale t r := by
   simp only [rowsScale, colsScale, ← Rat.cast_smul_eq_qsmul ℝ, adj_add, adj_smul, adj_colsOn]
 
-theorem rowsScale_apply (i j) [Decidable (i ∈ s)] :
-    A.rowsScale s r i j = (if i ∈ s then r else 1) • A i j := by
+theorem rowsScale_apply (i j) [Decidable (i ∈ s)]
+    : A.rowsScale s r i j = (if i ∈ s then r else 1) • A i j := by
   classical
   by_cases h : i ∈ s <;> simp [rowsScale, rowsOn_apply, h]
 
-theorem colsScale_apply (i j) [Decidable (j ∈ t)] :
-    A.colsScale t r i j = (if j ∈ t then r else 1) • A i j := by
+theorem colsScale_apply (i j) [Decidable (j ∈ t)]
+    : A.colsScale t r i j = (if j ∈ t then r else 1) • A i j := by
   classical
   by_cases h : j ∈ t <;> simp [colsScale, colsOn_apply, h]
 
@@ -54,31 +52,26 @@ namespace HMat
 variable {ι : Type}
 
 def scale (u : Set ι) (r : ℚ) (A : HMat ι) : HMat ι :=
-  A.onSet uᶜ + r • (A - A.onSet uᶜ - A.onSet u) + r^2 • A.onSet u
+  A.onSet uᶜ + r • (A - A.onSet uᶜ - A.onSet u) + r ^ 2 • A.onSet u
 
 section
 variable (u : Set ι) (r : ℚ) (A B : HMat ι)
 
-theorem scale_apply (i j) [Decidable (i ∈ u)] [Decidable (j ∈ u)] :
-    A.scale u r i j =
-      (((if i ∈ u then r else 1) * (if j ∈ u then r else 1)) : ℚ) • A i j := by
+theorem scale_apply (i j) [Decidable (i ∈ u)] [Decidable (j ∈ u)]
+    : A.scale u r i j = (((if i ∈ u then r else 1) * (if j ∈ u then r else 1)) : ℚ) • A i j := by
   classical
-  by_cases hi : i ∈ u <;> by_cases hj : j ∈ u <;>
-    simp [scale, onSet_apply, hi, hj, pow_two]
+  by_cases hi : i ∈ u <;> by_cases hj : j ∈ u <;> simp [scale, onSet_apply, hi, hj, pow_two]
 
-theorem mat_scale :
-    (A.scale u r).mat = (A.mat.colsScale u r).rowsScale u r := by
+theorem mat_scale : (A.scale u r).mat = (A.mat.colsScale u r).rowsScale u r := by
   classical
   exact QMat.ext fun _ _ => by
     rw [scale_apply, QMat.rowsScale_apply, QMat.colsScale_apply, smul_smul]
 
-theorem scale_sq {κ : Type} (X : QMat κ ι) :
-    X.sq.scale u r = (X.colsScale u r).sq := by
+theorem scale_sq {κ : Type} (X : QMat κ ι) : X.sq.scale u r = (X.colsScale u r).sq := by
   apply ext
   rw [mat_scale, mat_sq, mat_sq, QMat.colsScale_mul, QMat.rowsScale_mul, QMat.adj_colsScale]
 
-theorem quad_scale (x : QCol ι) :
-    (A.scale u r).quad x = A.quad (x.rowsScale u r) := by
+theorem quad_scale (x : QCol ι) : (A.scale u r).quad x = A.quad (x.rowsScale u r) := by
   rw [quad, quad, mat_scale, QMat.adj_rowsScale, QMat.mul_rowsScale, QMat.mul_rowsScale,
     QMat.colsScale_mul]
 
@@ -87,15 +80,17 @@ theorem scale_mono : Monotone (scale u r) := by
   rw [quad_scale, quad_scale]
   exact h _
 
-@[simp] theorem scale_zero_eq_onSet : A.scale u 0 = A.onSet uᶜ := by simp [scale]
+@[simp]
+theorem scale_zero_eq_onSet : A.scale u 0 = A.onSet uᶜ := by simp [scale]
 
-@[simp] theorem scale_one : A.scale u 1 = A := by simp [scale]; abel
+@[simp]
+theorem scale_one : A.scale u 1 = A := by simp [scale]; abel
 
-theorem scale_add : (A+B).scale u r = A.scale u r + B.scale u r := by
+theorem scale_add : (A + B).scale u r = A.scale u r + B.scale u r := by
   classical
   exact ext_apply fun _ _ => by simp only [mat_add, QMat.add_apply, scale_apply, smul_add]
 
-theorem scale_scale (z : ℚ) : (A.scale u r).scale u z = A.scale u (z*r) := by
+theorem scale_scale (z : ℚ) : (A.scale u r).scale u z = A.scale u (z * r) := by
   classical
   refine ext_apply fun i j => ?_
   rw [scale_apply, scale_apply, scale_apply, smul_smul]
@@ -122,37 +117,34 @@ theorem On.scale (h : A.On s) (u : Set ι) (r : ℚ) : (A.scale u r).On s := by
 
 theorem On.onSet_eq (h : A.On s) : A.onSet s = A := (onSet_eq_self_coe ..).mpr h
 
-theorem On.onSet_of_subset (h : A.On s) {u : Set ι} (hu : ↑s ⊆ u) :
-    A.onSet u = A := by
+theorem On.onSet_of_subset (h : A.On s) {u : Set ι} (hu : ↑s ⊆ u) : A.onSet u = A := by
   rw [← h.onSet_eq, onSet_onSet, Set.inter_eq_left.mpr hu]
 
-theorem On.onSet_of_disjoint (h : A.On s) {u : Set ι} (hu : Disjoint (s : Set ι) u) :
-    A.onSet u = 0 := by
+theorem On.onSet_of_disjoint (h : A.On s) {u : Set ι} (hu : Disjoint (s : Set ι) u)
+    : A.onSet u = 0 := by
   rw [← h.onSet_eq, onSet_onSet, Set.disjoint_iff_inter_eq_empty.mp hu, onSet_empty]
 
 theorem On.onSet_eq_zero (h : A.On s) (ht : Disjoint s t) : A.onSet t = 0 :=
   h.onSet_of_disjoint (Finset.disjoint_coe.mpr ht)
 
-theorem On.scale_self (h : A.On s) (r : ℚ) : A.scale s r = r^2 • A := by
+theorem On.scale_self (h : A.On s) (r : ℚ) : A.scale s r = r ^ 2 • A := by
   simp [HMat.scale, h.onSet_eq, h.onSet_of_disjoint disjoint_compl_right]
 
-theorem On.scale_disjoint (h : A.On s) (ht : Disjoint s t) (r : ℚ) :
-    A.scale t r = A := by
+theorem On.scale_disjoint (h : A.On s) (ht : Disjoint s t) (r : ℚ) : A.scale t r = A := by
   have hst : (s : Set ι) ⊆ (t : Set ι)ᶜ :=
     Set.subset_compl_iff_disjoint_right.mpr (Finset.disjoint_coe.mpr ht)
   simp [HMat.scale, h.onSet_of_subset hst, h.onSet_eq_zero ht]
 
 variable [DecidableEq ι]
 
-theorem On.onSet_compl (h : A.On (s ∪ t)) (hst : Disjoint s t) :
-    A.onSet (t : Set ι)ᶜ = A.onSet s := by
+theorem On.onSet_compl (h : A.On (s ∪ t)) (hst : Disjoint s t)
+    : A.onSet (t : Set ι)ᶜ = A.onSet s := by
   rw [← h.onSet_eq, onSet_onSet, onSet_onSet, Finset.coe_union, Set.union_inter_cancel_left,
     Set.union_inter_distrib_right, Set.inter_compl_self, Set.union_empty,
     Set.inter_eq_left.mpr (Set.subset_compl_iff_disjoint_right.mpr (Finset.disjoint_coe.mpr hst))]
 
-theorem On.scale_eq (h : A.On (s ∪ t)) (hst : Disjoint s t) (r : ℚ) :
-    A.scale t r =
-      A.onSet s + r • (A - A.onSet s - A.onSet t) + r^2 • A.onSet t := by
+theorem On.scale_eq (h : A.On (s ∪ t)) (hst : Disjoint s t) (r : ℚ)
+    : A.scale t r = A.onSet s + r • (A - A.onSet s - A.onSet t) + r ^ 2 • A.onSet t := by
   rw [HMat.scale, h.onSet_compl hst]
 
 end HMat

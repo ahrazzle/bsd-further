@@ -41,17 +41,13 @@ scoped instance (priority := low) : TopologicalLattice L where
   continuous_inf := by
     apply LipschitzWith.continuous (K := 1 + 1)
     apply LipschitzWith.uncurry
-    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by
-        simpa [DistRank.eq] using d1_inf_right_le x y z
-    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by
-        simpa [DistRank.eq] using d1_inf_left_le z x y
+    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by simpa [DistRank.eq] using d1_inf_right_le x y z
+    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by simpa [DistRank.eq] using d1_inf_left_le z x y
   continuous_sup := by
     apply LipschitzWith.continuous (K := 1 + 1)
     apply LipschitzWith.uncurry
-    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by
-        simpa [DistRank.eq] using d1_sup_right_le x y z
-    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by
-        simpa [DistRank.eq] using d1_sup_left_le z x y
+    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by simpa [DistRank.eq] using d1_sup_right_le x y z
+    · exact fun z ↦ .of_dist_le_mul fun x y ↦ by simpa [DistRank.eq] using d1_sup_left_le z x y
 
 end
 
@@ -59,9 +55,10 @@ variable {L : Type*} [ValLat L] [MetricSpace L] [DistRank L]
 
 scoped instance (priority := low) : SortMetric L := rankSortMetric L DistRank.eq
 scoped instance (priority := low) : OrderClosedTopology L := SortMetric.closed
-scoped instance (priority := low) : Strict L := ⟨fun {x y} h ↦ by
-  rw [← sub_pos, ← d1_of_le h.le, ← DistRank.eq]
-  exact dist_pos.mpr h.ne⟩
+scoped instance (priority := low) : Strict L :=
+  ⟨fun {x y} h ↦ by
+    rw [← sub_pos, ← d1_of_le h.le, ← DistRank.eq]
+    exact dist_pos.mpr h.ne⟩
 
 end DistRank
 
@@ -76,8 +73,7 @@ variable [Lattice L]
 structure Sortable (D : Deg L ℝ) : Prop extends D.Feasible where
   sup {x y} : D.Reg x → D.Reg y → D.Reg (x ⊔ y)
   inf {x y} : D.Reg x → D.Reg y → D.Reg (x ⊓ y)
-  supermod {x y} : D.Reg x → D.Reg y →
-    D.deg x + D.deg y ≤ D.deg (x ⊓ y) + D.deg (x ⊔ y)
+  supermod {x y} : D.Reg x → D.Reg y → D.deg x + D.deg y ≤ D.deg (x ⊓ y) + D.deg (x ⊔ y)
 
 variable [TopologicalSpace L]
 
@@ -312,11 +308,9 @@ end Deg
 class IicComplete (L : Type*) [Preorder L] [UniformSpace L] : Prop where
   complete (u : L) : IsComplete (Iic u)
 
-instance {L : Type*} [RankLat L] : IicComplete L :=
-  ⟨fun _ ↦ isClosed_Iic.isComplete⟩
+instance {L : Type*} [RankLat L] : IicComplete L := ⟨fun _ ↦ isClosed_Iic.isComplete⟩
 
-instance {C : Sheet} [C.Length] [C.Complete] : IicComplete C.Cut :=
-  ⟨Sheet.Cut.isComplete_Iic⟩
+instance {C : Sheet} [C.Length] [C.Complete] : IicComplete C.Cut := ⟨Sheet.Cut.isComplete_Iic⟩
 
 namespace IicComplete
 variable {L ι : Type*}

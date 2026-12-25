@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Beam
@@ -43,8 +44,6 @@ lemma surjective_cxCV : Function.Surjective cxCV :=
   Duo.map_diag ..
 @[simp] lemma cxCV_rat (g) : cxCV (Duo.rat cyclC g) = Duo.rat cyclHat g :=
   Duo.map_rat ..
-@[simp] lemma cxCV_incl (g) : cxCV (Duo.incl cyclC g) = Duo.incl cyclHat g :=
-  Duo.map_incl ..
 
 lemma surjective_cyclC : Function.Surjective cyclC :=
   surjective_cyclHat.comp surjective_resC
@@ -67,33 +66,29 @@ lemma breath_mul (a b : CX) :
 
 variable [Weighted]
 
-def companionAux (a : CX) : X →+* X :=
-  (beamAct (breath a)).comp (diagAct a.base)
+def companionAux (a : CX) : X →+* X := (beamAct (breath a)).comp (diagAct a.base)
 
 def companionTrue : CX →* (X →+* X) where
   toFun := companionAux
-  map_one' := RingHom.ext fun x => by
-    simp [companionAux, breath, diagAct_one, beam_one]
-  map_mul' a b := RingHom.ext fun x => by
-    change beamAct (breath (a*b)) (diagAct (a.base*b.base) x) =
-      beamAct (breath a) (diagAct a.base (beamAct (breath b) (diagAct b.base x)))
-    rw [diag_beam _ _ (fun n _ => cyclC_res n _) (breath_dpos b),
-      breath_mul, diagAct_mul,
-      beam_mul (breath_dpos a) ((twistA_dpos ..).trans (breath_dpos b))]
+  map_one' := RingHom.ext fun x => by simp [companionAux, breath, diagAct_one, beam_one]
+  map_mul' a b :=
+    RingHom.ext fun x => by
+      change beamAct (breath (a * b)) (diagAct (a.base * b.base) x)
+        = beamAct (breath a) (diagAct a.base (beamAct (breath b) (diagAct b.base x)))
+      rw [diag_beam _ _ (fun n _ => cyclC_res n _) (breath_dpos b), breath_mul, diagAct_mul,
+        beam_mul (breath_dpos a) ((twistA_dpos ..).trans (breath_dpos b))]
 
 end FieldChart
 
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic FieldChart
 
 open scoped Classical in
-def companion : CX →* (X →+* X) :=
-  stopDelta (if _ : Weighted then companionTrue else 1)
+def companion : CX →* (X →+* X) := stopDelta (if _ : Weighted then companionTrue else 1)
 
 instance : MulSemiringAction CX X where
   smul a x := companion a x
   one_smul x := show companion 1 x = x by rw [map_one]; rfl
-  mul_smul a b x := show companion (a*b) x = companion a (companion b x) by
-    rw [map_mul]; rfl
+  mul_smul a b x := show companion (a * b) x = companion a (companion b x) by rw [map_mul]; rfl
   smul_zero a := map_zero (companion a)
   smul_one a := map_one (companion a)
   smul_add a := map_add (companion a)

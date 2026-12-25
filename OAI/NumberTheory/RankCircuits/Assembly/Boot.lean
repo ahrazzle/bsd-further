@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,14 +13,10 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
 open ScaleSeq
-
-omit [PlaceAPI]
 
 private theorem tiny_slot (a b t : ℝˢ) (ha : 0 < a)
     (hb : b ≺ 1) (hp : 0 < b) (ht : 0 < t) :

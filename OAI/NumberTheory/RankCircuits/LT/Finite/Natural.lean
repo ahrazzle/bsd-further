@@ -9,13 +9,13 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 open XL Auto
-open Filter Topology
 
 namespace Spot
 open GL2 Amp
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {p : Nat.Primes} {v : Spot K (some p)}
+variable
+  {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
+  {p : Nat.Primes} {v : Spot K (some p)}
 
 section
 variable {w : Spot L (some p)} (f : K →+* L) (h : w.under f = v) (e : v.deg = w.deg)
@@ -23,8 +23,9 @@ variable {w : Spot L (some p)} (f : K →+* L) (h : w.under f = v) (e : v.deg = 
 lemma map_pi : mapU f h v.pi = w.pi := by ext; simp
 
 section
-variable (ρ : GL2 (Ade K) →* GL2 (Ade L)) (c : Continuous ρ)
-    (k : ∀ x, ρ (v.place.postG x) = w.place.postG (mapG f h x))
+variable
+  (ρ : GL2 (Ade K) →* GL2 (Ade L))
+  (c : Continuous ρ) (k : ∀ x, ρ (v.place.postG x) = w.place.postG (mapG f h x))
 
 include k in
 private lemma diag_nat : ρ (diagA v.P) = diagA w.P := by

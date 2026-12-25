@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Defs
@@ -44,8 +45,7 @@ end Pair
 lemma pair (x : Target b) (h : i ∈ x.p.s) : x.Pair i (x.p.j i) :=
   ⟨h,rfl⟩
 
-abbrev capAt (x : Target b) (a : HMat ℕ) (i : ℕ) :=
-  cap (a.diagonal i) (a.diagonal (x.p.j i))
+abbrev capAt (x : Target b) (a : HMat ℕ) (i : ℕ) := cap (a.diagonal i) (a.diagonal (x.p.j i))
 
 lemma dom (x : Target b) : x.F.dom = x.tail := by
   change x.ev.tail (b.v.y ∪ x.z) b.B x.p = _
@@ -57,7 +57,6 @@ include ha
 
 lemma tail : a ∈ x.tail := ha.legal.mem_tail ha.dp
 lemma mem : a ∈ x.F.dom := x.dom.symm ▸ ha.tail
-
 
 lemma mono {d : HMat ℕ} (dp : d.DP x.axes) (h : a ≤ d) : x.Spot d :=
   ⟨dp, (x.ev_valid.pdOpen_legal x.valid.union).upper ha.dp.toPD ha.legal dp.toPD h⟩

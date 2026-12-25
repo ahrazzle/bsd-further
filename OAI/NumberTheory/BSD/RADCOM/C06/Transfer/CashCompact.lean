@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Seed
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.State
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateLimit
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.CostUP
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.ActionLength
@@ -65,25 +67,29 @@ private theorem cost_limit {E : Curve} {C : Controls E}
   rw [← hm.cost_eq (uv.map L.F) ((h.state_valid hd).play M) hi, eq]
   exact fits.tendsto t
 
-public theorem cashCompact : CashCompact where
-  compact := by
-    intro W _ P _ E M C c H hc ι U _ x hx hb
-    choose d hd e using hx
-    obtain ⟨L,h⟩ := H U (arrows M)
-    have adm : Admissible C U d (fun _ => Set.univ) := by
-      refine ⟨hd, fun _ => .of_forall fun _ => trivial, ?_⟩
-      intro s r hr
-      obtain ⟨t,ht⟩ := hc.bdd hb hr
-      refine ⟨t, ht.mono fun i hi => ?_⟩
-      rw [← e] at hi
-      exact hi
-    refine ⟨_, ⟨_, h.state_valid adm, rfl⟩, ?_⟩
-    intro j t ht
-    have ht' : ∀ᶠ i in U, (d i).cash M j ≤ t :=
-      ht.mono fun i hi => by rw [e]; exact hi
-    cases j with
-    | price s r hr => exact (h.result (adm.controlled s)).price hr ht'
-    | pp p => exact le_of_tendsto (cost_limit adm h p) ht'
-    | dummy => exact ht'.exists.choose_spec
+/-- A countable family of control prices ensures compactness of attainable cash vectors. -/
+public theorem cashCompact {E : Curve} (M : Meter W) {C : Controls E} (H : Facility W P C) :
+    ∃ (K : Type) (_ : Countable K) (c : K → CashIdx E M.Q),
+      Optimization.Compact c (attainable W P E M) := by
+  have : ∀ s, Countable (C.tests s) := fun s => (C.countable s).to_subtype
+  refine ⟨Σ s, C.tests s, inferInstance,
+    fun p => .price p.1 p.2 (C.valid p.2.property), ?_⟩
+  intro ι U _ x hx hb
+  choose d hd e using hx
+  obtain ⟨L, h⟩ := H U (arrows M)
+  have adm : Admissible C U d (fun _ => Set.univ) := by
+    refine ⟨hd, fun _ => .of_forall fun _ => trivial, ?_⟩
+    intro s r hr
+    obtain ⟨t, ht⟩ := hb ⟨s, r, hr⟩
+    refine ⟨t, ht.mono fun i hi => ?_⟩
+    rw [← e] at hi
+    exact hi
+  refine ⟨_, ⟨_, h.state_valid adm, rfl⟩, ?_⟩
+  intro j t ht
+  have ht' : ∀ᶠ i in U, (d i).cash M j ≤ t :=
+    ht.mono fun i hi => by rw [e]; exact hi
+  cases j with
+  | price s r hr => exact (h.result (adm.controlled s)).price hr ht'
+  | pp p => exact le_of_tendsto (cost_limit adm h p) ht'
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

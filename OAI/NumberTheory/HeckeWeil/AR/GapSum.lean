@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
-public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
 
 /-!
 # Gaps of sums. Rank additivity defects.
@@ -68,15 +67,10 @@ lemma len_sum (s : Finset α) (x : α → L) :
   simpa [gap_eq] using gap_sup_sum s x ⊥
 
 /-- Directness defect. -/
-def redundancy (s : Finset α) (x : α → L) :=
-  (∑ i ∈ s, len (x i)) - len (s.sup x)
+def redundancy (s : Finset α) (x : α → L) := (∑ i ∈ s, len (x i)) - len (s.sup x)
 
 lemma redundancy_nonneg (s : Finset α) (x : α → L) : 0 ≤ redundancy s x :=
   sub_nonneg.mpr (len_sum ..)
-
-lemma len_sum_eq (s : Finset α) (x : α → L) :
-    len (s.sup x) = (∑ i ∈ s, len (x i)) - redundancy s x :=
-  (sub_sub_cancel _ _).symm
 
 variable {s t : Finset α} {x y : α → L}
 
@@ -104,12 +98,6 @@ namespace Nominal
 
 variable {w : α → ℝ} {e : ℝ} (h : Nominal s x w e)
 include h
-
-lemma span : |len (s.sup x) - ∑ i ∈ s, w i| ≤ e := by
-  rw [len_sum_eq, sub_right_comm, ← Finset.sum_sub_distrib]
-  refine le_trans (abs_sub _ _) ?_
-  rw [abs_of_nonneg (redundancy_nonneg ..)]
-  exact le_trans (add_le_add (Finset.abs_sum_le_sum_abs ..) le_rfl) h
 
 end Nominal
 

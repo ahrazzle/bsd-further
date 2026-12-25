@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Skein
@@ -11,19 +12,20 @@ open Nat (Primes)
 open XL Gal North Seed Filter
 
 /-- Algebraic alphabet for possible traces. -/
-def alphabet : Set ℂ :=
-  {2, -2, 0, 1, -1} ∪ {y | y^2 = -2}
+def alphabet : Set ℂ := {2, -2, 0, 1, -1} ∪ {y | y^2 = -2}
 
 namespace Oct
 
 variable (o : Oct)
 
-/-- Reply at a good place, local trace `y`; Frobenius `g`,
-central Satake parameter `d`. -/
+/--
+Reply at a good place, local trace `y`; Frobenius `g`,
+central Satake parameter `d`.
+-/
 structure Reply (g : GQ) (d y : ℂ) : Prop where
   raw : g ∈ o.quats → y = o.tr g
-  cube : g ∈ inside → g ∉ o.quats → y ^ 3 - 3*y = o.tr (g^3)
-  square : g ∉ inside → y ^ 2 - 2*d = o.tr (g^2)
+  cube : g ∈ inside → g ∉ o.quats → y ^ 3 - 3 * y = o.tr (g ^ 3)
+  square : g ∉ inside → y ^ 2 - 2 * d = o.tr (g ^ 2)
 
 variable {o} {g : GQ} {y : ℂ}
 

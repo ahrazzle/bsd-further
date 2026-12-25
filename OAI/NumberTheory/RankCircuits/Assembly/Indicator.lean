@@ -7,14 +7,12 @@ public import OAI.NumberTheory.RankCircuits.Flags.Pair
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Sub
 
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
@@ -33,5 +31,3 @@ theorem indicator_tr (u : V.Sub) : u.flag.tr = u.dim := by
 
 theorem indicator_pair (u : V.Sub) (X : V.Flag) : u.flag.pair X = X.moment u := by
   rw [Flag.pair,u.indicator_lift _,Flag.moment_bot,sub_zero]
-
-

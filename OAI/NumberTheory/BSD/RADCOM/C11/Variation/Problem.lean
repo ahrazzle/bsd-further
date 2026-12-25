@@ -17,14 +17,11 @@ variable {L : Type*} [RankLat L] {D : Type}
 
 namespace Cell
 
-abbrev vertical (c : Cell L D) (Y : HMat D) (T : F L) :=
-  (c.test Y).charge T 1
+abbrev vertical (c : Cell L D) (Y : HMat D) (T : F L) := (c.test Y).charge T 1
 
-abbrev winner (c : Cell L D) (Y : HMat D) (T : F L) :=
-  (c.vertical Y T).opt
+abbrev winner (c : Cell L D) (Y : HMat D) (T : F L) := (c.vertical Y T).opt
 
-structure Problem (c : Cell L D) (β : Beta) (e : QEuler D) (Y : HMat D)
-    (T : F L) : Prop where
+structure Problem (c : Cell L D) (β : Beta) (e : QEuler D) (Y : HMat D) (T : F L) : Prop where
   base : c.Base
   fit : c.Fit β
   dual : c.Dual β e

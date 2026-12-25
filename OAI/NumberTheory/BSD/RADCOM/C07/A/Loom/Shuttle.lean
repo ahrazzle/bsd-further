@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Extend
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.AxisTest
@@ -42,12 +43,5 @@ structure Weaves (v : Warp W Λ) (z : ℝ → Weft s Λ) (a : ℝ) : Prop where
   shuttle : Shuttle z
   db ⦃c⦄ : RatReal c → 0 < c →
     (v.frame (z c)).DB v.B s.q (v.mass s (z c).obj) a c
-
-class ThreadTheory : Prop where
-  law {W : Coh} [W.Here] [W.TorComplete] {Ps : GoodSet} {s : CombStage W Ps}
-    {Λ : Type*} [Infinite Λ]
-    {v : Warp W Λ} {z : ℝ → Weft s Λ} {a c : ℝ}
-    (h : Weaves v z a) (rc : RatReal c) (hc : 0 < c) :
-    (v.frame (z c)).Law v.B s.q (v.mass s (z c).obj) a c
 
 end OAI.NumberTheory.BSD.RADCOM.Cones

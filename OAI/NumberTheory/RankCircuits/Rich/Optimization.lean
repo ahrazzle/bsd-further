@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Tokens
 public import OAI.NumberTheory.EllipticRank.Oracle.Maximize
@@ -48,9 +49,7 @@ theorem Stocked.max [Testable I] (s : Stocked α) (f : ∀ i, α i → G.R) (hf 
     (hf _ (fun p => r (ifst p)) (by is_internal) _
       (z.rich _ _ (by is_internal) (by is_internal)))
 
-  have lz : Legal z.get := by
-    legal_intro J a ha b hb
-    exact plot_iff_legal.mpr (z.rich _ _ ha.internal hb.internal).legal
+  have lz : Legal z.get := z.legal_get
   refine ⟨fun i => z.get i (t (u i)),by legal,fun i y => ?_⟩
   obtain ⟨v,rfl⟩ := z.surj i y
   have w := h (u i) v

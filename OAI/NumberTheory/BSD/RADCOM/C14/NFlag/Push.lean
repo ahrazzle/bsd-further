@@ -138,9 +138,6 @@ theorem displ (hx : x.host = X) (hy : y.host = X) :
     (φ x).displ (φ y) = x.displ y := by
   rw [q.displ_mul hx hy, ENNReal.ofReal_one, one_smul]
 
-theorem gap (hx : x.host = X) (hy : y.host = X) :
-    (φ x).gap (φ y) = x.gap y := by rw [q.gap_mul hx hy, one_mul]
-
 theorem d₁ (hx : x.host = X) (hy : y.host = X) :
     (φ x).d₁ (φ y) = x.d₁ y := by rw [q.d₁_mul hx hy, one_mul]
 

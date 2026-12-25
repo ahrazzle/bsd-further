@@ -110,14 +110,6 @@ theorem zip_on (hs : S.Good) (ht : T.Good) (f : ι → C.Arr) (s) :
     S.zip T f s :ₒ S.obj s ⟶ T.obj s :=
   (hs.hom_zip ht f).typed s
 
-@[wt] theorem src_zip (hs : S.Good) (ht : T.Good) (f : ι → C.Arr) (s) :
-    (S.zip T f s).src = S.obj s :=
-  (hs.zip_on ht f s).src
-
-@[wt] theorem tgt_zip (hs : S.Good) (ht : T.Good) (f : ι → C.Arr) (s) :
-    (S.zip T f s).tgt = T.obj s :=
-  (hs.zip_on ht f s).tgt
-
 theorem zip_singleton (hs : S.Good) (ht : T.Good) (f : ι → C.Arr) {i : ι}
     (hi : f i :ₒ S.obj {i} ⟶ T.obj {i}) : S.zip T f {i} = f i := by
   rw [zip, dite_eq_left (exists_hom hs ht f)]
@@ -149,8 +141,6 @@ theorem zip_iso (hs : S.Good) (ht : T.Good)
   intro i hi
   rw [hs.zip_singleton ht f (hf i hi)]
   exact h i hi
-
-open scoped Function
 
 end Good
 end

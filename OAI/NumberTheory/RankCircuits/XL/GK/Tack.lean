@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Canvas
@@ -65,15 +66,15 @@ theorem tack : Canvas where
     have : NeZero N := ⟨by omega⟩
     exact hf.val_ring hL v h f
   frac _ _ _ _ q _ hx := by
-    obtain ⟨a,ha,b,hb,la,lb,_,rfl⟩ := fiber_light hx
+    obtain ⟨a, ha, b, hb, la, lb, _, rfl⟩ := fiber_light hx
     rw [map_div₀]
     have h := div_mem (thin ha la q) (thin hb lb q)
-    rw [Subfield.mem_closure_iff,Subring.closure_eq] at h
-    obtain ⟨_,⟨A,rfl⟩,_,⟨B,rfl⟩,e⟩ := h
+    rw [Subfield.mem_closure_iff, Subring.closure_eq] at h
+    obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, e⟩ := h
     rw [← e]
     by_cases zero : B = 0
-    · rw [zero,map_zero,div_zero]
-      exact ⟨0,1,one_ne_zero,by rw [zero_mul,map_zero]⟩
-    exact ⟨A,B,zero,div_mul_cancel₀ _ ((map_ne_zero_iff _ port_inj).mpr zero)⟩
+    · rw [zero, map_zero, div_zero]
+      exact ⟨0, 1, one_ne_zero, by rw [zero_mul, map_zero]⟩
+    exact ⟨A, B, zero, div_mul_cancel₀ _ ((map_ne_zero_iff _ port_inj).mpr zero)⟩
 
 end OAI.NumberTheory.RankCircuits.XL.GK

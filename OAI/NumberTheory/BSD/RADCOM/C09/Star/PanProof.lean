@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 Proof of pan service. Compose diagonal UP links with the return span;
@@ -66,25 +67,11 @@ private lemma rel_map {f} (hf : f :ₒ T ⟶ P) :
     exact (δ.const_arr hf).map hx
   · rwₒ [r.back.g.cut_map, r.roundtrip_eq.g_arr]
 
-private lemma rel_comap {f} (hf : f :ₒ T ⟶ P) :
-    rel r P y Y → rel r T (fun i => f.comap (y i)) ((r.roundtrip.g.arr f).comap Y) := by
-  rintro ⟨a, ha, hx, rfl⟩
-  refine ⟨(r.up.g.arr f).comap a, by wt, ?_, ?_⟩
-  · rwₒ [r.via.g.cut_comap, r.out.g_arr]
-    exact (δ.const_arr hf).comap hx
-  · rwₒ [r.back.g.cut_comap, r.roundtrip_eq.g_arr]
-
 private lemma rel_mono :
     rel r T x X → rel r T y Y → (∀ᶠ i in U, x i ≤ y i) → X ≤ Y := by
   rintro ⟨a, ha, hx, rfl⟩ ⟨b, hb, hy, rfl⟩ h
   apply r.back.g.cut_mono
   exact (r.via.g.cut_le_cut (by wt) ha hb).mp (hx.mono hy h)
-
-private lemma rel_le :
-    rel r T x X → X ≤ (r.roundtrip.g.ob T).full := by
-  rintro ⟨a, ha, _, rfl⟩
-  rw [← r.roundtrip_eq.g_ob]
-  exact r.back.g.cut_le_fullT ha
 
 private lemma rel_len :
     rel r T x X → Tendsto (fun i => OAI.NumberTheory.HeckeWeil.AR.len (x i)) U (𝓝 (OAI.NumberTheory.HeckeWeil.AR.len X)) := by
@@ -149,20 +136,18 @@ private def fromReturn : Pan W U where
   sup := rel_sup r
   mul := rel_mul r
   map := rel_map r
-  comap := rel_comap r
   mono := rel_mono r
-  le := rel_le r
   len := rel_len r
   cheap := rel_cheap r
   spect := rel_spect r
 
 end
 
-public theorem theory [UPTheory] [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}] :
+public theorem theory [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}] :
     Theory where
   exists_pan W _ _ U _ _ h := by
     obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ => W)
-    obtain ⟨δ⟩ := Limit.DiagTheory.nonempty L (fun _ => Strong.id W)
+    let δ := L.diag (fun _ => Strong.id W)
     obtain ⟨_, _, _, _, r, hr⟩ := ReturnTheory.returns L δ h
     exact ⟨fromReturn r, hr⟩
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Expand
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
@@ -23,8 +24,6 @@ lemma mate_mem (h : i ∈ yAxes p) : mate i ∈ zAxes p := by
   obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp h
   simpa
 
-@[simp] lemma pairing_s (p) : (pairing (Λ := Λ) p).s = yAxes p := rfl
-
 @[simp] lemma pairing_j (p) : (pairing (Λ := Λ) p).j = mate := rfl
 
 @[simp] lemma pairing_tag (p) : (pairing (Λ := Λ) p).tag = fun _ g => g := rfl
@@ -37,9 +36,10 @@ lemma pairing_signed [AddCommGroup Λ] (p) : (pairing (Λ := Λ) p).Signed :=
 
 namespace Session
 
-variable {T : Tower} {h : Color} {W : Coh} [W.Coords]
-  {P : GoodSet} [W.RRegular P] {v : VMark T h W P} {K : ℝ}
-  (S : Session v p K)
+variable
+  {T : Tower} {h : Color} {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {v : VMark T h W P} {K : ℝ} (S : Session v p K)
 
 include S
 

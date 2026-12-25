@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Foil
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Price
@@ -21,21 +22,24 @@ open OAI.NumberTheory.RankCircuits Momentum Dusk NumberField Filter
 
 variable {p : Nat.Primes} {F : Type} [Field F] [NumberField F] {Ω Ω' : Type}
 
-/-- Dusk ledger availability attached to one entry `f`.
+/--
+Dusk ledger availability attached to one entry `f`.
 
 `cone`: outside this cone all digit tests are available.
-`band`: here or outside `cone`, all order-`m` branch tests are available. -/
-structure Paid (D : Deck) (σ : F →+* Cp p) (m : ℕ) (cone band : Set Fan.Base)
-    (x : Clock → Ledger D.S p Ω) (f : Ω → 𝓞 F) : Prop where
-  axes (k : ℕ) {h} (i : Licit h)
-    (a : ∀ᵐ q ∂Λ Fan.Base, 0 < h q → q ∉ cone) :
-    Gets horizon x (axes D.frm p 0 f k h)
-  branch {h} (i : Licit h)
-    (a : ∀ᵐ q ∂Λ Fan.Base, 0 < h q → q ∈ cone → q ∈ band) :
-    Gets horizon x (branch D.frm σ 0 f m h)
+`band`: here or outside `cone`, all order-`m` branch tests are available.
+-/
+structure Paid
+    (D : Deck)
+    (σ : F →+* Cp p) (m : ℕ) (cone band : Set Fan.Base) (x : Clock → Ledger D.S p Ω) (f : Ω → 𝓞 F)
+    : Prop where
+  axes (k : ℕ) {h} (i : Licit h) (a : ∀ᵐ q ∂Λ Fan.Base, 0 < h q → q ∉ cone)
+    : Gets horizon x (axes D.frm p 0 f k h)
+  branch {h} (i : Licit h) (a : ∀ᵐ q ∂Λ Fan.Base, 0 < h q → q ∈ cone → q ∈ band)
+    : Gets horizon x (branch D.frm σ 0 f m h)
 
 namespace Paid
-variable {D : Deck} {σ : F →+* Cp p} {m : ℕ} {cone band : Set Fan.Base}
+variable
+  {D : Deck} {σ : F →+* Cp p} {m : ℕ} {cone band : Set Fan.Base}
   {x y : Clock → Ledger D.S p Ω} {f : Ω → 𝓞 F}
 
 lemma more (h : Paid D σ m cone band x f)

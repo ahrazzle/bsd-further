@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Release
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Ramp
@@ -28,8 +29,7 @@ lemma slope_ramp :
     (t.slope a).dil (t.lab r).D = t.ramp a := by
   simp [slope,Stage.ramp,mul_comm _ (t.n : ℝ)]
 
-def run (t : Theater) {r : Shard} (a : Shape (t.g r))
-    (x : t.Ω r → a.Label) : Exact (t.Ω r) :=
+def run (t : Theater) {r : Shard} (a : Shape (t.g r)) (x : t.Ω r → a.Label) : Exact (t.Ω r) :=
   ∑ i, tap (fun u => x u i) (t.rise i.2)
 
 variable (a) (x : t.Ω r → a.Label)

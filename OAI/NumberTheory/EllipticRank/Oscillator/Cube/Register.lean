@@ -8,9 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {m n d i j : ℕˢ}
 
@@ -45,4 +42,3 @@ theorem bake_pad (a : d ≤ full) (b : m ≤ d) {f : ℕˢ → V.Pt} (lf : Legal
   obtain ⟨n,rfl⟩ : ∃ n, d = m+n := by standardize with b; exact ⟨d-m,by omega⟩
   have h : n ≤ full := by standardize with a; omega
   simpa only [bake_const h] using bake_zip a (fun i _ => f i) (by legal)
-

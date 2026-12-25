@@ -18,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 open Sheet Pen Filter Topology
 open scoped Quaternion
 
-set_option maxHeartbeats 60000
 open Eul
 
 def Recipe.geo (r : Recipe) : Geo := ⟨r.x, r.a, r.b, r.hx.trans r.ha.symm⟩
@@ -54,8 +53,7 @@ structure Valid : Prop where
   b : r.b = g.e.b
   unit : g.U.rk = 1
   normalize (n) : (g.P n).rk = Geo.normalize n
-  emb {c n} : (r.slot c n).Good →
-    SubRow (g.part c n * g.P n) g.U (g.embed c n)
+  emb {c n} : (r.slot c n).Good → SubRow (g.part c n * g.P n) g.U (g.embed c n)
 
 namespace Valid
 variable {g} (hg : g.Valid) {c : ℚ} {n : ℕ}
@@ -66,14 +64,15 @@ theorem fine : g.test.Fine := hg.good.fine (.singleton _)
 theorem supp_edge : g.test.supp = g.e.supp := by
   simpa [Gear.test] using hg.good.supp (.singleton g.e)
 
-theorem supp : g.test.supp = {r.a, r.b} := by rw [hg.a,hg.b,hg.supp_edge]; rfl
+theorem supp : g.test.supp = {r.a, r.b} := by rw [hg.a, hg.b, hg.supp_edge]; rfl
 
 theorem mem (hs : (r.slot c n).Good) : (r.slot c n).part ∈ g.test.dom :=
   LinkRay.test_mem hg.good.toValid hg.a hg.b hs.price_pos
 
-theorem push [D.Linear KB] [D.Tensor] [D.Length] (η : C.Map D)
-    [η.Total] [η.PP] [η.Linear KB] [η.Sym] [η.StrictMul] [η.LengthPreserving] :
-    (g.push η).Valid where
+theorem push
+    [D.Linear KB] [D.Tensor] [D.Length]
+    (η : C.Map D) [η.Total] [η.PP] [η.Linear KB] [η.Sym] [η.StrictMul] [η.LengthPreserving]
+    : (g.push η).Valid where
   good := hg.good.pushT η
   a := hg.a
   b := hg.b
@@ -84,12 +83,12 @@ theorem push [D.Linear KB] [D.Tensor] [D.Length] (η : C.Map D)
     rw [η.ob_mulT] at h
     exact h
 
-theorem pair [T.Laws] [C.Rectangle] [C.ProductLength] [C.Biexact]
-    {F H : Pen T C} (hf : F.Fine) (hh : H.Fine) (hj : H.Joint F g.test)
-    (hx : r.x ∈ F.supp) (c n) :
-    (r.slot c n).L.Pair F H (Length.loc C) :=
-  LinkRay.pair_of_joint hg.good.tuned hf.sound_true hh.sound_true hj
-    hx hg.a hg.b r.geo.color
+theorem pair
+    [T.Laws] [C.Rectangle] [C.ProductLength] [C.Biexact]
+    {F H : Pen T C} (hf : F.Fine) (hh : H.Fine) (hj : H.Joint F g.test) (hx : r.x ∈ F.supp)
+    (c n)
+    : (r.slot c n).L.Pair F H (Length.loc C) :=
+  LinkRay.pair_of_joint hg.good.tuned hf.sound_true hh.sound_true hj hx hg.a hg.b r.geo.color
 
 end Valid
 end Gear

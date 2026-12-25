@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.OverWidth
@@ -18,7 +19,6 @@ Tuple points (torsion, or on finitely many axes) also descend.
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
@@ -65,12 +65,12 @@ lemma exists_over_tuple_tors {p : pt KB ⟶ E.powX KB c} (hp : IsOfFinAddOrder p
   have : NeZero n := ⟨hn.ne'⟩
   exact ⟨_, E.over_tuple_gridField c h⟩
 
-lemma exists_over_width [WidthRank] (I : OptI KB) {W : HMat ι}
+lemma exists_over_width (I : OptI KB) {W : HMat ι}
     {s : (E.powX KB c).Fn} (hs : s ∈ (E.width I c W).sects) :
     ∃ F, s.Over F := by
   obtain ⟨S,hS⟩ := W.exists_on
   let f : S → ι := Subtype.val
-  have := WidthRank.finite E I c W
+  have := E.finite_width I c W
   refine Line.exists_over (E.over_width I c (fun _ => le_rfl) W) ?_ hs
   intro t ht ht0
   refine (E.dense_powX_kb c).eq_zero_value ht ?_

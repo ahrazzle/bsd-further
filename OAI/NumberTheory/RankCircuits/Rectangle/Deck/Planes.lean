@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Gust
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 section
 
 variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
@@ -36,10 +36,6 @@ variable (c : A.Chip)
     Rod.pull r X c = (X c).comap (r c) := rfl
 @[lane_reduce] lemma wind_apply (a : A.Wind) :
     a.pen (I := I) c = (a c : c.P.F) • LinearMap.id := rfl
-@[lane_reduce] lemma mul_apply (a b : A.Wind) :
-    Wind.mul a b c = a c * b c := rfl
-@[lane_reduce] lemma inv_apply (a : A.Wind) :
-    Wind.inv a c = (a c)⁻¹ := rfl
 
 -- Use dsimp? unfold gust strips pen.blow even function head.
 attribute [lane_reduce] pointLe earth sea crates gust ballast
@@ -47,7 +43,6 @@ attribute [lane_reduce] pointLe earth sea crates gust ballast
 
 end Atlas
 end
-
 
 namespace Params
 variable [PrismAPI] (z : Params) {p : HPrime}
@@ -72,12 +67,10 @@ lemma crates_formula (j : ℕˢ) :
   simp only [lane_reduce,zpow_natCast]
   rfl
 
-
 lemma sea_formula :
     (z.sea : z.soil p) =
       z.ballast (z.countMaster p) ◃ z.earth ⊔ z.stroke 8 ◃ z.earth := by
   rw [← z.crates_master,z.crates_formula]
-
 
 end Params
 end OAI.NumberTheory.RankCircuits.Square

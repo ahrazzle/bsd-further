@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Glue
 public import OAI.NumberTheory.RankCircuits.Rich.Zone
@@ -8,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {I : NSA.Obj.{3}}
 variable {v : I → C.Obj} {x y : ∀ i, (v i).Flag}
 
@@ -53,8 +53,8 @@ theorem rich_of (s : I → Grain G) (on : ∀ i, (x i).On (s i))
 
 @[rich 100] theorem rich_petit [C.Wealth] (hv : Petit v) (hx : Petit x) :
     Richly x := by
-  small_hoist v x with P r f
-  obtain ⟨s,ls,h⟩ := grains (x := fun j => x (r j)) (by rich)
+  obtain ⟨_,f,v,x,_,_,_,rfl,rfl⟩ := hv.factor₂ hx
+  obtain ⟨s,ls,h⟩ := grains (x := x) (by rich)
   exact rich_of _ (fun i => h (f i)) (by rich)
 
 theorem petit_common (hx : Richly x) (hy : Richly y) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
@@ -56,9 +57,6 @@ def plus (A B : X.Col) : X.Col where
     | .inl i => A.part i
     | .inr i => B.part i
 
-@[simp] lemma plus_total (A B : X.Col) :
-    (A.plus B).total = A.total ⊞ B.total := rfl
-
 end Col
 
 variable (X : G.Ob)
@@ -84,9 +82,6 @@ abbrev columnShell : Shell G where
 @[simp] lemma oneCol_total : X.oneCol.total = X := rfl
 @[simp] lemma oneCol_inc (i) : X.oneCol.inc i = X.id := rfl
 @[simp] lemma oneCol_pr (i) : X.oneCol.pr i = X.id := rfl
-
-@[simp] lemma colsCol_total (ι : Type) [Finite ι] :
-    (X.colsCol ι).total = X.cols ι := rfl
 
 variable {X}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Together
@@ -16,8 +17,9 @@ open Trace
 namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
-variable {K I : Shape P.g} {a : Bundle P.W (K.prod I)} {img : Bool} {n : ℕ}
-    {A : D.Press a img n} {S T : D.Stage}
+variable
+  {K I : Shape P.g} {a : Bundle P.W (K.prod I)} {img : Bool} {n : ℕ}
+  {A : D.Press a img n} {S T : D.Stage}
 
 lemma Press.Fit.produce (h : A.Fit T) (d : A.market.Draft T A.x)
     (has : A.market.wallet.Has ((SlotList.pi fun _ : Fin n => a.slots).prod a.slots)) :

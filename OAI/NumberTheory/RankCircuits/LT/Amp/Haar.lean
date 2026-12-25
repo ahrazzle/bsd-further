@@ -10,9 +10,9 @@ namespace OAI.NumberTheory.RankCircuits.LT.Amp
 open Filter Topology
 
 open scoped Pointwise
-variable {G H : Type*}
-  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+variable
+  {G H : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H] [TopologicalSpace H]
+  [IsTopologicalGroup H]
 variable {A B D : Amp G} {s t : Set G} {f g : G → ℂ} {C C' : ℝ}
 
 open MeasureTheory
@@ -47,8 +47,9 @@ lemma exists_avg_top : ∃ A : Amp G, A.Avg ⊤ := by
   exact ⟨_,avg_prob (Measure.haarMeasure ⊤)⟩
 
 /-- Normalized Haar amplifier (compact groups). -/
-def haar (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] :
-    Amp G := exists_avg_top.choose
+def haar (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+    : Amp G :=
+  exists_avg_top.choose
 
 lemma avg_haar : (haar G).Avg ⊤ := exists_avg_top.choose_spec
 

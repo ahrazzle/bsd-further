@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Surge
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Probe
@@ -38,22 +39,28 @@ lemma distinct {A : Classic.Atlas} (h : A.Everywhere W) :
 variable {M : Type} [AddCommGroup M] [Module ℤ_[p] M] [DistribMulAction GA M]
 variable [DistribMulAction GQ M]
 
-/-- A p-divisible family of Kummer classes, Galois equivariant,
-with bounded principal level. -/
-structure Braid (W : GRep p) (M : Type) [AddCommGroup M] [Module ℤ_[p] M]
-    [DistribMulAction GA M] [DistribMulAction GQ M] where
+/--
+A p-divisible family of Kummer classes, Galois equivariant,
+with bounded principal level.
+-/
+structure Braid
+    (W : GRep p)
+    (M : Type)
+    [AddCommGroup M] [Module ℤ_[p] M] [DistribMulAction GA M] [DistribMulAction GQ M] where
   send : ℕ → Lane p →ₗ[ℤ_[p]] M
-  kill (k v) : (p.val^k : ℕ) • send k v = 0
-  compat (k v) : send k v = p.val • send (k+1) v
+  kill (k v) : (p.val ^ k : ℕ) • send k v = 0
+  compat (k v) : send k v = p.val • send (k + 1) v
   action (g : GQ) (k v) : g • send k v = send k (W.rho g *ᵥ v)
   level : ∃ N, N ≠ 0 ∧ ∀ k v, Fixed (Level.full N) (send k v)
   nonvanish : ∃ k v, send k v ≠ 0
 
 /-- Weak ES relation at q with central operator z on sphericals. -/
-def Puff (p : Nat.Primes) (M : Type) [AddCommGroup M] [Module ℤ_[p] M]
-    [DistribMulAction GA M] [DistribMulAction GQ M] (q : Nat.Primes) (z : GA) : Prop :=
-  ∃ a : ℤ_[p], a ≠ 0 ∧ ∀ x : M, Sph q x →
-    a • (Hec q x - (fr q • x + q.val • z • (fr q)⁻¹ • x)) = 0
+def Puff
+    (p : Nat.Primes) (M : Type)
+    [AddCommGroup M] [Module ℤ_[p] M] [DistribMulAction GA M] [DistribMulAction GQ M]
+    (q : Nat.Primes) (z : GA)
+    : Prop :=
+  ∃ a : ℤ_[p], a ≠ 0 ∧ ∀ x : M, Sph q x → a • (Hec q x - (fr q • x + q.val • z • (fr q)⁻¹ • x)) = 0
 
 namespace Braid
 variable (b : Braid W M) {z : GA}

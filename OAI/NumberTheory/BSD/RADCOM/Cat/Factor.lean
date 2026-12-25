@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Graph
@@ -90,6 +91,22 @@ theorem exists_eq_comp_iff (e : p.Epi) (s : f.src = p.src) :
   · rintro ⟨g,_,rfl⟩; exact ker_le_ker_comp ..
   · intro h; exact ⟨_,by simp,outOf_comp e s h⟩
 end
+
+/-- Factor an arrow through a mono with the same image, by an epi onto its source. -/
+theorem Mono.exists_epi_over (m : g.Mono) (t : f.tgt = g.tgt) (e : f.im = g.im) :
+    ∃ u : C.Arr, u.tgt = g.src ∧ u.Epi ∧ g ⊚ u = f := by
+  obtain ⟨u, h, rfl⟩ := (exists_comp_eq_iff m t).mpr e.le
+  refine ⟨u, h.tgt, ?_, rfl⟩
+  rw [Epi, h.tgt]
+  have hu : u.im ≤ g.src.full := by rw [← h.tgt]; exact u.im_le_full
+  apply (m.map_inj hu le_rfl).mp
+  rw [map_full rfl, ← im_comp, e]
+
+theorem exists_epi_mono_fact [C.Reg] (f : C.Arr) :
+    ∃ u v : C.Arr, u.tgt = v.src ∧ u.Epi ∧ v.Mono ∧ v ⊚ u = f := by
+  obtain ⟨u, tu, e, c⟩ :=
+    (mono_incl f.tgt f.im).exists_epi_over (tgt_incl _ _).symm (im_incl f.im_le_full).symm
+  exact ⟨u, _, tu, e, mono_incl .., c⟩
 
 theorem Iso.comp_inv (i : f.Iso) : f ⊚ f.inv = f.tgt.id :=
   comp_into i.mono rfl (by rw [i.epi.im,im_id])

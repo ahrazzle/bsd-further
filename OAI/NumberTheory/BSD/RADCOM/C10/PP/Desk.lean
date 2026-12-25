@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Pins
@@ -14,7 +15,8 @@ structure Split {J K L : Type} (f : J ↪ L) (g : K ↪ L) : Prop where
   cover : ∀ l, l ∈ Set.range f ∨ l ∈ Set.range g
 
 /-- Pins made up of two parts, on common anchors. -/
-@[ext] structure PinSplit (P R Q : Pins I) [Finite I] where
+@[ext]
+structure PinSplit (P R Q : Pins I) [Finite I] where
   left : PinEmb P Q
   right : PinEmb R Q
   left_anc : left.anc = .refl I
@@ -25,8 +27,8 @@ attribute [simp] PinSplit.left_anc PinSplit.right_anc
 
 /-- All pins on the right. -/
 def PinSplit.all [Finite I] (P : Pins I) : PinSplit (.empty I) P P where
-  left := ⟨.refl _, show Empty ↪ _ from Function.Embedding.ofIsEmpty,
-    QMat.ext fun _ j => Empty.elim j⟩
+  left :=
+    ⟨.refl _, show Empty ↪ _ from Function.Embedding.ofIsEmpty, QMat.ext fun _ j => Empty.elim j⟩
   right := .refl P
   left_anc := rfl
   right_anc := rfl
@@ -46,7 +48,8 @@ attribute [instance] Desk.fin
 namespace Desk
 
 /-- Color-preserving embedding. -/
-@[ext] structure Emb (d d' : Desk) extends PinEmb d.P d'.P where
+@[ext]
+structure Emb (d d' : Desk) extends PinEmb d.P d'.P where
   shade_eq (i) : d'.shade (anc i) = d.shade i
   paint_eq (j) : d'.paint (pin j) = d.paint j
 
@@ -60,14 +63,17 @@ structure Sum (a b d : Desk) where
   pin : Split left.pin right.pin
 
 /-- Isomorphism (not requiring preservation of colors). -/
-@[ext] structure Iso (d d' : Desk) extends PinEmb d.P d'.P where
+@[ext]
+structure Iso (d d' : Desk) extends PinEmb d.P d'.P where
   anc_surj : Function.Surjective anc
   pin_surj : Function.Surjective pin
 
 end Desk
 
-/-- A realization, including placement of displayed anchors and pins.
-No positivity assumed. -/
+/--
+A realization, including placement of displayed anchors and pins.
+No positivity assumed.
+-/
 structure Ctx {ι : Type} (P₀ : Pins ι) [Finite ι] extends Desk where
   incl : PinEmb P₀ P
 
@@ -85,19 +91,20 @@ def restrict (c : Ctx P') (f : PinEmb P P') : Ctx P where
 def colors (c : Ctx P) : P.J ↪ ℕ := c.incl.pin.trans c.paint
 
 /-- No pin has any of these colors. -/
-def Fresh (c : Ctx P) {J : Type} (t : J ↪ ℕ) : Prop :=
-  ∀ j k, c.paint j ≠ t k
+def Fresh (c : Ctx P) {J : Type} (t : J ↪ ℕ) : Prop := ∀ j k, c.paint j ≠ t k
 
 /-- All pins with colors in this set are displayed. -/
-def Uses (c : Ctx P) (S : Finset ℕ) : Prop :=
-  ∀ j, c.paint j ∈ S → j ∈ Set.range c.incl.pin
+def Uses (c : Ctx P) (S : Finset ℕ) : Prop := ∀ j, c.paint j ∈ S → j ∈ Set.range c.incl.pin
 
-@[ext] structure Iso (c c' : Ctx P) extends Desk.Iso c.toDesk c'.toDesk where
+@[ext]
+structure Iso (c c' : Ctx P) extends Desk.Iso c.toDesk c'.toDesk where
   comm : c.incl.trans toPinEmb = c'.incl
 
-/-- The positivity and independence requirements, and displayed covariance value
+/--
+The positivity and independence requirements, and displayed covariance value
 (after all pins installed). The strict-floor condition of `P.Legal X`
-is separate. -/
+is separate.
+-/
 structure Weighs (c : Ctx P) (X : HMat I) : Prop where
   pos : c.P.base.PosDef
   free : c.incl.Free
@@ -105,11 +112,13 @@ structure Weighs (c : Ctx P) (X : HMat I) : Prop where
 
 end Ctx
 
-/-- Installation pair: add the specified pins (only) on the displayed anchors.
+/--
+Installation pair: add the specified pins (only) on the displayed anchors.
 Realized anchors correspond bijectively. Colors preserved literally.
-This does not require any covariance conditions. -/
-structure PinSplit.Pair {R Q : Pins I} (t : PinSplit P R Q)
-    (α : R.J ↪ ℕ) (c : Ctx P) (c' : Ctx Q) extends Desk.Emb c.toDesk c'.toDesk where
+This does not require any covariance conditions.
+-/
+structure PinSplit.Pair {R Q : Pins I} (t : PinSplit P R Q) (α : R.J ↪ ℕ) (c : Ctx P) (c' : Ctx Q)
+    extends Desk.Emb c.toDesk c'.toDesk where
   anc_surj : Function.Surjective anc
   comm : c.incl.trans toPinEmb = t.left.trans c'.incl
   split : Split pin (t.right.pin.trans c'.incl.pin)

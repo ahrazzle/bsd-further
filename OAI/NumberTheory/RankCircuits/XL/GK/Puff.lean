@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Width
@@ -13,8 +14,7 @@ open Analytic Analytic.FieldChart
 open scoped LaurentSeries PowerSeries
 open PowerSeries hiding X
 
-def puff (N : ℕ) [NeZero N] : ℂ⟦X⟧ →+* Series :=
-  (widen N).toRingHom.comp (algebraMap _ (ℂ⸨X⸩))
+def puff (N : ℕ) [NeZero N] : ℂ⟦X⟧ →+* Series := (widen N).toRingHom.comp (algebraMap _ (ℂ⸨X⸩))
 
 variable {N M : ℕ} [NeZero N] [NeZero M]
 
@@ -35,7 +35,6 @@ lemma puff_out (G : ℂ⟦X⟧) {r : ℚ} (h : ¬ ∃ i : ℕ, r = i/N) :
     | ofNat i => exact False.elim (h ⟨i, by simp [expn_apply]⟩)
     | negSucc i => rw [PowerSeries.coeff_coe, ite_eq_left (by omega)]
   · exact widen_out _ hr
-
 
 lemma puff_inj : Function.Injective (puff N) := by
   intro x y h

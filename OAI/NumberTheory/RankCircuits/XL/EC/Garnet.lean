@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.XL.EC.Pearl
 public import OAI.NumberTheory.RankCircuits.XL.EC.Coral
 public import OAI.NumberTheory.RankCircuits.XL.EC.Pool
 import Mathlib.Data.Rat.Cast.Lemmas
+import OAI.NumberTheory.RankCircuits.XL.EC.Shoal
 
 @[expose] public section
 noncomputable section
@@ -19,17 +20,17 @@ namespace Garnet
 variable {K : Type} [Field K] [CharZero K] (G : Gold K)
 include G
 
-lemma isogeny [LowTide] (x y : K) (nx : x ≠ 0)
+lemma isogeny (x y : K) (nx : x ≠ 0)
     (h : y ^ 2 = x * (x+16) * (x+1)) :
     Bank (x - 8 + 16/x) := by
-  rcases LowTide.pool G (x - 8 + 16/x) (y * (1 - 16/x^2)) (by field_simp; kron_ideal [h]) with b|i
+  rcases lowTide G (x - 8 + 16/x) (y * (1 - 16/x^2)) (by field_simp; kron_ideal [h]) with b|i
   · exact b
   · exact (fracture G i (y/x) (by field_simp; kron_ideal [h])).elim
 
 def Petal (u : K) :=
   u = -2 ∨ 2*u = -5 ∨ u^2 = 5 ∨ u^2+5*u+5 = 0
 
-lemma petal [LowTide] (u w : K) (nu : u ≠ 0)
+lemma petal (u w : K) (nu : u ≠ 0)
     (e : w^2 = u^4+2*u^3-u^2+10*u+25) : Petal u := by
   let v := w + u^2+u-1
   have ev : v^2-2*v*(u^2+u-1)-12*(u+2) = 0 := by
@@ -54,7 +55,7 @@ lemma solid (u : K) (p : Petal u) (g : ℚ) (e : (g : K) * u = u^6+10*u^3+5) :
     rw [map_add,map_mul,map_ofNat,map_ofNat] at f
     exfalso; kron_ideal [h,e,t,f]
 
-lemma shaped [LowTide] (g r : ℚ) (hr : r^2 = g^2+12*g+144)
+lemma shaped (g r : ℚ) (hr : r^2 = g^2+12*g+144)
     (u : K) (nu : u ≠ 0) (e : (g : K) * u = u^6+10*u^3+5) : Garnet (g ^ 3) := by
   let m := u^4-u^3+2*u^2+u+1
   have eq : (r*u)^2 = m^2*(u^4+2*u^3-u^2+10*u+25) := by
@@ -74,7 +75,7 @@ lemma shaped [LowTide] (g r : ℚ) (hr : r^2 = g^2+12*g+144)
   · right; norm_num
 
 omit G in
-theorem classify [LowTide] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+theorem classify {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (j : E.j ≠ 0) (rich : Rich E.a₄ E.a₆) (c : Coral E) : Garnet E.j := by
   obtain ⟨g,g3,h⟩ := c.embers
   obtain ⟨r,hr⟩ := h (richNotSquare rich)

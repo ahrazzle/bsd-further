@@ -19,7 +19,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor
 open scoped Classical
 
-open Filter Topology
 open scoped Pointwise
 
 variable {K S S' I X : Type} [Field K]
@@ -103,9 +102,10 @@ lemma balance {k m : ℕ} (hk : 0 < k) (w : Fin (k*m) → ℝ) (b M : ℝ)
 
 section
 
-variable [Fintype I] [Nonempty I] (p : Price K S)
-  (i : S → S') (f : I → S' → S)
-  (hf : ∀ j, Function.LeftInverse (f j) i)
+variable
+  [Fintype I] [Nonempty I]
+  (p : Price K S)
+  (i : S → S') (f : I → S' → S) (hf : ∀ j, Function.LeftInverse (f j) i)
   (t : I → ℝ) (ht : ∀ j, 0 ≤ t j) (hone : ∑ j, t j = 1)
 
 include ht hone in

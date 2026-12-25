@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Make
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Sketch
@@ -12,7 +13,6 @@ any means.
 Auxiliary lemmas to assemble such pieces by finite joins.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
@@ -26,8 +26,7 @@ variable {G I : Type} [AddCommGroup G] {C : ℝ}
 namespace Piece
 
 /-- Finite family of pieces. -/
-def bindAll (s : Finset I) (l : I → Piece p G) : Piece p G :=
-  s.toList.flatMap l
+def bindAll (s : Finset I) (l : I → Piece p G) : Piece p G := s.toList.flatMap l
 
 lemma mem_bindAll {s : Finset I} {l : I → Piece p G} {r} :
     r ∈ bindAll s l ↔ ∃ i ∈ s, r ∈ l i := by simp [bindAll]

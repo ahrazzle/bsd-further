@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Buckle
 public import OAI.NumberTheory.RankCircuits.Flags.Zip
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.Zip
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Growth Obj Swatch
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx ky : Sig G} {C : HX G kx} {D : HX G ky}
   {X : C.Obj} {Y : D.Obj}

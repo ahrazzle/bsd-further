@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -24,7 +23,7 @@ theorem fixedTurn (i) (h : k.Fixed U) :
   have a : (z.ver k.B (u.turn i)).image U ⊆ₐ[k.J] U :=
     h _ (show k.J.Mod (z.price (u.turn i)) by trop only [u.price i])
   have inj := (z.ver_full k.live_B (show z.Cheap (u.turn i) by trop only [u.price i])
-    (Station.Radix.fullPow ..)).1
+    (Station.full_turn ..)).1
   have b := a.eq_of_approx_dim (by rw [inj.dim_image]; trop)
   have c := b.pre (z.ver k.B (u.turn i))
   rw [inj.preimage_image] at c
@@ -35,8 +34,9 @@ theorem restart (i) (h : k.Fixed U) :
   rw [draw_apply,embed,k.source_preimage (u.pass i)]
   exact (u.fixedTurn i h).pre _
 
+
 open Curve.Bundle in
-theorem moderate [Tight] (i) (h : k.Clean C U) :
+theorem moderate (i) (h : k.Clean C U) :
     z.r.Mod ((z.sec (u.v i)).d (u.draw i U)) := by
   let V := k.source (u.v u.n) U
   have arrow : (z.sec (u.v i)).Arrow (z.sec _) (u.embed i) _ := z.sec_arrow (u.pass i)
@@ -71,7 +71,7 @@ variable {p : HPrime} {w : ℝˢ} (u : Scroll k p w)
 include u in
 theorem fwidth : k.Filament w := by trop only [u.pos,u.small]
 
-variable [Tight] {X : k.space.Flag} {A : (z.V w).Flag}
+variable {X : k.space.Flag} {A : (z.V w).Flag}
 
 theorem centerHead (h : k.Pilot w X A) {i} (hi : i < u.n) (t) :
     A.cut t ≡ₐ[k.f] (u.step hi).headGrade (u.draw (i+1) (X.cut t)) := by

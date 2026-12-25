@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Errors
@@ -13,13 +14,11 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 namespace Stage
 
 variable [NumberField K] (s : Stage K)
 
-def tolerance (v : ℝ) (sp : Bool) :=
-  s.L * exp (v + s.margin sp / 2 - 9*s.g)
+def tolerance (v : ℝ) (sp : Bool) := s.L * exp (v + s.margin sp / 2 - 9 * s.g)
 
 lemma tolerant (v sp) : exp (v - 9*s.g) ≤ s.tolerance v sp := by
   unfold tolerance
@@ -76,19 +75,20 @@ lemma cube_mix (k sp) (x r : 𝓞 K) (e : K)
   apply (add_le_add bx ((abs_add_le ..).trans (add_le_add br bz))).trans
   linarith [s.slack (s.v k) sp]
 
-/-- Choose mixer coefficients, simultaneously for a finite response
-vocabulary per token. -/
+/--
+Choose mixer coefficients, simultaneously for a finite response
+vocabulary per token.
+-/
 structure Mixer (answer : s.Call → Finset K) (k : ℕ) where
   coeff : s.Call → K
   repr (a y) : ∑ j, coeff j * s.bit a y j.2 = s.boost a y
-  output (x : 𝓞 K)
-      (hx : ∀ σ : Arch K, ‖σ x‖ ≤ exp (s.L*s.z k + s.B*s.L*(s.g+log s.L)))
-      (a y sp) (e : s.Call → K)
-      (he : ∀ j, e j ∈ answer j ∧ Half (e j))
-      (he' : ∀ j, ‖s.focus j (e j)‖ ≤ exp (s.allowance sp j)) :
-    ∃ z : 𝓞 K,
-      (z : K) = x + 2^(k*s.L)*(s.boost a y + ∑ j, coeff j * e j) ∧
-      Cube (s.v k + s.margin sp) z
+  output
+    (x : 𝓞 K) (hx : ∀ σ : Arch K, ‖σ x‖ ≤ exp (s.L * s.z k + s.B * s.L * (s.g + log s.L)))
+    (a y sp) (e : s.Call → K)
+    (he : ∀ j, e j ∈ answer j ∧ Half (e j)) (he' : ∀ j, ‖s.focus j (e j)‖ ≤ exp (s.allowance sp j))
+    : ∃ z : 𝓞 K,
+      (z : K) = x + 2 ^ (k * s.L) * (s.boost a y + ∑ j, coeff j * e j)
+        ∧ Cube (s.v k + s.margin sp) z
 
 lemma mixers [IsTotallyComplex K] (answer) : ∀ᶠ k in atTop, Nonempty (s.Mixer answer k) := by
   let E := (j : s.Call) → {x : answer j // Half x.val}

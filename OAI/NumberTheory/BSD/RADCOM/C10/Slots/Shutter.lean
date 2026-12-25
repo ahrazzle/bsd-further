@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.AlbumDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Panel
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Row
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
@@ -75,7 +76,7 @@ theorem valid (i) : (a.r i).Valid (a.tgtStack.part i) where
   blank := ((ha.ready 0).choose_spec i).nl
   form := ha.form i
 
-variable [FreeUl U] [Pack.Theory.{0}]
+variable [FreeUl U]
 
 theorem packed (c) : Pack.Stable a.tgtStack (fun i => (a.r i).pack c) (a.shutter.pack c) := by
   rw [shutter_pack]
@@ -91,14 +92,6 @@ private theorem H_zero_shutter :
     (a.shutter.H 0).Same a.shutter.blank :=
   Pack.Same.total _ ha.H_zero (fun i => ((ha.valid i).form (.H 0)).eta)
 
-private theorem V_zero_shutter (z) :
-    a.shutter.V 0 z = a.shutter.blank.tgt := by
-  have he : (fun i => (a.r i).V 0 z) = (fun i => (a.r i).obj .blank) :=
-    funext (fun i => ha.V_zero i z)
-  change D.total a.tgtStack (fun i => (a.r i).V 0 z) = _
-  rw [he]
-  exact (ha.stable .blank).total_eq
-
 private theorem neutral_shutter (c) : D.Neutral (a.shutter.obj c) := by
   let : AdditiveDomain D.Neutral :=
     ⟨D.neutral_zero, Coh.Neutral.plus, fun i h => h.of_iso (by wt) i⟩
@@ -112,7 +105,7 @@ variable {a} (ha : a.Good ext N)
 include ha
 
 omit [Φ.PP] in
-private theorem bulb_ready [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
+private theorem bulb_ready [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
     (he : ExtLaw ext) (j : Φ.Link) : (a.bulb ext j).Ready N where
   ready x := by
     obtain ⟨fee,hfee⟩ := ha.ready x
@@ -129,8 +122,8 @@ private theorem rank [Φ.LengthPreserving]
   exact (Finset.sum_congr rfl fun i _ => ha.weight i).trans a.q.sum_one
 
 /-- Row letter law. -/
-theorem letter [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
-    [Inking] [Φ.Total] [Φ.LengthPreserving]
+theorem letter [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
+    [Φ.Total] [Φ.LengthPreserving]
     (he : ExtLaw ext) (j : Φ.Link) (hj : j.src = g.Cf)
     {col : Collage a.islands} (hc : col.Natural) :
     (a.row ext j col).LetterLaw N where
@@ -143,13 +136,12 @@ theorem letter [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
       exact (ha.stable c).toForm.mul ⟨(ext j).bundle, he.base j⟩
   rk := ha.rank j hj
   H_zero := ha.H_zero_shutter.mul (.refl _)
-  V_zero z := congrArg (· * (ext j).tgt) (ha.V_zero_shutter z)
   ready := ha.bulb_ready he j
   neutral c := by
     change D.Neutral ((a.bulb ext j).obj c)
     rw [bulb_obj]
     exact (ha.neutral_shutter c).mul (he.nl j).neutral
-  natural := Inking.row g t.step.pe hc (a.link*j)
+  natural := Prog.ink_natural t.step.pe hc (a.link * j)
     (by rw [Map.Link.src_mul, hj, link_src]; rfl)
 
 end Good

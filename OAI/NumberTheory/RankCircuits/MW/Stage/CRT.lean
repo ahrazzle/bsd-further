@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.MW
 open NSA Growth HX HX.Obj Square Square.Curve
 open scoped Square.CastFees
 
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Stage
@@ -22,8 +20,6 @@ open Tariff
 open scoped Bounds
 
 variable {z : Station} (S : Stage z)
-variable [PlaceAPI]
-variable [SQ.Passage]
 
 
 abbrev label (D : Tariff z.k) := (S.adel D).tag

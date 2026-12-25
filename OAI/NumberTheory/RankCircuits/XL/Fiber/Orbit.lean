@@ -1,9 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Defs
 public import Mathlib.Algebra.Ring.Action.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Samples
+import Mathlib.Algebra.Polynomial.BigOperators
+import Mathlib.GroupTheory.CosetCover
+import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 @[expose] public section
@@ -133,64 +137,49 @@ lemma quiet_product (h : ((fun g : G => g • x) '' H).Finite) :
     (fun y hy => ⟨k⁻¹ • y, step (H.inv_mem hk) hy, smul_inv_smul k y⟩)
     (fun _ _ => rfl)
 
-/-- Avoidance (at most one forbidden index per condition). -/
-lemma avoid {α ι : Type*} [Infinite α] (t : Finset ι) (p : ι → α → Prop)
-    (h : ∀ i ∈ t, ∀ a b, a ≠ b → ¬p i a → ¬p i b → False) :
-    ∃ a, ∀ i ∈ t, p i a := by
-  have hf : (⋃ i ∈ t, {a | ¬p i a}).Finite :=
-    t.finite_toSet.biUnion fun i hi => Set.Subsingleton.finite fun a ha b hb =>
-      not_ne_iff.mp fun hn => h i hi a b hn ha hb
-  obtain ⟨a,ha⟩ := hf.exists_notMem
-  exact ⟨a,fun i hi => of_not_not fun e => ha (Set.mem_biUnion hi e)⟩
-
 variable [CharZero F]
 
+/-- The points of `R` fixed by one `g` form a subgroup with torsion-free quotient. If these
+subgroups covered `R`, B. H. Neumann's lemma would give one of finite index. -/
 private lemma primitive (h : ∀ g ∈ t, ∃ x ∈ R, g • x ≠ x) :
     ∃ x ∈ R, ∀ g ∈ t, g • x ≠ x := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => exact ⟨0, zero_mem _, by simp⟩
-  | @insert g t _ ih =>
-    obtain ⟨x,hx,s⟩ := ih fun k hk => h k (Finset.mem_insert_of_mem hk)
-    obtain ⟨y,hy,r⟩ := h g (Finset.mem_insert_self ..)
-    obtain ⟨a,ha⟩ := avoid (insert g t) (fun k (a : ℕ) =>
-      k • (x + a • y) ≠ x + a • y) (by
-        intro k hk a b hn ha hb
-        rw [not_ne_iff, smul_add, smul_comm k] at ha hb
-        simp only [nsmul_eq_mul] at ha hb
-        have hh := congrArg₂ (· - ·) ha hb
-        rw [add_sub_add_left_eq_sub, add_sub_add_left_eq_sub,
-          ← sub_mul, ← sub_mul] at hh
-        have hky := mul_left_cancel₀ (sub_ne_zero.mpr (Nat.cast_injective.ne hn)) hh
-        rcases Finset.mem_insert.mp hk with rfl|hk
-        · exact r hky
-        rw [hky] at ha
-        exact s k hk (add_right_cancel ha))
-    exact ⟨x + a • y, add_mem hx (nsmul_mem hy a), ha⟩
+  by_contra! e
+  let f (g : G) : R →ₗ[ℤ] F :=
+    ((DistribSMul.toAddMonoidHom F g - .id F).comp (AddSubgroupClass.subtype R)).toIntLinearMap
+  obtain ⟨g, hg, hi⟩ := Submodule.exists_finiteIndex_of_cover (s := t) (p := fun g => (f g).ker)
+    (Set.eq_univ_of_forall fun x => by
+      obtain ⟨g, hg, hx⟩ := e x x.property
+      exact Set.mem_biUnion hg (sub_eq_zero.mpr hx))
+  obtain ⟨x, hx, hn⟩ := h g hg
+  obtain ⟨n, hp, -, hz⟩ := AddSubgroup.exists_nsmul_mem_of_index_ne_zero hi.index_ne_zero ⟨x, hx⟩
+  change f g (n • ⟨x, hx⟩) = 0 at hz
+  rw [map_nsmul, smul_eq_zero] at hz
+  exact hn (sub_eq_zero.mp (hz.resolve_left hp.ne'))
 
+private def boxRing (h : Box S) : Subring F where
+  carrier := S
+  zero_mem' := zero_mem _
+  one_mem' := h.one_mem
+  add_mem' := add_mem
+  neg_mem' := neg_mem
+  mul_mem' := h.mul_mem
+
+open Polynomial in
 omit [CharZero F] in
+/-- Coefficients of the monic polynomial over `S` with the given roots. -/
 private lemma expand (h : Box S) {α : Type*} (s : Finset α) (x : α → F)
     (hx : ∀ i ∈ s, x i ∈ S) :
     ∃ c : Fin (s.card + 1) → F, (∀ j, c j ∈ S) ∧
       ∀ a : F, ∑ j, a ^ j.val * c j = ∏ i ∈ s, (a - x i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨fun _ => 1, fun _ => h.one_mem, by simp⟩
-  | @insert i s hi ih =>
-    rw [Finset.card_insert_of_notMem hi]
-    obtain ⟨c,hc,e⟩ := ih (fun _ h' => hx _ (Finset.mem_insert_of_mem h'))
-    let l : Fin (s.card + 1 + 1) → F := Fin.cons 0 c
-    let r : Fin (s.card + 1 + 1) → F := Fin.snoc c 0
-    refine ⟨fun j => l j - r j * x i, ?_, fun a => ?_⟩
-    · intro j
-      refine sub_mem ?_ (h.mul_mem ?_ (hx i (by simp)))
-      · cases j using Fin.cases <;> simp [l,hc]
-      · cases j using Fin.lastCases <;> simp [r,hc]
-    rw [Finset.prod_insert hi]
-    simp only [mul_sub, ← mul_assoc, Finset.sum_sub_distrib, ← Finset.sum_mul]
-    rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc (fun j => a^j.val * r j)]
-    simp [l,r,pow_succ',mul_assoc,← Finset.mul_sum,e]
-    rw [sub_mul, mul_comm _ (x i)]
+  let p : (boxRing h)[X] := ∏ i ∈ s.attach, (X - C ⟨x i, hx i i.property⟩)
+  have hp : p.natDegree < s.card + 1 := by simp [p, natDegree_finsetProd_X_sub_C_eq_card]
+  refine ⟨fun j => p.coeff j, fun j => (p.coeff j).property, fun a => ?_⟩
+  have e := eval₂_eq_sum_range' (boxRing h).subtype hp a
+  rw [Finset.sum_range] at e
+  simp only [mul_comm (a ^ _)]
+  refine e.symm.trans ?_
+  rw [eval₂_finsetProd, ← Finset.prod_attach s]
+  simp
 
 private lemma inlay (ht : Tab H R t) (hr : Stays H R) (hs : Box S)
     (hm : Over S R) (hg : Stays H S)
@@ -267,39 +256,19 @@ lemma Rolls.small (h : Rolls H R) (hr : Stays H R) (hb : Box R) :
   obtain ⟨_,hc,rfl⟩ := hv x hx
   exact sum_mem fun i _ => Span.mul_mem (hc i) (mem_hull (Finset.mem_image_of_mem v (Finset.mem_univ i)))
 
-private lemma short {n d : ℕ} (hd : d < n) {A : Type*} [CommRing A] [Nontrivial A]
-    (a : Fin n → Fin d → A) :
-    ∃ c : Fin n → A, (∃ i, c i ≠ 0) ∧ ∀ j, ∑ i, c i * a i j = 0 := by
-  let p : (Fin n → A) →ₗ[A] Fin d → A :=
-    { toFun := fun x j => ∑ i, x i * a i j
-      map_add' := fun x y => by ext; simp [add_mul, Finset.sum_add_distrib]
-      map_smul' := fun _ _ => by ext; simp [mul_assoc, Finset.mul_sum] }
-  have : ¬ Function.Injective p :=
-    fun h => hd.not_ge (StrongRankCondition.le_of_fin_injective p h)
-  obtain ⟨x,y,e,hn⟩ := Function.not_injective_iff.mp this
-  refine ⟨x - y, ?_, fun j => congrFun (show p (x-y) = 0 by rw [map_sub,e,sub_self]) j⟩
-  by_contra! h
-  exact hn (sub_eq_zero.mp (funext h))
-
 lemma Tab.dependent (ht : Tab H R t) (hr : Stays H R) (hb : Box R)
     {n : ℕ} (hn : t.card < n) (f : Fin n → F) (hf : ∀ i, f i ∈ R) :
     ∃ c : Fin n → F, (∀ i, c i ∈ hush H R) ∧ (∃ i, c i ≠ 0) ∧ ∑ i, c i * f i = 0 := by
   obtain ⟨v,hv⟩ := ht.spanning hr hb
   choose a ha e using fun i => hv _ (hf i)
-  let A : Subring F :=
-    { carrier := hush H R
-      zero_mem' := zero_mem _
-      one_mem' := (box_hush H hb).one_mem
-      add_mem' := add_mem
-      neg_mem' := neg_mem
-      mul_mem' := (box_hush H hb).mul_mem }
-  obtain ⟨c, ⟨i,hn'⟩, hc⟩ := short hn fun i j => (⟨a i j, ha i j⟩ : A)
+  let A := boxRing (box_hush H hb)
+  obtain ⟨c, hc, i, hn'⟩ := Fintype.not_linearIndependent_iff.mp
+    fun h : LinearIndependent A fun i j => (⟨a i j, ha i j⟩ : A) =>
+      hn.not_ge (by simpa using h.fintype_card_le_finrank)
   refine ⟨fun i => (c i : F), fun i => (c i).property,
     ⟨i, fun E => hn' (Subtype.ext E)⟩, ?_⟩
   have z (j) : ∑ i, (c i : F) * a i j = 0 := by
-    have u := congrArg A.subtype (hc j)
-    rw [map_sum,map_zero] at u
-    exact u
+    simpa using congrArg A.subtype (congrFun hc j)
   simp_rw [← e, Finset.mul_sum, ← mul_assoc]
   rw [Finset.sum_comm]
   simp [← Finset.sum_mul,z]

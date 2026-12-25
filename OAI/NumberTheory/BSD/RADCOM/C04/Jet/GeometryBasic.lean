@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
@@ -13,9 +14,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open Set Tape First OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter Topology
 
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} {w : ℝ} {A B : Box} {C D : Set T.Color} {P Q : Labels T E ι}
-    {U V : Event ι} {b : ι → ℝ}
+variable
+  {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
+  {p : Page T E ι} {w : ℝ} {A B : Box} {C D : Set T.Color} {P Q : Labels T E ι} {U V : Event ι}
+  {b : ι → ℝ}
 
 namespace Page.Geometry
 
@@ -192,8 +194,7 @@ end Page.Geometry
 
 namespace Page.ChartSpec
 
-variable {D : EventChart (p.L w) (Age.law B p.span)}
-    (hs : p.ChartSpec w B C P Q D)
+variable {D : EventChart (p.L w) (Age.law B p.span)} (hs : p.ChartSpec w B C P Q D)
 include hs
 
 lemma event_full {U} (hU : IsLowerSet U) :

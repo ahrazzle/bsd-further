@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Stock
@@ -12,7 +13,8 @@ open Auto Filter
 open scoped Topology
 
 def heel (T : Finset Primes) : GA :=
-  GA.of (fun q => if q ∈ T then GL2.diagA (uniformizer q) else 1)
+  GA.of
+    (fun q => if q ∈ T then GL2.diagA (uniformizer q) else 1)
     (T.finite_toSet.eventually_cofinite_notMem.mono fun q hq => by
       rw [ite_eq_right (show q ∉ T from hq)]
       exact Subgroup.one_mem _)

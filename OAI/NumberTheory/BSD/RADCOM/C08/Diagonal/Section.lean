@@ -1,10 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.SectionTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.AlgebraTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.GammaDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
@@ -14,15 +18,42 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.TensorLoss
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.C08
+namespace OAI.NumberTheory.BSD.RADCOM
+
+public section
+open OAI.NumberTheory.HeckeWeil.AR Filter
+
+variable {W : Coh} {G : QGroup}
+
+structure Rotor.SectionDiag (R : Rotor W G) : Prop where
+  lower
+    {A X} (hX : R.action.Code A X)
+    {P : Profile G} (hP : R.price.Regular P)
+    {β : ℝ}
+    (hβ : ∀ ε : ℝ,
+      0 < ε
+        → ∀ᶠ w in atTop,
+          ↑(w * P.comass + β - ε : ℝ) ≤ R.price.cost w P)
+    {ε : ℝ} (hε : 0 < ε)
+    : ∃ w : ℝ, ∀ ⦃T : Kernel W G⦄,
+      T.Input R → w ≤ T.width
+        → T.ρ * ((T.width * P.comass + β) * len X + P.comass * W.deg A X - ε)
+          ≤ - W.deg (T.obj * A) (T.masked R A X P)
+
+end
+
+namespace C08
 open Sheet Ob Arr Profile OAI.NumberTheory.HeckeWeil.AR Filter Topology
+
+attribute [local instance] tensorPressureTheory
 
 section
 set_option linter.unusedSectionVars false
 
-variable [TensorPressureTheory] [CoreTheory] [SectionTheory] [PriceTheory] [AlgebraTheory]
+variable
   {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
   {T S : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes]
   {P : Profile G} {A : W.C.Ob} {X : W.G.Cut}
@@ -151,9 +182,8 @@ private lemma arith {ε δ μ ν β w v x r d C H J : ℝ} (hv : 0 ≤ v) (hr : 
     (w*ν + β)*r + ν*d - ε ≤ v*H - (r*C + (v-ν)*J) := by
   linear_combination he + r*hc + v*hh + hj
 
-private lemma sectionDiag : R.SectionDiag where
-  Γ_ker hT hS := identify hT hS
-  cap_masked hT hS _ _ hX := masked_cap hT hS hX
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Rotor.section_diag
+    (R : Rotor W G) [R.Law] [R.HasTapes] : R.SectionDiag where
   lower {A X} hX P hp _ hβ ε hε := by
     have hr : 0 ≤ len X := X.len_nonneg
     obtain ⟨δ, hd, he⟩ : ∃ δ, 0 < δ ∧ δ * len X ≤ ε/2 :=
@@ -172,8 +202,5 @@ private lemma sectionDiag : R.SectionDiag where
 
 end
 
-public theorem sectionDiagTheory [TensorPressureTheory]
-    [CoreTheory] [SectionTheory] [PriceTheory] [AlgebraTheory] : SectionDiagTheory where
-  section_diag _ := sectionDiag
-
-end OAI.NumberTheory.BSD.RADCOM.C08
+end C08
+end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Regret.Cell
@@ -35,11 +36,14 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L} (r : Frame D) (n : ℕ) {c : ℝ}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}]
+  {L : Type u} [RankLat L]
+  {D : Input p ι L} (r : Frame D)
+  (n : ℕ)
+  {c : ℝ}
 
-def tilted (c z : ℝ) (x : r.Tan) :=
-  ∑ j : D.Slot, r.cell n c 2 j (z + θ p * D.score j) x
+def tilted (c z : ℝ) (x : r.Tan) := ∑ j : D.Slot, r.cell n c 2 j (z + θ p * D.score j) x
 
 lemma tilted_lower_scale (hc : 0 < c) (z x) :
     r.tilted n c z x ≤ r.Q n c 1 z x := by
@@ -52,8 +56,8 @@ lemma tilted_lower_scale (hc : 0 < c) (z x) :
   linear_combination θ p * r.double_on n none hc (D.score j) ((r.pane n j).slice x) sub
 
 private def gapFn (c s : ℝ) (x y : r.Tan) :=
-  (r.tails n (2*c) s y - r.tails n (2*c) s (x ⊓ y)) +
-    (r.voices n c (x ⊓ y) - r.voices n (2*c) (x ⊓ y))
+  (r.tails n (2 * c) s y - r.tails n (2 * c) s (x ⊓ y))
+    + (r.voices n c (x ⊓ y) - r.voices n (2 * c) (x ⊓ y))
 
 private lemma gapFn_inc (c s x) (I : Seg r.Tan) :
     I.d (r.gapFn n c s x) = (I.d (r.tails n (2*c) s) - (I.slice x).d (r.tails n (2*c) s)) +

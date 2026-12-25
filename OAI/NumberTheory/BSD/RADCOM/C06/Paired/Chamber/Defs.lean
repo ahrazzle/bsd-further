@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthDefs
 
@@ -39,7 +40,8 @@ structure Double (upper : Chamber) (p : Nat.Primes) : Prop where
   band : k.B.band.translate (logPrime p) = upper.B.band
   thick : upper.B.h = 2 * k.B.h
 
-/-- Shrinking conditions.
+/--
+Shrinking conditions.
 
 Rates:
 * s,c → 0;
@@ -51,12 +53,9 @@ structure Shrinks (L : Filter ℕ) (K : ℕ → Chamber) : Prop where
   good : ∀ᶠ i in L, (K i).Good
   s : Tendsto (fun i => ((K i).s : ℝ)) L (𝓝 0)
   c : Tendsto (fun i => ((K i).c : ℝ)) L (𝓝 0)
-  packet (A : ℝ) :
-    Tendsto (fun i => (K i).B.nuLo * ((K i).B.h / (K i).B.ell + (K i).s * A)) L (𝓝 0)
-  ratio :
-    Tendsto (fun i => (K i).B.nuHi * (K i).s / (K i).c) L (𝓝 1)
-  low :
-    Tendsto (fun i => ((K i).e - (K i).B.nuHi * (K i).B.h) / (K i).c) L (𝓝 1)
+  packet (A : ℝ) : Tendsto (fun i => (K i).B.nuLo * ((K i).B.h / (K i).B.ell + (K i).s * A)) L (𝓝 0)
+  ratio : Tendsto (fun i => (K i).B.nuHi * (K i).s / (K i).c) L (𝓝 1)
+  low : Tendsto (fun i => ((K i).e - (K i).B.nuHi * (K i).B.h) / (K i).c) L (𝓝 1)
 
 variable {k}
 

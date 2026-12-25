@@ -22,8 +22,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Flight
 variable {S A B C : Type} (D : Flight S A)
 
 /-- Unbounded Device. -/
-abbrev device : Device S A :=
-  ⟨D.X, D.loc, D.w, D.isScore, D.val⟩
+abbrev device : Device S A := ⟨D.X, D.loc, D.w, D.isScore, D.val⟩
 
 lemma device_prod [Mul A] (E : Flight S A) :
     (D.prod E).device = D.device.prod E.device := rfl
@@ -37,7 +36,10 @@ lemma device_pi [CommMonoid A] {I : Type} [Fintype I] (D : I → Flight S A) :
 abbrev trim (k : ℕ) : Device S A :=
   ⟨D.Y k, D.locY k, (D.w <| D.inc k ·), D.isScore_Y k, (D.val <| D.inc k ·)⟩
 
-variable {K : Type} [Field K] {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (P : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v)
+variable
+  {K : Type} [Field K]
+  {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
+  (P : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v)
 
 lemma price_trim_le (D : Flight S K) (k : ℕ) :
     (D.trim k).price P ≤ D.device.price P :=
@@ -76,6 +78,6 @@ def ofCountable (D : Device S A) [Countable D.X] (h : D.loc.supp.Finite) : Fligh
   fin k := ((exists_exhaustion h).choose_spec.1 k).2
   inc _ := Subtype.val
   good k := ⟨((exists_exhaustion h).choose_spec.1 k).1.layout, rfl⟩
-  exhaust x := ((exists_exhaustion h).choose_spec.2 x).mono fun _ h => ⟨⟨x,h⟩,rfl⟩
+  exhaust x := ((exists_exhaustion h).choose_spec.2 x).mono fun _ h => ⟨⟨x, h⟩, rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Flight

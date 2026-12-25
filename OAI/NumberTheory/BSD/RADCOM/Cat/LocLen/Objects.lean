@@ -19,14 +19,12 @@ theorem obj_nonneg (h : ℓ.Local X.full) : 0 ≤ ℓ.obj X := ℓ.nonneg h
 theorem arr_add_ker (f : C.Arr) (h : ℓ.Local f.src.full) : ℓ.arr f + ℓ f.ker = ℓ.obj f.src :=
   (add_comm _ _).trans (ℓ.ker_add_im f h)
 
-theorem sup (hu : ℓ.Local U) (hv : ℓ.Local V) (hd : Disjoint U V) :
-    ℓ (U ⊔ V) = ℓ U + ℓ V := by
+theorem sup (hu : ℓ.Local U) (hv : ℓ.Local V) (hd : Disjoint U V) : ℓ (U ⊔ V) = ℓ U + ℓ V := by
   rw [← ℓ.val hu hv, hd.eq_bot, zero, zero_add]
 
-theorem map_eq_gap (f : C.Arr) (hu : ℓ.Local U) (hu' : U ≤ f.src.full) :
-    ℓ (f.map U) = ℓ.gap U f.ker :=
+theorem map_eq_gap (f : C.Arr) (hu : ℓ.Local U) (hu' : U ≤ f.src.full)
+    : ℓ (f.map U) = ℓ.gap U f.ker :=
   eq_sub_iff_add_eq.mpr (ℓ.map f hu hu')
-
 
 section Strict
 
@@ -54,26 +52,24 @@ theorem epi_iff_arr (ht : ℓ.Local f.tgt.full) : f.Epi ↔ ℓ.arr f = ℓ.obj 
 
 end Strict
 
-theorem Local.box {ℓ : C.LocLen} (hu : ℓ.Local U) (hv : ℓ.Local V) (X Y : C.Ob) :
-    ℓ.Local (X.box Y U V) :=
+theorem Local.box {ℓ : C.LocLen} (hu : ℓ.Local U) (hv : ℓ.Local V) (X Y : C.Ob)
+    : ℓ.Local (X.box Y U V) :=
   (hu.map (X.inl Y)).sup (hv.map (X.inr Y))
 
-theorem Local.plus {ℓ : C.LocLen} (hx : ℓ.Local X.full) (hy : ℓ.Local Y.full) :
-    ℓ.Local (X ⊞ Y).full := by
+theorem Local.plus {ℓ : C.LocLen} (hx : ℓ.Local X.full) (hy : ℓ.Local Y.full)
+    : ℓ.Local (X ⊞ Y).full := by
   simpa using hx.box hy X Y
 
-theorem obj_plus (hx : ℓ.Local X.full) (hy : ℓ.Local Y.full) :
-    ℓ.obj (X ⊞ Y) = ℓ.obj X + ℓ.obj Y :=
+theorem obj_plus (hx : ℓ.Local X.full) (hy : ℓ.Local Y.full) : ℓ.obj (X ⊞ Y) = ℓ.obj X + ℓ.obj Y :=
   (ℓ.shortExact (X.shortExact_inl_snd Y) (hx.plus hy)).symm
 
-theorem box (hu : ℓ.Local U) (hu' : U ≤ X.full) (hv : ℓ.Local V) (hv' : V ≤ Y.full) :
-    ℓ (X.box Y U V) = ℓ U + ℓ V := by
-  rw [Ob.box, ℓ.sup (hu.map _) (hv.map _),
-    ℓ.map_eq (X.mono_inl Y) hu hu', ℓ.map_eq (X.mono_inr Y) hv hv']
+theorem box (hu : ℓ.Local U) (hu' : U ≤ X.full) (hv : ℓ.Local V) (hv' : V ≤ Y.full)
+    : ℓ (X.box Y U V) = ℓ U + ℓ V := by
+  rw [Ob.box, ℓ.sup (hu.map _) (hv.map _), ℓ.map_eq (X.mono_inl Y) hu hu',
+    ℓ.map_eq (X.mono_inr Y) hv hv']
   exact (X.disjoint_im_inl_inr Y).mono (Arr.map_le_im ..) (Arr.map_le_im ..)
 
-theorem arr_plus (hf : ℓ.Local f.im) (hg : ℓ.Local g.im) :
-    ℓ.arr (f ⊞ g) = ℓ.arr f + ℓ.arr g := by
+theorem arr_plus (hf : ℓ.Local f.im) (hg : ℓ.Local g.im) : ℓ.arr (f ⊞ g) = ℓ.arr f + ℓ.arr g := by
   rw [arr, Arr.im_plus, ℓ.box hf f.im_le_full hg g.im_le_full]; rfl
 
 theorem local_graph_iff : ℓ.Local f.graph ↔ ℓ.Local f.src.full :=
@@ -93,10 +89,9 @@ theorem obj_sub (hu : ℓ.Local U) (hu' : U ≤ X.full) : ℓ.obj (X.sub U) = �
   simpa [arr, Ob.im_incl hu'] using
     (ℓ.arr_of_mono (X.mono_incl U) (by simpa using (ℓ.local_sub_iff hu').mpr hu)).symm
 
-theorem comap_incl (hu : ℓ.Local U) (hu' : U ≤ X.full) (V) :
-    ℓ ((X.incl U).comap V) = ℓ (U ⊓ V) := by
-  rw [← ℓ.map_eq (X.mono_incl U) _ (Arr.comap_le_full _ _), Arr.map_comap,
-    Ob.im_incl hu']
+theorem comap_incl (hu : ℓ.Local U) (hu' : U ≤ X.full) (V)
+    : ℓ ((X.incl U).comap V) = ℓ (U ⊓ V) := by
+  rw [← ℓ.map_eq (X.mono_incl U) _ (Arr.comap_le_full _ _), Arr.map_comap, Ob.im_incl hu']
   exact ((ℓ.local_sub_iff hu').mpr hu).of_le (by simpa using (X.incl U).comap_le_full V)
 
 end Sub
@@ -108,8 +103,7 @@ variable [C.Coker]
 theorem Local.quot {ℓ : C.LocLen} (hx : ℓ.Local X.full) (U) : ℓ.Local (X.quot U).full := by
   simpa using ℓ.local_of_epi (X.epi_proj U) (by simpa using hx)
 
-theorem obj_quot (hx : ℓ.Local X.full) (hu : U ≤ X.full) :
-    ℓ.obj (X.quot U) = ℓ.obj X - ℓ U := by
+theorem obj_quot (hx : ℓ.Local X.full) (hu : U ≤ X.full) : ℓ.obj (X.quot U) = ℓ.obj X - ℓ U := by
   simpa [ℓ.arr_of_epi (X.epi_proj U), Ob.ker_proj hu] using
     eq_sub_of_add_eq (ℓ.arr_add_ker (X.proj U) (by simpa using hx))
 
@@ -122,10 +116,9 @@ variable [C.Ab]
 theorem Local.cell {ℓ : C.LocLen} (hx : ℓ.Local X.full) (U V) : ℓ.Local (X.cell U V).full :=
   (hx.sub V).quot _
 
-theorem cell_gap (U) (hv : ℓ.Local V) (hv' : V ≤ X.full) :
-    ℓ.obj (X.cell U V) = ℓ.gap V U := by
-  rw [Ob.cell, ℓ.obj_quot ((ℓ.local_sub_iff hv').mpr hv)
-    ((X.incl V).comap_le_full U), ℓ.obj_sub hv hv', ℓ.comap_incl hv hv', gap]
+theorem cell_gap (U) (hv : ℓ.Local V) (hv' : V ≤ X.full) : ℓ.obj (X.cell U V) = ℓ.gap V U := by
+  rw [Ob.cell, ℓ.obj_quot ((ℓ.local_sub_iff hv').mpr hv) ((X.incl V).comap_le_full U),
+    ℓ.obj_sub hv hv', ℓ.comap_incl hv hv', gap]
 
 end Cell
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Height
@@ -15,7 +16,6 @@ namespace OAI.NumberTheory.RankCircuits
 open NumberField Module
 
 variable {K : Type*} [Field K] [NumberField K] {p : Nat.Primes}
-
 
 lemma cp_norm_rat (p : Nat.Primes) (x : ℚ) :
     ‖(x : Cp p)‖ = ‖(x : Padic p.val)‖ := by
@@ -42,7 +42,6 @@ lemma cp_norm_int_unit {x : ℤ} : ‖(x : Cp p)‖ = 1 ↔ ¬ (p.val : ℤ) ∣
   rw [cp_norm_int, Padic.norm_intCast_eq_one_iff,
     isCoprime_comm, (Nat.prime_iff_prime_int.mp p.prop).coprime_iff_not_dvd]
 
-
 def cpInt (p : Nat.Primes) : ValuationSubring (Cp p) where
   carrier := {x | ‖x‖ ≤ 1}
   zero_mem' := by simp
@@ -57,7 +56,6 @@ def cpInt (p : Nat.Primes) : ValuationSubring (Cp p) where
     show ‖x‖ ≤ 1 ∨ ‖x⁻¹‖ ≤ 1
     rw [norm_inv]
     exact (le_total ‖x‖ 1).imp_right inv_le_one_of_one_le₀
-
 
 omit [NumberField K] in
 lemma finEmb_norm_le_one (v : FinEmb K p) (x : 𝓞 K) : ‖v x‖ ≤ 1 := by
@@ -83,7 +81,6 @@ lemma rat_integer {x : ℚ} (hx : ∀ p : Nat.Primes, ‖(x : Cp p)‖ ≤ 1) :
   exact ne_of_lt (OAI.OrderedMultiplication.mul_lt_one_of_left_lt (norm_nonneg _) (cp_norm_nat_lt.mpr hd) (hx p)) eq
 
 open Polynomial
-
 
 lemma integral_of_fin {x : K} (hx : ∀ (p : Nat.Primes) (v : FinEmb K p), ‖v x‖ ≤ 1) :
     IsIntegral ℤ x := by
@@ -115,8 +112,8 @@ lemma integral_of_fin {x : K} (hx : ∀ (p : Nat.Primes) (v : FinEmb K p), ‖v 
 
 open Filter
 
-def finPlaces (K : Type*) [Field K] [NumberField K] (s : Finset Nat.Primes) :
-    Finset (FinPlace K) := s.sigma fun _ => Finset.univ
+def finPlaces (K : Type*) [Field K] [NumberField K] (s : Finset Nat.Primes) : Finset (FinPlace K) :=
+  s.sigma fun _ => Finset.univ
 
 @[simp] lemma mem_finPlaces (s : Finset Nat.Primes) (v : FinPlace K) :
     v ∈ finPlaces K s ↔ v.1 ∈ s := by simp [finPlaces]
@@ -148,7 +145,6 @@ lemma cofinite_place (P : Place K → Prop) :
   · exact .inl ⟨σ,rfl⟩
   · exact .inr ⟨v,hv,rfl⟩
 
-
 lemma integral_multiple (x : K) :
     ∃ n : ℤ, n ≠ 0 ∧ IsIntegral ℤ ((n : K) * x) := by
   have h := (IsFractionRing.isAlgebraic_iff ℤ ℚ K).mpr (IsIntegral.of_finite ℚ x).isAlgebraic
@@ -177,7 +173,6 @@ lemma cofinite_abs_eq_one {x : K} (hx : x ≠ 0) :
   filter_upwards [cofinite_abs_le_one x, cofinite_abs_le_one x⁻¹] with v h hi
   exact h.antisymm (by rwa [map_inv₀, inv_le_one₀ (v.abs.pos hx)] at hi)
 
-
 lemma cofinite_log (x : K) :
     ∀ᶠ v : Place K in cofinite, Real.log (v.abs x) = 0 := by
   by_cases h : x = 0
@@ -198,7 +193,6 @@ lemma psum_mono (hf : ∀ᶠ v in cofinite, f v = 0) (hg : ∀ᶠ v in cofinite,
     (h : ∀ v, f v ≤ g v) : psum f ≤ psum g := by
   rw [psum, psum, ← sub_nonneg, ← sub_div, ← finsum_sub_distrib hg hf]
   exact psum_nonneg (f := fun v => g v - f v) fun v => sub_nonneg.mpr (h v)
-
 
 lemma psum_finite_basic (s : Finset (FinPlace K))
     (hf : ∀ v, v ∉ s → f (.fin v) = 0) :

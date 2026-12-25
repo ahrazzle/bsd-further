@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Branches
 /- Following Taylor–Wiles et al. -/
@@ -6,8 +7,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 open Auto Auto.GL2
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-!
 # Local reads
@@ -19,15 +18,12 @@ the vector and left constraints from symmetries of the read.
 
 variable {q : Primes} {A : Type*}
 
-def AtFlag (n : ℕ) (F : Gq q → A) : Prop :=
-  ∀ (g) (k : Kq q), k ∈ flag q n → F (g * kin q k) = F g
+def AtFlag (n : ℕ) (F : Gq q → A) : Prop := ∀ (g) (k : Kq q), k ∈ flag q n → F (g * kin q k) = F g
 
-def Balanced (F : Gq q → A) : Prop :=
-  ∀ (z : ℤ_[q]ˣ) (g), F (kin q (diagA z) * g) = F g
+def Balanced (F : Gq q → A) : Prop := ∀ (z : ℤ_[q]ˣ) (g), F (kin q (diagA z) * g) = F g
 
 /-- For reads of residue type. -/
-def NFixed (F : Gq q → A) : Prop :=
-  ∀ x g, F (upper x * g) = F g
+def NFixed (F : Gq q → A) : Prop := ∀ x g, F (upper x * g) = F g
 
 variable {n : ℕ} {F : Gq q → A}
 
@@ -89,8 +85,7 @@ variable [AddCommGroup A]
 /-- Manin-style relations, from graph reads. -/
 structure Arc (F : Gq q → A) : Prop where
   skew (g) : F (turn * g) = - F g
-  split (x y : ℚ_[q]) (h : x * y = 1) (g) :
-    F (upper x * g) + F (lower y * g) = F g
+  split (x y : ℚ_[q]) (h : x * y = 1) (g) : F (upper x * g) + F (lower y * g) = F g
 
 lemma Arc.base (h : Arc F) {x y} (e : x * y = 1) :
     F (upper x) + F (lower y) = F 1 := by simpa using h.split _ _ e 1

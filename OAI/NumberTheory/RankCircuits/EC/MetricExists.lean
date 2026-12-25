@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.FiniteMetric
 public import OAI.NumberTheory.RankCircuits.EC.ArchMetric
@@ -41,7 +42,7 @@ theorem exists_geo (E : Model) : ∃ G : Geo, G.toModel = E := by
     x_exact e P hp h := by
       rw [← World.v_fin] at h ⊢
       have x := E.rho_x (.fin e) hp
-      rw [(met (.fin e)).exact P (h.imp_right (fun h ↦ by mist only [h,x]))]
+      rw [(met (.fin e)).exact P (h.imp_right (fun h ↦ by cash only [h,x]))]
       exact x
   }, rfl⟩
 

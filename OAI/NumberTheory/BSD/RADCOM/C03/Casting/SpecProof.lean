@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.J
 import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.HeckeWeil.AR.Idempotent
@@ -18,11 +19,11 @@ intersection lengths.
 
 namespace OAI.NumberTheory.BSD.RADCOM.C03.Casting
 open OAI.NumberTheory.HeckeWeil AR G Sheet
-variable {P : Type} {ν : P → ℝ} {W : Coh} [W.Strict] {S : Stage ν}
-    {shift : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F} {B : W.C.Ob}
-    (d : Item S shift A B)
-    (p : P) (v : W.Place) (hs : shift p = v.shift) (hw : v.weight = ν p)
-    {t : ℝ} (ht : 0 ≤ t)
+variable
+  {P : Type} {ν : P → ℝ} {W : Coh} [W.Strict]
+  {S : Stage ν} {shift : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F} {B : W.C.Ob} (d : Item S shift A B)
+  (p : P) (v : W.Place) (hs : shift p = v.shift) (hw : v.weight = ν p)
+  {t : ℝ} (ht : 0 ≤ t)
 
 include d hs ht in
 lemma pairing (z : S.Y p A) (hz : InCap 0 t z) :
@@ -67,23 +68,35 @@ lemma forced {y : S.X A} (hy : IsInd y) (fy : S.h y ≠ ⊤)
   rw [hu, dom.charge_winSpec ht, hw, d.len_cut hy, solar.len, len_dil ht]
   ring
 
-public theorem specTheory : SpecTheory where
-  inter := by
-    intro P ν W _ S shift A B d p v hs hw t ht x y hx hy fx fy
-    obtain ⟨U, u, hu⟩ := pairing d p v hs ht _ (cap p ht hy)
-    rw [← forced d p v hw ht hy fy u hu] at hu
-    specialize hu x hx fx
-    rw [Coh.Place.winSpec, Coh.Place.winSpec, sub_zero, ← v.shiftCut_inf] at hu
-    rw [← hu]
-    exact ((v.tor_red ht B).charge_shiftCut v t
-      (inf_le_left.trans (((d.reg hx fx).dom v).spec_le ht))).symm
-  eq := by
-    intro P ν W _ S shift A B d p v hs hw t ht x y hx hy fx fy e
-    obtain ⟨U, u, hu⟩ := pairing d p v hs ht _ (cap p ht hy)
-    have yy := forced d p v hw ht hy fy u hu
-    rw [← e] at hu
-    have h := (forced d p v hw ht hx fx u hu).trans yy.symm
-    rw [Coh.Place.winSpec, Coh.Place.winSpec, sub_zero] at h
-    exact v.shiftCut_injective t h
+public theorem Item.spec_inter
+    {P : Type} {ν : P → ℝ} {W : Coh} [W.Strict]
+    {S : Stage ν} {shift : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F} {B} (d : Item S shift A B)
+    (p : P) (v : W.Place) (hs : shift p = v.shift) (hw : v.weight = ν p)
+    {t : ℝ} (ht : 0 ≤ t)
+    {x y : S.X A} (hx : IsInd x) (hy : IsInd y) (fx : S.h x ≠ ⊤) (fy : S.h y ≠ ⊤) :
+    W.charge (v.spec t B (d.cut x) ⊓ v.spec t B (d.cut y)) =
+      ν p * W.r B * charge (S.R p) x (S.R p (dil t y)) := by
+  obtain ⟨U, u, hu⟩ := pairing d p v hs ht _ (cap p ht hy)
+  rw [← forced d p v hw ht hy fy u hu] at hu
+  specialize hu x hx fx
+  rw [Coh.Place.winSpec, Coh.Place.winSpec, sub_zero, ← v.shiftCut_inf] at hu
+  rw [← hu]
+  exact ((v.tor_red ht B).charge_shiftCut v t
+    (inf_le_left.trans (((d.reg hx fx).dom v).spec_le ht))).symm
+
+public theorem Item.spec_eq
+    {P : Type} {ν : P → ℝ} {W : Coh} [W.Strict]
+    {S : Stage ν} {shift : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F} {B} (d : Item S shift A B)
+    (p : P) (v : W.Place) (hs : shift p = v.shift) (hw : v.weight = ν p)
+    {t : ℝ} (ht : 0 ≤ t)
+    {x y : S.X A} (hx : IsInd x) (hy : IsInd y) (fx : S.h x ≠ ⊤) (fy : S.h y ≠ ⊤)
+    (e : S.R p (dil t x) = S.R p (dil t y)) :
+    v.spec t B (d.cut x) = v.spec t B (d.cut y) := by
+  obtain ⟨U, u, hu⟩ := pairing d p v hs ht _ (cap p ht hy)
+  have yy := forced d p v hw ht hy fy u hu
+  rw [← e] at hu
+  have h := (forced d p v hw ht hx fx u hu).trans yy.symm
+  rw [Coh.Place.winSpec, Coh.Place.winSpec, sub_zero] at h
+  exact v.shiftCut_injective t h
 
 end OAI.NumberTheory.BSD.RADCOM.C03.Casting

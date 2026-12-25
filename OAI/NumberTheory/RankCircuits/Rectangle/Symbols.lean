@@ -8,14 +8,12 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Tariff
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth
 
 open HX
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)
@@ -63,7 +61,6 @@ def hiOn (s t T : Slot) (p : HPrime) :=
   (z.hi s t p).comp (z.resY T t p .canon)
 
 @[legal] theorem legal_ver : Legal z.ver := by unfold ver; legal
-@[legal] theorem legal_brY : Legal z.brY := by unfold brY; legal
 @[legal] theorem legal_verY : Legal z.verY := by unfold verY; legal
 @[legal] theorem legal_changeY : Legal z.changeY := by unfold changeY; legal
 @[legal] theorem legal_loOn : Legal z.loOn := by unfold loOn; legal

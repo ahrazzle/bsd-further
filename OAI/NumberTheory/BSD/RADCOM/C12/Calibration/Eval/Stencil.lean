@@ -14,14 +14,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12
 
 open Coh Sheet CategoryTheory Filter
 
-variable {T : Tower} [T.Bridge] {W : Coh} {X : AG.Space KB} {S : Finset ℕ}
-  {u v : HMat ℕ} {κ : Type*} {n : κ → ℕ} {H : Ultrafilter κ}
+variable
+  {T : Tower} [T.Bridge]
+  {W : Coh} {X : AG.Space KB} {S : Finset ℕ} {u v : HMat ℕ} {κ : Type*}
+  {n : κ → ℕ} {H : Ultrafilter κ}
 
 namespace Stencil
 
 def std (f : X ⟶ T.X) (N : ℕ) : Stencil T X where
   line u := (T.levelLine N u).pull f
-  sec u v t := f.comap (T.levelSection N (v-u) t)
+  sec u v t := f.comap (T.levelSection N (v - u) t)
 
 variable (f : X ⟶ T.X)
 

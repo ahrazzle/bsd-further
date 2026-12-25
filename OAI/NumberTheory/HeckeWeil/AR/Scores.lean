@@ -10,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 open Set MeasureTheory Filter
-open scoped unitInterval ENNReal
+open scoped ENNReal
 
 /-- A distributive sublattice of the rank lattice. -/
 structure Patch {L : Type*} [RankLat L] (D : Set L) : Prop where
@@ -18,8 +18,7 @@ structure Patch {L : Type*} [RankLat L] (D : Set L) : Prop where
   top_mem : ⊤ ∈ D
   inf_mem {x y} : x ∈ D → y ∈ D → x ⊓ y ∈ D
   sup_mem {x y} : x ∈ D → y ∈ D → x ⊔ y ∈ D
-  distrib {x y z} : x ∈ D → y ∈ D → z ∈ D →
-    x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z)
+  distrib {x y z} : x ∈ D → y ∈ D → z ∈ D → x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z)
 
 variable {X : Type*} [Flags X]
 
@@ -58,15 +57,6 @@ lemma measurableSet_seen (U : Obj X) : MeasurableSet (seen U) :=
   (show Measurable (fun ω : X → ℝ => ω (ind U)) by fun_prop)
     (measurableSet_singleton (1 : ℝ))
 
-/-- Coordinates readable with complements within this flat. -/
-def opposables (S : Set X) : Set X := {x ∈ S | ∃ y ∈ S, cadd x y = 0}
-
-/-- Sigma algebra of observations of coordinates having opposites in the flat.
-The `ScoreLaw.boolean` property says all these events can be represented, up to
-null sets, by `seen` of objects in the patch. -/
-abbrev booleanEvents (S : Set X) : MeasurableSpace (X → ℝ) :=
-  MeasurableSpace.comap (fun ω (x : opposables S) => ω x) inferInstance
-
 /-- Joint scores at scale c (length units by default, c=1). -/
 structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop where
   finite : IsFiniteMeasure μ
@@ -76,8 +66,7 @@ structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop 
   integral {x} : x ∈ S → (∫ ω, ω x ∂μ) = c * len x
   integral_mul {x y} : x ∈ S → y ∈ S → (∫ ω, ω x * ω y ∂μ) = c * pair x y
   map_eval {x} : x ∈ S → μ.map (fun ω => ω x) = ENNReal.ofReal c • displ 0 x
-  map_diff {x y} : x ∈ S → y ∈ S →
-    μ.map (fun ω => ω y - ω x) = ENNReal.ofReal c • displ x y
+  map_diff {x y} : x ∈ S → y ∈ S → μ.map (fun ω => ω y - ω x) = ENNReal.ofReal c • displ x y
   /- Arithmetic -/
   ae_zero : ∀ᵐ ω ∂μ, ω 0 = 0
   ae_anchor (t) : ∀ᵐ ω ∂μ, ω (anchor t) = t
@@ -86,8 +75,6 @@ structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop 
   ae_shift {x} : x ∈ S → ∀ t, ∀ᵐ ω ∂μ, ω (shift x t) = ω x + t
   ae_dil {x} : x ∈ S → ∀ {t : ℝ}, 0 ≤ t → ∀ᵐ ω ∂μ, ω (dil t x) = t * ω x
   ae_cadd {x y} : x ∈ S → y ∈ S → ∀ᵐ ω ∂μ, ω (cadd x y) = ω x + ω y
-  ae_chord {x y} : x ∈ S → y ∈ S → ∀ t : I,
-    ∀ᵐ ω ∂μ, ω (chord x y t) = (1 - (t : ℝ)) * ω x + t * ω y
   ae_ind {U} : ind U ∈ S → ∀ᵐ ω ∂μ, ω (ind U) = 0 ∨ ω (ind U) = 1
   /- Events -/
   measure_seen {U} : ind U ∈ S → μ.real (seen U) = c * len U
@@ -96,7 +83,6 @@ structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop 
   seen_top : seen (⊤ : Obj X) =ᵐ[μ] univ
   seen_inf {U V} : ind U ∈ S → ind V ∈ S → seen (U ⊓ V) =ᵐ[μ] (seen U ∩ seen V : Set _)
   seen_sup {U V} : ind U ∈ S → ind V ∈ S → seen (U ⊔ V) =ᵐ[μ] (seen U ∪ seen V : Set _)
-  boolean {A} : MeasurableSet[booleanEvents S] A → ∃ U, ind U ∈ S ∧ seen U =ᵐ[μ] A
 
 /-- Layer integrand for evaluating a function of an object. -/
 def layer {X : Type*} [Flags X] (g : Obj X → ℝ) (x : X) (t : ℝ) : ℝ :=
@@ -104,20 +90,19 @@ def layer {X : Type*} [Flags X] (g : Obj X → ℝ) (x : X) (t : ℝ) : ℝ :=
 
 /-- Joint score theorem and related compatibilities. -/
 class ScoreTheory (X : Type*) [Flags X] : Prop where
-  /-- Patch implies flat after metric closure. -/
-  patch_flat {D : Set (Obj X)} : Patch D → ConeFlat (supported (closure D))
+  /-- A maximal flat is determined by its cut indicators. -/
+  eq_supported {S : Set X} : MaxFlat S → S = supported {U | ind U ∈ S}
   /-- Maximal flats carry scores. -/
   scores_scale {S : Set X} : MaxFlat S → ∀ {c}, 0 ≤ c → ∃ μ, ScoreLaw S μ c
   /-- Arbitrary two chains fit a maximal flat. -/
-  chains_flat {C D : Set (Obj X)} : IsChain (· ≤ ·) C → IsChain (· ≤ ·) D →
-    ∃ S : Set X, MaxFlat S ∧ (∀ U ∈ C, ind U ∈ S) ∧ (∀ U ∈ D, ind U ∈ S)
+  chains_flat {C D : Set (Obj X)}
+    : IsChain (· ≤ ·) C → IsChain (· ≤ ·) D
+      → ∃ S : Set X, MaxFlat S ∧ (∀ U ∈ C, ind U ∈ S) ∧ (∀ U ∈ D, ind U ∈ S)
   /-- Level formula for pairing. -/
-  integrable_layer_pair (x y : X) :
-    Integrable (layer (fun U => pair (ind U) y) x)
-  integral_layer_pair (x y : X) :
-    (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y
+  integrable_layer_pair (x y : X) : Integrable (layer (fun U => pair (ind U) y) x)
+  integral_layer_pair (x y : X) : (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y
 
-export ScoreTheory (patch_flat scores_scale chains_flat integrable_layer_pair integral_layer_pair)
+export ScoreTheory (scores_scale chains_flat integrable_layer_pair integral_layer_pair)
 
 universe u
 class ScoreAPI : Prop where
@@ -129,9 +114,9 @@ variable [ScoreTheory X] {S : Set X}
 lemma MaxFlat.scores (h : MaxFlat S) : ∃ μ, ScoreLaw S μ :=
   scores_scale h zero_le_one
 
-lemma MaxFlat.of_cuts [CutTheory X] (h : MaxFlat S) {x : X}
+lemma MaxFlat.of_cuts (h : MaxFlat S) {x : X}
     (hx : ∀ t, ind (cut x t) ∈ S) : x ∈ S := by
-  exact h.2 (patch_flat h.patch) (fun _ hy t => subset_closure (h.cut_mem hy t))
-    (show x ∈ supported _ from fun t => subset_closure (hx t))
+  rw [ScoreTheory.eq_supported h]
+  exact hx
 
 end OAI.NumberTheory.HeckeWeil.AR

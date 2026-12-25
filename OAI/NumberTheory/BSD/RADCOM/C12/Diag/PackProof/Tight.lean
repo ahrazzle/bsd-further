@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Graph
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 
 /-!
@@ -28,7 +29,7 @@ variable {R S : Pack F L} {f g : D.G.Arr} {x y : D.G.Cut} {t : ℝ}
 
 private theorem d_eq (A : D.C.Ob) : D.chart.d A = D.d A := D.deg_full _
 
-variable [ChartTheory] [Pack.Laws F L] [Price.Laws F L] [Graph.Laws F L]
+variable [Pack.Laws F L] [Graph.Laws F L]
 
 private theorem Graph.ci (h : P.Graph Q f) : D.chart.Integral P.tgt Q.tgt f :=
   D.chart_integral.mpr h.integral
@@ -79,6 +80,12 @@ private theorem wit_map (h : P.Tight Q f) (m : f.Mono) (hx : x ≤ P.base.full) 
 private theorem le_im (h : P.Tight Q f) (e : f.Epi) (hy : y ≤ Q.base.full) : y ≤ f.im :=
   by rw [e.im,h.on.tgt]; exact hy
 
+public theorem tight_wit_map_iff (h : P.Tight Q f) (m : f.Mono) (hx : x ≤ P.base.full) :
+    Q.Wit (f.map x) ↔ P.Wit x := wit_map h m hx
+
+public theorem tight_wit_comap_iff (h : P.Tight Q f) (e : f.Epi) (hy : y ≤ Q.base.full) :
+    P.Wit (f.comap y) ↔ Q.Wit y := wit_comap h (le_im h e hy)
+
 private theorem cancel_mono (hg : Q.Tight R g) (m : g.Mono)
     (on : f :ₒ P.base ⟶ Q.base) (h : P.Graph R (g ⊚ f)) : P.Graph Q f := by
   refine ⟨D.chart_integral.mp ((hg.tight.integral_post D.chart_law m on.tgt).mp h.ci), ?_⟩
@@ -97,25 +104,14 @@ private theorem cancel_epi (hf : P.Tight Q f) (e : f.Epi)
 public theorem lawsTight : Tight.Laws F L where
   ker h := (wit_comap h bot_le).mpr (wit_bot _)
   im h := by rw [← wit_comap h le_rfl, comap_im,h.on.src]; exact wit_full _
-  price_map_iff {P _ _ _ _} h m hx := by
-    rw [← price_comap h (map_le_im ..), m.comap_map (by rw [h.on.src]; exact hx),
-      m.ker,P.bundle.deg_bot,zero_add]
-  price_comap_iff h e hy := by rw [add_comm, price_comap h (le_im h e hy)]
-  wit_map h m hx := (wit_map h m hx.le).mpr hx
-  wit_comap h e hy := (wit_comap h (le_im h e hy.le)).mpr hy
-  wit_map_iff := wit_map
-  wit_comap_iff h e hy := wit_comap h (le_im h e hy)
   cancel_mono := cancel_mono
   cancel_epi := cancel_epi
   id := tight_id
   plus := tight_plus
   mul := tight_mul
   shift h u := by
-    simpa only [base_line, Ob.id_one, one_mul, shift] using tight_mul (tight_id (line F L u)) h
-  comp_of_mono hg hf m := ⟨hg.graph.comp hf.graph, hg.tight.comp_mono D.chart_law m hf.tight⟩
-  comp_of_epi hg hf e := ⟨hg.graph.comp hf.graph, hg.tight.comp_epi D.chart_law hf.tight e⟩
+    simpa only [base_line_pf, Ob.id_one, one_mul, shift] using tight_mul (tight_id (line F L u)) h
   of_split_mono hf hg h := ⟨hf, hf.ci.tight_section D.chart_law hg.ci h⟩
-  of_split_epi hf hg h := ⟨hf, hf.ci.tight_retraction D.chart_law hg.ci h⟩
 
 end Tight
 
@@ -145,15 +141,7 @@ public theorem lawsIsom : Isom.Laws F L where
   of_le h i le := of_chart h (h.ci.isom D.chart_law i (by rwa [d_eq,d_eq]))
   one := by simpa only [base_one,Ob.id_one] using isom_id (1 : Pack F L)
   swap P Q := of_chart (Linkable.swap P Q).graph (D.chart_monoidal.swap P.bundle Q.bundle)
-  plusSwap P Q := of_chart ((Graph.snd P Q).pair (.fst P Q)) (D.chart_law.isom_plusSwap P.bundle Q.bundle)
-  plusAssoc P Q R := by
-    apply of_chart _ (D.chart_law.isom_plusAssoc P.bundle Q.bundle R.bundle)
-    have a := Graph.fst (P + Q) R
-    have b := Graph.snd (P + Q) R
-    rw [base_plus] at a b
-    exact ((Graph.fst P Q).comp a).pair (((Graph.snd P Q).comp a).pair b)
-  map_price h hx := h.graph.price_map_of_mono hx h.iso.mono
-  map_wit h := h.toTight.wit_map h.iso.mono
+  map_wit h hx := (wit_map h.toTight h.iso.mono hx.le).mpr hx
   plusMul P Q R := of_match
     (((Graph.fst P Q).mul (.id R)).pair ((Graph.snd P Q).mul (.id R)))
     (D.chart_monoidal.plusMul P.bundle Q.bundle R.bundle)
@@ -190,7 +178,8 @@ private theorem same_trans (h : P.Same Q) (k : Q.Same R) : P.Same R := by
   exact same_of i
 
 private theorem same_price (h : P.Same Q) (hx : P.Price x t) : Q.Price x t := by
-  simpa only [Ob.map_id,inf_eq_left.mpr hx.host] using (same_isom h).map_price hx
+  simpa only [Ob.map_id,inf_eq_left.mpr hx.host] using
+    (same_isom h).graph.price_map_of_mono hx (same_isom h).iso.mono
 
 private theorem same_wit (h : P.Same Q) (hx : P.Wit x) : Q.Wit x := by
   simpa only [Ob.map_id,inf_eq_left.mpr hx.le] using (same_isom h).map_wit hx
@@ -207,7 +196,7 @@ private theorem same_refl (P : Pack F L) : P.Same P := ⟨rfl,.id _⟩
 private theorem same_move [Shifted L] (u) (P : Pack F L) :
     (line F L u * P).Same (P * line F L u) := by
   apply same_of
-  simpa only [base_mul,base_line,one_mul,Ob.swap_one_left] using Isom.swap (line F L u) P
+  simpa only [base_mul,base_line_pf,one_mul,Ob.swap_one_left] using Isom.swap (line F L u) P
 
 public theorem lawsSame : Same.Laws F L where
   refl := same_refl
@@ -227,35 +216,16 @@ public theorem lawsSame : Same.Laws F L where
   mul := same_mul
   shift h _ := same_mul (same_refl _) h
   shift_mul P Q u v := by
-    simpa only [shift,line_add,mul_assoc] using
+    simpa only [shift,line_add_pf,mul_assoc] using
       same_mul (same_refl (line F L u)) (same_mul (same_move v P) (same_refl Q))
   shift_plus P Q u := by
     apply same_of
-    simpa only [shift,base_mul,base_line,base_plus,one_mul,Ob.one_mulPlus] using
+    simpa only [shift,base_mul,base_line_pf,base_plus,one_mul,Ob.one_mulPlus] using
       Isom.mulPlus (line F L u) P Q
   graph_congr := same_graph
-  arr_congr h k hf := ⟨by rw [← h.eq,← k.eq]; exact hf.on, same_graph h k hf.graph⟩
   tight_congr := same_tight
   isom_congr h k hf := ⟨same_tight h k hf.toTight,hf.iso⟩
 
 end Same
-
-public theorem lawsArr : Arr.Laws F L where
-  lift h := ⟨D.lift_on .., by rw [h.integral.eta_lift]; exact h⟩
-  id P := ⟨by wt, by rw [D.η.arr_idT]; exact .id P⟩
-  zero P Q := ⟨by wt, by rw [D.η.arr_zeroT]; exact .zero P Q⟩
-  one := ⟨by rw [tgt_one]; wt, by rw [D.η.arr_one]; exact .one⟩
-  comp hg hf := ⟨hg.on.comp hf.on, by
-    rw [D.η.arr_compT (hf.on.tgt.trans hg.on.src.symm)]
-    exact hg.graph.comp hf.graph⟩
-  plus h k := ⟨h.on.plus k.on, by rw [D.η.arr_plusT]; exact h.graph.plus k.graph⟩
-  mul h k := ⟨h.on.mul k.on, by rw [D.η.arr_mulT]; exact h.graph.mul k.graph⟩
-  add h k := ⟨by have := h.on; wt, by rw [D.η.arr_addT (h.on.par k.on)]; exact h.graph.add k.graph⟩
-  neg h := ⟨h.on.neg, by rw [D.η.arr_negT]; exact h.graph.neg⟩
-  sub h k := ⟨by have := h.on; wt, by rw [D.η.arr_subT (h.on.par k.on)]; exact h.graph.sub k.graph⟩
-  inv h i := ⟨by have := h.on; wt, by
-    rw [D.η.arr_invT i]
-    exact (Isom.of_le h.graph (D.η.iso_arrT i) (D.d_iso h.on i).ge).inv.graph⟩
-  smul h k := ⟨h.on.smul k, by rw [D.η.arr_smulT]; exact h.graph.smul k⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

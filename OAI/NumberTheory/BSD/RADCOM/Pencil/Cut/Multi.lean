@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.LocLen
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
+public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
 
 /-!
 # Many sections: kernels are independent
@@ -65,20 +66,15 @@ lemma supIndep_ker (hu : u ∈ F.dom) {I : Finset ι}
   exact disjoint_iff_inf_le.mpr (hf.disjoint_ker hon hd hu
     (fun _ hj => hp hi (hJ hj) (ne_of_mem_of_not_mem hj hij).symm))
 
-lemma sum_ker_le (hu : u ∈ F.dom) (hl : ℓ.Local (F.obj u).full) {I : Finset ι}
-    (hp : (I : Set ι).Pairwise (fun i j => T.Pencil d (s i) (s j))) :
-    ∑ i ∈ I, ℓ (F.map u (u+d) (s i)).ker ≤ ℓ.obj (F.obj u) := by
-  have hle : I.sup (fun i => (F.map u (u+d) (s i)).ker) ≤ (F.obj u).full :=
-    Finset.sup_le fun _ _ => by wt
-  rw [← (hf.supIndep_ker hon hd hu hp).loc_sup ℓ (hl.of_le hle)]
-  exact ℓ.mono hl hle
-
 lemma sum_ker_le_univ [Fintype ι] (hu : u ∈ F.dom) (hl : ℓ.Local (F.obj u).full)
     (hp : Pairwise (fun i j => T.Pencil d (s i) (s j))) :
-    ∑ i, ℓ (F.map u (u+d) (s i)).ker ≤ ℓ.obj (F.obj u) :=
-  hf.sum_ker_le hon hd hu hl (fun _ _ _ _ hij => hp hij)
-
-open Filter
+    ∑ i, ℓ (F.map u (u+d) (s i)).ker ≤ ℓ.obj (F.obj u) := by
+  have hle : Finset.univ.sup (fun i => (F.map u (u+d) (s i)).ker) ≤ (F.obj u).full :=
+    Finset.sup_le fun _ _ => by wt
+  have hi := hf.supIndep_ker hon hd hu (I := Finset.univ)
+    (s := s) (fun _ _ _ _ h => hp h)
+  rw [← hi.val_below ℓ hle ℓ.zero (fun _ _ a b => ℓ.val (hl.of_le a) (hl.of_le b))]
+  exact ℓ.mono hl hle
 
 end Separated
 end OAI.NumberTheory.BSD.RADCOM.Pen

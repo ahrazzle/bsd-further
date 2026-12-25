@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
@@ -29,8 +30,7 @@ namespace Raw
 
 abbrev of [Finite X] (L : Layout S X) (T : X → K) : Raw K S := ⟨X, L, T⟩
 
-def Iso (r s : Raw K S) : Prop :=
-  ∃ e : r.X ≃ s.X, r.lay.Local s.lay e ∧ ∀ x, r.val x = s.val (e x)
+def Iso (r s : Raw K S) : Prop := ∃ e : r.X ≃ s.X, r.lay.Local s.lay e ∧ ∀ x, r.val x = s.val (e x)
 
 lemma Iso.refl (r : Raw K S) : Iso r r := ⟨Equiv.refl _, r.lay.local_id, fun _ => rfl⟩
 
@@ -59,8 +59,7 @@ lemma Rel.trans (h : Rel r s) (g : Rel s t) : Rel r t := by
   · exact h.imp (fun i => i.trans g) (fun zz => ⟨zz.1,g.symm.zero zz.2⟩)
   · exact .inr ⟨h.zero z,z'⟩
 
-def isoSetoid (K S : Type) [Field K] : Setoid (Raw K S) :=
-  ⟨Rel, Rel.refl, Rel.symm, Rel.trans⟩
+def isoSetoid (K S : Type) [Field K] : Setoid (Raw K S) := ⟨Rel, Rel.refl, Rel.symm, Rel.trans⟩
 
 end Raw
 
@@ -82,11 +81,9 @@ lemma Obj.exists_rep (o : Obj K S) : ∃ r : Raw K S, r.obj = o :=
 
 /-! ### Commutative monoid -/
 
-abbrev Raw.one (K S : Type) [Field K] : Raw K S :=
-  .of (.subsingle S Unit) (fun _ => 1)
+abbrev Raw.one (K S : Type) [Field K] : Raw K S := .of (.subsingle S Unit) (fun _ => 1)
 
-abbrev Raw.prod (r s : Raw K S) : Raw K S :=
-  .of (r.lay.prod s.lay) (tmul r.val s.val)
+abbrev Raw.prod (r s : Raw K S) : Raw K S := .of (r.lay.prod s.lay) (tmul r.val s.val)
 
 lemma Raw.prod_zero_left (z : r.val = 0) : (r.prod s).val = 0 := by
   funext x
@@ -103,15 +100,19 @@ lemma Raw.prod_zero_right (z : s.val = 0) : (r.prod s).val = 0 := by
 instance : One (Obj K S) := ⟨(Raw.one K S).obj⟩
 
 instance : Mul (Obj K S) where
-  mul := Quotient.lift₂ (fun r s : Raw K S => (r.prod s).obj) (by
-    intro r s r' s' h g
-    rw [Raw.obj_eq]
-    rcases (show Raw.Rel r r' from h) with ⟨e,he,hv⟩ | ⟨a,b⟩
-    · rcases (show Raw.Rel s s' from g) with ⟨f,hf,hw⟩ | ⟨a,b⟩
-      · exact .inl ⟨e.prodCongr f, fun i _ _ h => ⟨he i h.1, hf i h.2⟩,
-          fun x => congrArg₂ (· * ·) (hv x.1) (hw x.2)⟩
-      · exact .inr ⟨Raw.prod_zero_right a, Raw.prod_zero_right b⟩
-    · exact .inr ⟨Raw.prod_zero_left a, Raw.prod_zero_left b⟩)
+  mul :=
+    Quotient.lift₂ (fun r s : Raw K S => (r.prod s).obj) (by
+      intro r s r' s' h g
+      rw [Raw.obj_eq]
+      rcases (show Raw.Rel r r' from h) with ⟨e, he, hv⟩ | ⟨a, b⟩
+      · rcases (show Raw.Rel s s' from g) with ⟨f, hf, hw⟩ | ⟨a, b⟩
+        · exact .inl ⟨
+            e.prodCongr f,
+            fun i _ _ h => ⟨he i h.1, hf i h.2⟩,
+            fun x => congrArg₂ (· * ·) (hv x.1) (hw x.2)
+          ⟩
+        · exact .inr ⟨Raw.prod_zero_right a, Raw.prod_zero_right b⟩
+      · exact .inr ⟨Raw.prod_zero_left a, Raw.prod_zero_left b⟩)
 
 @[simp] lemma Raw.one_obj : (Raw.one K S).obj = 1 := rfl
 
@@ -130,15 +131,18 @@ instance : CommMonoid (Obj K S) where
     obtain ⟨r, rfl⟩ := x.exists_rep
     obtain ⟨s, rfl⟩ := y.exists_rep
     rw [← Raw.prod_obj, ← Raw.prod_obj, Raw.obj_eq]
-    exact .inl ⟨Equiv.prodComm r.X s.X, fun _ _ _ h => ⟨h.2, h.1⟩,
-      fun x => mul_comm (r.val x.1) (s.val x.2)⟩
+    exact .inl
+      ⟨Equiv.prodComm r.X s.X, fun _ _ _ h => ⟨h.2, h.1⟩, fun x => mul_comm (r.val x.1) (s.val x.2)⟩
   mul_assoc x y z := by
     obtain ⟨r, rfl⟩ := x.exists_rep
     obtain ⟨s, rfl⟩ := y.exists_rep
     obtain ⟨t, rfl⟩ := z.exists_rep
     simp only [← Raw.prod_obj, Raw.obj_eq]
-    exact .inl ⟨Equiv.prodAssoc r.X s.X t.X, fun _ _ _ h => ⟨h.1.1, h.1.2, h.2⟩,
-      fun x => mul_assoc (r.val x.1.1) (s.val x.1.2) (t.val x.2)⟩
+    exact .inl ⟨
+      Equiv.prodAssoc r.X s.X t.X,
+      fun _ _ _ h => ⟨h.1.1, h.1.2, h.2⟩,
+      fun x => mul_assoc (r.val x.1.1) (s.val x.1.2) (t.val x.2)
+    ⟩
 
 namespace Raw
 
@@ -168,8 +172,7 @@ abbrev power (r : Raw K S) (n : ℕ) := pi (fun _ : Fin n => r)
 
 /-! ### Mapping sites -/
 
-abbrev map (f : S → S') (r : Raw K S) : Raw K S' :=
-  .of (r.lay.map f) r.val
+abbrev map (f : S → S') (r : Raw K S) : Raw K S' := .of (r.lay.map f) r.val
 
 lemma map_prod (f : S → S') (r s : Raw K S) :
     map f (r.prod s) = (r.map f).prod (s.map f) :=
@@ -194,8 +197,7 @@ lemma Iso.map (h : Iso r s) (f : S → S') : Iso (r.map f) (s.map f) :=
 
 end Raw
 
-abbrev Raw.zero (K S : Type) [Field K] : Raw K S :=
-  .of (.subsingle S Unit) 0
+abbrev Raw.zero (K S : Type) [Field K] : Raw K S := .of (.subsingle S Unit) 0
 
 instance : Zero (Obj K S) := ⟨(Raw.zero K S).obj⟩
 
@@ -216,10 +218,10 @@ lemma Raw.iso_of (h : r.obj = s.obj) (z : r.obj ≠ 0) : r.Iso s :=
 
 instance : CommMonoidWithZero (Obj K S) where
   zero_mul x := by
-    obtain ⟨r,rfl⟩ := x.exists_rep
+    obtain ⟨r, rfl⟩ := x.exists_rep
     exact (@Raw.obj_zero _ _ _ ((Raw.zero K S).prod r)).mpr (Raw.prod_zero_left rfl)
   mul_zero x := by
-    obtain ⟨r,rfl⟩ := x.exists_rep
+    obtain ⟨r, rfl⟩ := x.exists_rep
     exact (@Raw.obj_zero _ _ _ (r.prod (.zero K S))).mpr (Raw.prod_zero_right rfl)
 
 instance : Nontrivial (Obj K S) :=
@@ -227,8 +229,10 @@ instance : Nontrivial (Obj K S) :=
 
 def Obj.map (f : S → S') : Obj K S →*₀ Obj K S' where
   map_zero' := Raw.obj_zero.mpr rfl
-  toFun := Quotient.lift (fun r => (r.map f).obj)
-    (fun r s h => Raw.obj_eq.mpr ((show r.Rel s from h).imp (fun i => i.map f) id))
+  toFun :=
+    Quotient.lift
+      (fun r => (r.map f).obj)
+      (fun r s h => Raw.obj_eq.mpr ((show r.Rel s from h).imp (fun i => i.map f) id))
   map_one' := congrArg Raw.obj (Raw.map_one f)
   map_mul' x y := by
     obtain ⟨r, rfl⟩ := x.exists_rep
@@ -249,13 +253,13 @@ lemma Obj.map_id (x : Obj K S) : map id x = x := by
 
 instance : NoZeroDivisors (Obj K S) where
   eq_zero_or_eq_zero_of_mul_eq_zero {x y} h := by
-    obtain ⟨r,rfl⟩ := x.exists_rep
-    obtain ⟨s,rfl⟩ := y.exists_rep
-    rw [← Raw.prod_obj,Raw.obj_zero] at h
+    obtain ⟨r, rfl⟩ := x.exists_rep
+    obtain ⟨s, rfl⟩ := y.exists_rep
+    rw [← Raw.prod_obj, Raw.obj_zero] at h
     by_contra! g
-    obtain ⟨i,hi⟩ := Raw.exists_ne g.1
-    obtain ⟨j,hj⟩ := Raw.exists_ne g.2
-    exact mul_ne_zero hi hj (congrFun h (i,j))
+    obtain ⟨i, hi⟩ := Raw.exists_ne g.1
+    obtain ⟨j, hj⟩ := Raw.exists_ne g.2
+    exact mul_ne_zero hi hj (congrFun h (i, j))
 
 @[simp] lemma Obj.map_eq_zero (f : S → S') (x : Obj K S) : map f x = 0 ↔ x = 0 := by
   obtain ⟨r,rfl⟩ := x.exists_rep
@@ -284,8 +288,8 @@ def Res : Obj K S → Obj K S → Prop :=
     intro a b c d f g
     change a.Rel c at f
     change b.Rel d at g
-    exact propext ⟨fun h => (f.symm.res.trans h).trans g.res,
-      fun h => (f.res.trans h).trans g.symm.res⟩)
+    exact propext
+      ⟨fun h => (f.symm.res.trans h).trans g.res, fun h => (f.res.trans h).trans g.symm.res⟩)
 
 variable {x y z a b : Obj K S}
 
@@ -414,8 +418,7 @@ namespace Raw
 
 variable (K)
 
-abbrev edge (a b : S) (X : Type) [Finite X] : Raw K S :=
-  .of (.wire a b X) (wire X K)
+abbrev edge (a b : S) (X : Type) [Finite X] : Raw K S := .of (.wire a b X) (wire X K)
 
 @[simp]
 lemma edge_ne (a b : S) (X : Type) [Finite X] [Nonempty X] : (edge K a b X).obj ≠ 0 := by
@@ -451,8 +454,7 @@ lemma edge_pow (n : ℕ) :
 
 variable [Finite I]
 
-abbrev label (f : I → S) (X : Type) [Finite X] : Raw K S :=
-  .of (.shared f X) (shared I X K)
+abbrev label (f : I → S) (X : Type) [Finite X] : Raw K S := .of (.shared f X) (shared I X K)
 
 @[simp] lemma label_ne (f : I → S) (X : Type) [Finite X] [Nonempty X] :
     (label K f X).obj ≠ 0 := by
@@ -483,8 +485,7 @@ end Raw
 
 variable {L : Type} [Field L]
 
-abbrev Raw.base (f : K →+* L) (r : Raw K S) : Raw L S :=
-  .of r.lay (fun i => f (r.val i))
+abbrev Raw.base (f : K →+* L) (r : Raw K S) : Raw L S := .of r.lay (fun i => f (r.val i))
 
 lemma Raw.base_obj_zero (f : K →+* L) : (r.base f).obj = 0 ↔ r.obj = 0 := by
   rw [obj_zero,obj_zero,funext_iff,funext_iff]
@@ -495,19 +496,22 @@ lemma Raw.base_obj_zero (f : K →+* L) : (r.base f).obj = 0 ↔ r.obj = 0 := by
   · rintro h; rw [h,map_zero]
 
 def Obj.base (f : K →+* L) : Obj K S →*₀ Obj L S where
-  toFun := Quotient.lift (fun r => (r.base f).obj) (by
-    intro r s h
-    rcases h with ⟨e,a,h⟩ | ⟨z,z'⟩
-    · exact Raw.obj_eq.mpr (.inl ⟨e,a,fun i => congrArg f (h i)⟩)
-    · exact ((Raw.base_obj_zero f).mpr (Raw.obj_zero.mpr z)).trans
-        ((Raw.base_obj_zero f).mpr (Raw.obj_zero.mpr z')).symm)
+  toFun :=
+    Quotient.lift (fun r => (r.base f).obj) (by
+      intro r s h
+      rcases h with ⟨e, a, h⟩ | ⟨z, z'⟩
+      · exact Raw.obj_eq.mpr (.inl ⟨e, a, fun i => congrArg f (h i)⟩)
+      · exact ((Raw.base_obj_zero f).mpr (Raw.obj_zero.mpr z)).trans
+          ((Raw.base_obj_zero f).mpr (Raw.obj_zero.mpr z')).symm)
   map_zero' := (Raw.base_obj_zero (r := .zero K S) f).mpr rfl
-  map_one' := show ((Raw.one K S).base f).obj = (Raw.one L S).obj from
-    congrArg (fun t => (Raw.of (.subsingle S Unit) t).obj) (funext fun _ => map_one f)
+  map_one' :=
+    show ((Raw.one K S).base f).obj = (Raw.one L S).obj from
+      congrArg (fun t => (Raw.of (.subsingle S Unit) t).obj) (funext fun _ => map_one f)
   map_mul' x y := by
-    obtain ⟨r,rfl⟩ := x.exists_rep
-    obtain ⟨s,rfl⟩ := y.exists_rep
-    exact congrArg (fun t => (Raw.of (r.lay.prod s.lay) t).obj)
+    obtain ⟨r, rfl⟩ := x.exists_rep
+    obtain ⟨s, rfl⟩ := y.exists_rep
+    exact congrArg
+      (fun t => (Raw.of (r.lay.prod s.lay) t).obj)
       (funext fun i => map_mul f (r.val i.1) (s.val i.2))
 
 @[simp] lemma Raw.base_obj (f : K →+* L) : (r.base f).obj = Obj.base f r.obj := rfl

@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Prep
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Lift
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -15,7 +16,6 @@ Normalize the vertical asset family; tensor with neutral pads. Preserve all pair
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 namespace Renew
@@ -25,12 +25,12 @@ universe u
 section
 
 variable {T : Tower} {D : Coh} [T.Laws] [D.Here] [D.Linear KB]
-  [Pen.FamilyService] [Pen.Laws]
+  [Pen.Laws]
 variable {x y : ℕ} {F G H I : Pen T D.C}
 
 abbrev stepMix (x y : ℕ) := (QMat.unitRow x + QMat.unitRow y).sq
 
-omit [Pen.FamilyService] [Pen.Laws] in
+omit [Pen.Laws] in
 theorem stepMixWidth (col : color x = color y) :
     (stepMix x y).Width ({x} ∪ {y}) := by
   have xr : (QMat.unitRow x).Ray (color x) := QMat.Graded.unitRow x
@@ -54,7 +54,6 @@ theorem stepMixDegree (col : color x = color y)
      g.mem (by rw [k.supp, hg.supp, hh.supp]; exact stepMixWidth col)⟩
   exact (D.d_iso (i.on m) (i.isIso m)).symm
 
-omit [Pen.Laws] in
 theorem Unary.tensor (hf : Unary x F) {X} (hx : D.Bundle X) : Unary x (F.tensR X) :=
   ⟨hf.family.tensR hx, hf.supp⟩
 
@@ -78,7 +77,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {L : Joint U W D} [Shifted L]
     {Φ : CoreAction W G} [Φ.Optimal]
     {x : ℕ} {K : ZSeq G ι → Pen T D.C}
-    [BareTheory.{u}] [Pen.FamilyService] [Pen.Laws]
+    [Pen.Laws]
 
 public theorem normalized (h : VerticalInput L Φ x K) :
     ∃ K' : ZSeq G ι → Pen T D.C, ∃ A : HMat ℕ → Part L, ∃ c : ι → ℝ,

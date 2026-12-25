@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Canon
@@ -21,7 +22,7 @@ inductive ResTest.Sign
   | zero
   | pos
   | neg
-  deriving DecidableEq
+deriving DecidableEq
 
 /-- Restriction test. -/
 structure ResTest where
@@ -54,21 +55,24 @@ def entry (j : τ.β) (i : τ.α) : C.Arr :=
   match τ.coef j i with
   | .zero => (W.X (τ.src i) A).zero (W.X (τ.tgt j) A)
   | .pos => W.res (τ.src i) (τ.tgt j) A
-  | .neg => -W.res (τ.src i) (τ.tgt j) A
+  | .neg => - W.res (τ.src i) (τ.tgt j) A
 
-def matrix : C.Arr :=
-  (τ.domain W A).mat (τ.range W A) (τ.entry W A)
+def matrix : C.Arr := (τ.domain W A).mat (τ.range W A) (τ.entry W A)
 
 def ker : C.Cut := (τ.matrix W A).ker
 
 def len [C.Length] : ℝ := OAI.NumberTheory.HeckeWeil.AR.len (τ.ker W A)
 
 /-- Freeze by adjoining a face on the left. -/
-def freeze (F : Face) : ResTest :=
-  { τ with src := fun i => F ∪ τ.src i, tgt := fun j => F ∪ τ.tgt j }
+def freeze (F : Face) : ResTest := {
+  τ with
+  src := fun i => F ∪ τ.src i
+  tgt := fun j => F ∪ τ.tgt j
+}
 
-theorem len_freeze [C.Length] (F : Face) (B : HMat ℕ) :
-    τ.len (W.freeze F B) A = (τ.freeze F).len W (B + A) := rfl
+theorem len_freeze [C.Length] (F : Face) (B : HMat ℕ)
+    : τ.len (W.freeze F B) A = (τ.freeze F).len W (B + A) :=
+  rfl
 
 end ResTest
 
@@ -80,8 +84,7 @@ structure ScoreTest where
   offset : ℝ
 
 /-- Score of grid of mass `m`. Intended for `m > 0`. -/
-def ScoreTest.eval {T : Tower} {C : Sheet} [C.Length]
-    (S : ScoreTest) (W : Grid T C) (m : ℝ) : ℝ :=
+def ScoreTest.eval {T : Tower} {C : Sheet} [C.Length] (S : ScoreTest) (W : Grid T C) (m : ℝ) : ℝ :=
   S.scale * (S.test.len W S.A / m) + S.offset
 
 end OAI.NumberTheory.BSD.RADCOM.C05

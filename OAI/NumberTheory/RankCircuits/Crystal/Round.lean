@@ -23,8 +23,7 @@ lemma cup_map {R S} [Ring R] [Ring S] (f : R →+* S) (p a : R) :
   ext i j; fin_cases i <;> fin_cases j <;> simp [cup]
 
 lemma cup_smul {R} [Ring R] (x p a : R) :
-    x • cup p a = cup (x*p) (x*a) := by
-  simp [cup]
+    x • cup p a = cup (x*p) (x*a) := by simp [cup]
 
 /-- Product strategy certificate, carrying exact determinant. -/
 structure Suede (R : Type*) where
@@ -32,8 +31,12 @@ structure Suede (R : Type*) where
 
 variable {R : Type*}
 
-def Suede.mat [Ring R] (W : Suede R) (p : R) :=
-  cup p W.a * cup p W.b * cup p W.c * cup 1 W.d
+def Suede.mat [Ring R] (W : Suede R) (p : R) := cup p W.a * cup p W.b * cup p W.c * cup 1 W.d
+
+lemma Suede.det [CommRing R] (W : Suede R) (p : R) :
+    (W.mat p).det = p ^ 6 := by
+  simp only [mat, Matrix.det_mul, cup_det]
+  ring
 
 open Matrix
 
@@ -47,11 +50,9 @@ private lemma cup_factor [Field R] (A : Square R) (h : A.det = 1) (d : R)
   fin_cases i <;> fin_cases j <;> simp <;> field_simp <;> subst b
   · linear_combination d * h
   · linear_combination h
-  · ring
-  · ring
+  all_goals ring
 
-def Tucked (A : Square ℂ) (r : ℝ) : Prop :=
-  ∀ i j, ‖A i j‖ ≤ r
+def Tucked (A : Square ℂ) (r : ℝ) : Prop := ∀ i j, ‖A i j‖ ≤ r
 
 variable {A B : Square ℂ} {r s : ℝ}
 
@@ -62,8 +63,7 @@ lemma Tucked.add (h : Tucked A r) (h' : Tucked B s) :
     Tucked (A+B) (r+s) :=
   fun i j => le_trans (norm_add_le ..) (add_le_add (h i j) (h' i j))
 
-lemma Tucked.neg (h : Tucked A r) : Tucked (-A) r := by
-  intro i j; simpa using h i j
+lemma Tucked.neg (h : Tucked A r) : Tucked (-A) r := fun i j => by simpa using h i j
 
 lemma Tucked.mul (h : Tucked A r) (h' : Tucked B s) :
     Tucked (A*B) (2 * (r*s)) := by
@@ -114,9 +114,7 @@ private lemma pivot (h : Tucked A r) (detA : A.det = 1) :
     rw [← norm_one (α := ℂ), ← detA]
     apply le_trans (norm_sub_le ..)
     simp only [norm_mul]
-    gcongr
-    · exact h _ _
-    · exact h _ _
+    gcongr <;> exact h _ _
   have e : ‖A 1 1‖ ≤ ‖A 1 0‖ + ‖A 1 0 - A 1 1‖ := by
     simpa using norm_sub_le (A 1 0) (A 1 0 - A 1 1)
   by_cases h' : 1 ≤ ‖A 1 0‖ * (3*r)

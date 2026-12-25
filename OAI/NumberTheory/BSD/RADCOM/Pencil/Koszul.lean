@@ -37,7 +37,6 @@ variable (F : Pen T C) (u d : HMat ℕ) (s t : T.A)
 attribute [wt] src_map tgt_map
 
 @[simp, wt] theorem src_id : (F.id u).src = F.obj u := rfl
-@[simp, wt] theorem tgt_id : (F.id u).tgt = F.obj u := rfl
 
 @[simp] theorem map_mem (u v s) (x : C.El) :
     F.map u v s x ∈ (F.obj v).full := by wt
@@ -184,11 +183,8 @@ theorem ex_iff :
     lexAt := fun hu hon hs p => (he hu hon hs p).lexAt
     epi := fun hu hon hs p => (he hu hon hs p).epi }
 
-theorem RawEx.rawLex (h : F.RawEx) : F.RawLex := by
-  refine { h with exists_lex := ?_ }
-  intro i hi
-  obtain ⟨q, s, t, hq, hp, he⟩ := h.exists_ex hi
-  exact ⟨q, s, t, hq, hp, fun u hu => (he u hu).lexAt⟩
+theorem RawEx.rawLex (h : F.RawEx) : F.RawLex :=
+  { h with exists_lex := h.exists_ex.imp fun _ => ExAt.lexAt }
 
 namespace HomOn
 variable {G : Pen T C} {a D}

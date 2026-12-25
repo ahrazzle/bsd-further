@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.EllipticRank.FineBooth.Advance
+public import OAI.NumberTheory.EllipticRank.FineBooth.Prox
 public import OAI.NumberTheory.RankCircuits.Dynamo.Start
 
 @[expose] public section
@@ -12,121 +13,91 @@ namespace Film
 open NSA hiding Solo
 open Growth ScaleSeq Arena Harp Hearth Tally Dynamo
 
-set_option synthInstance.maxSize 4096
 variable {z : Archive}
 
 open Zoom
 
-open Hist
-local notation "𝕜" => S.R
-local notation "ρ" => S.res
-
-instance : S.Small Position := Scale.small_hFin (by xrtrop +cash)
-
-def budget (h : Hist) : 𝕜 :=
-  1 + ρ ((min h.len histCap : ℕˢ) : ℝˢ)
-
-@[legal] theorem legal_budget : Legal budget := by
-  change Legal (fun h : Hist => 1 + S.res' ((min h.len histCap : ℕˢ) : ℝˢ)
-    (by xrtrop +cash))
-  legal
-
-private theorem budget_pos (h : Hist) : 1 ≤ budget h := by unfold budget; xrtrop +cash
-private theorem budget_lt {h : Hist} (p : h.OK ∧ 0 < h.len) : budget h.prev < budget h := by
-  unfold budget; rw [len_prev]; xrtrop +cash unfold [OK]
-
-open Classical in
-def skip (init : (V z).Pt) (Y : Position → (V z).Pt) (h : Hist) : (V z).Pt :=
-  if h.OK ∧ 0 < h.len then
-    advance (wick h.prev.retire) h.cmd (Y h.prev.pos)
-  else init
-
-def rewind (init : (V z).Pt) (h : Hist) (Y : Position → (V z).Pt) (i) := skip init Y (h.atPos i)
-
-@[legal] theorem legal_rewind : Legal (@rewind z) := by unfold rewind skip; legal
-
-def timeline (init : (V z).Pt) (h : Hist) := frozen (rewind init h)
-
-/-- State after history h from seed init. -/
-def start (init : (V z).Pt) (h : Hist) := timeline init h h.pos
-
-private theorem rewinds (init : (V z).Pt) (h : Hist) (b) (p : 0 ≤ b) (x : init.box b) :
-    Contracts (rewind init h) b (fun i => budget (h.atPos i)) where
-  nonneg := p
-  box Y y h := by
-    unfold rewind skip
-    split
-    · exact advance_box _ _ _ p (y _)
-    exact x
-  lo _ := budget_pos _
-  strict Y Z k pos le i := by
-    unfold rewind skip
-    split
-    · rename_i ok
-      refine lt_of_le_of_lt ((advance_d ..).trans (le _)) ?_
-      rw [at_pos_prev]
-      exact mul_lt_mul_of_pos_right (budget_lt ok) pos
-    rw [Pt.d_self]
-    cash [budget_pos (h.atPos i)]
-
 section
-variable {I : NSA.Obj.{3}} {x : I → (V z).Pt} {h : I → Hist}
+variable (f : Fuel) (x : (V z).Pt)
 
-@[rich] theorem rich_rewind {y : I → Position → (V z).Pt}
-    (hx : Richly x) (l : Petit h) (hy : Richly y) :
-    Richly (fun i => rewind (x i) (h i) (y i)) := by
-  unfold rewind skip; rich
+theorem run_fits (v) {g} (p : x.Fits g) : ((player z).run final 0 f x v).Fits g :=
+  let ⟨a,t,m,u⟩ := p.bound
+  ⟨a,m,(player z).run_box _ _ _ _ _ t u⟩
 
-@[rich] theorem rich_timeline (hx : Richly x) (l : Petit h) :
-    Richly (fun i => timeline (x i) (h i)) := by
-  obtain ⟨b,p,t⟩ := Pt.bounded_large (by legal) hx.legal
-  exact (Contracts.family (fun i => rewind (x i) (h i)) b p _
-    (by rich) (by rich) (fun i => rewinds (x i) (h i) _ p (t i)) (by rich)).1
+theorem shift_run (s : Shift z) (v) :
+    s.act ((player z).run final 0 f x v) = (player z).run final 0 f (s.act x) v := by
+  refine congrFun ((player z).run_eq f (s.act x) final_good damp_zero
+    (fun v => s.act ((player z).run final 0 f x v)) (by legal) ?_ ?_).symm v
+  · intro u t; rw [(player z).run_off _ _ _ t]
+  intro u t
+  rw [(player z).run_on _ _ final_good damp_zero t,shift_prox]
+
+theorem down_run [z.Ukulele] (p : x.Fits topS) (v) :
+    down ((player z).run final 0 f x v) = z.harp.run final 0 f (down x) v := by
+  symm
+  refine congrFun (z.harp.run_eq _ _ final_good damp_zero
+    (fun v => down.map' ((player z).run final 0 f x v) (run_fits _ _ _ p)) (by legal) ?_ ?_) v
+  · intro u t; rw [Arena.Obj.Drop.map',(player z).run_off _ _ _ t]
+  intro u t
+  simp only [Arena.Obj.Drop.map']
+  rw [(player z).run_on _ _ final_good damp_zero t]
+  exact down_prox _ _ _ (fun _ => run_fits _ _ _ p)
 end
 
-@[legal] theorem legal_timeline : Legal (@timeline z) := by
-  legal_intro P init hS h lh
-  apply plot_iff_legal.mpr
-  apply Richly.legal
-  rich
+section
+variable (i : Marker) (c : Cmd) (x : (V z).Pt)
 
-@[legal] theorem legal_start : Legal (@start z) := by unfold start; legal
+theorem shift_advance (s : Shift z) :
+    s.act ((player z).advance i c x) = (player z).advance i c (s.act x) := by
+  unfold Instrument.advance Instrument.pulse Instrument.stage Instrument.duoseg Instrument.single
+  split
+  · simp only [shift_prox,shift_run]
+  rw [Arena.Obj.Iso.map_seg,shift_run,shift_run]
+
+theorem down_advance [z.Ukulele] (p : x.Fits topS) :
+    down ((player z).advance i c x) = z.harp.advance i c (down x) := by
+  unfold Instrument.advance
+  split
+  · unfold Instrument.pulse Instrument.stage
+    rw [down_prox _ _ _ (fun _ => run_fits _ _ _ p)]
+    simp only [down_run _ x p]
+  unfold Instrument.duoseg Instrument.single
+  rw [down.seg (run_fits _ _ _ p) (run_fits _ _ _ p)
+      (tracks_res (by trop : topS ≤ S) (by trop : topS.Mod c.duo.ratio)),
+    down_run _ x p,down_run _ x p]
+end
 
 variable (init : (V z).Pt)
 
-theorem timeline_eq (h i) :
-    timeline init h i = skip init (timeline init h) (h.atPos i) := by
-  obtain ⟨b,p,t⟩ := init.exists_box
-  exact congrFun ((rewinds init h _ p t).fixed (by legal) (by legal) (by rich)).1 _
-
 theorem timeline_fits (h i) {g} (p : init.Fits g) :
-    (timeline init h i).Fits g :=
+    ((player z).timeline init h i).Fits g :=
   let ⟨b,n,m,t⟩ := p.bound
-  ⟨b,m,((rewinds init h _ n t).fixed (by legal) (by legal) (by rich)).2 i⟩
+  ⟨b,m,(((player z).rewinds init h _ n t).fixed (by legal) (by legal) (by rich)).2 i⟩
 
-theorem shift_start (s : Shift z) (h) : s.act (start init h) = start (s.act init) h := by
-  suffices timeline (s.act init) h = fun j => s.act (timeline init h j) from
+theorem shift_start (s : Shift z) (h) :
+    s.act ((player z).start init h) = (player z).start (s.act init) h := by
+  suffices (player z).timeline (s.act init) h = fun j => s.act ((player z).timeline init h j) from
     (congrFun this h.pos).symm
   obtain ⟨b,n,t⟩ := (s.act init).exists_box
-  refine (rewinds _ _ _ n t).frozen_eq (by legal) (by legal) (by legal) ?_
+  refine ((player z).rewinds _ _ _ n t).frozen_eq (by legal) (by legal) (by legal) ?_
   funext i
-  rw [timeline_eq init h i]
-  unfold rewind skip
+  rw [(player z).timeline_eq init h i]
+  unfold Instrument.rewind Instrument.skip
   split
   · exact shift_advance ..
   rfl
 
 theorem down_start [z.Ukulele] (p : init.Fits topS) (h) :
-    down (start init h) = z.harp.start (down init) h := by
+    down ((player z).start init h) = z.harp.start (down init) h := by
   suffices z.harp.timeline (down init) h =
-      fun j => down.map' (timeline init h j) (timeline_fits init h j p) from
+      fun j => down.map' ((player z).timeline init h j) (timeline_fits init h j p) from
     (congrFun this h.pos).symm
   obtain ⟨b,n,t⟩ := (down init).exists_box
   refine (z.harp.rewinds _ _ _ n t).frozen_eq (by legal) (by legal) (by legal) ?_
   funext i
   simp only [Arena.Obj.Drop.map']
-  rw [timeline_eq init h i]
-  unfold Instrument.rewind Instrument.skip skip
+  rw [(player z).timeline_eq init h i]
+  unfold Instrument.rewind Instrument.skip
   split
   · exact down_advance _ _ _ (timeline_fits init h _ p)
   rfl

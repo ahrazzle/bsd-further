@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Receiver
@@ -22,7 +23,9 @@ structure RawRx (W : Coh) (L : Type*) where
   obj : W.C.Ob
   cut : L → W.G.Cut
 
-variable {L : Type*} [RankLat L] {W : Coh} [W.Core]
+variable
+  {L : Type*} [RankLat L]
+  {W : Coh} [W.Core]
   {h : L → ℝ≥0∞} {δ : ℝ → L → L → ℝ} {v : W.Place} {r : ℝ}
 
 namespace RawRx
@@ -31,9 +34,11 @@ instance : Inhabited (RawRx W L) := ⟨⟨0, ⊥⟩⟩
 
 variable (R : RawRx W L)
 
-/-- Approximate receiver (bundle nonnegative, degree bounded by the top cost).
+/--
+Approximate receiver (bundle nonnegative, degree bounded by the top cost).
 The input length is scaled by `r` upon reception; `h` already incorporates
-this length scaling in the cost. -/
+this length scaling in the cost.
+-/
 structure Good (r : ℝ) (h : L → ℝ≥0∞) : Prop where
   bundle : W.Bundle R.obj
   lower : (W.slope R.obj).Lower 0
@@ -44,13 +49,13 @@ structure Good (r : ℝ) (h : L → ℝ≥0∞) : Prop where
   len_cut {x} : h x ≠ ⊤ → len (R.cut x) = r * (total L - len x)
   cut_sup {x y} : h x ≠ ⊤ → h y ≠ ⊤ → R.cut (x ⊔ y) = R.cut x ⊓ R.cut y
   cut_inf {x y} : h x ≠ ⊤ → h y ≠ ⊤ → R.cut (x ⊓ y) = R.cut x ⊔ R.cut y
-  cut_bot : R.cut ⊥ = (W.η.ob R.obj).full
-  cut_top : R.cut ⊤ = ⊥
 
 def Matches (r : ℝ) (h : L → ℝ≥0∞) (v : W.Place) (δ : ℝ → L → L → ℝ) : Prop :=
-  ∀ ⦃t : ℝ⦄ ⦃x y⦄, 0 < t → h x ≠ ⊤ → h y ≠ ⊤ →
-  r * δ t x y = t * (r * total L) -
-    W.charge (v.spec t R.obj (R.cut x) ⊔ v.spec t R.obj (R.cut y)) / v.weight
+  ∀ ⦃t : ℝ⦄ ⦃x y⦄,
+    0 < t → h x ≠ ⊤ → h y ≠ ⊤
+      → r * δ t x y
+        = t * (r * total L)
+          - W.charge (v.spec t R.obj (R.cut x) ⊔ v.spec t R.obj (R.cut y)) / v.weight
 
 end RawRx
 
@@ -100,10 +105,6 @@ lemma good_restrict :
     exact R.restr_le hc hy
   · intro x y hx hy
     rw [Set.Iic.coe_inf, R.cut_inf hx hy, Arr.map_sup]
-  · rw [Set.Iic.coe_bot, R.cut_bot, map_full (Ob.src_proj ..), (Ob.epi_proj ..).im,
-        Ob.tgt_proj, a.eta_post]
-  · rw [Set.Iic.coe_top, Arr.map_eq_bot_iff, ker_proj a.le]
-    simpa using a.le
 
 lemma spec_restrict {t : ℝ} (ht : 0 ≤ t)
     {x : Set.Iic c} (hx : h x ≠ ⊤) :
@@ -142,7 +143,8 @@ def scale (R : RawRx W L) (B : W.C.Ob) : RawRx W L where
   obj := R.obj * B
   cut x := R.cut x * (W.η.ob B).full
 
-variable {R : RawRx W L} (g : R.Good 1 h)
+variable
+  {R : RawRx W L} (g : R.Good 1 h)
   {k : L → ℝ≥0∞} {B : W.C.Ob} (b : W.Neutral B) (br : W.r B = r)
   (hr : 0 < r) (hk : ∀ x, k x = ENNReal.ofReal r * h x)
 
@@ -185,8 +187,6 @@ lemma Good.scale : (R.scale B).Good r k := by
     rw [g.cut_sup hx hy, mul_inf_mul_cut (g.reg hx).le (g.reg hy).le le_rfl le_rfl, inf_idem]
   · intro x y hx hy
     rw [g.cut_inf (finite hr hk hx) (finite hr hk hy), sup_mul_cut]
-  · rw [g.cut_bot, W.η.ob_mulT, full_mul]
-  · simp [g.cut_top]
 
 lemma Good.matches_scale (m : R.Matches 1 h v δ) : (R.scale B).Matches r k v δ := by
   intro t x y ht hx hy
@@ -217,23 +217,24 @@ open scoped ENNReal
 
 /-! ## Limit -/
 
-variable {ι : Type*} {U : Ultrafilter ι}
-  {L : ι → Type*} [∀ i, RankLat (L i)] {M : Type*} [RankLat M]
-  {W : ι → Coh} [∀ i, (W i).Core] {V : Coh} [V.Core]
+variable
+  {ι : Type*} {U : Ultrafilter ι} {L : ι → Type*} [∀ i, RankLat (L i)]
+  {M : Type*} [RankLat M]
+  {W : ι → Coh} [∀ i, (W i).Core]
+  {V : Coh} [V.Core]
   {r : ι → ℝ}
 
-public structure Series (c : RankCone U L M r)
-    (R : ∀ i, RawRx (W i) (L i)) (h : ∀ i, L i → ℝ≥0∞) : Prop where
+public structure Series (c : RankCone U L M r) (R : ∀ i, RawRx (W i) (L i)) (h : ∀ i, L i → ℝ≥0∞)
+    : Prop where
   surj : Function.Surjective c.lim
   good : ∀ᶠ i in U, (R i).Good (r i) (h i)
   submod : ∀ᶠ i in U, ∀ x y, h i (x ⊓ y) + h i (x ⊔ y) ≤ h i x + h i y
-  bot : ∀ᶠ i in U, h i ⊥ ≠ ⊤
   top : Tendsto (fun i => h i ⊤) U (𝓝 0)
 
 namespace Series
 
-variable {c : RankCone U L M r} {R : ∀ i, RawRx (W i) (L i)} {h : ∀ i, L i → ℝ≥0∞}
-  (s : Series c R h)
+variable
+  {c : RankCone U L M r} {R : ∀ i, RawRx (W i) (L i)} {h : ∀ i, L i → ℝ≥0∞} (s : Series c R h)
 
 include s
 
@@ -288,7 +289,8 @@ lemma cut_exists (hx : ∀ᶠ i in U, h i (x i) ≠ ⊤) :
     ∃ X, (s.link D).g.Cut (fun i => (R i).cut (x i)) X :=
   ⟨_, (s.link D).cut_self ((s.good.and hx).mono fun _ ⟨g,a⟩ => (g.reg a).toHost)⟩
 
-variable {D}
+variable
+  {D}
   (hx : ∀ᶠ i in U, h i (x i) ≠ ⊤) (hy : ∀ᶠ i in U, h i (y i) ≠ ⊤)
   (px : (s.link D).g.Cut (fun i => (R i).cut (x i)) X)
   (py : (s.link D).g.Cut (fun i => (R i).cut (y i)) Y)
@@ -366,7 +368,7 @@ lemma receiver_aux :
       ((s.good.and hx).mono fun _ ⟨g,h⟩ => g.reg h) t.neg
       ((s.good.and hx).mono fun _ ⟨g,h⟩ => neg_le.mpr (g.cost h))
   refine ⟨⟨a.tgt, s.neutral D, tendsto_nhds_unique a.r s.rank, f,
-    (fun hx => (reg hx).1), (fun hx => (reg hx).2), ?_, ?_, ?_, ?_, ?_⟩, rfl, hf⟩
+    (fun hx => (reg hx).1), (fun hx => (reg hx).2), ?_, ?_, ?_⟩, rfl, hf⟩
   · intro x hx
     obtain ⟨x,rfl,hx,_⟩ := s.recover hx
     exact s.length hx (hf x hx)
@@ -380,41 +382,34 @@ lemma receiver_aux :
     obtain ⟨y,rfl,hy,_⟩ := s.recover hy
     rw [← c.lim_inf]
     exact (hf _ (s.closed hx hy).1).unique (s.inf hx hy (hf x hx) (hf y hy))
-  · rw [← c.lim_bot, a.eta_tgt]
-    apply Sheet.Map.UPLink.Cut.unique _ (.full a.g)
-    refine (hf (fun _ => ⊥) s.bot).congr ?_
-    filter_upwards [s.good,a.eta_src] with i g e
-    rw [g.cut_bot, ← e]
-    rfl
-  · rw [← c.lim_top]
-    apply Sheet.Map.UPLink.Cut.unique _ (.bot a.g)
-    exact (hf _ (s.top.eventually (eventually_ne_nhds (by simp)))).congr
-      (s.good.mono fun _ g => g.cut_top)
 
-/-- A receiver in the unrestricted limit, matching whenever local numerical
-data are given by limits (simultaneously for all such places). -/
-public theorem receiver :
-    ∃ q : Receiver V (c.relax h), ∀ v w, D.Lines v w →
-      ∀ (δ : ∀ i, ℝ → L i → L i → ℝ) δ',
-        (∀ᶠ i in U, (R i).Matches (r i) (h i) (v i) (δ i)) →
-        (∀ t : ℝ, 0 < t → ∀ x y, Tendsto (fun i => r i * δ i t (x i) (y i)) U
-          (𝓝 (δ' t (c.lim x) (c.lim y)))) →
-        q.Matches w δ' := by
+/--
+A receiver in the unrestricted limit, matching whenever local numerical
+data are given by limits (simultaneously for all such places).
+-/
+public theorem receiver
+    : ∃ q : Receiver V (c.relax h), ∀ v w,
+      D.Lines v w
+        → ∀ (δ : ∀ i, ℝ → L i → L i → ℝ) δ',
+          (∀ᶠ i in U, (R i).Matches (r i) (h i) (v i) (δ i))
+            → (∀ t : ℝ,
+              0 < t
+                → ∀ x y,
+                  Tendsto (fun i => r i * δ i t (x i) (y i)) U (𝓝 (δ' t (c.lim x) (c.lim y))))
+            → q.Matches w δ' := by
   let a := s.link D
-  obtain ⟨q,e,f⟩ := s.receiver_aux D
+  obtain ⟨q, e, f⟩ := s.receiver_aux D
   refine ⟨q, ?_⟩
   intro v w p δ δ' m tδ t x y ht hx hy
-  obtain ⟨x,rfl,hx',_⟩ := s.recover hx
-  obtain ⟨y,rfl,hy',_⟩ := s.recover hy
+  obtain ⟨x, rfl, hx', _⟩ := s.recover hx
+  obtain ⟨y, rfl, hy', _⟩ := s.recover hy
   rw [e]
-  have spec (x) (hx : c.relax h (c.lim x) ≠ ⊤)
-      (hx' : ∀ᶠ i in U, h i (x i) ≠ ⊤) :
-      (p.red ht.le a).Cut
+  have spec (x) (hx : c.relax h (c.lim x) ≠ ⊤) (hx' : ∀ᶠ i in U, h i (x i) ≠ ⊤)
+      : (p.red ht.le a).Cut
         (fun i => (v i).spec t (R i).obj ((R i).cut (x i)))
         (w.spec t a.tgt (q.cut (c.lim x))) := by
     exact PlaceLaws.spec_reg p ht.le a (f x hx')
-      ((s.good.and hx').mono fun i ⟨g,h⟩ => (g.reg h).dom (v i))
-      (e ▸ q.reg hx)
+      ((s.good.and hx').mono fun i ⟨g, h⟩ => (g.reg h).dom (v i)) (e ▸ q.reg hx)
   have ts := CutLaws.charge (CutLaws.sup (spec x hx hx') (spec y hy hy'))
   refine tendsto_nhds_unique (tδ t ht x y)
     (((c.tendsto_total.const_mul t).sub (ts.div_const w.weight)).congr' ?_)

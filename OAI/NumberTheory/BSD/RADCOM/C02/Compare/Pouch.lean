@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Trade
 
@@ -39,8 +40,7 @@ instance : IsOrderedAddMonoid (Pouch D p α) := Fog.instIsOrderedAddMonoid
 instance : Purse (Pouch D p α) := Fog.instPurse
 
 /-- Package a ledger. -/
-def stash : Ledger D.S p α →+o Pouch D p α :=
-  OrderAddMonoidHom.id _
+def stash : Ledger D.S p α →+o Pouch D p α := OrderAddMonoidHom.id _
 
 lemma stash_surj : Function.Surjective (@stash D p α) :=
   Function.surjective_id
@@ -116,7 +116,7 @@ lemma tab_joint [Finite ξ] {x : Pouch D p α} {X : ℝ} (hx : tab d x = X) (y :
     (.inl (show tab d x ≠ ⊥ by simp [hx]))
 
 structure Discount (x y : Pouch D p α) : Prop where
-  le (z) : tab d (z+x) ≤ tab d (z+y)
+  le (z) : tab d (z + x) ≤ tab d (z + y)
 
 namespace Discount
 variable {d} {x y x' y' : Pouch D p α}

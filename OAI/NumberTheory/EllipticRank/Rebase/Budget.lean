@@ -9,13 +9,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 open ScaleSeq
 
 namespace Params
 variable (z : Params)
-
-open Classical
 
 theorem OkB.mul {z : Params} {A B} (h : z.OkB A) (k : z.OkB B) : z.OkB (A*B) := by
   zstd z with h k

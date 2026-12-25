@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open scoped Square.CastFees
-set_option synthInstance.maxSize 4096
 
 lemma HX.Obj.Flag.Via.resize {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj} {X : V.Flag} {Y : W.Flag}
     {f} (h : X.Via f Y) (a ma) :

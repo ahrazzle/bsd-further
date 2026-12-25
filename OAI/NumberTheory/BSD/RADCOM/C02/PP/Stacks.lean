@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Copies
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.OnForms
@@ -75,11 +76,6 @@ lemma stack_step (e : J ⊕ Unit ≃ I) :
 lemma stack_inf (Q : I → Form X A L) :
     stack I (fun j => P j ⊓ Q j) = stack I P ⊓ stack I Q :=
   ext_mem fun _ _ => forall_and
-
-lemma stack_sup (Q : I → Form X A L) :
-    stack I (fun j => P j ⊔ Q j) = stack I P ⊔ stack I Q := by
-  refine eq_of_forall_ge_iff fun R => ?_
-  simp only [stack_le, im_sup, sup_le_iff, forall_and]
 
 lemma stack_atom (x : I → X A L) :
     stack I (fun j => atom (x j)) = atom (X.stack I x) := by
@@ -187,13 +183,6 @@ lemma stack_zero : stack I (fun _ => (0 : Obj E A L)) = 0 :=
 lemma stack_inf (Q : I → Obj E A L) :
     stack I (fun j => P j ⊓ Q j) = stack I P ⊓ stack I Q :=
   ext (Form.stack_inf ..)
-
-lemma stack_sup (Q : I → Obj E A L) :
-    stack I (fun j => P j ⊔ Q j) = stack I P ⊔ stack I Q :=
-  ext (Form.stack_sup ..)
-
-lemma stack_lift (t) :
-    stack I (fun j => lift (P j) t) = lift (stack I P) t := rfl
 
 lemma ctrl_stack (g : I → A.Gate B) (r : L.Hom M) :
     gate (.ctrl I g) r (stack I P) = stack I (fun j => gate (g j) r (P j)) :=

@@ -133,12 +133,5 @@ theorem winSpec_eq_proj (p : l ≤ u) :
   rw [(x.dom v).winSpec_eq_spec p, v.winProj_eq_reduce]
   exact (x.shift v u).spec_eq_reduce v (sub_nonneg.mpr p)
 
-theorem shortExact_win (l u) :
-    ShortExact (v.winArr l u (W.inc A X)) (v.winArr l u (W.proj A X)) :=
-  (v.shortExact_shiftArr u).mpr (x.shortExact_red v _)
-
-@[wt] theorem mono_win_inc (l u) : (v.winArr l u (W.inc A X)).Mono :=
-  (x.shortExact_win v l u).mono
-
 end Reg
 end OAI.NumberTheory.BSD.RADCOM.Coh

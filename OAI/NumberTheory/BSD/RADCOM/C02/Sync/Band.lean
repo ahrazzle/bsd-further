@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Copies
+public import OAI.NumberTheory.HeckeWeil.AR.Rescale
 
 /-!
 # Finite uniform product webs
@@ -31,33 +32,32 @@ instance : Zero (PiPt W A) := ⟨fun _ => 0⟩
 
 open Real Finset
 
-set_option linter.unusedSectionVars false in
-lemma l2 {a b c : J → ℝ} (ha : ∀ j, 0 ≤ a j) (h : ∀ j, a j ≤ b j + c j) :
-    √(𝔼 j, a j ^ 2) ≤ √(𝔼 j, b j ^ 2) + √(𝔼 j, c j ^ 2) := by
-  apply sqrt_le_iff.mpr
-  constructor
-  · positivity
-  refine (expect_le_expect (fun j _ => pow_le_pow_left₀ (ha j) (h j) 2)).trans ?_
-  have hb : 0 ≤ 𝔼 j, b j ^ 2 := expect_nonneg (fun _ _ => sq_nonneg _)
-  have hc : 0 ≤ 𝔼 j, c j ^ 2 := expect_nonneg (fun _ _ => sq_nonneg _)
-  simp_rw [add_sq, mul_assoc, expect_add_distrib, ← mul_expect, sq_sqrt hb, sq_sqrt hc]
+abbrev L2 (W : J → Web F) (A : F) :=
+  Rescale (√(Fintype.card J : ℝ))⁻¹ (PiLp 2 (fun j => W j A))
 
-  gcongr
-  apply le_of_sq_le_sq _ (by positivity)
-  rw [mul_pow, sq_sqrt hb, sq_sqrt hc]
-  simp_rw [expect_eq_sum_div_card, div_pow, div_mul_div_comm, ← sq]
-  exact div_le_div_of_nonneg_right (sum_mul_sq_le_sq_mul_sq ..) (sq_nonneg _)
+def toL2 (x : PiPt W A) : L2 W A := rescale _ (WithLp.toLp 2 x.atIdx)
 
-instance : MetricSpace (PiPt W A) where
-  dist x y := √(𝔼 j, dist (x↓ j) (y↓ j) ^ 2)
-  dist_self x := by simp
-  dist_comm x y := by simp_rw [dist_comm (x↓ _)]
-  dist_triangle x y z := l2 (fun _ => dist_nonneg) (fun _ => dist_triangle ..)
-  eq_of_dist_eq_zero := by
-    intro x y h
-    have h := (sqrt_eq_zero (expect_nonneg (fun _ _ => sq_nonneg _))).mp h
-    have h := (expect_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)).mp h
-    exact funext (fun j => dist_eq_zero.mp (sq_eq_zero_iff.mp (h j (mem_univ _))))
+lemma dist_toL2 (x y : PiPt W A) :
+    dist x.toL2 y.toL2 = √(𝔼 j, dist (x↓ j) (y↓ j) ^ 2) := by
+  have hc : 0 < (Fintype.card J : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  unfold toL2
+  rw [Rescale.dist_rescale, Rescale.factor_eq (by positivity),
+    PiLp.dist_eq_sum (by norm_num : 0 < (2 : ENNReal).toReal)]
+  simp only [ENNReal.toReal_ofNat, ← Real.sqrt_eq_rpow, Real.rpow_two]
+  rw [Fintype.expect_eq_sum_div_card, Real.sqrt_div (Finset.sum_nonneg (fun _ _ => sq_nonneg _)),
+    div_eq_mul_inv, mul_comm]
+
+instance : MetricSpace (PiPt W A) :=
+  (MetricSpace.induced toL2
+    (fun _ _ h => WithLp.toLp_injective 2 (congrArg Rescale.val h)) inferInstance).replaceDist
+    (fun x y => √(𝔼 j, dist (x↓ j) (y↓ j) ^ 2)) (funext fun x => funext fun y => (dist_toL2 x y).symm)
+
+def isom : PiPt W A ≃ᵢ L2 W A where
+  toFun := toL2
+  invFun x := x.val.ofLp
+  left_inv _ := rfl
+  right_inv _ := rfl
+  isometry_toFun := Isometry.of_dist_eq dist_toL2
 
 lemma dist_congr {x y : PiPt W A} {z w : PiPt W B}
     (h : ∀ j, dist (x↓ j) (y↓ j) = dist (z↓ j) (w↓ j)) :
@@ -108,11 +108,12 @@ lemma band_size_sq (x : band W A) : size x ^ 2 = 𝔼 j, size (coord j x) ^ 2 :=
 
 lemma dist_coord (j : J) (x y : band W A) :
     dist (coord j x) (coord j y) ≤ √(Fintype.card J) * dist x y := by
-  apply le_of_sq_le_sq _ (by positivity)
-  rw [mul_pow, Real.sq_sqrt (by positivity), band_dist_sq, expect_eq_sum_div_card, card_univ,
-    mul_div_cancel₀ _ (show (Fintype.card J : ℝ) ≠ 0 by exact_mod_cast Fintype.card_ne_zero)]
-  exact single_le_sum (f := fun j => dist (coord j x) (coord j y) ^ 2)
-    (fun _ _ => sq_nonneg _) (mem_univ j)
+  have hc : 0 < (Fintype.card J : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  rw [← (PiPt.isom (W := W) (A := A)).dist_eq x y]
+  change _ ≤ √(Fintype.card J : ℝ) * dist (PiPt.toL2 x) (PiPt.toL2 y)
+  unfold PiPt.toL2
+  rw [Rescale.dist_rescale, Rescale.factor_eq (by positivity), mul_inv_cancel_left₀ (by positivity)]
+  exact PiLp.dist_apply_le (WithLp.toLp 2 (PiPt.atIdx x)) (WithLp.toLp 2 (PiPt.atIdx y)) j
 
 lemma coord_lipschitz (j : J) :
     LipschitzWith ⟨√(Fintype.card J), by positivity⟩ (coord (W := W) (A := A) j) :=
@@ -127,11 +128,9 @@ lemma band_dist_le {x y : band W A} {r : ℝ} (h : ∀ j, dist (coord j x) (coor
 
 lemma band_tendsto {σ : Type*} {l : Filter σ} {f : σ → band W A} {x : band W A}
     (h : ∀ j, Tendsto (fun i => coord j (f i)) l (𝓝 (coord j x))) : Tendsto f l (𝓝 x) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  filter_upwards [eventually_all.mpr (fun j => Metric.tendsto_nhds.mp (h j) _ (half_pos hε))]
-    with i hi
-  exact (band_dist_le (fun j => (hi j).le)).trans_lt (half_lt_self hε)
+  apply (PiPt.isom (W := W) (A := A)).isometry.tendsto_nhds_iff.mpr
+  exact (Rescale.continuous_rescale _).continuousAt.tendsto.comp
+    ((PiLp.continuous_toLp 2 _).continuousAt.tendsto.comp (tendsto_pi_nhds.mpr h))
 
 section
 variable [∀ j, CompleteCat (W j)]
@@ -144,10 +143,7 @@ instance : CompleteCat (band W) where
     intro z
     simp only [band_dist_sq, coord_assemble, mul_expect, ← expect_add_distrib, ← expect_sub_distrib]
     exact expect_le_expect (fun j _ => cn ..)⟩⟩
-  complete A := ⟨by
-    intro l h
-    choose x hx using fun j => CompleteSpace.complete (h.map (coord_lipschitz j).uniformContinuous)
-    exact ⟨assemble x, tendsto_id'.mp (band_tendsto hx)⟩⟩
+  complete A := PiPt.isom.completeSpace
 
 end
 
@@ -170,7 +166,7 @@ local instance bandWBT : WBT (band W A) where
   rate_nonneg := zero_le_one
   shift_zero x := ext fun j => Axial.shift_zero (coord j x)
   shift_shift x s t := ext fun j => Axial.shift_shift (coord j x) s t
-  len_zero := by simp [blen, Axial.len_zero]
+  len_zero := by simp [blen]
   len_shift x s := by
     simp only [blen, bshift, Axial.len_shift, Lat.rate_one, expect_add_distrib,
       expect_const univ_nonempty]
@@ -200,7 +196,6 @@ instance : Lat (band W) where
   act_inf g x y := ext fun j => Lat.act_inf g (coord j x) (coord j y)
   act_shift g x s := ext fun j => Lat.act_shift g (coord j x) s
   inf_ten x y z := ext fun j => Lat.inf_ten (coord j x) (coord j y) (coord j z)
-  sup_ten x y z := ext fun j => Lat.sup_ten (coord j x) (coord j y) (coord j z)
   shift_ten x s y := ext fun j => Lat.shift_ten (coord j x) s (coord j y)
 
 end
@@ -278,9 +273,6 @@ lemma bonly (j : J) (I : Slots) (i : I) (x u : band W A) :
 instance : Blocks (band W) where
   stack_inf I _ x y := ext fun j =>
     Blocks.stack_inf I (fun i => coord j (x i)) (fun i => coord j (y i))
-  stack_sup I _ x y := ext fun j =>
-    Blocks.stack_sup I (fun i => coord j (x i)) (fun i => coord j (y i))
-  stack_shift I _ x s := ext fun j => Blocks.stack_shift I (fun i => coord j (x i)) s
   stack_const I _ X := ext fun j => Blocks.stack_const I (coord j X)
   stack_ten I _ _ x Y := ext fun j => Blocks.stack_ten I (fun i => coord j (x i)) (coord j Y)
   ctrl_stack I _ _ g x := ext fun j => Blocks.ctrl_stack I g (fun i => coord j (x i))
@@ -289,7 +281,6 @@ instance : Blocks (band W) where
   mix_id I _ X := ext fun j => Blocks.mix_id I (coord j X)
   mix_trans I _ g h X := ext fun j => Blocks.mix_trans I g h (coord j X)
   mix_inf I _ g X Y := ext fun j => Blocks.mix_inf I g (coord j X) (coord j Y)
-  mix_shift I _ g X s := ext fun j => Blocks.mix_shift I g (coord j X) s
   mix_act I _ _ g e X := ext fun j => Blocks.mix_act I g e (coord j X)
   mix_ten I _ _ g X Y := ext fun j => Blocks.mix_ten I g (coord j X) (coord j Y)
   mix_const I _ g X := ext fun j => Blocks.mix_const I g (coord j X)

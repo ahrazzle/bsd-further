@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
 public import OAI.NumberTheory.HeckeWeil.AR.Bary
 public import OAI.NumberTheory.HeckeWeil.AR.Flat
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

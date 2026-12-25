@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Step
 
@@ -92,13 +93,16 @@ end Parts
 
 variable [FlagTheory.{u}]
 
-/-- Requirements on grades for simultaneous recovery of one or more
+/--
+Requirements on grades for simultaneous recovery of one or more
 targets: true covariance will be seen, and grades on the step give a
-single chain. -/
+single chain.
+-/
 structure Step.Tracks (s : Step L) (T : Set (F L)) : Prop where
   clean : ∀ f ∈ T, ∀ g ∈ T, s.Exact f g
-  chain : ∀ f ∈ T, ∀ g ∈ T, ∀ x ∈ UnitBand, ∀ y ∈ UnitBand,
-    s.grade (cut f x) ≤ s.grade (cut g y) ∨ s.grade (cut g y) ≤ s.grade (cut f x)
+  chain
+    : ∀ f ∈ T, ∀ g ∈ T, ∀ x ∈ UnitBand, ∀ y ∈ UnitBand,
+      s.grade (cut f x) ≤ s.grade (cut g y) ∨ s.grade (cut g y) ≤ s.grade (cut f x)
 
 structure Tracks (p : Finset (Step L)) (T : Set (F L)) : Prop extends Parts Step.full p where
   cap : ∀ f ∈ T, B01 f
@@ -111,8 +115,7 @@ inductive Obs (p : Finset (Step L)) (T : Set (F L)) : F L → Prop
   | part {s f} (hs : s ∈ p) (hf : f ∈ T) : Obs p T (s.piece f)
 
 namespace Tracks
-variable {p : Finset (Step L)} {T : Set (F L)}
-  (h : Tracks p T) {s t : Step L} {f g : F L}
+variable {p : Finset (Step L)} {T : Set (F L)} (h : Tracks p T) {s t : Step L} {f g : F L}
 include h
 
 lemma obs_cap (hf : Obs p T f) : B01 f := by
@@ -220,23 +223,16 @@ lemma sum_earn_le (hf : f ∈ T) {u : ℝ} (hg : g ≤ anchor u)
   exact Finset.sum_le_sum fun i _ =>
     le_sub_comm.mp ((solid i).earn (ha i) (h.step (mem i)) (h.cap _ hf) hg)
 
-lemma captured (hf : f ∈ T)
-    {ι : Type*} [Fintype ι] {r : ι → Step L} {a : ι → ℝ}
-    (inj : Function.Injective r) (mem : ∀ i, r i ∈ p)
-    (ha : ∀ i, a i ∈ Set.Icc (0 : ℝ) 1)
-    (solid : ∀ i, (r i).Solid f (a i)) :
-    ∑ i, a i * (r i).rank ≤ len f := by
-  classical
-  have nn (s) (hs : s ∈ p) : 0 ≤ s.diff (bill f) := by
-    have := (h.step hs).diff_mono (h.cap _ hf).1
-    rwa [Step.diff_anchor, zero_mul] at this
-  rw [← Step.full_diff, ← h.telescopes]
-  refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg
-    (show Finset.univ.image r ⊆ p from Finset.image_subset_iff.mpr fun i _ => mem i)
-    (fun _ hs _ => nn _ hs))
-  rw [Finset.sum_image inj.injOn]
-  exact Finset.sum_le_sum fun i _ =>
-    (solid i).diff (ha i) (h.step (mem i)) (h.cap _ hf)
+/-- Constant tests see the full mass: the unit test is sorted on every step,
+and pairing with any other constant just scales the earnings. -/
+lemma sum_earn_anchor (hf : f ∈ T) (a : ℝ) :
+    ∑ s ∈ p, s.earn f (anchor a) = a * len f := by
+  have unit := h.sum_earn_of hf (g := anchor 1) ⟨anchor_mono zero_le_one, le_rfl⟩
+    (fun s hs => Step.exact_sorted (h.step hs) (fun _ ht => by
+      rw [cut_anchor, ite_eq_left ht.2]
+      exact Or.inl le_top) f)
+  simp only [Step.earn, pair_anchor, bill_anchor, one_mul] at unit
+  simp only [Step.earn, pair_anchor, bill_anchor, ← mul_sub, ← Finset.mul_sum, unit]
 
 end Tracks
 

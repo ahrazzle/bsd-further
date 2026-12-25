@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Stitch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Outer
@@ -90,7 +91,6 @@ def relay [FreeUl U] [T.Dense] [T.Trimmed] [F.Trim] [L.Here] [L.Parts] [F.Zonal]
       (((ok.eventually_ok.and over).and hb).mono fun i p =>
         ((C i).cost p.1.1 p.1.2).trans p.2)
     exact ⟨t,ok,over,h⟩
-  cut_ok hx := hx.ok
   reg hx := by rw [obj_eq a hx.ok]; exact hx.cut.reg
   length hx := by
     rw [obj_eq a hx.ok]
@@ -134,19 +134,23 @@ def relay [FreeUl U] [T.Dense] [T.Trimmed] [F.Trim] [L.Here] [L.Parts] [F.Zonal]
 end Build
 end Build
 
-public theorem provide [UPTheory] [Outer.{0}] : Stitch where
-  stitch U _ D₀ W _ hw := by
-    obtain ⟨V,_,L,_,_,T,_,_,_,F,lit,trim,coords⟩ := Outer.limit U W D₀ hw
-    refine ⟨T,inferInstance,lit,?_⟩
-    intro B hr
-    let C (i) : Chart (B i) (W i) := ⟨(hr i).choose, (hr i).choose_spec⟩
-    have links (X : Lineup B) (ok : X.Ok U) :
-        Nonempty (Link L F (fun i => (C i).obj (X i))) := by
-      obtain ⟨M,hM⟩ := ok.bounded
-      refine Link.exists_link _ _ _ (ok.eventually_ok.mono fun i h =>
-        (C i).neutral h) ⟨M,?_⟩
-      filter_upwards [ok.eventually_ok, hM] with i h b
-      exact ((C i).rank h).le.trans b
-    exact ⟨Build.relay fun X ok => (links X ok).some⟩
+/-- One system relays all the bays received along a family of systems. -/
+public theorem exists_relays [UPTheory] [Outer.{0}]
+    {ι : Type} (U : Ultrafilter ι) [FreeUl U] (D₀ : ℕ → ℕ)
+    (W : ι → Coh) [∀ i, (W i).Coords] (hw : ∀ i, LitReady D₀ (W i)) :
+    ∃ V : Coh, ∃ _ : V.Coords,
+      LitReady D₀ V ∧ ∀ B : ι → Bay, (∀ i, (B i).Receives (W i)) → Nonempty (Relay U B V) := by
+  obtain ⟨V,_,L,_,_,T,_,_,_,F,lit,trim,coords⟩ := Outer.limit U W D₀ hw
+  refine ⟨T,inferInstance,lit,?_⟩
+  intro B hr
+  let C (i) : Chart (B i) (W i) := ⟨(hr i).choose, (hr i).choose_spec⟩
+  have links (X : Lineup B) (ok : X.Ok U) :
+      Nonempty (Link L F (fun i => (C i).obj (X i))) := by
+    obtain ⟨M,hM⟩ := ok.bounded
+    refine Link.exists_link _ _ _ (ok.eventually_ok.mono fun i h =>
+      (C i).neutral h) ⟨M,?_⟩
+    filter_upwards [ok.eventually_ok, hM] with i h b
+    exact ((C i).rank h).le.trans b
+  exact ⟨Build.relay fun X ok => (links X ok).some⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.FA.Relay

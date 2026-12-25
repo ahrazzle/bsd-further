@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Pair
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Bounce
@@ -19,9 +20,10 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 variable {A : Problem ι} {R I : Type} {k : ℕ}
 variable {f f' : E.Ω → X A R I k} {g : E.Ω → Y A R}
 
-variable [Finite R] [Finite I]
-  (spirit : Spirit E) {a b M claim : ℝ}
-  (ready : Ready A k a b M claim) (small : (Nat.card I : ℝ) * k ≤ M)
+variable
+  [Finite R] [Finite I]
+  (spirit : Spirit E)
+  {a b M claim : ℝ} (ready : Ready A k a b M claim) (small : (Nat.card I : ℝ) * k ≤ M)
   (w : E.lex.Seat (fuel E A R))
 
 include spirit ready small
@@ -40,9 +42,9 @@ omit spirit ready small in
 /-- Three scalar propagation checks. -/
 structure Safe (a b : ℝ) (m u δ : ℝ) : Prop where
   nn : 0 ≤ δ
-  fwd : ∀ q ∈ Set.Icc a b, 1+u ≤ (1+δ)*(1-q) + m*q
-  down : ∀ q ∈ Set.Icc a b, -(1+u) ≤ (-1+δ)*(1-q) + (-m)*q
-  up : ∀ q ∈ Set.Icc a b, 1 ≤ (1+δ)*(1-q) + 0*q
+  fwd : ∀ q ∈ Set.Icc a b, 1 + u ≤ (1 + δ) * (1 - q) + m * q
+  down : ∀ q ∈ Set.Icc a b, -(1 + u) ≤ (-1 + δ) * (1 - q) + (-m) * q
+  up : ∀ q ∈ Set.Icc a b, 1 ≤ (1 + δ) * (1 - q) + 0 * q
 
 /-- Activation on an auxiliary pad supports a return-price bound;
 use the LEX Trampoline. -/

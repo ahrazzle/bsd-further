@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Embers
@@ -15,10 +16,11 @@ open Classic Topology
 namespace Extension
 
 def clip (B : ℕ) : MultWt where
-  hom :=
-    { toFun := fun n => if Rough B n then 1 else 0
-      map_one' := ite_eq_left (rough_one _)
-      map_mul' := by intro n m; by_cases h : Rough B n <;> simp [rough_mul,h] }
+  hom := {
+    toFun := fun n => if Rough B n then 1 else 0
+    map_one' := ite_eq_left (rough_one _)
+    map_mul' := by intro n m; by_cases h : Rough B n <;> simp [rough_mul, h]
+  }
   bound n := by change ‖if Rough B n then (1:ℂ) else 0‖ ≤ 1; split <;> simp
 
 lemma clip_eq (B n : ℕ) : clip B n = if Rough B n then 1 else 0 := rfl
@@ -56,8 +58,9 @@ lemma clipped {J : ℕ} {a} {E : Echo}
   simp
 
 def Ratio (s : ℂ) (E : Echo) :=
-  ∃ x y : ℂ → ℂ, Differentiable ℂ x ∧ Differentiable ℂ y ∧ x s ≠ 0 ∧ y s ≠ 0 ∧
-    ∀ z : ℂ, 1 < z.re → E.L z * y z = x z
+  ∃ x y : ℂ → ℂ,
+    Differentiable ℂ x ∧ Differentiable ℂ y ∧ x s ≠ 0 ∧ y s ≠ 0
+      ∧ ∀ z : ℂ, 1 < z.re → E.L z * y z = x z
 
 lemma ratio {s : ℂ} (hs : 0 < s.re) (E : Echo) (h : E ∈ Echo.finitePart) : Ratio s E := by
   have one : Differentiable ℂ (fun _ : ℂ => (1:ℂ)) := differentiable_const _

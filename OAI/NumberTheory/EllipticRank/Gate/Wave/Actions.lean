@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Effects
 public import OAI.NumberTheory.EllipticRank.Arrow.Lane
@@ -7,18 +8,15 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
 namespace Theater
-open Gems Apex
 
 open OAI.NumberTheory.RankCircuits DeskTheory
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 
 lemma wave_missing (h : t.Tune _ f) (m : Missing t.toEnv t.stock a) :
     Agree (t.wave w a f) 0 := by
@@ -36,8 +34,7 @@ lemma wave_missing (h : t.Tune _ f) (m : Missing t.toEnv t.stock a) :
     (((t.fits.bricks y).cone t.valid).mp (interior_subset hq))
     (t.site_cellCone (interior_subset hz)) u)
 
-abbrev transpose (e : (t.S r).Hom (t.S r)) (f : t.Note r) : t.Note r :=
-  fun u i => e (f u i)
+abbrev transpose (e : (t.S r).Hom (t.S r)) (f : t.Note r) : t.Note r := fun u i => e (f u i)
 
 lemma ear_lane (L) (i z k) :
     t.ear _ (i,z,k) (transpose (t.laneMul r L) f) =
@@ -54,9 +51,9 @@ lemma wave_lane (h : t.Tune _ f) (L) :
   rintro ⟨i,z,k⟩
   rw [ear_lane,wave_note]
   conv_rhs => enter [1,l]; rw [wave_note]; simp only [smul_fin]
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine agree_fin fun y => ?_
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine agree_fin fun x => ?_
   rw [ear_lane]
   have c := (t.mic_typed w i y).color
@@ -83,9 +80,9 @@ lemma wave_post (hs : Scalar t.stock s) :
   rw [ear_slot hs,wave_note]
   refine Agree.of_eq ?_
   conv_rhs => enter [1,u]; rw [wave_note]; simp only [smul_fin]
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine finsum_congr fun y => ?_
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine finsum_congr fun x => ?_
   rw [Stock.post,fin_smul]
   refine finsum_congr fun u => ?_
@@ -103,7 +100,7 @@ lemma wave_pre (hs : Scalar t.stock s) (h : t.Tune _ f) :
   rw [wave_note,wave_note]
   refine agree_fin fun y => ?_
   simp only [Stock.pre,fin_smul,mul_smul]
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine agree_fin fun u => ?_
   rw [ear_slot hs,← smul_fin]
   have c := (t.mic_typed w i y).color

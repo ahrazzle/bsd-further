@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Turns
@@ -12,14 +13,14 @@ open Nat (Primes)
 open Module (End)
 open Auto
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
-  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
-  {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
+  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ} {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
 
 /-- Difference from identity lowers depth by m. -/
 def Tilt (D : ι → End ℤ_[p] H) (m : ℕ) (f : End ℤ_[p] H) : Prop :=
-  ∀ ⦃d x⦄, Cool D d x → Cool D (d-m) (f x - x)
+  ∀ ⦃d x⦄, Cool D d x → Cool D (d - m) (f x - x)
 
 lemma Tilt.apply (hf : Tilt D m f) (hx : Cool D d x) : Cool D d (f x) := by
   simpa using ((hf hx).mono (Nat.sub_le _ _)).add hx

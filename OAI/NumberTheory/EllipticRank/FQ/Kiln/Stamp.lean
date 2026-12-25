@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Edge
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Edge
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 
 abbrev Coin (F : Frame) (a : Shape F.g) :=
   Σ t : F.C.Tok, t.shape.Iso a
@@ -50,7 +50,6 @@ theorem fee_pad (w) :
 end Coin
 
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
-open HX.Knobs
 
 variable {z : Input} {a b : z.sig.Wire}
 
@@ -94,8 +93,6 @@ end Stamp
 namespace Batch
 
 @[internal] def pad (a : z.sig.Wire) := (Stamp.pad a).batch
-
-@[legal] theorem legal_pad : Legal (@pad z) := by legal
 
 theorem pad_ready (a : z.sig.Wire) : (pad a).Ready := Stamp.pad_ready _
 

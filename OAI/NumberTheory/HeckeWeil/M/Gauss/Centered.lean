@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Moments.ComplexMGF
@@ -6,7 +7,6 @@ public import Mathlib.Probability.Moments.Tilted
 /-! Centered Gaussian variables, in particular passing from marginal laws on a positive
 cone to laws on differences by analytic continuation of MGFs. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -38,14 +38,12 @@ lemma Centered.congr (h : Centered P X) (e : X =ᵐ[P] Y) :
 
 lemma Centered.mgf_eq (h : Centered P X) (t : ℝ) :
     mgf X P t = exp (Var[X; P] * t ^ 2 / 2) := by
-  rw [mgf_gaussianReal h.law, zero_mul, zero_add,
-    coe_toNNReal _ (variance_nonneg ..)]
+  simp [mgf_gaussianReal h.law, coe_toNNReal _ (variance_nonneg ..)]
 
 lemma Centered.exp_int (h : Centered P X) (t : ℝ) :
     Integrable (fun ω => exp (t * X ω)) P := by
   have := h.gaussian.isProbabilityMeasure
-  rw [← mgf_pos_iff, h.mgf_eq]
-  exact exp_pos _
+  exact mgf_pos_iff.mp (h.mgf_eq t ▸ exp_pos _)
 
 lemma map_eq_mgf [IsProbabilityMeasure P] {Λ : Type*} [MeasurableSpace Λ]
     {Q : Measure Λ} [IsFiniteMeasure Q] {Z : Λ → ℝ}
@@ -62,9 +60,8 @@ lemma Centered.of_mgf [IsProbabilityMeasure P] (hm : AEMeasurable X P)
     {v : ℝ} (hv : 0 ≤ v) (h : ∀ t, mgf X P t = exp (v * t ^ 2 / 2)) :
     Centered P X := by
   refine .of_law (v := v.toNNReal) ⟨hm, ?_⟩
-  refine Eq.trans ?_ Measure.map_id
-  refine map_eq_mgf hm aemeasurable_id (fun t => by rw [h]; exact exp_pos _) ?_
-  intro t
+  refine Eq.trans (map_eq_mgf hm aemeasurable_id (fun t => h t ▸ exp_pos _) fun t => ?_)
+    Measure.map_id
   change mgf X P t = mgf (fun x => x) (gaussianReal 0 v.toNNReal) t
   rw [h, mgf_fun_id_gaussianReal]
   simp [coe_toNNReal _ hv]
@@ -103,9 +100,8 @@ private lemma mgf_on_line (hx : Centered P X) (hy : Centered P Y) (t : ℝ) :
   have : IsProbabilityMeasure Q := isProbabilityMeasure_tilted (hx.exp_int _)
   have d : 0 < mgf X P t := by rw [hx.mgf_eq]; exact exp_pos _
   have hu : integrableExpSet Y Q = univ := by
-    refine eq_univ_of_forall fun v => mgf_pos_iff.mp ?_
-    rw [tilted_mgf]
-    exact div_pos (combo_pos hx hy ..) d
+    exact eq_univ_of_forall fun v => mgf_pos_iff.mp
+      ((tilted_mgf P X Y t v).symm ▸ div_pos (combo_pos hx hy ..) d)
   have e (s : ℝ) : mgf (X + s • Y) P t = mgf Y Q (t * s) * mgf X P t := by
     rw [tilted_mgf, div_mul_cancel₀ _ d.ne']
     simp only [mgf, Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, mul_add, mul_assoc]

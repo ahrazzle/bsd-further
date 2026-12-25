@@ -2,7 +2,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.HitCost
-public import OAI.NumberTheory.RankCircuits.Lens.Radial
 public import OAI.NumberTheory.RankCircuits.HX.BarProduct
 public import OAI.NumberTheory.RankCircuits.Rectangle.LensOn
 
@@ -11,8 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
-
 
 namespace Station
 open Params Chassis Sheets Plates Trial Factory
@@ -40,9 +37,6 @@ structure HighProjection (s t : Slot) (p : HPrime) (k : ℕˢ)
 
 section
 variable {z} {s t : Slot} {p : HPrime} {k : ℕˢ}
-variable {E : RadialView Y} {f : ℕˢ → Y ⟶ₕ Y} {q : Y ⟶ₕ Z}
-variable {Y' Z' : z.H.Obj} {E' : RadialView Y'} {f' : ℕˢ → Y' ⟶ₕ Y'} {q' : Y' ⟶ₕ Z'}
-
 end
 
 variable {s t L H : Slot} {p : HPrime} {k : ℕˢ}

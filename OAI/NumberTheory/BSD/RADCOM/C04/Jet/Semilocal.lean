@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rate
@@ -20,13 +21,14 @@ def semi (K : NF) (r : Nat.Primes) : Subring KB where
   carrier := {x | x ∈ K ∧ ∀ v : Abs (some r), v.abs x ≤ 1}
   zero_mem' := ⟨zero_mem _, by simp⟩
   one_mem' := ⟨one_mem _, by simp⟩
-  add_mem' hx hy :=
-    ⟨add_mem hx.1 hy.1, fun v => (v.nonarch ..).trans (max_le (hx.2 v) (hy.2 v))⟩
-  mul_mem' hx hy :=
-    ⟨mul_mem hx.1 hy.1, fun v => by
-      rw [map_mul]; exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx.2 v) (v.abs.nonneg _) (hy.2 v)⟩
-  neg_mem' hx :=
-    ⟨neg_mem hx.1, fun v => by rw [AbsoluteValue.map_neg]; exact hx.2 v⟩
+  add_mem' hx hy := ⟨add_mem hx.1 hy.1, fun v => (v.nonarch ..).trans (max_le (hx.2 v) (hy.2 v))⟩
+  mul_mem' hx hy := ⟨
+    mul_mem hx.1 hy.1,
+    fun v => by
+      rw [map_mul]
+      exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx.2 v) (v.abs.nonneg _) (hy.2 v)
+  ⟩
+  neg_mem' hx := ⟨neg_mem hx.1, fun v => by rw [AbsoluteValue.map_neg]; exact hx.2 v⟩
 
 lemma semi_mem {x} (hx : x ∈ K) (hi : IsIntegral ℤ x) : x ∈ semi K r := by
   refine ⟨hx, fun v => ?_⟩

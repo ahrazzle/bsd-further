@@ -30,8 +30,7 @@ variable {l m : P.Lot} {S T : D.Stage} {a : D.Box}
 abbrev atTicket (x : D.Draw l) (i) := (x.atSlot i).ticket
 abbrev sig (x : D.Draw l) (i) := (x.atSlot i).sig
 
-def box (x : D.Draw l) : D.Box :=
-  Finset.univ.image x.atTicket
+def box (x : D.Draw l) : D.Box := Finset.univ.image x.atTicket
 
 lemma ext {x y : D.Draw l} (e : ∀ i, x.atSlot i = y.atSlot i) : x = y := by
   cases x; cases y; congr; exact funext e
@@ -52,10 +51,10 @@ lemma sum_box {G : Type*} [AddCommMonoid G] (f : D.Ticket → G) :
 
 lemma tray_box (d) : tray x.box d = ∑ i, tap (x.sig i) d := x.sum_box _
 
-def pick (f : m.I → l.I) (i : Injective f) (e : ∀ j, l.slot (f j) = m.slot j) :
-    D.Draw m where
+def pick (f : m.I → l.I) (i : Injective f) (e : ∀ j, l.slot (f j) = m.slot j) : D.Draw m where
   atSlot j := e j ▸ x.atSlot (f j)
-  inj := fun j k h => i (x.inj ((Tag.cast_ticket (e j) _).symm.trans (h.trans (Tag.cast_ticket (e k) _))))
+  inj := fun j k h =>
+    i (x.inj ((Tag.cast_ticket (e j) _).symm.trans (h.trans (Tag.cast_ticket (e k) _))))
 
 lemma pick_at (f : m.I → l.I) (i e j) :
     (x.pick f i e).atTicket j = x.atTicket (f j) := Tag.cast_ticket ..
@@ -68,13 +67,13 @@ lemma pick_box (f : m.I → l.I) (s : Surjective f) (i e) : (x.pick f i e).box =
     obtain ⟨_,rfl⟩ := s j
     exact (mem_iff _).mpr ⟨_,pick_at ..⟩))
 
-def single {s} (p : D.Tag s) : D.Draw (.single s) := ⟨fun _ => p,fun _ _ _ => rfl⟩
+def single {s} (p : D.Tag s) : D.Draw (.single s) := ⟨fun _ => p, fun _ _ _ => rfl⟩
 
 @[simp] lemma single_box {s} (p : D.Tag s) : (single p).box = {p.ticket} := by
   ext; rw [mem_iff,Finset.mem_singleton]
   exact ⟨fun ⟨_,e⟩ => e.symm, fun e => ⟨(),e.symm⟩⟩
 
-def nil (D : Expedition E P) : D.Draw (.nil _) := ⟨fun i => Empty.elim i,fun i => Empty.elim i⟩
+def nil (D : Expedition E P) : D.Draw (.nil _) := ⟨fun i => Empty.elim i, fun i => Empty.elim i⟩
 
 lemma box_empty (h : IsEmpty l.I) : x.box = ∅ :=
   Finset.eq_empty_iff_forall_notMem.mpr fun _ m =>
@@ -112,7 +111,7 @@ lemma unpair (p : D.Draw (l.prod m)) : ∃ x y d, p = pair x y d := by
 variable {I : Type} [Fintype I] {ll : I → P.Lot} (z : D.Draw (.pi ll))
 
 def nth (i) : D.Draw (ll i) :=
-  z.pick (fun j => ⟨i,j⟩) (by intro _ _ e; exact eq_of_heq (Sigma.mk.inj e).2) (fun _ => rfl)
+  z.pick (fun j => ⟨i, j⟩) (by intro _ _ e; exact eq_of_heq (Sigma.mk.inj e).2) (fun _ => rfl)
 
 lemma nth_sub (i) : (z.nth i).box ⊆ z.box := z.pick_sub ..
 

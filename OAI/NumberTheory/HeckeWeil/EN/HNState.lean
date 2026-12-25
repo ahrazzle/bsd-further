@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.EmArithmetic
 
@@ -11,7 +12,6 @@ emitters, by continuity to handle uncapped points.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -22,25 +22,6 @@ open Filter Topology AR
 variable {s : Scale} {A B : Reg s}
 
 variable {ι : Type} {ν : ι → ℝ} (S : Sys s ν)
-
-lemma good_mono {μ : ι → ℝ} (h : 0 ≤ μ) (h' : μ ≤ ν) (A : Reg s) :
-    GoodHeight μ (S.R (A := A)) S.h := (good S A).restrict h h'
-
-lemma aug_split_mono {μ : ι → ℝ} (h : 0 ≤ μ) (h' : μ ≤ ν)
-    (V : Finset ι) (p : ∀ v, S.L v A) (q : ∀ v, S.L v B)
-    (f : S.G A) (g : S.G B) (x : S.G (A ×ₑ B)) :
-    let c := aug μ S.R S.h V (fun v => p v ⊗ₑ q v) (f ⊗ₑ g)
-    c ((split x).1 ⊗ₑ (split x).2) ≤ c x := by
-  let z := fun v => p v ⊗ₑ q v
-  let F := f ⊗ₑ g
-  have e (w : ι → ℝ) (U) (y) :
-      aug w S.R S.h U z F y ≤ aug w S.R S.h U z F x ↔
-      S.h y + ↑(pair x F - pair y F : ℝ) +
-        ↑(∑ v ∈ U, w v * (charge (S.R v) x (z v) - charge (S.R v) y (z v)) : ℝ) ≤ S.h x := by
-    simp only [aug, reward, WT.le_slide, add_assoc, ← WithTop.coe_add, mul_sub,
-      Finset.sum_sub_distrib]
-    ring_nf
-  exact (e μ V _).mpr (sum_restrict h h' (fun U _ => (e ν U _).mp (S.aug_split ..)))
 
 variable (V : Finset ι)
 
@@ -97,8 +78,6 @@ lemma tendsto_hn {I : Type*} {l : Filter I}
   refine squeeze_zero (fun _ => dist_nonneg) (fun i => (good S A).hn_dist ..) ?_
   simpa using (tendsto_iff_dist_tendsto_zero.mp hf).add (tendsto_finsetSum V (fun v _ =>
     tendsto_const_nhds (x := ν v) |>.mul (tendsto_iff_dist_tendsto_zero.mp (hp v))))
-
-variable [EmAPI]
 
 lemma hn_emitter (p : ∀ v, Em (S.L v) A) (f : Em S.G A) {a b}
     (hp : ∀ v, InCap a b (p v)) (hf : InCap a b f) :

@@ -14,11 +14,9 @@ public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 open HX.Obj
@@ -30,7 +28,6 @@ abbrev refine : C.View h :=
 
 @[legal] theorem legal_refine : Legal (@refine G g κ C h) := by unfold refine; legal
 
-@[simp] theorem carrier_refine : (V.refine e).carrier = V.carrier := rfl
 @[simp] theorem unit_refine : (V.refine e).unit = V.unit := rfl
 
 theorem tracks_refine {x a b} (p : (V.refine e).Reads x a) (q : V.Reads x b) :
@@ -155,17 +152,6 @@ def drop : (V.refine e).Drop V where
     obtain ⟨_,a,f⟩ := V.refine_exists e p
     exact (V.shrink_proj e (a.scale (by rtrop) (V.up t.mod)) (f.scale t.mod)).uniq
       ((V.shrink_proj e a f).scale t _)
-
-@[legal] theorem legal_drop : Legal (@drop G g κ C h) := by
-  legal_intro I v lv d ld
-  change Plot (fun i x (_ : Pt.Fits x g) => (v i).shrink (d i) x)
-  apply plot_iff_legal.mpr
-  legal_intro J i li x lx p lp
-  rcases isEmpty_or_nonempty J with _ | ⟨j⟩
-  · rw [funext fun j => show (v (i j)).shrink (d (i j)) (x j) = 0 from isEmptyElim j]
-    legal
-  exact plot_iff_legal.mpr (legal_shrink (v := fun j => v (i j)) (z := x) (d (i j.some))
-    (by legal) lx.asLegal p)
 
 theorem drops (p : x.Fits g) :
     ∃ X, (V.refine e).Projects X x ∧ V.Projects X (V.drop e x) :=

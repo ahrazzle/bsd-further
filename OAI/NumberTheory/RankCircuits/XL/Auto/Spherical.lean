@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Fricke
@@ -12,10 +13,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 lemma hereK_injective (q : Primes) : Function.Injective (hereK q) := by
   intro x y h
@@ -36,8 +34,7 @@ lemma w_eq_beta :
 
 end Hecke
 
-variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
-  {q : Primes} {x : X}
+variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X] {q : Primes} {x : X}
 
 lemma Reps.stable {U V : Subgroup (Kq q)} {ι : Type*} [Fintype ι] {f : ι → Kq q}
     (r : Reps U V f) (h : Stable q V x) :
@@ -51,7 +48,6 @@ lemma Stable.sph_lower_one (h : Stable q (flag q 1) x) :
     Sph q (Lower q 1 x) := by
   rw [Lower_one]
   exact (Hecke.neighbor_reps q).stable h
-
 
 lemma Sph.lower_one (h : Sph q x) : Lower q 1 x = (q.val + 1 : ℕ) • x := by
   rw [Lower_one]

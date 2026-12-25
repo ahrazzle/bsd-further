@@ -204,4 +204,3 @@ lemma low_unique (e e' : E)
   refine ⟨rfl,?_⟩
   by_contra ne
   trop only [h₁,h₂,(L.chart D e).lo_separate _ _ ne]
-

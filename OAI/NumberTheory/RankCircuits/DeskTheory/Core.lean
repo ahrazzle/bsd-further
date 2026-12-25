@@ -9,11 +9,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 
-
 namespace Flow.Ctx.Dom
 
-variable {F : Flow} {A B : Type} {c d e : Ctx F}
-  {f : c.Ω → A} {g : d.Ω → A} {h : e.Ω → A}
+variable {F : Flow} {A B : Type} {c d e : Ctx F} {f : c.Ω → A} {g : d.Ω → A} {h : e.Ω → A}
 
 lemma refl (c : Ctx F) (f : c.Ω → A) : c.Dom f c f :=
   ⟨subset_rfl, fun _ _ _ => le_rfl⟩
@@ -36,7 +34,6 @@ namespace DeskTheory
 
 open Spectrum Filter
 open Flow (Ctx Ports Test Read Request)
-open scoped NumberField RealInnerProductSpace Topology
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene}
 variable {P : Setup K S} {α β γ A B : Type}
@@ -76,8 +73,9 @@ lemma ht_le (t : Ticket K α) : x.ht ≤ x.liquid t :=
 
 end
 
-variable {x : Desk P α} {y : Desk P β} {z : Desk P γ}
-         {f : α → A} {g : β → A} {h : γ → A} {F : Frame S} {n : F.M}
+variable
+  {x : Desk P α} {y : Desk P β} {z : Desk P γ} {f : α → A} {g : β → A} {h : γ → A} {F : Frame S}
+  {n : F.M}
 
 lemma Carries.refl (x : Desk P α) (f : α → A) : x.Carries f x f :=
   fun _ => .refl _ _
@@ -101,11 +99,6 @@ lemma Wall.comp (h : x.Wall F n f) (a : A → B) : x.Wall F n (a ∘ f) :=
 
 lemma forward (x : Desk P α) [Probing P] (v) : (x.world v).Forward :=
   (Probing.single x v).forward
-
-abbrev packet (x : Desk P α) : Flow.Packet P.flow α where
-  desk := x.bundle
-  signal := id
-  inj := Function.injective_id
 
 end Desk
 
@@ -148,55 +141,6 @@ lemma liquid' (h : Kernel x f k r) (t : Ticket K α) :
 lemma ht' (h : Kernel x f k r) : k.ht + r ≤ x.ht := h.liquid' 0
 
 end Kernel
-
-namespace Block
-
-variable {x : Desk P α} {f : α → A} {r ε : ℝ}
-
-abbrev packet (b : Block x f r ε) : Flow.Packet P.flow (b.I → A) where
-  desk := b.y.bundle
-  signal a i := (a i).val
-  inj := fun _ _ h => funext fun i => Subtype.ext (congrFun h i)
-
-lemma ht_div (b : Block x f r ε) :
-    b.y.ht / (Fintype.card b.I : ℝ) ≤ r + ε :=
-  (div_le_iff₀' (by positivity)).mpr b.ht
-
-def grade [Grading P] (b : Block x f r ε) {k : Desk P α}
-    (h : Kernel x f k r) (a : Request P.flow) : Flow.Grade x.bundle f a ε where
-  I := b.I
-  k := k.packet
-  y := b.packet
-  k_dom := h.dom
-  k_entropy := h.e
-  k_trivial := h.trivial
-  y_dom := b.dom.comp (fun z i => (z i).val)
-  y_entropy := b.e
-  budget := by
-    change k.ht + b.y.ht / _ + a.rebate x.ctx f ≤ x.ht + ε
-    linarith only [b.ht_div, h.ht a]
-
-end Block
-
-instance [Grading P] : Flow.Good P.flow where
-  fresh A _ _ := by
-    obtain ⟨x,hx,h⟩ := Grading.fresh (P := P) A
-    exact ⟨x.packet, Function.surjective_id, h, hx⟩
-  pack c _ f := by
-    obtain ⟨x,hx⟩ := Grading.merge c
-    obtain ⟨y,hy⟩ := Grading.image x f
-    exact ⟨⟨y.bundle,Subtype.val,Subtype.val_injective⟩,
-      hy.dom.trans (hx.dom f), hy.e.trans (hx.H f), hy.ht.trans hx.ht⟩
-  grade d _ f a ε hε := by
-    obtain ⟨k,r,h,block⟩ := Grading.reveal d.2 f
-    obtain ⟨b⟩ := block ε hε
-    exact ⟨b.grade h a⟩
-
-namespace Desk
-
-variable [Grading P] (x : Desk P α) (e : β ≃ α)
-
-end Desk
 
 end DeskTheory
 end OAI.NumberTheory.RankCircuits

@@ -8,11 +8,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 namespace Stage
-open Classical
 variable {X Y : V.Flag} {s : Stage X Y}
 variable {A B : V.Flag} {f g : Fn} {a b : V.Sub} {p q : Pred}
 
@@ -25,11 +23,6 @@ variable {A B : V.Flag} {f g : Fn} {a b : V.Sub} {p q : Pred}
     s.Val (A.d₁ B) (fun x y => |f x y - g x y|) := by
   unfold Flag.d₁
   exact ((h.over k).add (k.over h)).congr _ (by intros; trop)
-
-@[xderive] theorem Eval.owe (h : s.Eval A f) (k : s.Eval B g) {a t} (m : Scalar a t) :
-    s.Val (A.owe B a) (fun x y => max (f x y + t - g x y) 0) := by
-  rw [m.2,Flag.owe_eq _ _ m.1]
-  exact (h.shift ..).over k
 
 @[xderive] theorem Eval.d (h : s.Eval A f) (k : s.Eval B g) :
     s.Val (A.d B ^ 2) (fun x y => (f x y - g x y)^2) := by
@@ -56,25 +49,10 @@ variable {A B : V.Flag} {f g : Fn} {a b : V.Sub} {p q : Pred}
   refine ⟨m.1.add n.1,?_⟩
   rw [Scale.res_add m.1 n.1,m.2,n.2]
 
-@[xderive] theorem Scalar.sub {a b : G.R} {t u} (m : Scalar a t) (n : Scalar b u) :
-    Scalar (a - b) (t - u) := by
-  refine ⟨m.1.sub n.1,?_⟩
-  rw [Scale.res_sub m.1 n.1,m.2,n.2]
-
 @[xderive] theorem Scalar.mul {a b : G.R} {t u} (m : Scalar a t) (n : Scalar b u) :
     Scalar (a * b) (t * u) := by
   refine ⟨m.1.mul n.1,?_⟩
   rw [Scale.res_mul m.1 n.1,m.2,n.2]
-
-@[xderive] theorem Scalar.max {a b : G.R} {t u} (m : Scalar a t) (n : Scalar b u) :
-    Scalar (max a b) (max t u) := by
-  refine ⟨m.1.max n.1,?_⟩
-  rw [Scale.res_max m.1 n.1,m.2,n.2]
-
-@[xderive] theorem Scalar.min {a b : G.R} {t u} (m : Scalar a t) (n : Scalar b u) :
-    Scalar (min a b) (min t u) := by
-  refine ⟨m.1.min n.1,?_⟩
-  rw [Scale.res_min m.1 n.1,m.2,n.2]
 
 @[xderive] theorem Scalar.pow {a : G.R} {t} (m : Scalar a t) (n : ℕ) :
     Scalar (a ^ n) (t ^ n) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Kit
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -80,8 +80,8 @@ lemma item_iso {x y : k.flow.Desk} (h : x = y) :
   cases h; exact XReel.Iso.refl _
 
 section Reindex
-variable (a : c.I ≃ d.I) (b : c.Ω ≃ d.Ω)
-  (ha : ∀ i, c.desk i = d.desk (a i))
+variable
+  (a : c.I ≃ d.I) (b : c.Ω ≃ d.Ω) (ha : ∀ i, c.desk i = d.desk (a i))
   (hb : ∀ i x, cast (congrArg k.flow.Sym (ha i)) (c.sym i x) = d.sym (a i) (b x))
 
 def indexLabel (ha : ∀ i, c.desk i = d.desk (a i)) : labels c ≃ labels d :=
@@ -308,7 +308,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -317,11 +316,14 @@ open Flow (Test Read Ctx Request)
 
 namespace XReel
 
-/-- Port occurrence in another reel: on the same clock, configuration
-extended along a label surjection. -/
+/--
+Port occurrence in another reel: on the same clock, configuration
+extended along a label surjection.
+-/
 def Inlet (x : XReel C Ω α) (y : XReel C Ω' β) (f : β → α) : Prop :=
-  ∃ g : Ω' → Ω, Function.Surjective g ∧ f ∘ y.port = x.port ∘ g ∧
-    ∀ s, ∃ T, (y.shot s).cfg = pull g (x.shot s).cfg + T
+  ∃ g : Ω' → Ω,
+    Function.Surjective g ∧ f ∘ y.port = x.port ∘ g
+      ∧ ∀ s, ∃ T, (y.shot s).cfg = pull g (x.shot s).cfg + T
 
 variable {x : XReel C Ω α} {y : XReel C Ω' β} {f : β → α}
 
@@ -371,23 +373,23 @@ variable [Finite Ω] [Nonempty Ω]
 variable {x : XReel C Ω α}
 
 /-- Promote a ready reel to a desk. -/
-abbrev desk (k : XKit C) (hx : x.Ready) : Desk k.setup α :=
-  k.box hx.box
+abbrev desk (k : XKit C) (hx : x.Ready) : Desk k.setup α := k.box hx.box
 
 /-- Carry and wall conditions used in grading. -/
 structure Traffic (k : XKit C) : Prop where
-  inlet {Ω Ω' α β : Type} [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
-    {x : XReel C Ω α} {y : XReel C Ω' β}
-    (hx : x.Ready) (hy : y.Ready) {f : β → α} (h : x.Inlet y f) :
-    (k.desk hx).Carries id (k.desk hy) f
-  residual {Ω α β : Type} [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
-    (hx : x.Ready) (f : α → β) :
-    (k.desk hx).Carries id (k.desk (hx.residual f)) id ∧
-      (k.desk (hx.residual f)).Vanish f
-  flight {Ω α β : Type} [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
-    (hx : x.Ready) {f : α → β} (hf : Function.Surjective f)
-    {T : XCfg S K α} (hT : T.Good) :
-    (k.desk hx).Carries f (k.desk (hx.flight hf hT)) id
+  inlet
+    {Ω Ω' α β : Type} [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
+    {x : XReel C Ω α} {y : XReel C Ω' β} (hx : x.Ready) (hy : y.Ready)
+    {f : β → α} (h : x.Inlet y f)
+    : (k.desk hx).Carries id (k.desk hy) f
+  residual {Ω α β : Type} [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} (hx : x.Ready) (f : α → β)
+    : (k.desk hx).Carries id (k.desk (hx.residual f)) id ∧ (k.desk (hx.residual f)).Vanish f
+  flight
+    {Ω α β : Type} [Finite Ω] [Nonempty Ω]
+    {x : XReel C Ω α} (hx : x.Ready)
+    {f : α → β} (hf : Function.Surjective f)
+    {T : XCfg S K α} (hT : T.Good)
+    : (k.desk hx).Carries f (k.desk (hx.flight hf hT)) id
 
 end XKit
 
@@ -398,7 +400,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
@@ -562,7 +563,9 @@ lemma copies_joint (hx : x.Ready) (z : Ctx k.flow) (g : (Fin n → α) × z.Ω �
   exact ((k.copies_iso hx n).prod (.refl _)).H ((hx.copies n).roll.prod (rig_ready z).roll) g
 
 variable {A : Type} [Finite Ω'] [Nonempty Ω'] {y : XReel C Ω' β}
-variable (hx : x.Ready) {f : α → A} (hf : Function.Surjective f)
+variable
+  (hx : x.Ready)
+  {f : α → A} (hf : Function.Surjective f)
   (hy : y.Ready)
   {T : XCfg S K ((Fin n → α) × β)} (hT : T.Good)
 
@@ -607,7 +610,7 @@ theorem Traffic.grading (tr : k.Traffic) : Grading k.setup where
   liquid a := ticket_mono a
   merge c := ⟨jointDesk c, tr.merge c⟩
   image d f := tr.image (st d).ready f
-  reveal d f := ⟨_,_,tr.kernel (st d).ready f,tr.block (st d).ready f⟩
+  reveal d f := ⟨_, _, tr.kernel (st d).ready f, tr.block (st d).ready f⟩
 
 end XKit
 

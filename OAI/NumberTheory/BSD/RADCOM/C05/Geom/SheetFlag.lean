@@ -46,26 +46,27 @@ def _root_.OAI.NumberTheory.ShaFiniteness.F.atCut (x : U.Flag) (t : ℝ) : C.Cut
 
 export OAI.NumberTheory.ShaFiniteness.F (atCut)
 
-theorem _root_.OAI.NumberTheory.ShaFiniteness.F.atCut_le (x : U.Flag) (t : ℝ) : x.atCut t ≤ U := (cut x t).2
+theorem _root_.OAI.NumberTheory.ShaFiniteness.F.atCut_le (x : U.Flag) (t : ℝ) : x.atCut t ≤ U :=
+  (cut x t).2
 
 theorem atCut_ext {x y : U.Flag} (h : ∀ t, x.atCut t = y.atCut t) : x = y :=
   cut_ext fun t => Subtype.ext (h t)
 
-theorem le_iff_atCut {x y : U.Flag} : x ≤ y ↔ ∀ t, x.atCut t ≤ y.atCut t :=
-  le_iff_cut
+theorem le_iff_atCut {x y : U.Flag} : x ≤ y ↔ ∀ t, x.atCut t ≤ y.atCut t := le_iff_cut
 
-theorem atCut_antitone (x : U.Flag) : Antitone x.atCut :=
-  fun _ _ h => (isFil_cut x).anti h
+theorem atCut_antitone (x : U.Flag) : Antitone x.atCut := fun _ _ h => (isFil_cut x).anti h
 
 /-- Coerce (by meeting) to the indicated interval. -/
 def Cut.bound (U A : C.Cut) : Set.Iic U := ⟨A ⊓ U, show A ⊓ U ≤ U from inf_le_right⟩
 
 /-- Assemble a flag from cuts. -/
-def Cut.ofCuts (U : C.Cut) (g : ℝ → C.Cut) : U.Flag :=
-  assemble _ fun t => U.bound (g t)
+def Cut.ofCuts (U : C.Cut) (g : ℝ → C.Cut) : U.Flag := assemble _ fun t => U.bound (g t)
 
 /-- Assemble a flag from cuts in the object. -/
 abbrev Ob.ofCuts (X : C.Ob) := X.full.ofCuts
+
+/-- Reindex along a (possibly nondefinitional) equality X = Y. -/
+def Ob.Flag.rebase (x : X.Flag) (Y : C.Ob) : Y.Flag := Y.ofCuts x.atCut
 
 theorem Cut.ofCuts_atCut (x : U.Flag) : U.ofCuts x.atCut = x := by
   simp only [ofCuts]
@@ -75,7 +76,10 @@ theorem Cut.ofCuts_atCut (x : U.Flag) : U.ofCuts x.atCut = x := by
   exact cut_ext fun t => congrFun (cut_assemble (isFil_cut x)) t
 
 /-- Push by an epimorphism. `f : X → Y` and X.Flag. -/
-def Arr.pushFlag (f : C.Arr) (Y : C.Ob) (x : U.Flag) : Y.Flag :=
-  Y.ofCuts fun t => f.map (x.atCut t)
+def Arr.pushFlag (f : C.Arr) (Y : C.Ob) (x : U.Flag) : Y.Flag := Y.ofCuts fun t => f.map (x.atCut t)
+
+/-- Direct sum of flags. -/
+def Ob.boxFlag (X Y : C.Ob) (x : X.Flag) (y : Y.Flag) : (X ⊞ Y).Flag :=
+  (X ⊞ Y).ofCuts fun t => X.box Y (x.atCut t) (y.atCut t)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

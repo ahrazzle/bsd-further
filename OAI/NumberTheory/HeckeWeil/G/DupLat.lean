@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.DupCat
-public import OAI.NumberTheory.HeckeWeil.G.DupReflection
+public import OAI.NumberTheory.HeckeWeil.G.DupWeb
 
 @[expose] public section
 noncomputable section
@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.HeckeWeil.G
 
 namespace Dup
 open OAI.NumberTheory.HeckeWeil.AR Web Filter
-open scoped Topology
 
 variable {F : Frame} {A T : F} {W : Web F}
 
@@ -137,11 +136,6 @@ instance : Lat (web W) where
     obtain ⟨_, z, j⟩ := one z0
     exact ((h.inf i).ten j).eq ((h.ten j).inf (i.ten j))
       (by simp [weave, Lat.inf_ten, Lat.act_inf])
-  sup_ten a b z0 := by
-    obtain ⟨T, x, y, h, i⟩ := two a b
-    obtain ⟨_, z, j⟩ := one z0
-    exact ((h.sup i).ten j).eq ((h.ten j).sup (i.ten j))
-      (by simp [weave, Lat.sup_ten, Lat.act_sup])
   shift_ten a s z0 := by
     obtain ⟨T, x, h⟩ := one a
     obtain ⟨_, z, j⟩ := one z0

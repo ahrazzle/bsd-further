@@ -20,21 +20,27 @@ theorem gap_nonneg : 0 ≤ B.gap p d :=
   div_nonneg (le_max_right ..) (mul_nonneg (logPrime_pos p).le B.nuLo_pos.le)
 
 def mid : Box :=
-  ⟨B.band.translate (logPrime p), B.h + B.gap p d,
-    add_nonneg B.h_nonneg (B.gap_nonneg ..)⟩
+  ⟨B.band.translate (logPrime p), B.h + B.gap p d, add_nonneg B.h_nonneg (B.gap_nonneg ..)⟩
 
-def early : Box :=
-  ⟨B.band, B.h + B.gap p d + B.gap p d,
-    add_nonneg (add_nonneg B.h_nonneg (B.gap_nonneg ..)) (B.gap_nonneg ..)⟩
+def early : Box := ⟨
+  B.band,
+  B.h + B.gap p d + B.gap p d,
+  add_nonneg (add_nonneg B.h_nonneg (B.gap_nonneg ..)) (B.gap_nonneg ..)
+⟩
 
-@[simp] theorem band_mid : (B.mid p d).band = B.band.translate (logPrime p) := rfl
-@[simp] theorem h_mid : (B.mid p d).h = B.h + B.gap p d := rfl
-@[simp] theorem band_early : (B.early p d).band = B.band := rfl
-@[simp] theorem h_early : (B.early p d).h = B.h + B.gap p d + B.gap p d := rfl
+@[simp]
+theorem band_mid : (B.mid p d).band = B.band.translate (logPrime p) := rfl
+@[simp]
+theorem h_mid : (B.mid p d).h = B.h + B.gap p d := rfl
+@[simp]
+theorem band_early : (B.early p d).band = B.band := rfl
+@[simp]
+theorem h_early : (B.early p d).h = B.h + B.gap p d + B.gap p d := rfl
 
-theorem le_early : B ≤ B.early p d :=
-  ⟨le_rfl, (le_add_of_nonneg_right (B.gap_nonneg ..)).trans
-    (le_add_of_nonneg_right (B.gap_nonneg ..))⟩
+theorem le_early : B ≤ B.early p d := ⟨
+  le_rfl,
+  (le_add_of_nonneg_right (B.gap_nonneg ..)).trans (le_add_of_nonneg_right (B.gap_nonneg ..))
+⟩
 
 private theorem nu_mid : B.nuLo ≤ (B.mid p d).nuLo :=
   Real.exp_le_exp.mpr (le_add_of_nonneg_right (logPrime_pos p).le)
@@ -64,16 +70,13 @@ theorem cross_early : Cross p d (B.early p d) (B.mid p d) := (B.aligned_early p 
 variable {B p d}
 
 theorem gap_mono {A : Box} (h : A ≤ B) {d' : ℝ} (hd : d ≤ d') : A.gap p d ≤ B.gap p d' :=
-  div_le_div₀ (le_max_right ..) (max_le_max_right _ hd)
-    (mul_pos (logPrime_pos _) B.nuLo_pos)
+  div_le_div₀ (le_max_right ..) (max_le_max_right _ hd) (mul_pos (logPrime_pos _) B.nuLo_pos)
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr h.1.1) (logPrime_pos _).le)
 
-theorem mid_mono {A : Box} (h : A ≤ B) {d' : ℝ} (hd : d ≤ d') :
-    A.mid p d ≤ B.mid p d' :=
+theorem mid_mono {A : Box} (h : A ≤ B) {d' : ℝ} (hd : d ≤ d') : A.mid p d ≤ B.mid p d' :=
   ⟨⟨add_le_add_left h.1.1 _, add_le_add_left h.1.2 _⟩, add_le_add h.2 (gap_mono h hd)⟩
 
-theorem early_mono {A : Box} (h : A ≤ B) {d' : ℝ} (hd : d ≤ d') :
-    A.early p d ≤ B.early p d' :=
+theorem early_mono {A : Box} (h : A ≤ B) {d' : ℝ} (hd : d ≤ d') : A.early p d ≤ B.early p d' :=
   ⟨h.1, add_le_add (add_le_add h.2 (gap_mono h hd)) (gap_mono h hd)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Box

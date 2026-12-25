@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.ExcessDefs
 public import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Statement
@@ -6,27 +7,27 @@ import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
 import Mathlib.Topology.Algebra.Group.SubmonoidClosure
 
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
-open scoped ENNReal
 
 namespace OAI.NumberTheory.BSD.RADCOM
-
 
 namespace Rotation
 variable {B : EvalBase} {G : QGroup} (R : Rotation B G)
 
 open scoped Quaternion in
-public theorem generates (density : ST.Density) {a} (tr : R.Trace a)
+public theorem generates
+    (density : ST.Density)
+    {a} (tr : R.Trace a)
     (minimal : ∀ F : QGroup, (∀ p ω, (R.h p ω : ℍ) ∈ F) → G ≤ F)
-    (coset : ∀ U : Ultrafilter ℝ, U.toFilter ≤ atTop → ∀ H : Subgroup (Z G),
-      IsClosed (H : Set (Z G)) → (R.σ U).support ⊆ H → ∀ x, R.α x ∈ H) :
-    R.Generates := by
+    (coset : ∀ U : Ultrafilter ℝ,
+      U.toFilter ≤ atTop
+        → ∀ H : Subgroup (Z G), IsClosed (H : Set (Z G)) → (R.σ U).support ⊆ H → ∀ x, R.α x ∈ H)
+    : R.Generates := by
   intro U hU H hH hsub
   have disp := coset U hU H hH hsub
   apply density hH
   · intro t
-    obtain ⟨z,hz,rfl⟩ := ST.Coset.support_time (R.σ_time hU) t
+    obtain ⟨z, hz, rfl⟩ := ST.Coset.support_time (R.σ_time hU) t
     exact ⟨z, hsub hz, rfl⟩
   · exact fun F hF ↦ minimal F fun p ω ↦ hF _ (disp ⟨p, ω⟩)
   · refine mem_of_superset (show B.good ∈ cofinite from B.cofinite) fun p hp ↦ ?_
@@ -149,12 +150,10 @@ lemma sup_add (S b : Profile G) (h : ℝ) :
     sup_of_le_left (S.nonneg _)]
 
 def Subadd (r : Profile G → ℝ) : Prop :=
-  ∀ P Q S, P ≤ Q → P ≤ S →
-    r P - r (Q ⊔ S) ≤ (r P - r Q) + (r P - r S)
+  ∀ P Q S, P ≤ Q → P ≤ S → r P - r (Q ⊔ S) ≤ (r P - r Q) + (r P - r S)
 
 def Reach (U : Ultrafilter ℝ) (w : ℝ) (r : Profile G → ℝ) (P : Profile G) (W : Set (Z G)) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ Q, P ≤ Q ∧ Continuous Q.toFun ∧
-    r P - r Q ≤ ε ∧ W ⊆ R.Excess U w Q
+  ∀ ε : ℝ, 0 < ε → ∃ Q, P ≤ Q ∧ Continuous Q.toFun ∧ r P - r Q ≤ ε ∧ W ⊆ R.Excess U w Q
 
 variable {r : Profile G → ℝ} {w : ℝ} {P : Profile G}
 
@@ -235,44 +234,47 @@ end Propagate
 
 open Propagate
 
-/-- Propagate excess from one patch, forcing rank zero.
+/--
+Propagate excess from one patch, forcing rank zero.
 
 The double-limit argument needs support-generation for *all* ultralimits;
 from a given `U` it uses this at the iterated difference ultrafilter.
-Cheapness and full-band killing are only needed for `U` itself. -/
-public theorem propagate (gen : R.Generates) {U : Ultrafilter ℝ}
-    (hU : U.toFilter ≤ atTop) {w} (hw : 0 < w)
+Cheapness and full-band killing are only needed for `U` itself.
+-/
+public theorem propagate
+    (gen : R.Generates)
+    {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop)
+    {w} (hw : 0 < w)
     {r : Profile G → ℝ} (nonneg : ∀ P, 0 ≤ r P)
-    (subadd : ∀ P Q S, P ≤ Q → P ≤ S →
-      r P - r (Q ⊔ S) ≤ (r P - r Q) + (r P - r S))
-    (cheap : R.Cheap U w r) (kill : R.BandKill U w r) :
-    R.ExcessKill U w r := by
+    (subadd : ∀ P Q S, P ≤ Q → P ≤ S → r P - r (Q ⊔ S) ≤ (r P - r Q) + (r P - r S))
+    (cheap : R.Cheap U w r) (kill : R.BandKill U w r)
+    : R.ExcessKill U w r := by
   intro P hc hne
   let O := {z | ∃ W ∈ 𝓝 z, Reach R U w r P W}
-  have base (W) (hW : W ⊆ R.Excess U w P) : Reach R U w r P W :=
-    fun _ hε ↦ ⟨P, le_rfl, hc, (sub_self _).trans_le hε.le, hW⟩
+  have base (W) (hW : W ⊆ R.Excess U w P) : Reach R U w r P W := fun _ hε ↦
+    ⟨P, le_rfl, hc, (sub_self _).trans_le hε.le, hW⟩
   have all (z) : z ∈ O := by
     refine saturated R gen (diff_le hU) ?_ ?_ ?_ z
     · refine isOpen_iff_mem_nhds.mpr ?_
-      rintro x ⟨W,hx,hr⟩
+      rintro x ⟨W, hx, hr⟩
       exact mem_of_superset (eventually_eventually_nhds.mpr hx) fun _ hy ↦ ⟨W, hy, hr⟩
-    · obtain ⟨x,hx⟩ := hne
+    · obtain ⟨x, hx⟩ := hne
       exact ⟨x, _, (R.isOpen_excess _ _ hc).mem_nhds hx, base _ Subset.rfl⟩
-    · rintro s hs x ⟨W,hx,hr⟩
+    · rintro s hs x ⟨W, hx, hr⟩
       exact step R hU hw subadd cheap hs hx hr
   have band : Reach R U w r P (Z.t ⁻¹' Icc 0 1) := by
     have hband : IsCompact (Z.t ⁻¹' Icc 0 1 : Set (Z G)) := Z.isCompact_t isCompact_Icc
     refine hband.induction_on ?_ ?_ ?_ ?_
     · exact base _ (empty_subset _)
     · intro W W' h hr ε hε
-      obtain ⟨Q,hQ,cQ,lQ,sQ⟩ := hr ε hε
+      obtain ⟨Q, hQ, cQ, lQ, sQ⟩ := hr ε hε
       exact ⟨Q, hQ, cQ, lQ, h.trans sQ⟩
     · exact fun _ _ h h' ↦ h.union h' subadd
     · intro x _
-      obtain ⟨W,hx,hr⟩ := all x
+      obtain ⟨W, hx, hr⟩ := all x
       exact ⟨W, mem_nhdsWithin_of_mem_nhds hx, hr⟩
   refine le_antisymm (le_of_forall_gt_imp_ge_of_dense fun ε hε ↦ ?_) (nonneg P)
-  obtain ⟨Q,_,cQ,lQ,sQ⟩ := band ε hε
+  obtain ⟨Q, _, cQ, lQ, sQ⟩ := band ε hε
   rwa [kill Q cQ sQ, sub_zero] at lQ
 
 end Rotation

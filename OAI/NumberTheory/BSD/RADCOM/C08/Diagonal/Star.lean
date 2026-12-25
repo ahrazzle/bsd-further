@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.AlgebraTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Net
@@ -16,6 +16,8 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimal
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.FocusTr
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -23,10 +25,12 @@ open Filter Profile Topology Sheet C08 OAI.NumberTheory.HeckeWeil.AR
 universe u
 
 
+attribute [local instance] tensorPressureTheory
+
 section
 set_option linter.unusedSectionVars false
 
-variable [TensorPressureTheory] {W : Coh} [W.Core]
+variable {W : Coh} [W.Core]
 
 local instance : W.StarEst where
   left x y := x.cap_mul_le_left y
@@ -34,7 +38,7 @@ local instance : W.StarEst where
   loss f l h :=
     f.cap_loss ((Arr.map_le_iff_le_comap (h.trans (Arr.comap_le_full ..))).mpr h) l
 
-variable [AlgebraTheory] [CoreTheory] [SectionTheory] [RectangleTheory] [W.Scaled]
+variable [W.Scaled]
 variable {G : QGroup} {R : Rotor W G} [R.Law] [R.HasTapes] {T : Kernel W G}
 variable (ht : T.Normal R)
 
@@ -126,8 +130,6 @@ end KNet
 namespace Kernel.Normal
 include ht
 
-variable [OptimizerTheory]
-
 private lemma unmasked (l : Filter (Z G)) : T.Focuses (W.η.ob T.obj).full l := by
   intro hp ε he
   obtain ⟨F, hF⟩ := ht.exists_focus (hp.trans_eq ht.rank_eq) 1 ε he
@@ -143,7 +145,7 @@ private lemma masked {P : Profile G} (hp : P.Lsc) (hr : W.Reg T.obj (T.ker P)) :
   refine ⟨F.rt (Z.tau n), ?_, mass_rt ..⟩
   simpa [ht.tr_ker, Z.tau_neg, rt_rt] using hn.tr ht.toInput (ht.core _) (Z.tau n)
 
-private lemma spec : StarSpec.{u} T R where
+public theorem star_spec : StarSpec.{u} T R where
   late {L} hl hr ι _ N hN P hP := by
     let := Fintype.ofFinite ι
     have t := hN.restore ht (ht.masked hl hr) hP
@@ -165,11 +167,5 @@ private lemma spec : StarSpec.{u} T R where
 
 end Kernel.Normal
 end
-
-public theorem C08.starTheory [TensorPressureTheory]
-    [AlgebraTheory] [CoreTheory] [SectionTheory] [RectangleTheory]
-    [OptimizerTheory] :
-    StarTheory.{u} where
-  spec h := h.spec
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Archive.Record
 public import OAI.NumberTheory.EllipticRank.Oscillator.Pier
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Pier
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 open Butterfly ScaleSeq
 

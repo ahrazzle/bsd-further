@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Halo
 public import OAI.NumberTheory.RankCircuits.EC.DiskMax
@@ -64,7 +65,7 @@ lemma halo_v_disk (x : Grid n) {b y} (hb : E.rho w b = 1)
     (hx : E.rho w (x.val + b) = 1) (hy : E.rho w y < 1) :
     w.v (E.T.halo x b y) = 1 := by
   rw [halo_v, add_left_comm _ (n • y)]
-  mist only [good,hb,hx,hy]
+  lcash only [good,hb,hx,hy]
 
 lemma ell_difference {y} (hy : E.rho w y < 1) (d : ℕ) (i : ℤ) {f : Pt → ℂ} {B : ℝ}
     (h : E.T.Ell {z | E.rho w z < 1} f)
@@ -75,7 +76,7 @@ lemma ell_difference {y} (hy : E.rho w y < 1) (d : ℕ) (i : ℤ) {f : Pt → �
     rw [Function.iterate_zero_apply,pow_zero,mul_one]
     exact b _ ((E.rho_zsmul_le ..).trans_lt hy)
   | succ d ih =>
-    have add z (hz : E.rho w z < 1) : E.rho w (z+y) < 1 := by mist only [hy,hz]
+    have add z (hz : E.rho w z < 1) : E.rho w (z+y) < 1 := by cash only [hy,hz]
     let g z := f (z+y) - f z
     rw [Function.iterate_succ_apply,
       show Δ_[1] (fun j : ℤ ↦ f (j • y)) = fun j ↦ g (j • y) by
@@ -94,8 +95,8 @@ lemma halo_difference (x : Grid n) {b y} (hb : E.rho w b = 1)
   intro z hz
   change E.rho w z < 1 at hz
   change n • z + b ≠ 0
-  have e : E.rho w (n • z + b) = 1 := by mist only [hb,hz]
-  mist only [e]
+  have e : E.rho w (n • z + b) = 1 := by cash only [hb,hz]
+  xtrop +cash only [e]
 
 end Geo
 end OAI.NumberTheory.RankCircuits.EC

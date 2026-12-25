@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Match
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Linear
@@ -86,7 +87,7 @@ theorem comp_restrict :
   · have v := (hz _).mpr ((Finset.mem_union.mp x.property).resolve_left h)
     simp [matrix, v]
 
-variable {W} [GaugeOp.SecService] {L L' : Line M} {d d' : ℤ}
+variable {W} [C11EC.PathFacts] {L L' : Line M} {d d' : ℤ}
 
 theorem map_sec (h : IsTwist L d) (hd : 0 < d)
     (h' : IsTwist L' d') (hd' : 0 < d') (hu : u ∈ code (L'-L))
@@ -94,7 +95,7 @@ theorem map_sec (h : IsTwist L d) (hd : 0 < d)
     (W.mtrx (matrix u S R)).map (P.sec a w L d S) ≤ P.sec a w L' d' (S ∪ R) := by
   have i : S ⊆ S ∪ R := Finset.subset_union_left
   rw [← P.res_sec a w L d i, ← Arr.map_comp, comp_restrict W hz]
-  exact (GaugeOp.SecService.sec P).mul_sec h hd h' hd' hu ..
+  exact P.secLaw.mul_sec h hd h' hd' hu ..
 
 theorem shorten [D.Length] [D.Ranked] (dis : Disjoint S R)
     (h : IsTwist L d) (hd : 0 < d) (h' : IsTwist L' d') (hu : u ∈ code (L'-L))
@@ -112,7 +113,7 @@ theorem shorten [D.Length] [D.Ranked] (dis : Disjoint S R)
   have i : R ⊆ S ∪ R := Finset.subset_union_right
   have eq := Arr.len_map (f := W.colsRes i)
     (P.sec_le_full a w L' (d + R.card) (S ∪ R))
-  rw [P.res_sec, (GaugeOp.SecService.sec P).sec_full h' hd' a w (by omega),
+  rw [P.res_sec, P.secLaw.sec_full h' hd' a w (by omega),
     gap, P.len_sec h' hd' a w hs'] at eq
   change (W.cols R).rk = _ at eq
   rw [W.rk_cols, Nat.card_eq_fintype_card, Fintype.card_coe,
@@ -127,7 +128,7 @@ variable {Λ : Type} [Fintype Λ] {X : (ω : Ω) → (C ω).Ob}
 variable {gr : GrAssign X W} {ops : (ω : Ω) → GaugeOp (X ω) I}
 variable {sel : Selector W.End Λ} {T : Λ → Matrix I I ℤ}
 variable {P : GaugeOp W I}
-variable [GaugeOp.SecService]
+variable [C11EC.PathFacts]
 
 theorem aggregate {a w} {L : Line M} {d}
     (h : gr.Setup sel T) (comm : ∀ s, P.Comm (sel s))
@@ -144,7 +145,7 @@ theorem aggregate {a w} {L : Line M} {d}
 
 variable [D.Ranked]
 
-omit [GaugeOp.SecService] [D.Linear KB] in
+omit [C11EC.PathFacts] [D.Linear KB] in
 theorem eq_of_sum {f g : Λ → D.Cut} (eq : ∑ t, len (f t) = ∑ t, len (g t))
     (h : ∀ t, f t ≤ g t) (t) : f t = g t :=
   eq_of_len_eq (h t)
@@ -160,7 +161,7 @@ public theorem match_of_ge {a w} {L : Line M} {d}
       ((sel {t}).cols S).arr.map (P.sec a w (L + adj a w (T t)) (d + qval (T t) w) S) :=
   (eq_of_sum (aggregate h comm hL hs).symm ge t).symm
 
-omit [GaugeOp.SecService] [D.Ranked] [D.Length] in
+omit [C11EC.PathFacts] [D.Ranked] [D.Length] in
 theorem natural {ι κ : Type} [Finite ι] [Finite κ] (A : Matrix κ ι KB) (p : W.End) :
     W.mtrx A ⊚ (p.cols ι).arr = (p.cols κ).arr ⊚ W.mtrx A := by
   rw [Ob.Hom.arr_cols, Ob.Hom.arr_cols,
@@ -202,7 +203,7 @@ public theorem cofinal_match [CodeFacts]
 
 variable {L : Line M} {d : ℤ}
 
-omit [GaugeOp.SecService] in
+omit [C11EC.PathFacts] in
 theorem exists_eval_matrix [CodeFacts] (h : IsTwist L d) (hd : 0 < d) (hs : d < S.card) :
     ∃ (m : Matrix S (Fin d.toNat) KB) (n : Matrix (Fin d.toNat) S KB),
       n * m = 1 ∧ ∀ j, ∃ u ∈ code L, (fun x => m x j) = fun x : S => u x := by
@@ -233,9 +234,9 @@ theorem eval_le (h : IsTwist L d) (hd : 0 < d)
   refine Finset.sup_le fun j _ => ?_
   obtain ⟨u,hu,e⟩ := hc j
   rw [e]
-  exact (GaugeOp.SecService.sec P).col_sec h hd hu ..
+  exact P.secLaw.col_sec h hd hu ..
 
-omit [GaugeOp.SecService] in
+omit [C11EC.PathFacts] in
 theorem cut_full (h : gr.Valid KB) (ι : Type) [Finite ι] :
     gr.cut ι (fun ω => ((X ω).cols ι).full) = (W.cols ι).full :=
   eq_of_len_eq (h.ok (fun _ => le_rfl))

@@ -10,8 +10,11 @@ public section
 
 namespace OAI.NumberTheory.BSD.RADCOM.VMark
 
-variable {T : Tower} [T.CoreBridge] {h : Color} {W : Coh} [W.Coords]
-  {P : GoodSet} [W.RRegular P] {v : VMark T h W P}
+variable
+  {T : Tower} [T.CoreBridge]
+  {h : Color} {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {v : VMark T h W P}
 
 /-- Results at a fixed pair of axis sets. -/
 structure JointLaw (v : VMark T h W P) (y z : Finset ℕ) : Prop where
@@ -25,16 +28,19 @@ lemma JointLaw.slot_pd {y z} (h : v.JointLaw y z) (B w) : (v.slot z B w).PD (y �
 
 class JointTheory : Prop where
   /-- General product via action on restrictions. -/
-  action {T : Tower} [T.Laws] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
-    {F : Pen T (W.R P)} {G : Pen T W.N}
-    (hf : F.Fine) (hg : G.Fine) (hd : Disjoint F.supp G.supp) :
-    (F.prodAct G (W.ract P)).Fine ∧
-      (F.prodAct G (W.ract P)).ProductAct F G (W.ract P)
+  action
+    {T : Tower} [T.Laws]
+    {W : Coh} [W.Coords]
+    {P : GoodSet} [W.RRegular P]
+    {F : Pen T (W.R P)} {G : Pen T W.N} (hf : F.Fine) (hg : G.Fine) (hd : Disjoint F.supp G.supp)
+    : (F.prodAct G (W.ract P)).Fine ∧ (F.prodAct G (W.ract P)).ProductAct F G (W.ract P)
   /-- Vertical markers with horizontal markers. -/
-  joint {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {h : Color} {v : VMark T h W P}
-    {y z : Finset ℕ} (hv : v.Actions y) (hd : Disjoint y z) :
-    v.JointLaw y z
+  joint
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords]
+    {P : GoodSet} [W.RRegular P]
+    {h : Color} {v : VMark T h W P} {y z : Finset ℕ} (hv : v.Actions y) (hd : Disjoint y z)
+    : v.JointLaw y z
 
 alias Actions.jointLaw := JointTheory.joint
 

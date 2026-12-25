@@ -8,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.HX.Matrix
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open OAI.NumberTheory.RankCircuits NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 attribute [local implicit_reducible] Knobs.prod Knobs.pi
 variable {z : Input} {r : Zoom z} {m : Mill z} {M : Mill r.high}

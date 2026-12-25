@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reach
@@ -13,18 +14,18 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 namespace Spectator
 
-variable {E : Experiment W G} {u : QCol ℕ} {b : ℝ}
-  (S : Spectator E i u b)
+variable {E : Experiment W G} {u : QCol ℕ} {b : ℝ} (S : Spectator E i u b)
 
 -- price calculation when choosing b² = A.quad x + D q
 
-private def half : ℝ := -(1/2)
+private def half : ℝ := -(1 / 2)
 
 private def mesh (n : ℕ) : ℝ := 1 / (2 * n)
 
@@ -54,8 +55,9 @@ private lemma tilt_scalar (sq : A.quad E.x + i.border.D.quad E.q = b^2)
   field_simp
   ring
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 private lemma half_price (pin : b • u = i.border.C * E.q)
@@ -77,8 +79,6 @@ private lemma half_slope (nonzero : b ≠ 0) (pin : b • u = i.border.C * E.q)
     Patch.slope_eq, S.tilt_A, show half / (1+half) = -1 by norm_num [half],
     neg_one_smul, ← sub_eq_add_neg]
   rfl
-
-variable [Variation]
 
 private lemma price_bound {c z} (t : Term W i.axes c z)
     (w : W.Valid E.r A)
@@ -118,7 +118,6 @@ private lemma obtain_bound {c z} (hz : Kernel W i.axes c z)
   rw [← mul_assoc, mul_left_comm (n:ℝ), m, mul_neg_one, neg_mul] at hp
   exact (neg_neg _).symm.trans_le (neg_le_neg hp)
 
-omit [Appending] [HMat.RegionTheory] in
 private lemma slope_limit (p : P.Valid i.axes) :
     Tendsto (fun n => P.slope i.axes (S.tilt (half - mesh n))) atTop
       (𝓝 (P.slope i.axes (S.tilt half))) := by
@@ -150,20 +149,18 @@ private lemma sharp {c z} (hz : Kernel W i.axes c z)
 end Spectator
 
 namespace Experiment
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+variable
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
-variable [Variation]
 
 /-- All patches are sharp. -/
-theorem sharp (E : Experiment W G)
-    (w : W.Valid E.r A) (p : P.Valid i.axes) :
-    E.Sharp A i P := by
+theorem sharp (E : Experiment W G) (w : W.Valid E.r A) (p : P.Valid i.axes) : E.Sharp A i P := by
   refine sharp_of_kernel w ?_ p
   intro nz j c z hz
   have k := Patch.term_valid hz.term
   let t := A.quad E.x + j.border.D.quad E.q
-  rcases le_or_gt t 0 with le|pos
+  rcases le_or_gt t 0 with le | pos
   · apply sharp_bottom k
     refine Eventually.of_forall (fun n => ?_)
     rw [E.kernel hz w, E.raw_eq k w, Patch.profile_eq, max_eq_right le, zero_mul]

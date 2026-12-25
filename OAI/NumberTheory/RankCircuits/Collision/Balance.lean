@@ -11,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.Torque.Stairs.Cold
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 open Stairs ScaleSeq Square VF Igneous
 
@@ -21,7 +20,6 @@ lemma thin_good {s : Slot} {g : Scale} (hs : s.Good g) {r}
   simp only [Slot.Good, Slot.Mod, Slot.a, Slot.ell, s.thin_t hr, Slot.thin_I]
   trop
 
-variable [PlaceAPI]
 variable {z : Archive} {o : Output z}
 
 lemma dawn_res_push (d : Dawn o) {s t : Slot} (hs : s.Good pin) (ht : t.Good pin)

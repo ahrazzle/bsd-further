@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Tile
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -38,8 +38,8 @@ def pile : ℕ := mass n.tile.req + 2 * ∑ a, n.sheet.fee.width a
 /-- Sum width-weighted charges `f` on pins here on side `t` (`false`: outgoing). -/
 def bill (t : Bool) (f : Trace g D' → ℕ) : ℕ :=
   (∑ i, ∑ d, if n.tile.layout.exit i (d, t) = n.site
-    then n.tile.req i (d, t) * f (n.route.old i (d, t)) else 0) +
-  ∑ a, if g.market.endpt a t = n.site then n.sheet.fee.width a * f (n.route.supply a) else 0
+    then n.tile.req i (d, t) * f (n.route.old i (d, t)) else 0)
+    + ∑ a, if g.market.endpt a t = n.site then n.sheet.fee.width a * f (n.route.supply a) else 0
 
 lemma bill_bound : n.bill false (fun _ => 1) + n.bill true (fun _ => 1) ≤ n.pile := by
   have aux t : n.bill t (fun _ => 1) ≤
@@ -76,12 +76,12 @@ structure Batch (g : Shape) (k : ℕ) (D D' J : Type) where
   node : g.C → Node g k D D' J
 
 /-- New socket names. -/
-@[oom_inline] abbrev More (g : Shape) (k : ℕ) (J : Type) := g.C.ty × Vec k × J
+@[oom_inline]
+abbrev More (g : Shape) (k : ℕ) (J : Type) := g.C.ty × Vec k × J
 
 namespace Batch
 
-variable [Fintype D]
-    (b : Batch g k D D' J)
+variable [Fintype D] (b : Batch g k D D' J)
 
 /-- Total pin widths at cell by side and label. -/
 def table (t : Bool) (r : Trace g D') := ∑ c, (b.node c).table t r
@@ -91,15 +91,16 @@ def width (t : Bool) (d : Option D') := ∑ tag, b.table t (d, tag)
 
 /-- Unpack bundle data to pin data according to width schedule by tag. -/
 def unpack (ins : Port D' → ℕ) (loop : ℕ) (t : Bool) (r : Trace g D') :=
-  read (fun tag => b.table t (r.1, tag))
-    (r.1.elim loop (fun d => ins (d, t))) r.2
+  read (fun tag => b.table t (r.1, tag)) (r.1.elim loop (fun d => ins (d, t))) r.2
 
 /-- Product of pulled node values. -/
 def product (e : More g k J → ℕ) (ins : Port D' → ℕ) (loop : ℕ) :=
   ∏ c, (b.node c).sign (fun i j => e (c, i, j)) (b.unpack ins loop)
 
-/-- New gate: takes new socket data and incident bundles; multiply node signs and sum over
-internal bundle. -/
+/--
+New gate: takes new socket data and incident bundles; multiply node signs and sum over
+internal bundle.
+-/
 def gate : Gate D' (More g k J) where
   w p := b.width p.2 p.1
   sign e ins := ∑ loop ∈ range (2 ^ b.width false none), b.product e ins loop

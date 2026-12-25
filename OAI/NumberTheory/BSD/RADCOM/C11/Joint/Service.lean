@@ -14,19 +14,18 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 
 open Sheet Energy OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
-variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] {W : C.Ob}
-  {I Λ : Type} [Fintype I] [DecidableEq I]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete]
+  {W : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I]
 
 namespace Grid
 variable (g : Grid W I Λ) (A : Atlas I Λ)
 
 /-- Section degree centered (for unit letter rank). -/
-def centered : Deg W.Lat ((1 : Beta).Form I) :=
-  (g.dLat A).charge (indic ⊤) (-(g.dLat A).deg ⊤)
+def centered : Deg W.Lat ((1 : Beta).Form I) := (g.dLat A).charge (indic ⊤) (- (g.dLat A).deg ⊤)
 
 /-- Lane costs centered. -/
-def centeredCost (i : Λ) : (1 : Beta).Form I :=
-  A.cost i - (g.dLat A).deg ⊤
+def centeredCost (i : Λ) : (1 : Beta).Form I := A.cost i - (g.dLat A).deg ⊤
 
 def centeredEuler [Fintype Λ] : (1 : Beta).Euler I :=
   ∑ i, len (g.lane.cut {i}) • (g.centeredCost A i).Q (g.centeredCost A i)
@@ -53,8 +52,7 @@ variable (w : Raw W σ) (β : Beta) (g : Grid W I Λ) (A : Atlas I Λ)
 abbrev primary := (w.realLetter β).single
 
 /-- Joint degree on intersection domain. -/
-def joint : Deg W.Lat (Form (Two.dims β (σ × Fin 4) I)) :=
-  Two.degree (w.primary β) (g.centered A)
+def joint : Deg W.Lat (Form (Two.dims β (σ × Fin 4) I)) := Two.degree (w.primary β) (g.centered A)
 
 lemma joint_finReg (x) :
     (w.joint β g A).FinReg x ↔ (w.primary β).FinReg x ∧ (g.dLat A).FinReg x :=
@@ -99,27 +97,19 @@ lemma jointMix_apply (X Y) :
 
 structure JointGood : Prop where
   good : (w.joint β g A).EIGood (w.jointEuler β g A)
-  energy_left {c} : (w.joint β g A).ChainReg c → ∀ X, 0 ≤ X →
-    (((w.joint β g A).grade c).test (Two.inl I X)).energy =
-      (((w.primary β).grade c).test X).energy
-  energy_right {c} : (w.joint β g A).ChainReg c → ∀ Y, 0 ≤ Y →
-    (((w.joint β g A).grade c).test (Two.inr β _ Y)).energy =
-      (((g.centered A).grade c).test Y).energy
-  energy_right_zero {c} : (w.joint β g A).ChainReg c →
-    ∀ Y : (1 : Beta).Form I, 0 ≤ Y → Y.dot ((g.dLat A).deg ⊤) = 0 →
-    (((w.joint β g A).grade c).test (Two.inr β _ Y)).energy =
-      (((g.dLat A).grade c).test Y).energy
+  energy_left {c}
+    : (w.joint β g A).ChainReg c
+      → ∀ X,
+        0 ≤ X
+          → (((w.joint β g A).grade c).test (Two.inl I X)).energy
+            = (((w.primary β).grade c).test X).energy
+  energy_right_zero {c}
+    : (w.joint β g A).ChainReg c
+      → ∀ Y : (1 : Beta).Form I,
+        0 ≤ Y → Y.dot ((g.dLat A).deg ⊤) = 0
+          → (((w.joint β g A).grade c).test (Two.inr β _ Y)).energy
+            = (((g.dLat A).grade c).test Y).energy
 
 end Raw
-
-class JointEI : Prop where
-  theorem_all
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects]
-    [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {W : C.Ob} {σ I Λ : Type} [Fintype σ] [DecidableEq σ]
-    [Fintype I] [DecidableEq I] [Fintype Λ] [DecidableEq Λ]
-    {w : Raw W σ} {β : Beta} {g : Grid W I Λ} :
-    w.Valid β → (∀ x, g.Integral (w.words.letter x)) →
-    ∀ A, w.JointGood β g A
 
 end OAI.NumberTheory.BSD.RADCOM.C11

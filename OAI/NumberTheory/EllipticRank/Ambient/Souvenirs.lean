@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Showpiece
@@ -9,8 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NSA HX Growth ScaleSeq
-open scoped OAI.NumberTheory.EllipticRank.FQ
-set_option synthInstance.maxSize 4096
 
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
@@ -39,11 +38,6 @@ abbrev pin (k : (z.showing v).U) : (z.gauge v).C.Zone (z.rawWire v) :=
 abbrev ear (j : Chorus) :
     (z.input v).knobs.Arr (z.wire v .big) (z.rawWire v) :=
   @Knobs.eval (z.input v).knobs Chorus (fun _ => z.rawWire v) j
-
-@[legal] theorem legal_traceMask : Legal (z.traceMask v) := by unfold traceMask; legal
-@[legal] theorem legal_pins : Legal (z.pins v) := by unfold pins; legal
-@[legal] theorem legal_pin : Legal (z.pin v) := by unfold pin; legal
-@[legal] theorem legal_ear : Legal (z.ear v) := by unfold ear; legal
 
 end Playhouse
 

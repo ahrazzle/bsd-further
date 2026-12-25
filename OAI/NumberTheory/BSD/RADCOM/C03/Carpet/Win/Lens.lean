@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Tint
 
@@ -66,7 +67,7 @@ lemma bounds (A) : T.Q.right L.a A ≤ T.Q.right L.b A :=
   T.Q.monotone_right _ _ L.le
 
 structure Cut (A : S.Obj) where
-  val : T.Q.Cut (H*A)
+  val : T.Q.Cut (H * A)
   lower : T.Q.right L.a A ≤ val
   upper : val ≤ T.Q.right L.b A
 
@@ -103,8 +104,8 @@ instance : BoundedOrder (L.Cut A) where
 
 instance : ValLat (L.Cut A) where
   len x := (len x.val - len (T.Q.right L.a A)) / L.width
-  len_mono _ _ h := div_le_div_of_nonneg_right
-    (sub_le_sub (len_mono (val_le.mpr h)) le_rfl) L.pos.le
+  len_mono _ _ h :=
+    div_le_div_of_nonneg_right (sub_le_sub (len_mono (val_le.mpr h)) le_rfl) L.pos.le
   len_val x y := by
     rw [← add_div, ← add_div, val_inf, val_sup, OAI.NumberTheory.ShaFiniteness.interval_len_val]
 
@@ -116,8 +117,9 @@ lemma length_mul (x : L.Cut A) :
   div_mul_cancel₀ _ L.pos.ne'
 
 instance : Strict (L.Cut A) where
-  strictMono_len := fun x y h => (div_lt_div_iff_of_pos_right L.pos).mpr
-    (sub_lt_sub_right (strictMono_len (show x.val < y.val from h)) _)
+  strictMono_len := fun x y h =>
+    (div_lt_div_iff_of_pos_right L.pos).mpr
+      (sub_lt_sub_right (strictMono_len (show x.val < y.val from h)) _)
 
 instance : MetricSpace (L.Cut A) := rankMetric _
 
@@ -162,9 +164,6 @@ def raw (A) := (T.Q.dyed (T.Q.row L.s A)).shift (-L.price)
 lemma full_raw (A) : (L.raw A).Full :=
   (T.Q.full_dyed _).shift _
 
-@[simp] lemma reg_raw (x : T.Q.Cut (H*A)) :
-    (L.raw A).Reg x ↔ T.Q.Reg x := Iff.rfl
-
 lemma raw_deg (x : T.Q.Cut (H*A)) :
     (L.raw A).deg x = T.Q.deg x + (T.Q.row L.s A).val x - L.price * len x := by
   rw [sub_eq_add_neg, ← neg_mul]
@@ -179,8 +178,6 @@ lemma raw_right {x} (hx : T.Q.SharpCut (H := H) x) (A) :
 def D (A) : Deg (L.Cut A) ℝ where
   Reg x := T.Q.Reg x.val
   deg x := L.width⁻¹ * ((L.raw A).deg x.val - (L.raw A).deg (T.Q.right L.a A))
-
-@[simp] lemma reg (x : L.Cut A) : (L.D A).Reg x ↔ T.Q.Reg x.val := Iff.rfl
 
 lemma deg (x : L.Cut A) :
     (L.D A).deg x =
@@ -214,9 +211,8 @@ lemma total (A) : (L.D A).deg ⊤ = T.Q.total A := by
 
 /-! ## Local grading -/
 
-def grade (z : T.Q.Cut (H*A)) : L.Cut A :=
-  ⟨T.Q.right L.a A ⊔ T.Q.right L.b A ⊓ z, le_sup_left,
-    sup_le (L.bounds A) inf_le_left⟩
+def grade (z : T.Q.Cut (H * A)) : L.Cut A :=
+  ⟨T.Q.right L.a A ⊔ T.Q.right L.b A ⊓ z, le_sup_left, sup_le (L.bounds A) inf_le_left⟩
 
 def dot (x : T.Q.Cut A) := L.grade (T.Q.left H x)
 

@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 namespace Tap
 
 variable {p : Nat.Primes} {ι : Type} {R : Subalgebra ℤ_[p] (ι → QL p)}

@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.EC
 
 namespace Theta
 
-open Filter
-
 variable {T : Theta} {d e : ℤ} {z w : Z} {S S' : Set Z} {f g : Z → ℂ}
 
 lemma Regular.restrict (hf : T.Regular d z S f) (h : S' ⊆ S) :
@@ -85,8 +83,7 @@ lemma Regular.pull (hf : T.Regular d z S f) (n : ℤ) (h : ∀ x ∈ S', n • x
     fun x hx ↦ c _ (h x hx)⟩
 
 /-- Meromorphic function on the elliptic curve, regular on a set. -/
-def Ell (T : Theta) (s : Set Pt) (f : Pt → ℂ) :=
-  T.Regular 0 0 (pr ⁻¹' s) (fun x ↦ f (pr x))
+def Ell (T : Theta) (s : Set Pt) (f : Pt → ℂ) := T.Regular 0 0 (pr ⁻¹' s) (fun x ↦ f (pr x))
 
 variable {s s' : Set Pt} {f g : Pt → ℂ}
 

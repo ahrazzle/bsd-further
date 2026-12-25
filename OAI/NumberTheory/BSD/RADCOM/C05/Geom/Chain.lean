@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Interval
@@ -11,8 +12,10 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-/-- Chain of cuts, viewed as an ordered list of consecutive intervals in the lattice,
-from ⊥ to ⊤. Uses a small index type; steps of length zero allowed. -/
+/--
+Chain of cuts, viewed as an ordered list of consecutive intervals in the lattice,
+from ⊥ to ⊤. Uses a small index type; steps of length zero allowed.
+-/
 structure FChain (L : Type*) [PartialOrder L] [BoundedOrder L] where
   ι : Type
   [finite : Fintype ι]
@@ -47,8 +50,8 @@ structure Refine where
   mono : Monotone parent
   lo_le (i) : c.lo (parent i) ≤ d.lo i
   le_hi (i) : d.hi i ≤ c.hi (parent i)
-  telesc (j : c.ι) (f : L → ℝ) :
-    ∑ i with parent i = j, (f (d.hi i) - f (d.lo i)) = f (c.hi j) - f (c.lo j)
+  telesc (j : c.ι) (f : L → ℝ)
+    : ∑ i with parent i = j, (f (d.hi i) - f (d.lo i)) = f (c.hi j) - f (c.lo j)
 
 end
 
@@ -60,15 +63,14 @@ def mass (i : c.ι) := len (c.hi i) - len (c.lo i)
 abbrev Gr := RProd c.Layer
 
 /-- Grade of a cut. -/
-def grade (U : L) : c.Gr := WProd.mk fun i =>
-  ⟨c.lo i ⊔ c.hi i ⊓ U, le_sup_left, sup_le (c.le i) inf_le_left⟩
+def grade (U : L) : c.Gr :=
+  WProd.mk fun i => ⟨c.lo i ⊔ c.hi i ⊓ U, le_sup_left, sup_le (c.le i) inf_le_left⟩
 
 /-- Grade of a flag. -/
 def gradeF : F L → F c.Gr := pushF c.grade
 
 /-- Graded cut can be concatenated if using any later entry entails filling all earlier. -/
-def CanCat (U : c.Gr) : Prop :=
-  ∀ i j, i < j → U i = ⊤ ∨ U j = ⊥
+def CanCat (U : c.Gr) : Prop := ∀ i j, i < j → U i = ⊤ ∨ U j = ⊥
 
 /-- Graded flag can be concatenated if scores already in order by layers. -/
 def CanCatF (x : F c.Gr) : Prop := ∀ t, c.CanCat (cut x t)
@@ -80,14 +82,12 @@ def cat (U : c.Gr) : L := ⨆ i, ⨆ (_ : U i ≠ ⊥), (U i : L)
 def catF : F c.Gr → F L := pushF c.cat
 
 /-- Flag from scores per layer (use for antitone scores). -/
-def flag (s : c.ι → ℝ) : F L :=
-  assemble (F L) fun t => ⨆ i, ⨆ (_ : t ≤ s i), c.hi i
+def flag (s : c.ι → ℝ) : F L := assemble (F L) fun t => ⨆ i, ⨆ (_ : t ≤ s i), c.hi i
 
 variable {c d : FChain L}
 
 /-- Transport from one grading to a refinement. -/
-def Refine.tr (r : Refine c d) (U : c.Gr) : d.Gr :=
-  WProd.mk fun i => d.grade (U (r.parent i) : L) i
+def Refine.tr (r : Refine c d) (U : c.Gr) : d.Gr := WProd.mk fun i => d.grade (U (r.parent i) : L) i
 
 /-- Transport flags from one grading to a refinement. -/
 def Refine.trF (r : Refine c d) : F c.Gr → F d.Gr := pushF r.tr

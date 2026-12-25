@@ -1,9 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Length
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Rows
-
-set_option autoImplicit false
 
 noncomputable section
 @[expose] public section
@@ -19,8 +18,7 @@ variable (p : Nat.Primes)
 abbrev Cell (k : ℕ) (a : ℝ) := Ainf p ⧸ rect p k a
 
 /-- Reduction to rectangle. -/
-def cell (k : ℕ) (a : ℝ) : Ainf p →ₗ[Ainf p] Cell p k a :=
-  (rect p k a).mkQ
+def cell (k : ℕ) (a : ℝ) : Ainf p →ₗ[Ainf p] Cell p k a := (rect p k a).mkQ
 
 variable {p} {k l : ℕ} {a b : ℝ} {t : Prop}
 
@@ -49,8 +47,7 @@ lemma rect_mono (hl : l ≤ k) (hb : b ≤ a) :
     rect p k a ≤ rect p l b :=
   fun _ hx => (W.Deep.shorten hx hl).mono hb
 
-def cellDown (p : Nat.Primes) (hl : l ≤ k) (hb : b ≤ a) :
-    Cell p k a →ₗ[Ainf p] Cell p l b :=
+def cellDown (p : Nat.Primes) (hl : l ≤ k) (hb : b ≤ a) : Cell p k a →ₗ[Ainf p] Cell p l b :=
   (rect p k a).liftQ (cell p l b) (by rw [cell_ker]; exact rect_mono hl hb)
 
 lemma cellDown_cell (hl : l ≤ k) (hb : b ≤ a) (x : Ainf p) :
@@ -86,15 +83,16 @@ lemma rect_basic :
   gen y _ := ⟨y, by rw [smul_eq_mul, mul_one, sub_self]; exact W.deep_zero⟩
   ann r := by rw [smul_eq_mul, mul_one]; exact mem_rect
 
-@[no_expose] def rectStep (p : Nat.Primes) (k : ℕ) (a : ℝ) :
-    Link (rect p k a) ⊤ (rect p (k + 1) a) (rect p 1 a) := by
-  refine Link.linear (LinearMap.mulLeft _ (p.val : Ainf p)) le_top
-    (rect_mono (by omega) le_rfl) ?_ ?_ ?_
+@[no_expose]
+def rectStep (p : Nat.Primes) (k : ℕ) (a : ℝ)
+    : Link (rect p k a) ⊤ (rect p (k + 1) a) (rect p 1 a) := by
+  refine Link.linear (LinearMap.mulLeft _ (p.val : Ainf p)) le_top (rect_mono (by omega) le_rfl) ?_
+    ?_ ?_
   · exact fun _ _ => (deep_one_p).mul_right _
   · exact fun _ _ => W.deep_p_mul.symm
   · intro y hy
-    obtain ⟨x,hx⟩ := W.head_dvd y
-    refine ⟨x,trivial, ?_⟩
+    obtain ⟨x, hx⟩ := W.head_dvd y
+    refine ⟨x, trivial, ?_⟩
     rw [LinearMap.mulLeft_apply, ← hx, sub_sub_cancel]
     exact deep_head hy _
 

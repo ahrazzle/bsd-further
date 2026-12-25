@@ -16,7 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 
 open MeasureTheory Set Filter Topology
-open scoped ContDiff ComplexConjugate
 open XL.Auto GL2
 
 namespace Arch
@@ -55,8 +54,7 @@ instance : Components ℝ where
         Set.ext fun _ ↦ pos_iff.trans Real.isSquare_iff
       rw [this]
       exact isClosed_le continuous_const h
-    · rw [show (pos ℝ : Set (GL2 ℝ)) = {g | 0 < (det g : ℝ)} from
-        Set.ext fun _ ↦ pos_real]
+    · rw [show (pos ℝ : Set (GL2 ℝ)) = {g | 0 < (det g : ℝ)} from Set.ext fun _ ↦ pos_real]
       exact isOpen_lt continuous_const h
 
 instance : Components ℂ where
@@ -269,8 +267,7 @@ lemma kak {g h : GL2 𝕜} (hg : g ∈ pos 𝕜) (hh : h ∈ pos 𝕜)
       mul_mem (inv_mem (mul_mem hk.2 hg)) (mul_mem hl.2 hh)⟩, by group⟩
 
 /-- Anti-involution for a Gelfand trick. -/
-def snap (g : GL2 𝕜) : GL2 𝕜 :=
-  ⟨g.d, g.b, g.c, g.a, by rw [mul_comm g.d]; exact g.unit⟩
+def snap (g : GL2 𝕜) : GL2 𝕜 := ⟨g.d, g.b, g.c, g.a, by rw [mul_comm g.d]; exact g.unit⟩
 
 lemma det_snap (g : GL2 𝕜) : det (snap g) = det g := by
   ext; rw [val_det, val_det]; simp [snap, mul_comm]

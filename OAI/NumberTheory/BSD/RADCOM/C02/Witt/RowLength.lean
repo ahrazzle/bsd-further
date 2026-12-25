@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Cell
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Ambient
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -16,8 +14,8 @@ open OAI.NumberTheory.RankCircuits
 open Length
 open scoped TensorProduct
 
-variable {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F]
-  {a b : ℝ}
+variable
+  {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F] {a b : ℝ}
 
 namespace Row
 
@@ -116,11 +114,6 @@ lemma ker_comp (f : E →+ D) :
   ext
   simp only [Submodule.mem_comap, mem_ker, comp, List.mem_map, forall_exists_index,
     and_imp, forall_apply_eq_imp_iff₂, Row.ker_comp]
-
-lemma len_comp_le (f : E →+ D) :
-    (l.comp f).len ≤ l.len := by
-  rw [len, ker_comp]
-  exact l.sized.comap_le _
 
 lemma len_comp_surj (f : E →+ D) (hf : Function.Surjective f) :
     (l.comp f).len = l.len := by

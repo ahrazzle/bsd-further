@@ -41,7 +41,7 @@ theorem good_of_smooth_V : E.Good p := by
   refine ⟨?_, (v.V_int_unit _).mp Smooth.discr⟩
   have hp := p.property
   have hp2 := hp.two_le
-  rcases hp.eq_two_or_odd with he|ho
+  rcases hp.eq_two_or_odd with he | ho
   · exact (h2 (dvd_of_eq he)).elim
   have hne : p.val ≠ 3 := fun e => h3 (dvd_of_eq e)
   omega
@@ -49,16 +49,16 @@ theorem good_of_smooth_V : E.Good p := by
 theorem theta_modeled : (E.theta v.V).Modeled where
   canonical := E.theta_canonical
   weight x := by
-    obtain ⟨P,rfl⟩ := (E.liftV v).surjective x
-    change v.abs (((E.liftV v P).factor φ)⁻¹ : KBˣ) *
-      (E.theta KB).gauge v ((E.liftV v P).map φ) = 1
+    obtain ⟨P, rfl⟩ := (E.liftV v).surjective x
+    change v.abs (((E.liftV v P).factor φ)⁻¹ : KBˣ) * (E.theta KB).gauge v ((E.liftV v P).map φ) = 1
     rw [Units.val_inv_eq_inv_val, map_inv₀, E.map_liftV,
       E.abs_factor_liftV v (E.good_of_smooth_V v), E.gauge_theta]
     exact inv_mul_cancel₀ (E.greenV_pos _ _).ne'
 
-theorem poincare_modeled {Y : Space v.V} [Y.Group] [Y.ProperConnected] [Y.ValProper]
-    {x y : Y ⟶ E.X v.V} (hx : x.Additive) (hy : y.Additive) :
-    (E.poincare x y).Modeled :=
+theorem poincare_modeled
+    {Y : Space v.V} [Y.Group] [Y.ProperConnected] [Y.ValProper]
+    {x y : Y ⟶ E.X v.V} (hx : x.Additive) (hy : y.Additive)
+    : (E.poincare x y).Modeled :=
   ((E.theta_modeled v).pull (hx.add hy)).sub
     (((E.theta_modeled v).pull hx).add ((E.theta_modeled v).pull hy))
 
@@ -67,8 +67,7 @@ variable {ι : Type}
 theorem axisLine_modeled (c : ι → Color) (i : ι) : (E.axisLine v.V c i).Modeled :=
   (((c i).curve E).theta_modeled v).pull (E.axis_additive v.V c i)
 
-theorem width_modeled (I : OptI v.V) (c : ι → Color) (W : HMat ι) :
-    (E.width I c W).Modeled := by
+theorem width_modeled (I : OptI v.V) (c : ι → Color) (W : HMat ι) : (E.width I c W).Modeled := by
   rw [width_def]
   refine .finsum fun i => .finsum fun j => ?_
   rw [widthTerm]
@@ -85,28 +84,22 @@ local notation "J" => I.valRestrict v.V
 local notation "Y" => E.powX v.V c
 local notation "Z" => E.powX KB c
 
-private theorem baseWidth :
-    (E.width J c W).base φ = E.width I c W :=
-  E.base_width J c W φ
+private theorem baseWidth : (E.width J c W).base φ = E.width I c W := E.base_width J c W φ
 
-theorem width_size_extend {s : (Y).Fn} (hs : s ∈ (E.width J c W).sects)
-    (x : (Y) (.self v.V)) :
-    (E.width I c W).size v ((Y).extend φ s) ((Y).mapValue φ x) =
-      v.abs (φ (s x)) := by
+theorem width_size_extend {s : (Y).Fn} (hs : s ∈ (E.width J c W).sects) (x : (Y) (.self v.V))
+    : (E.width I c W).size v ((Y).extend φ s) ((Y).mapValue φ x) = v.abs (φ (s x)) := by
   rw [← baseWidth E v]
   exact (E.width_modeled ..).size_extend hs x
 
-theorem width_exists_extend_iff {s : (Z).Fn} (hs : s ∈ (E.width I c W).sects) :
-    (∃ t ∈ (E.width J c W).sects, (Y).extend φ t = s) ↔
-      ∀ x, (E.width I c W).size v s x ≤ 1 := by
+theorem width_exists_extend_iff {s : (Z).Fn} (hs : s ∈ (E.width I c W).sects)
+    : (∃ t ∈ (E.width J c W).sects, (Y).extend φ t = s) ↔ ∀ x, (E.width I c W).size v s x ≤ 1 := by
   rw [← baseWidth E v] at hs ⊢
   exact (E.width_modeled ..).exists_extend_iff
     (E.width_spread J c W (fun _ => dense_val _ _) v.V.subtype_injective) hs
 
-theorem theta_exists_extend_iff (n : ℕ) {s : (E.X KB).Fn}
-    (hs : s ∈ (n • E.theta KB).sects) :
-    (∃ t ∈ (n • E.theta v.V).sects, (E.X v.V).extend φ t = s) ↔
-      ∀ x, (n • E.theta KB).size v s x ≤ 1 := by
+theorem theta_exists_extend_iff (n : ℕ) {s : (E.X KB).Fn} (hs : s ∈ (n • E.theta KB).sects)
+    : (∃ t ∈ (n • E.theta v.V).sects, (E.X v.V).extend φ t = s)
+      ↔ ∀ x, (n • E.theta KB).size v s x ≤ 1 := by
   have e : (n • E.theta v.V).base φ = n • E.theta KB := Line.base_nsmul ..
   rw [← e] at hs ⊢
   exact ((E.theta_modeled v).nsmul n).exists_extend_iff

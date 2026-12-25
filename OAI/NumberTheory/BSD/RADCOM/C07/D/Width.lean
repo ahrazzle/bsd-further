@@ -175,7 +175,7 @@ private lemma rho : (r.rf j A).ρ = (r.rf j S).ρ + (r.rf j U).ρ := by
   rw [W.rho_rf, W.rho_rf, W.rho_rf]
   exact e.symm
 
-private lemma length [Decoder] (hb : r.Built) (B v) {M} (hm : MeasurableSet M) :
+private lemma length (hb : r.Built) (B v) {M} (hm : MeasurableSet M) :
     len (r.proj j A B v M) = len (r.proj j S B v M) + len (r.proj j U B v M) := by
   have a := r.wall_on h.s h.hp
   have b := r.wall_on h.u h.hq
@@ -200,7 +200,7 @@ end Split
 
 variable {r}
 
-public lemma Built.width_eq [Decoder] (hb : r.Built) (ha : A.DP (r.y j))
+public lemma Built.width_eq (hb : r.Built) (ha : A.DP (r.y j))
     (B u) {M} (hm : MeasurableSet M) :
     len (r.proj j A B u M) / (r.rf j A).ρ =
       len (r.proj j (diagId (r.y j)) B u M) / (r.rf j (diagId (r.y j))).ρ := by

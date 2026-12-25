@@ -18,7 +18,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 
 open MeasureTheory Set Filter Topology
-open scoped ContDiff ComplexConjugate
 open XL.Auto GL2
 
 namespace Arch
@@ -37,8 +36,7 @@ lemma glow_cont : Continuous glow := by
     filter_upwards [Components.clopen_pos.1.isOpen_compl.mem_nhds hg] with x hx
     simp [glow, night.zero hx]
 
-private def half (h : Knob) (t : ℝ) : ℂ :=
-  braid h t / (Real.cosh (t/2) : ℂ)
+private def half (h : Knob) (t : ℝ) : ℂ := braid h t / (Real.cosh (t / 2) : ℂ)
 
 private lemma glow_tri (h : Knob) (k : rots ℝ) (z t : ℝ) :
     (∫ u, night.kernel h (tri z t u * (k:GL2 ℝ)) * glow (tri z t u * (k:GL2 ℝ))) =

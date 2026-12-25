@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bake
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Comp
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Map
@@ -40,7 +41,7 @@ lemma Dancing.promote {A x} {y : ZSeq G ι → ι → V.G.Cut}
     filter_upwards [h.tr z, map z, map 1, h.code 1] with i hi eq eq1 h1
     rw [eq1, pres.tr h1.core, hi, eq]
 
-variable [FreeUl U] [D.Here] [Pack.Theory.{u}]
+variable [FreeUl U] [D.Here]
 
 namespace Pack
 

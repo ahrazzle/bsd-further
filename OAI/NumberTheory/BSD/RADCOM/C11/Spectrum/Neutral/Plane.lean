@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
-public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Strong
 import OAI.NumberTheory.BSD.RADCOM.C11.World.PSDTest
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
@@ -24,8 +23,8 @@ open Energy Sheet Chart
 
 variable {C : Sheet} [C.Ab] [C.Length] [C.Complete]
 
-private structure Column {b : Blocks} {v : Dims b} {W : C.Ob}
-    (c : Chart W.columnShell (Form v)) : Prop where
+private structure Column {b : Blocks} {v : Dims b} {W : C.Ob} (c : Chart W.columnShell (Form v))
+    : Prop where
   law : c.MatrixLaw
   columns : (c.test 1).Columns
   neutral (A) : Neutral c A
@@ -46,9 +45,6 @@ private theorem closed {X : Form v} (hX : X.PD) : (c.test X).Closed := by
   refine (Deg.good_comap_Iic_iff isClosed_Iic (fun _ => (h.law.test hX.nonneg).le)).mp ?_
   exact ((h.neutral A).ei.testPD hX).full.toGood
 
-
-variable [FreeTheory]
-
 private theorem setup : Setup c.free (W.columnShell.freeShapes c.Reg) where
   law p := by
     rw [← Chart.test_sq, test_free]
@@ -67,12 +63,12 @@ private theorem setup : Setup c.free (W.columnShell.freeShapes c.Reg) where
     rw [free_deg]
     exact sub_le_sub_right ((h.neutral A.base).nonpos_test hX hU.2.2) _
 
+omit [C.Ab] in
 private theorem lat (A) : c.free.lat (W.columnShell.embed A) = c.lat A := by
   ext x : 1
   · exact (h.law.test_zero).embed_reg
   · change c.deg A (A.total.whole.pull x) - c.deg A A.total.whole.lo = c.deg A x
     rw [Ob.pull_whole, Ob.lo_whole, inf_eq_left.mpr x.2, h.law.deg_bot A.ok, sub_zero]
-
 
 private theorem embed (A) : Neutral c.free (W.columnShell.embed A) where
   ok := (FreeTheory.embed_ok h.law.test_zero).mp A.ok
@@ -89,12 +85,13 @@ private theorem embed (A) : Neutral c.free (W.columnShell.embed A) where
     exact (h.neutral A).nonpos hy
   ei := by rw [h.lat]; exact (h.neutral A).ei
 
-private theorem strong [HiddenEI] : Strong c.free (W.columnShell.embed W.oneCol) where
+private theorem strong : Strong c.free (W.columnShell.embed W.oneCol) where
   toNeutral := h.embed _
   amp := by
     intro ι _ s B hs
     let A : W.Col := { I := ι, stack := s, part := hs.part }
-    have ht : (c.free.test 1).Stable s (fun _ => W.columnShell.embed W.oneCol)
+    have ht : (c.free.test 1).Stable s
+        (fun _ => W.columnShell.embed W.oneCol)
         (W.columnShell.embed A) := by
       rw [test_free]
       exact (h.law.test Form.pd_one.nonneg).embed_stable.mpr (h.columns.stable A)
@@ -104,10 +101,12 @@ private theorem strong [HiddenEI] : Strong c.free (W.columnShell.embed W.oneCol)
 end Column
 
 omit [C.Ab] in
-private theorem column [C.Tensor] [C.Rectangle] [C.Linear KB]
+private theorem column
+    [C.Tensor] [C.Rectangle] [C.Linear KB]
     {W : C.Ob} {β : Beta} {w : Plane β W} (hw : w.Valid)
-    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (q : I → UQuat) :
-    Column (w.phase q) where
+    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (q : I → UQuat)
+    : Column (w.phase q) where
   law := hw.matrixLaw q
   columns := hw.test_columns q Form.pd_one.nonneg
   neutral A := {
@@ -117,8 +116,14 @@ private theorem column [C.Tensor] [C.Rectangle] [C.Linear KB]
     ei := hw.ei q A
   }
 
-public theorem strongTheory [HiddenEI] [FreeTheory] : StrongTheory where
-  sub h ha _ hx hd := Strong.sub h ha hx hd
-  plane hw _ _ _ _ q := ⟨(column hw q).setup, (column hw q).strong⟩
+/-- Plane phases are strongly neutral on the base, in the free extension. -/
+public theorem strong_plane
+    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Linear KB]
+    {W : C.Ob} {β : Beta} {w : Plane β W} (hw : w.Valid)
+    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (q : I → UQuat)
+    : Setup (w.phase q).free ((W.word I).columnShell.freeShapes (w.phase q).Reg)
+      ∧ Strong (w.phase q).free ((W.word I).columnShell.embed (W.word I).oneCol) :=
+  ⟨(column hw q).setup, (column hw q).strong⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

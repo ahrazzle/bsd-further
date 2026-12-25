@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Subst
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
@@ -20,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 
 open AG AG.Space
 
-variable {E : Curve} {D : ℕ} [UnaryCover]
+variable {E : Curve} {D : ℕ}
 
 private lemma div_curve (E : Curve) (hD : 0 < D) (x : E.X KB (.self KB)) :
     ∃ y : E.X KB (.self KB), D • y = x := by
@@ -47,7 +48,6 @@ lemma emb_inj (hD : 0 < D) (L : Line (Ax E)) : Set.InjOn (emb D L) L.sects := by
   rw [emb_apply hD, emb_apply hD, Framed.eval_apply, Framed.eval_apply] at this
   exact (div_left_inj' (Framed.basis_ne_zero _ _)).mp this
 
-omit [UnaryCover] in
 private lemma emb_ne (hD : 0 < D) (L : Line (Ax E)) (s : (Ax E).Fn) (p : Compatible (Ax E)) :
     emb D L s p ≠ 0 ↔ s (p.get D hD).val ≠ 0 := by
   rw [emb_apply hD, Framed.eval_apply, div_ne_zero_iff]

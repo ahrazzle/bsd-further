@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Tint
 
@@ -17,104 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat
 local notation "V" => HMat ℕ
 local notation "D" => HMat ℕ →L[ℝ] ℝ
 
-private def RatCoeff (c : D) : Prop :=
-  ∀ (x : V), x.Allowed → ∃ r : ℚ, c x = (r : ℝ)
-
-private lemma RatCoeff.scale {c} (hc : RatCoeff c) (t : ℚ) : RatCoeff ((t:ℝ) • c) := by
-  intro x hx
-  obtain ⟨r, hr⟩ := hc x hx
-  exact ⟨t*r,by simp [hr]⟩
-
-private def HasChart (s : Finset ℕ) (f : V → V) : Prop :=
-  ∃ (J : Type) (_ : Fintype J) (v : J → QRow ℕ) (c : J → D),
-    (∀ j, (v j).Cols s ∧ (∃ k, (v j).Ray k) ∧ RatCoeff (c j)) ∧
-    ∀ x, f x = ∑ j, c j x • (v j).sq
-
-variable {s : Finset ℕ} {f g : V → V}
-
-private lemma HasChart.congr (hf : HasChart s f) (h : ∀ x, f x = g x) :
-    HasChart s g := funext h ▸ hf
-
-private lemma chart_zero (s : Finset ℕ) : HasChart s (fun _ => 0) :=
-  ⟨Empty, inferInstance, Empty.elim, Empty.elim, by simp⟩
-
-private lemma HasChart.add (hf : HasChart s f) (hg : HasChart s g) :
-    HasChart s (fun x => f x + g x) := by
-  obtain ⟨J,_,v,c,hc,ef⟩ := hf
-  obtain ⟨K,_,w,d,hd,eg⟩ := hg
-  refine ⟨J ⊕ K, inferInstance, Sum.elim v w, Sum.elim c d, ?_, ?_⟩
-  · rintro (j|k)
-    · exact hc j
-    · exact hd k
-  · simp [ef,eg,Fintype.sum_sum_type]
-
-private lemma chart_sum {t : Finset ℕ} {f : ℕ → V → V}
-    (hf : ∀ i ∈ t, HasChart s (f i)) : HasChart s (fun x => ∑ i ∈ t, f i x) := by
-  induction t using Finset.induction_on with
-  | empty => simpa using chart_zero s
-  | @insert i t hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hf i (by simp)).add (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
-
-private lemma chart_sq {k} {v : QRow ℕ} (hs : v.Cols s) (hv : v.Ray k)
-    {c} (hc : RatCoeff c) : HasChart s (fun x => c x • v.sq) :=
-  ⟨Unit, inferInstance, fun _ => v, fun _ => c, fun _ => ⟨hs,⟨_,hv⟩,hc⟩, by simp⟩
-
-/-- Hermitian part. -/
-private def hPart : QMat ℕ ℕ →ₗ[ℝ] V where
-  toFun := QMat.herm
-  map_add' A B := by
-    apply mat_injective
-    simp only [mat_herm, QMat.adj_add, mat_add, smul_add]
-    abel
-  map_smul' r A := by
-    apply mat_injective
-    simp only [RingHom.id_apply, mat_herm, QMat.adj_smul, mat_smul, ← smul_add]
-    exact smul_comm _ _ _
-
-private lemma hPart_mat (x : V) : hPart x.mat = x := by
-  apply mat_injective
-  change (x.mat.herm).mat = _
-  rw [mat_herm,adj_mat]
-  module
-
-private lemma polarization (v w : QRow ℕ) :
-    hPart (v.adj * w) = (4:ℝ)⁻¹ • ((v+w).sq - (v-w).sq) := by
-  apply mat_injective
-  change ((v.adj * w).herm).mat = _
-  simp only [mat_herm, mat_smul, mat_sub, mat_sq, QMat.adj_mul, QMat.adj_adj, QMat.adj_add,
-    QMat.adj_sub, QMat.add_mul, QMat.mul_add, QMat.sub_mul, QMat.mul_sub]
-  module
-
-private lemma chart_cross {v w : QRow ℕ} (hsv : v.Cols s) (hsw : w.Cols s)
-    {k} (hv : v.Ray k) (hw : w.Ray k) {c} (hc : RatCoeff c) :
-    HasChart s (fun x => c x • hPart (v.adj * w)) := by
-  refine ((chart_sq (hsv.add hsw) (hv.add hw) (hc.scale 4⁻¹)).add
-    (chart_sq (hsv.sub hsw) (hv.sub hw) (hc.scale (-4⁻¹)))).congr fun x => ?_
-  rw [polarization, smul_apply, smul_apply]
-  push_cast
-  module
-
-private def cell (i j : ℕ) : ℍ →ₗ[ℝ] V :=
-  hPart.comp ({
-    toFun := QMat.single i j
-    map_add' := fun x y => QMat.ext fun k l => by
-      simp only [QMat.single_apply,QMat.add_apply]; split <;> simp
-    map_smul' := fun r x => QMat.ext fun k l => by
-      simp only [QMat.single_apply,QMat.smul_apply]; split
-      · rfl
-      · simp } : ℍ →ₗ[ℝ] QMat ℕ ℕ)
-
-private lemma chart_cell {i j} (hi : i ∈ s) (hj : j ∈ s) (h : color i = color j)
-    {u : ℍ} (hu : u ∈ (color i).coeff) {c} (hc : RatCoeff c) :
-    HasChart s (fun x => cell i j (c x • u)) := by
-  have hw : (QMat.scalar u * QMat.unitRow j).Ray (color i) :=
-    (QMat.Graded.scalar hu).mul (by rw [h]; exact QMat.Graded.unitRow _)
-  refine (chart_cross (QMat.cols_unitRow hi) ((QMat.cols_unitRow hj).mul _)
-    (.unitRow _) hw hc).congr fun x => ?_
-  rw [map_smul,QMat.adj_unitRow,← QMat.mul_assoc,← QMat.single_eq]
-  rfl
-
 private def cr (i j : ℕ) : D where
   toFun x := (x i j).re
   map_add' _ _ := rfl
@@ -127,41 +30,6 @@ private def ci (i j : ℕ) : D where
   map_smul' _ _ := rfl
   cont := Quaternion.continuous_imI.comp ((QMat.continuous_entry i j).comp continuous_mat)
 
-private lemma chart_entry {i j} (hi : i ∈ s) (hj : j ∈ s) :
-    HasChart s (fun x => cell i j (tintProj s x i j)) := by
-  by_cases h : color i = color j
-  swap
-  · refine (chart_zero s).congr fun x => ?_
-    simp [tintProj_entry,h]
-  have hr : RatCoeff (cr i j) := by
-    intro x hx
-    have hm := Color.coeff_le_qRatI _ (hx.mem i j)
-    obtain ⟨q,hq⟩ := (mem_qRatI_iff.mp hm).1
-    exact ⟨q,hq.symm⟩
-  have hI : RatCoeff (ci i j) := by
-    intro x hx
-    have hm := Color.coeff_le_qRatI _ (hx.mem i j)
-    obtain ⟨q,hq⟩ := (mem_qRatI_iff.mp hm).2.1
-    exact ⟨q,hq.symm⟩
-  have Cr := chart_cell hi hj h (one_mem _) hr
-  cases he : color i
-  · refine Cr.congr fun x => ?_
-    rw [tintProj_entry, ite_eq_left ⟨hi,hj,h⟩, he, ← Quaternion.coe_mul_eq_smul, mul_one]
-    rfl
-  · have hqi : qi ∈ (color i).coeff := by simp [he]
-    refine (Cr.add (chart_cell hi hj h hqi hI)).congr fun x => ?_
-    rw [tintProj_entry, ite_eq_left ⟨hi,hj,h⟩, he, ← map_add, ← Quaternion.coe_mul_eq_smul, mul_one,
-      ← Quaternion.coe_mul_eq_smul]
-    rfl
-
-private lemma hasChart (s : Finset ℕ) : HasChart s (tintProj s) := by
-  have hc : HasChart s (fun x => ∑ i ∈ s, ∑ j ∈ s, cell i j (tintProj s x i j)) :=
-    chart_sum fun i hi => chart_sum fun j hj => chart_entry hi hj
-  refine hc.congr fun x => ?_
-  change ∑ i ∈ s, ∑ j ∈ s, hPart (QMat.single i j (tintProj s x i j)) = _
-  simp only [← map_sum]
-  rw [QMat.sum_single (on_tintProj s x).1 (on_tintProj s x).2, hPart_mat]
-
 /-- Fixed finite expansion of the tint projection by allowed squares,
 with continuous linear coefficients rational on allowed widths. -/
 public lemma exists_chart (s : Finset ℕ) :
@@ -169,7 +37,112 @@ public lemma exists_chart (s : Finset ℕ) :
       (∀ j, (v j).Cols s) ∧ (∀ j, ∃ k, (v j).Ray k) ∧
       (∀ (x : HMat ℕ), x.Allowed → ∀ j, ∃ r : ℚ, c j x = (r : ℝ)) ∧
       ∀ x, tintProj s x = ∑ j, c j x • (v j).sq := by
-  obtain ⟨J,hJ,v,c,hc,he⟩ := hasChart s
-  exact ⟨J,hJ,v,c,fun j => (hc j).1, fun j => (hc j).2.1, fun x hx j => (hc j).2.2 x hx, he⟩
+  classical
+  -- Use one square for each independent coordinate. Its diagonal contributions
+  -- are subtracted from the coefficients of the two corresponding unit rows.
+  let active (i j : ℕ) := color i = color j ∧ (i < j ∨ (j < i ∧ color i = .M))
+  let u (i j : ℕ) : ℍ := if i < j then 1 else qi
+  let w (i j : ℕ) := QMat.scalar (u i j) * QMat.unitRow j
+  let v (i j : ℕ) := QMat.unitRow i + w i j
+  let a (i j : ℕ) : D := if active i j then (if i < j then cr i j else ci i j) else 0
+  let d (i : ℕ) : D := cr i i - ∑ j : ↥s, (a i j + a j i)
+  let S := Finset.univ.filter fun p : ↥s × ↥s => active p.1 p.2
+  refine ⟨↥s ⊕ ↥S, inferInstance,
+    Sum.elim (fun i => QMat.unitRow i.val) (fun p => v p.val.1 p.val.2),
+    Sum.elim (fun i => d i) (fun p => a p.val.1 p.val.2), ?_, ?_, ?_, ?_⟩
+  · rintro (i | ⟨⟨i,j⟩,_⟩)
+    · exact QMat.cols_unitRow i.property
+    · exact (QMat.cols_unitRow i.property).add ((QMat.cols_unitRow j.property).mul _)
+  · rintro (i | ⟨⟨i,j⟩,hp⟩)
+    · exact ⟨color i, QMat.Graded.unitRow _⟩
+    · have h : active i j := (Finset.mem_filter.mp hp).2
+      have hu : u i j ∈ (color i).coeff := by
+        unfold u
+        split
+        · exact one_mem _
+        next hn => simp [(h.2.resolve_left hn).2]
+      have hw : (w i j).Ray (color i) :=
+        (QMat.Graded.scalar hu).mul (by rw [h.1]; exact QMat.Graded.unitRow _)
+      exact ⟨color i, (QMat.Graded.unitRow _).add hw⟩
+  · intro x hx
+    have rat (i j) : ∃ q : ℚ, a i j x = (q : ℝ) := by
+      obtain ⟨⟨p,hp⟩, ⟨q,hq⟩, _⟩ := mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hx.mem i j))
+      unfold a
+      split_ifs
+      · exact ⟨p, hp.symm⟩
+      · exact ⟨q, hq.symm⟩
+      · exact ⟨0, by simp⟩
+    rintro (i | p)
+    · obtain ⟨⟨r,hr⟩, _⟩ := mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hx.mem i i))
+      choose q hq using rat
+      refine ⟨r - ∑ j : ↥s, (q i j + q j i), ?_⟩
+      change d i x = _
+      simp [d, hq, hr]
+      rfl
+    · exact rat _ _
+  · intro x
+    let A (i j : ℕ) := a i j x • QMat.single i j (u i j)
+    let R (i : ℕ) := (QMat.unitRow i).sq.mat
+    have square (i j : ℕ) :
+        a i j x • (v i j).sq.mat = (A i j + (A i j).adj) + a i j x • (R i + R j) := by
+      have hu : star (u i j) * u i j = 1 := by unfold u; split <;> simp
+      have hw : (w i j).adj * w i j = R j := by
+        unfold w R
+        rw [QMat.adj_mul, QMat.adj_scalar, QMat.mul_assoc, ← QMat.mul_assoc (QMat.scalar _),
+          ← QMat.scalar_mul, hu, QMat.scalar_one, QMat.one_mul, mat_sq]
+      have eq : (QMat.unitRow i).adj * w i j = QMat.single i j (u i j) := by
+        rw [QMat.single_eq, QMat.adj_unitRow, QMat.mul_assoc]
+      have eq' := congrArg QMat.adj eq
+      rw [QMat.adj_mul, QMat.adj_adj] at eq'
+      unfold v
+      rw [mat_sq, QMat.adj_add, QMat.add_mul,
+        QMat.mul_add, QMat.mul_add, hw, eq, eq']
+      simp only [A, R, mat_sq, QMat.adj_smul]
+      module
+    have cell (i j : ℕ) (hi : i ∈ s) (hj : j ∈ s) :
+        A i j + (A j i).adj + (if i = j then cr i i x • R i else 0) =
+          QMat.single i j (tintProj s x i j) := by
+      have er (m n) : cr m n x = (x m n).re := rfl
+      have ei (m n) : ci m n x = (x m n).imI := rfl
+      have diag : R i = QMat.single i i 1 := by simp [R, mat_sq, QMat.single_eq]
+      apply QMat.ext
+      intro k l
+      rcases eq_or_ne i j with rfl|hne
+      · have hd : (x i i).imI = 0 := by rw [← x.coe_diagonal i]; rfl
+        simp [A, a, active, diag, tintProj_entry, hi, QMat.single_apply, er]
+        cases color i <;> split <;> simp [Color.tint, hd, ← Quaternion.coe_mul_eq_smul]
+      · rw [ite_eq_right hne, add_zero]
+        simp only [A, QMat.adj_smul, QMat.adj_single, QMat.add_apply, QMat.smul_apply,
+          QMat.single_apply, tintProj_entry]
+        split
+        · by_cases h : color i = color j
+          · rw [ite_eq_left ⟨hi,hj,h⟩]
+            unfold a active u
+            rw [← h]
+            rcases hne.lt_or_gt with lt|lt <;> cases color i <;>
+              simp [lt, lt.not_gt, er, ei, ← x.star_apply i j, Color.tint,
+                ← Quaternion.coe_mul_eq_smul, add_comm]
+          · simp [a, active, h, Ne.symm h]
+        · simp
+    apply mat_injective
+    let F (p : ↥s × ↥s) := a p.1 p.2 x • (v p.1 p.2).sq
+    rw [Fintype.sum_sum_type]
+    change _ = (∑ i : ↥s, d i x • (QMat.unitRow i.val).sq + ∑ p : ↥S, F p.val).mat
+    have nz (p) (h : F p ≠ 0) : p ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, by by_contra hn; exact h (by simp [F,a,hn])⟩
+    rw [Finset.univ_eq_attach S, Finset.sum_attach, Fintype.sum_subset nz, Fintype.sum_prod_type]
+    simp only [mat_add, mat_sub, mat_sum, mat_smul, F, square, d, sub_apply,
+      sum_apply, add_apply, sub_smul, Finset.sum_smul,
+      add_smul, smul_add, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [Finset.sum_comm (f := fun i j : ↥s => (A i j).adj),
+      Finset.sum_comm (f := fun i j : ↥s => a i j x • R j)]
+    have he := QMat.sum_single (on_tintProj s x).1 (on_tintProj s x).2
+    have hh : (∑ i : ↥s, ∑ j : ↥s, QMat.single i.val j.val (tintProj s x i j)) =
+        (tintProj s x).mat := by
+      simpa only [Finset.univ_eq_attach, ← Finset.sum_attach s] using he
+    rw [← hh]
+    simp only [← cell _ _ (Subtype.property _) (Subtype.property _), Finset.sum_add_distrib,
+      Subtype.val_inj, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, R]
+    abel
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

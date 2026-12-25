@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Form
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
@@ -125,24 +126,29 @@ private lemma reads [TradeAPI] (hA : A.Nonempty)
 end
 
 public theorem arithmeticAPI
-    (tpm : TPM.Theorem) (land : TPM.LandingTheorem) [Stamp.ColdTransfer]
+    (tpm : TPM.Theorem) (land : TPM.LandingTheorem)
+    [Stamp.ColdTransfer]
     (market : MarketTheorem)
-    [Delivery] [TradeAPI] [BranchAPI] [SlideAPI] :
-    ArithmeticAPI where
+    [Delivery] [TradeAPI] [BranchAPI] [SlideAPI]
+    : ArithmeticAPI where
   arithmetic := by
-    obtain ⟨C,hC,prizes⟩ := market
-    obtain ⟨D,hD,grids⟩ := exists_fine
-    refine ⟨C*D, zero_lt_one.trans_le (one_le_mul_of_one_le_of_one_le hC hD), ?_⟩
+    obtain ⟨C, hC, prizes⟩ := market
+    obtain ⟨D, hD, grids⟩ := exists_fine
+    refine ⟨C * D, zero_lt_one.trans_le (one_le_mul_of_one_le_of_one_le hC hD), ?_⟩
     intro F hF M A hA _
     have := hF.gal
-    obtain ⟨c,hc⟩ := Camp.nonempty_common tpm land hF M A
-    obtain ⟨g,fine⟩ := grids M
-    have lift : Lift.Good (B := c.board) (u := ut) (fun _ s => s.day) :=
-      fun _ s => s.fast.day_map
-    obtain ⟨P,hP⟩ := prizes c.table _ lift
-    let G : Gala c := ⟨_,lift,P⟩
+    obtain ⟨c, hc⟩ := Camp.nonempty_common tpm land hF M A
+    obtain ⟨g, fine⟩ := grids M
+    have lift : Lift.Good (B := c.board) (u := ut) (fun _ s => s.day) := fun _ s => s.fast.day_map
+    obtain ⟨P, hP⟩ := prizes c.table _ lift
+    let G : Gala c := ⟨_, lift, P⟩
     have pan : Pan G.prizes C := hP
-    exact ⟨c,G.grammar g,G.takes_paid g,reads hA (zero_le_one.trans hC) pan fine,
-      fun d hd => Delivery.wins hF hA G g _ (G.normal g) (G.closed g) d hd (hc d)⟩
+    exact ⟨
+      c,
+      G.grammar g,
+      G.takes_paid g,
+      reads hA (zero_le_one.trans hC) pan fine,
+      fun d hd => Delivery.wins hF hA G g _ (G.normal g) (G.closed g) d hd (hc d)
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.CT

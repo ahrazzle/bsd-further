@@ -19,7 +19,7 @@ def pairRoster (h : Disjoint x.roots y.roots) : E.Roster (c.prod d) where
     | .inr j => y.seat j
   inj := by
     have n i j : x.root i ≠ y.root j := Finset.disjoint_iff_ne.mp h _ (x.mem i) _ (y.mem j)
-    rintro (i|j) (k|l) e
+    rintro (i | j) (k | l) e
     · exact congrArg Sum.inl (x.inj e)
     · exact (n i l e).elim
     · exact (n k j e.symm).elim

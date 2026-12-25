@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Start
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Run
 
 /-! Interfacing iteration and terminal pass. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

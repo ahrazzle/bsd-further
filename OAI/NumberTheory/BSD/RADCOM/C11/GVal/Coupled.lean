@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Grade
@@ -19,14 +20,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 variable {C : Sheet} [C.Length] [C.Ranked] [C.Tensor] [C.Reg]
 variable {β : Beta} {W : C.Ob}
 
-structure CoupledPlane (S : Finset TBin) (cen unc : Plane β W)
-    (L : Label W.End GVal) : Prop where
+structure CoupledPlane (S : Finset TBin) (cen unc : Plane β W) (L : Label W.End GVal) : Prop where
   grade : GradeLabel β S L.law
-  integral {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (q x) :
-    (L.power I).Integral (cen.probe q x) (W.word I).oneCol
-  shifted {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-      (q x) (A : (W.word I).Col) :
-    ((L.power I).column A).Shifted ((cen.probe q x).D A) ((unc.probe q x).D A)
+  integral {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (q x)
+    : (L.power I).Integral (cen.probe q x) (W.word I).oneCol
+  shifted {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (q x) (A : (W.word I).Col)
+    : ((L.power I).column A).Shifted ((cen.probe q x).D A) ((unc.probe q x).D A)
       (fun y => quadM (GVal.wordG y) x)
 
 end OAI.NumberTheory.BSD.RADCOM.C11

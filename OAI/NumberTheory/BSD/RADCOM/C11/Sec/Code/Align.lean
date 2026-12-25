@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -13,11 +14,9 @@ variable {K : Type} [Field K] {J : Type} [Fintype J] [DecidableEq J]
 open Module
 open scoped Matrix
 
-private theorem equiv_align (q : Submodule K (J → K)) (S : Finset J)
-    (hd : finrank K q = S.card) :
-    ∃ g : (J → K) ≃ₗ[K] (J → K),
-      (∀ j ∈ S, g (Pi.single j 1) ∈ q) ∧
-      (∀ x ∈ q, ∀ j ∉ S, g.symm x j = 0) := by
+private theorem equiv_align (q : Submodule K (J → K)) (S : Finset J) (hd : finrank K q = S.card)
+    : ∃ g : (J → K) ≃ₗ[K] (J → K),
+      (∀ j ∈ S, g (Pi.single j 1) ∈ q) ∧ (∀ x ∈ q, ∀ j ∉ S, g.symm x j = 0) := by
   let b := Pi.basisFun K J
   let r := b ∘ (fun j : S ↦ j.val)
   let p := Submodule.span K (Set.range r)
@@ -42,16 +41,15 @@ private theorem equiv_align (q : Submodule K (J → K)) (S : Finset J)
       simp [b, show j ≠ k.val from fun a ↦ hj (a ▸ k.property)]
     exact sub y.property
 
-theorem matrix_align {T : Type} {d : Submodule K (T → K)} {e : J → T}
-    (hinj : Function.Injective (sample d e))
-    (S : Finset J) (hd : finrank K d = S.card) :
-    ∃ M N : Matrix J J K, M * N = 1 ∧ N * M = 1 ∧
-      (∀ j ∈ S, ∃ v ∈ d, ∀ k, v (e k) = M k j) ∧
-      (∀ v ∈ d, ∀ j ∉ S, ∑ k, N j k * v (e k) = 0) := by
+theorem matrix_align
+    {T : Type} {d : Submodule K (T → K)} {e : J → T} (hinj : Function.Injective (sample d e))
+    (S : Finset J) (hd : finrank K d = S.card)
+    : ∃ M N : Matrix J J K,
+      M * N = 1 ∧ N * M = 1 ∧ (∀ j ∈ S, ∃ v ∈ d, ∀ k, v (e k) = M k j)
+        ∧ (∀ v ∈ d, ∀ j ∉ S, ∑ k, N j k * v (e k) = 0) := by
   obtain ⟨g, hin, hout⟩ :=
     equiv_align (sample d e).range S ((LinearMap.finrank_range_of_inj hinj).trans hd)
-  refine ⟨LinearMap.toMatrix' g.toLinearMap, LinearMap.toMatrix' g.symm.toLinearMap,
-    ?_, ?_, ?_, ?_⟩
+  refine ⟨LinearMap.toMatrix' g.toLinearMap, LinearMap.toMatrix' g.symm.toLinearMap, ?_, ?_, ?_, ?_⟩
   · rw [← LinearMap.toMatrix'_comp]; simp
   · rw [← LinearMap.toMatrix'_comp]; simp
   · intro j hj
@@ -64,17 +62,15 @@ theorem matrix_align {T : Type} {d : Submodule K (T → K)} {e : J → T}
     rw [LinearMap.toMatrix'_mulVec]
     exact hout _ ⟨_, rfl⟩ j hj
 
-
-theorem Separates.align {W T : Type} {D : W → Submodule K (T → K)} {e : J → T}
-    (h : Separates D (Set.range e)) (S : W → Finset J)
-    (hd : ∀ w, finrank K (D w) = (S w).card) :
-    ∃ M N : Matrix J J (W → K), M * N = 1 ∧ N * M = 1 ∧
-      (∀ w, ∀ j ∈ S w, ∃ v ∈ D w, ∀ k, v (e k) = M k j w) ∧
-      (∀ w, ∀ v ∈ D w, ∀ j ∉ S w, ∑ k, N j k w * v (e k) = 0) := by
+theorem Separates.align
+    {W T : Type} {D : W → Submodule K (T → K)} {e : J → T}
+    (h : Separates D (Set.range e)) (S : W → Finset J) (hd : ∀ w, finrank K (D w) = (S w).card)
+    : ∃ M N : Matrix J J (W → K),
+      M * N = 1 ∧ N * M = 1 ∧ (∀ w, ∀ j ∈ S w, ∃ v ∈ D w, ∀ k, v (e k) = M k j w)
+        ∧ (∀ w, ∀ v ∈ D w, ∀ j ∉ S w, ∑ k, N j k w * v (e k) = 0) := by
   choose m n hmn hnm hi ho using fun w ↦ matrix_align (h.sample_injective w) _ (hd w)
   let lift (a : W → Matrix J J K) := Matrix.of fun i j w ↦ a w i j
-  have mul (a b : W → Matrix J J K) (hab : ∀ w, a w * b w = 1) :
-      lift a * lift b = 1 := by
+  have mul (a b : W → Matrix J J K) (hab : ∀ w, a w * b w = 1) : lift a * lift b = 1 := by
     ext i j w
     rw [Matrix.mul_apply, Finset.sum_apply]
     change (a w * b w) i j = _

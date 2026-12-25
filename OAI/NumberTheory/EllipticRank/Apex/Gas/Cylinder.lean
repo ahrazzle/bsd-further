@@ -1,15 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Flash
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
-open MvPolynomial
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
 
 variable {S σ K I : Type} [Fintype σ] [Field K]
 variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
@@ -22,13 +22,11 @@ abbrev Letter := g.Index (σ →₀ ℕ)
 abbrev Page (I : Type) [Fintype I] (D : σ → ℕ) := (g.batch I).Index (Reg I D)
 
 /-- Exponents for one copy. -/
-def piece (m : Reg I D) (i : I) : σ →₀ ℕ :=
-  Finsupp.equivFunOnFinite.symm (m.copy i)
+def piece (m : Reg I D) (i : I) : σ →₀ ℕ := Finsupp.equivFunOnFinite.symm (m.copy i)
 
 /-- Page (register-gas index) as word of single-copy indices. -/
 def word (x : g.Page I D) (i : I) : g.Letter :=
-  (Finsupp.equivFunOnFinite.symm (fun s => x.1 (i,s)),fun s => x.2.1 (i,s),
-    piece x.2.2 i)
+  (Finsupp.equivFunOnFinite.symm (fun s => x.1 (i, s)), fun s => x.2.1 (i, s), piece x.2.2 i)
 
 lemma page (y : I → g.Letter) (h : ∀ s, (∑ i, (y i).2.2 s) = D s) :
     ∃ x : g.Page I D, g.word x = y :=

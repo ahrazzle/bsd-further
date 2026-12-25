@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Fixed
@@ -54,7 +55,7 @@ lemma Atom.any (hx : Atom d x) (I : Slots) (g : F.copy I ⟶ᵍ X.1) :
   refine ⟨q.perm e, hq.perm _, funext fun a => ?_⟩
   rw [(d.box a).perm _ _ _ _ _ hq, ← he, ← act_seq]
   congr 1
-  mark_chase
+  apply equal; simp [mark_simp]
 
 lemma Atom.common (hx : Atom d x) {y} (hy : Atom d y) (a b) :
     dist (x a) (y a) = dist (x b) (y b) := by
@@ -68,7 +69,7 @@ lemma Atom.act (hx : Atom d x) (g : X ⟶ᵍ Y) : Atom d (fun a => g ▷ᵍ x a)
   refine ⟨I, h ≫ᵍ g.1, _, hq.relabel (g.2.relabel _), funext fun a => ?_⟩
   rw [(d.box a).relabel _ _ _ _ _ hq, ← act_seq, ← act_seq]
   congr 1
-  mark_chase
+  apply equal; simp [mark_simp]
 
 lemma Atom.capped (hx : Atom d x) (a) : Capped (x a) := by
   obtain ⟨I,g,q,hq,rfl⟩ := hx
@@ -105,7 +106,7 @@ lemma Atom.prod {y : Family r Y} (hx : Atom d x) (hy : Atom d y) :
     (hq.prod hp).relabel (Layout.pack _ _ _), funext fun a => ?_⟩
   erw [(d.box a).prod _ _ _ _ _ _ hq hp, ← act_par, ← act_seq]
   congr 1
-  mark_chase
+  apply equal; simp [mark_simp]
 
 lemma atom_stack (K : Slots) {x : K → Family r X} (hx : ∀ i, Atom d (x i)) :
     Atom d (fun a => lstk K (x · a)) := by
@@ -114,7 +115,7 @@ lemma atom_stack (K : Slots) {x : K → Family r X} (hx : ∀ i, Atom d (x i)) :
   refine ⟨K.prod I,(F.fuse K I)⁻¹ᵍ ≫ᵍ F.id _ ⊠ᵍ g,_,QBox.good_stack hq,funext fun a => ?_⟩
   rw [(d.box a).stack _ _ _ _ hq, funext eq, ← act_lstk, ← act_seq]
   congr 1
-  mark_chase
+  apply equal; simp [mark_simp]
 
 lemma atom_mix (K : Slots) (ht : Tiny X.1) (g : K.GLQ)
     {x : Family r (K ▤ X)} (hx : Atom d x) :

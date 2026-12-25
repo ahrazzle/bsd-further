@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Air
 
@@ -18,8 +19,8 @@ variable (p : Nat.Primes)
 variable {p}
 open IsUltrametricDist
 
-@[expose] def chill (f : GLoc p) (d : ℕ) (x : QL p) : QL p :=
-  ∑ i ∈ Finset.range d, (f ^ i) x
+@[expose]
+def chill (f : GLoc p) (d : ℕ) (x : QL p) : QL p := ∑ i ∈ Finset.range d, (f ^ i) x
 
 lemma norm_chill (f : GLoc p) (d : ℕ) (x : QL p) : ‖chill f d x‖ ≤ ‖x‖ := by
   exact norm_sum_le_of_forall_le_of_nonneg (norm_nonneg _) fun _ _ => (norm_gloc _ x).le

@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj
 
-set_option synthInstance.maxSize 4096
-
 namespace HX.Hom
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y Z : C.Obj}
@@ -52,9 +50,6 @@ theorem over_push_le : (e.push F).over (e.push G') ≤ F.over G' := by
   rw [cut_push,cut_push]
   exact f.leak_image_le ..
 
-theorem leak_push {g : Y ⟶ₕ Z} (H : Z.Flag) :
-    (e.push F).leak g H = F.leak (g.comp f) H := by layer t; simp [image_comp]
-
 end Surjective
 
 namespace Injective
@@ -62,14 +57,6 @@ namespace Injective
 def cutMap (i : f.Injective) : CutMap Y X :=
   ⟨f.preimage,fun _ _ => f.preimage_mono,i.ker,by simp,by legal⟩
 
-def pull (i : f.Injective) : Y.Flag → X.Flag := i.cutMap.map
-
 @[legal] theorem legal_cutMap : Legal (@cutMap G _ C) := by unfold cutMap; legal
-@[legal] theorem legal_pull : Legal (@pull G _ C) := by unfold pull; legal
-
-variable (i : f.Injective) (F G' : Y.Flag) (H : X.Flag)
-
-
-@[simp] theorem cut_pull (t) : (i.pull F).cut t = f.preimage (F.cut t) := rfl
 
 end Injective

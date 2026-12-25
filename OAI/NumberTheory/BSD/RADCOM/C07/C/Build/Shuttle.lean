@@ -90,9 +90,8 @@ lemma sector_hom (j) :
     exact (W.project_natural _ (h.proj_local ..) (h.proj_local ..)
       (by rw [← tgt hc, ← tgt (hc.step _ hq.le)]; exact Cable.map_on ..)).symm
 
-variable [PhaseRF.LocalTheory]
 
-lemma swift [PhaseRF.BridgeTheory] :
+lemma swift :
     (h.shuttle B ha).Valid Γ.d Γ.ω s.y where
   src := h.sound _
   out := h.sound _
@@ -179,7 +178,7 @@ include h ports
 local notation "srcB" => Box.early B Γ.p Γ.d
 local notation "midB" => Box.mid B Γ.p Γ.d
 
-lemma left [PhaseRF.BridgeTheory] {z} (hz : z % 8 = 0)
+lemma left {z} (hz : z % 8 = 0)
     {L : Rail T W.C T.E.dyadic} (hl : L.Horizontal Γ.d Γ.ω z lo) :
     Linked Γ.d Γ.ω Γ.Y.c s.y z (h.shuttle B ha) L Prod.fst := by
   filter_upwards [ports.offer h.valid srcB hz, Filter.eventually_ge_atTop 1]
@@ -224,7 +223,7 @@ lemma right {z} (hz : z % 8 = 0)
 
 end Strung
 
-public lemma shuttle_of_strung [PhaseRF.BridgeTheory] [PhaseRF.LocalTheory]
+public lemma shuttle_of_strung
     (hs : ∀ s : Γ.Pin, s.Valid → s.Strung)
     (ports : Γ.HasPorts) :
     Γ.HasShuttle where

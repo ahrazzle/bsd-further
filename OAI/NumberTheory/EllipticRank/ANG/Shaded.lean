@@ -14,11 +14,8 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 variable {A B D : Type}
 
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
-open LEX.Env Filter
 
 variable {k : Sector ι} {m : ℕ} [NeZero m]
-
-open Spectrum
 
 variable {τ : E.lex.Trace} {X : Exact E.Ω}
 
@@ -30,9 +27,7 @@ lemma fee_add [Add A] (g : τ.Good X) {x y : E.Ω → A}
 lemma live_const {x : E.Ω → A} (e : ∀ u v, x u = x v) : τ.Live X x :=
   .le (Flow.Test.exact_le.mpr fun _ _ _ => e _ _)
 
-variable {T : SKU E.K A} {r r' s s' b b' : ℝ}
-    {x y u v : E.Ω → A → ℤ}
-    {f g : E.Ω → A → ZMod m}
+variable {T : SKU E.K A} {r r' s s' b b' : ℝ} {x y u v : E.Ω → A → ℤ} {f g : E.Ω → A → ZMod m}
 
 namespace Shade
 

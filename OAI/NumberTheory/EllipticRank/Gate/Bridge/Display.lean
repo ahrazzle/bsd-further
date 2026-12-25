@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Roster
 public import OAI.NumberTheory.RankCircuits.Flow.Pack
@@ -18,7 +19,7 @@ def Display (s : Finset E.Root) (f : E.Ω → A) (a : Deck E.flow A) : Prop :=
   ∃ (c : Ctx E.flow) (x : E.Roster c) (p : c.Ω → A),
     s = x.roots ∧ f = p ∘ x.vec ∧ a = Deck.mk c 0 p
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 namespace Display
 variable {s t : Finset E.Root} {f : E.Ω → A} {g : E.Ω → B}
   {a : Deck E.flow A} {b : Deck E.flow B}
@@ -46,6 +47,6 @@ lemma push (h : Display s f a) (p : A → B) :
   rcases h with ⟨_,x,q,rfl,rfl,rfl⟩
   exact ⟨_,x,p ∘ q,rfl,rfl,rfl⟩
 
-lemma packet (p : Packet E.flow A) (x : E.Seat (Kit.st p.desk.2)) :
+lemma packet (p : Packet E.flow A) (x : E.Seat (XKit.st p.desk.2)) :
     Display {x.root} (p.signal ∘ x.sym) p.deck :=
   ⟨_,x.roster,p.signal,x.roots_roster.symm,rfl,rfl⟩

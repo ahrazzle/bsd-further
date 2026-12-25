@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Gear
@@ -20,7 +21,6 @@ theorem gear : Gear where
     obtain ⟨t, thin⟩ := s.thin hp holds tor C bound
     exact thin.roll
   amplify hp s h holds sa cf xm hx ne t budget :=
-    (sa.loft hp s h holds).fire.flare (h.grade s hp) holds cf xm hx ne t _
-      (by simp; omega) budget
+    (sa.loft hp s h holds).fire.flare (h.grade s hp) holds cf xm hx ne t _ (by simp; omega) budget
 
 end OAI.NumberTheory.RankCircuits.XL.Iw

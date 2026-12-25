@@ -1,16 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Vapor
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open MvPolynomial
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
 
 variable {S σ K I : Type} [Fintype σ] [Field K]
 variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
@@ -33,20 +34,24 @@ lemma port_zero (s : S) (c : ℝ) : port P ⟨s,c⟩ (0 : A) ≤ 0 := by
   · rintro (_|n) <;> simp
   · rintro (_|n) <;> simp
 
-/-- A port supplied by stock counts as a fueled element; sum at common
-score, product adds scores. -/
+/--
+A port supplied by stock counts as a fueled element; sum at common
+score, product adds scores.
+-/
 def furnace (site : S) (h : Aero.Stock stock) : Fuel A where
-  ok c x := port P ⟨site,c⟩ x ≤ stock
+  ok c x := port P ⟨site, c⟩ x ≤ stock
   zero c := (port_zero ..).trans h.pos
   one := (port_one ..).trans h.pos
   neg hx := by rwa [port_neg]
   add hx hy := by
     refine le_trans ?_ (h.combine hx hy)
-    unfold port; rw [←mint_prod]
+    unfold port
+    rw [← mint_prod]
     exact via (tap_add ..)
   mul hx hy := by
     refine le_trans ?_ (h.combine hx hy)
-    unfold port; rw [←mint_prod]
+    unfold port
+    rw [← mint_prod]
     exact via (tap_mul ..)
 
 lemma fire_fin [Fintype I] {site : S} (h : Aero.Stock stock)
@@ -84,8 +89,7 @@ lemma fire {site : S} (h : Aero.Stock stock)
 variable (g : Gas S σ) (P)
 
 /-- Facet asset. -/
-def walls : Asset (sectorMarket P) (MvPolynomial σ K) :=
-  ∑ i, bank P (g.facets i) (X i)
+def walls : Asset (sectorMarket P) (MvPolynomial σ K) := ∑ i, bank P (g.facets i) (X i)
 
 lemma walls_eq : g.walls P = mint (sectorMarket P) (g.facet K) := (mint_pi ..).symm
 

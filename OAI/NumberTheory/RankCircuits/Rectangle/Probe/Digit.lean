@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Scan
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Glue
@@ -12,12 +13,10 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
-def digit (p : Nat.Primes) (n : ℕ) {ι : Type} (x : ι → ℤ) (i : ι) :
-    ZMod (p.val ^ n) := x i
+def digit (p : Nat.Primes) (n : ℕ) {ι : Type} (x : ι → ℤ) (i : ι) : ZMod (p.val ^ n) := x i
 
 namespace Scanner
 variable {g : Mesh p} (M : Scanner g P S)
@@ -47,8 +46,7 @@ lemma hit_pad {n : ℕ} (hn : n ≤ M.k) {w : World S p α} {x : α → ι → �
     show P.tone x e = (fun a => (x a j : Ainf p)) by funext; simp [tone,e]] at d
   exact d
 
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
 variable [Flow.Laws G.flow] [Probing G]
 
@@ -69,7 +67,6 @@ lemma digit_price (fit : M.Fits h) (hs : 0 ≤ h) (x : C.Ω → ι → ℤ) {X}
     Pays C v (M.scan h x X) (Test.exact h (digit p M.k ∘ x))
       (∑ i, (g.cell i).mu * P.len (M.floor ι i) (X i)) :=
   (M.tune fit x le_rfl hx).then_free (M.pad_free fit hs x le_rfl)
-
 
 omit [Flow.Laws G.flow] [Probing G] in
 lemma budget {X} (hx : M.floor ι ≤ X) :

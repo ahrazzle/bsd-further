@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ValCone
@@ -14,7 +15,7 @@ The diagonal argument: represented values in the limit are complete. Even pairs
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
-open OAI.NumberTheory.HeckeWeil.AR Filter
+open OAI.NumberTheory.HeckeWeil.AR Filter OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped Topology
 
 variable {ι : Type*} {U : Ultrafilter ι}
@@ -27,8 +28,8 @@ variable {good : ∀ i, L i → Prop}
 variable (hsrc : ∀ ⦃xs x⦄, R xs x → ∀ᶠ i in U, good i (xs i))
 variable (hex : ∀ ⦃xs⦄, (∀ᶠ i in U, good i (xs i)) → ∃ x, R xs x)
 variable {d : ∀ i, L i → L i → ℝ}
-variable (hdist : ∀ ⦃xs x ys y⦄, R xs x → R ys y →
-    Tendsto (fun i => d i (xs i) (ys i)) U (𝓝 (dist x y)))
+variable
+  (hdist : ∀ ⦃xs x ys y⦄, R xs x → R ys y → Tendsto (fun i => d i (xs i) (ys i)) U (𝓝 (dist x y)))
 include hsrc hex hdist
 
 /-- Diagonal representatives of a Cauchy sequence, retaining an eventual property per row. -/
@@ -36,22 +37,11 @@ lemma cauchy_rep_diagonal {x : ℕ → M} {xs : ℕ → ∀ i, L i} {P : ℕ →
     (hx : CauchySeq x) (hxs : ∀ n, R (xs n) (x n)) (hP : ∀ n, ∀ᶠ i in U, P n i) :
     ∃ (k : ι → ℕ), Tendsto k U atTop ∧ (∀ᶠ i in U, P (k i) i) ∧
       ∃ y, R (fun i => xs (k i) i) y ∧ Tendsto x atTop (𝓝 y) := by
-  obtain ⟨ε, -, hε, hε'⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
-  obtain ⟨k, hk, h⟩ := FreeUl.diagonal (U := U) (P := fun n i =>
-    P n i ∧ good i (xs n i) ∧ ∀ j ∈ Finset.Iic n,
-      d i (xs j i) (xs n i) < dist (x j) (x n) + ε n) fun n =>
-        (hP n).and <| (hsrc (hxs n)).and <| (Finset.eventually_all _).mpr fun j _ =>
-          (hdist (hxs j) (hxs n)).eventually_lt_const (lt_add_of_pos_right _ (hε n))
-  obtain ⟨y, hy⟩ := hex (xs := fun i => xs (k i) i) (h.mono fun i hi => hi.2.1)
-  refine ⟨k, hk, h.mono (fun _ hi => hi.1), y, hy, Metric.tendsto_nhds.mpr fun e he => ?_⟩
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hx (e / 2) (half_pos he)
-  filter_upwards [eventually_ge_atTop N] with j hj
-  refine lt_of_le_of_lt ?_ (half_lt_self he)
-  rw [← sub_zero (dist ..)]
-  refine le_of_tendsto ((hdist (hxs j) hy).sub (hε'.comp hk)) ?_
-  filter_upwards [hk.eventually (eventually_ge_atTop j), h] with i hi h'
-  exact (sub_le_iff_le_add.mpr (h'.2.2 j (Finset.mem_Iic.mpr hi)).le).trans
-    (hN _ hj _ (hj.trans hi)).le
+  obtain ⟨k, hk, h, ha⟩ := UL.cauchy_representatives (UL.Free.exists_tendsto (U := U)) hx
+    (fun j k => hdist (hxs j) (hxs k)) (fun n => (hP n).and (hsrc (hxs n)))
+  obtain ⟨y, hy⟩ := hex (xs := fun i => xs (k i) i) (h.mono fun _ hi => hi.2)
+  exact ⟨k, hk, h.mono (fun _ hi => hi.1), y, hy,
+    UL.tendsto_of_representative_approx (fun j => hdist (hxs j) hy) ha⟩
 
 lemma isComplete_represented : IsComplete {x | ∃ xs, R xs x} := by
   rw [← completeSpace_coe_iff_isComplete]
@@ -97,29 +87,27 @@ variable {l : Filter ι}
 variable (h : ValCone l s t R r) {xs ys : ∀ i, L i} {x y : M}
 include h
 
-theorem tendsto_gap (hx : R xs x) (hy : R ys y) :
-    Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 (gap x y)) := by
+theorem tendsto_gap (hx : R xs x) (hy : R ys y)
+    : Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 (gap x y)) := by
   simp_rw [gap, mul_sub]
   exact (h.tendsto_len hx).sub (h.tendsto_len (h.inf hx hy))
 
-theorem tendsto_d1 (hx : R xs x) (hy : R ys y) :
-    Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 (d1 x y)) := by
+theorem tendsto_d1 (hx : R xs x) (hy : R ys y)
+    : Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 (d1 x y)) := by
   simp_rw [d1, mul_add]
   exact (h.tendsto_gap hx hy).add (h.tendsto_gap hy hx)
 
 variable [l.NeBot] [Strict M]
 
-theorem le_iff (hx : R xs x) (hy : R ys y) :
-    x ≤ y ↔ Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 0) := by
+theorem le_iff (hx : R xs x) (hy : R ys y)
+    : x ≤ y ↔ Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 0) := by
   rw [← gap_eq_zero]
-  exact ⟨fun he => he ▸ h.tendsto_gap hx hy,
-    tendsto_nhds_unique (h.tendsto_gap hx hy)⟩
+  exact ⟨fun he => he ▸ h.tendsto_gap hx hy, tendsto_nhds_unique (h.tendsto_gap hx hy)⟩
 
-theorem eq_iff (hx : R xs x) (hy : R ys y) :
-    x = y ↔ Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 0) := by
+theorem eq_iff (hx : R xs x) (hy : R ys y)
+    : x = y ↔ Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 0) := by
   rw [← d1_eq_zero]
-  exact ⟨fun he => he ▸ h.tendsto_d1 hx hy,
-    tendsto_nhds_unique (h.tendsto_d1 hx hy)⟩
+  exact ⟨fun he => he ▸ h.tendsto_d1 hx hy, tendsto_nhds_unique (h.tendsto_d1 hx hy)⟩
 
 theorem le (hx : R xs x) (hy : R ys y) (hle : ∀ᶠ i in l, xs i ≤ ys i) : x ≤ y := by
   refine (h.le_iff hx hy).mpr (tendsto_const_nhds.congr' ?_)
@@ -130,8 +118,7 @@ theorem eq (hx : R xs x) (hy : R ys y) (he : ∀ᶠ i in l, xs i = ys i) : x = y
   le_antisymm (h.le hx hy (he.mono fun _ hi => hi.le)) (h.le hy hx (he.mono fun _ hi => hi.ge))
 
 theorem congr (hx : R xs x) (he : ∀ᶠ i in l, xs i = ys i) : R ys x := by
-  obtain ⟨y, hy⟩ := h.exists_rep (xs := ys)
-    ((he.and (h.src hx)).mono fun _ hi => hi.1 ▸ hi.2)
+  obtain ⟨y, hy⟩ := h.exists_rep (xs := ys) ((he.and (h.src hx)).mono fun _ hi => hi.1 ▸ hi.2)
   rwa [h.eq hx hy he]
 end
 
@@ -140,19 +127,24 @@ variable (h : ValCone U s t R r) (hd : ∀ x y : M, dist x y = d1 x y)
 include h hd
 
 theorem isComplete : IsComplete {x | ∃ xs, R xs x} :=
-  isComplete_represented (good := fun i x => x ≤ s i)
-    (fun {_ _} => h.src) (fun {_} => h.exists_rep)
+  isComplete_represented
+    (good := fun i x => x ≤ s i)
+    (fun {_ _} => h.src)
+    (fun {_} => h.exists_rep)
     (d := fun i x y => r i * d1 x y)
     (fun {_ x _ y} hx hy => (hd x y) ▸ h.tendsto_d1 hx hy)
 
-theorem isClosed_graph {T : Type*} [PseudoMetricSpace T]
-    (ok : ∀ i, L i → Prop) (obs : ∀ i, L i → T) :
-    IsClosed {p : M × T | ∃ xs, R xs p.1 ∧ (∀ᶠ i in U, ok i (xs i)) ∧
-      Tendsto (fun i => obs i (xs i)) U (𝓝 p.2)} :=
-  isClosed_graph_represented (good := fun i x => x ≤ s i)
-    (fun {_ _} => h.src) (fun {_} => h.exists_rep)
+theorem isClosed_graph {T : Type*} [PseudoMetricSpace T] (ok : ∀ i, L i → Prop) (obs : ∀ i, L i → T)
+    : IsClosed
+      {p : M × T | ∃ xs, R xs p.1 ∧ (∀ᶠ i in U, ok i (xs i)) ∧
+        Tendsto (fun i => obs i (xs i)) U (𝓝 p.2)} :=
+  isClosed_graph_represented
+    (good := fun i x => x ≤ s i)
+    (fun {_ _} => h.src)
+    (fun {_} => h.exists_rep)
     (d := fun i x y => r i * d1 x y)
-    (fun {_ x _ y} hx hy => (hd x y) ▸ h.tendsto_d1 hx hy) ok obs
+    (fun {_ x _ y} hx hy => (hd x y) ▸ h.tendsto_d1 hx hy)
+    ok obs
 
 end ValCone
 end OAI.NumberTheory.BSD.RADCOM

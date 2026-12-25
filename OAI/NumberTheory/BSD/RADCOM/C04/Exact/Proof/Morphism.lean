@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
@@ -20,8 +21,7 @@ open Ob Arr OAI.NumberTheory.HeckeWeil.AR
 variable {W : Coh} [W.Here] {P : GoodSet} {F G : W.C.RF}
 
 namespace IsHom
-variable {m : SlotV → W.C.Arr}
-  (h : F.IsHom G m)
+variable {m : SlotV → W.C.Arr} (h : F.IsHom G m)
 
 include h
 

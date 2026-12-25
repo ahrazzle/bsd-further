@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Lattice
@@ -23,8 +24,7 @@ variable {K}
 
 namespace Point
 
-instance : MeasurableSpace (Point K) :=
-  ⨅ J, MeasurableSpace.map (mk J) inferInstance
+instance : MeasurableSpace (Point K) := ⨅ J, MeasurableSpace.map (mk J) inferInstance
 
 omit [NumberField K] in
 lemma meas_mk (J : FI K) : Measurable (mk J) := by
@@ -39,8 +39,7 @@ lemma meas_of_mk {A : Type*} [MeasurableSpace A] {f : Point K → A}
   obtain ⟨t,ht,rfl⟩ := hs
   exact h J ht
 
-def vol : Measure (Point K) :=
-  Measure.sum fun J ↦ volume.map (mk J)
+def vol : Measure (Point K) := Measure.sum fun J ↦ volume.map (mk J)
 
 lemma integrate {f : Point K → ℝ≥0∞} (hf : Measurable f) :
     (∫⁻ x, f x ∂vol) = ∑' J, ∫⁻ y, f ⟨J,y⟩ := by
@@ -128,25 +127,21 @@ lemma b_move (x : Kˣ) (p : Point K) : b (move x p) = b p := by
   simp [b, deg, move, div_eq_mul_inv, mass_mul, mass_inv, h, sumArch_add]
   ring
 
-def weight (y : Y K) :=
-  exp (-π * sumArch (fun w ↦ (exp (y w))^2))
+def weight (y : Y K) := exp (-π * sumArch (fun w ↦ (exp (y w)) ^ 2))
 
 open Classical in
 /-- Single term x = 1 of theta, zero if not present. -/
-def W (p : Point K) : ℝ≥0∞ :=
-  if 1 ≤ p.J then ENNReal.ofReal (weight p.y) else 0
+def W (p : Point K) : ℝ≥0∞ := if 1 ≤ p.J then ENNReal.ofReal (weight p.y) else 0
 
 lemma meas_W : Measurable (@W K _ _) := by
   refine meas_of_mk fun J ↦ ?_
   by_cases h : 1 ≤ J
-  · simp only [W, ite_eq_left h]
-    unfold weight sumArch
-    fun_prop
-  · simp [W, h]
+  all_goals simp [W, h]
+  unfold weight sumArch
+  fun_prop
 
 /-- Sum over orbits. -/
-def sweep (g : Point K → ℝ≥0∞) (p : Point K) :=
-  ∑' x : Kˣ, g (move x p)
+def sweep (g : Point K → ℝ≥0∞) (p : Point K) := ∑' x : Kˣ, g (move x p)
 
 lemma countable_units : Countable Kˣ := by
   have := countable_field K
@@ -183,14 +178,10 @@ lemma theta_sweep (p : Point K) :
   congr 1
   let i (x : Function.support (fun x ↦ W (move x p))) : Node p.J :=
     ⟨x.val,(W_support p x.val).mp (pos_iff_ne_zero.mpr x.property)⟩
-  unfold sweep
   refine tsum_eq_tsum_of_ne_zero_bij i
     (fun _ _ h ↦ Subtype.ext (Units.ext (congrArg Subtype.val h))) ?_ ?_
   · intro g hg
-    have hn : g.val ≠ 0 := by
-      intro e
-      obtain rfl : g = 0 := Subtype.ext e
-      simp at hg
+    have hn : g.val ≠ 0 := fun e ↦ hg (ite_eq_left (Subtype.ext e))
     exact ⟨⟨Units.mk0 g.val hn, ((W_support ..).mpr g.property).ne'⟩, rfl⟩
   · intro x
     have hx : i x ≠ 0 := fun h ↦ x.val.ne_zero (congrArg Subtype.val h)
@@ -225,13 +216,13 @@ lemma unity (p : Point K) : sweep partition p = 1 := by
 lemma exchange {g : Point K → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) :
     (∫⁻ p, f p * sweep g p ∂vol) = ∫⁻ p, sweep f p * g p ∂vol := by
   have : Countable Kˣ := countable_units
+  have hm x := (hf.fun_comp (meas_move x)).fun_mul hg
   simp_rw [sweep, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_right]
   rw [lintegral_tsum (fun x ↦ (hf.fun_mul (hg.fun_comp (meas_move x))).aemeasurable),
-    lintegral_tsum (fun x ↦ ((hf.fun_comp (meas_move x)).fun_mul hg).aemeasurable)]
-  refine Eq.trans ?_ ((Equiv.inv Kˣ).tsum_eq _)
+    lintegral_tsum (fun x ↦ (hm x).aemeasurable), ← (Equiv.inv Kˣ).tsum_eq]
   refine tsum_congr fun x ↦ ?_
-  rw [← integrate_move (hf.fun_mul (hg.fun_comp (meas_move x))) x⁻¹]
-  simp [move_move, move_one]
+  simpa only [Equiv.inv_apply, move_move, inv_mul_cancel, move_one] using
+    integrate_move (hm x) x⁻¹
 
 lemma swap {g : Point K → ℝ≥0∞} (hf : Measurable f)
     (hp : ∀ x p, f (move x p) = f p)

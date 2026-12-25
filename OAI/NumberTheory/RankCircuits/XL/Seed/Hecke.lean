@@ -6,12 +6,9 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Paint
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
 open scoped Classical
 
 /-! Primitive Hecke characters and their periodic functions. -/
-
-open scoped ComplexConjugate
 
 @[ext]
 structure Hecke (K : Type) [Field K] [NumberField K] where
@@ -20,7 +17,6 @@ structure Hecke (K : Type) [Field K] [NumberField K] where
   prim : Primary F χ
 
 variable {K : Type} [Field K] [NumberField K]
-
 
 lemma Tight.mul_iff {t : Finset (V K)} {I J : D K} {x y : K}
     (hx : Tight t I x) : Tight t (I+J) (x*y) ↔ Tight t J y := by
@@ -32,7 +28,7 @@ namespace Hecke
 
 variable (H G : Hecke K)
 
-instance : Zero (Hecke K) := ⟨⟨0,0,Primary.zero⟩⟩
+instance : Zero (Hecke K) := ⟨⟨0, 0, Primary.zero⟩⟩
 @[simp] lemma F_zero : (0 : Hecke K).F = 0 := rfl
 @[simp] lemma χ_zero : (0 : Hecke K).χ = 0 := rfl
 
@@ -43,8 +39,7 @@ lemma eq_zero (h : ∀ I, Away H.F.bad I → H.χ I = 0) : H = 0 :=
   let ⟨i,j⟩ := H.prim.eq_zero h
   Hecke.ext i j
 
-def combine (d : Disjoint H.F.bad G.F.bad) : Hecke K :=
-  ⟨_,_,H.prim.add G.prim d⟩
+def combine (d : Disjoint H.F.bad G.F.bad) : Hecke K := ⟨_, _, H.prim.add G.prim d⟩
 
 def echo := Paint.echo H.F.bad H.χ
 
@@ -54,8 +49,7 @@ lemma bad_some (ne : H.F ≠ 0) : H.F.bad.Nonempty := by
   by_contra h
   exact ne (Finsupp.ext (fun v ↦ D.zero_off H.nn (fun hv ↦ h ⟨v,hv⟩)))
 
-def paint (J : D K) (x : K) :=
-  if Tight H.F.bad J x then glow (H.χ (divisor x-J)) else 0
+def paint (J : D K) (x : K) := if Tight H.F.bad J x then glow (H.χ (divisor x - J)) else 0
 
 lemma paint_val (J : D K) (x : Kˣ) :
     H.paint J x = Paint.val H.F.bad H.χ (divisor (x : K)-J) := by

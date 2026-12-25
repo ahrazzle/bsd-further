@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Halo
 public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Ker
@@ -11,8 +12,7 @@ open Igneous.Freeze.Keys (Pad pad)
 
 variable {E : Env} (J : Job E) {p : Nat.Primes}
 
-def inflect (y : Labels E) (x : ℤ) (t : Pad J) : Labels E :=
-  fun i => x • y i + (t i).up
+def inflect (y : Labels E) (x : ℤ) (t : Pad J) : Labels E := fun i => x • y i + (t i).up
 
 lemma InKey.inflect {J} {y} (hy : InKey (E:=E) J y) (x t) :
     InKey J (inflect J y x t) := by
@@ -22,10 +22,8 @@ lemma InKey.inflect {J} {y} (hy : InKey (E:=E) J y) (x t) :
 lemma InKey.main {J} {y} (hy : InKey (E:=E) J y) (i) : pr (y i) ∈ J.main :=
   E.level_mono J.d_dvd (hy i)
 
-def cameo (c : ℕ) (y : Labels E) (x : ℤ) (t : Pad J)
-    (r : Igneous.Freeze.Keys.Board J) : J.K :=
+def cameo (c : ℕ) (y : Labels E) (x : ℤ) (t : Pad J) (r : Igneous.Freeze.Keys.Board J) : J.K :=
   ∏ i, J.normGate c (inflect J y x t i) (pad J r i)
-
 
 lemma cameo_eq (c : ℕ) (y : Labels E) (x : ℤ) (t : Pad J) (r) :
     cameo J c y x t r =
@@ -39,17 +37,16 @@ lemma cameo_unit (c : ℕ) {y} (hy : InKey J y) (hp : J.Test p)
   rw [cameo,map_prod,norm_prod]
   exact Finset.prod_eq_one (fun i _ => J.normGate_unit hp w _ ((hy.inflect x t).main i) _)
 
-def song (c : ℕ) (y : Labels E) (w : FinEmb J.K p) (t : Pad J) (x : ℤ)
-    (r : Igneous.Freeze.Keys.Board J) : J.K :=
-  cameo J c y (countD E p * x) (t + x • correction J y w) r /
-    cameo J c y 0 t r
+def song
+    (c : ℕ) (y : Labels E) (w : FinEmb J.K p) (t : Pad J) (x : ℤ) (r : Igneous.Freeze.Keys.Board J)
+    : J.K :=
+  cameo J c y (countD E p * x) (t + x • correction J y w) r / cameo J c y 0 t r
 
 variable {J} {c : ℕ} {y : Labels E}
 
 lemma song_unit (hy : InKey J y) (hp : J.Test p) (w : FinEmb J.K p) (t x r) :
     ‖w (song J c y w t x r)‖ = 1 := by
   rw [song,map_div₀,norm_div,cameo_unit J c hy hp,cameo_unit J c hy hp,div_one]
-
 
 lemma song_ratio (hc : c ∣ J.d) (hy : InKey J y) (w : FinEmb J.K p) (t x r) :
     song J c y w t x r =
@@ -86,10 +83,11 @@ lemma Cycle.song_bound (h : Cycle J p) (hc : c ∣ J.d) (hy : InKey J y)
   rw [inflect,map_add,map_zsmul,Grid.pr_up]
   exact h.lag_small w (hy i)
 
-
 variable (J)
-def clipSong (c : ℕ) (y : Labels E) (w : FinEmb J.K p) (t : Pad J) (d : ℕ) (x : ℤ)
-    (r : Igneous.Freeze.Keys.Board J) : J.K :=
+def clipSong
+    (c : ℕ) (y : Labels E) (w : FinEmb J.K p) (t : Pad J) (d : ℕ) (x : ℤ)
+    (r : Igneous.Freeze.Keys.Board J)
+    : J.K :=
   truncateM d (fun i => song J c y w t i r) x
 
 lemma clipMahler (c : ℕ) (y : Labels E) (w : FinEmb J.K p) (t : Pad J) (d : ℕ) :

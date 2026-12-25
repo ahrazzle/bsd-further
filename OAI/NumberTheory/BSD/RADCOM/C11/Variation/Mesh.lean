@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Problem
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Grid
@@ -13,7 +14,6 @@ open scoped RealInnerProductSpace Topology
 
 universe w
 variable {L : Type w} [RankLat L] {D : Type}
-
 
 lemma grid {S : Set ℝ} (hs : S.Finite) (a b : ℝ) {ε : ℝ} (he : 0 < ε) :
     ∃ g : Levels, g.lo < a ∧ b < g.hi ∧ 0 < g.n ∧ S ⊆ Set.range g ∧ g.mesh ≤ ε := by
@@ -79,8 +79,7 @@ lemma transfer {p q : FChain L} (hq : ∀ u, p.Edge u → q.Edge u)
       unfold g w; rw [dite_eq_left i.2]
       rw [← (Finset.mem_filter.mp hi).2]; rfl
 
-def bins (P : F L) (g : Levels) (hl : cut P g.lo = ⊤) (hr : cut P g.hi = ⊥) :
-    FChain L where
+def bins (P : F L) (g : Levels) (hl : cut P g.lo = ⊤) (hr : cut P g.hi = ⊥) : FChain L where
   ι := (Fin g.n)ᵒᵈ
   lo i := cut P (g i.ofDual.succ)
   hi i := cut P (g i.ofDual.castSucc)
@@ -173,8 +172,8 @@ lemma knots {S : Set ℝ} (hs : S.Finite) :
   · rw [hk]; exact Or.inr (Or.inr hr)
   · exact (hb (Or.inr hr)).trans (le_sub_iff_add_le.mpr (hj.ge.trans (k.le_hi j)))
 
-@[expose] public def rebate (c : Cell L D) (β : Beta) (x : QCol D) (Y : HMat D)
-    (v : QCol D) (U : L) : ℝ :=
+@[expose]
+public def rebate (c : Cell L D) (β : Beta) (x : QCol D) (Y : HMat D) (v : QCol D) (U : L) : ℝ :=
   2 * ⟪(c.d.deg U).mat * x, Y.mat * v⟫ - β.val⁻¹ * Y.quad v * len U
 
 public lemma Problem.mesh (h : c.Problem β e Y T)

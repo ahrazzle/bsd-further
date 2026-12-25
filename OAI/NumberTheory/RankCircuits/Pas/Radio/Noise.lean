@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Radio.Basic
@@ -7,12 +8,11 @@ public import OAI.NumberTheory.RankCircuits.Pas.Boiler.Mantle
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 
 namespace Assembly.Cab.Boiler
 open scoped Radio
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 local notation "T" => F.torch
 local notation "δ" => z.main.G.res (Q 1600)
@@ -51,7 +51,6 @@ lemma Noise.inv (h : B.Noise u v) : B.Noise u⁻¹ v⁻¹ := by
 end Assembly.Cab.Boiler
 
 namespace Pas
-open scoped Radio
 variable {z : Archive} {p : HPrime}
 
 /-- Remove the baseline (frequency 0). -/
@@ -88,7 +87,7 @@ end Pas
 
 namespace Assembly.Cab.Boiler
 open scoped Radio
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 local notation "T" => F.torch
 local notation "δ" => z.main.G.res (Q 1600)
@@ -174,8 +173,7 @@ lemma tuner_twist (T : Torch z) (a : Pallet z p) (u) :
 end Pas
 
 namespace Assembly.Cab.Boiler
-open scoped Radio
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 local notation "T" => F.torch
 local notation "δ" => z.main.G.res (Q 1600)

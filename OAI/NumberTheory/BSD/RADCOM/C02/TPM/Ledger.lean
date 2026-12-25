@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Almanac
@@ -112,9 +113,9 @@ lemma equiv (e : X ≃ Y) (T : Y → K) : t.ν (T ∘ e) = t.ν T := by
 
 def cost : Obj K S → ℝ :=
   Quotient.lift (fun r => t.ν r.val) (by
-    rintro r s (⟨e,-,eq⟩|⟨hr,hs⟩)
+    rintro r s (⟨e, -, eq⟩ | ⟨hr, hs⟩)
     · rw [show r.val = s.val ∘ e from funext eq, t.equiv]
-    · rw [hr,hs,t.zero,t.zero])
+    · rw [hr, hs, t.zero, t.zero])
 
 lemma cost_entry (L : Layout S X) (T) : t.cost (entry L T) = t.ν T := rfl
 

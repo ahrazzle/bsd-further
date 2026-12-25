@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Tests
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FixedAdd
@@ -7,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable {p q : Primes}
 variable {M : Type} [AddCommGroup M] [DistribMulAction GA M] [DistribMulAction GQ M]
@@ -141,29 +140,28 @@ namespace Runoff
 variable {f : M → M} (h : Runoff q f)
 include h
 
-lemma zero : f 0 = 0 :=
-  add_eq_right.mp ((h.add .zero .zero).symm.trans (congrArg f (add_zero _)))
+/-- Runoff only needs to be additive on shallow vectors. -/
+private def onShallow : Shallow.group q M →+ M :=
+  AddMonoidHom.mk' (fun v : Shallow.group q M => f v) fun v w => h.add v.property w.property
 
-lemma neg (hx : Shallow q x) : f (-x) = - f x := by
-  rw [eq_neg_iff_add_eq_zero, ← h.add hx.neg hx, neg_add_cancel, h.zero]
+lemma zero : f 0 = 0 := map_zero h.onShallow
 
-lemma sub (hx : Shallow q x) (hy : Shallow q y) :
-    f (x-y) = f x - f y := by
-  rw [sub_eq_add_neg, h.add hx hy.neg, h.neg hy, ← sub_eq_add_neg]
+lemma neg (hx : Shallow q x) : f (-x) = -f x :=
+  map_neg h.onShallow ⟨x, hx⟩
 
-lemma nsmul (n : ℕ) (hx : Shallow q x) : f (n • x) = n • f x := by
-  induction n with
-  | zero => rw [zero_smul, h.zero, zero_smul]
-  | succ n ih => rw [succ_nsmul, h.add (hx.nsmul _) hx, ih, ← succ_nsmul]
+lemma sub (hx : Shallow q x) (hy : Shallow q y) : f (x - y) = f x - f y :=
+  map_sub h.onShallow ⟨x, hx⟩ ⟨y, hy⟩
+
+lemma nsmul (n : ℕ) (hx : Shallow q x) : f (n • x) = n • f x :=
+  map_nsmul h.onShallow n ⟨x, hx⟩
 
 lemma sum {ι : Type*} {x : ι → M} {s : Finset ι}
     (hx : ∀ i ∈ s, Shallow q (x i)) :
     f (∑ i ∈ s, x i) = ∑ i ∈ s, f (x i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [h.zero]
-  | @insert a s ha ih =>
-    rw [Finset.forall_mem_insert] at hx
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, h.add hx.1 (Shallow.sum hx.2), ih hx.2]
+  let v : s → Shallow.group q M := fun i => ⟨x i, hx i i.property⟩
+  rw [← s.sum_attach x, ← s.sum_attach (fun i => f (x i))]
+  change f (∑ i ∈ s.attach, (v i : M)) = _
+  rw [← AddSubmonoidClass.coe_finsetSum]
+  exact map_sum h.onShallow v s.attach
 
 end Runoff

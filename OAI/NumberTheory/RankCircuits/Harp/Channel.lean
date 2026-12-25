@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -8,12 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Swell
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 open ScaleSeq
 namespace Harp
@@ -95,7 +94,7 @@ theorem volume_chord (s q hq b) :
   · ext; rw [Loss.smul_apply,Loss.zero_apply,mul_zero]
 
 /-- Solo resonance on each emitted rung. -/
-theorem chamber [z.PitchEngine] {Z} (v : z.Venue gS Z)
+theorem chamber {Z} (v : z.Venue gS Z)
     {L hq} (e : Loss.Exposed gS z.sounds (z.volume (chord s q hq) b) L)
     (t : gS.Tiny q) (h : Thin b) (w)
     {i : Rung z.E} (p : EmitAt z.E q b (hval i)) :
@@ -125,7 +124,7 @@ theorem volume_chord_value (X) (hq) (u : ℝˢ)
   · apply h; assumption
   · rw [Loss.zero_apply,zero_div,zero_mul]; rtrop
 
-theorem broadcast_chord [z.PitchEngine] (s q hq) (t : gS.Tiny q) :
+theorem broadcast_chord (s q hq) (t : gS.Tiny q) :
     z.Broadcast (chord s q hq) := by
   intro b b' h h' c Z v L e w
   have p : 0 < q := by trop

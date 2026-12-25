@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Tiles
@@ -11,7 +12,6 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 namespace Stage
 
 variable [NumberField K] (s : Stage K)
@@ -22,8 +22,7 @@ lemma nhi : (s.n : ℝ) ≤ 201 * s.R :=
   (Nat.ceil_lt_add_one (show 0 ≤ 200 * s.R by linarith [s.R0])).le.trans
     (by linarith [s.highR])
 
-def tail : Strip (.wide (K := K)) s.n s.fine :=
-  (Strip.peel _ _ (fun _ => 0)).choose
+def tail : Strip (.wide (K := K)) s.n s.fine := (Strip.peel _ _ (fun _ => 0)).choose
 
 lemma tail_exact (y : s.alphabet) : s.tail.error y.val = 0 := by
   have hwidth : exp (s.fine - s.n) < 1 := by
@@ -82,10 +81,12 @@ lemma repr (a y) : ∑ t, s.coeff t * s.bit a y t = s.boost a y := by
   simp [boost]
 
 open scoped Classical in
-/-- Price by token and row. Own tile bits have fare increasing with
-insignificance; everything else has top fare. -/
+/--
+Price by token and row. Own tile bits have fare increasing with
+insignificance; everything else has top fare.
+-/
 def fare (v : Row K) : s.Key → ℝ
-  | .inl (τ, i, _) => if row τ = v then i.val / (32*s.M) else s.P
+  | .inl (τ, i, _) => if row τ = v then i.val / (32 * s.M) else s.P
   | .inr _ => s.P
 
 lemma fare_nonneg (v t) : 0 ≤ s.fare v t := by

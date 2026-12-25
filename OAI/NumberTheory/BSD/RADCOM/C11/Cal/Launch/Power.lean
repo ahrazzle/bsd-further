@@ -4,8 +4,9 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PowerData
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
+import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 
--- Word grid array actions reindex as powers.
+-- Word grid actions agree with the letter action and respect product decompositions.
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.WordGrid
@@ -42,15 +43,22 @@ theorem Integral.power {U : Type} {d : Words W U}
 attribute [local wt] Ob.Hom.src_arr Ob.Hom.tgt_arr
 
 theorem Valid.power (h : g.Valid) : g.power.Functorial where
-  unary a := by
-    have e := h.unary.B a
-    have := h.unary.on
-    rwₒ [comp_id,id_comp] at e
-    exact e
-  rename {I J} _ _ _ _ _ _ e a := by
-    apply flip (X := W.word J) (Y := W.word I)
-      (by wt) (Ob.iso_reTen ..) (by wt) (by wt)
-    exact (h.rename e).B (rowPull a)
+  unary {I} _ _ _ _ i a := by
+    have unit : (g.power.acts Unit (fun w => a (w ()))).arr = (g.power.act a).arr := by
+      have e := h.unary.B a
+      have := h.unary.on
+      rwₒ [comp_id, id_comp] at e
+      exact e
+    -- Only this singleton identification uses transport between whole words.
+    let e : Unit ≃ I := ⟨fun _ => i, fun _ => (), fun _ => rfl, fun _ => Subsingleton.elim ..⟩
+    have step : W.wordRename e ⊚ (g.power.acts I (fun w => a (w i))).arr =
+        (g.power.acts Unit (fun w => a (w ()))).arr ⊚ W.wordRename e := by
+      apply flip (X := W.word I) (Y := W.word Unit)
+        (by wt) (Ob.iso_reTen ..) (by wt) (by wt)
+      exact (h.rename e).B (rowPull (fun w : Unit → GridBase α Λ => a (w ())))
+    rw [W.wordRename_unique e, unit, id_comp (g.power.acts I _).on.tgt,
+      comp_id ((g.power.act a).on.src.trans (W.word_unique I).symm)] at step
+    exact step
   left {I J K} _ _ _ _ _ _ _ _ _ e a := by
     apply flip (X := W.word K) (Y := W.word I * W.word J)
       (by wt) (Ob.iso_splitTen ..) (by wt) (by wt)

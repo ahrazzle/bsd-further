@@ -16,10 +16,8 @@ By resolution we deduce Künneth vanishing and concentration without
 acyclicity. Finally extend to finite products.
 -/
 
-
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
@@ -27,10 +25,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace BoxK
 open Bundle
@@ -53,8 +50,7 @@ lemma sect (s : V.sects) :
 def cross (n : ℕ) (s : V.sects) : L.H n →ₗ[A] (obj L V).H n :=
   (Hmap (sect L s) n).comp (L.bundle.Hpull (fst X Y) n)
 
-def Works (V : Bundle Y m) (n : ℕ) : Prop :=
-  Paired A (fun s : V.sects => fun x => cross L n s x)
+def Works (V : Bundle Y m) (n : ℕ) : Prop := Paired A (fun s : V.sects => fun x => cross L n s x)
 
 lemma cross_map {f : Matrix p m Y.Fn} (h : f ∈ V.hom W)
     (n : ℕ) (s : V.sects) (x : L.H n) :
@@ -74,8 +70,8 @@ lemma cross_base [X.Admissible] [Y.Admissible]
 section Comparison
 open Cech
 
-private def cx (T : ι → X.Sub) (s : V.sects) :
-    (Cech.complex L.bundle T).Hom (Cech.complex (obj L V) (Cech.pull T (fst X Y))) :=
+private def cx (T : ι → X.Sub) (s : V.sects)
+    : (Cech.complex L.bundle T).Hom (Cech.complex (obj L V) (Cech.pull T (fst X Y))) :=
   (cxPull L.bundle T (fst X Y)).seq (cxMap _ (sect L s))
 
 private lemma local_affine [Y.Admissible]
@@ -119,23 +115,23 @@ open TensorProduct
 
 variable {L} {n : ℕ}
 
-def pairedLinear {M U P : Type*}
-    [AddCommGroup M] [Module A M] [AddCommGroup U] [Module A U]
-    [AddCommGroup P] [Module A P] (f : M → U →ₗ[A] P)
-    (h : Paired A (fun x y => f x y)) :
-    (M ⊗[A] U) ≃ₗ[A] P :=
-  { Paired.equiv h with
-    map_smul' := by
-      intro a z
-      change Paired.equiv h (a • z) = a • Paired.equiv h z
-      induction z using TensorProduct.inductionOn with
-      | add _ _ ih ih' => rw [smul_add,map_add,map_add,ih,ih',smul_add]
-      | tmul x y =>
-        rw [← tmul_smul, Paired.equiv_tmul, Paired.equiv_tmul]
-        exact (f x).map_smul a y }
+def pairedLinear
+    {M U P : Type*}
+    [AddCommGroup M] [Module A M] [AddCommGroup U] [Module A U] [AddCommGroup P] [Module A P]
+    (f : M → U →ₗ[A] P) (h : Paired A (fun x y => f x y))
+    : (M ⊗[A] U) ≃ₗ[A] P := {
+  Paired.equiv h with
+  map_smul' := by
+    intro a z
+    change Paired.equiv h (a • z) = a • Paired.equiv h z
+    induction z using TensorProduct.inductionOn with
+    | add _ _ ih ih' => rw [smul_add, map_add, map_add, ih, ih', smul_add]
+    | tmul x y =>
+      rw [← tmul_smul, Paired.equiv_tmul, Paired.equiv_tmul]
+      exact (f x).map_smul a y
+}
 
-def Works.equiv (h : Works L V n) :
-    (V.sects ⊗[A] L.H n) ≃ₗ[A] (obj L V).H n :=
+def Works.equiv (h : Works L V n) : (V.sects ⊗[A] L.H n) ≃ₗ[A] (obj L V).H n :=
   pairedLinear (cross L n) h
 
 lemma Works.equiv_tmul (h : Works L V n) (s : V.sects) (x : L.H n) :

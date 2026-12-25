@@ -22,8 +22,7 @@ namespace Cut
 variable {C : D.Cut} {T : D.Stage} {a : D.Box}
 
 /-- Compatible expansion: with supply avoiding props. -/
-def Side (C : D.Cut) (T U : D.Stage) : Prop :=
-  ∃ a, Supply (C.post T).τ.roots a ∧ U = T.plus a
+def Side (C : D.Cut) (T U : D.Stage) : Prop := ∃ a, Supply (C.post T).τ.roots a ∧ U = T.plus a
 
 lemma supply (s : Supply (C.post T).τ.roots a) : Supply T.τ.roots a :=
   s.mono (C.roots T)

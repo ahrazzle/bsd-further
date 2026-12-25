@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.WAPI
@@ -48,7 +49,6 @@ lemma Action.shell_glue {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
     · exact shell _ (hv.inter (F.above_cell e)) (inter_subset_left.trans sub) (j+1)
         fun _ hq => ⟨hq.2,high hq.1⟩
 
-
 namespace World
 variable {α : Type} {w : World S p α} {f : α → Ainf p} {k : ℕ}
 
@@ -96,9 +96,9 @@ end OAI.NumberTheory.RankCircuits.Spectrum
 
 namespace OAI.NumberTheory.RankCircuits.W
 open Real Filter Topology
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-  [NormedAlgebra (Cp p) A] {x : W p A} {h : ℝ}
-
+variable
+  {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
+  {x : W p A} {h : ℝ}
 
 lemma Deep.norm_le {k : ℕ} (hx : Deep k h x) :
     ‖ghost 0 x‖ ≤ max (exp (-h)) (((p.val:ℝ)⁻¹)^k) := by

@@ -28,7 +28,8 @@ instance : PartialOrder (Cut R) := .ofSetLike (Cut R) R
 
 variable {U V : Cut R} {f g x : R}
 
-@[ext] theorem ext (h : ∀ x, x ∈ U ↔ x ∈ V) : U = V := SetLike.ext h
+@[ext]
+theorem ext (h : ∀ x, x ∈ U ↔ x ∈ V) : U = V := SetLike.ext h
 
 end Cut
 
@@ -48,7 +49,8 @@ theorem exists_im (U : Cut R) : ∃ f, im f = U :=
   let ⟨f, h⟩ := U.principal
   ⟨f, SetLike.coe_injective h.symm⟩
 
-@[simp] theorem zero_mem (U : Cut R) : (0 : R) ∈ U := by
+@[simp]
+theorem zero_mem (U : Cut R) : (0 : R) ∈ U := by
   obtain ⟨f, rfl⟩ := U.exists_im
   exact mem_im.mpr ⟨0, mul_zero _⟩
 
@@ -97,14 +99,18 @@ instance : OrderBot (Cut R) where
   bot := im 0
   bot_le U := im_le.mpr U.zero_mem
 
-@[simp] theorem im_one : im (1 : R) = ⊤ := rfl
-@[simp] theorem im_zero : im (0 : R) = ⊥ := rfl
+@[simp]
+theorem im_one : im (1 : R) = ⊤ := rfl
+@[simp]
+theorem im_zero : im (0 : R) = ⊥ := rfl
 
 namespace Cut
 
-@[simp] theorem mem_top (x : R) : x ∈ (⊤ : Cut R) := mem_im.mpr ⟨_, one_mul x⟩
+@[simp]
+theorem mem_top (x : R) : x ∈ (⊤ : Cut R) := mem_im.mpr ⟨_, one_mul x⟩
 
-@[simp] theorem mem_bot : x ∈ (⊥ : Cut R) ↔ x = 0 := by
+@[simp]
+theorem mem_bot : x ∈ (⊥ : Cut R) ↔ x = 0 := by
   rw [← im_zero, mem_im]
   simp [eq_comm]
 
@@ -119,15 +125,15 @@ def map (f : R) (U : Cut R) : Cut R where
 
 theorem mem_map : x ∈ map f U ↔ ∃ y ∈ U, f * y = x := Iff.rfl
 
-theorem mem_map_of_mem (f : R) (h : x ∈ U) : f * x ∈ map f U :=
-  mem_map.mpr ⟨x, h, rfl⟩
+theorem mem_map_of_mem (f : R) (h : x ∈ U) : f * x ∈ map f U := mem_map.mpr ⟨x, h, rfl⟩
 
 theorem map_mono (f : R) : Monotone (map f) := by
   intro U V h x hx
   obtain ⟨a, ha, rfl⟩ := mem_map.mp hx
   exact mem_map_of_mem _ (h ha)
 
-@[simp] theorem map_im (f g : R) : map f (im g) = im (f * g) := by
+@[simp]
+theorem map_im (f g : R) : map f (im g) = im (f * g) := by
   ext x
   simp [mem_map, mem_im, mul_assoc]
 
@@ -147,18 +153,15 @@ structure Proj (U : Cut R) (p : R) : Prop where
   fix : U.Fixed p
 
 theorem Proj.idem (h : U.Proj f) : IsIdempotentElem f := h.fix h.mem
-theorem Proj.im_eq (h : U.Proj f) : im f = U :=
-  le_antisymm (im_le.mpr h.mem) h.fix.le
+theorem Proj.im_eq (h : U.Proj f) : im f = U := le_antisymm (im_le.mpr h.mem) h.fix.le
 
-theorem Proj.test (h : U.Proj f) : x ∈ U ↔ f * x = x := by
-  rw [← h.im_eq, mem_im_idem h.idem]
+theorem Proj.test (h : U.Proj f) : x ∈ U ↔ f * x = x := by rw [← h.im_eq, mem_im_idem h.idem]
 
-theorem proj_of_pinv (h : f * y * f = f) : (im f).Proj (f * y) :=
-  ⟨mul_mem_im _ _, fixed_im.mpr h⟩
+theorem proj_of_pinv (h : f * y * f = f) : (im f).Proj (f * y) := ⟨mul_mem_im _ _, fixed_im.mpr h⟩
 
 /-- Generator for adding a kernel equation, via pseudoinverse. -/
-theorem mem_residual (h : f * g * y * (f * g) = f * g) :
-    x ∈ im (g - g * y * f * g) ↔ x ∈ im g ∧ f * x = 0 := by
+theorem mem_residual (h : f * g * y * (f * g) = f * g)
+    : x ∈ im (g - g * y * f * g) ↔ x ∈ im g ∧ f * x = 0 := by
   constructor
   · intro hx
     obtain ⟨a, rfl⟩ := mem_im.mp hx
@@ -193,8 +196,7 @@ theorem Local.mono (h : U.Local s) (hst : s ⊆ t) : U.Local t := by
 theorem Local.map (h : U.Local s) (hf : On s f) : (map f U).Local s := by
   obtain ⟨_, hg, rfl⟩ := h; rw [map_im]; exact (hf.mul hg).im
 
-theorem Local.proj (h : U.Local s) (hs : s.Nonempty) :
-    ∃ p, On s p ∧ U.Proj p := by
+theorem Local.proj (h : U.Local s) (hs : s.Nonempty) : ∃ p, On s p ∧ U.Proj p := by
   obtain ⟨_, hf, rfl⟩ := h
   obtain ⟨_, hy, he⟩ := hf.pinv hs
   exact ⟨_, hf.mul hy, proj_of_pinv he⟩
@@ -209,14 +211,13 @@ def impose (U : Cut R) (f : R) : Cut R where
     obtain ⟨y, h⟩ := pinv (f * g)
     exact ⟨_, Set.ext fun _ => (mem_residual h).symm⟩
 
-@[simp] theorem mem_impose : x ∈ U.impose f ↔ x ∈ U ∧ f * x = 0 := Iff.rfl
+@[simp]
+theorem mem_impose : x ∈ U.impose f ↔ x ∈ U ∧ f * x = 0 := Iff.rfl
 
-theorem residual_eq (h : f * g * y * (f * g) = f * g) :
-    im (g - g * y * f * g) = (im g).impose f :=
+theorem residual_eq (h : f * g * y * (f * g) = f * g) : im (g - g * y * f * g) = (im g).impose f :=
   ext fun _ => mem_residual h
 
-theorem Local.impose (hU : U.Local s) (hs : s.Nonempty) (hf : On s f) :
-    (U.impose f).Local s := by
+theorem Local.impose (hU : U.Local s) (hs : s.Nonempty) (hf : On s f) : (U.impose f).Local s := by
   obtain ⟨_, hg, rfl⟩ := hU
   obtain ⟨_, hy, he⟩ := (hf.mul hg).pinv hs
   rw [← residual_eq he]
@@ -239,34 +240,40 @@ instance : SemilatticeInf (Cut R) where
   inf_le_right _ _ _ h := h.2
   le_inf _ _ _ h k _ hx := ⟨h hx, k hx⟩
 
-@[simp] theorem mem_inf : x ∈ U ⊓ V ↔ x ∈ U ∧ x ∈ V := Iff.rfl
+@[simp]
+theorem mem_inf : x ∈ U ⊓ V ↔ x ∈ U ∧ x ∈ V := Iff.rfl
 
 theorem Proj.inf_eq (h : V.Proj f) (U : Cut R) : U ⊓ V = U.impose (1 - f) :=
   ext fun _ => and_congr Iff.rfl (h.test.trans one_sub_zero.symm)
 
-theorem Local.inf (hU : U.Local s) (hV : V.Local s) (hs : s.Nonempty) :
-    (U ⊓ V).Local s := by
+theorem Local.inf (hU : U.Local s) (hV : V.Local s) (hs : s.Nonempty) : (U ⊓ V).Local s := by
   obtain ⟨_, hf, hp⟩ := hV.proj hs
   rw [hp.inf_eq]
   exact hU.impose hs ((Lab.on_one _).sub hf)
 
 omit [Lab R] in
-private theorem sum_gen (hp : U.Proj f) (hq : (map (1 - f) V).Proj g) :
-    x ∈ im (f + g * (1 - f)) ↔ ∃ a ∈ U, ∃ b ∈ V, a + b = x := by
+private theorem sum_gen (hp : U.Proj f) (hq : (map (1 - f) V).Proj g)
+    : x ∈ im (f + g * (1 - f)) ↔ ∃ a ∈ U, ∃ b ∈ V, a + b = x := by
   constructor
   · intro hx
     obtain ⟨y, rfl⟩ := mem_im.mp hx
     rw [add_mul, mul_assoc]
     obtain ⟨b, hb, he⟩ := mem_map.mp (mul_mem hq.mem ((1 - f) * y))
-    exact ⟨_, sub_mem (mul_mem hp.mem y) (mul_mem hp.mem b), b, hb, by
-      rw [← he, sub_mul, one_mul]; abel⟩
+    exact ⟨
+      _,
+      sub_mem (mul_mem hp.mem y) (mul_mem hp.mem b),
+      b,
+      hb,
+      by rw [← he, sub_mul, one_mul]; abel
+    ⟩
   · rintro ⟨a, ha, b, hb, rfl⟩
     apply add_mem
-    · exact mem_im.mpr ⟨a, by
-        rw [add_mul, mul_assoc, one_sub_zero.mpr (hp.fix ha), mul_zero, hp.fix ha, add_zero]⟩
-    · exact mem_im.mpr ⟨b, by
-        rw [add_mul, mul_assoc, hq.fix (mem_map_of_mem _ hb),
-          sub_mul, one_mul, add_sub_cancel]⟩
+    · exact mem_im.mpr
+        ⟨a, by rw [add_mul, mul_assoc, one_sub_zero.mpr (hp.fix ha), mul_zero, hp.fix ha, add_zero]⟩
+    · exact mem_im.mpr ⟨
+        b,
+        by rw [add_mul, mul_assoc, hq.fix (mem_map_of_mem _ hb), sub_mul, one_mul, add_sub_cancel]
+      ⟩
 
 instance : Max (Cut R) where
   max U V := {
@@ -287,8 +294,7 @@ instance : Lattice (Cut R) where
 
 theorem mem_sup : x ∈ U ⊔ V ↔ ∃ a ∈ U, ∃ b ∈ V, a + b = x := Iff.rfl
 
-theorem map_sup (f : R) (U V : Cut R) :
-    map f (U ⊔ V) = map f U ⊔ map f V := by
+theorem map_sup (f : R) (U V : Cut R) : map f (U ⊔ V) = map f U ⊔ map f V := by
   refine le_antisymm ?_ (sup_le (map_mono _ le_sup_left) (map_mono _ le_sup_right))
   intro x hx
   obtain ⟨_, ⟨a, ha, b, hb, rfl⟩, rfl⟩ := mem_map.mp hx
@@ -298,10 +304,10 @@ end Cut
 
 def ker (f : R) : Cut R := (⊤ : Cut R).impose f
 
-@[simp] theorem mem_ker : x ∈ ker f ↔ f * x = 0 := by simp [ker]
+@[simp]
+theorem mem_ker : x ∈ ker f ↔ f * x = 0 := by simp [ker]
 
-theorem Lab.On.ker (hf : On s f) (hs : s.Nonempty) : (ker f).Local s :=
-  Cut.local_top.impose hs hf
+theorem Lab.On.ker (hf : On s f) (hs : s.Nonempty) : (ker f).Local s := Cut.local_top.impose hs hf
 
 theorem rk_mono (h : im f ≤ im g) : rk f ≤ rk g := by
   obtain ⟨x, rfl⟩ := mem_im.mp (im_le.mp h)
@@ -318,23 +324,22 @@ theorem mass_mono : Monotone (mass : Cut R → ℝ) := by
   rw [U.exists_im.choose_spec, V.exists_im.choose_spec]
   exact h
 
-@[simp] theorem mass_im (f : R) : mass (im f) = rk f :=
-  (rk_mono (im f).exists_im.choose_spec.le).antisymm
-    (rk_mono (im f).exists_im.choose_spec.ge)
+@[simp]
+theorem mass_im (f : R) : mass (im f) = rk f :=
+  (rk_mono (im f).exists_im.choose_spec.le).antisymm (rk_mono (im f).exists_im.choose_spec.ge)
 
-@[simp] theorem mass_top : mass (⊤ : Cut R) = 1 := by
-  rw [← im_one, mass_im, Lab.rk_one]
+@[simp]
+theorem mass_top : mass (⊤ : Cut R) = 1 := by rw [← im_one, mass_im, Lab.rk_one]
 
-@[simp] theorem mass_bot : mass (⊥ : Cut R) = 0 := by
-  rw [← im_zero, mass_im, Lab.rk_zero]
+@[simp]
+theorem mass_bot : mass (⊥ : Cut R) = 0 := by rw [← im_zero, mass_im, Lab.rk_zero]
 
 namespace Cut
 
 theorem inf_ker (U : Cut R) (f : R) : U ⊓ ker f = U.impose f := by ext; simp
 
 /-- Rank-nullity. -/
-theorem mass_impose (U : Cut R) (f : R) :
-    mass (U.impose f) + mass (map f U) = mass U := by
+theorem mass_impose (U : Cut R) (f : R) : mass (U.impose f) + mass (map f U) = mass U := by
   obtain ⟨g, rfl⟩ := U.exists_im
   obtain ⟨y, h⟩ := pinv (f * g)
   rw [map_im, mass_im, mass_im]
@@ -356,11 +361,12 @@ theorem mass_map_le (U : Cut R) (f : R) : mass (map f U) ≤ mass U :=
 section
 omit [Lab R]
 
-@[simp] theorem map_top (f : R) : map f ⊤ = im f := by rw [← im_one, map_im, mul_one]
-@[simp] theorem map_bot (f : R) : map f ⊥ = ⊥ := by rw [← im_zero, map_im, mul_zero]
+@[simp]
+theorem map_top (f : R) : map f ⊤ = im f := by rw [← im_one, map_im, mul_one]
+@[simp]
+theorem map_bot (f : R) : map f ⊥ = ⊥ := by rw [← im_zero, map_im, mul_zero]
 
-theorem map_le_im (f : R) (U : Cut R) : map f U ≤ im f :=
-  (map_mono f le_top).trans (map_top _).le
+theorem map_le_im (f : R) (U : Cut R) : map f U ≤ im f := (map_mono f le_top).trans (map_top _).le
 
 theorem map_eq_bot (h : ∀ x ∈ U, f * x = 0) : map f U = ⊥ := by
   refine le_bot_iff.mp ?_
@@ -368,18 +374,15 @@ theorem map_eq_bot (h : ∀ x ∈ U, f * x = 0) : map f U = ⊥ := by
   obtain ⟨y, hy, rfl⟩ := mem_map.mp hx
   exact mem_bot.mpr (h y hy)
 
-theorem map_map (g f : R) (U : Cut R) :
-    map g (map f U) = map (g * f) U := by
+theorem map_map (g f : R) (U : Cut R) : map g (map f U) = map (g * f) U := by
   obtain ⟨_, rfl⟩ := U.exists_im
   rw [map_im, map_im, map_im, mul_assoc]
 
 end
 
-theorem mass_inf_sup (U V : Cut R) :
-    mass (U ⊓ V) + mass (U ⊔ V) = mass U + mass V := by
+theorem mass_inf_sup (U V : Cut R) : mass (U ⊓ V) + mass (U ⊔ V) = mass U + mass V := by
   obtain ⟨p, hp⟩ := V.exists_proj
-  have hz : map (1 - p) V = ⊥ :=
-    map_eq_bot fun _ hx => one_sub_zero.mpr (hp.fix hx)
+  have hz : map (1 - p) V = ⊥ := map_eq_bot fun _ hx => one_sub_zero.mpr (hp.fix hx)
   have h := U.mass_impose (1 - p)
   have k := (U ⊔ V).mass_impose (1 - p)
   rw [← hp.inf_eq] at h
@@ -389,23 +392,21 @@ theorem mass_inf_sup (U V : Cut R) :
 theorem mass_sup_le (U V : Cut R) : mass (U ⊔ V) ≤ mass U + mass V :=
   (le_add_of_nonneg_left (mass_nn _)).trans (mass_inf_sup ..).le
 
-theorem Local.rk_map (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) :
-    mass (Cut.map f U) = rk f * mass U := by
+theorem Local.rk_map (hU : U.Local s) (hf : On t f) (hd : Disjoint t s)
+    : mass (Cut.map f U) = rk f * mass U := by
   obtain ⟨_, hg, rfl⟩ := hU
   rw [map_im, mass_im, mass_im, hf.rk_mul hg hd]
 
-theorem Local.preserved (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) :
-    Cut.map f U ≤ U := by
+theorem Local.preserved (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) : Cut.map f U ≤ U := by
   obtain ⟨_, hg, rfl⟩ := hU
   rw [map_im, (hf.comm hg hd).eq]
   exact im_le.mpr (mul_mem_im ..)
 
-theorem Local.inf_idem (hU : U.Local s) (hf : On t f)
-    (hd : Disjoint t s) (he : IsIdempotentElem f) : U ⊓ im f = Cut.map f U := by
+theorem Local.inf_idem (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) (he : IsIdempotentElem f)
+    : U ⊓ im f = Cut.map f U := by
   refine le_antisymm ?_ (le_inf (hU.preserved hf hd) (map_le_im ..))
   intro x hx
   exact mem_map.mpr ⟨_, hx.1, (mem_im_idem he).mp hx.2⟩
-
 
 variable {σ : Equiv.Perm ℕ}
 
@@ -426,24 +427,23 @@ def move (σ : Equiv.Perm ℕ) (U : Cut R) : Cut R where
 
 theorem mem_move : x ∈ move σ U ↔ ren σ.symm x ∈ U := Iff.rfl
 
-@[simp] theorem move_im (σ : Equiv.Perm ℕ) (f : R) :
-    move σ (im f) = im (ren σ f) := ext fun _ => ren_mem_im
+@[simp]
+theorem move_im (σ : Equiv.Perm ℕ) (f : R) : move σ (im f) = im (ren σ f) := ext fun _ => ren_mem_im
 
-@[simp] theorem mass_move (σ : Equiv.Perm ℕ) (U : Cut R) :
-    mass (move σ U) = mass U := by
+@[simp]
+theorem mass_move (σ : Equiv.Perm ℕ) (U : Cut R) : mass (move σ U) = mass U := by
   obtain ⟨_, rfl⟩ := U.exists_im
   rw [move_im, mass_im, mass_im, Lab.rk_ren]
 
-theorem move_mono (σ : Equiv.Perm ℕ) : Monotone (move σ (R := R)) :=
-  fun _ _ h _ hx => mem_move.mpr (h (mem_move.mp hx))
+theorem move_mono (σ : Equiv.Perm ℕ) : Monotone (move σ (R := R)) := fun _ _ h _ hx =>
+  mem_move.mpr (h (mem_move.mp hx))
 
-theorem Local.fixed (h : U.Local s) (hs : Set.EqOn σ id s) :
-    move σ U = U := by
+theorem Local.fixed (h : U.Local s) (hs : Set.EqOn σ id s) : move σ U = U := by
   obtain ⟨_, hf, rfl⟩ := h
   rw [move_im, hf.fixed hs]
 
-theorem move_map (σ : Equiv.Perm ℕ) (f : R) (U : Cut R) :
-    move σ (map f U) = map (ren σ f) (move σ U) := by
+theorem move_map (σ : Equiv.Perm ℕ) (f : R) (U : Cut R)
+    : move σ (map f U) = map (ren σ f) (move σ U) := by
   obtain ⟨_, rfl⟩ := U.exists_im
   rw [map_im, move_im, move_im, map_im, map_mul]
 

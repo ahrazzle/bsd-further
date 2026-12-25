@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
-open scoped Topology
 open Window MeasureTheory
 
 namespace Picture
@@ -62,18 +61,18 @@ theorem cover : P.plan.cover = 2 * (1+P.z) * P.area := by
 
 open Classical
 
-variable {θ} (R : Tracks A θ) (χ : Color)
+variable {θ} (R : Tracks A θ)
 
 def cellFee (F G : Cell) :=
   F.m * G.m *
-    P.S.P.cellScore P.S.X R χ F.x G.x (F.σ*G.σ) P.t (F.a,G.a) +
+    Palette.cellScore P.S.X R F.x G.x 1 P.t (F.a,G.a) +
     (F.moment P.S (-1/2)*G.moment P.S (1/2) + G.moment P.S (-1/2)*F.moment P.S (1/2))
 
 def bill (i j : I) :=
-  ∑ h : Bool, if P.On i j h then P.cellFee R χ (P.layer i h) (P.C j) else 0
+  ∑ h : Bool, if P.On i j h then P.cellFee R (P.layer i h) (P.C j) else 0
 
 theorem reward :
-    P.plan.reward R χ = ∑ i, ∑ j, P.bill R χ i j := by
+    P.plan.reward R = ∑ i, ∑ j, P.bill R i j := by
   rw [Layout.reward,Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Fintype.sum_sigma]
@@ -85,11 +84,11 @@ theorem reward :
   let G := P.C j
   let arcPay (p : PPIdx) :=
     F.m * G.m *
-      (weight p * P.S.P.reward P.S.X R χ p F.x G.x (F.σ * G.σ) P.t (F.a,G.a))
+      (weight p * Palette.reward P.S.X R p F.x G.x 1 P.t (F.a,G.a))
   refine Eq.trans (b := ∑ p ∈ P.arc i j h, arcPay p) ?_ ?_
   · rw [← Finset.sum_attach _ arcPay]
     refine Finset.sum_congr (by ext; simp) fun p _ => ?_
-    exact Cell.reward F P.S P.t G P.d P.jitter_ok R χ p (P.arc_data p.property).2.1
+    exact Cell.reward F P.S P.t G P.d P.jitter_ok R p (P.arc_data p.property).2.1
   · unfold arc
     split
     · unfold arcPay F G
@@ -99,26 +98,24 @@ theorem reward :
 
 def pair (i j : I) :=
   (P.C i).m * (P.C j).m *
-    P.S.P.sortedScore P.S.X R χ P.e.ζ P.e.gap
-      (P.C i).x (P.C j).x ((P.C i).σ*(P.C j).σ) P.t ((P.C i).a,(P.C j).a)
+    Palette.sortedScore P.S.X R 1 P.e.gap
+      (P.C i).x (P.C j).x 1 P.t ((P.C i).a,(P.C j).a)
 
 omit [Fintype I] in
 private theorem pair_lt {i j} (h : (P.C i).x < (P.C j).x) :
-    P.pair R χ i j =
-      P.bill R χ i j + P.bill R χ j i - (2+P.z)*(P.L i*P.H j + P.L j*P.H i) := by
+    P.pair R i j =
+      P.bill R i j + P.bill R j i - (2+P.z)*(P.L i*P.H j + P.L j*P.H i) := by
   have ne : i ≠ j := by rintro rfl; exact lt_irrefl _ h
   rw [pair, Palette.sortedScore, ite_eq_left h, Palette.echoScore, bill, bill]
   simp [-one_div, On, ne, ne.symm, h, not_lt_of_ge h.le, false_layer, true_layer,
     cellFee, Cell.echo_left, Cell.echo_right]
   simp only [Cell.echo, L,H,z]
-  rw [show P.e.ζ * (P.C i).σ * (P.C j).σ = P.e.ζ * ((P.C i).σ * (P.C j).σ) by cash,
-      show P.e.ζ * (P.C j).σ * (P.C i).σ = P.e.ζ * ((P.C i).σ * (P.C j).σ) by cash]
   cash
 
 omit [Fintype I] in
 theorem pair_eq (i j : I) :
-    (if i=j then 0 else P.pair R χ i j) =
-      P.bill R χ i j + P.bill R χ j i - (2+P.z)*(P.L i*P.H j + P.L j*P.H i)
+    (if i=j then 0 else P.pair R i j) =
+      P.bill R i j + P.bill R j i - (2+P.z)*(P.L i*P.H j + P.L j*P.H i)
         + (if i=j then 2*(2+P.z)*(P.L i*P.H i) else 0) := by
   split
   next hij =>
@@ -128,22 +125,22 @@ theorem pair_eq (i j : I) :
   next hij =>
     rcases lt_or_gt_of_ne
       (show (P.C i).x ≠ (P.C j).x by cash [P.apart i j hij]) with h | h
-    · rw [P.pair_lt _ _ h, add_zero]
-    have e : P.pair R χ i j = P.pair R χ j i := by
+    · rw [P.pair_lt R h, add_zero]
+    have e : P.pair R i j = P.pair R j i := by
       rw [pair,pair,Palette.sortedScore,Palette.sortedScore, ite_eq_right h.not_gt, ite_eq_left h,
-          mul_comm (P.C i).m, mul_comm (P.C i).σ]
+          mul_comm (P.C i).m]
       rfl
-    rw [e, P.pair_lt _ _ h]
+    rw [e, P.pair_lt R h]
     cash
 
 theorem residual :
-    (∑ i, ∑ j, if i=j then 0 else P.pair R χ i j) / 2 =
-      P.plan.reward R χ - P.plan.cover + P.z * P.area + (2+P.z) * P.stake := by
+    (∑ i, ∑ j, if i=j then 0 else P.pair R i j) / 2 =
+      P.plan.reward R - P.plan.cover + P.z * P.area + (2+P.z) * P.stake := by
   simp_rw [P.pair_eq]
   simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,Finset.sum_ite_eq,
     Finset.mem_univ, ↓reduceIte, ← Finset.mul_sum, ← Finset.sum_mul]
   rw [reward, cover]
-  have h : (∑ i, ∑ j, P.bill R χ j i) = ∑ i, ∑ j, P.bill R χ i j := Finset.sum_comm
+  have h : (∑ i, ∑ j, P.bill R j i) = ∑ i, ∑ j, P.bill R i j := Finset.sum_comm
   cash unfold [area,stake]
 
 theorem Q_nonneg : 0 ≤ P.Q := Finset.sum_nonneg fun _ _ => sq_nonneg _

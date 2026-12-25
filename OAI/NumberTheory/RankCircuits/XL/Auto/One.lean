@@ -12,11 +12,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
-open Filter
-open scoped Topology
-
 
 lemma Level.FullDet.cover_one {L : Level} (h : L.FullDet) :
     Cover L (fun _ : Unit => 1) :=
@@ -29,8 +25,7 @@ namespace Sect
 variable {X : Type*} [MulAction QG X] {L : Level}
 
 /-- Stabilizer condition on a would-be value at 1. -/
-def OneFixed (L : Level) (x : X) : Prop :=
-  ∀ γ, sgK γ ∈ L.ka → sgQ γ • x = x
+def OneFixed (L : Level) (x : X) : Prop := ∀ γ, sgK γ ∈ L.ka → sgQ γ • x = x
 
 lemma oneFixed_iff_rat (x : X) :
     OneFixed L x ↔ ∀ γ, irat γ ∈ L.ga → γ • x = x := by

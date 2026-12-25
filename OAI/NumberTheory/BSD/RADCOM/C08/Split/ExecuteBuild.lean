@@ -1,6 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Execute
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Correct
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Test
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Sync
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
+public import OAI.NumberTheory.BSD.RADCOM.C06.Label.LimDefs
+public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.CorrectBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.PatchLabel
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.PairVenue
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Placed
@@ -217,26 +225,35 @@ end Exec
 
 open Exec
 
-public theorem executeTask [UPTheory] [CorrectTask] [VenueTask] : ExecuteTask where
-  execute := by
-    intro C _ _ _ _ _ _ ι _ U _ D _ _ _ _ _ _ F _ _ _ _ split tail
-      K _ _ _ _ _ _ align b h hb hh L hL T hT lim
+public theorem execute [UPTheory] [VenueTask]
+    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
+    {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
+    (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]
+    (F : (UP U (fun _ => C)).Map D) [F.Total] [F.PP] [F.LengthPreserving] [F.Sym]
+    [split : Splitting C] (tail : Tail C)
+    (K : Type) [MetricSpace K] [Group K] [IsTopologicalGroup K] [CompactSpace K]
+    [MeasurableSpace K] [BorelSpace K] (align : Exchange.Alignable K)
+    (b h : F.UPLink) (hb : 0 < b.tgt.rk) (hh : 0 < h.tgt.rk)
+    (L : Label (b.tgt * b.tgt).End K) (hL : L.IsCocycle)
+    (T : ∀ i, Label (b.src i * b.src i * h.src i).End K) (hT : ∀ i, Test (T i))
+    (lim : (b * b * h).Lim T ((Slot.right _ h.tgt).lab L)) :
+    ∃ M, L.Splits M := by
 
-    have lim' : (b*b*(b*(h*h))).Lim (fun i => link (T i))
-        ((Slot.right _ (colHost b.tgt h.tgt)).lab L) := by
-      rw [← link_right hb hh hL]
-      have a := place (Placed.test₁ b h) lim
-      have c := place (Placed.test₂ b h) lim
-      exact (a.pair c (.of_forall fun i => (hT i).col)).map
-        (continuous_fst.mul continuous_snd.inv)
-    have each (ε : ℝ) (hε : 0 < ε) : ∀ᶠ i in U, Corrected ε (link (T i)) := by
-      obtain ⟨δ,d,k⟩ := CorrectTask.correct C tail K align ε hε
-      have ok := ((b.rk.eventually_const_lt hb).and (h.rk.eventually_const_lt hh)).mono
-        (fun i t => k t.1 t.2 (T i) (hT i))
-      rw [eventually_and] at ok
-      have small := (defect_lim b h hb hh lim' ok.1).eventually_le_const d
-      filter_upwards [small,ok.2] with i e g using g e
-    obtain ⟨n,hn,p⟩ := FreeUl.diagonal fun m => each (1 / ((m:ℝ)+1)) (by positivity)
-    exact use_corrected (tendsto_one_div_add_atTop_nhds_zero_nat.comp hn) b h hb hh lim' p
+  have lim' : (b*b*(b*(h*h))).Lim (fun i => link (T i))
+      ((Slot.right _ (colHost b.tgt h.tgt)).lab L) := by
+    rw [← link_right hb hh hL]
+    have a := place (Placed.test₁ b h) lim
+    have c := place (Placed.test₂ b h) lim
+    exact (a.pair c (.of_forall fun i => (hT i).col)).map
+      (continuous_fst.mul continuous_snd.inv)
+  have each (ε : ℝ) (hε : 0 < ε) : ∀ᶠ i in U, Corrected ε (link (T i)) := by
+    obtain ⟨δ,d,k⟩ := correct C tail K align ε hε
+    have ok := ((b.rk.eventually_const_lt hb).and (h.rk.eventually_const_lt hh)).mono
+      (fun i t => k t.1 t.2 (T i) (hT i))
+    rw [eventually_and] at ok
+    have small := (defect_lim b h hb hh lim' ok.1).eventually_le_const d
+    filter_upwards [small,ok.2] with i e g using g e
+  obtain ⟨n,hn,p⟩ := FreeUl.diagonal fun m => each (1 / ((m:ℝ)+1)) (by positivity)
+  exact use_corrected (tendsto_one_div_add_atTop_nhds_zero_nat.comp hn) b h hb hh lim' p
 
 end OAI.NumberTheory.BSD.RADCOM.Split

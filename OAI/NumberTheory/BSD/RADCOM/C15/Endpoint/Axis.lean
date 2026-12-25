@@ -27,12 +27,13 @@ variable (E : Curve) (k : ℕ)
 
 abbrev H (n : ℕ) := n • E.theta KB
 
-def scale : KB := (normScale E : KB) ^ (2*k)
+def scale : KB := (normScale E : KB) ^ (2 * k)
 
-def head (p : Pole (4*k)) : (E.X KB).Fn :=
+def head (p : Pole (4 * k)) : (E.X KB).Fn :=
   if k ≤ xp p then
-    scale E k • (E.sx KB ^ (xp p - k) * E.sy KB ^ yp p * E.sz KB ^ (4*k - p.val))
-  else 0
+    scale E k • (E.sx KB ^ (xp p - k) * E.sy KB ^ yp p * E.sz KB ^ (4 * k - p.val))
+  else
+    0
 
 def take (s : (E.X KB).Fn) : (E.X KB).Fn :=
   ∑ p : Pole (4*k), (E.monoFrame (4*k)).coord s p • head E k p
@@ -156,8 +157,7 @@ open CategoryTheory
 
 def p : E.world ⟶ E.X KB := E.axis KB color 0
 
-def q : E.X KB ⟶ E.world :=
-  vary (F := fun i => ((color i).curve E).X KB) 0 0
+def q : E.X KB ⟶ E.world := vary (F := fun i => ((color i).curve E).X KB) 0 0
 
 lemma pq : q E ≫ p E = 𝟙 _ :=
   Hom.ext _ _ fun x => vary_same (F := fun i => ((color i).curve E).X KB) 0 0 x
@@ -202,7 +202,7 @@ lemma q_le {t : E.world.Fn} {r} {v : Abs r} {b} (h : (L E k).LE v t b) :
 
 variable (a : ℕ)
 
-abbrev d (D : ℕ) := 4*a*D^2
+abbrev d (D : ℕ) := 4 * a * D ^ 2
 
 lemma center_std : (center a).Standard True color :=
   (HMat.Standard.diagId _).nsmul _
@@ -218,8 +218,7 @@ lemma dbl_line (D) : E.dLine D (dbl (center a)) = L E (4*d a D) := by
   rw [dbl, E.dLine_add ((center_std a).nsmul _), line, L,
     ← Line.pull_add, H, ← add_nsmul, ← add_mul]
 
-def shrink (t : LitMult E) : LitMult E :=
-  fun D => (p E).comap (take E (d a D) ((q E).comap (t D)))
+def shrink (t : LitMult E) : LitMult E := fun D => (p E).comap (take E (d a D) ((q E).comap (t D)))
 
 /-! ## The patch -/
 
@@ -253,27 +252,33 @@ lemma pencil (T : Tower) [T.Laws] :
   rw [two_nsmul, smul_add] at h
   exact ⟨fun b => bif b then (T.sz 0 ^ 2)^depth a else T.sx 0 ^ depth a, h⟩
 
-public theorem axisPatch [Arithmetic] [Tower.BaseMultAPI] :
-    AxisPatch where
-  axis T := by
-    intro _ _ _ a _
-    obtain ⟨φ, pen⟩ := pencil a T
-    have mem : ∀ i, φ i ∈ T.H (dbl (center a))
-      | false => pen.left
-      | true => pen.right
-    let t i := rep T (center a) (φ i)
-    obtain ⟨C,h⟩ := fixed T.E a
-    refine ⟨C, ⟨⟨φ, pen, fun i => shrink T.E a (t i),
-      fun i => h _ (T.good_baseMult pen.allowed (mem i)), ?_⟩⟩⟩
-    refine .of_forall fun D => ⟨(p T.E).comap (V T.E (d a D)), ?_, ?_⟩
-    · rw [line]
-      exact (H T.E _).comap_mem _ (V_mem T.E _)
-    intro i R w hw
-    rw [Tube, projE_zero] at hw
-    have hm : t i D ∈ (L T.E (4*d a D)).sects := by
-      rw [← dbl_line]; exact T.levelSection_mem ..
-    change t i D w = _
-    conv => lhs; rw [← roundTrip T.E _ hm]
-    exact split T.E _ (q_mem T.E _ hm) hw
+public theorem exists_patch [Arithmetic] [Tower.BaseMultAPI]
+    (T : Tower) [T.Laws] [T.Levels] [T.Bridge] (a : ℕ) :
+    ∃ C, Nonempty (Patch T (center a) (Tube T.E a) C) := by
+  obtain ⟨φ, pen⟩ := pencil a T
+  have mem : ∀ i, φ i ∈ T.H (dbl (center a))
+    | false => pen.left
+    | true => pen.right
+  let t i := rep T (center a) (φ i)
+  obtain ⟨C, h⟩ := fixed T.E a
+  refine ⟨
+    C,
+    ⟨⟨
+      φ,
+      pen,
+      fun i => shrink T.E a (t i),
+      fun i => h _ (T.good_baseMult pen.allowed (mem i)),
+      ?_
+    ⟩⟩
+  ⟩
+  refine .of_forall fun D => ⟨(p T.E).comap (V T.E (d a D)), ?_, ?_⟩
+  · rw [line]
+    exact (H T.E _).comap_mem _ (V_mem T.E _)
+  intro i R w hw
+  rw [Tube, projE_zero] at hw
+  have hm : t i D ∈ (L T.E (4 * d a D)).sects := by rw [← dbl_line]; exact T.levelSection_mem ..
+  change t i D w = _
+  conv => lhs; rw [← roundTrip T.E _ hm]
+  exact split T.E _ (q_mem T.E _ hm) hw
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Axis

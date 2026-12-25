@@ -20,18 +20,16 @@ variable {A B : Type} [CommRing A] [CommRing B]
 
 namespace AG.Line
 
-variable {X : Space A} [Space.Group X] [X.ProperConnected]
-  {t : pt A ⟶ X} {n m : ℕ} {L M N : Line X}
+variable {X : Space A} [Space.Group X] [X.ProperConnected] {t : pt A ⟶ X} {n m : ℕ} {L M N : Line X}
 
-/-- Shift via the pullback from a quotient by n-torsion or
-further from a quotient by nm-torsion gives the same result. -/
+/--
+Shift via the pullback from a quotient by n-torsion or
+further from a quotient by nm-torsion gives the same result.
+-/
 theorem Ready.shift_levels
-    (h : (L - M.pull (n • 𝟙 _)).Ready 0)
-    (k : (M - N.pull (m • 𝟙 _)).Ready 0) (ht : n • t = 0) :
-    L.shift (M.pull (n • 𝟙 _)) t =
-      L.shift (N.pull ((n*m) • 𝟙 _)) t := by
-  have e : N.pull ((n*m) • 𝟙 _) - M.pull (n • 𝟙 _) =
-      (N.pull (m • 𝟙 _) - M).pull (n • 𝟙 _) := by
+    (h : (L - M.pull (n • 𝟙 _)).Ready 0) (k : (M - N.pull (m • 𝟙 _)).Ready 0) (ht : n • t = 0)
+    : L.shift (M.pull (n • 𝟙 _)) t = L.shift (N.pull ((n * m) • 𝟙 _)) t := by
+  have e : N.pull ((n * m) • 𝟙 _) - M.pull (n • 𝟙 _) = (N.pull (m • 𝟙 _) - M).pull (n • 𝟙 _) := by
     rw [pull_sub, ← pull_comp, Hom.comp_nsmul, Category.comp_id, ← mul_smul, mul_comm]
   apply h.shift_eq
   · rw [e]
@@ -45,50 +43,49 @@ namespace Curve
 
 variable (E : Curve) [E.Smooth A]
 
-@[simp] theorem thetaDeck_degree_zero (t : pt A ⟶ E.X A) (s : (E.X A).Fn) :
-    E.thetaDeck 0 t s = (translate t).comap s := by
+@[simp]
+theorem thetaDeck_degree_zero (t : pt A ⟶ E.X A) (s : (E.X A).Fn)
+    : E.thetaDeck 0 t s = (translate t).comap s := by
   simp [thetaDeck]
 
-variable [CubeLaw]
-
-theorem ready_theta_deg (n m : ℕ) :
-    ((n^2 * m) • E.theta A - (m • E.theta A).pull (n • 𝟙 _)).Ready 0 := by
+theorem ready_theta_deg (n m : ℕ)
+    : ((n ^ 2 * m) • E.theta A - (m • E.theta A).pull (n • 𝟙 _)).Ready 0 := by
   have h := (E.ready_theta_nsmul A n).nsmul m
   rw [smul_sub, ← mul_smul, mul_comm, ← Line.pull_nsmul] at h
   exact h
 
 variable {n d d' : ℕ} {t u : pt A ⟶ E.X A}
 
-theorem thetaDeck_eq (hn : 0 < n) (ht : n • t = 0) (m : ℕ) :
-    E.thetaDeck (n^2 * m) t =
-      ((n^2 * m) • E.theta A).shift ((m • E.theta A).pull (n • 𝟙 _)) t := by
-  obtain ⟨k,rfl⟩ := addOrderOf_dvd_of_nsmul_eq_zero ht
+theorem thetaDeck_eq (hn : 0 < n) (ht : n • t = 0) (m : ℕ)
+    : E.thetaDeck (n ^ 2 * m) t
+      = ((n ^ 2 * m) • E.theta A).shift ((m • E.theta A).pull (n • 𝟙 _)) t := by
+  obtain ⟨k, rfl⟩ := addOrderOf_dvd_of_nsmul_eq_zero ht
   have hpos : 0 < addOrderOf t := Nat.pos_of_mul_pos_right hn
   dsimp only [thetaDeck]
   rw [mul_pow, mul_assoc, Nat.mul_div_cancel_left _ (pow_pos hpos _)]
   exact (E.ready_theta_deg _ _).shift_levels (E.ready_theta_deg _ _) (addOrderOf_nsmul_eq_zero _)
 
-theorem thetaDeck_mem (hn : 0 < n) (ht : n • t = 0) (hd : n^2 ∣ d)
-    {s} (hs : s ∈ (d • E.theta A).sects) :
-    E.thetaDeck d t s ∈ (d • E.theta A).sects := by
-  obtain ⟨m,rfl⟩ := hd
+theorem thetaDeck_mem
+    (hn : 0 < n) (ht : n • t = 0) (hd : n ^ 2 ∣ d) {s} (hs : s ∈ (d • E.theta A).sects)
+    : E.thetaDeck d t s ∈ (d • E.theta A).sects := by
+  obtain ⟨m, rfl⟩ := hd
   rw [E.thetaDeck_eq hn ht]
   exact (E.ready_theta_deg ..).shift_mem (Line.pull_nsmul_translate _ ht) hs
 
-theorem thetaDeck_add (hn : 0 < n) (ht : n • t = 0) (hu : n • u = 0) (hd : n^2 ∣ d)
-    (s : (E.X A).Fn) :
-    E.thetaDeck d (t+u) s = E.thetaDeck d t (E.thetaDeck d u s) := by
-  obtain ⟨m,rfl⟩ := hd
-  have h : n • (t+u) = 0 := by rw [smul_add, ht, hu, add_zero]
+theorem thetaDeck_add
+    (hn : 0 < n) (ht : n • t = 0) (hu : n • u = 0) (hd : n ^ 2 ∣ d) (s : (E.X A).Fn)
+    : E.thetaDeck d (t + u) s = E.thetaDeck d t (E.thetaDeck d u s) := by
+  obtain ⟨m, rfl⟩ := hd
+  have h : n • (t + u) = 0 := by rw [smul_add, ht, hu, add_zero]
   rw [E.thetaDeck_eq hn h, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn hu, Line.shift_add]
 
-theorem thetaDeck_mul (hn : 0 < n) (ht : n • t = 0) (hd : n^2 ∣ d) (hd' : n^2 ∣ d')
-    (s s' : (E.X A).Fn) :
-    E.thetaDeck (d+d') t (s*s') = E.thetaDeck d t s * E.thetaDeck d' t s' := by
-  obtain ⟨m,rfl⟩ := hd
-  obtain ⟨m',rfl⟩ := hd'
-  rw [← mul_add, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn ht,
-      mul_add, add_smul, add_smul, Line.pull_add]
+theorem thetaDeck_mul
+    (hn : 0 < n) (ht : n • t = 0) (hd : n ^ 2 ∣ d) (hd' : n ^ 2 ∣ d') (s s' : (E.X A).Fn)
+    : E.thetaDeck (d + d') t (s * s') = E.thetaDeck d t s * E.thetaDeck d' t s' := by
+  obtain ⟨m, rfl⟩ := hd
+  obtain ⟨m', rfl⟩ := hd'
+  rw [← mul_add, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn ht, mul_add,
+    add_smul, add_smul, Line.pull_add]
   exact (E.ready_theta_deg ..).shift_mul (E.ready_theta_deg ..) ..
 
 end Curve

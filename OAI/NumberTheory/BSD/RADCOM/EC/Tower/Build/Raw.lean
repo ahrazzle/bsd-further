@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Sections
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Represent
@@ -23,21 +24,20 @@ public structure Raw (T : Tower) where
   view : T.A →ₐ[KB] Large T.X
   inj : Function.Injective view
   pts : T.pts = Set.range fun p => (Pi.evalAlgHom KB _ p).comp view
-  pre_eq {P : QMat ℕ ℕ} (h : P.Allowed) (s : T.A) :
-    view (T.pull P s) = pre h (view s)
+  pre_eq {P : QMat ℕ ℕ} (h : P.Allowed) (s : T.A) : view (T.pull P s) = pre h (view s)
   send : ℕ → Line T.X → T.X.Fn →ₗ[KB] T.A
-  send_eq {D L} {s : T.X.Fn} : 0 < D → T.Strict L → s ∈ L.sects →
-    view (send D L s) = emb D L s
+  send_eq {D L} {s : T.X.Fn} : 0 < D → T.Strict L → s ∈ L.sects → view (send D L s) = emb D L s
   send_repr (D L s) : ∃ t ∈ L.sects, send D L t = send D L s
   level_eq {D W} : Valid D W → T.level D W = (send D (T.levelLine D W)).range
   level_bot {D W} : ¬ Valid D W → T.level D W = ⊥
   mem {W s} : s ∈ T.H W ↔ ∀ᶠ D in divFilter, s ∈ T.level D W
-  sx (i) : T.sx i = send 1 (T.levelLine 1 ((2:ℕ) • HMat.diagId {i}))
-    ((T.E.axis KB color i).comap ((T.curve i).sx KB))
-  sy (i) : T.sy i = send 1 (T.levelLine 1 ((3:ℕ) • HMat.diagId {i}))
-    ((T.E.axis KB color i).comap ((T.curve i).sy KB))
-  sz (i) : T.sz i = send 1 (T.levelLine 1 (HMat.diagId {i}))
-    ((T.E.axis KB color i).comap ((T.curve i).sz KB))
+  sx (i)
+    : T.sx i
+      = send 1 (T.levelLine 1 ((2 : ℕ) • HMat.diagId {i}))
+        ((T.E.axis KB color i).comap ((T.curve i).sx KB))
+  sz (i)
+    : T.sz i
+      = send 1 (T.levelLine 1 (HMat.diagId {i})) ((T.E.axis KB color i).comap ((T.curve i).sz KB))
 
 variable {E : Curve} {A : Type} [CommRing A] [Algebra KB A] (e : A ≃ₐ[KB] total E)
 
@@ -50,7 +50,8 @@ private def send' (D : ℕ) (L : Line (Ax E)) : (Ax E).Fn →ₗ[KB] A :=
   (view e).toLinearMap.leftInverse ∘ₗ emb D L
 
 private def send (D : ℕ) (L : Line (Ax E)) : (Ax E).Fn →ₗ[KB] A :=
-  send' e D L ∘ₗ (L.sects.restrictScalars KB).subtype ∘ₗ (L.sects.restrictScalars KB).subtype.leftInverse
+  send' e D L ∘ₗ (L.sects.restrictScalars KB).subtype
+    ∘ₗ (L.sects.restrictScalars KB).subtype.leftInverse
 
 private lemma send_apply {D : ℕ} {L : Line (Ax E)} {s : (Ax E).Fn} (hs : s ∈ L.sects) :
     send e D L s = send' e D L s := by
@@ -66,8 +67,7 @@ private lemma view_send {D : ℕ} {L : Line (Ax E)} {W : HMat ℕ} {s : (Ax E).F
     LinearMap.leftInverse_apply_of_inj (LinearMap.ker_eq_bot.mpr (view_inj e))]
   rfl
 
-private abbrev atWidth (D : ℕ) (W : HMat ℕ) :=
-  send e D (E.width kbI color (D ^ 2 • W))
+private abbrev atWidth (D : ℕ) (W : HMat ℕ) := send e D (E.width kbI color (D ^ 2 • W))
 
 open scoped Classical in
 private def lvl (D : ℕ) (W : HMat ℕ) : Submodule KB A :=
@@ -85,14 +85,13 @@ private def ev (W : HMat ℕ) : Submodule KB A where
     simp only [Set.mem_ofPred_eq] at *
     exact Eventually.mono hs fun _ h => Submodule.smul_mem _ c h
 
-variable [CubeLaw]
-
 open scoped Classical in
 private def pull (P : QMat ℕ ℕ) : A →ₐ[KB] A :=
   if h : P.Allowed then
     e.symm.toAlgHom.comp (((pre h).comp (view e)).codRestrict (total E)
       (fun s => pre_total h (e s).property))
-  else AlgHom.id _ _
+  else
+    AlgHom.id _ _
 
 private lemma view_pull {P : QMat ℕ ℕ} (h : P.Allowed) (s : A) :
     view e (pull e P s) = pre h (view e s) := by
@@ -100,7 +99,7 @@ private lemma view_pull {P : QMat ℕ ℕ} (h : P.Allowed) (s : A) :
   exact congrArg Subtype.val
     (e.apply_symm_apply ⟨pre h (view e s), pre_total h (e s).property⟩)
 
-variable [Nontrivial A] [Countable A]
+variable [Nontrivial A]
 
 private def model : Tower where
   E := E
@@ -109,12 +108,9 @@ private def model : Tower where
   «level» := lvl e
   pull := pull e
   pts := Set.range fun p => (Pi.evalAlgHom KB _ p).comp (view e)
-  sx i := atWidth e 1 ((2:ℕ) • HMat.diagId {i})
-    ((E.axis KB color i).comap (((color i).curve E).sx KB))
-  sy i := atWidth e 1 ((3:ℕ) • HMat.diagId {i})
-    ((E.axis KB color i).comap (((color i).curve E).sy KB))
-  sz i := atWidth e 1 (HMat.diagId {i})
-    ((E.axis KB color i).comap (((color i).curve E).sz KB))
+  sx i :=
+    atWidth e 1 ((2 : ℕ) • HMat.diagId {i}) ((E.axis KB color i).comap (((color i).curve E).sx KB))
+  sz i := atWidth e 1 (HMat.diagId {i}) ((E.axis KB color i).comap (((color i).curve E).sz KB))
 
 private def raw : Raw (model e) where
   view := view e
@@ -123,24 +119,22 @@ private def raw : Raw (model e) where
   pre_eq := view_pull e
   send := send e
   send_eq := by
-    rintro D L s hD ⟨W,h⟩ hs
+    rintro D L s hD ⟨W, h⟩ hs
     exact view_send e hD h hs
   send_repr D L s :=
     let t := (L.sects.restrictScalars KB).subtype.leftInverse s
-    ⟨t,t.property,send_apply e t.property⟩
+    ⟨t, t.property, send_apply e t.property⟩
   level_eq h := ite_eq_left h
   level_bot h := ite_eq_right h
   mem := Iff.rfl
   sx _ := rfl
-  sy _ := rfl
   sz _ := rfl
 
-public lemma exists_raw [UnaryCover] [Curve.WidthRank] (E : Curve) :
+public lemma exists_raw (E : Curve) :
     ∃ T : Tower, T.E = E ∧ Nonempty (Raw T) := by
   have := compatible_nonempty E
   have := total_countable E
   let e := Shrink.algEquiv.{0} KB (total E)
-  have := e.injective.countable
   have := e.symm.injective.nontrivial
   exact ⟨model e,rfl,⟨raw e⟩⟩
 

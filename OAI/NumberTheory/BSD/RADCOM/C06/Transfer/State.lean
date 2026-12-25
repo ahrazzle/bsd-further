@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Diagram
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Product
@@ -75,11 +76,10 @@ structure Meter (W : Coh) where
 
 abbrev Meter.Q (M : Meter W) : Shape := prodQ (wallQ M.g) M.S
 
-/-- Cash coordinates. Include a zero dummy for indexing convenience. -/
+/-- Cash coordinates. -/
 inductive CashIdx (E : Curve) (Q : Shape) : Type
   | price (s : Finset ℕ) (r : PRTest E) (h : r.Valid s)
   | pp (t : Test Q)
-  | dummy
 
 /-- Space of cash vectors. -/
 abbrev Cash (E : Curve) (Q : Shape) : Type := CashIdx E Q → ℝ
@@ -94,7 +94,6 @@ def play (d : State W P E) (M : Meter W) : Rep M.Q (W.R P) :=
 def cash (d : State W P E) (M : Meter W) : Cash E M.Q
   | .price s r _ => (d.window s).price s r
   | .pp t => (d.play M).cost t
-  | .dummy => 0
 
 end State
 

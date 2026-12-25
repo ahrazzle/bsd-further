@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Packet
@@ -14,8 +15,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open Set Find OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : First} {E : Curve} {g : ℕ} {p : Page T E (Fin g)}
-    {W R : ℝ} {k : ℕ} {s : Sim E g} {c : Color E}
+variable
+  {T : First} {E : Curve} {g : ℕ}
+  {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ} {s : Sim E g} {c : Color E}
 
 lemma score_eq (s : Sim E g) (hh : 0 < s.box.h) (R : ℝ) (r) :
     s.score R r =
@@ -112,9 +114,13 @@ theorem charts : Charts (p.tuner W R) (p.controls W) R W k where
     simpa only [h.scale (hc _), div_eq_inv_mul] using small
   front_free B hw _ c _ i _ _ P hp inj d hd full := by
     dsimp only [controls]
-    exact h.valid.geo.front_free hw (colorsOf T c) i (fun j g => E.gal (NF.liftGal g)⁻¹ (P j))
+    exact h.valid.geo.front_free hw (colorsOf T c) i
+      (fun j g => E.gal (NF.liftGal g)⁻¹ (P j))
       (fun j _ => E.gal_rational_normal _ (h.rational (hp j)))
-      (fun _ _ => (E.gal _).injective.comp inj) d (fun j => (hd j).1) (by rw [full, h.span])
+      (fun _ _ => (E.gal _).injective.comp inj)
+      d
+      (fun j => (hd j).1)
+      (by rw [full, h.span])
 
 end Initial
 end Page

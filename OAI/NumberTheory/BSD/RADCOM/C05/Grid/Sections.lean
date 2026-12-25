@@ -1,8 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Foundations
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.CompleteCongr
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Construction
 
 @[expose] public noncomputable section
 
@@ -13,58 +11,20 @@ open scoped Classical
 
 variable {k : Kinds} {T : Tower} {C : Sheet}
 
-structure SectionsSpec [C.Linear KB] (W : Grid T C) (s : Shape k) (rw : Bool) : Prop where
-  regular : (W.sections s).Regular (s.all rw)
-  limit {F A} : s.IsFace F → s.Valid rw A →
-    W.IsLimit (Star s.Node F) A ((W.sections s).X F A)
-      (fun G => (W.sections s).res F G A)
-  mono {F P A} : s.Large F P A → s.Valid rw A →
-    ((W.sections s).res F P A).Mono
-
-class SectionsTheory : Prop where
-  spec {k : Kinds} {T : Tower} [T.Laws] {C : Sheet}
-    [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
-    {W : Grid T C} {s : Shape k} {rw m} :
-    W.IsGrid s rw m → W.SectionsSpec s rw
-
 variable {W : Grid T C} {s : Shape k} {rw : Bool} {m : ℝ}
 variable {F G P : Face} {A B : HMat ℕ}
-
-section Nodes
-variable (W)
-
-/-- Agreement at nodes. -/
-theorem agree_sections (s : Shape k) : (W.sections s).AgreeNodes s.Node W :=
-  W.agreeNodes_complete _
-
-theorem sections_X (hf : s.Node F) : (W.sections s).X F = W.X F :=
-  (W.agree_sections s).X hf
-
-theorem sections_d (hf : s.Node F) : (W.sections s).d F = W.d F :=
-  (W.agree_sections s).d_eq hf
-
-theorem sections_mark (hf : s.Node F) : (W.sections s).mark F = W.mark F :=
-  (W.agree_sections s).mark hf
-
-theorem sections_res (hf : s.Node F) : (W.sections s).res F = W.res F :=
-  (W.agree_sections s).res hf
-
-end Nodes
 
 variable [C.Length]
 
 theorem vol_nonneg (W : Grid T C) (s : Shape k) (F : Face) (A : HMat ℕ) :
     0 ≤ W.vol s F A := Ob.rk_nonneg _
 
-variable [T.Laws] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [SectionsTheory]
+variable [T.Laws] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
 
 namespace IsGrid
 
 variable (g : W.IsGrid s rw m)
 include g
-
-theorem sections_regular : (W.sections s).Regular (s.all rw) :=
-  (SectionsTheory.spec g).regular
 
 theorem sections : (W.sections s).IsGrid s rw m where
   toRegular := g.sections_regular.restrict
@@ -74,15 +34,6 @@ theorem sections : (W.sections s).IsGrid s rw m where
     exact g.cuts hf hg ha hs hw
   rk hf ha := g.full_node hf ha
 
-theorem isLimit (hf : s.IsFace F) (ha : s.Valid rw A) :
-    W.IsLimit (Star s.Node F) A ((W.sections s).X F A)
-      (fun G => (W.sections s).res F G A) :=
-  (SectionsTheory.spec g).limit hf ha
-
-theorem res_mono (large : s.Large F P A) (ha : s.Valid rw A) :
-    ((W.sections s).res F P A).Mono :=
-  (SectionsTheory.spec g).mono large ha
-
 theorem vol_le_large (large : s.Large F P A) (ha : s.Valid rw A) :
     W.vol s F A ≤ m * s.cap P A := by
   have on := g.sections_regular.res_on large.face large.point.face large.refines ha
@@ -91,8 +42,6 @@ theorem vol_le_large (large : s.Large F P A) (ha : s.Valid rw A) :
   exact h
 
 end IsGrid
-
-variable [HMat.RegionTheory]
 
 namespace IsGrid
 
@@ -164,8 +113,6 @@ theorem res_iso (full : W.Full s rw m F) (crit : s.Critical F P A)
   rw [on.tgt, on.src, g.sections.rk crit.point.node ha, ← crit.cap_eq A, ← full ha]
   exact le_rfl
 
-
-omit [HMat.RegionTheory] in
 theorem res_mono_sub (large : s.Large F P A) (ha : s.Valid rw A)
     (hg : s.IsFace G) (r : G.Refines F) (p : P.Refines G) :
     ((W.sections s).res F G A).Mono := by

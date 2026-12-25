@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Flatten
 import Mathlib.RingTheory.Flat.Basic
@@ -38,10 +39,10 @@ lemma rank_base {K L : Type*} [Field K] [Field L] [Algebra K L]
     rfl
   rw [h, ← (Submodule.toBaseChange.toLinearEquiv L f.range).finrank_eq, Module.finrank_baseChange]
 
-abbrev mask (X Y : Mold) : lane (X+Y) → Bool := Sum.isLeft
+abbrev mask (X Y : Mold) : lane (X + Y) → Bool := Sum.isLeft
 
-structure Emblem (a : Form X n) (b : Form Y n) (A : X.Mat Y) (c : Code F (lane (X+Y)) n) :
-    Prop where
+structure Emblem (a : Form X n) (b : Form Y n) (A : X.Mat Y) (c : Code F (lane (X + Y)) n)
+    : Prop where
   src : c.src = mask X Y
   rep (i j) : Represents c (Sum.inr i) (Sum.inl j) (tile a b A i j)
   ore (i j) : Ore F (tile a b A i j)
@@ -77,7 +78,7 @@ lemma emblem_blank (a : Form X n) (b : Form Y n) :
     Emblem a b 0 (blank F X Y n) :=
   ⟨rfl, fun _ _ => represents_axes .., fun _ _ => Ore.zero⟩
 
-variable {a : Form X n} {b : Form Y n} {c : Code F (lane (X+Y)) n}
+variable {a : Form X n} {b : Form Y n} {c : Code F (lane (X + Y)) n}
 
 lemma Emblem.card (h : Emblem a b A c) :
     Fintype.card (Src c) = Fintype.card (lane X) := by
@@ -88,8 +89,7 @@ lemma Emblem.card (h : Emblem a b A c) :
     · exact ⟨_,rfl⟩
     · rw [h.src] at hs; cases hs
 
-def image (c : Code F (lane (X+Y)) n) (D) :
-    Matrix (Ix (lane Y) n D) (Ix (lane X) n D) F :=
+def image (c : Code F (lane (X + Y)) n) (D) : Matrix (Ix (lane Y) n D) (Ix (lane X) n D) F :=
   Matrix.of fun i j => brick c D (Sum.inr i.1) (Sum.inl j.1) i.2 j.2
 
 lemma Emblem.image_eq (h : Emblem a b A c) :
@@ -100,18 +100,18 @@ lemma Emblem.image_eq (h : Emblem a b A c) :
 
 variable {D : ℕ}
 
-private def launch (X Y : Mold) (n D : ℕ) (F : NF) :
-    (Ix (lane X) n D → F) →ₗ[F] Ix (lane (X+Y)) n D → F where
+private def launch (X Y : Mold) (n D : ℕ) (F : NF)
+    : (Ix (lane X) n D → F) →ₗ[F] Ix (lane (X+Y)) n D → F where
   toFun x := Function.uncurry (Sum.elim (Function.curry x) 0)
   map_add' := by
     intro x y
-    funext ⟨i,r⟩
+    funext ⟨i, r⟩
     cases i
     · rfl
     · exact (zero_add _).symm
   map_smul' := by
     intro c x
-    funext ⟨i,r⟩
+    funext ⟨i, r⟩
     cases i
     · rfl
     · exact (mul_zero c).symm

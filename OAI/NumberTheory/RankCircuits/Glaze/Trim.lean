@@ -7,15 +7,13 @@ public import OAI.NumberTheory.RankCircuits.Glaze.Guard
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Glaze
 
-
 open Real Classical
 
 variable {I J : Type*} {A B : Matrix I I ℝ} {u v : ℝ}
 
 def pushZ (M : Matrix I J ℤ) : Matrix I J ℝ := M.map (Int.castRingHom ℝ)
 
-def trim (d : ℕ) (A : Matrix I I ℝ) : Matrix I I ℤ :=
-  A.map (fun x => round (d*x))
+def trim (d : ℕ) (A : Matrix I I ℝ) : Matrix I I ℤ := A.map (fun x => round (d * x))
 
 lemma trim_int (d : ℕ) (M : Matrix I I ℤ) : trim d (pushZ M) = d • M := by
   ext i j

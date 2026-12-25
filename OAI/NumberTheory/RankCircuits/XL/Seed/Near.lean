@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Approx
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
 open scoped Classical
 
 /-! Congruence conditions.
@@ -66,8 +65,7 @@ lemma Away.cut_eq (h : Away t I) : cut t I = I := by
   · exact (h v ‹_›).symm
   rfl
 
-def toAway (t : Finset (V K)) : D K →+ awayGroup t :=
-  (cut t).codRestrict _ (away_cut t)
+def toAway (t : Finset (V K)) : D K →+ awayGroup t := (cut t).codRestrict _ (away_cut t)
 
 namespace D
 
@@ -95,7 +93,7 @@ lemma bad_add (h : 0 ≤ F) (h' : 0 ≤ G) : bad (F+G) = F.bad ∪ G.bad := by
 end D
 
 /-- Modulus of depth `n+1` everywhere on a set. -/
-def deep (t : Finset (V K)) (n : ℕ) : D K := D.fill 0 t (fun _ ↦ n+1)
+def deep (t : Finset (V K)) (n : ℕ) : D K := D.fill 0 t (fun _ ↦ n + 1)
 
 lemma deep_apply (t : Finset (V K)) (n : ℕ) (v : V K) :
     deep t n v = if v ∈ t then (n : ℤ)+1 else 0 := rfl
@@ -122,10 +120,11 @@ lemma le_deep (h : F.bad ⊆ t) : ∃ n, F ≤ deep t n := by
 
 variable [NumberField K] {x y : K}
 
-def Tight (t : Finset (V K)) (J : D K) (x : K) : Prop :=
-  ∀ v ∈ t, v.At (J v) x
+def Tight (t : Finset (V K)) (J : D K) (x : K) : Prop := ∀ v ∈ t, v.At (J v) x
 
 namespace Tight
+
+lemma mono (h : Tight t J x) (s : u ⊆ t) : Tight u J x := fun v hv ↦ h v (s hv)
 
 lemma mul (hx : Tight t I x) (hy : Tight t J y) : Tight t (I+J) (x*y) :=
   fun v hv ↦ (hx v hv).mul (hy v hv)
@@ -154,8 +153,7 @@ lemma cancel (hx : Tight F.bad I x) (hy : y ∈ J.lat)
 
 end Tight
 
-def Near (F : D K) (x : K) : Prop :=
-  ∀ v ∈ F.bad, v.Halo (F v) (x-1)
+def Near (F : D K) (x : K) : Prop := ∀ v ∈ F.bad, v.Halo (F v) (x - 1)
 
 namespace Near
 

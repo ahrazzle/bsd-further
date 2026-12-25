@@ -13,11 +13,9 @@ variable {p : Nat.Primes}
 abbrev F (p : Nat.Primes) := ZMod p
 abbrev G (p : Nat.Primes) := GLoc p
 
-def χ (p : Nat.Primes) : G p →* ℤ_[p] :=
-  (Units.coeHom _).comp (locCyc p p)
+def χ (p : Nat.Primes) : G p →* ℤ_[p] := (Units.coeHom _).comp (locCyc p p)
 
-def ω (p : Nat.Primes) : G p →* F p :=
-  PadicInt.toZMod.toMonoidHom.comp (χ p)
+def ω (p : Nat.Primes) : G p →* F p := PadicInt.toZMod.toMonoidHom.comp (χ p)
 
 lemma χ_cycl (g : G p) : χ p g = (cycl p (loc p g) : ℤ_[p]) := rfl
 

@@ -13,8 +13,7 @@ open scoped Classical
 variable {K X I J C : Type} [Field K]
 
 /-- Total weight of the active word. -/
-def accent (w : I → ℕ) (s r : I → Prop) :=
-  ∑ᶠ i, if s i ∧ r i then w i else 0
+def accent (w : I → ℕ) (s r : I → Prop) := ∑ᶠ i, if s i ∧ r i then w i else 0
 
 lemma accent_next [Finite I] (w : I → ℕ) (s r) (i : I) (hi : ¬ s i) :
     accent w (fun j => j = i ∨ s j) r =
@@ -50,7 +49,7 @@ def slice (w : I → ℕ) (u : (I → Prop) → Prop) (s : I → Prop) (n : ℕ)
   u r ∧ accent w s r = n
 
 def through (i : I) (u : (I → Prop) → Prop) (r : I → Prop) : Prop := u r ∧ r i
-def away (i : I) (u : (I → Prop) → Prop) (r : I → Prop) : Prop := u r ∧ ¬r i
+def away (i : I) (u : (I → Prop) → Prop) (r : I → Prop) : Prop := u r ∧ ¬ r i
 
 lemma stamp_swap [Finite I] {x y : I → X → K}
     (i : I) (h : ∀ j, j ≠ i → x j = y j) (one : y i = 1)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Ensemble
@@ -42,8 +43,7 @@ namespace Ensemble
 
 variable {S : Set (Amp (GL2 (Ade K)))} {m : ℕ} (e : Ensemble s D S m)
 
-def factor (σ : G → G) (i : e.I) : ℂ :=
-  ∫ x, star ((e.v i).val (σ x)) * (e.v i).val x ∂room K s
+def factor (σ : G → G) (i : e.I) : ℂ := ∫ x, star ((e.v i).val (σ x)) * (e.v i).val x ∂room K s
 
 variable {σ : GL2 (Ade K) → GL2 (Ade K)}
 

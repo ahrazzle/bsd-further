@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.RankCircuits.Momentum.Homogeneous
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Splinter
@@ -20,7 +21,6 @@ variable {F : Frame S} {x : F.M}
 
 open scoped Pointwise
 
-
 lemma Away.volume_smul {U : Set F.M} (h : Away U) {d : ℝ} (hd : 0 < d) :
     (Λ _).real (d • U) * d = (Λ _).real U := by
   have e : (d • ·) ⁻¹' (d • U) = U :=
@@ -35,14 +35,12 @@ lemma Away.volume_smul {U : Set F.M} (h : Away U) {d : ℝ} (hd : 0 < d) :
 namespace Settlement
 
 section
-variable {A B : Type} [CommRing A] [CommRing B]
-  [Algebra (Cp p) A] [Algebra (Cp p) B]
+variable {A B : Type} [CommRing A] [CommRing B] [Algebra (Cp p) A] [Algebra (Cp p) B]
 
 variable (p r) (k : ℕ) (a : ℝ) (j : ℤ) (g : ℤ → A)
 
 /-- Terminal charge. -/
-def charge :=
-  ∑ n ∈ Finset.range k, tap p (flat r (scale p j * a)) ((diff p)^[n] g j)
+def charge := ∑ n ∈ Finset.range k, tap p (flat r (scale p j * a)) ((diff p)^[n] g j)
 
 instance : Token (charge p r k a j g) := by unfold charge; infer_instance
 
@@ -69,17 +67,16 @@ variable {j : ℤ} {g : ℤ → u.B}
 section
 omit [Finite α] [Nonempty α]
 
-
 variable (F x f k U a) in
-def Post (u : Store S p (α → Cp p)) :=
-  u.Held (F.site x) f ∧ Test F x f k U a u.val u.r
+def Post (u : Store S p (α → Cp p)) := u.Held (F.site x) f ∧ Test F x f k U a u.val u.r
 
 variable (F x f k U a) in
 structure Cert (u : Store S p (α → Cp p)) (j : ℤ) (g : ℤ → u.B) : Prop where
   held : u.Held (F.site x) f
   small : scale p j * a ≤ Real.log p.val
-  splinter : ∀ i ∈ Set.Icc (j-(k:ℤ)) j, Splinter u.r (chart F x) (scale p i • U)
-    (u.val (fun b => W.ghost i (f b))) (g i)
+  splinter
+    : ∀ i ∈ Set.Icc (j - (k : ℤ)) j,
+      Splinter u.r (chart F x) (scale p i • U) (u.val (fun b => W.ghost i (f b))) (g i)
 
 lemma Cert.push (h : Cert F x f k U a u j g) (e : u.Extends u' φ) :
     Cert F x f k U a u' j (φ ∘ g) where
@@ -94,7 +91,6 @@ lemma post_iff :
   exact ⟨fun ⟨hf,j,g,hj,hg,t⟩ => ⟨j,g,⟨hf,hj,hg⟩,t⟩,
     fun ⟨j,g,h,t⟩ => ⟨h.held,j,g,h.small,h.splinter,t⟩⟩
 
-
 lemma stable : Store.Stable (Post F x f k U a) := by
   intro u u' φ e
   rw [post_iff,post_iff]
@@ -106,18 +102,20 @@ lemma Cert.buy (h : Cert F x f k U a u j g) :
   refine post_iff.mpr ⟨j,g,h.push (u.extends_more _),?_⟩
   rw [Store.more_r,add_comm]; exact (free_refl _).more _
 
-
 /-! ## Execution in saturation -/
 
 end
 
 variable {v : View F x r} {s : Sat u}
 
-structure Exec (v : View F x r) (s : Sat u) (f : α → Ainf p)
-    (k : ℕ) (U : Set F.M) (a : ℝ) (j : ℤ) (g : ℤ → s.R) : Prop where
+structure Exec
+    (v : View F x r)
+    (s : Sat u)
+    (f : α → Ainf p) (k : ℕ) (U : Set F.M) (a : ℝ) (j : ℤ) (g : ℤ → s.R)
+    : Prop where
   region : Away U
   small : scale p j * a ≤ Real.log p.val
-  reads : ∀ i ∈ Set.Icc (j-(k:ℤ)) j, s.Reads v.place (g i) (W.ghost i (v.wproj s U f))
+  reads : ∀ i ∈ Set.Icc (j - (k : ℤ)) j, s.Reads v.place (g i) (W.ghost i (v.wproj s U f))
 
 variable (v s) in
 lemma Cert.exec (hU : Away U) (h : Cert F x f k U a u j g) :
@@ -129,7 +127,6 @@ lemma Cert.exec (hU : Away U) (h : Cert F x f k U a u j g) :
     rw [v.here] at hf
     rw [View.wproj_apply, Model.ghost_e _ v.base hU.cell]
     exact (h.splinter i hi).reads v (s.ghost_symbol_reads _ hf i)
-
 
 variable (v s k) in
 lemma execution (hU : Away U) (hf : u.Held (F.site x) f)
@@ -144,7 +141,6 @@ lemma execution (hU : Away U) (hf : u.Held (F.site x) f)
   simp only [Sat.get_val] at ev
   exact ((eventually_all_finite (Set.finite_Icc (j-(k:ℤ)) j)).mpr (fun d _ => ev d)).mono
     fun i h => ⟨(s.path i).extd.val_free hf,hj,h⟩
-
 
 namespace Exec
 variable {g : ℤ → s.R} (h : Exec v s f k U a j g)
@@ -162,7 +158,6 @@ lemma deep (ht : ∀ᶠ i in s.lim,
   refine ht.mono fun i hi => ?_
   rw [map_diff_iter_apply]
   exact (free_charge ..).mp hi n hn
-
 
 lemma spend (d : ℕ → ℝ) (hd : ∀ n < k, 0 ≤ d n)
     (hv : ∀ n < k, W.High (a - d n) (W.D^[n] (v.wproj s U f))) :
@@ -190,8 +185,6 @@ lemma gratis (hv : W.Deep k a (v.wproj s U f)) :
   simpa using h.spend (fun _ => 0) (fun _ _ => le_rfl) (by simpa using W.deep_iff.mp hv)
 
 end Exec
-
-
 
 variable (s) in
 omit [Finite α] [Nonempty α] in
@@ -227,7 +220,6 @@ lemma Cert.seal (hU : Away U) (e : Cert F x f k U a u j g) :
   rw [issue_charge]
   exact (e.push g).free hU h
 
-
 lemma exists_seal (hU : Away U) (hf : u.Held (F.site x) f) :
     ∃ z, u.Seal (Post F x f k U a) z := by
   obtain ⟨j,hj⟩ := W.exists_bound p a
@@ -235,7 +227,6 @@ lemma exists_seal (hU : Away U) (hf : u.Held (F.site x) f) :
   obtain ⟨g,_,h⟩ := execution k (Classical.ofNonempty : View F x (F.site x)) s hU hf hj
   obtain ⟨i,e⟩ := h.exists
   exact (s.path i).descent stable ⟨_,e.seal hU⟩
-
 
 open Store
 
@@ -253,7 +244,6 @@ lemma lower (z) :
 omit [Finite α] [Nonempty α] in
 lemma stamp_entailed : (root 0).Entails (Post F x f k U a) (stamp S p (F.site x) f) :=
   (lower _).mp (fun _ _ h _ => h)
-
 
 lemma root_seal (hU : Away U) :
     (root 0).Seal (Post F x f k U a) (cell F x f k U a) := by
@@ -277,8 +267,6 @@ lemma Cert.eq (hU : Away U) (e : Cert F x f k U a u j g) :
 
 end Settlement
 
-
-
 open Settlement
 
 variable {f : α → Ainf p} {U : Set F.M} {k : ℕ} {a : ℝ}
@@ -299,7 +287,6 @@ lemma pay_cell (hU : Away U) (hf : u.Held (F.site x) f)
   obtain ⟨_,hj⟩ := W.exists_bound p a
   obtain ⟨_,e,h⟩ := execution k v s hU hf hj
   exact Sat.Spends.root ((e.spend d hd hv).le (h.mono fun i c => (c.eq hU).ge))
-
 
 /-- Uniform gap version of `pay_cell`. -/
 lemma pay_cell_uniform (hU : Away U) (hf : u.Held (F.site x) f)
@@ -329,7 +316,6 @@ lemma cell_le {z : Ledger S p α} [Token z] (s : Sat (Store.root z)) (hU : Away 
   rw [← Store.root_has, v.has_cell s hU, Store.Held,Store.root_has]
 
 end View
-
 
 /-- Cell commutes with precomposition (restriction of the seal). -/
 lemma pre_cell {β : Type} [Finite β] [Nonempty β] (i : β → α) (hU : Away U) :

@@ -25,8 +25,7 @@ open scoped Manifold MatrixGroups Real Topology
 
 /-- Admitting a q-expansion over R. -/
 def QOver (R : Subring ℂ) (f : ℍ → ℂ) : Prop :=
-  ∃ a : ℕ → ℂ, (∀ n, a n ∈ R) ∧
-    ∀ z : ℍ, HasSum (fun n => a n * qmap z ^ n) (f z)
+  ∃ a : ℕ → ℂ, (∀ n, a n ∈ R) ∧ ∀ z : ℍ, HasSum (fun n => a n * qmap z ^ n) (f z)
 
 namespace QOver
 
@@ -40,10 +39,6 @@ lemma iff_coeff {w : ℤ} (F : ModularForm 𝒮ℒ w) :
       one_pos one_mem_strictPeriods_SL h]
     exact ha _
   · exact fun h => ⟨_, h, sum_modular F⟩
-
-lemma log (hf : QOver R f) : LogQ 0 f := by
-  obtain ⟨_, _, h⟩ := hf
-  exact LogQ.of_inQ (inQ_ofHasSum h)
 
 private lemma const_sum (c : ℂ) (z : ℍ) :
     HasSum (fun n : ℕ => (if n = 0 then c else 0) * qmap z ^ n) c := by

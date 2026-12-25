@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Zeta
 
@@ -12,19 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.EC
 
 namespace Theta
 
-variable {T : Theta}
-
-lemma Sec.diff_pull {d z f} (hf : T.Sec d z f) (n : ℕ) (x) :
-    T.diff ((n:ℤ)^2*d) (n • z) (fun u ↦ f (n • u)) x =
-      T.diff d z f (n • x) * n := by
-  have e := T.trace_pull d z f n x
-  simp only [natCast_zsmul,nsmul_eq_mul] at e
-  rw [diff,e]
-  have a := (hf.hol (n • x)).ana.differentiableAt.hasDerivAt.comp_of_eq 0
-    ((hasDerivAt_id' (0:ℂ)).const_mul (n:ℂ)) (by simp)
-  simpa [Function.comp_def,diff] using! a.deriv
-
-variable (T) {n : ℕ} [NeZero n]
+variable (T : Theta) {n : ℕ} [NeZero n]
 
 lemma fourier_zeta (k : Grid n) (hk : k ≠ 0) {v b} (hv : pr v = (k : Pt))
     (hb : pr (n • b) ≠ 0) :

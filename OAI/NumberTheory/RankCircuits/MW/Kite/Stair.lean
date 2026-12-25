@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Code
@@ -6,12 +7,9 @@ public import OAI.NumberTheory.RankCircuits.MW.Kite.Code
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Tally
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
@@ -107,14 +105,17 @@ variable [z.Good]
 theorem sale :
     (p.flag st).lift z.sale =
       G.res p.gap * p.d.N * avg (fun i => z.sale (st.cut (p.d.right i))) := by
-  let f := fun t => z.sale ((p.flag st).cut t) - z.sale ⊤
-  have : Legal f := by unfold f; legal
-  let S := fun j => lineInt (p.level j) 0 f (p.mod_level _)
-  have : Legal S := by unfold S; legal
+  let S := fun j => lineInt (p.level j) 0
+    (fun t => z.sale ((p.flag st).cut t)) (p.mod_level _)
+  have : Legal S := by
+    unfold S
+    legal
   have first : S p.d.first = 0 := by
-    unfold S; layer t; rw [p.level_first]; split; · exfalso; cash
-    rfl
+    unfold S
+    layer t
+    simp
   rw [lift_neg_window (p.fits st) (p.level_nonpos _) _ (p.mod_level _)]
+  simp only [sale_top, sub_zero]
   change S p.d.last = _
   rw [← sub_zero (S p.d.last), ← first, ← p.d.sum_steps S, mul_assoc,
     show p.d.N = G.res (hcard p.d.cells) by simp [Dial.N],
@@ -122,16 +123,15 @@ theorem sale :
   focus_sum
   intro i
   have gap := p.level_step i
-  have res : G.res p.gap =
-      G.res (p.level (p.d.left i)) - G.res (p.level (p.d.right i)) := by
-    rtrop only [gap,p.mod_level (p.d.left i),p.mod_level (p.d.right i)]
-  rw (occs := .pos [1]) [res]
-  rw [← lineInt_const (ma := p.mod_level _) (mb := p.mod_level _) (by cash [p.pos])]
-  unfold S; layer t
+  have le := sub_nonneg.mp (p.pos.le.trans_eq gap.symm)
+  rw (occs := .pos [1]) [← gap, G.res_sub (p.mod_level _) (p.mod_level _)]
+  rw [← lineInt_const (ma := p.mod_level _) (mb := p.mod_level _) le]
+  unfold S
+  layer t
   have u := p.level_nonpos (p.d.left i)
   by_cases ht : p.level (p.d.right i) < t ∧ t ≤ p.level (p.d.left i)
-  · unfold f; rw [p.cut_cell st ht.1 ht.2, sale_top]; split_ifs <;> rtrop
-  split_ifs <;> rtrop [p.pos]
+  · simp [ht, ht.2.trans u, not_lt.mpr ht.2, p.cut_cell st ht.1 ht.2]
+  split_ifs <;> rtrop
 
 theorem cover {t} (lo : p.level p.d.last < t) (hi : t ≤ 0) :
     ∃ j, (p.flag st).cut t = st.cut j ∧
@@ -150,14 +150,14 @@ theorem cover {t} (lo : p.level p.d.last < t) (hi : t ≤ 0) :
       _ =ₐ[z.b] G.res (-(p.gap * p.d.idx (p.d.right i))) := by
         rtrop only [tlevel,p.mod,p.d.mod_idx (p.d.right i)]
       _ = _ := by rw [Scale.res_neg,G.res_mul p.mod (p.d.mod_idx _)]
-  trop +ring only [tx.mul_left p.mod_v]
+  trop only [tx.mul_left p.mod_v]
 
 theorem works :
     z.StairFlag v (p.level p.d.last) (p.flag st) where
   low := p.level_nonpos _
   small := by rw [p.level_last]; trop only [p.small_span]
   fits := p.fits st
-  bill := by rw [p.sale]; trop +ring only [st.bill p.step]
+  bill := by rw [p.sale]; trop only [st.bill p.step]
   cheap lo hi := by
     obtain ⟨j,e,_⟩ := p.cover st lo hi
     rw [e]; exact st.cheap p.step j
@@ -165,7 +165,7 @@ theorem works :
     obtain ⟨j,e,tick⟩ := p.cover st lo hi
     rw [e]
     have l (W : V.Sub) : B.len W ≼ₐ[z.b] 1 := by trop only [z.len_bounds W]
-    trop +ring only [(st.best j).det (p.step.mod j) U,
+    trop only [(st.best j).det (p.step.mod j) U,
       tick.mul_right (l U), tick.mul_right (l (st.cut j))]
 
 end Pitch
@@ -176,44 +176,38 @@ theorem pitch [z.Good]
     ∃ p : z.Pitch v, p.level p.d.last ≤ a := by
   obtain ⟨S,s₀,sa,ms,cost⟩ :
       ∃ S : ℝˢ, 0 < S ∧ -S ≤ a ∧ S ≼ₐ[z.b.val] 1 ∧ z.budget ≤ v * G.res S := by
-    let goal := z.budget / v
-    have : goal ≼ₐ[z.b] 1 := by unfold goal; trop
-    refine ⟨1+|a|+|goal.val|,by cash,by cash,by rtrop,?_⟩
-    have l : goal ≤ G.res (1+|a|+|goal.val|) := by rtrop
-    cash only [show z.budget/v ≤ _ from l,pos]
+    have : z.budget / v ≼ₐ[z.b] 1 := by trop
+    exact ⟨1+|a|+|(z.budget / v).val|, by cash, by cash, by rtrop,
+      (div_le_iff₀' pos).mp (by rtrop)⟩
   obtain ⟨n,pn,lo,hi⟩ : ∃ n : ℕˢ, 0 < n ∧ z.p.val ^ 2 ≤ n ∧ (n : ℝˢ) ≤ z.p.val ^ 2 + 1 := by
     have pp : 0 < z.p.val := by rtrop only [z.p_pos]
     generalize z.p.val = t at pp ⊢
     standardize with pp
     exact ⟨_, Nat.ceil_pos.mpr (sq_pos_of_pos pp), Nat.le_ceil _,
       (Nat.ceil_lt_add_one (sq_nonneg t)).le⟩
-  have nsmall : (n : ℝˢ) ≼ₐ[B.r.val] 1 := by rtrop
-  have plarge : z.p.val ≺ₐ[z.b.val] (n:ℝˢ) := by rtrop
-
+  have plarge : z.p.val ≺ₐ[z.b.val] (n : ℝˢ) := by rtrop
   let d : Dial G := ⟨n,pn,by rtrop⟩
-  have np : (0:ℝˢ) < n := by exact_mod_cast pn
+  have np : (0 : ℝˢ) < n := by exact_mod_cast pn
   have gap : S / n * d.n = S := div_mul_cancel₀ _ np.ne'
-  have gap_tiny : S / n ≺ₐ[z.b.val] 1 := by rtrop
   have gapRes : v * G.res (S/n) * d.N = v * G.res S := by
     rw [mul_assoc, Dial.N, ← G.res_mul (by rtrop) d.mod_n, gap]
-  have step : z.Step d (v * G.res (S/n)) :=
-    { nn := by rtrop
-      high := by rw [gapRes]; exact cost
-      cap := by rw [gapRes]; rtrop only [m,ms]
-      fine := by rtrop only [plarge,ms,m,(Good.p_large (z:=z))]
-      small := by unfold Dial.N; change G.res (n:ℝˢ) ≼ₐ[B.r] 1; rtrop only [nsmall] }
   let pitch : z.Pitch v :=
     { d := d
       gap := S/n
       pos := div_pos s₀ np
-      tiny := gap_tiny
-      step := step
+      tiny := by rtrop
+      step :=
+        { nn := by rtrop
+          high := cost.trans_eq gapRes.symm
+          cap := by
+            rw [gapRes]
+            rtrop only [m,ms]
+          fine := by rtrop only [plarge,ms,m,(Good.p_large (z:=z))]
+          small := show G.res (n : ℝˢ) ≼ₐ[B.r] 1 by rtrop }
       mod_v := m
       pos_v := pos
       small_span := gap.symm ▸ ms }
-  refine ⟨pitch, ?_⟩
-  rw [pitch.level_last]
-  exact (neg_le_neg gap.ge).trans sa
+  exact ⟨pitch, pitch.level_last.trans_le (gap.symm ▸ sa)⟩
 
 /-- Flag BG from a Mill encoding. -/
 theorem Code.wins [z.Good] [C.FullStock] (refined : z.Refined)

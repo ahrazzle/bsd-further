@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA
-open Arena.Pt
 variable {g : Scale} {A : Arena g} {V : A.Obj}
 
 theorem discount {f : ℕˢ → g.R} (hf : Legal f)
@@ -46,11 +45,5 @@ theorem attenuation_bound {f : ℕˢ → g.R} (hf : Legal f)
     unfold Scale.res'
     rw [show r ^ (i+1) = r^i*r by standardize; exact pow_succ .., Scale.res_mul (mod i) (by trop)]
     cash only [h i hi]
-
-section
-variable (X R : V.Pt) {b : g.R} (p : 0 ≤ b) (q : 2*b ≤ 1)
-include p q
-
-end
 
 end OAI.NumberTheory.RankCircuits.Ramp

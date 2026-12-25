@@ -22,12 +22,13 @@ variable [Finite X]
 
 /-- Multiplicativity and local reindexing invariance. -/
 structure Times (p : Book E K) : Prop where
-  val_iso {X Y : Type} [Finite X] [Finite Y]
-      {L : Layout E X} {M : Layout E Y} {T : X → K} {U : Y → K} (f : X ≃ Y)
-      (r : ∀ a x y, L.rel a x y ↔ M.rel a (f x) (f y))
-      (hm : ∀ x, T x = U (f x)) : p.val L T = p.val M U
-  val_tmul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U) :
-    p.val (L.prod M) (tmul T U) = p.val L T + p.val M U
+  val_iso
+    {X Y : Type} [Finite X] [Finite Y]
+    {L : Layout E X} {M : Layout E Y} {T : X → K} {U : Y → K}
+    (f : X ≃ Y) (r : ∀ a x y, L.rel a x y ↔ M.rel a (f x) (f y)) (hm : ∀ x, T x = U (f x))
+    : p.val L T = p.val M U
+  val_tmul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U)
+    : p.val (L.prod M) (tmul T U) = p.val L T + p.val M U
   one {X : Type} [Finite X] [Unique X] (L : Layout E X) : p.val L 1 = 0
 
 namespace Times
@@ -77,6 +78,10 @@ lemma val_tpi (L : ∀ i, Layout E (A i)) (T) :
     p.val (Layout.pi L) (tpi T) = ∑ i, p.val (L i) (T i) :=
   h.times.val_tpi ..
 
+lemma val_tpow (L : Layout E X) (T) (n : ℕ) :
+    p.val (L.pow n) (tpow T n) = n • p.val L T :=
+  h.times.val_tpow ..
+
 lemma vval_pi (V : ∀ i, View E (A i)) (T) :
     p.vval (View.pi V) (tpi T) = ∑ i, p.vval (V i) (T i) := by
   rw [h.vval_encode (M := Layout.pi fun i => (V i).layout)
@@ -88,10 +93,41 @@ lemma vval_pow (V : View E X) (T) (n : ℕ) :
     p.vval (V.pow n) (tpow T n) = n • p.vval V T := by
   simp [View.pow, tpow, h.vval_pi]
 
+lemma real_tmul {Y : Type} [Finite Y] (L : Layout E X) (M : Layout E Y)
+    {T U} (hT : T ≠ 0) (hU : U ≠ 0) :
+    p.real (L.prod M) (tmul T U) = p.real L T + p.real M U := by
+  apply WithBot.coe_injective
+  rw [WithBot.coe_add, h.coe_real _ (OAI.NumberTheory.ExtendedRiemannHypothesis.tmul_ne_zero hT hU),
+    h.coe_real _ hT, h.coe_real _ hU, h.val_tmul]
+
+lemma real_tpi (L : ∀ i, Layout E (A i)) {T : ∀ i, A i → K} (hT : ∀ i, T i ≠ 0) :
+    p.real (Layout.pi L) (tpi T) = ∑ i, p.real (L i) (T i) := by
+  apply WithBot.coe_injective
+  rw [WithBot.coe_sum, h.coe_real _ (OAI.NumberTheory.ExtendedRiemannHypothesis.tpi_ne_zero hT), h.val_tpi]
+  exact Finset.sum_congr rfl fun i _ => (h.coe_real _ (hT i)).symm
+
 end Rules
+
+lemma Tariff.mass_times (C : Tariff K) : Times (C.massBook ℝ) where
+  val_iso := by
+    intro X Y _ _ L M T U e _ h
+    change C.mass T = C.mass U
+    rw [show T = U ∘ e from funext h, C.mass_equiv e]
+  val_tmul _ _ := C.mass_tmul
+  one := by
+    intro Y _ _ _
+    have eq : (1 : Y → K) = Pi.single default 1 := by
+      ext y
+      rw [Subsingleton.elim y default, Pi.single_eq_same, Pi.one_apply]
+    change C.mass (1 : Y → K) = 0
+    rw [eq, C.mass_single, C.scalar_one]
 
 lemma Tariff.mass_pi (C : Tariff K) (T : ∀ i, A i → K) :
     C.mass (tpi T) = ∑ i, C.mass (T i) :=
-  (C.massRules ℝ).val_tpi (fun _ => Layout.atom 0 _) T
+  C.mass_times.val_tpi (fun _ => Layout.atom 0 _) T
+
+lemma Tariff.mass_pow (C : Tariff K) (T : X → K) (n : ℕ) :
+    C.mass (tpow T n) = n • C.mass T :=
+  C.mass_times.val_tpow (Layout.atom 0 _) T n
 
 end OAI.NumberTheory.HeckeWeil.T

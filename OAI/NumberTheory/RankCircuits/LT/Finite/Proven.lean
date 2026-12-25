@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Exit
@@ -13,10 +14,11 @@ open Filter Topology
 namespace Flight
 open GL2 Amp
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L) {p : Nat.Primes} (good : Good L p)
-    {v : Spot K (some p)} {w : Spot L (some p)}
-    (h : w.under t.i = v) (hs : ¬ t.Split v)
+variable
+  {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
+  (t : Flight K L)
+  {p : Nat.Primes} (good : Good L p)
+  {v : Spot K (some p)} {w : Spot L (some p)} (h : w.under t.i = v) (hs : ¬ t.Split v)
 
 include good h hs
 
@@ -42,8 +44,5 @@ theorem finite_pair : t.FinitePair v w where
   escapeDown := t.escape_down h hs
 
 end Flight
-
-theorem finiteLaw : FiniteLaw where
-  pair t _ good _ _ h hs := t.finite_pair good h hs
 
 end OAI.NumberTheory.RankCircuits.LT

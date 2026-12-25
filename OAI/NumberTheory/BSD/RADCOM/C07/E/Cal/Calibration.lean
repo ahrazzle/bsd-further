@@ -33,10 +33,12 @@ open Sheet Cones MeasureTheory
 variable [Pen.Laws]
 
 section
-variable {T : Tower} [T.Laws]
-  {C : Sheet} [C.Linear KB] [C.Ab] [C.Tensor] [C.Compatible KB] [C.Length]
-  [C.Biexact] [C.Rectangle] [C.ProductLength]
-  {Y : Tests T C} (hy : Y.Good) {F G : Pen T C} (hf : F.Fine)
+variable
+  {T : Tower} [T.Laws]
+  {C : Sheet} [C.Linear KB] [C.Ab] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
+  [C.ProductLength]
+  {Y : Tests T C} (hy : Y.Good)
+  {F G : Pen T C} (hf : F.Fine)
 
 include hy hf
 
@@ -77,8 +79,11 @@ end
 variable [Eul.GramTheory]
 
 section
-variable {T : Tower} [T.CoreBridge] [T.Laws] {W : Coh} [W.Coords] {P : GoodSet}
-  [W.RRegular P] {G : QGroup} {v : PhaseV T W P G} {c : ℝ}
+variable
+  {T : Tower} [T.CoreBridge] [T.Laws]
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {G : QGroup} {v : PhaseV T W P G} {c : ℝ}
 
 lemma PrefixInputs.cross {Y : Tests T W.N} {i j : ℕ} (h : v.PrefixInputs {j} c)
     (hy : Y.Good) (cal : v.Calibration Y v.y c)
@@ -126,12 +131,18 @@ lemma profileLaw
 
 end
 
-public theorem profileTheory [VMark.JointTheory] [VMark.PECTheory]
-    [MaskTheory] [PhaseRF.KernelTheory] : ProfileTheory where
+public theorem profileTheory
+    [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [PhaseRF.KernelTheory]
+    : ProfileTheory where
   law good valid masks := by
     obtain rfl := valid.y_eq
     refine profileLaw fun room => ?_
-    exact ⟨room.disjoint, valid.jointLaw room.disjoint, valid.pec good room,
-      masks.maskLaw valid good room, fun ha => (masks.phase ha).k⟩
+    exact ⟨
+      room.disjoint,
+      valid.jointLaw room.disjoint,
+      valid.pec good room,
+      masks.maskLaw valid good room,
+      fun ha => (masks.phase ha).k
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseV

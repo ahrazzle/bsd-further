@@ -107,9 +107,9 @@ theorem unzipWord_append (k : List ι) :
     rwₒ [unzipWord_cons, ih, List.ten_one, interchange_one_right,
       one_mul, id_comp, List.ten_cons, id_mul]
 
-@[simp] theorem unzipTen_one_right :
-    unzipTen s X (fun _ => 1) = (s.ten X).id :=
-  unzipWord_one_right ..
+@[simp] theorem unzipTen_one_left :
+    unzipTen s (fun _ => 1) X = (s.ten X).id :=
+  unzipWord_one_left ..
 
 theorem unzipWord_swap :
     (l.ten X).swap (l.ten Y) ⊚ unzipWord l X Y =
@@ -196,7 +196,6 @@ theorem unzipTen_assoc :
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
-open Arr Cut Ob
 variable {C : Sheet} [C.Tensor] [C.Rectangle] {ι : Type*}
 variable {l : List ι} {s : Finset ι} {X Y : ι → C.Ob} {U V : ι → C.Cut}
 

@@ -14,8 +14,6 @@ open NumberField Module
 
 variable {K R ι : Type*} [Field K] [NumberField K] [CommRing R]
 
-
-
 variable {S : Type*} [CommRing S] [IsGalois ℚ K]
 
 def atColor (f : R →+* S) (v : K →+* S) (σ : Gal(K/ℚ)) : Over K R →+* S :=
@@ -25,7 +23,6 @@ omit [IsGalois ℚ K] in
 @[simp] lemma atColor_tmul (f : R →+* S) (v : K →+* S) (σ : Gal(K/ℚ)) (x y) :
     atColor f v σ (TensorProduct.tmul ℤ x y) = f x * v (σ y) :=
   lift_tmul ..
-
 
 lemma coord_zero_of_colors (f : R →+* S) (v : K →+* S) (x : Over K R)
     (hx : ∀ σ, atColor f v σ x = 0) (i) :
@@ -45,7 +42,6 @@ lemma coord_zero_of_colors (f : R →+* S) (v : K →+* S) (x : Over K R)
     have g := trace_eq_sum_automorphisms (K := ℚ) ((b : K) * d)
     rw [← h] at g
     simpa [mul_assoc, Finset.mul_sum] using congrArg (fun z => f a * v z) g
-
 
 omit [IsGalois ℚ K] in
 lemma regular_ofL (K : Type*) [Field K] [NumberField K] {a : R} (ha : IsRegular a) :

@@ -1,13 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
+public import OAI.NumberTheory.RankCircuits.Analytic.PNT
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
 
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
-open scoped ENNReal
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
@@ -36,11 +36,10 @@ lemma raw_real {w : Nat.Primes → ℝ} (hw : ∀ p, 0 ≤ w p) (n : ℝ) {s : S
   rw [Measure.real, raw_apply _ _ hb, ENNReal.toReal_sum (fun _ _ ↦ ENNReal.ofReal_ne_top)]
   exact Finset.sum_congr rfl fun p _ ↦ ENNReal.toReal_ofReal (hw p)
 
-def tilt (μ : Measure ℝ) : Measure ℝ :=
-  μ.withDensity (fun x ↦ ENNReal.ofReal (exp x))
+def tilt (μ : Measure ℝ) : Measure ℝ := μ.withDensity (fun x ↦ ENNReal.ofReal (exp x))
 
-private instance (μ : Measure ℝ) [IsFiniteMeasureOnCompacts μ] :
-    IsFiniteMeasureOnCompacts (tilt μ) :=
+private instance (μ : Measure ℝ) [IsFiniteMeasureOnCompacts μ]
+    : IsFiniteMeasureOnCompacts (tilt μ) :=
   VagueTendsto.finite_withDensity continuous_exp (fun _ ↦ (exp_pos _).le)
 
 lemma tilt_raw (w : Nat.Primes → ℝ) (n : ℝ) :
@@ -54,9 +53,6 @@ lemma tilt_volume {a b : ℝ} (hab : a < b) :
     withDensity_apply _ measurableSet_Ioc]
   exact (integral_eq_lintegral_of_nonneg_ae
     (Eventually.of_forall fun x ↦ (exp_pos x).le) continuous_exp.aestronglyMeasurable).symm
-
-private instance : NullSingletonClass (tilt volume) where
-  measure_singleton _ := withDensity_absolutelyContinuous _ _ (measure_singleton _)
 
 lemma integral_tilt (μ : Measure ℝ) (f : ℝ → ℝ) :
     ∫ x, (exp x)⁻¹ * f x ∂tilt μ = ∫ x, f x ∂μ := by
@@ -83,21 +79,29 @@ public lemma logDensity_of_tilt {w : Nat.Primes → ℝ} (hw : ∀ p, 0 ≤ w p)
   intro s _ hb h0
   simpa only [raw_real hw _ hb.bddAbove, mul_one] using hv.real hb h0
 
-open OAI.NumberTheory.RankCircuits.PNT in
-/-- PNT in bounded log windows. -/
-public lemma logDensity_pWeight : LogDensity pWeight 1 := by
+open OAI.NumberTheory.RankCircuits.PNT
+
+/-- The primes with logarithm in `(n+a, n+b]` form the log window `(a, b]` centered at `n`. -/
+public lemma primesOC_eq_logWindow (n a b : ℝ) :
+    primesOC (n+a) (n+b) = logWindow n (Ioc a b) := by
+  ext p
+  rw [mem_primesOC, mem_logWindow bddAbove_Ioc, mem_Ioc]
+  change n+a < logPrime p ∧ logPrime p ≤ n+b ↔ _
+  rw [lt_sub_iff_add_lt, sub_le_iff_le_add, add_comm a, add_comm b]
+
+/-- The qualitative PNT gives the density of `log p / p` on bounded log windows. -/
+public lemma logDensity_of_pnt (pnt : Basic) : LogDensity pWeight 1 := by
   refine logDensity_of_tilt (fun p ↦ (pWeight_pos p).le) fun a b hab ↦ ?_
-  refine (OAI.NumberTheory.RankCircuits.Zeta.basic.tendsto_add_sum hab.le).congr fun n ↦ ?_
-  have he : primesOC (n+a) (n+b) = logWindow n (Ioc a b) := by
-    ext p
-    rw [mem_primesOC, mem_logWindow bddAbove_Ioc, mem_Ioc]
-    change n+a < logPrime p ∧ logPrime p ≤ n+b ↔ _
-    rw [lt_sub_iff_add_lt, sub_le_iff_le_add, add_comm a, add_comm b]
-  rw [he, Finset.sum_div]
+  refine (pnt.tendsto_add_sum hab.le).congr fun n ↦ ?_
+  rw [primesOC_eq_logWindow, Finset.sum_div]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   change logPrime p / _ = _
   rw [exp_sub, exp_logPrime, pWeight]
   have hp : (p.val : ℝ) ≠ 0 := by exact_mod_cast p.property.ne_zero
   field_simp
+
+/-- PNT in bounded log windows. -/
+public lemma logDensity_pWeight : LogDensity pWeight 1 :=
+  logDensity_of_pnt OAI.NumberTheory.RankCircuits.Zeta.basic
 
 end OAI.NumberTheory.BSD.RADCOM

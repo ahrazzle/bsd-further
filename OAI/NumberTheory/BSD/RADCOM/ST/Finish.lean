@@ -15,27 +15,30 @@ open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet
 
 section
 
-variable [EvalTheory] [KernelTheory]
-  {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
-  {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
-  {U : Ultrafilter ℝ}
+variable
+  [EvalTheory] [KernelTheory]
+  {W : Coh} [W.Here]
+  {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} {U : Ultrafilter ℝ}
 
-private theorem band [CheapService] (h : F.Seeded R) (hU : U.toFilter ≤ atTop)
-    {w : ℝ} (hw : 0 < w) :
-    R.BandKill U w (fun P => len (F.ker w P) / F.fam.ρ) :=
+private theorem band [CheapService] (h : F.Seeded R) (hU : U.toFilter ≤ atTop) {w : ℝ} (hw : 0 < w)
+    : R.BandKill U w (fun P => len (F.ker w P) / F.fam.ρ) :=
   Coset.bandKill_of_triple (h.tapeLaws hw)
     (Coset.tripleKill_of_cheap (h.tapeLaws hw) hU
-      (fun _ => R.isOpen_excess U w) (CheapService.cheap h hU hw))
+      (fun _ => R.isOpen_excess U w)
+      (CheapService.cheap h hU hw))
 
-private theorem from_kill (h : F.Seeded R) (hU : U.toFilter ≤ atTop)
-    (kill : ∀ w > 0, R.ExcessKill U w (fun P => len (F.ker w P) / F.fam.ρ)) :
-    R.σ U = kappa G ∧ F.Haar ∧ F.Interpolates := by
-  obtain ⟨hh, hs, hr⟩ := haar_interpolation (R.σ_time hU)
-    (fun _ hw => (h.tapeLaws hw).r_zero)
-    (fun _ hw => (h.tapeLaws hw).r_nonneg)
-    (fun _ hw => (h.tapeLaws hw).r_lip) kill
+private theorem from_kill
+    (h : F.Seeded R) (hU : U.toFilter ≤ atTop)
+    (kill : ∀ w > 0, R.ExcessKill U w (fun P => len (F.ker w P) / F.fam.ρ))
+    : R.σ U = kappa G ∧ F.Haar ∧ F.Interpolates := by
+  obtain ⟨hh, hs, hr⟩ :=
+    haar_interpolation (R.σ_time hU)
+      (fun _ hw => (h.tapeLaws hw).r_zero)
+      (fun _ hw => (h.tapeLaws hw).r_nonneg)
+      (fun _ hw => (h.tapeLaws hw).r_lip)
+      kill
   refine ⟨hs, hh, fun w P => ?_⟩
-  rcases lt_or_ge 0 w with hw|hw
+  rcases lt_or_ge 0 w with hw | hw
   · rw [← hr w hw P, mul_div_cancel₀ _ h.ρ_pos.ne']
   · rw [max_eq_right (sub_nonpos.mpr (hw.trans P.mass_nonneg)), mul_zero]
     exact le_antisymm
@@ -50,12 +53,13 @@ public theorem prefull_of_haar [CheapService] (h : F.Seeded R) (r : R.Haar) : F.
 
 end
 
-public theorem finish [EvalTheory] [KernelTheory] [CheapService] [CosetService] :
-    FinishService where
-  haar {_} _ _ {_ _ _ R} h full {_} trace minimal := R.haar_iff.mpr fun _ hU =>
-    let gen := R.generates density trace minimal (CosetService.coset h full)
-    (from_kill h hU (fun _ hw => R.propagate gen hU hw
-      (h.tapeLaws hw).r_nonneg (h.tapeLaws hw).r_subadd
-      (CheapService.cheap h hU hw) (band h hU hw))).1
+public theorem finish [EvalTheory] [KernelTheory] [CheapService] [CosetService]
+    : FinishService where
+  haar {_} _ _ {_ _ _ R} h full {_} trace minimal :=
+    R.haar_iff.mpr fun _ hU =>
+      let gen := R.generates density trace minimal (CosetService.coset h full)
+      (from_kill h hU (fun _ hw =>
+        R.propagate gen hU hw (h.tapeLaws hw).r_nonneg (h.tapeLaws hw).r_subadd
+          (CheapService.cheap h hU hw) (band h hU hw))).1
 
 end OAI.NumberTheory.BSD.RADCOM.ST

@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Nat (Primes)
 open North Gal Auto Module Filter
-open scoped Topology
 open Patch Iw
 
 abbrev shoal (q : Primes) (L : Level) := L.set q (flag q 1)
@@ -73,7 +72,7 @@ lemma drop_fixed {x : b.H} (fx : Fixed (shoal q L) x) (i) :
   intro k hk
   rw [← b.drop_away _ _ (evG_hereK_ne h k), (fixed_set_iff.mp fx).2 r (Ne.symm h) k hk]
 
-variable [Chebot] [Cofree] [Current] [TyphoonLaw]
+variable [Chebot] [Current] [TyphoonLaw]
 
 lemma dropping {Q₀ Q : Finset Primes} (d : Dry b n Q₀) (hq : Q ⊆ Q₀) (L : Level) :
     ∃ s : Finset (End ℤ_[p] b.H), s.card ≤ 2 ^ Q.card ∧

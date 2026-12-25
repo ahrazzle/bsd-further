@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Grid
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Stable
 
 /-! Positive descent on products. -/
 
@@ -13,8 +15,6 @@ open CategoryTheory AG AG.Space Function
 
 section Fibers
 
-variable [UnaryCover]
-
 lemma fibers_curve (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
     {n : ℤ} (hn : (n:F) ≠ 0) : Fibers (E.X F) 1 n := by
   intro y
@@ -25,7 +25,7 @@ lemma fibers_curve (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
       rw [← map_zsmul, EmbeddingLike.apply_eq_iff_eq])
   rw [pow_one]
   exact (congrArg (fun t : ℕ => (t : ℤ)) (Nat.card_congr e.symm)).trans
-    (UnaryCover.card E F hn y)
+    (E.card_zsmul_fiber F hn y)
 
 lemma fibers_pi {ι : Type} [Finite ι] (E : ι → Curve) (F : Type) [Field F] [IsAlgClosed F]
     [∀ i, (E i).Smooth F] {n : ℤ} (hn : (n:F) ≠ 0) :
@@ -46,7 +46,6 @@ end Fibers
 
 section Samples
 
-variable [UnaryCover] [UnaryStable] [Unary] [CubeLaw]
 variable {E : Curve} {F : Type} [Field F] [IsAlgClosed F] [E.Smooth F]
 
 lemma curve_samples (hx : Detect (E.X F))
@@ -59,8 +58,8 @@ lemma curve_samples (hx : Detect (E.X F))
   have hd' : (0:ℤ) < d := by exact_mod_cast hd
   have hn' : n ≠ 0 := by rintro rfl; simp at hn
   let K : AddSubgroup (E.Point F) := (AddMonoidHom.mk' (n • ·) (smul_add n)).ker
-  have hk : (Nat.card K : ℤ) = n^2 := UnaryCover.card E F hn 0
-  obtain ⟨y,-,hi⟩ := UnaryStable.stable (hL.pull_int n)
+  have hk : (Nat.card K : ℤ) = n^2 := E.card_zsmul_fiber F hn 0
+  obtain ⟨y,-,hi⟩ := (hL.pull_int n).exists_eval_bijective
     (mul_pos hd' (sq_pos_of_ne_zero hn')) K (Fin d) (by rw [hk, Nat.card_fin])
   let x : Fin d → E.X F (.self F) := fun i => (y i).toProj
   have hz : Injective (ev (L.pull (n • 𝟙 _))
@@ -92,7 +91,6 @@ lemma curve_samples (hx : Detect (E.X F))
 
 end Samples
 
-variable [UnaryCover] [UnaryStable] [Unary] [CubeLaw]
 variable {ι : Type} [Fintype ι] (E : ι → Curve) (F : Type) [Field F]
 variable [IsAlgClosed F] [∀ i, (E i).Smooth F]
 

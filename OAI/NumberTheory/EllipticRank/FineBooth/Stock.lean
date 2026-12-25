@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.FineBooth.Pause
@@ -10,8 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 
 open NSA Growth ScaleSeq Arena Square HX HX.Obj VF Film Tunnel
 
-set_option synthInstance.maxSize 4096
-variable {z : Archive} [PlaceAPI]
+variable {z : Archive}
 
 def Oiled (x : z.High.Pt) (cost : ℝ) :=
   ∃ X y, z.High.Projects X y ∧ X.box amplitude ∧
@@ -26,7 +26,6 @@ namespace Film
 
 variable {x : (V z).Pt} {y : z.High.Pt}
 
-omit [PlaceAPI] in
 private theorem projected {X : Slate z} {u} (p : (V z).Projects X u)
     (b : X.box amplitude) (f : Cover x y) :
     z.High.Projects X (below u) ∧ Arena.Tracks (x.d u) ((below u).d y) := by

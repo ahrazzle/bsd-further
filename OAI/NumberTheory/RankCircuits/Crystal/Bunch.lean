@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Stave
 public import OAI.NumberTheory.RankCircuits.Crystal.Primitive
@@ -19,7 +20,7 @@ local notation "G" => Grid J.d
 variable {d : ℕ}
 
 def twig (i : Fin d) := r.pin.shift (Stave.index J d i)
-def bunch (d) := Finset.univ.val.map (r.twig (d:=d))
+def bunch (d) := Finset.univ.val.map (r.twig (d := d))
 
 lemma card_bunch (d) : (r.bunch d).card = d := by simp [bunch]
 
@@ -51,8 +52,7 @@ lemma leaf_hull (hd : d < J.d^2) {f} (h : Mild (r.bunch d) f) :
   obtain ⟨j,rfl⟩ := hb
   exact ⟨_, r.leaf_some i j⟩
 
-def Kernel (d : ℕ) (f : G → ℂ) : Prop :=
-  ∃ i : Leaf d, ∃ m : ℕ, f = leaf J i * r.page.bead r.pin^m
+def Kernel (d : ℕ) (f : G → ℂ) : Prop := ∃ i : Leaf d, ∃ m : ℕ, f = leaf J i * r.page.bead r.pin ^ m
 
 lemma convert (hd : d+2 < J.d^2) :
     ∃ b, (∀ t, r.p.Tight 0 (b t)) ∧ ∀ {f}, (crystal r.pin).At d f →
@@ -69,7 +69,7 @@ lemma convert (hd : d+2 < J.d^2) :
 variable {e : ℕ}
 
 def Barrel (d e : ℕ) (f : G × G → ℂ) : Prop :=
-  ∃ x y, r.Kernel d x ∧ r.Kernel e y ∧ f = (x ∘ Prod.fst)*(y ∘ Prod.snd)
+  ∃ x y, r.Kernel d x ∧ r.Kernel e y ∧ f = (x ∘ Prod.fst) * (y ∘ Prod.snd)
 
 private lemma stretched {p : Fog} {X Y : Type*} {f} {D : (Y → ℂ) → Prop}
     (h : Hull p D f) (k : X → Y) :

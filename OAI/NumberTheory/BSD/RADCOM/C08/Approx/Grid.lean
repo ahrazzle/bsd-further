@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Predict
 public import Mathlib.Topology.MetricSpace.Basic
@@ -16,9 +17,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C08.Approx
 open Finset
 open scoped Classical BigOperators
 
-/-- Coarse discretization parameters. The numerical margins cover five
+/--
+Coarse discretization parameters. The numerical margins cover five
 rounded factors (and six triangle defects), and up to four operator
-changes on each final cell. -/
+changes on each final cell.
+-/
 structure Grid (K : Type) [MetricSpace K] where
   ε : ℝ
   n : ℕ
@@ -29,13 +32,13 @@ structure Grid (K : Type) [MetricSpace K] where
   hδ : 0 < δ
   small : δ ≤ ε / 20
   hρ : 0 < ρ
-  budget : ρ + (n : ℝ)^5 * (4 * (20 * ρ)) ≤ ε
-  classify {Ω : Type} [Fintype Ω] (P : Law Ω) (f : Ω → K) :
-    ∃ q : K → Fin n, (∀ x, dist x (v (q x)) ≤ ε / 10) ∧
-      (P.avg fun w ↦ mark (∃ y, dist y (f w) ≤ 12*δ ∧ q y ≠ q (f w))) ≤ ρ
+  budget : ρ + (n : ℝ) ^ 5 * (4 * (20 * ρ)) ≤ ε
+  classify {Ω : Type} [Fintype Ω] (P : Law Ω) (f : Ω → K)
+    : ∃ q : K → Fin n,
+      (∀ x, dist x (v (q x)) ≤ ε / 10)
+        ∧ (P.avg fun w ↦ mark (∃ y, dist y (f w) ≤ 12 * δ ∧ q y ≠ q (f w))) ≤ ρ
 
 variable {K : Type} [MetricSpace K]
-
 
 private lemma net [CompactSpace K] {r : ℝ} (hr : 0 < r) :
     ∃ n : ℕ, ∃ v : Fin n → K, ∀ x, ∃ i, dist x (v i) ≤ r := by
@@ -119,10 +122,9 @@ lemma Grid.exists_grid [CompactSpace K] [Nonempty K] {ε : ℝ} (hε : 0 < ε) :
   exact ⟨⟨ε, n, hn, v, δ, ρ, hδ, hs, hρ, by linarith only [h],
     fun P f ↦ classify_aux cov hc hδ hb' P f⟩, rfl⟩
 
-
 class Bi (K : Type) [MetricSpace K] [Group K] : Prop where
-  left (a b c : K) : dist (a*b) (a*c) = dist b c
-  right (a b c : K) : dist (a*c) (b*c) = dist a b
+  left (a b c : K) : dist (a * b) (a * c) = dist b c
+  right (a b c : K) : dist (a * c) (b * c) = dist a b
 
 variable [Group K] [Bi K]
 

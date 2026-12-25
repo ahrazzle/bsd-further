@@ -39,11 +39,6 @@ include h
 theorem pull (hu : W.Saturated s.obj U) : W.Saturated s.host (s.pull U) :=
   (hu.comap h.valid.p).map_of_mono h.valid.i h.valid.mono h.im_i
 
-theorem push (hu : W.Saturated s.host U) (hl : s.lo ≤ U) :
-    W.Saturated s.obj (s.push U) :=
-  (hu.comap h.valid.i).map_of_epi h.valid.p h.valid.epi
-    (by rw [← h.valid.comap_lo]; exact s.i.comap_mono hl)
-
 omit h in
 theorem of_endpoints (v : s.Valid) (a : W.Bundle s.host)
     (l : W.Saturated s.host s.lo) (u : W.Saturated s.host s.hi) : W.Sat s :=
@@ -123,11 +118,6 @@ theorem r_obj : W.r s.obj = len (W.η.slice s).hi - len (W.η.slice s).lo :=
   h.eta.rk_obj
 
 theorem r_mid : W.r s.mid = len (W.η.slice s).hi := h.eta.rk_mid
-
-theorem same (e : s.Same t) : W.Sat t := by
-  refine ⟨e.tgt, e.host ▸ h.host, e.obj ▸ h.obj, ?_⟩
-  rw [← e.host, ← e.hi]
-  exact h.hi
 
 theorem flatten (k : W.Sat t) (e : s.Flatten t u) : W.Sat u := by
   refine ⟨e.tot, e.host.symm ▸ h.host, e.obj.symm ▸ k.obj, ?_⟩

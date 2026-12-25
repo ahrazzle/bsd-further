@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Grade
@@ -10,7 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
   {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
@@ -18,8 +20,7 @@ section
 
 variable [Fintype ι]
 
-def pack (f : ι → ℕ) : Multiset ι :=
-  ∑ i, Multiset.replicate (f i) i
+def pack (f : ι → ℕ) : Multiset ι := ∑ i, Multiset.replicate (f i) i
 
 lemma count_pack [DecidableEq ι] (f : ι → ℕ) (i) : (pack f).count i = f i := by
   let h : Multiset ι →+ ℕ := ⟨⟨Multiset.count i, Multiset.count_zero i⟩, Multiset.count_add i⟩

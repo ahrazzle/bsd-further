@@ -86,7 +86,7 @@ end
 namespace PhaseRF
 
 variable [EvalTheory] [W.Here] [W.Scaled] [W.TorComplete]
-    [InputThm] [KernelTheory] [PrSlotTheory] [C08.SectionTheory] [HatTheory]
+    [InputThm] [KernelTheory] [PrSlotTheory] [HatTheory]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)

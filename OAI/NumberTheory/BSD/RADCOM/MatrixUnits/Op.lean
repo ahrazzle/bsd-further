@@ -66,8 +66,7 @@ lemma op_one : m.op 1 = 1 := by simpa only [map_one] using m.op_scalar 1
 variable {k S : Type*} [CommSemiring k] [Semiring S] [Algebra k R] [Algebra k S]
 variable (B : S →ₐ[k] R)
 
-def act (hc : ∀ i j s, Commute (m.e i j) (B s)) :
-    Matrix I I S →ₐ[k] R where
+def act (hc : ∀ i j s, Commute (m.e i j) (B s)) : Matrix I I S →ₐ[k] R where
   toFun A := m.op (A.map B)
   map_one' := by rw [Matrix.map_one, m.op_one] <;> simp
   map_zero' := by rw [Matrix.map_zero, map_zero]; exact map_zero B

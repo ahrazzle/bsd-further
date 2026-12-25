@@ -51,8 +51,7 @@ lemma int_gap {a b : ℝ} (hab : a ≤ b) {x y : X}
     rw [hx.cut_bot h', hy.cut_bot h', gap_self]
 
 /-- Thin from the left at level s with constant C. -/
-def Thin (x : X) (s C : ℝ) : Prop :=
-  ∀ r, 0 ≤ r → len (cut x (s-r)) - len (cut x s) ≤ C*r
+def Thin (x : X) (s C : ℝ) : Prop := ∀ r, 0 ≤ r → len (cut x (s - r)) - len (cut x s) ≤ C * r
 
 lemma select (hr : rate X = 1) {x y : X}
     (hx : InCap (-1) 1 x) (hy : InCap (-1) 1 y) {c : ℝ}

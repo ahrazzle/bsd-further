@@ -16,15 +16,15 @@ is below every inner, and the ranks squeeze, so both converge.
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck
 open Sheet Sheet.Arr OAI.NumberTheory.HeckeWeil.AR Filter FA
 
-variable {W : Coh} {E : Curve} {D : Deck W E} {Ps : GoodSet}
-  {v : QRow ℕ} {P : E.Point KB} {B : Box}
-  {C a β γ t u : ℝ}
-  {d d' : ℝ}
+variable
+  {W : Coh} {E : Curve}
+  {D : Deck W E} {Ps : GoodSet} {v : QRow ℕ} {P : E.Point KB} {B : Box} {C a β γ t u : ℝ} {d d' : ℝ}
 open Topology
 
 /-- Recovered packet cut (a petal). -/
-def petal [W.Zonal] (D : Deck W E) (Ps : GoodSet) (v : QRow ℕ) (P : E.Point KB) (d : ℝ)
-    (B : Box) (w : ℝ) : W.G.Cut :=
+def petal
+    [W.Zonal] (D : Deck W E) (Ps : GoodSet) (v : QRow ℕ) (P : E.Point KB) (d : ℝ) (B : Box) (w : ℝ)
+    : W.G.Cut :=
   (D.slot B w).full ⊓ ⨅ β : Set.Ioi (0:ℝ), D.rib Ps v P β (β * max d 0) B w
 
 lemma petal_le [W.Zonal] {d w : ℝ} : D.petal Ps v P d B w ≤ (D.slot B w).full :=

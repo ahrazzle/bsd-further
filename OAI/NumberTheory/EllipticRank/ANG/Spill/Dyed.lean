@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Spill.Peel
@@ -26,7 +27,7 @@ variable [Finite A] {n : ℕ} {z : Sector ι} {T : SKU E.K A}
 private abbrev readMod (m : ℕ) (i : A) (x : E.Ω → A → ℤ) := fun u => (x u i : ZMod m)
 
 private lemma to_shade
-    (est : Estate E.kit) (g : τ.Good X) (hl : 0 ≤ L) (hh : 2 ≤ H)
+    (est : XEstate E.kit) (g : τ.Good X) (hl : 0 ≤ L) (hh : 2 ≤ H)
     (p : Peel z k n) (hw : 0 ≤ w)
     (max : ∀ i, w * (H^3)^n * Real.exp (T.width i) ≤ Real.exp L)
     (b : Fits T w x) (t : Typed k x) (color : Colorful fog)
@@ -82,7 +83,7 @@ variable [PrismAPI] [IsGalois ℚ E.K] [Nonempty ι]
   {l : Sector ι} {δ : ℝ} {y : E.Ω → ℤ}
 
 /-- Dial-independent single product. -/
-theorem dyed (est : Estate E.kit) (g : τ.Good X)
+theorem dyed (est : XEstate E.kit) (g : τ.Good X)
     (hl : 0 ≤ L) (hh : 2 ≤ H) (hw : 0 ≤ w)
     (max : ∀ i, w * (H^3)^(2 * Fintype.card ι) * Real.exp (T.width i) ≤ Real.exp L)
     (live : τ.Live X x) (live' : τ.Live X y)

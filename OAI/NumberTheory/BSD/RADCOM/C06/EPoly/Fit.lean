@@ -6,13 +6,13 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Tint
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.TintChart
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.TintDensity
+import Mathlib.Algebra.Polynomial.Roots
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Eul
 open Filter Topology
-open scoped RealInnerProductSpace
 
 /-- Nonempty upper domain of widths. -/
 structure IsCone (s : Finset ℕ) (D : Set (HMat ℕ)) : Prop where
@@ -22,8 +22,7 @@ structure IsCone (s : Finset ℕ) (D : Set (HMat ℕ)) : Prop where
 
 /-- Step midpoint relations. -/
 def StepMid (s : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Prop :=
-  ∀ ⦃W X⦄, W ∈ D → X.Step → X.On s →
-    f (W+X) + f (W+X) = f W + f (W+X+X)
+  ∀ ⦃W X⦄, W ∈ D → X.Step → X.On s → f (W + X) + f (W + X) = f W + f (W + X + X)
 
 variable {s t : Finset ℕ} {D E : Set (HMat ℕ)}
 variable {W U X : HMat ℕ} {x : QRow ℕ} {c : Color}
@@ -73,9 +72,6 @@ lemma eventually_le_diagId (hw : W.On s) :
 
 namespace IsCone
 
-lemma all (s : Finset ℕ) : IsCone s {W | W.Width s} :=
-  ⟨id, fun _ h _ => h, 0, HMat.Width.zero⟩
-
 lemma above (hw : W.On s) : IsCone s {V | V.Width s ∧ W ≤ V} := by
   obtain ⟨r, hr⟩ := (eventually_le_diagId hw).exists
   exact ⟨fun h => h.1, fun h k l => ⟨k, h.2.trans l⟩, _,
@@ -111,10 +107,24 @@ lemma inter (hE : IsCone s E) : IsCone s (D ∩ E) := by
   exact ⟨fun h => hD.width h.1, fun h k l => ⟨hD.upper h.1 k l, hE.upper h.2 k l⟩, _, h⟩
 
 lemma ext (hp : p.Pins s) (hq : q.Pins s) (h : Set.EqOn p q D) : p = q := by
-  obtain ⟨_, _, v, f, hs, hx, _, hf⟩ := HMat.exists_chart s
-  refine Poly.ext_ray hD.nonempty (HMat.tintProj_idem s) ?_
-    (fun W => ⟨fun i => f i W, hf W⟩) hp.depends hq.depends h
-  exact fun i => hD.rayUpper_sq (hx i).choose_spec (hs i)
+  obtain ⟨W, hw⟩ := hD.nonempty
+  -- Every width reaches D by translating far enough along the diagonal.
+  have he : Set.EqOn p q {V : HMat ℕ | V.Width s} := by
+    intro V hv
+    change V.Width s at hv
+    obtain ⟨r, hr⟩ := eventually_atTop.mp (eventually_le_diagId ((hD.on hw).sub hv.on))
+    have hl : Poly.line V (HMat.diagId s) p = Poly.line V (HMat.diagId s) q := by
+      apply Polynomial.eq_of_infinite_eval_eq
+      refine Set.infinite_of_injOn_mapsTo (Rat.cast_injective (α := ℝ)).injOn ?_ (Set.Ici_infinite r)
+      intro t ht
+      rw [Set.mem_ofPred_eq, Poly.eval_line, Poly.eval_line, Rat.cast_smul_eq_qsmul]
+      exact h (hD.upper hw (hv.add ((HMat.Width.diagId s).rat_smul t))
+        (sub_le_iff_le_add'.mp (hr t ht)))
+    simpa using congrArg (Polynomial.eval 0) hl
+  ext X
+  rw [← hp.apply_tintProj X, ← hq.apply_tintProj X]
+  exact he.closure p.continuous q.continuous
+    ((HMat.tint_tintProj s X).mem_closure_width (HMat.on_tintProj s X))
 
 lemma shell (hp : p.Pins s) (hf : StepMid s D f) (he : Set.EqOn p f D) :
     p.Shell s := by
@@ -189,22 +199,11 @@ lemma tendsto_op (hp : p.Shell s) (hP : ∀ᶠ i in l, (P i).Shell s)
 
 end IsCone
 
-instance (s : Finset ℕ) : FiniteDimensional ℝ (subspace s) := by
-  obtain ⟨_, _, a, w, _, hw, he⟩ := (IsCone.all s).quadrature
-  have h : subspace s = Submodule.span ℝ (Set.range w) := by
-    apply le_antisymm
-    · intro p hp
-      rw [he p hp]
-      exact Submodule.sum_mem _ fun j _ =>
-        Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self j))
-    · exact Submodule.span_le.mpr (Set.range_subset_iff.mpr hw)
-  rw [h]
-  exact Module.Finite.of_fg (Submodule.fg_span (Set.finite_range _))
-
-/-- Function on widths given by a pinned polynomial. Useful for
-continuation in one variable at a time, e.g. split identities. -/
-def IsInk (f : HMat ℕ → ℝ) : Prop :=
-  ∃ (p : Poly (HMat ℕ)) (s : Finset ℕ), p.Pins s ∧ f = p
+/--
+Function on widths given by a pinned polynomial. Useful for
+continuation in one variable at a time, e.g. split identities.
+-/
+def IsInk (f : HMat ℕ → ℝ) : Prop := ∃ (p : Poly (HMat ℕ)) (s : Finset ℕ), p.Pins s ∧ f = p
 
 lemma Poly.Pins.ink (hp : p.Pins s) : IsInk p := ⟨p, s, hp, rfl⟩
 

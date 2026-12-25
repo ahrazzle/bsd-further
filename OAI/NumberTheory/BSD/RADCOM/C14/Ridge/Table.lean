@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Tag
 import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Register
+import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Thicken
 
 /-!
 # Ridge pricing
@@ -119,16 +120,16 @@ structure Fair (D : Drum W) (Z : Ridge W R) (rel : Setoid R) (d a : ℝ) : Prop 
   a : 0 < a
 
 namespace Fair
-variable [Nonempty R] [BackAPI] [DrumAPI] [TapeComparison] [RidgePack]
+variable [BackAPI] [BackLocal] [DrumAPI] [TapeComparison]
 variable (g : Fair D Z rel d a)
 include g
 
-omit [BackAPI] [Nonempty R] [DrumAPI] [TapeComparison] [RidgePack] in
+omit [BackAPI] [BackLocal] [DrumAPI] [TapeComparison] in
 theorem reg : W.Register (D.T d) := g.drum.register g.d
 
-omit [DrumAPI] [TapeComparison] in
+omit [TapeComparison] in
 theorem song (u : Offer rel A x) : (D.extend A).Song (Z.score fun r => a • x r) :=
-  (RidgePack.scores g.drum g.ridge).score (scale a u)
+  (scores g.ridge g.drum).score (scale a u)
 
 theorem test (u : Offer rel A x) : W.TestF (D.T d * A) (eval D Z d a A x) :=
   ((((g.drum.extend u.register).optic g.d).test (g.song u)).shift _).smul _
@@ -137,11 +138,10 @@ theorem mean (u : Offer rel A x) : (eval D Z d a A x).mean = 𝔼 r, (x r).mean 
   rw [eval, NFlag.mean_smul (inv_pos.mpr g.a).le,
     NFlag.mean_shift rfl (rank (g.reg.mul u.register)),
     ((g.drum.extend u.register).optic g.d).mean (g.song u),
-    (RidgePack.scores g.drum g.ridge).mean (scale a u)]
+    (scores g.ridge g.drum).mean (scale a u)]
   simp_rw [NFlag.mean_smul g.a.le]
   rw [← Finset.mul_expect, add_right_comm, add_neg_cancel, zero_add, inv_mul_cancel_left₀ g.a.ne']
 
-omit [DrumAPI] in
 theorem natural (u : Offer rel A x) (v : Offer rel B y) {f : W.C.Back.Arr}
     (hf : f :ₒ A.back ⟶ B.back)
     (incl : ∀ r s, (W.Harr f).map ((x r).cut s) ≤ (y r).cut s)
@@ -152,7 +152,6 @@ theorem natural (u : Offer rel A x) (v : Offer rel B y) {f : W.C.Back.Arr}
   exact (g.drum.optic g.d).natural u.register v.register hf (g.song u) (g.song v)
     (sends g.ridge g.a u hf incl) _
 
-omit [DrumAPI] in
 theorem mono (u : Offer rel A x) (v : Offer rel A y) (l : ∀ r, x r ≤ y r) :
     eval D Z d a A x ≤ eval D Z d a A y := by
   refine (NFlag.le_iff_cut (by rw [host,host])).mpr fun t => ?_
@@ -198,7 +197,7 @@ theorem cylinder (u : Offer rel A x) (b : W.Register B) :
       NFlag.cut_rr, NFlag.cut_rr, cut g.a]
 
 /- Use a nonempty level as a subregister. -/
-omit g [Fintype R] [Nonempty R] [DrumAPI] [TapeComparison] [RidgePack] in
+omit g [Fintype R] [BackLocal] [DrumAPI] [TapeComparison] in
 private theorem subregister {Y} (y : W.Free B Y) (ne : Y ≠ ⊥) :
     ∃ C, W.Register C ∧ ∃ f, f :ₒ C.back ⟶ B.back ∧ (W.Harr f).map (W.H C).full = Y := by
   refine ⟨W.bpre B Y, ⟨y.neutral_bpre, ?_⟩, _, W.binc_on B Y, ?_⟩
@@ -207,7 +206,7 @@ private theorem subregister {Y} (y : W.Free B Y) (ne : Y ≠ ⊥) :
   · rw [← (W.Harr_on (W.binc_on B Y)).src, Arr.map_full, y.im_Harr_binc]
     rfl
 
-theorem tensor (u : Offer rel A x) (b : W.Register B) {F} (v : W.TestF B F) :
+theorem tensor [Nonempty R] (u : Offer rel A x) (b : W.Register B) {F} (v : W.TestF B F) :
     eval D Z d a (A * B) (fun r => x r * F) = eval D Z d a A x * F := by
   have uv := prod u (y := fun _ => F) ⟨b,fun _ => v,fun _ => rfl⟩
   have pos : 0 < F.host.rk := by rw [v.host]; exact rank b
@@ -236,7 +235,7 @@ theorem tensor (u : Offer rel A x) (b : W.Register B) {F} (v : W.TestF B F) :
     simp_rw [NFlag.mean_mul (rate _) pos, Finset.expect_add_distrib, Fintype.expect_const]
     exact le_rfl
 
-theorem table_good : (table D Z d a).Good rel where
+theorem table_good [Nonempty R] : (table D Z d a).Good rel where
   register := g.reg
   test := g.test
   mean := g.mean

@@ -32,15 +32,14 @@ variable {f g : ℍ → ℂ}
 theorem of_gamma [NeZero N] (f : ModularForm Γ(N) 2) : InTune f :=
   ⟨f.holo', bounded f, N, inferInstance, fixed f⟩
 
-theorem zero : InTune 0 :=
-  of_gamma (N := 1) 0
+theorem zero : InTune 0 := of_gamma (N := 1) 0
 
 theorem add (hf : InTune f) (hg : InTune g) : InTune (f + g) := by
   obtain ⟨M, hM, hi⟩ := hf.level
   obtain ⟨N, hN, hj⟩ := hg.level
-  exact of_gamma (N := M*N) <|
-    bundle (hi.mono (gamma_le (dvd_mul_right ..))) hf.holo hf.bdd +
-    bundle (hj.mono (gamma_le (dvd_mul_left ..))) hg.holo hg.bdd
+  exact of_gamma (N := M * N) <|
+    bundle (hi.mono (gamma_le (dvd_mul_right ..))) hf.holo hf.bdd
+      + bundle (hj.mono (gamma_le (dvd_mul_left ..))) hg.holo hg.bdd
 
 theorem smul (hf : InTune f) (c : ℂ) : InTune (c • f) := by
   obtain ⟨M, hM, hi⟩ := hf.level
@@ -81,8 +80,8 @@ theorem tuned (f : Tone) : InTune f.val := f.2
 
 def slash (f : Tone) (g : G) : Tone := ⟨_, f.tuned.slash g⟩
 
-@[simp] theorem val_slash (f : Tone) (g : G) :
-    val (slash f g) = f.val ∣[(2:ℤ)] g := rfl
+@[simp]
+theorem val_slash (f : Tone) (g : G) : val (slash f g) = f.val ∣[(2:ℤ)] g := rfl
 
 variable {Γ : Subgroup SL(2, ℤ)} {f g : Tone}
 
@@ -90,23 +89,24 @@ abbrev At (f : Tone) (Γ : Subgroup SL(2, ℤ)) : Prop := InvAt 2 Γ f.val
 
 def form (f : Tone) (hf : f.At Γ) : ModularForm Γ 2 := bundle hf f.tuned.holo f.tuned.bdd
 
-@[simp] theorem coe_form (hf : f.At Γ) : ⇑(f.form hf) = f.val := rfl
+@[simp]
+theorem coe_form (hf : f.At Γ) : ⇑(f.form hf) = f.val := rfl
 
 theorem level (f : Tone) : ∃ N : ℕ, NeZero N ∧ f.At Γ(N) := f.tuned.level
 
 theorem at_zero : (0 : Tone).At Γ := InvAt.zero
-theorem At.add (hf : f.At Γ) (hg : g.At Γ) : (f+g).At Γ := InvAt.add hf hg
+theorem At.add (hf : f.At Γ) (hg : g.At Γ) : (f + g).At Γ := InvAt.add hf hg
 theorem At.smul (hf : f.At Γ) (c : ℂ) : (c • f).At Γ := InvAt.smul hf c
 
 def ofGamma [NeZero N] (f : ModularForm Γ(N) 2) : Tone := ⟨_, InTune.of_gamma f⟩
 
-theorem at_ofGamma [NeZero N] (f : ModularForm Γ(N) 2) :
-    (ofGamma f).At Γ(N) := fixed f
+theorem at_ofGamma [NeZero N] (f : ModularForm Γ(N) 2) : (ofGamma f).At Γ(N) := fixed f
 
-theorem ofForm [NeZero N] {Γ : Subgroup SL(2, ℤ)}
-    [(Γ : Subgroup (GL (Fin 2) ℝ)).IsArithmetic]
-    (hi : Γ(N) ≤ Γ) (f : ModularForm Γ 2) :
-    ∃ t : Tone, t.val = f ∧ t.At Γ :=
+theorem ofForm
+    [NeZero N]
+    {Γ : Subgroup SL(2, ℤ)} [(Γ : Subgroup (GL (Fin 2) ℝ)).IsArithmetic]
+    (hi : Γ(N) ≤ Γ) (f : ModularForm Γ 2)
+    : ∃ t : Tone, t.val = f ∧ t.At Γ :=
   ⟨⟨f, f.holo', bounded f, N, inferInstance, (fixed f).mono hi⟩, rfl, fixed f⟩
 
 def Cusp (f : Tone) : Prop := Global 2 f.val
@@ -114,8 +114,8 @@ def Cusp (f : Tone) : Prop := Global 2 f.val
 namespace Cusp
 
 theorem zero : (0 : Tone).Cusp := Global.zero
-theorem add (hf : f.Cusp) (hg : g.Cusp) : (f+g).Cusp := Global.add hf hg
-theorem sub (hf : f.Cusp) (hg : g.Cusp) : (f-g).Cusp := Global.sub hf hg
+theorem add (hf : f.Cusp) (hg : g.Cusp) : (f + g).Cusp := Global.add hf hg
+theorem sub (hf : f.Cusp) (hg : g.Cusp) : (f - g).Cusp := Global.sub hf hg
 theorem smul (hf : f.Cusp) (c : ℂ) : (c • f).Cusp := Global.smul hf c
 theorem slash (hf : f.Cusp) (g : G) : (f.slash g).Cusp := Global.slash hf g
 
@@ -127,19 +127,16 @@ def cuspSpace : Submodule ℂ Tone where
   add_mem' := Cusp.add
   smul_mem' c _ h := Cusp.smul h c
 
-def cuspForm (f : Tone) (hf : f.At Γ) (hc : f.Cusp) : CuspForm Γ 2 :=
-  Global.bundle hc hf
+def cuspForm (f : Tone) (hf : f.At Γ) (hc : f.Cusp) : CuspForm Γ 2 := Global.bundle hc hf
 
-@[simp] theorem coe_cuspForm (hf : f.At Γ) (hc : f.Cusp) :
-    ⇑(f.cuspForm hf hc) = f.val := rfl
+@[simp]
+theorem coe_cuspForm (hf : f.At Γ) (hc : f.Cusp) : ⇑(f.cuspForm hf hc) = f.val := rfl
 
 theorem cusp_iff : f.Cusp ↔ Decays 2 f.val := by
   obtain ⟨N, hN, hi⟩ := f.level
-  exact ⟨fun hc => decays (f.cuspForm hi hc),
-    fun hd => of_gamma (bundleCusp hi f.tuned.holo hd)⟩
+  exact ⟨fun hc => decays (f.cuspForm hi hc), fun hd => of_gamma (bundleCusp hi f.tuned.holo hd)⟩
 
-theorem Cusp.infty (hf : f.Cusp) : IsZeroAtImInfty f.val := by
-  simpa using cusp_iff.mp hf 1
+theorem Cusp.infty (hf : f.Cusp) : IsZeroAtImInfty f.val := by simpa using cusp_iff.mp hf 1
 
 open Filter Topology
 
@@ -148,28 +145,28 @@ theorem tends (f : Tone) : Tendsto f.val atImInfty (𝓝 (valueAtInfty f.val)) :
   obtain ⟨c, hc, h⟩ := ModularFormClass.exp_decay_sub_atImInfty' (f.form hi)
   rw [coe_form] at h
   have hτ : Tendsto UpperHalfPlane.im atImInfty atTop := tendsto_comap
-  have hz := h.trans_tendsto <| Real.tendsto_exp_atBot.comp <|
-    hτ.const_mul_atTop_of_neg (neg_lt_zero.mpr hc)
+  have hz :=
+    h.trans_tendsto <| Real.tendsto_exp_atBot.comp <| hτ.const_mul_atTop_of_neg (neg_lt_zero.mpr hc)
   simpa using hz.add_const (valueAtInfty f.val)
 
 def lim : Tone →ₗ[ℂ] ℂ where
   toFun f := valueAtInfty f.val
-  map_add' f g := tendsto_nhds_unique (tends (f+g)) (f.tends.add g.tends)
+  map_add' f g := tendsto_nhds_unique (tends (f + g)) (f.tends.add g.tends)
   map_smul' c f := tendsto_nhds_unique (tends (c • f)) (f.tends.const_smul c)
 
-theorem zeroAt_iff : IsZeroAtImInfty f.val ↔ lim f = 0 :=
-  ⟨fun h => h.valueAtInfty_eq_zero,
-    fun h => (show Tendsto f.val atImInfty (𝓝 0) by rw [← h]; exact f.tends)⟩
+theorem zeroAt_iff : IsZeroAtImInfty f.val ↔ lim f = 0 := ⟨
+  fun h => h.valueAtInfty_eq_zero,
+  fun h => (show Tendsto f.val atImInfty (𝓝 0) by rw [← h]; exact f.tends)
+⟩
 
-theorem lim_slash_B (f : Tone) {a d : ℚ} (h : 0 < a * d) (b : ℚ) :
-    lim (f.slash (Bmat a b d)) = lim f * a / d := by
+theorem lim_slash_B (f : Tone) {a d : ℚ} (h : 0 < a * d) (b : ℚ)
+    : lim (f.slash (Bmat a b d)) = lim f * a / d := by
   refine tendsto_nhds_unique (tends _) ?_
   simp only [val_slash]
-  have hz : (toReal (Bmat a b d)).val 1 0 = 0 := by
-    rw [toReal_apply, val_B h]; simp
+  have hz : (toReal (Bmat a b d)).val 1 0 = 0 := by rw [toReal_apply, val_B h]; simp
   refine (((f.tends.comp (tendsto_smul_atImInfty hz)).mul_const _).div_const _).congr ?_
   intro z
-  rw [slash_B h, Function.comp_apply, show (2:ℤ)-1 = 1 by rfl, zpow_one]
+  rw [slash_B h, Function.comp_apply, show (2 : ℤ) - 1 = 1 by rfl, zpow_one]
 
 end Tone
 end OAI.NumberTheory.RankCircuits.XL.Classic

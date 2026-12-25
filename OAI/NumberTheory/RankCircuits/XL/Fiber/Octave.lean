@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Tint
 
@@ -113,8 +114,11 @@ lemma normalized (q) (w : V p) :
     (show f⁻¹ ∈ based ⊤ by rw [based_top]; trivial)
   obtain ⟨a,rfl⟩ := IsAlgClosed.exists_pow_nat_eq c e.pos
   rw [← glow_eq, ← glow_const,map_pow] at h
-  have ne : constX a ≠ 0 := by mist only [e.pos,r.ne,h]
-  exact ⟨_,e,_,r.shift ne,by mist only [h,r.ne]⟩
+  have ne : constX a ≠ 0 := by
+    intro z
+    rw [z,zero_pow e.pos.ne',map_zero,map_eq_zero,inv_eq_zero] at h
+    exact r.ne h
+  exact ⟨_,e,_,r.shift ne,by xtrop +cash only [h,r.ne]⟩
 
 lemma power (a : CX) (d : ℕ) (law : ∀ f, glow q f ≤ 1 → glow q (a • f - f^d) < 1)
     (w : V p) : cxCV a • w - d • w ∈ asleep p q := by
@@ -124,7 +128,7 @@ lemma power (a : CX) (d : ℕ) (law : ∀ f, glow q f ≤ 1 → glow q (a • f 
   apply Tint.make (mast q).center_ring
   rw [div_one,div_sub_one (pow_ne_zero _ r.ne),(mast q).mem_dust]
   change glow q _ < 1
-  mist only [h,law _ h.le]
+  cash only [h,law _ h.le]
 
 lemma upper (w : V p) (x) :
     Glacier.slot q _ (GL2.det_upper x) • w - w ∈ asleep p q := by

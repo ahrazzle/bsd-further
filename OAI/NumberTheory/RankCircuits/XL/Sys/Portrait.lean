@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Packet
@@ -98,8 +99,7 @@ lemma qi_flip (r : Anchor p) (g : GQ) : qi p (conjInf * g) = -qi p g := by
   change ink p (chi p conjInf) * _ = _
   rw [h, map_neg, map_one, neg_one_mul]
 
-variable {M : Type} [AddCommGroup M] [Module (QL p) M]
-  (U : GQ →* End (QL p) M)
+variable {M : Type} [AddCommGroup M] [Module (QL p) M] (U : GQ →* End (QL p) M)
 
 lemma portrait (t : GQ → QL p) (ct : Continuous t)
     (rt : ∀ g, Reduces (t g) (r.bar.tr g))

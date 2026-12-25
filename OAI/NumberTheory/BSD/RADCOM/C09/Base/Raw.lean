@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Clear
@@ -17,16 +18,13 @@ section Definitions
 variable [Finite ι]
 
 /-- One choice of tagged product. -/
-def fabric (w : ι → ℝ) : L.Cloth ι :=
-  ⟨palette ι, w⟩
+def fabric (w : ι → ℝ) : L.Cloth ι := ⟨palette ι, w⟩
 
 /-- Volume in actual widths. -/
-def raw (E : Edges ι (Profile G)) (w : ι → ℝ) : ℝ :=
-  len ((fabric L w).sec E)
+def raw (E : Edges ι (Profile G)) (w : ι → ℝ) : ℝ := len ((fabric L w).sec E)
 
 /-- Volume in effective widths. -/
-def vol (E : Edges ι (Profile G)) (k : ι → ℝ) : ℝ :=
-  raw L E (k + E.cost)
+def vol (E : Edges ι (Profile G)) (k : ι → ℝ) : ℝ := raw L E (k + E.cost)
 
 lemma raw_nonneg (E : Edges ι (Profile G)) (w) : 0 ≤ raw L E w :=
   Cut.len_nonneg _
@@ -126,7 +124,7 @@ private lemma capAt_clip {A} (hA : W.Neutral A) (X : W.G.Cut) {q : ℝ} (hq : 0 
       hA.cap_nonpos _ (mul_nonpos_of_nonneg_of_nonpos hq.le h)]
   · rw [max_eq_left h]
 
-variable {L} [W.Scaled] {R : Rotor W G} [R.Law] [R.HasTapes] [C08.StarTheory.{0}]
+variable {L} [W.Scaled] {R : Rotor W G} [R.Law] [R.HasTapes]
 variable {E : Edges ι (Profile G)}
 
 lemma integrate (h : L.Normal R) (hE : E.Lsc) (i : ι) (w) (z : Z G) :
@@ -150,23 +148,6 @@ private lemma raw_atOne (h : L.Normal R) (hE : E.Lsc) (i : ι) (w) (s : ℝ) :
     raw L E (w + atOne i s) =
       W.cap (leaves L i (verase w i)).obj (opp L E i (verase w i) 1) (w i + s) := by
   rw [integrate_one h hE i, verase_add, verase_atOne, add_zero, Pi.add_apply, atOne_self]
-
-lemma raw_convex (h : L.Normal R) (hE : E.Lsc) (w) (i : ι) :
-    ConvexOn ℝ Set.univ (fun s => raw L E (w + atOne i s)) := by
-  simp_rw [raw_atOne h hE]
-  have hc := (leaves L i (verase w i)).bundle.convexOn_cap (opp L E i (verase w i) 1)
-  refine ⟨convex_univ, fun {x} _ {y} _ {a b} ha hb hab => ?_⟩
-  have he : w i + (a • x + b • y) = a • (w i + x) + b • (w i + y) := by
-    rw [smul_add, smul_add, add_add_add_comm (a • (w i)), ← add_smul, hab, one_smul]
-  dsimp only
-  rw [he]
-  exact hc.2 (Set.mem_univ _) (Set.mem_univ _) ha hb hab
-
-lemma vol_convex (h : L.Normal R) (hE : E.Lsc) (k) (i : ι) :
-    ConvexOn ℝ Set.univ (fun s => vol L E (k + atOne i s)) := by
-  unfold vol
-  simp_rw [add_right_comm k (atOne i _) E.cost]
-  exact raw_convex h hE _ i
 
 /-- Secants bounded by opposite rank. -/
 lemma raw_secant (h : L.Normal R) (hE : E.Lsc) (w) (i : ι) {s : ℝ} (hs : 0 ≤ s) :

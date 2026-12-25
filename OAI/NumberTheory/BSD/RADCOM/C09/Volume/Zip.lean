@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Shrink
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Shrink
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 open Filter
 open scoped Topology Classical
@@ -80,17 +80,22 @@ end Edges
 
 namespace Sky
 
-/-- Numerical estimate by uniform star comparison at a single vertex.
-Actual width there fixed, shifting additions into kernel slots. -/
+/--
+Numerical estimate by uniform star comparison at a single vertex.
+Actual width there fixed, shifting additions into kernel slots.
+-/
 class Zip (S : Sky G a) : Prop where
-  step {ι : Type} [Finite ι] (B : Edges ι Packet) (x : ι) (n : ℕ)
-      {u ε : ℝ} (hu : 0 < u) (hε : 0 < ε) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : Edges ι Packet) (w : ι → ℝ), w x = u →
-      let w' := w - (fun j => (A x j).mass)
-      let m := S.raw (((B+A).erase x).profile G) (verase w' x)
-      S.raw ((B+A).profile G) w ≤
-        S.raw ((B.shrink n + A.away x).profile G) w' +
-        ε * m + C * (u*m - S.raw ((B.away x + A).profile G) w)
+  step
+    {ι : Type} [Finite ι] (B : Edges ι Packet) (x : ι) (n : ℕ) {u ε : ℝ} (hu : 0 < u) (hε : 0 < ε)
+    : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ (A : Edges ι Packet) (w : ι → ℝ),
+          w x = u
+            → let w' := w - (fun j => (A x j).mass)
+              let m := S.raw (((B + A).erase x).profile G) (verase w' x)
+              S.raw ((B + A).profile G) w
+                ≤ S.raw ((B.shrink n + A.away x).profile G) w' + ε * m
+                  + C * (u * m - S.raw ((B.away x + A).profile G) w)
 
 variable (S : Sky G a) [S.Basic]
 
@@ -247,13 +252,14 @@ private lemma zero_aux (r : ι → ℕ) (s : Finset ι)
   filter_upwards [t2.eventually (gt_mem_nhds hgap)] with e he
   exact (hC (A e)).trans_lt he
 
-theorem zip_zeroCenter {κ : Type} [Finite κ]
-    (B : Edges κ Packet) (k : κ → ℝ) (r : κ → ℕ)
-    (A : ℕ → Edges κ Packet) (he : Tendsto (fun n => (A n).err r) atTop (𝓝 0))
-    (hzero : ∀ n i j, (A n i j).q = 0) :
-    Tendsto (fun n => S.v (B + A n) k) atTop (𝓝 (S.v B k)) := by
+theorem zip_zeroCenter
+    {κ : Type} [Finite κ]
+    (B : Edges κ Packet) (k : κ → ℝ)
+    (r : κ → ℕ) (A : ℕ → Edges κ Packet)
+    (he : Tendsto (fun n => (A n).err r) atTop (𝓝 0)) (hzero : ∀ n i j, (A n i j).q = 0)
+    : Tendsto (fun n => S.v (B + A n) k) atTop (𝓝 (S.v B k)) := by
   let := Fintype.ofFinite κ
-  obtain ⟨hd,hc⟩ := (Edges.tendsto_err_iff ..).mp he
+  obtain ⟨hd, hc⟩ := (Edges.tendsto_err_iff ..).mp he
   apply S.zero_aux r Finset.univ B k A _ hc (by simp)
   intro i j
   simpa [p, hzero] using (hd i j).const_mul (Real.sqrt S.C)

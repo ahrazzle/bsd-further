@@ -3,8 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Length
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
@@ -14,8 +12,8 @@ open OAI.NumberTheory.RankCircuits
 open Length
 open scoped TensorProduct
 
-variable {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F]
-  {a b : ℝ}
+variable
+  {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F] {a b : ℝ}
 
 lemma amb_sum (z : Amb p D) :
     ∃ (ι : Type) (_ : Fintype ι) (r : ι → Ainf p) (x : ι → D),
@@ -84,47 +82,9 @@ lemma mem_prodLat {z : Amb p (D × E)} :
       ambMap p (AddMonoidHom.snd D E) z ∈ K :=
   Iff.rfl
 
-lemma prodLat_top : prodLat (⊤ : Lat p D) (⊤ : Lat p E) = ⊤ :=
-  top_unique (fun _ _ => mem_prodLat.mpr ⟨trivial,trivial⟩)
-
 lemma ambMap_add (f g : D →+ E) :
     ambMap p (f + g) = ambMap p f + ambMap p g :=
   LinearMap.baseChange_add f.toIntLinearMap g.toIntLinearMap
-
-section prod
-
-open AddMonoidHom (fst snd inl inr)
-
-def ambPair (x : Amb p D) (y : Amb p E) : Amb p (D × E) :=
-  ambMap p (inl D E) x + ambMap p (inr D E) y
-
-lemma fst_ambPair (x : Amb p D) (y : Amb p E) :
-    ambMap p (fst D E) (ambPair x y) = x := by
-  rw [ambPair, map_add, ← ambMap_comp_apply, ← ambMap_comp_apply,
-    AddMonoidHom.fst_comp_inl, AddMonoidHom.fst_comp_inr, ambMap_id, ambMap_zero]
-  exact add_zero _
-
-lemma snd_ambPair (x : Amb p D) (y : Amb p E) :
-    ambMap p (snd D E) (ambPair x y) = y := by
-  rw [ambPair, map_add, ← ambMap_comp_apply, ← ambMap_comp_apply,
-    AddMonoidHom.snd_comp_inl, AddMonoidHom.snd_comp_inr, ambMap_id, ambMap_zero]
-  exact zero_add _
-
-lemma ambPair_fst_snd (z : Amb p (D × E)) :
-    ambPair (ambMap p (fst D E) z) (ambMap p (snd D E) z) = z := by
-  have e : (inl D E).comp (fst D E) + (inr D E).comp (snd D E) = AddMonoidHom.id _ := by
-    apply AddMonoidHom.ext
-    rintro ⟨x,y⟩
-    exact Prod.ext (add_zero x) (zero_add y)
-  rw [ambPair, ← ambMap_comp_apply, ← ambMap_comp_apply, ← LinearMap.add_apply,
-    ← ambMap_add, e, ambMap_id, LinearMap.id_apply]
-
-lemma ambPair_smul (r : Ainf p) (x : Amb p D) (y : Amb p E) :
-    ambPair (r • x) (r • y) = r • ambPair x y := by
-  rw [ambPair, map_smul, map_smul, ← smul_add]
-  rfl
-
-end prod
 
 /-! ## Shift identities -/
 
@@ -177,37 +137,5 @@ lemma shift_add (L : Lat p D) (ha : Attain p a) (hb : Attain p b) :
 
 lemma shift_sup : shift (L ⊔ L') a = shift L a ⊔ shift L' a :=
   Submodule.map_sup ..
-
-lemma shift_comap_le (K : Lat p E) (f : Amb p D →ₗ[Ainf p] Amb p E) (a : ℝ) :
-    shift (K.comap f) a ≤ (shift K a).comap f := by
-  apply shift_le_iff.mpr
-  intro x hx
-  rw [Submodule.mem_comap, map_smul]
-  exact smul_mem_shift hx
-
-lemma shift_comap (K : Lat p E) (f : Amb p D →ₗ[Ainf p] Amb p E)
-    (hf : Function.Bijective f) (a : ℝ) :
-    shift (K.comap f) a = (shift K a).comap f := by
-  apply le_antisymm (shift_comap_le ..)
-  intro x hx
-  obtain ⟨y,hy,hxy⟩ := mem_shift.mp (show f x ∈ shift K a from hx)
-  obtain ⟨z,rfl⟩ := hf.2 y
-  exact mem_shift.mpr ⟨z,hy,hf.1 (by rw [map_smul, hxy])⟩
-
-lemma shift_prodLat :
-    shift (prodLat L K) a = prodLat (shift L a) (shift K a) := by
-  apply le_antisymm
-  · apply shift_le_iff.mpr
-    intro z hz
-    rw [mem_prodLat] at hz ⊢
-    rw [map_smul, map_smul]
-    exact ⟨smul_mem_shift hz.1, smul_mem_shift hz.2⟩
-  · intro z hz
-    rw [mem_prodLat, mem_shift, mem_shift] at hz
-    obtain ⟨⟨x,hx,ex⟩,⟨y,hy,ey⟩⟩ := hz
-    refine mem_shift.mpr ⟨ambPair x y, ?_, ?_⟩
-    · rw [mem_prodLat, fst_ambPair, snd_ambPair]
-      exact ⟨hx,hy⟩
-    · rw [← ambPair_smul, ex, ey, ambPair_fst_snd]
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

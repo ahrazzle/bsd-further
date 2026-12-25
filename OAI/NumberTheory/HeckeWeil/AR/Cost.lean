@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Solar
@@ -14,8 +15,7 @@ open scoped unitInterval
 
 /-- Geodesic convexity. -/
 def GeoConvex {X : Type*} [Cat X] (g : X → WithTop ℝ) : Prop :=
-  ∀ (x y : X) (t : I), g (chord x y t) ≤
-    ↑(1 - (t : ℝ) : ℝ) * g x + ↑(t : ℝ) * g y
+  ∀ (x y : X) (t : I), g (chord x y t) ≤ ↑(1 - (t : ℝ) : ℝ) * g x + ↑(t : ℝ) * g y
 
 /-- Positive homogeneity, including value 0 at 0. -/
 def ConeHomog {X : Type*} [Cone X] (g : X → WithTop ℝ) : Prop :=
@@ -39,12 +39,10 @@ structure BTCost {X : Type*} [BTCone X] (g : X → WithTop ℝ) : Prop extends C
 section
 variable {X : Type*} [Cat X]
 
-def objective (g : X → WithTop ℝ) (x : X) : WithTop ℝ :=
-  g x + ↑(size x ^ 2 / 2 : ℝ)
+def objective (g : X → WithTop ℝ) (x : X) : WithTop ℝ := g x + ↑(size x ^ 2 / 2 : ℝ)
 
 /-- Harder--Narasimhan minimizer. -/
-def IsHN (g : X → WithTop ℝ) (p : X) : Prop :=
-  ∀ x, objective g p ≤ objective g x
+def IsHN (g : X → WithTop ℝ) (p : X) : Prop := ∀ x, objective g p ≤ objective g x
 
 /-- The minimizer (or zero if there isn't one). -/
 def hn (g : X → WithTop ℝ) : X := by
@@ -54,25 +52,31 @@ def hn (g : X → WithTop ℝ) : X := by
 end
 
 section
-variable {ι : Type*} (ν : ι → ℝ)
-  {X : Type*} [Cone X] {Y : ι → Type*} [∀ i, Cat (Y i)]
+variable
+  {ι : Type*} (ν : ι → ℝ)
+  {X : Type*} [Cone X]
+  {Y : ι → Type*} [∀ i, Cat (Y i)]
   (R : ∀ i, X → Y i) (h : X → WithTop ℝ)
 
 def reward (s : Finset ι) (z : ∀ i, Y i) (f x : X) : ℝ :=
   pair x f + ∑ i ∈ s, ν i * charge (R i) x (z i)
 
 /-- Augmented cost with generic reference f (can be zero). -/
-def aug (s : Finset ι) (z : ∀ i, Y i) (f x : X) : WithTop ℝ :=
-  h x + ↑(-reward ν R s z f x : ℝ)
+def aug (s : Finset ι) (z : ∀ i, Y i) (f x : X) : WithTop ℝ := h x + ↑(- reward ν R s z f x : ℝ)
 
 end
 
-/-- A height on an axial cone and its system of solar maps.
+/--
+A height on an axial cone and its system of solar maps.
 We allow places of weight zero for reuse with smaller weights.
-One such package per register, including entropy registers. -/
-structure GoodHeight {ι : Type*} (ν : ι → ℝ)
-    {X : Type*} [AxialCone X] {Y : ι → Type*} [∀ i, Axial (Y i)]
-    (R : ∀ i, X → Y i) (h : X → WithTop ℝ) : Prop where
+One such package per register, including entropy registers.
+-/
+structure GoodHeight
+    {ι : Type*} (ν : ι → ℝ)
+    {X : Type*} [AxialCone X]
+    {Y : ι → Type*} [∀ i, Axial (Y i)]
+    (R : ∀ i, X → Y i) (h : X → WithTop ℝ)
+    : Prop where
   weights (i) : 0 ≤ ν i
   solar (i) : AxialSolar (R i)
   nonneg (x) : 0 ≤ h x
@@ -82,9 +86,13 @@ structure GoodHeight {ι : Type*} (ν : ι → ℝ)
   aug_convex (s z) : GeoConvex (aug ν R h s z 0)
 
 /-- Adds submodularity and order preservation on rank registers. -/
-structure Arithmetic {ι : Type*} (ν : ι → ℝ)
-    {X : Type*} [BTCone X] {Y : ι → Type*} [∀ i, WBT (Y i)]
-    (R : ∀ i, X → Y i) (h : X → WithTop ℝ) : Prop extends GoodHeight ν R h where
+structure Arithmetic
+    {ι : Type*} (ν : ι → ℝ)
+    {X : Type*} [BTCone X]
+    {Y : ι → Type*} [∀ i, WBT (Y i)]
+    (R : ∀ i, X → Y i) (h : X → WithTop ℝ)
+    : Prop
+    extends GoodHeight ν R h where
   mono (i) : Monotone (R i)
   aug_submod (s z) : Submod (aug ν R h s z 0)
 

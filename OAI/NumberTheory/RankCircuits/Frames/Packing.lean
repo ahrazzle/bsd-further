@@ -1,201 +1,161 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Frames.Minimum
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Group.GeometryOfNumbers
+import Mathlib.Algebra.Module.ZLattice.Basic
 
 /-!
-# Box packing and Minkowski for real frames
+# Minkowski's theorem and lattice point counting for real frames
 -/
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Frames
-open SPD Matrix MeasureTheory
+open SPD Matrix MeasureTheory Module
+open scoped Pointwise
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-
-omit [DecidableEq n] in
-def cube (a b : ℝ) : Set (n → ℝ) := Set.univ.pi fun _ => Set.Ico a b
-
-section
-omit [DecidableEq n]
-
-omit [Fintype n] in
-theorem mem_cube {a b : ℝ} {x : n → ℝ} :
-    x ∈ cube a b ↔ ∀ i, a ≤ x i ∧ x i < b := by simp [cube, Set.mem_pi]
-
-theorem measurable_cube (a b : ℝ) : MeasurableSet (cube (n := n) a b) :=
-  MeasurableSet.univ_pi fun _ => measurableSet_Ico
-
-theorem volume_cube (a b : ℝ) :
-    volume (cube (n := n) a b) = ENNReal.ofReal (b-a) ^ Fintype.card n := by
-  simpa [cube] using (Real.volume_pi_Ico (a := fun _ : n => a) (b := fun _ => b))
-
-omit [Fintype n] in
-theorem mem_unit (x : n → ℝ) (z : n → ℤ) :
-    x - zv z ∈ cube 0 1 ↔ (fun i => ⌊x i⌋) = z := by
-  simp [mem_cube, funext_iff, Int.floor_eq_iff, sub_lt_iff_lt_add', sub_nonneg]
-
-omit [Fintype n] in
-theorem pack_unit_cover (x : n → ℝ) : ∃ z, x - zv z ∈ cube 0 1 :=
-  ⟨_, (mem_unit ..).mpr rfl⟩
-
-theorem volume_le_of_pack {S : Set (n → ℝ)} (hS : MeasurableSet S)
-    (h : ∀ x ∈ S, ∀ y ∈ S, ∀ z, x - y = zv z → z = 0) :
-    volume S ≤ 1 := by
-  let f (z : n → ℤ) := {x | x ∈ S ∧ x - zv z ∈ cube 0 1}
-  let g z := (· + zv z) ⁻¹' f z
-  have cover : S ⊆ ⋃ z, f z := by
-    intro x hx
-    obtain ⟨z,hz⟩ := pack_unit_cover x
-    exact Set.mem_iUnion.mpr ⟨z, hx,hz⟩
-  have disj : Pairwise (Function.onFun Disjoint g) := by
-    intro z w ne
-    apply Set.disjoint_left.mpr
-    intro x hz hw
-    have e := h (x + zv z) hz.1 (x + zv w) hw.1 (z-w) (by simp)
-    exact ne (sub_eq_zero.mp e)
-  have meas (z) : MeasurableSet (g z) :=
-    (hS.inter ((measurable_cube ..).preimage (measurable_id.sub_const _))).preimage
-      (measurable_id.add_const _)
-  calc
-    _ ≤ ∑' z, volume (f z) := (measure_mono cover).trans (measure_iUnion_le _)
-    _ = ∑' z, volume (g z) := tsum_congr fun z => (measure_preimage_add_right ..).symm
-    _ = volume (⋃ z, g z) := (measure_iUnion disj meas).symm
-    _ ≤ volume (cube (n := n) 0 1) := measure_mono (Set.iUnion_subset fun z x hx => by
-      have h' : (x + zv z) - zv z ∈ cube 0 1 := hx.2
-      simpa using h')
-    _ = 1 := by simp [volume_cube]
-end
-
-def box (g : GL n ℝ) (a b : ℝ) := (g.val *ᵥ ·) ⁻¹' cube a b
-
-theorem measurable_box (g : GL n ℝ) (a b : ℝ) : MeasurableSet (box g a b) :=
-  (measurable_cube ..).preimage (by fun_prop)
-
-theorem volume_box (g : GL n ℝ) {a b : ℝ} (h : a ≤ b) :
-    volume (box g a b) = ENNReal.ofReal ((b-a)^Fintype.card n / |g.val.det|) := by
-  change volume ((toLin' g.val) ⁻¹' cube a b) = _
-  rw [← Measure.map_apply _ (measurable_cube ..),
-    Real.map_matrix_volume_pi_eq_smul_volume_pi (GeneralLinearGroup.det_ne_zero g),
-    Measure.smul_apply, volume_cube, smul_eq_mul, div_eq_mul_inv,
-    ENNReal.ofReal_mul (pow_nonneg (sub_nonneg.mpr h) _), ENNReal.ofReal_pow (sub_nonneg.mpr h),
-    abs_inv, mul_comm]
-  fun_prop
 
 /-- Form represented by a frame. -/
 def gram (g : GL n ℝ) : SPD n := (1 : SPD n).pull g
 
-theorem eval_gram (g : GL n ℝ) (x : n → ℝ) :
-    (gram g).eval x = (g.val *ᵥ x) ⬝ᵥ (g.val *ᵥ x) := by simp [gram, eval_pull]
+theorem eval_gram (g : GL n ℝ) (x : n → ℝ) : (gram g).eval x = (g.val *ᵥ x) ⬝ᵥ (g.val *ᵥ x) := by
+  simp [gram, eval_pull]
 
 theorem mat_gram (g : GL n ℝ) : (gram g).mat = g.valᵀ * g.val := by simp [gram, mat_pull]
 
-theorem det_gram (g : GL n ℝ) : (gram g).mat.det = g.val.det^2 := by
-  simp [mat_gram, det_mul, sq]
+theorem det_gram (g : GL n ℝ) : (gram g).mat.det = g.val.det ^ 2 := by simp [mat_gram, det_mul, sq]
 
-theorem pull_gram (g k : GL n ℝ) : (gram g).pull k = gram (g*k) := pull_pull ..
+theorem pull_gram (g k : GL n ℝ) : (gram g).pull k = gram (g * k) := pull_pull ..
 
 theorem inv_gram (g : GL n ℝ) : (gram g)⁻¹ = gram (star g⁻¹) := by
   rw [gram, inv_pull, gram, show (1 : SPD n)⁻¹ = 1 from gl_injective (by simp)]
 
-theorem minkowski [Nonempty n] (p : SPD n) :
-    (minSq p / Fintype.card n) ^ Fintype.card n ≤ p.mat.det := by
-  obtain ⟨g,(rfl : p = gram g)⟩ := exists_pull_one p
+/-- Basis of `ℝⁿ` formed by the columns of a frame `g`. -/
+private def frameBasis (g : GL n ℝ) : Basis n ℝ (n → ℝ) :=
+  (Pi.basisFun ℝ n).map (GeneralLinearGroup.toLin g).toLinearEquiv
+
+/-- Lattice `g(ℤⁿ)` spanned by the columns of `g`. -/
+private abbrev frameLat (g : GL n ℝ) : AddSubgroup (n → ℝ) :=
+  (Submodule.span ℤ (Set.range (frameBasis g))).toAddSubgroup
+
+private theorem frameBasis_apply (g : GL n ℝ) (i : n)
+    : frameBasis g i = g.val *ᵥ Pi.single i 1 := by
+  simp [frameBasis, GeneralLinearGroup.toLin]
+
+private theorem vol_fund (g : GL n ℝ)
+    : volume (ZSpan.fundamentalDomain (frameBasis g)) = ENNReal.ofReal |g.val.det| := by
+  have h : Matrix.of (frameBasis g) = g.valᵀ := by ext i j; simp [frameBasis_apply, mulVec_single]
+  rw [ZSpan.volume_fundamentalDomain, h, det_transpose]
+
+private theorem frameLat_mem (g : GL n ℝ) (x : n → ℝ)
+    : x ∈ frameLat g ↔ ∃ z : n → ℤ, x = g.val *ᵥ zv z := by
+  rw [Submodule.mem_toAddSubgroup, Submodule.mem_span_range_iff_exists_fun]
+  refine exists_congr fun z => ?_
+  have h : ∑ i, z i • frameBasis g i = g.val *ᵥ zv z := by
+    ext i; simp [frameBasis_apply, mulVec_single, mulVec, dotProduct, mul_comm]
+  rw [h, eq_comm]
+
+theorem minkowski [Nonempty n] (p : SPD n)
+    : (minSq p / Fintype.card n) ^ Fintype.card n ≤ p.mat.det := by
+  obtain ⟨g, rfl⟩ := exists_pull_one p
   let c : ℝ := Fintype.card n
   have cp : 0 < c := Nat.cast_pos.mpr Fintype.card_pos
   let t := √(minSq (gram g) / c)
   have tp : 0 < t := Real.sqrt_pos.2 (div_pos (minSq_pos _) cp)
-  have e : t^2 = minSq (gram g) / c := Real.sq_sqrt (div_pos (minSq_pos _) cp).le
-  have v : volume (box g 0 t) ≤ 1 := by
-    apply volume_le_of_pack (measurable_box ..)
-    intro x hx y hy z h
-    by_contra ne
-    have lower := minSq_le (gram g) ne
-    rw [← h, eval_gram, mulVec_sub] at lower
-    apply lower.not_gt
-    calc
-      _ < ∑ _ : n, t^2 := by
-        unfold dotProduct
-        apply Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
-        intro i _
-        have X := mem_cube.mp hx i
-        have Y := mem_cube.mp hy i
-        rw [Pi.sub_apply, ← sq, sq_lt_sq, abs_of_pos tp, abs_lt]
-        constructor <;> linarith
-      _ = _ := by
-        simp [e]; exact mul_div_cancel₀ _ cp.ne'
-  rw [volume_box g tp.le, sub_zero, ENNReal.ofReal_le_one,
-    div_le_one (abs_pos.mpr (GeneralLinearGroup.det_ne_zero _))] at v
-  change (minSq (gram g) / c)^_ ≤ _
-  rw [← e, pow_right_comm, det_gram, ← sq_abs g.val.det]
-  exact pow_le_pow_left₀ (pow_nonneg tp.le _) v _
+  have ht : t ^ 2 = minSq (gram g) / c := Real.sq_sqrt (div_pos (minSq_pos _) cp).le
+  -- Enough to show `t ^ card n ≤ |det g|`; otherwise Minkowski finds a nonzero
+  -- vector of `g(ℤⁿ)` in the open sup-norm ball of radius `t` (volume `(2t) ^ card n`).
+  suffices hdet : t ^ Fintype.card n ≤ |g.val.det| by
+    change (minSq (gram g) / c) ^ Fintype.card n ≤ _
+    rw [← ht, pow_right_comm, ← gram, det_gram, ← sq_abs g.val.det]
+    exact pow_le_pow_left₀ (pow_nonneg tp.le _) hdet 2
+  by_contra! hlt
+  have hvol
+      : volume (ZSpan.fundamentalDomain (frameBasis g)) * 2 ^ finrank ℝ (n → ℝ)
+        < volume (Metric.ball (0 : n → ℝ) t) := by
+    rw [vol_fund, finrank_pi, Real.volume_pi_ball 0 tp, ← ENNReal.ofReal_ofNat 2,
+      ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (abs_nonneg _)]
+    refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr ?_
+    rw [mul_pow, mul_comm (2 ^ _)]
+    exact mul_lt_mul_of_pos_right hlt (by positivity)
+  -- The `ℤ`-span of a basis is a discrete subgroup, hence countable (Mathlib).
+  have : Countable (frameLat g) :=
+    inferInstanceAs (Countable (Submodule.span ℤ (Set.range (frameBasis g))))
+  obtain ⟨x, hx0, hx⟩ :=
+    exists_ne_zero_mem_lattice_of_measure_mul_two_pow_lt_measure
+      (ZSpan.isAddFundamentalDomain' (frameBasis g) volume)
+      (fun _ hy => by simpa using hy)
+      (convex_ball 0 t) hvol
+  obtain ⟨z, hz⟩ := (frameLat_mem g x).mp x.2
+  have hz0 : z ≠ 0 := fun h => hx0 (Subtype.ext (by simp [hz, h]))
+  have hnorm : ‖g.val *ᵥ zv z‖ < t := by simpa [hz] using hx
+  have hsmall : (gram g).eval (zv z) < minSq (gram g) := by
+    rw [eval_gram]
+    exact (dot_le_sup_sq _).trans_lt <|
+      (mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hnorm (norm_nonneg _) two_ne_zero) cp).trans_eq
+        (by rw [ht, mul_div_cancel₀ _ cp.ne'])
+  exact (minSq_le (gram g) hz0).not_gt hsmall
 
-theorem minSq_mul_dual [Nonempty n] (p : SPD n) :
-    minSq p * minSq p⁻¹ ≤ (Fintype.card n : ℝ)^2 := by
+theorem minSq_mul_dual [Nonempty n] (p : SPD n)
+    : minSq p * minSq p⁻¹ ≤ (Fintype.card n : ℝ) ^ 2 := by
   have c : 0 < (Fintype.card n : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-  have h := mul_le_mul (minkowski p) (minkowski p⁻¹)
-    (pow_nonneg (div_nonneg (minSq_pos _).le c.le) _) p.det_pos.le
-  rw [← mul_pow, div_mul_div_comm, ← sq, mat_inv, det_nonsing_inv,
-    Ring.inverse_eq_inv, mul_inv_cancel₀ p.det_pos.ne'] at h
+  have h :=
+    mul_le_mul (minkowski p) (minkowski p⁻¹) (pow_nonneg (div_nonneg (minSq_pos _).le c.le) _)
+      p.det_pos.le
+  rw [← mul_pow, div_mul_div_comm, ← sq, mat_inv, det_nonsing_inv, Ring.inverse_eq_inv,
+      mul_inv_cancel₀ p.det_pos.ne']
+    at h
   rw [← div_le_one (by positivity)]
   by_contra! gt
   exact (one_lt_pow₀ gt (Fintype.card_pos (α := n)).ne').not_ge h
 
-def ballPts (g : GL n ℝ) (R : ℝ) : Set (n → ℤ) :=
-  {z | ‖g.val *ᵥ zv z‖ ≤ R}
+def ballPts (g : GL n ℝ) (R : ℝ) : Set (n → ℤ) := {z | ‖g.val *ᵥ zv z‖ ≤ R}
 
 theorem finite_ballPts (g : GL n ℝ) (R : ℝ) : (ballPts g R).Finite := by
-  refine (finite_z_sublevel (gram g) (Fintype.card n * R^2)).subset ?_
+  refine (finite_z_sublevel (gram g) (Fintype.card n * R ^ 2)).subset ?_
   intro z hz
   change (_ : ℝ) ≤ _
   rw [eval_gram]
-  exact (dot_le_sup_sq _).trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (norm_nonneg _) hz _) (Nat.cast_nonneg _))
+  exact (dot_le_sup_sq _).trans
+    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hz _) (Nat.cast_nonneg _))
 
 open Filter in
-theorem card_ballPts (g : GL n ℝ) : ∀ᶠ R in atTop,
-    (Nat.card (ballPts g R) : ℝ) ≤ (4*R)^Fintype.card n / |g.val.det| := by
-  obtain ⟨K,hK⟩ := (isCompact_closedBall (0 : n → ℝ) 1).bddAbove_image
-    (show ContinuousOn (fun x => ‖g.val *ᵥ x‖) _ by fun_prop)
-  filter_upwards [eventually_gt_atTop K, eventually_ge_atTop 0] with R hR hR0
+theorem card_ballPts (g : GL n ℝ)
+    : ∀ᶠ R in atTop,
+      (Nat.card (ballPts g R) : ℝ) ≤ (4*R)^Fintype.card n / |g.val.det| := by
+  let b := frameBasis g
+  let F := ZSpan.fundamentalDomain b
+  filter_upwards [eventually_ge_atTop (∑ i, ‖b i‖), eventually_ge_atTop 0] with R hR hR0
   let := (finite_ballPts g R).fintype
-  let f (z : ballPts g R) := (· - zv z.val) ⁻¹' cube 0 1
-  have m z : MeasurableSet (f z) := (measurable_cube ..).preimage (by fun_prop)
-  have v z : volume (f z) = 1 := by
-    unfold f
-    simp [sub_eq_add_neg, measure_preimage_add_right, volume_cube]
-  have d : Pairwise (Function.onFun Disjoint f) := by
-    intro z w ne
-    apply Set.disjoint_left.mpr
-    intro x hz hw
-    exact ne (Subtype.ext (((mem_unit x z.val).mp hz).symm.trans ((mem_unit x w.val).mp hw)))
-  have sub : (⋃ z, f z) ⊆ box g (-(2*R)) (2*R) := by
-    apply Set.iUnion_subset
-    intro z x hx
-    have b : ‖g.val *ᵥ (x - zv z.val)‖ ≤ K := by
-      apply hK
-      refine ⟨_, ?_, rfl⟩
-      rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one]
-      intro i
-      have h := mem_cube.mp hx i
-      rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-      exact h.2.le
-    have t : ‖g.val *ᵥ x‖ < 2*R := by
-      rw [← sub_add_cancel x (zv z.val), mulVec_add, two_mul]
-      exact (norm_add_le ..).trans_lt (add_lt_add_of_lt_of_le (b.trans_lt hR) z.property)
-    apply mem_cube.mpr
-    intro i
-    have h := (norm_le_pi_norm _ i).trans_lt t
-    rw [Real.norm_eq_abs, abs_lt] at h
-    exact ⟨h.1.le, h.2⟩
+  -- Translate `F` by each `g z ∈ g(ℤⁿ)` with `‖g z‖ ≤ R`; these are disjoint inside `closedBall 0 (2R)`.
+  let v (z : ballPts g R) : frameLat g := ⟨g.val *ᵥ zv z.val, (frameLat_mem g _).mpr ⟨z.val, rfl⟩⟩
+  let f (z : ballPts g R) := v z +ᵥ F
+  have meas z : NullMeasurableSet (f z) volume :=
+    ((ZSpan.fundamentalDomain_measurableSet b).const_vadd _).nullMeasurableSet
+  have vol z : volume (f z) = ENNReal.ofReal |g.val.det| := by rw [measure_vadd, vol_fund]
+  have inj : Function.Injective v := fun z w eqv => Subtype.ext (zv_injective (by
+    simpa [v, mulVec_mulVec] using congrArg (g⁻¹.val *ᵥ ·) (congrArg Subtype.val eqv)))
+  have disj : Pairwise (Function.onFun (AEDisjoint volume) f) :=
+    (ZSpan.isAddFundamentalDomain' b volume).aedisjoint.comp_of_injective inj
+  have sub : (⋃ z, f z) ⊆ Metric.closedBall (0 : n → ℝ) (2 * R) := by
+    refine Set.iUnion_subset fun z => ?_
+    rintro _ ⟨y, hy, rfl⟩
+    have hy' : ‖y‖ ≤ ∑ i, ‖b i‖ := ZSpan.fract_eq_self.mpr hy ▸ ZSpan.norm_fract_le b y
+    simpa [Metric.mem_closedBall, dist_zero_right, v, two_mul] using
+      (norm_add_le _ _).trans (add_le_add z.property (hy'.trans hR))
   have bound := measure_mono (μ := volume) sub
-  rw [measure_iUnion d m, tsum_fintype, volume_box g (by linarith),
-    show 2*R - -(2*R) = 4*R by ring] at bound
-  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity)]
-  simpa [v, Nat.card_eq_fintype_card] using bound
+  rw [measure_iUnion₀ disj meas, tsum_fintype, Real.volume_pi_closedBall 0 (by linarith),
+      show 2 * (2 * R) = 4 * R by ring]
+    at bound
+  simp only [vol, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at bound
+  have hdet : 0 < |g.val.det| := abs_pos.mpr g.det.ne_zero
+  rw [le_div_iff₀ hdet, ← ENNReal.ofReal_le_ofReal_iff (by positivity),
+    ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast, Nat.card_eq_fintype_card]
+  exact bound
 
 end OAI.NumberTheory.RankCircuits.Frames

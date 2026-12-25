@@ -189,19 +189,6 @@ end Qualitative
 
 variable [W.Coords] [W.RRegular P] {q q' : PacketRF W P E} {f : HMat ℕ → (W.R P).Arr}
 
-lemma mark_iso {T : Tower} [T.BasicLaws] {m m' : MarkMap T (W.R P)} {G D}
-    (h : q.MarkedOn s G D m) (gc : (WallDom.rat s).MarkClosed G) (u : q'.Typed s)
-    (i : q.Iso s q' f) (mu : q'.MarkTyped (.rat s) G m') (e : m.Intertwine (.rat s) G m' f) :
-    q'.MarkedOn s G D m' where
-  laws := i.wall.markLaws e (WallDom.axes_closed ..) gc u.wall mu h.laws
-  cover := i.wall.markCover e gc mu h.cover
-  linear := i.wall.markLinear e gc.zero mu h.linear
-  map_cut a hg hf hv ok B w _ _ :=
-    let av := gc.valid a hg
-    square_le (square (W.gv P (.slot B w)) (i.wall.on a) (i.wall.on av)
-      (h.laws.on a hg hf) (mu.on a hg hf) (e a hg hf))
-      (i.cut_eq a hv ..) (i.cut_eq av hv ..) (h.map_cut a hg hf hv ok ..)
-
 /-! ## Prices -/
 
 lemma Iso.gridCut (i : q.Iso s q' f) (t : q.Typed s)

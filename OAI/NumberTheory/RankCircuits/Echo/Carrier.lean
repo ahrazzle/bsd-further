@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.SQ.Travel
@@ -7,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Echo.Contact
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open NSA HX Growth Square HX.Obj Square.Aperture Square.Curve
 open scoped Square.CastFees HX.Sizes
-set_option synthInstance.maxSize 4096
 
 
 variable {z : Station} {k : Setup z}
@@ -33,8 +32,6 @@ def Filament.cutMap (h : k.Filament v) : CutMap k.space (z.V v) where
 
 theorem Filament.cut (h : k.Filament v) (Z t) :
     (h.cutMap.map Z).cut t = k.source v (Z.cut t) := rfl
-
-variable [Tight]
 
 
 theorem Filament.lossMod (h : k.Filament v) {U} (fixed : k.Fixed U) (m : k.f.Mod (k.debt U)) :
@@ -59,7 +56,6 @@ namespace LongSpan
 variable (h : k.LongSpan v)
 include h
 
-omit [Tight] in
 theorem unit : (z.V v).volumeUnit = z.G.res v := by
   have d := z.dim_V h.1.width
   rw [Obj.volumeUnit_eq _ (by xrtrop), d]
@@ -84,15 +80,19 @@ theorem leak {U V} (u : k.Fixed U) (v' : k.Fixed V) (m : k.f.Mod (k.debt V)) :
   rw [Sub.leak_eq,Sub.leak_eq,sub_div,sub_div]
   trop -triggers only [a,h.upper (u.sup v'),h.dim v' m]
 
-open scoped OAI.NumberTheory.RankCircuits.Foam in
 theorem degree {U} (u : k.Clean C U) :
     k.globalSec.d U / z.G.res k.len ≤ₐ[z.G.res k.f.v]
       (z.sec v).d (k.source v U) / z.G.res v := by
-  foam only [h]
   have pos : 0 < v := by trop
   have tiny : k.f.Tiny v⁻¹ := by trop
   have gap : k.f.v ≼ k.W.v := by trop
-  xtrop -triggers only [pos,tiny,gap,Tight.source_lower u.toRegular h.1.1 (by trop),u.small,h.1.lossMod u.fixed u.mod_debt]
+  have source : ((z.sec v).d (k.source v U) / z.G.res v).val =ₐ[z.G.v]
+      ((z.sec v).d (k.source v U)).val / v := by xrtrop only [h]
+  have bound : (k.globalSec.d U).val / k.len ≤ₐ[k.f.v]
+      ((z.sec v).d (k.source v U)).val / v := by
+    xtrop -triggers only [pos, tiny, gap, Tight.source_lower u.toRegular h.1.1 (by trop),
+      u.small, h.1.lossMod u.fixed u.mod_debt]
+  rtrop only [bound, k.div_len_val (k.globalSec.d U), source]
 
 
 theorem tr (u : k.CleanFlag C Z) :

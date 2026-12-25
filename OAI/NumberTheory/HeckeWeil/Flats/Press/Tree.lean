@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.TaskSpec
 
 /-! Adaptive bit query complexity, on a task's input. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
@@ -12,7 +12,8 @@ open Finset
 namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 
 /-- Input chunks to a job (padded). -/
-@[oom_inline] abbrev Inbox (c : Scale) := c.Size → Bits c.q
+@[oom_inline]
+abbrev Inbox (c : Scale) := c.Size → Bits c.q
 
 /-- Query tree (no size bound). -/
 inductive Tree (c : Scale) (α : Type)

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Arena
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
@@ -76,14 +76,13 @@ theorem recover_mul {l k : L.BLink} {u w : ι → W.G.Cut}
     refine ((hx.cut.len.mul hy.lim).add (hx.lim.mul hy.cut.len)).congr' ?_
     exact (hx.ev.and hy.ev).mono fun _ r => (r.1.deg_mul r.2).symm
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 public theorem eta_n : ∀ᶠ i in U, W.η.ob (H.src i) = W.η.ob (H.n i) :=
   H.ae.mono fun _ h => h.2
 
 
 public theorem Valid.right (ha : a.Valid p c) : (a.right H).Valid p c where
-  neutral := (ha.neutral.and H.termNeutral).mono fun _ r => r.1.mul r.2
   eta := by
     simp only [Arena.right]
     filter_upwards [ha.eta, eta_n H] with i e h
@@ -126,7 +125,7 @@ public theorem Sync.right (ha : a.Valid p c) (h : a.Sync p Φ x y) :
 
 section
 variable {A B J : W.C.Ob} {X Z : W.G.Cut} {hat : Hat W} {s : W.C.Slice}
-omit hp [Pack.Theory.{u}] [UPTheory]
+omit hp [UPTheory]
 
 theorem hat_right (hi : Induces Φ J ρ P hat)
     (x : Φ.Code A X) (y : W.Clear B Z) :

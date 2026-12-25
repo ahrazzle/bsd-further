@@ -2,13 +2,14 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
-public import OAI.NumberTheory.HeckeWeil.T.API
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ice
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Lists
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Basic
 import OAI.NumberTheory.HeckeWeil.T.Width.Basic
-import OAI.NumberTheory.HeckeWeil.T.Core.Fold
+import OAI.NumberTheory.HeckeWeil.Flats.Proof
+import OAI.NumberTheory.HeckeWeil.T.Exact.Exists
 import OAI.NumberTheory.Transcendence.Arith.Place.Padic
-import OAI.NumberTheory.HeckeWeil.T.Exact.Finite
+import OAI.NumberTheory.HeckeWeil.T.Core.Direct
 
 /-!
 # Arithmetic seed
@@ -28,68 +29,15 @@ open scoped Classical OAI.NumberTheory.RankCircuits
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Seed
 
 variable {K : Type} [Field K]
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E]
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 variable {X : Type} [Finite X]
-
-lemma crude {C : Tariff K} (P : Price E C) {s} (hs : Finset.Nonempty s) :
-    Crude P.book s (width s + C.c + s.card * C.c) :=
-  (P.fold hs).crude
-
-/-- HW exact prices are frost. -/
-def ice (H : ExactPrice E K) : Ice E K where
-  val := H.val
-  val_eq_bot := H.val_eq_bot
-  val_tmul := H.val_tmul
-  val_smul L a T := by
-    rw [H.val_smul]
-    congr 1
-    by_cases h : a = 0
-    · simp [h]
-    · rw [Tariff.cold_scalar h, show OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV K a = 1 from ite_eq_right h]
-      simp
-  mono_kernel := by
-    intro X Y _ _ L M T U f hf _ h
-    let A := Matrix.of fun y x => f (x,y)
-    have sw : (M.prod L).Local (L.prod M) Prod.swap := fun _ _ _ g => ⟨g.2,g.1⟩
-    have loc : IsLocal L M A := hf.pull sw
-    rw [show U = mv A T from funext fun y => by simp [mv_apply, A, h, mul_comm]]
-    exact (H.val_mv loc T).trans (add_le_of_nonpos_right (by
-      rw [← Tariff.feeOp]; exact Tariff.cold_feeOp_nonpos _))
-  binary s hs := by
-    let c := (Tariff.cold K).c
-    refine ⟨(width s + c + s.card * c) * Real.log (Nat.card Bool), fun L hL T U => ?_⟩
-    let f : Bool → _ := fun b => if b then T else U
-    rw [show T + U = ∑ b, f b by simp [f]]
-    exact (crude H.toPrice hs).bound hL f (by
-      rintro (_|_); exact le_max_right ..; exact le_max_left ..)
-
-lemma ice_width (H : ExactPrice E K) (s : Finset E) (hs : s.Nonempty) :
-    (ice H).width s = width s := by
-  have g : OAI.NumberTheory.HeckeWeil.T.Split H.book s ((ice H).width s) :=
-    ⟨fun hL _ hd => (ice H).direct hs hL hd⟩
-  apply mul_right_cancel₀ (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne'
-  have e := (g.ghz H.rules (1 : Bool → K)).symm.trans ((H.direct_book.split hs).ghz H.rules 1)
-  simpa [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const] using
-    congrArg (fun x : WithBot ℝ => x.unbotD 0) e
-
-def frost (H : ExactPrice E K) : Frost E K where
-  ice := ice H
-  exact_dist x y := by rw [OAI.NumberTheory.RankCircuits.QPrice.dist_eq, ice_width _ _ (by simp), Width.pair]
-  hom L T r hr := by
-    change (H.val _ _).unbotD 0 = r * (H.val L T).unbotD 0
-    rw [H.hom _ _ hr]
-    cases H.val L T
-    · exact (mul_zero _).symm
-    · rfl
 
 variable [NumberField K]
 
 open NumberField
 
 /-- Use the same finite-place map in the flavor and in its fiber. -/
-def primePlace (p : Nat.Primes) (σ : OAI.NumberTheory.RankCircuits.FinEmb K p) :
-    PPlace K p.val :=
+def primePlace (p : Nat.Primes) (σ : OAI.NumberTheory.RankCircuits.FinEmb K p) : PPlace K p.val :=
   PPlace.ofHom p.val σ
 
 /-- Place of a flavor (cold sent to a dummy). -/
@@ -187,18 +135,18 @@ lemma transfer {s : Finset (Flavor K)} (hs : Team s) (cap : Flavor K → ℝ)
 
 variable {τ : ℝ} {v : Flavor K}
 
-lemma mass_le (hp : 0 < τ) (hv : v ≠ .cold) (k : Coeff (place v))
+lemma mass_le (hp : 0 < τ) (hv : v ≠ .cold)
     (σ₀ : OAI.NumberTheory.RankCircuits.Arch K) {T : X → K} (hT : T ≠ 0) :
-    (k.tariff hp).charge ((k.tariff hp).F (k.emb ∘ T)) ≤
+    (placeTariff (place v) hp).charge ((placeTariff (place v) hp).F T) ≤
       ↑(τ * v.mass (v.emb σ₀ ∘ T)) := by
-  have hf := (k.tariff hp).F_pos (lift_ne k.emb hT)
+  have hf := (placeTariff (place v) hp).F_pos hT
   rw [Tariff.charge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_of_ne_zero hf.ne', OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, WithBot.coe_le_coe]
   refine mul_le_mul_of_nonneg_left (Real.log_le_log hf ?_) hp.le
   let := Fintype.ofFinite X
-  have ha (x : K) : (k.tariff hp).abv (k.emb x) = v.av (v.emb σ₀ x) :=
-    (k.isom x).trans (abv hv σ₀ x)
+  have ha (x : K) : (placeTariff (place v) hp).abv x = v.av (v.emb σ₀ x) :=
+    abv hv σ₀ x
   simp only [Tariff.F, Tariff.magnitude, Function.comp_apply, ha, finsum_eq_sum_of_fintype,
-    show (k.tariff hp).arch ↔ ¬ v.na from inf_iff hv, ite_not]
+    show (placeTariff (place v) hp).arch ↔ ¬ v.na from inf_iff hv, ite_not]
   split
   · exact le_rfl
   · rw [Real.sqrt_le_iff, sq, sum_mul]
@@ -215,40 +163,37 @@ lemma price_val {F : Type} [Field F] {C : Tariff F}
   · exact (hT (P.val_eq_bot.mp h)).elim
   · rfl
 
-lemma pad_le (hp : 0 < τ) {w : Place K} (k : Coeff w) (s : Finset E) :
-    (Tariff.cold K).pad s + ((k.tariff hp).c + (k.tariff hp).c) ≤ postage (dist 0) s τ := by
-  have hc : (k.tariff hp).c ≤ τ := by
-    unfold Tariff.c
-    split
-    · exact half_le_self hp.le
-    · exact hp.le
-  unfold postage Tariff.pad
+lemma pad_le (hp : 0 < τ) (w : Place K) (s : Finset E) :
+    width s + (if w.IsInf then τ else 0) ≤ postage (dist 0) s τ := by
+  unfold postage
   simp_rw [dist_zero_left]
-  rw [Tariff.c_nonarch _ not_false, mul_zero, add_zero, add_zero]
-  nlinarith [Width.le_sum s, mul_nonneg (Nat.cast_nonneg (α := ℝ) s.card) hp.le]
+  split <;> nlinarith [Width.le_sum s, mul_nonneg (Nat.cast_nonneg (α := ℝ) s.card) hp.le]
 
 variable (H : ExactPrice E K)
 
 lemma price_offer {s : Finset E} (hs : s.Nonempty)
     {L : Layout E X} (hL : L.supp ⊆ s)
     {T : X → K} (σ₀ : OAI.NumberTheory.RankCircuits.Arch K) (hp : 0 < τ)
-    (hv : v ≠ .cold) (k : Coeff (place v))
+    (hv : v ≠ .cold)
     (D : Split T) (b : ℝ)
     (h : ∀ i, D.piece i ≠ 0 →
       H.real L (D.piece i) - H.real L T + τ * v.mass (v.emb σ₀ ∘ D.piece i)
         + postage (dist 0) s τ * Real.log (Nat.card D.I) ≤ b) :
-    Anchor.Bid H k hp L T b := by
+    Anchor.Bid H (place v) hp L T b := by
   refine ⟨s, hs, hL, D.I, inferInstance, D.piece, D.total, fun i => ?_⟩
   by_cases hi : D.piece i = 0
   · rw [H.val_eq_bot.mpr hi, WithBot.bot_add]; exact bot_le
   rw [Tariff.mass]
-  refine (add_le_add (price_val H.toPrice L hi).le (mass_le hp hv k σ₀ hi)).trans ?_
+  refine (add_le_add (price_val H.toPrice L hi).le (mass_le hp hv σ₀ hi)).trans ?_
   rw [← WithBot.coe_add, WithBot.coe_le_coe]
-  linarith only [h i hi, mul_le_mul_of_nonneg_right (pad_le hp k s) (split_log_nonneg D)]
+  linarith only [h i hi, mul_le_mul_of_nonneg_right (pad_le hp (place v) s) (split_log_nonneg D)]
 
-lemma lists_of_anchor (k : (w : Place K) → Coeff w) (h : Anchor H) :
-    Lists (dist 0) (ice H) := by
-  intro X _ s hs L hL T hT hint τ hτ σ₀ u hu cap hc
+lemma lists_of_anchor (h : Anchor H)
+    (q : Ice E K) (e : ∀ {X : Type} [Finite X] (L : Layout E X) (T), q.real L T = H.real L T) :
+    Lists (dist 0) q := by
+  intro X _ s hs L hL T hT hint
+  simp only [e]
+  intro τ hτ σ₀ u hu cap hc
   let Δ := fun U => H.real L U - H.real L T
   have hz : Continuous (postage (dist (0:E)) s) := by unfold postage; fun_prop
   have g : ∀ᶠ t in 𝓝[>] τ, ∀ v ∈ u, Offer T Δ t (postage (dist 0) s t) σ₀ v (cap v) :=
@@ -257,15 +202,15 @@ lemma lists_of_anchor (k : (w : Place K) → Coeff w) (h : Anchor H) :
         (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
   obtain ⟨t,offer,ht'⟩ := (g.and (self_mem_nhdsWithin)).exists
   have hp : 0 < t := hτ.trans_lt ht'
-  refine transfer hu cap (fun w => Anchor.Bid H (k w) hp L T) ?_
-    (h.balance k hp L hT hint (u.image place) ?_)
+  refine transfer hu cap (fun w => Anchor.Bid H w hp L T) ?_
+    (h.balance hp L hT hint (u.image place) ?_)
   · intro v hv
     split
     · rename_i hmem
       obtain ⟨D, hD⟩ := offer v hmem
-      exact price_offer H hs hL σ₀ hp hv _ D _ fun i hi => (hD i hi).le
+      exact price_offer H hs hL σ₀ hp hv D _ fun i hi => (hD i hi).le
     · rename_i hi
-      apply price_offer H hs hL σ₀ hp hv _ (.triv T)
+      apply price_offer H hs hL σ₀ hp hv (.triv T)
       intro i _
       cases v with
       | cold => contradiction
@@ -276,16 +221,39 @@ lemma lists_of_anchor (k : (w : Place K) → Coeff w) (h : Anchor H) :
   · intro σ
     exact mem_image.mpr ⟨.arch σ.embedding, hu.1 _, congrArg Place.inf σ.mk_embedding⟩
 
-public theorem done [TargetAPI] : Seed := by
+open OAI.NumberTheory.Transcendence.Schanuel
+open OAI.NumberTheory.ExtendedRiemannHypothesis (trivAV_ultra)
+
+lemma ready [Nontrivial E] : Ready E K := by
+  let := TensorPrice.Laws.hwAssembled
+  obtain ⟨p, hd, hp, h⟩ := anchor_exists K (E := E) (by
+    obtain ⟨u, hu⟩ := OAI.NumberTheory.HeckeWeil.Flats.flat (Module.finrank ℝ E) Module.finrank_pos
+    refine ⟨u.pull (stdOrthonormalBasis ℝ E).repr, ?_⟩
+    funext x y
+    rw [TensorPrice.Price.d_pull, hu]
+    exact LinearIsometryEquiv.dist_map _ _ _)
+  let H := Convert.exactPrice p hd hp
+  let q := Ice.ofPrice ((Convert.quote p).toUnitPrice (trivAV_ultra K))
+  refine ⟨⟨q, ?_, ?_⟩, lists_of_anchor H h q (by intros; rfl)⟩
+  · intro x y
+    change (Convert.quote p).dist x y = _
+    rw [Convert.quote_dist, hd]
+  · intro X _ L T r hr
+    change (H.val _ _).unbotD 0 = r * (H.val L T).unbotD 0
+    rw [H.hom _ _ hr]
+    cases H.val L T
+    · exact (mul_zero _).symm
+    · rfl
+
+public theorem done : Seed := by
   intro K _ _ _ E _ _ _
   have h : Ready (Duet E ℂ) K := by
     have dim : 2 ≤ Module.finrank ℝ (Duet E ℂ) := by
-      rw [(WithLp.linearEquiv 2 ℝ (E × ℂ)).finrank_eq,
-        Module.finrank_prod, Complex.finrank_real_complex]
+      rw [(WithLp.linearEquiv 2 ℝ (E × ℂ)).finrank_eq, Module.finrank_prod,
+        Complex.finrank_real_complex]
       omega
     have : Nontrivial (Duet E ℂ) := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
-    obtain ⟨H,hH⟩ := TargetAPI.anchors K (Duet E ℂ)
-    exact ⟨frost H, lists_of_anchor H Coeff.completed hH⟩
+    exact ready
   exact h.pull (.inl Charts.euclidean)
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Seed

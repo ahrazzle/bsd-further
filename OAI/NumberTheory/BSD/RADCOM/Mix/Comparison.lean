@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Match
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Action
@@ -47,9 +48,9 @@ lemma mult_hom (hb : b.Valid) (hd : d.On b.mark) {m} (hm : Adm d m) :
 theorem exists_comparison [M.Energy] [T.Laws] [Match.Service]
     (sat : W.IsoSat W.place) (hq : b.OK Q) (hr : b.OK R)
     (he : Q.onSet b.mark = R.onSet b.mark)
-    (hem : b.mark = ∅ → Q = R) {ι : Type} (m : ι → LitMult T.E) :
+    (hne : b.mark.Nonempty) {ι : Type} (m : ι → LitMult T.E) :
     Nonempty (M.Comparison b Q R m) := by
-  obtain ⟨f,hf⟩ := M.matchesExists sat hq hr he hem
+  obtain ⟨f,hf⟩ := M.matchesExists sat hq hr he hne
     { ga := Set.range fun x : HMat ℕ × HMat ℕ × ι => M.mult b x.1 x.2.1 (m x.2.2) }
   refine ⟨hq, hr, he, f () Q, fun d => f () (Q-d), ?_, ?_, ?_⟩
   · simpa using hf.specIso () (hq.mem M)

@@ -8,28 +8,29 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
 open AG AG.Space CategoryTheory
 
-variable [CubeLaw] {E : Curve} {A : Type} [CommRing A] [E.Smooth A] {I : OptI A}
-  {ι : Type} {c : ι → Color}
-  {L : Line (E.powX A c)} {W : HMat ι}
+variable
+  {E : Curve} {A : Type} [CommRing A] [E.Smooth A]
+  {I : OptI A} {ι : Type} {c : ι → Color} {L : Line (E.powX A c)} {W : HMat ι}
 
-theorem StrictWidth.pull_nsmul (h : E.StrictWidth I c L W) (n : ℕ) :
-    E.StrictWidth I c (L.pull (n • 𝟙 _)) ((n ^ 2) • W) where
+theorem StrictWidth.pull_nsmul (h : E.StrictWidth I c L W) (n : ℕ)
+    : E.StrictWidth I c (L.pull (n • 𝟙 _)) ((n ^ 2) • W) where
   integral := h.integral.nsmul _
   rigidified := by rw [← Line.pull_comp]; simpa using h.rigidified
   double := by
-    have hd := (Line.ready_sub.mp
-      (E.ready_width_nsmul I h.integral.doubled_four.standard n)).2
+    have hd := (Line.ready_sub.mp (E.ready_width_nsmul I h.integral.doubled_four.standard n)).2
     rw [smul_comm, Line.pic_pull, ← h.double, Line.pic_pull, ← comp_pic, Hom.comp_nsmul,
-      Category.comp_id] at hd
+        Category.comp_id]
+      at hd
     rwa [← Line.pull_comp, Hom.comp_nsmul, Category.comp_id, Line.pic_pull, smul_comm n]
 
 /-- Pull to the preferred width representative along any even multiple. -/
-theorem StrictWidth.ready_nsmul (h : E.StrictWidth I c L W) {n : ℕ} (hn : 2 ∣ n) :
-    (E.width I c ((n ^ 2) • W) - L.pull (n • 𝟙 _)).Ready 0 := by
+theorem StrictWidth.ready_nsmul (h : E.StrictWidth I c L W) {n : ℕ} (hn : 2 ∣ n)
+    : (E.width I c ((n ^ 2) • W) - L.pull (n • 𝟙 _)).Ready 0 := by
   obtain ⟨m, rfl⟩ := hn
   have r := (h.pull_nsmul m).ready
-  rw [← Line.pull_comp, Hom.comp_nsmul, Category.comp_id, smul_comm m,
-      ← mul_smul (2:ℕ), ← mul_smul (4:ℕ)] at r
+  rw [← Line.pull_comp, Hom.comp_nsmul, Category.comp_id, smul_comm m, ← mul_smul (2 : ℕ),
+      ← mul_smul (4 : ℕ)]
+    at r
   rw [mul_pow]
   exact r
 

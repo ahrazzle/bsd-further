@@ -14,7 +14,6 @@ open OAI.NumberTheory.RankCircuits
 open DeskTheory DeskTheory.Proof
 open Flow (Test Read Ctx)
 open Filter
-open scoped Topology NumberField
 
 namespace Env
 variable {E : Env}
@@ -22,7 +21,7 @@ variable {E : Env}
 open Function
 
 /-- Reindex a station to a color. -/
-structure Code (E : Env) {A : Type} (d : Station E.C A) where
+structure Code (E : Env) {A : Type} (d : XStation E.C A) where
   color : E.Color
   read : color.Sym ≃ A
   back : color.st.Ω ≃ d.Ω
@@ -33,7 +32,7 @@ lemma succ_code (X : Type) [Finite X] [Nonempty X] : ∃ n, Nonempty (Fin (n+1) 
   exact ⟨_, ⟨(Fintype.equivFinOfCardEq
     (Nat.succ_pred_eq_of_pos (Fintype.card_pos (α := X))).symm).symm⟩⟩
 
-def code (E : Env) {A : Type} (d : Station E.C A) : E.Code d :=
+def code (E : Env) {A : Type} (d : XStation E.C A) : E.Code d :=
   Classical.choice (by
     have := d.finite
     have := d.nonempty
@@ -43,12 +42,12 @@ def code (E : Env) {A : Type} (d : Station E.C A) : E.Code d :=
     exact ⟨⟨⟨n,h,_,i.ready d.ready⟩,read,back,i⟩⟩)
 
 /-- Root request (issued by number); names distinct via `Seat.root`. -/
-@[ext] structure Seat (E : Env) {A : Type} (d : Station E.C A) where
+@[ext] structure Seat (E : Env) {A : Type} (d : XStation E.C A) where
   index : ℕ
 
 namespace Seat
 
-variable {A : Type} {d : Station E.C A} (x : E.Seat d)
+variable {A : Type} {d : XStation E.C A} (x : E.Seat d)
 
 def root : E.Root := ⟨(E.code d).color,x.index⟩
 
@@ -115,13 +114,13 @@ theorem Perm.exists_map_avoiding {ι : Type*} [Finite ι] (s : Finset E.Root)
 
 /-- Request a family of ordinary desks. -/
 @[ext]
-structure Batch (E : Env) {I : Type} {α : I → Type} (d : (i : I) → Station E.C (α i)) where
+structure Batch (E : Env) {I : Type} {α : I → Type} (d : (i : I) → XStation E.C (α i)) where
   seat (i) : E.Seat (d i)
   inj : Injective (fun i => (seat i).root)
 
 namespace Batch
 
-variable {I : Type} {α : I → Type} {d : (i : I) → Station E.C (α i)}
+variable {I : Type} {α : I → Type} {d : (i : I) → XStation E.C (α i)}
   (x : E.Batch d)
 
 def root (i : I) : E.Root := (x.seat i).root
@@ -142,7 +141,7 @@ lemma on_roots : On x.roots x.sym :=
 lemma uses : Uses (Chart.roots x.roots) x.sym :=
   Uses.pi fun i => (x.seat i).uses (Chart.mem_roots.mpr (x.mem i))
 
-lemma exists_fresh (d : (i : I) → Station E.C (α i)) (s : Finset E.Root) :
+lemma exists_fresh (d : (i : I) → XStation E.C (α i)) (s : Finset E.Root) :
     ∃ y : E.Batch d, Disjoint s y.roots := by
   let m := s.sup Root.index
   let := Fintype.ofFinite I

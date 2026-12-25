@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Ash
@@ -9,11 +10,8 @@ namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
-
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -42,7 +40,7 @@ theorem strike_pick {I : NSA.Obj.{0}} [Testable I] (W : I → Core z) (R : I →
     (((ha i).mono subset_union_left).mono subset_union_right).ceil ht,
     ((((hc i).mono subset_union_right).mono subset_union_right).mono subset_union_right).ceil ht]
 
-variable [SQ.Soundness] [SQ.VFSweep]
+variable [SQ.VFSweep]
 
 theorem fire {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z) (lx : Legal X) :
     ∃ Z : I → Core z, Legal Z ∧ ∀ j, Sleet (X j) → Fired (X j) (Z j) := by
@@ -53,8 +51,6 @@ theorem fire {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z) (lx : Legal X) :
   refine ⟨fun j => (W j).round (u j),by legal, fun j x => ?_⟩
   obtain ⟨_,q⟩ := r j x (fun _ => y j)
   exact ⟨_,_,_,_,_,q,_,k j,rfl⟩
-
-variable [SQ.Tight]
 
 theorem fuse {t} (l : Low s) (m : Low t) (x : Sleet X)
     {F F'} (f : Frost s X F) (f' : Frost t X F') :
@@ -77,6 +73,6 @@ theorem Fired.forecast (h : Fired X Z) {o : Output z} (l : Low s)
   obtain ⟨p,_,_,_,_,r,u,_,rfl⟩ := h
   obtain ⟨W,c,a,b⟩ := fuse l (p.low false) k.sleet y' (r.frost false)
   have e := k.glue c (p.low false) (r.ash u false) b
-  exact y'.forecast k.sleet (ash_forward l e port a)
+  exact ⟨_, y'.box, (ash_forward l e port a).eq (mist_G z), fun _ t => y'.optimal k.sleet t⟩
 
 end OAI.NumberTheory.RankCircuits.VF.Forge

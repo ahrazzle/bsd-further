@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Tally.Focus
 public import OAI.NumberTheory.RankCircuits.Tally.Atom
-public import Mathlib.Order.Filter.Defs
 
 public meta section
 
@@ -14,51 +14,32 @@ open Parser.Tactic (optConfig location)
 /-- Pull occurrences of a linear sum (optionally specify `[op]`)
 out of a goal `R lhs rhs`. Leaves a goal `∀ i, R ...` (`+ae`: along,
 `+full`: along second variant).
-Options `+right` for products, `+swap` for Fubini,
-`+prob` to assume probability, `+normalize` divide constants by mass,
+Options `+swap` for Fubini, `+prob` to assume probability,
 `+side` to return side conditions. -/
 scoped syntax (name := focusTac) &"focus_sum" optConfig (ppSpace "[" term "]")? : tactic
 
 /-- In goal or hypotheses `R lhs rhs` over a field, push linear sums inward.
-Options `+square`, `-sort`, `-expand`, `-nested`, `+prob` to assume probability,
+Options `+square`, `+prob` to assume probability,
 `+side` to return side conditions. -/
 scoped syntax (name := atomTac) &"atom_sum" optConfig (location)? : tactic
-
-/-- `summed[op] h`: lift a proof `∀ i, R ...` to the corresponding `R`
-between sums (linear operator `op`). Also accepts membership or eventually
-if supported by `Ascend`. -/
-scoped syntax:max (name := summedTerm) "summed[" term "] " term:max : term
 
 /-- `atomized% h`: push sums as `atom_sum` in a proof of `R lhs rhs`. -/
 scoped syntax:max (name := atomTerm) "atomized% " term:max : term
 
-/-- `pulled[op] x`: proof of `x = op ...` by pulling out the sum, as `focus_sum`. -/
-scoped syntax:max (name := pulledTerm) "pulled[" term "] " term:max : term
-
-/-- Single side-goal tactic extension point. Default: assumption. -/
-scoped syntax (name := singleTac) &"tally_side" : tactic
-
-/-- Batched side-goals tactic. Defaults to `tally_side` on each. -/
+/-- Batched side-goals tactic. Defaults to `assumption` on each. -/
 scoped syntax (name := batchTac) &"tally_batch" : tactic
 
 declare_config_elab elabConfig Engine.Config
 
 namespace Engine
 
-@[tactic singleTac]
-def singleFallback : Tactic := fun _ =>
-  liftMetaTactic fun g => g.withContext do
-    if ← withReducibleAndInstances <| g.assumptionCore then return []
-    throwError "failed tally side condition (`+side` to expose):{indentExpr (← g.getType)}"
-
 def solveSingles : TacticM Unit := do
-  let tac ← `(tactic| tally_side)
-  let mut out := #[]
   for g in ← getUnsolvedGoals do
     unless ← g.isAssigned do
-      for g' in ← evalTacticAt tac g do
-        out := out.push g'
-  setGoals out.toList
+      g.withContext do
+        unless ← withReducibleAndInstances <| g.assumptionCore do
+          throwError "failed tally side condition (`+side` to expose):{indentExpr (← g.getType)}"
+  setGoals []
 
 @[tactic batchTac]
 def batchFallback : Tactic := fun _ => solveSingles
@@ -83,14 +64,10 @@ structure Rel where
   lhs : Expr
   rhs : Expr
 
-def asRel? (p : Expr) : MetaM (Option Rel) := do
-  let .app (.app R lhs) rhs ← head p | return none
-  return some { R, lhs, rhs }
-
 def Rel.parse (p : Expr) : MetaM Rel := do
-  let some r ← asRel? (← settled p) |
+  let .app (.app R lhs) rhs ← head (← settled p) |
     throwError "tally expected a binary relation:{indentExpr p}"
-  return r
+  return { R, lhs, rhs }
 
 def Rel.expect (r : Rel) (s : Scalars) : MetaM Unit := do
   unless ← hasType r.R s.relType do
@@ -108,12 +85,9 @@ def completeTerm (stx : Syntax) : TermElabM Expr :=
     let e ← Term.withSynthesize <| Term.elabTerm stx none
     settled e
 
-def elabOp (stx : Syntax) (s : Scalars) (i? : Option Expr := none) : TermElabM Expr :=
+def elabOp (stx : Syntax) (s : Scalars) : TermElabM Expr :=
   Term.withoutErrToSorry do
-    let i ←
-      match i? with
-      | some i => pure i
-      | none => mkFreshExprMVar (mkSort (← mkFreshLevelMVar))
+    let i ← mkFreshExprMVar (mkSort (← mkFreshLevelMVar))
     let op ← Term.withSynthesize <| Term.elabTermEnsuringType stx (some (opType s.K i))
     discard <| settled i
     settled op
@@ -216,59 +190,6 @@ def elabAtomTerm : Term.TermElab
     let (w,sides) ← run (← r.getScalars) {} (rewriteRelation r)
     solveSides sides
     return w.castProof h
-  | _, _ => throwUnsupportedSyntax
-
-@[term_elab pulledTerm]
-def elabPulled : Term.TermElab
-  | `(pulled[$op] $e), _ => do
-    let x ← completeTerm e
-    let s ← Scalars.load (← inferType x)
-    let o ← elabOp op s
-    let (p,sides) ← run s {} do
-      let t ← loadOp o
-      let w := t.eq (← pull t x)
-      return mkApp4 (mkConst ``Eq.symm [s.u.succ]) s.K w.start x (w.proof s)
-    solveSides sides
-    return p
-  | _, _ => throwUnsupportedSyntax
-
-/-- Read enough of a pointwise theorem to determine indexing type and
-pointwise relation, and flag to try `Along`. `lhs` and `rhs` of relation
-are bodies (open in the index). -/
-def parsePremise? (p : Expr) : MetaM (Option (Expr × Rel × Bool)) := do
-  let p ← head p
-  if p.isAppOfArity ``Filter.Eventually 3 then
-    let some r ← asRel? (mkApp (p.getArg! 1) (.bvar 0)) | return none
-    return some (p.getArg! 0, r, true)
-  if let .forallE _ i b _ := p then
-    if let .forallE _ _ b' _ ← head b then
-      if b'.hasLooseBVar 0 then return none
-      let some r ← asRel? (b'.lowerLooseBVars 1 1) | return none
-      return some (i,r,true)
-    let some r ← asRel? b | return none
-    return some (i,r,false)
-  return none
-
-@[term_elab summedTerm]
-def elabSummed : Term.TermElab
-  | `(summed[$op] $p), _ => do
-    let h ← completeTerm p
-    let type ← settled (← inferType h)
-    let some (i,r,along) ← parsePremise? type |
-      throwError "summed: expected pointwise relation proof, got{indentExpr type}"
-    if r.R.hasLooseBVars then throwError "relation depends on index"
-    let s ← r.getScalars
-    let o ← elabOp op s (some i)
-    let full := if (← head type).isAppOf ``Filter.Eventually then none else some false
-    let (imp,sides) ← run s {} do
-      let t ← loadOp o
-      unless ← withTransparency .default <| isDefEq i t.i do
-        throwError "summed: operator index mismatch"
-      ascend t r.R (← t.selfCert r.lhs) (← t.selfCert r.rhs) along full
-    unless ← withTransparency .default <| isDefEq type imp.premise do
-      throwError "summed: expected proof of{indentExpr imp.premise}\ngot{indentExpr type}"
-    solveSides sides
-    return mkExpectedPropHint (mkApp imp.rule h) imp.conclusion
   | _, _ => throwUnsupportedSyntax
 
 end Engine

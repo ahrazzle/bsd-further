@@ -8,11 +8,8 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Boot
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square NSA Growth HX
-
-set_option synthInstance.maxSize 4096
 
 section Relabel
 variable {G : Scale} {K : Sig G} {P P' : NSA.Obj.{0}}
@@ -62,7 +59,6 @@ end Relabel
 
 namespace Playhouse
 variable (z : Playhouse) (v : View)
-open FQ
 
 @[internal] def label (p : HPrime) : (z.input v).P := ★(p)
 
@@ -116,7 +112,6 @@ abbrev pairing :
     exact (z.fuel v).compiler.reduce g (z.label v ∘ p) ig la (by unfold Function.comp; legal) fast
 
 -- Test inference and automation after unpacking.
-
 theorem δ : (z.gauge v).δ = v.level.res ((ScaleSeq.Ej 15)⁻¹) := by
   change (z.fuel v).δ = (z.input v).G.res _
   rw [(z.fuel v).δ_eq, (z.input v).d_eq, (z.coin v).1]

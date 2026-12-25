@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Reef.Two
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Reef
 open NSA Growth Tally
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
@@ -133,6 +132,7 @@ variable {a b : I → V.Sub} {la : Legal a} {lb : Legal b}
 
 theorem emit_mono (h : ∀ i, a i ≤ b i) : emit m a la ≤ emit m b lb :=
   mono ⟨a,la⟩ ⟨b,lb⟩ h
+
 
 instance : IsModularLattice (QF × OrderDual QF) :=
   ⟨fun y _ h => ⟨IsModularLattice.sup_inf_le_assoc_of_le y.1 h.1,

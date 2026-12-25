@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Pivot
@@ -66,8 +67,7 @@ private lemma size_score {d : ℕ} (h : 0 < d) :
   have : ¬ d ∣ n := fun ⟨_,e⟩ ↦ hn ⟨_,e.symm⟩
   simp [pushCoeff,this]
 
-def Refrain (p : ℕ) (a o : ℂ) :=
-  ∀ n, E.coeff (p*n) = a*E.coeff n - o*pushCoeff p E.coeff n
+def Refrain (p : ℕ) (a o : ℂ) := ∀ n, E.coeff (p * n) = a * E.coeff n - o * pushCoeff p E.coeff n
 
 omit [Fact p.Prime] in
 lemma bar_refrain {a o} (h : E.Refrain p a o) :

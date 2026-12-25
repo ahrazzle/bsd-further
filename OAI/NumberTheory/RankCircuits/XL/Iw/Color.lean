@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Gen
@@ -25,19 +26,15 @@ variable (R : Type) [CommRing R]
 /-- Linear expansion along three chosen nilpotents and the identity. -/
 def lin : (Fin 4 → R) →ₗ[R] (Fin 4 → R) where
   toFun v := ![v 2 + v 3, v 0 + v 2, v 1 - v 2, v 3 - v 2]
-  map_add' x y := by
-    ext i; fin_cases i <;> simp <;> ring
-  map_smul' a x := by
-    ext i; fin_cases i <;> simp <;> ring
+  map_add' x y := by ext i; fin_cases i <;> simp <;> ring
+  map_smul' a x := by ext i; fin_cases i <;> simp <;> ring
 
 def unlin (h : R) : (Fin 4 → R) →ₗ[R] (Fin 4 → R) where
   toFun v :=
     let t := h * (v 0 - v 3)
     ![v 1 - t, v 2 + t, t, v 3 + t]
-  map_add' x y := by
-    ext i; fin_cases i <;> simp <;> ring
-  map_smul' a x := by
-    ext i; fin_cases i <;> simp <;> ring
+  map_add' x y := by ext i; fin_cases i <;> simp <;> ring
+  map_smul' a x := by ext i; fin_cases i <;> simp <;> ring
 
 lemma unlin_lin (h : R) (e : 2*h = 1) (v) : unlin R h (lin R v) = v := by
   have : h * (v 2 + v 3 - (v 3 - v 2)) = v 2 := by linear_combination (v 2) * e
@@ -58,18 +55,17 @@ def corr (q : R) (v : Fin 4 → R) : Fin 4 → R :=
   let z := v 2
   let s := v 3
   let m := y * z
-  let c := y - z + q*m
-  let d := -z + q*m
-  let a := z + q*(x * c)
-  let b := x + z + q*(x * d)
+  let c := y - z + q * m
+  let d := -z + q * m
+  let a := z + q * (x * c)
+  let b := x + z + q * (x * d)
   ![x * c + s * a, x * d + s * b, m + s * c, m + s * d]
 
 lemma map_corr {S : Type} [CommRing S] (f : R →+* S) (q) (v) (i) :
     f (corr R q v i) = corr S (f q) (f ∘ v) i := by
   fin_cases i <;> simp [corr]
 
-def tint (q : R) (v : Fin 4 → R) : Fin 4 → R :=
-  lin R v + q • corr R q v
+def tint (q : R) (v : Fin 4 → R) : Fin 4 → R := lin R v + q • corr R q v
 
 lemma map_tint {S : Type} [CommRing S] (f : R →+* S) (q) (v) (i) :
     f (tint R q v i) = tint S (f q) (f ∘ v) i := by
@@ -80,7 +76,6 @@ end
 local notation "O" => ℤ_[p]
 local notation "q" => ((p.val : O) ^ 2)
 
-set_option maxHeartbeats 400000 in
 lemma entries_prism (v) :
     entries (prism p v) = entries 1 + q • tint O q v := by
   funext i; fin_cases i <;>
@@ -88,7 +83,6 @@ lemma entries_prism (v) :
 
 lemma half_exists (hp : 3 ≤ p.val) : ∃ h : O, 2 * h = 1 := by
   have u : IsUnit (2 : O) := by
-    norm_cast
     simpa using (padic_isUnit_natCast p 2).mpr (Nat.not_dvd_of_pos_of_lt (by decide) hp)
   exact u.exists_right_inv
 

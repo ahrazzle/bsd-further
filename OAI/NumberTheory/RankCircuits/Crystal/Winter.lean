@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Frost
 public import OAI.NumberTheory.RankCircuits.Crystal.Burst
@@ -21,21 +22,23 @@ local notation "G" => Grid J.d
 structure Winter where
   σ : ℂ ≃+* ℂ
   tr : ℤ
-  hasse : tr^2 + 1 ≤ 4*(r.q.val : ℤ)
+  hasse : tr ^ 2 + 1 ≤ 4 * (r.q.val : ℤ)
   frost : r.Frost σ
-  char : ∀ P ∈ J.full,
-    r.Deep (tr • E.auto σ P - r.q.val • P - E.auto σ (E.auto σ P))
-  kummer : ∀ i j : ℤ,
-    let d := (i^2+tr*i*j+r.q.val*j^2).toNat
-    ∃ A B : Polynomial ℂ, A.natDegree ≤ d ∧ B.natDegree ≤ d ∧
-      (∀ k, v (A.coeff k) ≤ 1) ∧ (∀ k, v (B.coeff k) ≤ 1) ∧
-      ∀ P ∈ grid J.fullN, P ≠ 0 → ∀ Q, Q = i • P + j • E.auto σ P → Q ≠ 0 →
-        r.p.Tight 0 (B.eval (E.T.x P)) ∧
-          r.p.Same 16 (B.eval (E.T.x P) * E.T.x Q) (A.eval (E.T.x P))
+  char : ∀ P ∈ J.full, r.Deep (tr • E.auto σ P - r.q.val • P - E.auto σ (E.auto σ P))
+  kummer
+    : ∀ i j : ℤ,
+      let d := (i ^ 2 + tr * i * j + r.q.val * j ^ 2).toNat
+      ∃ A B : Polynomial ℂ,
+        A.natDegree ≤ d ∧ B.natDegree ≤ d ∧ (∀ k, v (A.coeff k) ≤ 1) ∧ (∀ k, v (B.coeff k) ≤ 1)
+          ∧ ∀ P ∈ grid J.fullN,
+            P ≠ 0
+              → ∀ Q,
+                Q = i • P + j • E.auto σ P → Q ≠ 0
+                  → r.p.Tight 0 (B.eval (E.T.x P))
+                    ∧ r.p.Same 16 (B.eval (E.T.x P) * E.T.x Q) (A.eval (E.T.x P))
 
 namespace Winter
 variable {r} (w : Winter r)
-open scoped SumMist
 
 abbrev b : Burst where
   q := r.q.val
@@ -43,11 +46,9 @@ abbrev b : Burst where
   hasse := w.hasse
 
 abbrev F := E.auto w.σ
-def vert (y : Pt) :=
-  w.tr • w.F y - r.q.val • y - w.F (w.F y)
+def vert (y : Pt) := w.tr • w.F y - r.q.val • y - w.F (w.F y)
 
-def raw (α : w.b.Order) : Pt →+ Pt :=
-  α.re • AddMonoidHom.id Pt + α.im • w.F.toAddMonoidHom
+def raw (α : w.b.Order) : Pt →+ Pt := α.re • AddMonoidHom.id Pt + α.im • w.F.toAddMonoidHom
 
 lemma raw_eq (α : w.b.Order) (P) :
     w.raw α P = α.re • P + α.im • w.F P := rfl
@@ -87,11 +88,15 @@ def level {n} (dvd : n ∣ J.fullN) : w.b.Order →+* Module.End ℤ (Grid n) wh
     map_add' t u := Subtype.ext (map_add (w.raw _) t.val u.val)
     map_smul' i t := Subtype.ext (map_zsmul (w.raw _) i t.val)
   }
-  map_one' := LinearMap.ext fun t => Subtype.ext (show w.raw 1 t = t by simp [raw_eq,QuadraticAlgebra.re_one,QuadraticAlgebra.im_one])
+  map_one' :=
+    LinearMap.ext fun t =>
+      Subtype.ext (show w.raw 1 t = t by
+        simp [raw_eq, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one])
   map_zero' := LinearMap.ext fun t => Subtype.ext (show w.raw 0 t = 0 by simp [raw_eq])
   map_mul' α β := LinearMap.ext fun t => Subtype.ext (w.raw_mul _ _ (grid_mono dvd t.property))
-  map_add' α β := LinearMap.ext fun t => Subtype.ext
-    (show w.raw (α+β) t = w.raw α t + w.raw β t by simp [raw_eq,add_smul]; abel)
+  map_add' α β :=
+    LinearMap.ext fun t =>
+      Subtype.ext (show w.raw (α + β) t = w.raw α t + w.raw β t by simp [raw_eq, add_smul]; abel)
 
 abbrev action := w.level (J.d_dvd.trans J.main_dvd)
 

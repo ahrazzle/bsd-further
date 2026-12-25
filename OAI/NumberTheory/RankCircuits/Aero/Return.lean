@@ -9,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.Aero.Gate
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
-open scoped Classical
 
 open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
-
 
 namespace Inner
 
@@ -29,7 +26,6 @@ lemma width_bounded (s : Finset S.Site) :
   have a := (p.good.step (h 0)).add (tendsto_finsetSum s fun q _ => p.good.step (h q))
   filter_upwards [a.eventually_lt_const (lt_add_one _)] with i hi
   exact (i.price.width_le_star 0 s).trans hi.le
-
 
 lemma bins_small :
     Tendsto (fun n : ℕ => Real.log (Fintype.card (Bin n)) / n) atTop (𝓝 0) := by
@@ -46,11 +42,9 @@ lemma bins_small :
   rw [Real.log_mul (by positivity) (by positivity)]
   field_simp
 
-
 variable [Finite α]
 
-def reserve (z : Sensor K α) :=
-  shadow M z - (2*z.size * Real.log 2 + d.tollLoss z)
+def reserve (z : Sensor K α) := shadow M z - (2 * z.size * Real.log 2 + d.tollLoss z)
 
 lemma surplus_limit (hz : 0 ≤ z.size) (p : d.Rep S) :
     Tendsto (fun i => d.surplus i M z) p.f (𝓝 (d.reserve M z)) := by
@@ -64,12 +58,10 @@ lemma surplus_limit (hz : 0 ≤ z.size) (p : d.Rep S) :
     Real.log_mul (by norm_num) (reach_pos _).ne', show (half z).size = z.size from rfl]
   ring
 
-
 /-- Block returnable at sublinear loss. -/
 def Returns (x : Config S K α) : Prop :=
   ∀ᶠ s in atTop, ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ p : d.Rep S, ∀ᶠ i in p.f,
     Hunt s (repeatBy (Fin n) (d.raw i x)) (boxes (d.market i) d.σ M n i.t x) (n * ε)
-
 
 variable [Nonempty α]
 
@@ -96,11 +88,9 @@ lemma returns_sensor (hz : 0 ≤ z.size) (hr : 0 < d.reserve M z) :
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right w (Real.log_natCast_nonneg _)) hb
   · linear_combination g.le
 
-
 def flat (r : ℝ) : Mesh where
   gap _ _ := max 1 r
   pos _ _ := lt_max_of_lt_left zero_lt_one
-
 
 omit [Nonempty α] in
 lemma reserve_eventually (hz : 0 < z.size) :
@@ -110,11 +100,8 @@ lemma reserve_eventually (hz : 0 < z.size) :
   rw [reserve,sub_pos,shadow,lt_div_iff₀ zero_lt_two,← div_lt_iff₀ hz,← div_lt_iff₀ z.band.pos]
   exact lt_max_of_lt_right hr
 
-
-def ratio (b : Band) (m : ℝ) :=
-  Real.log 2 + Real.log ((m*b.a+b.b)/(b.a+b.b))
+def ratio (b : Band) (m : ℝ) := Real.log 2 + Real.log ((m * b.a + b.b) / (b.a + b.b))
 end Inner
-
 
 /-- Standard cold return mesh. -/
 def standard : Mesh where
@@ -128,7 +115,6 @@ variable (d : Inner K L) (i : d.State S) (M : Mesh) {z : Sensor K α}
 variable [Finite α] (hk : d.k = 0)
 
 include hk
-
 
 lemma reserve_standard (hz : 0 < z.size) :
     0 < d.reserve standard z := by

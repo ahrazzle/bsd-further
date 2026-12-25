@@ -17,19 +17,17 @@ open OAI.NumberTheory.HeckeWeil AR G C02
 
 variable {c : Loom} {X Y Z : Shape c} {a b d : c.g.G}
 
-abbrev Tiling (W : Web c.S.F) [Lat W] (X : Shape c) :=
-  (a : c.g.G) → Tile W (c.g.R a) (X.Slot a)
+abbrev Tiling (W : Web c.S.F) [Lat W] (X : Shape c) := (a : c.g.G) → Tile W (c.g.R a) (X.Slot a)
 
 namespace Tiling
 
 variable {W : Web c.S.F} [Lat W] [Blocks W]
 
 /-- `z` has all product components. -/
-def Made (x : Tiling W X) (y : Tiling W Y) (z : Tiling W (X*Y)) :=
+def Made (x : Tiling W X) (y : Tiling W Y) (z : Tiling W (X * Y)) :=
   ∀ ⦃a b d⦄ (h : a * b = d), Tile.Part (X.cat Y h) (Tile.tensor (c.g.zip h) (x a) (y b)) (z d)
 
-variable [Polished W]
-  {x : Tiling W X} {y : Tiling W Y}
+variable [Polished W] {x : Tiling W X} {y : Tiling W Y}
 
 lemma Made.unique {z z' : Tiling W (X*Y)} (h : Made x y z) (k : Made x y z') :
     z = z' := by
@@ -104,8 +102,7 @@ lemma slide_mono {z : Tiling W (X*Y)} {y' : Tiling W Y} {z' : Tiling W (X*Y)}
 
 end Tiling
 
-abbrev Palette (X : Shape c) :=
-  (a : c.g.G) → Dye c.S (c.g.R a) (X.Slot a)
+abbrev Palette (X : Shape c) := (a : c.g.G) → Dye c.S (c.g.R a) (X.Slot a)
 
 namespace Palette
 
@@ -114,8 +111,8 @@ def layer (x : Palette X) (v : c.P) : Tiling (c.S.Y v) X := fun a => (x a).hue v
 lemma ext_layer {x y : Palette X} (h : ∀ v a, x.layer v a = y.layer v a) : x = y :=
   funext fun _ => Dye.ext (funext fun v => h v _)
 
-def pair (x : Palette X) (y : Palette Y) : Palette (X.plus Y) :=
-  fun a => Dye.pair (X.fork Y a) (x a) (y a)
+def pair (x : Palette X) (y : Palette Y) : Palette (X.plus Y) := fun a =>
+  Dye.pair (X.fork Y a) (x a) (y a)
 
 @[simp] lemma pair_zero : pair (0 : Palette X) (0 : Palette Y) = 0 :=
   funext fun _ => Dye.pair_zero _
@@ -123,9 +120,8 @@ def pair (x : Palette X) (y : Palette Y) : Palette (X.plus Y) :=
 lemma pair_mono {x x' : Palette X} {y y' : Palette Y} (hx : x ≤ x') (hy : y ≤ y') :
     pair x y ≤ pair x' y' := fun _ => Dye.pair_mono _ (hx _) (hy _)
 
-def tensor (x : Palette X) (y : Palette Y) : Palette (X * Y) :=
-  fun d => Dye.pack (X.divides Y d)
-    (fun p => Dye.tensor (c.g.zip p.2) (x p.1.1) (y p.1.2))
+def tensor (x : Palette X) (y : Palette Y) : Palette (X * Y) := fun d =>
+  Dye.pack (X.divides Y d) (fun p => Dye.tensor (c.g.zip p.2) (x p.1.1) (y p.1.2))
 
 lemma part (x : Palette X) (y : Palette Y) (h : a * b = d) :
     Dye.Part (X.cat Y h) (Dye.tensor (c.g.zip h) (x a) (y b)) (tensor x y d) :=
@@ -147,13 +143,12 @@ structure Symbol (c : Loom) where
 
 namespace Symbol
 
-def plus (x y : Symbol c) : Symbol c :=
-  ⟨_,Palette.pair x.pal y.pal⟩
+def plus (x y : Symbol c) : Symbol c := ⟨_, Palette.pair x.pal y.pal⟩
 
-def blank (X : Shape c) : Symbol c := ⟨X,0⟩
+def blank (X : Shape c) : Symbol c := ⟨X, 0⟩
 
 instance : One (Symbol c) := ⟨blank 1⟩
-instance : Mul (Symbol c) := ⟨fun x y => ⟨_,Palette.tensor x.pal y.pal⟩⟩
+instance : Mul (Symbol c) := ⟨fun x y => ⟨_, Palette.tensor x.pal y.pal⟩⟩
 
 lemma mk_eq (h : X = Y) {x : Palette X} {y : Palette Y}
     (k : ∀ v a, Tile.perm (Shape.castSlot h a) (x.layer v a) = y.layer v a) :
@@ -163,13 +158,12 @@ lemma mk_eq (h : X = Y) {x : Palette X} {y : Palette Y}
   exact Palette.ext_layer fun v a => (Tile.perm_refl _).symm.trans (k v a)
 
 instance : Monoid (Symbol c) where
-  one_mul x := mk_eq (one_mul x.shape) fun v =>
-    (Palette.made 0 x.pal v).left_unit
-  mul_one x := mk_eq (mul_one x.shape) fun v =>
-    (Palette.made x.pal 0 v).right_unit
-  mul_assoc x y z := mk_eq (mul_assoc x.shape y.shape z.shape) fun v =>
-    Tiling.assoc (Palette.made x.pal y.pal v) (Palette.made y.pal z.pal v)
-      (Palette.made _ z.pal v) (Palette.made x.pal _ v)
+  one_mul x := mk_eq (one_mul x.shape) fun v => (Palette.made 0 x.pal v).left_unit
+  mul_one x := mk_eq (mul_one x.shape) fun v => (Palette.made x.pal 0 v).right_unit
+  mul_assoc x y z :=
+    mk_eq (mul_assoc x.shape y.shape z.shape) fun v =>
+      Tiling.assoc (Palette.made x.pal y.pal v) (Palette.made y.pal z.pal v)
+        (Palette.made _ z.pal v) (Palette.made x.pal _ v)
 
 lemma blank_mul (X Y : Shape c) : blank X * blank Y = blank (X * Y) :=
   congrArg _ Palette.tensor_zero

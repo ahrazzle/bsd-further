@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.High
 public import OAI.NumberTheory.RankCircuits.XL.North.Full
@@ -99,8 +100,10 @@ lemma lands {A : Type*} [Field A] (j : A →+* Cap p)
 end Aux
 open Aux
 
-/-- Inclusion of the local algebraic closure in the larger field.
-Works with arch; not inverse to beam. -/
+/--
+Inclusion of the local algebraic closure in the larger field.
+Works with arch; not inverse to beam.
+-/
 def pour : QL p →+* ℂ := (lands p _ (alg_i p)).choose
 
 lemma into_pour (x : QL p) : into p (pour p x) = i p x := (lands p _ (alg_i p)).choose_spec x
@@ -147,11 +150,11 @@ scoped instance : Algebra.IsAlgebraic (snow p) ℂ := by
   let j := ((into p).comp (snow p).subtype).codRestrict (Dew p) (fun x => x.2)
   constructor
   intro x
-  refine IsAlgebraic.of_ringHom_of_comp_eq j (into p) (alg_into p x) ?_
-    (into p).injective (RingHom.ext (fun _ => rfl))
-  rintro ⟨y,hy⟩
-  obtain ⟨z,rfl⟩ := dew_range p hy
-  exact ⟨⟨z,hy⟩,rfl⟩
+  refine IsAlgebraic.of_ringHom_of_comp_eq j (into p) (alg_into p x) ?_ (into p).injective
+    (RingHom.ext (fun _ => rfl))
+  rintro ⟨y, hy⟩
+  obtain ⟨z, rfl⟩ := dew_range p hy
+  exact ⟨⟨z, hy⟩, rfl⟩
 
 abbrev Complete := Total (v p)
 

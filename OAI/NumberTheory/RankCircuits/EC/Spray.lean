@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Wash
 public import OAI.NumberTheory.RankCircuits.EC.Temper
@@ -65,8 +66,8 @@ private lemma setup [Fintype I] (bk : (J.k:ℝ) ≤ B) (bm : (P.m:ℝ) ≤ B)
     have d := E.height_nsmul J.paintN (pr (r t i - r t o))
     rw [map_sub,smul_sub,seed,seed] at d
     rw [map_sub]
-    mist only [d,(show 1 ≤ J.paintN from NeZero.pos J.paintN),E.height_sub_le (s i) (s o),cost i,cost o,bk,J.k_large,
-      bulk (E.height (s i)) (E.height (s o))]
+    lcash only [d,(show 1 ≤ J.paintN from NeZero.pos J.paintN),E.height_sub_le (s i) (s o),
+      cost i,cost o,bk,J.k_large,bulk (E.height (s i)) (E.height (s o))]
   refine ⟨⟨bk,bm,big,fun t i ↦ z i + (r t i - r t o), ?_,?_,?_,?_⟩,
     fun t ↦ by dsimp; abel, fun t i ↦ by dsimp; simpa using rc t i⟩
   · intro t i
@@ -80,7 +81,7 @@ private lemma setup [Fintype I] (bk : (J.k:ℝ) ≤ B) (bm : (P.m:ℝ) ≤ B)
   · intro t i
     rw [map_add]
     apply (E.height_add_le ..).trans
-    mist only [budget i, rc t i, big,bk,J.k_large,
+    lcash only [budget i, rc t i, big,bk,J.k_large,
       bulk (E.height (pr (z i))) (E.height (pr (r t i - r t o)))]
   intro t i j
   simp only [r,Pi.zero_apply,smul_sub]
@@ -133,8 +134,8 @@ private lemma err i j s t :
   · obtain ⟨n,l⟩ := g.edge_low ‹_› s t
     have h := J.pool_height (g.point_full ..) n
     rw [g.point_height] at h
-    have big : 2 * B^32 ≤ B^34 := by mist only [g.b100]
-    have little : (J.k:ℝ)^7 ≤ B^32 := by mist only [g.bk,g.b100]
+    have big : 2 * B^32 ≤ B^34 := by lcash only [g.b100]
+    have little : (J.k:ℝ)^7 ≤ B^32 := by lcash only [g.bk,g.b100]
     rw [abs_le]
     constructor <;> linarith only [h,l,big,little,pow_nonneg (Nat.cast_nonneg (α := ℝ) J.k) 7]
 
@@ -142,11 +143,11 @@ private lemma high i j s t : (g.raw i j s t).deg ≤ B^36 * H := by
   apply le_trans (sub_le_iff_le_add.mp (abs_le.mp (g.err i j s t)).2)
   have ht : g.target i j t ≤ B^26 * H := by
     rw [target,map_sub]
-    mist only [show 1 ≤ P.m from NeZero.pos P.m,E.height_sub_le (pr (g.z t i)) (pr (g.z t j)),
+    lcash only [show 1 ≤ P.m from NeZero.pos P.m,E.height_sub_le (pr (g.z t i)) (pr (g.z t j)),
       g.cost t i,g.cost t j,g.b100,g.big,
       bulk (E.height (pr (g.z t i))) (E.height (pr (g.z t j)))]
   apply (bulk ..).trans
-  mist only [ht,g.b100,g.big]
+  lcash only [ht,g.b100,g.big]
 
 private lemma support {i j s t v} (h : 0 < g.raw i j s t v) :
     J.Fair v ∧ E.rho (J.world v) (g.point i j s t) = Real.exp (-g.raw i j s t v) := by
@@ -160,7 +161,7 @@ private lemma tie {i j s t s' t' v} (h : 0 < g.raw i j s t v) (h' : 0 < g.raw i 
     {X} (mem : X ∈ grid J.fullN) (e : g.point i j s t - g.point i j s' t' = X) : X = 0 := by
   subst X
   by_contra n
-  mist only [h,h',(g.support h).2,(g.support h').2,
+  lcash only [h,h',(g.support h).2,(g.support h').2,
     (g.support h).1.coin,J.rho_grid (J.world v) mem n]
 
 private def spin (j : I) (r : Grid J.d) : Equiv.Perm (I → Grid J.d) :=
@@ -178,7 +179,7 @@ variable [Fintype I]
 
 include g in
 omit [Fintype I] in
-private lemma budget : 0 ≤ B^36 * H := by mist only [g.big]
+private lemma budget : 0 ≤ B^36 * H := by cash only [g.big]
 
 private lemma light i j s k r (ne : (j,s) ≠ (k,r)) :
     Light (Grid J.d) (B^36 * H) (fun t ↦ g.raw i j s t ⊓ g.raw i k r t) := by
@@ -223,7 +224,7 @@ private lemma weave (bi : (card I:ℝ) ≤ B) :
     rw [abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr (Divisor.deg_mono (le (i,j,s))))]
     refine (add_le_add (sub_le_iff_le_add'.mpr (lo (i,j,s))) (g.err i j s t)).trans ?_
     rw [card_prod,card_prod,Grid.card,Grid.card,mul_add,mul_one,add_comm (B^50)]
-    exact add_le_add (by mist only [bi,g.bm,g.b100,g.big]) (by mist only [g.b100])
+    exact add_le_add (by lcash only [bi,g.bm,g.b100,g.big]) (by cash only [g.b100])
   intro i j s r v h
   have hv := h.trans_le (le (i,j,s-r) v)
   obtain ⟨f,rho⟩ := g.support hv

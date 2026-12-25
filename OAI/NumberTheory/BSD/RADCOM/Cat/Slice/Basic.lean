@@ -136,16 +136,21 @@ theorem pull_im : t.pull g.im = f.map s.hi ⊔ t.lo := by
 
 theorem pull_comap (V : C.Cut) :
     s.pull (g.comap V) = f.comap (t.pull V) ⊓ s.hi := by
-  apply Cut.ext
-  intro x
-  rw [h.src.mem_pull, Cut.mem_inf, Arr.mem_comap, h.arr.src]
-  constructor
-  · rintro ⟨y, ⟨_, hy⟩, r⟩
-    exact ⟨⟨h.src.host_mem r, (h.tgt.mem_pull_iff (h.rel r)).mpr hy⟩, r.hi⟩
-  · rintro ⟨⟨_, hx⟩, hi⟩
-    obtain ⟨y, r⟩ := h.src.mem_hi.mp hi
-    have hy : y ∈ g.src.full := by rw [h.obj.src]; exact h.src.obj_mem r
-    exact ⟨y, ⟨hy, (h.tgt.mem_pull_iff (h.rel r)).mp hx⟩, r⟩
+  -- Move a cut below `s.hi` through the image square using the adjunctions.
+  have compare (W : C.Cut) (hw : W ≤ s.hi) :
+      W ≤ s.pull (g.comap V) ↔ W ≤ f.comap (t.pull V) := by
+    have hg : s.push W ≤ g.src.full := by
+      rw [h.obj.src]
+      exact h.src.push_le W
+    have hf : W ≤ f.src.full := by
+      rw [h.arr.src]
+      exact hw.trans h.src.hi_le
+    have hmap : f.map W ≤ t.hi := (f.map_mono hw).trans h.span.hi
+    rw [← h.src.push_le_iff hw, ← Arr.map_le_iff_le_comap hg, h.map_push hw,
+      h.tgt.push_le_iff hmap, Arr.map_le_iff_le_comap hf]
+  exact le_antisymm
+    (le_inf ((compare _ (s.pull_le_hi _)).mp le_rfl) (s.pull_le_hi _))
+    ((compare _ inf_le_right).mpr inf_le_left)
 
 theorem comap_eq_push (V : C.Cut) : g.comap V = s.push (f.comap (t.pull V)) := by
   have hu : g.comap V ≤ s.obj.full := by rw [← h.obj.src]; exact g.comap_le_full V
@@ -257,9 +262,6 @@ theorem trans (h : Same s t) (k : Same t u) : Same s u :=
 
 theorem pull (h : Same s t) (U : C.Cut) : s.pull U = t.pull U := by
   exact Cut.ext fun x => by rw [h.src.mem_pull, h.tgt.mem_pull, h.rel]
-
-theorem push (h : Same s t) (U : C.Cut) : s.push U = t.push U := by
-  exact Cut.ext fun x => by rw [h.src.mem_push, h.tgt.mem_push, h.rel]
 
 theorem lo (h : Same s t) : s.lo = t.lo := h.pull ⊥
 

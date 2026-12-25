@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Cord
@@ -23,8 +24,8 @@ open UpperHalfPlane LaurentSeries
 
 structure Wired (N : ℕ) (K : Subfield ℂ) (k : ℤ) (f : ℍ → ℂ) : Prop where
   weak : Weak N k f
-  fixed (σ : Gal(ℂ/ℚ)) (h : ∀ c ∈ K, σ c = c) :
-    MCurve.auto σ.toRingEquiv (expansion N f) = expansion N f
+  fixed (σ : Gal(ℂ/ℚ)) (h : ∀ c ∈ K, σ c = c)
+    : MCurve.auto σ.toRingEquiv (expansion N f) = expansion N f
 
 variable {N : ℕ} {K : Subfield ℂ} {k l : ℤ} {f g : ℍ → ℂ}
 

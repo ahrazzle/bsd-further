@@ -22,8 +22,6 @@ def collect : C.Stack ι :=
   p.stack.transp (fun _ => s) (fun i => (s.part i).colsStack p.I)
     (fun j => (p.part j).trans h.symm) (fun _ _ => rfl)
 
-@[simp, wt] theorem collect_total : (p.collect s h).total = p.total := rfl
-
 @[simp, wt] theorem collect_part (i) :
     (p.collect s h).part i = (s.part i).cols p.I := rfl
 

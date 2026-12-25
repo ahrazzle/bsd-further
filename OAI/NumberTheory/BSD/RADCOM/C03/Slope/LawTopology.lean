@@ -146,7 +146,6 @@ lemma isEmbedding_rat :
     exact congrFun (Rat.denseRange_cast.equalizer a.call_continuous b.call_continuous
       (funext (fun q ↦ congrArg Prod.fst (congrFun h q))))
 
-instance : SecondCountableTopology SLaw := isEmbedding_rat.secondCountableTopology
 instance : TopologicalSpace.MetrizableSpace SLaw := isEmbedding_rat.metrizableSpace
 
 lemma continuous_iff {X : Type*} [TopologicalSpace X] {f : X → SLaw} :
@@ -207,7 +206,7 @@ lemma isClosed_lower (hf : Continuous f) (hu : Continuous u) :
 end
 
 section
-variable [l.NeBot] {g : ι → SLaw} {u : ι → ℝ}
+variable [l.NeBot] {u : ι → ℝ}
 
 lemma upper_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto u l (𝓝 t))
     (h : ∀ᶠ i in l, (f i).Upper (u i)) : a.Upper t :=
@@ -216,7 +215,6 @@ lemma upper_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto u l (𝓝 t))
 lemma lower_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto u l (𝓝 t))
     (h : ∀ᶠ i in l, (f i).Lower (u i)) : a.Lower t :=
   (isClosed_lower continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
-
 end
 
 lemma eventually_Ici_lt (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
@@ -240,8 +238,6 @@ lemma eventually_lt_Ioi (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
   filter_upwards [hsec.eventually (eventually_gt_nhds hsr),
     hg.eventually (eventually_lt_nhds hts')] with i hi hi'
   exact hi.trans_le ((f i).call_secant hi').2
-
-/-! Restrictions with moving boundary. -/
 
 lemma call_error (a : SLaw) (s t) :
     |a.call s - a.mass * max (t - s) 0| ≤ a.dev t := by

@@ -13,7 +13,6 @@ open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 variable {p : Nat.Primes}
 
-
 namespace Good
 variable (h : Good K p)
 include h

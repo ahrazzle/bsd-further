@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -8,12 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Portfolio
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 open Matrix
@@ -92,8 +91,6 @@ theorem costs_axis (k) :
   have e (i) : weight (axis k) b i = (1 : Gram) i k := by
     rw [axis_weight]; standardize; simp [Pi.single_apply,Matrix.one_apply]
   rw [e,e]; trop
-
-variable [z.PitchEngine]
 
 theorem costs_columns {u : Col → topS.R} {C : Tile → Gram}
     (h : ∀ k, a.toResonates.Costs (u k) (fun b i j => C b i k * C b j k))

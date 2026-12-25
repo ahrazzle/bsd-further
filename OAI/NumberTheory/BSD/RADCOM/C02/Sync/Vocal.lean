@@ -50,7 +50,6 @@ lemma tight_lead (hr : Vocal r) (x : S.Var A) : Tight (lead r x) := by
   rw [hr.at_lead _ zero_le_one]
   exact hr.tight x
 
-
 lemma center_lead (hr : Vocal r) (x : S.Var A) : Center (dev (lead r x)) := by
   rw [sky_center, dev, atTime_shift, max_eq_left zero_le_one,
     one_mul, sky_len, hr.at_lead _ zero_le_one]
@@ -112,7 +111,6 @@ lemma Vocal.pair (hr : Vocal r) (z : Broadcast S A) (m : Cue A) :
   refine ray_pair_congr (fun s hs => ?_) _
   rw [atTime_dil hs, mul_one, hr.at_note _ hs]
 
-
 /-- A realization in the sky of a room. -/
 structure Stave (s : Singer S) (r : Room S) where
   vocal : Vocal r
@@ -168,9 +166,10 @@ def passage : Passage (fun _ => r.W) s.W (fun t => t) where
   le' := le_of_tendsto_of_tendsto
   Rel f x := Sees f (d.e x)
   total x := ⟨_, seen (d.e x)⟩
-  cong hx e := hx.of_near (tendsto_const_nhds.congr' (by
-    filter_upwards [e] with t h
-    simp [h]))
+  cong hx e :=
+    hx.of_near (tendsto_const_nhds.congr' (by
+      filter_upwards [e] with t h
+      simp [h]))
   len' hx := by rw [← d.law.len]; exact hx.len
   dist' hx hy := by rw [← d.e.dist]; exact (hx.dist hy).pow 2
   zero := by intro A; rw [d.e.zero]; exact seen (0 : sky r.W A)

@@ -12,8 +12,6 @@ Use with RecognitionAPI, CutAPI. Also prove indicator density
 in a trimmed stage. For this, approximate any finite-height flag
 by HN optimizers all of whose levels have finite height.
 No coarea formula required.
-
-Also the interface for the grid theorem (service `GridTheory`).
 -/
 
 @[expose] public section
@@ -137,20 +135,5 @@ theorem h_grid_finite {x : S.X A} {y : S.X B}
   S.h_inf_sup_finite
     (by rw [h_ten, show S.h (0 : S.X B) = 0 from S.h_zero, add_zero]; exact hx)
     (by rw [h_ten, show S.h (0 : S.X A) = 0 from S.h_zero, zero_add]; exact hy)
-
-/-- Rectangle and join-of-cylinders degree formula. -/
-class GridTheory : Prop where
-  val_grid {P : Type} {ν : P → ℝ} (S : Stage ν) {A B : S.F}
-    (hr : Robust S)
-    {z : S.Ref A} {w : S.Ref B} (hz : S.Valid z) (hw : S.Valid w)
-    {x : S.X A} {y : S.X B} (ix : IsInd x) (iy : IsInd y)
-    (hx : S.h x ≠ ⊤) (hy : S.h y ≠ ⊤) :
-    let d := S.val (fun v => z v ⊗ᵍ w v)
-    let X := x ⊗ᵍ (0 : S.X B)
-    let Y := (0 : S.X A) ⊗ᵍ y
-    d (X ⊓ Y) = S.val z x * len y + len x * S.val w y ∧
-      d (X ⊔ Y) = d X + d Y - d (X ⊓ Y)
-
-alias val_grid := GridTheory.val_grid
 
 end OAI.NumberTheory.HeckeWeil.G.Stage

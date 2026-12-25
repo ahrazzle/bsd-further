@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Sticky.Rank
@@ -39,7 +40,6 @@ lemma abs_soft {t} (ht : 0 ≤ t) (v) : |soft t v| = max (|v|-t) 0 := by
   · exact abs_soft' ht h
   · simpa only [soft_neg, abs_neg] using abs_soft' ht (neg_nonneg.mpr h)
 
-
 lemma abs_soft_mono {t t' v v'} (ht : 0 ≤ t) (ht' : t ≤ t') (hv : |v'| ≤ |v|) :
     |soft t' v'| ≤ |soft t v| := by
   rw [abs_soft ht, abs_soft (ht.trans ht')]
@@ -55,7 +55,13 @@ lemma soft_sub (t v w : ℝ) : |soft t v - soft t w| ≤ 2*|v-w| := by
   exact (abs_sub ..).trans <| add_le_add le_rfl (clip_sub_le ..)
 
 /-- Direction at the clipped velocity; pulse sign breaks ties. -/
-def aim (s t v : ℝ) : ℝ := if t < v then 1 else if t < -v then -1 else s
+def aim (s t v : ℝ) : ℝ :=
+  if t < v then
+    1
+  else if t < -v then
+    -1
+  else
+    s
 
 lemma aim_sign {s} (hs : IsSign s) (t v) : IsSign (aim s t v) := by
   unfold aim
@@ -68,7 +74,6 @@ lemma aim_sign {s} (hs : IsSign s) (t v) : IsSign (aim s t v) := by
 lemma aim_eq (s) {t v} (hv : |v| ≤ t) : aim s t v = s := by
   rw [aim, ite_eq_right (not_lt.mpr (abs_le.mp hv).2)]
   exact ite_eq_right (not_lt.mpr (neg_le.mpr (abs_le.mp hv).1))
-
 
 lemma aim_v {t} (ht : 0 ≤ t) {v} (hv : t < |v|) (s) : aim s t v * v = |v| := by
   rcases lt_abs.mp hv with h|h

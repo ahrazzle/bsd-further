@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Act
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Still
@@ -31,8 +32,7 @@ variable (a : Slide)
 section
 variable (x : ξ → 𝓞 K) (y : Ω → 𝓞 K) (s : ℝ)
 
-def wind : Wind Ω ξ :=
-  ⟨Unit, fun _ => ⟨𝓞 K, x, y, s • a.site 1, s • a.f⟩⟩
+def wind : Wind Ω ξ := ⟨Unit, fun _ => ⟨𝓞 K, x, y, s • a.site 1, s • a.f⟩⟩
 
 lemma cover {i j} (h : (wind a x y s).Matches i j) : y i = y j := h ()
 
@@ -64,10 +64,11 @@ open Sketch
 variable (x : ξ → 𝓞 K) (y : α → 𝓞 K)
 
 def program : Sketch F α ξ :=
-  notes F ![letter (a.site 1) x,
-            letter (a.site a.κ) x,
-            ⟨a.site 1,𝓞 K,y ∘ Prod.fst⟩,
-            ⟨a.site 1 + a.f,𝓞 K,x ∘ Prod.snd + y ∘ Prod.fst⟩]
+  notes F
+    ![letter (a.site 1) x,
+      letter (a.site a.κ) x,
+      ⟨a.site 1,𝓞 K,y ∘ Prod.fst⟩,
+      ⟨a.site 1 + a.f,𝓞 K,x ∘ Prod.snd + y ∘ Prod.fst⟩]
 
 lemma separate {i j} (h : (program (F:=F) a x y).Blurs i j) :
     x i = x j :=

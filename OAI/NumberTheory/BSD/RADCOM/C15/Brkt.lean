@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Pi
 public import Mathlib.Data.Nat.Prime.Defs
@@ -16,8 +17,8 @@ namespace OAI.NumberTheory.BSD.RADCOM
 variable {R : Type*} [CommRing R]
 
 /-- Determinant of two columns. -/
-@[expose] public def brkt (x y : Bool → R) : R :=
-  x false * y true - x true * y false
+@[expose]
+public def brkt (x y : Bool → R) : R := x false * y true - x true * y false
 
 namespace brkt
 

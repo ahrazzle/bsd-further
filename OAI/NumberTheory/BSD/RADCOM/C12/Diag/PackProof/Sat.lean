@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Price
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Graph
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
@@ -28,7 +31,7 @@ variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {f : D.G.Arr} {x y : D.G.Cut}
 
-variable [Pack.Laws F L] [Graph.Laws F L] [ChartTheory]
+variable [Pack.Laws F L] [Graph.Laws F L]
 
 section Neutral
 
@@ -66,8 +69,6 @@ private theorem nl_plus (n : P.NL) (m : Q.NL) : (P + Q).NL := by
 
 open Sheet.Arr
 
-variable [Price.Laws F L]
-
 public theorem lawsNL : NL.Laws F L where
   zero := ⟨Eventually.of_forall fun _ => F.c.ob_zero.symm⟩
   one := ⟨Eventually.of_forall fun _ => F.c.ob_one.symm⟩
@@ -94,17 +95,17 @@ public theorem lawsNL : NL.Laws F L where
     ⟨Graph.wit, fun w => Graph.price_iff.mpr
       ⟨on, by rw [(neutral n).eq]; exact (nl_wit_iff (nl_plus n m)).mp w⟩⟩
   inf n hx hy :=
-    let ⟨_,_,a,_,_⟩ := hx.price.inf_sup hy.price
+    let ⟨_,_,a,_,_⟩ := price_inf_sup hx.price hy.price
     of_price n a
   sup n hx hy :=
-    let ⟨_,_,_,b,_⟩ := hx.price.inf_sup hy.price
+    let ⟨_,_,_,b,_⟩ := price_inf_sup hx.price hy.price
     of_price n b
   map {P Q f _} _ m h hx := by
-    obtain ⟨_,_,_,b,_⟩ := h.price hx.price Q.price_bot
+    obtain ⟨_,_,_,b,_⟩ := graph_price h hx.price (price_bot_pf Q)
     rw [sup_bot_eq] at b
     exact of_price m b
   comap {P Q f _} n _ h hy := by
-    obtain ⟨_,_,a,_,_⟩ := h.price P.price_full hy.price
+    obtain ⟨_,_,a,_,_⟩ := graph_price h (price_full_pf P) hy.price
     rw [inf_eq_right.mpr (by rw [← h.on.src]; exact f.comap_le_full _)] at a
     exact of_price n a
   tight {P Q f} n m h := by

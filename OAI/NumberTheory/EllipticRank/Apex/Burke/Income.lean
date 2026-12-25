@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Sky
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Single
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Shape
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Survey
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

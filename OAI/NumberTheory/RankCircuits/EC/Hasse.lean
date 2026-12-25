@@ -14,8 +14,8 @@ open Curve
 
 namespace Curve.HasDegree
 
-variable {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G] {E : Curve a b F G}
-  {f g : G → G} {i j k : ℤ}
+variable
+  {a b : ℤ} {F G : Type*} [Field F] [AddCommGroup G] {E : Curve a b F G} {f g : G → G} {i j k : ℤ}
 
 lemma congr (h : E.HasDegree f i) (eq : ∀ P, f P = g P) (d : i = j) : E.HasDegree g j :=
   (funext eq) ▸ (d ▸ h)
@@ -56,15 +56,13 @@ namespace Model.Good
 
 variable {E : Model} {p : Nat.Primes} (h : E.Good p)
 
-theorem degree (r m : ℤ) :
-    h.fiber.HasDegree (fun P => r • P + m • h.frob P)
-      (r^2 + E.tr p * r * m + p.val*m^2) :=
-  ((HasDegree.id _).plane h.frob_degree h.start_degree r m).congr
-    (fun _ => rfl) (by rw [tr_count]; ring)
+theorem degree (r m : ℤ)
+    : h.fiber.HasDegree (fun P => r • P + m • h.frob P) (r ^ 2 + E.tr p * r * m + p.val * m ^ 2) :=
+  ((HasDegree.id _).plane h.frob_degree h.start_degree r m).congr (fun _ => rfl) (by
+    rw [tr_count]; ring)
 
 include h in
-theorem hasse : E.tr p ^ 2 ≤ 4 * p.val := by
-  linarith [(h.degree (-E.tr p) 2).nonneg]
+theorem hasse : E.tr p ^ 2 ≤ 4 * p.val := by linarith [(h.degree (-E.tr p) 2).nonneg]
 
 /-- Degree of twice the target F²-aF+p via one parallelogram:
 the opposite is the factored 2(F+1)(F-p). -/
@@ -82,10 +80,9 @@ lemma fiber_divisible (n : ℤ) (hn : n ≠ 0) (P : E.Fiber p) : ∃ Q, n • Q 
   obtain ⟨X,rfl⟩ := h.reduce_surj e P
   exact ⟨h.reduce e (DivisibleBy.div X n), by rw [←map_zsmul,DivisibleBy.div_cancel X hn]⟩
 
-theorem frob_char (P : E.Fiber p) :
-    h.frob (h.frob P) - E.tr p • h.frob P + p.val • P = 0 := by
-  obtain ⟨Q,rfl⟩ := h.fiber_divisible 2 (by decide) P
-  rw [map_zsmul,map_zsmul,←h.degree_char_double.eq_zero Q]
+theorem frob_char (P : E.Fiber p) : h.frob (h.frob P) - E.tr p • h.frob P + p.val • P = 0 := by
+  obtain ⟨Q, rfl⟩ := h.fiber_divisible 2 (by decide) P
+  rw [map_zsmul, map_zsmul, ← h.degree_char_double.eq_zero Q]
   module
 
 end Model.Good

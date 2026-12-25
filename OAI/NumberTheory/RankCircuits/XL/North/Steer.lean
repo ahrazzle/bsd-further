@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Squall
 import Mathlib.GroupTheory.Perm.Cycle.Type
@@ -49,36 +50,41 @@ private lemma stable_card_dvd (S : Set G) (hs : S.Nonempty)
   rw [← Nat.card_congr e]
   exact H.card_subgroup_dvd_card
 
-theorem coprime_affine_fixed [Finite G] (f : G → G) (n : ℕ)
-    (h : ∀ x y z, f (x*y⁻¹*z) = f x * (f y)⁻¹ * f z)
-    (hn : 0 < n) (hp : f^[n] = id) (hc : n.Coprime (Nat.card G)) :
-    ∃ x, f x = x := by
+theorem coprime_affine_fixed
+    [Finite G]
+    (f : G → G) (n : ℕ) (h : ∀ x y z, f (x * y⁻¹ * z) = f x * (f y)⁻¹ * f z) (hn : 0 < n)
+    (hp : f^[n] = id) (hc : n.Coprime (Nat.card G))
+    : ∃ x, f x = x := by
   induction n using Nat.strong_induction_on generalizing f with
   | h n ih =>
     obtain rfl | h1 := eq_or_ne n 1
     · exact ⟨1, congrFun (by simpa using hp : f = id) 1⟩
-    obtain ⟨q,hq,m,rfl⟩ := Nat.exists_prime_and_dvd h1
+    obtain ⟨q, hq, m, rfl⟩ := Nat.exists_prime_and_dvd h1
     rw [Nat.coprime_mul_iff_left] at hc
     have hm : 0 < m := Nat.pos_of_mul_pos_left hn
-    have hqi (i : ℕ) (x y z) :
-        f^[i] (x*y⁻¹*z) = f^[i] x * (f^[i] y)⁻¹ * f^[i] z := by
+    have hqi (i : ℕ) (x y z) : f^[i] (x * y⁻¹ * z) = f^[i] x * (f^[i] y)⁻¹ * f^[i] z := by
       induction i with
       | zero => rfl
-      | succ i hi => simp only [iterate_succ_apply',hi,h]
+      | succ i hi => simp only [iterate_succ_apply', hi, h]
     let S := {x | f^[q] x = x}
-    have hs : S.Nonempty := ih m (lt_mul_of_one_lt_left hm hq.one_lt)
-      _ (hqi q) hm ((iterate_mul f q m).symm.trans hp) hc.2
+    have hs : S.Nonempty :=
+      ih m (lt_mul_of_one_lt_left hm hq.one_lt) _ (hqi q) hm ((iterate_mul f q m).symm.trans hp)
+        hc.2
 
-    have hd := stable_card_dvd S hs (fun x hx y hy z hz => by
-      simp [S,hqi,show f^[q] x = x from hx,show f^[q] y = y from hy,
-        show f^[q] z = z from hz])
-    let k (x : S) : S :=
-      ⟨f x, show f^[q] (f x) = f x by
-        rw [← iterate_succ_apply, iterate_succ_apply', show f^[q] x = x from x.2]⟩
-    have hpk : k^[q] = id := funext fun x => Subtype.ext
-      (((show Semiconj Subtype.val k f from fun _ => rfl).iterate_right q x).trans x.2)
-    obtain ⟨x,hx⟩ := prime_fixed k hq hpk (fun d => hq.coprime_iff_not_dvd.mp hc.1 (d.trans hd))
-    exact ⟨x,congrArg Subtype.val hx⟩
+    have hd :=
+      stable_card_dvd S hs (fun x hx y hy z hz => by
+        simp [S, hqi, show f^[q] x = x from hx, show f^[q] y = y from hy, show f^[q] z = z from hz])
+    let k (x : S) : S := ⟨
+      f x,
+      show f^[q] (f x) = f x by
+        rw [← iterate_succ_apply, iterate_succ_apply', show f^[q] x = x from x.2]
+    ⟩
+    have hpk : k^[q] = id :=
+      funext fun x =>
+        Subtype.ext (((show Semiconj Subtype.val k f from fun _ => rfl).iterate_right q x).trans
+          x.2)
+    obtain ⟨x, hx⟩ := prime_fixed k hq hpk (fun d => hq.coprime_iff_not_dvd.mp hc.1 (d.trans hd))
+    exact ⟨x, congrArg Subtype.val hx⟩
 
 lemma conjugate_coprime (H : Subgroup G) [Finite H] [H.Normal]
     (a b : G) (hd : a/b ∈ H) (n : ℕ) (hn : 0 < n) (ha : a^n = 1) (hb : b^n = 1)

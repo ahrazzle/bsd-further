@@ -29,8 +29,8 @@ namespace Positive
 
 /-- The unit object produces only pure binary tensors under masks. -/
 def Binary (x : Obj ℚ Bool) :=
-  ∃ r : Raw ℚ Bool, r.obj = x ∧ ∃ f : r.X → ℤ, r.lay.Pure f ∧
-    (∀ i, f i = 0 ∨ f i = 1) ∧ ∀ i, r.val i = f i
+  ∃ r : Raw ℚ Bool,
+    r.obj = x ∧ ∃ f : r.X → ℤ, r.lay.Pure f ∧ (∀ i, f i = 0 ∨ f i = 1) ∧ ∀ i, r.val i = f i
 
 def alphabet : Alpha ℚ Bool := {p | Binary p.2}
 
@@ -191,18 +191,18 @@ lemma longLine {X : Type} [MetricSpace X] [CAT.Space X] (p : Price ℚ X)
 
 public theorem Laws.line [Laws] : ∃ p : Price ℚ (EuclideanSpace ℝ (Fin 1)), p.d = dist := by
   let : Cube.Geodesic.Geometry ℚ := Cube.Geodesic.geometry (Rat.castHom ℂ)
-  obtain ⟨p,h⟩ := Positive.positive
-  obtain ⟨X,_,_,q,f,e,rfl⟩ := Cube.Geodesic.realize p
-  rw [Price.d_pull,e] at h
-  obtain ⟨w,g⟩ := longLine q e _ _ h
-  refine ⟨w.pull (fun x => x 0),?_⟩
+  obtain ⟨p, h⟩ := Positive.positive
+  obtain ⟨X, _, _, q, f, e, rfl⟩ := Cube.Geodesic.realize p
+  rw [Price.d_pull, e] at h
+  obtain ⟨w, g⟩ := longLine q e _ _ h
+  refine ⟨w.pull (fun x => x 0), ?_⟩
   funext x y
-  rw [Price.d_pull,g]
+  rw [Price.d_pull, g]
   simp [EuclideanSpace.dist_eq]
 
 public theorem of_estimates
-    (laws : ∀ {K S : Type} [Field K], (K →+* ℂ) → ∀ p : Price K S, WireLaws p.d) :
-    Laws where
+    (laws : ∀ {K S : Type} [Field K], (K →+* ℂ) → ∀ p : Price K S, WireLaws p.d)
+    : Laws where
   compare := AsymptoticOrder.of_prices
   wirelaws := laws
   stretch := stretch

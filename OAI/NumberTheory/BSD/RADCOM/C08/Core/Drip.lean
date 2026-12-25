@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
@@ -26,8 +27,7 @@ open MeasureTheory
 variable {G : QGroup} {F f P Q : Profile G}
 
 /-- Load factor in error budget. -/
-def dripLoad (F Q : Profile G) : ℝ :=
-  Q.mass + F.height * (kappa G).real Q.support
+def dripLoad (F Q : Profile G) : ℝ := Q.mass + F.height * (kappa G).real Q.support
 
 lemma dripLoad_nonneg (F Q : Profile G) : 0 ≤ F.dripLoad Q :=
   add_nonneg Q.mass_nonneg (mul_nonneg F.height_nonneg measureReal_nonneg)
@@ -64,16 +64,17 @@ lemma mass_dripRate (f : Profile G) (u : Z G) :
 structure Drip (F f Q : Profile G) (u : Z G) (N : ℕ) (q : ℕ → Profile G) : Prop where
   pos : 0 < Q u
   start : q 0 = 0
-  grow (i) : q i ≤ q (i+1)
+  grow (i) : q i ≤ q (i + 1)
   finish : q N = Q
-  buffer (θ) : 0 < f.dripRate u θ →
-    0 < F (u*θ) ∧ ∃ (B : ℝ) (H : Profile G),
-      f.dripRate u θ ≤ B ∧
-      B < (u*θ).R * (F (u*θ) + Q u) ∧
-      H ≤ F ∧
-      H.mass * B ≤ F.dripRate u θ * F.dripLoad Q ∧
-      ∀ i < N, ∀ z, 0 < (q (i+1)).rt θ z →
-        (q (i+1)).rt θ z + f.dripRate u θ / z.R ≤ min (H z + (q i).rt θ z) (B / z.R)
+  buffer (θ)
+    : 0 < f.dripRate u θ
+      → 0 < F (u * θ)
+        ∧ ∃ (B : ℝ) (H : Profile G),
+          f.dripRate u θ ≤ B ∧ B < (u * θ).R * (F (u * θ) + Q u) ∧ H ≤ F
+            ∧ H.mass * B ≤ F.dripRate u θ * F.dripLoad Q
+            ∧ ∀ i < N, ∀ z,
+              0 < (q (i + 1)).rt θ z
+                → (q (i + 1)).rt θ z + f.dripRate u θ / z.R ≤ min (H z + (q i).rt θ z) (B / z.R)
 
 private lemma step_path (Q : Profile G) {δ : ℝ} (hδ : 0 < δ) :
     ∃ (N : ℕ) (q : ℕ → Profile G), q 0 = 0 ∧ (∀ i, q i ≤ q (i+1)) ∧ q N = Q ∧

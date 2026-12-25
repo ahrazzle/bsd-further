@@ -10,7 +10,6 @@ Frames are chosen at every point; a bundle is its transition cocycle
 on grid tests, and bundle maps are raw matrices satisfying naturality. -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -28,8 +27,8 @@ variable {m n p : Type}
 namespace Mat
 
 section
-variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*}
-  [FunLike F R S] [RingHomClass F R S] (φ : F)
+variable
+  {R S : Type*} [CommRing R] [CommRing S] {F : Type*} [FunLike F R S] [RingHomClass F R S] (φ : F)
 
 lemma map_zero : (0 : Matrix m n R).map φ = 0 :=
   Matrix.map_zero _ (_root_.map_zero φ)
@@ -51,8 +50,7 @@ lemma fn_ext {f g : Matrix m n X.Fn}
   ext i j R x
   exact Matrix.ext_iff.mpr (h x) i j
 
-def fn (f : ∀ {R}, X R → Matrix m n R) : Matrix m n X.Fn :=
-  Matrix.of fun i j => fun _ x => f x i j
+def fn (f : ∀ {R}, X R → Matrix m n R) : Matrix m n X.Fn := Matrix.of fun i j => fun _ x => f x i j
 
 @[simp] lemma fn_eval (f : ∀ {R}, X R → Matrix m n R) {R} (x : X R) :
     (fn f).map (Fn.eval x) = f x := rfl
@@ -63,8 +61,7 @@ namespace Grid
 
 variable {ι : Type} {R : ι → LR A} {S : LR A} (g : Grid R S)
 
-def mat (M : ∀ i, Matrix m n (R i)) : Matrix m n S :=
-  Matrix.of fun j k => g fun i => M i j k
+def mat (M : ∀ i, Matrix m n (R i)) : Matrix m n S := Matrix.of fun j k => g fun i => M i j k
 
 lemma mat_apply (M : ∀ i, Matrix m n (R i)) (j k) :
     g.mat M j k = g (fun i => M i j k) := rfl
@@ -96,12 +93,10 @@ end Grid
 structure Bundle (X : Space A) (m : Type) [Fintype m] [DecidableEq m] where
   act : ∀ {S} (_ : X.Test S), Matrix m m S
   unit {S} (t : X.Test S) : IsUnit (act t)
-  proj {ι : Type} (R : ι → LR A) (i : ι) (x) :
-    act ⟨.proj R i,x⟩ = 1
-  comp {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A}
-    (f : ∀ j, Grid R (S j)) (g : Grid S T) (x) :
-    act ⟨.thenMap f g,x⟩ =
-      act ⟨g,fun j => X.map (f j) x⟩ * g.mat (fun j => act ⟨f j,x⟩)
+  proj {ι : Type} (R : ι → LR A) (i : ι) (x) : act ⟨.proj R i, x⟩ = 1
+  comp
+    {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A} (f : ∀ j, Grid R (S j)) (g : Grid S T) (x)
+    : act ⟨.thenMap f g, x⟩ = act ⟨g, fun j => X.map (f j) x⟩ * g.mat (fun j => act ⟨f j, x⟩)
 
 variable [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 
@@ -124,8 +119,7 @@ variable (V : Bundle X m) (W : Bundle X n) (P : Bundle X p)
 def hom : Submodule X.Reg (Matrix n m X.Fn) where
   carrier := {f | ∀ ⦃S⦄ (t : X.Test S), f.map t.tgt * V.act t = W.act t * f.map t.src}
   zero_mem' _ t := by rw [Mat.map_zero, Mat.map_zero, Matrix.zero_mul, Matrix.mul_zero]
-  add_mem' h k _ t := by
-    rw [Mat.map_add, Mat.map_add, Matrix.add_mul, Matrix.mul_add, h t, k t]
+  add_mem' h k _ t := by rw [Mat.map_add, Mat.map_add, Matrix.add_mul, Matrix.mul_add, h t, k t]
   smul_mem' r f h _ t := by
     change (r.val • f).map t.tgt * _ = _ * (r.val • f).map t.src
     rw [Mat.map_smul, Mat.map_smul, Matrix.smul_mul, Matrix.mul_smul, h t, r.property t]
@@ -183,8 +177,7 @@ def pull (u : Y ⟶ X) : Bundle Y m where
   unit _ := V.unit _
   proj _ _ _ := V.proj ..
   comp {ι κ R S T} g h x := by
-    change V.act ⟨.thenMap g h, fun i => u (x i)⟩ =
-      V.act ⟨h,fun j => u (Y.map (g j) x)⟩ * _
+    change V.act ⟨.thenMap g h, fun i => u (x i)⟩ = V.act ⟨h, fun j => u (Y.map (g j) x)⟩ * _
     rw [V.comp]
     simp_rw [u.natural]
 
@@ -194,23 +187,24 @@ variable (act : ∀ {S} (_ : X.Test S), Matrix m m S)
 
 def UnitLaw : Prop := ∀ {S} (t : X.Test S), IsUnit (act t)
 
-def ProjLaw : Prop := ∀ {ι : Type} (R : ι → LR A) (i : ι) (x),
-    act ⟨.proj R i,x⟩ = 1
+def ProjLaw : Prop := ∀ {ι : Type} (R : ι → LR A) (i : ι) (x), act ⟨.proj R i, x⟩ = 1
 
-def CompLaw : Prop := ∀ {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A}
-    (f : ∀ j, Grid R (S j)) (g : Grid S T) (x),
-    act ⟨.thenMap f g,x⟩ =
-      act ⟨g,fun j => X.map (f j) x⟩ * g.mat (fun j => act ⟨f j,x⟩)
+def CompLaw : Prop :=
+  ∀ {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A} (f : ∀ j, Grid R (S j)) (g : Grid S T)
+      (x),
+    act ⟨.thenMap f g, x⟩ = act ⟨g, fun j => X.map (f j) x⟩ * g.mat (fun j => act ⟨f j, x⟩)
 
 /-- Constructor with proof fields factored as in `Space.mkFast`. -/
 abbrev mkFast (h : UnitLaw act) (k : ProjLaw act) (l : CompLaw act) : Bundle X m :=
-  @Bundle.mk _ _ _ _ _ _ @act
-    (@id (UnitLaw act) @h) (@id (ProjLaw act) @k) (@id (CompLaw act) @l)
+  @Bundle.mk _ _ _ _ _ _ @act (@id (UnitLaw act) @h) (@id (ProjLaw act) @k) (@id (CompLaw act) @l)
 
 end
 
 def base (φ : A →+* B) : Bundle (X.base φ) m :=
-  mkFast (fun t => V.act t.restrict) (fun _ => V.unit _) (fun _ _ _ => V.proj ..)
+  mkFast
+    (fun t => V.act t.restrict)
+    (fun _ => V.unit _)
+    (fun _ _ _ => V.proj ..)
     (fun g h x => V.comp (fun j => (g j).restrict φ) (h.restrict φ) x)
 
 @[simp] lemma pull_act (u : Y ⟶ X) {S} (t : Y.Test S) :
@@ -231,11 +225,15 @@ lemma extend_mem (φ : A →+* B) (hf : f ∈ V.hom W) :
     f.map (X.extend φ) ∈ (V.base φ).hom (W.base φ) :=
   fun _ t => hf t.restrict
 
-def mulLeft (hf : f ∈ V.hom W) (P : Bundle X p) :
-    P.hom V →ₗ[X.Reg] P.hom W where
+def mulLeft (hf : f ∈ V.hom W) (P : Bundle X p) : P.hom V →ₗ[X.Reg] P.hom W where
   toFun s := ⟨f * s.val, mul_mem hf s.property⟩
   map_add' _ _ := Subtype.ext (Matrix.mul_add ..)
   map_smul' _ _ := Subtype.ext (Matrix.mul_smul ..)
+
+def mulRight (hf : f ∈ V.hom W) (P : Bundle X p) : W.hom P →ₗ[X.Reg] V.hom P where
+  toFun s := ⟨s.val * f, mul_mem s.property hf⟩
+  map_add' _ _ := Subtype.ext (Matrix.add_mul ..)
+  map_smul' _ _ := Subtype.ext (Matrix.smul_mul ..)
 
 variable (V W)
 
@@ -249,19 +247,19 @@ def homBase (φ : A →+* B) : V.hom W →ₛₗ[φ] (V.base φ).hom (W.base φ)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def Γpull (u : Y ⟶ X) : V.sects →ₗ[A] (V.pull u).sects :=
-  homPull (free X Unit) V u
+def Γpull (u : Y ⟶ X) : V.sects →ₗ[A] (V.pull u).sects := homPull (free X Unit) V u
 
-def Γbase (φ : A →+* B) : V.sects →ₛₗ[φ] (V.base φ).sects :=
-  homBase (free X Unit) V φ
+def Γbase (φ : A →+* B) : V.sects →ₛₗ[φ] (V.base φ).sects := homBase (free X Unit) V φ
 
 variable {V W}
 
-def Γmap (hf : f ∈ V.hom W) : V.sects →ₗ[A] W.sects :=
-  (mulLeft hf (free X Unit)).restrictScalars A
+def Γmap (hf : f ∈ V.hom W) : V.sects →ₗ[A] W.sects := (mulLeft hf (free X Unit)).restrictScalars A
 
 @[simp] lemma mulLeft_val (hf : f ∈ V.hom W) (s : P.hom V) :
     (mulLeft hf P s).val = f * s.val := rfl
+
+@[simp] lemma mulRight_val (hf : f ∈ V.hom W) (s : W.hom P) :
+    (mulRight hf P s).val = s.val * f := rfl
 
 @[simp] lemma homPull_val (u : Y ⟶ X) (s : V.hom W) :
     (homPull V W u s).val = s.val.map u.comap := rfl
@@ -287,8 +285,7 @@ def twist (L : Line X) : Bundle X m where
     rw [Algebra.smul_def]
     exact ((L.act t).isUnit.map (algebraMap S _)).mul (V.unit t)
   proj R i x := by rw [V.proj, L.proj, one_smul]
-  comp g h x := by
-    rw [V.comp, L.comp, Grid.mat_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  comp g h x := by rw [V.comp, L.comp, Grid.mat_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
 @[simp] lemma twist_act (L : Line X) {S} (t : X.Test S) :
     (V.twist L).act t = (L.act t : S) • V.act t := rfl
@@ -339,8 +336,7 @@ variable (L M : Line X)
 def bundle : Bundle X Unit where
   act t := Matrix.of fun _ _ => (L.act t).val
   unit t := by
-    rw [show Matrix.of (fun (_ _ : Unit) => (L.act t).val) =
-      (L.act t).val • 1 by ext; simp]
+    rw [show Matrix.of (fun (_ _ : Unit) => (L.act t).val) = (L.act t).val • 1 by ext; simp]
     exact ((free X Unit).twist L).unit t
   proj _ _ _ := Matrix.ext fun _ _ => L.proj ..
   comp _ _ _ := by
@@ -382,8 +378,7 @@ def sectsEquivReg : L.sects ≃ₗ[X.Reg] L.bundle.sects where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def sectsEquiv : L.sects ≃ₗ[A] L.bundle.sects :=
-  L.sectsEquivReg.restrictScalars A
+def sectsEquiv : L.sects ≃ₗ[A] L.bundle.sects := L.sectsEquivReg.restrictScalars A
 
 @[simp] lemma sectsEquiv_val (s : L.sects) :
     (L.sectsEquiv s).val = Matrix.of fun _ _ => s.val := rfl

@@ -35,12 +35,10 @@ variable {S : Type*} [CommRing S]
 variable (u : SectionEval (HMat ℕ) E.world.Fn S) (D : ℕ)
 
 /-- A proposed value for a key. -/
-def Eval (k : Key E) (x : S) : Prop :=
-  u.Val (D^2 • k.d) (k.m D) x
+def Eval (k : Key E) (x : S) : Prop := u.Val (D ^ 2 • k.d) (k.m D) x
 
 /-- Every value for a key is zero. -/
-def Killed (k : Key E) : Prop :=
-  ∀ ⦃x⦄, Eval u D k x → x = 0
+def Killed (k : Key E) : Prop := ∀ ⦃x⦄, Eval u D k x → x = 0
 
 /-- Proposed values for a pencil pair at i. -/
 def Pair (d : Coord) (i : ℕ) (p : Bool → S) : Prop :=
@@ -57,16 +55,18 @@ end
 section
 variable {k : Key E} {ks : List (Key E)}
 
-public theorem Key.AgainstAt.of_eval (h : ∀ᶠ (D : ℕ) in divFilter,
-    ∃ n : ℕ, b * D^2 ≤ n * Real.log q.val ∧
-      ∀ (S : Type 1) [CommRing S] (u : SectionEval (HMat ℕ) E.world.Fn S),
-        CoversAt v u → (q.val : S)^n = 0 → All (Killed u D) ks → Eval u D k 0) :
-    AgainstAt v b ks k := by
+public theorem Key.AgainstAt.of_eval
+    (h
+      : ∀ᶠ (D : ℕ) in divFilter,
+        ∃ n : ℕ, b * D^2 ≤ n * Real.log q.val ∧
+          ∀ (S : Type 1) [CommRing S] (u : SectionEval (HMat ℕ) E.world.Fn S),
+            CoversAt v u → (q.val : S)^n = 0 → All (Killed u D) ks → Eval u D k 0)
+    : AgainstAt v b ks k := by
   intro A hA
   apply ImgLEAt.of_eval hA
   filter_upwards [h] with D hD
-  obtain ⟨n,hb,hD⟩ := hD
-  exact ⟨n,hb,fun _ _ _ hu hq hk => hD _ _ hu hq (.of_get hk)⟩
+  obtain ⟨n, hb, hD⟩ := hD
+  exact ⟨n, hb, fun _ _ _ hu hq hk => hD _ _ hu hq (.of_get hk)⟩
 
 end
 variable {S : Type*} [CommRing S] {u : SectionEval (HMat ℕ) E.world.Fn S} {D : ℕ}

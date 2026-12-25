@@ -51,4 +51,3 @@ open NSA
 /-- Internal version of `act`. -/
 @[internal] def hact (S P : Obj.{0}) (B : ℕˢ) (g : HPerm S) : HPerm P :=
   ★(act S P B g)
-

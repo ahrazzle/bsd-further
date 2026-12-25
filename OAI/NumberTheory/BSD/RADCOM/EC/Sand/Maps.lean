@@ -15,8 +15,7 @@ open scoped Quaternion
 
 variable {ι κ μ : Type} {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-def ints (A : QMat ι κ) : Matrix ι κ ℤ :=
-  Matrix.of fun i j => gaussRe (A i j)
+def ints (A : QMat ι κ) : Matrix ι κ ℤ := Matrix.of fun i j => gaussRe (A i j)
 
 variable {A B : QMat ι κ}
 
@@ -100,11 +99,9 @@ lemma int_mat (h : A.EntriesIn qInt) {g : Prop} : A.Integral g pureE pureE :=
 
 variable (E : Curve)
 
-def beam (A : QMat ι κ) : Box E κ ⟶ Box E ι :=
-  E.lin .none pureE pureE A
+def beam (A : QMat ι κ) : Box E κ ⟶ Box E ι := E.lin .none pureE pureE A
 
-def scan (v : QRow κ) : Box E κ ⟶ E.X KB :=
-  E.row .none .E pureE v
+def scan (v : QRow κ) : Box E κ ⟶ E.X KB := E.row .none .E pureE v
 
 private lemma scalar_aux {X : Space KB} (f : X ⟶ (Color.E.curve E).X KB) (a : ℍ) :
     f ≫ E.scalar .none .E .E a = gaussRe a • f := by

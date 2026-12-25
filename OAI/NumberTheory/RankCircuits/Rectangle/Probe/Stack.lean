@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Solo
 
@@ -10,8 +11,8 @@ open Flow (Ctx Ports Read Test)
 
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 
 variable {L : Type} [Fintype L]
 
@@ -35,7 +36,6 @@ lemma over_dvd {φ : L → Node K J} (inj : Function.Injective φ)
   simp_rw [map_prod,map_pow]
   exact d
 end
-
 
 lemma value_stack {D : P.Pane} {w : World S p α} {E : Frame S} {c : Band}
     (j : Node K J) (φ : L → Node K J) (inj : Function.Injective φ)

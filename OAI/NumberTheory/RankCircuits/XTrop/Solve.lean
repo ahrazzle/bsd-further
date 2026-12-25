@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Reconstruct
@@ -5,7 +6,7 @@ public meta import OAI.NumberTheory.RankCircuits.XTrop.Lex
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Augment
 
 /-!
-Solver loop, based initially on Trop.Search.
+Solver loop: interleave CDCL with magnitudes and linear arithmetic.
 -/
 
 public meta section

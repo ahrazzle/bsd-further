@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Grown
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Display
@@ -36,9 +37,6 @@ variable {C D : Type} [Fintype C]
 def tileEmbed (I : Type) {D C : Type} (a : D ↪ C) : (I × D) ↪ I × C :=
   (Function.Embedding.refl I).prodMap a
 
-@[simp] theorem tileEmbed_apply {I D C : Type} (a : D ↪ C) (p : I × D) :
-    tileEmbed I a p = (p.1, a p.2) := rfl
-
 /-- Entry condition for using a slot interval as a letter, with active
 slots given by `a`. -/
 structure Entry (β : Beta) [Finite D] (W : G.Ob) (a : D ↪ C) (y : Φ.Link)
@@ -59,7 +57,6 @@ variable [G.Rectangle] [N.Tensor] [Φ.Sym] [G.Complete] [G.Linear KB]
 structure Pass (β : Beta) (gd : Guard G) [Fintype D] [DecidableEq D]
     (a : D ↪ C) (y : Φ.Link) (s : G.Slice) (g : HMat D)
     {W : G.Ob} {w : Quat W D} (d : w.Display) : Prop where
-  law : w.Law
   base : d.Base
   fit : d.Fit β
   finish (e) : d.Success β e →

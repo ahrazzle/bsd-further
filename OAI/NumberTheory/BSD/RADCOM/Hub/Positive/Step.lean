@@ -49,8 +49,7 @@ lemma finite_support (h : D.Finite) : ∃ s : Set X, s.Finite ∧ Supported s D 
   exact he a f g (hfg.mono (subset_biUnion_of_mem ha))
 
 /-- Constant for the bound on growth. -/
-def cost (L : Language.{u}) : Cardinal.{u} :=
-  #(L.Atom (ULift.{u} ℕ))
+def cost (L : Language.{u}) : Cardinal.{u} := #(L.Atom (ULift.{u} ℕ))
 
 variable {k : Cardinal.{u}}
 
@@ -193,13 +192,15 @@ lemma maximal_family (hd : T.Consistent D) (r : Y → L.Diagram X) :
       exact subset_iUnion_of_subset (⟨c,hc⟩ : b)
         ((subset_biUnion_of_mem hi).trans subset_union_right)
 
-/-- The request can be consistently joined to D over g restricted
-to p (finitary version). -/
+/--
+The request can be consistently joined to D over g restricted
+to p (finitary version).
+-/
 def Fits (T : Theory L) (D : L.Diagram X) (R : L.Diagram Y) (p : Set Y) (g : Y → X) :=
-  ∀ A ⊆ R, A.Finite →
-    ∃ (Z : Type u) (B : L.Diagram Z) (f : X → Z) (h : Y → Z),
-      T.Consistent B ∧ MapsTo (L.map f) D B ∧ MapsTo (L.map h) A B ∧
-        EqOn h (f ∘ g) p
+  ∀ A ⊆ R,
+    A.Finite
+      → ∃ (Z : Type u) (B : L.Diagram Z) (f : X → Z) (h : Y → Z),
+        T.Consistent B ∧ MapsTo (L.map f) D B ∧ MapsTo (L.map h) A B ∧ EqOn h (f ∘ g) p
 
 /-- Fresh names can be used for any request fitting in. -/
 lemma Fits.add {R : L.Diagram Y} {p : Set Y} {g : Y → X} (fits : T.Fits D R p g)
@@ -242,13 +243,14 @@ lemma Fits.add {R : L.Diagram Y} {p : Set Y} {g : Y → X} (fits : T.Fits D R p 
   · rw [← map_comp, hr hua (A.2.1 hy)]
     exact hh hy
 
-/-- Small saturation: requests supported on at most #s names,
-pins in s, can be satisfied in s'. -/
+/--
+Small saturation: requests supported on at most #s names,
+pins in s, can be satisfied in s'.
+-/
 def Rich (T : Theory L) (D : L.Diagram X) (s s' : Set X) : Prop :=
   ∀ {Y : Type u} (R : L.Diagram Y) (p : Set Y) (g : Y → X),
-    (∃ t : Set Y, #t ≤ #s ∧ Supported t R) →
-    MapsTo g p s → T.Fits D R p g →
-    ∃ h, EqOn h g p ∧ MapsTo (L.map h) R D ∧ ∀ y, h y ∈ s'
+    (∃ t : Set Y, #t ≤ #s ∧ Supported t R) → MapsTo g p s → T.Fits D R p g
+      → ∃ h, EqOn h g p ∧ MapsTo (L.map h) R D ∧ ∀ y, h y ∈ s'
 
 lemma Rich.mono {s s' : Set X} (h : T.Rich D s s') (he : D ⊆ E) : T.Rich E s s' := by
   intro _ R p g hr hm hf

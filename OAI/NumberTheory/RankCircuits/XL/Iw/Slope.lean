@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Drum
@@ -10,9 +11,10 @@ namespace OAI.NumberTheory.RankCircuits.XL.Iw
 open Nat (Primes)
 open Module (End)
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
-  {ι κ : Type} {D : Fin 3 → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
-  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+  {ι κ : Type} {D : Fin 3 → End ℤ_[p] H}
+  {l l' : List (Option ι)} {f g : End ℤ_[p] H} {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
 
 def cylinder (D : Fin 3 → End ℤ_[p] H) (k : ℕ) : End ℤ_[p] H :=
   drum (ink D) (stud 0 k) (stud 1 k) (stud 2 k)

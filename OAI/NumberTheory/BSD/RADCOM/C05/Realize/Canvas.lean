@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Lab
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Mirror
@@ -13,8 +14,9 @@ edges, smoothness and left exact sequences.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 namespace Lab
@@ -23,14 +25,11 @@ variable (L : Lab W G)
 
 abbrev D : GridDom := L.shape.dom true
 
-def lane (i : G.Tree W) (l : Lane C) : Grid T C :=
-  (l.grid W (L.axes i)).shift (L.center i)
+def lane (i : G.Tree W) (l : Lane C) : Grid T C := (l.grid W (L.axes i)).shift (L.center i)
 
-def carrier (i : G.Tree W) (c : Carrier C) : Grid T C :=
-  (c.grid W (L.axes i)).shift (L.center i)
+def carrier (i : G.Tree W) (c : Carrier C) : Grid T C := (c.grid W (L.axes i)).shift (L.center i)
 
-def see {α : Type*} (i : G.Tree W) (u : Ev α) (F : Face) (A : HMat ℕ) : α :=
-  (L.loc i F A).read u
+def see {α : Type*} (i : G.Tree W) (u : Ev α) (F : Face) (A : HMat ℕ) : α := (L.loc i F A).read u
 
 def canvas [C.Ab] (i : G.Tree W) (P : Patch W) : Grid T C :=
   window (L.carrier i P.c) (L.see i P.lo) (L.see i P.hi)

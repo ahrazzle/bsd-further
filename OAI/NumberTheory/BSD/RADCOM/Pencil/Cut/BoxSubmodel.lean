@@ -27,8 +27,8 @@ lemma SameFrame.prod [C.Tensor] (s : F.SameFrame F') (t : G.SameFrame G')
   dom := by rw [p.dom,q.dom,s.supp,t.supp,s.dom,t.dom]
 
 /-- The map G → F exhibits G as the submodule for X. -/
-structure Submodel (F : Pen T C) (X : HMat ℕ → C.Cut) (G : Pen T C)
-    (a : HMat ℕ → C.Arr) : Prop extends F.SameFrame G, G.HomOn F a F.dom where
+structure Submodel (F : Pen T C) (X : HMat ℕ → C.Cut) (G : Pen T C) (a : HMat ℕ → C.Arr) : Prop
+    extends F.SameFrame G, G.HomOn F a F.dom where
   monic {u} : u ∈ F.dom → (a u).Mono
   im {u} : u ∈ F.dom → (a u).im = X u
 
@@ -75,11 +75,15 @@ lemma Product.jointMap_on (p : H.Product F G) (q : K.Product F' G')
 
 end
 
-/-- Conclusion for product cuts: lex extension and description of the
-submodule. If K is ex then this also gives flat extension. -/
-structure BoxSubmodel (H : Pen T C) (D E : Set (HMat ℕ)) (Z : HMat ℕ → C.Cut)
-    (R : HMat ℕ → HMat ℕ → C.Cut) (K : Pen T C) (c : HMat ℕ → C.Arr) :
-    Prop extends H.LexBoxCut D E Z R, H.Submodel Z K c
+/--
+Conclusion for product cuts: lex extension and description of the
+submodule. If K is ex then this also gives flat extension.
+-/
+structure BoxSubmodel
+  (H : Pen T C) (D E : Set (HMat ℕ)) (Z : HMat ℕ → C.Cut) (R : HMat ℕ → HMat ℕ → C.Cut)
+  (K : Pen T C) (c : HMat ℕ → C.Arr)
+  : Prop
+  extends H.LexBoxCut D E Z R, H.Submodel Z K c
 
 lemma BoxSubmodel.flat {D E Z R c} (h : H.BoxSubmodel D E Z R K c)
     (hh : H.Lex) (hk : K.Ex) : H.FlatBoxCut D E Z R :=

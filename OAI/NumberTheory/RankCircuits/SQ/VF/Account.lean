@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Trio
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
@@ -31,7 +29,6 @@ private theorem stipend_bound :
   rw [Sweep.stipend,show q.game.A = 24*q.A by rfl,show q.game.kappa = q.κ by rfl]
   xtrop only [q.game.active_ok i,q.game.j_ok i,q.cap,q.tilt]
 
-variable [Soundness]
 variable (u : q.game.Run) (d : pile → q.game.game.D)
 
 private theorem winter_bound :
@@ -53,7 +50,7 @@ private theorem summer_bound :
 
 def tickets (_ : Unit) (i) := u.lowPrize d high (low i)
 
-private theorem loss_bound [Tight] (pd : u.Paid) :
+private theorem loss_bound (pd : u.Paid) :
     (q.ridge.loss u d (q.tickets u d)).val ≼₊
       q.pH * q.H.mu * (both fun i => q.pL i * (q.L i).nu * HitSide.lo.error (q.L i) q.H) := by
   rw [Sweep.Ridge.loss,Fintype.sum_unique,val_sum,← two_sum]
@@ -64,7 +61,7 @@ private theorem loss_bound [Tight] (pd : u.Paid) :
   change (u.shortage d high (low i) (q.tickets u d () i)).val ≼₊ _
   rw [pH,pL]; xtrop only [e,q.cap,q.coefH,q.coefL i]
 
-theorem account [Tight] (pd : u.Paid) (sel : u.Select d) :
+theorem account (pd : u.Paid) (sel : u.Select d) :
     ∃ c : ℝˢ, 0 ≤ c ∧ c ≼ 1 ∧ u.spend d + q.ridge.purse (q.tickets u d) ≤ₐ[k.g.v] c * q.error := by
   have pad :
       (∑ i, q.game.stipend i) + q.ridge.winter u d + q.ridge.summer u d +

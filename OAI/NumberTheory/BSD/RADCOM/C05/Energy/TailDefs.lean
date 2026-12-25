@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
@@ -21,27 +22,26 @@ open scoped unitInterval Topology ENNReal
 
 namespace SLaw
 
-def tail (a : SLaw) (r : ℝ) : ℝ≥0∞ :=
-  ∫⁻ t in Ioi r, ENNReal.ofReal (a.call t + a.put (-t))
+def tail (a : SLaw) (r : ℝ) : ℝ≥0∞ := ∫⁻ t in Ioi r, ENNReal.ofReal (a.call t + a.put (-t))
 
-def tailReal (a : SLaw) (r : ℝ) : ℝ :=
-  ∫ t in Ioi r, a.call t + a.put (-t)
+def tailReal (a : SLaw) (r : ℝ) : ℝ := ∫ t in Ioi r, a.call t + a.put (-t)
 
 def UI2 {ι : Type*} (a : ι → SLaw) (l : Filter ι) : Prop :=
-  (∃ C, ∀ᶠ i in l, (a i).mass ≤ C) ∧
-  ∀ ε : ℝ, 0 < ε → ∃ r ≥ 0, ∀ᶠ i in l, (a i).tail r ≤ ENNReal.ofReal ε
+  (∃ C, ∀ᶠ i in l, (a i).mass ≤ C)
+    ∧ ∀ ε : ℝ, 0 < ε → ∃ r ≥ 0, ∀ᶠ i in l, (a i).tail r ≤ ENNReal.ofReal ε
 
 end SLaw
 
 namespace Deg
 
-def put {L : Type*} [Top L] [Len L] (d : Deg L ℝ) (t : ℝ) : ℝ :=
-  d.H t - d.score t ⊤
+def put {L : Type*} [Top L] [Len L] (d : Deg L ℝ) (t : ℝ) : ℝ := d.H t - d.score t ⊤
 
-/-- Square-uniform integrability of slope laws, for use e.g. under
-`Full` or `EFin` on a large set. -/
-def ETight {ι : Type*} {L : ι → Type*} [∀ i, Len (L i)] (l : Filter ι)
-    (d : ∀ i, Deg (L i) ℝ) : Prop :=
+/--
+Square-uniform integrability of slope laws, for use e.g. under
+`Full` or `EFin` on a large set.
+-/
+def ETight {ι : Type*} {L : ι → Type*} [∀ i, Len (L i)] (l : Filter ι) (d : ∀ i, Deg (L i) ℝ)
+    : Prop :=
   SLaw.UI2 (fun i => (d i).slope) l
 
 end Deg

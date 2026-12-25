@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Tokens
@@ -11,7 +12,6 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 namespace Stage
 
 variable [NumberField K] (s : Stage K)
@@ -20,13 +20,12 @@ abbrev Call := Row K × s.Key
 
 def focus (j : s.Call) : Arch K := j.1.embedding
 
-def t (j : s.Call) := 20*s.g + s.fare j.1 j.2
+def t (j : s.Call) := 20 * s.g + s.fare j.1 j.2
 
 lemma precise (j) : 20*s.g ≤ s.t j :=
   le_add_of_nonneg_right (s.fare_nonneg ..)
 
-def thin (j : s.Call) : Bool :=
-  !s.soft && decide (s.fare j.1 j.2 ≤ 100*s.g)
+def thin (j : s.Call) : Bool := !s.soft && decide (s.fare j.1 j.2 ≤ 100 * s.g)
 
 lemma thin_iff (j) : s.thin j = true ↔ s.soft = false ∧ s.fare j.1 j.2 ≤ 100*s.g := by
   simp [thin]
@@ -51,8 +50,7 @@ lemma budget [IsTotallyComplex K] :
   gcongr
   exact row_count
 
-def margin (special : Bool) :=
-  (s.L : ℝ) * (if s.soft && !special then s.C*s.g else exp (-s.g))
+def margin (special : Bool) := (s.L : ℝ) * (if s.soft && !special then s.C * s.g else exp (-s.g))
 
 lemma useful (sp) : s.L * exp (-s.g) ≤ s.margin sp := by
   unfold margin
@@ -65,8 +63,7 @@ lemma useful (sp) : s.L * exp (-s.g) ≤ s.margin sp := by
 lemma margin_pos (sp) : 0 < s.margin sp :=
   lt_of_lt_of_le (mul_pos (by exact_mod_cast s.lpos) (exp_pos _)) (s.useful sp)
 
-def allowance (sp : Bool) (j : s.Call) :=
-  tokError s.m s.A (s.t j) (sp || s.thin j)
+def allowance (sp : Bool) (j : s.Call) := tokError s.m s.A (s.t j) (sp || s.thin j)
 
 lemma allowance_le (sp) (j : s.Call) :
     s.allowance sp j ≤
@@ -104,8 +101,7 @@ lemma allowance_le (sp) (j : s.Call) :
         · linarith [mul_nonneg hm.le hf]
         · linarith [mul_le_mul_of_nonneg_left h.le hm.le, s.margin_pos sp]
 
-def raw (e : s.Call → K) (v : Row K) :=
-  ∑ i, s.coeff i * e (v,i)
+def raw (e : s.Call → K) (v : Row K) := ∑ i, s.coeff i * e (v,i)
 
 lemma raw_half (e) (he : ∀ j, Half (e j)) (v) : Half (s.raw e v) :=
   Half.sum (fun i _ => (s.coeff_half i).mul (he _))

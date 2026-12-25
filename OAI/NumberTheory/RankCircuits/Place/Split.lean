@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-import Mathlib.FieldTheory.Normal.Closure
+import Mathlib.RingTheory.Discriminant
 public import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.Place.Product
 
@@ -70,82 +71,49 @@ lemma cofinite_prime_gt (n : ℕ) : ∀ᶠ p : Nat.Primes in cofinite, n < p.val
   have h : ∀ᶠ m in cofinite, n < m := by simp [eventually_cofinite]; exact Set.finite_Iic _
   exact Subtype.val_injective.tendsto_cofinite.eventually h
 
-lemma exists_frob_trivial (K : Type*) [Field K] [NumberField K] [IsGalois ℚ K] (n : ℕ) :
-    ∃ p : Nat.Primes, n < p.val ∧ ∃ v : FinEmb K p, frobeniusAt v = 1 := by
-  obtain ⟨t,hne,ht⟩ := exists_integral_primitive K
-  have h : ∀ᶠ p in cofinite, ∀ (σ : Gal(K/ℚ)) (v : FinEmb K p),
-      cpResEmb v (σ • t) = cpResEmb v t → σ = 1 := by
-    rw [eventually_all]
-    intro σ
-    by_cases e : σ t = t
-    · have h := (Field.primitive_element_iff_algHom_eq_of_eval ℚ K (Normal.splits inferInstance)
-          (t : K) σ.toAlgHom).mp ht (1 : K →ₐ[ℚ] K) e
-      have : σ = 1 := by ext x; exact DFunLike.congr_fun h x
-      simp [this]
-    · have h := cofinite_abs_eq_one (sub_ne_zero.mpr e)
-      rw [cofinite_place, cofinite_finPlace] at h
-      filter_upwards [h] with p hp v he
-      exfalso; apply (cpResEmb_eq _ _ _ |>.mp he).ne
-      exact (map_sub v _ _) ▸ hp v
-  obtain ⟨s,hs⟩ := out_finset ((cofinite_prime_gt n).and h)
-  obtain ⟨p,hp,v,m,hm⟩ := center_outside t hne s
-  refine ⟨p,(hs p hp).1,v,(hs p hp).2 _ v ?_⟩
-  let x := (m : 𝓞 K) * t
-  have he : cpResEmb v (frobeniusAt v • x - x ^ p.val) = 0 :=
-    (padAV_smul_pow _ _ _ p.prop.ne_zero).mpr (pad_frob_spec v) x
-  rw [map_sub, sub_eq_zero, map_pow, hm, one_pow] at he
-  have em : frobeniusAt v • (m : 𝓞 K) = (m : 𝓞 K) := map_intCast (MulSemiringAction.toAlgHom ℤ _ (frobeniusAt v)) m
-  simp only [x, smul_mul', em, map_mul, map_intCast] at he hm
-  exact mul_left_cancel₀ (left_ne_zero_of_mul (hm ▸ one_ne_zero)) (he.trans hm.symm)
-
-
-lemma exists_split_galois (K : Type*) [Field K] [NumberField K] [IsGalois ℚ K] (n : ℕ) :
-    ∃ p : Nat.Primes, n < p.val ∧ ∃ (v : FinEmb K p) (ρ : 𝓞 K →+* ZMod p.val),
-      ∀ x : 𝓞 K, ‖v x - (ρ x).val‖ < 1 := by
-  obtain ⟨p,hp,v,hv⟩ := exists_frob_trivial K n
-  let k := 𝓞 K ⧸ padCenter v
-  let : Field k := Ideal.Quotient.field _
-  let : Fintype k := Fintype.ofFinite _
-  let q : 𝓞 K →+* k := Ideal.Quotient.mk _
-  have : CharP k p.val := by
-    rw [CharP.charP_iff_prime_eq_zero p.prop, ← map_natCast q]
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    simpa [mem_padCenter] using cp_p_lt p
-  have hcard : Nat.card k = p.val := by
-    apply le_antisymm
-    · refine (powFixed_bound _ p.prop.one_lt ?_).2
-      intro y
-      obtain ⟨x,rfl⟩ := Ideal.Quotient.mk_surjective y
-      simpa [hv] using (pad_frob_iter v 1 x).symm
-    · rw [padCenter_card v]
-      exact Nat.le_self_pow padF_pos.ne' _
-  let e := ZMod.ringEquiv k (n := p.val) (by simpa [Nat.card_eq_fintype_card] using hcard)
-
-  let ρ := e.symm.toRingHom.comp q
-  refine ⟨p,hp,v,ρ,fun x => ?_⟩
-  have he : q x = q (ρ x).val := by
-    apply e.symm.injective
-    rw [map_natCast, map_natCast, ZMod.natCast_zmod_val]
-    rfl
-  generalize (ρ x).val = r at he ⊢
-  have hr : ((r : 𝓞 K) : K) = r := map_natCast (algebraMap _ _) _
-  have h := (mem_padCenter ..).mp (Ideal.Quotient.eq.mp he)
-  change ‖v (↑x - ((r : 𝓞 K) : K))‖ < 1 at h
-  rwa [hr,map_sub,map_natCast] at h
-
+/-- Take `t` integral with `K = ℚ(t)`, and a large prime `p` at which the residue of `t` is
+rational. Up to the discriminant `D` of the powers of `t`, every integer is a polynomial in
+`t`; so for `p` prime to `D` the whole residue map is rational. -/
 lemma pad_exists_split (K : Type*) [Field K] [NumberField K] (n : ℕ) :
     ∃ p : Nat.Primes, n < p.val ∧ ∃ (v : FinEmb K p) (ρ : 𝓞 K →+* ZMod p.val),
       ∀ x : 𝓞 K, ‖v x - (ρ x).val‖ < 1 := by
-  let L := ↥(normalClosure ℚ K ℂ)
-  let a : K →ₐ[ℚ] L := (normalClosure.algHomEquiv ..).symm (IsAlgClosed.lift ..)
-  let b : 𝓞 K →+* 𝓞 L := (a.toRingHom.comp (algebraMap _ _)).codRestrict _ (fun x =>
-    x.prop.map (a.restrictScalars ℤ))
-  have : NumberField L := { }
-  have h : IsNormalClosure ℚ K L :=
-    Algebra.IsAlgebraic.isNormalClosure_normalClosure (fun _ => IsAlgClosed.splits _)
-  have : Normal ℚ L := h.normal
-  have : IsGalois ℚ L := by constructor
-  obtain ⟨p,hp,v,ρ,h⟩ := exists_split_galois L n
-  exact ⟨p,hp,v.comp a.toRingHom,ρ.comp b,fun x => h (b x)⟩
+  obtain ⟨t, ht, top⟩ := exists_integral_primitive K
+  let b := PowerBasis.ofAdjoinSimpleEqTop (Algebra.IsIntegral.isIntegral (R := ℚ) (t : K)) top
+  have hb : b.gen = t := PowerBasis.ofAdjoinSimpleEqTop_gen ..
+  have hi : IsIntegral ℤ b.gen := hb ▸ t.prop
+  obtain ⟨D, hD⟩ := IsIntegrallyClosed.isIntegral_iff.mp
+    (Algebra.discr_isIntegral ℚ fun i => b.basis_eq_pow i ▸ hi.pow _)
+  have D0 : D ≠ 0 := by
+    rintro rfl
+    exact Algebra.discr_not_zero_of_basis ℚ b.basis (hD.symm.trans (map_zero _))
+  obtain ⟨s, hs⟩ := out_finset (cofinite_prime_gt (n + D.natAbs))
+  obtain ⟨p, hp, v, m, hm⟩ := center_outside t ht s
+  have big := hs p hp
+  let c : ZMod p.val →+* cpRes p := ZMod.castHom dvd_rfl _
+  have hDp : (D : cpRes p) ≠ 0 := fun h => by
+    have := Nat.le_of_dvd (Int.natAbs_pos.mpr D0)
+      (Int.natCast_dvd.mp ((CharP.intCast_eq_zero_iff _ p.val D).mp h))
+    omega
+  let S : Subring K := (c.fieldRange.toSubring.comap (cpResEmb v)).map (algebraMap (𝓞 K) K)
+  have hS : (t : K) ∈ S := by
+    refine ⟨t, ?_, rfl⟩
+    rw [map_mul, map_intCast] at hm
+    change cpResEmb v t ∈ c.fieldRange
+    rw [eq_inv_of_mul_eq_one_right hm]
+    exact inv_mem (intCast_mem _ m)
+  have red (x : 𝓞 K) : cpResEmb v x ∈ c.fieldRange := by
+    have hx := Algebra.discr_mul_isIntegral_mem_adjoin ℚ hi (z := (x : K)) x.prop
+    rw [← hD, hb] at hx
+    obtain ⟨y, hy, e⟩ := Algebra.adjoin_le (S := subalgebraOfSubring S) (by simpa using hS) hx
+    have e : y = D * x := RingOfIntegers.ext (e.trans (by simp [Algebra.smul_def]))
+    subst e
+    change cpResEmb v (D * x) ∈ c.fieldRange at hy
+    rw [map_mul, map_intCast] at hy
+    simpa [hDp] using mul_mem (inv_mem (intCast_mem c.fieldRange D)) hy
+  let ρ := c.rangeRestrictFieldEquiv.symm.toRingHom.comp ((cpResEmb v).codRestrict _ red)
+  refine ⟨p, by omega, v, ρ, fun x => ?_⟩
+  have h : c (ρ x) = cpResEmb v x := c.rangeRestrictFieldEquiv_apply_symm_apply _
+  rw [← ZMod.natCast_zmod_val (ρ x), map_natCast] at h
+  simpa [-ZMod.natCast_val] using (cpResEmb_eq v x (ρ x).val).mp (by rw [← h, map_natCast])
 
 end OAI.NumberTheory.RankCircuits

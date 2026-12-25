@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Crowning
 public import OAI.NumberTheory.RankCircuits.LT.Outer.GoodOne
@@ -39,8 +40,7 @@ lemma zen_pos (z : zen.Fˣ) (hz : 0 < zen.real zen.deg_rat z) : ω (zen.place.po
   exact congrArg _ (Units.ext (alg_real _).symm)
 
 private def Mark (S : Set Primes) (ω : (Ade ℚ)ˣ →* ℂ) (d : ℤ) : Prop :=
-  ∃ z, Regal z ∧ ω z * tri d = 1 ∧
-    ∀ p ∉ S, ∀ v : Spot ℚ (some p), (v.place.readU z).val = d
+  ∃ z, Regal z ∧ ω z * tri d = 1 ∧ ∀ p ∉ S, ∀ v : Spot ℚ (some p), (v.place.readU z).val = d
 
 omit h in
 private lemma Mark.mul {a b} : Mark S ω a → Mark S ω b → Mark S ω (a*b) := by

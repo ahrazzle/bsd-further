@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -9,11 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
-open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
-open scoped Square.CastFees Foam
+open scoped Square.CastFees
 
 namespace Square.Curve.Bundle.Budget
 
@@ -28,8 +26,7 @@ theorem dg_aut_lower (h : a.Budget σ a u.hom c)
     (a.dg F).val ≤ₐ[σ.v] a.dg (u.move F) + 2*A*c := by
   have p := a.dg_move a u box (by cash only [nn]) t.fast
     (by trop only [h.1, m]) (by trop only [h.1, m])
-  foam only [h.1,m] at p
-  xtrop only [p, h.1, h.2, m, nn]
+  xrtrop only [p, h.1, h.2, m, nn]
 
 theorem dg_aut (h : a.Budget σ a u.hom c)
     {F : X.Flag} {A} (box : F.box A) (nn : 0 ≤ A) (m : σ.Mod A) :
@@ -59,8 +56,7 @@ theorem height_ver (ha : k.J.Mod (z.price A)) (hu : u.hom = z.ver k.B A)
   have p := k.global_ver ha
   rw [←hu] at p
   unfold height
-  foam only
-  xtrop only [p.dg_aut b nn m]
+  xrtrop only [p.dg_aut b nn m]
 
 theorem fixedFlag_ver_iff (ha : k.J.Mod (z.price A)) (hu : u.hom = z.ver k.B A) (F) :
     k.FixedFlag (u.move F) ↔ k.FixedFlag F := by
@@ -80,7 +76,7 @@ theorem paidFlag_ver_iff (hs : s.Good k.f) (ha : k.f.Mod (z.price A)) (hv : v.ho
   exact ⟨fun h => ⟨b.mp h.fits, fun t => (k.paid_ver_iff hs ha hv _).mp (h.cut t)⟩,
     fun h => ⟨b.mpr h.fits, fun t => (k.paid_ver_iff hs ha hv _).mpr (h.cut t)⟩⟩
 
-theorem portrait_ver_iff [Soundness] (hs : s.Good k.f) (ha : k.f.Mod (z.price A))
+theorem portrait_ver_iff (hs : s.Good k.f) (ha : k.f.Mod (z.price A))
     (hu : u.hom = z.ver k.B A) (hv : v.hom = z.ver s A) (F U) :
     k.Portrait s (u.move F) (v.move U) ↔ k.Portrait s F U := by
   have a := fits_move_iff (g := k.f) u F

@@ -57,16 +57,14 @@ private lemma norm_product (x : Kˣ) :
   rw [Algebra.norm_eq_prod_embeddings, map_prod, norm_prod]
   exact (Fintype.prod_equiv Emb.alg _ _ (fun _ => rfl)).symm
 
-theorem count (v : V K) (hv : v.p = p) :
-    Set.ncard {a : Emb K | label p a = v} = v.e * v.f := by
-  obtain ⟨x,_,hx⟩ := hit v.atom (above K p)
-  have t := tail_unit p (I := divisor (x : K) - v.atom)
-    (fun w hw => sub_eq_zero.mpr (hx w hw))
-  rw [D.norm_sub, D.norm_atom, Rat.cast_div, Rat.cast_natCast,
-    v.q_eq, hv, Nat.cast_pow, norm_div, norm_pow,
-    div_eq_one_iff_eq (pow_ne_zero _ (norm_p_pos p).ne'), norm_product] at t
-  have h (a : Emb K) : ‖here p a (x : K)‖ ^ v.e =
-      if label p a = v then ‖((p : ℕ) : QL p)‖ else 1 := by
+theorem count (v : V K) (hv : v.p = p) : Set.ncard {a : Emb K | label p a = v} = v.e * v.f := by
+  obtain ⟨x, _, hx⟩ := hit v.atom (above K p)
+  have t := tail_unit p (I := divisor (x : K) - v.atom) (fun w hw => sub_eq_zero.mpr (hx w hw))
+  rw [D.norm_sub, D.norm_atom, Rat.cast_div, Rat.cast_natCast, v.q_eq, hv, Nat.cast_pow, norm_div,
+      norm_pow, div_eq_one_iff_eq (pow_ne_zero _ (norm_p_pos p).ne'), norm_product]
+    at t
+  have h (a : Emb K)
+      : ‖here p a (x : K)‖ ^ v.e = if label p a = v then ‖((p : ℕ) : QL p)‖ else 1 := by
     have val : (label p a).ord x = _ := hx _ (mem_above.mpr (prime_label p a))
     split
     · rename_i eq
@@ -77,7 +75,8 @@ theorem count (v : V K) (hv : v.p = p) :
   have u := congrArg (· ^ v.e) t
   rw [← Finset.prod_pow] at u
   simp only [h, ← Finset.prod_filter, Finset.prod_const, ← pow_mul] at u
-  have : {a : Emb K | label p a = v} = (↑(Finset.univ.filter fun a => label p a = v) : Set (Emb K)) := by
+  have : {a : Emb K | label p a = v}
+      = (↑(Finset.univ.filter fun a => label p a = v) : Set (Emb K)) := by
     ext; simp
   rw [this, Set.ncard_coe_finset, mul_comm]
   exact (pow_right_strictAnti₀ (norm_p_pos p) (norm_p_lt_one p)).injective u
@@ -172,6 +171,6 @@ theorem places : IsPlaceMap p (label (K := K) p) where
   norm_pow a x hx := by
     change ‖here p a x‖ ^ _ = _
     rw [norm_pow_p p a hx, norm_p, inv_zpow, zpow_neg]
-  fiber a b := ⟨(wraps p a).2 b, by rintro ⟨g,rfl⟩; rw [label_smul]⟩
+  fiber a b := ⟨(wraps p a).2 b, by rintro ⟨g, rfl⟩; rw [label_smul]⟩
   count := count p
   inertia_count a := (wraps p a).1

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.BoxBasic
@@ -23,9 +24,12 @@ namespace QBox
 variable {A E : Type}
 
 /-- Place extra letters at z. -/
-@[instance_reducible] def plant (x : QBox A E) [Finite E] (z : Plane) : Gen ℚ A where
+@[instance_reducible]
+def plant (x : QBox A E) [Finite E] (z : Plane) : Gen ℚ A where
   X := x.C × E
-  view := (OAI.NumberTheory.ExtendedRiemannHypothesis.View.atom 0 x.C).prod (OAI.NumberTheory.ExtendedRiemannHypothesis.View.atom z E)
+  view :=
+    (OAI.NumberTheory.ExtendedRiemannHypothesis.View.atom 0 x.C).prod
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.View.atom z E)
   sep := fun _ _ h => Prod.ext ((h 0).1 rfl) ((h z).2 rfl)
   s p := x.s p.1
   hs := .site 0 fun _ _ h => congrArg x.s (h.1 rfl)

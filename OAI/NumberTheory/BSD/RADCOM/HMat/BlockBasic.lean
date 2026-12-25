@@ -71,12 +71,6 @@ def vcatL : (QMat ι γ × QMat κ γ) ≃L[ℝ] QMat (ι ⊕ κ) γ :=
       map_smul' := by intro t x; hblock; exact ⟨rfl, rfl⟩ }
     (fun _ => norm_sq_vcat ..)
 
-@[simp] theorem vcatL_apply (x : QMat ι γ × QMat κ γ) :
-    vcatL x = vcat x.1 x.2 := rfl
-
-@[simp] theorem vcatL_symm_apply (A : QMat (ι ⊕ κ) γ) :
-    vcatL.symm A = (A.top, A.bot) := rfl
-
 @[fun_prop] theorem continuous_vcat :
     Continuous (fun x : QMat ι γ × QMat κ γ => vcat x.1 x.2) := vcatL.continuous
 
@@ -98,12 +92,6 @@ def hcatL : (QMat γ ι × QMat γ κ) ≃L[ℝ] QMat γ (ι ⊕ κ) :=
       map_smul' := by intro t x; hblock; exact ⟨rfl, rfl⟩ }
     (fun _ => norm_sq_hcat ..)
 
-@[simp] theorem hcatL_apply (x : QMat γ ι × QMat γ κ) :
-    hcatL x = hcat x.1 x.2 := rfl
-
-@[simp] theorem hcatL_symm_apply (A : QMat γ (ι ⊕ κ)) :
-    hcatL.symm A = (A.left, A.right) := rfl
-
 @[fun_prop] theorem continuous_hcat :
     Continuous (fun x : QMat γ ι × QMat γ κ => hcat x.1 x.2) := hcatL.continuous
 
@@ -120,19 +108,6 @@ def hcatL : (QMat γ ι × QMat γ κ) ≃L[ℝ] QMat γ (ι ⊕ κ) :=
       block x.1 x.2.1 x.2.2.1 x.2.2.2) := by
   unfold block
   fun_prop
-
-section Entries
-variable {S : Type} [SetLike S ℍ] {R : S}
-
-theorem entriesIn_vcat {A : QMat ι γ} {B : QMat κ γ} :
-    (vcat A B).EntriesIn R ↔ A.EntriesIn R ∧ B.EntriesIn R := by
-  constructor
-  · exact fun h => ⟨fun i j => h (.inl i) j, fun i j => h (.inr i) j⟩
-  rintro ⟨h, h'⟩ (i|i) j
-  · exact h i j
-  · exact h' i j
-
-end Entries
 
 theorem vcat_eq_zero (A : QMat ι γ) (B : QMat κ γ) :
     vcat A B = 0 ↔ A = 0 ∧ B = 0 :=
@@ -256,12 +231,6 @@ def blockL : (HMat ι × QMat ι κ × HMat κ) ≃L[ℝ] HMat (ι ⊕ κ) where
   map_smul' _ _ := (smul_block ..).symm
   continuous_toFun := continuous_block
   continuous_invFun := by fun_prop
-
-@[simp] theorem blockL_apply (x : HMat ι × QMat ι κ × HMat κ) :
-    blockL x = block x.1 x.2.1 x.2.2 := rfl
-
-@[simp] theorem blockL_symm_apply (X : HMat (ι ⊕ κ)) :
-    blockL.symm X = (X.ul, X.ur, X.lr) := rfl
 
 @[simp] theorem tr_block (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
     (block A B C).tr = A.tr + C.tr := by hblock

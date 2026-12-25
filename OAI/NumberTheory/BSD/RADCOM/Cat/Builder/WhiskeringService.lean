@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskerExist
@@ -8,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskerTensor
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

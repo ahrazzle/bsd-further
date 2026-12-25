@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -59,7 +60,7 @@ lemma limit_high (B extra) : extra * 2 ^ B ≤ limit B (B+extra) := by
     exact add_le_add_left ih _
 
 /-- For pitch compression, exhaust an exact number of copies. -/
-def share (d j : ℕ) := min d (2 ^ (j+1) - 1) - min d (2 ^ j - 1)
+def share (d j : ℕ) := min d (2 ^ (j + 1) - 1) - min d (2 ^ j - 1)
 
 lemma sum_share (d n) :
     ∑ j ∈ Finset.range n, share d j = min d (2 ^ n - 1) := by

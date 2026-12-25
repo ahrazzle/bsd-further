@@ -10,10 +10,10 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.CFT.Local
 open Filter Topology
-open scoped Classical
 
-variable {K L : Type} [NontriviallyNormedField K] [NontriviallyNormedField L]
-  [NormedAlgebra K L] [FiniteDimensional K L] [IsGalois K L]
+variable
+  {K L : Type} [NontriviallyNormedField K] [NontriviallyNormedField L] [NormedAlgebra K L]
+  [FiniteDimensional K L] [IsGalois K L]
 
 private lemma cocompact [ProperSpace L]
     {P : Subgroup Lˣ} (hp : (P : Set Lˣ) ∈ 𝓝 1)

@@ -11,13 +11,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open ScaleSeq Square NSA Growth Igneous Harp Arena Dynamo
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 /-- Dense loss at the pen. -/
 abbrev penLoss (r : Row) := z.harp.dense (pen z.E r)
-
-@[legal] theorem legal_penLoss : Legal z.penLoss := by unfold penLoss; legal
 
 theorem mute_pen (r) : Loss.Mute z.sounds (z.penLoss r) := z.mute_dense _
 

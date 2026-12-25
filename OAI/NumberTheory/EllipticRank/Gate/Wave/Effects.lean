@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Basic
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Algebra
@@ -7,18 +8,15 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
 namespace Theater
-open Gems Apex
 
 open OAI.NumberTheory.RankCircuits DeskTheory
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
 open ANG hiding tap
 open Wind hiding Chart
-open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 
 lemma wave_sum (a b : t.stock.Table) :
     t.wave w (a+b) f = t.wave w a f + t.wave w b f := by
@@ -48,7 +46,7 @@ lemma wave_nil : Agree (t.wave w a 0) 0 := by
   simpa using wave_sub w (a := a) .zero .zero
 
 abbrev chime (f : t.Note r) (i : t.RowLabel r) (j : Sector (Axis t.d)) (k : t.D) (y x) :=
-  beam j (t.ear _ (i,x,k) f) (t.mic w i y)
+  beam j (t.ear _ (i, x, k) f) (t.mic w i y)
 
 lemma chime_color (h : t.Tune _ f) (i j k y x) :
     Colorful (chime w f i j k y x) :=

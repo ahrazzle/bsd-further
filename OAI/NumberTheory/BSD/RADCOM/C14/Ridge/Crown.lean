@@ -19,8 +19,8 @@ section
 variable {U V : Thread W}
 
 omit [W.Here] in
-theorem Leeward.stitched {a} (x : Leeward D U)
-    (rate : ∀ B w, len (U B w) = W.r (D.S B w) * a) : D.Stitched U a :=
+theorem Leeward.stitched {a} (x : Leeward D U) (rate : ∀ B w, len (U B w) = W.r (D.S B w) * a)
+    : D.Stitched U a :=
   ⟨x.stable, x.up, rate⟩
 
 variable [BackAPI] [DrumAPI] (h : D.Good)
@@ -35,8 +35,8 @@ theorem leeward_bot : Leeward D ⊥ where
   toCalm := h.calm_bot
   up _ _ := by simp
 
-theorem leeward_sup {ι : Type*} {s : Finset ι} {U : ι → Thread W}
-    (x : ∀ i, Leeward D (U i)) : Leeward D (s.sup U) := by
+theorem leeward_sup {ι : Type*} {s : Finset ι} {U : ι → Thread W} (x : ∀ i, Leeward D (U i))
+    : Leeward D (s.sup U) := by
   classical
   induction s using Finset.induction_on with
   | empty => exact leeward_bot h
@@ -53,13 +53,12 @@ namespace Wind
 include z
 
 theorem leeward (r s) : Leeward D (Z.tier r s) :=
-  ⟨⟨(z.stitched r s).stable, z.low r s⟩,(z.stitched r s).up⟩
+  ⟨⟨(z.stitched r s).stable, z.low r s⟩, (z.stitched r s).up⟩
 
 theorem reg (r s B w) : W.Regular (D.S B w) (Z.tier r s B w) :=
   ((z.stitched r s).stable B).regular w
 
-theorem in_sector (r s B w) : Z.tier r s B w ≤ Z.sector r B w :=
-  (z.ladder r).le s B w
+theorem in_sector (r s B w) : Z.tier r s B w ≤ Z.sector r B w := (z.ladder r).le s B w
 
 theorem crown_ladder : Ladder D.full Z.crown := by
   rw [← z.crown_floor]
@@ -76,8 +75,7 @@ theorem crown_mean : D.mean Z.crown = ∑ r, pay (fun s => D.frac (Z.tier r s)) 
 variable [BackAPI] [DrumAPI]
 include h
 
-theorem crown_leeward (s) : Leeward D (Z.crown s) :=
-  leeward_sup h (fun r => leeward z r s)
+theorem crown_leeward (s) : Leeward D (Z.crown s) := leeward_sup h (fun r => leeward z r s)
 
 theorem crown_stitched (s) : D.Stitched (Z.crown s) (∑ r, Z.frac r s) :=
   (crown_leeward z h s).stitched fun B w => by
@@ -87,18 +85,20 @@ theorem crown_stitched (s) : D.Stitched (Z.crown s) (∑ r, Z.frac r s) :=
 theorem crown_host (s B w) : W.BHost (D.S B w) (Z.crown s B w) :=
   (((crown_leeward z h s).stable B).regular w).toBHost
 
-theorem le_bar {p : Nat.Primes} {d} (hd : 0 ≤ d) (s B w r) :
-    D.bar p d B w (Z.tier r s B w) ≤ D.bar p d B w (Z.crown s B w) :=
+theorem le_bar {p : Nat.Primes} {d} (hd : 0 ≤ d) (s B w r)
+    : D.bar p d B w (Z.tier r s B w) ≤ D.bar p d B w (Z.crown s B w) :=
   (W.extended p).bar_mono hd (crown_host z h s B w) (by
     rw [crown_apply]
     exact Finset.le_sup (f := fun r => Z.tier r s B w) (Finset.mem_univ r))
 
 variable [BackLocal]
 
-theorem bar_crown {p : Nat.Primes} {d} (hd : 0 ≤ d) {B w}
-    (dir : Direct ((W.place p).bred d (D.S B w)) (fun r => D.bar p d B w (Z.sector r B w)))
-    (s) :
-    D.bar p d B w (Z.crown s B w) = Finset.univ.sup (fun r => D.bar p d B w (Z.tier r s B w)) := by
+theorem bar_crown
+    {p : Nat.Primes} {d} (hd : 0 ≤ d)
+    {B w} (dir : Direct ((W.place p).bred d (D.S B w)) (fun r => D.bar p d B w (Z.sector r B w)))
+    (s)
+    : D.bar p d B w (Z.crown s B w)
+      = Finset.univ.sup (fun r => D.bar p d B w (Z.tier r s B w)) := by
   symm
   refine ((W.place p).strict_bred hd _).eq_of_eq ((W.place p).bar_le ..)
     (Finset.sup_le fun r _ => le_bar z h hd ..) ?_
@@ -114,8 +114,8 @@ theorem crown_song : D.Song Z.crown := by
     ⟨(crown_stitched z h s).canon h, (crown_leeward z h s).low, ?_⟩
   filter_upwards [z.here, z.crossing] with p here cr d A B down w
   rw [bar_crown z h down.nonneg (here down.mem _ down.nonneg A w), Arr.map_finset_sup]
-  exact Finset.sup_le fun r _ => (cr down w r s).trans (Finset.sup_le fun r' _ =>
-    le_bar z h down.nonneg s B w r')
+  exact Finset.sup_le fun r _ =>
+    (cr down w r s).trans (Finset.sup_le fun r' _ => le_bar z h down.nonneg s B w r')
 
 end Wind
 end OAI.NumberTheory.BSD.RADCOM.C14.Ridge

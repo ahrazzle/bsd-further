@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Update
@@ -86,18 +87,22 @@ end Pad
 
 open Pad
 
-public theorem stabilize [BackAPI] [Coh.Book.EncAPI] : Stabilize where
-  calm {W} _ _ _ {G} _ {D} {σ} _ {q} {P} valid {S} {x} bright calm {τ} pos := by
-    let energies : Set ℝ := {e | ∃ (S' : Pad W G) (x' z' : σ → Fl W),
-      S'.Candidate q P x' z' ∧ e = energy z'}
-    have ne : energies.Nonempty := ⟨_, S,x,x, initial bright calm, rfl⟩
-    have bd : BddBelow energies := by
-      use 0
-      rintro _ ⟨_,_,z',_,rfl⟩
-      unfold energy; positivity
-    obtain ⟨_,⟨S',_,z',h,rfl⟩,opt⟩ := exists_lt_of_csInf_lt ne
-      (show sInf energies < sInf energies + τ^2/16 from lt_add_of_pos_right _ (by positivity))
-    exact ⟨S',z', h.bright valid, optimum valid h pos (fun test =>
-      opt.le.trans (add_le_add (csInf_le bd ⟨_,_,_,test,rfl⟩) le_rfl))⟩
+public theorem stabilize [BackAPI] [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
+    [W.TensorCompat] {G : Type} [AddCommGroup G] {D : ℕ} {σ : Type} [Fintype σ]
+    {q : Param} {P : Polar W G D σ} (valid : P.P.Valid)
+    {S : Pad W G} {x : σ → Fl W} (bright : S.Bright q P x 1e-18) (calm : S.Calm q 1e-23 x)
+    {τ : ℝ} (pos : 0 < τ) :
+    ∃ (S' : Pad W G) (x' : σ → Fl W), S'.Bright q P x' 1e-19 ∧ S'.Calm q τ x' := by
+  let energies : Set ℝ := {e | ∃ (S' : Pad W G) (x' z' : σ → Fl W),
+    S'.Candidate q P x' z' ∧ e = energy z'}
+  have ne : energies.Nonempty := ⟨_, S,x,x, initial bright calm, rfl⟩
+  have bd : BddBelow energies := by
+    use 0
+    rintro _ ⟨_,_,z',_,rfl⟩
+    unfold energy; positivity
+  obtain ⟨_,⟨S',_,z',h,rfl⟩,opt⟩ := exists_lt_of_csInf_lt ne
+    (show sInf energies < sInf energies + τ^2/16 from lt_add_of_pos_right _ (by positivity))
+  exact ⟨S',z', h.bright valid, optimum valid h pos (fun test =>
+    opt.le.trans (add_le_add (csInf_le bd ⟨_,_,_,test,rfl⟩) le_rfl))⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14

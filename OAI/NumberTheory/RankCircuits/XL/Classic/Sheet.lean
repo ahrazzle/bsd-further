@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Music
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Score
@@ -10,8 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Classic
 open CongruenceSubgroup ModularForm UpperHalfPlane MatrixGroups
-open OAI.NumberTheory.Transcendence.MixedTate.Modular
-open OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 open Auto
 
 namespace Music
@@ -33,8 +32,8 @@ theorem Sheet.full (h : Sheet N f) : Fixed (Level.full N) f := h.mono (Level.ful
 theorem Sheet.sphere (h : Sheet N f) {q : Nat.Primes} (hq : ¬ q.val ∣ N) : Sph q f :=
   h.sph (Level.gamma1_of_not_dvd hq)
 
-theorem atLevel {L : Level} {Γ : Subgroup SG}
-    (h : Fixed L f) (le : ∀ γ ∈ Γ, sgK γ ∈ L.ka) : (f 1).At Γ := by
+theorem atLevel {L : Level} {Γ : Subgroup SG} (h : Fixed L f) (le : ∀ γ ∈ Γ, sgK γ ∈ L.ka)
+    : (f 1).At Γ := by
   rw [Tone.at_iff]
   intro γ hγ
   rw [← f.equiv, irat_sgQ, mul_one, ← one_mul (ig _), ← Sect.shift_apply, h.eq_ig (le γ hγ)]
@@ -49,8 +48,7 @@ theorem Sheet.tone (h : Sheet N f) : (f 1).At (Gamma1 N) :=
 
 theorem Sheet.score (h : Sheet N f) : Score (f 1).val (notes f) := Tone.score h.tone
 
-theorem Sheet.note_zero (h : Sheet N f) : note 0 f = Tone.lim (f 1) :=
-  Tone.notes_zero h.tone
+theorem Sheet.note_zero (h : Sheet N f) : note 0 f = Tone.lim (f 1) := Tone.notes_zero h.tone
 
 theorem Sheet.note_zero_cusp (h : Sheet N f) (hc : Cusp f) : note 0 f = 0 :=
   h.note_zero.trans (cusp_iff_lim.mp hc _)

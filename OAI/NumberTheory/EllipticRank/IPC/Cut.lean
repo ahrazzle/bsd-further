@@ -41,11 +41,12 @@ def tape := C.freeze + C.hold T
 def charge := (C.foyer T).p (C.tape T)
 def rebate := ∑ v, P.K.wt v * (C.foyer T).gain (C.tape T) (D.place v)
 
-def post : D.Stage :=
-  ⟨(C.foyer T).step C.freeze (C.hold T), C.keep T ∪ C.give, T.ink⟩
+def post : D.Stage := ⟨(C.foyer T).step C.freeze (C.hold T), C.keep T ∪ C.give, T.ink⟩
 
-/-- Feasible sparse transaction: conservation of local information, and slot availability
-and hygiene. Also carried by any spectator supply expansion avoiding props. -/
+/--
+Feasible sparse transaction: conservation of local information, and slot availability
+and hygiene. Also carried by any spectator supply expansion avoiding props.
+-/
 structure Feasible : Prop where
   take : C.take ⊆ T.box
   sep : ∀ x ∈ T.box, ∀ y ∈ C.give, x.slot ≠ y.slot
@@ -54,22 +55,23 @@ structure Feasible : Prop where
   sites : sites C.give ⊆ (C.foyer T).roots
   dis : Disjoint T.τ.roots C.prop
   ht : (∑ r ∈ C.prop, r.ht) = 0
-  out : (C.foyer T).Knows (C.freeze + tray C.give)
-    (tray C.take + rootsTest C.prop 0)
-  recover : (C.foyer T).Knows (tray C.take + rootsTest C.prop 0)
-    (C.freeze + tray C.give)
+  out : (C.foyer T).Knows (C.freeze + tray C.give) (tray C.take + rootsTest C.prop 0)
+  recover : (C.foyer T).Knows (tray C.take + rootsTest C.prop 0) (C.freeze + tray C.give)
 
 /-- Obligations on issued tickets. -/
 structure Sound : Prop extends C.Feasible T where
   linear : ∀ x ∈ C.give, (C.post T).Linear x
-  absorb {t : P.Port} (h : t.stamp.hero = false) {x y : D.Tag (.key t)}
-    (hx : x.ticket ∈ C.give) (hy : y.ticket ∈ C.give) (ne : x.ticket ≠ y.ticket) :
-    (C.post T).Absorbs x y
-  stable (π : E.Perm) (fix : ∀ x ∈ C.take, x.sig ∘ π.act = x.sig)
-    (extra : Set.EqOn π.root id C.prop) :
-    C.freeze.pull π.act = C.freeze ∧ (∀ x ∈ C.give, x.sig ∘ π.act = x.sig)
-  swaps {s} {x y : D.Tag s} (hx : x.ticket ∈ C.give) (hy : y.ticket ∈ C.give)
-    (ne : x.ticket ≠ y.ticket) : ∃ π, (C.post T).Switch x y π
+  absorb
+    {t : P.Port} (h : t.stamp.hero = false)
+    {x y : D.Tag (.key t)}
+    (hx : x.ticket ∈ C.give) (hy : y.ticket ∈ C.give) (ne : x.ticket ≠ y.ticket)
+    : (C.post T).Absorbs x y
+  stable
+    (π : E.Perm) (fix : ∀ x ∈ C.take, x.sig ∘ π.act = x.sig) (extra : Set.EqOn π.root id C.prop)
+    : C.freeze.pull π.act = C.freeze ∧ (∀ x ∈ C.give, x.sig ∘ π.act = x.sig)
+  swaps
+    {s} {x y : D.Tag s} (hx : x.ticket ∈ C.give) (hy : y.ticket ∈ C.give) (ne : x.ticket ≠ y.ticket)
+    : ∃ π, (C.post T).Switch x y π
 
 lemma sub : C.keep T ⊆ T.box := Finset.sdiff_subset
 

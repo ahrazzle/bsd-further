@@ -45,8 +45,10 @@ private def RingGrade (W : HMat ℕ) (x : E.world.Fn) : Prop :=
 private theorem closed : SectionEval.Closed (RingGrade (E := E)) where
   zero _ := ⟨zero_mem _, .inl rfl⟩
   neg hx := ⟨neg_mem hx.1, hx.2.imp_left neg_eq_zero.mpr⟩
-  add hx hy := ⟨add_mem hx.1 hy.1,
-    (or_iff_not_imp_right.mpr fun h => by rw [hx.2.resolve_right h, hy.2.resolve_right h, add_zero])⟩
+  add hx hy := ⟨
+    add_mem hx.1 hy.1,
+    (or_iff_not_imp_right.mpr fun h => by rw [hx.2.resolve_right h, hy.2.resolve_right h, add_zero])
+  ⟩
   one := ⟨by rw [zero]; exact Line.one_mem, .inr .zero⟩
   mul := by
     intro W V x y hx hy
@@ -59,46 +61,57 @@ private theorem closed : SectionEval.Closed (RingGrade (E := E)) where
 private def SmallGrade (v : Abs (some q)) (W : HMat ℕ) (x : E.world.Fn) : Prop :=
   RingGrade W x ∧ (E.wLine W).LE v x 1
 
-private theorem closedAt (v : Abs (some q)) :
-    SectionEval.Closed (SmallGrade (E := E) v) where
+private theorem closedAt (v : Abs (some q)) : SectionEval.Closed (SmallGrade (E := E) v) where
   zero _ := ⟨closed.zero _, fun _ => by rw [Line.size_zero]; exact zero_le_one⟩
   neg hx := ⟨closed.neg hx.1, fun _ => by rw [Line.size_neg]; exact hx.2 _⟩
-  add hx hy := ⟨closed.add hx.1 hy.1, fun _ => (Line.size_add_le ..).trans <| by
-    rw [show archLoss (some q) 2 = 1 from rfl, one_mul]
-    exact max_le (hx.2 _) (hy.2 _)⟩
+  add hx hy := ⟨
+    closed.add hx.1 hy.1,
+    fun _ =>
+      (Line.size_add_le ..).trans <| by
+        rw [show archLoss (some q) 2 = 1 from rfl, one_mul]
+        exact max_le (hx.2 _) (hy.2 _)
+  ⟩
   one := ⟨closed.one, fun _ => by rw [zero]; simp⟩
   mul := by
     intro W V x y hx hy
     refine ⟨closed.mul hx.1 hy.1, fun _ => ?_⟩
     rcases hx.1.2 with rfl | hW
-    · rw [zero_mul,Line.size_zero]; exact zero_le_one
+    · rw [zero_mul, Line.size_zero]; exact zero_le_one
     rcases hy.1.2 with rfl | hV
-    · rw [mul_zero,Line.size_zero]; exact zero_le_one
+    · rw [mul_zero, Line.size_zero]; exact zero_le_one
     rw [add hV, Line.size_mul]
-    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx.2 _) (Line.size_nonneg ..) (hy.2 _)
+    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx.2 _) (Line.size_nonneg ..)
+      (hy.2 _)
 
-variable {ι : Type} [Fintype ι] {A d : HMat ℕ} {m : LitMult E}
-  {e : ι → HMat ℕ} {t : ι → LitMult E}
+variable {ι : Type} [Fintype ι] {A d : HMat ℕ} {m : LitMult E} {e : ι → HMat ℕ} {t : ι → LitMult E}
 
-/-- To prove an image containment, it suffices that any evaluation covering
+/--
+To prove an image containment, it suffices that any evaluation covering
 standard sections, for which generator values must be zero when defined,
-assigns zero to the multiplier. -/
-public theorem ImgLE.of_eval (h : (A - d).Allowed)
-    (test : ∀ᶠ (D : ℕ) in divFilter,
-      ∀ (S : Type 1) [CommRing S] (u : SectionEval (HMat ℕ) E.world.Fn S),
-        Covers u →
-        (∀ i {b}, u.Val (D^2 • e i) (t i D) b → b = 0) →
-        u.Val (D^2 • d) (m D) 0) :
-    ImgLE A d m e t := by
+assigns zero to the multiplier.
+-/
+public theorem ImgLE.of_eval
+    (h : (A - d).Allowed)
+    (test
+      : ∀ᶠ (D : ℕ) in divFilter,
+        ∀ (S : Type 1) [CommRing S] (u : SectionEval (HMat ℕ) E.world.Fn S),
+          Covers u →
+          (∀ i {b}, u.Val (D^2 • e i) (t i D) b → b = 0) →
+          u.Val (D^2 • d) (m D) 0)
+    : ImgLE A d m e t := by
   filter_upwards [test, h.eventually_doubled_sq] with D ht hd
   intro f hf
-  obtain ⟨g,hg,he⟩ := SectionEval.decompose closed (d := D^2 • A) (x := m D * f)
-    (e := fun i => D^2 • e i) (y := fun i => t i D) (by
-      intro S _ u hc hz
-      have cv : Covers u := fun _ _ hw hx => hc ⟨hx,.inr hw⟩
-      obtain ⟨a,ha⟩ := cv hd.standard hf
-      exact (((ht S u cv hz).mul ha).cast (by rw [← smul_add, add_sub_cancel])).congr (zero_mul a))
-  refine ⟨g,fun i => ?_,he⟩
+  obtain ⟨g, hg, he⟩ :=
+    SectionEval.decompose closed (d := D ^ 2 • A) (x := m D * f)
+      (e := fun i => D ^ 2 • e i)
+      (y := fun i => t i D)
+      (by
+        intro S _ u hc hz
+        have cv : Covers u := fun _ _ hw hx => hc ⟨hx, .inr hw⟩
+        obtain ⟨a, ha⟩ := cv hd.standard hf
+        exact (((ht S u cv hz).mul ha).cast (by rw [← smul_add, add_sub_cancel])).congr
+          (zero_mul a))
+  refine ⟨g, fun i => ?_, he⟩
   rw [Curve.dLine, smul_sub]
   exact (hg i).1
 
@@ -114,32 +127,38 @@ private lemma error_LE (v : Abs (some q)) (L : Line E.world) (k : ℕ) (b : ℝ)
   refine le_trans ?_ (Real.exp_le_exp.mpr (neg_le_neg hk))
   rw [Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by exact_mod_cast q.prop.pos), inv_pow]
 
-/-- The local image test. The extra ideal generator `q ^ k` supplies
-the error term. -/
-public theorem ImgLEAt.of_eval {v : Abs (some q)} {b : ℝ}
+/--
+The local image test. The extra ideal generator `q ^ k` supplies
+the error term.
+-/
+public theorem ImgLEAt.of_eval
+    {v : Abs (some q)} {b : ℝ}
     (h : (A - d).Allowed)
-    (test : ∀ᶠ (D : ℕ) in divFilter, ∃ k : ℕ, b * D ^ 2 ≤ k * Real.log q.val ∧
-      ∀ (S : Type 1) [CommRing S] (u : SectionEval (HMat ℕ) E.world.Fn S),
-        CoversAt v u →
-        (q.val : S) ^ k = 0 →
-        (∀ i {b}, u.Val (D^2 • e i) (t i D) b → b = 0) →
-        u.Val (D^2 • d) (m D) 0) :
-    ImgLEAt v b A d m e t := by
+    (test
+      : ∀ᶠ (D : ℕ) in divFilter, ∃ k : ℕ, b * D ^ 2 ≤ k * Real.log q.val ∧
+        ∀ (S : Type 1) [CommRing S] (u : SectionEval (HMat ℕ) E.world.Fn S),
+          CoversAt v u →
+          (q.val : S) ^ k = 0 →
+          (∀ i {b}, u.Val (D^2 • e i) (t i D) b → b = 0) →
+          u.Val (D^2 • d) (m D) 0)
+    : ImgLEAt v b A d m e t := by
   filter_upwards [test, h.eventually_doubled_sq] with D ht hd
   intro f hf
-  obtain ⟨k,hk,ht⟩ := ht
-  obtain ⟨g,hg,he⟩ := SectionEval.decompose (closedAt v) (d := D^2 • A) (x := m D * f)
-    (e := fun i => Option.elim i 0 fun j => D^2 • e j)
-    (y := fun i => Option.elim i (q.val^k) fun j => t j D) (by
-      intro S _ u hc hz
-      have cv : CoversAt v u := fun _ _ hw hx => hc ⟨⟨hx.1,.inr hw⟩,hx.2⟩
-      obtain ⟨a,ha⟩ := cv hd.standard hf
-      have hy := ht S u cv (hz none ((u.natCast q.val).pow₀ k)) (fun i {_} => hz (some i))
-      exact ((hy.mul ha).cast (by rw [← smul_add, add_sub_cancel])).congr (zero_mul a))
+  obtain ⟨k, hk, ht⟩ := ht
+  obtain ⟨g, hg, he⟩ :=
+    SectionEval.decompose (closedAt v) (d := D ^ 2 • A) (x := m D * f)
+      (e := fun i => Option.elim i 0 fun j => D ^ 2 • e j)
+      (y := fun i => Option.elim i (q.val ^ k) fun j => t j D)
+      (by
+        intro S _ u hc hz
+        have cv : CoversAt v u := fun _ _ hw hx => hc ⟨⟨hx.1, .inr hw⟩, hx.2⟩
+        obtain ⟨a, ha⟩ := cv hd.standard hf
+        have hy := ht S u cv (hz none ((u.natCast q.val).pow₀ k)) (fun i {_} => hz (some i))
+        exact ((hy.mul ha).cast (by rw [← smul_add, add_sub_cancel])).congr (zero_mul a))
   refine ⟨fun i => g (some i), fun i => ?_, ?_⟩
   · rw [Curve.dLine, smul_sub]
     exact ⟨(hg (some i)).1.1, (hg (some i)).2⟩
-  · rw [he,Fintype.sum_option]
+  · rw [he, Fintype.sum_option]
     simp only [Option.elim_none, Option.elim_some, add_sub_cancel_right]
     apply error_LE _ _ _ _ _ hk
     simpa [Curve.dLine] using (hg none).2

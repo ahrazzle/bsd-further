@@ -173,7 +173,4 @@ public lemma gap_upward {G : F L → F R} (hg : Isometry G) (hz : G 0 = 0)
 
 end
 
-namespace Trial.Sound
-
-end Trial.Sound
 end OAI.NumberTheory.BSD.RADCOM.C04.Join

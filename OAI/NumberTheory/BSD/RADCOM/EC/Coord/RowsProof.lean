@@ -1,9 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowSpec
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.GlueRows
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Model
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandStack
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 /-! # The global adapted jet row theorem
 
@@ -27,20 +30,22 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 
 open Matrix Real AG
 open OAI.NumberTheory.RankCircuits.EC (Pt)
-set_option autoImplicit false
 
 variable {E : Curve} {P : E.Point KB} {F : NF} {S : Finset Nat.Primes}
 variable {n i j : ℕ} {τ : KB} {C D : ℝ}
 
-private structure Success (F : NF) (S : Finset Nat.Primes) (P : E.Point KB)
-    (τ : KB) (i : Fin n) (C D : ℝ) (a : Fin n → KB) : Prop extends Global F P i.val C D a where
-  leading (hi : i.val+1 < n) : Leading P τ i.val a
-  pivot {p} (hg : E.Good p) (hS : p ∈ S) (w : Sector F (some p)) :
-    ∃ x, (∀ l, w.lift.abs (x l) ≤ 1) ∧
-      E.Van P.toProj i.val (E.bandSec KB n x) ∧ w.lift.abs (a ⬝ᵥ x) = 1
+private structure Success
+    (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (τ : KB) (i : Fin n) (C D : ℝ)
+    (a : Fin n → KB)
+    : Prop
+    extends Global F P i.val C D a where
+  leading (hi : i.val + 1 < n) : Leading P τ i.val a
+  pivot {p} (hg : E.Good p) (hS : p ∈ S) (w : Sector F (some p))
+    : ∃ x,
+      (∀ l, w.lift.abs (x l) ≤ 1) ∧ E.Van P.toProj i.val (E.bandSec KB n x)
+        ∧ w.lift.abs (a ⬝ᵥ x) = 1
 
-private lemma success_lead [BandStack] {i : Fin n} {a : Fin n → KB}
-    (hτ : Scale F S P n τ) (hi : i.val+1 < n)
+private lemma success_lead {i : Fin n} {a : Fin n → KB} (hτ : Scale F S P n τ) (hi : i.val+1 < n)
     (ha : Global F P i.val C D a) (hl : Leading P τ i.val a) :
     Success F S P τ i C D a := by
   refine ⟨ha,fun _ => hl,?_⟩
@@ -94,14 +99,16 @@ private lemma lastpivot (P : E.Point KB) (i : Fin n)
   · rw [map_smul]
     exact vv.smul _
 
-private structure EndRow (F : NF) (S : Finset Nat.Primes) (P : E.Point KB)
-    (i : Fin n) (a : Fin n → KB) : Prop where
+private structure EndRow
+    (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (i : Fin n) (a : Fin n → KB)
+    : Prop where
   field (l) : a l ∈ F
   integral (l) : IsIntegral ℤ (a l)
   bound (v : Abs none) (l) : v.abs (a l) ≤ exp (fee F S)
-  pivot {p} (hS : p ∈ S) (w : Sector F (some p)) :
-    ∃ x, (∀ l, w.lift.abs (x l) ≤ 1) ∧
-      E.Van P.toProj i.val (E.bandSec KB n x) ∧ w.lift.abs (a ⬝ᵥ x) = 1
+  pivot {p} (hS : p ∈ S) (w : Sector F (some p))
+    : ∃ x,
+      (∀ l, w.lift.abs (x l) ≤ 1) ∧ E.Van P.toProj i.val (E.bandSec KB n x)
+        ∧ w.lift.abs (a ⬝ᵥ x) = 1
 
 private lemma endrow (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (i : Fin n) :
     ∃ a, EndRow F S P i a := by
@@ -172,8 +179,7 @@ private lemma Trial.coeff_bound (t : Trial E n)
   rw [neg_mul, neg_mul, neg_nonpos]
   exact mul_nonneg (mul_nonneg t.lo (Nat.cast_nonneg _)) (sq_nonneg _)
 
-private abbrev HasBand (E : Curve) (n : ℕ) (B : ℝ) :=
-  ∀ v : Abs none, E.BandBound n v (exp (B * √n))
+private abbrev HasBand (E : Curve) (n : ℕ) (B : ℝ) := ∀ v : Abs none, E.BandBound n v (exp (B * √n))
 
 private lemma success_end {B : ℝ} (band : HasBand E n B) (i : Fin n)
     (hi : ¬ i.val + 1 < n) {a} (ha : EndRow F S P i a) :
@@ -283,35 +289,33 @@ private lemma arch {B : ℝ} (hB : 0 ≤ B) (band : HasBand E n B) :
 
 omit hJ
 
-public theorem jetRow_service [CubeLaw] [BandAPI] [BandStack] : JetRowThm := by
-  constructor
-  intro E
-  obtain ⟨p,hp⟩ := E.eventually_good.exists
-  obtain ⟨C,hC,g⟩ := globals E
-  obtain ⟨B,hB,b⟩ := BandAPI.bound E
+/-- Global adapted jet rows. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Curve.exists_jetRows (E : Curve) :
+    ∃ C : ℝ, 0 ≤ C ∧ E.JetCOK C := by
+  obtain ⟨p, hp⟩ := E.eventually_good.exists
+  obtain ⟨C, hC, g⟩ := globals E
+  obtain ⟨B, hB, b⟩ := E.exists_bandBound
   refine ⟨max C torusCost, hC.trans (le_max_left ..), fun F S => ?_⟩
   let T := insert p S
-  obtain ⟨D,hD,f⟩ := g F T
+  obtain ⟨D, hD, f⟩ := g F T
   let D' := torusCost + (fee F T + 2 + B)
-  refine ⟨max D D' + B, add_nonneg (hD.trans (le_max_left ..)) hB.le,
-    fun P hP n => ?_⟩
+  refine ⟨max D D' + B, add_nonneg (hD.trans (le_max_left ..)) hB.le, fun P hP n => ?_⟩
   have band : HasBand E n B := fun v => b n none v
-  have suc : ∃ τ, τ ≠ 0 ∧ ∀ i : Fin n, ∃ a,
-      Success F T P τ i (max C torusCost) (max D D') a := by
-    rcases Nat.eq_zero_or_pos n with rfl|hn
-    · exact ⟨1,one_ne_zero,fun i => Fin.elim0 i⟩
-    obtain ⟨τ,hτ,r⟩ := f P hP hn
-    refine ⟨τ,hτ.ne,fun i => ?_⟩
-    by_cases hi : i.val+1 < n
-    · obtain ⟨a,ha,hl⟩ := r i.val i.isLt
-      exact ⟨a,(success_lead hτ hi ha hl).mono (le_max_left ..) (le_max_left ..)⟩
-    · obtain ⟨a,ha⟩ := endrow F T P i
-      exact ⟨a,(success_end band i hi ha).mono (le_max_right ..) (le_max_right ..)⟩
-  obtain ⟨τ,hne,r⟩ := suc
+  have suc : ∃ τ, τ ≠ 0 ∧ ∀ i : Fin n, ∃ a, Success F T P τ i (max C torusCost) (max D D') a := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact ⟨1, one_ne_zero, fun i => Fin.elim0 i⟩
+    obtain ⟨τ, hτ, r⟩ := f P hP hn
+    refine ⟨τ, hτ.ne, fun i => ?_⟩
+    by_cases hi : i.val + 1 < n
+    · obtain ⟨a, ha, hl⟩ := r i.val i.isLt
+      exact ⟨a, (success_lead hτ hi ha hl).mono (le_max_left ..) (le_max_left ..)⟩
+    · obtain ⟨a, ha⟩ := endrow F T P i
+      exact ⟨a, (success_end band i hi ha).mono (le_max_right ..) (le_max_right ..)⟩
+  obtain ⟨τ, hne, r⟩ := suc
   choose rows hrows using r
   let J := Matrix.of rows
   have ar : E.JetRowsInt F S J :=
     arithmetic hrows hp (Finset.mem_insert_self ..) (Finset.subset_insert ..)
-  exact ⟨J,ar,flag hrows ar.unit hne,arch hrows hB.le band⟩
+  exact ⟨J, ar, flag hrows ar.unit hne, arch hrows hB.le band⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Curve.RowAux

@@ -21,11 +21,6 @@ variable {C : Sheet} {W : C.Ob} {ι κ ρ τ : Type*}
     [Finite ι] [Finite κ] [Finite ρ] [Finite τ]
     {K : Type*} [Field K]
 
-namespace Stack
-variable [C.Linear K] (s : C.Stack ι) (t : C.Stack κ) (a : K)
-
-end Stack
-
 namespace Ob
 open Arr
 variable (W)

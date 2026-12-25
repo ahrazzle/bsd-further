@@ -12,24 +12,23 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 variable {p : Nat.Primes} {ι : Type*}
 
 /-- Common residue in the prime field, across the sample. -/
-def Dry (R : Subalgebra ℤ_[p] (ι → QL p)) : Prop :=
-  ∀ x ∈ R, ∃ a, ∀ i, Reduces (x i) a
+def Dry (R : Subalgebra ℤ_[p] (ι → QL p)) : Prop := ∀ x ∈ R, ∃ a, ∀ i, Reduces (x i) a
 
-/-- A (continuous) derivation at the residue map, extended for convenience to
-a function on the ambient ring. -/
+/--
+A (continuous) derivation at the residue map, extended for convenience to
+a function on the ambient ring.
+-/
 structure Tap (R : Subalgebra ℤ_[p] (ι → QL p)) where
   dry : Dry R
   d : (ι → QL p) → ZMod p
   continuous : ContinuousOn d R
   ink (u : ℤ_[p]) : d (algebraMap _ _ u) = 0
   add {x y} (hx : x ∈ R) (hy : y ∈ R) : d (x + y) = d x + d y
-  mul {x y} (hx : x ∈ R) (hy : y ∈ R)
-      {a b} (ex : ∀ i, Reduces (x i) a) (ey : ∀ i, Reduces (y i) b) :
-    d (x * y) = d x * b + a * d y
+  mul {x y} (hx : x ∈ R) (hy : y ∈ R) {a b} (ex : ∀ i, Reduces (x i) a) (ey : ∀ i, Reduces (y i) b)
+    : d (x * y) = d x * b + a * d y
 
 open IsUltrametricDist Filter Topology
 
@@ -133,9 +132,9 @@ private lemma sub_close [Fintype ι] (x : R) (a : ZMod p)
   exact (pi_norm_lt_iff one_pos).mpr h
 
 /-- Cotangent criterion. -/
-theorem separation [Finite ι] (hR : R.toSubmodule.FG) (hd : Dry R)
-    (S : Subalgebra ℤ_[p] (ι → QL p)) (hn : ¬ R ≤ S) :
-    ∃ T : Tap R, (∃ x ∈ R, T.d x ≠ 0) ∧ (∀ x ∈ R, x ∈ S → T.d x = 0) := by
+theorem separation
+    [Finite ι] (hR : R.toSubmodule.FG) (hd : Dry R) (S : Subalgebra ℤ_[p] (ι → QL p)) (hn : ¬ R ≤ S)
+    : ∃ T : Tap R, (∃ x ∈ R, T.d x ≠ 0) ∧ (∀ x ∈ R, x ∈ S → T.d x = 0) := by
   classical
   cases nonempty_fintype ι
   let B := S.comap R.val
@@ -145,7 +144,7 @@ theorem separation [Finite ι] (hR : R.toSubmodule.FG) (hd : Dry R)
     Submodule.isCompact_of_fg (IsNoetherian.noetherian B.toSubmodule)
   have hn' : ∃ x : R, x ∉ B := by
     by_contra! h
-    exact hn (fun x hx => h ⟨x,hx⟩)
+    exact hn (fun x hx => h ⟨x, hx⟩)
   have hp : ‖((p : ℕ) : R)‖ < 1 := by
     change ‖R.val ((p : ℕ) : R)‖ < 1
     rw [map_natCast]
@@ -155,28 +154,27 @@ theorem separation [Finite ι] (hR : R.toSubmodule.FG) (hd : Dry R)
     obtain ⟨a, ha⟩ := hd x x.property
     exact ⟨a.val, sub_close x a ha⟩
   obtain ⟨f, hc, ⟨t, ht⟩, hf, hxy⟩ := peak hp dry B.toSubring hb hn'
-  let d x := if h : x ∈ R then f ⟨x,h⟩ else 0
-  have eq (x) (hx : x ∈ R) : d x = f ⟨x,hx⟩ := dite_eq_left hx
-  have zero (x) (hx : x ∈ R) (hs : x ∈ S) : d x = 0 := (eq ..).trans (hf ⟨x,hx⟩ hs)
-  have leib (x y : R) (a b : ZMod p) (ha : ∀ i, Reduces (x.val i) a)
-      (hb : ∀ i, Reduces (y.val i) b) :
-      f (x*y) = f x * b + a * f y := by
+  let d x := if h : x ∈ R then f ⟨x, h⟩ else 0
+  have eq (x) (hx : x ∈ R) : d x = f ⟨x, hx⟩ := dite_eq_left hx
+  have zero (x) (hx : x ∈ R) (hs : x ∈ S) : d x = 0 := (eq ..).trans (hf ⟨x, hx⟩ hs)
+  have leib (x y : R) (a b : ZMod p) (ha : ∀ i, Reduces (x.val i) a) (hb : ∀ i, Reduces (y.val i) b)
+      : f (x * y) = f x * b + a * f y := by
     have h := hxy _ _ (sub_close x a ha) (sub_close y b hb)
-    have hz := hf ((a.val : R)*(b.val : R)) (mul_mem (natCast_mem _ _) (natCast_mem _ _))
+    have hz := hf ((a.val : R) * (b.val : R)) (mul_mem (natCast_mem _ _) (natCast_mem _ _))
     rw [sub_mul, mul_sub, mul_sub, map_sub, map_sub, map_sub, hz, mul_comm x (b.val : R),
         ← nsmul_eq_mul, ← nsmul_eq_mul a.val, map_nsmul, map_nsmul, nsmul_eq_mul, nsmul_eq_mul,
-        ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, sub_zero, mul_comm b,
-        sub_sub, sub_eq_zero] at h
+        ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, sub_zero, mul_comm b, sub_sub, sub_eq_zero]
+      at h
     exact h
-  refine ⟨⟨hd, d, ?_, ?_, ?_, ?_⟩, ⟨t,t.property,(eq _ t.property).trans_ne ht⟩, zero⟩
+  refine ⟨⟨hd, d, ?_, ?_, ?_, ?_⟩, ⟨t, t.property, (eq _ t.property).trans_ne ht⟩, zero⟩
   · exact continuousOn_iff_continuous_domRestrict.mpr (hc.congr fun x => (eq _ x.property).symm)
   · exact fun u => zero _ (R.algebraMap_mem _) (S.algebraMap_mem _)
   · intro x y hx hy
     rw [eq _ (R.add_mem hx hy), eq _ hx, eq _ hy]
-    exact map_add f ⟨x,hx⟩ ⟨y,hy⟩
+    exact map_add f ⟨x, hx⟩ ⟨y, hy⟩
   · intro x y hx hy a b ha hb
     rw [eq _ (R.mul_mem hx hy), eq _ hx, eq _ hy]
-    exact leib ⟨x,hx⟩ ⟨y,hy⟩ a b ha hb
+    exact leib ⟨x, hx⟩ ⟨y, hy⟩ a b ha hb
 
 variable (T : Tap R)
 
@@ -192,12 +190,12 @@ def ker : Subalgebra ℤ_[p] (ι → QL p) where
   carrier := {x | x ∈ R ∧ T.d x = 0}
   algebraMap_mem' u := ⟨R.algebraMap_mem u, T.ink _⟩
   add_mem' := by
-    rintro x y ⟨hx,ex⟩ ⟨hy,ey⟩
+    rintro x y ⟨hx, ex⟩ ⟨hy, ey⟩
     exact ⟨R.add_mem hx hy, by rw [T.add hx hy, ex, ey, add_zero]⟩
   mul_mem' := by
-    rintro x y ⟨hx,ex⟩ ⟨hy,ey⟩
-    obtain ⟨a,ha⟩ := T.dry x hx
-    obtain ⟨b,hb⟩ := T.dry y hy
+    rintro x y ⟨hx, ex⟩ ⟨hy, ey⟩
+    obtain ⟨a, ha⟩ := T.dry x hx
+    obtain ⟨b, hb⟩ := T.dry y hy
     exact ⟨R.mul_mem hx hy, by rw [T.mul hx hy ha hb, ex, ey, zero_mul, mul_zero, add_zero]⟩
 
 end Tap

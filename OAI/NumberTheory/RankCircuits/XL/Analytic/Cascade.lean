@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Pattern
@@ -70,11 +71,10 @@ lemma row_one (i : Row) : pushRow i 1 = i := by simp [pushRow]
 def reindex (γ : SG) : Row ≃ Row where
   toFun i := pushRow i γ
   invFun i := pushRow i γ⁻¹
-  left_inv i := by dsimp; rw [← row_mul,mul_inv_cancel,row_one]
-  right_inv i := by dsimp; rw [← row_mul,inv_mul_cancel,row_one]
+  left_inv i := by dsimp; rw [← row_mul, mul_inv_cancel, row_one]
+  right_inv i := by dsimp; rw [← row_mul, inv_mul_cancel, row_one]
 
 def chute (γ : SG) (i : Row) := b (pushRow i γ⁻¹)
-
 
 lemma chute_adj (γ : SG) (i : Row) : chute b γ (pushRow i γ) = b i := by
   rw [chute,← row_mul,mul_inv_cancel,row_one]
@@ -133,7 +133,7 @@ omit h
 
 def south : Row := ![0,1]
 
-private def high (n : ℕ) : ℍ := ⟨⟨0,n+1⟩,by simp; positivity⟩
+private def high (n : ℕ) : ℍ := ⟨⟨0, n + 1⟩, by simp; positivity⟩
 
 private lemma drop (i : Row) (hi : i 0 ≠ 0) :
     Tendsto (fun n => eisSummand 12 i (high n)) atTop (𝓝 0) := by

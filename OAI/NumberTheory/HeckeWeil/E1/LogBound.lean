@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.HasPrimitives
 public import Mathlib.Analysis.Complex.BorelCaratheodory
@@ -11,7 +12,6 @@ public import Mathlib.Analysis.Calculus.LogDeriv
 noncomputable section
 
 open Set Filter Topology
-open scoped Classical
 namespace OAI.NumberTheory.HeckeWeil.E1
 
 open Complex Metric
@@ -48,8 +48,8 @@ lemma logDeriv_dist {f : ℂ → ℂ} {a z : ℂ} {R M : ℝ} (hR : 0 < R) (hM :
     fun w hw => (hF w hw).differentiableAt.differentiableWithinAt
   -- Borel-Carathéodory bounds its oscillation.
   have half (w) (hw : w ∈ ball a (2 * R)) : dist (F w) (F a) ≤ 2 * M := by
-    have hmap : MapsTo (fun y => y + a) (ball (0 : ℂ) (4 * R)) (ball a (4 * R)) := by
-      intro y hy; simpa [mem_ball, dist_eq_norm] using hy
+    have hmap : MapsTo (fun y => y + a) (ball (0 : ℂ) (4 * R)) (ball a (4 * R)) :=
+      fun y hy => by simpa [mem_ball, dist_eq_norm] using hy
     have hwd : ‖w - a‖ < 2 * R := by simpa [mem_ball, dist_eq_norm] using hw
     have h := borelCaratheodory_zero hM
       ((hf.comp (by fun_prop) hmap).sub_const (F a))
@@ -63,19 +63,16 @@ lemma logDeriv_dist {f : ℂ → ℂ} {a z : ℂ} {R M : ℝ} (hR : 0 < R) (hM :
   have sub : ball a R ⊆ ball a (4 * R) := ball_subset_ball (by linarith)
   -- Use Schwarz lemma to bound log derivative, then again to bound its difference.
   have first (w) (hw : w ∈ ball a R) : ‖logDeriv f w‖ ≤ 4 * M / R := by
-    have hs : ball w R ⊆ ball a (2 * R) := by
-      intro y hy; rw [mem_ball] at hy hw ⊢; linarith [dist_triangle y w a]
+    have hs : ball w R ⊆ ball a (2 * R) := fun y hy => by
+      rw [mem_ball] at hy hw ⊢; linarith [dist_triangle y w a]
     rw [← (hF w (sub hw)).deriv]
-    refine norm_deriv_le_div_of_mapsTo_ball (hf.mono (hs.trans
-      (ball_subset_ball (by linarith)))) ?_ hR
-    intro y hy
-    rw [mem_closedBall]
-    linarith [dist_triangle_right (F y) (F w) (F a), half y (hs hy),
-      half w (hs (mem_ball_self hR))]
+    exact norm_deriv_le_div_of_mapsTo_ball (hf.mono (hs.trans
+      (ball_subset_ball (by linarith)))) (fun y hy => mem_closedBall.mpr (by
+        linarith [dist_triangle_right (F y) (F w) (F a), half y (hs hy),
+          half w (hs (mem_ball_self hR))])) hR
   rw [show 8 * M / R ^ 2 = (4 * M / R + 4 * M / R) / R by ring]
-  refine dist_le_div_mul_dist_of_mapsTo_ball (hD.mono sub) ?_ hz
-  intro w hw
-  rw [mem_closedBall, dist_eq_norm]
-  exact (norm_sub_le ..).trans (add_le_add (first w hw) (first a (mem_ball_self hR)))
+  exact dist_le_div_mul_dist_of_mapsTo_ball (hD.mono sub) (fun w hw => by
+    rw [mem_closedBall, dist_eq_norm]
+    exact (norm_sub_le ..).trans (add_le_add (first w hw) (first a (mem_ball_self hR)))) hz
 
 end OAI.NumberTheory.HeckeWeil.E1

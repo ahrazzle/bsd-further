@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.SepTheory
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
@@ -20,7 +21,9 @@ variable {G : QGroup}
 
 /-- Shave off thickness δ (when positive). -/
 def shave (P : Profile G) (δ : ℝ) : Profile G :=
-  P.mkBelow (fun z => max (P z - max δ 0) 0) (fun _ => le_max_right ..)
+  P.mkBelow
+    (fun z => max (P z - max δ 0) 0)
+    (fun _ => le_max_right ..)
     (fun z => max_le (sub_le_self _ (le_max_right ..)) (P.nonneg z))
     ((P.measurable.sub measurable_const).max measurable_const)
 
@@ -63,9 +66,9 @@ lemma tendsto_shave_integral (P : Profile G) (μ : Measure (Z G)) [IsFiniteMeasu
 
 namespace SepTheory
 
-variable {w : ℝ} {i : Intensity G} {reg : Profile G → Prop}
-    {charge : Box → Profile G → EReal} {cost : Profile G → EReal}
-    (T : SepTheory w i reg charge cost)
+variable
+  {w : ℝ} {i : Intensity G} {reg : Profile G → Prop} {charge : Box → Profile G → EReal}
+  {cost : Profile G → EReal} (T : SepTheory w i reg charge cost)
 include T
 
 /-- Cost-controlled regular approximations from below. -/
@@ -79,16 +82,15 @@ lemma approxBelow {P : Profile G} (hP : Continuous P) {δ : ℝ} (hδ : 0 < δ) 
   refine sub_le_iff_le_add.mp (le_trans ?_ (hy z))
   rw [shave_apply _ hδ.le]; exact le_max_left ..
 
-theorem exp_approx (P : Profile G) {ε : ℝ} (hε : 0 < ε) :
-    ∃ D : ℝ, ∀ t : ℝ, ∃ Q : Profile G, Q.Lsc ∧ reg Q ∧
-        dist (P.rt (Z.tau t)) Q < ε ∧ cost Q ≤ ↑(D * Real.exp t : ℝ) := by
+theorem exp_approx (P : Profile G) {ε : ℝ} (hε : 0 < ε)
+    : ∃ D : ℝ, ∀ t : ℝ, ∃ Q : Profile G,
+      Q.Lsc ∧ reg Q ∧ dist (P.rt (Z.tau t)) Q < ε ∧ cost Q ≤ ↑(D * Real.exp t : ℝ) := by
   obtain ⟨S, hS, hPS⟩ := Profile.dense_continuous.exists_dist_lt P (half_pos hε)
   change Continuous S at hS
-  have hlim : Tendsto (fun δ => (shave S δ).mass) (𝓝[>] 0) (𝓝 S.mass) :=
-    tendsto_shave_integral S _
-  obtain ⟨δ, hδ, h⟩ : ∃ δ : ℝ, 0 < δ ∧ S.mass - ε/2 < (shave S δ).mass :=
-    (eventually_mem_nhdsWithin.and (hlim.eventually
-      (lt_mem_nhds (sub_lt_self _ (half_pos hε))))).exists
+  have hlim : Tendsto (fun δ => (shave S δ).mass) (𝓝[>] 0) (𝓝 S.mass) := tendsto_shave_integral S _
+  obtain ⟨δ, hδ, h⟩ : ∃ δ : ℝ, 0 < δ ∧ S.mass - ε / 2 < (shave S δ).mass :=
+    (eventually_mem_nhdsWithin.and (hlim.eventually (lt_mem_nhds (sub_lt_self _
+      (half_pos hε))))).exists
   obtain ⟨D, hD⟩ := T.interpolate hS.lowerSemicontinuous (shave_below hS hδ)
   refine ⟨D, fun t => ?_⟩
   obtain ⟨Q, hl, h₁, h₂, hr, hc⟩ := hD t
@@ -107,9 +109,9 @@ theorem dense_regular : Dense {P : Profile G | P.Lsc ∧ reg P} := by
   simpa using h
 
 /-- Low translates are cheap (in tape cost plus metric approximation). -/
-theorem low (P : Profile G) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n : ℝ in atTop, ∃ Q : Profile G,
-      dist (P.rt (Z.tau (-n))) Q < ε ∧ cost Q ≤ ↑ε := by
+theorem low (P : Profile G) {ε : ℝ} (hε : 0 < ε)
+    : ∀ᶠ n : ℝ in atTop, ∃ Q : Profile G,
+        dist (P.rt (Z.tau (-n))) Q < ε ∧ cost Q ≤ ↑ε := by
   obtain ⟨D, hD⟩ := T.exp_approx P hε
   have ht : Tendsto (fun n => D * Real.exp (-n)) atTop (𝓝 0) := by
     simpa using Real.tendsto_exp_neg_atTop_nhds_zero.const_mul D

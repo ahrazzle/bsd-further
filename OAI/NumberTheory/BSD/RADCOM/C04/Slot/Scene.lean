@@ -107,7 +107,6 @@ theorem wtL_of_ker {f : W.C.Arr} (t : f.src = s.room w)
 /-! ## Moving by the radix -/
 
 @[wt] theorem valid : s.F.Valid := s.ok.valid
-@[wt] theorem bundle (i) : W.Bundle (s.F.obj i) := s.ok.bundle i
 
 abbrev slopeArr (u v) := s.pl.redArr s.D ((s.F.slot s.M).rad s.p u v)
 

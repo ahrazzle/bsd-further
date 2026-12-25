@@ -17,7 +17,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HR
 
 open Set MeasureTheory
-open scoped ENNReal
 
 variable {G E : Type*} [NormedAddCommGroup E] [MeasureSpace E]
 
@@ -96,9 +95,9 @@ lemma log_lower (s : Finset G) (b : Set E)
 end Tiling
 
 /-- Product tiling. -/
-def Tiling.power {e : G → E} {v : ℝ} [SigmaFinite (volume : Measure E)]
-    (T : Tiling e v) (ι : Type*) [Fintype ι] :
-    Tiling (fun (g : ι → G) (i : ι) ↦ e (g i)) (Fintype.card ι * v) where
+def Tiling.power
+    {e : G → E} {v : ℝ} [SigmaFinite (volume : Measure E)] (T : Tiling e v) (ι : Type*) [Fintype ι]
+    : Tiling (fun (g : ι → G) (i : ι) ↦ e (g i)) (Fintype.card ι * v) where
   base := univ.pi (fun _ ↦ T.base)
   rad := T.rad
   one_le_rad := T.one_le_rad
@@ -115,15 +114,15 @@ def Tiling.power {e : G → E} {v : ℝ} [SigmaFinite (volume : Measure E)]
 variable {ι : Type*} [Fintype ι]
 
 /-- Tiling via a basis matrix. -/
-theorem tiling_basis [DecidableEq ι] [AddCommGroup G] (e : ι → G →+ ℝ)
-    (b : Module.Basis ι ℤ G) (v : ℝ)
-    (h : |(Matrix.of fun i j ↦ e i (b j)).det| = Real.exp v) :
-    ∃ T : Tiling (fun g i ↦ e i g) v, T.rad = 1 + ∑ j, ‖fun i ↦ e i (b j)‖ := by
+theorem tiling_basis
+    [DecidableEq ι] [AddCommGroup G]
+    (e : ι → G →+ ℝ) (b : Module.Basis ι ℤ G) (v : ℝ)
+    (h : |(Matrix.of fun i j ↦ e i (b j)).det| = Real.exp v)
+    : ∃ T : Tiling (fun g i ↦ e i g) v, T.rad = 1 + ∑ j, ‖fun i ↦ e i (b j)‖ := by
   let A := Matrix.of fun i j ↦ e i (b j)
   have hA : |LinearMap.det (A.toLin')| = Real.exp v := by
     rwa [← LinearMap.det_toMatrix', LinearMap.toMatrix'_toLin']
-  have hne : LinearMap.det A.toLin' ≠ 0 :=
-    abs_pos.mp (hA ▸ Real.exp_pos _)
+  have hne : LinearMap.det A.toLin' ≠ 0 := abs_pos.mp (hA ▸ Real.exp_pos _)
   let f := (A.toLin'.equivOfDetNeZero hne).toContinuousLinearEquiv
   have hf (g : G) : f.symm (fun i ↦ e i g) = fun j ↦ (b.equivFun g j : ℝ) := by
     apply f.injective
@@ -135,8 +134,8 @@ theorem tiling_basis [DecidableEq ι] [AddCommGroup G] (e : ι → G →+ ℝ)
     simp [mul_comm]
   let U : Set (ι → ℝ) := univ.pi fun _ ↦ Ico 0 1
   have hrad : 0 ≤ ∑ j, ‖fun i ↦ e i (b j)‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  refine ⟨⟨f.symm ⁻¹' U, 1 + ∑ j, ‖fun i ↦ e i (b j)‖, le_add_of_nonneg_right hrad,
-    ?_, ?_, ?_, ?_⟩, rfl⟩
+  refine
+    ⟨⟨f.symm ⁻¹' U, 1 + ∑ j, ‖fun i ↦ e i (b j)‖, le_add_of_nonneg_right hrad, ?_, ?_, ?_, ?_⟩, rfl⟩
   · intro y hy
     refine le_trans ?_ (le_add_of_nonneg_left zero_le_one)
     rw [← f.apply_symm_apply y, pi_norm_le_iff_of_nonneg hrad]

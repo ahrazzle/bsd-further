@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Bag
+public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Compact
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Pair
 
 /-!

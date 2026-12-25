@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Spray
 
@@ -21,7 +22,7 @@ variable {x : ℂ}
 
 private lemma aux_size (h : v (x-1) < 1) : v (auxLog x) = v (x-1) := by
   rw [auxLog, show 3-x=2-(x-1) by ring]
-  mist only [h,r.unit_two]
+  cash only [h,r.unit_two]
 
 private lemma aux_pow (h : v (x-1) < 1) (n : ℕ) :
     v (x^n-1) ≤ v (x-1) ∧ v (auxLog (x^n) - n*auxLog x) ≤ v (x-1)^3 := by
@@ -31,22 +32,22 @@ private lemma aux_pow (h : v (x-1) < 1) (n : ℕ) :
     rw [pow_succ,Nat.cast_succ]
     constructor
     · rw [show x^n*x-1=(x^n-1)*x+(x-1) by ring]
-      mist only [ih,h]
+      cash only [ih,h]
     · -- L=2X-X², defect = −(2X+2Y+XY)XY
       rw [show auxLog (x^n*x) - (n+1)*auxLog x =
         auxLog (x^n)-n*auxLog x -
           (2*(x^n-1)+2*(x-1)+(x^n-1)*(x-1))*(x^n-1)*(x-1)
           by unfold auxLog; ring]
-      mist only [ih,h]
+      cash only [ih,h]
 
 lemma mul_exact (h : v (x-1) < ε^8) (n : ℕ) :
     v (x^n-1) = v n * v (x-1) := by
-  have small : v (x-1) < 1 := by mist only [h,r.small]
-  have tiny : v (x-1)^2 < ε^16 := by mist only [h,r.small]
+  have small : v (x-1) < 1 := by lcash only [h,r.small]
+  have tiny : v (x-1)^2 < ε^16 := by cash only [h,r.small]
   have base {y : ℂ} {m : ℕ} (hy : v (y-1) < 1) (hm : v (y-1)^2 < v m) :
       v (y^m-1) = v m * v (y-1) := by
     have a := r.aux_pow hy m
-    mist only [r.aux_size hy,r.aux_size (a.1.trans_lt hy),hm,a]
+    cash only [r.aux_size hy,r.aux_size (a.1.trans_lt hy),hm,a]
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rcases n.eq_zero_or_pos with rfl|hn
@@ -56,12 +57,12 @@ lemma mul_exact (h : v (x-1) < ε^8) (n : ℕ) :
       have lt : k < r.q.val*k :=
         lt_mul_of_one_lt_left (Nat.pos_of_mul_pos_left hn) r.q.prop.one_lt
       have hm : v (x^k-1)^2 < v r.q.val := by
-        mist only [r.vq,r.size,(r.aux_pow small k).1,tiny]
+        cash only [r.vq,r.size,(r.aux_pow small k).1,tiny]
       rw [Nat.cast_mul,map_mul,mul_comm r.q.val k,pow_mul,
         base ((r.aux_pow small k).1.trans_lt small) hm, ih k lt, mul_assoc]
     · apply base small
       rw [show v n = 1 from (World.v_nat_unit ..).mpr div]
-      mist only [small]
+      cash only [small]
 
 def fuse (n : ℕ) (x : ℂ) := (x^n-1) / (n*r.s^8)
 
@@ -74,7 +75,7 @@ def floatP (t) := r.l r.beacon t + 1
 
 lemma float_drop : r.Drop r.floatP :=
   ⟨r.beacon_star.drop_l.ell.add (E.T.ell_const _), fun t ht => by
-    unfold floatP; mist only [r.beacon_star.drop_l.bd t ht]⟩
+    unfold floatP; cash only [r.beacon_star.drop_l.bd t ht]⟩
 
 lemma float_tap {n : ℕ} (hn : n ≠ 0) :
     r.Tap (fun t => r.fuse n (r.floatP t)) :=
@@ -95,7 +96,7 @@ namespace Bubbly
 lemma deep (h : r.Bubbly x) : v (x-1) ≤ ε^16 := by
   unfold Bubbly at h; misty [h]
 lemma wet (h : r.Bubbly x) : v (x-1) < ε^8 := by
-  mist only [h.deep,r.small]
+  lcash only [h.deep,r.small]
 
 lemma tight (h : r.Bubbly x) : r.p.Tight 0 x :=
   Fog.Same.tight h r.p.t1 (by decide)
@@ -123,7 +124,7 @@ lemma foam_mul (h : r.Bubbly x) (k : r.Bubbly y) (i : ℕ) :
   change v _ ≤ _
   have q : v r.q.val = r.p.r 16 := by misty [r.vq,r.size]
   rw [r.mul_exact h.wet,Nat.cast_pow,map_pow,q]
-  mist only [h.deep,r.small,r.p.rpos 16]
+  lcash only [h.deep,r.small,r.p.rpos 16]
 
 end Bubbly
 
@@ -149,7 +150,7 @@ lemma recover_root {N : ℕ}
   have ne : N ≠ 0 := by
     rintro rfl
     rw [Nat.cast_zero,map_zero] at hn
-    mist only [hn,r.small]
+    cash only [hn,r.small]
   refine ((r.float_tap ne).fr_scaled r.float_drop dt ?_).congr fun x => by rw [e]
   refine (((repr.sub (fr_c r.p.b1)).inflate (by omega)).smul b).congr fun x => ?_
   rw [e,fuse]

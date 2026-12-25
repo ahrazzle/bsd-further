@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
@@ -15,7 +16,6 @@ the stages, and have the transverse vanishing. This follows from
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet C11EC
 
@@ -45,23 +45,26 @@ lemma C11.GrAssign.Valid.groupCols {Ω : Type*} {C : Ω → Sheet} {D : Sheet}
 
 namespace C11.Moment
 
-variable [UPTheory] {u : Ultrafilter ℕ} {C D : Sheet}
-  [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
-  [D.Ab] [D.Tensor] [D.Rectangle] [D.Length] [D.Complete]
-  [C.Linear KB] [D.Linear KB]
+variable
+  [UPTheory]
+  {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+  [D.Ab] [D.Tensor] [D.Rectangle] [D.Length] [D.Complete] [C.Linear KB] [D.Linear KB]
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]
   {β : Beta} {S : Finset TBin} [Nonempty S]
   {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-  {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal}
-  {A : Assign s w} {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt}
+  {s : ℕ → Sample C β} {w : Step F β}
+  {L : Label w.l.tgt.End GVal} {A : Assign s w} {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt}
 
 variable {v : I × Fin 2 → ℤ}
 
-def woven (S : Finset TBin) [Nonempty S] {W : D.Ob} (L : Label W.End GVal)
-    (Q : WordOps W) (z : C11EC.Stack v) : D.Cut :=
+def woven
+    (S : Finset TBin) [Nonempty S]
+    {W : D.Ob} (L : Label W.End GVal) (Q : WordOps W)
+    (z : C11EC.Stack v)
+    : D.Cut :=
   ((L.wordSel S I).cols z.ambient).glue (fun t => z.sec (Q.point I) (wordBin t))
 
-lemma woven_spec [Chart.FreeTheory] (h : OpStep S s w L A P Q)
+lemma woven_spec (h : OpStep S s w L A P Q)
     (hw : w.unc.Law) (ε : I → ℤ) (he : ∀ i, ε i ^ 2 = 1)
     {d : BVec} (hd : IsCoprime (d 0) (d 1))
     (z : C11EC.Stack ((rowProj ε).mulVec d))

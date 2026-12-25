@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Tilt
@@ -12,10 +13,10 @@ open Nat (Primes)
 open Module (End)
 open Auto
 
-variable {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+variable
+  {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
   {ι κ : Type} {D : ι → End ℤ_[p] H} {l l' : List (Option ι)} {f g : End ℤ_[p] H}
-  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ}
-  {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
+  {M N E : Submodule ℤ_[p] H} {x y : H} {m n d : ℕ} {W : Kq p →* End ℤ_[p] H} {J : ι → End ℤ_[p] H}
 
 /-- Growth input, including depth and periodicity consequences. -/
 structure Thin (D : ι → End ℤ_[p] H) (E : Submodule ℤ_[p] H) (t : ℕ) : Prop where
@@ -24,7 +25,7 @@ structure Thin (D : ι → End ℤ_[p] H) (E : Submodule ℤ_[p] H) (t : ℕ) : 
   holds : Holds D E
   tor : ∀ x ∈ E, p.val • x = 0
   finite : ∀ d, {x | x ∈ E ∧ Cool D d x}.Finite
-  small : ∀ s : Finset H, (∀ x ∈ s, x ∈ E ∧ Cool D (2*t) x) → s.card < p.val ^ (t*t)
+  small : ∀ s : Finset H, (∀ x ∈ s, x ∈ E ∧ Cool D (2 * t) x) → s.card < p.val ^ (t * t)
 
 lemma crosses (p : Primes) (hp : 3 ≤ p.val) (C : ℕ) :
     ∃ m : ℕ, C * p.val * (m+2)^C < p.val ^ m := by

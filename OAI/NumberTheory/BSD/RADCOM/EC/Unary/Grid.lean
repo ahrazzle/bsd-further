@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Mechanism
 
@@ -32,8 +33,7 @@ lemma nsmul_box (d : ℕ) :
 
 variable [IsLocalRing F]
 
-def ev {Y : Space F} (L : Line Y) {K : Type} (x : K → Y (.self F)) :
-    L.sects →ₗ[F] (K → F) :=
+def ev {Y : Space F} (L : Line Y) {K : Type} (x : K → Y (.self F)) : L.sects →ₗ[F] (K → F) :=
   LinearMap.pi fun k => L.Γeval (x k)
 
 @[simp] lemma ev_apply {Y : Space F} (L : Line Y) {K : Type} (x : K → Y (.self F))

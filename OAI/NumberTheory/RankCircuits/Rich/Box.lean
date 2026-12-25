@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Plots
 public import OAI.NumberTheory.RankCircuits.Flags.Covered
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Growth
-set_option synthInstance.maxSize 4096
 variable {g : Scale} {A : Arena g}
 
 class BoxStock (A : Arena g) : Prop where
@@ -35,9 +35,11 @@ theorem minted_box [Testable I] (v : I → A.Obj) (a : I → g.R)
 theorem minted_box_petit (v : I → A.Obj) (a : I → g.R)
     (hv : Petit v) (ha : Petit a) (p : ∀ i, 0 ≤ a i) :
     Minted (fun i => {X : (v i).Pt // X.box (a i)}) := by
-  small_hoist v a with P r f
-  exact (minted_box (fun i => v (r i)) (fun i => a (r i)) (by rich) (by rich)
-    (fun _ => p _)).pull f
+  obtain ⟨_,f,v,a,lv,la,values,rfl,rfl⟩ := hv.factor₂ (β := fun _ => g.R) ha
+  refine (minted_box v a lv la fun j => ?_).pull f
+  obtain ⟨i,_,e⟩ := values j
+  rw [eq_of_heq e]
+  exact p i
 
 theorem stocked_box [Testable I] (v : I → A.Obj) (a : I → g.R)
     (lv : Legal v) (la : Legal a) (p : ∀ i, 0 ≤ a i) :

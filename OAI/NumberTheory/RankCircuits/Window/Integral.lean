@@ -10,11 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Window
 
 open Filter MeasureTheory Real
-open scoped Topology
 
-
-variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-  {μ : Measure α} {ν : Measure β}
+variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ : Measure α} {ν : Measure β}
 
 lemma int_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {φ : α → β} (h : MeasurePreserving φ μ ν)

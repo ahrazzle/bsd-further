@@ -11,7 +11,9 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 
 /-!
-# Phase mobility: proof
+# Phase mobility
+
+Phase projector laws under pushforward and right tensor.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
@@ -20,6 +22,7 @@ open Sheet Table Arr OAI.NumberTheory.HeckeWeil.AR
 variable {W V : Coh} [W.Here] [V.Here] {P : GoodSet} {G : QGroup}
 variable {F : PhaseRF W P G}
 
+namespace Valid
 
 variable (hF : F.Valid)
 include hF
@@ -34,7 +37,7 @@ private theorem loc_push {p d} (hp : p ∈ P) (hd : 0 ≤ d)
     (F.push f).loc p d B w m = f.c.arr (F.loc p d B w m) :=
   ((hF.specializes hp hd B w hm).push (f.place _)).shadow
 
-private theorem valid_push : (F.push f).Valid where
+public theorem push : (F.push f).Valid where
   rf := hF.rf.map f
   ρ_pos := by rw [push_fam, f.rho_table]; exact hF.ρ_pos
   proj_univ B w := by
@@ -56,7 +59,7 @@ private theorem valid_push : (F.push f).Valid where
   specializable {p d} hp hd B w {m} hm :=
     ((hF.specializes hp hd B w hm).push (f.place _)).specializable
 
-private theorem transport_push [EvalTheory] {R} (hr : F.Transport R) :
+public theorem push_transport [EvalTheory] {R} (hr : F.Transport R) :
     (F.push f).Transport (R.push f) where
   loc_cross {p d} hp hd ω {B A} hc {n} hn w {m} hm := by
     rwₒ [push_fam, loc_push hF f hp hd A w hm,
@@ -73,12 +76,12 @@ end Push
 section Right
 variable {Y : W.C.Ob}
 
-private theorem loc_right {p d} (hp : p ∈ P) (hd : 0 ≤ d) (hy : W.Bundle Y)
+public theorem loc_right {p d} (hp : p ∈ P) (hd : 0 ≤ d) (hy : W.Bundle Y)
     (B w) {m} (hm : MeasurableSet m) :
     (F.right Y).loc p d B w m = F.loc p d B w m * Y.id :=
   ((hF.specializes hp hd B w hm).mul_id (W.extended _) hy).shadow
 
-private theorem valid_right (h : W.Neutral Y) (hy : 0 < W.r Y) : (F.right Y).Valid where
+public theorem right (h : W.Neutral Y) (hy : 0 < W.r Y) : (F.right Y).Valid where
   rf := hF.rf.right h
   ρ_pos := by rw [right_fam, ρ_right]; exact mul_pos hF.ρ_pos hy
   proj_univ B w := by
@@ -122,7 +125,7 @@ private theorem eval_mul [EvalTheory] [W.Strict] {v : W.Place} (ω : v.Ev)
   rw [E, e, mul_comm, ← ω.len_bundle_mul hy h']
   simpa using ω.len.obj_of_iso (iso_swap _ Y) (by simpa using h'.mul_right Y)
 
-private theorem transport_right [EvalTheory] {R} (hr : F.Transport R)
+public theorem right_transport [EvalTheory] {R} (hr : F.Transport R)
     (h : W.Neutral Y) : (F.right Y).Transport R where
   loc_cross {p d} hp hd ω {B A} hc {n} hn w {m} hm := by
     rwₒ [right_fam, loc_right hF hp hd h.bundle A w hm,
@@ -134,16 +137,5 @@ private theorem transport_right [EvalTheory] {R} (hr : F.Transport R)
 
 end Right
 
-omit hF
-
-public theorem moveTheory : MoveTheory where
-  mobile hF := {
-    right := valid_right hF
-    loc_right := fun hp hd _ h => loc_right hF hp hd h
-    right_transport := fun hr _ h => transport_right hF hr h
-    push := fun f _ => valid_push hF f
-    loc_push := fun hp hd _ _ f _ => loc_push hF f hp hd
-    push_transport := fun hr _ _ f _ => transport_push hF f hr
-  }
-
+end Valid
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

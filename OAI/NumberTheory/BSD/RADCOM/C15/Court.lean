@@ -21,14 +21,15 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet LitMult
 
-@[ext] structure Court (a : ℕ) where
+@[ext]
+structure Court (a : ℕ) where
   fr : Frame a
   shape : HMat ℕ
 
 variable {T : Tower} {W : Coh} {a : ℕ} {M : Mix T W a}
 variable {A B C : Court a} {E : Curve}
 
-abbrev Post.court (p : Post a) (Q : HMat ℕ) : Court a := ⟨p.fr,Q⟩
+abbrev Post.court (p : Post a) (Q : HMat ℕ) : Court a := ⟨p.fr, Q⟩
 
 namespace Court
 
@@ -72,14 +73,12 @@ structure Session (M : Mix T W a) where
   small : h ≤ 0.0001 * logPrime q
 
 namespace Session
-variable [W.Zonal] (s : Session M)
-  {k l : Key T.E} {X : W.C.Back.Cut}
+variable [W.Zonal] (s : Session M) {k l : Key T.E} {X : W.C.Back.Cut}
 
 abbrev v := W.place s.q
 abbrev obj (A : Court a) := s.v.bred s.h (M.obj A.fr A.shape)
 abbrev top (A : Court a) := (s.obj A).full
-abbrev arr (A : Court a) (k : Key T.E) :=
-  M.redShort s.v s.h A.fr A.shape k.d k.m
+abbrev arr (A : Court a) (k : Key T.E) := M.redShort s.v s.h A.fr A.shape k.d k.m
 
 def ker (A : Court a) (k : Key T.E) := (s.arr A k).ker
 
@@ -250,7 +249,7 @@ lemma Session.twins (s : Session M) (h : p.OK P w) (d : Coord)
     (he : 0 ≤ e) (hw : 6*e < w) :
     s.Twins (p.court P) (fun b => d.ellKey T.E p.z (basic b) e) :=
   ⟨fun _ => h.allows_ell he (Post.OK.room d he (by linarith)) _,
-    M.redTest_inf_ker s.good s.pos.le h he he
+    Alignment.redTest_inf_ker (M := M) s.good s.pos.le h he he
       (Post.OK.room d (by positivity) (by linarith))⟩
 
 end Brackets
@@ -259,8 +258,5 @@ abbrev Post.deck (p : Post a) (c n : ℚ) := p.court (n • p.ray c)
 
 lemma Post.deck_ok (p : Post a) (c : ℚ) {n} (h : 0 < n) :
     (p.deck c n).OK := (p.ok_ray c h).ok
-
-lemma Post.Apart.deck {p q : Post a} (h : p.Apart q) (c m n : ℚ) :
-    (p.deck c m).Apart (q.deck c n) := h.fr
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

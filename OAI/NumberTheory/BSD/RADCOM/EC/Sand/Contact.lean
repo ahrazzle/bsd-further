@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Arcs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Linear
@@ -22,8 +23,7 @@ abbrev Site (E : Curve) := E.Point KB
 def rise : Site E →+ Path E :=
   (Proj.mapAddHom (algebraMap KB AR)).comp (E.project KB).toAddMonoidHom
 
-def shade : Path E →+ E.Proj KB⟦X⟧ :=
-  Proj.mapAddHom constantCoeff
+def shade : Path E →+ E.Proj KB⟦X⟧ := Proj.mapAddHom constantCoeff
 
 abbrev last : AR →+* KB := constantCoeff.comp constantCoeff
 
@@ -31,8 +31,7 @@ lemma last_algebraMap (x : KB) : last (algebraMap KB AR x) = x := by
   change constantCoeff (constantCoeff (PowerSeries.C (PowerSeries.C x))) = x
   simp
 
-def red : Path E →+ Site E :=
-  (E.project KB).symm.toAddMonoidHom.comp (Proj.mapAddHom last)
+def red : Path E →+ Site E := (E.project KB).symm.toAddMonoidHom.comp (Proj.mapAddHom last)
 
 lemma red_toProj (x : Path E) : (red x).toProj = x.map last :=
   (E.project KB).apply_symm_apply _
@@ -60,8 +59,7 @@ lemma red_ne_zero : red x ≠ 0 ↔ IsUnit x.z := by
   change _ ↔ ¬ E.project KB (red x) = 0
   exact not_congr EmbeddingLike.map_eq_zero_iff.symm
 
-abbrev readPath (x : Path E) : (E.X KB).Fn →ₐ[KB] AR :=
-  Fn.eval (R := RA) x
+abbrev readPath (x : Path E) : (E.X KB).Fn →ₐ[KB] AR := Fn.eval (R := RA) x
 
 lemma readPath_unit {L : Line (E.X KB)} {s} (hs : s ∈ L.sects)
     (hne : @s (LR.self KB) (red x).toProj ≠ 0) :
@@ -154,7 +152,7 @@ lemma total_order_le {ι : Type*} {s : Finset ι} {x : ι → Path E}
   simpa [order_mul, order_zero_of_isUnit hu', order_zero_of_isUnit hv',
     secOrd_mul, secOrd_unit hu', secOrd_unit hv'] using ord_add e'
 
-variable [JetDivision] {L : Line (E.X KB)} {s : (E.X KB).Fn} {m : ℕ}
+variable {L : Line (E.X KB)} {s : (E.X KB).Fn} {m : ℕ}
 
 lemma high_readPath (hs : s ∈ L.sects) (hv : E.Van p.toProj m s)
     (hx : shade x = shade (rise p)) : High (readPath x s) m := by

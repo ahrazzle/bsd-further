@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Power
 public import OAI.NumberTheory.HeckeWeil.T.Core.Marginal
@@ -16,27 +17,12 @@ open Filter
 open scoped Classical
 
 /-- Soft-max error budget. -/
-def Light (I : Type*) [Fintype I] (w : ℝ) (d : ℝ) : Prop :=
-  w * Real.log (Fintype.card I) ≤ d
+def Light (I : Type*) [Fintype I] (w : ℝ) (d : ℝ) : Prop := w * Real.log (Fintype.card I) ≤ d
 
 lemma Light.bound {I : Type*} [Fintype I] {w d : ℝ} (h : Light I w d) (hw : 0 ≤ w)
     {f : I → WithBot ℝ} {c} (hf : ∀ i, f i ≤ c) :
     soft w f ≤ c + ↑d :=
   (OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card hw hf).trans (add_le_add le_rfl (WithBot.coe_le_coe.mpr h))
-
-lemma Light.prod {I J : Type} [Fintype I] [Fintype J] {w c d : ℝ}
-    (h : Light I w c) (k : Light J w d) (hw : 0 ≤ w) :
-    Light (I × J) w (c + d) := by
-  unfold Light at *
-  refine le_trans ?_ (add_le_add h k)
-  rw [← mul_add, Fintype.card_prod, Nat.cast_mul]
-  refine mul_le_mul_of_nonneg_left ?_ hw
-  wlog hn : (Fintype.card I : ℝ) ≠ 0 ∧ (Fintype.card J : ℝ) ≠ 0
-  · push Not at hn
-    by_cases hi : (Fintype.card I : ℝ) = 0
-    · simpa [hi, Nat.card_eq_fintype_card] using log_natCard_nonneg J
-    · simpa [hn hi, Nat.card_eq_fintype_card] using log_natCard_nonneg I
-  · exact (Real.log_mul hn.1 hn.2).le
 
 lemma le_of_thin {x y : WithBot ℝ} (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
     n • x ≤ n • y + ↑(n * ε)) : x ≤ y :=
@@ -75,8 +61,8 @@ lemma finite_cover {S : Type} [Nonempty S] {u : Set S} (h : u.Finite) :
     ∃ r : Finset S, r.Nonempty ∧ u ⊆ r :=
   ⟨insert Classical.ofNonempty h.toFinset, Finset.insert_nonempty .., by simp⟩
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 
@@ -92,23 +78,27 @@ lemma cut_le (hn : 0 < n) (hs : V.Score s) (m : Marginal V n) (T : X → K) :
     P.book.vval (V.pow n) (m.cut T) + ↑(m.mark s) ≤ n • P.score V s T :=
   P.sector hn m.box (m.mono hs _)
 
-lemma cut_soft (h : Fold P.book u w) (hv : V.supp ⊆ u) (hn : 0 < n)
-    (hs : V.Score s) (T : X → K) :
-    n • P.score V s T ≤ soft w (fun m : Marginal V n =>
+/-- The cuts may come from any view that defines the score. Only the view
+used for pricing needs the support bound. -/
+lemma cut_soft {S : Type} {W : View S X} (h : Fold P.book u w) (hv : V.supp ⊆ u)
+    (hn : 0 < n) (hs : W.Score s) (T : X → K) :
+    n • P.score V s T ≤ soft w (fun m : Marginal W n =>
       P.book.vval (V.pow n) (m.cut T) + ↑(m.mark s)) := by
   refine (P.sc_nsmul_le _ _ _ hn).trans ?_
-  rw [← sum_cut V]
+  rw [← sum_cut W]
   exact P.sc_cover h ((V.supp_pow n).trans hv) _ _ (fun m => m.mono hs _)
 
-lemma le_of_cuts (hs : V.Score s) {r}
-    (h : ∀ n : ℕ, 0 < n → ∀ m : Marginal V n,
+/-- Test an upper bound on the marginal cuts of a view defining the score.
+The logarithmic cost of combining the cuts vanishes per copy. -/
+lemma le_of_cuts {S : Type} {W : View S X} (hs : W.Score s) {r}
+    (h : ∀ n : ℕ, 0 < n → ∀ m : Marginal W n,
       P.book.vval (V.pow n) (m.cut T) + ↑(m.mark s) ≤ n • r) :
     P.score V s T ≤ r := by
   obtain ⟨u, hu, hv⟩ := finite_cover V.fin
-  apply le_of_thin
-  intro ε he
-  filter_upwards [eventually_gt_atTop 0, marginal_light V (P.fold hu).nonneg he] with n hn hn'
-  exact (P.cut_soft (P.fold hu) hv hn hs T).trans (hn'.bound (P.fold hu).nonneg (h n hn))
+  have fold := P.fold hu
+  refine le_of_thin fun ε he => ?_
+  filter_upwards [eventually_gt_atTop 0, marginal_light W fold.nonneg he] with n hn l
+  exact (P.cut_soft fold hv hn hs T).trans (l.bound fold.nonneg (h n hn))
 
 lemma sc_shift_le (hs : V.Score s) {t} (ht : V.Score t) (T : X → K)
     {c : ℝ} (h : ∀ x, T x ≠ 0 → s x ≤ t x + c) :

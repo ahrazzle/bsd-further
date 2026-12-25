@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.GaussLaw
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
@@ -13,7 +14,6 @@ tail equal to the indicator proportion).
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

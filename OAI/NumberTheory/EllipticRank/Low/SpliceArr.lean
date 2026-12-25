@@ -6,71 +6,12 @@ public import OAI.NumberTheory.EllipticRank.Low.SpliceProd
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 attribute [local instance] topSmall
-
-section
-variable {I : NSA.Obj.{0}} {G : Scale} [G.Small I]
-
-open IPred
-
-@[internal] def restrictPredicate (q p : IPred I) : IPred I :=
-  ★(fun i => q i ∧ p i)
-
-theorem telescope_to (q : IPred I) (μ : IPred I → G.R)
-    (h : ∀ p i, i ∉ p → μ (plus i p) ≤ μ p)
-    (hm : Legal μ := by legal) :
-    μ q ≤ μ emptyP := by
-  have := G.small_hFinite I
-  have left : restrictPredicate q fullP = q := by standardize; simp
-  have right : restrictPredicate q emptyP = emptyP := by standardize; simp
-  conv_lhs => rw [← left]
-  rw [← right]
-  refine ipred_telescope (fun p => μ (restrictPredicate q p)) ?_
-  intro p i hi
-  have : restrictPredicate q (plus i p) = restrictPredicate q p ∨
-      restrictPredicate q (plus i p) = plus i (restrictPredicate q p) := by
-    standardize
-    by_cases s : q i
-    · right; ext; grind
-    · left; ext; grind
-  rcases this with e|e
-  · exact le_of_eq (congrArg μ e)
-  · rw [e]
-    exact h _ _ (by standardize with hi; simp [hi])
-
-open Zone
-
-/-- Generalizing OAI.NumberTheory.RankCircuits.HX.Codiag by adapting its proof. -/
-theorem image_subtotal_le {K : Sig G} {C : HX G K} {A : K.Wire} (U : C.Zone A)
-    (q : IPred I) :
-    (pi (fun _ : I => U)).image (Knobs.subtotal A q) ≤ U := by
-  have := G.small_hFinite I
-  let P := pi (fun _ : I => U)
-  let Z (p : IPred I) := U ⊔ P.image (Knobs.subtotal A p)
-  have step (p : IPred I) (i : I) (hi : i ∉ p) : Z (IPred.plus i p) ≤ Z p := by
-    apply sup_le le_sup_left
-    rw [image_le_iff]
-    intro x hx
-    rw [Knobs.Coherent.subtotal_plus A hi, act_add_map, Pin.act_eval]
-    exact mem_sup.mpr ⟨_,eval_mem hx i,_,act_mem_image _ hx,rfl⟩
-  have bot : Z IPred.emptyP ≤ U := by
-    apply sup_le le_rfl
-    rw [image_le_iff]
-    simp
-  have eq : U = Z q := by
-    apply eq_of_le_of_dim_ge le_sup_left
-    exact (telescope_to q (fun p => (Z p).dim)
-      (fun p i hi => dim_mono (step p i hi))).trans (dim_mono bot)
-  exact le_trans (b := Z q) le_sup_right eq.ge
-
-end
 
 namespace Cable
 
@@ -206,6 +147,6 @@ theorem subtotal_map (p : IPred I) :
   refine touch_map ?_
   intro Z h x hx
   rw [pi_edge _ (by legal)] at hx
-  exact image_subtotal_le _ p (Zone.act_mem_image _ hx)
+  exact Zone.image_subtotal_le _ p (Zone.act_mem_image _ hx)
 
 end Cable

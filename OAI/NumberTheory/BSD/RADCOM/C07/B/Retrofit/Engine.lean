@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Retrofit
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
@@ -17,14 +17,23 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 public section
 noncomputable section
 
-namespace OAI.NumberTheory.BSD.RADCOM.PacketRF.RetrofitProof
+namespace OAI.NumberTheory.BSD.RADCOM.PacketRF
 open Sheet
+
+/-- Vertical rectangle kernel (prefix box + packets). -/
+@[expose] def yRect
+    {W : Coh} [W.Coords]
+    {Ps : GoodSet} [W.RRegular Ps]
+    {E : Curve} (q : PacketRF W Ps E)
+    (A : HMat ℕ) (B : Box) (w : ℝ) (b : Box) (I : Finset ℕ) (g : ℕ → E.dyadic) (d : ℕ → ℝ)
+    : W.G.Cut :=
+  packetRect (W.η.arr ((q.rf A).res B b w)).ker (fun i => q.axes A i B w) I g d
 
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
   {q : PacketRF W P E} {y : Finset ℕ} {c K : ℝ} {F : HMat ℕ → W.C.RF}
   {A A' : HMat ℕ}
 
-private theorem standard [Pricing] (h : q.Full y c K) : q.Retrofit y K q.rf where
+theorem Full.retrofit [Pricing] (h : q.Full y c K) : q.Retrofit y K q.rf where
   rf _ := W.isRF _
   eta _ _ _ := rfl
   res _ _ _ _ := rfl
@@ -57,7 +66,7 @@ private theorem fanMap (h : q.Full y c K) (ha : A.DP y) (B b : Box) (w : ℝ) :
   exact ⟨W.η.arr_on ((W.isRF _).valid.res ..), g.fam .., g.fam ..,
     fun hi => (g.packet hi).map_res B b w⟩
 
-private theorem stable (h : q.Full y c K) (ha : A.DP y) (B b : Box) (w : ℝ) :
+theorem Full.box_stable (h : q.Full y c K) (ha : A.DP y) (B b : Box) (w : ℝ) :
     FamStable ⊥ (q.gS A B w).full y A.diagonal (fun i => q.axes A i B w)
       (W.η.arr ((q.rf A).res B b w)).ker :=
   (fanMap h ha B b w).ker_stable
@@ -70,7 +79,7 @@ private theorem ambient (h : q.Retrofit y K F) (ha : A.DP y) (B : Box) :
   rw [← ((h.rf ha).bundle_S B B.mass).qdeg_bot]
   simpa [PacketGrid.bound, PacketGrid.cell, cellKer] using H
 
-private theorem pre (h : q.Retrofit y K F) (hK : 0 ≤ K)
+theorem Retrofit.pre (h : q.Retrofit y K F) (hK : 0 ≤ K)
     (ha : A.DP y) (B : Box) {u} (hu : u ∈ Set.Icc 0 B.h) :
     W.Fee ((F A).S B B.mass)
       (W.η.arr ((q.rf A).res B (B.band.box u) B.mass)).ker
@@ -127,7 +136,7 @@ private theorem res_nat {f : (W.R P).Arr} (on : f :ₒ q.X A ⟶ q.X A') (B b : 
     ((W.rack P).valid _) ((W.rack P).valid _)).res B b w |>.symm
 
 /-- Desired raise-arrow conclusion. -/
-private def Raised (q : PacketRF W P E) (y : Finset ℕ) (F : HMat ℕ → W.C.RF)
+@[expose] def Raised (q : PacketRF W P E) (y : Finset ℕ) (F : HMat ℕ → W.C.RF)
     (B : Box) (w : ℝ) (A A' : HMat ℕ) : Prop :=
   ∃ f, W.Integral ((F A).S B w) ((F A').S B w) f ∧
     ∀ b ≤ B, ∀ I ⊆ y, ∀ g d,
@@ -187,7 +196,7 @@ private theorem raisedAxis [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F
     exact short _ _
 
 open HMat in
-private theorem raised [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F)
+theorem Full.raise [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F)
     (ha : A.DP y) (ha' : A'.DP y) (hle : A ≤ A') (B : Box) (w : ℝ) :
     Raised q y F B w A A' := by
   -- Decomposing the diagonal increment (cf. Pencil.Diag.Induction).
@@ -216,11 +225,4 @@ private theorem raised [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F)
     change A' - (x + D i) = _
     rw [← sub_sub, e, Finset.sum_insert ne, add_sub_cancel_left]
 
-theorem provide [Pricing] [Shortening] : RetrofitTheory where
-  standard := standard
-  ambient h := ambient h
-  pre h k := pre h k
-  raise h _ r := raised h r
-  box_stable h := stable h
-
-end OAI.NumberTheory.BSD.RADCOM.PacketRF.RetrofitProof
+end OAI.NumberTheory.BSD.RADCOM.PacketRF

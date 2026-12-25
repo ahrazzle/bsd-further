@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Changing
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-! Slices across ultraproduct links. -/
 
@@ -112,7 +111,8 @@ theorem over (hf : l.Arr n f a) (hg : m.Arr p g b)
     t.Over t' a b := by
   obtain ⟨r, sr, tr, c, d⟩ := h.middle
   obtain ⟨q, sq, tq, c', d'⟩ := k.middle
-  obtain ⟨v, hv⟩ := (o.mono fun i oi => oi.sq).depChoice' (fun i => (s i).i)
+  have : ∀ i, Nonempty (C i).Arr := fun i => ⟨(s i).i⟩
+  obtain ⟨v, hv⟩ := skolem.mp (o.mono fun i oi => oi.sq)
   have rgv := r.arr_self q (f := v)
     (by rw [sr, sq]; exact hv.mono fun _ hi => hi.1)
   refine ⟨h.tgt, k.tgt, ?_, ?_, _, ?_,
@@ -131,11 +131,6 @@ theorem act (hf : l.Arr n f a)
     exact oi.obj)
   have ov := h.over k hf hg o
   exact ⟨ov.span, ov.act.symm ▸ hg⟩
-
-theorem span (hf : l.Arr n f a)
-    (o : ∀ᶠ i in (U : Filter ι), (s i).Span (s' i) (f i)) :
-    t.Span t' a :=
-  (h.act k hf (o.mono fun _ oi => oi.over)).1
 
 end
 
@@ -166,7 +161,8 @@ theorem subFlat (e : ∀ᶠ i in (U : Filter ι), (s i).SubFlat (s' i) (s'' i)) 
   have w : r.Slices r (fun i => (s'' i).mid.whole) t''.mid.whole := by
     have ww := whole r
     rwa [sr, tr] at ww
-  obtain ⟨v, hv⟩ := (e.mono fun _ ei => ei.witness).depChoice' (fun i => (s i).i)
+  have : ∀ i, Nonempty (C i).Arr := fun i => ⟨(s i).i⟩
+  obtain ⟨v, hv⟩ := skolem.mp (e.mono fun _ ei => ei.witness)
   have g := (w.act h a (hv.mono fun _ hi => hi.1)).2
   exact .of_witness q.tgt
     (w.over h a g (hv.mono fun _ hi => hi.1))

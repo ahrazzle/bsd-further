@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -131,9 +130,4 @@ theorem mat_twist (he : P.Frame U e) (he' : P.Frame V e') (hf : f ∈ U.hom V)
 
 end Op
 
-section Pi
-
-variable {Ω : Type} (x : Ω → X (LR.of k k)) (act : (Ω → k) →ₐ[k] W.End)
-
-end Pi
 end OAI.NumberTheory.BSD.RADCOM.C11

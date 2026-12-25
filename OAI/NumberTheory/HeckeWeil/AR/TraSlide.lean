@@ -25,8 +25,7 @@ variable {X : Type*} [Cat X] {D : Tits X} {a b : Tra D} {p q : ℝ → X}
 def proj (D : Tits X) (x : X) : Tra D := point D (flow D x)
 
 /-- Longitude motion: forward if s positive. -/
-def slide (a : Tra D) (s : ℝ) : Tra D :=
-  point D (fun t => a.rep (t + s))
+def slide (a : Tra D) (s : ℝ) : Tra D := point D (fun t => a.rep (t + s))
 
 lemma good_flow (D : Tits X) (x : X) : Good D (flow D x) :=
   fun ε hε => (eventually_ge_atTop 0).mono fun s hs t ht => by

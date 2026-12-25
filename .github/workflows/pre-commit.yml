@@ -1,0 +1,60 @@
+name: Formatting
+on:
+  pull_request:
+    branches: [main]
+  # Save pre-commit and its hooks from main, where every pull request can read them. GitHub
+  # deletes a cache that nobody has used for 7 days, so the schedule brings it back.
+  push:
+    branches: [main]
+    paths:
+      - .pre-commit-config.yaml
+      - .github/workflows/pre-commit.yml
+  schedule:
+    - cron: '43 5 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same hooks as Mathlib's pre-commit workflow: trailing whitespace,
+# a single newline at the end of each file and LF line endings.
+jobs:
+  pre-commit:
+    name: Check whitespace and line endings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PRE_COMMIT_VERSION: 4.7.0
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # The full history arrives in about 3 s. A shallow fetch takes about 5 s.
+          fetch-depth: 1000000
+          persist-credentials: false
+      - name: Find the version of the runner's Python
+        run: echo "PYTHON_VERSION=$(python3 --version | cut -d ' ' -f 2)" >> "$GITHUB_ENV"
+      # Without an exact match, install the same versions again.
+      - name: Restore pre-commit and its hooks
+        id: hooks
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/pre-commit
+            ~/.cache/pre-commit-venv
+          key: pre-commit-hooks-${{ env.PRE_COMMIT_VERSION }}-${{ runner.os }}-${{ runner.arch }}-${{ env.PYTHON_VERSION }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Install pre-commit and its hooks
+        if: steps.hooks.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv ~/.cache/pre-commit-venv
+          ~/.cache/pre-commit-venv/bin/pip install "pre-commit==$PRE_COMMIT_VERSION"
+          ~/.cache/pre-commit-venv/bin/pre-commit install-hooks
+      - name: Check every tracked file
+        run: ~/.cache/pre-commit-venv/bin/pre-commit run --show-diff-on-failure --color=always --all-files
+      - name: Save pre-commit and its hooks
+        if: steps.hooks.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/pre-commit
+            ~/.cache/pre-commit-venv
+          key: ${{ steps.hooks.outputs.cache-primary-key }}

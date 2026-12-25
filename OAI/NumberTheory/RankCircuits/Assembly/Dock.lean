@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -13,21 +14,15 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
-
-set_option synthInstance.maxSize 4096
+variable {z : Archive}
 
 
-open ScaleSeq
-
-omit [PlaceAPI] in
 private theorem trim {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (gg : g < G)
     {x : ℝˢ} (mx : g.Mod x) (px : 0 < G.res x) (U W : V.Sub)
     (e : (U.leak W + W.leak U) / G.res x =ₐ[G.res g.v] 0) :
     W ≡ₐ[g] U := by
   constructor <;> rw [Sub.leAt_eye] <;> rtrop [U.leak_nonneg W,W.leak_nonneg U]
 
-omit [PlaceAPI] in
 private theorem adist {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (gg : g < G)
     {U W : V.Flag} {a} (ma : g.Mod a)
     (u : U.box a) (w : W.box a)
@@ -55,7 +50,7 @@ lemma crit_cut (hs : s.Good z.torque.f) (t : ℝˢ) :
     (o.Y s).cut t ≡ₐ[gS] (o.K s.mu).cut t :=
   trim (by trop) (by trop) (by rtrop) _ _ (d.criticalCut (by trop) (by trop) t)
 
-omit [PlaceAPI] d in
+omit d in
 private theorem paid {G g : Scale} (gg : g < G)
     {x : ℝˢ} (mx : g.Mod x) (ix : g.Mod x⁻¹) (px : 0 < x)
     {v : G.R} (u : v ≤ 0)
@@ -66,7 +61,7 @@ lemma bill (hs : s.Good z.torque.f) :
     z.torque.f.Mod ((z.main.sec s.mu).dg (o.K s.mu)) :=
   paid (by trop) (by trop) (by trop) s.mu_pos (SQ.Setup.sec_floor _) (d.label (by trop))
 
-lemma receipt [SQ.Passage] [SQ.PassagePlus] (hs : s.Good z.torque.f) :
+lemma receipt (hs : s.Good z.torque.f) :
     z.torque.Receipt (s:=s) (o.K s.mu) := by
   refine .issue hs (by trop) (by trop) (d.boxK _) (fun t => ?_) (d.bill hs)
   exact ((d.stable (by trop) t).weaken (by trop)).congr

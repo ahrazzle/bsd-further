@@ -7,17 +7,13 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Ring
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 open scoped Pointwise
-variable {G H : Type*}
-  [Group G] [TopologicalSpace G]
-  [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+variable
+  {G H : Type*} [Group G] [TopologicalSpace G] [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 variable {A B D : Amp G} {s t : Set G} {f g : G → ℂ} {C C' : ℝ}
 
 /-- Right regular action on a function (use with continuous functions). -/
-def act [IsTopologicalGroup G] (A : Amp G) (f : G → ℂ) (x : G) : ℂ :=
-  A (fun y => f (x*y))
+def act [IsTopologicalGroup G] (A : Amp G) (f : G → ℂ) (x : G) : ℂ := A (fun y => f (x * y))
 
 variable [IsTopologicalGroup G]
 

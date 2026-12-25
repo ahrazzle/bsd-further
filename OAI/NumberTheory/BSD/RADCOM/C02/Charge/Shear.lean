@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -11,11 +12,13 @@ open Matrix
 
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-/-- Split the index set into high (`p i = true`) and low.
+/--
+Split the index set into high (`p i = true`) and low.
 Normalize a shear (with tails only on high columns, on low rows).
 `1 + C = U * diagonal r * R`, with `U` unitary and `R` well-conditioned
 block-upper-triangular (high block first). The lengths `r` are large on
-high columns and small on low columns, with product 1. -/
+high columns and small on low columns, with product 1.
+-/
 public structure ShearNF (p : I → Bool) (C : Matrix I I ℂ) (cap : ℝ) where
   U : Matrix I I ℂ
   R : Matrix I I ℂ
@@ -35,70 +38,44 @@ namespace ShearNF
 
 variable {A B : Matrix I I ℂ} {p : I → Bool}
 
-section
-omit [DecidableEq I]
+private def Blocked (p : I → Bool) (A : Matrix I I ℂ) : Prop := ∀ i j, p i ≠ p j → A i j = 0
 
-private def Blocked (p : I → Bool) (A : Matrix I I ℂ) : Prop :=
-  ∀ i j, p i ≠ p j → A i j = 0
-
-omit [Fintype I] in
-private lemma Blocked.conj (h : Blocked p A) : Blocked p Aᴴ := by
-  intro i j hij
-  rw [conjTranspose_apply, h j i (Ne.symm hij), star_zero]
-
-private lemma Blocked.mul (a : Blocked p A) (b : Blocked p B) :
-    Blocked p (A * B) := by
-  intro i j hij
-  rw [mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
-  by_cases e : p i = p k
-  · rw [b k j (e ▸ hij), mul_zero]
-  · rw [a i k e, zero_mul]
-
-private abbrev blk (p : I → Bool) (b : Bool) (A : Matrix I I ℂ) :=
-  let f : {i // p i = b} → I := Subtype.val
-  A.submatrix f f
-
-private lemma blk_mul (a : Blocked p A) (b : Bool) :
-    blk p b (A * B) = blk p b A * blk p b B := by
-  ext i j : 2
-  simp only [blk, mul_apply, submatrix_apply]
-  rw [← Fintype.sum_subtype_add_sum_subtype (fun k => p k = b)]
-  apply add_eq_left.mpr
-  exact Finset.sum_eq_zero fun k _ => by rw [a i k (fun h => k.property (h.symm.trans i.property)), zero_mul]
-end
-
+-- Assemble the two spectral decompositions by the direct sum over the fibers of p.
 private lemma block_diagonalize (a : A.IsHermitian) (bA : Blocked p A) :
     ∃ V, Blocked p V ∧ Vᴴ * V = 1 ∧ ∀ i j, i ≠ j → (Vᴴ * A * V) i j = 0 := by
-  have h (b) : (blk p b A).IsHermitian := a.submatrix _
+  let e := (Equiv.sigmaFiberEquiv p).symm
+  let M (b : Bool) : Matrix {i // p i = b} {i // p i = b} ℂ :=
+    A.submatrix Subtype.val Subtype.val
+  have h (b) : (M b).IsHermitian := a.submatrix _
   let v b := (h b).eigenvectorUnitary.val
-  let V := Matrix.of fun i j =>
-    if h : p i = p j then v (p j) ⟨i, h⟩ ⟨j, rfl⟩ else 0
-  have w : Blocked p V := fun i j hij => dite_eq_right hij
-  have vb (b) : blk p b V = v b := by
-    ext ⟨i, hi⟩ ⟨j, hj⟩ : 2
-    cases hj
-    simp only [blk, V, submatrix_apply, of_apply, dite_eq_left hi]
-  have vb' (b) : blk p b Vᴴ = (v b)ᴴ := by rw [← vb]; rfl
-  refine ⟨V, w, ?_, ?_⟩
-  · ext i j : 2
-    by_cases hij : p i = p j
-    · have hl : blk p (p j) (Vᴴ * V) = 1 := by
-        rw [blk_mul w.conj, vb', vb]
-        exact Unitary.coe_star_mul_self (h _).eigenvectorUnitary
-      simpa [blk, one_apply] using congr($(hl) ⟨i, hij⟩ ⟨j, rfl⟩)
-    rw [(w.conj.mul w) i j hij, one_apply_ne (ne_of_apply_ne _ hij)]
+  have decomp : A = (blockDiagonal' M).submatrix e e := by
+    have eq : A.submatrix e.symm e.symm = blockDiagonal' M := by
+      ext ⟨b, i⟩ ⟨c, j⟩ : 2
+      by_cases bc : b = c
+      · subst c; rw [blockDiagonal'_apply_eq]; rfl
+      rw [blockDiagonal'_apply_ne _ _ _ bc]
+      exact bA i j (by rw [i.property, j.property]; exact bc)
+    rw [← eq]; simp
+  have diag (b) : (v b)ᴴ * M b * v b = diagonal (RCLike.ofReal ∘ (h b).eigenvalues) := by
+    have hd := (h b).conjStarAlgAut_star_eigenvectorUnitary
+    rw [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_star] at hd
+    exact hd
+  refine ⟨(blockDiagonal' v).submatrix e e, fun i j hij => ?_, ?_, ?_⟩
+  · exact blockDiagonal'_apply_ne v ⟨i, rfl⟩ ⟨j, rfl⟩ hij
+  · rw [conjTranspose_submatrix, submatrix_mul_equiv, blockDiagonal'_conjTranspose,
+      ← blockDiagonal'_mul, show (fun b => (v b)ᴴ * v b) = 1 from
+        funext fun b => Unitary.coe_star_mul_self (h b).eigenvectorUnitary,
+      blockDiagonal'_one, submatrix_one_equiv]
   · intro i j hij
-    by_cases e : p i = p j
-    · let b := p j
-      have hi := (h b).conjStarAlgAut_star_eigenvectorUnitary
-      rw [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_star] at hi
-      change (v b)ᴴ * blk p b A * v b = _ at hi
-      change blk p b (Vᴴ * A * V) ⟨i, e⟩ ⟨j, rfl⟩ = 0
-      rw [blk_mul (w.conj.mul bA), blk_mul w.conj, vb', vb, hi,
-          diagonal_apply_ne _ (by simpa)]
-    exact ((w.conj.mul bA).mul w) i j e
+    rw [decomp, conjTranspose_submatrix, submatrix_mul_equiv, submatrix_mul_equiv,
+      blockDiagonal'_conjTranspose, ← blockDiagonal'_mul, ← blockDiagonal'_mul,
+      funext diag, blockDiagonal'_diagonal, submatrix_apply, diagonal_apply_ne _ (e.injective.ne hij)]
+
+omit [DecidableEq I] in
+private lemma via {i j} (h : (A * B) i j ≠ 0) : ∃ k, A i k ≠ 0 ∧ B k j ≠ 0 := by
+  rw [mul_apply] at h
+  obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  exact ⟨k, left_ne_zero_of_mul hk, right_ne_zero_of_mul hk⟩
 
 omit [DecidableEq I] in
 private lemma gram_diag (A : Matrix I I ℂ) (j) :
@@ -109,10 +86,9 @@ private lemma gram_diag (A : Matrix I I ℂ) (j) :
 public lemma entry_le_one (h : Aᴴ * A = 1) (i j : I) : ‖A i j‖ ≤ 1 := by
   have h' := (gram_diag A j).symm
   rw [h, one_apply_eq, ← Complex.ofReal_one, Complex.ofReal_inj] at h'
-  have : ‖A i j‖ ^ 2 ≤ 1 := by
-    rw [← h']
-    exact Finset.single_le_sum (f := fun k => ‖A k j‖ ^ 2) (fun k _ => sq_nonneg _) (Finset.mem_univ i)
-  exact le_of_sq_le_sq (by rwa [one_pow]) zero_le_one
+  refine (sq_le_one_iff₀ (norm_nonneg _)).1 ?_
+  rw [← h']
+  exact Finset.single_le_sum (f := fun k => ‖A k j‖ ^ 2) (fun k _ => sq_nonneg _) (Finset.mem_univ i)
 
 public lemma mul_bound {I J K : Type} [Fintype J]
     {A : Matrix I J ℂ} {B : Matrix J K ℂ} {a b : ℝ}
@@ -132,13 +108,12 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
       U * diagonal (fun i => (s i : ℂ)) = (1 + K) * V := by
   have b : Blocked p (Kᴴ * K) := by
     intro i j hij
-    rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
-    by_cases e : p k = p i
-    · rw [conjTranspose_apply, off k i e, star_zero, zero_mul]
-    have bb : ∀ x y z : Bool, x ≠ y → z ≠ x → z = y := by decide
-    rw [off k j (bb _ _ _ hij e), mul_zero]
+    by_contra hn
+    obtain ⟨k, hki, hkj⟩ := via hn
+    rw [conjTranspose_apply, Ne, star_eq_zero] at hki
+    have ne : p k ≠ p i := fun e => hki (off k i e)
+    have two : ∀ a b c : Bool, a ≠ b → c ≠ a → c = b := by decide
+    exact hkj (off k j (two _ _ _ hij ne))
   obtain ⟨V, w, v, t⟩ := block_diagonalize (isHermitian_conjTranspose_mul_self _) b
   let W := (1 + K) * V
   have weq : Wᴴ * W = 1 + Vᴴ * (Kᴴ * K) * V := by
@@ -153,9 +128,7 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
   have sn i : (s i : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le (hs i)).ne'
   let D := diagonal (fun i => (s i : ℂ)⁻¹)
   refine ⟨W * D, V, s, ?_, v, w, hs, ?_⟩
-  · have hd : Dᴴ = D := by
-      ext i j : 2
-      by_cases h : i = j <;> simp [D, h, Ne.symm]
+  · have hd : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
     rw [conjTranspose_mul, hd, ← Matrix.mul_assoc, Matrix.mul_assoc D Wᴴ W, weq]
     ext i j : 2
     rw [mul_diagonal, diagonal_mul, Matrix.add_apply]
@@ -180,16 +153,12 @@ private lemma Cut.facts {C : Matrix I I ℂ} (m : Cut p C) :
   let D : Matrix I I ℂ := diagonal fun i => if p i then 1 else 0
   have a : C * D = C := by
     ext i j : 2
-    rw [mul_diagonal]
-    by_cases h : C i j = 0
-    · rw [h, zero_mul]
-    rw [ite_eq_left (m i j h).2, mul_one]
+    have := m i j
+    by_cases h : C i j = 0 <;> simp_all [mul_diagonal, D]
   have b : D * C = 0 := by
     ext i j : 2
-    rw [diagonal_mul, Matrix.zero_apply]
-    by_cases h : C i j = 0
-    · rw [h, mul_zero]
-    simp [(m i j h).1]
+    have := m i j
+    by_cases h : C i j = 0 <;> simp_all [diagonal_mul, D]
   constructor
   · nth_rw 1 [← a]
     rw [Matrix.mul_assoc, b, mul_zero]
@@ -206,17 +175,24 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
   intro r
   let D := diagonal (fun i => (s i : ℂ))
   let L := Uᴴ * ((1 + C) * V)
-  have low (i j) (hj : p j = false) : (C * V) i j = 0 := by
-    rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
-    by_cases e : C i k = 0
-    · rw [e, zero_mul]
-    rw [w k j (by simp [(m i k e).2, hj]), mul_zero]
+  have low (k j) (hj : p j = false) : (C * V) k j = 0 := by
+    by_contra hn
+    obtain ⟨a, hka, haj⟩ := via hn
+    exact haj (w a j (by simp [(m _ _ hka).2, hj]))
+  -- The high columns agree with D. The low columns come straight from UᴴV.
+  have high (i j) (hj : p j = true) : L i j = D i j := by
+    have e : L - Uᴴ * (Cᴴ * V) = D := by
+      unfold L
+      rw [← mul_sub, ← sub_mul, add_sub_assoc, ← eqn, ← Matrix.mul_assoc, u, one_mul]
+    rw [← e, Matrix.sub_apply, eq_sub_iff_add_eq, add_eq_left]
+    by_contra hn
+    obtain ⟨_, _, ht⟩ := via hn
+    obtain ⟨k, hk, hkj⟩ := via ht
+    rw [conjTranspose_apply, Ne, star_eq_zero] at hk
+    exact hkj (w k j (by simp [(m _ _ hk).1, hj]))
+  -- The low rows of DL are rows of the identity because C² = 0.
   have lo : D * L = 1 + (C * V)ᴴ * ((1 + C) * V) := by
-    have hD : Dᴴ = D := by
-      ext i j : 2
-      by_cases e : i = j <;> simp [D, e, Ne.symm]
+    have hD : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
     have : (1 + (C - Cᴴ))ᴴ * (1 + C) = 1 + Cᴴ * (1 + C) := by
       rw [conjTranspose_add, conjTranspose_one, conjTranspose_sub, conjTranspose_conjTranspose,
         add_mul, one_mul, sub_mul, mul_add C, mul_one, m.facts.1]
@@ -227,23 +203,7 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
       Matrix.mul_assoc, ← Matrix.mul_assoc _ (1 + C), this,
       add_mul, one_mul, mul_add, v, conjTranspose_mul]
     simp only [Matrix.mul_assoc]
-  have high (i j) (hj : p j = true) : L i j = D i j := by
-    have : L - Uᴴ * (Cᴴ * V) = D := by
-      unfold L
-      rw [← mul_sub, ← sub_mul, add_sub_assoc, ← eqn, ← Matrix.mul_assoc, u, one_mul]
-    suffices t : (Uᴴ * (Cᴴ * V)) i j = 0 by rw [← this, Matrix.sub_apply, t, sub_zero]
-    rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
-    refine mul_eq_zero_of_right _ ?_
-    rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro l _
-    rw [conjTranspose_apply]
-    by_cases e : C l k = 0
-    · rw [e, star_zero, zero_mul]
-    rw [w l j (by simp [(m l k e).1, hj]), mul_zero]
-  refine ⟨of (fun i j => if p i ∧ p j = false then L i j / s i else 0), ?_, ?_, ?_⟩
+  refine ⟨of (fun i j => if p i ∧ p j = false then (Uᴴ * V) i j / s i else 0), ?_, ?_, ?_⟩
   · intro i j nz
     simp only [Bool.not_eq_false', Bool.not_eq_true']
     exact of_not_not fun h => nz (ite_eq_right h)
@@ -253,14 +213,9 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
     intro i j
     rw [of_apply]
     split
-    next h =>
-      have t : (Uᴴ * (C * V)) i j = 0 := by
-        rw [mul_apply]; simp [fun k => low k j h.2]
-      unfold L
-      rw [add_mul, one_mul, mul_add, Matrix.add_apply, t, add_zero, norm_div,
-        Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans (hs i))]
+    · rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans (hs i))]
       exact div_le_one_of_le₀ ((entry_le_one e i j).trans (hs i)) (zero_le_one.trans (hs i))
-    simp
+    · simp
   · ext i j : 2
     rw [diagonal_mul, Matrix.add_apply, of_apply]
     change L i j = _
@@ -273,12 +228,12 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
       rw [diagonal_mul, Matrix.add_apply, t, add_zero] at t'
       simp [r, hi, ← t', sn]
     | true =>
-      cases hj : p j with
-      | false =>
+      cases hj : p j
+      · have col : (Uᴴ * (C * V)) i j = 0 := by
+          rw [mul_apply]; simp [fun k => low k j hj]
         rw [one_apply_ne (ne_of_apply_ne p (by simp [hi, hj]))]
-        simp [r, hi, mul_div_cancel₀ _ sn]
-      | true =>
-        rw [high i j hj]
+        simp [L, add_mul, mul_add, col, r, hi, mul_div_cancel₀ _ sn]
+      · rw [high i j hj]
         simp [r, hi, D, diagonal_apply, one_apply]
 
 private lemma norm_det_one (u : Uᴴ * U = 1) : ‖U.det‖ = 1 := by
@@ -286,9 +241,9 @@ private lemma norm_det_one (u : Uᴴ * U = 1) : ‖U.det‖ = 1 := by
   rw [det_mul, det_conjTranspose, norm_mul, norm_star, det_one, norm_one] at h
   nlinarith [norm_nonneg U.det]
 
-omit [Fintype I] in
-private lemma id_bound (i j : I) : ‖(1 : Matrix I I ℂ) i j‖ ≤ 1 := by
-  rw [one_apply]; split <;> simp
+private lemma adj_bound (u : Uᴴ * U = 1) (i j : I) : ‖Uᴴ i j‖ ≤ 1 := by
+  rw [conjTranspose_apply, norm_star]
+  exact entry_le_one u _ _
 
 private lemma cap (u : Uᴴ * U = 1) (v : Vᴴ * V = 1)
     (eqn : U * diagonal (fun i => (s i : ℂ)) = (1 + (C - Cᴴ)) * V)
@@ -298,25 +253,21 @@ private lemma cap (u : Uᴴ * U = 1) (v : Vᴴ * V = 1)
   rw [← Matrix.mul_assoc, u, one_mul] at e
   have hb i j : ‖(1 + (C - Cᴴ)) i j‖ ≤ 3 * M := by
     rw [Matrix.add_apply, Matrix.sub_apply, conjTranspose_apply, show 3*M = M+(M+M) by ring]
-    exact (norm_add_le _ _).trans <| add_le_add ((id_bound _ _).trans hM) <|
+    exact (norm_add_le _ _).trans <| add_le_add ((entry_le_one (A := 1) (by simp) i j).trans hM) <|
       (norm_sub_le _ _).trans <| add_le_add (hc _ _) (by rw [norm_star]; exact hc _ _)
-  have u' i j : ‖Uᴴ i j‖ ≤ 1 := by
-    rw [conjTranspose_apply, norm_star]
-    exact entry_le_one u _ _
-  have ht := mul_bound u' (mul_bound hb (entry_le_one v)) i i
+  have ht := mul_bound (adj_bound u) (mul_bound hb (entry_le_one v)) i i
   rw [← e, diagonal_apply_eq, Complex.norm_real, Real.norm_eq_abs] at ht
   exact ((le_abs_self _).trans ht).trans_eq (by ring)
 
 public theorem exists_nf
     (mask : ∀ i j, C i j ≠ 0 → p i = false ∧ p j = true)
-    {M : ℝ} (hM : 1 ≤ M) (hc : ∀ i j, ‖C i j‖ ≤ M) :
-    Nonempty (ShearNF p C (3 * (Fintype.card I : ℝ)^2 * M)) := by
+    {M : ℝ} (hM : 1 ≤ M) (hc : ∀ i j, ‖C i j‖ ≤ M)
+    : Nonempty (ShearNF p C (3 * (Fintype.card I : ℝ) ^ 2 * M)) := by
   have m : Cut p C := mask
   have skew : (C - Cᴴ)ᴴ = -(C - Cᴴ) := by simp
   have off i j (e : p i = p j) : (C - Cᴴ) i j = 0 := by
-    have o i j (h : p i = p j) : C i j = 0 := by
-      by_contra n
-      simp [(m i j n).1, (m i j n).2] at h
+    have o i j (h : p i = p j) : C i j = 0 :=
+      by_contra fun n => by simp [(m i j n).1, (m i j n).2] at h
     rw [Matrix.sub_apply, o i j e, conjTranspose_apply, o j i e.symm, star_zero, sub_zero]
   obtain ⟨U, V, s, u, v, w, hs, eqn⟩ := polar _ skew off
   have cs := cap u v eqn hM hc
@@ -324,55 +275,42 @@ public theorem exists_nf
   have pos i : 0 < r i := by
     have := zero_lt_one.trans_le (hs i)
     unfold r
-    split
-    · exact this
-    exact inv_pos.mpr this
+    split <;> positivity
   obtain ⟨B, b, hb, e⟩ := tails u v w m hs eqn
   change _ = diagonal (fun i => (r i : ℂ)) * (1 + B) at e
   refine ⟨⟨U, (1 + B) * Vᴴ, V * (1 - B), r, pos, ?_, ?_, ?_, u, ?_, ?_, ?_, ?_⟩⟩
   · intro i hi
     simpa only [r, ite_eq_left hi, Set.mem_Icc] using And.intro (hs i) (cs i)
   · intro i hi
-    simpa only [r, hi, Bool.false_eq_true, ↓reduceIte, inv_inv, Set.mem_Icc] using
+    simpa only [r, hi, Bool.false_eq_true, ↓ reduceIte, inv_inv, Set.mem_Icc] using
       And.intro (hs i) (cs i)
   · have h := congr(‖($(e)).det‖)
     rw [det_mul, det_conjTranspose, det_mul, m.facts.2, one_mul, norm_mul, norm_star,
-      norm_det_one u, norm_det_one v, one_mul,
-      det_mul, b.facts.2, mul_one, det_diagonal, norm_prod] at h
+        norm_det_one u, norm_det_one v, one_mul, det_mul, b.facts.2, mul_one, det_diagonal,
+        norm_prod]
+      at h
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (pos _)] using h.symm
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, mul_sub, mul_one,
-      add_mul, b.facts.1, add_zero, one_mul, add_sub_cancel_right]
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, mul_sub, mul_one, add_mul, b.facts.1,
+      add_zero, one_mul, add_sub_cancel_right]
   · intro i j hi hj
     rw [add_mul, one_mul, mul_sub, mul_one, Matrix.add_apply, Matrix.sub_apply]
     have ne : p i ≠ p j := by simp [hi, hj]
-    rw [w.conj i j ne, w i j ne, zero_add, zero_sub, neg_eq_zero]
-    constructor
-    · rw [mul_apply]
-      refine Finset.sum_eq_zero fun k _ => mul_eq_zero_of_left ?_ _
-      by_contra n
-      have := (b i k n).1
-      simp [hi] at this
-    · rw [mul_apply]
-      refine Finset.sum_eq_zero fun k _ => mul_eq_zero_of_right _ ?_
-      by_contra n
-      have := (b k j n).2
-      simp [hj] at this
+    rw [conjTranspose_apply, w j i ne.symm, star_zero, w i j ne, zero_add, zero_sub, neg_eq_zero]
+    constructor <;> by_contra hn
+    · obtain ⟨k, hk, _⟩ := via hn
+      simpa [hi] using (b i k hk).1
+    · obtain ⟨k, _, hk⟩ := via hn
+      simpa [hj] using (b k j hk).2
   · intro i j
-    have v' i j : ‖Vᴴ i j‖ ≤ 1 := by
-      rw [conjTranspose_apply, norm_star]
-      exact entry_le_one v _ _
     constructor
-    · refine (mul_bound (a := 1 + 1) ?_ v' i j).trans_eq (by ring)
-      intro i j
+    · refine (mul_bound (a := 1 + 1) (fun i j => ?_) (adj_bound v) i j).trans_eq (by ring)
       rw [Matrix.add_apply]
-      exact (norm_add_le _ _).trans (add_le_add (id_bound _ _) (hb _ _))
-    · refine (mul_bound (b := 1 + 1) (entry_le_one v) ?_ i j).trans_eq (by ring)
-      intro i j
+      exact (norm_add_le _ _).trans (add_le_add (entry_le_one (A := 1) (by simp) i j) (hb _ _))
+    · refine (mul_bound (b := 1 + 1) (entry_le_one v) (fun i j => ?_) i j).trans_eq (by ring)
       rw [Matrix.sub_apply]
-      exact (norm_sub_le _ _).trans (add_le_add (id_bound _ _) (hb _ _))
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _), ← e,
-      Matrix.mul_assoc, Matrix.mul_assoc, mul_eq_one_comm.mp v, mul_one,
-      ← Matrix.mul_assoc, mul_eq_one_comm.mp u, one_mul]
+      exact (norm_sub_le _ _).trans (add_le_add (entry_le_one (A := 1) (by simp) i j) (hb _ _))
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _), ← e, Matrix.mul_assoc, Matrix.mul_assoc,
+      mul_eq_one_comm.mp v, mul_one, ← Matrix.mul_assoc, mul_eq_one_comm.mp u, one_mul]
 
 end ShearNF
 end OAI.NumberTheory.BSD.RADCOM.Charge

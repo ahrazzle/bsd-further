@@ -290,23 +290,37 @@ theorem Compat.rk (h : Compat l s) :
     Tendsto (fun i => (s i).obj.rk) U (𝓝 l.tgt.rk) :=
   l.rk.congr' (h.eq.mono fun _ e => congrArg _ e)
 
+/-- For ordered slices with equal limiting rank, controlling either endpoint controls both. -/
+theorem Under.of_over_of_close
+    (q : ∀ᶠ i in (U : Filter ι), (s i).Over (t i) (s i).host.id (f i))
+    (near : Close U (fun i => (s i).lo) (fun i => (t i).lo) ∨
+      Close U (fun i => (s i).hi) (fun i => (t i).hi))
+    (a : l.Arr m f l.tgt.id) : Under l s m t := by
+  have h : Compat l s :=
+    ⟨q.mono fun _ o => o.src, (a.host.and q).mono fun _ g => g.1.src.symm.trans g.2.obj.src⟩
+  have k : Compat m t :=
+    ⟨q.mono fun _ o => o.tgt, (a.host.and q).mono fun _ g => g.1.tgt.symm.trans g.2.obj.tgt⟩
+  have bal : Tendsto (fun i => dist (s i).hi (t i).hi - dist (s i).lo (t i).lo) U (𝓝 0) := by
+    have eq : l.tgt = m.tgt := a.tgt
+    have d := k.rk.sub h.rk
+    rw [eq, sub_self] at d
+    refine d.congr' ?_
+    filter_upwards [q] with i o
+    rw [o.src.rk_obj, o.tgt.rk_obj, Cut.dist_eq, Cut.dist_eq, d1_of_le o.hi, d1_of_le o.lo]
+    exact sub_sub_sub_comm _ _ _ _
+  obtain ⟨lo, hi⟩ : Close U (fun i => (s i).lo) (fun i => (t i).lo) ∧
+      Close U (fun i => (s i).hi) (fun i => (t i).hi) := by
+    rcases near with lo | hi
+    · exact ⟨lo, by simpa only [sub_add_cancel, zero_add] using bal.add lo.tendsto⟩
+    · exact ⟨by simpa only [sub_sub_cancel, sub_zero] using hi.tendsto.sub bal, hi⟩
+  exact .of_over h k ⟨h.valid, k.valid, q.mono (fun _ o => o.host_tgt), lo, hi⟩ q a
+
 /-- If the lower endpoints agree, needn't estimate the upper. -/
 theorem Under.of_over_lo
     (q : ∀ᶠ i in (U : Filter ι), (s i).Over (t i) (s i).host.id (f i))
     (e : ∀ᶠ i in (U : Filter ι), (s i).lo = (t i).lo)
     (a : l.Arr m f l.tgt.id) :
-    Under l s m t := by
-  have h : Compat l s :=
-    ⟨q.mono fun _ o => o.src, (a.host.and q).mono fun _ g => g.1.src.symm.trans g.2.obj.src⟩
-  have k : Compat m t :=
-    ⟨q.mono fun _ o => o.tgt, (a.host.and q).mono fun _ g => g.1.tgt.symm.trans g.2.obj.tgt⟩
-  refine .of_over h k ⟨h.valid, k.valid, q.mono (fun _ o => o.host_tgt), Close.of_eq e, ?_⟩ q a
-  have eq : l.tgt = m.tgt := a.tgt
-  have d := k.rk.sub h.rk
-  rw [eq, sub_self] at d
-  refine d.congr' ?_
-  filter_upwards [q,e] with i o ei
-  rw [o.src.rk_obj, o.tgt.rk_obj, ei, sub_sub_sub_cancel_right,
-    Cut.dist_eq, d1_of_le o.hi]
+    Under l s m t :=
+  .of_over_of_close q (.inl (.of_eq e)) a
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Endpt
